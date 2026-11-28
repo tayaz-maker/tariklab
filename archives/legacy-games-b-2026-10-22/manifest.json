@@ -7290,7 +7290,7 @@
     },
     {
       "path": "public/games/apartman/style.css",
-      "sha256": "9781d59b3572cfca71c82f93e74aaf111c40250dd651681f499cd16d58efecf6"
+      "sha256": "94d08d643e1028702e4c05bc377effedd881d4076c4522352776b9c889ba7374"
     },
     {
       "path": "public/games/duel-core/actions.js",
@@ -7698,7 +7698,7 @@
     },
     {
       "path": "public/games/son-kasaba/style.css",
-      "sha256": "572de6185526032d920711b4300396045474c5ec884476d8f88c043c5ac4bdbc"
+      "sha256": "6433c018e147e1844f8019743fafb1a3ad927015539450a813f30bef687c3bd1"
     },
     {
       "path": "public/games/tc-sim/assets/map/quarter-edge.prompt.txt",

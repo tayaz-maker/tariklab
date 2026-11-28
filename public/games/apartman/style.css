@@ -199,3 +199,21 @@ body {
 @media (max-height: 500px) {
   .apt-footer-actions { position: static; }
 }
+
+/* Start screen scene: a night estate behind the menu card. */
+.game-root:has(> .front-menu),
+.game-root:has(> .setup-shell) {
+  background: linear-gradient(180deg, rgba(7,10,14,.35), rgba(7,10,14,.85)), url("./scene.svg") center bottom / cover no-repeat;
+  min-height: 100dvh;
+}
+.game-root:has(> .front-menu) .front-menu,
+.game-root:has(> .setup-shell) .setup-shell {
+  background: rgba(16,22,20,.86);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 30px 80px -30px rgba(232,184,96,.35);
+}
+.game-root:has(> .front-menu) .front-menu h1 {
+  font-size: clamp(2.8rem, 8vw, 4.6rem);
+  letter-spacing: -.02em;
+  text-shadow: 0 0 40px rgba(232,184,96,.25);
+}
