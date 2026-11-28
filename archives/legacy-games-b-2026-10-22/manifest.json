@@ -7466,7 +7466,7 @@
     },
     {
       "path": "public/games/hanedanian/app.js",
-      "sha256": "85709817ea8350275df8e81dbbf81cda30c484512e3d6363756383d7885d598c"
+      "sha256": "472bd735380db84f9868f38adb6755a9293e97b490797d835baadced8228aec8"
     },
     {
       "path": "public/games/hanedanian/campaign.js",
@@ -7510,7 +7510,7 @@
     },
     {
       "path": "public/games/hanedanian/map.js",
-      "sha256": "1c9533d10096bf5d8ec09c53ca2ed4e6df4c342abe461f49acda737a944d9b0a"
+      "sha256": "e63a181c25931cdbf7fda2604bedcf5ad4432f0aae0ddf6c6bbff41187a9e8e8"
     },
     {
       "path": "public/games/hanedanian/mapintel.js",
@@ -7606,7 +7606,7 @@
     },
     {
       "path": "public/games/racon/index.html",
-      "sha256": "05e9f342b08d0afe8f84984ca866f15b405dc0446c2e81e1ac94148f806788dc"
+      "sha256": "ab982fe19f449daafc132e7e201d0d842a1347e6e889642ebeb5e48bd228c72b"
     },
     {
       "path": "public/games/racon/layout-check.html",
