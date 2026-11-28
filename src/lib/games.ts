@@ -5,7 +5,12 @@ export type CatalogGame = {
   status: "live" | "soon" | "archived";
   href: string | null;
   icon: string;
+  /** Portal presentation only: play style, pace and cover accent. */
+  meta?: { genre: string; pace: string; accent: string; badge?: string };
 };
+
+/** The portal's hero slot. */
+export const FEATURED_SLUG = "tc-sim-boardworld";
 
 export type GameCategory = "strategy" | "life" | "dossier" | "tabletop";
 
@@ -16,9 +21,9 @@ export type GameCategory = "strategy" | "life" | "dossier" | "tabletop";
  */
 export const GAME_CATEGORIES: ReadonlyArray<{ id: GameCategory; slugs: readonly string[] }> = [
   // Territory, turf and state power: you grow and hold something on a map.
-  { id: "strategy", slugs: ["cete-savaslari", "hanedanian", "racon", "bukucu", "tc-sim-devlet", "esik"] },
+  { id: "strategy", slugs: ["cete-savaslari", "hanedanian", "racon", "son-kasaba", "bukucu", "tc-sim-devlet", "esik"] },
   // One life, one building, one village, one hundred days: running people over time.
-  { id: "life", slugs: ["social-engine", "tc-sim", "tc-sim-boardworld", "apartman", "son-kasaba", "son-100-gun"] },
+  { id: "life", slugs: ["tc-sim-boardworld", "tc-sim", "apartman", "social-engine", "son-100-gun"] },
   // Read the record, connect the evidence, decide.
   { id: "dossier", slugs: ["kayip-telefon", "ihtilal"] },
   // Short table sessions: the two card duels and the four classic board and puzzle games.
@@ -70,6 +75,7 @@ export const GAMES: CatalogGame[] = [
     status: "live",
     href: "/oyna/social-engine",
     icon: "hayat",
+    meta: { genre: "Şehir & suç", pace: "Prototip", accent: "#6b5b95", badge: "Geliştiriliyor" },
   },
   {
     slug: "cete-savaslari",
@@ -78,6 +84,7 @@ export const GAMES: CatalogGame[] = [
     status: "live",
     href: "/cete-savaslari",
     icon: "cete",
+    meta: { genre: "Yeraltı simülasyonu", pace: "Uzun kampanya", accent: "#c45c4a" },
   },
   {
     slug: "hanedanian",
@@ -86,6 +93,7 @@ export const GAMES: CatalogGame[] = [
     status: "live",
     href: "/oyna/hanedanian",
     icon: "hanedan",
+    meta: { genre: "Hanedan stratejisi", pace: "Uzun kampanya", accent: "#b08968" },
   },
   {
     slug: "racon",
@@ -94,22 +102,25 @@ export const GAMES: CatalogGame[] = [
     status: "live",
     href: "/oyna/racon",
     icon: "racon",
+    meta: { genre: "Mahalle yönetimi", pace: "Sezonluk", accent: "#9a6a3a" },
   },
   {
     slug: "tc-sim",
     title: "TC SIM",
-    subtitle: "Bir hayat. Haftalık kararlar, yıllarca süren sonuçlar.",
+    subtitle: "Klasik TC SIM: İstanbul'da 18 yaşında başlayan tek bir hayat. Haftalık kararlar, yıllarca süren sonuçlar.",
     status: "live",
     href: "/oyna/tc-sim",
     icon: "tc-sim",
+    meta: { genre: "Hayat · klasik", pace: "Haftalık tempo", accent: "#3f7d6e" },
   },
   {
     slug: "tc-sim-boardworld",
     title: "TC SIM: Boardworld",
-    subtitle: "Boardworld 7.0 Gold: komşulardan gelen davetler, yerel ekonomi ve kararlarını öne çıkaran günlük plan.",
+    subtitle: "Üç şehir, 31 gerçek ilçe. İş bul, ev tut, insanlarla tanış; hayatını saat saat kur.",
     status: "live",
     href: "/oyna/tc-sim-boardworld",
     icon: "hayat",
+    meta: { genre: "Hayat · açık dünya", pace: "Saat saat", accent: "#2f6b57", badge: "Yeni harita" },
   },
   {
     slug: "bukucu",
@@ -158,6 +169,7 @@ export const GAMES: CatalogGame[] = [
     status: "live",
     href: "/oyna/apartman",
     icon: "apartman",
+    meta: { genre: "Bina yönetimi", pace: "Kısa seanslar", accent: "#5a6f8c" },
   },
   {
     slug: "kayip-telefon",
@@ -190,6 +202,7 @@ export const GAMES: CatalogGame[] = [
     status: "live",
     href: "/oyna/son-koy-manager",
     icon: "son-kasaba",
+    meta: { genre: "Köy yönetimi", pace: "Mevsimlik", accent: "#9a7b4f" },
   },
   {
     slug: "veto-h",
