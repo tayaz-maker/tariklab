@@ -88,7 +88,6 @@ jobs:
         suite:
           - cete
           - wave1
-          - duel
           - campaign
           - tc
           - esik
@@ -164,9 +163,6 @@ jobs:
             if [ "$label" = www ]; then origin=https://www.tariklab.com; else origin=https://tariklab.tayaz29.workers.dev; fi
             ESIK_SAVE_ORIGIN="$origin" ESIK_SAVE_LABEL="$label" node scripts/esik-save-browser.mjs --base-url "$origin" --production --expected-root .output/public --label "$label"
           done
-      - name: duel — exact assets and legacy saves
-        if: matrix.suite == 'duel'
-        run: node scripts/duel-production.mjs
       - name: campaign — exact files and Chromium
         if: matrix.suite == 'campaign'
         run: node scripts/campaign-production.mjs

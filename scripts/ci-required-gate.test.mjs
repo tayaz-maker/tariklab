@@ -109,6 +109,8 @@ function digest(value) {
 
 // Captured before the split: each hash covers the entire named step object,
 // including run text, if, env, timeout, action version and artifact paths.
+// VETO-H and GETT-OH are archived (production redirects their routes), so the
+// deployed duel-asset proof was retired from the scheduled suite.
 const originalBrowserSteps = [
   ['Install Chromium for responsive regression', '9bfc2290b4992f52fcdcdfe886c5290ae621e89580654a540ca01200839ff4d2'],
   ['Wave 1 save repairs in source and built games (TR/EN/PL, 390/1280)', '51dd717c06296d8edb52f9be567b3848ac4e4fc11a8ab1a3926db47440dfe35d'],
@@ -126,8 +128,6 @@ const originalBrowserSteps = [
   ['Upload Cete outcome evidence', 'bdae1dbf81cbb41d776fbd9314a2f5b37487a413322e84b91ef07b9fb2d14e9e'],
   ['Upload responsive evidence', '80742b40af056012e528facf3b56e2d2b1bff5d148306e532b9945f47b09f688'],
   ['Upload TC SIM historical evidence', '8705ccf8dcd50a2428cd921a0370ca55268b4943c9a4ee169bc55307ed231b04'],
-  ['Verify deployed duel assets, archives and legacy saves', '18b26a5b27c24da5a645c850f2248fb109fb71d32c60c8e00a943cae2badd54f'],
-  ['Upload production duel evidence', 'ead3bf534da008de491a4db410a4bb59708df09db1ff20e685a236d5541d6814'],
 ];
 
 test('browser-regression builds independently and preserves every original browser step', () => {

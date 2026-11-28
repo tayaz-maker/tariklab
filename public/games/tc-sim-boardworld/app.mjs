@@ -1039,6 +1039,14 @@ document.addEventListener("click", async (event) => {
     $(".profile-head")?.scrollIntoView({ block: "start" });
     return;
   }
+  const geoDistrict = event.target.closest("svg [data-geo-district]");
+  if (geoDistrict) {
+    // A drag/pinch on the map pans it; only a plain tap selects a district.
+    if (globalThis.__boardworldGeoPan?.()) return;
+    selectedDistrict = geoDistrict.dataset.geoDistrict;
+    render();
+    return;
+  }
   const button = event.target.closest("button");
   if (!button || button.disabled) return;
   if (button.dataset.decisionTarget) {

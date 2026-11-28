@@ -1943,7 +1943,7 @@ function makeActions(s) {
 }
 
 export function getActions(s) {
-  return makeActions(s).map(({ run: _run, pay: _pay, sleeping: _sleeping, ...action }) => {
+  return makeActions(s).map(({ run: _run, pay, sleeping: _sleeping, ...action }) => {
     if (s.deep && (action.id.startsWith("travel:") || action.id.startsWith("walk:"))) {
       const region = lookup(DISTRICT_RULES, action.id.split(":")[1]);
       action.description += ` Semt yoğunluğu: +${Math.floor(region.socialRisk / 2)} stres.`;
@@ -1952,6 +1952,18 @@ export function getActions(s) {
       const course = lookup(COURSES, s.course.id);
       if (course.skill === lookup(DISTRICT_RULES, s.location).skill)
         action.description += " Bu semtin uzmanlık ağı: +1 ek beceri.";
+    }
+    // The resolver rejects unaffordable actions; show that up front instead of an
+    // enabled button that fails on click.
+    if (!action.disabled && Number.isInteger(action.cost) && action.cost > 0) {
+      const funds = pay === "total" ? total(s) : pay === "bank" ? s.bank : s.cash;
+      if (funds < action.cost) {
+        action.disabled = true;
+        // Reuse messages that already have EN/PL translations.
+        action.reason = pay === "total" || pay === "bank"
+          ? `${action.cost} TL kullanılabilir bakiye gerekir.`
+          : `${action.cost} TL nakit gerekir.`;
+      }
     }
     return action;
   });
