@@ -25,5 +25,12 @@ export default async function authApiMiddleware(
   next: () => unknown | Promise<unknown>,
 ): Promise<unknown> {
   if (!event.url.pathname.startsWith(AUTH_API_PREFIX)) return next();
-  return auth.handler(event.req);
+  const response = await auth.handler(event.req);
+  // Player accounts live in Supabase; this Better Auth store is legacy. When its
+  // Postgres is unreachable, nobody can hold a session here, so a session probe
+  // is answered as anonymous instead of an unhandled 500 on every page view.
+  if (response.status >= 500 && event.url.pathname === `${AUTH_API_PREFIX}get-session`) {
+    return Response.json(null, { headers: { "cache-control": "no-store" } });
+  }
+  return response;
 }
