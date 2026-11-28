@@ -7270,15 +7270,15 @@
   "protectedFiles": [
     {
       "path": "public/games/apartman/app.js",
-      "sha256": "166993b111ef619915598181f3fee9d403946a49f75e0bfd52f491506b3d8320"
+      "sha256": "4127c2a899b9e8831c061d522431fb8edbce46313b288fbcb1a48e82e05ac00a"
     },
     {
       "path": "public/games/apartman/help.js",
-      "sha256": "1660ceef4bbc5c33ea983615014e1c0672588624d54f7caf2e09189b1c352ea9"
+      "sha256": "07e60f36ed8760244526b8b1c32a0f300a13e419e06c41ec8e5fcbcb88199c4d"
     },
     {
       "path": "public/games/apartman/index.html",
-      "sha256": "05621feeec4e43796be6b2dcf93247daab4d9a508d0998a0e00cb2bd02eb2f38"
+      "sha256": "1994ef404b55b2579f51420b6070ed5be80320153271d040d318bd621e4a8587"
     },
     {
       "path": "public/games/apartman/layout-check.html",

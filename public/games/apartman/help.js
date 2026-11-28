@@ -1,4 +1,4 @@
-/** Beginner guide for Kapı Nöbeti. */
+/** Beginner guide for Apartman. */
 export const HELP_SECTIONS = [
   {
     h: ["Amaç", "The goal"],

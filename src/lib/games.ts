@@ -164,7 +164,7 @@ export const GAMES: CatalogGame[] = [
   },
   {
     slug: "apartman",
-    title: "Kapı Nöbeti",
+    title: "Apartman",
     subtitle: "Gece avlusu, bakım kuyruğu, güven ve kasa. Masada üç karar.",
     status: "live",
     href: "/oyna/apartman",
