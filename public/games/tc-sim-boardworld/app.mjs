@@ -365,7 +365,7 @@ const NOW_COPY = {
   pl: { title: "Co teraz?", phases: ["Noc", "Rano", "Popołudnie", "Wieczór"], hint: "Najrozsądniejsze ruchy w twojej sytuacji", empty: "Nic pilnego; zajrzyj do planu albo miasta." },
 };
 // A short, ranked shortlist so the player never has to scan hundreds of options.
-export function suggestNow(s, list, hour) {
+function suggestNow(s, list, hour) {
   const ok = list.filter((a) => !a.disabled);
   const picks = [];
   const take = (test) => {
