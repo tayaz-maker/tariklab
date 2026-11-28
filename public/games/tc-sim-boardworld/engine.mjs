@@ -1953,6 +1953,18 @@ export function getActions(s) {
       if (course.skill === lookup(DISTRICT_RULES, s.location).skill)
         action.description += " Bu semtin uzmanlık ağı: +1 ek beceri.";
     }
+    // The resolver rejects unaffordable actions; show that up front instead of an
+    // enabled button that fails on click.
+    if (!action.disabled && Number.isInteger(action.cost) && action.cost > 0) {
+      const funds = action.pay === "total" ? total(s) : action.pay === "bank" ? s.bank : s.cash;
+      if (funds < action.cost) {
+        action.disabled = true;
+        // Reuse messages that already have EN/PL translations.
+        action.reason = action.pay === "total" || action.pay === "bank"
+          ? `${action.cost} TL kullanılabilir bakiye gerekir.`
+          : `${action.cost} TL nakit gerekir.`;
+      }
+    }
     return action;
   });
 }

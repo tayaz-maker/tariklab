@@ -51,7 +51,9 @@ test('production checks move behind exact-main release verification and preserve
   }
   assert.equal(production.jobs['post-release'].needs,'production');
   const post=runs(production.jobs['post-release']);
-  for(const script of ['duel-production.mjs','campaign-production.mjs','tc-sim-job-start-outcome-browser.mjs','esik-save-browser.mjs'])assert.ok(post.includes(script),script);
+  for(const script of ['campaign-production.mjs','tc-sim-job-start-outcome-browser.mjs','esik-save-browser.mjs'])assert.ok(post.includes(script),script);
+  // VETO-H and GETT-OH are archived; production no longer serves their assets.
+  assert.ok(!post.includes('duel-production.mjs'));
 });
 
 test('the complete nested suite retains Node22, its wrapper and every worker assertion',()=>{
