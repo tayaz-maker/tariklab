@@ -2969,14 +2969,14 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       if (fled) { para = 0; addRep("korku", -2); addRep("saygi", -2); heatD = 5; }
       else if (fired) {
         para = ri(5000, 12000); addRep("korku", 5); addRep("saygi", -2); addRep("nam", 4);
-        S.flags.haftaGurultu = num(S.flags.haftaGurultu, 0) + 8; heatD = 12; tanik = ri(0, 2);
+        S.flags.haftaGurultu = num(S.flags.haftaGurultu, 0) + 8; heatD = 12; tanik = ri(1, 2);
       } else {
         para = ri(8000, 16000); addRep("nam", 3); addRep("saygi", 1);
         S.flags.haftaGurultu = num(S.flags.haftaGurultu, 0) + 3; heatD = 6;
       }
     } else if (j.kind === "tek_arac") {
       if (fled) { para = 0; heatD = 3; addRep("saygi", -1); }
-      else if (fired) { para = ri(2000, 5000); heatD = 10; tanik = ri(0, 1); addRep("nam", 3); }
+      else if (fired) { para = ri(2000, 5000); heatD = 10; tanik = 1; addRep("nam", 3); }
       else { para = ri(4500, 8500); heatD = 3; addRep("saygi", 1); }
       if (!fled) {
         var crewT = crewOf(j);
@@ -3008,7 +3008,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       addRep("nam", 5);
       S.flags.haftaGurultu = num(S.flags.haftaGurultu, 0) + 10;
       heatD = 14;
-      tanik = ri(0, 2);
+      tanik = ri(1, 2); /* a shot in the street always leaves someone who heard it */
     } else if (fled) {
       para = 0;
       addRep("korku", -2);
@@ -5953,7 +5953,10 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
           kk.risk = clamp(kk.risk + 14, 0, 100);
           addRep("korku", 4);
           addRep("racon", -2);
-          pushInbox("Diklendin.", kk.ad + " sessiz çıktı. Bu iş burada bitmez.");
+          /* A threatened commissioner answers on paper: his report joins the file. */
+          S.evidence.push({ id: nid("ev"), kind: "ihbar", streetId: S.streetHome, week: S.week, weight: 4 });
+          recalcDosya();
+          pushInbox("Diklendin.", kk.ad + " sessiz çıktı. Ertesi sabah dosyana kendi raporunu ekledi.");
         }
         kp.read = true; kp.kapali = true; UI.inboxId = "";
       }
@@ -7753,6 +7756,8 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
           S.komiser.risk = clamp(S.komiser.risk + 14, 0, 100);
           addRep("korku", 4);
           addRep("racon", -2);
+          S.evidence.push({ id: nid("ev"), kind: "ihbar", streetId: S.streetHome, week: S.week, weight: 4 });
+          recalcDosya();
         } else {
           S.komiser.risk = clamp(S.komiser.risk + 6, 0, 100);
         }
