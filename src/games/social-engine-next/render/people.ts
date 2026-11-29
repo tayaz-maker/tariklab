@@ -40,7 +40,7 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
     hair = HAIR[L.hair],
     top = TOPS[L.top],
     bottom = BOTTOMS[L.bottom],
-    wd = [10.4, 11.8, 13.8][L.build],
+    wd = [9.2, 10.4, 12.2][L.build],
     skirt = (L.extra & 512) !== 0;
   const ph = (p.t / 1000) * 9.5 + p.phase * 6.28,
     sw = p.moving ? Math.sin(ph) : 0,
@@ -56,11 +56,13 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
     c.restore();
     return;
   }
-  c.scale(flip * 1.08, 1.08);
+  c.scale(flip * 1.12, 1.12);
   c.lineJoin = "round";
-  const hip = p.sit ? -9.5 : -14.5 - bob * 0.4,
-    sh = hip - 15.5,
-    hy = sh - 7 - bob * 0.2;
+  // adult proportions: long legs, a torso of about the same length, a head a fifth of the height
+  const HEAD = 0.72;
+  const hip = p.sit ? -10 : -22.5 - bob * 0.4,
+    sh = hip - 16,
+    hy = sh - 5.4 - bob * 0.2;
   const shoe = "#2a2625";
 
   // ---- legs -----------------------------------------------------------------------------
@@ -74,23 +76,28 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
     }
   } else {
     for (const s of [-1, 1]) {
-      const stride = s * sw * 2.3,
-        lift = Math.max(0, s * Math.sin(ph)) * (p.moving ? 1.8 : 0);
+      const stride = s * sw * 3.4,
+        lift = Math.max(0, s * Math.sin(ph)) * (p.moving ? 2.2 : 0);
       if (!skirt) part(c, s > 0 ? bottom : shade(bottom, -0.12), () => {
-        c.moveTo(s * 2.6 - 2, hip - 1);
-        c.lineTo(s * 2.6 + 2, hip - 1);
-        c.lineTo(s * 2.4 + 1.7 + stride, -1.8 - lift);
-        c.lineTo(s * 2.4 - 1.7 + stride, -1.8 - lift);
+        // thigh and shin meet at a knee that leads the stride
+        const knee = s * 2.3 + stride * 0.62,
+          ky = hip * 0.47 - lift * 0.6;
+        c.moveTo(s * 2.3 - 2.1, hip - 1);
+        c.lineTo(s * 2.3 + 2.1, hip - 1);
+        c.lineTo(knee + 1.9, ky);
+        c.lineTo(s * 2.2 + 1.55 + stride, -1.8 - lift);
+        c.lineTo(s * 2.2 - 1.55 + stride, -1.8 - lift);
+        c.lineTo(knee - 1.9, ky);
         c.closePath();
       });
-      else part(c, shade(skin, -0.08), () => c.roundRect(s * 2.4 - 1.3 + stride * 0.6, -6, 2.6, 4.6 - lift, 1));
-      part(c, shoe, () => c.roundRect(s * 2.4 - 2 + stride + (back ? -0.4 : 0.6), -2.8 - lift, 4.8, 2.8, 1.2));
+      else part(c, shade(skin, -0.08), () => c.roundRect(s * 2.2 - 1.2 + stride * 0.6, -9.5, 2.4, 8 - lift, 1));
+      part(c, shoe, () => c.roundRect(s * 2.2 - 1.9 + stride + (back ? -0.4 : 0.6), -2.6 - lift, 4.6, 2.6, 1.2));
     }
     if (skirt) part(c, bottom, () => {
       c.moveTo(-wd / 2 - 0.3, hip - 3);
       c.lineTo(wd / 2 + 0.3, hip - 3);
-      c.lineTo(wd / 2 + 3.2 + sw * 0.6, -4.5);
-      c.lineTo(-wd / 2 - 3.2 + sw * 0.6, -4.5);
+      c.lineTo(wd / 2 + 2.8 + sw * 0.6, -8.5);
+      c.lineTo(-wd / 2 - 2.8 + sw * 0.6, -8.5);
       c.closePath();
     });
   }
@@ -100,8 +107,8 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
     c.save();
     c.translate(side * (wd / 2 - 0.4), sh + 2.2);
     c.rotate(side * -0.1 + swing * 0.32 - raise);
-    part(c, col, () => c.roundRect(-1.8, -0.6, 3.6, 10.6, 1.7));
-    part(c, skin, () => c.ellipse(0, 11, 1.9, 1.9, 0, 0, Math.PI * 2), 0.5);
+    part(c, col, () => c.roundRect(-1.7, -0.6, 3.4, 13.4, 1.7));
+    part(c, skin, () => c.ellipse(0, 13.8, 1.75, 1.85, 0, 0, Math.PI * 2), 0.5);
     c.restore();
   };
   const sip = p.act === "tea" ? Math.max(0, Math.sin(p.t / 2600 + p.phase * 20)) ** 6 : 0;
@@ -203,7 +210,12 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
   } else arm(1, sw, gest, top);
 
   // ---- head ----------------------------------------------------------------------------
-  part(c, shade(skin, -0.1), () => c.roundRect(-1.7, sh - 3, 3.4, 4, 1), 0.4);
+  part(c, shade(skin, -0.1), () => c.roundRect(-1.5, sh - 2.6, 3, 3.6, 1), 0.4);
+  // everything above the neck is drawn at head scale around the head's own centre
+  c.save();
+  c.translate(0, hy);
+  c.scale(HEAD, HEAD);
+  c.translate(0, -hy);
   const longHair = L.style === 2 || L.style === 8;
   if (longHair) part(c, hair, () => c.roundRect(back ? -6.2 : -6.8, hy - 3, back ? 12.4 : 4.8, L.style === 2 ? 13 : 9.5, 2.4));
   part(c, skin, () => c.ellipse(0, hy, 6.3, 6.6, 0, 0, Math.PI * 2));
@@ -311,6 +323,7 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
     if (!back) part(c, "#141d2c", () => c.roundRect(0.4, hy - 3.6, 7.8, 2, 1), 0.4);
     ellipse(c, back ? 0 : 0.5, hy - 5.4, 1.2, 1, "#e6c24a");
   }
+  c.restore();
   if (p.umbrella) {
     line(c, 4, sh + 4, 4, hy - 17, "#231d1c", 1);
     const uc = TOPS[(L.top + 2) % TOPS.length];
@@ -383,8 +396,8 @@ export function drawPortrait(c: Ctx, look: Look, size: number): void {
   g.addColorStop(1, "#16223a");
   c.fillStyle = g;
   c.fillRect(0, 0, size, size);
-  const k = (size / 144) * 5.1;
-  c.translate(size / 2 - 3 * k, size * 0.07 + 50 * k);
+  const k = (size / 144) * 6.6;
+  c.translate(size / 2 - 2 * k, size * 0.1 + 51 * k);
   c.scale(k, k);
   drawPerson(c, 0, 0, { look, fx: 1, fy: 0.4, moving: false, act: "idle", t: 0, phase: 0, sit: false });
   c.restore();

@@ -703,6 +703,23 @@ canvas.addEventListener("click", (e) => {
   if (isOpen(Math.floor(tx), Math.floor(ty))) auto = [tx, ty];
 });
 
+// ---- film grain: one small tile of noise, made here so that no image file is shipped -----------
+{
+  const g = document.createElement("canvas");
+  g.width = g.height = 192;
+  const gc = g.getContext("2d")!,
+    img = gc.createImageData(192, 192);
+  let seed = 20170418;
+  for (let i = 0; i < img.data.length; i += 4) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const v = 96 + ((seed >>> 24) % 64);
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  gc.putImageData(img, 0, 0);
+  $("grain").style.backgroundImage = `url(${g.toDataURL()})`;
+}
+
 // ---- boot ----------------------------------------------------------------------------------
 renderer.resize();
 $<HTMLButtonElement>("new").disabled = false;

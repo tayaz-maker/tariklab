@@ -602,6 +602,35 @@ export function paintBuilding(b: Building, st: Style, rs: number, haze = 0): Spr
   paintBays(c, b, st, "y", wins);
   paintHangs(c, b, wins);
   paintRoof(c, b, st, seed);
+  // Weathering, painted only where the building already is: soot and damp rising from the
+  // street, sun bleaching the top, and a grain so that plaster is not a flat fill.
+  c.globalCompositeOperation = "source-atop";
+  const age = c.createLinearGradient(0, oy, 0, oy + h);
+  age.addColorStop(0, "rgba(255,238,205,0.09)");
+  age.addColorStop(0.45, "rgba(255,238,205,0)");
+  age.addColorStop(0.72, "rgba(40,28,22,0.05)");
+  age.addColorStop(1, "rgba(40,28,22,0.24)");
+  c.fillStyle = age;
+  c.fillRect(ox, oy, w, h);
+  for (let i = 0, n = Math.floor((w * h) / 70); i < n; i++) {
+    const gx = ox + hash(seed, i, 1) * w,
+      gy = oy + hash(seed, i, 2) * h,
+      v = hash(seed, i, 3);
+    c.fillStyle = v > 0.5 ? "rgba(255,255,255,0.045)" : "rgba(20,14,10,0.05)";
+    c.fillRect(gx, gy, 0.9 + v * 1.6, 0.9 + (1 - v) * 1.6);
+  }
+  // rain streaks under a few sills and cornices
+  for (let i = 0; i < 9; i++) {
+    const gx = ox + 20 + hash(seed, i, 7) * (w - 40),
+      gy = oy + h * (0.25 + hash(seed, i, 8) * 0.4),
+      len = 14 + hash(seed, i, 9) * 30;
+    const streak = c.createLinearGradient(0, gy, 0, gy + len);
+    streak.addColorStop(0, "rgba(50,40,34,0.11)");
+    streak.addColorStop(1, "rgba(50,40,34,0)");
+    c.fillStyle = streak;
+    c.fillRect(gx, gy, 1.6 + hash(seed, i, 10) * 2.4, len);
+  }
+  c.globalCompositeOperation = "source-over";
   if (haze) {
     c.globalCompositeOperation = "source-atop";
     c.fillStyle = `rgba(150,172,190,${haze})`;
