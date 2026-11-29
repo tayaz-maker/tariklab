@@ -216,7 +216,8 @@ try {
   await page.waitForSelector("#hud:not([hidden])");
   const loaded = await state(page);
   assert.equal(loaded.name, "Tarık");
-  assert.equal(loaded.minute, saved.minute);
+  // the clock is already running again by the time we look, so allow it a moment; never backwards
+  assert.ok(loaded.minute >= saved.minute && loaded.minute - saved.minute <= 2, `clock resumed at ${loaded.minute}, saved at ${saved.minute}`);
   assert.ok(Math.abs(loaded.x - saved.x) < 0.01 && Math.abs(loaded.y - saved.y) < 0.01, "position restored");
   assert.equal(loaded.met.length, saved.met.length);
   report.checks.saveReload = true;
