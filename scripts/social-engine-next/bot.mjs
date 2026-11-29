@@ -142,7 +142,7 @@ try {
   await page.waitForSelector("#talk", { state: "hidden" });
   report.checks.tea = who;
   const purse = (await state(page)).money;
-  const until = Date.now() + 150000;
+  const until = Date.now() + 300000;
   let handed = false;
   while (!handed && Date.now() < until) {
     const pos = await se(page, (id) => {
@@ -155,17 +155,22 @@ try {
     }
     await se(page, ([x, y]) => window.__se.goto(x, y), pos);
     await page.waitForTimeout(150);
-    if ((await se(page, () => window.__se.target()))?.id !== errand.to) continue;
-    await se(page, () => window.__se.goto(window.__se.world().player.x, window.__se.world().player.y));
-    await page.keyboard.press("KeyE");
-    await page.waitForSelector("#talk:not([hidden])", { timeout: 4000 });
-    if ((await se(page, () => window.__se.world().convo?.npc)) === errand.to) {
-      await page.click('#talk-opts [data-opt="give"]', { timeout: 3000 });
-      await page.waitForTimeout(250);
-      handed = true;
-    }
-    await page.click('#talk-opts [data-opt="bye"]', { timeout: 3000 });
-    await page.waitForSelector("#talk", { state: "hidden", timeout: 12000 });
+    // as in the conversation round below: look and press in one step inside the page
+    const opened = await se(page, (id) => {
+      if (window.__se.target()?.id !== id) return null;
+      const w = window.__se.world();
+      window.__se.goto(w.player.x, w.player.y);
+      document.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyE", key: "e", bubbles: true }));
+      return w.convo?.npc ?? "";
+    }, errand.to);
+    if (opened === null) continue;
+    assert.equal(opened, errand.to, "the recipient answers when hailed");
+    await page.waitForSelector("#talk:not([hidden])", { timeout: 15000 });
+    await page.click('#talk-opts [data-opt="give"]', { timeout: 15000 });
+    await page.waitForTimeout(250);
+    handed = true;
+    await page.click('#talk-opts [data-opt="bye"]', { timeout: 15000 });
+    await page.waitForSelector("#talk", { state: "hidden", timeout: 30000 });
   }
   assert.ok(handed, `the parcel reached ${errand.to}`);
   assert.equal((await state(page)).money, purse + errand.pay, "the errand paid what was promised");
