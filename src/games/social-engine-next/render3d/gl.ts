@@ -324,6 +324,10 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
     half = target(w >> 1, h >> 1);
     qa = target(w >> 2, h >> 2);
     qb = target(w >> 2, h >> 2);
+    for (const fb of [sceneFbo, resolve.fbo]) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error("3D render target not supported");
+    }
     aoT = target(w >> 1, h >> 1);
     softA = target(w >> 1, h >> 1);
     softB = target(w >> 1, h >> 1);

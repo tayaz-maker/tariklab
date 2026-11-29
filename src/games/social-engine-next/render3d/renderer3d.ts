@@ -39,6 +39,11 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
   if (!E || (E.software && !force)) return null;
   const engine = E;
   overlay.parentElement!.insertBefore(glc, overlay);
+  let lost = false;
+  glc.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    lost = true;
+  });
   const c = overlay.getContext("2d")!;
   let city: City | null = null;
   const actorGeo = new Geo(60000),
@@ -62,10 +67,15 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     Hp = Math.max(240, Math.floor(overlay.clientHeight * dpr));
     overlay.width = Wp;
     overlay.height = Hp;
-    engine.resize(Math.max(2, Math.round((Wp * quality) / 2) * 2), Math.max(2, Math.round((Hp * quality) / 2) * 2));
+    try {
+      engine.resize(Math.max(2, Math.round((Wp * quality) / 2) * 2), Math.max(2, Math.round((Hp * quality) / 2) * 2));
+    } catch {
+      lost = true; // the next frame hands over to the 2D view
+    }
   }
 
   function draw(w: World, view: View, t: number, f: Frame): void {
+    if (lost) throw new Error("3D context lost");
     if (!Wp) resize();
     if (!city) city = buildCity(engine);
     const S = view.zoom * dpr,
@@ -424,5 +434,10 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     c.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  return { resize, draw, colours: () => engine.colours(), software: engine.software };
+  const dispose = (): void => {
+    glc.remove();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = 1;
+  };
+  return { resize, draw, dispose, fail: () => void (lost = true), colours: () => engine.colours(), software: engine.software };
 }

@@ -393,6 +393,13 @@ try {
       await page3.waitForTimeout(2500);
       await page3.screenshot({ path: join(out, "play-3d-b.png") });
       assert.deepEqual([...errors3, ...(await se(page3, () => window.__se.errors()))], [], "no errors in the 3D view");
+      // a driver that gives up mid-game: play carries on in the 2D view
+      await se(page3, () => window.__se.break3d());
+      await page3.waitForTimeout(1500);
+      assert.equal(await se(page3, () => window.__se.renderer()), "2d", "the game falls back to the 2D view");
+      assert.equal(await se(page3, () => document.querySelectorAll("#view").length), 1);
+      await page3.screenshot({ path: join(out, "play-3d-fallback.png") });
+      assert.deepEqual([...errors3, ...(await se(page3, () => window.__se.errors()))], [], "no errors after falling back");
       report.checks.view3d = true;
     } else report.checks.view3d = "unavailable";
     await context3.close();

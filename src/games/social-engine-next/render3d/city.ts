@@ -8,7 +8,7 @@ import { PAL } from "../render/palette.ts";
 import { NULL_CTX, capture, setFlat, type Sink } from "../render/iso.ts";
 import { paintGround } from "../render/ground.ts";
 import { AWNINGS, FLOORS, STYLES, WALLS, backdropStyle, drawAwning, faceTexture, heightOf, roofGeometry } from "../render/buildings.ts";
-import { drawProp } from "../render/props.ts";
+import { drawProp, drawRug } from "../render/props.ts";
 import { BACKDROP, BOATS, BOLLARDS, DECOR } from "../render/renderer.ts";
 import { Geo, MAT, PX_H, colour, type V3 } from "./geo.ts";
 import { car, prop3d, rowboat, scooter } from "./props3d.ts";
@@ -424,8 +424,33 @@ export function buildCity(E: Engine): City {
   capture(street);
   try {
     for (const p of roomProps) if (p.k !== "rug" && !prop3d(g, p, sign, [])) drawProp(NULL_CTX, p, 0, 0);
+    capture(sinkFor(g, 0.06));
+    for (const p of roomProps) if (p.k === "rug") drawRug(NULL_CTX, p.x, p.y);
   } finally {
     capture(null);
+  }
+  // something on the walls: a window with its curtain, a framed picture, a clock
+  for (const b of BUILDINGS) {
+    if (!b.venue) continue;
+    const v = Math.abs(hashStr(b.id)),
+      wx = b.x0 + 0.8 + hash(v, 1) * Math.max(0.2, b.x1 - b.x0 - 2.6),
+      frame = C("#f1ede2");
+    g.box(wx - 0.05, b.y0 + 0.03, 1.0, wx + 1.05, b.y0 + 0.07, 1.95, frame);
+    g.mat = MAT.glow;
+    g.glow = 0.55;
+    g.on = 1;
+    g.box(wx, b.y0 + 0.07, 1.05, wx + 1.0, b.y0 + 0.075, 1.9, C("#a9cfe0"));
+    g.on = 0;
+    g.glow = 0;
+    g.mat = MAT.plain;
+    g.box(wx + 0.48, b.y0 + 0.07, 1.05, wx + 0.52, b.y0 + 0.085, 1.9, frame);
+    g.box(wx, b.y0 + 0.07, 1.46, wx + 1.0, b.y0 + 0.085, 1.5, frame);
+    g.box(wx - 0.12, b.y0 + 0.07, 1.0, wx + 0.1, b.y0 + 0.1, 2.0, C(["#b5351f", "#3d7393", "#e6bd3f", "#3f7f5c"][v % 4]));
+    g.box(wx - 0.15, b.y0 + 0.07, 2.0, wx + 1.15, b.y0 + 0.11, 2.05, C("#6e4a2c"));
+    const py = b.y0 + 0.7 + hash(v, 2) * Math.max(0.2, b.y1 - b.y0 - 2.2);
+    g.box(b.x0 + 0.03, py, 1.25, b.x0 + 0.06, py + 0.7, 1.8, C("#6e4a2c"));
+    g.box(b.x0 + 0.06, py + 0.05, 1.3, b.x0 + 0.065, py + 0.65, 1.75, C(["#d8c9a0", "#9fb7c2", "#d9a08a"][v % 3]));
+    g.box(b.x0 + 0.065, py + 0.15, 1.3, b.x0 + 0.07, py + 0.55, 1.5, C(["#3f7f5c", "#2f4b6e", "#8f4d6e"][(v >> 2) % 3]));
   }
   const roomsCount = g.n - roomsFirst;
 
