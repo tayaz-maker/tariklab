@@ -1,13 +1,19 @@
 import type { Cat, ConvoOpt, Npc, World } from "../core/types.ts";
-import { rnd, pick } from "../core/rng.ts";
+import { rnd, rint, pick } from "../core/rng.ts";
 import { DAY, TPM, dayOf, hm, minuteOf, partOfDay, todOf } from "../core/time.ts";
-import { SPOTS, isOpen, canCross, roomAt, isGround, isSheltered } from "../world/map.ts";
-import { ITEMS } from "../world/people.ts";
+import { SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName } from "../world/map.ts";
+import { ITEMS, RENT } from "../world/people.ts";
 import * as L from "../world/lines.ts";
-import { isRaining, moving, visible } from "./npc.ts";
+import { isRaining, moving, say, visible } from "./npc.ts";
 import { nextFerry } from "./ferry.ts";
 
 const R = 0.2;
+export const BUCKET = 8;
+export const FISH_PRICE = 40;
+export const JOBS_PER_DAY = 5;
+export const LANDLORD = "sukran";
+const LANDLORD_TITLE = "Şükran Hanım";
+const CATCH = ["Bir istavrit", "Bir çinekop", "Bir izmarit", "Bir kefal", "Bir istavrit"];
 
 function canStand(x: number, y: number, cx: number, cy: number): boolean {
   const nx = Math.floor(x),
@@ -96,7 +102,29 @@ export function playerMinute(w: World, m: number): void {
     return;
   }
   p.hunger = Math.min(100, p.hunger + 0.07);
-  p.energy = Math.max(0, Math.min(100, p.energy + (p.seat ? 0.03 : -0.045)));
+  const fishing = !!p.seat && SPOTS[p.seat].t === "fish";
+  p.energy = Math.max(0, Math.min(100, p.energy + (p.seat && !fishing ? 0.03 : -0.045)));
+  if (fishing && p.fish < BUCKET && rnd(w) < (isRaining(w, m) ? 0.11 : 0.075)) {
+    p.fish++;
+    w.toast = { text: p.fish >= BUCKET ? `Kova doldu (${p.fish}). Kaptan'ın tezgâhına götür.` : `${pick(w, CATCH)} çektin! Kovada ${p.fish} balık var.`, tick: w.tick };
+  }
+  const e = p.errand;
+  if (e && m > e.due) {
+    const from = w.npcs.find((x) => x.id === e.from)!;
+    from.rel.player = Math.max(0, (from.rel.player ?? 0) - 3);
+    p.errand = null;
+    w.toast = { text: `Geç kaldın: ${from.title} işi başkasına verdi.`, tick: w.tick };
+  }
+  if (m >= p.rent.due) {
+    if (!p.rent.owed) p.rent.since = m;
+    p.rent.owed += RENT;
+    p.rent.due += 7 * DAY;
+    say(w, m, `Kira günü: ${LANDLORD_TITLE} haftalık kirayı bekliyor (₺${RENT}).`);
+  } else if (p.rent.owed && m - p.rent.since === 2 * DAY) {
+    const lord = w.npcs.find((x) => x.id === LANDLORD)!;
+    lord.rel.player = Math.max(0, (lord.rel.player ?? 0) - 6);
+    say(w, m, `${LANDLORD_TITLE} kirasını hâlâ alamamış; apartmanda konuşuluyor.`);
+  }
   if (w.convo) {
     const n = w.npcs.find((x) => x.id === w.convo!.npc)!;
     const far = (n.x - p.x) ** 2 + (n.y - p.y) ** 2 > 12;
@@ -105,14 +133,14 @@ export function playerMinute(w: World, m: number): void {
 }
 
 // ---- what the player can do right now ---------------------------------------------------
-export type Target = { kind: "npc" | "cat" | "seat" | "bed" | "stand"; id: string; label: string; x: number; y: number };
+export type Target = { kind: "npc" | "cat" | "seat" | "bed" | "stand" | "fish"; id: string; label: string; x: number; y: number };
 
 const SEATS = new Set(["bench", "teaOut", "teaIn", "lok", "home"]);
 
 export function findTarget(w: World): Target | null {
   const p = w.player;
   if (p.sleepUntil || w.convo) return null;
-  if (p.seat) return { kind: "stand", id: p.seat, label: "Kalk", x: p.x, y: p.y };
+  if (p.seat) return { kind: "stand", id: p.seat, label: SPOTS[p.seat].t === "fish" ? `Oltayı topla · kovada ${p.fish} balık` : "Kalk", x: p.x, y: p.y };
   const room = roomAt(Math.floor(p.x), Math.floor(p.y));
   let best: Target | null = null,
     bestD = 99;
@@ -137,6 +165,7 @@ export function findTarget(w: World): Target | null {
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
     if (s.t === "bed") offer({ kind: "bed", id, label: bedLabel(todOf(minuteOf(w))), x: s.x, y: s.y }, d, 1.7);
     else if (SEATS.has(s.t) && !w.spots[id]) offer({ kind: "seat", id, label: "Otur", x: s.x, y: s.y }, d + 0.1, 1.2);
+    else if (s.t === "fish" && !w.spots[id]) offer({ kind: "fish", id, label: p.fish >= BUCKET ? "Kova dolu · önce balıkları sat" : "Olta at", x: s.x, y: s.y }, d + 0.25, 1.1);
   }
   return best;
 }
@@ -169,6 +198,7 @@ export function interact(w: World): boolean {
     const s = SPOTS[p.seat!];
     delete w.spots[p.seat!];
     p.seat = null;
+    if (!s.sit) return true; // an angler is already standing on the quay
     // step off the seat onto the nearest free neighbouring cell
     for (const [dx, dy] of [[s.fx, s.fy], [0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
       const x = s.cx + dx,
@@ -187,6 +217,11 @@ export function interact(w: World): boolean {
     p.mx = p.my = 0;
     return true;
   }
+  if (t.kind === "fish" && p.fish >= BUCKET) {
+    w.toast = { text: "Kova dolu. Balıkları Kaptan'ın tezgâhına sat.", tick: w.tick };
+    return false;
+  }
+  if (t.kind === "fish") p.done.cast = 1;
   const s = SPOTS[t.id];
   w.spots[t.id] = "player";
   p.seat = t.id;
@@ -224,10 +259,58 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
     { id: "news", label: "Mahallede neler oluyor?" },
     { id: "about", label: "Biraz kendinden bahsetsene." },
   ];
+  const p = w.player;
+  if (p.errand?.to === n.id) o.unshift({ id: "give", label: `${cap(p.errand.what)} teslim et` });
+  if (n.id === LANDLORD && p.rent.owed) o.unshift({ id: "rent", label: `Kirayı öde · ₺${Math.min(p.rent.owed, RENT)}` });
   if (atWork(n) && n.job?.sells)
-    for (const id of n.job.sells) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ₺${ITEMS[id].price}` });
+    for (const id of n.job.sells) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ₺${priceFor(n, id)}` });
+  if (atWork(n) && tillOf(n) === "balik" && p.fish) o.push({ id: "sell", label: `Balıkları sat (${p.fish}) · ₺${p.fish * FISH_PRICE}` });
+  if (atWork(n) && L.PARCEL[tillOf(n)] && !p.errand) o.push({ id: "job", label: "Yapılacak bir iş var mı?" });
+  if (n.act.type === "tea" && !moving(n)) o.push({ id: "treat", label: `Bir çay ısmarla · ₺${ITEMS.cay.price}` });
   o.push({ id: "bye", label: "Görüşürüz." });
   return o;
+}
+
+const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
+const tillOf = (n: Npc): string => (n.job?.kind === "waiter" ? "lokanta" : (n.job?.spot ?? "").replace("w.", "").replace(/2$/, ""));
+/** Friends of the house pay a tenth less. */
+export const priceFor = (n: Npc, item: string): number => {
+  const price = ITEMS[item].price;
+  return (n.rel.player ?? 0) >= 20 ? Math.max(5, Math.round((price * 0.9) / 5) * 5) : price;
+};
+
+/** Dative ending for a title: "Rıza Usta'ya", "Songül'e", "Nurettin Bey'e". */
+export function dative(title: string): string {
+  const v = [...title.toLocaleLowerCase("tr")].filter((ch) => "aıoueiöü".includes(ch));
+  const last = v[v.length - 1] ?? "e",
+    back = "aıou".includes(last),
+    endsVowel = "aıoueiöü".includes(title.toLocaleLowerCase("tr").slice(-1));
+  return `${title}'${endsVowel ? "y" : ""}${back ? "a" : "e"}`;
+}
+
+function offerJob(w: World, n: Npc, m: number): string {
+  const p = w.player,
+    day = dayOf(m);
+  if (p.errand) return pick(w, L.JOB_BUSY);
+  if (p.jobDay !== day) {
+    p.jobDay = day;
+    p.jobs = 0;
+  }
+  if (p.jobs >= JOBS_PER_DAY) return pick(w, L.JOB_TIRED);
+  // someone who will still be out and about for a while: at work, or settled somewhere
+  const pool = w.npcs.filter((x) => {
+    if (x.id === n.id || !visible(x) || moving(x) || x.goal) return false;
+    if (x.job?.kind === "commute" && x.commuted !== day) return false;
+    const a = x.act.type;
+    return (a === "work" || a === "busk" || a === "tea" || a === "bench" || a === "fish" || a === "watch") && x.act.until - m >= 25;
+  });
+  if (!pool.length) return pick(w, L.JOB_NONE);
+  const to = pick(w, pool);
+  const dist = Math.abs(to.x - n.x) + Math.abs(to.y - n.y);
+  const pay = Math.round((45 + dist * 2.2 + rint(w, 0, 20)) / 5) * 5;
+  p.errand = { from: n.id, to: to.id, what: L.PARCEL[tillOf(n)], pay, due: m + 120 };
+  p.jobs++;
+  return pick(w, L.JOB_OFFER).replace("{what}", p.errand.what).replace("{to}", dative(to.title)).replace("{pay}", String(pay)).replace("{where}", areaName(to.x, to.y));
 }
 
 function mood(w: World, n: Npc, m: number): string {
@@ -268,6 +351,7 @@ export function talkStart(w: World, id: string): boolean {
     text = pick(w, L.GREET_KNOWN[partOfDay(tod)]);
     if (met.day === day - 1 && rnd(w) < 0.5) text += ` ${pick(w, L.GREET_YESTERDAY)}`;
   }
+  if (id === LANDLORD && p.rent.owed && met.n > 0) text = pick(w, L.RENT_ASK).replace("{owed}", String(p.rent.owed));
   met.n++;
   met.day = day;
   const d = Math.sqrt((p.x - n.x) ** 2 + (p.y - n.y) ** 2) || 1;
@@ -314,16 +398,57 @@ export function talkChoose(w: World, optId: string): boolean {
       text = L.BIO[n.id][met.facts++];
       rel(2);
     } else text = pick(w, L.NO_MORE);
+  } else if (optId === "job") {
+    text = offerJob(w, n, m);
+  } else if (optId === "give") {
+    const e = p.errand!,
+      from = w.npcs.find((x) => x.id === e.from)!;
+    p.money += e.pay;
+    p.errand = null;
+    p.done.errand = (p.done.errand ?? 0) + 1;
+    rel(5);
+    from.rel.player = Math.min(100, (from.rel.player ?? 0) + 3);
+    text = pick(w, L.GIVE_OK).replace("{from}", from.title);
+    say(w, m, `${p.name}, ${from.title} adına ${dative(n.title)} ${e.what} ulaştırdı.`);
+  } else if (optId === "sell") {
+    const pay = p.fish * FISH_PRICE;
+    p.money += pay;
+    p.done.fishSold = (p.done.fishSold ?? 0) + p.fish;
+    p.fish = 0;
+    rel(2);
+    text = pick(w, L.FISH_SOLD).replace("{pay}", String(pay));
+  } else if (optId === "treat") {
+    const price = ITEMS.cay.price;
+    if (met.treat === day) text = pick(w, L.TREAT_AGAIN);
+    else if (p.money < price) text = pick(w, L.BUY_POOR);
+    else {
+      p.money -= price;
+      w.tills.cay = (w.tills.cay ?? 0) + price;
+      met.treat = day;
+      p.done.treat = (p.done.treat ?? 0) + 1;
+      rel(6);
+      text = pick(w, L.TREAT_OK);
+    }
+  } else if (optId === "rent") {
+    if (p.money < RENT) text = pick(w, L.RENT_POOR);
+    else {
+      p.money -= RENT;
+      p.rent.owed -= RENT;
+      p.rent.since = m;
+      p.done.rent = (p.done.rent ?? 0) + 1;
+      n.money += RENT;
+      rel(4);
+      text = pick(w, L.RENT_PAID);
+    }
   } else if (optId.startsWith("buy:")) {
-    const item = ITEMS[optId.slice(4)];
+    const item = { ...ITEMS[optId.slice(4)], price: priceFor(n, optId.slice(4)) };
     if (p.money < item.price) text = pick(w, L.BUY_POOR);
     else {
       p.money -= item.price;
       p.hunger = Math.max(0, p.hunger + item.hunger);
       p.energy = Math.min(100, p.energy + item.energy);
       p.done[item.done] = (p.done[item.done] ?? 0) + 1;
-      const till = n.job!.spot!.replace("w.", "").replace(/2$/, "");
-      w.tills[till] = (w.tills[till] ?? 0) + item.price;
+      w.tills[tillOf(n)] = (w.tills[tillOf(n)] ?? 0) + item.price;
       text = pick(w, L.BUY_OK);
       rel(1);
     }

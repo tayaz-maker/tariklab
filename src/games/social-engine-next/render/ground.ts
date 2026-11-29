@@ -1,5 +1,5 @@
 import { hash } from "../core/rng.ts";
-import { BUILDINGS, T, W, H, tileAt } from "../world/map.ts";
+import { BUILDINGS, PROPS, SPOTS, T, W, H, tileAt } from "../world/map.ts";
 import { PAL } from "./palette.ts";
 import { type Ctx, HW, HH, px, py, poly, ellipse, rgba, shade } from "./iso.ts";
 
@@ -33,6 +33,55 @@ function joints(c: Ctx, x: number, y: number, col: string, alpha: number, alongX
 }
 
 const land = (t: number): boolean => t !== T.SEA && !solid(t);
+
+/** Lay a tile as n × m separate stones, each a shade of its own, so a pavement reads as
+ * laid stone and not as a flat colour. */
+function slabs(c: Ctx, x: number, y: number, n: number, m: number, base: string, amt: number, seed: number): void {
+  for (let j = 0; j < m; j++)
+    for (let i = 0; i < n; i++) {
+      const u0 = i / n,
+        u1 = (i + 1) / n,
+        v0 = j / m,
+        v1 = (j + 1) / m,
+        h = hash(x * n + i, y * m + j, seed);
+      // one stone in fourteen was replaced at some point and never quite matched
+      const tone = h > 0.93 ? -amt * 2.2 : h < 0.06 ? amt * 1.8 : (h - 0.5) * 2 * amt;
+      poly(c, [px(x + u0, y + v0), py(x + u0, y + v0) - 0.3, px(x + u1, y + v0) + 0.5, py(x + u1, y + v0), px(x + u1, y + v1), py(x + u1, y + v1) + 0.3, px(x + u0, y + v1) - 0.5, py(x + u0, y + v1)], shade(base, tone));
+    }
+}
+
+/** Marks of use: a faint stain, a hairline crack, a few fallen leaves. */
+function wear(c: Ctx, x: number, y: number, leaves: boolean): void {
+  const h = hash(x, y, 61);
+  if (h < 0.12) {
+    const u = 0.25 + hash(x, y, 62) * 0.5,
+      v = 0.25 + hash(x, y, 63) * 0.5;
+    ellipse(c, px(x + u, y + v), py(x + u, y + v), 9 + hash(x, y, 64) * 9, 4 + hash(x, y, 65) * 4, "rgba(70,58,40,0.07)");
+  } else if (h > 0.955) {
+    const u = hash(x, y, 66) * 0.6,
+      v = hash(x, y, 67) * 0.6;
+    c.beginPath();
+    c.moveTo(px(x + u, y + v), py(x + u, y + v));
+    c.lineTo(px(x + u + 0.14, y + v + 0.1), py(x + u + 0.14, y + v + 0.1));
+    c.lineTo(px(x + u + 0.2, y + v + 0.3), py(x + u + 0.2, y + v + 0.3));
+    c.lineTo(px(x + u + 0.36, y + v + 0.34), py(x + u + 0.36, y + v + 0.34));
+    c.strokeStyle = "rgba(60,50,38,0.2)";
+    c.lineWidth = 0.5;
+    c.stroke();
+  }
+  if (leaves)
+    for (let i = 0; i < 5; i++) {
+      const u = hash(x, y, 70 + i),
+        v = hash(x, y, 80 + i);
+      c.save();
+      c.translate(px(x + u, y + v), py(x + u, y + v));
+      c.rotate(hash(x, y, 90 + i) * 3.1);
+      ellipse(c, 0, 0, 2.1, 0.9, ["#7a9a3f", "#a8a23c", "#c98f3a", "#6f8f3a", "#b77a34"][i]);
+      c.restore();
+    }
+}
+const TREES: [number, number][] = PROPS.filter((p) => p.k === "tree").map((p) => [Math.floor(p.x), Math.floor(p.y)]);
+const underTree = (x: number, y: number): boolean => TREES.some(([tx, ty]) => Math.abs(tx - x) <= 1 && Math.abs(ty - y) <= 1 && (tx !== x || ty !== y) && hash(x, y, tx) > 0.35);
 
 function tile(c: Ctx, x: number, y: number): void {
   const t = tileAt(x, y);
@@ -77,8 +126,11 @@ function tile(c: Ctx, x: number, y: number): void {
   } else if (t === T.PLAZA) {
     if (inGarden(x, y)) {
       const edge = x === 9 || x === 15 || y === 13 || y === 22;
-      poly(c, diamond, shade(vary(PAL.brick[0], 0.035), edge ? -0.13 : 0));
+      poly(c, diamond, shade(PAL.brick[0], edge ? -0.13 : 0));
+      if (edge) slabs(c, x, y, 4, 2, shade(PAL.brick[0], -0.13), 0.04, 14);
+      else slabs(c, x, y, 2, 3, PAL.brick[0], 0.05, 15);
       joints(c, x, y, PAL.brickJoint, 0.45, edge ? [0.5] : [1 / 3, 2 / 3], [0.25, 0.75], true);
+      wear(c, x, y, underTree(x, y));
     } else {
       // limestone square: a rose of two stones around the statue, darker bands every six
       // tiles and a border course where the square meets the street and the quay
@@ -97,12 +149,38 @@ function tile(c: Ctx, x: number, y: number): void {
         base = "#c6b48f";
         fine = true;
       }
-      poly(c, diamond, vary(base, 0.022));
-      joints(c, x, y, PAL.plazaJoint, fine ? 0.42 : 0.3, fine ? [1 / 3, 2 / 3] : [0.5], fine ? [1 / 3, 2 / 3] : [0.5]);
+      poly(c, diamond, base);
+      if (fine) slabs(c, x, y, 3, 3, base, 0.035, 11);
+      else slabs(c, x, y, 2, 2, vary(base, 0.012), 0.026, 12);
+      joints(c, x, y, PAL.plazaJoint, fine ? 0.42 : 0.34, fine ? [1 / 3, 2 / 3] : [0.5], fine ? [1 / 3, 2 / 3] : [0.5]);
+      wear(c, x, y, underTree(x, y));
     }
   } else if (t === T.QUAY) {
-    poly(c, diamond, vary(PAL.quay[0], 0.028));
+    poly(c, diamond, PAL.quay[0]);
+    slabs(c, x, y, 1, 2, vary(PAL.quay[0], 0.012), 0.03, 13);
     joints(c, x, y, PAL.quayJoint, 0.4, [0.5], [y % 2 ? 0.5 : 0.02]);
+    wear(c, x, y, underTree(x, y));
+    // a fish stencilled on the flags marks each place the council lets people cast a line
+    for (const id in SPOTS) {
+      const sp = SPOTS[id];
+      if (sp.t !== "fish" || Math.floor(sp.x) !== x || Math.floor(sp.y) !== y) continue;
+      const ux = sp.x - sp.fx * 0.42,
+        uy = sp.y - sp.fy * 0.42;
+      c.save();
+      c.translate(px(ux, uy), py(ux, uy));
+      c.rotate(sp.fy ? 0.4636 : -0.4636);
+      c.fillStyle = "rgba(38,84,104,0.5)";
+      c.beginPath();
+      c.ellipse(0, 0, 6.5, 2.5, 0, 0, Math.PI * 2);
+      c.moveTo(5.5, 0);
+      c.lineTo(10, -2.8);
+      c.lineTo(10, 2.8);
+      c.closePath();
+      c.fill();
+      c.fillStyle = "rgba(240,236,220,0.8)";
+      c.fillRect(-4.2, -0.9, 1, 1);
+      c.restore();
+    }
     // pale coping stones along the water's edge
     if (tileAt(x, y + 1) === T.SEA) poly(c, [px(x, y + 0.74), py(x, y + 0.74), px(x + 1, y + 0.74), py(x + 1, y + 0.74), px(x + 1, y + 1), py(x + 1, y + 1), px(x, y + 1), py(x, y + 1)], "#d3ccbd", "rgba(90,84,70,0.45)", 0.6);
     if (tileAt(x + 1, y) === T.SEA) poly(c, [px(x + 0.74, y), py(x + 0.74, y), px(x + 1, y), py(x + 1, y), px(x + 1, y + 1), py(x + 1, y + 1), px(x + 0.74, y + 1), py(x + 0.74, y + 1)], "#cbc4b4", "rgba(90,84,70,0.45)", 0.6);

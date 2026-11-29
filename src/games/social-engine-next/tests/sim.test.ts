@@ -5,13 +5,14 @@ import { join } from "node:path";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, hm, minuteOf, todOf, dowOf, dayOf } from "../core/time.ts";
 import { BUILDINGS, SPOTS, STROLL, ROUTES, isOpen, venueAt, roomAt } from "../world/map.ts";
-import { PEOPLE, ITEMS } from "../world/people.ts";
+import { PEOPLE, ITEMS, RENT } from "../world/people.ts";
 import { BIO } from "../world/lines.ts";
 import { findPath } from "../sim/path.ts";
 import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import { decodeSave, encodeSave, listSlots, readSlot, writeSlot } from "../sim/save.ts";
-import { findTarget, interact, talkChoose, talkStart } from "../sim/player.ts";
+import { BUCKET, FISH_PRICE, LANDLORD, dative, findTarget, interact, priceFor, talkChoose, talkStart } from "../sim/player.ts";
+import { hashStr } from "../core/rng.ts";
 import { steerTo, walkTo } from "../sim/autopilot.ts";
 import { FERRIES } from "../sim/ferry.ts";
 
@@ -269,6 +270,144 @@ test("buying, sitting, petting a cat and sleeping all change the player as shown
   assert.equal(todOf(minuteOf(w)), hm(8));
   assert.ok(w.player.energy > 95);
   assert.equal(w.player.done.slept, 1);
+});
+
+/** Walk up to a neighbour with ordinary input until the game offers them as the target. */
+function approach(w: World, id: string, maxTicks = 3000): boolean {
+  const n = w.npcs.find((x) => x.id === id)!;
+  for (let i = 0; i < maxTicks && !n.hidden; i++) {
+    if (findTarget(w)?.id === id) break;
+    steerTo(w, n.x, n.y);
+    step(w);
+  }
+  w.player.mx = w.player.my = 0;
+  return findTarget(w)?.id === id;
+}
+
+test("an errand is offered by a tradesman, carried across the square and paid on delivery", () => {
+  const w = createWorld(5);
+  stepMany(w, 3 * 60 * TPM); // 10:00
+  assert.ok(walkTo(w, 4.5, 15.5, 4000), "walk to the tea counter");
+  assert.ok(talkStart(w, "riza"));
+  assert.ok(w.convo!.opts.some((o) => o.id === "job"), "a tradesman at work can be asked for work");
+  assert.ok(talkChoose(w, "job"));
+  const e = w.player.errand!;
+  assert.ok(e, "the errand was handed over");
+  assert.equal(e.from, "riza");
+  assert.ok(e.pay >= 45 && e.pay % 5 === 0);
+  assert.ok(w.convo!.text.includes(String(e.pay)), "the pay is named up front");
+  assert.ok(!w.convo!.opts.some((o) => o.id === "job"), "one parcel at a time");
+  assert.ok(!talkChoose(w, "job"));
+  assert.equal(w.player.errand, e);
+  talkChoose(w, "bye");
+
+  const money = w.player.money,
+    to = w.npcs.find((n) => n.id === e.to)!,
+    liked = to.rel.player ?? 0;
+  assert.ok(approach(w, e.to), `reach ${e.to} with the parcel`);
+  assert.ok(minuteOf(w) <= e.due, "well inside the two hours");
+  assert.ok(interact(w));
+  assert.ok(w.convo!.opts.some((o) => o.id === "give"));
+  assert.ok(talkChoose(w, "give"));
+  assert.equal(w.player.money, money + e.pay);
+  assert.equal(w.player.errand, null);
+  assert.equal(w.player.done.errand, 1);
+  assert.ok((to.rel.player ?? 0) >= liked + 5, "a delivered parcel is remembered");
+  assert.ok(w.feed.some((f) => f.text.includes(w.player.name)), "the street hears about it");
+  talkChoose(w, "bye");
+
+  // a second parcel that is never delivered is taken back, at a small cost in goodwill
+  assert.ok(walkTo(w, 4.5, 15.5, 6000));
+  const riza = w.npcs.find((n) => n.id === "riza")!;
+  assert.ok(talkStart(w, "riza"));
+  talkChoose(w, "job");
+  talkChoose(w, "bye");
+  assert.ok(w.player.errand, "a second errand");
+  const rel = riza.rel.player ?? 0;
+  stepMany(w, 125 * TPM);
+  assert.equal(w.player.errand, null);
+  assert.ok((riza.rel.player ?? 0) < rel);
+
+  assert.equal(dative("Rıza Usta"), "Rıza Usta'ya");
+  assert.equal(dative("Songül"), "Songül'e");
+  assert.equal(dative("Şükran Hanım"), "Şükran Hanım'a");
+  assert.equal(dative("Kaptan Sami"), "Kaptan Sami'ye");
+});
+
+test("fish caught on the quay fill a bucket and sell at the fishmonger's stall", () => {
+  const w = createWorld(8);
+  stepMany(w, 3 * 60 * TPM);
+  const s = SPOTS.fish2;
+  assert.ok(walkTo(w, s.x, s.y - 0.5, 6000), "walk to the quay");
+  const everyone = w.npcs,
+    taken = w.spots;
+  w.npcs = [];
+  w.spots = {};
+  for (let i = 0; i < 400 && findTarget(w)?.kind !== "fish"; i++) {
+    steerTo(w, s.x, s.y);
+    step(w);
+  }
+  w.player.mx = w.player.my = 0;
+  assert.equal(findTarget(w)?.kind, "fish");
+  assert.ok(interact(w));
+  assert.equal(SPOTS[w.player.seat!].t, "fish");
+  stepMany(w, 4 * 60 * TPM);
+  assert.equal(w.player.fish, BUCKET, "four hours fill the bucket and no more");
+  assert.equal(findTarget(w)?.kind, "stand");
+  interact(w);
+  assert.equal(w.player.seat, null);
+  assert.ok(!interact(w) || w.player.seat === null, "a full bucket cannot be topped up");
+  w.npcs = everyone;
+  w.spots = taken;
+
+  const monger = w.npcs.find((n) => n.job?.spot === "w.balik")!;
+  stepMany(w, ((hm(15) - todOf(minuteOf(w)) + DAY) % DAY) * TPM);
+  assert.equal(monger.act.type, "work", "the fishmonger is at the stall mid-afternoon");
+  assert.ok(walkTo(w, 29.5, 10.5, 8000), "walk to the stall");
+  assert.ok(talkStart(w, monger.id));
+  const money = w.player.money;
+  assert.ok(w.convo!.opts.some((o) => o.id === "sell"));
+  assert.ok(talkChoose(w, "sell"));
+  assert.equal(w.player.money, money + BUCKET * FISH_PRICE);
+  assert.equal(w.player.fish, 0);
+  assert.equal(w.player.done.fishSold, BUCKET);
+  monger.rel.player = 30;
+  assert.equal(priceFor(monger, "balik"), 100, "friends of the house pay a tenth less");
+});
+
+test("rent falls due on Sunday evening, is paid to the landlady, and old saves gain the new fields", () => {
+  const w = createWorld(9);
+  assert.equal(w.player.rent.owed, 0);
+  stepMany(w, (6 * DAY + hm(20) + 1 - minuteOf(w)) * TPM);
+  assert.equal(dowOf(minuteOf(w)), 6);
+  assert.equal(w.player.rent.owed, RENT);
+  assert.ok(w.feed.some((f) => f.text.includes("Kira günü")));
+  const lady = w.npcs.find((n) => n.id === LANDLORD)!;
+  for (let i = 0; i < 2 * DAY * TPM && (lady.hidden || moving(lady)); i++) step(w);
+  assert.ok(!lady.hidden, "the landlady comes out again");
+  Object.assign(w.player, { x: lady.x, y: lady.y + 0.7, sleepUntil: 0, seat: null, money: 100 });
+  assert.ok(talkStart(w, LANDLORD));
+  assert.ok(w.convo!.opts.some((o) => o.id === "rent"));
+  talkChoose(w, "rent");
+  assert.equal(w.player.rent.owed, RENT, "not enough money, nothing changes");
+  w.player.money = 2000;
+  talkChoose(w, "rent");
+  assert.equal(w.player.rent.owed, 0);
+  assert.equal(w.player.money, 2000 - RENT);
+  assert.equal(w.player.done.rent, 1);
+  assert.ok(!w.convo!.opts.some((o) => o.id === "rent"));
+
+  // a version 1 save has none of this; it loads with a clean slate and the next Sunday ahead
+  const old = JSON.parse(JSON.stringify(w));
+  for (const k of ["errand", "jobDay", "jobs", "fish", "rent"]) delete old.player[k];
+  old.v = 1;
+  const body = JSON.stringify(old);
+  const back = decodeSave(JSON.stringify({ game: "social-engine-next", v: 1, sum: hashStr(body), body }));
+  assert.equal(back.v, 2);
+  assert.equal(back.player.fish, 0);
+  assert.equal(back.player.errand, null);
+  assert.ok(back.player.rent.due > minuteOf(back) && (back.player.rent.due - hm(20)) % (7 * DAY) === 6 * DAY);
+  step(back);
 });
 
 test("the rejected district name and foreign assets stay out of the new game", () => {

@@ -22,6 +22,8 @@ export type Frame = {
   showPlayer: boolean;
   /** Short texts that rise and fade over a spot in the world (prices paid, a new acquaintance). */
   floats: { text: string; x: number; y: number; born: number; col: string }[];
+  /** Neighbours the player is looking for right now (a parcel to hand over, rent to pay). */
+  marks?: Record<string, string>;
 };
 
 type Node = {
@@ -214,14 +216,19 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const v = venueAt(x, y);
       return v ? cut[v.id] : 1;
     };
-    // a tree standing between the camera and the player thins out so the player is never lost
+    // a tree standing between the camera and the player (or someone the player is looking for)
+    // thins out, so neither is ever lost behind the leaves
+    const seen: [number, number][] = f.showPlayer && !pv ? [[w.player.x, w.player.y]] : [];
+    for (const id in f.marks ?? {}) {
+      const n = w.npcs.find((x) => x.id === id);
+      if (n && !n.hidden) seen.push([n.x, n.y]);
+    }
     for (let i = 0; i < PROPS.length; i++) {
       const p = PROPS[i];
       if (p.k !== "tree") continue;
       const tx = Math.floor(p.x) + 0.5,
-        ty = Math.floor(p.y) + 0.5,
-        P = w.player;
-      const hides = f.showPlayer && !pv && tx + ty > P.x + P.y + 0.2 && Math.abs(px(tx, ty) - px(P.x, P.y)) < 50 && py(P.x, P.y, 24) > py(tx, ty, 132) && py(P.x, P.y, 24) < py(tx, ty, 34);
+        ty = Math.floor(p.y) + 0.5;
+      const hides = seen.some(([X, Y]) => tx + ty > X + Y + 0.2 && Math.abs(px(tx, ty) - px(X, Y)) < 50 && py(X, Y, 24) > py(tx, ty, 132) && py(X, Y, 24) < py(tx, ty, 34));
       const cur = treeFade[i] ?? 0;
       treeFade[i] = cur + Math.max(-dt / 220, Math.min(dt / 220, (hides ? 1 : 0) - cur));
     }
@@ -694,7 +701,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       if (a <= 0.01) return;
       const [ix, iy] = f.at(id, x, y);
       const pl = w.player,
-        act = n ? n.act.type : "idle",
+        act = n ? n.act.type : pl.seat && SPOTS[pl.seat].t === "fish" ? "fish" : pl.errand ? "carry" : "idle",
         spot = n ? n.act.spot : pl.seat,
         sit = !!(spot && SPOTS[spot]?.sit) && !(n && n.pi < n.path.length);
       const lie = !n && pl.sleepUntil > 0;
@@ -703,11 +710,28 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const moving = n ? n.pi < n.path.length && w.convo?.npc !== id : pl.moving;
       const bed = SPOTS["home.bed"];
       const [dxp, dyp] = lie ? [bed.x, bed.y] : [ix, iy];
-      pt(dxp, dyp, 64, 22, alphaDraw(a, () =>
+      const mark = f.marks?.[id];
+      pt(dxp, dyp, 64, 22, alphaDraw(a, () => {
         drawPerson(c, px(dxp, dyp), py(dxp, dyp, lie ? 11 : sit && spot && SPOTS[spot].t === "bench" ? 2 : 0), {
           look: n ? n.look : pl.look, fx: n ? n.fx : pl.fx, fy: n ? n.fy : pl.fy, moving, act, t, phase: (hashStr(id) % 997) / 997, sit, umbrella, talk, lie,
-        }),
-      ), 0.012);
+        });
+        if (mark) {
+          // a small pennant bobbing over the neighbour the player is looking for
+          const X = px(dxp, dyp),
+            Y = py(dxp, dyp, (sit ? 50 : 60) + Math.sin(t / 240) * 2.5);
+          c.beginPath();
+          c.moveTo(X, Y + 7);
+          c.lineTo(X - 5.5, Y - 1);
+          c.lineTo(X, Y - 7);
+          c.lineTo(X + 5.5, Y - 1);
+          c.closePath();
+          c.fillStyle = mark;
+          c.fill();
+          c.strokeStyle = "rgba(20,18,16,0.75)";
+          c.lineWidth = 1.2;
+          c.stroke();
+        }
+      }), 0.012);
     };
     for (const n of w.npcs) if (!n.hidden) person(n.id, n.x, n.y, n);
     if (f.showPlayer) person("player", w.player.x, w.player.y, null);

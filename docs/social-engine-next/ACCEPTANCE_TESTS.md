@@ -20,6 +20,17 @@ Bir aşama, aşağıdaki ölçüler otomatik testte geçmeden "bitti" sayılmaz.
 | Testler üst üste | 20/20 | iş akışı |
 | Yayındaki derleme kaynakla aynı | evet | `build.mjs --check` |
 
+## 1. aşamaya ek — Geçimin ilk adımı
+| Kriter | Sınır | Nerede ölçülür |
+|---|---|---|
+| Esnaf iş verir, emanet teslim edilir, söylenen para ödenir | birebir | `tests/sim.test.ts` + `bot.mjs` |
+| Teslim edilmeyen iş 2 saat sonra geri alınır, hatır düşer | evet | `tests/sim.test.ts` |
+| 4 saat balık tutunca kova tam 8 balıkla dolar; tezgâhta 8 × ₺40 eder | birebir | aynı |
+| Gerçek tuşla olta atılır, en az 1 balık tutulur, E ile toplanır | evet | `bot.mjs` |
+| Pazar 20:00'de ₺900 kira borç yazılır; para yetmezse ödenmez, yetince borç sıfırlanır | birebir | `tests/sim.test.ts` |
+| Eski (1. sürüm) kayıt açılır, yeni alanlar temiz başlar | evet | aynı |
+| Ahbap esnaf yüzde on indirim yapar | ₺110 → ₺100 | aynı |
+
 ## 2. aşama — Yaşayan toplum
 180 gün aç kalan yok · oyuncusuz günde ≥ 15 karakter-karakter olayı · süresi dolan görev
 < %20 · 14 mekânın 14'ü farklı içerik.
