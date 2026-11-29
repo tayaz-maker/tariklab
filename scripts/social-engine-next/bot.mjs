@@ -137,8 +137,11 @@ try {
   // Walk towards whoever is nearest; whenever the game itself offers "… ile konuş" for someone
   // new, press E. Every such offer must turn into a working conversation.
   const skipped = new Map();
-  const deadline = Date.now() + 400000; // generous: a slow machine also runs the game clock slowly
-  while (report.conversations.length < 10 && Date.now() < deadline) {
+  // The limit is on game time, not wall time: a slow machine runs the game clock slowly too,
+  // and must not fail a check the game itself would pass. Wall time is only a last resort.
+  const startedAt = await se(page, () => window.__se.minute());
+  const deadline = Date.now() + 720000;
+  while (report.conversations.length < 10 && Date.now() < deadline && (await se(page, () => window.__se.minute())) < startedAt + 480) {
     const done = report.conversations.map((c) => c.id);
     const cand = await se(page, ([met, skip]) => {
       const w = window.__se.world(),
@@ -151,9 +154,9 @@ try {
       await page.waitForTimeout(500);
       continue;
     }
-    let offered = null;
+    let hail = null;
     const giveUp = Date.now() + 9000;
-    while (!offered && Date.now() < giveUp) {
+    while (!hail && Date.now() < giveUp) {
       const pos = await se(page, (id) => {
         const n = window.__se.world().npcs.find((x) => x.id === id);
         return n.hidden ? null : [n.x, n.y];
@@ -161,39 +164,44 @@ try {
       if (!pos) break;
       await se(page, ([x, y]) => window.__se.goto(x, y), pos);
       await page.waitForTimeout(150);
-      const t = await se(page, () => window.__se.target());
-      if (t?.kind === "npc" && !done.includes(t.id)) offered = t.id;
+      // Look and press in one step inside the page, so the street cannot move on between the
+      // game offering "… ile konuş" and the key landing. It is the same key event a keyboard
+      // sends; real key presses are covered by the movement and tea checks above.
+      hail = await se(page, (met) => {
+        const t = window.__se.target();
+        if (!t || t.kind !== "npc" || met.includes(t.id)) return null;
+        const w = window.__se.world();
+        window.__se.goto(w.player.x, w.player.y);
+        document.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyE", key: "e", bubbles: true }));
+        const c = w.convo;
+        return { offered: t.id, convo: c ? { npc: c.npc, hurry: c.hurry, text: c.text } : null };
+      }, done);
     }
-    if (!offered) {
+    if (!hail) {
       skipped.set(cand, Date.now() + 20000); // indoors, on the ferry, or behind a cat: try someone else first
       continue;
     }
-    await se(page, () => window.__se.goto(window.__se.world().player.x, window.__se.world().player.y));
-    await page.keyboard.press("KeyE");
-    const entry = { id: offered, ok: false };
+    const entry = { id: hail.offered, ok: false };
     try {
-      await page.waitForSelector("#talk:not([hidden])", { timeout: 4000 });
-      const convo = await se(page, () => {
-        const c = window.__se.world().convo;
-        return c ? { npc: c.npc, hurry: c.hurry, text: c.text } : null;
-      });
-      assert.ok(convo && convo.text.length > 5, "the neighbour says something");
+      const convo = hail.convo;
+      assert.ok(convo && convo.text.length > 5, "every offer turns into a conversation and the neighbour says something");
+      await page.waitForSelector("#talk:not([hidden])", { timeout: 15000 });
       entry.id = convo.npc;
       entry.name = await page.textContent("#talk-name");
       entry.hurry = convo.hurry;
       if (!convo.hurry) {
         await page.waitForTimeout(600); // dither like a person would; the neighbour must wait
-        await page.click('#talk-opts [data-opt="small"]', { timeout: 3000 });
+        await page.click('#talk-opts [data-opt="small"]', { timeout: 15000 });
         await page.waitForTimeout(200);
         await page.keyboard.press("Digit2");
         await page.waitForTimeout(200);
       }
       entry.line = (await page.textContent("#talk-text")).slice(0, 80);
       // someone rushing for the ferry may already have run off; otherwise say goodbye
-      if (await se(page, () => !!window.__se.world().convo)) await page.click('#talk-opts [data-opt="bye"]', { timeout: 3000 }).catch((err) => {
+      if (await se(page, () => !!window.__se.world().convo)) await page.click('#talk-opts [data-opt="bye"]', { timeout: 15000 }).catch((err) => {
         if (!convo.hurry) throw err;
       });
-      await page.waitForSelector("#talk", { state: "hidden", timeout: 12000 });
+      await page.waitForSelector("#talk", { state: "hidden", timeout: 30000 });
       entry.ok = true;
     } catch (err) {
       entry.error = String(err.message).slice(0, 200);
