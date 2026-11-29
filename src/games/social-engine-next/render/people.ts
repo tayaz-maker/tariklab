@@ -325,18 +325,18 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
   }
   c.restore();
   if (p.umbrella) {
-    line(c, 4, sh + 4, 4, hy - 17, "#231d1c", 1);
+    line(c, 4, sh + 4, 4, hy - 12, "#231d1c", 1);
     const uc = TOPS[(L.top + 2) % TOPS.length];
     part(c, uc, () => {
-      c.ellipse(3, hy - 16, 16, 8, 0, Math.PI, 0);
+      c.ellipse(3, hy - 11, 16, 8, 0, Math.PI, 0);
       c.closePath();
     });
     c.strokeStyle = ink(uc);
     c.lineWidth = 0.5;
     for (const dx of [-8, 0, 8]) {
       c.beginPath();
-      c.moveTo(3 + dx, hy - 16);
-      c.quadraticCurveTo(3 + dx * 0.7, hy - 22.5, 3, hy - 24);
+      c.moveTo(3 + dx, hy - 11);
+      c.quadraticCurveTo(3 + dx * 0.7, hy - 17.5, 3, hy - 19);
       c.stroke();
     }
   }
