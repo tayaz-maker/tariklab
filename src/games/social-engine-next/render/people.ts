@@ -189,6 +189,12 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
     arm(1, sx * 0.3, 0.5, top);
     line(c, wd / 2 + 2, sh + 6, wd / 2 + 9 + sx, -1, "#7a5638", 1.4);
     part(c, "#d9b24a", () => c.roundRect(wd / 2 + 5 + sx, -3.4, 8, 3.4, 1), 0.5);
+  } else if (p.act === "carry") {
+    // a parcel tied with string, held against the hip
+    arm(1, 0, 0.75, top);
+    part(c, "#c49a62", () => c.roundRect(wd / 2 - 0.5, sh + 6.5, 8.5, 7, 1.2), 0.5);
+    line(c, wd / 2 + 3.7, sh + 6.5, wd / 2 + 3.7, sh + 13.5, "#7a4b2a", 0.8);
+    line(c, wd / 2 - 0.5, sh + 10, wd / 2 + 8, sh + 10, "#7a4b2a", 0.8);
   } else if (p.act === "busk") arm(1, Math.sin(p.t / 110) * 0.6, 0.9, top);
   else if (p.act === "feed") arm(1, Math.sin(p.t / 420) * 0.6, 0.7, top);
   else if (sip > 0.02) {

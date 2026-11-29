@@ -1,6 +1,7 @@
 import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";
-import { SAVE_VERSION } from "./create.ts";
+import { DAY, minuteOf } from "../core/time.ts";
+import { SAVE_VERSION, firstRentDue } from "./create.ts";
 
 // A save is the whole world as JSON plus a checksum. Old SOCIAL ENGINE saves are a
 // different game and are deliberately not readable here.
@@ -17,9 +18,18 @@ export function decodeSave(text: string): World {
     throw new Error("Kayıt okunamadı.");
   }
   if (outer.game !== "social-engine-next" || typeof outer.body !== "string") throw new Error("Bu kayıt bu oyuna ait değil.");
-  if (outer.v !== SAVE_VERSION) throw new Error("Kayıt başka bir sürüme ait.");
+  if (outer.v !== 1 && outer.v !== SAVE_VERSION) throw new Error("Kayıt başka bir sürüme ait.");
   if (hashStr(outer.body) !== outer.sum) throw new Error("Kayıt bozulmuş.");
-  return JSON.parse(outer.body) as World;
+  const w = JSON.parse(outer.body) as World;
+  if (outer.v === 1) {
+    // version 1 knew nothing of errands, fishing or rent: start those from a clean slate,
+    // with the first rent due on the Sunday that is still ahead
+    let due = firstRentDue();
+    while (due <= minuteOf(w)) due += 7 * DAY;
+    Object.assign(w.player, { errand: null, jobDay: -1, jobs: 0, fish: 0, rent: { due, owed: 0, since: 0 } });
+    w.v = SAVE_VERSION;
+  }
+  return w;
 }
 
 export type SaveMeta = { slot: string; name: string; minute: number; savedAt: number };

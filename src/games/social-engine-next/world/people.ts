@@ -116,3 +116,6 @@ export const ITEMS: Record<string, { label: string; price: number; hunger: numbe
   corba: { label: "Mercimek çorbası", price: 80, hunger: -38, energy: 4, done: "ate" },
   balik: { label: "Balık ekmek", price: 110, hunger: -52, energy: 4, done: "ate" },
 };
+
+/** Weekly rent for the flat in Martı Apartmanı, paid to the landlady. */
+export const RENT = 900;

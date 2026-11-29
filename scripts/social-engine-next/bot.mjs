@@ -127,9 +127,70 @@ try {
   await page.click('#talk-opts [data-opt="buy:cay"]');
   await page.waitForTimeout(300);
   assert.equal((await state(page)).money, before - 15, `tea bought from ${who}`);
+
+  // ---- ask him for work, carry the parcel to whoever he names, get paid ----------------------
+  let errand = null;
+  for (let tries = 0; tries < 8 && !errand; tries++) {
+    await page.click('#talk-opts [data-opt="job"]');
+    await page.waitForTimeout(250);
+    errand = await se(page, () => window.__se.world().player.errand);
+    if (!errand) await page.waitForTimeout(1500); // nobody is settled anywhere yet; ask again shortly
+  }
+  assert.ok(errand, "the tea man has an errand to give");
+  assert.equal(await page.locator("#job").isHidden(), false, "the errand is shown on the HUD");
   await page.click('#talk-opts [data-opt="bye"]');
   await page.waitForSelector("#talk", { state: "hidden" });
   report.checks.tea = who;
+  const purse = (await state(page)).money;
+  const until = Date.now() + 150000;
+  let handed = false;
+  while (!handed && Date.now() < until) {
+    const pos = await se(page, (id) => {
+      const n = window.__se.world().npcs.find((x) => x.id === id);
+      return n.hidden ? null : [n.x, n.y];
+    }, errand.to);
+    if (!pos) {
+      await page.waitForTimeout(400);
+      continue;
+    }
+    await se(page, ([x, y]) => window.__se.goto(x, y), pos);
+    await page.waitForTimeout(150);
+    if ((await se(page, () => window.__se.target()))?.id !== errand.to) continue;
+    await se(page, () => window.__se.goto(window.__se.world().player.x, window.__se.world().player.y));
+    await page.keyboard.press("KeyE");
+    await page.waitForSelector("#talk:not([hidden])", { timeout: 4000 });
+    if ((await se(page, () => window.__se.world().convo?.npc)) === errand.to) {
+      await page.click('#talk-opts [data-opt="give"]', { timeout: 3000 });
+      await page.waitForTimeout(250);
+      handed = true;
+    }
+    await page.click('#talk-opts [data-opt="bye"]', { timeout: 3000 });
+    await page.waitForSelector("#talk", { state: "hidden", timeout: 12000 });
+  }
+  assert.ok(handed, `the parcel reached ${errand.to}`);
+  assert.equal((await state(page)).money, purse + errand.pay, "the errand paid what was promised");
+  assert.equal(await se(page, () => window.__se.world().player.errand), null);
+  report.checks.errand = { to: errand.to, pay: errand.pay };
+
+  // ---- cast a line from a free spot on the quay and land a fish ------------------------------
+  const quay = await se(page, () => {
+    const w = window.__se.world();
+    return [["fish0", 5.5], ["fish1", 9.5], ["fish3", 20.5], ["fish4", 33.5], ["fish5", 39.5], ["fish2", 15.5]].find(([k]) => !w.spots[k]);
+  });
+  assert.ok(quay, "there is a free place to fish");
+  for (const dy of [26.45, 26.3, 26.55]) {
+    await go(page, quay[1], dy);
+    if ((await se(page, () => window.__se.target()))?.kind === "fish") break;
+  }
+  assert.equal((await se(page, () => window.__se.target()))?.kind, "fish", "the quay offers a place to cast");
+  await page.keyboard.press("KeyE");
+  await se(page, () => window.__se.speed(12));
+  await page.waitForFunction(() => window.__se.world().player.fish >= 1, null, { timeout: 90000 });
+  await se(page, () => window.__se.speed(4));
+  await page.screenshot({ path: join(out, "fishing.png") });
+  await page.keyboard.press("KeyE");
+  assert.equal(await se(page, () => window.__se.world().player.seat), null, "E reels the line back in");
+  report.checks.fish = await se(page, () => window.__se.world().player.fish);
 
   // ---- ten conversations --------------------------------------------------------------------
   await go(page, 20.5, 16.5);

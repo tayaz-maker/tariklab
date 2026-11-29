@@ -89,7 +89,13 @@ export type Cat = {
   until: number;
 };
 
-export type Met = { n: number; day: number; facts: number; small: number; news: number };
+export type Met = { n: number; day: number; facts: number; small: number; news: number; treat?: number };
+
+/** A parcel the player has agreed to carry from one neighbour to another. */
+export type Errand = { from: string; to: string; what: string; pay: number; due: number };
+
+/** Weekly rent for the flat: when the next week falls due and what is still owed. */
+export type Rent = { due: number; owed: number; since: number };
 
 export type Player = {
   name: string;
@@ -110,6 +116,13 @@ export type Player = {
   met: Record<string, Met>;
   done: Record<string, number>;
   pets: number;
+  errand: Errand | null;
+  /** Day the daily errand count belongs to, and how many were taken that day. */
+  jobDay: number;
+  jobs: number;
+  /** Fish in the bucket, waiting to be sold. */
+  fish: number;
+  rent: Rent;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };

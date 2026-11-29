@@ -5,7 +5,9 @@ import { CAT_NAPS } from "../world/map.ts";
 import { PEOPLE, CATS } from "../world/people.ts";
 import { rollWeather, stepMany } from "./engine.ts";
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
+/** Rent falls due every Sunday at 20:00; day 0 is a Monday. */
+export const firstRentDue = (): number => 6 * 1440 + hm(20);
 export const DEFAULT_LOOK: Look = { skin: 2, hair: 1, style: 0, top: 4, bottom: 0, build: 0, extra: 0 };
 
 /** A new game: the neighbourhood wakes at 05:00 and is simulated up to 07:00, so the
@@ -19,6 +21,7 @@ export function createWorld(seed: number, name = "Deniz", look: Look = DEFAULT_L
     player: {
       name, look: { ...look }, x: 10.5, y: 5.5, fx: 0, fy: 1, mx: 0, my: 0, run: false, moving: false,
       hunger: 38, energy: 90, money: 850, seat: null, sleepUntil: 0, met: {}, done: {}, pets: 0,
+      errand: null, jobDay: -1, jobs: 0, fish: 0, rent: { due: firstRentDue(), owed: 0, since: 0 },
     },
     npcs: [],
     cats: [],

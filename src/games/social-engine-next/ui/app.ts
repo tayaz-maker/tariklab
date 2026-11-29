@@ -1,10 +1,11 @@
 import type { Look, World } from "../core/types.ts";
-import { DAY_NAMES, TPM, clockText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, DAY_NAMES, TPM, clockText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { BUILDINGS, PROPS, T, W, H, areaName, isOpen, tileAt, venueAt } from "../world/map.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/ferry.ts";
-import { findTarget, interact, talkChoose, talkEnd, type Target } from "../sim/player.ts";
+import { LANDLORD, dative, findTarget, interact, talkChoose, talkEnd, type Target } from "../sim/player.ts";
+import { RENT } from "../world/people.ts";
 import { steerTo } from "../sim/autopilot.ts";
 import { listSlots, readSlot, writeSlot, type Storage } from "../sim/save.ts";
 import { BIO } from "../world/lines.ts";
@@ -145,7 +146,7 @@ function frame(now: number): void {
     target = null;
   }
   const t0 = qa ? performance.now() : 0;
-  renderer.draw(w, view, now, { at, alpha, target, showPlayer: mode === "play", floats });
+  renderer.draw(w, view, now, { at, alpha, target, showPlayer: mode === "play", floats, marks: mode === "play" ? marksOf(w) : undefined });
   if (qa) {
     drawMs.push(performance.now() - t0);
     if (drawMs.length > 240) drawMs.shift();
@@ -163,13 +164,28 @@ function frame(now: number): void {
 
 // ---- HUD -----------------------------------------------------------------------------------
 const WEATHER = { clear: "Açık", cloudy: "Parçalı bulutlu", rain: "Yağmurlu" };
-const OBJECTIVES: [string, (w: World) => boolean, (w: World) => string][] = [
-  ["out", (w) => !!w.player.done.out, () => "Evden çık, mahalleyi gör"],
-  ["met", (w) => (w.player.done.met ?? 0) >= 3, (w) => `Üç komşuyla tanış (${Math.min(3, w.player.done.met ?? 0)}/3)`],
-  ["tea", (w) => !!w.player.done.tea, () => "Karabatak Çay Ocağı'nda bir çay iç"],
-  ["ate", (w) => !!w.player.done.ate, () => "Karnını doyur: simit, lokanta ya da bakkal"],
-  ["slept", (w) => !!w.player.done.slept, () => "Akşam evine dön ve sabaha kadar uyu"],
+const ahbap = (w: World): number => w.npcs.filter((n) => (n.rel.player ?? 0) >= 20).length;
+/** The opening goals teach the street; the later ones teach how to make a living on it. */
+const OBJECTIVES: [string, (w: World) => boolean, (w: World) => string, string][] = [
+  ["out", (w) => !!w.player.done.out, () => "Evden çık, mahalleyi gör", "İlk gün"],
+  ["met", (w) => (w.player.done.met ?? 0) >= 3, (w) => `Üç komşuyla tanış (${Math.min(3, w.player.done.met ?? 0)}/3)`, "İlk gün"],
+  ["tea", (w) => !!w.player.done.tea, () => "Karabatak Çay Ocağı'nda bir çay iç", "İlk gün"],
+  ["ate", (w) => !!w.player.done.ate, () => "Karnını doyur: simit, lokanta ya da bakkal", "İlk gün"],
+  ["errand", (w) => !!w.player.done.errand, () => "Bir esnafa “Yapılacak bir iş var mı?” diye sor, emaneti sahibine ulaştır", "Geçim"],
+  ["fish", (w) => !!w.player.done.fishSold, () => "Rıhtımda olta at, tuttuğun balıkları Kaptan'ın tezgâhına sat", "Geçim"],
+  ["treat", (w) => !!w.player.done.treat, () => "Çay içen bir komşuna çay ısmarla", "Geçim"],
+  ["slept", (w) => !!w.player.done.slept, () => "Akşam evine dön ve sabaha kadar uyu", "Geçim"],
+  ["friends", (w) => ahbap(w) >= 3, (w) => `Üç komşuyla ahbap ol (${Math.min(3, ahbap(w))}/3)`, "Mahalleli"],
+  ["rent", (w) => !!w.player.done.rent, () => `Pazar akşamı kira günü: Şükran Hanım'a ₺${RENT} öde`, "Mahalleli"],
 ];
+const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
+/** Neighbours the player is looking for, with the colour of their pennant. */
+function marksOf(w: World): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (w.player.rent.owed) out[LANDLORD] = "#8fd6b8";
+  if (w.player.errand) out[w.player.errand.to] = "#f0b445";
+  return out;
+}
 
 function hud(w: World, now: number): void {
   const m = minuteOf(w),
@@ -199,8 +215,25 @@ function hud(w: World, now: number): void {
   $("area").classList.toggle("show", now < areaUntil && !w.convo && !panel);
   const next = OBJECTIVES.find(([, done]) => !done(w));
   $("goal").innerHTML = next
-    ? `<small>İlk gün</small>${esc(next[2](w))}`
+    ? `<small>${next[3]}</small>${esc(next[2](w))}`
     : `<small>Mahalleli</small>${Object.keys(p.met).length}/30 komşuyu tanıyorsun`;
+  const e = p.errand,
+    job = $("job");
+  job.hidden = !e;
+  if (e) {
+    const to = w.npcs.find((n) => n.id === e.to)!;
+    const where = to.hidden ? "şu an içeride; biraz bekle" : `${areaName(to.x, to.y)} taraflarında`;
+    job.innerHTML = `<small>İş · ${Math.max(0, e.due - m)} dk kaldı · ₺${e.pay}</small>${esc(`${cap(e.what)} ${dative(to.title)} götür`)}<span>${esc(where)}</span>`;
+  }
+  const bag: string[] = [];
+  if (p.fish) bag.push(`Kovada <b>${p.fish} balık</b>`);
+  if (p.rent.owed) bag.push(`<span class="warn">Kira borcu ₺${p.rent.owed}</span>`);
+  else if (p.rent.due - m <= DAY) bag.push(`Kira günü ${p.rent.due - m <= DAY - todOf(m) ? "bu akşam" : "yarın akşam"} · ₺${RENT}`);
+  $("bag").hidden = !bag.length;
+  if ($("bag").dataset.h !== bag.join("|")) {
+    $("bag").dataset.h = bag.join("|");
+    $("bag").innerHTML = bag.join("<br>");
+  }
   const recent = w.feed.filter((f) => m - f.m <= 75).slice(-3);
   const html = recent.map((f) => `<div><time>${clockText(f.m)}</time>${esc(f.text)}</div>`).join("");
   if ($("feed").dataset.h !== html) {
@@ -268,6 +301,17 @@ function minimap(w: World): void {
     c.fillStyle = w.player.met[n.id] ? "#8fd6b8" : "rgba(246,239,220,0.75)";
     c.fillRect(X - 1.6, Y - 1.6, 3.2, 3.2);
   }
+  const marks = marksOf(w);
+  for (const id in marks) {
+    const n = w.npcs.find((x) => x.id === id)!;
+    if (n.hidden) continue;
+    const [X, Y] = mm(n.x, n.y);
+    c.strokeStyle = marks[id];
+    c.lineWidth = 2.4;
+    c.beginPath();
+    c.arc(X, Y, 6 + Math.sin(performance.now() / 260) * 1.5, 0, Math.PI * 2);
+    c.stroke();
+  }
   const [X, Y] = mm(w.player.x, w.player.y);
   c.fillStyle = "#111a2b";
   c.beginPath();
@@ -317,6 +361,7 @@ function choose(w: World, opt: string): void {
   talkChoose(w, opt);
   while (floats.length > 12) floats.shift();
   if (w.player.money < money) floats.push({ text: `−₺${money - w.player.money}`, x: w.player.x, y: w.player.y, born: now, col: "#ffd27a" });
+  if (w.player.money > money) floats.push({ text: `+₺${w.player.money - money}`, x: w.player.x, y: w.player.y, born: now, col: "#9be7a8" });
   if ((n.rel.player ?? 0) - rel >= 2) floats.push({ text: "♥", x: n.x, y: n.y, born: now + 150, col: "#ff8fa0" });
 }
 
@@ -346,6 +391,7 @@ function openPanel(name: string, tab = "goals"): void {
       <p>Dün akşam son vapurla geldin; eşyaların Martı Apartmanı'nın giriş katında. Dışarıda simitçi tezgâhını kurdu, çay ocağında ilk demlik hazır, iskelede karşıya gidecekler birikiyor.</p>
       <p>Kimse seni tanımıyor. Henüz.</p>
       <h3>Bugün</h3><p>Kapıdan çık, üç komşuyla tanış, bir çay iç, karnını doyur; akşam olunca evine dön.</p>
+      <h3>Bu hafta</h3><p>Cebinde ₺${w.player.money} var; pazar akşamı ₺${RENT} kira ödeyeceksin. Esnafa iş sor, rıhtımda balık tut, mahalleliyle ahbap ol.</p>
       <div class="menu"><button class="primary" data-a="close">Kapıyı aç</button><button data-a="help">Nasıl oynanır</button></div></div>`;
   } else if (name === "pause") {
     el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
@@ -355,6 +401,8 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Hareket</h3><p><b>WASD</b> ya da ok tuşlarıyla yürü, <b>Shift</b> ile koş. Yere tıklarsan karakterin oraya kendisi yürür. Fare tekerleği yakınlaştırır.</p>
       <h3>Mahalle</h3><p>Birinin yanına gelip <b>E</b>'ye bas: konuşur, tanışır, esnaftan alışveriş edersin. Sen konuşurken karşındaki bekler. Dükkânlara kapısından yürüyerek girersin.</p>
       <h3>Gün</h3><p>Acıkırsın ve yorulursun. Simit, çay, lokanta ya da bakkal işini görür. Banklara oturup dinlenebilir, akşam evindeki yatakta sabaha kadar uyuyabilirsin.</p>
+      <h3>Geçim</h3><p>İş başındaki esnafa <b>“Yapılacak bir iş var mı?”</b> diye sor: sana bir emanet verir, iki saat içinde sahibine ulaştırırsan paranı alırsın. Aradığın kişinin başında sarı bir flama, haritada sarı bir halka olur. Rıhtımdaki boş olta yerlerinde <b>E</b> ile balık tut, kovan dolunca Kaptan'ın tezgâhına sat.</p>
+      <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her pazar akşamı kira günüdür: ₺${RENT}'ü ev sahibin Şükran Hanım'a elden ödersin.</p>
       <h3>Vapur</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>
       <div class="menu"><button class="primary" data-a="${world && Object.keys(world.player.done).length === 0 && world.tick < 400 ? "close" : "pause"}">Geri</button></div></div>`;
   } else if (name === "saves") {
@@ -368,15 +416,18 @@ function openPanel(name: string, tab = "goals"): void {
       ${row("auto", "Otomatik")}${row("1", "1. kayıt")}${row("2", "2. kayıt")}${row("3", "3. kayıt")}
       <div class="menu"><button class="primary" data-a="pause">Geri</button></div></div>`;
   } else {
-    const p = w.player;
-    const goals = OBJECTIVES.map(([, done, text]) => `<div class="check ${done(w) ? "done" : ""}"><i></i><span>${esc(text(w))}</span></div>`).join("");
+    const p = w.player,
+      m0 = minuteOf(w);
+    const goals = OBJECTIVES.map(([, done, text, group], i) => `${i === 0 || OBJECTIVES[i - 1][3] !== group ? `<h3>${group}</h3>` : ""}<div class="check ${done(w) ? "done" : ""}"><i></i><span>${esc(text(w))}</span></div>`).join("");
+    const left = p.rent.due - m0;
+    const purse = `<h3>Geçim</h3><div class="times"><span>Cüzdan ₺${p.money}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${p.done.errand ?? 0}</span><span>${p.rent.owed ? `Kira borcu ₺${p.rent.owed}` : `Kira gününe ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat`}</span></div>`;
     const people = w.npcs
       .filter((n) => p.met[n.id])
       .sort((a, b) => (b.rel.player ?? 0) - (a.rel.player ?? 0))
       .map((n) => `<div class="item"><b>${esc(n.title)}</b><em>${relLabel(n.rel.player ?? 0)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında</span>${BIO[n.id].slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}</div>`)
       .join("");
     const log = [...w.feed].reverse().slice(0, 14).map((f) => `<div class="item"><span>${clockText(f.m)} · ${dayOf(f.m) + 1}. gün</span><q>${esc(f.text)}</q></div>`).join("");
-    const body = tab === "people" ? `<div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına gidip E'ye bas.</p>"}</div>` : tab === "log" ? `<div class="list">${log}</div>` : `${goals}<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
+    const body = tab === "people" ? `<div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına gidip E'ye bas.</p>"}</div>` : tab === "log" ? `<div class="list">${log}</div>` : `${goals}${purse}<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
     el.innerHTML = `<div class="sheet card"><h2>Defter</h2><p>${esc(p.name)} · Martı Apartmanı · ${Object.keys(p.met).length}/30 komşu</p>
       <div class="tabs">${[["goals", "Hedefler"], ["people", "Tanıdıklar"], ["log", "Mahalle"]].map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? "on" : ""}">${label}</button>`).join("")}</div>
       ${body}<div class="menu"><button class="primary" data-a="close">Kapat</button></div></div>`;
