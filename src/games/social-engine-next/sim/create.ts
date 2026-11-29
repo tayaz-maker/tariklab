@@ -6,9 +6,10 @@ import { PEOPLE, CATS, ORIGINS } from "../world/people.ts";
 import { DEFAULT_STATS } from "./stats.ts";
 import { createMarket } from "./market.ts";
 import { emptyFin } from "./finance.ts";
+import { emptyBody, emptyLaw } from "./vice.ts";
 import { rollWeather, stepMany } from "./engine.ts";
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 /** Rent falls due at 20:00 on the 1st of every month; the game starts on 18 April 2017. */
 export const rentDueAfter = (day: number): number => nextMonthStart(day) * DAY + hm(20);
 /** How the player starts. Anything left out is rolled, so no two new lives need be alike. */
@@ -28,6 +29,7 @@ export function createWorld(seed: number, name = "Deniz", look: Look = DEFAULT_L
       hunger: 38, energy: 90, money: 850, seat: null, sleepUntil: 0, met: {}, done: {}, pets: 0,
       errand: null, jobDay: -1, jobs: 0, fish: 0, rent: { due: rentDueAfter(0), owed: 0, since: 0 },
       bio: { age: 27, origin: "tasra", faith: "inancsiz", converted: false }, stats: { ...DEFAULT_STATS }, fin: emptyFin(),
+      inv: {}, body: emptyBody(), law: emptyLaw(), bets: [], bj: null, poker: null, held: null,
     },
     npcs: [],
     cats: [],
@@ -40,6 +42,7 @@ export function createWorld(seed: number, name = "Deniz", look: Look = DEFAULT_L
     feedUntil: 0,
     toast: null,
     eco: createMarket(),
+    over: null,
   };
   for (const d of PEOPLE) {
     const n: Npc = {

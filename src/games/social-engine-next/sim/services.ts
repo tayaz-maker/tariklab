@@ -1,25 +1,21 @@
 import type { World } from "../core/types.ts";
 import { type View, financeAct, financeView } from "./finance.ts";
+import { nightAct, nightView } from "./night.ts";
 
-// A service is a counter rather than a person: a bank branch, a cash machine, a jeweller.
-// Each one describes itself as plain data (a View) and answers one action at a time, so the
-// interface can lay any of them out the same way and tests can use them without a screen.
+// A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
+// tote, a back room. Each one describes itself as plain data (a View) and answers one action
+// at a time, so the interface lays any of them out the same way and tests need no screen.
 
-/** Services reached through the arcade's own door rather than from the street. */
-const PASAJ: View = {
-  title: "Sahaf Pasajı",
-  sub: "Çarşı Sokağı No: 12. Zemin katta sahaf ve kuyumcu, üst katta banka.",
-  lines: [],
-  groups: [
-    { title: "Zemin kat", actions: [{ id: "go:kuyumcu", label: "Sarraf Agop · kuyumcu & döviz bürosu" }] },
-    { title: "Birinci kat", actions: [{ id: "go:banka", label: "Daramcık Bankası · Çarşı Şubesi" }] },
-  ],
-};
+const MONEY = new Set(["atm", "banka", "kuyumcu"]);
+/** Which counter a counter's "back" button returns to. */
+export const PARENT: Record<string, string> = { banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten" };
 
 export function serviceView(w: World, id: string): View {
-  return id === "pasaj" ? PASAJ : financeView(w, id);
+  return MONEY.has(id) ? financeView(w, id) : nightView(w, id);
 }
 
 export function serviceAct(w: World, id: string, action: string, amount: number): string {
-  return financeAct(w, id, action, amount);
+  if (w.over) return "Artık yapılacak bir şey yok.";
+  if (w.player.sleepUntil > 0) return "Şu an hiçbir şey yapacak hâlde değilsin.";
+  return MONEY.has(id) ? financeAct(w, id, action, amount) : nightAct(w, id, action, amount);
 }

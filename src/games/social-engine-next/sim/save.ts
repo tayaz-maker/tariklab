@@ -3,6 +3,7 @@ import { hashStr } from "../core/rng.ts";
 import { SAVE_VERSION } from "./create.ts";
 import { createMarket } from "./market.ts";
 import { emptyFin } from "./finance.ts";
+import { emptyBody, emptyLaw } from "./vice.ts";
 
 // A save is the whole world as JSON plus a checksum. Old SOCIAL ENGINE saves are a
 // different game and are deliberately not readable here.
@@ -22,7 +23,7 @@ export function decodeSave(text: string): World {
   // Versions 1 and 2 were priced in 2026 lira on an undated calendar; the game now runs on
   // the 2017 calendar and its prices, and a life cannot be carried across that change.
   if (outer.v === 1 || outer.v === 2) throw new Error("Bu kayıt Türkiye 2017 güncellemesinden öncesine ait. Yeni bir hayat başlat.");
-  if (outer.v !== 3 && outer.v !== SAVE_VERSION) throw new Error("Kayıt başka bir sürüme ait.");
+  if (outer.v !== 3 && outer.v !== 4 && outer.v !== SAVE_VERSION) throw new Error("Kayıt başka bir sürüme ait.");
   if (hashStr(outer.body) !== outer.sum) throw new Error("Kayıt bozulmuş.");
   const w = JSON.parse(outer.body) as World;
   if (outer.v === 3) {
@@ -30,6 +31,11 @@ export function decodeSave(text: string): World {
     // a board that opens at its April 2017 levels
     w.eco = createMarket();
     w.player.fin = emptyFin();
+  }
+  if (outer.v === 3 || outer.v === 4) {
+    // before version 5 nobody carried anything, drank anything or had a record
+    Object.assign(w.player, { inv: {}, body: emptyBody(), law: emptyLaw(), bets: [], bj: null, poker: null, held: null });
+    w.over = null;
     w.v = SAVE_VERSION;
   }
   return w;

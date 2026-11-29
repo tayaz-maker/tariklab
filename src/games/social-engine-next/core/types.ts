@@ -146,6 +146,15 @@ export type Player = {
   bio: Bio;
   stats: Stats;
   fin: Fin;
+  /** Things carried, by item id. */
+  inv: Record<string, number>;
+  body: Body;
+  law: Law;
+  bets: Bet[];
+  bj: Blackjack | null;
+  poker: Poker | null;
+  /** Why the player is out of the world for a while (asleep is the default): a cell, a ward, a night out. */
+  held: string | null;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };
@@ -201,6 +210,32 @@ export type Fin = {
   cost: Record<string, number>;
 };
 
+/** What is in the blood and what the body has come to expect. */
+export type Body = {
+  /** Drunkenness, 0–100. */
+  alkol: number;
+  /** Minutes of effect left, per substance. */
+  high: Record<string, number>;
+  /** Dependence, 0–100, per substance. */
+  dep: Record<string, number>;
+  /** Minute of the last use, per substance. */
+  last: Record<string, number>;
+  /** An untreated infection, if any. */
+  ill: boolean;
+};
+export type Law = {
+  /** Entries on the record. */
+  sabika: number;
+  /** Probation after a drugs offence, until this minute. */
+  denetim: number;
+  /** Firearm licence: 0 none, 1 applied (ready at `ruhsatAt`), 2 granted. */
+  ruhsat: 0 | 1 | 2;
+  ruhsatAt: number;
+};
+export type Bet = { day: number; race: number; horse: number; stake: number };
+export type Blackjack = { stake: number; me: number[]; dealer: number[] };
+export type Poker = { ante: number; hand: number[]; drop: boolean[]; deck: number[] };
+
 export type Weather = { kind: "clear" | "cloudy" | "rain"; from: number; to: number };
 
 export type World = {
@@ -221,4 +256,6 @@ export type World = {
   feedUntil: number;
   toast: { text: string; tick: number } | null;
   eco: Market;
+  /** Set when the life has ended; the world stops. */
+  over: string | null;
 };

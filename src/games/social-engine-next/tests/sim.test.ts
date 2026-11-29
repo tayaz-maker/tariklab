@@ -7,7 +7,12 @@ import { DAY, DAY_NAMES, TPM, hm, minuteOf, todOf, dowOf, dayOf, dateOf, dateOfD
 import { q25, r2, tl } from "../core/money.ts";
 import { STOCKS, createMarket, marketMinute, priceOf } from "../sim/market.ts";
 import { bankOpen, earn, exchangeOpen, financeAct, financeView, instalmentOf, jewellerOpen, loanLeft, loanLimit, netWorth } from "../sim/finance.ts";
-import { BUILDINGS, SPOTS, STROLL, ROUTES, isOpen, venueAt, roomAt } from "../world/map.ts";
+import { BUILDINGS, SERVICES, SPOTS, STROLL, ROUTES, isOpen, venueAt, roomAt } from "../world/map.ts";
+import { STUFF, armed, bodyLine, bust, carriesIllegal, drunkWord, useStuff, withdrawal } from "../sim/vice.ts";
+import { ROULETTE, blackjack, gambleMinute, handValue, poker, pokerRank, racesOf, roulette } from "../sim/gamble.ts";
+import { NIGHTS, backDoorOpen, dealerIn, nightAct, nightView, tekelOpen } from "../sim/night.ts";
+import { serviceAct, serviceView } from "../sim/services.ts";
+import { START_MIN } from "../core/time.ts";
 import { PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
 import { STAT_KEYS } from "../sim/stats.ts";
 import { BIO } from "../world/lines.ts";
@@ -620,10 +625,354 @@ test("markets wander for years without breaking, and version 3 saves gain an acc
   old.v = 3;
   const body = JSON.stringify(old);
   const back = decodeSave(JSON.stringify({ game: "social-engine-next", v: 3, sum: hashStr(body), body }));
-  assert.equal(back.v, 4);
+  assert.equal(back.v, 5);
   assert.equal(back.player.fin.bank, 0);
   assert.equal(back.eco.usd, 3.65);
   stepMany(back, 4 * 60 * TPM);
+});
+
+/** Jump the clock to a minute of the day without simulating the hours between. */
+function setClock(w: World, day: number, tod: number): void {
+  w.tick = (day * DAY + tod - START_MIN) * TPM;
+}
+const cmp = (a: number[], b: number[]): number => {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] ?? -1) !== (b[i] ?? -1)) return (a[i] ?? -1) - (b[i] ?? -1);
+  return 0;
+};
+
+test("drink and drugs give what they give and take what they take", () => {
+  const w = createWorld(31, "Deniz", undefined, true, { origin: "gurbetci", age: 30 });
+  const p = w.player;
+  for (const s of SERVICES) {
+    assert.ok(isOpen(Math.floor(s.x), Math.floor(s.y)), `${s.id} can be stood at`);
+    assert.ok(findPath(SQUARE[0], SQUARE[1], s.x, s.y).length > 0, `${s.id} can be walked to`);
+  }
+  setClock(w, 0, hm(12));
+  assert.ok(tekelOpen(minuteOf(w)));
+  assert.match(serviceAct(w, "tekel", "buy:raki", 0), /aldın/);
+  assert.equal(p.inv.raki, 5);
+  assert.equal(p.money, 4200 - STUFF.raki.price);
+  const mood = p.stats.moral;
+  useStuff(w, "raki");
+  assert.equal(p.body.alkol, 19);
+  assert.ok(p.stats.moral > mood);
+  for (let i = 0; i < 3; i++) useStuff(w, "raki");
+  assert.equal(drunkWord(p.body.alkol), "zil zurna");
+  assert.match(bodyLine(p, minuteOf(w)), /zil zurna/);
+  // drunk legs cover less ground
+  const sober = createWorld(31, "Deniz", undefined, true, { origin: "gurbetci", age: 30 });
+  for (const x of [w, sober]) Object.assign(x.player, { x: 20.5, y: 16.5, mx: 1, my: 0, run: false });
+  stepMany(w, 20);
+  stepMany(sober, 20);
+  assert.ok(w.player.x - 20.5 < (sober.player.x - 20.5) * 0.8);
+  p.mx = 0;
+  // and the morning after is paid for
+  const energy = p.energy;
+  stepMany(w, 8 * 60 * TPM);
+  assert.equal(p.body.alkol, 0);
+  assert.equal(p.done.hang, 0);
+  assert.ok(p.energy < energy - 15, "a hangover");
+  setClock(w, 1, hm(23));
+  assert.match(serviceAct(w, "tekel", "buy:bira", 0), /22:00/);
+
+  // heroin: bliss, then a habit, then days that are worse than before
+  p.inv = { eroin: 2 };
+  p.stats.saglik = 90;
+  const before = p.stats.moral;
+  let msg = useStuff(w, "eroin");
+  if (!p.held) {
+    assert.ok(p.stats.moral > before + 10, msg);
+    assert.match(bodyLine(p, minuteOf(w)), /pamuk/);
+  }
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  p.body.dep.eroin = 40;
+  p.body.last.eroin = minuteOf(w);
+  p.body.high = {};
+  assert.equal(withdrawal(p, "eroin", minuteOf(w)), 0, "not yet");
+  const clean = p.stats.moral;
+  stepMany(w, 30 * 60 * TPM);
+  assert.ok(withdrawal(p, "eroin", minuteOf(w)) > 0);
+  assert.match(bodyLine(p, minuteOf(w)), /eroin krizi/);
+  assert.ok(p.stats.moral < clean - 3, "withdrawal eats morale");
+  // weeks off it loosen the grip
+  stepMany(w, 20 * DAY * TPM);
+  assert.ok((p.body.dep.eroin ?? 0) < 40);
+
+  // stacking on a weak body ends in a ward or a grave, never in nothing
+  const o = createWorld(32, "Deniz", undefined, true, { origin: "gurbetci", age: 30 });
+  setClock(o, 0, hm(23));
+  o.player.stats.saglik = 30;
+  o.player.inv = { eroin: 400 };
+  let uses = 0;
+  while (!o.player.held && !o.over && uses++ < 400) useStuff(o, "eroin");
+  assert.ok(o.player.held === "hastane" || o.over, `after ${uses} uses`);
+  if (o.over) {
+    const tick = o.tick;
+    stepMany(o, 100);
+    assert.equal(o.tick, tick, "a life that has ended does not go on");
+    assert.match(serviceAct(o, "tekel", "buy:bira", 0), /Artık/);
+  } else {
+    assert.match(serviceAct(o, "atm", "yatir", 5), /hâlde değilsin/);
+    stepMany(o, 2 * DAY * TPM + TPM);
+    assert.equal(o.player.held, null);
+    assert.equal(o.player.sleepUntil, 0);
+  }
+
+  // speed keeps you up
+  const s2 = createWorld(33);
+  setClock(s2, 0, hm(23));
+  s2.player.inv = { amfetamin: 1 };
+  useStuff(s2, "amfetamin");
+  if (!s2.player.held) {
+    Object.assign(s2.player, { x: 9.5, y: 4.2 });
+    s2.npcs = [];
+    assert.equal(findTarget(s2)?.kind, "bed");
+    assert.ok(!interact(s2));
+    assert.equal(s2.player.sleepUntil, 0, "no sleep on amphetamine");
+  }
+});
+
+test("the law takes what it finds, and a night patrol finds it", () => {
+  const w = createWorld(41);
+  const p = w.player;
+  setClock(w, 0, hm(23));
+  p.inv = { tabanca: 1, esrar: 3, bira: 2, bicak: 1 };
+  assert.ok(carriesIllegal(p));
+  assert.equal(armed(p), 3);
+  const standing = p.stats.itibar;
+  assert.match(bust(w, "üst aramasında"), /5 gün/);
+  assert.deepEqual(p.inv, { bira: 2, bicak: 1 }, "only what is forbidden is taken");
+  assert.equal(p.law.sabika, 1);
+  assert.ok(p.law.denetim > minuteOf(w), "probation for the drugs");
+  assert.equal(p.held, "nezaret");
+  assert.ok(p.stats.itibar < standing || standing === 0);
+  assert.ok(w.feed.some((f) => f.text.includes("yakalanmış")), "the street hears about it");
+  stepMany(w, 5 * DAY * TPM + TPM);
+  assert.equal(p.held, null);
+
+  // a second time is a week
+  p.inv = { esrar: 1 };
+  assert.match(bust(w, "üst aramasında"), /7 gün/);
+  Object.assign(p, { held: null, sleepUntil: 0 });
+
+  // the watchman on his round: carrying at night near him is a matter of time
+  const n = createWorld(42);
+  setClock(n, 0, hm(23));
+  n.player.inv = { esrar: 3 };
+  Object.assign(n.player, { x: 20.5, y: 16.5 });
+  const cop = n.npcs.find((x) => x.job?.route === "patrol")!;
+  let minutes = 0;
+  while (!n.player.held && minutes++ < 900) {
+    Object.assign(cop, { x: 21.5, y: 16.5, hidden: null });
+    stepMany(n, TPM);
+  }
+  assert.equal(n.player.held, "nezaret", `searched after ${minutes} minutes`);
+  // while someone carrying nothing is left alone
+  const c = createWorld(42);
+  setClock(c, 0, hm(23));
+  Object.assign(c.player, { x: 20.5, y: 16.5 });
+  for (let i = 0; i < 300; i++) {
+    Object.assign(c.npcs.find((x) => x.job?.route === "patrol")!, { x: 21.5, y: 16.5, hidden: null });
+    stepMany(c, TPM);
+  }
+  assert.equal(c.player.held, null);
+});
+
+test("the wheel, the cards and the tote pay at their real odds, and the house keeps its edge", () => {
+  const w = createWorld(51);
+  const p = w.player;
+  setClock(w, 0, hm(23));
+  // roulette
+  p.money = 100000;
+  let wins = 0;
+  for (let i = 0; i < 3000; i++) {
+    const m0 = p.money;
+    roulette(w, "kirmizi", 10);
+    assert.ok(p.money === m0 + 10 || p.money === m0 - 10);
+    if (p.money > m0) wins++;
+  }
+  assert.ok(wins / 3000 > 0.45 && wins / 3000 < 0.52, `red comes up 18 times in 37 (${wins})`);
+  assert.match(roulette(w, "kirmizi", 1), /En az/);
+  assert.match(roulette(w, "kirmizi", 1e9), /Cebinde/);
+  assert.equal(ROULETTE.n17[1], 35);
+  assert.ok((p.body.dep.kumar ?? 0) > 20, "the habit grows");
+
+  // blackjack
+  assert.equal(handValue([1, 13]), 21);
+  assert.equal(handValue([1, 1, 9]), 21);
+  assert.equal(handValue([10, 9, 5]), 24);
+  assert.equal(handValue([1, 6, 10]), 17);
+  p.money = 100000;
+  let staked = 0;
+  for (let i = 0; i < 2500; i++) {
+    blackjack(w, "deal", 10);
+    staked += 10;
+    while (p.bj) blackjack(w, handValue(p.bj.me) < 17 ? "hit" : "stand", 0);
+  }
+  const ret = (p.money - 100000 + staked) / staked;
+  assert.ok(ret > 0.9 && ret < 1.0, `drawing to seventeen returns ${ret.toFixed(3)} of every lira`);
+  assert.match(blackjack(w, "hit", 0), /Önce/);
+
+  // poker hands in their proper order
+  const C = (r: number, s: number) => s * 13 + r; // rank 0 = two … 12 = ace
+  const hands = [
+    [C(12, 0), C(8, 1), C(6, 2), C(3, 3), C(1, 0)], // ace high
+    [C(4, 0), C(4, 1), C(9, 2), C(7, 3), C(2, 0)], // pair
+    [C(4, 0), C(4, 1), C(9, 2), C(9, 3), C(2, 0)], // two pair
+    [C(4, 0), C(4, 1), C(4, 2), C(9, 3), C(2, 0)], // three
+    [C(12, 0), C(0, 1), C(1, 2), C(2, 3), C(3, 0)], // the wheel
+    [C(1, 0), C(2, 1), C(3, 2), C(4, 3), C(5, 0)], // six-high straight
+    [C(1, 2), C(5, 2), C(7, 2), C(9, 2), C(11, 2)], // flush
+    [C(4, 0), C(4, 1), C(4, 2), C(9, 3), C(9, 0)], // full house
+    [C(4, 0), C(4, 1), C(4, 2), C(4, 3), C(9, 0)], // four
+    [C(8, 1), C(9, 1), C(10, 1), C(11, 1), C(12, 1)], // royal flush
+  ];
+  for (let i = 1; i < hands.length; i++) assert.ok(cmp(pokerRank(hands[i]), pokerRank(hands[i - 1])) > 0, `hand ${i} beats hand ${i - 1}`);
+  p.money = 100000;
+  let won = 0,
+    pots = 0;
+  for (let i = 0; i < 800; i++) {
+    const m0 = p.money;
+    poker(w, "deal", 20);
+    const g = p.poker!,
+      counts = new Map<number, number>();
+    for (const c of g.hand) counts.set(c % 13, (counts.get(c % 13) ?? 0) + 1);
+    g.hand.forEach((c, k) => {
+      if (counts.get(c % 13)! < 2) poker(w, `toggle:${k}`, 0);
+    });
+    poker(w, "draw", 0);
+    assert.equal(p.poker, null);
+    if (p.money > m0) won++;
+    pots++;
+  }
+  assert.ok(won / pots > 0.17 && won / pots < 0.36, `one seat in four wins about a quarter of the pots (${won}/${pots})`);
+  assert.ok(p.money < 100000 + 800 * 20 * 0.2, "nobody beats the rake for long");
+
+  // the tote
+  const card = racesOf(7);
+  assert.equal(card.length, 6);
+  assert.deepEqual(card, racesOf(7), "the card depends only on the date");
+  for (const r of card) {
+    assert.ok(Math.abs(r.horses.reduce((a, h) => a + h.p, 0) - 1) < 1e-9);
+    const book = r.horses.reduce((a, h) => a + 1 / h.odds, 0);
+    assert.ok(book > 1.25 && book < 1.5, `the tote keeps about 28 kuruş in the lira (${book.toFixed(2)})`);
+    assert.equal(new Set(r.horses.map((h) => h.name)).size, r.horses.length);
+  }
+  p.money = 100000;
+  let back = 0;
+  for (let day = 0; day < 400; day++) {
+    setClock(w, day, hm(12));
+    const fav = racesOf(day)[0].horses.reduce((b, h, i, all) => (h.p > all[b].p ? i : b), 0);
+    assert.match(serviceAct(w, "ganyan", `at:0:${fav}`, 10), /yattı/);
+    const m0 = p.money;
+    setClock(w, day, hm(13, 30));
+    gambleMinute(w, minuteOf(w));
+    back += p.money - m0;
+    assert.equal(p.bets.length, 0);
+  }
+  assert.ok(back / 4000 > 0.5 && back / 4000 < 0.95, `backing the favourite returns ${(back / 4000).toFixed(2)}`);
+  setClock(w, 400, hm(14));
+  assert.match(serviceAct(w, "ganyan", "at:0:0", 10), /başladı/);
+});
+
+test("the back door, the nights, the gun licence and every counter's view", () => {
+  const w = createWorld(61, "Deniz", undefined, true, { origin: "gurbetci", age: 30 });
+  const p = w.player;
+  setClock(w, 0, hm(12));
+  assert.ok(!backDoorOpen(minuteOf(w)));
+  assert.ok(nightView(w, "keten").closed);
+  assert.match(nightAct(w, "gece", "gece:otel", 0), /Kapı kapalı/);
+  const ALL = ["canta", "tekel", "eczane", "av", "ganyan", "pasaj", "keten", "torbaci", "silah", "gece", "kumar", "atm", "banka", "kuyumcu"];
+  for (const tod of [hm(12), hm(23)]) {
+    setClock(w, 0, tod);
+    for (const id of ALL) {
+      const v = serviceView(w, id);
+      assert.ok(v.title.length > 2, id);
+      for (const g of v.groups) for (const a of g.actions) assert.ok(a.id && a.label, `${id}: ${a.id}`);
+    }
+  }
+  assert.ok(backDoorOpen(minuteOf(w)));
+  assert.equal(nightView(w, "gece").groups.length, Object.keys(NIGHTS).length);
+  assert.ok(NIGHTS.pavyon.price < NIGHTS.daire.price && NIGHTS.daire.price < NIGHTS.otel.price);
+
+  // a night at the hotel costs what it says and takes the player out of the street for a while
+  const mood = p.stats.moral;
+  nightAct(w, "gece", "gece:otel", 0);
+  assert.equal(p.money, 4200 - NIGHTS.otel.price);
+  assert.ok(p.held === "gece" || p.held === "nezaret");
+  if (p.held === "gece") assert.ok(p.stats.moral > mood);
+  stepMany(w, 13 * 60 * TPM);
+  assert.equal(p.held, null);
+
+  // the cheap address is cheap for a reason
+  let robbed = 0,
+    raided = 0,
+    ill = 0;
+  for (let i = 0; i < 400; i++) {
+    setClock(w, 2, hm(23));
+    Object.assign(p, { money: 1000, held: null, sleepUntil: 0, inv: {} });
+    p.body.ill = false;
+    const out = nightAct(w, "gece", "gece:pavyon", 0);
+    if (out.includes("cüzdanın")) robbed++;
+    if (p.held === "nezaret") raided++;
+    if (p.body.ill) ill++;
+  }
+  assert.ok(robbed > 15 && robbed < 90, `robbed ${robbed} times in 400`);
+  assert.ok(raided > 5 && raided < 60, `raided ${raided}`);
+  assert.ok(ill > 2 && ill < 45, `caught something ${ill}`);
+  // protection works
+  ill = 0;
+  for (let i = 0; i < 300; i++) {
+    Object.assign(p, { money: 1000, held: null, sleepUntil: 0, inv: { kondom: 3 } });
+    p.body.ill = false;
+    nightAct(w, "gece", "gece:pavyon", 0);
+    if (p.body.ill) ill++;
+  }
+  assert.equal(ill, 0);
+  Object.assign(p, { held: null, sleepUntil: 0, inv: {}, money: 9000 });
+
+  // the pharmacy
+  p.body.ill = true;
+  setClock(w, 3, hm(11));
+  assert.match(nightAct(w, "eczane", "cure", 0), /İğneni/);
+  assert.equal(p.body.ill, false);
+  assert.equal(p.money, 9000 - 60);
+
+  // a gun the lawful way: fee, wait, then the shop; the record must be clean
+  p.law.sabika = 1;
+  assert.match(nightAct(w, "av", "ruhsat", 0), /Sabıka/);
+  p.law.sabika = 0;
+  p.bio.age = 20;
+  assert.match(nightAct(w, "av", "ruhsat", 0), /21/);
+  p.bio.age = 30;
+  assert.match(nightAct(w, "av", "buy:ruhsatli", 0), /Ruhsatın olmadan/);
+  const cash = p.money;
+  assert.match(nightAct(w, "av", "ruhsat", 0), /dosyan verildi/);
+  assert.equal(p.money, cash - 1350);
+  assert.equal(p.law.ruhsat, 1);
+  stepMany(w, (p.law.ruhsatAt - minuteOf(w) + 1) * TPM);
+  assert.equal(p.law.ruhsat, 2);
+  while (!nightView(w, "av").groups.length) stepMany(w, 60 * TPM);
+  assert.match(nightAct(w, "av", "buy:ruhsatli", 0), /aldın/);
+  assert.equal(armed(p), 3);
+  assert.ok(!carriesIllegal(p), "a licensed gun is not contraband");
+
+  // the dealer is not there every night, and buying from him is a risk
+  let nights = 0;
+  for (let day = 40; day < 80; day++) if (dealerIn(day * DAY + hm(23))) nights++;
+  assert.ok(nights >= 24 && nights <= 38, `the dealer shows up most nights (${nights}/40)`);
+
+  // version 4 saves gain empty pockets and a clean record
+  const old = JSON.parse(JSON.stringify(createWorld(12)));
+  for (const k of ["inv", "body", "law", "bets", "bj", "poker", "held"]) delete old.player[k];
+  delete old.over;
+  old.v = 4;
+  const body = JSON.stringify(old);
+  const back = decodeSave(JSON.stringify({ game: "social-engine-next", v: 4, sum: hashStr(body), body }));
+  assert.equal(back.v, 5);
+  assert.deepEqual(back.player.inv, {});
+  assert.equal(back.over, null);
+  stepMany(back, 60 * TPM);
 });
 
 test("the rejected district name and foreign assets stay out of the new game", () => {

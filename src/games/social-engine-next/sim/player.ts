@@ -4,6 +4,7 @@ import { DAY, TPM, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from 
 import { q25, r2, tl } from "../core/money.ts";
 import { bump } from "./stats.ts";
 import { earn } from "./finance.ts";
+import { wired } from "./vice.ts";
 import { SERVICES, SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName } from "../world/map.ts";
 import { ITEMS, RENT } from "../world/people.ts";
 import * as L from "../world/lines.ts";
@@ -69,7 +70,9 @@ export function playerTick(w: World): void {
   mx /= len;
   my /= len;
   const weak = p.hunger >= 95 || p.energy <= 4;
-  const speed = ((p.run && !weak ? 4.2 : 2.6) * (weak ? 0.7 : 1)) / TPM;
+  // drink slows the legs
+  const legs = p.body.alkol >= 75 ? 0.7 : p.body.alkol >= 50 ? 0.85 : 1;
+  const speed = ((p.run && !weak ? 4.2 : 2.6) * (weak ? 0.7 : 1) * legs) / TPM;
   const cx = Math.floor(p.x),
     cy = Math.floor(p.y);
   let moved = false;
@@ -96,6 +99,24 @@ export function playerTick(w: World): void {
 
 export function playerMinute(w: World, m: number): void {
   const p = w.player;
+  if (p.sleepUntil && p.held) {
+    // a cell feeds you badly and rests you worse; a ward mends you; a night out does neither
+    if (p.held === "nezaret") {
+      p.energy = Math.min(70, p.energy + 0.05);
+      p.hunger += (55 - p.hunger) * 0.01;
+      bump(p, "moral", -0.004);
+    } else if (p.held === "hastane") {
+      p.energy = Math.min(100, p.energy + 0.2);
+      p.hunger += (40 - p.hunger) * 0.01;
+      bump(p, "saglik", 0.012);
+    }
+    if (m >= p.sleepUntil) {
+      w.toast = { text: p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun. Bu sefer ucuz atlattın." : "Sokağa geri döndün.", tick: w.tick };
+      p.sleepUntil = 0;
+      p.held = null;
+    }
+    return;
+  }
   if (p.sleepUntil) {
     p.energy = Math.min(100, p.energy + 0.24);
     p.hunger = Math.min(100, p.hunger + 0.02);
@@ -226,6 +247,10 @@ export function interact(w: World): boolean {
     return true;
   }
   if (t.kind === "bed") {
+    if (wired(p)) {
+      w.toast = { text: "Gözüne uyku girmiyor; kalbin küt küt atıyor.", tick: w.tick };
+      return false;
+    }
     const tod = todOf(m);
     p.sleepUntil = isNight(tod) ? (tod >= hm(20) ? dayOf(m) + 1 : dayOf(m)) * DAY + hm(7) : m + 90;
     p.mx = p.my = 0;

@@ -2,7 +2,8 @@ import type { Look, World } from "../core/types.ts";
 import { DAY, DAY_NAMES, TPM, clockText, dateOf, dateText, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
-import { serviceAct, serviceView } from "../sim/services.ts";
+import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
+import { bodyLine } from "../sim/vice.ts";
 import { netWorth } from "../sim/finance.ts";
 import { BUILDINGS, PROPS, T, W, H, areaName, isOpen, tileAt, venueAt } from "../world/map.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
@@ -230,6 +231,8 @@ function hud(w: World, now: number): void {
     job.innerHTML = `<small>İş · ${Math.max(0, e.due - m)} dk kaldı · ${tl(e.pay)}</small>${esc(`${cap(e.what)} ${dative(to.title)} götür`)}<span>${esc(where)}</span>`;
   }
   const bag: string[] = [];
+  const state = bodyLine(p, m);
+  if (state) bag.push(`<span class="warn">${esc(state.charAt(0).toLocaleUpperCase("tr") + state.slice(1))}</span>`);
   if (p.fish) bag.push(`Kovada <b>${p.fish} balık</b>`);
   if (p.fin.bank) bag.push(`Bankada <b>${tl(p.fin.bank)}</b>`);
   if (p.fin.icra) bag.push(`<span class="warn">İcra borcu ${tl(p.fin.icra.debt)}</span>`);
@@ -258,6 +261,8 @@ function hud(w: World, now: number): void {
   }
   $("toast").hidden = now > toastUntil || !!w.convo;
   $("sleep").hidden = !(p.sleepUntil > 0);
+  $("sleep-label").textContent = p.held === "nezaret" ? "İçeridesin…" : p.held === "hastane" ? "Hastanedesin…" : p.held === "gece" ? "Gece…" : "Uyuyorsun…";
+  if (w.over && panel !== "over") openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
 }
 
@@ -411,6 +416,11 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Bugün</h3><p>Kapıdan çık, üç komşuyla tanış, bir çay iç, karnını doyur; akşam olunca evine dön.</p>
       <h3>Bu ay</h3><p>Cebinde ${tl(w.player.money)} var; 1 Mayıs akşamı ${tl(RENT)} kira ödeyeceksin. Asgari ücret ayda net ₺1.404. Esnafa iş sor, rıhtımda balık tut, mahalleliyle ahbap ol.</p>
       <div class="menu"><button class="primary" data-a="close">Kapıyı aç</button><button data-a="help">Nasıl oynanır</button></div></div>`;
+  } else if (name === "over") {
+    el.innerHTML = `<div class="sheet card intro"><p class="eyebrow">Hayat bitti</p><h2>${esc(w.player.name)}</h2><p>${esc(w.over ?? "")}</p>
+      <p>${Object.keys(w.player.met).length} komşu tanıdı, ${w.player.done.errand ?? 0} emanet taşıdı. Geride ${tl(netWorth(w))} bıraktı.</p>
+      <div class="menu"><button class="primary" data-a="quit">Ana menü</button></div></div>`;
+    return;
   } else if (name === "svc") {
     const v = serviceView(w, svc.id);
     const needs = v.groups.some((g) => g.actions.some((a) => a.amount));
@@ -421,7 +431,7 @@ function openPanel(name: string, tab = "goals"): void {
       ${v.closed ? `<p class="shut">${esc(v.closed)}</p>` : ""}
       ${needs ? `<label class="field amount">Tutar ya da miktar<input id="svc-amount" inputmode="decimal" autocomplete="off" placeholder="örn. 250" value="${esc(svc.amount)}" /></label>` : ""}
       ${v.groups.map((g) => `<h3>${esc(g.title)}</h3>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}>${esc(a.label)}${a.amount ? ` <small>${esc(a.amount)}</small>` : ""}${a.off ? ` <small>· ${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}
-      <div class="menu foot">${svc.id === "banka" || svc.id === "kuyumcu" ? `<button data-svc="go:pasaj">← Pasaj</button>` : ""}<button class="primary" data-a="close">Çık</button></div></div>`;
+      <div class="menu foot">${PARENT[svc.id] ? `<button data-svc="go:${PARENT[svc.id]}">← Geri</button>` : ""}<button class="primary" data-a="close">Çık</button></div></div>`;
     if (needs) $<HTMLInputElement>("svc-amount").focus();
     return;
   } else if (name === "pause") {
@@ -466,7 +476,7 @@ function openPanel(name: string, tab = "goals"): void {
     const body = tab === "self" ? self : tab === "people" ? `<div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına gidip E'ye bas.</p>"}</div>` : tab === "log" ? `<div class="list">${log}</div>` : `${goals}${purse}<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
     el.innerHTML = `<div class="sheet card"><h2>Defter</h2><p>${esc(p.name)} · Martı Apartmanı · ${Object.keys(p.met).length}/30 komşu</p>
       <div class="tabs">${[["goals", "Hedefler"], ["self", "Karakter"], ["people", "Tanıdıklar"], ["log", "Mahalle"]].map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? "on" : ""}">${label}</button>`).join("")}</div>
-      ${body}<div class="menu"><button class="primary" data-a="close">Kapat</button></div></div>`;
+      ${body}<div class="menu"><button class="primary" data-a="close">Kapat</button><button data-svc="go:canta">Üstündekiler (C)</button></div></div>`;
   }
   el.querySelector<HTMLButtonElement>("button.primary")?.focus();
 }
@@ -660,6 +670,11 @@ document.addEventListener("keydown", (e) => {
   if (e.code === "KeyJ" || e.code === "Tab") {
     e.preventDefault();
     openPanel("journal");
+    return;
+  }
+  if (e.code === "KeyC") {
+    e.preventDefault();
+    openService("canta");
     return;
   }
   keys.add(e.code);
