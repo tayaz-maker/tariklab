@@ -388,6 +388,22 @@ const NOW_COPY = {
   en: { title: "What now?", phases: ["Night", "Morning", "Afternoon", "Evening"], hint: "The most sensible moves for your situation", empty: "Nothing urgent; check your plan or the city." },
   pl: { title: "Co teraz?", phases: ["Noc", "Rano", "Popołudnie", "Wieczór"], hint: "Najrozsądniejsze ruchy w twojej sytuacji", empty: "Nic pilnego; zajrzyj do planu albo miasta." },
 };
+// Rules that cost the player a job, a home or their health were only written in
+// the log after the damage was done. Warn while there is still time to act.
+const NOW_WARN = {
+  tr: { missed: (n) => `Vardiya kaçırdın: ${n}/3. Üçüncüde iş sözleşmen biter.`, hunger: (v) => `Açsın (tokluk ${v}). Yemek ye ya da market alışverişi yap.`, energy: (v) => `Bitkinsin (enerji ${v}). Uyumazsan vardiyayı kaçırabilirsin.`, health: (v) => `Sağlığın düşük (${v}). Hekime git ya da ilaç al.`, money: () => "Paran bitmek üzere. Harcamayı kıs ya da bir iş bul.", label: "Dikkat" },
+  en: { missed: (n) => `Missed shifts: ${n}/3. A third one ends your contract.`, hunger: (v) => `You are hungry (fullness ${v}). Eat or buy groceries.`, energy: (v) => `You are exhausted (energy ${v}). Without sleep you may miss a shift.`, health: (v) => `Your health is low (${v}). See a doctor or get medicine.`, money: () => "You are nearly out of money. Cut spending or find work.", label: "Watch out" },
+  pl: { missed: (n) => `Opuszczone zmiany: ${n}/3. Trzecia kończy umowę.`, hunger: (v) => `Jesteś głodny (sytość ${v}). Zjedz albo zrób zakupy.`, energy: (v) => `Jesteś wyczerpany (energia ${v}). Bez snu możesz opuścić zmianę.`, health: (v) => `Twoje zdrowie jest słabe (${v}). Idź do lekarza albo kup leki.`, money: () => "Kończą ci się pieniądze. Ogranicz wydatki albo znajdź pracę.", label: "Uwaga" },
+};
+function nowWarnings(s, copy) {
+  const p = s.player, out = [];
+  if (s.job?.missed > 0) out.push(copy.missed(s.job.missed));
+  if (p.health < 45) out.push(copy.health(Math.round(p.health)));
+  if (p.hunger < 30) out.push(copy.hunger(Math.round(p.hunger)));
+  if (p.energy < 20) out.push(copy.energy(Math.round(p.energy)));
+  if ((s.cash || 0) + (s.bank || 0) < 300) out.push(copy.money());
+  return out.slice(0, 3);
+}
 // A short, ranked shortlist so the player never has to scan hundreds of options.
 function suggestNow(s, list, hour) {
   const ok = list.filter((a) => !a.disabled);
@@ -446,7 +462,9 @@ function renderNowPanel() {
   const phases = copy.phases.map((name, i) => `<li class="${i === phase ? "current" : ""}"${i === phase ? ' aria-current="time"' : ""}>${esc(name)}</li>`);
   // Order the strip as a day: morning → afternoon → evening → night.
   const strip = [phases[1], phases[2], phases[3], phases[0]].join("");
-  return `<section class="now-panel" aria-label="${esc(copy.title)}"><div class="now-head"><div><span class="eyebrow">${esc(copy.hint)}</span><h2>${esc(copy.title)}</h2></div><ol class="day-phases">${strip}</ol></div>${picks.length ? `<div class="now-actions">${picks.map((a) => `<button class="now-action" data-now-action="${esc(a.id)}"><strong>${esc(a.label)}</strong><small>${esc(a.id === "calendar:next" ? "" : duration(a.minutes))}${a.cost > 0 ? ` · ${money(a.cost)}` : a.cost < 0 ? ` · +${money(-a.cost)}` : ""}</small></button>`).join("")}</div>` : `<p class="tiny">${esc(copy.empty)}</p>`}</section>`;
+  const warnCopy = NOW_WARN[getLanguage()] || NOW_WARN.tr, warnings = nowWarnings(state, warnCopy);
+  const warnHtml = warnings.length ? `<ul class="now-warnings" aria-label="${esc(warnCopy.label)}">${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : "";
+  return `<section class="now-panel" aria-label="${esc(copy.title)}"><div class="now-head"><div><span class="eyebrow">${esc(copy.hint)}</span><h2>${esc(copy.title)}</h2></div><ol class="day-phases">${strip}</ol></div>${warnHtml}${picks.length ? `<div class="now-actions">${picks.map((a) => `<button class="now-action" data-now-action="${esc(a.id)}"><strong>${esc(a.label)}</strong><small>${esc(a.id === "calendar:next" ? "" : duration(a.minutes))}${a.cost > 0 ? ` · ${money(a.cost)}` : a.cost < 0 ? ` · +${money(-a.cost)}` : ""}</small></button>`).join("")}</div>` : `<p class="tiny">${esc(copy.empty)}</p>`}</section>`;
 }
 
 function renderIntentPanel(world) {

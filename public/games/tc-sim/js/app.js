@@ -496,6 +496,9 @@ function startScreen(loadResult) {
     lastWeekFeedback = "";
     persist("İlk kayıt oluşturuldu.");
     render();
+    // The form is long, so the player scrolls down to start; without this the
+    // new life opened scrolled past its status strip and week controls.
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
   });
 }
 

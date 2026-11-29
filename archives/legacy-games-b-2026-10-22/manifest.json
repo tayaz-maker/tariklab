@@ -7466,7 +7466,7 @@
     },
     {
       "path": "public/games/hanedanian/app.js",
-      "sha256": "472bd735380db84f9868f38adb6755a9293e97b490797d835baadced8228aec8"
+      "sha256": "3440a489a8e440f1e9d23218e17072724c2fb30b9c13c7160f01349b204c1390"
     },
     {
       "path": "public/games/hanedanian/campaign.js",
@@ -7478,11 +7478,11 @@
     },
     {
       "path": "public/games/hanedanian/engine.js",
-      "sha256": "8c2002cc1361b389712343ca04d59104aa1330501976ea8fb3030bdd255d847e"
+      "sha256": "895f734f613cd5b739ed59ad9045e69dbd294e4acac656c38df04fe7528d5af0"
     },
     {
       "path": "public/games/hanedanian/i18n.js",
-      "sha256": "9243900d9476a7fec0c6827a0d574fb1bebbf97131ff48cff61686f8ea4a6fbd"
+      "sha256": "fe66c5de404acc334799182c0348557a32aa86ba762d2024173f2e61334ecd9e"
     },
     {
       "path": "public/games/hanedanian/icon.svg",
@@ -7530,7 +7530,7 @@
     },
     {
       "path": "public/games/hanedanian/style.css",
-      "sha256": "e14cd0bea44eb6a49d7ff44a8f63edc5d712f05cd95506f92c1666926e23c10e"
+      "sha256": "05be56fd6b6a4b0303c43fd2a9380e59f489ef5085f50a0aa0d34af2d5ecfb00"
     },
     {
       "path": "public/games/hanedanian/sw.js",
@@ -7606,7 +7606,7 @@
     },
     {
       "path": "public/games/racon/index.html",
-      "sha256": "2cedb0c5b9cc3b7ce4525ce96f29a547a153c7505efad3980f169ccc79b1e837"
+      "sha256": "2847557426c3b0d8ed5e669de74987e96cbe612debfd8be0c122b2233b60bf7c"
     },
     {
       "path": "public/games/racon/layout-check.html",
@@ -7742,7 +7742,7 @@
     },
     {
       "path": "public/games/tc-sim/js/app.js",
-      "sha256": "b8fd1451afb1535426bee4e55b77c14597e8236b5c3600de8e3bafb5c4243f73"
+      "sha256": "e5acf7f5fcfd19dc91390c595da795953d24802bd6f130d4df30aa19db9da170"
     },
     {
       "path": "public/games/tc-sim/js/askerlik.js",
@@ -8030,7 +8030,7 @@
     },
     {
       "path": "public/games/tc-sim/styles.css",
-      "sha256": "6667c005a30d239e28bf30616974ec3104424083bc3ce5961cad7b9563da06fe"
+      "sha256": "c03c4d21e2bf03659ab19cb0f38a9c882c647a51e41f1b1b7147ca6307f225e4"
     },
     {
       "path": "public/games/tc-sim/ui-shell.css",

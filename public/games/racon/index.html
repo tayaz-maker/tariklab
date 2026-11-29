@@ -3483,7 +3483,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     S.men.forEach(function (m) {
       if (UI.spawnLeft <= 0) return;
       if (m.gonul < 30 && rng() < 0.2) {
-        pushInbox(manName(m) + " ince.", "Gönül 30'un altında. İhanet riski.");
+        pushInbox(manName(m) + " ince.", "Gönül 30'un altında. İhanet riski: kasayı alıp kaçabilir, karakolda konuşabilir ya da rakip ekibe geçebilir. Yevmiyesini öde, gönlünü al.");
         UI.spawnLeft -= 1;
       }
     });
@@ -3624,7 +3624,25 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       if (!esikGecti) return;
       var sansi = yevmiyeDertli && m.gonul < 30 ? 0.3 : 0.16;
       if (rng() >= sansi) return;
-      if (rng() < 0.5 && S.kasa > 0) {
+      var roll = rng();
+      /* A disloyal man with a rival to run to may cross over: the rival grows
+         and what he knows about you reaches the station too. */
+      var rakipler = (S.lig && S.lig.ekipler) || [];
+      var hedefEkip = rakipler.length ? rakipler[Math.floor(rng() * rakipler.length)] : null;
+      if (hedefEkip && roll >= 0.7) {
+        hedefEkip.guc = num(hedefEkip.guc, 40) + 6;
+        hedefEkip.sokak = num(hedefEkip.sokak, 0) + 1;
+        S.evidence.push({ id: nid("ev"), kind: "ihbar", streetId: S.streetHome, week: S.week, weight: 2 });
+        addRep("racon", -2);
+        defter("dönek · " + manName(m) + " · " + hedefEkip.ad);
+        pushInbox(manName(m) + " " + hedefEkip.ad + " tarafına geçti.", "Yollarını, adamlarını, saatlerini biliyor. " + hedefEkip.ad + " güçlendi; karakola da kâğıt düştü.");
+        m.durum = "olu";
+        m.gonul = 0;
+        agirOlay(70, manName(m) + " karşı tarafa geçti.");
+        kefilTahsilEt(m);
+        return;
+      }
+      if (roll < 0.35 && S.kasa > 0) {
         var steal = Math.min(S.kasa, 1800 + ri(0, 2200));
         cashChange(-(steal));
         defter("ihanet · " + manName(m) + " · " + fmtPara(-steal));
