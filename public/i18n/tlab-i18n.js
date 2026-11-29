@@ -455,7 +455,7 @@
     Kira: "Rent",
     "Kredi kartı asgari": "Card minimum",
     Aidat: "Building dues",
-    "Kapı Nöbeti": "Gate Watch",
+    "Apartman": "Apartman",
   };
 
   // Deliberately short, global-safe DOM replacements only. Narrative game copy
@@ -591,7 +591,7 @@
     satranc: { title: "Satranç", subtitle: "Board, move, checkmate." },
     "amiral-batti": { title: "Amiral Battı", subtitle: "Fleet on a grid. Hit, miss, sunk." },
     apartman: {
-      title: "Kapı Nöbeti",
+      title: "Apartman",
       subtitle: "A night courtyard, a maintenance queue, trust and cash. Three decisions on the desk.",
     },
     "kayip-telefon": {
@@ -638,7 +638,7 @@
     bukucu: { title: "Son Mahalle Bükücü", subtitle: "Stambułskie akty własności. Kto trzyma dzielnicę, ten nią rządzi. Pieniądze w TL." },
     labirent: { title: "Labirent", subtitle: "Zamknięte ścieżki, jedno wyjście." }, "peg-solitaire": { title: "Tek Taş", subtitle: "Przeskakuj. Zostaw jeden pionek." },
     satranc: { title: "Satranç", subtitle: "Plansza, ruch, mat." }, "amiral-batti": { title: "Amiral Battı", subtitle: "Flota na siatce. Trafienie, pudło, zatopienie." },
-    apartman: { title: "Kapı Nöbeti", subtitle: "Nocny dziedziniec, kolejka napraw, zaufanie i kasa. Na biurku trzy decyzje." },
+    apartman: { title: "Apartman", subtitle: "Nocny dziedziniec, kolejka napraw, zaufanie i kasa. Na biurku trzy decyzje." },
     "kayip-telefon": { title: "Kayıp Telefon", subtitle: "Telefon zaginął. Życie zapisane w środku wychodzi na jaw." },
     "son-100-gun": { title: "Son 100 Gün", subtitle: "Ostatnie sto dni. Każdy wybór waży więcej." },
     "son-kasaba": { title: "SON KÖY MANAGER", subtitle: "Wszyscy wyjeżdżają. Ty zostajesz i próbujesz utrzymać wieś przy życiu." },
@@ -665,7 +665,7 @@
           '<a href="/oyna/racon">Racon Manager</a> · LIVE — Narrative management shaped by relationships, decisions and delayed consequences.',
           '<a href="/oyna/tc-sim">TC SIM</a> · LIVE — Allocate seven weekly time-and-focus blocks across work, education, family, friends, relationships and recovery (eight without standing commitments, three during critical health). Some choices return as Long Shadows years later. From 1999 the wage scale follows the Ministry of Labour net minimum-wage schedule (2025 net TRY 22,104.67). Before 1999, annual CPI is World Bank FP.CPI.TOTL for Türkiye (2010=100). Other prices are a game budget. FX quarters are TCMB bulletins; gold is the World Bank monthly ounce series.',
           '<a href="/oyna/tc-sim-boardworld">TC SIM: Boardworld</a> · LIVE — Manage time, travel, work, education, housing and relationships across three Istanbul districts. Independent board RPG with Turkish game text; prices and people are fictional.',
-          '<a href="/oyna/apartman">Kapı Nöbeti</a> · LIVE — Night courtyard desk for a two, four or ten-block estate: three open decisions, maintenance debt, trust and cash.',
+          '<a href="/oyna/apartman">Apartman</a> · LIVE — Night courtyard desk for a two, four or ten-block estate: three open decisions, maintenance debt, trust and cash.',
           '<a href="/oyna/son-koy-manager">SON KÖY MANAGER</a> · LIVE — Spend changing field capacity and action effort across water, energy, migration, production and trust over 24 months.',
         ],
       },
@@ -723,7 +723,7 @@
         '<a href="/oyna/racon">Racon Manager</a> · LIVE — Narracyjna gra menedżerska o relacjach, decyzjach i opóźnionych konsekwencjach.',
         '<a href="/oyna/tc-sim">TC SIM</a> · LIVE — Co tydzień 7 decyzji (8 bez stałej pracy, szkoły i opieki; 3 przy złym zdrowiu). Część skutków wraca po latach. Od 1999 skala płacy to net minimalny według ministerstwa pracy; wcześniej roczny CPI (Bank Światowy). Reszta to budżet gry.',
         '<a href="/oyna/tc-sim-boardworld">TC SIM: Boardworld</a> · LIVE — Zarządzaj czasem, podróżami, pracą, nauką, mieszkaniem i relacjami w trzech dzielnicach Stambułu. Niezależne planszowe RPG po turecku; ceny i postacie są fikcyjne.',
-        '<a href="/oyna/apartman">Kapı Nöbeti</a> · LIVE — Nocne biurko dziedzińca: trzy decyzje, dług napraw, zaufanie i kasa.',
+        '<a href="/oyna/apartman">Apartman</a> · LIVE — Nocne biurko dziedzińca: trzy decyzje, dług napraw, zaufanie i kasa.',
         '<a href="/oyna/son-koy-manager">SON KÖY MANAGER</a> · LIVE — Przez 24 miesiące rozdzielaj zdolność działania między wodę, energię, migrację i zaufanie.',
       ]},
       { h: "Jak to działa", lead: "TarikLab to zbiór niezależnych gier działających bezpośrednio w przeglądarce.", items: ["Portal i Çete Savaşları używają Reacta i TypeScriptu; pozostałe gry są osobnymi aplikacjami HTML, CSS i JavaScript.", "Portal i sześć dotychczasowych gier obsługują turecki i angielski. Tekst gier TC SIM: Boardworld i SOCIAL ENGINE jest po turecku. W pozostałych grach polski obejmuje interfejs oraz — przez warstwę tłumaczeń — tekst gier (fabuła, wydarzenia, karty, pomoc); tekst bez polskiego tłumaczenia pokazuje się po angielsku. Polskie teksty nie zostały jeszcze sprawdzone przez rodzimego użytkownika języka.", "Interfejsy dostosowują się do telefonu, tabletu i komputera." ]},

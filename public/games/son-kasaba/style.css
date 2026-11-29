@@ -577,3 +577,15 @@ button.is-stretching small { color: var(--danger); }
   .town-command { padding-block: 4px; }
   .town-nav { top: 86px; }
 }
+
+/* Start screen scene: a village at dusk behind the menu card. */
+.game-root:has(> .front-menu),
+.game-root:has(> .setup-shell) {
+  background: linear-gradient(180deg, rgba(60,36,20,.05), rgba(60,36,20,.35)), url("./scene.svg") center bottom / cover no-repeat;
+  min-height: 100dvh;
+}
+.game-root:has(> .front-menu) .front-menu,
+.game-root:has(> .setup-shell) .setup-shell {
+  background: rgba(247,238,222,.93);
+  box-shadow: 0 30px 70px -30px rgba(90,50,20,.55);
+}

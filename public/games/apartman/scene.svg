@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070a12"/>
+      <stop offset=".65" stop-color="#121a24"/>
+      <stop offset="1" stop-color="#1b2a2a"/>
+    </linearGradient>
+    <pattern id="win" width="34" height="38" patternUnits="userSpaceOnUse">
+      <rect x="8" y="10" width="14" height="16" fill="#0c1213"/>
+    </pattern>
+    <pattern id="lit" width="102" height="114" patternUnits="userSpaceOnUse">
+      <rect x="8" y="10" width="14" height="16" fill="#e8b860" opacity=".85"/>
+      <rect x="76" y="48" width="14" height="16" fill="#f2cf86" opacity=".7"/>
+      <rect x="42" y="86" width="14" height="16" fill="#d9a64f" opacity=".75"/>
+    </pattern>
+    <radialGradient id="lamp" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#f4c978" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#f4c978" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1310" cy="140" r="38" fill="#e9e3cf" opacity=".85"/>
+  <g fill="#1b2727" stroke="#2e4140" stroke-width="3">
+    <rect x="60" y="360" width="300" height="540"/>
+    <rect x="400" y="300" width="250" height="600"/>
+    <rect x="980" y="330" width="280" height="570"/>
+    <rect x="1300" y="400" width="260" height="500"/>
+  </g>
+  <g>
+    <rect x="60" y="360" width="300" height="540" fill="url(#win)"/>
+    <rect x="60" y="360" width="300" height="540" fill="url(#lit)"/>
+    <rect x="400" y="300" width="250" height="600" fill="url(#win)"/>
+    <rect x="400" y="300" width="250" height="600" fill="url(#lit)" transform="translate(17 0)"/>
+    <rect x="980" y="330" width="280" height="570" fill="url(#win)"/>
+    <rect x="980" y="330" width="280" height="570" fill="url(#lit)" transform="translate(-34 38)"/>
+    <rect x="1300" y="400" width="260" height="500" fill="url(#win)"/>
+    <rect x="1300" y="400" width="260" height="500" fill="url(#lit)" transform="translate(34 76)"/>
+  </g>
+  <rect x="0" y="820" width="1600" height="80" fill="#0a0f0e"/>
+  <g stroke="#2a3a34" stroke-width="6">
+    <line x1="700" y1="820" x2="700" y2="660"/>
+    <line x1="930" y1="820" x2="930" y2="660"/>
+  </g>
+  <circle cx="700" cy="655" r="90" fill="url(#lamp)"/>
+  <circle cx="930" cy="655" r="90" fill="url(#lamp)"/>
+  <circle cx="700" cy="655" r="7" fill="#f6d58f"/>
+  <circle cx="930" cy="655" r="7" fill="#f6d58f"/>
+</svg>

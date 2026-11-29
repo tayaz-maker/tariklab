@@ -1538,6 +1538,8 @@ async function prepareOffline() {
   try {
     await navigator.serviceWorker.register("/sw.js");
     const registration = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+    // Only an update to an already-installed game is "a new version".
+    const hadWorker = !!(registration.active || registration.waiting);
     const check = (worker) => {
       if (!worker) return;
       const channel = new MessageChannel();
@@ -1564,7 +1566,7 @@ async function prepareOffline() {
       const worker = registration.installing;
       arm(worker);
       worker?.addEventListener("statechange", () => {
-        if (worker.state === "installed" && registration.waiting)
+        if (worker.state === "installed" && registration.waiting && hadWorker)
           notice("Yeni sürüm hazır. Kaydet ve oyun sekmelerini kapatıp yeniden aç.");
       });
     });

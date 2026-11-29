@@ -1012,6 +1012,7 @@ export class StrategyMap {
     ctx.clip();
     const cache = this.ensureTerrainCache();
     this.paintTerrainLayer(ctx, cache, ox, oy, scale);
+    const drawingAtlas = cache && cache === this.atlasPreview;
     this.drawnTiles = (bounds.maxX - bounds.minX + 1) * (bounds.maxY - bounds.minY + 1);
     const grain = this.ensureGrain();
     if (grain) {
@@ -1025,6 +1026,7 @@ export class StrategyMap {
     const layers = this.layers || DEFAULT_LAYERS;
     if (layers.borders) this.drawOverlay(bounds, ox, oy, scale);
     else if (this.mode !== 'near') this.drawInfluence(scale);
+    if (drawingAtlas) this.drawAtlasNotice();
     if (layers.regions) this.drawRegionGrid(ox, oy, scale);
     if (layers.range && this.guide) this.drawGuideArea(bounds, ox, oy, scale);
     this.drawHighlights(scale);
@@ -1372,6 +1374,20 @@ export class StrategyMap {
     return grid;
   }
 
+  // While the detailed terrain atlas is still painting, the coarse preview is
+  // shown; say so instead of leaving a blurred map unexplained.
+  drawAtlasNotice() {
+    const ctx = this.ctx, text = 'Harita ayrıntıları çiziliyor…';
+    ctx.save();
+    ctx.font = '600 12px ui-sans-serif, system-ui, sans-serif';
+    const w = ctx.measureText(text).width + 24, x = this.width / 2 - w / 2, y = 18;
+    ctx.fillStyle = 'rgba(16,24,20,.82)'; ctx.fillRect(x, y, w, 26);
+    ctx.strokeStyle = 'rgba(196,184,150,.5)'; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, w - 1, 25);
+    ctx.fillStyle = '#efe6cf'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, this.width / 2, y + 13);
+    ctx.restore();
+  }
+
   drawOverlay(bounds, ox, oy, scale) {
     const ctx = this.ctx, size = this.state.world.size, settlements = this.state.settlements || [];
     const grid = this.territory();
@@ -1395,7 +1411,17 @@ export class StrategyMap {
       }
     }
     ctx.save();
+    // Soft territory wash so owned land reads as an area, not only a stair line.
+    ctx.globalAlpha = .1;
+    for (let y = bounds.minY; y <= bounds.maxY; y++) for (let x = bounds.minX; x <= bounds.maxX; x++) {
+      const owner = ownerAt(x, y);
+      if (!owner) continue;
+      ctx.fillStyle = this.factionColor(owner);
+      ctx.fillRect(ox + x * scale, oy + y * scale, scale + .5, scale + .5);
+    }
+    ctx.globalAlpha = 1;
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.setLineDash([]);
     const width = clamp(scale * .05, 1.2, 2.6);
     const stroke = (list) => { ctx.beginPath(); for (let i = 0; i < list.length; i += 4) { ctx.moveTo(list[i], list[i + 1]); ctx.lineTo(list[i + 2], list[i + 3]); } ctx.stroke(); };

@@ -58,3 +58,18 @@
 .world-network>.world-nodes{order:3}
 .world-network>.geo-elsewhere{order:2}
 .geo-label{pointer-events:none}
+/* "What now?" shortlist: a few ranked moves instead of scanning every list. */
+.now-panel{margin:0 0 1rem;padding:.85rem 1rem;background:#fffdf6;border:1px solid #cbbfa9;border-left:4px solid #294b3b}
+.now-head{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap}
+.now-head h2{margin:.1rem 0 0;font-size:1.25rem}
+.day-phases{display:flex;gap:.25rem;margin:0;padding:0;list-style:none}
+.day-phases li{padding:.25rem .6rem;font-size:.72rem;border:1px solid #c3c8bd;color:#5b665f;background:#f5f0e4}
+.day-phases li.current{background:#294b3b;border-color:#294b3b;color:#fff;font-weight:600}
+.now-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.5rem;margin-top:.7rem}
+.now-action{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;min-height:3.1rem;padding:.55rem .75rem;text-align:left;background:#294b3b;color:#fff;border:1px solid #1f3a2e;cursor:pointer}
+.now-action:hover{background:#1f3a2e}
+.now-action small{font-size:.72rem;opacity:.85}
+.now-action:focus-visible{outline:3px solid #b65732;outline-offset:2px}
+/* Locked moves keep their reason but stop competing with real choices. */
+.action-card.unavailable{opacity:.78}
+.action-card.unavailable > p:not(.action-reason){display:none}

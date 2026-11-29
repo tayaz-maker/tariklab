@@ -308,7 +308,8 @@ function actionCard(a, compact = false, localized = false) {
   return `<article class="action-card ${a.disabled ? "unavailable" : ""} ${compact ? "compact" : ""}"><div class="action-top"><span class="action-time">◷ ${esc(a.id.startsWith("schedule:run:") || a.id === "calendar:next" ? "Plana bağlı" : duration(a.minutes))}</span>${a.cost > 0 ? `<span class="action-cost">${money(a.cost)}</span>` : a.cost < 0 ? `<span class="action-cost income">+${money(-a.cost)}</span>` : `<span class="action-cost">${esc(zeroCost)}</span>`}</div><h3>${esc(a.label)}</h3><p>${esc(a.description)}</p>${a.disabled ? `<p class="action-reason" id="${aid}">${esc(a.reason || "Şu anda uygun değil.")}</p>` : ""}<button class="${compact ? "secondary" : "action-button"}" aria-label="${esc(a.label)}" data-action="${esc(a.id)}" data-focus="action:${esc(a.id)}" ${a.disabled ? `disabled aria-describedby="${aid}"` : ""}>${a.disabled ? "Koşullar eksik" : "Seç"} <span aria-hidden="true">${a.disabled ? "·" : "→"}</span></button><button class="forecast-button" data-preview="${esc(a.id)}" aria-label="${esc(a.label)} için sonuç öngörüsü">Öngörüyü incele <span aria-hidden="true">↗</span></button></article>`;
 }
 function actionList(category, filter = () => true) {
-  const list = actions.filter((a) => a.category === category && filter(a));
+  // Available moves first; locked ones stay visible with their reason, but last.
+  const list = actions.filter((a) => a.category === category && filter(a)).sort((a, b) => Number(a.disabled) - Number(b.disabled));
   return list.length
     ? `<div class="action-grid">${list.map((a) => actionCard(a)).join("")}</div>`
     : '<p class="empty-state">Şu an bu bölümde yeni bir eylem yok. Zaman, konum ve ilişkiler seçenekleri değiştirir.</p>';
@@ -356,6 +357,50 @@ function renderDashboard() {
     recommended.push(...ranked.slice(0, 2));
   }
   return `${sectionHeader(t[6], expanded?.family.player.name || state.player.name, `${region} · ${clock.date} · ${clock.time}`)}<div class="life-overview"><section class="overview-card"><span class="eyebrow">${esc(t[9])}</span><h3>${esc(expanded ? (summary.homeName || estateHome?.name || title(home) || region) : (title(home) || region))}</h3><p>${esc(expanded ? ([partner?.name, ...expanded.family.household.children.map(c => c.name)].filter(Boolean).join(", ") || t[10]) : (household?.memberName || household?.roommate || (household?.memberId ? title(lookup(NPCS, household.memberId)) : t[10])))}</p><button class="text-button" data-tab="life">${esc(t[9])} →</button></section><section class="overview-card"><span class="eyebrow">${esc(t[11])}</span><h3>${next ? esc(next.label) : `${esc(t[19])} · ${money(housing.rent)}`}</h3><p>${next ? esc(next.timeLabel) : `${housing.dueDay}. ${esc(t[20])}`}</p><button class="text-button" data-tab="plan">${esc(t[16])} →</button></section><section class="overview-card"><span class="eyebrow">${esc(t[8])}</span><h3>${esc(goal?.title || t[8])}</h3>${goal ? `<p>${esc(goal.current)} / ${esc(goal.target)}</p>` : ""}<button class="text-button" data-tab="goals">${esc(t[8])} →</button></section><section class="overview-card"><span class="eyebrow">${esc(t[12])}</span><h3>${esc(expanded ? (partner?.name || expanded.family.household.children[0]?.name || title(lookup(NPCS, closest?.[0])) || t[2]) : title(lookup(NPCS, closest?.[0])))}</h3><p>${!expanded && closest ? `${esc(closest[1].affinity)} / 100` : ""}</p><button class="text-button" ${expanded && (partner || expanded.family.household.children.length) ? 'data-tab="expansion"' : `data-npc="${esc(closest?.[0] || selectedNpc)}"`}>${esc(t[2])} →</button></section></div><section class="next-steps"><h2>${esc(t[7])}</h2><div>${suggestions.slice(0, 3).map(([id, text]) => `<button class="secondary" data-tab="${id}">${esc(text)} →</button>`).join("")}</div>${recommended.length ? `<h3>${esc(t[21])}</h3><div class="action-grid">${recommended.slice(0, 2).map(a => actionCard(a, true)).join("")}</div>` : ""}</section>`;
+}
+
+const NOW_COPY = {
+  tr: { title: "Şimdi ne yapmalı?", phases: ["Gece", "Sabah", "Öğle", "Akşam"], hint: "Durumuna göre en mantıklı hamleler", empty: "Acil bir şey yok; plana veya şehre göz at." },
+  en: { title: "What now?", phases: ["Night", "Morning", "Afternoon", "Evening"], hint: "The most sensible moves for your situation", empty: "Nothing urgent; check your plan or the city." },
+  pl: { title: "Co teraz?", phases: ["Noc", "Rano", "Popołudnie", "Wieczór"], hint: "Najrozsądniejsze ruchy w twojej sytuacji", empty: "Nic pilnego; zajrzyj do planu albo miasta." },
+};
+// A short, ranked shortlist so the player never has to scan hundreds of options.
+function suggestNow(s, list, hour) {
+  const ok = list.filter((a) => !a.disabled);
+  const picks = [];
+  const take = (test) => {
+    if (picks.length >= 3) return;
+    const a = ok.find((x) => !picks.includes(x) && test(x.id, x));
+    if (a) picks.push(a);
+  };
+  const id = (...ids) => (x) => ids.includes(x);
+  const p = s.player;
+  if (p.health < 45) take((x) => /^(doctor|medicine|institution:clinic)/.test(x));
+  if (p.hunger < 40) take(id("cook", "eat", "soup", "snack"));
+  if (p.hunger < 40) take((x) => /^world:meal/.test(x));
+  if (p.energy < 30 || hour >= 23 || hour < 6) take(id("sleep"));
+  if (p.stress > 70) take(id("rest", "exercise"));
+  take(id("district:shift", "work", "world:shift"));
+  if (!s.job) take((x) => /^apply:/.test(x));
+  if (!s.job) take((x) => /^(district:)?visit:.*work$/.test(x));
+  take((x) => /^story:/.test(x));
+  take((x) => /^(study|enroll:)/.test(x));
+  take((x) => /^(life:colleague:|meet:)/.test(x));
+  if (p.hunger < 60) take(id("cook", "eat", "snack"));
+  take(id("calendar:next"));
+  take(id("wait:60"));
+  return picks;
+}
+function renderNowPanel() {
+  if (state.pendingEvents?.length) return "";
+  const copy = NOW_COPY[getLanguage()] || NOW_COPY.tr;
+  const clock = getClock(state), hour = Number(String(clock.time).slice(0, 2)) || 0;
+  const phase = hour < 6 ? 0 : hour < 12 ? 1 : hour < 17 ? 2 : hour < 22 ? 3 : 0;
+  const picks = suggestNow(state, actions, hour).map((a) => (state.expansion && expansionUi ? expansionUi.translateExpansionAction(a, getLanguage()) : a));
+  const phases = copy.phases.map((name, i) => `<li class="${i === phase ? "current" : ""}"${i === phase ? ' aria-current="time"' : ""}>${esc(name)}</li>`);
+  // Order the strip as a day: morning → afternoon → evening → night.
+  const strip = [phases[1], phases[2], phases[3], phases[0]].join("");
+  return `<section class="now-panel" aria-label="${esc(copy.title)}"><div class="now-head"><div><span class="eyebrow">${esc(copy.hint)}</span><h2>${esc(copy.title)}</h2></div><ol class="day-phases">${strip}</ol></div>${picks.length ? `<div class="now-actions">${picks.map((a) => `<button class="now-action" data-now-action="${esc(a.id)}"><strong>${esc(a.label)}</strong><small>${esc(a.id === "calendar:next" ? "" : duration(a.minutes))}${a.cost > 0 ? ` · ${money(a.cost)}` : a.cost < 0 ? ` · +${money(-a.cost)}` : ""}</small></button>`).join("")}</div>` : `<p class="tiny">${esc(copy.empty)}</p>`}</section>`;
 }
 
 function renderIntentPanel(world) {
@@ -702,7 +747,7 @@ function renderGame() {
       goals: renderGoals,
       log: renderLog,
     };
-  app.innerHTML = `<div class="game-shell edition-four edition-five"><header class="topbar"><${embedded ? "span" : "a"} ${embedded ? "" : 'href="/" target="_top" aria-label="TarikLab oyunlarına dön"'} class="game-brand"><span class="brand-seal small">TC</span><span>SIM <b>BOARDWORLD</b></span></${embedded ? "span" : "a"}><div class="clock-block"><span class="eyebrow">${esc(clock.date)} · ${esc(clock.weekday)}</span><strong>${esc(clock.time)} <small>${esc(state.world.weather)}</small></strong></div><div class="top-actions">${languageControl()}<button class="icon-button" data-ui="save" aria-label="Oyunu kaydet" title="Oyunu kaydet">↓<span>Kaydet</span></button><button class="icon-button" data-ui="menu" aria-label="Oyun menüsü" title="Oyun menüsü">☰</button></div></header><div class="resource-bar"><div class="cash-resource"><span>CEBİNDE</span><strong>${money(state.cash)}</strong><button class="text-button" data-tab="wallet">Banka ${money(state.bank)} ↗</button></div><div class="needs">${meter("Sağlık", state.player.health)}${meter("Enerji", state.player.energy)}${meter("Tokluk", state.player.hunger)}${meter("Stres", state.player.stress, true)}</div><div class="location-chip"><span class="eyebrow">KONUMUN</span><strong>${esc(currentPlace())}</strong></div></div>${renderObligations()}${renderNavigation()}<div class="play-layout"><main id="main" class="play-main">${lastOutcome ? `<section class="outcome-strip" aria-label="${esc(ux()[22])}"><span class="outcome-check">✓</span><div><strong>${esc(presentOutcome(lastOutcome.message))}</strong><p>${esc(lastOutcome.delta)}</p></div><button class="icon-button" data-ui="dismiss-outcome" aria-label="Sonucu kapat">×</button></section>` : ""}${renderEvent()}${tab !== "stories" ? renderSystemicEvents(emergentView, actions, actionCard, { compact: true }) + renderStoryPrompt(storyViews) : ""}${panels[tab]()}</main>${renderAgenda()}</div><footer class="game-footer"><span>TC SIM: BOARDWORLD</span><span>Kararlar sende. Hikâye şehirde.</span><button class="text-button" data-ui="help">Oyun rehberi</button></footer></div>`;
+  app.innerHTML = `<div class="game-shell edition-four edition-five"><header class="topbar"><${embedded ? "span" : "a"} ${embedded ? "" : 'href="/" target="_top" aria-label="TarikLab oyunlarına dön"'} class="game-brand"><span class="brand-seal small">TC</span><span>SIM <b>BOARDWORLD</b></span></${embedded ? "span" : "a"}><div class="clock-block"><span class="eyebrow">${esc(clock.date)} · ${esc(clock.weekday)}</span><strong>${esc(clock.time)} <small>${esc(state.world.weather)}</small></strong></div><div class="top-actions">${languageControl()}<button class="icon-button" data-ui="save" aria-label="Oyunu kaydet" title="Oyunu kaydet">↓<span>Kaydet</span></button><button class="icon-button" data-ui="menu" aria-label="Oyun menüsü" title="Oyun menüsü">☰</button></div></header><div class="resource-bar"><div class="cash-resource"><span>CEBİNDE</span><strong>${money(state.cash)}</strong><button class="text-button" data-tab="wallet">Banka ${money(state.bank)} ↗</button></div><div class="needs">${meter("Sağlık", state.player.health)}${meter("Enerji", state.player.energy)}${meter("Tokluk", state.player.hunger)}${meter("Stres", state.player.stress, true)}</div><div class="location-chip"><span class="eyebrow">KONUMUN</span><strong>${esc(currentPlace())}</strong></div></div>${renderObligations()}${renderNavigation()}<div class="play-layout"><main id="main" class="play-main">${lastOutcome ? `<section class="outcome-strip" aria-label="${esc(ux()[22])}"><span class="outcome-check">✓</span><div><strong>${esc(presentOutcome(lastOutcome.message))}</strong><p>${esc(lastOutcome.delta)}</p></div><button class="icon-button" data-ui="dismiss-outcome" aria-label="Sonucu kapat">×</button></section>` : ""}${renderEvent()}${tab !== "stories" ? renderNowPanel() : ""}${tab !== "stories" ? renderSystemicEvents(emergentView, actions, actionCard, { compact: true }) + renderStoryPrompt(storyViews) : ""}${panels[tab]()}</main>${renderAgenda()}</div><footer class="game-footer"><span>TC SIM: BOARDWORLD</span><span>Kararlar sende. Hikâye şehirde.</span><button class="text-button" data-ui="help">Oyun rehberi</button></footer></div>`;
 }
 function render({ focus = null } = {}) {
   const active = document.activeElement;
@@ -1082,6 +1127,10 @@ document.addEventListener("click", async (event) => {
     dialog.close();
     await commit(id, previewPayload || undefined);
     previewPayload = null;
+    return;
+  }
+  if (button.dataset.nowAction) {
+    commit(button.dataset.nowAction);
     return;
   }
   if (button.dataset.action) {

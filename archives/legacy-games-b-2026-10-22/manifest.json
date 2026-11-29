@@ -7270,15 +7270,15 @@
   "protectedFiles": [
     {
       "path": "public/games/apartman/app.js",
-      "sha256": "166993b111ef619915598181f3fee9d403946a49f75e0bfd52f491506b3d8320"
+      "sha256": "4127c2a899b9e8831c061d522431fb8edbce46313b288fbcb1a48e82e05ac00a"
     },
     {
       "path": "public/games/apartman/help.js",
-      "sha256": "1660ceef4bbc5c33ea983615014e1c0672588624d54f7caf2e09189b1c352ea9"
+      "sha256": "07e60f36ed8760244526b8b1c32a0f300a13e419e06c41ec8e5fcbcb88199c4d"
     },
     {
       "path": "public/games/apartman/index.html",
-      "sha256": "05621feeec4e43796be6b2dcf93247daab4d9a508d0998a0e00cb2bd02eb2f38"
+      "sha256": "1994ef404b55b2579f51420b6070ed5be80320153271d040d318bd621e4a8587"
     },
     {
       "path": "public/games/apartman/layout-check.html",
@@ -7290,7 +7290,7 @@
     },
     {
       "path": "public/games/apartman/style.css",
-      "sha256": "9781d59b3572cfca71c82f93e74aaf111c40250dd651681f499cd16d58efecf6"
+      "sha256": "94d08d643e1028702e4c05bc377effedd881d4076c4522352776b9c889ba7374"
     },
     {
       "path": "public/games/duel-core/actions.js",
@@ -7466,7 +7466,7 @@
     },
     {
       "path": "public/games/hanedanian/app.js",
-      "sha256": "85709817ea8350275df8e81dbbf81cda30c484512e3d6363756383d7885d598c"
+      "sha256": "472bd735380db84f9868f38adb6755a9293e97b490797d835baadced8228aec8"
     },
     {
       "path": "public/games/hanedanian/campaign.js",
@@ -7510,7 +7510,7 @@
     },
     {
       "path": "public/games/hanedanian/map.js",
-      "sha256": "1c9533d10096bf5d8ec09c53ca2ed4e6df4c342abe461f49acda737a944d9b0a"
+      "sha256": "e63a181c25931cdbf7fda2604bedcf5ad4432f0aae0ddf6c6bbff41187a9e8e8"
     },
     {
       "path": "public/games/hanedanian/mapintel.js",
@@ -7606,7 +7606,7 @@
     },
     {
       "path": "public/games/racon/index.html",
-      "sha256": "05e9f342b08d0afe8f84984ca866f15b405dc0446c2e81e1ac94148f806788dc"
+      "sha256": "ab982fe19f449daafc132e7e201d0d842a1347e6e889642ebeb5e48bd228c72b"
     },
     {
       "path": "public/games/racon/layout-check.html",
@@ -7698,7 +7698,7 @@
     },
     {
       "path": "public/games/son-kasaba/style.css",
-      "sha256": "572de6185526032d920711b4300396045474c5ec884476d8f88c043c5ac4bdbc"
+      "sha256": "6433c018e147e1844f8019743fafb1a3ad927015539450a813f30bef687c3bd1"
     },
     {
       "path": "public/games/tc-sim/assets/map/quarter-edge.prompt.txt",
