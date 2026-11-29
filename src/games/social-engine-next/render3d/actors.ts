@@ -285,13 +285,22 @@ export function ferry(g: Geo, bx: number, by: number, t: number, moving: boolean
 }
 
 export function gull(g: Geo, x: number, y: number, h: number, dir: number, flap: number): void {
-  const w: V3 = [0.96, 0.96, 0.94];
+  const w: V3 = [0.96, 0.96, 0.94],
+    grey: V3 = [0.72, 0.75, 0.78],
+    tip: V3 = [0.2, 0.2, 0.22];
   g.mat = MAT.plain;
   g.place(x, y, h, dir, 1);
-  T(g, [-0.12, 0, 0], [0.14, 0, 0.01], 0.035, 0.02, w);
+  g.orb(0, 0, 0, 0.17, 0.055, 0.05, w, 8, 5);
+  g.orb(0.16, 0, 0.02, 0.045, 0.04, 0.04, w, 6, 4);
+  g.tri([0.2, -0.012, 0.02], [0.2, 0.012, 0.02], [0.27, 0, 0.01], [0.95, 0.72, 0.2]);
+  g.tri([-0.15, -0.04, 0], [-0.15, 0.04, 0], [-0.27, 0, 0.0], w);
   for (const s of [-1, 1]) {
-    g.tri([0.06, 0, 0.01], [-0.04, s * 0.22, 0.03 + flap * 0.1], [-0.08, 0, 0.01], w);
-    g.tri([0.02, s * 0.2, 0.03 + flap * 0.1], [-0.08, s * 0.5, 0.02 + flap * 0.26], [-0.06, s * 0.2, 0.03 + flap * 0.1], [0.82, 0.83, 0.84]);
+    // a wing in two parts: it lifts from the shoulder and bends at the wrist
+    const el: V3 = [-0.01, s * 0.24, 0.02 + flap * 0.1],
+      tp: V3 = [-0.07, s * 0.52, 0.01 + flap * 0.24];
+    g.quad([0.07, s * 0.03, 0.02], [-0.07, s * 0.03, 0.02], [el[0] - 0.07, el[1], el[2]], [el[0] + 0.06, el[1], el[2]], grey);
+    g.tri([el[0] + 0.06, el[1], el[2]], [el[0] - 0.07, el[1], el[2]], [tp[0] + 0.02, tp[1] - s * 0.1, tp[2] - 0.02], grey);
+    g.tri([el[0] - 0.07, el[1], el[2]], tp, [tp[0] + 0.02, tp[1] - s * 0.1, tp[2] - 0.02], tip);
   }
   g.place(0, 0, 0);
 }

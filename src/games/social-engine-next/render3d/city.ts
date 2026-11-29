@@ -62,8 +62,14 @@ function tree(g: Geo, x: number, y: number, v: number): void {
     tips.push(tip);
   }
   g.mat = MAT.leaf;
-  const greens = ["#3f7a3c", "#4f8f43", "#63a34c", "#79b356", "#57984a"];
-  const blob = (bx: number, by: number, bh: number, r: number, i: number) => g.orb(bx, by, bh, r, r * (0.92 + hash(v, i, 11) * 0.16), r * 0.78, C(greens[Math.floor(hash(v, i, 12) * greens.length)]), 11, 7);
+  // leaves in the light on top, deep shade underneath: the crown reads as a volume
+  const tone = (bh: number, i: number): V3 => {
+    const u = Math.max(0, Math.min(1, (bh / k - 1.75) / 1.35 + (hash(v, i, 12) - 0.5) * 0.35)),
+      lo = C("#2f6a36"),
+      hi = C(hash(v, 2) > 0.5 ? "#86bd58" : "#74b04e");
+    return [lo[0] + (hi[0] - lo[0]) * u, lo[1] + (hi[1] - lo[1]) * u, lo[2] + (hi[2] - lo[2]) * u];
+  };
+  const blob = (bx: number, by: number, bh: number, r: number, i: number) => g.orb(bx, by, bh, r, r * (0.92 + hash(v, i, 11) * 0.16), r * 0.78, tone(bh, i), 11, 7);
   blob(x + lean, y, 2.5 * k, 0.86 * k, 0);
   let n = 1;
   for (const tip of tips) {
@@ -84,7 +90,7 @@ function tree(g: Geo, x: number, y: number, v: number): void {
       el = (hash(v, i, 32) - 0.25) * 1.5,
       R = (0.8 + hash(v, i, 33) * 0.22) * k,
       r = (0.13 + hash(v, i, 34) * 0.1) * k;
-    g.orb(x + lean + Math.cos(a) * Math.cos(el) * R * 1.05, y + Math.sin(a) * Math.cos(el) * R * 1.05, 2.42 * k + Math.sin(el) * R * 0.86, r, r, r * 0.9, C(greens[Math.floor(hash(v, i, 35) * greens.length)]), 6, 4);
+    g.orb(x + lean + Math.cos(a) * Math.cos(el) * R * 1.05, y + Math.sin(a) * Math.cos(el) * R * 1.05, 2.42 * k + Math.sin(el) * R * 0.86, r, r, r * 0.9, tone(2.42 * k + Math.sin(el) * R * 0.86, i + 60), 6, 4);
   }
   g.mat = MAT.plain;
 }
