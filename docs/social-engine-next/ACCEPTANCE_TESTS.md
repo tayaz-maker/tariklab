@@ -25,11 +25,14 @@ Bir aşama, aşağıdaki ölçüler otomatik testte geçmeden "bitti" sayılmaz.
 |---|---|---|
 | Esnaf iş verir, emanet teslim edilir, söylenen para ödenir | birebir | `tests/sim.test.ts` + `bot.mjs` |
 | Teslim edilmeyen iş 2 saat sonra geri alınır, hatır düşer | evet | `tests/sim.test.ts` |
-| 4 saat balık tutunca kova tam 8 balıkla dolar; tezgâhta 8 × ₺40 eder | birebir | aynı |
+| 4 saat balık tutunca kova tam 8 balıkla dolar; tezgâhta 8 × ₺2,50 eder | birebir | aynı |
 | Gerçek tuşla olta atılır, en az 1 balık tutulur, E ile toplanır | evet | `bot.mjs` |
-| Pazar 20:00'de ₺900 kira borç yazılır; para yetmezse ödenmez, yetince borç sıfırlanır | birebir | `tests/sim.test.ts` |
-| Eski (1. sürüm) kayıt açılır, yeni alanlar temiz başlar | evet | aynı |
-| Ahbap esnaf yüzde on indirim yapar | ₺110 → ₺100 | aynı |
+| 1 Mayıs 2017 20:00'de ₺1.100 kira borç yazılır, sıradaki 1 Haziran'dır; para yetmezse ödenmez, yetince borç sıfırlanır ve itibar artar | birebir | `tests/sim.test.ts` |
+| 2017 öncesi (1. ve 2. sürüm) kayıt açık bir mesajla reddedilir | evet | aynı |
+| 18 Nisan 2017 Salı'dır; 1 Mayıs 2017 Pazartesi, 29 Şubat 2020 vardır | birebir | aynı |
+| Para ₺1,50 / ₺1.100 biçiminde yazılır; her fiyat 25 kuruşun katıdır | birebir | aynı |
+| Seçilen geçmiş, inanç, yaş aynen uygulanır; seçilmeyen zarla gelir (24 tohumda ≥ 12 farklı başlangıç) | evet | aynı |
+| Ahbap esnaf yüzde on indirim yapar | ₺8 → ₺7,25 | aynı |
 
 ## 2. aşama — Yaşayan toplum
 180 gün aç kalan yok · oyuncusuz günde ≥ 15 karakter-karakter olayı · süresi dolan görev

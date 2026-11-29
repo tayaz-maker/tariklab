@@ -1,6 +1,8 @@
 import type { Cat, ConvoOpt, Npc, World } from "../core/types.ts";
 import { rnd, rint, pick } from "../core/rng.ts";
-import { DAY, TPM, dayOf, hm, minuteOf, partOfDay, todOf } from "../core/time.ts";
+import { DAY, TPM, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
+import { q25, tl } from "../core/money.ts";
+import { bump } from "./stats.ts";
 import { SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName } from "../world/map.ts";
 import { ITEMS, RENT } from "../world/people.ts";
 import * as L from "../world/lines.ts";
@@ -9,7 +11,7 @@ import { nextFerry } from "./ferry.ts";
 
 const R = 0.2;
 export const BUCKET = 8;
-export const FISH_PRICE = 40;
+export const FISH_PRICE = 2.5;
 export const JOBS_PER_DAY = 5;
 export const LANDLORD = "sukran";
 const LANDLORD_TITLE = "Şükran Hanım";
@@ -85,7 +87,10 @@ export function playerTick(w: World): void {
   p.fx = mx;
   p.fy = my;
   p.moving = moved;
-  if (moved && p.run) p.energy = Math.max(0, p.energy - 0.002);
+  if (moved && p.run) {
+    p.energy = Math.max(0, p.energy - 0.002);
+    bump(p, "guc", 0.0004);
+  }
 }
 
 export function playerMinute(w: World, m: number): void {
@@ -93,6 +98,7 @@ export function playerMinute(w: World, m: number): void {
   if (p.sleepUntil) {
     p.energy = Math.min(100, p.energy + 0.24);
     p.hunger = Math.min(100, p.hunger + 0.02);
+    if (p.hunger < 80) bump(p, "saglik", 0.004);
     if (m >= p.sleepUntil) {
       const night = p.sleepUntil % DAY === hm(7);
       p.sleepUntil = 0;
@@ -103,32 +109,37 @@ export function playerMinute(w: World, m: number): void {
   }
   p.hunger = Math.min(100, p.hunger + 0.07);
   const fishing = !!p.seat && SPOTS[p.seat].t === "fish";
-  p.energy = Math.max(0, Math.min(100, p.energy + (p.seat && !fishing ? 0.03 : -0.045)));
+  // low spirits make everything heavier
+  p.energy = Math.max(0, Math.min(100, p.energy + (p.seat && !fishing ? 0.03 : -0.045 * (p.stats.moral < 25 ? 1.3 : 1))));
+  // the body and the mood keep their own accounts
+  if (p.hunger >= 95) bump(p, "saglik", -0.02);
+  if (p.hunger >= 75) bump(p, "moral", -0.008);
+  if (p.energy <= 12) bump(p, "moral", -0.006);
+  if (p.rent.owed) bump(p, "moral", -0.002);
+  if (p.seat && !fishing && p.hunger < 60) bump(p, "moral", 0.004);
   if (fishing && p.fish < BUCKET && rnd(w) < (isRaining(w, m) ? 0.11 : 0.075)) {
     p.fish++;
+    bump(p, "moral", 0.4);
     w.toast = { text: p.fish >= BUCKET ? `Kova doldu (${p.fish}). Kaptan'ın tezgâhına götür.` : `${pick(w, CATCH)} çektin! Kovada ${p.fish} balık var.`, tick: w.tick };
   }
   const e = p.errand;
   if (e && m > e.due) {
     const from = w.npcs.find((x) => x.id === e.from)!;
     from.rel.player = Math.max(0, (from.rel.player ?? 0) - 3);
+    bump(p, "itibar", -2);
     p.errand = null;
     w.toast = { text: `Geç kaldın: ${from.title} işi başkasına verdi.`, tick: w.tick };
   }
   if (m >= p.rent.due) {
     if (!p.rent.owed) p.rent.since = m;
     p.rent.owed += RENT;
-    p.rent.due += 7 * DAY;
-    say(w, m, `Kira günü: ${LANDLORD_TITLE} haftalık kirayı bekliyor (₺${RENT}).`);
+    p.rent.due = nextMonthStart(dayOf(m)) * DAY + hm(20);
+    say(w, m, `Ayın biri, kira günü: ${LANDLORD_TITLE} aylık kirayı bekliyor (${tl(RENT)}).`);
   } else if (p.rent.owed && m - p.rent.since === 2 * DAY) {
     const lord = w.npcs.find((x) => x.id === LANDLORD)!;
     lord.rel.player = Math.max(0, (lord.rel.player ?? 0) - 6);
+    bump(p, "itibar", -4);
     say(w, m, `${LANDLORD_TITLE} kirasını hâlâ alamamış; apartmanda konuşuluyor.`);
-  }
-  if (w.convo) {
-    const n = w.npcs.find((x) => x.id === w.convo!.npc)!;
-    const far = (n.x - p.x) ** 2 + (n.y - p.y) ** 2 > 12;
-    if (far || m - w.convo.start > (w.convo.hurry ? 10 : 45)) w.convo = null;
   }
 }
 
@@ -240,6 +251,7 @@ function pet(w: World, c: Cat): boolean {
   c.pi = 0;
   w.player.pets++;
   w.player.done.pet = 1;
+  bump(w.player, "moral", 1);
   w.toast = { text: `${c.name} mırlıyor.`, tick: w.tick };
   return true;
 }
@@ -261,12 +273,12 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   ];
   const p = w.player;
   if (p.errand?.to === n.id) o.unshift({ id: "give", label: `${cap(p.errand.what)} teslim et` });
-  if (n.id === LANDLORD && p.rent.owed) o.unshift({ id: "rent", label: `Kirayı öde · ₺${Math.min(p.rent.owed, RENT)}` });
+  if (n.id === LANDLORD && p.rent.owed) o.unshift({ id: "rent", label: `Kirayı öde · ${tl(Math.min(p.rent.owed, RENT))}` });
   if (atWork(n) && n.job?.sells)
-    for (const id of n.job.sells) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ₺${priceFor(n, id)}` });
-  if (atWork(n) && tillOf(n) === "balik" && p.fish) o.push({ id: "sell", label: `Balıkları sat (${p.fish}) · ₺${p.fish * FISH_PRICE}` });
+    for (const id of n.job.sells) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ${tl(priceFor(n, id))}` });
+  if (atWork(n) && tillOf(n) === "balik" && p.fish) o.push({ id: "sell", label: `Balıkları sat (${p.fish}) · ${tl(p.fish * FISH_PRICE)}` });
   if (atWork(n) && L.PARCEL[tillOf(n)] && !p.errand) o.push({ id: "job", label: "Yapılacak bir iş var mı?" });
-  if (n.act.type === "tea" && !moving(n)) o.push({ id: "treat", label: `Bir çay ısmarla · ₺${ITEMS.cay.price}` });
+  if (n.act.type === "tea" && !moving(n)) o.push({ id: "treat", label: `Bir çay ısmarla · ${tl(ITEMS.cay.price)}` });
   o.push({ id: "bye", label: "Görüşürüz." });
   return o;
 }
@@ -276,7 +288,7 @@ const tillOf = (n: Npc): string => (n.job?.kind === "waiter" ? "lokanta" : (n.jo
 /** Friends of the house pay a tenth less. */
 export const priceFor = (n: Npc, item: string): number => {
   const price = ITEMS[item].price;
-  return (n.rel.player ?? 0) >= 20 ? Math.max(5, Math.round((price * 0.9) / 5) * 5) : price;
+  return (n.rel.player ?? 0) >= 20 ? Math.max(0.25, q25(price * 0.9)) : price;
 };
 
 /** Dative ending for a title: "Rıza Usta'ya", "Songül'e", "Nurettin Bey'e". */
@@ -307,10 +319,11 @@ function offerJob(w: World, n: Npc, m: number): string {
   if (!pool.length) return pick(w, L.JOB_NONE);
   const to = pick(w, pool);
   const dist = Math.abs(to.x - n.x) + Math.abs(to.y - n.y);
-  const pay = Math.round((45 + dist * 2.2 + rint(w, 0, 20)) / 5) * 5;
+  // a runner's tip in 2017: a few lira, more for a longer walk and for someone people trust
+  const pay = Math.round((4 + dist * 0.22 + rint(w, 0, 4)) * (p.stats.itibar >= 40 ? 1.15 : 1) * 2) / 2;
   p.errand = { from: n.id, to: to.id, what: L.PARCEL[tillOf(n)], pay, due: m + 120 };
   p.jobs++;
-  return pick(w, L.JOB_OFFER).replace("{what}", p.errand.what).replace("{to}", dative(to.title)).replace("{pay}", String(pay)).replace("{where}", areaName(to.x, to.y));
+  return pick(w, L.JOB_OFFER).replace("{what}", p.errand.what).replace("{to}", dative(to.title)).replace("{pay}", tl(pay)).replace("{where}", areaName(to.x, to.y));
 }
 
 function mood(w: World, n: Npc, m: number): string {
@@ -344,6 +357,8 @@ export function talkStart(w: World, id: string): boolean {
     text = `${pick(w, L.FIRST_MEET)} ${fill(pick(w, n.job ? L.INTRO : L.INTRO_FREE), w, n)}`;
     p.done.met = (p.done.met ?? 0) + 1;
     n.rel.player = (n.rel.player ?? 0) + 4;
+    bump(p, "taninirlik", 1.2);
+    bump(p, "sosyallik", 0.5);
   } else if (hurry) text = pick(w, L.HURRY);
   else if (met.day === day) text = pick(w, L.GREET_AGAIN);
   else if ((n.rel.player ?? 0) >= 30) text = pick(w, L.GREET_CLOSE);
@@ -351,7 +366,7 @@ export function talkStart(w: World, id: string): boolean {
     text = pick(w, L.GREET_KNOWN[partOfDay(tod)]);
     if (met.day === day - 1 && rnd(w) < 0.5) text += ` ${pick(w, L.GREET_YESTERDAY)}`;
   }
-  if (id === LANDLORD && p.rent.owed && met.n > 0) text = pick(w, L.RENT_ASK).replace("{owed}", String(p.rent.owed));
+  if (id === LANDLORD && p.rent.owed && met.n > 0) text = pick(w, L.RENT_ASK).replace("{owed}", tl(p.rent.owed));
   met.n++;
   met.day = day;
   const d = Math.sqrt((p.x - n.x) ** 2 + (p.y - n.y) ** 2) || 1;
@@ -374,7 +389,8 @@ export function talkChoose(w: World, optId: string): boolean {
     m = minuteOf(w),
     day = dayOf(m),
     met = p.met[c.npc];
-  const rel = (v: number) => (n.rel.player = Math.min(100, (n.rel.player ?? 0) + v));
+  // someone at ease with people is warmed to faster
+  const rel = (v: number) => (n.rel.player = Math.min(100, (n.rel.player ?? 0) + v * (1 + p.stats.sosyallik / 200)));
   if (optId === "bye") {
     w.toast = { text: `${n.title}: ${fill(pick(w, L.BYE), w, n)}`, tick: w.tick };
     w.convo = null;
@@ -384,6 +400,10 @@ export function talkChoose(w: World, optId: string): boolean {
   if (optId === "small") {
     text = pick(w, L.SMALL[mood(w, n, m)]);
     rel(met.small === day ? 0.5 : 3);
+    if (met.small !== day) {
+      bump(p, "sosyallik", 0.4);
+      bump(p, "moral", 0.3);
+    }
     met.small = day;
   } else if (optId === "news") {
     const item = [...w.feed].reverse().find((f) => m - f.m < 240 && f.m !== met.news && !f.text.includes(n.title));
@@ -406,6 +426,9 @@ export function talkChoose(w: World, optId: string): boolean {
     p.money += e.pay;
     p.errand = null;
     p.done.errand = (p.done.errand ?? 0) + 1;
+    bump(p, "itibar", 1.5);
+    bump(p, "guc", 0.2);
+    bump(p, "taninirlik", 0.3);
     rel(5);
     from.rel.player = Math.min(100, (from.rel.player ?? 0) + 3);
     text = pick(w, L.GIVE_OK).replace("{from}", from.title);
@@ -416,7 +439,7 @@ export function talkChoose(w: World, optId: string): boolean {
     p.done.fishSold = (p.done.fishSold ?? 0) + p.fish;
     p.fish = 0;
     rel(2);
-    text = pick(w, L.FISH_SOLD).replace("{pay}", String(pay));
+    text = pick(w, L.FISH_SOLD).replace("{pay}", tl(pay));
   } else if (optId === "treat") {
     const price = ITEMS.cay.price;
     if (met.treat === day) text = pick(w, L.TREAT_AGAIN);
@@ -426,12 +449,17 @@ export function talkChoose(w: World, optId: string): boolean {
       w.tills.cay = (w.tills.cay ?? 0) + price;
       met.treat = day;
       p.done.treat = (p.done.treat ?? 0) + 1;
+      bump(p, "sosyallik", 1);
+      bump(p, "itibar", 0.5);
+      bump(p, "moral", 0.5);
       rel(6);
       text = pick(w, L.TREAT_OK);
     }
   } else if (optId === "rent") {
     if (p.money < RENT) text = pick(w, L.RENT_POOR);
     else {
+      // paid within two days of the 1st counts as paid on time
+      bump(p, "itibar", m - p.rent.since <= 2 * DAY ? 2 : 0.5);
       p.money -= RENT;
       p.rent.owed -= RENT;
       p.rent.since = m;

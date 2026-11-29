@@ -1,11 +1,13 @@
 import type { Look, World } from "../core/types.ts";
-import { DAY, DAY_NAMES, TPM, clockText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, DAY_NAMES, TPM, clockText, dateOf, dateText, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { tl } from "../core/money.ts";
+import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
 import { BUILDINGS, PROPS, T, W, H, areaName, isOpen, tileAt, venueAt } from "../world/map.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/ferry.ts";
 import { LANDLORD, dative, findTarget, interact, talkChoose, talkEnd, type Target } from "../sim/player.ts";
-import { RENT } from "../world/people.ts";
+import { FAITHS, ORIGINS, RENT } from "../world/people.ts";
 import { steerTo } from "../sim/autopilot.ts";
 import { listSlots, readSlot, writeSlot, type Storage } from "../sim/save.ts";
 import { BIO } from "../world/lines.ts";
@@ -176,7 +178,7 @@ const OBJECTIVES: [string, (w: World) => boolean, (w: World) => string, string][
   ["treat", (w) => !!w.player.done.treat, () => "Çay içen bir komşuna çay ısmarla", "Geçim"],
   ["slept", (w) => !!w.player.done.slept, () => "Akşam evine dön ve sabaha kadar uyu", "Geçim"],
   ["friends", (w) => ahbap(w) >= 3, (w) => `Üç komşuyla ahbap ol (${Math.min(3, ahbap(w))}/3)`, "Mahalleli"],
-  ["rent", (w) => !!w.player.done.rent, () => `Pazar akşamı kira günü: Şükran Hanım'a ₺${RENT} öde`, "Mahalleli"],
+  ["rent", (w) => !!w.player.done.rent, () => `Ayın biri kira günü: Şükran Hanım'a ${tl(RENT)} öde`, "Mahalleli"],
 ];
 const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
 /** Neighbours the player is looking for, with the colour of their pennant. */
@@ -192,7 +194,7 @@ function hud(w: World, now: number): void {
     p = w.player,
     area = areaName(p.x, p.y);
   $("clock").textContent = clockText(m);
-  $("date").textContent = `${DAY_NAMES[dowOf(m)]} · ${dayOf(m) + 1}. gün`;
+  $("date").textContent = `${dateText(m)} · ${DAY_NAMES[dowOf(m)]}`;
   const raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to;
   $("weather").textContent = raining ? "Yağmur yağıyor" : w.weather.kind === "rain" ? "Yağmur bekleniyor" : WEATHER[w.weather.kind];
   const tod = todOf(m);
@@ -201,7 +203,7 @@ function hud(w: World, now: number): void {
   minimap(w);
   $("mini-label").textContent = area;
   $("pname").textContent = p.name;
-  $("money").textContent = `₺${p.money}`;
+  $("money").textContent = tl(p.money);
   for (const [id, v] of [["bar-food", 100 - p.hunger], ["bar-energy", p.energy]] as [string, number][]) {
     $(id).style.width = `${Math.max(3, Math.round(v))}%`;
     $(id).classList.toggle("low", v < 25);
@@ -223,12 +225,12 @@ function hud(w: World, now: number): void {
   if (e) {
     const to = w.npcs.find((n) => n.id === e.to)!;
     const where = to.hidden ? "şu an içeride; biraz bekle" : `${areaName(to.x, to.y)} taraflarında`;
-    job.innerHTML = `<small>İş · ${Math.max(0, e.due - m)} dk kaldı · ₺${e.pay}</small>${esc(`${cap(e.what)} ${dative(to.title)} götür`)}<span>${esc(where)}</span>`;
+    job.innerHTML = `<small>İş · ${Math.max(0, e.due - m)} dk kaldı · ${tl(e.pay)}</small>${esc(`${cap(e.what)} ${dative(to.title)} götür`)}<span>${esc(where)}</span>`;
   }
   const bag: string[] = [];
   if (p.fish) bag.push(`Kovada <b>${p.fish} balık</b>`);
-  if (p.rent.owed) bag.push(`<span class="warn">Kira borcu ₺${p.rent.owed}</span>`);
-  else if (p.rent.due - m <= DAY) bag.push(`Kira günü ${p.rent.due - m <= DAY - todOf(m) ? "bu akşam" : "yarın akşam"} · ₺${RENT}`);
+  if (p.rent.owed) bag.push(`<span class="warn">Kira borcu ${tl(p.rent.owed)}</span>`);
+  else if (p.rent.due - m <= DAY) bag.push(`Kira günü ${p.rent.due - m <= DAY - todOf(m) ? "bu akşam" : "yarın akşam"} · ${tl(RENT)}`);
   $("bag").hidden = !bag.length;
   if ($("bag").dataset.h !== bag.join("|")) {
     $("bag").dataset.h = bag.join("|");
@@ -360,8 +362,8 @@ function choose(w: World, opt: string): void {
     now = performance.now();
   talkChoose(w, opt);
   while (floats.length > 12) floats.shift();
-  if (w.player.money < money) floats.push({ text: `−₺${money - w.player.money}`, x: w.player.x, y: w.player.y, born: now, col: "#ffd27a" });
-  if (w.player.money > money) floats.push({ text: `+₺${w.player.money - money}`, x: w.player.x, y: w.player.y, born: now, col: "#9be7a8" });
+  if (w.player.money < money) floats.push({ text: `−${tl(money - w.player.money)}`, x: w.player.x, y: w.player.y, born: now, col: "#ffd27a" });
+  if (w.player.money > money) floats.push({ text: `+${tl(w.player.money - money)}`, x: w.player.x, y: w.player.y, born: now, col: "#9be7a8" });
   if ((n.rel.player ?? 0) - rel >= 2) floats.push({ text: "♥", x: n.x, y: n.y, born: now + 150, col: "#ff8fa0" });
 }
 
@@ -387,11 +389,12 @@ function openPanel(name: string, tab = "goals"): void {
   const el = $("panel");
   el.hidden = false;
   if (name === "intro") {
-    el.innerHTML = `<div class="sheet card intro"><p class="eyebrow">Pazartesi · 07:00</p><h2>Daramcık'a hoş geldin, ${esc(w.player.name)}.</h2>
-      <p>Dün akşam son vapurla geldin; eşyaların Martı Apartmanı'nın giriş katında. Dışarıda simitçi tezgâhını kurdu, çay ocağında ilk demlik hazır, iskelede karşıya gidecekler birikiyor.</p>
+    const origin = ORIGINS.find((o) => o.id === w.player.bio.origin)!;
+    el.innerHTML = `<div class="sheet card intro"><p class="eyebrow">18 Nisan 2017 · Salı · 07:00</p><h2>Daramcık'a hoş geldin, ${esc(w.player.name)}.</h2>
+      <p>${esc(origin.text)} Dün akşam son vapurla geldin; eşyaların Martı Apartmanı'nın giriş katında. Dışarıda simitçi tezgâhını kurdu, çay ocağında ilk demlik hazır, iskelede karşıya gidecekler birikiyor.</p>
       <p>Kimse seni tanımıyor. Henüz.</p>
       <h3>Bugün</h3><p>Kapıdan çık, üç komşuyla tanış, bir çay iç, karnını doyur; akşam olunca evine dön.</p>
-      <h3>Bu hafta</h3><p>Cebinde ₺${w.player.money} var; pazar akşamı ₺${RENT} kira ödeyeceksin. Esnafa iş sor, rıhtımda balık tut, mahalleliyle ahbap ol.</p>
+      <h3>Bu ay</h3><p>Cebinde ${tl(w.player.money)} var; 1 Mayıs akşamı ${tl(RENT)} kira ödeyeceksin. Asgari ücret ayda net ₺1.404. Esnafa iş sor, rıhtımda balık tut, mahalleliyle ahbap ol.</p>
       <div class="menu"><button class="primary" data-a="close">Kapıyı aç</button><button data-a="help">Nasıl oynanır</button></div></div>`;
   } else if (name === "pause") {
     el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
@@ -402,14 +405,15 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Mahalle</h3><p>Birinin yanına gelip <b>E</b>'ye bas: konuşur, tanışır, esnaftan alışveriş edersin. Sen konuşurken karşındaki bekler. Dükkânlara kapısından yürüyerek girersin.</p>
       <h3>Gün</h3><p>Acıkırsın ve yorulursun. Simit, çay, lokanta ya da bakkal işini görür. Banklara oturup dinlenebilir, akşam evindeki yatakta sabaha kadar uyuyabilirsin.</p>
       <h3>Geçim</h3><p>İş başındaki esnafa <b>“Yapılacak bir iş var mı?”</b> diye sor: sana bir emanet verir, iki saat içinde sahibine ulaştırırsan paranı alırsın. Aradığın kişinin başında sarı bir flama, haritada sarı bir halka olur. Rıhtımdaki boş olta yerlerinde <b>E</b> ile balık tut, kovan dolunca Kaptan'ın tezgâhına sat.</p>
-      <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her pazar akşamı kira günüdür: ₺${RENT}'ü ev sahibin Şükran Hanım'a elden ödersin.</p>
+      <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
+      <h3>Karakter</h3><p>İtibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık ve güç yaptıklarınla değişir; Defter'in <b>Karakter</b> sekmesinde görürsün. İtibarlıya daha çok para verilir, sosyal olan daha çabuk sevilir, morali bozuk olan çabuk yorulur.</p>
       <h3>Vapur</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>
       <div class="menu"><button class="primary" data-a="${world && Object.keys(world.player.done).length === 0 && world.tick < 400 ? "close" : "pause"}">Geri</button></div></div>`;
   } else if (name === "saves") {
     const metas = listSlots(store);
     const row = (slot: string, label: string) => {
       const meta = metas.find((x) => x.slot === slot);
-      const info = meta ? `${esc(meta.name)} · ${dayOf(meta.minute) + 1}. gün ${clockText(meta.minute)}` : "boş";
+      const info = meta ? `${esc(meta.name)} · ${dateText(meta.minute)} ${clockText(meta.minute)}` : "boş";
       return `<div class="slot"><span><b>${label}</b> · ${info}</span>${slot === "auto" ? "" : `<button data-save="${slot}">Kaydet</button>`}<button data-load="${slot}" ${meta ? "" : "disabled"}>Yükle</button></div>`;
     };
     el.innerHTML = `<div class="sheet card"><h2>Kayıtlar</h2><p>Oyun her saat başı kendiliğinden kaydedilir. Kayıtlar yalnız bu tarayıcıda durur.</p>
@@ -420,16 +424,20 @@ function openPanel(name: string, tab = "goals"): void {
       m0 = minuteOf(w);
     const goals = OBJECTIVES.map(([, done, text, group], i) => `${i === 0 || OBJECTIVES[i - 1][3] !== group ? `<h3>${group}</h3>` : ""}<div class="check ${done(w) ? "done" : ""}"><i></i><span>${esc(text(w))}</span></div>`).join("");
     const left = p.rent.due - m0;
-    const purse = `<h3>Geçim</h3><div class="times"><span>Cüzdan ₺${p.money}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${p.done.errand ?? 0}</span><span>${p.rent.owed ? `Kira borcu ₺${p.rent.owed}` : `Kira gününe ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat`}</span></div>`;
+    const purse = `<h3>Geçim</h3><div class="times"><span>Cüzdan ${tl(p.money)}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${p.done.errand ?? 0}</span><span>${p.rent.owed ? `Kira borcu ${tl(p.rent.owed)}` : `Kira gününe ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat`}</span></div>`;
     const people = w.npcs
       .filter((n) => p.met[n.id])
       .sort((a, b) => (b.rel.player ?? 0) - (a.rel.player ?? 0))
       .map((n) => `<div class="item"><b>${esc(n.title)}</b><em>${relLabel(n.rel.player ?? 0)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında</span>${BIO[n.id].slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}</div>`)
       .join("");
-    const log = [...w.feed].reverse().slice(0, 14).map((f) => `<div class="item"><span>${clockText(f.m)} · ${dayOf(f.m) + 1}. gün</span><q>${esc(f.text)}</q></div>`).join("");
-    const body = tab === "people" ? `<div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına gidip E'ye bas.</p>"}</div>` : tab === "log" ? `<div class="list">${log}</div>` : `${goals}${purse}<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
+    const log = [...w.feed].reverse().slice(0, 14).map((f) => `<div class="item"><span>${clockText(f.m)} · ${dateText(f.m, false)}</span><q>${esc(f.text)}</q></div>`).join("");
+    const origin = ORIGINS.find((o) => o.id === p.bio.origin)!,
+      faith = FAITHS.find(([id]) => id === p.bio.faith)![1],
+      born = dateOf(m0).y - p.bio.age;
+    const self = `<p>${esc(origin.label)} · ${p.bio.age} yaşında (${born} doğumlu) · ${esc(faith)}</p>${STAT_KEYS.map((k) => `<div class="stat"><b>${STAT_LABELS[k][0]}</b><span class="bar"><i style="width:${Math.max(2, Math.round(p.stats[k]))}%"></i></span><em>${Math.round(p.stats[k])} · ${grade(p.stats[k])}</em><small>${STAT_LABELS[k][1]}</small></div>`).join("")}`;
+    const body = tab === "self" ? self : tab === "people" ? `<div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına gidip E'ye bas.</p>"}</div>` : tab === "log" ? `<div class="list">${log}</div>` : `${goals}${purse}<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
     el.innerHTML = `<div class="sheet card"><h2>Defter</h2><p>${esc(p.name)} · Martı Apartmanı · ${Object.keys(p.met).length}/30 komşu</p>
-      <div class="tabs">${[["goals", "Hedefler"], ["people", "Tanıdıklar"], ["log", "Mahalle"]].map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? "on" : ""}">${label}</button>`).join("")}</div>
+      <div class="tabs">${[["goals", "Hedefler"], ["self", "Karakter"], ["people", "Tanıdıklar"], ["log", "Mahalle"]].map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? "on" : ""}">${label}</button>`).join("")}</div>
       ${body}<div class="menu"><button class="primary" data-a="close">Kapat</button></div></div>`;
   }
   el.querySelector<HTMLButtonElement>("button.primary")?.focus();
@@ -523,6 +531,14 @@ function creator(): void {
       creator();
     };
   });
+  const originSel = $<HTMLSelectElement>("origin"),
+    faithSel = $<HTMLSelectElement>("faith");
+  if (!originSel.options.length) {
+    originSel.innerHTML = `<option value="">Rastgele · kader ne verirse</option>${ORIGINS.map((o) => `<option value="${o.id}">${esc(o.label)} · ${tl(o.money)}</option>`).join("")}`;
+    faithSel.innerHTML = FAITHS.map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("");
+    originSel.onchange = () => creator();
+  }
+  $("origin-text").textContent = ORIGINS.find((o) => o.id === originSel.value)?.text ?? "Geçmişini, yaşını ve cebindeki parayı kader belirler. Her yeni hayat başka başlar.";
   const c = $<HTMLCanvasElement>("preview").getContext("2d")!;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, 220, 300);
@@ -558,7 +574,12 @@ $<HTMLFormElement>("creator").onsubmit = (e) => {
     return;
   }
   $("creator-error").textContent = "";
-  begin(createWorld((Date.now() % 2147483000) + 1, name, look));
+  const age = Number($<HTMLInputElement>("age").value);
+  begin(createWorld((Date.now() % 2147483000) + 1, name, look, true, {
+    origin: $<HTMLSelectElement>("origin").value || undefined,
+    faith: $<HTMLSelectElement>("faith").value,
+    age: age >= 18 && age <= 70 ? age : undefined,
+  }));
   openPanel("intro");
 };
 

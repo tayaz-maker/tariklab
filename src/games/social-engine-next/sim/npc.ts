@@ -129,7 +129,7 @@ export function startAct(w: World, n: Npc, act: Act, m: number): void {
     case "homeMeal":
       n.hidden = n.home;
       n.hunger = rint(w, 6, 14);
-      pay(w, n, "bakkal", 35);
+      pay(w, n, "bakkal", 3.5);
       ate();
       break;
     case "workHidden":
@@ -138,24 +138,24 @@ export function startAct(w: World, n: Npc, act: Act, m: number): void {
       break;
     case "eat":
       n.hunger = rint(w, 6, 12);
-      pay(w, n, "lokanta", 160);
+      pay(w, n, "lokanta", 14);
       ate();
       break;
     case "buySimit":
       n.hunger = Math.max(0, n.hunger - 32);
-      pay(w, n, "simit", 20);
+      pay(w, n, "simit", 1.25);
       ate();
       break;
     case "buyFood":
       n.hunger = Math.max(0, n.hunger - 46);
-      pay(w, n, "bakkal", 70);
+      pay(w, n, "bakkal", 6);
       ate();
       break;
     case "buy":
-      pay(w, n, "bakkal", rint(w, 30, 90));
+      pay(w, n, "bakkal", rint(w, 3, 9));
       break;
     case "tea":
-      pay(w, n, "cay", 15);
+      pay(w, n, "cay", 1.5);
       break;
     case "feed":
       w.feedUntil = a.until;
@@ -196,9 +196,9 @@ function planMeal(w: World, n: Npc, m: number, hurry = false): void {
   const tod = todOf(m),
     opts: [string, number][] = [];
   const breakfast = mealSlot(tod) === 0;
-  if (!hurry && !breakfast && isOpenAt("lokanta", tod) && n.money >= 160) opts.push(["lokanta", 3]);
-  if (vendorAt(w, "ilyas") && n.money >= 20 && n.hunger < 58) opts.push(["simit", breakfast ? 3 : 1]);
-  if (!hurry && isOpenAt("bakkal", tod) && n.money >= 70 && !w.spots["c.bakkal"]) opts.push(["bakkal", 1]);
+  if (!hurry && !breakfast && isOpenAt("lokanta", tod) && n.money >= 14) opts.push(["lokanta", 3]);
+  if (vendorAt(w, "ilyas") && n.money >= 1.25 && n.hunger < 58) opts.push(["simit", breakfast ? 3 : 1]);
+  if (!hurry && isOpenAt("bakkal", tod) && n.money >= 6 && !w.spots["c.bakkal"]) opts.push(["bakkal", 1]);
   if (!hurry) opts.push(["home", breakfast ? 4 : 2]);
   let total = 0;
   for (const o of opts) total += o[1];
@@ -276,7 +276,7 @@ function planLeisure(w: World, n: Npc, m: number): void {
       o[1] = 0;
       break;
     }
-    if (h === "tea" && isOpenAt("cay", tod) && n.money >= 15) {
+    if (h === "tea" && isOpenAt("cay", tod) && n.money >= 1.5) {
       const inside = rain || tod >= hm(22) || tod < hm(8);
       const seat = freeSpot(w, n, inside ? "teaIn" : "teaOut") ?? (rain ? null : freeSpot(w, n, inside ? "teaOut" : "teaIn"));
       if (seat && goSpot(w, n, seat, dur("tea", rint(w, 30, 75)))) return;
@@ -295,7 +295,7 @@ function planLeisure(w: World, n: Npc, m: number): void {
       if (rnd(w) < 0.3 && vendorAt(w, "nurettin")) {
         const s = freeSpot(w, n, "browse");
         if (s && goSpot(w, n, s, dur("browse", rint(w, 6, 16)))) return;
-      } else if (isOpenAt("bakkal", tod) && n.money >= 90 && !w.spots["c.bakkal"]) {
+      } else if (isOpenAt("bakkal", tod) && n.money >= 9 && !w.spots["c.bakkal"]) {
         if (goSpot(w, n, "c.bakkal", dur("buy", rint(w, 3, 5)))) return;
       }
     } else if (h === "meet" && !rain) {
@@ -327,7 +327,7 @@ function planCommute(w: World, n: Npc, m: number): boolean {
     else return goPier(w, n, m, dock);
     return true;
   }
-  if (n.hunger >= 26 && !(n.mealMask & 1) && wait >= 16 && vendorAt(w, "ilyas") && n.money >= 20 && !w.spots["c.simit"]) {
+  if (n.hunger >= 26 && !(n.mealMask & 1) && wait >= 16 && vendorAt(w, "ilyas") && n.money >= 1.25 && !w.spots["c.simit"]) {
     if (goSpot(w, n, "c.simit", dur("buySimit", 2))) return true;
   }
   return goPier(w, n, m, dock);

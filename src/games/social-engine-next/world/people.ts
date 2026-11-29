@@ -106,16 +106,31 @@ export const CATS: [string, string, number][] = [
 
 /** Goods a vendor can sell to the player: label, price, hunger change, energy change. */
 export const ITEMS: Record<string, { label: string; price: number; hunger: number; energy: number; done: string }> = {
-  cay: { label: "Bir çay", price: 15, hunger: -2, energy: 8, done: "tea" },
-  tost: { label: "Kaşarlı tost", price: 70, hunger: -34, energy: 2, done: "ate" },
-  simit: { label: "Simit", price: 20, hunger: -22, energy: 1, done: "ate" },
-  su: { label: "Su", price: 10, hunger: -1, energy: 3, done: "shop" },
-  sandvic: { label: "Peynirli sandviç", price: 60, hunger: -32, energy: 2, done: "ate" },
-  meyve: { label: "Mevsim meyvesi", price: 40, hunger: -14, energy: 4, done: "shop" },
-  yemek: { label: "Günün yemeği", price: 160, hunger: -70, energy: 6, done: "ate" },
-  corba: { label: "Mercimek çorbası", price: 80, hunger: -38, energy: 4, done: "ate" },
-  balik: { label: "Balık ekmek", price: 110, hunger: -52, energy: 4, done: "ate" },
+  // İstanbul, spring 2017: a glass of tea in a tea garden ₺1,50, a street simit ₺1,25
+  cay: { label: "Bir çay", price: 1.5, hunger: -2, energy: 8, done: "tea" },
+  tost: { label: "Kaşarlı tost", price: 5, hunger: -34, energy: 2, done: "ate" },
+  simit: { label: "Simit", price: 1.25, hunger: -22, energy: 1, done: "ate" },
+  su: { label: "Su", price: 1, hunger: -1, energy: 3, done: "shop" },
+  sandvic: { label: "Peynirli sandviç", price: 4.5, hunger: -32, energy: 2, done: "ate" },
+  meyve: { label: "Mevsim meyvesi", price: 3, hunger: -14, energy: 4, done: "shop" },
+  yemek: { label: "Günün yemeği", price: 14, hunger: -70, energy: 6, done: "ate" },
+  corba: { label: "Mercimek çorbası", price: 6, hunger: -38, energy: 4, done: "ate" },
+  balik: { label: "Balık ekmek", price: 8, hunger: -52, energy: 4, done: "ate" },
 };
 
-/** Weekly rent for the flat in Martı Apartmanı, paid to the landlady. */
-export const RENT = 900;
+/** Monthly rent for the ground-floor flat in Martı Apartmanı (2017), paid to the landlady on the 1st. */
+export const RENT = 1100;
+
+/** Who the player was before arriving. `stats` are starting values; unlisted ones start at their defaults. */
+export type Origin = { id: string; label: string; text: string; money: number; stats: Partial<Record<string, number>> };
+export const ORIGINS: Origin[] = [
+  { id: "tasra", label: "Taşradan yeni gelen", text: "Memleketten otobüsle geldin; cebinde harçlık, aklında büyük şehir.", money: 850, stats: { moral: 62, guc: 52 } },
+  { id: "asker", label: "Askerden yeni dönen", text: "Tezkereyi aldın, döner dönmez iş aramaya çıktın.", money: 600, stats: { guc: 66, saglik: 86, nufuz: 4, moral: 55 } },
+  { id: "ogrenci", label: "Üniversiteyi bırakan", text: "Dördüncü yılda bıraktın; diploma yok ama çevren geniş.", money: 450, stats: { sosyallik: 28, taninirlik: 4, guc: 42, moral: 48 } },
+  { id: "gurbetci", label: "Almanya'dan dönen", text: "Yıllar sonra kesin dönüş yaptın; birikimin var, tanıdığın yok.", money: 4200, stats: { itibar: 14, sosyallik: 8, moral: 52 } },
+  { id: "esnaf", label: "Dükkânı batmış esnaf", text: "Dükkân gitti, isim kaldı. Sıfırdan başlıyorsun.", money: 300, stats: { itibar: 18, nufuz: 6, sosyallik: 20, moral: 38 } },
+  { id: "memur", label: "İstifa etmiş memur", text: "Masa başını bıraktın; daireleri, evrakı, kimin kime gittiğini bilirsin.", money: 1400, stats: { nufuz: 16, itibar: 12, guc: 40, moral: 50 } },
+];
+export const FAITHS: [string, string][] = [
+  ["sunni", "Müslüman (Sünni)"], ["alevi", "Alevi"], ["hristiyan", "Hristiyan"], ["yahudi", "Yahudi"], ["inancsiz", "İnançsız"],
+];

@@ -118,6 +118,16 @@ button { cursor: pointer; font: inherit; }
 .field { display: block; font-size: 11.5px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 9px; }
 .field input { display: block; width: 100%; margin-top: 4px; background: rgba(246, 239, 220, 0.08); border: 1px solid var(--line); border-radius: 9px; color: var(--paper); font: 600 17px var(--serif); padding: 7px 10px; }
 .field input:focus { outline: 2px solid var(--accent); }
+.field select { display: block; width: 100%; margin-top: 4px; background: #1b2740; border: 1px solid var(--line); border-radius: 9px; color: var(--paper); font: 600 14px var(--sans); padding: 8px 8px; text-transform: none; letter-spacing: 0; }
+.field select:focus { outline: 2px solid var(--accent); }
+.past { display: grid; grid-template-columns: 1.5fr 1.2fr 0.7fr; gap: 10px; margin-top: 6px; }
+.past .field input { font: 600 14px var(--sans); padding: 8px 8px; }
+.origin-text { margin: 0 0 6px; font: italic 13.5px/1.45 var(--serif); color: #d9d0b8; min-height: 2.9em; }
+.stat { display: grid; grid-template-columns: 124px 1fr 112px; align-items: center; gap: 12px; padding: 7px 0; }
+.stat b { font-weight: 600; }
+.stat em { font-style: normal; color: var(--muted); font-size: 12px; text-align: right; }
+.stat small { grid-column: 1 / -1; color: var(--muted); font-size: 11.5px; margin-top: -3px; }
+.stat .bar { height: 8px; }
 .swatches { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
 .swatches button { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; padding: 0; }
 .swatches.text button { width: auto; height: auto; border-radius: 8px; padding: 3px 9px; background: rgba(246, 239, 220, 0.08); color: var(--paper); border: 1px solid var(--line); font-size: 12px; text-transform: none; letter-spacing: 0; }

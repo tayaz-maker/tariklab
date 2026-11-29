@@ -1,18 +1,21 @@
-import type { Look, Npc, World } from "../core/types.ts";
+import type { Bio, Look, Npc, Stats, World } from "../core/types.ts";
 import { rnd, rint } from "../core/rng.ts";
-import { START_MIN, TPM, hm } from "../core/time.ts";
+import { DAY, START_MIN, TPM, hm, nextMonthStart } from "../core/time.ts";
 import { CAT_NAPS } from "../world/map.ts";
-import { PEOPLE, CATS } from "../world/people.ts";
+import { PEOPLE, CATS, ORIGINS } from "../world/people.ts";
+import { DEFAULT_STATS } from "./stats.ts";
 import { rollWeather, stepMany } from "./engine.ts";
 
-export const SAVE_VERSION = 2;
-/** Rent falls due every Sunday at 20:00; day 0 is a Monday. */
-export const firstRentDue = (): number => 6 * 1440 + hm(20);
+export const SAVE_VERSION = 3;
+/** Rent falls due at 20:00 on the 1st of every month; the game starts on 18 April 2017. */
+export const rentDueAfter = (day: number): number => nextMonthStart(day) * DAY + hm(20);
+/** How the player starts. Anything left out is rolled, so no two new lives need be alike. */
+export type Start = { origin?: string; faith?: string; age?: number };
 export const DEFAULT_LOOK: Look = { skin: 2, hair: 1, style: 0, top: 4, bottom: 0, build: 0, extra: 0 };
 
 /** A new game: the neighbourhood wakes at 05:00 and is simulated up to 07:00, so the
  * player steps out into a street that is already in motion. */
-export function createWorld(seed: number, name = "Deniz", look: Look = DEFAULT_LOOK, warm = true): World {
+export function createWorld(seed: number, name = "Deniz", look: Look = DEFAULT_LOOK, warm = true, start: Start = {}): World {
   const w: World = {
     v: SAVE_VERSION,
     seed,
@@ -21,7 +24,8 @@ export function createWorld(seed: number, name = "Deniz", look: Look = DEFAULT_L
     player: {
       name, look: { ...look }, x: 10.5, y: 5.5, fx: 0, fy: 1, mx: 0, my: 0, run: false, moving: false,
       hunger: 38, energy: 90, money: 850, seat: null, sleepUntil: 0, met: {}, done: {}, pets: 0,
-      errand: null, jobDay: -1, jobs: 0, fish: 0, rent: { due: firstRentDue(), owed: 0, since: 0 },
+      errand: null, jobDay: -1, jobs: 0, fish: 0, rent: { due: rentDueAfter(0), owed: 0, since: 0 },
+      bio: { age: 27, origin: "tasra", faith: "inancsiz", converted: false }, stats: { ...DEFAULT_STATS },
     },
     npcs: [],
     cats: [],
@@ -41,7 +45,7 @@ export function createWorld(seed: number, name = "Deniz", look: Look = DEFAULT_L
       x: 0, y: 0, fx: 0, fy: 1, hidden: d.home, path: [], pi: 0,
       speed: (1.5 + rnd(w) * 0.45) / TPM, ox: (rnd(w) - 0.5) * 0.5, oy: (rnd(w) - 0.5) * 0.5,
       act: { type: "sleep", until: START_MIN + rint(w, 0, 6) }, goal: null,
-      hunger: rint(w, 22, 36), money: rint(w, 600, 2400), rel: {}, chatCd: 0, commuted: -1, wp: 0, meals: 0, mealDay: 0, mealMask: 0,
+      hunger: rint(w, 22, 36), money: rint(w, 150, 900), rel: {}, chatCd: 0, commuted: -1, wp: 0, meals: 0, mealDay: 0, mealMask: 0,
     };
     w.npcs.push(n);
   }
@@ -51,13 +55,26 @@ export function createWorld(seed: number, name = "Deniz", look: Look = DEFAULT_L
   });
   rollWeather(w, START_MIN);
   if (w.weather.kind === "rain") w.weather = { kind: "cloudy", from: 0, to: 0 }; // day one always starts dry
+  // who arrived on last night's ferry: chosen where the player chose, rolled where they did not
+  const origin = ORIGINS.find((o) => o.id === start.origin) ?? ORIGINS[rint(w, 0, ORIGINS.length - 1)];
+  const bio: Bio = { age: Math.max(18, Math.min(70, Math.round(start.age ?? rint(w, 19, 44)))), origin: origin.id, faith: start.faith ?? "inancsiz", converted: false };
+  const stats: Stats = { ...DEFAULT_STATS, ...(origin.stats as Partial<Stats>) };
+  // a little luck either way, and the years show: strength and health ebb after forty
+  for (const k of Object.keys(stats) as (keyof Stats)[]) stats[k] = Math.max(0, Math.min(100, stats[k] + rint(w, -3, 3)));
+  if (bio.age > 40) {
+    stats.guc = Math.max(10, stats.guc - (bio.age - 40) * 0.6);
+    stats.saglik = Math.max(20, stats.saglik - (bio.age - 40) * 0.5);
+    stats.itibar = Math.min(100, stats.itibar + 3);
+  }
+  Object.assign(w.player, { bio, stats, money: origin.money });
   if (warm) {
     w.player.sleepUntil = hm(7);
     stepMany(w, (hm(7) - START_MIN) * TPM);
     Object.assign(w.player, { sleepUntil: 0, hunger: 38, energy: 90 });
     w.player.done = {};
     w.toast = null;
-    w.feed.push({ m: hm(7), text: "Daramcık'ta ilk sabahın. Martı Apartmanı'ndaki evindesin." });
+    Object.assign(w.player, { stats: { ...stats }, money: origin.money });
+    w.feed.push({ m: hm(7), text: "18 Nisan 2017, Salı. Daramcık'ta ilk sabahın; Martı Apartmanı'ndaki evindesin." });
   }
   return w;
 }

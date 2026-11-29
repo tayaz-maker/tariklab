@@ -130,7 +130,8 @@ try {
   const who = await page.textContent("#talk-name");
   await page.click('#talk-opts [data-opt="buy:cay"]');
   await page.waitForTimeout(300);
-  assert.equal((await state(page)).money, before - 15, `tea bought from ${who}`);
+  assert.equal((await state(page)).money, before - 1.5, `tea bought from ${who} at the 2017 price`);
+  assert.match(await page.textContent("#date"), /2017/, "the HUD shows the calendar date");
 
   // ---- ask him for work, carry the parcel to whoever he names, get paid ----------------------
   let errand = null;
