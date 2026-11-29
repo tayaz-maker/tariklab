@@ -255,6 +255,8 @@ prop("atm", 30, 24);
 export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "atm", label: "ATM'yi kullan", x: 30.5, y: 25.35 },
   { id: "pasaj", label: "Sahaf Pasajı'na gir", x: 17.5, y: 9.5 },
+  { id: "eczane", label: "Derman Eczanesi'ne gir", x: 8.5, y: 11.5 },
+  { id: "keten", label: "Arka kapıyı çal", x: 15.5, y: 6.5 },
 ];
 spot("w.iskele", "work", 26.4, 28.45, -1, 0);
 [[23, 29], [24, 29], [23, 30], [24, 30], [23, 31], [24, 31], [25, 30], [25, 32], [23, 32], [24, 32]].forEach(

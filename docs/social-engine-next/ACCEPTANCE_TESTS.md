@@ -45,6 +45,23 @@ Bir aşama, aşağıdaki ölçüler otomatik testte geçmeden "bitti" sayılmaz.
 | 3. sürüm kayıt açılır, boş hesap ve Nisan 2017 tahtasıyla sürer | evet | aynı |
 | Gerçek tuşla ATM açılır, para yatırılır ve virgüllü tutar çekilir | evet | `bot.mjs` |
 
+## Gece hayatı
+| Kriter | Sınır | Nerede ölçülür |
+|---|---|---|
+| Rulette kırmızı 3.000 atışta 18/37 oranında gelir | %45–52 | `tests/sim.test.ts` |
+| Blackjack'te 17'ye kadar çekmek 2.500 elde yatırılanın %90–100'ünü döndürür | evet | aynı |
+| Poker elleri doğru sıralanır (10 el); 800 elde kazanma oranı dörtte bir dolayında, kasa payını kimse yenemez | evet | aynı |
+| Ganyan: olasılıklar toplamı 1, kesinti ~%28; 400 gün favoriye oynamak %50–95 döndürür | evet | aynı |
+| İçki: 4 duble rakı "zil zurna", bacaklar ≥ %20 yavaş, sabah akşamdan kalma; 22:00'den sonra satış yok | evet | aynı |
+| Eroin: bağımlılık, 10 saat sonra kriz, moral düşer, haftalarca uzak durunca azalır | evet | aynı |
+| Üst üste kullanım hastaneyle ya da ölümle biter; ölen hayat ilerlemez | evet | aynı |
+| Yakalanınca yalnız yasak olan alınır; 5 gün / 7 gün içeride; denetimli serbestlik | birebir | aynı |
+| Gece bekçisi yanında yasak madde taşıyan aranır, taşımayan aranmaz | evet | aynı |
+| Ucuz adreste 400 gecede soygun, baskın, hastalık görülür; korunma hastalığı sıfırlar | evet | aynı |
+| Ruhsat: yaş, sabıka, harç, bekleme; ruhsatlı silah kaçak sayılmaz | adım adım | aynı |
+| Bütün gişeler gündüz ve gece hatasız açılır (14 gişe) | 14/14 | aynı |
+| Gerçek tuşla pasaj gezilir, bira alınır, C ile içilir | evet | `bot.mjs` |
+
 ## 2. aşama — Yaşayan toplum
 180 gün aç kalan yok · oyuncusuz günde ≥ 15 karakter-karakter olayı · süresi dolan görev
 < %20 · 14 mekânın 14'ü farklı içerik.

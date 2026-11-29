@@ -1,0 +1,247 @@
+import type { World } from "../core/types.ts";
+import { hash, rnd } from "../core/rng.ts";
+import { DAY, dateText, dayOf, dowOf, hm, minuteOf, todOf, clockText } from "../core/time.ts";
+import { num, r2, tl } from "../core/money.ts";
+import type { Action, Group, View } from "./finance.ts";
+import { bump } from "./stats.ts";
+import { STUFF, armed, bodyLine, bustRoll, buyStuff, consume, cure, has, hold, withdrawal } from "./vice.ts";
+import { RACE_TIMES, ROULETTE, betHorse, blackjack, cardName, cardsText, handName, poker, racesOf, roulette } from "./gamble.ts";
+
+// The counters that are not banks: the off-licence, the tote, the gun shop, the pharmacy, and
+// behind an unmarked door in Keten Sokak, after dark, everything the law would rather not see.
+
+const between = (m: number, from: number, to: number): boolean => (from <= to ? todOf(m) >= from && todOf(m) < to : todOf(m) >= from || todOf(m) < to);
+export const tekelOpen = (m: number): boolean => between(m, hm(6), hm(22)); // no retail alcohol after 22:00
+export const toteOpen = (m: number): boolean => between(m, hm(11), hm(18));
+export const shopOpen = (m: number): boolean => dowOf(m) < 6 && between(m, hm(10), hm(19));
+export const pharmacyOpen = (m: number): boolean => dowOf(m) < 6 && between(m, hm(9), hm(19));
+export const backDoorOpen = (m: number): boolean => between(m, hm(21), hm(4));
+/** The man with the bag is not there every night. */
+export const dealerIn = (m: number): boolean => backDoorOpen(m) && hash(dayOf(m - hm(12)), 77, 5) < 0.8;
+
+/** A night bought elsewhere. Price follows the place: a back room, a flat, a hotel suite. */
+export const NIGHTS: Record<string, { label: string; text: string; price: number; moral: number; rob: number; raid: number; ill: number }> = {
+  pavyon: { label: "Pavyon arkası", text: "Loş bir koridor, ince duvarlar. Ucuzdur, tekin değildir.", price: 150, moral: 8, rob: 0.12, raid: 0.06, ill: 0.04 },
+  daire: { label: "Randevu dairesi", text: "Sessiz bir apartman katı; kapıda telefonla teyit alınır.", price: 400, moral: 12, rob: 0.03, raid: 0.02, ill: 0.02 },
+  otel: { label: "Lüks otel süiti", text: "Karşı yakada beş yıldızlı bir otel; kimse kimseye soru sormaz.", price: 1200, moral: 18, rob: 0.005, raid: 0.003, ill: 0.004 },
+};
+const LICENCE_FEE = 1350;
+
+function night(w: World, tier: string): string {
+  const p = w.player,
+    n = NIGHTS[tier],
+    m = minuteOf(w);
+  if (!n) return "Öyle bir yer yok.";
+  if (p.money < n.price) return `${n.label} ${tl(n.price)}; cebinde ${tl(p.money)} var.`;
+  p.money = r2(p.money - n.price);
+  p.done.night = (p.done.night ?? 0) + 1;
+  bump(p, "moral", n.moral);
+  p.energy = Math.max(0, p.energy - 10);
+  // a raid ends the night in a cell, whatever was paid
+  if (rnd(w) < n.raid) {
+    bump(p, "itibar", -5);
+    bump(p, "moral", -n.moral - 6);
+    hold(w, "nezaret", 12 * 60);
+    w.feed.push({ m, text: `Gece ${n.label.toLocaleLowerCase("tr")} basılmış; ${p.name} de alınanlar arasındaymış.` });
+    return "Kapı kırıldı, içerisi polis doldu. Sabaha kadar karakolda ifade vereceksin.";
+  }
+  hold(w, "gece", 100);
+  const out: string[] = [`Geceyi orada geçirdin (${tl(n.price)}).`];
+  if (rnd(w) < n.rob * (armed(p) ? 0.4 : 1)) {
+    const lost = r2(p.money * (0.25 + rnd(w) * 0.25));
+    p.money = r2(p.money - lost);
+    bump(p, "moral", -8);
+    out.push(`Çıkarken cüzdanın hafiflemişti: ${tl(lost)} yok.`);
+  }
+  if (has(p, "kondom")) {
+    if (--p.inv.kondom <= 0) delete p.inv.kondom;
+  } else if (rnd(w) < n.ill) p.body.ill = true; // shows itself in the days after
+  if (rnd(w) < 0.08) {
+    bump(p, "itibar", -2);
+    w.feed.push({ m, text: `${p.name} gece yarısı oralarda görülmüş; mahallede fısıltı var.` });
+    out.push("Dönerken biri seni tanıdı.");
+  }
+  return out.join(" ");
+}
+
+function licence(w: World): string {
+  const p = w.player,
+    m = minuteOf(w);
+  if (p.law.ruhsat === 2) return "Ruhsatın var.";
+  if (p.law.ruhsat === 1) return `Dosyan Emniyet'te; ${dateText(p.law.ruhsatAt)} günü çıkar.`;
+  if (p.bio.age < 21) return "Ruhsat için 21 yaşını doldurmuş olman gerekir.";
+  if (p.law.sabika) return "Sabıka kaydın var; ruhsat çıkmaz.";
+  if (p.stats.saglik < 40) return "Sağlık kurulu raporun çıkmaz; önce toparlan.";
+  if (p.money < LICENCE_FEE) return `Harç ve rapor masrafı ${tl(LICENCE_FEE)} tutuyor.`;
+  p.money = r2(p.money - LICENCE_FEE);
+  // someone who knows the offices waits less
+  const days = Math.max(7, Math.round(30 - p.stats.nufuz / 3));
+  p.law.ruhsat = 1;
+  p.law.ruhsatAt = m + days * DAY;
+  return `Bulundurma ruhsatı dosyan verildi; harç ${tl(LICENCE_FEE)}. Yaklaşık ${days} gün sürer.`;
+}
+
+/** Do one thing at one of these counters. */
+export function nightAct(w: World, svc: string, id: string, amount: number): string {
+  const p = w.player,
+    m = minuteOf(w);
+  amount = Number.isFinite(amount) ? amount : 0;
+  if (svc === "canta") return id.startsWith("use:") ? consume(w, id.slice(4)) : "Kullanılacak bir şey seç.";
+  if (svc === "tekel") return tekelOpen(m) ? buyStuff(w, id.slice(4), "tekel") : "Saat 22:00'den sonra içki satışı yasak; bayi kapalı.";
+  if (svc === "eczane") {
+    if (!pharmacyOpen(m)) return "Eczane kapalı.";
+    if (id === "cure") return cure(w);
+    if (id === "kondom") {
+      if (p.money < 9) return "Üçlü paket ₺9.";
+      p.money = r2(p.money - 9);
+      p.inv.kondom = has(p, "kondom") + 3;
+      return "Bir paket aldın.";
+    }
+  }
+  if (svc === "av") {
+    if (!shopOpen(m)) return "Dükkân kapalı.";
+    return id === "ruhsat" ? licence(w) : buyStuff(w, "ruhsatli", "av");
+  }
+  if (svc === "ganyan") {
+    if (!toteOpen(m)) return "Bayi kapalı; 11:00–18:00 arası açık.";
+    const [, race, horse] = id.split(":");
+    return betHorse(w, Number(race), Number(horse), amount);
+  }
+  if (!backDoorOpen(m)) return "Kapı kapalı. Gece dokuzdan sonra gel.";
+  if (svc === "torbaci") return dealerIn(m) ? buyStuff(w, id.slice(4), "torbaci") : "Bu gece ortada yok.";
+  if (svc === "silah") return buyStuff(w, id.slice(4), "silah");
+  if (svc === "gece") return night(w, id.slice(5));
+  if (svc === "kumar") {
+    // now and then the door comes off its hinges
+    if (bustRoll(w, 0.004)) {
+      const lost = (p.bj?.stake ?? 0) + (p.poker?.ante ?? 0),
+        fine = Math.min(p.money, 225);
+      p.bj = p.poker = null;
+      p.money = r2(p.money - fine);
+      bump(p, "itibar", -3);
+      bump(p, "moral", -6);
+      w.feed.push({ m, text: "Keten Sokak'taki kıraathanenin arka odası basıldı; masadakilere ceza yazıldı." });
+      return `Baskın! Masadaki ${tl(lost)} gitti, üstüne ${tl(fine)} kumar cezası yazıldı.`;
+    }
+    const [game, act] = id.split(/:(.*)/);
+    if (game === "rulet") return roulette(w, act, amount);
+    if (game === "bj") return blackjack(w, act, amount);
+    if (game === "poker") return poker(w, act, amount);
+  }
+  return "Bu işlem burada yapılmıyor.";
+}
+
+const buyRow = (id: string): Action => ({ id: `buy:${id}`, label: `${STUFF[id].label} · ${tl(STUFF[id].price)}` });
+const pocket = (w: World): [string, string][] => [["Cebindeki", tl(w.player.money)]];
+
+export function nightView(w: World, svc: string): View {
+  const p = w.player,
+    m = minuteOf(w);
+  if (svc === "canta") {
+    const lines: [string, string][] = Object.keys(p.inv).map((k) => [STUFF[k]?.label.split(" (")[0] ?? (k === "kondom" ? "Prezervatif" : k), `${p.inv[k]} ${STUFF[k]?.verb ? "kullanımlık" : "adet"}`]);
+    const habits = Object.keys(p.body.dep).filter((k) => p.body.dep[k] >= 5).map((k): [string, string] => [`Alışkanlık · ${{ alkol: "içki", sigara: "sigara", esrar: "esrar", amfetamin: "hap", kokain: "kokain", eroin: "eroin", kumar: "kumar" }[k] ?? k}`, `${Math.round(p.body.dep[k])}/100${withdrawal(p, k, m) ? " · kriz" : ""}`]);
+    return {
+      title: "Üstündekiler", sub: bodyLine(p, m) || "Ayıksın, aklın başında.", lines: lines.length ? lines : [["Cebin boş", "—"]],
+      groups: [
+        ...(habits.length ? [{ title: "Beden", note: "Alışkanlık kullandıkça artar, uzak durdukça yavaş yavaş azalır. Kriz moralini, gücünü, ağır olanlarda sağlığını yer.", lines: habits, actions: [] }] : []),
+        { title: "Kullan", actions: Object.keys(p.inv).filter((k) => STUFF[k]?.verb).map((k) => ({ id: `use:${k}`, label: `${STUFF[k].label.split(" (")[0]}: ${STUFF[k].verb!.toLocaleLowerCase("tr")}` })) },
+      ],
+    };
+  }
+  if (svc === "tekel")
+    return {
+      title: "Tekel Bayii", sub: "Sahaf Pasajı, zemin kat. Her gün 06:00–22:00; gece içki satılmaz.", lines: pocket(w),
+      closed: tekelOpen(m) ? undefined : "Kapalı",
+      groups: tekelOpen(m) ? [{ title: "Raf", actions: ["bira", "sarap", "raki", "sigara"].map(buyRow) }] : [],
+    };
+  if (svc === "eczane")
+    return {
+      title: "Derman Eczanesi", sub: "Pazartesiden cumartesiye 09:00–19:00.", lines: [...pocket(w), ["Sağlık", `${Math.round(p.stats.saglik)}/100`]],
+      closed: pharmacyOpen(m) ? undefined : "Kapalı",
+      groups: pharmacyOpen(m) ? [{ title: "Tezgâh", actions: [{ id: "cure", label: "Muayene ve tedavi · ₺60", off: p.body.ill ? undefined : "şikâyetin yok" }, { id: "kondom", label: "Prezervatif (3'lü) · ₺9" }] }] : [],
+    };
+  if (svc === "av") {
+    const state = p.law.ruhsat === 2 ? "var" : p.law.ruhsat === 1 ? `dosyada · ${dateText(p.law.ruhsatAt)}` : "yok";
+    return {
+      title: "Avcı Kemal · Av Bayii", sub: "Sahaf Pasajı, birinci kat. Ruhsat evrakını da takip eder.", lines: [...pocket(w), ["Bulundurma ruhsatı", state], ["Sabıka", String(p.law.sabika)]],
+      closed: shopOpen(m) ? undefined : "Kapalı",
+      groups: shopOpen(m)
+        ? [{ title: "Ruhsat ve satış", note: `Bulundurma ruhsatı: 21 yaş, temiz sabıka, sağlık raporu ve ${tl(LICENCE_FEE)} harç. Dairelerde tanıdığı olan daha kısa bekler.`, actions: [{ id: "ruhsat", label: "Ruhsat dosyası ver", off: p.law.ruhsat ? "dosyan var" : undefined }, { id: "buy:ruhsatli", label: `${STUFF.ruhsatli.label} · ${tl(STUFF.ruhsatli.price)}`, off: p.law.ruhsat === 2 ? undefined : "ruhsat gerekli" }] }]
+        : [],
+    };
+  }
+  if (svc === "ganyan") {
+    const tod = todOf(m),
+      card = racesOf(dayOf(m)),
+      next = card.map((r, i) => [r, i] as const).filter(([r]) => r.time > tod).slice(0, 2);
+    const groups: Group[] = next.map(([r, i]) => ({
+      title: `${i + 1}. koşu · ${clockText(r.time)}`,
+      lines: r.horses.map((h): [string, string] => [h.name, `ganyan ${num(h.odds)}`]),
+      actions: r.horses.map((h, k) => ({ id: `at:${i}:${k}`, label: `${h.name} ${num(h.odds)}`, amount: "TL" })),
+    }));
+    const tickets: [string, string][] = p.bets.filter((b) => b.day === dayOf(m)).map((b) => [`${b.race + 1}. koşu · ${card[b.race].horses[b.horse].name}`, tl(b.stake)]);
+    return {
+      title: "Ganyan Bayii", sub: `Sahaf Pasajı, zemin kat. Günde ${RACE_TIMES.length} koşu; gişe koşu saatinde kapanır. Oynanan her liranın 28 kuruşu kesilir.`,
+      lines: [...pocket(w), ...tickets], closed: toteOpen(m) ? (next.length ? undefined : "Bugünün koşuları bitti") : "Kapalı",
+      groups: toteOpen(m) ? groups : [],
+    };
+  }
+  if (svc === "pasaj")
+    return {
+      title: "Sahaf Pasajı", sub: "Çarşı Sokağı No: 12.", lines: [],
+      groups: [
+        { title: "Zemin kat", actions: [{ id: "go:kuyumcu", label: "Sarraf Agop · kuyumcu & döviz bürosu" }, { id: "go:ganyan", label: "Ganyan Bayii · at yarışı" }, { id: "go:tekel", label: "Tekel Bayii · içki, sigara" }] },
+        { title: "Birinci kat", actions: [{ id: "go:banka", label: "Daramcık Bankası · Çarşı Şubesi" }, { id: "go:av", label: "Avcı Kemal · av bayii, ruhsat işleri" }] },
+      ],
+    };
+  // the unmarked door
+  const shut = !backDoorOpen(m);
+  if (svc === "keten")
+    return {
+      title: "Keten Sokak · arka kapı", sub: "Tabelası yok. Gece dokuzdan sabaha karşı dörde kadar, bilen çalar.", lines: [], closed: shut ? "Kapı kapalı, ışık yok" : undefined,
+      groups: shut
+        ? []
+        : [
+            { title: "Kıraathanenin arka odası", actions: [{ id: "go:kumar", label: "Masalar · rulet, blackjack, poker" }] },
+            { title: "Sokağın karanlık ucu", actions: [{ id: "go:torbaci", label: "Torbacı", off: dealerIn(m) ? undefined : "bu gece yok" }, { id: "go:silah", label: "Tezgâh altı · silah" }] },
+            { title: "Gece", actions: [{ id: "go:gece", label: "Hayat kadınları · üç ayrı adres" }] },
+          ],
+    };
+  if (svc === "torbaci")
+    return {
+      title: "Torbacı", sub: "Gözü hep sokağın başında. Bekçi yakındaysa iş tehlikeli.", lines: pocket(w), closed: dealerIn(m) ? undefined : "Bu gece ortada yok",
+      groups: dealerIn(m) ? [{ title: "Mal", note: "Yakalanırsan üstündekine el konur. İlk seferde nezaret ve bir yıl denetimli serbestlik, tekrarında içerisi.", actions: ["esrar", "amfetamin", "kokain", "eroin"].map(buyRow) }] : [],
+    };
+  if (svc === "silah")
+    return {
+      title: "Tezgâh altı", sub: "Soru sorulmaz, fiş kesilmez.", lines: [...pocket(w), ["Üstünde", armed(p) >= 3 ? "tabanca" : armed(p) ? "sustalı" : "silah yok"]], closed: shut ? "Kapalı" : undefined,
+      groups: shut ? [] : [{ title: "Satılık", note: "Kaçak tabancayla aramaya takılırsan beş gün içerisi ve sabıka.", actions: ["bicak", "tabanca"].map(buyRow) }],
+    };
+  if (svc === "gece")
+    return {
+      title: "Gece", sub: "Üç adres, üç fiyat. Yer ucuzladıkça başına iş gelme ihtimali artar.", lines: pocket(w), closed: shut ? "Bu saatte kimse yok" : undefined,
+      groups: shut ? [] : Object.keys(NIGHTS).map((k) => ({ title: `${NIGHTS[k].label} · ${tl(NIGHTS[k].price)}`, note: NIGHTS[k].text, actions: [{ id: `gece:${k}`, label: "Git" }] })),
+    };
+  // the back room
+  const g = p.bj,
+    k = p.poker;
+  return {
+    title: "Arka oda", sub: "Duman, yeşil çuha, kısık sesler. Kasa her zaman kazanır; baskın da her zaman mümkün.",
+    lines: [...pocket(w), ["Bugüne dek kumarda", tl(p.done.gambleNet ?? 0)]], closed: shut ? "Kapalı" : undefined,
+    groups: shut
+      ? []
+      : [
+          { title: "Rulet", note: "Tek sıfırlı çark. Renk, tek-çift bire bir; düzine bire iki; tek sayı bire otuz beş öder.", actions: Object.keys(ROULETTE).map((b) => ({ id: `rulet:${b}`, label: ROULETTE[b][0], amount: "TL" })) },
+          {
+            title: "Blackjack", note: "Krupiye 17'de durur; blackjack bire bir buçuk öder.",
+            lines: g ? [["Senin elin", cardsText(g.me)], ["Krupiyenin açık kartı", cardsText([g.dealer[0]])], ["Bahis", tl(g.stake)]] : [],
+            actions: g ? [{ id: "bj:hit", label: "Kart çek" }, { id: "bj:stand", label: "Dur" }, { id: "bj:double", label: "İkiye katla", off: g.me.length === 2 ? undefined : "yalnız ilk iki kartta" }] : [{ id: "bj:deal", label: "Bahsi koy, dağıt", amount: "TL" }],
+          },
+          {
+            title: "Poker · beşli kapalı", note: "Dört kişilik masa. Giriş parasını koy, beş kâğıdını al, istediğini bir kez değiştir; en iyi el potu alır. Kasa pottan yüzde beş keser.",
+            lines: k ? [["Elin", `${k.hand.map(cardName).join(" ")} · ${handName(k.hand)}`], ["Giriş", tl(k.ante)]] : [],
+            actions: k ? [...k.hand.map((c, i) => ({ id: `poker:toggle:${i}`, label: `${k.drop[i] ? "✕ " : ""}${cardName(c)}` })), { id: "poker:draw", label: "Değiştir ve aç" }] : [{ id: "poker:deal", label: "Masaya otur", amount: "TL" }],
+          },
+        ],
+  };
+}

@@ -7,6 +7,8 @@ import { playerMinute, playerTick } from "./player.ts";
 import { catMinute, catTick } from "./cats.ts";
 import { marketMinute } from "./market.ts";
 import { financeMinute } from "./finance.ts";
+import { viceMinute } from "./vice.ts";
+import { gambleMinute } from "./gamble.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -21,6 +23,7 @@ export function rollWeather(w: World, m: number): void {
 
 /** Advance the world by one tick (50 ms at 1× speed, three seconds of game time). */
 export function step(w: World): void {
+  if (w.over) return; // a life that has ended does not go on
   w.tick++;
   const rain = w.weather.kind === "rain" && isRaining(w, minuteOf(w));
   playerTick(w);
@@ -44,6 +47,8 @@ export function step(w: World): void {
   playerMinute(w, m);
   marketMinute(w, m);
   financeMinute(w, m);
+  viceMinute(w, m);
+  gambleMinute(w, m);
 }
 
 export function stepMany(w: World, ticks: number): void {
