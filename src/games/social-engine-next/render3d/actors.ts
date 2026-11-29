@@ -1,0 +1,327 @@
+// Everything in the 3D world that moves: people, cats, the ferry, gulls and the small marks
+// (the ring under whoever the player is facing). Rebuilt every frame into one dynamic mesh.
+import { hash } from "../core/rng.ts";
+import type { Look } from "../core/types.ts";
+import { BOTTOMS, COATS, HAIR, SKIN, TOPS } from "../render/palette.ts";
+import { shade } from "../render/iso.ts";
+import { SEA_H } from "./city.ts";
+import { Geo, MAT, colour, type V3 } from "./geo.ts";
+
+const C = (s: string): V3 => colour(s) ?? [1, 0, 1];
+const T = (g: Geo, a: V3, b: V3, ra: number, rb: number, col: V3): void => g.tube(a, b, ra, rb, col, 6);
+const B = (g: Geo, x: number, y: number, h: number, rx: number, rh: number, col: V3, _s = 0, _r = 0): void => g.orb(x, y, h, rx, rx, rh, col, 8, 5);
+/** Person units are metres; this many tiles to the metre. */
+export const PERSON = 0.8;
+
+export type Pose3 = { look: Look; fx: number; fy: number; moving: boolean; act: string; t: number; phase: number; sit: boolean; umbrella?: boolean; talk?: boolean; lie?: boolean };
+
+export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void {
+  const L = p.look,
+    skin = C(SKIN[L.skin]),
+    hair = C(HAIR[L.hair]),
+    topHex = L.extra & 32 ? "#f08a24" : TOPS[L.top],
+    top = C(topHex),
+    botHex = BOTTOMS[L.bottom],
+    bottom = C(botHex),
+    shoe = C("#2a2625"),
+    wd = [0.36, 0.4, 0.47][L.build],
+    skirt = (L.extra & 512) !== 0;
+  g.mat = MAT.plain;
+  if (p.lie) {
+    g.place(x, y, h, -Math.PI / 4, PERSON);
+    g.box(-0.55, -0.32, 0.0, 0.9, 0.32, 0.2, C("#4f9ca5"), 0.86);
+    B(g, -0.78, 0, 0.2, 0.12, 0.12, skin, 8, 5);
+    B(g, -0.83, 0, 0.23, 0.115, 0.1, hair, 7, 4);
+    g.place(0, 0, 0);
+    return;
+  }
+  const ph = (p.t / 1000) * 9.5 + p.phase * 6.28,
+    sw = p.moving ? Math.sin(ph) : 0,
+    bob = p.moving ? Math.abs(Math.cos(ph)) * 0.035 : Math.sin(p.t / 900 + p.phase * 9) * 0.006;
+  g.place(x, y, h, Math.atan2(p.fy, p.fx), PERSON);
+  const hip = p.sit ? 0.5 : 0.92 + bob,
+    sh = hip + 0.53,
+    head = sh + 0.21;
+
+  // ---- legs --------------------------------------------------------------------------------
+  for (const s of [-1, 1]) {
+    const hy = s * 0.095,
+      legCol = skirt ? C(shade(SKIN[L.skin], -0.06)) : s > 0 ? bottom : C(shade(botHex, -0.1)),
+      r0 = skirt ? 0.05 : 0.082,
+      r1 = skirt ? 0.042 : 0.062;
+    if (p.sit) {
+      const knee: V3 = [0.42, hy, hip + 0.02],
+        ankle: V3 = [0.44, hy, 0.08];
+      T(g, [0, hy, hip], knee, r0, r1, skirt ? bottom : legCol);
+      T(g, knee, ankle, r1, r1 * 0.85, legCol);
+      T(g, [0.4, hy, 0.04], [0.58, hy, 0.035], 0.05, 0.045, shoe);
+    } else {
+      const a = s * sw * 0.55,
+        lift = p.moving ? Math.max(0, -s * Math.cos(ph)) * 0.75 : 0,
+        knee: V3 = [Math.sin(a) * 0.46, hy, hip - Math.cos(a) * 0.46],
+        b = a - lift,
+        ankle: V3 = [knee[0] + Math.sin(b) * 0.42, hy, Math.max(0.06, knee[2] - Math.cos(b) * 0.42)];
+      T(g, [0, hy, hip], knee, r0, r1, legCol);
+      T(g, knee, ankle, r1, r1 * 0.8, legCol);
+      T(g, [ankle[0] - 0.05, hy, ankle[2] - 0.02], [ankle[0] + 0.15, hy, ankle[2] - 0.035], 0.052, 0.044, shoe);
+    }
+  }
+  if (skirt) g.lathe(0, 0, [[p.sit ? hip - 0.05 : 0.5, p.sit ? 0.2 : 0.23], [hip - 0.1, 0.17], [hip + 0.08, 0.13]], bottom, 12, 1.25);
+  else g.lathe(0, 0, [[hip - 0.1, 0.085], [hip - 0.02, 0.105], [hip + 0.07, 0.102]], bottom, 12, (wd / 2 - 0.01) / 0.105);
+
+  // ---- torso -------------------------------------------------------------------------------
+  const tw = (wd / 2 + 0.02) / 0.115;
+  g.lathe(0, 0, [[hip - 0.02, 0.1], [hip + 0.08, 0.108], [hip + 0.24, 0.098], [sh - 0.14, 0.112], [sh - 0.03, 0.115], [sh + 0.02, 0.09], [sh + 0.045, 0.045]], top, 12, tw);
+  g.lathe(0, 0, [[sh + 0.02, 0.07], [sh + 0.065, 0.062]], C(shade(topHex, 0.25)), 10);
+  if (!skirt && !p.sit) g.lathe(0, 0, [[hip + 0.045, 0.108], [hip + 0.075, 0.108]], C("#2a2422"), 12, (wd / 2 - 0.005) / 0.108);
+  if (L.extra & 64) g.box(0.09, -0.045, hip + 0.1, 0.122, 0.045, sh - 0.02, C(shade(TOPS[L.top], 0.55)));
+  if (L.extra & 32) {
+    g.box(-0.118, -wd / 2 + 0.02, sh - 0.3, 0.128, wd / 2 - 0.02, sh - 0.25, C("#f4f1dc"));
+    g.box(-0.116, -wd / 2 + 0.025, sh - 0.42, 0.126, wd / 2 - 0.025, sh - 0.37, C("#f4f1dc"));
+  }
+  if (L.extra & 8) g.box(0.1, -wd / 2 + 0.07, hip - 0.28, 0.13, wd / 2 - 0.07, sh - 0.14, C("#f3efe4"));
+  if (L.extra & 16) g.box(-0.08, wd / 2 - 0.02, hip - 0.12, 0.1, wd / 2 + 0.07, hip + 0.1, C("#7a5234"));
+
+  // ---- arms --------------------------------------------------------------------------------
+  const forward = p.act === "carry" || p.act === "fish" || (p.act === "busk" && !p.moving) || p.act === "work" || p.act === "serve";
+  for (const s of [-1, 1]) {
+    const sy = s * (wd / 2 + 0.035),
+      shoulder: V3 = [0, sy, sh - 0.03];
+    let elbow: V3, hand: V3;
+    if (forward) {
+      elbow = [0.1, sy, sh - 0.3];
+      hand = [0.33, sy * 0.55, sh - 0.3 + (p.act === "fish" ? 0.08 : 0)];
+    } else if (p.talk && s > 0 && !p.moving) {
+      const k = Math.sin(p.t / 260 + p.phase * 7) * 0.5 + 0.5;
+      elbow = [0.08, sy * 1.05, sh - 0.29];
+      hand = [0.3, sy * 0.8, sh - 0.24 + k * 0.16];
+    } else if (p.sit) {
+      elbow = [0.06, sy, sh - 0.28];
+      hand = [0.3, sy * 0.8, hip + 0.1];
+    } else {
+      const a = -s * sw * 0.5 + 0.04;
+      elbow = [Math.sin(a) * 0.29, sy * 1.04, sh - 0.03 - Math.cos(a) * 0.29];
+      const b = a + (p.moving ? 0.35 : 0.12);
+      hand = [elbow[0] + Math.sin(b) * 0.27, sy * 1.02, elbow[2] - Math.cos(b) * 0.27];
+    }
+    T(g, shoulder, elbow, 0.058, 0.05, s > 0 ? top : C(shade(topHex, -0.08)));
+    T(g, elbow, hand, 0.048, 0.04, L.extra & 1024 ? skin : s > 0 ? top : C(shade(topHex, -0.08)));
+    B(g, hand[0], hand[1], hand[2] - 0.02, 0.045, 0.05, skin, 5, 3);
+  }
+  if (p.act === "carry") g.box(0.24, -0.17, sh - 0.42, 0.5, 0.17, sh - 0.2, C("#b98a55"));
+  else if (p.act === "fish") {
+    T(g, [0.3, 0, sh - 0.24], [1.7, 0, sh + 0.75], 0.014, 0.006, C("#3a2a20"));
+    T(g, [1.7, 0, sh + 0.75], [2.3, 0, -h / PERSON - 0.3], 0.004, 0.004, C("#e8e8e8"));
+  } else if (L.extra & 256 && (p.act === "busk" || !p.moving)) {
+    g.box(0.12, -0.2, hip + 0.05, 0.22, 0.14, hip + 0.4, C("#b0703c"), 0.9);
+    T(g, [0.17, 0.1, hip + 0.3], [0.17, 0.62, hip + 0.52], 0.022, 0.018, C("#4a3020"));
+  }
+
+  // ---- head --------------------------------------------------------------------------------
+  g.lathe(0, 0, [[sh, 0.052], [sh + 0.1, 0.046]], skin, 8);
+  // a head with a jaw, a nose and ears, so a face reads at any distance
+  g.orb(0.006, 0, head + 0.012, 0.106, 0.098, 0.122, skin, 12, 8);
+  g.orb(0.03, 0, head - 0.062, 0.078, 0.074, 0.062, skin, 10, 6);
+  g.orb(0.108, 0, head - 0.012, 0.022, 0.018, 0.03, C(shade(SKIN[L.skin], -0.06)), 6, 4);
+  for (const s of [-1, 1]) g.orb(-0.005, s * 0.098, head, 0.022, 0.012, 0.03, C(shade(SKIN[L.skin], -0.05)), 6, 4);
+  g.box(0.085, -0.03, head - 0.068, 0.1, 0.03, head - 0.058, C(shade(SKIN[L.skin], -0.32)));
+  for (const s of [-1, 1]) g.box(0.092, s * 0.045 - 0.02, head + 0.04, 0.106, s * 0.045 + 0.02, head + 0.05, C(shade(HAIR[L.hair], -0.1)));
+  const dark = C("#231d1c");
+  for (const s of [-1, 1]) g.box(0.097, s * 0.045 - 0.011, head + 0.01, 0.112, s * 0.045 + 0.011, head + 0.036, dark);
+  if (L.extra & 2) B(g, 0.035, 0, head - 0.07, 0.082, 0.07, hair, 7, 4);
+  if (L.extra & 1) g.box(0.1, -0.04, head - 0.045, 0.118, 0.04, head - 0.028, hair);
+  if (L.extra & 4) for (const s of [-1, 1]) g.box(0.105, s * 0.045 - 0.026, head + 0.004, 0.118, s * 0.045 + 0.026, head + 0.042, C("#1a1a1e"));
+  const cap = (col: V3, r: number, rh: number, back = 0.028, up = 0.038) => g.orb(-back, 0, head + up, r, r * 0.94, rh, col, 12, 7);
+  const st = L.style;
+  if (st === 0 || st === 2 || st === 8 || st === 1 || st === 3 || st === 7) cap(hair, 0.116, 0.118);
+  if (st === 1) B(g, 0.05, -0.05, head + 0.09, 0.07, 0.05, hair, 6, 4);
+  if (st === 2 || st === 8) g.box(-0.13, -0.1, head - (st === 2 ? 0.3 : 0.2), -0.04, 0.1, head + 0.06, hair, 0.9);
+  if (st === 3) B(g, -0.1, 0, head + 0.12, 0.055, 0.055, hair, 6, 4);
+  if (st === 4) B(g, -0.035, 0, head - 0.005, 0.112, 0.07, hair, 9, 4);
+  if (st === 5) for (let i = 0; i < 7; i++) B(g, -0.03 + Math.cos(i * 0.9) * 0.07, Math.sin(i * 0.9) * 0.085, head + 0.07 + (i % 2) * 0.03, 0.062, 0.058, hair, 6, 4);
+  if (st === 6) {
+    const scarf = C(TOPS[(L.top + 5) % TOPS.length]);
+    cap(scarf, 0.126, 0.13, 0.022, 0.02);
+    g.lathe(-0.01, 0, [[sh - 0.04, 0.14], [head - 0.05, 0.1]], scarf, 10);
+  }
+  if (st === 7) {
+    B(g, -0.01, 0, head + 0.105, 0.125, 0.045, C("#55534f"), 9, 4);
+    g.box(0.07, -0.07, head + 0.085, 0.17, 0.07, head + 0.1, C("#3f3d3a"));
+  }
+  if (st === 9) cap(C(TOPS[(L.top + 3) % TOPS.length]), 0.12, 0.125, 0.02, 0.045);
+  if (L.extra & 128) {
+    g.drum(-0.005, 0, head + 0.07, head + 0.15, 0.12, 0.128, C("#22324a"), 9);
+    g.box(0.08, -0.075, head + 0.07, 0.18, 0.075, head + 0.085, C("#141d2c"));
+    B(g, 0.115, 0, head + 0.115, 0.018, 0.018, C("#e6c24a"), 5, 3);
+  }
+  if (p.umbrella) {
+    const uc = C(TOPS[(L.top + 2) % TOPS.length]);
+    T(g, [0.2, 0.16, sh - 0.3], [0.1, 0.1, head + 0.42], 0.01, 0.01, dark);
+    g.lathe(0.1, 0.1, [[head + 0.32, 0.64], [head + 0.42, 0.42], [head + 0.5, 0.02]], uc, 12);
+  }
+  g.place(0, 0, 0);
+}
+
+export function cat(g: Geo, x: number, y: number, coat: number, fx: number, fy: number, act: string, moving: boolean, t: number): void {
+  const col = C(COATS[coat]),
+    dk = C(shade(COATS[coat], -0.3));
+  g.mat = MAT.plain;
+  g.place(x, y, 0, Math.atan2(fy, fx || 0.001), 1);
+  if (act === "nap" && !moving) {
+    B(g, 0, 0, 0.07, 0.17, 0.08, col, 8, 4);
+    B(g, 0.13, 0.05, 0.08, 0.07, 0.06, col, 7, 4);
+    T(g, [-0.14, 0.04, 0.03], [0.02, 0.17, 0.03], 0.022, 0.016, dk);
+  } else {
+    const ph = t / 110,
+      sit = !moving && act !== "walk";
+    const back: V3 = [-0.15, 0, sit ? 0.1 : 0.17],
+      front: V3 = [0.12, 0, sit ? 0.2 : 0.18];
+    T(g, back, front, sit ? 0.085 : 0.065, 0.06, col);
+    B(g, 0.19, 0, front[2] + 0.07, 0.068, 0.062, col, 7, 4);
+    for (const s of [-1, 1]) g.tri([0.17, s * 0.055, front[2] + 0.11], [0.21, s * 0.02, front[2] + 0.12], [0.19, s * 0.05, front[2] + 0.18], dk);
+    for (const [lx, k] of [[-0.13, 0], [0.1, Math.PI]] as [number, number][])
+      for (const s of [-1, 1]) {
+        const sw = moving ? Math.sin(ph + k + (s > 0 ? 0 : Math.PI)) * 0.06 : 0;
+        T(g, [lx, s * 0.04, sit && lx < 0 ? 0.06 : 0.15], [lx + sw + (sit && lx < 0 ? 0.08 : 0), s * 0.045, 0.01], 0.022, 0.018, col);
+      }
+    const wag = Math.sin(t / 420) * 0.08;
+    T(g, [-0.16, 0, back[2] + 0.02], [-0.27, wag, back[2] + 0.14], 0.02, 0.016, dk);
+    T(g, [-0.27, wag, back[2] + 0.14], [-0.29, wag * 2, back[2] + 0.27], 0.016, 0.012, dk);
+  }
+  g.place(0, 0, 0);
+}
+
+/** The Daramcık ferry: hull origin at (bx, by), bow to the west, towards the pier. */
+export function ferry(g: Geo, bx: number, by: number, t: number, moving: boolean, night: number): void {
+  const bob = Math.sin(t / 900) * 0.025 + (moving ? Math.sin(t / 370) * 0.012 : 0),
+    white = C("#f2efe6"),
+    cream = C("#e4decd"),
+    navy = C("#1d2f4a"),
+    red = C("#b3261e"),
+    wood = C("#8a6b48"),
+    glass = C("#ffd89a"),
+    dim = C("#27384d");
+  g.mat = MAT.plain;
+  g.place(bx, by, SEA_H + bob, 0, 1);
+  const outline: [number, number][] = [[-1.7, 1.5], [-0.9, 0.7], [0.2, 0.12], [1.4, 0], [11.4, 0], [12.2, 0.35], [12.45, 1.5], [12.2, 2.65], [11.4, 3], [1.4, 3], [0.2, 2.88], [-0.9, 2.3]];
+  const prism = (pts: [number, number][], h0: number, h1: number, col: V3, top: V3 | null, grow = 0) => {
+    const cx = 5.4,
+      cy = 1.5,
+      up = pts.map(([x, y]): [number, number] => [x + Math.sign(x - cx) * grow, y + Math.sign(y - cy) * grow]);
+    for (let i = 0; i < pts.length; i++) {
+      const k = (i + 1) % pts.length;
+      g.quad([pts[k][0], pts[k][1], h0], [pts[i][0], pts[i][1], h0], [up[i][0], up[i][1], h1], [up[k][0], up[k][1], h1], col);
+    }
+    if (top) for (let i = 1; i < pts.length - 1; i++) g.tri([up[0][0], up[0][1], h1], [up[i + 1][0], up[i + 1][1], h1], [up[i][0], up[i][1], h1], top);
+  };
+  prism(outline, -0.3, 0.16, navy, null, 0.0);
+  prism(outline, 0.16, 0.24, red, null, 0.02);
+  prism(outline.map(([x, y]): [number, number] => [x + Math.sign(x - 5.4) * 0.02, y + Math.sign(y - 1.5) * 0.02]), 0.24, 0.72, white, wood, 0.06);
+  // bulwark round the bow and the stern
+  const rail = (pts: [number, number][], h0: number, h1: number, every: number) => {
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, ay] = pts[i],
+        [cx, cy] = pts[i + 1],
+        n = Math.max(1, Math.round(Math.hypot(cx - ax, cy - ay) / every));
+      g.tube([ax, ay, h1], [cx, cy, h1], 0.022, 0.022, white, 5, false);
+      g.tube([ax, ay, (h0 + h1) / 2], [cx, cy, (h0 + h1) / 2], 0.012, 0.012, white, 4, false);
+      for (let q = 0; q <= n; q++) g.tube([ax + ((cx - ax) * q) / n, ay + ((cy - ay) * q) / n, h0], [ax + ((cx - ax) * q) / n, ay + ((cy - ay) * q) / n, h1], 0.014, 0.014, white, 4, false);
+    }
+  };
+  rail([[1.5, 2.95], [0.2, 2.85], [-0.9, 2.3], [-1.65, 1.5], [-0.9, 0.7], [0.2, 0.15], [1.5, 0.05]], 0.72, 1.08, 0.45);
+  rail([[10.9, 2.95], [11.5, 2.95], [12.2, 2.6], [12.4, 1.5], [12.2, 0.4], [11.5, 0.05], [10.9, 0.05]], 0.72, 1.08, 0.45);
+  // saloon deck with a row of windows, lit from within at night
+  const win = (x0: number, y0: number, x1: number, y1: number, h0: number, h1: number) => {
+    g.mat = MAT.glow;
+    g.glow = 1.5;
+    g.box(x0, y0, h0, x1, y1, h1, night > 0.1 ? glass : dim);
+    g.glow = 0;
+    g.mat = MAT.plain;
+  };
+  const cabin = (x0: number, x1: number, y0: number, y1: number, h0: number, h1: number, step: number, col: V3) => {
+    g.box(x0, y0, h0, x1, y1, h1, col);
+    const wh0 = h0 + (h1 - h0) * 0.42,
+      wh1 = h0 + (h1 - h0) * 0.84;
+    for (let x = x0 + 0.22; x + step * 0.62 < x1 - 0.1; x += step) {
+      win(x, y1 - 0.01, x + step * 0.62, y1 + 0.012, wh0, wh1);
+      win(x, y0 - 0.012, x + step * 0.62, y0 + 0.01, wh0, wh1);
+    }
+    for (let y = y0 + 0.2; y + 0.42 < y1 - 0.1; y += 0.6) {
+      win(x1 - 0.01, y, x1 + 0.012, y + 0.42, wh0, wh1);
+      win(x0 - 0.012, y, x0 + 0.01, y + 0.42, wh0, wh1);
+    }
+    g.box(x0 - 0.02, y0 - 0.02, h0 + (h1 - h0) * 0.3, x1 + 0.02, y1 + 0.02, h0 + (h1 - h0) * 0.36, navy);
+  };
+  cabin(1.9, 10.6, 0.32, 2.68, 0.72, 1.5, 0.62, white);
+  g.box(1.3, 0.05, 1.5, 11.3, 2.95, 1.57, cream);
+  g.box(1.3, 0.05, 1.57, 11.3, 2.95, 1.585, wood, 0.985);
+  rail([[7.9, 2.9], [11.25, 2.9], [11.25, 0.1], [7.9, 0.1]], 1.58, 1.95, 0.5);
+  rail([[1.35, 0.1], [1.35, 2.9]], 1.58, 1.95, 0.5);
+  // benches on the open after deck
+  for (const x of [8.5, 9.4, 10.3]) for (const y of [0.55, 1.75]) {
+    g.box(x, y, 1.585, x + 0.5, y + 0.7, 1.78, wood);
+    g.box(x + 0.42, y, 1.78, x + 0.5, y + 0.7, 2.0, wood);
+  }
+  cabin(2.9, 7.6, 0.55, 2.45, 1.585, 2.3, 0.6, white);
+  g.box(2.6, 0.35, 2.3, 8.0, 2.65, 2.36, cream);
+  // wheelhouse, forward and a step higher
+  cabin(1.75, 3.0, 0.8, 2.2, 1.585, 2.55, 0.5, white);
+  g.box(1.6, 0.65, 2.55, 3.15, 2.35, 2.61, cream);
+  // the funnel: cream with a red band and a black top, raked a little aft
+  g.lathe(6.0, 1.5, [[2.36, 0.46], [2.9, 0.43]], cream, 16, 0.8);
+  g.lathe(6.0, 1.5, [[2.9, 0.435], [3.12, 0.425]], red, 16, 0.8);
+  g.lathe(6.0, 1.5, [[3.12, 0.43], [3.36, 0.42], [3.36, 0.36]], C("#1c1c1f"), 16, 0.8);
+  // mast, flag and lifebuoys
+  g.tube([2.4, 1.5, 2.61], [2.4, 1.5, 3.7], 0.022, 0.012, cream, 5, false);
+  const fl = Math.sin(t / 240) * 0.06;
+  g.quad([2.44, 1.5, 3.62], [3.05, 1.5 + fl, 3.6], [3.05, 1.5 + fl, 3.28], [2.44, 1.5, 3.3], red);
+  for (const x of [3.6, 6.9, 9.6]) {
+    g.orb(x, 2.7, 1.02, 0.13, 0.03, 0.13, C("#e8742c"), 10, 6);
+    g.orb(x, 2.715, 1.02, 0.07, 0.03, 0.07, white, 8, 4);
+  }
+  // fenders along the side
+  for (const x of [1.2, 4.2, 7.2, 10.2]) g.orb(x, 3.05, 0.42, 0.11, 0.06, 0.14, C("#2a2a2c"), 8, 5);
+  g.place(0, 0, 0);
+}
+
+export function gull(g: Geo, x: number, y: number, h: number, dir: number, flap: number): void {
+  const w: V3 = [0.96, 0.96, 0.94];
+  g.mat = MAT.plain;
+  g.place(x, y, h, dir, 1);
+  T(g, [-0.12, 0, 0], [0.14, 0, 0.01], 0.035, 0.02, w);
+  for (const s of [-1, 1]) {
+    g.tri([0.06, 0, 0.01], [-0.04, s * 0.22, 0.03 + flap * 0.1], [-0.08, 0, 0.01], w);
+    g.tri([0.02, s * 0.2, 0.03 + flap * 0.1], [-0.08, s * 0.5, 0.02 + flap * 0.26], [-0.06, s * 0.2, 0.03 + flap * 0.1], [0.82, 0.83, 0.84]);
+  }
+  g.place(0, 0, 0);
+}
+
+export function pigeon(g: Geo, x: number, y: number, h: number, dir: number, flying: boolean, t: number, i: number): void {
+  const body: V3 = [0.5, 0.52, 0.58];
+  g.mat = MAT.plain;
+  g.place(x, y, h, dir, 1);
+  const peck = !flying && hash(i, Math.floor(t / 700)) > 0.6 ? 0.04 : 0;
+  B(g, 0, 0, 0.07, 0.07, 0.05, body, 6, 4);
+  B(g, 0.07, 0, 0.11 - peck * 2, 0.035, 0.035, [0.36, 0.42, 0.46], 5, 3);
+  if (flying) {
+    const f = Math.sin(t / 60 + i) * 0.12;
+    for (const s of [-1, 1]) g.tri([0.04, 0, 0.08], [-0.02, s * 0.2, 0.1 + f], [-0.07, 0, 0.08], [0.72, 0.73, 0.78]);
+  }
+  g.place(0, 0, 0);
+}
+
+/** A glowing ring on the ground. */
+export function ring(g: Geo, x: number, y: number, r: number, col: V3): void {
+  g.mat = MAT.glow;
+  g.glow = 1.6;
+  g.on = 1;
+  const n = 28;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2,
+      b = ((i + 1) / n) * Math.PI * 2;
+    g.quad([x + Math.cos(a) * r, y + Math.sin(a) * r, 0.03], [x + Math.cos(b) * r, y + Math.sin(b) * r, 0.03], [x + Math.cos(b) * (r + 0.05), y + Math.sin(b) * (r + 0.05), 0.03], [x + Math.cos(a) * (r + 0.05), y + Math.sin(a) * (r + 0.05), 0.03], col);
+  }
+  g.glow = 0;
+  g.on = 0;
+  g.mat = MAT.plain;
+}

@@ -15,6 +15,7 @@ import { steerTo } from "../sim/autopilot.ts";
 import { listSlots, readSlot, writeSlot, type Storage } from "../sim/save.ts";
 import { BIO } from "../world/lines.ts";
 import { createRenderer, type View } from "../render/renderer.ts";
+import { createRenderer3d } from "../render3d/renderer3d.ts";
 import { drawPerson, drawPortrait } from "../render/people.ts";
 import { HAIR, SKIN, TOPS, BOTTOMS, PAL } from "../render/palette.ts";
 import { STYLES } from "../render/buildings.ts";
@@ -52,7 +53,10 @@ const store: Storage = {
 
 // ---- state -------------------------------------------------------------------------------
 const canvas = $<HTMLCanvasElement>("view");
-const renderer = createRenderer(canvas);
+// the lit 3D view where the browser can draw it; the painted 2D view everywhere else
+const wantR = new URLSearchParams(location.search).get("r");
+let renderer3d = wantR === "2d" ? null : createRenderer3d(canvas, new URLSearchParams(location.search).get("qa") === "1", wantR === "3d");
+let renderer: { resize(): void; draw: ReturnType<typeof createRenderer>["draw"] } = renderer3d ?? createRenderer(canvas);
 const attract: World = createWorld(20261129, "", DEFAULT_LOOK);
 for (let i = 0; i < 10.4 * 60 * TPM; i++) step(attract); // the title plays over an early evening
 let world: World | null = null;
@@ -151,7 +155,18 @@ function frame(now: number): void {
     target = null;
   }
   const t0 = qa ? performance.now() : 0;
-  renderer.draw(w, view, now, { at, alpha, target, showPlayer: mode === "play", floats, marks: mode === "play" ? marksOf(w) : undefined });
+  const scene = { at, alpha, target, showPlayer: mode === "play", floats, marks: mode === "play" ? marksOf(w) : undefined };
+  try {
+    renderer.draw(w, view, now, scene);
+  } catch (err) {
+    // a graphics driver that cannot keep the 3D view going must not cost the player the game
+    if (!renderer3d) throw err;
+    renderer3d.dispose();
+    renderer3d = null;
+    renderer = createRenderer(canvas);
+    renderer.resize();
+    renderer.draw(w, view, now, scene);
+  }
   if (qa) {
     drawMs.push(performance.now() - t0);
     if (drawMs.length > 240) drawMs.shift();
@@ -771,6 +786,9 @@ if (qa) {
         const w = current();
         w.weather = on ? { kind: "rain", from: 0, to: 1e9 } : { kind: "clear", from: 0, to: 0 };
       },
+      renderer: () => (renderer3d ? "3d" : "2d"),
+      colours: () => renderer3d?.colours() ?? 0,
+      break3d: () => renderer3d?.fail(),
       perf: () => {
         const sorted = [...drawMs].sort((a, b) => a - b);
         return { frames: sorted.length, median: sorted[Math.floor(sorted.length / 2)] ?? 0, p95: sorted[Math.floor(sorted.length * 0.95)] ?? 0 };

@@ -5,8 +5,24 @@ export type Ctx = CanvasRenderingContext2D;
 
 export const HW = 32;
 export const HH = 16;
-export const px = (x: number, y: number): number => (x - y) * HW;
-export const py = (x: number, y: number, z = 0): number => (x + y) * HH - z;
+/** Pixels per tile when painting straight down for a texture; 0 means the isometric view. */
+let flat = 0;
+export const setFlat = (scale: number): void => void (flat = scale);
+export const isFlat = (): boolean => flat > 0;
+export const px = (x: number, y: number): number => (flat ? x * flat : (x - y) * HW);
+export const py = (x: number, y: number, z = 0): number => (flat ? y * flat : (x + y) * HH - z);
+
+/** The 3D renderer listens here: while a sink is set, solid shapes become geometry instead of pixels. */
+export type Sink = { box(x0: number, y0: number, x1: number, y1: number, z0: number, z1: number, col: string): void; poly(p: number[], fill: unknown): void };
+let sink: Sink | null = null;
+export const capture = (to: Sink | null): void => void (sink = to);
+export const capturing = (): boolean => sink !== null;
+/** A context that swallows every call: used with a sink, when only the solid shapes matter. */
+export const NULL_CTX = new Proxy(function () {}, {
+  get: (_t, k) => (k === "width" ? 0 : NULL_CTX),
+  set: () => true,
+  apply: () => NULL_CTX,
+}) as unknown as CanvasRenderingContext2D;
 
 export function poly(c: Ctx, pts: number[], fill?: string | CanvasGradient, stroke?: string, lw = 1): void {
   c.beginPath();
@@ -26,6 +42,7 @@ export function poly(c: Ctx, pts: number[], fill?: string | CanvasGradient, stro
 
 /** A polygon through 3D points given as flat [x, y, z, …]. */
 export function poly3(c: Ctx, p: number[], fill?: string | CanvasGradient, stroke?: string, lw = 1): void {
+  if (sink) return sink.poly(p, fill);
   const out: number[] = [];
   for (let i = 0; i < p.length; i += 3) out.push(px(p[i], p[i + 1]), py(p[i], p[i + 1], p[i + 2]));
   poly(c, out, fill, stroke, lw);
@@ -33,6 +50,7 @@ export function poly3(c: Ctx, p: number[], fill?: string | CanvasGradient, strok
 
 /** An axis-aligned box: top and the two faces the camera can see. */
 export function box(c: Ctx, x0: number, y0: number, x1: number, y1: number, z0: number, z1: number, col: string, line?: string): void {
+  if (sink) return sink.box(x0, y0, x1, y1, z0, z1, col);
   poly3(c, [x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1], shade(col, -0.06), line, 0.6);
   poly3(c, [x1, y1, z0, x1, y0, z0, x1, y0, z1, x1, y1, z1], shade(col, -0.2), line, 0.6);
   poly3(c, [x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1], shade(col, 0.1), line, 0.6);

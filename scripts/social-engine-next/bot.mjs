@@ -116,7 +116,7 @@ try {
   const vendor = await teaMan();
   // stand at the counter until the prompt is for the tea man himself and not a customer at the
   // next table: closest to him first, and round again if someone is in the way for a moment
-  counter: for (let round = 0; round < 8; round++) {
+  counter: for (let round = 0; round < 24; round++) {
     for (const [x, y] of [[4.1, 15.9], [4.1, 15.6], [4.2, 16.2], [4.4, 15.5]]) {
       await go(page, x, y);
       if ((await se(page, () => window.__se.target()))?.id === vendor) break counter;
@@ -372,6 +372,38 @@ try {
   report.errors = [...errors, ...pageErrors];
   assert.deepEqual(report.errors, [], "no console errors during the play session");
   await context.close();
+
+  // ---- the lit 3D view: it must start, draw a real picture and play without an error -------------
+  {
+    const context3 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const page3 = await context3.newPage();
+    const errors3 = [];
+    page3.on("console", (m) => m.type() === "error" && errors3.push(m.text()));
+    page3.on("pageerror", (e) => errors3.push(String(e.message)));
+    await page3.goto(`${base}?qa=1&r=3d`);
+    await page3.waitForFunction(() => window.__se, null, { timeout: 20000 });
+    if ((await se(page3, () => window.__se.renderer())) === "3d") {
+      await newGame(page3);
+      await page3.waitForTimeout(4000);
+      const colours = await se(page3, () => window.__se.colours());
+      await page3.screenshot({ path: join(out, "play-3d.png") });
+      assert.ok(colours > 200, `the 3D scene is actually drawn (${colours} colours sampled)`);
+      // indoors (the roof lifts) and after dark (lamps, lit windows)
+      await se(page3, () => window.__se.skipTo(1320));
+      await page3.waitForTimeout(2500);
+      await page3.screenshot({ path: join(out, "play-3d-b.png") });
+      assert.deepEqual([...errors3, ...(await se(page3, () => window.__se.errors()))], [], "no errors in the 3D view");
+      // a driver that gives up mid-game: play carries on in the 2D view
+      await se(page3, () => window.__se.break3d());
+      await page3.waitForTimeout(1500);
+      assert.equal(await se(page3, () => window.__se.renderer()), "2d", "the game falls back to the 2D view");
+      assert.equal(await se(page3, () => document.querySelectorAll("#view").length), 1);
+      await page3.screenshot({ path: join(out, "play-3d-fallback.png") });
+      assert.deepEqual([...errors3, ...(await se(page3, () => window.__se.errors()))], [], "no errors after falling back");
+      report.checks.view3d = true;
+    } else report.checks.view3d = "unavailable";
+    await context3.close();
+  }
   report.ok = true;
 } catch (err) {
   report.ok = false;
