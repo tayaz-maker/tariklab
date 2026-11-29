@@ -115,6 +115,30 @@ const achievementNames = {
   "first-shift": "İlk vardiya",
 };
 const districtName = (id) => title(lookup(DISTRICTS, id)) || id;
+// Deterministic code-drawn portraits: every person keeps one face across sessions.
+const PORTRAIT_SKIN = ["#f2d3b8", "#e6bc98", "#d4a27a", "#b9825c", "#8f5f40", "#f0c9a8"];
+const PORTRAIT_HAIR = ["#1d1714", "#3b2a20", "#5c3d26", "#8a5a33", "#b9a48c", "#2b2b30", "#6e2f20"];
+const PORTRAIT_SHIRT = ["#2f6b57", "#3f5f86", "#8c342c", "#6b5b95", "#a8743a", "#44515c", "#7a8f4e"];
+const PORTRAIT_BG = ["#e7dfcd", "#dfe6e0", "#e9ddd4", "#dde2ea", "#ece4d2"];
+function portraitHash(text) {
+  let h = 2166136261;
+  for (const ch of String(text || "")) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+  return h >>> 0;
+}
+function portrait(seed, label = "") {
+  const h = portraitHash(seed), pick = (list, shift) => list[(h >>> shift) % list.length];
+  const skin = pick(PORTRAIT_SKIN, 0), hair = pick(PORTRAIT_HAIR, 4), shirt = pick(PORTRAIT_SHIRT, 8), bg = pick(PORTRAIT_BG, 12);
+  const style = (h >>> 16) % 6, beard = (h >>> 20) % 4 === 0 && style !== 2 && style !== 3, glasses = (h >>> 23) % 5 === 0;
+  const hairShapes = [
+    `<path d="M11 18c0-7 4-11 9-11s9 4 9 11c-2-3-5-5-9-5s-7 2-9 5z" fill="${hair}"/>`,
+    `<path d="M10 19c0-8 5-12 10-12 6 0 10 4 10 11-4-1-8-4-10-7-2 4-6 7-10 8z" fill="${hair}"/>`,
+    `<path d="M10 20c0-9 4-13 10-13s10 4 10 13v12c-2-2-3-6-3-11-2-3-4-5-7-5s-5 2-7 5c0 5-1 9-3 11z" fill="${hair}"/>`,
+    `<circle cx="20" cy="5.5" r="4" fill="${hair}"/><path d="M11 18c0-7 4-11 9-11s9 4 9 11c-3-3-6-4-9-4s-6 1-9 4z" fill="${hair}"/>`,
+    `<g fill="${hair}"><circle cx="13" cy="13" r="4"/><circle cx="18" cy="9.5" r="4.4"/><circle cx="23.5" cy="9.5" r="4.4"/><circle cx="27.5" cy="13.5" r="4"/></g>`,
+    `<path d="M12 15c1-5 4-7 8-7s7 2 8 7c-2-1-5-2-8-2s-6 1-8 2z" fill="${hair}" opacity=".55"/>`,
+  ];
+  return `<svg class="portrait" viewBox="0 0 40 46" aria-hidden="true" focusable="false"${label ? ` data-portrait="${esc(label)}"` : ""}><rect width="40" height="46" rx="7" fill="${bg}"/><path d="M5 46c1-8 7-12 15-12s14 4 15 12z" fill="${shirt}"/><rect x="17" y="27" width="6" height="7" rx="2" fill="${skin}"/><ellipse cx="20" cy="20" rx="8.6" ry="10" fill="${skin}"/>${hairShapes[style]}<g fill="#2a211c"><circle cx="16.6" cy="20.5" r="1.05"/><circle cx="23.4" cy="20.5" r="1.05"/></g><path d="M14.8 17.6h3.2M22 17.6h3.2" stroke="${hair}" stroke-width="1.1" stroke-linecap="round"/><path d="M17.6 25.6q2.4 1.6 4.8 0" stroke="#7a3f33" stroke-width="1" fill="none" stroke-linecap="round"/>${beard ? `<path d="M12.4 22c.6 6 3.8 9 7.6 9s7-3 7.6-9c-1.6 3-4.4 4.4-7.6 4.4s-6-1.4-7.6-4.4z" fill="${hair}" opacity=".85"/>` : ""}${glasses ? `<g fill="none" stroke="#2a211c" stroke-width=".9"><circle cx="16.6" cy="20.5" r="2.6"/><circle cx="23.4" cy="20.5" r="2.6"/><path d="M19.2 20.5h1.6"/></g>` : ""}</svg>`;
+}
 const initials = (name) =>
   String(name)
     .split(" ")
@@ -378,15 +402,37 @@ function suggestNow(s, list, hour) {
   if (p.health < 45) take((x) => /^(doctor|medicine|institution:clinic)/.test(x));
   if (p.hunger < 40) take(id("cook", "eat", "soup", "snack"));
   if (p.hunger < 40) take((x) => /^world:meal/.test(x));
+  // Cooking needs groceries; when no ready meal is on offer, shopping is the move.
+  if (p.hunger < 60 && !ok.some((a) => ["cook", "eat", "soup"].includes(a.id))) take(id("buy:groceries"));
+  // An open shift beats a nap: three missed shifts end the contract.
+  if (p.energy >= 15) take(id("district:shift", "work", "world:shift"));
   if (p.energy < 30 || hour >= 23 || hour < 6) take(id("sleep"));
   if (p.stress > 70) take(id("rest", "exercise"));
   take(id("district:shift", "work", "world:shift"));
-  if (!s.job) take((x) => /^apply:/.test(x));
-  if (!s.job) take((x) => /^(district:)?visit:.*work$/.test(x));
+  if (!s.job) take((x) => /^(district:)?apply(:|$)/.test(x));
+  if (!s.job) take((x, a) => /^(district:)?visit:.*work$/.test(x) && a.minutes <= 30);
+  // Salary lands in the bank; keep enough cash on hand for everyday spending.
+  if (s.cash < 150 && s.bank >= 1000) take(id("withdraw:500"));
   take((x) => /^story:/.test(x));
   take((x) => /^(study|enroll:)/.test(x));
   take((x) => /^(life:colleague:|meet:)/.test(x));
   if (p.hunger < 60) take(id("cook", "eat", "snack"));
+  // Free time should offer a life, not a "wait" button: rotate between people,
+  // skills, exercise and going out so the shortlist changes day to day.
+  const day = Math.floor((s.time || 0) / 1440);
+  const leisure = [
+    (x) => /^talk:/.test(x),
+    (x) => /^practice:/.test(x),
+    (x) => x === "exercise" && p.energy > 45,
+    // Local only: a park across the city means no bed at night and a missed shift.
+    (x, a) => /^(visit:[^:]*-(park|cafe)|district:visit:.*:social)$/.test(x) && a.minutes <= 20,
+    (x) => /^family:support:/.test(x),
+  ];
+  for (let i = 0; i < leisure.length; i++) {
+    const test = leisure[(i + day) % leisure.length];
+    const options = ok.filter((a) => !picks.includes(a) && test(a.id, a));
+    if (options.length && picks.length < 3) picks.push(options[day % options.length]);
+  }
   take(id("calendar:next"));
   take(id("wait:60"));
   return picks;
@@ -498,11 +544,11 @@ function renderPeople() {
   return `${sectionHeader("TELEFON & SOSYAL ÇEVRE", "Kimse seni unutmaz.", "Bir görüşme, tutulan bir söz, zor bir gün. İlişkilerin ortak geçmişinizle değişir.")}${renderHabits(emergentView, "contacts")}${renderSecondaryContacts(lifeView, selectedNpc)}${renderNetwork(livingView.npcs, state, selectedNpc)}<div class="people-layout"><div class="contact-list" aria-label="Kişiler">${NPCS.map(
     (n) => {
       const r = state.npcs[n.id];
-      return `<button class="contact ${selectedNpc === n.id ? "active" : ""}" data-npc="${esc(n.id)}" aria-pressed="${selectedNpc === n.id}"><span class="contact-avatar">${esc(initials(title(n)))}</span><span><strong>${esc(title(n))}</strong><small>${esc(n.role || n.description)}</small><em>${getNpcLocation(state, n.id) === state.location ? "Çevrende" : "Telefonla ulaş"}${r.romance > 0 ? " · Yakınlık" : ""}</em></span><span class="contact-score">${Math.round(r.affinity)}</span></button>`;
+      return `<button class="contact ${selectedNpc === n.id ? "active" : ""}" data-npc="${esc(n.id)}" aria-pressed="${selectedNpc === n.id}"><span class="contact-avatar">${portrait(n.id)}</span><span><strong>${esc(title(n))}</strong><small>${esc(n.role || n.description)}</small><em>${getNpcLocation(state, n.id) === state.location ? "Çevrende" : "Telefonla ulaş"}${r.romance > 0 ? " · Yakınlık" : ""}</em></span><span class="contact-score">${Math.round(r.affinity)}</span></button>`;
     },
   ).join(
     "",
-  )}</div><section class="contact-detail"><div class="profile-head" tabindex="-1"><span class="contact-avatar large">${esc(initials(title(npc)))}</span><div><span class="eyebrow">${esc(npc.role || "ŞEHİR SAKİNİ")}</span><h3>${esc(title(npc))}</h3><p>${loc === state.location ? `${esc(districtName(loc))} · Aynı semttesiniz` : "Uygun bir zaman için görüşme öner"}</p></div></div><p>${esc(npc.description)}</p>${state.flags.partner === npc.id ? badge("Birliktesiniz", "positive") : ""}${renderPublicNpc(publicNpc, deepNpc)}${renderSocietyProfile(societyView, npc.id, actions)}${renderRoles(lifeView, npc.id, actions, actionCard)}<div class="relationship-stats">${meter("Arkadaşlık", rel.affinity)}${meter("Güven", rel.trust)}${meter("Romantik yakınlık", rel.romance)}</div>${rel.mood !== undefined ? `<p class="tiny">Ruh hâli: ${esc(typeof rel.mood === "number" ? Math.round(rel.mood) : rel.mood)}</p>` : ""}<div class="memory-note"><span class="eyebrow">ORTAK HAFIZANIZ</span>${
+  )}</div><section class="contact-detail"><div class="profile-head" tabindex="-1"><span class="contact-avatar large">${portrait(npc.id)}</span><div><span class="eyebrow">${esc(npc.role || "ŞEHİR SAKİNİ")}</span><h3>${esc(title(npc))}</h3><p>${loc === state.location ? `${esc(districtName(loc))} · Aynı semttesiniz` : "Uygun bir zaman için görüşme öner"}</p></div></div><p>${esc(npc.description)}</p>${state.flags.partner === npc.id ? badge("Birliktesiniz", "positive") : ""}${renderPublicNpc(publicNpc, deepNpc)}${renderSocietyProfile(societyView, npc.id, actions)}${renderRoles(lifeView, npc.id, actions, actionCard)}<div class="relationship-stats">${meter("Arkadaşlık", rel.affinity)}${meter("Güven", rel.trust)}${meter("Romantik yakınlık", rel.romance)}</div>${rel.mood !== undefined ? `<p class="tiny">Ruh hâli: ${esc(typeof rel.mood === "number" ? Math.round(rel.mood) : rel.mood)}</p>` : ""}<div class="memory-note"><span class="eyebrow">ORTAK HAFIZANIZ</span>${
     rel.memories?.length
       ? `<ul>${rel.memories
           .slice(-4)
@@ -687,7 +733,7 @@ function renderAgenda() {
     )
     .join(
       "",
-    )}</ul><button class="text-button" data-tab="plan">Ajanda & rutinler →</button></section><section class="daybook-section"><span class="eyebrow">KARAKTER KARTI</span><div class="character-summary"><span class="player-token big">${esc(initials(state.player.name))}</span><div><h3>${esc(state.player.name)}</h3><p>${esc(title(lookup(TRAITS, state.player.trait)))} · ${esc(title(lookup(EDUCATIONS, state.player.education)))}</p></div></div><div class="mini-skills">${SKILLS.map((s) => `<span>${esc(title(s))}<b>${Math.round(state.player.skills[s.id] || 0)}</b></span>`).join("")}</div><button class="text-button" data-tab="study">Kendini geliştir →</button></section><section class="daybook-section"><div class="subheading"><span class="eyebrow">SON HAMLE</span><button class="text-button" data-tab="log">Günlük ↗</button></div><p class="last-entry">${esc(state.history.at(-1)?.text || "Hayatın ilk sayfası açıldı.")}</p></section><p class="save-state" role="status">${esc(saveStatus || "Her hamleden sonra otomatik kayıt")}</p></aside>`;
+    )}</ul><button class="text-button" data-tab="plan">Ajanda & rutinler →</button></section><section class="daybook-section"><span class="eyebrow">KARAKTER KARTI</span><div class="character-summary"><span class="player-token big portrait-token">${portrait(`player:${state.player.name}:${state.player.trait}`)}</span><div><h3>${esc(state.player.name)}</h3><p>${esc(title(lookup(TRAITS, state.player.trait)))} · ${esc(title(lookup(EDUCATIONS, state.player.education)))}</p></div></div><div class="mini-skills">${SKILLS.map((s) => `<span>${esc(title(s))}<b>${Math.round(state.player.skills[s.id] || 0)}</b></span>`).join("")}</div><button class="text-button" data-tab="study">Kendini geliştir →</button></section><section class="daybook-section"><div class="subheading"><span class="eyebrow">SON HAMLE</span><button class="text-button" data-tab="log">Günlük ↗</button></div><p class="last-entry">${esc(state.history.at(-1)?.text || "Hayatın ilk sayfası açıldı.")}</p></section><p class="save-state" role="status">${esc(saveStatus || "Her hamleden sonra otomatik kayıt")}</p></aside>`;
 }
 function renderObligations() {
   const next = calendarView.nextEvent, housing = currentHousehold().housing;
