@@ -542,7 +542,7 @@ function paintRoof(c: Ctx, b: Building, st: Style, seed: number): void {
 
 type Hang = { face: "x" | "y"; at: number; text: string; bg: string; fg: string };
 const HANGS: Record<string, Hang[]> = {
-  sahaf: [{ face: "y", at: 18.05, text: "KİTAP", bg: "#23423d", fg: "#f1e2b8" }],
+  sahaf: [{ face: "y", at: 18.05, text: "KİTAP", bg: "#23423d", fg: "#f1e2b8" }, { face: "y", at: 16.6, text: "PASAJ", bg: "#7a5a1e", fg: "#fff3cf" }, { face: "y", at: 20.6, text: "BANKA", bg: "#1f4f8f", fg: "#ffffff" }],
   bakkal: [{ face: "y", at: 21.95, text: "BAKKAL", bg: "#2f5d43", fg: "#f6efd7" }],
   balik: [{ face: "y", at: 30.9, text: "BALIK", bg: "#274b6d", fg: "#ffffff" }],
   lokanta: [{ face: "y", at: 31.95, text: "LOKANTA", bg: "#7a1f1f", fg: "#f3e8c9" }],

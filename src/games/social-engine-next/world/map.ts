@@ -88,7 +88,7 @@ VENUES.forEach((b, i) => {
 const BLOCK: Record<string, number> = {
   tree: 1, statue: 1, cart: 1, crate: 1, books: 1, table: 1, ttable: 1, counter: 1, shelf: 1, fridge: 1,
   bed: 1, sofa: 1, wardrobe: 1, stove: 1, booth: 1, barrier: 1, cathouse: 1, trays: 1, samovar: 1, planter: 1,
-  bikes: 1, kitchen: 1, chair: 2, stool: 2, bench: 2,
+  bikes: 1, kitchen: 1, atm: 1, chair: 2, stool: 2, bench: 2,
 };
 function prop(k: string, x: number, y: number, a = 0): void {
   PROPS.push({ k, x, y, a });
@@ -249,6 +249,13 @@ spot("fish7", "fish", 44.62, 18.5, 1, 0);
 prop("stool", 43, 22);
 spot("w.kayik", "work", 43.5, 22.5, 1, 0, true);
 prop("booth", 26, 27);
+prop("atm", 30, 24);
+
+/** Counters the player deals with instead of a person: where to stand to use each. */
+export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
+  { id: "atm", label: "ATM'yi kullan", x: 30.5, y: 25.35 },
+  { id: "pasaj", label: "Sahaf Pasajı'na gir", x: 17.5, y: 9.5 },
+];
 spot("w.iskele", "work", 26.4, 28.45, -1, 0);
 [[23, 29], [24, 29], [23, 30], [24, 30], [23, 31], [24, 31], [25, 30], [25, 32], [23, 32], [24, 32]].forEach(
   ([x, y], i) => spot(`wait${i}`, "wait", x + 0.5, y + 0.5, 1, 0),

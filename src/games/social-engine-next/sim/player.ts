@@ -1,9 +1,10 @@
 import type { Cat, ConvoOpt, Npc, World } from "../core/types.ts";
 import { rnd, rint, pick } from "../core/rng.ts";
 import { DAY, TPM, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
-import { q25, tl } from "../core/money.ts";
+import { q25, r2, tl } from "../core/money.ts";
 import { bump } from "./stats.ts";
-import { SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName } from "../world/map.ts";
+import { earn } from "./finance.ts";
+import { SERVICES, SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName } from "../world/map.ts";
 import { ITEMS, RENT } from "../world/people.ts";
 import * as L from "../world/lines.ts";
 import { isRaining, moving, say, visible } from "./npc.ts";
@@ -144,7 +145,7 @@ export function playerMinute(w: World, m: number): void {
 }
 
 // ---- what the player can do right now ---------------------------------------------------
-export type Target = { kind: "npc" | "cat" | "seat" | "bed" | "stand" | "fish"; id: string; label: string; x: number; y: number };
+export type Target = { kind: "npc" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc"; id: string; label: string; x: number; y: number };
 
 const SEATS = new Set(["bench", "teaOut", "teaIn", "lok", "home"]);
 
@@ -178,6 +179,7 @@ export function findTarget(w: World): Target | null {
     else if (SEATS.has(s.t) && !w.spots[id]) offer({ kind: "seat", id, label: "Otur", x: s.x, y: s.y }, d + 0.1, 1.2);
     else if (s.t === "fish" && !w.spots[id]) offer({ kind: "fish", id, label: p.fish >= BUCKET ? "Kova dolu · önce balıkları sat" : "Olta at", x: s.x, y: s.y }, d + 0.25, 1.1);
   }
+  for (const s of SERVICES) offer({ kind: "svc", id: s.id, label: s.label, x: s.x, y: s.y }, Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2) + 0.2, 1.2);
   return best;
 }
 
@@ -203,6 +205,7 @@ export function interact(w: World): boolean {
     }
     return best ? talkStart(w, best) : false;
   }
+  if (t.kind === "svc") return false; // a counter: the interface opens its panel, the world does not change
   if (t.kind === "npc") return talkStart(w, t.id);
   if (t.kind === "cat") return pet(w, w.cats.find((c) => c.id === t.id)!);
   if (t.kind === "stand") {
@@ -423,7 +426,7 @@ export function talkChoose(w: World, optId: string): boolean {
   } else if (optId === "give") {
     const e = p.errand!,
       from = w.npcs.find((x) => x.id === e.from)!;
-    p.money += e.pay;
+    p.money = r2(p.money + earn(w, e.pay));
     p.errand = null;
     p.done.errand = (p.done.errand ?? 0) + 1;
     bump(p, "itibar", 1.5);
@@ -435,7 +438,7 @@ export function talkChoose(w: World, optId: string): boolean {
     say(w, m, `${p.name}, ${from.title} adına ${dative(n.title)} ${e.what} ulaştırdı.`);
   } else if (optId === "sell") {
     const pay = p.fish * FISH_PRICE;
-    p.money += pay;
+    p.money = r2(p.money + earn(w, pay));
     p.done.fishSold = (p.done.fishSold ?? 0) + p.fish;
     p.fish = 0;
     rel(2);

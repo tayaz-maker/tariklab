@@ -202,6 +202,27 @@ try {
   assert.equal(await se(page, () => window.__se.world().player.seat), null, "E reels the line back in");
   report.checks.fish = await se(page, () => window.__se.world().player.fish);
 
+  // ---- the cash machine on the quay: pay in, see it in the account, take it out again ------------
+  for (const [x, y] of [[30.5, 25.4], [30.4, 25.6], [30.7, 25.5]]) {
+    await go(page, x, y);
+    if ((await se(page, () => window.__se.target()))?.id === "atm") break;
+  }
+  assert.equal((await se(page, () => window.__se.target()))?.id, "atm", "the cash machine is offered when standing at it");
+  await page.keyboard.press("KeyE");
+  await page.waitForSelector("#svc-amount");
+  const pocket = (await state(page)).money;
+  await page.fill("#svc-amount", "20");
+  await page.click('#panel [data-svc="yatir"]');
+  assert.equal(await se(page, () => window.__se.world().player.fin.bank), 20, "twenty lira reached the account");
+  assert.equal((await state(page)).money, pocket - 20);
+  await page.fill("#svc-amount", "7,50");
+  await page.click('#panel [data-svc="cek"]');
+  assert.equal(await se(page, () => window.__se.world().player.fin.bank), 12.5, "an amount typed with a comma is understood");
+  await page.screenshot({ path: join(out, "atm.png") });
+  await page.click('#panel [data-a="close"]');
+  await page.waitForSelector("#panel", { state: "hidden" });
+  report.checks.atm = true;
+
   // ---- ten conversations --------------------------------------------------------------------
   await go(page, 20.5, 16.5);
   await se(page, () => window.__se.speed(2));

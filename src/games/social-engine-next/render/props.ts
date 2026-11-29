@@ -290,6 +290,18 @@ export function drawProp(c: Ctx, p: Prop, t: number, lit: number): void {
       c.textAlign = "center";
       c.fillText("JETON", px(x + 0.5, y + 0.92), py(x + 0.5, y + 0.92, 12) + 2.4);
       return;
+    case "atm":
+      // a free-standing cash machine booth, the kind every İstanbul square has
+      box(c, x + 0.16, y + 0.2, x + 0.84, y + 0.8, 0, 44, "#e9edf2");
+      box(c, x + 0.12, y + 0.16, x + 0.88, y + 0.84, 44, 50, "#1f4f8f");
+      poly3(c, [x + 0.28, y + 0.8, 22, x + 0.72, y + 0.8, 22, x + 0.72, y + 0.8, 36, x + 0.28, y + 0.8, 36], lit > 0.2 ? "#bfe9ff" : "#7fb6d9", "#12325c", 1);
+      poly3(c, [x + 0.3, y + 0.8, 12, x + 0.7, y + 0.8, 12, x + 0.7, y + 0.8, 19, x + 0.3, y + 0.8, 19], "#aab2bd", "#5b6470", 0.8);
+      rrect(c, px(x + 0.5, y + 0.84) - 11, py(x + 0.5, y + 0.84, 47) - 3.2, 22, 6.4, 1, "#1f4f8f");
+      c.fillStyle = "#ffffff";
+      c.font = '700 5px "Trebuchet MS",sans-serif';
+      c.textAlign = "center";
+      c.fillText("ATM", px(x + 0.5, y + 0.84), py(x + 0.5, y + 0.84, 47) + 1.9);
+      return;
     case "barrier": {
       for (const u of [0.12, 0.88]) box(c, x + u - 0.04, y + 0.46, x + u + 0.04, y + 0.54, 0, 20, "#d8d8d2");
       for (let i = 0; i < 6; i++) poly3(c, [x + 0.06 + i * 0.148, y + 0.5, 11, x + 0.06 + (i + 1) * 0.148, y + 0.5, 11, x + 0.06 + (i + 1) * 0.148, y + 0.5, 19, x + 0.06 + i * 0.148, y + 0.5, 19], i % 2 ? "#f4f1ea" : "#d2452c");

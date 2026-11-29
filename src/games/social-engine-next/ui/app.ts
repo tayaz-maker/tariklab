@@ -2,6 +2,8 @@ import type { Look, World } from "../core/types.ts";
 import { DAY, DAY_NAMES, TPM, clockText, dateOf, dateText, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
+import { serviceAct, serviceView } from "../sim/services.ts";
+import { netWorth } from "../sim/finance.ts";
 import { BUILDINGS, PROPS, T, W, H, areaName, isOpen, tileAt, venueAt } from "../world/map.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
@@ -229,6 +231,9 @@ function hud(w: World, now: number): void {
   }
   const bag: string[] = [];
   if (p.fish) bag.push(`Kovada <b>${p.fish} balık</b>`);
+  if (p.fin.bank) bag.push(`Bankada <b>${tl(p.fin.bank)}</b>`);
+  if (p.fin.icra) bag.push(`<span class="warn">İcra borcu ${tl(p.fin.icra.debt)}</span>`);
+  else if (p.fin.loan) bag.push(`Kredi taksiti ${dateText(p.fin.loan.nextDue, false)} · ${tl(p.fin.loan.instalment)}`);
   if (p.rent.owed) bag.push(`<span class="warn">Kira borcu ${tl(p.rent.owed)}</span>`);
   else if (p.rent.due - m <= DAY) bag.push(`Kira günü ${p.rent.due - m <= DAY - todOf(m) ? "bu akşam" : "yarın akşam"} · ${tl(RENT)}`);
   $("bag").hidden = !bag.length;
@@ -380,6 +385,16 @@ function closePanel(): void {
   $("panel").innerHTML = "";
 }
 
+/** The counter the player is standing at, what the clerk last said and what is typed in the amount box. */
+const svc = { id: "", msg: "", amount: "" };
+function openService(id: string, msg = ""): void {
+  svc.id = id;
+  svc.msg = msg;
+  openPanel("svc");
+}
+/** "1.250,50", "1250.5" and "1250,5" all mean the same amount. */
+const parseAmount = (text: string): number => Number(text.includes(",") ? text.replace(/\./g, "").replace(",", ".") : text);
+
 function openPanel(name: string, tab = "goals"): void {
   if (!world) return;
   const w = world;
@@ -396,6 +411,19 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Bugün</h3><p>Kapıdan çık, üç komşuyla tanış, bir çay iç, karnını doyur; akşam olunca evine dön.</p>
       <h3>Bu ay</h3><p>Cebinde ${tl(w.player.money)} var; 1 Mayıs akşamı ${tl(RENT)} kira ödeyeceksin. Asgari ücret ayda net ₺1.404. Esnafa iş sor, rıhtımda balık tut, mahalleliyle ahbap ol.</p>
       <div class="menu"><button class="primary" data-a="close">Kapıyı aç</button><button data-a="help">Nasıl oynanır</button></div></div>`;
+  } else if (name === "svc") {
+    const v = serviceView(w, svc.id);
+    const needs = v.groups.some((g) => g.actions.some((a) => a.amount));
+    const table = (rows: [string, string][]) => (rows.length ? `<div class="rows">${rows.map(([k, val]) => `<div><span>${esc(k)}</span><b>${esc(val)}</b></div>`).join("")}</div>` : "");
+    el.innerHTML = `<div class="sheet card svc"><h2>${esc(v.title)}</h2><p>${esc(v.sub)}</p>
+      ${svc.msg ? `<p class="said" role="status">${esc(svc.msg)}</p>` : ""}
+      ${table(v.lines)}
+      ${v.closed ? `<p class="shut">${esc(v.closed)}</p>` : ""}
+      ${needs ? `<label class="field amount">Tutar ya da miktar<input id="svc-amount" inputmode="decimal" autocomplete="off" placeholder="örn. 250" value="${esc(svc.amount)}" /></label>` : ""}
+      ${v.groups.map((g) => `<h3>${esc(g.title)}</h3>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}>${esc(a.label)}${a.amount ? ` <small>${esc(a.amount)}</small>` : ""}${a.off ? ` <small>· ${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}
+      <div class="menu foot">${svc.id === "banka" || svc.id === "kuyumcu" ? `<button data-svc="go:pasaj">← Pasaj</button>` : ""}<button class="primary" data-a="close">Çık</button></div></div>`;
+    if (needs) $<HTMLInputElement>("svc-amount").focus();
+    return;
   } else if (name === "pause") {
     el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
       <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="help">Nasıl oynanır</button><button data-a="quit">Ana menü</button></div></div>`;
@@ -424,7 +452,7 @@ function openPanel(name: string, tab = "goals"): void {
       m0 = minuteOf(w);
     const goals = OBJECTIVES.map(([, done, text, group], i) => `${i === 0 || OBJECTIVES[i - 1][3] !== group ? `<h3>${group}</h3>` : ""}<div class="check ${done(w) ? "done" : ""}"><i></i><span>${esc(text(w))}</span></div>`).join("");
     const left = p.rent.due - m0;
-    const purse = `<h3>Geçim</h3><div class="times"><span>Cüzdan ${tl(p.money)}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${p.done.errand ?? 0}</span><span>${p.rent.owed ? `Kira borcu ${tl(p.rent.owed)}` : `Kira gününe ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat`}</span></div>`;
+    const purse = `<h3>Geçim</h3><div class="times"><span>Cüzdan ${tl(p.money)}</span><span>Banka ${tl(p.fin.bank)}</span><span>Net varlık ${tl(netWorth(w))}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${p.done.errand ?? 0}</span><span>${p.rent.owed ? `Kira borcu ${tl(p.rent.owed)}` : `Kira gününe ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat`}</span></div>`;
     const people = w.npcs
       .filter((n) => p.met[n.id])
       .sort((a, b) => (b.rel.player ?? 0) - (a.rel.player ?? 0))
@@ -450,7 +478,20 @@ $("panel").addEventListener("click", (e) => {
   if (a === "close") closePanel();
   else if (a === "quit") toTitle();
   else if (a) openPanel(a);
-  else if (b.dataset.tab) openPanel("journal", b.dataset.tab);
+  else if (b.dataset.svc) {
+    const id = b.dataset.svc,
+      box = document.getElementById("svc-amount") as HTMLInputElement | null,
+      money = world.player.money;
+    svc.amount = box?.value ?? "";
+    if (id.startsWith("go:")) openService(id.slice(3));
+    else {
+      const said = serviceAct(world, svc.id, id, parseAmount(svc.amount));
+      const now = performance.now(),
+        diff = world.player.money - money;
+      if (diff) floats.push({ text: `${diff > 0 ? "+" : "−"}${tl(Math.abs(diff))}`, x: world.player.x, y: world.player.y, born: now, col: diff > 0 ? "#9be7a8" : "#ffd27a" });
+      openService(svc.id, said);
+    }
+  } else if (b.dataset.tab) openPanel("journal", b.dataset.tab);
   else if (b.dataset.save) {
     writeSlot(store, b.dataset.save, world, minuteOf(world), Date.now());
     openPanel("saves");
@@ -596,7 +637,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (panel) {
-    if (e.code === "KeyJ" || e.code === "Tab") {
+    if (panel !== "svc" && (e.code === "KeyJ" || e.code === "Tab")) {
       e.preventDefault();
       closePanel();
     }
@@ -611,7 +652,9 @@ document.addEventListener("keydown", (e) => {
   if (e.repeat) return;
   if (e.code === "KeyE" || e.code === "Enter") {
     e.preventDefault();
-    interact(w);
+    const t = findTarget(w);
+    if (t?.kind === "svc") openService(t.id);
+    else interact(w);
     return;
   }
   if (e.code === "KeyJ" || e.code === "Tab") {
