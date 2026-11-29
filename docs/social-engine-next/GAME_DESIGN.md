@@ -78,6 +78,29 @@ Almanya'dan dönen, dükkânı batmış esnaf, istifa etmiş memur), **inanç** 
   14 günde kapanmazsa eve haciz gelir, eşya gider ve kazancın dörtte biri kesilir. Borç kapanınca
   dosya kapanır, sicil yavaş yavaş düzelir.
 
+## Gece hayatı ve yetişkin içerik
+Oyun yetişkinler içindir; oyuncu iyi de olabilir kötü de. Hiçbir şey ders vermez, her şeyin
+bedeli oyunun içindedir. Bütün karakterler yetişkindir; cinsellik sahne olarak gösterilmez.
+- **Tekel Bayii** (pasaj, 06:00–22:00; gece içki satışı yok): bira, şarap, rakı, sigara.
+  İçki sarhoş eder (bacaklar yavaşlar), ertesi sabah akşamdan kalma bırakır.
+- **Ganyan Bayii** (pasaj, 11:00–18:00): günde altı koşu, kurgusal atlar; oynanan her liranın
+  28 kuruşu kesilir. Koşu saatinde sonuç gelir.
+- **Keten Sokak arka kapısı** (21:00–04:00, tabelasız):
+  - *Arka oda*: tek sıfırlı rulet, blackjack (krupiye 17'de durur, blackjack 3:2), dört kişilik
+    beşli kapalı poker (kasa yüzde 5 keser). Baskın yenir, ceza yazılır.
+  - *Torbacı* (her gece yoktur): esrar, amfetamin, kokain, eroin. Her birinin etkisi, süresi,
+    inişi, bağımlılığı ve krizi ayrıdır; üst üste ya da zayıf bedenle kullanmak aşırı doza,
+    hastaneye ya da ölüme götürür. Ölüm oyunu bitirir.
+  - *Tezgâh altı*: sustalı, kaçak tabanca.
+  - *Gece*: üç adres, üç fiyat (pavyon arkası ₺150, randevu dairesi ₺400, lüks otel süiti
+    ₺1.200). Fiyatı yer belirler; yer ucuzladıkça soyulma, baskın ve hastalık ihtimali artar.
+- **Kanun**: gece bekçisi yakındayken üstünde yasak bir şey taşıyan aranabilir. Yakalanınca mala
+  el konur, sabıka yazılır: ilk seferde nezaret ve bir yıl denetimli serbestlik, tekrarında bir
+  hafta, ruhsatsız silahta beş gün. **Ruhsat**: Avcı Kemal'den dosya verilir (21 yaş, temiz
+  sabıka, sağlık, ₺1.350 harç); bürokratik gücü olan daha az bekler.
+- **Derman Eczanesi**: tedavi ve korunma.
+- **C** tuşu: üstündekiler ve bedenin hâli (alışkanlıklar, kriz).
+
 ## Zaman
 1 oyun dakikası = 1 gerçek saniye. Gün 07:00'de başlar. Gece-gündüz ışığı, güneş gölgeleri,
 hava (açık, bulutlu, yağmur) ve vapur tarifesi saate bağlıdır.

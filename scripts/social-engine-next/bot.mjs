@@ -223,6 +223,32 @@ try {
   await page.waitForSelector("#panel", { state: "hidden" });
   report.checks.atm = true;
 
+  // ---- the arcade: every counter opens, the off-licence sells, the pocket shows it ---------------
+  await se(page, () => window.__se.skipTo(12 * 60));
+  for (const [x, y] of [[17.5, 9.6], [17.3, 9.7], [17.7, 9.6]]) {
+    await go(page, x, y);
+    if ((await se(page, () => window.__se.target()))?.id === "pasaj") break;
+  }
+  assert.equal((await se(page, () => window.__se.target()))?.id, "pasaj", "the arcade door is offered");
+  await page.keyboard.press("KeyE");
+  for (const id of ["kuyumcu", "ganyan", "banka", "av", "tekel"]) {
+    await page.click(`#panel [data-svc="go:${id}"]`);
+    assert.ok((await page.textContent("#panel h2")).length > 3, `${id} has a counter`);
+    if (id !== "tekel") await page.click('#panel [data-svc="go:pasaj"]');
+  }
+  const beforeBeer = (await state(page)).money;
+  await page.click('#panel [data-svc="buy:bira"]');
+  assert.equal((await state(page)).money, beforeBeer - 7.5, "a beer at its 2017 shelf price");
+  await page.click('#panel [data-a="close"]');
+  await page.keyboard.press("KeyC");
+  await page.waitForSelector('#panel [data-svc="use:bira"]');
+  await page.click('#panel [data-svc="use:bira"]');
+  assert.equal(await se(page, () => window.__se.world().player.body.alkol), 13);
+  await page.screenshot({ path: join(out, "pocket.png") });
+  await page.click('#panel [data-a="close"]');
+  await page.waitForSelector("#panel", { state: "hidden" });
+  report.checks.arcade = true;
+
   // ---- ten conversations --------------------------------------------------------------------
   await go(page, 20.5, 16.5);
   await se(page, () => window.__se.speed(2));
