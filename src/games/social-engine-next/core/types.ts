@@ -1,0 +1,149 @@
+// SOCIAL ENGINE (rebuild) — shared state types. The whole World must stay plain JSON:
+// it is what gets saved, replayed in tests and compared for determinism.
+
+export type Look = {
+  skin: number;
+  hair: number;
+  style: number;
+  top: number;
+  bottom: number;
+  build: number;
+  extra: number;
+};
+
+export type JobKind = "vendor" | "hidden" | "route" | "waiter" | "busk" | "commute";
+
+export type Job = {
+  kind: JobKind;
+  label: string;
+  /** Minute of day the shift starts (for commuters: the ferry they catch). */
+  start: number;
+  end: number;
+  /** Bitmask, bit 0 = Monday … bit 6 = Sunday. */
+  days: number;
+  spot?: string;
+  door?: [number, number];
+  place?: string;
+  route?: string;
+  /** Optional second shift on the same day, [start, end). */
+  alt?: [number, number];
+  /** What a vendor sells to the player, by item id. */
+  sells?: string[];
+};
+
+export type Act = {
+  type: string;
+  until: number;
+  spot?: string;
+  data?: number;
+};
+
+export type Npc = {
+  id: string;
+  name: string;
+  title: string;
+  age: number;
+  look: Look;
+  home: string;
+  job: Job | null;
+  wake: number;
+  bed: number;
+  hobbies: string[];
+  social: number;
+  x: number;
+  y: number;
+  fx: number;
+  fy: number;
+  /** Building id while indoors out of sight, "away" while across the water. */
+  hidden: string | null;
+  path: number[];
+  pi: number;
+  speed: number;
+  ox: number;
+  oy: number;
+  act: Act;
+  goal: Act | null;
+  hunger: number;
+  money: number;
+  rel: Record<string, number>;
+  chatCd: number;
+  commuted: number;
+  wp: number;
+  meals: number;
+  mealDay: number;
+  mealMask: number;
+};
+
+export type Cat = {
+  id: string;
+  name: string;
+  coat: number;
+  hx: number;
+  hy: number;
+  x: number;
+  y: number;
+  fx: number;
+  path: number[];
+  pi: number;
+  act: string;
+  until: number;
+};
+
+export type Met = { n: number; day: number; facts: number; small: number; news: number };
+
+export type Player = {
+  name: string;
+  look: Look;
+  x: number;
+  y: number;
+  fx: number;
+  fy: number;
+  mx: number;
+  my: number;
+  run: boolean;
+  moving: boolean;
+  hunger: number;
+  energy: number;
+  money: number;
+  seat: string | null;
+  sleepUntil: number;
+  met: Record<string, Met>;
+  done: Record<string, number>;
+  pets: number;
+};
+
+export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };
+
+export type Feed = { m: number; text: string };
+
+export type ConvoOpt = { id: string; label: string };
+
+export type Convo = {
+  npc: string;
+  text: string;
+  opts: ConvoOpt[];
+  turns: number;
+  start: number;
+  hurry: boolean;
+};
+
+export type Weather = { kind: "clear" | "cloudy" | "rain"; from: number; to: number };
+
+export type World = {
+  v: number;
+  seed: number;
+  rng: number;
+  tick: number;
+  player: Player;
+  npcs: Npc[];
+  cats: Cat[];
+  /** spot id → occupant id */
+  spots: Record<string, string>;
+  chats: Chat[];
+  feed: Feed[];
+  weather: Weather;
+  convo: Convo | null;
+  tills: Record<string, number>;
+  feedUntil: number;
+  toast: { text: string; tick: number } | null;
+};
