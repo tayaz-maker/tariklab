@@ -90,7 +90,7 @@ export function buyStuff(w: World, id: string, shop: string): string {
 }
 
 /** Use one unit of something carried. Returns what happened, in the game's own words. */
-export function useStuff(w: World, id: string): string {
+export function consume(w: World, id: string): string {
   const p = w.player,
     s = STUFF[id],
     b = p.body,

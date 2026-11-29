@@ -4,7 +4,7 @@ import { DAY, dateText, dayOf, dowOf, hm, minuteOf, todOf, clockText } from "../
 import { num, r2, tl } from "../core/money.ts";
 import type { Action, Group, View } from "./finance.ts";
 import { bump } from "./stats.ts";
-import { STUFF, armed, bodyLine, bust, bustRoll, buyStuff, cure, has, hold, useStuff, withdrawal } from "./vice.ts";
+import { STUFF, armed, bodyLine, bustRoll, buyStuff, consume, cure, has, hold, withdrawal } from "./vice.ts";
 import { RACE_TIMES, ROULETTE, betHorse, blackjack, cardName, cardsText, handName, poker, racesOf, roulette } from "./gamble.ts";
 
 // The counters that are not banks: the off-licence, the tote, the gun shop, the pharmacy, and
@@ -86,7 +86,7 @@ export function nightAct(w: World, svc: string, id: string, amount: number): str
   const p = w.player,
     m = minuteOf(w);
   amount = Number.isFinite(amount) ? amount : 0;
-  if (svc === "canta") return id.startsWith("use:") ? useStuff(w, id.slice(4)) : "Kullanılacak bir şey seç.";
+  if (svc === "canta") return id.startsWith("use:") ? consume(w, id.slice(4)) : "Kullanılacak bir şey seç.";
   if (svc === "tekel") return tekelOpen(m) ? buyStuff(w, id.slice(4), "tekel") : "Saat 22:00'den sonra içki satışı yasak; bayi kapalı.";
   if (svc === "eczane") {
     if (!pharmacyOpen(m)) return "Eczane kapalı.";

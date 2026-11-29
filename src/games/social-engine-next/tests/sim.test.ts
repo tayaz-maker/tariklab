@@ -8,7 +8,7 @@ import { q25, r2, tl } from "../core/money.ts";
 import { STOCKS, createMarket, marketMinute, priceOf } from "../sim/market.ts";
 import { bankOpen, earn, exchangeOpen, financeAct, financeView, instalmentOf, jewellerOpen, loanLeft, loanLimit, netWorth } from "../sim/finance.ts";
 import { BUILDINGS, SERVICES, SPOTS, STROLL, ROUTES, isOpen, venueAt, roomAt } from "../world/map.ts";
-import { STUFF, armed, bodyLine, bust, carriesIllegal, drunkWord, useStuff, withdrawal } from "../sim/vice.ts";
+import { STUFF, armed, bodyLine, bust, carriesIllegal, drunkWord, consume, withdrawal } from "../sim/vice.ts";
 import { ROULETTE, blackjack, gambleMinute, handValue, poker, pokerRank, racesOf, roulette } from "../sim/gamble.ts";
 import { NIGHTS, backDoorOpen, dealerIn, nightAct, nightView, tekelOpen } from "../sim/night.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
@@ -653,10 +653,10 @@ test("drink and drugs give what they give and take what they take", () => {
   assert.equal(p.inv.raki, 5);
   assert.equal(p.money, 4200 - STUFF.raki.price);
   const mood = p.stats.moral;
-  useStuff(w, "raki");
+  consume(w, "raki");
   assert.equal(p.body.alkol, 19);
   assert.ok(p.stats.moral > mood);
-  for (let i = 0; i < 3; i++) useStuff(w, "raki");
+  for (let i = 0; i < 3; i++) consume(w, "raki");
   assert.equal(drunkWord(p.body.alkol), "zil zurna");
   assert.match(bodyLine(p, minuteOf(w)), /zil zurna/);
   // drunk legs cover less ground
@@ -679,7 +679,7 @@ test("drink and drugs give what they give and take what they take", () => {
   p.inv = { eroin: 2 };
   p.stats.saglik = 90;
   const before = p.stats.moral;
-  let msg = useStuff(w, "eroin");
+  const msg = consume(w, "eroin");
   if (!p.held) {
     assert.ok(p.stats.moral > before + 10, msg);
     assert.match(bodyLine(p, minuteOf(w)), /pamuk/);
@@ -704,7 +704,7 @@ test("drink and drugs give what they give and take what they take", () => {
   o.player.stats.saglik = 30;
   o.player.inv = { eroin: 400 };
   let uses = 0;
-  while (!o.player.held && !o.over && uses++ < 400) useStuff(o, "eroin");
+  while (!o.player.held && !o.over && uses++ < 400) consume(o, "eroin");
   assert.ok(o.player.held === "hastane" || o.over, `after ${uses} uses`);
   if (o.over) {
     const tick = o.tick;
@@ -722,7 +722,7 @@ test("drink and drugs give what they give and take what they take", () => {
   const s2 = createWorld(33);
   setClock(s2, 0, hm(23));
   s2.player.inv = { amfetamin: 1 };
-  useStuff(s2, "amfetamin");
+  consume(s2, "amfetamin");
   if (!s2.player.held) {
     Object.assign(s2.player, { x: 9.5, y: 4.2 });
     s2.npcs = [];
