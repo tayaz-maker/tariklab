@@ -114,10 +114,14 @@ try {
     });
   await page.waitForFunction(() => window.__se.world().npcs.some((x) => x.act.type === "work" && x.act.spot === "w.cay" && !x.hidden && x.pi >= x.path.length), null, { timeout: 60000 });
   const vendor = await teaMan();
-  // stand at the counter until the prompt is for the tea man himself, not a customer nearby
-  for (const [x, y] of [[4.4, 15.5], [4.3, 15.8], [4.3, 15.3], [4.5, 15.6]]) {
-    await go(page, x, y);
-    if ((await se(page, () => window.__se.target()))?.id === vendor) break;
+  // stand at the counter until the prompt is for the tea man himself and not a customer at the
+  // next table: closest to him first, and round again if someone is in the way for a moment
+  counter: for (let round = 0; round < 8; round++) {
+    for (const [x, y] of [[4.1, 15.9], [4.1, 15.6], [4.2, 16.2], [4.4, 15.5]]) {
+      await go(page, x, y);
+      if ((await se(page, () => window.__se.target()))?.id === vendor) break counter;
+    }
+    await page.waitForTimeout(800);
   }
   assert.equal((await se(page, () => window.__se.target()))?.id, vendor, "the tea man is in reach at his counter");
   const before = (await state(page)).money;
