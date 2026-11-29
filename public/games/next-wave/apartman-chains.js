@@ -1262,10 +1262,46 @@ export const CHAINS = [
   },
 ];
 
+// Weekly common costs: stair lighting, cleaning, the caretaker and small
+// repairs. Without them dues were pure income and the cash box only ever grew,
+// so a careful board sat on six-figure savings and money stopped being a
+// decision. A worn building costs more to keep running.
+export function apartmanOperatingCost(s) {
+  const load = s.site?.serviceLoad || 1;
+  const dues = s.finance?.dues || 0;
+  const condition = s.building?.condition ?? 60;
+  const base = Math.round(dues * load * (0.4 + 0.09 * (load - 1)));
+  const wear = condition < 50 ? Math.round(dues * load * ((50 - condition) / 100) * 0.5) : 0;
+  return { base, wear, total: base + wear };
+}
+
+function settleApartmanLedger(s) {
+  if (!s.finance) return;
+  // First sight of a state (new game or an older save): start counting from
+  // here instead of charging for weeks that were already played.
+  if (typeof s.flags.ledgerWeek !== "number") { s.flags.ledgerWeek = s.week; return; }
+  if (s.week <= s.flags.ledgerWeek) return;
+  s.flags.ledgerWeek = s.week;
+  const cost = apartmanOperatingCost(s);
+  s.finance.cash -= cost.total;
+  s.flags.lastLedger = { week: s.week, ...cost };
+  if (s.finance.cash >= 0) {
+    for (const i of s.issues || []) if (i.type === "fatura" && i.status === "acik") i.status = "kapali";
+  } else {
+    // Unpaid shared bills land on every door: trust slips each week the box
+    // stays empty, and the overdue notice goes on the desk once.
+    for (const r of s.residents || []) r.trust = Math.max(0, (r.trust || 0) - 2);
+    if (!(s.issues || []).some((i) => i.status === "acik" && i.type === "fatura")) {
+      s.issues.push({ id: `fatura-${s.week}`, type: "fatura", title: "Ortak giderler ödenemedi: elektrik ve temizlik faturası gecikti", status: "acik", severity: 3 });
+    }
+  }
+}
+
 export function tickApartmanChains(s) {
   const D = globalThis.TarikLabDepth;
   if (!D || s.runSummary) return;
   s.flags = s.flags || {};
+  settleApartmanLedger(s);
   s.flags.chains = s.flags.chains || {};
   s.flags.chainFlags = s.flags.chainFlags || {};
   if (s.activeEvent && !s.activeEvent.resolved) return;

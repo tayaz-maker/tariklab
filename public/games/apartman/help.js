@@ -21,6 +21,10 @@ export const HELP_SECTIONS = [
         "Top panel: cash, dues and building condition — the result of your weekly decisions.",
       ],
       [
+        "Haftalık gider: merdiven ışığı, temizlik, kapıcı ve küçük onarımlar her hafta kasadan düşer. Bina yıprandıkça bu gider artar; kasa eksiye düşerse fatura gecikir ve sakinlerin güveni her hafta azalır.",
+        "Weekly costs: stair lights, cleaning, the caretaker and small repairs come out of the cash box every week. They rise as the building wears; if the box goes negative, bills fall overdue and residents lose trust each week.",
+      ],
+      [
         "Mesele listesi: o hafta ilgilenebileceğin konular. Birini seçersin.",
         "Issue list: what you can deal with this week. You pick one.",
       ],

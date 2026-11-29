@@ -335,7 +335,7 @@ function applyApartmanProposal(s, proposal, meetingType) {
   const financeOnce = s.flags.financeWeek !== s.week;
   if (vote.accepted) {
     if (financeOnce) {
-      s.finance.cash -= proposal.cash || 0;
+      s.finance.cash -= apartmanProposalCost(s, proposal);
       s.flags.financeWeek = s.week;
     }
     s.building.condition = clamp(s.building.condition + (proposal.condition || 0));
@@ -391,13 +391,22 @@ function applyApartmanProposal(s, proposal, meetingType) {
   return vote;
 }
 
+// Work on a ten-block site costs more than on a two-block building. Proposal
+// prices in the data are for the smallest site; without this a large site's
+// dues dwarfed every repair bill and the cash box only ever grew.
+export function apartmanProposalCost(s, proposal) {
+  return Math.round((proposal?.cash || 0) * (s.site?.serviceLoad || 1));
+}
+
 export function apartmanForecast(s, proposal) {
   ensureApartmanState(s);
-  const cashAfter = s.finance.cash - (proposal.cash || 0);
-  const financeRisk = cashAfter < 1500 ? 82 : cashAfter < 5000 ? 52 : proposal.id === "raise-dues" ? 38 : 22;
+  const load = s.site?.serviceLoad || 1;
+  const cost = apartmanProposalCost(s, proposal);
+  const cashAfter = s.finance.cash - cost;
+  const financeRisk = cashAfter < 1500 * load ? 82 : cashAfter < 5000 * load ? 52 : proposal.id === "raise-dues" ? 38 : 22;
   const socialRisk = proposal.id === "raise-dues" ? 78 : proposal.id === "cheap-patch" ? 58 : proposal.id === "wait" ? 46 : 28;
   const longRisk = proposal.id === "wait" ? 76 : proposal.id === "cheap-patch" ? 72 : proposal.id === "raise-dues" ? 55 : 24;
-  return { financeRisk, socialRisk, longRisk, bands: [financeRisk, socialRisk, longRisk].map(globalThis.TarikLabDepth.riskBand) };
+  return { cost, financeRisk, socialRisk, longRisk, bands: [financeRisk, socialRisk, longRisk].map(globalThis.TarikLabDepth.riskBand) };
 }
 
 function tickApartman(s) {

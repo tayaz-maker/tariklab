@@ -122,7 +122,9 @@ test("frozen baseline: historical-start-agnostic content and simulation sources 
   // Authorized Phase 0 gameplay package; all unrelated files retain their bytes.
   // Astra TC-2: authorized final-dossier read model and terminal snapshot handoff only.
   // Astra TC-1: compose the child-care payoff with the accepted TC-2 sources.
-  assert.equal(hash.digest("hex"), "e73b39d6afeb31b65b583ad96522e3b9cc6965ea8e6502d531c9623d48e3921b");
+  // 2026-11-29 authorized Apartman economy pass: proposal prices scale with
+  // site size (next-wave.js apartmanProposalCost). Other engines unchanged.
+  assert.equal(hash.digest("hex"), "9f17bc560f799fdf79ab7483e1088aef2bbf0c1d88f63496693bc64e9d4d0fb3");
 });
 test("accepted content counts remain intact", () => {
   assert.equal(JOBS.length, 58);
