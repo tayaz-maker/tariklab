@@ -14,6 +14,13 @@ export const pick = (tr, en) => (getLang() === "en" ? PL.get(tr) ?? plOf(en) : t
 const plOf = (en) => (reader() === "pl" ? PL_EN.get(en) ?? en : en);
 
 const EN = new Map(Object.entries({
+  "Komşu hanedanlar sana karşı birleşti": "Neighbouring dynasties have allied against you",
+  "Gücün göze battı. Rakipler kendi aralarındaki kavgayı bıraktı ve seferlerini senin yurtlarına çeviriyor. Surları güçlendir, ateşkes ya da bağlılıkla ittifakı böl.": "Your power has drawn attention. The rivals have stopped fighting each other and are turning their campaigns on your towns. Strengthen the walls, and split the alliance with truces or vassalage.",
+  "Sana karşı kurulan ittifak dağıldı": "The alliance against you has broken up",
+  "Rakipler yeniden kendi çıkarlarının peşine düştü.": "The rivals are back to chasing their own interests.",
+  "Sana karşı ittifak kuruldu": "An alliance formed against you",
+  "İttifak dağıldı": "The alliance broke up",
+  "Rakipler birbiriyle savaşmayı bıraktı, seferlerini senin yurtlarına çeviriyor. Ateşkes ve bağlılık ittifakı böler; önderliğin azalırsa dağılır.": "The rivals have stopped fighting each other and are turning on your towns. Truces and vassalage split the alliance; it breaks up if your lead shrinks.",
   "Hanedan hafızası": "Dynasty chronicle",
   "Bu eski kayıtta önceki olayların tarihleri bulunmuyor.": "This older save has no dates for past events.",
   "Merkezi taşı · 15 nüfuz": "Relocate centre · 15 influence",
@@ -131,6 +138,10 @@ const EN = new Map(Object.entries({
 
 // Polish interface labels keyed by the Turkish source; used only for PL readers.
 const PL_SOURCE = {
+  "Komşu hanedanlar sana karşı birleşti": "Sąsiednie dynastie sprzymierzyły się przeciwko tobie",
+  "Sana karşı kurulan ittifak dağıldı": "Sojusz przeciwko tobie się rozpadł",
+  "Sana karşı ittifak kuruldu": "Powstał sojusz przeciwko tobie",
+  "İttifak dağıldı": "Sojusz się rozpadł",
   "ERZAK": "ŻYWNOŚĆ", "KERESTE": "DREWNO", "TAŞ": "KAMIEŃ", "DEMİR": "ŻELAZO", "NÜFUZ": "WPŁYWY",
   "Hedefler →": "Cele →",
   "TOPRAK · YOL · HANEDAN": "ZIEMIA · DROGA · DYNASTIA",
@@ -174,6 +185,7 @@ const rules = [
   [/^Seviye (\d+)$/, "Level $1"],
   [/^Kaydedildi /, "Saved "],
   [/^Bölge (\d+)$/, "Region $1"],
+  [/^Sana karşı ittifak: (\d+) hanedan$/, "Alliance against you: $1 dynasties"],
 ];
 
 export function translate(value) {

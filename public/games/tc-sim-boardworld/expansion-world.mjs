@@ -239,6 +239,11 @@ export function adaptWorldActions(s, actions) {
   return actions.filter(({ id }) =>
     /^(district:|underworld:|story:|world:|family:|economy:|institution:|business:|event:|wait:|deposit:|withdraw:|repay:|finance:|arrears:pay$|household:collect:|calendar:(cancel|decline|repeat-stop):)/.test(id) ||
     (s.expansion.lifePath && /^(?:practice:(?:knowledge|craft|communication)|snack)$/.test(id)) ||
+    // Looking after yourself does not depend on the city: outside the three
+    // original districts a player had no way to exercise, buy a care pack or
+    // use one, nor take a short rest, so health could only fall in Ankara and
+    // İzmir.
+    /^(?:rest|exercise|medicine|buy:(?:medicine|snack))$/.test(id) ||
     (s.expansion.economy.home && /^(?:sleep$|cook$|buy:groceries$|household:(?:buy:|maintain$)|flow:(?:care$|payments:))/.test(id)),
   );
 }
