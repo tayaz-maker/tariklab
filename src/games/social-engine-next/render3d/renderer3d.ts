@@ -108,7 +108,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     const sunP = (tod - 360) / 825,
       up = sunP > 0 && sunP < 1 ? clamp01(Math.sin(Math.PI * sunP) * 7) : 0,
       warm = Math.max(0, 1 - Math.abs(tod - 1140) / 120, 1 - Math.abs(tod - 405) / 75) * (raining ? 0 : cloudy ? 0.5 : 1),
-      weatherK = raining ? 0.16 : cloudy ? 0.66 : 1;
+      weatherK = raining ? 0.3 : cloudy ? 0.66 : 1;
     let sunDir: number[], sunCol: number[];
     if (up > 0.02) {
       const az = (-25 + 140 * sunP) * (Math.PI / 180),
@@ -124,7 +124,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     let sky = mix3([0.04, 0.055, 0.13], [0.34, 0.43, 0.6], dayK),
       fog = mix3([0.035, 0.05, 0.11], [0.7, 0.79, 0.87], dayK);
     if (cloudy) {
-      sky = sky.map((v) => v * (raining ? 0.95 : 1.1));
+      sky = sky.map((v) => v * (raining ? 1.45 : 1.15));
       fog = mix3(fog, [0.6 * dayK + 0.03, 0.63 * dayK + 0.04, 0.68 * dayK + 0.08], raining ? 0.8 : 0.4);
     }
     sky = mix3(sky, [0.62, 0.42, 0.42], warm * 0.35);
