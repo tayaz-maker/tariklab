@@ -1,0 +1,47 @@
+import type { World } from "../core/types.ts";
+import { TPM, minuteOf, todOf, dayOf, hm } from "../core/time.ts";
+import { rnd, rint } from "../core/rng.ts";
+import { chatMinute, isRaining, npcMinute, npcTick, say } from "./npc.ts";
+import { ferryMinute } from "./ferry.ts";
+import { playerMinute, playerTick } from "./player.ts";
+import { catMinute, catTick } from "./cats.ts";
+
+export function rollWeather(w: World, m: number): void {
+  const r = rnd(w),
+    day = dayOf(m) * 1440;
+  if (r < 0.58) w.weather = { kind: "clear", from: 0, to: 0 };
+  else if (r < 0.82) w.weather = { kind: "cloudy", from: 0, to: 0 };
+  else {
+    const from = day + hm(rint(w, 8, 17), rint(w, 0, 59));
+    w.weather = { kind: "rain", from, to: from + rint(w, 80, 220) };
+  }
+}
+
+/** Advance the world by one tick (0.1 s at 1× speed, six seconds of game time). */
+export function step(w: World): void {
+  w.tick++;
+  const rain = w.weather.kind === "rain" && isRaining(w, minuteOf(w));
+  playerTick(w);
+  for (const n of w.npcs) npcTick(w, n, rain);
+  for (const c of w.cats) catTick(c);
+  if (w.tick % TPM) return;
+  const m = minuteOf(w),
+    tod = todOf(m);
+  if (tod === 0) {
+    rollWeather(w, m);
+    for (const n of w.npcs) n.money = Math.min(6000, n.money + 380 + rint(w, 0, 260)); // wages and pensions, abstracted for now
+  }
+  if (w.weather.kind === "rain") {
+    if (m === w.weather.from) say(w, m, "Yağmur başladı; meydan boşalıyor.");
+    if (m === w.weather.to) say(w, m, "Yağmur dindi.");
+  }
+  ferryMinute(w, m);
+  for (const n of w.npcs) npcMinute(w, n, m);
+  chatMinute(w, m);
+  w.cats.forEach((c, i) => catMinute(w, c, i, m));
+  playerMinute(w, m);
+}
+
+export function stepMany(w: World, ticks: number): void {
+  for (let i = 0; i < ticks; i++) step(w);
+}

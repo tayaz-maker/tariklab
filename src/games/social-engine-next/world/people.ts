@@ -1,0 +1,118 @@
+import type { Job, Look } from "../core/types.ts";
+import { hm } from "../core/time.ts";
+
+// The thirty residents of the İskele Meydanı slice. Everyone is an adult and fictional.
+// look = [skin, hair, style, top, bottom, build, extra]; extra bits: 1 moustache, 2 beard,
+// 4 glasses, 8 apron, 16 bag, 32 hi-vis vest, 64 cardigan, 128 peaked cap, 256 guitar, 512 long skirt.
+export type PersonDef = {
+  id: string;
+  name: string;
+  title: string;
+  age: number;
+  home: string;
+  look: Look;
+  wake: number;
+  bed: number;
+  social: number;
+  hobbies: string[];
+  job: Job | null;
+};
+
+const ALL = 127,
+  WEEK = 31,
+  SIX = 63;
+const L = (a: number[]): Look => ({ skin: a[0], hair: a[1], style: a[2], top: a[3], bottom: a[4], build: a[5], extra: a[6] });
+const vendor = (label: string, spot: string, s: number, e: number, days = ALL, sells?: string[], alt?: [number, number]): Job => ({
+  kind: "vendor", label, spot, start: s, end: e, days, sells, alt,
+});
+const hiddenJob = (label: string, door: [number, number], place: string, s: number, e: number, days = SIX): Job => ({
+  kind: "hidden", label, door, place, start: s, end: e, days,
+});
+const commute = (label: string, ferry: number, end: number): Job => ({ kind: "commute", label, start: ferry, end, days: WEEK });
+
+function P(
+  id: string, name: string, title: string, age: number, home: string, look: number[],
+  wake: number, bed: number, social: number, hobbies: string, job: Job | null,
+): PersonDef {
+  return { id, name, title, age, home, look: L(look), wake, bed, social, hobbies: hobbies.split(" "), job };
+}
+
+export const PEOPLE: PersonDef[] = [
+  P("riza", "Rıza Demirkol", "Rıza Usta", 58, "cay", [2, 5, 0, 12, 1, 2, 9], hm(6), hm(22, 30), 0.9, "bench stroll home fish",
+    vendor("çaycı", "w.cay", hm(7), hm(16), ALL, ["cay", "tost"])),
+  P("tuncay", "Tuncay Demirkol", "Tuncay", 24, "cay", [2, 0, 0, 3, 0, 0, 8], hm(9), hm(0, 30), 0.8, "stroll bench watch meet",
+    vendor("çaycı", "w.cay", hm(15), hm(23, 30), ALL, ["cay", "tost"])),
+  P("hatice", "Hatice Yalın", "Hatice Abla", 52, "bakkal", [1, 1, 3, 6, 5, 1, 8], hm(6, 15), hm(22, 30), 0.8, "tea bench stroll home cats",
+    vendor("bakkal", "w.bakkal", hm(7, 30), hm(15, 30), ALL, ["su", "sandvic", "meyve"])),
+  P("emre", "Emre Yalın", "Emre", 19, "bakkal", [1, 1, 5, 9, 0, 0, 8], hm(9, 30), hm(0, 45), 0.7, "watch meet stroll tea",
+    vendor("bakkal çırağı", "w.bakkal", hm(15), hm(23), ALL, ["su", "sandvic", "meyve"])),
+  P("zeki", "Zeki Aksoylu", "Zeki Usta", 47, "lokanta", [3, 0, 4, 13, 1, 2, 9], hm(8), hm(23, 30), 0.6, "tea bench home stroll",
+    vendor("aşçı", "w.lokanta", hm(10, 30), hm(22), ALL, ["yemek", "corba"])),
+  P("songul", "Songül Aksoylu", "Songül", 33, "lokanta", [2, 1, 8, 13, 0, 0, 8], hm(8, 30), hm(23, 15), 0.8, "bench stroll shop tea cats",
+    { kind: "waiter", label: "garson", start: hm(11), end: hm(19), days: ALL, place: "lokanta" }),
+  P("ferhat", "Ferhat Güneri", "Ferhat", 27, "lokanta", [3, 0, 0, 13, 0, 0, 8], hm(10), hm(0, 30), 0.7, "watch stroll meet fish",
+    { kind: "waiter", label: "garson", start: hm(15), end: hm(22, 30), days: ALL, place: "lokanta" }),
+  P("sami", "Sami Karayel", "Kaptan Sami", 61, "poyraz", [3, 5, 7, 2, 1, 2, 11], hm(5, 45), hm(22), 0.7, "tea fish bench home",
+    vendor("balıkçı", "w.balik", hm(8), hm(18, 30), ALL, ["balik"])),
+  P("tolga", "Tolga Erbil", "Tolga", 19, "eczane", [1, 2, 5, 10, 0, 0, 8], hm(9), hm(0, 15), 0.7, "watch meet stroll bench",
+    vendor("balıkçı çırağı", "w.balik2", hm(13), hm(18, 30), WEEK)),
+  P("ilyas", "İlyas Bozat", "İlyas", 38, "sahaf", [2, 0, 7, 11, 1, 1, 9], hm(5, 30), hm(21, 45), 0.9, "tea bench home stroll",
+    vendor("simitçi", "w.simit", hm(6, 30), hm(11), ALL, ["simit"], [hm(15, 30), hm(19, 30)])),
+  P("nurettin", "Nurettin Sarper", "Nurettin Bey", 66, "sahaf", [1, 6, 1, 5, 1, 0, 70], hm(7, 30), hm(23), 0.6, "tea bench home stroll",
+    vendor("sahaf", "w.sahaf", hm(10), hm(19), SIX)),
+  P("gulay", "Gülay Tanrıöver", "Gülay", 41, "fener", [2, 1, 8, 1, 0, 1, 128], hm(5, 45), hm(22, 15), 0.7, "tea shop bench home cats",
+    vendor("iskele görevlisi", "w.iskele", hm(6, 45), hm(15), ALL)),
+  P("mahmut", "Mahmut Çakır", "Mahmut", 45, "bakkal", [3, 0, 0, 8, 1, 1, 33], hm(5, 15), hm(21, 30), 0.6, "tea bench fish home",
+    { kind: "route", label: "temizlik işçisi", start: hm(6), end: hm(12, 30), days: SIX, route: "sweep" }),
+  P("cemal", "Cemal Uzunoğlu", "Bekçi Cemal", 50, "eczane", [2, 0, 0, 1, 0, 2, 129], hm(14), hm(7), 0.5, "tea bench stroll home",
+    { kind: "route", label: "bekçi", start: hm(22), end: hm(6), days: ALL, route: "patrol" }),
+  P("selin", "Selin Derman", "Selin Hanım", 36, "fener", [1, 3, 2, 0, 0, 0, 4], hm(7, 15), hm(23, 30), 0.6, "tea stroll bench shop cats",
+    hiddenJob("eczacı", [8, 11], "eczane", hm(9), hm(19))),
+  P("arif", "Arif Dikmen", "Arif Usta", 63, "fener", [1, 5, 1, 5, 1, 1, 69], hm(7), hm(22, 45), 0.7, "tea bench stroll home",
+    hiddenJob("terzi", [40, 9], "fener", hm(9, 30), hm(18, 30))),
+  P("hikmet", "Hikmet Tuzcu", "Hikmet Usta", 55, "poyraz", [2, 0, 4, 4, 1, 2, 9], hm(7, 30), hm(23), 0.7, "tea bench fish home",
+    hiddenJob("turşucu", [8, 22], "poyraz", hm(10), hm(20), ALL)),
+  P("ozan", "Ozan Kıvılcım", "Ozan", 26, "marti", [2, 1, 2, 7, 0, 0, 258], hm(10, 30), hm(1, 30), 0.9, "tea meet stroll bench cats",
+    { kind: "busk", label: "sokak müzisyeni", start: hm(17), end: hm(21, 30), days: ALL, spot: "w.busk" }),
+  P("aylin", "Aylin Serter", "Aylin", 31, "marti", [1, 2, 2, 4, 0, 0, 16], hm(6, 45), hm(23, 30), 0.7, "tea stroll bench watch shop",
+    commute("mimar", hm(8, 15), hm(18))),
+  P("burak", "Burak Öngören", "Burak", 29, "marti", [2, 1, 0, 9, 0, 1, 20], hm(7), hm(0, 15), 0.6, "watch tea stroll meet",
+    commute("yazılımcı", hm(8, 15), hm(18))),
+  P("meltem", "Meltem Aras", "Meltem Hoca", 44, "sahaf", [1, 3, 3, 6, 5, 0, 20], hm(6), hm(22, 30), 0.8, "tea bench shop stroll cats",
+    commute("öğretmen", hm(7, 30), hm(15, 30))),
+  P("okan", "Okan Bilgiç", "Okan Bey", 38, "sahaf", [2, 0, 1, 1, 1, 1, 16], hm(6, 50), hm(23, 15), 0.5, "tea bench watch home",
+    commute("bankacı", hm(8, 15), hm(18))),
+  P("elif", "Elif Sayar", "Elif", 22, "marti", [1, 1, 8, 10, 0, 0, 16], hm(7, 40), hm(0, 30), 0.9, "watch meet tea stroll cats",
+    commute("öğrenci", hm(9), hm(17))),
+  P("nazli", "Nazlı Ekinci", "Nazlı", 34, "marti", [2, 2, 3, 3, 0, 0, 16], hm(7, 30), hm(23, 30), 0.7, "cats tea bench stroll shop",
+    commute("veteriner", hm(9), hm(18, 30))),
+  P("yusuf", "Yusuf Dalgıç", "Yusuf Reis", 48, "fener", [4, 0, 7, 2, 1, 1, 3], hm(7), hm(22, 30), 0.8, "tea fish bench home",
+    vendor("kayıkçı", "w.kayik", hm(9), hm(17, 30), ALL)),
+  P("muzeyyen", "Müzeyyen Baysal", "Müzeyyen Teyze", 71, "bakkal", [1, 6, 6, 6, 5, 1, 576], hm(6, 30), hm(21, 45), 0.9, "cats bench shop tea home",
+    null),
+  P("halil", "Halil İnan", "Halil Amca", 74, "sahaf", [2, 6, 7, 5, 1, 1, 65], hm(5, 45), hm(21, 30), 0.8, "fish tea fish bench home",
+    null),
+  P("ismet", "İsmet Varol", "İsmet Bey", 68, "fener", [1, 5, 4, 1, 1, 2, 69], hm(7), hm(22, 30), 0.9, "tea tea bench stroll home",
+    null),
+  P("sukran", "Şükran Polater", "Şükran Hanım", 64, "marti", [2, 3, 3, 7, 5, 1, 580], hm(6, 45), hm(22), 0.8, "shop bench tea stroll cats home",
+    null),
+  P("cansu", "Cansu Mirza", "Cansu", 27, "marti", [1, 3, 5, 12, 0, 0, 20], hm(9), hm(1), 0.6, "tea home tea stroll watch cats",
+    null),
+];
+
+export const CATS: [string, string, number][] = [
+  ["tekir", "Tekir", 0], ["duman", "Duman", 1], ["sarman", "Sarman", 2], ["zeytin", "Zeytin", 3], ["pamuk", "Pamuk", 4], ["komur", "Kömür", 5],
+];
+
+/** Goods a vendor can sell to the player: label, price, hunger change, energy change. */
+export const ITEMS: Record<string, { label: string; price: number; hunger: number; energy: number; done: string }> = {
+  cay: { label: "Bir çay", price: 15, hunger: -2, energy: 8, done: "tea" },
+  tost: { label: "Kaşarlı tost", price: 70, hunger: -34, energy: 2, done: "ate" },
+  simit: { label: "Simit", price: 20, hunger: -22, energy: 1, done: "ate" },
+  su: { label: "Su", price: 10, hunger: -1, energy: 3, done: "shop" },
+  sandvic: { label: "Peynirli sandviç", price: 60, hunger: -32, energy: 2, done: "ate" },
+  meyve: { label: "Mevsim meyvesi", price: 40, hunger: -14, energy: 4, done: "shop" },
+  yemek: { label: "Günün yemeği", price: 160, hunger: -70, energy: 6, done: "ate" },
+  corba: { label: "Mercimek çorbası", price: 80, hunger: -38, energy: 4, done: "ate" },
+  balik: { label: "Balık ekmek", price: 110, hunger: -52, energy: 4, done: "ate" },
+};

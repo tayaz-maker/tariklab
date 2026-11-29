@@ -1,0 +1,321 @@
+// DARAMCIK — İskele Meydanı slice. An original waterfront quarter in the spirit of the
+// Anatolian-side ferry neighbourhoods of İstanbul: pier, market street, tea garden, cats.
+// Axes: x grows to screen bottom-right, y to screen bottom-left. The camera sees the
+// +x and +y faces of every box, so shop fronts face the square and the sea is in front.
+
+export const W = 48;
+export const H = 36;
+
+export const T = { SEA: 0, COBBLE: 1, PLAZA: 2, QUAY: 3, PIER: 4, GRASS: 5, FLOOR: 6, SOLID: 7, ALLEY: 8 } as const;
+
+export type Building = {
+  id: string;
+  name: string;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  floors: number;
+  venue?: boolean;
+  /** Outside cell in front of the residents' street door. */
+  res?: [number, number];
+  door?: { out: [number, number]; in: [number, number] };
+  backdrop?: boolean;
+};
+
+export const BUILDINGS: Building[] = [
+  { id: "marti", name: "Martı Apartmanı", x0: 8, y0: 3, x1: 14, y1: 9, floors: 4, venue: true, res: [11, 9], door: { out: [11, 9], in: [11, 8] } },
+  { id: "sahaf", name: "Sahaf Pasajı", x0: 16, y0: 3, x1: 21, y1: 9, floors: 3, res: [17, 9] },
+  { id: "bakkal", name: "Çarşı Bakkalı", x0: 21, y0: 3, x1: 27, y1: 9, floors: 3, venue: true, res: [21, 9], door: { out: [24, 9], in: [24, 8] } },
+  { id: "balik", name: "Kaptan'ın Balıkçısı", x0: 27, y0: 3, x1: 31, y1: 8, floors: 1 },
+  { id: "lokanta", name: "Rıhtım Lokantası", x0: 31, y0: 3, x1: 38, y1: 9, floors: 2, venue: true, res: [31, 9], door: { out: [34, 9], in: [34, 8] } },
+  { id: "fener", name: "Fener Apartmanı", x0: 38, y0: 3, x1: 42, y1: 9, floors: 4, res: [40, 9] },
+  { id: "kose", name: "Köşe Han", x0: 2, y0: 3, x1: 8, y1: 9, floors: 4 },
+  { id: "eczane", name: "Derman Eczanesi", x0: 2, y0: 9, x1: 8, y1: 13, floors: 3, res: [8, 11] },
+  { id: "cay", name: "Karabatak Çay Ocağı", x0: 2, y0: 13, x1: 8, y1: 19, floors: 2, venue: true, res: [8, 13], door: { out: [8, 16], in: [7, 16] } },
+  { id: "poyraz", name: "Poyraz Apartmanı", x0: 2, y0: 19, x1: 8, y1: 24, floors: 4, res: [8, 21] },
+];
+
+export const VENUES = BUILDINGS.filter((b) => b.venue);
+export const buildingById = (id: string): Building => BUILDINGS.find((b) => b.id === id)!;
+
+export type Prop = { k: string; x: number; y: number; a?: number };
+export type Spot = {
+  id: string;
+  t: string;
+  x: number;
+  y: number;
+  fx: number;
+  fy: number;
+  cx: number;
+  cy: number;
+  sit: boolean;
+};
+
+const tiles = new Uint8Array(W * H);
+const rooms = new Uint8Array(W * H);
+const blocked = new Uint8Array(W * H);
+export const PROPS: Prop[] = [];
+export const SPOTS: Record<string, Spot> = {};
+const doorPairs = new Set<number>();
+
+const idx = (x: number, y: number): number => y * W + x;
+const rect = (x0: number, y0: number, x1: number, y1: number, t: number) => {
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) tiles[idx(x, y)] = t;
+};
+
+// ---- ground ---------------------------------------------------------------------------
+rect(0, 0, 45, 27, T.SOLID); // everything on land starts as built-up city
+rect(8, 9, 42, 13, T.COBBLE); // Çarşı Sokağı
+rect(8, 13, 42, 24, T.PLAZA); // İskele Meydanı
+rect(0, 24, 45, 27, T.QUAY); // Rıhtım, along the sea
+rect(42, 3, 45, 24, T.QUAY); // east quay
+rect(14, 3, 16, 9, T.ALLEY); // Keten Sokak
+rect(27, 8, 31, 9, T.COBBLE); // fishmonger's covered porch
+rect(23, 27, 27, 34, T.PIER); // Daramcık İskelesi
+VENUES.forEach((b, i) => {
+  for (let y = b.y0; y < b.y1; y++)
+    for (let x = b.x0; x < b.x1; x++) {
+      tiles[idx(x, y)] = T.FLOOR;
+      rooms[idx(x, y)] = i + 1;
+    }
+  const d = b.door!;
+  doorPairs.add(idx(d.out[0], d.out[1]) * 4096 + idx(d.in[0], d.in[1]));
+  doorPairs.add(idx(d.in[0], d.in[1]) * 4096 + idx(d.out[0], d.out[1]));
+});
+
+// ---- props and spots ------------------------------------------------------------------
+const BLOCK: Record<string, number> = {
+  tree: 1, statue: 1, cart: 1, crate: 1, books: 1, table: 1, ttable: 1, counter: 1, shelf: 1, fridge: 1,
+  bed: 1, sofa: 1, wardrobe: 1, stove: 1, booth: 1, barrier: 1, cathouse: 1, trays: 1, samovar: 1, planter: 1,
+  bikes: 1, kitchen: 1, chair: 2, stool: 2, bench: 2,
+};
+function prop(k: string, x: number, y: number, a = 0): void {
+  PROPS.push({ k, x, y, a });
+  const b = BLOCK[k];
+  if (b) blocked[idx(Math.floor(x), Math.floor(y))] = b;
+}
+function spot(id: string, t: string, x: number, y: number, fx: number, fy: number, sit = false): void {
+  SPOTS[id] = { id, t, x, y, fx, fy, cx: Math.floor(x), cy: Math.floor(y), sit };
+}
+/** A table with two facing seats; `along` is the axis the seats sit on. */
+function tableSet(id: string, t: string, kind: string, x: number, y: number, along: "x" | "y"): void {
+  prop(kind, x, y);
+  const [ax, ay] = along === "x" ? [1, 0] : [0, 1];
+  prop("stool", x - ax, y - ay);
+  prop("stool", x + ax, y + ay);
+  spot(`${id}a`, t, x - ax + 0.5, y - ay + 0.5, ax, ay, true);
+  spot(`${id}b`, t, x + ax + 0.5, y + ay + 0.5, -ax, -ay, true);
+}
+function bench(id: string, x: number, y: number, face: "x" | "y"): void {
+  prop("bench", x, y, face === "x" ? 1 : 0);
+  if (face === "y") {
+    spot(`${id}a`, "bench", x + 0.28, y + 0.5, 0, 1, true);
+    spot(`${id}b`, "bench", x + 0.72, y + 0.5, 0, 1, true);
+  } else {
+    spot(`${id}a`, "bench", x + 0.5, y + 0.28, 1, 0, true);
+    spot(`${id}b`, "bench", x + 0.5, y + 0.72, 1, 0, true);
+  }
+}
+
+// Karabatak tea garden under the plane trees
+prop("tree", 11, 15, 0);
+prop("tree", 14, 19, 1);
+tableSet("to1", "teaOut", "ttable", 10, 14, "x");
+tableSet("to2", "teaOut", "ttable", 13, 14, "x");
+tableSet("to3", "teaOut", "ttable", 10, 17, "y");
+tableSet("to4", "teaOut", "ttable", 13, 17, "y");
+tableSet("to5", "teaOut", "ttable", 10, 20, "x");
+tableSet("to6", "teaOut", "ttable", 13, 21, "x");
+
+// Karabatak Çay Ocağı, inside
+prop("samovar", 2, 14);
+prop("counter", 2, 15);
+prop("counter", 2, 16);
+spot("w.cay", "work", 3.5, 15.5, 1, 0);
+spot("w.cay2", "work", 3.5, 14.5, 1, 0);
+tableSet("ti1", "teaIn", "ttable", 5, 14, "x");
+tableSet("ti2", "teaIn", "ttable", 5, 17, "x");
+tableSet("ti3", "teaIn", "ttable", 3, 18, "x");
+
+// Çarşı Bakkalı
+prop("shelf", 21, 3, 0);
+prop("shelf", 22, 3, 1);
+prop("shelf", 23, 3, 2);
+prop("shelf", 24, 3, 3);
+prop("fridge", 26, 3);
+prop("shelf", 21, 5, 4);
+prop("shelf", 21, 6, 5);
+prop("shelf", 23, 6, 6);
+prop("counter", 25, 6, 1);
+prop("counter", 26, 6, 1);
+spot("w.bakkal", "work", 25.5, 5.5, 0, 1);
+spot("w.bakkal2", "work", 26.5, 4.5, 0, 1);
+spot("c.bakkal", "cust", 25.5, 7.5, 0, -1);
+prop("crate", 22, 9, 0);
+prop("crate", 23, 9, 1);
+prop("crate", 25, 9, 2);
+prop("crate", 26, 9, 3);
+
+// Kaptan'ın Balıkçısı: open-fronted stall, trays on the street
+prop("trays", 28, 9, 0);
+prop("trays", 29, 9, 1);
+prop("trays", 30, 9, 2);
+spot("w.balik", "work", 29.5, 8.55, 0, 1);
+spot("w.balik2", "work", 28.4, 8.55, 0, 1);
+spot("c.balik", "cust", 29.5, 10.5, 0, -1);
+
+// Rıhtım Lokantası
+prop("kitchen", 31, 3, 0);
+prop("kitchen", 32, 3, 1);
+prop("fridge", 33, 3);
+prop("counter", 31, 5, 2);
+prop("counter", 32, 5, 2);
+prop("counter", 33, 5, 2);
+spot("w.lokanta", "work", 32.5, 4.5, 0, 1);
+spot("c.lokanta", "cust", 32.5, 6.5, 0, -1);
+tableSet("lk1", "lok", "table", 36, 4, "x");
+tableSet("lk2", "lok", "table", 36, 6, "x");
+tableSet("lk3", "lok", "table", 32, 7, "x");
+["34.5,5.5", "34.5,6.5", "36.5,5.3", "33.5,6.5", "35.5,7.5"].forEach((s, i) => {
+  const [x, y] = s.split(",").map(Number);
+  spot(`w.garson${i}`, "work", x, y, 0, 1);
+});
+
+// The player's ground-floor flat in Martı Apartmanı
+prop("bed", 8, 3);
+prop("bed", 9, 3, 1);
+prop("wardrobe", 13, 3);
+prop("stove", 12, 3);
+prop("sofa", 8, 6);
+prop("sofa", 8, 7, 1);
+prop("table", 12, 6);
+prop("stool", 12, 7);
+spot("home.seat", "home", 12.5, 7.5, 0, -1, true);
+spot("home.bed", "bed", 8.9, 3.55, 0, 1, true);
+prop("rug", 10, 6);
+
+// Street furniture on Çarşı Sokağı
+prop("books", 19, 9, 0);
+prop("books", 20, 9, 1);
+prop("stool", 18, 9);
+spot("w.sahaf", "work", 18.5, 9.5, 0, 1, true);
+spot("c.sahaf", "browse", 19.5, 10.5, 0, -1);
+spot("c.sahaf2", "browse", 20.5, 10.5, 0, -1);
+prop("barrier", 14, 3);
+prop("barrier", 15, 3, 1);
+prop("cathouse", 16, 13);
+spot("feed", "feed", 17.5, 14.5, -1, 0);
+prop("bikes", 33, 13);
+
+// İskele Meydanı
+prop("statue", 24, 17, 0);
+prop("statue", 25, 17, 1);
+prop("statue", 24, 18, 2);
+prop("statue", 25, 18, 3);
+spot("meet0", "meet", 23.5, 19.5, 1, -1);
+spot("meet1", "meet", 26.5, 19.5, -1, -1);
+spot("meet2", "meet", 26.5, 16.5, -1, 1);
+spot("meet3", "meet", 23.5, 16.5, 1, 1);
+[[18, 14], [32, 14], [18, 22], [33, 21], [38, 17]].forEach(([x, y], i) => prop("tree", x, y, i + 2));
+prop("planter", 21, 13, 0);
+prop("planter", 29, 13, 1);
+prop("planter", 37, 13, 2);
+bench("bq1", 12, 24, "y");
+bench("bq2", 18, 24, "y");
+bench("bq3", 30, 24, "y");
+bench("bq4", 36, 24, "y");
+bench("be1", 42, 15, "x");
+bench("be2", 42, 20, "x");
+bench("bs1", 22, 20, "y");
+bench("bs2", 28, 15, "y");
+prop("cart", 21, 22);
+spot("w.simit", "work", 21.5, 21.5, 0, 1);
+spot("c.simit", "cust", 21.5, 23.5, 0, -1);
+spot("c.simit2", "cust", 22.5, 23.4, -1, -1);
+spot("w.busk", "work", 29.5, 21.5, 0, 1);
+[[28.5, 23.5], [30.5, 23.5], [31.5, 22.5], [27.5, 22.5]].forEach(([x, y], i) =>
+  spot(`aud${i}`, "aud", x, y, x < 29.5 ? 1 : -1, -1),
+);
+
+// Rıhtım: anglers, a boatman and the pier
+[[5, 26], [9, 26], [15, 26], [20, 26], [33, 26], [39, 26]].forEach(([x, y], i) =>
+  spot(`fish${i}`, "fish", x + 0.5, y + 0.62, 0, 1),
+);
+spot("fish6", "fish", 44.62, 12.5, 1, 0);
+spot("fish7", "fish", 44.62, 18.5, 1, 0);
+prop("stool", 43, 22);
+spot("w.kayik", "work", 43.5, 22.5, 1, 0, true);
+prop("booth", 26, 27);
+spot("w.iskele", "work", 26.4, 28.45, -1, 0);
+[[23, 29], [24, 29], [23, 30], [24, 30], [23, 31], [24, 31], [25, 30], [25, 32], [23, 32], [24, 32]].forEach(
+  ([x, y], i) => spot(`wait${i}`, "wait", x + 0.5, y + 0.5, 1, 0),
+);
+// Street lamps (drawn and used by the lighting pass; they never block a cell)
+[
+  [10, 12.85], [18, 12.85], [26, 12.85], [34, 12.85], [41.4, 12.85],
+  [8.6, 24.25], [15, 24.25], [21.6, 24.25], [28.6, 24.25], [33.4, 24.25], [39.4, 24.25],
+  [42.25, 7], [42.25, 17.5], [42.25, 22.6], [23.25, 30.4], [23.25, 33.5], [20.5, 19.6], [29.6, 16.6],
+].forEach(([x, y]) => PROPS.push({ k: "lamp", x, y }));
+
+export const GANGWAY: [number, number] = [26.55, 31.5];
+export const STROLL: [number, number][] = [
+  [10, 11], [20, 11], [30, 11], [40, 11], [43, 8], [43, 16], [43, 25], [35, 25], [25, 25], [15, 25],
+  [5, 25], [16, 20], [27, 15], [34, 19], [20, 15], [38, 14], [24, 29], [15, 6],
+];
+export const ROUTES: Record<string, [number, number][]> = {
+  sweep: [[9, 12], [17, 10], [26, 12], [35, 10], [41, 12], [36, 16], [27, 14], [20, 17], [22, 23], [31, 23], [40, 22], [15, 22]],
+  patrol: [[9, 11], [25, 11], [41, 11], [43, 20], [40, 25], [25, 25], [24, 32], [10, 25], [9, 21], [20, 19], [30, 19]],
+};
+export const CAT_NAPS: [number, number][] = [
+  [16.6, 14.3], [27.4, 10.2], [30.6, 10.4], [9.4, 19.4], [26.4, 19.3], [34.5, 26.2], [12.5, 23.4], [19.4, 10.6], [41.2, 9.6],
+];
+
+// ---- queries --------------------------------------------------------------------------
+export const inMap = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < W && y < H;
+export const tileAt = (x: number, y: number): number => (inMap(x, y) ? tiles[idx(x, y)] : T.SEA);
+export const roomAt = (x: number, y: number): number => (inMap(x, y) ? rooms[idx(x, y)] : 0);
+export const blockAt = (x: number, y: number): number => (inMap(x, y) ? blocked[idx(x, y)] : 1);
+export const isGround = (x: number, y: number): boolean => {
+  const t = tileAt(x, y);
+  return t !== T.SEA && t !== T.SOLID;
+};
+/** Free to stand on: ground that no prop occupies. */
+export const isOpen = (x: number, y: number): boolean => isGround(x, y) && blockAt(x, y) === 0;
+
+/** Walls sit on tile edges: rooms connect to the street only through their door pair. */
+export function canCross(ax: number, ay: number, bx: number, by: number): boolean {
+  if (rooms[idx(ax, ay)] === rooms[idx(bx, by)]) return true;
+  return doorPairs.has(idx(ax, ay) * 4096 + idx(bx, by));
+}
+
+/** The venue the point is inside, or null on the street. */
+export function venueAt(x: number, y: number): Building | null {
+  const r = roomAt(Math.floor(x), Math.floor(y));
+  return r ? VENUES[r - 1] : null;
+}
+
+export function areaName(x: number, y: number): string {
+  const v = venueAt(x, y);
+  if (v) return v.id === "marti" ? "Evin · Martı Apartmanı" : v.name;
+  const t = tileAt(Math.floor(x), Math.floor(y));
+  if (t === T.PIER) return "Daramcık İskelesi";
+  if (t === T.ALLEY) return "Keten Sokak";
+  if (t === T.QUAY) return "Rıhtım";
+  if (t === T.COBBLE) return "Çarşı Sokağı";
+  if (x >= 9 && x < 15.5 && y >= 13 && y < 22.5) return "Karabatak Çay Bahçesi";
+  return "İskele Meydanı";
+}
+
+/** Covered ground: awnings, the fishmonger's porch and every interior. */
+export function isSheltered(x: number, y: number): boolean {
+  if (venueAt(x, y)) return true;
+  return y >= 8 && y < 10.2 && x >= 16 && x < 42;
+}
+
+export const OPEN_HOURS: Record<string, [number, number]> = {
+  cay: [7 * 60, 23 * 60 + 30],
+  bakkal: [7 * 60 + 30, 23 * 60],
+  lokanta: [10 * 60 + 30, 22 * 60 + 30],
+};
+export const isOpenAt = (id: string, tod: number): boolean => tod >= OPEN_HOURS[id][0] && tod < OPEN_HOURS[id][1];

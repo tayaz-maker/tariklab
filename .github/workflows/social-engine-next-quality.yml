@@ -1,0 +1,34 @@
+name: SOCIAL ENGINE rebuild quality
+on:
+  pull_request:
+    paths:
+      - "src/games/social-engine-next/**"
+      - "public/games/social-engine-next/**"
+      - "scripts/daramcik-rebuild.test.mjs"
+      - "scripts/social-engine-next/**"
+      - ".github/workflows/social-engine-next-quality.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: social-engine-next-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ci-node
+      - name: Strict TypeScript for the game
+        run: npx tsc --noEmit -p src/games/social-engine-next/tsconfig.json
+      - name: Lint the game
+        run: npx eslint src/games/social-engine-next scripts/daramcik-rebuild.test.mjs
+      - name: Simulation, save and player acceptance
+        run: node --test scripts/daramcik-rebuild.test.mjs
+      - name: Twenty consecutive runs must all pass (no flaky tests)
+        run: |
+          for run in $(seq 1 20); do
+            node --experimental-strip-types --test src/games/social-engine-next/tests/*.test.ts > "$RUNNER_TEMP/repeat.log" 2>&1 || { cat "$RUNNER_TEMP/repeat.log"; echo "run $run failed"; exit 1; }
+          done
+          echo "20/20 runs passed"

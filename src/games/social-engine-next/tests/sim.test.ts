@@ -1,0 +1,281 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import type { World } from "../core/types.ts";
+import { DAY, TPM, hm, minuteOf, todOf, dowOf, dayOf } from "../core/time.ts";
+import { BUILDINGS, SPOTS, STROLL, ROUTES, isOpen, venueAt, roomAt } from "../world/map.ts";
+import { PEOPLE, ITEMS } from "../world/people.ts";
+import { BIO } from "../world/lines.ts";
+import { findPath } from "../sim/path.ts";
+import { createWorld } from "../sim/create.ts";
+import { step, stepMany } from "../sim/engine.ts";
+import { decodeSave, encodeSave, listSlots, readSlot, writeSlot } from "../sim/save.ts";
+import { findTarget, interact, talkChoose, talkStart } from "../sim/player.ts";
+import { steerTo, walkTo } from "../sim/autopilot.ts";
+import { FERRIES } from "../sim/ferry.ts";
+
+const SQUARE: [number, number] = [20, 16];
+const snapshot = (w: World): string => JSON.stringify(w);
+const moving = (n: { path: number[]; pi: number }) => n.pi < n.path.length;
+
+test("the cast and the map are internally consistent", () => {
+  assert.equal(PEOPLE.length, 30);
+  assert.equal(new Set(PEOPLE.map((p) => p.id)).size, 30);
+  assert.equal(new Set(PEOPLE.map((p) => p.name)).size, 30);
+  for (const p of PEOPLE) {
+    assert.ok(p.age >= 18, `${p.id} is an adult`);
+    const home = BUILDINGS.find((b) => b.id === p.home);
+    assert.ok(home?.res, `${p.id} has a home with a street door`);
+    assert.equal(BIO[p.id]?.length, 3, `${p.id} has three things to tell`);
+    if (p.job?.spot) assert.ok(SPOTS[p.job.spot], `${p.id} work spot exists`);
+    if (p.job?.route) assert.ok(ROUTES[p.job.route]);
+    for (const item of p.job?.sells ?? []) assert.ok(ITEMS[item], `${p.id} sells a known item`);
+  }
+  for (const b of BUILDINGS) if (b.res) assert.ok(isOpen(b.res[0], b.res[1]), `${b.id} street door is clear`);
+});
+
+test("every spot, stroll point and route is reachable on foot from the square", () => {
+  for (const s of Object.values(SPOTS)) {
+    if (s.t === "bed") continue; // reached by lying down, not by walking onto the bed
+    assert.ok(findPath(SQUARE[0], SQUARE[1], s.x, s.y).length > 0, `spot ${s.id}`);
+    assert.ok(findPath(s.x, s.y, SQUARE[0], SQUARE[1]).length > 0, `back from ${s.id}`);
+  }
+  for (const [x, y] of [...STROLL, ...Object.values(ROUTES).flat()]) {
+    assert.ok(isOpen(x, y), `${x},${y} is open ground`);
+    assert.ok(findPath(SQUARE[0], SQUARE[1], x, y).length > 0, `point ${x},${y}`);
+  }
+  // rooms are sealed: a path into a venue passes through its door cell
+  for (const b of BUILDINGS.filter((v) => v.venue)) {
+    const path = findPath(SQUARE[0], SQUARE[1], b.door!.in[0] + 0.5, b.door!.in[1] + 0.5);
+    const n = path.length;
+    assert.deepEqual([Math.floor(path[n - 4]), Math.floor(path[n - 3])], b.door!.out, `${b.id} is entered through its door`);
+  }
+});
+
+test("the same seed always produces the same neighbourhood", () => {
+  const a = createWorld(1234),
+    b = createWorld(1234),
+    c = createWorld(99);
+  stepMany(a, 2 * DAY * TPM);
+  stepMany(b, 2 * DAY * TPM);
+  stepMany(c, 2 * DAY * TPM);
+  assert.equal(snapshot(a), snapshot(b));
+  assert.notEqual(snapshot(a), snapshot(c));
+});
+
+test("thirty days without a player: nobody starves, the night is quiet, the day is busy", () => {
+  for (const seed of [20261129, 7]) {
+    const w = createWorld(seed);
+    let maxHunger = 0,
+      nightSamples = 0,
+      nightWalkers = 0,
+      dayVisible = 0,
+      daySamples = 0,
+      chats = 0,
+      expectedTrips = 0,
+      trips = 0;
+    const seenChat = new Set<string>(),
+      outdoors = new Set<string>(),
+      acts = new Map<string, Set<string>>();
+    const DAYS = 30;
+    for (let i = 0; i < DAYS * DAY * TPM; i++) {
+      step(w);
+      if (w.tick % TPM) continue;
+      const m = minuteOf(w),
+        tod = todOf(m);
+      for (const n of w.npcs) {
+        maxHunger = Math.max(maxHunger, n.hunger);
+        if (!n.hidden) outdoors.add(`${dayOf(m)}:${n.id}`);
+        if (!acts.has(n.id)) acts.set(n.id, new Set());
+        acts.get(n.id)!.add(n.act.type);
+      }
+      if (tod >= hm(2) && tod < hm(5)) {
+        nightSamples += w.npcs.length;
+        nightWalkers += w.npcs.filter((n) => !n.hidden && moving(n)).length;
+      }
+      if (tod >= hm(9) && tod < hm(21)) {
+        daySamples++;
+        dayVisible += w.npcs.filter((n) => !n.hidden).length;
+      }
+      for (const c of w.chats) {
+        const key = `${c.a}:${c.b}:${c.start}`;
+        if (!seenChat.has(key)) {
+          seenChat.add(key);
+          chats++;
+        }
+      }
+      if (tod === hm(3, 30)) {
+        const awake = w.npcs.filter((n) => n.act.type !== "sleep").map((n) => n.id);
+        assert.ok(awake.length <= 2, `at 03:30 only the night watch is up (seed ${seed}, day ${dayOf(m)}): ${awake}`);
+      }
+      if (tod === hm(12) && dowOf(m) < 5) {
+        const commuters = w.npcs.filter((n) => n.job?.kind === "commute");
+        expectedTrips += commuters.length;
+        trips += commuters.filter((n) => n.hidden === "away").length;
+      }
+      if (tod === hm(13)) assert.ok(w.npcs.some((n) => n.id === "zeki" && n.act.type !== "sleep"), "the cook is up at lunch");
+    }
+    assert.ok(maxHunger <= 80, `hunger never passes 80 (seed ${seed}: ${maxHunger.toFixed(1)})`);
+    assert.ok(nightWalkers / nightSamples < 0.1, `fewer than 10% walk the streets at 02–05 (seed ${seed}: ${((100 * nightWalkers) / nightSamples).toFixed(2)}%)`);
+    assert.ok(dayVisible / daySamples >= 12, `at least 12 people are out during the day on average (seed ${seed}: ${(dayVisible / daySamples).toFixed(1)})`);
+    assert.ok(chats / DAYS >= 20, `neighbours chat at least 20 times a day (seed ${seed}: ${(chats / DAYS).toFixed(1)})`);
+    assert.ok(trips / expectedTrips >= 0.9, `commuters make at least 90% of weekday crossings (seed ${seed}: ${trips}/${expectedTrips})`);
+    const homebodies = w.npcs.filter((n) => [...Array(DAYS).keys()].filter((d) => outdoors.has(`${d}:${n.id}`)).length < DAYS - 2);
+    assert.deepEqual(homebodies.map((n) => n.id), [], "everyone is seen outdoors practically every day");
+    for (const [id, set] of acts) assert.ok(set.size >= 5, `${id} does at least five different things (${[...set]})`);
+    assert.ok(w.feed.some((f) => f.text.includes("vapuru")), "the ferry shows up in the neighbourhood feed");
+    assert.equal(FERRIES.length, 12);
+  }
+});
+
+test("a save resumes exactly where it stopped, and a damaged save is refused", () => {
+  const a = createWorld(42);
+  stepMany(a, DAY * TPM + 777);
+  const text = encodeSave(a);
+  const b = decodeSave(text);
+  assert.equal(snapshot(b), snapshot(a));
+  stepMany(a, DAY * TPM);
+  stepMany(b, DAY * TPM);
+  assert.equal(snapshot(b), snapshot(a));
+  assert.throws(() => decodeSave(text.replace("Rıza", "Riza")), /bozulmuş/);
+  assert.throws(() => decodeSave("{}"), /ait değil/);
+  assert.throws(() => decodeSave("not json"), /okunamadı/);
+  const mem = new Map<string, string>();
+  const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) };
+  writeSlot(store, "1", a, minuteOf(a), 123);
+  assert.deepEqual(listSlots(store).map((s) => [s.slot, s.name]), [["1", "Deniz"]]);
+  assert.equal(snapshot(readSlot(store, "1")!), snapshot(a));
+  assert.equal(readSlot(store, "2"), null);
+});
+
+test("the player can leave home, cannot walk through walls, and enters and leaves all four venues", () => {
+  const w = createWorld(5);
+  assert.equal(venueAt(w.player.x, w.player.y)?.id, "marti");
+  // pushing straight at the back wall goes nowhere
+  w.player.mx = 0;
+  w.player.my = -1;
+  stepMany(w, 100);
+  assert.equal(venueAt(w.player.x, w.player.y)?.id, "marti");
+  assert.ok(w.player.y > 3.15);
+  for (const b of BUILDINGS.filter((v) => v.venue)) {
+    assert.ok(walkTo(w, b.door!.out[0] + 0.5, b.door!.out[1] + 0.5, 2500), `reach the door of ${b.id}`);
+    assert.equal(roomAt(Math.floor(w.player.x), Math.floor(w.player.y)), 0);
+    const inside: [number, number] = [b.door!.in[0] + 0.5 + (b.id === "cay" ? -1 : 0), b.door!.in[1] + 0.5 - (b.id === "cay" ? 0 : 1)];
+    assert.ok(walkTo(w, inside[0], inside[1], 400), `walk into ${b.id}`);
+    assert.equal(venueAt(w.player.x, w.player.y)?.id, b.id);
+    assert.ok(walkTo(w, SQUARE[0] + 0.5, SQUARE[1] + 0.5, 2500), `walk back out of ${b.id}`);
+    assert.equal(venueAt(w.player.x, w.player.y), null);
+  }
+});
+
+test("ten conversations out of ten succeed while the street keeps moving", () => {
+  const w = createWorld(11);
+  stepMany(w, 3 * 60 * TPM); // mid-morning, people are about
+  const met: string[] = [];
+  let guard = 0;
+  while (met.length < 10 && guard++ < 60) {
+    const p = w.player;
+    const cand = w.npcs
+      .filter((n) => !n.hidden && !met.includes(n.id) && !venueAt(n.x, n.y))
+      .sort((a, b) => (a.x - p.x) ** 2 + (a.y - p.y) ** 2 - ((b.x - p.x) ** 2 + (b.y - p.y) ** 2))[0];
+    assert.ok(cand, "there is always someone else to meet outside");
+    let reached = false;
+    for (let i = 0; i < 4000 && !reached && !cand.hidden; i++) {
+      steerTo(w, cand.x, cand.y);
+      step(w);
+      reached = findTarget(w)?.id === cand.id;
+    }
+    if (!reached) continue; // they went indoors; pick someone else
+    p.mx = p.my = 0;
+    assert.ok(interact(w), `conversation with ${cand.id} opens`);
+    assert.equal(w.convo?.npc, cand.id);
+    assert.ok(w.convo!.text.length > 5);
+    const before = { x: cand.x, y: cand.y };
+    stepMany(w, 80); // eight seconds of dithering: the neighbour waits for us
+    assert.deepEqual({ x: cand.x, y: cand.y }, before, `${cand.id} stays put while we talk`);
+    if (!w.convo!.hurry) {
+      for (const opt of ["small", "news", "about"]) {
+        assert.ok(talkChoose(w, opt), `${opt} with ${cand.id}`);
+        assert.ok(w.convo!.text.length > 5);
+      }
+      assert.ok((cand.rel.player ?? 0) >= 4, "the relationship grew");
+    }
+    assert.ok(talkChoose(w, "bye"));
+    assert.equal(w.convo, null);
+    met.push(cand.id);
+  }
+  assert.equal(met.length, 10);
+  assert.equal(w.player.done.met, 10);
+});
+
+test("buying, sitting, petting a cat and sleeping all change the player as shown", () => {
+  const w = createWorld(3);
+  stepMany(w, 2 * 60 * TPM); // 09:00, the tea house is open and staffed
+  const riza = w.npcs.find((n) => n.id === "riza")!;
+  assert.equal(riza.act.type, "work");
+  assert.ok(walkTo(w, 4.5, 15.5, 4000), "walk to the tea counter");
+  assert.ok(talkStart(w, "riza"));
+  const money = w.player.money;
+  assert.ok(w.convo!.opts.some((o) => o.id === "buy:cay"), "the tea man offers tea while on shift");
+  assert.ok(talkChoose(w, "buy:cay"));
+  assert.equal(w.player.money, money - ITEMS.cay.price);
+  assert.equal(w.player.done.tea, 1);
+  w.player.money = 5;
+  assert.ok(talkChoose(w, "buy:tost"));
+  assert.equal(w.player.money, 5, "no money, no toast");
+  w.player.money = 500;
+  talkChoose(w, "bye");
+
+  assert.ok(walkTo(w, 12.5, 25.5, 4000), "walk to a quay bench");
+  const seat = findTarget(w);
+  assert.equal(seat?.kind, "seat");
+  interact(w);
+  assert.ok(w.player.seat);
+  const energy = w.player.energy;
+  stepMany(w, 30 * TPM);
+  assert.ok(w.player.energy > energy, "resting on a bench restores energy");
+  w.player.mx = 1;
+  stepMany(w, 20);
+  assert.ok(w.player.seat, "a seated player does not slide away");
+  w.player.mx = 0;
+  assert.equal(findTarget(w)?.kind, "stand");
+  interact(w);
+  assert.equal(w.player.seat, null);
+  assert.ok(isOpen(Math.floor(w.player.x), Math.floor(w.player.y)));
+
+  const cat = w.cats[0];
+  cat.path = [];
+  assert.ok(walkTo(w, cat.x + 0.4, cat.y + 0.4, 4000));
+  const everyone = w.npcs;
+  w.npcs = []; // nobody else in reach for this check
+  assert.equal(findTarget(w)?.kind, "cat");
+  interact(w);
+  assert.equal(w.player.pets, 1);
+  w.npcs = everyone;
+
+  assert.ok(walkTo(w, 9.5, 4.5, 4000), "walk home to the bed");
+  stepMany(w, (hm(21) - todOf(minuteOf(w))) * TPM);
+  w.player.energy = 20;
+  assert.equal(findTarget(w)?.kind, "bed");
+  interact(w);
+  assert.ok(w.player.sleepUntil > 0);
+  stepMany(w, 11 * 60 * TPM);
+  assert.equal(w.player.sleepUntil, 0);
+  assert.equal(todOf(minuteOf(w)), hm(8));
+  assert.ok(w.player.energy > 95);
+  assert.equal(w.player.done.slept, 1);
+});
+
+test("the rejected district name and foreign assets stay out of the new game", () => {
+  const root = join(import.meta.dirname, "..");
+  const walk = (dir: string): string[] =>
+    readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
+  const banned = ["k\u0131y\u0131", "kiyi"].map((half) => half + "yaka"); // spelled in halves so this file passes its own check
+  for (const file of walk(root)) {
+    assert.ok(!/\.(png|jpe?g|webp|gif|mp3|ogg|wav|woff2?)$/i.test(file), `${file}: every visual is drawn in code`);
+    const text = readFileSync(file, "utf8").toLocaleLowerCase("tr");
+    for (const word of banned) assert.ok(!text.includes(word), `${file} must not mention the rejected name`);
+    assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(text), `${file} loads nothing from the network`);
+  }
+});

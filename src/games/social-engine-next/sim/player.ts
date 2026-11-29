@@ -1,0 +1,324 @@
+import type { Cat, ConvoOpt, Npc, World } from "../core/types.ts";
+import { rnd, pick } from "../core/rng.ts";
+import { DAY, dayOf, hm, minuteOf, partOfDay, todOf } from "../core/time.ts";
+import { SPOTS, isOpen, canCross, roomAt, isGround, isSheltered } from "../world/map.ts";
+import { ITEMS } from "../world/people.ts";
+import * as L from "../world/lines.ts";
+import { isRaining, moving, visible } from "./npc.ts";
+import { nextFerry } from "./ferry.ts";
+
+const R = 0.2;
+
+function canStand(x: number, y: number, cx: number, cy: number): boolean {
+  const nx = Math.floor(x),
+    ny = Math.floor(y);
+  if (!isOpen(nx, ny)) return false;
+  if ((nx !== cx || ny !== cy) && !canCross(cx, cy, nx, ny)) return false;
+  for (const ox of [-R, R])
+    for (const oy of [-R, R]) {
+      const kx = Math.floor(x + ox),
+        ky = Math.floor(y + oy);
+      if (kx === nx && ky === ny) continue;
+      if (!isOpen(kx, ky)) return false;
+      if (roomAt(kx, ky) !== roomAt(nx, ny) && !(Math.abs(kx - nx) + Math.abs(ky - ny) === 1 && canCross(nx, ny, kx, ky))) return false;
+    }
+  return true;
+}
+
+/** If a wall stops the player right beside a doorway, slide them towards its centre. */
+function doorAssist(w: World, axis: "x" | "y", sign: number): void {
+  const p = w.player,
+    cx = Math.floor(p.x),
+    cy = Math.floor(p.y);
+  for (const side of [0, -1, 1]) {
+    const ax = axis === "y" ? cx + side : cx,
+      ay = axis === "x" ? cy + side : cy;
+    const bx = axis === "x" ? ax + sign : ax,
+      by = axis === "y" ? ay + sign : ay;
+    if (!isGround(ax, ay) || !isGround(bx, by) || roomAt(ax, ay) === roomAt(bx, by) || !canCross(ax, ay, bx, by)) continue;
+    const target = (axis === "y" ? ax : ay) + 0.5,
+      cur = axis === "y" ? p.x : p.y,
+      step = Math.max(-0.07, Math.min(0.07, target - cur));
+    const nx = axis === "y" ? p.x + step : p.x,
+      ny = axis === "x" ? p.y + step : p.y;
+    if (canStand(nx, ny, cx, cy)) {
+      p.x = nx;
+      p.y = ny;
+    }
+    return;
+  }
+}
+
+export function playerTick(w: World): void {
+  const p = w.player;
+  p.moving = false;
+  if (p.sleepUntil || p.seat || w.convo) return;
+  let mx = p.mx,
+    my = p.my;
+  const len = Math.sqrt(mx * mx + my * my);
+  if (len < 0.01) return;
+  mx /= len;
+  my /= len;
+  const weak = p.hunger >= 95 || p.energy <= 4;
+  const speed = (p.run && !weak ? 0.4 : 0.25) * (weak ? 0.7 : 1);
+  const cx = Math.floor(p.x),
+    cy = Math.floor(p.y);
+  let moved = false;
+  if (mx) {
+    if (canStand(p.x + mx * speed, p.y, cx, cy)) {
+      p.x += mx * speed;
+      moved = true;
+    } else doorAssist(w, "x", mx > 0 ? 1 : -1);
+  }
+  if (my) {
+    if (canStand(p.x, p.y + my * speed, Math.floor(p.x), cy)) {
+      p.y += my * speed;
+      moved = true;
+    } else doorAssist(w, "y", my > 0 ? 1 : -1);
+  }
+  p.fx = mx;
+  p.fy = my;
+  p.moving = moved;
+  if (moved && p.run) p.energy = Math.max(0, p.energy - 0.004);
+}
+
+export function playerMinute(w: World, m: number): void {
+  const p = w.player;
+  if (p.sleepUntil) {
+    p.energy = Math.min(100, p.energy + 0.24);
+    p.hunger = Math.min(100, p.hunger + 0.02);
+    if (m >= p.sleepUntil) {
+      const night = p.sleepUntil % DAY === hm(7);
+      p.sleepUntil = 0;
+      if (night) p.done.slept = 1;
+      w.toast = { text: night ? "Günaydın. Daramcık'ta yeni bir gün." : "Kısa bir şekerleme iyi geldi.", tick: w.tick };
+    }
+    return;
+  }
+  p.hunger = Math.min(100, p.hunger + 0.07);
+  p.energy = Math.max(0, Math.min(100, p.energy + (p.seat ? 0.03 : -0.045)));
+  if (w.convo) {
+    const n = w.npcs.find((x) => x.id === w.convo!.npc)!;
+    const far = (n.x - p.x) ** 2 + (n.y - p.y) ** 2 > 12;
+    if (far || m - w.convo.start > (w.convo.hurry ? 6 : 45)) w.convo = null;
+  }
+}
+
+// ---- what the player can do right now ---------------------------------------------------
+export type Target = { kind: "npc" | "cat" | "seat" | "bed" | "stand"; id: string; label: string; x: number; y: number };
+
+const SEATS = new Set(["bench", "teaOut", "teaIn", "lok", "home"]);
+
+export function findTarget(w: World): Target | null {
+  const p = w.player;
+  if (p.sleepUntil || w.convo) return null;
+  if (p.seat) return { kind: "stand", id: p.seat, label: "Kalk", x: p.x, y: p.y };
+  const room = roomAt(Math.floor(p.x), Math.floor(p.y));
+  let best: Target | null = null,
+    bestD = 99;
+  const offer = (t: Target, d: number, reach: number) => {
+    if (d <= reach && d < bestD) {
+      best = t;
+      bestD = d;
+    }
+  };
+  for (const n of w.npcs) {
+    if (!visible(n) || roomAt(Math.floor(n.x), Math.floor(n.y)) !== room) continue;
+    const d = Math.sqrt((n.x - p.x) ** 2 + (n.y - p.y) ** 2);
+    offer({ kind: "npc", id: n.id, label: `${n.title} ile konuş`, x: n.x, y: n.y }, d - 0.25, 1.45);
+  }
+  for (const c of w.cats) {
+    const d = Math.sqrt((c.x - p.x) ** 2 + (c.y - p.y) ** 2);
+    offer({ kind: "cat", id: c.id, label: `${c.name} · kediyi sev`, x: c.x, y: c.y }, d, 1.15);
+  }
+  for (const id in SPOTS) {
+    const s = SPOTS[id];
+    const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
+    if (s.t === "bed") offer({ kind: "bed", id, label: bedLabel(todOf(minuteOf(w))), x: s.x, y: s.y }, d, 1.7);
+    else if (SEATS.has(s.t) && !w.spots[id]) offer({ kind: "seat", id, label: "Otur", x: s.x, y: s.y }, d + 0.1, 1.2);
+  }
+  return best;
+}
+
+const isNight = (tod: number): boolean => tod >= hm(20) || tod < hm(5);
+const bedLabel = (tod: number): string => (isNight(tod) ? "Uyu · sabaha kadar" : "Uzan · kısa bir şekerleme");
+
+export function interact(w: World): boolean {
+  const t = findTarget(w),
+    p = w.player,
+    m = minuteOf(w);
+  if (!t) return false;
+  if (t.kind === "npc") return talkStart(w, t.id);
+  if (t.kind === "cat") return pet(w, w.cats.find((c) => c.id === t.id)!);
+  if (t.kind === "stand") {
+    const s = SPOTS[p.seat!];
+    delete w.spots[p.seat!];
+    p.seat = null;
+    // step off the seat onto the nearest free neighbouring cell
+    for (const [dx, dy] of [[s.fx, s.fy], [0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+      const x = s.cx + dx,
+        y = s.cy + dy;
+      if (isOpen(x, y) && canCross(s.cx, s.cy, x, y)) {
+        p.x = x + 0.5;
+        p.y = y + 0.5;
+        break;
+      }
+    }
+    return true;
+  }
+  if (t.kind === "bed") {
+    const tod = todOf(m);
+    p.sleepUntil = isNight(tod) ? (tod >= hm(20) ? dayOf(m) + 1 : dayOf(m)) * DAY + hm(7) : m + 90;
+    p.mx = p.my = 0;
+    return true;
+  }
+  const s = SPOTS[t.id];
+  w.spots[t.id] = "player";
+  p.seat = t.id;
+  p.x = s.x;
+  p.y = s.y;
+  p.fx = s.fx;
+  p.fy = s.fy;
+  p.mx = p.my = 0;
+  return true;
+}
+
+function pet(w: World, c: Cat): boolean {
+  c.act = "purr";
+  c.until = minuteOf(w) + 4;
+  c.path = [];
+  c.pi = 0;
+  w.player.pets++;
+  w.player.done.pet = 1;
+  w.toast = { text: `${c.name} mırlıyor.`, tick: w.tick };
+  return true;
+}
+
+// ---- conversation -----------------------------------------------------------------------
+const fill = (s: string, w: World, n: Npc): string =>
+  s.replaceAll("{p}", w.player.name).replaceAll("{t}", n.title).replaceAll("{n}", n.name).replaceAll("{job}", n.job?.label ?? "");
+
+function atWork(n: Npc): boolean {
+  return (n.act.type === "work" || n.act.type === "busk") && !moving(n) && visible(n);
+}
+
+function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
+  if (hurry) return [{ id: "bye", label: "İyi yolculuklar." }];
+  const o: ConvoOpt[] = [
+    { id: "small", label: "Nasılsın, ne var ne yok?" },
+    { id: "news", label: "Mahallede neler oluyor?" },
+    { id: "about", label: "Biraz kendinden bahsetsene." },
+  ];
+  if (atWork(n) && n.job?.sells)
+    for (const id of n.job.sells) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ₺${ITEMS[id].price}` });
+  o.push({ id: "bye", label: "Görüşürüz." });
+  return o;
+}
+
+function mood(w: World, n: Npc, m: number): string {
+  if (isRaining(w, m) && !isSheltered(n.x, n.y)) return "rain";
+  if (n.hunger >= 55) return "hungry";
+  const a = n.act.type;
+  if (a === "work" || a === "busk" || a === "sweep" || a === "patrol") {
+    const j = n.job!;
+    if (j.kind === "waiter") return "work_garson";
+    if (j.kind === "route") return "work_route";
+    if (j.kind === "busk") return "work_busk";
+    const key = `work_${(j.spot ?? "").replace("w.", "").replace(/2$/, "")}`;
+    if (L.SMALL[key]) return key;
+  }
+  if (L.SMALL[a]) return a;
+  return partOfDay(todOf(m));
+}
+
+export function talkStart(w: World, id: string): boolean {
+  const n = w.npcs.find((x) => x.id === id),
+    p = w.player;
+  if (!n || !visible(n) || (n.x - p.x) ** 2 + (n.y - p.y) ** 2 > 6) return false;
+  const m = minuteOf(w),
+    tod = todOf(m),
+    day = dayOf(m);
+  const met = (p.met[id] ??= { n: 0, day: -1, facts: 0, small: -1, news: -1 });
+  const dock = nextFerry(tod);
+  const hurry = n.job?.kind === "commute" && n.commuted !== day && (n.act.type === "waitFerry" || n.goal?.type === "waitFerry") && dock >= 0 && dock - tod < 12;
+  let text: string;
+  if (met.n === 0) {
+    text = `${pick(w, L.FIRST_MEET)} ${fill(pick(w, n.job ? L.INTRO : L.INTRO_FREE), w, n)}`;
+    p.done.met = (p.done.met ?? 0) + 1;
+    n.rel.player = (n.rel.player ?? 0) + 4;
+  } else if (hurry) text = pick(w, L.HURRY);
+  else if (met.day === day) text = pick(w, L.GREET_AGAIN);
+  else if ((n.rel.player ?? 0) >= 30) text = pick(w, L.GREET_CLOSE);
+  else {
+    text = pick(w, L.GREET_KNOWN[partOfDay(tod)]);
+    if (met.day === day - 1 && rnd(w) < 0.5) text += ` ${pick(w, L.GREET_YESTERDAY)}`;
+  }
+  met.n++;
+  met.day = day;
+  const d = Math.sqrt((p.x - n.x) ** 2 + (p.y - n.y) ** 2) || 1;
+  if (!(n.act.spot && SPOTS[n.act.spot].sit)) {
+    n.fx = (p.x - n.x) / d;
+    n.fy = (p.y - n.y) / d;
+  }
+  p.fx = (n.x - p.x) / d;
+  p.fy = (n.y - p.y) / d;
+  p.mx = p.my = 0;
+  w.convo = { npc: id, text: fill(text, w, n), opts: options(w, n, hurry), turns: 0, start: m, hurry };
+  return true;
+}
+
+export function talkChoose(w: World, optId: string): boolean {
+  const c = w.convo;
+  if (!c || !c.opts.some((o) => o.id === optId)) return false;
+  const n = w.npcs.find((x) => x.id === c.npc)!,
+    p = w.player,
+    m = minuteOf(w),
+    day = dayOf(m),
+    met = p.met[c.npc];
+  const rel = (v: number) => (n.rel.player = Math.min(100, (n.rel.player ?? 0) + v));
+  if (optId === "bye") {
+    w.toast = { text: `${n.title}: ${fill(pick(w, L.BYE), w, n)}`, tick: w.tick };
+    w.convo = null;
+    return true;
+  }
+  let text = "";
+  if (optId === "small") {
+    text = pick(w, L.SMALL[mood(w, n, m)]);
+    rel(met.small === day ? 0.5 : 3);
+    met.small = day;
+  } else if (optId === "news") {
+    const item = [...w.feed].reverse().find((f) => m - f.m < 240 && f.m !== met.news && !f.text.includes(n.title));
+    if (item) {
+      text = pick(w, L.NEWS_LEAD) + item.text;
+      met.news = item.m;
+    } else text = pick(w, L.LORE);
+    rel(1);
+  } else if (optId === "about") {
+    const need = [0, 8, 20][met.facts];
+    if (met.facts < 3 && (n.rel.player ?? 0) >= need) {
+      text = L.BIO[n.id][met.facts++];
+      rel(2);
+    } else text = pick(w, L.NO_MORE);
+  } else if (optId.startsWith("buy:")) {
+    const item = ITEMS[optId.slice(4)];
+    if (p.money < item.price) text = pick(w, L.BUY_POOR);
+    else {
+      p.money -= item.price;
+      p.hunger = Math.max(0, p.hunger + item.hunger);
+      p.energy = Math.min(100, p.energy + item.energy);
+      p.done[item.done] = (p.done[item.done] ?? 0) + 1;
+      const till = n.job!.spot!.replace("w.", "").replace(/2$/, "");
+      w.tills[till] = (w.tills[till] ?? 0) + item.price;
+      text = pick(w, L.BUY_OK);
+      rel(1);
+    }
+  }
+  c.text = fill(text, w, n);
+  c.turns++;
+  c.opts = options(w, n, false);
+  return true;
+}
+
+export function talkEnd(w: World): void {
+  w.convo = null;
+}
