@@ -121,7 +121,11 @@ bedeli oyunun içindedir. Bütün karakterler yetişkindir; cinsellik sahne olar
   Evlilikte edinilen servetin yarısı paylaşılır; kusurlu taraf oyuncuysa ₺15.000 tazminat ve
   aylık ₺500 yoksulluk nafakası, her çocuk için ₺400 iştirak nafakası. Ödenmeyen icraya gider.
   Huzur dibe vurursa davayı eş açar.
-- **Miras**: seyrek olarak memleketten veraset ilamı gelir.
+- **Miras**: seyrek olarak memleketten veraset ilamı gelir. Hayat biterse mirasın kime kaldığı
+  yazılır (eş dörtte bir, çocuklar dörtte üç).
+- **Daireler** (H → Kaymakamlık ve odalar): bürokratik güç iki yoldan artar. Temiz yol: dernek ve
+  oda aidatı (yılda ₺300). Kestirme yol: memura zarf (₺200; yüzde altı ihtimalle tutanak, ceza
+  ve sabıka).
 - **İş kurma** (Mali Müşavir Saadet Hanım, pasaj): seyyar tezgâh ₺1.800, büfe ₺55.000, bakkal
   ₺120.000, kafe ₺260.000, limited şirket ₺12.500. Kasa her akşam kapanır; kazanç itibara,
   tanınırlığa, sosyalliğe (şirkette bürokratik güce) bakar. Ay başında sabit gider ve kârın
