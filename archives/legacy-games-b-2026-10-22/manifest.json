@@ -7270,11 +7270,11 @@
   "protectedFiles": [
     {
       "path": "public/games/apartman/app.js",
-      "sha256": "4127c2a899b9e8831c061d522431fb8edbce46313b288fbcb1a48e82e05ac00a"
+      "sha256": "67238d818905c74a7a8a4af84272354e2970a7d9c8c741bc4696f26169c1ecf0"
     },
     {
       "path": "public/games/apartman/help.js",
-      "sha256": "07e60f36ed8760244526b8b1c32a0f300a13e419e06c41ec8e5fcbcb88199c4d"
+      "sha256": "b95cad400ea150d3e18a034e1265521b975fcb8c8cab290e6e29f9aa5a5143e5"
     },
     {
       "path": "public/games/apartman/index.html",
@@ -7510,7 +7510,7 @@
     },
     {
       "path": "public/games/hanedanian/map.js",
-      "sha256": "e63a181c25931cdbf7fda2604bedcf5ad4432f0aae0ddf6c6bbff41187a9e8e8"
+      "sha256": "2482089cd40962596556109f28a5f26d8b6114e938185a72137cd7f7642e96fd"
     },
     {
       "path": "public/games/hanedanian/mapintel.js",
@@ -7542,7 +7542,7 @@
     },
     {
       "path": "public/games/next-wave/apartman-chains.js",
-      "sha256": "a4cfb3e6b4d81ef0e3feac794ac908a8dce0bc155824e7e2d127f49eafb8bad0"
+      "sha256": "aa4607c49771a0eee543e9f9f3e99f0ee16ad467d61b0b83841c4ce0e362b38a"
     },
     {
       "path": "public/games/next-wave/apartman-data.js",
@@ -7606,7 +7606,7 @@
     },
     {
       "path": "public/games/racon/index.html",
-      "sha256": "ab982fe19f449daafc132e7e201d0d842a1347e6e889642ebeb5e48bd228c72b"
+      "sha256": "2cedb0c5b9cc3b7ce4525ce96f29a547a153c7505efad3980f169ccc79b1e837"
     },
     {
       "path": "public/games/racon/layout-check.html",
@@ -7690,7 +7690,7 @@
     },
     {
       "path": "public/games/son-kasaba/presentation.js",
-      "sha256": "2f88cf3e9efa7a6e325f111e0f977a2e31a5cd64bfb750842f85d8bb73bed662"
+      "sha256": "7ea7354537a4d6cf8c092bec712696282d48de34bc95dc0d3615e7a6c9a6339d"
     },
     {
       "path": "public/games/son-kasaba/sim.js",
@@ -7698,7 +7698,7 @@
     },
     {
       "path": "public/games/son-kasaba/style.css",
-      "sha256": "6433c018e147e1844f8019743fafb1a3ad927015539450a813f30bef687c3bd1"
+      "sha256": "3f47d781fa70ba86054c61fd354ca3a14923870bdc59756925129fe16487665d"
     },
     {
       "path": "public/games/tc-sim/assets/map/quarter-edge.prompt.txt",

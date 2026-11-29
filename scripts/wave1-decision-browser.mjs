@@ -24,9 +24,19 @@ const results = [];
 let browser;
 let servedBefore, servedAfter;
 
+// TC SIM: DEVLET is archived from the published site (2026-10-22): the built
+// output serves only a redirecting archive page for it. Its engine modules
+// still ship (Apartman shares next-wave.js), but its own page and scenarios
+// are checked against the source tree only.
+async function devletIsArchived() {
+  const page = await fetch(`${base}/games/tc-sim-devlet/`);
+  return page.ok && (await page.text()).includes('Oyun arşivlendi');
+}
+const devletArchived = await devletIsArchived();
+
 async function servedManifest() {
   const files = ['next-wave.js', 'next-wave/devlet-content.js', 'next-wave/devlet-depth.js',
-    'next-wave/devlet-sim.js', 'tc-sim-devlet/presentation.js'];
+    'next-wave/devlet-sim.js', ...(devletArchived ? [] : ['tc-sim-devlet/presentation.js'])];
   const rows = await Promise.all(files.map(async file => {
     const response = await fetch(`${base}/games/${file}`);
     assert.equal(response.status, 200, `${file}: served module available`);
@@ -176,7 +186,7 @@ try {
   });
   for (const lang of ['tr', 'en', 'pl']) for (const viewport of [{width: 1280, height: 800}, {width: 390, height: 844}]) {
     const cell = {lang, viewport};
-    await scenario(cell, 'devlet-zero-treasury', async open => {
+    if (!devletArchived) await scenario(cell, 'devlet-zero-treasury', async open => {
       const fixture = treasuryFixture();
       const handle = await open('tc-sim-devlet', fixture);
       await click(handle, '#advance');
@@ -189,7 +199,7 @@ try {
       return finish(handle, {treasuryBefore: 0, treasuryAfter: saved.actual.treasury, turn: saved.time.turn, saveReload: true});
     });
 
-    await scenario(cell, 'devlet-terminal', async open => {
+    if (!devletArchived) await scenario(cell, 'devlet-terminal', async open => {
       const fixture = terminalFixture();
       const handle = await open('tc-sim-devlet', fixture);
       const choices = handle.page.locator('[data-content]');

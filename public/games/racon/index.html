@@ -4504,7 +4504,8 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     S.lig.ekipler.forEach(function (e) {
       e.nam = clamp(e.nam + ri(-1, 2), 0, 100);
       e.korku = clamp(e.korku + ri(-1, 2), 0, 100);
-      if (rng() < 0.12) e.sokak = Math.max(0, e.sokak + (rng() < 0.6 ? 1 : -1));
+      /* Stronger crews expand: a capable rival takes streets over a season too. */
+      if (rng() < 0.08 + num(e.guc, 40) / 900) e.sokak = Math.max(0, e.sokak + (rng() < 0.65 ? 1 : -1));
     });
   }
 

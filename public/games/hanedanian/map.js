@@ -130,6 +130,55 @@ export function riverCrossings(segments, river) {
   return crossings;
 }
 
+// Chain unit border edges into polylines, then round the stair corners with
+// two passes of Chaikin corner cutting so territory reads as a natural line.
+function smoothBorderPaths(segs) {
+  const byKey = new Map();
+  segs.forEach((seg, i) => seg.keys.forEach((k) => { let l = byKey.get(k); if (!l) byKey.set(k, (l = [])); l.push(i); }));
+  const used = new Uint8Array(segs.length), paths = [];
+  const farPoint = (seg, key) => (seg.keys[0] === key ? [seg.pts[2], seg.pts[3]] : [seg.pts[0], seg.pts[1]]);
+  const otherKey = (seg, key) => (seg.keys[0] === key ? seg.keys[1] : seg.keys[0]);
+  const extend = (key, out) => {
+    for (;;) {
+      const next = (byKey.get(key) || []).find((j) => !used[j]);
+      if (next === undefined) return key;
+      used[next] = 1;
+      out.push(...farPoint(segs[next], key));
+      key = otherKey(segs[next], key);
+    }
+  };
+  for (let i = 0; i < segs.length; i++) {
+    if (used[i]) continue;
+    used[i] = 1;
+    const seg = segs[i];
+    const fwd = [seg.pts[0], seg.pts[1], seg.pts[2], seg.pts[3]];
+    const endKey = extend(seg.keys[1], fwd);
+    const back = [];
+    const startKey = extend(seg.keys[0], back);
+    const pts = [];
+    for (let j = back.length - 2; j >= 0; j -= 2) pts.push(back[j], back[j + 1]);
+    pts.push(...fwd);
+    paths.push(chaikin(pts, startKey === endKey && pts.length > 6, 2));
+  }
+  return paths;
+}
+function chaikin(pts, closed, passes) {
+  let p = pts;
+  for (let pass = 0; pass < passes; pass++) {
+    const n = p.length / 2, out = [];
+    if (n < 3) return p;
+    if (!closed) out.push(p[0], p[1]);
+    const last = closed ? n : n - 1;
+    for (let i = 0; i < last; i++) {
+      const j = (i + 1) % n, ax = p[i * 2], ay = p[i * 2 + 1], bx = p[j * 2], by = p[j * 2 + 1];
+      out.push(ax * .75 + bx * .25, ay * .75 + by * .25, ax * .25 + bx * .75, ay * .25 + by * .75);
+    }
+    if (closed) out.push(out[0], out[1]); else out.push(p[p.length - 2], p[p.length - 1]);
+    p = out;
+  }
+  return p;
+}
+
 export class StrategyMap {
   constructor(canvas, options = {}) {
     this.canvas = canvas;
@@ -1403,9 +1452,11 @@ export class StrategyMap {
         const b = ownerAt(x + dx, y + dy), ib = indexAt(x + dx, y + dy);
         const ex = ox + (x + 1) * scale, ey = oy + (y + 1) * scale;
         const line = (shift) => dx ? [ex + shift, oy + y * scale, ex + shift, ey] : [ox + x * scale, ey + shift, ex, ey + shift];
+        // Grid keys of the edge's two corners, so segments can be chained later.
+        const keys = dx ? [`${x + 1},${y}`, `${x + 1},${y + 1}`] : [`${x},${y + 1}`, `${x + 1},${y + 1}`];
         if (a !== b) {
-          if (a) push(borders, a, ...line(-inset));
-          if (b) push(borders, b, ...line(inset));
+          if (a) push(borders, a, { keys, pts: line(-inset) });
+          if (b) push(borders, b, { keys, pts: line(inset) });
         }
         if (selectedIndex >= 0 && (ia === selectedIndex) !== (ib === selectedIndex)) area.push(...line(0));
       }
@@ -1425,10 +1476,16 @@ export class StrategyMap {
     ctx.setLineDash([]);
     const width = clamp(scale * .05, 1.2, 2.6);
     const stroke = (list) => { ctx.beginPath(); for (let i = 0; i < list.length; i += 4) { ctx.moveTo(list[i], list[i + 1]); ctx.lineTo(list[i + 2], list[i + 3]); } ctx.stroke(); };
-    for (const [owner, list] of borders) {
-      ctx.strokeStyle = 'rgba(8,12,10,.45)'; ctx.lineWidth = width + 3; stroke(list);
-      ctx.strokeStyle = 'rgba(243,234,212,.55)'; ctx.lineWidth = width + 1.4; stroke(list);
-      ctx.strokeStyle = this.factionColor(owner); ctx.lineWidth = width; stroke(list);
+    const strokePaths = (paths) => {
+      ctx.beginPath();
+      for (const pts of paths) { ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); }
+      ctx.stroke();
+    };
+    for (const [owner, segs] of borders) {
+      const paths = smoothBorderPaths(segs);
+      ctx.strokeStyle = 'rgba(8,12,10,.45)'; ctx.lineWidth = width + 3; strokePaths(paths);
+      ctx.strokeStyle = 'rgba(243,234,212,.55)'; ctx.lineWidth = width + 1.4; strokePaths(paths);
+      ctx.strokeStyle = this.factionColor(owner); ctx.lineWidth = width; strokePaths(paths);
     }
     if (area.length) {
       ctx.lineWidth = Math.max(1.6, width * .8);

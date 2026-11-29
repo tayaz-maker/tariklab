@@ -71,12 +71,16 @@ try {
         page.on("pageerror", (error) => errors.push(error.message));
         await page.goto(`http://127.0.0.1:${server.address().port}/games/tc-sim-boardworld/`);
         await page.locator('[data-testid="create-game"]').click();
-        await page.waitForFunction(() => window.boardworldInspect?.()?.version === 6);
+        // New games may already start on the version 7 expansion; older builds
+        // started on 6 and needed the expand button.
+        await page.waitForFunction(() => [6, 7].includes(window.boardworldInspect?.()?.version));
         await page.waitForFunction(
           () => !document.querySelector(".save-state")?.textContent.includes("Kaydediliyor"),
         );
-        await openBoardworldTab(page, "expansion");
-        await page.locator('[data-ui="expand"]').click();
+        if ((await page.evaluate(() => window.boardworldInspect().version)) === 6) {
+          await openBoardworldTab(page, "expansion");
+          await page.locator('[data-ui="expand"]').click();
+        }
         await page.waitForFunction(() => window.boardworldInspect?.()?.version === 7);
         await page.waitForFunction(
           () => !document.querySelector(".save-state")?.textContent.includes("Kaydediliyor"),
@@ -139,8 +143,11 @@ try {
               `${language}/${id}: missing reason`,
             );
           const kind = id.split(":")[1];
+          // Locked cards show only their reason to keep the list short; the
+          // terms stay in the card markup and open with "Öngörüyü incele".
+          const termsText = action.disabled ? await card.textContent() : actual;
           for (const term of terms[language][kind])
-            assert.match(actual, term, `${language}/${id}: missing ${term}`);
+            assert.match(termsText, term, `${language}/${id}: missing ${term}`);
           checks++;
         }
         assert.deepEqual(errors, []);

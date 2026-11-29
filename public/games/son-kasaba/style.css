@@ -589,3 +589,12 @@ button.is-stretching small { color: var(--danger); }
   background: rgba(247,238,222,.93);
   box-shadow: 0 30px 70px -30px rgba(90,50,20,.55);
 }
+
+.town-trajectory{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.town-trajectory h3{margin:0 0 6px}
+.goal-list{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 14px}
+.goal-list li{display:flex;gap:6px;align-items:baseline}
+.goal-list small{opacity:.7}
+.goal-ok span{color:#2f6b3f;font-weight:700}
+.goal-miss span{color:var(--danger);font-weight:700}
+.control-warn{color:var(--danger);font-weight:700}

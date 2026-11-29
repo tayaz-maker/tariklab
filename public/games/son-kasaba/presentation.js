@@ -11,6 +11,8 @@ import {
   ROLE_TEXT,
 } from "./data.js";
 import {
+  population,
+  endingFor,
   youngPopulation,
   indicators,
   economy,
@@ -138,6 +140,30 @@ const band = (v, inverse = false) => {
         ? t("İdare ediyor", "Holding up")
         : t("Güçlü", "Strong");
 };
+// Where the village is heading if the campaign closed today, and how far it is
+// from the best ending. The endings are computed from public numbers, so the
+// targets are shown rather than left for the player to guess.
+const SOLD_AT = 55;
+function trajectory(s) {
+  const i = indicators(s),
+    m = s.metrics,
+    now = endingFor(s).id;
+  const goals = [
+    [t("Nüfus", "Population"), population(s), 850, false],
+    [t("Genç/eğitimli", "Young/educated"), youngPopulation(s), 130, false],
+    [t("Halk güveni", "Public trust"), m.trust, 55, false],
+    [t("Hizmet", "Services"), i.services, 50, false],
+    [t("Şirket kontrolü", "Company control"), m.company, SOLD_AT, true],
+    [t("Eşitsizlik", "Inequality"), m.inequality, 68, true],
+  ];
+  const rows = goals
+    .map(([label, value, target, below]) => {
+      const ok = below ? value < target : value >= target;
+      return `<li class="${ok ? "goal-ok" : "goal-miss"}"><span aria-hidden="true">${ok ? "✓" : "✗"}</span> ${h(label)} <b>${number(value)}</b> <small>${below ? t(`${target} altında kalmalı`, `must stay below ${target}`) : t(`hedef ${target}+`, `target ${target}+`)}</small></li>`;
+    })
+    .join("");
+  return `<section class="town-trajectory"><h3>${t("Köyün gidişatı", "Where the village is heading")}</h3><p>${t("Kampanya bugün bitse", "If the campaign closed today")}: <strong>${h(tr(ENDINGS[now]))}</strong></p><p class="muted">${t(`En iyi son "${tr(ENDINGS.reborn)}" için:`, `For the best ending, "${tr(ENDINGS.reborn)}":`)}</p><ul class="goal-list">${rows}</ul></section>`;
+}
 function meter(label, value, inverse = false) {
   return `<div class="town-meter"><span>${h(label)}</span><strong>${number(value)}/100 · ${band(value, inverse)}</strong><meter min="0" max="100" value="${value}" aria-label="${h(label)}"></meter></div>`;
 }
@@ -296,7 +322,7 @@ export function townPanel(s) {
       .map(([k, v]) => `<article>${meter(tr(LABELS[k]), v, k === "inequality")}</article>`)
       .join(
         "",
-      )}</div><h3>${t("Masadaki talepler", "Requests on your desk")}</h3>${agenda(s, 2)}<h3>${t("Doğrudan belediye işleri", "Direct municipal work")}</h3>${civic(s, ["road", "water", "support", "festival"])}<details><summary>${t("Göstergeleri nasıl okumalı?", "How should I read the indicators?")}</summary><p>${t("İş, güven, hizmet ve kimlik 0–100 endeksleridir; nüfus kişi, para TL'dir. Eşitsizlik, kira ve kirlilikte düşük iyidir. Fiyat endeksi 100 başlangıç seviyesidir. Yüksek fiyat, işsizlik ve hizmet kaybı farklı haneleri farklı hızda göçe iter. Nüfus grupları birbirinden ayrıdır; aynı kişi iki kez sayılmaz.", "Jobs, trust, services and identity are 0–100 indices; population is people and money is TL. Lower inequality, rent pressure and pollution are better. The starting price index is 100. High prices, unemployment and service loss drive different households away at different rates. Population groups are separate; no person is counted twice.")}</p></details>`;
+      )}</div>${trajectory(s)}<h3>${t("Masadaki talepler", "Requests on your desk")}</h3>${agenda(s, 2)}<h3>${t("Doğrudan belediye işleri", "Direct municipal work")}</h3>${civic(s, ["road", "water", "support", "festival"])}<details><summary>${t("Göstergeleri nasıl okumalı?", "How should I read the indicators?")}</summary><p>${t("İş, güven, hizmet ve kimlik 0–100 endeksleridir; nüfus kişi, para TL'dir. Eşitsizlik, kira ve kirlilikte düşük iyidir. Fiyat endeksi 100 başlangıç seviyesidir. Yüksek fiyat, işsizlik ve hizmet kaybı farklı haneleri farklı hızda göçe iter. Nüfus grupları birbirinden ayrıdır; aynı kişi iki kez sayılmaz.", "Jobs, trust, services and identity are 0–100 indices; population is people and money is TL. Lower inequality, rent pressure and pollution are better. The starting price index is 100. High prices, unemployment and service loss drive different households away at different rates. Population groups are separate; no person is counted twice.")}</p></details>`;
   if (screen === "agenda") return agenda(s);
   if (screen === "budget") {
     const e = economy(s);
@@ -353,12 +379,12 @@ export function townPanel(s) {
       )
       .join("")}`;
   if (screen === "investors")
-    return `<h2>${t("Gelen paranın bir sahibi var", "The money has an owner")}</h2><p>${t("Her yeni imzada hibe ve iş getirisi azalır; hizmet/arazi yükü, güven bedeli ve şirket kontrolü büyür. Bazı yatırımlar birbiriyle çatışır. Pazarlık aynı ay kabul edilemez.", "Each additional signature yields fewer grants and jobs while service/land obligations, trust costs and company control grow. Some investments conflict. You cannot accept in the same month as negotiation.")}</p>${INVESTORS.map(
+    return `<h2>${t("Gelen paranın bir sahibi var", "The money has an owner")}</h2><p>${t("Her yeni imzada hibe ve iş getirisi azalır; hizmet/arazi yükü, güven bedeli ve şirket kontrolü büyür. Bazı yatırımlar birbiriyle çatışır. Pazarlık aynı ay kabul edilemez.", "Each additional signature yields fewer grants and jobs while service/land obligations, trust costs and company control grow. Some investments conflict. You cannot accept in the same month as negotiation.")}</p><div class="town-risk"><strong>${t("Şu anki şirket kontrolü", "Current company control")}: %${number(s.metrics.company)}</strong><p>${t(`Kontrol %${SOLD_AT} ve üstüne çıkarsa köy "${tr(ENDINGS.sold)}" sonuna gider.`, `At ${SOLD_AT}% control or more the village ends as "${tr(ENDINGS.sold)}".`)}</p></div>${INVESTORS.map(
       (d) => {
         const o = s.investors.find((o) => o.id === d.id),
           terms = investorTerms(s, d.id),
           required = TOWN_STAGES.find((stage) => stage.id === terms.requiredStage);
-        return `<article class="investor-file"><p class="eyebrow">${t("TEKLİF DOSYASI", "OFFER FILE")} · ${t("En erken ay", "Earliest month")} ${d.month}</p><h3>${h(tr(d.name))}</h3>${d.voice ? `<p class="npc-voice">${h(tr(d.voice))}</p>` : ""}${d.pitch ? `<p>${h(tr(d.pitch))}</p>` : ""}${d.costNote ? `<p><small>${h(tr(d.costNote))}</small></p>` : ""}<p>${t("Bu imzanın net şartı", "Terms for this signature")}: ${t("hibe", "grant")} ${number(terms.grant)} TL · ${t("iş", "jobs")} +${terms.jobs} · ${t("kontrol", "control")} +${terms.control}%</p><p>${t("Aylık hizmet/arazi yükü", "Monthly service/land obligation")}: ${number(terms.monthlyCommitment)} TL · ${t("güven bedeli", "trust cost")} −${terms.trustCost} · ${t("yerel kimlik bedeli", "local identity cost")} −${terms.identityCost}</p><p>${terms.conflict ? t("Mevcut yatırımla çıkar çatışması var.", "Conflicts with an existing investment.") : terms.aligned ? t("Köy kimliğiyle uyumlu.", "Aligned with the village identity.") : t("Köy kimliğiyle tam uyumlu değil.", "Not fully aligned with the village identity.")} · ${t("Gerekli katman", "Required layer")}: ${h(tr(required.label))}</p><p>${o.status === "unseen" ? t("Henüz masada değil; dönem ve en az 25 itibar gerekir.", "Not yet available; requires the period and reputation of at least 25.") : o.status === "accepted" ? t("İmzalandı", "Signed") : o.status === "rejected" ? t("Reddedildi", "Rejected") : o.negotiated ? t("Pazarlıklı teklif", "Negotiated offer") : t("Görüşmeye açık", "Open for discussion")}</p><div class="town-actions">${button(s, `investor:${d.id}:accept`, t("Kabul et", "Accept"))}${button(s, `investor:${d.id}:negotiate`, t("Pazarlık yap", "Negotiate"))}${button(s, `investor:${d.id}:reject`, t("Reddet", "Reject"))}</div></article>`;
+        return `<article class="investor-file"><p class="eyebrow">${t("TEKLİF DOSYASI", "OFFER FILE")} · ${t("En erken ay", "Earliest month")} ${d.month}</p><h3>${h(tr(d.name))}</h3>${d.voice ? `<p class="npc-voice">${h(tr(d.voice))}</p>` : ""}${d.pitch ? `<p>${h(tr(d.pitch))}</p>` : ""}${d.costNote ? `<p><small>${h(tr(d.costNote))}</small></p>` : ""}<p>${t("Bu imzanın net şartı", "Terms for this signature")}: ${t("hibe", "grant")} ${number(terms.grant)} TL · ${t("iş", "jobs")} +${terms.jobs} · ${t("kontrol", "control")} +${terms.control}% <span class="${s.metrics.company + terms.control >= SOLD_AT ? "control-warn" : ""}">(${t("imzadan sonra", "after signing")} %${number(s.metrics.company + terms.control)})</span></p><p>${t("Aylık hizmet/arazi yükü", "Monthly service/land obligation")}: ${number(terms.monthlyCommitment)} TL · ${t("güven bedeli", "trust cost")} −${terms.trustCost} · ${t("yerel kimlik bedeli", "local identity cost")} −${terms.identityCost}</p><p>${terms.conflict ? t("Mevcut yatırımla çıkar çatışması var.", "Conflicts with an existing investment.") : terms.aligned ? t("Köy kimliğiyle uyumlu.", "Aligned with the village identity.") : t("Köy kimliğiyle tam uyumlu değil.", "Not fully aligned with the village identity.")} · ${t("Gerekli katman", "Required layer")}: ${h(tr(required.label))}</p><p>${o.status === "unseen" ? t("Henüz masada değil; dönem ve en az 25 itibar gerekir.", "Not yet available; requires the period and reputation of at least 25.") : o.status === "accepted" ? t("İmzalandı", "Signed") : o.status === "rejected" ? t("Reddedildi", "Rejected") : o.negotiated ? t("Pazarlıklı teklif", "Negotiated offer") : t("Görüşmeye açık", "Open for discussion")}</p><div class="town-actions">${button(s, `investor:${d.id}:accept`, t("Kabul et", "Accept"))}${button(s, `investor:${d.id}:negotiate`, t("Pazarlık yap", "Negotiate"))}${button(s, `investor:${d.id}:reject`, t("Reddet", "Reject"))}</div></article>`;
       },
     ).join("")}`;
   if (screen === "files")
