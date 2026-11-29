@@ -208,7 +208,21 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
     // a block standing between the camera and the room the player is in turns to glass
     for (const b of BUILDINGS) {
-      const hides = !!pv && b !== pv && (b.y0 >= pv.y1 - 0.01 || b.x0 >= pv.x1 - 0.01) && px(b.x0, b.y1) < px(pv.x1, pv.y0) && px(b.x1, b.y0) > px(pv.x0, pv.y1) && py(b.x0, b.y0) - heightOf(b) - 60 < py(pv.x1, pv.y1);
+      let hides = !!pv && b !== pv && (b.y0 >= pv.y1 - 0.01 || b.x0 >= pv.x1 - 0.01) && px(b.x0, b.y1) < px(pv.x1, pv.y0) && px(b.x1, b.y0) > px(pv.x0, pv.y1) && py(b.x0, b.y0) - heightOf(b) - 60 < py(pv.x1, pv.y1);
+      // out of doors too: a player who walks behind a block (a back alley, a side street) must stay in sight
+      if (!pv && f.showPlayer) {
+        const X = w.player.x,
+          Y = w.player.y,
+          sx = px(X, Y),
+          h = heightOf(b);
+        if (X < b.x1 && Y < b.y1 && (X <= b.x0 + 0.01 || Y <= b.y0 + 0.01) && sx > px(b.x0, b.y1) && sx < px(b.x1, b.y0)) {
+          // the roof line at the player's column: the two back edges of the roof
+          const corner = px(b.x0, b.y0),
+            u = sx < corner ? (sx - px(b.x0, b.y1)) / (corner - px(b.x0, b.y1)) : (sx - corner) / (px(b.x1, b.y0) - corner),
+            top = sx < corner ? py(b.x0, b.y1, h) + (py(b.x0, b.y0, h) - py(b.x0, b.y1, h)) * u : py(b.x0, b.y0, h) + (py(b.x1, b.y0, h) - py(b.x0, b.y0, h)) * u;
+          hides = py(X, Y, 30) > top;
+        }
+      }
       const cur = ghost[b.id] ?? 0;
       ghost[b.id] = cur + Math.max(-dt / 260, Math.min(dt / 260, (hides ? 1 : 0) - cur));
     }
