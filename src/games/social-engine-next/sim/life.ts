@@ -501,7 +501,37 @@ export function strayed(w: World): void {
 }
 
 // ---- counters -------------------------------------------------------------------------------------
-export const LIFE = new Set(["emlak", "ibadet", "nikah", "ticaret", "hayat"]);
+export const LIFE = new Set(["emlak", "ibadet", "nikah", "ticaret", "hayat", "daire"]);
+
+/** Getting things done in offices: membership builds pull slowly and cleanly, an envelope builds it fast and may be seen. */
+function officeAct(w: World, id: string): string {
+  const p = w.player,
+    m = minuteOf(w);
+  if (!office(m)) return "Daireler hafta içi 09:00–17:00 açık.";
+  if (id === "uyelik") {
+    if (p.done.uyeDay !== undefined && dayOf(m) - p.done.uyeDay < 365) return "Bu yılın aidatını ödedin.";
+    if (!pay(w, 300)) return "Yıllık aidat ₺300.";
+    p.done.uyeDay = dayOf(m);
+    bump(p, "nufuz", 4);
+    bump(p, "itibar", 1);
+    bump(p, "sosyallik", 1);
+    return "Hemşehri derneğine ve esnaf odasına kaydoldun. Artık toplantılarda adın okunuyor, kapılar biraz daha kolay açılıyor.";
+  }
+  if (id === "zarf") {
+    if (!pay(w, 200)) return "Zarfa koyacak ₺200'ün yok.";
+    if (rnd(w) < 0.06) {
+      p.law.sabika++;
+      p.money = r2(Math.max(0, p.money - 1000));
+      bump(p, "itibar", -6);
+      bump(p, "nufuz", -4);
+      w.feed.push({ m, text: `${p.name} dairede memura zarf uzatırken tutanak tutulmuş.` });
+      return "Memur zarfı masaya koydu, amirini çağırdı. Tutanak tutuldu; ₺1.000 de ceza. Bu iş sabıkana işlendi.";
+    }
+    bump(p, "nufuz", 2);
+    return "Zarf çekmeceye girdi. “Siz yarın bir uğrayın,” dedi memur; dosyan üste alındı.";
+  }
+  return "Bu işlem burada yapılmıyor.";
+}
 
 export function lifeAct(w: World, svc: string, id: string, amount: number): string {
   amount = Number.isFinite(amount) ? amount : 0;
@@ -509,6 +539,7 @@ export function lifeAct(w: World, svc: string, id: string, amount: number): stri
   if (svc === "ibadet") return faithAct(w, id, amount);
   if (svc === "nikah") return weddingAct(w, id);
   if (svc === "ticaret") return tradeAct(w, id, amount);
+  if (svc === "daire") return officeAct(w, id);
   return "Bu işlem burada yapılmıyor.";
 }
 
@@ -531,7 +562,7 @@ export function lifeView(w: World, svc: string): View {
         ["Mülk", p.props.length ? p.props.map((x) => x.label).join(", ") : "yok"],
         ["İş", p.biz ? TRADES[p.biz.kind].label : "yok"],
       ],
-      groups: [{ title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }] }],
+      groups: [{ title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],
     };
   }
   if (svc === "emlak") {
@@ -559,6 +590,18 @@ export function lifeView(w: World, svc: string): View {
     return {
       title: t ? t.place : "Kendi başına", sub: `İnancın: ${faith}. Manevi gücün ${Math.round(p.stats.maneviyat)}/100.`, lines: [],
       groups: [t ? { title: "İbadet", actions: [{ id: "vakit", label: t.daily }, { id: "hafta", label: t.weekly, off: dowOf(m) === t.dow && todOf(m) >= t.from && todOf(m) < t.to ? undefined : "vakti değil" }, { id: "sadaka", label: t.alms, amount: "TL" }] } : { title: "Sükûnet", actions: [{ id: "sukut", label: "Rıhtımda sessizce otur" }] }, change],
+    };
+  }
+  if (svc === "daire") {
+    const open = office(m);
+    return {
+      title: "Kaymakamlık ve odalar", sub: "Evrak burada yürür ya da yürümez. Hafta içi 09:00–17:00.", lines: [...cash, ["Bürokratik gücün", `${Math.round(p.stats.nufuz)}/100`], ["Sabıka", String(p.law.sabika)]], closed: open ? undefined : "Kapalı",
+      groups: open
+        ? [
+            { title: "Temiz yol", note: "Dernek ve oda üyeliği yılda bir yenilenir. Tanınırsın, sözün dinlenir; ruhsat, kredi ve şirket işlerinde bekleme kısalır.", actions: [{ id: "uyelik", label: "Hemşehri derneği ve esnaf odası aidatı · ₺300" }] },
+            { title: "Kestirme yol", note: "Hızlıdır. Yüzde altı ihtimalle tutanak, ceza ve sabıka.", actions: [{ id: "zarf", label: "Memura zarf bırak · ₺200" }] },
+          ]
+        : [],
     };
   }
   if (svc === "nikah") {

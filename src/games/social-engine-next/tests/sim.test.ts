@@ -1225,12 +1225,27 @@ test("a business earns by its owner's standing, pays its costs and tax, and can 
   // every counter of this kind opens, by day and by night, and version 5 saves gain a home
   for (const tod of [hm(11), hm(23)]) {
     setClock(w, 2, tod);
-    for (const id of ["hayat", "emlak", "ibadet", "nikah", "ticaret"]) {
+    for (const id of ["hayat", "emlak", "ibadet", "nikah", "ticaret", "daire"]) {
       const v = serviceView(w, id);
       assert.ok(v.title.length > 2, id);
       for (const g of v.groups) for (const a of g.actions) assert.ok(a.id && a.label, `${id}: ${a.id}`);
     }
   }
+  // pull with the offices: the clean way once a year, the quick way at a risk
+  const o = createWorld(78, "Deniz", undefined, true, { origin: "gurbetci" });
+  setClock(o, 1, hm(11));
+  const pull = o.player.stats.nufuz;
+  assert.match(lifeAct(o, "daire", "uyelik", 0), /kaydoldun/);
+  assert.equal(o.player.stats.nufuz, pull + 4);
+  assert.match(lifeAct(o, "daire", "uyelik", 0), /Bu yılın/);
+  let caught = 0;
+  o.player.money = 100000;
+  for (let i = 0; i < 300; i++) if (lifeAct(o, "daire", "zarf", 0).includes("Tutanak")) caught++;
+  assert.ok(caught >= 5 && caught <= 40, `an envelope is seen now and then (${caught}/300)`);
+  assert.equal(o.player.law.sabika, caught);
+  setClock(o, 1, hm(22));
+  assert.match(lifeAct(o, "daire", "zarf", 0), /hafta içi/);
+
   const old = JSON.parse(JSON.stringify(createWorld(12)));
   for (const k of ["home", "props", "love", "biz"]) delete old.player[k];
   delete old.player.stats.maneviyat;

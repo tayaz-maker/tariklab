@@ -9,7 +9,7 @@ import { LIFE, lifeAct, lifeView } from "./life.ts";
 
 const MONEY = new Set(["atm", "banka", "kuyumcu"]);
 /** Which counter a counter's "back" button returns to. */
-export const PARENT: Record<string, string> = { banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat" };
+export const PARENT: Record<string, string> = { banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat" };
 
 export function serviceView(w: World, id: string): View {
   return MONEY.has(id) ? financeView(w, id) : LIFE.has(id) ? lifeView(w, id) : nightView(w, id);

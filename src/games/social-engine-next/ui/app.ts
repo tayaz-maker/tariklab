@@ -390,6 +390,18 @@ function closePanel(): void {
   $("panel").innerHTML = "";
 }
 
+/** Who inherits, by the shares the civil code gives a spouse and children. */
+function heirs(w: World): string {
+  const l = w.player.love,
+    spouse = l.stage === 4 ? w.npcs.find((n) => n.id === l.who)!.title : "",
+    kids = l.kids.map((k) => k.name).join(", ");
+  if (netWorth(w) <= 0) return "Geride bölüşülecek bir şey kalmadı; borçları mirasçıları reddetti.";
+  if (spouse && kids) return `Mirasın dörtte biri eşi ${spouse}'e, dörtte üçü çocuklarına (${kids}) kaldı.`;
+  if (kids) return `Mirasın tamamı çocuklarına (${kids}) kaldı.`;
+  if (spouse) return `Çocuğu yoktu; mirasın yarısı eşi ${spouse}'e, yarısı memleketteki ailesine kaldı.`;
+  return "Eşi ve çocuğu yoktu; mirası memleketteki ailesine kaldı.";
+}
+
 /** The counter the player is standing at, what the clerk last said and what is typed in the amount box. */
 const svc = { id: "", msg: "", amount: "" };
 function openService(id: string, msg = ""): void {
@@ -419,6 +431,7 @@ function openPanel(name: string, tab = "goals"): void {
   } else if (name === "over") {
     el.innerHTML = `<div class="sheet card intro"><p class="eyebrow">Hayat bitti</p><h2>${esc(w.player.name)}</h2><p>${esc(w.over ?? "")}</p>
       <p>${Object.keys(w.player.met).length} komşu tanıdı, ${w.player.done.errand ?? 0} emanet taşıdı. Geride ${tl(netWorth(w))} bıraktı.</p>
+      <p>${esc(heirs(w))}</p>
       <div class="menu"><button class="primary" data-a="quit">Ana menü</button></div></div>`;
     return;
   } else if (name === "svc") {
