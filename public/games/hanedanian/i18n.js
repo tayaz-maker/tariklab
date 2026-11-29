@@ -20,7 +20,6 @@ const EN = new Map(Object.entries({
   "Rakipler yeniden kendi çıkarlarının peşine düştü.": "The rivals are back to chasing their own interests.",
   "Sana karşı ittifak kuruldu": "An alliance formed against you",
   "İttifak dağıldı": "The alliance broke up",
-  "TEHDİT": "THREAT",
   "Rakipler birbiriyle savaşmayı bıraktı, seferlerini senin yurtlarına çeviriyor. Ateşkes ve bağlılık ittifakı böler; önderliğin azalırsa dağılır.": "The rivals have stopped fighting each other and are turning on your towns. Truces and vassalage split the alliance; it breaks up if your lead shrinks.",
   "Hanedan hafızası": "Dynasty chronicle",
   "Bu eski kayıtta önceki olayların tarihleri bulunmuyor.": "This older save has no dates for past events.",
