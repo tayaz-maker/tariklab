@@ -49,12 +49,12 @@ const CHUNK = 512;
 const SHOP_HOURS: Record<string, [number, number]> = {
   balik: [hm(8), hm(18, 30)], sahaf: [hm(10), hm(19)], fener: [hm(9, 30), hm(18, 30)], eczane: [hm(9), hm(19)], poyraz: [hm(10), hm(20)],
 };
-const BOATS: [number, number, string][] = [[45.9, 20.5, "#c5452f"], [46.1, 23.2, "#3d7393"], [20.2, 28.3, "#e6bd3f"], [8.4, 28.2, "#f4f1ea"], [46, 9.5, "#3f7f5c"]];
-const BOLLARDS: [number, number][] = [];
+export const BOATS: [number, number, string][] = [[45.9, 20.5, "#c5452f"], [46.1, 23.2, "#3d7393"], [20.2, 28.3, "#e6bd3f"], [8.4, 28.2, "#f4f1ea"], [46, 9.5, "#3f7f5c"]];
+export const BOLLARDS: [number, number][] = [];
 for (let x = 1.5; x < 45; x += 3) if (x < 22.5 || x > 27.5) BOLLARDS.push([x, 26.86]);
 for (let y = 4.5; y < 27; y += 3) BOLLARDS.push([44.86, y]);
 
-const DECOR: Decor[] = [
+export const DECOR: Decor[] = [
   { k: "pot", x: 10.2, y: 9.26, a: 2 }, { k: "pot", x: 12.75, y: 9.26, a: 0 }, { k: "pot", x: 33.25, y: 9.26, a: 2 }, { k: "pot", x: 35.7, y: 9.26, a: 3 },
   { k: "pot", x: 8.28, y: 15.2, a: 6 }, { k: "pot", x: 8.28, y: 17.8, a: 5 }, { k: "pot", x: 39.4, y: 9.26, a: 9 }, { k: "pot", x: 8.28, y: 10.2, a: 4 },
   { k: "pot", x: 17.6, y: 9.26, a: 1 }, { k: "pot", x: 8.28, y: 20.2, a: 8 }, { k: "pot", x: 31.6, y: 9.26, a: 7 },
@@ -79,12 +79,12 @@ const birdSpot = (): [number, number] => {
 };
 
 // The city beyond the slice: two rows to the north, three columns to the west.
-const BACKDROP: Building[] = [];
+export const BACKDROP: Building[] = [];
 for (const gy of [-11, -4]) for (let gx = -26; gx + 6 <= 45; gx += 7) BACKDROP.push({ id: `bn${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 6, floors: 4 + Math.floor(hash(gx, gy, 5) * 4) });
 for (const gx of [-19, -12, -5]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `bw${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 4 + Math.floor(hash(gx, gy, 6) * 4) });
 BACKDROP.sort((a, b) => a.x1 + a.y1 - b.x1 - b.y1);
 
-const CRIES: Record<string, string[]> = {
+export const CRIES: Record<string, string[]> = {
   "w.simit": ["Simiiit! Taze simit!", "Sıcak simit, çıtır simit!", "Simitçi geldi!"],
   "w.balik": ["Balık taze, balık!", "İstavrit geldi, istavrit!", "Denizden yeni çıktı!"],
   "w.balik2": ["Buyur abla, taze balık!"],

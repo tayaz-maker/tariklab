@@ -1,7 +1,7 @@
 import { hash } from "../core/rng.ts";
 import { BUILDINGS, PROPS, SPOTS, T, W, H, tileAt } from "../world/map.ts";
 import { PAL } from "./palette.ts";
-import { type Ctx, HW, HH, px, py, poly, ellipse, rgba, shade } from "./iso.ts";
+import { type Ctx, HW, HH, px, py, poly, ellipse, rgba, shade, isFlat } from "./iso.ts";
 
 const WALL = 15;
 const solid = (t: number): boolean => t === T.SOLID || t === T.FLOOR;
@@ -90,7 +90,8 @@ function tile(c: Ctx, x: number, y: number): void {
     Y = py(x, y),
     h = hash(x, y, 7),
     vary = (base: string, amt = 0.03) => shade(base, (h - 0.5) * 2 * amt);
-  const diamond = [X, Y - 0.4, X + HW + 0.6, Y + HH, X, Y + HH * 2 + 0.4, X - HW - 0.6, Y + HH];
+  // painted straight down for the 3D ground, a tile is simply its square
+  const diamond = isFlat() ? [px(x, y) - 0.5, py(x, y) - 0.5, px(x + 1, y) + 0.5, py(x + 1, y) - 0.5, px(x + 1, y + 1) + 0.5, py(x + 1, y + 1) + 0.5, px(x, y + 1) - 0.5, py(x, y + 1) + 0.5] : [X, Y - 0.4, X + HW + 0.6, Y + HH, X, Y + HH * 2 + 0.4, X - HW - 0.6, Y + HH];
   if (solid(t)) {
     // dark under a building, plain asphalt in the back lanes between blocks
     const inside = BUILDINGS.some((b) => x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1);
@@ -207,12 +208,13 @@ function tile(c: Ctx, x: number, y: number): void {
   // kerb line between the cobbled street and the square
   if (t === T.PLAZA && tileAt(x, y - 1) === T.COBBLE) {
     c.beginPath();
-    c.moveTo(X, Y);
-    c.lineTo(X + HW, Y + HH);
+    c.moveTo(px(x, y), py(x, y));
+    c.lineTo(px(x + 1, y), py(x + 1, y));
     c.strokeStyle = "#efe6cf";
     c.lineWidth = 2;
     c.stroke();
   }
+  if (isFlat()) return; // the 3D ground builds its own walls
   // seawall and pier sides
   const wood = t === T.PIER;
   const face = wood ? PAL.pierJoint : PAL.quayWall;
