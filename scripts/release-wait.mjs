@@ -1,6 +1,9 @@
 // Workers Builds starts alongside Actions. Wait only for the same main SHA;
 // failures, stale branches and API errors still stop publication immediately.
-export async function waitForRelease({ sha, main, runs, read, verify, delay, attempts = 17 }) {
+// Budget: 20 polls x 45 s = 15 min, inside the 20-minute Workers Builds limit
+// with time left for install, build and deploy. 17 polls (12.75 min) missed a
+// main CI run that finished in 16 minutes by seconds (2026-11-29, #275).
+export async function waitForRelease({ sha, main, runs, read, verify, delay, attempts = 20 }) {
   for (let attempt = 0; ; attempt++) {
     if (sha !== main) throw new Error("Main moved; refuse a stale production release");
     const paths = [
