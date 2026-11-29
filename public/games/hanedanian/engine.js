@@ -535,6 +535,47 @@ const AI_PRIORITIES = {
   opportunist: {building:'barracks',level:3,force:1.05,trade:0.3,attack:0.45,expand:1000,towns:6,distance:20,truce:0.2},
   ambitious: {building:'hall',level:4,force:1.2,trade:0.4,attack:0.5,expand:700,towns:7,distance:24,truce:0.25},
 };
+// A clear leader draws the other dynasties together. Before this the rivals
+// fought each other as readily as the player, so a well-run realm met no real
+// resistance: an automated player won every route on every seed without
+// losing a town. The coalition forms when the player clearly leads (two more
+// towns than any rival, or the late campaign), dissolves when the lead is
+// gone, and never includes the player's sworn vassals.
+const COALITION_TROOPS = 1.15;
+function coalitionOf(state) { return state.campaign.coalition?.active ? state.campaign.coalition : null; }
+function inCoalition(state, factionId) { return !!coalitionOf(state)?.members.includes(factionId); }
+function updateCoalition(state) {
+  const player = state.playerId, mine = ownSettlements(state, player).length;
+  const rivals = state.factions.filter(f => f.id !== player);
+  const strongest = Math.max(0, ...rivals.map(f => ownSettlements(state, f.id).length));
+  const current = state.campaign.coalition || { active: false, since: 0, members: [] };
+  const leading = mine >= Math.max(4, strongest + 2) || (state.campaign.stage >= 3 && mine > strongest);
+  const faded = mine <= strongest && state.campaign.stage < 3;
+  if (!current.active && leading) {
+    const members = rivals.filter(f => ownSettlements(state, f.id).length && !f.relations[player]?.vasal && (f.relations[player]?.score ?? 0) < 40).map(f => f.id);
+    if (members.length < 2) return;
+    state.campaign.coalition = { active: true, since: state.time, members };
+    for (const id of members) {
+      const rel = relation(state, id, player);
+      setRelation(state, id, player, { score: Math.max(-100, rel.score - 15) });
+    }
+    report(state, 'diplomacy', 'Komşu hanedanlar sana karşı birleşti', 'Gücün göze battı. Rakipler kendi aralarındaki kavgayı bıraktı ve seferlerini senin yurtlarına çeviriyor. Surları güçlendir, ateşkes ya da bağlılıkla ittifakı böl.', true);
+    recordChronicle(state, `coalition:${state.time}`, 'diplomacy', 'Sana karşı ittifak kuruldu', `${members.length} hanedan`);
+  } else if (current.active) {
+    // Vassals and dynasties that have lost every town leave the alliance.
+    current.members = current.members.filter(id => ownSettlements(state, id).length && !getFaction(state, id)?.relations[player]?.vasal);
+    if (faded || current.members.length < 2) {
+      state.campaign.coalition = { active: false, since: state.time, members: [] };
+      report(state, 'diplomacy', 'Sana karşı kurulan ittifak dağıldı', 'Rakipler yeniden kendi çıkarlarının peşine düştü.');
+      recordChronicle(state, `coalition-end:${state.time}`, 'diplomacy', 'İttifak dağıldı', '');
+    }
+  }
+}
+function alliedPowerAt(state, faction, target) {
+  // Coalition armies already marching on the same town count toward a joint assault.
+  if (!inCoalition(state, faction.id)) return 0;
+  return state.armies.filter(a => a.ownerId !== faction.id && inCoalition(state, a.ownerId) && a.mission === 'attack' && !a.returning && a.to.x === target.x && a.to.y === target.y).reduce((n, a) => n + combatPower(a.troops), 0);
+}
 function aiKnowledge(state, faction, town) {
   const intel=faction.intel?.[`${town.x},${town.y}`];
   return intel?.ownerId===town.ownerId && state.time-intel.time<=360 ? intel : null;
@@ -544,11 +585,12 @@ function thinkAI(state, faction) {
   if (!towns.length) return;
   const town = towns[Math.floor(random(state) * towns.length)], actions = (type, extras) => execute(state, { type, settlementId: town.id, ...extras }, faction.id);
   faction.nextThink = state.time + 105 + Math.floor(random(state) * 80);
-  const rivals = state.settlements.filter(other => other.ownerId !== faction.id && !atPeace(state, faction.id, other.ownerId));
+  const allied = inCoalition(state, faction.id);
+  const rivals = state.settlements.filter(other => other.ownerId !== faction.id && !atPeace(state, faction.id, other.ownerId) && !(allied && inCoalition(state, other.ownerId)));
   rivals.sort((a,b)=>{
     const value=t=>{const intel=aiKnowledge(state,faction,t);const rel=relation(state,faction.id,t.ownerId), recent=(rel.history||[]).filter(e=>state.time-e.time<=2400);
       const memory=recent.some(e=>['war','claim'].includes(e.kind))?-60:recent.some(e=>['aid','trade','truce','vasal','bond'].includes(e.kind))?60:0;
-      return (intel?combatPower(intel.troops,'defense'):5000)+distance(town,t)*(profile?.distance??30)+rel.score*(faction.archetype==='merchant'?6:faction.archetype==='opportunist'?2:4)+memory;};
+      return (intel?combatPower(intel.troops,'defense'):5000)+distance(town,t)*(profile?.distance??30)+rel.score*(faction.archetype==='merchant'?6:faction.archetype==='opportunist'?2:4)+memory-(allied&&t.ownerId===state.playerId?2500:0);};
     return value(a)-value(b)||a.id.localeCompare(b.id);
   });
   const target=rivals[0], known=target&&aiKnowledge(state,faction,target);
@@ -576,7 +618,7 @@ function thinkAI(state, faction) {
     if(town.buildings.barracks<4 && !town.queue.some(q=>q.building==='barracks')) actions('build',{building:'barracks'});
     else if(town.buildings.barracks>=4 && town.troops.siege<4 && !town.queue.some(q=>q.unit==='siege')) actions('train',{unit:'siege',count:Math.min(2,4-town.troops.siege,6-siegeTotal)});
   }
-  const troopLimit = (55 + Math.min(110, state.time / 70)) * (profile?.force ?? 1);
+  const troopLimit = (55 + Math.min(110, state.time / 70)) * (profile?.force ?? 1) * (allied ? COALITION_TROOPS : 1);
   if (getTroopCount(town.troops) < troopLimit && town.queue.length < 3 && rates.food > 0.2) {
     const unit = town.troops.scout < 3 ? 'scout' : town.buildings.barracks >= 3 && ['raider','ambitious'].includes(faction.archetype) ? 'rider' : town.buildings.barracks >= 2 && (['merchant','opportunist'].includes(faction.archetype) || faction.archetype!=='expansionist' && random(state) > 0.5) ? 'archer' : 'spear';
     actions('train', { unit, count: 3 + Math.floor(random(state) * 4) });
@@ -604,12 +646,14 @@ function thinkAI(state, faction) {
     }
   }
   if (target && state.time > 450 && town.troops.scout && random(state) < 0.3 && !state.armies.some(a => a.fromId === town.id && a.mission === 'scout')) actions('scout', { x: target.x, y: target.y, count: Math.min(4,town.troops.scout) });
-  if (target && known && state.time > 2400 && (target.ownerId !== state.playerId || state.time > 3600) && distance(town, target) < 20 && state.time-(faction.lastAttackAt??-720)>=720 && (!conquest || town.troops.siege>=4) && !state.armies.some(a => a.ownerId === faction.id && a.mission === 'attack')) {
+  if (target && known && state.time > 2400 && (target.ownerId !== state.playerId || state.time > 3600 || allied) && distance(town, target) < 20 && state.time-(faction.lastAttackAt??-720)>=720 && (!conquest || town.troops.siege>=4) && !state.armies.some(a => a.ownerId === faction.id && a.mission === 'attack')) {
     const reserved=towns.length+state.armies.filter(a=>a.ownerId===faction.id&&a.mission==='expand'&&!a.returning).length;
     const canTake=conquest&&reserved<7;
     const troops = Object.fromEntries(UNIT_KEYS.map(key => [key, key === 'scout' ? 0 : key === 'siege' ? (sideTarget&&!canTake?0:Math.min(6,town.troops.siege)) : Math.floor(town.troops[key] * 0.55)]));
     const defense = Math.max(15, combatPower(known.troops, 'defense')) * (1 + Math.max(0,known.buildings.wall-Math.floor(troops.siege/3)) * 0.15) * TERRAINS[getTile(state.world, target.x, target.y).terrain].defense;
-    if (combatPower(troops) > defense * 1.3 && random(state) < (profile?.attack ?? (faction.archetype === 'raider' ? 0.7 : 0.3))) { const launched=actions('attack', { x: target.x, y: target.y, troops }); if(launched.ok) faction.lastAttackAt=state.time; }
+    const own = combatPower(troops), joint = own + alliedPowerAt(state, faction, target);
+    const ready = own > defense * 1.3 || (allied && target.ownerId === state.playerId && own > defense * 0.35 && joint > defense * 1.3);
+    if (ready && random(state) < (profile?.attack ?? (faction.archetype === 'raider' ? 0.7 : 0.3)) * (allied && target.ownerId === state.playerId ? 1.5 : 1)) { const launched=actions('attack', { x: target.x, y: target.y, troops }); if(launched.ok) faction.lastAttackAt=state.time; }
   }
   for (const army of state.armies.filter(a => a.ownerId === faction.id && a.mission === 'attack' && !a.returning)) {
     const opponent = getSettlementAt(state, army.to.x, army.to.y);
@@ -652,6 +696,7 @@ function tick(state, rateCache) {
   }
   for (const army of [...state.armies]) if (army.arriveAt <= state.time) { resolveArmy(state, army); rateCache.clear(); }
   state.armies = state.armies.filter(army => !army.remove);
+  if (state.time % 120 === 0) updateCoalition(state);
   for (const faction of state.factions) if (faction.id !== state.playerId && state.time >= faction.nextThink) thinkAI(state, faction);
   if (state.time >= state.dynasty.nextEvent && !state.dynasty.pendingEvent) {
     state.dynasty.pendingEvent = { id: nextId(state, 'event'), type: 'heir', title: 'Varis divana geliyor', text: `${state.dynasty.heir} için bir görev seç. Mentorluk 30 deneyim; eğitim 120 erzak ve 80 keresteyle 80 deneyim; siyasi bağ 15 nüfuzla bütün ilişkilerde +15 sağlar.` };
@@ -798,6 +843,10 @@ function inspectState(state) {
   if(campaign?.chronicle!==undefined) {
     const entries=campaign.chronicle;
     check(Array.isArray(entries)&&entries.length<=64&&new Set(entries.map(e=>e?.key)).size===entries.length&&entries.every(e=>plain(e)&&boundedString(e.key,100)&&e.key.length>0&&integer(e.time,0,state.time)&&['foundation','settlement','strategy','battle','loss','diplomacy','victory'].includes(e.type)&&boundedString(e.title,200)&&boundedString(e.text,1000)),'Kampanya hafızası geçersiz.');
+  }
+  if(campaign?.coalition!==undefined) {
+    const c=campaign.coalition;
+    check(plain(c)&&typeof c.active==='boolean'&&integer(c.since,0,state.time)&&Array.isArray(c.members)&&c.members.length<=state.factions.length&&c.members.every(id=>state.factions.some(f=>f.id===id&&id!==state.playerId)),'İttifak kaydı geçersiz.');
   }
   if(campaign?.victoryFacts!==undefined) {
     const f=campaign.victoryFacts;

@@ -593,12 +593,19 @@ function syncFieldGuide(force = false) {
 function goalHTML(goal) {
   return `<div class="goal"><div><span>${esc(goal.label)}</span><span>${fmt(goal.current)} / ${fmt(goal.target)}</span></div><progress max="${goal.target}" value="${Math.min(goal.current, goal.target)}" aria-label="${esc(goal.label)}"></progress></div>`;
 }
+// Shown while the other dynasties are allied against the player, so the wave
+// of attacks has a visible cause and a way out (truce, vassals, losing the lead).
+function coalitionHTML() {
+  const c = state.campaign.coalition;
+  if (!c?.active) return "";
+  return `<div class="rail-coalition" role="status"><p class="eyebrow">TEHDİT</p><strong>Sana karşı ittifak: ${c.members.length} hanedan</strong><p>Rakipler birbiriyle savaşmayı bıraktı, seferlerini senin yurtlarına çeviriyor. Ateşkes ve bağlılık ittifakı böler; önderliğin azalırsa dağılır.</p></div>`;
+}
 function renderRail() {
   if (!state) return;
   const towns = getPlayerSettlements(state),
     campaign = getCampaign(state);
   $("settlement-rail").innerHTML =
-    `<div class="rail-head"><p class="eyebrow">YERLEŞİMLERİN</p><span class="badge">${towns.length}</span></div>${towns.map((t) => `<button class="settlement-card ${t.id === activeTown()?.id ? "active" : ""}" data-town="${esc(t.id)}"><strong>${esc(t.name)}</strong><small>${esc(getSettlementRole(state, t))} · ${t.x}, ${t.y}</small></button>`).join("")}<div class="rail-objective"><p class="eyebrow">${esc(campaign.label)}</p>${campaign.goals.map(goalHTML).join("")}</div><p class="rail-tip">Kaynaklar yerleşimlere aittir. İkinci yerleşimden sonra kervanlarla birbirini besleyen bir ağ kur.</p><button class="panel-button" data-view="council">Divan raporları →</button><p class="rail-tip">Dünya tohumu<br><strong>${esc(state.world.seed)}</strong><br>${readyOffline ? "Çevrimdışı paket hazır" : "Çevrimdışı paket hazırlanıyor"}</p>`;
+    `<div class="rail-head"><p class="eyebrow">YERLEŞİMLERİN</p><span class="badge">${towns.length}</span></div>${towns.map((t) => `<button class="settlement-card ${t.id === activeTown()?.id ? "active" : ""}" data-town="${esc(t.id)}"><strong>${esc(t.name)}</strong><small>${esc(getSettlementRole(state, t))} · ${t.x}, ${t.y}</small></button>`).join("")}${coalitionHTML()}<div class="rail-objective"><p class="eyebrow">${esc(campaign.label)}</p>${campaign.goals.map(goalHTML).join("")}</div><p class="rail-tip">Kaynaklar yerleşimlere aittir. İkinci yerleşimden sonra kervanlarla birbirini besleyen bir ağ kur.</p><button class="panel-button" data-view="council">Divan raporları →</button><p class="rail-tip">Dünya tohumu<br><strong>${esc(state.world.seed)}</strong><br>${readyOffline ? "Çevrimdışı paket hazır" : "Çevrimdışı paket hazırlanıyor"}</p>`;
 }
 function renderInspector() {
   const el = $("inspector");

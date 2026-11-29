@@ -2065,3 +2065,7 @@ body.toast-visible .section-view {
 .dynasty-skills p { margin: 8px 0; }
 .dynasty-skills small { display: block; line-height: 1.5; }
 @media (max-width: 850px) { .heir-options { grid-template-columns: 1fr; } .heir-options > div + div { border-top: 1px solid var(--line); padding-top: 16px; } }
+
+.rail-coalition{margin:10px 0;padding:10px 12px;border:1px solid rgba(214,92,64,.55);border-radius:10px;background:rgba(214,92,64,.12)}
+.rail-coalition strong{display:block;margin:2px 0 4px}
+.rail-coalition p:last-child{margin:0;font-size:.85em;opacity:.85}
