@@ -7,11 +7,11 @@ import { BUILDINGS, PROPS, T, W, H, tileAt, venueAt, type Building } from "../wo
 import { PAL } from "../render/palette.ts";
 import { NULL_CTX, capture, setFlat, type Sink } from "../render/iso.ts";
 import { paintGround } from "../render/ground.ts";
-import { AWNINGS, FLOORS, STYLES, WALLS, backdropStyle, drawAwning, faceTexture, heightOf, roofGeometry, IH } from "../render/buildings.ts";
+import { AWNINGS, FLOORS, STYLES, WALLS, backdropStyle, drawAwning, faceTexture, heightOf, roofGeometry } from "../render/buildings.ts";
 import { drawProp } from "../render/props.ts";
 import { BACKDROP, BOATS, BOLLARDS, DECOR } from "../render/renderer.ts";
 import { Geo, MAT, PX_H, colour, type V3 } from "./geo.ts";
-import { prop3d } from "./props3d.ts";
+import { car, prop3d, scooter } from "./props3d.ts";
 import type { Engine, Item, Mesh } from "./gl.ts";
 
 /** Building heights are stretched in 3D so that a storey clears a person's head. */
@@ -165,25 +165,8 @@ function decor(g: Geo, lamps: number[]): void {
         }
         if (i > 0 && i < n) g.tri([x - 0.09, d.y, hgt], [x + 0.09, d.y, hgt], [x, d.y, hgt - 0.24], C(["#c8372d", "#e6a93a", "#3ba6a0", "#f4f1ea", "#2f4f7f"][i % 5]));
       }
-    } else if (d.k === "scooter") {
-      const col = C(["#c8372d", "#2f5f8a", "#e9e4d6"][Math.floor(a / 2) % 3]),
-        along = a % 2 ? 1 : 0;
-      g.place(d.x, d.y, 0, along ? Math.PI / 2 : 0);
-      for (const wx of [-0.3, 0.3]) g.drum(wx, 0, 0.0, 0.26, 0.13, 0.13, C("#1d1c1f"), 8);
-      g.box(-0.28, -0.07, 0.16, 0.24, 0.07, 0.36, col);
-      g.box(-0.3, -0.08, 0.36, 0.02, 0.08, 0.44, C("#2a2422"));
-      g.limb([0.26, 0, 0.2], [0.34, 0, 0.62], 0.03, 0.025, col);
-      g.limb([0.34, -0.14, 0.62], [0.34, 0.14, 0.62], 0.015, 0.015, C("#2a2422"));
-      g.place(0, 0, 0);
-    } else if (d.k === "car") {
-      const col = C(["#c8372d", "#2f5f8a", "#e9e4d6", "#3b3b3f", "#d8a528", "#5d7f58"][Math.floor(a / 2) % 6]);
-      g.place(d.x, d.y, 0, 0);
-      g.box(-1.0, -0.42, 0.14, 1.0, 0.42, 0.52, col);
-      g.box(-0.55, -0.38, 0.52, 0.5, 0.38, 0.86, C("#9fc2d4"), 0.82);
-      g.box(-0.5, -0.4, 0.84, 0.45, 0.4, 0.88, col, 0.86);
-      for (const wx of [-0.62, 0.62]) for (const wy of [-0.42, 0.42]) g.drum(wx, wy, 0, 0.3, 0.15, 0.15, C("#1d1c1f"), 8);
-      g.place(0, 0, 0);
-    }
+    } else if (d.k === "scooter") scooter(g, d.x, d.y, a % 2 ? Math.PI / 2 : 0.15, C(["#c8372d", "#2f5f8a", "#e9e4d6"][Math.floor(a / 2) % 3]));
+    else if (d.k === "car") car(g, d.x, d.y, 0, C(["#c8372d", "#2f5f8a", "#e9e4d6", "#3b3b3f", "#d8a528", "#5d7f58"][Math.floor(a / 2) % 6]));
   }
   g.mat = MAT.plain;
   for (const [x, y] of BOLLARDS) {
@@ -433,8 +416,8 @@ export function buildCity(E: Engine): City {
     if (!b.venue) continue;
     const [f0, f1] = FLOORS[b.id],
       [w0, w1] = WALLS[b.id],
-      hi = IH * PZ * 1.25,
-      band = 17 * PZ * 1.25;
+      hi = 2.35,
+      band = 0.85;
     for (let y = b.y0; y < b.y1; y++) for (let x = b.x0; x < b.x1; x++) g.quad([x, y + 1, 0.012], [x + 1, y + 1, 0.012], [x + 1, y, 0.012], [x, y, 0.012], C((x + y) % 2 ? f0 : f1));
     g.quad([b.x0, b.y0 + 0.03, band], [b.x1, b.y0 + 0.03, band], [b.x1, b.y0 + 0.03, hi], [b.x0, b.y0 + 0.03, hi], C(w0));
     g.quad([b.x0, b.y0 + 0.03, 0], [b.x1, b.y0 + 0.03, 0], [b.x1, b.y0 + 0.03, band], [b.x0, b.y0 + 0.03, band], C(w1));
