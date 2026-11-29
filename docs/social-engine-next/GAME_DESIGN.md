@@ -28,12 +28,27 @@ ve içine girilen dört mekân (ev, çay ocağı, bakkal, lokanta).
 - Mekânlara kapıdan yürüyerek girer; içeri girince çatı ve ön duvarlar kalkar.
 - Acıkır ve yorulur; banka oturur, evindeki yatakta uyur (gece hızla akar).
 - Kedileri sever.
-- Defter (J): ilk gün hedefleri, tanıdıklar ve öğrendikleri, mahalle günlüğü.
+- Defter (J): hedefler (İlk gün, Geçim, Mahalleli), cüzdan ve kira durumu, tanıdıklar ve
+  öğrendikleri, mahalle günlüğü.
+
+## Geçim (ilk adım)
+- **Ayak işi:** iş başındaki esnafa "Yapılacak bir iş var mı?" diye sorulur. Esnaf bir emanet
+  verir (çay tepsisi, erzak torbası, sefertası, kitap paketi…), kime gideceğini ve kaç lira
+  vereceğini baştan söyler. İki saat içinde teslim edilirse para ve iki tarafın da hatırı
+  kazanılır; geç kalınırsa iş geri alınır ve esnafla ara biraz soğur. Günde en çok 5 iş.
+  Aranan kişinin başında sarı flama, haritada sarı halka görünür.
+- **Balık:** rıhtımdaki boş olta yerlerinde E ile olta atılır. Kova 8 balık alır; balıklar
+  Kaptan'ın tezgâhına tanesi ₺40'tan satılır.
+- **Çay ısmarlamak:** çay içen komşuya günde bir kez çay ısmarlanır; hatır hızlı büyür.
+- **Ahbaplık:** hatır 20'yi geçince "ahbap" olunur; ahbap esnaf yüzde on indirim yapar.
+- **Kira:** her pazar 20:00'de haftalık ₺900 kira borç yazılır; ev sahibi Şükran Hanım'a elden
+  ödenir. Ödenmezse iki gün sonra apartmanda konuşulur ve ev sahibiyle ara açılır. Tahliye yok.
+- Mahalle günlüğü oyuncunun işlerini de yazar; komşular bunları haber diye anlatır.
 
 ## Zaman
 1 oyun dakikası = 1 gerçek saniye. Gün 07:00'de başlar. Gece-gündüz ışığı, güneş gölgeleri,
 hava (açık, bulutlu, yağmur) ve vapur tarifesi saate bağlıdır.
 
 ## Sonraki aşamalarda gelecekler
-Kişilik ve hafıza, dedikodu, karakterler arası olaylar (2); işler, vardiya, kira, araçlar ve
+Kişilik ve hafıza, dedikodu, karakterler arası olaylar (2); düzenli işler, vardiya, araçlar ve
 Daramcık'ın tamamı (3); hırsızlık, tanık, ihbar, polis, çeteler (4); cila ve 1.0 (5).

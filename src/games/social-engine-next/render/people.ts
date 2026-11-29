@@ -233,10 +233,20 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
     if (L.extra & 2) part(c, hair, () => c.ellipse(1.6, hy + 2.8, 5.2, 4, 0, 0.05, Math.PI - 0.05), 0.4);
     if (L.extra & 1) part(c, hair, () => c.roundRect(0.2, hy + 2.3, 5, 1.6, 0.8), 0.3);
     if (L.extra & 4) {
-      c.strokeStyle = "#231d1c";
-      c.lineWidth = 0.7;
-      c.strokeRect(-0.7, hy - 1.2, 3.1, 2.8);
-      c.strokeRect(3, hy - 1.2, 3.1, 2.8);
+      // round wire-rimmed glasses with a faint reflection, not a mask
+      c.strokeStyle = "#4a3b33";
+      c.lineWidth = 0.45;
+      for (const gx of [0.85, 4.55]) {
+        c.beginPath();
+        c.ellipse(gx, hy + 0.2, 1.75, 1.6, 0, 0, Math.PI * 2);
+        c.fillStyle = "rgba(214,234,240,0.3)";
+        c.fill();
+        c.stroke();
+      }
+      c.beginPath();
+      c.moveTo(2.6, hy + 0.1);
+      c.lineTo(2.8, hy + 0.1);
+      c.stroke();
     }
   }
   const cap = (col: string, rx: number, ry: number, dy: number) =>
