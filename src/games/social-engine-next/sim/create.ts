@@ -36,7 +36,7 @@ export function createWorld(seed: number, name = "Deniz", look: Look = DEFAULT_L
       id: d.id, name: d.name, title: d.title, age: d.age, look: { ...d.look }, home: d.home,
       job: d.job ? { ...d.job } : null, wake: d.wake, bed: d.bed, hobbies: [...d.hobbies], social: d.social,
       x: 0, y: 0, fx: 0, fy: 1, hidden: d.home, path: [], pi: 0,
-      speed: 0.15 + rnd(w) * 0.045, ox: (rnd(w) - 0.5) * 0.5, oy: (rnd(w) - 0.5) * 0.5,
+      speed: (1.5 + rnd(w) * 0.45) / TPM, ox: (rnd(w) - 0.5) * 0.5, oy: (rnd(w) - 0.5) * 0.5,
       act: { type: "sleep", until: START_MIN + rint(w, 0, 6) }, goal: null,
       hunger: rint(w, 22, 36), money: rint(w, 600, 2400), rel: {}, chatCd: 0, commuted: -1, wp: 0, meals: 0, mealDay: 0, mealMask: 0,
     };

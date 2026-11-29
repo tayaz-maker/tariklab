@@ -1,0 +1,239 @@
+// Browser acceptance for the SOCIAL ENGINE rebuild: an automated player that uses the real
+// page — real key presses, real clicks on the conversation buttons — and fails on any
+// console error. Start scripts/social-engine-next/serve.mjs first.
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const base = process.env.SE_NEXT_URL || "http://127.0.0.1:8098/games/social-engine-next/index.html";
+const out = process.env.SE_NEXT_OUT || join(tmpdir(), "social-engine-next-bot");
+mkdirSync(out, { recursive: true });
+const report = { startedAt: new Date().toISOString(), viewports: [], conversations: [], venues: [], checks: {}, errors: [] };
+const exe = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+const browser = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}) });
+
+async function open(width, height) {
+  const context = await browser.newContext({ viewport: { width, height } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(String(e.message)));
+  await page.goto(`${base}?qa=1`);
+  await page.waitForFunction(() => window.__se, null, { timeout: 20000 });
+  return { context, page, errors };
+}
+async function newGame(page, name = "Deniz") {
+  await page.click("#new");
+  await page.fill("#name", name);
+  await page.click("#start");
+  await page.waitForSelector("#hud:not([hidden])");
+  await page.waitForFunction(() => window.__se.world());
+  await page.click('#panel [data-a="close"]'); // the welcome card
+}
+const se = (page, fn, arg) => page.evaluate(fn, arg);
+const state = (page) =>
+  se(page, () => {
+    const w = window.__se.world(),
+      p = w.player;
+    return { x: p.x, y: p.y, money: p.money, met: Object.keys(p.met), minute: window.__se.minute(), venue: window.__se.venue(), name: p.name };
+  });
+async function go(page, x, y, ms = 30000) {
+  await se(page, ([gx, gy]) => window.__se.goto(gx, gy), [x, y]);
+  await page.waitForFunction(() => window.__se.arrived(), null, { timeout: ms });
+}
+
+try {
+  // ---- 1. three desktop widths: it starts, it draws, nothing errors -------------------------
+  for (const [w, h] of [[1280, 720], [1440, 900], [1920, 1080]]) {
+    const { context, page, errors } = await open(w, h);
+    assert.match(await page.textContent("h1"), /SOCIAL/);
+    await page.screenshot({ path: join(out, `title-${w}.png`) });
+    await newGame(page);
+    await page.waitForTimeout(2500);
+    const layout = await se(page, () => {
+      const off = [...document.querySelectorAll("#hud .card, #hud .keys, #hud .feed")].filter((e) => {
+        const r = e.getBoundingClientRect();
+        return r.width > 0 && (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight);
+      }).length;
+      const c = document.getElementById("view");
+      const px = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+      const seen = new Set();
+      for (let i = 0; i < px.length; i += 4 * 997) seen.add((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]);
+      return { off, colours: seen.size, scroll: document.documentElement.scrollWidth > innerWidth };
+    });
+    await page.screenshot({ path: join(out, `play-${w}.png`) });
+    const pageErrors = await se(page, () => window.__se.errors());
+    report.viewports.push({ width: w, height: h, ...layout, errors: [...errors, ...pageErrors] });
+    assert.equal(layout.off, 0, `HUD stays on screen at ${w}px`);
+    assert.equal(layout.scroll, false, `no horizontal scroll at ${w}px`);
+    assert.ok(layout.colours > 200, `the scene is actually painted at ${w}px (${layout.colours} colours sampled)`);
+    assert.deepEqual([...errors, ...pageErrors], [], `no console errors at ${w}px`);
+    await context.close();
+  }
+
+  // ---- 2. a play session at 1440 -------------------------------------------------------------
+  const { context, page, errors } = await open(1440, 900);
+  await newGame(page, "Tarık");
+  let s0 = await state(page);
+  assert.equal(s0.venue, "marti");
+  // real keys: D goes right on screen, A goes left
+  await page.keyboard.down("KeyD");
+  await page.waitForTimeout(500);
+  await page.keyboard.up("KeyD");
+  let s1 = await state(page);
+  assert.ok(s1.x - s1.y > s0.x - s0.y + 0.3, "D moves the player to the right of the screen");
+  await page.keyboard.down("KeyA");
+  await page.waitForTimeout(500);
+  await page.keyboard.up("KeyA");
+  s0 = await state(page);
+  assert.ok(s0.x - s0.y < s1.x - s1.y - 0.3, "A moves the player to the left of the screen");
+  report.checks.keyboard = true;
+
+  await se(page, () => window.__se.speed(4));
+  // ---- venues: walk in through the door and back out ----------------------------------------
+  for (const [id, inside] of [["bakkal", [24.5, 6.5]], ["lokanta", [34.5, 6.5]], ["cay", [5.5, 16.5]], ["marti", [11.5, 6.5]]]) {
+    await go(page, 20.5, 16.5);
+    assert.equal((await state(page)).venue, null, `outside before ${id}`);
+    await go(page, inside[0], inside[1]);
+    const entered = (await state(page)).venue === id;
+    await page.waitForTimeout(350);
+    if (id === "cay") await page.screenshot({ path: join(out, "interior-cay.png") });
+    await go(page, 20.5, 16.5);
+    const left = (await state(page)).venue === null;
+    report.venues.push({ id, entered, left });
+    assert.ok(entered && left, `${id}: entered ${entered}, left ${left}`);
+  }
+
+  // ---- buy a tea from the tea man with real clicks -------------------------------------------
+  const teaMan = () =>
+    se(page, () => {
+      const n = window.__se.world().npcs.find((x) => x.act.type === "work" && x.act.spot === "w.cay" && !x.hidden && x.pi >= x.path.length);
+      return n ? n.id : null;
+    });
+  await page.waitForFunction(() => window.__se.world().npcs.some((x) => x.act.type === "work" && x.act.spot === "w.cay" && !x.hidden && x.pi >= x.path.length), null, { timeout: 60000 });
+  const vendor = await teaMan();
+  // stand at the counter until the prompt is for the tea man himself, not a customer nearby
+  for (const [x, y] of [[4.4, 15.5], [4.3, 15.8], [4.3, 15.3], [4.5, 15.6]]) {
+    await go(page, x, y);
+    if ((await se(page, () => window.__se.target()))?.id === vendor) break;
+  }
+  assert.equal((await se(page, () => window.__se.target()))?.id, vendor, "the tea man is in reach at his counter");
+  const before = (await state(page)).money;
+  await page.keyboard.press("KeyE");
+  await page.waitForSelector("#talk:not([hidden])");
+  const who = await page.textContent("#talk-name");
+  await page.click('#talk-opts [data-opt="buy:cay"]');
+  await page.waitForTimeout(300);
+  assert.equal((await state(page)).money, before - 15, `tea bought from ${who}`);
+  await page.click('#talk-opts [data-opt="bye"]');
+  await page.waitForSelector("#talk", { state: "hidden" });
+  report.checks.tea = who;
+
+  // ---- ten conversations --------------------------------------------------------------------
+  await go(page, 20.5, 16.5);
+  await se(page, () => window.__se.speed(2));
+  // Walk towards whoever is nearest; whenever the game itself offers "… ile konuş" for someone
+  // new, press E. Every such offer must turn into a working conversation.
+  const skipped = new Map();
+  const deadline = Date.now() + 400000; // generous: a slow machine also runs the game clock slowly
+  while (report.conversations.length < 10 && Date.now() < deadline) {
+    const done = report.conversations.map((c) => c.id);
+    const cand = await se(page, ([met, skip]) => {
+      const w = window.__se.world(),
+        p = w.player;
+      const list = w.npcs.filter((n) => !n.hidden && !met.includes(n.id) && !skip.includes(n.id) && n.y >= 9 && n.x >= 8);
+      list.sort((a, b) => (a.x - p.x) ** 2 + (a.y - p.y) ** 2 - ((b.x - p.x) ** 2 + (b.y - p.y) ** 2));
+      return list[0]?.id ?? null;
+    }, [done, [...skipped.keys()].filter((id) => skipped.get(id) > Date.now())]);
+    if (!cand) {
+      await page.waitForTimeout(500);
+      continue;
+    }
+    let offered = null;
+    const giveUp = Date.now() + 9000;
+    while (!offered && Date.now() < giveUp) {
+      const pos = await se(page, (id) => {
+        const n = window.__se.world().npcs.find((x) => x.id === id);
+        return n.hidden ? null : [n.x, n.y];
+      }, cand);
+      if (!pos) break;
+      await se(page, ([x, y]) => window.__se.goto(x, y), pos);
+      await page.waitForTimeout(150);
+      const t = await se(page, () => window.__se.target());
+      if (t?.kind === "npc" && !done.includes(t.id)) offered = t.id;
+    }
+    if (!offered) {
+      skipped.set(cand, Date.now() + 20000); // indoors, on the ferry, or behind a cat: try someone else first
+      continue;
+    }
+    await se(page, () => window.__se.goto(window.__se.world().player.x, window.__se.world().player.y));
+    await page.keyboard.press("KeyE");
+    const entry = { id: offered, ok: false };
+    try {
+      await page.waitForSelector("#talk:not([hidden])", { timeout: 4000 });
+      const convo = await se(page, () => {
+        const c = window.__se.world().convo;
+        return c ? { npc: c.npc, hurry: c.hurry, text: c.text } : null;
+      });
+      assert.ok(convo && convo.text.length > 5, "the neighbour says something");
+      entry.id = convo.npc;
+      entry.name = await page.textContent("#talk-name");
+      entry.hurry = convo.hurry;
+      if (!convo.hurry) {
+        await page.waitForTimeout(600); // dither like a person would; the neighbour must wait
+        await page.click('#talk-opts [data-opt="small"]', { timeout: 3000 });
+        await page.waitForTimeout(200);
+        await page.keyboard.press("Digit2");
+        await page.waitForTimeout(200);
+      }
+      entry.line = (await page.textContent("#talk-text")).slice(0, 80);
+      // someone rushing for the ferry may already have run off; otherwise say goodbye
+      if (await se(page, () => !!window.__se.world().convo)) await page.click('#talk-opts [data-opt="bye"]', { timeout: 3000 }).catch((err) => {
+        if (!convo.hurry) throw err;
+      });
+      await page.waitForSelector("#talk", { state: "hidden", timeout: 12000 });
+      entry.ok = true;
+    } catch (err) {
+      entry.error = String(err.message).slice(0, 200);
+    }
+    report.conversations.push(entry);
+  }
+  await page.screenshot({ path: join(out, "after-conversations.png") });
+  assert.equal(report.conversations.length, 10, "ten neighbours were reachable");
+  assert.equal(report.conversations.filter((c) => c.ok).length, 10, "ten out of ten conversations worked");
+
+  // ---- save, reload the page, continue ------------------------------------------------------
+  await se(page, () => window.__se.speed(1));
+  await page.keyboard.press("Escape");
+  await page.click('#panel [data-a="saves"]');
+  await page.click('#panel [data-save="1"]');
+  const saved = await state(page);
+  await page.reload();
+  await page.waitForFunction(() => window.__se);
+  await page.click("#continue");
+  await page.waitForSelector("#hud:not([hidden])");
+  const loaded = await state(page);
+  assert.equal(loaded.name, "Tarık");
+  assert.equal(loaded.minute, saved.minute);
+  assert.ok(Math.abs(loaded.x - saved.x) < 0.01 && Math.abs(loaded.y - saved.y) < 0.01, "position restored");
+  assert.equal(loaded.met.length, saved.met.length);
+  report.checks.saveReload = true;
+  await page.keyboard.press("KeyJ");
+  await page.click('#panel [data-tab="people"]');
+  await page.screenshot({ path: join(out, "journal.png") });
+  const pageErrors = await se(page, () => window.__se.errors());
+  report.errors = [...errors, ...pageErrors];
+  assert.deepEqual(report.errors, [], "no console errors during the play session");
+  await context.close();
+  report.ok = true;
+} catch (err) {
+  report.ok = false;
+  report.failure = String(err.stack || err).slice(0, 1500);
+} finally {
+  await browser.close();
+  writeFileSync(join(out, "results.json"), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ ok: report.ok, out, viewports: report.viewports.map((v) => `${v.width}:${v.errors.length}err`), venues: report.venues.filter((v) => v.entered && v.left).length, conversations: `${report.conversations.filter((c) => c.ok).length}/${report.conversations.length}`, checks: report.checks, failure: report.failure }, null, 1));
+  if (!report.ok) process.exit(1);
+}

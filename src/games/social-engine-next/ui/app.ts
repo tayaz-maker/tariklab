@@ -1,0 +1,621 @@
+import type { Look, World } from "../core/types.ts";
+import { DAY_NAMES, TPM, clockText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { BUILDINGS, PROPS, T, W, H, areaName, isOpen, tileAt, venueAt } from "../world/map.ts";
+import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
+import { step } from "../sim/engine.ts";
+import { FERRIES } from "../sim/ferry.ts";
+import { findTarget, interact, talkChoose, talkEnd, type Target } from "../sim/player.ts";
+import { steerTo } from "../sim/autopilot.ts";
+import { listSlots, readSlot, writeSlot, type Storage } from "../sim/save.ts";
+import { BIO } from "../world/lines.ts";
+import { createRenderer, type View } from "../render/renderer.ts";
+import { drawPerson, drawPortrait } from "../render/people.ts";
+import { HAIR, SKIN, TOPS, BOTTOMS, PAL } from "../render/palette.ts";
+import { STYLES } from "../render/buildings.ts";
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
+const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+const TICK_MS = 1000 / TPM;
+const qa = new URLSearchParams(location.search).get("qa") === "1";
+
+// ---- storage that never throws (private mode, blocked storage) -----------------------------
+const memory = new Map<string, string>();
+const store: Storage = {
+  getItem(k) {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return memory.get(k) ?? null;
+    }
+  },
+  setItem(k, v) {
+    try {
+      localStorage.setItem(k, v);
+    } catch {
+      memory.set(k, v);
+    }
+  },
+  removeItem(k) {
+    try {
+      localStorage.removeItem(k);
+    } catch {
+      memory.delete(k);
+    }
+  },
+};
+
+// ---- state -------------------------------------------------------------------------------
+const canvas = $<HTMLCanvasElement>("view");
+const renderer = createRenderer(canvas);
+const attract: World = createWorld(20261129, "", DEFAULT_LOOK);
+for (let i = 0; i < 10.4 * 60 * TPM; i++) step(attract); // the title plays over an early evening
+let world: World | null = null;
+let mode: "title" | "play" = "title";
+let paused = false;
+let panel: string | null = null;
+let speed = 1;
+let acc = 0;
+let last = performance.now();
+const view: View = { x: 24, y: 17, zoom: 1.4 };
+let zoomUser = 1;
+const prev = new Map<string, [number, number]>();
+const keys = new Set<string>();
+let auto: [number, number] | null = null;
+let cam: [number, number, number] | null = null; // QA: a fixed camera for screenshots
+let target: Target | null = null;
+let lastHud = 0;
+let lastArea = "";
+let areaUntil = 0;
+let toastTick = -1;
+let toastUntil = 0;
+let typed = { text: "", shown: 0, at: 0, key: "" };
+let lastAutosaveHour = -1;
+let look: Look = { ...DEFAULT_LOOK };
+const errors: string[] = [];
+const drawMs: number[] = [];
+const floats: { text: string; x: number; y: number; born: number; col: string }[] = [];
+window.addEventListener("error", (e) => errors.push(String(e.message)));
+window.addEventListener("unhandledrejection", (e) => errors.push(String(e.reason)));
+
+const current = (): World => (mode === "play" && world ? world : attract);
+
+function remember(w: World): void {
+  prev.set("player", [w.player.x, w.player.y]);
+  for (const n of w.npcs) if (!n.hidden) prev.set(n.id, [n.x, n.y]);
+  for (const c of w.cats) prev.set(c.id, [c.x, c.y]);
+}
+
+function applyInput(w: World): void {
+  const p = w.player;
+  const x = Number(keys.has("KeyD") || keys.has("ArrowRight")) - Number(keys.has("KeyA") || keys.has("ArrowLeft"));
+  const y = Number(keys.has("KeyS") || keys.has("ArrowDown")) - Number(keys.has("KeyW") || keys.has("ArrowUp"));
+  if (x || y) auto = null;
+  if (auto) {
+    if (steerTo(w, auto[0], auto[1], true) || p.seat || p.sleepUntil || w.convo) {
+      auto = null;
+      p.mx = p.my = 0;
+    }
+    return;
+  }
+  // screen axes to world axes: right is +x −y, down is +x +y
+  p.mx = x + y;
+  p.my = y - x;
+  p.run = keys.has("ShiftLeft") || keys.has("ShiftRight");
+}
+
+// ---- main loop -----------------------------------------------------------------------------
+function frame(now: number): void {
+  const dt = Math.min(250, now - last);
+  last = now;
+  const w = current();
+  const sleeping = mode === "play" && w.player.sleepUntil > 0;
+  if (!paused || mode === "title") {
+    acc += dt * (sleeping ? 90 : speed);
+    let n = 0;
+    while (acc >= TICK_MS && n < 240) {
+      remember(w);
+      if (mode === "play") applyInput(w);
+      step(w);
+      acc -= TICK_MS;
+      n++;
+    }
+    if (n === 240) acc = 0;
+  }
+  const alpha = paused && mode === "play" ? 1 : Math.min(1, acc / TICK_MS);
+  const at = (id: string, x: number, y: number): [number, number] => {
+    const p = prev.get(id);
+    if (!p || Math.abs(p[0] - x) + Math.abs(p[1] - y) > 1.5) return [x, y];
+    return [p[0] + (x - p[0]) * alpha, p[1] + (y - p[1]) * alpha];
+  };
+  const base = Math.max(1.05, Math.min(2.4, window.innerHeight / 620));
+  view.zoom = base * zoomUser;
+  if (mode === "play") {
+    const [x, y] = at("player", w.player.x, w.player.y);
+    const k = 1 - Math.exp(-dt / 110);
+    view.x += (x - view.x) * k;
+    view.y += (y - view.y) * k;
+    target = findTarget(w);
+  } else if (cam) {
+    [view.x, view.y] = cam;
+    view.zoom = base * cam[2];
+    target = null;
+  } else {
+    view.x = 23 + Math.sin(now / 21000) * 11;
+    view.y = 17.5 + Math.sin(now / 15000 + 1) * 5;
+    target = null;
+  }
+  const t0 = qa ? performance.now() : 0;
+  renderer.draw(w, view, now, { at, alpha, target, showPlayer: mode === "play", floats });
+  if (qa) {
+    drawMs.push(performance.now() - t0);
+    if (drawMs.length > 240) drawMs.shift();
+  }
+  if (mode === "play") {
+    if (now - lastHud > 120) {
+      lastHud = now;
+      hud(w, now);
+    }
+    talkUi(w, now);
+    autosave(w);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---- HUD -----------------------------------------------------------------------------------
+const WEATHER = { clear: "Açık", cloudy: "Parçalı bulutlu", rain: "Yağmurlu" };
+const OBJECTIVES: [string, (w: World) => boolean, (w: World) => string][] = [
+  ["out", (w) => !!w.player.done.out, () => "Evden çık, mahalleyi gör"],
+  ["met", (w) => (w.player.done.met ?? 0) >= 3, (w) => `Üç komşuyla tanış (${Math.min(3, w.player.done.met ?? 0)}/3)`],
+  ["tea", (w) => !!w.player.done.tea, () => "Karabatak Çay Ocağı'nda bir çay iç"],
+  ["ate", (w) => !!w.player.done.ate, () => "Karnını doyur: simit, lokanta ya da bakkal"],
+  ["slept", (w) => !!w.player.done.slept, () => "Akşam evine dön ve sabaha kadar uyu"],
+];
+
+function hud(w: World, now: number): void {
+  const m = minuteOf(w),
+    p = w.player,
+    area = areaName(p.x, p.y);
+  $("clock").textContent = clockText(m);
+  $("date").textContent = `${DAY_NAMES[dowOf(m)]} · ${dayOf(m) + 1}. gün`;
+  const raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to;
+  $("weather").textContent = raining ? "Yağmur yağıyor" : w.weather.kind === "rain" ? "Yağmur bekleniyor" : WEATHER[w.weather.kind];
+  const tod = todOf(m);
+  const dock = FERRIES.find((a) => a + 5 >= tod);
+  $("ferry").textContent = dock === undefined ? "Bugünün son vapuru kalktı" : dock <= tod ? "Vapur iskelede, kalkmak üzere" : `Sıradaki vapur ${clockText(dock)}`;
+  minimap(w);
+  $("mini-label").textContent = area;
+  $("pname").textContent = p.name;
+  $("money").textContent = `₺${p.money}`;
+  for (const [id, v] of [["bar-food", 100 - p.hunger], ["bar-energy", p.energy]] as [string, number][]) {
+    $(id).style.width = `${Math.max(3, Math.round(v))}%`;
+    $(id).classList.toggle("low", v < 25);
+  }
+  if (!venueAt(p.x, p.y)) p.done.out = 1;
+  if (area !== lastArea) {
+    lastArea = area;
+    areaUntil = now + 2600;
+    $("area").textContent = area;
+  }
+  $("area").classList.toggle("show", now < areaUntil && !w.convo && !panel);
+  const next = OBJECTIVES.find(([, done]) => !done(w));
+  $("goal").innerHTML = next
+    ? `<small>İlk gün</small>${esc(next[2](w))}`
+    : `<small>Mahalleli</small>${Object.keys(p.met).length}/30 komşuyu tanıyorsun`;
+  const recent = w.feed.filter((f) => m - f.m <= 75).slice(-3);
+  const html = recent.map((f) => `<div><time>${clockText(f.m)}</time>${esc(f.text)}</div>`).join("");
+  if ($("feed").dataset.h !== html) {
+    $("feed").dataset.h = html;
+    $("feed").innerHTML = html;
+  }
+  $("feed").hidden = !!w.convo;
+  const pr = $("prompt");
+  pr.hidden = !target || !!w.convo || !!panel || p.sleepUntil > 0;
+  if (target) pr.innerHTML = `<kbd>E</kbd>${esc(target.label)}`;
+  if (w.toast && w.toast.tick !== toastTick) {
+    toastTick = w.toast.tick;
+    toastUntil = now + 3200;
+    $("toast").textContent = w.toast.text;
+  }
+  $("toast").hidden = now > toastUntil || !!w.convo;
+  $("sleep").hidden = !(p.sleepUntil > 0);
+  if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
+}
+
+// ---- minimap: the slice from above, painted once, with live dots on top -----------------------
+const MINI = { s: 4.6, ox: 162, oy: 10 };
+const mm = (x: number, y: number): [number, number] => [(x - y) * MINI.s + MINI.ox, (x + y) * (MINI.s / 2) + MINI.oy];
+let miniBase: HTMLCanvasElement | null = null;
+function minimap(w: World): void {
+  const cv = $<HTMLCanvasElement>("mini"),
+    c = cv.getContext("2d")!;
+  const quad = (g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, col: string) => {
+    g.beginPath();
+    for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) g.lineTo(...mm(x, y));
+    g.closePath();
+    g.fillStyle = col;
+    g.fill();
+  };
+  if (!miniBase) {
+    miniBase = document.createElement("canvas");
+    miniBase.width = cv.width;
+    miniBase.height = cv.height;
+    const g = miniBase.getContext("2d")!;
+    g.fillStyle = PAL.seaDeep;
+    g.fillRect(0, 0, cv.width, cv.height);
+    quad(g, -20, -20, 45, 27, "#3a4350");
+    const cols: Record<number, string> = { [T.COBBLE]: "#8f867a", [T.ALLEY]: "#7b766c", [T.PLAZA]: "#d9cba9", [T.QUAY]: "#b9b2a3", [T.PIER]: "#a07a52" };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const t = tileAt(x, y);
+      if (cols[t]) quad(g, x, y, x + 1.05, y + 1.05, x >= 9 && x < 16 && y >= 13 && y < 23 && t === T.PLAZA ? "#bf8a69" : cols[t]);
+    }
+    for (const b of BUILDINGS) {
+      quad(g, b.x0, b.y0, b.x1, b.y1, STYLES[b.id].roof === "tile" ? PAL.roofTile : "#8d8882");
+      quad(g, b.x0 + 0.5, b.y0 + 0.5, b.x1 - 0.5, b.y1 - 0.5, STYLES[b.id].roof === "tile" ? "#c7694c" : STYLES[b.id].wall);
+    }
+    for (const p of PROPS) {
+      if (p.k !== "tree" && p.k !== "statue") continue;
+      const [X, Y] = mm(Math.floor(p.x) + 0.5, Math.floor(p.y) + 0.5);
+      g.fillStyle = p.k === "tree" ? "#57893f" : "#3f6b5c";
+      g.beginPath();
+      g.arc(X, Y, p.k === "tree" ? 5 : 3, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  c.drawImage(miniBase, 0, 0);
+  for (const n of w.npcs) {
+    if (n.hidden || venueAt(n.x, n.y)) continue;
+    const [X, Y] = mm(n.x, n.y);
+    c.fillStyle = w.player.met[n.id] ? "#8fd6b8" : "rgba(246,239,220,0.75)";
+    c.fillRect(X - 1.6, Y - 1.6, 3.2, 3.2);
+  }
+  const [X, Y] = mm(w.player.x, w.player.y);
+  c.fillStyle = "#111a2b";
+  c.beginPath();
+  c.arc(X, Y, 6.4, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = PAL.accent;
+  c.beginPath();
+  c.arc(X, Y, 4.6, 0, Math.PI * 2);
+  c.fill();
+}
+
+const relLabel = (v: number): string => (v >= 40 ? "dost" : v >= 20 ? "ahbap" : v >= 8 ? "selamlaşıyorsunuz" : "yeni tanıştınız");
+
+function talkUi(w: World, now: number): void {
+  const box = $("talk"),
+    c = w.convo;
+  box.hidden = !c;
+  if (!c) {
+    typed.key = "";
+    return;
+  }
+  const n = w.npcs.find((x) => x.id === c.npc)!;
+  const key = `${c.npc}:${c.turns}:${c.text}`;
+  if (typed.key !== key) {
+    typed = { text: c.text, shown: 0, at: now, key };
+    $("talk-name").textContent = n.title;
+    $("talk-role").textContent = n.job ? n.job.label : "mahalleli";
+    $("talk-rel").textContent = relLabel(n.rel.player ?? 0);
+    drawPortrait($<HTMLCanvasElement>("portrait").getContext("2d")!, n.look, 144);
+    $("talk-opts").innerHTML = c.opts.map((o, i) => `<button data-opt="${esc(o.id)}"><i>${i + 1}</i>${esc(o.label)}</button>`).join("");
+  }
+  const shown = Math.min(typed.text.length, Math.floor((now - typed.at) / 16));
+  if (shown !== typed.shown) {
+    typed.shown = shown;
+    $("talk-text").textContent = typed.text.slice(0, shown);
+  }
+}
+
+/** Choose a conversation option and show what it changed as rising text in the world. */
+function choose(w: World, opt: string): void {
+  const c = w.convo;
+  if (!c) return;
+  const n = w.npcs.find((x) => x.id === c.npc)!,
+    money = w.player.money,
+    rel = n.rel.player ?? 0,
+    now = performance.now();
+  talkChoose(w, opt);
+  while (floats.length > 12) floats.shift();
+  if (w.player.money < money) floats.push({ text: `−₺${money - w.player.money}`, x: w.player.x, y: w.player.y, born: now, col: "#ffd27a" });
+  if ((n.rel.player ?? 0) - rel >= 2) floats.push({ text: "♥", x: n.x, y: n.y, born: now + 150, col: "#ff8fa0" });
+}
+
+$("talk-opts").addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-opt]");
+  if (b && world) choose(world, b.dataset.opt!);
+});
+
+// ---- panels --------------------------------------------------------------------------------
+function closePanel(): void {
+  panel = null;
+  paused = false;
+  $("panel").hidden = true;
+  $("panel").innerHTML = "";
+}
+
+function openPanel(name: string, tab = "goals"): void {
+  if (!world) return;
+  const w = world;
+  panel = name;
+  paused = true;
+  keys.clear();
+  const el = $("panel");
+  el.hidden = false;
+  if (name === "intro") {
+    el.innerHTML = `<div class="sheet card intro"><p class="eyebrow">Pazartesi · 07:00</p><h2>Daramcık'a hoş geldin, ${esc(w.player.name)}.</h2>
+      <p>Dün akşam son vapurla geldin; eşyaların Martı Apartmanı'nın giriş katında. Dışarıda simitçi tezgâhını kurdu, çay ocağında ilk demlik hazır, iskelede karşıya gidecekler birikiyor.</p>
+      <p>Kimse seni tanımıyor. Henüz.</p>
+      <h3>Bugün</h3><p>Kapıdan çık, üç komşuyla tanış, bir çay iç, karnını doyur; akşam olunca evine dön.</p>
+      <div class="menu"><button class="primary" data-a="close">Kapıyı aç</button><button data-a="help">Nasıl oynanır</button></div></div>`;
+  } else if (name === "pause") {
+    el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
+      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="help">Nasıl oynanır</button><button data-a="quit">Ana menü</button></div></div>`;
+  } else if (name === "help") {
+    el.innerHTML = `<div class="sheet card"><h2>Nasıl oynanır</h2>
+      <h3>Hareket</h3><p><b>WASD</b> ya da ok tuşlarıyla yürü, <b>Shift</b> ile koş. Yere tıklarsan karakterin oraya kendisi yürür. Fare tekerleği yakınlaştırır.</p>
+      <h3>Mahalle</h3><p>Birinin yanına gelip <b>E</b>'ye bas: konuşur, tanışır, esnaftan alışveriş edersin. Sen konuşurken karşındaki bekler. Dükkânlara kapısından yürüyerek girersin.</p>
+      <h3>Gün</h3><p>Acıkırsın ve yorulursun. Simit, çay, lokanta ya da bakkal işini görür. Banklara oturup dinlenebilir, akşam evindeki yatakta sabaha kadar uyuyabilirsin.</p>
+      <h3>Vapur</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>
+      <div class="menu"><button class="primary" data-a="${world && Object.keys(world.player.done).length === 0 && world.tick < 400 ? "close" : "pause"}">Geri</button></div></div>`;
+  } else if (name === "saves") {
+    const metas = listSlots(store);
+    const row = (slot: string, label: string) => {
+      const meta = metas.find((x) => x.slot === slot);
+      const info = meta ? `${esc(meta.name)} · ${dayOf(meta.minute) + 1}. gün ${clockText(meta.minute)}` : "boş";
+      return `<div class="slot"><span><b>${label}</b> · ${info}</span>${slot === "auto" ? "" : `<button data-save="${slot}">Kaydet</button>`}<button data-load="${slot}" ${meta ? "" : "disabled"}>Yükle</button></div>`;
+    };
+    el.innerHTML = `<div class="sheet card"><h2>Kayıtlar</h2><p>Oyun her saat başı kendiliğinden kaydedilir. Kayıtlar yalnız bu tarayıcıda durur.</p>
+      ${row("auto", "Otomatik")}${row("1", "1. kayıt")}${row("2", "2. kayıt")}${row("3", "3. kayıt")}
+      <div class="menu"><button class="primary" data-a="pause">Geri</button></div></div>`;
+  } else {
+    const p = w.player;
+    const goals = OBJECTIVES.map(([, done, text]) => `<div class="check ${done(w) ? "done" : ""}"><i></i><span>${esc(text(w))}</span></div>`).join("");
+    const people = w.npcs
+      .filter((n) => p.met[n.id])
+      .sort((a, b) => (b.rel.player ?? 0) - (a.rel.player ?? 0))
+      .map((n) => `<div class="item"><b>${esc(n.title)}</b><em>${relLabel(n.rel.player ?? 0)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında</span>${BIO[n.id].slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}</div>`)
+      .join("");
+    const log = [...w.feed].reverse().slice(0, 14).map((f) => `<div class="item"><span>${clockText(f.m)} · ${dayOf(f.m) + 1}. gün</span><q>${esc(f.text)}</q></div>`).join("");
+    const body = tab === "people" ? `<div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına gidip E'ye bas.</p>"}</div>` : tab === "log" ? `<div class="list">${log}</div>` : `${goals}<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
+    el.innerHTML = `<div class="sheet card"><h2>Defter</h2><p>${esc(p.name)} · Martı Apartmanı · ${Object.keys(p.met).length}/30 komşu</p>
+      <div class="tabs">${[["goals", "Hedefler"], ["people", "Tanıdıklar"], ["log", "Mahalle"]].map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? "on" : ""}">${label}</button>`).join("")}</div>
+      ${body}<div class="menu"><button class="primary" data-a="close">Kapat</button></div></div>`;
+  }
+  el.querySelector<HTMLButtonElement>("button.primary")?.focus();
+}
+
+$("panel").addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
+  if (!b || !world) return;
+  const a = b.dataset.a;
+  if (a === "close") closePanel();
+  else if (a === "quit") toTitle();
+  else if (a) openPanel(a);
+  else if (b.dataset.tab) openPanel("journal", b.dataset.tab);
+  else if (b.dataset.save) {
+    writeSlot(store, b.dataset.save, world, minuteOf(world), Date.now());
+    openPanel("saves");
+  } else if (b.dataset.load) load(b.dataset.load);
+});
+
+function autosave(w: World): void {
+  const hour = Math.floor(minuteOf(w) / 60);
+  if (hour === lastAutosaveHour || w.convo) return;
+  if (lastAutosaveHour !== -1) writeSlot(store, "auto", w, minuteOf(w), Date.now());
+  lastAutosaveHour = hour;
+}
+
+function load(slot: string): boolean {
+  try {
+    const w = readSlot(store, slot);
+    if (!w) return false;
+    begin(w);
+    return true;
+  } catch (err) {
+    $("boot").textContent = err instanceof Error ? err.message : "Kayıt açılamadı.";
+    return false;
+  }
+}
+
+// ---- title and character creation ----------------------------------------------------------
+function begin(w: World): void {
+  world = w;
+  mode = "play";
+  paused = false;
+  panel = null;
+  prev.clear();
+  auto = null;
+  keys.clear();
+  acc = 0;
+  lastArea = "";
+  lastAutosaveHour = -1;
+  toastTick = w.toast ? w.toast.tick : -1;
+  view.x = w.player.x;
+  view.y = w.player.y;
+  $("title").hidden = true;
+  $("panel").hidden = true;
+  $("hud").hidden = false;
+}
+
+function toTitle(): void {
+  if (world) writeSlot(store, "auto", world, minuteOf(world), Date.now());
+  mode = "title";
+  world = null;
+  paused = false;
+  panel = null;
+  $("panel").hidden = true;
+  $("hud").hidden = true;
+  $("talk").hidden = true;
+  $("sleep").hidden = true;
+  $("title").hidden = false;
+  $("creator").hidden = true;
+  $("menu").hidden = false;
+  refreshContinue();
+}
+
+function refreshContinue(): void {
+  $<HTMLButtonElement>("continue").disabled = listSlots(store).length === 0;
+}
+
+const STYLE_NAMES: [number, string][] = [[0, "Kısa"], [1, "Yana taralı"], [5, "Kıvırcık"], [2, "Uzun"], [8, "At kuyruğu"], [3, "Topuz"], [9, "Bere"]];
+function creator(): void {
+  const palettes: Record<string, string[]> = { skin: SKIN, hair: HAIR, top: TOPS, bottom: BOTTOMS };
+  document.querySelectorAll<HTMLElement>(".swatches").forEach((row) => {
+    const k = row.dataset.k as keyof Look;
+    row.innerHTML = k === "style"
+      ? STYLE_NAMES.map(([v, label]) => `<button type="button" data-v="${v}" class="${look.style === v ? "on" : ""}">${label}</button>`).join("")
+      : palettes[k].map((col, v) => `<button type="button" data-v="${v}" style="background:${col}" class="${look[k] === v ? "on" : ""}" aria-label="${k} ${v + 1}"></button>`).join("");
+    row.onclick = (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
+      if (!b) return;
+      look = { ...look, [k]: Number(b.dataset.v) };
+      creator();
+    };
+  });
+  const c = $<HTMLCanvasElement>("preview").getContext("2d")!;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, 220, 300);
+  const g = c.createLinearGradient(0, 0, 0, 300);
+  g.addColorStop(0, "#24375a");
+  g.addColorStop(1, "#16223a");
+  c.fillStyle = g;
+  c.fillRect(0, 0, 220, 300);
+  c.translate(110, 262);
+  c.scale(5, 5);
+  drawPerson(c, 0, 0, { look, fx: 1, fy: 0.5, moving: false, act: "idle", t: 0, phase: 0, sit: false });
+}
+
+$("new").onclick = () => {
+  $("menu").hidden = true;
+  $("creator").hidden = false;
+  creator();
+  $<HTMLInputElement>("name").focus();
+};
+$("creator-back").onclick = () => {
+  $("creator").hidden = true;
+  $("menu").hidden = false;
+};
+$("continue").onclick = () => {
+  const newest = listSlots(store).sort((a, b) => b.savedAt - a.savedAt)[0];
+  if (newest) load(newest.slot);
+};
+$<HTMLFormElement>("creator").onsubmit = (e) => {
+  e.preventDefault();
+  const name = $<HTMLInputElement>("name").value.trim();
+  if (!/^[\p{L}\p{N} '-]{2,16}$/u.test(name)) {
+    $("creator-error").textContent = "Adın 2–16 harf ya da rakam olmalı.";
+    return;
+  }
+  $("creator-error").textContent = "";
+  begin(createWorld((Date.now() % 2147483000) + 1, name, look));
+  openPanel("intro");
+};
+
+// ---- input ---------------------------------------------------------------------------------
+document.addEventListener("keydown", (e) => {
+  if ((e.target as HTMLElement).matches?.("input")) return;
+  if (mode !== "play" || !world) return;
+  const w = world;
+  if (e.code === "Escape") {
+    e.preventDefault();
+    if (w.convo) talkEnd(w);
+    else if (panel) closePanel();
+    else openPanel("pause");
+    return;
+  }
+  if (panel) {
+    if (e.code === "KeyJ" || e.code === "Tab") {
+      e.preventDefault();
+      closePanel();
+    }
+    return;
+  }
+  if (w.convo) {
+    const n = Number(e.key);
+    if (n >= 1 && n <= w.convo.opts.length) choose(w, w.convo.opts[n - 1].id);
+    e.preventDefault();
+    return;
+  }
+  if (e.repeat) return;
+  if (e.code === "KeyE" || e.code === "Enter") {
+    e.preventDefault();
+    interact(w);
+    return;
+  }
+  if (e.code === "KeyJ" || e.code === "Tab") {
+    e.preventDefault();
+    openPanel("journal");
+    return;
+  }
+  keys.add(e.code);
+  if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
+});
+document.addEventListener("keyup", (e) => keys.delete(e.code));
+window.addEventListener("blur", () => keys.clear());
+document.addEventListener("visibilitychange", () => {
+  keys.clear();
+  last = performance.now();
+});
+window.addEventListener("resize", () => renderer.resize());
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  zoomUser = Math.max(0.7, Math.min(1.6, zoomUser * (e.deltaY > 0 ? 0.92 : 1.08)));
+}, { passive: false });
+canvas.addEventListener("click", (e) => {
+  if (mode !== "play" || !world || panel || world.convo) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1),
+    S = view.zoom * dpr,
+    r = canvas.getBoundingClientRect();
+  const X = ((e.clientX - r.left) * dpr - canvas.width / 2) / S + (view.x - view.y) * 32,
+    Y = ((e.clientY - r.top) * dpr - canvas.height / 2) / S + (view.x + view.y) * 16 - 26;
+  const tx = (X / 32 + Y / 16) / 2,
+    ty = (Y / 16 - X / 32) / 2;
+  if (isOpen(Math.floor(tx), Math.floor(ty))) auto = [tx, ty];
+});
+
+// ---- boot ----------------------------------------------------------------------------------
+renderer.resize();
+$<HTMLButtonElement>("new").disabled = false;
+refreshContinue();
+$("boot").textContent = "";
+requestAnimationFrame(frame);
+
+if (qa) {
+  Object.assign(window, {
+    __se: {
+      world: () => world,
+      mode: () => mode,
+      errors: () => errors,
+      target: () => (world ? findTarget(world) : null),
+      venue: () => (world ? (venueAt(world.player.x, world.player.y)?.id ?? null) : null),
+      goto: (x: number, y: number) => {
+        auto = [x, y];
+      },
+      arrived: () => auto === null,
+      speed: (v: number) => {
+        speed = Math.max(0.25, Math.min(16, v));
+      },
+      minute: () => (world ? minuteOf(world) : 0),
+      attractTo: (tod: number) => {
+        while (todOf(minuteOf(attract)) !== tod) step(attract);
+      },
+      skipTo: (tod: number) => {
+        if (world) while (todOf(minuteOf(world)) !== tod) step(world);
+      },
+      look: (x: number, y: number, z = 1) => {
+        mode = "title";
+        $("title").hidden = true;
+        cam = [x, y, z];
+      },
+      rain: (on: boolean) => {
+        const w = current();
+        w.weather = on ? { kind: "rain", from: 0, to: 1e9 } : { kind: "clear", from: 0, to: 0 };
+      },
+      perf: () => {
+        const sorted = [...drawMs].sort((a, b) => a - b);
+        return { frames: sorted.length, median: sorted[Math.floor(sorted.length / 2)] ?? 0, p95: sorted[Math.floor(sorted.length * 0.95)] ?? 0 };
+      },
+      hm,
+    },
+  });
+}

@@ -1,0 +1,35 @@
+# ACCEPTANCE_TESTS — aşamalar ve kabul kriterleri
+
+Bir aşama, aşağıdaki ölçüler otomatik testte geçmeden "bitti" sayılmaz.
+
+## 1. aşama — Canlı sokak (bu teslim)
+| Kriter | Sınır | Nerede ölçülür |
+|---|---|---|
+| 30 oyun gününde en yüksek açlık | ≤ 80 | `tests/sim.test.ts` (iki tohum) |
+| 02:00–05:00 arası sokakta yürüyen | < %10 | aynı |
+| Gündüz ortalama dışarıdaki kişi | ≥ 12 | aynı |
+| Günlük komşu sohbeti | ≥ 20 | aynı |
+| Hafta içi vapurla karşıya geçişler | ≥ %90 | aynı |
+| Herkes hemen her gün dışarıda görülür, en az 5 farklı iş yapar | evet | aynı |
+| Aynı tohum aynı dünyayı üretir; kayıt kaldığı yerden aynen sürer | birebir | aynı |
+| Oyuncu duvardan geçemez; 4 mekâna kapıdan girip çıkar | 4/4 | aynı + `bot.mjs` |
+| Sokak akarken konuşma | 10/10 | aynı + `bot.mjs` |
+| 1280, 1440, 1920 genişlikte konsol hatası | 0 | `bot.mjs` |
+| D sağa, A sola götürür (gerçek tuşla) | evet | `bot.mjs` |
+| Kaydet, sayfayı yenile, devam et | konum ve saat aynı | `bot.mjs` |
+| Testler üst üste | 20/20 | iş akışı |
+| Yayındaki derleme kaynakla aynı | evet | `build.mjs --check` |
+
+## 2. aşama — Yaşayan toplum
+180 gün aç kalan yok · oyuncusuz günde ≥ 15 karakter-karakter olayı · süresi dolan görev
+< %20 · 14 mekânın 14'ü farklı içerik.
+
+## 3. aşama — Geçim ve şehir
+Bot iş bulup 7 gün geçinir · 365 günlük simülasyon hatasız, para toplamı tutar ·
+bu aşama sonunda yeni oyun eskisinin yerine geçer.
+
+## 4. aşama — Suç ve adalet
+Oyuncusuz 30 günde suç olur ve her birinin tanık-ihbar zinciri testte izlenir.
+
+## 5. aşama — Cila ve 1.0
+Gerçek bilgisayarda kare hızı ölçümü · üç tarayıcıda otomatik oyuncu · son denge.

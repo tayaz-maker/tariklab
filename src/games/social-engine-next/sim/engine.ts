@@ -17,7 +17,7 @@ export function rollWeather(w: World, m: number): void {
   }
 }
 
-/** Advance the world by one tick (0.1 s at 1× speed, six seconds of game time). */
+/** Advance the world by one tick (50 ms at 1× speed, three seconds of game time). */
 export function step(w: World): void {
   w.tick++;
   const rain = w.weather.kind === "rain" && isRaining(w, minuteOf(w));

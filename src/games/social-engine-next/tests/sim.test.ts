@@ -155,7 +155,7 @@ test("the player can leave home, cannot walk through walls, and enters and leave
   // pushing straight at the back wall goes nowhere
   w.player.mx = 0;
   w.player.my = -1;
-  stepMany(w, 100);
+  stepMany(w, 10 * TPM);
   assert.equal(venueAt(w.player.x, w.player.y)?.id, "marti");
   assert.ok(w.player.y > 3.15);
   for (const b of BUILDINGS.filter((v) => v.venue)) {
@@ -192,7 +192,7 @@ test("ten conversations out of ten succeed while the street keeps moving", () =>
     assert.equal(w.convo?.npc, cand.id);
     assert.ok(w.convo!.text.length > 5);
     const before = { x: cand.x, y: cand.y };
-    stepMany(w, 80); // eight seconds of dithering: the neighbour waits for us
+    stepMany(w, 8 * TPM); // eight seconds of dithering: the neighbour waits for us
     assert.deepEqual({ x: cand.x, y: cand.y }, before, `${cand.id} stays put while we talk`);
     if (!w.convo!.hurry) {
       for (const opt of ["small", "news", "about"]) {
@@ -228,6 +228,9 @@ test("buying, sitting, petting a cat and sleeping all change the player as shown
   talkChoose(w, "bye");
 
   assert.ok(walkTo(w, 12.5, 25.5, 4000), "walk to a quay bench");
+  const everyone = w.npcs;
+  w.npcs = []; // the next checks are about seats and cats, so nobody else is in reach
+  w.spots = {};
   const seat = findTarget(w);
   assert.equal(seat?.kind, "seat");
   interact(w);
@@ -245,10 +248,11 @@ test("buying, sitting, petting a cat and sleeping all change the player as shown
   assert.ok(isOpen(Math.floor(w.player.x), Math.floor(w.player.y)));
 
   const cat = w.cats[0];
-  cat.path = [];
-  assert.ok(walkTo(w, cat.x + 0.4, cat.y + 0.4, 4000));
-  const everyone = w.npcs;
-  w.npcs = []; // nobody else in reach for this check
+  for (let i = 0; i < 6000 && findTarget(w)?.kind !== "cat"; i++) {
+    steerTo(w, cat.x, cat.y);
+    step(w);
+  }
+  w.player.mx = w.player.my = 0;
   assert.equal(findTarget(w)?.kind, "cat");
   interact(w);
   assert.equal(w.player.pets, 1);
