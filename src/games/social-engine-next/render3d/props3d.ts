@@ -456,3 +456,36 @@ export function car(g: Geo, x: number, y: number, angle: number, col: V3): void 
   g.box(1.05, -0.16, 0.36, 1.065, 0.16, 0.46, dk);
   g.place(0, 0, 0);
 }
+
+/** A clinker rowing boat riding at its mooring. */
+export function rowboat(g: Geo, x: number, y: number, h: number, angle: number, col: V3): void {
+  const inside = C("#8a6b48"),
+    dark: V3 = [col[0] * 0.7, col[1] * 0.7, col[2] * 0.7];
+  g.mat = MAT.plain;
+  g.place(x, y, h, angle);
+  const N = 10,
+    L = 0.78;
+  const half = (u: number): number => 0.27 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.6)), 0.6) * (u > 0 ? 1 : 0.85 + 0.15 * (1 + u));
+  const sheer = (u: number): number => 0.24 + 0.08 * u * u;
+  for (let i = 0; i < N; i++) {
+    const u0 = -1 + (2 * i) / N,
+      u1 = -1 + (2 * (i + 1)) / N,
+      w0 = half(u0),
+      w1 = half(u1),
+      x0 = u0 * L,
+      x1 = u1 * L;
+    for (const s of [-1, 1]) {
+      // side planks from keel to gunwale, the inside face, and the rail on top
+      g.quad([x0, s * w0 * 0.35, 0], [x1, s * w1 * 0.35, 0], [x1, s * w1, sheer(u1)], [x0, s * w0, sheer(u0)], s > 0 ? col : dark);
+      g.quad([x0, s * w0 * 0.9, sheer(u0) - 0.01], [x1, s * w1 * 0.9, sheer(u1) - 0.01], [x1, s * w1 * 0.3, 0.06], [x0, s * w0 * 0.3, 0.06], inside);
+      g.quad([x0, s * w0 * 0.9, sheer(u0)], [x1, s * w1 * 0.9, sheer(u1)], [x1, s * w1 * 1.04, sheer(u1) + 0.012], [x0, s * w0 * 1.04, sheer(u0) + 0.012], C("#f1ede2"));
+    }
+    g.quad([x0, -w0 * 0.3, 0.06], [x1, -w1 * 0.3, 0.06], [x1, w1 * 0.3, 0.06], [x0, w0 * 0.3, 0.06], C("#6e5438"));
+  }
+  for (const u of [-0.45, 0.05, 0.5]) g.box(u * L - 0.05, -half(u) * 0.86, 0.16, u * L + 0.05, half(u) * 0.86, 0.185, C("#a8845a"));
+  for (const s of [-1, 1]) {
+    g.tube([0.05, s * 0.1, 0.2], [-0.5, s * 0.62, 0.3], 0.012, 0.012, C("#b08d62"), 5);
+    g.box(-0.62, s * 0.6 - 0.03, 0.29, -0.48, s * 0.6 + 0.03, 0.31, C("#b08d62"));
+  }
+  g.place(0, 0, 0);
+}

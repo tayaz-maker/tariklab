@@ -76,6 +76,10 @@ void main(){
   }
   float ndl = max(dot(n, uSunDir), 0.0);
   float sh = mix(1.0, shade(ndl), uShadowK);
+  // slow cloud shadows drifting across the district by day
+  vec2 cp = vPos.xz*0.07 + vec2(uTime*0.012, uTime*0.005), ci = floor(cp), cf = fract(cp); cf = cf*cf*(3.0 - 2.0*cf);
+  float cn = mix(mix(hash(ci), hash(ci + vec2(1.0,0.0)), cf.x), mix(hash(ci + vec2(0.0,1.0)), hash(ci + vec2(1.0,1.0)), cf.x), cf.y);
+  sh *= 1.0 - 0.34*smoothstep(0.52, 0.8, cn)*(1.0 - uNight);
   vec3 hemi = mix(uGround, uSky, n.y*0.5+0.5);
   // a little of the sun's light bounces back off the ground into shaded walls
   vec3 lit = alb*(hemi + uSunCol*ndl*sh + uSunCol*0.07*(1.0-n.y)*uShadowK);
@@ -152,6 +156,7 @@ void main(){
   // a filmic shoulder: bright things roll off instead of clipping
   c *= 0.9; c = clamp((c*(2.51*c + 0.03))/(c*(2.43*c + 0.59) + 0.14), 0.0, 1.0);
   // grade: lifted cool shadows, warm highlights, a touch more contrast
+  c = mix(c, c*c*(3.0 - 2.0*c), 0.4);
   float l = dot(c, vec3(0.299,0.587,0.114));
   c = mix(vec3(l), c, 1.22);
   c += vec3(-0.012, 0.0, 0.022)*(1.0 - l) + vec3(0.03, 0.012, -0.02)*l*uWarm;

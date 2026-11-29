@@ -11,7 +11,7 @@ import { AWNINGS, FLOORS, STYLES, WALLS, backdropStyle, drawAwning, faceTexture,
 import { drawProp } from "../render/props.ts";
 import { BACKDROP, BOATS, BOLLARDS, DECOR } from "../render/renderer.ts";
 import { Geo, MAT, PX_H, colour, type V3 } from "./geo.ts";
-import { car, prop3d, scooter } from "./props3d.ts";
+import { car, prop3d, rowboat, scooter } from "./props3d.ts";
 import type { Engine, Item, Mesh } from "./gl.ts";
 
 /** Building heights are stretched in 3D so that a storey clears a person's head. */
@@ -172,10 +172,7 @@ function decor(g: Geo, lamps: number[]): void {
   for (const [x, y] of BOLLARDS) {
     g.lathe(x, y, [[0, 0.09], [0.04, 0.09], [0.06, 0.06], [0.26, 0.05], [0.28, 0.085], [0.33, 0.085], [0.35, 0.05]], C("#2e2d31"), 10);
   }
-  for (const [x, y, col] of BOATS) {
-    g.box(x - 0.55, y - 0.2, SEA_H + 0.02, x + 0.55, y + 0.2, SEA_H + 0.22, C(col), 1.25);
-    g.box(x - 0.45, y - 0.14, SEA_H + 0.2, x + 0.45, y + 0.14, SEA_H + 0.23, C("#5a4634"));
-  }
+  BOATS.forEach(([x, y, col], i) => rowboat(g, x, y, SEA_H - 0.04, x > 45 ? Math.PI / 2 + (i % 2 ? 0.12 : -0.1) : i % 2 ? 0.1 : -0.08, C(col)));
   // bulbs strung over the tea garden: lit after dark
   for (const [ax, ay, az, bx, by, bz] of [[8.05, 14.2, 44, 11.5, 15.5, 66], [11.5, 15.5, 66, 14.5, 19.5, 66], [14.5, 19.5, 66, 9.2, 21.6, 50], [11.5, 15.5, 66, 15.4, 13.4, 52]]) {
     for (let i = 0; i <= 12; i++) {
