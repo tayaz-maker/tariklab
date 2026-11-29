@@ -4,12 +4,13 @@ import { DAY, dateText, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { num, pct, r2, tl } from "../core/money.ts";
 import { STOCKS, changeOf, priceOf } from "./market.ts";
 import { bump } from "./stats.ts";
+import { TRADES, valueOf } from "./life.ts";
 
 // Banking as it worked for an ordinary customer in 2017: a current account and its ATM, a
 // 32-day time deposit or a participation account, a consumer loan with monthly instalments,
 // and, when the instalments stop, enforcement (icra) and seizure (haciz).
 
-export const emptyFin = (): Fin => ({ bank: 0, deposit: null, usd: 0, eur: 0, altin: 0, stocks: {}, bonds: [], loan: null, sicil: 50, icra: null, cost: {} });
+export const emptyFin = (): Fin => ({ bank: 0, deposit: null, usd: 0, eur: 0, altin: 0, stocks: {}, bonds: [], loan: null, mortgage: null, sicil: 50, icra: null, cost: {} });
 
 export type Action = { id: string; label: string; amount?: string; off?: string };
 export type Group = { title: string; note?: string; lines?: [string, string][]; actions: Action[] };
@@ -35,6 +36,9 @@ export function loanLimit(w: World): number {
 }
 export const instalmentOf = (principal: number, months: number): number => r2((principal * LOAN_RATE) / (1 - Math.pow(1 + LOAN_RATE, -months)));
 export const loanLeft = (f: Fin): number => (f.loan ? r2(f.loan.instalment * (f.loan.months - f.loan.paid)) : 0);
+/** What paying a home loan off today would take: the principal still outstanding. */
+export const mortgageLeft = (f: Fin): number =>
+  f.mortgage ? r2((f.mortgage.instalment * (1 - Math.pow(1 + f.mortgage.rate, -(f.mortgage.months - f.mortgage.paid)))) / f.mortgage.rate) : 0;
 /** The annual rate a time deposit opened today would earn, before tax. */
 export const depositRate = (w: World): number => Math.max(6, r2(w.eco.faiz - 1));
 
@@ -45,7 +49,9 @@ export function netWorth(w: World): number {
   let v = w.player.money + f.bank + (f.deposit?.amount ?? 0) + f.usd * eco.usd + f.eur * eco.eur + f.altin * priceOf(eco, "altin");
   for (const k in f.stocks) v += f.stocks[k] * eco.stocks[k];
   for (const b of f.bonds) v += b.amount;
-  return r2(v - loanLeft(f) - (f.icra?.debt ?? 0));
+  for (const x of w.player.props) v += valueOf(w, x);
+  if (w.player.biz) v += TRADES[w.player.biz.kind].cost * 0.55 + w.player.biz.cash;
+  return r2(v - loanLeft(f) - mortgageLeft(f) - (f.icra?.debt ?? 0));
 }
 
 /** Money earned by work passes through here: a quarter is withheld while goods are under seizure. */
@@ -105,6 +111,38 @@ export function financeMinute(w: World, m: number): void {
         bump(p, "nufuz", -2);
         w.feed.push({ m, text: `Banka ${p.name} hakkında icra takibi başlattı; mahallede duyuldu.` });
       }
+    }
+  }
+  const mg = f.mortgage;
+  if (mg && m >= mg.nextDue) {
+    mg.nextDue += 30 * DAY;
+    if (f.bank >= mg.instalment) {
+      f.bank = r2(f.bank - mg.instalment);
+      mg.missed = 0;
+      f.sicil = Math.min(100, f.sicil + 1);
+      if (++mg.paid >= mg.months) {
+        f.mortgage = null;
+        bump(p, "itibar", 5);
+        w.toast = { text: "Konut kredisi bitti. Ev artık bütünüyle senin.", tick: w.tick };
+      }
+    } else if (++mg.missed >= 3) {
+      // the bank sells the house, takes what it is owed and hands back the rest
+      const prop = p.props.find((x) => x.id === mg.prop),
+        sale = prop ? valueOf(w, prop) * 0.85 : 0,
+        left = r2(sale - mortgageLeft(f));
+      p.props = p.props.filter((x) => x.id !== mg.prop);
+      if (p.home.prop === mg.prop) p.home = { kind: "kira", tier: 0, rent: 750, prop: null };
+      f.mortgage = null;
+      f.sicil = 0;
+      if (left >= 0) f.bank = r2(f.bank + left);
+      else f.icra = { debt: r2((f.icra?.debt ?? 0) - left), since: f.icra?.since ?? m, stage: f.icra?.stage ?? 1 };
+      bump(p, "itibar", -8);
+      bump(p, "moral", -15);
+      w.feed.push({ m, text: `Banka ${p.name}'in evini icradan sattırmış.` });
+      w.toast = { text: "Üç taksit gecikti: banka ipoteği paraya çevirdi, ev elinden gitti.", tick: w.tick };
+    } else {
+      f.sicil = Math.max(0, f.sicil - 15);
+      w.toast = { text: `Konut kredisi taksiti ödenemedi (${mg.missed}. gecikme).`, tick: w.tick };
     }
   }
   const ic = f.icra;
@@ -290,6 +328,13 @@ export function financeAct(w: World, svc: string, id: string, amount: number): s
   }
   if (svc === "kuyumcu") {
     if (!jewellerOpen(m)) return "Dükkân kapalı.";
+    if (id === "yuzuk") {
+      if (p.inv.yuzuk) return "Cebinde bir yüzük var zaten.";
+      if (p.money < 1450) return "Tektaş ₺1.450; o kadar paran yok.";
+      p.money = r2(p.money - 1450);
+      p.inv.yuzuk = 1;
+      return "Kadife kutusuyla bir tektaş aldın. Hayırlı olsun.";
+    }
     const [verb, asset] = id.split(":");
     if (asset === "usd" || asset === "eur" || asset === "altin") {
       const spread = asset === "altin" ? GOLD_SPREAD : FX_SPREAD;
@@ -362,6 +407,7 @@ export function financeView(w: World, svc: string): View {
     title: "Sarraf Agop · Kuyumcu & Döviz", sub: "Sahaf Pasajı, zemin kat. Tahtadaki fiyat her iş günü sabah 10'da değişir.", lines,
     groups: [
       { title: "Döviz", lines: [row("usd", "Amerikan doları", FX_SPREAD), row("eur", "Euro", FX_SPREAD)], actions: [{ id: "al:usd", label: "Dolar al", amount: "$" }, { id: "sat:usd", label: "Dolar boz", amount: "$", off: f.usd ? undefined : "dolar yok" }, { id: "al:eur", label: "Euro al", amount: "€" }, { id: "sat:eur", label: "Euro boz", amount: "€", off: f.eur ? undefined : "euro yok" }] },
+      { title: "Yüzük", note: "Evlenme teklifi yüzükle yapılır.", actions: [{ id: "yuzuk", label: "Tektaş yüzük · ₺1.450", off: p.inv.yuzuk ? "cebinde var" : undefined }] },
       { title: "Altın", note: `Has altının gramı ${tl(r2(gram))}. Çeyrek altın yaklaşık ${tl(r2(gram * 1.75 * 0.916 * 1.03))}.`, lines: [row("altin", "Gram altın", GOLD_SPREAD)], actions: [{ id: "al:altin", label: "Gram altın al", amount: "gr" }, { id: "sat:altin", label: "Altın boz", amount: "gr", off: f.altin ? undefined : "altın yok" }] },
     ],
   };

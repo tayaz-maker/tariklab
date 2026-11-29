@@ -5,6 +5,7 @@ import { q25, r2, tl } from "../core/money.ts";
 import { bump } from "./stats.ts";
 import { earn } from "./finance.ts";
 import { wired } from "./vice.ts";
+import { loveAct, loveOptions } from "./life.ts";
 import { SERVICES, SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName } from "../world/map.ts";
 import { ITEMS, RENT } from "../world/people.ts";
 import * as L from "../world/lines.ts";
@@ -121,6 +122,7 @@ export function playerMinute(w: World, m: number): void {
     p.energy = Math.min(100, p.energy + 0.24);
     p.hunger = Math.min(100, p.hunger + 0.02);
     if (p.hunger < 80) bump(p, "saglik", 0.004);
+    bump(p, "moral", 0.0015 * p.home.tier); // a better home is a better night
     if (m >= p.sleepUntil) {
       const night = p.sleepUntil % DAY === hm(7);
       p.sleepUntil = 0;
@@ -135,9 +137,11 @@ export function playerMinute(w: World, m: number): void {
   p.energy = Math.max(0, Math.min(100, p.energy + (p.seat && !fishing ? 0.03 : -0.045 * (p.stats.moral < 25 ? 1.3 : 1))));
   // the body and the mood keep their own accounts
   if (p.hunger >= 95) bump(p, "saglik", -0.02);
-  if (p.hunger >= 75) bump(p, "moral", -0.008);
-  if (p.energy <= 12) bump(p, "moral", -0.006);
-  if (p.rent.owed) bump(p, "moral", -0.002);
+  // inner strength blunts hard days
+  const grit = p.stats.maneviyat >= 50 ? 0.7 : 1;
+  if (p.hunger >= 75) bump(p, "moral", -0.008 * grit);
+  if (p.energy <= 12) bump(p, "moral", -0.006 * grit);
+  if (p.rent.owed) bump(p, "moral", -0.002 * grit);
   if (p.seat && !fishing && p.hunger < 60) bump(p, "moral", 0.004);
   if (fishing && p.fish < BUCKET && rnd(w) < (isRaining(w, m) ? 0.11 : 0.075)) {
     p.fish++;
@@ -153,10 +157,13 @@ export function playerMinute(w: World, m: number): void {
     w.toast = { text: `Geç kaldın: ${from.title} işi başkasına verdi.`, tick: w.tick };
   }
   if (m >= p.rent.due) {
-    if (!p.rent.owed) p.rent.since = m;
-    p.rent.owed += RENT;
     p.rent.due = nextMonthStart(dayOf(m)) * DAY + hm(20);
-    say(w, m, `Ayın biri, kira günü: ${LANDLORD_TITLE} aylık kirayı bekliyor (${tl(RENT)}).`);
+    // an owner-occupier owes nobody rent
+    if (p.home.rent > 0) {
+      if (!p.rent.owed) p.rent.since = m;
+      p.rent.owed += p.home.rent;
+      say(w, m, `Ayın biri, kira günü: ${LANDLORD_TITLE} aylık kirayı bekliyor (${tl(p.home.rent)}).`);
+    }
   } else if (p.rent.owed && m - p.rent.since === 2 * DAY) {
     const lord = w.npcs.find((x) => x.id === LANDLORD)!;
     lord.rel.player = Math.max(0, (lord.rel.player ?? 0) - 6);
@@ -301,12 +308,13 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   ];
   const p = w.player;
   if (p.errand?.to === n.id) o.unshift({ id: "give", label: `${cap(p.errand.what)} teslim et` });
-  if (n.id === LANDLORD && p.rent.owed) o.unshift({ id: "rent", label: `Kirayı öde · ${tl(Math.min(p.rent.owed, RENT))}` });
+  if (n.id === LANDLORD && p.rent.owed) o.unshift({ id: "rent", label: `Kirayı öde · ${tl(Math.min(p.rent.owed, p.home.rent || p.rent.owed))}` });
   if (atWork(n) && n.job?.sells)
     for (const id of n.job.sells) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ${tl(priceFor(n, id))}` });
   if (atWork(n) && tillOf(n) === "balik" && p.fish) o.push({ id: "sell", label: `Balıkları sat (${p.fish}) · ${tl(p.fish * FISH_PRICE)}` });
   if (atWork(n) && L.PARCEL[tillOf(n)] && !p.errand) o.push({ id: "job", label: "Yapılacak bir iş var mı?" });
   if (n.act.type === "tea" && !moving(n)) o.push({ id: "treat", label: `Bir çay ısmarla · ${tl(ITEMS.cay.price)}` });
+  o.push(...loveOptions(w, n));
   o.push({ id: "bye", label: "Görüşürüz." });
   return o;
 }
@@ -446,6 +454,8 @@ export function talkChoose(w: World, optId: string): boolean {
       text = L.BIO[n.id][met.facts++];
       rel(2);
     } else text = pick(w, L.NO_MORE);
+  } else if (optId.startsWith("love:")) {
+    text = loveAct(w, n, optId);
   } else if (optId === "job") {
     text = offerJob(w, n, m);
   } else if (optId === "give") {
@@ -484,15 +494,16 @@ export function talkChoose(w: World, optId: string): boolean {
       text = pick(w, L.TREAT_OK);
     }
   } else if (optId === "rent") {
-    if (p.money < RENT) text = pick(w, L.RENT_POOR);
+    const month = Math.min(p.rent.owed, p.home.rent || p.rent.owed);
+    if (p.money < month) text = pick(w, L.RENT_POOR);
     else {
       // paid within two days of the 1st counts as paid on time
       bump(p, "itibar", m - p.rent.since <= 2 * DAY ? 2 : 0.5);
-      p.money -= RENT;
-      p.rent.owed -= RENT;
+      p.money = r2(p.money - month);
+      p.rent.owed = r2(p.rent.owed - month);
       p.rent.since = m;
       p.done.rent = (p.done.rent ?? 0) + 1;
-      n.money += RENT;
+      n.money += month;
       rel(4);
       text = pick(w, L.RENT_PAID);
     }

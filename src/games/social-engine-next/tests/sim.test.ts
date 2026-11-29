@@ -12,6 +12,7 @@ import { STUFF, armed, bodyLine, bust, carriesIllegal, drunkWord, consume, withd
 import { ROULETTE, blackjack, gambleMinute, handValue, poker, pokerRank, racesOf, roulette } from "../sim/gamble.ts";
 import { NIGHTS, backDoorOpen, dealerIn, nightAct, nightView, tekelOpen } from "../sim/night.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
+import { RENTALS, RING, SALES, SINGLES, TRADES, lifeAct, lifeMinute, lifeView, loveAct, loveOptions, strayed, valueOf } from "../sim/life.ts";
 import { START_MIN } from "../core/time.ts";
 import { PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
 import { STAT_KEYS } from "../sim/stats.ts";
@@ -625,7 +626,7 @@ test("markets wander for years without breaking, and version 3 saves gain an acc
   old.v = 3;
   const body = JSON.stringify(old);
   const back = decodeSave(JSON.stringify({ game: "social-engine-next", v: 3, sum: hashStr(body), body }));
-  assert.equal(back.v, 5);
+  assert.equal(back.v, 6);
   assert.equal(back.player.fin.bank, 0);
   assert.equal(back.eco.usd, 3.65);
   stepMany(back, 4 * 60 * TPM);
@@ -969,10 +970,281 @@ test("the back door, the nights, the gun licence and every counter's view", () =
   old.v = 4;
   const body = JSON.stringify(old);
   const back = decodeSave(JSON.stringify({ game: "social-engine-next", v: 4, sum: hashStr(body), body }));
-  assert.equal(back.v, 5);
+  assert.equal(back.v, 6);
   assert.deepEqual(back.player.inv, {});
   assert.equal(back.over, null);
   stepMany(back, 60 * TPM);
+});
+
+test("a home is rented, bought on a mortgage, let, sold, and lost when the instalments stop", () => {
+  const w = createWorld(71, "Deniz", undefined, true, { origin: "gurbetci", age: 35 });
+  const p = w.player,
+    f = p.fin;
+  setClock(w, 1, hm(11)); // Wednesday
+  assert.deepEqual(p.home, { kind: "kira", tier: 1, rent: RENT, prop: null });
+  assert.match(lifeAct(w, "emlak", "tasin:3", 0), /tutuyor/, "a deposit and a commission are needed");
+  assert.match(lifeAct(w, "emlak", "tasin:2", 0), /tutuldu/);
+  assert.equal(p.money, 4200 - 2 * RENTALS[2].rent);
+  assert.equal(p.home.rent, 2100);
+  stepMany(w, (p.rent.due - minuteOf(w) + 1) * TPM);
+  assert.equal(p.rent.owed, 2100, "the new rent is what falls due");
+  p.rent.owed = 0;
+
+  // cash purchase of land, a flat on a mortgage, a shop to let
+  setClock(w, 15, hm(11));
+  f.bank = 1500000;
+  let bank = f.bank;
+  assert.match(lifeAct(w, "emlak", "al:arsa", 0), /Tapu senin/);
+  const landPrice = valueOf(w, p.props[0]);
+  assert.equal(f.bank + p.money, r2(bank + p.money - landPrice * 1.04));
+  assert.match(lifeAct(w, "emlak", "kredi:arsa", 0), /zaten/);
+  bank = f.bank + p.money;
+  assert.match(lifeAct(w, "emlak", "kredi:daire1", 0), /ipoteği bankanın/);
+  const flat = p.props.find((x) => x.id === "daire1")!,
+    price = valueOf(w, flat);
+  assert.ok(Math.abs(f.bank + p.money - (bank - price * 0.25 - price * 0.04)) < 0.02, "a quarter down plus four per cent in fees");
+  assert.equal(f.mortgage!.principal, r2(price * 0.75));
+  assert.ok(f.mortgage!.instalment * 120 > price * 0.75 * 1.5, "ten years of interest");
+  assert.match(lifeAct(w, "emlak", "otur:daire1", 0), /Kendi evine/);
+  assert.equal(p.home.rent, 0);
+  assert.match(lifeAct(w, "emlak", "sat:daire1", 0), /taşın/);
+  lifeAct(w, "emlak", "al:dukkan", 0);
+  assert.match(lifeAct(w, "emlak", "kirala:dukkan", 0), /Kiracı bulundu/);
+  assert.ok(netWorth(w) > 1300000 && netWorth(w) < 1500000, "buying turns money into bricks, less the fees");
+
+  // the first of the month: no rent owed by an owner, rent received from the tenant, the instalment taken
+  const before = f.bank,
+    due = f.mortgage!.nextDue;
+  stepMany(w, (due - minuteOf(w) + 2) * TPM);
+  assert.equal(p.rent.owed, 0);
+  assert.equal(f.mortgage!.paid, 1);
+  assert.ok(f.bank > before - f.mortgage!.instalment, "the shop's rent came in");
+
+  // land sells at its value less fees
+  toOfficeHours(w);
+  const land = valueOf(w, p.props.find((x) => x.id === "arsa")!);
+  bank = f.bank;
+  lifeAct(w, "emlak", "sat:arsa", 0);
+  assert.equal(f.bank, r2(bank + r2(land * 0.96)));
+
+  // the account runs dry: three missed instalments and the bank sells the flat
+  lifeAct(w, "emlak", "kirala:dukkan", 0);
+  f.bank = 0;
+  p.money = 0;
+  stepMany(w, 95 * DAY * TPM);
+  assert.equal(f.mortgage, null);
+  assert.ok(!p.props.some((x) => x.id === "daire1"));
+  assert.equal(p.home.kind, "kira");
+  assert.ok(f.sicil < 10, "the credit record is ruined");
+  assert.ok(w.feed.some((x) => x.text.includes("icradan")) || f.bank > 0);
+});
+
+test("faith is practised, pays in inner strength, and can be changed exactly once", () => {
+  const w = createWorld(72, "Deniz", undefined, true, { faith: "sunni" });
+  const p = w.player;
+  setClock(w, 3, hm(13)); // Friday 21 April 2017
+  assert.equal(DAY_NAMES[dowOf(minuteOf(w))], "Cuma");
+  const inner = p.stats.maneviyat;
+  assert.match(lifeAct(w, "ibadet", "hafta", 0), /Camii/);
+  assert.equal(p.stats.maneviyat, inner + 4);
+  assert.equal(p.held, "ibadet");
+  stepMany(w, 80 * TPM);
+  assert.equal(p.held, null);
+  assert.match(lifeAct(w, "ibadet", "hafta", 0), /katıldın/);
+  assert.match(lifeAct(w, "ibadet", "vakit", 0), /dünyayı/);
+  stepMany(w, 30 * TPM);
+  assert.match(lifeAct(w, "ibadet", "vakit", 0), /yarın/);
+  setClock(w, 4, hm(13));
+  assert.match(lifeAct(w, "ibadet", "hafta", 0), /Vakti değil/);
+  p.money = 500;
+  const standing = p.stats.itibar;
+  assert.match(lifeAct(w, "ibadet", "sadaka", 120), /verdin/);
+  assert.equal(p.money, 380);
+  assert.ok(p.stats.itibar > standing);
+  // inner strength fades untended
+  const tended = p.stats.maneviyat;
+  stepMany(w, 5 * DAY * TPM);
+  assert.ok(p.stats.maneviyat < tended);
+  // one conversion in a lifetime
+  assert.match(lifeAct(w, "ibadet", "din:hristiyan", 0), /anılacaksın/);
+  assert.equal(p.bio.faith, "hristiyan");
+  assert.equal(lifeView(w, "ibadet").title, "Aya Yorgi Kilisesi");
+  assert.match(lifeAct(w, "ibadet", "din:sunni", 0), /bir kez/);
+  assert.equal(p.bio.faith, "hristiyan");
+  // someone without a faith still has somewhere to sit
+  const n = createWorld(73, "Deniz", undefined, true, { faith: "inancsiz" });
+  setClock(n, 1, hm(13));
+  assert.match(lifeAct(n, "ibadet", "sukut", 0), /denizi/);
+});
+
+test("courtship, a ring, a wedding, a child, a betrayal and a divorce with its bill", () => {
+  const w = createWorld(74, "Deniz", undefined, true, { origin: "gurbetci", age: 30 });
+  const p = w.player,
+    l = p.love,
+    elif = w.npcs.find((n) => n.id === "elif")!;
+  assert.ok(SINGLES.has("elif") && !SINGLES.has("riza"));
+  elif.rel.player = 20;
+  assert.equal(loveOptions(w, elif).length, 0, "strangers do not flirt");
+  assert.equal(loveOptions(w, w.npcs.find((n) => n.id === "riza")!).length, 0, "nor do the married");
+  elif.rel.player = 45;
+  p.stats.sosyallik = 60;
+  p.stats.itibar = 40;
+  assert.deepEqual(loveOptions(w, elif).map((o) => o.id), ["love:flirt"]);
+  let day = 1;
+  while (l.flirts < 5 && day < 200) {
+    setClock(w, day++, hm(18));
+    loveAct(w, elif, "love:flirt");
+    assert.match(loveAct(w, elif, "love:flirt"), /Bugün yeterince/, "once a day");
+  }
+  assert.equal(l.who, "elif");
+  assert.ok(day < 60, `five good days in ${day}`);
+  elif.rel.player = 60;
+  assert.ok(loveOptions(w, elif).some((o) => o.id === "love:date"));
+  loveAct(w, elif, "love:date");
+  assert.equal(l.stage, 2);
+  elif.rel.player = 80;
+  assert.ok(!loveOptions(w, elif).some((o) => o.id === "love:propose"), "not in the first fortnight");
+  setClock(w, day + 20, hm(11));
+  assert.match(loveAct(w, elif, "love:propose"), /Yüzüksüz/);
+  p.money = 2000;
+  while (!jewellerOpen(minuteOf(w))) setClock(w, dayOf(minuteOf(w)) + 1, hm(11));
+  assert.match(financeAct(w, "kuyumcu", "yuzuk", 0), /tektaş/);
+  assert.equal(p.money, 2000 - RING);
+  assert.match(loveAct(w, elif, "love:propose"), /Evet/);
+  assert.equal(l.stage, 3);
+  assert.equal(p.inv.yuzuk, undefined);
+
+  // the registry office, a hall wedding, and what the guests pin on
+  while (!bankOpen(minuteOf(w))) setClock(w, dayOf(minuteOf(w)) + 1, hm(11));
+  assert.match(lifeAct(w, "nikah", "nikah:salon", 0), /tutuyor/);
+  p.fin.bank = 60000;
+  const worth = netWorth(w);
+  assert.match(lifeAct(w, "nikah", "nikah:salon", 0), /Nikâh kıyıldı/);
+  assert.equal(l.stage, 4);
+  assert.equal(elif.home, "marti");
+  assert.ok(netWorth(w) >= worth - 14000 + 7000 && netWorth(w) <= worth - 14000 + 16000, "gifts offset part of the bill");
+  assert.equal(p.held, "dugun");
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  assert.deepEqual(loveOptions(w, elif).map((o) => o.id), ["love:gift", "love:kids", "love:divorce"]);
+
+  // a child, in its own time
+  loveAct(w, elif, "love:kids");
+  assert.ok(l.wantKids);
+  let nights = 0;
+  const m0 = minuteOf(w);
+  while (!l.expecting && nights++ < 3000) {
+    l.huzur = 80; // a home that is looked after
+    lifeMinute(w, (dayOf(m0) + nights) * DAY + hm(23));
+  }
+  assert.ok(l.expecting > 0, `expecting after ${nights} nights`);
+  lifeMinute(w, l.expecting);
+  assert.equal(l.kids.length, 1);
+  assert.equal(l.expecting, 0);
+
+  // a night elsewhere sometimes comes out
+  let tries = 0;
+  while (!l.caught && tries++ < 200) strayed(w);
+  assert.ok(l.caught && tries < 60);
+  assert.ok(l.huzur < 50);
+
+  // divorce: what was gained in the marriage is halved, damages for fault, maintenance for the child
+  p.fin.bank = 100000;
+  p.money = 0;
+  l.worth = 40000;
+  const gain = netWorth(w) - 40000;
+  assert.match(loveAct(w, elif, "love:divorce"), /boşanma|dava/i);
+  const lawyer = l.divorce!.contested ? 6000 : 0;
+  lifeMinute(w, l.divorce!.until);
+  assert.equal(l.stage, 0);
+  assert.deepEqual(l.exes, ["elif"]);
+  assert.equal(l.nafaka, 400 + 500, "one child, and the fault was the player's");
+  assert.ok(Math.abs(netWorth(w) - (40000 + gain - lawyer - (gain - lawyer) / 2 - 15000)) < 1, "half the gain and the damages are gone");
+  assert.equal(loveOptions(w, elif).length, 0, "no second round with a former spouse");
+  // maintenance falls due every first of the month; unpaid, it goes to enforcement
+  const bank = p.fin.bank;
+  lifeMinute(w, nextMonthStart(dayOf(l.since) + 400) * DAY + hm(9));
+  assert.equal(p.fin.bank, r2(bank - 900));
+});
+
+test("a business earns by its owner's standing, pays its costs and tax, and can fail", () => {
+  const w = createWorld(75, "Deniz", undefined, true, { origin: "gurbetci" });
+  const p = w.player;
+  setClock(w, 1, hm(11));
+  assert.match(lifeAct(w, "ticaret", "ac:kafe", 0), /sermaye/);
+  assert.match(lifeAct(w, "ticaret", "ac:tezgah", 0), /Hayırlı olsun/);
+  assert.equal(p.money, 4200 - TRADES.tezgah.cost);
+  assert.match(lifeAct(w, "ticaret", "ac:bufe", 0), /Zaten/);
+  for (let d = 2; d < 12; d++) lifeMinute(w, d * DAY + hm(21));
+  const b = p.biz!;
+  assert.ok(b.total > 0 && b.total < 10 * 95, `ten evenings at the stall made ${b.total}`);
+  assert.equal(b.cash, b.total);
+  lifeAct(w, "ticaret", "kasa", 0);
+  assert.equal(b.cash, 0);
+  assert.equal(p.money, r2(4200 - 1800 + b.total));
+  // month end: a fifth of the profit goes in tax
+  const month = b.month;
+  lifeAct(w, "ticaret", "koy", 500);
+  lifeMinute(w, 13 * DAY + hm(9));
+  assert.equal(b.cash, r2(500 - r2(month * 0.2)));
+  assert.equal(b.month, 0);
+  // someone well regarded earns more from the same stall
+  const rich = createWorld(75),
+    poor = createWorld(75);
+  for (const [x, v] of [[rich, 90], [poor, 0]] as [World, number][]) {
+    x.player.biz = { kind: "bakkal", since: 0, cash: 0, month: 0, red: 0, total: 0 };
+    Object.assign(x.player.stats, { itibar: v, taninirlik: v, sosyallik: v });
+    for (let d = 2; d < 60; d++) if (dateOfDay(d).d !== 1) lifeMinute(x, d * DAY + hm(21));
+  }
+  assert.ok(rich.player.biz!.total > poor.player.biz!.total * 1.3);
+  // a café its owner cannot carry goes under after two months in the red, and the debt follows him
+  const c = createWorld(76);
+  c.player.biz = { kind: "kafe", since: 0, cash: -20000, month: 0, red: 0, total: 0 };
+  c.player.money = 0;
+  lifeMinute(c, 13 * DAY + hm(9));
+  assert.equal(c.player.biz!.red, 1);
+  lifeMinute(c, 44 * DAY + hm(9));
+  assert.equal(c.player.biz, null);
+  assert.ok(c.player.fin.icra!.debt > 20000);
+  // selling up returns part of the capital
+  toOfficeHours(w);
+  const cash = p.money + p.fin.bank;
+  assert.match(lifeAct(w, "ticaret", "devret", 0), /devredildi/);
+  assert.equal(p.biz, null);
+  assert.ok(p.money + p.fin.bank > cash + 900);
+
+  // an inheritance is rare but real
+  const h = createWorld(77);
+  let got = 0;
+  for (let mo = 0; mo < 3000 && !got; mo++) {
+    const before = h.player.fin.bank;
+    lifeMinute(h, 13 * DAY + hm(9));
+    if (h.player.fin.bank - before >= 20000) got = h.player.fin.bank - before;
+  }
+  assert.ok(got >= 20000 && got <= 120000, `an inheritance of ${got}`);
+
+  // every counter of this kind opens, by day and by night, and version 5 saves gain a home
+  for (const tod of [hm(11), hm(23)]) {
+    setClock(w, 2, tod);
+    for (const id of ["hayat", "emlak", "ibadet", "nikah", "ticaret"]) {
+      const v = serviceView(w, id);
+      assert.ok(v.title.length > 2, id);
+      for (const g of v.groups) for (const a of g.actions) assert.ok(a.id && a.label, `${id}: ${a.id}`);
+    }
+  }
+  const old = JSON.parse(JSON.stringify(createWorld(12)));
+  for (const k of ["home", "props", "love", "biz"]) delete old.player[k];
+  delete old.player.stats.maneviyat;
+  delete old.player.fin.mortgage;
+  delete old.eco.emlak;
+  old.v = 5;
+  const body = JSON.stringify(old);
+  const back = decodeSave(JSON.stringify({ game: "social-engine-next", v: 5, sum: hashStr(body), body }));
+  assert.equal(back.v, 6);
+  assert.equal(back.player.home.rent, RENT);
+  assert.equal(back.player.stats.maneviyat, 30);
+  assert.equal(back.eco.emlak, 1);
+  stepMany(back, 20 * DAY * TPM);
+  assert.ok(Object.keys(SALES).length >= 6);
 });
 
 test("the rejected district name and foreign assets stay out of the new game", () => {

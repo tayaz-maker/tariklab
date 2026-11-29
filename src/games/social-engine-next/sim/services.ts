@@ -1,6 +1,7 @@
 import type { World } from "../core/types.ts";
 import { type View, financeAct, financeView } from "./finance.ts";
 import { nightAct, nightView } from "./night.ts";
+import { LIFE, lifeAct, lifeView } from "./life.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
 // tote, a back room. Each one describes itself as plain data (a View) and answers one action
@@ -8,14 +9,14 @@ import { nightAct, nightView } from "./night.ts";
 
 const MONEY = new Set(["atm", "banka", "kuyumcu"]);
 /** Which counter a counter's "back" button returns to. */
-export const PARENT: Record<string, string> = { banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten" };
+export const PARENT: Record<string, string> = { banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat" };
 
 export function serviceView(w: World, id: string): View {
-  return MONEY.has(id) ? financeView(w, id) : nightView(w, id);
+  return MONEY.has(id) ? financeView(w, id) : LIFE.has(id) ? lifeView(w, id) : nightView(w, id);
 }
 
 export function serviceAct(w: World, id: string, action: string, amount: number): string {
   if (w.over) return "Artık yapılacak bir şey yok.";
   if (w.player.sleepUntil > 0) return "Şu an hiçbir şey yapacak hâlde değilsin.";
-  return MONEY.has(id) ? financeAct(w, id, action, amount) : nightAct(w, id, action, amount);
+  return MONEY.has(id) ? financeAct(w, id, action, amount) : LIFE.has(id) ? lifeAct(w, id, action, amount) : nightAct(w, id, action, amount);
 }
