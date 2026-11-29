@@ -244,6 +244,8 @@ export function PortalHome() {
         <div className="space-y-10 sm:space-y-12">
           {GAME_CATEGORIES.map((category) => {
             const games = category.slugs
+              // The featured game already has the hero slot; list it once.
+              .filter((slug) => slug !== featured?.slug)
               .map((slug) => active.find((game) => game.slug === slug))
               .filter((game): game is CatalogGame => Boolean(game));
             // Keep new catalogue entries visible until their category is assigned.
