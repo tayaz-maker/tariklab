@@ -515,6 +515,39 @@ export function drawDecor(c: Ctx, d: Decor, t: number): void {
       for (let i = 0; i < 6; i++) ellipse(c, X + (hash(a, i, 1) - 0.5) * 10, Y - 11 - hash(a, i, 2) * 7, 3.6, 3, PAL.leaf[1 + (i % 3)]);
       if (a % 3 === 0) for (let i = 0; i < 4; i++) ellipse(c, X + (hash(a, i, 3) - 0.5) * 9, Y - 14 - hash(a, i, 4) * 5, 1.7, 1.5, ["#e0546c", "#f0c24b", "#f4efe2"][a % 3 | 0] ?? "#e0546c");
     }
+  } else if (d.k === "scooter" || d.k === "car") {
+    // parked along a wall: drawn side-on, sheared onto the street's own axis
+    const dir = a % 2 ? -1 : 1,
+      col = ["#c8372d", "#2f5f8a", "#e9e4d6", "#3b3b3f", "#d8a528", "#5d7f58"][Math.floor(a / 2) % 6];
+    c.save();
+    c.translate(X, Y);
+    c.transform(1, dir * 0.5, 0, 1, 0, 0);
+    if (d.k === "scooter") {
+      ellipse(c, 0, 1, 15, 3, "rgba(20,20,30,0.2)");
+      for (const wx of [-9, 9]) {
+        ellipse(c, wx, -4, 4.2, 4.2, "#1d1c1f", "#0d0c0e");
+        ellipse(c, wx, -4, 1.6, 1.6, "#9a9aa0");
+      }
+      rrect(c, -8, -12, 15, 6.5, 2.5, col, shade(col, -0.45));
+      rrect(c, -7, -15.5, 9.5, 3.6, 1.6, "#2a2422", "#141110");
+      poly(c, [6, -6, 9.5, -6, 11.5, -17, 9.5, -17], shade(col, -0.12), shade(col, -0.45), 0.6);
+      line(c, 8.2, -18.5, 13, -19.5, "#2a2422", 1.4);
+      rrect(c, -13.5, -17, 6.5, 6, 1, "#3a3532", "#1c1917");
+    } else {
+      ellipse(c, 0, 2, 34, 5, "rgba(20,20,30,0.22)");
+      rrect(c, -30, -15, 60, 12, 4, col, shade(col, -0.45));
+      poly(c, [-19, -15, -13, -25, 12, -25, 20, -15], shade(col, -0.06), shade(col, -0.45), 0.7);
+      poly(c, [-16, -15.5, -11.5, -23, -1, -23, -1, -15.5], "#9fc2d4", "#3d5560", 0.5);
+      poly(c, [1, -15.5, 1, -23, 10.5, -23, 16.5, -15.5], "#9fc2d4", "#3d5560", 0.5);
+      for (const wx of [-19, 19]) {
+        ellipse(c, wx, -3, 5.6, 5.6, "#1d1c1f", "#0d0c0e");
+        ellipse(c, wx, -3, 2.4, 2.4, "#a9a9ae");
+      }
+      rrect(c, 27, -11, 3, 3, 1, "#ffe9a8");
+      rrect(c, -30, -11, 2.4, 3, 1, "#c73a2c");
+      line(c, -30, -8, 30, -8, shade(col, -0.25), 0.7);
+    }
+    c.restore();
   } else if (d.k === "bin") {
     rrect(c, X - 4.6, Y - 13, 9.2, 13.5, 1.6, "#3f6f5a", "#274a3b");
     ellipse(c, X, Y - 13, 4.6, 2.1, "#4f8068", "#274a3b");

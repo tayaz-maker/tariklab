@@ -60,6 +60,9 @@ const DECOR: Decor[] = [
   { k: "pot", x: 17.6, y: 9.26, a: 1 }, { k: "pot", x: 8.28, y: 20.2, a: 8 }, { k: "pot", x: 31.6, y: 9.26, a: 7 },
   { k: "bin", x: 9.3, y: 12.72 }, { k: "bin", x: 27.4, y: 24.3 }, { k: "bin", x: 41.2, y: 13.3 }, { k: "bin", x: 20.9, y: 24.3 },
   { k: "board", x: 35.25, y: 9.75, a: 0 }, { k: "board", x: 8.8, y: 14.5, a: 1 },
+  // the neighbourhood's wheels: scooters against the walls, a few cars where the street meets the quay road
+  { k: "scooter", x: 41.2, y: 9.42, a: 0 }, { k: "scooter", x: 8.42, y: 12.3, a: 3 }, { k: "scooter", x: 22.4, y: 9.4, a: 4 },
+  { k: "car", x: -3.2, y: 25.2, a: 2 }, { k: "car", x: -8.4, y: 25.2, a: 6 }, { k: "car", x: -14, y: 25.2, a: 4 }, { k: "car", x: -19.6, y: 25.2, a: 0 }, { k: "car", x: -25, y: 25.2, a: 10 },
   { k: "flowers", x: 34.4, y: 23.25, a: 0 }, { k: "flowers", x: 35.25, y: 23.5, a: 1 }, { k: "flowers", x: 34.95, y: 22.75, a: 2 }, { k: "flowers", x: 35.8, y: 22.95, a: 0 },
   { k: "bunting", x: 10, y: 12.85, a: 8 }, { k: "bunting", x: 18, y: 12.85, a: 8 }, { k: "bunting", x: 26, y: 12.85, a: 8 }, { k: "bunting", x: 34, y: 12.85, a: 7.4 },
 ];
