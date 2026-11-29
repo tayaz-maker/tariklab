@@ -18,6 +18,7 @@ export default tseslint.config(
       "public/vendor/**",
       // SOCIAL ENGINE source is linted; generated bundles and captured evidence are not source.
       "public/games/social-engine/**",
+      "public/games/social-engine-next/**",
       "artifacts/social-engine/**",
       "public/atlas/3d/vendor/**",
     ],

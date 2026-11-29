@@ -103,7 +103,7 @@ export const NO_MORE = ["Daha ne anlatayım, hepsi bu kadar.", "Kalanını bir �
 export const BYE = ["Görüşürüz {p}.", "Hadi kolay gelsin.", "Yine beklerim {p}.", "Kendine iyi bak."];
 export const BUY_OK = ["Afiyet olsun.", "Buyur, taze taze.", "Güle güle kullan.", "Hayırlı olsun."];
 export const BUY_POOR = ["Paran çıkışmıyor galiba; sonra gel, konuşuruz.", "Bu sefer olmadı; cebin dolunca bekleriz."];
-export const INTRO = ["Ben {t}. {job} olarak çalışırım.", "{t} derler bana; mahallede {job} olarak bilinirim.", "Adım {n}. {job}; buralarda herkes tanır."];
+export const INTRO = ["Ben {t}; {job} olarak çalışırım.", "{t} derler bana; mahallede {job} olarak bilinirim.", "Adım {n}; işim gücüm belli, {job} olarak buralarda herkes tanır."];
 export const INTRO_FREE = ["Ben {t}; bu mahallenin eskilerindenim.", "{t} derler; emekliyim, vaktim bol.", "Adım {n}; buralıyım."];
 
 /** Short lines neighbours trade with each other in speech bubbles. */

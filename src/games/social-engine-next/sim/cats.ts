@@ -1,5 +1,6 @@
 import type { Cat, World } from "../core/types.ts";
 import { rnd, rint, pick } from "../core/rng.ts";
+import { TPM } from "../core/time.ts";
 import { CAT_NAPS, SPOTS, isOpen, isSheltered } from "../world/map.ts";
 import { findPath } from "./path.ts";
 import { isRaining } from "./npc.ts";
@@ -44,7 +45,7 @@ export function catTick(c: Cat): void {
   const dx = c.path[c.pi] - c.x,
     dy = c.path[c.pi + 1] - c.y,
     d = Math.sqrt(dx * dx + dy * dy),
-    step = c.act === "eat" ? 0.3 : 0.17;
+    step = (c.act === "eat" ? 3 : 1.7) / TPM;
   if (d <= step) {
     c.x = c.path[c.pi];
     c.y = c.path[c.pi + 1];

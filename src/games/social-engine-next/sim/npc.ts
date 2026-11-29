@@ -180,6 +180,13 @@ function shift(job: Job, tod: number, dow: number): number {
   return on(job.start, job.end) || (job.alt ? on(job.alt[0], job.alt[1]) : 0);
 }
 
+/** Minutes until today's next shift begins (0 when none is coming within three hours). */
+function untilShift(job: Job, tod: number, dow: number): number {
+  if (!(job.days & (1 << dow))) return 0;
+  for (const s of [job.start, job.alt ? job.alt[0] : -1]) if (s > tod && s - tod <= 180) return s - tod;
+  return 0;
+}
+
 const vendorAt = (w: World, id: string): boolean => {
   const v = w.npcs.find((x) => x.id === id);
   return !!v && v.act.type === "work" && visible(v) && !moving(v);
@@ -340,23 +347,35 @@ export function decide(w: World, n: Npc, m: number): void {
     n.mealMask = 0;
   }
   if (inWindow(tod, n.bed, n.wake)) return goHome(w, n, till("sleep", m + ((n.wake - tod + DAY) % DAY || DAY)));
-  if (n.hunger >= 62) return planMeal(w, n, m);
   const j = n.job;
-  if (j) {
-    if (j.kind === "commute") {
-      if (planCommute(w, n, m)) return;
-    } else {
-      const left = shift(j, tod, dow);
+  let soon = 0;
+  if (j && j.kind !== "commute") {
+    const left = shift(j, tod, dow);
+    soon = left ? 0 : untilShift(j, tod, dow);
+    if (n.hunger < 62) {
       if (left > 0) {
         const slot = mealSlot(tod);
         if (slot >= 0 && n.hunger >= MEALS[slot][2] + 6 && !(n.mealMask & (1 << slot))) return planMeal(w, n, m);
         return goWork(w, n, m, left);
       }
+      // nearly time: set off now and open up a few minutes early
+      if (soon > 0 && soon <= 12) return goWork(w, n, m, soon + ((j.end - j.start + DAY) % DAY));
     }
   }
-  const slot = mealSlot(tod);
-  if (slot >= 0 && n.hunger >= MEALS[slot][2] && !(n.mealMask & (1 << slot))) return planMeal(w, n, m);
-  planLeisure(w, n, m);
+  if (n.hunger >= 62) planMeal(w, n, m);
+  else if (j?.kind === "commute" && planCommute(w, n, m)) return;
+  else {
+    const slot = mealSlot(tod);
+    if (slot >= 0 && n.hunger >= MEALS[slot][2] && !(n.mealMask & (1 << slot))) planMeal(w, n, m);
+    else planLeisure(w, n, m);
+  }
+  if (soon > 0) {
+    // whatever was chosen must end in time to walk to work
+    const limit = Math.max(2, soon - 8);
+    if (n.goal) {
+      if (n.goal.data !== undefined && n.goal.data > limit) n.goal.data = limit;
+    } else if (n.act.type !== "sleep" && n.act.until > m + limit) n.act.until = m + limit;
+  }
 }
 
 export function npcTick(w: World, n: Npc, rain: boolean): void {
@@ -387,6 +406,7 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   if (n.hidden === "away" || moving(n)) return;
   if (w.convo && w.convo.npc === n.id) return;
   if (asleep && n.hunger >= 66) n.hunger = 24; // a midnight snack from the fridge
+  if (n.act.type === "fish" && rnd(w) < 0.006) say(w, m, `${n.title} rıhtımda ${pick(w, ["bir istavrit", "iki istavrit", "bir çinekop", "koca bir lüfer", "bir izmarit"])} tuttu.`);
   if (m < n.act.until) {
     const calm = n.act.type === "eat" || n.act.type === "homeMeal" || asleep || n.act.type === "waitFerry";
     if (n.hunger < 66 || calm) return;
@@ -404,8 +424,12 @@ const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerr
 export function chatMinute(w: World, m: number): void {
   for (let i = w.chats.length - 1; i >= 0; i--) {
     const c = w.chats[i];
-    const a = w.npcs.find((n) => n.id === c.a)!,
-      b = w.npcs.find((n) => n.id === c.b)!;
+    const a = w.npcs.find((n) => n.id === c.a),
+      b = w.npcs.find((n) => n.id === c.b);
+    if (!a || !b) {
+      w.chats.splice(i, 1); // someone left the neighbourhood mid-sentence
+      continue;
+    }
     const broken = !visible(a) || !visible(b) || moving(a) || moving(b) || w.convo?.npc === a.id || w.convo?.npc === b.id;
     if (m < c.until && !broken) continue;
     if (!broken) {

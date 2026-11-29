@@ -1,6 +1,6 @@
 import type { World } from "./types.ts";
 
-export const TPM = 10; // simulation ticks per game minute (one tick = 0.1 s at 1× speed)
+export const TPM = 20; // simulation ticks per game minute; at 1× speed a game minute is one real second, so a tick is 50 ms
 export const DAY = 1440;
 export const START_MIN = 5 * 60; // the world wakes at Monday 05:00; a new game warms up to 07:00
 

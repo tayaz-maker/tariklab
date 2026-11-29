@@ -204,6 +204,8 @@ spot("c.sahaf", "browse", 19.5, 10.5, 0, -1);
 spot("c.sahaf2", "browse", 20.5, 10.5, 0, -1);
 prop("barrier", 14, 3);
 prop("barrier", 15, 3, 1);
+[24, 25, 26].forEach((y, i) => prop("barrier", 0, y, i % 2)); // the quay is being relaid further west
+[42, 43, 44].forEach((x, i) => prop("barrier", x, 3, i % 2));
 prop("cathouse", 16, 13);
 spot("feed", "feed", 17.5, 14.5, -1, 0);
 prop("bikes", 33, 13);

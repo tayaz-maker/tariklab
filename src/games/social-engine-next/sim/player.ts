@@ -1,6 +1,6 @@
 import type { Cat, ConvoOpt, Npc, World } from "../core/types.ts";
 import { rnd, pick } from "../core/rng.ts";
-import { DAY, dayOf, hm, minuteOf, partOfDay, todOf } from "../core/time.ts";
+import { DAY, TPM, dayOf, hm, minuteOf, partOfDay, todOf } from "../core/time.ts";
 import { SPOTS, isOpen, canCross, roomAt, isGround, isSheltered } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
 import * as L from "../world/lines.ts";
@@ -38,7 +38,7 @@ function doorAssist(w: World, axis: "x" | "y", sign: number): void {
     if (!isGround(ax, ay) || !isGround(bx, by) || roomAt(ax, ay) === roomAt(bx, by) || !canCross(ax, ay, bx, by)) continue;
     const target = (axis === "y" ? ax : ay) + 0.5,
       cur = axis === "y" ? p.x : p.y,
-      step = Math.max(-0.07, Math.min(0.07, target - cur));
+      step = Math.max(-0.05, Math.min(0.05, target - cur));
     const nx = axis === "y" ? p.x + step : p.x,
       ny = axis === "x" ? p.y + step : p.y;
     if (canStand(nx, ny, cx, cy)) {
@@ -60,7 +60,7 @@ export function playerTick(w: World): void {
   mx /= len;
   my /= len;
   const weak = p.hunger >= 95 || p.energy <= 4;
-  const speed = (p.run && !weak ? 0.4 : 0.25) * (weak ? 0.7 : 1);
+  const speed = ((p.run && !weak ? 4.2 : 2.6) * (weak ? 0.7 : 1)) / TPM;
   const cx = Math.floor(p.x),
     cy = Math.floor(p.y);
   let moved = false;
@@ -79,7 +79,7 @@ export function playerTick(w: World): void {
   p.fx = mx;
   p.fy = my;
   p.moving = moved;
-  if (moved && p.run) p.energy = Math.max(0, p.energy - 0.004);
+  if (moved && p.run) p.energy = Math.max(0, p.energy - 0.002);
 }
 
 export function playerMinute(w: World, m: number): void {
@@ -100,7 +100,7 @@ export function playerMinute(w: World, m: number): void {
   if (w.convo) {
     const n = w.npcs.find((x) => x.id === w.convo!.npc)!;
     const far = (n.x - p.x) ** 2 + (n.y - p.y) ** 2 > 12;
-    if (far || m - w.convo.start > (w.convo.hurry ? 6 : 45)) w.convo = null;
+    if (far || m - w.convo.start > (w.convo.hurry ? 10 : 45)) w.convo = null;
   }
 }
 
@@ -125,7 +125,8 @@ export function findTarget(w: World): Target | null {
   for (const n of w.npcs) {
     if (!visible(n) || roomAt(Math.floor(n.x), Math.floor(n.y)) !== room) continue;
     const d = Math.sqrt((n.x - p.x) ** 2 + (n.y - p.y) ** 2);
-    offer({ kind: "npc", id: n.id, label: `${n.title} ile konuş`, x: n.x, y: n.y }, d - 0.25, 1.45);
+    // someone walking past can be hailed from a little further away
+    offer({ kind: "npc", id: n.id, label: `${n.title} ile konuş`, x: n.x, y: n.y }, d - 0.25, moving(n) ? 2.0 : 1.45);
   }
   for (const c of w.cats) {
     const d = Math.sqrt((c.x - p.x) ** 2 + (c.y - p.y) ** 2);
@@ -147,7 +148,21 @@ export function interact(w: World): boolean {
   const t = findTarget(w),
     p = w.player,
     m = minuteOf(w);
-  if (!t) return false;
+  if (!t) {
+    // nobody quite in reach: call out to the nearest neighbour who is still within earshot
+    if (p.sleepUntil || w.convo || p.seat) return false;
+    const room = roomAt(Math.floor(p.x), Math.floor(p.y));
+    let best: string | null = null,
+      bestD = 2.6 * 2.6;
+    for (const n of w.npcs) {
+      const d = (n.x - p.x) ** 2 + (n.y - p.y) ** 2;
+      if (visible(n) && d < bestD && roomAt(Math.floor(n.x), Math.floor(n.y)) === room) {
+        best = n.id;
+        bestD = d;
+      }
+    }
+    return best ? talkStart(w, best) : false;
+  }
   if (t.kind === "npc") return talkStart(w, t.id);
   if (t.kind === "cat") return pet(w, w.cats.find((c) => c.id === t.id)!);
   if (t.kind === "stand") {
@@ -234,7 +249,7 @@ function mood(w: World, n: Npc, m: number): string {
 export function talkStart(w: World, id: string): boolean {
   const n = w.npcs.find((x) => x.id === id),
     p = w.player;
-  if (!n || !visible(n) || (n.x - p.x) ** 2 + (n.y - p.y) ** 2 > 6) return false;
+  if (!n || !visible(n) || (n.x - p.x) ** 2 + (n.y - p.y) ** 2 > 7.3) return false;
   const m = minuteOf(w),
     tod = todOf(m),
     day = dayOf(m);

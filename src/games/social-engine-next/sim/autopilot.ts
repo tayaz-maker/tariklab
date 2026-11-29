@@ -19,8 +19,8 @@ export function steerTo(w: World, x: number, y: number, run = true): boolean {
     tx = path[0];
     ty = path[1];
   }
-  p.mx = Math.abs(tx - p.x) < 0.08 ? 0 : tx - p.x;
-  p.my = Math.abs(ty - p.y) < 0.08 ? 0 : ty - p.y;
+  p.mx = tx - p.x;
+  p.my = ty - p.y;
   p.run = run;
   return false;
 }
