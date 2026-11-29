@@ -7,7 +7,7 @@ import { earn } from "./finance.ts";
 import { wired } from "./vice.ts";
 import { loveAct, loveOptions } from "./life.ts";
 import { SERVICES, SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName } from "../world/map.ts";
-import { ITEMS, RENT } from "../world/people.ts";
+import { ITEMS } from "../world/people.ts";
 import * as L from "../world/lines.ts";
 import { isRaining, moving, say, visible } from "./npc.ts";
 import { nextFerry } from "./ferry.ts";
