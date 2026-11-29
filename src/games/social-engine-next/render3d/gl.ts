@@ -33,12 +33,15 @@ float shade(float ndl){
 }
 void main(){
   vec3 n = normalize(vNrm); if (!gl_FrontFacing) n = -n;
-  vec3 alb = vCol; vec3 em = vec3(0.0); float spec = 0.0; float rough = 1.0;
+  vec3 alb = vCol; vec3 em = vec3(0.0); float spec = 0.0; float rough = 1.0; float puddle = 0.0;
   if (vMat > 3.5 && vMat < 5.5) {
     vec4 t = texture(uTex, vUv); alb = t.rgb;
     if (vMat > 4.5) { vec3 e = texture(uEmis, vUv).rgb; em = e*(0.06 + 1.25*uNight)*uLit; }
     else { // paving: darker and glossy when wet
-      alb *= 1.0 - 0.28*uWet; rough = 1.0 - 0.75*uWet;
+      // stone has grain; rain darkens it and pools where the paving dips
+      alb *= 0.955 + 0.09*hash(floor(vPos.xz*36.0));
+      float pool = smoothstep(0.3, 0.62, sin(vPos.x*1.3 + sin(vPos.z*0.7)*1.4)*sin(vPos.z*1.1 + sin(vPos.x*0.9)*1.4))*uWet;
+      alb *= 1.0 - 0.28*uWet - 0.2*pool; rough = 1.0 - 0.6*uWet - 0.35*pool; puddle = pool;
     }
   } else if (vMat > 0.5 && vMat < 1.5) {
     // pantiles: courses by height, joints staggered from course to course, each tile its own tone
@@ -86,6 +89,7 @@ void main(){
     a *= 0.35 + 0.65*max(dot(n, normalize(d)), 0.0);
     lit += alb*vec3(1.0,0.70,0.36)*a*(1.0 + (1.0-rough)*1.5);
   }
+  lit += uSky*0.3*puddle;
   lit += em;
   float far = dot(vPos - uFocus, uCamDir);
   lit = mix(lit, uFog, smoothstep(14.0, 52.0, far)*0.62);
