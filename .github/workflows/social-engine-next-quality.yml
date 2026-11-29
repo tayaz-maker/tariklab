@@ -4,7 +4,7 @@ on:
     paths:
       - "src/games/social-engine-next/**"
       - "public/games/social-engine-next/**"
-      - "scripts/social-engine-next*"
+      - "scripts/daramcik-rebuild.test.mjs"
       - "scripts/social-engine-next/**"
       - ".github/workflows/social-engine-next-quality.yml"
   workflow_dispatch:
@@ -23,9 +23,9 @@ jobs:
       - name: Strict TypeScript for the game
         run: npx tsc --noEmit -p src/games/social-engine-next/tsconfig.json
       - name: Lint the game
-        run: npx eslint src/games/social-engine-next scripts/social-engine-next.test.mjs
+        run: npx eslint src/games/social-engine-next scripts/daramcik-rebuild.test.mjs
       - name: Simulation, save and player acceptance
-        run: node --test scripts/social-engine-next.test.mjs
+        run: node --test scripts/daramcik-rebuild.test.mjs
       - name: Twenty consecutive runs must all pass (no flaky tests)
         run: |
           for run in $(seq 1 20); do
