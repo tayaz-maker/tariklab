@@ -69,7 +69,7 @@ void main(){
     // foliage: clumps of light and shade, and light coming through the leaves
     float lf = hash(floor(vPos.xz*17.0) + floor(vPos.y*17.0)), lg = hash(floor(vPos.xz*5.0) + floor(vPos.y*5.0) + 7.0);
     alb *= 0.74 + 0.3*lf + 0.2*lg;
-    alb += vec3(0.10,0.12,0.02)*max(dot(n, uSunDir)*0.5+0.5, 0.0)*lf;
+    alb += vec3(0.10,0.12,0.02)*max(dot(n, uSunDir)*0.5+0.5, 0.0)*lf*min(1.0, uSunCol.g);
   }
   float ndl = max(dot(n, uSunDir), 0.0);
   float sh = mix(1.0, shade(ndl), uShadowK);
