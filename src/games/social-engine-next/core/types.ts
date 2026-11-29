@@ -91,10 +91,30 @@ export type Cat = {
 
 export type Met = { n: number; day: number; facts: number; small: number; news: number; treat?: number };
 
+/** Who the player was before the ferry: chosen or rolled when the game starts. */
+export type Bio = { age: number; origin: string; faith: string; converted: boolean };
+
+/** The role-playing values, each 0–100. They move with what the player does and, in turn,
+ * change how the street treats the player. */
+export type Stats = {
+  /** Standing: whether people take your word. */
+  itibar: number;
+  /** How widely you are known, for good or ill. */
+  taninirlik: number;
+  /** Ease with people. */
+  sosyallik: number;
+  /** Pull with offices, clerks and officials. */
+  nufuz: number;
+  moral: number;
+  saglik: number;
+  /** Bodily strength. */
+  guc: number;
+};
+
 /** A parcel the player has agreed to carry from one neighbour to another. */
 export type Errand = { from: string; to: string; what: string; pay: number; due: number };
 
-/** Weekly rent for the flat: when the next week falls due and what is still owed. */
+/** Monthly rent for the flat: when the next month falls due and what is still owed. */
 export type Rent = { due: number; owed: number; since: number };
 
 export type Player = {
@@ -123,6 +143,8 @@ export type Player = {
   /** Fish in the bucket, waiting to be sold. */
   fish: number;
   rent: Rent;
+  bio: Bio;
+  stats: Stats;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };

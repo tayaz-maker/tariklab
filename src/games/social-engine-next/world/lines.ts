@@ -112,7 +112,7 @@ export const AMBIENT: string[][] = [
   ["Çay demli mi?", "Tavşan kanı.", "Bir çay daha?", "Koy bakalım.", "Akşam tavlaya var mısın?", "Şeş beş!", "Mars oldun yine!", "Zar tutuyorsun!"],
   ["Balık çıkmış mı?", "İstavrit bol.", "Lüfer nazlı.", "Tekir yine tezgâhta.", "Martılar azıttı.", "Olta takıldı!"],
   ["Hava ne güzel.", "Yağmur gelecek.", "Dizlerim sızlıyor.", "Demek lodos var.", "Akşam serin olur.", "Hırkanı al."],
-  ["Simit yirmi lira olmuş!", "Her şey ateş pahası.", "Kiralar el yakıyor.", "Emekli maaşı yetmiyor.", "Eh, idare ediyoruz.", "Çok şükür."],
+  ["Simit bir yirmi beş olmuş!", "Her şey ateş pahası.", "Kiralar el yakıyor.", "Emekli maaşı yetmiyor.", "Eh, idare ediyoruz.", "Çok şükür."],
   ["İşler nasıl?", "Koşturuyoruz.", "Torunlar geldi mi?", "Hafta sonu gelecekler.", "Selam söyle.", "Baş üstüne."],
   ["Belediye yine kazıyor.", "Keten Sokak kapalı.", "Ne zaman biter?", "Kimse bilmiyor.", "Geçen yıl da kazdılar.", "Aman dikkat et."],
   ["Ozan bu akşam çalıyor mu?", "Çalıyor, meydanda.", "Sesi güzel çocuğun.", "Albüm çıkaracakmış.", "Hadi canım!", "Vallahi doğru."],
@@ -132,17 +132,17 @@ export const PARCEL: Record<string, string> = {
   kayik: "olta takımını",
 };
 export const JOB_OFFER = [
-  "Tam üstüne geldin. Şu {what} {to} götürür müsün? ₺{pay} veririm; {where} taraflarında olması lazım.",
-  "Var var; {what} {to} bırak, ₺{pay} senin. En son {where} taraflarındaydı.",
-  "Elim ayağım dolu; {what} {to} ulaştırırsan ₺{pay} veririm. {where} taraflarına bak.",
+  "Tam üstüne geldin. Şu {what} {to} götürür müsün? {pay} veririm; {where} taraflarında olması lazım.",
+  "Var var; {what} {to} bırak, {pay} senin. En son {where} taraflarındaydı.",
+  "Elim ayağım dolu; {what} {to} ulaştırırsan {pay} veririm. {where} taraflarına bak.",
 ];
 export const JOB_NONE = ["Şimdilik yok, sağ ol. Sonra yine uğra.", "Bugünlük işler tamam; yarın gel.", "Şu an gönderecek bir şey yok."];
 export const JOB_BUSY = ["Önce elindeki işi bitir, sonra konuşuruz.", "Elin dolu zaten; onu teslim et, gel."];
 export const JOB_TIRED = ["Bugün yeterince koşturdun; yarın yine bakarız.", "Bugünlük bu kadar. Yarın sabah gel."];
 export const GIVE_OK = ["Ooo, eline sağlık! {from} sağ olsun, sen de sağ ol.", "Tam vaktinde. Çok teşekkür ederim {p}.", "Zahmet oldu {p}, Allah razı olsun."];
-export const FISH_SOLD = ["Tazeymiş, eline sağlık. Al bakalım ₺{pay}.", "İstavrit bugün iyi gidiyor. ₺{pay} eder.", "Rastgele! ₺{pay}, kuruşu kuruşuna."];
+export const FISH_SOLD = ["Tazeymiş, eline sağlık. Al bakalım {pay}.", "İstavrit bugün iyi gidiyor. {pay} eder.", "Rastgele! {pay}, kuruşu kuruşuna."];
 export const TREAT_OK = ["Vay, zahmet ettin {p}! Sağ ol.", "Çayın hatırı kırk yıl; unutmam bunu {p}.", "Eksik olma {p}. Bir dahakine benden."];
 export const TREAT_AGAIN = ["Bugün bir tane ısmarladın ya, yeter; sağ ol.", "Sağ ol {p}, bardağım daha dolu."];
 export const RENT_PAID = ["Tamamdır evladım, bereket versin. Evine iyi bak.", "Sağ ol {p}. Vaktinde ödeyen kiracı zor bulunuyor."];
 export const RENT_POOR = ["Tamamını denkleştirince gel evladım; bölük pörçük olmaz.", "Cebin şimdi müsait değil galiba. Çok da uzatma ama."];
-export const RENT_ASK = ["Kira günü geçti {p}; ₺{owed} bekliyorum.", "{p}, haftalık kirayı unutmadın değil mi? ₺{owed}."];
+export const RENT_ASK = ["Kira günü geçti {p}; {owed} bekliyorum.", "{p}, bu ayın kirasını unutmadın değil mi? {owed}."];

@@ -1,0 +1,23 @@
+import type { Player, Stats } from "../core/types.ts";
+
+export const STAT_KEYS: (keyof Stats)[] = ["itibar", "taninirlik", "sosyallik", "nufuz", "moral", "saglik", "guc"];
+export const STAT_LABELS: Record<keyof Stats, [string, string]> = {
+  itibar: ["İtibar", "Sözünün geçerliliği. İş bitirdikçe, borcuna sadık kaldıkça artar."],
+  taninirlik: ["Tanınırlık", "Seni kaç kişinin bildiği. İyiyle de kötüyle de artar."],
+  sosyallik: ["Sosyallik", "İnsanlarla rahatlığın. Konuştukça, ısmarladıkça artar."],
+  nufuz: ["Bürokratik güç", "Dairelerde, masalarda işini yürütme gücün."],
+  moral: ["Moral", "Keyfin. Aç, yorgun ve borçluyken düşer."],
+  saglik: ["Sağlık", "Bedeninin hâli. Açlık ve uykusuzluk yıpratır."],
+  guc: ["Güç", "Kol kuvveti ve dayanıklılık. Koşup taşıdıkça artar."],
+};
+export const DEFAULT_STATS: Stats = { itibar: 5, taninirlik: 0, sosyallik: 12, nufuz: 0, moral: 55, saglik: 80, guc: 48 };
+
+/** Move one value, kept inside 0–100. */
+export function bump(p: Player, key: keyof Stats, by: number): void {
+  p.stats[key] = Math.max(0, Math.min(100, p.stats[key] + by));
+}
+
+/** A word for a value, so a number is never the only thing on screen. */
+export function grade(v: number): string {
+  return v >= 80 ? "çok yüksek" : v >= 60 ? "yüksek" : v >= 40 ? "orta" : v >= 20 ? "düşük" : "çok düşük";
+}

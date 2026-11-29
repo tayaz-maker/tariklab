@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { World } from "../core/types.ts";
-import { DAY, TPM, hm, minuteOf, todOf, dowOf, dayOf } from "../core/time.ts";
+import { DAY, DAY_NAMES, TPM, hm, minuteOf, todOf, dowOf, dayOf, dateOf, dateOfDay, dateText, nextMonthStart } from "../core/time.ts";
+import { q25, tl } from "../core/money.ts";
 import { BUILDINGS, SPOTS, STROLL, ROUTES, isOpen, venueAt, roomAt } from "../world/map.ts";
-import { PEOPLE, ITEMS, RENT } from "../world/people.ts";
+import { PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
+import { STAT_KEYS } from "../sim/stats.ts";
 import { BIO } from "../world/lines.ts";
 import { findPath } from "../sim/path.ts";
 import { createWorld } from "../sim/create.ts";
@@ -222,9 +224,9 @@ test("buying, sitting, petting a cat and sleeping all change the player as shown
   assert.ok(talkChoose(w, "buy:cay"));
   assert.equal(w.player.money, money - ITEMS.cay.price);
   assert.equal(w.player.done.tea, 1);
-  w.player.money = 5;
+  w.player.money = 2;
   assert.ok(talkChoose(w, "buy:tost"));
-  assert.equal(w.player.money, 5, "no money, no toast");
+  assert.equal(w.player.money, 2, "no money, no toast");
   w.player.money = 500;
   talkChoose(w, "bye");
 
@@ -294,8 +296,8 @@ test("an errand is offered by a tradesman, carried across the square and paid on
   const e = w.player.errand!;
   assert.ok(e, "the errand was handed over");
   assert.equal(e.from, "riza");
-  assert.ok(e.pay >= 45 && e.pay % 5 === 0);
-  assert.ok(w.convo!.text.includes(String(e.pay)), "the pay is named up front");
+  assert.ok(e.pay >= 4 && e.pay <= 20 && Number.isInteger(e.pay * 2), "a runner's tip in 2017 lira");
+  assert.ok(w.convo!.text.includes(tl(e.pay)), "the pay is named up front");
   assert.ok(!w.convo!.opts.some((o) => o.id === "job"), "one parcel at a time");
   assert.ok(!talkChoose(w, "job"));
   assert.equal(w.player.errand, e);
@@ -315,6 +317,7 @@ test("an errand is offered by a tradesman, carried across the square and paid on
   assert.ok((to.rel.player ?? 0) >= liked + 5, "a delivered parcel is remembered");
   assert.ok(w.feed.some((f) => f.text.includes(w.player.name)), "the street hears about it");
   talkChoose(w, "bye");
+  const standing = w.player.stats.itibar;
 
   // a second parcel that is never delivered is taken back, at a small cost in goodwill
   assert.ok(walkTo(w, 4.5, 15.5, 6000));
@@ -327,6 +330,7 @@ test("an errand is offered by a tradesman, carried across the square and paid on
   stepMany(w, 125 * TPM);
   assert.equal(w.player.errand, null);
   assert.ok((riza.rel.player ?? 0) < rel);
+  assert.ok(w.player.stats.itibar < standing, "a broken promise costs standing");
 
   assert.equal(dative("Rıza Usta"), "Rıza Usta'ya");
   assert.equal(dative("Songül"), "Songül'e");
@@ -372,16 +376,18 @@ test("fish caught on the quay fill a bucket and sell at the fishmonger's stall",
   assert.equal(w.player.fish, 0);
   assert.equal(w.player.done.fishSold, BUCKET);
   monger.rel.player = 30;
-  assert.equal(priceFor(monger, "balik"), 100, "friends of the house pay a tenth less");
+  assert.equal(priceFor(monger, "balik"), 7.25, "friends of the house pay a tenth less, to the nearest 25 kuruş");
 });
 
-test("rent falls due on Sunday evening, is paid to the landlady, and old saves gain the new fields", () => {
+test("rent falls due on the 1st of the month and is paid to the landlady; older saves are refused", () => {
   const w = createWorld(9);
   assert.equal(w.player.rent.owed, 0);
-  stepMany(w, (6 * DAY + hm(20) + 1 - minuteOf(w)) * TPM);
-  assert.equal(dowOf(minuteOf(w)), 6);
+  assert.equal(w.player.rent.due, 13 * DAY + hm(20), "the first rent day is 1 May 2017");
+  stepMany(w, (13 * DAY + hm(20) + 1 - minuteOf(w)) * TPM);
+  assert.deepEqual(dateOf(minuteOf(w)), { y: 2017, mo: 5, d: 1 });
   assert.equal(w.player.rent.owed, RENT);
-  assert.ok(w.feed.some((f) => f.text.includes("Kira günü")));
+  assert.deepEqual(dateOfDay(Math.floor(w.player.rent.due / DAY)), { y: 2017, mo: 6, d: 1 }, "and the next one is 1 June");
+  assert.ok(w.feed.some((f) => f.text.includes("kira günü")));
   const lady = w.npcs.find((n) => n.id === LANDLORD)!;
   for (let i = 0; i < 2 * DAY * TPM && (lady.hidden || moving(lady)); i++) step(w);
   assert.ok(!lady.hidden, "the landlady comes out again");
@@ -391,23 +397,65 @@ test("rent falls due on Sunday evening, is paid to the landlady, and old saves g
   talkChoose(w, "rent");
   assert.equal(w.player.rent.owed, RENT, "not enough money, nothing changes");
   w.player.money = 2000;
+  const standing = w.player.stats.itibar;
   talkChoose(w, "rent");
   assert.equal(w.player.rent.owed, 0);
   assert.equal(w.player.money, 2000 - RENT);
   assert.equal(w.player.done.rent, 1);
+  assert.ok(w.player.stats.itibar > standing, "paying what you owe builds standing");
   assert.ok(!w.convo!.opts.some((o) => o.id === "rent"));
 
-  // a version 1 save has none of this; it loads with a clean slate and the next Sunday ahead
-  const old = JSON.parse(JSON.stringify(w));
-  for (const k of ["errand", "jobDay", "jobs", "fish", "rent"]) delete old.player[k];
-  old.v = 1;
-  const body = JSON.stringify(old);
-  const back = decodeSave(JSON.stringify({ game: "social-engine-next", v: 1, sum: hashStr(body), body }));
-  assert.equal(back.v, 2);
-  assert.equal(back.player.fish, 0);
-  assert.equal(back.player.errand, null);
-  assert.ok(back.player.rent.due > minuteOf(back) && (back.player.rent.due - hm(20)) % (7 * DAY) === 6 * DAY);
-  step(back);
+  // saves from before the 2017 calendar and prices are refused with a clear message
+  for (const v of [1, 2]) {
+    const body = JSON.stringify({ ...w, v });
+    assert.throws(() => decodeSave(JSON.stringify({ game: "social-engine-next", v, sum: hashStr(body), body })), /2017/);
+  }
+});
+
+test("the game runs on the 2017 calendar, in lira and kuruş, and no two lives need start alike", () => {
+  const w = createWorld(4);
+  assert.deepEqual(dateOf(minuteOf(w)), { y: 2017, mo: 4, d: 18 });
+  assert.equal(DAY_NAMES[dowOf(minuteOf(w))], "Salı", "18 April 2017 was a Tuesday");
+  assert.equal(dateText(minuteOf(w)), "18 Nisan 2017");
+  assert.deepEqual(dateOfDay(13), { y: 2017, mo: 5, d: 1 });
+  assert.deepEqual(dateOfDay(258), { y: 2018, mo: 1, d: 1 });
+  assert.deepEqual(dateOfDay(1048), { y: 2020, mo: 3, d: 1 }, "2020 has a 29 February");
+  assert.equal(nextMonthStart(0), 13);
+  assert.equal(nextMonthStart(13), 44);
+  assert.equal(DAY_NAMES[(13 + 1) % 7], "Pazartesi", "1 May 2017 was a Monday");
+
+  assert.equal(tl(1.5), "₺1,50");
+  assert.equal(tl(850), "₺850");
+  assert.equal(tl(1100), "₺1.100");
+  assert.equal(tl(1234567.25), "₺1.234.567,25");
+  assert.equal(tl(-3), "−₺3");
+  assert.equal(q25(7.2), 7.25);
+  for (const item of Object.values(ITEMS)) assert.equal(q25(item.price), item.price, `${item.label} is priced in quarters of a lira`);
+  assert.ok(ITEMS.cay.price < 3 && ITEMS.simit.price < 2 && RENT > 800 && RENT < 2000, "2017 prices, not today's");
+  for (const n of w.npcs) assert.ok(n.money < 2600, `${n.id} carries 2017 money`);
+
+  // a chosen start is honoured exactly
+  const chosen = createWorld(4, "Deniz", undefined, true, { origin: "gurbetci", faith: "alevi", age: 52 });
+  assert.equal(chosen.player.bio.origin, "gurbetci");
+  assert.equal(chosen.player.bio.faith, "alevi");
+  assert.equal(chosen.player.bio.age, 52);
+  assert.equal(chosen.player.money, ORIGINS.find((o) => o.id === "gurbetci")!.money);
+  // an unchosen one is rolled, and differs from seed to seed
+  const rolled = new Set<string>();
+  for (let seed = 1; seed <= 24; seed++) {
+    const p = createWorld(seed, "Deniz", undefined, false).player;
+    assert.ok(ORIGINS.some((o) => o.id === p.bio.origin));
+    assert.ok(p.bio.age >= 18);
+    for (const k of STAT_KEYS) assert.ok(p.stats[k] >= 0 && p.stats[k] <= 100, `${k} in range`);
+    rolled.add(`${p.bio.origin}:${p.bio.age}:${p.money}`);
+  }
+  assert.ok(rolled.size >= 12, `rolled starts are varied (${rolled.size} distinct of 24)`);
+  // the same seed and the same choices still give the same life
+  assert.equal(JSON.stringify(createWorld(4, "Deniz", undefined, true, { origin: "asker" })), JSON.stringify(createWorld(4, "Deniz", undefined, true, { origin: "asker" })));
+  // the years show
+  const old = createWorld(4, "Deniz", undefined, false, { origin: "tasra", age: 66 }).player,
+    young = createWorld(4, "Deniz", undefined, false, { origin: "tasra", age: 22 }).player;
+  assert.ok(old.stats.guc < young.stats.guc && old.stats.saglik < young.stats.saglik);
 });
 
 test("the rejected district name and foreign assets stay out of the new game", () => {

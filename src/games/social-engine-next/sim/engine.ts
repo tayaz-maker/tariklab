@@ -29,7 +29,7 @@ export function step(w: World): void {
     tod = todOf(m);
   if (tod === 0) {
     rollWeather(w, m);
-    for (const n of w.npcs) n.money = Math.min(6000, n.money + 380 + rint(w, 0, 260)); // wages and pensions, abstracted for now
+    for (const n of w.npcs) n.money = Math.min(2500, n.money + 45 + rint(w, 0, 30)); // a day's wage or pension in 2017 lira, abstracted for now
   }
   if (w.weather.kind === "rain") {
     if (m === w.weather.from) say(w, m, "Yağmur başladı; meydan boşalıyor.");
