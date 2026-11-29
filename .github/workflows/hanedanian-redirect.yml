@@ -53,8 +53,11 @@ jobs:
         run: |
           worker_sha="$(sha256sum .output/public/games/hanedanian/sw.js | cut -d ' ' -f 1)"
           node scripts/hanedanian-release-smoke.mjs --base-url https://astra-han-offline-redirect-fix-tariklab.tayaz29.workers.dev --expected-worker-sha "$worker_sha"
+      # A main push starts before Cloudflare Workers Builds has published (it
+      # waits for CI), so comparing production here races the release and
+      # fails falsely. Run it manually (workflow_dispatch) after publishing.
       - name: Exact released worker on both production hosts (1440, 390, 320)
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         timeout-minutes: 5
         run: |
           worker_sha="$(sha256sum .output/public/games/hanedanian/sw.js | cut -d ' ' -f 1)"
