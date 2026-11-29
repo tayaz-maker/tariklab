@@ -5,7 +5,7 @@ import { type Ctx, px, py, poly, poly3, box, ellipse, rrect, line, shade, rgba }
 
 // Street furniture, shop fittings and the ferry. Everything is a handful of boxes,
 // ellipses and lines in the shared palette.
-const PRODUCE = [["#c5452f", "#d9562e"], ["#e6bd3f", "#7fae45"], ["#6a3d73", "#3f7f5c"], ["#e58a2e", "#d9562e"]];
+export const PRODUCE = [["#c5452f", "#d9562e"], ["#e6bd3f", "#7fae45"], ["#6a3d73", "#3f7f5c"], ["#e58a2e", "#d9562e"]];
 
 function steam(c: Ctx, X: number, Y: number, t: number, n = 3): void {
   for (let i = 0; i < n; i++) {
