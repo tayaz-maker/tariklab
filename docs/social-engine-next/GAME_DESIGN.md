@@ -101,6 +101,32 @@ bedeli oyunun içindedir. Bütün karakterler yetişkindir; cinsellik sahne olar
 - **Derman Eczanesi**: tedavi ve korunma.
 - **C** tuşu: üstündekiler ve bedenin hâli (alışkanlıklar, kriz).
 
+## Hayat: ev, inanç, evlilik, iş
+- **Emlakçı Nevzat** (pasaj): dört kiralık (₺750–₺3.300/ay; taşınırken bir kira depozito, bir kira
+  komisyon) ve altı satılık (1+1 ₺285.000, 2+1 ₺460.000, 3+1 ₺690.000, dükkân ₺520.000, ofis
+  ₺310.000, arsa ₺95.000; yüzde 4 harç ve komisyon). Konut kredisi: dörtte bir peşin, 120 ay,
+  aylık %0,98. Mülk oturulur, kiraya verilir (ayda değerinin binde 4,2'si) ya da satılır.
+  Fiyat endeksi her ay başı oynar. Üç taksit gecikirse banka evi sattırır.
+- **İnanç** (H → İbadethane): seçilen inanca göre cami, cemevi, kilise ya da sinagog; günlük
+  ibadet, haftalık toplu ibadet (cuma namazı, perşembe cemi, pazar ayini, şabat) ve sadaka.
+  **Manevi güç** artar, kötü günde morali tutar. İnanç ömürde bir kez değiştirilebilir;
+  mahalle konuşur. İnançsız olan rıhtımda sükûnete çekilir.
+- **Gönül**: bekâr komşularla hatır 30'u geçince flört (günde bir, tutmayabilir), beş iyi günden
+  sonra çıkma teklifi, iki hafta sonra yüzükle (Sarraf Agop, ₺1.450) evlenme teklifi, belediyede
+  nikâh (sade ₺350, salon ₺14.000, kır düğünü ₺38.000; takı düğüne göre gelir).
+- **Evlilik**: evin **huzuru** her gün ilgiyle artar, ihmalle, içkiyle, borçla düşer. İstenirse
+  çocuk olur (dokuz ay sonra); çocuk masraftır, sevinçtir. Evliyken dışarıda geçirilen gece
+  ortaya çıkabilir.
+- **Boşanma**: eş razıysa anlaşmalı (30 gün), değilse çekişmeli (avukat ₺6.000, 240 gün).
+  Evlilikte edinilen servetin yarısı paylaşılır; kusurlu taraf oyuncuysa ₺15.000 tazminat ve
+  aylık ₺500 yoksulluk nafakası, her çocuk için ₺400 iştirak nafakası. Ödenmeyen icraya gider.
+  Huzur dibe vurursa davayı eş açar.
+- **Miras**: seyrek olarak memleketten veraset ilamı gelir.
+- **İş kurma** (Mali Müşavir Saadet Hanım, pasaj): seyyar tezgâh ₺1.800, büfe ₺55.000, bakkal
+  ₺120.000, kafe ₺260.000, limited şirket ₺12.500. Kasa her akşam kapanır; kazanç itibara,
+  tanınırlığa, sosyalliğe (şirkette bürokratik güce) bakar. Ay başında sabit gider ve kârın
+  yüzde 20'si vergi düşülür; kasa iki ay ekside kalırsa iş batar, borç icraya düşer.
+
 ## Zaman
 1 oyun dakikası = 1 gerçek saniye. Gün 07:00'de başlar. Gece-gündüz ışığı, güneş gölgeleri,
 hava (açık, bulutlu, yağmur) ve vapur tarifesi saate bağlıdır.

@@ -62,6 +62,18 @@ Bir aşama, aşağıdaki ölçüler otomatik testte geçmeden "bitti" sayılmaz.
 | Bütün gişeler gündüz ve gece hatasız açılır (14 gişe) | 14/14 | aynı |
 | Gerçek tuşla pasaj gezilir, bira alınır, C ile içilir | evet | `bot.mjs` |
 
+## Hayat
+| Kriter | Sınır | Nerede ölçülür |
+|---|---|---|
+| Kiralık eve taşınınca depozito + komisyon ödenir, yeni kira ayın birinde yazılır | birebir | `tests/sim.test.ts` |
+| Krediyle ev: dörtte bir peşinat + yüzde 4 masraf; ev sahibi kira ödemez; kiradaki dükkân gelir getirir | birebir | aynı |
+| Üç geciken konut taksiti → banka evi sattırır, oyuncu kiraya döner | evet | aynı |
+| Cuma namazı yalnız cuma 12:30–14:00; inanç bir kez değişir | birebir | aynı |
+| Flört günde bir; beş iyi gün → çıkma → 14 gün + yüzük → nişan → nikâh; takı düğüne göre | adım adım | aynı |
+| Çocuk, yakalanma, boşanma: kazanılan servetin yarısı + tazminat + nafaka | kuruşu kuruşuna | aynı |
+| İş: itibarlı olan aynı dükkândan ≥ %30 fazla kazanır; iki ay ekside kalan batar | evet | aynı |
+| 5. sürüm kayıt açılır | evet | aynı |
+
 ## 2. aşama — Yaşayan toplum
 180 gün aç kalan yok · oyuncusuz günde ≥ 15 karakter-karakter olayı · süresi dolan görev
 < %20 · 14 mekânın 14'ü farklı içerik.

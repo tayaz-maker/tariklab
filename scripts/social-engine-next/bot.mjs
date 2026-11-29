@@ -249,6 +249,24 @@ try {
   await page.waitForSelector("#panel", { state: "hidden" });
   report.checks.arcade = true;
 
+  // ---- the long arcs: H opens the life sheet; the estate agent and the accountant have counters ----
+  await page.keyboard.press("KeyH");
+  await page.waitForSelector('#panel [data-svc="go:ibadet"]');
+  assert.match(await page.textContent("#panel .rows"), /kirada/, "a new arrival rents");
+  await page.click('#panel [data-svc="go:ibadet"]');
+  assert.ok((await page.textContent("#panel h2")).length > 3);
+  await page.click('#panel [data-a="close"]');
+  await page.keyboard.press("KeyE");
+  for (const id of ["emlak", "ticaret"]) {
+    await page.click(`#panel [data-svc="go:${id}"]`);
+    assert.ok((await page.locator("#panel [data-svc]").count()) > 3, `${id} lists what it offers`);
+    await page.click('#panel [data-svc="go:pasaj"]');
+  }
+  await page.screenshot({ path: join(out, "arcade.png") });
+  await page.click('#panel [data-a="close"]');
+  await page.waitForSelector("#panel", { state: "hidden" });
+  report.checks.life = true;
+
   // ---- ten conversations --------------------------------------------------------------------
   await go(page, 20.5, 16.5);
   await se(page, () => window.__se.speed(2));
