@@ -12,3 +12,15 @@ export function tl(n: number): string {
     frac = kurus % 100;
   return `${neg ? "−" : ""}₺${whole}${frac ? `,${String(frac).padStart(2, "0")}` : ""}`;
 }
+
+/** Round to the kuruş. Used wherever a rate, a spread or interest produces fractions. */
+export const r2 = (n: number): number => Math.round(n * 100) / 100;
+
+/** A percentage the Turkish way: "%11,4". */
+export const pct = (n: number, digits = 1): string => `%${n.toFixed(digits).replace(".", ",")}`;
+
+/** A plain number with Turkish separators and fixed decimals: "3,6512", "90.512". */
+export function num(n: number, digits = 2): string {
+  const [whole, frac] = Math.abs(n).toFixed(digits).split(".");
+  return `${n < 0 ? "−" : ""}${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".")}${frac ? `,${frac}` : ""}`;
+}

@@ -5,6 +5,8 @@ import { chatMinute, isRaining, npcMinute, npcTick, say } from "./npc.ts";
 import { ferryMinute } from "./ferry.ts";
 import { playerMinute, playerTick } from "./player.ts";
 import { catMinute, catTick } from "./cats.ts";
+import { marketMinute } from "./market.ts";
+import { financeMinute } from "./finance.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -40,6 +42,8 @@ export function step(w: World): void {
   chatMinute(w, m);
   w.cats.forEach((c, i) => catMinute(w, c, i, m));
   playerMinute(w, m);
+  marketMinute(w, m);
+  financeMinute(w, m);
 }
 
 export function stepMany(w: World, ticks: number): void {

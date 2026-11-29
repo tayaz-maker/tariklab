@@ -145,6 +145,7 @@ export type Player = {
   rent: Rent;
   bio: Bio;
   stats: Stats;
+  fin: Fin;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };
@@ -160,6 +161,44 @@ export type Convo = {
   turns: number;
   start: number;
   hurry: boolean;
+};
+
+/** Prices that move once every trading day. Lira per unit, except `ons` (dollars per ounce of
+ * gold), `bist` (index points) and `faiz` (benchmark yield, per cent a year). */
+export type Market = {
+  day: number;
+  usd: number;
+  eur: number;
+  ons: number;
+  bist: number;
+  faiz: number;
+  stocks: Record<string, number>;
+  /** Last closes, oldest first, for the little charts. */
+  hist: Record<string, number[]>;
+};
+
+export type Deposit = { kind: "mevduat" | "katilim"; amount: number; rate: number; since: number; until: number };
+export type Bond = { amount: number; rate: number; since: number; until: number };
+export type Loan = { principal: number; rate: number; months: number; paid: number; instalment: number; nextDue: number; missed: number };
+/** A debt in enforcement. Stage 1: accounts are swept. Stage 2: goods seized, a quarter of earnings withheld. */
+export type Icra = { debt: number; since: number; stage: 1 | 2 };
+
+/** Everything the player owns or owes beyond the cash in their pocket. */
+export type Fin = {
+  bank: number;
+  deposit: Deposit | null;
+  usd: number;
+  eur: number;
+  /** Grams of gold. */
+  altin: number;
+  stocks: Record<string, number>;
+  bonds: Bond[];
+  loan: Loan | null;
+  /** Credit record, 0–100. */
+  sicil: number;
+  icra: Icra | null;
+  /** Lira paid for what is currently held, per asset, to show gain and loss. */
+  cost: Record<string, number>;
 };
 
 export type Weather = { kind: "clear" | "cloudy" | "rain"; from: number; to: number };
@@ -181,4 +220,5 @@ export type World = {
   tills: Record<string, number>;
   feedUntil: number;
   toast: { text: string; tick: number } | null;
+  eco: Market;
 };

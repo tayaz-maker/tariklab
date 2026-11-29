@@ -4,7 +4,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { World } from "../core/types.ts";
 import { DAY, DAY_NAMES, TPM, hm, minuteOf, todOf, dowOf, dayOf, dateOf, dateOfDay, dateText, nextMonthStart } from "../core/time.ts";
-import { q25, tl } from "../core/money.ts";
+import { q25, r2, tl } from "../core/money.ts";
+import { STOCKS, createMarket, marketMinute, priceOf } from "../sim/market.ts";
+import { bankOpen, earn, exchangeOpen, financeAct, financeView, instalmentOf, jewellerOpen, loanLeft, loanLimit, netWorth } from "../sim/finance.ts";
 import { BUILDINGS, SPOTS, STROLL, ROUTES, isOpen, venueAt, roomAt } from "../world/map.ts";
 import { PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
 import { STAT_KEYS } from "../sim/stats.ts";
@@ -456,6 +458,172 @@ test("the game runs on the 2017 calendar, in lira and kuruş, and no two lives n
   const old = createWorld(4, "Deniz", undefined, false, { origin: "tasra", age: 66 }).player,
     young = createWorld(4, "Deniz", undefined, false, { origin: "tasra", age: 22 }).player;
   assert.ok(old.stats.guc < young.stats.guc && old.stats.saglik < young.stats.saglik);
+});
+
+/** Run the world on until the branch, the jeweller and the exchange are all open. */
+function toOfficeHours(w: World): void {
+  while (!(bankOpen(minuteOf(w)) && exchangeOpen(minuteOf(w)) && jewellerOpen(minuteOf(w)))) stepMany(w, TPM);
+}
+
+test("the bank, the jeweller and the exchange keep honest books", () => {
+  const w = createWorld(21, "Deniz", undefined, true, { origin: "gurbetci" });
+  const p = w.player,
+    f = p.fin,
+    start = p.money;
+  assert.equal(netWorth(w), start);
+  // 07:00 on a Tuesday: the branch is shut, the cash machine is not
+  assert.ok(financeView(w, "banka").closed);
+  assert.match(financeAct(w, "banka", "vadeli", 500), /kapalı/);
+  assert.match(financeAct(w, "atm", "yatir", 0), /tutarı/);
+  financeAct(w, "atm", "yatir", 3000);
+  assert.equal(p.money, start - 3000);
+  assert.equal(f.bank, 3000);
+  financeAct(w, "atm", "cek", 99999);
+  assert.equal(f.bank, 0, "a withdrawal never takes more than the balance");
+  financeAct(w, "atm", "yatir", 3000);
+
+  toOfficeHours(w);
+  assert.ok(w.eco.usd > 3.3 && w.eco.usd < 4.1, `dollar opens near its April 2017 level (${w.eco.usd})`);
+  assert.ok(priceOf(w.eco, "altin") > 135 && priceOf(w.eco, "altin") < 170, "a gram of gold near ₺150");
+  assert.ok(w.eco.bist > 80000 && w.eco.bist < 100000);
+  assert.ok(!financeView(w, "banka").closed);
+
+  // a 32-day time deposit
+  assert.match(financeAct(w, "banka", "vadeli", 100), /250/);
+  financeAct(w, "banka", "vadeli", 1000);
+  assert.equal(f.bank, 2000);
+  assert.equal(f.deposit!.amount, 1000);
+  assert.equal(f.deposit!.until - f.deposit!.since, 32 * DAY);
+  assert.match(financeAct(w, "banka", "katilim", 500), /Zaten/);
+  const rate = f.deposit!.rate;
+
+  // dollars, euros and gold at the jeweller: the spread is the only cost
+  let cash = p.money;
+  financeAct(w, "kuyumcu", "al:usd", 100);
+  assert.equal(f.usd, 100);
+  assert.equal(p.money, r2(cash - r2(100 * w.eco.usd * 1.004)));
+  financeAct(w, "kuyumcu", "sat:usd", 100);
+  assert.equal(f.usd, 0);
+  assert.ok(cash - p.money > 0 && cash - p.money < 100 * w.eco.usd * 0.009, "buying and selling at once loses just the spread");
+  assert.match(financeAct(w, "kuyumcu", "sat:usd", 5), /yok/);
+  financeAct(w, "kuyumcu", "al:altin", 2);
+  assert.equal(f.altin, 2);
+  assert.match(financeAct(w, "kuyumcu", "al:eur", 100000), /gerekiyor/);
+
+  // shares in whole lots, a bond in hundreds
+  cash = p.money;
+  financeAct(w, "banka", "al:DRMCK", 10.9);
+  assert.equal(f.stocks.DRMCK, 10, "lots are whole");
+  assert.equal(p.money, r2(cash - r2(10 * w.eco.stocks.DRMCK * 1.002)));
+  financeAct(w, "banka", "tahvil", 550);
+  assert.equal(f.bonds[0].amount, 500);
+  assert.ok(Math.abs(netWorth(w) - start) < start * 0.004, "nothing but spreads and commission has left the books");
+  for (const v of ["atm", "banka", "kuyumcu"]) {
+    const view = financeView(w, v);
+    assert.ok(view.title && view.lines.length > 0);
+    for (const g of view.groups) for (const a of g.actions) assert.ok(a.id && a.label);
+  }
+
+  // thirty-two days on, the deposit has matured with interest net of withholding tax
+  const bank = f.bank;
+  stepMany(w, 32 * DAY * TPM + TPM);
+  assert.equal(f.deposit, null);
+  assert.equal(f.bank, r2(bank + 1000 + r2(1000 * (rate / 100) * (32 / 365) * 0.85)));
+  toOfficeHours(w);
+  cash = p.money;
+  financeAct(w, "banka", "sat:DRMCK", 10);
+  assert.equal(f.stocks.DRMCK, undefined);
+  assert.equal(p.money, r2(cash + r2(10 * w.eco.stocks.DRMCK * 0.998)));
+  assert.ok(Math.abs(f.cost.DRMCK) < 0.01, "the cost basis is cleared with the position");
+});
+
+test("a loan is repaid month by month, or ends in enforcement, seizure and a quarter of every wage", () => {
+  const w = createWorld(22, "Deniz", undefined, true, { origin: "memur" });
+  const p = w.player,
+    f = p.fin;
+  toOfficeHours(w);
+  const limit = loanLimit(w);
+  assert.ok(limit >= 2000 && limit <= 40000, `a former clerk is offered a sensible limit (${limit})`);
+  assert.match(financeAct(w, "banka", "kredi:12", limit + 250), /en çok/);
+  financeAct(w, "banka", "kredi:12", 2000);
+  assert.equal(f.bank, 2000);
+  assert.equal(f.loan!.instalment, instalmentOf(2000, 12));
+  assert.ok(f.loan!.instalment * 12 > 2000 * 1.08 && f.loan!.instalment * 12 < 2000 * 1.12, "about nine per cent over a year at 1,39 a month");
+  assert.match(financeAct(w, "banka", "kredi:24", 1000), /Devam eden/);
+  const due = f.loan!.nextDue;
+
+  // the first instalment is taken from the account on its day
+  stepMany(w, (due - minuteOf(w)) * TPM + TPM);
+  assert.equal(f.loan!.paid, 1);
+  assert.equal(f.bank, r2(2000 - f.loan!.instalment));
+  const record = f.sicil;
+
+  // then the account runs dry: three missed instalments and the bank goes to law
+  financeAct(w, "atm", "cek", f.bank);
+  const standing = p.stats.itibar,
+    owed = loanLeft(f);
+  stepMany(w, 61 * DAY * TPM);
+  assert.equal(f.loan!.missed, 2);
+  assert.ok(f.sicil < record);
+  assert.equal(f.icra, null);
+  stepMany(w, 30 * DAY * TPM);
+  assert.equal(f.loan, null);
+  assert.equal(f.icra!.stage, 1);
+  assert.equal(f.icra!.debt, r2(owed * 1.15), "the whole balance plus costs");
+  assert.ok(p.stats.itibar < standing, "enforcement is a public disgrace");
+  assert.equal(loanLimit(w), 0);
+  assert.ok(w.feed.some((x) => x.text.includes("icra")));
+
+  // money left in the bank is swept the next morning
+  p.money = 300;
+  financeAct(w, "atm", "yatir", 300);
+  assert.match(financeAct(w, "atm", "cek", 50), /bloke/);
+  const debt = f.icra!.debt;
+  stepMany(w, DAY * TPM);
+  assert.equal(f.bank, 0);
+  assert.equal(f.icra!.debt, r2(debt - 300));
+
+  // after fourteen days the bailiffs come, and a quarter of every wage is withheld
+  stepMany(w, 14 * DAY * TPM);
+  assert.equal(f.icra!.stage, 2);
+  assert.ok(w.feed.some((x) => x.text.includes("Haciz")));
+  const before = f.icra!.debt;
+  assert.equal(earn(w, 100), 75);
+  assert.equal(f.icra!.debt, r2(before - 25));
+
+  // paying the file off in full closes it
+  toOfficeHours(w);
+  p.money = 5000;
+  assert.match(financeAct(w, "banka", "icra", 100), /kalan/);
+  financeAct(w, "banka", "icra", 0);
+  assert.equal(f.icra, null);
+  assert.equal(earn(w, 100), 100);
+  assert.ok(p.money > 0 && p.money < 5000);
+});
+
+test("markets wander for years without breaking, and version 3 saves gain an account", () => {
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const w = createWorld(seed, "Deniz", undefined, false);
+    for (let day = 0; day < 5 * 365; day++) marketMinute(w, day * DAY + hm(10));
+    const e = w.eco;
+    for (const v of [e.usd, e.eur, e.ons, e.bist, e.faiz, ...Object.values(e.stocks)]) assert.ok(Number.isFinite(v) && v > 0);
+    assert.ok(e.usd > 2.6 && e.usd < 25, `seed ${seed}: dollar after five years is plausible (${e.usd.toFixed(2)})`);
+    assert.ok(e.bist > 30000 && e.bist < 900000, `seed ${seed}: index is plausible (${Math.round(e.bist)})`);
+    assert.ok(e.faiz >= 6.5 && e.faiz <= 32);
+    assert.ok(e.hist.usd.length <= 30);
+  }
+  assert.equal(Object.keys(createMarket().stocks).length, Object.keys(STOCKS).length);
+  const w = createWorld(12);
+  const old = JSON.parse(JSON.stringify(w));
+  delete old.eco;
+  delete old.player.fin;
+  old.v = 3;
+  const body = JSON.stringify(old);
+  const back = decodeSave(JSON.stringify({ game: "social-engine-next", v: 3, sum: hashStr(body), body }));
+  assert.equal(back.v, 4);
+  assert.equal(back.player.fin.bank, 0);
+  assert.equal(back.eco.usd, 3.65);
+  stepMany(back, 4 * 60 * TPM);
 });
 
 test("the rejected district name and foreign assets stay out of the new game", () => {

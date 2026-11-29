@@ -34,6 +34,17 @@ Bir aşama, aşağıdaki ölçüler otomatik testte geçmeden "bitti" sayılmaz.
 | Seçilen geçmiş, inanç, yaş aynen uygulanır; seçilmeyen zarla gelir (24 tohumda ≥ 12 farklı başlangıç) | evet | aynı |
 | Ahbap esnaf yüzde on indirim yapar | ₺8 → ₺7,25 | aynı |
 
+## Para dünyası
+| Kriter | Sınır | Nerede ölçülür |
+|---|---|---|
+| Alım-satımdan sonra net varlık yalnız makas ve komisyon kadar azalır | < binde 4 | `tests/sim.test.ts` |
+| 32 günlük mevduat vadesinde anapara + stopaj sonrası faizle döner | kuruşu kuruşuna | aynı |
+| ₺2.000 kredi 12 ayda yaklaşık yüzde 9 fazlasıyla geri ödenir; taksit gününde hesaptan çekilir | birebir | aynı |
+| Üç geciken taksit → icra (borç × 1,15), hesap süpürme, 14 gün sonra haciz, kazançtan dörtte bir kesinti, ödeyince dosya kapanır | adım adım | aynı |
+| Piyasa 6 tohumda 5 yıl boyunca bozulmaz; dolar ve endeks makul aralıkta kalır | evet | aynı |
+| 3. sürüm kayıt açılır, boş hesap ve Nisan 2017 tahtasıyla sürer | evet | aynı |
+| Gerçek tuşla ATM açılır, para yatırılır ve virgüllü tutar çekilir | evet | `bot.mjs` |
+
 ## 2. aşama — Yaşayan toplum
 180 gün aç kalan yok · oyuncusuz günde ≥ 15 karakter-karakter olayı · süresi dolan görev
 < %20 · 14 mekânın 14'ü farklı içerik.

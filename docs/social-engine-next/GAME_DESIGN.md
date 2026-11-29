@@ -60,6 +60,24 @@ Yeni hayat başlarken **geçmiş** (taşradan gelen, askerden dönen, üniversit
 Almanya'dan dönen, dükkânı batmış esnaf, istifa etmiş memur), **inanç** ve **yaş** seçilir ya da
 "rastgele" bırakılır; seçilmeyen her şeyi zar belirler, iki hayat aynı başlamaz.
 
+## Para dünyası
+- **ATM** (rıhtımda, her saat): para yatır, para çek.
+- **Sahaf Pasajı**: zemin katta *Sarraf Agop* (kuyumcu ve döviz bürosu), üst katta
+  *Daramcık Bankası Çarşı Şubesi* (hafta içi 09:00–17:00).
+- **Piyasa** her iş günü 10:00'da bir kez oynar. 18 Nisan 2017 seviyelerinden açılır (dolar ₺3,65,
+  euro ₺3,91, ons $1.285, BIST 100 90.500, gösterge faiz %11,4); sonrası yazılı değildir, her
+  gün zar atılır: liranın yavaş değer kaybı, hissenin lira bazında yavaş yükselişi, ara sıra şok
+  günleri. Hisseler kurgusaldır (DRMCK, BOGAZ, ANPER, MARTI, KRBTK).
+- **Banka**: vadesiz hesap; 32 günlük vadeli mevduat (yüzde 15 stopaj) ya da katılım hesabı (faiz
+  yok, vade sonunda kâr payı, oranı önceden bilinmez); ihtiyaç kredisi (aylık %1,39, 12/24/36 ay,
+  limit itibara, bürokratik güce ve kredi siciline bağlı); hisse (lot, komisyon binde 2);
+  bir yıllık devlet tahvili.
+- **Kuyumcu/döviz**: dolar, euro, gram altın; alış-satış makasıyla.
+- **İcra ve haciz**: taksit günü para hesapta yoksa gecikme yazılır, sicil düşer. Üç gecikmede
+  banka krediyi icraya verir (borç + yüzde 15 masraf). İcra dairesi her sabah hesapları süpürür;
+  14 günde kapanmazsa eve haciz gelir, eşya gider ve kazancın dörtte biri kesilir. Borç kapanınca
+  dosya kapanır, sicil yavaş yavaş düzelir.
+
 ## Zaman
 1 oyun dakikası = 1 gerçek saniye. Gün 07:00'de başlar. Gece-gündüz ışığı, güneş gölgeleri,
 hava (açık, bulutlu, yağmur) ve vapur tarifesi saate bağlıdır.

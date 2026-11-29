@@ -1,6 +1,8 @@
 import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";
 import { SAVE_VERSION } from "./create.ts";
+import { createMarket } from "./market.ts";
+import { emptyFin } from "./finance.ts";
 
 // A save is the whole world as JSON plus a checksum. Old SOCIAL ENGINE saves are a
 // different game and are deliberately not readable here.
@@ -20,9 +22,17 @@ export function decodeSave(text: string): World {
   // Versions 1 and 2 were priced in 2026 lira on an undated calendar; the game now runs on
   // the 2017 calendar and its prices, and a life cannot be carried across that change.
   if (outer.v === 1 || outer.v === 2) throw new Error("Bu kayıt Türkiye 2017 güncellemesinden öncesine ait. Yeni bir hayat başlat.");
-  if (outer.v !== SAVE_VERSION) throw new Error("Kayıt başka bir sürüme ait.");
+  if (outer.v !== 3 && outer.v !== SAVE_VERSION) throw new Error("Kayıt başka bir sürüme ait.");
   if (hashStr(outer.body) !== outer.sum) throw new Error("Kayıt bozulmuş.");
-  return JSON.parse(outer.body) as World;
+  const w = JSON.parse(outer.body) as World;
+  if (outer.v === 3) {
+    // version 3 had no bank and no markets: the life carries on with an empty account and
+    // a board that opens at its April 2017 levels
+    w.eco = createMarket();
+    w.player.fin = emptyFin();
+    w.v = SAVE_VERSION;
+  }
+  return w;
 }
 
 export type SaveMeta = { slot: string; name: string; minute: number; savedAt: number };
