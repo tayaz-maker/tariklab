@@ -105,6 +105,8 @@ export type Stats = {
   sosyallik: number;
   /** Pull with offices, clerks and officials. */
   nufuz: number;
+  /** Inner strength: faith for the faithful, composure for the rest. */
+  maneviyat: number;
   moral: number;
   saglik: number;
   /** Bodily strength. */
@@ -155,6 +157,10 @@ export type Player = {
   poker: Poker | null;
   /** Why the player is out of the world for a while (asleep is the default): a cell, a ward, a night out. */
   held: string | null;
+  home: Home;
+  props: Property[];
+  love: Love;
+  biz: Biz | null;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };
@@ -181,6 +187,8 @@ export type Market = {
   ons: number;
   bist: number;
   faiz: number;
+  /** Property price index, 1 on 18 April 2017. */
+  emlak: number;
   stocks: Record<string, number>;
   /** Last closes, oldest first, for the little charts. */
   hist: Record<string, number[]>;
@@ -203,12 +211,45 @@ export type Fin = {
   stocks: Record<string, number>;
   bonds: Bond[];
   loan: Loan | null;
+  /** A home loan, secured on the property it bought. */
+  mortgage: (Loan & { prop: string }) | null;
   /** Credit record, 0–100. */
   sicil: number;
   icra: Icra | null;
   /** Lira paid for what is currently held, per asset, to show gain and loss. */
   cost: Record<string, number>;
 };
+
+/** Where the player lives. A tenant pays `rent` on the 1st; an owner pays nothing. */
+export type Home = { kind: "kira" | "mulk"; tier: number; rent: number; prop: string | null };
+/** Real estate owned. `paid` is what it cost; its value today follows the property index. */
+export type Property = { id: string; kind: string; label: string; base: number; paid: number; let: boolean };
+export type Kid = { name: string; born: number };
+/** Courtship, marriage and what is left after one. Stage: 0 none, 1 flirting, 2 a couple, 3 engaged, 4 married. */
+export type Love = {
+  who: string | null;
+  stage: 0 | 1 | 2 | 3 | 4;
+  since: number;
+  flirts: number;
+  lastFlirt: number;
+  /** Harmony at home, 0–100. */
+  huzur: number;
+  kids: Kid[];
+  wantKids: boolean;
+  /** Minute the baby is due, or 0. */
+  expecting: number;
+  /** Net worth on the wedding day: what was gained since is shared on divorce. */
+  worth: number;
+  /** A divorce case in progress: when it ends, and whether the player is the one at fault. */
+  divorce: { until: number; fault: boolean; contested: boolean } | null;
+  /** Monthly maintenance owed to a former spouse and for the children. */
+  nafaka: number;
+  /** The spouse found out about a night elsewhere. */
+  caught: boolean;
+  exes: string[];
+};
+/** A business the player owns. `cash` is the till; `month` is this month's profit so far. */
+export type Biz = { kind: string; since: number; cash: number; month: number; red: number; total: number };
 
 /** What is in the blood and what the body has come to expect. */
 export type Body = {

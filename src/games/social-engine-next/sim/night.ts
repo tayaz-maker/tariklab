@@ -5,6 +5,7 @@ import { num, r2, tl } from "../core/money.ts";
 import type { Action, Group, View } from "./finance.ts";
 import { bump } from "./stats.ts";
 import { STUFF, armed, bodyLine, bustRoll, buyStuff, consume, cure, has, hold, withdrawal } from "./vice.ts";
+import { strayed } from "./life.ts";
 import { RACE_TIMES, ROULETTE, betHorse, blackjack, cardName, cardsText, handName, poker, racesOf, roulette } from "./gamble.ts";
 
 // The counters that are not banks: the off-licence, the tote, the gun shop, the pharmacy, and
@@ -46,6 +47,7 @@ function night(w: World, tier: string): string {
     return "Kapı kırıldı, içerisi polis doldu. Sabaha kadar karakolda ifade vereceksin.";
   }
   hold(w, "gece", 100);
+  strayed(w);
   const out: string[] = [`Geceyi orada geçirdin (${tl(n.price)}).`];
   if (rnd(w) < n.rob * (armed(p) ? 0.4 : 1)) {
     const lost = r2(p.money * (0.25 + rnd(w) * 0.25));
@@ -191,7 +193,7 @@ export function nightView(w: World, svc: string): View {
       title: "Sahaf Pasajı", sub: "Çarşı Sokağı No: 12.", lines: [],
       groups: [
         { title: "Zemin kat", actions: [{ id: "go:kuyumcu", label: "Sarraf Agop · kuyumcu & döviz bürosu" }, { id: "go:ganyan", label: "Ganyan Bayii · at yarışı" }, { id: "go:tekel", label: "Tekel Bayii · içki, sigara" }] },
-        { title: "Birinci kat", actions: [{ id: "go:banka", label: "Daramcık Bankası · Çarşı Şubesi" }, { id: "go:av", label: "Avcı Kemal · av bayii, ruhsat işleri" }] },
+        { title: "Birinci kat", actions: [{ id: "go:banka", label: "Daramcık Bankası · Çarşı Şubesi" }, { id: "go:av", label: "Avcı Kemal · av bayii, ruhsat işleri" }, { id: "go:emlak", label: "Emlakçı Nevzat · kiralık, satılık" }, { id: "go:ticaret", label: "Mali Müşavir Saadet Hanım · iş kurma" }] },
       ],
     };
   // the unmarked door

@@ -60,6 +60,9 @@ const DECOR: Decor[] = [
   { k: "pot", x: 17.6, y: 9.26, a: 1 }, { k: "pot", x: 8.28, y: 20.2, a: 8 }, { k: "pot", x: 31.6, y: 9.26, a: 7 },
   { k: "bin", x: 9.3, y: 12.72 }, { k: "bin", x: 27.4, y: 24.3 }, { k: "bin", x: 41.2, y: 13.3 }, { k: "bin", x: 20.9, y: 24.3 },
   { k: "board", x: 35.25, y: 9.75, a: 0 }, { k: "board", x: 8.8, y: 14.5, a: 1 },
+  // the neighbourhood's wheels: scooters against the walls, a few cars where the street meets the quay road
+  { k: "scooter", x: 41.2, y: 9.42, a: 0 }, { k: "scooter", x: 8.42, y: 12.3, a: 3 }, { k: "scooter", x: 22.4, y: 9.4, a: 4 },
+  { k: "car", x: -3.2, y: 25.2, a: 2 }, { k: "car", x: -8.4, y: 25.2, a: 6 }, { k: "car", x: -14, y: 25.2, a: 4 }, { k: "car", x: -19.6, y: 25.2, a: 0 }, { k: "car", x: -25, y: 25.2, a: 10 },
   { k: "flowers", x: 34.4, y: 23.25, a: 0 }, { k: "flowers", x: 35.25, y: 23.5, a: 1 }, { k: "flowers", x: 34.95, y: 22.75, a: 2 }, { k: "flowers", x: 35.8, y: 22.95, a: 0 },
   { k: "bunting", x: 10, y: 12.85, a: 8 }, { k: "bunting", x: 18, y: 12.85, a: 8 }, { k: "bunting", x: 26, y: 12.85, a: 8 }, { k: "bunting", x: 34, y: 12.85, a: 7.4 },
 ];
@@ -208,7 +211,21 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
     // a block standing between the camera and the room the player is in turns to glass
     for (const b of BUILDINGS) {
-      const hides = !!pv && b !== pv && (b.y0 >= pv.y1 - 0.01 || b.x0 >= pv.x1 - 0.01) && px(b.x0, b.y1) < px(pv.x1, pv.y0) && px(b.x1, b.y0) > px(pv.x0, pv.y1) && py(b.x0, b.y0) - heightOf(b) - 60 < py(pv.x1, pv.y1);
+      let hides = !!pv && b !== pv && (b.y0 >= pv.y1 - 0.01 || b.x0 >= pv.x1 - 0.01) && px(b.x0, b.y1) < px(pv.x1, pv.y0) && px(b.x1, b.y0) > px(pv.x0, pv.y1) && py(b.x0, b.y0) - heightOf(b) - 60 < py(pv.x1, pv.y1);
+      // out of doors too: a player who walks behind a block (a back alley, a side street) must stay in sight
+      if (!pv && f.showPlayer) {
+        const X = w.player.x,
+          Y = w.player.y,
+          sx = px(X, Y),
+          h = heightOf(b);
+        if (X < b.x1 && Y < b.y1 && (X <= b.x0 + 0.01 || Y <= b.y0 + 0.01) && sx > px(b.x0, b.y1) && sx < px(b.x1, b.y0)) {
+          // the roof line at the player's column: the two back edges of the roof
+          const corner = px(b.x0, b.y0),
+            u = sx < corner ? (sx - px(b.x0, b.y1)) / (corner - px(b.x0, b.y1)) : (sx - corner) / (px(b.x1, b.y0) - corner),
+            top = sx < corner ? py(b.x0, b.y1, h) + (py(b.x0, b.y0, h) - py(b.x0, b.y1, h)) * u : py(b.x0, b.y0, h) + (py(b.x1, b.y0, h) - py(b.x0, b.y0, h)) * u;
+          hides = py(X, Y, 30) > top;
+        }
+      }
       const cur = ghost[b.id] ?? 0;
       ghost[b.id] = cur + Math.max(-dt / 260, Math.min(dt / 260, (hides ? 1 : 0) - cur));
     }

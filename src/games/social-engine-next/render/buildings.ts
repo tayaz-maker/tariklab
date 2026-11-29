@@ -418,17 +418,62 @@ function paintRoof(c: Ctx, b: Building, st: Style, seed: number): void {
       E3: P2 = [x0 - e, y1 + e];
     const slope = (p: P2, q: P2, r: P2, s: P2 | null, col: string) =>
       poly3(c, [p[0], p[1], z, q[0], q[1], z, r[0], r[1], zr, ...(s ? [s[0], s[1], zr] : [])], col, shade(col, -0.25), 0.5);
-    const courses = (p: P2, q: P2, r: P2, s: P2) => {
-      c.beginPath();
-      for (let k = 1; k < 6; k++) {
-        const f = k / 6,
-          zz = z + rise * f;
-        c.moveTo(px(p[0] + (r[0] - p[0]) * f, p[1] + (r[1] - p[1]) * f), py(p[0] + (r[0] - p[0]) * f, p[1] + (r[1] - p[1]) * f, zz));
-        c.lineTo(px(q[0] + (s[0] - q[0]) * f, q[1] + (s[1] - q[1]) * f), py(q[0] + (s[0] - q[0]) * f, q[1] + (s[1] - q[1]) * f, zz));
+    // Pantiles laid course by course: every course its own weathered shade, a shadow line under
+    // each, and the joints between tiles staggered from one course to the next.
+    const courses = (p: P2, q: P2, r: P2, s: P2, col: string) => {
+      const at = (f: number, u: number): [number, number] => {
+        const ax = p[0] + (r[0] - p[0]) * f,
+          ay = p[1] + (r[1] - p[1]) * f,
+          bx = q[0] + (s[0] - q[0]) * f,
+          by = q[1] + (s[1] - q[1]) * f,
+          x = ax + (bx - ax) * u,
+          y = ay + (by - ay) * u;
+        return [px(x, y), py(x, y, z + rise * f)];
+      };
+      const N = Math.max(8, Math.round(rise / 3.2)),
+        len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      for (let k = 0; k < N; k++) {
+        const f0 = k / N,
+          f1 = (k + 1) / N,
+          v = hash(seed, k, 61 + (p[0] > q[0] ? 1 : 0));
+        c.beginPath();
+        for (const [f, u] of [[f0, 0], [f0, 1], [f1, 1], [f1, 0]]) c.lineTo(...at(f, u));
+        c.closePath();
+        c.fillStyle = shade(col, (v - 0.5) * 0.12 - (k % 2 ? 0.015 : 0));
+        c.fill();
       }
-      c.strokeStyle = "rgba(60,20,10,0.22)";
-      c.lineWidth = 0.6;
+      c.beginPath();
+      for (let k = 1; k < N; k++) {
+        c.moveTo(...at(k / N, 0));
+        c.lineTo(...at(k / N, 1));
+      }
+      c.strokeStyle = "rgba(60,20,10,0.3)";
+      c.lineWidth = 0.55;
       c.stroke();
+      c.beginPath();
+      const M = Math.max(4, Math.round(len * 5));
+      for (let k = 0; k < N; k++)
+        for (let j = 1; j < M; j++) {
+          const u = (j + (k % 2) * 0.5) / M;
+          if (u >= 1) continue;
+          // the slope narrows towards a hip: skip joints that would fall outside it
+          c.moveTo(...at(k / N, u));
+          c.lineTo(...at((k + 1) / N, u));
+        }
+      c.strokeStyle = "rgba(60,20,10,0.11)";
+      c.lineWidth = 0.5;
+      c.stroke();
+      // a few slipped or replaced tiles and a streak of moss
+      for (let i = 0; i < 7; i++) {
+        const f = hash(seed, i, 71) * 0.85,
+          u = 0.08 + hash(seed, i, 72) * 0.8,
+          [X, Y] = at(f, u),
+          [X2, Y2] = at(f + 0.07, u + 0.04);
+        c.fillStyle = i % 3 ? "rgba(70,25,12,0.16)" : "rgba(86,104,60,0.2)";
+        c.beginPath();
+        c.ellipse((X + X2) / 2, (Y + Y2) / 2, 3 + hash(seed, i, 73) * 4, 1.6 + hash(seed, i, 74) * 2, 0.4, 0, Math.PI * 2);
+        c.fill();
+      }
     };
     const back = shade(t, 0.1),
       left = shade(t, 0.03),
@@ -438,15 +483,15 @@ function paintRoof(c: Ctx, b: Building, st: Style, seed: number): void {
       slope(E0, E3, A, null, left);
       slope(E1, E2, B, null, right);
       slope(E3, E2, B, A, t);
-      courses(E3, E2, A, B);
-      courses(E2, E1, B, B);
+      courses(E3, E2, A, B, t);
+      courses(E2, E1, B, B, right);
     } else {
       slope(E0, E1, A, null, back);
       slope(E0, E3, B, A, left);
       slope(E1, E2, B, A, right);
       slope(E3, E2, B, null, t);
-      courses(E3, E2, B, B);
-      courses(E2, E1, B, A);
+      courses(E3, E2, B, B, t);
+      courses(E2, E1, B, A, right);
     }
     line(c, px(A[0], A[1]), py(A[0], A[1], zr), px(B[0], B[1]), py(B[0], B[1], zr), shade(t, 0.25), 1.8);
     for (const [p, q] of [[E2, B], [E3, alongX ? A : B]] as [P2, P2][]) line(c, px(p[0], p[1]), py(p[0], p[1], z), px(q[0], q[1]), py(q[0], q[1], zr), shade(t, 0.2), 1.3);
@@ -479,6 +524,19 @@ function paintRoof(c: Ctx, b: Building, st: Style, seed: number): void {
   c.strokeStyle = "rgba(30,24,18,0.1)";
   c.lineWidth = 0.7;
   c.stroke();
+  for (let k = 0, m = Math.round((x1 - x0) * (y1 - y0) * 22); k < m; k++) {
+    const gx = x0 + i + hash(seed, k, 81) * (x1 - x0 - 2 * i),
+      gy = y0 + i + hash(seed, k, 82) * (y1 - y0 - 2 * i),
+      v = hash(seed, k, 83);
+    c.fillStyle = v > 0.55 ? "rgba(255,250,240,0.1)" : "rgba(20,14,10,0.11)";
+    c.fillRect(px(gx, gy), py(gx, gy, z - 3), 1 + v * 1.4, 0.8 + v);
+  }
+  for (let k = 0; k < 4; k++) {
+    // where rain water stands and dries
+    const gx = x0 + 0.9 + hash(seed, k, 84) * (x1 - x0 - 1.8),
+      gy = y0 + 0.9 + hash(seed, k, 85) * (y1 - y0 - 1.8);
+    ellipse(c, px(gx, gy), py(gx, gy, z - 3), 12 + hash(seed, k, 86) * 16, 5 + hash(seed, k, 87) * 7, "rgba(30,26,22,0.07)", "rgba(240,236,226,0.1)");
+  }
   for (let k = 0; k < 5; k++) ellipse(c, px(x0 + 0.8 + hash(seed, k, 41) * (x1 - x0 - 1.6), y0 + 0.8 + hash(seed, k, 42) * (y1 - y0 - 1.6)), py(x0 + 0.8 + hash(seed, k, 41) * (x1 - x0 - 1.6), y0 + 0.8 + hash(seed, k, 42) * (y1 - y0 - 1.6), z - 3), 9 + hash(seed, k, 43) * 9, 4 + hash(seed, k, 44) * 4, "rgba(30,24,18,0.05)");
   // place things on a coarse grid so nothing overlaps
   const cells: [number, number][] = [];
@@ -602,6 +660,35 @@ export function paintBuilding(b: Building, st: Style, rs: number, haze = 0): Spr
   paintBays(c, b, st, "y", wins);
   paintHangs(c, b, wins);
   paintRoof(c, b, st, seed);
+  // Weathering, painted only where the building already is: soot and damp rising from the
+  // street, sun bleaching the top, and a grain so that plaster is not a flat fill.
+  c.globalCompositeOperation = "source-atop";
+  const age = c.createLinearGradient(0, oy, 0, oy + h);
+  age.addColorStop(0, "rgba(255,238,205,0.09)");
+  age.addColorStop(0.45, "rgba(255,238,205,0)");
+  age.addColorStop(0.72, "rgba(40,28,22,0.05)");
+  age.addColorStop(1, "rgba(40,28,22,0.24)");
+  c.fillStyle = age;
+  c.fillRect(ox, oy, w, h);
+  for (let i = 0, n = Math.floor((w * h) / 70); i < n; i++) {
+    const gx = ox + hash(seed, i, 1) * w,
+      gy = oy + hash(seed, i, 2) * h,
+      v = hash(seed, i, 3);
+    c.fillStyle = v > 0.5 ? "rgba(255,255,255,0.045)" : "rgba(20,14,10,0.05)";
+    c.fillRect(gx, gy, 0.9 + v * 1.6, 0.9 + (1 - v) * 1.6);
+  }
+  // rain streaks under a few sills and cornices
+  for (let i = 0; i < 9; i++) {
+    const gx = ox + 20 + hash(seed, i, 7) * (w - 40),
+      gy = oy + h * (0.25 + hash(seed, i, 8) * 0.4),
+      len = 14 + hash(seed, i, 9) * 30;
+    const streak = c.createLinearGradient(0, gy, 0, gy + len);
+    streak.addColorStop(0, "rgba(50,40,34,0.11)");
+    streak.addColorStop(1, "rgba(50,40,34,0)");
+    c.fillStyle = streak;
+    c.fillRect(gx, gy, 1.6 + hash(seed, i, 10) * 2.4, len);
+  }
+  c.globalCompositeOperation = "source-over";
   if (haze) {
     c.globalCompositeOperation = "source-atop";
     c.fillStyle = `rgba(150,172,190,${haze})`;

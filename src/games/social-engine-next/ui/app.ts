@@ -261,7 +261,7 @@ function hud(w: World, now: number): void {
   }
   $("toast").hidden = now > toastUntil || !!w.convo;
   $("sleep").hidden = !(p.sleepUntil > 0);
-  $("sleep-label").textContent = p.held === "nezaret" ? "İçeridesin…" : p.held === "hastane" ? "Hastanedesin…" : p.held === "gece" ? "Gece…" : "Uyuyorsun…";
+  $("sleep-label").textContent = p.held === "nezaret" ? "İçeridesin…" : p.held === "hastane" ? "Hastanedesin…" : p.held === "gece" ? "Gece…" : p.held === "ibadet" ? "Huzur içinde…" : p.held === "dugun" ? "Düğün…" : "Uyuyorsun…";
   if (w.over && panel !== "over") openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
 }
@@ -390,6 +390,18 @@ function closePanel(): void {
   $("panel").innerHTML = "";
 }
 
+/** Who inherits, by the shares the civil code gives a spouse and children. */
+function heirs(w: World): string {
+  const l = w.player.love,
+    spouse = l.stage === 4 ? w.npcs.find((n) => n.id === l.who)!.title : "",
+    kids = l.kids.map((k) => k.name).join(", ");
+  if (netWorth(w) <= 0) return "Geride bölüşülecek bir şey kalmadı; borçları mirasçıları reddetti.";
+  if (spouse && kids) return `Mirasın dörtte biri eşi ${spouse}'e, dörtte üçü çocuklarına (${kids}) kaldı.`;
+  if (kids) return `Mirasın tamamı çocuklarına (${kids}) kaldı.`;
+  if (spouse) return `Çocuğu yoktu; mirasın yarısı eşi ${spouse}'e, yarısı memleketteki ailesine kaldı.`;
+  return "Eşi ve çocuğu yoktu; mirası memleketteki ailesine kaldı.";
+}
+
 /** The counter the player is standing at, what the clerk last said and what is typed in the amount box. */
 const svc = { id: "", msg: "", amount: "" };
 function openService(id: string, msg = ""): void {
@@ -419,6 +431,7 @@ function openPanel(name: string, tab = "goals"): void {
   } else if (name === "over") {
     el.innerHTML = `<div class="sheet card intro"><p class="eyebrow">Hayat bitti</p><h2>${esc(w.player.name)}</h2><p>${esc(w.over ?? "")}</p>
       <p>${Object.keys(w.player.met).length} komşu tanıdı, ${w.player.done.errand ?? 0} emanet taşıdı. Geride ${tl(netWorth(w))} bıraktı.</p>
+      <p>${esc(heirs(w))}</p>
       <div class="menu"><button class="primary" data-a="quit">Ana menü</button></div></div>`;
     return;
   } else if (name === "svc") {
@@ -476,7 +489,7 @@ function openPanel(name: string, tab = "goals"): void {
     const body = tab === "self" ? self : tab === "people" ? `<div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına gidip E'ye bas.</p>"}</div>` : tab === "log" ? `<div class="list">${log}</div>` : `${goals}${purse}<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
     el.innerHTML = `<div class="sheet card"><h2>Defter</h2><p>${esc(p.name)} · Martı Apartmanı · ${Object.keys(p.met).length}/30 komşu</p>
       <div class="tabs">${[["goals", "Hedefler"], ["self", "Karakter"], ["people", "Tanıdıklar"], ["log", "Mahalle"]].map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? "on" : ""}">${label}</button>`).join("")}</div>
-      ${body}<div class="menu"><button class="primary" data-a="close">Kapat</button><button data-svc="go:canta">Üstündekiler (C)</button></div></div>`;
+      ${body}<div class="menu"><button class="primary" data-a="close">Kapat</button><button data-svc="go:canta">Üstündekiler (C)</button><button data-svc="go:hayat">Hayat (H)</button></div></div>`;
   }
   el.querySelector<HTMLButtonElement>("button.primary")?.focus();
 }
@@ -672,9 +685,9 @@ document.addEventListener("keydown", (e) => {
     openPanel("journal");
     return;
   }
-  if (e.code === "KeyC") {
+  if (e.code === "KeyC" || e.code === "KeyH") {
     e.preventDefault();
-    openService("canta");
+    openService(e.code === "KeyC" ? "canta" : "hayat");
     return;
   }
   keys.add(e.code);
@@ -702,6 +715,23 @@ canvas.addEventListener("click", (e) => {
     ty = (Y / 16 - X / 32) / 2;
   if (isOpen(Math.floor(tx), Math.floor(ty))) auto = [tx, ty];
 });
+
+// ---- film grain: one small tile of noise, made here so that no image file is shipped -----------
+{
+  const g = document.createElement("canvas");
+  g.width = g.height = 192;
+  const gc = g.getContext("2d")!,
+    img = gc.createImageData(192, 192);
+  let seed = 20170418;
+  for (let i = 0; i < img.data.length; i += 4) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const v = 96 + ((seed >>> 24) % 64);
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  gc.putImageData(img, 0, 0);
+  $("grain").style.backgroundImage = `url(${g.toDataURL()})`;
+}
 
 // ---- boot ----------------------------------------------------------------------------------
 renderer.resize();

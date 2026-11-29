@@ -21,7 +21,7 @@ export const GRAMS_PER_OUNCE = 31.1035;
 export function createMarket(): Market {
   const stocks: Record<string, number> = {};
   for (const k in STOCKS) stocks[k] = STOCKS[k].start;
-  const eco: Market = { day: 0, usd: 3.65, eur: 3.91, ons: 1285, bist: 90500, faiz: 11.4, stocks, hist: {} };
+  const eco: Market = { day: 0, usd: 3.65, eur: 3.91, ons: 1285, bist: 90500, faiz: 11.4, emlak: 1, stocks, hist: {} };
   for (const k of ["usd", "eur", "altin", "bist", ...Object.keys(STOCKS)]) eco.hist[k] = [priceOf(eco, k)];
   return eco;
 }
