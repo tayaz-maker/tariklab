@@ -32,6 +32,8 @@ jobs:
       - name: Require current main and successful CI
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
+          # Authenticated reads avoid the shared-runner anonymous API limit (HTTP 403).
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
@@ -39,7 +41,7 @@ jobs:
           const sha=process.env.EXPECTED_SHA;
           assert.match(sha,/^[a-f0-9]{40}$/);
           const base='https://api.github.com/repos/tayaz-maker/tariklab/';
-          const read=async path=>{const r=await fetch(base+path);assert.equal(r.status,200);return r.json();};
+          const read=async path=>{const r=await fetch(base+path,{headers:{Accept:'application/vnd.github+json',Authorization:`Bearer ${process.env.GITHUB_TOKEN}`}});assert.equal(r.status,200);return r.json();};
           const [main,runs]=await Promise.all([read('branches/main'),read(`actions/runs?head_sha=${sha}&event=push&per_page=100`)]);
           requireRelease({sha,main:main.commit.sha,runs:runs.workflow_runs});
                     const {appendFileSync}=await import('node:fs');
@@ -101,6 +103,8 @@ jobs:
       - name: Require current main and successful CI
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
+          # Authenticated reads avoid the shared-runner anonymous API limit (HTTP 403).
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
@@ -108,7 +112,7 @@ jobs:
           const sha=process.env.EXPECTED_SHA;
           assert.match(sha,/^[a-f0-9]{40}$/);
           const base='https://api.github.com/repos/tayaz-maker/tariklab/';
-          const read=async path=>{const r=await fetch(base+path);assert.equal(r.status,200);return r.json();};
+          const read=async path=>{const r=await fetch(base+path,{headers:{Accept:'application/vnd.github+json',Authorization:`Bearer ${process.env.GITHUB_TOKEN}`}});assert.equal(r.status,200);return r.json();};
           const [main,runs]=await Promise.all([read('branches/main'),read(`actions/runs?head_sha=${sha}&event=push&per_page=100`)]);
           requireRelease({sha,main:main.commit.sha,runs:runs.workflow_runs});
                     const {appendFileSync}=await import('node:fs');
