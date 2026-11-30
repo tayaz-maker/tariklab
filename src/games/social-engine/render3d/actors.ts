@@ -24,7 +24,7 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
     botHex = BOTTOMS[L.bottom],
     bottom = C(botHex),
     shoe = C("#2a2625"),
-    wd = [0.36, 0.4, 0.47][L.build],
+    wd = [0.42, 0.47, 0.55][L.build],
     skirt = (L.extra & 512) !== 0;
   g.mat = MAT.plain;
   if (p.lie) {
@@ -41,49 +41,59 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   const face = Math.atan2(p.fy, p.fx),
     twist = p.moving ? Math.sin(ph) * 0.09 : Math.sin(p.t / 2300 + p.phase * 11) * 0.05;
   g.place(x, y, h, face + twist, PERSON);
-  const hip = p.sit ? 0.5 : 0.92 + bob,
-    sh = hip + 0.53,
+  const hip = p.sit ? 0.5 : 0.8 + bob,
+    sh = hip + 0.5,
     head = sh + 0.21;
 
   // ---- legs --------------------------------------------------------------------------------
   for (const s of [-1, 1]) {
-    const hy = s * 0.095,
+    const hy = s * 0.115,
       legCol = skirt ? C(shade(SKIN[L.skin], -0.06)) : s > 0 ? bottom : C(shade(botHex, -0.1)),
-      r0 = skirt ? 0.05 : 0.082,
-      r1 = skirt ? 0.042 : 0.062;
+      r0 = skirt ? 0.062 : 0.1,
+      r1 = skirt ? 0.05 : 0.076;
     if (p.sit) {
       const knee: V3 = [0.42, hy, hip + 0.02],
         ankle: V3 = [0.44, hy, 0.08];
       T(g, [0, hy, hip], knee, r0, r1, skirt ? bottom : legCol);
       T(g, knee, ankle, r1, r1 * 0.85, legCol);
-      T(g, [0.4, hy, 0.04], [0.58, hy, 0.035], 0.05, 0.045, shoe);
+      T(g, [0.38, hy, 0.05], [0.56, hy, 0.045], 0.066, 0.06, shoe);
+      B(g, 0.6, hy, 0.045, 0.07, 0.05, shoe);
     } else {
       const a = s * sw * 0.55,
         lift = p.moving ? Math.max(0, -s * Math.cos(ph)) * 0.75 : 0,
-        knee: V3 = [Math.sin(a) * 0.46, hy, hip - Math.cos(a) * 0.46],
+        knee: V3 = [Math.sin(a) * 0.4, hy, hip - Math.cos(a) * 0.4],
         b = a - lift,
-        ankle: V3 = [knee[0] + Math.sin(b) * 0.42, hy, Math.max(0.06, knee[2] - Math.cos(b) * 0.42)];
+        ankle: V3 = [knee[0] + Math.sin(b) * 0.36, hy, Math.max(0.07, knee[2] - Math.cos(b) * 0.36)];
       T(g, [0, hy, hip], knee, r0, r1, legCol);
       T(g, knee, ankle, r1, r1 * 0.8, legCol);
-      T(g, [ankle[0] - 0.05, hy, ankle[2] - 0.02], [ankle[0] + 0.15, hy, ankle[2] - 0.035], 0.052, 0.044, shoe);
-      g.box(ankle[0] - 0.09, hy - 0.05, ankle[2] - 0.075, ankle[0] + 0.19, hy + 0.05, ankle[2] - 0.055, C("#e9e4d6"));
+      // a trouser cuff, a proper shoe with a toe cap and a pale sole
+      if (!skirt) T(g, [ankle[0], hy, ankle[2] + 0.05], [ankle[0], hy, ankle[2] + 0.005], r1 * 0.92, r1 * 0.98, C(shade(botHex, -0.16)));
+      T(g, [ankle[0] - 0.06, hy, ankle[2] - 0.015], [ankle[0] + 0.1, hy, ankle[2] - 0.025], 0.068, 0.064, shoe);
+      B(g, ankle[0] + 0.14, hy, ankle[2] - 0.032, 0.072, 0.05, shoe);
+      g.box(ankle[0] - 0.115, hy - 0.066, ankle[2] - 0.085, ankle[0] + 0.21, hy + 0.066, ankle[2] - 0.062, C("#e9e4d6"));
     }
   }
-  if (skirt) g.lathe(0, 0, [[p.sit ? hip - 0.05 : 0.5, p.sit ? 0.2 : 0.23], [hip - 0.1, 0.17], [hip + 0.08, 0.13]], bottom, 12, 1.25);
-  else g.lathe(0, 0, [[hip - 0.1, 0.085], [hip - 0.02, 0.105], [hip + 0.07, 0.102]], bottom, 12, (wd / 2 - 0.01) / 0.105);
+  if (skirt) g.lathe(0, 0, [[p.sit ? hip - 0.05 : 0.42, p.sit ? 0.22 : 0.27], [hip - 0.1, 0.2], [hip + 0.08, 0.15]], bottom, 12, 1.25);
+  else g.lathe(0, 0, [[hip - 0.12, 0.095], [hip - 0.02, 0.125], [hip + 0.07, 0.12]], bottom, 12, (wd / 2 - 0.01) / 0.125);
 
   // ---- torso -------------------------------------------------------------------------------
-  const tw = (wd / 2 + 0.02) / 0.115;
-  g.lathe(0, 0, [[hip - 0.02, 0.1], [hip + 0.08, 0.108], [hip + 0.24, 0.098], [sh - 0.14, 0.112], [sh - 0.03, 0.115], [sh + 0.02, 0.09], [sh + 0.045, 0.045]], top, 12, tw);
-  g.lathe(0, 0, [[sh + 0.02, 0.07], [sh + 0.065, 0.062]], C(shade(topHex, 0.25)), 10);
-  if (!skirt && !p.sit) g.lathe(0, 0, [[hip + 0.045, 0.108], [hip + 0.075, 0.108]], C("#2a2422"), 12, (wd / 2 - 0.005) / 0.108);
-  if (L.extra & 64) g.box(0.09, -0.045, hip + 0.1, 0.122, 0.045, sh - 0.02, C(shade(TOPS[L.top], 0.55)));
-  if (L.extra & 32) {
-    g.box(-0.118, -wd / 2 + 0.02, sh - 0.3, 0.128, wd / 2 - 0.02, sh - 0.25, C("#f4f1dc"));
-    g.box(-0.116, -wd / 2 + 0.025, sh - 0.42, 0.126, wd / 2 - 0.025, sh - 0.37, C("#f4f1dc"));
+  const tw = (wd / 2 + 0.02) / 0.135;
+  // a jacket or jumper with a hem that stands off the hips, a chest, rounded shoulders
+  g.lathe(0, 0, [[hip - 0.04, 0.128], [hip + 0.0, 0.134], [hip + 0.2, 0.122], [sh - 0.16, 0.132], [sh - 0.04, 0.136], [sh + 0.015, 0.11], [sh + 0.05, 0.05]], top, 14, tw);
+  g.lathe(0, 0, [[hip - 0.045, 0.131], [hip - 0.02, 0.133]], C(shade(topHex, -0.18)), 14, tw);
+  g.lathe(0, 0, [[sh + 0.02, 0.082], [sh + 0.075, 0.072]], C(shade(topHex, 0.25)), 10);
+  if (!skirt && !p.sit) g.lathe(0, 0, [[hip - 0.085, 0.124], [hip - 0.055, 0.126]], C("#2a2422"), 12, (wd / 2 - 0.005) / 0.126);
+  if (L.extra & 64) {
+    g.box(0.1, -0.055, hip + 0.02, 0.142, 0.055, sh - 0.02, C(shade(TOPS[L.top], 0.55)));
+    for (let i = 0; i < 3; i++) g.box(0.142, -0.012, hip + 0.1 + i * 0.12, 0.148, 0.012, hip + 0.124 + i * 0.12, C(shade(TOPS[L.top], -0.3)));
+    for (const q of [-1, 1]) g.box(0.1, q * 0.055 - 0.012, hip + 0.02, 0.146, q * 0.055 + 0.012, sh - 0.02, C(shade(TOPS[L.top], -0.14)));
   }
-  if (L.extra & 8) g.box(0.1, -wd / 2 + 0.07, hip - 0.28, 0.13, wd / 2 - 0.07, sh - 0.14, C("#f3efe4"));
-  if (L.extra & 16) g.box(-0.08, wd / 2 - 0.02, hip - 0.12, 0.1, wd / 2 + 0.07, hip + 0.1, C("#7a5234"));
+  if (L.extra & 32) {
+    g.box(-0.142, -wd / 2 + 0.0, sh - 0.3, 0.15, wd / 2 - 0.0, sh - 0.25, C("#f4f1dc"));
+    g.box(-0.14, -wd / 2 + 0.005, sh - 0.42, 0.148, wd / 2 - 0.005, sh - 0.37, C("#f4f1dc"));
+  }
+  if (L.extra & 8) g.box(0.11, -wd / 2 + 0.07, hip - 0.3, 0.152, wd / 2 - 0.07, sh - 0.14, C("#f3efe4"));
+  if (L.extra & 16) g.box(-0.09, wd / 2 + 0.0, hip - 0.14, 0.11, wd / 2 + 0.1, hip + 0.1, C("#7a5234"));
 
   // ---- arms --------------------------------------------------------------------------------
   // people standing about do something with their hands, and change what every so often
@@ -120,13 +130,16 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
       hand = [0.16, -sy * 0.35, sh - 0.27 + s * 0.02];
     } else {
       const a = -s * sw * 0.5 + 0.04;
-      elbow = [Math.sin(a) * 0.29, sy * 1.04, sh - 0.03 - Math.cos(a) * 0.29];
-      const b = a + (p.moving ? 0.35 : 0.12);
-      hand = [elbow[0] + Math.sin(b) * 0.27, sy * 1.02, elbow[2] - Math.cos(b) * 0.27];
+      elbow = [Math.sin(a) * 0.26, sy * 1.05, sh - 0.03 - Math.cos(a) * 0.26];
+      const b = a + (p.moving ? 0.4 : 0.14);
+      hand = [elbow[0] + Math.sin(b) * 0.24, sy * 1.03, elbow[2] - Math.cos(b) * 0.24];
     }
-    T(g, shoulder, elbow, 0.058, 0.05, s > 0 ? top : C(shade(topHex, -0.08)));
-    T(g, elbow, hand, 0.048, 0.04, L.extra & 1024 ? skin : s > 0 ? top : C(shade(topHex, -0.08)));
-    B(g, hand[0], hand[1], hand[2] - 0.02, 0.045, 0.05, skin, 5, 3);
+    const sleeve = s > 0 ? top : C(shade(topHex, -0.08));
+    B(g, shoulder[0], shoulder[1] * 0.94, shoulder[2] - 0.005, 0.082, 0.08, sleeve);
+    T(g, shoulder, elbow, 0.074, 0.064, sleeve);
+    T(g, elbow, hand, 0.06, 0.05, L.extra & 1024 ? skin : sleeve);
+    if (!(L.extra & 1024)) T(g, [elbow[0] + (hand[0] - elbow[0]) * 0.82, elbow[1] + (hand[1] - elbow[1]) * 0.82, elbow[2] + (hand[2] - elbow[2]) * 0.82], hand, 0.054, 0.054, C(shade(topHex, -0.2)));
+    B(g, hand[0], hand[1], hand[2] - 0.025, 0.06, 0.066, skin, 5, 3);
   }
   if (habit === 1) g.box(0.262, (wd / 2 + 0.035) * 0.35 - 0.022, sh - 0.13, 0.275, (wd / 2 + 0.035) * 0.35 + 0.022, sh - 0.05, C("#1c1d22"));
   if (p.act === "carry") g.box(0.24, -0.17, sh - 0.42, 0.5, 0.17, sh - 0.2, C("#b98a55"));
@@ -140,7 +153,7 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
 
   // ---- head --------------------------------------------------------------------------------
   // heads are a little larger than life: a face has to read from across the square
-  const HS = 1.2;
+  const HS = 1.5;
   g.place(x, y, h + sh * PERSON * (1 - HS), Math.atan2(p.fy, p.fx) + (p.talk && !p.moving ? Math.sin(p.t / 900 + p.phase * 5) * 0.18 : 0), PERSON * HS);
   g.lathe(0, 0, [[sh, 0.052], [sh + 0.1, 0.046]], skin, 8);
   // a head with a jaw, a nose and ears, so a face reads at any distance

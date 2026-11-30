@@ -10,7 +10,7 @@ out vec3 vPos; out vec3 vNrm; out vec3 vCol; out vec2 vUv; out float vMat; out v
 void main(){
   vec3 p = aPos;
   if (aMat > 5.5 && aMat < 6.5) { // a crown is ragged, not a ball; and leaves stir
-    p += aNrm*(sin(aPos.x*7.3 + aPos.y*5.1)*sin(aPos.z*6.7 - aPos.y*4.3)*0.085 + sin(aPos.x*17.0 + aPos.z*13.0 + aPos.y*11.0)*0.04)*smoothstep(1.0, 1.7, aPos.y)*(1.0 - smoothstep(3.6, 4.2, aPos.y));
+    p += aNrm*(sin(aPos.x*7.3 + aPos.y*5.1)*sin(aPos.z*6.7 - aPos.y*4.3)*0.085 + sin(aPos.x*17.0 + aPos.z*13.0 + aPos.y*11.0)*0.04)*(0.3 + 0.7*smoothstep(1.0, 1.7, aPos.y))*(1.0 - smoothstep(3.6, 4.2, aPos.y));
     p.x += sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012*aPos.y; p.z += cos(uTime*1.1 + aPos.x*1.7)*0.010*aPos.y;
   }
   vPos = p; vNrm = aNrm; vCol = aCol; vUv = aUv; vMat = aMat; vL = uLVP*vec4(p,1.0); gl_Position = uVP*vec4(p,1.0);
@@ -30,8 +30,10 @@ float shade(float ndl){
   vec3 p = vL.xyz/vL.w*0.5+0.5;
   if (p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0) return 1.0;
   float bias = 0.0016 + 0.004*(1.0-ndl), s = 0.0;
-  for (int i=0;i<4;i++){ vec2 off = vec2(float(i%2)-0.5, float(i/2)-0.5)*uTexel*2.2; s += texture(uShadow, vec3(p.xy+off, p.z-bias)); }
-  return s*0.25;
+  // nine taps on a disc turned differently at every pixel: a soft edge instead of a stepped one
+  float rot = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))*6.2832;
+  for (int i=0;i<9;i++){ float fi = float(i), r = sqrt((fi + 0.5)/9.0)*3.2, a = fi*2.39996 + rot; s += texture(uShadow, vec3(p.xy + vec2(cos(a), sin(a))*r*uTexel, p.z-bias)); }
+  return s/9.0;
 }
 void main(){
   vec3 n = normalize(vNrm); if (!gl_FrontFacing) n = -n;
@@ -165,7 +167,7 @@ void main(){
 
 const DEPTH_VS = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=4) in float aMat; uniform mat4 uLVP; uniform float uTime;
-void main(){ vec3 p = aPos; if (aMat > 5.5 && aMat < 6.5) { p += aNrm*(sin(aPos.x*7.3 + aPos.y*5.1)*sin(aPos.z*6.7 - aPos.y*4.3)*0.085 + sin(aPos.x*17.0 + aPos.z*13.0 + aPos.y*11.0)*0.04)*smoothstep(1.0, 1.7, aPos.y)*(1.0 - smoothstep(3.6, 4.2, aPos.y)); p.x += sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012*aPos.y; } gl_Position = uLVP*vec4(p,1.0); }`;
+void main(){ vec3 p = aPos; if (aMat > 5.5 && aMat < 6.5) { p += aNrm*(sin(aPos.x*7.3 + aPos.y*5.1)*sin(aPos.z*6.7 - aPos.y*4.3)*0.085 + sin(aPos.x*17.0 + aPos.z*13.0 + aPos.y*11.0)*0.04)*(0.3 + 0.7*smoothstep(1.0, 1.7, aPos.y))*(1.0 - smoothstep(3.6, 4.2, aPos.y)); p.x += sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012*aPos.y; } gl_Position = uLVP*vec4(p,1.0); }`;
 const DEPTH_FS = `#version 300 es
 precision mediump float; void main(){}`;
 

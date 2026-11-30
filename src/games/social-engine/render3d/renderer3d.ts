@@ -6,14 +6,14 @@ import { hash, hashStr } from "../core/rng.ts";
 import type { Npc, World } from "../core/types.ts";
 import { TPM, hm, minuteOf, todOf } from "../core/time.ts";
 import { ferryAt } from "../sim/ferry.ts";
-import { BUILDINGS, SPOTS, VENUES, homeOfTier, homeSpots, isOpenAt, isSheltered, venueAt } from "../world/map.ts";
+import { BUILDINGS, H, SPOTS, T, VENUES, W, homeOfTier, homeSpots, isOpenAt, isSheltered, tileAt, venueAt } from "../world/map.ts";
 import { AMBIENT } from "../world/lines.ts";
 import { PAL, daylight } from "../render/palette.ts";
 import { HH, HW, rrect } from "../render/iso.ts";
 import { heightOf } from "../render/buildings.ts";
 import { FERRY } from "../render/props.ts";
 import { CRIES, type Frame, type View } from "../render/renderer.ts";
-import { Geo, PX_H } from "./geo.ts";
+import { Geo, MAT, PX_H } from "./geo.ts";
 import { createEngine, lookAt, mul, norm, ortho, cross, type Item, type Scene } from "./gl.ts";
 import { BZ, buildCity, groundH, type City } from "./city.ts";
 import { PERSON, cat, ferry, gull, person, pigeon, ring } from "./actors.ts";
@@ -22,6 +22,9 @@ const SHOP_HOURS: Record<string, [number, number]> = {
   balik: [hm(8), hm(18, 30)], sahaf: [hm(10), hm(19)], fener: [hm(9, 30), hm(18, 30)], eczane: [hm(9), hm(19)], poyraz: [hm(10), hm(20)],
   kahve: [hm(7, 30), hm(23, 59)], berber: [hm(9), hm(19, 30)], nalbur: [hm(8, 30), hm(19)], karakol: [0, hm(23, 59)], pavyon: [hm(20, 30), hm(23, 59)],
 };
+// where butterflies live: a few spots on the grass
+const GRASS: [number, number][] = [];
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tileAt(x, y) === T.GRASS && hash(x, y, 77) < 0.12 && GRASS.length < 10) GRASS.push([x + 0.5, y + 0.5]);
 const TILE_PX = HW * Math.SQRT2; // screen pixels per tile along the screen's horizontal axis, at zoom 1
 const mix3 = (a: number[], b: number[], t: number): number[] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
@@ -227,7 +230,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
         bed = SPOTS[homeSpots(homeOfTier(pl.home.tier)).bed],
         [dx, dy] = lie ? [bed.x, bed.y] : [ix, iy];
       person(g, dx, dy, lie ? 0.3 : groundH(dx, dy), { look: n ? n.look : pl.look, fx: n ? n.fx : pl.fx, fy: n ? n.fy : pl.fy, moving, act, t, phase: (hashStr(id) % 997) / 997, sit, umbrella, talk, lie });
-      heads[id] = [dx, dy, (sit ? 1.46 : 1.9) * PERSON];
+      heads[id] = [dx, dy, (sit ? 1.52 : 1.86) * PERSON];
     };
     for (const n of w.npcs) if (!n.hidden) one(n.id, n.x, n.y, n);
     if (f.showPlayer) one("player", w.player.x, w.player.y, null);
@@ -252,6 +255,67 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
           u = fly ? (k - 0.9) / 0.1 : 0;
         pigeon(g, px0 + (px1 - px0) * u, py0 + (py1 - py0) * u, fly ? Math.sin(u * Math.PI) * 0.7 : 0, fly ? Math.atan2(py1 - py0, px1 - px0) : hash(i, slot, 3) * 6.28 + Math.sin(t / 1300 + i) * 0.5, fly, t, i);
       }
+    // small life: leaves coming down off the trees, butterflies over the grass, moths round the lamps
+    const fleck = (x: number, y: number, z: number, r: number, spin: number, tilt: number, col: [number, number, number]) => {
+      const cx = Math.cos(spin) * r,
+        cy = Math.sin(spin) * r,
+        tz = Math.sin(tilt) * r;
+      g.quad([x - cx - cy, y - cy + cx, z - tz], [x + cx - cy, y + cy + cx, z + tz], [x + cx + cy, y + cy - cx, z + tz], [x - cx + cy, y - cy - cx, z - tz], col);
+    };
+    if (!raining && dark < 0.6)
+      for (let i = 0; i < city.trees.length; i++) {
+        const tr = city.trees[i];
+        if (!inView(tr.x, tr.y, 60)) continue;
+        for (let j = 0; j < 3; j++) {
+          const period = 5200 + hash(i, j, 41) * 5200,
+            turn = Math.floor(t / period + hash(i, j, 42)),
+            k = (t / period + hash(i, j, 42)) % 1,
+            a = hash(i, j, turn) * 6.28,
+            r = 0.3 + hash(i, j, turn + 9) * 0.75,
+            sway = Math.sin(k * 9 + i + j) * 0.22,
+            z = Math.max(0.02, 2.7 - k * 3.4);
+          // a third of the time there is a leaf in the air; it lies a while where it lands
+          if (hash(i, j, turn + 3) > 0.55) continue;
+          fleck(tr.x + Math.cos(a) * r + (z > 0.03 ? sway : Math.sin(7.1 + i + j) * 0.22) + Math.min(k, 0.79) * 0.25, tr.y + Math.sin(a) * r + Math.min(k, 0.79) * 0.2, z + groundH(tr.x, tr.y), 0.045, k * 14 + j, z > 0.03 ? k * 21 : 0, [[0.78, 0.62, 0.2], [0.62, 0.7, 0.24], [0.8, 0.45, 0.16]][(i + j) % 3] as [number, number, number]);
+        }
+      }
+    if (!raining && dark < 0.3)
+      for (let i = 0; i < GRASS.length; i++) {
+        const [gx, gy] = GRASS[i];
+        if (!inView(gx, gy, 60)) continue;
+        const a = t / 2600 + i * 2.4,
+          x = gx + Math.sin(a * 1.3 + i) * 1.6 + Math.sin(a * 3.1) * 0.3,
+          y = gy + Math.cos(a * 0.9 + i * 2) * 1.6 + Math.cos(a * 2.3) * 0.3,
+          z = 0.55 + Math.sin(a * 2.2 + i) * 0.25,
+          flap = Math.abs(Math.sin(t / 55 + i)) * 1.1,
+          col = [[0.98, 0.94, 0.7], [0.96, 0.62, 0.2], [0.75, 0.82, 0.98]][i % 3] as [number, number, number],
+          dir = Math.atan2(Math.cos(a * 0.9 + i * 2), Math.sin(a * 1.3 + i));
+        for (const sgn of [-1, 1]) {
+          const wx = Math.cos(dir + Math.PI / 2) * sgn * 0.06 * Math.cos(flap),
+            wy = Math.sin(dir + Math.PI / 2) * sgn * 0.06 * Math.cos(flap),
+            wz = Math.sin(flap) * 0.06,
+            fx = Math.cos(dir) * 0.035,
+            fy = Math.sin(dir) * 0.035;
+          g.quad([x - fx, y - fy, z], [x + fx, y + fy, z], [x + fx + wx, y + fy + wy, z + wz], [x - fx + wx, y - fy + wy, z + wz], col);
+        }
+      }
+    if (dark > 0.5 && !raining) {
+      const L = city.lamps;
+      g.mat = MAT.glow;
+      g.glow = 1.2;
+      g.on = 1;
+      for (let i = 0; i < L.length; i += 4) {
+        if (L[i + 3] < 0.9 || !inView(L[i], L[i + 2], 40)) continue;
+        for (let j = 0; j < 3; j++) {
+          const a = t / (260 + j * 70) + i + j * 2.1,
+            r = 0.16 + 0.1 * Math.sin(t / 900 + i + j);
+          fleck(L[i] + Math.cos(a) * r, L[i + 2] + Math.sin(a) * r, L[i + 1] + Math.sin(a * 1.7 + j) * 0.12, 0.014, a, a * 3, [0.95, 0.9, 0.75]);
+        }
+      }
+      g.on = 0;
+      g.glow = 0;
+      g.mat = MAT.plain;
+    }
     if (f.target && f.target.kind !== "stand") {
       const [ix, iy] = f.target.kind === "npc" || f.target.kind === "cat" ? f.at(f.target.id, f.target.x, f.target.y) : [f.target.x, f.target.y];
       ring(g, ix, iy, 0.36 + Math.sin(t / 260) * 0.03, [1, 0.78, 0.36]);
