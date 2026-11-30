@@ -176,3 +176,20 @@ oynanır, kalanı denetimli serbestliğe döner. Dosyayı rüşvetle kapattırma
 yanlış kişiye denk gelirsen dosyaya rüşvet de eklenir. Kendi ayağınla teslim olmak cezayı dörtte bir indirir.
 
 **İçerisi.** Cezaevinde güç artar, moral ve sağlık düşer, racon birikir; kira ve borçlar işlemeye devam eder.
+
+## Değirmenaltı: kanalın karşısı (30 Kasım 2026)
+
+Harita doğuya doğru büyüdü. Eski doğu kıyısı artık bir kanal; karşısında ikinci mahalle var.
+
+- **İki köprü:** Çarşı Sokağı'nı karşıya taşıyan taş Çarşı Köprüsü ve rıhtım boyunca yaya Rıhtım Köprüsü. Karşıya başka yol yok.
+- **Değirmen Caddesi:** Yıldız Pavyon (gece hayatı kapıdan girilir), Değirmen Kıraathanesi, Berber Cemil, Tulumba Sokak, Değirmen Nalburiye, Rüzgâr ve Tepe apartmanları.
+- **Karakol Meydanı:** Daramcık Polis Merkezi. Aranıyorsan kapıdan girip teslim olabilir, ₺15'e adli sicil belgesi alabilirsin.
+- **Değirmen Parkı:** çimen, ağaçlar, banklar.
+- **Cami Avlusu:** Değirmenaltı Camii; ibadet artık kapısından yapılır (Hayat menüsündeki yol da duruyor).
+- **Değirmenaltı Rıhtımı:** dört yeni olta yeri, ikinci ATM.
+
+**Yeni komşular (34 kişi oldu):** Komiser Kenan ve Memur Derya iki vardiya hâlinde iki yakayı köprülerden dolaşır
+(08:00–16:00 ve 15:30–23:30); yakındaysalar polis seni dört kat daha kolay bulur. Berber Cemil dükkânında,
+Yıldız Hanım geceleri pavyonda çalışır. Eski mahallenin sakinleri de gezinirken karşıya geçer.
+
+Eski kayıtlar açılır; dört yeni komşu ilk gece taşınmış olur.

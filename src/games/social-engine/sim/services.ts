@@ -9,7 +9,7 @@ import { crimeAct, crimeView } from "./crime.ts";
 // at a time, so the interface lays any of them out the same way and tests need no screen.
 
 const MONEY = new Set(["atm", "banka", "kuyumcu"]);
-const CRIME = new Set(["suc", "avukat"]);
+const CRIME = new Set(["suc", "avukat", "karakol"]);
 /** Which counter a counter's "back" button returns to. */
 export const PARENT: Record<string, string> = { avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat" };
 

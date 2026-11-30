@@ -98,6 +98,15 @@ export const PEOPLE: PersonDef[] = [
     null),
   P("cansu", "Cansu Mirza", "Cansu", 27, "marti", [1, 3, 5, 12, 0, 0, 20], hm(9), hm(1), 0.6, "tea home tea stroll watch cats",
     null),
+  // Değirmenaltı, across the canal
+  P("kenan", "Kenan Aydoğmuş", "Komiser Kenan", 46, "ruzgar", [2, 0, 0, 1, 0, 2, 129], hm(6, 30), hm(23), 0.5, "tea bench stroll home",
+    { kind: "route", label: "polis memuru", start: hm(8), end: hm(16), days: ALL, route: "devriye" }),
+  P("derya", "Derya Koçak", "Memur Derya", 29, "tepe", [1, 1, 3, 1, 0, 0, 128], hm(11), hm(2), 0.6, "tea stroll bench watch",
+    { kind: "route", label: "polis memuru", start: hm(15, 30), end: hm(23, 30), days: ALL, route: "devriye" }),
+  P("cemil", "Cemil Atabey", "Berber Cemil", 55, "berber", [2, 5, 4, 0, 1, 1, 1], hm(7), hm(22, 30), 0.9, "tea bench stroll home",
+    hiddenJob("berber", [63, 9], "berber", hm(9), hm(19, 30))),
+  P("yildiz", "Yıldız Sönmezer", "Yıldız Hanım", 49, "kahve", [1, 2, 2, 4, 5, 0, 512], hm(12), hm(3), 0.8, "tea stroll bench shop cats",
+    hiddenJob("assolist", [54, 9], "pavyon", hm(20, 30), hm(2, 30), ALL)),
 ];
 
 export const CATS: [string, string, number][] = [

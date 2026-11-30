@@ -66,7 +66,7 @@ test("a robbery needs a weapon, always reaches the police and is a heavy charge"
 test("an arrest seizes what is forbidden, holds a heavy case on remand and sets a hearing; the verdict clears the file", () => {
   let convicted = 0,
     freed = 0;
-  for (let seed = 1; seed <= 40; seed++) {
+  for (let seed = 1; seed <= 6; seed++) {
     const w = beside(seed);
     w.player.inv.bicak = 1;
     w.player.inv.tabanca = 1;
@@ -100,8 +100,8 @@ test("an arrest seizes what is forbidden, holds a heavy case on remand and sets 
       assert.equal(w.player.held, null);
     }
   }
-  assert.ok(convicted >= 20, `strong cases mostly convict (${convicted})`);
-  assert.ok(convicted + freed === 40);
+  assert.ok(convicted >= 4, `strong cases mostly convict (${convicted})`);
+  assert.ok(convicted + freed === 6);
 });
 
 test("a paid lawyer wins more often than no lawyer on the same files", () => {

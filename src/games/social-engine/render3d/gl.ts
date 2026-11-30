@@ -54,9 +54,7 @@ void main(){
     vec2 q = vPos.xz;
     float w1 = sin(q.x*1.7 + q.y*0.9 + uTime*0.9), w2 = sin(q.x*-0.8 + q.y*2.3 + uTime*1.3), w3 = sin(q.x*5.1 - q.y*4.3 + uTime*2.1), w4 = sin(q.x*11.0 + q.y*7.0 - uTime*2.7);
     n = normalize(vec3(0.10*w1 - 0.07*w2 + 0.04*w3 + 0.02*w4, 1.0, 0.08*w1 + 0.09*w2 - 0.04*w3 + 0.02*w4));
-    float shore = length(max(vec2(q.x - 45.0, q.y - 27.0), 0.0));
-    if (q.x > 26.0 && q.x < 28.0 && q.y > 27.0 && q.y < 33.0) shore = 0.0;
-    float depth = clamp(1.0 - shore/6.5, 0.0, 1.0);
+    float depth = clamp(vCol.r, 0.0, 1.0), shore = (1.0 - depth)*7.0;
     alb = mix(vec3(0.035,0.17,0.25), vec3(0.10,0.42,0.45), depth*depth) * (0.93 + 0.07*w3);
     vec3 h = normalize(uSunDir - uCamDir);
     spec = pow(max(dot(n,h),0.0), 120.0)*2.2 + pow(max(dot(n,h),0.0), 14.0)*0.14;
@@ -91,7 +89,7 @@ void main(){
     vec3 d = uLamp[i].xyz - vPos; float r2 = dot(d,d);
     float a = uLamp[i].w*2.3/(1.0 + r2*0.8) * smoothstep(81.0, 9.0, r2);
     a *= 0.35 + 0.65*max(dot(n, normalize(d)), 0.0);
-    lit += alb*vec3(1.0,0.70,0.36)*a*(1.0 + (1.0-rough)*1.5);
+    lit += alb*vec3(1.0,0.70,0.36)*a*(vMat > 5.5 ? 0.45 : 1.0)*(1.0 + (1.0-rough)*1.5);
   }
   lit += uSky*0.3*puddle;
   lit += em;

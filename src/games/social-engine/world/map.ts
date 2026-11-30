@@ -3,10 +3,15 @@
 // Axes: x grows to screen bottom-right, y to screen bottom-left. The camera sees the
 // +x and +y faces of every box, so shop fronts face the square and the sea is in front.
 
-export const W = 48;
+// East of the old slice a canal (x 45–47) runs down to the sea; two bridges cross it to
+// Değirmenaltı, the neighbourhood on the far bank: a street of evening trade, the police
+// station, a park and the mosque.
+export const W = 84;
+/** The canal between the two neighbourhoods. */
+export const CANAL: [number, number] = [45, 48];
 export const H = 36;
 
-export const T = { SEA: 0, COBBLE: 1, PLAZA: 2, QUAY: 3, PIER: 4, GRASS: 5, FLOOR: 6, SOLID: 7, ALLEY: 8 } as const;
+export const T = { SEA: 0, COBBLE: 1, PLAZA: 2, QUAY: 3, PIER: 4, GRASS: 5, FLOOR: 6, SOLID: 7, ALLEY: 8, BRIDGE: 9 } as const;
 
 export type Building = {
   id: string;
@@ -34,6 +39,15 @@ export const BUILDINGS: Building[] = [
   { id: "eczane", name: "Derman Eczanesi", x0: 2, y0: 9, x1: 8, y1: 13, floors: 3, res: [8, 11] },
   { id: "cay", name: "Karabatak Çay Ocağı", x0: 2, y0: 13, x1: 8, y1: 19, floors: 2, venue: true, res: [8, 13], door: { out: [8, 16], in: [7, 16] } },
   { id: "poyraz", name: "Poyraz Apartmanı", x0: 2, y0: 19, x1: 8, y1: 24, floors: 4, venue: true, res: [8, 21], door: { out: [8, 21], in: [7, 21] } },
+  // Değirmenaltı, across the canal
+  { id: "pavyon", name: "Yıldız Pavyon", x0: 51, y0: 3, x1: 57, y1: 9, floors: 2 },
+  { id: "kahve", name: "Değirmen Kıraathanesi", x0: 57, y0: 3, x1: 62, y1: 9, floors: 3, res: [58, 9] },
+  { id: "berber", name: "Berber Cemil", x0: 62, y0: 3, x1: 66, y1: 9, floors: 3, res: [63, 9] },
+  { id: "nalbur", name: "Değirmen Nalburiye", x0: 68, y0: 3, x1: 73, y1: 9, floors: 2 },
+  { id: "ruzgar", name: "Rüzgâr Apartmanı", x0: 73, y0: 3, x1: 78, y1: 9, floors: 5, res: [75, 9] },
+  { id: "tepe", name: "Tepe Apartmanı", x0: 78, y0: 3, x1: 83, y1: 9, floors: 4, res: [80, 9] },
+  { id: "karakol", name: "Daramcık Polis Merkezi", x0: 52, y0: 14, x1: 58, y1: 19, floors: 2 },
+  { id: "cami", name: "Değirmenaltı Camii", x0: 73, y0: 14, x1: 81, y1: 21, floors: 2 },
 ];
 
 export const VENUES = BUILDINGS.filter((b) => b.venue);
@@ -80,6 +94,17 @@ rect(42, 3, 45, 24, T.QUAY); // east quay
 rect(14, 3, 16, 9, T.ALLEY); // Keten Sokak
 rect(27, 8, 31, 9, T.COBBLE); // fishmonger's covered porch
 rect(23, 27, 27, 34, T.PIER); // Daramcık İskelesi
+// ---- Değirmenaltı ---------------------------------------------------------------------
+rect(48, 0, W, 27, T.SOLID);
+rect(45, 10, 48, 12, T.BRIDGE); // Çarşı Köprüsü carries the street over the canal
+rect(45, 25, 48, 26, T.BRIDGE); // a footbridge along the quay
+rect(48, 3, 51, 24, T.QUAY); // the canal's east bank
+rect(48, 24, W, 27, T.QUAY); // the quay carries on east
+rect(51, 9, W, 13, T.COBBLE); // Değirmen Caddesi
+rect(51, 13, W, 24, T.PLAZA); // Karakol Meydanı and the mosque court
+rect(60, 13, 71, 24, T.GRASS); // Değirmen Parkı
+rect(66, 3, 68, 9, T.ALLEY); // Tulumba Sokak
+for (const b of BUILDINGS) if (b.x0 >= 48 && !b.venue) rect(b.x0, b.y0, b.x1, b.y1, T.SOLID);
 VENUES.forEach((b, i) => {
   for (let y = b.y0; y < b.y1; y++)
     for (let x = b.x0; x < b.x1; x++) {
@@ -285,12 +310,39 @@ spot("w.kayik", "work", 43.5, 22.5, 1, 0, true);
 prop("booth", 26, 27);
 prop("atm", 30, 24);
 
+// ---- Değirmenaltı: street furniture, the park, the quay ------------------------------------
+[[54, 12], [61, 12], [70, 12], [79, 12]].forEach(([x, y], i) => prop("tree", x, y, i + 9));
+[[62, 15], [66, 14], [69, 17], [61, 20], [65, 22], [69, 21], [64, 18]].forEach(([x, y], i) => prop("tree", x, y, i + 14));
+bench("bp1", 63, 16, "y");
+bench("bp2", 67, 19, "y");
+bench("bp3", 62, 22, "x");
+bench("bp4", 68, 15, "x");
+bench("bk1", 55, 21, "y");
+bench("bk2", 76, 24, "y");
+bench("bk3", 52, 24, "y");
+bench("bk4", 66, 24, "y");
+prop("planter", 59, 13, 1);
+prop("planter", 71, 13, 2);
+prop("planter", 58, 20, 0);
+prop("planter", 82, 13, 0);
+prop("bikes", 59, 16);
+prop("atm", 58, 24);
+prop("cathouse", 71, 22);
+[[53, 26], [61, 26], [70, 26], [79, 26]].forEach(([x, y], i) => spot(`fish${i + 8}`, "fish", x + 0.5, y + 0.62, 0, 1));
+spot("meet4", "meet", 56.5, 22.5, 1, -1);
+spot("meet5", "meet", 72.5, 22.5, -1, -1);
+spot("meet6", "meet", 60.5, 11.5, 1, 1);
+
 /** Counters the player deals with instead of a person: where to stand to use each. */
 export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "atm", label: "ATM'yi kullan", x: 30.5, y: 25.35 },
   { id: "pasaj", label: "Sahaf Pasajı'na gir", x: 17.5, y: 9.5 },
   { id: "eczane", label: "Derman Eczanesi'ne gir", x: 8.5, y: 11.5 },
   { id: "keten", label: "Arka kapıyı çal", x: 15.5, y: 6.5 },
+  { id: "gece", label: "Yıldız Pavyon'a gir", x: 54.5, y: 9.5 },
+  { id: "karakol", label: "Polis Merkezi'ne gir", x: 55.5, y: 19.5 },
+  { id: "ibadet", label: "Camiye gir", x: 77.5, y: 21.5 },
+  { id: "atm", label: "ATM'yi kullan", x: 58.5, y: 25.35 },
 ];
 spot("w.iskele", "work", 26.4, 28.45, -1, 0);
 [[23, 29], [24, 29], [23, 30], [24, 30], [23, 31], [24, 31], [25, 30], [25, 32], [23, 32], [24, 32]].forEach(
@@ -301,16 +353,21 @@ spot("w.iskele", "work", 26.4, 28.45, -1, 0);
   [10, 12.85], [18, 12.85], [26, 12.85], [34, 12.85], [41.4, 12.85],
   [8.6, 24.25], [15, 24.25], [21.6, 24.25], [28.6, 24.25], [33.4, 24.25], [39.4, 24.25],
   [42.25, 7], [42.25, 17.5], [42.25, 22.6], [23.25, 30.4], [23.25, 33.5], [20.5, 19.6], [29.6, 16.6],
+  [52, 12.85], [58, 12.85], [66, 12.85], [74, 12.85], [82, 12.85], [50.6, 24.25], [57, 24.25], [64, 24.25], [72, 24.25], [80, 24.25],
+  [50.25, 6], [50.25, 17], [59.6, 18.5], [71.4, 18.5], [65.5, 20.4], [44.6, 9.6], [48.4, 12.4],
 ].forEach(([x, y]) => PROPS.push({ k: "lamp", x, y }));
 
 export const GANGWAY: [number, number] = [26.55, 31.5];
 export const STROLL: [number, number][] = [
   [10, 11], [20, 11], [30, 11], [40, 11], [43, 8], [43, 16], [43, 25], [35, 25], [25, 25], [15, 25],
   [5, 25], [16, 20], [27, 15], [34, 19], [20, 15], [38, 14], [24, 29], [15, 6],
+  [53, 11], [64, 11], [76, 11], [49, 18], [55, 22], [63, 19], [67, 17], [72, 23], [78, 25], [60, 25], [82, 11],
 ];
 export const ROUTES: Record<string, [number, number][]> = {
   sweep: [[9, 12], [17, 10], [26, 12], [35, 10], [41, 12], [36, 16], [27, 14], [20, 17], [22, 23], [31, 23], [40, 22], [15, 22]],
   patrol: [[9, 11], [25, 11], [41, 11], [43, 20], [40, 25], [25, 25], [24, 32], [10, 25], [9, 21], [20, 19], [30, 19]],
+  // the police beat: both banks, over one bridge and back over the other
+  devriye: [[56, 21], [54, 11], [46, 11], [30, 11], [12, 11], [20, 18], [33, 20], [40, 25], [46, 25], [56, 25], [70, 25], [80, 22], [78, 11], [64, 11], [65, 19]],
 };
 export const CAT_NAPS: [number, number][] = [
   [16.6, 14.3], [27.4, 10.2], [30.6, 10.4], [9.4, 19.4], [26.4, 19.3], [34.5, 26.2], [12.5, 23.4], [19.4, 10.6], [41.2, 9.6],
@@ -346,6 +403,14 @@ export function areaName(x: number, y: number): string {
   const t = tileAt(Math.floor(x), Math.floor(y));
   if (t === T.PIER) return "Daramcık İskelesi";
   if (t === T.ALLEY) return "Keten Sokak";
+  if (t === T.BRIDGE) return y < 20 ? "Çarşı Köprüsü" : "Rıhtım Köprüsü";
+  if (x >= 48) {
+    if (t === T.GRASS) return "Değirmen Parkı";
+    if (t === T.ALLEY) return "Tulumba Sokak";
+    if (t === T.COBBLE) return "Değirmen Caddesi";
+    if (t === T.QUAY) return y >= 24 ? "Değirmenaltı Rıhtımı" : "Kanal Boyu";
+    return x >= 71 ? "Cami Avlusu" : "Karakol Meydanı";
+  }
   if (t === T.QUAY) return "Rıhtım";
   if (t === T.COBBLE) return "Çarşı Sokağı";
   if (x >= 9 && x < 15.5 && y >= 13 && y < 22.5) return "Karabatak Çay Bahçesi";

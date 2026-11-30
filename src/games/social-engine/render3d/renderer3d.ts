@@ -20,6 +20,7 @@ import { PERSON, cat, ferry, gull, person, pigeon, ring } from "./actors.ts";
 
 const SHOP_HOURS: Record<string, [number, number]> = {
   balik: [hm(8), hm(18, 30)], sahaf: [hm(10), hm(19)], fener: [hm(9, 30), hm(18, 30)], eczane: [hm(9), hm(19)], poyraz: [hm(10), hm(20)],
+  kahve: [hm(7, 30), hm(23, 59)], berber: [hm(9), hm(19, 30)], nalbur: [hm(8, 30), hm(19)], karakol: [0, hm(23, 59)], pavyon: [hm(20, 30), hm(23, 59)],
 };
 const TILE_PX = HW * Math.SQRT2; // screen pixels per tile along the screen's horizontal axis, at zoom 1
 const mix3 = (a: number[], b: number[], t: number): number[] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -282,7 +283,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
 
     // ---- the scene ---------------------------------------------------------------------------
     const evening = tm >= hm(17, 30) || tm < hm(0, 30) ? 1 : tm < hm(2) ? 0.45 : 0.2;
-    const items: Item[] = [city.ground, city.street, city.signed, city.rooms];
+    const items: Item[] = [city.ground, city.street, city.signed, city.landmarks, city.rooms];
     for (const k of city.blocks) {
       const venue = cut[k.b.id] ?? 0,
         al = (1 - venue) * (1 - 0.86 * (ghost[k.b.id] ?? 0));
