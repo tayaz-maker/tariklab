@@ -16,7 +16,7 @@ import { CRIES, type Frame, type View } from "../render/renderer.ts";
 import { Geo, MAT, PX_H } from "./geo.ts";
 import { createEngine, lookAt, mul, norm, ortho, cross, type Item, type Scene } from "./gl.ts";
 import { BZ, SEA_H, buildCity, groundH, type City } from "./city.ts";
-import { PERSON, cat, ferry, gull, person, pigeon, ring } from "./actors.ts";
+import { PERSON, cat, ferry, gull, person, pigeon, ring, trawler } from "./actors.ts";
 
 const SHOP_HOURS: Record<string, [number, number]> = {
   balik: [hm(8), hm(18, 30)], sahaf: [hm(10), hm(19)], fener: [hm(9, 30), hm(18, 30)], eczane: [hm(9), hm(19)], poyraz: [hm(10), hm(20)],
@@ -263,6 +263,14 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
           u = fly ? (k - 0.9) / 0.1 : 0;
         pigeon(g, px0 + (px1 - px0) * u, py0 + (py1 - py0) * u, fly ? Math.sin(u * Math.PI) * 0.7 : 0, fly ? Math.atan2(py1 - py0, px1 - px0) : hash(i, slot, 3) * 6.28 + Math.sin(t / 1300 + i) * 0.5, fly, t, i);
       }
+    // a fishing boat works its way along the strait, out beyond the ferry's berth
+    {
+      const lap = 150000,
+        k = (t / lap) % 2,
+        dir = k < 1 ? 1 : -1,
+        bx = dir > 0 ? -14 + k * (W + 28) : W + 14 - (k - 1) * (W + 28);
+      if (inView(bx, 35.2, 160)) trawler(g, bx, 35.2, dir, t, dark);
+    }
     // the fountain plays: four arcs of water from the plinth into the basin, and rings where they land
     if (inView(25, 18, 80)) {
       const wet: [number, number, number] = dark > 0.5 ? [0.5, 0.6, 0.72] : [0.86, 0.94, 0.97];

@@ -255,7 +255,7 @@ export function ferry(g: Geo, bx: number, by: number, t: number, moving: boolean
   };
   if (moving) {
     // churned water astern and a curl of foam off the hull: flecks that come and go
-    const foam = C("#e6f2f0");
+    const foam = C("#b9d8de");
     for (let i = 0; i < 70; i++) {
       const u = (i * 0.618034 + t / 2600) % 1,
         side = ((i * 7) % 11) / 10 - 0.5,
@@ -340,6 +340,53 @@ export function ferry(g: Geo, bx: number, by: number, t: number, moving: boolean
   }
   // fenders along the side
   for (const x of [1.2, 4.2, 7.2, 10.2]) g.orb(x, 3.05, 0.42, 0.11, 0.06, 0.14, C("#2a2a2c"), 8, 5);
+  g.place(0, 0, 0);
+}
+
+/** A fishing boat working its way along the strait: wooden hull, a wheelhouse, a mast with a riding light, nets aft. */
+export function trawler(g: Geo, x: number, y: number, dir: number, t: number, night: number): void {
+  const bob = Math.sin(t / 800 + x) * 0.03,
+    hull = C("#2f6f8a"),
+    white = C("#f2efe6"),
+    wood = C("#8a6b48"),
+    red = C("#b3261e");
+  g.mat = MAT.plain;
+  // foam where she has been
+  const foam = C("#b9d8de");
+  for (let i = 0; i < 28; i++) {
+    const u = (i * 0.618034 + t / 2200) % 1,
+      side = ((i * 7) % 11) / 10 - 0.5,
+      wx = x - dir * (1.6 + u * 6),
+      wy = y + side * (0.5 + u * 2.2),
+      r = 0.07 * (1 - u * 0.8);
+    g.quad([wx - r * 2, wy - r, SEA_H + 0.012], [wx + r * 2, wy - r, SEA_H + 0.012], [wx + r * 2, wy + r, SEA_H + 0.012], [wx - r * 2, wy + r, SEA_H + 0.012], foam);
+  }
+  g.place(x, y, SEA_H + bob, dir > 0 ? 0 : Math.PI, 1);
+  const pts: [number, number][] = [[-1.5, -0.42], [0.9, -0.5], [1.7, -0.25], [2.0, 0], [1.7, 0.25], [0.9, 0.5], [-1.5, 0.42], [-1.65, 0]];
+  for (let i = 0; i < pts.length; i++) {
+    const k = (i + 1) % pts.length;
+    g.quad([pts[k][0] * 0.9, pts[k][1] * 0.8, -0.2], [pts[i][0] * 0.9, pts[i][1] * 0.8, -0.2], [pts[i][0], pts[i][1], 0.36], [pts[k][0], pts[k][1], 0.36], hull);
+    g.quad([pts[k][0], pts[k][1], 0.36], [pts[i][0], pts[i][1], 0.36], [pts[i][0], pts[i][1], 0.44], [pts[k][0], pts[k][1], 0.44], white);
+  }
+  for (let i = 1; i < pts.length - 1; i++) g.tri([pts[0][0], pts[0][1], 0.3], [pts[i + 1][0], pts[i + 1][1], 0.3], [pts[i][0], pts[i][1], 0.3], wood);
+  g.box(-0.1, -0.3, 0.3, 0.75, 0.3, 0.95, white);
+  g.box(-0.16, -0.34, 0.95, 0.81, 0.34, 1.0, red);
+  g.mat = MAT.glow;
+  g.glow = 1.4;
+  g.on = 0;
+  g.box(0.752, -0.24, 0.6, 0.756, 0.24, 0.86, C("#ffd89a"));
+  g.box(0.0, 0.302, 0.6, 0.6, 0.306, 0.86, C("#ffd89a"));
+  g.box(0.0, -0.306, 0.6, 0.6, -0.302, 0.86, C("#ffd89a"));
+  g.on = 1;
+  g.orb(-0.25, 0, 1.92, 0.035, 0.035, 0.035, night > 0.3 ? C("#fff2c0") : C("#d8d8d0"), 5, 3);
+  g.on = 0;
+  g.glow = 0;
+  g.mat = MAT.plain;
+  g.tube([-0.25, 0, 0.3], [-0.25, 0, 1.9], 0.025, 0.018, wood, 5, false);
+  g.tube([-0.25, 0, 1.5], [-1.3, 0, 0.75], 0.016, 0.012, wood, 4, false);
+  // nets heaped aft, a couple of floats
+  g.orb(-1.0, 0, 0.36, 0.34, 0.3, 0.14, C("#3d6b4f"), 8, 4);
+  for (const q of [-1, 1]) g.orb(-0.85, q * 0.18, 0.47, 0.05, 0.05, 0.05, C("#e0563f"), 5, 3);
   g.place(0, 0, 0);
 }
 
