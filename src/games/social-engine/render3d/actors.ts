@@ -162,11 +162,11 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   g.place(0, 0, 0);
 }
 
-export function cat(g: Geo, x: number, y: number, coat: number, fx: number, fy: number, act: string, moving: boolean, t: number): void {
+export function cat(g: Geo, x: number, y: number, h: number, coat: number, fx: number, fy: number, act: string, moving: boolean, t: number): void {
   const col = C(COATS[coat]),
     dk = C(shade(COATS[coat], -0.3));
   g.mat = MAT.plain;
-  g.place(x, y, 0, Math.atan2(fy, fx || 0.001), 1);
+  g.place(x, y, h, Math.atan2(fy, fx || 0.001), 1);
   if (act === "nap" && !moving) {
     B(g, 0, 0, 0.07, 0.17, 0.08, col, 8, 4);
     B(g, 0.13, 0.05, 0.08, 0.07, 0.06, col, 7, 4);

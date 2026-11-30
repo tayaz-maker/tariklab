@@ -19,6 +19,15 @@ export const BZ = 1.6 / PX_H;
 /** Street furniture keeps close to its drawn size. */
 export const PZ = 1.1 / PX_H;
 export const SEA_H = -0.42;
+/** The carriageway of Çarşı Sokağı lies a kerb's height below the pavements on either side. */
+export const ROAD_DROP = 0.075;
+const isRoad = (x: number, y: number): boolean => (y === 10 || y === 11) && tileAt(x, y) === T.COBBLE;
+/** Height of the ground under a point: feet step down off the kerb over a hand's width. */
+export function groundH(x: number, y: number): number {
+  if (!isRoad(Math.floor(x), Math.floor(y))) return 0;
+  const edge = Math.min(y - 10, 12 - y, isRoad(Math.floor(x) - 1, Math.floor(y)) ? 9 : x - Math.floor(x), isRoad(Math.floor(x) + 1, Math.floor(y)) ? 9 : Math.floor(x) + 1 - x);
+  return -ROAD_DROP * Math.min(1, edge / 0.12);
+}
 const GROUND_PX = 64;
 const C = (s: string): V3 => colour(s) ?? [1, 0, 1];
 
@@ -329,7 +338,8 @@ export function buildCity(E: Engine): City {
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       if (tileAt(x, y) === T.SEA) continue;
-      g.quad([x, y + 1, 0], [x + 1, y + 1, 0], [x + 1, y, 0], [x, y, 0], white, [x / W, (y + 1) / H, (x + 1) / W, y / H]);
+      const h = isRoad(x, y) ? -ROAD_DROP : 0;
+      g.quad([x, y + 1, h], [x + 1, y + 1, h], [x + 1, y, h], [x, y, h], white, [x / W, (y + 1) / H, (x + 1) / W, y / H]);
     }
   const groundCount = g.n - groundFirst;
 
@@ -354,6 +364,22 @@ export function buildCity(E: Engine): City {
   g.quad([far, 27, SEA_H - 0.5], [0, 27, SEA_H - 0.5], [0, 27, 0], [far, 27, 0], C(PAL.quayWall));
   g.quad([45, 3, SEA_H - 0.5], [45, far, SEA_H - 0.5], [45, far, 0], [45, 3, 0], C(PAL.quayWall));
 
+  // kerbstones: a pale granite face wherever the pavement meets the carriageway
+  const kerb = C("#b9b3a6"),
+    lip = C("#d2ccbf");
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      if (!isRoad(x, y)) continue;
+      const side = (ax: number, ay: number, bx: number, by: number, nx: number, ny: number) => {
+        g.quad([ax, ay, -ROAD_DROP], [bx, by, -ROAD_DROP], [bx, by, 0], [ax, ay, 0], kerb);
+        // the top of the stone, a finger wide, set into the pavement
+        g.quad([ax, ay, 0.002], [bx, by, 0.002], [bx - nx * 0.09, by - ny * 0.09, 0.002], [ax - nx * 0.09, ay - ny * 0.09, 0.002], lip);
+      };
+      if (!isRoad(x, y - 1) && tileAt(x, y - 1) !== T.SEA) side(x + 1, y, x, y, 0, 1);
+      if (!isRoad(x, y + 1) && tileAt(x, y + 1) !== T.SEA) side(x, y + 1, x + 1, y + 1, 0, -1);
+      if (!isRoad(x - 1, y) && tileAt(x - 1, y) !== T.SEA) side(x, y, x, y + 1, 1, 0);
+      if (!isRoad(x + 1, y) && tileAt(x + 1, y) !== T.SEA) side(x + 1, y + 1, x + 1, y, -1, 0);
+    }
   const street = sinkFor(g, PZ);
   let statueDone = false;
   const signed: typeof PROPS = [];

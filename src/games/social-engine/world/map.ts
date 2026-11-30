@@ -29,14 +29,21 @@ export const BUILDINGS: Building[] = [
   { id: "bakkal", name: "Çarşı Bakkalı", x0: 21, y0: 3, x1: 27, y1: 9, floors: 3, venue: true, res: [21, 9], door: { out: [24, 9], in: [24, 8] } },
   { id: "balik", name: "Kaptan'ın Balıkçısı", x0: 27, y0: 3, x1: 31, y1: 8, floors: 1 },
   { id: "lokanta", name: "Rıhtım Lokantası", x0: 31, y0: 3, x1: 38, y1: 9, floors: 2, venue: true, res: [31, 9], door: { out: [34, 9], in: [34, 8] } },
-  { id: "fener", name: "Fener Apartmanı", x0: 38, y0: 3, x1: 42, y1: 9, floors: 4, res: [40, 9] },
+  { id: "fener", name: "Fener Apartmanı", x0: 38, y0: 3, x1: 42, y1: 9, floors: 4, venue: true, res: [40, 9], door: { out: [40, 9], in: [40, 8] } },
   { id: "kose", name: "Köşe Han", x0: 2, y0: 3, x1: 8, y1: 9, floors: 4 },
   { id: "eczane", name: "Derman Eczanesi", x0: 2, y0: 9, x1: 8, y1: 13, floors: 3, res: [8, 11] },
   { id: "cay", name: "Karabatak Çay Ocağı", x0: 2, y0: 13, x1: 8, y1: 19, floors: 2, venue: true, res: [8, 13], door: { out: [8, 16], in: [7, 16] } },
-  { id: "poyraz", name: "Poyraz Apartmanı", x0: 2, y0: 19, x1: 8, y1: 24, floors: 4, res: [8, 21] },
+  { id: "poyraz", name: "Poyraz Apartmanı", x0: 2, y0: 19, x1: 8, y1: 24, floors: 4, venue: true, res: [8, 21], door: { out: [8, 21], in: [7, 21] } },
 ];
 
 export const VENUES = BUILDINGS.filter((b) => b.venue);
+/** Buildings with a flat the player can live in: the cheap ones in Martı, a sea view in Fener, a garden flat in Poyraz. */
+export const HOMES = ["marti", "fener", "poyraz"];
+export const isHome = (id: string): boolean => HOMES.includes(id);
+/** Which building a home of this size is in. */
+export const homeOfTier = (tier: number): string => (tier >= 3 ? "poyraz" : tier === 2 ? "fener" : "marti");
+/** The bed and the chair of the flat in a building. */
+export const homeSpots = (id: string): { bed: string; seat: string } => (id === "marti" ? { bed: "home.bed", seat: "home.seat" } : { bed: `${id}.bed`, seat: `${id}.seat` });
 export const buildingById = (id: string): Building => BUILDINGS.find((b) => b.id === id)!;
 
 export type Prop = { k: string; x: number; y: number; a?: number };
@@ -195,6 +202,33 @@ spot("home.seat", "home", 12.5, 7.5, 0, -1, true);
 spot("home.bed", "bed", 8.9, 3.55, 0, 1, true);
 prop("rug", 10, 6);
 
+// A sea-view flat in Fener Apartmanı
+prop("bed", 38, 3);
+prop("bed", 39, 3, 1);
+prop("wardrobe", 41, 3);
+prop("stove", 41, 5);
+prop("sofa", 38, 6);
+prop("sofa", 38, 7, 1);
+prop("table", 41, 7);
+prop("stool", 41, 8);
+spot("fener.seat", "home", 41.5, 8.5, 0, -1, true);
+spot("fener.bed", "bed", 38.9, 3.55, 0, 1, true);
+
+// A garden flat in Poyraz Apartmanı
+prop("bed", 2, 19);
+prop("bed", 3, 19, 1);
+prop("wardrobe", 5, 19);
+prop("stove", 6, 19);
+prop("fridge", 7, 19);
+prop("sofa", 2, 22);
+prop("sofa", 2, 23, 1);
+prop("table", 5, 22);
+prop("stool", 5, 23);
+prop("planter", 7, 23, 1);
+spot("poyraz.seat", "home", 5.5, 23.5, 0, -1, true);
+spot("poyraz.bed", "bed", 2.9, 19.55, 0, 1, true);
+prop("rug", 3, 21);
+
 // Street furniture on Çarşı Sokağı
 prop("books", 19, 9, 0);
 prop("books", 20, 9, 1);
@@ -308,7 +342,7 @@ export function venueAt(x: number, y: number): Building | null {
 
 export function areaName(x: number, y: number): string {
   const v = venueAt(x, y);
-  if (v) return v.id === "marti" ? "Evin · Martı Apartmanı" : v.name;
+  if (v) return v.name;
   const t = tileAt(Math.floor(x), Math.floor(y));
   if (t === T.PIER) return "Daramcık İskelesi";
   if (t === T.ALLEY) return "Keten Sokak";
@@ -329,4 +363,4 @@ export const OPEN_HOURS: Record<string, [number, number]> = {
   bakkal: [7 * 60 + 30, 23 * 60],
   lokanta: [10 * 60 + 30, 22 * 60 + 30],
 };
-export const isOpenAt = (id: string, tod: number): boolean => tod >= OPEN_HOURS[id][0] && tod < OPEN_HOURS[id][1];
+export const isOpenAt = (id: string, tod: number): boolean => !!OPEN_HOURS[id] && tod >= OPEN_HOURS[id][0] && tod < OPEN_HOURS[id][1];

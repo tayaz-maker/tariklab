@@ -138,3 +138,15 @@ hava (açık, bulutlu, yağmur) ve vapur tarifesi saate bağlıdır.
 ## Sonraki aşamalarda gelecekler
 Kişilik ve hafıza, dedikodu, karakterler arası olaylar (2); düzenli işler, vardiya, araçlar ve
 Daramcık'ın tamamı (3); hırsızlık, tanık, ihbar, polis, çeteler (4); cila ve 1.0 (5).
+
+## Evler haritada (30 Kasım 2026)
+
+Taşınmak artık soyut değil. Mahallede içine girilen üç ev var: ucuz daireler Martı Apartmanı'nda
+(bodrum stüdyo, giriş kat 1+1, satılık 1+1), deniz gören 2+1 Fener Apartmanı'nda, bahçeli 3+1
+Poyraz Apartmanı'nda. Emlakçıda yeni bir ev tuttuğunda ya da kendi dairene taşındığında anahtar
+değişir: yeni evin kapısı açılır, eskisi kilitlenir, yatağın yeni evdedir. Başkasının dairesine
+girmeye kalkarsan kapı açılmaz ve oyun nedenini söyler.
+
+3B görünümde Çarşı Sokağı'nın taşıt yolu kaldırımdan bir bordür aşağıdadır; insanlar ve kediler
+inip çıkarken bu farkı adımlar.
+

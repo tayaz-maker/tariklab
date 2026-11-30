@@ -5,7 +5,7 @@ import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
 import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
 import { bodyLine } from "../sim/vice.ts";
 import { netWorth } from "../sim/finance.ts";
-import { BUILDINGS, PROPS, T, W, H, areaName, isOpen, tileAt, venueAt } from "../world/map.ts";
+import { BUILDINGS, PROPS, T, W, H, areaName, homeOfTier, isOpen, tileAt, venueAt } from "../world/map.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/ferry.ts";
@@ -210,7 +210,8 @@ function marksOf(w: World): Record<string, string> {
 function hud(w: World, now: number): void {
   const m = minuteOf(w),
     p = w.player,
-    area = areaName(p.x, p.y);
+    inside = venueAt(p.x, p.y),
+    area = (inside && inside.id === homeOfTier(p.home.tier) ? "Evin · " : "") + areaName(p.x, p.y);
   $("clock").textContent = clockText(m);
   $("date").textContent = `${dateText(m)} · ${DAY_NAMES[dowOf(m)]}`;
   const raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to;

@@ -1,7 +1,7 @@
 import type { Npc, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { TPM, hm, minuteOf, todOf, dayOf } from "../core/time.ts";
-import { BUILDINGS, PROPS, SPOTS, VENUES, type Building, type Prop, T, W, H, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt } from "../world/map.ts";
+import { BUILDINGS, PROPS, SPOTS, VENUES, type Building, type Prop, T, W, H, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { AMBIENT } from "../world/lines.ts";
 import { ferryAt } from "../sim/ferry.ts";
 import type { Target } from "../sim/player.ts";
@@ -274,7 +274,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         glows.push([gx, gy, backdrop ? 15 : 24, k]);
       };
       const res = s.wins.filter((q) => !q.shop);
-      const athome = b.id === "marti" && pv === b ? 0 : (home[b.id] ?? 0);
+      const athome = isHome(b.id) && pv === b ? 0 : (home[b.id] ?? 0);
       const want = backdrop ? Math.round(res.length * evening * 1.4) : Math.min(res.length, athome * 2 + Math.round(res.length * evening * 0.5));
       const seed = hashStr(b.id) + today;
       const ranked = res.map((q) => [hash(seed, q.k), q] as const).sort((p, q) => p[0] - q[0]);
@@ -504,7 +504,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const a = b.venue ? cut[b.id] : 0;
       if (a > 0.01) bx(b.x0, b.y0, b.x1, b.y1, 60, true, alphaDraw(a, () => {
         drawInterior(c, b);
-        if (b.id === "marti") drawRug(c, 10, 6);
+        for (const r of PROPS) if (r.k === "rug" && venueAt(r.x, r.y) === b) drawRug(c, r.x, r.y);
       }));
       const g = ghost[b.id] ?? 0;
       if (g > 0.01)
@@ -725,7 +725,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const talk = n ? w.convo?.npc === id || w.chats.some((ch) => ch.a === id || ch.b === id) : !!w.convo;
       const umbrella = raining && !isSheltered(ix, iy) && !sit;
       const moving = n ? n.pi < n.path.length && w.convo?.npc !== id : pl.moving;
-      const bed = SPOTS["home.bed"];
+      const bed = SPOTS[homeSpots(homeOfTier(pl.home.tier)).bed];
       const [dxp, dyp] = lie ? [bed.x, bed.y] : [ix, iy];
       const mark = f.marks?.[id];
       pt(dxp, dyp, 64, 22, alphaDraw(a, () => {
@@ -1013,7 +1013,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         c.globalAlpha = 1;
       }
     if (f.showPlayer && w.player.sleepUntil) {
-      const b = SPOTS["home.bed"];
+      const b = SPOTS[homeSpots(homeOfTier(w.player.home.tier)).bed];
       for (let i = 0; i < 3; i++) {
         const k = ((t / 2400 + i / 3) % 1 + 1) % 1;
         c.globalAlpha = 1 - k;

@@ -755,12 +755,16 @@ export const FLOORS: Record<string, [string, string]> = {
   bakkal: ["#cfcabb", "#bdb7a6"],
   lokanta: ["#d9b08a", "#f0e2c4"],
   marti: ["#b98a5a", "#a97b4d"],
+  fener: ["#c9a877", "#b99666"],
+  poyraz: ["#a8825c", "#98724e"],
 };
 export const WALLS: Record<string, [string, string]> = {
   cay: ["#e8d6ae", "#7a4a34"],
   bakkal: ["#eee6d2", "#8fa98f"],
   lokanta: ["#f2efe6", "#3d7393"],
   marti: ["#d9cdb6", "#b8a98c"],
+  fener: ["#dfe6ea", "#8fb0c4"],
+  poyraz: ["#e6dcc0", "#8fa98f"],
 };
 
 export function drawInterior(c: Ctx, b: Building): void {
