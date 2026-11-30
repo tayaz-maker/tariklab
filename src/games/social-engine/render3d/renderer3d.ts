@@ -125,14 +125,14 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       const az = (-25 + 140 * sunP) * (Math.PI / 180),
         el = (16 + 44 * Math.sin(Math.PI * sunP)) * (Math.PI / 180);
       sunDir = norm([Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)]);
-      sunCol = mix3([1.12, 1.02, 0.86], [1.7, 0.92, 0.44], clamp01(warm * 1.1)).map((v) => v * up * weatherK);
+      sunCol = mix3([1.3, 1.17, 0.95], [1.7, 0.92, 0.44], clamp01(warm * 1.1)).map((v) => v * up * weatherK);
     } else {
       sunDir = norm([0.45, 0.72, 0.35]);
       sunCol = [0.07, 0.1, 0.2].map((v) => v * dark * (raining ? 0.4 : 1));
     }
     const dayK = 1 - dark;
-    const ground = mix3([0.02, 0.025, 0.055], [0.26, 0.23, 0.2], dayK);
-    let sky = mix3([0.04, 0.055, 0.13], [0.34, 0.43, 0.6], dayK),
+    const ground = mix3([0.02, 0.025, 0.055], [0.3, 0.255, 0.2], dayK);
+    let sky = mix3([0.04, 0.055, 0.13], [0.35, 0.43, 0.57], dayK),
       fog = mix3([0.035, 0.05, 0.11], [0.7, 0.79, 0.87], dayK);
     if (cloudy) {
       sky = sky.map((v) => v * (raining ? 1.45 : 1.15));
