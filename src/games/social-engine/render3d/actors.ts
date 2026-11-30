@@ -343,6 +343,73 @@ export function ferry(g: Geo, bx: number, by: number, t: number, moving: boolean
   g.place(0, 0, 0);
 }
 
+/** The street's old tram: a single red-and-cream car on four wheels, a trolley pole, a lamp at each end. Runs along x. */
+export function tram(g: Geo, x: number, y: number, h: number, dir: number, t: number, night: number, moving: boolean): void {
+  const red = C("#a5322b"),
+    redD = C("#7f241f"),
+    cream = C("#efe6cf"),
+    roof = C("#5c6166"),
+    iron = C("#26282b"),
+    wood = C("#8a6b48"),
+    brass = C("#c9a44a"),
+    sway = moving ? Math.sin(t / 210) * 0.006 : 0;
+  g.mat = MAT.plain;
+  g.place(x, y, h + sway, dir > 0 ? 0 : Math.PI, 1);
+  const L = 1.75,
+    Wd = 0.5;
+  // running gear: a truck with four spoked wheels, guards at both ends
+  g.box(-1.1, -0.36, 0.12, 1.1, 0.36, 0.26, iron);
+  for (const wx of [-0.72, 0.72])
+    for (const wy of [-0.43, 0.43]) {
+      g.tube([wx, wy - 0.03, 0.17], [wx, wy + 0.03, 0.17], 0.17, 0.17, iron, 12, true);
+      g.tube([wx, wy - 0.04, 0.17], [wx, wy + 0.04, 0.17], 0.05, 0.05, brass, 6, true);
+    }
+  for (const e of [-1, 1]) g.box(e * (L + 0.12) - 0.04, -0.4, 0.1, e * (L + 0.12) + 0.04, 0.4, 0.2, iron);
+  // the body: a red skirt, a cream waist, a row of windows, a roof with a raised lantern
+  g.box(-L, -Wd, 0.26, L, Wd, 0.34, redD);
+  g.box(-L, -Wd, 0.34, L, Wd, 0.86, red);
+  g.box(-L - 0.005, -Wd - 0.005, 0.84, L + 0.005, Wd + 0.005, 0.9, brass);
+  g.box(-L, -Wd, 0.9, L, Wd, 1.02, cream);
+  // window posts and the glass between them
+  const bays = 7;
+  for (let i = 0; i <= bays; i++) {
+    const px = -L + 0.3 + ((2 * L - 0.6) * i) / bays;
+    for (const sgn of [-1, 1]) g.box(px - 0.03, sgn * Wd - 0.03, 1.02, px + 0.03, sgn * Wd + 0.03, 1.62, cream);
+  }
+  for (const e of [-1, 1]) for (const sgn of [-1, 1]) g.box(e * L - 0.04, sgn * Wd - 0.04, 1.02, e * L + 0.04, sgn * Wd + 0.04, 1.62, cream);
+  g.mat = MAT.glow;
+  g.glow = 0.75;
+  g.on = 0;
+  // dark glass by day, a lit saloon after dusk
+  const glass = night > 0.35 ? C("#ffd9a0") : C("#3f5a6c");
+  for (const sgn of [-1, 1]) g.box(-L + 0.3, sgn * Wd - 0.008, 1.04, L - 0.3, sgn * Wd + 0.008, 1.6, glass);
+  for (const e of [-1, 1]) g.box(e * L - 0.008, -Wd + 0.06, 1.04, e * L + 0.008, Wd - 0.06, 1.6, glass);
+  g.on = 0;
+  g.glow = 0;
+  g.mat = MAT.plain;
+  g.box(-L - 0.02, -Wd - 0.02, 1.62, L + 0.02, Wd + 0.02, 1.7, cream);
+  g.box(-L - 0.08, -Wd - 0.06, 1.7, L + 0.08, Wd + 0.06, 1.76, roof);
+  g.box(-L + 0.35, -Wd + 0.16, 1.76, L - 0.35, Wd - 0.16, 1.9, cream);
+  g.box(-L + 0.3, -Wd + 0.12, 1.9, L - 0.3, Wd - 0.12, 1.95, roof);
+  // the trolley pole trails behind, up to where the wire would be
+  g.tube([0.2, 0, 1.95], [-1.5, 0, 2.75], 0.018, 0.012, iron, 5, false);
+  g.orb(-1.5, 0, 2.75, 0.03, 0.03, 0.03, brass, 5, 3);
+  // a lamp and a number board at each end; the leading lamp is lit
+  for (const e of [-1, 1]) {
+    g.box(e * L - 0.01, -0.22, 1.72, e * L + 0.03 * e + 0.01 * e, 0.22, 1.86, iron);
+    g.mat = MAT.glow;
+    g.glow = e > 0 ? 2.4 : 0.5;
+    g.on = e > 0 ? 0 : 0;
+    g.orb(e * (L + 0.03), 0, 0.62, 0.06, 0.06, 0.06, e > 0 ? C("#fff0c0") : C("#c0392b"), 6, 4);
+    g.glow = 0;
+    g.mat = MAT.plain;
+    // the driver's platform: a dash and a brass handle
+    g.box(e * (L - 0.22), -0.3, 0.9, e * (L - 0.12), 0.3, 1.08, wood);
+    g.tube([e * (L - 0.17), 0.12, 1.08], [e * (L - 0.17), 0.12, 1.2], 0.012, 0.012, brass, 4, false);
+  }
+  g.place(0, 0, 0);
+}
+
 /** A fishing boat working its way along the strait: wooden hull, a wheelhouse, a mast with a riding light, nets aft. */
 export function trawler(g: Geo, x: number, y: number, dir: number, t: number, night: number): void {
   const bob = Math.sin(t / 800 + x) * 0.03,

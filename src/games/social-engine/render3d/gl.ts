@@ -43,7 +43,7 @@ void main(){
     float fall = pow(max(0.0, 1.0 - length(vUv)), 2.2);
     o = vec4(vCol*fall*uNight*uLit, 0.0); return;
   }
-  vec3 alb = vCol; vec3 em = vec3(0.0); float spec = 0.0; float rough = 1.0; float puddle = 0.0;
+  vec3 alb = vCol; vec3 em = vec3(0.0); float spec = 0.0; float rough = 1.0; float puddle = 0.0; float lit0 = 0.0;
   if (vMat > 3.5 && vMat < 5.5) {
     vec4 t = texture(uTex, vUv); alb = t.rgb;
     if (vMat > 4.5) {
@@ -98,7 +98,7 @@ void main(){
         alb *= 1.0 + (0.5 - 0.5*bev)*0.05*fade*(1.0 - joint);
         // worn and stained here and there
         alb *= 0.93 + 0.1*vnoise(vPos.xz*0.8 + 5.0) + 0.04*vnoise(vPos.xz*4.0);
-        if (setts && (kind < 1.5 || kind > 8.5) && vPos.x > 8.0) {
+        if ((kind < 1.5 || kind > 8.5 || (kind > 2.5 && kind < 3.5 && vPos.x > 42.0 && vPos.x < 51.0)) && vPos.x > 8.0) {
           // the old tram line still runs down the street: two steel rails let into the setts
           float rz = min(abs(vPos.z - 10.55), abs(vPos.z - 11.45));
           float steel = smoothstep(0.035 + aa, 0.02, rz), groove = smoothstep(0.075 + aa, 0.05, rz)*(1.0 - steel);
@@ -122,9 +122,21 @@ void main(){
       }
       float pool = smoothstep(0.3, 0.62, sin(vPos.x*1.3 + sin(vPos.z*0.7)*1.4)*sin(vPos.z*1.1 + sin(vPos.x*0.9)*1.4))*uWet;
       alb *= 1.0 - 0.28*uWet - 0.2*pool; rough = 1.0 - 0.6*uWet - 0.35*pool; puddle = pool;
+      // rain rings: every drop that lands spreads a circle and is gone
+      float ring = 0.0; vec2 rdir = vec2(0.0);
+      if (uWet > 0.01) {
+        for (int k = 0; k < 2; k++) {
+          vec2 rp = vPos.xz*(k == 0 ? 2.3 : 3.7) + float(k)*17.0, rc = floor(rp);
+          float ph = fract(uTime*(0.9 + 0.3*hash(rc + 3.0)) + hash(rc));
+          vec2 rv = rp - rc - 0.25 - 0.5*vec2(hash(rc + floor(uTime*0.9 + hash(rc)) + 1.0), hash(rc + floor(uTime*0.9 + hash(rc)) + 2.0));
+          float rr = length(rv), w = smoothstep(0.035, 0.0, abs(rr - ph*0.3))*(1.0 - ph);
+          ring += w; rdir += normalize(rv + 1e-4)*w;
+        }
+        lit0 += ring*0.12*uWet;
+      }
       if (uReflK > 0.5 && uWet > 0.01) {
         // wet stone mirrors the street: faintly everywhere, clearly in the puddles
-        vec2 suv = gl_FragCoord.xy/uScreen + (vnoise(vPos.xz*9.0) - 0.5)*0.006*(1.0 - pool);
+        vec2 suv = gl_FragCoord.xy/uScreen + (vnoise(vPos.xz*9.0) - 0.5)*0.006*(1.0 - pool) + rdir*0.006;
         em += texture(uRefl, suv).rgb*(0.16*uWet + 0.42*pool);
       }
     }
@@ -194,7 +206,7 @@ void main(){
     // lamps stand doubled in the water, drawn out along the swell
     if (vMat > 1.5 && vMat < 2.5) { vec3 hl = normalize(normalize(d) - uCamDir); lit += vec3(1.0,0.74,0.42)*pow(max(dot(n, hl), 0.0), 420.0)*uLamp[i].w*smoothstep(110.0, 12.0, r2)*0.55; }
   }
-  lit += uSky*0.3*puddle;
+  lit += uSky*0.3*puddle + (uSky + vec3(0.25))*lit0;
   lit += em;
   float far = dot(vPos - uFocus, uCamDir);
   lit = mix(lit, uFog, smoothstep(14.0, 52.0, far)*0.62);

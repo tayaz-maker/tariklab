@@ -581,6 +581,26 @@ export function buildCity(E: Engine): City {
     }
   }
   decor(g, lamps);
+  // the tram's overhead wire, slung from bracket arms on the north side of the street, and a sign at every stop
+  {
+    const iron = C("#24403a"),
+      wire = C("#1c1d1f");
+    g.mat = MAT.plain;
+    g.tube([8.2, 11, 2.79], [W - 0.2, 11, 2.79], 0.008, 0.008, wire, 4, false);
+    for (const px of [10, 18.5, 26, 34, 41, 53, 61, 69, 77]) {
+      if (px >= W - 1) continue;
+      g.lathe(px, 9.1, [[0, 0.07], [0.08, 0.05], [0.3, 0.035], [3.05, 0.026], [3.1, 0.04]], iron, 8);
+      g.tube([px, 9.1, 2.98], [px, 11.05, 2.98], 0.014, 0.012, iron, 5, false);
+      g.tube([px, 9.1, 2.6], [px, 10.2, 2.98], 0.01, 0.01, iron, 4, false);
+      g.tube([px, 11, 2.98], [px, 11, 2.79], 0.008, 0.008, wire, 4, false);
+    }
+    for (const sx of [10.5, 24.5, 39.5, 60.5, W - 2.5]) {
+      g.lathe(sx + 1.2, 9.12, [[0, 0.05], [0.06, 0.035], [1.85, 0.022]], iron, 7);
+      g.box(sx + 1.2 - 0.17, 9.1, 1.6, sx + 1.2 + 0.17, 9.14, 1.94, C("#a5322b"));
+      g.box(sx + 1.2 - 0.13, 9.141, 1.64, sx + 1.2 + 0.13, 9.146, 1.9, C("#efe6cf"));
+      g.box(sx + 1.2 - 0.07, 9.147, 1.7, sx + 1.2 + 0.07, 9.15, 1.84, C("#a5322b"));
+    }
+  }
   const streetCount = g.n - streetFirst;
   // things that carry lettering share one painted sheet
   const signedFirst = g.n;

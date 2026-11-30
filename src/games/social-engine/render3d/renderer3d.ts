@@ -16,7 +16,7 @@ import { CRIES, type Frame, type View } from "../render/renderer.ts";
 import { Geo, MAT, PX_H } from "./geo.ts";
 import { createEngine, lookAt, mul, norm, ortho, cross, type Item, type Scene } from "./gl.ts";
 import { BZ, SEA_H, buildCity, groundH, type City } from "./city.ts";
-import { PERSON, cat, ferry, gull, person, pigeon, ring, trawler } from "./actors.ts";
+import { PERSON, cat, ferry, gull, person, pigeon, ring, tram, trawler } from "./actors.ts";
 
 const SHOP_HOURS: Record<string, [number, number]> = {
   balik: [hm(8), hm(18, 30)], sahaf: [hm(10), hm(19)], fener: [hm(9, 30), hm(18, 30)], eczane: [hm(9), hm(19)], poyraz: [hm(10), hm(20)],
@@ -51,7 +51,13 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
   const c = overlay.getContext("2d")!;
   let city: City | null = null;
   const actorGeo = new Geo(60000),
-    actorMesh = engine.mesh(true);
+    actorMesh = engine.mesh(true),
+    blobGeo = new Geo(4000),
+    blobMesh = engine.mesh(true);
+  // the tram on Çarşı Sokağı: where it is, which way it faces, how fast, how long it still waits at a stop
+  const car = { x: 12, dir: 1, v: 0, wait: 3000 };
+  const TRAM_Y = 11,
+    TRAM_STOPS = [10.5, 24.5, 39.5, 60.5, W - 2.5];
   let Wp = 0,
     Hp = 0,
     dpr = 1,
@@ -214,6 +220,15 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       if (fer.phase === 2) g.quad([26.95, 31.75, 0.02], [27.75, 31.75, 0.55], [27.75, 31.25, 0.55], [26.95, 31.25, 0.02], [0.54, 0.42, 0.28]);
     }
     const heads: Record<string, [number, number, number]> = {};
+    // a soft dark patch under everyone and everything that moves, so nothing floats when the sun is down
+    blobGeo.reset();
+    const blob = (x: number, y: number, z: number, r: number): void => {
+      for (let i = 0; i < 12; i++) {
+        const a0 = (i / 12) * Math.PI * 2,
+          a1 = ((i + 1) / 12) * Math.PI * 2;
+        blobGeo.tri([x, y, z + 0.022], [x + Math.cos(a1) * r, y + Math.sin(a1) * r * 0.8, z + 0.022], [x + Math.cos(a0) * r, y + Math.sin(a0) * r * 0.8, z + 0.022], [0.02, 0.02, 0.04]);
+      }
+    };
     // only what the camera can see is built
     const inView = (x: number, y: number, pad: number): boolean => Math.abs((x - y - view.x + view.y) * HW) < Wp / 2 / S + pad && Math.abs((x + y - view.x - view.y) * HH) < Hp / 2 / S + pad * 1.6;
     const one = (id: string, x: number, y: number, n: Npc | null) => {
@@ -239,6 +254,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       ps.m += ((moving ? 1 : 0) - ps.m) * Math.min(1, dt / 140);
       person(g, dx, dy, lie ? 0.3 : groundH(dx, dy), { look: n ? n.look : pl.look, fx: Math.cos(ps.a), fy: Math.sin(ps.a), moving, amp: ps.m, act, t, phase: (hashStr(id) % 997) / 997, sit, umbrella, talk, lie });
       heads[id] = [dx, dy, (sit ? 1.52 : 1.86) * PERSON];
+      if (!lie) blob(dx, dy, groundH(dx, dy), sit ? 0.3 : 0.24);
     };
     for (const n of w.npcs) if (!n.hidden) one(n.id, n.x, n.y, n);
     if (f.showPlayer) one("player", w.player.x, w.player.y, null);
@@ -263,6 +279,29 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
           u = fly ? (k - 0.9) / 0.1 : 0;
         pigeon(g, px0 + (px1 - px0) * u, py0 + (py1 - py0) * u, fly ? Math.sin(u * Math.PI) * 0.7 : 0, fly ? Math.atan2(py1 - py0, px1 - px0) : hash(i, slot, 3) * 6.28 + Math.sin(t / 1300 + i) * 0.5, fly, t, i);
       }
+    // the tram: runs the length of the street and back, calls at its stops, and waits for anyone on the line
+    {
+      const people: [number, number][] = w.npcs.filter((q) => !q.hidden).map((q) => [q.x, q.y]);
+      if (f.showPlayer) people.push([w.player.x, w.player.y]);
+      const ahead = people.some(([px, py]) => py > TRAM_Y - 0.95 && py < TRAM_Y + 0.95 && (px - car.x) * car.dir > 1.2 && (px - car.x) * car.dir < 4.6);
+      const next = TRAM_STOPS.filter((sx) => (sx - car.x) * car.dir > 0.02).sort((a, b) => (a - car.x) * car.dir - (b - car.x) * car.dir)[0];
+      let want = 0;
+      if (car.wait > 0) car.wait -= dt;
+      else if (!ahead) want = next === undefined ? 0 : Math.min(2.4, 0.35 + Math.abs(next - car.x) * 1.1);
+      car.v += Math.max(-dt / 260, Math.min(dt / 700, want - car.v));
+      if (car.v < 0) car.v = 0;
+      const step = (car.v * dt) / 1000;
+      if (next !== undefined && Math.abs(next - car.x) <= step + 0.02 && car.wait <= 0 && !ahead) {
+        car.x = next;
+        car.v = 0;
+        car.wait = 6500;
+        if (next === TRAM_STOPS[0] || next === TRAM_STOPS[TRAM_STOPS.length - 1]) car.dir = -car.dir;
+      } else car.x += step * car.dir;
+      if (inView(car.x, TRAM_Y, 200)) {
+        tram(g, car.x, TRAM_Y, groundH(car.x, TRAM_Y) + 0.02, car.dir, t, dark, car.v > 0.05);
+        for (const q of [-1, 0, 1]) blob(car.x + q * 1.1, TRAM_Y, groundH(car.x, TRAM_Y), 0.7);
+      }
+    }
     // a fishing boat works its way along the strait, out beyond the ferry's berth
     {
       const lap = 150000,
@@ -359,6 +398,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       ring(g, ix, iy, 0.36 + Math.sin(t / 260) * 0.03, [1, 0.78, 0.36]);
     }
     engine.fill(actorMesh, g);
+    engine.fill(blobMesh, blobGeo);
 
     // ---- lamps: the nearest two dozen lights that are on --------------------------------------
     const lamps: [number, number, number, number][] = [];
@@ -377,6 +417,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
         if (tm >= SHOP_HOURS[id][0] && tm < SHOP_HOURS[id][1]) lamps.push([front[0] + 0.5, 1.2, front[1] + 0.5, 0.65 * lampOn]);
       }
       if (ferryX >= 0) lamps.push([ferryX + 6, 2.2, FERRY.berthY + 1.5, 1.6 * lampOn]);
+      lamps.push([car.x + car.dir * 2.4, 0.7, TRAM_Y, 1.0 * lampOn], [car.x, 1.5, TRAM_Y, 0.6 * lampOn]);
     }
     for (const b of VENUES) if (cut[b.id] > 0.02) lamps.push([(b.x0 + b.x1) / 2, 1.9, (b.y0 + b.y1) / 2, cut[b.id] * (1.1 + 1.6 * dark + (up < 0.5 ? 0.5 : 0))]);
     lamps.sort((p, q) => (p[0] - view.x) ** 2 + (p[2] - view.y) ** 2 - ((q[0] - view.x) ** 2 + (q[2] - view.y) ** 2));
@@ -403,6 +444,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     }
     for (const tr of city.trees) items.push(tr.item);
     items.push({ mesh: actorMesh }, city.sea);
+    if (blobMesh.count) items.push({ mesh: blobMesh, alpha: 0.12 + 0.2 * Math.max(dark, raining ? 0.8 : cloudy ? 0.5 : 0), shadow: false, refl: false });
     // light in the air goes on last, added over everything it is in front of
     if (dark > 0.04) items.push(city.halos, ...glows);
     const scene: Scene = {
