@@ -1840,3 +1840,7 @@ A red-and-cream tram runs the length of Çarşı Sokağı and Değirmen Caddesi 
 ## 2026-11-30 — SOCIAL ENGINE: quality pass 10
 
 The camera behaves: it leans in on a conversation and frames both speakers, comes a little closer indoors, and looks slightly ahead of a walking player; all eased. The flag over the police station flies, rippling from hoist to fly and harder in rain. A low, drifting ground mist lies over the water and the streets at first light and in rain.
+
+## 2026-11-30 — SOCIAL ENGINE: quality pass 11
+
+The streets stay wet, and go on mirroring, for the best part of an hour after rain stops; rain rings only fall while it rains. A storm now and then lights the whole district with sheet lightning (a single eased flash, never under `prefers-reduced-motion`). Façade textures of the playable buildings are drawn at one and a half times the resolution.

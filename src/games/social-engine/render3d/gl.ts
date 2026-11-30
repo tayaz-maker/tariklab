@@ -132,7 +132,7 @@ void main(){
           float rr = length(rv), w = smoothstep(0.035, 0.0, abs(rr - ph*0.3))*(1.0 - ph);
           ring += w; rdir += normalize(rv + 1e-4)*w;
         }
-        lit0 += ring*0.12*uWet;
+        ring *= smoothstep(0.9, 1.0, uWet); rdir *= smoothstep(0.9, 1.0, uWet); lit0 += ring*0.12;
       }
       if (uReflK > 0.5 && uWet > 0.01) {
         // wet stone mirrors the street: faintly everywhere, clearly in the puddles

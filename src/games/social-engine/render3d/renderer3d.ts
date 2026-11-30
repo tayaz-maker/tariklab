@@ -73,6 +73,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     ghost: Record<string, number> = {},
     treeFade: number[] = [],
     gait: Record<string, { a: number; m: number }> = {},
+    calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches,
     greeted = new Map<string, number>();
 
   function resize(): void {
@@ -116,6 +117,8 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       tm = todOf(m),
       raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to,
       cloudy = w.weather.kind !== "clear",
+      // the streets stay wet for the best part of an hour after the rain stops
+      wetK = raining ? 1 : w.weather.kind === "rain" && m >= w.weather.to ? Math.max(0, 1 - (m - w.weather.to) / 50) : 0,
       light = daylight(tod, w.weather, raining),
       dark = light.dark;
 
@@ -152,6 +155,16 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       fog = mix3(fog, [0.6 * dayK + 0.03, 0.63 * dayK + 0.04, 0.68 * dayK + 0.08], raining ? 0.8 : 0.4);
     }
     sky = mix3(sky, [0.62, 0.42, 0.42], warm * 0.35);
+    // sheet lightning in a storm: now and then the whole district is lit for a moment (never for those who ask for less motion)
+    if (raining && !calm) {
+      const cell = Math.floor(t / 11000),
+        ph = t - cell * 11000,
+        flash = hash(cell, 5, 9) > 0.5 ? (ph < 90 ? ph / 90 : Math.max(0, 1 - (ph - 90) / 520)) : 0;
+      if (flash > 0) {
+        sky = [sky[0] + 0.55 * flash, sky[1] + 0.6 * flash, sky[2] + 0.8 * flash];
+        sunCol = [sunCol[0] + 0.5 * flash, sunCol[1] + 0.55 * flash, sunCol[2] + 0.7 * flash];
+      }
+    }
     fog = mix3(fog, [0.86, 0.6, 0.46], warm * 0.4);
 
     // the sun's own view of the block around the camera, snapped so shadow edges do not crawl
@@ -473,7 +486,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     if (dark > 0.04) items.push(city.halos, ...glows);
     const scene: Scene = {
       vp, lvp, sunDir, sunCol, sky, ground, fog, focus: at, camDir, night: dark, time: t / 1000, shadowK: up > 0.02 ? (raining ? 0.25 : cloudy ? 0.6 : 1) : 0.55 * dark,
-      aoRadius: Math.max(6, 0.55 * S * TILE_PX * quality), wet: raining ? 1 : 0, mirror: quality > 0.6 ? 2 * SEA_H : 0, mist: Math.min(0.7, Math.max(0, 1 - Math.abs(tod - 375) / 70) * (cloudy ? 0.75 : 0.55) + (raining ? 0.3 : 0)), warm: warm + dark * 0.2, lamps: lamps.slice(0, 24).flat(), items,
+      aoRadius: Math.max(6, 0.55 * S * TILE_PX * quality), wet: wetK, mirror: quality > 0.6 ? 2 * SEA_H : 0, mist: Math.min(0.7, Math.max(0, 1 - Math.abs(tod - 375) / 70) * (cloudy ? 0.75 : 0.55) + (raining ? 0.3 : 0)), warm: warm + dark * 0.2, lamps: lamps.slice(0, 24).flat(), items,
     };
     engine.render(scene);
 

@@ -845,7 +845,7 @@ export function buildCity(E: Engine): City {
   for (const b of [...BACKDROP, ...BUILDINGS]) {
     const own = STYLES[b.id],
       st = own ?? backdropStyle(hashStr(b.id), b.x1 - b.x0, b.y1 - b.y0, b.floors),
-      rs = own ? 2 : 1,
+      rs = own ? 3 : 1,
       top = heightOf(b) * BZ,
       fy = faceTexture(b, st, "y", rs),
       fx = faceTexture(b, st, "x", rs);
