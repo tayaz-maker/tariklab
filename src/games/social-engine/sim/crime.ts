@@ -51,7 +51,7 @@ export function mark(w: World): Npc | null {
 }
 /** People close enough to see what happens, other than the one it happens to. */
 export const witnesses = (w: World, except: string | null): number => w.npcs.filter((n) => visible(n) && n.id !== except && (n.x - w.player.x) ** 2 + (n.y - w.player.y) ** 2 < 30).length;
-const watchman = (w: World, r: number): boolean => w.npcs.some((n) => n.job?.route === "patrol" && visible(n) && n.act.type !== "rest" && (n.x - w.player.x) ** 2 + (n.y - w.player.y) ** 2 < r * r);
+const watchman = (w: World, r: number): boolean => w.npcs.some((n) => (n.job?.route === "patrol" || n.job?.route === "devriye") && visible(n) && n.act.type !== "rest" && (n.x - w.player.x) ** 2 + (n.y - w.player.y) ** 2 < r * r);
 const shopkeeper = (n: Npc): boolean => n.act.type === "work" && n.pi >= n.path.length && !!n.job && n.job.kind !== "route";
 const dark = (m: number): boolean => todOf(m) >= hm(21) || todOf(m) < hm(5, 30);
 /** How much someone is likely to have on them, from what they do for a living. */
@@ -90,7 +90,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
   const p = w.player,
     l = p.law,
     m = minuteOf(w);
-  if (svc === "avukat") return lawyerAct(w, id);
+  if (svc === "avukat" || svc === "karakol") return lawyerAct(w, id);
   if (venueAt(p.x, p.y) && isHome(venueAt(p.x, p.y)!.id)) return "Evin içinde yapılacak bir iş değil bu.";
   const n = mark(w),
     seen = witnesses(w, n?.id ?? null),
@@ -360,6 +360,11 @@ function lawyerAct(w: World, id: string): string {
     }
     return `Para gitti (${tl(cost)}) ama dosya yerinde duruyor. "Yukarıdan soruyorlar" dediler.`;
   }
+  if (id === "belge") {
+    if (p.money < 15) return "Adli sicil belgesi harcı ₺15.";
+    p.money = r2(p.money - 15);
+    return l.sabika ? `Belge çıktı: adli sicil kaydınız VARDIR (${l.sabika} kayıt). İşverenler bunu görür.` : "Belge çıktı: adli sicil kaydınız YOKTUR.";
+  }
   if (id === "teslim") {
     if (l.heat < 20 || l.trial) return "Teslim olmanı gerektiren bir durum yok.";
     l.surrendered = true;
@@ -404,6 +409,14 @@ export function crimeView(w: World, svc: string): View {
     l = p.law,
     m = minuteOf(w);
   const file: [string, string][] = l.charges.length ? l.charges.map((c): [string, string] => [CRIMES[c.k].label, c.proof >= 0.8 ? "delil güçlü" : c.proof >= 0.5 ? "tanık var" : "şüphe"]) : [];
+  if (svc === "karakol")
+    return {
+      title: "Daramcık Polis Merkezi", sub: "Karakol Meydanı, Değirmenaltı. Nöbetçi memur yirmi dört saat masada.",
+      lines: [["Durum", `${heatWord(l.heat)} ${heatStars(l.heat)}`.trim()], ["Sabıka", String(l.sabika)], ["Gözaltı sayısı", String(l.arrests)], ["İçeride geçen gün", String(l.served)], ["Duruşma", l.trial ? `${dateText(l.trial)} · 10:00` : "yok"], ...file],
+      groups: [
+        { title: "Danışma", note: "Aranıyorsan kapıdan girmen yeter; kendi gelen, getirilenden iyi karşılanır ve bu dosyana iyi hal olarak geçer.", actions: [{ id: "teslim", label: "Teslim ol", off: l.heat >= 20 && !l.trial ? undefined : "aranmıyorsun" }, { id: "belge", label: "Adli sicil belgesi al · ₺15" }] },
+      ],
+    };
   if (svc === "avukat") {
     const cost = 2000 * l.charges.reduce((s, c) => s + CRIMES[c.k].weight, 0);
     return {

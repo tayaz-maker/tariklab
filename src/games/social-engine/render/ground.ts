@@ -192,7 +192,22 @@ function tile(c: Ctx, x: number, y: number): void {
       const u = land(tileAt(x - 1, y)) ? 0.86 : 0;
       poly(c, [px(x + u, y), py(x + u, y), px(x + u + 0.14, y), py(x + u + 0.14, y), px(x + u + 0.14, y + 1), py(x + u + 0.14, y + 1), px(x + u, y + 1), py(x + u, y + 1)], PAL.pierJoint);
     }
-  } else poly(c, diamond, PAL.grass);
+  } else if (t === T.BRIDGE) {
+    // a stone bridge: dressed deck slabs between two low parapets
+    poly(c, diamond, vary("#c4bcab", 0.035));
+    joints(c, x, y, "#8f8777", 0.45, [0.5], [0.5], true);
+    for (const [v0, v1, col] of [[0, 0.16, "#a9a190"], [0.84, 1, "#b5ad9c"]] as [number, number, string][])
+      if (tileAt(x, y + (v0 ? 1 : -1)) === T.SEA) poly(c, [px(x, y + v0), py(x, y + v0), px(x + 1, y + v0), py(x + 1, y + v0), px(x + 1, y + v1), py(x + 1, y + v1), px(x, y + v1), py(x, y + v1)], col, "rgba(70,64,54,0.5)", 0.8);
+  } else {
+    // park lawn: mown in two tones, with a few daisies and a gravel edge where it meets paving
+    poly(c, diamond, vary((x + y) % 2 ? "#7fae62" : "#77a65b", 0.04));
+    for (let i = 0; i < 4; i++) {
+      const u = hash(x, y, i + 20),
+        v = hash(x, y, i + 30);
+      if (hash(x, y, i + 40) > 0.55) ellipse(c, px(x + u, y + v), py(x + u, y + v), 1.2, 0.8, i % 2 ? "#f4f1e4" : "#f0d35a");
+      else ellipse(c, px(x + u, y + v), py(x + u, y + v), 3.2, 1.4, "rgba(60,110,50,0.35)");
+    }
+  }
 
   // a soft shadow where the pavement meets a façade
   for (const [nx, ny, ax, ay, bx, by, ox, oy] of [
@@ -249,4 +264,9 @@ export function paintFarGround(c: Ctx): void {
   poly(c, [px(far, 24), py(far, 24), px(0, 24), py(0, 24), px(0, 27), py(0, 27), px(far, 27), py(far, 27)], PAL.quay[0]);
   poly(c, [px(far, 27), py(far, 27), px(0, 27), py(0, 27), px(0, 27), py(0, 27) + WALL, px(far, 27), py(far, 27) + WALL], PAL.quayWall);
   poly(c, [px(45, far), py(45, far), px(45, 3), py(45, 3), px(45, 3), py(45, 3) + WALL, px(45, far), py(45, far) + WALL], shade(PAL.quayWall, -0.18));
+  // the far bank: the same city carries on beyond Değirmenaltı, and its quay runs east
+  const east = W + 24;
+  poly(c, [px(48, far), py(48, far), px(east, far), py(east, far), px(east, 24), py(east, 24), px(W, 24), py(W, 24), px(W, 3), py(W, 3), px(48, 3), py(48, 3)], PAL.asphalt);
+  poly(c, [px(W, 24), py(W, 24), px(east, 24), py(east, 24), px(east, 27), py(east, 27), px(W, 27), py(W, 27)], PAL.quay[0]);
+  poly(c, [px(W, 27), py(W, 27), px(east, 27), py(east, 27), px(east, 27), py(east, 27) + WALL, px(W, 27), py(W, 27) + WALL], PAL.quayWall);
 }

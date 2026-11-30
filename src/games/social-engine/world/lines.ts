@@ -30,6 +30,10 @@ export const BIO: Record<string, [string, string, string]> = {
   halil: ["Sabahları rıhtımda olta atarım; balık tutmasam da deniz tutarım.", "Gençliğimde vapurda çımacıydım.", "Öğleden sonra çay ocağında İsmet'le tavla; kaybeden çayları öder."],
   ismet: ["Emekli memurum; gazetemi çay ocağında okurum.", "Tavlada rakibim azdır; Halil hariç, o zar tutuyor.", "Karabatak heykelini diktikleri gün buradaydım."],
   sukran: ["Emekli hemşireyim; mahallede tansiyon ölçmediğim kol kalmadı.", "Sabahları bakkala, öğleden sonra rıhtıma çıkarım.", "Torunlar hafta sonu gelir; o gün börek açarım."],
+  kenan: ["Yirmi iki yıldır bu meslekteyim; Daramcık'ta altıncı yılım.", "Mahalleyi karış karış bilirim; kim nerede oturur, kim gece nereden döner.", "Bana yalan söyleme yeter; gerisini konuşuruz."],
+  derya: ["Akşam vardiyası bende; köprüden iki yakayı da dolaşırım.", "Polis olmayı ben istedim, annem hâlâ öğretmen ol diyor.", "Devriyede en çok kedileri sayarım; biri eksikse içim rahat etmez."],
+  cemil: ["Otuz yıldır bu koltukta adam tıraş ediyorum; mahallenin sırrı bende durur.", "Usturayı babamdan öğrendim; makineye hâlâ ısınamadım.", "Tıraş bahane, asıl muhabbete gelirler; ben de dinlerim."],
+  yildiz: ["Yirmi yıldır sahnedeyim; pavyonun adı benden gelir derler, doğrudur.", "Gündüz uyurum, akşam yaşarım; bu mahalleyi en çok gece bilirim.", "Şarkıyı sesle değil, yaşadığınla söylersin; gerisi gürültü."],
   cansu: ["Çizerim; evden çalışıyorum, öğleden sonra çay bahçesi ofisim olur.", "Mahallenin kedilerini çiziyorum; bir kitap olacak.", "Keten Sokak'taki duvar resmini arkadaşlarla biz yaptık."],
 };
 

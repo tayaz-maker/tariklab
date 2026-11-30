@@ -10,7 +10,7 @@ import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/ferry.ts";
 import { LANDLORD, dative, findTarget, interact, talkChoose, talkEnd, type Target } from "../sim/player.ts";
-import { FAITHS, ORIGINS, RENT } from "../world/people.ts";
+import { FAITHS, ORIGINS, PEOPLE, RENT } from "../world/people.ts";
 import { steerTo } from "../sim/autopilot.ts";
 import { listSlots, readSlot, writeSlot, type Storage } from "../sim/save.ts";
 import { BIO } from "../world/lines.ts";
@@ -241,7 +241,7 @@ function hud(w: World, now: number): void {
   const next = OBJECTIVES.find(([, done]) => !done(w));
   $("goal").innerHTML = next
     ? `<small>${next[3]}</small>${esc(next[2](w))}`
-    : `<small>Mahalleli</small>${Object.keys(p.met).length}/30 komşuyu tanıyorsun`;
+    : `<small>Mahalleli</small>${Object.keys(p.met).length}/${PEOPLE.length} komşuyu tanıyorsun`;
   const e = p.errand,
     job = $("job");
   job.hidden = !e;
@@ -287,7 +287,7 @@ function hud(w: World, now: number): void {
 }
 
 // ---- minimap: the slice from above, painted once, with live dots on top -----------------------
-const MINI = { s: 4.6, ox: 162, oy: 10 };
+const MINI = { s: 3.02, ox: 112, oy: 8 };
 const mm = (x: number, y: number): [number, number] => [(x - y) * MINI.s + MINI.ox, (x + y) * (MINI.s / 2) + MINI.oy];
 let miniBase: HTMLCanvasElement | null = null;
 function minimap(w: World): void {
@@ -308,7 +308,8 @@ function minimap(w: World): void {
     g.fillStyle = PAL.seaDeep;
     g.fillRect(0, 0, cv.width, cv.height);
     quad(g, -20, -20, 45, 27, "#3a4350");
-    const cols: Record<number, string> = { [T.COBBLE]: "#8f867a", [T.ALLEY]: "#7b766c", [T.PLAZA]: "#d9cba9", [T.QUAY]: "#b9b2a3", [T.PIER]: "#a07a52" };
+    quad(g, 48, -20, W + 20, 27, "#3a4350");
+    const cols: Record<number, string> = { [T.COBBLE]: "#8f867a", [T.ALLEY]: "#7b766c", [T.PLAZA]: "#d9cba9", [T.QUAY]: "#b9b2a3", [T.PIER]: "#a07a52", [T.GRASS]: "#7fae62", [T.BRIDGE]: "#c4bcab" };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const t = tileAt(x, y);
       if (cols[t]) quad(g, x, y, x + 1.05, y + 1.05, x >= 9 && x < 16 && y >= 13 && y < 23 && t === T.PLAZA ? "#bf8a69" : cols[t]);
@@ -322,7 +323,7 @@ function minimap(w: World): void {
       const [X, Y] = mm(Math.floor(p.x) + 0.5, Math.floor(p.y) + 0.5);
       g.fillStyle = p.k === "tree" ? "#57893f" : "#3f6b5c";
       g.beginPath();
-      g.arc(X, Y, p.k === "tree" ? 5 : 3, 0, Math.PI * 2);
+      g.arc(X, Y, p.k === "tree" ? 3.4 : 2.4, 0, Math.PI * 2);
       g.fill();
     }
   }
@@ -508,7 +509,7 @@ function openPanel(name: string, tab = "goals"): void {
       born = dateOf(m0).y - p.bio.age;
     const self = `<p>${esc(origin.label)} · ${p.bio.age} yaşında (${born} doğumlu) · ${esc(faith)}</p>${STAT_KEYS.map((k) => `<div class="stat"><b>${STAT_LABELS[k][0]}</b><span class="bar"><i style="width:${Math.max(2, Math.round(p.stats[k]))}%"></i></span><em>${Math.round(p.stats[k])} · ${grade(p.stats[k])}</em><small>${STAT_LABELS[k][1]}</small></div>`).join("")}`;
     const body = tab === "self" ? self : tab === "people" ? `<div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına gidip E'ye bas.</p>"}</div>` : tab === "log" ? `<div class="list">${log}</div>` : `${goals}${purse}<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
-    el.innerHTML = `<div class="sheet card"><h2>Defter</h2><p>${esc(p.name)} · Martı Apartmanı · ${Object.keys(p.met).length}/30 komşu</p>
+    el.innerHTML = `<div class="sheet card"><h2>Defter</h2><p>${esc(p.name)} · Martı Apartmanı · ${Object.keys(p.met).length}/${PEOPLE.length} komşu</p>
       <div class="tabs">${[["goals", "Hedefler"], ["self", "Karakter"], ["people", "Tanıdıklar"], ["log", "Mahalle"]].map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? "on" : ""}">${label}</button>`).join("")}</div>
       ${body}<div class="menu"><button class="primary" data-a="close">Kapat</button><button data-svc="go:canta">Üstündekiler (C)</button><button data-svc="go:hayat">Hayat (H)</button></div></div>`;
   }

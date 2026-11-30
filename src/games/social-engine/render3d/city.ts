@@ -3,7 +3,7 @@
 // The façades, the paving and most of the props are the same art the 2D renderer draws: the
 // painters are asked for flat textures, or their solid shapes are captured as geometry.
 import { hash, hashStr } from "../core/rng.ts";
-import { BUILDINGS, PROPS, T, W, H, tileAt, venueAt, type Building } from "../world/map.ts";
+import { BUILDINGS, CANAL, PROPS, T, W, H, tileAt, venueAt, type Building } from "../world/map.ts";
 import { PAL } from "../render/palette.ts";
 import { NULL_CTX, capture, setFlat, type Sink } from "../render/iso.ts";
 import { paintGround } from "../render/ground.ts";
@@ -28,7 +28,7 @@ export function groundH(x: number, y: number): number {
   const edge = Math.min(y - 10, 12 - y, isRoad(Math.floor(x) - 1, Math.floor(y)) ? 9 : x - Math.floor(x), isRoad(Math.floor(x) + 1, Math.floor(y)) ? 9 : Math.floor(x) + 1 - x);
   return -ROAD_DROP * Math.min(1, edge / 0.12);
 }
-const GROUND_PX = 64;
+const GROUND_PX = Math.min(64, Math.floor(4096 / Math.max(W, H)));
 const C = (s: string): V3 => colour(s) ?? [1, 0, 1];
 
 export function sinkFor(g: Geo, zs: number): Sink {
@@ -49,9 +49,9 @@ export function sinkFor(g: Geo, zs: number): Sink {
 
 export type Block = { b: Building; shell: Item; lamps: number };
 export type Tree = { x: number; y: number; item: Item };
-export type City = { ground: Item; sea: Item; blocks: Block[]; rooms: Item; street: Item; signed: Item; trees: Tree[]; lamps: number[]; mesh: Mesh };
+export type City = { ground: Item; sea: Item; blocks: Block[]; rooms: Item; street: Item; signed: Item; landmarks: Item; trees: Tree[]; lamps: number[]; mesh: Mesh };
 
-const isSea = (x: number, y: number): boolean => (x >= 0 && y >= 0 && x < W && y < H ? tileAt(x, y) === T.SEA : y >= 27 || x >= 45);
+const isSea = (x: number, y: number): boolean => (x >= 0 && y >= 0 && x < W && y < H ? tileAt(x, y) === T.SEA : y >= 27 || (x >= CANAL[0] && x < CANAL[1]));
 
 function tree(g: Geo, x: number, y: number, v: number): void {
   const k = 0.92 + hash(v, 3) * 0.3,
@@ -187,7 +187,7 @@ function decor(g: Geo, lamps: number[]): void {
   for (const [x, y] of BOLLARDS) {
     g.lathe(x, y, [[0, 0.09], [0.04, 0.09], [0.06, 0.06], [0.26, 0.05], [0.28, 0.085], [0.33, 0.085], [0.35, 0.05]], C("#2e2d31"), 10);
   }
-  BOATS.forEach(([x, y, col], i) => rowboat(g, x, y, SEA_H - 0.04, x > 45 ? Math.PI / 2 + (i % 2 ? 0.12 : -0.1) : i % 2 ? 0.1 : -0.08, C(col)));
+  BOATS.forEach(([x, y, col], i) => rowboat(g, x, y, SEA_H - 0.04, x > 45 && y < 27 ? Math.PI / 2 + (i % 2 ? 0.12 : -0.1) : i % 2 ? 0.1 : -0.08, C(col)));
   // bulbs strung over the tea garden: lit after dark
   for (const [ax, ay, az, bx, by, bz] of [[8.05, 14.2, 44, 11.5, 15.5, 66], [11.5, 15.5, 66, 14.5, 19.5, 66], [14.5, 19.5, 66, 9.2, 21.6, 50], [11.5, 15.5, 66, 15.4, 13.4, 52]]) {
     for (let i = 0; i <= 12; i++) {
@@ -213,7 +213,7 @@ function decor(g: Geo, lamps: number[]): void {
 }
 
 /** Depth on a façade: sills, hoods and jambs round each window, balconies, air conditioners, a cornice. */
-function relief(g: Geo, b: Building, st: { wall: string; trim: string }, which: "x" | "y", wins: { pts: number[]; shop: boolean; k: number }[], hpx: number, own: boolean): void {
+function relief(g: Geo, b: Building, st: { wall: string; trim: string }, which: "x" | "y", wins: { pts: number[]; shop: boolean; k: number }[], hpx: number, own: boolean, plain = false): void {
   const seed = hashStr(b.id) + (which === "x" ? 7 : 0),
     trim = C(st.trim),
     len = which === "y" ? b.x1 - b.x0 : b.y1 - b.y0,
@@ -240,7 +240,7 @@ function relief(g: Geo, b: Building, st: { wall: string; trim: string }, which: 
     out(u0 - 0.05, u1 + 0.05, h1 + 0.02, h1 + 0.075, 0, 0.055, trim);
     out(u0 - 0.045, u0 - 0.005, h0 - 0.02, h1 + 0.02, 0, 0.03, trim);
     out(u1 + 0.005, u1 + 0.045, h0 - 0.02, h1 + 0.02, 0, 0.03, trim);
-    const r = hash(seed, wn.k, 21);
+    const r = plain ? 0.5 : hash(seed, wn.k, 21);
     if (h0 > 1.4 && r < (own ? 0.2 : 0.12)) {
       // a shallow balcony on brackets, an iron rail, sometimes washing or a pot
       const iron = C("#2b2f33");
@@ -307,6 +307,109 @@ function roofClutter(g: Geo, b: Building, top: number): void {
   }
 }
 
+/** The mosque's dome and minaret, the flag over the police station, the pavyon's neon. */
+function landmarks(g: Geo, lamps: number[]): void {
+  const cami = BUILDINGS.find((b) => b.id === "cami"),
+    karakol = BUILDINGS.find((b) => b.id === "karakol"),
+    pavyon = BUILDINGS.find((b) => b.id === "pavyon");
+  g.mat = MAT.plain;
+  if (cami) {
+    const top = heightOf(cami) * BZ,
+      cx = (cami.x0 + cami.x1) / 2,
+      cy = (cami.y0 + cami.y1) / 2 - 0.2,
+      lead = C("#8f9aa0"),
+      stone = C("#e8e0cc"),
+      gold = C("#d9b24a");
+    // an octagonal drum with a lead dome, and four half-domes at the corners
+    g.lathe(cx, cy, [[top, 2.7], [top + 0.5, 2.7], [top + 0.55, 2.55]], stone, 8);
+    const dome: [number, number][] = [];
+    for (let i = 0; i <= 10; i++) {
+      const a = (i / 10) * (Math.PI / 2);
+      dome.push([top + 0.55 + Math.sin(a) * 2.1, Math.cos(a) * 2.55]);
+    }
+    g.lathe(cx, cy, dome, lead, 24);
+    g.lathe(cx, cy, [[top + 2.65, 0.07], [top + 2.85, 0.1], [top + 2.95, 0.05], [top + 3.3, 0.02], [top + 3.32, 0]], gold, 8);
+    for (const [dx, dy] of [[-3, -2.6], [3, -2.6], [-3, 2.5], [3, 2.5]]) {
+      const small: [number, number][] = [];
+      for (let i = 0; i <= 6; i++) {
+        const a = (i / 6) * (Math.PI / 2);
+        small.push([top + 0.1 + Math.sin(a) * 0.7, Math.cos(a) * 0.85]);
+      }
+      g.lathe(cx + dx, cy + dy, [[top, 0.9], [top + 0.1, 0.9]], stone, 12);
+      g.lathe(cx + dx, cy + dy, small, lead, 14);
+    }
+    // the minaret: a slender shaft, one balcony, a lead spire
+    const mx = cami.x1 - 0.7,
+      my = cami.y1 - 0.7;
+    g.lathe(mx, my, [[0, 0.62], [0.5, 0.62], [0.6, 0.48], [top + 0.6, 0.44], [top + 0.8, 0.38], [top + 4.6, 0.33], [top + 4.75, 0.52], [top + 4.85, 0.6], [top + 4.9, 0.6]], stone, 14);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      g.tube([mx + Math.cos(a) * 0.58, my + Math.sin(a) * 0.58, top + 4.9], [mx + Math.cos(a) * 0.58, my + Math.sin(a) * 0.58, top + 5.3], 0.012, 0.012, C("#6f7477"), 4, false);
+    }
+    g.lathe(mx, my, [[top + 5.3, 0.6], [top + 5.34, 0.6]], C("#6f7477"), 14);
+    g.lathe(mx, my, [[top + 4.9, 0.3], [top + 6.2, 0.28], [top + 6.3, 0.36], [top + 7.9, 0.0]], stone, 14);
+    g.lathe(mx, my, [[top + 6.3, 0.37], [top + 7.9, 0.01]], lead, 14);
+    g.lathe(mx, my, [[top + 7.85, 0.03], [top + 8.3, 0.015], [top + 8.32, 0]], gold, 6);
+    // a string of lights between the minaret and the dome on holy nights is not drawn; a lamp marks the court
+    lamps.push(cx, 1.4, cami.y1 + 0.8, 0.9);
+    // the ablution fountain in the court
+    const fx = cami.x0 - 1.2,
+      fy = cami.y1 - 1.5;
+    g.lathe(fx, fy, [[0, 0.7], [0.5, 0.7], [0.55, 0.78], [0.6, 0.78], [0.6, 0.3], [1.5, 0.26], [1.55, 0.9], [1.62, 0.95], [1.9, 0.0]], stone, 8);
+    g.lathe(fx, fy, [[1.62, 0.96], [1.9, 0.01]], lead, 8);
+  }
+  if (karakol) {
+    const top = heightOf(karakol) * BZ,
+      px0 = karakol.x1 - 0.5,
+      py0 = karakol.y1 - 0.4;
+    g.tube([px0, py0, top], [px0, py0, top + 2.6], 0.03, 0.02, C("#d9dcdf"), 6, false);
+    g.orb(px0, py0, top + 2.63, 0.05, 0.05, 0.05, C("#d9b24a"), 6, 4);
+    g.quad([px0 + 0.03, py0, top + 2.5], [px0 + 1.2, py0 + 0.06, top + 2.46], [px0 + 1.2, py0 + 0.06, top + 1.76], [px0 + 0.03, py0, top + 1.8], C("#d81e2c"));
+    g.orb(px0 + 0.5, py0 + 0.045, top + 2.13, 0.17, 0.01, 0.17, C("#ffffff"), 12, 4);
+    g.orb(px0 + 0.55, py0 + 0.05, top + 2.13, 0.135, 0.011, 0.135, C("#d81e2c"), 12, 4);
+    // the blue lamp over the door, and a patrol car at the kerb
+    g.mat = MAT.glow;
+    g.glow = 2.4;
+    g.box((karakol.x0 + karakol.x1) / 2 - 0.12, karakol.y1, 1.7, (karakol.x0 + karakol.x1) / 2 + 0.12, karakol.y1 + 0.16, 1.92, C("#4f8cff"));
+    g.glow = 0;
+    g.mat = MAT.plain;
+    lamps.push((karakol.x0 + karakol.x1) / 2, 1.6, karakol.y1 + 0.8, 0.8);
+    patrolCar(g, karakol.x0 + 1.3, karakol.y1 + 2.2);
+  }
+  if (pavyon) {
+    // neon: a star and a line of bulbs along the cornice, lit after dark
+    const top = heightOf(pavyon) * BZ;
+    g.mat = MAT.glow;
+    g.glow = 2.8;
+    for (let i = 0; i < 12; i++) g.orb(pavyon.x0 + 0.3 + i * 0.49, pavyon.y1 + 0.12, top - 0.28, 0.045, 0.045, 0.045, C(i % 2 ? "#ff5fa2" : "#ffd84a"), 5, 3);
+    const sx = pavyon.x1 - 0.9,
+      sh = top + 0.75;
+    for (let i = 0; i < 5; i++) {
+      const a0 = (i / 5) * Math.PI * 2 + Math.PI / 2,
+        a1 = ((i + 2) / 5) * Math.PI * 2 + Math.PI / 2;
+      g.tube([sx + Math.cos(a0) * 0.6, pavyon.y1 + 0.1, sh + Math.sin(a0) * 0.6], [sx + Math.cos(a1) * 0.6, pavyon.y1 + 0.1, sh + Math.sin(a1) * 0.6], 0.03, 0.03, C("#ff5fa2"), 5);
+    }
+    g.glow = 0;
+    g.mat = MAT.plain;
+    g.tube([sx, pavyon.y1 - 0.2, top], [sx, pavyon.y1 + 0.1, sh - 0.62], 0.02, 0.02, C("#2a1424"), 4, false);
+    lamps.push(pavyon.x0 + 3, 1.4, pavyon.y1 + 0.9, 0.7);
+  }
+}
+
+function patrolCar(g: Geo, x: number, y: number): void {
+  car(g, x, y, 0, C("#f4f6f8"));
+  g.place(x, y, 0, 0);
+  g.box(-1.06, -0.435, 0.34, 1.06, 0.435, 0.42, C("#1f3f7a"));
+  g.box(-0.2, -0.3, 0.9, 0.2, 0.3, 0.93, C("#2a2c30"));
+  g.mat = MAT.glow;
+  g.glow = 1.8;
+  g.box(-0.16, -0.28, 0.93, 0.16, -0.02, 0.99, C("#ff3b3b"));
+  g.box(-0.16, 0.02, 0.93, 0.16, 0.28, 0.99, C("#3b7bff"));
+  g.glow = 0;
+  g.mat = MAT.plain;
+  g.place(0, 0, 0);
+}
+
 export function buildCity(E: Engine): City {
   const g = new Geo(120000);
   const lamps: number[] = [];
@@ -363,6 +466,27 @@ export function buildCity(E: Engine): City {
   g.quad([far, 27, -0.004], [0, 27, -0.004], [0, 24, -0.004], [far, 24, -0.004], C(PAL.quay[0]));
   g.quad([far, 27, SEA_H - 0.5], [0, 27, SEA_H - 0.5], [0, 27, 0], [far, 27, 0], C(PAL.quayWall));
   g.quad([45, 3, SEA_H - 0.5], [45, far, SEA_H - 0.5], [45, far, 0], [45, 3, 0], C(PAL.quayWall));
+  // the far bank carries on north and east of Değirmenaltı
+  const east = W + 40;
+  g.quad([48, 3, -0.004], [east, 3, -0.004], [east, far, -0.004], [48, far, -0.004], asphalt);
+  g.quad([W, 24, -0.004], [east, 24, -0.004], [east, 3, -0.004], [W, 3, -0.004], asphalt);
+  g.quad([W, 27, -0.004], [east, 27, -0.004], [east, 24, -0.004], [W, 24, -0.004], C(PAL.quay[0]));
+  g.quad([W, 27, SEA_H - 0.5], [east, 27, SEA_H - 0.5], [east, 27, 0], [W, 27, 0], C(PAL.quayWall));
+  // bridges: a parapet with a coping on each open side, and a lamp bracket at the ends
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      if (tileAt(x, y) !== T.BRIDGE) continue;
+      const stone = C("#b5ad9c"),
+        cope = C("#d2ccbf");
+      for (const [ny, y0] of [[y - 1, y], [y + 1, y + 0.86]] as [number, number][])
+        if (tileAt(x, ny) === T.SEA) {
+          g.box(x, y0, 0, x + 1, y0 + 0.14, 0.42, stone);
+          g.box(x - 0.01, y0 - 0.03, 0.42, x + 1.01, y0 + 0.17, 0.48, cope);
+          for (const u of [0.25, 0.75]) g.box(x + u - 0.04, y0 + 0.14, 0.06, x + u + 0.04, y0 + 0.16, 0.36, C("#9a9282"));
+        }
+      // the pier the deck rests on, mid-canal
+      if (x === CANAL[0] + 1) g.box(x + 0.3, y, SEA_H - 0.5, x + 0.7, y + 1, -0.02, C("#8f8777"));
+    }
 
   // kerbstones: a pale granite face wherever the pavement meets the carriageway
   const kerb = C("#b9b3a6"),
@@ -489,19 +613,42 @@ export function buildCity(E: Engine): City {
   // ---- the sea ----------------------------------------------------------------------------------
   const seaFirst = g.n;
   g.mat = MAT.water;
-  const shore = (x: number, y: number): number => {
-    // 1 at the sea wall, 0 a few tiles out
-    const d = Math.max(Math.min(y - 27, x < 45 ? 99 : 0, 99), 0) < 99 && x < 45 ? y - 27 : Math.min(Math.max(y - 27, 0), Math.max(x - 45, 0));
-    return Math.max(0, 1 - Math.max(0, x < 45 ? y - 27 : y < 27 ? x - 45 : d) / 7);
-  };
-  for (let y = -44; y < 96; y += 4)
-    for (let x = -44; x < 96; x += 4) {
-      const q = (xx: number, yy: number): V3 => [xx, yy, SEA_H];
-      const corners: [number, number][] = [[x, y + 4], [x + 4, y + 4], [x + 4, y], [x, y]];
-      const cols = corners.map(([xx, yy]): V3 => [shore(xx, yy), 0, 0]);
-      g.tri(q(...corners[0]), q(...corners[1]), q(...corners[2]), cols[0]);
-      g.tri(q(...corners[0]), q(...corners[2]), q(...corners[3]), cols[3]);
+  // how near the shore each point of the water is: 1 at a wall, fading to 0 seven tiles out
+  const PAD = 10,
+    gw = W + PAD * 2 + 1,
+    gh = H + PAD * 2 + 1,
+    dist = new Float32Array(gw * gh).fill(99);
+  const landAt = (x: number, y: number): boolean => !isSea(x, y);
+  for (let iy = 0; iy < gh; iy++)
+    for (let ix = 0; ix < gw; ix++) {
+      const x = ix - PAD,
+        y = iy - PAD;
+      // a grid corner touches four tiles: it is on the shore if any of them is land
+      if (landAt(x, y) || landAt(x - 1, y) || landAt(x, y - 1) || landAt(x - 1, y - 1)) dist[iy * gw + ix] = 0;
     }
+  for (let pass = 0; pass < 2; pass++)
+    for (let k = 0; k < gw * gh; k++) {
+      const idx = pass ? gw * gh - 1 - k : k,
+        ix = idx % gw,
+        iy = Math.floor(idx / gw),
+        s1 = pass ? 1 : -1;
+      let d = dist[idx];
+      if (ix + s1 >= 0 && ix + s1 < gw) d = Math.min(d, dist[idx + s1] + 1);
+      if (iy + s1 >= 0 && iy + s1 < gh) d = Math.min(d, dist[idx + s1 * gw] + 1);
+      if (ix + s1 >= 0 && ix + s1 < gw && iy + s1 >= 0 && iy + s1 < gh) d = Math.min(d, dist[idx + s1 * gw + s1] + 1.41);
+      if (ix - s1 >= 0 && ix - s1 < gw && iy + s1 >= 0 && iy + s1 < gh) d = Math.min(d, dist[idx + s1 * gw - s1] + 1.41);
+      dist[idx] = d;
+    }
+  const shore = (x: number, y: number): V3 => {
+    const ix = Math.max(0, Math.min(gw - 1, x + PAD)),
+      iy = Math.max(0, Math.min(gh - 1, y + PAD));
+    return [Math.max(0, 1 - dist[iy * gw + ix] / 7), 0, 0];
+  };
+  const cell = (x0: number, y0: number, n: number) => g.quadC([x0, y0 + n, SEA_H], [x0 + n, y0 + n, SEA_H], [x0 + n, y0, SEA_H], [x0, y0, SEA_H], shore(x0, y0 + n), shore(x0 + n, y0 + n), shore(x0 + n, y0), shore(x0, y0));
+  // fine where the shore is, coarse out at sea
+  for (let y = -PAD; y < H + PAD; y++) for (let x = -PAD; x < W + PAD; x++) if (dist[(y + PAD) * gw + x + PAD] > 0 || dist[(y + 1 + PAD) * gw + x + 1 + PAD] > 0) cell(x, y, 1);
+  for (let y = -50; y < H + 60; y += 10)
+    for (let x = -50; x < W + 50; x += 10) if (x < -PAD || x >= W + PAD || y < -PAD || y >= H + PAD) cell(x, y, 10);
   const seaCount = g.n - seaFirst;
   g.mat = MAT.plain;
 
@@ -552,17 +699,22 @@ export function buildCity(E: Engine): City {
       g.quad(a, e, [e[0], e[1], top], [a[0], a[1], top], white1, [off / tw, 1, (off + f.canvas.width) / tw, 0]);
       off += f.canvas.width;
       g.mat = MAT.plain;
-      relief(g, b, st, which, f.wins, f.h, !!own);
+      relief(g, b, st, which, f.wins, f.h, !!own, b.id === "cami" || b.id === "karakol");
     }
     g.mat = MAT.plain;
     // the two walls the camera never sees still stop the light
     g.quad([b.x1, b.y0, 0], [b.x0, b.y0, 0], [b.x0, b.y0, top], [b.x1, b.y0, top], wall);
     g.quad([b.x0, b.y0, 0], [b.x0, b.y1, 0], [b.x0, b.y1, top], [b.x0, b.y0, top], wall);
-    if (st.roof === "flat") roofClutter(g, b, top);
+    if (st.roof === "flat" && b.id !== "cami") roofClutter(g, b, top);
+    if (b.id === "cami") {
+      // a plain lead-grey terrace under the domes, with a low stone parapet
+      g.quad([b.x0, b.y1, top], [b.x1, b.y1, top], [b.x1, b.y0, top], [b.x0, b.y0, top], C("#b9c0c2"));
+      for (const [x0, y0, x1, y1] of [[b.x0, b.y1 - 0.16, b.x1, b.y1], [b.x1 - 0.16, b.y0, b.x1, b.y1], [b.x0, b.y0, b.x1, b.y0 + 0.16], [b.x0, b.y0, b.x0 + 0.16, b.y1]]) g.box(x0, y0, top - 0.02, x1, y1, top + 0.22, C(st.trim));
+    }
     capture(sinkFor(g, BZ));
     try {
       g.mat = st.roof === "tile" ? MAT.tile : MAT.plain;
-      roofGeometry(b, st);
+      if (b.id !== "cami") roofGeometry(b, st);
       g.mat = MAT.plain;
       if (own) {
         for (const a of AWNINGS) if (a.bid === b.id) drawAwning(NULL_CTX, a);
@@ -572,6 +724,11 @@ export function buildCity(E: Engine): City {
     }
     blocks.push({ b, shell: { mesh: null as unknown as Mesh, first, count: g.n - first, tex: E.texture(tex), emis: E.texture(emis) }, lamps: 0 });
   }
+
+  // ---- landmarks of Değirmenaltı --------------------------------------------------------------
+  const landmarksFirst = g.n;
+  landmarks(g, lamps);
+  const landmarksCount = g.n - landmarksFirst;
 
   const mesh = E.mesh();
   E.fill(mesh, g);
@@ -583,6 +740,7 @@ export function buildCity(E: Engine): City {
     sea: { mesh, first: seaFirst, count: seaCount, shadow: false },
     rooms: { mesh, first: roomsFirst, count: roomsCount },
     street: { mesh, first: streetFirst, count: streetCount },
+    landmarks: { mesh, first: landmarksFirst, count: landmarksCount },
     signed: { mesh, first: signedFirst, count: signedCount, tex: E.texture(sheet) },
   };
 }

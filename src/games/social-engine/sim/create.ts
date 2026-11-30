@@ -11,7 +11,7 @@ import { emptyLove } from "./life.ts";
 import { RENT } from "../world/people.ts";
 import { rollWeather, stepMany } from "./engine.ts";
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 /** Rent falls due at 20:00 on the 1st of every month; the game starts on 18 April 2017. */
 export const rentDueAfter = (day: number): number => nextMonthStart(day) * DAY + hm(20);
 /** How the player starts. Anything left out is rolled, so no two new lives need be alike. */
@@ -20,6 +20,18 @@ export const DEFAULT_LOOK: Look = { skin: 2, hair: 1, style: 0, top: 4, bottom: 
 
 /** A new game: the neighbourhood wakes at 05:00 and is simulated up to 07:00, so the
  * player steps out into a street that is already in motion. */
+/** A neighbour as they are before their first morning: asleep at home. */
+export function makeNpc(w: World, d: (typeof PEOPLE)[number]): Npc {
+  return {
+    id: d.id, name: d.name, title: d.title, age: d.age, look: { ...d.look }, home: d.home,
+    job: d.job ? { ...d.job } : null, wake: d.wake, bed: d.bed, hobbies: [...d.hobbies], social: d.social,
+    x: 0, y: 0, fx: 0, fy: 1, hidden: d.home, path: [], pi: 0,
+    speed: (1.5 + rnd(w) * 0.45) / TPM, ox: (rnd(w) - 0.5) * 0.5, oy: (rnd(w) - 0.5) * 0.5,
+    act: { type: "sleep", until: START_MIN + rint(w, 0, 6) }, goal: null,
+    hunger: rint(w, 22, 36), money: rint(w, 150, 900), rel: {}, chatCd: 0, commuted: -1, wp: 0, meals: 0, mealDay: 0, mealMask: 0,
+  };
+}
+
 export function createWorld(seed: number, name = "Deniz", look: Look = DEFAULT_LOOK, warm = true, start: Start = {}): World {
   const w: World = {
     v: SAVE_VERSION,
@@ -47,17 +59,7 @@ export function createWorld(seed: number, name = "Deniz", look: Look = DEFAULT_L
     eco: createMarket(),
     over: null,
   };
-  for (const d of PEOPLE) {
-    const n: Npc = {
-      id: d.id, name: d.name, title: d.title, age: d.age, look: { ...d.look }, home: d.home,
-      job: d.job ? { ...d.job } : null, wake: d.wake, bed: d.bed, hobbies: [...d.hobbies], social: d.social,
-      x: 0, y: 0, fx: 0, fy: 1, hidden: d.home, path: [], pi: 0,
-      speed: (1.5 + rnd(w) * 0.45) / TPM, ox: (rnd(w) - 0.5) * 0.5, oy: (rnd(w) - 0.5) * 0.5,
-      act: { type: "sleep", until: START_MIN + rint(w, 0, 6) }, goal: null,
-      hunger: rint(w, 22, 36), money: rint(w, 150, 900), rel: {}, chatCd: 0, commuted: -1, wp: 0, meals: 0, mealDay: 0, mealMask: 0,
-    };
-    w.npcs.push(n);
-  }
+  for (const d of PEOPLE) w.npcs.push(makeNpc(w, d));
   CATS.forEach(([id, catName, coat], i) => {
     const [x, y] = CAT_NAPS[i];
     w.cats.push({ id, name: catName, coat, hx: x, hy: y, x, y, fx: 1, path: [], pi: 0, act: "nap", until: START_MIN + rint(w, 20, 120) });

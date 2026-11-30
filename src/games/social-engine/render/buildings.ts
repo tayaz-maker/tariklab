@@ -76,6 +76,47 @@ export const STYLES: Record<string, Style> = {
     fy: { ground: "r.rr.r", upper: ["wwwwww", "wbwwbw", "wwwwww"] },
     fx: { ground: "rrdDw", upper: ["wwcww", "wwcww", "bwwwb"], sign: { from: 3, to: 5, text: "TURŞUCU HİKMET", bg: "#55752c", fg: "#f6efd0" } },
   },
+  // ---- Değirmenaltı ------------------------------------------------------------------
+  pavyon: {
+    wall: "#5a2f4a", trim: "#e8c35a", shop: "#2a1424", roof: "flat",
+    fy: { ground: "wdDwww", upper: ["w.ww.w"], sign: { from: 0, to: 6, text: "★ YILDIZ PAVYON ★", bg: "#2a1424", fg: "#f6c94c" } },
+    fx: { ground: "......", upper: ["......"] },
+  },
+  kahve: {
+    wall: "#cdb38a", trim: "#f6efdc", shop: "#4a3524", roof: "tile", chimney: true,
+    fy: { ground: "wwDww", upper: ["wbwbw", "wwwww"], sign: { from: 0, to: 5, text: "DEĞİRMEN KIRAATHANESİ", bg: "#4a3524", fg: "#f2dca3" } },
+    fx: { ground: "......", upper: ["......", "......"] },
+  },
+  berber: {
+    wall: "#9db7c4", trim: "#ffffff", shop: "#1f3f5c", roof: "flat", shutter: "#1f3f5c",
+    fy: { ground: "wDdw", upper: ["wcww", "wbww"], sign: { from: 0, to: 3, text: "BERBER CEMİL", bg: "#ffffff", fg: "#b62828" } },
+    fx: { ground: "r.rr.r", upper: ["w.ww.w", "w.ww.w"] },
+  },
+  nalbur: {
+    wall: "#e0d2b0", trim: "#fbf6e6", shop: "#7a3b1f", roof: "tile",
+    fy: { ground: "dwwDw", upper: ["wwbww"], sign: { from: 0, to: 5, text: "DEĞİRMEN NALBURİYE", bg: "#7a3b1f", fg: "#f6efd7" } },
+    fx: { ground: "......", upper: ["......"] },
+  },
+  ruzgar: {
+    wall: "#c7d0b8", trim: "#f7f4e8", shop: "#3f5a45", roof: "flat", shutter: "#3f5a45",
+    fy: { ground: "rrdrr", upper: ["wcwcw", "wcwcw", "wbwbw", "wwwww"] },
+    fx: { ground: "......", upper: ["......", "......", "w.ww.w", "w.ww.w"] },
+  },
+  tepe: {
+    wall: "#e3b9a0", trim: "#fbf3e6", shop: "#7a4a52", roof: "tile", shutter: "#7a4a52",
+    fy: { ground: "rdrrr", upper: ["wbwwb", "wwcww", "wwcww"] },
+    fx: { ground: "r.rr.r", upper: ["w.ww.w", "w.ww.w", "wbwwbw"] },
+  },
+  karakol: {
+    wall: "#e9e4d6", trim: "#ffffff", shop: "#1f3f7a", roof: "flat",
+    fy: { ground: "rrDDrr", upper: ["wwwwww"], sign: { from: 1, to: 5, text: "POLİS MERKEZİ", bg: "#1f3f7a", fg: "#ffffff" } },
+    fx: { ground: "r.r.r", upper: ["wwwww"] },
+  },
+  cami: {
+    wall: "#e8e0cc", trim: "#fbf8ee", shop: "#5c7a6a", roof: "flat",
+    fy: { ground: "r.rDDr.r", upper: ["w.wwww.w"], sign: { from: 2, to: 6, text: "DEĞİRMENALTI CAMİİ", bg: "#5c7a6a", fg: "#fbf8ee" } },
+    fx: { ground: "r.r.r.r", upper: ["w.w.w.w"] },
+  },
 };
 
 export type Awning = { bid: string; face: "x" | "y"; from: number; to: number; at: number; depth: number; z0: number; z1: number; c1: string; c2: string };
@@ -88,6 +129,10 @@ export const AWNINGS: Awning[] = [
   { bid: "fener", face: "y", from: 38, to: 40, at: 9, depth: 0.36, z0: 31, z1: 25, c1: "#2c3e5c", c2: "#f6eed6" },
   { bid: "cay", face: "x", from: 14, to: 19, at: 8, depth: 0.42, z0: 31, z1: 25, c1: "#b5351f", c2: "#f6eed6" },
   { bid: "poyraz", face: "x", from: 22, to: 24, at: 8, depth: 0.36, z0: 31, z1: 25, c1: "#55752c", c2: "#f6eed6" },
+  { bid: "kahve", face: "y", from: 57, to: 62, at: 9, depth: 0.42, z0: 31, z1: 25, c1: "#6b4a2c", c2: "#f6eed6" },
+  { bid: "berber", face: "y", from: 62, to: 64, at: 9, depth: 0.36, z0: 31, z1: 25, c1: "#b62828", c2: "#ffffff" },
+  { bid: "nalbur", face: "y", from: 68, to: 73, at: 9, depth: 0.42, z0: 31, z1: 25, c1: "#7a3b1f", c2: "#f6eed6" },
+  { bid: "pavyon", face: "y", from: 52, to: 54, at: 9, depth: 0.5, z0: 33, z1: 27, c1: "#7a1f4a", c2: "#2a1424" },
 ];
 
 export function drawAwning(c: Ctx, a: Awning): void {

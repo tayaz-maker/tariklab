@@ -186,7 +186,7 @@ export function hold(w: World, why: string, minutes: number): void {
 /** Is a patrol close enough, or the luck bad enough, for this to end with the police? */
 export function bustRoll(w: World, base: number): boolean {
   const p = w.player,
-    cop = w.npcs.find((n) => n.job?.route === "patrol" && !n.hidden && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 36);
+    cop = w.npcs.find((n) => (n.job?.route === "patrol" || n.job?.route === "devriye") && !n.hidden && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 36);
   return rnd(w) < base * (cop ? 4 : 1) * (p.law.denetim > minuteOf(w) ? 1.5 : 1);
 }
 
@@ -270,7 +270,7 @@ export function viceMinute(w: World, m: number): void {
   if (b.ill) bump(p, "saglik", -0.004);
   // a night patrol that comes close may stop and search; indoors nobody does
   if (!away && !venueAt(p.x, p.y) && carriesIllegal(p) && (todOf(m) >= hm(22) || todOf(m) < hm(6)) && m % 5 === 0) {
-    const cop = w.npcs.find((n) => n.job?.route === "patrol" && !n.hidden && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 6.25);
+    const cop = w.npcs.find((n) => (n.job?.route === "patrol" || n.job?.route === "devriye") && !n.hidden && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 6.25);
     if (cop && rnd(w) < 0.06 * (b.alkol >= 50 || Object.keys(b.high).length ? 2.5 : 1)) w.toast = { text: bust(w, "üst aramasında"), tick: w.tick };
   }
   if (p.law.ruhsat === 1 && m >= p.law.ruhsatAt) {

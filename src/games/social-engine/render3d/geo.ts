@@ -148,6 +148,12 @@ export class Geo {
   orb2(x: number, y: number, h: number, rx: number, rh: number, col: V3, _s = 0, _r = 0): void {
     this.orb(x, y, h, rx, rx, rh, col, 9, 6);
   }
+  /** A flat quad with its own colour at each corner (used for the sea: depth is painted in). */
+  quadC(a: V3, b: V3, c: V3, d: V3, ca: V3, cb: V3, cc: V3, cd: V3): void {
+    this.grow(6);
+    const n = this.wn([0, 0, 1]);
+    for (const [p, col] of [[a, ca], [b, cb], [c, cc], [a, ca], [c, cc], [d, cd]] as [V3, V3][]) this.put(this.w(p), n[0], n[1], n[2], col, 0, 0);
+  }
   /** An upright prism with `sides` faces: a pole, a trunk, a drum. */
   drum(x: number, y: number, h0: number, h1: number, r0: number, r1: number, col: V3, sides = 8, cap = true): void {
     for (let i = 0; i < sides; i++) {

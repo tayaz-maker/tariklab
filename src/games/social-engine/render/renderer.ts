@@ -1,7 +1,7 @@
 import type { Npc, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { TPM, hm, minuteOf, todOf, dayOf } from "../core/time.ts";
-import { BUILDINGS, PROPS, SPOTS, VENUES, type Building, type Prop, T, W, H, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
+import { BUILDINGS, CANAL, PROPS, SPOTS, VENUES, type Building, type Prop, T, W, H, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { AMBIENT } from "../world/lines.ts";
 import { ferryAt } from "../sim/ferry.ts";
 import type { Target } from "../sim/player.ts";
@@ -48,11 +48,13 @@ type Node = {
 const CHUNK = 512;
 const SHOP_HOURS: Record<string, [number, number]> = {
   balik: [hm(8), hm(18, 30)], sahaf: [hm(10), hm(19)], fener: [hm(9, 30), hm(18, 30)], eczane: [hm(9), hm(19)], poyraz: [hm(10), hm(20)],
+  kahve: [hm(7, 30), hm(23, 59)], berber: [hm(9), hm(19, 30)], nalbur: [hm(8, 30), hm(19)], karakol: [0, hm(23, 59)], pavyon: [hm(20, 30), hm(23, 59)],
 };
-export const BOATS: [number, number, string][] = [[45.9, 20.5, "#c5452f"], [46.1, 23.2, "#3d7393"], [20.2, 28.3, "#e6bd3f"], [8.4, 28.2, "#f4f1ea"], [46, 9.5, "#3f7f5c"]];
+export const BOATS: [number, number, string][] = [[45.9, 20.5, "#c5452f"], [46.1, 23.2, "#3d7393"], [20.2, 28.3, "#e6bd3f"], [8.4, 28.2, "#f4f1ea"], [46.2, 7.2, "#3f7f5c"], [60.5, 28.2, "#f4f1ea"], [74.2, 28.3, "#c5452f"], [46.6, 15.4, "#e6bd3f"]];
 export const BOLLARDS: [number, number][] = [];
-for (let x = 1.5; x < 45; x += 3) if (x < 22.5 || x > 27.5) BOLLARDS.push([x, 26.86]);
-for (let y = 4.5; y < 27; y += 3) BOLLARDS.push([44.86, y]);
+for (let x = 1.5; x < W; x += 3) if ((x < 22.5 || x > 27.5) && (x < 44.9 || x > 48.6)) BOLLARDS.push([x, 26.86]);
+for (let y = 4.5; y < 24; y += 3) if (y < 9.2 || y > 12.8) BOLLARDS.push([48.14, y]);
+for (let y = 4.5; y < 27; y += 3) if ((y < 9.2 || y > 12.8) && (y < 24.4 || y > 26.6)) BOLLARDS.push([44.86, y]);
 
 export const DECOR: Decor[] = [
   { k: "pot", x: 10.2, y: 9.26, a: 2 }, { k: "pot", x: 12.75, y: 9.26, a: 0 }, { k: "pot", x: 33.25, y: 9.26, a: 2 }, { k: "pot", x: 35.7, y: 9.26, a: 3 },
@@ -80,8 +82,9 @@ const birdSpot = (): [number, number] => {
 
 // The city beyond the slice: two rows to the north, three columns to the west.
 export const BACKDROP: Building[] = [];
-for (const gy of [-11, -4]) for (let gx = -26; gx + 6 <= 45; gx += 7) BACKDROP.push({ id: `bn${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 6, floors: 4 + Math.floor(hash(gx, gy, 5) * 4) });
+for (const gy of [-11, -4]) for (let gx = -26; gx + 6 <= W + 18; gx += 7) if (gx + 6 <= CANAL[0] || gx >= CANAL[1]) BACKDROP.push({ id: `bn${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 6, floors: 4 + Math.floor(hash(gx, gy, 5) * 4) });
 for (const gx of [-19, -12, -5]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `bw${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 4 + Math.floor(hash(gx, gy, 6) * 4) });
+for (const gx of [W + 1, W + 8, W + 15]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `be${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 4 + Math.floor(hash(gx, gy, 7) * 4) });
 BACKDROP.sort((a, b) => a.x1 + a.y1 - b.x1 - b.y1);
 
 export const CRIES: Record<string, string[]> = {
@@ -92,7 +95,7 @@ export const CRIES: Record<string, string[]> = {
   "w.kayik": ["Koya kayık var, kayık!"],
 };
 
-const isSea = (x: number, y: number): boolean => (inMap(x, y) ? tileAt(x, y) === T.SEA : y >= 27 || x >= 45);
+const isSea = (x: number, y: number): boolean => (inMap(x, y) ? tileAt(x, y) === T.SEA : y >= 27 || (x >= CANAL[0] && x < CANAL[1]));
 
 export function createRenderer(canvas: HTMLCanvasElement) {
   const c = canvas.getContext("2d", { alpha: false })! as Ctx;
@@ -288,12 +291,17 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     c.fillStyle = "rgba(70,178,176,0.16)";
     for (const [w0, w1] of [[0, 1.3], [0, 2.8]]) {
       c.beginPath();
+      // along the whole south shore, and the length of the canal
       c.moveTo(px(-26, 27 + w0), py(-26, 27 + w0));
-      c.lineTo(px(45 + w1, 27 + w1), py(45 + w1, 27 + w1));
-      c.lineTo(px(45 + w1, -26), py(45 + w1, -26));
-      c.lineTo(px(45, -26), py(45, -26));
-      c.lineTo(px(45, 27), py(45, 27));
-      c.lineTo(px(-26, 27), py(-26, 27));
+      c.lineTo(px(W + 26, 27 + w0), py(W + 26, 27 + w0));
+      c.lineTo(px(W + 26, 27 + w1 + 0.01), py(W + 26, 27 + w1 + 0.01));
+      c.lineTo(px(-26, 27 + w1 + 0.01), py(-26, 27 + w1 + 0.01));
+      c.closePath();
+      c.moveTo(px(CANAL[0], -26), py(CANAL[0], -26));
+      c.lineTo(px(CANAL[1], -26), py(CANAL[1], -26));
+      c.lineTo(px(CANAL[1], 27), py(CANAL[1], 27));
+      c.lineTo(px(CANAL[0], 27), py(CANAL[0], 27));
+      c.closePath();
       c.fill();
     }
     const sun = Math.max(0, Math.min(1, Math.min((tod - 360) / 825, 1 - (tod - 360) / 825) * 9)) * (raining ? 0 : 1);
@@ -410,7 +418,9 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     };
     foam(-26, 27, 23, 27);
     foam(27, 27, 45, 27);
-    foam(45, 27, 45, 3);
+    foam(45, 27, 45, 12);
+    foam(45, 10, 45, 3);
+    foam(48, 27, W + 20, 27);
     foam(23, 34, 27, 34);
     foam(27, 34, 27, 27);
 
