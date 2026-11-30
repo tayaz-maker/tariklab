@@ -1812,3 +1812,7 @@ The ground is laid, not painted flat: flagstones on the square and quay, small s
 ## 2026-11-30 — SOCIAL ENGINE: quality pass 3
 
 Midday light is warmer and stronger (sun, sky and ground bounce retuned). Iron manhole covers sit in the setts. At night the quay lamps are reflected in the water as broken streaks along the swell.
+
+## 2026-11-30 — SOCIAL ENGINE: quality pass 4
+
+People are redrawn with stylised proportions: larger heads and hands, stockier bodies, shorter legs, rounded shoulders, cuffs, proper shoes, an open jacket with buttons. Small life is added: leaves fall from the trees and lie where they land, butterflies fly over the grass by day, moths circle the lamps at night. Sun shadows use nine rotated taps for a soft edge. Pot plants are faceted like the tree crowns.
