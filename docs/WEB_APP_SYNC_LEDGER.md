@@ -1824,3 +1824,7 @@ Each venue is furnished for what it is, without touching the walkable map: a hig
 ## 2026-11-30 — SOCIAL ENGINE: quality pass 6 (reflections)
 
 The 3D view gains a mirrored scene pass (half resolution, skipped in lite mode and when the adaptive quality has dropped): the sea reflects the quay, boats, kiosk, lamps and lit windows, broken by the swell, and in rain the wet paving mirrors the street, clearly in the puddles. The mirror is taken about the ground plane; the lower sea level is a constant screen shift in this orthographic projection. Window glass holds the sky by day and flashes when the sun finds it. People ease into a turn and into a stride instead of snapping.
+
+## 2026-11-30 — SOCIAL ENGINE: quality pass 7
+
+The statue on the square is a working fountain: a filled basin, four arcs of water from bronze spouts, rings where they land. The ferry leaves a wake of foam astern and a curl off the hull while it moves. Where nothing stands in the water's mirror there is sky with the same drifting clouds whose shadows cross the square. `?qa=1&fx=1` keeps the full effects on in the test harness so the reflection path can be photographed.

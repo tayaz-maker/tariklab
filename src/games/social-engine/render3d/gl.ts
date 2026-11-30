@@ -141,7 +141,12 @@ void main(){
     if (uReflK > 0.5) {
       // the quay, the boats and the lamps stand upside down in the water, broken by the swell
       vec2 suv = gl_FragCoord.xy/uScreen - uReflShift + n.xz*vec2(0.035, 0.06) + vec2(0.0, 0.004*w4);
-      vec3 rc = texture(uRefl, suv).rgb*0.6 + texture(uRefl, suv + vec2(0.0, 0.006)).rgb*0.2 + texture(uRefl, suv - vec2(0.0, 0.006)).rgb*0.2;
+      vec4 rs = texture(uRefl, suv)*0.6 + texture(uRefl, suv + vec2(0.0, 0.006))*0.2 + texture(uRefl, suv - vec2(0.0, 0.006))*0.2;
+      // where nothing stands in the mirror there is sky, and the same clouds whose shadows cross the square
+      vec2 kp = (q + n.xz*6.0)*0.07 + vec2(uTime*0.012, uTime*0.005);
+      float cl = smoothstep(0.45, 0.8, vnoise(kp)*0.7 + vnoise(kp*2.7 + 4.0)*0.3)*(1.0 - 0.75*uNight);
+      vec3 skyc = mix(uSky*1.25, uSky*0.9 + uSunCol*0.5 + vec3(0.25), cl);
+      vec3 rc = mix(skyc, rs.rgb, clamp(rs.a, 0.0, 1.0));
       alb *= 1.0 - rk; em += rc*rk*0.85;
     } else alb = mix(alb, uSky*1.25, rk);
     // foam breathing against the wall
@@ -519,7 +524,7 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
     if (useRefl) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, reflT!.fbo);
       gl.viewport(0, 0, reflT!.w, reflT!.h);
-      gl.clearColor(s.sky[0] * 1.25, s.sky[1] * 1.25, s.sky[2] * 1.25, 1);
+      gl.clearColor(s.sky[0] * 1.25, s.sky[1] * 1.25, s.sky[2] * 1.25, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       scene(true);
     }

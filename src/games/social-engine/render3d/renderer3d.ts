@@ -263,6 +263,28 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
           u = fly ? (k - 0.9) / 0.1 : 0;
         pigeon(g, px0 + (px1 - px0) * u, py0 + (py1 - py0) * u, fly ? Math.sin(u * Math.PI) * 0.7 : 0, fly ? Math.atan2(py1 - py0, px1 - px0) : hash(i, slot, 3) * 6.28 + Math.sin(t / 1300 + i) * 0.5, fly, t, i);
       }
+    // the fountain plays: four arcs of water from the plinth into the basin, and rings where they land
+    if (inView(25, 18, 80)) {
+      const wet: [number, number, number] = dark > 0.5 ? [0.5, 0.6, 0.72] : [0.86, 0.94, 0.97];
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+        for (let j = 0; j < 9; j++) {
+          const u = (t / 1000 + j / 9 + i * 0.13) % 1,
+            r = 0.4 + u * 0.62,
+            z = 0.93 + u * 0.75 - u * u * 1.26;
+          g.orb(25 + Math.cos(a) * r, 18 + Math.sin(a) * r, z, 0.022, 0.022, 0.03, wet, 4, 3);
+        }
+        const k = (t / 700 + i * 0.25) % 1,
+          rr = 0.05 + k * 0.2,
+          cx = 25 + Math.cos(a) * 1.02,
+          cy = 18 + Math.sin(a) * 1.02;
+        for (let q = 0; q < 8; q++) {
+          const b0 = (q / 8) * Math.PI * 2,
+            b1 = ((q + 0.55) / 8) * Math.PI * 2;
+          g.quad([cx + Math.cos(b0) * rr, cy + Math.sin(b0) * rr, 0.42], [cx + Math.cos(b1) * rr, cy + Math.sin(b1) * rr, 0.42], [cx + Math.cos(b1) * (rr + 0.018), cy + Math.sin(b1) * (rr + 0.018), 0.42], [cx + Math.cos(b0) * (rr + 0.018), cy + Math.sin(b0) * (rr + 0.018), 0.42], wet);
+        }
+      }
+    }
     // small life: leaves coming down off the trees, butterflies over the grass, moths round the lamps
     const fleck = (x: number, y: number, z: number, r: number, spin: number, tilt: number, col: [number, number, number]) => {
       const cx = Math.cos(spin) * r,

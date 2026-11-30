@@ -127,6 +127,19 @@ function statue(g: Geo): void {
     bronze = C("#3f7a68");
   g.lathe(25, 18, [[0, 1.2], [0.14, 1.2], [0.16, 1.12], [0.17, 0.95], [0.3, 0.95], [0.32, 0.88]], dark, 28);
   g.lathe(25, 18, [[0.32, 0.5], [0.4, 0.5], [0.44, 0.42], [0.5, 0.38], [1.25, 0.33], [1.3, 0.4], [1.36, 0.44], [1.4, 0.44], [1.42, 0.4]], stone, 20);
+  // the basin is full: the square's fountain
+  g.mat = MAT.water;
+  const pool: V3 = [1, 1, 1];
+  for (let i = 0; i < 24; i++) {
+    const a0 = (i / 24) * Math.PI * 2,
+      a1 = ((i + 1) / 24) * Math.PI * 2;
+    g.tri([25, 18, 0.415], [25 + Math.cos(a1) * 1.33, 18 + Math.sin(a1) * 1.33, 0.415], [25 + Math.cos(a0) * 1.33, 18 + Math.sin(a0) * 1.33, 0.415], pool);
+  }
+  g.mat = MAT.plain;
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    g.tube([25 + Math.cos(a) * 0.3, 18 + Math.sin(a) * 0.3, 0.9], [25 + Math.cos(a) * 0.4, 18 + Math.sin(a) * 0.4, 0.93], 0.03, 0.022, bronze, 6);
+  }
   // a cormorant drying its wings
   g.orb(25, 18, 1.78, 0.17, 0.17, 0.3, bronze, 12, 8);
   g.tube([25, 18, 1.98], [25.08, 18.08, 2.38], 0.07, 0.045, bronze, 8);
