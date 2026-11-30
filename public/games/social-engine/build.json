@@ -1,16 +1,16 @@
 {
   "game": "social-engine",
-  "sourceDigest": "0f578c50edfe7160372d2469dad6b12d405ba8ec13507b01350786aa8db265e2",
+  "sourceDigest": "99a0d98a86124c05bb07e2157b6533c0f0827fc108761d4d1cf433a962238af0",
   "files": [
     {
       "file": "index.html",
       "bytes": 5835,
-      "sha256": "500779f0aafe160a98df72547963c8458d2dde779f4e1b1689980a229e866d51"
+      "sha256": "79509fa8efa42f7fe1376f0fae0535a50716ed4cbf822cf38c69c649c5f227ad"
     },
     {
-      "file": "app-64b40f0aedde.js",
-      "bytes": 366606,
-      "sha256": "64b40f0aedde4d6878c42b58f20c74a90da6a14897a21851fd64032b0049288d"
+      "file": "app-f9830739e777.js",
+      "bytes": 367795,
+      "sha256": "f9830739e7771e65609a50e766a81fdaaa650d02ba094969297f04c1a19a6055"
     },
     {
       "file": "styles-dae2e0d00420.css",

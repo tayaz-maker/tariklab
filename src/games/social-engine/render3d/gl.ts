@@ -20,7 +20,7 @@ const FS = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 vPos; in vec3 vNrm; in vec3 vCol; in vec2 vUv; in float vMat; in vec4 vL;
 uniform sampler2D uTex, uEmis, uRefl; uniform sampler2DShadow uShadow;
-uniform vec2 uScreen, uReflShift; uniform float uReflK, uClip;
+uniform vec2 uScreen, uReflShift; uniform float uReflK, uClip, uMist;
 uniform vec3 uSunDir, uSunCol, uSky, uGround, uFog, uFocus, uCamDir;
 uniform float uNight, uTime, uAlpha, uShadowK, uWet, uTexel, uLit;
 uniform vec4 uLamp[24]; uniform int uLamps;
@@ -210,6 +210,11 @@ void main(){
   lit += em;
   float far = dot(vPos - uFocus, uCamDir);
   lit = mix(lit, uFog, smoothstep(14.0, 52.0, far)*0.62);
+  // ground mist: lies low over the water and the streets at first light and in rain, and drifts
+  if (uMist > 0.01) {
+    float mn = vnoise(vPos.xz*0.16 + vec2(uTime*0.03, uTime*0.012))*0.6 + vnoise(vPos.xz*0.45 - vec2(uTime*0.02, 0.0))*0.4;
+    lit = mix(lit, uFog*1.05 + vec3(0.03), clamp(uMist*exp(-max(vPos.y, -0.4)*1.1)*(0.3 + 0.85*mn), 0.0, 0.45));
+  }
   o = vec4(lit, uAlpha);
 }`;
 
@@ -283,7 +288,7 @@ export type Mesh = { vao: WebGLVertexArrayObject; vbo: WebGLBuffer; count: numbe
 export type Item = { mesh: Mesh; first?: number; count?: number; tex?: WebGLTexture | null; emis?: WebGLTexture | null; alpha?: number; shadow?: boolean; lit?: number; add?: boolean; refl?: boolean };
 export type Scene = {
   vp: Float32Array; lvp: Float32Array; sunDir: number[]; sunCol: number[]; sky: number[]; ground: number[]; fog: number[];
-  focus: number[]; camDir: number[]; night: number; time: number; shadowK: number; aoRadius: number; wet: number; warm: number; lamps: number[]; items: Item[]; mirror?: number;
+  focus: number[]; camDir: number[]; night: number; time: number; shadowK: number; aoRadius: number; wet: number; warm: number; lamps: number[]; items: Item[]; mirror?: number; mist?: number;
 };
 
 export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
@@ -523,6 +528,7 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
       gl.uniform1i(U(main, "uShadow"), 2);
       gl.uniform1i(U(main, "uRefl"), 3);
       gl.uniform1f(U(main, "uClip"), mirror ? 1 : 0);
+      gl.uniform1f(U(main, "uMist"), s.mist ?? 0);
       gl.uniform1f(U(main, "uReflK"), !mirror && useRefl ? 1 : 0);
       gl.uniform2f(U(main, "uScreen"), W, H);
       // the mirror is taken about the ground; the sea lies lower, which in this projection is a plain shift of the picture
