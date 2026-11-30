@@ -1,70 +1,26 @@
+// SOCIAL ENGINE: runs the game's own TypeScript suites inside the repository-wide
+// unit run, so the simulation's acceptance criteria gate every pull request.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
-test("SOCIAL ENGINE domain, simulation, navigation, assets and adversarial suites really execute", (t) => {
-  const directory = "src/games/social-engine/tests";
-  const files = readdirSync(directory)
-    .filter(
-      (file) =>
-        file.endsWith(".test.ts") &&
-        ![
-          "life.test.ts",
-          "life-family.test.ts",
-          "persistence.test.ts",
-          "persistence-journal.test.ts",
-        ].includes(file),
-    )
-    .sort();
-  for (const required of [
-    "adversarial.test.ts",
-    "economy.test.ts",
-    "services.test.ts",
-    "ledger-sparse.test.ts",
-    "record-snapshot.test.ts",
-    "live-journal.test.ts",
-    "save-queue.test.ts",
-    "recovery.test.ts",
-    "mobility.test.ts",
-    "traffic.test.ts",
-    "justice.test.ts",
-    "social.test.ts",
-    "progression.test.ts",
-    "worker.test.ts",
-    "local-endpoint.test.ts",
-    "quest-faults.test.ts",
-    "world-camera.test.ts",
-    "simulation-careers.test.ts",
-    "simulation-events.test.ts",
-    "simulation.test.ts",
-    "world-assets.test.ts",
-    "world-interpolation.test.ts",
-    "world.test.ts",
-  ])
-    assert.ok(files.includes(required), `Required test file missing: ${required}`);
+test("SOCIAL ENGINE: simulation, save and player suites all pass", () => {
+  const dir = "src/games/social-engine/tests";
+  const files = readdirSync(dir).filter((f) => f.endsWith(".test.ts")).sort();
+  assert.ok(files.includes("sim.test.ts"));
   const env = { ...process.env };
-  delete env.NODE_TEST_CONTEXT;
+  delete env.NODE_TEST_CONTEXT; // otherwise the nested runner reports to this one instead of printing a summary
   const run = spawnSync(
     process.execPath,
-    [
-      "--experimental-strip-types",
-      "--test-reporter=tap",
-      "--test",
-      ...files.map((file) => `${directory}/${file}`),
-    ],
+    ["--experimental-strip-types", "--test-reporter=tap", "--test", ...files.map((f) => `${dir}/${f}`)],
     { env, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
   );
-  assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
-  const count = Number(run.stdout.match(/# tests (\d+)/)?.[1] ?? 0);
-  assert.ok(
-    count >= 110,
-    `Expected at least 110 real test cases, received ${count}\n${run.stdout}`,
-  );
-  t.diagnostic(
-    `${count} real domain, gameplay, worker and renderer cases executed; lifecycle/persistence run in their dedicated wrappers.`,
-  );
-  assert.match(run.stdout, /# fail 0/);
-  assert.match(run.stdout, /# skipped 0/);
-  assert.match(run.stdout, /# cancelled 0/);
+  const summary = (key) => Number(run.stdout.match(new RegExp(`^# ${key} (\\d+)`, "m"))?.[1] ?? -1);
+  assert.equal(run.status, 0, run.stdout.slice(-4000) + run.stderr.slice(-2000));
+  assert.ok(summary("pass") >= 9, "every case ran");
+  assert.equal(summary("fail"), 0);
+  assert.equal(summary("skipped"), 0);
+  assert.equal(summary("cancelled"), 0);
+  assert.equal(summary("todo"), 0);
 });

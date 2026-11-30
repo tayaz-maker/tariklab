@@ -1,42 +1,22 @@
+// Minimal static server for local play and the browser bot: serves public/ on 127.0.0.1.
 import http from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { resolve, extname, sep } from "node:path";
-const root = resolve("public"),
-  port = Number(process.env.SOCIAL_ENGINE_PORT || 8097);
-const mime = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript",
-  ".mjs": "text/javascript",
-  ".css": "text/css",
-  ".json": "application/json",
-  ".png": "image/png",
-  ".svg": "image/svg+xml",
-  ".webp": "image/webp",
-};
+import { extname, resolve, sep } from "node:path";
+
+const root = process.env.SE_ROOT ? resolve(process.env.SE_ROOT) : resolve(import.meta.dirname, "../../public");
+const port = Number(process.env.SE_PORT || 8098);
+const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json" };
 http
   .createServer(async (req, res) => {
     try {
-      const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
-      if (pathname === "/oyna/social-engine") {
-        res.writeHead(200, { "content-type": "text/html" });
-        res.end(
-          '<!doctype html><html lang="tr"><title>SOCIAL ENGINE</title><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block}</style><iframe title="SOCIAL ENGINE" src="/games/social-engine/index.html"></iframe></html>',
-        );
-        return;
-      }
-      let file = resolve(root, "." + pathname);
-      if (!file.startsWith(root + sep)) throw Error("Forbidden");
+      let file = resolve(root, "." + decodeURIComponent(new URL(req.url, "http://x").pathname));
+      if (!file.startsWith(root + sep)) throw new Error("outside root");
       if ((await stat(file)).isDirectory()) file = resolve(file, "index.html");
-      res.writeHead(200, {
-        "content-type": mime[extname(file)] || "application/octet-stream",
-        "cache-control": "no-store",
-      });
+      res.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
       res.end(await readFile(file));
     } catch {
       res.writeHead(404);
       res.end("Not found");
     }
   })
-  .listen(port, "127.0.0.1", () =>
-    console.log(`Isolated static preview http://127.0.0.1:${port}/oyna/social-engine`),
-  );
+  .listen(port, "127.0.0.1", () => console.log(`http://127.0.0.1:${port}/games/social-engine/`));
