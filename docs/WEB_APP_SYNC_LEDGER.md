@@ -1832,3 +1832,7 @@ The statue on the square is a working fountain: a filled basin, four arcs of wat
 ## 2026-11-30 — SOCIAL ENGINE: quality pass 8
 
 A fishing boat works its way along the strait beyond the ferry berth, with a wake and its own reflection. The old tram line runs down Çarşı Sokağı and Değirmen Caddesi as two steel rails let into the setts. Moonlight glitters on the water at night. Panels, prompts and toasts ease in, buttons respond to hover and press, and status bars glide; all of it is switched off under `prefers-reduced-motion`. Release note: the production workflow needs every push workflow on the commit finished, not only `ci`; dispatching earlier fails its guard.
+
+## 2026-11-30 — SOCIAL ENGINE: quality pass 9
+
+A red-and-cream tram runs the length of Çarşı Sokağı and Değirmen Caddesi and back, calls at five stops, crosses the canal bridge, lights its saloon and headlamp after dusk, and waits for anyone standing on the line. It is drawn by the 3D view only and does not touch the simulation. The rails now also cross the canal quays. Rain spreads rings on the wet paving. Everyone and the tram have a soft contact shadow, stronger at night and under cloud, so nothing floats when the sun is down.
