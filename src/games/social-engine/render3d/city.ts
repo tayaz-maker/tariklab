@@ -3,7 +3,7 @@
 // The façades, the paving and most of the props are the same art the 2D renderer draws: the
 // painters are asked for flat textures, or their solid shapes are captured as geometry.
 import { hash, hashStr } from "../core/rng.ts";
-import { BUILDINGS, CANAL, PROPS, T, W, H, tileAt, venueAt, type Building } from "../world/map.ts";
+import { BUILDINGS, CANAL, PROPS, T, W, H, isHome, tileAt, venueAt, type Building } from "../world/map.ts";
 import { PAL } from "../render/palette.ts";
 import { NULL_CTX, capture, setFlat, type Sink } from "../render/iso.ts";
 import { paintGround } from "../render/ground.ts";
@@ -47,9 +47,9 @@ export function sinkFor(g: Geo, zs: number): Sink {
   };
 }
 
-export type Block = { b: Building; shell: Item; lamps: number };
+export type Block = { b: Building; shell: Item; glow: Item | null; lamps: number };
 export type Tree = { x: number; y: number; item: Item };
-export type City = { ground: Item; sea: Item; blocks: Block[]; rooms: Item; street: Item; signed: Item; landmarks: Item; trees: Tree[]; lamps: number[]; mesh: Mesh };
+export type City = { halos: Item; ground: Item; sea: Item; blocks: Block[]; rooms: Item; street: Item; signed: Item; landmarks: Item; trees: Tree[]; lamps: number[]; mesh: Mesh };
 
 const isSea = (x: number, y: number): boolean => (x >= 0 && y >= 0 && x < W && y < H ? tileAt(x, y) === T.SEA : y >= 27 || (x >= CANAL[0] && x < CANAL[1]));
 
@@ -305,6 +305,22 @@ function roofClutter(g: Geo, b: Building, top: number): void {
     g.box(tx - 0.05, ty - 0.05, top + 1.05, tx + 1.05, ty + 1.25, top + 1.12, C("#8d8678"));
     g.box(tx + 0.3, ty + 1.2, top, tx + 0.7, ty + 1.21, top + 0.85, C("#4a5a52"));
   }
+}
+
+/** Light hanging in the air: a soft disc that always faces the camera. */
+export function halo(g: Geo, x: number, y: number, h: number, r: number, col: V3): void {
+  const k = Math.SQRT1_2 * r,
+    u = 0.3536 * r,
+    up = 0.866 * r;
+  g.mat = MAT.halo;
+  g.quad([x - k + u, y + k + u, h - up], [x + k + u, y - k + u, h - up], [x + k - u, y - k - u, h + up], [x - k - u, y + k - u, h + up], col, [-1, -1, 1, 1]);
+  g.mat = MAT.plain;
+}
+/** Light lying on the paving: an oval pool. */
+export function spill(g: Geo, x: number, y: number, rx: number, ry: number, col: V3): void {
+  g.mat = MAT.halo;
+  g.quad([x - rx, y + ry, 0.025], [x + rx, y + ry, 0.025], [x + rx, y - ry, 0.025], [x - rx, y - ry, 0.025], col, [-1, -1, 1, 1]);
+  g.mat = MAT.plain;
 }
 
 /** The mosque's dome and minaret, the flag over the police station, the pavyon's neon. */
@@ -576,6 +592,46 @@ export function buildCity(E: Engine): City {
     g.quad([b.x0, b.y0 + 0.03, 0], [b.x1, b.y0 + 0.03, 0], [b.x1, b.y0 + 0.03, band], [b.x0, b.y0 + 0.03, band], C(w1));
     g.quad([b.x0 + 0.03, b.y1, band], [b.x0 + 0.03, b.y0, band], [b.x0 + 0.03, b.y0, hi], [b.x0 + 0.03, b.y1, hi], C(w0));
     g.quad([b.x0 + 0.03, b.y1, 0], [b.x0 + 0.03, b.y0, 0], [b.x0 + 0.03, b.y0, band], [b.x0 + 0.03, b.y1, band], C(w1));
+    // the walls have thickness where the roof was lifted off: a cut section, a dado rail, a skirting board
+    const cut: V3 = [0.23, 0.2, 0.19],
+      rail = C("#f1ede2"),
+      skirt = C("#6e4a2c");
+    g.box(b.x0 - 0.13, b.y0 - 0.13, hi - 0.02, b.x1, b.y0 + 0.03, hi, cut);
+    g.box(b.x0 - 0.13, b.y0 - 0.13, hi - 0.02, b.x0 + 0.03, b.y1, hi, cut);
+    g.box(b.x0 + 0.03, b.y0 + 0.03, band - 0.03, b.x1, b.y0 + 0.055, band + 0.03, rail);
+    g.box(b.x0 + 0.03, b.y0 + 0.03, band - 0.03, b.x0 + 0.055, b.y1, band + 0.03, rail);
+    g.box(b.x0 + 0.03, b.y0 + 0.03, 0.012, b.x1, b.y0 + 0.05, 0.12, skirt);
+    g.box(b.x0 + 0.03, b.y0 + 0.03, 0.012, b.x0 + 0.05, b.y1, 0.12, skirt);
+    // floorboards or tiles: a fine joint between them
+    const joint: V3 = [0.42, 0.33, 0.24];
+    for (let y = b.y0 + 1; y < b.y1; y++) g.box(b.x0, y - 0.004, 0.012, b.x1, y + 0.004, 0.014, joint);
+    for (let x = b.x0 + 1; x < b.x1; x++) g.box(x - 0.004, b.y0, 0.012, x + 0.004, b.y1, 0.014, joint);
+    // a pendant lamp over the middle of the room, and a shelf of books on the back wall
+    const lx = b.x0 + (b.x1 - b.x0) * 0.3,
+      ly = b.y0 + (b.y1 - b.y0) * 0.3;
+    g.tube([lx, ly, hi + 0.3], [lx, ly, 2.28], 0.008, 0.008, C("#2a2622"), 4, false);
+    g.lathe(lx, ly, [[2.1, 0.24], [2.18, 0.18], [2.27, 0.06], [2.3, 0.03]], C(isHome(b.id) ? "#d9a441" : "#3f7f5c"), 14);
+    g.mat = MAT.glow;
+    g.glow = 2.6;
+    g.on = 1;
+    g.orb(lx, ly, 2.12, 0.07, 0.07, 0.07, C("#ffe9b8"), 8, 5);
+    g.on = 0;
+    g.glow = 0;
+    g.mat = MAT.plain;
+    // the shelf takes whichever side of the window has room for it
+    const winX = b.x0 + 0.8 + hash(Math.abs(hashStr(b.id)), 1) * Math.max(0.2, b.x1 - b.x0 - 2.6),
+      roomL = winX - 0.3 - b.x0,
+      roomR = b.x1 - (winX + 1.3),
+      sx = roomR >= 1.6 ? winX + 1.35 + (roomR - 1.6) * 0.5 : roomL >= 1.7 ? b.x0 + 0.2 + (roomL - 1.7) * 0.5 : -99;
+    if (sx > -50) {
+      g.box(sx, b.y0 + 0.05, 1.42, sx + 1.4, b.y0 + 0.3, 1.46, C("#7a5638"));
+      let u = sx + 0.06;
+      for (let i = 0; u < sx + 1.3; i++) {
+        const wdt = 0.05 + hash(i, hashStr(b.id), 2) * 0.05;
+        if (hash(i, hashStr(b.id), 5) > 0.2) g.box(u, b.y0 + 0.07, 1.46, u + wdt, b.y0 + 0.27, 1.66 + hash(i, hashStr(b.id), 3) * 0.12, C(["#c5452f", "#3d7393", "#e6bd3f", "#3f7f5c", "#ece5d2", "#8f4d6e"][Math.floor(hash(i, hashStr(b.id), 4) * 6)]));
+        u += wdt + 0.006;
+      }
+    }
   }
   capture(street);
   try {
@@ -606,7 +662,7 @@ export function buildCity(E: Engine): City {
     const py = b.y0 + 0.7 + hash(v, 2) * Math.max(0.2, b.y1 - b.y0 - 2.2);
     g.box(b.x0 + 0.03, py, 1.25, b.x0 + 0.06, py + 0.7, 1.8, C("#6e4a2c"));
     g.box(b.x0 + 0.06, py + 0.05, 1.3, b.x0 + 0.065, py + 0.65, 1.75, C(["#d8c9a0", "#9fb7c2", "#d9a08a"][v % 3]));
-    g.box(b.x0 + 0.065, py + 0.15, 1.3, b.x0 + 0.07, py + 0.55, 1.5, C(["#3f7f5c", "#2f4b6e", "#8f4d6e"][(v >> 2) % 3]));
+    g.box(b.x0 + 0.065, py + 0.15, 1.3, b.x0 + 0.07, py + 0.55, 1.5, C(["#3f7f5c", "#2f4b6e", "#8f4d6e"][Math.floor(v / 4) % 3]));
   }
   const roomsCount = g.n - roomsFirst;
 
@@ -690,10 +746,44 @@ export function buildCity(E: Engine): City {
       for (const win of f.wins) {
         // most homes have a light on in the evening; shop windows always do
         if (!win.shop && hash(hashStr(b.id), win.k, 9) > 0.62) continue;
-        ec.fillStyle = win.shop ? "#ffd9a0" : ["#ffcf8a", "#ffe2b0", "#ffc070", "#d8e6ff"][Math.floor(hash(win.k, 3) * 4)];
-        ec.beginPath();
-        for (let i = 0; i < win.pts.length; i += 2) ec.lineTo(off + win.pts[i] * rs, win.pts[i + 1] * rs);
-        ec.fill();
+        // a lit room seen through its window: brightest round the lamp, a curtain or a blind, the glazing bars dark against it
+        const wx = [win.pts[0], win.pts[2], win.pts[4], win.pts[6]],
+          wy = [win.pts[1], win.pts[3], win.pts[5], win.pts[7]],
+          x0 = off + Math.min(...wx) * rs,
+          x1 = off + Math.max(...wx) * rs,
+          y0 = Math.min(...wy) * rs,
+          y1 = Math.max(...wy) * rs,
+          ww = x1 - x0,
+          wh = y1 - y0,
+          tone = win.shop ? "255,214,150" : ["255,200,128", "255,222,170", "255,186,104", "196,214,255", "255,206,150"][Math.floor(hash(win.k, 3) * 5)],
+          lx = x0 + ww * (0.25 + hash(win.k, 4) * 0.5),
+          ly = y0 + wh * (0.2 + hash(win.k, 5) * 0.3);
+        const grad = ec.createRadialGradient(lx, ly, 1, lx, ly, Math.max(ww, wh) * 0.95);
+        grad.addColorStop(0, `rgba(${tone},1)`);
+        grad.addColorStop(0.5, `rgba(${tone},0.72)`);
+        grad.addColorStop(1, `rgba(${tone},0.38)`);
+        ec.fillStyle = grad;
+        ec.fillRect(x0, y0, ww, wh);
+        if (!win.shop) {
+          const style = hash(win.k, 6);
+          ec.fillStyle = "rgba(0,0,0,0.42)";
+          if (style < 0.3) ec.fillRect(x0, y0, ww * 0.34, wh);
+          else if (style < 0.5) {
+            ec.fillRect(x0, y0, ww * 0.22, wh);
+            ec.fillRect(x1 - ww * 0.22, y0, ww * 0.22, wh);
+          } else if (style < 0.68) ec.fillRect(x0, y0, ww, wh * (0.25 + hash(win.k, 7) * 0.3));
+          // furniture against the far wall, a head passing
+          ec.fillStyle = "rgba(0,0,0,0.3)";
+          ec.fillRect(x0, y1 - wh * 0.22, ww, wh * 0.22);
+          if (style > 0.8) ec.fillRect(x0 + ww * 0.55, y1 - wh * 0.5, ww * 0.2, wh * 0.3);
+          ec.fillStyle = "rgba(0,0,0,0.55)";
+          ec.fillRect(x0 + ww / 2 - 0.6 * rs, y0, 1.2 * rs, wh);
+          ec.fillRect(x0, y0 + wh * 0.42, ww, 1.1 * rs);
+        } else {
+          // goods on display stand dark against the light
+          ec.fillStyle = "rgba(0,0,0,0.28)";
+          for (let i = 0; i < 4; i++) ec.fillRect(x0 + ww * (0.08 + i * 0.23), y1 - wh * (0.2 + hash(win.k, i + 9) * 0.25), ww * 0.16, wh * 0.45);
+        }
       }
       g.mat = MAT.wall;
       g.quad(a, e, [e[0], e[1], top], [a[0], a[1], top], white1, [off / tw, 1, (off + f.canvas.width) / tw, 0]);
@@ -722,7 +812,22 @@ export function buildCity(E: Engine): City {
     } finally {
       capture(null);
     }
-    blocks.push({ b, shell: { mesh: null as unknown as Mesh, first, count: g.n - first, tex: E.texture(tex), emis: E.texture(emis) }, lamps: 0 });
+    const shellCount = g.n - first,
+      glowFirst = g.n;
+    if (own)
+      for (const [f, which] of [[fy, "y"], [fx, "x"]] as const)
+        for (const win of f?.wins ?? []) {
+          if (!win.shop) continue;
+          // a lit shop window throws its light on the pavement and hangs a glow in front of the glass
+          const xs = [win.pts[0], win.pts[2], win.pts[4], win.pts[6]],
+            u = (Math.min(...xs) + Math.max(...xs)) / 64,
+            wx = which === "y" ? b.x0 + u : b.x1 + 0.9,
+            wy = which === "y" ? b.y1 + 0.9 : b.y1 - u,
+            warm: V3 = [0.5, 0.36, 0.17];
+          spill(g, wx, wy, which === "y" ? 0.75 : 1.15, which === "y" ? 1.15 : 0.75, warm);
+          halo(g, which === "y" ? wx : b.x1 + 0.12, which === "y" ? b.y1 + 0.12 : wy, 0.75, 0.8, [0.26, 0.19, 0.09]);
+        }
+    blocks.push({ b, shell: { mesh: null as unknown as Mesh, first, count: shellCount, tex: E.texture(tex), emis: E.texture(emis) }, glow: g.n > glowFirst ? { mesh: null as unknown as Mesh, first: glowFirst, count: g.n - glowFirst, add: true, shadow: false } : null, lamps: 0 });
   }
 
   // ---- landmarks of Değirmenaltı --------------------------------------------------------------
@@ -730,11 +835,24 @@ export function buildCity(E: Engine): City {
   landmarks(g, lamps);
   const landmarksCount = g.n - landmarksFirst;
 
+  // ---- halos: the air round every lamp ---------------------------------------------------------
+  const halosFirst = g.n;
+  for (let i = 0; i < lamps.length; i += 4) {
+    const street = lamps[i + 3] >= 0.9;
+    halo(g, lamps[i], lamps[i + 2], lamps[i + 1], street ? 1.25 : 0.42, street ? [0.42, 0.31, 0.15] : [0.3, 0.21, 0.1]);
+    if (street) spill(g, lamps[i], lamps[i + 2], 2.3, 2.3, [0.16, 0.115, 0.05]);
+  }
+  const halosCount = g.n - halosFirst;
+
   const mesh = E.mesh();
   E.fill(mesh, g);
-  for (const k of blocks) k.shell.mesh = mesh;
+  for (const k of blocks) {
+    k.shell.mesh = mesh;
+    if (k.glow) k.glow.mesh = mesh;
+  }
   return {
     mesh, blocks, lamps,
+    halos: { mesh, first: halosFirst, count: halosCount, add: true, shadow: false },
     trees: treeRanges.map((r) => ({ x: r.x, y: r.y, item: { mesh, first: r.first, count: r.count } })),
     ground: { mesh, first: groundFirst, count: groundCount, tex: groundTex },
     sea: { mesh, first: seaFirst, count: seaCount, shadow: false },

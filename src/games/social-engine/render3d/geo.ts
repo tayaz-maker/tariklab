@@ -5,7 +5,7 @@ export const STRIDE = 12;
 /** Heights in the 2D art are pixels; this many of them make one tile of height in 3D. */
 export const PX_H = 39.19;
 
-export const MAT = { plain: 0, tile: 1, water: 2, glow: 3, ground: 4, wall: 5, leaf: 6 } as const;
+export const MAT = { plain: 0, tile: 1, water: 2, glow: 3, ground: 4, wall: 5, leaf: 6, halo: 7 } as const;
 
 const hexCache = new Map<string, [number, number, number] | null>();
 /** "#rrggbb" or "rgb(a)(…)" to linear-ish 0–1 components; null for anything too transparent to be a surface. */

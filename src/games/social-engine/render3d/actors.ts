@@ -64,6 +64,7 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
       T(g, [0, hy, hip], knee, r0, r1, legCol);
       T(g, knee, ankle, r1, r1 * 0.8, legCol);
       T(g, [ankle[0] - 0.05, hy, ankle[2] - 0.02], [ankle[0] + 0.15, hy, ankle[2] - 0.035], 0.052, 0.044, shoe);
+      g.box(ankle[0] - 0.09, hy - 0.05, ankle[2] - 0.075, ankle[0] + 0.19, hy + 0.05, ankle[2] - 0.055, C("#e9e4d6"));
     }
   }
   if (skirt) g.lathe(0, 0, [[p.sit ? hip - 0.05 : 0.5, p.sit ? 0.2 : 0.23], [hip - 0.1, 0.17], [hip + 0.08, 0.13]], bottom, 12, 1.25);
@@ -118,6 +119,9 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   }
 
   // ---- head --------------------------------------------------------------------------------
+  // heads are a little larger than life: a face has to read from across the square
+  const HS = 1.2;
+  g.place(x, y, h + sh * PERSON * (1 - HS), Math.atan2(p.fy, p.fx) + (p.talk && !p.moving ? Math.sin(p.t / 900 + p.phase * 5) * 0.18 : 0), PERSON * HS);
   g.lathe(0, 0, [[sh, 0.052], [sh + 0.1, 0.046]], skin, 8);
   // a head with a jaw, a nose and ears, so a face reads at any distance
   g.orb(0.006, 0, head + 0.012, 0.106, 0.098, 0.122, skin, 12, 8);

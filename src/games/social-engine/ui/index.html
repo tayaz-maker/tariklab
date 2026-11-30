@@ -16,6 +16,7 @@
       <div id="vignette" aria-hidden="true"></div>
 
       <section id="hud" hidden>
+        <div class="leftcol">
         <div class="card clock" aria-live="off">
           <div class="sub district" id="hud-district">DARAMCIK</div>
           <div class="time" id="clock">07:00</div>
@@ -23,15 +24,18 @@
           <div class="sub" id="weather">Açık</div>
           <div class="sub ferry" id="ferry"></div>
         </div>
+        <div class="side"><div class="card goal" id="goal"></div><div class="card goal job" id="job" hidden></div></div>
+        </div>
         <div class="card me">
           <div class="row"><b id="hud-name">Deniz</b><span id="money">₺850</span></div>
           <label>Tokluk<span class="bar"><i id="bar-food"></i></span></label>
           <label>Enerji<span class="bar"><i id="bar-energy"></i></span></label>
+          <label>Sağlık<span class="bar"><i id="bar-health"></i></span></label>
+          <label>Moral<span class="bar"><i id="bar-mood"></i></span></label>
           <div class="bag" id="bag" hidden></div>
           <div class="wanted" id="wanted" role="status" hidden></div>
         </div>
         <div id="area" class="area" aria-live="polite"></div>
-        <div class="side"><div class="card goal" id="goal"></div><div class="card goal job" id="job" hidden></div></div>
         <div id="feed" class="feed" aria-live="polite"></div>
         <div id="prompt" class="prompt" hidden></div>
         <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
