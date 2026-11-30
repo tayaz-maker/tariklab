@@ -1,0 +1,435 @@
+// Crime and justice. The dark side of the district: picking pockets, lifting from a stall,
+// breaking into a shop at night, robbing someone at knife-point, leaning on a shopkeeper for
+// protection money, dealing, a fight. Everything leaves a trace: witnesses raise the heat, heat
+// brings the police, an arrest brings charges, charges bring a court date, and a conviction
+// brings a fine, probation or time inside — and a record that follows the player around.
+import type { Npc, World } from "../core/types.ts";
+import { DAY, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { r2, tl } from "../core/money.ts";
+import { rint, rnd } from "../core/rng.ts";
+import { bump } from "./stats.ts";
+import { STUFF, armed, has, hold } from "./vice.ts";
+import { say, visible } from "./npc.ts";
+import { VENUES, isOpenAt, venueAt, isHome, homeOfTier } from "../world/map.ts";
+import type { View } from "./finance.ts";
+
+export type Charge = { k: string; m: number; proof: number };
+export const CRIMES: Record<string, { label: string; days: [number, number]; fine: number; weight: number }> = {
+  yankesici: { label: "Hırsızlık (yankesicilik)", days: [8, 20], fine: 1500, weight: 1 },
+  tezgah: { label: "Hırsızlık (tezgâhtan)", days: [4, 12], fine: 900, weight: 1 },
+  darp: { label: "Kasten yaralama", days: [8, 18], fine: 2000, weight: 2 },
+  soygun: { label: "Gece vakti işyerinden hırsızlık", days: [18, 32], fine: 0, weight: 3 },
+  harac: { label: "Tehdit ve haraç", days: [18, 32], fine: 0, weight: 3 },
+  gasp: { label: "Yağma (gasp)", days: [28, 45], fine: 0, weight: 4 },
+  ticaret: { label: "Uyuşturucu ticareti", days: [28, 45], fine: 0, weight: 4 },
+  madde: { label: "Kullanmak için madde bulundurma", days: [2, 6], fine: 600, weight: 1 },
+  silah: { label: "Ruhsatsız silah taşıma", days: [10, 20], fine: 0, weight: 2 },
+  rusvet: { label: "Rüşvet teklifi", days: [10, 20], fine: 3000, weight: 2 },
+};
+export const LAWYER_FEE = 2500;
+/** No sentence is played out for longer than this: the rest is served as probation. */
+export const MAX_DAYS = 45;
+const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
+
+export const heatWord = (h: number): string => (h >= 70 ? "her yerde aranıyorsun" : h >= 40 ? "aranıyorsun" : h >= 20 ? "polis seni tanıyor" : h > 0 ? "hakkında söylenti var" : "temiz");
+export const heatStars = (h: number): string => "★".repeat(h >= 70 ? 3 : h >= 40 ? 2 : h >= 20 ? 1 : 0);
+
+/** The nearest person within arm's reach, awake and on the street. */
+export function mark(w: World): Npc | null {
+  const p = w.player;
+  let best: Npc | null = null,
+    bd = 1.7 * 1.7;
+  for (const n of w.npcs) {
+    if (!visible(n)) continue;
+    const d = (n.x - p.x) ** 2 + (n.y - p.y) ** 2;
+    if (d < bd) {
+      bd = d;
+      best = n;
+    }
+  }
+  return best;
+}
+/** People close enough to see what happens, other than the one it happens to. */
+export const witnesses = (w: World, except: string | null): number => w.npcs.filter((n) => visible(n) && n.id !== except && (n.x - w.player.x) ** 2 + (n.y - w.player.y) ** 2 < 30).length;
+const watchman = (w: World, r: number): boolean => w.npcs.some((n) => n.job?.route === "patrol" && visible(n) && n.act.type !== "rest" && (n.x - w.player.x) ** 2 + (n.y - w.player.y) ** 2 < r * r);
+const shopkeeper = (n: Npc): boolean => n.act.type === "work" && n.pi >= n.path.length && !!n.job && n.job.kind !== "route";
+const dark = (m: number): boolean => todOf(m) >= hm(21) || todOf(m) < hm(5, 30);
+/** How much someone is likely to have on them, from what they do for a living. */
+const purse = (w: World, n: Npc): number => (n.job ? (shopkeeper(n) ? rint(w, 60, 240) : rint(w, 30, 150)) : rint(w, 15, 90));
+
+function record(w: World, k: string, proof: number, heat: number): void {
+  const l = w.player.law;
+  l.charges.push({ k, m: minuteOf(w), proof: clamp(proof, 0.05, 0.97) });
+  l.heat = clamp(l.heat + heat, 0, 100);
+}
+function hurt(n: Npc, by: number): void {
+  n.rel.player = clamp((n.rel.player ?? 0) - by, -100, 100);
+}
+
+/** A closed shop whose door the player is standing at, in the dead of night. */
+function shutShop(w: World): string | null {
+  const p = w.player,
+    m = minuteOf(w);
+  if (!(todOf(m) < hm(5, 30))) return null;
+  for (const b of VENUES) {
+    if (isHome(b.id) || isOpenAt(b.id, todOf(m))) continue;
+    if ((b.door!.out[0] + 0.5 - p.x) ** 2 + (b.door!.out[1] + 0.5 - p.y) ** 2 < 2.6) return b.id;
+  }
+  return null;
+}
+const SHOP_NAME: Record<string, string> = { bakkal: "Çarşı Bakkalı", lokanta: "Rıhtım Lokantası", cay: "Karabatak Çay Ocağı" };
+const DRUGS = ["esrar", "amfetamin", "kokain", "eroin"];
+/** A fixed trait: roughly one neighbour in four will buy. */
+const buys = (n: Npc): boolean => {
+  let h = 0;
+  for (const ch of n.id) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  return h % 4 === 0;
+};
+
+export function crimeAct(w: World, svc: string, id: string): string {
+  const p = w.player,
+    l = p.law,
+    m = minuteOf(w);
+  if (svc === "avukat") return lawyerAct(w, id);
+  if (venueAt(p.x, p.y) && isHome(venueAt(p.x, p.y)!.id)) return "Evin içinde yapılacak bir iş değil bu.";
+  const n = mark(w),
+    seen = witnesses(w, n?.id ?? null),
+    night = dark(m);
+  if (id === "yankesici") {
+    if (!n) return "Yakınında kimse yok.";
+    const chance = clamp(0.42 + l.racon / 200 + (seen >= 3 ? 0.12 : 0) + (night ? 0.08 : 0) - (w.convo ? 0.3 : 0) - (p.body.alkol >= 50 ? 0.2 : 0), 0.1, 0.85);
+    if (rnd(w) < chance) {
+      const got = Math.min(purse(w, n), 400);
+      p.money = r2(p.money + got);
+      l.racon = clamp(l.racon + 0.6, 0, 100);
+      // nobody felt it, but somebody may have seen it
+      if (rnd(w) < seen * 0.035) record(w, "yankesici", 0.35, 6);
+      else l.heat = clamp(l.heat + 1, 0, 100);
+      bump(p, "maneviyat", -0.6);
+      return `${n.title} fark etmedi. Cüzdanından ${tl(got)} çıktı.`;
+    }
+    hurt(n, 35);
+    bump(p, "itibar", -4);
+    record(w, "yankesici", 0.85, 14);
+    say(w, m, `${n.title}, ${p.name}'i eli cebindeyken yakalamış. Çarşı bunu konuşuyor.`);
+    return `${n.title} bileğini yakaladı: "Hırsız var!" Etraf sana bakıyor.`;
+  }
+  if (id === "tezgah") {
+    if (!n || !shopkeeper(n) || !n.job?.sells?.length) return "Yakınında tezgâhı olan bir esnaf yok.";
+    const chance = clamp(0.5 + l.racon / 250 + (seen >= 2 ? 0.1 : -0.05), 0.15, 0.8);
+    if (rnd(w) < chance) {
+      p.hunger = Math.max(0, p.hunger - 22);
+      l.heat = clamp(l.heat + 1, 0, 100);
+      bump(p, "maneviyat", -0.4);
+      return `${n.title} arkasını dönmüşken tezgâhtan bir şeyler kaptın. Karnın doydu.`;
+    }
+    hurt(n, 25);
+    bump(p, "itibar", -3);
+    record(w, "tezgah", 0.8, 9);
+    return `${n.title} gördü: "Bırak onu! Bir daha dükkânıma gelme."`;
+  }
+  if (id === "darp") {
+    if (!n) return "Yakınında kimse yok.";
+    const win = rnd(w) * 100 < p.stats.guc + armed(p) * 12 - (p.body.alkol >= 50 ? 15 : 0);
+    hurt(n, 55);
+    bump(p, "itibar", -5);
+    record(w, "darp", seen ? 0.85 : 0.5, seen ? 14 : 8);
+    say(w, m, `${p.name}, ${n.title} ile kavgaya tutuşmuş. Araya girenler olmuş.`);
+    if (win) {
+      l.racon = clamp(l.racon + 2, 0, 100);
+      bump(p, "guc", 0.6);
+      return `${n.title} yerde kaldı. Kimse sana yaklaşmıyor ama herkes yüzünü ezberledi.`;
+    }
+    bump(p, "saglik", -9);
+    bump(p, "moral", -4);
+    return `${n.title} senden çevik çıktı; dudağın patladı, burnun kanıyor.`;
+  }
+  if (id === "gasp") {
+    if (!n) return "Yakınında kimse yok.";
+    if (!armed(p)) return "Elinde gösterecek bir şey olmadan kimse parasını vermez.";
+    const got = purse(w, n) * (armed(p) >= 3 ? 3 : 2);
+    hurt(n, 80);
+    bump(p, "itibar", -9);
+    bump(p, "maneviyat", -3);
+    l.racon = clamp(l.racon + 3.5, 0, 100);
+    // the victim always goes to the police; whether they can describe you is another matter
+    record(w, "gasp", seen || !night ? 0.9 : 0.55, seen || !night ? 34 : 20);
+    p.money = r2(p.money + got);
+    say(w, m, `${n.title} ${night ? "gece karanlığında" : "güpegündüz"} soyulmuş. Karakola gitmiş.`);
+    return `${n.title} titreyerek cebindekileri uzattı: ${tl(got)}. Koşarak uzaklaştı; polise gidecek.`;
+  }
+  if (id === "harac") {
+    if (!n || !shopkeeper(n)) return "Yakınında işinin başında bir esnaf yok.";
+    if (l.rackets[n.id]) return `${n.title} zaten sana ödüyor.`;
+    const power = l.racon + p.stats.guc * 0.4 + armed(p) * 12 + p.stats.nufuz * 0.3;
+    if (rnd(w) * 100 < power - 18) {
+      l.rackets[n.id] = m;
+      hurt(n, 40);
+      l.racon = clamp(l.racon + 3, 0, 100);
+      bump(p, "itibar", -4);
+      bump(p, "maneviyat", -2);
+      l.heat = clamp(l.heat + 4, 0, 100);
+      return `${n.title} gözlerini kaçırdı: "Tamam… haftada bir uğra." Dükkân artık senin koruman altında.`;
+    }
+    hurt(n, 45);
+    bump(p, "itibar", -5);
+    record(w, "harac", 0.8, 22);
+    say(w, m, `${n.title}, ${p.name}'in kendisinden haraç istediğini anlatıyor.`);
+    return `${n.title} kapıyı gösterdi: "Sen kimsin lan? Karakolu arıyorum."`;
+  }
+  if (id === "topla") {
+    if (!n || !l.rackets[n.id]) return "Yakınında sana ödeyen biri yok.";
+    if (m < l.rackets[n.id]) return `${n.title} bu haftayı ödedi. ${dateText(l.rackets[n.id])} günü yine gel.`;
+    const got = rint(w, 150, 400);
+    l.rackets[n.id] = m + 7 * DAY;
+    p.money = r2(p.money + got);
+    hurt(n, 6);
+    l.heat = clamp(l.heat + 3, 0, 100);
+    // sooner or later somebody talks
+    if (rnd(w) < 0.12 - l.racon / 1200) {
+      delete l.rackets[n.id];
+      record(w, "harac", 0.85, 24);
+      say(w, m, `${n.title} sonunda dayanamamış, ${p.name} için şikâyetçi olmuş.`);
+      return `${n.title} zarfı uzattı: ${tl(got)}. Ama gözlerinde bu sefer başka bir şey vardı; şikâyet etmiş.`;
+    }
+    return `${n.title} zarfı uzattı: ${tl(got)}.`;
+  }
+  if (id.startsWith("sat:")) {
+    const k = id.slice(4);
+    if (!DRUGS.includes(k) || has(p, k) < 1) return "Üstünde satacak mal yok.";
+    if (!n) return "Yakınında kimse yok.";
+    if (shopkeeper(n)) return `${n.title} iş başında; şimdi olmaz.`;
+    if (!buys(n)) {
+      hurt(n, 20);
+      if (rnd(w) < 0.3) {
+        record(w, "ticaret", 0.6, 16);
+        return `${n.title} yüzünü buruşturdu ve hızla uzaklaştı. Birine haber verecek gibi.`;
+      }
+      return `${n.title}: "Benden uzak dur."`;
+    }
+    const price = Math.round((STUFF[k].price * 1.7) / 5) * 5;
+    p.inv[k] = has(p, k) - 1;
+    if (p.inv[k] <= 0) delete p.inv[k];
+    p.money = r2(p.money + price);
+    l.racon = clamp(l.racon + 0.8, 0, 100);
+    l.sold++;
+    bump(p, "maneviyat", -1.2);
+    if (rnd(w) < 0.06 + seen * 0.02) record(w, "ticaret", 0.7, 12);
+    else l.heat = clamp(l.heat + 2.5, 0, 100);
+    return `${n.title} parayı avucuna sıkıştırdı: ${tl(price)}. ${STUFF[k].label} el değiştirdi.`;
+  }
+  if (id === "soygun") {
+    const shop = shutShop(w);
+    if (!shop) return "Gece yarısından sonra, kapalı bir dükkânın kapısında olman gerek.";
+    if (!has(p, "levye")) return "Kepengi açacak bir levyen yok. Keten Sokak'taki arka kapıdan bulunur.";
+    if (watchman(w, 9)) {
+      record(w, "soygun", 0.95, 30);
+      return arrest(w, `Bekçi düdüğü çaldı: ${SHOP_NAME[shop]} kapısında suçüstü yakalandın.`);
+    }
+    p.energy = Math.max(0, p.energy - 12);
+    if (rnd(w) < clamp(0.5 + p.stats.guc / 220 + l.racon / 300, 0.3, 0.9)) {
+      const got = rint(w, 600, 2600);
+      p.money = r2(p.money + got);
+      l.racon = clamp(l.racon + 4, 0, 100);
+      bump(p, "maneviyat", -3);
+      // found in the morning: prints, a neighbour who heard something
+      record(w, "soygun", seen ? 0.7 : 0.25, seen ? 22 : 9);
+      say(w, m + 1, `${SHOP_NAME[shop]} gece soyulmuş; kasa boşaltılmış. Polis parmak izi alıyor.`);
+      return `Kepenk gıcırdayarak açıldı. Kasadan ${tl(got)} aldın ve karanlığa karıştın.`;
+    }
+    record(w, "soygun", 0.5, 18);
+    say(w, m + 1, `${SHOP_NAME[shop]} kepengini gece zorlamışlar; alarm çalınca kaçmışlar.`);
+    return "Kepenk açılmadı, alarm ötmeye başladı. Kaç!";
+  }
+  return "Öyle bir iş yok.";
+}
+
+/** Taken in: what is forbidden is seized, a night in the cells, then a court date. */
+export function arrest(w: World, how: string): string {
+  const p = w.player,
+    l = p.law,
+    m = minuteOf(w);
+  if (has(p, "tabanca")) l.charges.push({ k: "silah", m, proof: 0.97 });
+  if (DRUGS.some((k) => has(p, k) > 0)) l.charges.push({ k: DRUGS.reduce((s, k) => s + has(p, k), 0) >= 5 ? "ticaret" : "madde", m, proof: 0.97 });
+  for (const k in p.inv) if (STUFF[k]?.illegal || k === "levye") delete p.inv[k];
+  l.heat = 0;
+  l.arrests++;
+  bump(p, "itibar", -6);
+  bump(p, "moral", -8);
+  bump(p, "taninirlik", 2);
+  const heavy = l.charges.some((c) => CRIMES[c.k].weight >= 3) || l.sabika >= 2;
+  // the hearing: within the week, at ten in the morning
+  const day = dayOf(m) + (heavy ? 3 : rint(w, 4, 6));
+  l.trial = day * DAY + hm(10);
+  l.remand = heavy;
+  hold(w, heavy ? "tutuklu" : "nezaret", heavy ? l.trial - m : DAY);
+  w.feed.push({ m, text: `${p.name} gözaltına alınmış; ekip otosu çarşıdan geçerken herkes baktı.` });
+  return `${how} ${heavy ? `Savcılık tutuklama istedi: duruşmaya kadar içeridesin (${dateText(l.trial)}).` : `Bir gece nezarettesin; duruşman ${dateText(l.trial)} günü saat 10:00'da.`}`;
+}
+
+/** The court decides: each charge stands or falls on its proof, the lawyer and who you know. */
+export function verdict(w: World): string {
+  const p = w.player,
+    l = p.law,
+    m = minuteOf(w),
+    lawyer = l.lawyer,
+    soft = lawyer === 2 ? 0.62 : lawyer === 1 ? 0.9 : 1,
+    pull = 1 - p.stats.nufuz / 260;
+  let days = 0,
+    fine = 0;
+  const guilty: string[] = [],
+    cleared: string[] = [];
+  for (const c of l.charges) {
+    const def = CRIMES[c.k];
+    if (rnd(w) < c.proof * soft * pull) {
+      guilty.push(def.label);
+      if (def.weight <= 1 && l.sabika === 0) fine += def.fine;
+      else days += rint(w, def.days[0], def.days[1]);
+    } else cleared.push(def.label);
+  }
+  if (l.sabika > 0) days = Math.round(days * 1.3);
+  if (lawyer === 2) days = Math.round(days * 0.7);
+  if (l.surrendered) days = Math.round(days * 0.75);
+  // time already spent on remand counts
+  const served = l.remand ? Math.max(0, Math.round((m - (l.trial - 3 * DAY)) / DAY)) : 0;
+  const total = days;
+  days = clamp(days - served, 0, MAX_DAYS);
+  l.charges = [];
+  l.trial = 0;
+  l.remand = false;
+  l.lawyer = 0;
+  l.surrendered = false;
+  if (!guilty.length) {
+    bump(p, "moral", 6);
+    w.feed.push({ m, text: `${p.name} mahkemeden beraat etmiş.` });
+    return "Mahkeme: delil yetersizliğinden beraat. Kapıdan serbest çıktın.";
+  }
+  l.sabika++;
+  bump(p, "itibar", -6 - guilty.length * 2);
+  bump(p, "nufuz", -3);
+  if (fine) {
+    const paid = Math.min(p.money, fine);
+    p.money = r2(p.money - paid);
+    // what cannot be paid is served: a day for every hundred lira
+    if (paid < fine) days = clamp(days + Math.ceil((fine - paid) / 100), 0, MAX_DAYS);
+  }
+  if (total > MAX_DAYS || (days === 0 && guilty.length)) l.denetim = Math.max(l.denetim, m + 180 * DAY);
+  w.feed.push({ m, text: `${p.name} mahkûm olmuş: ${guilty.join(", ")}.` });
+  const head = `Mahkeme: ${guilty.join(", ")} suçundan mahkûm oldun${cleared.length ? `; ${cleared.join(", ")} düştü` : ""}.`;
+  if (days > 0) {
+    hold(w, "cezaevi", days * DAY);
+    l.served += days;
+    return `${head} ${fine ? `${tl(fine)} adli para cezası ve ` : ""}${days} gün hapis${total > MAX_DAYS ? "; kalanı denetimli serbestlik" : ""}. Cezaevi aracı bekliyor.`;
+  }
+  return `${head} ${fine ? `${tl(fine)} adli para cezası; ` : ""}hapis cezası ertelendi, altı ay denetimli serbestlik.`;
+}
+
+function lawyerAct(w: World, id: string): string {
+  const p = w.player,
+    l = p.law;
+  if (id === "baro") {
+    if (!l.trial) return "Açık bir davan yok.";
+    if (l.lawyer) return "Zaten bir avukatın var.";
+    l.lawyer = 1;
+    return "Barodan bir avukat atandı. Dosyana duruşma sabahı bakacak.";
+  }
+  if (id === "tut") {
+    if (!l.trial) return "Açık bir davan yok.";
+    if (l.lawyer === 2) return "Av. Selim Bey zaten dosyanda.";
+    if (p.money < LAWYER_FEE) return `Vekâlet ücreti ${tl(LAWYER_FEE)}.`;
+    p.money = r2(p.money - LAWYER_FEE);
+    l.lawyer = 2;
+    return `Av. Selim Bey dosyayı aldı: "Tanıkları konuşturmam. Sen ağzını açma yeter."`;
+  }
+  if (id === "kapat") {
+    if (!l.charges.length) return "Kapatılacak bir dosya yok.";
+    const cost = 2000 * l.charges.reduce((s, c) => s + CRIMES[c.k].weight, 0);
+    if (p.money < cost) return `Bu iş ${tl(cost)} ister; o kadar paran yok.`;
+    p.money = r2(p.money - cost);
+    if (rnd(w) < clamp(0.2 + p.stats.nufuz / 140, 0.1, 0.85)) {
+      l.charges = [];
+      l.trial = 0;
+      l.heat = Math.max(0, l.heat - 30);
+      bump(p, "maneviyat", -3);
+      return `Zarf el değiştirdi (${tl(cost)}). Dosya "takipsizlik" kararıyla kapandı.`;
+    }
+    if (rnd(w) < 0.3) {
+      l.charges.push({ k: "rusvet", m: minuteOf(w), proof: 0.9 });
+      l.heat = clamp(l.heat + 20, 0, 100);
+      return `Zarfı uzattığın memur müfettişmiş. Para gitti (${tl(cost)}), dosyana rüşvet teklifi de eklendi.`;
+    }
+    return `Para gitti (${tl(cost)}) ama dosya yerinde duruyor. "Yukarıdan soruyorlar" dediler.`;
+  }
+  if (id === "teslim") {
+    if (l.heat < 20 || l.trial) return "Teslim olmanı gerektiren bir durum yok.";
+    l.surrendered = true;
+    return arrest(w, "Karakola kendi ayağınla gittin; bu, dosyana iyi hal olarak geçti.");
+  }
+  return "Öyle bir işlem yok.";
+}
+
+/** Once a game minute: heat cools, the police come looking, the court sits. */
+export function crimeMinute(w: World, m: number): void {
+  const p = w.player,
+    l = p.law;
+  if (l.trial && m >= l.trial) {
+    w.toast = { text: verdict(w), tick: w.tick };
+    return;
+  }
+  if (p.held) {
+    if (p.held === "cezaevi" || p.held === "tutuklu") {
+      // inside: the body hardens, the spirit does not, and the yard teaches its own lessons
+      p.energy = Math.min(80, p.energy + 0.05);
+      p.hunger += (50 - p.hunger) * 0.01;
+      bump(p, "guc", 0.0012);
+      bump(p, "moral", -0.003);
+      bump(p, "saglik", -0.0008);
+      l.racon = clamp(l.racon + 0.0012, 0, 100);
+    }
+    return;
+  }
+  if (l.heat <= 0) return;
+  // a quiet day takes the edge off; lying low at home helps more
+  const inside = venueAt(p.x, p.y),
+    atHome = !!inside && inside.id === homeOfTier(p.home.tier);
+  l.heat = Math.max(0, l.heat - (atHome ? 3.2 : 1.6) / DAY);
+  if (l.heat < 25 || l.trial || p.sleepUntil > 0 || !l.charges.length) return;
+  // a patrol car answers a description; the watchman knows faces
+  const chance = (l.heat / 2600) * (watchman(w, 7) ? 4 : 1) * (atHome ? (l.heat >= 70 ? 0.35 : 0.08) : inside ? 0.6 : 1);
+  if (rnd(w) < chance) w.toast = { text: arrest(w, atHome ? "Sabaha karşı kapı çalındı: polis." : "Bir ekip otosu yanında durdu: “Kimlik!”"), tick: w.tick };
+}
+
+export function crimeView(w: World, svc: string): View {
+  const p = w.player,
+    l = p.law,
+    m = minuteOf(w);
+  const file: [string, string][] = l.charges.length ? l.charges.map((c): [string, string] => [CRIMES[c.k].label, c.proof >= 0.8 ? "delil güçlü" : c.proof >= 0.5 ? "tanık var" : "şüphe"]) : [];
+  if (svc === "avukat") {
+    const cost = 2000 * l.charges.reduce((s, c) => s + CRIMES[c.k].weight, 0);
+    return {
+      title: "Av. Selim Bey · Hukuk Bürosu", sub: "Sahaf Pasajı, birinci kat. Ceza davaları, icra, tapu.",
+      lines: [["Cebindeki", tl(p.money)], ["Sabıka", String(l.sabika)], ["Durum", heatWord(l.heat)], ["Duruşma", l.trial ? `${dateText(l.trial)} · 10:00` : "yok"], ["Avukat", l.lawyer === 2 ? "Av. Selim Bey" : l.lawyer === 1 ? "baro avukatı" : "yok"], ...file],
+      groups: [
+        { title: "Savunma", note: "İyi bir avukat delili zayıflatır, cezayı indirir. Baro avukatı parasızdır ama dosyayı duruşma sabahı okur.", actions: [{ id: "baro", label: "Barodan avukat iste · ücretsiz", off: !l.trial ? "açık dava yok" : l.lawyer ? "avukatın var" : undefined }, { id: "tut", label: `Av. Selim Bey'i tut · ${tl(LAWYER_FEE)}`, off: !l.trial ? "açık dava yok" : l.lawyer === 2 ? "zaten tuttun" : undefined }] },
+        { title: "Kestirme yollar", note: "Tanıdığın çoksa dosya kapanabilir. Kapanmazsa para gider; yanlış kişiye denk gelirsen dosya kabarır.", actions: [{ id: "kapat", label: `Dosyayı kapattır · ${tl(cost)}`, off: l.charges.length ? undefined : "dosya yok" }, { id: "teslim", label: "Karakola git, teslim ol", off: l.heat >= 20 && !l.trial ? undefined : "gerek yok" }] },
+      ],
+    };
+  }
+  const n = mark(w),
+    shop = shutShop(w),
+    keeper = !!n && shopkeeper(n),
+    none = n ? undefined : "yakınında kimse yok",
+    seen = witnesses(w, n?.id ?? null),
+    carried = DRUGS.filter((k) => has(p, k) > 0);
+  return {
+    title: "Karanlık işler", sub: "Kimse bakmıyorken yapılanlar. Her biri iz bırakır: tanık, söylenti, dosya.",
+    lines: [["Yakınındaki", n ? n.title : "kimse yok"], ["Gören göz", seen ? `${seen} kişi` : "yok"], ["Durum", `${heatWord(l.heat)} ${heatStars(l.heat)}`.trim()], ["Racon", `${Math.round(l.racon)}/100`], ["Sabıka", String(l.sabika)], ["Duruşma", l.trial ? `${dateText(l.trial)} · 10:00` : "yok"], ...file],
+    groups: [
+      { title: "El çabukluğu", note: "Kalabalık ve karanlık işini kolaylaştırır; yakalanırsan bütün çarşı duyar.", actions: [{ id: "yankesici", label: "Cebine uzan", off: none }, { id: "tezgah", label: "Tezgâhtan aşır", off: keeper && n!.job?.sells?.length ? undefined : "tezgâh başında esnaf yok" }] },
+      { title: "Zor kullanmak", note: "Silah gösterirsen para gelir ama mağdur doğruca karakola gider.", actions: [{ id: "darp", label: "Yumruk at", off: none }, { id: "gasp", label: "Silah göster, soy", off: none ?? (armed(p) ? undefined : "silahın yok") }] },
+      { title: "Haraç", note: "Racon, güç ve silah esnafı ikna eder. Haftada bir uğrayıp zarfı alırsın; biri konuşana kadar.", actions: [{ id: "harac", label: "Dükkânı korumana al", off: keeper ? (l.rackets[n!.id] ? "zaten ödüyor" : undefined) : "iş başında esnaf yok" }, { id: "topla", label: "Haftalığı topla", off: n && l.rackets[n.id] ? (m >= l.rackets[n.id] ? undefined : "bu hafta ödedi") : "sana ödeyen biri değil" }] },
+      { title: "Mal satmak", note: "Herkes alıcı değildir; yanlış kişiye teklif edersen ihbar edilirsin. Üstünde çok malla yakalanırsan suç ticarete döner.", actions: carried.length ? carried.map((k) => ({ id: `sat:${k}`, label: `${STUFF[k].label} sat · ${tl(Math.round((STUFF[k].price * 1.7) / 5) * 5)} (${has(p, k)} var)`, off: none })) : [{ id: "sat:esrar", label: "Satacak malın yok", off: "önce mal bul" }] },
+      { title: "Gece işi", note: "Gece yarısından sonra kapalı bir dükkânın kapısında, levyeyle. Bekçi yakındaysa suçüstü.", actions: [{ id: "soygun", label: shop ? `${SHOP_NAME[shop]} kepengini aç` : "Dükkân soy", off: shop ? (has(p, "levye") ? undefined : "levyen yok") : "kapalı bir dükkânın kapısında değilsin" }] },
+    ],
+  };
+}

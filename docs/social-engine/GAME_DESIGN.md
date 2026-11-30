@@ -150,3 +150,30 @@ girmeye kalkarsan kapı açılmaz ve oyun nedenini söyler.
 3B görünümde Çarşı Sokağı'nın taşıt yolu kaldırımdan bir bordür aşağıdadır; insanlar ve kediler
 inip çıkarken bu farkı adımlar.
 
+## Suç ve adalet (30 Kasım 2026)
+
+**F** tuşu "Karanlık işler"i açar; hepsi en yakındaki kişiye ya da kapısında durduğun dükkâna yapılır:
+
+| İş | Koşul | Sonuç |
+|---|---|---|
+| Yankesicilik | yakında biri | Tutarsa cüzdan parası; yakalanırsan itibar düşer, dosya açılır |
+| Tezgâhtan aşırma | iş başında esnaf | Karnın doyar; görülürsen o dükkânla aran bozulur |
+| Kavga | yakında biri | Güç ve silah belirler; kazansan da dosya açılır |
+| Gasp | bıçak ya da tabanca | Para kesin gelir; mağdur her zaman karakola gider |
+| Haraç | iş başında esnaf | Racon, güç ve silah ikna eder; haftada bir zarf toplanır, biri konuşana kadar |
+| Mal satmak | üstünde madde | Dört komşudan biri alıcıdır; yanlış kişi ihbar eder |
+| Gece soygunu | 00:00–05:30, kapalı dükkân kapısı, levye | Kasadan para; bekçi yakındaysa suçüstü |
+
+**Aranma (0–100).** Tanıklar ve şikâyetler yükseltir, sakin günler düşürür (evde beklemek iki kat hızlı).
+25'in üstünde ve dosyan varsa polis seni arar: sokakta ekip otosu, çok aranıyorsan sabaha karşı evin kapısı.
+
+**Gözaltı ve dava.** Yakalanınca yasak olan her şeye el konur. Hafif dosyada bir gece nezaret ve
+4–6 gün sonra duruşma; ağır dosyada (gasp, haraç, soygun, ticaret ya da iki sabıka) duruşmaya kadar tutukluluk.
+Mahkemede her suçlama delil gücüne göre tutar ya da düşer. Barodan avukat ücretsizdir ve az işe yarar;
+Av. Selim Bey (Sahaf Pasajı, ₺2.500) delili zayıflatır ve cezayı indirir. Nüfuz mahkûmiyet ihtimalini azaltır.
+İlk küçük suç para cezası ve denetimli serbestlikle biter; ödenmeyen ceza günle ödenir. Hapis en çok 45 gün
+oynanır, kalanı denetimli serbestliğe döner. Dosyayı rüşvetle kapattırmak mümkündür; tutmazsa para gider,
+yanlış kişiye denk gelirsen dosyaya rüşvet de eklenir. Kendi ayağınla teslim olmak cezayı dörtte bir indirir.
+
+**İçerisi.** Cezaevinde güç artar, moral ve sağlık düşer, racon birikir; kira ve borçlar işlemeye devam eder.
+

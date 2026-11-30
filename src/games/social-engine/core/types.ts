@@ -272,6 +272,27 @@ export type Law = {
   /** Firearm licence: 0 none, 1 applied (ready at `ruhsatAt`), 2 granted. */
   ruhsat: 0 | 1 | 2;
   ruhsatAt: number;
+  /** How hard the police are looking, 0–100. */
+  heat: number;
+  /** What the prosecutor has on file, each with how well it can be proved (0–1). */
+  charges: { k: string; m: number; proof: number }[];
+  /** Minute of the hearing, or 0. */
+  trial: number;
+  /** Held on remand until the hearing. */
+  remand: boolean;
+  /** 0 nobody, 1 a legal-aid lawyer, 2 a paid one. */
+  lawyer: 0 | 1 | 2;
+  /** Went to the station of their own accord: counts in mitigation. */
+  surrendered: boolean;
+  /** Standing in the underworld, 0–100. */
+  racon: number;
+  /** Shopkeepers paying protection: the minute the next envelope is due. */
+  rackets: Record<string, number>;
+  arrests: number;
+  /** Days spent inside. */
+  served: number;
+  /** Deals done. */
+  sold: number;
 };
 export type Bet = { day: number; race: number; horse: number; stake: number };
 export type Blackjack = { stake: number; me: number[]; dealer: number[] };

@@ -1792,3 +1792,7 @@ At the owner's instruction the old SOCIAL ENGINE is removed and the rebuild take
 ## 2026-11-30 — SOCIAL ENGINE: homes on the map, kerbs
 
 Moving house is now real on the map: Fener Apartmanı (the sea-view 2+1) and Poyraz Apartmanı (the garden 3+1) have interiors like Martı Apartmanı, the player's key follows the home they rent or own, other flats stay locked with a message, and sleeping happens in the bed of the current home. In the 3D view the carriageway of Çarşı Sokağı sits a kerb below the pavements, with kerbstones, and feet follow the drop. A simulation test covers moving, the lock and the bed.
+
+## 2026-11-30 — SOCIAL ENGINE: crime and justice
+
+A crime and justice system (`sim/crime.ts`, key F in the game): pickpocketing, lifting from a stall, assault, armed robbery, a protection racket with weekly collections, dealing, and breaking into a closed shop at night with a crowbar. Witnesses and complaints raise a 0–100 heat that cools on quiet days; a wanted player with an open file is picked up on the street or at home. An arrest seizes illegal goods, holds the player overnight or on remand, and sets a hearing; the court decides each charge on its proof, the lawyer and the player's influence, and the outcome is acquittal, a fine with probation, or up to 45 played days inside. A lawyer's office in the arcade offers legal aid, a paid lawyer, a bribe that can backfire, and surrender. Saves move to version 7; older saves open with a clean file and keep their record. Ten new simulation tests and a browser check cover it.

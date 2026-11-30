@@ -659,7 +659,7 @@ test("markets wander for years without breaking, and version 3 saves gain an acc
   old.v = 3;
   const body = JSON.stringify(old);
   const back = decodeSave(JSON.stringify({ game: "social-engine", v: 3, sum: hashStr(body), body }));
-  assert.equal(back.v, 6);
+  assert.equal(back.v, 7);
   assert.equal(back.player.fin.bank, 0);
   assert.equal(back.eco.usd, 3.65);
   stepMany(back, 4 * 60 * TPM);
@@ -1003,7 +1003,7 @@ test("the back door, the nights, the gun licence and every counter's view", () =
   old.v = 4;
   const body = JSON.stringify(old);
   const back = decodeSave(JSON.stringify({ game: "social-engine", v: 4, sum: hashStr(body), body }));
-  assert.equal(back.v, 6);
+  assert.equal(back.v, 7);
   assert.deepEqual(back.player.inv, {});
   assert.equal(back.over, null);
   stepMany(back, 60 * TPM);
@@ -1287,7 +1287,7 @@ test("a business earns by its owner's standing, pays its costs and tax, and can 
   old.v = 5;
   const body = JSON.stringify(old);
   const back = decodeSave(JSON.stringify({ game: "social-engine", v: 5, sum: hashStr(body), body }));
-  assert.equal(back.v, 6);
+  assert.equal(back.v, 7);
   assert.equal(back.player.home.rent, RENT);
   assert.equal(back.player.stats.maneviyat, 30);
   assert.equal(back.eco.emlak, 1);

@@ -11,7 +11,7 @@ import { emptyLove } from "./life.ts";
 import { RENT } from "../world/people.ts";
 import { rollWeather, stepMany } from "./engine.ts";
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 /** Rent falls due at 20:00 on the 1st of every month; the game starts on 18 April 2017. */
 export const rentDueAfter = (day: number): number => nextMonthStart(day) * DAY + hm(20);
 /** How the player starts. Anything left out is rolled, so no two new lives need be alike. */

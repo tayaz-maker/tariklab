@@ -249,6 +249,18 @@ try {
   await page.waitForSelector("#panel", { state: "hidden" });
   report.checks.arcade = true;
 
+  // ---- the dark side: F opens it, it names its risks, and a clean player has a clean file -------
+  await page.keyboard.press("KeyF");
+  await page.waitForSelector('#panel [data-svc="yankesici"]');
+  assert.equal(await page.textContent("#panel h2"), "Karanlık işler");
+  assert.match(await page.textContent("#panel .rows"), /temiz/);
+  assert.equal(await page.locator("#panel [data-svc]").count(), 8, "eight things to do, each enabled or saying why not");
+  await page.screenshot({ path: join(out, "dark.png") });
+  await page.click('#panel [data-a="close"]');
+  await page.waitForSelector("#panel", { state: "hidden" });
+  assert.equal(await page.isVisible("#wanted"), false, "nobody is looking for a newcomer");
+  report.checks.dark = true;
+
   // ---- the long arcs: H opens the life sheet; the estate agent and the accountant have counters ----
   await page.keyboard.press("KeyH");
   await page.waitForSelector('#panel [data-svc="go:ibadet"]');
