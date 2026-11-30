@@ -74,6 +74,14 @@ void main(){
         alb *= 0.84 + 0.2*g1 + 0.12*g2;
         alb += vec3(0.05,0.07,0.0)*g3*smoothstep(0.03, 0.006, aa);
         alb = mix(alb, alb*vec3(1.12,1.06,0.72), smoothstep(0.62, 0.9, vnoise(vPos.xz*0.9 + 11.0))*0.5);
+        // daisies and clover in drifts, thick in some corners and absent in others
+        vec2 fc = floor(vPos.xz*9.0), ff = fract(vPos.xz*9.0) - 0.5 - (vec2(hash(fc + 1.0), hash(fc + 2.0)) - 0.5)*0.5;
+        float fh = hash(fc + 5.0), drift = smoothstep(0.45, 0.75, vnoise(vPos.xz*0.6 + 23.0));
+        if (fh > 1.0 - 0.16*drift) {
+          float dot0 = smoothstep(0.16 + aa*9.0, 0.09, length(ff));
+          vec3 fcol = fh > 0.985 ? vec3(0.93,0.36,0.5) : fh > 0.95 ? vec3(0.98,0.85,0.3) : vec3(0.97,0.97,0.94);
+          alb = mix(alb, fcol, dot0*smoothstep(0.06, 0.015, aa));
+        }
       } else if (kind > 3.5 && kind < 4.5) {
         // a pier of planks: gaps between boards, nail heads, each board weathered its own way
         float bw = vPos.z*3.0, bi = floor(bw), bf = fract(bw);
@@ -182,8 +190,9 @@ void main(){
     vec3 lp = vPos*vec3(1.0, 1.25, 1.0);
     float lf = vnoise(lp.xz*19.0 + lp.y*13.0), lg = vnoise(lp.xz*4.5 + lp.y*3.7 + 7.0), lh = hash(floor(lp.xz*46.0) + floor(lp.y*46.0));
     alb *= 0.66 + 0.3*lf + 0.26*lg + 0.1*lh;
-    alb = mix(alb, alb*vec3(1.1,1.08,0.7), smoothstep(0.55, 0.9, lg)*0.4);
-    alb += vec3(0.12,0.14,0.02)*max(dot(n, uSunDir)*0.5+0.5, 0.0)*lf*min(1.0, uSunCol.g);
+    float pinkish = step(vCol.g*1.15, vCol.r);
+    alb = mix(alb, alb*mix(vec3(1.1,1.08,0.7), vec3(1.12,0.95,1.05), pinkish), smoothstep(0.55, 0.9, lg)*0.4);
+    alb += mix(vec3(0.12,0.14,0.02), vec3(0.16,0.06,0.12), pinkish)*max(dot(n, uSunDir)*0.5+0.5, 0.0)*lf*min(1.0, uSunCol.g);
   }
   float ndl = max(dot(n, uSunDir), 0.0);
   float sh = mix(1.0, shade(ndl), uShadowK);

@@ -15,7 +15,7 @@ import { FERRY } from "../render/props.ts";
 import { CRIES, type Frame, type View } from "../render/renderer.ts";
 import { Geo, MAT, PX_H } from "./geo.ts";
 import { createEngine, lookAt, mul, norm, ortho, cross, type Item, type Scene } from "./gl.ts";
-import { BZ, SEA_H, buildCity, groundH, type City } from "./city.ts";
+import { BZ, SEA_H, buildCity, erguvan, groundH, type City } from "./city.ts";
 import { PERSON, cat, ferry, gull, person, pigeon, ring, tram, trawler } from "./actors.ts";
 
 const SHOP_HOURS: Record<string, [number, number]> = {
@@ -389,8 +389,8 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
             sway = Math.sin(k * 9 + i + j) * 0.22,
             z = Math.max(0.02, 2.7 - k * 3.4);
           // a third of the time there is a leaf in the air; it lies a while where it lands
-          if (hash(i, j, turn + 3) > 0.55) continue;
-          fleck(tr.x + Math.cos(a) * r + (z > 0.03 ? sway : Math.sin(7.1 + i + j) * 0.22) + Math.min(k, 0.79) * 0.25, tr.y + Math.sin(a) * r + Math.min(k, 0.79) * 0.2, z + groundH(tr.x, tr.y), 0.045, k * 14 + j, z > 0.03 ? k * 21 : 0, [[0.78, 0.62, 0.2], [0.62, 0.7, 0.24], [0.8, 0.45, 0.16]][(i + j) % 3] as [number, number, number]);
+          if (hash(i, j, turn + 3) > (erguvan(Math.floor(tr.x) * 31 + Math.floor(tr.y)) ? 0.92 : 0.55)) continue;
+          fleck(tr.x + Math.cos(a) * r + (z > 0.03 ? sway : Math.sin(7.1 + i + j) * 0.22) + Math.min(k, 0.79) * 0.25, tr.y + Math.sin(a) * r + Math.min(k, 0.79) * 0.2, z + groundH(tr.x, tr.y), 0.045, k * 14 + j, z > 0.03 ? k * 21 : 0, (erguvan(Math.floor(tr.x) * 31 + Math.floor(tr.y)) ? [[0.93, 0.62, 0.82], [0.86, 0.45, 0.72], [0.96, 0.75, 0.88]] : [[0.78, 0.62, 0.2], [0.62, 0.7, 0.24], [0.8, 0.45, 0.16]])[(i + j) % 3] as [number, number, number]);
         }
       }
     if (!raining && dark < 0.3)
