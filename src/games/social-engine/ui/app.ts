@@ -69,6 +69,7 @@ let acc = 0;
 let last = performance.now();
 const view: View = { x: 24, y: 17, zoom: 1.4 };
 let zoomUser = 1;
+let zoomMood = 1;
 const prev = new Map<string, [number, number]>();
 const keys = new Set<string>();
 let auto: [number, number] | null = null;
@@ -141,8 +142,22 @@ function frame(now: number): void {
   const base = Math.max(1.05, Math.min(2.4, window.innerHeight / 620));
   view.zoom = base * zoomUser;
   if (mode === "play") {
-    const [x, y] = at("player", w.player.x, w.player.y);
-    const k = 1 - Math.exp(-dt / 110);
+    let [x, y] = at("player", w.player.x, w.player.y);
+    // the camera has a mind: it leans in on a conversation and frames both speakers, comes closer indoors,
+    // and looks a little ahead of someone walking
+    const talkTo = w.convo ? w.npcs.find((q) => q.id === w.convo!.npc) : undefined,
+      inside = !!venueAt(w.player.x, w.player.y),
+      mood = talkTo ? 1.17 : inside ? 1.09 : 1;
+    zoomMood += (mood - zoomMood) * (1 - Math.exp(-dt / 420));
+    view.zoom *= zoomMood;
+    if (talkTo) {
+      x = (x + talkTo.x) / 2;
+      y = (y + talkTo.y) / 2;
+    } else if (w.player.moving && !inside) {
+      x += w.player.fx * 0.55;
+      y += w.player.fy * 0.55;
+    }
+    const k = 1 - Math.exp(-dt / (talkTo ? 260 : 150));
     view.x += (x - view.x) * k;
     view.y += (y - view.y) * k;
     target = findTarget(w);

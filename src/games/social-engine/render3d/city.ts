@@ -393,9 +393,6 @@ function landmarks(g: Geo, lamps: number[]): void {
       py0 = karakol.y1 - 0.4;
     g.tube([px0, py0, top], [px0, py0, top + 2.6], 0.03, 0.02, C("#d9dcdf"), 6, false);
     g.orb(px0, py0, top + 2.63, 0.05, 0.05, 0.05, C("#d9b24a"), 6, 4);
-    g.quad([px0 + 0.03, py0, top + 2.5], [px0 + 1.2, py0 + 0.06, top + 2.46], [px0 + 1.2, py0 + 0.06, top + 1.76], [px0 + 0.03, py0, top + 1.8], C("#d81e2c"));
-    g.orb(px0 + 0.5, py0 + 0.045, top + 2.13, 0.17, 0.01, 0.17, C("#ffffff"), 12, 4);
-    g.orb(px0 + 0.55, py0 + 0.05, top + 2.13, 0.135, 0.011, 0.135, C("#d81e2c"), 12, 4);
     // the blue lamp over the door, and a patrol car at the kerb
     g.mat = MAT.glow;
     g.glow = 2.4;
@@ -848,7 +845,7 @@ export function buildCity(E: Engine): City {
   for (const b of [...BACKDROP, ...BUILDINGS]) {
     const own = STYLES[b.id],
       st = own ?? backdropStyle(hashStr(b.id), b.x1 - b.x0, b.y1 - b.y0, b.floors),
-      rs = own ? 2 : 1,
+      rs = own ? 3 : 1,
       top = heightOf(b) * BZ,
       fy = faceTexture(b, st, "y", rs),
       fx = faceTexture(b, st, "x", rs);

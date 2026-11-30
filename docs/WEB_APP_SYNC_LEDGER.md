@@ -1836,3 +1836,11 @@ A fishing boat works its way along the strait beyond the ferry berth, with a wak
 ## 2026-11-30 — SOCIAL ENGINE: quality pass 9
 
 A red-and-cream tram runs the length of Çarşı Sokağı and Değirmen Caddesi and back, calls at five stops, crosses the canal bridge, lights its saloon and headlamp after dusk, and waits for anyone standing on the line. It is drawn by the 3D view only and does not touch the simulation. The rails now also cross the canal quays. Rain spreads rings on the wet paving. Everyone and the tram have a soft contact shadow, stronger at night and under cloud, so nothing floats when the sun is down.
+
+## 2026-11-30 — SOCIAL ENGINE: quality pass 10
+
+The camera behaves: it leans in on a conversation and frames both speakers, comes a little closer indoors, and looks slightly ahead of a walking player; all eased. The flag over the police station flies, rippling from hoist to fly and harder in rain. A low, drifting ground mist lies over the water and the streets at first light and in rain.
+
+## 2026-11-30 — SOCIAL ENGINE: quality pass 11
+
+The streets stay wet, and go on mirroring, for the best part of an hour after rain stops; rain rings only fall while it rains. A storm now and then lights the whole district with sheet lightning (a single eased flash, never under `prefers-reduced-motion`). Façade textures of the playable buildings are drawn at one and a half times the resolution.
