@@ -38,7 +38,9 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   const ph = (p.t / 1000) * 9.5 + p.phase * 6.28,
     sw = p.moving ? Math.sin(ph) : 0,
     bob = p.moving ? Math.abs(Math.cos(ph)) * 0.035 : Math.sin(p.t / 900 + p.phase * 9) * 0.006;
-  g.place(x, y, h, Math.atan2(p.fy, p.fx), PERSON);
+  const face = Math.atan2(p.fy, p.fx),
+    twist = p.moving ? Math.sin(ph) * 0.09 : Math.sin(p.t / 2300 + p.phase * 11) * 0.05;
+  g.place(x, y, h, face + twist, PERSON);
   const hip = p.sit ? 0.5 : 0.92 + bob,
     sh = hip + 0.53,
     head = sh + 0.21;
@@ -84,6 +86,11 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   if (L.extra & 16) g.box(-0.08, wd / 2 - 0.02, hip - 0.12, 0.1, wd / 2 + 0.07, hip + 0.1, C("#7a5234"));
 
   // ---- arms --------------------------------------------------------------------------------
+  // people standing about do something with their hands, and change what every so often
+  const idle = !p.moving && !p.sit && !p.talk && p.act !== "carry" && p.act !== "fish" && p.act !== "busk" && p.act !== "work" && p.act !== "serve",
+    slot = Math.floor(p.t / 9000 + p.phase * 40),
+    pick = Math.abs(Math.sin(slot * 12.9898 + p.phase * 78.233) * 43758.5453) % 1,
+    habit = !idle ? 0 : pick < 0.22 ? 1 : pick < 0.36 ? 2 : pick < 0.5 ? 3 : 0;
   const forward = p.act === "carry" || p.act === "fish" || (p.act === "busk" && !p.moving) || p.act === "work" || p.act === "serve";
   for (const s of [-1, 1]) {
     const sy = s * (wd / 2 + 0.035),
@@ -99,6 +106,18 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
     } else if (p.sit) {
       elbow = [0.06, sy, sh - 0.28];
       hand = [0.3, sy * 0.8, hip + 0.1];
+    } else if (habit === 1 && s > 0) {
+      // reading a phone
+      elbow = [0.07, sy * 0.95, sh - 0.3];
+      hand = [0.27, sy * 0.35, sh - 0.12];
+    } else if (habit === 2) {
+      // hands on hips
+      elbow = [-0.06, sy * 1.45, sh - 0.27];
+      hand = [0.04, sy * 0.95, hip + 0.06];
+    } else if (habit === 3) {
+      // arms folded
+      elbow = [0.05, sy * 1.02, sh - 0.3];
+      hand = [0.16, -sy * 0.35, sh - 0.27 + s * 0.02];
     } else {
       const a = -s * sw * 0.5 + 0.04;
       elbow = [Math.sin(a) * 0.29, sy * 1.04, sh - 0.03 - Math.cos(a) * 0.29];
@@ -109,6 +128,7 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
     T(g, elbow, hand, 0.048, 0.04, L.extra & 1024 ? skin : s > 0 ? top : C(shade(topHex, -0.08)));
     B(g, hand[0], hand[1], hand[2] - 0.02, 0.045, 0.05, skin, 5, 3);
   }
+  if (habit === 1) g.box(0.262, (wd / 2 + 0.035) * 0.35 - 0.022, sh - 0.13, 0.275, (wd / 2 + 0.035) * 0.35 + 0.022, sh - 0.05, C("#1c1d22"));
   if (p.act === "carry") g.box(0.24, -0.17, sh - 0.42, 0.5, 0.17, sh - 0.2, C("#b98a55"));
   else if (p.act === "fish") {
     T(g, [0.3, 0, sh - 0.24], [1.7, 0, sh + 0.75], 0.014, 0.006, C("#3a2a20"));

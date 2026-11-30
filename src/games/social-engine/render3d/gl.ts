@@ -9,7 +9,8 @@ uniform mat4 uVP, uLVP; uniform float uTime;
 out vec3 vPos; out vec3 vNrm; out vec3 vCol; out vec2 vUv; out float vMat; out vec4 vL;
 void main(){
   vec3 p = aPos;
-  if (aMat > 5.5 && aMat < 6.5) { // leaves stir
+  if (aMat > 5.5 && aMat < 6.5) { // a crown is ragged, not a ball; and leaves stir
+    p += aNrm*(sin(aPos.x*7.3 + aPos.y*5.1)*sin(aPos.z*6.7 - aPos.y*4.3)*0.085 + sin(aPos.x*17.0 + aPos.z*13.0 + aPos.y*11.0)*0.04)*smoothstep(1.0, 1.7, aPos.y)*(1.0 - smoothstep(3.6, 4.2, aPos.y));
     p.x += sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012*aPos.y; p.z += cos(uTime*1.1 + aPos.x*1.7)*0.010*aPos.y;
   }
   vPos = p; vNrm = aNrm; vCol = aCol; vUv = aUv; vMat = aMat; vL = uLVP*vec4(p,1.0); gl_Position = uVP*vec4(p,1.0);
@@ -24,6 +25,7 @@ uniform float uNight, uTime, uAlpha, uShadowK, uWet, uTexel, uLit;
 uniform vec4 uLamp[24]; uniform int uLamps;
 out vec4 o;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); return mix(mix(hash(i), hash(i + vec2(1.0,0.0)), f.x), mix(hash(i + vec2(0.0,1.0)), hash(i + vec2(1.0,1.0)), f.x), f.y); }
 float shade(float ndl){
   vec3 p = vL.xyz/vL.w*0.5+0.5;
   if (p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0) return 1.0;
@@ -50,7 +52,40 @@ void main(){
     }
     else { // paving: darker and glossy when wet
       // stone has grain; rain darkens it and pools where the paving dips
-      alb *= 0.955 + 0.09*hash(floor(vPos.xz*36.0));
+      alb *= 0.965 + 0.07*hash(floor(vPos.xz*36.0));
+      float kind = vCol.r*10.0, aa = fwidth(vPos.x) + fwidth(vPos.z);
+      if (kind > 4.5 && kind < 5.5) {
+        // grass: mown in soft patches, blades catching the light
+        float g1 = vnoise(vPos.xz*1.7), g2 = vnoise(vPos.xz*9.0 + 3.0), g3 = hash(floor(vPos.xz*70.0));
+        alb *= 0.84 + 0.2*g1 + 0.12*g2;
+        alb += vec3(0.05,0.07,0.0)*g3*smoothstep(0.03, 0.006, aa);
+        alb = mix(alb, alb*vec3(1.12,1.06,0.72), smoothstep(0.62, 0.9, vnoise(vPos.xz*0.9 + 11.0))*0.5);
+      } else if (kind > 3.5 && kind < 4.5) {
+        // a pier of planks: gaps between boards, nail heads, each board weathered its own way
+        float bw = vPos.z*3.0, bi = floor(bw), bf = fract(bw);
+        float gap = smoothstep(0.0, 0.03 + aa*3.0, bf)*smoothstep(1.0, 0.97 - aa*3.0, bf);
+        alb *= (0.88 + 0.2*hash(vec2(bi, 4.0)))*(0.55 + 0.45*gap);
+        alb *= 0.94 + 0.1*vnoise(vec2(vPos.x*14.0, bi*3.1));
+        float end = fract(vPos.x*0.5 + hash(vec2(bi, 9.0)));
+        alb *= 1.0 - 0.35*(1.0 - smoothstep(0.0, 0.012 + aa, abs(end - 0.5)));
+      } else if (kind > 0.5 && kind < 4.5 || kind > 7.5) {
+        // stone: big flags on the square and the quay, small setts on the road and in the alleys
+        bool setts = kind < 1.5 || kind > 7.5;
+        vec2 sc = setts ? vec2(5.0, 8.0) : vec2(2.0, 3.0);
+        vec2 q = vPos.xz*sc; q.x += mod(floor(q.y), 2.0)*0.5;
+        vec2 id = floor(q), f = fract(q);
+        float jw = (setts ? 0.07 : 0.035), fade = smoothstep(0.5, 0.12, aa*max(sc.x, sc.y));
+        vec2 e = smoothstep(vec2(0.0), vec2(jw) + aa*sc, f)*smoothstep(vec2(1.0), vec2(1.0 - jw) - aa*sc, f);
+        float joint = 1.0 - e.x*e.y, tone = hash(id + (setts ? 31.0 : 7.0));
+        alb *= mix(1.0, (setts ? 0.86 : 0.93) + (setts ? 0.24 : 0.12)*tone, fade);
+        alb *= 1.0 - (setts ? 0.34 : 0.26)*joint*fade;
+        // the top of each stone is slightly domed: the edge towards the sun is lighter, the other darker
+        float bev = (smoothstep(jw, jw*3.5, f.y) - smoothstep(1.0 - jw*3.5, 1.0 - jw, f.y) + smoothstep(jw, jw*3.5, f.x) - smoothstep(1.0 - jw*3.5, 1.0 - jw, f.x));
+        alb *= 1.0 + (0.5 - 0.5*bev)*0.05*fade*(1.0 - joint);
+        // worn and stained here and there
+        alb *= 0.93 + 0.1*vnoise(vPos.xz*0.8 + 5.0) + 0.04*vnoise(vPos.xz*4.0);
+        if (setts) rough = 0.88;
+      }
       float pool = smoothstep(0.3, 0.62, sin(vPos.x*1.3 + sin(vPos.z*0.7)*1.4)*sin(vPos.z*1.1 + sin(vPos.x*0.9)*1.4))*uWet;
       alb *= 1.0 - 0.28*uWet - 0.2*pool; rough = 1.0 - 0.6*uWet - 0.35*pool; puddle = pool;
     }
@@ -79,9 +114,14 @@ void main(){
     em = alb*vUv.x*(vUv.y > 0.5 ? 1.0 : uNight);
   } else if (vMat > 5.5 && vMat < 6.5) {
     // foliage: clumps of light and shade, and light coming through the leaves
-    float lf = hash(floor(vPos.xz*17.0) + floor(vPos.y*17.0)), lg = hash(floor(vPos.xz*5.0) + floor(vPos.y*5.0) + 7.0);
-    alb *= 0.74 + 0.3*lf + 0.2*lg;
-    alb += vec3(0.10,0.12,0.02)*max(dot(n, uSunDir)*0.5+0.5, 0.0)*lf*min(1.0, uSunCol.g);
+    // shade the crown as one mass with faceted clumps, not as a heap of smooth balls
+    vec3 fn = normalize(cross(dFdx(vPos), dFdy(vPos))); if (dot(fn, n) < 0.0) fn = -fn;
+    n = normalize(n*0.45 + fn*0.4 + vec3(0.0, 0.5, 0.0));
+    vec3 lp = vPos*vec3(1.0, 1.25, 1.0);
+    float lf = vnoise(lp.xz*19.0 + lp.y*13.0), lg = vnoise(lp.xz*4.5 + lp.y*3.7 + 7.0), lh = hash(floor(lp.xz*46.0) + floor(lp.y*46.0));
+    alb *= 0.66 + 0.3*lf + 0.26*lg + 0.1*lh;
+    alb = mix(alb, alb*vec3(1.1,1.08,0.7), smoothstep(0.55, 0.9, lg)*0.4);
+    alb += vec3(0.12,0.14,0.02)*max(dot(n, uSunDir)*0.5+0.5, 0.0)*lf*min(1.0, uSunCol.g);
   }
   float ndl = max(dot(n, uSunDir), 0.0);
   float sh = mix(1.0, shade(ndl), uShadowK);
@@ -110,8 +150,8 @@ void main(){
 }`;
 
 const DEPTH_VS = `#version 300 es
-layout(location=0) in vec3 aPos; layout(location=4) in float aMat; uniform mat4 uLVP; uniform float uTime;
-void main(){ vec3 p = aPos; if (aMat > 5.5 && aMat < 6.5) { p.x += sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012*aPos.y; } gl_Position = uLVP*vec4(p,1.0); }`;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=4) in float aMat; uniform mat4 uLVP; uniform float uTime;
+void main(){ vec3 p = aPos; if (aMat > 5.5 && aMat < 6.5) { p += aNrm*(sin(aPos.x*7.3 + aPos.y*5.1)*sin(aPos.z*6.7 - aPos.y*4.3)*0.085 + sin(aPos.x*17.0 + aPos.z*13.0 + aPos.y*11.0)*0.04)*smoothstep(1.0, 1.7, aPos.y)*(1.0 - smoothstep(3.6, 4.2, aPos.y)); p.x += sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012*aPos.y; } gl_Position = uLVP*vec4(p,1.0); }`;
 const DEPTH_FS = `#version 300 es
 precision mediump float; void main(){}`;
 
