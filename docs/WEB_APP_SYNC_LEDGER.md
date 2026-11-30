@@ -1820,3 +1820,7 @@ People are redrawn with stylised proportions: larger heads and hands, stockier b
 ## 2026-11-30 — SOCIAL ENGINE: quality pass 5
 
 Each venue is furnished for what it is, without touching the walkable map: a high rail of stock along the back wall (copper pans in the lokanta, glasses and tins in the tea house, tins in the grocer), a chalk menu board, grocer's wall shelves, coat hooks and a wall clock at home, a doormat inside every door, bread, a carafe and glasses on the lokanta tables, plates, a pot and a tray of glasses on its pass, flowers or an open book on the table at home. The 2D figure (creator preview, portraits, the 2D fallback view) takes the same stylised build as the 3D people.
+
+## 2026-11-30 — SOCIAL ENGINE: quality pass 6 (reflections)
+
+The 3D view gains a mirrored scene pass (half resolution, skipped in lite mode and when the adaptive quality has dropped): the sea reflects the quay, boats, kiosk, lamps and lit windows, broken by the swell, and in rain the wet paving mirrors the street, clearly in the puddles. The mirror is taken about the ground plane; the lower sea level is a constant screen shift in this orthographic projection. Window glass holds the sky by day and flashes when the sun finds it. People ease into a turn and into a stride instead of snapping.
