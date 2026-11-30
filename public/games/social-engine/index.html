@@ -1,90 +1,104 @@
 <!doctype html>
 <html lang="tr">
   <head>
-    <meta name="social-engine-worker" content="./worker-1GLxeIzD.js" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#10262a" />
+    <meta name="theme-color" content="#111a2b" />
     <meta name="robots" content="noindex" />
-    <title>SOCIAL ENGINE</title>
-    <link rel="stylesheet" href="./styles-3f7c67bfb95e.css" />
+    <title>SOCIAL ENGINE · DARAMCIK</title>
+    <link rel="stylesheet" href="./styles-83211dc4ae48.css" />
   </head>
   <body>
-    <main id="game" aria-label="SOCIAL ENGINE">
-      <div id="world"></div>
-      <div id="hud" class="hud hidden"></div>
-      <div id="panel" class="overlay hidden"></div>
-      <div id="toast" class="toast glass hidden" role="status" aria-live="polite"></div>
-      <div id="intro" class="intro">
-        <section class="intro-art">
-          <div class="eyebrow">TarikLab · Yaşayan bir mahalle</div>
-          <h1>SOCIAL<br />ENGINE</h1>
-          <p>
-            DARAMCIK’ta herkesin bir hesabı, bir geçmişi ve yarına dair bir planı var. Senin hikâyen
-            henüz yazılmadı.
-          </p>
-        </section>
-        <form id="character" class="intro-form" method="dialog">
-          <div>
-            <p class="eyebrow">DARAMCIK / Yeni başlangıç</p>
-            <h2>Mahalleye hoş geldin.</h2>
+    <main id="game" aria-label="SOCIAL ENGINE · DARAMCIK">
+      <canvas id="view" aria-hidden="true"></canvas>
+      <div id="grade" aria-hidden="true"></div>
+      <div id="grain" aria-hidden="true"></div>
+      <div id="vignette" aria-hidden="true"></div>
+
+      <section id="hud" hidden>
+        <div class="card clock" aria-live="off">
+          <div class="sub district" id="hud-district">DARAMCIK</div>
+          <div class="time" id="clock">07:00</div>
+          <div class="sub" id="date">18 Nisan 2017 · Salı</div>
+          <div class="sub" id="weather">Açık</div>
+          <div class="sub ferry" id="ferry"></div>
+        </div>
+        <div class="card me">
+          <div class="row"><b id="hud-name">Deniz</b><span id="money">₺850</span></div>
+          <label>Tokluk<span class="bar"><i id="bar-food"></i></span></label>
+          <label>Enerji<span class="bar"><i id="bar-energy"></i></span></label>
+          <div class="bag" id="bag" hidden></div>
+        </div>
+        <div id="area" class="area" aria-live="polite"></div>
+        <div class="side"><div class="card goal" id="goal"></div><div class="card goal job" id="job" hidden></div></div>
+        <div id="feed" class="feed" aria-live="polite"></div>
+        <div id="prompt" class="prompt" hidden></div>
+        <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+        <div class="card mini"><canvas id="mini" width="372" height="204" aria-hidden="true"></canvas><span id="mini-label">İskele Meydanı</span></div>
+        <nav class="keys" aria-label="Oyun araçları">
+          <span><kbd>WASD</kbd> yürü</span><span><kbd>Shift</kbd> koş</span><span><kbd>E</kbd> etkileş</span>
+          <span><kbd>J</kbd> defter</span><span><kbd>C</kbd> cep</span><span><kbd>H</kbd> hayat</span>
+          <button type="button" id="menu-button" data-a="pause"><kbd>Esc</kbd> Menü</button>
+        </nav>
+      </section>
+
+      <section id="talk" class="talk" hidden role="dialog" aria-label="Konuşma">
+        <canvas id="portrait" width="144" height="144" aria-hidden="true"></canvas>
+        <div class="talk-body">
+          <div class="talk-head"><b id="talk-name"></b><span id="talk-role"></span><em id="talk-rel"></em></div>
+          <p id="talk-text"></p>
+          <div id="talk-opts" class="opts"></div>
+        </div>
+      </section>
+
+      <section id="sleep" class="sleep" hidden>
+        <div id="sleep-label">Uyuyorsun…</div>
+        <b id="sleep-clock">00:00</b>
+      </section>
+
+      <section id="panel" class="panel" hidden role="dialog" aria-modal="true"></section>
+
+      <section id="title" class="title">
+        <div class="brand">
+          <p class="eyebrow">TarikLab · yaşayan bir mahalle</p>
+          <h1 aria-label="SOCIAL ENGINE">SOCIAL<br />ENGINE</h1>
+          <h2 class="welcome">Mahalleye hoş geldin.</h2>
+          <p class="place">DARAMCIK <span>İskele Meydanı</span></p>
+          <p class="pitch">18 Nisan 2017. Vapur yanaşır, çay demlenir, kediler tezgâhın önünde bekler. Mahalle sensiz de yaşıyor; iyi de olabilirsin kötü de, bu hayat senin.</p>
+          <div class="menu" id="menu">
+            <button id="new" class="primary" disabled>Yeni hayat</button>
+            <button id="continue" disabled>Devam et</button>
           </div>
-          <div class="character-preview">
-            <div class="portrait" aria-hidden="true"></div>
-            <p>
-              Bir iş bul. İnsanları tanı.<br /><small
-                >İtibarını nasıl kazanacağın sana bağlı.</small
-              >
-            </p>
-          </div>
-          <label
-            >Karakter adı<input
-              name="name"
-              autocomplete="off"
-              maxlength="24"
-              value="Deniz"
-              required
-              aria-describedby="form-error"
-          /></label>
-          <div class="form-grid">
-            <label
-              >Geçmiş<select name="background">
-                <option value="newcomer">Yeni gelen · yeni bir sayfa</option>
-                <option value="local">Mahalleli · eski bağlar</option>
-                <option value="graduate">Mezun · öğrenme tutkusu</option>
-              </select></label
-            ><label
-              >Görünüm<select name="appearance">
-                <option value="0">Kehribar ceket</option>
-                <option value="1">Deniz mavisi</option>
-                <option value="2">Kiremit kırmızısı</option>
-                <option value="3">Adaçayı yeşili</option>
-              </select></label
-            >
-          </div>
-          <div>
-            <p class="eyebrow">Yetenek dağılımı · toplam 12 puan</p>
-            <div class="attributes">
-              <label>Fizik<input name="body" type="number" min="1" max="6" value="3" /></label
-              ><label>Zihin<input name="mind" type="number" min="1" max="6" value="3" /></label
-              ><label>Sosyal<input name="social" type="number" min="1" max="6" value="3" /></label
-              ><label
-                >Özdenetim<input name="discipline" type="number" min="1" max="6" value="3"
-              /></label>
+          <p class="note" id="boot">Mahalle uyanıyor…</p>
+        </div>
+        <form id="creator" class="creator card" hidden autocomplete="off">
+          <h2>Kimsin?</h2>
+          <div class="creator-grid">
+            <canvas id="preview" width="220" height="300" aria-hidden="true"></canvas>
+            <div class="fields">
+              <label class="field">Karakter adı<input id="name" name="name" maxlength="16" value="Deniz" required /></label>
+              <div class="field">Ten<div class="swatches" data-k="skin"></div></div>
+              <div class="field">Saç<div class="swatches" data-k="hair"></div></div>
+              <div class="field">Saç biçimi<div class="swatches text" data-k="style"></div></div>
+              <div class="field">Üst<div class="swatches" data-k="top"></div></div>
+              <div class="field">Alt<div class="swatches" data-k="bottom"></div></div>
             </div>
           </div>
-          <p id="form-error" class="error" role="alert"></p>
-          <p id="boot-status" role="status">Mahalle hazırlanıyor…</p>
-          <noscript>Oynamak için tarayıcıda JavaScript açık olmalı.</noscript>
-          <button class="primary" type="submit" disabled>Hikâyene başla →</button
-          ><button id="continue" type="button" disabled>Kayıtlı oyuna devam et</button>
-          <footer>
-            Yetişkin karakterler · Tek oyunculu · Kayıtlar bu tarayıcıda saklanır.<br />WASD hareket
-            · E etkileşim · M harita · Esc duraklat
-          </footer>
+          <div class="past">
+            <label class="field">Geçmişin<select id="origin"></select></label>
+            <label class="field">İnancın<select id="faith"></select></label>
+            <label class="field">Yaşın<input id="age" type="number" min="18" max="70" placeholder="rastgele" inputmode="numeric" /></label>
+          </div>
+          <p class="origin-text" id="origin-text"></p>
+          <p class="error" id="creator-error" role="alert"></p>
+          <div class="menu">
+            <button type="submit" class="primary" id="start">Hikâyene başla</button>
+            <button type="button" id="creator-back">Geri</button>
+          </div>
         </form>
-      </div>
+        <footer>Yetişkin, kurgusal karakterler · Tek oyunculu · Kayıtlar bu tarayıcıda saklanır</footer>
+      </section>
     </main>
-    <script type="module" src="./app-b8v23L_A.js"></script>
+    <script type="module" src="./app-598240b8bf13.js"></script>
   </body>
 </html>

@@ -211,6 +211,7 @@ try {
         if (route.id === "social-engine") {
           assert.equal(await surface.locator("html").getAttribute("lang"), "tr");
           await surface.getByRole("heading", { name: "Mahalleye hoş geldin." }).waitFor();
+          await surface.getByRole("button", { name: "Yeni hayat", exact: true }).click();
           await surface.getByLabel("Karakter adı").fill("Ada");
           await surface.getByRole("button", { name: "Hikâyene başla" }).click();
           await surface.getByRole("navigation", { name: "Oyun araçları" }).waitFor();

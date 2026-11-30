@@ -1,299 +1,140 @@
-# SOCIAL ENGINE — GAME_DESIGN.md
-
-**Sürüm:** 1.0 tasarım · **Tarih:** 2026-11-03 · **Ürün:** TarikLab  
-**Platform:** Tarayıcı, masaüstü öncelikli, tek oyunculu, 2.5D izometrik.  
-**İlk bölge:** Üsküdar'dan esinlenen, coğrafi olarak özgün **Kıyıyaka** mahallesi.
-
-## Ürün ilkeleri ve gerçeklik sınırı
-
-Ciddi suç draması, açık dünya özgürlüğü, sosyal hiyerarşi, nüfuz ekonomisi ve yaşam simülasyonu aynı sistemik dünyada birleşir. Sleeping Dogs, GTA, Bully, Racon Manager, TC SIM ve Boardworld yalnızca kavramsal ilhamdır; hiçbir telifli harita, karakter, görev, arayüz, görsel veya kod kopyalanmaz. Suç, ilerlemek için zorunlu değildir. Oyuncu karakteri yetişkindir (18+).
-
-**Planlanan büyük sürüm:** bir mahalle, 100 yerel aktif NPC kaydı, 1.000 arka plan vatandaşı, 10 meslek, 10 girilebilir mekân, 20 dinamik olay türü, çalışan ekonomi ve ilişkiler, temel sürüş ve dövüş. Bunlar **doğrulanmış kapasite değil hedeflerdir**. 100 NPC aynı anda tam AI kullanmaz: yakında en fazla 25 yüksek ayrıntılı ajan, uzakta 75 düşük frekanslı ajan başlangıç tasarımıdır. 1.000 vatandaş kimlik/ekonomi/sosyal özet taşıyan arka plan simülasyonudur, 1.000 eşzamanlı sprite değildir.
-
-## Ortak teknik kontrat
-
-`EntityId` kalıcı ID; `WorldTick` tam sayı oyun dakikası; `Command{id,actorId,type,args,tick}`; `GameEvent{id,tick,type,actorId,targetId?,payload,schemaVersion}`; `Result{ok,reasonCode,events[]}`. Para kuruş tamsayısı, beceri 0–100, ilişki -100..100. Komutlar doğrulanır, olaylar idempotent uygulanır, RNG dünya seed'iyle deterministiktir. Simülasyon render'dan ayrılır, fizik sabit adımlıdır. Her veri nesnesinde sürüm ve güncelleme tick'i bulunur.
-
-## 1. Kimlik, hedef kitle, ilkeler
-
-**Oyuncu eylemleri:** Yetişkin şehir simülasyonu oyuncusu; yaşam rotası ve zorluk seçimi.
-
-**Oyun kuralları:** Tek oyunculu; suç opsiyonel; özgün sanat; erişilebilirlik ayarları.
-
-**Veri ihtiyaçları:** `GameConfig,Accessibility,ContentRating`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** tüm sistemler.
-
-**Test edilebilir kabul:** Üç farklı geçim rotası yedi gün oynanır. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 2. Ana döngü ve ilerleme
-
-**Oyuncu eylemleri:** İş, sosyalleşme, keşif, öğrenim, alışveriş.
-
-**Oyun kuralları:** Eylem→sonuç→fırsat; haftalık kira/maaş; para, beceri, güven, nüfuz, hukuki risk ayrı eksenler.
-
-**Veri ihtiyaçları:** `Progress,Unlock,Opportunity`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** iş,ekonomi,ilişki.
-
-**Test edilebilir kabul:** Görevsiz 7 gün yaşanır; iki ayrı ilerleme yolu çalışır. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 3. Karakter ve beceriler
-
-**Oyuncu eylemleri:** Görünüm, geçmiş, özellik seçimi ve antrenman.
-
-**Oyun kuralları:** Fizik,zihin,sosyal,özdenetim; sürüş,dövüş,iletişim,teknik,ticaret,akademik 0–100; XP günlük tavan.
-
-**Veri ihtiyaçları:** `Profile,Appearance,SkillXP,Perk`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** iş,eğitim,dövüş.
-
-**Test edilebilir kabul:** Puan bütçesi aşılamaz; kayıt sonrası beceri eşittir. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 4. Hareket, kamera ve kontrol
-
-**Oyuncu eylemleri:** WASD yürüme, Shift koşma, E etkileşim, fare hedefleme, zoom.
-
-**Oyun kuralları:** Yürüme 1.6 m/s, koşma 3.6 m/s; 1.8 m etkileşim ve görüş hattı; kamera sınırı.
-
-**Veri ihtiyaçları:** `Transform,Collider,NavGrid,Camera,InputMap`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** dövüş,araç,bina.
-
-**Test edilebilir kabul:** Duvar arkasından etkileşim yok; 100 kapı geçişi sorunsuz. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 5. Dövüş, savunma, yaralanma
-
-**Oyuncu eylemleri:** Hafif/ağır saldırı, blok, kaçınma, teslim.
-
-**Oyun kuralları:** Telegraph/aktif/toparlanma; stamina tüketimi; sıfır HP bayılma ve tedavi.
-
-**Veri ihtiyaçları:** `Combat,AttackSpec,Stamina,Injury`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** polis,sağlık,ilişki.
-
-**Test edilebilir kabul:** Stamina yetersiz saldırı reddi; 30/60 FPS eş hasar. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 6. Araç, trafik, toplu taşıma
-
-**Oyuncu eylemleri:** Araç sürme, kiralama, park, otobüs.
-
-**Oyun kuralları:** Şerit grafı, hız sınırı, çarpışma, park kapasitesi; ücretli duraklar arası otobüs.
-
-**Veri ihtiyaçları:** `Vehicle,RoadGraph,Parking,Transit`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** ekonomi,polis,hareket.
-
-**Test edilebilir kabul:** Dolu park reddi; ücret bir kez; trafik kilidi çözülür. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 7. Meslek, kariyer, işletme
-
-**Oyuncu eylemleri:** Başvuru, vardiya, terfi, istifa, stok yönetimi.
-
-**Oyun kuralları:** 10 meslek: market,kurye,taksi,garson,tamirci,depo,ofis,güvenlik,eğitim asistanı,satış; saatlik ücret; stok≥0.
-
-**Veri ihtiyaçları:** `Job,Shift,Payroll,Business,Stock`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** beceri,ekonomi,zaman.
-
-**Test edilebilir kabul:** 10 işte giriş/çıkış/ödeme; çakışan vardiya reddi. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 8. Banka, borç, kira, mülk
-
-**Oyuncu eylemleri:** Kredi, borç, kira sözleşmesi, mülk işlemi.
-
-**Oyun kuralları:** Çift taraflı muhasebe; açık faiz; gecikme uyarısı; fiyat değişim limiti.
-
-**Veri ihtiyaçları:** `Account,Ledger,Loan,Rent,Property,Index`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** iş,takvim,adalet.
-
-**Test edilebilir kabul:** 10.000 işlem dengeli; çift tahsilat yok. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 9. Arkadaşlık, aşk, aile, evlilik
-
-**Oyuncu eylemleri:** Konuşma, buluşma, yardım, evlilik, ayrılık.
-
-**Oyun kuralları:** Güven/yakınlık/saygı ayrı; romantizm yetişkinler arasında karşılıklı rızaya bağlı; ortak konut/bütçe.
-
-**Veri ihtiyaçları:** `Relationship,Consent,Household,Marriage`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** NPC,ekonomi,görev.
-
-**Test edilebilir kabul:** Tek taraflı romantik onay yetmez; güven diyalogu etkiler. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 10. Okul, üniversite, hiyerarşi
-
-**Oyuncu eylemleri:** Kurs, üniversite dersi, sertifika, kulüp.
-
-**Oyun kuralları:** Devam, ücret ve önkoşul; çocuk NPC şiddet/romantizm/suç mekaniği dışında.
-
-**Veri ihtiyaçları:** `Course,Enrollment,Attendance,GroupStatus`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** beceri,meslek,ilişki.
-
-**Test edilebilir kabul:** Devamsıza belge yok; sertifika iş açar. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 11. Çeteler, bölgeler, itibar
-
-**Oyuncu eylemleri:** Fraksiyon anlaşması, arabuluculuk, ayrılık.
-
-**Oyun kuralları:** 3 özgün fraksiyon; bölge etkisi 0–100; sadakat kişisel; ihanet koşula bağlı.
-
-**Veri ihtiyaçları:** `Faction,Territory,Loyalty,Rivalry`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** polis,ekonomi,ilişki.
-
-**Test edilebilir kabul:** Etki sınırı korunur; ihanet NPC hafızasına geçer. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 12. Polis, suç, delil, adalet
-
-**Oyuncu eylemleri:** İhbar, ifade, kaçış, itiraz, ceza.
-
-**Oyun kuralları:** Suç→tanık/delil→şüphe→arananlık→dosya→sonuç; delilsiz otomatik hüküm yok.
-
-**Veri ihtiyaçları:** `Crime,Evidence,Witness,Wanted,Case`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** dövüş,araç,finans.
-
-**Test edilebilir kabul:** Delil zinciri ve kayıt sonrası dosya tutarlılığı. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 13. NPC rutinleri, hafıza, karar
-
-**Oyuncu eylemleri:** NPC ile görüşme, randevu, rutin etkileme.
-
-**Oyun kuralları:** 100 yerel kayıt; ≤25 yakın tam AI; 1000 vatandaş soyut katman; önem ağırlıklı hafıza.
-
-**Veri ihtiyaçları:** `Citizen,Schedule,Goal,Memory,Cohort`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** tüm simülasyon.
-
-**Test edilebilir kabul:** 100+1000 kayıt; aynı seed aynı sonuç; görünür NPC ışınlanmaz. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 14. Dinamik görev ve hikâyeler
-
-**Oyuncu eylemleri:** Olayı kabul/ret, seçim, sonuç.
-
-**Oyun kuralları:** 20 şablon; önkoşul, cooldown, katılımcı rezervasyonu, tekil ödül; ilk sürümde ≤3 aşama.
-
-**Veri ihtiyaçları:** `EventTemplate,Instance,Choice,Effect`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** ekonomi,polis,ilişki.
-
-**Test edilebilir kabul:** 20 tür tetiklenir; çift ödül yok; ret soft-lock yapmaz. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 15. Telefon, envanter, HUD
-
-**Oyuncu eylemleri:** Harita, mesaj, banka, iş, kişi; eşya taşıma.
-
-**Oyun kuralları:** Slot/ağırlık; benzersiz eşya ID; çatışmada menü zamanı durdurmaz.
-
-**Veri ihtiyaçları:** `PhoneApp,Item,Inventory,Notification`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** tüm modüller.
-
-**Test edilebilir kabul:** Eşya çoğalmaz; 1366×768 menü taşmaz. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 16. Zaman, hava, yaşam döngüsü
-
-**Oyuncu eylemleri:** Uyku, randevu, hava uyarlaması.
-
-**Oyun kuralları:** 48 gerçek dakika=1 oyun günü; açık/kapalı/yağmur/rüzgâr; 0.5×/1×/2×; yaşlanma ilk sürüm kozmetik.
-
-**Veri ihtiyaçları:** `Clock,Calendar,Weather,Need`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** NPC,ekonomi,trafik.
-
-**Test edilebilir kabul:** 30 günlük simülasyonda takvim sapmaz. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 17. Mahalle, binalar, iç mekân
-
-**Oyuncu eylemleri:** Sokak gezisi, dükkân/ev/kurum girişi.
-
-**Oyun kuralları:** Kıyıyaka: konut,çarşı,park,sahil; girilebilir ev,market,çayevi,klinik,polis,banka,tamirhane,ofis,kurs,restoran.
-
-**Veri ihtiyaçları:** `District,Building,Portal,Interior,NavLayer`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** hareket,NPC,ekonomi.
-
-**Test edilebilir kabul:** 10 mekânda gerçek işlem; tüm yollar bağlı. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 18. Kayıt, yükleme, oyun sonu
-
-**Oyuncu eylemleri:** Manuel/otomatik kayıt, yükleme, emeklilik.
-
-**Oyun kuralları:** 3 manuel slot+autosave; atomik yazım, checksum, migrasyon; zorunlu game over yok.
-
-**Veri ihtiyaçları:** `SaveEnvelope,Snapshot,EventCursor`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** tüm sistemler.
-
-**Test edilebilir kabul:** Para/ilişki/görev/tick roundtrip eş; bozuk kayıt kurtarılır. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 19. Özgürlük ve sistem etkileşimi
-
-**Oyuncu eylemleri:** Yasal, sosyal, suç rotalarını birleştirme.
-
-**Oyun kuralları:** Önemli karar ≥2 sistemi etkiler; olay tekil; asgari geçim kurtarma yolu.
-
-**Veri ihtiyaçları:** `CrossRule,EventBus,Recovery`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** tüm modüller.
-
-**Test edilebilir kabul:** Borç+iş kaybı+arananlıkta kurtarma yolu; tekil ödül. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 20. İlk sürüm ve sonraki sürümler
-
-**Oyuncu eylemleri:** Vertical slice→alpha→büyük sürüm.
-
-**Oyun kuralları:** Çok mahalle, online, fotogerçekçi 3D, sınırsız AI diyalog, tam hukuk modeli kapsam dışı.
-
-**Veri ihtiyaçları:** `ReleaseGate,Flag,Benchmark`; her nesne `id`, `schemaVersion`, `updatedTick` taşır.
-
-**Bağlantılar:** CI,deploy,QA.
-
-**Test edilebilir kabul:** Gate geçmeden production kabulü yok. Her kriter için normal, sınır ve hatalı giriş senaryosu yazılır.
-
-## 21. Dinamik olay kataloğu
-
-İlk 20 tür: (1) iş ilanı, (2) gecikmiş maaş, (3) işten çıkarma, (4) terfi, (5) kira artışı, (6) kredi vadesi, (7) pazar fiyat şoku, (8) stok açığı, (9) kurye teslimatı, (10) araç arızası, (11) trafik sıkışıklığı, (12) kayıp eşya, (13) komşuya yardım, (14) arkadaş daveti, (15) ilişki anlaşmazlığı, (16) eğitim bursu, (17) mahalle tartışması, (18) tanık ihbarı, (19) polis kontrolü, (20) fraksiyon uzlaşması.
-
-Her `EventTemplate` zorunlu olarak `trigger`, `preconditions`, `cooldownTicks`, `participantRoles`, `requiredLocation`, `choices`, `effects`, `expiryTicks`, `fallback` taşır. Katılımcı/mekân rezervasyonları çakışamaz. Her olay için koşul sağlandı/sağlanmadı, kabul/ret, başarı/başarısızlık, kayıt-yükleme ve tekil ödül testleri yazılır.
-
-## 22. Somut uçtan uca örnekler
-
-**Yasal yükseliş:** Market başvurusu → vardiya → banka maaşı → kira → eğitim → daha iyi iş. Maaş bir kez ödenir; vardiya çakışmaz; eğitim belgesi ön koşulu karşılar.
-
-**Sosyal domino:** Komşuya yardım → güven artışı → iş referansı → gelir artışı. Yardım reddi diğer iş yollarını kapatmaz.
-
-**Suç sonucu:** Sokak kavgası → yaralanma ve tanık → soruşturma → iş devamsızlığı → kira riski → uzlaşma/ceza/iyileşme. Delil olmadan kesin hüküm üretilmez.
-
-**Kriz:** İş kaybı + borç + sağlık sorunu → geçici iş, yardım veya yapılandırma. Kurtarma yolu kalmalıdır.
-
-## 23. Mimari ve ölçüm planı
-
-Önerilen modüller: `simulation-core` (saf TypeScript), `world-data`, `render-client`, `ui`, `persistence` (IndexedDB + dışa/içe aktarım), `tests`. Motor seçimi mevcut depodaki altyapı denetlenmeden kesinleştirilmez. Yakın NPC davranış kararı yaklaşık 2–5 Hz, uzak NPC oyun dakikasında veya olayla, vatandaş kohortları oyun saatinde/gününde güncellenir. Kamera dışı pathfinding kapalıdır. Görünür ajanlar bir anda teleport etmez. Fizik 30/60 Hz sabit adımlı; simülasyon tick'i mantıksal olarak ayrıdır.
-
-**Önerilen ve henüz ölçülmemiş hedefler:** 1080p referans masaüstünde P95 frame ≤33,3 ms; ortalama 60 FPS hedefi; kayıt/yükleme P95 ≤2 sn; 30 dakikalık oturumda çökme 0; 30 günlük hızlı simülasyonda veri invariant ihlali 0. JS gzip, heap ve GPU sınırları gerçek repo ve cihaz baseline ölçülmeden sayılandırılmaz. FPS hedefi tutmazsa önce render LOD, görünür ajan ve animasyon yoğunluğu düşürülür; kalıcı NPC sayısı sessizce azaltılmaz.
-
-**Zorunlu repo incelemesi:** `tayaz-maker/tariklab` main SHA; `/oyna` routing; mevcut oyun motoru, asset pipeline, Boardworld simülasyon/kayıt kodunun yeniden kullanılabilirliği; CI ve browser testleri; bundle gzip, JS parse/execute, heap, GPU, P95 frame; IndexedDB sürüm/migrasyon; staging ve production ayrımı. Her bulgu dosya yolu, commit, ölçüm, cihaz ve yeniden üretim adımlarıyla raporlanır. Bu belge hazırlanırken bu denetimin tamamlandığına dair doğrulanmış kanıt bulunmadığından hiçbir kapasite **DONE** değildir.
-
-**Performans test matrisi:** 100 NPC için 30 dakikalık rutin; 1.000 vatandaşla 30 oyun günü; 10 işte maaş ve istifa; 10 iç mekânda kapı/etkileşim/dönüş; 20 olay türünün tüm dalları; 10.000 muhasebe işlemi; 100 save/load roundtrip; 30/60 FPS dövüş hasarı eşitliği; Chrome/Firefox/Safari masaüstü kontrolleri. Sonuçlar `PASS`, `FAIL`, `BLOCKED`, `DEFERRED` olarak kanıt bağlantısıyla tutulur.
-
-## 24. Teslim aşamaları ve durdurma kapıları
-
-| Aşama | İçerik | Kabul kapısı |
-|---|---|---|
-| 0: Depo denetimi | SHA, bağımlılıklar, mevcut simülasyon, benchmark | Kod haritası ve ölçüm raporu |
-| 1: Vertical slice | 2 sokak, 10 NPC, 2 mekân, 2 iş, 3 olay, kayıt | 1 günlük kesintisiz uçtan uca oyun |
-| 2: Alpha | 100 yerel NPC kaydı, ilk 1.000 vatandaş modeli, ekonomi/ilişkiler, sürüş/dövüş | 7 günlük simülasyon ve invariant testleri |
-| 3: Büyük sürüm adayı | 10 iş, 10 mekân, 20 olay, polis ve görevler, tam mahalle | Tüm hedef matrisi ve performans kapısı |
-| 4: Production | CI, tarayıcı regresyonu, save migration, deploy | Ölçülmüş PASS; sürüm etiketi; geri alma planı |
-
-**Kapsam kontrolü:** Çok mahalle, multiplayer, gerçekçi tam 3D, kapsamlı seslendirme, üretken AI ile sınırsız NPC sohbeti, gerçek dünya İstanbul haritası ve ayrıntılı mahkeme prosedürü ilk büyük sürümün dışındadır. Risk artarsa yeni özellik eklemek yerine simülasyon tutarlılığı, save güvenilirliği ve kare süresi korunur.
-
-## 25. Yazılım ekibine görev parçalama
-
-Her sistem için en az bir `schema.ts`, `rules.ts`, `commands.ts`, `events.ts`, `*.test.ts`, entegrasyon testi ve kullanıcıya görünen hata metni üretilir. Sıra: saat/olay omurgası → hareket ve dünya → ekonomi ve kayıt → NPC → meslek/ilişki → görev → araç/dövüş/polis → UI → performans. Bir PR yalnızca ilgili test, schema migration ve belge güncellemesiyle kabul edilir. Staging'de doğrulanmadan production'a merge/deploy yapılmaz.
-
-**Nihai ürün kararı:** SOCIAL ENGINE, 1.000 vatandaşın hepsini gerçek zamanlı hareket ettiren bir teknoloji gösterisi değil; 100 kalıcı yerel karakterin oyuncuya anlamlı tepki verdiği, arka planda ekonomik ve sosyal süreklilik taşıyan, küçük ama sistemik bir açık dünyadır. Hedef kapasite ancak gerçek tarayıcı ölçümleri ve regresyon testleriyle onaylanır.
+# GAME_DESIGN — SOCIAL ENGINE · DARAMCIK
+
+Masaüstü öncelikli, tek oyunculu, 2.5D izometrik şehir yaşamı ve (ileride) suç simülasyonu.
+Hedef his: mahalle oyuncu olmadan da yaşar; oyuncu o hayata karışır.
+
+## Dünya: Kadıköy esintili Daramcık
+Gerçek yer adı ve gerçek marka yoktur; hepsi özgün karşılıklardır.
+
+| Daramcık'ta | Esin |
+|---|---|
+| Daramcık İskelesi, vapur seferleri, karşıya giden çalışanlar | iskele ve vapur hayatı |
+| İskele Meydanı ve Karabatak heykeli ("Karabatak'ta buluşalım") | meydandaki buluşma heykeli |
+| Çarşı Sokağı: bakkal-manav, balıkçı, sahaf, lokanta, terzi, turşucu | çarşı ve balıkçılar |
+| Karabatak Çay Ocağı ve çınar altı çay bahçesi | çay bahçeleri |
+| Rıhtım: banklar, olta atanlar, kayıkçı | sahil yürüyüşü |
+| Sokak kedileri, mama saati, kedi evi | mahallenin kedileri |
+| Keten Sokak'ta duvar resmi ve bitmeyen belediye kazısı | duvar resimli ara sokaklar |
+| Akşam meydanda çalan sokak müzisyeni | sokak müziği |
+
+İlk oynanabilir dilim "İskele Meydanı"dır: iskele, rıhtım, meydan, Çarşı Sokağı, çay bahçesi
+ve içine girilen dört mekân (ev, çay ocağı, bakkal, lokanta).
+
+## Oyuncu
+- WASD/ok tuşlarıyla yürür, Shift ile koşar, yere tıklayınca oraya kendisi yürür.
+- E ile en yakın kişiyle konuşur; konuşurken karşıdaki bekler. Yürüyen birine biraz uzaktan
+  seslenebilir.
+- Esnaftan alışveriş konuşmanın içindedir (çay, simit, tost, yemek…).
+- Mekânlara kapıdan yürüyerek girer; içeri girince çatı ve ön duvarlar kalkar.
+- Acıkır ve yorulur; banka oturur, evindeki yatakta uyur (gece hızla akar).
+- Kedileri sever.
+- Defter (J): hedefler (İlk gün, Geçim, Mahalleli), cüzdan ve kira durumu, tanıdıklar ve
+  öğrendikleri, mahalle günlüğü.
+
+## Geçim (ilk adım)
+- **Ayak işi:** iş başındaki esnafa "Yapılacak bir iş var mı?" diye sorulur. Esnaf bir emanet
+  verir (çay tepsisi, erzak torbası, sefertası, kitap paketi…), kime gideceğini ve kaç lira
+  vereceğini baştan söyler. İki saat içinde teslim edilirse para ve iki tarafın da hatırı
+  kazanılır; geç kalınırsa iş geri alınır ve esnafla ara biraz soğur. Günde en çok 5 iş.
+  Aranan kişinin başında sarı flama, haritada sarı halka görünür.
+- **Balık:** rıhtımdaki boş olta yerlerinde E ile olta atılır. Kova 8 balık alır; balıklar
+  Kaptan'ın tezgâhına tanesi ₺2,50'den satılır.
+- **Çay ısmarlamak:** çay içen komşuya günde bir kez çay ısmarlanır; hatır hızlı büyür.
+- **Ahbaplık:** hatır 20'yi geçince "ahbap" olunur; ahbap esnaf yüzde on indirim yapar.
+- **Kira:** her ayın 1'inde 20:00'de aylık ₺1.100 kira borç yazılır; ev sahibi Şükran Hanım'a elden
+  ödenir. Ödenmezse iki gün sonra apartmanda konuşulur ve ev sahibiyle ara açılır. Tahliye yok.
+- Mahalle günlüğü oyuncunun işlerini de yazar; komşular bunları haber diye anlatır.
+
+## Türkiye 2017
+Oyun **18 Nisan 2017 Salı** sabahı başlar ve gerçek takvimle ilerler (ay uzunlukları, artık yıl).
+Daramcık kurgusal bir mahalledir ama parası, fiyatı, alışkanlığı 2017 Türkiye'sidir:
+çay ₺1,50 · simit ₺1,25 · günün yemeği ₺14 · balık ekmek ₺8 · giriş kat dairenin kirası ayda
+₺1.100 · asgari ücret net ₺1.404 · dolar ₺3,65 · gram altın ₺150 dolayında. Para lira ve kuruştur;
+bütün fiyatlar 25 kuruşun katıdır.
+
+## Karakter (RPG değerleri)
+Yedi değer, hepsi 0–100: **itibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık, güç.**
+Yapılanla değişir ve karşılığını verir: itibarlıya iş için daha çok para verilir, sosyal olan
+daha çabuk sevilir, morali bozuk olan çabuk yorulur, aç kalan sağlığından yer.
+Yeni hayat başlarken **geçmiş** (taşradan gelen, askerden dönen, üniversiteyi bırakan,
+Almanya'dan dönen, dükkânı batmış esnaf, istifa etmiş memur), **inanç** ve **yaş** seçilir ya da
+"rastgele" bırakılır; seçilmeyen her şeyi zar belirler, iki hayat aynı başlamaz.
+
+## Para dünyası
+- **ATM** (rıhtımda, her saat): para yatır, para çek.
+- **Sahaf Pasajı**: zemin katta *Sarraf Agop* (kuyumcu ve döviz bürosu), üst katta
+  *Daramcık Bankası Çarşı Şubesi* (hafta içi 09:00–17:00).
+- **Piyasa** her iş günü 10:00'da bir kez oynar. 18 Nisan 2017 seviyelerinden açılır (dolar ₺3,65,
+  euro ₺3,91, ons $1.285, BIST 100 90.500, gösterge faiz %11,4); sonrası yazılı değildir, her
+  gün zar atılır: liranın yavaş değer kaybı, hissenin lira bazında yavaş yükselişi, ara sıra şok
+  günleri. Hisseler kurgusaldır (DRMCK, BOGAZ, ANPER, MARTI, KRBTK).
+- **Banka**: vadesiz hesap; 32 günlük vadeli mevduat (yüzde 15 stopaj) ya da katılım hesabı (faiz
+  yok, vade sonunda kâr payı, oranı önceden bilinmez); ihtiyaç kredisi (aylık %1,39, 12/24/36 ay,
+  limit itibara, bürokratik güce ve kredi siciline bağlı); hisse (lot, komisyon binde 2);
+  bir yıllık devlet tahvili.
+- **Kuyumcu/döviz**: dolar, euro, gram altın; alış-satış makasıyla.
+- **İcra ve haciz**: taksit günü para hesapta yoksa gecikme yazılır, sicil düşer. Üç gecikmede
+  banka krediyi icraya verir (borç + yüzde 15 masraf). İcra dairesi her sabah hesapları süpürür;
+  14 günde kapanmazsa eve haciz gelir, eşya gider ve kazancın dörtte biri kesilir. Borç kapanınca
+  dosya kapanır, sicil yavaş yavaş düzelir.
+
+## Gece hayatı ve yetişkin içerik
+Oyun yetişkinler içindir; oyuncu iyi de olabilir kötü de. Hiçbir şey ders vermez, her şeyin
+bedeli oyunun içindedir. Bütün karakterler yetişkindir; cinsellik sahne olarak gösterilmez.
+- **Tekel Bayii** (pasaj, 06:00–22:00; gece içki satışı yok): bira, şarap, rakı, sigara.
+  İçki sarhoş eder (bacaklar yavaşlar), ertesi sabah akşamdan kalma bırakır.
+- **Ganyan Bayii** (pasaj, 11:00–18:00): günde altı koşu, kurgusal atlar; oynanan her liranın
+  28 kuruşu kesilir. Koşu saatinde sonuç gelir.
+- **Keten Sokak arka kapısı** (21:00–04:00, tabelasız):
+  - *Arka oda*: tek sıfırlı rulet, blackjack (krupiye 17'de durur, blackjack 3:2), dört kişilik
+    beşli kapalı poker (kasa yüzde 5 keser). Baskın yenir, ceza yazılır.
+  - *Torbacı* (her gece yoktur): esrar, amfetamin, kokain, eroin. Her birinin etkisi, süresi,
+    inişi, bağımlılığı ve krizi ayrıdır; üst üste ya da zayıf bedenle kullanmak aşırı doza,
+    hastaneye ya da ölüme götürür. Ölüm oyunu bitirir.
+  - *Tezgâh altı*: sustalı, kaçak tabanca.
+  - *Gece*: üç adres, üç fiyat (pavyon arkası ₺150, randevu dairesi ₺400, lüks otel süiti
+    ₺1.200). Fiyatı yer belirler; yer ucuzladıkça soyulma, baskın ve hastalık ihtimali artar.
+- **Kanun**: gece bekçisi yakındayken üstünde yasak bir şey taşıyan aranabilir. Yakalanınca mala
+  el konur, sabıka yazılır: ilk seferde nezaret ve bir yıl denetimli serbestlik, tekrarında bir
+  hafta, ruhsatsız silahta beş gün. **Ruhsat**: Avcı Kemal'den dosya verilir (21 yaş, temiz
+  sabıka, sağlık, ₺1.350 harç); bürokratik gücü olan daha az bekler.
+- **Derman Eczanesi**: tedavi ve korunma.
+- **C** tuşu: üstündekiler ve bedenin hâli (alışkanlıklar, kriz).
+
+## Hayat: ev, inanç, evlilik, iş
+- **Emlakçı Nevzat** (pasaj): dört kiralık (₺750–₺3.300/ay; taşınırken bir kira depozito, bir kira
+  komisyon) ve altı satılık (1+1 ₺285.000, 2+1 ₺460.000, 3+1 ₺690.000, dükkân ₺520.000, ofis
+  ₺310.000, arsa ₺95.000; yüzde 4 harç ve komisyon). Konut kredisi: dörtte bir peşin, 120 ay,
+  aylık %0,98. Mülk oturulur, kiraya verilir (ayda değerinin binde 4,2'si) ya da satılır.
+  Fiyat endeksi her ay başı oynar. Üç taksit gecikirse banka evi sattırır.
+- **İnanç** (H → İbadethane): seçilen inanca göre cami, cemevi, kilise ya da sinagog; günlük
+  ibadet, haftalık toplu ibadet (cuma namazı, perşembe cemi, pazar ayini, şabat) ve sadaka.
+  **Manevi güç** artar, kötü günde morali tutar. İnanç ömürde bir kez değiştirilebilir;
+  mahalle konuşur. İnançsız olan rıhtımda sükûnete çekilir.
+- **Gönül**: bekâr komşularla hatır 30'u geçince flört (günde bir, tutmayabilir), beş iyi günden
+  sonra çıkma teklifi, iki hafta sonra yüzükle (Sarraf Agop, ₺1.450) evlenme teklifi, belediyede
+  nikâh (sade ₺350, salon ₺14.000, kır düğünü ₺38.000; takı düğüne göre gelir).
+- **Evlilik**: evin **huzuru** her gün ilgiyle artar, ihmalle, içkiyle, borçla düşer. İstenirse
+  çocuk olur (dokuz ay sonra); çocuk masraftır, sevinçtir. Evliyken dışarıda geçirilen gece
+  ortaya çıkabilir.
+- **Boşanma**: eş razıysa anlaşmalı (30 gün), değilse çekişmeli (avukat ₺6.000, 240 gün).
+  Evlilikte edinilen servetin yarısı paylaşılır; kusurlu taraf oyuncuysa ₺15.000 tazminat ve
+  aylık ₺500 yoksulluk nafakası, her çocuk için ₺400 iştirak nafakası. Ödenmeyen icraya gider.
+  Huzur dibe vurursa davayı eş açar.
+- **Miras**: seyrek olarak memleketten veraset ilamı gelir. Hayat biterse mirasın kime kaldığı
+  yazılır (eş dörtte bir, çocuklar dörtte üç).
+- **Daireler** (H → Kaymakamlık ve odalar): bürokratik güç iki yoldan artar. Temiz yol: dernek ve
+  oda aidatı (yılda ₺300). Kestirme yol: memura zarf (₺200; yüzde altı ihtimalle tutanak, ceza
+  ve sabıka).
+- **İş kurma** (Mali Müşavir Saadet Hanım, pasaj): seyyar tezgâh ₺1.800, büfe ₺55.000, bakkal
+  ₺120.000, kafe ₺260.000, limited şirket ₺12.500. Kasa her akşam kapanır; kazanç itibara,
+  tanınırlığa, sosyalliğe (şirkette bürokratik güce) bakar. Ay başında sabit gider ve kârın
+  yüzde 20'si vergi düşülür; kasa iki ay ekside kalırsa iş batar, borç icraya düşer.
+
+## Zaman
+1 oyun dakikası = 1 gerçek saniye. Gün 07:00'de başlar. Gece-gündüz ışığı, güneş gölgeleri,
+hava (açık, bulutlu, yağmur) ve vapur tarifesi saate bağlıdır.
+
+## Sonraki aşamalarda gelecekler
+Kişilik ve hafıza, dedikodu, karakterler arası olaylar (2); düzenli işler, vardiya, araçlar ve
+Daramcık'ın tamamı (3); hırsızlık, tanık, ihbar, polis, çeteler (4); cila ve 1.0 (5).

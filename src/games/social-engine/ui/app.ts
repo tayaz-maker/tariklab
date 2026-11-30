@@ -1,1710 +1,802 @@
-import { districtText } from "./district.ts";
-import { createSaveQueue } from "./save-queue.ts";
-import { resetMotionInput } from "./input-lifecycle.ts";
-import type {
-  Command,
-  Person,
-  Point,
-  Profile,
-  RenderProjection,
-  WorldState,
-} from "../domain/types.ts";
-import { BUILDINGS, SPAWN } from "../rendering/world.ts";
-import { createRenderer } from "../rendering/renderer.ts";
-import { SaveRepository, SLOT_IDS } from "../persistence/index.ts";
-import type { JournalHandle, JournalPoint } from "../persistence/index.ts";
-import { LiveJournal, recoveryIsNewer } from "./live-journal.ts";
-import type { LocalSimulationEndpoint } from "../worker/local-endpoint.ts";
-import { JOBS, FACTIONS, ITEMS } from "../domain/content.ts";
+import type { Look, World } from "../core/types.ts";
+import { DAY, DAY_NAMES, TPM, clockText, dateOf, dateText, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { tl } from "../core/money.ts";
+import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
+import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
+import { bodyLine } from "../sim/vice.ts";
+import { netWorth } from "../sim/finance.ts";
+import { BUILDINGS, PROPS, T, W, H, areaName, isOpen, tileAt, venueAt } from "../world/map.ts";
+import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
+import { step } from "../sim/engine.ts";
+import { FERRIES } from "../sim/ferry.ts";
+import { LANDLORD, dative, findTarget, interact, talkChoose, talkEnd, type Target } from "../sim/player.ts";
+import { FAITHS, ORIGINS, RENT } from "../world/people.ts";
+import { steerTo } from "../sim/autopilot.ts";
+import { listSlots, readSlot, writeSlot, type Storage } from "../sim/save.ts";
+import { BIO } from "../world/lines.ts";
+import { createRenderer, type View } from "../render/renderer.ts";
+import { createRenderer3d } from "../render3d/renderer3d.ts";
+import { drawPerson, drawPortrait } from "../render/people.ts";
+import { HAIR, SKIN, TOPS, BOTTOMS, PAL } from "../render/palette.ts";
+import { STYLES } from "../render/buildings.ts";
 
-const SOCIAL_WORKER_URL =
-  document.querySelector<HTMLMetaElement>('meta[name="social-engine-worker"]')?.content ||
-  "./worker.js";
-const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const esc = (value: unknown) =>
-  String(value).replace(
-    /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
-  );
-const skillName = (v: string) =>
-  (
-    ({
-      driving: "Sürüş",
-      combat: "Dövüş",
-      communication: "İletişim",
-      technical: "Teknik",
-      trade: "Ticaret",
-      academic: "Akademik",
-      body: "Fizik",
-      discipline: "Özdenetim",
-    }) as Record<string, string>
-  )[v] ?? v;
-const statusName = (v: string) =>
-  (
-    ({
-      offered: "Açık fırsat",
-      active: "Üstlenildi",
-      complete: "Tamamlandı",
-      failed: "Başarısız",
-      expired: "Süresi doldu",
-      open: "Açık",
-      distressed: "Ekonomik sıkıntıda",
-      closed: "Kapalı",
-      work: "Çalışıyor",
-      sleep: "Dinleniyor",
-      eat: "Yemek arıyor",
-      heal: "İyileşiyor",
-      socialize: "Sosyalleşiyor",
-      seekJob: "İş arıyor",
-      idle: "Mahallede",
-      greet: "Sohbete açık",
-      queued: "Sıra bekliyor",
-      investigating: "İnceleniyor",
-      pursuit: "Takip",
-      custody: "İfade ve işlem",
-      acquitted: "Şüphe kalktı",
-      fined: "Ceza sonuçlandı",
-      drive: "Yolda",
-    }) as Record<string, string>
-  )[v] ?? v;
-const prettyKey = (v: string) => v.replace(/^Key/, "").replace(/^Digit/, "");
-const money = (v: number) =>
-  new Intl.NumberFormat("tr-TR", {
-    style: "currency",
-    currency: "TRY",
-    maximumFractionDigits: 2,
-  }).format(v / 100);
-const db = new SaveRepository();
-const snapshotPoints = new WeakMap<WorldState, JournalPoint>();
-let liveJournal: LiveJournal | null = null;
-let sessionJournalEpoch: string | null = null;
-async function stopJournal() {
-  const old = liveJournal;
-  liveJournal = null;
-  await old?.dispose();
-}
-function createJournal(expected: JournalHandle | null) {
-  const controller = new LiveJournal(
-    db,
-    expected,
-    async () => {
-      const state = await snapshot();
-      const point = snapshotPoints.get(state);
-      if (!point) throw new Error("Kayıt günlüğü işaretçisi alınamadı.");
-      return { state, point };
-    },
-    ({ state, point }) => {
-      lastSnapshot = state;
-      sessionJournalEpoch = point.epoch;
-    },
-    (error) => {
-      toast(`Otomatik kayıt durdu: ${error.message} Kişisel slota kaydet veya dışa aktar.`);
-    },
-  );
-  liveJournal = controller;
-  return controller;
-}
-async function loadSlot(id: string) {
-  await stopJournal();
-  const state = await db.load(id);
-  await start(undefined, state);
-}
-async function recover(compatibility: boolean) {
-  await stopJournal();
-  let state = lastSnapshot ?? initialSave;
-  try {
-    const handle = await db.inspectJournal();
-    if (handle && handle.epoch === sessionJournalEpoch) {
-      const restored = await db.load("auto");
-      const restoredPoint = db.lastJournalHandle;
-      if (
-        !state ||
-        recoveryIsNewer(state.tick, snapshotPoints.get(state), restored.tick, restoredPoint)
-      ) {
-        state = restored;
-        if (restoredPoint) snapshotPoints.set(state, restoredPoint);
-      }
-    }
-  } catch (error) {
-    toast(`Son otomatik kayıt okunamadı: ${(error as Error).message}`);
-  }
-  renderer?.destroy();
-  renderer = null;
-  await start(initialProfile, state, compatibility);
-}
-let worker: Worker | LocalSimulationEndpoint | null = null,
-  view: RenderProjection | null = null;
-let renderer: Awaited<ReturnType<typeof createRenderer>> | null = null;
-let session = crypto.randomUUID(),
-  sequence = 0,
-  panel = "",
-  panelTab = "",
-  selected = "";
-let initialProfile: Profile | undefined;
-let initialSave: WorldState | undefined;
-let lastSnapshot: WorldState | null = null,
-  paused = false,
-  hidden = false,
-  starting = false,
-  saving = false;
-let keyState = new Set<string>(),
-  lastMotion = "",
-  previousFocus: HTMLElement | null = null;
-const snapshots = new Map<
-  string,
-  {
-    resolve: (s: WorldState) => void;
-    reject: (e: Error) => void;
-    timer: ReturnType<typeof setTimeout>;
-  }
->();
-const results = new Map<string, (result: { ok: boolean; reason: string }) => void>();
-const perf = {
-  frames: [] as number[],
-  sim: [] as number[],
-  ipc: [] as number[],
-  save: [] as number[],
-  errors: [] as string[],
-};
-let lastFrame = performance.now(),
-  frameSamples = 0,
-  lastHud = 0,
-  toastTimer = 0;
-const settings = {
-  reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
-  contrast: false,
-  scale: 100,
-  interact: "KeyE",
-  inventory: "KeyI",
-  map: "KeyM",
-  phone: "KeyP",
-};
-const reservedKeys = new Set([
-  "KeyW",
-  "KeyA",
-  "KeyS",
-  "KeyD",
-  "KeyF",
-  "KeyG",
-  "KeyB",
-  "KeyT",
-  "KeyJ",
-]);
-const configurableKey = (v: unknown): v is string =>
-  typeof v === "string" && /^(Key[A-Z]|Digit[0-9])$/.test(v) && !reservedKeys.has(v);
-try {
-  const stored = JSON.parse(localStorage.getItem("social-engine:settings") || "{}");
-  if (stored && typeof stored === "object") {
-    if ([100, 125, 150, 200].includes(stored.scale)) settings.scale = stored.scale;
-    if (typeof stored.reduced === "boolean") settings.reduced = stored.reduced;
-    if (typeof stored.contrast === "boolean") settings.contrast = stored.contrast;
-    const keys = ["interact", "inventory", "map", "phone"] as const;
-    const proposed = keys.map((k) => (configurableKey(stored[k]) ? stored[k] : settings[k]));
-    if (new Set(proposed).size === keys.length) keys.forEach((k, i) => (settings[k] = proposed[i]));
-  }
-} catch {
-  /* Optional preferences never block a new game. */
-}
-function applySettings() {
-  document.body.classList.toggle("reduce-motion", settings.reduced);
-  document.body.classList.toggle("high-contrast", settings.contrast);
-  document.body.style.fontSize = `${(15 * settings.scale) / 100}px`;
-  try {
-    localStorage.setItem("social-engine:settings", JSON.stringify(settings));
-  } catch {
-    /* Session settings still work when preference storage is unavailable. */
-  }
-}
-applySettings();
-function toast(text: string) {
-  el("toast").textContent = text;
-  el("toast").classList.remove("hidden");
-  clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => el("toast").classList.add("hidden"), 4200);
-}
-function send(command: Command) {
-  worker?.postMessage({ v: 1, type: "COMMANDS", commands: [command] });
-}
-function command(
-  type: string,
-  args: Record<string, unknown> = {},
-): Promise<{ ok: boolean; reason: string }> {
-  const id = `${session}:${++sequence}`;
-  return new Promise((resolve) => {
-    results.set(id, resolve);
-    send({ v: 1, id, type, args });
-    window.setTimeout(() => {
-      if (results.delete(id)) resolve({ ok: false, reason: "Yanıt alınamadı; oyun duraklatıldı." });
-    }, 5000);
-  });
-}
-async function act(type: string, args: Record<string, unknown> = {}) {
-  const r = await command(type, args);
-  if (!r.ok) toast(r.reason);
-  else if (r.reason) toast(r.reason);
-  return r;
-}
-function setPause() {
-  worker?.postMessage({ v: 1, type: "PAUSE", paused: paused || hidden });
-}
-function snapshot(): Promise<WorldState> {
-  const requestId = crypto.randomUUID();
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      snapshots.delete(requestId);
-      reject(new Error("Dünya anlık görüntüsü alınamadı."));
-    }, 6000);
-    snapshots.set(requestId, { resolve, reject, timer });
-    worker?.postMessage({ v: 1, type: "SNAPSHOT_REQUEST", requestId });
-  });
-}
-const save = createSaveQueue(
-  () => worker,
-  performSave,
-  () => toast("Kayıt kuyruğu dolu; devam eden kayıtları bekle."),
-);
-async function performSave(slotId: string): Promise<boolean> {
-  if (saving || !worker) return false;
-  saving = true;
-  const t = performance.now();
-  try {
-    let state: WorldState;
-    if (slotId === "auto") {
-      const controller = liveJournal ?? createJournal(await db.inspectJournal());
-      state = await controller.checkpoint();
-    } else {
-      state = await snapshot();
-      await db.save(slotId, state);
-    }
-    lastSnapshot = state;
-    perf.save.push(performance.now() - t);
-    if (slotId !== "auto") toast("Kayıt doğrulandı ve güvenle saklandı.");
-    return true;
-  } catch (e) {
-    toast(`Kayıt alınamadı: ${(e as Error).message}. Dışa aktarmayı kullanabilirsin.`);
-    return false;
-  } finally {
-    saving = false;
-  }
-}
-async function start(profile?: Profile, saveState?: WorldState, compatibility = false) {
-  if (starting) return;
-  starting = true;
-  el<HTMLButtonElement>("continue").disabled = true;
-  el<HTMLButtonElement>("character").querySelector<HTMLButtonElement>("[type=submit]")!.disabled =
-    true;
-  try {
-    await stopJournal();
-    if (worker) worker.terminate();
-    // Capture ownership before INIT. A competing tab must not be silently overwritten.
-    let expectedJournal: JournalHandle | null = null;
-    let journalAvailable = true;
+const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
+const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+const TICK_MS = 1000 / TPM;
+const qa = new URLSearchParams(location.search).get("qa") === "1";
+
+// ---- storage that never throws (private mode, blocked storage) -----------------------------
+const memory = new Map<string, string>();
+const store: Storage = {
+  getItem(k) {
     try {
-      expectedJournal = await db.inspectJournal();
-    } catch (error) {
-      journalAvailable = false;
-      toast(`Otomatik kayıt açılamadı: ${(error as Error).message}`);
+      return localStorage.getItem(k);
+    } catch {
+      return memory.get(k) ?? null;
     }
-    sessionJournalEpoch = null;
-    session = crypto.randomUUID();
-    sequence = 0;
-    keyState.clear();
-    lastMotion = "";
-    lastSnapshot = saveState ?? null;
-    initialProfile = profile;
-    initialSave = saveState;
-    if (!renderer)
-      renderer = await createRenderer(el("world"), (point) => {
-        if (!panel) void act("MOVE_TO", point);
-      });
-    if (!compatibility) {
-      try {
-        worker = new Worker(new URL(SOCIAL_WORKER_URL, location.href), { type: "module" });
-      } catch {
-        compatibility = true;
-      }
+  },
+  setItem(k, v) {
+    try {
+      localStorage.setItem(k, v);
+    } catch {
+      memory.set(k, v);
     }
-    if (compatibility) {
-      const { createLocalEndpoint } = await import("../worker/local-endpoint.ts");
-      worker = await createLocalEndpoint();
+  },
+  removeItem(k) {
+    try {
+      localStorage.removeItem(k);
+    } catch {
+      memory.delete(k);
     }
-    if (!worker) throw new Error("Simülasyon başlatılamadı.");
-    worker.onerror = (event) => fatal(`Simülasyon durdu: ${event.message}`);
-    worker.onmessage = (event: MessageEvent) => {
-      const message = event.data;
-      if (message.v !== 1) return;
-      if (message.type === "READY" || message.type === "DELTA") {
-        if (typeof message.sentAt === "number" && Number.isFinite(message.sentAt)) {
-          const latency = performance.timeOrigin + performance.now() - message.sentAt;
-          if (latency >= 0) {
-            perf.ipc.push(latency);
-            if (perf.ipc.length > 20000) perf.ipc.shift();
-          }
-        }
-        if (message.projection) {
-          view = message.projection;
-          perf.sim.push(view!.simMs || 0);
-          if (perf.sim.length > 20000) perf.sim.shift();
-        }
-        if (message.type === "READY") {
-          starting = false;
-          el("intro").classList.add("hidden");
-          el("hud").classList.remove("hidden");
-          closePanel();
-          toast(
-            compatibility
-              ? "Uyumluluk modu: aynı dünya, daha az görünür komşu. E ile keşfe başla."
-              : "DARAMCIK’a hoş geldin. E ile yakınındaki insanları ve kapıları keşfet.",
-          );
-          sessionJournalEpoch = message.journal?.epoch ?? null;
-          if (journalAvailable) {
-            const controller = createJournal(expectedJournal);
-            void controller.checkpoint().catch(() => undefined);
-          } else {
-            void snapshot()
-              .then((s) => {
-                lastSnapshot = s;
-              })
-              .catch(() => undefined);
-          }
-        }
-      }
-      if (message.type === "JOURNAL_BATCH") liveJournal?.accept(message.batch);
-      if (message.type === "RESULT") {
-        results.get(message.id)?.(message.result);
-        results.delete(message.id);
-      }
-      if (message.type === "SNAPSHOT") {
-        const req = snapshots.get(message.requestId);
-        if (req) {
-          clearTimeout(req.timer);
-          if (message.journal) snapshotPoints.set(message.state, message.journal);
-          req.resolve(message.state);
-          snapshots.delete(message.requestId);
-        }
-      }
-      if (message.type === "ERROR") fatal(message.message || message.code || "Simülasyon hatası");
-    };
-    worker.postMessage({
-      v: 1,
-      type: "INIT",
-      seed: 20261103,
-      profile,
-      save: saveState,
-      qa: new URLSearchParams(location.search).get("qa") === "1",
-    });
-  } catch (e) {
-    starting = false;
-    el("form-error").textContent = (e as Error).message;
-  } finally {
-    el<HTMLButtonElement>("continue").disabled = false;
-    el<HTMLButtonElement>("character").querySelector<HTMLButtonElement>("[type=submit]")!.disabled =
-      false;
-  }
+  },
+};
+
+// ---- state -------------------------------------------------------------------------------
+const canvas = $<HTMLCanvasElement>("view");
+// the lit 3D view where the browser can draw it; the painted 2D view everywhere else
+const wantR = new URLSearchParams(location.search).get("r");
+let renderer3d = wantR === "2d" ? null : createRenderer3d(canvas, new URLSearchParams(location.search).get("qa") === "1", wantR === "3d");
+let renderer: { resize(): void; draw: ReturnType<typeof createRenderer>["draw"] } = renderer3d ?? createRenderer(canvas);
+const attract: World = createWorld(20261129, "", DEFAULT_LOOK);
+for (let i = 0; i < 10.4 * 60 * TPM; i++) step(attract); // the title plays over an early evening
+let world: World | null = null;
+let mode: "title" | "play" = "title";
+let paused = false;
+let panel: string | null = null;
+let speed = 1;
+let acc = 0;
+let last = performance.now();
+const view: View = { x: 24, y: 17, zoom: 1.4 };
+let zoomUser = 1;
+const prev = new Map<string, [number, number]>();
+const keys = new Set<string>();
+let auto: [number, number] | null = null;
+let cam: [number, number, number] | null = null; // QA: a fixed camera for screenshots
+let target: Target | null = null;
+let lastHud = 0;
+let lastArea = "";
+let areaUntil = 0;
+let toastTick = -1;
+let toastUntil = 0;
+let typed = { text: "", shown: 0, at: 0, key: "" };
+let lastAutosaveHour = -1;
+let look: Look = { ...DEFAULT_LOOK };
+const errors: string[] = [];
+const drawMs: number[] = [];
+const floats: { text: string; x: number; y: number; born: number; col: string }[] = [];
+window.addEventListener("error", (e) => errors.push(String(e.message)));
+window.addEventListener("unhandledrejection", (e) => errors.push(String(e.reason)));
+
+const current = (): World => (mode === "play" && world ? world : attract);
+
+function remember(w: World): void {
+  prev.set("player", [w.player.x, w.player.y]);
+  for (const n of w.npcs) if (!n.hidden) prev.set(n.id, [n.x, n.y]);
+  for (const c of w.cats) prev.set(c.id, [c.x, c.y]);
 }
-function fatal(message: string) {
-  starting = false;
-  paused = true;
-  panel = "fatal";
-  keyState.clear();
-  worker?.terminate();
-  worker = null;
-  for (const resolve of results.values())
-    resolve({ ok: false, reason: "Simülasyon duraklatıldı." });
-  results.clear();
-  for (const request of snapshots.values()) {
-    clearTimeout(request.timer);
-    request.reject(new Error(message));
+
+function applyInput(w: World): void {
+  const p = w.player;
+  const x = Number(keys.has("KeyD") || keys.has("ArrowRight")) - Number(keys.has("KeyA") || keys.has("ArrowLeft"));
+  const y = Number(keys.has("KeyS") || keys.has("ArrowDown")) - Number(keys.has("KeyW") || keys.has("ArrowUp"));
+  if (x || y) auto = null;
+  if (auto) {
+    if (steerTo(w, auto[0], auto[1], true) || p.seat || p.sleepUntil || w.convo) {
+      auto = null;
+      p.mx = p.my = 0;
+    }
+    return;
   }
-  snapshots.clear();
-  perf.errors.push(message);
-  el("intro").classList.add("hidden");
-  el("panel").classList.remove("hidden");
-  el("panel").innerHTML =
-    `<section class="sheet" role="alertdialog" aria-modal="true" aria-label="Oyun duraklatıldı"><p class="eyebrow">Güvenli duraklama</p><h2>Dünya duraklatıldı.</h2><p class="note">${esc(message)}</p><button id="restart-worker" class="primary" ${!lastSnapshot && !initialProfile && !initialSave ? "disabled" : ""}>Son sağlam noktadan devam et</button><button id="compatibility-mode" ${!lastSnapshot && !initialProfile && !initialSave ? "disabled" : ""}>Uyumluluk modunda devam et</button><button id="reload-saves">Kayıtlarımı aç</button></section>`;
-  el("restart-worker").onclick = () => void recover(false);
-  el("compatibility-mode").onclick = () => void recover(true);
-  el("compatibility-mode").focus();
-  el("reload-saves").onclick = () => void openSaves();
+  // screen axes to world axes: right is +x −y, down is +x +y
+  p.mx = x + y;
+  p.my = y - x;
+  p.run = keys.has("ShiftLeft") || keys.has("ShiftRight");
 }
-function nearby() {
-  if (!view) return null;
-  const p = view.player;
-  let nearest: {
-    kind: "person" | "building" | "vehicle" | "exit";
-    id: string;
-    name: string;
-    d: number;
-  } | null = null;
-  const add = (
-    kind: "person" | "building" | "vehicle" | "exit",
-    id: string,
-    name: string,
-    q: Point,
-  ) => {
-    const d = Math.hypot(p.location.x - q.x, p.location.y - q.y);
-    if (d <= 2.2 && (!nearest || d < nearest.d)) nearest = { kind, id, name, d };
+
+// ---- main loop -----------------------------------------------------------------------------
+function frame(now: number): void {
+  const dt = Math.min(250, now - last);
+  last = now;
+  const w = current();
+  const sleeping = mode === "play" && w.player.sleepUntil > 0;
+  if (!paused || mode === "title") {
+    acc += dt * (sleeping ? 90 : speed);
+    let n = 0;
+    while (acc >= TICK_MS && n < 240) {
+      remember(w);
+      if (mode === "play") applyInput(w);
+      step(w);
+      acc -= TICK_MS;
+      n++;
+    }
+    if (n === 240) acc = 0;
+  }
+  const alpha = paused && mode === "play" ? 1 : Math.min(1, acc / TICK_MS);
+  const at = (id: string, x: number, y: number): [number, number] => {
+    const p = prev.get(id);
+    if (!p || Math.abs(p[0] - x) + Math.abs(p[1] - y) > 1.5) return [x, y];
+    return [p[0] + (x - p[0]) * alpha, p[1] + (y - p[1]) * alpha];
   };
-  // At the actual threshold, a passing pedestrian must not intercept the door.
-  // Outside that small footprint the nearest person, door or vehicle still wins.
-  const portals = p.location.scene === "outside" ? BUILDINGS.map(b => ({ kind: "building", id: b.id, name: b.name, point: b.door })) :
-    [{ kind: "exit", id: "exit", name: "Sokağa çık", point: { x: 7, y: 10 } }];
-  for (const portal of portals) {
-    const d = Math.hypot(p.location.x - portal.point.x, p.location.y - portal.point.y);
-    if (d <= 0.55) return { kind: portal.kind, id: portal.id, name: portal.name, d };
-  }
-  for (const n of view.npcs)
-    if (n.alive && n.location.scene === p.location.scene) add("person", n.id, n.name, n.location);
-  if (p.location.scene === "outside") {
-    for (const b of BUILDINGS) add("building", b.id, b.name, b.door);
-    for (const v of view.vehicles) if (!v.driverId) add("vehicle", v.id, "Araca bin", v.location);
+  const base = Math.max(1.05, Math.min(2.4, window.innerHeight / 620));
+  view.zoom = base * zoomUser;
+  if (mode === "play") {
+    const [x, y] = at("player", w.player.x, w.player.y);
+    const k = 1 - Math.exp(-dt / 110);
+    view.x += (x - view.x) * k;
+    view.y += (y - view.y) * k;
+    target = findTarget(w);
+  } else if (cam) {
+    [view.x, view.y] = cam;
+    view.zoom = base * cam[2];
+    target = null;
   } else {
-    add("exit", "exit", "Sokağa çık", { x: 7, y: 10 });
+    view.x = 23 + Math.sin(now / 21000) * 11;
+    view.y = 17.5 + Math.sin(now / 15000 + 1) * 5;
+    target = null;
   }
-  return nearest as { kind: string; id: string; name: string; d: number } | null;
-}
-function hud() {
-  if (!view) return;
-  const root = el("hud");
-  if (!el("minimap")) {
-    root.innerHTML = `<div class="top"><div><p class="brand">SOCIAL ENGINE</p><p class="district" id="hud-district"></p><small id="hud-pop"></small></div>
-    <section class="vitals glass" aria-label="Karakter durumu"><header><span id="hud-name"></span><span id="hud-balance" data-testid="balance"></span></header><div class="bars">${["Sağlık", "Enerji", "Tokluk"].map((l, i) => `<label>${l}<span id="hud-vital-${i}" class="bar" role="meter" aria-label="${l}" aria-valuemin="0" aria-valuemax="100"><i></i></span></label>`).join("")}</div><p class="wanted" id="hud-reputation"></p></section>
-    <div class="timebox glass"><strong id="hud-time"></strong><p><small id="hud-day"></small></p></div></div>
-    <div class="left-bottom"><section class="quest-card glass"><span class="eyebrow" id="hud-quest-kind"></span><h3 id="hud-quest-title"></h3><p id="hud-quest-description"></p></section>
-    <div class="minimap glass"><canvas id="minimap" width="394" height="290" aria-label="DARAMCIK mini haritası"></canvas><footer><span>DARAMCIK</span><span id="hud-map-key"></span></footer></div></div>
-    <div class="right-bottom"><p class="help-line" id="hud-help"></p><nav class="key-nav glass" aria-label="Oyun araçları"><button id="inside-services" class="hidden">Mekân</button>${[
-      ["map", "Harita"],
-      ["inventory", "Çanta"],
-      ["phone", "Telefon"],
-      ["missions", "Fırsatlar"],
-      ["pause", "Menü"],
-    ]
-      .map(
-        ([id, label]) =>
-          `<button data-panel="${id}"><kbd id="hud-key-${id}"></kbd>${label}</button>`,
-      )
-      .join("")}</nav></div>
-    <button id="context" class="interact glass"><kbd id="hud-interact-key"></kbd><span id="hud-interact-label"></span></button><div id="hud-no-context" class="interact glass"><small>Bir kapıya veya komşuna yaklaş · Haritada bir hedef seç</small></div>
-    <div class="touch-controls">${[
-      ["KeyA", "Sola", "←"],
-      ["KeyW", "Yukarı", "↑"],
-      ["KeyS", "Aşağı", "↓"],
-      ["KeyD", "Sağa", "→"],
-    ]
-      .map(
-        ([code, label, arrow]) =>
-          `<button data-move="${code}" aria-label="${label}">${arrow}</button>`,
-      )
-      .join("")}</div>`;
-    root
-      .querySelectorAll<HTMLButtonElement>("[data-panel]")
-      .forEach((b) => (b.onclick = () => void openPanel(b.dataset.panel!)));
-    el("context").onclick = () => void interact();
-    el("inside-services").onclick = () => {
-      const interior = view?.player.location.scene;
-      if (!interior || interior === "outside") return;
-      selected = interior;
-      beginPanel("building");
-      showBuilding(interior);
-    };
-    root.querySelectorAll<HTMLButtonElement>("[data-move]").forEach((b) => {
-      b.onpointerdown = () => keyState.add(b.dataset.move!);
-      b.onpointerup = b.onpointerleave = b.onpointercancel = () => keyState.delete(b.dataset.move!);
-    });
-  }
-  // Update text and meters in place. Never detach controls, focused elements or the minimap canvas.
-  const put = (id: string, value: string) => {
-    const e = el(id);
-    if (e.textContent !== value) e.textContent = value;
-  };
-  const p = view.player,
-    n = nearby(),
-    day = 1 + Math.floor(view.minute / 1440),
-    min = ((view.minute % 1440) + 1440) % 1440;
-  const active = view.quests.find((q) => q.status === "active"),
-    interactKey = prettyKey(settings.interact);
-  put(
-    "hud-district",
-    p.location.scene === "outside"
-      ? "DARAMCIK"
-      : (BUILDINGS.find((b) => b.id === p.location.scene)?.name ?? "İç mekân"),
-  );
-  el("inside-services").classList.toggle("hidden", p.location.scene === "outside");
-  put("hud-pop", "KIYI MAHALLESİ · " + view.population + " YAŞAM");
-  put("hud-name", p.name);
-  put("hud-balance", money(view.balance));
-  [p.health, p.stamina, 100 - p.hunger].forEach((v, i) => {
-    const bar = el("hud-vital-" + i),
-      value = String(Math.max(0, Math.min(100, v)));
-    if (bar.getAttribute("aria-valuenow") !== value) {
-      bar.setAttribute("aria-valuenow", value);
-      (bar.firstElementChild as HTMLElement).style.width = value + "%";
-    }
-  });
-  put(
-    "hud-reputation",
-    p.wanted
-      ? "Aranıyorsun · " + p.wanted + " / 3"
-      : "İtibar " +
-          p.reputation +
-          " · " +
-          (p.jobId ? (JOBS.find((j) => j.id === p.jobId)?.name ?? "Çalışan") : "Serbest"),
-  );
-  put(
-    "hud-time",
-    String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0"),
-  );
-  put(
-    "hud-day",
-    day +
-      ". gün · " +
-      (min >= 1080 || min < 360 ? "Gece" : "Gündüz") +
-      (view.mobility
-        ? " · " + view.mobility.weather.label + " · " + view.mobility.speed + "×"
-        : ""),
-  );
-  put("hud-quest-kind", active ? "Aktif fırsat" : "İlk adımlar");
-  put(
-    "hud-quest-title",
-    (active ? districtText(active.title) : null) ?? "Mahallede kendine bir yer bul",
-  );
-  put(
-    "hud-quest-description",
-    (active ? districtText(active.description) : null) ??
-      "Haritadan iş yerlerini bul. İnsanlarla tanış; telefonundaki fırsatları takip et.",
-  );
-  for (const key of ["map", "inventory", "phone"] as const)
-    put("hud-key-" + key, prettyKey(settings[key]));
-  put("hud-key-missions", "J");
-  put("hud-key-pause", "Esc");
-  put("hud-map-key", prettyKey(settings.map) + " · Harita");
-  put(
-    "hud-help",
-    "WASD yürü · Shift koş · " +
-      interactKey +
-      " etkileş · F/G saldır · B savun · Boşluk kaçın · T teslim ol",
-  );
-  const context = p.vehicleId ? "Araçtan in · W/S gaz/fren · A/D kavşak yönü" : (n?.name ?? "");
-  el("context").classList.toggle("hidden", !context);
-  el("hud-no-context").classList.toggle("hidden", Boolean(context));
-  put("hud-interact-key", interactKey);
-  put("hud-interact-label", context);
-  drawMap(el<HTMLCanvasElement>("minimap"));
-}
-function drawMap(canvas: HTMLCanvasElement) {
-  if (!canvas || !view) return;
-  const c = canvas.getContext("2d")!,
-    w = canvas.width,
-    h = canvas.height,
-    scale = Math.min(w / 68, h / 68),
-    ox = (w - 64 * scale) / 2,
-    oy = (h - 64 * scale) / 2;
-  c.fillStyle = "#153d46";
-  c.fillRect(0, 0, w, h);
-  c.fillStyle = "#6a8275";
-  c.fillRect(ox, oy, 64 * scale, 57 * scale);
-  c.strokeStyle = "#c6b99a";
-  c.lineWidth = 4 * scale;
-  for (const y of [18, 36, 52]) {
-    c.beginPath();
-    c.moveTo(ox, oy + y * scale);
-    c.lineTo(ox + 64 * scale, oy + y * scale);
-    c.stroke();
-  }
-  for (const x of [18, 43]) {
-    c.beginPath();
-    c.moveTo(ox + x * scale, oy);
-    c.lineTo(ox + x * scale, oy + 57 * scale);
-    c.stroke();
-  }
-  for (const b of BUILDINGS) {
-    c.fillStyle = "#ba805d";
-    c.fillRect(ox + b.x * scale, oy + b.y * scale, b.w * scale, b.h * scale);
-    c.fillStyle = "#f6d385";
-    c.beginPath();
-    c.arc(ox + b.door.x * scale, oy + b.door.y * scale, Math.max(2, scale), 0, Math.PI * 2);
-    c.fill();
-  }
-  for (const n of view.npcs.slice(0, 100)) {
-    if (n.location.scene !== "outside") continue;
-    c.fillStyle = "#d7ded0";
-    c.fillRect(ox + n.location.x * scale, oy + n.location.y * scale, 2, 2);
-  }
-  const p =
-    view.player.location.scene === "outside"
-      ? view.player.location
-      : (BUILDINGS.find((b) => b.id === view!.player.location.scene)?.door ?? SPAWN);
-  c.fillStyle = "#fff1a4";
-  c.strokeStyle = "#153d46";
-  c.lineWidth = 2;
-  c.beginPath();
-  c.arc(ox + p.x * scale, oy + p.y * scale, 5, 0, Math.PI * 2);
-  c.fill();
-  c.stroke();
-}
-function shell(title: string, content: string) {
-  el("panel").classList.remove("hidden");
-  el("panel").innerHTML =
-    `<section class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><div><p class="eyebrow">SOCIAL ENGINE / DARAMCIK</p><h2>${esc(title)}</h2></div><button id="close-panel" aria-label="Kapat">Kapat ×</button></header>${content}</section>`;
-  el("close-panel").onclick = closePanel;
-  el("close-panel").focus();
-}
-function closePanel() {
-  panel = "";
-  panelTab = "";
-  paused = false;
-  setPause();
-  el("panel").classList.add("hidden");
-  el("panel").innerHTML = "";
-  previousFocus?.focus();
-  keyState.clear();
-  lastMotion = "";
-}
-function beginPanel(name: string) {
-  previousFocus = document.activeElement as HTMLElement;
-  panel = name;
-  keyState.clear();
-  void command("STOP"); /* Keep society running while shopping; explicit pause only stops time. */
-}
-async function openPanel(name: string) {
-  if (!view && name !== "saves") return;
-  beginPanel(name);
-  if (name === "saves") {
-    await openSaves();
-    return;
-  }
-  const p = view!.player;
-  if (name === "map") {
-    shell(
-      "Mahalle haritası",
-      `<p class="note">Bir mekân seç; karakterin yürünebilir yoldan kapısına gitsin. İçeri girmek için kapıda E’ye bas.</p><canvas id="large-map" class="map-large" width="900" height="650" aria-label="Mahalle haritası"></canvas><div class="map-legend">${BUILDINGS.map((b) => `<button data-go="${b.id}">${esc(b.name)}</button>`).join("")}</div>`,
-    );
-    drawMap(el<HTMLCanvasElement>("large-map"));
-    bindGo();
-  }
-  if (name === "inventory") {
-    shell(
-      "Çanta & karakter",
-      `<div class="note">${esc(p.name)} · ${money(view!.balance)} · Borç ${money(p.debt)}<br>Sağlık ${Math.round(p.health)} · Enerji ${Math.round(p.stamina)} · Açlık ${Math.round(p.hunger)}</div><div class="rows">${
-        Object.entries(p.inventory)
-          .filter(([, q]) => q > 0)
-          .map(
-            ([item, q]) =>
-              `<div class="row"><div><h3>${esc(itemName(item))} × ${q}</h3><p>${(ITEMS[item]?.weight ?? 1) * q} kg${view!.progression?.items[item]?.some((unit) => unit.sourceId.startsWith("stolen:")) ? " · Ödenmemiş eşya var; aldığın dükkâna geri verebilirsin." : ""}</p></div><button data-use="${esc(item)}">Kullan</button></div>`,
-          )
-          .join("") || '<p class="muted">Çantan boş. Marketten yiyecek ve içecek alabilirsin.</p>'
-      }</div>${view!.progression ? `<p class="note">Çanta ${view!.progression.slotsUsed}/${view!.progression.slotLimit} yuva · Bugünkü beceri kazanımı ${view!.progression.gainedToday}/${view!.progression.dailyLimit}<br>${view!.progression.perks.map((p) => esc(p.name) + ": " + esc(p.effect)).join("<br>")}</p>` : ""}<h3 class="section">Beceriler</h3><div class="grid">${Object.entries(
-        p.skills,
-      )
-        .map(
-          ([k, v]) =>
-            `<div class="row"><span>${esc(skillName(k))}</span><strong>${v}</strong></div>`,
-        )
-        .join("")}</div>`,
-    );
-    el("panel")
-      .querySelectorAll<HTMLButtonElement>("[data-use]")
-      .forEach(
-        (b) =>
-          (b.onclick = async () => {
-            await act("USE_ITEM", { item: b.dataset.use });
-            await openPanel("inventory");
-          }),
-      );
-  }
-  if (name === "phone") {
-    renderPhone(panelTab || "news");
-  }
-  if (name === "missions") {
-    renderMissions();
-  }
-  if (name === "pause") {
-    paused = true;
-    setPause();
-    shell(
-      "Bir nefes al",
-      `<p class="note">Dünya duraklatıldı. Sekmeyi kapattığında toplum simülasyonu ilerlemez.</p><div class="rows"><button id="resume" class="primary">Oyuna devam et</button><button id="saves">Kayıtlar & dışa aktarım</button><button id="settings">Erişilebilirlik & kontroller</button><button id="help">Mahalle rehberi</button><button id="return-menu">Kaydet ve başlangıca dön</button></div>`,
-    );
-    el("resume").onclick = closePanel;
-    el("saves").onclick = () => void openSaves();
-    el("settings").onclick = showSettings;
-    el("help").onclick = showHelp;
-    el("return-menu").onclick = async () => {
-      if (!(await save("auto"))) return;
-      worker?.terminate();
-      worker = null;
-      view = null;
-      closePanel();
-      el("intro").classList.remove("hidden");
-      el("hud").classList.add("hidden");
-    };
-  }
-}
-function itemName(item: string) {
-  if (item.startsWith("parcel:")) return "Teslimat paketi";
-  return (
-    (
-      {
-        simit: "Simit",
-        bread: "Ekmek",
-        tea: "Çay",
-        meal: "Sıcak yemek",
-        water: "Su",
-        medicine: "İlk yardım",
-        parts: "Yedek parça",
-        book: "Kitap",
-        coffee: "Kahve",
-      } as Record<string, string>
-    )[item] ?? item
-  );
-}
-function bindGo() {
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-go]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          const target = BUILDINGS.find((x) => x.id === b.dataset.go)!;
-          closePanel();
-          if (view?.player.location.scene !== "outside") {
-            toast("Önce sokağa çıkmalısın.");
-            return;
-          }
-          await act("MOVE_TO", target.door);
-        }),
-    );
-}
-function renderPhone(tab: string) {
-  if (tab === "circles" && view?.social) {
-    renderCircles();
-    return;
-  }
-  if (tab === "travel") {
-    renderTravel();
-    return;
-  }
-  if (tab === "life") {
-    renderLife();
-    return;
-  }
-  panelTab = tab;
-  const tabs = `<nav class="tabs" aria-label="Telefon uygulamaları">${[
-    ["news", "Mahalle akışı"],
-    ["jobs", "İş ilanları"],
-    ["contacts", "Rehber"],
-    ["finance", "Hesaplar"],
-    ["circles", "Çevreler"],
-    ["life", "Ev & eğitim"],
-    ["travel", "Ulaşım"],
-  ]
-    .map(
-      ([id, t]) =>
-        `<button data-tab="${id}" class="${tab === id ? "tab-active" : ""}">${t}</button>`,
-    )
-    .join("")}</nav>`;
-  let body = "";
-  if (tab === "news")
-    body = `<div class="rows">${
-      view!.events
-        .slice(-15)
-        .reverse()
-        .map(
-          (e) =>
-            `<article class="row"><div><small>${1 + Math.floor(e.minute / 1440)}. gün · Mahalle haberi</small><p>${esc(districtText(e.text))}</p></div></article>`,
-        )
-        .join("") || "<p>Mahalle henüz güne hazırlanıyor.</p>"
-    }</div>`;
-  if (tab === "news" && view!.economy) {
-    const e = view!.economy;
-    body =
-      `<p class="note">Mahalle ekonomisi · İşsizlik %${e.unemployment.toFixed(1)} · Ortalama ücret ${money(e.averageWage)}<br>Fiyat endeksi ${e.priceIndex.toFixed(1)} · ${e.shocks.length} süren toplumsal olay</p>` +
-      body;
-  }
-  if (tab === "jobs")
-    body = `<p class="note">İş başvurusu için iş yerine git. Maaşlar işletmenin gerçek bütçesine bağlıdır; kriz vardiya ücretini değiştirebilir.</p><div class="rows">${JOBS.map(
-      (j) => {
-        const business = view!.businesses.find((b) => b.id === j.businessId);
-        return `<div class="row"><div><h3>${esc(j.name)}</h3><p>${money(j.wage)} taban ücret · ${esc(statusName(business?.status ?? "open"))}</p></div><button data-go="${business?.buildingId ?? ""}">İş yerine git</button></div>`;
-      },
-    ).join("")}</div>`;
-  if (tab === "contacts")
-    body = `<div class="rows">${
-      view!.relations
-        .filter((r) => r.from === "player" || r.to === "player")
-        .map((r) => {
-          const id = r.from === "player" ? r.to : r.from,
-            n = view!.npcs.find((n) => n.id === id);
-          return `<div class="row"><div><h3>${esc(n?.name ?? id)}</h3><p>Güven ${r.trust} · Yakınlık ${r.affection} · Kırgınlık ${r.resentment}</p></div><small>${esc(statusName(n?.goal ?? "idle"))}</small></div>`;
-        })
-        .join("") || '<p class="muted">Henüz bir bağ kurmadın. Bir komşuna selam ver.</p>'
-    }</div>`;
-  if (tab === "finance")
-    body = `<div class="row"><span>Kullanılabilir para</span><strong>${money(view!.balance)}</strong></div><div class="row"><span>Kalan borç</span><strong>${money(view!.player.debt)}</strong></div><p class="note">Kredi ve geri ödeme için DARAMCIK Bankası’nı ziyaret et. Faiz ve kira oyun içi sözleşmelerdir.</p><button data-go="b-bank">Bankaya git</button>`;
-  if (tab === "circles")
-    body = `<p class="note">Bir çevreye katılmak için en az 5 itibar gerekir. Çevre değiştirmek nüfuzunu etkiler.</p><div class="rows">${FACTIONS.map((f) => `<div class="row"><div><h3>${esc(f.name)}</h3><p>${esc(f.approach)}</p></div><button data-faction="${f.id}">Katıl</button></div>`).join("")}</div>`;
-  shell("Telefon", tabs + body);
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-faction]")
-    .forEach(
-      (btn) => (btn.onclick = () => void act("JOIN_FACTION", { factionId: btn.dataset.faction })),
-    );
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-tab]")
-    .forEach((b) => (b.onclick = () => renderPhone(b.dataset.tab!)));
-  bindGo();
-}
-
-function renderCircles() {
-  const social = view?.social;
-  if (!social) return;
-  beginPanel("circles");
-  const membership = social.factions.find((f) => f.membership);
-  shell(
-    "Çevreler & dayanışma",
-    `<p class="note">İnsanların güveni, ortak para ve mahalledeki hizmetler nüfuzu birlikte değiştirir. Çevreden ayrılmak geçmişini silmez.</p><div class="rows">${social.factions.map((f) => `<article class="row"><div><h3>${esc(f.name)}</h3><p>${esc(f.leaderName)} · ${f.memberCount} üye · Kasa ${money(f.treasury)}<br>Hukuki baskı ${f.heat}/100${f.membership ? ` · Sadakat ${f.membership.loyalty}/100 · ${f.membership.role === "officer" ? "Sözcü" : f.membership.role === "leader" ? "Lider" : "Üye"}` : ""}</p></div>${f.membership ? '<button data-social="LEAVE_FACTION">Çevreden ayrıl</button>' : `<button data-join-faction="${f.id}">Katıl</button>`}</article>`).join("")}</div>${membership ? '<div class="grid"><button data-social="FACTION_DONATE">Kasaya 100 ₺ katkı yap</button><button data-social="FACTION_PROMOTE">Sözcülük için başvur</button></div>' : ""}<h3 class="section">Mahallede nüfuz</h3><div class="rows">${social.territories.map((t) => `<article class="row"><div><h3>${esc(t.name)}</h3><p>${social.factions.map((f) => esc(f.name) + " " + t.influence[f.id] + "%").join(" · ")}</p></div><div class="actions"><button data-go="${t.buildingId}">Bölgeye git</button><button data-service="${t.id}" ${!membership ? "disabled" : ""}>Hizmet düzenle · kasadan 20 ₺</button></div></article>`).join("")}</div><h3 class="section">${esc(social.club.name)}</h3><p>${esc(social.club.leaderName)} · ${social.club.memberCount} öğrenci${social.club.membership ? " · Saygınlık " + social.club.membership.standing : ""}<br>Suç çevrelerinden bağımsız bir öğrenme topluluğu. Akademide 30 dakika birlikte çalış.</p><div class="grid"><button data-go="b-school">Akademiye git</button><button data-social="${social.club.membership ? "CLUB_SESSION" : "CLUB_JOIN"}">${social.club.membership ? "Çalışma grubuna katıl" : "Kulübe üye ol"}</button></div><h3 class="section">Hatırladıkların</h3><div class="rows">${
-      social.memories
-        .slice(-10)
-        .reverse()
-        .map(
-          (m) =>
-            `<article class="row"><p>${esc(districtText(m.text))}<br><small>${m.mode === "direct" ? "Doğrudan gördün" : "Duyum"} · Güvenilirlik ${m.confidence}%${m.critical ? " · Önemli anı" : ""}</small></p></article>`,
-        )
-        .join("") || "<p>Yeni bağlar kurdukça anıların burada birikir.</p>"
-    }</div>`,
-  );
-  bindGo();
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-social]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          const r = await act(b.dataset.social!, { amount: 10000 });
-          if (r.ok && b.dataset.social === "CLUB_SESSION") closePanel();
-          else setTimeout(renderCircles, 180);
-        }),
-    );
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-join-faction]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          await act("JOIN_FACTION", { factionId: b.dataset.joinFaction });
-          setTimeout(renderCircles, 180);
-        }),
-    );
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-service]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          await act("FACTION_SERVICE", { territoryId: b.dataset.service });
-          setTimeout(renderCircles, 180);
-        }),
-    );
-}
-function renderRetirement() {
-  const p = view?.progression;
-  if (!p) return;
-  shell(
-    "Hayat özeti",
-    `<p class="note">${esc(view!.player.name)} · ${Math.floor(view!.minute / 1440) + 1}. gün<br>${money(view!.balance)} birikim · ${money(view!.player.debt)} borç<br>${p.shiftsCompleted} tamamlanmış vardiya · ${view!.player.reputation} itibar</p><p>Emeklilik, dünyayı kaldığı anda durdurur. Kayıtların korunur; istediğin zaman aynı hayata dönebilirsin.</p><button id="retirement-confirm" class="primary">${p.retired ? "Aynı hayata dön" : "Bu dönemi tamamla"}</button><button id="retirement-export">Kayıt menüsünü aç</button>`,
-  );
-  el("retirement-confirm").onclick = async () => {
-    const r = await act(p.retired ? "RESUME_CAREER" : "RETIRE");
-    if (r.ok) {
-      await save("auto");
-      if (p.retired) closePanel();
-      else setTimeout(renderRetirement, 180);
-    }
-  };
-  el("retirement-export").onclick = () => void openSaves();
-}
-function renderTravel() {
-  const m = view?.mobility;
-  if (!m) return;
-  beginPanel("travel");
-  shell(
-    "DARAMCIK ulaşım",
-    `<p class="note">${esc(m.weather.label)} · ${m.speed}× zaman${m.trip ? `<br>Otobüstesin · ${m.trip.remainingMinutes} oyun dakikası kaldı` : ""}</p><label>Zaman akışı<select id="time-speed">${[0.5, 1, 2].map((n) => `<option value="${n}" ${n === m.speed ? "selected" : ""}>${n}×</option>`).join("")}</select></label><h3 class="section">Mahalle otobüsü</h3><p>Bir durağa yürü; diğer durak için bilet al. Yolculuk sırasında yürüyemezsin.</p><div class="rows">${m.stops.map((stop) => `<article class="row"><div><h3>${esc(stop.name)}</h3><p>${money(stop.fare)} · ${stop.minutes} oyun dakikası${stop.nearby ? " · Bu duraktasın" : ""}</p></div><div class="actions"><button data-point="${stop.point.x},${stop.point.y}">Durağa yürü</button><button data-ride="${stop.id}" ${stop.nearby || m.trip ? "disabled" : ""}>Bilet al</button></div></article>`).join("")}</div><h3 class="section">Araç kiralama</h3><p>Kiralık aracın park ettiği yere yürü; sözleşme aracın yanında yapılır. Başlangıç aracı mahalle emanetidir; kiralık aracın ayrı sözleşmesi vardır.</p><div class="rows">${m.rentals.map((r) => `<article class="row"><div><h3>${esc(r.name)}</h3><p>${money(r.dailyFee)}/gün · ${money(r.deposit)} depozito<br>${r.status === "available" ? "Müsait" : r.status === "overdue" ? "Süre doldu; iade bekleniyor" : "Sözleşme sürüyor"}</p></div><div class="actions"><button data-point="${r.location.x},${r.location.y}">Araca yürü</button><button data-rental="${r.vehicleId}" data-action="${r.status === "available" ? "RENT_VEHICLE" : "RETURN_RENTAL"}">${r.status === "available" ? "1 gün kirala" : "Aracı iade et"}</button></div></article>`).join("")}</div><h3 class="section">Otoparklar</h3><div class="rows">${m.parking.map((lot) => `<article class="row"><div><h3>${esc(lot.name)}</h3><p>${lot.available}/${lot.capacity} boş yer</p></div><div class="actions"><button data-point="${lot.point.x},${lot.point.y}">Yerini göster / yürü</button><button data-park="${lot.id}" ${!view!.player.vehicleId ? "disabled" : ""}>Buraya park et</button></div></article>`).join("")}</div>`,
-  );
-  bindGo();
-  el<HTMLSelectElement>("time-speed").onchange = async (e) => {
-    await act("SET_TIME_SPEED", { speed: Number((e.target as HTMLSelectElement).value) });
-    setTimeout(renderTravel, 180);
-  };
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-point]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          const [x, y] = b.dataset.point!.split(",").map(Number);
-          if (view?.player.vehicleId) {
-            toast("Park yerine aracı kendin sürmelisin.");
-            return;
-          }
-          closePanel();
-          await act("MOVE_TO", { x, y });
-        }),
-    );
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-ride]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          const r = await act("TRANSIT_RIDE", { stopId: b.dataset.ride });
-          if (r.ok) closePanel();
-        }),
-    );
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-rental]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          await act(b.dataset.action!, { vehicleId: b.dataset.rental, days: 1 });
-          setTimeout(renderTravel, 180);
-        }),
-    );
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-park]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          await act("PARK_VEHICLE", { parkingId: b.dataset.park });
-          setTimeout(renderTravel, 180);
-        }),
-    );
-}
-
-function renderLife() {
-  const life = view?.life;
-  if (!life) {
-    toast("Hayat bilgileri yükleniyor.");
-    return;
-  }
-  const h = life.household;
-  const withdrawal = Math.min(10000, h.ownContribution, h.funds);
-  const rentPayment = Math.min(10000, h.arrears, view!.balance);
-  beginPanel("life");
-  shell(
-    "Ev, aile & eğitim",
-    `<p class="note">${esc(h.homeName)}<br>${h.memberNames.map(esc).join(" · ")}<br>Haftalık kira ${money(h.rent)} · Gecikmiş kira ${money(h.arrears)}${life.partnership ? `<br>${esc(life.partnership.partnerName)} ile ${life.partnership.status === "married" ? "evli" : "ilişkide"}` : ""}</p>
-  <h3 class="section">Hayatına bakış</h3><p>${view!.player.age} yaş · ${view!.progression?.shiftsCompleted ?? 0} vardiya · ${view!.player.reputation} itibar · ${life.certificateNames.length} sertifika</p><button data-retirement>${view!.progression?.retired ? "Hayata dön" : "Emeklilik özetini aç"}</button><h3 class="section">Ortak bütçe</h3><p>Hane parası ${money(h.funds)} · Kendi payın ${money(h.ownContribution)}</p><div class="grid"><button data-life="HOUSEHOLD_DEPOSIT">100 ₺ katkı yap</button><button data-life="HOUSEHOLD_WITHDRAW" ${withdrawal <= 0 ? "disabled" : ""}>Kendi payından ${money(withdrawal)} al</button><button data-life="PAY_RENT_ARREARS" ${rentPayment <= 0 ? "disabled" : ""}>${money(rentPayment)} kira borcu öde</button><button data-life="REQUEST_AID">Geçim desteğine başvur</button></div><p class="muted">Konut işlemleri evde, bankada veya kooperatifte; destek klinikte veya dayanışma merkezinde yapılır.</p>
-  <h3 class="section">Konut seçenekleri</h3><div class="rows">${life.properties.map((p) => `<article class="row"><div><h3>${esc(p.name)}</h3><p>${p.capacity} kişilik · ${money(p.weeklyRent)} / hafta<br>${p.occupantHouseholdId === h.id ? "Mevcut evin" : p.reservation?.householdId === h.id ? "Senin için ayrıldı" : "Uygun konut"}</p></div><div class="actions">${p.occupantHouseholdId !== h.id ? `<button data-property="${p.id}" data-action="RESERVE_HOME">Yer ayır</button><button data-property="${p.id}" data-action="LEASE_HOME">${p.ownerId === "player" ? "Taşın" : "Kirala · " + money(p.weeklyRent) + " depozito"}</button>` : ""}${p.ownerId !== "player" ? `<button data-property="${p.id}" data-action="PROPERTY_BUY">Satın al · ${money(p.askingPrice)}</button>` : "<small>Mülk senin</small>"}</div></article>`).join("")}</div>
-  <h3 class="section">Aile & bakım</h3><p>Çocuklar yalnız eğitim ve bakım düzenine katılır. Aile kararları karşılıklı onay ve uygun konut gerektirir.</p><button data-family="REQUEST_CHILD" ${!life.canRequestChild ? "disabled" : ""}>Ailemizi büyütmeyi konuş</button><div class="rows">${life.children
-    .map(
-      (c) =>
-        `<article class="row"><div><h3>${esc(c.name)} · ${c.age} yaş</h3><p>Bakım: ${c.guardianNames.map(esc).join(", ")}</p><label>Yeni vasi<select id="guardian-${c.id}"><option value="player">Ben</option>${view!.npcs
-          .filter((n) => n.alive && n.age >= 18)
-          .map((n) => `<option value="${n.id}">${esc(n.name)}</option>`)
-          .join(
-            "",
-          )}<option value="municipality">Belediye bakım desteği</option></select></label></div><button data-guardian-child="${c.id}">Vasi olarak belirle</button></article>`,
-    )
-    .join(
-      "",
-    )}</div>${life.estates.length ? `<h3 class="section">Miras kayıtları</h3><div class="rows">${life.estates.map((e) => `<article class="row"><p>${esc(e.personName)} · ${esc(e.status)}<br>Hesabına aktarılan ${money(e.receivedCash)} · ${e.assetIds.length} varlık</p></article>`).join("")}</div>` : ""}<div class="rows">${life.familyEvents
-    .slice(-5)
-    .map((e) => `<p class="muted">${esc(e)}</p>`)
-    .join(
-      "",
-    )}</div><h3 class="section">Ufuk Akademi sertifikaları</h3><p class="note">İş açan sertifikalar için üç ayrı derse katıl. Dersten ayrılmak devam sayılmaz.</p><div class="rows">${life.courses.map((c) => `<article class="row"><div><h3>${esc(c.name)}</h3><p>${money(c.fee)} toplam · ${c.requiredSessions} × ${c.sessionMinutes} oyun dakikası<br>${c.certified ? "Belge alındı" : c.enrollment ? (c.enrollment.status === "cancelled" ? "Kayıt iptal edildi" : `${c.enrollment.attended}/${c.requiredSessions} ders · ${c.enrollment.activeUntil ? "Ders sürüyor" : c.enrollment.nextSessionAt > view!.minute ? "Sonraki derse " + (c.enrollment.nextSessionAt - view!.minute) + " oyun dakikası" : "Sonraki ders hazır"}`) : "Kayıt açık"}</p></div><div class="actions">${c.certified ? "" : !c.enrollment || c.enrollment.status === "cancelled" ? `<button data-course="${c.id}" data-action="COURSE_ENROLL">Kayıt ol</button>` : `<button data-course="${c.id}" data-action="COURSE_ATTEND">Derse katıl</button><button data-course="${c.id}" data-action="COURSE_CANCEL">Kaydı bırak</button>`}<button data-go="b-school">Akademiye git</button></div></article>`).join("")}</div>`,
-  );
-  bindGo();
-  const refresh = () => setTimeout(renderLife, 180);
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-family]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          await act(b.dataset.family!);
-          refresh();
-        }),
-    );
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-guardian-child]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          await act("ASSIGN_GUARDIAN", {
-            childId: b.dataset.guardianChild,
-            guardianId: el<HTMLSelectElement>("guardian-" + b.dataset.guardianChild).value,
-          });
-          refresh();
-        }),
-    );
-  const retirementButton = el("panel").querySelector<HTMLButtonElement>("[data-retirement]");
-  if (retirementButton) retirementButton.onclick = () => renderRetirement();
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-life]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          await act(b.dataset.life!, {
-            amount:
-              b.dataset.life === "HOUSEHOLD_WITHDRAW"
-                ? withdrawal
-                : b.dataset.life === "PAY_RENT_ARREARS"
-                  ? rentPayment
-                  : 10000,
-          });
-          refresh();
-        }),
-    );
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-property]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          await act(b.dataset.action!, { propertyId: b.dataset.property });
-          refresh();
-        }),
-    );
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-course]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          const r = await act(b.dataset.action!, { courseId: b.dataset.course });
-          if (r.ok && b.dataset.action === "COURSE_ATTEND") closePanel();
-          else refresh();
-        }),
-    );
-}
-function renderMissions() {
-  shell(
-    "Mahallenin fırsatları",
-    `<p class="note">Fırsatlar işletmelerin ve komşuların gerçek ihtiyaçlarından doğar. Son teslim tarihini ve gerekli koşulları takip et.</p><div class="rows">${
-      view!.quests
-        .filter((q) => q.status !== "expired")
-        .slice(-18)
-        .reverse()
-        .map(
-          (q) =>
-            `<article class="row"><div><small>${esc(statusName(q.status))} · ${money(q.reward)}</small><h3>${esc(districtText(q.title))}</h3><p>${esc(districtText(q.description))}</p><p>${q.progress}/${q.required} · Son gün ${Math.floor(q.deadline / 1440) + 1}</p></div><div class="actions">${q.status === "offered" ? `<button data-accept="${q.id}">Üstlen</button><button data-decline="${q.id}">Reddet</button>` : ""}${q.status === "active" ? `<button data-go="${q.buildingId}">Hedefe git</button><button data-complete="${q.id}">Teslim et</button>` : ""}</div></article>`,
-        )
-        .join("") || "<p>Şimdilik açık fırsat yok. Bir süre sonra telefonunu tekrar kontrol et.</p>"
-    }</div>`,
-  );
-  bindGo();
-  for (const [attr, type] of [
-    ["accept", "ACCEPT_QUEST"],
-    ["complete", "COMPLETE_QUEST"],
-    ["decline", "DECLINE_QUEST"],
-  ])
-    el("panel")
-      .querySelectorAll<HTMLButtonElement>(`[data-${attr}]`)
-      .forEach(
-        (b) =>
-          (b.onclick = async () => {
-            await act(type, { questId: b.dataset[attr] });
-            setTimeout(renderMissions, 150);
-          }),
-      );
-}
-async function interact() {
-  if (!view) return;
-  if (view.player.vehicleId) {
-    await act("VEHICLE_EXIT");
-    return;
-  }
-  const target = nearby();
-  if (!target) {
-    toast("Etkileşim için biraz daha yaklaş.");
-    return;
-  }
-  if (target.kind === "exit") {
-    await act("EXIT");
-    return;
-  }
-  if (target.kind === "vehicle") {
-    await act("VEHICLE_ENTER", { vehicleId: target.id });
-    return;
-  }
-  if (target.kind === "person") {
-    selected = target.id;
-    beginPanel("person");
-    showPerson(view.npcs.find((n) => n.id === selected)!);
-    return;
-  }
-  if (target.kind === "building") {
-    const r = await act("ENTER", { buildingId: target.id });
-    if (r.ok) {
-      selected = target.id;
-      beginPanel("building");
-      setTimeout(() => showBuilding(selected), 120);
-    }
-  }
-}
-function attack(heavy: boolean) {
-  const n = nearby();
-  if (n?.kind === "person") void act("ATTACK", { npcId: n.id, heavy });
-  else toast("Dövüş için hedefe yaklaş.");
-}
-function showPerson(n: Person) {
-  const rel = view!.relations.find((r) => r.from === n.id && r.to === "player");
-  shell(
-    n.name,
-    `<small>${esc(statusName(n.goal))} · ${esc(JOBS.find((j) => j.id === n.jobId)?.name ?? "Kendi yolunda")} · Güven ${rel?.trust ?? 0}</small><p class="dialogue">“${esc(n.memories.length ? "Mahallede olanları unutmak kolay değil. Senin de anlatacakların vardır." : "Yeni bir yüz görmek güzel. DARAMCIK küçük; yollarımız yine kesişir.")}”</p><div class="grid"><button data-topic="greet">Selam ver / sohbet et</button><button data-topic="help">Yardım teklif et</button><button data-topic="askJob">İş sor</button><button data-topic="insult" class="danger">Ters konuş</button><button data-topic="date">Buluşma teklif et</button><button data-topic="marry">Evlilik teklif et</button><button data-topic="separate">İlişkiyi sonlandır</button></div>${
-      view!.social?.memories.length
-        ? `<h3 class="section">Duyduklarını paylaş</h3><label>Bir anı seç<select id="rumor-event">${view!.social.memories
-            .slice(-8)
-            .reverse()
-            .map(
-              (m) =>
-                `<option value="${m.eventId}">${esc(districtText(m.text.slice(0, 100)))} · ${m.confidence}%</option>`,
-            )
-            .join("")}</select></label><button id="share-rumor">Kaynağını belirterek anlat</button>`
-        : ""
-    }<p class="section">Her sözün bir karşılığı var.</p><button id="challenge" class="danger">Saldır · suç ve yaralanma riski</button>`,
-  );
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-topic]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          const topic = b.dataset.topic!;
-          const lifeCommand = (
-            { date: "ASK_DATE", marry: "PROPOSE_MARRIAGE", separate: "SEPARATE" } as Record<
-              string,
-              string
-            >
-          )[topic];
-          const dialog = el("close-panel");
-          b.disabled = true;
-          try {
-            const r = await act(lifeCommand ?? "TALK", { npcId: n.id, topic });
-            if (r.ok && dialog === el("close-panel")) closePanel();
-          } finally {
-            b.disabled = false;
-          }
-        }),
-    );
-  if (el("share-rumor"))
-    el("share-rumor").onclick = () =>
-      void act("SHARE_RUMOR", { npcId: n.id, eventId: el<HTMLSelectElement>("rumor-event").value });
-  el("challenge").onclick = async () => {
-    closePanel();
-    await act("ATTACK", { npcId: n.id });
-  };
-}
-function showBuilding(id: string) {
-  if (!view) return;
-  const b = BUILDINGS.find((b) => b.id === id),
-    business = view.businesses.find((x) => x.buildingId === id),
-    jobs = JOBS.filter((j) => j.businessId === business?.id);
-  let body = `<p class="note">${esc(b?.name ?? "Mekân")} · ${business?.status === "distressed" ? "İşletme zor durumda; ücretler baskı altında." : "Mahalle hayatı burada devam ediyor."}</p>`;
-  const service = view.economy?.services.find((s) => s.businessId === business?.id);
-  if (service) {
-    const hour = (v: number) =>
-      `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`;
-    body += `<p class="note">Tezgâh ${service.open ? "açık" : "kapalı"} · ${hour(service.opens)}–${hour(service.closes)} · Sırada ${service.waiting} kişi. Sıra ilerlerken mahallede zaman akmaya devam eder.</p>`;
-  }
-  if (business)
-    body += `<div class="rows">${Object.entries(business.stock)
-      .map(
-        ([item, q]) =>
-          `<div class="row"><div><h3>${esc(itemName(item))}</h3><p>${money(business.prices[item] ?? 0)} · Stok ${q}</p></div><button data-buy="${item}" ${q <= 0 ? "disabled" : ""}>Satın al</button></div>`,
-      )
-      .join("")}</div>`;
-  if (business && service?.open && view.player.location.scene === id) {
-    const available = Object.entries(business.stock).filter(
-      ([kind, count]) => count > 0 && Object.hasOwn(ITEMS, kind),
-    );
-    if (available.length && business.ownerId !== "player")
-      body += `<details><summary>Ödemeden almak</summary><p>Bu ürün raftan eksilir. Seni gören biri olayı polise bildirebilir.</p><label>Raftaki ürün<select id="unpaid-item">${available.map(([k]) => `<option value="${esc(k)}">${esc(itemName(k))}</option>`).join("")}</select></label><button id="take-stock">Bir tane ödemeden al</button></details>`;
-    const returns = (view.crimes ?? []).filter(
-      (c) =>
-        c.propertyLoss?.businessId === business.id &&
-        c.propertyLoss.returnedTick === null &&
-        view!.progression?.items[c.propertyLoss.kind]?.some((i) => i.id === c.propertyLoss!.itemId),
-    );
-    if (returns.length)
-      body += `<h3 class="section">Malı geri ver</h3><p>Aldığın eşyayı aynı dükkâna geri koyabilirsin. Daha önce verilmiş bir tanık ifadesi geçerliliğini korur.</p>${returns.map((c) => `<button data-give-back="${esc(c.id)}">${esc(itemName(c.propertyLoss!.kind))} geri ver</button>`).join("")}`;
-  }
-  if (jobs.length)
-    body += `<h3 class="section">İş & kariyer</h3><div class="rows">${jobs.map((j) => `<div class="row"><div><h3>${esc(j.name)}</h3><p>${money(j.wage)} taban ücret · ${j.duration} dk</p></div><button data-job="${j.id}">Başvur</button></div>`).join("")}<button id="shift" class="primary">Vardiyaya başla</button><button id="quit-job">İşten ayrıl</button></div>`;
-  if (view.player.shift && view.player.shift.businessId === business?.id)
-    body += `<p class="note">Vardiya ücreti: ${money(view.player.shift.wage)} · Kalan süre: ${Math.max(0, view.player.shift.endsAt - view.minute)} oyun dakikası</p>`;
-  const order =
-    view.player.shift?.businessId === business?.id ? view.player.shift?.order : undefined;
-  if (order === "retail" || order === "mechanic")
-    body += `<h3 class="section">Vardiya defteri</h3><p>${order === "retail" ? "Stoku düşük bir komşu işletmeye en fazla altı simit gönder. Ödemeyi alıcı karşılar." : "Atölye bütçesinden metal alıp satılabilir parça işle. Her parça için bir birim metal gerekir."}</p>${(order ===
-    "retail"
-      ? [
-          ["tea", "Çayevine gönder"],
-          ["restaurant", "Lokantaya gönder"],
-        ]
-      : [
-          ["single", "Bir parça işle"],
-          ["batch", "Üç parça işle"],
-        ]
-    )
-      .map(([v, label]) => `<button data-work-order="${v}">${label}</button>`)
-      .join("")}`;
-  else if (order === "done")
-    body += '<p class="note">İş emri tamamlandı. Ücretin vardiya sonunda ödenir.</p>';
-  if (id === "b-home" || id === "b-clinic")
-    body += '<h3 class="section">Dinlenme</h3><button id="rest">Dinlen ve toparlan</button>';
-  if (id === "b-school" || id === "b-garage")
-    body += `<h3 class="section">Eğitim · 25 ₺ / 20 dakika</h3><div class="grid">${(id === "b-school" ? ["academic", "technical", "communication", "trade", "driving", "combat"] : ["technical"]).map((skill) => `<button data-train="${skill}">${skillName(skill)} dersi</button>`).join("")}</div>`;
-  if (id === "b-bank")
-    body +=
-      '<h3 class="section">Borç sözleşmesi</h3><p class="note">Oyun içi kredi: haftalık %1 faiz; tekrar borçlanma sınırı uygulanır.</p><div class="grid"><button id="borrow">500 ₺ borç al</button><button id="repay">500 ₺ geri öde</button></div>';
-  if (business)
-    body += `<h3 class="section">İşletme</h3><button id="acquire">İşletmeyi devral · ${money(business.status === "distressed" ? 600000 : 1200000)}</button>`;
-  if (id === "b-security")
-    body +=
-      '<h3 class="section">Geçim güvencesi</h3><button id="support">Dayanışma desteğine başvur</button>';
-  if (id === "b-police")
-    body += `<h3 class="section">Polis dosyaları</h3><p class="note">Yalnızca bildiğin, tanık kaydı bulunan olaylar için ifade verebilirsin.</p><div class="rows">${(
-      view.crimes ?? []
-    )
-      .filter((c) => c.status !== "resolved")
-      .map(
-        (c) =>
-          `<div class="row"><p>${c.witnesses.length} tanık · ${c.reported ? "Bildirildi" : "Henüz bildirilmedi"}</p><button data-report="${c.id}">İfade ver</button></div>`,
-      )
-      .join("")}</div><button id="surrender">Teslim ol / dosyayı sonuçlandır</button>`;
-  if (id === "b-police" && view.social) {
-    const police = view.social.police;
-    body += `<h3 class="section">Başvurularım & soruşturmalar</h3><p class="note">${police.activeDispatches}/${police.capacity} ekip görevde. Beyan, delille doğrulanana kadar iddiadır.${police.custody ? `<br>İfade işlemin sürüyor: ${Math.max(0, police.custody.releaseAt - view.minute)} oyun dakikası.` : ""}</p><div class="rows">${police.cases.map((c) => `<article class="row"><div><h3>${esc(statusName(c.status))}</h3><p>${esc(c.knownSuspectName ?? "Şüpheli henüz bilinmiyor")} · ${c.knownEvidence.length} doğrulanmış kayıt${c.outcome ? "<br>" + esc(c.outcome) : ""}</p></div><div class="actions"><button data-case="${c.id}" data-action="POLICE_REVIEW">Dosyayı incelet</button><button data-case="${c.id}" data-action="POLICE_ATTEND">İfade işlemine katıl</button></div></article>`).join("")}</div><h3 class="section">Beyan kaydı</h3><p>Bir iddiayı iletmek, kişiyi suçlu yapmaz. Çelişen beyanlar güvenilirliğini etkiler.</p>${(
-      view.crimes ?? []
-    )
-      .map(
-        (c) =>
-          `<div class="row"><label>Şüphelendiğin kişi<select id="accused-${c.id}"><option value="player">Ben</option>${view!.npcs
-            .filter((n) => n.alive && n.age >= 18)
-            .map((n) => `<option value="${n.id}">${esc(n.name)}</option>`)
-            .join("")}</select></label><button data-testimony="${c.id}">Beyan sun</button></div>`,
-      )
-      .join("")}`;
-  }
-  if (["b-home", "b-school", "b-bank", "b-office"].includes(id))
-    body +=
-      '<h3 class="section">Hayatını kur</h3><button id="open-life">Konut, ortak bütçe & sertifikalar</button>';
-  body += '<h3 class="section">Sokağa dön</h3><button id="leave-building">Kapıdan çık</button>';
-  shell(b?.name ?? "Mekân", body);
-  const refreshProperty = async (
-    button: HTMLButtonElement,
-    type: string,
-    args: Record<string, unknown>,
-  ) => {
-    button.disabled = true;
-    try {
-      await act(type, args);
-      // A command reply and a projection are separate messages. Refresh only this still-open panel.
-      setTimeout(() => {
-        if (selected === id && panel === "building") showBuilding(id);
-      }, 150);
-    } finally {
-      button.disabled = false;
-    }
-  };
-  const take = el<HTMLButtonElement>("take-stock");
-  if (take)
-    take.onclick = () =>
-      void refreshProperty(take, "TAKE_STOCK", {
-        businessId: business!.id,
-        item: el<HTMLSelectElement>("unpaid-item").value,
-      });
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-give-back]")
-    .forEach(
-      (btn) =>
-        (btn.onclick = () =>
-          void refreshProperty(btn, "RETURN_STOCK", {
-            businessId: business!.id,
-            crimeId: btn.dataset.giveBack,
-          })),
-    );
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-buy]")
-    .forEach(
-      (btn) =>
-        (btn.onclick = async () => {
-          await act("BUY", { businessId: business!.id, item: btn.dataset.buy, quantity: 1 });
-          setTimeout(() => showBuilding(id), 150);
-        }),
-    );
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-job]")
-    .forEach((btn) => (btn.onclick = () => void act("APPLY_JOB", { jobId: btn.dataset.job })));
-  const bind = (id: string, type: string, args: Record<string, unknown> = {}, close = false) => {
-    const button = el(id);
-    if (button)
-      button.onclick = async () => {
-        const r = await act(type, args);
-        if (close && r.ok) closePanel();
-      };
-  };
-  const shiftButton = el<HTMLButtonElement>("shift");
-  if (shiftButton) {
-    shiftButton.disabled = Boolean(view.player.shift);
-    shiftButton.onclick = async () => {
-      if (["retail", "mechanic"].includes(view?.player.jobId ?? "")) {
-        await refreshProperty(shiftButton, "START_SHIFT", { workOrder: true });
-      } else if ((await act("START_SHIFT")).ok) closePanel();
-    };
-  }
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-work-order]")
-    .forEach(
-      (btn) =>
-        (btn.onclick = () =>
-          void refreshProperty(btn, "FINISH_WORK_ORDER", { choice: btn.dataset.workOrder })),
-    );
-  bind("quit-job", "QUIT_JOB");
-  bind("rest", "REST", {}, true);
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-train]")
-    .forEach((btn) => (btn.onclick = () => void act("TRAIN", { skill: btn.dataset.train })));
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-report]")
-    .forEach((btn) => (btn.onclick = () => void act("REPORT", { crimeId: btn.dataset.report })));
-  bind("support", "REQUEST_AID");
-  if (el("open-life")) el("open-life").onclick = renderLife;
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-case]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          const r = await act(b.dataset.action!, { caseId: b.dataset.case });
-          if (r.ok && b.dataset.action === "POLICE_ATTEND") closePanel();
-          else setTimeout(() => showBuilding(id), 180);
-        }),
-    );
-  el("panel")
-    .querySelectorAll<HTMLButtonElement>("[data-testimony]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          await act("FILE_TESTIMONY", {
-            crimeId: b.dataset.testimony,
-            accusedId: el<HTMLSelectElement>("accused-" + b.dataset.testimony).value,
-          });
-          setTimeout(() => showBuilding(id), 180);
-        }),
-    );
-  bind("surrender", "SURRENDER");
-  bind("borrow", "BORROW", { amount: 50000 });
-  bind("repay", "REPAY", { amount: 50000 });
-  bind("acquire", "BUY_BUSINESS", { businessId: business?.id });
-  bind("leave-building", "EXIT", {}, true);
-}
-async function openSaves() {
-  beginPanel("saves");
-  paused = true;
-  setPause();
-  let slots: Awaited<ReturnType<typeof db.list>> = [];
+  const t0 = qa ? performance.now() : 0;
+  const scene = { at, alpha, target, showPlayer: mode === "play", floats, marks: mode === "play" ? marksOf(w) : undefined };
   try {
-    slots = await db.list();
-  } catch (e) {
-    toast((e as Error).message);
+    renderer.draw(w, view, now, scene);
+  } catch (err) {
+    // a graphics driver that cannot keep the 3D view going must not cost the player the game
+    if (!renderer3d) throw err;
+    renderer3d.dispose();
+    renderer3d = null;
+    renderer = createRenderer(canvas);
+    renderer.resize();
+    renderer.draw(w, view, now, scene);
   }
-  shell(
-    "Kayıtlar",
-    `<p class="note">Üç kişisel slot ve ayrı otomatik kayıt. Son sağlam sürüm korunur. Dışa aktarma ile başka tarayıcıya taşıyabilirsin.</p><div class="rows">${SLOT_IDS.map(
-      (id) => {
-        const s = slots.find((s) => s.slotId === id);
-        return `<div class="row slot"><div><h3>${id === "auto" ? "Otomatik kayıt" : `Kayıt ${id.slice(-1)}`}</h3><p>${s ? `${new Date(s.updatedAt).toLocaleString("tr-TR")} · ${Math.floor(s.tick / 14400) + 1}. gün` : "Boş slot"}</p></div><div class="actions"><button data-save="${id}" ${!view ? "disabled" : ""}>Kaydet</button><button data-load="${id}" ${!s ? "disabled" : ""}>Yükle</button><button data-export="${id}" ${!s ? "disabled" : ""}>Dışa aktar</button><button data-copy="${id}" ${!s ? "disabled" : ""}>Kopyala</button><button data-delete="${id}" ${!s ? "disabled" : ""}>Sil</button><button data-import="${id}">İçe aktar</button></div></div>`;
-      },
-    ).join(
-      "",
-    )}</div><input id="import-file" type="file" accept="application/json,.json" class="hidden">`,
-  );
-  for (const type of ["save", "load", "export", "copy", "delete", "import"])
-    el("panel")
-      .querySelectorAll<HTMLButtonElement>(`[data-${type}]`)
-      .forEach(
-        (btn) =>
-          (btn.onclick = async () => {
-            const id = btn.dataset[type]!;
-            try {
-              if (type === "save") {
-                await save(id);
-                await openSaves();
-              }
-              if (type === "load") {
-                await loadSlot(id);
-              }
-              if (type === "export") {
-                download(await db.export(id), `social-engine-${id}.json`);
-              }
-              if (type === "delete") {
-                if (confirm("Bu slot silinsin mi? Diğer slotlar korunur.")) {
-                  if (id === "auto") await stopJournal();
-                  await db.delete(id);
-                  await openSaves();
-                }
-              }
-              if (type === "copy") {
-                const target = SLOT_IDS.find((s) => s !== id && !slots.some((x) => x.slotId === s));
-                if (!target) {
-                  toast("Kopyalamak için boş bir slot gerekli.");
-                  return;
-                }
-                if (target === "auto") await stopJournal();
-                await db.copy(id, target);
-                await openSaves();
-              }
-              if (type === "import") {
-                const input = el<HTMLInputElement>("import-file");
-                input.onchange = async () => {
-                  const file = input.files?.[0];
-                  if (!file) return;
-                  try {
-                    if (file.size > 20_000_000) throw new Error("Dosya 20 MB sınırını aşıyor.");
-                    if (
-                      slots.some((s) => s.slotId === id) &&
-                      !confirm(
-                        "Bu slota doğrulanmış dosya aktarılsın mı? Önceki sağlam sürüm korunur.",
-                      )
-                    )
-                      return;
-                    if (id === "auto") await stopJournal();
-                    await db.import(id, await file.text());
-                    await openSaves();
-                  } catch (e) {
-                    toast((e as Error).message);
-                  }
-                };
-                input.click();
-              }
-            } catch (e) {
-              toast((e as Error).message);
-            }
-          }),
-      );
-}
-function download(text: string, name: string) {
-  const a = document.createElement("a"),
-    url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-function showSettings() {
-  shell(
-    "Erişilebilirlik & kontroller",
-    `<div class="rows"><label>Arayüz ölçeği<select id="ui-scale">${[100, 125, 150, 200].map((n) => `<option ${settings.scale === n ? "selected" : ""}>${n}</option>`).join("")}</select></label><label><span><input id="reduced" type="checkbox" ${settings.reduced ? "checked" : ""} style="width:auto;min-height:auto"> Hareket efektlerini azalt</span></label><label><span><input id="contrast" type="checkbox" ${settings.contrast ? "checked" : ""} style="width:auto;min-height:auto"> Yüksek kontrast</span></label></div><h3 class="section">Kısayollar</h3><div class="controls-table">${(["interact", "inventory", "map", "phone"] as const).map((k) => `<label>${{ interact: "Etkileşim", inventory: "Çanta", map: "Harita", phone: "Telefon" }[k]}<input data-key="${k}" value="${prettyKey(settings[k])}" readonly aria-label="${k} için tuşa bas"></label>`).join("")}</div><p class="note">Gerçek zamanlı dünya görsel bir tuvaldir. Menü ve işlemler klavye ile kullanılabilir; dünya hareketi tam ekran okuyucu desteği sunmaz.</p>`,
-  );
-  el("ui-scale").onchange = () => {
-    settings.scale = Number(el<HTMLSelectElement>("ui-scale").value);
-    applySettings();
-  };
-  for (const k of ["reduced", "contrast"] as const)
-    el(k).onchange = () => {
-      settings[k] = el<HTMLInputElement>(k).checked;
-      applySettings();
-    };
-  el("panel")
-    .querySelectorAll<HTMLInputElement>("[data-key]")
-    .forEach(
-      (input) =>
-        (input.onkeydown = (e) => {
-          if (e.code === "Tab" || e.code === "Escape") return;
-          e.preventDefault();
-          if (!configurableKey(e.code)) {
-            toast("Bu tuş hareket veya gezinme için ayrılmış.");
-            return;
-          }
-          const k = input.dataset.key as "interact";
-          if (Object.values(settings).includes(e.code) && settings[k] !== e.code) {
-            toast("Bu tuş başka bir eyleme atanmış.");
-            return;
-          }
-          settings[k] = e.code;
-          input.value = prettyKey(e.code);
-          applySettings();
-        }),
-    );
-}
-function showHelp() {
-  shell(
-    "DARAMCIK rehberi",
-    `<div class="rows"><article><h3>01 / Yolunu bul</h3><p>WASD ve ok tuşları ekrandaki yönlerde hareket eder. Shift koşar. Yürünebilir yere tıklayabilir veya M haritasından mekân seçebilirsin. Tekerlek zoom yapar.</p></article><article><h3>02 / Geçimini kur</h3><p>İş yerine gir, başvur ve vardiyaya başla. İşletme bütçesi ücretleri etkiler. İş değiştirerek, eğitim alarak ve esnafla bağ kurarak ilerle.</p></article><article><h3>03 / Bağ kur</h3><p>Yakındaki yetişkin komşuna E ile selam ver. Yardım güveni artırır; hakaret ve şiddet kalıcı sonuçlar doğurur. Telefonunda ilişkileri ve mahalle olaylarını izle.</p></article><article><h3>04 / Sonuçları yaşa</h3><p>F hafif saldırı, G ağır saldırı, B blok, Boşluk kaçınma, T teslim olma. Tanıklar ve deliller polis takibini başlatabilir. Araçta W/S gaz/fren, A/D kavşakta yön seçme, E inme. Kavşak ışıkları yönlere sırayla yol verir; dolu geçitte ve yayaların önünde araç bekler. Yasal kariyerle de gelişebilirsin.</p></article><article><h3>05 / Yarına hazırlan</h3><p>Çantandan yiyecek kullan, evde dinlen, görevleri süresinde teslim et. Her dakika otomatik kayıt; Esc menüsünde kişisel slotlar ve dışa aktarım.</p></article></div>`,
-  );
-}
-function motion() {
-  if (!view || !worker || paused || hidden || panel) return;
-  const x =
-      Number(keyState.has("KeyD") || keyState.has("ArrowRight")) -
-      Number(keyState.has("KeyA") || keyState.has("ArrowLeft")),
-    y =
-      Number(keyState.has("KeyS") || keyState.has("ArrowDown")) -
-      Number(keyState.has("KeyW") || keyState.has("ArrowUp"));
-  const args = view.player.vehicleId
-    ? { throttle: -y, steer: x }
-    : {
-        x: (x + y) / Math.max(1, Math.abs(x + y), Math.abs(y - x)),
-        y: (y - x) / Math.max(1, Math.abs(x + y), Math.abs(y - x)),
-        sprint: keyState.has("ShiftLeft") || keyState.has("ShiftRight"),
-      };
-  const next = JSON.stringify(args);
-  if (next !== lastMotion) {
-    lastMotion = next;
-    void command(view.player.vehicleId ? "DRIVE" : "MOVE", args);
+  if (qa) {
+    drawMs.push(performance.now() - t0);
+    if (drawMs.length > 240) drawMs.shift();
   }
-}
-document.addEventListener("keydown", (e) => {
-  if (e.code === "Tab" && panel) {
-    const focusables = [
-      ...el("panel").querySelectorAll<HTMLElement>(
-        'button:not(:disabled),input,select,[tabindex="0"]',
-      ),
-    ];
-    const index = focusables.indexOf(document.activeElement as HTMLElement);
-    if (e.shiftKey && index <= 0) {
-      e.preventDefault();
-      focusables.at(-1)?.focus();
-    } else if (!e.shiftKey && index === focusables.length - 1) {
-      e.preventDefault();
-      focusables[0]?.focus();
-    }
-    return;
-  }
-  if (e.code === "Escape") {
-    e.preventDefault();
-    if (panel === "fatal") return;
-    if (panel) closePanel();
-    else void openPanel("pause");
-    return;
-  }
-  if ((e.target as HTMLElement).matches("input,select,textarea")) return;
-  if (!view || e.repeat) return;
-  const actions: Record<string, () => void> = {
-    [settings.interact]: () => void interact(),
-    [settings.inventory]: () => void openPanel("inventory"),
-    [settings.map]: () => void openPanel("map"),
-    [settings.phone]: () => void openPanel("phone"),
-    KeyJ: () => void openPanel("missions"),
-    KeyF: () => attack(false),
-    KeyG: () => attack(true),
-    Space: () => void act("DODGE"),
-    KeyB: () => void command("BLOCK", { active: true }),
-    KeyT: () => void act("SURRENDER"),
-  };
-  if (actions[e.code] && !panel) {
-    e.preventDefault();
-    actions[e.code]();
-    return;
-  }
-  if (!panel) {
-    keyState.add(e.code);
-    if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
-    motion();
-  }
-});
-document.addEventListener("keyup", (e) => {
-  keyState.delete(e.code);
-  if (e.code === "KeyB") void command("BLOCK", { active: false });
-  motion();
-});
-window.addEventListener("blur", () => {
-  lastMotion = resetMotionInput(keyState, () => void command("STOP"));
-});
-document.addEventListener("visibilitychange", () => {
-  hidden = document.hidden;
-  lastMotion = resetMotionInput(keyState, () => void command("STOP"));
-  setPause();
-});
-window.addEventListener("resize", () => renderer?.resize());
-el("world").addEventListener("social-engine-render-error", () => {
-  fatal("Görüntü işlemcisi bağlantısı kesildi. Son sağlam kayıttan yeniden başlatabilirsin.");
-});
-el<HTMLFormElement>("character").onsubmit = (e) => {
-  e.preventDefault();
-  const data = new FormData(e.currentTarget as HTMLFormElement),
-    attributes = {
-      body: Number(data.get("body")),
-      mind: Number(data.get("mind")),
-      social: Number(data.get("social")),
-      discipline: Number(data.get("discipline")),
-    };
-  const name = String(data.get("name") ?? "").trim();
-  if (!/^[\p{L}\p{N} '-]{2,24}$/u.test(name)) {
-    el("form-error").textContent =
-      "Ad 2–24 harf veya rakam içermeli; işaretler ve HTML kabul edilmez.";
-    return;
-  }
-  if (
-    Object.values(attributes).some((n) => !Number.isInteger(n) || n < 1 || n > 6) ||
-    Object.values(attributes).reduce((a, b) => a + b, 0) !== 12
-  ) {
-    el("form-error").textContent = "Her özellik 1–6 arasında, toplam tam 12 olmalı.";
-    return;
-  }
-  el("form-error").textContent = "";
-  void start({
-    name,
-    attributes,
-    background: data.get("background") as Profile["background"],
-    appearance: Number(data.get("appearance")),
-  });
-};
-el("continue").onclick = () => void openSaves();
-// The form is parsed before this module and its imports finish loading.
-// Keep the entered profile local even if Enter is pressed on a slow first visit.
-el<HTMLFormElement>("character").querySelector<HTMLButtonElement>("[type=submit]")!.disabled =
-  false;
-el<HTMLButtonElement>("continue").disabled = false;
-el("boot-status").hidden = true;
-function frame(now: number) {
-  const dt = now - lastFrame;
-  lastFrame = now;
-  if (view && !hidden) {
-    if (frameSamples++ > 60) {
-      perf.frames.push(dt);
-      if (perf.frames.length > 120000) perf.frames.shift();
-    }
-    renderer?.render(view);
-    if (now - lastHud > 350 && !panel) {
+  if (mode === "play") {
+    if (now - lastHud > 120) {
       lastHud = now;
-      hud();
+      hud(w, now);
     }
+    talkUi(w, now);
+    autosave(w);
   }
   requestAnimationFrame(frame);
 }
+
+// ---- HUD -----------------------------------------------------------------------------------
+const WEATHER = { clear: "Açık", cloudy: "Parçalı bulutlu", rain: "Yağmurlu" };
+const ahbap = (w: World): number => w.npcs.filter((n) => (n.rel.player ?? 0) >= 20).length;
+/** The opening goals teach the street; the later ones teach how to make a living on it. */
+const OBJECTIVES: [string, (w: World) => boolean, (w: World) => string, string][] = [
+  ["out", (w) => !!w.player.done.out, () => "Evden çık, mahalleyi gör", "İlk gün"],
+  ["met", (w) => (w.player.done.met ?? 0) >= 3, (w) => `Üç komşuyla tanış (${Math.min(3, w.player.done.met ?? 0)}/3)`, "İlk gün"],
+  ["tea", (w) => !!w.player.done.tea, () => "Karabatak Çay Ocağı'nda bir çay iç", "İlk gün"],
+  ["ate", (w) => !!w.player.done.ate, () => "Karnını doyur: simit, lokanta ya da bakkal", "İlk gün"],
+  ["errand", (w) => !!w.player.done.errand, () => "Bir esnafa “Yapılacak bir iş var mı?” diye sor, emaneti sahibine ulaştır", "Geçim"],
+  ["fish", (w) => !!w.player.done.fishSold, () => "Rıhtımda olta at, tuttuğun balıkları Kaptan'ın tezgâhına sat", "Geçim"],
+  ["treat", (w) => !!w.player.done.treat, () => "Çay içen bir komşuna çay ısmarla", "Geçim"],
+  ["slept", (w) => !!w.player.done.slept, () => "Akşam evine dön ve sabaha kadar uyu", "Geçim"],
+  ["friends", (w) => ahbap(w) >= 3, (w) => `Üç komşuyla ahbap ol (${Math.min(3, ahbap(w))}/3)`, "Mahalleli"],
+  ["rent", (w) => !!w.player.done.rent, () => `Ayın biri kira günü: Şükran Hanım'a ${tl(RENT)} öde`, "Mahalleli"],
+];
+const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
+/** Neighbours the player is looking for, with the colour of their pennant. */
+function marksOf(w: World): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (w.player.rent.owed) out[LANDLORD] = "#8fd6b8";
+  if (w.player.errand) out[w.player.errand.to] = "#f0b445";
+  return out;
+}
+
+function hud(w: World, now: number): void {
+  const m = minuteOf(w),
+    p = w.player,
+    area = areaName(p.x, p.y);
+  $("clock").textContent = clockText(m);
+  $("date").textContent = `${dateText(m)} · ${DAY_NAMES[dowOf(m)]}`;
+  const raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to;
+  $("weather").textContent = raining ? "Yağmur yağıyor" : w.weather.kind === "rain" ? "Yağmur bekleniyor" : WEATHER[w.weather.kind];
+  const tod = todOf(m);
+  const dock = FERRIES.find((a) => a + 5 >= tod);
+  $("ferry").textContent = dock === undefined ? "Bugünün son vapuru kalktı" : dock <= tod ? "Vapur iskelede, kalkmak üzere" : `Sıradaki vapur ${clockText(dock)}`;
+  minimap(w);
+  $("mini-label").textContent = area;
+  $("hud-name").textContent = p.name;
+  $("money").textContent = tl(p.money);
+  for (const [id, v] of [["bar-food", 100 - p.hunger], ["bar-energy", p.energy]] as [string, number][]) {
+    $(id).style.width = `${Math.max(3, Math.round(v))}%`;
+    $(id).classList.toggle("low", v < 25);
+  }
+  if (!venueAt(p.x, p.y)) p.done.out = 1;
+  if (area !== lastArea) {
+    lastArea = area;
+    areaUntil = now + 2600;
+    $("area").textContent = area;
+  }
+  $("area").classList.toggle("show", now < areaUntil && !w.convo && !panel);
+  const next = OBJECTIVES.find(([, done]) => !done(w));
+  $("goal").innerHTML = next
+    ? `<small>${next[3]}</small>${esc(next[2](w))}`
+    : `<small>Mahalleli</small>${Object.keys(p.met).length}/30 komşuyu tanıyorsun`;
+  const e = p.errand,
+    job = $("job");
+  job.hidden = !e;
+  if (e) {
+    const to = w.npcs.find((n) => n.id === e.to)!;
+    const where = to.hidden ? "şu an içeride; biraz bekle" : `${areaName(to.x, to.y)} taraflarında`;
+    job.innerHTML = `<small>İş · ${Math.max(0, e.due - m)} dk kaldı · ${tl(e.pay)}</small>${esc(`${cap(e.what)} ${dative(to.title)} götür`)}<span>${esc(where)}</span>`;
+  }
+  const bag: string[] = [];
+  const state = bodyLine(p, m);
+  if (state) bag.push(`<span class="warn">${esc(state.charAt(0).toLocaleUpperCase("tr") + state.slice(1))}</span>`);
+  if (p.fish) bag.push(`Kovada <b>${p.fish} balık</b>`);
+  if (p.fin.bank) bag.push(`Bankada <b>${tl(p.fin.bank)}</b>`);
+  if (p.fin.icra) bag.push(`<span class="warn">İcra borcu ${tl(p.fin.icra.debt)}</span>`);
+  else if (p.fin.loan) bag.push(`Kredi taksiti ${dateText(p.fin.loan.nextDue, false)} · ${tl(p.fin.loan.instalment)}`);
+  if (p.rent.owed) bag.push(`<span class="warn">Kira borcu ${tl(p.rent.owed)}</span>`);
+  else if (p.rent.due - m <= DAY) bag.push(`Kira günü ${p.rent.due - m <= DAY - todOf(m) ? "bu akşam" : "yarın akşam"} · ${tl(RENT)}`);
+  $("bag").hidden = !bag.length;
+  if ($("bag").dataset.h !== bag.join("|")) {
+    $("bag").dataset.h = bag.join("|");
+    $("bag").innerHTML = bag.join("<br>");
+  }
+  const recent = w.feed.filter((f) => m - f.m <= 75).slice(-3);
+  const html = recent.map((f) => `<div><time>${clockText(f.m)}</time>${esc(f.text)}</div>`).join("");
+  if ($("feed").dataset.h !== html) {
+    $("feed").dataset.h = html;
+    $("feed").innerHTML = html;
+  }
+  $("feed").hidden = !!w.convo;
+  const pr = $("prompt");
+  pr.hidden = !target || !!w.convo || !!panel || p.sleepUntil > 0;
+  if (target) pr.innerHTML = `<kbd>E</kbd>${esc(target.label)}`;
+  if (w.toast && w.toast.tick !== toastTick) {
+    toastTick = w.toast.tick;
+    toastUntil = now + 3200;
+    $("toast").textContent = w.toast.text;
+  }
+  $("toast").hidden = now > toastUntil || !!w.convo;
+  $("sleep").hidden = !(p.sleepUntil > 0);
+  $("sleep-label").textContent = p.held === "nezaret" ? "İçeridesin…" : p.held === "hastane" ? "Hastanedesin…" : p.held === "gece" ? "Gece…" : p.held === "ibadet" ? "Huzur içinde…" : p.held === "dugun" ? "Düğün…" : "Uyuyorsun…";
+  if (w.over && panel !== "over") openPanel("over");
+  if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
+}
+
+// ---- minimap: the slice from above, painted once, with live dots on top -----------------------
+const MINI = { s: 4.6, ox: 162, oy: 10 };
+const mm = (x: number, y: number): [number, number] => [(x - y) * MINI.s + MINI.ox, (x + y) * (MINI.s / 2) + MINI.oy];
+let miniBase: HTMLCanvasElement | null = null;
+function minimap(w: World): void {
+  const cv = $<HTMLCanvasElement>("mini"),
+    c = cv.getContext("2d")!;
+  const quad = (g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, col: string) => {
+    g.beginPath();
+    for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) g.lineTo(...mm(x, y));
+    g.closePath();
+    g.fillStyle = col;
+    g.fill();
+  };
+  if (!miniBase) {
+    miniBase = document.createElement("canvas");
+    miniBase.width = cv.width;
+    miniBase.height = cv.height;
+    const g = miniBase.getContext("2d")!;
+    g.fillStyle = PAL.seaDeep;
+    g.fillRect(0, 0, cv.width, cv.height);
+    quad(g, -20, -20, 45, 27, "#3a4350");
+    const cols: Record<number, string> = { [T.COBBLE]: "#8f867a", [T.ALLEY]: "#7b766c", [T.PLAZA]: "#d9cba9", [T.QUAY]: "#b9b2a3", [T.PIER]: "#a07a52" };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const t = tileAt(x, y);
+      if (cols[t]) quad(g, x, y, x + 1.05, y + 1.05, x >= 9 && x < 16 && y >= 13 && y < 23 && t === T.PLAZA ? "#bf8a69" : cols[t]);
+    }
+    for (const b of BUILDINGS) {
+      quad(g, b.x0, b.y0, b.x1, b.y1, STYLES[b.id].roof === "tile" ? PAL.roofTile : "#8d8882");
+      quad(g, b.x0 + 0.5, b.y0 + 0.5, b.x1 - 0.5, b.y1 - 0.5, STYLES[b.id].roof === "tile" ? "#c7694c" : STYLES[b.id].wall);
+    }
+    for (const p of PROPS) {
+      if (p.k !== "tree" && p.k !== "statue") continue;
+      const [X, Y] = mm(Math.floor(p.x) + 0.5, Math.floor(p.y) + 0.5);
+      g.fillStyle = p.k === "tree" ? "#57893f" : "#3f6b5c";
+      g.beginPath();
+      g.arc(X, Y, p.k === "tree" ? 5 : 3, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  c.drawImage(miniBase, 0, 0);
+  for (const n of w.npcs) {
+    if (n.hidden || venueAt(n.x, n.y)) continue;
+    const [X, Y] = mm(n.x, n.y);
+    c.fillStyle = w.player.met[n.id] ? "#8fd6b8" : "rgba(246,239,220,0.75)";
+    c.fillRect(X - 1.6, Y - 1.6, 3.2, 3.2);
+  }
+  const marks = marksOf(w);
+  for (const id in marks) {
+    const n = w.npcs.find((x) => x.id === id)!;
+    if (n.hidden) continue;
+    const [X, Y] = mm(n.x, n.y);
+    c.strokeStyle = marks[id];
+    c.lineWidth = 2.4;
+    c.beginPath();
+    c.arc(X, Y, 6 + Math.sin(performance.now() / 260) * 1.5, 0, Math.PI * 2);
+    c.stroke();
+  }
+  const [X, Y] = mm(w.player.x, w.player.y);
+  c.fillStyle = "#111a2b";
+  c.beginPath();
+  c.arc(X, Y, 6.4, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = PAL.accent;
+  c.beginPath();
+  c.arc(X, Y, 4.6, 0, Math.PI * 2);
+  c.fill();
+}
+
+const relLabel = (v: number): string => (v >= 40 ? "dost" : v >= 20 ? "ahbap" : v >= 8 ? "selamlaşıyorsunuz" : "yeni tanıştınız");
+
+function talkUi(w: World, now: number): void {
+  const box = $("talk"),
+    c = w.convo;
+  box.hidden = !c;
+  if (!c) {
+    typed.key = "";
+    return;
+  }
+  const n = w.npcs.find((x) => x.id === c.npc)!;
+  const key = `${c.npc}:${c.turns}:${c.text}`;
+  if (typed.key !== key) {
+    typed = { text: c.text, shown: 0, at: now, key };
+    $("talk-name").textContent = n.title;
+    $("talk-role").textContent = n.job ? n.job.label : "mahalleli";
+    $("talk-rel").textContent = relLabel(n.rel.player ?? 0);
+    drawPortrait($<HTMLCanvasElement>("portrait").getContext("2d")!, n.look, 144);
+    $("talk-opts").innerHTML = c.opts.map((o, i) => `<button data-opt="${esc(o.id)}"><i>${i + 1}</i>${esc(o.label)}</button>`).join("");
+  }
+  const shown = Math.min(typed.text.length, Math.floor((now - typed.at) / 16));
+  if (shown !== typed.shown) {
+    typed.shown = shown;
+    $("talk-text").textContent = typed.text.slice(0, shown);
+  }
+}
+
+/** Choose a conversation option and show what it changed as rising text in the world. */
+function choose(w: World, opt: string): void {
+  const c = w.convo;
+  if (!c) return;
+  const n = w.npcs.find((x) => x.id === c.npc)!,
+    money = w.player.money,
+    rel = n.rel.player ?? 0,
+    now = performance.now();
+  talkChoose(w, opt);
+  while (floats.length > 12) floats.shift();
+  if (w.player.money < money) floats.push({ text: `−${tl(money - w.player.money)}`, x: w.player.x, y: w.player.y, born: now, col: "#ffd27a" });
+  if (w.player.money > money) floats.push({ text: `+${tl(w.player.money - money)}`, x: w.player.x, y: w.player.y, born: now, col: "#9be7a8" });
+  if ((n.rel.player ?? 0) - rel >= 2) floats.push({ text: "♥", x: n.x, y: n.y, born: now + 150, col: "#ff8fa0" });
+}
+
+$("talk-opts").addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-opt]");
+  if (b && world) choose(world, b.dataset.opt!);
+});
+
+// ---- panels --------------------------------------------------------------------------------
+function closePanel(): void {
+  panel = null;
+  paused = false;
+  $("panel").hidden = true;
+  $("panel").innerHTML = "";
+}
+
+/** Who inherits, by the shares the civil code gives a spouse and children. */
+function heirs(w: World): string {
+  const l = w.player.love,
+    spouse = l.stage === 4 ? w.npcs.find((n) => n.id === l.who)!.title : "",
+    kids = l.kids.map((k) => k.name).join(", ");
+  if (netWorth(w) <= 0) return "Geride bölüşülecek bir şey kalmadı; borçları mirasçıları reddetti.";
+  if (spouse && kids) return `Mirasın dörtte biri eşi ${spouse}'e, dörtte üçü çocuklarına (${kids}) kaldı.`;
+  if (kids) return `Mirasın tamamı çocuklarına (${kids}) kaldı.`;
+  if (spouse) return `Çocuğu yoktu; mirasın yarısı eşi ${spouse}'e, yarısı memleketteki ailesine kaldı.`;
+  return "Eşi ve çocuğu yoktu; mirası memleketteki ailesine kaldı.";
+}
+
+/** The counter the player is standing at, what the clerk last said and what is typed in the amount box. */
+const svc = { id: "", msg: "", amount: "" };
+function openService(id: string, msg = ""): void {
+  svc.id = id;
+  svc.msg = msg;
+  openPanel("svc");
+}
+/** "1.250,50", "1250.5" and "1250,5" all mean the same amount. */
+const parseAmount = (text: string): number => Number(text.includes(",") ? text.replace(/\./g, "").replace(",", ".") : text);
+
+function openPanel(name: string, tab = "goals"): void {
+  if (!world) return;
+  const w = world;
+  panel = name;
+  paused = true;
+  keys.clear();
+  const el = $("panel");
+  el.hidden = false;
+  if (name === "intro") {
+    const origin = ORIGINS.find((o) => o.id === w.player.bio.origin)!;
+    el.innerHTML = `<div class="sheet card intro"><p class="eyebrow">18 Nisan 2017 · Salı · 07:00</p><h2>Daramcık'a hoş geldin, ${esc(w.player.name)}.</h2>
+      <p>${esc(origin.text)} Dün akşam son vapurla geldin; eşyaların Martı Apartmanı'nın giriş katında. Dışarıda simitçi tezgâhını kurdu, çay ocağında ilk demlik hazır, iskelede karşıya gidecekler birikiyor.</p>
+      <p>Kimse seni tanımıyor. Henüz.</p>
+      <h3>Bugün</h3><p>Kapıdan çık, üç komşuyla tanış, bir çay iç, karnını doyur; akşam olunca evine dön.</p>
+      <h3>Bu ay</h3><p>Cebinde ${tl(w.player.money)} var; 1 Mayıs akşamı ${tl(RENT)} kira ödeyeceksin. Asgari ücret ayda net ₺1.404. Esnafa iş sor, rıhtımda balık tut, mahalleliyle ahbap ol.</p>
+      <div class="menu"><button class="primary" data-a="close">Kapıyı aç</button><button data-a="help">Nasıl oynanır</button></div></div>`;
+  } else if (name === "over") {
+    el.innerHTML = `<div class="sheet card intro"><p class="eyebrow">Hayat bitti</p><h2>${esc(w.player.name)}</h2><p>${esc(w.over ?? "")}</p>
+      <p>${Object.keys(w.player.met).length} komşu tanıdı, ${w.player.done.errand ?? 0} emanet taşıdı. Geride ${tl(netWorth(w))} bıraktı.</p>
+      <p>${esc(heirs(w))}</p>
+      <div class="menu"><button class="primary" data-a="quit">Ana menü</button></div></div>`;
+    return;
+  } else if (name === "svc") {
+    const v = serviceView(w, svc.id);
+    const needs = v.groups.some((g) => g.actions.some((a) => a.amount));
+    const table = (rows: [string, string][]) => (rows.length ? `<div class="rows">${rows.map(([k, val]) => `<div><span>${esc(k)}</span><b>${esc(val)}</b></div>`).join("")}</div>` : "");
+    el.innerHTML = `<div class="sheet card svc"><h2>${esc(v.title)}</h2><p>${esc(v.sub)}</p>
+      ${svc.msg ? `<p class="said" role="status">${esc(svc.msg)}</p>` : ""}
+      ${table(v.lines)}
+      ${v.closed ? `<p class="shut">${esc(v.closed)}</p>` : ""}
+      ${needs ? `<label class="field amount">Tutar ya da miktar<input id="svc-amount" inputmode="decimal" autocomplete="off" placeholder="örn. 250" value="${esc(svc.amount)}" /></label>` : ""}
+      ${v.groups.map((g) => `<h3>${esc(g.title)}</h3>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}>${esc(a.label)}${a.amount ? ` <small>${esc(a.amount)}</small>` : ""}${a.off ? ` <small>· ${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}
+      <div class="menu foot">${PARENT[svc.id] ? `<button data-svc="go:${PARENT[svc.id]}">← Geri</button>` : ""}<button class="primary" data-a="close">Çık</button></div></div>`;
+    if (needs) $<HTMLInputElement>("svc-amount").focus();
+    return;
+  } else if (name === "pause") {
+    el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
+      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="help">Nasıl oynanır</button><button data-a="quit">Ana menü</button></div></div>`;
+  } else if (name === "help") {
+    el.innerHTML = `<div class="sheet card"><h2>Nasıl oynanır</h2>
+      <h3>Hareket</h3><p><b>WASD</b> ya da ok tuşlarıyla yürü, <b>Shift</b> ile koş. Yere tıklarsan karakterin oraya kendisi yürür. Fare tekerleği yakınlaştırır.</p>
+      <h3>Mahalle</h3><p>Birinin yanına gelip <b>E</b>'ye bas: konuşur, tanışır, esnaftan alışveriş edersin. Sen konuşurken karşındaki bekler. Dükkânlara kapısından yürüyerek girersin.</p>
+      <h3>Gün</h3><p>Acıkırsın ve yorulursun. Simit, çay, lokanta ya da bakkal işini görür. Banklara oturup dinlenebilir, akşam evindeki yatakta sabaha kadar uyuyabilirsin.</p>
+      <h3>Geçim</h3><p>İş başındaki esnafa <b>“Yapılacak bir iş var mı?”</b> diye sor: sana bir emanet verir, iki saat içinde sahibine ulaştırırsan paranı alırsın. Aradığın kişinin başında sarı bir flama, haritada sarı bir halka olur. Rıhtımdaki boş olta yerlerinde <b>E</b> ile balık tut, kovan dolunca Kaptan'ın tezgâhına sat.</p>
+      <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
+      <h3>Karakter</h3><p>İtibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık ve güç yaptıklarınla değişir; Defter'in <b>Karakter</b> sekmesinde görürsün. İtibarlıya daha çok para verilir, sosyal olan daha çabuk sevilir, morali bozuk olan çabuk yorulur.</p>
+      <h3>Vapur</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>
+      <div class="menu"><button class="primary" data-a="${world && Object.keys(world.player.done).length === 0 && world.tick < 400 ? "close" : "pause"}">Geri</button></div></div>`;
+  } else if (name === "saves") {
+    const metas = listSlots(store);
+    const row = (slot: string, label: string) => {
+      const meta = metas.find((x) => x.slot === slot);
+      const info = meta ? `${esc(meta.name)} · ${dateText(meta.minute)} ${clockText(meta.minute)}` : "boş";
+      return `<div class="slot"><span><b>${label}</b> · ${info}</span>${slot === "auto" ? "" : `<button data-save="${slot}">Kaydet</button>`}<button data-load="${slot}" ${meta ? "" : "disabled"}>Yükle</button></div>`;
+    };
+    el.innerHTML = `<div class="sheet card"><h2>Kayıtlar</h2><p>Oyun her saat başı kendiliğinden kaydedilir. Kayıtlar yalnız bu tarayıcıda durur.</p>
+      ${row("auto", "Otomatik")}${row("1", "1. kayıt")}${row("2", "2. kayıt")}${row("3", "3. kayıt")}
+      <div class="menu"><button class="primary" data-a="pause">Geri</button></div></div>`;
+  } else {
+    const p = w.player,
+      m0 = minuteOf(w);
+    const goals = OBJECTIVES.map(([, done, text, group], i) => `${i === 0 || OBJECTIVES[i - 1][3] !== group ? `<h3>${group}</h3>` : ""}<div class="check ${done(w) ? "done" : ""}"><i></i><span>${esc(text(w))}</span></div>`).join("");
+    const left = p.rent.due - m0;
+    const purse = `<h3>Geçim</h3><div class="times"><span>Cüzdan ${tl(p.money)}</span><span>Banka ${tl(p.fin.bank)}</span><span>Net varlık ${tl(netWorth(w))}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${p.done.errand ?? 0}</span><span>${p.rent.owed ? `Kira borcu ${tl(p.rent.owed)}` : `Kira gününe ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat`}</span></div>`;
+    const people = w.npcs
+      .filter((n) => p.met[n.id])
+      .sort((a, b) => (b.rel.player ?? 0) - (a.rel.player ?? 0))
+      .map((n) => `<div class="item"><b>${esc(n.title)}</b><em>${relLabel(n.rel.player ?? 0)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında</span>${BIO[n.id].slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}</div>`)
+      .join("");
+    const log = [...w.feed].reverse().slice(0, 14).map((f) => `<div class="item"><span>${clockText(f.m)} · ${dateText(f.m, false)}</span><q>${esc(f.text)}</q></div>`).join("");
+    const origin = ORIGINS.find((o) => o.id === p.bio.origin)!,
+      faith = FAITHS.find(([id]) => id === p.bio.faith)![1],
+      born = dateOf(m0).y - p.bio.age;
+    const self = `<p>${esc(origin.label)} · ${p.bio.age} yaşında (${born} doğumlu) · ${esc(faith)}</p>${STAT_KEYS.map((k) => `<div class="stat"><b>${STAT_LABELS[k][0]}</b><span class="bar"><i style="width:${Math.max(2, Math.round(p.stats[k]))}%"></i></span><em>${Math.round(p.stats[k])} · ${grade(p.stats[k])}</em><small>${STAT_LABELS[k][1]}</small></div>`).join("")}`;
+    const body = tab === "self" ? self : tab === "people" ? `<div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına gidip E'ye bas.</p>"}</div>` : tab === "log" ? `<div class="list">${log}</div>` : `${goals}${purse}<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
+    el.innerHTML = `<div class="sheet card"><h2>Defter</h2><p>${esc(p.name)} · Martı Apartmanı · ${Object.keys(p.met).length}/30 komşu</p>
+      <div class="tabs">${[["goals", "Hedefler"], ["self", "Karakter"], ["people", "Tanıdıklar"], ["log", "Mahalle"]].map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? "on" : ""}">${label}</button>`).join("")}</div>
+      ${body}<div class="menu"><button class="primary" data-a="close">Kapat</button><button data-svc="go:canta">Üstündekiler (C)</button><button data-svc="go:hayat">Hayat (H)</button></div></div>`;
+  }
+  el.querySelector<HTMLButtonElement>("button.primary")?.focus();
+}
+
+$("menu-button").onclick = () => {
+  if (mode === "play" && !panel && !world?.convo) openPanel("pause");
+};
+$("panel").addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
+  if (!b || !world) return;
+  const a = b.dataset.a;
+  if (a === "close") closePanel();
+  else if (a === "quit") toTitle();
+  else if (a) openPanel(a);
+  else if (b.dataset.svc) {
+    const id = b.dataset.svc,
+      box = document.getElementById("svc-amount") as HTMLInputElement | null,
+      money = world.player.money;
+    svc.amount = box?.value ?? "";
+    if (id.startsWith("go:")) openService(id.slice(3));
+    else {
+      const said = serviceAct(world, svc.id, id, parseAmount(svc.amount));
+      const now = performance.now(),
+        diff = world.player.money - money;
+      if (diff) floats.push({ text: `${diff > 0 ? "+" : "−"}${tl(Math.abs(diff))}`, x: world.player.x, y: world.player.y, born: now, col: diff > 0 ? "#9be7a8" : "#ffd27a" });
+      openService(svc.id, said);
+    }
+  } else if (b.dataset.tab) openPanel("journal", b.dataset.tab);
+  else if (b.dataset.save) {
+    writeSlot(store, b.dataset.save, world, minuteOf(world), Date.now());
+    openPanel("saves");
+  } else if (b.dataset.load) load(b.dataset.load);
+});
+
+function autosave(w: World): void {
+  const hour = Math.floor(minuteOf(w) / 60);
+  if (hour === lastAutosaveHour || w.convo) return;
+  if (lastAutosaveHour !== -1) writeSlot(store, "auto", w, minuteOf(w), Date.now());
+  lastAutosaveHour = hour;
+}
+
+function load(slot: string): boolean {
+  try {
+    const w = readSlot(store, slot);
+    if (!w) return false;
+    begin(w);
+    return true;
+  } catch (err) {
+    $("boot").textContent = err instanceof Error ? err.message : "Kayıt açılamadı.";
+    return false;
+  }
+}
+
+// ---- title and character creation ----------------------------------------------------------
+function begin(w: World): void {
+  world = w;
+  mode = "play";
+  paused = false;
+  panel = null;
+  prev.clear();
+  auto = null;
+  keys.clear();
+  acc = 0;
+  lastArea = "";
+  lastAutosaveHour = -1;
+  toastTick = w.toast ? w.toast.tick : -1;
+  view.x = w.player.x;
+  view.y = w.player.y;
+  $("title").hidden = true;
+  $("panel").hidden = true;
+  $("hud").hidden = false;
+}
+
+function toTitle(): void {
+  if (world) writeSlot(store, "auto", world, minuteOf(world), Date.now());
+  mode = "title";
+  world = null;
+  paused = false;
+  panel = null;
+  $("panel").hidden = true;
+  $("hud").hidden = true;
+  $("talk").hidden = true;
+  $("sleep").hidden = true;
+  $("title").hidden = false;
+  $("creator").hidden = true;
+  $("menu").hidden = false;
+  refreshContinue();
+}
+
+function refreshContinue(): void {
+  $<HTMLButtonElement>("continue").disabled = listSlots(store).length === 0;
+}
+
+const STYLE_NAMES: [number, string][] = [[0, "Kısa"], [1, "Yana taralı"], [5, "Kıvırcık"], [2, "Uzun"], [8, "At kuyruğu"], [3, "Topuz"], [9, "Bere"]];
+function creator(): void {
+  const palettes: Record<string, string[]> = { skin: SKIN, hair: HAIR, top: TOPS, bottom: BOTTOMS };
+  document.querySelectorAll<HTMLElement>(".swatches").forEach((row) => {
+    const k = row.dataset.k as keyof Look;
+    row.innerHTML = k === "style"
+      ? STYLE_NAMES.map(([v, label]) => `<button type="button" data-v="${v}" class="${look.style === v ? "on" : ""}">${label}</button>`).join("")
+      : palettes[k].map((col, v) => `<button type="button" data-v="${v}" style="background:${col}" class="${look[k] === v ? "on" : ""}" aria-label="${k} ${v + 1}"></button>`).join("");
+    row.onclick = (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
+      if (!b) return;
+      look = { ...look, [k]: Number(b.dataset.v) };
+      creator();
+    };
+  });
+  const originSel = $<HTMLSelectElement>("origin"),
+    faithSel = $<HTMLSelectElement>("faith");
+  if (!originSel.options.length) {
+    originSel.innerHTML = `<option value="">Rastgele · kader ne verirse</option>${ORIGINS.map((o) => `<option value="${o.id}">${esc(o.label)} · ${tl(o.money)}</option>`).join("")}`;
+    faithSel.innerHTML = FAITHS.map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("");
+    originSel.onchange = () => creator();
+  }
+  $("origin-text").textContent = ORIGINS.find((o) => o.id === originSel.value)?.text ?? "Geçmişini, yaşını ve cebindeki parayı kader belirler. Her yeni hayat başka başlar.";
+  const c = $<HTMLCanvasElement>("preview").getContext("2d")!;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, 220, 300);
+  const g = c.createLinearGradient(0, 0, 0, 300);
+  g.addColorStop(0, "#24375a");
+  g.addColorStop(1, "#16223a");
+  c.fillStyle = g;
+  c.fillRect(0, 0, 220, 300);
+  c.translate(110, 262);
+  c.scale(5, 5);
+  drawPerson(c, 0, 0, { look, fx: 1, fy: 0.5, moving: false, act: "idle", t: 0, phase: 0, sit: false });
+}
+
+$("new").onclick = () => {
+  $("menu").hidden = true;
+  $("creator").hidden = false;
+  creator();
+  $<HTMLInputElement>("name").focus();
+};
+$("creator-back").onclick = () => {
+  $("creator").hidden = true;
+  $("menu").hidden = false;
+};
+$("continue").onclick = () => {
+  const newest = listSlots(store).sort((a, b) => b.savedAt - a.savedAt)[0];
+  if (newest) load(newest.slot);
+};
+$<HTMLFormElement>("creator").onsubmit = (e) => {
+  e.preventDefault();
+  const name = $<HTMLInputElement>("name").value.trim();
+  if (!/^[\p{L}\p{N} '-]{2,16}$/u.test(name)) {
+    $("creator-error").textContent = "Adın 2–16 harf ya da rakam olmalı.";
+    return;
+  }
+  $("creator-error").textContent = "";
+  const age = Number($<HTMLInputElement>("age").value);
+  begin(createWorld((Date.now() % 2147483000) + 1, name, look, true, {
+    origin: $<HTMLSelectElement>("origin").value || undefined,
+    faith: $<HTMLSelectElement>("faith").value,
+    age: age >= 18 && age <= 70 ? age : undefined,
+  }));
+  openPanel("intro");
+};
+
+// ---- input ---------------------------------------------------------------------------------
+document.addEventListener("keydown", (e) => {
+  if ((e.target as HTMLElement).matches?.("input")) return;
+  if (mode !== "play" || !world) return;
+  const w = world;
+  if (e.code === "Escape") {
+    e.preventDefault();
+    if (w.convo) talkEnd(w);
+    else if (panel) closePanel();
+    else openPanel("pause");
+    return;
+  }
+  if (panel) {
+    if (panel !== "svc" && (e.code === "KeyJ" || e.code === "Tab")) {
+      e.preventDefault();
+      closePanel();
+    }
+    return;
+  }
+  if (w.convo) {
+    const n = Number(e.key);
+    if (n >= 1 && n <= w.convo.opts.length) choose(w, w.convo.opts[n - 1].id);
+    e.preventDefault();
+    return;
+  }
+  if (e.repeat) return;
+  if (e.code === "KeyE" || e.code === "Enter") {
+    e.preventDefault();
+    const t = findTarget(w);
+    if (t?.kind === "svc") openService(t.id);
+    else interact(w);
+    return;
+  }
+  if (e.code === "KeyJ" || e.code === "Tab") {
+    e.preventDefault();
+    openPanel("journal");
+    return;
+  }
+  if (e.code === "KeyC" || e.code === "KeyH") {
+    e.preventDefault();
+    openService(e.code === "KeyC" ? "canta" : "hayat");
+    return;
+  }
+  keys.add(e.code);
+  if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
+});
+document.addEventListener("keyup", (e) => keys.delete(e.code));
+window.addEventListener("blur", () => keys.clear());
+document.addEventListener("visibilitychange", () => {
+  keys.clear();
+  last = performance.now();
+});
+window.addEventListener("resize", () => renderer.resize());
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  zoomUser = Math.max(0.7, Math.min(1.6, zoomUser * (e.deltaY > 0 ? 0.92 : 1.08)));
+}, { passive: false });
+canvas.addEventListener("click", (e) => {
+  if (mode !== "play" || !world || panel || world.convo) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1),
+    S = view.zoom * dpr,
+    r = canvas.getBoundingClientRect();
+  const X = ((e.clientX - r.left) * dpr - canvas.width / 2) / S + (view.x - view.y) * 32,
+    Y = ((e.clientY - r.top) * dpr - canvas.height / 2) / S + (view.x + view.y) * 16 - 26;
+  const tx = (X / 32 + Y / 16) / 2,
+    ty = (Y / 16 - X / 32) / 2;
+  if (isOpen(Math.floor(tx), Math.floor(ty))) auto = [tx, ty];
+});
+
+// ---- film grain: one small tile of noise, made here so that no image file is shipped -----------
+{
+  const g = document.createElement("canvas");
+  g.width = g.height = 192;
+  const gc = g.getContext("2d")!,
+    img = gc.createImageData(192, 192);
+  let seed = 20170418;
+  for (let i = 0; i < img.data.length; i += 4) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const v = 96 + ((seed >>> 24) % 64);
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  gc.putImageData(img, 0, 0);
+  $("grain").style.backgroundImage = `url(${g.toDataURL()})`;
+}
+
+// ---- boot ----------------------------------------------------------------------------------
+renderer.resize();
+$<HTMLButtonElement>("new").disabled = false;
+refreshContinue();
+$("boot").textContent = "";
 requestAnimationFrame(frame);
-setInterval(() => {
-  if (view && !paused && !hidden && liveJournal) void save("auto", true);
-}, 60000);
-const query = new URLSearchParams(location.search);
-if (query.get("qa") === "1") {
+
+if (qa) {
   Object.assign(window, {
-    __socialEngine: {
-      state: () => snapshot(),
-      projection: () => view,
-      command: act,
-      metrics: () => ({
-        ...perf,
-        renderer: renderer?.metrics(),
-        heap: (performance as Performance & { memory?: unknown }).memory,
-      }),
-      save,
-      load: loadSlot,
-      journalStatus: () => liveJournal?.status() ?? null,
-      flushJournal: () => liveJournal?.checkpoint(),
-      pause: (v: boolean) => {
-        paused = v;
-        setPause();
+    __se: {
+      world: () => world,
+      mode: () => mode,
+      errors: () => errors,
+      target: () => (world ? findTarget(world) : null),
+      venue: () => (world ? (venueAt(world.player.x, world.player.y)?.id ?? null) : null),
+      goto: (x: number, y: number) => {
+        auto = [x, y];
       },
-      step: (count: number) => worker?.postMessage({ v: 1, type: "STEP", count }),
-      slots: () => db.list(),
-      export: (id: string) => db.export(id),
-      import: async (id: string, text: string) => {
-        if (id === "auto") await stopJournal();
-        return db.import(id, text);
+      arrived: () => auto === null,
+      speed: (v: number) => {
+        speed = Math.max(0.25, Math.min(16, v));
       },
-    },
-    __controlsTest: {
-      getYaw: () => view?.vehicles.find((v) => v.id === view?.player.vehicleId)?.heading ?? 0,
-      getSpeed: () => view?.vehicles.find((v) => v.id === view?.player.vehicleId)?.speed ?? 0,
-      setKeys: (codes: string[]) => {
-        keyState = new Set(codes);
-        motion();
+      minute: () => (world ? minuteOf(world) : 0),
+      attractTo: (tod: number) => {
+        while (todOf(minuteOf(attract)) !== tod) step(attract);
       },
+      skipTo: (tod: number) => {
+        if (world) while (todOf(minuteOf(world)) !== tod) step(world);
+      },
+      look: (x: number, y: number, z = 1) => {
+        mode = "title";
+        $("title").hidden = true;
+        cam = [x, y, z];
+      },
+      rain: (on: boolean) => {
+        const w = current();
+        w.weather = on ? { kind: "rain", from: 0, to: 1e9 } : { kind: "clear", from: 0, to: 0 };
+      },
+      renderer: () => (renderer3d ? "3d" : "2d"),
+      colours: () => renderer3d?.colours() ?? 0,
+      break3d: () => renderer3d?.fail(),
+      perf: () => {
+        const sorted = [...drawMs].sort((a, b) => a - b);
+        return { frames: sorted.length, median: sorted[Math.floor(sorted.length / 2)] ?? 0, p95: sorted[Math.floor(sorted.length * 0.95)] ?? 0 };
+      },
+      hm,
     },
   });
 }

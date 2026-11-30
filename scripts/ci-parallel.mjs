@@ -16,8 +16,6 @@ const costs = {
   "boardworld-underworld.test.mjs": 120,
   "boardworld-lw2-simulation.test.mjs": 50,
   "duel-stress.test.mjs": 70,
-  "social-engine-life.test.mjs": 90,
-  "social-engine-persistence.test.mjs": 60,
 };
 export function workloads(files, { scope, full = true, routes = [] } = {}) {
   assert.ok(["general", "boardworld", "isolated"].includes(scope), "Unknown test scope");
