@@ -388,17 +388,323 @@ export function drawCat(c: Ctx, X: number, Y: number, coat: number, fx: number, 
 }
 
 /** A small head-and-shoulders portrait for the conversation panel. */
+/** A painted head-and-shoulders portrait for the conversation panel: the same person as in the street, seen close. */
 export function drawPortrait(c: Ctx, look: Look, size: number): void {
+  const L = look,
+    skin = SKIN[L.skin],
+    hair = HAIR[L.hair],
+    top = L.extra & 64 ? COATS[L.top % COATS.length] : TOPS[L.top],
+    old = L.hair >= 5,
+    k = size / 100;
   c.save();
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  const g = c.createLinearGradient(0, 0, 0, size);
-  g.addColorStop(0, "#2b4067");
-  g.addColorStop(1, "#16223a");
-  c.fillStyle = g;
-  c.fillRect(0, 0, size, size);
-  const k = (size / 144) * 6.6;
-  c.translate(size / 2 - 2 * k, size * 0.1 + 51 * k);
-  c.scale(k, k);
-  drawPerson(c, 0, 0, { look, fx: 1, fy: 0.4, moving: false, act: "idle", t: 0, phase: 0, sit: false });
+  c.setTransform(k, 0, 0, k, 0, 0);
+  c.lineJoin = c.lineCap = "round";
+  // a wall behind them, lit from the upper left
+  const bg = c.createRadialGradient(32, 26, 4, 50, 50, 78);
+  bg.addColorStop(0, "#4f6a8c");
+  bg.addColorStop(0.55, "#2b3f5e");
+  bg.addColorStop(1, "#121b2d");
+  c.fillStyle = bg;
+  c.fillRect(0, 0, 100, 100);
+  // close in: the head fills the frame
+  c.translate(50, 62);
+  c.scale(1.15, 1.15);
+  c.translate(-50, -57);
+  const fill = (col: string | CanvasGradient, path: () => void): void => {
+    c.beginPath();
+    path();
+    c.fillStyle = col;
+    c.fill();
+  };
+  const stroke = (col: string, w: number, path: () => void): void => {
+    c.beginPath();
+    path();
+    c.strokeStyle = col;
+    c.lineWidth = w;
+    c.stroke();
+  };
+  const scarf = TOPS[(L.top + 5) % TOPS.length];
+  // long hair and a headscarf fall behind the shoulders
+  if (L.style === 1 || L.style === 3) fill(shade(hair, -0.18), () => c.roundRect(24, 30, 52, 52, 16));
+  if (L.style === 6) fill(shade(scarf, -0.2), () => c.roundRect(20, 24, 60, 66, 22));
+  // shoulders and chest
+  const cloth = c.createLinearGradient(0, 70, 0, 100);
+  cloth.addColorStop(0, shade(top, 0.08));
+  cloth.addColorStop(1, shade(top, -0.28));
+  fill(cloth, () => {
+    c.moveTo(4, 100);
+    c.bezierCurveTo(6, 82, 22, 76, 38, 73);
+    c.lineTo(62, 73);
+    c.bezierCurveTo(78, 76, 94, 82, 96, 100);
+    c.closePath();
+  });
+  // the far shoulder is in shadow
+  fill("rgba(8,12,24,0.22)", () => {
+    c.moveTo(62, 73);
+    c.bezierCurveTo(78, 76, 94, 82, 96, 100);
+    c.lineTo(70, 100);
+    c.closePath();
+  });
+  if (L.extra & 64) {
+    // an open jacket over a shirt, lapels
+    fill(shade(TOPS[L.top], 0.5), () => {
+      c.moveTo(40, 74);
+      c.lineTo(50, 100);
+      c.lineTo(60, 74);
+      c.closePath();
+    });
+    for (const sgn of [-1, 1]) fill(shade(top, -0.14), () => {
+      c.moveTo(50 + sgn * 10, 73);
+      c.lineTo(50 + sgn * 3, 100);
+      c.lineTo(50 + sgn * 15, 100);
+      c.lineTo(50 + sgn * 17, 80);
+      c.closePath();
+    });
+  } else {
+    // a collar or a neckline
+    stroke(shade(top, -0.4), 1.4, () => {
+      c.moveTo(39, 74);
+      c.quadraticCurveTo(50, 84, 61, 74);
+    });
+  }
+  if (L.extra & 8) {
+    // an apron: a bib on two straps
+    for (const sgn of [-1, 1]) stroke("#e4dfd2", 2.2, () => {
+      c.moveTo(50 + sgn * 9, 86);
+      c.lineTo(50 + sgn * 12, 74);
+    });
+    fill("#f3efe4", () => {
+      c.moveTo(39, 85);
+      c.lineTo(61, 85);
+      c.lineTo(66, 104);
+      c.lineTo(34, 104);
+      c.closePath();
+    });
+  }
+  if (L.extra & 128) {
+    // a uniform: epaulettes and a badge
+    for (const sgn of [-1, 1]) fill("#141d2c", () => c.roundRect(50 + sgn * 30 - 7, 78, 14, 4, 2));
+    fill("#e6c24a", () => c.ellipse(64, 90, 3, 3.6, 0, 0, Math.PI * 2));
+  }
+  // neck, with the shadow of the jaw on it
+  fill(shade(skin, -0.16), () => c.roundRect(42, 60, 16, 18, 5));
+  fill("rgba(40,20,20,0.25)", () => c.ellipse(50, 64, 9, 4.5, 0, 0, Math.PI * 2));
+  if (L.style === 6) fill(scarf, () => c.roundRect(36, 62, 28, 16, 7));
+  // ears
+  if (L.style !== 6) for (const sgn of [-1, 1]) {
+    fill(shade(skin, -0.08), () => c.ellipse(50 + sgn * 21.5, 49, 3.6, 5.6, 0, 0, Math.PI * 2));
+    stroke(shade(skin, -0.3), 0.7, () => c.ellipse(50 + sgn * 21.8, 49, 1.6, 3, 0, 0, Math.PI * 2));
+  }
+  // the head: a soft oval, narrower at the chin, modelled by light from the upper left
+  const face = c.createRadialGradient(42, 36, 3, 50, 48, 32);
+  face.addColorStop(0, shade(skin, 0.14));
+  face.addColorStop(0.6, skin);
+  face.addColorStop(1, shade(skin, -0.2));
+  const head = (): void => {
+    c.moveTo(29, 44);
+    c.bezierCurveTo(28, 22, 72, 22, 71, 44);
+    c.bezierCurveTo(71, 58, 63, 71, 50, 72);
+    c.bezierCurveTo(37, 71, 29, 58, 29, 44);
+    c.closePath();
+  };
+  fill(face, head);
+  // cheeks
+  for (const sgn of [-1, 1]) fill("rgba(214,96,84,0.16)", () => c.ellipse(50 + sgn * 12.5, 55, 5.5, 3.6, 0, 0, Math.PI * 2));
+  // stubble or a beard
+  if (L.extra & 2) {
+    fill(shade(hair, 0.02), () => {
+      c.moveTo(30, 50);
+      c.bezierCurveTo(32, 66, 40, 74, 50, 75);
+      c.bezierCurveTo(60, 74, 68, 66, 70, 50);
+      c.bezierCurveTo(66, 58, 58, 58, 50, 58);
+      c.bezierCurveTo(42, 58, 34, 58, 30, 50);
+      c.closePath();
+    });
+  }
+  // eyes: white, iris, pupil, a light in each, a lid above
+  for (const sgn of [-1, 1]) {
+    const ex = 50 + sgn * 9.4;
+    fill("#f7f3ea", () => c.ellipse(ex, 46.5, 4.6, 3.1, 0, 0, Math.PI * 2));
+    fill(L.hair === 4 ? "#5b7c8f" : "#4a3222", () => c.ellipse(ex + 0.5, 46.7, 2.5, 2.6, 0, 0, Math.PI * 2));
+    fill("#120d0c", () => c.ellipse(ex + 0.5, 46.7, 1.2, 1.25, 0, 0, Math.PI * 2));
+    fill("#ffffff", () => c.ellipse(ex - 0.4, 45.7, 0.75, 0.75, 0, 0, Math.PI * 2));
+    stroke(shade(skin, -0.55), 1.1, () => {
+      c.moveTo(ex - 5, 46);
+      c.quadraticCurveTo(ex, 42.2, ex + 5, 46);
+    });
+    stroke(shade(skin, -0.22), 0.6, () => {
+      c.moveTo(ex - 4, 49.6);
+      c.quadraticCurveTo(ex, 50.8, ex + 4, 49.6);
+    });
+    // brows: heavier and darker on the young, sparse and pale on the old
+    stroke(old ? shade(hair, -0.1) : shade(hair, -0.1), old ? 1.5 : 2.1, () => {
+      c.moveTo(ex - 5.4 * sgn - sgn * 0.4, 40.2 + (sgn > 0 ? 0 : 0));
+      c.quadraticCurveTo(ex, 37.6, ex + 5.2 * sgn, 40.6);
+    });
+  }
+  // nose: a shadow down one side and under the tip
+  stroke(shade(skin, -0.3), 1.1, () => {
+    c.moveTo(51.5, 45);
+    c.quadraticCurveTo(54.5, 53, 53, 56);
+    c.quadraticCurveTo(50.5, 58, 47.5, 56.5);
+  });
+  fill("rgba(255,255,255,0.22)", () => c.ellipse(49.3, 52, 1.2, 3.4, 0.1, 0, Math.PI * 2));
+  // mouth
+  stroke(shade(skin, -0.58), 1.2, () => {
+    c.moveTo(43.5, 62.6);
+    c.quadraticCurveTo(50, 65.6, 56.5, 62.4);
+  });
+  if (!(L.extra & 2)) fill("rgba(190,84,84,0.3)", () => c.ellipse(50, 64.9, 4.6, 1.5, 0, 0, Math.PI * 2));
+  if (L.extra & 1) fill(shade(hair, -0.04), () => {
+    c.moveTo(40, 61.4);
+    c.bezierCurveTo(44, 56.4, 56, 56.4, 60, 61.4);
+    c.bezierCurveTo(56, 60.6, 52, 60, 50, 60.6);
+    c.bezierCurveTo(48, 60, 44, 60.6, 40, 61.4);
+    c.closePath();
+  });
+  // the years: lines at the eyes and the mouth
+  if (old) {
+    for (const sgn of [-1, 1]) {
+      stroke(shade(skin, -0.28), 0.6, () => {
+        c.moveTo(50 + sgn * 15.4, 45);
+        c.lineTo(50 + sgn * 18, 43.4);
+        c.moveTo(50 + sgn * 15.6, 47.4);
+        c.lineTo(50 + sgn * 18.4, 47.8);
+        c.moveTo(50 + sgn * 6.8, 57.5);
+        c.quadraticCurveTo(50 + sgn * 9.6, 61, 50 + sgn * 8.6, 65);
+      });
+    }
+    stroke(shade(skin, -0.2), 0.6, () => {
+      c.moveTo(42, 33.5);
+      c.quadraticCurveTo(50, 32.3, 58, 33.5);
+    });
+  }
+  // hair and whatever is worn on the head
+  const hi = "rgba(255,255,255,0.16)";
+  const crown = (col: string, lift: number, brow: number): void =>
+    fill(col, () => {
+      c.moveTo(27.5, 44);
+      c.bezierCurveTo(24, 14 - lift, 76, 14 - lift, 72.5, 44);
+      c.bezierCurveTo(70, 34, 64, brow, 50, brow);
+      c.bezierCurveTo(36, brow, 30, 34, 27.5, 44);
+      c.closePath();
+    });
+  switch (L.style) {
+    case 0:
+    case 2:
+    case 8:
+      crown(hair, 0, 29);
+      break;
+    case 1:
+      crown(hair, 1, 28);
+      for (const sgn of [-1, 1]) fill(hair, () => c.roundRect(50 + sgn * 24 - 5, 36, 10, 34, 5));
+      break;
+    case 3:
+      crown(hair, 0, 29);
+      fill(hair, () => c.ellipse(50, 15, 9, 8, 0, 0, Math.PI * 2));
+      break;
+    case 4:
+      // bald on top: hair only at the sides
+      for (const sgn of [-1, 1]) fill(hair, () => c.ellipse(50 + sgn * 20.5, 40, 3.6, 8, sgn * 0.15, 0, Math.PI * 2));
+      fill("rgba(255,255,255,0.2)", () => c.ellipse(44, 29, 7, 3.4, -0.3, 0, Math.PI * 2));
+      break;
+    case 5:
+      crown(hair, 0, 30);
+      for (const [dx, dy, r] of [[-19, -22, 8], [-9, -29, 9], [3, -31, 9], [14, -27, 8.5], [21, -18, 7], [-22, -12, 6.5]]) fill(hair, () => c.ellipse(50 + dx, 48 + dy, r, r, 0, 0, Math.PI * 2));
+      break;
+    case 6:
+      // a headscarf: over the crown, close round the face, knotted under the chin
+      fill(scarf, () => {
+        c.moveTo(25, 50);
+        c.bezierCurveTo(20, 10, 80, 10, 75, 50);
+        c.bezierCurveTo(75, 62, 66, 74, 50, 76);
+        c.bezierCurveTo(60, 70, 68, 58, 67, 44);
+        c.bezierCurveTo(66, 30, 34, 30, 33, 44);
+        c.bezierCurveTo(32, 58, 40, 70, 50, 76);
+        c.bezierCurveTo(34, 74, 25, 62, 25, 50);
+        c.closePath();
+      });
+      stroke(shade(scarf, -0.3), 0.8, () => {
+        c.moveTo(31, 30);
+        c.quadraticCurveTo(50, 18, 69, 30);
+      });
+      break;
+    case 7:
+      crown(hair, -2, 30);
+      // a flat cap, peak forward
+      fill("#55534f", () => {
+        c.moveTo(26, 34);
+        c.bezierCurveTo(26, 12, 74, 12, 74, 34);
+        c.quadraticCurveTo(50, 27, 26, 34);
+        c.closePath();
+      });
+      fill("#3f3d3a", () => {
+        c.moveTo(28, 33.5);
+        c.quadraticCurveTo(50, 26.5, 72, 33.5);
+        c.quadraticCurveTo(50, 37, 28, 33.5);
+        c.closePath();
+      });
+      break;
+    case 9:
+      // a knitted cap pulled down to the brows
+      fill(TOPS[(L.top + 3) % TOPS.length], () => {
+        c.moveTo(27, 38);
+        c.bezierCurveTo(24, 10, 76, 10, 73, 38);
+        c.quadraticCurveTo(50, 31, 27, 38);
+        c.closePath();
+      });
+      stroke(shade(TOPS[(L.top + 3) % TOPS.length], -0.3), 2.4, () => {
+        c.moveTo(27.5, 37);
+        c.quadraticCurveTo(50, 30, 72.5, 37);
+      });
+      break;
+  }
+  if (L.style !== 4 && L.style !== 6 && L.style !== 9 && L.style !== 7)
+    stroke(hi, 2.2, () => {
+      c.moveTo(35, 31);
+      c.quadraticCurveTo(42, 24.5, 53, 24);
+    });
+  if (L.extra & 128) {
+    // a police cap: band, peak, badge
+    fill("#22324a", () => {
+      c.moveTo(25, 33);
+      c.bezierCurveTo(23, 10, 77, 10, 75, 33);
+      c.quadraticCurveTo(50, 27, 25, 33);
+      c.closePath();
+    });
+    fill("#141d2c", () => {
+      c.moveTo(27, 33);
+      c.quadraticCurveTo(50, 26, 73, 33);
+      c.quadraticCurveTo(50, 39, 27, 33);
+      c.closePath();
+    });
+    fill("#e6c24a", () => c.ellipse(50, 21.5, 3.4, 3.8, 0, 0, Math.PI * 2));
+  }
+  if (L.extra & 4) {
+    // round wire-rimmed glasses, a glint on each lens
+    for (const sgn of [-1, 1]) {
+      fill("rgba(214,234,240,0.2)", () => c.ellipse(50 + sgn * 9.4, 46.6, 6.6, 5.8, 0, 0, Math.PI * 2));
+      stroke("#3a2e28", 1, () => c.ellipse(50 + sgn * 9.4, 46.6, 6.6, 5.8, 0, 0, Math.PI * 2));
+      stroke("rgba(255,255,255,0.55)", 0.8, () => {
+        c.moveTo(50 + sgn * 9.4 - 4, 43.6);
+        c.lineTo(50 + sgn * 9.4 - 1.6, 42.4);
+      });
+    }
+    stroke("#3a2e28", 1, () => {
+      c.moveTo(47.2, 46);
+      c.quadraticCurveTo(50, 44.6, 52.8, 46);
+    });
+  }
+  // light catches the edge of the head and shoulder on the lit side
+  stroke("rgba(255,244,214,0.3)", 1.2, () => {
+    c.moveTo(29.5, 50);
+    c.bezierCurveTo(27.5, 36, 33, 26, 42, 23);
+  });
+  // and the frame darkens towards its corners
+  const vg = c.createRadialGradient(50, 46, 30, 50, 50, 74);
+  vg.addColorStop(0, "rgba(0,0,0,0)");
+  vg.addColorStop(1, "rgba(4,8,18,0.5)");
+  c.fillStyle = vg;
+  c.fillRect(-20, -20, 140, 140);
   c.restore();
 }

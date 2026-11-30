@@ -16,7 +16,8 @@ import { listSlots, readSlot, writeSlot, type Storage } from "../sim/save.ts";
 import { BIO } from "../world/lines.ts";
 import { createRenderer, type View } from "../render/renderer.ts";
 import { heatStars, heatWord } from "../sim/crime.ts";
-import { createRenderer3d } from "../render3d/renderer3d.ts";
+import { TRAM_FARE } from "../sim/tram.ts";
+import { createRenderer3d, showSeason } from "../render3d/renderer3d.ts";
 import { drawPerson, drawPortrait } from "../render/people.ts";
 import { HAIR, SKIN, TOPS, BOTTOMS, PAL } from "../render/palette.ts";
 import { STYLES } from "../render/buildings.ts";
@@ -495,6 +496,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
       <h3>Karanlık işler</h3><p><b>F</b> tuşu kimse bakmıyorken yapılanları açar: yankesicilik, tezgâhtan aşırma, kavga, gasp, haraç, mal satmak, gece dükkân soymak. Her biri iz bırakır. Tanık varsa aranırsın; yakalanırsan nezaret, duruşma ve belki hapis seni bekler. Sahaf Pasajı'ndaki avukat dosyana bakar.</p>
       <h3>Karakter</h3><p>İtibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık ve güç yaptıklarınla değişir; Defter'in <b>Karakter</b> sekmesinde görürsün. İtibarlıya daha çok para verilir, sosyal olan daha çabuk sevilir, morali bozuk olan çabuk yorulur.</p>
+      <h3>Tramvay</h3><p>Çarşı Sokağı boyunca beş durak var: Martı, İskele Meydanı, Kanal, Değirmenaltı, Cami. Durak levhasının yanında <b>E</b> ile bin, ineceğin durağı seç. Bilet ${tl(TRAM_FARE)}; gece yarısından sabah altıya kadar sefer yok.</p>
       <h3>Vapur</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>
       <div class="menu"><button class="primary" data-a="${world && Object.keys(world.player.done).length === 0 && world.tick < 400 ? "close" : "pause"}">Geri</button></div></div>`;
   } else if (name === "saves") {
@@ -552,7 +554,13 @@ $("panel").addEventListener("click", (e) => {
       const now = performance.now(),
         diff = world.player.money - money;
       if (diff) floats.push({ text: `${diff > 0 ? "+" : "−"}${tl(Math.abs(diff))}`, x: world.player.x, y: world.player.y, born: now, col: diff > 0 ? "#9be7a8" : "#ffd27a" });
-      openService(svc.id, said);
+      // a tram ride ends in the street, not at a counter: close the panel and say where you got off
+      if (svc.id === "tramvay" && /indin/.test(said)) {
+        closePanel();
+        world.toast = { text: said, tick: world.tick };
+        view.x = world.player.x;
+        view.y = world.player.y;
+      } else openService(svc.id, said);
     }
   } else if (b.dataset.tab) openPanel("journal", b.dataset.tab);
   else if (b.dataset.save) {
@@ -796,7 +804,25 @@ if (qa) {
         speed = Math.max(0.25, Math.min(16, v));
       },
       minute: () => (world ? minuteOf(world) : 0),
-      attractTo: (tod: number) => {
+      /** Show the district as on a day of the year (month, day); 0 goes back to the game's own date. */
+    season: (mo: number, d = 15) => showSeason(mo, d),
+    /** Every resident's portrait on one sheet, as a data URL: for looking the cast over. */
+    portraits: () => {
+      const cv = document.createElement("canvas"),
+        cols = 9,
+        px = 144;
+      cv.width = cols * px;
+      cv.height = Math.ceil(PEOPLE.length / cols) * px;
+      const c2 = cv.getContext("2d")!,
+        one = document.createElement("canvas");
+      one.width = one.height = px;
+      PEOPLE.forEach((q, i) => {
+        drawPortrait(one.getContext("2d")!, q.look, px);
+        c2.drawImage(one, (i % cols) * px, Math.floor(i / cols) * px);
+      });
+      return cv.toDataURL("image/png");
+    },
+    attractTo: (tod: number) => {
         while (todOf(minuteOf(attract)) !== tod) step(attract);
       },
       skipTo: (tod: number) => {

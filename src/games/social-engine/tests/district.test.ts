@@ -12,6 +12,8 @@ import { findTarget } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { BUILDINGS, CANAL, H, ROUTES, SERVICES, STROLL, T, W, areaName, isGround, isOpen, tileAt } from "../world/map.ts";
 import { PEOPLE } from "../world/people.ts";
+import { TRAM_FARE, TRAM_STOPS, tramStopAt, tramWait } from "../sim/tram.ts";
+import { r2 } from "../core/money.ts";
 
 test("Değirmenaltı lies across a canal, joined to the square by two bridges and nothing else", () => {
   assert.equal(W, 84);
@@ -114,4 +116,40 @@ test("a save from before Değirmenaltı gains its four residents and keeps every
   // and the world goes on: the newcomers wake up and go about their day
   stepMany(back, DAY * TPM);
   assert.ok(back.npcs.filter((n) => ["kenan", "derya", "cemil", "yildiz"].includes(n.id)).every((n) => Number.isFinite(n.x) && Number.isFinite(n.y)));
+});
+
+test("the tram is a paid ride from stop to stop: every stop can be stood at, the fare is charged, the hours are kept", () => {
+  const stops = SERVICES.filter((s) => s.id === "tramvay");
+  assert.equal(stops.length, TRAM_STOPS.length);
+  for (let i = 0; i < TRAM_STOPS.length; i++) {
+    const [x, y] = tramWait(i);
+    assert.ok(isOpen(Math.floor(x), Math.floor(y)), `the pavement at the ${TRAM_STOPS[i].name} stop is clear`);
+    assert.ok(stops.some((s) => s.x === x && s.y === y), "and that is where the stop is offered");
+    assert.equal(tramStopAt(x), i);
+    assert.ok(findPath(20, 16, x, y).length > 0, "and it can be walked to from the square");
+  }
+  const w: World = createWorld(7);
+  const p = w.player;
+  [p.x, p.y] = tramWait(0);
+  p.money = 10;
+  const view = serviceView(w, "tramvay");
+  assert.match(view.title, /Martı/);
+  assert.equal(view.groups[0].actions.length, TRAM_STOPS.length - 1, "every stop but this one");
+  assert.match(serviceAct(w, "tramvay", "git0", 0), /Zaten/);
+  assert.match(serviceAct(w, "tramvay", "git9", 0), /durak yok/);
+  assert.match(serviceAct(w, "tramvay", "git4", 0), /Cami durağında indin/);
+  assert.equal(p.money, r2(10 - TRAM_FARE));
+  assert.deepEqual([p.x, p.y], tramWait(4));
+  assert.equal(areaName(p.x, p.y), areaName(tramWait(4)[0], tramWait(4)[1]));
+  // no money, no ride
+  p.money = 1;
+  assert.match(serviceAct(w, "tramvay", "git1", 0), /çıkışmıyor/);
+  assert.deepEqual([p.x, p.y], tramWait(4));
+  // and none after midnight: the game opens at seven, so run the clock round to one in the morning
+  p.money = 10;
+  stepMany(w, (DAY - todOf(minuteOf(w)) + hm(1)) * TPM);
+  assert.ok(todOf(minuteOf(w)) < hm(6));
+  const before = [p.x, p.y];
+  assert.match(serviceAct(w, "tramvay", "git1", 0), /çalışmıyor|hâlde değilsin|yapılacak/);
+  assert.deepEqual([p.x, p.y], before);
 });
