@@ -84,7 +84,19 @@ void main(){
         alb *= 1.0 + (0.5 - 0.5*bev)*0.05*fade*(1.0 - joint);
         // worn and stained here and there
         alb *= 0.93 + 0.1*vnoise(vPos.xz*0.8 + 5.0) + 0.04*vnoise(vPos.xz*4.0);
-        if (setts) rough = 0.88;
+        if (setts) {
+          rough = 0.88;
+          // an iron manhole cover every so often, and a drain grate by the kerb
+          vec2 mc = floor(vPos.xz/vec2(7.0, 3.0)), mo = vPos.xz - (mc + 0.5)*vec2(7.0, 3.0) - (vec2(hash(mc + 2.0), hash(mc + 5.0)) - 0.5)*vec2(4.0, 1.2);
+          float md = length(mo);
+          if (hash(mc + 9.0) > 0.45 && md < 0.3) {
+            float ring = smoothstep(0.02, 0.0, abs(md - 0.26)) + smoothstep(0.015, 0.0, abs(md - 0.12));
+            vec2 mg = fract(mo*14.0) - 0.5;
+            float stud = smoothstep(0.3, 0.2, length(mg))*step(md, 0.24);
+            alb = mix(alb, vec3(0.17,0.175,0.185)*(1.0 + 0.5*stud - 0.5*ring), smoothstep(0.3, 0.28, md)*fade + (1.0 - fade)*0.6*smoothstep(0.3, 0.28, md));
+            rough = 0.55;
+          }
+        }
       }
       float pool = smoothstep(0.3, 0.62, sin(vPos.x*1.3 + sin(vPos.z*0.7)*1.4)*sin(vPos.z*1.1 + sin(vPos.x*0.9)*1.4))*uWet;
       alb *= 1.0 - 0.28*uWet - 0.2*pool; rough = 1.0 - 0.6*uWet - 0.35*pool; puddle = pool;
@@ -141,6 +153,8 @@ void main(){
     float a = uLamp[i].w*2.3/(1.0 + r2*0.8) * smoothstep(81.0, 9.0, r2);
     a *= 0.35 + 0.65*max(dot(n, normalize(d)), 0.0);
     lit += alb*vec3(1.0,0.70,0.36)*a*(vMat > 5.5 ? 0.45 : 1.0)*(1.0 + (1.0-rough)*1.5);
+    // lamps stand doubled in the water, drawn out along the swell
+    if (vMat > 1.5 && vMat < 2.5) { vec3 hl = normalize(normalize(d) - uCamDir); lit += vec3(1.0,0.74,0.42)*pow(max(dot(n, hl), 0.0), 420.0)*uLamp[i].w*smoothstep(110.0, 12.0, r2)*0.55; }
   }
   lit += uSky*0.3*puddle;
   lit += em;

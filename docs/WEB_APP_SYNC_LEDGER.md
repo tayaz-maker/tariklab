@@ -1808,3 +1808,7 @@ Street lamps cast a soft halo and shop windows spill light on the pavement at ni
 ## 2026-11-30 — SOCIAL ENGINE: quality pass 2
 
 The ground is laid, not painted flat: flagstones on the square and quay, small setts on roads and alleys, planks with gaps on the pier, mown grass in the park (all procedural in the ground shader, anti-aliased by distance). Tree crowns are ragged faceted masses instead of heaps of smooth balls, with smoother leaf dappling. People standing about read a phone, put hands on hips or fold their arms, and the body turns slightly with each step.
+
+## 2026-11-30 — SOCIAL ENGINE: quality pass 3
+
+Midday light is warmer and stronger (sun, sky and ground bounce retuned). Iron manhole covers sit in the setts. At night the quay lamps are reflected in the water as broken streaks along the swell.
