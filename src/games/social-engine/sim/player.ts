@@ -6,7 +6,7 @@ import { bump } from "./stats.ts";
 import { earn } from "./finance.ts";
 import { wired } from "./vice.ts";
 import { loveAct, loveOptions } from "./life.ts";
-import { SERVICES, SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName } from "../world/map.ts";
+import { SERVICES, SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
 import * as L from "../world/lines.ts";
 import { isRaining, moving, say, visible } from "./npc.ts";
@@ -20,10 +20,19 @@ export const LANDLORD = "sukran";
 const LANDLORD_TITLE = "Şükran Hanım";
 const CATCH = ["Bir istavrit", "Bir çinekop", "Bir izmarit", "Bir kefal", "Bir istavrit"];
 
+/** The building the player's flat is in; other people's flats stay locked to them. */
+let own = "marti";
+export const homeId = (w: World): string => homeOfTier(w.player.home.tier);
+function locked(cx: number, cy: number, nx: number, ny: number): boolean {
+  if (roomAt(nx, ny) === roomAt(cx, cy)) return false;
+  const v = venueAt(nx + 0.5, ny + 0.5);
+  return !!v && isHome(v.id) && v.id !== own;
+}
 function canStand(x: number, y: number, cx: number, cy: number): boolean {
   const nx = Math.floor(x),
     ny = Math.floor(y);
   if (!isOpen(nx, ny)) return false;
+  if (locked(cx, cy, nx, ny)) return false;
   if ((nx !== cx || ny !== cy) && !canCross(cx, cy, nx, ny)) return false;
   for (const ox of [-R, R])
     for (const oy of [-R, R]) {
@@ -77,6 +86,13 @@ export function playerTick(w: World): void {
   const cx = Math.floor(p.x),
     cy = Math.floor(p.y);
   let moved = false;
+  own = homeId(w);
+  // a flat that is not yours: the door stays shut, and you are told why
+  const ax = Math.floor(p.x + Math.sign(mx) * 0.6),
+    ay = Math.floor(p.y + Math.sign(my) * 0.6);
+  for (const [tx, ty] of [[ax, cy], [cx, ay]])
+    if ((tx !== cx || ty !== cy) && isGround(tx, ty) && canCross(cx, cy, tx, ty) && locked(cx, cy, tx, ty) && (!w.toast || w.tick - w.toast.tick > 60))
+      w.toast = { text: `${venueAt(tx + 0.5, ty + 0.5)!.name}: kapı kilitli, burası senin evin değil.`, tick: w.tick };
   if (mx) {
     if (canStand(p.x + mx * speed, p.y, cx, cy)) {
       p.x += mx * speed;
@@ -112,7 +128,7 @@ export function playerMinute(w: World, m: number): void {
       bump(p, "saglik", 0.012);
     }
     if (m >= p.sleepUntil) {
-      w.toast = { text: p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun. Bu sefer ucuz atlattın." : "Sokağa geri döndün.", tick: w.tick };
+      w.toast = { text: p.held === "cezaevi" ? "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun. Bu sefer ucuz atlattın." : "Sokağa geri döndün.", tick: w.tick };
       p.sleepUntil = 0;
       p.held = null;
     }
@@ -203,7 +219,9 @@ export function findTarget(w: World): Target | null {
   for (const id in SPOTS) {
     const s = SPOTS[id];
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
-    if (s.t === "bed") offer({ kind: "bed", id, label: bedLabel(todOf(minuteOf(w))), x: s.x, y: s.y }, d, 1.7);
+    if (s.t === "bed") {
+      if (id === homeSpots(homeId(w)).bed) offer({ kind: "bed", id, label: bedLabel(todOf(minuteOf(w))), x: s.x, y: s.y }, d, 1.7);
+    }
     else if (SEATS.has(s.t) && !w.spots[id]) offer({ kind: "seat", id, label: "Otur", x: s.x, y: s.y }, d + 0.1, 1.2);
     else if (s.t === "fish" && !w.spots[id]) offer({ kind: "fish", id, label: p.fish >= BUCKET ? "Kova dolu · önce balıkları sat" : "Olta at", x: s.x, y: s.y }, d + 0.25, 1.1);
   }

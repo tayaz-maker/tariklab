@@ -6,7 +6,7 @@ import { hash, hashStr } from "../core/rng.ts";
 import type { Npc, World } from "../core/types.ts";
 import { TPM, hm, minuteOf, todOf } from "../core/time.ts";
 import { ferryAt } from "../sim/ferry.ts";
-import { BUILDINGS, SPOTS, VENUES, isOpenAt, isSheltered, venueAt } from "../world/map.ts";
+import { BUILDINGS, SPOTS, VENUES, homeOfTier, homeSpots, isOpenAt, isSheltered, venueAt } from "../world/map.ts";
 import { AMBIENT } from "../world/lines.ts";
 import { PAL, daylight } from "../render/palette.ts";
 import { HH, HW, rrect } from "../render/iso.ts";
@@ -15,7 +15,7 @@ import { FERRY } from "../render/props.ts";
 import { CRIES, type Frame, type View } from "../render/renderer.ts";
 import { Geo, PX_H } from "./geo.ts";
 import { createEngine, lookAt, mul, norm, ortho, cross, type Item, type Scene } from "./gl.ts";
-import { BZ, buildCity, type City } from "./city.ts";
+import { BZ, buildCity, groundH, type City } from "./city.ts";
 import { PERSON, cat, ferry, gull, person, pigeon, ring } from "./actors.ts";
 
 const SHOP_HOURS: Record<string, [number, number]> = {
@@ -223,16 +223,16 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
         talk = n ? w.convo?.npc === id || w.chats.some((ch) => ch.a === id || ch.b === id) : !!w.convo,
         umbrella = raining && !isSheltered(ix, iy) && !sit,
         moving = n ? n.pi < n.path.length && w.convo?.npc !== id : pl.moving,
-        bed = SPOTS["home.bed"],
+        bed = SPOTS[homeSpots(homeOfTier(pl.home.tier)).bed],
         [dx, dy] = lie ? [bed.x, bed.y] : [ix, iy];
-      person(g, dx, dy, lie ? 0.3 : 0, { look: n ? n.look : pl.look, fx: n ? n.fx : pl.fx, fy: n ? n.fy : pl.fy, moving, act, t, phase: (hashStr(id) % 997) / 997, sit, umbrella, talk, lie });
+      person(g, dx, dy, lie ? 0.3 : groundH(dx, dy), { look: n ? n.look : pl.look, fx: n ? n.fx : pl.fx, fy: n ? n.fy : pl.fy, moving, act, t, phase: (hashStr(id) % 997) / 997, sit, umbrella, talk, lie });
       heads[id] = [dx, dy, (sit ? 1.38 : 1.82) * PERSON];
     };
     for (const n of w.npcs) if (!n.hidden) one(n.id, n.x, n.y, n);
     if (f.showPlayer) one("player", w.player.x, w.player.y, null);
     for (const k of w.cats) {
       const [ix, iy] = f.at(k.id, k.x, k.y);
-      if (cutOf(ix, iy) > 0.5 && inView(ix, iy, 30)) cat(g, ix, iy, k.coat, k.fx, 0.35, k.act, k.pi < k.path.length, t);
+      if (cutOf(ix, iy) > 0.5 && inView(ix, iy, 30)) cat(g, ix, iy, groundH(ix, iy), k.coat, k.fx, 0.35, k.act, k.pi < k.path.length, t);
     }
     if (!raining && dark < 0.7)
       for (let i = 0; i < 6; i++) {
@@ -430,7 +430,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     };
     const ozan = w.npcs.find((n) => n.id === "ozan");
     if (ozan && ozan.act.type === "busk" && !ozan.hidden) notes(ozan.x, ozan.y, 1.3, ["♪", "♫"], dark > 0.4 ? "#ffe2a0" : "#f6efdc");
-    if (f.showPlayer && w.player.sleepUntil) notes(SPOTS["home.bed"].x, SPOTS["home.bed"].y, 0.7, ["z"], "#f6efdc");
+    if (f.showPlayer && w.player.sleepUntil) notes(SPOTS[homeSpots(homeOfTier(w.player.home.tier)).bed].x, SPOTS[homeSpots(homeOfTier(w.player.home.tier)).bed].y, 0.7, ["z"], "#f6efdc");
     c.setTransform(1, 0, 0, 1, 0, 0);
   }
 

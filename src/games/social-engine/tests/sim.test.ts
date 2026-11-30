@@ -7,7 +7,7 @@ import { DAY, DAY_NAMES, TPM, hm, minuteOf, todOf, dowOf, dayOf, dateOf, dateOfD
 import { q25, r2, tl } from "../core/money.ts";
 import { STOCKS, createMarket, marketMinute, priceOf } from "../sim/market.ts";
 import { bankOpen, earn, exchangeOpen, financeAct, financeView, instalmentOf, jewellerOpen, loanLeft, loanLimit, netWorth } from "../sim/finance.ts";
-import { BUILDINGS, SERVICES, SPOTS, STROLL, ROUTES, isOpen, venueAt, roomAt } from "../world/map.ts";
+import { BUILDINGS, SERVICES, SPOTS, STROLL, ROUTES, isOpen, venueAt, roomAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { STUFF, armed, bodyLine, bust, carriesIllegal, drunkWord, consume, withdrawal } from "../sim/vice.ts";
 import { ROULETTE, blackjack, gambleMinute, handValue, poker, pokerRank, racesOf, roulette } from "../sim/gamble.ts";
 import { NIGHTS, backDoorOpen, dealerIn, nightAct, nightView, tekelOpen } from "../sim/night.ts";
@@ -173,11 +173,44 @@ test("the player can leave home, cannot walk through walls, and enters and leave
     assert.ok(walkTo(w, b.door!.out[0] + 0.5, b.door!.out[1] + 0.5, 2500), `reach the door of ${b.id}`);
     assert.equal(roomAt(Math.floor(w.player.x), Math.floor(w.player.y)), 0);
     const inside: [number, number] = [b.door!.in[0] + 0.5 + (b.id === "cay" ? -1 : 0), b.door!.in[1] + 0.5 - (b.id === "cay" ? 0 : 1)];
+    if (isHome(b.id) && b.id !== "marti") {
+      // somebody else's flat: the door stays shut and the game says why
+      assert.ok(!walkTo(w, inside[0], inside[1], 400), `${b.id} is locked`);
+      assert.equal(venueAt(w.player.x, w.player.y), null);
+      continue;
+    }
     assert.ok(walkTo(w, inside[0], inside[1], 400), `walk into ${b.id}`);
     assert.equal(venueAt(w.player.x, w.player.y)?.id, b.id);
     assert.ok(walkTo(w, SQUARE[0] + 0.5, SQUARE[1] + 0.5, 2500), `walk back out of ${b.id}`);
     assert.equal(venueAt(w.player.x, w.player.y), null);
   }
+});
+
+test("moving house is real: the new flat opens, the old one locks, and you sleep in your own bed", () => {
+  const w = createWorld(5);
+  w.player.money = 20000;
+  stepMany(w, (hm(10) - START_MIN) * TPM); // the estate agent is open
+  assert.match(lifeAct(w, "emlak", "tasin:2", 0), /Fener Apartmanı/);
+  assert.equal(homeOfTier(w.player.home.tier), "fener");
+  const marti = BUILDINGS.find((b) => b.id === "marti")!,
+    fener = BUILDINGS.find((b) => b.id === "fener")!;
+  // out of the old flat; it will not let you back in
+  assert.ok(walkTo(w, marti.door!.out[0] + 0.5, marti.door!.out[1] + 0.5, 2500));
+  assert.ok(!walkTo(w, marti.door!.in[0] + 0.5, marti.door!.in[1] - 0.5, 400), "the old flat is locked");
+  assert.match(w.toast?.text ?? "", /kapı kilitli/);
+  // into the new one, and to bed there
+  assert.ok(walkTo(w, fener.door!.out[0] + 0.5, fener.door!.out[1] + 0.5, 4000));
+  assert.ok(walkTo(w, fener.door!.in[0] + 0.5, fener.door!.in[1] - 0.5, 400), "the new flat opens");
+  assert.equal(venueAt(w.player.x, w.player.y)?.id, "fener");
+  const bed = SPOTS[homeSpots("fener").bed];
+  assert.ok(walkTo(w, bed.x + 0.6, bed.y + 1.0, 800));
+  const t = findTarget(w);
+  assert.equal(t?.kind, "bed");
+  assert.equal(t?.id, "fener.bed");
+  // a garden flat is in Poyraz, a bought flat of the same size too
+  assert.equal(homeOfTier(3), "poyraz");
+  assert.equal(homeOfTier(SALES.daire3.tier!), "poyraz");
+  assert.equal(homeOfTier(0), "marti");
 });
 
 test("ten conversations out of ten succeed while the street keeps moving", () => {
@@ -626,7 +659,7 @@ test("markets wander for years without breaking, and version 3 saves gain an acc
   old.v = 3;
   const body = JSON.stringify(old);
   const back = decodeSave(JSON.stringify({ game: "social-engine", v: 3, sum: hashStr(body), body }));
-  assert.equal(back.v, 6);
+  assert.equal(back.v, 7);
   assert.equal(back.player.fin.bank, 0);
   assert.equal(back.eco.usd, 3.65);
   stepMany(back, 4 * 60 * TPM);
@@ -970,7 +1003,7 @@ test("the back door, the nights, the gun licence and every counter's view", () =
   old.v = 4;
   const body = JSON.stringify(old);
   const back = decodeSave(JSON.stringify({ game: "social-engine", v: 4, sum: hashStr(body), body }));
-  assert.equal(back.v, 6);
+  assert.equal(back.v, 7);
   assert.deepEqual(back.player.inv, {});
   assert.equal(back.over, null);
   stepMany(back, 60 * TPM);
@@ -1254,7 +1287,7 @@ test("a business earns by its owner's standing, pays its costs and tax, and can 
   old.v = 5;
   const body = JSON.stringify(old);
   const back = decodeSave(JSON.stringify({ game: "social-engine", v: 5, sum: hashStr(body), body }));
-  assert.equal(back.v, 6);
+  assert.equal(back.v, 7);
   assert.equal(back.player.home.rent, RENT);
   assert.equal(back.player.stats.maneviyat, 30);
   assert.equal(back.eco.emlak, 1);

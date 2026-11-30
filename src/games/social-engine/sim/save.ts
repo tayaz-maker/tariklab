@@ -25,7 +25,7 @@ export function decodeSave(text: string): World {
   // Versions 1 and 2 were priced in 2026 lira on an undated calendar; the game now runs on
   // the 2017 calendar and its prices, and a life cannot be carried across that change.
   if (outer.v === 1 || outer.v === 2) throw new Error("Bu kayıt Türkiye 2017 güncellemesinden öncesine ait. Yeni bir hayat başlat.");
-  if (outer.v !== 3 && outer.v !== 4 && outer.v !== 5 && outer.v !== SAVE_VERSION) throw new Error("Kayıt başka bir sürüme ait.");
+  if (outer.v !== 3 && outer.v !== 4 && outer.v !== 5 && outer.v !== 6 && outer.v !== SAVE_VERSION) throw new Error("Kayıt başka bir sürüme ait.");
   if (hashStr(outer.body) !== outer.sum) throw new Error("Kayıt bozulmuş.");
   const w = JSON.parse(outer.body) as World;
   if (outer.v === 3) {
@@ -40,6 +40,11 @@ export function decodeSave(text: string): World {
     w.over = null;
   }
   if (outer.v !== SAVE_VERSION) {
+    // before version 7 the law kept a record but no file: no heat, no charges, no court
+    w.player.law = { ...emptyLaw(), ...w.player.law };
+    w.v = SAVE_VERSION;
+  }
+  if (outer.v !== SAVE_VERSION && outer.v !== 6) {
     // before version 6: one rented flat, no property, no marriage, no business
     Object.assign(w.player, { home: { kind: "kira", tier: 1, rent: RENT, prop: null }, props: [], love: emptyLove(), biz: null });
     w.player.stats.maneviyat = 30;

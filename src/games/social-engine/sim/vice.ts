@@ -10,7 +10,7 @@ import { bump } from "./stats.ts";
 // bookkeeping of mood, stamina, health, dependence and the law.
 
 export const emptyBody = (): Body => ({ alkol: 0, high: {}, dep: {}, last: {}, ill: false });
-export const emptyLaw = (): Law => ({ sabika: 0, denetim: 0, ruhsat: 0, ruhsatAt: 0 });
+export const emptyLaw = (): Law => ({ sabika: 0, denetim: 0, ruhsat: 0, ruhsatAt: 0, heat: 0, charges: [], trial: 0, remand: false, lawyer: 0, surrendered: false, racon: 0, rackets: {}, arrests: 0, served: 0, sold: 0 });
 
 export type Stuff = {
   label: string;
@@ -43,6 +43,7 @@ export const STUFF: Record<string, Stuff> = {
   kokain: { label: "Kokain (gram, 4 çizgi)", price: 350, uses: 4, shop: "torbaci", illegal: true, verb: "Bir çizgi çek", mins: 45, dep: 6, onset: DAY, od: 0.012 },
   eroin: { label: "Eroin (paket, 2 kullanımlık)", price: 80, uses: 2, shop: "torbaci", illegal: true, verb: "Kullan", mins: 240, dep: 14, onset: 10 * 60, od: 0.03 },
   bicak: { label: "Sustalı", price: 45, uses: 1, shop: "silah", weapon: 1 },
+  levye: { label: "Levye", price: 60, uses: 1, shop: "silah" },
   tabanca: { label: "Kaçak tabanca", price: 1900, uses: 1, shop: "silah", illegal: true, weapon: 3 },
   ruhsatli: { label: "Ruhsatlı tabanca", price: 3400, uses: 1, shop: "av", weapon: 3 },
 };

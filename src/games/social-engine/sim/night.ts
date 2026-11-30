@@ -193,7 +193,7 @@ export function nightView(w: World, svc: string): View {
       title: "Sahaf Pasajı", sub: "Çarşı Sokağı No: 12.", lines: [],
       groups: [
         { title: "Zemin kat", actions: [{ id: "go:kuyumcu", label: "Sarraf Agop · kuyumcu & döviz bürosu" }, { id: "go:ganyan", label: "Ganyan Bayii · at yarışı" }, { id: "go:tekel", label: "Tekel Bayii · içki, sigara" }] },
-        { title: "Birinci kat", actions: [{ id: "go:banka", label: "Daramcık Bankası · Çarşı Şubesi" }, { id: "go:av", label: "Avcı Kemal · av bayii, ruhsat işleri" }, { id: "go:emlak", label: "Emlakçı Nevzat · kiralık, satılık" }, { id: "go:ticaret", label: "Mali Müşavir Saadet Hanım · iş kurma" }] },
+        { title: "Birinci kat", actions: [{ id: "go:banka", label: "Daramcık Bankası · Çarşı Şubesi" }, { id: "go:av", label: "Avcı Kemal · av bayii, ruhsat işleri" }, { id: "go:avukat", label: "Av. Selim Bey · hukuk bürosu" }, { id: "go:emlak", label: "Emlakçı Nevzat · kiralık, satılık" }, { id: "go:ticaret", label: "Mali Müşavir Saadet Hanım · iş kurma" }] },
       ],
     };
   // the unmarked door
@@ -217,7 +217,7 @@ export function nightView(w: World, svc: string): View {
   if (svc === "silah")
     return {
       title: "Tezgâh altı", sub: "Soru sorulmaz, fiş kesilmez.", lines: [...pocket(w), ["Üstünde", armed(p) >= 3 ? "tabanca" : armed(p) ? "sustalı" : "silah yok"]], closed: shut ? "Kapalı" : undefined,
-      groups: shut ? [] : [{ title: "Satılık", note: "Kaçak tabancayla aramaya takılırsan beş gün içerisi ve sabıka.", actions: ["bicak", "tabanca"].map(buyRow) }],
+      groups: shut ? [] : [{ title: "Satılık", note: "Kaçak tabancayla aramaya takılırsan beş gün içerisi ve sabıka.", actions: ["bicak", "levye", "tabanca"].map(buyRow) }],
     };
   if (svc === "gece")
     return {

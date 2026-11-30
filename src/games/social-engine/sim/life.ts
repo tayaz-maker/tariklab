@@ -1,3 +1,4 @@
+import { buildingById, homeOfTier } from "../world/map.ts";
 import type { Love, Npc, Property, World } from "../core/types.ts";
 import { rint, rnd } from "../core/rng.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
@@ -59,7 +60,7 @@ function estateAct(w: World, id: string): string {
     if (!pay(w, r.rent * 2)) return `Depozito ve komisyon ${tl(r.rent * 2)} tutuyor.`;
     p.home = { kind: "kira", tier: Number(arg), rent: r.rent, prop: null };
     bump(p, "moral", Number(arg) >= 2 ? 6 : 1);
-    return `${r.label} tutuldu; aylık kira ${tl(r.rent)}. Depozito ve komisyon olarak ${tl(r.rent * 2)} ödedin.`;
+    return `${r.label} tutuldu: ${buildingById(homeOfTier(Number(arg))).name}. Aylık kira ${tl(r.rent)}; depozito ve komisyon olarak ${tl(r.rent * 2)} ödedin. Anahtar sende, eşyaların taşındı.`;
   }
   if (verb === "al" || verb === "kredi") {
     const s = SALES[arg];
@@ -92,7 +93,7 @@ function estateAct(w: World, id: string): string {
     own.let = false;
     p.home = { kind: "mulk", tier: SALES[arg].tier ?? 1, rent: 0, prop: arg };
     bump(p, "moral", 6);
-    return `Kendi evine taşındın: ${own.label}. Artık kira ödemiyorsun.`;
+    return `Kendi evine taşındın: ${own.label}, ${buildingById(homeOfTier(SALES[arg].tier ?? 1)).name}. Artık kira ödemiyorsun.`;
   }
   if (verb === "kirala") {
     if (own.kind === "arsa") return "Arsaya kiracı bulunmaz.";
@@ -306,7 +307,7 @@ function weddingAct(w: World, id: string): string {
   l.huzur = 78;
   p.money = r2(p.money + gifts);
   l.worth = netWorth(w);
-  spouse.home = "marti";
+  spouse.home = homeOfTier(p.home.tier);
   spouse.rel.player = Math.max(spouse.rel.player ?? 0, 85);
   bump(p, "itibar", kind.itibar);
   bump(p, "taninirlik", kind.itibar / 2);

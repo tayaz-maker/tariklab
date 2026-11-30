@@ -5,7 +5,7 @@ import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
 import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
 import { bodyLine } from "../sim/vice.ts";
 import { netWorth } from "../sim/finance.ts";
-import { BUILDINGS, PROPS, T, W, H, areaName, isOpen, tileAt, venueAt } from "../world/map.ts";
+import { BUILDINGS, PROPS, T, W, H, areaName, homeOfTier, isOpen, tileAt, venueAt } from "../world/map.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/ferry.ts";
@@ -15,6 +15,7 @@ import { steerTo } from "../sim/autopilot.ts";
 import { listSlots, readSlot, writeSlot, type Storage } from "../sim/save.ts";
 import { BIO } from "../world/lines.ts";
 import { createRenderer, type View } from "../render/renderer.ts";
+import { heatStars, heatWord } from "../sim/crime.ts";
 import { createRenderer3d } from "../render3d/renderer3d.ts";
 import { drawPerson, drawPortrait } from "../render/people.ts";
 import { HAIR, SKIN, TOPS, BOTTOMS, PAL } from "../render/palette.ts";
@@ -210,7 +211,8 @@ function marksOf(w: World): Record<string, string> {
 function hud(w: World, now: number): void {
   const m = minuteOf(w),
     p = w.player,
-    area = areaName(p.x, p.y);
+    inside = venueAt(p.x, p.y),
+    area = (inside && inside.id === homeOfTier(p.home.tier) ? "Evin · " : "") + areaName(p.x, p.y);
   $("clock").textContent = clockText(m);
   $("date").textContent = `${dateText(m)} · ${DAY_NAMES[dowOf(m)]}`;
   const raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to;
@@ -222,6 +224,9 @@ function hud(w: World, now: number): void {
   $("mini-label").textContent = area;
   $("hud-name").textContent = p.name;
   $("money").textContent = tl(p.money);
+  const wanted = $("wanted");
+  wanted.hidden = p.law.heat < 1 && !p.law.trial;
+  if (!wanted.hidden) wanted.textContent = p.law.trial ? `Duruşma: ${dateText(p.law.trial)} 10:00` : `${heatStars(p.law.heat)} ${heatWord(p.law.heat)}`.trim();
   for (const [id, v] of [["bar-food", 100 - p.hunger], ["bar-energy", p.energy]] as [string, number][]) {
     $(id).style.width = `${Math.max(3, Math.round(v))}%`;
     $(id).classList.toggle("low", v < 25);
@@ -472,6 +477,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Gün</h3><p>Acıkırsın ve yorulursun. Simit, çay, lokanta ya da bakkal işini görür. Banklara oturup dinlenebilir, akşam evindeki yatakta sabaha kadar uyuyabilirsin.</p>
       <h3>Geçim</h3><p>İş başındaki esnafa <b>“Yapılacak bir iş var mı?”</b> diye sor: sana bir emanet verir, iki saat içinde sahibine ulaştırırsan paranı alırsın. Aradığın kişinin başında sarı bir flama, haritada sarı bir halka olur. Rıhtımdaki boş olta yerlerinde <b>E</b> ile balık tut, kovan dolunca Kaptan'ın tezgâhına sat.</p>
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
+      <h3>Karanlık işler</h3><p><b>F</b> tuşu kimse bakmıyorken yapılanları açar: yankesicilik, tezgâhtan aşırma, kavga, gasp, haraç, mal satmak, gece dükkân soymak. Her biri iz bırakır. Tanık varsa aranırsın; yakalanırsan nezaret, duruşma ve belki hapis seni bekler. Sahaf Pasajı'ndaki avukat dosyana bakar.</p>
       <h3>Karakter</h3><p>İtibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık ve güç yaptıklarınla değişir; Defter'in <b>Karakter</b> sekmesinde görürsün. İtibarlıya daha çok para verilir, sosyal olan daha çabuk sevilir, morali bozuk olan çabuk yorulur.</p>
       <h3>Vapur</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>
       <div class="menu"><button class="primary" data-a="${world && Object.keys(world.player.done).length === 0 && world.tick < 400 ? "close" : "pause"}">Geri</button></div></div>`;
@@ -703,9 +709,9 @@ document.addEventListener("keydown", (e) => {
     openPanel("journal");
     return;
   }
-  if (e.code === "KeyC" || e.code === "KeyH") {
+  if (e.code === "KeyC" || e.code === "KeyH" || e.code === "KeyF") {
     e.preventDefault();
-    openService(e.code === "KeyC" ? "canta" : "hayat");
+    openService(e.code === "KeyC" ? "canta" : e.code === "KeyH" ? "hayat" : "suc");
     return;
   }
   keys.add(e.code);
