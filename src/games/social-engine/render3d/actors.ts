@@ -253,6 +253,26 @@ export function ferry(g: Geo, bx: number, by: number, t: number, moving: boolean
     }
     if (top) for (let i = 1; i < pts.length - 1; i++) g.tri([up[0][0], up[0][1], h1], [up[i + 1][0], up[i + 1][1], h1], [up[i][0], up[i][1], h1], top);
   };
+  if (moving) {
+    // churned water astern and a curl of foam off the hull: flecks that come and go
+    const foam = C("#e6f2f0");
+    for (let i = 0; i < 70; i++) {
+      const u = (i * 0.618034 + t / 2600) % 1,
+        side = ((i * 7) % 11) / 10 - 0.5,
+        x = 12.5 + u * 13,
+        y = 1.5 + side * (1.4 + u * 4.2),
+        r = (0.09 + ((i * 13) % 7) * 0.022) * (1 - u * 0.75) * (0.7 + 0.3 * Math.sin(t / 240 + i));
+      if (r > 0.02) g.quad([x - r * 2, y - r, -0.012 - bob], [x + r * 2, y - r, -0.012 - bob], [x + r * 2, y + r, -0.012 - bob], [x - r * 2, y + r, -0.012 - bob], foam);
+    }
+    for (let i = 0; i < 26; i++) {
+      const u = (i * 0.618034 + t / 1900) % 1,
+        s2 = i % 2 ? 1 : -1,
+        x = -1.6 + u * 9,
+        y = 1.5 + s2 * (1.55 + u * 1.5),
+        r = 0.08 * (1 - u);
+      if (r > 0.015) g.quad([x - r * 2.4, y - r, -0.012 - bob], [x + r * 2.4, y - r, -0.012 - bob], [x + r * 2.4, y + r, -0.012 - bob], [x - r * 2.4, y + r, -0.012 - bob], foam);
+    }
+  }
   prism(outline, -0.3, 0.16, navy, null, 0.0);
   prism(outline, 0.16, 0.24, red, null, 0.02);
   prism(outline.map(([x, y]): [number, number] => [x + Math.sign(x - 5.4) * 0.02, y + Math.sign(y - 1.5) * 0.02]), 0.24, 0.72, white, wood, 0.06);

@@ -56,7 +56,7 @@ const store: Storage = {
 const canvas = $<HTMLCanvasElement>("view");
 // the lit 3D view where the browser can draw it; the painted 2D view everywhere else
 const wantR = new URLSearchParams(location.search).get("r");
-let renderer3d = wantR === "2d" ? null : createRenderer3d(canvas, new URLSearchParams(location.search).get("qa") === "1", wantR === "3d");
+let renderer3d = wantR === "2d" ? null : createRenderer3d(canvas, new URLSearchParams(location.search).get("qa") === "1" && new URLSearchParams(location.search).get("fx") !== "1", wantR === "3d");
 let renderer: { resize(): void; draw: ReturnType<typeof createRenderer>["draw"] } = renderer3d ?? createRenderer(canvas);
 const attract: World = createWorld(20261129, "", DEFAULT_LOOK);
 for (let i = 0; i < 10.4 * 60 * TPM; i++) step(attract); // the title plays over an early evening
