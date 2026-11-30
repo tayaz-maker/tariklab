@@ -159,7 +159,7 @@ void main(){
     // the sky seen in the water, more of it at grazing angles
     float fres = pow(1.0 - max(dot(n, -uCamDir), 0.0), 3.0);
     float rk = clamp(0.2 + fres*1.6, 0.0, 0.62);
-    if (uReflK > 0.5) {
+    if (uReflK > 0.5 && vCol.g < 0.5) {
       // the quay, the boats and the lamps stand upside down in the water, broken by the swell
       vec2 suv = gl_FragCoord.xy/uScreen - uReflShift + n.xz*vec2(0.035, 0.06) + vec2(0.0, 0.004*w4);
       vec4 rs = texture(uRefl, suv)*0.6 + texture(uRefl, suv + vec2(0.0, 0.006))*0.2 + texture(uRefl, suv - vec2(0.0, 0.006))*0.2;
@@ -172,7 +172,9 @@ void main(){
     } else alb = mix(alb, uSky*1.25, rk);
     // foam breathing against the wall
     float fo = smoothstep(0.55, 0.0, shore + 0.12*w2 + 0.06*w4 - 0.1) * (0.6 + 0.4*hash(floor(q*14.0) + floor(uTime*1.5)));
-    alb = mix(alb, vec3(0.86,0.93,0.92), fo*0.75);
+    // a basin (marked in green) is still water: no surf, a paler bottom showing through
+    alb = mix(alb, vec3(0.86,0.93,0.92), fo*0.75*(1.0 - vCol.g));
+    alb = mix(alb, vec3(0.30,0.62,0.66), vCol.g*0.55);
   } else if (vMat > 2.5 && vMat < 3.5) {
     em = alb*vUv.x*(vUv.y > 0.5 ? 1.0 : uNight);
   } else if (vMat > 5.5 && vMat < 6.5) {
