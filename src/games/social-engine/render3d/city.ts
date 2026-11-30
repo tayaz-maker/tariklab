@@ -53,6 +53,9 @@ export type City = { halos: Item; ground: Item; sea: Item; blocks: Block[]; room
 
 const isSea = (x: number, y: number): boolean => (x >= 0 && y >= 0 && x < W && y < H ? tileAt(x, y) === T.SEA : y >= 27 || (x >= CANAL[0] && x < CANAL[1]));
 
+/** Whether the tree with this seed is a Judas tree (erguvan), pink in April. */
+export const erguvan = (v: number): boolean => hash(v, 21) < 0.23;
+
 function tree(g: Geo, x: number, y: number, v: number): void {
   const k = 0.92 + hash(v, 3) * 0.3,
     bark = C("#7d7466"),
@@ -74,8 +77,9 @@ function tree(g: Geo, x: number, y: number, v: number): void {
   // leaves in the light on top, deep shade underneath: the crown reads as a volume
   const tone = (bh: number, i: number): V3 => {
     const u = Math.max(0, Math.min(1, (bh / k - 1.75) / 1.35 + (hash(v, i, 12) - 0.5) * 0.35)),
-      lo = C("#2f6a36"),
-      hi = C(hash(v, 2) > 0.5 ? "#86bd58" : "#74b04e");
+      // it is April on the Bosphorus: one tree in four is a Judas tree in full flower
+      lo = C(erguvan(v) ? "#8f2f6e" : "#2f6a36"),
+      hi = C(erguvan(v) ? (hash(v, 2) > 0.5 ? "#ec9fd0" : "#d977b8") : hash(v, 2) > 0.5 ? "#86bd58" : "#74b04e");
     return [lo[0] + (hi[0] - lo[0]) * u, lo[1] + (hi[1] - lo[1]) * u, lo[2] + (hi[2] - lo[2]) * u];
   };
   const blob = (bx: number, by: number, bh: number, r: number, i: number) => g.orb(bx, by, bh, r, r * (0.92 + hash(v, i, 11) * 0.16), r * 0.78, tone(bh, i), 11, 7);

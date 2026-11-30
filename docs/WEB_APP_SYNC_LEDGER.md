@@ -1844,3 +1844,7 @@ The camera behaves: it leans in on a conversation and frames both speakers, come
 ## 2026-11-30 — SOCIAL ENGINE: quality pass 11
 
 The streets stay wet, and go on mirroring, for the best part of an hour after rain stops; rain rings only fall while it rains. A storm now and then lights the whole district with sheet lightning (a single eased flash, never under `prefers-reduced-motion`). Façade textures of the playable buildings are drawn at one and a half times the resolution.
+
+## 2026-11-30 — SOCIAL ENGINE: quality pass 12
+
+It is April on the Bosphorus: about one tree in four is a Judas tree (erguvan) in full pink flower, shedding petals instead of leaves. Daisies and clover grow in drifts in the park grass.
