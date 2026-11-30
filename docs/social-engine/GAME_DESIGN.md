@@ -176,4 +176,3 @@ oynanır, kalanı denetimli serbestliğe döner. Dosyayı rüşvetle kapattırma
 yanlış kişiye denk gelirsen dosyaya rüşvet de eklenir. Kendi ayağınla teslim olmak cezayı dörtte bir indirir.
 
 **İçerisi.** Cezaevinde güç artar, moral ve sağlık düşer, racon birikir; kira ve borçlar işlemeye devam eder.
-
