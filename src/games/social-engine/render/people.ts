@@ -40,7 +40,7 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
     hair = HAIR[L.hair],
     top = TOPS[L.top],
     bottom = BOTTOMS[L.bottom],
-    wd = [9.2, 10.4, 12.2][L.build],
+    wd = [10.4, 11.6, 13.4][L.build],
     skirt = (L.extra & 512) !== 0;
   const ph = (p.t / 1000) * 9.5 + p.phase * 6.28,
     sw = p.moving ? Math.sin(ph) : 0,
@@ -58,9 +58,9 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
   }
   c.scale(flip * 1.12, 1.12);
   c.lineJoin = "round";
-  // adult proportions: long legs, a torso of about the same length, a head a fifth of the height
-  const HEAD = 0.72;
-  const hip = p.sit ? -10 : -22.5 - bob * 0.4,
+  // the same stylised build as the 3D figures: a large head, a stocky body, shorter legs
+  const HEAD = 0.96;
+  const hip = p.sit ? -10 : -19.5 - bob * 0.4,
     sh = hip - 16,
     hy = sh - 5.4 - bob * 0.2;
   const shoe = "#2a2625";

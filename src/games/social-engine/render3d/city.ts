@@ -633,6 +633,107 @@ export function buildCity(E: Engine): City {
         u += wdt + 0.006;
       }
     }
+    // each place is furnished for what it is
+    const hv = Math.abs(hashStr(b.id)),
+      picY = b.y0 + 0.7 + hash(hv, 2) * Math.max(0.2, b.y1 - b.y0 - 2.2),
+      home = isHome(b.id),
+      wx0 = b.x0 + 0.055,
+      wy0 = b.y0 + 0.055,
+      tin = ["#c5452f", "#3d7393", "#e6bd3f", "#3f7f5c", "#ece5d2", "#8f4d6e", "#d98a3a"];
+    // a doormat just inside the door
+    const din = b.door!.in;
+    g.box(din[0] + 0.14, din[1] + 0.2, 0.014, din[0] + 0.86, din[1] + 0.8, 0.03, C(home ? "#8a6a4a" : "#5e2f2a"));
+    g.box(din[0] + 0.2, din[1] + 0.26, 0.03, din[0] + 0.8, din[1] + 0.74, 0.034, C(home ? "#a5845c" : "#7a3c34"));
+    if (!home) {
+      // a high rail right along the back wall, loaded with the stock of the trade
+      g.box(b.x0 + 0.06, wy0, 2.1, b.x1 - 0.05, wy0 + 0.2, 2.13, C("#6e4a2c"));
+      for (let u = b.x0 + 0.5; u < b.x1 - 0.2; u += 0.75) g.box(u, wy0, 1.98, u + 0.03, wy0 + 0.17, 2.1, C("#5a3b22"));
+      let u = b.x0 + 0.15;
+      for (let k = 0; u < b.x1 - 0.25; k++) {
+        const r = hash(hv, k, 21),
+          wdt = 0.09 + hash(hv, k, 22) * 0.07;
+        if (r > 0.12) {
+          if (b.id === "lokanta" && k % 3 === 0) {
+            // a copper pan hung by its handle
+            g.lathe(u + 0.1, wy0 + 0.1, [[2.13, 0.085], [2.2, 0.095], [2.205, 0.088]], C("#b8693a"), 10);
+            u += 0.12;
+          } else if (b.id === "cay" && k % 2 === 0) g.lathe(u + wdt / 2, wy0 + 0.1, [[2.13, 0.03], [2.17, 0.024], [2.2, 0.034]], C("#d8dfe2"), 8);
+          else g.box(u, wy0 + 0.03, 2.13, u + wdt, wy0 + 0.16, 2.2 + hash(hv, k, 23) * 0.12, C(tin[Math.floor(hash(hv, k, 24) * tin.length)]));
+        }
+        u += wdt + 0.035;
+      }
+    }
+    // the side wall, clear of the picture: a menu board, shop shelves, or coat hooks and a clock at home
+    const free = picY - b.y0 > b.y1 - (picY + 0.7) ? [b.y0 + 0.25, picY - 0.2] : [picY + 0.9, b.y1 - 0.25],
+      span = free[1] - free[0];
+    if (span > 0.9) {
+      const a0 = free[0] + Math.max(0, span - 1.6) / 2,
+        a1 = Math.min(free[1], a0 + 1.6);
+      if (b.id === "lokanta" || b.id === "cay") {
+        g.box(wx0, a0, 1.15, wx0 + 0.03, a1, 1.95, C("#6e4a2c"));
+        g.box(wx0 + 0.03, a0 + 0.05, 1.2, wx0 + 0.036, a1 - 0.05, 1.9, C("#23302b"));
+        for (let k = 0; k < 6; k++) g.box(wx0 + 0.036, a0 + 0.14, 1.8 - k * 0.1, wx0 + 0.039, a0 + 0.14 + (a1 - a0 - 0.28) * (0.5 + hash(hv, k, 31) * 0.5), 1.815 - k * 0.1, C(k === 0 ? "#f2d77a" : "#e8e6da"));
+      } else if (!home) {
+        for (let tier = 0; tier < 3; tier++) {
+          const z = 0.95 + tier * 0.42;
+          g.box(wx0, a0, z, wx0 + 0.24, a1, z + 0.03, C("#7a5638"));
+          let v = a0 + 0.05;
+          for (let k = 0; v < a1 - 0.12; k++) {
+            const wdt = 0.08 + hash(hv, k, tier + 40) * 0.07;
+            if (hash(hv, k, tier + 50) > 0.1) g.box(wx0 + 0.03, v, z + 0.03, wx0 + 0.2, v + wdt, z + 0.14 + hash(hv, k, tier + 60) * 0.16, C(tin[Math.floor(hash(hv, k, tier + 70) * tin.length)]));
+            v += wdt + 0.025;
+          }
+        }
+      } else {
+        g.box(wx0, a0 + 0.1, 1.62, wx0 + 0.03, a0 + 0.9, 1.68, C("#6e4a2c"));
+        for (let k = 0; k < 3; k++) {
+          g.box(wx0 + 0.03, a0 + 0.2 + k * 0.28, 1.63, wx0 + 0.08, a0 + 0.23 + k * 0.28, 1.66, C("#2a2622"));
+          if (hash(hv, k, 81) > 0.35) g.box(wx0 + 0.03, a0 + 0.13 + k * 0.28, 0.95 + hash(hv, k, 82) * 0.2, wx0 + 0.11, a0 + 0.3 + k * 0.28, 1.63, C(tin[Math.floor(hash(hv, k, 83) * tin.length)]), 0.9);
+        }
+        if (span > 1.4) {
+          g.box(wx0, a0 + 1.12, 1.55, wx0 + 0.03, a0 + 1.4, 1.83, C("#2a2622"));
+          g.box(wx0 + 0.03, a0 + 1.14, 1.57, wx0 + 0.034, a0 + 1.38, 1.81, C("#f3efe4"));
+          g.box(wx0 + 0.034, a0 + 1.255, 1.69, wx0 + 0.037, a0 + 1.265, 1.78, C("#1a1a1e"));
+          g.box(wx0 + 0.034, a0 + 1.26, 1.685, wx0 + 0.037, a0 + 1.33, 1.695, C("#1a1a1e"));
+        }
+      }
+    }
+    // what stands on the tables and counters
+    for (const p of roomProps) {
+      if (p.x < b.x0 || p.x >= b.x1 || p.y < b.y0 || p.y >= b.y1) continue;
+      const cx = Math.floor(p.x) + 0.5,
+        cy = Math.floor(p.y) + 0.5,
+        pv = Math.abs(Math.floor(p.x) * 31 + Math.floor(p.y) * 17);
+      if (p.k === "table" && b.id === "lokanta") {
+        // a bread basket, a carafe and two glasses, salt and pepper
+        g.lathe(cx - 0.02, cy + 0.2, [[0.54, 0.07], [0.59, 0.09]], C("#b98a55"), 9);
+        g.orb(cx - 0.02, cy + 0.2, 0.6, 0.065, 0.065, 0.03, C("#e2b674"), 7, 4);
+        g.lathe(cx + 0.02, cy - 0.22, [[0.54, 0.035], [0.62, 0.04], [0.66, 0.018], [0.7, 0.022]], C("#bcd6dc"), 8);
+        for (const q of [-1, 1]) g.lathe(cx + q * 0.25, cy - 0.02 * q, [[0.54, 0.02], [0.6, 0.026]], C("#dfeef0"), 7);
+        g.box(cx - 0.27, cy - 0.27, 0.54, cx - 0.23, cy - 0.23, 0.6, C("#f3efe4"));
+        g.box(cx - 0.21, cy - 0.27, 0.54, cx - 0.17, cy - 0.23, 0.6, C("#3a3532"));
+      } else if (p.k === "table" && home) {
+        // a vase of flowers, or a book left open
+        if (pv % 2) {
+          g.lathe(cx + 0.18, cy - 0.18, [[0.54, 0.035], [0.6, 0.05], [0.66, 0.025]], C("#3d7393"), 8);
+          for (let k = 0; k < 4; k++) g.orb(cx + 0.18 + Math.cos(k * 1.7) * 0.04, cy - 0.18 + Math.sin(k * 1.7) * 0.04, 0.72 + (k % 2) * 0.03, 0.03, 0.03, 0.03, C(["#e0563f", "#f2c94c", "#f4f1dc", "#d86a9a"][k]), 5, 3);
+        } else {
+          g.box(cx - 0.3, cy + 0.08, 0.54, cx - 0.08, cy + 0.26, 0.555, C("#f3efe4"));
+          g.box(cx - 0.195, cy + 0.08, 0.54, cx - 0.185, cy + 0.26, 0.56, C("#8f4d6e"));
+        }
+      } else if (p.k === "counter" && b.id === "lokanta") {
+        // the pass: a stack of plates, a pot with its lid, a tray of glasses
+        const kind = pv % 3;
+        if (kind === 0) for (let k = 0; k < 5; k++) g.lathe(cx - 0.2, cy + 0.15, [[0.75 + k * 0.014, 0.1], [0.76 + k * 0.014, 0.11]], C("#ffffff"), 10);
+        else if (kind === 1) {
+          g.lathe(cx + 0.15, cy - 0.1, [[0.75, 0.13], [0.9, 0.14], [0.91, 0.13]], C("#a9b0b4"), 12);
+          g.lathe(cx + 0.15, cy - 0.1, [[0.91, 0.14], [0.93, 0.08], [0.95, 0.02]], C("#8e959a"), 12);
+        } else {
+          g.box(cx - 0.3, cy - 0.2, 0.75, cx + 0.3, cy + 0.2, 0.765, C("#b8693a"));
+          for (let k = 0; k < 6; k++) g.lathe(cx - 0.2 + (k % 3) * 0.2, cy - 0.09 + Math.floor(k / 3) * 0.18, [[0.765, 0.022], [0.82, 0.028]], C("#dfeef0"), 6);
+        }
+      }
+    }
   }
   capture(street);
   try {

@@ -1816,3 +1816,7 @@ Midday light is warmer and stronger (sun, sky and ground bounce retuned). Iron m
 ## 2026-11-30 — SOCIAL ENGINE: quality pass 4
 
 People are redrawn with stylised proportions: larger heads and hands, stockier bodies, shorter legs, rounded shoulders, cuffs, proper shoes, an open jacket with buttons. Small life is added: leaves fall from the trees and lie where they land, butterflies fly over the grass by day, moths circle the lamps at night. Sun shadows use nine rotated taps for a soft edge. Pot plants are faceted like the tree crowns.
+
+## 2026-11-30 — SOCIAL ENGINE: quality pass 5
+
+Each venue is furnished for what it is, without touching the walkable map: a high rail of stock along the back wall (copper pans in the lokanta, glasses and tins in the tea house, tins in the grocer), a chalk menu board, grocer's wall shelves, coat hooks and a wall clock at home, a doormat inside every door, bread, a carafe and glasses on the lokanta tables, plates, a pot and a tray of glasses on its pass, flowers or an open book on the table at home. The 2D figure (creator preview, portraits, the 2D fallback view) takes the same stylised build as the 3D people.
