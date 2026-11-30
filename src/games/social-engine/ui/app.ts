@@ -227,7 +227,7 @@ function hud(w: World, now: number): void {
   const wanted = $("wanted");
   wanted.hidden = p.law.heat < 1 && !p.law.trial;
   if (!wanted.hidden) wanted.textContent = p.law.trial ? `Duruşma: ${dateText(p.law.trial)} 10:00` : `${heatStars(p.law.heat)} ${heatWord(p.law.heat)}`.trim();
-  for (const [id, v] of [["bar-food", 100 - p.hunger], ["bar-energy", p.energy]] as [string, number][]) {
+  for (const [id, v] of [["bar-food", 100 - p.hunger], ["bar-energy", p.energy], ["bar-health", p.stats.saglik], ["bar-mood", p.stats.moral]] as [string, number][]) {
     $(id).style.width = `${Math.max(3, Math.round(v))}%`;
     $(id).classList.toggle("low", v < 25);
   }

@@ -227,7 +227,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
         bed = SPOTS[homeSpots(homeOfTier(pl.home.tier)).bed],
         [dx, dy] = lie ? [bed.x, bed.y] : [ix, iy];
       person(g, dx, dy, lie ? 0.3 : groundH(dx, dy), { look: n ? n.look : pl.look, fx: n ? n.fx : pl.fx, fy: n ? n.fy : pl.fy, moving, act, t, phase: (hashStr(id) % 997) / 997, sit, umbrella, talk, lie });
-      heads[id] = [dx, dy, (sit ? 1.38 : 1.82) * PERSON];
+      heads[id] = [dx, dy, (sit ? 1.46 : 1.9) * PERSON];
     };
     for (const n of w.npcs) if (!n.hidden) one(n.id, n.x, n.y, n);
     if (f.showPlayer) one("player", w.player.x, w.player.y, null);
@@ -284,6 +284,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     // ---- the scene ---------------------------------------------------------------------------
     const evening = tm >= hm(17, 30) || tm < hm(0, 30) ? 1 : tm < hm(2) ? 0.45 : 0.2;
     const items: Item[] = [city.ground, city.street, city.signed, city.landmarks, city.rooms];
+    const glows: Item[] = [];
     for (const k of city.blocks) {
       const venue = cut[k.b.id] ?? 0,
         al = (1 - venue) * (1 - 0.86 * (ghost[k.b.id] ?? 0));
@@ -292,9 +293,15 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       // a lifted roof must not go on shading the room beneath it
       k.shell.shadow = al > 0.5;
       items.push(k.shell);
+      if (k.glow && al > 0.5) {
+        k.glow.lit = k.shell.lit;
+        glows.push(k.glow);
+      }
     }
     for (const tr of city.trees) items.push(tr.item);
     items.push({ mesh: actorMesh }, city.sea);
+    // light in the air goes on last, added over everything it is in front of
+    if (dark > 0.04) items.push(city.halos, ...glows);
     const scene: Scene = {
       vp, lvp, sunDir, sunCol, sky, ground, fog, focus: at, camDir, night: dark, time: t / 1000, shadowK: up > 0.02 ? (raining ? 0.25 : cloudy ? 0.6 : 1) : 0.55 * dark,
       aoRadius: Math.max(6, 0.55 * S * TILE_PX * quality), wet: raining ? 1 : 0, warm: warm + dark * 0.2, lamps: lamps.slice(0, 24).flat(), items,

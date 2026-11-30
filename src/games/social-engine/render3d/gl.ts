@@ -9,7 +9,7 @@ uniform mat4 uVP, uLVP; uniform float uTime;
 out vec3 vPos; out vec3 vNrm; out vec3 vCol; out vec2 vUv; out float vMat; out vec4 vL;
 void main(){
   vec3 p = aPos;
-  if (aMat > 5.5) { // leaves stir
+  if (aMat > 5.5 && aMat < 6.5) { // leaves stir
     p.x += sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012*aPos.y; p.z += cos(uTime*1.1 + aPos.x*1.7)*0.010*aPos.y;
   }
   vPos = p; vNrm = aNrm; vCol = aCol; vUv = aUv; vMat = aMat; vL = uLVP*vec4(p,1.0); gl_Position = uVP*vec4(p,1.0);
@@ -33,10 +33,21 @@ float shade(float ndl){
 }
 void main(){
   vec3 n = normalize(vNrm); if (!gl_FrontFacing) n = -n;
+  if (vMat > 6.5) { // a halo: light hanging in the air round a lamp, or spilled on the paving from a window
+    float fall = pow(max(0.0, 1.0 - length(vUv)), 2.2);
+    o = vec4(vCol*fall*uNight*uLit, 0.0); return;
+  }
   vec3 alb = vCol; vec3 em = vec3(0.0); float spec = 0.0; float rough = 1.0; float puddle = 0.0;
   if (vMat > 3.5 && vMat < 5.5) {
     vec4 t = texture(uTex, vUv); alb = t.rgb;
-    if (vMat > 4.5) { vec3 e = texture(uEmis, vUv).rgb; em = e*(0.06 + 1.25*uNight)*uLit; }
+    if (vMat > 4.5) {
+      vec3 e = texture(uEmis, vUv).rgb; em = e*(0.05 + 1.05*uNight)*uLit;
+      // plaster is never one flat colour: a little mottling, rain streaks from the cornice, dirt splashed up from the street
+      float mott = hash(floor(vec2(vPos.x + vPos.z, vPos.y)*7.0));
+      alb *= 0.965 + 0.06*mott;
+      alb *= 1.0 - 0.10*smoothstep(0.55, 0.0, vPos.y);
+      alb *= 1.0 - 0.05*step(0.93, hash(vec2(floor((vPos.x + vPos.z)*3.0), 3.0)))*smoothstep(0.0, 2.5, vPos.y);
+    }
     else { // paving: darker and glossy when wet
       // stone has grain; rain darkens it and pools where the paving dips
       alb *= 0.955 + 0.09*hash(floor(vPos.xz*36.0));
@@ -66,7 +77,7 @@ void main(){
     alb = mix(alb, vec3(0.86,0.93,0.92), fo*0.75);
   } else if (vMat > 2.5 && vMat < 3.5) {
     em = alb*vUv.x*(vUv.y > 0.5 ? 1.0 : uNight);
-  } else if (vMat > 5.5) {
+  } else if (vMat > 5.5 && vMat < 6.5) {
     // foliage: clumps of light and shade, and light coming through the leaves
     float lf = hash(floor(vPos.xz*17.0) + floor(vPos.y*17.0)), lg = hash(floor(vPos.xz*5.0) + floor(vPos.y*5.0) + 7.0);
     alb *= 0.74 + 0.3*lf + 0.2*lg;
@@ -100,7 +111,7 @@ void main(){
 
 const DEPTH_VS = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=4) in float aMat; uniform mat4 uLVP; uniform float uTime;
-void main(){ vec3 p = aPos; if (aMat > 5.5) { p.x += sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012*aPos.y; } gl_Position = uLVP*vec4(p,1.0); }`;
+void main(){ vec3 p = aPos; if (aMat > 5.5 && aMat < 6.5) { p.x += sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012*aPos.y; } gl_Position = uLVP*vec4(p,1.0); }`;
 const DEPTH_FS = `#version 300 es
 precision mediump float; void main(){}`;
 
@@ -165,7 +176,7 @@ void main(){
 }`;
 
 export type Mesh = { vao: WebGLVertexArrayObject; vbo: WebGLBuffer; count: number; cap: number; dynamic: boolean };
-export type Item = { mesh: Mesh; first?: number; count?: number; tex?: WebGLTexture | null; emis?: WebGLTexture | null; alpha?: number; shadow?: boolean; lit?: number };
+export type Item = { mesh: Mesh; first?: number; count?: number; tex?: WebGLTexture | null; emis?: WebGLTexture | null; alpha?: number; shadow?: boolean; lit?: number; add?: boolean };
 export type Scene = {
   vp: Float32Array; lvp: Float32Array; sunDir: number[]; sunCol: number[]; sky: number[]; ground: number[]; fog: number[];
   focus: number[]; camDir: number[]; night: number; time: number; shadowK: number; aoRadius: number; wet: number; warm: number; lamps: number[]; items: Item[];
@@ -336,7 +347,7 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
       uLit = U(prog, "uLit");
     for (const it of items) {
       const a = it.alpha ?? 1;
-      if (shadowPass ? it.shadow === false || a < 0.5 : transparent !== a < 0.999) continue;
+      if (shadowPass ? it.shadow === false || it.add || a < 0.5 : transparent !== (a < 0.999 || !!it.add)) continue;
       if (!it.mesh.count || a <= 0.004) continue;
       gl.bindVertexArray(it.mesh.vao);
       if (!shadowPass) {
@@ -347,6 +358,7 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, it.emis ?? black);
       }
+      if (!shadowPass && transparent) gl.blendFunc(it.add ? gl.ONE : gl.SRC_ALPHA, it.add ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
       gl.drawArrays(gl.TRIANGLES, it.first ?? 0, it.count ?? it.mesh.count);
     }
   };
