@@ -1847,4 +1847,4 @@ The streets stay wet, and go on mirroring, for the best part of an hour after ra
 
 ## 2026-11-30 — SOCIAL ENGINE: quality pass 12
 
-It is April on the Bosphorus: about one tree in four is a Judas tree (erguvan) in full pink flower, shedding petals instead of leaves. Daisies and clover grow in drifts in the park grass.
+It is April on the Bosphorus: about one tree in four is a Judas tree (erguvan) in full pink flower, shedding petals instead of leaves. Daisies and clover grow in drifts in the park grass. The fountain basin is still, clear water (no surf, no misplaced mirror).
