@@ -19,7 +19,8 @@ void main(){
 const FS = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 vPos; in vec3 vNrm; in vec3 vCol; in vec2 vUv; in float vMat; in vec4 vL;
-uniform sampler2D uTex, uEmis; uniform sampler2DShadow uShadow;
+uniform sampler2D uTex, uEmis, uRefl; uniform sampler2DShadow uShadow;
+uniform vec2 uScreen, uReflShift; uniform float uReflK, uClip;
 uniform vec3 uSunDir, uSunCol, uSky, uGround, uFog, uFocus, uCamDir;
 uniform float uNight, uTime, uAlpha, uShadowK, uWet, uTexel, uLit;
 uniform vec4 uLamp[24]; uniform int uLamps;
@@ -36,6 +37,7 @@ float shade(float ndl){
   return s/9.0;
 }
 void main(){
+  if (uClip > 0.5 && vPos.y < 0.0) discard; // the mirrored pass: nothing below the waterline is reflected
   vec3 n = normalize(vNrm); if (!gl_FrontFacing) n = -n;
   if (vMat > 6.5) { // a halo: light hanging in the air round a lamp, or spilled on the paving from a window
     float fall = pow(max(0.0, 1.0 - length(vUv)), 2.2);
@@ -46,6 +48,16 @@ void main(){
     vec4 t = texture(uTex, vUv); alb = t.rgb;
     if (vMat > 4.5) {
       vec3 e = texture(uEmis, vUv).rgb; em = e*(0.05 + 1.05*uNight)*uLit;
+      // window glass: dark panes hold the sky, and flash when the sun finds them
+      float lum0 = dot(alb, vec3(0.3,0.59,0.11));
+      float glass = smoothstep(0.0, 0.07, alb.b - alb.r*1.2)*(1.0 - smoothstep(0.22, 0.4, lum0));
+      if (glass > 0.01) {
+        vec3 rd = reflect(uCamDir, n);
+        float sweep = vnoise(vec2(vPos.x + vPos.z, vPos.y)*0.45 + 3.0);
+        alb = mix(alb, uSky*(0.9 + 1.3*sweep), glass*0.5*(1.0 - uNight));
+        spec += pow(max(dot(rd, uSunDir), 0.0), 18.0)*glass*1.6;
+        rough = mix(rough, 0.35, glass);
+      }
       // plaster is never one flat colour: a little mottling, rain streaks from the cornice, dirt splashed up from the street
       float mott = hash(floor(vec2(vPos.x + vPos.z, vPos.y)*7.0));
       alb *= 0.965 + 0.06*mott;
@@ -102,6 +114,11 @@ void main(){
       }
       float pool = smoothstep(0.3, 0.62, sin(vPos.x*1.3 + sin(vPos.z*0.7)*1.4)*sin(vPos.z*1.1 + sin(vPos.x*0.9)*1.4))*uWet;
       alb *= 1.0 - 0.28*uWet - 0.2*pool; rough = 1.0 - 0.6*uWet - 0.35*pool; puddle = pool;
+      if (uReflK > 0.5 && uWet > 0.01) {
+        // wet stone mirrors the street: faintly everywhere, clearly in the puddles
+        vec2 suv = gl_FragCoord.xy/uScreen + (vnoise(vPos.xz*9.0) - 0.5)*0.006*(1.0 - pool);
+        em += texture(uRefl, suv).rgb*(0.16*uWet + 0.42*pool);
+      }
     }
   } else if (vMat > 0.5 && vMat < 1.5) {
     // pantiles: courses by height, joints staggered from course to course, each tile its own tone
@@ -120,7 +137,13 @@ void main(){
     spec = pow(max(dot(n,h),0.0), 120.0)*2.2 + pow(max(dot(n,h),0.0), 14.0)*0.14;
     // the sky seen in the water, more of it at grazing angles
     float fres = pow(1.0 - max(dot(n, -uCamDir), 0.0), 3.0);
-    alb = mix(alb, uSky*1.25, clamp(0.12 + fres*1.6, 0.0, 0.6));
+    float rk = clamp(0.2 + fres*1.6, 0.0, 0.62);
+    if (uReflK > 0.5) {
+      // the quay, the boats and the lamps stand upside down in the water, broken by the swell
+      vec2 suv = gl_FragCoord.xy/uScreen - uReflShift + n.xz*vec2(0.035, 0.06) + vec2(0.0, 0.004*w4);
+      vec3 rc = texture(uRefl, suv).rgb*0.6 + texture(uRefl, suv + vec2(0.0, 0.006)).rgb*0.2 + texture(uRefl, suv - vec2(0.0, 0.006)).rgb*0.2;
+      alb *= 1.0 - rk; em += rc*rk*0.85;
+    } else alb = mix(alb, uSky*1.25, rk);
     // foam breathing against the wall
     float fo = smoothstep(0.55, 0.0, shore + 0.12*w2 + 0.06*w4 - 0.1) * (0.6 + 0.4*hash(floor(q*14.0) + floor(uTime*1.5)));
     alb = mix(alb, vec3(0.86,0.93,0.92), fo*0.75);
@@ -232,10 +255,10 @@ void main(){
 }`;
 
 export type Mesh = { vao: WebGLVertexArrayObject; vbo: WebGLBuffer; count: number; cap: number; dynamic: boolean };
-export type Item = { mesh: Mesh; first?: number; count?: number; tex?: WebGLTexture | null; emis?: WebGLTexture | null; alpha?: number; shadow?: boolean; lit?: number; add?: boolean };
+export type Item = { mesh: Mesh; first?: number; count?: number; tex?: WebGLTexture | null; emis?: WebGLTexture | null; alpha?: number; shadow?: boolean; lit?: number; add?: boolean; refl?: boolean };
 export type Scene = {
   vp: Float32Array; lvp: Float32Array; sunDir: number[]; sunCol: number[]; sky: number[]; ground: number[]; fog: number[];
-  focus: number[]; camDir: number[]; night: number; time: number; shadowK: number; aoRadius: number; wet: number; warm: number; lamps: number[]; items: Item[];
+  focus: number[]; camDir: number[]; night: number; time: number; shadowK: number; aoRadius: number; wet: number; warm: number; lamps: number[]; items: Item[]; mirror?: number;
 };
 
 export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
@@ -356,7 +379,8 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
     depthTex: WebGLTexture | null = null,
     aoT: Target | null = null,
     softA: Target | null = null,
-    softB: Target | null = null;
+    softB: Target | null = null,
+    reflT: Target | null = null;
   const resize = (w: number, h: number): void => {
     if (w === W && h === H) return;
     W = canvas.width = w;
@@ -396,13 +420,23 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
     aoT = target(w >> 1, h >> 1);
     softA = target(w >> 1, h >> 1);
     softB = target(w >> 1, h >> 1);
+    if (!lite) {
+      reflT = target(w >> 1, h >> 1);
+      const rb = gl.createRenderbuffer()!;
+      gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w >> 1, h >> 1);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, reflT.fbo);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) reflT = null;
+    }
   };
 
-  const drawItems = (items: Item[], prog: WebGLProgram, shadowPass: boolean, transparent: boolean): void => {
+  const drawItems = (items: Item[], prog: WebGLProgram, shadowPass: boolean, transparent: boolean, mirror = false): void => {
     const uAlpha = U(prog, "uAlpha"),
       uLit = U(prog, "uLit");
     for (const it of items) {
       const a = it.alpha ?? 1;
+      if (mirror && (it.refl === false || a < 0.5)) continue;
       if (shadowPass ? it.shadow === false || it.add || a < 0.5 : transparent !== (a < 0.999 || !!it.add)) continue;
       if (!it.mesh.count || a <= 0.004) continue;
       gl.bindVertexArray(it.mesh.vao);
@@ -436,40 +470,64 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
       drawItems(s.items, depth, true, false);
       gl.disable(gl.POLYGON_OFFSET_FILL);
     }
-    // 2. the scene
+    // 2. the scene, first upside down for the water and the wet stone to mirror, then as the eye sees it
+    const useRefl = !!reflT && (s.mirror ?? 0) !== 0;
+    const scene = (mirror: boolean): void => {
+      gl.useProgram(main);
+      let vp = s.vp;
+      if (mirror) {
+        vp = new Float32Array(s.vp);
+        for (let i = 4; i < 8; i++) vp[i] = -vp[i];
+      }
+      gl.uniformMatrix4fv(U(main, "uVP"), false, vp);
+      gl.uniformMatrix4fv(U(main, "uLVP"), false, s.lvp);
+      gl.uniform3fv(U(main, "uSunDir"), s.sunDir);
+      gl.uniform3fv(U(main, "uSunCol"), s.sunCol);
+      gl.uniform3fv(U(main, "uSky"), s.sky);
+      gl.uniform3fv(U(main, "uGround"), s.ground);
+      gl.uniform3fv(U(main, "uFog"), s.fog);
+      gl.uniform3fv(U(main, "uFocus"), s.focus);
+      gl.uniform3fv(U(main, "uCamDir"), s.camDir);
+      gl.uniform1f(U(main, "uNight"), s.night);
+      gl.uniform1f(U(main, "uTime"), s.time);
+      gl.uniform1f(U(main, "uShadowK"), s.shadowK);
+      gl.uniform1f(U(main, "uWet"), s.wet);
+      gl.uniform1f(U(main, "uTexel"), 1 / SH);
+      gl.uniform1i(U(main, "uTex"), 0);
+      gl.uniform1i(U(main, "uEmis"), 1);
+      gl.uniform1i(U(main, "uShadow"), 2);
+      gl.uniform1i(U(main, "uRefl"), 3);
+      gl.uniform1f(U(main, "uClip"), mirror ? 1 : 0);
+      gl.uniform1f(U(main, "uReflK"), !mirror && useRefl ? 1 : 0);
+      gl.uniform2f(U(main, "uScreen"), W, H);
+      // the mirror is taken about the ground; the sea lies lower, which in this projection is a plain shift of the picture
+      gl.uniform2f(U(main, "uReflShift"), s.vp[4] * (s.mirror ?? 0) * 0.5, s.vp[5] * (s.mirror ?? 0) * 0.5);
+      gl.uniform1i(U(main, "uLamps"), Math.min(24, s.lamps.length / 4));
+      if (s.lamps.length) gl.uniform4fv(U(main, "uLamp"), new Float32Array(s.lamps.slice(0, 96)));
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, !mirror && useRefl ? reflT!.tex : black);
+      drawItems(s.items, main, false, false, mirror);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      drawItems(s.items, main, false, true, mirror);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    };
+    if (useRefl) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, reflT!.fbo);
+      gl.viewport(0, 0, reflT!.w, reflT!.h);
+      gl.clearColor(s.sky[0] * 1.25, s.sky[1] * 1.25, s.sky[2] * 1.25, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      scene(true);
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFbo);
     gl.viewport(0, 0, W, H);
     gl.clearColor(s.fog[0], s.fog[1], s.fog[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.useProgram(main);
-    gl.uniformMatrix4fv(U(main, "uVP"), false, s.vp);
-    gl.uniformMatrix4fv(U(main, "uLVP"), false, s.lvp);
-    gl.uniform3fv(U(main, "uSunDir"), s.sunDir);
-    gl.uniform3fv(U(main, "uSunCol"), s.sunCol);
-    gl.uniform3fv(U(main, "uSky"), s.sky);
-    gl.uniform3fv(U(main, "uGround"), s.ground);
-    gl.uniform3fv(U(main, "uFog"), s.fog);
-    gl.uniform3fv(U(main, "uFocus"), s.focus);
-    gl.uniform3fv(U(main, "uCamDir"), s.camDir);
-    gl.uniform1f(U(main, "uNight"), s.night);
-    gl.uniform1f(U(main, "uTime"), s.time);
-    gl.uniform1f(U(main, "uShadowK"), s.shadowK);
-    gl.uniform1f(U(main, "uWet"), s.wet);
-    gl.uniform1f(U(main, "uTexel"), 1 / SH);
-    gl.uniform1i(U(main, "uTex"), 0);
-    gl.uniform1i(U(main, "uEmis"), 1);
-    gl.uniform1i(U(main, "uShadow"), 2);
-    gl.uniform1i(U(main, "uLamps"), Math.min(24, s.lamps.length / 4));
-    if (s.lamps.length) gl.uniform4fv(U(main, "uLamp"), new Float32Array(s.lamps.slice(0, 96)));
-    gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D, shadowTex);
-    drawItems(s.items, main, false, false);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.depthMask(false);
-    drawItems(s.items, main, false, true);
-    gl.depthMask(true);
-    gl.disable(gl.BLEND);
+    scene(false);
     if (msaa) {
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msaa);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, resolve!.fbo);

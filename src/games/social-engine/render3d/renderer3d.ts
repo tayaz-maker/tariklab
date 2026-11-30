@@ -15,7 +15,7 @@ import { FERRY } from "../render/props.ts";
 import { CRIES, type Frame, type View } from "../render/renderer.ts";
 import { Geo, MAT, PX_H } from "./geo.ts";
 import { createEngine, lookAt, mul, norm, ortho, cross, type Item, type Scene } from "./gl.ts";
-import { BZ, buildCity, groundH, type City } from "./city.ts";
+import { BZ, SEA_H, buildCity, groundH, type City } from "./city.ts";
 import { PERSON, cat, ferry, gull, person, pigeon, ring } from "./actors.ts";
 
 const SHOP_HOURS: Record<string, [number, number]> = {
@@ -63,6 +63,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
   const cut: Record<string, number> = {},
     ghost: Record<string, number> = {},
     treeFade: number[] = [],
+    gait: Record<string, { a: number; m: number }> = {},
     greeted = new Map<string, number>();
 
   function resize(): void {
@@ -229,7 +230,14 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
         moving = n ? n.pi < n.path.length && w.convo?.npc !== id : pl.moving,
         bed = SPOTS[homeSpots(homeOfTier(pl.home.tier)).bed],
         [dx, dy] = lie ? [bed.x, bed.y] : [ix, iy];
-      person(g, dx, dy, lie ? 0.3 : groundH(dx, dy), { look: n ? n.look : pl.look, fx: n ? n.fx : pl.fx, fy: n ? n.fy : pl.fy, moving, act, t, phase: (hashStr(id) % 997) / 997, sit, umbrella, talk, lie });
+      // nobody snaps round or breaks into a full stride from a standstill: turn and gait are eased
+      const want = Math.atan2(n ? n.fy : pl.fy, n ? n.fx : pl.fx),
+        ps = (gait[id] ??= { a: want, m: moving ? 1 : 0 });
+      let da = want - ps.a;
+      da -= Math.round(da / (Math.PI * 2)) * Math.PI * 2;
+      ps.a += da * Math.min(1, dt / 110);
+      ps.m += ((moving ? 1 : 0) - ps.m) * Math.min(1, dt / 140);
+      person(g, dx, dy, lie ? 0.3 : groundH(dx, dy), { look: n ? n.look : pl.look, fx: Math.cos(ps.a), fy: Math.sin(ps.a), moving, amp: ps.m, act, t, phase: (hashStr(id) % 997) / 997, sit, umbrella, talk, lie });
       heads[id] = [dx, dy, (sit ? 1.52 : 1.86) * PERSON];
     };
     for (const n of w.npcs) if (!n.hidden) one(n.id, n.x, n.y, n);
@@ -347,6 +355,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
 
     // ---- the scene ---------------------------------------------------------------------------
     const evening = tm >= hm(17, 30) || tm < hm(0, 30) ? 1 : tm < hm(2) ? 0.45 : 0.2;
+    city.ground.refl = city.rooms.refl = city.sea.refl = city.halos.refl = false;
     const items: Item[] = [city.ground, city.street, city.signed, city.landmarks, city.rooms];
     const glows: Item[] = [];
     for (const k of city.blocks) {
@@ -368,7 +377,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     if (dark > 0.04) items.push(city.halos, ...glows);
     const scene: Scene = {
       vp, lvp, sunDir, sunCol, sky, ground, fog, focus: at, camDir, night: dark, time: t / 1000, shadowK: up > 0.02 ? (raining ? 0.25 : cloudy ? 0.6 : 1) : 0.55 * dark,
-      aoRadius: Math.max(6, 0.55 * S * TILE_PX * quality), wet: raining ? 1 : 0, warm: warm + dark * 0.2, lamps: lamps.slice(0, 24).flat(), items,
+      aoRadius: Math.max(6, 0.55 * S * TILE_PX * quality), wet: raining ? 1 : 0, mirror: quality > 0.6 ? 2 * SEA_H : 0, warm: warm + dark * 0.2, lamps: lamps.slice(0, 24).flat(), items,
     };
     engine.render(scene);
 

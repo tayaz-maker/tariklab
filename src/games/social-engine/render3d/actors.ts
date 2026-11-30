@@ -13,7 +13,7 @@ const B = (g: Geo, x: number, y: number, h: number, rx: number, rh: number, col:
 /** Person units are metres; this many tiles to the metre. */
 export const PERSON = 0.8;
 
-export type Pose3 = { look: Look; fx: number; fy: number; moving: boolean; act: string; t: number; phase: number; sit: boolean; umbrella?: boolean; talk?: boolean; lie?: boolean };
+export type Pose3 = { look: Look; fx: number; fy: number; moving: boolean; act: string; t: number; phase: number; sit: boolean; umbrella?: boolean; talk?: boolean; lie?: boolean; amp?: number };
 
 export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void {
   const L = p.look,
@@ -36,10 +36,12 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
     return;
   }
   const ph = (p.t / 1000) * 9.5 + p.phase * 6.28,
-    sw = p.moving ? Math.sin(ph) : 0,
-    bob = p.moving ? Math.abs(Math.cos(ph)) * 0.035 : Math.sin(p.t / 900 + p.phase * 9) * 0.006;
+    // how much of a stride this is: eases in as someone sets off and out as they stop
+    amp = p.amp ?? (p.moving ? 1 : 0),
+    sw = Math.sin(ph) * amp,
+    bob = Math.abs(Math.cos(ph)) * 0.035 * amp + Math.sin(p.t / 900 + p.phase * 9) * 0.006 * (1 - amp);
   const face = Math.atan2(p.fy, p.fx),
-    twist = p.moving ? Math.sin(ph) * 0.09 : Math.sin(p.t / 2300 + p.phase * 11) * 0.05;
+    twist = Math.sin(ph) * 0.09 * amp + Math.sin(p.t / 2300 + p.phase * 11) * 0.05 * (1 - amp);
   g.place(x, y, h, face + twist, PERSON);
   const hip = p.sit ? 0.5 : 0.8 + bob,
     sh = hip + 0.5,
@@ -60,7 +62,7 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
       B(g, 0.6, hy, 0.045, 0.07, 0.05, shoe);
     } else {
       const a = s * sw * 0.55,
-        lift = p.moving ? Math.max(0, -s * Math.cos(ph)) * 0.75 : 0,
+        lift = Math.max(0, -s * Math.cos(ph)) * 0.75 * amp,
         knee: V3 = [Math.sin(a) * 0.4, hy, hip - Math.cos(a) * 0.4],
         b = a - lift,
         ankle: V3 = [knee[0] + Math.sin(b) * 0.36, hy, Math.max(0.07, knee[2] - Math.cos(b) * 0.36)];
@@ -131,7 +133,7 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
     } else {
       const a = -s * sw * 0.5 + 0.04;
       elbow = [Math.sin(a) * 0.26, sy * 1.05, sh - 0.03 - Math.cos(a) * 0.26];
-      const b = a + (p.moving ? 0.4 : 0.14);
+      const b = a + 0.14 + 0.26 * amp;
       hand = [elbow[0] + Math.sin(b) * 0.24, sy * 1.03, elbow[2] - Math.cos(b) * 0.24];
     }
     const sleeve = s > 0 ? top : C(shade(topHex, -0.08));
