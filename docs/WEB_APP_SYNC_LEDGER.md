@@ -1828,3 +1828,7 @@ The 3D view gains a mirrored scene pass (half resolution, skipped in lite mode a
 ## 2026-11-30 — SOCIAL ENGINE: quality pass 7
 
 The statue on the square is a working fountain: a filled basin, four arcs of water from bronze spouts, rings where they land. The ferry leaves a wake of foam astern and a curl off the hull while it moves. Where nothing stands in the water's mirror there is sky with the same drifting clouds whose shadows cross the square. `?qa=1&fx=1` keeps the full effects on in the test harness so the reflection path can be photographed.
+
+## 2026-11-30 — SOCIAL ENGINE: quality pass 8
+
+A fishing boat works its way along the strait beyond the ferry berth, with a wake and its own reflection. The old tram line runs down Çarşı Sokağı and Değirmen Caddesi as two steel rails let into the setts. Moonlight glitters on the water at night. Panels, prompts and toasts ease in, buttons respond to hover and press, and status bars glide; all of it is switched off under `prefers-reduced-motion`. Release note: the production workflow needs every push workflow on the commit finished, not only `ci`; dispatching earlier fails its guard.

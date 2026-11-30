@@ -98,8 +98,16 @@ void main(){
         alb *= 1.0 + (0.5 - 0.5*bev)*0.05*fade*(1.0 - joint);
         // worn and stained here and there
         alb *= 0.93 + 0.1*vnoise(vPos.xz*0.8 + 5.0) + 0.04*vnoise(vPos.xz*4.0);
+        if (setts && (kind < 1.5 || kind > 8.5) && vPos.x > 8.0) {
+          // the old tram line still runs down the street: two steel rails let into the setts
+          float rz = min(abs(vPos.z - 10.55), abs(vPos.z - 11.45));
+          float steel = smoothstep(0.035 + aa, 0.02, rz), groove = smoothstep(0.075 + aa, 0.05, rz)*(1.0 - steel);
+          alb = mix(alb, alb*0.55, groove);
+          alb = mix(alb, vec3(0.52,0.54,0.56), steel);
+          if (steel > 0.5) rough = 0.3;
+        }
         if (setts) {
-          rough = 0.88;
+          rough = min(rough, 0.88);
           // an iron manhole cover every so often, and a drain grate by the kerb
           vec2 mc = floor(vPos.xz/vec2(7.0, 3.0)), mo = vPos.xz - (mc + 0.5)*vec2(7.0, 3.0) - (vec2(hash(mc + 2.0), hash(mc + 5.0)) - 0.5)*vec2(4.0, 1.2);
           float md = length(mo);
@@ -134,7 +142,7 @@ void main(){
     float depth = clamp(vCol.r, 0.0, 1.0), shore = (1.0 - depth)*7.0;
     alb = mix(vec3(0.035,0.17,0.25), vec3(0.10,0.42,0.45), depth*depth) * (0.93 + 0.07*w3);
     vec3 h = normalize(uSunDir - uCamDir);
-    spec = pow(max(dot(n,h),0.0), 120.0)*2.2 + pow(max(dot(n,h),0.0), 14.0)*0.14;
+    spec = (pow(max(dot(n,h),0.0), 120.0)*2.2 + pow(max(dot(n,h),0.0), 14.0)*0.14)*(1.0 + 5.0*uNight);
     // the sky seen in the water, more of it at grazing angles
     float fres = pow(1.0 - max(dot(n, -uCamDir), 0.0), 3.0);
     float rk = clamp(0.2 + fres*1.6, 0.0, 0.62);

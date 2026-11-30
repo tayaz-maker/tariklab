@@ -160,3 +160,14 @@ button { cursor: pointer; font: inherit; }
 @media (max-height: 640px) { .mini { display: none; } }
 
 .wanted { margin-top: 6px; font-size: 11.5px; font-weight: 700; color: #ff9c8a; letter-spacing: 0.02em; }
+
+/* panels and prompts arrive rather than appear */
+@keyframes rise { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: translateX(-50%) translateY(8px); } to { opacity: 1; transform: translateX(-50%); } }
+#panel > * { animation: rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.talk, .prompt, .toast { animation: pop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+button { transition: transform 0.12s ease, filter 0.12s ease, background-color 0.12s ease; }
+button:hover:not(:disabled) { filter: brightness(1.08); }
+button:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+.bar i, .bar span { transition: width 0.5s ease; }
+@media (prefers-reduced-motion: reduce) { #panel > *, .talk, .prompt, .toast, .feed div { animation: none; } button, .bar i, .bar span { transition: none; } }
