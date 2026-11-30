@@ -453,12 +453,13 @@ export function buildCity(E: Engine): City {
   const groundTex = E.texture(gc);
   const groundFirst = g.n;
   g.mat = MAT.ground;
-  const white: V3 = [1, 1, 1];
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       if (tileAt(x, y) === T.SEA) continue;
       const h = isRoad(x, y) ? -ROAD_DROP : 0;
-      g.quad([x, y + 1, h], [x + 1, y + 1, h], [x + 1, y, h], [x, y, h], white, [x / W, (y + 1) / H, (x + 1) / W, y / H]);
+      // the colour is not shown (the texture is): it tells the shader what the ground is made of, so it can lay stones, setts, planks or grass
+      const kind: V3 = [tileAt(x, y) / 10, 1, 1];
+      g.quad([x, y + 1, h], [x + 1, y + 1, h], [x + 1, y, h], [x, y, h], kind, [x / W, (y + 1) / H, (x + 1) / W, y / H]);
     }
   const groundCount = g.n - groundFirst;
 

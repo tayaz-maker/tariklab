@@ -1804,3 +1804,7 @@ The map grows east from 48 to 84 tiles. The old east shore becomes a canal cross
 ## 2026-11-30 — SOCIAL ENGINE: quality pass
 
 Street lamps cast a soft halo and shop windows spill light on the pavement at night; lit windows show a room (lamp glow, curtains, glazing bars, goods on display) instead of a flat bright panel. Plaster on façades is weathered (mottling, rain streaks, dirt near the ground). Rooms have wall thickness, a dado rail, skirting, floor joints, a pendant lamp and a bookshelf beside the window. People have slightly larger heads and light shoe soles so they read better from a distance. The HUD no longer overlaps: clock and goal cards share one column, Sağlık and Moral bars join Tokluk and Enerji, and the minimap is larger. No sound was added: the product rule guarded by `scripts/silence.test.mjs` stands.
+
+## 2026-11-30 — SOCIAL ENGINE: quality pass 2
+
+The ground is laid, not painted flat: flagstones on the square and quay, small setts on roads and alleys, planks with gaps on the pier, mown grass in the park (all procedural in the ground shader, anti-aliased by distance). Tree crowns are ragged faceted masses instead of heaps of smooth balls, with smoother leaf dappling. People standing about read a phone, put hands on hips or fold their arms, and the body turns slightly with each step.
