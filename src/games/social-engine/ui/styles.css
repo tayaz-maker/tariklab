@@ -171,3 +171,6 @@ button:hover:not(:disabled) { filter: brightness(1.08); }
 button:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
 .bar i, .bar span { transition: width 0.5s ease; }
 @media (prefers-reduced-motion: reduce) { #panel > *, .talk, .prompt, .toast, .feed div { animation: none; } button, .bar i, .bar span { transition: none; } }
+/* a conversation has the bottom of the screen to itself */
+.keys, .feed { transition: opacity 0.25s ease; }
+body:has(#talk:not([hidden])) .keys, body:has(#talk:not([hidden])) .feed { opacity: 0; pointer-events: none; }
