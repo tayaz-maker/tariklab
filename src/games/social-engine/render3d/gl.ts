@@ -20,7 +20,8 @@ const FS = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 vPos; in vec3 vNrm; in vec3 vCol; in vec2 vUv; in float vMat; in vec4 vL;
 uniform sampler2D uTex, uEmis, uRefl; uniform sampler2DShadow uShadow;
-uniform vec2 uScreen, uReflShift; uniform float uReflK, uClip, uMist;
+uniform vec2 uScreen, uReflShift; uniform float uReflK, uClip, uMist, uSnowK;
+uniform vec4 uSeason; // x: Judas trees in flower, y: autumn colour, z: bare branches, w: snow lying
 uniform vec3 uSunDir, uSunCol, uSky, uGround, uFog, uFocus, uCamDir;
 uniform float uNight, uTime, uAlpha, uShadowK, uWet, uTexel, uLit;
 uniform vec4 uLamp[24]; uniform int uLamps;
@@ -128,6 +129,12 @@ void main(){
           }
         }
       }
+      if (uSeason.w > 0.01) {
+        // snow lies deep on the grass, trodden thin on the paving, and the tram keeps the street clear
+        float sk = floor(vCol.r*10.0 + 0.5), tread = vnoise(vPos.xz*0.55 + 9.0)*0.6 + vnoise(vPos.xz*2.1)*0.4;
+        float cover = sk == 5.0 ? 0.97 : (sk == 1.0 || sk == 9.0) ? smoothstep(0.62, 0.9, tread)*0.6 : (sk == 6.0 || sk == 7.0) ? 0.0 : smoothstep(0.3, 0.62, tread)*0.9;
+        alb = mix(alb, vec3(0.92,0.94,0.98)*(0.93 + 0.07*vnoise(vPos.xz*6.0)), cover*uSeason.w);
+      }
       float pool = smoothstep(0.3, 0.62, sin(vPos.x*1.3 + sin(vPos.z*0.7)*1.4)*sin(vPos.z*1.1 + sin(vPos.x*0.9)*1.4))*uWet;
       alb *= 1.0 - 0.28*uWet - 0.2*pool; rough = 1.0 - 0.6*uWet - 0.35*pool; puddle = pool;
       // rain rings: every drop that lands spreads a circle and is gone
@@ -154,6 +161,8 @@ void main(){
     float c = fract(vPos.y*13.0), j = fract(along);
     alb *= 0.86 + 0.2*hash(vec2(row, floor(along))) ;
     alb *= 1.0 - 0.3*smoothstep(0.8,1.0,c) - 0.12*smoothstep(0.9,1.0,j);
+    // snow lies on the roofs, thinner towards the eaves where it slides
+    alb = mix(alb, vec3(0.93,0.95,0.98), uSeason.w*uSnowK*smoothstep(0.15, 0.6, n.y)*(0.72 + 0.28*vnoise(vPos.xz*1.3)));
   } else if (vMat > 1.5 && vMat < 2.5) {
     // the strait: two crossing swells bend the surface, the sun glints on it, the sky tints it
     vec2 q = vPos.xz;
@@ -192,10 +201,23 @@ void main(){
     vec3 lp = vPos*vec3(1.0, 1.25, 1.0);
     float lf = vnoise(lp.xz*19.0 + lp.y*13.0), lg = vnoise(lp.xz*4.5 + lp.y*3.7 + 7.0), lh = hash(floor(lp.xz*46.0) + floor(lp.y*46.0));
     alb *= 0.66 + 0.3*lf + 0.26*lg + 0.1*lh;
-    float pinkish = step(vCol.g*1.15, vCol.r);
+    float pinkish = step(vCol.g*1.15, vCol.r), tall = smoothstep(0.9, 1.6, vPos.y);
+    // the year turns: blossom goes over to green, green to gold and rust, and in winter most of the leaves are down
+    if (uSeason.z > 0.01 && tall > 0.5 && hash(floor(vPos.xz*13.0) + floor(vPos.y*13.0)*7.31) < uSeason.z*0.9) discard;
+    float lum1 = dot(alb, vec3(0.3,0.59,0.11));
+    alb = mix(alb, vec3(0.34,0.62,0.26)*(0.35 + lum1*1.5), pinkish*(1.0 - uSeason.x));
+    pinkish *= uSeason.x;
+    float turn = vnoise(vPos.xz*0.33 + 5.0);
+    vec3 fall = mix(vec3(0.95,0.62,0.12), vec3(0.74,0.24,0.1), smoothstep(0.35, 0.7, turn));
+    alb = mix(alb, fall*(0.3 + lum1*1.7), uSeason.y*tall*(1.0 - pinkish)*smoothstep(0.1, 0.4, turn + uSeason.y*0.5));
+    // what still hangs on in winter is brown and dry
+    alb = mix(alb, vec3(0.44,0.31,0.18)*(0.5 + lum1*1.2), uSeason.z*tall);
+    alb = mix(alb, vec3(0.93,0.95,0.98), uSeason.w*uSnowK*smoothstep(0.25, 0.7, n.y)*0.85);
     alb = mix(alb, alb*mix(vec3(1.1,1.08,0.7), vec3(1.12,0.95,1.05), pinkish), smoothstep(0.55, 0.9, lg)*0.4);
     alb += mix(vec3(0.12,0.14,0.02), vec3(0.16,0.06,0.12), pinkish)*max(dot(n, uSunDir)*0.5+0.5, 0.0)*lf*min(1.0, uSunCol.g);
   }
+  // and snow caps whatever faces the sky: awnings, flat roofs, ledges, the tops of walls and lamps
+  if (uSeason.w*uSnowK > 0.01 && (vMat < 0.5 || (vMat > 4.5 && vMat < 5.5)) && vPos.y > 0.25) alb = mix(alb, vec3(0.93,0.95,0.98), uSeason.w*uSnowK*smoothstep(0.75, 0.95, n.y)*0.9);
   float ndl = max(dot(n, uSunDir), 0.0);
   float sh = mix(1.0, shade(ndl), uShadowK);
   // slow cloud shadows drifting across the district by day
@@ -296,10 +318,10 @@ void main(){
 }`;
 
 export type Mesh = { vao: WebGLVertexArrayObject; vbo: WebGLBuffer; count: number; cap: number; dynamic: boolean };
-export type Item = { mesh: Mesh; first?: number; count?: number; tex?: WebGLTexture | null; emis?: WebGLTexture | null; alpha?: number; shadow?: boolean; lit?: number; add?: boolean; refl?: boolean };
+export type Item = { mesh: Mesh; first?: number; count?: number; tex?: WebGLTexture | null; emis?: WebGLTexture | null; alpha?: number; shadow?: boolean; lit?: number; add?: boolean; refl?: boolean; snow?: boolean };
 export type Scene = {
   vp: Float32Array; lvp: Float32Array; sunDir: number[]; sunCol: number[]; sky: number[]; ground: number[]; fog: number[];
-  focus: number[]; camDir: number[]; night: number; time: number; shadowK: number; aoRadius: number; wet: number; warm: number; lamps: number[]; items: Item[]; mirror?: number; mist?: number;
+  focus: number[]; camDir: number[]; night: number; time: number; shadowK: number; aoRadius: number; wet: number; warm: number; lamps: number[]; items: Item[]; mirror?: number; mist?: number; season?: [number, number, number, number];
 };
 
 export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
@@ -474,7 +496,8 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
 
   const drawItems = (items: Item[], prog: WebGLProgram, shadowPass: boolean, transparent: boolean, mirror = false): void => {
     const uAlpha = U(prog, "uAlpha"),
-      uLit = U(prog, "uLit");
+      uLit = U(prog, "uLit"),
+      uSnowK = U(prog, "uSnowK");
     for (const it of items) {
       const a = it.alpha ?? 1;
       if (mirror && (it.refl === false || a < 0.5)) continue;
@@ -484,6 +507,7 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
       if (!shadowPass) {
         gl.uniform1f(uAlpha, a);
         gl.uniform1f(uLit, it.lit ?? 1);
+        gl.uniform1f(uSnowK, it.snow === false ? 0 : 1);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, it.tex ?? black);
         gl.activeTexture(gl.TEXTURE1);
@@ -540,6 +564,7 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
       gl.uniform1i(U(main, "uRefl"), 3);
       gl.uniform1f(U(main, "uClip"), mirror ? 1 : 0);
       gl.uniform1f(U(main, "uMist"), s.mist ?? 0);
+      gl.uniform4fv(U(main, "uSeason"), s.season ?? [1, 0, 0, 0]);
       gl.uniform1f(U(main, "uReflK"), !mirror && useRefl ? 1 : 0);
       gl.uniform2f(U(main, "uScreen"), W, H);
       // the mirror is taken about the ground; the sea lies lower, which in this projection is a plain shift of the picture

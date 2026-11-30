@@ -343,6 +343,8 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "karakol", label: "Polis Merkezi'ne gir", x: 55.5, y: 19.5 },
   { id: "ibadet", label: "Camiye gir", x: 77.5, y: 21.5 },
   { id: "atm", label: "ATM'yi kullan", x: 58.5, y: 25.35 },
+  // the tram stops, on the north pavement of the street (sim/tram.ts keeps the same list)
+  ...[10.5, 24.5, 39.5, 60.5, 72.5].map((x) => ({ id: "tramvay", label: "Tramvaya bin", x, y: 9.5 })),
 ];
 spot("w.iskele", "work", 26.4, 28.45, -1, 0);
 [[23, 29], [24, 29], [23, 30], [24, 30], [23, 31], [24, 31], [25, 30], [25, 32], [23, 32], [24, 32]].forEach(

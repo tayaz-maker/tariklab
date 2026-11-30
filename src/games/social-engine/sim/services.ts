@@ -3,6 +3,7 @@ import { type View, financeAct, financeView } from "./finance.ts";
 import { nightAct, nightView } from "./night.ts";
 import { LIFE, lifeAct, lifeView } from "./life.ts";
 import { crimeAct, crimeView } from "./crime.ts";
+import { tramAct, tramView } from "./tram.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
 // tote, a back room. Each one describes itself as plain data (a View) and answers one action
@@ -14,11 +15,13 @@ const CRIME = new Set(["suc", "avukat", "karakol"]);
 export const PARENT: Record<string, string> = { avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat" };
 
 export function serviceView(w: World, id: string): View {
+  if (id === "tramvay") return tramView(w);
   return CRIME.has(id) ? crimeView(w, id) : MONEY.has(id) ? financeView(w, id) : LIFE.has(id) ? lifeView(w, id) : nightView(w, id);
 }
 
 export function serviceAct(w: World, id: string, action: string, amount: number): string {
   if (w.over) return "Artık yapılacak bir şey yok.";
   if (w.player.sleepUntil > 0) return "Şu an hiçbir şey yapacak hâlde değilsin.";
+  if (id === "tramvay") return tramAct(w, action);
   return CRIME.has(id) ? crimeAct(w, id, action) : MONEY.has(id) ? financeAct(w, id, action, amount) : LIFE.has(id) ? lifeAct(w, id, action, amount) : nightAct(w, id, action, amount);
 }

@@ -4,7 +4,7 @@
 // a transparent canvas laid over the scene, so they stay sharp.
 import { hash, hashStr } from "../core/rng.ts";
 import type { Npc, World } from "../core/types.ts";
-import { TPM, hm, minuteOf, todOf } from "../core/time.ts";
+import { TPM, dateOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { ferryAt } from "../sim/ferry.ts";
 import { BUILDINGS, H, SPOTS, T, VENUES, W, homeOfTier, homeSpots, isOpenAt, isSheltered, tileAt, venueAt } from "../world/map.ts";
 import { AMBIENT } from "../world/lines.ts";
@@ -13,6 +13,7 @@ import { HH, HW, rrect } from "../render/iso.ts";
 import { heightOf } from "../render/buildings.ts";
 import { FERRY } from "../render/props.ts";
 import { CRIES, type Frame, type View } from "../render/renderer.ts";
+import { TRAM_STOPS as TRAM_LINE } from "../sim/tram.ts";
 import { Geo, MAT, PX_H } from "./geo.ts";
 import { createEngine, lookAt, mul, norm, ortho, cross, type Item, type Scene } from "./gl.ts";
 import { BZ, SEA_H, buildCity, erguvan, groundH, type City } from "./city.ts";
@@ -25,6 +26,24 @@ const SHOP_HOURS: Record<string, [number, number]> = {
 // where butterflies live: a few spots on the grass
 const GRASS: [number, number][] = [];
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tileAt(x, y) === T.GRASS && hash(x, y, 77) < 0.12 && GRASS.length < 10) GRASS.push([x + 0.5, y + 0.5]);
+/**
+ * What the time of year does to the district, from the date alone: Judas trees flower from late March to
+ * early June, the leaves turn through October and are down by mid-December, snow lies from late December
+ * to late February, and the first leaves are out again in March.
+ */
+export function seasonOf(mo: number, d: number): [number, number, number, number] {
+  const doy = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][mo - 1] + d,
+    ramp = (a: number, b: number): number => Math.max(0, Math.min(1, (doy - a) / (b - a)));
+  const bloom = Math.min(ramp(78, 92), 1 - ramp(140, 160)),
+    autumn = Math.min(ramp(262, 300), 1 - ramp(345, 356)),
+    bare = doy < 120 ? 1 - ramp(62, 88) : ramp(318, 349),
+    snow = doy < 120 ? 1 - ramp(50, 60) : ramp(354, 362);
+  return [bloom, autumn, bare, snow];
+}
+let seasonOverride: [number, number] | null = null;
+/** For photographs and tests: show the district as on this day of the year, whatever the game's date. */
+export const showSeason = (mo: number, d: number): void => void (seasonOverride = mo ? [mo, d] : null);
+
 // the flagpole on the police station roof: where the hoist is, and how high the roof stands
 const KARAKOL = BUILDINGS.find((b) => b.id === "karakol");
 const FLAG: [number, number, number] | null = KARAKOL ? [KARAKOL.x1 - 0.5, KARAKOL.y1 - 0.4, heightOf(KARAKOL) * BZ] : null;
@@ -60,7 +79,8 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
   // the tram on Çarşı Sokağı: where it is, which way it faces, how fast, how long it still waits at a stop
   const car = { x: 12, dir: 1, v: 0, wait: 3000 };
   const TRAM_Y = 11,
-    TRAM_STOPS = [10.5, 24.5, 39.5, 60.5, W - 2.5];
+    TRAM_STOPS = TRAM_LINE.map((q) => q.x);
+  let lastPX = NaN;
   let Wp = 0,
     Hp = 0,
     dpr = 1,
@@ -117,8 +137,11 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       tm = todOf(m),
       raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to,
       cloudy = w.weather.kind !== "clear",
+      today = dateOf(m),
+      season = seasonOf(seasonOverride ? seasonOverride[0] : today.mo, seasonOverride ? seasonOverride[1] : today.d),
+      snowing = raining && season[3] > 0.5,
       // the streets stay wet for the best part of an hour after the rain stops
-      wetK = raining ? 1 : w.weather.kind === "rain" && m >= w.weather.to ? Math.max(0, 1 - (m - w.weather.to) / 50) : 0,
+      wetK = snowing ? 0.3 : raining ? 1 : w.weather.kind === "rain" && m >= w.weather.to ? Math.max(0, 1 - (m - w.weather.to) / 50) : 0,
       light = daylight(tod, w.weather, raining),
       dark = light.dark;
 
@@ -318,6 +341,13 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     }
     // the tram: runs the length of the street and back, calls at its stops, and waits for anyone on the line
     {
+      // someone who has just ridden steps off beside the car: bring it to their stop
+      if (Math.abs(w.player.x - lastPX) > 5 && Math.abs(w.player.y - 9.5) < 0.3) {
+        car.x = TRAM_STOPS.reduce((a, b) => (Math.abs(b - w.player.x) < Math.abs(a - w.player.x) ? b : a));
+        car.v = 0;
+        car.wait = 5000;
+      }
+      lastPX = w.player.x;
       const people: [number, number][] = w.npcs.filter((q) => !q.hidden).map((q) => [q.x, q.y]);
       if (f.showPlayer) people.push([w.player.x, w.player.y]);
       const ahead = people.some(([px, py]) => py > TRAM_Y - 0.95 && py < TRAM_Y + 0.95 && (px - car.x) * car.dir > 1.2 && (px - car.x) * car.dir < 4.6);
@@ -376,7 +406,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
         tz = Math.sin(tilt) * r;
       g.quad([x - cx - cy, y - cy + cx, z - tz], [x + cx - cy, y + cy + cx, z + tz], [x + cx + cy, y + cy - cx, z + tz], [x - cx + cy, y - cy - cx, z - tz], col);
     };
-    if (!raining && dark < 0.6)
+    if (!raining && dark < 0.6 && season[2] < 0.9)
       for (let i = 0; i < city.trees.length; i++) {
         const tr = city.trees[i];
         if (!inView(tr.x, tr.y, 60)) continue;
@@ -389,11 +419,12 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
             sway = Math.sin(k * 9 + i + j) * 0.22,
             z = Math.max(0.02, 2.7 - k * 3.4);
           // a third of the time there is a leaf in the air; it lies a while where it lands
-          if (hash(i, j, turn + 3) > (erguvan(Math.floor(tr.x) * 31 + Math.floor(tr.y)) ? 0.92 : 0.55)) continue;
-          fleck(tr.x + Math.cos(a) * r + (z > 0.03 ? sway : Math.sin(7.1 + i + j) * 0.22) + Math.min(k, 0.79) * 0.25, tr.y + Math.sin(a) * r + Math.min(k, 0.79) * 0.2, z + groundH(tr.x, tr.y), 0.045, k * 14 + j, z > 0.03 ? k * 21 : 0, (erguvan(Math.floor(tr.x) * 31 + Math.floor(tr.y)) ? [[0.93, 0.62, 0.82], [0.86, 0.45, 0.72], [0.96, 0.75, 0.88]] : [[0.78, 0.62, 0.2], [0.62, 0.7, 0.24], [0.8, 0.45, 0.16]])[(i + j) % 3] as [number, number, number]);
+          const pink = erguvan(Math.floor(tr.x) * 31 + Math.floor(tr.y)) && season[0] > 0.5;
+          if (hash(i, j, turn + 3) > (pink ? 0.92 : 0.4 + 0.55 * season[1])) continue;
+          fleck(tr.x + Math.cos(a) * r + (z > 0.03 ? sway : Math.sin(7.1 + i + j) * 0.22) + Math.min(k, 0.79) * 0.25, tr.y + Math.sin(a) * r + Math.min(k, 0.79) * 0.2, z + groundH(tr.x, tr.y), 0.045, k * 14 + j, z > 0.03 ? k * 21 : 0, (pink ? [[0.93, 0.62, 0.82], [0.86, 0.45, 0.72], [0.96, 0.75, 0.88]] : season[1] > 0.4 ? [[0.9, 0.6, 0.14], [0.78, 0.3, 0.1], [0.86, 0.45, 0.12]] : [[0.78, 0.62, 0.2], [0.62, 0.7, 0.24], [0.8, 0.45, 0.16]])[(i + j) % 3] as [number, number, number]);
         }
       }
-    if (!raining && dark < 0.3)
+    if (!raining && dark < 0.3 && season[1] < 0.3 && season[2] < 0.3)
       for (let i = 0; i < GRASS.length; i++) {
         const [gx, gy] = GRASS[i];
         if (!inView(gx, gy, 60)) continue;
@@ -464,6 +495,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     // ---- the scene ---------------------------------------------------------------------------
     const evening = tm >= hm(17, 30) || tm < hm(0, 30) ? 1 : tm < hm(2) ? 0.45 : 0.2;
     city.ground.refl = city.rooms.refl = city.sea.refl = city.halos.refl = false;
+    city.rooms.snow = false;
     const items: Item[] = [city.ground, city.street, city.signed, city.landmarks, city.rooms];
     const glows: Item[] = [];
     for (const k of city.blocks) {
@@ -480,13 +512,13 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       }
     }
     for (const tr of city.trees) items.push(tr.item);
-    items.push({ mesh: actorMesh }, city.sea);
+    items.push({ mesh: actorMesh, snow: false }, city.sea);
     if (blobMesh.count) items.push({ mesh: blobMesh, alpha: 0.12 + 0.2 * Math.max(dark, raining ? 0.8 : cloudy ? 0.5 : 0), shadow: false, refl: false });
     // light in the air goes on last, added over everything it is in front of
     if (dark > 0.04) items.push(city.halos, ...glows);
     const scene: Scene = {
       vp, lvp, sunDir, sunCol, sky, ground, fog, focus: at, camDir, night: dark, time: t / 1000, shadowK: up > 0.02 ? (raining ? 0.25 : cloudy ? 0.6 : 1) : 0.55 * dark,
-      aoRadius: Math.max(6, 0.55 * S * TILE_PX * quality), wet: wetK, mirror: quality > 0.6 ? 2 * SEA_H : 0, mist: Math.min(0.7, Math.max(0, 1 - Math.abs(tod - 375) / 70) * (cloudy ? 0.75 : 0.55) + (raining ? 0.3 : 0)), warm: warm + dark * 0.2, lamps: lamps.slice(0, 24).flat(), items,
+      aoRadius: Math.max(6, 0.55 * S * TILE_PX * quality), wet: wetK, mirror: quality > 0.6 ? 2 * SEA_H : 0, season, mist: Math.min(0.7, Math.max(0, 1 - Math.abs(tod - 375) / 70) * (cloudy ? 0.75 : 0.55) + (raining ? 0.3 : 0)), warm: warm + dark * 0.2, lamps: lamps.slice(0, 24).flat(), items,
     };
     engine.render(scene);
 
@@ -498,7 +530,19 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     const X = (x: number, y: number): number => pxs(x, y),
       Y = (x: number, y: number, h = 0): number => pys(x, y, h * PX_H);
     const onScreen = (x: number, y: number): boolean => Math.abs(x - camX) < Wp / 2 / S + 80 && Math.abs(y - camY) < Hp / 2 / S + 60;
-    if (raining) {
+    if (snowing) {
+      // snow comes down slowly and sideways, big flakes near and small ones far
+      c.fillStyle = "rgba(244,247,252,0.85)";
+      for (let i = 0; i < 170; i++) {
+        const sp = 0.035 + hash(i, 3, 1) * 0.05,
+          y = ((hash(i, 2, 1) * Hp + t * sp * dpr) % (Hp + 20)) - 10,
+          x = ((hash(i, 1, 1) * (Wp + 80) + Math.sin(t / 900 + i) * 14 * dpr + t * 0.012 * dpr) % (Wp + 80)) - 40,
+          r = (0.9 + hash(i, 4, 1) * 1.7) * dpr;
+        c.beginPath();
+        c.arc(x, y, r, 0, Math.PI * 2);
+        c.fill();
+      }
+    } else if (raining) {
       c.strokeStyle = "rgba(214,228,242,0.3)";
       c.lineWidth = 1.2 * dpr;
       c.beginPath();
