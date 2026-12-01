@@ -150,3 +150,70 @@ export const TREAT_AGAIN = ["Bugün bir tane ısmarladın ya, yeter; sağ ol.", 
 export const RENT_PAID = ["Tamamdır evladım, bereket versin. Evine iyi bak.", "Sağ ol {p}. Vaktinde ödeyen kiracı zor bulunuyor."];
 export const RENT_POOR = ["Tamamını denkleştirince gel evladım; bölük pörçük olmaz.", "Cebin şimdi müsait değil galiba. Çok da uzatma ama."];
 export const RENT_ASK = ["Kira günü geçti {p}; {owed} bekliyorum.", "{p}, bu ayın kirasını unutmadın değil mi? {owed}."];
+
+// ---- each neighbour's own small talk, once you are on nodding terms -----------------------------
+export const OWN: Record<string, string[]> = {
+  riza: ["Demliği iki kere tazelemeden öğle olmaz bu ocakta.", "Bardakları sıcak suyla çalkalarım; soğuk bardağa çay konmaz.", "Tuncay'a ocağı bıraktım ama gözüm hâlâ üstünde."],
+  tuncay: ["Dün gece vapurların seyir fenerlerini saydım; on iki tane.", "Amcam benim çayımı beğenmiyor, ama müşteri beğeniyor.", "Denizcilik sınavına üç ay kaldı; ezberim dalga dalga."],
+  hatice: ["Veresiye defterini bu ay erken kapattım, çok şükür.", "Ekmek fırından yediyi on geçe gelir; sonrası bayat sayılır.", "Emre tezgâhta gitar çalıyor; müşteri kaçmasa bari."],
+  emre: ["Ozan Abi yeni bir akor gösterdi; parmaklarım hâlâ ağrıyor.", "Annem defteri benden saklar, ben de gitarı ondan.", "Akşam tezgâh sakin olunca dükkânın önünde çalıyorum."],
+  zeki: ["Bugün kuru fasulyenin suyunu biraz fazla koydum; ama lezzetli oldu.", "Mutfakta tuzu gözle atarım; terazi aşçıyı tembelleştirir.", "Songül salonu çevirmese ben bu işi tek başıma kaldıramam."],
+  songul: ["Halil Amca bugün yine az tuzlu istedi; ben de ezbere bildim.", "Kahvaltıcı hayalim için her ay bir kavanoza para atıyorum.", "Ağabeyim mutfaktan çıkmaz; dünyayı ben anlatırım ona."],
+  ferhat: ["Kaptan bugün bana bir düğüm öğretti; adını unuttum, düğümü unutmadım.", "Karşı yakada iki yıl garsonluk yaptım; burada insanlar daha sabırlı.", "Akşam servisinden sonra rıhtımda yarım saat oturmazsam uyuyamam."],
+  sami: ["Tekir bu sabah ilk istavriti kaptı; ortaklık böyle yürür.", "Lüferin mevsimi gelince gözlerim parlar, görürsün.", "Tezgâhı yıkamadan eve gitmem; balıkçının namusu tezgâhıdır."],
+  tolga: ["Bugün türev çalıştım, sonra buz taşıdım; ikisi de soğuk.", "Kaptan bana balık ayıklamayı öğretti; hocam bunu bilmez.", "Sınav kazanırsam ilk maaşımla Kaptan'a olta alacağım."],
+  ilyas: ["Hamuru gece üçte yoğururum; mahallenin en erken kalkanı benim.", "Susamı bol olan simidi gözünden tanırsın.", "Büyük oğlan üniversitede; telefonda hep simit soruyor."],
+  nurettin: ["Bugün bir şiir kitabı buldum, sayfa arasında kurutulmuş bir çiçek vardı.", "Öğrencilerimden biri geçen hafta uğradı; artık kendisi öğretmen.", "Kitapları rafa koyarken alfabe değil, gönül sırası kullanırım."],
+  gulay: ["Bugün üç yolcu jetonsuz geldi; hepsi de 'unuttum' dedi.", "İskelede beklemek de bir sanattır; sabırsızı vapur cezalandırır.", "Lodos çıkacağı gün martılar alçaktan uçar, ben de bilirim."],
+  mahmut: ["Sabah süpürürken bir yüzük buldum; sahibine ulaştırdım.", "Martılar çöpü dağıtınca ben de onlarla konuşurum; dinlemiyorlar.", "Belediye yeni süpürge verdi; eskisini özlüyorum."],
+  cemal: ["Dün gece rıhtımda iki kedi kavga etti; olay yerine ilk ben vardım.", "Düdüğü öttürmek de bir usul ister; korkutmadan uyaracaksın.", "Gece mahalle başka konuşur; ben de dinlerim."],
+  selin: ["Bugün üç teyzenin tansiyonunu ölçtüm; üçü de 'sen bana iyi gel' dedi.", "Kış gelince eczane dolup taşar; ıhlamurdan önce ilaç soran çok.", "Akşam yürüyüşü benim reçetem; kimseye yazamıyorum ama."],
+  arif: ["İsmet Bey dün akşam tavlada yine zar suçladı.", "Eski bir ceketin astarını değiştirdim; sahibi düğününde giymiş.", "Makasımı kimse ellemez; kırk yıllık arkadaşım o."],
+  hikmet: ["Bu yıl lahanalar iri geldi; turşu da iri olacak.", "Turşu suyunu kışın sıcak içenler var; ben söylemedim.", "Karşı yakadan bir müşteri geldi, babamın tarifini sordu; vermedim."],
+  ozan: ["Dün akşam şapkaya biri bir mektup atmış; hâlâ açmadım.", "Yeni şarkının nakaratı karabatak üzerine; sence tuhaf mı?", "Emre iyi gidiyor; bir gün benden iyi çalacak."],
+  aylin: ["Martı Apartmanı'nın cephesindeki süslemeler 1920'lerden kalma.", "Vapurdan bakınca mahalle bir maket gibi duruyor.", "Çizimlerimi bitirince Nurettin Bey'in sahafında sergilemek istiyorum."],
+  burak: ["Bugün kod çalıştı ama neden çalıştığını bilmiyorum.", "Vapurda internet çekmiyor; en verimli saatlerim orası.", "Hafta sonu bilgisayarı açmadım; kendimle gurur duyuyorum."],
+  meltem: ["Öğrencilerime Daramcık'ı anlattım; hepsi gelmek istiyor.", "Nurettin Bey'den aldığım kitabı vapurda bitirdim.", "Teneffüs zili gibi; vapurun düdüğünü duyunca adımlarım hızlanıyor."],
+  okan: ["Bugün masada bir kuruşluk fark için iki saat uğraştık.", "Tavlada İsmet Bey'i yendiğim gün hâlâ aklımda.", "Sabah gazetesinde döviz yazısını okumadan güne başlayamıyorum."],
+  elif: ["Vize haftası; çay ocağında ders çalışmak evden iyi.", "Ev arkadaşım bulaşığı yine bana bıraktı.", "Dokuz vapurunu kaçırdım, hocaya 'lodos' dedim."],
+  nazli: ["Tekir aşı kartını görünce hâlâ kaçıyor.", "Pamuk biraz kilo aldı; Müzeyyen Teyze'ye söyledim.", "Klinikte bugün bir martı tedavi ettim; teşekkür etmeden uçtu."],
+  yusuf: ["Kayığı sabah boyadım; mavisi denizden daha mavi.", "Bugün deniz yağ gibi; kürek çekmesi bir zevk.", "Babamın bıraktığı pusula hâlâ doğru gösteriyor."],
+  muzeyyen: ["Zeytin'in yavruları için bir sepet hazırladım.", "Kediler beni ayak sesimden tanır; mama torbasından değil.", "Kırk beş yıl önce bu sokakta at arabası geçerdi."],
+  halil: ["Bugün balık vurmadı ama bir martıyla arkadaş oldum.", "Çımacıyken bir halatı tek elle bağlardım; şimdi ayakkabımı zor bağlıyorum.", "İsmet tavlada zar atarken dua ediyor; ben görüyorum."],
+  ismet: ["Gazetede bulmacayı bitirdim; bir kelime eksik kaldı, yazmadım.", "Halil tavlada zar tutuyor; kanıtım yok ama eminim.", "Memuriyette otuz yıl, emeklilikte çay ocağında on yıl; ikincisi daha güzel."],
+  sukran: ["Bu ay torunlar gelecek; börek için ıspanak ayırdım.", "Apartmanın merdivenini ben sildim; kimse bana inanmıyor.", "Kiracım dediğin vaktinde öder, çöpü zamanında indirir; o kadar."],
+  kenan: ["Dün gece Keten Sokak'ta bir kavga ayırdık; iki taraf da 'ben haklıyım' dedi.", "Mahallede kimin kime borcu var bilirim; ama karışmam.", "Derya iyi polis olacak; sabırlı, gözü keskin."],
+  derya: ["Bu akşam köprüde iki kedi saydım, biri eksik; içim rahat değil.", "Annem hâlâ öğretmenlik sınavı ilanlarını gönderiyor.", "Kenan Komiser'den çok şey öğreniyorum; az konuşmayı mesela."],
+  cemil: ["Bugün üç tıraş, iki saç, bir de dertleşme; dertleşme bedava.", "Usturayı bilerken kimse konuşmasın; o an kutsaldır.", "Mahallenin bütün dedikodusu bu koltuktan geçer; ben bir şey duymadım ama."],
+  yildiz: ["Dün gece sahnede sesim çatallandı; kimse fark etmedi, ben ettim.", "Gündüz güneşi gözüme batıyor; ben gece insanıyım.", "Pavyonun ışıkları sönünce mahalle bambaşka bir yer."],
+  cansu: ["Kedi kitabının kapağını çizdim; Tekir kapakta, Pamuk kıskanacak.", "Çay bahçesinde çizerken insanlar omzumun üstünden bakıyor; seviyorum.", "Duvar resmine biri bıyık eklemiş; aslında yakışmış."],
+};
+
+// ---- the time of year and the sky, in small talk ------------------------------------------------
+export const SEASON_TALK: Record<string, string[]> = {
+  spring: ["Erguvanlar açtı mı mahalle bir başka oluyor.", "Bahar geldi; insanın içi kıpır kıpır.", "Martılar yuva yapıyor; balkonları korumak lazım."],
+  summer: ["Sıcaktan bunaldım; rıhtımda esinti olmasa duramam.", "Yazın akşamüstü denize girmeyen pişman olur.", "Bu sıcakta çay mı içilir dersin, ama içilir."],
+  autumn: ["Lüfer mevsimi geldi; Kaptan'ın yüzü gülüyor.", "Yapraklar dökülmeye başladı; Mahmut Abi'ye iş çıktı.", "Akşamlar erken kararıyor; hırkasız çıkılmıyor."],
+  cold: ["Sobayı yaktın mı? Kömür de pahalandı bu yıl.", "Ayaz başladı; ellerim cebimden çıkmıyor.", "Kış kapıda; kömürünü erken al, sonra bulamazsın."],
+  winter: ["Kar yağınca mahalle sessizleşiyor, çok güzel.", "Kaldırımlar buz; düşmeden yürümek marifet.", "Böyle havada salep içmeyen kalmaz; Rıza Usta'nınki meşhur."],
+  snow: ["Lapa lapa yağıyor! Çocukluğum aklıma geldi.", "Bu karla vapurlar aksar, iskele yine kalabalık.", "Kar küreyen bulunursa iyi para verirler bugün."],
+};
+
+// ---- what the street says about the life the player is leading ----------------------------------
+export const REMARK: Record<string, string[]> = {
+  record: ["Duyduk ki başın polisle derde girmiş. Kendine dikkat et.", "Mahallede konuşuluyor; karakolla işin olmuş. Ben bir şey demiyorum.", "Sicil sicildir; temiz tutmak lazım evladım."],
+  recordCop: ["Dosyan masamda duruyor; gözüm üstünde, bilesin.", "Bir daha seni karakolda görmeyelim, olur mu?"],
+  wanted: ["Seni soran oldu; polis mi, başkası mı, bilmem.", "Ortalık biraz karışık; gözünü dört aç."],
+  freed: ["Hoş geldin; içerisi zordur, bilirim. Geçmiş olsun.", "Dışarı çıkmışsın; mahalle seni özledi, inan."],
+  respected: ["Mahallede senden hep iyi söz ediliyor.", "Sözü dinlenen biri oldun; maşallah.", "Senin gibi komşu bulunmaz, herkes öyle diyor."],
+  disliked: ["Hakkında pek iyi şeyler duymuyorum, ona göre.", "Biraz toparlan; mahalle konuşuyor."],
+  famous: ["Herkes senden bahsediyor bu aralar.", "Adın çay ocağında sık geçer oldu."],
+  biz: ["İşler nasıl gidiyor? Kepenk erken açılıyor mu?", "Dükkânın hayırlı olsun; bereketli olsun.", "Esnaf olmak kolay değil; kolay gelsin."],
+  married: ["Eşine selam söyle.", "Yuvanız şen olsun.", "Evlilik yakıştı sana."],
+  flu: ["Sesin kısılmış; grip mi oldun? Bir ıhlamur iç.", "Hasta hasta dolaşma; git yat, terle."],
+  frozen: ["Donmuşsun! Gir içeri, bir çay iç.", "Bu ayazda ince giyinilmez; burnun mosmor."],
+  drunk: ["Biraz ayılsan iyi olur.", "Gözlerin kaymış; eve git, uyu."],
+  rentLate: ["Şükran Hanım kirasını bekliyormuş, duydum.", "Kirayı aksatma; ev sahibi kızarsa zor."],
+  fine: ["Tramvayda kontrolöre yakalanmışsın, duydum! Biletini bas be.", "Kaçak binmek ucuz değilmiş, gördün mü?"],
+  shovel: ["Sabah kaldırımı sen mi kürüdün? Eline sağlık.", "Kar küremek yaraşır sana; mahalle sağ ol diyor."],
+};

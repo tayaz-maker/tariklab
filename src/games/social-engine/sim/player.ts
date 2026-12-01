@@ -2,12 +2,12 @@ import { tramArrive, tramMinute } from "./tram.ts";
 import { isWinter } from "../core/season.ts";
 import type { Cat, ConvoOpt, Npc, World } from "../core/types.ts";
 import { rnd, rint, pick } from "../core/rng.ts";
-import { DAY, TPM, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
+import { DAY, TPM, dateOf, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
 import { q25, r2, tl } from "../core/money.ts";
 import { bump } from "./stats.ts";
 import { earn } from "./finance.ts";
 import { hold, wired } from "./vice.ts";
-import { coldNight, heated, heatingSeason, winterAwake } from "./winter.ts";
+import { coldNight, hasFlu, heated, heatingSeason, winterAwake } from "./winter.ts";
 import { loveAct, loveOptions } from "./life.ts";
 import { SERVICES, SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
@@ -138,6 +138,7 @@ export function playerMinute(w: World, m: number): void {
       return;
     }
     if (m >= p.sleepUntil) {
+      if (p.held === "cezaevi" || p.held === "nezaret") p.done.freedAt = m;
       w.toast = { text: p.held === "cezaevi" ? "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : "Sokağa geri döndün.", tick: w.tick };
       p.sleepUntil = 0;
       p.held = null;
@@ -444,6 +445,7 @@ function shovel(w: World, n: Npc, m: number): string {
   p.money = r2(p.money + earn(w, pay));
   p.energy = Math.max(0, p.energy - 12);
   p.done.shovel = (p.done.shovel ?? 0) + 1;
+  p.done.shovelAt = m;
   bump(p, "guc", 0.6);
   bump(p, "itibar", 0.8);
   n.rel.player = Math.min(100, (n.rel.player ?? 0) + 4);
@@ -466,6 +468,55 @@ function mood(w: World, n: Npc, m: number): string {
   }
   if (L.SMALL[a]) return a;
   return partOfDay(todOf(m));
+}
+
+/** The season as people talk about it. */
+export function seasonKey(m: number): string {
+  if (isWinter(m)) return "winter";
+  const mo = dateOf(m).mo;
+  return mo >= 11 || mo <= 2 ? "cold" : mo <= 5 ? "spring" : mo <= 8 ? "summer" : "autumn";
+}
+
+/** Small talk: what they are doing, the weather and the season, and, once you are on nodding terms, themselves. */
+function smallTalk(w: World, n: Npc, m: number): string {
+  let key = mood(w, n, m);
+  if (key === "rain" && isWinter(m)) return pick(w, L.SEASON_TALK.snow);
+  const roll = rnd(w),
+    working = key.startsWith("work_");
+  if ((n.rel.player ?? 0) >= 8 && roll < 0.3) return pick(w, L.OWN[n.id]);
+  if (key !== "rain" && key !== "hungry" && roll >= 0.3 && roll < (working ? 0.5 : 0.7)) key = "";
+  return key ? pick(w, L.SMALL[key]) : pick(w, L.SEASON_TALK[seasonKey(m)]);
+}
+
+const isPolice = (n: Npc): boolean => n.job?.route === "devriye" || n.job?.route === "patrol";
+const within = (m: number, at: number | undefined, days: number): boolean => at !== undefined && m - at >= 0 && m - at <= days * DAY;
+
+/**
+ * What a neighbour has seen or heard of the player's life, if anything worth a word: what is plain to see comes
+ * first (frozen, feverish, drunk, just out of a cell, a constable's eye), then what the street is saying.
+ */
+export function remark(w: World, n: Npc, m: number): string | null {
+  const p = w.player,
+    rel = n.rel.player ?? 0;
+  const now: string[] = [];
+  if ((p.cold ?? 0) >= 45) now.push("frozen");
+  if (hasFlu(p, m)) now.push("flu");
+  if (p.body.alkol >= 50) now.push("drunk");
+  if (within(m, p.done.freedAt, 3)) now.push("freed");
+  if (isPolice(n) && p.law.sabika > 0) now.push("recordCop");
+  if (p.law.heat >= 40 && rel >= 20 && !isPolice(n)) now.push("wanted");
+  if (now.length) return pick(w, L.REMARK[now[0]]);
+  const talk: string[] = [];
+  if (p.law.sabika > 0 && rel < 30) talk.push("record");
+  if (p.rent.owed && m - p.rent.since > 2 * DAY && n.id !== LANDLORD) talk.push("rentLate");
+  if (within(m, p.done.tramFineAt, 3)) talk.push("fine");
+  if (within(m, p.done.shovelAt, 1) && p.met[n.id]?.shovel !== dayOf(m)) talk.push("shovel");
+  if (p.biz) talk.push("biz");
+  if (p.love.stage === 4 && n.id !== p.love.who) talk.push("married");
+  if (p.stats.itibar >= 60) talk.push("respected");
+  else if (p.stats.itibar < 10 && p.stats.taninirlik >= 20) talk.push("disliked");
+  if (p.stats.taninirlik >= 60) talk.push("famous");
+  return talk.length ? pick(w, L.REMARK[pick(w, talk)]) : null;
 }
 
 export function talkStart(w: World, id: string): boolean {
@@ -491,6 +542,11 @@ export function talkStart(w: World, id: string): boolean {
   else {
     text = pick(w, L.GREET_KNOWN[partOfDay(tod)]);
     if (met.day === day - 1 && rnd(w) < 0.5) text += ` ${pick(w, L.GREET_YESTERDAY)}`;
+  }
+  if (met.n > 0 && !hurry) {
+    // and a word about how the player is getting on, now and then
+    const said = remark(w, n, m);
+    if (said && rnd(w) < 0.5) text += ` ${said}`;
   }
   if (id === LANDLORD && p.rent.owed && met.n > 0) text = pick(w, L.RENT_ASK).replace("{owed}", tl(p.rent.owed));
   met.n++;
@@ -524,7 +580,7 @@ export function talkChoose(w: World, optId: string): boolean {
   }
   let text = "";
   if (optId === "small") {
-    text = pick(w, L.SMALL[mood(w, n, m)]);
+    text = smallTalk(w, n, m);
     rel(met.small === day ? 0.5 : 3);
     if (met.small !== day) {
       bump(p, "sosyallik", 0.4);
