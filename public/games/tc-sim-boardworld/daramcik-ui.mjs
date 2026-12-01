@@ -2,25 +2,46 @@
 // Düğmeler ortak data-action akışını kullanır; süre, takvim çakışması ve kapalılık nedeni motordan gelir.
 const ORDER = [
   ["icerisi"],
-  ["canta", "komsu", "carsi", "rihtim", "tekel", "eczane", "pazar", "hamam", "saha", "kedi", "tramvay", "soba"],
+  [
+    "canta",
+    "komsu",
+    "carsi",
+    "rihtim",
+    "tekel",
+    "eczane",
+    "pazar",
+    "hamam",
+    "saha",
+    "kedi",
+    "tramvay",
+    "soba",
+  ],
   ["kumar", "gece", "torbaci", "silah", "suc", "ganyan", "av"],
   ["karakol", "avukat", "muhtar", "daire", "ibadet"],
   ["sarraf", "borsa"],
 ];
-const GROUPS = ["İçerisi", "Mahalle hayatı", "Gece ve yeraltı · 18+", "Kurumlar ve hukuk", "Para ve yatırım"];
+const GROUPS = [
+  "İçerisi",
+  "Mahalle hayatı",
+  "Gece ve yeraltı · 18+",
+  "Kurumlar ve hukuk",
+  "Para ve yatırım",
+];
 // Açılan kartlar yeniden çizimde açık kalır.
 const OPEN = new Set(["icerisi", "canta", "komsu", "kumar", "suc"]);
-globalThis.document?.addEventListener(
-  "toggle",
-  (event) => {
-    const card = event.target;
-    if (!card?.classList?.contains("daramcik-card")) return;
-    if (card.open) OPEN.add(card.dataset.section);
-    else OPEN.delete(card.dataset.section);
-  },
-  true,
-);
-const duration = (m) => (!m ? "Anında" : m >= 60 ? `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ""}` : `${m} dk`);
+if (typeof globalThis.document?.addEventListener === "function")
+  globalThis.document.addEventListener(
+    "toggle",
+    (event) => {
+      const card = event.target;
+      if (!card?.classList?.contains("daramcik-card")) return;
+      if (card.open) OPEN.add(card.dataset.section);
+      else OPEN.delete(card.dataset.section);
+    },
+    true,
+  );
+const duration = (m) =>
+  !m ? "Anında" : m >= 60 ? `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ""}` : `${m} dk`;
 
 export function renderDaramcikPanel({ view, actions, esc, sectionHeader }) {
   const byId = new Map(view.sections.map((s) => [s.id, s]));
@@ -43,7 +64,9 @@ export function renderDaramcikPanel({ view, actions, esc, sectionHeader }) {
   };
   const groups = ORDER.map((ids, i) => {
     const cards = ids.map((id) => byId.get(id)).filter(Boolean);
-    return cards.length ? `<section class="daramcik-group"><h3>${esc(GROUPS[i])}</h3>${cards.map(card).join("")}</section>` : "";
+    return cards.length
+      ? `<section class="daramcik-group"><h3>${esc(GROUPS[i])}</h3>${cards.map(card).join("")}</section>`
+      : "";
   }).join("");
   const feed = view.feed.length
     ? `<section class="daramcik-group"><h3>${esc("Mahallede konuşulanlar")}</h3><ul class="daramcik-feed">${view.feed
