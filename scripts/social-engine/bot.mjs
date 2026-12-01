@@ -392,6 +392,8 @@ try {
   await page.click('#photo-season [data-s="4"]');
   await page.click('#photo-weather [data-w="rain"]');
   assert.equal(await page.textContent("#photo-clock"), "21:00");
+  await page.click("#photo-people");
+  assert.equal(await page.getAttribute("#photo-people", "aria-pressed"), "false", "the neighbours can be sent out of the frame");
   await page.waitForTimeout(600);
   const [shot] = await Promise.all([page.waitForEvent("download", { timeout: 20000 }), page.click("#photo-save")]);
   assert.match(shot.suggestedFilename(), /^daramcik-.*\.png$/);

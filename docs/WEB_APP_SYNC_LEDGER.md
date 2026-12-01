@@ -1864,3 +1864,7 @@ The twenty consecutive runs of the unit suite now run as four shards of five on 
 ## 2026-12-01 — SOCIAL ENGINE: a picture setting
 
 The pause menu has a "Görüntü" button that goes round Otomatik, Yüksek, Hafif and 2B, applies the choice at once and remembers it (`tariklab.social-engine.gfx`). Yüksek and Hafif ask for the 3D view even where the automatic choice would not; Hafif is the engine's lite mode (no mirror pass, lower cost). To make the switch possible mid-game the 2D view no longer opens its canvas without alpha, since that canvas becomes the 3D view's transparent overlay. Covered by a new step in the browser bot.
+
+## 2026-12-01 — SOCIAL ENGINE: the winter street, a self-adjusting picture, people out of the photograph
+
+In deep winter the neighbours change their habits: nobody sits on a bench or at the terrace tables or stands about at a meeting point, the tea house is the favourite, home is likelier, and everyone walks a little faster (`planLeisure`, `npcTick`; covered by a new test that compares an April afternoon with a January one). Left on Otomatik, the game moves itself to Hafif, once, with a notice, when frames have stayed slow for about nine seconds after the engine's own resolution scaling. Photograph mode has an "İnsanlar" switch that takes the neighbours, the cats and the player out of the frame. The shared `unit` shards in `ci.yml` were left as they are: their names are pinned by `scripts/ci-optimization.test.mjs` and may be required checks, and that cannot be verified from here.

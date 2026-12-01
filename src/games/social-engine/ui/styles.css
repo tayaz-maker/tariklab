@@ -192,3 +192,4 @@ body.in-photo #hud, body.in-photo #talk, body.in-photo #sleep { display: none; }
 .photo .hint { flex-basis: 100%; text-align: center; opacity: 0.6; font-size: 12px; }
 .photo > button { background: rgba(255, 255, 255, 0.08); color: inherit; border: 1px solid rgba(255, 255, 255, 0.16); }
 .photo > button.primary { background: #f2b84b; color: #1a1408; border-color: transparent; }
+.photo > button[aria-pressed="true"] { background: rgba(242, 184, 75, 0.22); border-color: #f2b84b; }

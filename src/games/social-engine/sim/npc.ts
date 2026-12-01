@@ -1,3 +1,4 @@
+import { isWinter } from "../core/season.ts";
 import type { Act, Job, Npc, World } from "../core/types.ts";
 import { rnd, rint, pick } from "../core/rng.ts";
 import { DAY, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
@@ -257,12 +258,15 @@ function goWork(w: World, n: Npc, m: number, left: number): void {
 
 function planLeisure(w: World, n: Npc, m: number): void {
   const tod = todOf(m),
-    rain = isRaining(w, m);
+    rain = isRaining(w, m),
+    // deep winter empties the benches and the terrace: people keep to the stove in the tea house, or go home
+    winter = isWinter(m);
   const toBed = (n.bed - tod + DAY) % DAY;
   if (toBed <= 45) return goHome(w, n, dur("rest", toBed + 1));
   const weights: [string, number][] = [];
   n.hobbies.forEach((h, i) => weights.push([h, Math.max(1, 5 - i)]));
-  weights.push(["stroll", 1], ["home", rain ? 6 : tod >= hm(22) ? 4 : 1]);
+  weights.push(["stroll", 1], ["home", rain ? 6 : winter ? 3 : tod >= hm(22) ? 4 : 1]);
+  if (winter) weights.push(["tea", 4]);
   const ozan = w.npcs.find((x) => x.id === "ozan")!;
   const concert = ozan.act.type === "busk" && !moving(ozan);
   if (concert && !rain) weights.push(["watch", 3]); // an evening crowd gathers around the musician
@@ -277,10 +281,10 @@ function planLeisure(w: World, n: Npc, m: number): void {
       break;
     }
     if (h === "tea" && isOpenAt("cay", tod) && n.money >= 1.5) {
-      const inside = rain || tod >= hm(22) || tod < hm(8);
-      const seat = freeSpot(w, n, inside ? "teaIn" : "teaOut") ?? (rain ? null : freeSpot(w, n, inside ? "teaOut" : "teaIn"));
+      const inside = rain || winter || tod >= hm(22) || tod < hm(8);
+      const seat = freeSpot(w, n, inside ? "teaIn" : "teaOut") ?? (rain || winter ? null : freeSpot(w, n, inside ? "teaOut" : "teaIn"));
       if (seat && goSpot(w, n, seat, dur("tea", rint(w, 30, 75)))) return;
-    } else if (h === "bench" && !rain && tod >= hm(6, 30) && tod < hm(23, 30)) {
+    } else if (h === "bench" && !rain && !winter && tod >= hm(6, 30) && tod < hm(23, 30)) {
       const seat = freeSpot(w, n, "bench");
       if (seat && goSpot(w, n, seat, dur("sit", rint(w, 18, 55)))) return;
     } else if (h === "fish" && !rain && tod >= hm(5, 30) && tod < hm(19, 30)) {
@@ -298,7 +302,7 @@ function planLeisure(w: World, n: Npc, m: number): void {
       } else if (isOpenAt("bakkal", tod) && n.money >= 9 && !w.spots["c.bakkal"]) {
         if (goSpot(w, n, "c.bakkal", dur("buy", rint(w, 3, 5)))) return;
       }
-    } else if (h === "meet" && !rain) {
+    } else if (h === "meet" && !rain && !winter) {
       const s = freeSpot(w, n, "meet");
       if (s && goSpot(w, n, s, dur("idle", rint(w, 8, 20)))) return;
     } else if (h === "stroll") {
@@ -378,7 +382,7 @@ export function decide(w: World, n: Npc, m: number): void {
   }
 }
 
-export function npcTick(w: World, n: Npc, rain: boolean): void {
+export function npcTick(w: World, n: Npc, rain: boolean, winter = false): void {
   if (n.pi >= n.path.length || n.hidden) return;
   if (w.convo && w.convo.npc === n.id) return;
   const tx = n.path[n.pi],
@@ -386,7 +390,7 @@ export function npcTick(w: World, n: Npc, rain: boolean): void {
   const dx = tx - n.x,
     dy = ty - n.y,
     d = Math.sqrt(dx * dx + dy * dy),
-    step = n.speed * (rain && !isSheltered(n.x, n.y) ? 1.18 : 1);
+    step = n.speed * (rain && !isSheltered(n.x, n.y) ? 1.18 : 1) * (winter ? 1.07 : 1);
   if (d <= step) {
     n.x = tx;
     n.y = ty;
