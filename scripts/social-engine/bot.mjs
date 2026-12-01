@@ -115,18 +115,26 @@ try {
   await page.waitForFunction(() => window.__se.world().npcs.some((x) => x.act.type === "work" && x.act.spot === "w.cay" && !x.hidden && x.pi >= x.path.length), null, { timeout: 60000 });
   const vendor = await teaMan();
   // stand at the counter until the prompt is for the tea man himself and not a customer at the
-  // next table: closest to him first, and round again if someone is in the way for a moment
-  counter: for (let round = 0; round < 24; round++) {
-    for (const [x, y] of [[4.1, 15.9], [4.1, 15.6], [4.2, 16.2], [4.4, 15.5]]) {
-      await go(page, x, y);
-      if ((await se(page, () => window.__se.target()))?.id === vendor) break counter;
+  // next table: closest to him first, and round again if someone is in the way for a moment.
+  // A customer can also step in between seeing the prompt and pressing E: then say goodbye and try again.
+  let before = 0;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    counter: for (let round = 0; round < 24; round++) {
+      for (const [x, y] of [[4.1, 15.9], [4.1, 15.6], [4.2, 16.2], [4.4, 15.5]]) {
+        await go(page, x, y);
+        if ((await se(page, () => window.__se.target()))?.id === vendor) break counter;
+      }
+      await page.waitForTimeout(800);
     }
-    await page.waitForTimeout(800);
+    assert.equal((await se(page, () => window.__se.target()))?.id, vendor, "the tea man is in reach at his counter");
+    before = (await state(page)).money;
+    await page.keyboard.press("KeyE");
+    await page.waitForSelector("#talk:not([hidden])");
+    if ((await se(page, () => window.__se.world().convo?.npc)) === vendor) break;
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#talk", { state: "hidden" });
   }
-  assert.equal((await se(page, () => window.__se.target()))?.id, vendor, "the tea man is in reach at his counter");
-  const before = (await state(page)).money;
-  await page.keyboard.press("KeyE");
-  await page.waitForSelector("#talk:not([hidden])");
+  assert.equal(await se(page, () => window.__se.world().convo?.npc), vendor, "talking to the tea man himself");
   const who = await page.textContent("#talk-name");
   await page.click('#talk-opts [data-opt="buy:cay"]');
   await page.waitForTimeout(300);
