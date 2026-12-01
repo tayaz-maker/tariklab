@@ -10,6 +10,7 @@ eskisinin yerine geçti: `/oyna/social-engine` adresi bu oyunu açar, dosyaları
 | [SOCIETY_ENGINE.md](SOCIETY_ENGINE.md) | Mahallelinin nasıl yaşadığı |
 | [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md) | Klasörler, derleme, test, yayın |
 | [ACCEPTANCE_TESTS.md](ACCEPTANCE_TESTS.md) | Aşamalar ve ölçülebilir kabul kriterleri |
+| [HANDOFF.md](HANDOFF.md) | Devir notu: kurallar, çalışma döngüsü, bilinen sınırlar, sıradaki işler |
 
 ## Sahibinin verdiği kararlar (29 Kasım 2026)
 - Yeni oyun eski kayıtları açmaz; kendi kayıt alanını kullanır.

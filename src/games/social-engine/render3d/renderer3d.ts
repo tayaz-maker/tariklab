@@ -278,7 +278,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       da -= Math.round(da / (Math.PI * 2)) * Math.PI * 2;
       ps.a += da * Math.min(1, dt / 110);
       ps.m += ((moving ? 1 : 0) - ps.m) * Math.min(1, dt / 140);
-      person(g, dx, dy, lie ? 0.3 : groundH(dx, dy), { look: n ? n.look : pl.look, fx: Math.cos(ps.a), fy: Math.sin(ps.a), moving, amp: ps.m, act, t, phase: (hashStr(id) % 997) / 997, sit, umbrella, talk, lie });
+      person(g, dx, dy, lie ? 0.3 : groundH(dx, dy), { look: n ? n.look : pl.look, fx: Math.cos(ps.a), fy: Math.sin(ps.a), moving, winter: season[3] > 0.5 && !venueAt(dx, dy), amp: ps.m, act, t, phase: (hashStr(id) % 997) / 997, sit, umbrella, talk, lie });
       heads[id] = [dx, dy, (sit ? 1.52 : 1.86) * PERSON];
       if (!lie) blob(dx, dy, groundH(dx, dy), sit ? 0.3 : 0.24);
     };
@@ -570,6 +570,20 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
         c.fill();
       }
     }
+    // in deep winter every breath shows: a small puff in front of each face out of doors
+    if (season[3] > 0.5)
+      for (const id in heads) {
+        const hd = heads[id];
+        if (venueAt(hd[0], hd[1]) || !onScreen(X(hd[0], hd[1]), Y(hd[0], hd[1], hd[2]))) continue;
+        const seed = id.length * 7 + id.charCodeAt(0),
+          k = ((t / 2600 + seed * 0.137) % 1 + 1) % 1;
+        if (k > 0.55) continue;
+        const u = k / 0.55;
+        c.fillStyle = `rgba(${dark > 0.5 ? "170,180,205" : "244,247,252"},${0.34 * (1 - u)})`;
+        c.beginPath();
+        c.ellipse(X(hd[0], hd[1]) + 5 + u * 9, Y(hd[0], hd[1], hd[2] - 0.2) - u * 7, 2.2 + u * 5, 1.8 + u * 4, 0, 0, Math.PI * 2);
+        c.fill();
+      }
     for (const id in f.marks ?? {}) {
       const hd = heads[id];
       if (!hd) continue;

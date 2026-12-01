@@ -71,6 +71,22 @@ export function rideX(w: World): number | null {
   return TRAM_STOPS[r.a].x + (TRAM_STOPS[r.b].x - TRAM_STOPS[r.a].x) * e;
 }
 
+/**
+ * Where the car is when nobody needs it to be anywhere in particular: a plain shuttle from one end of the line
+ * to the other and back, pausing at each end. For views that keep no state of their own (the 2D view).
+ */
+export function shuttleX(ms: number): number {
+  const a = TRAM_STOPS[0].x,
+    b = TRAM_STOPS[TRAM_STOPS.length - 1].x,
+    run = 42000,
+    rest = 7000,
+    lap = (run + rest) * 2,
+    u = ((ms % lap) + lap) % lap,
+    k = u < run ? u / run : u < run + rest ? 1 : u < run * 2 + rest ? 1 - (u - run - rest) / run : 0,
+    e = k * k * (3 - 2 * k);
+  return a + (b - a) * e;
+}
+
 /** The player steps off at the end of the ride. Called by the minute tick when the held time is up. */
 export function tramArrive(w: World): string {
   const p = w.player,

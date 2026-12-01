@@ -252,10 +252,15 @@ void main(){
 }`;
 
 const DEPTH_VS = `#version 300 es
-layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=4) in float aMat; uniform mat4 uLVP; uniform float uTime;
-void main(){ vec3 p = aPos; if (aMat > 5.5 && aMat < 6.5) { p += aNrm*(sin(aPos.x*7.3 + aPos.y*5.1)*sin(aPos.z*6.7 - aPos.y*4.3)*0.085 + sin(aPos.x*17.0 + aPos.z*13.0 + aPos.y*11.0)*0.04)*(0.3 + 0.7*smoothstep(1.0, 1.7, aPos.y))*(1.0 - smoothstep(3.6, 4.2, aPos.y)); p.x += sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012*aPos.y; } gl_Position = uLVP*vec4(p,1.0); }`;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=4) in float aMat; uniform mat4 uLVP; uniform float uTime; out vec3 vPos; out float vMat;
+void main(){ vMat = aMat; vec3 p = aPos; if (aMat > 5.5 && aMat < 6.5) { p += aNrm*(sin(aPos.x*7.3 + aPos.y*5.1)*sin(aPos.z*6.7 - aPos.y*4.3)*0.085 + sin(aPos.x*17.0 + aPos.z*13.0 + aPos.y*11.0)*0.04)*(0.3 + 0.7*smoothstep(1.0, 1.7, aPos.y))*(1.0 - smoothstep(3.6, 4.2, aPos.y)); p.x += sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012*aPos.y; } vPos = p; gl_Position = uLVP*vec4(p,1.0); }`;
 const DEPTH_FS = `#version 300 es
-precision mediump float; void main(){}`;
+precision highp float; in vec3 vPos; in float vMat; uniform float uBare;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+void main(){
+  // bare winter crowns throw a thin shadow, not the shadow of a tree in leaf
+  if (uBare > 0.01 && vMat > 5.5 && vMat < 6.5 && vPos.y > 1.25 && hash(floor(vPos.xz*13.0) + floor(vPos.y*13.0)*7.31) < uBare*0.9) discard;
+}`;
 
 const QUAD_VS = `#version 300 es
 out vec2 v; void main(){ v = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec4(v*2.0-1.0, 0.0, 1.0); }`;
@@ -530,6 +535,7 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
       gl.useProgram(depth);
       gl.uniformMatrix4fv(U(depth, "uLVP"), false, s.lvp);
       gl.uniform1f(U(depth, "uTime"), s.time);
+      gl.uniform1f(U(depth, "uBare"), s.season ? s.season[2] : 0);
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(1.6, 3);
       drawItems(s.items, depth, true, false);

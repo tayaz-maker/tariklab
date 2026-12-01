@@ -13,7 +13,7 @@ const B = (g: Geo, x: number, y: number, h: number, rx: number, rh: number, col:
 /** Person units are metres; this many tiles to the metre. */
 export const PERSON = 0.8;
 
-export type Pose3 = { look: Look; fx: number; fy: number; moving: boolean; act: string; t: number; phase: number; sit: boolean; umbrella?: boolean; talk?: boolean; lie?: boolean; amp?: number };
+export type Pose3 = { look: Look; fx: number; fy: number; moving: boolean; act: string; t: number; phase: number; sit: boolean; umbrella?: boolean; talk?: boolean; lie?: boolean; amp?: number; winter?: boolean };
 
 export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void {
   const L = p.look,
@@ -97,6 +97,14 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   if (L.extra & 8) g.box(0.11, -wd / 2 + 0.07, hip - 0.3, 0.152, wd / 2 - 0.07, sh - 0.14, C("#f3efe4"));
   if (L.extra & 16) g.box(-0.09, wd / 2 + 0.0, hip - 0.14, 0.11, wd / 2 + 0.1, hip + 0.1, C("#7a5234"));
 
+  // ---- winter: an overcoat down to the thigh and a scarf wound round the neck -------------------
+  if (p.winter) {
+    const coat = C(shade(COATS[L.top % COATS.length], -0.05)),
+      scarf = C(TOPS[(L.top + 4) % TOPS.length]);
+    g.lathe(0, 0, [[hip - (p.sit ? 0.06 : 0.3), 0.15], [hip - 0.1, 0.143], [hip + 0.2, 0.132], [sh - 0.16, 0.142], [sh - 0.04, 0.146], [sh + 0.02, 0.118]], coat, 14, tw);
+    g.lathe(0, 0, [[sh + 0.0, 0.1], [sh + 0.035, 0.112], [sh + 0.085, 0.108], [sh + 0.11, 0.09]], scarf, 12);
+    g.box(0.07, -0.05, sh - 0.2, 0.158, 0.03, sh + 0.03, scarf);
+  }
   // ---- arms --------------------------------------------------------------------------------
   // people standing about do something with their hands, and change what every so often
   const idle = !p.moving && !p.sit && !p.talk && p.act !== "carry" && p.act !== "fish" && p.act !== "busk" && p.act !== "work" && p.act !== "serve",
@@ -136,10 +144,10 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
       const b = a + 0.14 + 0.26 * amp;
       hand = [elbow[0] + Math.sin(b) * 0.24, sy * 1.03, elbow[2] - Math.cos(b) * 0.24];
     }
-    const sleeve = s > 0 ? top : C(shade(topHex, -0.08));
+    const sleeve = p.winter ? C(shade(COATS[L.top % COATS.length], s > 0 ? -0.05 : -0.13)) : s > 0 ? top : C(shade(topHex, -0.08));
     B(g, shoulder[0], shoulder[1] * 0.94, shoulder[2] - 0.005, 0.082, 0.08, sleeve);
     T(g, shoulder, elbow, 0.074, 0.064, sleeve);
-    T(g, elbow, hand, 0.06, 0.05, L.extra & 1024 ? skin : sleeve);
+    T(g, elbow, hand, 0.06, 0.05, L.extra & 1024 && !p.winter ? skin : sleeve);
     if (!(L.extra & 1024)) T(g, [elbow[0] + (hand[0] - elbow[0]) * 0.82, elbow[1] + (hand[1] - elbow[1]) * 0.82, elbow[2] + (hand[2] - elbow[2]) * 0.82], hand, 0.054, 0.054, C(shade(topHex, -0.2)));
     B(g, hand[0], hand[1], hand[2] - 0.025, 0.06, 0.066, skin, 5, 3);
   }

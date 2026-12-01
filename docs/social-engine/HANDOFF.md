@@ -1,0 +1,86 @@
+# SOCIAL ENGINE — devir notu (1 Aralık 2026)
+
+Bu not, oyunu bundan sonra sürdürecek kişi ya da model içindir. Görüntü motoru ve büyük görsel
+işler bitti; kalan işler içerik, denge ve küçük düzeltme türündendir. Buradaki her şey depoda
+doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
+
+## 1. Sahibinin değişmez kuralları
+
+- Oyun yalnızca `tariklab.com/oyna/social-engine` adresinde yaşar (dosyalar `public/games/social-engine/`). Yeni ad, yeni adres açılmaz.
+- Ana sayfa (portal) tasarımına ve diğer oyunlara dokunulmaz. Yeni Worker açılmaz, Vercel'e dokunulmaz.
+- Testler sahibinin açık onayı olmadan atlanmaz, kapatılmaz, gevşetilmez. Test edilmemiş iş bitmiş sayılmaz.
+- Hiçbir zaman sahibinin yerine şifre yazılmaz.
+- Telifli hiçbir varlık yok: bütün görseller kodla çizilir; oyunda resim, ses ya da font dosyası bulunmaz.
+- Sahibiyle sade Türkçe konuşulur; commit ve PR metinleri İngilizcedir.
+- **Ses kapalıdır.** `scripts/silence.test.mjs` bütün sitede sesi yasaklar. Yazılmış ama yayınlanmamış bir ses sistemi `docs/social-engine/parked/` altında durur (`audio.ts.txt`, `app-with-sound.diff.txt`). Sahibi açıkça "ses olsun" demeden ne bu dosyalar `src/` altına alınır ne de o teste dokunulur.
+
+## 2. Kod haritası
+
+`src/games/social-engine/`
+
+| Klasör | Ne var |
+|---|---|
+| `core/` | Zaman (`time.ts`), para, rastgelelik, tipler, mevsim takvimi (`season.ts`) |
+| `world/` | Harita (`map.ts`: 84×36 karo, binalar, noktalar, hizmetler), mahalleli (`people.ts`, 34 kişi) |
+| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `save.ts` (`SAVE_VERSION = 8`) |
+| `render/` | 2B görünüm (canvas) ve portre çizimi (`people.ts: drawPortrait`) |
+| `render3d/` | 3B görünüm (WebGL2, kütüphanesiz): `gl.ts` motor ve shader'lar, `geo.ts` geometri, `city.ts` şehir, `actors.ts` insan/tramvay/vapur/tekne, `props3d.ts` eşyalar, `renderer3d.ts` kare çizimi |
+| `ui/` | `app.ts` (döngü, kamera, paneller, fotoğraf modu, görüntü ayarı), `index.html`, `styles.css` |
+| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts` |
+
+Simülasyon deterministiktir: `World` düz JSON'dur, aynı tohum aynı sonucu verir. **3B görünüme
+özgü şeyler (tramvay arabasının sokaktaki hareketi, yapraklar, kelebekler, bayrak) kurallara
+dokunmaz.** Kurala giren her şey `sim/` altında ve testlidir.
+
+## 3. Çalışma döngüsü
+
+```
+cd src/games/social-engine && npx tsc --noEmit -p tsconfig.json     # tip denetimi
+npx eslint src/games/social-engine scripts/social-engine            # lint
+node --test scripts/social-engine-core.test.mjs scripts/silence.test.mjs
+node scripts/social-engine/build.mjs && node scripts/social-engine/build.mjs --check
+node scripts/social-engine/serve.mjs &                              # 127.0.0.1:8098
+PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome node scripts/social-engine/bot.mjs
+git diff --check origin/main...HEAD                                 # CI "changes" işi bunu ister
+scripts/social-engine/ship.sh <pr> <head-sha>                       # birleştir, bekle, yayınla, doğrula
+```
+
+Bilinmesi gerekenler:
+
+- **Derleme çıktısı commit edilir.** Kaynak değişince `build.mjs` çalıştırılır; `public/games/social-engine/` altındaki dosyalar da commit'e girer. `--check` bunu denetler.
+- **Belgelerin sonunda boş satır kalmamalı**; `git diff --check` yoksa CI'yi düşürür.
+- **Yayın sırası:** PR → zorunlu kontroller → squash merge → merge commit'indeki *bütün* push iş akışları (yalnızca `ci` değil) → `cloudflare-production.yml` (`expected_sha` ile) → iki "production" işi. `ship.sh` bunu yapar.
+- **Aynı anda tek yayın.** Yayın iş akışı, commit artık `main`'in başı değilse reddeder. İki işi birlikte çıkarmak için ilkini birleştir, yayınlamadan ikincisini birleştir, sonuncuyu yayınla.
+- Force-push yapılmaz; rebase sonrası yeni dal adı kullanılır.
+- `scripts/social-engine-core.test.mjs` dosyasının özeti `scripts/ci-optimization.test.mjs` içinde sabitlenmiştir; sarmalayıcı değişirse o sabit de güncellenir. Aynı test ortak `unit` parçalarını `[0,1,2,3]` olarak sabitler; bunlar zorunlu kontrol olabilir, adları değiştirilmemelidir.
+- Oyunun kendi iş akışı (`social-engine-quality.yml`): 20 tekrar dört makineye bölünmüştür; `simulation` işi hepsi geçerse geçer.
+- `npm audit --audit-level=high` CI'de zorunludur; yeni bir uyarı bütün PR'ları düşürür. Çözüm genelde `npm audit fix` (yalnızca kilit dosyası).
+
+## 4. Sınama anahtarları (yalnızca `?qa=1` ile)
+
+- `&r=3d` / `&r=2d`: görünümü zorlar. `&fx=1`: sınama düzeninde de tam efektleri (yansıma) açık tutar.
+- `window.__se`: `world()`, `minute()`, `look(x, y, zoom)`, `attractTo(dakika)`, `rain(true|false)`, `season(ay, gün)`, `portraits()`, `gfx(mod)`, `renderer()`, `colours()`, `break3d()`, `perf()`.
+- Fotoğraf çekmek için en kolay yol oyunun kendi fotoğraf modudur (mola menüsü).
+
+## 5. Bilinen sınırlar ve doğrulanamayanlar
+
+- **Gerçek ekran kartında kare hızı hiç ölçülmedi.** Geliştirme makinesinde yalnızca yazılım GL vardı. Önlemler: motor çözünürlüğü kendisi düşürür; "Otomatik" ayarda yavaşlık sürerse oyun "Hafif"e geçer; oyuncu mola menüsünden seçebilir.
+- **Firefox ve Safari denenmedi.** Yalnızca Chrome (headless) ile sınandı.
+- Canlı site geliştirme ortamından açılamıyordu; yayın, iş akışının kendi kabul sınamalarıyla doğrulandı.
+- Mevsimler, yansımalar, çeşme, tekne, bayrak yalnızca 3B görünümdedir. 2B görünümde tramvay vardır, mevsim yoktur.
+- Sokağın en doğu ucunda (x > 76) oyuncu yüksek blokların arkasında kalır; bu yüzden son tramvay durağı caminin önündedir (x = 72,5).
+- Fotoğraf modunda kış seçilince mahalleli kışlık giyinir ama davranışı oyunun kendi tarihine göredir.
+- Portal kartında oyun hâlâ "Prototip / Geliştiriliyor" yazar; portal kuralı nedeniyle değiştirilmedi. Sahibi isterse değiştirilir.
+
+## 6. Sıradaki işler (içerik ve denge ağırlıklı)
+
+Hiçbiri görüntü motoruna dokunmayı gerektirmez.
+
+1. **Kış içeriği:** sıcak içecek ve çorbanın ısıtması, soba/kömür masrafı, kışlık iş (kar küreme), hastalık.
+2. **Tramvay:** mahallelinin de durakta bekleyip binmesi (kuralda), aylık abonman, kaçak binme ve ceza.
+3. **Hedefler:** "Mahalleli"den sonrası boş; orta ve uzun vadeli hedef zinciri (iş, ev, itibar).
+4. **Diyalog:** kişi başına daha çok satır, mevsime ve havaya göre laf, oyuncunun geçmişine göre tepki.
+5. **Denge:** bir oyun yılının ekonomisi hiç baştan sona oynanıp ölçülmedi (`sim/autopilot.ts` ile ölçülebilir).
+6. **Yeni mahalle ya da mekân:** `world/map.ts` + `render3d/city.ts` içindeki mevcut kalıplar izlenerek.
+7. **Erişilebilirlik ve dokunmatik:** klavye dışı oynanış gözden geçirilmedi.
+8. **Tarayıcı sınaması:** Firefox ve Safari'de elle bir tur.
