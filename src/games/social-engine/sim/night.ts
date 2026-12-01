@@ -142,7 +142,7 @@ export function nightView(w: World, svc: string): View {
   const p = w.player,
     m = minuteOf(w);
   if (svc === "canta") {
-    const lines: [string, string][] = Object.keys(p.inv).map((k) => [STUFF[k]?.label.split(" (")[0] ?? (k === "kondom" ? "Prezervatif" : k), `${p.inv[k]} ${STUFF[k]?.verb ? "kullanımlık" : "adet"}`]);
+    const lines: [string, string][] = Object.keys(p.inv).map((k) => [STUFF[k]?.label.split(" (")[0] ?? (k === "kondom" ? "Prezervatif" : k === "erzak" ? "Erzak · evde ocakta pişer" : k), `${p.inv[k]} ${STUFF[k]?.verb ? "kullanımlık" : k === "erzak" ? "öğünlük" : "adet"}`]);
     const habits = Object.keys(p.body.dep).filter((k) => p.body.dep[k] >= 5).map((k): [string, string] => [`Alışkanlık · ${{ alkol: "içki", sigara: "sigara", esrar: "esrar", amfetamin: "hap", kokain: "kokain", eroin: "eroin", kumar: "kumar" }[k] ?? k}`, `${Math.round(p.body.dep[k])}/100${withdrawal(p, k, m) ? " · kriz" : ""}`]);
     return {
       title: "Üstündekiler", sub: bodyLine(p, m) || "Ayıksın, aklın başında.", lines: lines.length ? lines : [["Cebin boş", "—"]],

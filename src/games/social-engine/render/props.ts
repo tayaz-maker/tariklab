@@ -215,6 +215,60 @@ export function drawProp(c: Ctx, p: Prop, t: number, lit: number): void {
       for (let i = 0; i < 4; i++) ellipse(c, px(x + 0.26 + i * 0.17, y + 0.26), py(x + 0.26 + i * 0.17, y + 0.26, 16.5), 3.2, 2.5, i % 2 ? c2 : c1);
       return;
     }
+    case "stall": {
+      // a market stall: a trestle table under a striped canvas on four poles; the traders' three carry their goods
+      const [s1, s2] = [["#c8372d", "#f4f1ea"], ["#2f6b9a", "#f4f1ea"], ["#3f7f5c", "#f1e6c8"]][a % 3];
+      for (const [u, v] of [[0.08, 0.1], [0.92, 0.1], [0.92, 0.9], [0.08, 0.9]]) line(c, px(x + u, y + v), py(x + u, y + v), px(x + u, y + v), py(x + u, y + v, 40), "#7a6a55", 1.4);
+      box(c, x + 0.1, y + 0.2, x + 0.9, y + 0.8, 11, 14, "#b08d62", "#6d5034");
+      for (const [u, v] of [[0.14, 0.25], [0.86, 0.25], [0.86, 0.75], [0.14, 0.75]]) line(c, px(x + u, y + v), py(x + u, y + v), px(x + u, y + v), py(x + u, y + v, 11), "#6d5034", 1.2);
+      if (a < 3) {
+        const [c1, c2] = PRODUCE[a % 4];
+        for (let i = 0; i < 3; i++) {
+          box(c, x + 0.14 + i * 0.25, y + 0.3, x + 0.34 + i * 0.25, y + 0.7, 14, 19, "#a8845a", "#6d5034");
+          for (let k = 0; k < 4; k++) ellipse(c, px(x + 0.19 + i * 0.25 + (k % 2) * 0.1, y + 0.4 + (k > 1 ? 0.16 : 0)), py(x + 0.19 + i * 0.25 + (k % 2) * 0.1, y + 0.4 + (k > 1 ? 0.16 : 0), 20), 2.8, 2.2, (i + k) % 2 ? c1 : c2);
+        }
+      }
+      for (let i = 0; i < 6; i++) {
+        const u0 = x - 0.04 + i * 0.18,
+          u1 = u0 + 0.18;
+        poly3(c, [u0, y + 0.02, 44, u1, y + 0.02, 44, u1, y + 0.98, 39, u0, y + 0.98, 39], i % 2 ? s2 : s1, "rgba(40,30,20,0.25)", 0.5);
+      }
+      return;
+    }
+    case "goal": {
+      // a five-a-side goal: white posts and bar, a net slung back
+      const back = a ? -0.35 : 0.35,
+        p0: [number, number] = [x + 0.5, y + 0.2],
+        p1: [number, number] = [x + 0.5, y + 1.8];
+      for (const [gx, gy] of [p0, p1]) {
+        line(c, px(gx, gy), py(gx, gy), px(gx, gy), py(gx, gy, 26), "#f4f4f0", 2.4);
+        line(c, px(gx, gy), py(gx, gy, 26), px(gx - back, gy), py(gx - back, gy), "rgba(230,230,225,0.7)", 1);
+      }
+      line(c, px(p0[0], p0[1]), py(p0[0], p0[1], 26), px(p1[0], p1[1]), py(p1[0], p1[1], 26), "#f4f4f0", 2.4);
+      poly3(c, [p0[0], p0[1], 26, p1[0], p1[1], 26, p1[0] - back, p1[1], 0, p0[0] - back, p0[1], 0], "rgba(240,240,236,0.14)", "rgba(240,240,236,0.5)", 0.6);
+      for (let i = 1; i < 6; i++) {
+        const v = p0[1] + (i / 6) * (p1[1] - p0[1]);
+        line(c, px(p0[0], v), py(p0[0], v, 26), px(p0[0] - back, v), py(p0[0] - back, v), "rgba(240,240,236,0.35)", 0.5);
+      }
+      return;
+    }
+    case "fence": {
+      // pitch netting on steel posts
+      for (const u of [0, 1]) line(c, px(x + u, y + 0.5), py(x + u, y + 0.5), px(x + u, y + 0.5), py(x + u, y + 0.5, 36), "#3c4a46", 1.6);
+      poly3(c, [x, y + 0.5, 0, x + 1, y + 0.5, 0, x + 1, y + 0.5, 36, x, y + 0.5, 36], "rgba(46,92,70,0.16)", "rgba(46,92,70,0.6)", 0.6);
+      for (let k = 1; k < 6; k++) line(c, px(x, y + 0.5), py(x, y + 0.5, k * 6), px(x + 1, y + 0.5), py(x + 1, y + 0.5, k * 6), "rgba(46,92,70,0.4)", 0.5);
+      for (let k = 1; k < 5; k++) line(c, px(x + k / 5, y + 0.5), py(x + k / 5, y + 0.5), px(x + k / 5, y + 0.5), py(x + k / 5, y + 0.5, 36), "rgba(46,92,70,0.4)", 0.5);
+      return;
+    }
+    case "oven": {
+      // the baker's wood-fired oven: a brick body, a black iron mouth, the fire inside
+      box(c, x + 0.04, y + 0.06, x + 0.96, y + 0.94, 0, 30, a ? "#9c4a2a" : "#a5512f", "#6b2f1b");
+      box(c, x + 0.02, y + 0.04, x + 0.98, y + 0.96, 30, 34, "#c9b79a");
+      for (let k = 1; k < 5; k++) line(c, px(x + 0.04, y + 0.94), py(x + 0.04, y + 0.94, k * 6), px(x + 0.96, y + 0.94), py(x + 0.96, y + 0.94, k * 6), "rgba(60,24,12,0.35)", 0.6);
+      poly3(c, [x + 0.3, y + 0.95, 6, x + 0.7, y + 0.95, 6, x + 0.7, y + 0.95, 18, x + 0.3, y + 0.95, 18], "#1d1714", "#3a3a3a", 1);
+      poly3(c, [x + 0.36, y + 0.951, 7, x + 0.64, y + 0.951, 7, x + 0.64, y + 0.951, 12, x + 0.36, y + 0.951, 12], rgba("#ff9a3a", 0.75 + 0.2 * Math.sin(t / 220 + a)));
+      return;
+    }
     case "books":
       box(c, x + 0.08, y + 0.2, x + 0.92, y + 0.8, 0, 12, "#6b4a35");
       for (let i = 0; i < 9; i++) {

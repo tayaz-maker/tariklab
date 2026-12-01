@@ -51,7 +51,7 @@ const SHOP_HOURS: Record<string, [number, number]> = {
   balik: [hm(8), hm(18, 30)], sahaf: [hm(10), hm(19)], fener: [hm(9, 30), hm(18, 30)], eczane: [hm(9), hm(19)], poyraz: [hm(10), hm(20)],
   kahve: [hm(7, 30), hm(23, 59)], berber: [hm(9), hm(19, 30)], nalbur: [hm(8, 30), hm(19)], karakol: [0, hm(23, 59)], pavyon: [hm(20, 30), hm(23, 59)],
 };
-export const BOATS: [number, number, string][] = [[45.9, 20.5, "#c5452f"], [46.1, 23.2, "#3d7393"], [20.2, 28.3, "#e6bd3f"], [8.4, 28.2, "#f4f1ea"], [46.2, 7.2, "#3f7f5c"], [60.5, 28.2, "#f4f1ea"], [74.2, 28.3, "#c5452f"], [46.6, 15.4, "#e6bd3f"]];
+export const BOATS: [number, number, string][] = [[45.9, 20.5, "#c5452f"], [46.1, 23.2, "#3d7393"], [20.2, 28.3, "#e6bd3f"], [8.4, 28.2, "#f4f1ea"], [46.2, 7.2, "#3f7f5c"], [60.5, 28.2, "#f4f1ea"], [74.2, 28.3, "#c5452f"], [46.6, 15.4, "#e6bd3f"], [96.5, 28.2, "#3d7393"], [113.4, 28.3, "#f4f1ea"]];
 export const BOLLARDS: [number, number][] = [];
 for (let x = 1.5; x < W; x += 3) if ((x < 22.5 || x > 27.5) && (x < 44.9 || x > 48.6)) BOLLARDS.push([x, 26.86]);
 for (let y = 4.5; y < 24; y += 3) if (y < 9.2 || y > 12.8) BOLLARDS.push([48.14, y]);
@@ -85,7 +85,9 @@ const birdSpot = (): [number, number] => {
 export const BACKDROP: Building[] = [];
 for (const gy of [-11, -4]) for (let gx = -26; gx + 6 <= W + 18; gx += 7) if (gx + 6 <= CANAL[0] || gx >= CANAL[1]) BACKDROP.push({ id: `bn${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 6, floors: 4 + Math.floor(hash(gx, gy, 5) * 4) });
 for (const gx of [-19, -12, -5]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `bw${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 4 + Math.floor(hash(gx, gy, 6) * 4) });
-for (const gx of [W + 1, W + 8, W + 15]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `be${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 4 + Math.floor(hash(gx, gy, 7) * 4) });
+// east of Selvili: tall blocks behind the street, but only low sheds and workshops south of it, where the
+// camera looks across them at the square and the pitch (a tall block there hid the east end of the map)
+for (const gx of [W + 1, W + 8, W + 15]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `be${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: gy === 4 ? 4 + Math.floor(hash(gx, gy, 7) * 4) : 1 + Math.floor(hash(gx, gy, 7) * 2) });
 BACKDROP.sort((a, b) => a.x1 + a.y1 - b.x1 - b.y1);
 
 export const CRIES: Record<string, string[]> = {

@@ -21,12 +21,12 @@ doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 | Klasör | Ne var |
 |---|---|
 | `core/` | Zaman (`time.ts`), para, rastgelelik, tipler, mevsim takvimi (`season.ts`) |
-| `world/` | Harita (`map.ts`: 84×36 karo, binalar, noktalar, hizmetler), mahalleli (`people.ts`, 34 kişi) |
-| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `save.ts` (`SAVE_VERSION = 8`) |
+| `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 43 kişi) |
+| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 8`) |
 | `render/` | 2B görünüm (canvas) ve portre çizimi (`people.ts: drawPortrait`) |
 | `render3d/` | 3B görünüm (WebGL2, kütüphanesiz): `gl.ts` motor ve shader'lar, `geo.ts` geometri, `city.ts` şehir, `actors.ts` insan/tramvay/vapur/tekne, `props3d.ts` eşyalar, `renderer3d.ts` kare çizimi |
 | `ui/` | `app.ts` (döngü, kamera, paneller, fotoğraf modu, görüntü ayarı), `index.html`, `styles.css` |
-| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm) |
+| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `selvili.test.ts` |
 
 Simülasyon deterministiktir: `World` düz JSON'dur, aynı tohum aynı sonucu verir. **3B görünüme
 özgü şeyler (yapraklar, kelebekler, bayrak) kurallara dokunmaz.** Kurala giren her şey `sim/`
@@ -69,7 +69,8 @@ Bilinmesi gerekenler:
 - **Firefox ve Safari denenmedi.** Yalnızca Chrome (headless) ile sınandı.
 - Canlı site geliştirme ortamından açılamıyordu; yayın, iş akışının kendi kabul sınamalarıyla doğrulandı.
 - Mevsimler, yansımalar, çeşme, tekne, bayrak yalnızca 3B görünümdedir. 2B görünümde tramvay vardır, mevsim yoktur.
-- Sokağın en doğu ucunda (x > 76) oyuncu yüksek blokların arkasında kalır; bu yüzden son tramvay durağı caminin önündedir (x = 72,5).
+- Haritanın doğusundaki dekor bloklar sokağın güneyinde alçaktır (1–2 kat); eskiden yüksek oldukları için doğu ucu görünmüyordu. Selvili'nin doğusunda harita biter.
+- Yeni bir mekân (venue) eklenirse `render/buildings.ts` içindeki `FLOORS` ve `WALLS` kayıtları da eklenmelidir; yoksa 3B görünüm kurulurken hata verir ve oyun sessizce 2B'ye düşer (`selvili.test.ts` bunu denetler).
 - Fotoğraf modunda kış seçilince mahalleli kışlık giyinir ama davranışı oyunun kendi tarihine göredir.
 - Portal kartında oyun hâlâ "Prototip / Geliştiriliyor" yazar; portal kuralı nedeniyle değiştirilmedi. Sahibi isterse değiştirilir.
 
@@ -82,6 +83,7 @@ Hiçbiri görüntü motoruna dokunmayı gerektirmez.
 3. ~~**Hedefler**~~ — yapıldı (Aralık 2026): hedefler `sim/goals.ts`'e taşındı ve yedi bölüme çıktı (İlk gün, Geçim, Mahalleli, Ayakta, Esnaf, Yuva, Mahallenin büyüğü). Tutturulan hedef kalıcıdır (`done["g:<id>"]`); bölüm bitince moral, uzun bölümlerde tanınırlık ve mahalle haberi gelir. Defterde geçilen bölümler, içinde olunan ve bir sonraki görünür.
 4. ~~**Diyalog**~~ — yapıldı (Aralık 2026): her komşunun selamlaşınca açtığı kendi üç lafı (`lines.ts: OWN`), mevsime ve kara göre sohbet (`SEASON_TALK`), oyuncunun hâline ve dedikodusuna göre selamın ardından gelen söz (`REMARK`: sabıka, polisin gözü, grip, ayaz, sarhoşluk, yeni tahliye, geciken kira, tramvay cezası, kar küreme, iş, evlilik, itibar, tanınırlık).
 5. ~~**Denge**~~ — ölçüldü (Aralık 2026): `node --experimental-strip-types src/games/social-engine/tests/economy.ts 365 1 tasra` dürüst ve çok çalışkan bir oyuncuyu (emanet, balık, kar küreme, kira, kömür, ısınma) bir yıl oynatıp aylık dökümü basar (~30 sn). Balık ₺2,50 iken ayda ~₺5.000 (asgarinin 3,5 katı) çıkıyordu; ₺1'e indi. Şimdi günde 16 saat, haftada 7 gün çalışan ayda ~₺3.200 kazanır (saatte ₺6–7, asgarinin biraz altı), kışın sıcak içecek ve kömürle fazlası ~₺600'e düşer, bir yılın sonunda net varlık ~₺18.700. En fakir başlangıç (₺300) ilk kirayı öder. Açık kalanlar: moral çalışkan oyuncuda hep 100'de kalıyor (balık, sohbet, kedi moral veriyor, yorgunluk düşürmüyor); iş kurma, yatırım ve suç yolunun yıllık dengesi bu botla ölçülmedi.
-6. **Yeni mahalle ya da mekân:** `world/map.ts` + `render3d/city.ts` içindeki mevcut kalıplar izlenerek.
+6. ~~**Yeni mahalle**~~ — yapıldı (Aralık 2026): **Selvili** (x 84–119). Has Fırın (girilebilir, fırıncı Kadir), Selvili Çifte Hamamı (3B'de kubbeler ve fil gözleri; yıkanma ₺30, kese köpük ₺55: üşümeyi alır, moral ve sağlık verir, gribi bir gün kısaltır), Selvili Muhtarlığı (haftalık çay → nüfuz; eli dara ayda ₺150 nakit yardım; sobalı fakir eve kışta bir kez 250 kg kömür), Lale/Selvi/Çınar apartmanları, Yokuş Han, Selvi Yokuşu. Salı Pazarı: sekiz tezgâh, üçü pazarcı (Bayram, Zeliha'nın gözlemesi, Kâmil), salı 07:30–18:00; alışverişi seven mahalleli o gün pazara gider. Erzak: pazardan ₺24, bakkaldan ₺35 (7 öğün, en çok 21); evde ocağın başında **E** ile pişer (açlık −62, 25 dk). Işıklı halı saha (akşam 18:00–23:30, karda kapalı, ₺15, 75 dk): güç, moral, birlikte oynayanlarla yakınlık; maç seven gençler akşamları sahada koşturur. Tramvay iki durak uzadı (Pazaryeri, Selvili; tur 70 dk). Dokuz yeni komşu (biyografi + kendi lafları). Polis devriyesi Selvili'yi de dolaşır, kurye Barış iki mahalleyi arşınlar.
+   Sırada olabilecekler: Selvili'de kiralık ev (konut sırası `RENTALS`/`homeOfTier`'a bağlı, değiştirmek kayıt göçü ister), pazar tezgâhlarındaki malların yalnız salı görünmesi (şimdi sabit çizim).
 7. ~~**Erişilebilirlik ve dokunmatik**~~ — yapıldı (Aralık 2026): oyun klavyesiz oynanır. Yere dokun/tıkla → oraya yürür; ekrandaki istem ("Rıza Usta ile konuş") bir düğmedir; alt çubuktaki etkileş/defter/cep/hayat/karanlık işler düğmeleri tuşlarla aynı işi yapar (`ui/app.ts: press`). Telefonda (≤860 px) çubuk tam genişlikte, akış tek satır, bölge adı ve istem üst üste binmez. Tarayıcı botu telefon görünümünde dokunarak yürür, konuşur, defteri ve Hayat'ı açar (`checks.touch`). Koşmak dokunmatikte yoktur (yere dokununca zaten koşarak gider).
 8. **Tarayıcı sınaması:** Firefox ve Safari'de elle bir tur.

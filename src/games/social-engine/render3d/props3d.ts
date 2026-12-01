@@ -377,6 +377,75 @@ export function prop3d(g: Geo, p: Prop, sign: Signs, lamps: number[]): boolean {
       for (let i = 0; i < 4; i++) g.box(x + 0.14 + i * 0.19, y + 0.57, 0.5, x + 0.29 + i * 0.19, y + 0.77, 0.52 + hash(x, i, 6) * 0.05, C(cols[(i + x) % 6]));
       return true;
     }
+    case "stall": {
+      // a market stall: trestle table, four poles, a striped canvas with a fall at the front; goods on the traders' three
+      const [s1, s2] = [["#c8372d", "#f4f1ea"], ["#2f6b9a", "#f4f1ea"], ["#3f7f5c", "#f1e6c8"]][a % 3].map(C),
+        pole = C("#8a7a63");
+      for (const [u, v] of [[0.06, 0.08], [0.94, 0.08], [0.94, 0.92], [0.06, 0.92]]) g.tube([x + u, y + v, 0], [x + u, y + v, 1.86], 0.022, 0.02, pole, 5, false);
+      for (const [u, v] of [[0.14, 0.24], [0.86, 0.24], [0.86, 0.76], [0.14, 0.76]]) g.tube([x + u, y + v, 0], [x + u, y + v, 0.7], 0.025, 0.025, WOOD_D, 5, false);
+      g.box(x + 0.08, y + 0.18, 0.7, x + 0.92, y + 0.82, 0.76, C("#b08d62"));
+      if (a < 3) {
+        const [c1, c2] = PRODUCE[a % 4].map(C);
+        for (let i = 0; i < 3; i++) {
+          g.box(x + 0.13 + i * 0.25, y + 0.28, 0.76, x + 0.35 + i * 0.25, y + 0.72, 0.9, C("#a8845a"));
+          for (let k = 0; k < 6; k++) g.orb(x + 0.17 + i * 0.25 + (k % 3) * 0.07, y + 0.36 + Math.floor(k / 3) * 0.2, 0.93, 0.045, 0.045, 0.04, (i + k) % 2 ? c1 : c2, 7, 4);
+        }
+      }
+      // the canvas: stripes running front to back, sloping to the aisle, with a short valance
+      for (let i = 0; i < 6; i++) {
+        const u0 = x - 0.05 + i * 0.183,
+          u1 = u0 + 0.183,
+          col = i % 2 ? s2 : s1;
+        g.quad([u0, y + 1.02, 1.78], [u1, y + 1.02, 1.78], [u1, y - 0.02, 1.98], [u0, y - 0.02, 1.98], col);
+        g.quad([u0, y + 1.02, 1.62], [u1, y + 1.02, 1.62], [u1, y + 1.02, 1.78], [u0, y + 1.02, 1.78], col);
+      }
+      return true;
+    }
+    case "goal": {
+      // a five-a-side goal: white posts and bar a little over two metres apart, the net slung back
+      const back = a ? -0.42 : 0.42,
+        white = C("#f4f4f0"),
+        net = C("#e6e6e0"),
+        gx = x + 0.5;
+      for (const gy of [y + 0.2, y + 1.8]) {
+        g.tube([gx, gy, 0], [gx, gy, 1.12], 0.035, 0.035, white, 6, false);
+        g.tube([gx, gy, 1.12], [gx - back, gy, 0.05], 0.008, 0.008, net, 4, false);
+        g.tube([gx - back, gy, 0.02], [gx, gy, 0.02], 0.008, 0.008, net, 4, false);
+      }
+      g.tube([gx, y + 0.2, 1.12], [gx, y + 1.8, 1.12], 0.035, 0.035, white, 6, false);
+      for (let i = 1; i < 8; i++) {
+        const v = y + 0.2 + (i / 8) * 1.6;
+        g.tube([gx, v, 1.12], [gx - back, v, 0.04], 0.005, 0.005, net, 3, false);
+      }
+      for (let k = 1; k < 4; k++) g.tube([gx - back * (k / 4), y + 0.2, 1.12 * (1 - k / 4)], [gx - back * (k / 4), y + 1.8, 1.12 * (1 - k / 4)], 0.005, 0.005, net, 3, false);
+      return true;
+    }
+    case "fence": {
+      // pitch netting on steel posts along the touchline
+      const post = C("#3c4a46"),
+        mesh = C("#4d7a62");
+      for (const u of [0, 1]) g.tube([x + u, y + 0.5, 0], [x + u, y + 0.5, 1.8], 0.03, 0.03, post, 6, false);
+      g.tube([x, y + 0.5, 1.8], [x + 1, y + 0.5, 1.8], 0.02, 0.02, post, 5, false);
+      for (let k = 1; k < 9; k++) g.tube([x, y + 0.5, k * 0.2], [x + 1, y + 0.5, k * 0.2], 0.004, 0.004, mesh, 3, false);
+      for (let k = 1; k < 5; k++) g.tube([x + k / 5, y + 0.5, 0], [x + k / 5, y + 0.5, 1.8], 0.004, 0.004, mesh, 3, false);
+      return true;
+    }
+    case "oven": {
+      // the baker's wood-fired oven: a brick body, a black iron mouth and the fire glowing inside
+      g.box(x + 0.04, y + 0.06, 0, x + 0.96, y + 0.94, 1.1, C(a ? "#9c4a2a" : "#a5512f"));
+      g.box(x + 0.02, y + 0.04, 1.1, x + 0.98, y + 0.96, 1.2, C("#c9b79a"));
+      for (let k = 1; k < 6; k++) g.box(x + 0.04, y + 0.94, k * 0.18, x + 0.96, y + 0.945, k * 0.18 + 0.015, C("#7a3420"));
+      g.box(x + 0.28, y + 0.94, 0.2, x + 0.72, y + 0.955, 0.66, C("#1d1714"));
+      g.mat = MAT.glow;
+      g.glow = 2.4;
+      g.on = 1;
+      g.box(x + 0.34, y + 0.956, 0.24, x + 0.66, y + 0.96, 0.44, C("#ff8a2a"));
+      g.glow = 0;
+      g.on = 0;
+      g.mat = MAT.plain;
+      lamps.push(x + 0.5, 0.4, y + 1.1, 0.35);
+      return true;
+    }
     case "trays": {
       g.box(x + 0.04, y + 0.1, 0, x + 0.96, y + 0.86, 0.5, C("#8fa3ad"));
       // crushed ice on a tilted bed, the catch laid out in rows

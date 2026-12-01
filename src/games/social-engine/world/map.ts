@@ -5,8 +5,10 @@
 
 // East of the old slice a canal (x 45–47) runs down to the sea; two bridges cross it to
 // Değirmenaltı, the neighbourhood on the far bank: a street of evening trade, the police
-// station, a park and the mosque.
-export const W = 84;
+// station, a park and the mosque. Past the mosque the street runs on into Selvili (x 84–119):
+// the bakery, the old double bath-house, the headman's office, the Tuesday market and a
+// five-a-side pitch, with three apartment blocks along Pazar Caddesi.
+export const W = 120;
 /** The canal between the two neighbourhoods. */
 export const CANAL: [number, number] = [45, 48];
 export const H = 36;
@@ -48,6 +50,14 @@ export const BUILDINGS: Building[] = [
   { id: "tepe", name: "Tepe Apartmanı", x0: 78, y0: 3, x1: 83, y1: 9, floors: 4, res: [80, 9] },
   { id: "karakol", name: "Daramcık Polis Merkezi", x0: 52, y0: 14, x1: 58, y1: 19, floors: 2 },
   { id: "cami", name: "Değirmenaltı Camii", x0: 73, y0: 14, x1: 81, y1: 21, floors: 2 },
+  // Selvili, along Pazar Caddesi
+  { id: "firin", name: "Has Fırın", x0: 85, y0: 3, x1: 89, y1: 9, floors: 3, venue: true, res: [87, 9], door: { out: [87, 9], in: [87, 8] } },
+  { id: "hamam", name: "Selvili Çifte Hamamı", x0: 89, y0: 3, x1: 96, y1: 9, floors: 1 },
+  { id: "muhtar", name: "Selvili Muhtarlığı", x0: 96, y0: 3, x1: 100, y1: 9, floors: 2, res: [98, 9] },
+  { id: "lale", name: "Lale Apartmanı", x0: 100, y0: 3, x1: 106, y1: 9, floors: 5, res: [103, 9] },
+  { id: "selvi", name: "Selvi Apartmanı", x0: 106, y0: 3, x1: 111, y1: 9, floors: 4, res: [109, 9] },
+  { id: "cinar", name: "Çınar Apartmanı", x0: 111, y0: 3, x1: 116, y1: 9, floors: 4, res: [113, 9] },
+  { id: "han", name: "Yokuş Han", x0: 116, y0: 3, x1: 120, y1: 9, floors: 5 },
 ];
 
 export const VENUES = BUILDINGS.filter((b) => b.venue);
@@ -57,7 +67,8 @@ export const isHome = (id: string): boolean => HOMES.includes(id);
 /** Which building a home of this size is in. */
 export const homeOfTier = (tier: number): string => (tier >= 3 ? "poyraz" : tier === 2 ? "fener" : "marti");
 /** The bed and the chair of the flat in a building. */
-export const homeSpots = (id: string): { bed: string; seat: string } => (id === "marti" ? { bed: "home.bed", seat: "home.seat" } : { bed: `${id}.bed`, seat: `${id}.seat` });
+export const homeSpots = (id: string): { bed: string; seat: string; cook: string } =>
+  id === "marti" ? { bed: "home.bed", seat: "home.seat", cook: "home.cook" } : { bed: `${id}.bed`, seat: `${id}.seat`, cook: `${id}.cook` };
 export const buildingById = (id: string): Building => BUILDINGS.find((b) => b.id === id)!;
 
 export type Prop = { k: string; x: number; y: number; a?: number };
@@ -81,6 +92,8 @@ export const SPOTS: Record<string, Spot> = {};
 const doorPairs = new Set<number>();
 
 const idx = (x: number, y: number): number => y * W + x;
+/** One number for an ordered pair of cells (the map has fewer than 65 536 cells). */
+const pairKey = (a: number, b: number): number => a * 65536 + b;
 const rect = (x0: number, y0: number, x1: number, y1: number, t: number) => {
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) tiles[idx(x, y)] = t;
 };
@@ -104,6 +117,9 @@ rect(51, 9, W, 13, T.COBBLE); // Değirmen Caddesi
 rect(51, 13, W, 24, T.PLAZA); // Karakol Meydanı and the mosque court
 rect(60, 13, 71, 24, T.GRASS); // Değirmen Parkı
 rect(66, 3, 68, 9, T.ALLEY); // Tulumba Sokak
+// ---- Selvili ----------------------------------------------------------------------------
+rect(83, 3, 85, 9, T.ALLEY); // Selvi Yokuşu climbs away north between the mosque quarter and the bakery
+rect(106, 14, 118, 22, T.GRASS); // the five-a-side pitch: artificial turf
 for (const b of BUILDINGS) if (b.x0 >= 48 && !b.venue) rect(b.x0, b.y0, b.x1, b.y1, T.SOLID);
 VENUES.forEach((b, i) => {
   for (let y = b.y0; y < b.y1; y++)
@@ -112,12 +128,13 @@ VENUES.forEach((b, i) => {
       rooms[idx(x, y)] = i + 1;
     }
   const d = b.door!;
-  doorPairs.add(idx(d.out[0], d.out[1]) * 4096 + idx(d.in[0], d.in[1]));
-  doorPairs.add(idx(d.in[0], d.in[1]) * 4096 + idx(d.out[0], d.out[1]));
+  doorPairs.add(pairKey(idx(d.out[0], d.out[1]), idx(d.in[0], d.in[1])));
+  doorPairs.add(pairKey(idx(d.in[0], d.in[1]), idx(d.out[0], d.out[1])));
 });
 
 // ---- props and spots ------------------------------------------------------------------
 const BLOCK: Record<string, number> = {
+  stall: 1, goal: 1, fence: 1, oven: 1,
   tree: 1, statue: 1, cart: 1, crate: 1, books: 1, table: 1, ttable: 1, counter: 1, shelf: 1, fridge: 1,
   bed: 1, sofa: 1, wardrobe: 1, stove: 1, booth: 1, barrier: 1, cathouse: 1, trays: 1, samovar: 1, planter: 1,
   bikes: 1, kitchen: 1, atm: 1, chair: 2, stool: 2, bench: 2,
@@ -225,6 +242,7 @@ prop("table", 12, 6);
 prop("stool", 12, 7);
 spot("home.seat", "home", 12.5, 7.5, 0, -1, true);
 spot("home.bed", "bed", 8.9, 3.55, 0, 1, true);
+spot("home.cook", "cook", 12.5, 4.5, 0, -1);
 prop("rug", 10, 6);
 
 // A sea-view flat in Fener Apartmanı
@@ -238,6 +256,7 @@ prop("table", 41, 7);
 prop("stool", 41, 8);
 spot("fener.seat", "home", 41.5, 8.5, 0, -1, true);
 spot("fener.bed", "bed", 38.9, 3.55, 0, 1, true);
+spot("fener.cook", "cook", 40.5, 5.5, 1, 0);
 
 // A garden flat in Poyraz Apartmanı
 prop("bed", 2, 19);
@@ -252,6 +271,7 @@ prop("stool", 5, 23);
 prop("planter", 7, 23, 1);
 spot("poyraz.seat", "home", 5.5, 23.5, 0, -1, true);
 spot("poyraz.bed", "bed", 2.9, 19.55, 0, 1, true);
+spot("poyraz.cook", "cook", 6.5, 20.5, 0, -1);
 prop("rug", 3, 21);
 
 // Street furniture on Çarşı Sokağı
@@ -333,6 +353,56 @@ spot("meet4", "meet", 56.5, 22.5, 1, -1);
 spot("meet5", "meet", 72.5, 22.5, -1, -1);
 spot("meet6", "meet", 60.5, 11.5, 1, 1);
 
+// ---- Selvili --------------------------------------------------------------------------------
+// Has Fırın: the oven at the back, the counter across the shop, bread racks on the wall
+prop("oven", 85, 3, 0);
+prop("oven", 86, 3, 1);
+prop("shelf", 88, 3, 2);
+prop("shelf", 88, 4, 3);
+prop("counter", 86, 6, 2);
+prop("counter", 87, 6, 2);
+spot("w.firin", "work", 86.5, 5.5, 0, 1);
+spot("c.firin", "cust", 86.5, 7.5, 0, -1);
+// the Tuesday market: eight stalls under striped canvas, three of them let to regular traders
+const STALLS: [number, number][] = [[88, 15], [92, 15], [96, 15], [100, 15], [88, 19], [92, 19], [96, 19], [100, 19]];
+STALLS.forEach(([x, y], i) => prop("stall", x, y, i));
+[1, 2, 3].forEach((k, i) => {
+  const [x, y] = STALLS[i];
+  spot(`w.pazar${k}`, "work", x + 0.5, y - 0.5, 0, 1);
+  spot(`c.pazar${k}`, "cust", x + 0.5, y + 1.5, 0, -1);
+});
+// shoppers' places along the aisles
+STALLS.slice(3).forEach(([x, y], i) => spot(`pazar${i}`, "pazar", x + 0.5, y + 1.5, 0, -1));
+[[90.5, 17.5], [94.5, 17.5], [98.5, 17.5], [102.5, 17.5]].forEach(([x, y], i) => spot(`pazar${i + 5}`, "pazar", x, y, i % 2 ? 1 : -1, 0));
+// the pitch: a goal at either end, netting along the long sides with a gap to walk on, places to play
+prop("goal", 106, 17, 0);
+prop("goal", 117, 17, 1);
+for (let x = 107; x < 117; x++) if (x !== 111 && x !== 112) {
+  prop("fence", x, 14, 0);
+  prop("fence", x, 21, 0);
+}
+[[108.5, 16.5], [109.5, 19.5], [111.5, 17.5], [112.5, 15.5], [113.5, 18.5], [114.5, 16.5], [115.5, 19.5], [110.5, 18.5]].forEach(([x, y], i) =>
+  spot(`pitch${i}`, "pitch", x, y, i < 4 ? 1 : -1, 0),
+);
+// street furniture
+[[90, 12], [98, 12], [106, 12], [114, 12]].forEach(([x, y], i) => prop("tree", x, y, i + 21));
+[[86, 22], [104, 22], [104, 14]].forEach(([x, y], i) => prop("tree", x, y, i + 25));
+bench("bs3", 85, 16, "x");
+bench("bs4", 85, 20, "x");
+bench("bs5", 90, 24, "y");
+bench("bs6", 100, 24, "y");
+bench("bs7", 110, 24, "y");
+prop("planter", 95, 13, 0);
+prop("planter", 105, 22, 1);
+prop("cathouse", 103, 23);
+prop("bikes", 115, 13);
+[[87, 26], [95, 26], [103, 26], [112, 26]].forEach(([x, y], i) => spot(`fish${i + 12}`, "fish", x + 0.5, y + 0.62, 0, 1));
+spot("meet7", "meet", 104.5, 18.5, -1, 0);
+spot("w.saha", "work", 105.5, 16.5, 1, 0);
+spot("meet8", "meet", 86.5, 13.5, 1, 1);
+
+/** Where the tram stops along the street (sim/tram.ts names them). */
+export const TRAM_XS = [10.5, 24.5, 39.5, 60.5, 72.5, 94.5, 110.5];
 /** Counters the player deals with instead of a person: where to stand to use each. */
 export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "atm", label: "ATM'yi kullan", x: 30.5, y: 25.35 },
@@ -343,8 +413,11 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "karakol", label: "Polis Merkezi'ne gir", x: 55.5, y: 19.5 },
   { id: "ibadet", label: "Camiye gir", x: 77.5, y: 21.5 },
   { id: "atm", label: "ATM'yi kullan", x: 58.5, y: 25.35 },
+  { id: "hamam", label: "Çifte Hamam'a gir", x: 90.5, y: 9.5 },
+  { id: "muhtar", label: "Muhtarlığa gir", x: 98.5, y: 9.5 },
+  { id: "halisaha", label: "Halı sahaya git", x: 111.5, y: 13.5 },
   // the tram stops, on the north pavement of the street (sim/tram.ts keeps the same list)
-  ...[10.5, 24.5, 39.5, 60.5, 72.5].map((x) => ({ id: "tramvay", label: "Tramvaya bin", x, y: 9.5 })),
+  ...TRAM_XS.map((x) => ({ id: "tramvay", label: "Tramvaya bin", x, y: 9.5 })),
 ];
 spot("w.iskele", "work", 26.4, 28.45, -1, 0);
 [[23, 29], [24, 29], [23, 30], [24, 30], [23, 31], [24, 31], [25, 30], [25, 32], [23, 32], [24, 32]].forEach(
@@ -357,6 +430,7 @@ spot("w.iskele", "work", 26.4, 28.45, -1, 0);
   [42.25, 7], [42.25, 17.5], [42.25, 22.6], [23.25, 30.4], [23.25, 33.5], [20.5, 19.6], [29.6, 16.6],
   [52, 12.85], [58, 12.85], [66, 12.85], [74, 12.85], [82, 12.85], [50.6, 24.25], [57, 24.25], [64, 24.25], [72, 24.25], [80, 24.25],
   [50.25, 6], [50.25, 17], [59.6, 18.5], [71.4, 18.5], [65.5, 20.4], [44.6, 9.6], [48.4, 12.4],
+  [88, 12.85], [96, 12.85], [102, 12.85], [110, 12.85], [118, 12.85], [88, 24.25], [96, 24.25], [104, 24.25], [114, 24.25], [105.6, 18], [118.6, 18],
 ].forEach(([x, y]) => PROPS.push({ k: "lamp", x, y }));
 
 export const GANGWAY: [number, number] = [26.55, 31.5];
@@ -364,12 +438,15 @@ export const STROLL: [number, number][] = [
   [10, 11], [20, 11], [30, 11], [40, 11], [43, 8], [43, 16], [43, 25], [35, 25], [25, 25], [15, 25],
   [5, 25], [16, 20], [27, 15], [34, 19], [20, 15], [38, 14], [24, 29], [15, 6],
   [53, 11], [64, 11], [76, 11], [49, 18], [55, 22], [63, 19], [67, 17], [72, 23], [78, 25], [60, 25], [82, 11],
+  [90, 11], [101, 11], [112, 11], [86, 18], [94, 17], [103, 20], [95, 23], [108, 23], [117, 25], [84, 6],
 ];
 export const ROUTES: Record<string, [number, number][]> = {
   sweep: [[9, 12], [17, 10], [26, 12], [35, 10], [41, 12], [36, 16], [27, 14], [20, 17], [22, 23], [31, 23], [40, 22], [15, 22]],
   patrol: [[9, 11], [25, 11], [41, 11], [43, 20], [40, 25], [25, 25], [24, 32], [10, 25], [9, 21], [20, 19], [30, 19]],
   // the police beat: both banks, over one bridge and back over the other
-  devriye: [[56, 21], [54, 11], [46, 11], [30, 11], [12, 11], [20, 18], [33, 20], [40, 25], [46, 25], [56, 25], [70, 25], [80, 22], [78, 11], [64, 11], [65, 19]],
+  devriye: [[56, 21], [54, 11], [46, 11], [30, 11], [12, 11], [20, 18], [33, 20], [40, 25], [46, 25], [56, 25], [70, 25], [80, 22], [96, 23], [113, 24], [114, 11], [96, 11], [78, 11], [64, 11], [65, 19]],
+  // the courier's round: the length of both streets and back along the quay
+  kurye: [[86, 11], [70, 11], [52, 11], [36, 11], [20, 11], [9, 11], [12, 25], [30, 25], [50, 25], [75, 25], [100, 25], [115, 11], [103, 11]],
 };
 export const CAT_NAPS: [number, number][] = [
   [16.6, 14.3], [27.4, 10.2], [30.6, 10.4], [9.4, 19.4], [26.4, 19.3], [34.5, 26.2], [12.5, 23.4], [19.4, 10.6], [41.2, 9.6],
@@ -390,7 +467,7 @@ export const isOpen = (x: number, y: number): boolean => isGround(x, y) && block
 /** Walls sit on tile edges: rooms connect to the street only through their door pair. */
 export function canCross(ax: number, ay: number, bx: number, by: number): boolean {
   if (rooms[idx(ax, ay)] === rooms[idx(bx, by)]) return true;
-  return doorPairs.has(idx(ax, ay) * 4096 + idx(bx, by));
+  return doorPairs.has(pairKey(idx(ax, ay), idx(bx, by)));
 }
 
 /** The venue the point is inside, or null on the street. */
@@ -404,8 +481,15 @@ export function areaName(x: number, y: number): string {
   if (v) return v.name;
   const t = tileAt(Math.floor(x), Math.floor(y));
   if (t === T.PIER) return "Daramcık İskelesi";
-  if (t === T.ALLEY) return "Keten Sokak";
+  if (t === T.ALLEY && x < 48) return "Keten Sokak";
   if (t === T.BRIDGE) return y < 20 ? "Çarşı Köprüsü" : "Rıhtım Köprüsü";
+  if (x >= 83) {
+    if (t === T.ALLEY) return "Selvi Yokuşu";
+    if (t === T.GRASS) return "Selvili Halı Saha";
+    if (t === T.COBBLE) return "Pazar Caddesi";
+    if (t === T.QUAY) return "Selvili Rıhtımı";
+    return x >= 86 && x < 104 && y >= 13 && y < 22 ? "Selvili Pazaryeri" : "Selvili Meydanı";
+  }
   if (x >= 48) {
     if (t === T.GRASS) return "Değirmen Parkı";
     if (t === T.ALLEY) return "Tulumba Sokak";

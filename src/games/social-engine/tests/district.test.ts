@@ -17,7 +17,7 @@ import { r2 } from "../core/money.ts";
 import { isWinter, seasonOf } from "../core/season.ts";
 
 test("Değirmenaltı lies across a canal, joined to the square by two bridges and nothing else", () => {
-  assert.equal(W, 84);
+  assert.equal(W, 120, "the old slice, Değirmenaltı, and Selvili past the mosque");
   let bridges = 0;
   for (let y = 0; y < H; y++)
     for (let x = CANAL[0]; x < CANAL[1]; x++) {
@@ -45,7 +45,7 @@ test("Değirmenaltı lies across a canal, joined to the square by two bridges an
 });
 
 test("every new building stands on solid ground, every counter can be stood at, every route is walkable", () => {
-  for (const b of BUILDINGS.filter((q) => q.x0 >= 48)) {
+  for (const b of BUILDINGS.filter((q) => q.x0 >= 48 && !q.venue)) {
     for (let y = b.y0; y < b.y1; y++) for (let x = b.x0; x < b.x1; x++) assert.equal(tileAt(x, y), T.SOLID, `${b.id} at ${x},${y}`);
     if (b.res) assert.ok(isOpen(b.res[0], b.res[1]), `${b.id} street door is clear`);
   }
@@ -107,7 +107,9 @@ test("a save from before Değirmenaltı gains its four residents and keeps every
   stepMany(w, 2 * 60 * TPM);
   const old = JSON.parse(JSON.stringify(w)) as World;
   old.v = 7;
-  old.npcs = old.npcs.filter((n) => !["kenan", "derya", "cemil", "yildiz"].includes(n.id));
+  // version 7 knew neither Değirmenaltı nor Selvili: their people were not in it
+  const later = new Set(["kenan", "derya", "cemil", "yildiz", ...PEOPLE.slice(34).map((p) => p.id)]);
+  old.npcs = old.npcs.filter((n) => !later.has(n.id));
   assert.equal(old.npcs.length, 30);
   const body = JSON.stringify(old);
   const back = decodeSave(JSON.stringify({ game: "social-engine", v: 7, sum: hashStr(body), body }));
@@ -116,7 +118,7 @@ test("a save from before Değirmenaltı gains its four residents and keeps every
   assert.deepEqual(back.npcs.slice(0, 30).map((n) => [n.id, n.x, n.y]), old.npcs.map((n) => [n.id, n.x, n.y]));
   // and the world goes on: the newcomers wake up and go about their day
   stepMany(back, DAY * TPM);
-  assert.ok(back.npcs.filter((n) => ["kenan", "derya", "cemil", "yildiz"].includes(n.id)).every((n) => Number.isFinite(n.x) && Number.isFinite(n.y)));
+  assert.ok(back.npcs.filter((n) => later.has(n.id)).every((n) => Number.isFinite(n.x) && Number.isFinite(n.y)));
 });
 
 test("the tram is a paid ride from stop to stop: every stop can be stood at, the fare is charged, the hours are kept", () => {

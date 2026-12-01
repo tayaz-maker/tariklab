@@ -4,6 +4,7 @@ import { nightAct, nightView } from "./night.ts";
 import { LIFE, lifeAct, lifeView } from "./life.ts";
 import { crimeAct, crimeView } from "./crime.ts";
 import { tramAct, tramView } from "./tram.ts";
+import { SELVILI, selviliAct, selviliView } from "./selvili.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
 // tote, a back room. Each one describes itself as plain data (a View) and answers one action
@@ -16,6 +17,7 @@ export const PARENT: Record<string, string> = { avukat: "pasaj", banka: "pasaj",
 
 export function serviceView(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
+  if (SELVILI.has(id)) return selviliView(w, id);
   return CRIME.has(id) ? crimeView(w, id) : MONEY.has(id) ? financeView(w, id) : LIFE.has(id) ? lifeView(w, id) : nightView(w, id);
 }
 
@@ -23,5 +25,6 @@ export function serviceAct(w: World, id: string, action: string, amount: number)
   if (w.over) return "Artık yapılacak bir şey yok.";
   if (w.player.sleepUntil > 0) return "Şu an hiçbir şey yapacak hâlde değilsin.";
   if (id === "tramvay") return tramAct(w, action);
+  if (SELVILI.has(id)) return selviliAct(w, id, action);
   return CRIME.has(id) ? crimeAct(w, id, action) : MONEY.has(id) ? financeAct(w, id, action, amount) : LIFE.has(id) ? lifeAct(w, id, action, amount) : nightAct(w, id, action, amount);
 }

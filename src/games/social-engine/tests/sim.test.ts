@@ -31,9 +31,10 @@ const snapshot = (w: World): string => JSON.stringify(w);
 const moving = (n: { path: number[]; pi: number }) => n.pi < n.path.length;
 
 test("the cast and the map are internally consistent", () => {
-  assert.equal(PEOPLE.length, 34);
-  assert.equal(new Set(PEOPLE.map((p) => p.id)).size, 34);
-  assert.equal(new Set(PEOPLE.map((p) => p.name)).size, 34);
+  // thirty in the old slice, four in Değirmenaltı, nine in Selvili
+  assert.equal(PEOPLE.length, 43);
+  assert.equal(new Set(PEOPLE.map((p) => p.id)).size, 43);
+  assert.equal(new Set(PEOPLE.map((p) => p.name)).size, 43);
   for (const p of PEOPLE) {
     assert.ok(p.age >= 18, `${p.id} is an adult`);
     const home = BUILDINGS.find((b) => b.id === p.home);
