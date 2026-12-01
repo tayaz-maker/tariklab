@@ -40,7 +40,7 @@ float shade(float ndl){
 void main(){
   if (uClip > 0.5 && vPos.y < 0.0) discard; // the mirrored pass: nothing below the waterline is reflected
   vec3 n = normalize(vNrm); if (!gl_FrontFacing) n = -n;
-  if (vMat > 6.5) { // a halo: light hanging in the air round a lamp, or spilled on the paving from a window
+  if (vMat > 6.5 && vMat < 7.5) { // a halo: light hanging in the air round a lamp, or spilled on the paving from a window
     float fall = pow(max(0.0, 1.0 - length(vUv)), 2.2);
     o = vec4(vCol*fall*uNight*uLit, 0.0); return;
   }
@@ -201,13 +201,16 @@ void main(){
     alb = mix(alb, vec3(0.30,0.62,0.66), vCol.g*0.55);
   } else if (vMat > 2.5 && vMat < 3.5) {
     em = alb*vUv.x*(vUv.y > 0.5 ? 1.0 : uNight);
+  } else if (vMat > 7.5) {
+    // people: cloth is matte with a soft sheen at the edges; skin is warmer where the light falls off
+    rough = 1.0;
   } else if (vMat > 5.5 && vMat < 6.5) {
     // foliage: clumps of light and shade, and light coming through the leaves
     // the crown's normals point out of one soft volume (see Geo.volume); each leaf catches the
     // light at its own tilt, with dark gaps between the leaves
     vec3 lp = vPos*vec3(1.0, 1.25, 1.0);
     float lf = vnoise(lp.xz*19.0 + lp.y*13.0), lg = vnoise(lp.xz*4.5 + lp.y*3.7 + 7.0), lh = vnoise(lp.xz*41.0 - lp.y*37.0 + 3.0);
-    vec3 lq = vPos*19.0, li = floor(lq - 0.5), lfr = lq - li;
+    vec3 lq = vPos*vec3(19.0, 25.0, 19.0), li = floor(lq - 0.5), lfr = lq - li;
     float d1 = 8.0, d2 = 8.0, lid = 0.0;
     for (int k = 0; k <= 1; k++) for (int j = 0; j <= 1; j++) for (int i = 0; i <= 1; i++) { // the eight nearest cells are enough
       vec3 c = vec3(float(i), float(j), float(k)), cc = li + c;
@@ -218,9 +221,14 @@ void main(){
     }
     // far off, the leaves are smaller than a pixel: let them merge instead of shimmering
     float lfade = smoothstep(1.1, 0.35, length(fwidth(lq)));
-    float gap = mix(1.0, smoothstep(0.0, 0.14, sqrt(d2) - sqrt(d1)), lfade), ta = lid*6.2832;
+    // leaves overlap: each is lighter at its middle and darker where the next one tucks under it
+    float gap = mix(1.0, smoothstep(0.0, 0.45, sqrt(d2) - sqrt(d1))*(1.0 - 0.35*sqrt(d1)) + 0.15, lfade), ta = lid*6.2832;
+    // round clumps break up at their edges into single leaves, so the crown has no bubble outlines
+    vec3 fnl = normalize(cross(dFdx(vPos), dFdy(vPos)));
+    float edgeOn = abs(dot(fnl, uCamDir));
+    if (lfade > 0.25 && edgeOn < 0.5 && lid < (0.5 - edgeOn)*2.4*lfade) discard;
     n = normalize(n + 0.38*lfade*vec3(cos(ta), 0.35, sin(ta))*(lid*0.6 + 0.4) + 0.12*vec3(lf - 0.5, 0.0, lh - 0.5));
-    alb *= (0.7 + 0.26*lf + 0.22*lg)*(0.88 + 0.28*mix(0.5, lid, lfade))*(0.8 + 0.22*gap);
+    alb *= (0.7 + 0.26*lf + 0.22*lg)*(0.88 + 0.28*mix(0.5, lid, lfade))*(0.72 + 0.3*gap);
     float pinkish = step(vCol.g*1.15, vCol.r), tall = smoothstep(0.9, 1.6, vPos.y);
     // the year turns: blossom goes over to green, green to gold and rust, and in winter most of the leaves are down
     if (uSeason.z > 0.01 && tall > 0.5 && hash(floor(vPos.xz*13.0) + floor(vPos.y*13.0)*7.31) < uSeason.z*0.9) discard;
@@ -238,9 +246,10 @@ void main(){
   }
   // and snow caps whatever faces the sky: awnings, flat roofs, ledges, the tops of walls and lamps
   if (uSeason.w*uSnowK > 0.01 && (vMat < 0.5 || (vMat > 4.5 && vMat < 5.5)) && vPos.y > 0.25) alb = mix(alb, vec3(0.93,0.95,0.98), uSeason.w*uSnowK*smoothstep(0.75, 0.95, n.y)*0.9);
-  bool leafy = vMat > 5.5 && vMat < 6.5;
-  // leaves wrap the light round the crown and let some of it through
-  float ndl = leafy ? max((dot(n, uSunDir) + 0.35)/1.35, 0.0) : max(dot(n, uSunDir), 0.0);
+  bool leafy = vMat > 5.5 && vMat < 6.5, cloth = vMat > 7.5 && vMat < 8.5, skinny = vMat > 8.5;
+  // leaves wrap the light round the crown and let some of it through; so, a little, does skin
+  float nd0 = dot(n, uSunDir), wrap = leafy ? 0.35 : skinny ? 0.25 : cloth ? 0.1 : 0.0;
+  float ndl = max((nd0 + wrap)/(1.0 + wrap), 0.0);
   float sh = mix(1.0, shade(ndl), uShadowK);
   // slow cloud shadows drifting across the district by day
   vec2 cp = vPos.xz*0.07 + vec2(uTime*0.012, uTime*0.005), ci = floor(cp), cf = fract(cp); cf = cf*cf*(3.0 - 2.0*cf);
@@ -252,13 +261,17 @@ void main(){
   if (rough < 0.99) { vec3 h = normalize(uSunDir - uCamDir); lit += uSunCol*pow(max(dot(n,h),0.0), 40.0)*(1.0-rough)*sh*0.5; }
   lit += uSunCol*spec*sh;
   if (leafy) lit += alb*uSunCol*pow(max(dot(uCamDir, uSunDir), 0.0), 3.0)*0.35*(1.0 - uNight);
+  // the red of blood under the skin shows where light turns to shade
+  if (skinny) lit += vec3(0.32,0.07,0.03)*alb*uSunCol*sh*smoothstep(-0.35, 0.05, nd0)*(1.0 - smoothstep(0.05, 0.5, nd0))*0.9;
+  // fabric fuzz catches the sky at grazing angles
+  if (cloth) lit += alb*(uSky + uSunCol*0.3*sh)*pow(1.0 - max(dot(n, -uCamDir), 0.0), 1.6)*0.18;
   // a soft rim of sky light on round things, so figures and foliage stand off the ground
   if (vMat < 0.5 || vMat > 5.5) lit += alb*uSky*pow(1.0 - max(dot(n, -uCamDir), 0.0), 2.5)*(leafy ? 0.22 : 0.55);
   for (int i=0;i<24;i++){ if (i>=uLamps) break;
     vec3 d = uLamp[i].xyz - vPos; float r2 = dot(d,d);
     float a = uLamp[i].w*2.3/(1.0 + r2*0.8) * smoothstep(81.0, 9.0, r2);
     a *= 0.35 + 0.65*max(dot(n, normalize(d)), 0.0);
-    lit += alb*vec3(1.0,0.70,0.36)*a*(vMat > 5.5 ? 0.45 : 1.0)*(1.0 + (1.0-rough)*1.5);
+    lit += alb*vec3(1.0,0.70,0.36)*a*(leafy ? 0.45 : 1.0)*(1.0 + (1.0-rough)*1.5);
     // lamps stand doubled in the water, drawn out along the swell
     if (vMat > 1.5 && vMat < 2.5) { vec3 hl = normalize(normalize(d) - uCamDir); lit += vec3(1.0,0.74,0.42)*pow(max(dot(n, hl), 0.0), 420.0)*uLamp[i].w*smoothstep(110.0, 12.0, r2)*0.55; }
   }
