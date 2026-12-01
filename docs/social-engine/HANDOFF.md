@@ -22,11 +22,11 @@ doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 |---|---|
 | `core/` | Zaman (`time.ts`), para, rastgelelik, tipler, mevsim takvimi (`season.ts`) |
 | `world/` | Harita (`map.ts`: 84×36 karo, binalar, noktalar, hizmetler), mahalleli (`people.ts`, 34 kişi) |
-| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `save.ts` (`SAVE_VERSION = 8`) |
+| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `save.ts` (`SAVE_VERSION = 8`) |
 | `render/` | 2B görünüm (canvas) ve portre çizimi (`people.ts: drawPortrait`) |
 | `render3d/` | 3B görünüm (WebGL2, kütüphanesiz): `gl.ts` motor ve shader'lar, `geo.ts` geometri, `city.ts` şehir, `actors.ts` insan/tramvay/vapur/tekne, `props3d.ts` eşyalar, `renderer3d.ts` kare çizimi |
 | `ui/` | `app.ts` (döngü, kamera, paneller, fotoğraf modu, görüntü ayarı), `index.html`, `styles.css` |
-| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts` |
+| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts` |
 
 Simülasyon deterministiktir: `World` düz JSON'dur, aynı tohum aynı sonucu verir. **3B görünüme
 özgü şeyler (tramvay arabasının sokaktaki hareketi, yapraklar, kelebekler, bayrak) kurallara
@@ -76,7 +76,7 @@ Bilinmesi gerekenler:
 
 Hiçbiri görüntü motoruna dokunmayı gerektirmez.
 
-1. **Kış içeriği:** sıcak içecek ve çorbanın ısıtması, soba/kömür masrafı, kışlık iş (kar küreme), hastalık.
+1. ~~**Kış içeriği**~~ — yapıldı (Aralık 2026): sıcak yiyecek/içecek üşümeyi alır, kışın çay ocağında salep; Martı'daki iki evde soba ve kömür (Hayat menüsünden kömürcü, günde 15 kg), üst evlerde kombi ve her ayın biri doğalgaz faturası; soğuk evde uyku dinlendirmez, moral düşer; ayazda ya da soğuk evde grip, eczanede ilacı; karlı sabahlarda esnafın önünü kürüme işi.
 2. **Tramvay:** mahallelinin de durakta bekleyip binmesi (kuralda), aylık abonman, kaçak binme ve ceza.
 3. **Hedefler:** "Mahalleli"den sonrası boş; orta ve uzun vadeli hedef zinciri (iş, ev, itibar).
 4. **Diyalog:** kişi başına daha çok satır, mevsime ve havaya göre laf, oyuncunun geçmişine göre tepki.

@@ -1,4 +1,5 @@
 import type { World } from "../core/types.ts";
+import { FLU_CURE, cureFlu, hasFlu } from "./winter.ts";
 import { hash, rnd } from "../core/rng.ts";
 import { DAY, dateText, dayOf, dowOf, hm, minuteOf, todOf, clockText } from "../core/time.ts";
 import { num, r2, tl } from "../core/money.ts";
@@ -93,6 +94,7 @@ export function nightAct(w: World, svc: string, id: string, amount: number): str
   if (svc === "eczane") {
     if (!pharmacyOpen(m)) return "Eczane kapalı.";
     if (id === "cure") return cure(w);
+    if (id === "grip") return cureFlu(w, m);
     if (id === "kondom") {
       if (p.money < 9) return "Üçlü paket ₺9.";
       p.money = r2(p.money - 9);
@@ -160,7 +162,7 @@ export function nightView(w: World, svc: string): View {
     return {
       title: "Derman Eczanesi", sub: "Pazartesiden cumartesiye 09:00–19:00.", lines: [...pocket(w), ["Sağlık", `${Math.round(p.stats.saglik)}/100`]],
       closed: pharmacyOpen(m) ? undefined : "Kapalı",
-      groups: pharmacyOpen(m) ? [{ title: "Tezgâh", actions: [{ id: "cure", label: "Muayene ve tedavi · ₺60", off: p.body.ill ? undefined : "şikâyetin yok" }, { id: "kondom", label: "Prezervatif (3'lü) · ₺9" }] }] : [],
+      groups: pharmacyOpen(m) ? [{ title: "Tezgâh", actions: [{ id: "cure", label: "Muayene ve tedavi · ₺60", off: p.body.ill ? undefined : "şikâyetin yok" }, { id: "grip", label: `Grip ilacı · ${tl(FLU_CURE)}`, off: !hasFlu(p, m) ? "grip değilsin" : p.body.fluMed ? "ilacını aldın" : undefined }, { id: "kondom", label: "Prezervatif (3'lü) · ₺9" }] }] : [],
     };
   if (svc === "av") {
     const state = p.law.ruhsat === 2 ? "var" : p.law.ruhsat === 1 ? `dosyada · ${dateText(p.law.ruhsatAt)}` : "yok";

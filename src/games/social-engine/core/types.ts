@@ -89,7 +89,7 @@ export type Cat = {
   until: number;
 };
 
-export type Met = { n: number; day: number; facts: number; small: number; news: number; treat?: number };
+export type Met = { n: number; day: number; facts: number; small: number; news: number; treat?: number; shovel?: number };
 
 /** Who the player was before the ferry: chosen or rolled when the game starts. */
 export type Bio = { age: number; origin: string; faith: string; converted: boolean };
@@ -161,6 +161,10 @@ export type Player = {
   cold?: number;
   /** A tram journey under way: from which stop to which, and the minutes it starts and ends. */
   ride?: { a: number; b: number; m0: number; m1: number } | null;
+  /** Kilos of coal in the flat's coal store (stove-heated flats). */
+  coal?: number;
+  /** An unpaid gas bill: while it stands the boiler is cut off (boiler-heated flats). */
+  gas?: number;
   home: Home;
   props: Property[];
   love: Love;
@@ -267,6 +271,12 @@ export type Body = {
   last: Record<string, number>;
   /** An untreated infection, if any. */
   ill: boolean;
+  /** Down with the flu until this minute (0 or absent: well). */
+  flu?: number;
+  /** The flu is being treated: it ends sooner and bites less. */
+  fluMed?: boolean;
+  /** Just over a flu: not caught again before this minute. */
+  fluSafe?: number;
 };
 export type Law = {
   /** Entries on the record. */
