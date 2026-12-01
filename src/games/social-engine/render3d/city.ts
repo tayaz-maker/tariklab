@@ -109,7 +109,7 @@ function tree(g: Geo, x: number, y: number, v: number): void {
     g.orb(x + lean + Math.cos(a) * Math.cos(el) * R * 1.05, y + Math.sin(a) * Math.cos(el) * R * 1.05, 2.42 * k + Math.sin(el) * R * 0.86, r, r, r * 0.9, tone(2.42 * k + Math.sin(el) * R * 0.86, i + 60), 9, 6);
   }
   // light the whole crown as one soft mass
-  g.volume(leaf0, x + lean, y, 2.35 * k, 1.05 * k, 0.95 * k, 0.72);
+  g.volume(leaf0, x + lean, y, 2.35 * k, 1.05 * k, 0.95 * k, 0.85);
   g.mat = MAT.plain;
 }
 
