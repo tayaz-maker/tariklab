@@ -1,4 +1,3 @@
-// @ts-nocheck — plain ES module copied byte-for-byte into static games; covered by scripts/daramcik-pack.test.mjs.
 // Daramcık paketinin İngilizce ve Lehçe karşılıkları: [Türkçe, English, Polski].
 // {ad} biçimindeki yer tutucular oyunların çeviri motorlarında desen olarak eşleşir.
 // Kişi adları Türkçe kalır; yer ve at adları İngilizce/Lehçe metinde Türkçeye özgü harfler

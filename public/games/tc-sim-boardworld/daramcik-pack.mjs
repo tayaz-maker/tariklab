@@ -1,4 +1,3 @@
-// @ts-nocheck — plain ES module copied byte-for-byte into static games; covered by scripts/daramcik-pack.test.mjs.
 // Daramcık paketi — Social Engine'in mahalle, gece ve suç katmanı, oyundan bağımsız hâliyle.
 //
 // Bu dosyanın kanonik kopyası src/games/daramcik-pack/daramcik-pack.mjs'dir. TC SIM

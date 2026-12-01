@@ -32,5 +32,10 @@
   "include": [
     "src",
     "server"
+  ],
+  // The Daramcık pack is a plain ES module copied byte-for-byte into the static
+  // games (see scripts/daramcik-pack-sync.mjs); its tests cover it instead.
+  "exclude": [
+    "src/games/daramcik-pack"
   ]
 }
