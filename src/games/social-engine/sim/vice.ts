@@ -74,6 +74,7 @@ export function bodyLine(p: Player, m: number): string {
   for (const k of ["esrar", "amfetamin", "kokain", "eroin"]) if (isHigh(p, k)) parts.push({ esrar: "kafan dumanlı", amfetamin: "gözün açık, çenen düşük", kokain: "kendini dev gibi hissediyorsun", eroin: "her şey pamuk gibi" }[k]!);
   for (const k of ["eroin", "kokain", "amfetamin", "alkol", "sigara", "esrar"]) if (withdrawal(p, k, m)) parts.push(`${{ eroin: "eroin", kokain: "kokain", amfetamin: "hap", alkol: "içki", sigara: "sigara", esrar: "esrar" }[k]} krizi`);
   if (p.body.ill) parts.push("ateşin var");
+  if ((p.body.flu ?? 0) > m) parts.push(p.body.fluMed ? "gripsin, ilaç alıyorsun" : "gripsin");
   return parts.join(" · ");
 }
 

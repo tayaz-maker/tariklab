@@ -6,7 +6,8 @@ import { DAY, TPM, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from 
 import { q25, r2, tl } from "../core/money.ts";
 import { bump } from "./stats.ts";
 import { earn } from "./finance.ts";
-import { wired } from "./vice.ts";
+import { hold, wired } from "./vice.ts";
+import { coldNight, heated, heatingSeason, winterAwake } from "./winter.ts";
 import { loveAct, loveOptions } from "./life.ts";
 import { SERVICES, SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
@@ -128,7 +129,7 @@ export function playerMinute(w: World, m: number): void {
       p.energy = Math.min(100, p.energy + 0.2);
       p.hunger += (40 - p.hunger) * 0.01;
       bump(p, "saglik", 0.012);
-    }
+    } else if (p.held === "kurek") p.cold = Math.max(0, (p.cold ?? 0) - 2); // hard work keeps you warm
     if (m >= p.sleepUntil && p.held === "tramvay") {
       w.toast = { text: tramArrive(w), tick: w.tick };
       p.sleepUntil = 0;
@@ -136,14 +137,17 @@ export function playerMinute(w: World, m: number): void {
       return;
     }
     if (m >= p.sleepUntil) {
-      w.toast = { text: p.held === "cezaevi" ? "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun. Bu sefer ucuz atlattın." : "Sokağa geri döndün.", tick: w.tick };
+      w.toast = { text: p.held === "cezaevi" ? "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : "Sokağa geri döndün.", tick: w.tick };
       p.sleepUntil = 0;
       p.held = null;
     }
     return;
   }
   if (p.sleepUntil) {
-    p.energy = Math.min(100, p.energy + 0.24);
+    // a cold flat is a poor bed: the night only half rests you
+    const warm = heated(p, m);
+    p.energy = Math.min(100, p.energy + (warm ? 0.24 : 0.15));
+    if (isWinter(m)) p.cold = warm ? 0 : Math.max(p.cold ?? 0, 40);
     p.hunger = Math.min(100, p.hunger + 0.02);
     if (p.hunger < 80) bump(p, "saglik", 0.004);
     bump(p, "moral", 0.0015 * p.home.tier); // a better home is a better night
@@ -152,6 +156,10 @@ export function playerMinute(w: World, m: number): void {
       p.sleepUntil = 0;
       if (night) p.done.slept = 1;
       w.toast = { text: night ? "Günaydın. Daramcık'ta yeni bir gün." : "Kısa bir şekerleme iyi geldi.", tick: w.tick };
+      if (night) {
+        const cold = coldNight(w, m);
+        if (cold) w.toast = { text: `Günaydın.${cold}`, tick: w.tick };
+      }
     }
     return;
   }
@@ -160,10 +168,13 @@ export function playerMinute(w: World, m: number): void {
   // low spirits make everything heavier
   p.energy = Math.max(0, Math.min(100, p.energy + (p.seat && !fishing ? 0.03 : -0.045 * (p.stats.moral < 25 ? 1.3 : 1))));
   // deep winter: the street takes it out of you, faster when it snows; any roof with a stove under it puts it back
+  const out = !venueAt(p.x, p.y);
+  winterAwake(w, m, out);
   if (isWinter(m)) {
-    const out = !venueAt(p.x, p.y),
-      before = p.cold ?? 0;
-    p.cold = Math.max(0, Math.min(100, before + (out ? (isRaining(w, m) ? 1.6 : 1) : -4)));
+    const before = p.cold ?? 0,
+      // your own flat with the stove out (or the gas cut) is no colder than a stairwell, and no warmer
+      bleak = !out && venueAt(p.x, p.y)!.id === homeId(w) && !heated(p, m);
+    p.cold = Math.max(0, Math.min(100, bleak ? before + (50 - before) * 0.05 : before + (out ? (isRaining(w, m) ? 1.6 : 1) : -4)));
     if (out) p.energy = Math.max(0, p.energy - 0.02);
     if (p.cold >= 45) bump(p, "moral", -0.004);
     if (p.cold >= 90) bump(p, "saglik", -0.006);
@@ -346,8 +357,10 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   const p = w.player;
   if (p.errand?.to === n.id) o.unshift({ id: "give", label: `${cap(p.errand.what)} teslim et` });
   if (n.id === LANDLORD && p.rent.owed) o.unshift({ id: "rent", label: `Kirayı öde · ${tl(Math.min(p.rent.owed, p.home.rent || p.rent.owed))}` });
+  const m = minuteOf(w);
   if (atWork(n) && n.job?.sells)
-    for (const id of n.job.sells) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ${tl(priceFor(n, id))}` });
+    for (const id of n.job.sells) if (!ITEMS[id].cold || heatingSeason(m)) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ${tl(priceFor(n, id))}` });
+  if (canShovel(w, n, m)) o.push({ id: "shovel", label: "Dükkânın önündeki karı küreyeyim mi?" });
   if (atWork(n) && tillOf(n) === "balik" && p.fish) o.push({ id: "sell", label: `Balıkları sat (${p.fish}) · ${tl(p.fish * FISH_PRICE)}` });
   if (atWork(n) && L.PARCEL[tillOf(n)] && !p.errand) o.push({ id: "job", label: "Yapılacak bir iş var mı?" });
   if (n.act.type === "tea" && !moving(n)) o.push({ id: "treat", label: `Bir çay ısmarla · ${tl(ITEMS.cay.price)}` });
@@ -371,6 +384,15 @@ export function dative(title: string): string {
     back = "aıou".includes(last),
     endsVowel = "aıoueiöü".includes(title.toLocaleLowerCase("tr").slice(-1));
   return `${title}'${endsVowel ? "y" : ""}${back ? "a" : "e"}`;
+}
+
+/** Genitive ending for a title: "Rıza Usta'nın", "Songül'ün", "Nurettin Bey'in". */
+export function genitive(title: string): string {
+  const low = title.toLocaleLowerCase("tr"),
+    v = [...low].filter((ch) => "aıoueiöü".includes(ch)),
+    last = v[v.length - 1] ?? "e",
+    vowel = ({ a: "ı", ı: "ı", e: "i", i: "i", o: "u", u: "u", ö: "ü", ü: "ü" } as Record<string, string>)[last];
+  return `${title}'${"aıoueiöü".includes(low.slice(-1)) ? "n" : ""}${vowel}n`;
 }
 
 function offerJob(w: World, n: Npc, m: number): string {
@@ -397,6 +419,36 @@ function offerJob(w: World, n: Npc, m: number): string {
   p.errand = { from: n.id, to: to.id, what: L.PARCEL[tillOf(n)], pay, due: m + 120 };
   p.jobs++;
   return pick(w, L.JOB_OFFER).replace("{what}", p.errand.what).replace("{to}", dative(to.title)).replace("{pay}", tl(pay)).replace("{where}", areaName(to.x, to.y));
+}
+
+/** Snow on the ground in the morning: a shopkeeper at their counter pays to have the pavement in front cleared. */
+export const SHOVEL_MINUTES = 35;
+export function canShovel(w: World, n: Npc, m: number): boolean {
+  const tod = todOf(m);
+  return isWinter(m) && tod >= hm(7) && tod < hm(12) && atWork(n) && n.job?.kind === "vendor" && w.player.met[n.id]?.shovel !== dayOf(m);
+}
+function shovel(w: World, n: Npc, m: number): string {
+  const p = w.player,
+    day = dayOf(m),
+    met = p.met[n.id];
+  if (p.jobDay !== day) {
+    p.jobDay = day;
+    p.jobs = 0;
+  }
+  if (p.jobs >= JOBS_PER_DAY) return pick(w, L.JOB_TIRED);
+  if (p.energy < 15) return "Hâline bak, kürek seni kaldırmaz. Git bir çay iç, dinlen.";
+  const pay = Math.round((10 + rint(w, 0, 5)) * (p.stats.itibar >= 40 ? 1.15 : 1) * 2) / 2;
+  met.shovel = day;
+  p.jobs++;
+  p.money = r2(p.money + earn(w, pay));
+  p.energy = Math.max(0, p.energy - 12);
+  p.done.shovel = (p.done.shovel ?? 0) + 1;
+  bump(p, "guc", 0.6);
+  bump(p, "itibar", 0.8);
+  n.rel.player = Math.min(100, (n.rel.player ?? 0) + 4);
+  say(w, m, `${p.name}, ${genitive(n.title)} dükkânının önündeki karı kürüyor.`);
+  hold(w, "kurek", SHOVEL_MINUTES);
+  return `${n.title} küreği uzattı. Yarım saatte kaldırımı açtın; eline ${tl(pay)} sıkıştırdı: "Eksik olma."`;
 }
 
 function mood(w: World, n: Npc, m: number): string {
@@ -495,6 +547,13 @@ export function talkChoose(w: World, optId: string): boolean {
     text = loveAct(w, n, optId);
   } else if (optId === "job") {
     text = offerJob(w, n, m);
+  } else if (optId === "shovel") {
+    const said = shovel(w, n, m);
+    if (p.held === "kurek") {
+      w.toast = { text: said, tick: w.tick };
+      return true;
+    }
+    text = said;
   } else if (optId === "give") {
     const e = p.errand!,
       from = w.npcs.find((x) => x.id === e.from)!;
@@ -554,6 +613,12 @@ export function talkChoose(w: World, optId: string): boolean {
       p.done[item.done] = (p.done[item.done] ?? 0) + 1;
       w.tills[tillOf(n)] = (w.tills[tillOf(n)] ?? 0) + item.price;
       text = pick(w, L.BUY_OK);
+      // something hot takes the chill off
+      if (item.warm && (p.cold ?? 0) > 0) {
+        const was = p.cold!;
+        p.cold = Math.max(0, was - item.warm);
+        if (was >= 20) text += " Sıcacık; içine bir ateş düştü.";
+      }
       rel(1);
     }
   }

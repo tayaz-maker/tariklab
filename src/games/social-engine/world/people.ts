@@ -39,9 +39,9 @@ function P(
 
 export const PEOPLE: PersonDef[] = [
   P("riza", "Rıza Demirkol", "Rıza Usta", 58, "cay", [2, 5, 0, 12, 1, 2, 9], hm(6), hm(22, 30), 0.9, "bench stroll home fish",
-    vendor("çaycı", "w.cay", hm(7), hm(16), ALL, ["cay", "tost"])),
+    vendor("çaycı", "w.cay", hm(7), hm(16), ALL, ["cay", "tost", "salep"])),
   P("tuncay", "Tuncay Demirkol", "Tuncay", 24, "cay", [2, 0, 0, 3, 0, 0, 8], hm(9), hm(0, 30), 0.8, "stroll bench watch meet",
-    vendor("çaycı", "w.cay", hm(15), hm(23, 30), ALL, ["cay", "tost"])),
+    vendor("çaycı", "w.cay", hm(15), hm(23, 30), ALL, ["cay", "tost", "salep"])),
   P("hatice", "Hatice Yalın", "Hatice Abla", 52, "bakkal", [1, 1, 3, 6, 5, 1, 8], hm(6, 15), hm(22, 30), 0.8, "tea bench stroll home cats",
     vendor("bakkal", "w.bakkal", hm(7, 30), hm(15, 30), ALL, ["su", "sandvic", "meyve"])),
   P("emre", "Emre Yalın", "Emre", 19, "bakkal", [1, 1, 5, 9, 0, 0, 8], hm(9, 30), hm(0, 45), 0.7, "watch meet stroll tea",
@@ -114,17 +114,19 @@ export const CATS: [string, string, number][] = [
 ];
 
 /** Goods a vendor can sell to the player: label, price, hunger change, energy change. */
-export const ITEMS: Record<string, { label: string; price: number; hunger: number; energy: number; done: string }> = {
+/** `warm`: how much a hot plate or glass takes off the chill. `cold`: sold only in the heating season. */
+export const ITEMS: Record<string, { label: string; price: number; hunger: number; energy: number; done: string; warm?: number; cold?: boolean }> = {
   // İstanbul, spring 2017: a glass of tea in a tea garden ₺1,50, a street simit ₺1,25
-  cay: { label: "Bir çay", price: 1.5, hunger: -2, energy: 8, done: "tea" },
-  tost: { label: "Kaşarlı tost", price: 5, hunger: -34, energy: 2, done: "ate" },
+  cay: { label: "Bir çay", price: 1.5, hunger: -2, energy: 8, done: "tea", warm: 22 },
+  salep: { label: "Tarçınlı salep", price: 5, hunger: -10, energy: 5, done: "tea", warm: 45, cold: true },
+  tost: { label: "Kaşarlı tost", price: 5, hunger: -34, energy: 2, done: "ate", warm: 8 },
   simit: { label: "Simit", price: 1.25, hunger: -22, energy: 1, done: "ate" },
   su: { label: "Su", price: 1, hunger: -1, energy: 3, done: "shop" },
   sandvic: { label: "Peynirli sandviç", price: 4.5, hunger: -32, energy: 2, done: "ate" },
   meyve: { label: "Mevsim meyvesi", price: 3, hunger: -14, energy: 4, done: "shop" },
-  yemek: { label: "Günün yemeği", price: 14, hunger: -70, energy: 6, done: "ate" },
-  corba: { label: "Mercimek çorbası", price: 6, hunger: -38, energy: 4, done: "ate" },
-  balik: { label: "Balık ekmek", price: 8, hunger: -52, energy: 4, done: "ate" },
+  yemek: { label: "Günün yemeği", price: 14, hunger: -70, energy: 6, done: "ate", warm: 30 },
+  corba: { label: "Mercimek çorbası", price: 6, hunger: -38, energy: 4, done: "ate", warm: 50 },
+  balik: { label: "Balık ekmek", price: 8, hunger: -52, energy: 4, done: "ate", warm: 15 },
 };
 
 /** Monthly rent for the ground-floor flat in Martı Apartmanı (2017), paid to the landlady on the 1st. */

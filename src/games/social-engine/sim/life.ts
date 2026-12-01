@@ -8,6 +8,7 @@ import { instalmentOf, mortgageLeft, netWorth } from "./finance.ts";
 import { bump } from "./stats.ts";
 import { hold } from "./vice.ts";
 import { FAITHS } from "../world/people.ts";
+import { heatAct, heatGroup } from "./winter.ts";
 
 // A home, a faith, a marriage, children, a divorce, a business: the long arcs of a life, each
 // with its 2017 prices and its Turkish paperwork. Nothing here is scripted; every step is
@@ -541,6 +542,7 @@ export function lifeAct(w: World, svc: string, id: string, amount: number): stri
   if (svc === "nikah") return weddingAct(w, id);
   if (svc === "ticaret") return tradeAct(w, id, amount);
   if (svc === "daire") return officeAct(w, id);
+  if (svc === "hayat") return heatAct(w, id, minuteOf(w));
   return "Bu işlem burada yapılmıyor.";
 }
 
@@ -563,7 +565,7 @@ export function lifeView(w: World, svc: string): View {
         ["Mülk", p.props.length ? p.props.map((x) => x.label).join(", ") : "yok"],
         ["İş", p.biz ? TRADES[p.biz.kind].label : "yok"],
       ],
-      groups: [{ title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],
+      groups: [heatGroup(w, m), { title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],
     };
   }
   if (svc === "emlak") {
