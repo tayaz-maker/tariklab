@@ -314,6 +314,7 @@ const OBJECTIVES: [string, (w: World) => boolean, (w: World) => string, string][
   ["fish", (w) => !!w.player.done.fishSold, () => "Rıhtımda olta at, tuttuğun balıkları Kaptan'ın tezgâhına sat", "Geçim"],
   ["treat", (w) => !!w.player.done.treat, () => "Çay içen bir komşuna çay ısmarla", "Geçim"],
   ["slept", (w) => !!w.player.done.slept, () => "Akşam evine dön ve sabaha kadar uyu", "Geçim"],
+  ["tram", (w) => !!w.player.done.tram, () => "Tramvaya bin, mahallenin öbür ucunu gör", "Mahalleli"],
   ["friends", (w) => ahbap(w) >= 3, (w) => `Üç komşuyla ahbap ol (${Math.min(3, ahbap(w))}/3)`, "Mahalleli"],
   ["rent", (w) => !!w.player.done.rent, () => `Ayın biri kira günü: Şükran Hanım'a ${tl(RENT)} öde`, "Mahalleli"],
 ];
@@ -437,6 +438,18 @@ function minimap(w: World): void {
     for (const b of BUILDINGS) {
       quad(g, b.x0, b.y0, b.x1, b.y1, STYLES[b.id].roof === "tile" ? PAL.roofTile : "#8d8882");
       quad(g, b.x0 + 0.5, b.y0 + 0.5, b.x1 - 0.5, b.y1 - 0.5, STYLES[b.id].roof === "tile" ? "#c7694c" : STYLES[b.id].wall);
+    }
+    // the tram line down the street, and a red dot at each stop
+    g.strokeStyle = "rgba(60,56,52,0.8)";
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(...mm(8, 11));
+    g.lineTo(...mm(W, 11));
+    g.stroke();
+    for (const st of TRAM_STOPS) {
+      const [X, Y] = mm(st.x, 10.2);
+      g.fillStyle = "#c23a30";
+      g.fillRect(X - 2, Y - 2, 4, 4);
     }
     for (const p of PROPS) {
       if (p.k !== "tree" && p.k !== "statue") continue;

@@ -14,9 +14,27 @@ concurrency:
   group: social-engine-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  simulation:
+  # The same twenty consecutive runs as before, on four runners at once instead of one after another.
+  repeat:
+    name: repeat (${{ matrix.shard }} of 4)
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ci-node
+      - name: Five consecutive runs must all pass (four shards make twenty; no flaky tests)
+        run: |
+          for run in $(seq 1 5); do
+            node --experimental-strip-types --test src/games/social-engine/tests/*.test.ts > "$RUNNER_TEMP/repeat.log" 2>&1 || { cat "$RUNNER_TEMP/repeat.log"; echo "shard ${{ matrix.shard }}, run $run failed"; exit 1; }
+          done
+          echo "shard ${{ matrix.shard }}: 5/5 runs passed"
+  static:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/ci-node
@@ -26,12 +44,18 @@ jobs:
         run: npx eslint src/games/social-engine scripts/social-engine scripts/social-engine-core.test.mjs
       - name: Simulation, save and player acceptance
         run: node --test scripts/social-engine-core.test.mjs
-      - name: Twenty consecutive runs must all pass (no flaky tests)
+  # Keeps its name, so anything that waits on "simulation" still waits on all of the above: it passes only
+  # when the static checks and every one of the twenty runs passed, and fails (never skips) otherwise.
+  simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [repeat, static]
+    if: always()
+    steps:
+      - name: Static checks and 20/20 runs passed
         run: |
-          for run in $(seq 1 20); do
-            node --experimental-strip-types --test src/games/social-engine/tests/*.test.ts > "$RUNNER_TEMP/repeat.log" 2>&1 || { cat "$RUNNER_TEMP/repeat.log"; echo "run $run failed"; exit 1; }
-          done
-          echo "20/20 runs passed"
+          echo "repeat: ${{ needs.repeat.result }}, static: ${{ needs.static.result }}"
+          test "${{ needs.repeat.result }}" = "success" && test "${{ needs.static.result }}" = "success"
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

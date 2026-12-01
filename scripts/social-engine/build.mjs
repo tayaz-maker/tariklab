@@ -3,7 +3,7 @@
 //   node scripts/social-engine/build.mjs          write the build
 //   node scripts/social-engine/build.mjs --check  fail if the committed build is stale
 //   SE_OUT_DIR=/tmp/preview node …/build.mjs      build somewhere else (previews)
-import { build } from "esbuild";
+import { build, transform } from "esbuild";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
@@ -28,19 +28,35 @@ const sources = (await walk(src)).filter((f) => !f.includes("/tests/"));
 const digest = createHash("sha256");
 for (const file of sources) digest.update(relative(root, file)).update(await readFile(file));
 
+// Shaders travel as text inside the script, where the minifier cannot reach them: drop their comments and
+// indentation here. Line breaks stay, so the GLSL the driver compiles is the same program, line for line.
+const leanShaders = {
+  name: "lean-shaders",
+  setup(b) {
+    b.onLoad({ filter: /render3d[\\/]gl\.ts$/ }, async (args) => {
+      const text = await readFile(args.path, "utf8");
+      const lean = text.replace(/`([^`]*void main[^`]*)`/g, (_, glsl) =>
+        "`" + glsl.split("\n").map((line) => line.replace(/\s*\/\/.*$/, "").trim()).filter((line, i) => line || i === 0).join("\n") + "`");
+      return { contents: lean, loader: "ts" };
+    });
+  },
+};
+
 const bundle = await build({
   entryPoints: [join(src, "ui/app.ts")],
   bundle: true,
   format: "esm",
   target: "es2022",
   minify: !process.env.SE_DEBUG,
+  plugins: process.env.SE_DEBUG ? [] : [leanShaders],
   charset: "utf8",
   legalComments: "none",
   write: false,
   logLevel: "silent",
 });
 const js = Buffer.from(bundle.outputFiles[0].contents);
-const css = await readFile(join(src, "ui/styles.css"));
+const cssSource = await readFile(join(src, "ui/styles.css"), "utf8");
+const css = process.env.SE_DEBUG ? Buffer.from(cssSource) : Buffer.from((await transform(cssSource, { loader: "css", minify: true, charset: "utf8" })).code);
 const jsName = `app-${sha(js).slice(0, 12)}.js`;
 const cssName = `styles-${sha(css).slice(0, 12)}.css`;
 const html = Buffer.from(
