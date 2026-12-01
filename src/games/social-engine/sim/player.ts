@@ -17,7 +17,10 @@ import { nextFerry } from "./ferry.ts";
 
 const R = 0.2;
 export const BUCKET = 8;
-export const FISH_PRICE = 2.5;
+/** What Kaptan pays a fish for a mixed small catch: istavrit sold at ₺10–15 a kilo in 2017, a dozen or more to the
+ * kilo, and he has to sell them on. Measured over a game year (tests/economy.ts), ₺2,50 let a rod outearn the
+ * minimum wage twice over. */
+export const FISH_PRICE = 1;
 export const JOBS_PER_DAY = 5;
 export const LANDLORD = "sukran";
 const LANDLORD_TITLE = "Şükran Hanım";
@@ -193,7 +196,7 @@ export function playerMinute(w: World, m: number): void {
   if (p.seat && !fishing && p.hunger < 60) bump(p, "moral", 0.004);
   if (fishing && p.fish < BUCKET && rnd(w) < (isRaining(w, m) ? 0.11 : 0.075)) {
     p.fish++;
-    bump(p, "moral", 0.4);
+    bump(p, "moral", 0.15);
     w.toast = { text: p.fish >= BUCKET ? `Kova doldu (${p.fish}). Kaptan'ın tezgâhına götür.` : `${pick(w, CATCH)} çektin! Kovada ${p.fish} balık var.`, tick: w.tick };
   }
   const e = p.errand;

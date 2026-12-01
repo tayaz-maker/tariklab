@@ -26,7 +26,7 @@ doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 | `render/` | 2B görünüm (canvas) ve portre çizimi (`people.ts: drawPortrait`) |
 | `render3d/` | 3B görünüm (WebGL2, kütüphanesiz): `gl.ts` motor ve shader'lar, `geo.ts` geometri, `city.ts` şehir, `actors.ts` insan/tramvay/vapur/tekne, `props3d.ts` eşyalar, `renderer3d.ts` kare çizimi |
 | `ui/` | `app.ts` (döngü, kamera, paneller, fotoğraf modu, görüntü ayarı), `index.html`, `styles.css` |
-| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts` |
+| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm) |
 
 Simülasyon deterministiktir: `World` düz JSON'dur, aynı tohum aynı sonucu verir. **3B görünüme
 özgü şeyler (yapraklar, kelebekler, bayrak) kurallara dokunmaz.** Kurala giren her şey `sim/`
@@ -81,7 +81,7 @@ Hiçbiri görüntü motoruna dokunmayı gerektirmez.
 2. ~~**Tramvay**~~ — yapıldı (Aralık 2026): tek vagon, sabit çizelge (44 dk'da bir tur); oyuncu ve mahalleli durakta bekleyip vagon gelince biner; uzun yolda yürümekten hızlıysa (yağmurda/karda biraz daha sabırlı) mahalleli tramvaya biner, 65 yaş üstü ücretsiz; 30 günlük abonman ₺69; kaçak binişte %18 kontrolör, ₺60 ceza ve ilk durakta indirilme.
 3. ~~**Hedefler**~~ — yapıldı (Aralık 2026): hedefler `sim/goals.ts`'e taşındı ve yedi bölüme çıktı (İlk gün, Geçim, Mahalleli, Ayakta, Esnaf, Yuva, Mahallenin büyüğü). Tutturulan hedef kalıcıdır (`done["g:<id>"]`); bölüm bitince moral, uzun bölümlerde tanınırlık ve mahalle haberi gelir. Defterde geçilen bölümler, içinde olunan ve bir sonraki görünür.
 4. ~~**Diyalog**~~ — yapıldı (Aralık 2026): her komşunun selamlaşınca açtığı kendi üç lafı (`lines.ts: OWN`), mevsime ve kara göre sohbet (`SEASON_TALK`), oyuncunun hâline ve dedikodusuna göre selamın ardından gelen söz (`REMARK`: sabıka, polisin gözü, grip, ayaz, sarhoşluk, yeni tahliye, geciken kira, tramvay cezası, kar küreme, iş, evlilik, itibar, tanınırlık).
-5. **Denge:** bir oyun yılının ekonomisi hiç baştan sona oynanıp ölçülmedi (`sim/autopilot.ts` ile ölçülebilir).
+5. ~~**Denge**~~ — ölçüldü (Aralık 2026): `node --experimental-strip-types src/games/social-engine/tests/economy.ts 365 1 tasra` dürüst ve çok çalışkan bir oyuncuyu (emanet, balık, kar küreme, kira, kömür, ısınma) bir yıl oynatıp aylık dökümü basar (~30 sn). Balık ₺2,50 iken ayda ~₺5.000 (asgarinin 3,5 katı) çıkıyordu; ₺1'e indi. Şimdi günde 16 saat, haftada 7 gün çalışan ayda ~₺3.200 kazanır (saatte ₺6–7, asgarinin biraz altı), kışın sıcak içecek ve kömürle fazlası ~₺600'e düşer, bir yılın sonunda net varlık ~₺18.700. En fakir başlangıç (₺300) ilk kirayı öder. Açık kalanlar: moral çalışkan oyuncuda hep 100'de kalıyor (balık, sohbet, kedi moral veriyor, yorgunluk düşürmüyor); iş kurma, yatırım ve suç yolunun yıllık dengesi bu botla ölçülmedi.
 6. **Yeni mahalle ya da mekân:** `world/map.ts` + `render3d/city.ts` içindeki mevcut kalıplar izlenerek.
 7. **Erişilebilirlik ve dokunmatik:** klavye dışı oynanış gözden geçirilmedi.
 8. **Tarayıcı sınaması:** Firefox ve Safari'de elle bir tur.
