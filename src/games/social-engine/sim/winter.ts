@@ -183,4 +183,3 @@ export function cureFlu(w: World, m: number): string {
   p.body.fluMed = true;
   return `Eczacı ateşini ölçtü, ilacını verdi. "Bol sıvı, sıcak çorba; ${dateText(p.body.flu, false)} gibi bir şeyin kalmaz."`;
 }
-
