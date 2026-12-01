@@ -59,7 +59,7 @@ export const PEOPLE: PersonDef[] = [
   P("tolga", "Tolga Erbil", "Tolga", 19, "eczane", [1, 2, 5, 10, 0, 0, 8], hm(9), hm(0, 15), 0.7, "watch halisaha meet stroll bench",
     vendor("balıkçı çırağı", "w.balik2", hm(13), hm(18, 30), WEEK)),
   P("ilyas", "İlyas Bozat", "İlyas", 38, "sahaf", [2, 0, 7, 11, 1, 1, 9], hm(5, 30), hm(21, 45), 0.9, "tea bench home stroll",
-    vendor("simitçi", "w.simit", hm(6, 30), hm(11), ALL, ["simit"], [hm(15, 30), hm(19, 30)])),
+    vendor("simitçi", "w.simit", hm(6, 30), hm(11), ALL, ["simit", "kestane"], [hm(15, 30), hm(19, 30)])),
   P("nurettin", "Nurettin Sarper", "Nurettin Bey", 66, "sahaf", [1, 6, 1, 5, 1, 0, 70], hm(7, 30), hm(23), 0.6, "tea bench home stroll",
     vendor("sahaf", "w.sahaf", hm(10), hm(19), SIX)),
   P("gulay", "Gülay Tanrıöver", "Gülay", 41, "fener", [2, 1, 8, 1, 0, 1, 128], hm(5, 45), hm(22, 15), 0.7, "tea shop bench home cats",
@@ -149,6 +149,8 @@ export const ITEMS: Record<string, { label: string; price: number; hunger: numbe
   corba: { label: "Mercimek çorbası", price: 6, hunger: -38, energy: 4, done: "ate", warm: 50 },
   balik: { label: "Balık ekmek", price: 8, hunger: -52, energy: 4, done: "ate", warm: 15 },
   // Selvili: the bakery, the Tuesday market and the pitch-side tea
+  // in the cold months the simit seller sets a brazier on his cart: chestnuts roasted in a paper cone
+  kestane: { label: "Közde kestane (külah)", price: 7.5, hunger: -14, energy: 2, done: "ate", warm: 25, cold: true },
   pogaca: { label: "Peynirli poğaça", price: 1.5, hunger: -20, energy: 2, done: "ate", warm: 6 },
   corek: { label: "Tahinli çörek", price: 2.5, hunger: -26, energy: 3, done: "ate" },
   gozleme: { label: "Pazar gözlemesi", price: 5, hunger: -40, energy: 3, done: "ate", warm: 20 },

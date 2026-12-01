@@ -8,12 +8,14 @@ import { SEA_H } from "./city.ts";
 import { Geo, MAT, colour, type V3 } from "./geo.ts";
 
 const C = (s: string): V3 => colour(s) ?? [1, 0, 1];
-const T = (g: Geo, a: V3, b: V3, ra: number, rb: number, col: V3): void => g.tube(a, b, ra, rb, col, 6);
-const B = (g: Geo, x: number, y: number, h: number, rx: number, rh: number, col: V3, _s = 0, _r = 0): void => g.orb(x, y, h, rx, rx, rh, col, 8, 5);
+const T = (g: Geo, a: V3, b: V3, ra: number, rb: number, col: V3): void => g.tube(a, b, ra, rb, col, 10);
+const B = (g: Geo, x: number, y: number, h: number, rx: number, rh: number, col: V3, _s = 0, _r = 0): void => g.orb(x, y, h, rx, rx, rh, col, 12, 7);
 /** Person units are metres; this many tiles to the metre. */
 export const PERSON = 0.8;
+/** Ground a foot covers in one step (tiles) at stride `amp`: legs of 0.76 swinging ±0.55·amp rad. */
+export const stepLength = (amp: number): number => Math.max(0.3, 2 * 0.76 * PERSON * Math.sin(0.55 * Math.min(1.5, amp)));
 
-export type Pose3 = { look: Look; fx: number; fy: number; moving: boolean; act: string; t: number; phase: number; sit: boolean; umbrella?: boolean; talk?: boolean; lie?: boolean; amp?: number; winter?: boolean };
+export type Pose3 = { look: Look; fx: number; fy: number; moving: boolean; act: string; t: number; phase: number; sit: boolean; umbrella?: boolean; talk?: boolean; lie?: boolean; amp?: number; winter?: boolean; ph?: number };
 
 export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void {
   const L = p.look,
@@ -35,7 +37,8 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
     g.place(0, 0, 0);
     return;
   }
-  const ph = (p.t / 1000) * 9.5 + p.phase * 6.28,
+  // the stride's phase: given from the distance actually walked when known, so feet stay planted
+  const ph = p.ph ?? (p.t / 1000) * 9.5 + p.phase * 6.28,
     // how much of a stride this is: eases in as someone sets off and out as they stop
     amp = p.amp ?? (p.moving ? 1 : 0),
     sw = Math.sin(ph) * amp,
@@ -61,11 +64,35 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
       T(g, [0.38, hy, 0.05], [0.56, hy, 0.045], 0.066, 0.06, shoe);
       B(g, 0.6, hy, 0.045, 0.07, 0.05, shoe);
     } else {
-      const a = s * sw * 0.55,
-        lift = Math.max(0, -s * Math.cos(ph)) * 0.75 * amp,
-        knee: V3 = [Math.sin(a) * 0.4, hy, hip - Math.cos(a) * 0.4],
-        b = a - lift,
+      // each foot is planted for half the cycle and travels back at exactly the body's pace (so it
+      // stays put on the ground), then swings forward through the air for the other half
+      const reach = Math.sin(0.55 * Math.min(1.5, amp)),
+        q = (((ph + (s > 0 ? 0 : Math.PI) - Math.PI / 2) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2),
+        stance = q < Math.PI,
+        u = stance ? q / Math.PI : (q - Math.PI) / Math.PI,
+        // in the swing the thigh comes through quickly, so the folded knee passes under the body
+        xf = stance ? reach * (1 - 2 * u) : -reach * Math.cos(Math.PI * Math.pow(u, 0.7)),
+        a = Math.asin(Math.max(-1, Math.min(1, xf))),
+        // a walk barely clears the ground; a run kicks the heel up. The knee folds early in the swing
+        lift = stance ? 0 : Math.sin(Math.PI * Math.pow(u, 0.75)) * 0.45 * amp * amp,
+        swingKnee: V3 = [Math.sin(a) * 0.4, hy, hip - Math.cos(a) * 0.4],
+        b = a - lift;
+      let knee = swingKnee,
         ankle: V3 = [knee[0] + Math.sin(b) * 0.36, hy, Math.max(0.07, knee[2] - Math.cos(b) * 0.36)];
+      if (stance) {
+        // the planted foot stays on the ground: the knee gives instead (two-bone reach from the hip)
+        const fx = 0.76 * xf,
+          dz = hip - 0.07,
+          d = Math.min(0.755, Math.hypot(fx, dz)),
+          th = Math.atan2(fx, dz),
+          al = Math.acos(Math.max(-1, Math.min(1, (0.16 + d * d - 0.1296) / (0.8 * d)))),
+          ka = th + al;
+        knee = [Math.sin(ka) * 0.4, hy, hip - Math.cos(ka) * 0.4];
+        const dx2 = fx - knee[0],
+          dz2 = knee[2] - 0.07,
+          dl = Math.hypot(dx2, dz2) || 1;
+        ankle = [knee[0] + (dx2 / dl) * 0.36, hy, knee[2] - (dz2 / dl) * 0.36];
+      }
       T(g, [0, hy, hip], knee, r0, r1, legCol);
       T(g, knee, ankle, r1, r1 * 0.8, legCol);
       // a trouser cuff, a proper shoe with a toe cap and a pale sole
@@ -162,8 +189,8 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   }
 
   // ---- head --------------------------------------------------------------------------------
-  // heads are a little larger than life: a face has to read from across the square
-  const HS = 1.5;
+  // heads are only a touch larger than life: enough for a face to read across the square
+  const HS = 1.22;
   g.place(x, y, h + sh * PERSON * (1 - HS), Math.atan2(p.fy, p.fx) + (p.talk && !p.moving ? Math.sin(p.t / 900 + p.phase * 5) * 0.18 : 0), PERSON * HS);
   g.lathe(0, 0, [[sh, 0.052], [sh + 0.1, 0.046]], skin, 8);
   // a head with a jaw, a nose and ears, so a face reads at any distance
@@ -171,10 +198,14 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   g.orb(0.03, 0, head - 0.062, 0.078, 0.074, 0.062, skin, 10, 6);
   g.orb(0.108, 0, head - 0.012, 0.022, 0.018, 0.03, C(shade(SKIN[L.skin], -0.06)), 6, 4);
   for (const s of [-1, 1]) g.orb(-0.005, s * 0.098, head, 0.022, 0.012, 0.03, C(shade(SKIN[L.skin], -0.05)), 6, 4);
-  g.box(0.085, -0.03, head - 0.068, 0.1, 0.03, head - 0.058, C(shade(SKIN[L.skin], -0.32)));
-  for (const s of [-1, 1]) g.box(0.092, s * 0.045 - 0.02, head + 0.04, 0.106, s * 0.045 + 0.02, head + 0.05, C(shade(HAIR[L.hair], -0.1)));
+  // lips, brows, and eyes with a white and a dark iris, all rounded into the face
+  g.orb(0.1, 0, head - 0.064, 0.012, 0.032, 0.008, C(shade(SKIN[L.skin], -0.28)), 8, 4);
+  for (const s of [-1, 1]) g.orb(0.096, s * 0.045, head + 0.046, 0.01, 0.024, 0.0065, C(shade(HAIR[L.hair], -0.1)), 8, 4);
   const dark = C("#231d1c");
-  for (const s of [-1, 1]) g.box(0.097, s * 0.045 - 0.011, head + 0.01, 0.112, s * 0.045 + 0.011, head + 0.036, dark);
+  for (const s of [-1, 1]) {
+    g.orb(0.094, s * 0.043, head + 0.018, 0.011, 0.018, 0.012, C("#efe9e1"), 8, 5);
+    g.orb(0.103, s * 0.043, head + 0.018, 0.006, 0.0095, 0.0105, dark, 8, 5);
+  }
   if (L.extra & 2) B(g, 0.035, 0, head - 0.07, 0.082, 0.07, hair, 7, 4);
   if (L.extra & 1) g.box(0.1, -0.04, head - 0.045, 0.118, 0.04, head - 0.028, hair);
   if (L.extra & 4) for (const s of [-1, 1]) g.box(0.105, s * 0.045 - 0.026, head + 0.004, 0.118, s * 0.045 + 0.026, head + 0.042, C("#1a1a1e"));

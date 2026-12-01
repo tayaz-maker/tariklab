@@ -241,9 +241,11 @@ function frame(now: number): void {
   const sleeping = mode === "play" && w.player.sleepUntil > 0,
     riding = mode === "play" && rideX(w) !== null,
     // waiting at the stop for the car: the clock runs on quickly, but not so fast the car is missed
-    waiting = mode === "play" && w.player.held === "tramvay" && !riding;
+    waiting = mode === "play" && w.player.held === "tramvay" && !riding,
+    // a match is worth watching: it runs at ten times, not at the ninety of a night's sleep
+    playing = mode === "play" && w.player.held === "halisaha";
   if (!paused || mode === "title") {
-    acc += dt * (riding ? 2 : waiting ? 20 : sleeping ? 90 : speed);
+    acc += dt * (riding ? 2 : waiting ? 20 : playing ? 10 : sleeping ? 90 : speed);
     let n = 0;
     while (acc >= TICK_MS && n < 240) {
       remember(w);
@@ -715,9 +717,12 @@ $("panel").addEventListener("click", (e) => {
       const now = performance.now(),
         diff = world.player.money - money;
       if (diff) floats.push({ text: `${diff > 0 ? "+" : "−"}${tl(Math.abs(diff))}`, x: world.player.x, y: world.player.y, born: now, col: diff > 0 ? "#9be7a8" : "#ffd27a" });
-      // a tram ride ends in the street, not at a counter: close the panel and say where you got off
-      if (svc.id === "tramvay" && world.player.held === "tramvay") closePanel();
-      else openService(svc.id, said);
+      // whatever takes the player away for a while (a tram ride, a match, the bath-house, a cell) happens out in the
+      // world, not at a counter: close the panel and say what happened in a toast
+      if (world.player.held) {
+        world.toast = { text: said, tick: world.tick };
+        closePanel();
+      } else openService(svc.id, said);
     }
   } else if (b.dataset.tab) openPanel("journal", b.dataset.tab);
   else if (b.dataset.save) {
