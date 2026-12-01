@@ -1,4 +1,4 @@
-import { buildingById, homeOfTier } from "../world/map.ts";
+import { buildingById, comfortOf, homeOfTier } from "../world/map.ts";
 import type { Love, Npc, Property, World } from "../core/types.ts";
 import { rint, rnd } from "../core/rng.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
@@ -20,6 +20,8 @@ export const RENTALS = [
   { label: "Giriş kat 1+1", rent: 1100 },
   { label: "Deniz gören 2+1", rent: 2100 },
   { label: "Bahçeli 3+1", rent: 3300 },
+  // added later, so last in the list; its comfort is the sea-view 2+1's (map.ts: comfortOf)
+  { label: "Selvili'de 2+1 · Lale Apartmanı", rent: 1450 },
 ];
 export const SALES: Record<string, { label: string; price: number; kind: string; tier?: number }> = {
   daire1: { label: "1+1 daire", price: 285000, kind: "daire", tier: 1 },
@@ -467,7 +469,7 @@ export function lifeMinute(w: World, m: number): void {
   if (l.stage === 4 && tod === hm(23)) {
     // a marriage is kept up daily: a word, a roof, a sober head
     const spouse = w.npcs.find((x) => x.id === l.who)!;
-    l.huzur = Math.max(0, Math.min(100, l.huzur + (p.met[spouse.id]?.day === dayOf(m) ? 0.4 : -0.15) - (p.body.alkol >= 50 ? 1 : 0) - (p.fin.icra ? 0.5 : 0) + p.home.tier * 0.05));
+    l.huzur = Math.max(0, Math.min(100, l.huzur + (p.met[spouse.id]?.day === dayOf(m) ? 0.4 : -0.15) - (p.body.alkol >= 50 ? 1 : 0) - (p.fin.icra ? 0.5 : 0) + comfortOf(p.home.tier) * 0.05));
     bump(p, "moral", l.huzur >= 60 ? 0.6 : l.huzur < 30 ? -0.8 : 0);
     if (l.wantKids && !l.expecting && l.huzur >= 50 && rnd(w) < 0.02) {
       l.expecting = m + 270 * DAY;

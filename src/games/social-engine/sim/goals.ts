@@ -53,7 +53,7 @@ export const GOALS: Goal[] = [
   { id: "bizProfit", chapter: "Esnaf", text: () => "İşin bir ayı, giderler ve vergi düştükten sonra kârla kapatsın", done: (w) => (w.player.done.bizProfit ?? 0) >= 1 },
   { id: "worth", chapter: "Esnaf", text: (w) => `Net varlığın ${tl(25000)}'e çıksın (şu an ${tl(Math.round(netWorth(w)))})`, done: (w) => netWorth(w) >= 25000 },
   // a home
-  { id: "home", chapter: "Yuva", text: () => "Daha iyi bir eve geç: deniz gören 2+1'e taşın ya da kendi evini al", done: (w) => w.player.home.tier >= 2 || w.player.home.kind === "mulk" },
+  { id: "home", chapter: "Yuva", text: () => "Daha iyi bir eve geç: deniz gören ya da Selvili'deki 2+1'e taşın, ya da kendi evini al", done: (w) => w.player.home.tier >= 2 || w.player.home.kind === "mulk" },
   { id: "friends8", chapter: "Yuva", text: (w) => `Sekiz komşuyla ahbap ol ${count(ahbap(w), 8)}`, done: (w) => ahbap(w) >= 8 },
   { id: "family", chapter: "Yuva", text: () => "Hayatını biriyle birleştir: nişanlan ya da evlen", done: (w) => w.player.love.stage >= 3 },
   // a name

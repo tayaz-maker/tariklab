@@ -54,18 +54,22 @@ export const BUILDINGS: Building[] = [
   { id: "firin", name: "Has Fırın", x0: 85, y0: 3, x1: 89, y1: 9, floors: 3, venue: true, res: [87, 9], door: { out: [87, 9], in: [87, 8] } },
   { id: "hamam", name: "Selvili Çifte Hamamı", x0: 89, y0: 3, x1: 96, y1: 9, floors: 1 },
   { id: "muhtar", name: "Selvili Muhtarlığı", x0: 96, y0: 3, x1: 100, y1: 9, floors: 2, res: [98, 9] },
-  { id: "lale", name: "Lale Apartmanı", x0: 100, y0: 3, x1: 106, y1: 9, floors: 5, res: [103, 9] },
+  { id: "lale", name: "Lale Apartmanı", x0: 100, y0: 3, x1: 106, y1: 9, floors: 5, venue: true, res: [103, 9], door: { out: [103, 9], in: [103, 8] } },
   { id: "selvi", name: "Selvi Apartmanı", x0: 106, y0: 3, x1: 111, y1: 9, floors: 4, res: [109, 9] },
   { id: "cinar", name: "Çınar Apartmanı", x0: 111, y0: 3, x1: 116, y1: 9, floors: 4, res: [113, 9] },
   { id: "han", name: "Yokuş Han", x0: 116, y0: 3, x1: 120, y1: 9, floors: 5 },
 ];
 
 export const VENUES = BUILDINGS.filter((b) => b.venue);
-/** Buildings with a flat the player can live in: the cheap ones in Martı, a sea view in Fener, a garden flat in Poyraz. */
-export const HOMES = ["marti", "fener", "poyraz"];
+/** Buildings with a flat the player can live in: the cheap ones in Martı, a sea view in Fener, a garden flat in Poyraz,
+ * and a 2+1 in Lale Apartmanı in Selvili. */
+export const HOMES = ["marti", "fener", "poyraz", "lale"];
 export const isHome = (id: string): boolean => HOMES.includes(id);
 /** Which building a home of this size is in. */
-export const homeOfTier = (tier: number): string => (tier >= 3 ? "poyraz" : tier === 2 ? "fener" : "marti");
+export const homeOfTier = (tier: number): string => (tier === 4 ? "lale" : tier >= 3 ? "poyraz" : tier === 2 ? "fener" : "marti");
+/** How comfortable a home of this tier is (sleep, peace at home, the gas bill): tier 4, the Selvili flat, sits with
+ * the sea-view 2+1 although it was added last. */
+export const comfortOf = (tier: number): number => [0, 1, 2, 3, 2][tier] ?? 1;
 /** The bed and the chair of the flat in a building. */
 export const homeSpots = (id: string): { bed: string; seat: string; cook: string } =>
   id === "marti" ? { bed: "home.bed", seat: "home.seat", cook: "home.cook" } : { bed: `${id}.bed`, seat: `${id}.seat`, cook: `${id}.cook` };
@@ -272,6 +276,22 @@ prop("planter", 7, 23, 1);
 spot("poyraz.seat", "home", 5.5, 23.5, 0, -1, true);
 spot("poyraz.bed", "bed", 2.9, 19.55, 0, 1, true);
 spot("poyraz.cook", "cook", 6.5, 20.5, 0, -1);
+
+// A 2+1 in Lale Apartmanı, Selvili: a gas boiler, a kitchen at the back, a sofa by the window
+prop("bed", 100, 3);
+prop("bed", 101, 3, 1);
+prop("wardrobe", 102, 3);
+prop("stove", 104, 3);
+prop("fridge", 105, 3);
+prop("sofa", 100, 6);
+prop("sofa", 100, 7, 1);
+prop("table", 105, 7);
+prop("stool", 105, 8);
+prop("planter", 100, 8, 2);
+spot("lale.seat", "home", 105.5, 8.5, 0, -1, true);
+spot("lale.bed", "bed", 100.9, 3.55, 0, 1, true);
+spot("lale.cook", "cook", 104.5, 4.5, 0, -1);
+prop("rug", 102, 5);
 prop("rug", 3, 21);
 
 // Street furniture on Çarşı Sokağı

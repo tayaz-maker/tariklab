@@ -10,7 +10,7 @@ import { hold, wired } from "./vice.ts";
 import { coldNight, hasFlu, heated, heatingSeason, winterAwake } from "./winter.ts";
 import { buyGroceries, cook, groceryPrice, GROCERY_MEALS, GROCERY_PRICE } from "./selvili.ts";
 import { loveAct, loveOptions } from "./life.ts";
-import { SERVICES, SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
+import { SERVICES, SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName, venueAt, isHome, homeOfTier, homeSpots, comfortOf } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
 import * as L from "../world/lines.ts";
 import { isRaining, moving, say, visible } from "./npc.ts";
@@ -156,7 +156,7 @@ export function playerMinute(w: World, m: number): void {
     if (isWinter(m)) p.cold = warm ? 0 : Math.max(p.cold ?? 0, 40);
     p.hunger = Math.min(100, p.hunger + 0.02);
     if (p.hunger < 80) bump(p, "saglik", 0.004);
-    bump(p, "moral", 0.0015 * p.home.tier); // a better home is a better night
+    bump(p, "moral", 0.0015 * comfortOf(p.home.tier)); // a better home is a better night
     if (m >= p.sleepUntil) {
       const night = p.sleepUntil % DAY === hm(7);
       p.sleepUntil = 0;
