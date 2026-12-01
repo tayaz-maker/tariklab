@@ -76,6 +76,7 @@ function tree(g: Geo, x: number, y: number, v: number): void {
     tips.push(tip);
   }
   g.mat = MAT.leaf;
+  const leaf0 = g.n;
   // leaves in the light on top, deep shade underneath: the crown reads as a volume
   const tone = (bh: number, i: number): V3 => {
     const u = Math.max(0, Math.min(1, (bh / k - 1.75) / 1.35 + (hash(v, i, 12) - 0.5) * 0.35)),
@@ -84,7 +85,7 @@ function tree(g: Geo, x: number, y: number, v: number): void {
       hi = C(erguvan(v) ? (hash(v, 2) > 0.5 ? "#ec9fd0" : "#d977b8") : hash(v, 2) > 0.5 ? "#86bd58" : "#74b04e");
     return [lo[0] + (hi[0] - lo[0]) * u, lo[1] + (hi[1] - lo[1]) * u, lo[2] + (hi[2] - lo[2]) * u];
   };
-  const blob = (bx: number, by: number, bh: number, r: number, i: number) => g.orb(bx, by, bh, r, r * (0.92 + hash(v, i, 11) * 0.16), r * 0.78, tone(bh, i), 11, 7);
+  const blob = (bx: number, by: number, bh: number, r: number, i: number) => g.orb(bx, by, bh, r, r * (0.92 + hash(v, i, 11) * 0.16), r * 0.78, tone(bh, i), 16, 10);
   blob(x + lean, y, 2.5 * k, 0.86 * k, 0);
   let n = 1;
   for (const tip of tips) {
@@ -100,13 +101,15 @@ function tree(g: Geo, x: number, y: number, v: number): void {
     blob(x + lean + Math.cos(a) * 0.95 * k, y + Math.sin(a) * 0.95 * k, (2.0 + hash(v, i, 18) * 0.5) * k, (0.34 + hash(v, i, 19) * 0.16) * k, n++);
   }
   // sprays of leaves standing off the crown, so it has an edge and not an outline
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 64; i++) {
     const a = hash(v, i, 31) * Math.PI * 2,
       el = (hash(v, i, 32) - 0.25) * 1.5,
       R = (0.8 + hash(v, i, 33) * 0.22) * k,
-      r = (0.13 + hash(v, i, 34) * 0.1) * k;
-    g.orb(x + lean + Math.cos(a) * Math.cos(el) * R * 1.05, y + Math.sin(a) * Math.cos(el) * R * 1.05, 2.42 * k + Math.sin(el) * R * 0.86, r, r, r * 0.9, tone(2.42 * k + Math.sin(el) * R * 0.86, i + 60), 6, 4);
+      r = (0.11 + hash(v, i, 34) * 0.09) * k;
+    g.orb(x + lean + Math.cos(a) * Math.cos(el) * R * 1.05, y + Math.sin(a) * Math.cos(el) * R * 1.05, 2.42 * k + Math.sin(el) * R * 0.86, r, r, r * 0.9, tone(2.42 * k + Math.sin(el) * R * 0.86, i + 60), 9, 6);
   }
+  // light the whole crown as one soft mass
+  g.volume(leaf0, x + lean, y, 2.35 * k, 1.05 * k, 0.95 * k, 0.72);
   g.mat = MAT.plain;
 }
 
@@ -501,6 +504,28 @@ function patrolCar(g: Geo, x: number, y: number): void {
   g.glow = 0;
   g.mat = MAT.plain;
   g.place(0, 0, 0);
+}
+
+/** Texels of façade (at one texel per 2D pixel) on the faces the camera sees. */
+function faceArea(b: Building, st: { fy?: unknown; fx?: unknown }): number {
+  return ((st.fy ? b.x1 - b.x0 : 0) + (st.fx ? b.y1 - b.y0 : 0)) * 32 * heightOf(b);
+}
+/**
+ * How finely to paint façades. All of them share one memory budget, so a bigger map paints its far
+ * blocks a little coarser instead of running the graphics card out of memory: the street's own
+ * buildings come first (up to 3 texels per pixel), the backdrop gets what is left (1 to 2).
+ */
+export function facadeScales(E: { lite: boolean; software: boolean }): [number, number] {
+  let own = 0,
+    back = 0;
+  for (const b of BUILDINGS) if (STYLES[b.id]) own += faceArea(b, STYLES[b.id]);
+  for (const b of [...BACKDROP, ...BUILDINGS]) if (!STYLES[b.id]) back += faceArea(b, backdropStyle(hashStr(b.id), b.x1 - b.x0, b.y1 - b.y0, b.floors));
+  // colour plus a half-size twin for the lit windows: 1.25 texels for each one painted
+  const budget = (E.lite || E.software ? 12e6 : 30e6) / 1.25,
+    ownRs = Math.max(1.5, Math.min(3, Math.sqrt((budget * 0.62) / Math.max(1, own)))),
+    left = budget - own * ownRs * ownRs,
+    backRs = Math.max(1, Math.min(2, Math.sqrt(Math.max(0, left) / Math.max(1, back))));
+  return [Math.round(ownRs * 4) / 4, Math.round(backRs * 4) / 4];
 }
 
 export function buildCity(E: Engine): City {
@@ -910,10 +935,11 @@ export function buildCity(E: Engine): City {
 
   // ---- buildings ----------------------------------------------------------------------------
   const blocks: Block[] = [];
+  const [ownRs, backRs] = facadeScales(E);
   for (const b of [...BACKDROP, ...BUILDINGS]) {
     const own = STYLES[b.id],
       st = own ?? backdropStyle(hashStr(b.id), b.x1 - b.x0, b.y1 - b.y0, b.floors),
-      rs = own ? 3 : 1,
+      rs = own ? ownRs : backRs,
       top = heightOf(b) * BZ,
       fy = faceTexture(b, st, "y", rs),
       fx = faceTexture(b, st, "x", rs);
@@ -922,12 +948,16 @@ export function buildCity(E: Engine): City {
       th = Math.max(1, fy?.canvas.height ?? fx?.canvas.height ?? 1);
     const tex = document.createElement("canvas"),
       emis = document.createElement("canvas");
-    tex.width = emis.width = tw;
-    tex.height = emis.height = th;
+    tex.width = tw;
+    tex.height = th;
+    // the lit windows are soft light, so their twin is painted at half the size
+    emis.width = Math.max(1, Math.ceil(tw / 2));
+    emis.height = Math.max(1, Math.ceil(th / 2));
     const tc = tex.getContext("2d")!,
       ec = emis.getContext("2d")!;
     tc.fillStyle = st.wall;
     tc.fillRect(0, 0, tw, th);
+    ec.setTransform(emis.width / tw, 0, 0, emis.height / th, 0, 0);
     ec.fillStyle = "#000";
     ec.fillRect(0, 0, tw, th);
     let off = 0;
