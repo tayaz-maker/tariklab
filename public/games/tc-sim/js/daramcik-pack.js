@@ -1132,9 +1132,21 @@ function football(pk, h) {
   bumpStat(pk, "guc", 1.2);
   bumpStat(pk, "sosyallik", 0.8);
   pk.done.halisaha = (pk.done.halisaha ?? 0) + 1;
+  // Sahanın müdavimlerinden işte olmayanlar maça gelir; birlikte oynadıkların sana ısınır.
+  const mates = residents(h).filter((r) => r.pitch && !onShift(h, r)).slice(0, 7);
+  for (const r of mates) rel(pk, r.id, 3);
   const goals = rint(h, 0, 3);
   say(pk, h, `Akşam Selvili'deki maçta ${goals ? `${goals} gol atan biri` : "kalede döktüren biri"} konuşuluyor.`);
-  return goals ? `Işıklar altında yetmiş beş dakika koştun; ${goals} gol attın. Maç sonu çaylar Erkan'dan.` : "Gol atamadın ama kaleye geçtiğinde iki penaltı çıkardın; herkes sırtını sıvazladı.";
+  const team = mates.length ? ` Sahada mahallenin müdavimlerinden ${mates.length} kişi de vardı.` : "";
+  return (goals ? `Işıklar altında yetmiş beş dakika koştun; ${goals} gol attın. Maç sonu çaylar Erkan'dan.` : "Gol atamadın ama kaleye geçtiğinde iki penaltı çıkardın; herkes sırtını sıvazladı.") + team;
+}
+/** Sakin şu an mesaide mi (gece vardiyası dahil)? Haftalık oyunlarda akşam maçı mesai dışıdır. */
+function onShift(h, r) {
+  if (!r.job || h.timeless) return false;
+  const t = h.tod(),
+    { start, end, days } = r.job;
+  const inside = start <= end ? t >= start && t < end : t >= start || t < end;
+  return inside && Boolean(days & (1 << h.dow()));
 }
 
 // ---------------------------------------------------------------------------------------------

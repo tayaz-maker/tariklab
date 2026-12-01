@@ -277,6 +277,21 @@ test("stalls, the quay, errands, snow and neighbours follow Social Engine", () =
   assert.equal(P.genitive("Songül"), "Songül'ün");
 });
 
+test("winter chestnuts from the simit cart and the pitch regulars follow Social Engine", () => {
+  const pk = P.createPack();
+  const january = fakeHost({ st: { now: (7 * 30 + 1) * DAY + 9 * 60 + 30 }, date: { y: 2027, mo: 1, d: 12 } });
+  assert.match(P.packAct(pk, january.h, "al:ilyas:kestane"), /kestane \(külah\) aldın/);
+  const may = fakeHost({ st: { now: (7 * 30 + 1) * DAY + 9 * 60 + 30 }, date: { y: 2027, mo: 5, d: 12 } });
+  assert.match(P.packAct(pk, may.h, "al:ilyas:kestane"), /yalnız soğuk aylarda/);
+  // an evening game calls over the regulars who are off work; the pitch keeper is at his post
+  const evening = fakeHost({ st: { now: (7 * 30 + 1) * DAY + 19 * 60, energy: 90 }, date: { y: 2027, mo: 5, d: 12 } });
+  const out = P.packAct(pk, evening.h, "saha");
+  assert.match(out, /müdavimlerinden \d kişi de vardı/);
+  assert.ok((pk.rel.burak ?? 0) >= 3, JSON.stringify(pk.rel));
+  assert.equal(pk.rel.erkan ?? 0, 0);
+  assert.ok(P.validatePack(pk));
+});
+
 test("weekly games run the same rules without hours", () => {
   const pk = P.createPack();
   const { h } = fakeHost({ h: { timeless: true, tod: () => 22 * 60, dow: () => 1 } });

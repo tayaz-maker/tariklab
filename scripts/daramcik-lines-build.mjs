@@ -25,6 +25,8 @@ export async function renderLines() {
     title: p.title,
     age: p.age,
     job: p.job ? { label: p.job.label, kind: p.job.kind, spot: p.job.spot ?? null, start: p.job.start, end: p.job.end, days: p.job.days, sells: p.job.sells ?? [] } : null,
+    // halı sahanın müdavimleri maç olunca gelip oynar
+    ...(p.hobbies.includes("halisaha") ? { pitch: true } : {}),
   }));
   const keep = ["BIO", "FIRST_MEET", "SMALL", "LORE", "NEWS_LEAD", "NO_MORE", "BUY_OK", "BUY_POOR", "INTRO", "INTRO_FREE", "PARCEL", "JOB_OFFER", "JOB_NONE", "JOB_BUSY", "JOB_TIRED", "GIVE_OK", "FISH_SOLD", "TREAT_OK", "TREAT_AGAIN", "OWN", "SEASON_TALK", "REMARK"];
   const data = Object.fromEntries(keep.filter((k) => lines[k] !== undefined).map((k) => [k, lines[k]]));
