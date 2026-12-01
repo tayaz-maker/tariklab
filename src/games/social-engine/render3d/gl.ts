@@ -54,20 +54,28 @@ void main(){
       float glass = smoothstep(0.0, 0.07, alb.b - alb.r*1.2)*(1.0 - smoothstep(0.22, 0.4, lum0));
       if (glass > 0.01) {
         vec3 rd = reflect(uCamDir, n);
-        float sweep = vnoise(vec2(vPos.x + vPos.z, vPos.y)*0.45 + 3.0);
-        alb = mix(alb, uSky*(0.9 + 1.3*sweep), glass*0.5*(1.0 - uNight));
-        spec += pow(max(dot(rd, uSunDir), 0.0), 18.0)*glass*1.6;
-        rough = mix(rough, 0.35, glass);
+        // what the pane mirrors: the street and the houses opposite below the horizon, sky and drifting cloud above
+        float sweep = vnoise(vec2(vPos.x + vPos.z, vPos.y)*0.45 + 3.0), cl = vnoise(rd.xz/max(rd.y, 0.12)*1.3 + vec2(uTime*0.01, 0.0) + vPos.xz*0.05);
+        vec3 env = rd.y < 0.0 ? mix(uFog*0.75, uGround*0.55, smoothstep(0.0, -0.35, rd.y)) : mix(uFog*1.05, uSky*1.15, smoothstep(0.0, 0.5, rd.y));
+        env = mix(env, env*0.6 + vec3(0.35)*(1.0 - uNight), smoothstep(0.45, 0.8, cl)*step(0.0, rd.y));
+        float fres = 0.08 + 0.92*pow(1.0 - max(dot(n, -uCamDir), 0.0), 5.0);
+        // panes are not perfectly flat: the reflection wobbles a little from pane to pane
+        env *= 0.85 + 0.3*sweep;
+        alb = mix(alb, alb*0.45, glass*(1.0 - uNight));
+        em += env*glass*(0.32 + 0.6*fres)*(1.0 - uNight)*0.9;
+        spec += (pow(max(dot(rd, uSunDir), 0.0), 220.0)*3.0 + pow(max(dot(rd, uSunDir), 0.0), 14.0)*0.25)*glass;
+        rough = mix(rough, 0.2, glass);
       }
       // plaster is never one flat colour: a little mottling, rain streaks from the cornice, dirt splashed up from the street
-      float mott = hash(floor(vec2(vPos.x + vPos.z, vPos.y)*7.0));
-      alb *= 0.965 + 0.06*mott;
+      vec2 wq = vec2(vPos.x + vPos.z, vPos.y);
+      float mott = vnoise(wq*2.3)*0.6 + vnoise(wq*9.0 + 4.0)*0.4;
+      alb *= 0.955 + 0.08*mott;
       alb *= 1.0 - 0.10*smoothstep(0.55, 0.0, vPos.y);
       alb *= 1.0 - 0.05*step(0.93, hash(vec2(floor((vPos.x + vPos.z)*3.0), 3.0)))*smoothstep(0.0, 2.5, vPos.y);
     }
     else { // paving: darker and glossy when wet
       // stone has grain; rain darkens it and pools where the paving dips
-      alb *= 0.965 + 0.07*hash(floor(vPos.xz*36.0));
+      alb *= 0.965 + 0.07*vnoise(vPos.xz*36.0);
       float kind = vCol.r*10.0, aa = fwidth(vPos.x) + fwidth(vPos.z);
       if (kind > 4.5 && kind < 5.5) {
         // grass: mown in soft patches, blades catching the light
@@ -199,20 +207,20 @@ void main(){
     // light at its own tilt, with dark gaps between the leaves
     vec3 lp = vPos*vec3(1.0, 1.25, 1.0);
     float lf = vnoise(lp.xz*19.0 + lp.y*13.0), lg = vnoise(lp.xz*4.5 + lp.y*3.7 + 7.0), lh = vnoise(lp.xz*41.0 - lp.y*37.0 + 3.0);
-    vec3 lq = vPos*11.0, li = floor(lq), lfr = fract(lq);
+    vec3 lq = vPos*19.0, li = floor(lq - 0.5), lfr = lq - li;
     float d1 = 8.0, d2 = 8.0, lid = 0.0;
-    for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    for (int k = 0; k <= 1; k++) for (int j = 0; j <= 1; j++) for (int i = 0; i <= 1; i++) { // the eight nearest cells are enough
       vec3 c = vec3(float(i), float(j), float(k)), cc = li + c;
       vec2 hk = cc.xz + cc.y*vec2(7.13, 3.71);
-      vec3 o = c + vec3(hash(hk), hash(hk + 17.3), hash(hk + 41.9))*0.8 + 0.1 - lfr;
+      vec3 o = c + vec3(hash(hk), hash(hk + 17.3), hash(hk + 41.9))*0.6 + 0.2 - lfr;
       float d = dot(o, o);
       if (d < d1) { d2 = d1; d1 = d; lid = hash(hk + 5.1); } else if (d < d2) d2 = d;
     }
     // far off, the leaves are smaller than a pixel: let them merge instead of shimmering
     float lfade = smoothstep(1.1, 0.35, length(fwidth(lq)));
-    float gap = mix(1.0, smoothstep(0.0, 0.18, sqrt(d2) - sqrt(d1)), lfade), ta = lid*6.2832;
+    float gap = mix(1.0, smoothstep(0.0, 0.14, sqrt(d2) - sqrt(d1)), lfade), ta = lid*6.2832;
     n = normalize(n + 0.38*lfade*vec3(cos(ta), 0.35, sin(ta))*(lid*0.6 + 0.4) + 0.12*vec3(lf - 0.5, 0.0, lh - 0.5));
-    alb *= (0.7 + 0.26*lf + 0.22*lg)*(0.9 + 0.24*mix(0.5, lid, lfade))*(0.7 + 0.32*gap);
+    alb *= (0.7 + 0.26*lf + 0.22*lg)*(0.88 + 0.28*mix(0.5, lid, lfade))*(0.8 + 0.22*gap);
     float pinkish = step(vCol.g*1.15, vCol.r), tall = smoothstep(0.9, 1.6, vPos.y);
     // the year turns: blossom goes over to green, green to gold and rust, and in winter most of the leaves are down
     if (uSeason.z > 0.01 && tall > 0.5 && hash(floor(vPos.xz*13.0) + floor(vPos.y*13.0)*7.31) < uSeason.z*0.9) discard;

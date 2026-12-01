@@ -73,6 +73,14 @@ Bilinmesi gerekenler:
 - Yeni bir mekân (venue) eklenirse `render/buildings.ts` içindeki `FLOORS` ve `WALLS` kayıtları da eklenmelidir; yoksa 3B görünüm kurulurken hata verir ve oyun sessizce 2B'ye düşer (`selvili.test.ts` bunu denetler).
 - Fotoğraf modunda kış seçilince mahalleli kışlık giyinir ama davranışı oyunun kendi tarihine göredir.
 - Portal kartında oyun hâlâ "Prototip / Geliştiriliyor" yazar; portal kuralı nedeniyle değiştirilmedi. Sahibi isterse değiştirilir.
+- **Harita büyüyecek** (sahibinin isteği). Görüntü buna göre kuruldu:
+  - Cephe dokuları tek bir bellek bütçesini paylaşır (`city.ts: facadeScales`, `render3d.test.ts`). Sokak binaları en çok 3×, dekor bloklar en çok 2× çizilir; bina sayısı arttıkça uzak bloklar kendiliğinden biraz kabalaşır. Işıklı pencere dokusu yarım boydadır.
+  - Zemin dokusu harita genişliğinden hesaplanır (`groundPx`).
+  - Harita büyütülünce yeni bir sabit yazılmaz; yalnızca `render3d.test.ts` geçmeli ve 3B görüntü yakından bakılarak kontrol edilmeli.
+- **Görsel yön: gerçekçilik** (sahibi çizgi roman görünümünü istemedi).
+  - Ağaç tepeleri tek bir yumuşak hacim gibi ışık alır (`Geo.volume`) ve yaprak yaprak gölgelenir (`gl.ts`, yaprak hücreleri).
+  - Cam pencereler sokağı ve gökyüzünü yansıtır.
+  - Yürüyüşte adım evresi yürünen yoldan gelir; yere basan ayak iki kemikli IK ile yerde tutulur (`actors.ts: stepLength`, `renderer3d.ts: gait`). Bacak kodu değişirse ayakların kaymadığı yakın çekimle kontrol edilmeli.
 
 ## 6. Sıradaki işler (içerik ve denge ağırlıklı)
 
@@ -87,3 +95,8 @@ Hiçbiri görüntü motoruna dokunmayı gerektirmez.
    Selvili'de ev: Lale Apartmanı'nda kiralık 2+1 (₺1.450, kombili; emlakçıda 5. kiralık, `tier 4`). Ev sıraları kayıtlarda numara olarak durduğu için yeni ev sona eklendi; konfor sırası `map.ts: comfortOf` ile ayrı tutulur (Lale, deniz gören 2+1 ile aynı konforda). Salı sabahı 10:00'a kadar pazarcıya "Tezgâha yardım edeyim mi?" denebilir: öğlene kadar 4 saat, ₺40, haftada bir. Halı sahada oynayanlar koşar (2,3 kat hız). Pazar tezgâhlarındaki mallar yalnız salı pazar saatlerinde görünür (2B `props.ts: setMarket`, 3B hareketli katmanda `stallGoods`).
 7. ~~**Erişilebilirlik ve dokunmatik**~~ — yapıldı (Aralık 2026): oyun klavyesiz oynanır. Yere dokun/tıkla → oraya yürür; ekrandaki istem ("Rıza Usta ile konuş") bir düğmedir; alt çubuktaki etkileş/defter/cep/hayat/karanlık işler düğmeleri tuşlarla aynı işi yapar (`ui/app.ts: press`). Telefonda (≤860 px) çubuk tam genişlikte, akış tek satır, bölge adı ve istem üst üste binmez. Tarayıcı botu telefon görünümünde dokunarak yürür, konuşur, defteri ve Hayat'ı açar (`checks.touch`). Koşmak dokunmatikte yoktur (yere dokununca zaten koşarak gider).
 8. **Tarayıcı sınaması:** Firefox ve Safari'de elle bir tur.
+9. **Gerçekçilik (sahibinin isteği, sürüyor):** ağaçlar, cam, cephe keskinliği, yürüyüş ve yüzler yapıldı. Sırada:
+   - ışık ve malzeme: taşın, sıvanın ve metalin farklı parlaması; daha derin atmosfer;
+   - karakterler: kıyafet kumaşı, dönerken adım atma, oturma ve kalkma geçişleri;
+   - binalarda pencere içi derinliği.
+   Her adım önce/sonra ekran görüntüsüyle sahibine gösterilir.
