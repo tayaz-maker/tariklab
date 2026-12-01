@@ -163,7 +163,18 @@ const ORDER = [
   ["karakol", "avukat", "muhtar", "daire", "ibadet"],
 ];
 const GROUPS = ["İçerisi", "Mahalle hayatı", "Gece ve yeraltı · 18+", "Kurumlar ve hukuk"];
+// Açılan kartlar yeniden çizimde açık kalır.
 const OPEN = new Set(["icerisi", "canta", "kumar", "suc"]);
+globalThis.document?.addEventListener(
+  "toggle",
+  (event) => {
+    const card = event.target;
+    if (!card?.classList?.contains("daramcik-card")) return;
+    if (card.open) OPEN.add(card.dataset.section);
+    else OPEN.delete(card.dataset.section);
+  },
+  true,
+);
 
 export function renderDaramcikShelf(state, { escapeText, lang = "tr" }) {
   const L = (text) => escapeText(localize(String(text ?? ""), lang));
@@ -184,7 +195,7 @@ export function renderDaramcikShelf(state, { escapeText, lang = "tr" }) {
           })
           .join("")}</div>`
       : "";
-    return `<details class="panel daramcik-card" ${OPEN.has(s.id) ? "open" : ""}><summary><strong>${L(s.title)}</strong>${s.closed ? ` <small>${L(s.closed)}</small>` : ""}</summary><p class="context-note">${L(s.sub)}</p>${s.note ? `<p class="context-note">${L(s.note)}</p>` : ""}${lines}${buttons}</details>`;
+    return `<details class="panel daramcik-card" data-section="${escapeText(s.id)}" ${OPEN.has(s.id) ? "open" : ""}><summary><strong>${L(s.title)}</strong>${s.closed ? ` <small>${L(s.closed)}</small>` : ""}</summary><p class="context-note">${L(s.sub)}</p>${s.note ? `<p class="context-note">${L(s.note)}</p>` : ""}${lines}${buttons}</details>`;
   };
   const groups = ORDER.map((ids, i) => {
     const cards = ids.map((id) => sections.get(id)).filter(Boolean);

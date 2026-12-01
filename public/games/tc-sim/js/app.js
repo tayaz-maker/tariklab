@@ -1202,7 +1202,7 @@ function renderMarket() {
   return `<div class="workspace-head"><div><p class="eyebrow">Çarşı</p><h1>Ne alacaksın?</h1></div>${renderWeekControl()}</div>
     <p class="context-note">${escapeText(periodContext(state).label)}. Temel yaşam gideri aylık bütçede; buradaki alışverişler ek tüketimdir. ${escapeText(bankText(document.documentElement?.lang || 'tr', 'Konut Ev ekranında; araç ve kalıcı eşya Araç ve Eşya ekranında.', 'Housing is on Home; vehicles and durables are on Vehicles and Goods.', 'Mieszkania są w Domu; pojazdy i trwałe przedmioty mają osobną sekcję.'))}</p>
     <div class="market-shelves" role="tablist" aria-label="Çarşı rafları">${shelves.map((shelf) => `<button type="button" class="button button-quiet${shelf.id === open ? " is-active" : ""}" data-market-shelf="${shelf.id}" aria-pressed="${shelf.id === open}">${escapeText(shelf.label)}</button>`).join("")}<button type="button" class="button button-quiet${daramcikOpen ? " is-active" : ""}" data-market-shelf="daramcik" aria-pressed="${daramcikOpen}" data-i18n-skip>${escapeText(daramcikLabel)}</button></div>
-    ${daramcikOpen ? renderDaramcikShelf(state, { escapeText, lang }) : ""}
+    ${daramcikOpen ? `${notice ? renderResult() : ""}${renderDaramcikShelf(state, { escapeText, lang })}` : ""}
     ${visible.map(([cat, rows]) => `<section class="panel"><div class="panel-head"><div><p class="eyebrow">RAF</p><h2>${escapeText(cat)}</h2></div><span>${rows.length}</span></div><div class="wealth-grid">${rows.map(([id, item]) => wealthButton("spend", id, item.label, `${money(item.cost)} · ${marketEffectText(state, id)}`)).join("")}</div></section>`).join("")}`;
 }
 
@@ -1601,11 +1601,12 @@ function render() {
   }));
   document.querySelectorAll("[data-daramcik]").forEach((button) => button.addEventListener("click", () => {
     const lang = window.tlabI18n?.getLang?.() || "tr";
+    // Paketin metni önce kendi başına, TC SIM'in eklediği cüzdan satırı sonra çevrilir.
     const result = presentDecision(() => {
       const outcome = daramcikAct(state, button.dataset.daramcik);
       return { ...outcome, message: outcome.message && localizeDaramcik(outcome.message, lang), reason: outcome.reason && localizeDaramcik(outcome.reason, lang) };
     });
-    notice = result.message || result.reason;
+    notice = localizeDaramcik(result.message || result.reason || "", lang);
     persist();
     render();
   }));

@@ -8,7 +8,18 @@ const ORDER = [
   ["sarraf", "borsa"],
 ];
 const GROUPS = ["İçerisi", "Mahalle hayatı", "Gece ve yeraltı · 18+", "Kurumlar ve hukuk", "Para ve yatırım"];
+// Açılan kartlar yeniden çizimde açık kalır.
 const OPEN = new Set(["icerisi", "canta", "kumar", "suc"]);
+globalThis.document?.addEventListener(
+  "toggle",
+  (event) => {
+    const card = event.target;
+    if (!card?.classList?.contains("daramcik-card")) return;
+    if (card.open) OPEN.add(card.dataset.section);
+    else OPEN.delete(card.dataset.section);
+  },
+  true,
+);
 const duration = (m) => (!m ? "Anında" : m >= 60 ? `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ""}` : `${m} dk`);
 
 export function renderDaramcikPanel({ view, actions, esc, sectionHeader }) {

@@ -1,3 +1,4 @@
+// @ts-nocheck — plain ES module copied byte-for-byte into static games; covered by scripts/daramcik-pack.test.mjs.
 // Daramcık paketinin metinlerini [Türkçe, English, Polski] tablosuyla çevirir. Boardworld'ün
 // çeviri motoruyla aynı kuralları izler: önce tam eşleşme, sonra {ad} desenleri, sonra " · " ve
 // cümle sınırlarından bölüp parça parça çeviri. Oyun durumuna dokunmaz.
