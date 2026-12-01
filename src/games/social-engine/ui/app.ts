@@ -242,7 +242,7 @@ function frame(now: number): void {
     // waiting at the stop for the car: the clock runs on quickly, but not so fast the car is missed
     waiting = mode === "play" && w.player.held === "tramvay" && !riding;
   if (!paused || mode === "title") {
-    acc += dt * (riding ? 2 : waiting ? 10 : sleeping ? 90 : speed);
+    acc += dt * (riding ? 2 : waiting ? 20 : sleeping ? 90 : speed);
     let n = 0;
     while (acc >= TICK_MS && n < 240) {
       remember(w);
