@@ -1,0 +1,544 @@
+{
+  "surum": 1,
+  "aciklama": "FETRET olay kartları. Her kartın ve her seçeneğin etiketi vardır: 'tarihte_olan' belgeli bir duruma ya da tarihte gerçekten yapılmış seçime, 'alternatif' kurgusal duruma ya da yapılmamış seçime işaret eder. Kaynak anahtarları tarih_verisi.json içindeki 'kaynaklar' bölümüne bakar.",
+  "kartlar": [
+    {
+      "id": "timur_elcisi",
+      "baslik": "Timur'un elçisi",
+      "metin": "Timur İzmir önünde. Elçisi çadırına girdi: Bayezid'in oğulları ancak Emir'in gölgesinde hüküm sürebilir. Tâbiiyet bildirirsen rahat edersin; etmezsen çapulcuları yolunu bilir.",
+      "etiket": "tarihte_olan",
+      "kaynak": ["TDV-FETRET", "TUBITAK-FETRET", "WP-INTERREGNUM"],
+      "kaynakNotu": "TDV'ye göre dört şehzade de Timur'a tâbi olarak hükümdar oldu; Mehmed'in bir sikkesi Timur'u metbu olarak anar.",
+      "kosul": { "tur": [1, 2], "bayrak": { "timurAnadoluda": true } },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "tabi_ol",
+          "metin": "Tâbiiyet bildirdin, hediyeler gönderdin.",
+          "etiket": "tarihte_olan",
+          "etki": { "akce": -5, "mesruiyet": { "hanedan": -3, "gazi": -4 }, "bayrak": { "timurKorumasi": true } }
+        },
+        {
+          "id": "oyala",
+          "metin": "Elçiyi tatlı sözle oyaladın.",
+          "etiket": "alternatif",
+          "zar": {
+            "olasilik": 0.35,
+            "metin": "Timur'un çapulcuları sınır köylerini yaktı.",
+            "etki": { "asker": -4, "mesruiyet": { "halk": -4 } }
+          }
+        },
+        {
+          "id": "reddet",
+          "metin": "Elçiyi eli boş çevirdin: Osmanoğlu kimseye kul olmaz.",
+          "etiket": "alternatif",
+          "etki": { "asker": -7, "mesruiyet": { "gazi": 6, "hanedan": 3, "halk": -5 } }
+        }
+      ]
+    },
+    {
+      "id": "gelibolu_masasi",
+      "baslik": "Gelibolu'da antlaşma masası",
+      "metin": "Bizans naibi İoannes, Venedik ve Ceneviz elçileri karşında. İstedikleri ağır: Selanik ve kıyılar, haracın kaldırılması, esirlerin iadesi. Karşılığında arkan sağlama alınacak, Timur boğazı geçemeyecek.",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-GALLIPOLI", "TDV-FETRET", "DP-BIZANS1403"],
+      "kaynakNotu": "Antlaşma Ocak-Şubat 1403'te imzalandı. Bırakılan toprakların kapsamı antlaşma metni, Dukas ve TDV'de farklı verilir.",
+      "celiski": true,
+      "kosul": { "tur": [2, 2], "sehzade": ["suleyman"], "sahip": ["selanik"] },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "imzala",
+          "metin": "Antlaşmayı imzaladın; Selanik Bizans'a bırakıldı.",
+          "etiket": "tarihte_olan",
+          "etki": {
+            "akce": 10,
+            "mesruiyet": { "gazi": -12, "hanedan": -2 },
+            "bolge": { "selanik": "bizans" },
+            "hafiza": { "bizans": 15, "venedik": 10, "ceneviz": 10, "evrenos": -8, "mihaloglu_mehmed": -8, "pasa_yigit": -6 },
+            "ittifak": ["bizans"],
+            "bayrak": { "geliboluImzalandi": true }
+          }
+        },
+        {
+          "id": "pazarlik",
+          "metin": "Toprak vermedin; yalnız haraçtan vazgeçtin ve esirleri saldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -5,
+            "mesruiyet": { "gazi": -5 },
+            "hafiza": { "bizans": 6, "venedik": 6, "ceneviz": 6, "evrenos": -3 }
+          }
+        },
+        {
+          "id": "reddet",
+          "metin": "Masayı dağıttın: kılıçla alınan kalemle verilmez.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": { "gazi": 8 },
+            "hafiza": { "bizans": -20, "venedik": -15, "ceneviz": -10, "evrenos": 6, "mihaloglu_mehmed": 6 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "babanin_cenazesi",
+      "baslik": "Yıldırım'ın cenazesi",
+      "metin": "Baban Akşehir'de esarette öldü. Naaşı Bursa'ya getirildi. Onu kim defnederse, halkın gözünde vâris odur.",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS", "WP-BAYEZID1", "KOPRULU"],
+      "kaynakNotu": "Bayezid 8 Mart 1403'te öldü; ölüm sebebi tartışmalıdır. Kastritsis, Mehmed'in Bursa'da tahta çıkışını ve Bayezid'in defnini aynı başlıkta ele alır.",
+      "celiski": true,
+      "kosul": { "tur": [3, 7], "sahip": ["bursa"], "bayrak": { "bayezidOldu": true } },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "toren",
+          "metin": "Bursa'da büyük törenle defnettirdin, türbesine vakıf bağladın.",
+          "etiket": "tarihte_olan",
+          "kosul": { "enAz": { "akce": 8 } },
+          "etki": { "akce": -8, "mesruiyet": { "hanedan": 8, "ulema": 3, "halk": 2 } }
+        },
+        {
+          "id": "sade",
+          "metin": "Sessiz sedasız defnettirdin; hazine sefere lazım.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 3 } }
+        }
+      ]
+    },
+    {
+      "id": "manuel_dondu",
+      "baslik": "İmparator döndü",
+      "metin": "İmparator Manuel yıllar süren Frengistan yolculuğundan döndü. Naibin yaptığı antlaşmayı onaylayacak mı, yoksa şehzadeler arasında yeni bir oyun mu kuracak?",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-GALLIPOLI", "DP-BIZANS1403"],
+      "kaynakNotu": "Manuel 9 Haziran 1403'te İstanbul'a döndü ve antlaşmayı onayladı.",
+      "kosul": { "tur": [4, 5], "aktorHayatta": ["bizans"] },
+      "secenekler": [
+        {
+          "id": "hediye",
+          "metin": "Hoş geldin elçisi ve hediyeler gönderdin.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 6 } },
+          "etki": { "akce": -6, "sadakat": { "bizans": 12 }, "mesruiyet": { "gazi": -1 } }
+        },
+        {
+          "id": "umursama",
+          "metin": "İmparatorun dönüşünü görmezden geldin.",
+          "etiket": "alternatif",
+          "etki": {}
+        }
+      ]
+    },
+    {
+      "id": "uc_beyleri_homurdaniyor",
+      "baslik": "Uç beyleri homurdanıyor",
+      "metin": "Selanik'in kâfire bırakılması uçlarda iyi karşılanmadı. Evrenos'un, Mihaloğlu'nun adamları soruyor: akın yoksa akıncı neyle geçinecek?",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-GALLIPOLI", "WP-MIHALOGLU"],
+      "kaynakNotu": "Antlaşmanın Osmanlılar arasında çok sevimsiz olduğu aktarılır; uç beylerinin muhalefeti ihtimal olarak anılır. Sahnenin ayrıntısı kurgudur.",
+      "kosul": { "tur": [3, 14], "yaka": "rumeli", "bayrak": { "geliboluImzalandi": true } },
+      "secenekler": [
+        {
+          "id": "akin_izni",
+          "metin": "Göz yumdun: Sırp ve Bizans sınırında akına izin çıktı.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": { "gazi": 6 },
+            "sadakat": { "evrenos": 8, "mihaloglu_mehmed": 8, "pasa_yigit": 5 },
+            "hafiza": { "bizans": -10, "sirbistan": -8 }
+          }
+        },
+        {
+          "id": "timar",
+          "metin": "Beylere yeni tımarlar dağıttın.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 12 } },
+          "etki": { "akce": -12, "sadakat": { "evrenos": 7, "pasa_yigit": 7, "mihaloglu_mehmed": 5 } }
+        },
+        {
+          "id": "sustur",
+          "metin": "Ahde vefa dedin; homurdananları susturdun.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "hanedan": 2, "gazi": -5 }, "sadakat": { "bizans": 5 } }
+        }
+      ]
+    },
+    {
+      "id": "candarli_ogudu",
+      "baslik": "Çandarlı'nın öğüdü",
+      "metin": "Ali Paşa divandan sonra yanına geldi: 'Bursa atalarının tahtıdır. Anadolu'yu kardeşlerine bırakırsan Rumeli de elde kalmaz. Boğazı geçelim.'",
+      "etiket": "tarihte_olan",
+      "kaynak": ["TDV-FETRET", "WP-INTERREGNUM", "KASTRITSIS"],
+      "kaynakNotu": "Süleyman 1404'te Çandarlı Ali Paşa ile birlikte Anadolu'ya geçip Bursa'yı aldı. Konuşma kurgudur.",
+      "kosul": { "tur": [4, 16], "sehzade": ["suleyman"], "aktorBende": ["candarli_ali"] },
+      "secenekler": [
+        {
+          "id": "hazirlan",
+          "metin": "Sefer hazırlığına giriştin.",
+          "etiket": "tarihte_olan",
+          "kosul": { "enAz": { "akce": 10 } },
+          "etki": { "akce": -10, "asker": 8, "mesruiyet": { "hanedan": 2 }, "sadakat": { "candarli_ali": 6 } }
+        },
+        {
+          "id": "edirnede_kal",
+          "metin": "Edirne'nin sofrasından kalkmadın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "halk": 2, "gazi": -3 }, "sadakat": { "candarli_ali": -6 } }
+        }
+      ]
+    },
+    {
+      "id": "vezirsiz_divan",
+      "baslik": "Vezirsiz divan",
+      "metin": "Ali Paşa öldü. Divan işleri birikiyor; nedimler ise sofrayı hazır tutuyor. Beyler kimin sözünün geçtiğini soruyor.",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-SULEYMAN", "WP-EDIRNE1410", "WP-CANDARLI-ALI"],
+      "kaynakNotu": "Ali Paşa'nın ölümünden sonra Süleyman'ın devlet işlerine ilgisizliği yüzünden taraftar kaybettiği, vakanüvislerin onu zevk ü sefa içinde gösterdiği aktarılır.",
+      "kosul": { "tur": [18, 34], "sehzade": ["suleyman"], "aktorOlu": ["candarli_ali"] },
+      "secenekler": [
+        {
+          "id": "bizzat",
+          "metin": "Divanı bizzat topladın, işleri eline aldın.",
+          "etiket": "alternatif",
+          "etki": { "akce": -4, "mesruiyet": { "hanedan": 4, "halk": 3 }, "sadakat": { "pasa_yigit": 4, "evrenos": 4 } }
+        },
+        {
+          "id": "nedimler",
+          "metin": "İşleri nedimlere bıraktın.",
+          "etiket": "tarihte_olan",
+          "etki": { "akce": 6, "mesruiyet": { "hanedan": -5, "gazi": -4 }, "sadakat": { "pasa_yigit": -6, "evrenos": -6, "hasan_aga": -4 } }
+        }
+      ]
+    },
+    {
+      "id": "rum_beyleri",
+      "baslik": "Rum'un Türkmen beyleri",
+      "metin": "Amasya yolunda Kara Devletşah, Tokat'ta Kubadoğlu, Sivas'ta Mezid Bey: hiçbiri bir çocuğun önünde diz çökmeye niyetli değil. Lalan Bayezid Paşa kılıcını çoktan kuşandı.",
+      "etiket": "tarihte_olan",
+      "kaynak": ["TDV-MEHMED1", "BIYOGRAFYA-MEHMED"],
+      "kaynakNotu": "Mehmed'in ilk yıllarda Kara Devletşah, Kubadoğlu, Mezid Bey gibi beylerle mücadelesi kroniklerde destansı bir dille anlatılır; Kara Devletşah'ı yenip Amasya'yı aldı.",
+      "kosul": { "tur": [1, 5], "sehzade": ["mehmed"] },
+      "secenekler": [
+        {
+          "id": "yuru",
+          "metin": "Üzerlerine yürüdün; baş eğmeyeni ezdin.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": -3, "mesruiyet": { "gazi": 5, "halk": 3 }, "hafiza": { "mezid_bey": -6 } }
+        },
+        {
+          "id": "anlas",
+          "metin": "Hil'at ve beratla gönüllerini aldın.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 8 } },
+          "etki": { "akce": -8, "mesruiyet": { "hanedan": -2 }, "sadakat": { "mezid_bey": 12 } }
+        }
+      ]
+    },
+    {
+      "id": "dulkadir_dunuru",
+      "baslik": "Dulkadır'dan dünür",
+      "metin": "Elbistan'dan haber var: Nasıreddin Mehmed Bey kızı Emine Hatun'u sana vermeye razı. Güney sınırın sağlama bağlanır.",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-MEHMED1", "TDV-FETRET", "WP-CAMURLU"],
+      "kaynakNotu": "Evliliğin 1403'te yapıldığı aktarılır; Dulkadıroğlu 1413 seferinde Mehmed'e yardımcı kuvvet verdi.",
+      "kosul": { "tur": [3, 9], "sehzade": ["mehmed"], "aktorHayatta": ["dulkadir"] },
+      "secenekler": [
+        {
+          "id": "evlen",
+          "metin": "Düğün kuruldu.",
+          "etiket": "tarihte_olan",
+          "kosul": { "enAz": { "akce": 8 } },
+          "etki": { "akce": -8, "hafiza": { "dulkadir": 20 }, "mesruiyet": { "hanedan": 2 }, "bayrak": { "dulkadirDunuru": true } }
+        },
+        {
+          "id": "geri_cevir",
+          "metin": "Kibarca geri çevirdin.",
+          "etiket": "alternatif",
+          "etki": { "hafiza": { "dulkadir": -10 } }
+        }
+      ]
+    },
+    {
+      "id": "emanet_sehzade",
+      "baslik": "Emanet şehzade",
+      "metin": "Kütahya'da Germiyanoğlu'nun sofrasındasın: ne esir ne misafir. Ağabeyin Mehmed seni yanına istiyor. Öte yandan Bursa'da İsa'nın tahtı sallanıyor.",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-INTERREGNUM", "KASTRITSIS", "TDV-FETRET"],
+      "kaynakNotu": "Bir anlatıya göre Timur Musa'yı Germiyanoğlu'na bıraktı ve Mehmed'in isteğiyle serbest kaldı; TDV'ye göre ise Musa İsa'yla Bursa için savaştı.",
+      "celiski": true,
+      "kosul": { "tur": [1, 3], "sehzade": ["musa"], "durum": "surgun" },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "mehmede_git",
+          "metin": "Mehmed'in himayesini kabul ettin.",
+          "etiket": "tarihte_olan",
+          "etki": { "akce": 6, "mesruiyet": { "hanedan": -3 }, "kin": { "mehmed": -15 }, "bayrak": { "mehmedHimayesi": true } }
+        },
+        {
+          "id": "bursaya_goz_dik",
+          "metin": "Adam toplamaya başladın; gözün Bursa'da.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": 6, "mesruiyet": { "gazi": 3 }, "kin": { "isa": 10 } }
+        }
+      ]
+    },
+    {
+      "id": "mircea_teklifi",
+      "baslik": "Tuna'nın ötesinden haber",
+      "metin": "Eflak voyvodası Mircea adam gönderdi: Rumeli'de Süleyman'dan bezenler çok. Tuna'yı geçersen yanında olurum, diyor; kızını da verebilirim.",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-MUSA", "KASTRITSIS", "ELAM2011"],
+      "kaynakNotu": "Mircea Musa'nın Rumeli'deki ilk destekçisiydi; Musa'nın onun kızıyla evlendiği aktarılır, evlilik tarihi belirsizdir.",
+      "kosul": { "tur": [8, 32], "sehzade": ["musa"], "durum": "surgun", "aktorHayatta": ["eflak"] },
+      "secenekler": [
+        {
+          "id": "nisan",
+          "metin": "Kızıyla nişanlandın; ahit bağlandı.",
+          "etiket": "tarihte_olan",
+          "etki": { "hafiza": { "eflak": 18 }, "mesruiyet": { "ulema": -3 }, "ittifak": ["eflak"] }
+        },
+        {
+          "id": "yalniz_ahit",
+          "metin": "Yalnızca ahit bağladın.",
+          "etiket": "alternatif",
+          "etki": { "hafiza": { "eflak": 9 } }
+        }
+      ]
+    },
+    {
+      "id": "bedreddin_kazasker",
+      "baslik": "Kazaskerlik makamı",
+      "metin": "Ordunun kadılığı boş. Mihaloğlu'nun dostu Şeyh Bedreddin halkın ve gazilerin gözdesi; medrese uleması ise ondan hiç hazzetmiyor.",
+      "etiket": "tarihte_olan",
+      "kaynak": ["TDV-FETRET", "WP-MUSA", "WP-MIHALOGLU"],
+      "kaynakNotu": "Musa hükümdar olunca Şeyh Bedreddin'i kazasker yaptı. Bedreddin 1416'da I. Mehmed'e karşı isyan etti.",
+      "kosul": { "tur": [4, 44], "sehzade": ["musa"], "durum": "hukumdar", "aktorHayatta": ["seyh_bedreddin"] },
+      "secenekler": [
+        {
+          "id": "bedreddin",
+          "metin": "Şeyh Bedreddin'i kazasker yaptın.",
+          "etiket": "tarihte_olan",
+          "etki": {
+            "mesruiyet": { "halk": 8, "gazi": 4, "ulema": -10, "hanedan": -3 },
+            "hafiza": { "seyh_bedreddin": 25, "mihaloglu_mehmed": 8, "candarli_ibrahim": -10, "fazlullah": -8 }
+          }
+        },
+        {
+          "id": "medreseli",
+          "metin": "Makamı medreseden bir kadıya verdin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "ulema": 5 }, "hafiza": { "seyh_bedreddin": -10, "fazlullah": 5 } }
+        }
+      ]
+    },
+    {
+      "id": "bati_beyleri",
+      "baslik": "Batı Anadolu beyleri",
+      "metin": "İzmir'de Cüneyd, Manisa'da Saruhanoğlu, Menteşeoğlu: üçü de Mehmed'in büyümesinden ürküyor. El uzatırsan tutarlar; ama Bursa tahtı beylik beyleriyle aynı safa düşer.",
+      "etiket": "tarihte_olan",
+      "kaynak": ["TDV-FETRET", "TDV-CUNEYD"],
+      "kaynakNotu": "İsa'nın İsfendiyar, Cüneyd, Saruhanoğlu ve Menteşeoğlu ile birleşip Mehmed'e karşı savaştığı aktarılır.",
+      "kosul": { "tur": [2, 10], "sehzade": ["isa"] },
+      "secenekler": [
+        {
+          "id": "birles",
+          "metin": "Beylerle birleştin.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": 6, "mesruiyet": { "hanedan": -2 }, "hafiza": { "aydin": 15, "candar": 8 }, "ittifak": ["aydin"] }
+        },
+        {
+          "id": "tek_basina",
+          "metin": "Osmanoğlu'nun işine beylik karışmaz, dedin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 4 } }
+        }
+      ]
+    },
+    {
+      "id": "agabeyin_eli",
+      "baslik": "Ağabeyin eli",
+      "metin": "Süleyman'dan mektup var: asker ve para gönderebilirim; yeter ki Mehmed Bursa'ya oturmasın. Karşılığını söylemiyor ama herkes biliyor: Edirne'nin gölgesinde yaşayacaksın.",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-ULUBAD", "DP-BIZANS1403", "KASTRITSIS"],
+      "kaynakNotu": "İsa'nın 18 Mayıs 1403'te Süleyman'ın sağladığı kuvvetle Anadolu'ya döndüğü aktarılır; ikisinin gerçekten müttefik olup olmadığı Kastritsis'te tartışılır.",
+      "celiski": true,
+      "kosul": { "tur": [2, 8], "sehzade": ["isa"], "hayatta": ["suleyman"] },
+      "secenekler": [
+        {
+          "id": "kabul",
+          "metin": "Yardımı kabul ettin.",
+          "etiket": "tarihte_olan",
+          "etki": { "akce": 10, "asker": 5, "mesruiyet": { "hanedan": -5 }, "kin": { "suleyman": -20 }, "bayrak": { "isaSuleymanGolgesinde": true } }
+        },
+        {
+          "id": "reddet",
+          "metin": "Mektubu cevapsız bıraktın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 4 } }
+        }
+      ]
+    },
+    {
+      "id": "timur_oldu",
+      "baslik": "Timur öldü",
+      "metin": "Doğudan gelen kervan haberi getirdi: Timur öldü. Üzerinizdeki gölge kalktı; artık kimse 'Emir ne der' diye sormayacak.",
+      "etiket": "tarihte_olan",
+      "kaynak": ["BRITANNICA-ANKARA"],
+      "kaynakNotu": "Timur 1405'te öldü; imparatorluğu hızla zayıfladı.",
+      "kosul": { "bayrak": { "timurHayatta": false, "timurHaberi": false } },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "hutbe",
+          "metin": "Hutbeden ve sikkeden Timur'un adını sildirdin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 4, "gazi": 3 }, "bayrak": { "timurHaberi": true } }
+        },
+        {
+          "id": "sessiz",
+          "metin": "Haberi sessizce karşıladın; önce kendi evine bak.",
+          "etiket": "alternatif",
+          "etki": { "akce": 4, "bayrak": { "timurHaberi": true } }
+        }
+      ]
+    },
+    {
+      "id": "venedik_yenileme",
+      "baslik": "Venedik ahdi yenilemek istiyor",
+      "metin": "Venedik balyosu geldi: Gelibolu'da yapılan ahdin yenilenmesini, karşılığında yıllık ödemeyi sürdürmeyi teklif ediyor.",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-SELYMBRIA", "WP-GALLIPOLI"],
+      "kaynakNotu": "1403 antlaşması 1409'da yenilendi ve Venedik'in yıllık ödemesi karşılığında barış sürdü; Musa ile 1411'de Silivri'de yeni antlaşma yapıldı.",
+      "kosul": { "tur": [26, 38], "sahipHerhangi": ["edirne", "gelibolu"], "aktorHayatta": ["venedik"] },
+      "secenekler": [
+        {
+          "id": "yenile",
+          "metin": "Ahdi yeniledin.",
+          "etiket": "tarihte_olan",
+          "etki": { "akce": 10, "hafiza": { "venedik": 10 }, "mesruiyet": { "gazi": -3 } }
+        },
+        {
+          "id": "artir",
+          "metin": "Ödemeyi iki katına çıkarmalarını istedin.",
+          "etiket": "alternatif",
+          "zar": {
+            "olasilik": 0.5,
+            "metin": "Balyos söylenerek kabul etti.",
+            "etki": { "akce": 18 },
+            "yoksaMetin": "Balyos gemisine binip gitti.",
+            "yoksa": { "hafiza": { "venedik": -15 } }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ibrahim_elci",
+      "baslik": "İstanbul'a elçi",
+      "metin": "İmparator haracı yıllardır ödemiyor. Çandarlı İbrahim'i İstanbul'a gönderip hesap sorabilirsin. Yalnız İbrahim, senin sert yönetiminden hoşnut görünmüyor.",
+      "etiket": "tarihte_olan",
+      "kaynak": ["TDV-FETRET", "TDV-CANDARLI-IBRAHIM"],
+      "kaynakNotu": "Musa'nın haraç için İstanbul'a gönderdiği Çandarlı İbrahim geri dönmedi; imparatorla iş birliği yaptı.",
+      "kosul": { "tur": [20, 44], "sehzade": ["musa"], "sahip": ["edirne"], "aktorBende": ["candarli_ibrahim"] },
+      "secenekler": [
+        {
+          "id": "gonder",
+          "metin": "İbrahim'i İstanbul'a gönderdin.",
+          "etiket": "tarihte_olan",
+          "zar": {
+            "olasilik": 0.6,
+            "metin": "İbrahim geri dönmedi; imparatorun yanında kaldı.",
+            "etki": { "hafiza": { "candarli_ibrahim": -40, "bizans": -5 } },
+            "yoksaMetin": "İbrahim haraçla döndü.",
+            "yoksa": { "akce": 12 }
+          }
+        },
+        {
+          "id": "gonderme",
+          "metin": "İbrahim'i yanından ayırmadın.",
+          "etiket": "alternatif",
+          "etki": { "hafiza": { "candarli_ibrahim": -4 } }
+        }
+      ]
+    },
+    {
+      "id": "ulufe_gecikti",
+      "baslik": "Ulufe gecikti",
+      "metin": "Kapıkulu askeri kazan kaldırmanın eşiğinde: üç aydır ulufe dağıtılmadı.",
+      "etiket": "alternatif",
+      "kaynak": ["TDV-FETRET"],
+      "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Yeniçeri ağası Hasan Ağa'nın Süleyman'ın maiyetinde olduğu TDV'de geçer.",
+      "kosul": { "tur": [5, 44], "durum": "hukumdar" },
+      "tekrar": true,
+      "agirlik": 0.5,
+      "secenekler": [
+        {
+          "id": "ode",
+          "metin": "Hazineyi açıp ulufeyi dağıttın.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 8 } },
+          "etki": { "akce": -8, "sadakat": { "hasan_aga": 6 } }
+        },
+        {
+          "id": "ertele",
+          "metin": "Ödemeyi erteledin; bazı bölükler dağıldı.",
+          "etiket": "alternatif",
+          "etki": { "asker": -4, "sadakat": { "hasan_aga": -8 } }
+        }
+      ]
+    },
+    {
+      "id": "kadiya_sikayet",
+      "baslik": "Kadıya şikâyet",
+      "metin": "Köylüler en güçlü beyinden şikâyetçi: tımarının iki katını topluyor. Kadı hüküm için senin ağzına bakıyor.",
+      "etiket": "alternatif",
+      "kaynak": ["TDV-FETRET"],
+      "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Dönemin genel çerçevesi için TDV maddesine bakılır.",
+      "kosul": { "tur": [3, 44], "durum": "hukumdar" },
+      "tekrar": true,
+      "agirlik": 0.5,
+      "secenekler": [
+        {
+          "id": "cezalandir",
+          "metin": "Beyi cezalandırdın, fazla alınanı geri verdirdin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "halk": 5, "ulema": 3 }, "sadakat": { "@bey": -9 } }
+        },
+        {
+          "id": "goz_yum",
+          "metin": "Savaş zamanı beyini darıltmadın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "halk": -4, "ulema": -2 }, "sadakat": { "@bey": 5 } }
+        }
+      ]
+    },
+    {
+      "id": "kitlik",
+      "baslik": "Kıtlık",
+      "metin": "Ordular tarlayı çiğnedi, hasat yarıda kaldı. Şehirde ekmek fiyatı ikiye katlandı.",
+      "etiket": "alternatif",
+      "kaynak": ["TDV-FETRET"],
+      "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Dönemin genel çerçevesi için TDV maddesine bakılır.",
+      "kosul": { "tur": [4, 44], "durum": "hukumdar" },
+      "tekrar": true,
+      "agirlik": 0.4,
+      "secenekler": [
+        {
+          "id": "ambar",
+          "metin": "Ambarları açtın, imaretlerde aş dağıttırdın.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 10 } },
+          "etki": { "akce": -10, "mesruiyet": { "halk": 6, "ulema": 2 } }
+        },
+        {
+          "id": "vergi_surer",
+          "metin": "Vergiyi aksatmadın; ordu aç kalamaz.",
+          "etiket": "alternatif",
+          "etki": { "akce": 4, "mesruiyet": { "halk": -6 } }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1698 @@
+{
+  "yeniKaynaklar": {
+    "KURE-SULEYMAN": {
+      "kunye": "Levent Kayapınar, \"Süleyman Çelebi, Emîr\", Küre Ansiklopedi (TDV İslâm Ansiklopedisi maddesine dayalı metin).",
+      "url": "https://kureansiklopedi.com/tr/detay/suleyman-celebi-emir-2",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "KURE-MUSA": {
+      "kunye": "Fahameddin Başar, \"Mûsâ Çelebi\", Küre Ansiklopedi (TDV İslâm Ansiklopedisi maddesine dayalı metin).",
+      "url": "https://kureansiklopedi.com/tr/detay/musa-celebi-2",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "TDV-CANDARLI-ALI": {
+      "kunye": "M. Münir Aktepe, \"Çandarlı Ali Paşa\", TDV İslâm Ansiklopedisi, 1993.",
+      "url": "https://islamansiklopedisi.org.tr/candarli-ali-pasa",
+      "tur": "ansiklopedi"
+    },
+    "TDV-MEVLID": {
+      "kunye": "\"Mevlid (Süleyman Çelebi)\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/mevlid--suleyman-celebi",
+      "tur": "ansiklopedi"
+    },
+    "TDV-AHMEDI": {
+      "kunye": "\"Ahmedî\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/ahmedi",
+      "tur": "ansiklopedi"
+    },
+    "WP-STEFAN-LAZAREVIC": {
+      "kunye": "\"Stefan Lazarević\", İngilizce Wikipedia (Kostenetsli Konstantin ve Kastritsis 2007 atıflı).",
+      "url": "https://en.wikipedia.org/wiki/Stefan_Lazarevi%C4%87",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-MIRCEA": {
+      "kunye": "\"Mircea I of Wallachia\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Mircea_I_of_Wallachia",
+      "tur": "ansiklopedi-ikincil"
+    }
+  },
+  "kartlar": [
+    {
+      "id": "b_ayasuluk_yuruyusu",
+      "baslik": "Ayasuluk yolunda",
+      "metin": "İzmir'in Cüneyd'i sana bağlılık yemini etmişti; şimdi Umur'un kızını alıp Aydın-ili'ne tek başına el koydu. Karaman ve Germiyan beyleri ona asker gönderiyor. Üzerine yürürsen Anadolu'nun bütün beyleri seni seyredecek.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["TDV-CUNEYD", "WP-JUNAYD", "KASTRITSIS"],
+      "kaynakNotu": "TDV'ye (Emecen) göre Cüneyd, Umur'la anlaşıp kızıyla evlendi, Süleyman'a bağlılıktan döndü ve Germiyan ile Karaman beyleriyle anlaştı. Dukas'a dayanan WP-JUNAYD'e göre (1406) Karaman 3.000, Germiyan 10.000 asker gönderdi; Süleyman yaklaşık 25.000 kişiyle yürüdü. Kastritsis bu seferi s. 119-121'de ele alır. Sahnenin ayrıntısı kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [14, 17], "sehzade": ["suleyman"], "sahipHerhangi": ["bursa", "karesi"], "aktorHayatta": ["aydin"] },
+      "secenekler": [
+        {
+          "id": "yuru",
+          "metin": "Ordunu topladın, Ayasuluk'a yürüdün.",
+          "etiket": "tarihte_olan",
+          "kosul": { "enAz": { "asker": 10, "akce": 8 } },
+          "etki": {
+            "akce": -8,
+            "mesruiyet": { "hanedan": 4, "gazi": 2 },
+            "hafiza": { "aydin": -10, "karaman": -8, "germiyan": -8 },
+            "bayrak": { "b_ayasulukSeferi": true },
+            "kart": { "id": "b_cuneyd_ipi", "tur": 1 }
+          }
+        },
+        {
+          "id": "elci",
+          "metin": "Karaman'a ve Germiyan'a hediyeli elçi gönderip Cüneyd'i yalnız bırakmalarını istedin.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 10 } },
+          "etki": { "akce": -10, "hafiza": { "karaman": 8, "germiyan": 8, "aydin": -5 } },
+          "zar": {
+            "olasilik": 0.4,
+            "metin": "Beyler hediyeyi aldı ama askerlerini geri çekmedi.",
+            "etki": { "hafiza": { "karaman": -6, "germiyan": -6 } }
+          }
+        },
+        {
+          "id": "birak",
+          "metin": "Aydın-ili'ni Cüneyd'e bıraktın; Bursa'dan uzaklaşmadın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": -4, "halk": 2 }, "hafiza": { "aydin": 6 }, "sadakat": { "@bey": -4 } }
+        }
+      ]
+    },
+    {
+      "id": "b_cuneyd_ipi",
+      "baslik": "Boynunda ip",
+      "metin": "Ordun Ayasuluk önüne varınca Karaman ve Germiyan askerleri bir gecede çekip gitti. Sabah Cüneyd, boynunda bir iple çadırının önüne geldi ve affını diledi. Bütün Aydın-ili kararını bekliyor.",
+      "tema": "kisi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-JUNAYD", "TDV-CUNEYD"],
+      "kaynakNotu": "Dukas'a dayanan anlatıya göre müttefik beyler gece çekilince Cüneyd boynunda iple Süleyman'a gelip affedildi (WP-JUNAYD). TDV'ye göre müttefikleri onu terk edince Süleyman'a boyun eğdi. Sahnenin ayrıntısı kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [14, 19], "sehzade": ["suleyman"], "bayrak": { "b_ayasulukSeferi": true }, "aktorHayatta": ["aydin"] },
+      "secenekler": [
+        {
+          "id": "affet",
+          "metin": "Cüneyd'i affettin; İzmir yine onda kaldı.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "hanedan": 3, "halk": 2, "gazi": -2 }, "hafiza": { "aydin": 15 }, "bayrak": { "b_cuneydAffedildi": true } }
+        },
+        {
+          "id": "idam",
+          "metin": "Yeminini ikinci kez bozanı affetmedin; boynundaki ipi kullandın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": 4, "hanedan": 2, "ulema": -3 }, "hafiza": { "aydin": -30, "karaman": -10, "germiyan": -10, "saruhan_mentese": -8 } }
+        },
+        {
+          "id": "alikoy",
+          "metin": "Cüneyd'i yanında alıkoydun, İzmir'e kendi adamını atadın.",
+          "etiket": "alternatif",
+          "etki": { "akce": 6, "mesruiyet": { "hanedan": 3 }, "hafiza": { "aydin": -12 }, "bayrak": { "b_cuneydAffedildi": true } }
+        }
+      ]
+    },
+    {
+      "id": "b_ohri_sancagi",
+      "baslik": "Cüneyd'e Ohri",
+      "metin": "Rumeli'ye dönüyorsun ve arkanda İzmir'in Cüneyd'ini bırakmak istemiyorsun: o, rüzgâr nereden eserse oraya döner. Onu yanına alıp Rumeli'nin uzak bir sancağına bey yapabilirsin. İzmir'e de kendi adamını koyarsın.",
+      "tema": "kisi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-JUNAYD", "KASTRITSIS", "TDV-CUNEYD"],
+      "kaynakNotu": "WP-JUNAYD'e (Kastritsis'e dayanarak) göre Süleyman 1410'da Cüneyd'i Rumeli'ye götürüp Ohri valisi yaptı ve eski beyliğine yeni bir vali atadı; Kastritsis bunu hırslı bir adamı Anadolu'dan uzak tutmak diye yorumlar ve Süleyman'ın Rumeli'ye Cüneyd'le döndüğünü yazar (s. 144). TDV atamanın tarihini vermez, Cüneyd'in boyun eğişinin hemen ardından anlatır. Ohri oyun haritasında yoktur; Üsküp uçlarının ötesindedir.",
+      "celiski": true,
+      "kosul": { "tur": [29, 32], "sehzade": ["suleyman"], "hayatta": ["musa"], "aktorHayatta": ["aydin"], "sahipHerhangi": ["uskup", "serez"] },
+      "secenekler": [
+        {
+          "id": "ohri",
+          "metin": "Cüneyd'i yanına aldın ve Ohri sancağını ona verdin.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": 3, "mesruiyet": { "hanedan": 2 }, "hafiza": { "aydin": -8 }, "bayrak": { "b_cuneydOhride": true } }
+        },
+        {
+          "id": "izmirde",
+          "metin": "Cüneyd'i İzmir'de bıraktın; sözüne güvendin.",
+          "etiket": "alternatif",
+          "etki": { "hafiza": { "aydin": 10 } },
+          "zar": {
+            "olasilik": 0.5,
+            "metin": "Sen boğazı geçer geçmez Cüneyd hutbeyi Mehmed adına okuttu.",
+            "etki": { "hafiza": { "aydin": -15 }, "rakip": { "mehmed": { "asker": 4 } } }
+          }
+        }
+      ]
+    },
+    {
+      "id": "b_cakirpinari",
+      "baslik": "Çakırpınarı'nda bir mektup",
+      "metin": "Mehmed, Bursa'yı geri almak için Yenişehir yakınında, Çakırpınarı'nda karşına dikildi; bir haftadır çarpışma sürüyor. Ali Paşa bir hile öneriyor: Mehmed'in beylerine, sanki senin safına geçmişler gibi yazılmış sahte mektuplar düşürmek.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS", "ELAM2011", "TDV-FETRET"],
+      "kaynakNotu": "Kastritsis'e (s. 121-123) göre anonim Ahvâl, Mehmed'in Bursa saldırısının Yenişehir yakınındaki Çakırpınarı'nda bir hafta sürüp yenilgiyle bittiğini yazar ve bunu Ali Paşa'nın hilelerine bağlar; Kastritsis bu hikâyeyi Ali Paşa'yı karalamaya yönelik sayar. Elam (s. 19) Neşrî'nin sahte mektup anlatısını aktarır. TDV de Mehmed'in Yenişehir ovasında Süleyman'a yenilip Amasya'ya döndüğünü yazar. Mektubun içeriği kurgudur.",
+      "celiski": true,
+      "kosul": { "tur": [10, 18], "sehzade": ["suleyman"], "sahip": ["bursa"], "hayatta": ["mehmed"], "aktorBende": ["candarli_ali"] },
+      "secenekler": [
+        {
+          "id": "mektup",
+          "metin": "Ali Paşa'ya izin verdin; sahte mektuplar Mehmed'in ordugâhına düştü.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "hanedan": 2, "ulema": -3 }, "sadakat": { "candarli_ali": 6 }, "rakip": { "mehmed": { "asker": -5 } } },
+          "zar": {
+            "olasilik": 0.25,
+            "metin": "Hile duyuldu; beylerin 'kılıçla kazanmayı bilmiyor' diye söylendi.",
+            "etki": { "mesruiyet": { "gazi": -4 } }
+          }
+        },
+        {
+          "id": "meydan",
+          "metin": "Hileye tenezzül etmedin; açık meydanda saldırdın.",
+          "etiket": "alternatif",
+          "etki": { "asker": -5, "mesruiyet": { "gazi": 5 }, "sadakat": { "candarli_ali": -4 }, "rakip": { "mehmed": { "asker": -4 } } }
+        },
+        {
+          "id": "sur",
+          "metin": "Bursa surlarının ardında bekledin; Mehmed'i yorgunluğa bıraktın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -3, "halk": 2 }, "huzursuzluk": { "bursa": 1 } }
+        }
+      ]
+    },
+    {
+      "id": "b_ali_pasa_vefat",
+      "baslik": "Ali Paşa'nın ölümü",
+      "metin": "Ankara Kalesi'nden kara haber geldi: vezirin Çandarlı Ali Paşa, sefer hazırlığının ortasında öldü. Divanın düğümünü o çözüyordu. Şimdi hem cenazesine hem de boş kalan mühre karar vermen gerek.",
+      "tema": "saray",
+      "etiket": "tarihte_olan",
+      "kaynak": ["TDV-CANDARLI-ALI", "WP-CANDARLI-ALI", "WP-SULEYMAN"],
+      "kaynakNotu": "TDV'ye (Aktepe) göre Ali Paşa 7 Receb 809 / 18 Aralık 1406'da Ankara Kalesi'nde, sefer hazırlığı sırasında öldü ve İznik'te babasının türbesine gömüldü. Ölümünden sonra Süleyman'ın devlet işlerine ilgisizliği yüzünden taraftar kaybettiği aktarılır (WP-SULEYMAN). Kardeşi İbrahim'i çağırma ve mührü saklama seçenekleri kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [18, 20], "sehzade": ["suleyman"], "aktorOlu": ["candarli_ali"] },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "iznik",
+          "metin": "Naaşını İznik'e, babası Hayreddin Paşa'nın türbesine gönderdin.",
+          "etiket": "tarihte_olan",
+          "etki": { "akce": -4, "mesruiyet": { "hanedan": 3, "ulema": 3 }, "hafiza": { "candarli_ibrahim": 8 } }
+        },
+        {
+          "id": "ibrahim",
+          "metin": "Kardeşi İbrahim'i yanına çağırıp mührü ona teklif ettin.",
+          "etiket": "alternatif",
+          "kosul": { "aktorHayatta": ["candarli_ibrahim"] },
+          "etki": { "mesruiyet": { "ulema": 4, "hanedan": 2 }, "hafiza": { "candarli_ibrahim": 15 }, "sadakat": { "eyne_bey": -5 } }
+        },
+        {
+          "id": "kendin",
+          "metin": "Mührü kimseye vermedin; divanı kendin yöneteceğini söyledin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 2 }, "sadakat": { "eyne_bey": -4, "hasan_aga": -4 } }
+        }
+      ]
+    },
+    {
+      "id": "b_ahmedi_iskendername",
+      "baslik": "Şairin armağanı",
+      "metin": "Yaşlı şair Ahmedî huzuruna geldi; İskender'in maceralarını Türkçe bir mesneviye dökmüş, sonuna da Osmanoğulları'nın destanını eklemiş. Kitabı sana sunuyor. Cömertliğin dillere düşer; ama hazine de sefer de bekliyor.",
+      "tema": "saray",
+      "etiket": "tarihte_olan",
+      "kaynak": ["TDV-AHMEDI", "KURE-SULEYMAN"],
+      "kaynakNotu": "TDV'ye göre Ahmedî eserlerinin çoğunu Emîr Süleyman'a ithaf etti; İskendernâme ve sonundaki Dâstân-ı Tevârîh-i Mülûk-i Âl-i Osmân ona sunuldu, ilişkileri Süleyman'ın ölümüne dek sürdü. Küre'deki Süleyman maddesi Enverî'ye dayanarak Süleyman'ın Ahmedî'yi koruduğunu yazar. Sunuluş sahnesi ve tarihi kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [10, 33], "sehzade": ["suleyman"], "aktorHayatta": ["ahmedi"] },
+      "secenekler": [
+        {
+          "id": "odullendir",
+          "metin": "Kitabı kabul ettin, şairi kesesiyle ödüllendirdin.",
+          "etiket": "tarihte_olan",
+          "kosul": { "enAz": { "akce": 6 } },
+          "etki": { "akce": -6, "mesruiyet": { "hanedan": 4, "ulema": 2 }, "hafiza": { "ahmedi": 15 } }
+        },
+        {
+          "id": "ertele",
+          "metin": "Kitabı aldın ama ödülü sefer sonrasına bıraktın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 1 }, "hafiza": { "ahmedi": -8 } }
+        },
+        {
+          "id": "destan",
+          "metin": "Destana senin zaferlerinin de uzun uzun yazılmasını istedin; şaire bir kese daha verdin.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 10 } },
+          "etki": { "akce": -10, "mesruiyet": { "hanedan": 6, "ulema": -2 }, "hafiza": { "ahmedi": 6 } }
+        }
+      ]
+    },
+    {
+      "id": "b_zevk_u_sefa",
+      "baslik": "Edirne'de zafer şöleni",
+      "metin": "Musa bir kez daha bozuldu ve Tuna boyuna çekildi. Edirne sarayında şölen sofrası kuruldu; beyler ise Musa'nın kökünü kazımak için senden emir bekliyor. Bu mevsim sefere çıkmak kimsenin hoşuna gitmeyecek.",
+      "tema": "saray",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-EDIRNE1410", "KASTRITSIS", "WP-SULEYMAN"],
+      "kaynakNotu": "WP-EDIRNE1410'a (Kastritsis s. 149-158) göre Süleyman, Edirne zaferinden sonra Musa'nın peşine bir ordu gönderdi ama onu artık tehdit saymayıp Edirne'de kaldı; vakanüvisler onu zevk ü sefa içinde gösterir. Dukas'a göre Musa bu kuvveti Sofya'da yendi. Kastritsis bu anlatıların kısmen edebî ve siyasi amaçlı olduğunu belirtir.",
+      "celiski": false,
+      "kosul": { "tur": [32, 33], "sehzade": ["suleyman"], "sahip": ["edirne"], "hayatta": ["musa"], "zafer": { "rakip": "musa", "enAz": 1 } },
+      "secenekler": [
+        {
+          "id": "ordu_gonder",
+          "metin": "Peşine bir ordu gönderdin, kendin Edirne'de kaldın.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "halk": 2, "gazi": -4 }, "sadakat": { "hasan_aga": -4 } },
+          "zar": {
+            "olasilik": 0.5,
+            "metin": "Gönderdiğin ordu Sofya yakınında Musa'ya yenildi.",
+            "etki": { "asker": -6, "mesruiyet": { "hanedan": -4 } },
+            "yoksaMetin": "Ordu Musa'yı Tuna'nın ötesine sürdü.",
+            "yoksa": { "mesruiyet": { "gazi": 2 } }
+          }
+        },
+        {
+          "id": "kendin",
+          "metin": "Şöleni kısa kestin; ordunun başında Musa'nın peşine düştün.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 8 } },
+          "etki": { "akce": -8, "bezginlik": 2, "mesruiyet": { "gazi": 6, "hanedan": 3 }, "sadakat": { "evrenos": 5, "pasa_yigit": 5 } }
+        },
+        {
+          "id": "sulh",
+          "metin": "Musa'ya elçi gönderip Tuna'nın ötesinde bir sancak teklif ettin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": -4, "gazi": -3, "halk": 3 }, "kin": { "musa": -8 } }
+        }
+      ]
+    },
+    {
+      "id": "b_yanbolu_haberi",
+      "baslik": "Yanbolu'dan kötü haber",
+      "metin": "Anadolu'dayken Rumeli'den ulak geldi: Musa, Eflak'tan getirdiği askerle Yanbolu'da Rumeli valini esir etmiş. Akıncılar ona akın ediyor. Hemen dönersen Anadolu'daki kazancını Mehmed'e bırakırsın; kalırsan Edirne gidebilir.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS", "KURE-SULEYMAN", "KURE-MUSA", "WP-STEFAN-LAZAREVIC", "TDV-FETRET"],
+      "kaynakNotu": "Kastritsis'e (s. 142-144) göre Musa 13 Şubat 1410'da Yanbolu'da Süleyman'ın Rumeli valisi Saruca Paşa'yı ele geçirdi; Küre'deki Süleyman ve Musa maddeleri de 13 Şubat 1410'da Yanbolu'da Süleyman tarafının yenildiğini yazar. WP'deki Stefan Lazarević maddesi yenilen komutanı Beylerbeyi Sinan olarak verir. Dönüşün tarihi de tartışmalıdır: TDV, Süleyman'ın dönüşünü ve Mehmed'in Ankara ile Bursa'yı almasını 1409'a koyar; Kastritsis, Süleyman'ın Anadolu'dan Haziran 1410'da ayrıldığını yazar.",
+      "celiski": true,
+      "kosul": { "tur": [30, 31], "sehzade": ["suleyman"], "hayatta": ["musa", "mehmed"], "yaka": "rumeli", "sahipSayisi": { "yaka": "anadolu", "enAz": 1 } },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "don",
+          "metin": "Anadolu'yu kendi hâline bırakıp Rumeli'ye döndün.",
+          "etiket": "tarihte_olan",
+          "etki": {
+            "mesruiyet": { "hanedan": 3, "gazi": 2 },
+            "huzursuzluk": { "bursa": 2 },
+            "rakip": { "mehmed": { "asker": 5, "mesruiyet": { "hanedan": 3 } } },
+            "bayrak": { "b_rumeliyeDonus": true },
+            "kart": { "id": "b_lapseki_kulesi", "tur": 1 }
+          }
+        },
+        {
+          "id": "kal",
+          "metin": "Rumeli'yi beylerine emanet ettin; Mehmed'le işini bitirmeye kararlısın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": -4, "gazi": -3 }, "sadakat": { "evrenos": -6, "pasa_yigit": -6 }, "huzursuzluk": { "edirne": 2 } }
+        },
+        {
+          "id": "ihsan",
+          "metin": "Rumeli beylerine bol ihsan gönderdin, kendin Anadolu'da kaldın.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 12 } },
+          "etki": { "akce": -12, "sadakat": { "evrenos": 6, "pasa_yigit": 6, "mihaloglu_mehmed": 4 } }
+        }
+      ]
+    },
+    {
+      "id": "b_lapseki_kulesi",
+      "baslik": "Lapseki'de bir kule",
+      "metin": "Lapseki'ye vardın ama karşı yakada Gelibolu artık senin değil; geçit kapalı. Bir kule yaptırıp beklemek de mümkün, İmparator'un gemileriyle Kadıköy'den boğazı geçmek de. Manuel'in gemisine binmek, bütün Rumeli'ye ona borçlu olduğunu ilan etmek demek.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS", "KURE-SULEYMAN"],
+      "kaynakNotu": "Kastritsis'e (s. 144-146) göre Süleyman Lapseki'de bir kule yaptırdı; Musa Gelibolu'yu almış olduğundan boğazı Kadıköy (Khalkedon) tarafından Bizans gemileriyle geçti. Gelibolu'yu kimin tuttuğu tartışmalıdır: Kostenetsli Konstantin'e göre Musa almıştı; 30 Mayıs 1410 tarihli bir Raguza raporuna göre ise Manuel Gelibolu'yu kalesi hariç ele geçirip kuşatmıştı. Küre'deki Süleyman maddesi dönüşü 'Lapseki ve Gelibolu üzerinden' diye özetler.",
+      "celiski": true,
+      "kosul": { "tur": [30, 33], "sehzade": ["suleyman"], "bayrak": { "b_rumeliyeDonus": true }, "sahipDegil": ["gelibolu"], "aktorHayatta": ["bizans"] },
+      "secenekler": [
+        {
+          "id": "bizans_gemisi",
+          "metin": "Manuel'in gemileriyle Kadıköy'den karşıya geçtin.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "gazi": -5 }, "hafiza": { "bizans": 10 }, "ittifak": ["bizans"] }
+        },
+        {
+          "id": "kule",
+          "metin": "Lapseki'ye kule yaptırdın ve Gelibolu'yu kendi gücünle almak için gemi topladın.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 10 } },
+          "etki": { "akce": -10, "mesruiyet": { "gazi": 4 }, "bezginlik": 1 }
+        },
+        {
+          "id": "bekle",
+          "metin": "Kıyıda bekleyip Musa'nın Rumeli beylerini kendi safına çekmesini seyrettin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": -3 }, "huzursuzluk": { "edirne": 1 }, "sadakat": { "@bey": -4 } }
+        }
+      ]
+    },
+    {
+      "id": "b_kosmidion_suleyman",
+      "baslik": "Kosmidion önünde",
+      "metin": "İstanbul surlarının dibinde, Kosmidion'da Musa'yla karşı karşıyasın. Musa, İmparator'un seni kaçırmak için hazırladığı gemileri yaktırdı; geri dönüş yolu kalmadı. Gün ortasında Musa'nın saflarından bir haberci geldi: bir zamanlar sana hizmet etmiş beyler ve Sırp Vuk taraf değiştirmeye hazır.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-KOSMIDION", "KASTRITSIS", "TDV-FETRET"],
+      "kaynakNotu": "15 Haziran 1410. WP-KOSMIDION ve Kastritsis'e (s. 149-151) göre Manuel, Süleyman'ın ordusunu kaçırmak için gemiler hazırladı, Musa bunları savaştan önce yaktırdı. Savaş önce Musa lehine gitti; eskiden Süleyman'a hizmet etmiş vasalların, aralarında Vuk Lazarević'in, saf değiştirmesi ve Süleyman'ın birkaç yüz kişiyle Musa'nın ordugâhına baskını sonucu belirledi. Stefan Lazarević'in safı tartışmalıdır: Halkokondil'e göre o da Süleyman'a geçti, Kostenetsli Konstantin'e göre Musa'nın yanında savaştı. TDV, Sırp kuvvetlerinin son anda Süleyman'a geçtiğini yazar. Haberci sahnesi kurgudur.",
+      "celiski": true,
+      "kosul": { "tur": [32, 32], "sehzade": ["suleyman"], "hayatta": ["musa"], "ittifakVar": ["bizans"] },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "kabul",
+          "metin": "Beylere ve Vuk'a af ve ihsan sözü verdin; saf değiştirdiler.",
+          "etiket": "tarihte_olan",
+          "etki": {
+            "asker": 6,
+            "mesruiyet": { "hanedan": 4 },
+            "hafiza": { "sirbistan": -6 },
+            "rakip": { "musa": { "asker": -8 } },
+            "bayrak": { "b_vukBende": true },
+            "kart": { "id": "b_vuk_gorevi", "tur": 1 }
+          }
+        },
+        {
+          "id": "baskin",
+          "metin": "Haberciye güvenmedin; birkaç yüz seçme askerle Musa'nın ordugâhına daldın.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": -4, "mesruiyet": { "gazi": 6 }, "rakip": { "musa": { "asker": -5 } } },
+          "zar": {
+            "olasilik": 0.5,
+            "metin": "Baskın tuttu; Musa'nın ordusu dağıldı.",
+            "etki": { "mesruiyet": { "gazi": 2 }, "rakip": { "musa": { "asker": -4 } } },
+            "yoksaMetin": "Baskın püskürtüldü; surların ardına çekildin.",
+            "yoksa": { "asker": -4 }
+          }
+        },
+        {
+          "id": "sur",
+          "metin": "Surların ardına çekilip İmparator'dan yeni gemi istedin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -6, "hanedan": -4 }, "hafiza": { "bizans": 4 } }
+        }
+      ]
+    },
+    {
+      "id": "b_vuk_gorevi",
+      "baslik": "Vuk'a Sırbistan vaadi",
+      "metin": "Kosmidion'da sana geçen Vuk Lazarević şimdi ödülünü istiyor: ağabeyi Stefan'ın topraklarını. Yeğeni Lazar Branković de yanında. Onlara asker verip Filibe yoluyla Sırbistan'a yollarsan Stefan'ı Musa'dan koparabilirsin; ama yol Musa'nın adamlarıyla dolu.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS", "WP-VUK", "WP-EDIRNE1410"],
+      "kaynakNotu": "Kastritsis (s. 151-152) ve WP-VUK'a göre Süleyman, Vuk'u Stefan'ın topraklarını almak için gönderdi; Musa'nın adamı Aliaz Temmuz 1410 başında Filibe'yi alıp Vuk ile Lazar Branković'i yakaladı, Vuk 6 Temmuz 1410'da idam edildi. Vaadin sözleri kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [32, 33], "sehzade": ["suleyman"], "bayrak": { "b_vukBende": true }, "aktorHayatta": ["sirbistan"] },
+      "secenekler": [
+        {
+          "id": "gonder",
+          "metin": "Vuk'a ve Lazar'a asker verip Filibe yoluyla Sırbistan'a gönderdin.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": -4, "hafiza": { "sirbistan": -12 } },
+          "zar": {
+            "olasilik": 0.7,
+            "metin": "Musa'nın adamı Aliaz, Filibe'de Vuk'u ve Lazar'ı yakaladı.",
+            "etki": { "asker": -3, "mesruiyet": { "hanedan": -3 }, "huzursuzluk": { "filibe": 2 } },
+            "yoksaMetin": "Vuk Sırbistan'a ulaştı; Stefan'la kardeş kavgası yeniden alevlendi.",
+            "yoksa": { "hafiza": { "sirbistan": -8 }, "rakip": { "musa": { "asker": -4 } } }
+          }
+        },
+        {
+          "id": "yaninda",
+          "metin": "Vuk'u yanında tuttun; Sırbistan işini sonraya bıraktın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": -2 }, "hafiza": { "sirbistan": 4 } }
+        },
+        {
+          "id": "stefana",
+          "metin": "Vuk'u bir kenara bırakıp Stefan'a elçi gönderdin: kardeşini değil, seni istiyorum.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -2 }, "hafiza": { "sirbistan": 12 } }
+        }
+      ]
+    },
+    {
+      "id": "b_edirne_onunde",
+      "baslik": "Edirne kapısında ikinci savaş",
+      "metin": "Musa, Kosmidion'dan sonra dağılmadı; Filibe'yi vurdu, şimdi Edirne önünde yeniden karşına çıktı. Askerin yorgun, Sırp Đurađ Branković yanında, ama kardeşi Lazar Musa'nın elinde. Bu kez yenilen kolay toparlanamayacak.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-EDIRNE1410", "KASTRITSIS", "TDV-FETRET"],
+      "kaynakNotu": "WP-EDIRNE1410 ve Kastritsis'e (s. 152-153) göre 11 Temmuz 1410'da Edirne önünde Süleyman Musa'yı yendi; Đurađ Branković Süleyman'ın yanında savaştı. TDV ise Musa'nın 11 Temmuz 1410'da kendisine ihanet eden Sırp kuvvetlerini yendiğini, ardından Edirne yakınında Süleyman'la savaşıp başarılı olamadığını yazar.",
+      "celiski": true,
+      "kosul": { "tur": [32, 33], "sehzade": ["suleyman"], "hayatta": ["musa"], "yaka": "rumeli" },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "savas",
+          "metin": "Edirne önünde savaşı kabul ettin.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": -5, "mesruiyet": { "gazi": 5, "hanedan": 3 }, "rakip": { "musa": { "asker": -6 } } }
+        },
+        {
+          "id": "pazarlik",
+          "metin": "Lazar'ın hayatı karşılığında Musa'ya ateşkes teklif ettin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -4, "halk": 2 }, "kin": { "musa": -5 } }
+        },
+        {
+          "id": "cekil",
+          "metin": "Edirne'yi boşaltıp Gelibolu yönüne çekildin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": -6, "gazi": -4 }, "huzursuzluk": { "edirne": 3 } }
+        }
+      ]
+    },
+    {
+      "id": "b_durad_intikami",
+      "baslik": "Đurađ'ın öcü",
+      "metin": "Đurađ Branković, kardeşi Lazar'ın Musa'nın elinde öldürüldüğünü öğrendi. Senin safında dövüşmüş bir müttefik olarak öç istiyor: Lazar'ın yakalandığı Filibe'yi ateşe vermek. Filibe senin şehrin; yanan her ev senin vergin.",
+      "tema": "kisi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS", "WP-EDIRNE1410"],
+      "kaynakNotu": "Kastritsis'e (s. 152-153) göre Lazar Branković, Musa Edirne'den çekilmeden önce idam edildi; Edirne savaşından sonra Süleyman, Đurađ'ın kardeşinin öcünü almak için Filibe'yi yakmasına izin verdi. Đurađ'ın sözleri kurgudur. Đurađ için oyunda 'sirbistan' kimliği kullanıldı.",
+      "celiski": false,
+      "kosul": { "tur": [32, 33], "sehzade": ["suleyman"], "sahip": ["filibe"], "hayatta": ["musa"] },
+      "secenekler": [
+        {
+          "id": "izin",
+          "metin": "Đurađ'a izin verdin; Filibe yandı.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "halk": -6, "ulema": -3 }, "huzursuzluk": { "filibe": 3 }, "yikim": { "filibe": 2 }, "hafiza": { "sirbistan": 8 } }
+        },
+        {
+          "id": "reddet",
+          "metin": "Şehrin senin olduğunu söyleyip Đurađ'ı geri çevirdin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "halk": 4 }, "hafiza": { "sirbistan": -10 } }
+        },
+        {
+          "id": "altin",
+          "metin": "Öç yerine Đurađ'a bir kese altın verdin.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 8 } },
+          "etki": { "akce": -8, "mesruiyet": { "halk": 2 }, "hafiza": { "sirbistan": 4 } }
+        }
+      ]
+    },
+    {
+      "id": "b_evrenos_karaman",
+      "baslik": "Evrenos'u Karaman'a",
+      "metin": "Karamanoğlu, Mehmed'le el altından anlaşıp sınırlarını kurcalıyor. Evrenos Bey'e asker verip Karaman topraklarına salmak ona dersini verir. Ama Evrenos'u Anadolu'ya çekmek, Rumeli uçlarını başsız bırakmak demek.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KURE-SULEYMAN", "KASTRITSIS"],
+      "kaynakNotu": "Küre'deki Süleyman maddesine göre Süleyman, Evrenos Bey'e asker verip Karamanoğulları'nın topraklarına gönderdi; Mehmed bundan yararlanıp Musa'nın Rumeli'ye geçmesini sağladı, Karaman da Sivrihisar başta olmak üzere Süleyman'a ait yerleri almaya başladı. Kastritsis'e (s. 120-121) göre Süleyman'ın kuvvetleri Aksaray'a kadar ilerledi ve Karaman ardından Mehmed'le ittifak kurdu. Seferin tarihi kesin değildir.",
+      "celiski": false,
+      "kosul": { "tur": [14, 28], "sehzade": ["suleyman"], "aktorBende": ["evrenos"], "aktorHayatta": ["karaman"], "sahipSayisi": { "yaka": "anadolu", "enAz": 2 } },
+      "secenekler": [
+        {
+          "id": "gonder",
+          "metin": "Evrenos'a asker verip Karaman'a gönderdin.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": -4, "akce": 6, "mesruiyet": { "gazi": 4 }, "hafiza": { "karaman": -15 }, "sadakat": { "evrenos": 4 }, "huzursuzluk": { "nigbolu": 1, "silistre": 1 } }
+        },
+        {
+          "id": "kendin",
+          "metin": "Karaman'a kendin yürüdün; Evrenos Rumeli'de kaldı.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 8 } },
+          "etki": { "akce": -8, "bezginlik": 2, "mesruiyet": { "gazi": 5 }, "hafiza": { "karaman": -15 } }
+        },
+        {
+          "id": "elci",
+          "metin": "Karamanoğlu'na hil'at ve barış teklifi gönderdin.",
+          "etiket": "alternatif",
+          "etki": { "akce": -4, "mesruiyet": { "gazi": -3 }, "hafiza": { "karaman": 10 } }
+        }
+      ]
+    },
+    {
+      "id": "b_musayi_birakmayin",
+      "baslik": "Musa'yı tutun",
+      "metin": "Haber geldi: Mehmed, Musa'yı serbest bırakmış; Musa beylik beylik dolaşıp asker ve gemi arıyor. Karaman'a, Germiyan'a, Kastamonu'ya mektup yazıp onu yakalamalarını isteyebilirsin. Ya da sürgün bir şehzadenin gezisini ciddiye almayıp kendi işine bakarsın.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["ELAM2011", "KASTRITSIS", "KURE-SULEYMAN"],
+      "kaynakNotu": "Elam (s. 23) ve Kastritsis'e (s. 131-132) göre Aşıkpaşazade, Süleyman'ın Karaman ve Germiyan beylerine Musa'yı bırakmamalarını bildirdiğini ve İsfendiyar'la bir antlaşma yaptığını yazar. Küre'deki Süleyman maddesi ise Süleyman'ın Musa'nın Eflak'a geçişini başta önemsemediğini söyler. İki tutum da kaynaklarda vardır.",
+      "celiski": true,
+      "kosul": { "tur": [26, 30], "sehzade": ["suleyman"], "hayatta": ["musa"], "aktorHayatta": ["karaman", "candar"] },
+      "secenekler": [
+        {
+          "id": "mektup",
+          "metin": "Karaman'a, Germiyan'a ve İsfendiyar'a hediyeli mektuplar gönderdin.",
+          "etiket": "tarihte_olan",
+          "kosul": { "enAz": { "akce": 8 } },
+          "etki": { "akce": -8, "hafiza": { "karaman": 6, "germiyan": 8, "candar": 8 } },
+          "zar": {
+            "olasilik": 0.4,
+            "metin": "Karamanoğlu hediyeyi aldı ama Musa'yı sofrasından kovmadı.",
+            "etki": { "hafiza": { "karaman": -8 } }
+          }
+        },
+        {
+          "id": "onemseme",
+          "metin": "Sürgün bir şehzadeyi ciddiye almadın.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "hanedan": 2 }, "rakip": { "musa": { "mesruiyet": { "gazi": 3 } } } }
+        },
+        {
+          "id": "adam_sal",
+          "metin": "Musa'nın peşine gizlice adam saldın.",
+          "etiket": "alternatif",
+          "etki": { "tertip": 15, "mesruiyet": { "ulema": -3 }, "kin": { "musa": 10 } }
+        }
+      ]
+    },
+    {
+      "id": "b_kirsehir_yemini",
+      "baslik": "Kırşehir'de yemin",
+      "metin": "Ağabeyin Mehmed seni yanında tutmaktan vazgeçti: Süleyman'ın Rumeli'sini karıştırman için salıverecek. Şartı ağır: sikke onun adına kesilecek, hutbe onun adına okunacak, sen de yemin edeceksin. Yemin dilde bir bağ, Rumeli ise uzak.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["TDV-FETRET", "ELAM2011", "KASTRITSIS", "WP-MUSA"],
+      "kaynakNotu": "TDV'ye göre Mehmed, Musa'yı kendisine tâbi kalması şartıyla 1409'da Rumeli'ye gönderdi; Elam'ın (s. 21) aktardığı Neşrî'ye göre Musa izni ancak sikke, hutbe ve yemin şartıyla alabildi; Kastritsis (s. 130) kardeşlerin anlaşmayı yeminle bağladığını yazar. WP-MUSA ise Kırşehir buluşmasını 1406'ya koyar ve ittifakın ayrıntılarının açık olmadığını belirtir.",
+      "celiski": true,
+      "kosul": { "tur": [26, 28], "sehzade": ["musa"], "durum": "surgun", "hayatta": ["mehmed", "suleyman"] },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "yemin",
+          "metin": "Yemin ettin; sikke de hutbe de Mehmed'in olacak.",
+          "etiket": "tarihte_olan",
+          "etki": { "akce": 6, "asker": 3, "mesruiyet": { "hanedan": -4, "gazi": 2 }, "kin": { "mehmed": -10 }, "bayrak": { "b_musaYemin": true } }
+        },
+        {
+          "id": "pazarlik",
+          "metin": "Yemin ettin ama sikke şartını kabul etmedin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 2 }, "kin": { "mehmed": 8 } },
+          "zar": {
+            "olasilik": 0.5,
+            "metin": "Mehmed sözünü geri aldı; seni bir süre daha yanında tuttu.",
+            "etki": { "mesruiyet": { "gazi": -3 } },
+            "yoksaMetin": "Mehmed söylenerek razı oldu.",
+            "yoksa": { "bayrak": { "b_musaYemin": true } }
+          }
+        },
+        {
+          "id": "tek",
+          "metin": "Mehmed'in şartlarını reddettin; yolunu kendin bulacaksın.",
+          "etiket": "alternatif",
+          "etki": { "asker": -3, "mesruiyet": { "hanedan": 4, "gazi": 3 }, "kin": { "mehmed": 15 } }
+        }
+      ]
+    },
+    {
+      "id": "b_kastamonu_kapisi",
+      "baslik": "İsfendiyar'ın kapısı",
+      "metin": "Kastamonu'da İsfendiyar Bey seni iyi ağırladı ama Rumeli'ye geçmek için gemi istediğinde yüzü asıldı: Süleyman'la arasını bozamazmış. Ya başka bir kapı çalacaksın ya da burada sabırla bekleyeceksin.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["ELAM2011", "KASTRITSIS"],
+      "kaynakNotu": "Elam'ın (s. 22) aktardığı Neşrî'ye göre Musa önce İsfendiyar'ın yanına gitti; İsfendiyar Rumeli'ye geçişte yardım edemeyeceğini bildirince Musa Karamanoğlu'na gitti. Kastritsis (s. 130-131) de Kastamonu ve Karaman ziyaretlerini anlatır. İsfendiyar'ın gerekçesi kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [26, 30], "sehzade": ["musa"], "durum": "surgun", "hayatta": ["suleyman"], "aktorHayatta": ["candar", "karaman"] },
+      "secenekler": [
+        {
+          "id": "karaman",
+          "metin": "Karamanoğlu'nun kapısını çalmaya gittin.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "hanedan": -2 }, "hafiza": { "candar": -4, "karaman": 6 }, "bayrak": { "b_karamanaGitti": true }, "kart": { "id": "b_karaman_sofrasi", "tur": 1 } }
+        },
+        {
+          "id": "bekle",
+          "metin": "Kastamonu'da kalıp İsfendiyar'ın gönlünü yapmaya çalıştın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -2 }, "hafiza": { "candar": 10 } }
+        },
+        {
+          "id": "tehdit",
+          "metin": "İsfendiyar'a, taht senin olunca bunu unutmayacağını söyledin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": 3 }, "hafiza": { "candar": -12 } }
+        }
+      ]
+    },
+    {
+      "id": "b_karaman_sofrasi",
+      "baslik": "Larende'de misafir",
+      "metin": "Karamanoğlu Mehmed Bey, Süleyman'ın mektuplarına rağmen seni sofrasına oturttu. Osmanoğullarının birbirini yemesi onun işine geliyor; bunu saklamıyor da. Karaman'ın dostları İstanbul'a kadar uzanır, diyor; kim bilir kimlere haber götürür.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["ELAM2011", "KASTRITSIS"],
+      "kaynakNotu": "Musa'nın Karaman'da, Süleyman'ın tehdidine rağmen iyi karşılandığını Neşrî aktarır (ELAM2011 s. 22; KASTRITSIS s. 130-131). Elam'ın tezine göre Musa Karaman'a İmparator Manuel'in desteğini kazanmak için gitti ve geçiş Bizans, Sırbistan, Eflak, Karaman ve Kastamonu'nun içinde olduğu geniş bir ittifakla gerçekleşti (s. 31-32); Osmanlı kronikleri ise geçişi Mehmed, İsfendiyar ve Mircea'ya bağlar. Karaman beyinin sözleri kurgudur.",
+      "celiski": true,
+      "kosul": { "tur": [26, 31], "sehzade": ["musa"], "bayrak": { "b_karamanaGitti": true }, "aktorHayatta": ["karaman"] },
+      "secenekler": [
+        {
+          "id": "kal",
+          "metin": "Bir süre Karaman'da kalıp beyin desteğini kazandın.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": 2, "mesruiyet": { "hanedan": -2, "gazi": -2 }, "hafiza": { "karaman": 12 } }
+        },
+        {
+          "id": "bizans",
+          "metin": "Karamanoğlu'nun aracılığıyla İmparator'a gizli haber gönderdin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -4, "ulema": -2 }, "hafiza": { "bizans": 10, "karaman": 6 } }
+        },
+        {
+          "id": "ayril",
+          "metin": "Karaman'ın oyununa alet olmayacağını söyleyip ayrıldın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 3 }, "hafiza": { "karaman": -10 } }
+        }
+      ]
+    },
+    {
+      "id": "b_sinop_gemisi",
+      "baslik": "Sinop'tan Eflak'a",
+      "metin": "Eflak voyvodası Mircea'nın adamları Sinop'ta bir gemiyle seni bekliyor. Karadeniz'i aşarsan Tuna'nın ötesinde, Süleyman'ın arkasında olacaksın. Ama bir kez binersen Anadolu'ya dönüş yolu kapanır; kaderin Mircea'nın elinde olur.",
+      "tema": "tarih",
+      "etiket": "tarihte_olan",
+      "kaynak": ["ELAM2011", "KASTRITSIS", "KURE-MUSA", "KURE-SULEYMAN"],
+      "kaynakNotu": "Neşrî'ye göre Mircea'nın elçisi İsfendiyar'a gelip Musa'yı istedi ve İsfendiyar onu Sinop'tan Eflak'a gönderdi (ELAM2011 s. 23; KASTRITSIS s. 130-131; KURE-MUSA). Tarih tartışmalıdır: Hammer ve İnalcık 1406'yı, Jorga 1407-1408'i, Tekindağ Temmuz 1409'u verir (ELAM2011 s. 20); Küre'deki Süleyman maddesi 1406 sonu der; Kastritsis Musa'nın Eflak'a Eylül 1409'dan kısa süre önce vardığını düşünür. Geçişi kimin örgütlediği de tartışmalıdır: kronikler Mehmed, İsfendiyar ve Mircea'yı, Selanik başpiskoposu Symeon ise Manuel'i gösterir (ELAM2011 s. 25).",
+      "celiski": true,
+      "kosul": { "tur": [27, 29], "sehzade": ["musa"], "durum": "surgun", "hayatta": ["suleyman"], "aktorHayatta": ["eflak"] },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "bin",
+          "metin": "Gemiye bindin; Karadeniz'i aşıp Eflak'a çıktın.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "gazi": 4 }, "hafiza": { "eflak": 12, "candar": 6 }, "bayrak": { "b_eflakta": true } }
+        },
+        {
+          "id": "kal",
+          "metin": "Gemiyi geri çevirdin; Anadolu'da fırsat kollamaya karar verdin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -4, "hanedan": 2 }, "hafiza": { "eflak": -10 } }
+        }
+      ]
+    },
+    {
+      "id": "b_tuna_akincilari",
+      "baslik": "Tuna boyunun akıncıları",
+      "metin": "Süleyman'ın Hristiyanlarla barışı Tuna boyundaki akıncıları işsiz bıraktı; onlar da kılıçlarını Mircea'nın köylerine çeviriyor. Mircea, onları senin bayrağının altına çekmeni umuyor. Akıncı beyleri ise önce ganimetin sözünü istiyor.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS", "TDV-FETRET", "KURE-MUSA"],
+      "kaynakNotu": "Kastritsis'e (s. 139-141) göre Dobruca'daki akıncılar Süleyman'ın barışı yüzünden boşta kalıp Mircea'nın topraklarını vuruyordu; Mircea, Musa'nın onları kendi topraklarından uzaklaştırmasını umdu. Akıncılar, tovıcaları ve tımarlı sipahiler Musa'ya katıldı, bazı uç beyleri onu davet etti; Kastritsis bu beylerin adını vermez. TDV de Rumeli beylerinin ve tımarlı sipahilerin Musa'yı desteklediğini yazar. Akıncıların sözü kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [28, 31], "sehzade": ["musa"], "hayatta": ["suleyman"], "aktorHayatta": ["eflak"] },
+      "secenekler": [
+        {
+          "id": "ganimet",
+          "metin": "Akıncılara Bizans ve Sırp topraklarında serbest akın sözü verdin.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": 6, "mesruiyet": { "gazi": 6, "ulema": -2 }, "hafiza": { "bizans": -8, "sirbistan": -6, "eflak": 6 } }
+        },
+        {
+          "id": "timar",
+          "metin": "Akıncı beylerine Süleyman'dan alınacak tımarları vaat ettin.",
+          "etiket": "alternatif",
+          "etki": { "asker": 4, "mesruiyet": { "hanedan": -2, "gazi": 3 }, "sadakat": { "@bey": 5 } }
+        },
+        {
+          "id": "disiplin",
+          "metin": "Akını yasakladın; sana düzenli asker gerektiğini söyledin.",
+          "etiket": "alternatif",
+          "etki": { "asker": 2, "mesruiyet": { "gazi": -6, "ulema": 2 }, "hafiza": { "eflak": -6 } }
+        }
+      ]
+    },
+    {
+      "id": "b_misivri_kusatmasi",
+      "baslik": "Misivri surları",
+      "metin": "Karadeniz kıyısındaki Misivri, Süleyman'ın 1403'te Bizans'a bıraktığı kalelerden. Askerlerin kuşatmayı sürdürmek ve çevreyi yağmalamak istiyor. Ama İmparator'un senin geçişine el altından yardım ettiği söyleniyor; kapısını kırmak, bir dostu düşmana çevirmek olabilir.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS", "ELAM2011", "WP-GALLIPOLI"],
+      "kaynakNotu": "Kastritsis'e (s. 142-144) göre Musa'nın kuvvetleri Eylül 1409 ile Ocak 1410 arasında Bizans topraklarına akın etti ve Süleyman'ın 1403'te Bizans'a bıraktığı Misivri'yi (Mesembria) kuşattı; kuşatmanın sonucu bilinmiyor. Bizans'ın Musa'yı daha önce desteklediği Selanik başpiskoposu Symeon'a dayanır (ELAM2011 s. 25). Askerlerin talebi kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [29, 30], "sehzade": ["musa"], "hayatta": ["suleyman"], "aktorHayatta": ["bizans"] },
+      "secenekler": [
+        {
+          "id": "kusat",
+          "metin": "Kuşatmayı sürdürdün, çevreyi akıncılara açtın.",
+          "etiket": "tarihte_olan",
+          "etki": { "akce": 8, "mesruiyet": { "gazi": 5, "halk": -2 }, "hafiza": { "bizans": -15 } }
+        },
+        {
+          "id": "kaldir",
+          "metin": "Kuşatmayı kaldırıp İmparator'a dostluk mektubu yazdın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -5 }, "hafiza": { "bizans": 10 } }
+        },
+        {
+          "id": "fidye",
+          "metin": "Kaleden fidye alıp çekildin.",
+          "etiket": "alternatif",
+          "etki": { "akce": 6, "mesruiyet": { "gazi": 1 }, "hafiza": { "bizans": -4 } }
+        }
+      ]
+    },
+    {
+      "id": "b_saruca_pasa",
+      "baslik": "Yanbolu'da bir esir",
+      "metin": "Yanbolu'da Süleyman'ın Rumeli valisini yakaladın; bu, ağabeyinin askerine karşı ilk büyük işin. Esir, bir zamanlar Edirne yakınında Sırp askerini kırmış tecrübeli bir adam. Onu yanında tutup Edirne kapılarını açtırabilir ya da Rumeli'ye ibret olsun diye öldürtebilirsin.",
+      "tema": "kisi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS", "KURE-MUSA", "WP-STEFAN-LAZAREVIC"],
+      "kaynakNotu": "Kastritsis'e (s. 142-144) göre bir Bizans kısa kroniği ve Kostenetsli Konstantin, Musa'nın 13 Şubat 1410'da Yanbolu'da Süleyman'ın Rumeli valisi Saruca Paşa'yı ele geçirdiğini yazar; Konstantin'e göre Musa onu Edirne'ye götürdü, Gelibolu'yu aldıktan sonra orada öldürttü. Saruca'nın Ankara'dan sonra Edirne yakınında Stefan'ın ordusundan bir kolu kırdığı aktarılır. WP'deki Stefan Lazarević maddesi Yanbolu'da yenilen komutanı Beylerbeyi Sinan olarak anar; Küre'deki Musa maddesi adını vermeden 'Rumeli beylerbeyi' der.",
+      "celiski": true,
+      "kosul": { "tur": [30, 31], "sehzade": ["musa"], "hayatta": ["suleyman"], "sahipHerhangi": ["silistre", "nigbolu", "edirne", "filibe"] },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "olum",
+          "metin": "Esiri yanına alıp Edirne'ye yürüdün; sonra Gelibolu'da öldürttün.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "gazi": 5, "ulema": -3 }, "hafiza": { "sirbistan": 6 }, "rakip": { "suleyman": { "mesruiyet": { "hanedan": -4 } } } }
+        },
+        {
+          "id": "kazan",
+          "metin": "Esire beylik vaat edip onu kendi safına çektin.",
+          "etiket": "alternatif",
+          "etki": { "asker": 4, "mesruiyet": { "hanedan": 2 } },
+          "zar": {
+            "olasilik": 0.4,
+            "metin": "Esir ilk fırsatta Süleyman'a kaçtı.",
+            "etki": { "asker": -4 }
+          }
+        },
+        {
+          "id": "fidye",
+          "metin": "Esiri Süleyman'a fidyeyle geri verdin.",
+          "etiket": "alternatif",
+          "etki": { "akce": 12, "mesruiyet": { "gazi": -4 } }
+        }
+      ]
+    },
+    {
+      "id": "b_vitko_sozu",
+      "baslik": "Herkese aynı söz",
+      "metin": "Sırp despotu Stefan'ın voyvodası Vitko elinde senin mektubunla geldi; Sırp topraklarını kime bıraktığını soruyor. Aynı toprakları Stefan'a da, Vuk'a da, yeğenlerine de vaat ettin. Vitko, yazının Türkçesini kendi kulağıyla duymadan ikna olmayacak.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS"],
+      "kaynakNotu": "Kastritsis'e (s. 144) göre Kostenetsli Konstantin, Musa'nın aynı Sırp topraklarını Stefan'a, Vuk'a ve yeğenlerine vaat ettiğini, Stefan'ın voyvoda Vitko'yu teklifi sınamak için gönderdiğini ve Vitko'nun ancak metnin Türkçesini doğrulayınca kabul ettiğini yazar; Konstantin bu vaatleri yalan sayar. Sahnenin ayrıntısı kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [29, 32], "sehzade": ["musa"], "hayatta": ["suleyman"], "aktorHayatta": ["sirbistan"] },
+      "secenekler": [
+        {
+          "id": "yemin",
+          "metin": "Vitko'nun önünde Türkçe metni okutup yemin ettin.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "ulema": -3 }, "hafiza": { "sirbistan": 12 } },
+          "zar": {
+            "olasilik": 0.3,
+            "metin": "Vuk'a yazdığın mektup Stefan'ın eline geçti.",
+            "etki": { "hafiza": { "sirbistan": -15 } }
+          }
+        },
+        {
+          "id": "dogru",
+          "metin": "Vitko'ya açık konuştun: toprak yalnız Stefan'ın olacak.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -2 }, "hafiza": { "sirbistan": 15 }, "rakip": { "suleyman": { "asker": 3 } } }
+        },
+        {
+          "id": "gecistir",
+          "metin": "Vitko'yu hediyelerle oyalayıp cevabı savaş sonrasına bıraktın.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 5 } },
+          "etki": { "akce": -5, "hafiza": { "sirbistan": 3 } }
+        }
+      ]
+    },
+    {
+      "id": "b_gelibolu_baskini",
+      "baslik": "Gelibolu yakınında baskın",
+      "metin": "Casusların haber getirdi: Süleyman'ın beylerinden Evrenos ve birkaç bey, Gelibolu yakınında küçük bir maiyetle ilerliyor. Baskın tutarsa Rumeli'nin en ünlü uç beyi senin elinde olur. Tutmazsa onu sonsuza dek düşman edersin.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS"],
+      "kaynakNotu": "Kastritsis'in (s. 146) aktardığı 30 Mayıs 1410 tarihli bir Raguza raporuna göre Musa, Gelibolu yakınında Evrenos'u ve Süleyman'ın altı beyini ele geçirdi. Olay tek bir rapora dayanır; baskının ayrıntısı kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [31, 32], "sehzade": ["musa"], "hayatta": ["suleyman"], "aktorKimde": { "evrenos": "suleyman" } },
+      "secenekler": [
+        {
+          "id": "baskin",
+          "metin": "Baskını emrettin.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": -3, "mesruiyet": { "gazi": 4 } },
+          "zar": {
+            "olasilik": 0.6,
+            "metin": "Evrenos ve altı bey esirin oldu; Rumeli'de adın büyüdü.",
+            "etki": { "mesruiyet": { "gazi": 4, "hanedan": 3 }, "hafiza": { "evrenos": -10 }, "rakip": { "suleyman": { "asker": -5 } } },
+            "yoksaMetin": "Evrenos baskını sezdi, adamlarını toplayıp kaçtı.",
+            "yoksa": { "hafiza": { "evrenos": -12 } }
+          }
+        },
+        {
+          "id": "mektup",
+          "metin": "Evrenos'a baskın yerine mektup gönderdin: yanıma gel.",
+          "etiket": "alternatif",
+          "etki": { "sadakat": { "evrenos": 6 }, "hafiza": { "evrenos": 4 } }
+        },
+        {
+          "id": "gec",
+          "metin": "Bu işi bıraktın; gözünü Edirne'ye diktin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -2 } }
+        }
+      ]
+    },
+    {
+      "id": "b_kosmidion_musa",
+      "baslik": "Surların önünde gemiler",
+      "metin": "Süleyman İstanbul surlarının dibinde ordugâh kurdu; İmparator Manuel, yenilirse onu kaçırmak için kıyıda gemiler hazırlattı. Gemileri yakarsan ağabeyinin geri dönüş yolunu kesersin. Ama saflarındaki eski Süleyman beylerinin ve Sırp Vuk'un gözü hâlâ öbür tarafta.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-KOSMIDION", "KASTRITSIS", "TDV-FETRET", "KURE-MUSA"],
+      "kaynakNotu": "15 Haziran 1410. WP-KOSMIDION ve Kastritsis'e (s. 149-151) göre Musa, Manuel'in Süleyman için hazırladığı gemileri savaştan önce yaktırdı; savaş önce Musa lehine gitti ama eskiden Süleyman'a hizmet etmiş beyler ve Vuk Lazarević saf değiştirdi, Musa yenildi. Stefan'ın safı tartışmalıdır (Halkokondil: Süleyman'a geçti; Kostenetsli Konstantin: Musa'nın yanında savaştı). Musa'nın sonra nereye çekildiği de farklı verilir: TDV Eflak, Küre'deki Musa maddesi Stefan'ın yanı, Kastritsis Yanbolu yöresi der.",
+      "celiski": true,
+      "kosul": { "tur": [32, 32], "sehzade": ["musa"], "hayatta": ["suleyman"], "yaka": "rumeli" },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "yak",
+          "metin": "Gemileri yaktırdın ve saldırıya geçtin.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "gazi": 5 }, "hafiza": { "bizans": -12 } },
+          "zar": {
+            "olasilik": 0.6,
+            "metin": "Savaşın ortasında Vuk ve eski Süleyman beyleri saf değiştirdi; çekilmek zorunda kaldın.",
+            "etki": { "asker": -8, "mesruiyet": { "hanedan": -4 } },
+            "yoksaMetin": "Kimse saf değiştirmedi; Süleyman'ın ordusu surlara sıkıştı.",
+            "yoksa": { "mesruiyet": { "gazi": 4 }, "rakip": { "suleyman": { "asker": -8 } } }
+          }
+        },
+        {
+          "id": "temizle",
+          "metin": "Saldırıdan önce Vuk'u ve şüphelendiğin beyleri ordudan uzaklaştırdın.",
+          "etiket": "alternatif",
+          "etki": { "asker": -5, "mesruiyet": { "hanedan": -2 }, "hafiza": { "sirbistan": -8 }, "sadakat": { "@bey": -6 } }
+        },
+        {
+          "id": "kusat",
+          "metin": "Meydan savaşı yerine kıyıyı tutup Süleyman'ı surların ardında aç bırakmayı seçtin.",
+          "etiket": "alternatif",
+          "etki": { "akce": -4, "bezginlik": 2, "mesruiyet": { "gazi": 2 }, "hafiza": { "bizans": -10 } }
+        }
+      ]
+    },
+    {
+      "id": "b_vuk_hukmu",
+      "baslik": "Filibe'de yakalanan Vuk",
+      "metin": "Adamın Aliaz, Filibe'yi alıp Kosmidion'da sana ihanet eden Vuk Lazarević'i ve yeğeni Lazar Branković'i yakaladı. Vuk, ağabeyi Stefan'ın topraklarını almaya gidiyordu. Onu öldürmek ihanete cevap olur; yaşatmak ise Stefan'la pazarlıkta koz.",
+      "tema": "kisi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-EDIRNE1410", "WP-VUK", "KASTRITSIS"],
+      "kaynakNotu": "WP-EDIRNE1410, WP-VUK ve Kastritsis'e (s. 151-153) göre Musa'nın adamı Aliaz Temmuz 1410 başında Filibe'yi alıp Vuk'u ve Lazar Branković'i yakaladı; Vuk, Kosmidion'daki ihaneti yüzünden 6 Temmuz 1410'da idam edildi.",
+      "celiski": false,
+      "kosul": { "tur": [32, 33], "sehzade": ["musa"], "hayatta": ["suleyman"], "aktorHayatta": ["sirbistan"] },
+      "secenekler": [
+        {
+          "id": "idam",
+          "metin": "Vuk'u ihanetinin bedeli olarak idam ettirdin.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "gazi": 4, "ulema": -2 }, "hafiza": { "sirbistan": -4 }, "bayrak": { "b_lazarElde": true }, "kart": { "id": "b_lazar_rehine", "tur": 1 } }
+        },
+        {
+          "id": "stefana",
+          "metin": "Vuk'u zincire vurup ağabeyi Stefan'a teslim ettin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -2 }, "hafiza": { "sirbistan": 12 }, "bayrak": { "b_lazarElde": true }, "kart": { "id": "b_lazar_rehine", "tur": 1 } }
+        },
+        {
+          "id": "affet",
+          "metin": "Vuk'u affedip yeniden safına aldın.",
+          "etiket": "alternatif",
+          "etki": { "asker": 3, "mesruiyet": { "hanedan": 2, "gazi": -4 }, "sadakat": { "@bey": -6 } }
+        }
+      ]
+    },
+    {
+      "id": "b_lazar_rehine",
+      "baslik": "Lazar'ın mektubu",
+      "metin": "Elindeki Lazar Branković'in ağabeyi Đurađ, Süleyman'ın ordusunda. Lazar'a bir mektup yazdırıp Đurađ'ı kendi safına çağırtabilirsin. Đurađ gelmezse rehinenin değeri kalmaz.",
+      "tema": "kisi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-EDIRNE1410", "KASTRITSIS"],
+      "kaynakNotu": "WP-EDIRNE1410'a (Kastritsis s. 149-158) göre Musa, Lazar Branković aracılığıyla Đurađ'ı kendi safına geçirmeye çalıştı ama başaramadı; Đurađ Edirne'de Süleyman'ın yanında savaştı. Kastritsis'e göre Lazar, Musa Edirne'den çekilmeden önce idam edildi. Mektup sahnesi kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [32, 33], "sehzade": ["musa"], "bayrak": { "b_lazarElde": true } },
+      "secenekler": [
+        {
+          "id": "mektup",
+          "metin": "Lazar'a mektup yazdırıp Đurađ'ı safına çağırdın.",
+          "etiket": "tarihte_olan",
+          "zar": {
+            "olasilik": 0.2,
+            "metin": "Đurađ geldi; Süleyman'ın Sırp atlıları artık seninle.",
+            "etki": { "asker": 6, "rakip": { "suleyman": { "asker": -5 } } },
+            "yoksaMetin": "Đurađ mektubu yanıtsız bıraktı; Süleyman'ın yanında kaldı.",
+            "yoksa": { "hafiza": { "sirbistan": -4 } }
+          }
+        },
+        {
+          "id": "idam",
+          "metin": "Lazar'ı da öldürttün; Brankovićlere göz dağı verdin.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "gazi": 2, "ulema": -3, "halk": -2 }, "hafiza": { "sirbistan": -10 } }
+        },
+        {
+          "id": "birak",
+          "metin": "Lazar'ı serbest bırakıp Đurađ'a iyi niyet gösterdin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -3 }, "hafiza": { "sirbistan": 8 } }
+        }
+      ]
+    },
+    {
+      "id": "b_edirne_musa",
+      "baslik": "Kosmidion'dan sonra",
+      "metin": "Kosmidion'da bozulan ordunu yeniden topladın; Süleyman Edirne'ye yürüyor. Önünde üç yol var: Edirne önünde bir kez daha meydan savaşına girmek, Yanbolu ve Çirmen ormanlarına çekilip vur-kaç savaşına dönmek ya da Tuna'ya, Mircea'nın yanına gitmek.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-EDIRNE1410", "KASTRITSIS", "TDV-FETRET", "KURE-MUSA", "WP-MUSA"],
+      "kaynakNotu": "WP-EDIRNE1410 ve Kastritsis'e (s. 152-153) göre Musa 11 Temmuz 1410'da Edirne önünde yenildi; WP'ye göre Tuna boyuna çekilip Mircea'yla buluştu, Kastritsis'e göre Stefan'ın yanına kaçtı. TDV ise Musa'nın 11 Temmuz'da kendisine ihanet eden Sırp kuvvetlerini yendiğini, sonra Edirne yakınında Süleyman'la savaşıp başarılı olamadığını yazar. Küre'deki Musa maddesi Yanbolu ve Çirmen ormanlarında çete savaşları yaptığını, WP-MUSA da 1410'a dek vur-kaç savaşını sürdürdüğünü belirtir.",
+      "celiski": true,
+      "kosul": { "tur": [32, 33], "sehzade": ["musa"], "hayatta": ["suleyman"], "yaka": "rumeli" },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "meydan",
+          "metin": "Edirne önünde savaşı kabul ettin.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "gazi": 4 } },
+          "zar": {
+            "olasilik": 0.65,
+            "metin": "Yine yenildin; Tuna boyuna çekildin.",
+            "etki": { "asker": -7, "mesruiyet": { "hanedan": -4 } },
+            "yoksaMetin": "Süleyman'ın ordusu çözüldü; Edirne kapıları önünde duruyorsun.",
+            "yoksa": { "mesruiyet": { "hanedan": 5 }, "rakip": { "suleyman": { "asker": -8 } } }
+          }
+        },
+        {
+          "id": "orman",
+          "metin": "Yanbolu ve Çirmen ormanlarına çekilip vur-kaç savaşına döndün.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "hanedan": -3, "gazi": 3, "halk": -2 }, "rakip": { "suleyman": { "asker": -3 } } }
+        },
+        {
+          "id": "eflak",
+          "metin": "Tuna'ya, Mircea'nın yanına çekilip yeni asker beklemeye başladın.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": 3, "mesruiyet": { "gazi": -3 }, "hafiza": { "eflak": 6 } }
+        }
+      ]
+    },
+    {
+      "id": "b_filibe_yagmasi",
+      "baslik": "Filibe'nin metropoliti",
+      "metin": "Filibe yeniden önünde. Süleyman'ın izniyle Đurađ'ın askerleri şehri bir kez yakmıştı; şimdi sıra sende. Askerlerin yağma istiyor, şehrin Rum metropoliti ise kapıda aman diliyor.",
+      "tema": "halk",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS"],
+      "kaynakNotu": "Kastritsis'e (s. 153) göre Edirne savaşından sonra Süleyman, Đurađ Branković'in Filibe'yi yakmasına izin verdi; Musa da sonra Filibe'ye dönüp şehri yağmaladı ve metropolitini öldürdü, Süleyman gelip onu yeniden çıkardı. Metropolitin aman dilemesi kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [32, 33], "sehzade": ["musa"], "hayatta": ["suleyman"], "sahipDegil": ["filibe"] },
+      "secenekler": [
+        {
+          "id": "yagma",
+          "metin": "Şehri askerlerine açtın; metropolit de kılıçtan geçirildi.",
+          "etiket": "tarihte_olan",
+          "etki": { "akce": 10, "mesruiyet": { "gazi": 3, "ulema": -5, "halk": -6 }, "hafiza": { "bizans": -8 }, "yikim": { "filibe": 2 } }
+        },
+        {
+          "id": "aman",
+          "metin": "Metropolite aman verdin, şehirden haraç aldın.",
+          "etiket": "alternatif",
+          "etki": { "akce": 6, "mesruiyet": { "halk": 3, "gazi": -3 } }
+        },
+        {
+          "id": "gec",
+          "metin": "Filibe'ye dokunmadan Sofya'ya yöneldin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -2, "halk": 2 } }
+        }
+      ]
+    },
+    {
+      "id": "b_yenisehir_ovasi",
+      "baslik": "Bursa'ya son hamle",
+      "metin": "Süleyman Bursa'yı elinde tutuyor ama ordusu Anadolu'nun dört bir yanına dağılmış. Lalan Bayezid Paşa fırsat diyor: Yenişehir'den inip Bursa'yı yeniden almak. Yalnız ağabeyinin yanındaki Ali Paşa'nın hilesiz savaştığı görülmemiş.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS", "TDV-FETRET", "ELAM2011"],
+      "kaynakNotu": "Kastritsis (s. 121-123) ve TDV'ye göre Mehmed'in Bursa'ya saldırısı Yenişehir yakınında (Çakırpınarı) yenilgiyle bitti ve Mehmed Amasya'ya döndü. Ahvâl ve Neşrî bunu Ali Paşa'nın sahte mektubuna bağlar (ELAM2011 s. 19); Kastritsis bu anlatıyı taraflı sayar. Bayezid Paşa'nın öğüdü kurgudur.",
+      "celiski": true,
+      "kosul": { "tur": [10, 18], "sehzade": ["mehmed"], "sahipDegil": ["bursa"], "hayatta": ["suleyman"], "aktorKimde": { "candarli_ali": "suleyman" } },
+      "secenekler": [
+        {
+          "id": "saldir",
+          "metin": "Yenişehir'den inip Bursa'ya yürüdün.",
+          "etiket": "tarihte_olan",
+          "kosul": { "enAz": { "asker": 12 } },
+          "etki": { "asker": -6, "mesruiyet": { "gazi": 4 } },
+          "zar": {
+            "olasilik": 0.7,
+            "metin": "Bir hafta süren çarpışmadan sonra beylerinin arasına güvensizlik düştü; Amasya'ya döndün.",
+            "etki": { "asker": -4, "mesruiyet": { "hanedan": -4 } },
+            "yoksaMetin": "Süleyman'ın saflarında çözülme başladı; Bursa kapılarına kadar dayandın.",
+            "yoksa": { "mesruiyet": { "hanedan": 5 }, "huzursuzluk": { "bursa": 2 } }
+          }
+        },
+        {
+          "id": "bekle",
+          "metin": "Saldırıyı erteledin; Rum'da asker toplamayı sürdürdün.",
+          "etiket": "alternatif",
+          "etki": { "asker": 3, "mesruiyet": { "gazi": -3 }, "sadakat": { "bayezid_pasa": -4 } }
+        },
+        {
+          "id": "yagma",
+          "metin": "Bursa ovasını yağmalatıp geri döndün.",
+          "etiket": "alternatif",
+          "etki": { "akce": 8, "mesruiyet": { "halk": -5, "gazi": 2 }, "hafiza": { "bursa_tuccarlari": -10 } }
+        }
+      ]
+    },
+    {
+      "id": "b_rum_kaleleri",
+      "baslik": "Rum'un kaleleri",
+      "metin": "Süleyman'ın ordusu Ankara'dan doğuya bakıyor. Sen ovada savaşı kabul etmek yerine Rum'un dağ kalelerine çekilebilirsin: yiyeceği bol, yolları dar. Ama kaleye kapanan şehzadeyi Türkmen beyleri pek ciddiye almaz.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS", "WP-INTERREGNUM", "TDV-FETRET"],
+      "kaynakNotu": "Kastritsis'e (s. 112-118) göre Mehmed Ankara'yı savunmayı seçti ama müttefikleri geç kalınca Rum'a çekildi; Ahvâl, Mehmed'in Rum'daki tahkimli yerlerinin Süleyman'a dayandığını anlatır. WP-INTERREGNUM'a göre 1405-1410 arası iki taraf arasında bir denge sürdü. Sahnenin ayrıntısı kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [10, 24], "sehzade": ["mehmed"], "hayatta": ["suleyman"], "sahip": ["amasya"] },
+      "secenekler": [
+        {
+          "id": "kale",
+          "metin": "Rum'un kalelerine çekilip erzak yığdın.",
+          "etiket": "tarihte_olan",
+          "etki": { "akce": -5, "kale": { "amasya": 1 }, "mesruiyet": { "gazi": -3, "halk": 2 } }
+        },
+        {
+          "id": "meydan",
+          "metin": "Ovada Süleyman'ı bekledin.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "asker": 12 } },
+          "etki": { "mesruiyet": { "gazi": 5 } },
+          "zar": {
+            "olasilik": 0.6,
+            "metin": "Süleyman'ın kalabalık ordusu seni ezdi.",
+            "etki": { "asker": -8, "mesruiyet": { "hanedan": -4 } },
+            "yoksaMetin": "Süleyman savaşı kabul etmedi, geri çekildi.",
+            "yoksa": { "mesruiyet": { "hanedan": 4 } }
+          }
+        },
+        {
+          "id": "akin",
+          "metin": "Süleyman'ın ikmal yollarına Türkmen atlılarını saldın.",
+          "etiket": "alternatif",
+          "etki": { "asker": -3, "mesruiyet": { "gazi": 3, "halk": -2 }, "rakip": { "suleyman": { "asker": -4 } } }
+        }
+      ]
+    },
+    {
+      "id": "b_karaman_ittifaki",
+      "baslik": "Karamanoğlu'ndan ahit",
+      "metin": "Süleyman'ın askerleri Aksaray'a kadar Karaman topraklarını çiğnedi. Karamanoğlu Mehmed Bey, dünkü düşmanlığı unutup sana ahit teklif ediyor. Karaman'la el sıkışmak Süleyman'ı iki ateş arasına alır; ama Karaman'ın Osmanoğlu'na dostluğu hiç uzun sürmedi.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS", "ELAM2011", "TDV-CANDARLI-ALI"],
+      "kaynakNotu": "Kastritsis'e (s. 120-121) göre Süleyman'ın Karaman'a karşı seferinde kuvvetleri Aksaray'a kadar ilerledi ve Karaman ardından Mehmed'le ittifak kurdu; Elam (s. 18) Neşrî'deki Karaman-Mehmed ittifakını aktarır. TDV'deki Çandarlı Ali Paşa maddesi de Karamanoğlu'nun Mehmed'le birleştiğini yazar. Teklifin sözleri kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [14, 26], "sehzade": ["mehmed"], "hayatta": ["suleyman"], "aktorHayatta": ["karaman"], "ittifakYok": ["karaman"] },
+      "secenekler": [
+        {
+          "id": "ahit",
+          "metin": "Karamanoğlu'yla ahitleştin.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "hanedan": -2 }, "hafiza": { "karaman": 15 }, "ittifak": ["karaman"] }
+        },
+        {
+          "id": "sart",
+          "metin": "Ahdi kabul ettin ama Ankara'ya göz dikmemesini şart koştun.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 2 }, "hafiza": { "karaman": 6 }, "ittifak": ["karaman"] }
+        },
+        {
+          "id": "red",
+          "metin": "Karaman'a güvenmediğini söyleyip teklifi geri çevirdin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 3 }, "hafiza": { "karaman": -10 } }
+        }
+      ]
+    },
+    {
+      "id": "b_cuneyd_sikkesi",
+      "baslik": "İzmir'den gelen sikke",
+      "metin": "İzmir'in Cüneyd'i yine yön değiştirdi: Süleyman'ın affını unutup sana bağlılık bildiriyor, sikkesine de senin adını kazdırmış. Karşılığında Süleyman'ın donanmasına karşı arka istiyor. Cüneyd'in yemini, rüzgârlı bir günde yakılmış mum gibidir.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-JUNAYD", "TDV-CUNEYD", "KASTRITSIS"],
+      "kaynakNotu": "WP-JUNAYD'e (Zachariadou ve Kastritsis'e dayanarak) göre Eylül 1407 tarihli Venedik raporları Süleyman'ın Ayasuluk, Balat ve İzmir'e karşı donanma hazırladığını, dolayısıyla Cüneyd ile Menteşe'nin o sırada Mehmed'e tâbi olduğunu düşündürür; Cüneyd'in 812 (1409-1410) tarihli sikkesi Mehmed'i metbu olarak anar. Sahnenin ayrıntısı kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [20, 29], "sehzade": ["mehmed"], "hayatta": ["suleyman"], "aktorHayatta": ["aydin"] },
+      "secenekler": [
+        {
+          "id": "kabul",
+          "metin": "Cüneyd'in bağlılığını kabul ettin.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "hanedan": 3 }, "hafiza": { "aydin": 12 }, "ittifak": ["aydin"] }
+        },
+        {
+          "id": "rehine",
+          "metin": "Bağlılığını kabul ettin ama yanına rehine göndermesini şart koştun.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 4 }, "hafiza": { "aydin": 4 } }
+        },
+        {
+          "id": "red",
+          "metin": "Dönekle iş tutmadın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "ulema": 2, "hanedan": 1 }, "hafiza": { "aydin": -10 } }
+        }
+      ]
+    },
+    {
+      "id": "b_musayi_salmak",
+      "baslik": "Musa'yı salıvermek",
+      "metin": "Süleyman'la yıllardır ne o seni yenebildi ne sen onu. Yanındaki kardeşin Musa'yı Rumeli'ye salarsan Süleyman evini korumak için Anadolu'yu bırakmak zorunda kalır. Ama Musa bir kez Rumeli'de kök salarsa, bir gün onun da tahta göz dikmeyeceğini kim söyleyebilir?",
+      "tema": "tarih",
+      "etiket": "tarihte_olan",
+      "kaynak": ["TDV-FETRET", "KASTRITSIS", "WP-MUSA", "ELAM2011"],
+      "kaynakNotu": "TDV'ye göre Mehmed, Musa'yı kendisine tâbi kalması şartıyla 1409'da Rumeli'ye göndermeye karar verdi; Kastritsis (s. 130) Mehmed'in Musa'yı bir oyalama hamlesi olarak saldığını ve kardeşlerin anlaşmayı yeminle bağladığını yazar. WP-MUSA buluşmayı 1406'da Kırşehir'e koyar. Elam'a göre geçiş Bizans, Sırbistan, Eflak, Karaman ve Kastamonu'nun içinde olduğu daha geniş bir ittifakın işiydi; Osmanlı kronikleri ise yalnız Mehmed, İsfendiyar ve Mircea'yı anar.",
+      "celiski": true,
+      "kosul": { "tur": [26, 28], "sehzade": ["mehmed"], "hayatta": ["suleyman", "musa"] },
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "sal",
+          "metin": "Musa'yı yeminle bağlayıp Rumeli'ye saldın.",
+          "etiket": "tarihte_olan",
+          "etki": {
+            "akce": -6,
+            "asker": -3,
+            "mesruiyet": { "hanedan": 2 },
+            "kin": { "musa": -10 },
+            "rakip": { "musa": { "asker": 4 } },
+            "bayrak": { "b_musaSalindi": true },
+            "kart": { "id": "b_isfendiyar_araciligi", "tur": 1 }
+          }
+        },
+        {
+          "id": "tut",
+          "metin": "Musa'yı yanında tuttun; Süleyman'la kendi başına uğraşacaksın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 2 }, "kin": { "musa": 12 } }
+        },
+        {
+          "id": "sartsiz",
+          "metin": "Musa'yı şartsız saldın; kardeşliğin yemine ihtiyacı olmadığını söyledin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": { "halk": 3, "ulema": 2 },
+            "kin": { "musa": -15 },
+            "rakip": { "musa": { "asker": 4 } },
+            "bayrak": { "b_musaSalindi": true },
+            "kart": { "id": "b_isfendiyar_araciligi", "tur": 1 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "b_isfendiyar_araciligi",
+      "baslik": "İsfendiyar'a mektup",
+      "metin": "Musa Kastamonu'da ama İsfendiyar onu Rumeli'ye geçirmek için gemi vermekte ağır davranıyor; Süleyman'dan çekiniyor. Eflak voyvodası Mircea'nın adamları da Sinop'a gelmek üzere. İsfendiyar'ı ikna etmek için elini kesene atman gerekebilir.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["ELAM2011", "TDV-FETRET", "KASTRITSIS"],
+      "kaynakNotu": "Osmanlı kroniklerine göre Musa'nın Rumeli'ye geçişi Mehmed'in İsfendiyar ve Mircea ile ittifakının işiydi (ELAM2011; TDV-FETRET). Neşrî'ye göre İsfendiyar önce yardım edemeyeceğini söyledi, sonra Mircea'nın elçisi gelince Musa'yı Sinop'tan gönderdi (ELAM2011 s. 22-23). Bizans ve Latin kaynakları ise daha geniş bir ortak operasyondan söz eder. Mehmed'in mektubu kurgudur.",
+      "celiski": true,
+      "kosul": { "tur": [27, 30], "sehzade": ["mehmed"], "bayrak": { "b_musaSalindi": true }, "hayatta": ["musa"], "aktorHayatta": ["candar"] },
+      "secenekler": [
+        {
+          "id": "hediye",
+          "metin": "İsfendiyar'a hediyeler ve dostluk sözüyle mektup yazdın.",
+          "etiket": "tarihte_olan",
+          "kosul": { "enAz": { "akce": 8 } },
+          "etki": { "akce": -8, "hafiza": { "candar": 12 }, "rakip": { "musa": { "asker": 3 } } }
+        },
+        {
+          "id": "tehdit",
+          "metin": "İsfendiyar'a, Musa'yı geçirmezse Kastamonu'nun yolunu bildiğini yazdın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": 2 }, "hafiza": { "candar": -10 } }
+        },
+        {
+          "id": "birak",
+          "metin": "İşi Musa'ya ve Mircea'ya bıraktın.",
+          "etiket": "alternatif",
+          "etki": { "kin": { "musa": 5 } }
+        }
+      ]
+    },
+    {
+      "id": "b_ankara_bursa_geri",
+      "baslik": "Süleyman gitti",
+      "metin": "Süleyman, Musa'nın Rumeli'de çıkardığı yangını söndürmek için Anadolu'dan ayrıldı; geride bıraktığı beyler yalnız. Ankara da Bursa da kapını çalmanı bekliyor. Önce hangisine yürüyeceğin, beylerin ve halkın gözünde kim olduğunu belirleyecek.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["TDV-FETRET", "KURE-SULEYMAN", "KASTRITSIS"],
+      "kaynakNotu": "TDV'ye göre Süleyman Rumeli'ye dönünce Mehmed Ankara, Bursa ve çevresini geri aldı (1409); Küre'deki Süleyman maddesi de Mehmed'in Ankara ve Bursa'yı aldığını yazar. Kastritsis ise Mehmed'in Bursa'yı ancak Süleyman Haziran 1410'da Anadolu'dan ayrıldıktan sonra aldığını belirtir. Hangi şehrin önce alındığı bu çalışmada doğrulanmadı.",
+      "celiski": true,
+      "kosul": { "tur": [29, 33], "sehzade": ["mehmed"], "hayatta": ["suleyman", "musa"], "sahipDegil": ["bursa"] },
+      "secenekler": [
+        {
+          "id": "bursa",
+          "metin": "Bursa'yı önceledin; ata tahtına oturmak için hazırlandın.",
+          "etiket": "tarihte_olan",
+          "etki": { "akce": -4, "mesruiyet": { "hanedan": 5 }, "hafiza": { "bursa_tuccarlari": 8 } }
+        },
+        {
+          "id": "ankara",
+          "metin": "Önce Ankara'yı sağlama aldın; arkanı kollamak her şeyden önemli.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": 3, "mesruiyet": { "gazi": 3 }, "hafiza": { "karaman": -4 } }
+        },
+        {
+          "id": "pazarlik",
+          "metin": "Süleyman'ın Anadolu'daki beyleriyle pazarlığa oturdun.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 6 } },
+          "etki": { "akce": -6, "mesruiyet": { "halk": 3, "gazi": -2 }, "tertip": 15 }
+        }
+      ]
+    },
+    {
+      "id": "b_813_sikkesi",
+      "baslik": "813 tarihli sikke",
+      "metin": "Bursa yeniden elinde. Darphane yeni sikkenin kalıbını soruyor: adının yanına hangi unvanı kazıyalım? 'Sultan' demek Süleyman'a da Musa'ya da meydan okumak; Musa'nın sana ettiği yemin ise onu sana tâbi kılıyordu.",
+      "tema": "saray",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KURE-SULEYMAN", "TDV-MEHMED1"],
+      "kaynakNotu": "Küre'deki Süleyman maddesine göre Mehmed, Ankara ve Bursa'yı aldıktan sonra tahta çıktığını göstermek için 813 (1410-1411) tarihli para bastırdı. tarih_verisi'ndeki kayda göre Fetret boyunca kendini sultan unvanıyla anan sikkeyi yalnız Mehmed bastırdı (TDV-MEHMED1); 813 tarihli sikkedeki unvan bu çalışmada ayrıca doğrulanmadı. Darphane sahnesi kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [30, 33], "sehzade": ["mehmed"], "sahip": ["bursa"], "hayatta": ["suleyman"] },
+      "secenekler": [
+        {
+          "id": "kestir",
+          "metin": "Bursa'yı aldığını duyurmak için adına sikke kestirdin.",
+          "etiket": "tarihte_olan",
+          "etki": { "akce": -3, "mesruiyet": { "hanedan": 4, "ulema": 2 }, "kin": { "suleyman": 6 } }
+        },
+        {
+          "id": "sultan",
+          "metin": "Sikkeye iri harflerle 'sultan' unvanını kazdırdın ve hutbede de okuttun.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 7 }, "kin": { "suleyman": 10, "musa": 8 } }
+        },
+        {
+          "id": "ertele",
+          "metin": "Sikke işini savaş bitene dek erteledin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": -2 }, "kin": { "musa": -4 } }
+        }
+      ]
+    },
+    {
+      "id": "b_venedik_nabzi",
+      "baslik": "Venedik'ten gizli nabız",
+      "metin": "Bir Venedik tüccarı Amasya'ya gelip lafı dolandırarak soruyor: Süleyman'a karşı Venedik'le iş birliğine ne dersin? Senin donanman yok, onların var. Ama Venedik'e söz vermek, Süleyman'ın da duyması demek.",
+      "tema": "diplomasi",
+      "etiket": "alternatif",
+      "kaynak": ["KASTRITSIS"],
+      "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Kastritsis'e (s. 128-129) göre Venedik Mart 1409'da Süleyman'a karşı Mehmed'le iş birliğini tartışıyordu; bir Venedikli adamın Mehmed'e gittiği bu çalışmada doğrulanmadı.",
+      "celiski": false,
+      "kosul": { "tur": [26, 28], "sehzade": ["mehmed"], "hayatta": ["suleyman"], "aktorHayatta": ["venedik"] },
+      "secenekler": [
+        {
+          "id": "soz",
+          "metin": "Venedik'e, Süleyman yenilirse ticaret ayrıcalığı vereceğini söyledin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -3 }, "hafiza": { "venedik": 12 } },
+          "zar": {
+            "olasilik": 0.3,
+            "metin": "Verdiğin söz Edirne'ye ulaştı.",
+            "etki": { "kin": { "suleyman": 8 } }
+          }
+        },
+        {
+          "id": "red",
+          "metin": "Frenk'le iş tutmayacağını söyledin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": 3 }, "hafiza": { "venedik": -6 } }
+        },
+        {
+          "id": "oyala",
+          "metin": "Tüccarı ağırladın, cevap vermedin.",
+          "etiket": "alternatif",
+          "etki": { "hafiza": { "venedik": 2 } }
+        }
+      ]
+    },
+    {
+      "id": "b_suleymanin_ardi",
+      "baslik": "Kıyıda bekleyen ağabey",
+      "metin": "Süleyman, Rumeli'ye geçmek için Asya kıyısında gemi bekliyor; ordusu dağınık, gözü karşı yakada. Arkasından vurursan Anadolu'daki son dayanaklarını da yitirir. Ama onu burada zayıflatmak, Musa'nın işini kolaylaştırmak demek.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS"],
+      "kaynakNotu": "Kastritsis'in (s. 146) aktardığı 30 Mayıs 1410 tarihli bir Raguza raporuna göre Süleyman kıyıya gelip geçiş istedi, geri çevrildi ve Mehmed'in çıkardığı sorunlar yüzünden geri çekildi. Saldırının ayrıntısı kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [31, 32], "sehzade": ["mehmed"], "hayatta": ["suleyman", "musa"] },
+      "secenekler": [
+        {
+          "id": "vur",
+          "metin": "Süleyman'ın artçılarına Türkmen atlılarını saldın.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": -3, "mesruiyet": { "gazi": 4 }, "rakip": { "suleyman": { "asker": -5 } } }
+        },
+        {
+          "id": "gecsin",
+          "metin": "Bıraktın geçsin; iki ağabey birbirini yıpratsın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": -2, "halk": 2 } }
+        },
+        {
+          "id": "mektup",
+          "metin": "Süleyman'a mektup yazıp Anadolu'yu sana bırakırsa yol vereceğini söyledin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 3 }, "kin": { "suleyman": -5 } },
+          "zar": {
+            "olasilik": 0.3,
+            "metin": "Süleyman mektubu yırttı.",
+            "etki": { "kin": { "suleyman": 8 } }
+          }
+        }
+      ]
+    },
+    {
+      "id": "b_mevlid_bursa",
+      "baslik": "Ulucami'de bir mevlid",
+      "metin": "Bursa Ulucami'nin imamı Süleyman Çelebi, Peygamber'in doğumunu anlatan uzun bir manzume bitirdi; adını Vesîletü'n-necât koymuş. Cemaat ezberliyor, bazı vaizler ise yadırgıyor. Bursa senin elindeyken herkes senin ne diyeceğini merak ediyor.",
+      "tema": "din",
+      "etiket": "tarihte_olan",
+      "kaynak": ["TDV-MEVLID", "KURE-SULEYMAN"],
+      "kaynakNotu": "TDV Mevlid maddesine göre Süleyman Çelebi Vesîletü'n-necât'ı 812/1409'da Bursa'da tamamladı; tarih eserin bir beytinde geçer. Bursa Ulucami imamlığına Emîr Buhârî'nin tavsiyesiyle getirildiği aktarılır; eserin bir vaizle tartışma üzerine yazıldığı yaygın bir rivayettir. Küre'deki Emîr Süleyman maddesi Mevlid'in bu dönemde yazıldığını anar. Sarayın müdahalesine dair kayıt bulunmadı; öbür seçenekler kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [26, 29], "sahip": ["bursa"] },
+      "secenekler": [
+        {
+          "id": "karisma",
+          "metin": "İmamın işine karışmadın; manzume kendi yolunu buldu.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "halk": 2 } }
+        },
+        {
+          "id": "himaye",
+          "metin": "Manzumeyi saray adına okutup imama ihsan verdin.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 6 } },
+          "etki": { "akce": -6, "mesruiyet": { "ulema": 3, "halk": 5, "hanedan": 2 } }
+        },
+        {
+          "id": "vaiz",
+          "metin": "İtiraz eden vaizlere kulak verip manzumenin camide okunmasını kısıtladın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "ulema": 3, "halk": -6 } }
+        }
+      ]
+    },
+    {
+      "id": "b_sivrihisar",
+      "baslik": "Sivrihisar'da Karaman bayrağı",
+      "metin": "Karamanoğlu, senin gözün başka yerdeyken Sivrihisar'ı ve çevresindeki köyleri ele geçirdi. Sultanönü'nün beyleri ne yapacaklarını soruyor. Karaman'a yürümek bütün sefer düzenini bozar; susmak ise bütün beyliklere 'kapı açık' demek.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KURE-SULEYMAN"],
+      "kaynakNotu": "Küre'deki Süleyman maddesine göre Süleyman Evrenos'u Karaman'a gönderdiği ve Musa Rumeli'ye geçtiği sırada Karamanoğulları Sivrihisar başta olmak üzere Süleyman'a ait yerleri almaya başladı; Süleyman Rumeli'ye dönmek zorunda kaldı. Sahnenin ayrıntısı kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [27, 33], "sahip": ["eskisehir"], "aktorHayatta": ["karaman"] },
+      "secenekler": [
+        {
+          "id": "birak",
+          "metin": "Başka derdin daha büyük dedin; Sivrihisar'ı şimdilik Karaman'a bıraktın.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "hanedan": -4, "gazi": -3 }, "huzursuzluk": { "eskisehir": 2 }, "hafiza": { "karaman": 4 } }
+        },
+        {
+          "id": "yuru",
+          "metin": "Karaman'a yürüyüp Sivrihisar'ı geri aldın.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "asker": 10 } },
+          "etki": { "asker": -5, "bezginlik": 1, "mesruiyet": { "gazi": 5, "hanedan": 3 }, "hafiza": { "karaman": -15 } }
+        },
+        {
+          "id": "elci",
+          "metin": "Karamanoğlu'na elçi gönderip Sivrihisar'ın bedelini istedin.",
+          "etiket": "alternatif",
+          "etki": { "hafiza": { "karaman": -3 } },
+          "zar": {
+            "olasilik": 0.4,
+            "metin": "Karamanoğlu birkaç kese akçe gönderip şehri elinde tuttu.",
+            "etki": { "akce": 6 },
+            "yoksaMetin": "Elçin eli boş döndü.",
+            "yoksa": { "mesruiyet": { "hanedan": -2 } }
+          }
+        }
+      ]
+    },
+    {
+      "id": "b_turklerin_imparatoru",
+      "baslik": "Türklerin imparatoru",
+      "metin": "Venedik kâtipleri mektuplarında seni artık 'Türklerin imparatoru' diye anıyor. Divandakiler bu unvanı sikkene ve hutbene de taşımanı istiyor. Ama kardeşlerin hâlâ hayattayken böyle bir unvan, başına yeni dertler açabilir.",
+      "tema": "saray",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS", "KURE-SULEYMAN", "WP-SULEYMAN"],
+      "kaynakNotu": "Kastritsis'e (s. 126) göre Venedik kayıtları 1406'dan itibaren Süleyman'dan 'Türklerin imparatoru' diye söz eder; Küre'deki Süleyman maddesi de Venediklilerin onu 1406'da 'Türklerin sultanı' diye andığını yazar. Süleyman'ın sikkelerinde 'Emîr Süleyman b. Bayezid' yazar (WP-SULEYMAN). Divan sahnesi kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [14, 25], "sahip": ["edirne", "bursa"], "aktorHayatta": ["venedik"] },
+      "secenekler": [
+        {
+          "id": "emir",
+          "metin": "Sikkende 'emir' unvanıyla yetindin.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "ulema": 2, "hanedan": 1 }, "hafiza": { "venedik": 4 } }
+        },
+        {
+          "id": "sultan",
+          "metin": "Sikkeye ve hutbeye 'sultan' unvanını yazdırdın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 6 }, "kin": { "mehmed": 8, "musa": 8 } }
+        },
+        {
+          "id": "kayser",
+          "metin": "Frenklerin verdiği unvanı kendi divanında da kullandırdın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "ulema": -5, "hanedan": 2 }, "hafiza": { "venedik": 8, "rumeli_tuccarlari": 6 } }
+        }
+      ]
+    },
+    {
+      "id": "b_dobruca_akincilari",
+      "baslik": "Mircea'nın şikâyeti",
+      "metin": "Eflak voyvodası Mircea'dan elçi geldi: Dobruca'daki akıncıların Tuna'yı geçip köylerini yağmaladığını söylüyor. Akıncılar ise barış yüzünden başka geçim yolları kalmadığını. Mircea'yı kızdırmak, ona Tuna'nın güneyine karışma bahanesi vermek demek.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["KASTRITSIS", "WP-MIRCEA"],
+      "kaynakNotu": "Kastritsis'e (s. 139) göre Süleyman'ın Hristiyanlarla barışı yüzünden boşta kalan Dobruca akıncıları Mircea'nın topraklarını vuruyordu; Mircea bu yüzden Musa'yı destekledi. WP-MIRCEA'ya göre Mircea 1404'te Dobruca'ya yeniden hâkim oldu. Elçi sahnesi kurgudur; akınların sürdüğü belgelidir.",
+      "celiski": false,
+      "kosul": { "tur": [14, 29], "sahipHerhangi": ["silistre", "nigbolu"], "aktorHayatta": ["eflak"] },
+      "secenekler": [
+        {
+          "id": "oyala",
+          "metin": "Elçiyi tatlı sözle gönderdin; akıncılara karışmadın.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "gazi": 2 }, "hafiza": { "eflak": -10 } }
+        },
+        {
+          "id": "durdur",
+          "metin": "Akıncı beylerine Tuna'yı geçmeyi yasakladın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -5 }, "hafiza": { "eflak": 10 }, "sadakat": { "mihaloglu_mehmed": -6 } }
+        },
+        {
+          "id": "tazmin",
+          "metin": "Mircea'ya tazminat ödeyip akıncıları Sırp sınırına yönelttin.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 8 } },
+          "etki": { "akce": -8, "hafiza": { "eflak": 8, "sirbistan": -8 } }
+        }
+      ]
+    },
+    {
+      "id": "b_vuk_ricasi",
+      "baslik": "Vuk'un ricası",
+      "metin": "Sırp prensi Vuk Lazarević kapına geldi: ağabeyi Stefan ona toprak vermiyormuş. Sana şimdiden tâbi olmaya razı; karşılığında asker istiyor. Stefan ise Macar kralı Sigismund'un vasalı, Belgrad'da oturuyor.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-STEFAN-LAZAREVIC", "WP-VUK"],
+      "kaynakNotu": "WP'deki Stefan Lazarević maddesine göre Vuk 1408 sonunda toprak isteğini Stefan geri çevirince Süleyman'a gidip onun metbuluğunu peşinen kabul etti; 1409 başında Osmanlı askeriyle Stefan'ın topraklarına girdi ve 1409 yazında Batı Morava'nın güneyindeki toprakları Osmanlı vasalı olarak aldı. Stefan 1403-1404'ten beri Sigismund'un vasalıydı.",
+      "celiski": false,
+      "kosul": { "tur": [22, 27], "sahipHerhangi": ["uskup", "sofya"], "aktorHayatta": ["sirbistan"] },
+      "secenekler": [
+        {
+          "id": "asker",
+          "metin": "Vuk'a asker verdin; Sırp topraklarının bir parçası sana tâbi olarak ona kaldı.",
+          "etiket": "tarihte_olan",
+          "etki": { "asker": -4, "mesruiyet": { "gazi": 4 }, "hafiza": { "sirbistan": -15 } }
+        },
+        {
+          "id": "arabulucu",
+          "metin": "İki kardeşin arasını bulmak için elçi gönderdin.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "hanedan": 2 }, "hafiza": { "sirbistan": 8 } }
+        },
+        {
+          "id": "red",
+          "metin": "Vuk'u geri çevirdin; Stefan'la ahde dokunmadın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": -2 }, "hafiza": { "sirbistan": 6 } }
+        }
+      ]
+    },
+    {
+      "id": "b_kadi_harci",
+      "baslik": "Kadıların harcı",
+      "metin": "Kadılar aldıkları ücretle geçinemiyor; bazıları davacıdan gizlice para alıyor. Vezirin Ali Paşa çözüm öneriyor: her hüccet ve sicil için belli bir harç konsun, herkes ne ödeyeceğini bilsin. Ulema bölük bölük: kimine göre düzen, kimine göre rüşvete berat.",
+      "tema": "ekonomi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["TDV-CANDARLI-ALI"],
+      "kaynakNotu": "TDV'deki Çandarlı Ali Paşa maddesine göre kadılar için bir harç tarifesi onun vezirliği döneminde yerleşti. Tarifenin tam tarihi bu çalışmada doğrulanmadı; oyunda Fetret yıllarına yerleştirildi. Sahnenin ayrıntısı kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [10, 17], "aktorBende": ["candarli_ali"] },
+      "secenekler": [
+        {
+          "id": "harc",
+          "metin": "Harç tarifesini onayladın.",
+          "etiket": "tarihte_olan",
+          "etki": { "akce": 4, "mesruiyet": { "ulema": 3, "halk": -2 }, "sadakat": { "candarli_ali": 6 } }
+        },
+        {
+          "id": "maas",
+          "metin": "Kadıların ücretini hazineden artırdın.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 8 } },
+          "etki": { "akce": -8, "mesruiyet": { "ulema": 5, "halk": 2 } }
+        },
+        {
+          "id": "sus",
+          "metin": "Konuyu kapattın; kadıları kendi vicdanlarına bıraktın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "halk": -3, "ulema": -1 }, "sadakat": { "candarli_ali": -4 } }
+        }
+      ]
+    },
+    {
+      "id": "b_ali_pasa_haberi",
+      "baslik": "Rakibin veziri öldü",
+      "metin": "Ankara'dan haber geldi: Süleyman'ın veziri Çandarlı Ali Paşa ölmüş. Süleyman'ın divanı onunla ayakta duruyordu. Bu boşluk senin için bir kapı olabilir; ama ölünün ardından fırsatçılık ulemanın gözünden kaçmaz.",
+      "tema": "saray",
+      "etiket": "alternatif",
+      "kaynak": ["TDV-CANDARLI-ALI", "WP-SULEYMAN"],
+      "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Ali Paşa'nın 18 Aralık 1406'da Ankara Kalesi'nde öldüğü TDV'de (Aktepe) geçer; ölümünden sonra Süleyman'ın taraftar kaybettiği aktarılır (WP-SULEYMAN). Rakip şehzadenin tepkisi kurgudur.",
+      "celiski": false,
+      "kosul": { "tur": [18, 20], "sehzade": ["mehmed", "musa", "isa"], "hayatta": ["suleyman"], "aktorOlu": ["candarli_ali"] },
+      "secenekler": [
+        {
+          "id": "mektup",
+          "metin": "Süleyman'ın beylerine gizli mektuplar gönderdin.",
+          "etiket": "alternatif",
+          "etki": { "tertip": 20, "mesruiyet": { "ulema": -3 } }
+        },
+        {
+          "id": "taziye",
+          "metin": "Süleyman'a bir taziye mektubu yazdın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "ulema": 3 }, "kin": { "suleyman": -6 } }
+        },
+        {
+          "id": "ibrahim",
+          "metin": "Ali Paşa'nın kardeşi İbrahim'e yanında bir makam teklif ettin.",
+          "etiket": "alternatif",
+          "kosul": { "aktorHayatta": ["candarli_ibrahim"] },
+          "etki": { "hafiza": { "candarli_ibrahim": 12 }, "kin": { "suleyman": 4 } }
+        }
+      ]
+    },
+    {
+      "id": "b_sigismund_golgesi",
+      "baslik": "Belgrad'da yeni efendi",
+      "metin": "Sırp despotu Stefan, Macar kralı Sigismund'a bağlandı; karşılığında Belgrad'ı ve Maçva'yı aldı, şimdi Belgrad'ı başkent yapıyor. Kâğıt üzerinde sana da haraç ve asker borçlu. İki efendisi olan bir vasal, hangisi güçlüyse ona döner.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": ["WP-STEFAN-LAZAREVIC", "WP-GALLIPOLI", "KASTRITSIS"],
+      "kaynakNotu": "WP'deki Stefan Lazarević maddesine göre Stefan 1403 sonu ya da 1404 başında Sigismund'un vasalı olup Belgrad'ı, Maçva'yı ve Güvercinlik'i aldı ve 1405 başında Belgrad'ı başkent yaptı. 1403 antlaşmasına göre Stefan, Bayezid dönemindeki haraç ve asker yükümlülüklerini sürdürecekti (WP-GALLIPOLI). Zachariadou'ya göre Süleyman Anadolu'dayken Hristiyan güçlerle barışı korudu (Kastritsis s. 124); bu tutum ilk seçenekte yansıtıldı.",
+      "celiski": false,
+      "kosul": { "tur": [10, 14], "sahipHerhangi": ["uskup", "sofya"], "aktorHayatta": ["sirbistan"] },
+      "secenekler": [
+        {
+          "id": "yetin",
+          "metin": "1403 ahdine göre haracını ve askerini istemekle yetindin.",
+          "etiket": "tarihte_olan",
+          "etki": { "mesruiyet": { "gazi": -3 }, "hafiza": { "sirbistan": 6 } }
+        },
+        {
+          "id": "tehdit",
+          "metin": "Stefan'a Belgrad'ın sahibinin Macar değil sen olduğunu bildirip haracını iki katına çıkardın.",
+          "etiket": "alternatif",
+          "etki": { "akce": 8, "mesruiyet": { "gazi": 3 }, "hafiza": { "sirbistan": -12 } }
+        },
+        {
+          "id": "vuk",
+          "metin": "Stefan'ın kardeşi Vuk'la gizli yazışmaya başladın.",
+          "etiket": "alternatif",
+          "etki": { "tertip": 15, "hafiza": { "sirbistan": -6 } }
+        }
+      ]
+    },
+    {
+      "id": "b_manuel_tarafsiz",
+      "baslik": "İmparatorun sessizliği",
+      "metin": "İstanbul'daki İmparator Manuel, 1403'ten beri Osmanoğullarının kavgasına karışmıyor, kapısını hepinize aralık tutuyor. Onu kendi safına çekmek için bir elçi gönderebilirsin. Ama İmparator'un dostluğu, gazilerin gözünde senin ağır bir borcun olur.",
+      "tema": "diplomasi",
+      "etiket": "alternatif",
+      "kaynak": ["ELAM2011", "KASTRITSIS"],
+      "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Elam'a (s. 31) göre Manuel 1403'ten sonra Osmanlı kardeş kavgasına karışmama siyaseti izledi; Kastritsis'e göre ise sonradan Manuel ve Mircea iki rakip şehzadenin hamileri olarak birbiriyle yarıştı (s. 149-154).",
+      "celiski": false,
+      "kosul": { "tur": [14, 29], "aktorHayatta": ["bizans"], "ittifakYok": ["bizans"] },
+      "secenekler": [
+        {
+          "id": "elci",
+          "metin": "İmparator'a hediyeli bir elçi gönderdin.",
+          "etiket": "alternatif",
+          "kosul": { "enAz": { "akce": 8 } },
+          "etki": { "akce": -8, "mesruiyet": { "gazi": -3 }, "hafiza": { "bizans": 12 } }
+        },
+        {
+          "id": "tehdit",
+          "metin": "İmparator'a, tarafsızlığının da bir bedeli olacağını hatırlattın.",
+          "etiket": "alternatif",
+          "etki": { "mesruiyet": { "gazi": 3 }, "hafiza": { "bizans": -10 } }
+        },
+        {
+          "id": "bekle",
+          "metin": "İmparator'u kendi hâline bıraktın.",
+          "etiket": "alternatif",
+          "etki": {}
+        }
+      ]
+    }
+  ]
+}

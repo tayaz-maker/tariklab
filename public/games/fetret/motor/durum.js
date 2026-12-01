@@ -1,0 +1,284 @@
+import { tohumdan, sinirla } from "./rng.js";
+import { MESRUIYET } from "./veri.js";
+import { turAdi } from "./takvim.js";
+
+export const OYUN_KIMLIGI = "fetret";
+export const DURUM_SURUMU = 2;
+export const MODLAR = ["tarihi", "alternatif"];
+
+export function klon(x) {
+  return structuredClone(x);
+}
+
+/** Yeni oyun durumu üretir. Aynı (şehzade, mod, zorluk, tohum) her zaman aynı oyunu verir. */
+export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", tohum = "fetret" } = {}) {
+  if (!veri.sehzade[sehzade]) throw new Error(`Bilinmeyen şehzade: ${sehzade}`);
+  if (!MODLAR.includes(mod)) throw new Error(`Bilinmeyen mod: ${mod}`);
+  if (!veri.zorluk[zorluk]) throw new Error(`Bilinmeyen zorluk: ${zorluk}`);
+  const durum = {
+    oyun: OYUN_KIMLIGI,
+    surum: DURUM_SURUMU,
+    tohum: String(tohum),
+    rng: tohumdan(tohum),
+    mod,
+    zorluk,
+    oyuncu: sehzade,
+    tur: 0,
+    sehzadeler: {},
+    bolgeler: {},
+    aktorler: {},
+    kusatmalar: {},
+    tertipler: [],
+    tertipSayaci: 0,
+    ahitler: [],
+    ittifak: {},
+    evlilik: {},
+    turKaydi: {},
+    bayraklar: { timurAnadoluda: true, timurHayatta: true },
+    dunya: {},
+    bekleyen: [],
+    gorulenKartlar: [],
+    kartTurlari: {},
+    planliKartlar: [],
+    olaySonucu: {},
+    gunluk: [],
+    istatistik: { muharebe: 0, kusatma: 0, saf: 0, tertip: 0, isyan: 0 },
+    sonuc: null,
+  };
+  for (const id of veri.bolgeSirasi) {
+    durum.bolgeler[id] = { sahip: null, kale: veri.bolge[id].kale, huzursuzluk: 0, yikim: 0, asi: null, sonEl: null, eser: { vakif: 0, han: 0 } };
+  }
+  for (const id of veri.sehzadeSirasi) {
+    const b = veri.sehzade[id].baslangic;
+    durum.sehzadeler[id] = {
+      id,
+      hayatta: true,
+      durum: b.konum ? "hukumdar" : "surgun",
+      akce: b.akce,
+      asker: b.asker,
+      konum: b.konum,
+      saray: b.saray,
+      tutan: null,
+      mesruiyet: { ...b.mesruiyet },
+      kan: 0,
+      ilan: false,
+      tabi: false,
+      kin: {},
+      tedbir: 0,
+      durus: "temkinli",
+      bezginlik: 0,
+      siyasetler: [],
+      siyasetSon: {},
+      makamlar: Object.fromEntries(veri.makamSirasi.map((m) => [m, null])),
+      hedefler: {},
+      zaferler: { toplam: 0 },
+      ahitBozdu: false,
+      sonSefer: null,
+      sonSiginma: null,
+      sonVergi: null,
+      ahitTeklif: {},
+      degisim: [],
+      olum: null,
+    };
+    for (const bolgeId of b.bolgeler) durum.bolgeler[bolgeId].sahip = id;
+    durum.ittifak[id] = {};
+    durum.evlilik[id] = {};
+    durum.turKaydi[id] = {};
+  }
+  for (const id of veri.aktorSirasi) {
+    const a = veri.aktor[id];
+    const kayit = { hayatta: true, taraf: a.ilkTaraf ?? null, sadakat: {}, lutuf: {}, hafiza: {}, makam: null };
+    for (const p of veri.sehzadeSirasi) {
+      kayit.sadakat[p] = a.taban[p];
+      kayit.lutuf[p] = 0;
+      kayit.hafiza[p] = 0;
+    }
+    if (a.ilkMakam && a.ilkTaraf) {
+      kayit.makam = a.ilkMakam;
+      durum.sehzadeler[a.ilkTaraf].makamlar[a.ilkMakam] = id;
+    }
+    durum.aktorler[id] = kayit;
+  }
+  // Rakipler oyuna kişiliklerine uygun siyasetlerle başlar; oyuncu kendi siyasetini kendi seçer.
+  for (const id of veri.sehzadeSirasi) {
+    if (id === sehzade) continue;
+    durum.sehzadeler[id].siyasetler = [...(veri.sehzade[id].kisilik.siyasetler ?? [])];
+  }
+  gunlugeYaz(durum, {
+    tip: "baslangic",
+    kim: sehzade,
+    etiket: "tarihte_olan",
+    kaynak: ["TDV-FETRET"],
+    metin: `Ankara bozgununun ardından ${veri.sehzade[sehzade].ad} taht davasına girişti.`,
+  });
+  return durum;
+}
+
+export function yasayanlar(durum) {
+  return Object.keys(durum.sehzadeler).filter((p) => durum.sehzadeler[p].hayatta);
+}
+
+/** Sahada serbestçe hareket edenler: tutsak olmayan yaşayan şehzadeler. */
+export function serbestler(durum) {
+  return yasayanlar(durum).filter((p) => durum.sehzadeler[p].durum !== "tutsak");
+}
+
+export function bolgeleri(durum, sahip) {
+  return Object.keys(durum.bolgeler).filter((b) => durum.bolgeler[b].sahip === sahip);
+}
+
+export function mevsimNo(durum) {
+  return durum.tur % 4;
+}
+
+export function kisMi(durum) {
+  return mevsimNo(durum) === 1;
+}
+
+export function ozellikVar(veri, sehzadeId, ozellik) {
+  return veri.sehzade[sehzadeId].ozellikler.includes(ozellik);
+}
+
+export function aktorOzellik(veri, aktorId, ozellik) {
+  return (veri.aktor[aktorId].ozellikler ?? []).includes(ozellik);
+}
+
+/** Makamda oturan aktör (hayatta ve hâlâ o şehzadenin safındaysa), yoksa null. */
+export function makamSahibi(durum, p, makamId) {
+  const a = durum.sehzadeler[p].makamlar[makamId];
+  if (!a) return null;
+  const k = durum.aktorler[a];
+  return k.hayatta && k.taraf === p && k.makam === makamId ? a : null;
+}
+
+/** Makam sahibinin ilgili becerisi; makam boşsa 0. */
+export function makamBecerisi(durum, veri, p, makamId) {
+  const a = makamSahibi(durum, p, makamId);
+  return a ? veri.aktor[a].beceri[veri.makam[makamId].beceri] : 0;
+}
+
+export function doluMakamSayisi(durum, veri, p) {
+  return veri.makamSirasi.filter((m) => makamSahibi(durum, p, m)).length;
+}
+
+export function siyasetVar(durum, p, id) {
+  return durum.sehzadeler[p].siyasetler.includes(id);
+}
+
+/** Yürürlükteki siyasetlerin bir alandaki (gelir, bakim, muharebe) bileşik çarpanı. */
+export function siyasetCarpani(durum, veri, p, alan) {
+  let c = 1;
+  for (const id of durum.sehzadeler[p].siyasetler) c *= veri.siyaset[id].carpan?.[alan] ?? 1;
+  return c;
+}
+
+/**
+ * Bey payı: uç beyinin ya da yerel beyin tuttuğu ilde gelir ve asker, beyin bağlılığı ölçüsünde
+ * şehzadeye akar. Bey başkasının adamıysa ya da tarafsızsa il kâğıt üzerinde senindir, o kadar.
+ */
+export function beyPayi(durum, veri, bolgeId) {
+  const beyId = veri.beyBolgesi[bolgeId];
+  const sahip = durum.bolgeler[bolgeId].sahip;
+  if (!beyId || !sahip || !durum.sehzadeler[sahip]) return 1;
+  const k = durum.aktorler[beyId];
+  if (!k.hayatta) return 1;
+  if (k.taraf !== sahip) return 0.35;
+  return 0.5 + 0.5 * (k.sadakat[sahip] / 100);
+}
+
+function ilVerimi(durum, veri, bolgeId) {
+  const b = durum.bolgeler[bolgeId];
+  let c = beyPayi(durum, veri, bolgeId) * (1 - 0.1 * b.yikim);
+  if (durum.kusatmalar[bolgeId]) c *= 0.5;
+  return c;
+}
+
+/** İllerden gelen ham gelir (bey payı, yıkım ve kuşatma düşülmüş; han eserleri eklenmiş). */
+export function hamGelir(durum, veri, p) {
+  let t = 0;
+  for (const b of bolgeleri(durum, p)) t += (veri.bolge[b].gelir + durum.bolgeler[b].eser.han) * ilVerimi(durum, veri, b);
+  return t;
+}
+
+export function insanGucu(durum, veri, p) {
+  let t = 0;
+  for (const b of bolgeleri(durum, p)) t += veri.bolge[b].insan * ilVerimi(durum, veri, b);
+  return t;
+}
+
+/** Bir şehzadenin kaba gücü: ordusu ve elindeki toprakların geliri. */
+export function gucPuani(durum, veri, p) {
+  const s = durum.sehzadeler[p];
+  if (!s.hayatta || s.durum === "tutsak") return 0;
+  return s.asker + 1.5 * hamGelir(durum, veri, p);
+}
+
+export function gucPayi(durum, veri, p) {
+  let toplam = 0;
+  for (const q of yasayanlar(durum)) toplam += gucPuani(durum, veri, q);
+  return toplam > 0 ? gucPuani(durum, veri, p) / toplam : 0;
+}
+
+export function servetPayi(durum, p) {
+  let toplam = 0;
+  for (const q of yasayanlar(durum)) toplam += Math.max(0, durum.sehzadeler[q].akce);
+  return toplam > 0 ? Math.max(0, durum.sehzadeler[p].akce) / toplam : 0;
+}
+
+/** Meşruiyeti değiştirir ve nedenini kaydeder (arayüzde "neden değişti" dökümü için son 20 neden tutulur). */
+export function mesruiyetEkle(durum, p, anahtar, n, neden = null) {
+  if (!MESRUIYET.includes(anahtar)) throw new Error(`Bilinmeyen meşruiyet: ${anahtar}`);
+  const s = durum.sehzadeler[p];
+  const once = s.mesruiyet[anahtar];
+  // Azalan getiri: 70'in üstünde her kazanç küçülür (100'e yaklaşırken yarıya iner). Dolu çubuğu doldurmak pahalıdır.
+  if (n > 0 && once > 70) n *= 1 - (once - 70) / 60;
+  s.mesruiyet[anahtar] = sinirla(Math.round((once + n) * 10) / 10, 0, 100);
+  const fark = Math.round((s.mesruiyet[anahtar] - once) * 10) / 10;
+  if (neden && fark !== 0) {
+    // Aynı nedenle yinelenen değişim (mevsimlik siyaset etkisi gibi) tek satırda birikir; defter kısa ve okunur kalır.
+    const sira = s.degisim.findIndex((d) => d.m === anahtar && d.neden === neden);
+    const onceki = sira >= 0 ? s.degisim.splice(sira, 1)[0].n : 0;
+    s.degisim.push({ t: durum.tur, m: anahtar, n: Math.round((onceki + fark) * 10) / 10, neden });
+    if (s.degisim.length > 20) s.degisim.shift();
+  }
+}
+
+export function mesruiyetOrtalamasi(durum, p) {
+  const m = durum.sehzadeler[p].mesruiyet;
+  return (m.hanedan + m.ulema + m.gazi + m.halk) / 4;
+}
+
+export function kinEkle(durum, kimde, kime, n) {
+  if (kimde === kime) return;
+  const s = durum.sehzadeler[kimde];
+  s.kin[kime] = sinirla((s.kin[kime] ?? 0) + n, -50, 100);
+}
+
+export function gunlugeYaz(durum, kayit) {
+  durum.gunluk.push({ t: durum.tur, zaman: turAdi(Math.min(durum.tur, 43)), ...kayit });
+}
+
+export function taraftarlar(durum, p) {
+  return Object.keys(durum.aktorler).filter((a) => durum.aktorler[a].hayatta && durum.aktorler[a].taraf === p);
+}
+
+/** İki kardeş arasında yürürlükte ahit var mı? Varsa kaydı döndürür. */
+export function ahitBul(durum, a, b) {
+  return durum.ahitler.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a)) ?? null;
+}
+
+/** Bir şehzadenin yürüttüğü kuşatma (il kimliği) ya da null. */
+export function kusatmasi(durum, p) {
+  for (const [bolge, k] of Object.entries(durum.kusatmalar)) if (k.kim === p) return bolge;
+  return null;
+}
+
+/** Şehzade kendi kalesinde kuşatma altında kapalı mı? */
+export function icerde(durum, p) {
+  for (const [bolge, k] of Object.entries(durum.kusatmalar)) if (k.icerde === p) return bolge;
+  return null;
+}
+
+export function ittifakli(durum, p, gucId) {
+  return Boolean(durum.ittifak[p]?.[gucId] || durum.evlilik[p]?.[gucId]);
+}

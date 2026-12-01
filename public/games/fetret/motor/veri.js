@@ -1,0 +1,392 @@
+import { tarihtenTura, TUR_SAYISI } from "./takvim.js";
+
+export const MESRUIYET = ["hanedan", "ulema", "gazi", "halk"];
+export const MESRUIYET_ADI = { hanedan: "Hanedan", ulema: "Ulema", gazi: "Gaziler", halk: "Halk" };
+export const SEHZADELER = ["suleyman", "mehmed", "musa", "isa"];
+export const ETIKETLER = ["tarihte_olan", "alternatif"];
+export const BECERILER = ["savas", "yonetim", "entrika", "ilim"];
+export const BECERI_ADI = { savas: "Savaş", yonetim: "Yönetim", entrika: "Entrika", ilim: "İlim" };
+export const AKTOR_TURLERI = ["vezir", "bey", "ucbeyi", "ulema", "tuccar", "disguc"];
+export const AKTOR_TUR_ADI = { vezir: "Vezir", bey: "Bey", ucbeyi: "Uç beyi", ulema: "Ulema", tuccar: "Tüccar", disguc: "Dış güç" };
+export const ARAZILER = ["ova", "dag", "kiyi"];
+export const TEMALAR = ["savas", "saray", "diplomasi", "din", "ekonomi", "halk", "kisi", "tarih"];
+export const DURUMLAR = ["hukumdar", "surgun", "tutsak"];
+
+/** Kart, seçenek ve hedef koşullarında kullanılabilen anahtarlar. Bilinmeyen anahtar veri hatasıdır. */
+export const KOSUL_ANAHTARLARI = [
+  "tur", "sehzade", "mod", "durum", "ilan", "sahip", "sahipHerhangi", "sahipDegil", "yaka", "sahipSayisi", "konum",
+  "hayatta", "olu", "rakipEnCok", "rakipEnAz", "aktorHayatta", "aktorOlu", "aktorBende", "aktorSayisi", "aktorKimde",
+  "saray", "bayrak", "enAz", "enCok", "mesruiyetEnAz", "mesruiyetEnCok", "siyaset", "siyasetYok", "makam", "makamDolu",
+  "ittifakSayisi", "ittifakVar", "ittifakYok", "gemi", "kusatmada", "kusatiliyor", "tutsakVar", "kan", "zafer",
+  "bezginlik", "ahit", "mevsim",
+];
+
+/** Kart seçeneklerinin ve hedef ödüllerinin etkilerinde kullanılabilen anahtarlar. */
+export const ETKI_ANAHTARLARI = [
+  "akce", "asker", "mesruiyet", "sadakat", "hafiza", "bayrak", "bolge", "kin", "ittifak", "ittifakBoz", "huzursuzluk",
+  "yikim", "kale", "bezginlik", "tedbir", "aktorOl", "aktorTaraf", "tertip", "kart", "rakip",
+];
+
+const AKTOR_JOKERLERI = ["@bey", "@vezir", "@ulema"];
+const BOLGE_JOKERLERI = ["@konum", "@hepsi", "@rastgele"];
+
+/**
+ * Ham JSON dosyalarını (tarih, oyun, kartlar) motorun kullandığı dizinli yapıya çevirir
+ * ve tutarsızlıkları hata olarak fırlatır. Çıktı değiştirilmez (dondurulur).
+ */
+export function veriHazirla({ tarih, oyun, kartlar }) {
+  const sorun = veriDenetle({ tarih, oyun, kartlar });
+  if (sorun.length) throw new Error("Veri tutarsız:\n- " + sorun.slice(0, 40).join("\n- "));
+
+  const bolge = Object.fromEntries(oyun.bolgeler.map((b) => [b.id, b]));
+  const komsu = Object.fromEntries(oyun.bolgeler.map((b) => [b.id, []]));
+  for (const [a, b] of oyun.komsuluk) {
+    komsu[a].push({ id: b, bogaz: null });
+    komsu[b].push({ id: a, bogaz: null });
+  }
+  for (const g of oyun.bogazlar) {
+    const [a, b] = g.uclar;
+    komsu[a].push({ id: b, bogaz: g });
+    komsu[b].push({ id: a, bogaz: g });
+  }
+  const aktor = Object.fromEntries(oyun.aktorler.map((a) => [a.id, a]));
+  const sehzade = Object.fromEntries(oyun.sehzadeler.map((s) => [s.id, s]));
+  const kisi = Object.fromEntries(tarih.kisiler.map((k) => [k.id, k]));
+  const guc = Object.fromEntries(tarih.gucler.map((g) => [g.id, g]));
+  const olay = Object.fromEntries(tarih.olaylar.map((o) => [o.id, { ...o, tur: tarihtenTura(o.tarih) }]));
+  const akis = tarih.tarihiAkis.map((a) => ({ ...a, tur: tarihtenTura(a.tarih) })).sort((x, y) => x.tur - y.tur);
+  const kart = Object.fromEntries((kartlar?.kartlar ?? []).map((k) => [k.id, k]));
+  const beyBolgesi = {};
+  for (const a of oyun.aktorler) if (a.bolge) beyBolgesi[a.bolge] = a.id;
+  // Dış güçlerin sınır illeri: sarayı olanların komşuları, olmayanların akın sınırı.
+  const sinir = {};
+  for (const a of oyun.aktorler) {
+    if (a.tur !== "disguc") continue;
+    sinir[a.id] = oyun.saraylar[a.id]?.komsu ?? oyun.akinSiniri?.[a.id] ?? [];
+  }
+
+  return dondur({
+    tarih,
+    oyun,
+    sabit: oyun.sabitler,
+    bolge,
+    bolgeSirasi: oyun.bolgeler.map((b) => b.id),
+    komsu,
+    saray: oyun.saraylar,
+    sinir,
+    aktor,
+    aktorSirasi: oyun.aktorler.map((a) => a.id),
+    beyBolgesi,
+    sehzade,
+    sehzadeSirasi: oyun.sehzadeler.map((s) => s.id),
+    makam: Object.fromEntries(oyun.makamlar.map((m) => [m.id, m])),
+    makamSirasi: oyun.makamlar.map((m) => m.id),
+    siyaset: Object.fromEntries(oyun.siyasetler.map((s) => [s.id, s])),
+    siyasetSirasi: oyun.siyasetler.map((s) => s.id),
+    ozellik: oyun.ozellikler,
+    zorluk: oyun.zorluklar,
+    hedef: Object.fromEntries(oyun.hedefler.map((h) => [h.id, h])),
+    hedefSirasi: oyun.hedefler.map((h) => h.id),
+    kisi,
+    guc,
+    olay,
+    akis,
+    kart,
+    kartSirasi: (kartlar?.kartlar ?? []).map((k) => k.id),
+    kaynak: tarih.kaynaklar,
+  });
+}
+
+function dondur(o) {
+  if (o && typeof o === "object" && !Object.isFrozen(o)) {
+    Object.freeze(o);
+    for (const v of Object.values(o)) dondur(v);
+  }
+  return o;
+}
+
+/** Sorun listesini döndürür; boş liste veri temiz demektir. Testler, yükleme ve kart denetimi bunu kullanır. */
+export function veriDenetle({ tarih, oyun, kartlar }) {
+  const s = [];
+  const kaynaklar = tarih?.kaynaklar ?? {};
+  const kaynakVar = (k) => Object.prototype.hasOwnProperty.call(kaynaklar, k);
+  const dizi = (x) => (Array.isArray(x) ? x : []);
+
+  for (const [anahtar, k] of Object.entries(kaynaklar)) {
+    if (!k.kunye || !k.url || !k.tur) s.push(`kaynak ${anahtar}: künye, url ve tür zorunlu`);
+    if (k.url && !/^https?:\/\//.test(k.url)) s.push(`kaynak ${anahtar}: url http(s) ile başlamalı`);
+  }
+  const kaynakListesi = (ad, liste) => {
+    if (!Array.isArray(liste) || liste.length === 0) s.push(`${ad}: kaynak yok`);
+    for (const anahtar of dizi(liste)) if (!kaynakVar(anahtar)) s.push(`${ad}: bilinmeyen kaynak ${anahtar}`);
+  };
+  const kayitDenetle = (tur, k) => {
+    const ad = `${tur} ${k.id ?? "?"}`;
+    if (!k.id) s.push(`${tur}: id yok`);
+    kaynakListesi(ad, k.kaynak);
+    if (typeof k.not !== "string" || k.not.trim().length < 5) s.push(`${ad}: kaynak notu yok`);
+    if (tur !== "akış" && !["yuksek", "orta", "dusuk"].includes(k.guven)) s.push(`${ad}: güven düzeyi yok`);
+    if (k.celiski) {
+      if (!k.celiski.konu) s.push(`${ad}: çelişki konusu yok`);
+      const v = dizi(k.celiski.versiyonlar);
+      if (v.length < 2) s.push(`${ad}: çelişki en az iki versiyon içermeli`);
+      for (const x of v) {
+        if (!x.iddia) s.push(`${ad}: çelişki versiyonunda iddia yok`);
+        kaynakListesi(`${ad} çelişki`, x.kaynak);
+      }
+    }
+  };
+  const benzersiz = (tur, liste) => {
+    const gorulen = new Set();
+    for (const k of liste) {
+      if (gorulen.has(k.id)) s.push(`${tur} ${k.id}: yinelenen id`);
+      gorulen.add(k.id);
+    }
+  };
+  for (const k of dizi(tarih?.kisiler)) kayitDenetle("kişi", k);
+  for (const k of dizi(tarih?.gucler)) kayitDenetle("güç", k);
+  for (const k of dizi(tarih?.olaylar)) {
+    kayitDenetle("olay", k);
+    if (!k.tarih || !Number.isInteger(k.tarih.yil)) s.push(`olay ${k.id}: tarih yok`);
+    else if (tarihtenTura(k.tarih) === null) s.push(`olay ${k.id}: ay bilgisi yok, tura yerleştirilemez`);
+    else if (!k.oyunOncesi && (tarihtenTura(k.tarih) < 0 || tarihtenTura(k.tarih) >= TUR_SAYISI)) s.push(`olay ${k.id}: oyun takviminin dışında`);
+  }
+  for (const k of dizi(tarih?.tarihiAkis)) {
+    kayitDenetle("akış", { ...k, id: `${k.tarih?.yil}-${k.tarih?.ay}` });
+    if (tarihtenTura(k.tarih) === null) s.push("akış: tarih tura çevrilemiyor");
+  }
+  benzersiz("kişi", dizi(tarih?.kisiler));
+  benzersiz("güç", dizi(tarih?.gucler));
+  benzersiz("olay", dizi(tarih?.olaylar));
+
+  const kisiIds = new Set(dizi(tarih?.kisiler).map((k) => k.id));
+  const gucIds = new Set(dizi(tarih?.gucler).map((k) => k.id));
+  const bolgeIds = new Set(dizi(oyun?.bolgeler).map((b) => b.id));
+  const sehzadeIds = new Set(dizi(oyun?.sehzadeler).map((x) => x.id));
+  const aktorIds = new Set(dizi(oyun?.aktorler).map((a) => a.id));
+  const disGucIds = new Set(dizi(oyun?.aktorler).filter((a) => a.tur === "disguc").map((a) => a.id));
+  const makamIds = new Set(dizi(oyun?.makamlar).map((m) => m.id));
+  const siyasetIds = new Set(dizi(oyun?.siyasetler).map((x) => x.id));
+  const ozellikIds = new Set(Object.keys(oyun?.ozellikler ?? {}));
+  const kartIds = new Set(dizi(kartlar?.kartlar).map((k) => k.id));
+  benzersiz("il", dizi(oyun?.bolgeler));
+  benzersiz("aktör", dizi(oyun?.aktorler));
+  benzersiz("hedef", dizi(oyun?.hedefler));
+  benzersiz("siyaset", dizi(oyun?.siyasetler));
+
+  for (const b of dizi(oyun?.bolgeler)) {
+    if (!["rumeli", "anadolu"].includes(b.yaka)) s.push(`il ${b.id}: yaka hatalı`);
+    if (!ARAZILER.includes(b.arazi)) s.push(`il ${b.id}: arazi hatalı`);
+    for (const alan of ["gelir", "insan", "kale"]) if (!Number.isFinite(b[alan])) s.push(`il ${b.id}: ${alan} sayı olmalı`);
+  }
+  for (const [a, b] of dizi(oyun?.komsuluk)) if (!bolgeIds.has(a) || !bolgeIds.has(b)) s.push(`komşuluk ${a}-${b}: bilinmeyen il`);
+  for (const g of dizi(oyun?.bogazlar)) for (const u of g.uclar) if (!bolgeIds.has(u)) s.push(`boğaz ${g.ad}: bilinmeyen il ${u}`);
+  for (const [id, sr] of Object.entries(oyun?.saraylar ?? {})) {
+    if (!disGucIds.has(id)) s.push(`saray ${id}: karşılığı olan dış güç yok`);
+    for (const b of sr.komsu) if (!bolgeIds.has(b)) s.push(`saray ${id}: bilinmeyen il ${b}`);
+    for (const g of sr.gecis) if (!oyun.saraylar[g]) s.push(`saray ${id}: bilinmeyen geçiş ${g}`);
+  }
+  for (const [id, liste] of Object.entries(oyun?.akinSiniri ?? {})) {
+    if (!disGucIds.has(id)) s.push(`akın sınırı ${id}: dış güç değil`);
+    for (const b of liste) if (!bolgeIds.has(b)) s.push(`akın sınırı ${id}: bilinmeyen il ${b}`);
+  }
+  for (const m of dizi(oyun?.makamlar)) {
+    if (!BECERILER.includes(m.beceri)) s.push(`makam ${m.id}: beceri hatalı`);
+    for (const t of dizi(m.uygun)) if (!AKTOR_TURLERI.includes(t)) s.push(`makam ${m.id}: bilinmeyen aktör türü ${t}`);
+  }
+  for (const x of dizi(oyun?.siyasetler)) {
+    for (const d of dizi(x.dislar)) if (!siyasetIds.has(d)) s.push(`siyaset ${x.id}: bilinmeyen dışlanan ${d}`);
+    for (const m of Object.keys(x.mevsimlik?.mesruiyet ?? {})) if (!MESRUIYET.includes(m)) s.push(`siyaset ${x.id}: bilinmeyen meşruiyet ${m}`);
+    for (const t of Object.keys(x.mevsimlik?.aktorLutuf ?? {})) if (!AKTOR_TURLERI.includes(t)) s.push(`siyaset ${x.id}: bilinmeyen aktör türü ${t}`);
+  }
+  const beceriDenetle = (ad, b) => {
+    for (const k of BECERILER) if (!(b?.[k] >= 0 && b[k] <= 10)) s.push(`${ad}: ${k} becerisi 0-10 olmalı`);
+  };
+  const ozellikDenetle = (ad, liste) => {
+    for (const o of dizi(liste)) if (!ozellikIds.has(o)) s.push(`${ad}: bilinmeyen özellik ${o}`);
+  };
+  for (const x of dizi(oyun?.sehzadeler)) {
+    const ad = `şehzade ${x.id}`;
+    if (!kisiIds.has(x.tarihRef)) s.push(`${ad}: tarih kaydı yok`);
+    beceriDenetle(ad, x.beceri);
+    ozellikDenetle(ad, x.ozellikler);
+    for (const b of x.baslangic.bolgeler) if (!bolgeIds.has(b)) s.push(`${ad}: bilinmeyen il ${b}`);
+    for (const b of dizi(x.yurt)) if (!bolgeIds.has(b)) s.push(`${ad}: bilinmeyen yurt ili ${b}`);
+    if (x.baslangic.konum && !x.baslangic.bolgeler.includes(x.baslangic.konum)) s.push(`${ad}: konumu kendi ili değil`);
+    if (!x.baslangic.konum && !oyun.saraylar[x.baslangic.saray]) s.push(`${ad}: ne konumu ne sarayı var`);
+    for (const m of MESRUIYET) {
+      const v = x.baslangic.mesruiyet?.[m];
+      if (!(v >= 0 && v <= 100)) s.push(`${ad}: ${m} meşruiyeti 0-100 dışında`);
+    }
+    for (const sy of dizi(x.kisilik?.siyasetler)) if (!siyasetIds.has(sy)) s.push(`${ad}: bilinmeyen siyaset ${sy}`);
+  }
+  const beyIlleri = new Set();
+  for (const a of dizi(oyun?.aktorler)) {
+    const ad = `aktör ${a.id}`;
+    if (!AKTOR_TURLERI.includes(a.tur)) s.push(`${ad}: tür hatalı`);
+    if (!a.soyutlama && !kisiIds.has(a.tarihRef) && !gucIds.has(a.tarihRef)) s.push(`${ad}: tarih kaydı yok`);
+    if (a.bolge && !bolgeIds.has(a.bolge)) s.push(`${ad}: bilinmeyen il ${a.bolge}`);
+    if (a.bolge) {
+      if (beyIlleri.has(a.bolge) && a.tur !== "tuccar") s.push(`${ad}: ${a.bolge} ilinin zaten bir beyi var`);
+      if (a.tur !== "tuccar") beyIlleri.add(a.bolge);
+    }
+    if (a.ilkTaraf && !sehzadeIds.has(a.ilkTaraf)) s.push(`${ad}: bilinmeyen ilk taraf`);
+    if (a.ilkMakam && !makamIds.has(a.ilkMakam)) s.push(`${ad}: bilinmeyen ilk makam`);
+    if (a.ilkMakam && !a.ilkTaraf) s.push(`${ad}: tarafsız aktöre makam verilemez`);
+    if (a.tur !== "disguc") beceriDenetle(ad, a.beceri);
+    ozellikDenetle(ad, a.ozellikler);
+    for (const r of [...dizi(a.rakip), ...dizi(a.dost)]) if (!aktorIds.has(r)) s.push(`${ad}: bilinmeyen rakip/dost ${r}`);
+    for (const p of sehzadeIds) if (typeof a.taban?.[p] !== "number") s.push(`${ad}: ${p} için taban sadakat yok`);
+    for (const m of [...MESRUIYET, "guc", "servet", "kan"]) if (typeof a.agirlik?.[m] !== "number") s.push(`${ad}: ${m} ağırlığı yok`);
+    for (const alan of ["cikar", "korku", "hirs"]) if (typeof a.profil?.[alan] !== "string" || a.profil[alan].length < 5) s.push(`${ad}: profil.${alan} yok`);
+  }
+
+  // --- Koşul ve etki dili ---
+  const listeDenetle = (ad, alan, liste, kume, joker = []) => {
+    if (liste === undefined) return;
+    if (!Array.isArray(liste)) return void s.push(`${ad}: ${alan} liste olmalı`);
+    for (const x of liste) if (!kume.has(x) && !joker.includes(x)) s.push(`${ad}: ${alan} içinde bilinmeyen ${x}`);
+  };
+  const aralik = (ad, alan, v) => {
+    if (v === undefined) return;
+    if (typeof v !== "object" || (v.enAz === undefined && v.enCok === undefined)) s.push(`${ad}: ${alan} {enAz, enCok} olmalı`);
+  };
+  const kosulDenetle = (ad, k) => {
+    if (k === undefined) return;
+    if (!k || typeof k !== "object" || Array.isArray(k)) return void s.push(`${ad}: koşul nesne olmalı`);
+    for (const anahtar of Object.keys(k)) if (!KOSUL_ANAHTARLARI.includes(anahtar)) s.push(`${ad}: bilinmeyen koşul anahtarı '${anahtar}'`);
+    if (k.tur && !(Array.isArray(k.tur) && k.tur.length === 2 && k.tur[0] >= 1 && k.tur[1] <= TUR_SAYISI && k.tur[0] <= k.tur[1]))
+      s.push(`${ad}: tur [1..44 arası alt, üst] olmalı`);
+    listeDenetle(ad, "sehzade", k.sehzade, sehzadeIds);
+    if (k.mod && !["tarihi", "alternatif"].includes(k.mod)) s.push(`${ad}: mod hatalı`);
+    if (k.durum && !DURUMLAR.includes(k.durum)) s.push(`${ad}: durum hatalı`);
+    for (const alan of ["sahip", "sahipHerhangi", "sahipDegil", "konum"]) listeDenetle(ad, alan, k[alan], bolgeIds);
+    if (k.yaka && !["rumeli", "anadolu"].includes(k.yaka)) s.push(`${ad}: yaka hatalı`);
+    if (k.sahipSayisi) {
+      aralik(ad, "sahipSayisi", k.sahipSayisi);
+      if (k.sahipSayisi.yaka && !["rumeli", "anadolu"].includes(k.sahipSayisi.yaka)) s.push(`${ad}: sahipSayisi.yaka hatalı`);
+    }
+    for (const alan of ["hayatta", "olu"]) listeDenetle(ad, alan, k[alan], sehzadeIds);
+    for (const alan of ["aktorHayatta", "aktorOlu", "aktorBende"]) listeDenetle(ad, alan, k[alan], aktorIds);
+    if (k.aktorSayisi) {
+      listeDenetle(ad, "aktorSayisi.icinden", k.aktorSayisi.icinden, aktorIds);
+      if (!Number.isInteger(k.aktorSayisi.enAz)) s.push(`${ad}: aktorSayisi.enAz gerekli`);
+    }
+    for (const [a, kim] of Object.entries(k.aktorKimde ?? {})) {
+      if (!aktorIds.has(a)) s.push(`${ad}: aktorKimde içinde bilinmeyen aktör ${a}`);
+      if (!sehzadeIds.has(kim) && !["@oyuncu", "@rakip", "@kimse"].includes(kim)) s.push(`${ad}: aktorKimde değeri hatalı (${kim})`);
+    }
+    listeDenetle(ad, "saray", k.saray, new Set(Object.keys(oyun?.saraylar ?? {})));
+    for (const alan of ["enAz", "enCok"]) for (const x of Object.keys(k[alan] ?? {})) if (!["akce", "asker"].includes(x)) s.push(`${ad}: ${alan} yalnız akce/asker alır`);
+    for (const alan of ["mesruiyetEnAz", "mesruiyetEnCok"]) for (const m of Object.keys(k[alan] ?? {})) if (!MESRUIYET.includes(m)) s.push(`${ad}: ${alan} içinde bilinmeyen ${m}`);
+    for (const alan of ["siyaset", "siyasetYok"]) listeDenetle(ad, alan, k[alan], siyasetIds);
+    for (const [m, a] of Object.entries(k.makam ?? {})) {
+      if (!makamIds.has(m)) s.push(`${ad}: bilinmeyen makam ${m}`);
+      if (!aktorIds.has(a) && !["@dolu", "@bos"].includes(a)) s.push(`${ad}: makam değeri hatalı (${a})`);
+    }
+    if (k.ittifakSayisi) {
+      listeDenetle(ad, "ittifakSayisi.icinden", k.ittifakSayisi.icinden, disGucIds);
+      if (!Number.isInteger(k.ittifakSayisi.enAz)) s.push(`${ad}: ittifakSayisi.enAz gerekli`);
+    }
+    for (const alan of ["ittifakVar", "ittifakYok"]) listeDenetle(ad, alan, k[alan], disGucIds);
+    for (const alan of ["kan", "bezginlik"]) aralik(ad, alan, k[alan]);
+    if (k.zafer) {
+      if (k.zafer.rakip && !sehzadeIds.has(k.zafer.rakip)) s.push(`${ad}: zafer.rakip hatalı`);
+      if (!Number.isInteger(k.zafer.enAz)) s.push(`${ad}: zafer.enAz gerekli`);
+    }
+    if (k.ahit && !sehzadeIds.has(k.ahit.kardes) && k.ahit.kardes !== "@herhangi") s.push(`${ad}: ahit.kardes hatalı`);
+    if (k.mevsim && !(Array.isArray(k.mevsim) && k.mevsim.every((m) => ["Güz", "Kış", "İlkbahar", "Yaz"].includes(m)))) s.push(`${ad}: mevsim listesi hatalı`);
+  };
+  const sayiHaritasi = (ad, alan, harita, kume, joker, sinirDegeri) => {
+    for (const [k, n] of Object.entries(harita ?? {})) {
+      if (!kume.has(k) && !joker.includes(k)) s.push(`${ad}: ${alan} içinde bilinmeyen ${k}`);
+      if (!Number.isFinite(n)) s.push(`${ad}: ${alan}.${k} sayı olmalı`);
+      else if (Math.abs(n) > sinirDegeri) s.push(`${ad}: ${alan}.${k} = ${n} çok büyük (en çok ±${sinirDegeri})`);
+    }
+  };
+  const etkiDenetle = (ad, e, derin = true) => {
+    if (e === undefined) return;
+    if (!e || typeof e !== "object" || Array.isArray(e)) return void s.push(`${ad}: etki nesne olmalı`);
+    for (const anahtar of Object.keys(e)) if (!ETKI_ANAHTARLARI.includes(anahtar)) s.push(`${ad}: bilinmeyen etki anahtarı '${anahtar}'`);
+    for (const alan of ["akce", "asker", "bezginlik", "tedbir", "tertip"]) {
+      if (e[alan] !== undefined && !Number.isFinite(e[alan])) s.push(`${ad}: ${alan} sayı olmalı`);
+    }
+    if (Math.abs(e.akce ?? 0) > 30) s.push(`${ad}: akçe etkisi çok büyük (en çok ±30)`);
+    if (Math.abs(e.asker ?? 0) > 15) s.push(`${ad}: asker etkisi çok büyük (en çok ±15)`);
+    sayiHaritasi(ad, "mesruiyet", e.mesruiyet, new Set(MESRUIYET), [], 12);
+    sayiHaritasi(ad, "sadakat", e.sadakat, aktorIds, AKTOR_JOKERLERI, 20);
+    sayiHaritasi(ad, "hafiza", e.hafiza, aktorIds, AKTOR_JOKERLERI, 40);
+    sayiHaritasi(ad, "kin", e.kin, sehzadeIds, [], 40);
+    sayiHaritasi(ad, "huzursuzluk", e.huzursuzluk, bolgeIds, BOLGE_JOKERLERI, 6);
+    sayiHaritasi(ad, "yikim", e.yikim, bolgeIds, BOLGE_JOKERLERI, 3);
+    sayiHaritasi(ad, "kale", e.kale, bolgeIds, ["@konum"], 2);
+    for (const [b, sahip] of Object.entries(e.bolge ?? {})) {
+      if (!bolgeIds.has(b)) s.push(`${ad}: bolge içinde bilinmeyen il ${b}`);
+      if (sahip !== null && sahip !== "@oyuncu" && !disGucIds.has(sahip) && !sehzadeIds.has(sahip)) s.push(`${ad}: bilinmeyen sahip ${sahip}`);
+    }
+    for (const alan of ["ittifak", "ittifakBoz"]) listeDenetle(ad, alan, e[alan], disGucIds);
+    listeDenetle(ad, "aktorOl", e.aktorOl, aktorIds);
+    for (const [a, kim] of Object.entries(e.aktorTaraf ?? {})) {
+      if (!aktorIds.has(a)) s.push(`${ad}: aktorTaraf içinde bilinmeyen aktör ${a}`);
+      if (kim !== null && kim !== "@oyuncu" && !sehzadeIds.has(kim)) s.push(`${ad}: aktorTaraf değeri hatalı`);
+    }
+    if (e.kart) {
+      if (!kartIds.has(e.kart.id)) s.push(`${ad}: zincirdeki kart bulunamadı (${e.kart.id})`);
+      if (!(Number.isInteger(e.kart.tur) && e.kart.tur >= 1 && e.kart.tur <= 12)) s.push(`${ad}: kart.tur 1-12 olmalı`);
+    }
+    for (const [kim, alt] of Object.entries(e.rakip ?? {})) {
+      if (!sehzadeIds.has(kim) && kim !== "@enGuclu") s.push(`${ad}: rakip anahtarı hatalı (${kim})`);
+      if (derin) {
+        for (const anahtar of Object.keys(alt ?? {})) if (!["akce", "asker", "mesruiyet"].includes(anahtar)) s.push(`${ad}: rakip etkisi yalnız akce/asker/mesruiyet alır`);
+        sayiHaritasi(ad, "rakip.mesruiyet", alt?.mesruiyet, new Set(MESRUIYET), [], 12);
+      }
+    }
+  };
+
+  for (const h of dizi(oyun?.hedefler)) {
+    const ad = `hedef ${h.id}`;
+    if (!sehzadeIds.has(h.sehzade)) s.push(`${ad}: bilinmeyen şehzade`);
+    if (!h.ad || !h.aciklama) s.push(`${ad}: ad ve açıklama zorunlu`);
+    if (!ETIKETLER.includes(h.etiket)) s.push(`${ad}: etiket eksik`);
+    kaynakListesi(ad, h.kaynak);
+    kosulDenetle(ad, h.kosul);
+    etkiDenetle(ad, h.odul);
+    for (const o of dizi(h.onkosul)) if (!dizi(oyun.hedefler).some((x) => x.id === o && x.sehzade === h.sehzade)) s.push(`${ad}: ön koşul hedef bulunamadı (${o})`);
+  }
+
+  benzersiz("kart", dizi(kartlar?.kartlar));
+  for (const k of dizi(kartlar?.kartlar)) {
+    const ad = `kart ${k.id}`;
+    if (!/^[a-z0-9_]+$/.test(k.id ?? "")) s.push(`${ad}: id yalnız küçük harf, rakam ve alt çizgi içermeli`);
+    if (typeof k.baslik !== "string" || k.baslik.length < 3 || k.baslik.length > 60) s.push(`${ad}: başlık 3-60 karakter olmalı`);
+    if (typeof k.metin !== "string" || k.metin.length < 40 || k.metin.length > 520) s.push(`${ad}: metin 40-520 karakter olmalı`);
+    if (!ETIKETLER.includes(k.etiket)) s.push(`${ad}: etiket 'tarihte_olan' ya da 'alternatif' olmalı`);
+    if (k.tema !== undefined && !TEMALAR.includes(k.tema)) s.push(`${ad}: bilinmeyen tema ${k.tema}`);
+    kaynakListesi(ad, k.kaynak);
+    if (typeof k.kaynakNotu !== "string" || k.kaynakNotu.trim().length < 15) s.push(`${ad}: kaynak notu yok ya da çok kısa`);
+    if (k.celiski !== undefined && typeof k.celiski !== "boolean") s.push(`${ad}: celiski true/false olmalı`);
+    kosulDenetle(ad, k.kosul);
+    if (!Array.isArray(k.secenekler) || k.secenekler.length < 2 || k.secenekler.length > 4) s.push(`${ad}: 2-4 seçenek gerekli`);
+    const secIds = new Set();
+    let kosulsuz = 0;
+    for (const sec of dizi(k.secenekler)) {
+      const sad = `${ad}/${sec.id ?? "?"}`;
+      if (!sec.id || typeof sec.metin !== "string" || sec.metin.length < 5 || sec.metin.length > 220) s.push(`${sad}: id ve 5-220 karakterlik metin zorunlu`);
+      if (secIds.has(sec.id)) s.push(`${sad}: yinelenen seçenek`);
+      secIds.add(sec.id);
+      if (!ETIKETLER.includes(sec.etiket)) s.push(`${sad}: seçenek etiketi eksik`);
+      if (!sec.kosul) kosulsuz++;
+      kosulDenetle(sad, sec.kosul);
+      etkiDenetle(sad, sec.etki);
+      if (sec.zar) {
+        if (!(sec.zar.olasilik > 0 && sec.zar.olasilik < 1)) s.push(`${sad}: zar.olasilik 0-1 arası olmalı`);
+        if (typeof sec.zar.metin !== "string" || sec.zar.metin.length < 5) s.push(`${sad}: zar.metin zorunlu`);
+        etkiDenetle(`${sad} zar`, sec.zar.etki);
+        etkiDenetle(`${sad} zar/yoksa`, sec.zar.yoksa);
+      }
+    }
+    if (kosulsuz === 0 && dizi(k.secenekler).length) s.push(`${ad}: en az bir seçenek koşulsuz olmalı (oyuncu kilitlenmesin)`);
+    if (k.etiket === "alternatif" && dizi(k.secenekler).some((x) => x.etiket === "tarihte_olan")) s.push(`${ad}: kurgu (alternatif) kartta 'tarihte_olan' seçenek olamaz`);
+  }
+  return s;
+}

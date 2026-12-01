@@ -1,0 +1,179 @@
+/**
+ * FETRET çekirdek motoru: genel arayüz.
+ *
+ * Katman 1 (deterministik motor) budur. Kurallar düz koddur; rastgelelik tohumludur ve sayacı oyun
+ * durumunun içindedir; oyun durumu düz JSON'dur. Bu katmanda hiçbir dil modeli karar vermez.
+ *
+ * Dışa açılan işlevler SAFTIR: verilen durumu değiştirmez, yeni durumu döndürür.
+ *   yeniOyun(veri, {sehzade, mod, zorluk, tohum}) -> durum
+ *   eylemler(durum, veri)                         -> oyuncunun o an yapabileceği eylemler
+ *   oyna(durum, veri, eylem)                      -> { durum, sonuc }
+ *   kararVer(durum, veri, secim)                  -> { durum, sonuc }   (kart, esir, ahit kararı)
+ *   turuBitir(durum, veri)                        -> { durum, sonuc }
+ *   botAdimi / botOyunu                           -> oyuncuyu da kurallarla oynatır (denge testi, terminal)
+ */
+import * as D from "./durum.js";
+import { turAdi, turBilgisi } from "./takvim.js";
+import { sadakatBaslat } from "./sadakat.js";
+import { sonucKontrol } from "./kardes.js";
+import { konumlariDuzelt } from "./savas.js";
+import { EYLEM_ADI, SINIF, eylemAyni, eylemMetni, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduTavani } from "./eylemler.js";
+import { bekleyenleriAyikla, dunyaTakvimi, kararUygulaIc, turBasi, turSonu, yzOyna } from "./tur.js";
+import { gelirDokumu, giderDokumu } from "./ekonomi.js";
+import { tertipMetni } from "./tertip.js";
+
+export { MESRUIYET, MESRUIYET_ADI, SEHZADELER, ETIKETLER, BECERILER, BECERI_ADI, AKTOR_TURLERI, AKTOR_TUR_ADI, TEMALAR, KOSUL_ANAHTARLARI, ETKI_ANAHTARLARI, veriHazirla, veriDenetle } from "./veri.js";
+export { TUR_SAYISI, MEVSIMLER, BASLANGIC_YILI, turBilgisi, turAdi, tarihtenTura } from "./takvim.js";
+export { OYUN_KIMLIGI, DURUM_SURUMU, MODLAR, klon, yasayanlar, serbestler, bolgeleri, beyPayi, hamGelir, insanGucu, gucPuani, gucPayi, servetPayi, mesruiyetOrtalamasi, taraftarlar, makamSahibi, makamBecerisi, ahitBul, kusatmasi, icerde, ittifakli, siyasetCarpani } from "./durum.js";
+export { ESIK, sadakatDokumu, sadakatHedefi, erisir, bogazAcik, gemiDostu } from "./sadakat.js";
+export { KAN_BEDELI, FETVA_ESIGI, fetvaEsigi, olumEtiketi, iddiaciSuruyor } from "./kardes.js";
+export { EN_AZ_SEFER_ASKERI, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, seferTahmini, yurtCarpani } from "./savas.js";
+export { TERTIP_TURLERI, tertipHizi, kesifOlasiligi, tertipBasariOlasiligi, tertipSecenekleri, tertipMetni, sucOrtaklari } from "./tertip.js";
+export { AHIT_SURESI, AHIT_ADI, ahitDegerlendir } from "./ahit.js";
+export { MALIYET, SINIF, EYLEM_ADI, SALMA_ARASI, SALMA_CARPANI, eylemMetni, eylemAyni, kalanEp, orduHakki, orduTavani, askerKotasi } from "./eylemler.js";
+export { EKONOMI, gelirDokumu, giderDokumu, dengeDestegi } from "./ekonomi.js";
+export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri } from "./kartlar.js";
+export { hedefDurumu } from "./hedef.js";
+export { DUNYA_OLAYLARI } from "./tur.js";
+export { kosulSaglar, enGucluRakip } from "./kosul.js";
+export { divanPuani } from "./rakip.js";
+export { tarihiAn, tarihtenSapma, tarihiSonuc } from "./tarih.js";
+export { KAYIT_ANAHTARI, YUVA_SAYISI, durumSorunlari, kayitMetni, kayittanYukle, yuvayaKaydet, yuvadanYukle, yuvaBilgileri, yuvayiSil } from "./kayit.js";
+export { iHali, eHali, inHali } from "./dil.js";
+
+/** Yeni oyun. Aynı (şehzade, mod, zorluk, tohum) her zaman aynı oyunu başlatır. */
+export function yeniOyun(veri, ayar = {}) {
+  const durum = D.yeniOyun(veri, ayar);
+  sadakatBaslat(durum, veri);
+  dunyaTakvimi(durum, veri);
+  turBasi(durum, veri);
+  return durum;
+}
+
+/** Oyuncunun o an yapabileceği eylemler; her biri okunur metni ve sınıfıyla (ordu / divan / serbest). */
+export function eylemler(durum, veri) {
+  if (durum.sonuc || durum.bekleyen.length) return [];
+  return gecerliEylemler(durum, veri, durum.oyuncu).map((e) => ({ ...e, sinif: SINIF[e.tip], ad: EYLEM_ADI[e.tip], metin: eylemMetni(durum, veri, e) }));
+}
+
+function eylemiAyikla(eylem) {
+  const { sinif: _s, ad: _a, metin: _m, ...cekirdek } = eylem ?? {};
+  return cekirdek;
+}
+
+/** Oyuncunun eylemini uygular. Geçersiz eylemde durum aynen döner ve sonuc.tamam false olur. */
+export function oyna(durum, veri, eylem) {
+  if (durum.sonuc) return { durum, sonuc: { tamam: false, hata: "Oyun bitti." } };
+  if (durum.bekleyen.length) return { durum, sonuc: { tamam: false, hata: "Önce bekleyen kararı ver." } };
+  const yeni = D.klon(durum);
+  const sonuc = eylemUygulaIc(yeni, veri, yeni.oyuncu, eylemiAyikla(eylem));
+  if (!sonuc.tamam) return { durum, sonuc };
+  konumlariDuzelt(yeni, veri);
+  sonucKontrol(yeni, veri);
+  bekleyenleriAyikla(yeni, veri);
+  return { durum: yeni, sonuc };
+}
+
+/** Bekleyen karara (olay kartı, esir kardeş, ahit teklifi) yanıt verir. */
+export function kararVer(durum, veri, secim) {
+  if (durum.sonuc) return { durum, sonuc: { tamam: false, hata: "Oyun bitti." } };
+  const yeni = D.klon(durum);
+  const sonuc = kararUygulaIc(yeni, veri, secim);
+  return sonuc.tamam ? { durum: yeni, sonuc } : { durum, sonuc };
+}
+
+/** Mevsimi kapatır: rakipler oynar, dünya döner, yeni mevsim başlar. */
+export function turuBitir(durum, veri) {
+  if (durum.sonuc) return { durum, sonuc: { tamam: false, hata: "Oyun bitti." } };
+  if (durum.bekleyen.length) return { durum, sonuc: { tamam: false, hata: "Önce bekleyen kararı ver." } };
+  const yeni = D.klon(durum);
+  turSonu(yeni, veri);
+  return { durum: yeni, sonuc: { tamam: true } };
+}
+
+/** Oyuncunun şehzadesini de kurallarla oynatıp bir mevsim ilerletir (durumu DEĞİŞTİRİR; iç kullanım ve hız için). */
+export function botAdimiIc(durum, veri) {
+  if (durum.sonuc) return durum;
+  yzOyna(durum, veri, durum.oyuncu, { oyuncuBotu: true });
+  konumlariDuzelt(durum, veri);
+  if (!sonucKontrol(durum, veri)) turSonu(durum, veri, {});
+  return durum;
+}
+
+/** Saf sürüm: bir mevsimi bot oynar, yeni durumu döndürür. */
+export function botAdimi(durum, veri) {
+  return botAdimiIc(D.klon(durum), veri);
+}
+
+/** Baştan sona bot oyunu: denge testleri ve terminaldeki --bot kipi bunu kullanır. */
+export function botOyunu(veri, ayar = {}) {
+  const durum = yeniOyun(veri, ayar);
+  let guvenlik = 0;
+  while (!durum.sonuc && guvenlik++ < veri.sabit.turSayisi + 2) botAdimiIc(durum, veri);
+  return durum;
+}
+
+/** Arayüz ve terminal için özet: takvim, oyuncunun eli, şehzadelerin görünen hâli. Rakiplerin tertipleri gizlidir. */
+export function ozet(durum, veri) {
+  const sira = Math.min(durum.tur, veri.sabit.turSayisi - 1);
+  const b = turBilgisi(sira);
+  const sehzadeler = {};
+  for (const p of veri.sehzadeSirasi) {
+    const s = durum.sehzadeler[p];
+    const tanim = veri.sehzade[p];
+    sehzadeler[p] = {
+      id: p,
+      ad: tanim.ad,
+      renk: tanim.renk,
+      hayatta: s.hayatta,
+      durum: s.durum,
+      konum: s.konum,
+      saray: s.saray,
+      tutan: s.tutan,
+      akce: Math.floor(s.akce),
+      asker: Math.round(s.asker),
+      orduTavani: s.hayatta ? orduTavani(durum, veri, p) : 0,
+      mesruiyet: { ...s.mesruiyet },
+      kan: s.kan,
+      ilan: s.ilan,
+      tabi: s.tabi,
+      bezginlik: s.bezginlik,
+      iller: D.bolgeleri(durum, p),
+      gelir: gelirDokumu(durum, veri, p).toplam,
+      gider: giderDokumu(durum, veri, p).toplam,
+      gucPayi: Math.round(D.gucPayi(durum, veri, p) * 100),
+      siyasetler: [...s.siyasetler],
+      makamlar: { ...s.makamlar },
+      taraftar: D.taraftarlar(durum, p),
+      olum: s.olum,
+    };
+  }
+  const oyuncu = durum.oyuncu;
+  return {
+    tur: durum.tur,
+    turNo: sira + 1,
+    turSayisi: veri.sabit.turSayisi,
+    zaman: turAdi(sira),
+    yil: b.yil,
+    mevsim: b.mevsim,
+    mod: durum.mod,
+    zorluk: durum.zorluk,
+    oyuncu,
+    ep: durum.sonuc ? 0 : kalanEp(durum, veri, oyuncu),
+    epToplam: veri.sabit.eylemPuani,
+    orduHakki: !durum.sonuc && orduHakki(durum, oyuncu),
+    bekleyen: durum.bekleyen.length,
+    sonuc: durum.sonuc,
+    sehzadeler,
+    kusatmalar: Object.entries(durum.kusatmalar).map(([bolge, k]) => ({ bolge, kim: k.kim, ilerleme: k.ilerleme, gereken: Math.max(1, durum.bolgeler[bolge].kale - 1), icerde: k.icerde })),
+    ahitler: durum.ahitler.map((x) => ({ ...x })),
+    tertipler: durum.tertipler.filter((t) => t.kim === oyuncu).map((t) => ({ ...t, metin: tertipMetni(veri, t), hazir: t.guc >= 100 })),
+    bayraklar: { ...durum.bayraklar },
+  };
+}
+
+/** Oyuncunun eylem listesinde verilen eylemin tam karşılığını bulur (arayüz düğmeleri için). */
+export function eylemBul(durum, veri, eylem) {
+  const cekirdek = eylemiAyikla(eylem);
+  return eylemler(durum, veri).find((e) => eylemAyni(eylemiAyikla(e), cekirdek)) ?? null;
+}
