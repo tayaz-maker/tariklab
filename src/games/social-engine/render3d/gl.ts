@@ -10,8 +10,8 @@ out vec3 vPos; out vec3 vNrm; out vec3 vCol; out vec2 vUv; out float vMat; out v
 void main(){
   vec3 p = aPos;
   if (aMat > 5.5 && aMat < 6.5) { // a crown is ragged, not a ball; and leaves stir
-    p += aNrm*(sin(aPos.x*7.3 + aPos.y*5.1)*sin(aPos.z*6.7 - aPos.y*4.3)*0.085 + sin(aPos.x*17.0 + aPos.z*13.0 + aPos.y*11.0)*0.04)*(0.3 + 0.7*smoothstep(1.0, 1.7, aPos.y))*(1.0 - smoothstep(3.6, 4.2, aPos.y));
-    p.x += sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012*aPos.y; p.z += cos(uTime*1.1 + aPos.x*1.7)*0.010*aPos.y;
+    p += aNrm*(sin(aPos.x*7.3 + aPos.y*5.1)*sin(aPos.z*6.7 - aPos.y*4.3)*0.085 + sin(aPos.x*17.0 + aPos.z*13.0 + aPos.y*11.0)*0.015)*(0.3 + 0.7*smoothstep(1.0, 1.7, aPos.y))*(1.0 - smoothstep(3.6, 4.2, aPos.y));
+    float gust = 0.55 + 0.45*sin(uTime*0.37 + aPos.x*0.11 + aPos.z*0.07); p.x += (sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012 + 0.01*gust)*aPos.y*gust; p.z += cos(uTime*1.1 + aPos.x*1.7)*0.010*aPos.y*gust;
   }
   vPos = p; vNrm = aNrm; vCol = aCol; vUv = aUv; vMat = aMat; vL = uLVP*vec4(p,1.0); gl_Position = uVP*vec4(p,1.0);
 }`;
@@ -195,12 +195,24 @@ void main(){
     em = alb*vUv.x*(vUv.y > 0.5 ? 1.0 : uNight);
   } else if (vMat > 5.5 && vMat < 6.5) {
     // foliage: clumps of light and shade, and light coming through the leaves
-    // shade the crown as one mass with faceted clumps, not as a heap of smooth balls
-    vec3 fn = normalize(cross(dFdx(vPos), dFdy(vPos))); if (dot(fn, n) < 0.0) fn = -fn;
-    n = normalize(n*0.45 + fn*0.4 + vec3(0.0, 0.5, 0.0));
+    // the crown's normals point out of one soft volume (see Geo.volume); each leaf catches the
+    // light at its own tilt, with dark gaps between the leaves
     vec3 lp = vPos*vec3(1.0, 1.25, 1.0);
-    float lf = vnoise(lp.xz*19.0 + lp.y*13.0), lg = vnoise(lp.xz*4.5 + lp.y*3.7 + 7.0), lh = hash(floor(lp.xz*46.0) + floor(lp.y*46.0));
-    alb *= 0.66 + 0.3*lf + 0.26*lg + 0.1*lh;
+    float lf = vnoise(lp.xz*19.0 + lp.y*13.0), lg = vnoise(lp.xz*4.5 + lp.y*3.7 + 7.0), lh = vnoise(lp.xz*41.0 - lp.y*37.0 + 3.0);
+    vec3 lq = vPos*11.0, li = floor(lq), lfr = fract(lq);
+    float d1 = 8.0, d2 = 8.0, lid = 0.0;
+    for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+      vec3 c = vec3(float(i), float(j), float(k)), cc = li + c;
+      vec2 hk = cc.xz + cc.y*vec2(7.13, 3.71);
+      vec3 o = c + vec3(hash(hk), hash(hk + 17.3), hash(hk + 41.9))*0.8 + 0.1 - lfr;
+      float d = dot(o, o);
+      if (d < d1) { d2 = d1; d1 = d; lid = hash(hk + 5.1); } else if (d < d2) d2 = d;
+    }
+    // far off, the leaves are smaller than a pixel: let them merge instead of shimmering
+    float lfade = smoothstep(1.1, 0.35, length(fwidth(lq)));
+    float gap = mix(1.0, smoothstep(0.0, 0.18, sqrt(d2) - sqrt(d1)), lfade), ta = lid*6.2832;
+    n = normalize(n + 0.38*lfade*vec3(cos(ta), 0.35, sin(ta))*(lid*0.6 + 0.4) + 0.12*vec3(lf - 0.5, 0.0, lh - 0.5));
+    alb *= (0.7 + 0.26*lf + 0.22*lg)*(0.9 + 0.24*mix(0.5, lid, lfade))*(0.7 + 0.32*gap);
     float pinkish = step(vCol.g*1.15, vCol.r), tall = smoothstep(0.9, 1.6, vPos.y);
     // the year turns: blossom goes over to green, green to gold and rust, and in winter most of the leaves are down
     if (uSeason.z > 0.01 && tall > 0.5 && hash(floor(vPos.xz*13.0) + floor(vPos.y*13.0)*7.31) < uSeason.z*0.9) discard;
@@ -218,7 +230,9 @@ void main(){
   }
   // and snow caps whatever faces the sky: awnings, flat roofs, ledges, the tops of walls and lamps
   if (uSeason.w*uSnowK > 0.01 && (vMat < 0.5 || (vMat > 4.5 && vMat < 5.5)) && vPos.y > 0.25) alb = mix(alb, vec3(0.93,0.95,0.98), uSeason.w*uSnowK*smoothstep(0.75, 0.95, n.y)*0.9);
-  float ndl = max(dot(n, uSunDir), 0.0);
+  bool leafy = vMat > 5.5 && vMat < 6.5;
+  // leaves wrap the light round the crown and let some of it through
+  float ndl = leafy ? max((dot(n, uSunDir) + 0.35)/1.35, 0.0) : max(dot(n, uSunDir), 0.0);
   float sh = mix(1.0, shade(ndl), uShadowK);
   // slow cloud shadows drifting across the district by day
   vec2 cp = vPos.xz*0.07 + vec2(uTime*0.012, uTime*0.005), ci = floor(cp), cf = fract(cp); cf = cf*cf*(3.0 - 2.0*cf);
@@ -229,8 +243,9 @@ void main(){
   vec3 lit = alb*(hemi + uSunCol*ndl*sh + uSunCol*0.07*(1.0-n.y)*uShadowK);
   if (rough < 0.99) { vec3 h = normalize(uSunDir - uCamDir); lit += uSunCol*pow(max(dot(n,h),0.0), 40.0)*(1.0-rough)*sh*0.5; }
   lit += uSunCol*spec*sh;
+  if (leafy) lit += alb*uSunCol*pow(max(dot(uCamDir, uSunDir), 0.0), 3.0)*0.35*(1.0 - uNight);
   // a soft rim of sky light on round things, so figures and foliage stand off the ground
-  if (vMat < 0.5 || vMat > 5.5) lit += alb*uSky*pow(1.0 - max(dot(n, -uCamDir), 0.0), 2.5)*0.55;
+  if (vMat < 0.5 || vMat > 5.5) lit += alb*uSky*pow(1.0 - max(dot(n, -uCamDir), 0.0), 2.5)*(leafy ? 0.22 : 0.55);
   for (int i=0;i<24;i++){ if (i>=uLamps) break;
     vec3 d = uLamp[i].xyz - vPos; float r2 = dot(d,d);
     float a = uLamp[i].w*2.3/(1.0 + r2*0.8) * smoothstep(81.0, 9.0, r2);
@@ -253,7 +268,7 @@ void main(){
 
 const DEPTH_VS = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=4) in float aMat; uniform mat4 uLVP; uniform float uTime; out vec3 vPos; out float vMat;
-void main(){ vMat = aMat; vec3 p = aPos; if (aMat > 5.5 && aMat < 6.5) { p += aNrm*(sin(aPos.x*7.3 + aPos.y*5.1)*sin(aPos.z*6.7 - aPos.y*4.3)*0.085 + sin(aPos.x*17.0 + aPos.z*13.0 + aPos.y*11.0)*0.04)*(0.3 + 0.7*smoothstep(1.0, 1.7, aPos.y))*(1.0 - smoothstep(3.6, 4.2, aPos.y)); p.x += sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012*aPos.y; } vPos = p; gl_Position = uLVP*vec4(p,1.0); }`;
+void main(){ vMat = aMat; vec3 p = aPos; if (aMat > 5.5 && aMat < 6.5) { p += aNrm*(sin(aPos.x*7.3 + aPos.y*5.1)*sin(aPos.z*6.7 - aPos.y*4.3)*0.085 + sin(aPos.x*17.0 + aPos.z*13.0 + aPos.y*11.0)*0.015)*(0.3 + 0.7*smoothstep(1.0, 1.7, aPos.y))*(1.0 - smoothstep(3.6, 4.2, aPos.y)); float gust = 0.55 + 0.45*sin(uTime*0.37 + aPos.x*0.11 + aPos.z*0.07); p.x += (sin(uTime*1.3 + aPos.z*2.1 + aPos.y*3.0)*0.012 + 0.01*gust)*aPos.y*gust; p.z += cos(uTime*1.1 + aPos.x*1.7)*0.010*aPos.y*gust; } vPos = p; gl_Position = uLVP*vec4(p,1.0); }`;
 const DEPTH_FS = `#version 300 es
 precision highp float; in vec3 vPos; in float vMat; uniform float uBare;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
@@ -660,7 +675,9 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
     return seen.size;
   };
 
-  return { gl, mesh, fill, texture, retexture, resize, render, colours, software };
+  /** The widest texture this GPU takes; the ground is painted as large as it allows (and the light setting wants). */
+  const maxTex = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 4096;
+  return { gl, mesh, fill, texture, retexture, resize, render, colours, software, maxTex, lite };
 }
 export type Engine = NonNullable<ReturnType<typeof createEngine>>;
 
