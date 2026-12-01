@@ -370,3 +370,31 @@ test("standing talking with someone the day before they fall ill can pass it on"
   }
   assert.ok(!hasFlu(w.player, minuteOf(w)) || !/bulaşmış/.test(w.toast?.text ?? ""));
 });
+
+test("in the cold months the simit seller roasts chestnuts too, and a cone of them warms the hands", () => {
+  const seller = PEOPLE.find((q) => q.id === "ilyas")!;
+  assert.ok(seller.job!.sells!.includes("kestane"));
+  assert.ok(ITEMS.kestane.cold && ITEMS.kestane.warm! > 0);
+  const at = (day: number): { w: World; ids: string[] } => {
+    const w = createWorld(17);
+    setClock(w, day, hm(6));
+    for (let i = 0; i < 4 * 60; i++) {
+      stepMany(w, TPM);
+      const n = w.npcs.find((q) => q.id === "ilyas")!;
+      if (n.act.type === "work" && n.pi >= n.path.length && !n.hidden) break;
+    }
+    const n = w.npcs.find((q) => q.id === "ilyas")!;
+    assert.equal(n.act.type, "work");
+    [w.player.x, w.player.y] = [n.x, n.y + 1];
+    assert.ok(talkStart(w, "ilyas"));
+    return { w, ids: w.convo!.opts.map((o) => o.id) };
+  };
+  assert.ok(!at(30).ids.includes("buy:kestane"), "no chestnuts in May");
+  const jan = at(JAN_15);
+  assert.ok(jan.ids.includes("buy:kestane"));
+  jan.w.player.cold = 50;
+  jan.w.player.money = 20;
+  assert.ok(talkChoose(jan.w, "buy:kestane"));
+  assert.equal(jan.w.player.money, 20 - ITEMS.kestane.price);
+  assert.equal(jan.w.player.cold, 50 - ITEMS.kestane.warm!);
+});

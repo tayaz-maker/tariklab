@@ -69,7 +69,7 @@ export const SMALL: Record<string, string[]> = {
   work_bakkal: ["Domatesler bu sabah geldi, mis gibi.", "Ne lazımsa söyle, yoksa da getirtirim."],
   work_lokanta: ["Bugün kuru fasulye var, pilav üstü. Öğlen biter, haberin olsun.", "Tencereler ocakta, buyur otur."],
   work_balik: ["İstavrit bol, lüfer nazlı bu hafta.", "Balık bu sabah çıktı; gözüne bak, anlarsın."],
-  work_simit: ["Simitler sıcak, fırından yeni çıktı.", "Vapur gelmeden tezgâh boşalır, erken davran."],
+  work_simit: ["Simitler sıcak, fırından yeni çıktı.", "Vapur gelmeden tezgâh boşalır, erken davran.", "Kışın mangalı da yakarım; kestane kokusu iskeleye kadar gider."],
   work_sahaf: ["Kitap karıştırmak serbest, okumak da serbest.", "Bugün iki şiir kitabı geldi, kıymetli şeyler."],
   work_iskele: ["Seferler saatinde, şimdilik. Lodos çıkarsa bilemem.", "Karşıya geçeceksen jetonunu hazır et."],
   work_kayik: ["Deniz bugün sakin; kürek çekmelik hava.", "Lodos yarın gelir, denizin rengi öyle diyor."],

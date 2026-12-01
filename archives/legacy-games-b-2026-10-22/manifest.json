@@ -7734,7 +7734,7 @@
     },
     {
       "path": "public/games/tc-sim/index.html",
-      "sha256": "6e1df6932775dcefab0b82a28419376cabbe4fc4f0626a1cd9328d6ff0f29488"
+      "sha256": "8cc04ff6782f0e74170c3a284a5120a93c1127dcbf6158020c8928d43361a8f7"
     },
     {
       "path": "public/games/tc-sim/js/adult-life-events.js",
@@ -8026,7 +8026,7 @@
     },
     {
       "path": "public/games/tc-sim/region-map.css",
-      "sha256": "db8d6de1ed8109e49f75224b4bb46071333f73d27ecb5fc2059c7c2be1d6a0d9"
+      "sha256": "ec5a4b99b7c23805ecb5cc0ca070811818a4ce608b427e8fe4266897a413ebf1"
     },
     {
       "path": "public/games/tc-sim/styles.css",
@@ -8034,7 +8034,7 @@
     },
     {
       "path": "public/games/tc-sim/ui-shell.css",
-      "sha256": "cd8791e2a442d99a04864dd151cc52711c442c4ea81d4ca0d00c8e4305ec3584"
+      "sha256": "046503d59572849c769630a07c8f8b3f513e60c265d1e7b0e57eb9d704a3ccb8"
     }
   ],
   "productionRemovedBytes": 8779396

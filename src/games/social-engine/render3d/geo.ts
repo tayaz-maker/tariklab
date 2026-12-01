@@ -5,7 +5,7 @@ export const STRIDE = 12;
 /** Heights in the 2D art are pixels; this many of them make one tile of height in 3D. */
 export const PX_H = 39.19;
 
-export const MAT = { plain: 0, tile: 1, water: 2, glow: 3, ground: 4, wall: 5, leaf: 6, halo: 7 } as const;
+export const MAT = { plain: 0, tile: 1, water: 2, glow: 3, ground: 4, wall: 5, leaf: 6, halo: 7, cloth: 8, skin: 9 } as const;
 
 const hexCache = new Map<string, [number, number, number] | null>();
 /** "#rrggbb" or "rgb(a)(…)" to linear-ish 0–1 components; null for anything too transparent to be a surface. */
@@ -87,6 +87,32 @@ export class Geo {
     d[o + 9] = u;
     d[o + 10] = v;
     d[o + 11] = this.mat;
+  }
+  /**
+   * Turn the normals of everything drawn since vertex `from` towards the outside of one rounded
+   * volume centred on (x, y, h): a crown of leaves is lit as a single soft mass, not as a heap of
+   * separate balls with hard creases between them. `k` is how far the normals are pulled (0–1).
+   */
+  volume(from: number, x: number, y: number, h: number, rx: number, rh: number, k: number): void {
+    const c = this.w([x, y, h]),
+      d = this.data;
+    for (let i = from; i < this.n; i++) {
+      const o = i * STRIDE,
+        vx = (d[o] - c[0]) / rx,
+        vy = (d[o + 1] - c[1]) / rh,
+        vz = (d[o + 2] - c[2]) / rx,
+        vl = Math.hypot(vx, vy, vz) || 1;
+      let nx = d[o + 3] * (1 - k) + (vx / vl) * k,
+        ny = d[o + 4] * (1 - k) + (vy / vl) * k,
+        nz = d[o + 5] * (1 - k) + (vz / vl) * k;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl;
+      ny /= nl;
+      nz /= nl;
+      d[o + 3] = nx;
+      d[o + 4] = ny;
+      d[o + 5] = nz;
+    }
   }
   /** A triangle through three game-space points (x, y, h). */
   tri(a: V3, b: V3, c: V3, col: V3, ua = this.glow, va = this.on, ub = this.glow, vb = this.on, uc = this.glow, vc = this.on): void {

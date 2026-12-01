@@ -431,6 +431,15 @@ function goPier(w: World, n: Npc, m: number, dock: number): boolean {
   return !!s && goSpot(w, n, s, till("waitFerry", dayOf(m) * DAY + dock + 7));
 }
 
+/** Called over for a game on the pitch: drop what they were doing (if it can be dropped) and come and play. */
+export function joinGame(w: World, n: Npc, minutes: number): boolean {
+  const busy = ["sleep", "work", "workHidden", "eat", "homeMeal", "waitFerry", "waitTram", "ride", "play"];
+  if (n.hidden === "away" || n.tram || w.convo?.npc === n.id || busy.includes(n.act.type) || busy.includes(n.goal?.type ?? "") || (n.flu ?? 0) > minuteOf(w)) return false;
+  release(w, n);
+  const s = freeSpot(w, n, "pitch");
+  return !!s && goSpot(w, n, s, dur("play", minutes));
+}
+
 export function decide(w: World, n: Npc, m: number): void {
   release(w, n);
   const tod = todOf(m),
