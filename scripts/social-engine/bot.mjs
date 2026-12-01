@@ -3,7 +3,7 @@
 // console error. Start scripts/social-engine/serve.mjs first.
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -377,6 +377,55 @@ try {
   assert.ok(Math.abs(loaded.x - saved.x) < 0.01 && Math.abs(loaded.y - saved.y) < 0.01, "position restored");
   assert.equal(loaded.met.length, saved.met.length);
   report.checks.saveReload = true;
+
+  // ---- photograph mode: the game stands still, the picture can be dressed and saved, and nothing is changed by it ----
+  await page.keyboard.press("Escape");
+  await page.click('#panel [data-a="photo"]');
+  await page.waitForSelector("#photo:not([hidden])");
+  const frozen = await se(page, () => [window.__se.world().tick, window.__se.world().weather.kind]);
+  assert.equal(await se(page, () => getComputedStyle(document.querySelector("#hud")).display), "none", "the HUD is out of the picture");
+  await se(page, () => {
+    const i = document.querySelector("#photo-tod");
+    i.value = "1260";
+    i.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.click('#photo-season [data-s="4"]');
+  await page.click('#photo-weather [data-w="rain"]');
+  assert.equal(await page.textContent("#photo-clock"), "21:00");
+  await page.waitForTimeout(600);
+  const [shot] = await Promise.all([page.waitForEvent("download", { timeout: 20000 }), page.click("#photo-save")]);
+  assert.match(shot.suggestedFilename(), /^daramcik-.*\.png$/);
+  assert.ok(statSync(await shot.path()).size > 20000, "the saved picture is a real image");
+  await page.screenshot({ path: join(out, "photo.png") });
+  assert.deepEqual(await se(page, () => [window.__se.world().tick, window.__se.world().weather.kind]), frozen, "the game did not move and its weather is its own");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#photo", { state: "hidden" });
+  assert.equal(await se(page, () => document.body.classList.contains("in-photo")), false);
+  report.checks.photo = true;
+
+  // ---- the tram: a ticket at a stop, a journey that takes its time, off at the other end -------
+  await se(page, () => {
+    const p = window.__se.world().player;
+    p.x = 10.5;
+    p.y = 9.5;
+    p.money = Math.max(p.money, 20);
+  });
+  if ((await se(page, () => window.__se.minute() % 1440)) >= 360) {
+    await page.waitForFunction(() => /Tramvaya bin/.test(document.querySelector("#prompt").textContent) && !document.querySelector("#prompt").hidden, null, { timeout: 8000 });
+    await page.keyboard.press("KeyE");
+    await page.waitForSelector('#panel [data-svc="git4"]');
+    assert.match(await page.textContent("#panel h2"), /Martı durağı/);
+    const cash = await se(page, () => window.__se.world().player.money);
+    await page.click('#panel [data-svc="git4"]');
+    await page.waitForFunction(() => window.__se.world().player.held === "tramvay");
+    await page.waitForFunction(() => /Sonraki durak: Cami/.test(document.querySelector("#sleep-label").textContent), null, { timeout: 5000 });
+    await page.waitForFunction(() => window.__se.world().player.held === null, null, { timeout: 40000 });
+    const there = await se(page, () => [window.__se.world().player.x, window.__se.world().player.y, window.__se.world().player.money]);
+    assert.deepEqual(there.slice(0, 2), [72.5, 9.5], "set down at the Cami stop");
+    assert.ok(Math.abs(cash - there[2] - 2.3) < 0.001, "for the price of one ticket");
+    await page.screenshot({ path: join(out, "tram.png") });
+    report.checks.tram = true;
+  } else report.checks.tram = "no service at this hour";
   await page.keyboard.press("KeyJ");
   await page.click('#panel [data-tab="people"]');
   await page.screenshot({ path: join(out, "journal.png") });

@@ -1,3 +1,4 @@
+import { isWinter } from "../core/season.ts";
 import type { World } from "../core/types.ts";
 import { TPM, minuteOf, todOf, dayOf, hm } from "../core/time.ts";
 import { rnd, rint } from "../core/rng.ts";
@@ -39,8 +40,8 @@ export function step(w: World): void {
     for (const n of w.npcs) n.money = Math.min(2500, n.money + 45 + rint(w, 0, 30)); // a day's wage or pension in 2017 lira, abstracted for now
   }
   if (w.weather.kind === "rain") {
-    if (m === w.weather.from) say(w, m, "Yağmur başladı; meydan boşalıyor.");
-    if (m === w.weather.to) say(w, m, "Yağmur dindi.");
+    if (m === w.weather.from) say(w, m, isWinter(m) ? "Kar başladı; meydan boşalıyor." : "Yağmur başladı; meydan boşalıyor.");
+    if (m === w.weather.to) say(w, m, isWinter(m) ? "Kar dindi." : "Yağmur dindi.");
   }
   ferryMinute(w, m);
   for (const n of w.npcs) npcMinute(w, n, m);

@@ -1,5 +1,5 @@
 import type { Look, World } from "../core/types.ts";
-import { DAY, DAY_NAMES, TPM, clockText, dateOf, dateText, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, DAY_NAMES, START_MIN, TPM, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
 import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
@@ -16,7 +16,8 @@ import { listSlots, readSlot, writeSlot, type Storage } from "../sim/save.ts";
 import { BIO } from "../world/lines.ts";
 import { createRenderer, type View } from "../render/renderer.ts";
 import { heatStars, heatWord } from "../sim/crime.ts";
-import { TRAM_FARE } from "../sim/tram.ts";
+import { TRAM_FARE, TRAM_STOPS, rideX } from "../sim/tram.ts";
+import { isWinter } from "../core/season.ts";
 import { createRenderer3d, showSeason } from "../render3d/renderer3d.ts";
 import { drawPerson, drawPortrait } from "../render/people.ts";
 import { HAIR, SKIN, TOPS, BOTTOMS, PAL } from "../render/palette.ts";
@@ -71,6 +72,10 @@ let last = performance.now();
 const view: View = { x: 24, y: 17, zoom: 1.4 };
 let zoomUser = 1;
 let zoomMood = 1;
+// photograph mode: the game stands still while the player picks the hour, the weather, the season and the frame
+let photo: { tod: number; weather: "clear" | "cloudy" | "rain"; season: number; x: number; y: number; zoom: number; save: boolean } | null = null;
+const PHOTO_SEASONS: [number, number][] = [[0, 0], [4, 22], [7, 15], [10, 28], [1, 15]];
+const photoKeys = new Set<string>();
 const prev = new Map<string, [number, number]>();
 const keys = new Set<string>();
 let auto: [number, number] | null = null;
@@ -116,14 +121,83 @@ function applyInput(w: World): void {
   p.run = keys.has("ShiftLeft") || keys.has("ShiftRight");
 }
 
+// ---- photograph mode --------------------------------------------------------------------
+
+function photoOpen(): void {
+  if (!world) return;
+  closePanel();
+  paused = true;
+  photo = { tod: todOf(minuteOf(world)), weather: world.weather.kind === "rain" ? "cloudy" : world.weather.kind, season: 0, x: world.player.x, y: world.player.y, zoom: 1, save: false };
+  document.body.classList.add("in-photo");
+  $("photo").hidden = false;
+  photoSync();
+}
+
+function photoClose(): void {
+  if (!photo) return;
+  photo = null;
+  photoKeys.clear();
+  showSeason(0, 0);
+  paused = false;
+  document.body.classList.remove("in-photo");
+  $("photo").hidden = true;
+}
+
+function photoSync(): void {
+  if (!photo) return;
+  $<HTMLInputElement>("photo-tod").value = String(photo.tod);
+  $("photo-clock").textContent = `${String(Math.floor(photo.tod / 60)).padStart(2, "0")}:${String(photo.tod % 60).padStart(2, "0")}`;
+  for (const b of $("photo-weather").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.w === photo.weather));
+  for (const b of $("photo-season").querySelectorAll("button")) b.setAttribute("aria-pressed", String(Number(b.dataset.s) === photo.season));
+  const [mo, d] = PHOTO_SEASONS[photo.season];
+  showSeason(mo, d);
+}
+
+/** Hand the player the picture on screen as a PNG file. Runs straight after a draw, while the frame is still there. */
+function photoSave(): void {
+  const shot = renderer3d ? renderer3d.snapshot() : canvas;
+  shot.toBlob((blob) => {
+    if (!blob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `daramcik-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, "image/png");
+}
+
+$("photo-tod").addEventListener("input", (e) => {
+  if (!photo) return;
+  photo.tod = Number((e.target as HTMLInputElement).value);
+  photoSync();
+});
+$("photo-weather").addEventListener("click", (e) => {
+  const w0 = (e.target as HTMLElement).dataset?.w;
+  if (!photo || !w0) return;
+  photo.weather = w0 as "clear" | "cloudy" | "rain";
+  photoSync();
+});
+$("photo-season").addEventListener("click", (e) => {
+  const s0 = (e.target as HTMLElement).dataset?.s;
+  if (!photo || s0 === undefined) return;
+  photo.season = Number(s0);
+  photoSync();
+});
+$("photo-save").addEventListener("click", () => {
+  if (photo) photo.save = true;
+});
+$("photo-exit").addEventListener("click", photoClose);
+document.addEventListener("keyup", (e) => photoKeys.delete(e.code));
+
 // ---- main loop -----------------------------------------------------------------------------
 function frame(now: number): void {
   const dt = Math.min(250, now - last);
   last = now;
   const w = current();
-  const sleeping = mode === "play" && w.player.sleepUntil > 0;
+  const sleeping = mode === "play" && w.player.sleepUntil > 0,
+    riding = mode === "play" && w.player.held === "tramvay";
   if (!paused || mode === "title") {
-    acc += dt * (sleeping ? 90 : speed);
+    acc += dt * (riding ? 2 : sleeping ? 90 : speed);
     let n = 0;
     while (acc >= TICK_MS && n < 240) {
       remember(w);
@@ -148,17 +222,22 @@ function frame(now: number): void {
     // and looks a little ahead of someone walking
     const talkTo = w.convo ? w.npcs.find((q) => q.id === w.convo!.npc) : undefined,
       inside = !!venueAt(w.player.x, w.player.y),
-      mood = talkTo ? 1.17 : inside ? 1.09 : 1;
+      onTram = rideX(w),
+      mood = onTram !== null ? 1.12 : talkTo ? 1.17 : inside ? 1.09 : 1;
     zoomMood += (mood - zoomMood) * (1 - Math.exp(-dt / 420));
     view.zoom *= zoomMood;
-    if (talkTo) {
+    if (onTram !== null) {
+      // on the tram the camera rides with the car and the street goes by
+      x = onTram;
+      y = 10.8;
+    } else if (talkTo) {
       x = (x + talkTo.x) / 2;
       y = (y + talkTo.y) / 2;
     } else if (w.player.moving && !inside) {
       x += w.player.fx * 0.55;
       y += w.player.fy * 0.55;
     }
-    const k = 1 - Math.exp(-dt / (talkTo ? 260 : 150));
+    const k = 1 - Math.exp(-dt / (onTram !== null ? 90 : talkTo ? 260 : 150));
     view.x += (x - view.x) * k;
     view.y += (y - view.y) * k;
     target = findTarget(w);
@@ -172,9 +251,28 @@ function frame(now: number): void {
     target = null;
   }
   const t0 = qa ? performance.now() : 0;
-  const scene = { at, alpha, target, showPlayer: mode === "play", floats, marks: mode === "play" ? marksOf(w) : undefined };
+  const scene = { at, alpha, target: photo ? null : target, showPlayer: mode === "play" && w.player.held !== "tramvay", floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined };
+  // in photograph mode the same world is shown at another hour and under another sky, without touching it
+  let shown = w;
+  if (photo && mode === "play") {
+    const step = (dt / 1000) * 9 / photo.zoom;
+    if (photoKeys.has("KeyW")) { photo.x -= step; photo.y -= step; }
+    if (photoKeys.has("KeyS")) { photo.x += step; photo.y += step; }
+    if (photoKeys.has("KeyA")) { photo.x -= step; photo.y += step; }
+    if (photoKeys.has("KeyD")) { photo.x += step; photo.y -= step; }
+    photo.x = Math.max(-4, Math.min(W + 4, photo.x));
+    photo.y = Math.max(-2, Math.min(H + 2, photo.y));
+    view.x = photo.x;
+    view.y = photo.y;
+    view.zoom = base * photo.zoom;
+    const m0 = minuteOf(w);
+    shown = Object.assign(Object.create(w) as World, {
+      tick: (dayOf(m0) * DAY + photo.tod - START_MIN) * TPM,
+      weather: { kind: photo.weather, from: 0, to: photo.weather === "rain" ? Number.MAX_SAFE_INTEGER : 0 },
+    });
+  }
   try {
-    renderer.draw(w, view, now, scene);
+    renderer.draw(shown, view, now, scene);
   } catch (err) {
     // a graphics driver that cannot keep the 3D view going must not cost the player the game
     if (!renderer3d) throw err;
@@ -182,7 +280,11 @@ function frame(now: number): void {
     renderer3d = null;
     renderer = createRenderer(canvas);
     renderer.resize();
-    renderer.draw(w, view, now, scene);
+    renderer.draw(shown, view, now, scene);
+  }
+  if (photo?.save) {
+    photo.save = false;
+    photoSave();
   }
   if (qa) {
     drawMs.push(performance.now() - t0);
@@ -232,7 +334,8 @@ function hud(w: World, now: number): void {
   $("clock").textContent = clockText(m);
   $("date").textContent = `${dateText(m)} · ${DAY_NAMES[dowOf(m)]}`;
   const raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to;
-  $("weather").textContent = raining ? "Yağmur yağıyor" : w.weather.kind === "rain" ? "Yağmur bekleniyor" : WEATHER[w.weather.kind];
+  const winter = isWinter(m);
+  $("weather").textContent = (raining ? (winter ? "Kar yağıyor" : "Yağmur yağıyor") : w.weather.kind === "rain" ? (winter ? "Kar bekleniyor" : "Yağmur bekleniyor") : WEATHER[w.weather.kind]) + (winter ? ((w.player.cold ?? 0) >= 45 ? " · üşüyorsun" : " · ayaz") : "");
   const tod = todOf(m);
   const dock = FERRIES.find((a) => a + 5 >= tod);
   $("ferry").textContent = dock === undefined ? "Bugünün son vapuru kalktı" : dock <= tod ? "Vapur iskelede, kalkmak üzere" : `Sıradaki vapur ${clockText(dock)}`;
@@ -297,7 +400,8 @@ function hud(w: World, now: number): void {
   }
   $("toast").hidden = now > toastUntil || !!w.convo;
   $("sleep").hidden = !(p.sleepUntil > 0);
-  $("sleep-label").textContent = p.held === "nezaret" ? "İçeridesin…" : p.held === "hastane" ? "Hastanedesin…" : p.held === "gece" ? "Gece…" : p.held === "ibadet" ? "Huzur içinde…" : p.held === "dugun" ? "Düğün…" : "Uyuyorsun…";
+  $("sleep").classList.toggle("ride", p.held === "tramvay");
+  $("sleep-label").textContent = p.held === "tramvay" ? `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}` : p.held === "nezaret" ? "İçeridesin…" : p.held === "hastane" ? "Hastanedesin…" : p.held === "gece" ? "Gece…" : p.held === "ibadet" ? "Huzur içinde…" : p.held === "dugun" ? "Düğün…" : "Uyuyorsun…";
   if (w.over && panel !== "over") openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
 }
@@ -486,7 +590,7 @@ function openPanel(name: string, tab = "goals"): void {
     return;
   } else if (name === "pause") {
     el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
-      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="help">Nasıl oynanır</button><button data-a="quit">Ana menü</button></div></div>`;
+      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="photo">Fotoğraf modu</button><button data-a="help">Nasıl oynanır</button><button data-a="quit">Ana menü</button></div></div>`;
   } else if (name === "help") {
     el.innerHTML = `<div class="sheet card"><h2>Nasıl oynanır</h2>
       <h3>Hareket</h3><p><b>WASD</b> ya da ok tuşlarıyla yürü, <b>Shift</b> ile koş. Yere tıklarsan karakterin oraya kendisi yürür. Fare tekerleği yakınlaştırır.</p>
@@ -496,7 +600,9 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
       <h3>Karanlık işler</h3><p><b>F</b> tuşu kimse bakmıyorken yapılanları açar: yankesicilik, tezgâhtan aşırma, kavga, gasp, haraç, mal satmak, gece dükkân soymak. Her biri iz bırakır. Tanık varsa aranırsın; yakalanırsan nezaret, duruşma ve belki hapis seni bekler. Sahaf Pasajı'ndaki avukat dosyana bakar.</p>
       <h3>Karakter</h3><p>İtibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık ve güç yaptıklarınla değişir; Defter'in <b>Karakter</b> sekmesinde görürsün. İtibarlıya daha çok para verilir, sosyal olan daha çabuk sevilir, morali bozuk olan çabuk yorulur.</p>
-      <h3>Tramvay</h3><p>Çarşı Sokağı boyunca beş durak var: Martı, İskele Meydanı, Kanal, Değirmenaltı, Cami. Durak levhasının yanında <b>E</b> ile bin, ineceğin durağı seç. Bilet ${tl(TRAM_FARE)}; gece yarısından sabah altıya kadar sefer yok.</p>
+      <h3>Tramvay</h3><p>Çarşı Sokağı boyunca beş durak var: Martı, İskele Meydanı, Kanal, Değirmenaltı, Cami. Durak levhasının yanında <b>E</b> ile bin, ineceğin durağı seç. Bilet ${tl(TRAM_FARE)}; yolculuk birkaç dakika sürer, gece yarısından sabah altıya kadar sefer yok.</p>
+      <h3>Fotoğraf modu</h3><p>Mola menüsünden (<b>Esc</b>) açılır. Oyun durur; saati, havayı ve mevsimi seçer, <b>WASD</b> ile gezip tekerlekle yaklaşır, <b>Kaydet</b> ile gördüğünü PNG olarak indirirsin. Seçtiklerin yalnızca fotoğraf içindir; oyunun kendi saati ve havası değişmez.</p>
+      <h3>Kış</h3><p>Aralık sonundan şubat sonuna kar yatar. Sokakta kaldıkça üşürsün: enerjin daha çabuk düşer, uzun kalırsan moralin ve sağlığın da. Herhangi bir dükkâna ya da evine gir; çabucak ısınırsın.</p>
       <h3>Vapur</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>
       <div class="menu"><button class="primary" data-a="${world && Object.keys(world.player.done).length === 0 && world.tick < 400 ? "close" : "pause"}">Geri</button></div></div>`;
   } else if (name === "saves") {
@@ -542,6 +648,7 @@ $("panel").addEventListener("click", (e) => {
   const a = b.dataset.a;
   if (a === "close") closePanel();
   else if (a === "quit") toTitle();
+  else if (a === "photo") photoOpen();
   else if (a) openPanel(a);
   else if (b.dataset.svc) {
     const id = b.dataset.svc,
@@ -555,12 +662,8 @@ $("panel").addEventListener("click", (e) => {
         diff = world.player.money - money;
       if (diff) floats.push({ text: `${diff > 0 ? "+" : "−"}${tl(Math.abs(diff))}`, x: world.player.x, y: world.player.y, born: now, col: diff > 0 ? "#9be7a8" : "#ffd27a" });
       // a tram ride ends in the street, not at a counter: close the panel and say where you got off
-      if (svc.id === "tramvay" && /indin/.test(said)) {
-        closePanel();
-        world.toast = { text: said, tick: world.tick };
-        view.x = world.player.x;
-        view.y = world.player.y;
-      } else openService(svc.id, said);
+      if (svc.id === "tramvay" && world.player.held === "tramvay") closePanel();
+      else openService(svc.id, said);
     }
   } else if (b.dataset.tab) openPanel("journal", b.dataset.tab);
   else if (b.dataset.save) {
@@ -700,6 +803,14 @@ document.addEventListener("keydown", (e) => {
   if ((e.target as HTMLElement).matches?.("input")) return;
   if (mode !== "play" || !world) return;
   const w = world;
+  if (photo) {
+    // the keys frame the picture and nothing else
+    if (e.code === "Escape") photoClose();
+    else if (/^Key[WASD]$/.test(e.code)) photoKeys.add(e.code);
+    else return; // Tab, Space and Enter still work the controls
+    e.preventDefault();
+    return;
+  }
   if (e.code === "Escape") {
     e.preventDefault();
     if (w.convo) talkEnd(w);
@@ -750,10 +861,11 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("resize", () => renderer.resize());
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
-  zoomUser = Math.max(0.7, Math.min(1.6, zoomUser * (e.deltaY > 0 ? 0.92 : 1.08)));
+  if (photo) photo.zoom = Math.max(0.45, Math.min(2.6, photo.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+  else zoomUser = Math.max(0.7, Math.min(1.6, zoomUser * (e.deltaY > 0 ? 0.92 : 1.08)));
 }, { passive: false });
 canvas.addEventListener("click", (e) => {
-  if (mode !== "play" || !world || panel || world.convo) return;
+  if (mode !== "play" || !world || panel || world.convo || photo) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1),
     S = view.zoom * dpr,
     r = canvas.getBoundingClientRect();

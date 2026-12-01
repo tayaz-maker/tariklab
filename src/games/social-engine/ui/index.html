@@ -61,6 +61,15 @@
         <b id="sleep-clock">00:00</b>
       </section>
 
+      <section id="photo" class="photo" hidden aria-label="Fotoğraf modu">
+        <label>Saat <input id="photo-tod" type="range" min="0" max="1435" step="5" aria-label="Günün saati" /><b id="photo-clock">12:00</b></label>
+        <div class="seg" id="photo-weather" role="group" aria-label="Hava"><button data-w="clear">Açık</button><button data-w="cloudy">Bulutlu</button><button data-w="rain">Yağış</button></div>
+        <div class="seg" id="photo-season" role="group" aria-label="Mevsim"><button data-s="0">Takvim</button><button data-s="1">İlkbahar</button><button data-s="2">Yaz</button><button data-s="3">Sonbahar</button><button data-s="4">Kış</button></div>
+        <button id="photo-save" class="primary">Kaydet</button>
+        <button id="photo-exit">Çık</button>
+        <span class="hint">WASD ile gez · tekerlekle yaklaş · Esc ile çık</span>
+      </section>
+
       <section id="panel" class="panel" hidden role="dialog" aria-modal="true"></section>
 
       <section id="title" class="title">

@@ -1,3 +1,5 @@
+import { tramArrive } from "./tram.ts";
+import { isWinter } from "../core/season.ts";
 import type { Cat, ConvoOpt, Npc, World } from "../core/types.ts";
 import { rnd, rint, pick } from "../core/rng.ts";
 import { DAY, TPM, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
@@ -127,6 +129,12 @@ export function playerMinute(w: World, m: number): void {
       p.hunger += (40 - p.hunger) * 0.01;
       bump(p, "saglik", 0.012);
     }
+    if (m >= p.sleepUntil && p.held === "tramvay") {
+      w.toast = { text: tramArrive(w), tick: w.tick };
+      p.sleepUntil = 0;
+      p.held = null;
+      return;
+    }
     if (m >= p.sleepUntil) {
       w.toast = { text: p.held === "cezaevi" ? "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun. Bu sefer ucuz atlattın." : "Sokağa geri döndün.", tick: w.tick };
       p.sleepUntil = 0;
@@ -151,6 +159,17 @@ export function playerMinute(w: World, m: number): void {
   const fishing = !!p.seat && SPOTS[p.seat].t === "fish";
   // low spirits make everything heavier
   p.energy = Math.max(0, Math.min(100, p.energy + (p.seat && !fishing ? 0.03 : -0.045 * (p.stats.moral < 25 ? 1.3 : 1))));
+  // deep winter: the street takes it out of you, faster when it snows; any roof with a stove under it puts it back
+  if (isWinter(m)) {
+    const out = !venueAt(p.x, p.y),
+      before = p.cold ?? 0;
+    p.cold = Math.max(0, Math.min(100, before + (out ? (isRaining(w, m) ? 1.6 : 1) : -4)));
+    if (out) p.energy = Math.max(0, p.energy - 0.02);
+    if (p.cold >= 45) bump(p, "moral", -0.004);
+    if (p.cold >= 90) bump(p, "saglik", -0.006);
+    if (before < 45 && p.cold >= 45) w.toast = { text: "İliklerine kadar üşüdün. Bir çay ocağına, bir dükkâna gir; ısın.", tick: w.tick };
+    if (before >= 45 && p.cold < 20) w.toast = { text: "Isındın; parmakların yeniden senin.", tick: w.tick };
+  } else if (p.cold) p.cold = 0;
   // the body and the mood keep their own accounts
   if (p.hunger >= 95) bump(p, "saglik", -0.02);
   // inner strength blunts hard days

@@ -155,8 +155,12 @@ export type Player = {
   bets: Bet[];
   bj: Blackjack | null;
   poker: Poker | null;
-  /** Why the player is out of the world for a while (asleep is the default): a cell, a ward, a night out. */
+  /** Why the player is out of the world for a while (asleep is the default): a cell, a ward, a night out, a tram. */
   held: string | null;
+  /** How chilled the player is, 0..100: rises outdoors in deep winter, falls quickly indoors. */
+  cold?: number;
+  /** A tram journey under way: from which stop to which, and the minutes it starts and ends. */
+  ride?: { a: number; b: number; m0: number; m1: number } | null;
   home: Home;
   props: Property[];
   love: Love;

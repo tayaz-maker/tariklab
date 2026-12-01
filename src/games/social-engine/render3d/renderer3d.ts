@@ -5,6 +5,7 @@
 import { hash, hashStr } from "../core/rng.ts";
 import type { Npc, World } from "../core/types.ts";
 import { TPM, dateOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { seasonOf } from "../core/season.ts";
 import { ferryAt } from "../sim/ferry.ts";
 import { BUILDINGS, H, SPOTS, T, VENUES, W, homeOfTier, homeSpots, isOpenAt, isSheltered, tileAt, venueAt } from "../world/map.ts";
 import { AMBIENT } from "../world/lines.ts";
@@ -13,7 +14,7 @@ import { HH, HW, rrect } from "../render/iso.ts";
 import { heightOf } from "../render/buildings.ts";
 import { FERRY } from "../render/props.ts";
 import { CRIES, type Frame, type View } from "../render/renderer.ts";
-import { TRAM_STOPS as TRAM_LINE } from "../sim/tram.ts";
+import { TRAM_STOPS as TRAM_LINE, rideX } from "../sim/tram.ts";
 import { Geo, MAT, PX_H } from "./geo.ts";
 import { createEngine, lookAt, mul, norm, ortho, cross, type Item, type Scene } from "./gl.ts";
 import { BZ, SEA_H, buildCity, erguvan, groundH, type City } from "./city.ts";
@@ -26,20 +27,6 @@ const SHOP_HOURS: Record<string, [number, number]> = {
 // where butterflies live: a few spots on the grass
 const GRASS: [number, number][] = [];
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tileAt(x, y) === T.GRASS && hash(x, y, 77) < 0.12 && GRASS.length < 10) GRASS.push([x + 0.5, y + 0.5]);
-/**
- * What the time of year does to the district, from the date alone: Judas trees flower from late March to
- * early June, the leaves turn through October and are down by mid-December, snow lies from late December
- * to late February, and the first leaves are out again in March.
- */
-export function seasonOf(mo: number, d: number): [number, number, number, number] {
-  const doy = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][mo - 1] + d,
-    ramp = (a: number, b: number): number => Math.max(0, Math.min(1, (doy - a) / (b - a)));
-  const bloom = Math.min(ramp(78, 92), 1 - ramp(140, 160)),
-    autumn = Math.min(ramp(262, 300), 1 - ramp(345, 356)),
-    bare = doy < 120 ? 1 - ramp(62, 88) : ramp(318, 349),
-    snow = doy < 120 ? 1 - ramp(50, 60) : ramp(354, 362);
-  return [bloom, autumn, bare, snow];
-}
 let seasonOverride: [number, number] | null = null;
 /** For photographs and tests: show the district as on this day of the year, whatever the game's date. */
 export const showSeason = (mo: number, d: number): void => void (seasonOverride = mo ? [mo, d] : null);
@@ -342,7 +329,15 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     // the tram: runs the length of the street and back, calls at its stops, and waits for anyone on the line
     {
       // someone who has just ridden steps off beside the car: bring it to their stop
-      if (Math.abs(w.player.x - lastPX) > 5 && Math.abs(w.player.y - 9.5) < 0.3) {
+      const riding = rideX(w);
+      if (riding !== null) {
+        // the player is aboard: the car is wherever the journey has got to
+        car.dir = riding >= car.x ? 1 : -1;
+        if (w.player.ride) car.dir = TRAM_STOPS[w.player.ride.b] >= TRAM_STOPS[w.player.ride.a] ? 1 : -1;
+        car.v = Math.abs(riding - car.x) > 0.001 ? 2 : 0;
+        car.x = riding;
+        car.wait = 4000;
+      } else if (Math.abs(w.player.x - lastPX) > 5 && Math.abs(w.player.y - 9.5) < 0.3) {
         car.x = TRAM_STOPS.reduce((a, b) => (Math.abs(b - w.player.x) < Math.abs(a - w.player.x) ? b : a));
         car.v = 0;
         car.wait = 5000;
@@ -353,12 +348,17 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       const ahead = people.some(([px, py]) => py > TRAM_Y - 0.95 && py < TRAM_Y + 0.95 && (px - car.x) * car.dir > 1.2 && (px - car.x) * car.dir < 4.6);
       const next = TRAM_STOPS.filter((sx) => (sx - car.x) * car.dir > 0.02).sort((a, b) => (a - car.x) * car.dir - (b - car.x) * car.dir)[0];
       let want = 0;
-      if (car.wait > 0) car.wait -= dt;
+      // at the end of the line with nowhere further to go, it turns back
+      if (next === undefined && riding === null) car.dir = -car.dir;
+      if (riding !== null) want = 0;
+      else if (car.wait > 0) car.wait -= dt;
       else if (!ahead) want = next === undefined ? 0 : Math.min(2.4, 0.35 + Math.abs(next - car.x) * 1.1);
-      car.v += Math.max(-dt / 260, Math.min(dt / 700, want - car.v));
+      if (riding === null) car.v += Math.max(-dt / 260, Math.min(dt / 700, want - car.v));
       if (car.v < 0) car.v = 0;
-      const step = (car.v * dt) / 1000;
-      if (next !== undefined && Math.abs(next - car.x) <= step + 0.02 && car.wait <= 0 && !ahead) {
+      const step = riding === null ? (car.v * dt) / 1000 : 0;
+      if (riding !== null) {
+        // carried by the journey itself
+      } else if (next !== undefined && Math.abs(next - car.x) <= step + 0.02 && car.wait <= 0 && !ahead) {
         car.x = next;
         car.v = 0;
         car.wait = 6500;
@@ -673,5 +673,15 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalAlpha = 1;
   };
-  return { resize, draw, dispose, fail: () => void (lost = true), colours: () => engine.colours(), software: engine.software };
+  /** The picture as it stands, scene and lettering together. Only good straight after a draw, in the same frame. */
+  const snapshot = (): HTMLCanvasElement => {
+    const out = document.createElement("canvas");
+    out.width = glc.width;
+    out.height = glc.height;
+    const oc = out.getContext("2d")!;
+    oc.drawImage(glc, 0, 0);
+    oc.drawImage(overlay, 0, 0, out.width, out.height);
+    return out;
+  };
+  return { resize, draw, dispose, snapshot, fail: () => void (lost = true), colours: () => engine.colours(), software: engine.software };
 }
