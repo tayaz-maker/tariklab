@@ -367,6 +367,7 @@ function tradeAct(w: World, id: string, amount: number): string {
     if (p.fin.icra) return "İcra dosyan varken vergi levhası çıkmaz.";
     if (!pay(w, t.cost)) return `${t.label} için ${tl(t.cost)} sermaye gerekir.`;
     p.biz = { kind: arg, since: m, cash: 0, month: 0, red: 0, total: 0 };
+    p.done.bizOpened = 1;
     bump(p, "itibar", arg === "tezgah" ? 0.5 : 3);
     bump(p, "taninirlik", 2);
     w.feed.push({ m, text: `${p.name} iş kurmuş: ${t.label.toLocaleLowerCase("tr")}. Hayırlı olsun diyenler var.` });
@@ -426,6 +427,7 @@ export function lifeMinute(w: World, m: number): void {
         ownShop = p.props.some((x) => x.kind === "dukkan" && !x.let),
         costs = Math.max(0, t.monthly - (ownShop ? 2500 : 0)),
         tax = Math.max(0, r2(b.month * 0.2));
+      if (b.month - costs - tax > 0) p.done.bizProfit = (p.done.bizProfit ?? 0) + 1;
       b.cash = r2(b.cash - costs - tax);
       b.month = 0;
       if (b.cash < 0) {
