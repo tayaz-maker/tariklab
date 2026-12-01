@@ -52,7 +52,9 @@ button { cursor: pointer; font: inherit; }
 .feed div { background: rgba(15, 23, 38, 0.74); border-left: 3px solid var(--sea); padding: 6px 10px; border-radius: 0 8px 8px 0; font-size: 12.5px; animation: slide 0.4s ease-out; }
 .feed div time { color: var(--muted); margin-right: 6px; font-variant-numeric: tabular-nums; }
 @keyframes slide { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
-.prompt { position: absolute; bottom: 86px; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 18px 8px 8px; font-weight: 600; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.prompt { position: absolute; bottom: 86px; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 18px 8px 8px; font: 600 14px var(--sans); color: var(--paper); display: flex; align-items: center; gap: 10px; white-space: nowrap; pointer-events: auto; cursor: pointer; }
+.prompt[hidden] { display: none; }
+.prompt:hover, .prompt:focus-visible { border-color: var(--accent); outline: none; }
 .prompt kbd, .keys kbd { background: var(--accent); color: var(--ink); border-radius: 6px; padding: 2px 8px; font: 700 12px var(--sans); }
 .toast { position: absolute; bottom: 136px; left: 50%; transform: translateX(-50%); background: rgba(246, 239, 220, 0.95); color: var(--ink); padding: 8px 16px; border-radius: 10px; font-weight: 600; max-width: 520px; text-align: center; }
 .mini { position: absolute; right: 18px; bottom: 58px; padding: 8px 8px 6px; width: 284px; }
@@ -170,6 +172,9 @@ button { transition: transform 0.12s ease, filter 0.12s ease, background-color 0
 button:hover:not(:disabled) { filter: brightness(1.08); }
 button:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
 .bar i, .bar span { transition: width 0.5s ease; }
+/* without a keyboard: the bar's buttons and the prompt are the controls; tap the ground to walk there */
+@media (max-width: 860px) { .feed { left: 8px; right: 8px; bottom: 58px; max-width: none; } .feed div:not(:last-child) { display: none; } .area { top: auto; bottom: 170px; font-size: 18px; } .keys { left: 8px; right: 8px; bottom: 8px; justify-content: space-between; gap: 2px; flex-wrap: wrap; } .keys button { padding: 8px 6px; font-size: 12.5px; } .keys kbd { display: none; } .prompt { bottom: 116px; padding: 10px 18px; } .prompt kbd { display: none; } }
+@media (pointer: coarse) { .keys kbd, .prompt kbd { display: none; } .keys span { display: none; } .keys button { padding: 8px 8px; } }
 @media (prefers-reduced-motion: reduce) { #panel > *, .talk, .prompt, .toast, .feed div { animation: none; } button, .bar i, .bar span { transition: none; } }
 /* a conversation has the bottom of the screen to itself */
 .keys, .feed { transition: opacity 0.25s ease; }

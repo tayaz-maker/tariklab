@@ -452,6 +452,65 @@ try {
   assert.deepEqual(report.errors, [], "no console errors during the play session");
   await context.close();
 
+  // ---- no keyboard: a phone. Tap the ground to walk, tap the prompt to talk, the bar's buttons for the rest ----
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const tp = await ctx.newPage();
+    const errs = [];
+    tp.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+    tp.on("pageerror", (e) => errs.push(String(e.message)));
+    await tp.goto(`${base}?qa=1&r=2d`);
+    await tp.waitForFunction(() => window.__se, null, { timeout: 20000 });
+    await tp.tap("#new");
+    await tp.fill("#name", "Dokun");
+    await tp.tap("#start");
+    await tp.waitForSelector("#hud:not([hidden])");
+    await tp.tap('#panel [data-a="close"]');
+    await tp.waitForSelector("#panel", { state: "hidden" });
+    // out in the square: tap a spot a little way off and the player walks there
+    await se(tp, () => {
+      const p = window.__se.world().player;
+      p.x = 20.5;
+      p.y = 16.5;
+    });
+    await tp.waitForTimeout(800);
+    const from = await se(tp, () => [window.__se.world().player.x, window.__se.world().player.y]);
+    await tp.touchscreen.tap(195 + 90, 422 + 40);
+    await tp.waitForTimeout(2500);
+    const to = await se(tp, () => [window.__se.world().player.x, window.__se.world().player.y]);
+    assert.ok(Math.hypot(to[0] - from[0], to[1] - from[1]) > 0.8, `a tap on the ground walks the player there (${from} → ${to})`);
+    // beside someone: the prompt is a button
+    await se(tp, () => {
+      const w = window.__se.world(),
+        n = w.npcs.find((q) => !q.hidden && q.pi >= q.path.length);
+      w.player.x = n.x + 0.5;
+      w.player.y = n.y;
+      w.player.mx = w.player.my = 0;
+    });
+    await tp.waitForFunction(() => !document.querySelector("#prompt").hidden && /konuş/.test(document.querySelector("#prompt").textContent), null, { timeout: 8000 });
+    await tp.tap("#prompt");
+    await tp.waitForSelector("#talk:not([hidden])");
+    await tp.screenshot({ path: join(out, "touch-talk.png") });
+    const opts = await tp.$$("#talk-opts button");
+    await opts[opts.length - 1].tap();
+    await tp.waitForSelector("#talk", { state: "hidden" });
+    // the bar: notebook and life, no keys needed
+    await tp.tap('.keys button[data-key="KeyJ"]');
+    await tp.waitForSelector("#panel:not([hidden])");
+    assert.match(await tp.textContent("#panel h2"), /Defter/);
+    await tp.tap('#panel [data-a="close"]');
+    await tp.waitForSelector("#panel", { state: "hidden" });
+    await tp.tap('.keys button[data-key="KeyH"]');
+    await tp.waitForSelector("#panel:not([hidden])");
+    assert.match(await tp.textContent("#panel h2"), /Hayat/);
+    await tp.screenshot({ path: join(out, "touch-life.png") });
+    const wide = await se(tp, () => document.documentElement.scrollWidth);
+    assert.ok(wide <= 390, `nothing spills off a phone screen (${wide}px)`);
+    assert.deepEqual([...errs, ...(await se(tp, () => window.__se.errors()))], [], "no errors when played by touch");
+    report.checks.touch = true;
+    await ctx.close();
+  }
+
   // ---- the lit 3D view: it must start, draw a real picture and play without an error -------------
   {
     const context3 = await browser.newContext({ viewport: { width: 1280, height: 720 } });

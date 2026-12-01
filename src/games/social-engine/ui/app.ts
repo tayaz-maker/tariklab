@@ -851,6 +851,36 @@ $<HTMLFormElement>("creator").onsubmit = (e) => {
 };
 
 // ---- input ---------------------------------------------------------------------------------
+/** The game's own actions, by the key that does them: the keyboard, the bar's buttons and the prompt all come here. */
+function press(w: World, code: string): boolean {
+  if (code === "KeyE") {
+    const t = findTarget(w);
+    if (t?.kind === "svc") openService(t.id);
+    else interact(w);
+    return true;
+  }
+  if (code === "KeyJ") {
+    openPanel("journal");
+    return true;
+  }
+  if (code === "KeyC" || code === "KeyH" || code === "KeyF") {
+    openService(code === "KeyC" ? "canta" : code === "KeyH" ? "hayat" : "suc");
+    return true;
+  }
+  return false;
+}
+const ready = (): World | null => (mode === "play" && world && !photo && !panel && !world.convo ? world : null);
+$("prompt").addEventListener("click", (e) => {
+  (e.currentTarget as HTMLElement).blur(); // so that Enter afterwards is the game's, not the button's
+  const w = ready();
+  if (w) press(w, "KeyE");
+});
+document.querySelector(".keys")!.addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-key]"),
+    w = ready();
+  b?.blur();
+  if (b && w) press(w, b.dataset.key!);
+});
 document.addEventListener("keydown", (e) => {
   if ((e.target as HTMLElement).matches?.("input")) return;
   if (mode !== "play" || !world) return;
@@ -884,21 +914,8 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (e.repeat) return;
-  if (e.code === "KeyE" || e.code === "Enter") {
+  if (press(w, e.code === "Enter" ? "KeyE" : e.code === "Tab" ? "KeyJ" : e.code)) {
     e.preventDefault();
-    const t = findTarget(w);
-    if (t?.kind === "svc") openService(t.id);
-    else interact(w);
-    return;
-  }
-  if (e.code === "KeyJ" || e.code === "Tab") {
-    e.preventDefault();
-    openPanel("journal");
-    return;
-  }
-  if (e.code === "KeyC" || e.code === "KeyH" || e.code === "KeyF") {
-    e.preventDefault();
-    openService(e.code === "KeyC" ? "canta" : e.code === "KeyH" ? "hayat" : "suc");
     return;
   }
   keys.add(e.code);
