@@ -6,7 +6,7 @@ import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { findTarget, interact, talkChoose, talkEnd, talkStart } from "../sim/player.ts";
-import { AID, BATH, COOKED, GROCERY_MAX, GROCERY_MEALS, GROCERY_PRICE, PITCH, marketOpen } from "../sim/selvili.ts";
+import { AID, BATH, COOKED, GROCERY_MAX, GROCERY_MEALS, GROCERY_PRICE, MARKET_HAND, PITCH, canHelpAtMarket, marketOpen } from "../sim/selvili.ts";
 import { GAS_BILL, catchFlu, hasFlu, usesStove } from "../sim/winter.ts";
 import { walkTo } from "../sim/autopilot.ts";
 import { nextRide, TRAM_STOPS } from "../sim/tram.ts";
@@ -288,4 +288,33 @@ test("a flat in Selvili: rented at the estate agent's, a real door in Lale Apart
   setClock(w, 227, hm(8, 58)); // 1 December 2017
   stepMany(w, 3 * TPM);
   assert.equal(p.fin.bank, 1000 - GAS_BILL[2]);
+});
+
+test("a morning's work at the Tuesday market: a trader takes on a hand before ten, once a day, for forty lira", () => {
+  const w = createWorld(86);
+  const p = w.player;
+  setClock(w, TUE, hm(6));
+  for (let i = 0; i < 4 * 60 && !(npc(w, "bayram").act.type === "work" && settled(npc(w, "bayram"))); i++) stepMany(w, TPM);
+  const bayram = npc(w, "bayram");
+  assert.equal(bayram.act.type, "work");
+  assert.ok(minuteOf(w) % DAY < hm(10), "the trader is set up before ten");
+  [p.x, p.y] = [bayram.x, bayram.y + 1];
+  assert.ok(talkStart(w, "bayram"));
+  assert.ok(w.convo!.opts.some((o) => o.id === "pazarIs"));
+  const money = p.money,
+    m = minuteOf(w);
+  p.energy = 80;
+  assert.ok(talkChoose(w, "pazarIs"));
+  assert.equal(p.held, "pazar");
+  assert.equal(p.sleepUntil, m + MARKET_HAND.minutes);
+  assert.equal(p.money, money + MARKET_HAND.pay);
+  assert.equal(p.energy, 80 - MARKET_HAND.energy);
+  assert.ok(w.feed.some((f) => /Salı pazarında/.test(f.text)));
+  stepMany(w, (MARKET_HAND.minutes + 1) * TPM);
+  assert.equal(p.held, null);
+  // not twice in a day, and not on a Wednesday
+  [p.x, p.y] = [bayram.x, bayram.y + 1];
+  if (talkStart(w, "bayram")) assert.ok(!w.convo!.opts.some((o) => o.id === "pazarIs"));
+  talkEnd(w);
+  assert.ok(!canHelpAtMarket(bayram, WED * DAY + hm(8)) && !canHelpAtMarket(bayram, TUE * DAY + hm(11)) && canHelpAtMarket(bayram, TUE * DAY + hm(8)));
 });
