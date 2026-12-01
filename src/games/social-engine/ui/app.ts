@@ -433,13 +433,14 @@ function hud(w: World, now: number): void {
   $("toast").hidden = now > toastUntil || !!w.convo;
   $("sleep").hidden = !(p.sleepUntil > 0);
   $("sleep").classList.toggle("ride", p.held === "tramvay");
-  $("sleep-label").textContent = p.held === "tramvay" && p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : p.held === "tramvay" ? `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}` : p.held === "nezaret" ? "İçeridesin…" : p.held === "hastane" ? "Hastanedesin…" : p.held === "gece" ? "Gece…" : p.held === "ibadet" ? "Huzur içinde…" : p.held === "dugun" ? "Düğün…" : p.held === "kurek" ? "Kar küreyorsun…" : "Uyuyorsun…";
+  $("sleep-label").textContent = p.held === "tramvay" && p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : p.held === "tramvay" ? `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}` : p.held === "nezaret" ? "İçeridesin…" : p.held === "hastane" ? "Hastanedesin…" : p.held === "gece" ? "Gece…" : p.held === "ibadet" ? "Huzur içinde…" : p.held === "dugun" ? "Düğün…" : p.held === "kurek" ? "Kar küreyorsun…" : p.held === "yemek" ? "Yemek pişiyor…" : p.held === "hamam" ? "Hamamdasın…" : p.held === "halisaha" ? "Maçtasın…" : "Uyuyorsun…";
   if (w.over && panel !== "over") openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
 }
 
 // ---- minimap: the slice from above, painted once, with live dots on top -----------------------
-const MINI = { s: 3.02, ox: 112, oy: 8 };
+// the whole district fits the little canvas (372 × 204): its widest diagonal is W + H cells
+const MINI = { s: 356 / (W + H), ox: (H * 356) / (W + H) + 8, oy: 8 };
 const mm = (x: number, y: number): [number, number] => [(x - y) * MINI.s + MINI.ox, (x + y) * (MINI.s / 2) + MINI.oy];
 let miniBase: HTMLCanvasElement | null = null;
 function minimap(w: World): void {
@@ -641,6 +642,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Mahalle</h3><p>Birinin yanına gelip <b>E</b>'ye bas: konuşur, tanışır, esnaftan alışveriş edersin. Sen konuşurken karşındaki bekler. Dükkânlara kapısından yürüyerek girersin.</p>
       <h3>Gün</h3><p>Acıkırsın ve yorulursun. Simit, çay, lokanta ya da bakkal işini görür. Banklara oturup dinlenebilir, akşam evindeki yatakta sabaha kadar uyuyabilirsin.</p>
       <h3>Geçim</h3><p>İş başındaki esnafa <b>“Yapılacak bir iş var mı?”</b> diye sor: sana bir emanet verir, iki saat içinde sahibine ulaştırırsan paranı alırsın. Aradığın kişinin başında sarı bir flama, haritada sarı bir halka olur. Rıhtımdaki boş olta yerlerinde <b>E</b> ile balık tut, kovan dolunca Kaptan'ın tezgâhına sat.</p>
+      <h3>Selvili</h3><p>Caminin ötesinde, tramvayın son iki durağında Selvili var: salı günleri pazar kurulur, Çifte Hamam her gün açıktır, muhtarlık hafta içi dertlere bakar, akşamları halı sahada maç olur. Pazardan ya da bakkaldan haftalık erzak alıp evde ocağın başında <b>E</b> ile yemek pişirirsen lokantanın yarı fiyatına doyarsın.</p>
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
       <h3>Karanlık işler</h3><p><b>F</b> tuşu kimse bakmıyorken yapılanları açar: yankesicilik, tezgâhtan aşırma, kavga, gasp, haraç, mal satmak, gece dükkân soymak. Her biri iz bırakır. Tanık varsa aranırsın; yakalanırsan nezaret, duruşma ve belki hapis seni bekler. Sahaf Pasajı'ndaki avukat dosyana bakar.</p>
       <h3>Karakter</h3><p>İtibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık ve güç yaptıklarınla değişir; Defter'in <b>Karakter</b> sekmesinde görürsün. İtibarlıya daha çok para verilir, sosyal olan daha çabuk sevilir, morali bozuk olan çabuk yorulur.</p>

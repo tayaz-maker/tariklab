@@ -20,7 +20,9 @@ export type PersonDef = {
 
 const ALL = 127,
   WEEK = 31,
-  SIX = 63;
+  SIX = 63,
+  /** Tuesday only: market day in Selvili. */
+  TUE = 2;
 const L = (a: number[]): Look => ({ skin: a[0], hair: a[1], style: a[2], top: a[3], bottom: a[4], build: a[5], extra: a[6] });
 const vendor = (label: string, spot: string, s: number, e: number, days = ALL, sells?: string[], alt?: [number, number]): Job => ({
   kind: "vendor", label, spot, start: s, end: e, days, sells, alt,
@@ -54,7 +56,7 @@ export const PEOPLE: PersonDef[] = [
     { kind: "waiter", label: "garson", start: hm(15), end: hm(22, 30), days: ALL, place: "lokanta" }),
   P("sami", "Sami Karayel", "Kaptan Sami", 61, "poyraz", [3, 5, 7, 2, 1, 2, 11], hm(5, 45), hm(22), 0.7, "tea fish bench home",
     vendor("balıkçı", "w.balik", hm(8), hm(18, 30), ALL, ["balik"])),
-  P("tolga", "Tolga Erbil", "Tolga", 19, "eczane", [1, 2, 5, 10, 0, 0, 8], hm(9), hm(0, 15), 0.7, "watch meet stroll bench",
+  P("tolga", "Tolga Erbil", "Tolga", 19, "eczane", [1, 2, 5, 10, 0, 0, 8], hm(9), hm(0, 15), 0.7, "watch halisaha meet stroll bench",
     vendor("balıkçı çırağı", "w.balik2", hm(13), hm(18, 30), WEEK)),
   P("ilyas", "İlyas Bozat", "İlyas", 38, "sahaf", [2, 0, 7, 11, 1, 1, 9], hm(5, 30), hm(21, 45), 0.9, "tea bench home stroll",
     vendor("simitçi", "w.simit", hm(6, 30), hm(11), ALL, ["simit"], [hm(15, 30), hm(19, 30)])),
@@ -76,11 +78,11 @@ export const PEOPLE: PersonDef[] = [
     { kind: "busk", label: "sokak müzisyeni", start: hm(17), end: hm(21, 30), days: ALL, spot: "w.busk" }),
   P("aylin", "Aylin Serter", "Aylin", 31, "marti", [1, 2, 2, 4, 0, 0, 16], hm(6, 45), hm(23, 30), 0.7, "tea stroll bench watch shop",
     commute("mimar", hm(8, 15), hm(18))),
-  P("burak", "Burak Öngören", "Burak", 29, "marti", [2, 1, 0, 9, 0, 1, 20], hm(7), hm(0, 15), 0.6, "watch tea stroll meet",
+  P("burak", "Burak Öngören", "Burak", 29, "marti", [2, 1, 0, 9, 0, 1, 20], hm(7), hm(0, 15), 0.6, "halisaha watch tea stroll meet",
     commute("yazılımcı", hm(8, 15), hm(18))),
   P("meltem", "Meltem Aras", "Meltem Hoca", 44, "sahaf", [1, 3, 3, 6, 5, 0, 20], hm(6), hm(22, 30), 0.8, "tea bench shop stroll cats",
     commute("öğretmen", hm(7, 30), hm(15, 30))),
-  P("okan", "Okan Bilgiç", "Okan Bey", 38, "sahaf", [2, 0, 1, 1, 1, 1, 16], hm(6, 50), hm(23, 15), 0.5, "tea bench watch home",
+  P("okan", "Okan Bilgiç", "Okan Bey", 38, "sahaf", [2, 0, 1, 1, 1, 1, 16], hm(6, 50), hm(23, 15), 0.5, "tea halisaha bench watch home",
     commute("bankacı", hm(8, 15), hm(18))),
   P("elif", "Elif Sayar", "Elif", 22, "marti", [1, 1, 8, 10, 0, 0, 16], hm(7, 40), hm(0, 30), 0.9, "watch meet tea stroll cats",
     commute("öğrenci", hm(9), hm(17))),
@@ -107,6 +109,25 @@ export const PEOPLE: PersonDef[] = [
     hiddenJob("berber", [63, 9], "berber", hm(9), hm(19, 30))),
   P("yildiz", "Yıldız Sönmezer", "Yıldız Hanım", 49, "kahve", [1, 2, 2, 4, 5, 0, 512], hm(12), hm(3), 0.8, "tea stroll bench shop cats",
     hiddenJob("assolist", [54, 9], "pavyon", hm(20, 30), hm(2, 30), ALL)),
+  // Selvili, past the mosque
+  P("kadir", "Kadir Bozkurt", "Fırıncı Kadir", 52, "firin", [2, 5, 0, 0, 1, 2, 9], hm(4), hm(21), 0.6, "tea bench home stroll",
+    vendor("fırıncı", "w.firin", hm(5, 30), hm(13, 30), ALL, ["pogaca", "corek"])),
+  P("gulsum", "Gülsüm Kocabaş", "Gülsüm Abla", 61, "lale", [2, 6, 6, 10, 5, 1, 520], hm(6, 30), hm(22, 30), 0.9, "pazar tea bench cats home",
+    hiddenJob("natır", [90, 9], "hamam", hm(8), hm(21), ALL)),
+  P("necdet", "Necdet Yalçın", "Muhtar Necdet", 63, "selvi", [1, 6, 1, 9, 1, 1, 69], hm(6, 45), hm(22, 30), 0.8, "tea bench stroll home",
+    hiddenJob("muhtar", [98, 9], "muhtar", hm(9), hm(17), WEEK)),
+  P("bayram", "Bayram Erdem", "Pazarcı Bayram", 44, "cinar", [3, 0, 0, 5, 1, 2, 17], hm(5, 30), hm(22), 0.8, "tea halisaha bench home",
+    vendor("pazarcı", "w.pazar1", hm(7, 30), hm(18), TUE, ["pmeyve"])),
+  P("zeliha", "Zeliha Tunç", "Zeliha Abla", 50, "lale", [2, 1, 6, 7, 5, 1, 520], hm(5, 45), hm(22), 0.9, "tea pazar bench home cats",
+    vendor("gözlemeci", "w.pazar2", hm(8), hm(17, 30), TUE, ["gozleme", "ayran"])),
+  P("kamil", "Kâmil Sezer", "Kâmil", 35, "selvi", [3, 1, 0, 2, 0, 1, 1], hm(6), hm(23, 30), 0.7, "halisaha tea stroll watch",
+    vendor("pazarcı", "w.pazar3", hm(7, 30), hm(18), TUE, ["pmeyve"])),
+  P("erkan", "Erkan Polat", "Erkan", 38, "cinar", [2, 0, 0, 7, 0, 1, 0], hm(9), hm(1), 0.8, "halisaha tea stroll bench",
+    vendor("halı saha işletmecisi", "w.saha", hm(17), hm(23, 30), ALL, ["cay", "su"])),
+  P("feride", "Feride Akın", "Feride Teyze", 71, "lale", [1, 6, 6, 6, 5, 0, 580], hm(6, 15), hm(21, 30), 0.9, "pazar cats bench tea home",
+    null),
+  P("baris", "Barış Kaya", "Kurye Barış", 23, "cinar", [2, 0, 5, 3, 0, 0, 16], hm(8), hm(0, 30), 0.7, "halisaha watch stroll tea",
+    { kind: "route", label: "kurye", start: hm(10), end: hm(19), days: SIX, route: "kurye" }),
 ];
 
 export const CATS: [string, string, number][] = [
@@ -127,6 +148,12 @@ export const ITEMS: Record<string, { label: string; price: number; hunger: numbe
   yemek: { label: "Günün yemeği", price: 14, hunger: -70, energy: 6, done: "ate", warm: 30 },
   corba: { label: "Mercimek çorbası", price: 6, hunger: -38, energy: 4, done: "ate", warm: 50 },
   balik: { label: "Balık ekmek", price: 8, hunger: -52, energy: 4, done: "ate", warm: 15 },
+  // Selvili: the bakery, the Tuesday market and the pitch-side tea
+  pogaca: { label: "Peynirli poğaça", price: 1.5, hunger: -20, energy: 2, done: "ate", warm: 6 },
+  corek: { label: "Tahinli çörek", price: 2.5, hunger: -26, energy: 3, done: "ate" },
+  gozleme: { label: "Pazar gözlemesi", price: 5, hunger: -40, energy: 3, done: "ate", warm: 20 },
+  ayran: { label: "Ayran", price: 1.5, hunger: -4, energy: 3, done: "shop" },
+  pmeyve: { label: "Bir torba mevsim meyvesi", price: 4, hunger: -18, energy: 5, done: "shop" },
 };
 
 /** Monthly rent for the ground-floor flat in Martı Apartmanı (2017), paid to the landlady on the 1st. */

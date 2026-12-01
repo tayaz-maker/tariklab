@@ -254,6 +254,48 @@ export function paintGround(c: Ctx, x0: number, y0: number, w: number, h: number
       if (X + HW < x0 || X - HW > x0 + w || Y + HH * 2 + WALL < y0 || Y > y0 + h) continue;
       tile(c, x, y);
     }
+  pitchMarkings(c);
+}
+
+/** The five-a-side pitch in Selvili: mown stripes and white lines, painted over the turf. */
+const PITCH = { x0: 106.5, y0: 14.75, x1: 117.5, y1: 21.25 };
+function pitchMarkings(c: Ctx): void {
+  const { x0, y0, x1, y1 } = PITCH,
+    q = (pts: [number, number][], fill: string) => poly(c, pts.flatMap(([x, y]) => [px(x, y), py(x, y)]), fill);
+  // stripes across the pitch, every other one a shade lighter
+  for (let i = 0; i < 12; i++) if (i % 2 === 0) q([[106 + i, 14], [107 + i, 14], [107 + i, 22], [106 + i, 22]], "rgba(255,255,255,0.06)");
+  const white = "rgba(246,246,240,0.82)",
+    t = 0.07;
+  const band = (ax: number, ay: number, bx: number, by: number) => {
+    const dx = bx - ax,
+      dy = by - ay,
+      l = Math.hypot(dx, dy) || 1,
+      nx = (-dy / l) * t,
+      ny = (dx / l) * t;
+    q([[ax + nx, ay + ny], [bx + nx, by + ny], [bx - nx, by - ny], [ax - nx, ay - ny]], white);
+  };
+  band(x0, y0, x1, y0);
+  band(x1, y0, x1, y1);
+  band(x1, y1, x0, y1);
+  band(x0, y1, x0, y0);
+  const mx = (x0 + x1) / 2,
+    my = (y0 + y1) / 2;
+  band(mx, y0, mx, y1);
+  // the centre circle and spot
+  for (let i = 0; i < 28; i++) {
+    const a0 = (i / 28) * Math.PI * 2,
+      a1 = ((i + 1) / 28) * Math.PI * 2;
+    band(mx + Math.cos(a0) * 1.3, my + Math.sin(a0) * 1.3, mx + Math.cos(a1) * 1.3, my + Math.sin(a1) * 1.3);
+  }
+  q([[mx - 0.12, my - 0.12], [mx + 0.12, my - 0.12], [mx + 0.12, my + 0.12], [mx - 0.12, my + 0.12]], white);
+  // the goal areas: a box in front of each goal
+  for (const [gx, s] of [[x0, 1], [x1, -1]] as [number, number][]) {
+    band(gx, my - 1.9, gx + s * 1.7, my - 1.9);
+    band(gx + s * 1.7, my - 1.9, gx + s * 1.7, my + 1.9);
+    band(gx + s * 1.7, my + 1.9, gx, my + 1.9);
+    const sx = gx + s * 2.6;
+    q([[sx - 0.1, my - 0.1], [sx + 0.1, my - 0.1], [sx + 0.1, my + 0.1], [sx - 0.1, my + 0.1]], white);
+  }
 }
 
 /** The city beyond the playable slice: flat ground under the backdrop blocks. */

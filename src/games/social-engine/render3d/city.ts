@@ -3,7 +3,7 @@
 // The façades, the paving and most of the props are the same art the 2D renderer draws: the
 // painters are asked for flat textures, or their solid shapes are captured as geometry.
 import { hash, hashStr } from "../core/rng.ts";
-import { BUILDINGS, CANAL, PROPS, T, W, H, isHome, tileAt, venueAt, type Building } from "../world/map.ts";
+import { BUILDINGS, CANAL, PROPS, T, TRAM_XS, W, H, isHome, tileAt, venueAt, type Building } from "../world/map.ts";
 import { PAL } from "../render/palette.ts";
 import { NULL_CTX, capture, setFlat, type Sink } from "../render/iso.ts";
 import { paintGround } from "../render/ground.ts";
@@ -344,8 +344,69 @@ export function spill(g: Geo, x: number, y: number, rx: number, ry: number, col:
 function landmarks(g: Geo, lamps: number[]): void {
   const cami = BUILDINGS.find((b) => b.id === "cami"),
     karakol = BUILDINGS.find((b) => b.id === "karakol"),
-    pavyon = BUILDINGS.find((b) => b.id === "pavyon");
+    pavyon = BUILDINGS.find((b) => b.id === "pavyon"),
+    hamam = BUILDINGS.find((b) => b.id === "hamam"),
+    muhtar = BUILDINGS.find((b) => b.id === "muhtar");
   g.mat = MAT.plain;
+  if (hamam) {
+    // the bath-house: a big lead-grey dome over the hot room, two smaller ones over the warm rooms,
+    // each pricked with the round glass "elephant's eyes" that let daylight down to the marble
+    const top = heightOf(hamam) * BZ,
+      lead = C("#9aa4a8"),
+      stone = C("#d9cdb4"),
+      glass = C("#e9f3ee");
+    for (const [cx, cy, r] of [[hamam.x0 + 4.6, hamam.y0 + 3, 2.1], [hamam.x0 + 1.6, hamam.y0 + 2, 1.1], [hamam.x0 + 1.6, hamam.y0 + 4.4, 1.1]]) {
+      g.lathe(cx, cy, [[top, r + 0.15], [top + 0.35, r + 0.15], [top + 0.38, r]], stone, 16);
+      const dome: [number, number][] = [];
+      for (let i = 0; i <= 9; i++) {
+        const a = (i / 9) * (Math.PI / 2);
+        dome.push([top + 0.38 + Math.sin(a) * r * 0.75, Math.cos(a) * r]);
+      }
+      g.lathe(cx, cy, dome, lead, 22);
+      const ring = r > 1.5 ? [0.45, 0.85, 1.3] : [0.5];
+      for (const rr of ring)
+        for (let i = 0; i < Math.round(rr * 9); i++) {
+          const a = (i / Math.round(rr * 9)) * Math.PI * 2,
+            h = top + 0.38 + Math.sqrt(Math.max(0, 1 - (rr / r) ** 2)) * r * 0.75;
+          g.orb(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, h + 0.02, 0.08, 0.08, 0.05, glass, 6, 3);
+        }
+      g.lathe(cx, cy, [[top + 0.38 + r * 0.75, 0.06], [top + 0.48 + r * 0.75, 0.03], [top + 0.5 + r * 0.75, 0]], C("#d9b24a"), 6);
+    }
+    // the stoke-hole chimney at the back
+    g.lathe(hamam.x1 - 0.6, hamam.y0 + 0.6, [[top, 0.28], [top + 1.6, 0.24], [top + 1.7, 0.3]], C("#a5512f"), 8);
+    lamps.push(hamam.x0 + 1.5, 1.5, hamam.y1 + 0.8, 0.7);
+  }
+  if (muhtar) {
+    // the headman's office flies the flag over its door
+    const top = heightOf(muhtar) * BZ,
+      fx = muhtar.x1 - 0.5,
+      fy = muhtar.y1 - 0.3;
+    g.tube([fx, fy, top], [fx, fy, top + 2.4], 0.025, 0.018, C("#d9dcdf"), 6, false);
+    for (let i = 0; i < 8; i++) {
+      const k0 = i / 8,
+        k1 = (i + 1) / 8,
+        w0 = Math.sin(k0 * 5) * 0.08,
+        w1 = Math.sin(k1 * 5) * 0.08;
+      g.quad([fx - k0 * 1.1, fy + w0, top + 2.35], [fx - k1 * 1.1, fy + w1, top + 2.35], [fx - k1 * 1.1, fy + w1, top + 1.62], [fx - k0 * 1.1, fy + w0, top + 1.62], C("#d6262b"));
+    }
+    // the crescent and star in white, small and plain
+    g.orb(fx - 0.38, fy + 0.02, top + 1.99, 0.16, 0.02, 0.16, C("#ffffff"), 12, 4);
+    g.orb(fx - 0.33, fy + 0.035, top + 1.99, 0.13, 0.02, 0.13, C("#d6262b"), 12, 4);
+    g.orb(fx - 0.6, fy + 0.03, top + 1.99, 0.06, 0.02, 0.06, C("#ffffff"), 5, 3);
+  }
+  {
+    // floodlight masts at the corners of the five-a-side pitch
+    for (const [mx, my] of [[106.2, 14.2], [117.8, 14.2], [106.2, 21.8], [117.8, 21.8]]) {
+      g.tube([mx, my, 0], [mx, my, 3.4], 0.05, 0.035, C("#4a5458"), 6, false);
+      g.box(mx - 0.28, my - 0.05, 3.3, mx + 0.28, my + 0.05, 3.55, C("#2e3437"));
+      g.mat = MAT.glow;
+      g.glow = 2.2;
+      g.box(mx - 0.24, my + (my < 18 ? 0.05 : -0.07), 3.34, mx + 0.24, my + (my < 18 ? 0.07 : -0.05), 3.51, C("#f4f6ff"));
+      g.glow = 0;
+      g.mat = MAT.plain;
+      lamps.push(mx, 3.3, my, 1);
+    }
+  }
   if (cami) {
     const top = heightOf(cami) * BZ,
       cx = (cami.x0 + cami.x1) / 2,
@@ -588,14 +649,14 @@ export function buildCity(E: Engine): City {
       wire = C("#1c1d1f");
     g.mat = MAT.plain;
     g.tube([8.2, 11, 2.79], [W - 0.2, 11, 2.79], 0.008, 0.008, wire, 4, false);
-    for (const px of [10, 18.5, 26, 34, 41, 53, 61, 69, 77]) {
+    for (const px of [10, 18.5, 26, 34, 41, 53, 61, 69, 77, 85.5, 93, 101, 109, 117]) {
       if (px >= W - 1) continue;
       g.lathe(px, 9.1, [[0, 0.07], [0.08, 0.05], [0.3, 0.035], [3.05, 0.026], [3.1, 0.04]], iron, 8);
       g.tube([px, 9.1, 2.98], [px, 11.05, 2.98], 0.014, 0.012, iron, 5, false);
       g.tube([px, 9.1, 2.6], [px, 10.2, 2.98], 0.01, 0.01, iron, 4, false);
       g.tube([px, 11, 2.98], [px, 11, 2.79], 0.008, 0.008, wire, 4, false);
     }
-    for (const sx of [10.5, 24.5, 39.5, 60.5, 72.5]) {
+    for (const sx of TRAM_XS) {
       g.lathe(sx + 0.42, 9.12, [[0, 0.05], [0.06, 0.035], [1.85, 0.022]], iron, 7);
       g.box(sx + 0.42 - 0.17, 9.1, 1.6, sx + 0.42 + 0.17, 9.14, 1.94, C("#a5322b"));
       g.box(sx + 0.42 - 0.13, 9.141, 1.64, sx + 0.42 + 0.13, 9.146, 1.9, C("#efe6cf"));
@@ -931,8 +992,8 @@ export function buildCity(E: Engine): City {
     // the two walls the camera never sees still stop the light
     g.quad([b.x1, b.y0, 0], [b.x0, b.y0, 0], [b.x0, b.y0, top], [b.x1, b.y0, top], wall);
     g.quad([b.x0, b.y0, 0], [b.x0, b.y1, 0], [b.x0, b.y1, top], [b.x0, b.y0, top], wall);
-    if (st.roof === "flat" && b.id !== "cami") roofClutter(g, b, top);
-    if (b.id === "cami") {
+    if (st.roof === "flat" && b.id !== "cami" && b.id !== "hamam") roofClutter(g, b, top);
+    if (b.id === "cami" || b.id === "hamam") {
       // a plain lead-grey terrace under the domes, with a low stone parapet
       g.quad([b.x0, b.y1, top], [b.x1, b.y1, top], [b.x1, b.y0, top], [b.x0, b.y0, top], C("#b9c0c2"));
       for (const [x0, y0, x1, y1] of [[b.x0, b.y1 - 0.16, b.x1, b.y1], [b.x1 - 0.16, b.y0, b.x1, b.y1], [b.x0, b.y0, b.x1, b.y0 + 0.16], [b.x0, b.y0, b.x0 + 0.16, b.y1]]) g.box(x0, y0, top - 0.02, x1, y1, top + 0.22, C(st.trim));
@@ -940,7 +1001,7 @@ export function buildCity(E: Engine): City {
     capture(sinkFor(g, BZ));
     try {
       g.mat = st.roof === "tile" ? MAT.tile : MAT.plain;
-      if (b.id !== "cami") roofGeometry(b, st);
+      if (b.id !== "cami" && b.id !== "hamam") roofGeometry(b, st);
       g.mat = MAT.plain;
       if (own) {
         for (const a of AWNINGS) if (a.bid === b.id) drawAwning(NULL_CTX, a);

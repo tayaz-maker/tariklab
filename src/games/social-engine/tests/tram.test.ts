@@ -15,7 +15,8 @@ const setClock = (w: World, day: number, tod: number): void => {
 const LAST = TRAM_STOPS.length - 1;
 
 test("the car keeps a timetable: on the line, smooth, every stop both ways each lap, parked at night", () => {
-  assert.ok(TRAM_LAP >= 30 && TRAM_LAP <= 50, `a lap of ${TRAM_LAP} minutes`);
+  // seven stops from Martı to Selvili and back
+  assert.ok(TRAM_LAP >= 60 && TRAM_LAP <= 75, `a lap of ${TRAM_LAP} minutes`);
   const day = 3 * DAY;
   let prev = tramCar(day + hm(6)).x;
   const called: Record<string, number> = {};

@@ -46,6 +46,7 @@ export const GOALS: Goal[] = [
   { id: "bank", chapter: "Ayakta", text: () => `Bankada ${tl(1000)} biriktir (ATM ya da Sahaf Pasajı'ndaki şube)`, done: (w) => w.player.fin.bank + (w.player.fin.deposit?.amount ?? 0) >= 1000 },
   { id: "rents", chapter: "Ayakta", text: (w) => `Kirayı üç ay aksatmadan öde ${count(w.player.done.rent ?? 0, 3)}`, done: (w) => (w.player.done.rent ?? 0) >= 3 || w.player.home.kind === "mulk" },
   { id: "word", chapter: "Ayakta", text: (w) => `Sözüne güvenilen biri ol: itibar 30 ${count(w.player.stats.itibar, 30)}`, done: (w) => w.player.stats.itibar >= 30 },
+  { id: "cook", chapter: "Ayakta", text: () => "Salı pazarından ya da bakkaldan erzak al, evde ocakta yemek pişir", done: (w) => (w.player.done.cooked ?? 0) >= 1 },
   { id: "coal", chapter: "Ayakta", text: () => "Kışa hazırlan: kömürlüğe en az 250 kg kömür al (Hayat menüsü, H)", done: (w) => !usesStove(w.player) || (w.player.coal ?? 0) >= 250 || (w.player.done.coalBought ?? 0) >= 250 },
   // a trade of one's own
   { id: "biz", chapter: "Esnaf", text: () => "Kendi işini kur: Sahaf Pasajı'nda mali müşavire git, seyyar tezgâhla bile olsa başla", done: (w) => !!w.player.biz || !!w.player.done.bizOpened },

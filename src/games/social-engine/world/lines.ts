@@ -35,6 +35,15 @@ export const BIO: Record<string, [string, string, string]> = {
   cemil: ["Otuz yıldır bu koltukta adam tıraş ediyorum; mahallenin sırrı bende durur.", "Usturayı babamdan öğrendim; makineye hâlâ ısınamadım.", "Tıraş bahane, asıl muhabbete gelirler; ben de dinlerim."],
   yildiz: ["Yirmi yıldır sahnedeyim; pavyonun adı benden gelir derler, doğrudur.", "Gündüz uyurum, akşam yaşarım; bu mahalleyi en çok gece bilirim.", "Şarkıyı sesle değil, yaşadığınla söylersin; gerisi gürültü."],
   cansu: ["Çizerim; evden çalışıyorum, öğleden sonra çay bahçesi ofisim olur.", "Mahallenin kedilerini çiziyorum; bir kitap olacak.", "Keten Sokak'taki duvar resmini arkadaşlarla biz yaptık."],
+  kadir: ["Fırını dedem açmış; ben üçüncü kuşağım, oğlum istemiyor.", "Hamuru gece ikide tutarım; ekmek sabırla kabarır, ben de onunla uyanırım.", "Sabah ilk tepsiyi hamamın Gülsüm Abla'ya ayırırım; otuz yıllık adettir."],
+  gulsum: ["Kırk yıldır natırım; bu hamamda doğan da yıkandı, gelin olan da.", "Kurnanın suyu sabah yedide ısınır, akşam dokuzda soğur; ortası benim ömrüm.", "Kese atmanın da adabı vardır; acele eden derisini yüzer, yavaş olan kiri bırakır."],
+  necdet: ["Üç dönemdir muhtarım; mahalle bana oy veriyor, ben de dertlerine kulak veriyorum.", "Belgenin çoğu artık internette ama yaşlılar yine kapıma gelir; iyi ki gelirler.", "Kışın kömür yardımı listesini ben yaparım; kimin sobası söndü, bilirim."],
+  bayram: ["Salı burada, perşembe karşıda, cumartesi başka pazarda; haftam tezgâh tezgâh geçer.", "Malı halden sabah dörtte alırım; domatesin iyisi erken kalkana çıkar.", "Bağırarak satmayı babamdan öğrendim; sesim gitti ama müşterim kalmadı diyemem."],
+  zeliha: ["Gözlemeyi annemin sacında açıyorum; o sac benden yaşlı.", "Hamuru evde yoğurur, pazarda açarım; ıspanaklısı ilk biter.", "Kızım üniversitede; bu tezgâh onun harçlığı, bir de benim keyfim."],
+  kamil: ["Babamın tezgâhını devraldım; o hâlâ gelip fiyatıma karışıyor.", "Pazarcılık zor zanaat; havaya, mevsime, bir de müşterinin keyfine bakar.", "Akşam halı sahada kaleye geçerim; elim tezgâhtan sert, top girmez."],
+  erkan: ["Halı sahayı beş yıl önce kiraladım; akşamları burada, gündüzleri uykuda.", "Amatör ligde oynadım, dizim olmasa devam ederdim.", "Maç sonu çay benden; kaybeden takım çay parası öder ama, kural bu."],
+  feride: ["Elli yıl önce bu pazar toprak bir meydandı, tezgâhlar sandıktandı.", "Salı günü pazara inmezsem hafta başlamış saymam.", "Kocam rahmetli bu hamama her cuma giderdi; ben de giderim, kadınlar günü."],
+  baris: ["Kuryeyim; Daramcık'ın her kapısını bilirim, zillerin yarısı bozuktur.", "Bisikletle başladım, şimdi yürüyorum; mahalle küçük, merdiven çok.", "Akşam maç yoksa günüm eksik geçer; Erkan Abi'nin sahası ikinci evim."],
 };
 
 export const FIRST_MEET = [
@@ -66,6 +75,13 @@ export const SMALL: Record<string, string[]> = {
   work_kayik: ["Deniz bugün sakin; kürek çekmelik hava.", "Lodos yarın gelir, denizin rengi öyle diyor."],
   work_busk: ["İstek parça alıyorum ama hepsini bilmiyorum.", "Bu akşam sesim yerinde, dinle bak."],
   work_route: ["İş çok, laf az; ama iki dakikam var.", "Mahalle bana emanet, merak etme."],
+  work_firin: ["Poğaçalar fırından yeni çıktı; sıcakken ye.", "Ekmek kokusu sokağa taşınca müşteri kendiliğinden gelir."],
+  work_pazar1: ["Gel abla gel, domates bal, salatalık çıtır!", "Bugün maydanoz bağı bir lira; yarın bulamazsın."],
+  work_pazar2: ["Sac kızdı, gözleme hazır; ıspanaklı mı peynirli mi?", "Ayranı da evde yaptım; köpüğüne bak."],
+  work_pazar3: ["Armut tatlı, elma mis; tadına bak, sonra al.", "Kasanın dibinden değil, üstünden seç; ben öyle satarım."],
+  work_saha: ["Bu akşam iki maç var; eksik varsa seni yazarım.", "Krampon yoksa spor ayakkabı da olur, yeter ki kaymasın."],
+  pazar: ["Pazara erken gelmek lazım; öğleden sonra eller dolar, tezgâhlar boşalır.", "Bu hafta fiyatlar yüksek; ben de iki torba aldım yine."],
+  play: ["Pas ver! Pas ver diyorum!", "Bir maç daha, son maç; yemin ederim son."],
   work_garson: ["Bugün salon dolu; iki tabak arasında selam vereyim.", "Aç mısın? Zeki Usta'nın çorbası hazır."],
   rain: ["Yağmur fena bastırdı; şemsiyesiz çıkılmaz.", "İstanbul yağmuru böyledir; bir yağar, bir diner."],
   hungry: ["Açım aç; tam bir şeyler yemeye gidiyordum.", "Midem kazınıyor; lafı kısa keseceğim."],
@@ -134,6 +150,10 @@ export const PARCEL: Record<string, string> = {
   sahaf: "kitap paketini",
   simit: "simit kesesini",
   kayik: "olta takımını",
+  firin: "ekmek torbasını",
+  pazar1: "sebze kasasını",
+  pazar2: "gözleme sepetini",
+  pazar3: "meyve kasasını",
 };
 export const JOB_OFFER = [
   "Tam üstüne geldin. Şu {what} {to} götürür müsün? {pay} veririm; {where} taraflarında olması lazım.",
@@ -186,6 +206,15 @@ export const OWN: Record<string, string[]> = {
   derya: ["Bu akşam köprüde iki kedi saydım, biri eksik; içim rahat değil.", "Annem hâlâ öğretmenlik sınavı ilanlarını gönderiyor.", "Kenan Komiser'den çok şey öğreniyorum; az konuşmayı mesela."],
   cemil: ["Bugün üç tıraş, iki saç, bir de dertleşme; dertleşme bedava.", "Usturayı bilerken kimse konuşmasın; o an kutsaldır.", "Mahallenin bütün dedikodusu bu koltuktan geçer; ben bir şey duymadım ama."],
   yildiz: ["Dün gece sahnede sesim çatallandı; kimse fark etmedi, ben ettim.", "Gündüz güneşi gözüme batıyor; ben gece insanıyım.", "Pavyonun ışıkları sönünce mahalle bambaşka bir yer."],
+  kadir: ["Bugün ilk tepsi altıda çıktı; poğaçanın kokusu yokuşu tırmandı.", "Fırın sıcağı kışın nimet, yazın çile; ben ikisine de alıştım.", "Unun fiyatı yine arttı; ekmeğe zam yapmaya elim gitmiyor."],
+  gulsum: ["Bugün kurnalar erken ısındı; buhar tavana yapıştı.", "Hamamdan çıkan insanın yüzü başka olur; ben o yüz için çalışıyorum.", "Kış geldi mi hamam dolar; soğuktan kaçan sıcağa sığınır."],
+  necdet: ["Sabah iki ikametgâh, bir yardım başvurusu; muhtarlık hiç boş kalmaz.", "Mahallenin sokak lambası yanmıyorsa ilk bana söylerler.", "Kahvede oturan da derdini bana anlatır, çay ocağında oturan da."],
+  bayram: ["Bu hafta mandalina ucuz; Salı'ya gel, kilosunu sana iyi veririm.", "Pazarın kokusu başkadır; maydanoz, toprak, biraz da bağırış.", "Akşam halı sahada defansa geçerim; pazardan yorgun ama maçtan geri kalmam."],
+  zeliha: ["Bu sabah sac geç ısındı; ilk gözleme yanık oldu, onu ben yedim.", "Peynirli mi patatesli mi diye soranlara hep ıspanaklı derim; en iyisi o.", "Pazar dağılırken tezgâhları toplamak satmaktan yorucu."],
+  kamil: ["Bu hafta kiraz yok, mevsim geçti; armut var, tatlı tatlı.", "Babam yine geldi, fiyatları indirdi; kâr onun, zarar benim.", "Dün akşam üç gol yedim; bugün kimse benden meyve almadı sanki."],
+  erkan: ["Bu akşam saha dolu; iki takım, bir yedek, bir de sen gelirsen.", "Suni çimin yaması lazım; ceza noktası çukur oldu.", "Ayakkabısız gelen sahaya giremez; kramponu olmayana ben veririm."],
+  feride: ["Bugün pazarda maydanozu bağı bir liradan aldım; Bayram iyi çocuk.", "Kedilere Selvili'de ben bakarım, Daramcık'ta Müzeyyen; telefonla haberleşiriz.", "Hamamdan dönünce bir uyku çekerim; doktor gibi gelir."],
+  baris: ["Bugün on yedi paket; birinin sahibi yine evde değildi.", "Tramvaya kaçak binmem; kontrolör beni tanıyor artık.", "Muhtar amca paketlerini bana emanet eder; resmi evrak gibi taşırım."],
   cansu: ["Kedi kitabının kapağını çizdim; Tekir kapakta, Pamuk kıskanacak.", "Çay bahçesinde çizerken insanlar omzumun üstünden bakıyor; seviyorum.", "Duvar resmine biri bıyık eklemiş; aslında yakışmış."],
 };
 

@@ -117,6 +117,42 @@ export const STYLES: Record<string, Style> = {
     fy: { ground: "r.rDDr.r", upper: ["w.wwww.w"], sign: { from: 2, to: 6, text: "DEĞİRMENALTI CAMİİ", bg: "#5c7a6a", fg: "#fbf8ee" } },
     fx: { ground: "r.r.r.r", upper: ["w.w.w.w"] },
   },
+  // ---- Selvili ----------------------------------------------------------------------------
+  firin: {
+    wall: "#e7c98f", trim: "#fbf4e2", shop: "#6b3a1e", roof: "tile", chimney: true, shutter: "#6b3a1e",
+    fy: { ground: "wwDw", upper: ["wbww", "wwww"], sign: { from: 0, to: 4, text: "HAS FIRIN", bg: "#6b3a1e", fg: "#f7e3b0" } },
+    fx: { ground: "......", upper: ["......", "......"] },
+  },
+  hamam: {
+    wall: "#d9cdb4", trim: "#f2ead8", shop: "#5d4b3a", roof: "flat",
+    fy: { ground: "rDr.r.r", upper: [], sign: { from: 0, to: 4, text: "ÇİFTE HAMAM", bg: "#5d4b3a", fg: "#f2e2bd" } },
+    fx: { ground: "r.rr.r", upper: [] },
+  },
+  muhtar: {
+    wall: "#e6e2d4", trim: "#ffffff", shop: "#2b4a6b", roof: "flat",
+    fy: { ground: "wwDw", upper: ["wwww"], sign: { from: 0, to: 4, text: "SELVİLİ MUHTARLIĞI", bg: "#2b4a6b", fg: "#ffffff" } },
+    fx: { ground: "......", upper: ["......"] },
+  },
+  lale: {
+    wall: "#e3a9a3", trim: "#fbf0ea", shop: "#7a3a46", roof: "flat", shutter: "#7a3a46",
+    fy: { ground: "rrrdrr", upper: ["wcwwcw", "wcwwcw", "wbwwbw", "wwwwww"] },
+    fx: { ground: "......", upper: ["......", "......", "w.ww.w", "w.ww.w"] },
+  },
+  selvi: {
+    wall: "#9fb8a0", trim: "#f4f2e6", shop: "#2f4f3a", roof: "tile", shutter: "#2f4f3a",
+    fy: { ground: "wDrdr", upper: ["wbwbw", "wwcww", "wwcww"], sign: { from: 0, to: 2, text: "KIRTASİYE", bg: "#f2c94c", fg: "#2f2a1f" } },
+    fx: { ground: "......", upper: ["......", "w.ww.w", "w.ww.w"] },
+  },
+  cinar: {
+    wall: "#d6c48f", trim: "#fbf6e3", shop: "#5a4a2a", roof: "flat",
+    fy: { ground: "rrdrr", upper: ["wbwbw", "wwwww", "wcwcw"] },
+    fx: { ground: "......", upper: ["......", "......", "......"] },
+  },
+  han: {
+    wall: "#b9a58c", trim: "#efe6d4", shop: "#3e3328", roof: "flat",
+    fy: { ground: "wwww", upper: ["wwww", "wwww", "wbbw", "wwww"], sign: { from: 0, to: 4, text: "YOKUŞ HAN", bg: "#3e3328", fg: "#efe2c0" } },
+    fx: { ground: "rrrrrr", upper: ["wwwwww", "wwwwww", "wwwwww", "wwwwww"] },
+  },
 };
 
 export type Awning = { bid: string; face: "x" | "y"; from: number; to: number; at: number; depth: number; z0: number; z1: number; c1: string; c2: string };
@@ -133,6 +169,9 @@ export const AWNINGS: Awning[] = [
   { bid: "berber", face: "y", from: 62, to: 64, at: 9, depth: 0.36, z0: 31, z1: 25, c1: "#b62828", c2: "#ffffff" },
   { bid: "nalbur", face: "y", from: 68, to: 73, at: 9, depth: 0.42, z0: 31, z1: 25, c1: "#7a3b1f", c2: "#f6eed6" },
   { bid: "pavyon", face: "y", from: 52, to: 54, at: 9, depth: 0.5, z0: 33, z1: 27, c1: "#7a1f4a", c2: "#2a1424" },
+  { bid: "firin", face: "y", from: 85, to: 89, at: 9, depth: 0.42, z0: 31, z1: 25, c1: "#a8532a", c2: "#f6eed6" },
+  { bid: "selvi", face: "y", from: 106, to: 108, at: 9, depth: 0.36, z0: 31, z1: 25, c1: "#d9a441", c2: "#f6eed6" },
+  { bid: "han", face: "y", from: 116, to: 120, at: 9, depth: 0.42, z0: 31, z1: 25, c1: "#3e6b5a", c2: "#f6eed6" },
 ];
 
 export function drawAwning(c: Ctx, a: Awning): void {
@@ -802,6 +841,7 @@ export const FLOORS: Record<string, [string, string]> = {
   marti: ["#b98a5a", "#a97b4d"],
   fener: ["#c9a877", "#b99666"],
   poyraz: ["#a8825c", "#98724e"],
+  firin: ["#c99e6e", "#b88c5c"],
 };
 export const WALLS: Record<string, [string, string]> = {
   cay: ["#e8d6ae", "#7a4a34"],
@@ -810,6 +850,7 @@ export const WALLS: Record<string, [string, string]> = {
   marti: ["#d9cdb6", "#b8a98c"],
   fener: ["#dfe6ea", "#8fb0c4"],
   poyraz: ["#e6dcc0", "#8fa98f"],
+  firin: ["#f1e4c6", "#a8532a"],
 };
 
 export function drawInterior(c: Ctx, b: Building): void {

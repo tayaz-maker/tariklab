@@ -5,6 +5,7 @@ import { DAY, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.t
 import { SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } from "../world/map.ts";
 import { findPath } from "./path.ts";
 import { nextFerry } from "./ferry.ts";
+import { marketOpen } from "./selvili.ts";
 import { TRAM_FARE, TRAM_LAP, TRAM_STOPS, nextRide, tramCar, tramRuns, tramStopAt, tramWait } from "./tram.ts";
 
 // Each resident runs the same small loop: when the current activity ends, pick the next
@@ -228,6 +229,13 @@ export function startAct(w: World, n: Npc, act: Act, m: number): void {
     case "tea":
       pay(w, n, "cay", 1.5);
       break;
+    case "pazar":
+      // a bag of whatever is cheap this week
+      pay(w, n, "pazar", rint(w, 6, 22));
+      break;
+    case "play":
+      if (act.data !== undefined) pay(w, n, "saha", 15); // once at kick-off, not every run after the ball
+      break;
     case "feed":
       w.feedUntil = a.until;
       if (w.feedUntil - m > 5) say(w, m, `${n.title} kedilere mama veriyor.`);
@@ -366,12 +374,23 @@ function planLeisure(w: World, n: Npc, m: number): void {
       const s = concert ? freeSpot(w, n, "aud") : null;
       if (s && goSpot(w, n, s, dur("watch", rint(w, 12, 35)))) return;
     } else if (h === "shop") {
+      // on market day the shoppers go to the stalls first
+      const s = marketOpen(m) && n.money >= 10 && rnd(w) < 0.6 ? freeSpot(w, n, "pazar") : null;
+      if (s && goSpot(w, n, s, dur("pazar", rint(w, 10, 25)))) return;
       if (rnd(w) < 0.3 && vendorAt(w, "nurettin")) {
         const s = freeSpot(w, n, "browse");
         if (s && goSpot(w, n, s, dur("browse", rint(w, 6, 16)))) return;
       } else if (isOpenAt("bakkal", tod) && n.money >= 9 && !w.spots["c.bakkal"]) {
         if (goSpot(w, n, "c.bakkal", dur("buy", rint(w, 3, 5)))) return;
       }
+    } else if (h === "pazar" && marketOpen(m) && n.money >= 10) {
+      // Tuesday: a walk round the market stalls
+      const s = freeSpot(w, n, "pazar");
+      if (s && goSpot(w, n, s, dur("pazar", rint(w, 10, 25)))) return;
+    } else if (h === "halisaha" && tod >= hm(18, 30) && tod < hm(22, 30) && !(winter && rain) && n.money >= 15) {
+      // an evening game under the floodlights
+      const s = freeSpot(w, n, "pitch");
+      if (s && goSpot(w, n, s, dur("play", rint(w, 45, 75)))) return;
     } else if (h === "meet" && !rain && !winter) {
       const s = freeSpot(w, n, "meet");
       if (s && goSpot(w, n, s, dur("idle", rint(w, 8, 20)))) return;
@@ -480,6 +499,11 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   if (n.hidden === "away" || moving(n)) return;
   if (w.convo && w.convo.npc === n.id) return;
   if (n.tram && (n.act.type === "waitTram" || n.act.type === "ride")) return tramStep(w, n, m);
+  // on the pitch nobody stands still: run to where the ball is going
+  if (n.act.type === "play" && m < n.act.until && rnd(w) < 0.6) {
+    const until = n.act.until;
+    if (goTo(w, n, 107.5 + rnd(w) * 9, 15.2 + rnd(w) * 5.6, { type: "play", until })) return;
+  }
   if (asleep && n.hunger >= 66) n.hunger = 24; // a midnight snack from the fridge
   if (n.act.type === "fish" && rnd(w) < 0.006) say(w, m, `${n.title} rıhtımda ${pick(w, ["bir istavrit", "iki istavrit", "bir çinekop", "koca bir lüfer", "bir izmarit"])} tuttu.`);
   if (m < n.act.until) {
@@ -494,7 +518,7 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   decide(w, n, m);
 }
 
-const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "waitTram", "browse", "work", "busk"]);
+const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "waitTram", "browse", "work", "busk", "pazar"]);
 
 export function chatMinute(w: World, m: number): void {
   for (let i = w.chats.length - 1; i >= 0; i--) {

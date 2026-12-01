@@ -16,6 +16,8 @@ export const TRAM_STOPS: { x: number; name: string }[] = [
   { x: 39.5, name: "Kanal" },
   { x: 60.5, name: "Değirmenaltı" },
   { x: 72.5, name: "Cami" },
+  { x: 94.5, name: "Pazaryeri" },
+  { x: 110.5, name: "Selvili" },
 ];
 export const TRAM_FARE = 2.3;
 /** Where a passenger waits and steps off: on the north pavement, beside the stop sign. */
@@ -95,6 +97,8 @@ export function nextRide(m: number, a: number, b: number): { m0: number; m1: num
       break;
     }
   if (m0 < 0) return null;
+  // step aboard in the last minute the car stands there, so that a ride between two stops always takes as long
+  while (boards(m0 + 1, a, b)) m0++;
   for (let t = m0 + 1; t <= m0 + TRAM_LAP; t++) if (tramCar(t).stop === b) return { m0, m1: t };
   return null;
 }
@@ -118,7 +122,7 @@ export function tramView(w: World): View {
   const soonest = Math.min(...wait.map((r) => (r ? r.m0 - m : 1e9)));
   return {
     title: `Tramvay · ${TRAM_STOPS[here].name} durağı`,
-    sub: `Çarşı Sokağı boyunca gidip gelir; tek vagon, ${TRAM_LAP} dakikada bir tur. İlk sefer 06:00, son sefer gece yarısı. 65 yaş üstü ücretsiz.`,
+    sub: `Çarşı Sokağı'ndan Selvili'ye gidip gelir; tek vagon, ${TRAM_LAP} dakikada bir tur. İlk sefer 06:00, son sefer gece yarısı. 65 yaş üstü ücretsiz.`,
     lines: [
       ["Cebindeki", tl(p.money)],
       ["Bilet", tl(TRAM_FARE)],
