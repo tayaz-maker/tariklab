@@ -1,10 +1,10 @@
 import type { Npc, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
-import { TPM, hm, minuteOf, todOf, dayOf } from "../core/time.ts";
+import { START_MIN, TPM, hm, minuteOf, todOf, dayOf } from "../core/time.ts";
 import { BUILDINGS, CANAL, PROPS, SPOTS, VENUES, type Building, type Prop, T, W, H, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { AMBIENT } from "../world/lines.ts";
 import { ferryAt } from "../sim/ferry.ts";
-import { rideX, shuttleX } from "../sim/tram.ts";
+import { tramCar } from "../sim/tram.ts";
 import type { Target } from "../sim/player.ts";
 import { PAL, daylight } from "./palette.ts";
 import { type Ctx, box, px, py, ellipse, rrect, rgba } from "./iso.ts";
@@ -261,7 +261,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       today = dayOf(m),
       glows: [number, number, number, number][] = [];
     const home: Record<string, number> = {};
-    if (dark > 0.08) for (const n of w.npcs) if (n.hidden && n.hidden !== "away" && n.act.type !== "sleep") home[n.hidden] = (home[n.hidden] ?? 0) + 1;
+    if (dark > 0.08) for (const n of w.npcs) if (n.hidden && n.hidden !== "away" && n.hidden !== "tramvay" && n.act.type !== "sleep") home[n.hidden] = (home[n.hidden] ?? 0) + 1;
     const evening = tmNow >= hm(18) || tmNow < hm(0, 30) ? 0.22 : tmNow < hm(2) ? 0.07 : 0.02;
     const lightUp = (b: Building, s: Sprite, backdrop: boolean) => {
       if (dark <= 0.08) return;
@@ -765,9 +765,9 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     };
     for (const n of w.npcs) if (!n.hidden) person(n.id, n.x, n.y, n);
     if (f.showPlayer) person("player", w.player.x, w.player.y, null);
-    // the tram: where the player's journey has got to, or shuttling along the line on its own
+    // the tram, where its timetable has it (sim/tram.ts): the same car the rules put people on
     {
-      const tx = rideX(w) ?? shuttleX(t),
+      const tx = tramCar(START_MIN + (w.tick + f.alpha) / TPM).x,
         lit = dark > 0.35;
       bx(tx - 1.75, 10.5, tx + 1.75, 11.5, 50, false, () => {
         box(c, tx - 1.1, 10.64, tx + 1.1, 11.36, 1, 6, "#26282b");

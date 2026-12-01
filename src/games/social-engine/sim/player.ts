@@ -1,4 +1,4 @@
-import { tramArrive } from "./tram.ts";
+import { tramArrive, tramMinute } from "./tram.ts";
 import { isWinter } from "../core/season.ts";
 import type { Cat, ConvoOpt, Npc, World } from "../core/types.ts";
 import { rnd, rint, pick } from "../core/rng.ts";
@@ -130,6 +130,7 @@ export function playerMinute(w: World, m: number): void {
       p.hunger += (40 - p.hunger) * 0.01;
       bump(p, "saglik", 0.012);
     } else if (p.held === "kurek") p.cold = Math.max(0, (p.cold ?? 0) - 2); // hard work keeps you warm
+    if (p.held === "tramvay") tramMinute(w, m);
     if (m >= p.sleepUntil && p.held === "tramvay") {
       w.toast = { text: tramArrive(w), tick: w.tick };
       p.sleepUntil = 0;

@@ -1,11 +1,13 @@
 import type { World } from "../core/types.ts";
-import { START_MIN, TPM, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, START_MIN, TPM, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
+import { rnd } from "../core/rng.ts";
+import { bump } from "./stats.ts";
 import type { View } from "./finance.ts";
 
 // The tram on Çarşı Sokağı and Değirmen Caddesi. It is the quick way from one end of the district to the
-// other: pay the fare at a stop, step off at another. The car you see in the street is drawn by the view;
-// this is the ticket and the journey.
+// other: pay the fare (or show a pass, or sneak on) at a stop, wait for the car, step off at another.
+// Neighbours ride it too (npc.ts). The car runs to a timetable, so the views draw it where the rules have it.
 
 /** Where the car stops (its x along the line), and what each stop is called. */
 export const TRAM_STOPS: { x: number; name: string }[] = [
@@ -26,16 +28,112 @@ export const tramStopAt = (x: number): number => {
   return best;
 };
 
+// ---- the timetable ----------------------------------------------------------------------------
+// One car works the line from 06:00 to midnight: two minutes at either terminus, one at each stop between,
+// and a run between stops of about a minute for every three and a half tiles (some three times a walker's
+// pace). Where it is follows from the clock alone, so the rules (who boards, who gets off where) and both
+// views agree on it without keeping any state.
+
+const LEG = TRAM_STOPS.slice(1).map((s, i) => Math.max(2, Math.round(Math.abs(s.x - TRAM_STOPS[i].x) / 3.5)));
+const END_DWELL = 2,
+  DWELL = 1;
+/** A call: the car stands at `stop`, facing `dir`, from `at` to `off` minutes into its lap. */
+type Call = { stop: number; dir: 1 | -1; at: number; off: number };
+const CALLS: Call[] = [];
+{
+  let t = 0;
+  for (const dir of [1, -1] as const) {
+    const order = dir === 1 ? [...TRAM_STOPS.keys()] : [...TRAM_STOPS.keys()].reverse();
+    order.forEach((stop, k) => {
+      if (k === order.length - 1) return; // the far terminus is the first call of the run back
+      const d = k === 0 ? END_DWELL : DWELL;
+      CALLS.push({ stop, dir, at: t, off: t + d });
+      t += d + LEG[dir === 1 ? stop : stop - 1];
+    });
+  }
+}
+/** Minutes for the car to go out to the far end and come back. */
+export const TRAM_LAP = CALLS[CALLS.length - 1].off + LEG[0];
+const SERVICE_START = hm(6);
+
+export type Car = { x: number; dir: 1 | -1; stop: number };
+/** Where the car is at a (fractional) game minute: its x along the line, the way it faces, and the stop it
+ * stands at (-1 between stops, and all night, when it is parked at Martı). */
+export function tramCar(mf: number): Car {
+  const day = Math.floor(mf / DAY),
+    since = mf - day * DAY - SERVICE_START;
+  if (since < 0) return { x: TRAM_STOPS[0].x, dir: 1, stop: -1 };
+  const u = ((since % TRAM_LAP) + TRAM_LAP) % TRAM_LAP;
+  for (let i = 0; i < CALLS.length; i++) {
+    const c = CALLS[i],
+      next = CALLS[i + 1] ?? { stop: 0, dir: 1 as const, at: TRAM_LAP, off: TRAM_LAP };
+    if (u < c.off) return { x: TRAM_STOPS[c.stop].x, dir: c.dir, stop: c.stop };
+    if (u < next.at) {
+      const k = (u - c.off) / (next.at - c.off),
+        e = k * k * (3 - 2 * k),
+        a = TRAM_STOPS[c.stop].x,
+        b = TRAM_STOPS[next.stop].x;
+      return { x: a + (b - a) * e, dir: c.dir, stop: -1 };
+    }
+  }
+  return { x: TRAM_STOPS[0].x, dir: 1, stop: 0 };
+}
+
+/** Whether the car standing at stop `a` at this minute is going towards stop `b`. */
+const boards = (m: number, a: number, b: number): boolean => {
+  const c = tramCar(m);
+  return c.stop === a && Math.sign(TRAM_STOPS[b].x - TRAM_STOPS[a].x) === c.dir && tramRuns(m);
+};
+/** The minute the car next calls at `a` on its way to `b`, and the minute it reaches `b`; null if the last car has gone. */
+export function nextRide(m: number, a: number, b: number): { m0: number; m1: number } | null {
+  if (a === b) return null;
+  const endOfService = (Math.floor(m / DAY) + 1) * DAY;
+  let m0 = -1;
+  for (let t = m; t < endOfService && t <= m + TRAM_LAP + 2; t++)
+    if (boards(t, a, b)) {
+      m0 = t;
+      break;
+    }
+  if (m0 < 0) return null;
+  for (let t = m0 + 1; t <= m0 + TRAM_LAP; t++) if (tramCar(t).stop === b) return { m0, m1: t };
+  return null;
+}
+
+/** A pass for the line, good for thirty days from the day it is bought. */
+export const TRAM_PASS = 69;
+/** What a ticket inspector writes when he finds someone riding without one. */
+export const TRAM_FINE = 60;
+const INSPECT = 0.18;
+export const hasPass = (w: World, m: number): boolean => (w.player.tramPass ?? 0) > m;
+
 export function tramView(w: World): View {
   const p = w.player,
     m = minuteOf(w),
     here = tramStopAt(p.x),
-    off = !tramRuns(m) ? "sefer yok" : p.money < TRAM_FARE ? "paran yetmiyor" : undefined;
+    pass = hasPass(w, m),
+    late = !tramRuns(m) || TRAM_STOPS.every((_, i) => i === here || !nextRide(m, here, i)),
+    off = late ? "sefer yok" : !pass && p.money < TRAM_FARE ? "paran yetmiyor" : undefined,
+    car = tramCar(m),
+    wait = TRAM_STOPS.map((_, i) => (i === here ? null : nextRide(m, here, i)));
+  const soonest = Math.min(...wait.map((r) => (r ? r.m0 - m : 1e9)));
   return {
     title: `Tramvay · ${TRAM_STOPS[here].name} durağı`,
-    sub: "Çarşı Sokağı boyunca gidip gelir. İlk sefer 06:00, son sefer gece yarısı.",
-    lines: [["Cebindeki", tl(p.money)], ["Bilet", tl(TRAM_FARE)]],
-    groups: [{ title: "Nereye?", actions: TRAM_STOPS.map((s, i) => ({ id: `git${i}`, label: s.name, off })).filter((_, i) => i !== here) }],
+    sub: `Çarşı Sokağı boyunca gidip gelir; tek vagon, ${TRAM_LAP} dakikada bir tur. İlk sefer 06:00, son sefer gece yarısı. 65 yaş üstü ücretsiz.`,
+    lines: [
+      ["Cebindeki", tl(p.money)],
+      ["Bilet", tl(TRAM_FARE)],
+      ["Abonman", pass ? `geçerli · ${dateText(p.tramPass!, false)}` : "yok"],
+      ["Vagon", late ? "sefer bitti" : car.stop === here ? "durakta, kalkmak üzere" : soonest < 1e9 ? `${soonest} dakikaya burada` : "yolda"],
+    ],
+    groups: [
+      { title: pass ? "Nereye? · abonmanla" : "Nereye?", actions: TRAM_STOPS.map((s, i) => ({ id: `git${i}`, label: `${s.name}${wait[i] ? ` · ${wait[i]!.m1 - m} dk` : ""}`, off })).filter((_, i) => i !== here) },
+      ...(pass
+        ? []
+        : [
+            { title: "Abonman", note: `Otuz gün boyunca bu hatta istediğin kadar binersin. Günde iki kez binen ayın yarısında parasını çıkarır.`, actions: [{ id: "abonman", label: `30 günlük abonman · ${tl(TRAM_PASS)}`, off: p.money < TRAM_PASS ? "paran yetmiyor" : undefined }] },
+            { title: "Kaçak", note: `Bilet basmadan arka kapıdan binersin. Kontrolör çıkarsa ${tl(TRAM_FARE)} değil ${tl(TRAM_FINE)} ödersin, ilk durakta da indirilirsin.`, actions: TRAM_STOPS.map((s, i) => ({ id: `kacak${i}`, label: `${s.name} · biletsiz`, off: late ? "sefer yok" : undefined })).filter((_, i) => i !== here) },
+          ]),
+    ],
     closed: tramRuns(m) ? undefined : "Gece yarısından sabah altıya kadar tramvay çalışmaz.",
   };
 }
@@ -43,32 +141,79 @@ export function tramView(w: World): View {
 export function tramAct(w: World, action: string): string {
   const p = w.player,
     m = minuteOf(w),
-    to = Number(action.replace("git", "")),
     here = tramStopAt(p.x);
-  if (!action.startsWith("git") || !Number.isInteger(to) || !TRAM_STOPS[to]) return "Öyle bir durak yok.";
+  if (action === "abonman") {
+    if (hasPass(w, m)) return "Abonmanın zaten geçerli.";
+    if (p.money < TRAM_PASS) return `Abonman ${tl(TRAM_PASS)}; paran yetmiyor.`;
+    p.money = r2(p.money - TRAM_PASS);
+    p.tramPass = (dayOf(m) + 30) * DAY;
+    return `Abonman kartın dolduruldu; ${dateText(p.tramPass, false)} gününe kadar geçerli.`;
+  }
+  const sneak = action.startsWith("kacak"),
+    to = Number(action.replace(sneak ? "kacak" : "git", ""));
+  if (!(sneak || action.startsWith("git")) || !Number.isInteger(to) || !TRAM_STOPS[to]) return "Öyle bir durak yok.";
   if (to === here) return "Zaten bu duraktasın.";
   if (!tramRuns(m)) return "Bu saatte tramvay çalışmıyor.";
-  if (p.money < TRAM_FARE) return "Bilet parası çıkışmıyor.";
-  p.money = r2(p.money - TRAM_FARE);
-  // the journey takes the time it takes: a couple of minutes to board and alight, and the run between
+  const ride = nextRide(m, here, to);
+  if (!ride) return "Son sefer kaçtı; tramvay bu gece artık o yöne gitmez.";
+  const pass = hasPass(w, m);
+  if (!sneak && !pass && p.money < TRAM_FARE) return "Bilet parası çıkışmıyor.";
+  if (!sneak && !pass) p.money = r2(p.money - TRAM_FARE);
+  // wait at the stop for the car, then ride it: the clock does the rest
   p.mx = p.my = 0;
   p.held = "tramvay";
-  p.ride = { a: here, b: to, m0: m, m1: m + tramMinutes(here, to) };
-  p.sleepUntil = p.ride.m1;
+  p.ride = { a: here, b: to, m0: ride.m0, m1: ride.m1, ...(sneak ? { sneak: true } : {}) };
+  p.sleepUntil = ride.m1;
   p.done.tram = 1;
-  return `Bileti bastın, bindin. Sonraki durak: ${TRAM_STOPS[to].name}.`;
+  const how = sneak ? "Arka kapıya yanaştın, bilet basmayacaksın." : pass ? "Abonmanını okuttun." : "Bileti bastın.";
+  return ride.m0 > m ? `${how} Vagon ${ride.m0 - m} dakikaya burada. Sonraki durak: ${TRAM_STOPS[to].name}.` : `${how} Bindin. Sonraki durak: ${TRAM_STOPS[to].name}.`;
 }
 
-/** How long the run between two stops takes, in game minutes. */
-export const tramMinutes = (a: number, b: number): number => 2 + Math.round(Math.abs(TRAM_STOPS[a].x - TRAM_STOPS[b].x) / 5);
+/** A minute on board: now and then an inspector works the car, and someone without a ticket pays for it. */
+export function tramMinute(w: World, m: number): void {
+  const p = w.player,
+    r = p.ride;
+  if (!r || p.held !== "tramvay" || !r.sneak || m !== r.m0 + 1) return;
+  if (rnd(w) >= INSPECT) return;
+  const fine = TRAM_FINE,
+    cash = Math.min(p.money, fine),
+    bank = Math.min(p.fin.bank, fine - cash);
+  p.money = r2(p.money - cash);
+  p.fin.bank = r2(p.fin.bank - bank);
+  bump(p, "itibar", -1.5);
+  bump(p, "moral", -2);
+  p.done.tramFine = (p.done.tramFine ?? 0) + 1;
+  // put off at the next stop the car calls at
+  const car = tramCar(m),
+    next = TRAM_STOPS.map((s, i) => [s.x, i] as const).filter(([x]) => (x - car.x) * car.dir > 0.01).sort((a, b) => (a[0] - car.x) * car.dir - (b[0] - car.x) * car.dir)[0];
+  const stop = next ? next[1] : r.b;
+  r.b = stop;
+  r.sneak = false;
+  for (let t = m + 1; t <= m + TRAM_LAP; t++)
+    if (tramCar(t).stop === stop) {
+      r.m1 = t;
+      break;
+    }
+  p.sleepUntil = r.m1;
+  const paid = r2(cash + bank);
+  w.toast = { text: paid < fine ? `Kontrolör! Biletin yok. Cebindekini (${tl(paid)}) aldı, kalanı için tutanak tuttu; ${TRAM_STOPS[stop].name} durağında indiriliyorsun.` : `Kontrolör! Biletin yok: ${tl(fine)} ceza. ${TRAM_STOPS[stop].name} durağında indiriliyorsun.`, tick: w.tick };
+  if (paid < fine) bump(p, "itibar", -1.5);
+}
 
-/** Where the car carrying the player is at this moment (x along the line), or null when nobody is riding. */
-export function rideX(w: World): number | null {
+/** How long the ride between two stops takes by the timetable, in game minutes, stops on the way included. */
+export const tramMinutes = (a: number, b: number): number => {
+  const r = nextRide(SERVICE_START, a, b);
+  return r ? r.m1 - r.m0 : 0;
+};
+
+/** Where the car carrying the player is at this moment (x along the line), or null when nobody is aboard
+ * (nobody riding, or the player still waiting at the stop for the car). */
+export function rideX(w: World, alpha = 0): number | null {
   const r = w.player.ride;
   if (!r || w.player.held !== "tramvay") return null;
-  const k = Math.max(0, Math.min(1, (START_MIN + w.tick / TPM - r.m0) / Math.max(1, r.m1 - r.m0))),
-    e = k * k * (3 - 2 * k);
-  return TRAM_STOPS[r.a].x + (TRAM_STOPS[r.b].x - TRAM_STOPS[r.a].x) * e;
+  const mf = START_MIN + (w.tick + alpha) / TPM;
+  if (mf < r.m0) return null;
+  return tramCar(Math.min(mf, r.m1)).x;
 }
 
 /**

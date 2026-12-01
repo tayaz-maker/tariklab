@@ -26,11 +26,12 @@ doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 | `render/` | 2B görünüm (canvas) ve portre çizimi (`people.ts: drawPortrait`) |
 | `render3d/` | 3B görünüm (WebGL2, kütüphanesiz): `gl.ts` motor ve shader'lar, `geo.ts` geometri, `city.ts` şehir, `actors.ts` insan/tramvay/vapur/tekne, `props3d.ts` eşyalar, `renderer3d.ts` kare çizimi |
 | `ui/` | `app.ts` (döngü, kamera, paneller, fotoğraf modu, görüntü ayarı), `index.html`, `styles.css` |
-| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts` |
+| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts` |
 
 Simülasyon deterministiktir: `World` düz JSON'dur, aynı tohum aynı sonucu verir. **3B görünüme
-özgü şeyler (tramvay arabasının sokaktaki hareketi, yapraklar, kelebekler, bayrak) kurallara
-dokunmaz.** Kurala giren her şey `sim/` altında ve testlidir.
+özgü şeyler (yapraklar, kelebekler, bayrak) kurallara dokunmaz.** Kurala giren her şey `sim/`
+altında ve testlidir. Tramvay vagonu artık kuralın sefer çizelgesine göre gider (`sim/tram.ts:
+tramCar`); iki görünüm de vagonu oraya çizer, böylece binen de inen de vagonun yanında olur.
 
 ## 3. Çalışma döngüsü
 
@@ -77,7 +78,7 @@ Bilinmesi gerekenler:
 Hiçbiri görüntü motoruna dokunmayı gerektirmez.
 
 1. ~~**Kış içeriği**~~ — yapıldı (Aralık 2026): sıcak yiyecek/içecek üşümeyi alır, kışın çay ocağında salep; Martı'daki iki evde soba ve kömür (Hayat menüsünden kömürcü, günde 15 kg), üst evlerde kombi ve her ayın biri doğalgaz faturası; soğuk evde uyku dinlendirmez, moral düşer; ayazda ya da soğuk evde grip, eczanede ilacı; karlı sabahlarda esnafın önünü kürüme işi.
-2. **Tramvay:** mahallelinin de durakta bekleyip binmesi (kuralda), aylık abonman, kaçak binme ve ceza.
+2. ~~**Tramvay**~~ — yapıldı (Aralık 2026): tek vagon, sabit çizelge (44 dk'da bir tur); oyuncu ve mahalleli durakta bekleyip vagon gelince biner; uzun yolda yürümekten hızlıysa (yağmurda/karda biraz daha sabırlı) mahalleli tramvaya biner, 65 yaş üstü ücretsiz; 30 günlük abonman ₺69; kaçak binişte %18 kontrolör, ₺60 ceza ve ilk durakta indirilme.
 3. **Hedefler:** "Mahalleli"den sonrası boş; orta ve uzun vadeli hedef zinciri (iş, ev, itibar).
 4. **Diyalog:** kişi başına daha çok satır, mevsime ve havaya göre laf, oyuncunun geçmişine göre tepki.
 5. **Denge:** bir oyun yılının ekonomisi hiç baştan sona oynanıp ölçülmedi (`sim/autopilot.ts` ile ölçülebilir).

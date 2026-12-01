@@ -4,7 +4,7 @@
 // a transparent canvas laid over the scene, so they stay sharp.
 import { hash, hashStr } from "../core/rng.ts";
 import type { Npc, World } from "../core/types.ts";
-import { TPM, dateOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { START_MIN, TPM, dateOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { seasonOf } from "../core/season.ts";
 import { ferryAt } from "../sim/ferry.ts";
 import { BUILDINGS, H, SPOTS, T, VENUES, W, homeOfTier, homeSpots, isOpenAt, isSheltered, tileAt, venueAt } from "../world/map.ts";
@@ -14,7 +14,7 @@ import { HH, HW, rrect } from "../render/iso.ts";
 import { heightOf } from "../render/buildings.ts";
 import { FERRY } from "../render/props.ts";
 import { CRIES, type Frame, type View } from "../render/renderer.ts";
-import { TRAM_STOPS as TRAM_LINE, rideX } from "../sim/tram.ts";
+import { tramCar } from "../sim/tram.ts";
 import { Geo, MAT, PX_H } from "./geo.ts";
 import { createEngine, lookAt, mul, norm, ortho, cross, type Item, type Scene } from "./gl.ts";
 import { BZ, SEA_H, buildCity, erguvan, groundH, type City } from "./city.ts";
@@ -63,11 +63,9 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     actorMesh = engine.mesh(true),
     blobGeo = new Geo(4000),
     blobMesh = engine.mesh(true);
-  // the tram on Çarşı Sokağı: where it is, which way it faces, how fast, how long it still waits at a stop
-  const car = { x: 12, dir: 1, v: 0, wait: 3000 };
-  const TRAM_Y = 11,
-    TRAM_STOPS = TRAM_LINE.map((q) => q.x);
-  let lastPX = NaN;
+  // the tram on Çarşı Sokağı: where it is, which way it faces, whether it is moving
+  const car = { x: 12, dir: 1, v: 0 };
+  const TRAM_Y = 11;
   let Wp = 0,
     Hp = 0,
     dpr = 1,
@@ -326,44 +324,14 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
         g.orb(st[0], st[1] + sgn * 0.014, ftop + 2.15 + st[2], 0.05, 0.004, 0.05, [1, 1, 1], 5, 2);
       }
     }
-    // the tram: runs the length of the street and back, calls at its stops, and waits for anyone on the line
+    // the tram: it keeps the timetable the rules keep (sim/tram.ts), so it is at the stop when people board
     {
-      // someone who has just ridden steps off beside the car: bring it to their stop
-      const riding = rideX(w);
-      if (riding !== null) {
-        // the player is aboard: the car is wherever the journey has got to
-        car.dir = riding >= car.x ? 1 : -1;
-        if (w.player.ride) car.dir = TRAM_STOPS[w.player.ride.b] >= TRAM_STOPS[w.player.ride.a] ? 1 : -1;
-        car.v = Math.abs(riding - car.x) > 0.001 ? 2 : 0;
-        car.x = riding;
-        car.wait = 4000;
-      } else if (Math.abs(w.player.x - lastPX) > 5 && Math.abs(w.player.y - 9.5) < 0.3) {
-        car.x = TRAM_STOPS.reduce((a, b) => (Math.abs(b - w.player.x) < Math.abs(a - w.player.x) ? b : a));
-        car.v = 0;
-        car.wait = 5000;
-      }
-      lastPX = w.player.x;
-      const people: [number, number][] = w.npcs.filter((q) => !q.hidden).map((q) => [q.x, q.y]);
-      if (f.showPlayer) people.push([w.player.x, w.player.y]);
-      const ahead = people.some(([px, py]) => py > TRAM_Y - 0.95 && py < TRAM_Y + 0.95 && (px - car.x) * car.dir > 1.2 && (px - car.x) * car.dir < 4.6);
-      const next = TRAM_STOPS.filter((sx) => (sx - car.x) * car.dir > 0.02).sort((a, b) => (a - car.x) * car.dir - (b - car.x) * car.dir)[0];
-      let want = 0;
-      // at the end of the line with nowhere further to go, it turns back
-      if (next === undefined && riding === null) car.dir = -car.dir;
-      if (riding !== null) want = 0;
-      else if (car.wait > 0) car.wait -= dt;
-      else if (!ahead) want = next === undefined ? 0 : Math.min(2.4, 0.35 + Math.abs(next - car.x) * 1.1);
-      if (riding === null) car.v += Math.max(-dt / 260, Math.min(dt / 700, want - car.v));
-      if (car.v < 0) car.v = 0;
-      const step = riding === null ? (car.v * dt) / 1000 : 0;
-      if (riding !== null) {
-        // carried by the journey itself
-      } else if (next !== undefined && Math.abs(next - car.x) <= step + 0.02 && car.wait <= 0 && !ahead) {
-        car.x = next;
-        car.v = 0;
-        car.wait = 6500;
-        if (next === TRAM_STOPS[0] || next === TRAM_STOPS[TRAM_STOPS.length - 1]) car.dir = -car.dir;
-      } else car.x += step * car.dir;
+      const mf = START_MIN + (w.tick + f.alpha) / TPM,
+        now = tramCar(mf),
+        was = tramCar(mf - 0.05);
+      car.v = Math.abs(now.x - was.x) > 1e-4 ? 2 : 0;
+      car.x = now.x;
+      car.dir = now.dir;
       if (inView(car.x, TRAM_Y, 200)) {
         tram(g, car.x, TRAM_Y, groundH(car.x, TRAM_Y) + 0.02, car.dir, t, dark, car.v > 0.05);
         for (const q of [-1, 0, 1]) blob(car.x + q * 1.1, TRAM_Y, groundH(car.x, TRAM_Y), 0.7);
