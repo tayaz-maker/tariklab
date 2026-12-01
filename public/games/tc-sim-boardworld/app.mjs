@@ -18,7 +18,9 @@ import {
   getLifeView,
   getSocietyView,
   getDecisionView,
+  getDaramcikView,
 } from "./engine.mjs";
+import { renderDaramcikPanel } from "./daramcik-ui.mjs";
 import {
   DISTRICTS,
   JOBS,
@@ -159,6 +161,7 @@ const tabDefs = [
   ["work", "Kariyer", "▤"],
   ["enterprise", "İşletme", "▧"],
   ["life", "Yaşam", "⌂"],
+  ["daramcik", "Mahalle & Gece", "☾"],
   ["expansion", "Nesiller", "♧"],
   ["people", "Telefon", "◎"],
   ["study", "Gelişim", "↗"],
@@ -169,7 +172,7 @@ const tabDefs = [
   ["log", "Günlük", "≡"],
 ];
 const areas = [
-  ["dashboard", ["dashboard", "life", "plan", "work", "study", "projects", "goals"]],
+  ["dashboard", ["dashboard", "life", "daramcik", "plan", "work", "study", "projects", "goals"]],
   ["board", ["board", "expansion-world", "stories", "log"]],
   ["people", ["people", "expansion"]],
   ["wallet", ["wallet", "enterprise", "expansion-finance"]],
@@ -801,6 +804,7 @@ function renderGame() {
       stories: renderStories,
       work: renderWork,
       life: renderLife,
+      daramcik: () => renderDaramcikPanel({ view: getDaramcikView(state), actions, esc, sectionHeader }),
       expansion: renderGenerations,
       "expansion-world": renderGenerations,
       "expansion-finance": renderGenerations,

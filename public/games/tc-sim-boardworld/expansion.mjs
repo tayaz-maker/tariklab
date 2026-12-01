@@ -17,6 +17,7 @@ import {
   familyIsRetired,
   familyBlocksRomance,
   afterFamilyAction,
+  familyPlayerDeath,
 } from "./expansion-family.mjs";
 import {
   initEconomy,
@@ -110,6 +111,7 @@ export function attachExpansion(api) {
   api.payResidentDebt = payResidentDebt;
   api.regionalResidents = (s, region) => regionalMarkets(s, true)[region]?.residents ?? [];
   api.closeHousehold = (s, reason) => closeHousehold(s, reason, api);
+  api.playerDeath = (s, detail) => familyPlayerDeath(s, api, detail);
   api.settleCareer = (s) => {
     if (s.job) api.receive(s, s.job.earned, "İşten ayrılma · kazanılmış ücret", "bank");
     s.job = null;
