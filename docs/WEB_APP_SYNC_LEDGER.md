@@ -1868,3 +1868,7 @@ The pause menu has a "Görüntü" button that goes round Otomatik, Yüksek, Hafi
 ## 2026-12-01 — SOCIAL ENGINE: the winter street, a self-adjusting picture, people out of the photograph
 
 In deep winter the neighbours change their habits: nobody sits on a bench or at the terrace tables or stands about at a meeting point, the tea house is the favourite, home is likelier, and everyone walks a little faster (`planLeisure`, `npcTick`; covered by a new test that compares an April afternoon with a January one). Left on Otomatik, the game moves itself to Hafif, once, with a notice, when frames have stayed slow for about nine seconds after the engine's own resolution scaling. Photograph mode has an "İnsanlar" switch that takes the neighbours, the cats and the player out of the frame. The shared `unit` shards in `ci.yml` were left as they are: their names are pinned by `scripts/ci-optimization.test.mjs` and may be required checks, and that cannot be verified from here.
+
+## 2026-12-01 — SOCIAL ENGINE: dressed for winter
+
+In deep winter everyone out of doors wears an overcoat and a scarf and their breath shows; indoors they are as before. Bare winter crowns throw a thin, broken shadow instead of the shadow of a tree in leaf (the shadow pass discards the same fragments as the colour pass).
