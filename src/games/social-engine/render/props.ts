@@ -83,6 +83,12 @@ export function drawBollard(c: Ctx, x: number, y: number): void {
   ellipse(c, X, Y - 8, 3.3, 1.8, "#4a4f55");
 }
 
+/** Whether the Tuesday market is trading: its stalls carry goods only then. Set by the renderer each frame. */
+let market = false;
+export const setMarket = (on: boolean): void => {
+  market = on;
+};
+
 /** Draw one prop from the map. Returns nothing; sorting is the renderer's job. */
 export function drawProp(c: Ctx, p: Prop, t: number, lit: number): void {
   const x = Math.floor(p.x),
@@ -216,12 +222,12 @@ export function drawProp(c: Ctx, p: Prop, t: number, lit: number): void {
       return;
     }
     case "stall": {
-      // a market stall: a trestle table under a striped canvas on four poles; the traders' three carry their goods
+      // a market stall: a trestle table under a striped canvas on four poles; goods only while the market trades
       const [s1, s2] = [["#c8372d", "#f4f1ea"], ["#2f6b9a", "#f4f1ea"], ["#3f7f5c", "#f1e6c8"]][a % 3];
       for (const [u, v] of [[0.08, 0.1], [0.92, 0.1], [0.92, 0.9], [0.08, 0.9]]) line(c, px(x + u, y + v), py(x + u, y + v), px(x + u, y + v), py(x + u, y + v, 40), "#7a6a55", 1.4);
       box(c, x + 0.1, y + 0.2, x + 0.9, y + 0.8, 11, 14, "#b08d62", "#6d5034");
       for (const [u, v] of [[0.14, 0.25], [0.86, 0.25], [0.86, 0.75], [0.14, 0.75]]) line(c, px(x + u, y + v), py(x + u, y + v), px(x + u, y + v), py(x + u, y + v, 11), "#6d5034", 1.2);
-      if (a < 3) {
+      if (market) {
         const [c1, c2] = PRODUCE[a % 4];
         for (let i = 0; i < 3; i++) {
           box(c, x + 0.14 + i * 0.25, y + 0.3, x + 0.34 + i * 0.25, y + 0.7, 14, 19, "#a8845a", "#6d5034");

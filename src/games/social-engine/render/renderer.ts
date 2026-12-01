@@ -10,7 +10,8 @@ import { PAL, daylight } from "./palette.ts";
 import { type Ctx, box, px, py, ellipse, rrect, rgba } from "./iso.ts";
 import { paintGround, paintFarGround } from "./ground.ts";
 import { AWNINGS, STYLES, type Sprite, backdropStyle, drawAwning, drawInterior, heightOf, paintBuilding } from "./buildings.ts";
-import { FERRY, type Decor, drawBoat, drawBollard, drawDecor, drawFerry, drawPigeon, drawProp, drawRug } from "./props.ts";
+import { FERRY, type Decor, drawBoat, drawBollard, drawDecor, drawFerry, drawPigeon, drawProp, drawRug, setMarket } from "./props.ts";
+import { marketOpen } from "../sim/selvili.ts";
 import { drawCat, drawPerson } from "./people.ts";
 
 export type View = { x: number; y: number; zoom: number };
@@ -597,6 +598,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       }
       const thin = p.k === "tree" ? 1 - 0.68 * (treeFade[PROPS.indexOf(p)] ?? 0) : 1;
       pt(ax, ay, top, half, alphaDraw(a * thin, () => {
+        if (p.k === "stall") setMarket(marketOpen(minuteOf(w)));
         drawProp(c, p, t, dark);
         if (p.k === "ttable" && tables.has(`${cx},${cy}`)) {
           // two friends at the same table: out comes the backgammon board
