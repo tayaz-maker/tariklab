@@ -167,6 +167,7 @@ export function heatAct(w: World, id: string, m: number): string {
     if (p.money < o.price) return `${o.kg} kg kömür ${tl(o.price)}; paran yetmiyor.`;
     p.money = r2(p.money - o.price);
     p.coal = (p.coal ?? 0) + o.kg;
+    p.done.coalBought = (p.done.coalBought ?? 0) + o.kg;
     return `Kömürcü çuvalları kapının önüne bıraktı: ${o.kg} kg. Kömürlükte ${p.coal} kg var, ${Math.floor(p.coal / COAL_DAY)} gün yeter.`;
   }
   return "Bu işlem burada yapılmıyor.";

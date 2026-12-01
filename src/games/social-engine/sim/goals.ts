@@ -1,0 +1,89 @@
+import type { World } from "../core/types.ts";
+import { tl } from "../core/money.ts";
+import { PEOPLE, RENT } from "../world/people.ts";
+import { netWorth } from "./finance.ts";
+import { bump } from "./stats.ts";
+import { say } from "./npc.ts";
+import { genitive } from "./player.ts";
+import { usesStove } from "./winter.ts";
+
+// The goals the street sets the player, chapter by chapter: the first day teaches the street, the
+// next ones how to make a living on it, and the long ones what a life there can come to (a trade,
+// a home, a name). A goal, once met, stays met; finishing a chapter is noticed in the neighbourhood.
+
+export type Goal = { id: string; chapter: string; text: (w: World) => string; done: (w: World) => boolean };
+
+/** Neighbours who count the player a friend. */
+export const ahbap = (w: World): number => w.npcs.filter((n) => (n.rel.player ?? 0) >= 20).length;
+const count = (have: number, need: number): string => `(${Math.min(need, Math.floor(have))}/${need})`;
+
+export const CHAPTERS = ["İlk gün", "Geçim", "Mahalleli", "Ayakta", "Esnaf", "Yuva", "Mahallenin büyüğü"];
+/** What the street says when a chapter is finished (the last one ends the chain). */
+const CHAPTER_DONE: Record<string, string> = {
+  "İlk gün": "İlk günün geride kaldı. Artık geçimini düşünme vakti.",
+  Geçim: "Ekmeğini taştan çıkarmayı öğrendin. Şimdi mahalleye karış.",
+  Mahalleli: "Artık yabancı değilsin; Daramcık seni tanıyor. Sırada ayakta kalmak var.",
+  Ayakta: "Ayaklarının üstünde duruyorsun. Kendi işin, kendi kazancın olsun.",
+  Esnaf: "Kepengi kendin açıyorsun. Bir yuva kurma vakti.",
+  Yuva: "Bir yuvan var. Geriye mahallede bir isim bırakmak kalıyor.",
+  "Mahallenin büyüğü": "Daramcık'ta sözü dinlenen, kapısı çalınan biri oldun. Mahallenin büyüğüsün.",
+};
+
+export const GOALS: Goal[] = [
+  { id: "out", chapter: "İlk gün", text: () => "Evden çık, mahalleyi gör", done: (w) => !!w.player.done.out },
+  { id: "met", chapter: "İlk gün", text: (w) => `Üç komşuyla tanış ${count(w.player.done.met ?? 0, 3)}`, done: (w) => (w.player.done.met ?? 0) >= 3 },
+  { id: "tea", chapter: "İlk gün", text: () => "Karabatak Çay Ocağı'nda bir çay iç", done: (w) => !!w.player.done.tea },
+  { id: "ate", chapter: "İlk gün", text: () => "Karnını doyur: simit, lokanta ya da bakkal", done: (w) => !!w.player.done.ate },
+  { id: "errand", chapter: "Geçim", text: () => "Bir esnafa “Yapılacak bir iş var mı?” diye sor, emaneti sahibine ulaştır", done: (w) => !!w.player.done.errand },
+  { id: "fish", chapter: "Geçim", text: () => "Rıhtımda olta at, tuttuğun balıkları Kaptan'ın tezgâhına sat", done: (w) => !!w.player.done.fishSold },
+  { id: "treat", chapter: "Geçim", text: () => "Çay içen bir komşuna çay ısmarla", done: (w) => !!w.player.done.treat },
+  { id: "slept", chapter: "Geçim", text: () => "Akşam evine dön ve sabaha kadar uyu", done: (w) => !!w.player.done.slept },
+  { id: "tram", chapter: "Mahalleli", text: () => "Tramvaya bin, mahallenin öbür ucunu gör", done: (w) => !!w.player.done.tram },
+  { id: "friends", chapter: "Mahalleli", text: (w) => `Üç komşuyla ahbap ol ${count(ahbap(w), 3)}`, done: (w) => ahbap(w) >= 3 },
+  { id: "rent", chapter: "Mahalleli", text: () => `Ayın biri kira günü: Şükran Hanım'a ${tl(RENT)} öde`, done: (w) => !!w.player.done.rent || w.player.home.kind === "mulk" },
+  // the middle of the road: a steady living
+  { id: "errands", chapter: "Ayakta", text: (w) => `Esnafın işini gör, emanetleri ulaştır ${count(w.player.done.errand ?? 0, 12)}`, done: (w) => (w.player.done.errand ?? 0) >= 12 },
+  { id: "bank", chapter: "Ayakta", text: () => `Bankada ${tl(1000)} biriktir (ATM ya da Sahaf Pasajı'ndaki şube)`, done: (w) => w.player.fin.bank + (w.player.fin.deposit?.amount ?? 0) >= 1000 },
+  { id: "rents", chapter: "Ayakta", text: (w) => `Kirayı üç ay aksatmadan öde ${count(w.player.done.rent ?? 0, 3)}`, done: (w) => (w.player.done.rent ?? 0) >= 3 || w.player.home.kind === "mulk" },
+  { id: "word", chapter: "Ayakta", text: (w) => `Sözüne güvenilen biri ol: itibar 30 ${count(w.player.stats.itibar, 30)}`, done: (w) => w.player.stats.itibar >= 30 },
+  { id: "coal", chapter: "Ayakta", text: () => "Kışa hazırlan: kömürlüğe en az 250 kg kömür al (Hayat menüsü, H)", done: (w) => !usesStove(w.player) || (w.player.coal ?? 0) >= 250 || (w.player.done.coalBought ?? 0) >= 250 },
+  // a trade of one's own
+  { id: "biz", chapter: "Esnaf", text: () => "Kendi işini kur: Sahaf Pasajı'nda mali müşavire git, seyyar tezgâhla bile olsa başla", done: (w) => !!w.player.biz || !!w.player.done.bizOpened },
+  { id: "bizProfit", chapter: "Esnaf", text: () => "İşin bir ayı, giderler ve vergi düştükten sonra kârla kapatsın", done: (w) => (w.player.done.bizProfit ?? 0) >= 1 },
+  { id: "worth", chapter: "Esnaf", text: (w) => `Net varlığın ${tl(25000)}'e çıksın (şu an ${tl(Math.round(netWorth(w)))})`, done: (w) => netWorth(w) >= 25000 },
+  // a home
+  { id: "home", chapter: "Yuva", text: () => "Daha iyi bir eve geç: deniz gören 2+1'e taşın ya da kendi evini al", done: (w) => w.player.home.tier >= 2 || w.player.home.kind === "mulk" },
+  { id: "friends8", chapter: "Yuva", text: (w) => `Sekiz komşuyla ahbap ol ${count(ahbap(w), 8)}`, done: (w) => ahbap(w) >= 8 },
+  { id: "family", chapter: "Yuva", text: () => "Hayatını biriyle birleştir: nişanlan ya da evlen", done: (w) => w.player.love.stage >= 3 },
+  // a name
+  { id: "known", chapter: "Mahallenin büyüğü", text: (w) => `Daramcık'ta herkesle tanış ${count(Object.keys(w.player.met).length, PEOPLE.length)}`, done: (w) => Object.keys(w.player.met).length >= PEOPLE.length },
+  { id: "pull", chapter: "Mahallenin büyüğü", text: (w) => `Dairelerde de sözün geçsin: nüfuz 30 ${count(w.player.stats.nufuz, 30)}`, done: (w) => w.player.stats.nufuz >= 30 },
+  { id: "elder", chapter: "Mahallenin büyüğü", text: (w) => `İtibarın 70, tanınırlığın 60 olsun (${Math.floor(w.player.stats.itibar)} · ${Math.floor(w.player.stats.taninirlik)})`, done: (w) => w.player.stats.itibar >= 70 && w.player.stats.taninirlik >= 60 },
+];
+
+const key = (id: string): string => `g:${id}`;
+/** Met, now or before. */
+export const goalMet = (w: World, g: Goal): boolean => !!w.player.done[key(g.id)] || g.done(w);
+/** The first goal not yet met, in chain order. */
+export const nextGoal = (w: World): Goal | null => GOALS.find((g) => !goalMet(w, g)) ?? null;
+
+/** Latch goals as they are met, and mark the end of a chapter. Called every game minute. */
+export function goalsMinute(w: World, m: number): void {
+  const p = w.player;
+  if (p.held || m % 5) return;
+  for (const g of GOALS) {
+    if (p.done[key(g.id)] || !g.done(w)) continue;
+    p.done[key(g.id)] = m;
+    const rest = GOALS.filter((x) => x.chapter === g.chapter);
+    if (rest.every((x) => p.done[key(x.id)])) {
+      // a chapter behind you lifts the spirits, and the long ones get you talked about
+      const i = CHAPTERS.indexOf(g.chapter);
+      bump(p, "moral", 4);
+      if (i >= 3) {
+        bump(p, "taninirlik", 2);
+        say(w, m, `Çay ocağında ${genitive(p.name)} adı sık geçer oldu.`);
+      }
+      w.toast = { text: `«${g.chapter}» tamam. ${CHAPTER_DONE[g.chapter]}`, tick: w.tick };
+    }
+  }
+}

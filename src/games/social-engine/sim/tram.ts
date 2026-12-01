@@ -183,6 +183,7 @@ export function tramMinute(w: World, m: number): void {
   bump(p, "itibar", -1.5);
   bump(p, "moral", -2);
   p.done.tramFine = (p.done.tramFine ?? 0) + 1;
+  p.done.tramFineAt = m;
   // put off at the next stop the car calls at
   const car = tramCar(m),
     next = TRAM_STOPS.map((s, i) => [s.x, i] as const).filter(([x]) => (x - car.x) * car.dir > 0.01).sort((a, b) => (a[0] - car.x) * car.dir - (b[0] - car.x) * car.dir)[0];
