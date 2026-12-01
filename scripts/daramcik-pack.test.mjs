@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import * as P from "../src/games/daramcik-pack/daramcik-pack.mjs";
 import { syncDaramcikPack } from "./daramcik-pack-sync.mjs";
 import { render as renderLocale } from "./daramcik-locale-apply.mjs";
+import { renderLines, OUTPUT as LINES_OUTPUT } from "./daramcik-lines-build.mjs";
+import { readFileSync } from "node:fs";
+import * as NEIGHBOURHOOD from "../src/games/daramcik-pack/daramcik-lines.mjs";
 
 const DAY = P.DAY;
 function fakeHost(over = {}) {
@@ -52,10 +55,18 @@ function fakeHost(over = {}) {
     stove: () => over.stove ?? true,
     snowy: () => false,
     investments: true,
+    lines: NEIGHBOURHOOD,
+    playerName: () => "Deniz",
     ...over.h,
   };
   return { h, st };
 }
+
+test("the neighbourhood data is generated from Social Engine's own people and lines", async () => {
+  assert.equal(readFileSync(new URL(`../${LINES_OUTPUT}`, import.meta.url), "utf8"), await renderLines());
+  assert.equal(NEIGHBOURHOOD.RESIDENTS.length, 43);
+  assert.ok(NEIGHBOURHOOD.LINES.BIO.riza.length === 3);
+});
 
 test("the canonical pack, its game copies and the Boardworld catalogue are in sync", async () => {
   assert.deepEqual(await syncDaramcikPack({ check: true }), []);
@@ -225,6 +236,45 @@ test("Selvili, the tram, the cats and faith follow their rules", () => {
   assert.match(P.packAct(pk, tuesday.h, "din:din:alevi"), /anılacaksın/);
   assert.match(P.packAct(pk, tuesday.h, "din:din:sunni"), /bir kez/);
   assert.ok(P.validatePack(pk));
+});
+
+test("stalls, the quay, errands, snow and neighbours follow Social Engine", () => {
+  const pk = P.createPack();
+  const morning = fakeHost({ st: { now: (7 * 30 + 1) * DAY + 9 * 60 + 30 }, date: { y: 2027, mo: 1, d: 12 } });
+  const ids = P.packMenu(pk, morning.h).map((x) => x.id);
+  for (const id of ["carsi", "rihtim", "komsu"]) assert.ok(ids.includes(id), id);
+  assert.match(P.packAct(pk, morning.h, "al:riza:cay"), /Bir çay aldın/);
+  assert.match(P.packAct(pk, morning.h, "al:riza:salep"), /salep aldın/);
+  assert.match(P.packAct(pk, morning.h, "al:zeki:yemek"), /tezgâhın başında değil/);
+  // a job from the tea stall, delivered in time, pays a tip
+  let offer = "";
+  for (let i = 0; i < 10 && !pk.errand; i++) offer = P.packAct(pk, morning.h, "is:riza");
+  assert.ok(pk.errand, offer);
+  const before = morning.st.cash;
+  assert.match(P.packAct(pk, morning.h, "teslim"), /“/);
+  assert.ok(morning.st.cash > before);
+  // a late parcel is given to someone else
+  for (let i = 0; i < 10 && !pk.errand; i++) P.packAct(pk, morning.h, "is:riza");
+  if (pk.errand) {
+    const notes = P.elapse(pk, morning.h, morning.st.now, morning.st.now + 180);
+    assert.ok(notes.some((n) => /Geç kaldın/.test(n)));
+  }
+  assert.match(P.packAct(pk, morning.h, "kurek:hatice"), /küreği uzattı/);
+  assert.match(P.packAct(pk, morning.h, "kurek:hatice"), /zaten/);
+  let fish = "";
+  for (let i = 0; i < 6 && pk.fish < 1; i++) fish = P.packAct(pk, morning.h, "olta");
+  assert.ok(pk.fish > 0, fish);
+  assert.match(P.packAct(pk, morning.h, "balik"), /Kaptan Sami/);
+  assert.equal(pk.fish, 0);
+  const [n] = P.neighboursNow(morning.h);
+  assert.match(P.packAct(pk, morning.h, `komsu:hal:${n.id}`), new RegExp(n.title));
+  assert.ok(pk.met[n.id].known);
+  assert.match(P.packAct(pk, morning.h, `komsu:bio:${n.id}`), /“/);
+  assert.match(P.packAct(pk, morning.h, `komsu:cay:${n.id}`), /“/);
+  assert.equal(pk.met[n.id].treat, Math.floor(morning.st.now / DAY));
+  assert.ok(P.validatePack(pk));
+  assert.equal(P.dative("Rıza Usta"), "Rıza Usta'ya");
+  assert.equal(P.genitive("Songül"), "Songül'ün");
 });
 
 test("weekly games run the same rules without hours", () => {

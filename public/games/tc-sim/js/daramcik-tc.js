@@ -5,6 +5,7 @@
 import { DAY, HELD_TEXT, coldNight, createPack, elapse, isHeld, packAct, packMenu, validatePack } from "./daramcik-pack.js?v=10";
 import { DARAMCIK_LOCALE, DARAMCIK_MESSAGES } from "./daramcik-locale.js?v=10";
 import { createLocalizer } from "./daramcik-i18n.js?v=10";
+import { ITEMS, LINES, NAME_ROWS, RESIDENTS } from "./daramcik-lines.js?v=10";
 import { addMemory, adjustHealth, getWeeklyActivityLimit, nextRandom, transact } from "./state.js?v=10";
 import { isDetained, normalizeRisk } from "./risk-layer.js?v=10";
 import { economyYear, formatPeriodMoney } from "./period-economy.js?v=10";
@@ -14,7 +15,8 @@ const WEEK = 7 * DAY;
 const PER_2017_TL = 9000 / 1404.06;
 const STOVE_HOMES = new Set(["shared"]);
 const WEEK_ID = "daramcik:hafta";
-export const localize = createLocalizer([...DARAMCIK_LOCALE, ...DARAMCIK_MESSAGES]);
+export const localize = createLocalizer([...DARAMCIK_LOCALE, ...DARAMCIK_MESSAGES, ...NAME_ROWS]);
+const NEIGHBOURHOOD = { RESIDENTS, ITEMS, LINES };
 
 const packOf = (state) => (validatePack(state.flags?.daramcik) ? state.flags.daramcik : null);
 const weekStart = (state) => state.time.absoluteWeek * WEEK;
@@ -81,6 +83,8 @@ export function tcHost(state, { view = false } = {}) {
     stove: () => STOVE_HOMES.has(state.household?.homeId),
     snowy: () => (state.time.month === 1 || state.time.month === 2) && state.time.absoluteWeek % 2 === 0,
     investments: false,
+    lines: NEIGHBOURHOOD,
+    playerName: () => state.player.name,
   };
 }
 
@@ -158,13 +162,13 @@ export function processDaramcikWeek(state) {
 
 const ORDER = [
   ["icerisi"],
-  ["canta", "tekel", "eczane", "pazar", "hamam", "saha", "kedi", "tramvay", "soba"],
+  ["canta", "komsu", "carsi", "rihtim", "tekel", "eczane", "pazar", "hamam", "saha", "kedi", "tramvay", "soba"],
   ["kumar", "gece", "torbaci", "silah", "suc", "ganyan", "av"],
   ["karakol", "avukat", "muhtar", "daire", "ibadet"],
 ];
 const GROUPS = ["İçerisi", "Mahalle hayatı", "Gece ve yeraltı · 18+", "Kurumlar ve hukuk"];
 // Açılan kartlar yeniden çizimde açık kalır.
-const OPEN = new Set(["icerisi", "canta", "kumar", "suc"]);
+const OPEN = new Set(["icerisi", "canta", "komsu", "kumar", "suc"]);
 globalThis.document?.addEventListener(
   "toggle",
   (event) => {

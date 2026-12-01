@@ -5,6 +5,9 @@ import {
   DAY, HELD_TEXT, coldNight, createPack, elapse, findAction, isHeld, packAct, packMenu, validatePack,
 } from "./daramcik-pack.mjs";
 import { HOMES } from "./content.mjs";
+import { ITEMS, LINES, RESIDENTS } from "./daramcik-lines.mjs";
+
+const NEIGHBOURHOOD = { RESIDENTS, ITEMS, LINES };
 
 const START = Date.UTC(2026, 8, 7);
 const STOVE_HOMES = new Set(["room"]);
@@ -88,6 +91,8 @@ export function boardHost(s, api, { view = false } = {}) {
       return (mo === 12 || mo <= 2) && s.world?.weather === "Yağmurlu";
     },
     investments: true,
+    lines: NEIGHBOURHOOD,
+    playerName: () => s.player.name,
   };
 }
 

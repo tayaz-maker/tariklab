@@ -58,6 +58,9 @@ export function createPack() {
     eco: null,
     feed: [],
     last: 0,
+    fish: 0,
+    errand: null,
+    met: {},
   };
 }
 
@@ -990,6 +993,7 @@ export function coldNight(pk, h) {
   h.mood(-3 * hard);
   h.health(-1 * hard);
   pk.done.coldNights = (pk.done.coldNights ?? 0) + 1;
+  pk.done.coldAt = h.now();
   const chance = isWinter(h) ? 0.2 : hard === 1 ? 0.08 : 0.03;
   const sick = h.rand() < chance ? catchFlu(pk, h, "Soğuk odada sabahladın.") : "";
   return sick || "Soba sönük, ev buz gibiydi; doğru dürüst uyuyamadın.";
@@ -1284,6 +1288,7 @@ function tramAct(pk, h, id) {
     bumpStat(pk, "itibar", paid < fine ? -3 : -1.5);
     h.mood(-2);
     pk.done.tramFine = (pk.done.tramFine ?? 0) + 1;
+    pk.done.tramFineAt = m;
     return paid < fine ? `Kontrolör! Biletin yok. Cebindekini (${h.fmt(paid)}) aldı, kalanı için tutanak tuttu; ilk durakta indirildin.` : `Kontrolör! Biletin yok: ${h.fmt(fine)} ceza. İlk durakta indirildin.`;
   }
   return "Öyle bir durak yok.";
@@ -1343,7 +1348,7 @@ function trade(pk, h, verb, asset, lot) {
   if (verb === "al") {
     const cost = Math.ceil(stock ? qty * unit * (1 + spread) : qty * unit * (1 + spread));
     if (h.cash() < cost) return `${h.fmt(cost)} gerekiyor; cebinde ${h.fmt(h.cash())} var.`;
-    h.pay(cost, stock ? `Borsa · ${asset} alış` : `Sarraf Agop · ${label} alış`);
+    h.pay(cost, stock ? `Borsa · alış · ${asset}` : `Sarraf Agop · alış · ${label}`);
     if (stock) pk.fin.stocks[asset] = (pk.fin.stocks[asset] ?? 0) + qty;
     else pk.fin[asset] = r2(pk.fin[asset] + qty);
     return `${qty} ${stock ? `adet ${asset}` : asset === "altin" ? "gram altın" : asset === "usd" ? "dolar" : "euro"} · alındı; ${h.fmt(cost)} ödedin.`;
@@ -1355,7 +1360,7 @@ function trade(pk, h, verb, asset, lot) {
     pk.fin.stocks[asset] -= qty;
     if (!pk.fin.stocks[asset]) delete pk.fin.stocks[asset];
   } else pk.fin[asset] = r2(pk.fin[asset] - qty);
-  h.gain(got, stock ? `Borsa · ${asset} satış` : `Sarraf Agop · ${label} satış`);
+  h.gain(got, stock ? `Borsa · satış · ${asset}` : `Sarraf Agop · satış · ${label}`);
   return `${qty} ${stock ? `adet ${asset}` : asset === "altin" ? "gram altın" : asset === "usd" ? "dolar" : "euro"} · satıldı; eline ${h.fmt(got)} geçti.`;
 }
 export const BOND_LOTS = [1000, 10000];
@@ -1380,6 +1385,257 @@ function bond(pk, h, id) {
     return `Tahvil vadesinden önce satıldı; ${h.fmt(got)} aldın.`;
   }
   return "Öyle bir işlem yok.";
+}
+
+// ---------------------------------------------------------------------------------------------
+// Komşular ve çarşı: tezgâhlardan yiyecek-içecek, rıhtımda olta, esnafın ayak işleri, kar küreme,
+// sohbet ve bir çay ısmarlamak. Sakinler, ürünler ve satırlar Social Engine'den üretilen
+// daramcik-lines verisinden gelir (host.lines).
+
+export const BUCKET = 8;
+export const FISH_PRICE = 1;
+export const JOBS_PER_DAY = 5;
+export const SHOVEL_MINUTES = 35;
+const CATCH = ["Bir istavrit", "Bir çinekop", "Bir izmarit", "Bir kefal", "Bir istavrit"];
+const VOWELS = "aıoueiöü";
+export function dative(title) {
+  const low = title.toLocaleLowerCase("tr");
+  const v = [...low].filter((ch) => VOWELS.includes(ch));
+  const last = v[v.length - 1] ?? "e";
+  return `${title}'${VOWELS.includes(low.slice(-1)) ? "y" : ""}${"aıou".includes(last) ? "a" : "e"}`;
+}
+export function genitive(title) {
+  const low = title.toLocaleLowerCase("tr");
+  const v = [...low].filter((ch) => VOWELS.includes(ch));
+  const vowel = { a: "ı", ı: "ı", e: "i", i: "i", o: "u", u: "u", ö: "ü", ü: "ü" }[v[v.length - 1] ?? "e"];
+  return `${title}'${VOWELS.includes(low.slice(-1)) ? "n" : ""}${vowel}n`;
+}
+const residents = (h) => h.lines?.RESIDENTS ?? [];
+const resident = (h, id) => residents(h).find((r) => r.id === id);
+const pickOf = (h, list) => (list?.length ? list[Math.floor(h.rand() * list.length)] : "");
+const named = (h, text) => String(text).replaceAll("{p}", h.playerName?.() || "komşu");
+const tillOf = (r) => (r?.job?.spot || "").replace(/^w\./, "");
+/** Esnaf tezgâhının başında mı? Haftalık oyunlarda pazarcılar dahil herkes açıktır. */
+export function atStall(h, r) {
+  if (!r?.job || !r.job.spot) return false;
+  if (h.timeless) return true;
+  const t = h.tod();
+  return t >= r.job.start && t < r.job.end && Boolean(r.job.days & (1 << h.dow()));
+}
+const vendors = (h) => residents(h).filter((r) => r.job?.sells?.length && atStall(h, r));
+const relOf = (pk, id) => pk.rel[id] ?? 0;
+function rel(pk, id, by) {
+  pk.rel[id] = clamp(relOf(pk, id) + by, -100, 100);
+}
+function meet(pk, id) {
+  pk.met[id] ??= {};
+  return pk.met[id];
+}
+/** Şu saatte karşına çıkan üç komşu: iki saatlik dilimlerde değişir. */
+export function neighboursNow(h) {
+  const list = residents(h).filter((r) => r.job?.kind !== "route");
+  if (!list.length) return [];
+  const slot = Math.floor(h.now() / 120);
+  const out = [];
+  for (let i = 0; out.length < Math.min(3, list.length) && i < 12; i++) {
+    const r = list[Math.floor(hash(slot, i, 31) * list.length)];
+    if (!out.includes(r)) out.push(r);
+  }
+  return out;
+}
+const seasonKey = (h) => {
+  if (h.snowy()) return "snow";
+  const { mo } = h.date();
+  return mo === 12 || mo <= 2 ? "winter" : mo === 11 || mo === 3 ? "cold" : mo <= 5 ? "spring" : mo <= 8 ? "summer" : "autumn";
+};
+function remarkKey(pk, h) {
+  const m = h.now(),
+    keys = [];
+  if (hasFlu(pk, m)) keys.push("flu");
+  if ((pk.done.coldAt ?? -1e9) > m - DAY) keys.push("frozen");
+  if (pk.body.alkol >= 50) keys.push("drunk");
+  if ((pk.done.freedAt ?? -1e9) > m - 3 * DAY) keys.push("freed");
+  if ((pk.done.tramFineAt ?? -1e9) > m - 2 * DAY) keys.push("fine");
+  if (pk.done.shovelDay === dayOf(m)) keys.push("shovel");
+  if (pk.law.heat >= 40) keys.push("wanted");
+  if (pk.law.sabika > 0) keys.push("record");
+  if (pk.stats.itibar >= 70) keys.push("respected");
+  if (pk.stats.itibar <= 20) keys.push("disliked");
+  if (pk.stats.taninirlik >= 60) keys.push("famous");
+  return keys.find((k) => h.lines?.LINES?.REMARK?.[k]);
+}
+function talk(pk, h, id, kind) {
+  const r = resident(h, id),
+    L = h.lines?.LINES;
+  if (!r || !L) return "Öyle biri yok.";
+  const m = h.now(),
+    day = dayOf(m),
+    met = meet(pk, id);
+  if (kind === "hal") {
+    let text;
+    if (!met.known) {
+      met.known = day;
+      met.bio = 1;
+      const intro = r.job?.label ? pickOf(h, L.INTRO).replace("{job}", r.job.label) : pickOf(h, L.INTRO_FREE);
+      text = `${intro.replace("{t}", r.title).replace("{n}", r.name.split(" ")[0])} ${L.BIO?.[id]?.[0] ?? ""}`.trim();
+      rel(pk, id, 3);
+    } else {
+      const key = remarkKey(pk, h);
+      const roll = h.rand();
+      const working = atStall(h, r) && L.SMALL?.[`work_${tillOf(r)}`];
+      text =
+        key && roll < 0.35
+          ? pickOf(h, L.REMARK[key])
+          : relOf(pk, id) >= 8 && roll < 0.55 && L.OWN?.[id]
+            ? pickOf(h, L.OWN[id])
+            : working && roll < 0.8
+              ? pickOf(h, L.SMALL[`work_${tillOf(r)}`])
+              : pickOf(h, L.SEASON_TALK?.[seasonKey(h)] ?? L.LORE);
+      rel(pk, id, met.small === day ? 0.5 : 3);
+      if (met.small !== day) {
+        bumpStat(pk, "sosyallik", 0.4);
+        h.mood(0.3);
+      }
+    }
+    met.small = day;
+    pk.done.talks = (pk.done.talks ?? 0) + 1;
+    return `${r.title}: “${named(h, text)}”`;
+  }
+  if (kind === "bio") {
+    const bio = L.BIO?.[id] ?? [];
+    if (!met.known) return talk(pk, h, id, "hal");
+    if ((met.bio ?? 0) >= bio.length) return `${r.title}: “${named(h, pickOf(h, L.NO_MORE))}”`;
+    const line = bio[met.bio ?? 0];
+    met.bio = (met.bio ?? 0) + 1;
+    rel(pk, id, 2);
+    return `${r.title}: “${named(h, line)}”`;
+  }
+  if (kind === "haber") {
+    const item = [...pk.feed].reverse().find((f) => m - f.m < 2 * DAY && f.m !== met.news);
+    rel(pk, id, 1);
+    if (item) {
+      met.news = item.m;
+      return `${r.title}: “${pickOf(h, L.NEWS_LEAD)}${item.text}”`;
+    }
+    return `${r.title}: “${named(h, pickOf(h, L.LORE))}”`;
+  }
+  if (kind === "cay") {
+    const price = money(h, h.lines.ITEMS.cay.price);
+    if (met.treat === day) return `${r.title}: “${named(h, pickOf(h, L.TREAT_AGAIN))}”`;
+    if (h.cash() < price) return `${r.title}: “${named(h, pickOf(h, L.BUY_POOR))}”`;
+    h.pay(price, `Çay ısmarladın · ${r.title}`);
+    met.treat = day;
+    pk.done.treat = (pk.done.treat ?? 0) + 1;
+    bumpStat(pk, "sosyallik", 1);
+    bumpStat(pk, "itibar", 0.5);
+    h.mood(0.5);
+    rel(pk, id, 6);
+    return `${r.title}: “${named(h, pickOf(h, L.TREAT_OK))}”`;
+  }
+  return "Öyle bir laf yok.";
+}
+function buyItem(pk, h, vendorId, itemId) {
+  const r = resident(h, vendorId),
+    item = h.lines?.ITEMS?.[itemId],
+    L = h.lines?.LINES;
+  if (!r || !item || !r.job?.sells?.includes(itemId)) return "Burada satılmıyor.";
+  if (!atStall(h, r)) return `${r.title} şu an tezgâhın başında değil.`;
+  if (item.cold && !heatingSeason(h)) return `${item.label} yalnız soğuk aylarda yapılıyor.`;
+  const price = money(h, item.price);
+  if (h.cash() < price) return `${r.title}: “${named(h, pickOf(h, L.BUY_POOR))}”`;
+  h.pay(price, `${item.label} · ${r.title}`);
+  h.appetite(item.hunger);
+  h.energy(item.energy);
+  if (item.done === "tea") h.mood(0.6);
+  pk.done.bought = (pk.done.bought ?? 0) + 1;
+  rel(pk, vendorId, 1);
+  return `${item.label} aldın (${h.fmt(price)}). ${r.title}: “${named(h, pickOf(h, L.BUY_OK))}”`;
+}
+function fishing(pk, h) {
+  if (pk.fish >= BUCKET) return "Kova dolu; önce balıkları Kaptan Sami'nin tezgâhına götür.";
+  if (!h.timeless && (h.tod() < hm(6) || h.tod() >= hm(21))) return "Karanlıkta olta atılmaz; sabahı bekle.";
+  let caught = 0;
+  for (let i = 0; i < 60 && pk.fish + caught < BUCKET; i++) if (h.rand() < 0.075) caught++;
+  pk.fish += caught;
+  pk.done.fishCaught = (pk.done.fishCaught ?? 0) + caught;
+  h.mood(caught ? 1.5 : 0.5);
+  h.energy(-3);
+  if (!caught) return "Bir saat bekledin; martılar senden şanslıydı. Kova boş.";
+  return pk.fish >= BUCKET ? `Kova doldu (${pk.fish}). Kaptan'ın tezgâhına götür.` : `${pickOf(h, CATCH)} çektin${caught > 1 ? `, ardından ${caught - 1} balık daha` : ""}. Kovada ${pk.fish} balık var.`;
+}
+function sellFish(pk, h) {
+  const sami = resident(h, "sami");
+  if (!pk.fish) return "Kovan boş.";
+  if (!sami || !atStall(h, sami)) return "Kaptan Sami tezgâhın başında değil; 08:00–18:30 arası gel.";
+  const pay = money(h, pk.fish * FISH_PRICE);
+  h.gain(pay, "Kaptan Sami · balık");
+  pk.done.fishSold = (pk.done.fishSold ?? 0) + pk.fish;
+  pk.fish = 0;
+  rel(pk, "sami", 2);
+  return `Kaptan Sami: “${named(h, pickOf(h, h.lines.LINES.FISH_SOLD).replace("{pay}", h.fmt(pay)))}”`;
+}
+function jobsLeft(pk, h) {
+  const day = dayOf(h.now());
+  if (pk.done.jobDay !== day) {
+    pk.done.jobDay = day;
+    pk.done.jobs = 0;
+  }
+  return JOBS_PER_DAY - pk.done.jobs;
+}
+function askJob(pk, h, vendorId) {
+  const r = resident(h, vendorId),
+    L = h.lines?.LINES;
+  if (!r || !L?.PARCEL?.[tillOf(r)]) return "Bu esnafın gönderecek bir şeyi olmaz.";
+  if (!atStall(h, r)) return `${r.title} şu an tezgâhın başında değil.`;
+  if (pk.errand) return `${r.title}: “${named(h, pickOf(h, L.JOB_BUSY))}”`;
+  if (jobsLeft(pk, h) <= 0) return `${r.title}: “${named(h, pickOf(h, L.JOB_TIRED))}”`;
+  const pool = residents(h).filter((x) => x.id !== vendorId && x.job?.kind !== "route");
+  if (!pool.length || h.rand() < 0.15) return `${r.title}: “${named(h, pickOf(h, L.JOB_NONE))}”`;
+  const to = pickOf(h, pool);
+  const pay = Math.round((4 + rint(h, 0, 6) + rint(h, 0, 4)) * (pk.stats.itibar >= 40 ? 1.15 : 1) * 2) / 2;
+  pk.errand = { from: vendorId, to: to.id, what: L.PARCEL[tillOf(r)], pay, due: h.now() + 120 };
+  pk.done.jobs++;
+  return `${r.title}: “${named(h, pickOf(h, L.JOB_OFFER).replace("{what}", pk.errand.what).replace("{to}", dative(to.title)).replace("{pay}", tl(h, pay)).replace("{where}", "çarşı"))}”`;
+}
+function deliver(pk, h) {
+  const e = pk.errand;
+  if (!e) return "Elinde teslim edilecek bir şey yok.";
+  const from = resident(h, e.from),
+    to = resident(h, e.to);
+  pk.errand = null;
+  h.gain(money(h, e.pay), `Ayak işi · ${from?.title ?? ""}`.trim());
+  pk.done.errand = (pk.done.errand ?? 0) + 1;
+  bumpStat(pk, "itibar", 1.5);
+  bumpStat(pk, "guc", 0.2);
+  bumpStat(pk, "taninirlik", 0.3);
+  rel(pk, e.to, 5);
+  rel(pk, e.from, 3);
+  say(pk, h, `${genitive(from?.title ?? "Esnaf")} ${e.what} ${to ? dative(to.title) : "sahibine"} ulaştırıldı.`);
+  return `${to?.title ?? "Alıcı"}: “${named(h, pickOf(h, h.lines.LINES.GIVE_OK).replace("{from}", from?.title ?? ""))}”`;
+}
+function shovelSnow(pk, h, vendorId) {
+  const r = resident(h, vendorId),
+    m = h.now(),
+    met = meet(pk, vendorId);
+  if (!r || !r.job?.spot) return "Burada kürenecek bir kaldırım yok.";
+  if (!isWinter(h)) return "Kar yok; kürek bahara kadar kenarda.";
+  if (!h.timeless && (h.tod() < hm(7) || h.tod() >= hm(12))) return "Kar sabah kürenir; yedi ile öğlen arası gel.";
+  if (!atStall(h, r)) return `${r.title} şu an tezgâhın başında değil.`;
+  if (met.shovel === dayOf(m)) return "Bu kaldırımı bugün zaten açtın.";
+  if (jobsLeft(pk, h) <= 0) return `${r.title}: “${named(h, pickOf(h, h.lines.LINES.JOB_TIRED))}”`;
+  if (h.energyValue() < 15) return "Hâline bak, kürek seni kaldırmaz. Git bir çay iç, dinlen.";
+  const pay = Math.round((10 + rint(h, 0, 5)) * (pk.stats.itibar >= 40 ? 1.15 : 1) * 2) / 2;
+  met.shovel = dayOf(m);
+  pk.done.jobs++;
+  pk.done.shovel = (pk.done.shovel ?? 0) + 1;
+  pk.done.shovelDay = dayOf(m);
+  h.gain(money(h, pay), `Kar küreme · ${r.title}`);
+  h.energy(-12);
+  bumpStat(pk, "guc", 0.6);
+  bumpStat(pk, "itibar", 0.8);
+  rel(pk, vendorId, 4);
+  say(pk, h, `Biri ${genitive(r.title)} dükkânının önündeki karı kürüyor.`);
+  return `${r.title} küreği uzattı. Yarım saatte kaldırımı açtın; eline ${tl(h, pay)} sıkıştırdı: "Eksik olma."`;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1411,7 +1667,18 @@ export function elapse(pk, h, from, to) {
     if (t === dayEnd) stepDay(pk, h, t, notes);
   }
   pk.last = to;
-  if (pk.held && to >= pk.held.until) pk.held = null;
+  if (pk.held && to >= pk.held.until) {
+    if (pk.held.why !== "hastane") pk.done.freedAt = pk.held.until;
+    pk.held = null;
+  }
+  // ayak işi vaktinde teslim edilmezse esnaf başkasına verir
+  if (pk.errand && to > pk.errand.due) {
+    const from = resident(h, pk.errand.from);
+    rel(pk, pk.errand.from, -3);
+    bumpStat(pk, "itibar", -2);
+    pk.errand = null;
+    notes.push(`Geç kaldın: ${from?.title ?? "esnaf"} işi başkasına verdi.`);
+  }
   return notes;
 }
 
@@ -1769,6 +2036,47 @@ export function packMenu(pk, h) {
     lines: [...cash, ["Bürokratik gücün", `${Math.round(pk.stats.nufuz)}/100`]], closed: officeOpen(h) ? undefined : "Kapalı",
     actions: officeOpen(h) ? [act("daire:uyelik", `Hemşehri derneği ve esnaf odası aidatı · ${tl(h, 300)}`, 45), act("daire:zarf", `Memura zarf bırak · ${tl(h, 200)}`, 20, adult ? undefined : "18 yaş sınırı")] : [],
   });
+  if (h.lines) {
+    const open = vendors(h);
+    const e = pk.errand;
+    const winterMorning = isWinter(h) && (h.timeless || (h.tod() >= hm(7) && h.tod() < hm(12)));
+    sections.push({
+      id: "carsi", title: "Çarşı tezgâhları", sub: "Çay ocağı, bakkal, lokanta, balıkçı, simitçi, fırın; salı günleri Selvili pazarı. Esnaf ayak işine adam arar, kışın kaldırımın karını kürettirir.",
+      note: `Günde en çok ${JOBS_PER_DAY} iş alınır; paket iki saat içinde yerine ulaşmazsa esnaf işi başkasına verir.`,
+      lines: [...cash, ["Elindeki iş", e ? `${e.what} → ${resident(h, e.to)?.title ?? "?"}` : "yok"], ...(e ? [["Teslim", dateText(h, e.due) === "bugün" ? "iki saat içinde" : dateText(h, e.due)]] : [])],
+      closed: open.length ? undefined : "Bu saatte açık tezgâh yok",
+      actions: [
+        ...(e ? [act("teslim", `Paketi teslim et · ${resident(h, e.to)?.title ?? ""}`, 20)] : []),
+        ...open.flatMap((r) => [
+          ...r.job.sells.map((id) => {
+            const item = h.lines.ITEMS[id];
+            return act(`al:${r.id}:${id}`, `${r.title} · ${item.label} · ${tl(h, item.price)}`, item.done === "ate" ? 15 : 5, item.cold && !heatingSeason(h) ? "yalnız soğuk aylarda" : undefined);
+          }),
+          ...(h.lines.LINES.PARCEL?.[tillOf(r)] ? [act(`is:${r.id}`, `${r.title} · iş var mı?`, 5, e ? "elinde iş var" : jobsLeft({ ...pk, done: { ...pk.done } }, h) <= 0 ? "bugünlük yeter" : undefined)] : []),
+          ...(winterMorning ? [act(`kurek:${r.id}`, `${r.title} · dükkânın önündeki karı küre`, SHOVEL_MINUTES, meet({ ...pk, met: { ...pk.met } }, r.id).shovel === dayOf(m) ? "bugün kürendi" : undefined)] : []),
+        ]),
+      ],
+    });
+    sections.push({
+      id: "rihtim", title: "Rıhtım · olta", sub: "İskele Meydanı'nın ucunda, martıların arasında. İstavrit, çinekop, kefal; kova dolunca Kaptan Sami alır.",
+      lines: [["Kova", `${pk.fish}/${BUCKET}`], ["Bugüne dek tutulan", String(pk.done.fishCaught ?? 0)]],
+      actions: [
+        act("olta", "Olta at · bir saat", 60, pk.fish >= BUCKET ? "kova dolu" : !h.timeless && (h.tod() < hm(6) || h.tod() >= hm(21)) ? "hava karanlık" : undefined),
+        act("balik", `Balıkları Kaptan Sami'ye sat · ${tl(h, pk.fish * FISH_PRICE)}`, 10, !pk.fish ? "kovan boş" : atStall(h, resident(h, "sami")) ? undefined : "Kaptan tezgâhta değil"),
+      ],
+    });
+    const people = neighboursNow(h);
+    sections.push({
+      id: "komsu", title: "Komşular", sub: "Mahallede o an karşına çıkanlar. Hal hatır sormak, dinlemek ve bir çay ısmarlamak ilişkiyi ısıtır.",
+      lines: people.map((r) => [r.title, `${r.job?.label ?? "mahalleli"} · yakınlık ${Math.round(relOf(pk, r.id))}`]),
+      actions: people.flatMap((r) => [
+        act(`komsu:hal:${r.id}`, `${r.title} · hal hatır sor`, 10),
+        act(`komsu:bio:${r.id}`, `${r.title} · biraz kendinden bahsetsin`, 10, pk.met[r.id]?.known ? undefined : "önce tanış"),
+        act(`komsu:haber:${r.id}`, `${r.title} · ne var ne yok?`, 10),
+        act(`komsu:cay:${r.id}`, `${r.title} · çay ısmarla · ${tl(h, h.lines.ITEMS.cay.price)}`, 20, pk.met[r.id]?.treat === dayOf(m) ? "bugün ısmarladın" : undefined),
+      ]),
+    });
+  }
   sections.push({
     id: "kedi", title: "Sokak kedileri", sub: "Rıhtımdaki mama kabının başında beş kedi: Tekir, Duman, Pamuk, Zeytin, Paşa.",
     lines: [["Bugüne dek beslediğin gün", String(pk.done.catFed ?? 0)]],
@@ -1879,6 +2187,13 @@ export function packAct(pk, h, id) {
   if (head === "daire") return officeAct(pk, h, tail);
   if (head === "kedi") return feedCats(pk, h);
   if (head === "tram") return tramAct(pk, h, tail);
+  if (head === "al") return buyItem(pk, h, rest[0], rest[1]);
+  if (head === "is") return askJob(pk, h, tail);
+  if (head === "kurek") return shovelSnow(pk, h, tail);
+  if (head === "teslim") return deliver(pk, h);
+  if (head === "olta") return fishing(pk, h);
+  if (head === "balik") return sellFish(pk, h);
+  if (head === "komsu") return talk(pk, h, rest[1], rest[0]);
   if (head === "fx") {
     const [verb, asset, lot] = rest;
     if (asset !== "usd" && asset !== "eur" && asset !== "altin" && !PACK_STOCKS[asset]) return "Öyle bir işlem yok.";
@@ -1903,6 +2218,15 @@ export function findAction(pk, h, id) {
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const fin = (v, lo = -1e12, hi = 1e12) => typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
+/** Eski paket kayıtlarına sonradan eklenen alanları tamamlar. */
+export function upgradePack(pk) {
+  if (pk && typeof pk === "object") {
+    pk.fish ??= 0;
+    pk.errand ??= null;
+    pk.met ??= {};
+  }
+  return pk;
+}
 export function validatePack(pk) {
   try {
     if (!isObj(pk) || pk.v !== PACK_VERSION) return false;
@@ -1928,6 +2252,9 @@ export function validatePack(pk) {
     if (!isObj(f) || !fin(f.usd, 0) || !fin(f.eur, 0) || !fin(f.altin, 0) || !isObj(f.stocks) || !Object.entries(f.stocks).every(([k, v]) => PACK_STOCKS[k] && Number.isInteger(v) && v >= 0) || !Array.isArray(f.bonds) || f.bonds.length > 12) return false;
     if (pk.eco !== null && !(isObj(pk.eco) && fin(pk.eco.usd, 0) && fin(pk.eco.eur, 0) && fin(pk.eco.ons, 0) && fin(pk.eco.faiz, 0) && isObj(pk.eco.stocks))) return false;
     if (!Array.isArray(pk.feed) || pk.feed.length > 24 || !pk.feed.every((x) => isObj(x) && typeof x.text === "string" && x.text.length <= 400)) return false;
+    if (!Number.isInteger(pk.fish) || pk.fish < 0 || pk.fish > BUCKET) return false;
+    if (pk.errand !== null && !(isObj(pk.errand) && typeof pk.errand.from === "string" && typeof pk.errand.to === "string" && typeof pk.errand.what === "string" && fin(pk.errand.pay, 0, 1000) && fin(pk.errand.due, 0))) return false;
+    if (!isObj(pk.met) || Object.keys(pk.met).length > 80 || !Object.values(pk.met).every((x) => isObj(x) && Object.values(x).every((v) => fin(v)))) return false;
     return fin(pk.last, 0);
   } catch {
     return false;

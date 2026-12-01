@@ -2,14 +2,14 @@
 // Düğmeler ortak data-action akışını kullanır; süre, takvim çakışması ve kapalılık nedeni motordan gelir.
 const ORDER = [
   ["icerisi"],
-  ["canta", "tekel", "eczane", "pazar", "hamam", "saha", "kedi", "tramvay", "soba"],
+  ["canta", "komsu", "carsi", "rihtim", "tekel", "eczane", "pazar", "hamam", "saha", "kedi", "tramvay", "soba"],
   ["kumar", "gece", "torbaci", "silah", "suc", "ganyan", "av"],
   ["karakol", "avukat", "muhtar", "daire", "ibadet"],
   ["sarraf", "borsa"],
 ];
 const GROUPS = ["İçerisi", "Mahalle hayatı", "Gece ve yeraltı · 18+", "Kurumlar ve hukuk", "Para ve yatırım"];
 // Açılan kartlar yeniden çizimde açık kalır.
-const OPEN = new Set(["icerisi", "canta", "kumar", "suc"]);
+const OPEN = new Set(["icerisi", "canta", "komsu", "kumar", "suc"]);
 globalThis.document?.addEventListener(
   "toggle",
   (event) => {

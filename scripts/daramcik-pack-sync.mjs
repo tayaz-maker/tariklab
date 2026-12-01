@@ -11,6 +11,8 @@ export const PAIRS = [
   ["src/games/daramcik-pack/daramcik-pack.mjs", "public/games/tc-sim-boardworld/daramcik-pack.mjs"],
   ["src/games/daramcik-pack/daramcik-locale.mjs", "public/games/tc-sim/js/daramcik-locale.js"],
   ["src/games/daramcik-pack/daramcik-i18n.mjs", "public/games/tc-sim/js/daramcik-i18n.js"],
+  ["src/games/daramcik-pack/daramcik-lines.mjs", "public/games/tc-sim/js/daramcik-lines.js"],
+  ["src/games/daramcik-pack/daramcik-lines.mjs", "public/games/tc-sim-boardworld/daramcik-lines.mjs"],
 ];
 
 export async function syncDaramcikPack({ check = false } = {}) {

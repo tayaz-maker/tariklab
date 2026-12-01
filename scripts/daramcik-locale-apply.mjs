@@ -6,6 +6,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { DARAMCIK_LOCALE, DARAMCIK_MESSAGES } from "../src/games/daramcik-pack/daramcik-locale.mjs";
+import { NAME_ROWS } from "../src/games/daramcik-pack/daramcik-lines.mjs";
 
 const root = resolve(new URL("..", import.meta.url).pathname);
 const dir = resolve(root, "public/games/tc-sim-boardworld");
@@ -22,7 +23,7 @@ export async function packRows() {
   const keys = new Function(`return ${base(text).replace(/^[\s\S]*?export default /, "")}]`)();
   const have = new Set(keys);
   const seen = new Set();
-  return [...DARAMCIK_LOCALE, ...DARAMCIK_MESSAGES].filter(([tr]) => {
+  return [...DARAMCIK_LOCALE, ...DARAMCIK_MESSAGES, ...NAME_ROWS].filter(([tr]) => {
     if (have.has(tr) || seen.has(tr)) return false;
     seen.add(tr);
     return true;
