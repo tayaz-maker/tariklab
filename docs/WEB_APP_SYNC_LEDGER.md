@@ -1860,3 +1860,7 @@ A tram ride is now a journey: the fare is paid on boarding, the player is aboard
 ## 2026-12-01 — SOCIAL ENGINE: faster checks, a leaner build, a tram goal
 
 The twenty consecutive runs of the unit suite now run as four shards of five on separate runners; `simulation` keeps its name and passes only when the static checks and all four shards passed (it fails, never skips, otherwise), so the same twenty runs gate a merge in about a third of the wall time. The build minifies the stylesheet and strips comments and indentation from the GLSL kept as text in the script (line breaks stay); the whole game is about 0.4 MB on disk and 0.15 MB compressed, with no image, sound or font files. A new advisory for cross-spawn had made `npm audit --audit-level=high` fail on every branch; `npm audit fix` (lockfile only) cleared it. The journal gains a goal for the first tram ride, and the minimap shows the line and its stops.
+
+## 2026-12-01 — SOCIAL ENGINE: a picture setting
+
+The pause menu has a "Görüntü" button that goes round Otomatik, Yüksek, Hafif and 2B, applies the choice at once and remembers it (`tariklab.social-engine.gfx`). Yüksek and Hafif ask for the 3D view even where the automatic choice would not; Hafif is the engine's lite mode (no mirror pass, lower cost). To make the switch possible mid-game the 2D view no longer opens its canvas without alpha, since that canvas becomes the 3D view's transparent overlay. Covered by a new step in the browser bot.

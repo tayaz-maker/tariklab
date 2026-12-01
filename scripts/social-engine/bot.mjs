@@ -403,6 +403,22 @@ try {
   assert.equal(await se(page, () => document.body.classList.contains("in-photo")), false);
   report.checks.photo = true;
 
+  // ---- the picture setting: four choices on one button, applied at once, remembered -------------
+  await page.keyboard.press("Escape");
+  const seen = [];
+  for (let i = 0; i < 4; i++) {
+    await page.click('#panel [data-a="gfx"]');
+    await page.waitForTimeout(400);
+    seen.push(await se(page, () => window.__se.gfx()));
+    assert.match(await page.textContent('#panel [data-a="gfx"]'), /^Görüntü: (Otomatik|Yüksek|Hafif|2B)/);
+  }
+  assert.deepEqual(seen, ["high", "lite", "2d", "auto"], "the button goes round all four and comes back");
+  assert.equal(await se(page, () => localStorage.getItem("tariklab.social-engine.gfx")), "auto");
+  await page.click('#panel [data-a="close"]');
+  await page.waitForSelector("#panel", { state: "hidden" });
+  await page.waitForTimeout(500);
+  report.checks.gfx = true;
+
   // ---- the tram: a ticket at a stop, a journey that takes its time, off at the other end -------
   await se(page, () => {
     const p = window.__se.world().player;

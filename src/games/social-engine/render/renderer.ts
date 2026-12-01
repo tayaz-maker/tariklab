@@ -98,7 +98,9 @@ export const CRIES: Record<string, string[]> = {
 const isSea = (x: number, y: number): boolean => (inMap(x, y) ? tileAt(x, y) === T.SEA : y >= 27 || (x >= CANAL[0] && x < CANAL[1]));
 
 export function createRenderer(canvas: HTMLCanvasElement) {
-  const c = canvas.getContext("2d", { alpha: false })! as Ctx;
+  // a canvas with alpha, although this view paints every pixel: the same canvas becomes the 3D view's
+  // transparent overlay if the player switches pictures mid-game, and a context's alpha cannot be changed later
+  const c = canvas.getContext("2d")! as Ctx;
   const lm = document.createElement("canvas"),
     lc = lm.getContext("2d")!;
   let Wp = 0,
