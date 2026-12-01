@@ -842,6 +842,7 @@ export const FLOORS: Record<string, [string, string]> = {
   fener: ["#c9a877", "#b99666"],
   poyraz: ["#a8825c", "#98724e"],
   firin: ["#c99e6e", "#b88c5c"],
+  lale: ["#cfae86", "#bf9e76"],
 };
 export const WALLS: Record<string, [string, string]> = {
   cay: ["#e8d6ae", "#7a4a34"],
@@ -851,6 +852,7 @@ export const WALLS: Record<string, [string, string]> = {
   fener: ["#dfe6ea", "#8fb0c4"],
   poyraz: ["#e6dcc0", "#8fa98f"],
   firin: ["#f1e4c6", "#a8532a"],
+  lale: ["#f2e6e2", "#c98d86"],
 };
 
 export function drawInterior(c: Ctx, b: Building): void {

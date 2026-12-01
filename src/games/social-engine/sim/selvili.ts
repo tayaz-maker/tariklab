@@ -64,6 +64,30 @@ export function cook(w: World): string {
   return `Ocakta bir tencere ${["mercimek çorbası", "bulgur pilavı", "menemen", "taze fasulye", "makarna"][dayOf(m) % 5]} pişirdin. Ev yemeği gibisi yok.`;
 }
 
+// ---- a morning's work at the market ----------------------------------------------------------
+/** A market trader takes on a hand to set up, carry crates and serve the morning rush: four hours, paid at noon. */
+export const MARKET_HAND = { pay: 40, minutes: 240, energy: 20 };
+export const canHelpAtMarket = (n: Npc, m: number): boolean =>
+  dowOf(m) === MARKET_DAY && todOf(m) >= hm(7, 30) && todOf(m) < hm(10) && (n.job?.spot ?? "").startsWith("w.pazar");
+export function helpAtMarket(w: World, n: Npc): string {
+  const p = w.player,
+    m = minuteOf(w),
+    day = dayOf(m);
+  if (!canHelpAtMarket(n, m)) return "Bugünlük adam aldım, sağ ol.";
+  if (p.done.marketDay === day) return "Bugün bir tezgâhta çalıştın zaten; yarın değil, haftaya.";
+  if (p.energy < 30) return "Bu hâlinle kasa taşıyamazsın; dinlen, haftaya gel.";
+  p.done.marketDay = day;
+  p.done.marketWork = (p.done.marketWork ?? 0) + 1;
+  p.energy = Math.max(0, p.energy - MARKET_HAND.energy);
+  p.money = r2(p.money + MARKET_HAND.pay);
+  bump(p, "guc", 0.8);
+  bump(p, "taninirlik", 0.6);
+  n.rel.player = Math.min(100, (n.rel.player ?? 0) + 5);
+  say(w, m, `${p.name} bu sabah Salı pazarında ${n.title} ile tezgâh başında.`);
+  hold(w, "pazar", MARKET_HAND.minutes);
+  return `${n.title} önlüğü uzattı. Kasaları indirdin, tartıyı kurdun, öğlene kadar bağırdın. Eline ${tl(MARKET_HAND.pay)} ve bir torba domates tutuşturdu.`;
+}
+
 // ---- the bath-house ------------------------------------------------------------------------
 export const BATH = { yikan: { price: 30, minutes: 60, moral: 4, health: 1, energy: 8 }, kese: { price: 55, minutes: 85, moral: 7, health: 2, energy: 12 } };
 export const bathOpen = (m: number): boolean => todOf(m) >= hm(8) && todOf(m) < hm(21);

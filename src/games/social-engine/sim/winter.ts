@@ -5,6 +5,7 @@ import { r2, tl } from "../core/money.ts";
 import { isWinter } from "../core/season.ts";
 import { bump } from "./stats.ts";
 import { say } from "./npc.ts";
+import { comfortOf } from "../world/map.ts";
 import type { Group } from "./finance.ts";
 
 // Winter in the district: the stove and the coal it eats, the gas bill for the better flats, a cold flat
@@ -18,6 +19,7 @@ export const heatingSeason = (m: number): boolean => {
 };
 /** The two cheaper flats in Martı Apartmanı are heated with a coal stove; the others have a gas boiler. */
 export const usesStove = (p: Player): boolean => p.home.tier <= 1;
+const gasBill = (p: Player): number => GAS_BILL[Math.min(3, comfortOf(p.home.tier))];
 /** Kilos of coal a one-room stove burns in a day. Some 2¼ tonnes over a winter. */
 export const COAL_DAY = 15;
 /** Imported bagged coal delivered in İstanbul, winter 2016–17: roughly ₺22–25 for a 25 kg sack. */
@@ -135,7 +137,7 @@ export function winterMinute(w: World, m: number): void {
     if (mo === 11 && stove && !(p.coal ?? 0)) w.feed.push({ m, text: "Kasım geldi; Martı Apartmanı'nda sobalar yanmaya başladı. Kömürü olmayan kömürcüyü arıyor." });
     if (!stove) {
       // the bill comes with a standing order on the bank account; the pocket covers what the bank cannot
-      const bill = GAS_BILL[Math.min(3, p.home.tier)];
+      const bill = gasBill(p);
       const fromBank = Math.min(p.fin.bank, bill),
         rest = r2(bill - fromBank);
       if (rest <= p.money) {
@@ -170,7 +172,7 @@ export function heatGroup(w: World, m: number): Group {
   const owed = p.gas ?? 0;
   return {
     title: "Isınma · kombi",
-    note: `Doğalgaz faturası kasımdan marta her ayın biri bankadan çekilir (${tl(GAS_BILL[Math.min(3, p.home.tier)])}). Ödenmezse gaz kesilir.`,
+    note: `Doğalgaz faturası kasımdan marta her ayın biri bankadan çekilir (${tl(gasBill(p))}). Ödenmezse gaz kesilir.`,
     lines: [["Doğalgaz", owed ? `kesik · borç ${tl(owed)}` : "açık"]],
     actions: owed ? [{ id: "gaz", label: `Faturayı öde · ${tl(owed)}`, off: p.money + p.fin.bank < owed ? "paran yetmiyor" : undefined }] : [],
   };

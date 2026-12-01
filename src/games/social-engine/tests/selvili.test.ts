@@ -6,10 +6,11 @@ import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { findTarget, interact, talkChoose, talkEnd, talkStart } from "../sim/player.ts";
-import { AID, BATH, COOKED, GROCERY_MAX, GROCERY_MEALS, GROCERY_PRICE, PITCH, marketOpen } from "../sim/selvili.ts";
-import { catchFlu, hasFlu } from "../sim/winter.ts";
+import { AID, BATH, COOKED, GROCERY_MAX, GROCERY_MEALS, GROCERY_PRICE, MARKET_HAND, PITCH, canHelpAtMarket, marketOpen } from "../sim/selvili.ts";
+import { GAS_BILL, catchFlu, hasFlu, usesStove } from "../sim/winter.ts";
+import { walkTo } from "../sim/autopilot.ts";
 import { nextRide, TRAM_STOPS } from "../sim/tram.ts";
-import { BUILDINGS, SERVICES, SPOTS, T, areaName, homeSpots, isOpen, tileAt, venueAt } from "../world/map.ts";
+import { BUILDINGS, SERVICES, SPOTS, T, areaName, comfortOf, homeOfTier, homeSpots, isOpen, tileAt, venueAt } from "../world/map.ts";
 import { PEOPLE } from "../world/people.ts";
 import { BIO, OWN } from "../world/lines.ts";
 import { FLOORS, STYLES, WALLS } from "../render/buildings.ts";
@@ -250,4 +251,70 @@ test("the new neighbours keep their days: the baker bakes at dawn, the headman k
   // and nobody new wanders into the sea or a wall
   for (const n of w.npcs.filter((q) => NEW.includes(q.id) && !q.hidden)) assert.ok(tileAt(Math.floor(n.x), Math.floor(n.y)) !== T.SEA);
   for (let i = 0; i < 10; i++) step(w);
+});
+
+test("a flat in Selvili: rented at the estate agent's, a real door in Lale Apartmanı, your own bed and stove, a gas bill", () => {
+  const w = createWorld(85);
+  const p = w.player;
+  p.money = 20000;
+  stepMany(w, (hm(10) - START_MIN) * TPM); // Tuesday 18 April, the agent is open
+  const offer = serviceView(w, "emlak").groups.find((g) => g.title === "Kiralık")!;
+  assert.ok(offer.actions.some((a) => a.id === "tasin:4" && /Lale/.test(a.label)));
+  assert.match(serviceAct(w, "emlak", "tasin:4", 0), /Lale Apartmanı/);
+  assert.equal(p.home.rent, 1450);
+  assert.equal(homeOfTier(p.home.tier), "lale");
+  assert.equal(comfortOf(p.home.tier), comfortOf(2), "as comfortable as the sea-view 2+1");
+  const lale = BUILDINGS.find((b) => b.id === "lale")!;
+  // a long walk east, then in at the door; the bed and the stove are yours
+  p.x = lale.door!.out[0] + 0.5;
+  p.y = lale.door!.out[1] + 1.5;
+  assert.ok(walkTo(w, lale.door!.in[0] + 0.5, lale.door!.in[1] - 0.5, 600), "the new flat opens");
+  assert.equal(venueAt(p.x, p.y)?.id, "lale");
+  const bed = SPOTS[homeSpots("lale").bed];
+  assert.ok(walkTo(w, bed.x + 0.6, bed.y + 1.0, 800));
+  assert.equal(findTarget(w)?.id, "lale.bed");
+  p.inv.erzak = 7;
+  const stove = SPOTS[homeSpots("lale").cook];
+  assert.ok(walkTo(w, stove.x, stove.y, 800));
+  assert.equal(findTarget(w)?.kind, "cook");
+  // the old flat in Martı no longer lets you in
+  const marti = BUILDINGS.find((b) => b.id === "marti")!;
+  p.x = marti.door!.out[0] + 0.5;
+  p.y = marti.door!.out[1] + 1.5;
+  assert.ok(!walkTo(w, marti.door!.in[0] + 0.5, marti.door!.in[1] - 0.5, 400), "the old flat is locked");
+  // a gas boiler, billed like the 2+1's
+  assert.ok(!usesStove(p));
+  p.fin.bank = 1000;
+  setClock(w, 227, hm(8, 58)); // 1 December 2017
+  stepMany(w, 3 * TPM);
+  assert.equal(p.fin.bank, 1000 - GAS_BILL[2]);
+});
+
+test("a morning's work at the Tuesday market: a trader takes on a hand before ten, once a day, for forty lira", () => {
+  const w = createWorld(86);
+  const p = w.player;
+  setClock(w, TUE, hm(6));
+  for (let i = 0; i < 4 * 60 && !(npc(w, "bayram").act.type === "work" && settled(npc(w, "bayram"))); i++) stepMany(w, TPM);
+  const bayram = npc(w, "bayram");
+  assert.equal(bayram.act.type, "work");
+  assert.ok(minuteOf(w) % DAY < hm(10), "the trader is set up before ten");
+  [p.x, p.y] = [bayram.x, bayram.y + 1];
+  assert.ok(talkStart(w, "bayram"));
+  assert.ok(w.convo!.opts.some((o) => o.id === "pazarIs"));
+  const money = p.money,
+    m = minuteOf(w);
+  p.energy = 80;
+  assert.ok(talkChoose(w, "pazarIs"));
+  assert.equal(p.held, "pazar");
+  assert.equal(p.sleepUntil, m + MARKET_HAND.minutes);
+  assert.equal(p.money, money + MARKET_HAND.pay);
+  assert.equal(p.energy, 80 - MARKET_HAND.energy);
+  assert.ok(w.feed.some((f) => /Salı pazarında/.test(f.text)));
+  stepMany(w, (MARKET_HAND.minutes + 1) * TPM);
+  assert.equal(p.held, null);
+  // not twice in a day, and not on a Wednesday
+  [p.x, p.y] = [bayram.x, bayram.y + 1];
+  if (talkStart(w, "bayram")) assert.ok(!w.convo!.opts.some((o) => o.id === "pazarIs"));
+  talkEnd(w);
+  assert.ok(!canHelpAtMarket(bayram, WED * DAY + hm(8)) && !canHelpAtMarket(bayram, TUE * DAY + hm(11)) && canHelpAtMarket(bayram, TUE * DAY + hm(8)));
 });
