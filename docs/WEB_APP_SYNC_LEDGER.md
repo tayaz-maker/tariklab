@@ -1872,3 +1872,7 @@ In deep winter the neighbours change their habits: nobody sits on a bench or at 
 ## 2026-12-01 — SOCIAL ENGINE: dressed for winter
 
 In deep winter everyone out of doors wears an overcoat and a scarf and their breath shows; indoors they are as before. Bare winter crowns throw a thin, broken shadow instead of the shadow of a tree in leaf (the shadow pass discards the same fragments as the colour pass).
+
+## 2026-12-01 — SOCIAL ENGINE: the tram in the 2D view, and a handoff note
+
+The 2D view now draws the tram too: at the player's place on the line during a ride, otherwise shuttling end to end (`shuttleX`, a pure function of time; rules untouched). `docs/social-engine/HANDOFF.md` records the owner's rules, the code map, the work loop, the debug hooks, what was never verified, and the backlog. `scripts/social-engine/ship.sh` is the merge-and-release helper. The unreleased sound system is kept as text under `docs/social-engine/parked/`; it is not built or shipped, and sound stays off until the owner says otherwise.

@@ -12,7 +12,7 @@ import { findTarget } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { SPOTS, BUILDINGS, CANAL, H, ROUTES, SERVICES, STROLL, T, W, areaName, isGround, isOpen, tileAt, venueAt } from "../world/map.ts";
 import { PEOPLE } from "../world/people.ts";
-import { TRAM_FARE, TRAM_STOPS, rideX, tramMinutes, tramStopAt, tramWait } from "../sim/tram.ts";
+import { TRAM_FARE, TRAM_STOPS, rideX, shuttleX, tramMinutes, tramStopAt, tramWait } from "../sim/tram.ts";
 import { r2 } from "../core/money.ts";
 import { isWinter, seasonOf } from "../core/season.ts";
 
@@ -237,4 +237,24 @@ test("in deep winter the benches and the tea terrace stand empty and the tea hou
   assert.equal(winter.bench, 0, "nobody sits on a bench in the snow");
   assert.equal(winter.terrace, 0, "nor at the tables outside");
   assert.ok(winter.inside > spring.inside, `the stove draws a crowd (${winter.inside} against ${spring.inside})`);
+});
+
+test("the idle tram shuttles smoothly between the two ends of the line and never leaves it", () => {
+  const a = TRAM_STOPS[0].x,
+    b = TRAM_STOPS[TRAM_STOPS.length - 1].x;
+  let prev = shuttleX(0),
+    lo = Infinity,
+    hi = -Infinity;
+  assert.equal(prev, a);
+  for (let ms = 0; ms <= 200000; ms += 50) {
+    const x = shuttleX(ms);
+    assert.ok(x >= a && x <= b, `on the line at ${ms}`);
+    assert.ok(Math.abs(x - prev) < 0.2, `no jump at ${ms}`);
+    prev = x;
+    lo = Math.min(lo, x);
+    hi = Math.max(hi, x);
+  }
+  assert.equal(lo, a);
+  assert.equal(hi, b);
+  assert.equal(shuttleX(-98000), shuttleX(0));
 });

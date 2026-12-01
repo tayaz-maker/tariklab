@@ -4,9 +4,10 @@ import { TPM, hm, minuteOf, todOf, dayOf } from "../core/time.ts";
 import { BUILDINGS, CANAL, PROPS, SPOTS, VENUES, type Building, type Prop, T, W, H, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { AMBIENT } from "../world/lines.ts";
 import { ferryAt } from "../sim/ferry.ts";
+import { rideX, shuttleX } from "../sim/tram.ts";
 import type { Target } from "../sim/player.ts";
 import { PAL, daylight } from "./palette.ts";
-import { type Ctx, px, py, ellipse, rrect, rgba } from "./iso.ts";
+import { type Ctx, box, px, py, ellipse, rrect, rgba } from "./iso.ts";
 import { paintGround, paintFarGround } from "./ground.ts";
 import { AWNINGS, STYLES, type Sprite, backdropStyle, drawAwning, drawInterior, heightOf, paintBuilding } from "./buildings.ts";
 import { FERRY, type Decor, drawBoat, drawBollard, drawDecor, drawFerry, drawPigeon, drawProp, drawRug } from "./props.ts";
@@ -764,6 +765,24 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     };
     for (const n of w.npcs) if (!n.hidden) person(n.id, n.x, n.y, n);
     if (f.showPlayer) person("player", w.player.x, w.player.y, null);
+    // the tram: where the player's journey has got to, or shuttling along the line on its own
+    {
+      const tx = rideX(w) ?? shuttleX(t),
+        lit = dark > 0.35;
+      bx(tx - 1.75, 10.5, tx + 1.75, 11.5, 50, false, () => {
+        box(c, tx - 1.1, 10.64, tx + 1.1, 11.36, 1, 6, "#26282b");
+        box(c, tx - 1.75, 10.5, tx + 1.75, 11.5, 6, 20, "#a5322b", "rgba(40,16,12,0.5)");
+        box(c, tx - 1.75, 10.5, tx + 1.75, 11.5, 20, 23, "#efe6cf");
+        box(c, tx - 1.75, 10.5, tx + 1.75, 11.5, 23, 36, lit ? "#ffd9a0" : "#3f5a6c");
+        for (let i = 0; i <= 7; i++) {
+          const pxp = tx - 1.45 + (2.9 * i) / 7;
+          box(c, pxp - 0.03, 11.47, pxp + 0.03, 11.5, 23, 36, "#efe6cf");
+        }
+        box(c, tx + 1.72, 10.5, tx + 1.75, 11.5, 23, 36, lit ? "#ffe6b8" : "#4d6a7d");
+        box(c, tx - 1.8, 10.44, tx + 1.8, 11.56, 36, 39, "#5c6166");
+        box(c, tx - 1.4, 10.66, tx + 1.4, 11.34, 39, 43, "#efe6cf");
+      });
+    }
     for (const cat of w.cats) {
       const [ix, iy] = f.at(cat.id, cat.x, cat.y);
       pt(ix, iy, 16, 12, () => drawCat(c, px(ix, iy), py(ix, iy), cat.coat, cat.fx, cat.act, cat.pi < cat.path.length, t), 0.005);
