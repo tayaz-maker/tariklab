@@ -52,7 +52,7 @@ html.life-nav-open, html.life-nav-open body { overflow: hidden; }
   min-height: 58px;
   padding: 8px 16px 8px 84px;
   border-bottom: 1px solid var(--line);
-  background: #0b171ef5;
+  background: #0b171e;
 }
 .game-topbar .game-brand { gap: 18px; align-items: center; white-space: normal; }
 .game-topbar .game-brand strong { font-size: 28px; line-height: 1; letter-spacing: .11em; color: var(--accent); white-space: nowrap; }
