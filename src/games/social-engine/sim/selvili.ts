@@ -5,7 +5,7 @@ import { r2, tl } from "../core/money.ts";
 import { isWinter } from "../core/season.ts";
 import { bump, unwind } from "./stats.ts";
 import { hold } from "./vice.ts";
-import { say, isRaining } from "./npc.ts";
+import { joinGame, say, isRaining } from "./npc.ts";
 import type { View } from "./finance.ts";
 import { COAL_MAX, hasFlu, heatingSeason, usesStove } from "./winter.ts";
 
@@ -185,9 +185,13 @@ function football(w: World): string {
   bump(p, "sosyallik", 0.8);
   p.done.halisaha = (p.done.halisaha ?? 0) + 1;
   unwind(p, dayOf(m));
-  // whoever plays with you warms to you
-  const mates = w.npcs.filter((n) => n.act.type === "play" || n.hobbies.includes("halisaha")).slice(0, 5);
+  // the regulars who are about come over for the game; whoever plays with you warms to you
+  for (const n of w.npcs) if (n.hobbies.includes("halisaha")) joinGame(w, n, PITCH.minutes);
+  const mates = w.npcs.filter((n) => n.act.type === "play" || n.goal?.type === "play").slice(0, 7);
   for (const n of mates) n.rel.player = Math.min(100, (n.rel.player ?? 0) + 3);
+  // and onto the pitch with them
+  p.x = 111.5;
+  p.y = 18.5;
   const goals = rint(w, 0, 3);
   say(w, m, `${p.name} akşam Selvili'deki maçta ${goals ? `${goals} gol attı` : "kalede döktürdü"}.`);
   hold(w, "halisaha", PITCH.minutes);

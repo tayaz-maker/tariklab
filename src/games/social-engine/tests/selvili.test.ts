@@ -206,6 +206,10 @@ test("five-a-side under the floodlights: evenings only, not on snow, tiring and 
   assert.equal(p.energy, 90 - PITCH.energy);
   assert.ok(p.stats.guc > strength && p.stats.moral > mood);
   assert.equal(p.held, "halisaha");
+  assert.equal(areaName(p.x, p.y), "Selvili Halı Saha", "out on the pitch");
+  const coming = w.npcs.filter((n) => n.act.type === "play" || n.goal?.type === "play");
+  assert.ok(coming.length >= 2, `the regulars who are about come over (${coming.map((n) => n.id).join(", ")})`);
+  assert.ok(coming.every((n) => n.hobbies.includes("halisaha")));
   stepMany(w, (PITCH.minutes + 1) * TPM);
   assert.equal(p.held, null);
   // snow on the pitch
