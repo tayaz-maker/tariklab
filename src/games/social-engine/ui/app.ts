@@ -1,4 +1,5 @@
 import type { Look, World } from "../core/types.ts";
+import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/goals.ts";
 import { DAY, DAY_NAMES, START_MIN, TPM, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
@@ -350,21 +351,6 @@ function frame(now: number): void {
 
 // ---- HUD -----------------------------------------------------------------------------------
 const WEATHER = { clear: "Açık", cloudy: "Parçalı bulutlu", rain: "Yağmurlu" };
-const ahbap = (w: World): number => w.npcs.filter((n) => (n.rel.player ?? 0) >= 20).length;
-/** The opening goals teach the street; the later ones teach how to make a living on it. */
-const OBJECTIVES: [string, (w: World) => boolean, (w: World) => string, string][] = [
-  ["out", (w) => !!w.player.done.out, () => "Evden çık, mahalleyi gör", "İlk gün"],
-  ["met", (w) => (w.player.done.met ?? 0) >= 3, (w) => `Üç komşuyla tanış (${Math.min(3, w.player.done.met ?? 0)}/3)`, "İlk gün"],
-  ["tea", (w) => !!w.player.done.tea, () => "Karabatak Çay Ocağı'nda bir çay iç", "İlk gün"],
-  ["ate", (w) => !!w.player.done.ate, () => "Karnını doyur: simit, lokanta ya da bakkal", "İlk gün"],
-  ["errand", (w) => !!w.player.done.errand, () => "Bir esnafa “Yapılacak bir iş var mı?” diye sor, emaneti sahibine ulaştır", "Geçim"],
-  ["fish", (w) => !!w.player.done.fishSold, () => "Rıhtımda olta at, tuttuğun balıkları Kaptan'ın tezgâhına sat", "Geçim"],
-  ["treat", (w) => !!w.player.done.treat, () => "Çay içen bir komşuna çay ısmarla", "Geçim"],
-  ["slept", (w) => !!w.player.done.slept, () => "Akşam evine dön ve sabaha kadar uyu", "Geçim"],
-  ["tram", (w) => !!w.player.done.tram, () => "Tramvaya bin, mahallenin öbür ucunu gör", "Mahalleli"],
-  ["friends", (w) => ahbap(w) >= 3, (w) => `Üç komşuyla ahbap ol (${Math.min(3, ahbap(w))}/3)`, "Mahalleli"],
-  ["rent", (w) => !!w.player.done.rent, () => `Ayın biri kira günü: Şükran Hanım'a ${tl(RENT)} öde`, "Mahalleli"],
-];
 const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
 /** Neighbours the player is looking for, with the colour of their pennant. */
 function marksOf(w: World): Record<string, string> {
@@ -405,10 +391,8 @@ function hud(w: World, now: number): void {
     $("area").textContent = area;
   }
   $("area").classList.toggle("show", now < areaUntil && !w.convo && !panel);
-  const next = OBJECTIVES.find(([, done]) => !done(w));
-  $("goal").innerHTML = next
-    ? `<small>${next[3]}</small>${esc(next[2](w))}`
-    : `<small>Mahalleli</small>${Object.keys(p.met).length}/${PEOPLE.length} komşuyu tanıyorsun`;
+  const next = nextGoal(w);
+  $("goal").innerHTML = next ? `<small>${esc(next.chapter)}</small>${esc(next.text(w))}` : "<small>Mahallenin büyüğü</small>Daramcık senin mahallen.";
   const e = p.errand,
     job = $("job");
   job.hidden = !e;
@@ -679,9 +663,11 @@ function openPanel(name: string, tab = "goals"): void {
   } else {
     const p = w.player,
       m0 = minuteOf(w);
-    const goals = OBJECTIVES.map(([, done, text, group], i) => `${i === 0 || OBJECTIVES[i - 1][3] !== group ? `<h3>${group}</h3>` : ""}<div class="check ${done(w) ? "done" : ""}"><i></i><span>${esc(text(w))}</span></div>`).join("");
+    // chapters already behind you, the one you are in and the one after it; the rest stay a surprise
+    const at = CHAPTERS.indexOf(nextGoal(w)?.chapter ?? CHAPTERS[CHAPTERS.length - 1]);
+    const goals = CHAPTERS.slice(0, at + 2).map((ch) => `<h3>${esc(ch)}</h3>${GOALS.filter((g) => g.chapter === ch).map((g) => `<div class="check ${goalMet(w, g) ? "done" : ""}"><i></i><span>${esc(g.text(w))}</span></div>`).join("")}`).join("") + (at + 2 < CHAPTERS.length ? `<p class="note">Daha ileride ${CHAPTERS.length - at - 2} bölüm daha var.</p>` : "");
     const left = p.rent.due - m0;
-    const purse = `<h3>Geçim</h3><div class="times"><span>Cüzdan ${tl(p.money)}</span><span>Banka ${tl(p.fin.bank)}</span><span>Net varlık ${tl(netWorth(w))}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${p.done.errand ?? 0}</span><span>${p.rent.owed ? `Kira borcu ${tl(p.rent.owed)}` : `Kira gününe ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat`}</span></div>`;
+    const purse = `<h3>Cüzdan</h3><div class="times"><span>Cüzdan ${tl(p.money)}</span><span>Banka ${tl(p.fin.bank)}</span><span>Net varlık ${tl(netWorth(w))}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${p.done.errand ?? 0}</span><span>${p.rent.owed ? `Kira borcu ${tl(p.rent.owed)}` : `Kira gününe ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat`}</span></div>`;
     const people = w.npcs
       .filter((n) => p.met[n.id])
       .sort((a, b) => (b.rel.player ?? 0) - (a.rel.player ?? 0))

@@ -13,6 +13,7 @@ import { gambleMinute } from "./gamble.ts";
 import { lifeMinute } from "./life.ts";
 import { crimeMinute } from "./crime.ts";
 import { winterMinute } from "./winter.ts";
+import { goalsMinute } from "./goals.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -57,6 +58,7 @@ export function step(w: World): void {
   lifeMinute(w, m);
   crimeMinute(w, m);
   winterMinute(w, m);
+  goalsMinute(w, m);
 }
 
 export function stepMany(w: World, ticks: number): void {
