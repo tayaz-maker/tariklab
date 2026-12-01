@@ -4,7 +4,7 @@ import type { Cat, ConvoOpt, Npc, World } from "../core/types.ts";
 import { rnd, rint, pick } from "../core/rng.ts";
 import { DAY, TPM, dateOf, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
 import { q25, r2, tl } from "../core/money.ts";
-import { bump } from "./stats.ts";
+import { WEARY_DAYS, bump, unwind } from "./stats.ts";
 import { earn } from "./finance.ts";
 import { hold, wired } from "./vice.ts";
 import { coldNight, hasFlu, heated, heatingSeason, winterAwake } from "./winter.ts";
@@ -189,6 +189,15 @@ export function playerMinute(w: World, m: number): void {
   } else if (p.cold) p.cold = 0;
   // the body and the mood keep their own accounts
   if (p.hunger >= 95) bump(p, "saglik", -0.02);
+  // high spirits settle and low ones lift a little on their own; days on end with no moment for oneself wear them down
+  bump(p, "moral", (65 - p.stats.moral) * 0.0001);
+  const day = dayOf(m);
+  p.done.restDay ??= day;
+  const weary = day - p.done.restDay >= WEARY_DAYS;
+  if (weary) {
+    bump(p, "moral", -0.004 * (p.stats.maneviyat >= 50 ? 0.7 : 1));
+    if (todOf(m) === hm(10)) w.toast = { text: `${day - p.done.restDay} gündür hiç soluklanmadın. Bir çay iç, biriyle iki laf et, kedi sev, hamama git; moralin eriyor.`, tick: w.tick };
+  }
   // inner strength blunts hard days
   const grit = p.stats.maneviyat >= 50 ? 0.7 : 1;
   if (p.hunger >= 75) bump(p, "moral", -0.008 * grit);
@@ -197,7 +206,7 @@ export function playerMinute(w: World, m: number): void {
   if (p.seat && !fishing && p.hunger < 60) bump(p, "moral", 0.004);
   if (fishing && p.fish < BUCKET && rnd(w) < (isRaining(w, m) ? 0.11 : 0.075)) {
     p.fish++;
-    bump(p, "moral", 0.15);
+    bump(p, "moral", weary ? 0.03 : 0.15); // a worn-out angler hardly feels the tug
     w.toast = { text: p.fish >= BUCKET ? `Kova doldu (${p.fish}). Kaptan'ın tezgâhına götür.` : `${pick(w, CATCH)} çektin! Kovada ${p.fish} balık var.`, tick: w.tick };
   }
   const e = p.errand;
@@ -331,6 +340,7 @@ export function interact(w: World): boolean {
   const s = SPOTS[t.id];
   w.spots[t.id] = "player";
   p.seat = t.id;
+  if (t.kind === "seat") unwind(p, dayOf(m));
   p.x = s.x;
   p.y = s.y;
   p.fx = s.fx;
@@ -340,6 +350,7 @@ export function interact(w: World): boolean {
 }
 
 function pet(w: World, c: Cat): boolean {
+  unwind(w.player, dayOf(minuteOf(w)));
   c.act = "purr";
   c.until = minuteOf(w) + 4;
   c.path = [];
@@ -592,6 +603,8 @@ export function talkChoose(w: World, optId: string): boolean {
     return true;
   }
   let text = "";
+  // talk for its own sake (not business), a glass of tea, a treat: that is a breather
+  if (optId === "small" || optId === "news" || optId === "about" || optId === "treat" || optId.startsWith("love:") || (optId.startsWith("buy:") && ITEMS[optId.slice(4)]?.done === "tea")) unwind(p, day);
   if (optId === "small") {
     text = smallTalk(w, n, m);
     rel(met.small === day ? 0.5 : 3);

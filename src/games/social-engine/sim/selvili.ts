@@ -3,7 +3,7 @@ import { DAY, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts"
 import { rint } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { isWinter } from "../core/season.ts";
-import { bump } from "./stats.ts";
+import { bump, unwind } from "./stats.ts";
 import { hold } from "./vice.ts";
 import { say, isRaining } from "./npc.ts";
 import type { View } from "./finance.ts";
@@ -81,6 +81,7 @@ function bathe(w: World, kind: "yikan" | "kese"): string {
   bump(p, "moral", b.moral);
   bump(p, "saglik", b.health);
   p.done.hamam = (p.done.hamam ?? 0) + 1;
+  unwind(p, dayOf(m));
   // sweating it out: a flu goes a day sooner
   let flu = "";
   if (hasFlu(p, m)) {
@@ -159,6 +160,7 @@ function football(w: World): string {
   bump(p, "moral", 5);
   bump(p, "sosyallik", 0.8);
   p.done.halisaha = (p.done.halisaha ?? 0) + 1;
+  unwind(p, dayOf(m));
   // whoever plays with you warms to you
   const mates = w.npcs.filter((n) => n.act.type === "play" || n.hobbies.includes("halisaha")).slice(0, 5);
   for (const n of mates) n.rel.player = Math.min(100, (n.rel.player ?? 0) + 3);

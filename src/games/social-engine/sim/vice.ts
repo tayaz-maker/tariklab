@@ -3,7 +3,7 @@ import { rnd } from "../core/rng.ts";
 import { DAY, dateText, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { venueAt } from "../world/map.ts";
-import { bump } from "./stats.ts";
+import { WEARY_DAYS, bump } from "./stats.ts";
 
 // Drink, smoke and the harder things, with what they give and what they take. Nothing here is
 // a manual: amounts are "a glass", "a line", "a packet", and effects are the game's own
@@ -75,6 +75,7 @@ export function bodyLine(p: Player, m: number): string {
   for (const k of ["eroin", "kokain", "amfetamin", "alkol", "sigara", "esrar"]) if (withdrawal(p, k, m)) parts.push(`${{ eroin: "eroin", kokain: "kokain", amfetamin: "hap", alkol: "içki", sigara: "sigara", esrar: "esrar" }[k]} krizi`);
   if (p.body.ill) parts.push("ateşin var");
   if ((p.body.flu ?? 0) > m) parts.push(p.body.fluMed ? "gripsin, ilaç alıyorsun" : "gripsin");
+  if (p.done.restDay !== undefined && Math.floor(m / DAY) - p.done.restDay >= WEARY_DAYS) parts.push("bezgin; soluklanmaya ihtiyacın var");
   return parts.join(" · ");
 }
 

@@ -7,7 +7,9 @@ import type { Npc, World } from "../core/types.ts";
 import { START_MIN, TPM, dateOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { seasonOf } from "../core/season.ts";
 import { ferryAt } from "../sim/ferry.ts";
-import { BUILDINGS, H, SPOTS, T, VENUES, W, homeOfTier, homeSpots, isOpenAt, isSheltered, tileAt, venueAt } from "../world/map.ts";
+import { BUILDINGS, H, PROPS, SPOTS, T, VENUES, W, homeOfTier, homeSpots, isOpenAt, isSheltered, tileAt, venueAt } from "../world/map.ts";
+import { stallGoods } from "./props3d.ts";
+import { marketOpen } from "../sim/selvili.ts";
 import { AMBIENT } from "../world/lines.ts";
 import { PAL, daylight } from "../render/palette.ts";
 import { HH, HW, rrect } from "../render/iso.ts";
@@ -33,6 +35,7 @@ export const showSeason = (mo: number, d: number): void => void (seasonOverride 
 
 // the flagpole on the police station roof: where the hoist is, and how high the roof stands
 const KARAKOL = BUILDINGS.find((b) => b.id === "karakol");
+const STALLS = PROPS.filter((p) => p.k === "stall");
 const FLAG: [number, number, number] | null = KARAKOL ? [KARAKOL.x1 - 0.5, KARAKOL.y1 - 0.4, heightOf(KARAKOL) * BZ] : null;
 const TILE_PX = HW * Math.SQRT2; // screen pixels per tile along the screen's horizontal axis, at zoom 1
 const mix3 = (a: number[], b: number[], t: number): number[] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -255,6 +258,8 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     };
     // only what the camera can see is built
     const inView = (x: number, y: number, pad: number): boolean => Math.abs((x - y - view.x + view.y) * HW) < Wp / 2 / S + pad && Math.abs((x + y - view.x - view.y) * HH) < Hp / 2 / S + pad * 1.6;
+    // the Tuesday market: crates of produce on every stall while it trades
+    if (marketOpen(m)) for (const p of STALLS) if (inView(p.x, p.y, 120)) stallGoods(g, p);
     const one = (id: string, x: number, y: number, n: Npc | null) => {
       if (cutOf(x, y) <= 0.5) return;
       const [ix, iy] = f.at(id, x, y);

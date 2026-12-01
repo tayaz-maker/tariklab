@@ -29,6 +29,17 @@ function bush(g: Geo, x: number, y: number, h: number, r: number, v: number, flo
   if (flowers) for (let i = 0; i < 9; i++) g.orb(x + (hash(v, i, 4) - 0.5) * r * 1.9, y + (hash(v, i, 5) - 0.5) * r * 1.9, h + r * 0.42 + hash(v, i, 6) * r * 0.3, r * 0.14, r * 0.14, r * 0.1, C(flowers[i % flowers.length]), 6, 4);
 }
 
+/** The goods on a market stall, laid out while the Tuesday market trades (drawn with the moving things). */
+export function stallGoods(g: Geo, p: Prop): void {
+  const x = Math.floor(p.x),
+    y = Math.floor(p.y),
+    [c1, c2] = PRODUCE[(p.a ?? 0) % 4].map(C);
+  for (let i = 0; i < 3; i++) {
+    g.box(x + 0.13 + i * 0.25, y + 0.28, 0.76, x + 0.35 + i * 0.25, y + 0.72, 0.9, C("#a8845a"));
+    for (let k = 0; k < 6; k++) g.orb(x + 0.17 + i * 0.25 + (k % 3) * 0.07, y + 0.36 + Math.floor(k / 3) * 0.2, 0.93, 0.045, 0.045, 0.04, (i + k) % 2 ? c1 : c2, 7, 4);
+  }
+}
+
 export function prop3d(g: Geo, p: Prop, sign: Signs, lamps: number[]): boolean {
   const x = Math.floor(p.x),
     y = Math.floor(p.y),
@@ -384,13 +395,6 @@ export function prop3d(g: Geo, p: Prop, sign: Signs, lamps: number[]): boolean {
       for (const [u, v] of [[0.06, 0.08], [0.94, 0.08], [0.94, 0.92], [0.06, 0.92]]) g.tube([x + u, y + v, 0], [x + u, y + v, 1.86], 0.022, 0.02, pole, 5, false);
       for (const [u, v] of [[0.14, 0.24], [0.86, 0.24], [0.86, 0.76], [0.14, 0.76]]) g.tube([x + u, y + v, 0], [x + u, y + v, 0.7], 0.025, 0.025, WOOD_D, 5, false);
       g.box(x + 0.08, y + 0.18, 0.7, x + 0.92, y + 0.82, 0.76, C("#b08d62"));
-      if (a < 3) {
-        const [c1, c2] = PRODUCE[a % 4].map(C);
-        for (let i = 0; i < 3; i++) {
-          g.box(x + 0.13 + i * 0.25, y + 0.28, 0.76, x + 0.35 + i * 0.25, y + 0.72, 0.9, C("#a8845a"));
-          for (let k = 0; k < 6; k++) g.orb(x + 0.17 + i * 0.25 + (k % 3) * 0.07, y + 0.36 + Math.floor(k / 3) * 0.2, 0.93, 0.045, 0.045, 0.04, (i + k) % 2 ? c1 : c2, 7, 4);
-        }
-      }
       // the canvas: stripes running front to back, sloping to the aisle, with a short valance
       for (let i = 0; i < 6; i++) {
         const u0 = x - 0.05 + i * 0.183,

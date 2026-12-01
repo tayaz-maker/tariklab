@@ -18,6 +18,13 @@ export function bump(p: Player, key: keyof Stats, by: number): void {
   p.stats[key] = Math.max(0, Math.min(100, p.stats[key] + by));
 }
 
+/** A moment for oneself today: a chat, a glass of tea, a cat, a bench, the bath-house, a game. */
+export function unwind(p: Player, day: number): void {
+  p.done.restDay = day;
+}
+/** Days in a row without such a moment before the spirits start to wear. */
+export const WEARY_DAYS = 3;
+
 /** A word for a value, so a number is never the only thing on screen. */
 export function grade(v: number): string {
   return v >= 80 ? "çok yüksek" : v >= 60 ? "yüksek" : v >= 40 ? "orta" : v >= 20 ? "düşük" : "çok düşük";
