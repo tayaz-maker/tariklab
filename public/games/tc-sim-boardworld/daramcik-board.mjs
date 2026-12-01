@@ -98,13 +98,23 @@ export function boardHost(s, api, { view = false } = {}) {
 
 const viewPack = (s) => s.daramcik ?? createPack();
 
+// Aynı oyun anı için menü bir kez kurulur; motor eylem nesnelerini değiştirdiği için
+// eylemler her çağrıda yeniden üretilir.
+const menuCache = new WeakMap();
+function menuOf(s, api) {
+  const key = `${s.time}|${s.revision}|${s.cash}|${s.location}|${s.housing.id}|${s.player.health}|${s.player.energy}`;
+  const hit = menuCache.get(s);
+  if (hit?.key === key && hit.pack === s.daramcik) return hit.sections;
+  const sections = packMenu(viewPack(s), boardHost(s, api, { view: true }));
+  menuCache.set(s, { key, pack: s.daramcik, sections });
+  return sections;
+}
+
 /** Paket menüsünü Boardworld eylemlerine çevirir (kategori: daramcik). */
 export function daramcikActions(s, api) {
   if (s.version < 3) return [];
-  const pk = viewPack(s);
-  const h = boardHost(s, api, { view: true });
   const actions = [];
-  for (const section of packMenu(pk, h)) {
+  for (const section of menuOf(s, api)) {
     for (const a of section.actions) {
       actions.push({
         id: `daramcik:${a.id}`,
