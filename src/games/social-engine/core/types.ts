@@ -72,6 +72,8 @@ export type Npc = {
   meals: number;
   mealDay: number;
   mealMask: number;
+  /** A tram journey under way: waiting at stop `a` (or aboard, once `on`), bound for stop `b`, and the walk to finish after. */
+  tram?: { a: number; b: number; x: number; y: number; goal: Act; exact: boolean; on: boolean } | null;
 };
 
 export type Cat = {
@@ -160,7 +162,9 @@ export type Player = {
   /** How chilled the player is, 0..100: rises outdoors in deep winter, falls quickly indoors. */
   cold?: number;
   /** A tram journey under way: from which stop to which, and the minutes it starts and ends. */
-  ride?: { a: number; b: number; m0: number; m1: number } | null;
+  ride?: { a: number; b: number; m0: number; m1: number; sneak?: boolean } | null;
+  /** A tram pass, good until this minute. */
+  tramPass?: number;
   /** Kilos of coal in the flat's coal store (stove-heated flats). */
   coal?: number;
   /** An unpaid gas bill: while it stands the boiler is cut off (boiler-heated flats). */

@@ -5,6 +5,7 @@ import { DAY, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.t
 import { SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } from "../world/map.ts";
 import { findPath } from "./path.ts";
 import { nextFerry } from "./ferry.ts";
+import { TRAM_FARE, TRAM_LAP, TRAM_STOPS, nextRide, tramCar, tramRuns, tramStopAt, tramWait } from "./tram.ts";
 
 // Each resident runs the same small loop: when the current activity ends, pick the next
 // one from sleep → urgent hunger → work → mealtime → leisure. Everything else in the
@@ -45,7 +46,7 @@ function doorOf(n: Npc, bid: string): [number, number] {
 }
 
 function unhide(n: Npc): void {
-  if (n.hidden && n.hidden !== "away") {
+  if (n.hidden && n.hidden !== "away" && n.hidden !== "tramvay") {
     const [x, y] = doorOf(n, n.hidden);
     n.x = x + 0.5;
     n.y = y + 0.5;
@@ -56,6 +57,8 @@ function unhide(n: Npc): void {
 /** Walk to a cell (optionally stopping at an exact point) and start `goal` on arrival. */
 function goTo(w: World, n: Npc, x: number, y: number, goal: Act, exact = false): boolean {
   unhide(n);
+  n.tram = null;
+  if (tramLeg(w, n, x, y, goal, exact)) return true;
   const path = findPath(n.x, n.y, x, y);
   const there = Math.floor(n.x) === Math.floor(x) && Math.floor(n.y) === Math.floor(y);
   if (!path.length && !there) return false;
@@ -80,6 +83,73 @@ function goTo(w: World, n: Npc, x: number, y: number, goal: Act, exact = false):
   n.goal = goal;
   n.act = { type: "walk", until: 0 };
   return true;
+}
+
+// ---- the tram ----------------------------------------------------------------------------------
+/** Tiles a resident covers on foot in a game minute, near enough. */
+const PACE = 1.7;
+/** People over sixty-five ride the city's trams free. */
+export const ridesFree = (n: Npc): boolean => n.age >= 65;
+
+/**
+ * A long way to go along the line: if walking to a stop, waiting for the car, riding and walking on from the
+ * far stop is no slower than walking all the way, set off for the stop instead; in rain or snow people put up
+ * with a little more waiting to stay dry. Constables and the sweeper on their rounds walk.
+ */
+function tramLeg(w: World, n: Npc, x: number, y: number, goal: Act, exact: boolean): boolean {
+  const direct = Math.abs(x - n.x) + Math.abs(y - n.y);
+  if (direct < 20 || goal.type === "patrol" || goal.type === "sweep") return false;
+  if (!ridesFree(n) && n.money < TRAM_FARE) return false;
+  const m = minuteOf(w),
+    a = tramStopAt(n.x),
+    b = tramStopAt(x);
+  if (a === b || !tramRuns(m)) return false;
+  const [ax, ay] = tramWait(a),
+    [bx, by] = tramWait(b),
+    toStop = Math.ceil((Math.abs(ax - n.x) + Math.abs(ay - n.y)) / PACE),
+    fromStop = (Math.abs(x - bx) + Math.abs(y - by)) / PACE,
+    ride = nextRide(m + toStop, a, b);
+  const patience = isRaining(w, m) || isWinter(m) ? 1.2 : 1;
+  if (!ride || ride.m1 - m + fromStop > (direct / PACE) * patience) return false;
+  const path = findPath(n.x, n.y, ax + n.ox, ay + n.oy * 0.6);
+  if (!path.length) return false;
+  if (goal.spot) w.spots[goal.spot] = n.id; // the seat at the far end is theirs while they travel
+  n.tram = { a, b, x, y, goal, exact, on: false };
+  n.path = path;
+  n.pi = 0;
+  n.goal = till("waitTram", ride.m0 + TRAM_LAP + 4);
+  n.act = { type: "walk", until: 0 };
+  return true;
+}
+
+/** Waiting at the stop and riding: board the car when it calls going the right way, get off where it was meant to. */
+function tramStep(w: World, n: Npc, m: number): void {
+  const t = n.tram!;
+  if (n.act.type === "waitTram") {
+    const c = tramCar(m);
+    if (tramRuns(m) && c.stop === t.a && c.dir === Math.sign(TRAM_STOPS[t.b].x - TRAM_STOPS[t.a].x)) {
+      if (!ridesFree(n)) pay(w, n, "tramvay", TRAM_FARE);
+      n.hidden = "tramvay";
+      t.on = true;
+      n.act = { type: "ride", until: m + TRAM_LAP + 4 };
+      return;
+    }
+    // the car never came (the last one had gone, or someone kept them talking): walk it after all
+    if (m >= n.act.until) finishTram(w, n, m, false);
+    return;
+  }
+  if (tramCar(m).stop === t.b || m >= n.act.until) finishTram(w, n, m, true);
+}
+function finishTram(w: World, n: Npc, m: number, aboard: boolean): void {
+  const t = n.tram!;
+  if (aboard) {
+    const [x, y] = tramWait(t.b);
+    n.x = x + n.ox;
+    n.y = y + n.oy * 0.6;
+    n.hidden = null;
+  }
+  n.tram = null;
+  if (!goTo(w, n, t.x, t.y, t.goal, t.exact)) n.act = { type: "idle", until: m + 2 };
 }
 
 function goSpot(w: World, n: Npc, id: string, goal: Act): boolean {
@@ -409,6 +479,7 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   if (n.hidden !== "away") n.hunger = Math.min(100, n.hunger + (asleep ? 0.022 : 0.075));
   if (n.hidden === "away" || moving(n)) return;
   if (w.convo && w.convo.npc === n.id) return;
+  if (n.tram && (n.act.type === "waitTram" || n.act.type === "ride")) return tramStep(w, n, m);
   if (asleep && n.hunger >= 66) n.hunger = 24; // a midnight snack from the fridge
   if (n.act.type === "fish" && rnd(w) < 0.006) say(w, m, `${n.title} rıhtımda ${pick(w, ["bir istavrit", "iki istavrit", "bir çinekop", "koca bir lüfer", "bir izmarit"])} tuttu.`);
   if (m < n.act.until) {
@@ -423,7 +494,7 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   decide(w, n, m);
 }
 
-const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "browse", "work", "busk"]);
+const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "waitTram", "browse", "work", "busk"]);
 
 export function chatMinute(w: World, m: number): void {
   for (let i = w.chats.length - 1; i >= 0; i--) {

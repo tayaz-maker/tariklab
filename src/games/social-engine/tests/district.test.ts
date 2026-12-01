@@ -12,7 +12,7 @@ import { findTarget } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { SPOTS, BUILDINGS, CANAL, H, ROUTES, SERVICES, STROLL, T, W, areaName, isGround, isOpen, tileAt, venueAt } from "../world/map.ts";
 import { PEOPLE } from "../world/people.ts";
-import { TRAM_FARE, TRAM_STOPS, rideX, shuttleX, tramMinutes, tramStopAt, tramWait } from "../sim/tram.ts";
+import { TRAM_FARE, TRAM_LAP, TRAM_STOPS, rideX, shuttleX, tramCar, tramMinutes, tramStopAt, tramWait } from "../sim/tram.ts";
 import { r2 } from "../core/money.ts";
 import { isWinter, seasonOf } from "../core/season.ts";
 
@@ -140,9 +140,16 @@ test("the tram is a paid ride from stop to stop: every stop can be stood at, the
   assert.match(serviceAct(w, "tramvay", "git9", 0), /durak yok/);
   assert.match(serviceAct(w, "tramvay", "git4", 0), /Sonraki durak: Cami/);
   assert.equal(p.money, r2(10 - TRAM_FARE), "the fare is paid on boarding");
-  // the journey takes its time: aboard, out of reach, the car somewhere along the line
+  // the car keeps its timetable: wait at the stop for it (never longer than one lap), then ride
   assert.equal(p.held, "tramvay");
+  const ride = p.ride!;
+  assert.ok(ride.m0 >= minuteOf(w) && ride.m0 - minuteOf(w) <= TRAM_LAP, "the car calls within one lap");
+  assert.equal(ride.m1 - ride.m0, tramMinutes(0, 4));
   assert.match(serviceAct(w, "tramvay", "git1", 0), /hâlde değilsin/, "no second ticket mid-journey");
+  if (ride.m0 > minuteOf(w)) assert.equal(rideX(w), null, "still on the pavement until the car comes");
+  stepMany(w, (ride.m0 - minuteOf(w)) * TPM);
+  assert.equal(tramCar(minuteOf(w)).stop, 0, "the car stands at the stop when the player boards");
+  // the journey takes its time: aboard, out of reach, the car somewhere along the line
   stepMany(w, Math.floor((tramMinutes(0, 4) * TPM) / 2));
   const mid = rideX(w)!;
   assert.ok(mid > TRAM_STOPS[0].x + 5 && mid < TRAM_STOPS[4].x - 5, "half way there at half time");

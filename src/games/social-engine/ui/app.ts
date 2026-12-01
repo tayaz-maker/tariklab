@@ -238,9 +238,11 @@ function frame(now: number): void {
   watchSpeed(dt);
   const w = current();
   const sleeping = mode === "play" && w.player.sleepUntil > 0,
-    riding = mode === "play" && w.player.held === "tramvay";
+    riding = mode === "play" && rideX(w) !== null,
+    // waiting at the stop for the car: the clock runs on quickly, but not so fast the car is missed
+    waiting = mode === "play" && w.player.held === "tramvay" && !riding;
   if (!paused || mode === "title") {
-    acc += dt * (riding ? 2 : sleeping ? 90 : speed);
+    acc += dt * (riding ? 2 : waiting ? 20 : sleeping ? 90 : speed);
     let n = 0;
     while (acc >= TICK_MS && n < 240) {
       remember(w);
@@ -294,7 +296,7 @@ function frame(now: number): void {
     target = null;
   }
   const t0 = qa ? performance.now() : 0;
-  const scene = { at, alpha, target: photo ? null : target, showPlayer: mode === "play" && w.player.held !== "tramvay", floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined };
+  const scene = { at, alpha, target: photo ? null : target, showPlayer: mode === "play" && rideX(w) === null, floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined };
   // in photograph mode the same world is shown at another hour and under another sky, without touching it
   let shown = w;
   if (photo && mode === "play") {
@@ -412,7 +414,7 @@ function hud(w: World, now: number): void {
   job.hidden = !e;
   if (e) {
     const to = w.npcs.find((n) => n.id === e.to)!;
-    const where = to.hidden ? "şu an içeride; biraz bekle" : `${areaName(to.x, to.y)} taraflarında`;
+    const where = to.hidden === "tramvay" ? "tramvayda; durakta inince yakala" : to.hidden ? "şu an içeride; biraz bekle" : `${areaName(to.x, to.y)} taraflarında`;
     job.innerHTML = `<small>İş · ${Math.max(0, e.due - m)} dk kaldı · ${tl(e.pay)}</small>${esc(`${cap(e.what)} ${dative(to.title)} götür`)}<span>${esc(where)}</span>`;
   }
   const bag: string[] = [];
@@ -447,7 +449,7 @@ function hud(w: World, now: number): void {
   $("toast").hidden = now > toastUntil || !!w.convo;
   $("sleep").hidden = !(p.sleepUntil > 0);
   $("sleep").classList.toggle("ride", p.held === "tramvay");
-  $("sleep-label").textContent = p.held === "tramvay" ? `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}` : p.held === "nezaret" ? "İçeridesin…" : p.held === "hastane" ? "Hastanedesin…" : p.held === "gece" ? "Gece…" : p.held === "ibadet" ? "Huzur içinde…" : p.held === "dugun" ? "Düğün…" : p.held === "kurek" ? "Kar küreyorsun…" : "Uyuyorsun…";
+  $("sleep-label").textContent = p.held === "tramvay" && p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : p.held === "tramvay" ? `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}` : p.held === "nezaret" ? "İçeridesin…" : p.held === "hastane" ? "Hastanedesin…" : p.held === "gece" ? "Gece…" : p.held === "ibadet" ? "Huzur içinde…" : p.held === "dugun" ? "Düğün…" : p.held === "kurek" ? "Kar küreyorsun…" : "Uyuyorsun…";
   if (w.over && panel !== "over") openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
 }
