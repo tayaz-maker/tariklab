@@ -207,12 +207,12 @@ void main(){
     // light at its own tilt, with dark gaps between the leaves
     vec3 lp = vPos*vec3(1.0, 1.25, 1.0);
     float lf = vnoise(lp.xz*19.0 + lp.y*13.0), lg = vnoise(lp.xz*4.5 + lp.y*3.7 + 7.0), lh = vnoise(lp.xz*41.0 - lp.y*37.0 + 3.0);
-    vec3 lq = vPos*19.0, li = floor(lq), lfr = fract(lq);
+    vec3 lq = vPos*19.0, li = floor(lq - 0.5), lfr = lq - li;
     float d1 = 8.0, d2 = 8.0, lid = 0.0;
-    for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    for (int k = 0; k <= 1; k++) for (int j = 0; j <= 1; j++) for (int i = 0; i <= 1; i++) { // the eight nearest cells are enough
       vec3 c = vec3(float(i), float(j), float(k)), cc = li + c;
       vec2 hk = cc.xz + cc.y*vec2(7.13, 3.71);
-      vec3 o = c + vec3(hash(hk), hash(hk + 17.3), hash(hk + 41.9))*0.8 + 0.1 - lfr;
+      vec3 o = c + vec3(hash(hk), hash(hk + 17.3), hash(hk + 41.9))*0.6 + 0.2 - lfr;
       float d = dot(o, o);
       if (d < d1) { d2 = d1; d1 = d; lid = hash(hk + 5.1); } else if (d < d2) d2 = d;
     }
