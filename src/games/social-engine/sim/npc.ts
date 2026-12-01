@@ -440,6 +440,8 @@ export function decide(w: World, n: Npc, m: number): void {
     n.mealMask = 0;
   }
   if (inWindow(tod, n.bed, n.wake)) return goHome(w, n, till("sleep", m + ((n.wake - tod + DAY) % DAY || DAY)));
+  // down with the flu: at home, in bed or at the table, until it passes
+  if ((n.flu ?? 0) > m) return goHome(w, n, n.hunger >= 45 ? dur("homeMeal", 20) : dur("rest", 60));
   const j = n.job;
   let soon = 0;
   if (j && j.kind !== "commute") {
@@ -499,6 +501,8 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   if (n.hidden === "away" || moving(n)) return;
   if (w.convo && w.convo.npc === n.id) return;
   if (n.tram && (n.act.type === "waitTram" || n.act.type === "ride")) return tramStep(w, n, m);
+  // feeling the flu coming on out of doors: whatever it was can wait, home
+  if ((n.flu ?? 0) > m && n.hidden === null && !n.tram) return decide(w, n, m);
   // on the pitch nobody stands still: run to where the ball is going
   if (n.act.type === "play" && m < n.act.until && rnd(w) < 0.6) {
     const until = n.act.until;

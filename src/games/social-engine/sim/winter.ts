@@ -1,9 +1,10 @@
 import type { Player, World } from "../core/types.ts";
-import { DAY, dateOf, dateText, hm, todOf } from "../core/time.ts";
+import { DAY, dateOf, dateText, dayOf, hm, todOf } from "../core/time.ts";
 import { rnd, rint } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { isWinter } from "../core/season.ts";
 import { bump } from "./stats.ts";
+import { say } from "./npc.ts";
 import type { Group } from "./finance.ts";
 
 // Winter in the district: the stove and the coal it eats, the gas bill for the better flats, a cold flat
@@ -50,6 +51,34 @@ export function catchFlu(w: World, m: number, why: string): boolean {
   return true;
 }
 
+/**
+ * The neighbours catch it too, in the cold months: a few in a winter's week, more when the snow lies. The sick stay
+ * home for three to six days (a shopkeeper's counter stands empty), and whoever stood talking with them the day
+ * before may well have caught it as well.
+ */
+export function npcFluMinute(w: World, m: number): void {
+  const tod = todOf(m);
+  for (const n of w.npcs) {
+    if (n.flu && m >= n.flu) {
+      n.flu = 0;
+      n.fluSafe = m + 30 * DAY;
+      if (n.hidden !== "away") say(w, m, `${n.title} gripten kalkmış; yine ortalarda.`);
+    }
+  }
+  if (tod !== hm(6) || !heatingSeason(m)) return;
+  const chance = isWinter(m) ? 0.012 : 0.004;
+  for (const n of w.npcs) {
+    if ((n.flu ?? 0) > m || (n.fluSafe ?? 0) > m || rnd(w) >= chance) continue;
+    n.flu = m + rint(w, 3, 6) * DAY;
+    say(w, m, `${n.title} grip olmuş; birkaç gün evden çıkmayacak.${n.job?.kind === "vendor" ? " Tezgâhı boş." : ""}`);
+    // caught from someone you stood talking with yesterday or today
+    const met = w.player.met[n.id];
+    if (met && dayOf(m) - met.day <= 1 && rnd(w) < 0.25) catchFlu(w, m, `Dün konuştuğun ${n.title} grip olmuş; sana da bulaşmış.`);
+    // off home now, unless across the water or on the tram
+    if (n.hidden !== "away" && !n.tram && w.convo?.npc !== n.id) n.act.until = m;
+  }
+}
+
 /** Called once a game minute while the player is about (not asleep, not held). */
 export function winterAwake(w: World, m: number, outdoors: boolean): void {
   const p = w.player;
@@ -75,6 +104,7 @@ export function coldNight(w: World, m: number): string {
 
 /** The house and the body through the cold months. Called every game minute. */
 export function winterMinute(w: World, m: number): void {
+  npcFluMinute(w, m);
   const p = w.player,
     b = p.body,
     tod = todOf(m),

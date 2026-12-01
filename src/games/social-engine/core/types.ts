@@ -72,6 +72,10 @@ export type Npc = {
   meals: number;
   mealDay: number;
   mealMask: number;
+  /** Down with the flu until this minute: stays at home. */
+  flu?: number;
+  /** Just over a flu: not caught again before this minute. */
+  fluSafe?: number;
   /** A tram journey under way: waiting at stop `a` (or aboard, once `on`), bound for stop `b`, and the walk to finish after. */
   tram?: { a: number; b: number; x: number; y: number; goal: Act; exact: boolean; on: boolean } | null;
 };
