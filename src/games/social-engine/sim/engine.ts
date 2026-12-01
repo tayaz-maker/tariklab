@@ -29,8 +29,9 @@ export function step(w: World): void {
   if (w.over) return; // a life that has ended does not go on
   w.tick++;
   const rain = w.weather.kind === "rain" && isRaining(w, minuteOf(w));
+  const winter = isWinter(minuteOf(w));
   playerTick(w);
-  for (const n of w.npcs) npcTick(w, n, rain);
+  for (const n of w.npcs) npcTick(w, n, rain, winter);
   for (const c of w.cats) catTick(c);
   if (w.tick % TPM) return;
   const m = minuteOf(w),

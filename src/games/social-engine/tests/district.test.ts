@@ -10,7 +10,7 @@ import { findPath } from "../sim/path.ts";
 import { walkTo } from "../sim/autopilot.ts";
 import { findTarget } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { BUILDINGS, CANAL, H, ROUTES, SERVICES, STROLL, T, W, areaName, isGround, isOpen, tileAt, venueAt } from "../world/map.ts";
+import { SPOTS, BUILDINGS, CANAL, H, ROUTES, SERVICES, STROLL, T, W, areaName, isGround, isOpen, tileAt, venueAt } from "../world/map.ts";
 import { PEOPLE } from "../world/people.ts";
 import { TRAM_FARE, TRAM_STOPS, rideX, tramMinutes, tramStopAt, tramWait } from "../sim/tram.ts";
 import { r2 } from "../core/money.ts";
@@ -206,4 +206,35 @@ test("deep winter chills anyone who stays out in the street, and any roof warms 
   }
   assert.ok(venueAt(5.5, 16.5), "the tea house has a roof");
   assert.ok((p.cold ?? 0) < 20, "twenty minutes by the stove and you are warm");
+});
+
+test("in deep winter the benches and the tea terrace stand empty and the tea house fills; in April they are used", () => {
+  const count = (w: World): { bench: number; terrace: number; inside: number } => {
+    const tally = { bench: 0, terrace: 0, inside: 0 };
+    // an afternoon and an evening, looked at every ten minutes
+    for (let i = 0; i < 48; i++) {
+      stepMany(w, 10 * TPM);
+      for (const n of w.npcs) {
+        if (n.hidden || n.pi < n.path.length) continue;
+        const kind = n.act.spot ? SPOTS[n.act.spot]?.t : undefined;
+        if (n.act.type === "sit" && kind === "bench") tally.bench++;
+        if (n.act.type === "tea" && kind === "teaOut") tally.terrace++;
+        if (n.act.type === "tea" && kind === "teaIn") tally.inside++;
+      }
+    }
+    return tally;
+  };
+  const april: World = createWorld(21);
+  stepMany(april, (hm(13) - todOf(minuteOf(april))) * TPM);
+  const spring = count(april);
+  assert.ok(spring.bench > 0 && spring.terrace > 0, `April uses the benches and the terrace (${JSON.stringify(spring)})`);
+
+  const january: World = createWorld(21);
+  january.tick = (272 * DAY + hm(13) - START_MIN) * TPM;
+  // whoever was already sitting out when the calendar was turned gets up within the hour
+  stepMany(january, 90 * TPM);
+  const winter = count(january);
+  assert.equal(winter.bench, 0, "nobody sits on a bench in the snow");
+  assert.equal(winter.terrace, 0, "nor at the tables outside");
+  assert.ok(winter.inside > spring.inside, `the stove draws a crowd (${winter.inside} against ${spring.inside})`);
 });

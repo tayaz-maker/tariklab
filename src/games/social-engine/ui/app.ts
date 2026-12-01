@@ -93,7 +93,7 @@ const view: View = { x: 24, y: 17, zoom: 1.4 };
 let zoomUser = 1;
 let zoomMood = 1;
 // photograph mode: the game stands still while the player picks the hour, the weather, the season and the frame
-let photo: { tod: number; weather: "clear" | "cloudy" | "rain"; season: number; x: number; y: number; zoom: number; save: boolean } | null = null;
+let photo: { tod: number; weather: "clear" | "cloudy" | "rain"; season: number; x: number; y: number; zoom: number; save: boolean; people: boolean } | null = null;
 const PHOTO_SEASONS: [number, number][] = [[0, 0], [4, 22], [7, 15], [10, 28], [1, 15]];
 const photoKeys = new Set<string>();
 const prev = new Map<string, [number, number]>();
@@ -147,7 +147,7 @@ function photoOpen(): void {
   if (!world) return;
   closePanel();
   paused = true;
-  photo = { tod: todOf(minuteOf(world)), weather: world.weather.kind === "rain" ? "cloudy" : world.weather.kind, season: 0, x: world.player.x, y: world.player.y, zoom: 1, save: false };
+  photo = { tod: todOf(minuteOf(world)), weather: world.weather.kind === "rain" ? "cloudy" : world.weather.kind, season: 0, x: world.player.x, y: world.player.y, zoom: 1, save: false, people: true };
   document.body.classList.add("in-photo");
   $("photo").hidden = false;
   photoSync();
@@ -169,6 +169,7 @@ function photoSync(): void {
   $("photo-clock").textContent = `${String(Math.floor(photo.tod / 60)).padStart(2, "0")}:${String(photo.tod % 60).padStart(2, "0")}`;
   for (const b of $("photo-weather").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.w === photo.weather));
   for (const b of $("photo-season").querySelectorAll("button")) b.setAttribute("aria-pressed", String(Number(b.dataset.s) === photo.season));
+  $("photo-people").setAttribute("aria-pressed", String(photo.people));
   const [mo, d] = PHOTO_SEASONS[photo.season];
   showSeason(mo, d);
 }
@@ -206,13 +207,35 @@ $("photo-season").addEventListener("click", (e) => {
 $("photo-save").addEventListener("click", () => {
   if (photo) photo.save = true;
 });
+$("photo-people").addEventListener("click", () => {
+  if (!photo) return;
+  photo.people = !photo.people;
+  photoSync();
+});
 $("photo-exit").addEventListener("click", photoClose);
 document.addEventListener("keyup", (e) => photoKeys.delete(e.code));
 
 // ---- main loop -----------------------------------------------------------------------------
+// Left on Otomatik, the game looks after itself: if the full picture cannot be drawn smoothly on this machine
+// even after the engine has lowered its own resolution, it moves to Hafif once and says so.
+let slowMs = 0,
+  watchedMs = 0;
+function watchSpeed(dt: number): void {
+  if (qa || gfx !== "auto" || !renderer3d || mode !== "play" || paused || document.hidden) return;
+  watchedMs += dt;
+  if (watchedMs < 6000) return; // the first seconds are loading and warming up
+  slowMs = dt > 50 ? slowMs + dt : Math.max(0, slowMs - dt * 2);
+  if (slowMs > 9000) {
+    slowMs = 0;
+    setGfx("lite");
+    if (world) world.toast = { text: "Oyun bu cihazda ağır çalışıyordu; görüntüyü Hafif'e aldım. Mola menüsünden değiştirebilirsin.", tick: world.tick };
+  }
+}
+
 function frame(now: number): void {
   const dt = Math.min(250, now - last);
   last = now;
+  watchSpeed(dt);
   const w = current();
   const sleeping = mode === "play" && w.player.sleepUntil > 0,
     riding = mode === "play" && w.player.held === "tramvay";
@@ -289,7 +312,9 @@ function frame(now: number): void {
     shown = Object.assign(Object.create(w) as World, {
       tick: (dayOf(m0) * DAY + photo.tod - START_MIN) * TPM,
       weather: { kind: photo.weather, from: 0, to: photo.weather === "rain" ? Number.MAX_SAFE_INTEGER : 0 },
+      ...(photo.people ? {} : { npcs: [], cats: [] }),
     });
+    scene.showPlayer = scene.showPlayer && photo.people;
   }
   try {
     renderer.draw(shown, view, now, scene);
@@ -634,7 +659,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Karanlık işler</h3><p><b>F</b> tuşu kimse bakmıyorken yapılanları açar: yankesicilik, tezgâhtan aşırma, kavga, gasp, haraç, mal satmak, gece dükkân soymak. Her biri iz bırakır. Tanık varsa aranırsın; yakalanırsan nezaret, duruşma ve belki hapis seni bekler. Sahaf Pasajı'ndaki avukat dosyana bakar.</p>
       <h3>Karakter</h3><p>İtibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık ve güç yaptıklarınla değişir; Defter'in <b>Karakter</b> sekmesinde görürsün. İtibarlıya daha çok para verilir, sosyal olan daha çabuk sevilir, morali bozuk olan çabuk yorulur.</p>
       <h3>Tramvay</h3><p>Çarşı Sokağı boyunca beş durak var: Martı, İskele Meydanı, Kanal, Değirmenaltı, Cami. Durak levhasının yanında <b>E</b> ile bin, ineceğin durağı seç. Bilet ${tl(TRAM_FARE)}; yolculuk birkaç dakika sürer, gece yarısından sabah altıya kadar sefer yok.</p>
-      <h3>Görüntü ayarı</h3><p>Mola menüsündeki <b>Görüntü</b> düğmesi dört seçenek arasında döner: <b>Otomatik</b> (cihazına göre), <b>Yüksek</b> (bütün efektler), <b>Hafif</b> (yansımasız, daha akıcı) ve <b>2B</b>. Oyun takılıyorsa Hafif'i dene. Seçimin hatırlanır.</p>
+      <h3>Görüntü ayarı</h3><p>Mola menüsündeki <b>Görüntü</b> düğmesi dört seçenek arasında döner: <b>Otomatik</b> (cihazına göre), <b>Yüksek</b> (bütün efektler), <b>Hafif</b> (yansımasız, daha akıcı) ve <b>2B</b>. Oyun takılıyorsa Hafif'i dene. Otomatik’te bırakırsan ve cihazın zorlanırsa oyun kendiliğinden Hafif’e geçer. Seçimin hatırlanır.</p>
       <h3>Fotoğraf modu</h3><p>Mola menüsünden (<b>Esc</b>) açılır. Oyun durur; saati, havayı ve mevsimi seçer, <b>WASD</b> ile gezip tekerlekle yaklaşır, <b>Kaydet</b> ile gördüğünü PNG olarak indirirsin. Seçtiklerin yalnızca fotoğraf içindir; oyunun kendi saati ve havası değişmez.</p>
       <h3>Kış</h3><p>Aralık sonundan şubat sonuna kar yatar. Sokakta kaldıkça üşürsün: enerjin daha çabuk düşer, uzun kalırsan moralin ve sağlığın da. Herhangi bir dükkâna ya da evine gir; çabucak ısınırsın.</p>
       <h3>Vapur</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>
