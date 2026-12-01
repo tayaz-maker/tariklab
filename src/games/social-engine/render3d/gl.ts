@@ -660,7 +660,9 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
     return seen.size;
   };
 
-  return { gl, mesh, fill, texture, retexture, resize, render, colours, software };
+  /** The widest texture this GPU takes; the ground is painted as large as it allows (and the light setting wants). */
+  const maxTex = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 4096;
+  return { gl, mesh, fill, texture, retexture, resize, render, colours, software, maxTex, lite };
 }
 export type Engine = NonNullable<ReturnType<typeof createEngine>>;
 

@@ -28,7 +28,9 @@ export function groundH(x: number, y: number): number {
   const edge = Math.min(y - 10, 12 - y, isRoad(Math.floor(x) - 1, Math.floor(y)) ? 9 : x - Math.floor(x), isRoad(Math.floor(x) + 1, Math.floor(y)) ? 9 : Math.floor(x) + 1 - x);
   return -ROAD_DROP * Math.min(1, edge / 0.12);
 }
-const GROUND_PX = Math.min(64, Math.floor(4096 / Math.max(W, H)));
+/** Pixels of ground texture per cell: as sharp as the GPU allows (up to 56), but within 4096 on light settings and software
+ * GL. Since the map grew to 120 cells, a 4096 texture gave only 34 a cell, blurrier than the 48 it had before. */
+const groundPx = (E: Engine): number => Math.min(56, Math.floor((E.lite || E.software ? 4096 : Math.min(8192, E.maxTex)) / Math.max(W, H)));
 const C = (s: string): V3 => colour(s) ?? [1, 0, 1];
 
 export function sinkFor(g: Geo, zs: number): Sink {
@@ -504,6 +506,7 @@ function patrolCar(g: Geo, x: number, y: number): void {
 export function buildCity(E: Engine): City {
   const g = new Geo(120000);
   const lamps: number[] = [];
+  const GROUND_PX = groundPx(E);
 
   // ---- the ground: paving painted straight down, then laid tile by tile -------------------------
   const gc = document.createElement("canvas");
