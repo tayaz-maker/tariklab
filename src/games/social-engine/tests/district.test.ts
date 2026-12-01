@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
-import { DAY, TPM, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, START_MIN, TPM, hm, minuteOf, todOf } from "../core/time.ts";
 import { hashStr } from "../core/rng.ts";
 import { createWorld, SAVE_VERSION } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
@@ -10,10 +10,11 @@ import { findPath } from "../sim/path.ts";
 import { walkTo } from "../sim/autopilot.ts";
 import { findTarget } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { BUILDINGS, CANAL, H, ROUTES, SERVICES, STROLL, T, W, areaName, isGround, isOpen, tileAt } from "../world/map.ts";
+import { BUILDINGS, CANAL, H, ROUTES, SERVICES, STROLL, T, W, areaName, isGround, isOpen, tileAt, venueAt } from "../world/map.ts";
 import { PEOPLE } from "../world/people.ts";
-import { TRAM_FARE, TRAM_STOPS, tramStopAt, tramWait } from "../sim/tram.ts";
+import { TRAM_FARE, TRAM_STOPS, rideX, tramMinutes, tramStopAt, tramWait } from "../sim/tram.ts";
 import { r2 } from "../core/money.ts";
+import { isWinter, seasonOf } from "../core/season.ts";
 
 test("Değirmenaltı lies across a canal, joined to the square by two bridges and nothing else", () => {
   assert.equal(W, 84);
@@ -137,8 +138,20 @@ test("the tram is a paid ride from stop to stop: every stop can be stood at, the
   assert.equal(view.groups[0].actions.length, TRAM_STOPS.length - 1, "every stop but this one");
   assert.match(serviceAct(w, "tramvay", "git0", 0), /Zaten/);
   assert.match(serviceAct(w, "tramvay", "git9", 0), /durak yok/);
-  assert.match(serviceAct(w, "tramvay", "git4", 0), /Cami durağında indin/);
-  assert.equal(p.money, r2(10 - TRAM_FARE));
+  assert.match(serviceAct(w, "tramvay", "git4", 0), /Sonraki durak: Cami/);
+  assert.equal(p.money, r2(10 - TRAM_FARE), "the fare is paid on boarding");
+  // the journey takes its time: aboard, out of reach, the car somewhere along the line
+  assert.equal(p.held, "tramvay");
+  assert.match(serviceAct(w, "tramvay", "git1", 0), /hâlde değilsin/, "no second ticket mid-journey");
+  stepMany(w, Math.floor((tramMinutes(0, 4) * TPM) / 2));
+  const mid = rideX(w)!;
+  assert.ok(mid > TRAM_STOPS[0].x + 5 && mid < TRAM_STOPS[4].x - 5, "half way there at half time");
+  assert.equal(p.held, "tramvay");
+  stepMany(w, tramMinutes(0, 4) * TPM);
+  assert.equal(p.held, null, "and off at the other end");
+  assert.equal(rideX(w), null);
+  assert.equal(p.sleepUntil, 0);
+  assert.match(w.toast!.text, /Cami durağında indin/);
   assert.deepEqual([p.x, p.y], tramWait(4));
   assert.equal(areaName(p.x, p.y), areaName(tramWait(4)[0], tramWait(4)[1]));
   // no money, no ride
@@ -152,4 +165,45 @@ test("the tram is a paid ride from stop to stop: every stop can be stood at, the
   const before = [p.x, p.y];
   assert.match(serviceAct(w, "tramvay", "git1", 0), /çalışmıyor|hâlde değilsin|yapılacak/);
   assert.deepEqual([p.x, p.y], before);
+});
+
+test("deep winter chills anyone who stays out in the street, and any roof warms them again; April does neither", () => {
+  const spring: World = createWorld(11);
+  spring.player.x = 20.5;
+  spring.player.y = 16.5;
+  stepMany(spring, 60 * TPM);
+  assert.ok(!spring.player.cold, "nobody is cold in April");
+  assert.ok(!isWinter(minuteOf(spring)));
+
+  const w: World = createWorld(11);
+  // noon on 15 January 2018: 272 days after the game's first day
+  w.tick = (272 * DAY + hm(12) - START_MIN) * TPM;
+  assert.ok(isWinter(minuteOf(w)));
+  assert.deepEqual(seasonOf(1, 15), [0, 0, 1, 1], "no blossom, no autumn colour, bare trees, snow lying");
+  assert.deepEqual(seasonOf(4, 18), [1, 0, 0, 0], "and on the first day of the game the Judas trees are out");
+  const p = w.player;
+  p.x = 20.5;
+  p.y = 16.5;
+  p.sleepUntil = 0;
+  const e0 = p.energy,
+    mood0 = p.stats.moral;
+  let warned = false;
+  for (let i = 0; i < 60 * TPM; i++) {
+    stepMany(w, 1);
+    p.x = 20.5;
+    p.y = 16.5;
+    if (w.toast && /üşüdün/.test(w.toast.text)) warned = true;
+  }
+  assert.ok((p.cold ?? 0) >= 45, "an hour in the square in January and you are chilled through");
+  assert.ok(warned, "and told so");
+  assert.ok(p.energy < e0 - 60 * 0.045, "the cold costs energy on top of the day's own");
+  assert.ok(p.stats.moral < mood0);
+  // into the tea house
+  for (let i = 0; i < 20 * TPM; i++) {
+    stepMany(w, 1);
+    p.x = 5.5;
+    p.y = 16.5;
+  }
+  assert.ok(venueAt(5.5, 16.5), "the tea house has a roof");
+  assert.ok((p.cold ?? 0) < 20, "twenty minutes by the stove and you are warm");
 });

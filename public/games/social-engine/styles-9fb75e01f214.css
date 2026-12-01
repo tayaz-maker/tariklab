@@ -174,3 +174,21 @@ button:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
 /* a conversation has the bottom of the screen to itself */
 .keys, .feed { transition: opacity 0.25s ease; }
 body:has(#talk:not([hidden])) .keys, body:has(#talk:not([hidden])) .feed { opacity: 0; pointer-events: none; }
+/* on the tram the street stays in view: only a small plate says where you are bound */
+.sleep.ride { inset: 92px 0 auto 0; background: none; font: 600 15px var(--sans, system-ui); }
+.sleep.ride div { justify-self: center; padding: 8px 16px; border-radius: 999px; background: rgba(14, 20, 34, 0.86); border: 1px solid rgba(255, 255, 255, 0.12); }
+.sleep.ride b { display: none; }
+/* photograph mode: the district to yourself, and a strip of controls */
+body.in-photo #hud, body.in-photo #talk, body.in-photo #sleep { display: none; }
+.photo { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: center; max-width: calc(100vw - 24px); padding: 10px 14px; border-radius: 14px; background: rgba(14, 20, 34, 0.88); border: 1px solid rgba(255, 255, 255, 0.12); font: 14px var(--sans, system-ui); z-index: 6; }
+.photo[hidden] { display: none; }
+.photo label { display: flex; align-items: center; gap: 8px; }
+.photo label b { min-width: 46px; font-variant-numeric: tabular-nums; }
+.photo input[type="range"] { width: min(240px, 40vw); accent-color: #f2b84b; }
+.photo .seg { display: flex; border-radius: 9px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14); }
+.photo .seg button { border: 0; border-radius: 0; padding: 7px 11px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.photo .seg button[aria-pressed="true"] { background: #f2b84b; color: #1a1408; }
+.photo > button { padding: 7px 14px; border-radius: 9px; font: inherit; cursor: pointer; }
+.photo .hint { flex-basis: 100%; text-align: center; opacity: 0.6; font-size: 12px; }
+.photo > button { background: rgba(255, 255, 255, 0.08); color: inherit; border: 1px solid rgba(255, 255, 255, 0.16); }
+.photo > button.primary { background: #f2b84b; color: #1a1408; border-color: transparent; }

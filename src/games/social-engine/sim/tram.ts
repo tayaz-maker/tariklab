@@ -1,5 +1,5 @@
 import type { World } from "../core/types.ts";
-import { hm, minuteOf, todOf } from "../core/time.ts";
+import { START_MIN, TPM, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import type { View } from "./finance.ts";
 
@@ -50,12 +50,34 @@ export function tramAct(w: World, action: string): string {
   if (!tramRuns(m)) return "Bu saatte tramvay çalışmıyor.";
   if (p.money < TRAM_FARE) return "Bilet parası çıkışmıyor.";
   p.money = r2(p.money - TRAM_FARE);
-  const [x, y] = tramWait(to);
-  p.x = x;
-  p.y = y;
+  // the journey takes the time it takes: a couple of minutes to board and alight, and the run between
+  p.mx = p.my = 0;
+  p.held = "tramvay";
+  p.ride = { a: here, b: to, m0: m, m1: m + tramMinutes(here, to) };
+  p.sleepUntil = p.ride.m1;
+  p.done.tram = 1;
+  return `Bileti bastın, bindin. Sonraki durak: ${TRAM_STOPS[to].name}.`;
+}
+
+/** How long the run between two stops takes, in game minutes. */
+export const tramMinutes = (a: number, b: number): number => 2 + Math.round(Math.abs(TRAM_STOPS[a].x - TRAM_STOPS[b].x) / 5);
+
+/** Where the car carrying the player is at this moment (x along the line), or null when nobody is riding. */
+export function rideX(w: World): number | null {
+  const r = w.player.ride;
+  if (!r || w.player.held !== "tramvay") return null;
+  const k = Math.max(0, Math.min(1, (START_MIN + w.tick / TPM - r.m0) / Math.max(1, r.m1 - r.m0))),
+    e = k * k * (3 - 2 * k);
+  return TRAM_STOPS[r.a].x + (TRAM_STOPS[r.b].x - TRAM_STOPS[r.a].x) * e;
+}
+
+/** The player steps off at the end of the ride. Called by the minute tick when the held time is up. */
+export function tramArrive(w: World): string {
+  const p = w.player,
+    to = p.ride ? p.ride.b : tramStopAt(p.x);
+  [p.x, p.y] = tramWait(to);
   p.fx = 0;
   p.fy = 1;
-  p.mx = p.my = 0;
-  p.done.tram = 1;
-  return `Bileti bastın, ${TRAM_STOPS[to].name} durağında indin.`;
+  p.ride = null;
+  return `${TRAM_STOPS[to].name} durağında indin.`;
 }
