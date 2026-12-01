@@ -39,7 +39,8 @@ float shade(float ndl){
 }
 void main(){
   if (uClip > 0.5 && vPos.y < 0.0) discard; // the mirrored pass: nothing below the waterline is reflected
-  vec3 n = normalize(vNrm); if (!gl_FrontFacing) n = -n;
+  // (two normals that pull opposite ways can meet in nothing half-way across a face: never divide by that)
+  float nl0 = length(vNrm); vec3 n = nl0 > 1e-4 ? vNrm/nl0 : vec3(0.0, 1.0, 0.0); if (!gl_FrontFacing) n = -n;
   if (vMat > 6.5 && vMat < 7.5) { // a halo: light hanging in the air round a lamp, or spilled on the paving from a window
     float fall = pow(max(0.0, 1.0 - length(vUv)), 2.2);
     o = vec4(vCol*fall*uNight*uLit, 0.0); return;
@@ -238,7 +239,8 @@ void main(){
     if (lfade > 0.25 && edgeOn < 0.5 && lid < (0.5 - edgeOn)*2.4*lfade) discard;
     // clusters of leaves stand proud of the clump, so its light and shade break up as foliage does
     vec3 bump = vec3(vnoise(lp.xz*6.3 + lp.y*5.1), vnoise(lp.zy*6.3 - lp.x*5.1 + 3.0), vnoise(lp.xy*6.3 + lp.z*5.1 + 7.0)) - 0.5;
-    n = normalize(n + bump*0.95 + 0.38*lfade*vec3(cos(ta), 0.35, sin(ta))*(lid*0.6 + 0.4) + 0.12*vec3(lf - 0.5, 0.0, lh - 0.5));
+    vec3 ln = n + bump*0.95 + 0.38*lfade*vec3(cos(ta), 0.35, sin(ta))*(lid*0.6 + 0.4) + 0.12*vec3(lf - 0.5, 0.0, lh - 0.5);
+    n = ln/max(length(ln), 1e-3);
     alb *= (0.82 + 0.2*lf + 0.16*lg)*(0.9 + 0.22*mix(0.5, lid, lfade))*(0.78 + 0.26*gap);
     float lum1 = dot(alb, vec3(0.3,0.59,0.11));
     // blossom goes over to green
@@ -296,6 +298,8 @@ void main(){
     float mn = vnoise(vPos.xz*0.16 + vec2(uTime*0.03, uTime*0.012))*0.6 + vnoise(vPos.xz*0.45 - vec2(uTime*0.02, 0.0))*0.4;
     lit = mix(lit, uFog*1.05 + vec3(0.03), clamp(uMist*exp(-max(vPos.y, -0.4)*1.1)*(0.3 + 0.85*mn), 0.0, 0.45));
   }
+  // one bad number would be smeared into a black square by the bloom: never let one out
+  if (isnan(lit.r + lit.g + lit.b) || isinf(lit.r + lit.g + lit.b)) lit = uFog;
   o = vec4(lit, uAlpha);
 }`;
 

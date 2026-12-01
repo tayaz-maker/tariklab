@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { facadeScales } from "../render3d/city.ts";
 import { Geo, STRIDE } from "../render3d/geo.ts";
+import { PERSON, dutyOf, footAt, reachOf, stepLength } from "../render3d/actors.ts";
 
 test("façades are painted finely, within a memory budget that holds as the map grows", () => {
   const [own, back] = facadeScales({ lite: false, software: false });
@@ -92,4 +93,51 @@ test("a crown of leaves is lit as one mass and shaded in its depths", () => {
     if (g.data[o + 6] < before[o + 6] - 0.05) darker++;
   }
   assert.ok(bent > 0 && darker > 0, "the small ball's normals lean outwards from the crown, and the big ball at the middle is in shade");
+});
+
+test("a planted foot stays where it was put down, at a walk, a jog and a run", () => {
+  // the body moves on by one step for every π of phase; while a foot is planted it must go back
+  // under the body at exactly that pace, or it slides over the paving
+  const LEG = 0.76;
+  for (const v of [0.8, 1.5, 1.95, 2.6, 3.5, 4.2, 4.5]) {
+    const step = stepLength(v),
+      duty = dutyOf(v),
+      reach = reachOf(v);
+    assert.ok(reach > 0.2 && reach <= 0.72, `at ${v} the legs swing a sensible way (${reach.toFixed(2)} of their length)`);
+    assert.ok(v / step < 4.2, `at ${v} tiles a second the feet fall ${(v / step).toFixed(1)} times a second, not a blur`);
+    for (const side of [-1, 1]) {
+      let planted: number | null = null,
+        worst = 0,
+        seen = 0;
+      for (let i = 0; i <= 2000; i++) {
+        const ph = (i / 2000) * Math.PI * 4,
+          body = (ph / Math.PI) * step,
+          f = footAt(ph, side, reach, duty),
+          world = body + f.x * LEG * PERSON;
+        if (!f.stance) {
+          planted = null;
+          continue;
+        }
+        if (planted === null) planted = world;
+        worst = Math.max(worst, Math.abs(world - planted));
+        seen++;
+      }
+      assert.ok(seen > 100, "the foot is on the ground for part of every stride");
+      assert.ok(worst < 0.004, `at ${v} tiles a second a planted foot slides ${worst.toFixed(4)} tiles`);
+    }
+    // and the two feet are never both planted at a run, never both in the air at a walk
+    let both = 0,
+      neither = 0;
+    for (let i = 0; i < 400; i++) {
+      const ph = (i / 400) * Math.PI * 2,
+        a = footAt(ph, -1, reach, duty).stance,
+        b = footAt(ph, 1, reach, duty).stance;
+      if (a && b) both++;
+      if (!a && !b) neither++;
+    }
+    if (duty < 0.49) assert.equal(both, 0, `at ${v} there is a moment in the air between steps`);
+    else assert.ok(neither <= 2, `at ${v} one foot is always down`);
+  }
+  assert.ok(dutyOf(1.5) === 0.5 && dutyOf(4.2) < 0.3, "a walk has a foot down half the time, a run much less");
+  assert.ok(stepLength(4.2) > stepLength(1.5) * 1.5, "strides lengthen with the pace");
 });

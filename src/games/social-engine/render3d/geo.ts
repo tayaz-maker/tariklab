@@ -108,10 +108,17 @@ export class Geo {
       let nx = d[o + 3] * (1 - k) + (vx / vl) * k,
         ny = d[o + 4] * (1 - k) + (vy / vl) * k,
         nz = d[o + 5] * (1 - k) + (vz / vl) * k;
-      const nl = Math.hypot(nx, ny, nz) || 1;
-      nx /= nl;
-      ny /= nl;
-      nz /= nl;
+      const nl = Math.hypot(nx, ny, nz);
+      if (nl < 1e-3) {
+        // a face looking straight at the middle of the mass: the two pulls cancel, so take the outward one
+        nx = vx / vl;
+        ny = vy / vl;
+        nz = vz / vl;
+      } else {
+        nx /= nl;
+        ny /= nl;
+        nz /= nl;
+      }
       d[o + 3] = nx;
       d[o + 4] = ny;
       d[o + 5] = nz;
