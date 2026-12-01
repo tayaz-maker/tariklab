@@ -37,7 +37,8 @@ const add = (r: Record<string, number>, k: string, v: number): void => {
   if (v) r[k] = r2((r[k] ?? 0) + v);
 };
 
-export function honestLife(seed = 1, days = 365, origin = "tasra"): { w: World; months: Month[] } {
+/** `breathers`: the worker also stops for a word with whoever sells them their food (small talk), once a day. */
+export function honestLife(seed = 1, days = 365, origin = "tasra", breathers = false): { w: World; months: Month[] } {
   const w = createWorld(seed, "Deniz", undefined, true, { origin, age: 27 });
   const p = w.player;
   const months: Month[] = [];
@@ -131,6 +132,7 @@ export function honestLife(seed = 1, days = 365, origin = "tasra"): { w: World; 
     const opts = w.convo!.opts.filter((o) => o.id.startsWith("buy:") && ITEMS[o.id.slice(4)].hunger <= -20);
     opts.sort((a, b) => ITEMS[a.id.slice(4)].hunger / ITEMS[a.id.slice(4)].price - ITEMS[b.id.slice(4)].hunger / ITEMS[b.id.slice(4)].price);
     for (const o of opts.slice(0, 1)) ledger("yemek", () => talkChoose(w, o.id));
+    if (breathers && p.done.restDay !== dayOf(minuteOf(w))) talkChoose(w, "small");
     if (p.hunger > 45 && opts[0]) ledger("yemek", () => talkChoose(w, opts[0].id));
     talkEnd(w);
   };
@@ -246,11 +248,12 @@ export function honestLife(seed = 1, days = 365, origin = "tasra"): { w: World; 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const days = Number(process.argv[2] ?? 365),
     seed = Number(process.argv[3] ?? 1),
-    origin = process.argv[4] ?? "tasra";
+    origin = process.argv[4] ?? "tasra",
+    breathers = process.argv[5] === "mola";
   const t0 = Date.now();
-  const { w, months } = honestLife(seed, days, origin);
+  const { w, months } = honestLife(seed, days, origin, breathers);
   const sum = (r: Record<string, number>): number => r2(Object.values(r).reduce((a, b) => a + b, 0));
-  console.log(`honest worker · seed ${seed} · ${origin} · ${days} days · ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  console.log(`honest worker · seed ${seed} · ${origin} · ${days} days${breathers ? " · stops for a word daily" : ""} · ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   console.log("month    earned   spent   cash      worth     owed   hunger health moral coldN flu  · earned by / spent on");
   for (const b of months)
     console.log(
