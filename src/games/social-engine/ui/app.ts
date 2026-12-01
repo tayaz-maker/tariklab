@@ -58,8 +58,28 @@ const store: Storage = {
 const canvas = $<HTMLCanvasElement>("view");
 // the lit 3D view where the browser can draw it; the painted 2D view everywhere else
 const wantR = new URLSearchParams(location.search).get("r");
-let renderer3d = wantR === "2d" ? null : createRenderer3d(canvas, new URLSearchParams(location.search).get("qa") === "1" && new URLSearchParams(location.search).get("fx") !== "1", wantR === "3d");
+// the player's own choice of picture: left to the machine, everything on, a lighter 3D, or the painted 2D view
+type Gfx = "auto" | "high" | "lite" | "2d";
+const GFX_KEY = "tariklab.social-engine.gfx";
+const GFX_LABEL: Record<Gfx, string> = { auto: "Otomatik", high: "Yüksek", lite: "Hafif", "2d": "2B" };
+let gfx: Gfx = (["auto", "high", "lite", "2d"] as Gfx[]).find((g) => g === store.getItem(GFX_KEY)) ?? "auto";
+const make3d = (): ReturnType<typeof createRenderer3d> => {
+  if (wantR === "2d" || (wantR !== "3d" && gfx === "2d")) return null;
+  const params = new URLSearchParams(location.search);
+  return createRenderer3d(canvas, gfx === "lite" || (params.get("qa") === "1" && params.get("fx") !== "1"), wantR === "3d" || gfx === "high" || gfx === "lite");
+};
+let renderer3d = make3d();
 let renderer: { resize(): void; draw: ReturnType<typeof createRenderer>["draw"] } = renderer3d ?? createRenderer(canvas);
+/** Change the picture while the game runs. Returns what the player actually got. */
+function setGfx(next: Gfx): string {
+  gfx = next;
+  store.setItem(GFX_KEY, next);
+  renderer3d?.dispose();
+  renderer3d = make3d();
+  renderer = renderer3d ?? createRenderer(canvas);
+  renderer.resize();
+  return renderer3d ? "3d" : "2d";
+}
 const attract: World = createWorld(20261129, "", DEFAULT_LOOK);
 for (let i = 0; i < 10.4 * 60 * TPM; i++) step(attract); // the title plays over an early evening
 let world: World | null = null;
@@ -603,7 +623,7 @@ function openPanel(name: string, tab = "goals"): void {
     return;
   } else if (name === "pause") {
     el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
-      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="photo">Fotoğraf modu</button><button data-a="help">Nasıl oynanır</button><button data-a="quit">Ana menü</button></div></div>`;
+      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="gfx" title="Görüntü kalitesi: Otomatik, Yüksek (bütün efektler), Hafif (yansımasız, daha hızlı) ya da 2B">Görüntü: ${GFX_LABEL[gfx]}${gfx !== "2d" && !renderer3d ? " (bu cihazda 2B)" : ""}</button><button data-a="photo">Fotoğraf modu</button><button data-a="help">Nasıl oynanır</button><button data-a="quit">Ana menü</button></div></div>`;
   } else if (name === "help") {
     el.innerHTML = `<div class="sheet card"><h2>Nasıl oynanır</h2>
       <h3>Hareket</h3><p><b>WASD</b> ya da ok tuşlarıyla yürü, <b>Shift</b> ile koş. Yere tıklarsan karakterin oraya kendisi yürür. Fare tekerleği yakınlaştırır.</p>
@@ -614,6 +634,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Karanlık işler</h3><p><b>F</b> tuşu kimse bakmıyorken yapılanları açar: yankesicilik, tezgâhtan aşırma, kavga, gasp, haraç, mal satmak, gece dükkân soymak. Her biri iz bırakır. Tanık varsa aranırsın; yakalanırsan nezaret, duruşma ve belki hapis seni bekler. Sahaf Pasajı'ndaki avukat dosyana bakar.</p>
       <h3>Karakter</h3><p>İtibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık ve güç yaptıklarınla değişir; Defter'in <b>Karakter</b> sekmesinde görürsün. İtibarlıya daha çok para verilir, sosyal olan daha çabuk sevilir, morali bozuk olan çabuk yorulur.</p>
       <h3>Tramvay</h3><p>Çarşı Sokağı boyunca beş durak var: Martı, İskele Meydanı, Kanal, Değirmenaltı, Cami. Durak levhasının yanında <b>E</b> ile bin, ineceğin durağı seç. Bilet ${tl(TRAM_FARE)}; yolculuk birkaç dakika sürer, gece yarısından sabah altıya kadar sefer yok.</p>
+      <h3>Görüntü ayarı</h3><p>Mola menüsündeki <b>Görüntü</b> düğmesi dört seçenek arasında döner: <b>Otomatik</b> (cihazına göre), <b>Yüksek</b> (bütün efektler), <b>Hafif</b> (yansımasız, daha akıcı) ve <b>2B</b>. Oyun takılıyorsa Hafif'i dene. Seçimin hatırlanır.</p>
       <h3>Fotoğraf modu</h3><p>Mola menüsünden (<b>Esc</b>) açılır. Oyun durur; saati, havayı ve mevsimi seçer, <b>WASD</b> ile gezip tekerlekle yaklaşır, <b>Kaydet</b> ile gördüğünü PNG olarak indirirsin. Seçtiklerin yalnızca fotoğraf içindir; oyunun kendi saati ve havası değişmez.</p>
       <h3>Kış</h3><p>Aralık sonundan şubat sonuna kar yatar. Sokakta kaldıkça üşürsün: enerjin daha çabuk düşer, uzun kalırsan moralin ve sağlığın da. Herhangi bir dükkâna ya da evine gir; çabucak ısınırsın.</p>
       <h3>Vapur</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>
@@ -662,6 +683,11 @@ $("panel").addEventListener("click", (e) => {
   if (a === "close") closePanel();
   else if (a === "quit") toTitle();
   else if (a === "photo") photoOpen();
+  else if (a === "gfx") {
+    const order: Gfx[] = ["auto", "high", "lite", "2d"];
+    setGfx(order[(order.indexOf(gfx) + 1) % order.length]);
+    openPanel("pause");
+  }
   else if (a) openPanel(a);
   else if (b.dataset.svc) {
     const id = b.dataset.svc,
@@ -963,6 +989,7 @@ if (qa) {
         w.weather = on ? { kind: "rain", from: 0, to: 1e9 } : { kind: "clear", from: 0, to: 0 };
       },
       renderer: () => (renderer3d ? "3d" : "2d"),
+      gfx: (g?: Gfx) => (g ? setGfx(g) : gfx),
       colours: () => renderer3d?.colours() ?? 0,
       break3d: () => renderer3d?.fail(),
       perf: () => {
