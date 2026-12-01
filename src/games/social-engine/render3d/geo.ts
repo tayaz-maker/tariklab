@@ -5,7 +5,8 @@ export const STRIDE = 12;
 /** Heights in the 2D art are pixels; this many of them make one tile of height in 3D. */
 export const PX_H = 39.19;
 
-export const MAT = { plain: 0, tile: 1, water: 2, glow: 3, ground: 4, wall: 5, leaf: 6, halo: 7, cloth: 8, skin: 9 } as const;
+/** `twig` is the fine branching of a tree: hidden while the tree is in leaf, bare against the sky in winter. */
+export const MAT = { plain: 0, tile: 1, water: 2, glow: 3, ground: 4, wall: 5, leaf: 6, halo: 7, cloth: 8, skin: 9, twig: 10 } as const;
 
 const hexCache = new Map<string, [number, number, number] | null>();
 /** "#rrggbb" or "rgb(a)(…)" to linear-ish 0–1 components; null for anything too transparent to be a surface. */
@@ -89,11 +90,13 @@ export class Geo {
     d[o + 11] = this.mat;
   }
   /**
-   * Turn the normals of everything drawn since vertex `from` towards the outside of one rounded
-   * volume centred on (x, y, h): a crown of leaves is lit as a single soft mass, not as a heap of
-   * separate balls with hard creases between them. `k` is how far the normals are pulled (0–1).
+   * Make one rounded mass of everything drawn since vertex `from`, centred on (x, y, h): a crown of
+   * leaves, not a heap of separate balls. Normals are pulled towards the outside of the whole
+   * volume by `k` (0–1), so the mass has one light side and one dark side while each clump keeps
+   * some shading of its own; and colours are darkened by up to `shade` towards the middle, where
+   * the clumps shut out the sky from one another.
    */
-  volume(from: number, x: number, y: number, h: number, rx: number, rh: number, k: number): void {
+  volume(from: number, x: number, y: number, h: number, rx: number, rh: number, k: number, shade = 0): void {
     const c = this.w([x, y, h]),
       d = this.data;
     for (let i = from; i < this.n; i++) {
@@ -112,6 +115,16 @@ export class Geo {
       d[o + 3] = nx;
       d[o + 4] = ny;
       d[o + 5] = nz;
+      if (shade > 0) {
+        // deep in the crown, and on the underside of it, less of the sky is seen
+        const t = Math.max(0, Math.min(1, (vl - 0.45) / 0.5)),
+          open = t * t * (3 - 2 * t),
+          under = Math.max(0, -vy / vl),
+          f = 1 - shade * (1 - open) - shade * 0.45 * under * open;
+        d[o + 6] *= f;
+        d[o + 7] *= f;
+        d[o + 8] *= f;
+      }
     }
   }
   /** A triangle through three game-space points (x, y, h). */
@@ -251,15 +264,45 @@ export class Geo {
   private wn(n: V3): V3 {
     return [n[0] * this.cs - n[1] * this.sn, n[2], n[0] * this.sn + n[1] * this.cs];
   }
-  /** A triangle with a normal at each corner (game space, need not be unit length). */
+  /**
+   * A triangle with a normal at each corner (game space, need not be unit length).
+   *
+   * The triangle is wound the way its normals point. The shader turns the normal of a back face
+   * round, so that thin shells are lit on both sides; a solid wound against its own normals would
+   * be lit inside out (as every smooth shape here was, until this was put right).
+   */
   triN(a: V3, b: V3, c: V3, na: V3, nb: V3, nc: V3, col: V3): void {
     this.grow(3);
-    const pts = [a, b, c],
-      ns = [na, nb, nc];
-    for (let i = 0; i < 3; i++) {
-      const n = this.wn(ns[i]),
-        l = Math.hypot(n[0], n[1], n[2]) || 1;
-      this.put(this.w(pts[i]), n[0] / l, n[1] / l, n[2] / l, col, this.glow, this.on);
+    const A = this.w(a),
+      B = this.w(b),
+      C = this.w(c),
+      NA = this.wn(na),
+      NB = this.wn(nb),
+      NC = this.wn(nc);
+    const e1x = B[0] - A[0],
+      e1y = B[1] - A[1],
+      e1z = B[2] - A[2],
+      e2x = C[0] - A[0],
+      e2y = C[1] - A[1],
+      e2z = C[2] - A[2],
+      gx = e1y * e2z - e1z * e2y,
+      gy = e1z * e2x - e1x * e2z,
+      gz = e1x * e2y - e1y * e2x;
+    const unit = (n: V3): V3 => {
+      const l = Math.hypot(n[0], n[1], n[2]) || 1;
+      return [n[0] / l, n[1] / l, n[2] / l];
+    };
+    const ua = unit(NA),
+      ub = unit(NB),
+      uc = unit(NC),
+      against = gx * (ua[0] + ub[0] + uc[0]) + gy * (ua[1] + ub[1] + uc[1]) + gz * (ua[2] + ub[2] + uc[2]) < 0;
+    this.put(A, ua[0], ua[1], ua[2], col, this.glow, this.on);
+    if (against) {
+      this.put(C, uc[0], uc[1], uc[2], col, this.glow, this.on);
+      this.put(B, ub[0], ub[1], ub[2], col, this.glow, this.on);
+    } else {
+      this.put(B, ub[0], ub[1], ub[2], col, this.glow, this.on);
+      this.put(C, uc[0], uc[1], uc[2], col, this.glow, this.on);
     }
   }
   private quadN(a: V3, b: V3, c: V3, d: V3, na: V3, nb: V3, nc: V3, nd: V3, col: V3): void {
@@ -325,7 +368,8 @@ export class Geo {
     for (let j = 0; j < profile.length - 1; j++) {
       const [h0, r0] = profile[j],
         [h1, r1] = profile[j + 1],
-        slope = (r0 - r1) / (Math.abs(h1 - h0) + 1e-5);
+        // the surface leans up where it narrows with height, whichever way the profile is listed
+        slope = ((r0 - r1) / (Math.abs(h1 - h0) + 1e-5)) * (h1 < h0 ? -1 : 1);
       for (let i = 0; i < sides; i++) {
         const a0 = (i / sides) * Math.PI * 2,
           a1 = ((i + 1) / sides) * Math.PI * 2,

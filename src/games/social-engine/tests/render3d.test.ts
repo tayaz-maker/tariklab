@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { facadeScales } from "../render3d/city.ts";
+import { Geo, STRIDE } from "../render3d/geo.ts";
 
 test("façades are painted finely, within a memory budget that holds as the map grows", () => {
   const [own, back] = facadeScales({ lite: false, software: false });
@@ -8,4 +9,87 @@ test("façades are painted finely, within a memory budget that holds as the map 
   assert.ok(back >= 1.5 && back <= 2, `backdrop façades at ${back}× (want 1.5–2)`);
   const [lOwn, lBack] = facadeScales({ lite: true, software: false });
   assert.ok(lOwn <= own && lBack <= back && lOwn >= 1.5 && lBack >= 1, "the light setting paints no finer, and never below 1×");
+});
+
+/** For every triangle: does the way it is wound agree with the normals stored at its corners? */
+function windings(g: Geo): { agree: number; against: number } {
+  const d = g.data;
+  let agree = 0,
+    against = 0;
+  for (let t = 0; t + 2 < g.n; t += 3) {
+    const o = t * STRIDE,
+      e1 = [d[o + STRIDE] - d[o], d[o + STRIDE + 1] - d[o + 1], d[o + STRIDE + 2] - d[o + 2]],
+      e2 = [d[o + 2 * STRIDE] - d[o], d[o + 2 * STRIDE + 1] - d[o + 1], d[o + 2 * STRIDE + 2] - d[o + 2]],
+      gx = e1[1] * e2[2] - e1[2] * e2[1],
+      gy = e1[2] * e2[0] - e1[0] * e2[2],
+      gz = e1[0] * e2[1] - e1[1] * e2[0];
+    if (Math.hypot(gx, gy, gz) < 1e-10) continue; // a sliver at a pole
+    const dot = gx * (d[o + 3] + d[o + STRIDE + 3] + d[o + 2 * STRIDE + 3]) + gy * (d[o + 4] + d[o + STRIDE + 4] + d[o + 2 * STRIDE + 4]) + gz * (d[o + 5] + d[o + STRIDE + 5] + d[o + 2 * STRIDE + 5]);
+    if (dot > 0) agree++;
+    else against++;
+  }
+  return { agree, against };
+}
+
+test("every shape is wound the way its normals point, so nothing is lit inside out", () => {
+  // the shader turns the normal of a back face round; a solid wound against its normals would be
+  // lit from the wrong side (every smooth shape was, until December 2026)
+  const shapes: Record<string, (g: Geo) => void> = {
+    box: (g) => g.box(0, 0, 0, 1, 1, 1, [1, 1, 1]),
+    drum: (g) => g.drum(0, 0, 0, 1, 0.3, 0.2, [1, 1, 1], 8),
+    ball: (g) => g.ball(0, 0, 1, 0.5, 0.4, [1, 1, 1]),
+    orb: (g) => g.orb(0, 0, 1, 0.5, 0.4, 0.3, [1, 1, 1], 12, 8),
+    tube: (g) => g.tube([0, 0, 0], [0.3, 0.2, 1], 0.1, 0.08, [1, 1, 1], 8),
+    "open tube": (g) => g.tube([0, 0, 0], [0.3, -0.2, 1], 0.1, 0.08, [1, 1, 1], 5, false),
+    "lathe, bottom to top": (g) => g.lathe(0, 0, [[0, 0.3], [0.5, 0.2], [1, 0.25]], [1, 1, 1], 12),
+    "lathe, top to bottom": (g) => g.lathe(0, 0, [[1, 0.3], [0.5, 0.2], [0, 0.25]], [1, 1, 1], 12),
+    "placed and turned": (g) => {
+      g.place(3, 4, 1, 1.1, 0.8);
+      g.orb(0, 0, 1, 0.5, 0.4, 0.3, [1, 1, 1]);
+      g.tube([0, 0, 0], [0.3, 0.2, 1], 0.1, 0.08, [1, 1, 1], 6);
+    },
+  };
+  for (const name in shapes) {
+    const g = new Geo();
+    shapes[name](g);
+    const w = windings(g);
+    assert.ok(w.agree > 0, `${name} drew something`);
+    assert.equal(w.against, 0, `${name}: ${w.against} of ${w.agree + w.against} triangles are wound against their normals`);
+  }
+});
+
+test("a lathe's surface leans up where it narrows with height, whichever way its profile is listed", () => {
+  for (const profile of [[[0, 0.5], [1, 0.1]], [[1, 0.1], [0, 0.5]]] as [number, number][][]) {
+    const g = new Geo();
+    g.lathe(0, 0, profile, [1, 1, 1], 8);
+    // the side walls of a cone that narrows upwards face outwards and up (the flat cap is lit from
+    // whichever side it is seen, so its stored normal is left out of this)
+    let walls = 0;
+    for (let i = 0; i < g.n; i++) {
+      const ny = g.data[i * STRIDE + 4];
+      if (Math.abs(ny) > 0.999) continue;
+      walls++;
+      assert.ok(ny > 0.1, "the wall's normal has an upward part");
+    }
+    assert.ok(walls > 0);
+  }
+});
+
+test("a crown of leaves is lit as one mass and shaded in its depths", () => {
+  const g = new Geo();
+  g.orb(0, 0, 2, 0.5, 0.5, 0.5, [1, 1, 1], 8, 6);
+  g.orb(0.9, 0, 2, 0.3, 0.3, 0.3, [1, 1, 1], 8, 6);
+  const before = Float32Array.from(g.data.subarray(0, g.n * STRIDE));
+  g.volume(0, 0, 0, 2, 1.2, 1.2, 0.5, 0.4);
+  let bent = 0,
+    darker = 0;
+  for (let i = 0; i < g.n; i++) {
+    const o = i * STRIDE,
+      l = Math.hypot(g.data[o + 3], g.data[o + 4], g.data[o + 5]);
+    assert.ok(Math.abs(l - 1) < 1e-4, "normals stay unit length");
+    if (Math.abs(g.data[o + 3] - before[o + 3]) > 1e-3) bent++;
+    assert.ok(g.data[o + 6] <= before[o + 6] + 1e-6, "shading never brightens");
+    if (g.data[o + 6] < before[o + 6] - 0.05) darker++;
+  }
+  assert.ok(bent > 0 && darker > 0, "the small ball's normals lean outwards from the crown, and the big ball at the middle is in shade");
 });

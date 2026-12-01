@@ -15,9 +15,13 @@ export const PERSON = 0.8;
 /** Ground a foot covers in one step (tiles) at stride `amp`: legs of 0.76 swinging ±0.55·amp rad. */
 export const stepLength = (amp: number): number => Math.max(0.3, 2 * 0.76 * PERSON * Math.sin(0.55 * Math.min(1.5, amp)));
 
-export type Pose3 = { look: Look; fx: number; fy: number; moving: boolean; act: string; t: number; phase: number; sit: boolean; umbrella?: boolean; talk?: boolean; lie?: boolean; amp?: number; winter?: boolean; ph?: number };
+export type Pose3 = { look: Look; fx: number; fy: number; moving: boolean; act: string; t: number; phase: number; sit: boolean; umbrella?: boolean; talk?: boolean; lie?: boolean; amp?: number; winter?: boolean; ph?: number; settle?: number };
 
 export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void {
+  // sitting down and getting up take a moment: `settle` runs 0 (standing) to 1 (seated); past the
+  // half-way mark the figure is drawn seated, before it the knees bend under a lowering hip
+  const settle = p.settle ?? (p.sit ? 1 : 0);
+  if (settle > 0.5 !== p.sit) p = { ...p, sit: settle > 0.5 };
   const L = p.look,
     skin = C(SKIN[L.skin]),
     hair = C(HAIR[L.hair]),
@@ -50,7 +54,7 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   const face = Math.atan2(p.fy, p.fx),
     twist = Math.sin(ph) * 0.09 * amp + Math.sin(p.t / 2300 + p.phase * 11) * 0.05 * (1 - amp);
   g.place(x, y, h, face + twist, PERSON);
-  const hip = p.sit ? 0.5 : 0.8 + bob,
+  const hip = p.sit ? 0.5 + (1 - settle) * 0.3 : 0.8 + bob - settle * 0.3,
     sh = hip + 0.5,
     head = sh + 0.21;
 
@@ -83,7 +87,7 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
         b = a - lift;
       let knee = swingKnee,
         ankle: V3 = [knee[0] + Math.sin(b) * 0.36, hy, Math.max(0.07, knee[2] - Math.cos(b) * 0.36)];
-      if (stance) {
+      if (stance || amp < 0.05) {
         // the planted foot stays on the ground: the knee gives instead (two-bone reach from the hip)
         const fx = 0.76 * xf,
           dz = hip - 0.07,
