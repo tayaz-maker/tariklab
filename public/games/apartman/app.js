@@ -2,6 +2,7 @@ import { apartmanForecast, PROPOSALS, RESIDENTS } from "../next-wave.js";
 import { apartmanOperatingCost } from "../next-wave/apartman-chains.js";
 import { HELP_SECTIONS } from "./help.js";
 import { memoryLabel, allianceLabel, systemLabel, managementLabel } from "./presentation.js";
+import { createTalkCache, factsFor, fallbackLine, requestLine } from "./ai-talk.js";
 import {
   bindFrontMenu,
   bindSavePanel,
@@ -21,6 +22,34 @@ const money = (n) => new Intl.NumberFormat("tr-TR").format(Math.round(n));
 let view = "menu";
 let siteScale = 2;
 let pane = "queue";
+const talks = createTalkCache();
+const contentLang = () => {
+  const lang = window.tlabI18n?.getLang?.();
+  return lang === "en" || lang === "pl" ? lang : "tr";
+};
+
+function residentTalk(state, resident) {
+  const said = talks.get(state.week, resident.id);
+  const button = `<button type="button" class="talk-button" data-talk="${h(resident.id)}" ${said ? "disabled" : ""}>${said?.status === "loading" ? t("Dinleniyor…", "Listening…") : t("Konuş", "Talk")}</button>`;
+  const line = said?.status === "done" ? `<p class="talk-line" data-source="${h(said.source)}">“${h(said.line)}”</p>` : "";
+  return `${button}${line}`;
+}
+
+async function talkTo(session, residentId, issueTitle) {
+  const state = session.state;
+  const resident = state?.residents.find((item) => item.id === residentId);
+  if (!resident || talks.get(state.week, resident.id)) return;
+  const week = state.week;
+  const lang = contentLang();
+  const issue = issueTitle || "";
+  const memory = resident.memories?.length ? memoryLabel(resident.memories.at(-1), loc, t) : "";
+  const fallback = fallbackLine(resident, { lang, week, issue });
+  talks.set(week, resident.id, { status: "loading" });
+  draw(session);
+  const result = await requestLine(factsFor(state, resident, { lang, issue, memory }), fallback);
+  talks.set(week, resident.id, { status: "done", line: result.line, source: result.source });
+  if (session.state && session.state.week === week && !session.state.runSummary) draw(session);
+}
 
 function slotSummary(state) {
   return t(
@@ -150,7 +179,7 @@ function draw(session) {
       }</div>
         ${open.length > visible.length ? `<p class="muted">${open.length - visible.length} ${t("mesele defterde bekliyor; masa yalnız üçünü gösterir.", "issues stay in the ledger; the desk shows only three.")}</p>` : ""}
         ${focus ? `<div class="desk-actions"><button type="button" data-prepare="${h(focus.id)}" ${(state.flags.prepared || []).includes(focus.id) || (state.flags.prepared || []).length >= 2 ? "disabled" : ""}>${t("Dosyayı hazırla", "Prepare file")} · ${(state.flags.prepared || []).length}/2</button><span class="muted">${t("Toplantı gündemi", "Meeting agenda")}: ${h(displayLabel(focus.title))}</span></div>` : ""}</section>
-      <aside class="card notice-board" data-pane="people"><p class="eyebrow">${t("GÜVEN VE BORÇ", "TRUST AND DEBT")}</p><p class="muted">${t("İttifak", "Alliances")}: ${h((state.politics?.alliances || []).map((id) => allianceLabel(id, t)).join(", ") || "—")} · ${t("Muhalefet", "Opposition")}: ${state.politics?.opposition?.length || 0}</p><div class="resident-list">${(residents.length ? residents : state.residents.slice(0, 5)).map((resident) => `<div class="resident"><strong>${h(resident.name)}</strong> · ${t("güven", "trust")} ${resident.trust}<br>${h(displayLabel(resident.personality))} · ${h(displayLabel(resident.interest))}${resident.pays === false ? ` · ${t("aidat gecikmiş", "dues late")}` : ""}${resident.memories?.length ? `<br>${t("Hatırlıyor", "Remembers")}: ${h(memoryLabel(resident.memories.at(-1), loc, t))}` : ""}</div>`).join("")}</div></aside></section>
+      <aside class="card notice-board" data-pane="people"><p class="eyebrow">${t("GÜVEN VE BORÇ", "TRUST AND DEBT")}</p><p class="muted">${t("İttifak", "Alliances")}: ${h((state.politics?.alliances || []).map((id) => allianceLabel(id, t)).join(", ") || "—")} · ${t("Muhalefet", "Opposition")}: ${state.politics?.opposition?.length || 0}</p><div class="resident-list">${(residents.length ? residents : state.residents.slice(0, 5)).map((resident) => `<div class="resident"><strong>${h(resident.name)}</strong> · ${t("güven", "trust")} ${resident.trust}<br>${h(displayLabel(resident.personality))} · ${h(displayLabel(resident.interest))}${resident.pays === false ? ` · ${t("aidat gecikmiş", "dues late")}` : ""}${resident.memories?.length ? `<br>${t("Hatırlıyor", "Remembers")}: ${h(memoryLabel(resident.memories.at(-1), loc, t))}` : ""}${residentTalk(state, resident)}</div>`).join("")}</div></aside></section>
     ${state.lastMeeting ? `<section class="card vote-result"><strong>${t("Son oylama", "Last vote")}: ${state.lastMeeting.yes}-${state.lastMeeting.no}</strong> · ${state.lastMeeting.accepted ? t("Kabul", "Passed") : t("Ret", "Rejected")} · ${h(loc(PROPOSALS.find((p) => p.id === state.lastMeeting.proposal)?.label || state.lastMeeting.proposal))}</section>` : ""}
     ${
       state.activeEvent
@@ -206,6 +235,9 @@ function draw(session) {
   );
   root.querySelectorAll("[data-event-choice]").forEach((button) =>
     button.addEventListener("click", () => session.act(`event-choice:${button.dataset.eventChoice}`)),
+  );
+  root.querySelectorAll("[data-talk]").forEach((button) =>
+    button.addEventListener("click", () => talkTo(session, button.dataset.talk, focus ? displayLabel(focus.title) : "")),
   );
   root.querySelector("#advance").addEventListener("click", () => session.act("advance"));
   root
