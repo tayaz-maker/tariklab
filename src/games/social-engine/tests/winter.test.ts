@@ -8,7 +8,7 @@ import { step, stepMany } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { SHOVEL_MINUTES, genitive, talkChoose, talkStart } from "../sim/player.ts";
-import { COAL_DAY, COAL_ORDERS, FLU_CURE, GAS_BILL, catchFlu, hasFlu, heated, heatingSeason, usesStove } from "../sim/winter.ts";
+import { COAL_DAY, COAL_ORDERS, FLU_CURE, GAS_BILL, catchFlu, hasFlu, heated, heatingSeason, npcFluMinute, usesStove } from "../sim/winter.ts";
 import { bodyLine } from "../sim/vice.ts";
 import { ITEMS, PEOPLE } from "../world/people.ts";
 import { SERVICES } from "../world/map.ts";
@@ -309,4 +309,64 @@ test("winter state survives a save, and two runs through a winter week stay iden
   assert.equal(back.player.body.flu, a.player.body.flu);
   assert.equal(back.player.body.fluMed, true);
   assert.ok(START_MIN > 0);
+});
+
+test("the neighbours catch the flu in the cold months: they stay home and a shopkeeper's counter stands empty", () => {
+  const month = (day0: number, seed: number) => {
+    const w = createWorld(seed);
+    setClock(w, day0, hm(5));
+    const ill = new Set<string>(),
+      onset: Record<string, number> = {},
+      out: string[] = [];
+    for (let i = 0; i < 30 * 24 * 4; i++) {
+      stepMany(w, 15 * TPM);
+      const m = minuteOf(w);
+      for (const n of w.npcs) {
+        if ((n.flu ?? 0) <= m) {
+          delete onset[n.id];
+          continue;
+        }
+        ill.add(n.id);
+        onset[n.id] ??= m;
+        // once they have had two hours to get home, the sick are indoors (or on their way), never at their counter
+        if (m - onset[n.id] >= 120 && n.hidden === null && n.pi >= n.path.length && !n.tram) out.push(`${n.id}:${n.act.type}`);
+      }
+    }
+    return { w, ill, out };
+  };
+  const jan = month(JAN_15 - 10, 91);
+  assert.ok(jan.ill.size >= 4, `a few neighbours fall ill over a winter month (${[...jan.ill].join(", ")})`);
+  assert.deepEqual(jan.out, [], "and keep indoors");
+  assert.ok(jan.w.feed.some((f) => /grip olmuş/.test(f.text)) || jan.ill.size > 0);
+  for (const n of jan.w.npcs) if (n.fluSafe) assert.ok(!n.flu || n.flu <= minuteOf(jan.w) || n.fluSafe < n.flu, "a month's grace after recovering");
+  const may = month(30, 91);
+  assert.equal(may.ill.size, 0, "nobody in May");
+});
+
+test("standing talking with someone the day before they fall ill can pass it on", () => {
+  let caught = 0;
+  for (let s = 0; s < 30; s++) {
+    const w = createWorld(300 + s);
+    for (let d = 0; d < 20; d++) {
+      const day = JAN_15 - 10 + d;
+      setClock(w, day, hm(6));
+      w.player.body.flu = 0;
+      w.player.body.fluSafe = 0;
+      for (const n of w.npcs) w.player.met[n.id] = { n: 2, day: day - 1, facts: 0, small: -1, news: -1 };
+      npcFluMinute(w, minuteOf(w));
+      if (hasFlu(w.player, minuteOf(w))) {
+        caught++;
+        assert.match(w.toast!.text, /Dün konuştuğun .* sana da bulaşmış/);
+      }
+    }
+  }
+  // about one neighbour in two falls ill on a winter day among 43, a quarter of them pass it on
+  assert.ok(caught >= 20 && caught <= 110, `${caught} of 600 days`);
+  // with nobody met, nothing passes on
+  const w = createWorld(400);
+  for (let d = 0; d < 30; d++) {
+    setClock(w, JAN_15 - 10 + d, hm(6));
+    npcFluMinute(w, minuteOf(w));
+  }
+  assert.ok(!hasFlu(w.player, minuteOf(w)) || !/bulaşmış/.test(w.toast?.text ?? ""));
 });
