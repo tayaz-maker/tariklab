@@ -8,8 +8,8 @@ import { SEA_H } from "./city.ts";
 import { Geo, MAT, colour, type V3 } from "./geo.ts";
 
 const C = (s: string): V3 => colour(s) ?? [1, 0, 1];
-const T = (g: Geo, a: V3, b: V3, ra: number, rb: number, col: V3): void => g.tube(a, b, ra, rb, col, 6);
-const B = (g: Geo, x: number, y: number, h: number, rx: number, rh: number, col: V3, _s = 0, _r = 0): void => g.orb(x, y, h, rx, rx, rh, col, 8, 5);
+const T = (g: Geo, a: V3, b: V3, ra: number, rb: number, col: V3): void => g.tube(a, b, ra, rb, col, 10);
+const B = (g: Geo, x: number, y: number, h: number, rx: number, rh: number, col: V3, _s = 0, _r = 0): void => g.orb(x, y, h, rx, rx, rh, col, 12, 7);
 /** Person units are metres; this many tiles to the metre. */
 export const PERSON = 0.8;
 /** Ground a foot covers in one step (tiles) at stride `amp`: legs of 0.76 swinging ±0.55·amp rad. */
@@ -189,8 +189,8 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   }
 
   // ---- head --------------------------------------------------------------------------------
-  // heads are a little larger than life: a face has to read from across the square
-  const HS = 1.5;
+  // heads are only a touch larger than life: enough for a face to read across the square
+  const HS = 1.22;
   g.place(x, y, h + sh * PERSON * (1 - HS), Math.atan2(p.fy, p.fx) + (p.talk && !p.moving ? Math.sin(p.t / 900 + p.phase * 5) * 0.18 : 0), PERSON * HS);
   g.lathe(0, 0, [[sh, 0.052], [sh + 0.1, 0.046]], skin, 8);
   // a head with a jaw, a nose and ears, so a face reads at any distance
@@ -198,10 +198,14 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   g.orb(0.03, 0, head - 0.062, 0.078, 0.074, 0.062, skin, 10, 6);
   g.orb(0.108, 0, head - 0.012, 0.022, 0.018, 0.03, C(shade(SKIN[L.skin], -0.06)), 6, 4);
   for (const s of [-1, 1]) g.orb(-0.005, s * 0.098, head, 0.022, 0.012, 0.03, C(shade(SKIN[L.skin], -0.05)), 6, 4);
-  g.box(0.085, -0.03, head - 0.068, 0.1, 0.03, head - 0.058, C(shade(SKIN[L.skin], -0.32)));
-  for (const s of [-1, 1]) g.box(0.092, s * 0.045 - 0.02, head + 0.04, 0.106, s * 0.045 + 0.02, head + 0.05, C(shade(HAIR[L.hair], -0.1)));
+  // lips, brows, and eyes with a white and a dark iris, all rounded into the face
+  g.orb(0.1, 0, head - 0.064, 0.012, 0.032, 0.008, C(shade(SKIN[L.skin], -0.28)), 8, 4);
+  for (const s of [-1, 1]) g.orb(0.096, s * 0.045, head + 0.046, 0.01, 0.024, 0.0065, C(shade(HAIR[L.hair], -0.1)), 8, 4);
   const dark = C("#231d1c");
-  for (const s of [-1, 1]) g.box(0.097, s * 0.045 - 0.011, head + 0.01, 0.112, s * 0.045 + 0.011, head + 0.036, dark);
+  for (const s of [-1, 1]) {
+    g.orb(0.094, s * 0.043, head + 0.018, 0.011, 0.018, 0.012, C("#efe9e1"), 8, 5);
+    g.orb(0.103, s * 0.043, head + 0.018, 0.006, 0.0095, 0.0105, dark, 8, 5);
+  }
   if (L.extra & 2) B(g, 0.035, 0, head - 0.07, 0.082, 0.07, hair, 7, 4);
   if (L.extra & 1) g.box(0.1, -0.04, head - 0.045, 0.118, 0.04, head - 0.028, hair);
   if (L.extra & 4) for (const s of [-1, 1]) g.box(0.105, s * 0.045 - 0.026, head + 0.004, 0.118, s * 0.045 + 0.026, head + 0.042, C("#1a1a1e"));
