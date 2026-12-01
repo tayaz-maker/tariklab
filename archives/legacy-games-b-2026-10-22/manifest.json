@@ -7734,7 +7734,7 @@
     },
     {
       "path": "public/games/tc-sim/index.html",
-      "sha256": "6a5ee79059c1d642fcb0a9692169b383800aeb366424160c978d0eccb0e9e58d"
+      "sha256": "6e1df6932775dcefab0b82a28419376cabbe4fc4f0626a1cd9328d6ff0f29488"
     },
     {
       "path": "public/games/tc-sim/js/adult-life-events.js",
@@ -7742,7 +7742,7 @@
     },
     {
       "path": "public/games/tc-sim/js/app.js",
-      "sha256": "e5acf7f5fcfd19dc91390c595da795953d24802bd6f130d4df30aa19db9da170"
+      "sha256": "f923f5fda6aab6e832d854d355a73deee277012e58b67102d402a14e7204a178"
     },
     {
       "path": "public/games/tc-sim/js/askerlik.js",
