@@ -28,13 +28,17 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
     shoe = C("#2a2625"),
     wd = [0.42, 0.47, 0.55][L.build],
     skirt = (L.extra & 512) !== 0;
-  g.mat = MAT.plain;
+  // clothes take the light softly; skin lets a little through (see the shader's cloth and skin)
+  g.mat = MAT.cloth;
   if (p.lie) {
     g.place(x, y, h, -Math.PI / 4, PERSON);
     g.box(-0.55, -0.32, 0.0, 0.9, 0.32, 0.2, C("#4f9ca5"), 0.86);
+    g.mat = MAT.skin;
     B(g, -0.78, 0, 0.2, 0.12, 0.12, skin, 8, 5);
+    g.mat = MAT.cloth;
     B(g, -0.83, 0, 0.23, 0.115, 0.1, hair, 7, 4);
     g.place(0, 0, 0);
+    g.mat = MAT.plain;
     return;
   }
   // the stride's phase: given from the distance actually walked when known, so feet stay planted
@@ -176,7 +180,9 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
     T(g, shoulder, elbow, 0.074, 0.064, sleeve);
     T(g, elbow, hand, 0.06, 0.05, L.extra & 1024 && !p.winter ? skin : sleeve);
     if (!(L.extra & 1024)) T(g, [elbow[0] + (hand[0] - elbow[0]) * 0.82, elbow[1] + (hand[1] - elbow[1]) * 0.82, elbow[2] + (hand[2] - elbow[2]) * 0.82], hand, 0.054, 0.054, C(shade(topHex, -0.2)));
+    g.mat = MAT.skin;
     B(g, hand[0], hand[1], hand[2] - 0.025, 0.06, 0.066, skin, 5, 3);
+    g.mat = MAT.cloth;
   }
   if (habit === 1) g.box(0.262, (wd / 2 + 0.035) * 0.35 - 0.022, sh - 0.13, 0.275, (wd / 2 + 0.035) * 0.35 + 0.022, sh - 0.05, C("#1c1d22"));
   if (p.act === "carry") g.box(0.24, -0.17, sh - 0.42, 0.5, 0.17, sh - 0.2, C("#b98a55"));
@@ -192,7 +198,8 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   // heads are only a touch larger than life: enough for a face to read across the square
   const HS = 1.22;
   g.place(x, y, h + sh * PERSON * (1 - HS), Math.atan2(p.fy, p.fx) + (p.talk && !p.moving ? Math.sin(p.t / 900 + p.phase * 5) * 0.18 : 0), PERSON * HS);
-  g.lathe(0, 0, [[sh, 0.052], [sh + 0.1, 0.046]], skin, 8);
+  g.mat = MAT.skin;
+  g.lathe(0, 0, [[sh, 0.052], [sh + 0.1, 0.046]], skin, 10);
   // a head with a jaw, a nose and ears, so a face reads at any distance
   g.orb(0.006, 0, head + 0.012, 0.106, 0.098, 0.122, skin, 12, 8);
   g.orb(0.03, 0, head - 0.062, 0.078, 0.074, 0.062, skin, 10, 6);
@@ -200,6 +207,7 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   for (const s of [-1, 1]) g.orb(-0.005, s * 0.098, head, 0.022, 0.012, 0.03, C(shade(SKIN[L.skin], -0.05)), 6, 4);
   // lips, brows, and eyes with a white and a dark iris, all rounded into the face
   g.orb(0.1, 0, head - 0.064, 0.012, 0.032, 0.008, C(shade(SKIN[L.skin], -0.28)), 8, 4);
+  g.mat = MAT.cloth;
   for (const s of [-1, 1]) g.orb(0.096, s * 0.045, head + 0.046, 0.01, 0.024, 0.0065, C(shade(HAIR[L.hair], -0.1)), 8, 4);
   const dark = C("#231d1c");
   for (const s of [-1, 1]) {
@@ -238,6 +246,7 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
     g.lathe(0.1, 0.1, [[head + 0.32, 0.64], [head + 0.42, 0.42], [head + 0.5, 0.02]], uc, 12);
   }
   g.place(0, 0, 0);
+  g.mat = MAT.plain;
 }
 
 export function cat(g: Geo, x: number, y: number, h: number, coat: number, fx: number, fy: number, act: string, moving: boolean, t: number): void {
