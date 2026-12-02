@@ -132,7 +132,8 @@ function tree(g: Geo, x: number, y: number, v: number): void {
   const spans: [number, number][] = [];
   for (const c of clumps) {
     const first = g.n;
-    g.orb(c.at[0], c.at[1], c.at[2], c.r, c.r * (0.92 + hash(v, c.i, 11) * 0.16), c.r * 0.78, tone(c.at[2], c.i), 16, 10);
+    // (the great clump at the heart of the crown is drawn finely; the lesser ones need less)
+    g.orb(c.at[0], c.at[1], c.at[2], c.r, c.r * (0.92 + hash(v, c.i, 11) * 0.16), c.r * 0.78, tone(c.at[2], c.i), c.r > 0.7 * k ? 16 : 12, c.r > 0.7 * k ? 10 : 8);
     spans.push([first, g.n]);
   }
   // where two clumps meet neither sees much sky: the creases between them are in shade, and it is
@@ -164,7 +165,7 @@ function tree(g: Geo, x: number, y: number, v: number): void {
       el = (hash(v, i, 32) - 0.25) * 1.5,
       R = (0.8 + hash(v, i, 33) * 0.22) * k,
       r = (0.11 + hash(v, i, 34) * 0.09) * k;
-    g.orb(cx + Math.cos(a) * Math.cos(el) * R * 1.05, y + Math.sin(a) * Math.cos(el) * R * 1.05, 2.42 * k + Math.sin(el) * R * 0.86, r, r, r * 0.9, tone(2.42 * k + Math.sin(el) * R * 0.86, i + 60), 9, 6);
+    g.orb(cx + Math.cos(a) * Math.cos(el) * R * 1.05, y + Math.sin(a) * Math.cos(el) * R * 1.05, 2.42 * k + Math.sin(el) * R * 0.86, r, r, r * 0.9, tone(2.42 * k + Math.sin(el) * R * 0.86, i + 60), 8, 5);
   }
   // one mass, lit from one side, darker in its depths
   g.volume(leaf0, cx, y, 2.35 * k, 1.12 * k, 1.0 * k, 0.5, 0.36);
