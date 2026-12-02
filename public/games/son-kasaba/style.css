@@ -598,3 +598,18 @@ button.is-stretching small { color: var(--danger); }
 .goal-ok span{color:#2f6b3f;font-weight:700}
 .goal-miss span{color:var(--danger);font-weight:700}
 .control-warn{color:var(--danger);font-weight:700}
+
+/* Villager voice: "Dinle" (AI line with written fallback). Flavour only. */
+.npc-listen {
+  margin-top: 8px;
+}
+.npc-listen__button {
+  display: block;
+  padding: 4px 10px;
+  font-size: 0.85em;
+}
+.npc-ai-line {
+  margin: 6px 0 0;
+  font-style: italic;
+  line-height: 1.5;
+}

@@ -10,9 +10,39 @@ import {
 } from "../next-wave/shared/runtime.js";
 import { compactNavigation } from "../shared/compact-navigation.js";
 import { createTown, normalizeTown, applyTownAction, population, TOWN_STAGES } from "./sim.js";
-import { IDENTITIES } from "./data.js";
+import { IDENTITIES, NPCS } from "./data.js";
 import { NAV, townPanel, history, help, tr, number, capacityCells } from "./presentation.js";
+import { createLineCache, requestLine } from "../shared/ai-line.js";
+import { factsFor, fallbackLine } from "./ai-voice.js";
 const root = document.body;
+const voices = createLineCache();
+const contentLang = () => {
+  const lang = window.tlabI18n?.getLang?.();
+  return lang === "en" || lang === "pl" ? lang : "tr";
+};
+function listenBlock(s, id) {
+  const said = voices.get(s.month, id);
+  const label = said?.status === "loading" ? t("Dinleniyor…", "Listening…") : t("Dinle", "Listen");
+  const line = said?.status === "done" ? `<p class="npc-ai-line" data-source="${h(said.source)}">“${h(said.line)}”</p>` : "";
+  return `<div class="npc-listen"><button type="button" class="npc-listen__button" data-listen="${h(id)}" ${said ? "disabled" : ""}>${label}</button>${line}</div>`;
+}
+async function listenTo(session, id) {
+  const s = session.state;
+  const def = NPCS.find((d) => d.id === id);
+  const npc = s?.npcs.find((n) => n.id === id);
+  if (!s || !def || !npc || voices.get(s.month, id)) return;
+  const month = s.month;
+  const lang = contentLang();
+  const stage = TOWN_STAGES.find((x) => x.id === s.progression?.stage);
+  const memory = npc.memory?.length ? tr(npc.memory.at(-1).text) : "";
+  const fallback = fallbackLine(def, npc, { lang, month });
+  voices.set(month, id, { status: "loading" });
+  draw(session);
+  const facts = factsFor(s, def, npc, { lang, stage: stage ? tr(stage.label) : "", memory, population: population(s) });
+  const result = await requestLine(facts, fallback);
+  voices.set(month, id, { status: "done", line: result.line, source: result.source });
+  if (session.state && session.state.month === month) draw(session);
+}
 let view = "menu",
   draft = { name: "Çınarlı", context: "balanced" },
   lastState = null;
@@ -54,6 +84,13 @@ function draw(session) {
   const month = s.month;
   const stage = TOWN_STAGES.find((x) => x.id === s.progression.stage);
   root.innerHTML = `<main class="game-root town-root"><header class="topbar town-command"><a class="town-command__back" href="/" aria-label="${t("Oyunlar", "Games")}">←<span> ${t("Oyunlar", "Games")}</span></a><div class="town-command__identity"><h1>${h(s.name)}</h1><span>${t("AY", "MONTH")} ${s.month}/24</span></div><dl class="town-command__metrics"><div class="is-budget"><dt>${t("Bütçe", "Budget")}</dt><dd>${number(s.budget)} TL</dd></div><div class="is-people"><dt>${t("Nüfus", "Population")}</dt><dd>${number(population(s))}</dd></div><div class="is-debt"><dt>${t("Borç", "Debt")}</dt><dd>${number(s.debt)} TL</dd></div><div class="is-capacity"><dt>${t("Kapasite", "Capacity")}</dt><dd>${s.capacityUsed || 0}/${s.capacityMax || 10}${capacityCells(s)}</dd></div></dl><div class="topbar__tools">${savePanel(session)}<button id="town-menu">${t("Menü", "Menu")}</button><button id="town-advance" ${s.ended ? "disabled" : ""}>${s.ended ? t("TAMAMLANDI", "COMPLETE") : t("AYI KAPAT", "CLOSE MONTH")}</button></div></header><header class="town-masthead"><p class="eyebrow">${t("KÖY DEFTERİ", "VILLAGE LEDGER")} · ${h(tr(stage.label))}</p><p class="town-masthead__identity">${h(tr(IDENTITIES[s.identity]))}</p></header><div class="town-layout"><nav class="town-nav" aria-label="${t("Köy bölümleri", "Village sections")}">${NAV.map((n) => `<button type="button" data-screen="${n[0]}" class="${s.ui.screen === n[0] ? "is-active" : ""}">${t(n[1], n[2])}</button>`).join("")}</nav><section class="town-content"><p class="notice" role="status">${h(session.notice)}</p><div id="town-panel">${townPanel(s)}</div>${help()}</section><aside class="town-feed"><details open><summary>${t("SONUÇ AKIŞI", "CONSEQUENCE FEED")}</summary>${history(s)}</details></aside></div><footer>© 2026 TarikLab · Tarık Halil Ayaz</footer></main>`;
+  if (s.ui.screen === "people")
+    root.querySelectorAll('#town-panel [data-command^="talk:"]').forEach((talk) => {
+      const id = talk.dataset.command.slice(5);
+      if (!NPCS.some((d) => d.id === id)) return;
+      talk.insertAdjacentHTML("afterend", listenBlock(s, id));
+    });
+  root.querySelectorAll("[data-listen]").forEach((b) => b.addEventListener("click", () => listenTo(session, b.dataset.listen)));
   root
     .querySelectorAll("[data-screen]")
     .forEach((b) => b.addEventListener("click", () => session.setUI("screen", b.dataset.screen)));
