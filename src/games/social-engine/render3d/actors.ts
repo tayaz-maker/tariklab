@@ -402,10 +402,13 @@ export function ferry(g: Geo, bx: number, by: number, t: number, moving: boolean
   rail([[10.9, 2.95], [11.5, 2.95], [12.2, 2.6], [12.4, 1.5], [12.2, 0.4], [11.5, 0.05], [10.9, 0.05]], 0.72, 1.08, 0.45);
   // saloon deck with a row of windows, lit from within at night
   const win = (x0: number, y0: number, x1: number, y1: number, h0: number, h1: number) => {
-    g.mat = MAT.glow;
-    g.glow = 1.5;
+    // glass that holds the sky and the water by day, and the saloon's light after dusk
+    g.mat = MAT.gloss;
+    g.glow = 1;
+    g.on = night > 0.1 ? 0.7 : 0;
     g.box(x0, y0, h0, x1, y1, h1, night > 0.1 ? glass : dim);
     g.glow = 0;
+    g.on = 0;
     g.mat = MAT.plain;
   };
   const cabin = (x0: number, x1: number, y0: number, y1: number, h0: number, h1: number, step: number, col: V3) => {
@@ -576,12 +579,16 @@ export function trawler(g: Geo, x: number, y: number, dir: number, t: number, ni
   for (let i = 1; i < pts.length - 1; i++) g.tri([pts[0][0], pts[0][1], 0.3], [pts[i + 1][0], pts[i + 1][1], 0.3], [pts[i][0], pts[i][1], 0.3], wood);
   g.box(-0.1, -0.3, 0.3, 0.75, 0.3, 0.95, white);
   g.box(-0.16, -0.34, 0.95, 0.81, 0.34, 1.0, red);
+  // the wheelhouse windows: sea and sky in them by day, a lamp behind them by night
+  g.mat = MAT.gloss;
+  g.glow = 1;
+  g.on = night > 0.3 ? 0.7 : 0;
+  const pane = night > 0.3 ? C("#f0b662") : C("#27384d");
+  g.box(0.752, -0.24, 0.6, 0.756, 0.24, 0.86, pane);
+  g.box(0.0, 0.302, 0.6, 0.6, 0.306, 0.86, pane);
+  g.box(0.0, -0.306, 0.6, 0.6, -0.302, 0.86, pane);
   g.mat = MAT.glow;
   g.glow = 1.4;
-  g.on = 0;
-  g.box(0.752, -0.24, 0.6, 0.756, 0.24, 0.86, C("#ffd89a"));
-  g.box(0.0, 0.302, 0.6, 0.6, 0.306, 0.86, C("#ffd89a"));
-  g.box(0.0, -0.306, 0.6, 0.6, -0.302, 0.86, C("#ffd89a"));
   g.on = 1;
   g.orb(-0.25, 0, 1.92, 0.035, 0.035, 0.035, night > 0.3 ? C("#fff2c0") : C("#d8d8d0"), 5, 3);
   g.on = 0;
