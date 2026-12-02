@@ -7274,7 +7274,7 @@
     },
     {
       "path": "public/games/apartman/help.js",
-      "sha256": "b95cad400ea150d3e18a034e1265521b975fcb8c8cab290e6e29f9aa5a5143e5"
+      "sha256": "f879b6c35467bc0f0d61b6b71626c6a288f4ac5515991b2fee826350e4b4a90f"
     },
     {
       "path": "public/games/apartman/index.html",
@@ -7542,7 +7542,7 @@
     },
     {
       "path": "public/games/next-wave/apartman-chains.js",
-      "sha256": "aa4607c49771a0eee543e9f9f3e99f0ee16ad467d61b0b83841c4ce0e362b38a"
+      "sha256": "2d5c820f924bc1fa45e15f3ef633b468111efea48f01abfe6347aaf5ee6c4354"
     },
     {
       "path": "public/games/next-wave/apartman-data.js",

@@ -861,10 +861,10 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue }) {
       g.lineWidth = 3;
       g.strokeRect(5, 5, w - 10, h - 10);
       g.fillStyle = "#efe2b4";
-      g.font = "700 34px Georgia, 'Times New Roman', serif";
+      g.font = "700 30px Georgia, 'Times New Roman', serif";
       g.textAlign = "center";
       g.textBaseline = "middle";
-      g.fillText("YUNUS  SİTESİ", w / 2, h / 2 + 2);
+      g.fillText("DARAMCIK  APARTMANI", w / 2, h / 2 + 2);
     });
     const skyTex = (top, mid, low) =>
       tex(4, 256, (g, w, h) => {
