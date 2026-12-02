@@ -280,7 +280,7 @@ void main(){
     // round clumps break up at their edges into single leaves, so the crown has no bubble outlines
     vec3 fnl = normalize(cross(dFdx(vPos), dFdy(vPos)));
     float edgeOn = abs(dot(fnl, uCamDir));
-    if (lfade > 0.25 && edgeOn < 0.5 && lid < (0.5 - edgeOn)*2.4*lfade) discard;
+    if (lfade > 0.25 && edgeOn < 0.5 && lid < min(0.82, (0.5 - edgeOn)*2.1)*lfade) discard;
     // clusters of leaves stand proud of the clump, so its light and shade break up as foliage does
     vec3 bump = vec3(vnoise(lp.xz*6.3 + lp.y*5.1), vnoise(lp.zy*6.3 - lp.x*5.1 + 3.0), vnoise(lp.xy*6.3 + lp.z*5.1 + 7.0)) - 0.5;
     vec3 ln = n + bump*0.95 + 0.38*lfade*vec3(cos(ta), 0.35, sin(ta))*(lid*0.6 + 0.4) + 0.12*vec3(lf - 0.5, 0.0, lh - 0.5);
