@@ -85,7 +85,10 @@ const IKINCI_KISI_DEGIL = new Set(["altın", "aydın", "bütün", "satın", "kad
  */
 export function ucuncuKisi(metin) {
   return String(metin ?? "")
-    .replace(/(?<![\p{L}])([\p{Ll}]{2,}[dt][ıiuü])n(?![\p{L}'’])/gu, (tam, govde) => (IKINCI_KISI_DEGIL.has(tam) || tam.endsWith("ddin") ? tam : govde))
+    // Yüklem cümlenin sonundadır: noktalama, cümle sonu ya da bağlaç (ve, ama, ne) gelmeden önceki sözcük çevrilir.
+    // Böylece tamlayan durumundaki adlar ("ganimetin peşine", "devletin baki olsun") bozulmaz.
+    .replace(/(?<![\p{L}])([\p{Ll}]{2,}[dt][ıiuü])n(?=\s*(?:[.,;:!?)]|$)|\s+(?:ve|ama|fakat|ne)\s)/gu, (tam, govde) => (IKINCI_KISI_DEGIL.has(tam) || tam.endsWith("ddin") ? tam : govde))
+    .replace(/(?<![\p{L}])kendin(?=\s)/gu, "kendi")
     .replace(/(?<![\p{L}])([\p{Ll}]+(?:acak|ecek))s[ıi]n(?![\p{L}])/gu, "$1")
     .replace(/(?<![\p{L}])(seni|sana|senin|senden)(?![\p{L}])/gu, (z) => ({ seni: "onu", sana: "ona", senin: "onun", senden: "ondan" })[z]);
 }

@@ -232,7 +232,10 @@ export function surguneGit(durum, veri, p, kovalayan, zorla = false) {
   return true;
 }
 
-/** Yapay zekâ bir kardeşini ele geçirince ne yapar? Kişilik, kin ve takvim belirler. */
+/** Güçlü bir üçüncü kardeş varken esirin öldürülme olasılığındaki indirim; `oran`: üçüncünün gücü galibin gücünün kaç katıysa "güçlü" sayılır. */
+export const ESIR_KOZU = { oran: 1, indirim: 0.4 };
+
+/** Yapay zekâ bir kardeşini ele geçirince ne yapar? Kişilik, kin, takvim ve güç dengesi belirler. */
 export function yzEsirKarari(durum, veri, galip, esir) {
   const kisilik = veri.sehzade[galip].kisilik;
   const kin = durum.sehzadeler[galip].kin[esir] ?? 0;
@@ -240,6 +243,11 @@ export function yzEsirKarari(durum, veri, galip, esir) {
   let olasilik = kisilik.zalim * 0.6 + durum.tur / 60 + (kin > 20 ? 0.15 : 0);
   if (durum.tur >= 36) olasilik += 0.3;
   if (yasayanlar(durum).length <= 2) olasilik += 0.2;
+  // Elindeki kardeş bir kozdur: kendisinden güçlü bir üçüncü kardeş ayaktayken onu öldürmez, zindanda tutar ya da
+  // o kardeşin üstüne salar (tarihte Mehmed, Musa'yı yıllarca yanında tutup 1409'da Süleyman'ın üstüne saldı).
+  const guc = (q) => bolgeleri(durum, q).length + durum.sehzadeler[q].asker / 12;
+  const gucluUcuncu = yasayanlar(durum).some((q) => q !== galip && q !== esir && durum.sehzadeler[q].durum === "hukumdar" && guc(q) > guc(galip) * ESIR_KOZU.oran);
+  if (gucluUcuncu && durum.tur < 36) olasilik -= ESIR_KOZU.indirim;
   if (sans(durum, Math.min(0.98, olasilik))) return "oldur";
   return sans(durum, 0.7) ? "hapset" : "saliver";
 }

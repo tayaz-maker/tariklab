@@ -5,11 +5,11 @@
       "mod": "tarihi",
       "ekran": "1366x768",
       "sonuc": "olum",
-      "mevsim": 32,
-      "eylem": 62,
+      "mevsim": 29,
+      "eylem": 57,
       "dugme": 130,
       "pencere": {
-        "kart": 30,
+        "kart": 27,
         "esir": 0,
         "ahit": 4
       }
@@ -18,12 +18,12 @@
       "sehzade": "mehmed",
       "mod": "alternatif",
       "ekran": "390x844",
-      "sonuc": "fetret",
+      "sonuc": "olum",
       "mevsim": 44,
       "eylem": 64,
       "dugme": 104,
       "pencere": {
-        "kart": 38,
+        "kart": 41,
         "esir": 0,
         "ahit": 2
       }
@@ -47,41 +47,41 @@
       "mod": "alternatif",
       "ekran": "1366x768",
       "sonuc": "olum",
-      "mevsim": 6,
-      "eylem": 11,
+      "mevsim": 26,
+      "eylem": 35,
       "dugme": 103,
       "pencere": {
-        "kart": 8,
+        "kart": 28,
         "esir": 0,
-        "ahit": 2
+        "ahit": 4
       }
     }
   ],
   "tiklananTipler": {
-    "asker": 7,
-    "vergi": 8,
+    "asker": 8,
+    "vergi": 10,
     "intikal": 5,
     "tedbir": 2,
-    "siyaset": 31,
+    "siyaset": 34,
     "akin": 2,
-    "ata": 18,
+    "ata": 23,
     "elci": 10,
-    "ahit": 23,
-    "durus": 18,
+    "ahit": 28,
+    "durus": 23,
     "ilan": 2,
     "imar": 1,
-    "lutuf": 8,
+    "lutuf": 9,
     "iade": 5,
-    "tertip": 7,
+    "tertip": 8,
     "divan": 5,
-    "sefer": 11,
-    "tertipBirak": 3,
-    "taraftar": 3,
-    "siginma": 2
+    "sefer": 14,
+    "tertipBirak": 4,
+    "taraftar": 1,
+    "siginma": 3
   },
   "toplamPencere": {
-    "kart": 85,
+    "kart": 105,
     "esir": 0,
-    "ahit": 9
+    "ahit": 11
   }
 }

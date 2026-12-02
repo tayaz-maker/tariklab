@@ -32,9 +32,9 @@ export function olc({ sehzade, mod, adet, zorluk: z = "sehzade", tohum: t = "den
     if (d.sonuc.durum === "zafer") r.zaferMevsimi.push(d.sonuc.tur);
     if (d.sonuc.durum === "olum") {
       const o = s.olum ?? {};
-      const yil = 1402 + Math.ceil((d.sonuc.tur + 1) / 4);
+      const yil = 1402 + Math.ceil((Math.min(d.sonuc.tur, veri.sabit.turSayisi - 1) + 1) / 4);
       r.olumYili[yil] = (r.olumYili[yil] ?? 0) + 1;
-      r.katil[o.kim ?? "bilinmiyor"] = (r.katil[o.kim ?? "bilinmiyor"] ?? 0) + 1;
+      r.katil[o.fail ?? "bilinmiyor"] = (r.katil[o.fail ?? "bilinmiyor"] ?? 0) + 1;
       r.olumSebebi[o.sebep ?? "bilinmiyor"] = (r.olumSebebi[o.sebep ?? "bilinmiyor"] ?? 0) + 1;
       if (r.sonIl.at(-1) === 0) r.topraksizOlum += 1;
     }

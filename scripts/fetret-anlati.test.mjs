@@ -321,6 +321,7 @@ test("hazır vakayiname üslubu: şehzade üçüncü kişiyle anlatılır, özel
   assert.equal(M.ucuncuKisi("Şeyh Bedreddin'i çağırdın, bütün altını satın aldın; hatun da geldi."), "Şeyh Bedreddin'i çağırdı, bütün altını satın aldı; hatun da geldi.");
   assert.equal(M.ucuncuKisi("Timur, beylere seni tanımamalarını bildirdi; sana elçi yollamadı."), "Timur, beylere onu tanımamalarını bildirdi; ona elçi yollamadı.");
   assert.equal(M.ucuncuKisi("Borcu ödeyeceksin dedin."), "Borcu ödeyecek dedi.");
+  assert.equal(M.ucuncuKisi("Ganimetin beşte birini ayırdın ve devletin hakkını verdin ama kendin yürüdün."), "Ganimetin beşte birini ayırdı ve devletin hakkını verdi ama kendi yürüdü.");
   let bolum = 0;
   for (const sehzade of veri.sehzadeSirasi) {
     for (const mod of M.MODLAR) {
@@ -335,7 +336,7 @@ test("hazır vakayiname üslubu: şehzade üçüncü kişiyle anlatılır, özel
         const kucukAd = b.metin.match(/(?:Andan sonra|Ol vakit|Bu arada|Çok geçmeden|Derken|Ol esnada|Beri yanda|Gel gelelim|ki|yazar;|nakleder:) (timur|bayezid|izmir|bursa|edirne|emir|çelebi|şeyh|musa|isa|mehmed|süleyman|kütahya|akşehir|sivas|bizans|eflak|yıldırım)[\p{L}'’]*/u);
         assert.equal(kucukAd, null, `${sehzade}/${mod} ${b.yil}: küçük harfli özel ad: ${kucukAd?.[0]}`);
         // Oyuncunun kart kararları ikinci kişide kalmamalı ("oyaladın", "gönderdin").
-        const sen = b.metin.match(/(?<![\p{L}])[\p{Ll}]{3,}(?:[dt][ıiuü]n)(?![\p{L}'’])/gu)?.filter((w) => !["altın", "aydın", "bütün", "satın", "kadın", "hatun", "üstün", "odun", "metin", "çetin", "ahdin"].includes(w) && !w.endsWith("ddin"));
+        const sen = b.metin.match(/(?<![\p{L}])[\p{Ll}]{3,}(?:[dt][ıiuü]n)(?=\s*(?:[.,;:!?)]|$))/gu)?.filter((w) => !["altın", "aydın", "bütün", "satın", "kadın", "hatun", "üstün", "odun", "metin", "çetin", "ahdin"].includes(w) && !w.endsWith("ddin"));
         assert.deepEqual(sen ?? [], [], `${sehzade}/${mod} ${b.yil}: ikinci kişi kalmış`);
         // Art arda aynı sözle başlayan iki cümle olmamalı ("Ol yıl ... Ol vakit ...").
         assert.doesNotMatch(b.metin, /Ol yıl [^.]*\. Ol vakit/);

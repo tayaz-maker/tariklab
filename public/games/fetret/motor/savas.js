@@ -18,7 +18,33 @@ export const SAVAS = {
   maglupKayip: 0.32,
   cozulmeEsigi: 10, // birlik puanı farkı bunu aşarsa asker saf değiştirmeye başlar
   cozulmeEnCok: 0.3,
+  // Hâkimiyet: geç oyunda illerin çoğunu tutan kardeşin sancağı ağır basar; asker "devletin sahibi belli oldu" der.
+  // `hakimiyetBaslangic` mevsiminden sonra, il payı farkı (0-1) mevsim başına `hakimiyetArtis` ile çarpılıp birlik farkına eklenir.
+  hakimiyetBaslangic: 24,
+  hakimiyetArtis: 5,
+  gecOyunEnCok: 0.3,
 };
+
+/**
+ * Geç oyunda bozulan ordunun başındaki şehzadenin yakalanma payı: kaçacak dost kapı azalır, kovalayan ısrarcı olur.
+ * `yurtSonTur`dan sonra 0,1 ile başlar, son mevsime doğru `SAVAS.gecOyunEnCok`a çıkar.
+ */
+function gecOyunPayi(durum, veri) {
+  const { yurtSonTur, turSayisi } = veri.sabit;
+  if (durum.tur <= yurtSonTur) return 0;
+  return 0.1 + (SAVAS.gecOyunEnCok - 0.1) * Math.min(1, (durum.tur - yurtSonTur) / (turSayisi - 4 - yurtSonTur));
+}
+
+/** İki kardeşin tuttuğu iller arasında a'nın payı ile b'nin payı arasındaki fark (-1 ... 1). */
+function ilPayiFarki(durum, a, b) {
+  let na = 0;
+  let nb = 0;
+  for (const il of Object.values(durum.bolgeler)) {
+    if (il.sahip === a) na += 1;
+    else if (il.sahip === b) nb += 1;
+  }
+  return na + nb ? (na - nb) / (na + nb) : 0;
+}
 
 /**
  * Birlik puanı: bir şehzadenin askerini bir arada tutan itibar. Hanedan, gazi ve halk meşruiyetinin ortalaması;
@@ -34,7 +60,8 @@ export function birlikPuani(durum, p) {
  * (Tarihte 1411'de Süleyman'ın, 1413'te Musa'nın ordusu böyle çözüldü.) Zar yoktur: fark neyse o olur.
  */
 export function cozulme(durum, a, b) {
-  const fark = birlikPuani(durum, a) - birlikPuani(durum, b);
+  const hakimiyet = Math.max(0, durum.tur - SAVAS.hakimiyetBaslangic) * SAVAS.hakimiyetArtis * ilPayiFarki(durum, a, b);
+  const fark = birlikPuani(durum, a) - birlikPuani(durum, b) + hakimiyet;
   if (Math.abs(fark) <= SAVAS.cozulmeEsigi) return null;
   const oran = Math.min(SAVAS.cozulmeEnCok, (Math.abs(fark) - SAVAS.cozulmeEsigi) / 100);
   const kimden = fark > 0 ? b : a;
@@ -574,7 +601,7 @@ function yardimSavasi(durum, veri, p, bolgeId, tur, sonuc) {
     });
     const k = durum.sehzadeler[kusatan];
     const yer = cekilmeYeri(durum, veri, kusatan, bolgeId);
-    const gecOyun = durum.tur > veri.sabit.yurtSonTur ? 0.1 : 0;
+    const gecOyun = gecOyunPayi(durum, veri);
     if (yer && sans(durum, sinirla(0.06 + 0.25 * (r.oran - 1) + gecOyun, 0.05, 0.6))) {
       // Kuşatma hattı yarılınca çekilen ordu kovalanır; şehzade yakalanabilir.
       sonuc.esir = kusatan;
@@ -611,7 +638,7 @@ function kardesSeferi(durum, veri, p, q, bolgeId, sonuc) {
   if (ahitBul(durum, p, q)) ahdiCigne(durum, veri, p, q);
   sonuc.ihanetler = meydanIhaneti(durum, veri, p, q, bolgeId);
   sonuc.savunan = q;
-  const gecOyun = durum.tur > veri.sabit.yurtSonTur ? 0.1 : 0;
+  const gecOyun = gecOyunPayi(durum, veri);
 
   if (d.konum !== bolgeId && karsilar(durum, veri, q, p, bolgeId)) {
     const nereden = d.konum;

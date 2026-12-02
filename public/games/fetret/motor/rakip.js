@@ -40,6 +40,10 @@ export const KAN_DAVASI = 80;
 /** Kinle kurulan iki tertip arasında geçmesi gereken mevsim. */
 export const KIN_TERTIP_ARASI = 12;
 const KIN_ESIK_TABANI = 1.05;
+/** Geç oyunda rakibin ordusunun bulunduğu ile verilen öncelik: `baslangic` mevsiminden sonra mevsim başına `taban`; iki kardeş kalınca `ikiKisi`. */
+/** Oyuncu yerine oynayan botun ihtiyatı (denge ölçümü için): güç payı `zayif`ın altındayken güçlüyü hedef almaz; kendisinin `oran` katı güçlü kardeşe `esik` kadar daha yüksek üstünlükle yürür. */
+export const BOT_IHTIYAT = { zayif: 0.22, oran: 1.3, esik: 0.3 };
+export const ORDU_AVI = { baslangic: 24, taban: 1.5, ikiKisi: 10 };
 const BOZGUN_HAFIZASI = 6;
 
 function hedefDegeri(durum, veri, p, bolgeId, ayar) {
@@ -54,9 +58,12 @@ function hedefDegeri(durum, veri, p, bolgeId, ayar) {
     const kin = Math.max(0, s.kin[rakip] ?? 0);
     deger += 4 + kin / 2 + (kin >= KIN_ESIGI ? 8 : 0);
     // Güçlüye karşı birleşme: ağır basan kardeş öncelikli hedef, zayıfı ezmek ikinci iş.
-    deger += (gucPayi(durum, veri, rakip) - 0.3) * 40;
+    // Oyuncu yerine oynayan bot zayıfken devle boğuşmaz: güçlüyü hedef almak güçlülerin işidir.
+    if (!(ayar.oyuncuBotu && gucPayi(durum, veri, p) < BOT_IHTIYAT.zayif)) deger += (gucPayi(durum, veri, rakip) - 0.3) * 40;
     const ahit = ahitBul(durum, p, rakip);
     if (ahit?.tur === "ittifak") deger -= 40;
+    // Son hesaplaşma: yıllar geçtikçe il kapmak yetmez, kardeşin ordusu aranır (1410-1413'ün meydanları gibi).
+    if (durum.sehzadeler[rakip].konum === bolgeId) deger += ORDU_AVI.taban * Math.max(0, durum.tur - ORDU_AVI.baslangic) + (yasayanlar(durum).length === 2 ? ORDU_AVI.ikiKisi : 0);
   } else if (b.sahip && veri.aktor[b.sahip]) {
     deger -= k.saldirganlik > 0.8 ? 0 : 8;
     if (ittifakli(durum, p, b.sahip)) deger -= 60;
@@ -85,7 +92,11 @@ function seferEsigi(durum, veri, p, bolgeId, tahmin, ayar) {
   // Sürgün bir avuç adamla sefere çıkmaz; kin bağladığı kardeşe karşı daha azıyla da dener.
   if (s.durum === "surgun" && s.asker < (kin >= KIN_ESIGI ? 11 : 16)) esik += 5;
   if (Number.isInteger(s.sonSefer) && durum.tur - s.sonSefer < 2 && tahmin.tip === "meydan") esik += 0.2;
-  if (ayar.oyuncuBotu) esik -= 0.08; // oyuncu yerine oynayan bot kazanmak için oynar: biraz daha atak
+  if (ayar.oyuncuBotu) {
+    esik -= 0.08; // oyuncu yerine oynayan bot kazanmak için oynar: biraz daha atak
+    // ...ama aklı başında bir oyuncu gibi: kendisinden belirgin güçlü kardeşe ancak açık bir üstünlükle yürür.
+    if (rakip && gucPayi(durum, veri, rakip) > gucPayi(durum, veri, p) * BOT_IHTIYAT.oran) esik += BOT_IHTIYAT.esik;
+  }
   else esik += veri.zorluk[durum.zorluk].rakipEsik;
   if (rakip && ahitBul(durum, p, rakip)) esik = durum.tur >= 36 ? Math.max(esik, 2) : 99;
   if (durum.bayraklar.kirsehir && rakip && durum.sehzadeler.suleyman.hayatta && [p, rakip].sort().join("-") === "mehmed-musa") esik += 1;
@@ -209,6 +220,11 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   }
   if (enIyi && enIyi.puan > 20) return enIyi.eylem;
 
+  // Akın mevsimi: gazi huylu (ya da gazilerin gönlünü yitirmiş) şehzade, evi tehdit altında değilse her bahar akın salar.
+  const akinlar = eylemler.filter((e) => e.tip === "akin" && !ittifakli(durum, p, e.hedef));
+  const akinci = akinlar.length > 0 && (k.saldirganlik > 0.6 || s.mesruiyet.gazi < 30) && !s.siyasetler.includes("ahde_vefa");
+  if (akinci && durum.tur % 4 === 2 && !tehditler.length) return akinlar[0];
+
   // Yürüyüş: tehlikedeki ile, tehdit altındaki merkeze ya da cepheye.
   const adaylar = intikalHedefleri(durum, veri, p);
   if (adaylar.length && hukumdar) {
@@ -255,10 +271,8 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
     }
   }
   if (enIyi) return enIyi.eylem;
-
   // Yapacak başka iş yoksa akın.
-  const akinlar = eylemler.filter((e) => e.tip === "akin" && !ittifakli(durum, p, e.hedef));
-  if (akinlar.length && (k.saldirganlik > 0.6 || s.mesruiyet.gazi < 30) && !s.siyasetler.includes("ahde_vefa")) return akinlar[0];
+  if (akinci) return akinlar[0];
   return null;
 }
 
