@@ -52,7 +52,24 @@ export type SonKoyFacts = {
   debt: number;
 };
 
-export type NpcFacts = ApartmanFacts | SonKoyFacts;
+export type RaconFacts = {
+  game: "racon";
+  lang: Lang;
+  name: string;
+  role: string;
+  morale: number;
+  fatigue: number;
+  form: number;
+  status: "hazir" | "yorgun" | "yarali" | "hapis" | "izinli" | "asker";
+  sulking: boolean;
+  tie: string;
+  grievances: string;
+  week: number;
+  fear: number;
+  respect: number;
+};
+
+export type NpcFacts = ApartmanFacts | SonKoyFacts | RaconFacts;
 
 export type LineResult =
   | { ok: true; line: string; source: "ai" }
@@ -68,7 +85,8 @@ export type AiEnv = {
 
 export type Provider = { kind: "anthropic" | "xai"; key: string; model: string };
 
-const GAMES = new Set(["apartman", "son-koy"]);
+const GAMES = new Set(["apartman", "son-koy", "racon"]);
+const RACON_STATUS = new Set(["hazir", "yorgun", "yarali", "hapis", "izinli", "asker"]);
 const LANGS = new Set(["tr", "en", "pl"]);
 export const MAX_LINE_CHARS = 280;
 const TIMEOUT_MS = 9000;
@@ -109,6 +127,31 @@ export function parseFacts(input: unknown): NpcFacts | null {
   if (!name) return null;
   const trust = clampInt(raw.trust, 0, 100);
   if (trust === null) return null;
+  if (raw.game === "racon") {
+    const fatigue = clampInt(raw.fatigue, 0, 100);
+    const form = clampInt(raw.form, 0, 100);
+    const week = clampInt(raw.week, 1, 10000);
+    const fear = clampInt(raw.fear, 0, 1000);
+    const respect = clampInt(raw.respect, 0, 1000);
+    if ([fatigue, form, week, fear, respect].some((v) => v === null)) return null;
+    if (typeof raw.status !== "string" || !RACON_STATUS.has(raw.status)) return null;
+    return {
+      game: "racon",
+      lang,
+      name,
+      role: cleanText(raw.role, 30),
+      morale: trust,
+      fatigue: fatigue as number,
+      form: form as number,
+      status: raw.status as RaconFacts["status"],
+      sulking: raw.sulking === true,
+      tie: cleanText(raw.tie, 60),
+      grievances: cleanText(raw.grievances, 200),
+      week: week as number,
+      fear: fear as number,
+      respect: respect as number,
+    };
+  }
   if (raw.game === "son-koy") {
     const loyalty = clampInt(raw.loyalty, 0, 100);
     const month = clampInt(raw.month, 1, 240);
@@ -221,9 +264,40 @@ function sonKoyPrompt(facts: SonKoyFacts): { system: string; user: string } {
   return { system, user: lines.filter(Boolean).join("\n") };
 }
 
+const RACON_SCENE: Record<RaconFacts["status"], string> = {
+  hazir: "The crew member is ready for work and speaks to the boss at the coffeehouse.",
+  yorgun: "The crew member is worn out and speaks to the boss at the coffeehouse.",
+  yarali: "The crew member is wounded and recovering at home; the boss has come to see him.",
+  hapis: "The crew member is in prison; the boss is visiting him across the visitors' table.",
+  izinli: "The crew member is on leave and calls the boss on the phone.",
+  asker: "The crew member is away on military service and writes or calls the boss briefly.",
+};
+
+function raconPrompt(facts: RaconFacts): { system: string; user: string } {
+  const system = [
+    `You write one spoken line for a crew member in "Racon Manager", a game about running a small neighbourhood crew in an Istanbul district.`,
+    `The player is the crew boss ("abi"). ${RACON_SCENE[facts.status]}`,
+    `Street talk is fine. Never describe how to commit a crime, never give real-world instructions, no graphic violence.`,
+    ...sharedRules(facts.lang),
+  ].join("\n");
+  const lines = [
+    `Crew member: ${facts.name}${facts.role ? `, ${facts.role}` : ""}`,
+    `Morale (gönül) toward the boss: ${facts.morale}/100${facts.morale <= 40 ? " (unhappy, may walk)" : facts.morale >= 75 ? " (loyal)" : ""}`,
+    facts.sulking ? `He is sulking (küs) with the boss.` : "",
+    facts.grievances ? `What has been bothering him: ${facts.grievances}` : "",
+    `Fatigue: ${facts.fatigue}/100. Form: ${facts.form}/100.`,
+    facts.tie ? `His tie in the neighbourhood: ${facts.tie}` : "",
+    `The crew's standing: fear ${facts.fear}, respect ${facts.respect}. Week ${facts.week}.`,
+    `Write the line now.`,
+  ];
+  return { system, user: lines.filter(Boolean).join("\n") };
+}
+
 /** Builds the system and user prompt for one line. Pure; no I/O. */
 export function buildPrompt(facts: NpcFacts): { system: string; user: string } {
-  return facts.game === "son-koy" ? sonKoyPrompt(facts) : apartmanPrompt(facts);
+  if (facts.game === "son-koy") return sonKoyPrompt(facts);
+  if (facts.game === "racon") return raconPrompt(facts);
+  return apartmanPrompt(facts);
 }
 
 /** Turns raw model text into one safe display line, or "" if unusable. */
