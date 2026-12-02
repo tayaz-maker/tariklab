@@ -15,12 +15,16 @@ import { dengeDestegi, ekonomiIsle } from "./ekonomi.js";
 import { eylemUygulaIc, kalanEp, orduTavani } from "./eylemler.js";
 import { botKarar, yzDivanEylemi, yzOrduHamlesi, yzSerbestEylemler } from "./rakip.js";
 import { inHali } from "./dil.js";
+import { sozleriDenetle } from "./soz.js";
 
 /**
  * Dünya olayları: şehzadelerin elinde olmayan, takvime bağlı dönüm noktaları.
  * Tarihî modda tarih_verisi.json'daki mevsimde gerçekleşir; alternatif modda birkaç mevsim
  * kayabilir ya da hiç olmayabilir. Hangi mevsime kondukları oyun başında (tohumla) belirlenir.
  */
+/** Kardeşin ahit teklifini geri çevirince onda biriken kin. */
+export const AHIT_RET_KINI = 5;
+
 export const DUNYA_OLAYLARI = [
   "gelibolu_antlasmasi", "bayezid_olumu", "timur_ayrilir", "mircea_silistre", "timur_olumu", "candarli_ali_olumu", "kirsehir_ittifaki", "musa_rumeliye_gecer",
 ];
@@ -500,7 +504,7 @@ function surgunler(durum, veri) {
     }
     if (!yeni || durum.aktorler[yeni].sadakat[p] <= sad) continue;
     const eski = s.saray;
-    sarayaYerles(durum, p, yeni);
+    sarayaYerles(durum, p, yeni, true, false);
     s.asker = Math.max(2, Math.round(s.asker * 0.8));
     gunlugeYaz(durum, { tip: "siginma", kim: p, hedef: yeni, veri: { kovuldu: true, eski }, metin: `${veri.aktor[eski].ad} misafirine kapıyı gösterdi; ${veri.sehzade[p].ad} ${veri.aktor[yeni].ad} yanına sığındı.` });
   }
@@ -559,7 +563,7 @@ export function kararUygulaIc(durum, veri, secim) {
       durum.olaySonucu.kirsehir_ittifaki = { tur: durum.tur, oldu: true };
     } else ahitKur(durum, veri, b.kimden, p, b.tur);
   } else {
-    kinEkle(durum, b.kimden, p, 5);
+    kinEkle(durum, b.kimden, p, AHIT_RET_KINI);
     if (b.olay === "kirsehir_ittifaki") durum.olaySonucu.kirsehir_ittifaki = { tur: durum.tur, oldu: false };
     gunlugeYaz(durum, {
       tip: "ahit_ret",
@@ -652,6 +656,7 @@ export function turSonu(durum, veri, ayar = {}) {
   illeriIsle(durum, veri);
   iddiacilar(durum, veri);
   mesruiyetAkisi(durum, veri);
+  sozleriDenetle(durum, veri);
   sadakatGuncelle(durum, veri);
   topraksizlar(durum, veri);
   surgunler(durum, veri);

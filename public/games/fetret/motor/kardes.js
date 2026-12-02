@@ -1,6 +1,6 @@
 import { sans } from "./rng.js";
 import { tarihtenTura } from "./takvim.js";
-import { bolgeleri, gunlugeYaz, kinEkle, makamBecerisi, mesruiyetEkle, sarayaYerles, taraftarlar, yasayanlar } from "./durum.js";
+import { bolgeleri, gunlugeYaz, kinEkle, makamBecerisi, mesruiyetEkle, sarayaYerles, taraftarlar, yasayanlar, kinTabanli } from "./durum.js";
 import { lutufEkle, makamdanDusur } from "./sadakat.js";
 import { iHali, inHali } from "./dil.js";
 
@@ -10,6 +10,17 @@ const TARIHI_OLAY = { isa: "isa_olumu", suleyman: "suleyman_olumu", musa: "camur
 
 /** Kardeş kanının meşruiyet bedeli. Fetva yalnız halk ve ulema tepkisini yarılar; hanedan bedeli tam ödenir. */
 export const KAN_BEDELI = { hanedan: -14, halk: -9, ulema: -7 };
+/** Merhametin ve kanın öbür sayıları: arayüz bunları buradan okur, kendisi yazmaz. */
+export const MERHAMET = {
+  hapset: { hanedan: 4, ulema: 3, halk: 3 },
+  saliver: { hanedan: 6, halk: 5, ulema: 2 },
+  saliverKini: 40,
+  kacisKini: 50,
+  ganimetAsker: 0.35,
+  ganimetAkce: 0.5,
+  kardesKini: 10,
+  fetvaCarpani: 0.5,
+};
 export const FETVA_ESIGI = 65;
 
 /** Bir ölüm tarihteki akışa uyuyor mu? Uyuyorsa "tarihte_olan", yoksa "alternatif". */
@@ -113,10 +124,10 @@ export function kardesKani(durum, veri, katil, kurban, yontem) {
   const k = durum.sehzadeler[katil];
   const v = durum.sehzadeler[kurban];
   const fetva = k.mesruiyet.ulema >= fetvaEsigi(durum, veri, katil);
-  const carpan = fetva ? 0.5 : 1;
+  const carpan = fetva ? MERHAMET.fetvaCarpani : 1;
   const idam = yontem === "idam";
-  const ganimetAsker = idam ? Math.round(v.asker * 0.35) : 0;
-  const ganimetAkce = idam ? Math.round(Math.max(0, v.akce) * 0.5) : 0;
+  const ganimetAsker = idam ? Math.round(v.asker * MERHAMET.ganimetAsker) : 0;
+  const ganimetAkce = idam ? Math.round(Math.max(0, v.akce) * MERHAMET.ganimetAkce) : 0;
   const etiket = olumIsle(durum, veri, kurban, { sebep: yontem, fail: katil, mirasci: idam ? katil : null });
   k.kan += 1;
   k.asker += ganimetAsker;
@@ -124,7 +135,7 @@ export function kardesKani(durum, veri, katil, kurban, yontem) {
   mesruiyetEkle(durum, katil, "hanedan", KAN_BEDELI.hanedan, "Kardeş kanı");
   mesruiyetEkle(durum, katil, "halk", KAN_BEDELI.halk * carpan, "Kardeş kanı");
   mesruiyetEkle(durum, katil, "ulema", KAN_BEDELI.ulema * carpan, "Kardeş kanı");
-  for (const p of yasayanlar(durum)) if (p !== katil) kinEkle(durum, p, katil, 10);
+  for (const p of yasayanlar(durum)) if (p !== katil) kinEkle(durum, p, katil, MERHAMET.kardesKini);
   const olay = veri.olay[TARIHI_OLAY[kurban]];
   gunlugeYaz(durum, {
     tip: "kardes_kani",
@@ -149,9 +160,7 @@ export function hapset(durum, veri, tutan, esir) {
   s.tutan = tutan;
   s.konum = null;
   s.saray = null;
-  mesruiyetEkle(durum, tutan, "hanedan", 4, "Kardeşini bağışladı");
-  mesruiyetEkle(durum, tutan, "ulema", 3, "Kardeşini bağışladı");
-  mesruiyetEkle(durum, tutan, "halk", 3, "Kardeşini bağışladı");
+  for (const [m, n] of Object.entries(MERHAMET.hapset)) mesruiyetEkle(durum, tutan, m, n, "Kardeşini bağışladı");
   gunlugeYaz(durum, {
     tip: "hapis",
     kim: tutan,
@@ -170,17 +179,10 @@ export function zindandanCik(durum, veri, esir, tutan, asker = 3) {
 }
 
 /** Tutsağın kaçışı: tutana kin bağlar, hesabı kapanmamıştır. */
-/** Kin, eski dostluğun eksiye çektiği yerden değil en az sıfırdan sayılarak artar. */
-function kinTabani(durum, kimde, kime, n) {
-  const s = durum.sehzadeler[kimde];
-  s.kin[kime] = Math.max(0, s.kin[kime] ?? 0);
-  kinEkle(durum, kimde, kime, n);
-}
-
 export function zindandanKac(durum, veri, p, tutan) {
   const saray = zindandanCik(durum, veri, p, tutan, 4);
   // Zindandan kaçan, eski ahdi ya da dostluğu saymaz: kin sıfırın altından değil, sıfırdan başlar.
-  kinTabani(durum, p, tutan, 50);
+  kinTabanli(durum, p, tutan, MERHAMET.kacisKini);
   gunlugeYaz(durum, {
     tip: "kacis",
     kim: p,
@@ -192,12 +194,10 @@ export function zindandanKac(durum, veri, p, tutan) {
 
 /** Salıvermek: en yüksek meşruiyet kazancı, en yüksek risk. Salınan kardeş bir saraya sığınır ve geri döner. */
 export function saliver(durum, veri, salan, esir) {
-  mesruiyetEkle(durum, salan, "hanedan", 6, "Kardeşini salıverdi");
-  mesruiyetEkle(durum, salan, "halk", 5, "Kardeşini salıverdi");
-  mesruiyetEkle(durum, salan, "ulema", 2, "Kardeşini salıverdi");
+  for (const [m, n] of Object.entries(MERHAMET.saliver)) mesruiyetEkle(durum, salan, m, n, "Kardeşini salıverdi");
   zindandanCik(durum, veri, esir, null);
   const s = durum.sehzadeler[esir];
-  kinTabani(durum, esir, salan, 40);
+  kinTabanli(durum, esir, salan, MERHAMET.saliverKini);
   gunlugeYaz(durum, {
     tip: "saliverme",
     kim: salan,
@@ -310,4 +310,28 @@ function sonucMetni(durum, veri) {
   if (durum.sonuc.alt === "zindan") return `1413 yazı geldi. Taht fiilen ${inHali(ad)}; ama zindanında yaşayan kardeşi var. Vakanüvisler buna zafer demedi: fetret bitmedi, ertelendi.`;
   if (durum.sonuc.alt === "iddiaci") return `1413 yazı geldi. ${ad} kardeşlerinin hepsinden uzun yaşadı; ama Mustafa Çelebi hâlâ bayrak açmış duruyor. Fetret sürüyor.`;
   return `1413 yazı geldi; taht hâlâ paylaşılmış. ${ad} hayatta ama fetret sürüyor.`;
+}
+
+/**
+ * Esir kararının öngörüsü (arayüz için): üç seçeneğin meşruiyet etkisi, ganimet ve tarih etiketi.
+ * Sayılar yukarıdaki kuralların kendisinden hesaplanır; arayüz hiçbirini yeniden yazmaz.
+ */
+export function esirOngorusu(durum, veri, tutan, esir) {
+  const k = durum.sehzadeler[tutan];
+  const v = durum.sehzadeler[esir];
+  const fetva = k.mesruiyet.ulema >= fetvaEsigi(durum, veri, tutan);
+  const carpan = fetva ? MERHAMET.fetvaCarpani : 1;
+  return {
+    fetva,
+    fetvaEsigi: fetvaEsigi(durum, veri, tutan),
+    oldur: {
+      mesruiyet: { hanedan: KAN_BEDELI.hanedan, halk: KAN_BEDELI.halk * carpan, ulema: KAN_BEDELI.ulema * carpan },
+      ganimetAsker: Math.round(v.asker * MERHAMET.ganimetAsker),
+      ganimetAkce: Math.round(Math.max(0, v.akce) * MERHAMET.ganimetAkce),
+      kardesKini: MERHAMET.kardesKini,
+      etiket: olumEtiketi(veri, esir, durum.tur, tutan),
+    },
+    hapset: { mesruiyet: { ...MERHAMET.hapset }, etiket: "alternatif" },
+    saliver: { mesruiyet: { ...MERHAMET.saliver }, kin: MERHAMET.saliverKini, etiket: "alternatif" },
+  };
 }

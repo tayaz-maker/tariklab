@@ -9,7 +9,7 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 | G-01 | Repo incelendi: mevcut oyunların yapısı, Cloudflare Workers dağıtımı, AI altyapısı | BITTI | Repo yapısı ve kuralları K-01, K-02, K-03, K-21'de; oyun `public/games/fetret/` altında, testler `scripts/fetret-*.test.mjs`. |
 | G-02 | Aynı yapı ve repo kuralları kullanılıyor (PR, test, Cloudflare yayın doğrulama) | DEVAM | Dal `fetret/faz-1-cekirdek-motor`; testler repo test komutuna giriyor. CI için `fetret-quality.yml` eklendi (K-63). PR Faz 2'de, katalog kaydı, birleştirme ve Cloudflare doğrulaması Faz 5'te (K-64). |
 | G-03 | Bu görev listesi yazıldı; promptun tüm maddeleri ayrı satır | BITTI | Bu dosya: 10 bölüm (0-9), 95 numaralı madde. |
-| G-04 | Belirsiz kararlar KARAR_GUNLUGU.md'ye tek satırla yazılıyor | DEVAM | KARAR_GUNLUGU.md: K-01 ... K-64. |
+| G-04 | Belirsiz kararlar KARAR_GUNLUGU.md'ye tek satırla yazılıyor | DEVAM | KARAR_GUNLUGU.md: K-01 ... K-75. |
 
 ## 1. Oyun tasarımı
 
@@ -36,7 +36,7 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
 | H-01 | Tüm kişi, tarih, olay verisi tarih_verisi.json içinde kaynak notuyla | BITTI | Test: "her tarih kaydının kaynağı, kaynak notu ve güven düzeyi var"; "veri denetimi temiz". Denetimin bulduğu veri dışı cümleler (Sinop, Gelibolu, Mustafa) veriye bağlandı (K-56). |
-| H-02 | Web aramasıyla doğrulama yapıldı | DEVAM | tarih_verisi.json: 81 kaynak, hepsi bağlantılı; dört bağımsız denetim 225 kartı kapsadı (K-36); Silistre (K-38) ve Timur'un Kütahya ordugâhı (K-56) için ayrıca arama. Faz 1 denetimi 21 temel kartın bağımsız denetimden geçmediğini buldu: ikinci denetim sürüyor. |
+| H-02 | Web aramasıyla doğrulama yapıldı | DEVAM | tarih_verisi.json: 81 kaynak, hepsi bağlantılı; dört bağımsız denetim 225 kartı kapsadı (K-36); Silistre (K-38) ve Timur'un Kütahya ordugâhı (K-56) için ayrıca arama. İkinci bağımsız denetim 21 temel kartı web kaynaklarıyla, 27 kartın Kastritsis sayfa atıfını kitabın metniyle karşılaştırdı; bulguları uygulandı (K-66). Üçüncü denetim bekleniyor. |
 | H-03 | Çelişen kaynaklarda "kaynaklar çelişiyor" etiketi; tek versiyon kesinmiş gibi yazılmıyor | DEVAM | Veri ve motor: test "çelişen kaynaklar tek versiyona indirilmemiş"; günlük kayıtları `celiski` taşır (terminalde "[kaynaklar çelişiyor]"). Ekran Faz 2. |
 | H-04 | Verilen bilgiler doğrulandı: Ankara 1402, Süleyman'ın ölümü 1411, Çamurlu 1413, Bedreddin kazasker, 1403 antlaşması, İsa'nın akıbeti | BITTI | Test: "görevde adı geçen olgular veride doğru ve kaynaklı duruyor". |
 | H-05 | Tarihî modda AI olgu değiştiremez; alternatif modda değişiklik etiketlenir | BEKLIYOR | |
@@ -45,7 +45,7 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
-| M-01 | Katman 1: deterministik motor (kurallar, sayılar, sadakat, savaş, sonuçlar düz kodla) | BITTI | 20 modül, `public/games/fetret/motor/`; 56 kural testi (`fetret-motor.test.mjs`). |
+| M-01 | Katman 1: deterministik motor (kurallar, sayılar, sadakat, savaş, sonuçlar düz kodla) | BITTI | 20 modül, `public/games/fetret/motor/`; 59 kural testi (`fetret-motor.test.mjs`) ve 8 anlatı testi (`fetret-anlati.test.mjs`). |
 | M-02 | Tohumlu rastgelelik | BITTI | Test: "determinizm: aynı tohum aynı oyunu..."; motorda `Math.random` ve saat yok (arama boş). |
 | M-03 | JSON oyun durumu | BITTI | Test: "kabul" (her mevsim JSON gidiş-dönüş değişmezi, K-48). |
 | M-04 | Kaydet / yükle | BITTI | Test: "kaydet / yükle: ...", "kayıt yuvaları: ..."; "kabul" testinde her mevsim kaydet-yükle. |
@@ -82,9 +82,9 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
-| F1-1 | Faz 1: AI'sız çekirdek motor + testler + kardeş kanı ve sadakat mekaniği | DEVAM | Motor ve testler tamam (73 test). Bağımsız denetim 13 bulgu verdi; 12'si düzeltildi ve testlendi (K-51 ... K-58), kart kaynak denetimi (bulgu 7 ve 13) ikinci denetimde. |
-| F1-2 | Faz 1 kabul: terminalde 44 turluk oyun baştan sona oynanıyor | DEVAM | Test "terminal oyunu: dört şehzadeyle bot baştan sona oynar...; elle oyun da ilerler". Bağımsız denetçi 8 bot oyununu ve bir elle oyunu kendisi oynadı: hepsi sonuçla bitti. İkinci denetim bekleniyor. |
-| F1-3 | Faz 1 kabul: testler geçiyor | DEVAM | `node --test 'scripts/fetret-*.test.mjs'` -> 73 geçti, 0 kaldı (denetçi ilk 67'yi üç kez çalıştırdı: kararsız test yok). Repo test komutu (CI) ve ikinci denetim bekleniyor. |
+| F1-1 | Faz 1: AI'sız çekirdek motor + testler + kardeş kanı ve sadakat mekaniği | DEVAM | Motor ve testler tamam (84 test). Bağımsız denetim 13 bulgu verdi; 12'si düzeltildi ve testlendi (K-51 ... K-58), İkinci denetim bir engel daha buldu (suikast sarmalı) ve kart düzeltmeleri istedi; hepsi uygulandı (K-65 ... K-67; 84 test). Kapanış denetimi bekleniyor. |
+| F1-2 | Faz 1 kabul: terminalde 44 turluk oyun baştan sona oynanıyor | DEVAM | Test "terminal oyunu: dört şehzadeyle bot baştan sona oynar...; elle oyun da ilerler". Bağımsız denetçi 8 bot oyununu ve bir elle oyunu kendisi oynadı: hepsi sonuçla bitti. Kapanış denetimi bekleniyor. |
+| F1-3 | Faz 1 kabul: testler geçiyor | DEVAM | `node --test 'scripts/fetret-*.test.mjs'` -> 84 geçti, 0 kaldı (iki denetçi ayrı ayrı çalıştırdı: kararsız test yok). Repo test komutu (CI) ve kapanış denetimi bekleniyor. |
 | F2-1 | Faz 2: harita, arayüz, olay kartları, tam oynanabilir akış | DEVAM | Giriş, yeni oyun (şehzade, kip, zorluk, tohum), oyun ekranı, olay kartı, esir ve ahit kararları, sefer öngörüsü, mevsim haberleri, sonuç ve "tarihte öyle olmamıştı" dökümü, kayıt yuvaları çalışıyor. Kanıt: `node scripts/fetret-browser.mjs`. Bağımsız denetim bekleniyor. |
 | F2-2 | Faz 2 kabul: tarayıcıda baştan sona oynanıyor | DEVAM | `node scripts/fetret-browser.mjs` -> "FETRET tarayıcı testi geçti: 4 oyun" (Süleyman 44 mevsim fetret; Mehmed, Musa, İsa ölümle bitti; konsol hatasız; kayıt birebir geri yüklendi). Rapor: `artifacts/fetret/tarayici-raporu.json`. Bağımsız denetim bekleniyor. |
 | F3-1 | Faz 3: AI anlatı katmanı (A, C) + yedek şablonlar | BEKLIYOR | |
@@ -108,7 +108,7 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 |---|---|---|---|
 | S-01 | Hiçbir adım atlanmadı, küçültülmedi; yapılamayan "BLOKE: sebep" diye yazıldı | DEVAM | Şu ana dek atlanan ya da BLOKE madde yok. |
 | S-02 | Her "devam"da önce bu liste ve karar günlüğü baştan okundu | DEVAM | 2 Aralık 08:16 ve 13:12 "devam"larında iki dosya baştan okundu; Faz 1 kapanışından önce yeniden okundu. |
-| S-03 | Faz sonu denetimi: işi görmemiş ayrı ajan listeyi ve kodu karşılaştırdı (her faz için) | DEVAM | Faz 1: bağımsız denetçi 81 komut çalıştırdı, 13 bulgu verdi (3'ü kapatmayı engelliyordu); hepsi ele alındı (K-51 ... K-58). Düzeltmeleri ve kart kaynaklarını sınayan ikinci denetim sürüyor. Faz 2-5 denetimleri sırada. |
+| S-03 | Faz sonu denetimi: işi görmemiş ayrı ajan listeyi ve kodu karşılaştırdı (her faz için) | DEVAM | Faz 1: bağımsız denetçi 81 komut çalıştırdı, 13 bulgu verdi (3'ü kapatmayı engelliyordu); hepsi ele alındı (K-51 ... K-58). İkinci denetim (97 komut) düzeltmeleri kendi deneyleriyle sınadı, yeni bir engel ve kart düzeltmeleri bildirdi; uygulandı (K-65 ... K-67). Faz 2: bağımsız denetçi oyunu kendisi oynadı (iki şehzade, masaüstü ve telefon), 3 engel ve 12 düzeltme bildirdi; uygulandı (K-68 ... K-73). İki faz için de kapanış denetimi bekleniyor. |
 | S-04 | Yer tutucu yok: TODO, FIXME, "ileride", sahte veri, boş fonksiyon araması temiz | DEVAM | Faz 1 kodunda denetçinin araması temiz: TODO, FIXME, XXX, HACK, lorem, placeholder, dummy, mock yok; boş işlev gövdesi yok; "ileride", "şimdilik", "sahte" eşleşmelerinin hepsi kart metni ya da test dublörü. Son teslimde bütün kod için yinelenecek. |
 | S-05 | Alt sınır: 4 oynanabilir şehzade | DEVAM | Motor ve terminalde dört şehzade oynanıyor (test "kabul", "terminal oyunu"). Tarayıcı Faz 2. |
 | S-06 | Alt sınır: 44 tur | BITTI | Test: "takvim: ... 44 mevsim"; "kabul" (oyun 44 mevsimi aşamaz, fetret sonucu 44. mevsimde). |

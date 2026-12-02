@@ -4,19 +4,29 @@
       "sehzade": "suleyman",
       "mod": "tarihi",
       "ekran": "1366x768",
-      "sonuc": "fetret",
-      "mevsim": 44,
-      "eylem": 69,
-      "dugme": 130
+      "sonuc": "olum",
+      "mevsim": 32,
+      "eylem": 62,
+      "dugme": 130,
+      "pencere": {
+        "kart": 30,
+        "esir": 0,
+        "ahit": 4
+      }
     },
     {
       "sehzade": "mehmed",
       "mod": "alternatif",
       "ekran": "390x844",
-      "sonuc": "olum",
-      "mevsim": 17,
-      "eylem": 25,
-      "dugme": 104
+      "sonuc": "fetret",
+      "mevsim": 44,
+      "eylem": 64,
+      "dugme": 104,
+      "pencere": {
+        "kart": 38,
+        "esir": 0,
+        "ahit": 2
+      }
     },
     {
       "sehzade": "musa",
@@ -25,37 +35,53 @@
       "sonuc": "olum",
       "mevsim": 9,
       "eylem": 12,
-      "dugme": 93
+      "dugme": 93,
+      "pencere": {
+        "kart": 9,
+        "esir": 0,
+        "ahit": 1
+      }
     },
     {
       "sehzade": "isa",
       "mod": "alternatif",
       "ekran": "1366x768",
       "sonuc": "olum",
-      "mevsim": 19,
-      "eylem": 36,
-      "dugme": 103
+      "mevsim": 6,
+      "eylem": 11,
+      "dugme": 103,
+      "pencere": {
+        "kart": 8,
+        "esir": 0,
+        "ahit": 2
+      }
     }
   ],
   "tiklananTipler": {
-    "asker": 4,
-    "vergi": 10,
-    "intikal": 10,
+    "asker": 7,
+    "vergi": 8,
+    "intikal": 5,
     "tedbir": 2,
-    "siyaset": 23,
-    "akin": 3,
-    "ata": 15,
-    "elci": 11,
-    "ahit": 19,
-    "durus": 13,
+    "siyaset": 31,
+    "akin": 2,
+    "ata": 18,
+    "elci": 10,
+    "ahit": 23,
+    "durus": 18,
     "ilan": 2,
-    "imar": 2,
-    "lutuf": 10,
-    "iade": 6,
-    "divan": 4,
-    "sefer": 12,
-    "tertip": 4,
-    "taraftar": 2,
-    "siginma": 4
+    "imar": 1,
+    "lutuf": 8,
+    "iade": 5,
+    "tertip": 7,
+    "divan": 5,
+    "sefer": 11,
+    "tertipBirak": 3,
+    "taraftar": 3,
+    "siginma": 2
+  },
+  "toplamPencere": {
+    "kart": 85,
+    "esir": 0,
+    "ahit": 9
   }
 }

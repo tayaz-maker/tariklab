@@ -424,6 +424,7 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
       if (sec.zar) {
         if (!(sec.zar.olasilik > 0 && sec.zar.olasilik < 1)) s.push(`${sad}: zar.olasilik 0-1 arası olmalı`);
         if (typeof sec.zar.metin !== "string" || sec.zar.metin.length < 5) s.push(`${sad}: zar.metin zorunlu`);
+        for (const alan of ["etiket", "yoksaEtiket"]) if (sec.zar[alan] !== undefined && !ETIKETLER.includes(sec.zar[alan])) s.push(`${sad}: zar.${alan} geçersiz`);
         etkiDenetle(`${sad} zar`, sec.zar.etki);
         etkiDenetle(`${sad} zar/yoksa`, sec.zar.yoksa);
       }

@@ -43,6 +43,11 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     olaySonucu: {},
     gunluk: [],
     istatistik: { muharebe: 0, kusatma: 0, saf: 0, tertip: 0, isyan: 0 },
+    // Oyuncunun verdiği sözler (soz.js) ve anlatı katmanının çağrı sayacı (anlati.js).
+    sozler: [],
+    sozSayaci: 0,
+    sozKaydi: { tutulan: 0, bozulan: 0 },
+    anlati: { toplam: 0, tur: 0, turSayisi: 0 },
     sonuc: null,
   };
   for (const id of veri.bolgeSirasi) {
@@ -76,6 +81,8 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
       zaferler: { toplam: 0 },
       ahitBozdu: false,
       sonSefer: null,
+      sonBozgun: null,
+      sonTertip: null,
       sonSiginma: null,
       sonVergi: null,
       ahitTeklif: {},
@@ -188,7 +195,8 @@ export function beyPayi(durum, veri, bolgeId) {
   return 0.5 + 0.5 * (k.sadakat[sahip] / 100);
 }
 
-function ilVerimi(durum, veri, bolgeId) {
+/** Bir ilin sahibine bıraktığı pay: bey payı, yıkım ve kuşatma düşülmüş (0-1). */
+export function ilVerimi(durum, veri, bolgeId) {
   const b = durum.bolgeler[bolgeId];
   let c = beyPayi(durum, veri, bolgeId) * (1 - 0.1 * b.yikim);
   if (durum.kusatmalar[bolgeId]) c *= 0.5;
@@ -200,6 +208,11 @@ export function hamGelir(durum, veri, p) {
   let t = 0;
   for (const b of bolgeleri(durum, p)) t += (veri.bolge[b].gelir + durum.bolgeler[b].eser.han) * ilVerimi(durum, veri, b);
   return t;
+}
+
+/** Tek bir ilin o anki vergi geliri (sahibi kim olursa olsun aynı kuralla). */
+export function ilGeliri(durum, veri, bolgeId) {
+  return (veri.bolge[bolgeId].gelir + durum.bolgeler[bolgeId].eser.han) * ilVerimi(durum, veri, bolgeId);
 }
 
 export function insanGucu(durum, veri, p) {
@@ -276,14 +289,24 @@ export function ahitBul(durum, a, b) {
  * Sürgündeki şehzadeyi bir saraya yerleştirir. Saray değişimi hep bu kapıdan geçer ki kalıcı izler kaçmasın:
  * Musa'nın Eflak'a çıkışı (tarihte Rumeli'ye dönüş yolu) bayrağa ve dünya olayı kaydına bir kez işlenir.
  */
-export function sarayaYerles(durum, p, saray, sayac = true) {
+export function sarayaYerles(durum, p, saray, sayac = true, gecis = sayac) {
   const s = durum.sehzadeler[p];
   s.saray = saray;
   if (sayac) s.sonSiginma = durum.tur;
-  if (p === "musa" && saray === "eflak" && !durum.bayraklar.musaGecti) {
+  if (p === "musa" && saray === "eflak") {
+    // Davranış bayrağı: Musa artık Tuna'nın ötesinde (rakip Musa'nın sefer yasağı kalkar).
     durum.bayraklar.musaGecti = true;
-    durum.olaySonucu.musa_rumeliye_gecer = { tur: durum.tur, oldu: true };
+    // "Musa Eflak üzerinden Rumeli'ye geçer" olayı ancak kendi isteğiyle geçişte yazılır (sığınma, kart, dünya olayı).
+    // Savaşta yenilip, zindandan çıkıp ya da ev sahibince kovulup Eflak'a düşmek (gecis = false) o olay değildir.
+    if (gecis && !durum.olaySonucu.musa_rumeliye_gecer?.oldu) durum.olaySonucu.musa_rumeliye_gecer = { tur: durum.tur, oldu: true };
   }
+}
+
+/** Kin, eski dostluğun eksiye çektiği yerden değil en az sıfırdan sayılarak artar (ihanet, zindan, salıverme). */
+export function kinTabanli(durum, kimde, kime, n) {
+  const s = durum.sehzadeler[kimde];
+  s.kin[kime] = Math.max(0, s.kin[kime] ?? 0);
+  kinEkle(durum, kimde, kime, n);
 }
 
 /**

@@ -81,14 +81,16 @@ export function kartSec(durum, veri, kartId, secimId) {
     etkiUygula(durum, veri, p, zarSonucu ? sec.zar.etki : sec.zar.yoksa, kart.baslik);
   }
   const ek = sec.zar ? (zarSonucu ? sec.zar.metin : (sec.zar.yoksaMetin ?? "")) : "";
+  // Zarın kolu seçimden farklı etiket taşıyabilir: tarihte yapılan bir seçimin tarihte görülmeyen sonucu "alternatif"tir.
+  const kolEtiketi = sec.zar ? (zarSonucu ? sec.zar.etiket : sec.zar.yoksaEtiket) : null;
   gunlugeYaz(durum, {
     tip: "kart",
     kim: p,
-    etiket: sec.etiket,
+    etiket: kolEtiketi ?? sec.etiket,
     kaynak: kart.kaynak,
     celiski: Boolean(kart.celiski),
     veri: { kart: kartId, secim: secimId, zar: zarSonucu },
-    metin: `${kart.baslik}: ${sec.metin}${ek ? " " + ek : ""}`,
+    metin: `${kart.baslik}${/[?!.]$/.test(kart.baslik) ? "" : ":"} ${sec.metin}${ek ? " " + ek : ""}`,
   });
   return { tamam: true, zar: zarSonucu };
 }

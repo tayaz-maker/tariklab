@@ -39,6 +39,20 @@ export function pencereKatmani(kok) {
       h("div", { class: "pencere-govde" }, govde),
       dugmeler.length ? h("footer", { class: "pencere-alt" }, dugmeler) : null,
     );
+    // Odak pencerenin içinde döner: Sekme tuşu son ögeden ilke, Shift+Sekme ilkten sona geçer.
+    kutu.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const liste = [...kutu.querySelectorAll('button:not([disabled]), a[href], input, select, textarea, summary, [tabindex="0"]')].filter((x) => x.offsetParent !== null);
+      if (!liste.length) return e.preventDefault();
+      const ilk = liste[0];
+      const sonuncu = liste.at(-1);
+      const disarida = !kutu.contains(document.activeElement);
+      const hedef = e.shiftKey ? (disarida || document.activeElement === ilk ? sonuncu : null) : disarida || document.activeElement === sonuncu ? ilk : null;
+      if (hedef) {
+        e.preventDefault();
+        hedef.focus();
+      }
+    });
     const perde = h("div", { class: "perde", onclick: (e) => e.target === perde && kapatilabilir && kapat() }, kutu);
     kok.append(perde);
     acik = { perde, onceki, kapatilabilir, kapaninca };
@@ -72,7 +86,7 @@ export function kartPenceresi(P, U, bekleyen, sec, sakla) {
       "div",
       { class: "zar" },
       h("div", { class: "zar-satir" }, h("b", {}, `${yuzde(zar.olasilik)} olasılıkla: `), zar.metin ?? "", " ", etkiRozetleri(veri, zar.etki)),
-      zar.yoksa || zar.yoksaMetin ? h("div", { class: "zar-satir" }, h("b", {}, `${yuzde(1 - zar.olasilik)} olasılıkla: `), zar.yoksaMetin ?? "", " ", etkiRozetleri(veri, zar.yoksa)) : null,
+      h("div", { class: "zar-satir" }, h("b", {}, `${yuzde(1 - zar.olasilik)} olasılıkla: `), zar.yoksaMetin || (etkiBos(zar.yoksa) ? "Bir şey olmaz." : ""), " ", etkiRozetleri(veri, zar.yoksa)),
     );
   };
   P.ac({
@@ -91,30 +105,38 @@ export function kartPenceresi(P, U, bekleyen, sec, sakla) {
             { class: "secenek", type: "button", "data-secenek": x.id, "data-odak": i === 0 ? "" : null, onclick: () => sec(x.id) },
             h("span", { class: "secenek-ust" }, h("span", { class: "secenek-metin" }, x.metin), tarihRozeti(x.etiket, false)),
             etkiRozetleri(veri, x.etki),
+            etkiBos(x.etki) && !x.zar ? h("span", { class: "rozetler" }, h("span", { class: "rozet rozet-notr" }, "Doğrudan etkisi yok")) : null,
             zarSatiri(x.zar),
           ),
         ),
       ),
       h("details", { class: "kaynak-notu" }, h("summary", {}, "Kaynak ve tarih notu"), h("p", {}, kart.kaynakNotu), kaynakListesi(veri, kart.kaynak)),
     ],
-    dugmeler: [h("button", { class: "dugme dugme-ikincil", type: "button", onclick: sakla }, simge("harita"), "Önce haritaya bak")],
+    dugmeler: [yardimDugmesi(U), h("button", { class: "dugme dugme-ikincil", type: "button", onclick: sakla }, simge("harita"), "Önce haritaya bak")],
   });
 }
 
-/** Ele geçen kardeş: öldür, hapset, salıver. Bedeller motorun sabitlerinden okunur. */
+const etkiBos = (etki) => !etki || Object.keys(etki).length === 0;
+
+/** Kapatılamayan karar pencerelerinde yardıma giden düğme (yardım kapanınca karar geri gelir). */
+function yardimDugmesi(U) {
+  return U.yardim ? h("button", { class: "dugme dugme-ikincil", type: "button", "data-is": "karar-yardim", onclick: () => U.yardim() }, simge("yardim"), "Nasıl oynanır") : null;
+}
+
+/** Ele geçen kardeş: öldür, hapset, salıver. Bedeller motorun öngörüsünden (esirOngorusu) okunur. */
 export function esirPenceresi(P, U, bekleyen, sec, sakla) {
   const { veri, M } = U;
   const d = U.durum();
   const p = d.oyuncu;
   const esir = bekleyen.esir;
   const ad = veri.sehzade[esir].ad;
-  const e = d.sehzadeler[esir];
-  const fetva = d.sehzadeler[p].mesruiyet.ulema >= M.fetvaEsigi(d, veri, p);
-  const kan = M.KAN_BEDELI;
-  const bedel = (n) => (fetva ? n / 2 : n);
+  const ong = M.esirOngorusu(d, veri, p, esir);
+  const fetva = ong.fetva;
   const tarih = veri.akis.at(-1);
-  const secenek = (id, baslik, aciklama, rozetler, sinif) =>
-    h("button", { class: `secenek ${sinif}`, type: "button", "data-secenek": id, onclick: () => sec(id) }, h("span", { class: "secenek-ust" }, h("span", { class: "secenek-metin" }, baslik)), h("span", { class: "secenek-aciklama" }, aciklama), h("span", { class: "rozetler" }, rozetler));
+  const secenek = (id, baslik, aciklama, rozetler, sinif, etiket) =>
+    h("button", { class: `secenek ${sinif}`, type: "button", "data-secenek": id, onclick: () => sec(id) }, h("span", { class: "secenek-ust" }, h("span", { class: "secenek-metin" }, baslik), tarihRozeti(etiket, false)), h("span", { class: "secenek-aciklama" }, aciklama), h("span", { class: "rozetler" }, rozetler));
+  const mes = (kayit, ton) => Object.entries(kayit).map(([m, n]) => r(`${M.MESRUIYET_ADI[m]} ${isaretli(n)}`, ton));
+  const ganimet = [ong.oldur.ganimetAsker ? `${ong.oldur.ganimetAsker} bölük askeri` : null, ong.oldur.ganimetAkce ? `${ong.oldur.ganimetAkce} kese akçesi` : null].filter(Boolean).join(" ve ");
   const r = (metin, ton) => h("span", { class: `rozet rozet-${ton}` }, metin);
   P.ac({
     sinif: "pencere-esir",
@@ -126,14 +148,23 @@ export function esirPenceresi(P, U, bekleyen, sec, sakla) {
       h(
         "div",
         { class: "secenekler" },
-        secenek("oldur", "Boğdur", `Yay kirişiyle, kan dökmeden. ${Math.round(e.asker * 0.35)} bölük askeri ve hazinesinin yarısı sana kalır.`, [r(`Hanedan ${isaretli(kan.hanedan)}`, "kotu"), r(`Halk ${isaretli(bedel(kan.halk))}`, "kotu"), r(`Ulema ${isaretli(bedel(kan.ulema))}`, "kotu"), r("Öbür kardeşler kin bağlar", "kotu"), r("Herkes kardeş kanını hatırlar", "kotu"), fetva ? r("Ulema fetva verir: tepki yarıya iner", "iyi") : r("Fetva yok", "notr")], "secenek-kan"),
-        secenek("hapset", "Zindana kapat", "Hayatta kalır, elinde tutsak olur. Her mevsim kaçmayı dener; rakiplerin onu kaçırmak için tertip kurabilir.", [r("Hanedan +4", "iyi"), r("Ulema +3", "iyi"), r("Halk +3", "iyi"), r("Kaçabilir", "kotu"), r("Yaşadıkça zafer yok", "kotu")], ""),
-        secenek("saliver", "Salıver", "Elini öpüp gider; bir saraya sığınır. Merhametin dillere düşer, ama o bunu unutmaz.", [r("Hanedan +6", "iyi"), r("Halk +5", "iyi"), r("Ulema +2", "iyi"), r("Sana kin bağlar", "kotu"), r("Geri dönebilir", "kotu")], ""),
+        secenek("oldur", "Boğdur", `Yay kirişiyle, kan dökmeden. ${ganimet ? `${ganimet} sana kalır.` : "Elinde kalan bir şeyi yok; sana yalnız iddiasının bitmesi kalır."}`, [...mes(ong.oldur.mesruiyet, "kotu"), r(`Öbür kardeşler kin bağlar (+${ong.oldur.kardesKini})`, "kotu"), r("Herkes kardeş kanını hatırlar", "kotu"), fetva ? r("Ulema fetva verir: tepki yarıya iner", "iyi") : r(`Fetva yok (ulema ${ong.fetvaEsigi} olmalı)`, "notr")], "secenek-kan", ong.oldur.etiket),
+        secenek("hapset", "Zindana kapat", "Hayatta kalır, elinde tutsak olur. Her mevsim kaçmayı dener; rakiplerin onu kaçırmak için tertip kurabilir.", [...mes(ong.hapset.mesruiyet, "iyi"), r("Kaçabilir", "kotu"), r("Yaşadıkça zafer yok", "kotu")], "", ong.hapset.etiket),
+        secenek("saliver", "Salıver", "Elini öpüp gider; bir saraya sığınır. Merhametin dillere düşer, ama o bunu unutmaz.", [...mes(ong.saliver.mesruiyet, "iyi"), r(`Sana kin bağlar (${ong.saliver.kin})`, "kotu"), r("Geri dönebilir", "kotu")], "", ong.saliver.etiket),
       ),
       h("p", { class: "dipnot" }, `Kazanmak için 1413 yazında hayatta kalan tek şehzade olmalısın: zindandaki ya da sürgündeki kardeş hâlâ hayattadır. Tarihte 1413'te hayatta kalan tek kardeş ${veri.sehzade[tarih.hayatta[0]].ad} oldu.`),
     ],
-    dugmeler: [h("button", { class: "dugme dugme-ikincil", type: "button", onclick: sakla }, simge("harita"), "Önce haritaya bak")],
+    dugmeler: [yardimDugmesi(U), h("button", { class: "dugme dugme-ikincil", type: "button", onclick: sakla }, simge("harita"), "Önce haritaya bak")],
   });
+}
+
+/** Kin sayısını söze çevirir: eksi kin dostluktur, eşik üstü düşmanlıktır. */
+export function kinMetni(ad, kin, esik) {
+  const n = Math.round(kin);
+  if (n <= -5) return `${ad} sana dostça bakıyor (kin yok).`;
+  if (n < 10) return `${ad} sana kin beslemiyor.`;
+  if (n < esik) return `${ad} sana kırgın (kin ${n}; ${esik} olunca seni hedef alır).`;
+  return `${ad} sana kin bağlamış (kin ${n}): ahit kabul etmez, seni öncelikli hedef sayar.`;
 }
 
 /** Rakipten gelen ahit teklifi (Kırşehir dâhil). */
@@ -160,13 +191,13 @@ export function ahitPenceresi(P, U, bekleyen, sec, sakla) {
       h(
         "div",
         { class: "secenekler" },
-        h("button", { class: "secenek", type: "button", "data-secenek": "kabul", "data-odak": "", onclick: () => sec("kabul") }, h("span", { class: "secenek-ust" }, h("span", { class: "secenek-metin" }, "Kabul et"), kirsehir ? tarihRozeti("tarihte_olan", false) : null), h("span", { class: "rozetler" }, h("span", { class: "rozet rozet-iyi" }, `${yil} yıl ${bekleyen.tur === "ittifak" ? "ittifak" : "saldırmazlık"}`), h("span", { class: "rozet rozet-kotu" }, "Bozarsan: Hanedan −8, Ulema −5, kin"))),
-        h("button", { class: "secenek", type: "button", "data-secenek": "ret", onclick: () => sec("ret") }, h("span", { class: "secenek-ust" }, h("span", { class: "secenek-metin" }, "Reddet"), kirsehir ? tarihRozeti("alternatif", false) : null), h("span", { class: "rozetler" }, h("span", { class: "rozet rozet-kotu" }, `${kimden}: sana kin +5`))),
+        h("button", { class: "secenek", type: "button", "data-secenek": "kabul", "data-odak": "", onclick: () => sec("kabul") }, h("span", { class: "secenek-ust" }, h("span", { class: "secenek-metin" }, "Kabul et"), kirsehir ? tarihRozeti("tarihte_olan", false) : null), h("span", { class: "rozetler" }, h("span", { class: "rozet rozet-iyi" }, `${yil} yıl ${bekleyen.tur === "ittifak" ? "ittifak" : "saldırmazlık"}`), h("span", { class: "rozet rozet-kotu" }, `Bozarsan: Hanedan ${isaretli(M.AHIT_BOZMA.hanedan)}, Ulema ${isaretli(M.AHIT_BOZMA.ulema)}, kin`))),
+        h("button", { class: "secenek", type: "button", "data-secenek": "ret", onclick: () => sec("ret") }, h("span", { class: "secenek-ust" }, h("span", { class: "secenek-metin" }, "Reddet"), kirsehir ? tarihRozeti("alternatif", false) : null), h("span", { class: "rozetler" }, h("span", { class: "rozet rozet-kotu" }, `${kimden}: sana kin ${isaretli(M.AHIT_RET_KINI)}`))),
       ),
       kirsehir ? h("details", { class: "kaynak-notu" }, h("summary", {}, "Kaynak ve tarih notu"), h("p", {}, olay.not ?? ""), kaynakListesi(veri, olay.kaynak)) : null,
-      h("p", { class: "dipnot" }, `Şu an ${kimden} sana ${sayi(d.sehzadeler[bekleyen.kimden].kin[d.oyuncu] ?? 0)} kin besliyor.`),
+      h("p", { class: "dipnot" }, kinMetni(kimden, d.sehzadeler[bekleyen.kimden].kin[d.oyuncu] ?? 0, M.KIN_ESIGI)),
     ],
-    dugmeler: [h("button", { class: "dugme dugme-ikincil", type: "button", onclick: sakla }, simge("harita"), "Önce haritaya bak")],
+    dugmeler: [yardimDugmesi(U), h("button", { class: "dugme dugme-ikincil", type: "button", onclick: sakla }, simge("harita"), "Önce haritaya bak")],
   });
 }
 
@@ -226,16 +257,28 @@ export function gunlukSatiri(U, g) {
 }
 
 /** Mevsim sonu haberleri: biten mevsimde olup bitenler. */
-export function haberlerPenceresi(P, U, kayitlar, baslik, kapaninca) {
+const BUYUK_HABER = new Set(["dunya", "kardes_kani", "infaz", "esir", "baskent", "iddiaci", "son", "emanet"]);
+const KUCUK_IS = new Set(["asker", "taraftar", "vergi", "lutuf", "elci", "imar", "divan", "siyaset", "atama", "ata", "intikal", "tedbir", "hedef", "tertip", "soz"]);
+
+export function haberlerPenceresi(P, U, kayitlar, baslik, kapaninca, ekGovde = null) {
   const d = U.durum();
   const onemli = kayitlar.filter((g) => !g.gizli || g.kim === d.oyuncu).filter((g) => !["durus", "bekle"].includes(g.tip));
   const yil = onemli.find((g) => g.tip === "yil_sonu");
+  // Önce seni ilgilendirenler: sana yapılanlar, senin yaptıkların, dünya olayları ve kardeş kanı; gerisi katlanır.
+  const benim = (g) => g.hedef === d.oyuncu || BUYUK_HABER.has(g.tip) || (g.kim === d.oyuncu && !KUCUK_IS.has(g.tip)) || (g.veri?.bolge && d.gunluk.length && (g.tip === "il_dustu" || g.tip === "kusatma") && g.hedef === d.oyuncu);
+  const ust = onemli.filter((g) => g.tip !== "yil_sonu" && benim(g));
+  const alt = onemli.filter((g) => g.tip !== "yil_sonu" && !benim(g));
   P.ac({
     sinif: "pencere-haber",
     kapaninca,
     ustBilgi: h("div", { class: "kart-tema" }, simge("gunluk"), "Ulaklar ve casuslar bildiriyor"),
     baslik,
-    govde: [onemli.length ? h("ul", { class: "haberler" }, onemli.map((g) => gunlukSatiri(U, g))) : h("p", { class: "dipnot" }, "Bu mevsim kayda değer bir haber gelmedi."), yil ? yilTablosu(U, yil) : null],
+    govde: [
+      ekGovde,
+      ust.length ? h("ul", { class: "haberler haberler-ust" }, ust.map((g) => gunlukSatiri(U, g))) : h("p", { class: "dipnot" }, "Bu mevsim seni doğrudan ilgilendiren bir haber gelmedi."),
+      alt.length ? h("details", { class: "haber-gerisi", open: ust.length < 3 ? true : null }, h("summary", {}, `Öbür saraylardan ${alt.length} haber`), h("ul", { class: "haberler" }, alt.map((g) => gunlukSatiri(U, g)))) : null,
+      yil ? yilTablosu(U, yil) : null,
+    ],
     dugmeler: [h("button", { class: "dugme dugme-ana", type: "button", "data-odak": "", "data-onay": "haber", onclick: () => P.kapat() }, "Devam", simge("ileri"))],
   });
 }
@@ -268,7 +311,18 @@ export function yilTablosu(U, kayit) {
 const SONUC_BASLIGI = { zafer: "Taht senin", olum: "Yolun sonu", fetret: "Fetret sürüyor" };
 
 /** Oyun sonu: sonuç, tarihten sapmalar, istatistikler. */
-export function sonucPenceresi(P, U, { yeniOyun, gunlugeBak }) {
+/** Oyuncu öldüyse: kim, ne zaman, nasıl; ondan önce nasıl ele geçti. */
+function sonucAyrintisi(U) {
+  const d = U.durum();
+  const p = d.oyuncu;
+  if (d.sonuc.durum !== "olum") return null;
+  const olum = d.gunluk.findLast((g) => g.hedef === p && ["kardes_kani", "infaz", "tertip_sonuc"].includes(g.tip));
+  const esir = d.gunluk.findLast((g) => g.tip === "esir" && (g.hedef === p || g.veri?.esir === p));
+  const satirlar = [esir && esir !== olum ? `${esir.zaman ?? U.M.turAdi(esir.t)}: ${esir.metin}` : null, olum ? `${U.M.turAdi(olum.t)}: ${olum.metin}` : null].filter(Boolean);
+  return satirlar.length ? h("ul", { class: "notlar sonuc-ayrinti" }, satirlar.map((x) => h("li", {}, x))) : null;
+}
+
+export function sonucPenceresi(P, U, { yeniOyun, gunlugeBak, ekGovde = null, ekDugmeler = [] }) {
   const { veri, M } = U;
   const d = U.durum();
   const sonuc = d.sonuc;
@@ -283,6 +337,8 @@ export function sonucPenceresi(P, U, { yeniOyun, gunlugeBak }) {
     baslik: SONUC_BASLIGI[sonuc.durum],
     govde: [
       h("p", { class: "kart-metin" }, son.metin),
+      sonucAyrintisi(U),
+      ekGovde,
       h("div", { class: "sayaclar" }, [["Muharebe", ist.muharebe], ["Kuşatma", ist.kusatma], ["Saf değiştiren", ist.saf], ["Tertip", ist.tertip], ["İsyan", ist.isyan], ["Kardeş kanı", d.sehzadeler[d.oyuncu].kan], ["Görülen olay", d.gorulenKartlar.length]].map(([k, v]) => h("div", { class: "sayac" }, h("b", {}, v), h("span", {}, k)))),
       h("h3", {}, "Tarihte öyle olmamıştı"),
       sapmalar.length
@@ -290,7 +346,7 @@ export function sonucPenceresi(P, U, { yeniOyun, gunlugeBak }) {
         : h("p", { class: "dipnot" }, "Bu oyun, ana hatlarıyla tarihin izinden gitti."),
       h("p", { class: "dipnot" }, `Tarihte 1413 yazında hayatta kalan tek kardeş ${veri.sehzade[M.tarihiSonuc(d, veri).tarihiKazanan].ad} oldu (Çamurlu, 5 Temmuz 1413).`),
     ],
-    dugmeler: [h("button", { class: "dugme dugme-ikincil", type: "button", onclick: gunlugeBak }, simge("gunluk"), "Günlüğü oku"), h("button", { class: "dugme dugme-ana", type: "button", "data-odak": "", onclick: yeniOyun }, "Yeni oyun")],
+    dugmeler: [...ekDugmeler, h("button", { class: "dugme dugme-ikincil", type: "button", onclick: gunlugeBak }, simge("gunluk"), "Günlüğü oku"), h("button", { class: "dugme dugme-ana", type: "button", "data-odak": "", onclick: yeniOyun }, "Yeni oyun")],
   });
 }
 
@@ -325,10 +381,11 @@ export function aktorPenceresi(P, U, id, eylemler) {
 }
 
 /** Nasıl oynanır. */
-export function yardimPenceresi(P) {
+export function yardimPenceresi(P, kapaninca = null) {
   const b = (baslik, ...p) => [h("h3", {}, baslik), ...p.map((x) => h("p", {}, x))];
   P.ac({
     sinif: "pencere-yardim",
+    kapaninca,
     ustBilgi: h("div", { class: "kart-tema" }, simge("yardim"), "Kılavuz"),
     baslik: "Nasıl oynanır",
     govde: [
@@ -339,7 +396,7 @@ export function yardimPenceresi(P) {
       ...b("Savaş", "Ordun tek parçadır ve mevsimde bir kez yürür. Sefere çıkmadan önce tahmin penceresi iki tarafın gücünü kalem kalem gösterir. Surlu iller kuşatma ister. İki kardeş meydanda karşılaşınca itibarı düşük olanın askeri çözülüp karşıya geçebilir: savaşı çoğu zaman kılıç değil meşruiyet kazanır. Boğazları geçmek için Gelibolu ya da gemili bir dost gerekir."),
       ...b("Kardeş kanı", "Kardeşini ele geçirirsen üç yol var: öldür, hapset, salıver. Öldürmek rakibi bitirir ama hanedan, halk ve ulema önünde bedeli ağırdır ve herkes bunu hatırlar. Bağışlamak itibar kazandırır; ama kaçan ya da salıverilen kardeş kin bağlar ve geri döner."),
       ...b("Olay kartları", "Her mevsim önüne olaylar gelir. Her kartta ve her seçenekte bir etiket vardır: “tarihte olan” belgeli olayı ya da tarihteki tercihi, “alternatif” belgesiz ya da tarihte olmamış yolu gösterir. Kaynaklar birbirini tutmuyorsa “kaynaklar çelişiyor” yazar; ayrıntı kartın altındaki kaynak notundadır."),
-      ...b("Tarihî ve alternatif mod", "Tarihî modda dünya olayları (Bayezid'in ölümü, Timur'un çekilişi, Kırşehir anlaşması...) tarihteki mevsiminde yaşanır ve rakiplerin tarihteki ana hattı izler. Alternatif modda bu olaylar kayabilir ya da hiç olmayabilir; Düzmece Mustafa erken çıkabilir. İki modda da senin kararların serbesttir; oyun sonunda tarihten nerede ayrıldığın dökülür."),
+      ...b("Tarihî ve alternatif kip", "Tarihî kipte dünya olayları (Bayezid'in ölümü, Timur'un çekilişi, Kırşehir anlaşması...) tarihteki mevsiminde yaşanır ve rakiplerin tarihteki ana hattı izler. Alternatif kipte bu olaylar kayabilir ya da hiç olmayabilir; Düzmece Mustafa erken çıkabilir. İki kipte de senin kararların serbesttir; oyun sonunda tarihten nerede ayrıldığın dökülür."),
       ...b("Kayıt", "Oyun her mevsim sonunda kendiliğinden kaydedilir. Menüden iki ayrı yuvaya elle kaydedebilir, kaydı dosya olarak indirip başka cihazda yükleyebilirsin."),
     ],
     dugmeler: [h("button", { class: "dugme dugme-ana", type: "button", "data-odak": "", onclick: () => P.kapat() }, "Anladım")],

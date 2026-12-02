@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { M, veri } from "./fetret-veri.mjs";
 import { degismezler, hazirOyun, kararlariKapat, mevsimGecir, sahteDepo, tekrarSorunlari } from "./fetret-test-yardimci.mjs";
-import { mesruiyetEkle, kinEkle } from "../public/games/fetret/motor/durum.js";
+import { mesruiyetEkle, kinEkle, sarayaYerles } from "../public/games/fetret/motor/durum.js";
 import { hafizaEkle, lutufEkle, sadakatGuncelle } from "../public/games/fetret/motor/sadakat.js";
 import { esirDus, hapset, kardesKani, saliver, sonucKontrol } from "../public/games/fetret/motor/kardes.js";
-import { KIN_ESIGI, divanBaglami, yzOrduHamlesi } from "../public/games/fetret/motor/rakip.js";
+import { KAN_DAVASI, KIN_ESIGI, KIN_TERTIP_ARASI, divanBaglami, yzOrduHamlesi } from "../public/games/fetret/motor/rakip.js";
 import { ahitKur, aralarindaKusatma } from "../public/games/fetret/motor/ahit.js";
 import { SAVAS, birlikPuani, cozulme, karsilar, kusatmalariIsle, seferYap } from "../public/games/fetret/motor/savas.js";
 import { AKIS, turBasi } from "../public/games/fetret/motor/tur.js";
@@ -454,6 +454,25 @@ test("öldürmezsen o seni hedef alır: kin rakibin sefer hedefini, tertibini, s
   };
   assert.deepEqual(cephe({ mehmed: 60 }), { tip: "sefer", hedef: "ankara" }, "kin bağlanan kardeşin iline yürümeli");
   assert.notDeepEqual(cephe({}), { tip: "sefer", hedef: "ankara" }, "kin yokken aynı sefer çıkmamalı (fark kinden gelmeli)");
+  // Kin gözü karartır ama aynı duvara baş vurdurmaz: az önce eli boş döndüğü ile yeniden yürümez.
+  const bozgunlu = (() => {
+    const d = sakin("suleyman");
+    d.tur = 8;
+    d.bolgeler.eskisehir.sahip = "isa";
+    d.bolgeler.kocaeli.sahip = "suleyman";
+    d.bolgeler.ankara.sahip = "mehmed";
+    Object.assign(d.sehzadeler.isa, { konum: "eskisehir", asker: 45, kin: { mehmed: 60 }, sonBozgun: { bolge: "ankara", tur: 7 } });
+    return yzOrduHamlesi(d, veri, "isa");
+  })();
+  assert.notDeepEqual(bozgunlu, { tip: "sefer", hedef: "ankara" }, "eli boş döndüğü ile hemen yeniden yürümemeli");
+  // Sefer boş dönünce kayıt düşer.
+  const kayit = sakin("isa");
+  kayit.bolgeler.eskisehir.sahip = "isa";
+  kayit.bolgeler.ankara.sahip = "mehmed";
+  Object.assign(kayit.sehzadeler.isa, { konum: "eskisehir", asker: 12 });
+  Object.assign(kayit.sehzadeler.mehmed, { konum: "ankara", asker: 90 });
+  const r0 = seferYap(kayit, veri, "isa", "ankara");
+  if (r0.kazandi === false && kayit.sehzadeler.isa.hayatta) assert.deepEqual(kayit.sehzadeler.isa.sonBozgun, { bolge: "ankara", tur: kayit.tur });
 
   // 2) Salıverilen kardeş: kinliyken suikast ve iftira kurar, adam toplar; kin yokken kurmaz.
   const surgun = (kin) => {
@@ -477,14 +496,22 @@ test("öldürmezsen o seni hedef alır: kin rakibin sefer hedefini, tertibini, s
   };
   const kinsiz = surgun(0);
   const kinli = surgun(60);
+  const davali = surgun(KAN_DAVASI + 5);
   assert.equal(kinsiz.kinli, false);
   assert.equal(kinli.kinli, true);
   assert.equal(kinsiz.suikast, 0);
-  assert.ok(kinli.suikast > 10, "kinli kardeş suikast kurmalı");
-  assert.ok(kinli.iftira > kinsiz.iftira);
+  assert.equal(kinli.suikast, 0, "sıradan kin suikasta götürmez");
+  assert.ok(davali.suikast > 10, "kan davasına dönen kin suikast kurdurur");
+  assert.ok(kinli.iftira > kinsiz.iftira && kinli.iftira > 0, "kinli kardeş iftira kurar");
+  // Kinle kurulan tertipler arasında ara vardır: az önce tertip kurmuş kardeş yenisini kurmaz (sarmal olmaz).
+  const yeniKurmus = surgun(KAN_DAVASI + 5);
+  yeniKurmus.d.sehzadeler.isa.sonTertip = yeniKurmus.d.tur - 2;
+  assert.equal(M.divanPuani(yeniKurmus.d, veri, "isa", { tip: "tertip", tur: "suikast", hedef: "mehmed" }, divanBaglami(yeniKurmus.d, veri, "isa")), 0);
+  yeniKurmus.d.sehzadeler.isa.sonTertip = yeniKurmus.d.tur - KIN_TERTIP_ARASI;
+  assert.ok(M.divanPuani(yeniKurmus.d, veri, "isa", { tip: "tertip", tur: "suikast", hedef: "mehmed" }, divanBaglami(yeniKurmus.d, veri, "isa")) > 10);
   assert.ok(kinli.taraftar > kinsiz.taraftar, "kinli sürgün dönmek için adam toplamalı");
   // Elinde süren bir tertip varken kin ikinci bir tertip kurdurmaz.
-  const mesgul = surgun(60);
+  const mesgul = surgun(KAN_DAVASI + 5);
   mesgul.d.tertipler.push({ id: 99, kim: "isa", tur: "iftira", hedef: "mehmed", alan: "halk", guc: 10, baslangic: mesgul.d.tur });
   assert.equal(M.divanPuani(mesgul.d, veri, "isa", { tip: "tertip", tur: "suikast", hedef: "mehmed" }, divanBaglami(mesgul.d, veri, "isa")), 0);
   // Sığınılan saray: kin bağladığı kardeşin sınırındaki saray, dostça karşılıyorsa dönüş kapısıdır.
@@ -604,6 +631,19 @@ test("Musa'nın Eflak'a sığınması: yalnız Kırşehir'in ardından ve tariht
   assert.equal(kur(gecis.tur + 4, true).etiket, "alternatif", "bir yıl sonra geçiş alternatiftir");
   assert.equal(kur(24, false).etiket, "alternatif", "Güz 1408 tek başına tarihî saymaz");
   assert.equal(kur(10, true).etiket, "alternatif");
+  // Yenilip, kovulup ya da zindandan çıkıp Eflak'a düşmek "Musa Rumeli'ye geçer" olayı değildir; kendi isteğiyle geçiş öyledir.
+  const zorla = sakin("mehmed");
+  zorla.tur = 20;
+  sarayaYerles(zorla, "musa", "eflak", false);
+  assert.equal(zorla.bayraklar.musaGecti, true, "davranış bayrağı yine kurulur");
+  assert.equal(zorla.olaySonucu.musa_rumeliye_gecer?.oldu, undefined, "zorla varış olay sayılmamalı");
+  assert.ok(!M.tarihtenSapma(zorla, veri).some((f) => f.olay === "musa_rumeliye_gecer" && f.oyunda === 20));
+  sarayaYerles(zorla, "musa", "eflak", true, false);
+  assert.equal(zorla.olaySonucu.musa_rumeliye_gecer?.oldu, undefined, "kovulup varış da olay sayılmamalı");
+  const istekle = sakin("mehmed");
+  istekle.tur = 20;
+  sarayaYerles(istekle, "musa", "eflak");
+  assert.deepEqual(istekle.olaySonucu.musa_rumeliye_gecer, { tur: 20, oldu: true });
 });
 
 test("kartla safa geçen aktör aynı mevsimin sonunda geri dönmez: anlatı ile durum çelişmez", () => {
@@ -625,6 +665,24 @@ test("kartla safa geçen aktör aynı mevsimin sonunda geri dönmez: anlatı ile
   sonra.aktorler[a].lutuf.mehmed = -40;
   const f = mevsimGecir(sonra, 4);
   assert.notEqual(f.aktorler[a].taraf, "mehmed", "biat süresi dolunca bağlılığı çöken aktör yine ayrılabilmeli");
+  // Kartın saftan çıkardığı (zindana yollanan, kovulan) aktör de aynı mevsim geri dönmez.
+  const z = sakin("mehmed");
+  z.aktorler.mezid_bey.taraf = "mehmed";
+  z.aktorler.mezid_bey.sadakat.mehmed = 95;
+  etkiUygula(z, veri, "mehmed", { aktorTaraf: { mezid_bey: null } });
+  assert.equal(z.aktorler.mezid_bey.taraf, null);
+  const z1 = mevsimGecir(z, 1);
+  assert.equal(z1.aktorler.mezid_bey.taraf, null, "zindana yollanan bey aynı mevsim safa dönmemeli");
+  assert.equal(z1.gunluk.filter((g) => g.tip === "saf_degisimi" && g.veri.aktor === "mezid_bey").length, 0);
+  // Ahdi çiğnenen kardeşin kini, ahdin yumuşattığı yerden değil sıfırdan sayılır: her zaman eşiği aşar.
+  const ah = sakin("isa");
+  ah.bolgeler.ankara.sahip = "mehmed";
+  ah.bolgeler.eskisehir.sahip = "isa";
+  Object.assign(ah.sehzadeler.isa, { konum: "eskisehir", asker: 60 });
+  ah.ahitler.push({ a: "isa", b: "mehmed", tur: "saldirmazlik", baslangic: ah.tur, bitis: ah.tur + M.AHIT_SURESI });
+  ah.sehzadeler.mehmed.kin.isa = -10;
+  seferYap(ah, veri, "isa", "ankara");
+  assert.ok(ah.sehzadeler.mehmed.kin.isa >= KIN_ESIGI, "ahdi çiğnenen kardeş kin bağlamalı");
 });
 
 test("eylem bedeli: listedeki her eylemin bedeli sayıdır, hazineyi aşmaz ve uygulanınca tam o kadar düşer", () => {
@@ -1634,4 +1692,149 @@ test("özet: arayüzün ihtiyaç duyduğu her şey tek nesnede ve rakiplerin giz
   assert.equal(Object.values(o.sehzadeler).reduce((x, s) => x + s.gucPayi, 0) >= 98, true);
   assert.deepEqual(o.tertipler, []);
   assert.equal(JSON.stringify(o).includes("rng"), false);
+});
+
+test("söz: yalnız motorun sunduğu sözler verilir; divan eylemi sayılır, teveccüh kazandırır, aynı kişiye ikincisi verilmez", () => {
+  const d = sakin("suleyman");
+  const p = "suleyman";
+  const liste = M.sozSecenekleri(d, veri, "mihaloglu_mehmed");
+  assert.ok(liste.some((x) => x.tur === "akce") && liste.some((x) => x.tur === "makam" && x.hedef === "beylerbeyi") && liste.some((x) => x.tur === "sefer" && x.hedef === "mehmed"));
+  assert.ok(!liste.some((x) => x.tur === "sefer" && x.hedef === p), "kendi üstüne sefer sözü olmaz");
+  assert.ok(liste.every((x) => Number.isInteger(x.puan) && x.puan > 0 && x.vade === M.SOZ.vade[x.tur]));
+  // Dış güce makam vaat edilmez, aman verilir; âlim sefer istemez.
+  const bizans = M.sozSecenekleri(d, veri, "bizans");
+  assert.ok(bizans.some((x) => x.tur === "aman") && !bizans.some((x) => x.tur === "makam"));
+  assert.ok(!M.sozSecenekleri(d, veri, "fazlullah").some((x) => x.tur === "sefer"));
+  // Hazinenin kaldıramayacağı akçe vaadi listede yoktur.
+  const yoksul = M.klon(d);
+  yoksul.sehzadeler[p].akce = 0;
+  for (const il of M.bolgeleri(yoksul, p).slice(1)) yoksul.bolgeler[il].sahip = null;
+  assert.ok(Math.max(...M.sozSecenekleri(yoksul, veri, "mihaloglu_mehmed").filter((x) => x.tur === "akce").map((x) => x.deger), 0) < 60);
+  // Listede olmayan söz reddedilir: uydurma tür, sınır dışı değer, yanlış hedef.
+  for (const sahte of [{ tur: "hazine", deger: 500 }, { tur: "akce", deger: 99999 }, { tur: "akce", deger: -5 }, { tur: "makam", hedef: "padisah" }, { tur: "sefer", hedef: p }, null, {}]) {
+    const r = M.sozVer(d, veri, "mihaloglu_mehmed", sahte);
+    assert.equal(r.sonuc.tamam, false, JSON.stringify(sahte));
+    assert.equal(r.durum, d, "reddedilen söz durumu değiştirmemeli");
+  }
+  const onceLutuf = d.aktorler.mihaloglu_mehmed.lutuf[p];
+  const onceEp = M.kalanEp(d, veri, p);
+  const secenek = liste.find((x) => x.tur === "akce" && x.deger === 10);
+  const r = M.sozVer(d, veri, "mihaloglu_mehmed", { tur: "akce", deger: 10 });
+  assert.equal(r.sonuc.tamam, true);
+  const e = r.durum;
+  assert.equal(M.kalanEp(e, veri, p), onceEp - 1);
+  assert.equal(e.aktorler.mihaloglu_mehmed.lutuf[p], onceLutuf + secenek.puan);
+  assert.equal(M.acikSozler(e).length, 1);
+  assert.equal(e.sehzadeler[p].akce, d.sehzadeler[p].akce, "söz verirken akçe çıkmaz");
+  assert.ok(e.gunluk.some((g) => g.tip === "soz" && g.hedef === "mihaloglu_mehmed"));
+  assert.match(M.sozEngeli(e, veri, "mihaloglu_mehmed"), /duruyor/);
+  assert.deepEqual(M.sozSecenekleri(e, veri, "mihaloglu_mehmed"), []);
+  assert.deepEqual(degismezler(e), []);
+  // Kaydet-yükle sözleri korur.
+  assert.deepEqual(M.kayittanYukle(M.kayitMetni(e), veri), e);
+  // Rehine ve tutsak söz veremez.
+  const musa = oyun("musa");
+  assert.match(M.sozEngeli(M.klon({ ...musa, bekleyen: [] }), veri, "koyun_musasi"), /Rehine/);
+});
+
+test("söz: tutulan söz hatır kazandırır; tutulmayan söz hafızaya yazılır, ihanet olarak döner ve söz güvenini düşürür", () => {
+  const p = "suleyman";
+  const ver = (d, aktor, soz) => {
+    const r = M.sozVer(d, veri, aktor, soz);
+    assert.equal(r.sonuc.tamam, true, r.sonuc.hata);
+    return r.durum;
+  };
+  // Akçe sözü: ödeyince kapanır.
+  let d = ver(sakin(p), "hasan_aga", { tur: "akce", deger: 10 });
+  const id = M.acikSozler(d)[0].id;
+  const once = M.klon(d);
+  let r = M.sozTut(d, veri, id);
+  assert.equal(r.sonuc.tamam, true);
+  d = r.durum;
+  assert.equal(d.sehzadeler[p].akce, once.sehzadeler[p].akce - 10);
+  assert.equal(d.sozKaydi.tutulan, 1);
+  assert.equal(d.aktorler.hasan_aga.hafiza[p], once.aktorler.hasan_aga.hafiza[p] + 8);
+  assert.equal(M.acikSozler(d).length, 0);
+  assert.equal(M.sozTut(d, veri, id).sonuc.tamam, false, "aynı söz iki kez ödenmez");
+  // Hazine yetmezse ödenemez.
+  const fakir = ver(sakin(p), "hasan_aga", { tur: "akce", deger: 10 });
+  fakir.sehzadeler[p].akce = 3;
+  assert.equal(M.sozTut(fakir, veri, M.acikSozler(fakir)[0].id).sonuc.tamam, false);
+
+  // Vadesi dolan söz: ihanet.
+  let b = ver(sakin(p), "hasan_aga", { tur: "akce", deger: 20 });
+  const puan = M.acikSozler(b)[0].puan;
+  const vade = M.acikSozler(b)[0].vade;
+  const guvenOnce = M.sozGuveni(b);
+  assert.equal(vade - b.tur, M.SOZ.vade.akce);
+  b = mevsimGecir(b, M.SOZ.vade.akce - 1);
+  assert.equal(M.acikSozler(b).length, 1, "vade dolmadan söz açık kalmalı");
+  b = mevsimGecir(b, 1);
+  assert.equal(b.tur, vade);
+  assert.equal(M.acikSozler(b).length, 0);
+  assert.equal(b.sozKaydi.bozulan, 1);
+  const kayit = b.gunluk.find((g) => g.tip === "soz_bozuldu");
+  assert.equal(kayit.hedef, "hasan_aga");
+  assert.match(kayit.metin, /ihanet/);
+  assert.ok(M.sozGuveni(b) < guvenOnce, "söz güveni düşmeli");
+  assert.ok(b.aktorler.hasan_aga.hafiza[p] <= -15, "ihanet hatıra yazılmalı");
+  assert.ok(puan > 0);
+  // Güven düşünce aynı sözün getirisi de düşer.
+  const temiz = sakin(p);
+  const kirli = M.klon(temiz);
+  kirli.sozKaydi = { tutulan: 0, bozulan: 2 };
+  const getiri = (x) => M.sozSecenekleri(x, veri, "pasa_yigit").find((y) => y.tur === "akce" && y.deger === 10).puan;
+  assert.ok(getiri(kirli) < getiri(temiz));
+  // Üç söz çiğneyenin vaadine kimse kulak asmaz.
+  kirli.sozKaydi = { tutulan: 1, bozulan: 3 };
+  assert.match(M.sozEngeli(kirli, veri, "pasa_yigit"), /kulak asmıyor/);
+  assert.deepEqual(M.sozSecenekleri(kirli, veri, "pasa_yigit"), []);
+});
+
+test("söz: makam atamayla, sefer sözü seferle tutulur; aman sözü saldırıyla o an çiğnenir", () => {
+  const p = "suleyman";
+  // Makam: kazaskerliği vaat et, sonra ata.
+  let d = sakin(p);
+  d.aktorler.candarli_ibrahim.taraf = p;
+  d.aktorler.candarli_ibrahim.sadakat[p] = 90;
+  let r = M.sozVer(d, veri, "candarli_ibrahim", { tur: "makam", hedef: "kazasker" });
+  assert.equal(r.sonuc.tamam, true, r.sonuc.hata);
+  d = yap(r.durum, { tip: "ata", makam: "kazasker", aktor: "candarli_ibrahim" }).durum;
+  d = M.klon(d);
+  d.aktorler.candarli_ibrahim.sadakat[p] = 90;
+  d = mevsimGecir(d, 1);
+  assert.ok(d.gunluk.some((g) => g.tip === "soz_tutuldu" && g.hedef === "candarli_ibrahim"), "atama sözü tutmuş saymalı");
+  assert.equal(d.sozKaydi.tutulan, 1);
+
+  // Sefer: Mehmed üstüne yürüme sözü, Mehmed'in iline seferle tutulur.
+  let e = sakin(p);
+  r = M.sozVer(e, veri, "evrenos", { tur: "sefer", hedef: "mehmed" });
+  assert.equal(r.sonuc.tamam, true, r.sonuc.hata);
+  e = M.klon(r.durum);
+  e.bolgeler.kocaeli.sahip = p;
+  e.bolgeler.bolu.sahip = "mehmed";
+  Object.assign(e.sehzadeler[p], { konum: "kocaeli", asker: 80 });
+  seferYap(e, veri, p, "bolu");
+  assert.ok(e.gunluk.some((g) => g.kim === p && g.hedef === "mehmed" && ["sefer", "kusatma"].includes(g.tip)));
+  e.bekleyen = [];
+  e = mevsimGecir(e, 1);
+  assert.ok(e.gunluk.some((g) => g.tip === "soz_tutuldu" && g.hedef === "evrenos"));
+
+  // Aman: Bizans'a söz verip akın salarsan söz o mevsim çiğnenir, ittifak düşer.
+  let a = sakin(p);
+  a.ittifak[p].karaman = true;
+  r = M.sozVer(a, veri, "karaman", { tur: "aman" });
+  assert.equal(r.sonuc.tamam, true, r.sonuc.hata);
+  a = M.klon(r.durum);
+  a.gunluk.push({ t: a.tur, tip: "akin", kim: p, hedef: "karaman", metin: "sınama akını" });
+  a = mevsimGecir(a, 1);
+  const bozuldu = a.gunluk.find((g) => g.tip === "soz_bozuldu");
+  assert.equal(bozuldu?.hedef, "karaman");
+  assert.equal(bozuldu.veri.neden, "saldiri");
+  assert.equal(Boolean(a.ittifak[p].karaman), false, "sözü çiğnenen güçle ahit düşmeli");
+  // Saldırmadan vadesi dolan aman sözü tutulmuş sayılır.
+  let t = M.sozVer(sakin(p), veri, "venedik", { tur: "aman" }).durum;
+  const vade = M.acikSozler(t)[0].vade;
+  while (t.tur < vade && !t.sonuc) t = mevsimGecir(t, 1);
+  if (!t.sonuc) assert.ok(t.gunluk.some((g) => g.tip === "soz_tutuldu" && g.hedef === "venedik"));
 });

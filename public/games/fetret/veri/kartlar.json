@@ -10,9 +10,10 @@
       "kaynak": [
         "TDV-FETRET",
         "TUBITAK-FETRET",
-        "WP-INTERREGNUM"
+        "WP-INTERREGNUM",
+        "KASTRITSIS"
       ],
-      "kaynakNotu": "TDV'ye göre dört şehzade de Timur'a tâbi olarak hükümdar oldu; Mehmed'in bir sikkesi Timur'u metbu olarak anar. Timur İzmir'i Aralık 1402'de kuşattı. Elçinin sözleri kurgudur.",
+      "kaynakNotu": "TDV'ye göre dört şehzade de Timur'a tâbi olarak hükümdar oldu. Mehmed'in bir sikkesi Timur'u metbu olarak anar (KASTRITSIS s. 49). Timur İzmir'i Aralık 1402'de kuşattı (KASTRITSIS s. 70, dn. 92: 2 Aralık 1402). Elçinin sözleri kurgudur.",
       "kosul": {
         "tur": [
           1,
@@ -74,14 +75,14 @@
     {
       "id": "gelibolu_masasi",
       "baslik": "Gelibolu'da antlaşma masası",
-      "metin": "Bizans naibi İoannes, Venedik ve Ceneviz elçileri karşında. İstedikleri ağır: Selanik ve kıyılar, haracın kaldırılması, esirlerin iadesi. Karşılığında arkan sağlama alınacak, Timur boğazı geçemeyecek.",
+      "metin": "Bizans naibi İoannes, Venedik ve Ceneviz elçileri karşında. İstedikleri ağır: Selanik ve kıyılar, haracın kaldırılması, esirlerin iadesi. Karşılığında arkan sağlama alınacak: Rumeli'de barış, boğazlarda dost gemiler.",
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-GALLIPOLI",
         "TDV-FETRET",
         "DP-BIZANS1403"
       ],
-      "kaynakNotu": "Antlaşma Ocak-Şubat 1403'te imzalandı. Bırakılan toprakların kapsamı antlaşma metni, Dukas ve TDV'de farklı verilir.",
+      "kaynakNotu": "Antlaşma Ocak-Şubat 1403'te imzalandı. Bırakılan toprakların kapsamı antlaşma metni, Dukas ve TDV'de farklı verilir. Antlaşmada Süleyman'ın, Timur İstanbul'a saldırırsa gemileriyle savunmaya yardım edeceği hükmü de vardır (WP-GALLIPOLI). Masadaki konuşma kurgudur.",
       "celiski": true,
       "kosul": {
         "tur": [
@@ -174,7 +175,7 @@
         "WP-BAYEZID1",
         "KOPRULU"
       ],
-      "kaynakNotu": "Bayezid 8 Mart 1403'te öldü; ölüm sebebi tartışmalıdır. Kastritsis, Mehmed'in Bursa'da tahta çıkışını ve Bayezid'in defnini aynı başlıkta ele alır.",
+      "kaynakNotu": "Bayezid Mart 1403'te Akşehir'de esarette öldü: gün kaynaklarda 8 ya da 9 Mart diye geçer (WP-BAYEZID1; KASTRITSIS s. 83-84), ölüm sebebi tartışmalıdır. Naaşı kimin defnettiği de çelişkilidir: Kastritsis'e göre Germiyanoğlu Yakub naaşı ve Musa'yı Mehmed'e teslim etti, Mehmed Bursa'da defnetti (s. 84, 98-99); türbenin kitabesi ise Süleyman'ı anar (s. 99). \"Kim defnederse vâris odur\" sözü kurgusal bir yorumdur.",
       "celiski": true,
       "kosul": {
         "tur": [
@@ -435,9 +436,10 @@
       "kaynak": [
         "WP-SULEYMAN",
         "WP-EDIRNE1410",
-        "WP-CANDARLI-ALI"
+        "WP-CANDARLI-ALI",
+        "KASTRITSIS"
       ],
-      "kaynakNotu": "Ali Paşa'nın ölümünden sonra Süleyman'ın devlet işlerine ilgisizliği yüzünden taraftar kaybettiği, vakanüvislerin onu zevk ü sefa içinde gösterdiği aktarılır.",
+      "kaynakNotu": "Ali Paşa'nın ölümünden sonra Süleyman'ın devlet işlerine ilgisizliği yüzünden taraftar kaybettiği, vakanüvislerin onu zevk ü sefa içinde gösterdiği aktarılır (WP-SULEYMAN). Bu tasvir Mehmed yanlısı kroniklere dayanır; Kastritsis (s. 155-158) Süleyman'ın içkiye düşkünlüğü anlatılarının edebî ve siyasi amaç taşıdığını tartışır. \"Nedimlere bıraktın\" seçeneği bu kronik anlatısını izler.",
       "kosul": {
         "tur": [
           18,
@@ -489,18 +491,20 @@
           }
         }
       ],
-      "tema": "saray"
+      "tema": "saray",
+      "celiski": true
     },
     {
       "id": "rum_beyleri",
       "baslik": "Rum'un Türkmen beyleri",
-      "metin": "Amasya yolunda Kara Devletşah, Tokat'ta Kubadoğlu, Sivas'ta Mezid Bey: hiçbiri bir çocuğun önünde diz çökmeye niyetli değil. Lalan Bayezid Paşa kılıcını çoktan kuşandı.",
+      "metin": "Amasya yolunda Kara Devletşah, Tokat'ta Kubadoğlu, Sivas'ta Mezid Bey: hiçbiri bir çocuğun önünde diz çökmeye niyetli değil. Bayezid Paşa kılıcını çoktan kuşandı.",
       "etiket": "tarihte_olan",
       "kaynak": [
         "TDV-MEHMED1",
-        "BIYOGRAFYA-MEHMED"
+        "BIYOGRAFYA-MEHMED",
+        "KURE-MEHMED1"
       ],
-      "kaynakNotu": "Mehmed'in ilk yıllarda Kara Devletşah, Kubadoğlu, Mezid Bey gibi beylerle mücadelesi kroniklerde destansı bir dille anlatılır; Kara Devletşah'ı yenip Amasya'yı aldı.",
+      "kaynakNotu": "Mehmed'in ilk yıllarda Kara Devletşah, Kubadoğlu, Mezid Bey gibi beylerle mücadelesi kroniklerde destansı bir dille anlatılır; Kara Devletşah'ı yenip Amasya'yı aldı. Üç beyin adı birlikte Küre'deki Mehmed I maddesinde geçer (KURE-MEHMED1); TDV ve Biyografya Kara Devletşah ile Amasya'yı doğrular. Bayezid Paşa kaynaklarda Mehmed'in danışmanı ve onu Ankara'dan kurtaran kişi olarak anılır.",
       "kosul": {
         "tur": [
           1,
@@ -638,7 +642,7 @@
         "TDV-FETRET",
         "CIFTCIOGLU2008"
       ],
-      "kaynakNotu": "Belgeli olan: Musa Ankara'da babasıyla birlikte esir düştü (WP-INTERREGNUM, KASTRITSIS); Timur savaştan sonra ordugâhını Kütahya'da kurdu (CIFTCIOGLU2008). Sonrası kaynaklarda ayrışır: bir anlatıya göre Timur Musa'yı Germiyanoğlu Yakub'a bıraktı ve Musa ancak Mehmed'in isteğiyle serbest kaldı; TDV'ye göre ise Timur İzmir'deyken Musa Bursa için İsa'yla savaştı, yani daha 1402 kışında serbestti. Oyun ilk anlatıyı esas alır ve Musa'yı Timur Anadolu'dan çekilene dek rehine sayar; öbür anlatı bu oyunda yaşanmaz. Rehineliğin günlerine dair ayrıntılar ve buradaki seçenekler kurgudur.",
+      "kaynakNotu": "Belgeli olan: Musa Ankara'da babasıyla birlikte esir düştü (WP-INTERREGNUM, KASTRITSIS); Timur savaştan sonra ordugâhını Kütahya'da kurdu (CIFTCIOGLU2008); esirlerin de orada tutulduğu aktarılır. Sonrası kaynaklarda ayrışır: bir anlatıya göre Timur Musa'yı Germiyanoğlu Yakub'a bıraktı ve Musa ancak 1403 baharında Mehmed'in isteğiyle serbest kaldı (WP-INTERREGNUM; KASTRITSIS s. 41, 84, 98-99); TDV'ye göre ise Timur İzmir'deyken Musa Bursa için İsa'yla savaştı, yani daha 1402 kışında serbestti. Oyun ilk anlatıyı esas alır ve Musa'yı Timur Anadolu'dan çekilene dek rehine sayar; öbür anlatı bu oyunda yaşanmaz. Rehineliğin günlerine dair ayrıntılar ve buradaki seçenekler kurgudur.",
       "celiski": true,
       "kosul": {
         "tur": [
@@ -715,7 +719,7 @@
         "KASTRITSIS",
         "TDV-FETRET"
       ],
-      "kaynakNotu": "Bir anlatıya göre Timur Musa'yı Germiyanoğlu'na bıraktı ve Mehmed'in isteğiyle serbest kaldı; TDV'ye göre ise Musa İsa'yla Bursa için savaştı.",
+      "kaynakNotu": "Bir anlatıya göre Timur Musa'yı Germiyanoğlu'na bıraktı ve Musa Mehmed'in isteğiyle serbest kaldı (WP-INTERREGNUM; KASTRITSIS s. 41, 84, 98-99); TDV'ye göre ise Musa daha 1402-1403 kışında Bursa için İsa'yla savaştı. Oyun ilk anlatıyı esas alır: Mehmed'in himayesi tarihte olan seçimdir; Bursa'ya göz dikmek, oyunun izlemediği TDV anlatısına yaslanan alternatif yoldur.",
       "celiski": true,
       "kosul": {
         "tur": [
@@ -763,7 +767,7 @@
         {
           "id": "bursaya_goz_dik",
           "metin": "Adam toplamaya başladın; gözün Bursa'da.",
-          "etiket": "tarihte_olan",
+          "etiket": "alternatif",
           "etki": {
             "asker": 6,
             "mesruiyet": {
@@ -855,10 +859,10 @@
         "WP-MUSA",
         "WP-MIHALOGLU"
       ],
-      "kaynakNotu": "Musa hükümdar olunca Şeyh Bedreddin'i kazasker yaptı. Bedreddin 1416'da I. Mehmed'e karşı isyan etti.",
+      "kaynakNotu": "Musa Rumeli'de hükümdar olunca (1410-1411) Şeyh Bedreddin'i kazasker yaptı (TDV-FETRET). Bedreddin 1416'da I. Mehmed'e karşı isyan etti. Kart bu yüzden 1410 güzünden önce gelmez.",
       "kosul": {
         "tur": [
-          4,
+          33,
           44
         ],
         "sehzade": [
@@ -985,7 +989,7 @@
         "DP-BIZANS1403",
         "KASTRITSIS"
       ],
-      "kaynakNotu": "İsa'nın 18 Mayıs 1403'te Süleyman'ın sağladığı kuvvetle Anadolu'ya döndüğü aktarılır; ikisinin gerçekten müttefik olup olmadığı Kastritsis'te tartışılır.",
+      "kaynakNotu": "İsa 18 Mayıs 1403'te Anadolu'ya döndü (DP-BIZANS1403 s. 248); Süleyman'ın ona kuvvet sağladığı Wikipedia'daki Ulubat maddesinde aktarılır (WP-ULUBAD). İkisinin gerçekten müttefik olup olmadığı Kastritsis'te tartışılır (s. 79-80, 92-94). Karttaki mektup kurgudur.",
       "celiski": true,
       "kosul": {
         "tur": [
@@ -1093,7 +1097,7 @@
     {
       "id": "venedik_yenileme",
       "baslik": "Venedik ahdi yenilemek istiyor",
-      "metin": "Venedik balyosu geldi: Gelibolu'da yapılan ahdin yenilenmesini, karşılığında yıllık ödemeyi sürdürmeyi teklif ediyor.",
+      "metin": "Venedik elçisi geldi: Gelibolu'da yapılan ahdin yenilenmesini, karşılığında yıllık ödemeyi sürdürmeyi teklif ediyor.",
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-SELYMBRIA",
@@ -1165,7 +1169,7 @@
         "TDV-FETRET",
         "TDV-CANDARLI-IBRAHIM"
       ],
-      "kaynakNotu": "Musa'nın haraç için İstanbul'a gönderdiği Çandarlı İbrahim geri dönmedi; imparatorla iş birliği yaptı.",
+      "kaynakNotu": "Musa'nın haraç için İstanbul'a gönderdiği Çandarlı İbrahim geri dönmedi; imparatorla iş birliği yaptı ve sonra Bursa'da Mehmed'in hizmetine geçti (TDV-CANDARLI-IBRAHIM). İbrahim'in gitmeden önceki hoşnutsuzluğu ve \"haraçla döndü\" sonucu kurgudur; o sonuç günlüğe alternatif olarak yazılır.",
       "kosul": {
         "tur": [
           20,
@@ -1201,7 +1205,8 @@
             "yoksaMetin": "İbrahim haraçla döndü.",
             "yoksa": {
               "akce": 12
-            }
+            },
+            "yoksaEtiket": "alternatif"
           }
         },
         {
@@ -5902,7 +5907,7 @@
         "KASTRITSIS",
         "TDV-CUNEYD"
       ],
-      "kaynakNotu": "WP-JUNAYD'e göre Süleyman 1410'da Cüneyd'i Rumeli'ye götürüp Ohri valisi yaptı ve eski beyliğine yeni bir vali atadı (Dukas). Kastritsis, Dukas'a dayanarak Süleyman'ın Cüneyd'i yanında Rumeli'ye götürdüğünü (s. 144) ve onu 'Bulgaristan'a' gönderdiğini yazar (s. 151); kaynaktaki 'Achridai' adının Ohri olması muhtemeldir ama Balfour başka bir okuma önerir. TDV atamanın tarihini vermez. Ohri oyun haritasında yoktur.",
+      "kaynakNotu": "WP-JUNAYD'e göre Süleyman 1410'da Cüneyd'i Rumeli'ye götürüp Ohri valisi yaptı ve eski beyliğine yeni bir vali atadı (Dukas). Kastritsis, Dukas'a dayanarak Süleyman'ın Cüneyd'i yanında Rumeli'ye götürdüğünü (s. 144-145) ve onu 'Bulgaristan'a' gönderdiğini yazar (s. 151); kaynaktaki 'Achridai' adının Ohri olması muhtemeldir ama Balfour başka bir okuma önerir. TDV atamanın tarihini vermez. Ohri oyun haritasında yoktur.",
       "celiski": true,
       "kosul": {
         "tur": [
@@ -6248,7 +6253,7 @@
         "KASTRITSIS",
         "WP-SULEYMAN"
       ],
-      "kaynakNotu": "WP-EDIRNE1410'a göre Süleyman, Edirne zaferinden sonra Musa'nın peşine bir ordu gönderdi ama onu artık tehdit saymayıp Edirne'de kaldı; vakanüvisler onu eğlenceye dalmış gösterir. Musa aşağı Tuna'ya çekilip Mircea'yla buluştu. Dukas'a göre Musa gönderilen kuvveti Sofya'da yendi; Kastritsis (s. 156-158) bu anlatıların kısmen edebî ve siyasi amaçlı olduğunu belirtir.",
+      "kaynakNotu": "WP-EDIRNE1410'a göre Süleyman, Edirne zaferinden sonra Musa'nın peşine bir ordu gönderdi ama onu artık tehdit saymayıp Edirne'de kaldı; vakanüvisler onu eğlenceye dalmış gösterir. Musa aşağı Tuna'ya çekilip Mircea'yla buluştu. Dukas'a göre Musa gönderilen kuvveti Sofya'da yendi; Kastritsis (s. 155-158) bu anlatıların kısmen edebî ve siyasi amaçlı olduğunu belirtir.",
       "celiski": false,
       "kosul": {
         "tur": [
@@ -7350,7 +7355,7 @@
         "ELAM2011",
         "KASTRITSIS"
       ],
-      "kaynakNotu": "Musa'nın Karaman'da, Süleyman'ın tehdidine rağmen iyi karşılandığını Neşrî aktarır (ELAM2011 s. 22; KASTRITSIS s. 131). Elam'ın tezine göre Musa Karaman'a, beyin aracılığıyla İmparator Manuel'in desteğini kazanmak için gitti ve geçiş Bizans, Sırbistan, Eflak, Karaman ve Kastamonu'nun içinde olduğu geniş bir ittifakla gerçekleşti (s. 26-27, 31-33); Osmanlı kronikleri ise geçişi Mehmed, İsfendiyar ve Mircea'ya bağlar. Karaman beyinin sözleri kurgudur.",
+      "kaynakNotu": "Musa'nın Karaman'da, Süleyman'ın tehdidine rağmen iyi karşılandığını Neşrî aktarır (ELAM2011 s. 22; KASTRITSIS s. 130-131). Elam'ın tezine göre Musa Karaman'a, beyin aracılığıyla İmparator Manuel'in desteğini kazanmak için gitti ve geçiş Bizans, Sırbistan, Eflak, Karaman ve Kastamonu'nun içinde olduğu geniş bir ittifakla gerçekleşti (s. 26-27, 31-33); Osmanlı kronikleri ise geçişi Mehmed, İsfendiyar ve Mircea'ya bağlar. Karaman beyinin sözleri kurgudur.",
       "celiski": true,
       "kosul": {
         "tur": [
@@ -7449,7 +7454,10 @@
           "candar",
           "karaman",
           "germiyan"
-        ]
+        ],
+        "bayrak": {
+          "kirsehir": true
+        }
       },
       "zorunlu": true,
       "secenekler": [
@@ -9481,7 +9489,7 @@
         "KASTRITSIS",
         "WP-MIRCEA"
       ],
-      "kaynakNotu": "Kastritsis'e (s. 136, 140) göre Dobruca Türk akıncılarının en kalabalık yurtlarından biriydi ve Süleyman'ın Hristiyanlarla barışı yüzünden boşta kalan akıncılar Mircea'nın topraklarını vuruyordu; Mircea bu akınlardan çok çekmişti ve Musa'yı destekledi. WP-MIRCEA'ya göre Mircea 1404'te Dobruca'ya yeniden hâkim oldu. Elçi sahnesi kurgudur; akınların sürdüğü belgelidir.",
+      "kaynakNotu": "Kastritsis'te Dobruca'nın Türk akıncılarının en kalabalık yurtlarından biri olduğu (s. 136) ve Mircea'nın akınlardan çok çekip Musa'yı desteklediği (s. 140) ayrı yerlerde aktarılır; akınların Süleyman'ın Hristiyanlarla barışı yüzünden arttığı bağı bu kartın yorumudur. WP-MIRCEA'ya göre Mircea 1404'te Dobruca'ya yeniden hâkim oldu. Elçi sahnesi kurgudur; akınların sürdüğü belgelidir.",
       "celiski": false,
       "kosul": {
         "tur": [

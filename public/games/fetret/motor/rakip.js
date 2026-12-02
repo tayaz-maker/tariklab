@@ -35,6 +35,12 @@ function tarihiEgilim(durum, veri, p, bolgeId) {
 
 /** Bu kadar kin biriktiren kardeş karşısındakini öncelikli hedef sayar (ahit de kabul etmez). */
 export const KIN_ESIGI = 30;
+/** Bu kadar kin suikasta götürür; altı iftira ve isyan kışkırtmayla yetinir. */
+export const KAN_DAVASI = 80;
+/** Kinle kurulan iki tertip arasında geçmesi gereken mevsim. */
+export const KIN_TERTIP_ARASI = 12;
+const KIN_ESIK_TABANI = 1.05;
+const BOZGUN_HAFIZASI = 6;
 
 function hedefDegeri(durum, veri, p, bolgeId, ayar) {
   const s = durum.sehzadeler[p];
@@ -69,9 +75,12 @@ function seferEsigi(durum, veri, p, bolgeId, tahmin, ayar) {
   const rakip = b.sahip && durum.sehzadeler[b.sahip] ? b.sahip : null;
   let esik = rakip ? k.esik - durum.tur * 0.009 - (durum.tur >= 36 ? 0.12 : 0) : 1.15;
   if (rakip && tahmin.tip === "garnizon") esik = Math.min(esik, 1.2);
-  // Kin gözü karartır: kinli kardeş daha elverişsiz oranda da saldırır (60 kin: eşik 0,3 düşer).
+  // Kin gözü karartır: kinli kardeş daha elverişsiz oranda da saldırır (60 kin: eşik 0,3 düşer),
+  // ama kazanamayacağı savaşa girmez: kin eşiği 1,05'in altına indiremez.
   const kin = rakip ? Math.max(0, s.kin[rakip] ?? 0) : 0;
-  esik -= Math.min(0.3, kin / 200);
+  if (kin > 0 && esik > KIN_ESIK_TABANI) esik = Math.max(KIN_ESIK_TABANI, esik - Math.min(0.3, kin / 200));
+  // Yakın zamanda eli boş döndüğü ile yeniden yürümeden önce belirgin bir üstünlük arar (aynı duvara baş vurmaz).
+  if (s.sonBozgun?.bolge === bolgeId && durum.tur - s.sonBozgun.tur < BOZGUN_HAFIZASI) esik += 0.5;
   if (rakip && yasayanlar(durum).length === 2) esik -= 0.15;
   // Sürgün bir avuç adamla sefere çıkmaz; kin bağladığı kardeşe karşı daha azıyla da dener.
   if (s.durum === "surgun" && s.asker < (kin >= KIN_ESIGI ? 11 : 16)) esik += 5;
@@ -373,11 +382,13 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
     case "tertip": {
       // Kin tertibin de hedefini seçer: kinli kardeş, en güçlü rakip olmasa da hedef alınır.
       const kin = Math.max(0, s.kin[e.hedef] ?? 0);
-      // Kin tek bir işe bağlanır: elinde süren bir tertip varken yenisini kurmaz (saray entrikaya boğulmasın).
-      const kinli = kin >= KIN_ESIGI && !durum.tertipler.some((t) => t.kim === p);
+      // Kin tek bir işe bağlanır: elinde süren bir tertip varken ya da yakın zamanda tertip kurmuşken yenisini kurmaz
+      // (saray entrikaya boğulmasın; açığa çıkan tertip karşı tertibi, o da yenisini doğurup sarmal kurmasın).
+      const kinli = kin >= KIN_ESIGI && !durum.tertipler.some((t) => t.kim === p) && !(Number.isInteger(s.sonTertip) && durum.tur - s.sonTertip < KIN_TERTIP_ARASI);
       if (s.akce < (kinli ? 22 : 28)) return 0;
       const hedefGuclu = e.hedef === enGuclu;
-      if (kinli && e.tur === "suikast") return kin >= 50 || k.zalim > 0.6 ? 10 + kin / 10 + sucOrtaklari(durum, veri, p, e.hedef).length * 2 : 0;
+      // Suikast ancak kan davasına dönmüş kinle kurulur; altı iftira ve isyanla yetinir.
+      if (kinli && e.tur === "suikast") return kin >= KAN_DAVASI ? 10 + kin / 10 + sucOrtaklari(durum, veri, p, e.hedef).length * 2 : 0;
       if (kinli && e.tur === "iftira" && e.alan === "hanedan") return 7 + kin / 20;
       if (kinli && e.tur === "isyan" && durum.sehzadeler[e.hedef].mesruiyet.halk < 50) return 7 + kin / 20;
       if (e.tur === "suikast") return hedefGuclu && (kilit || (k.zalim > 0.8 && durum.tur >= 16)) ? 11 + (gecOyun ? 6 : 0) + sucOrtaklari(durum, veri, p, e.hedef).length * 2 : 0;

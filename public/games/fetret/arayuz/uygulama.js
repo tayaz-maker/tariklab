@@ -71,6 +71,7 @@ const U = {
   },
   aktorAc: (id) => aktorAc(U, id),
   yap: (e) => eylemYap(e),
+  yardim: () => yardimPenceresi(P, () => kararlariAc(true)),
   kararlariAc: () => kararlariAc(true),
 };
 
@@ -132,8 +133,9 @@ function ipuclariniKur() {
 const bildirimKutusu = h("div", { class: "bildirimler", role: "status", "aria-live": "polite" });
 function bildir(metin, ton = "notr") {
   const satir = h("div", { class: `bildirim bildirim-${ton}` }, metin);
+  if (!bildirimKutusu.isConnected) document.body.append(bildirimKutusu);
   bildirimKutusu.append(satir);
-  while (bildirimKutusu.children.length > 3) bildirimKutusu.firstChild.remove();
+  while (bildirimKutusu.children.length > 2) bildirimKutusu.firstChild.remove();
   const sure = Math.min(6500, 2600 + String(metin).length * 35);
   setTimeout(() => satir.classList.add("soluyor"), sure);
   setTimeout(() => satir.remove(), sure + 700);
@@ -150,9 +152,14 @@ function otomatikKaydet() {
 function yuvaAdi(n) {
   return n === OTOMATIK_YUVA ? "Otomatik kayıt" : `Yuva ${n}`;
 }
+/** Yuva bilgisi geçerli mi? (Depoda yabancı ya da bozuk bir kayıt durabilir.) */
+function yuvaGecerli(bilgi) {
+  return Boolean(bilgi && veri.sehzade[bilgi.oyuncu] && Number.isInteger(bilgi.tur) && bilgi.tur >= 0 && bilgi.tur <= veri.sabit.turSayisi && M.MODLAR.includes(bilgi.mod));
+}
 function yuvaOzeti(bilgi) {
   if (!bilgi) return "boş";
-  return `${veri.sehzade[bilgi.oyuncu]?.ad ?? bilgi.oyuncu} · ${M.turAdi(Math.min(43, bilgi.tur))} · ${bilgi.mod === "tarihi" ? "tarihî" : "alternatif"}${bilgi.bitti ? " · bitti" : ""}`;
+  if (!yuvaGecerli(bilgi)) return "okunamayan kayıt";
+  return `${veri.sehzade[bilgi.oyuncu].ad} · ${M.turAdi(Math.min(veri.sabit.turSayisi - 1, bilgi.tur))} · ${bilgi.mod === "tarihi" ? "tarihî" : "alternatif"}${bilgi.bitti ? " · bitti" : ""}`;
 }
 function disaAktar() {
   const metin = M.kayitMetni(durum);
@@ -190,7 +197,7 @@ function menuPenceresi() {
               menuPenceresi();
             } }, "Kaydet")
           : null,
-        bilgi
+        yuvaGecerli(bilgi)
           ? h("button", { class: "dugme dugme-ikincil", type: "button", "data-is": "yukle", onclick: () => {
               const r = M.yuvadanYukle(depo, yuva, veri);
               if (!r.tamam) return bildir(r.hata, "kotu");
@@ -258,7 +265,7 @@ function girisEkrani() {
   durum = null;
   document.body.dataset.ekran = "giris";
   const yuvalar = M.yuvaBilgileri(depo).filter((y) => y.bilgi);
-  const sonKayit = yuvalar.find((y) => y.yuva === OTOMATIK_YUVA && !y.bilgi.bitti) ?? yuvalar.find((y) => !y.bilgi.bitti);
+  const sonKayit = yuvalar.find((y) => y.yuva === OTOMATIK_YUVA && yuvaGecerli(y.bilgi) && !y.bilgi.bitti) ?? yuvalar.find((y) => yuvaGecerli(y.bilgi) && !y.bilgi.bitti);
   doldur(kok,
     h(
       "main",
@@ -285,7 +292,7 @@ function girisEkrani() {
           h("button", { class: "dugme dugme-ikincil", type: "button", onclick: () => yardimPenceresi(P) }, "Nasıl oynanır"),
           h("button", { class: "dugme dugme-ikincil", type: "button", onclick: () => kaynaklarPenceresi(P, U) }, "Kaynakça"),
         ),
-        h("p", { class: "giris-dipnot" }, `${veri.kartSirasi.length} kaynaklı olay kartı · ${veri.aktorSirasi.length} bey, vezir, âlim ve komşu güç · ${veri.bolgeSirasi.length} il · tarihî ve alternatif mod`),
+        h("p", { class: "giris-dipnot" }, `${veri.kartSirasi.length} kaynaklı olay kartı · ${veri.aktorSirasi.length} bey, vezir, âlim ve komşu güç · ${veri.bolgeSirasi.length} il · tarihî ve alternatif kip`),
       ),
     ),
   );
@@ -312,7 +319,7 @@ function yeniOyunEkrani() {
         } },
         h("span", { class: "sehzade-bant" }),
         h("span", { class: "sehzade-ad" }, t.ad),
-        h("span", { class: "sehzade-zorluk" }, `Zorluk: ${t.zorluk}`),
+        h("span", { class: "sehzade-zorluk" }, `Yolu: ${t.zorluk}`),
         h("span", { class: "sehzade-tanitim" }, t.tanitim),
         h("span", { class: "sehzade-sayilar" }, b.bolgeler.length ? `${b.bolgeler.length} il` : "topraksız", ` · ${b.asker} bölük · ${b.akce} akçe`),
         h("span", { class: "sehzade-cubuklar" }, M.MESRUIYET.map((m) => h("span", { class: "mini-cubuk" }, h("span", {}, M.MESRUIYET_ADI[m]), cubuk(b.mesruiyet[m], { renk: t.renk }), h("b", {}, b.mesruiyet[m])))),
@@ -359,12 +366,21 @@ function oyunuAc(yeniDurum) {
   el.sekmeler = h("nav", { class: "sekmeler", role: "tablist", "aria-label": "Paneller" });
   el.panel = h("div", { class: "panel-govde", role: "tabpanel", tabindex: "0" });
   el.alt = h("footer", { class: "alt-cubuk" });
-  doldur(kok, h("div", { class: "oyun" }, el.ust, h("div", { class: "harita-bolmesi" }, el.haritaKap, el.haritaArac), h("aside", { class: "panel" }, el.sekmeler, el.panel), el.alt));
+  doldur(kok, h("div", { class: "oyun" }, el.ust, h("div", { class: "harita-bolmesi" }, el.haritaKap, el.haritaArac, bildirimKutusu), h("aside", { class: "panel" }, el.sekmeler, el.panel), el.alt));
   haritaNesnesi = haritaKur(el.haritaKap, {
     harita,
     veri,
     olaylar: { ilSec: (id) => U.ilSec(id), ulkeSec: (id) => veri.aktor[id] && U.aktorAc(id), ilIpucu, ulkeIpucu },
   });
+  // Dar ekranda harita bütünüyle sığınca yazılar okunmaz: oyuncunun bulunduğu yöreye yakınlaşılır.
+  if (window.innerWidth < 900) {
+    const ben = durum.sehzadeler[durum.oyuncu];
+    const il = ben.konum ?? M.bolgeleri(durum, durum.oyuncu)[0] ?? veri.saray[ben.saray]?.komsu[0] ?? veri.sehzade[durum.oyuncu].yurt[0];
+    if (il) {
+      haritaNesnesi.yakinlas(2);
+      haritaNesnesi.odakla(il);
+    }
+  }
   ciz();
   otomatikKaydet();
   if (durum.sonuc) sonucuGoster();
@@ -425,14 +441,15 @@ function ustCubuguCiz() {
   const ben = o.sehzadeler[p];
   const net = ben.gelir - ben.gider;
   const tanim = veri.sehzade[p];
+  const tehditSayisi = M.tehditler(durum, veri).filter((t) => t.duzey !== "dusuk").length;
   doldur(el.ust,
     h("button", { class: "dugme-simge", type: "button", "aria-label": "Menü", "data-is": "menu", onclick: menuPenceresi }, simge("menu")),
     h(
       "div",
-      { class: "ust-zaman", ipucu: () => h("div", {}, `Tur ${o.turNo} / ${o.turSayisi}. Oyun 1413 yazı bitince sona erer.`, h("br"), `Kip: ${o.mod === "tarihi" ? "tarihî" : "alternatif"} · ${veri.zorluk[o.zorluk].ad}`) },
+      { class: "ust-zaman", ipucu: () => h("div", {}, `Mevsim ${o.turNo} / ${o.turSayisi}. Oyun 1413 yazı bitince sona erer.`, h("br"), `Kip: ${o.mod === "tarihi" ? "tarihî" : "alternatif"} · ${veri.zorluk[o.zorluk].ad}`) },
       h("b", {}, o.zaman),
       h("span", { class: "tur-cubugu", "aria-hidden": "true" }, h("span", { style: { width: `${(o.turNo / o.turSayisi) * 100}%` } })),
-      h("small", {}, `Tur ${o.turNo}/${o.turSayisi}`),
+      h("small", {}, `Mevsim ${o.turNo}/${o.turSayisi}`),
     ),
     h("div", { class: "ust-sehzade", style: { "--renk": tanim.renk } }, nokta(tanim.renk), h("span", {}, h("b", {}, tanim.ad), h("small", {}, sehzadeHali(U, p)))),
     h(
@@ -443,6 +460,9 @@ function ustCubuguCiz() {
       h("small", { class: net >= 0 ? "iyi" : "kotu" }, isaretli(net)),
     ),
     h("div", { class: "ust-deger", ipucu: () => h("div", {}, `Ordu: ${ben.asker} bölük. Elindeki toprağın besleyebileceği en büyük ordu: ${ben.orduTavani}.`, h("br"), `Savaş bezginliği: ${sayi(ben.bezginlik)}`) }, simge("asker"), h("b", { "data-deger": "asker" }, ben.asker), h("small", {}, `/${ben.orduTavani}`)),
+    tehditSayisi
+      ? h("button", { class: "ust-tehdit", type: "button", "data-is": "tehdit", "aria-label": `${tehditSayisi} tehdit`, ipucu: () => h("div", {}, `${tehditSayisi} açık tehdit var: kuşatma ya da sana yürüyebilecek bir kardeş. Ayrıntı Divan sekmesinin başında.`), onclick: () => U.secimDegistir({ sekme: "divan" }) }, simge("ates"), h("b", {}, tehditSayisi))
+      : null,
     h(
       "div",
       { class: "ust-mesruiyet", role: "group", "aria-label": "Meşruiyet" },
@@ -497,7 +517,9 @@ function ciz() {
     if (e.tip === "intikal") hedefler[e.hedef] = "intikal";
     if (e.tip === "sefer") hedefler[e.hedef] = "sefer";
   }
-  haritaNesnesi.guncelle(durum, { mod: secim.mod, seciliIl: secim.il, hedefler });
+  const tehdit = {};
+  for (const t of M.tehditler(durum, veri)) if (t.duzey !== "dusuk") tehdit[t.bolge] = t.duzey;
+  haritaNesnesi.guncelle(durum, { mod: secim.mod, seciliIl: secim.il, hedefler, tehdit });
   // Sekmeler
   const sayac = { kardesler: 0, tertip: U.ozet().tertipler.filter((t) => t.hazir).length };
   doldur(el.sekmeler,
@@ -511,6 +533,7 @@ function ciz() {
       ),
     ),
   );
+  el.sekmeler.querySelector(".sekme.secili")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   const kaydirma = el.panel.dataset.sekme === secim.sekme ? el.panel.scrollTop : 0;
   el.panel.dataset.sekme = secim.sekme;
   doldur(el.panel, SEKME_CIZICI[secim.sekme](U));

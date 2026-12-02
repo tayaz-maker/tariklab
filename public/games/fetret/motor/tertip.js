@@ -115,6 +115,7 @@ export function tertipBaslat(durum, veri, p, secim) {
   durum.tertipSayaci += 1;
   const t = { id: durum.tertipSayaci, kim: p, tur: secim.tur, hedef: secim.hedef, aktor: secim.aktor ?? null, bolge: secim.bolge ?? null, alan: secim.alan ?? null, guc: 0, baslangic: durum.tur };
   durum.tertipler.push(t);
+  s.sonTertip = durum.tur;
   durum.istatistik.tertip += 1;
   gunlugeYaz(durum, { tip: "tertip", kim: p, hedef: secim.hedef, gizli: true, veri: { id: t.id, tur: t.tur }, metin: `${veri.sehzade[p].ad} gizlice bir tertip kurdu: ${tertipMetni(veri, t)}.` });
   return t;

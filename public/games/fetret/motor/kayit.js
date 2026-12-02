@@ -28,10 +28,15 @@ export function durumSorunlari(durum, veri) {
   for (const alan of ["sehzadeler", "bolgeler", "aktorler", "kusatmalar", "ittifak", "evlilik", "turKaydi", "bayraklar", "dunya", "olaySonucu", "kartTurlari", "istatistik"]) {
     if (!durum[alan] || typeof durum[alan] !== "object" || Array.isArray(durum[alan])) s.push(`Alan eksik: ${alan}.`);
   }
-  for (const alan of ["tertipler", "ahitler", "bekleyen", "gorulenKartlar", "planliKartlar", "gunluk"]) {
+  for (const alan of ["tertipler", "ahitler", "bekleyen", "gorulenKartlar", "planliKartlar", "gunluk", "sozler"]) {
     if (!Array.isArray(durum[alan])) s.push(`Liste eksik: ${alan}.`);
   }
+  if (!Number.isInteger(durum.sozKaydi?.tutulan) || !Number.isInteger(durum.sozKaydi?.bozulan)) s.push("Söz kaydı geçersiz.");
+  if (!Number.isInteger(durum.anlati?.toplam) || durum.anlati.toplam < 0) s.push("Anlatı sayacı geçersiz.");
   if (s.length) return s;
+  for (const soz of durum.sozler) {
+    if (!veri.aktor[soz?.kime] || !["akce", "makam", "sefer", "aman"].includes(soz.tur) || !["acik", "tutuldu", "bozuldu", "dustu"].includes(soz.durum)) s.push("Söz kaydı geçersiz.");
+  }
   for (const p of veri.sehzadeSirasi) {
     const x = durum.sehzadeler[p];
     if (!x) {

@@ -25,6 +25,8 @@ export function bedel(durum, veri, p, tur) {
 export const SIGINMA_ARASI = 4;
 /** Salma (olağanüstü vergi) yılda bir salınabilir: iki salma arasında en az bu kadar mevsim geçmelidir. */
 export const SALMA_ARASI = 4;
+/** Sürgünün bir divan eylemiyle topladığı taraftar (bölük). */
+export const TARAFTAR_BOLUGU = 4;
 export const SALMA_CARPANI = { olagan: 1.2, agir: 2.0 };
 
 /** Eylem sınıfları: "ordu" mevsimde bir kez yapılır, "divan" eylem puanı harcar, "serbest" bedelsizdir. */
@@ -99,7 +101,7 @@ function akinHedefleri(durum, veri, p) {
   return veri.aktorSirasi.filter((id) => veri.aktor[id].hristiyan && durum.aktorler[id].hayatta && veri.sinir[id].includes(s.konum));
 }
 
-function makamaUygun(veri, makamId, aktorId) {
+export function makamaUygun(veri, makamId, aktorId) {
   const m = veri.makam[makamId];
   const a = veri.aktor[aktorId];
   return m.uygun.includes(a.tur) && a.beceri[m.beceri] >= (m.enAzBeceri ?? 0);
@@ -371,8 +373,8 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
     }
     case "taraftar":
       s.akce -= MALIYET.taraftar;
-      s.asker += 4;
-      yaz("asker", `${ad} ${s.emanet ? "gözetim altında, gizlice" : "sürgünde"} 4 bölük taraftar topladı.`, { veri: { n: 4 } });
+      s.asker += TARAFTAR_BOLUGU;
+      yaz("asker", `${ad} ${s.emanet ? "gözetim altında, gizlice" : "sürgünde"} ${TARAFTAR_BOLUGU} bölük taraftar topladı.`, { veri: { n: TARAFTAR_BOLUGU } });
       break;
     case "lutuf": {
       s.akce -= bedel(durum, veri, p, "lutuf");

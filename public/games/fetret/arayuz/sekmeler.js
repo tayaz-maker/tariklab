@@ -1,7 +1,7 @@
 // FETRET arayüzü: yan panelin sekmeleri. Her işlev güncel durumdan bir DOM parçası kurar.
 // Kural yoktur: eylem listesi motordan (M.eylemler) gelir, burada yalnız yerleştirilir.
 import { h, sayi, isaretli, yuzde, simge, etkiRozetleri, dokumTablosu, tarihRozeti } from "./parcalar.js";
-import { aktorPenceresi, gunlukSatiri, yilTablosu, kaynaklarPenceresi } from "./pencereler.js";
+import { aktorPenceresi, gunlukSatiri, yilTablosu, kaynaklarPenceresi, kinMetni } from "./pencereler.js";
 
 export const SEKMELER = [
   { id: "divan", ad: "Divan", simge: "divan" },
@@ -25,6 +25,18 @@ export const EYLEM_SEKMESI = {
 };
 
 const DURUM_ADI = { hukumdar: "Hükümdar", surgun: "Sürgün", tutsak: "Tutsak" };
+const AHIT_NEDENI = {
+  ortak: "ikinizden de güçlü bir kardeş var",
+  cekinme: "senden çekiniyor",
+  oncelik: "önce büyük rakibiyle hesaplaşmak istiyor",
+  kin: "sana kin bağlamış",
+  soz: "ahit bozduğunu unutmuyor",
+  son: "sahada iki kardeş kaldı, taht tektir",
+  gurur: "kendinden zayıfa baş eğmez",
+  gerek: "buna gerek görmüyor",
+  emanet: "rehineyle ahit olmaz",
+  kusatma: "aranızda kuşatma sürüyor",
+};
 const ARAZI_ADI = { ova: "Ova", dag: "Dağlık", kiyi: "Kıyı" };
 const ESER_ADI = { vakif: "Vakıf", han: "Han" };
 
@@ -95,6 +107,7 @@ export function sekmeDivan(U) {
           }),
         )
       : null,
+    s.durum === "hukumdar" ? h("p", { class: "dipnot" }, `Duruş: ${M.DURUS_ADI[s.durus]}. Düşman komşu iline yürüdüğünde ordunun ne yapacağını belirler.`) : null,
     !o.orduHakki ? h("p", { class: "dipnot" }, "Ordu bu mevsim hareket etti.") : null,
     seferler,
     tip("hucum").map((e) => eylemDugmesi(U, e, { simgeAdi: "kusatma" })),
@@ -108,7 +121,7 @@ export function sekmeDivan(U) {
   const divanEylemleri = [
     ...tip("vergi").map((e) => eylemDugmesi(U, e, { simgeAdi: "akce", ipucu: () => h("div", {}, `Hazineye yaklaşık ${sayi(o.sehzadeler[p].gelir * M.SALMA_CARPANI[e.agir ? "agir" : "olagan"])} akçe girer. Yılda bir salınır.`) })),
     ...tip("asker").map((e) => eylemDugmesi(U, e, { metin: `Asker yaz (+${M.askerKotasi(d, veri, p)} bölük)`, simgeAdi: "asker" })),
-    ...tip("taraftar").map((e) => eylemDugmesi(U, e, { metin: "Taraftar topla (+4 bölük)", simgeAdi: "asker" })),
+    ...tip("taraftar").map((e) => eylemDugmesi(U, e, { metin: `Taraftar topla (+${M.TARAFTAR_BOLUGU} bölük)`, simgeAdi: "asker" })),
     ...tip("divan").map((e) => eylemDugmesi(U, e, { simgeAdi: "divan", ipucu: () => h("div", {}, "Halk ve ulema hoşnut olur; en güçlü beyin gücenir.") })),
     ...tip("ilan").map((e) => eylemDugmesi(U, e, { simgeAdi: "hanedan" })),
     ...tip("kacis").map((e) => eylemDugmesi(U, e, { simgeAdi: "zincir" })),
@@ -138,7 +151,49 @@ export function sekmeDivan(U) {
     }),
     s.durum !== "hukumdar" ? h("p", { class: "dipnot" }, "Siyaset devlet işidir: yürürlüğe koymak için toprak tutan hükümdar olmalısın.") : null,
   );
-  return h("div", {}, ordu, divan, siyasetler);
+  // Tehditler: sana yürüyebilecek kardeşler ve süren kuşatmalar (motorun açık bilgiden çıkardığı liste).
+  const tehditListesi = M.tehditler(d, veri);
+  const DUZEY = { yuksek: "yüksek", orta: "orta", dusuk: "düşük" };
+  const tehdit = tehditListesi.length
+    ? h(
+        "section",
+        { class: "bolum tehditler", "data-tehdit": tehditListesi.length },
+        h("h3", {}, simge("ates"), `Tehdit (${tehditListesi.length})`),
+        tehditListesi.slice(0, 4).map((t) =>
+          h(
+            "button",
+            { class: `tehdit tehdit-${t.duzey}`, type: "button", onclick: () => U.ilSec(t.bolge) },
+            nokta(veri.sehzade[t.kim].renk),
+            h("span", { class: "tehdit-metin" }, t.tur === "kusatma" ? `${veri.sehzade[t.kim].ad} ${veri.bolge[t.bolge].kisa} kalesini kuşatıyor${t.icerde ? "; içeridesin" : ""}` : `${veri.sehzade[t.kim].ad} ${veri.bolge[t.bolge].kisa} üstüne yürüyebilir`),
+            h("span", { class: "rozet rozet-kotu" }, t.tur === "kusatma" ? `kuşatma ${sayi(t.ilerleme)}` : `güç ${sayi(t.oran)} · ${DUZEY[t.duzey]}`),
+          ),
+        ),
+        tehditListesi.length > 4 ? h("p", { class: "dipnot" }, `ve ${tehditListesi.length - 4} tehdit daha. Ahit, asker ya da ordunun duruşu tehdidi azaltır.`) : h("p", { class: "dipnot" }, "Güç 1'in üstündeyse saldıran üstündür. Ahit, asker ya da ordunun yeri tehdidi azaltır."),
+      )
+    : null;
+
+  // İlk mevsimin kısa rehberi: ne yapabilirsin?
+  const rehber =
+    d.tur <= 1 && !d.sonuc
+      ? h(
+          "section",
+          { class: "bolum rehber" },
+          h("h3", {}, simge("yardim"), "Bu mevsim ne yapabilirsin?"),
+          h(
+            "ol",
+            { class: "rehber-liste" },
+            s.emanet
+              ? [h("li", {}, "Rehinesin: yürüyemezsin. Aşağıdan gizlice taraftar topla ya da Saray sekmesinden maiyetine ihsanda bulun."), h("li", {}, "Timur Anadolu'dan çekilince (1403 baharı) serbest kalırsın; o güne akçe ve adam biriktir."), h("li", {}, "Hazır olunca alttaki “Mevsimi bitir”e bas.")]
+              : [
+                  h("li", {}, s.durum === "hukumdar" ? "Ordun için bir hamle seç: aşağıda sefer açabileceğin iller ve güç oranları yazar (1'in üstü senden yana)." : "Topraksızsın: taraftar topla, ev sahibinin gönlünü al; sınırındaki bir il zayıfsa sefere çık."),
+                  h("li", {}, `Üç divan eylemin var: asker yaz, salma sal, divan kur; ya da Saray sekmesinden bir beye ihsanda bulun, Kardeşler sekmesinden ahit öner.`),
+                  h("li", {}, "Üstteki dört çubuk meşruiyetindir; üstüne gelirsen ya da dokunursan neden değiştiğini görürsün. Hazır olunca “Mevsimi bitir”e bas."),
+                ],
+          ),
+        )
+      : null;
+
+  return h("div", {}, tehdit, rehber, ordu, divan, siyasetler);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -152,7 +207,7 @@ export function sekmeIl(U) {
   const ozetSatiri = (id) => {
     const b = d.bolgeler[id];
     const sahip = b.asi ? b.asi.ad : b.sahip ? (veri.sehzade[b.sahip]?.ad ?? veri.aktor[b.sahip]?.ad) : "Sahipsiz";
-    return h("button", { class: ["il-satiri", id === secili ? "secili" : ""], type: "button", "data-il-satiri": id, onclick: () => U.ilSec(id) }, nokta(veri.sehzade[b.sahip]?.renk ?? "#9a8f76"), h("span", { class: "il-ad" }, veri.bolge[id].kisa), h("span", { class: "il-bilgi" }, `${sahip} · gelir ${veri.bolge[id].gelir} · sur ${b.kale}${b.huzursuzluk >= 3 ? ` · huzursuz ${b.huzursuzluk}` : ""}`));
+    return h("button", { class: ["il-satiri", id === secili ? "secili" : ""], type: "button", "data-il-satiri": id, onclick: () => U.ilSec(id) }, nokta(veri.sehzade[b.sahip]?.renk ?? "#9a8f76"), h("span", { class: "il-ad" }, veri.bolge[id].kisa), h("span", { class: "il-bilgi" }, `${sahip} · gelir ${veri.bolge[id].gelir} · sur ${b.kale}${b.huzursuzluk >= 3 ? ` · huzursuz ${sayi(b.huzursuzluk)}` : ""}`));
   };
 
   let ayrinti = null;
@@ -241,7 +296,7 @@ export function sekmeSaray(U) {
     return bolum({ vezir: "Vezirler ve kullar", bey: "Beyler", ucbeyi: "Uç beyleri", ulema: "Ulema", tuccar: "Tüccarlar", disguc: "Komşu güçler" }[tur], idler.map(satir));
   });
   const olenler = veri.aktorSirasi.filter((id) => !d.aktorler[id].hayatta);
-  return h("div", {}, makamlar, h("p", { class: "dipnot" }, `Sayı, o kişinin sana bağlılığıdır (0-100). Çizgiler: ${M.ESIK.birak} altında efendisini bırakır, ${M.ESIK.katil} üstünde saf tutar. Ada tıklarsan hesabın dökümünü görürsün.`), gruplar, olenler.length ? bolum("Ölenler", h("p", { class: "dipnot" }, olenler.map((id) => veri.aktor[id].ad).join(", "))) : null);
+  return h("div", {}, makamlar, h("p", { class: "dipnot" }, `Sayı, o kişinin sana bağlılığıdır (0-100). Çizgiler: ${M.ESIK.birak} altında efendisini bırakır, ${M.ESIK.katil} üstünde saf tutar. Adına tıklarsan hesabın dökümünü görürsün.`), gruplar, olenler.length ? bolum("Ölenler", h("p", { class: "dipnot" }, olenler.map((id) => veri.aktor[id].ad).join(", "))) : null);
 }
 
 /** Aktör penceresini o aktöre ait eylem düğmeleriyle açar. */
@@ -274,10 +329,21 @@ export function sekmeKardesler(U) {
       { class: "kardes", "data-kardes": q, style: { borderColor: tanim.renk } },
       h("header", {}, nokta(tanim.renk), h("h3", {}, tanim.ad), h("span", { class: "rozet rozet-notr" }, DURUM_ADI[x.durum])),
       h("p", { class: "satir" }, sehzadeHali(U, q), x.ilan ? " · hükümdarlığını ilan etti" : "", x.kan ? ` · elinde ${x.kan} kardeş kanı` : ""),
-      h("div", { class: "bilgiler" }, h("div", { class: "bilgi" }, h("span", {}, "İl"), h("b", {}, x.iller.length)), h("div", { class: "bilgi" }, h("span", {}, "Asker"), h("b", {}, x.asker)), h("div", { class: "bilgi" }, h("span", {}, "Güç payı"), h("b", {}, `%${x.gucPayi}`)), h("div", { class: "bilgi" }, h("span", {}, "Sana kini"), h("b", { class: kin >= 30 ? "kotu" : "" }, kin))),
+      h("div", { class: "bilgiler" }, h("div", { class: "bilgi" }, h("span", {}, "İl"), h("b", {}, x.iller.length)), h("div", { class: "bilgi" }, h("span", {}, "Asker"), h("b", {}, x.asker)), h("div", { class: "bilgi" }, h("span", {}, "Güç payı"), h("b", {}, `%${x.gucPayi}`)), h("div", { class: "bilgi", title: kinMetni(tanim.ad, kin, M.KIN_ESIGI) }, h("span", {}, "Sana kini"), h("b", { class: kin >= M.KIN_ESIGI ? "kotu" : kin <= -5 ? "iyi" : "" }, kin <= -5 ? "dost" : kin < 10 ? "yok" : kin))),
       h("div", { class: "mini-cubuklar" }, M.MESRUIYET.map((m) => h("div", { class: "mini-cubuk", title: `${M.MESRUIYET_ADI[m]} ${Math.round(x.mesruiyet[m])}` }, h("span", {}, M.MESRUIYET_ADI[m]), cubuk(x.mesruiyet[m], { renk: tanim.renk }), h("b", {}, Math.round(x.mesruiyet[m]))))),
       ahit ? h("p", { class: "satir" }, simge("zincir"), `${M.AHIT_ADI[ahit.tur]}: ${M.turAdi(Math.min(43, ahit.bitis))} sonuna dek`) : null,
-      eylemler.length ? h("div", { class: "eylemler" }, eylemler.map((e) => eylemDugmesi(U, e, { sinif: e.tip === "infaz" ? "eylem-kan" : "" }))) : null,
+      eylemler.length
+        ? h(
+            "div",
+            { class: "eylemler" },
+            eylemler.map((e) => {
+              if (e.tip !== "ahit") return eylemDugmesi(U, e, { sinif: e.tip === "infaz" ? "eylem-kan" : "" });
+              // Kardeşin yanıtı düz kuraldır (ahitDegerlendir): önceden gösterilir, böylece boşa eylem harcanmaz.
+              const yanit = M.ahitDegerlendir(d, veri, q, p, e.tur);
+              return h("div", { class: "ahit-onerisi" }, eylemDugmesi(U, e), h("span", { class: ["rozet", yanit.kabul ? "rozet-iyi" : "rozet-kotu"] }, yanit.kabul ? `Kabul eder: ${AHIT_NEDENI[yanit.neden] ?? ""}` : `Reddeder: ${AHIT_NEDENI[yanit.neden] ?? ""}`));
+            }),
+          )
+        : null,
       kisi ? h("details", { class: "kaynak-notu" }, h("summary", {}, "Tarihte"), h("p", {}, [kisi.rol, kisi.not].filter(Boolean).join(" ")), kisi.celiski ? h("p", {}, tarihRozeti(null, true), " ", kisi.celiski.konu, ": ", kisi.celiski.versiyonlar.map((v) => v.iddia).join(" / ")) : null) : null,
     );
   };
@@ -287,7 +353,7 @@ export function sekmeKardesler(U) {
     {},
     bolum(null, h("p", { class: "satir" }, nokta(veri.sehzade[p].renk), h("b", {}, veri.sehzade[p].ad), ` · ${sehzadeHali(U, p)} · ${ben.iller.length} il · güç payı %${ben.gucPayi}`, ben.kan ? ` · elinde ${ben.kan} kardeş kanı` : "")),
     veri.sehzadeSirasi.filter((q) => q !== p).map(kart),
-    h("p", { class: "dipnot" }, `Ahit ${M.AHIT_SURESI / 4} yıl sürer. Kini 30'u aşan kardeş ahit kabul etmez ve seni öncelikli hedef sayar.`),
+    h("p", { class: "dipnot" }, `Ahit ${M.AHIT_SURESI / 4} yıl sürer. Kini ${M.KIN_ESIGI} ve üstünde olan kardeş ahit kabul etmez ve seni öncelikli hedef sayar. Ahit önerirken düğmede kardeşin ne diyeceği yazar.`),
   );
 }
 

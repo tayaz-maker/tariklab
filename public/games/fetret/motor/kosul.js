@@ -261,6 +261,7 @@ export function etkiUygula(durum, veri, p, etki, neden = "Olay") {
       makamdanDusur(durum, a);
       k.taraf = yeni && durum.sehzadeler[yeni]?.hayatta ? yeni : null;
       if (k.taraf) safaBagla(durum, a, k.taraf);
+      else k.biat = durum.tur; // kart onu saftan çıkardı (zindan, kovulma): iki mevsim kimsenin safını tutmaz
     }
   }
   if (etki.tertip) for (const t of durum.tertipler) if (t.kim === p) t.guc = sinirla(t.guc + etki.tertip, 0, 100);

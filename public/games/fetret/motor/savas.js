@@ -1,6 +1,6 @@
 import { sans, sinirla, zarAralik } from "./rng.js";
 import {
-  ahitBul, bolgeleri, gunlugeYaz, icerde, kinEkle, kisMi, kusatmasi, makamBecerisi, mesruiyetEkle, ozellikVar, siyasetCarpani, taraftarlar,
+  ahitBul, bolgeleri, gunlugeYaz, icerde, kinEkle, kisMi, kusatmasi, makamBecerisi, mesruiyetEkle, ozellikVar, siyasetCarpani, taraftarlar, kinTabanli,
 } from "./durum.js";
 import { aktorSahada, bogazAcik, hafizaEkle, lutufEkle } from "./sadakat.js";
 import { esirDus, surguneGit, tutsaklariSal } from "./kardes.js";
@@ -423,12 +423,15 @@ function bozgunAkibeti(durum, veri, galip, maglup, yakalanma, baglam) {
 }
 
 /** Kardeşle ahdi çiğneyip üzerine yürümek: hanedan ve ulema bunu affetmez, kimse sözüne bir daha kolay güvenmez. */
+/** Kardeşle edilen ahdi çiğnemenin bedeli (arayüz uyarıda bunu gösterir). */
+export const AHIT_BOZMA = { hanedan: -8, ulema: -5, hatir: -4, kin: 30 };
+
 function ahdiCigne(durum, veri, p, q) {
   durum.ahitler = durum.ahitler.filter((x) => !((x.a === p && x.b === q) || (x.a === q && x.b === p)));
-  mesruiyetEkle(durum, p, "hanedan", -8, "Ahdi bozdu");
-  mesruiyetEkle(durum, p, "ulema", -5, "Ahdi bozdu");
-  for (const id of veri.aktorSirasi) hafizaEkle(durum, id, p, -4);
-  kinEkle(durum, q, p, 30);
+  mesruiyetEkle(durum, p, "hanedan", AHIT_BOZMA.hanedan, "Ahdi bozdu");
+  mesruiyetEkle(durum, p, "ulema", AHIT_BOZMA.ulema, "Ahdi bozdu");
+  for (const id of veri.aktorSirasi) hafizaEkle(durum, id, p, AHIT_BOZMA.hatir);
+  kinTabanli(durum, q, p, AHIT_BOZMA.kin); // ahdin yumuşattığı kin sıfırdan sayılır: ihanet her zaman eşiği aşar
   durum.sehzadeler[p].ahitBozdu = true;
   gunlugeYaz(durum, { tip: "ahit_bozuldu", kim: p, hedef: q, metin: `${veri.sehzade[p].ad}, kardeşi ${veri.sehzade[q].ad} ile ettiği ahdi çiğneyip üzerine yürüdü.` });
 }
@@ -709,10 +712,16 @@ export function seferYap(durum, veri, p, bolgeId) {
   const kendiKusatmasi = kusatmasi(durum, p);
   if (kendiKusatmasi && kendiKusatmasi !== bolgeId) kusatmayiKaldir(durum, veri, kendiKusatmasi, "ordu başka sefere çıktı");
   const sonuc = { tamam: true, bolge: bolgeId, hedefTuru: hedef.tur, bogaz: hedef.bogaz, esir: null, ihanetler: [] };
-  if (hedef.tur === "yardim" || hedef.tur === "huruc") return yardimSavasi(durum, veri, p, bolgeId, hedef.tur, sonuc);
   const sahip = durum.bolgeler[bolgeId].sahip;
-  if (sahip && durum.sehzadeler[sahip]) return kardesSeferi(durum, veri, p, sahip, bolgeId, sonuc);
-  return yerelSefer(durum, veri, p, bolgeId, sonuc);
+  const r =
+    hedef.tur === "yardim" || hedef.tur === "huruc"
+      ? yardimSavasi(durum, veri, p, bolgeId, hedef.tur, sonuc)
+      : sahip && durum.sehzadeler[sahip]
+        ? kardesSeferi(durum, veri, p, sahip, bolgeId, sonuc)
+        : yerelSefer(durum, veri, p, bolgeId, sonuc);
+  // Eli boş dönülen ilin kaydı: rakip aynı duvara üst üste yürümesin diye (rakip.js) tutulur.
+  if (r.kazandi === false && s.hayatta) s.sonBozgun = { bolge: bolgeId, tur: durum.tur };
+  return r;
 }
 
 /** Kuşatılan kaleye hücum: sonuç hemen alınır ama kayıp ağırdır. */
@@ -799,4 +808,31 @@ export function kusatmalariIsle(durum, veri) {
       if (icerdeki && durum.sehzadeler[icerdeki].hayatta) bozgunAkibeti(durum, veri, k.kim, icerdeki, 0.65, "kale_dustu");
     }
   }
+}
+
+/**
+ * Oyuncuya yönelen açık tehditler (arayüz için). Yalnız herkesin görebildiği bilgiye bakar: orduların yeri,
+ * sınırlar, güç oranı, ahitler ve süren kuşatmalar. Gizli tertipleri göstermez.
+ */
+export function tehditler(durum, veri) {
+  const p = durum.oyuncu;
+  const ben = durum.sehzadeler[p];
+  if (!ben.hayatta || durum.sonuc) return [];
+  const liste = [];
+  for (const [bolge, k] of Object.entries(durum.kusatmalar)) {
+    if (durum.bolgeler[bolge].sahip === p) liste.push({ tur: "kusatma", kim: k.kim, bolge, duzey: "yuksek", ilerleme: k.ilerleme, icerde: k.icerde === p, oran: null });
+  }
+  for (const q of Object.keys(durum.sehzadeler)) {
+    const r = durum.sehzadeler[q];
+    if (q === p || !r.hayatta || r.durum === "tutsak" || r.emanet || r.asker < EN_AZ_SEFER_ASKERI) continue;
+    if (ahitBul(durum, p, q)) continue;
+    for (const h of seferHedefleri(durum, veri, q)) {
+      if (durum.bolgeler[h.bolge].sahip !== p || durum.kusatmalar[h.bolge]) continue;
+      const t = seferTahmini(durum, veri, q, h.bolge);
+      if (t.oran < 0.9) continue;
+      liste.push({ tur: "sefer", kim: q, bolge: h.bolge, oran: t.oran, tip: t.tip, duzey: t.oran >= 1.3 ? "yuksek" : t.oran >= 1.05 ? "orta" : "dusuk", ordum: ben.konum === h.bolge });
+    }
+  }
+  const sira = { yuksek: 0, orta: 1, dusuk: 2 };
+  return liste.sort((a, b) => sira[a.duzey] - sira[b.duzey] || (b.oran ?? 9) - (a.oran ?? 9));
 }

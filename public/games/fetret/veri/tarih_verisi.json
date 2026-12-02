@@ -32,10 +32,10 @@
       "tur": "ansiklopedi"
     },
     "KASTRITSIS": {
-      "kunye": "Dimitris J. Kastritsis, The Sons of Bayezid: Empire Building and Representation in the Ottoman Civil War of 1402-1413, Brill, 2007.",
-      "url": "https://archive.org/download/Book_2125/Kastritsis%2C%20D.%20-%20The%20Sons%20of%20Bayezid%20%28Ottoman%20Empire%20and%20Its%20Heritage%29%20%282007%29.pdf",
+      "kunye": "Dimitris J. Kastritsis, The Sons of Bayezid: Empire Building and Representation in the Ottoman Civil War of 1402-1413, The Ottoman Empire and its Heritage 38, Leiden-Boston: Brill, 2007 (ISBN 978-90-04-15836-8).",
+      "url": "https://lccn.loc.gov/2007036707",
       "tur": "monografi",
-      "not": "İçindekiler bölümündeki tarihli başlıklar ve Wikipedia maddelerindeki sayfa atıfları üzerinden kullanıldı."
+      "not": "Sayfa atıfları ikinci bağımsız denetimde kitabın metniyle (s. 1-185) karşılaştırıldı; s. 185 sonrasına yapılan atıflar ikincil kaynaklar (Wikipedia maddelerindeki sayfa atıfları) üzerindendir ve kartların notunda öyle belirtilir."
     },
     "WP-INTERREGNUM": {
       "kunye": "\"Ottoman Interregnum\", İngilizce Wikipedia.",
@@ -153,7 +153,7 @@
       "tur": "makale"
     },
     "DP-BIZANS1403": {
-      "kunye": "Bizans-Osmanlı ilişkileri üzerine makale (1403 antlaşmasının imza ve onay tarihleri, İsa'nın 18 Mayıs 1403 dönüşü), DergiPark.",
+      "kunye": "Şahin Kılıç, \"Byzantine-Ottoman Relations in Early 1420's\", U.Ü. Fen-Edebiyat Fakültesi Sosyal Bilimler Dergisi 14/25 (2013/2), s. 245-266 (1403 antlaşmasının imza ve onay tarihleri, İsa'nın 18 Mayıs 1403'te Anadolu'ya dönüşü).",
       "url": "https://dergipark.org.tr/en/download/article-file/272463",
       "tur": "makale"
     },
@@ -411,6 +411,11 @@
       "kunye": "İsmail Çiftçioğlu, \"Tamerlane's Place of Abode and Activities after Ankara War in Kütahya\", Humanity & Social Sciences Journal 3/2 (2008).",
       "url": "https://www.medievalists.net/?p=29810",
       "tur": "makale"
+    },
+    "KURE-MEHMED1": {
+      "kunye": "\"Mehmed I\", Küre Ansiklopedi.",
+      "url": "https://kureansiklopedi.com/tr/detay/mehmed-i",
+      "tur": "ansiklopedi-ikincil"
     }
   },
   "kisiler": [
@@ -1620,7 +1625,7 @@
         "WP-MUSA",
         "TDV-FETRET"
       ],
-      "not": "İttifakın ayrıntıları açık değildir; kaynaklar mevsimi vermez (oyun takvimi ilkbaharı esas alır, bir mevsimlik kayma sapma sayılmaz).",
+      "not": "İttifakın ayrıntıları açık değildir; kaynaklar mevsimi vermez (oyun takvimi ilkbaharı esas alır, bir mevsimlik kayma sapma sayılmaz). Buluşmanın Mehmed ile Musa arasında olduğu Wikipedia'daki Musa maddesine dayanır; Kastritsis aynı yöredeki bir buluşmayı (s. 120) Mehmed ile Karamanoğlu arasında anlatır. İkinci denetim bu farkı not etti; ayrıntı doğrulanamadı.",
       "guven": "dusuk",
       "celiski": null,
       "mevsimPayi": 1

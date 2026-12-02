@@ -211,7 +211,7 @@ export function sadakatGuncelle(durum, veri) {
     }
     let yeni = eski;
     // Olay kartıyla yeni biat etmiş aktör (bu mevsim ve gelecek mevsim) saf değiştirmez; efendisi düşerse serbest kalır.
-    const biatTaze = Number.isInteger(k.biat) && durum.tur - k.biat < BIAT_SURESI && eski !== null && durum.sehzadeler[eski].durum !== "tutsak";
+    const biatTaze = Number.isInteger(k.biat) && durum.tur - k.biat < BIAT_SURESI && (eski === null || durum.sehzadeler[eski].durum !== "tutsak");
     if (biatTaze) {
       yeni = eski;
     } else if (eski === null) {

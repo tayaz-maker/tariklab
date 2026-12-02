@@ -2004,6 +2004,13 @@ details > summary {
   bottom: 74px;
   /* Pencere perdesinin (50) altında: açık bir kararın ya da sonucun üstünü örtmez. */
   z-index: 40;
+}
+
+/* Oyun ekranında bildirimler haritanın alt kenarında durur: paneli ve harita düğmelerini örtmez. */
+.harita-bolmesi .bildirimler {
+  position: absolute;
+  bottom: 44px;
+  z-index: 5;
   display: grid;
   gap: 0.3rem;
   width: min(560px, calc(100vw - 1.2rem));
@@ -2075,14 +2082,16 @@ details > summary {
   }
 
   .mesruiyet {
-    grid-template-columns: auto 1fr;
-    grid-template-areas: "simge sayi" "cubuk cubuk";
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "simge ad sayi" "cubuk cubuk cubuk";
     font-size: 0.8rem;
     min-height: 30px;
+    column-gap: 0.2rem;
   }
 
   .mesruiyet-ad {
-    display: none;
+    font-size: 0.68rem;
+    opacity: 0.9;
   }
 
   .mesruiyet b {
@@ -2137,13 +2146,16 @@ details > summary {
     max-height: calc(100dvh - 0.8rem);
   }
 
-  /* Telefonda bildirimler haritanın üstünde durur: paneldeki düğmeleri örtmez. */
-  .bildirimler {
-    top: 128px;
-    bottom: auto;
+  .harita-bolmesi .bildirimler {
+    bottom: 6px;
   }
 
-  .bildirim:nth-last-child(n + 3) {
+  .bildirim {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.84rem;
+  }
+
+  .bildirim:nth-last-child(n + 2) {
     display: none;
   }
 }
@@ -2152,4 +2164,125 @@ details > summary {
   * {
     transition: none !important;
   }
+}
+
+/* ---------- Tehdit, rehber, ahit önerisi, haber grupları ---------- */
+.tehditler > h3 {
+  color: #7c130c;
+}
+
+.tehdit {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 0.3rem;
+  padding: 0.35rem 0.6rem;
+  text-align: left;
+  background: #f6e3d6;
+  border: 1.5px solid #d59a8c;
+  border-left: 5px solid var(--al);
+  border-radius: var(--yaricap);
+}
+
+.tehdit-orta {
+  border-left-color: #c9871f;
+  background: #f8ecd2;
+  border-color: #dcc38a;
+}
+
+.tehdit-dusuk {
+  border-left-color: #8a7d68;
+  background: #f8f0db;
+  border-color: var(--kagit-3);
+}
+
+.tehdit-metin {
+  flex: 1;
+  min-width: 0;
+}
+
+.ust-tehdit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 36px;
+  padding: 0.1rem 0.55rem;
+  color: #fff;
+  background: var(--al);
+  border: 1.5px solid #f0a59d;
+  border-radius: 1.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.il.tehdit-altinda {
+  stroke: #c21f12;
+  stroke-width: 2.8;
+}
+
+.rehber {
+  padding: 0.5rem 0.7rem;
+  background: #eef0e2;
+  border: 1.5px dashed #9fb08a;
+  border-radius: var(--yaricap);
+}
+
+.rehber > h3 {
+  color: var(--yesil);
+}
+
+.rehber-liste {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.rehber-liste li {
+  margin-bottom: 0.3rem;
+}
+
+.ahit-onerisi {
+  display: grid;
+  gap: 0.2rem;
+  margin-bottom: 0.4rem;
+}
+
+.ahit-onerisi .eylem {
+  margin-bottom: 0;
+}
+
+.ahit-onerisi .rozet {
+  justify-self: start;
+  white-space: normal;
+}
+
+.haber-gerisi {
+  margin: 0.4rem 0;
+  padding: 0.3rem 0.6rem;
+  background: rgb(255 255 255 / 0.3);
+  border: 1px solid var(--kagit-3);
+  border-radius: var(--yaricap);
+}
+
+.haber-gerisi > summary {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--lacivert-2);
+}
+
+.haberler-ust .haber {
+  font-size: 1.02rem;
+}
+
+.sonuc-ayrinti {
+  padding: 0.4rem 0.6rem 0.4rem 1.6rem;
+  background: #f4dfd5;
+  border-left: 4px solid var(--al);
+  border-radius: 4px;
+}
+
+.rozet {
+  max-width: 100%;
 }

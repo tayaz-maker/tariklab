@@ -21,25 +21,32 @@ import { EYLEM_ADI, SINIF, eylemAyni, eylemMetni, eylemUygulaIc, gecerliEylemler
 import { bekleyenleriAyikla, dunyaTakvimi, kararUygulaIc, turBasi, turSonu, yzOyna } from "./tur.js";
 import { gelirDokumu, giderDokumu } from "./ekonomi.js";
 import { tertipMetni } from "./tertip.js";
+import { sozTutIc, sozVerIc } from "./soz.js";
+import { anlatiSayIc, anlatiYazIc } from "./anlati.js";
 
 export { MESRUIYET, MESRUIYET_ADI, SEHZADELER, ETIKETLER, BECERILER, BECERI_ADI, AKTOR_TURLERI, AKTOR_TUR_ADI, TEMALAR, KOSUL_ANAHTARLARI, ETKI_ANAHTARLARI, veriHazirla, veriDenetle } from "./veri.js";
 export { TUR_SAYISI, MEVSIMLER, BASLANGIC_YILI, turBilgisi, turAdi, tarihtenTura } from "./takvim.js";
-export { OYUN_KIMLIGI, DURUM_SURUMU, MODLAR, klon, yasayanlar, serbestler, bolgeleri, beyPayi, hamGelir, insanGucu, gucPuani, gucPayi, servetPayi, mesruiyetOrtalamasi, taraftarlar, makamSahibi, makamBecerisi, ahitBul, kusatmasi, icerde, ittifakli, siyasetCarpani, musaYolda } from "./durum.js";
+export { OYUN_KIMLIGI, DURUM_SURUMU, MODLAR, klon, yasayanlar, serbestler, bolgeleri, beyPayi, hamGelir, insanGucu, gucPuani, gucPayi, servetPayi, mesruiyetOrtalamasi, taraftarlar, makamSahibi, makamBecerisi, ahitBul, kusatmasi, icerde, ittifakli, siyasetCarpani, musaYolda, ilGeliri, ilVerimi } from "./durum.js";
 export { ESIK, sadakatDokumu, sadakatHedefi, erisir, bogazAcik, gemiDostu } from "./sadakat.js";
-export { KAN_BEDELI, FETVA_ESIGI, fetvaEsigi, olumEtiketi, iddiaciSuruyor } from "./kardes.js";
-export { EN_AZ_SEFER_ASKERI, DURUSLAR, DURUS_ADI, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, seferTahmini, yurtCarpani } from "./savas.js";
+export { KAN_BEDELI, FETVA_ESIGI, MERHAMET, fetvaEsigi, olumEtiketi, iddiaciSuruyor, esirOngorusu } from "./kardes.js";
+export { EN_AZ_SEFER_ASKERI, DURUSLAR, DURUS_ADI, AHIT_BOZMA, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, seferTahmini, yurtCarpani, tehditler } from "./savas.js";
 export { TERTIP_TURLERI, tertipHizi, kesifOlasiligi, tertipBasariOlasiligi, tertipSecenekleri, tertipMetni, sucOrtaklari } from "./tertip.js";
 export { AHIT_SURESI, AHIT_ADI, ahitDegerlendir } from "./ahit.js";
-export { MALIYET, SINIF, EYLEM_ADI, SALMA_ARASI, SALMA_CARPANI, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi } from "./eylemler.js";
+export { MALIYET, SINIF, EYLEM_ADI, SALMA_ARASI, SALMA_CARPANI, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi, TARAFTAR_BOLUGU } from "./eylemler.js";
 export { EKONOMI, gelirDokumu, giderDokumu, dengeDestegi } from "./ekonomi.js";
 export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri } from "./kartlar.js";
 export { hedefDurumu } from "./hedef.js";
-export { DUNYA_OLAYLARI } from "./tur.js";
+export { DUNYA_OLAYLARI, AHIT_RET_KINI } from "./tur.js";
 export { kosulSaglar, enGucluRakip } from "./kosul.js";
-export { divanPuani, siyasetPuanlari } from "./rakip.js";
+export { KIN_ESIGI, divanPuani, siyasetPuanlari } from "./rakip.js";
 export { tarihiAn, tarihtenSapma, tarihiSonuc } from "./tarih.js";
 export { KAYIT_ANAHTARI, YUVA_SAYISI, durumSorunlari, kayitMetni, kayittanYukle, yuvayaKaydet, yuvadanYukle, yuvaBilgileri, yuvayiSil } from "./kayit.js";
 export { iHali, eHali, inHali } from "./dil.js";
+export { SOZ, SOZ_TURLERI, sozGuveni, sozEngeli, sozSecenekleri, sozMetni, sozDefteri, acikSozler } from "./soz.js";
+export {
+  ANLATI, ANLATI_TURLERI, SEMALAR, SES_KODLARI, anlatiHakki, sesIstegi, yilIstegi, kapanisIstegi, sapmaIstegi, sozIstegi, anlatiDogrula, anlatiSablonu, metinSorunlari,
+  sozEsle, sozCoz, istemKur, istekSorunlari, jsonAyikla, oyuncuMetniTemizle, bitenYillar, vakayiname, vakayinameMetni,
+} from "./anlati.js";
 
 /** Yeni oyun. Aynı (şehzade, mod, zorluk, tohum) her zaman aynı oyunu başlatır. */
 export function yeniOyun(veri, ayar = {}) {
@@ -79,6 +86,33 @@ export function kararVer(durum, veri, secim) {
   if (durum.sonuc) return { durum, sonuc: { tamam: false, hata: "Oyun bitti." } };
   const yeni = D.klon(durum);
   const sonuc = kararUygulaIc(yeni, veri, secim);
+  return sonuc.tamam ? { durum: yeni, sonuc } : { durum, sonuc };
+}
+
+/** Oyuncu bir kişiye yapılandırılmış söz verir (tür, hedef, değer). Yalnız `sozSecenekleri` listesindeki sözler geçerlidir. */
+export function sozVer(durum, veri, aktorId, soz) {
+  const yeni = D.klon(durum);
+  const sonuc = sozVerIc(yeni, veri, aktorId, soz);
+  return sonuc.tamam ? { durum: yeni, sonuc } : { durum, sonuc };
+}
+
+/** Yapay zekâya bir çağrı yapılacağını sayaca işler. Hak yoksa durum aynen döner ve `tamam` false olur. */
+export function anlatiSay(durum) {
+  const yeni = D.klon(durum);
+  return anlatiSayIc(yeni) ? { durum: yeni, tamam: true } : { durum, tamam: false };
+}
+
+/** Denetimden geçmiş anlatı metnini (yıl bölümü, kapanış, sapma) oyun durumuna yazar. Oyun kurallarına dokunmaz. */
+export function anlatiYaz(durum, alan, deger, kaynak) {
+  const yeni = D.klon(durum);
+  anlatiYazIc(yeni, alan, deger, kaynak);
+  return yeni;
+}
+
+/** Oyuncu verdiği akçe sözünü yerine getirir. */
+export function sozTut(durum, veri, id) {
+  const yeni = D.klon(durum);
+  const sonuc = sozTutIc(yeni, veri, id);
   return sonuc.tamam ? { durum: yeni, sonuc } : { durum, sonuc };
 }
 

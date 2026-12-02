@@ -1,5 +1,6 @@
 // FETRET arayüzü: minyatür üsluplu SVG harita. Geometri veri/harita.json'dan gelir; burada yalnız çizim vardır.
 import { s, bosalt, sayi, doldur } from "./parcalar.js";
+import { ilGeliri } from "../motor/durum.js";
 
 export const HARITA_MODLARI = [
   { id: "siyasi", ad: "Siyasi", aciklama: "İller sahibinin rengiyle boyanır." },
@@ -69,7 +70,7 @@ function daglar(x, y) {
 }
 
 /**
- * Haritayı kurar. Dönen nesne: guncelle(durum, { mod, seciliIl, hedefler }), yakinlas(carpan), sifirla().
+ * Haritayı kurar. Dönen nesne: guncelle(durum, { mod, seciliIl, hedefler, tehdit }), yakinlas(carpan), sifirla(), odakla(il).
  * olaylar: { ilSec(id), ulkeSec(id), ilIpucu(id) -> Node, ulkeIpucu(id) -> Node }
  */
 export function haritaKur(kap, { harita, veri, olaylar }) {
@@ -126,7 +127,7 @@ export function haritaKur(kap, { harita, veri, olaylar }) {
   for (const id of veri.bolgeSirasi) {
     const il = harita.iller[id];
     const tanim = veri.bolge[id];
-    const el = s("path", { d: il.yol, class: "il", "data-il": id, tabindex: "0", role: "button", "aria-label": tanim.ad });
+    const el = s("path", { d: il.yol, class: "il", "data-il": id, tabindex: "-1", role: "button", "aria-label": tanim.ad });
     el.__ipucu = () => olaylar.ilIpucu(id);
     el.classList.add("ipuclu");
     el.addEventListener("click", () => olaylar.ilSec(id));
@@ -228,7 +229,6 @@ export function haritaKur(kap, { harita, veri, olaylar }) {
 
   const ilRengi = (durum, id, mod) => {
     const b = durum.bolgeler[id];
-    const tanim = veri.bolge[id];
     const sahipRengi = () => {
       if (b.asi) return "url(#ft-asi)";
       if (!b.sahip) return "#cbbd9a";
@@ -240,12 +240,12 @@ export function haritaKur(kap, { harita, veri, olaylar }) {
       if (!bey || !durum.aktorler[bey].hayatta) return b.sahip === durum.oyuncu ? "#d9cfae" : "#cfc6ad";
       return olcek(durum.aktorler[bey].sadakat[durum.oyuncu], [[15, "#a8392b"], [45, "#d8b65a"], [80, "#4f8a4a"]]);
     }
-    if (mod === "gelir") return olcek(Math.max(0, tanim.gelir * (1 - b.yikim * 0.12)), [[1, "#e6dcc0"], [5, "#d9b65c"], [10, "#a8741f"]]);
+    if (mod === "gelir") return olcek(ilGeliri(durum, veri, id), [[1, "#e6dcc0"], [5, "#d9b65c"], [10, "#a8741f"]]);
     if (mod === "kale") return olcek(b.kale, [[0, "#e3d6b6"], [2, "#b9a988"], [4, "#6f6a66"]]);
     return sahipRengi();
   };
 
-  function guncelle(durum, { mod = "siyasi", seciliIl = null, hedefler = {} } = {}) {
+  function guncelle(durum, { mod = "siyasi", seciliIl = null, hedefler = {}, tehdit = {} } = {}) {
     kok.setAttribute("data-mod", mod);
     for (const id of veri.bolgeSirasi) {
       const b = durum.bolgeler[id];
@@ -256,9 +256,10 @@ export function haritaKur(kap, { harita, veri, olaylar }) {
       el.classList.toggle("hedef-sefer", hedefler[id] === "sefer");
       el.classList.toggle("hedef-intikal", hedefler[id] === "intikal");
       el.classList.toggle("kusatmada", Boolean(durum.kusatmalar[id]));
+      el.classList.toggle("tehdit-altinda", Boolean(tehdit?.[id]));
       let ek = "";
-      if (mod === "gelir") ek = `${sayi(veri.bolge[id].gelir)} akçe${b.yikim ? ` · yıkım ${b.yikim}` : ""}`;
-      else if (mod === "kale") ek = `sur ${b.kale}${b.huzursuzluk >= 3 ? ` · huzursuz ${b.huzursuzluk}` : ""}`;
+      if (mod === "gelir") ek = `${sayi(ilGeliri(durum, veri, id))} akçe${b.yikim ? ` · yıkım ${sayi(b.yikim)}` : ""}`;
+      else if (mod === "kale") ek = `sur ${b.kale}${b.huzursuzluk >= 3 ? ` · huzursuz ${sayi(b.huzursuzluk)}` : ""}`;
       else if (mod === "sadakat") {
         const bey = veri.beyBolgesi[id];
         ek = bey && durum.aktorler[bey].hayatta ? `${veri.aktor[bey].ad.split(" ")[0]} ${Math.round(durum.aktorler[bey].sadakat[durum.oyuncu])}` : "";
@@ -282,7 +283,7 @@ export function haritaKur(kap, { harita, veri, olaylar }) {
       liste.forEach((p, i) => {
         const [x, y] = harita.iller[il].sehir.nokta;
         const el = sancak(veri.sehzade[p].renk, Math.round(durum.sehzadeler[p].asker));
-        el.setAttribute("transform", `translate(${x + 9 + i * 26} ${y - 4})`);
+        el.setAttribute("transform", `translate(${x - 30 - i * 28} ${y - 9})`);
         el.classList.toggle("sancak-oyuncu", p === durum.oyuncu);
         el.append(s("title", {}, `${veri.sehzade[p].ad}: ${Math.round(durum.sehzadeler[p].asker)} bölük`));
         kat.ordu.append(el);

@@ -7,6 +7,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
+import { M, veri } from "./fetret-veri.mjs";
+import { esirDus, hapset, kardesKani } from "../public/games/fetret/motor/kardes.js";
 
 const arg = (ad, varsayilan) => {
   const i = process.argv.indexOf(`--${ad}`);
@@ -45,6 +47,91 @@ const adres = `http://127.0.0.1:${sunucu.address().port}/games/fetret/`;
 const tarayici = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, args: ["--no-sandbox"] });
 const rapor = [];
 const tiklananTipler = {};
+const toplamPencere = {};
+
+/** Tarayıcı deposuna konacak kayıtlar: motorun kendi kayıt biçimiyle (yuvayaKaydet) üretilir. */
+function kayitlar(durum, yuva = 1) {
+  const kutu = new Map();
+  const depo = { getItem: (k) => kutu.get(k) ?? null, setItem: (k, v) => kutu.set(k, String(v)), removeItem: (k) => kutu.delete(k), key: (i) => [...kutu.keys()][i] ?? null, get length() { return kutu.size; } };
+  const r = M.yuvayaKaydet(depo, yuva, durum, "Sınama kaydı");
+  assert.equal(r.tamam, true, r.hata);
+  return [...kutu.entries()];
+}
+
+/**
+ * Zafer ekranı: rastgele oyunlarda zafer nadirdir, bu yüzden zafere bir adım kalmış gerçek bir kayıt hazırlanır
+ * (iki kardeş ölmüş, üçüncüsü oyuncunun zindanında) ve oyuncu son kararı ekrandaki düğmeyle verir.
+ * Aynı oturumda bozuk ve yabancı kayıtların ekrana ham değer sızdırmadığı da sınanır.
+ */
+async function zaferVeBozukKayit() {
+  const d = M.klon(M.yeniOyun(veri, { sehzade: "mehmed", mod: "alternatif", tohum: "zafer" }));
+  d.bekleyen = [];
+  d.bayraklar.timurAnadoluda = false;
+  for (const p of veri.sehzadeSirasi) d.sehzadeler[p].emanet = false;
+  d.tur = 30;
+  d.sehzadeler.mehmed.mesruiyet.ulema = 80;
+  kardesKani(d, veri, "mehmed", "isa", "idam");
+  kardesKani(d, veri, "mehmed", "musa", "idam");
+  esirDus(d, veri, "mehmed", "suleyman", "sınama");
+  d.bekleyen = [];
+  hapset(d, veri, "mehmed", "suleyman");
+  for (const il of Object.keys(d.bolgeler)) if (d.bolgeler[il].sahip && d.bolgeler[il].sahip !== "mehmed" && veri.sehzade[d.bolgeler[il].sahip]) d.bolgeler[il].sahip = "mehmed";
+  d.kusatmalar = {};
+  d.tertipler = [];
+  d.ahitler = [];
+  for (const a of Object.values(d.aktorler)) if (a.taraf && a.taraf !== "mehmed") { a.taraf = null; a.makam = null; }
+  assert.deepEqual(M.durumSorunlari(d, veri), []);
+  assert.ok(M.eylemler(d, veri).some((e) => e.tip === "infaz" && e.hedef === "suleyman"), "hazırlanan kayıtta infaz eylemi olmalı");
+  const girdiler = kayitlar(d, 1);
+  const baglam = await tarayici.newContext({ viewport: { width: 1366, height: 768 }, locale: "tr-TR" });
+  const s = await baglam.newPage();
+  const hatalar = [];
+  s.on("pageerror", (e) => hatalar.push(`sayfa hatası: ${e.message}`));
+  s.on("console", (m) => m.type() === "error" && hatalar.push(`konsol: ${m.text()}`));
+  await s.addInitScript((liste) => {
+    if (window.localStorage.getItem("tariklab.fetret.sinama-kuruldu")) return;
+    for (const [k, v] of liste) window.localStorage.setItem(k, v);
+    // Üçüncü yuvada yabancı bir kayıt, ikinci yuvada bozuk JSON: ikisi de oyunu çökertmemeli, ham değer göstermemeli.
+    const anahtar = "tariklab.fetret.v1.";
+    window.localStorage.setItem(`${anahtar}yuva3.bilgi`, JSON.stringify({ baska: "uygulama", sayi: 7 }));
+    window.localStorage.setItem(`${anahtar}yuva3`, "{}");
+    window.localStorage.setItem(`${anahtar}yuva2.bilgi`, "{bozuk");
+    window.localStorage.setItem("tariklab.fetret.sinama-kuruldu", "1");
+  }, girdiler);
+  await s.goto(adres, { waitUntil: "networkidle" });
+  const giris = await s.evaluate(() => document.body.innerText);
+  assert.doesNotMatch(giris, /undefined|NaN|\[object/, "girişte ham değer görünüyor");
+  assert.match(giris, /Çelebi Mehmed/, "geçerli kayıt girişte görünmeli");
+  await s.locator('[data-is="devam"]').click();
+  await s.waitForSelector('body[data-ekran="oyun"]');
+  await s.locator('[data-is="menu"]').click();
+  const menu = await s.locator(".pencere-menu").innerText();
+  assert.doesNotMatch(menu, /undefined|NaN|\[object/, "menüde ham değer görünüyor");
+  assert.match(menu, /okunamayan kayıt/, "yabancı kayıt 'okunamayan kayıt' diye görünmeli");
+  assert.equal(await s.locator('.pencere-menu [data-is="yukle"]').count(), 1, "yalnız geçerli yuvada Yükle düğmesi olmalı");
+  await s.locator('.perde [aria-label="Kapat"]').first().click();
+  // Klavye: pencere açıkken Sekme tuşu odağı pencerenin içinde tutar.
+  await s.locator('[data-is="menu"]').click();
+  for (let i = 0; i < 25; i++) {
+    await s.keyboard.press("Tab");
+    assert.ok(await s.evaluate(() => Boolean(document.activeElement?.closest(".pencere"))), "odak pencerenin dışına kaçtı");
+  }
+  await s.keyboard.press("Escape");
+  assert.equal(await s.locator(".perde").count(), 0, "Esc pencereyi kapatmalı");
+  // Son karar: zindandaki kardeşin infazı. Fetva var (ulema 80): tepki yarıya iner.
+  await s.locator('button[data-sekme="kardesler"]').click();
+  await s.locator('button[data-tip="infaz"]').click();
+  await s.waitForSelector(".pencere-sonuc-zafer");
+  const sonuc = await s.locator(".pencere-sonuc").innerText();
+  assert.match(sonuc, /Taht senin/);
+  assert.match(sonuc, /Tarihte öyle olmamıştı/);
+  assert.doesNotMatch(sonuc, /undefined|NaN|\[object/);
+  assert.equal(await s.evaluate(() => window.__fetret.durum().sonuc.durum), "zafer");
+  await s.screenshot({ path: resolve(cikti, `${etiket}-zafer.png`) });
+  assert.deepEqual(hatalar, [], "zafer senaryosunda tarayıcı hata verdi");
+  await baglam.close();
+  console.log(`${etiket}-zafer: hazır kayıttan zafer ekranı, bozuk ve yabancı kayıt, odak tuzağı denetlendi`);
+}
 
 async function oyunuOyna(oyun) {
   const zar = uretec(`${tohum}-${oyun.sehzade}`);
@@ -66,7 +153,7 @@ async function oyunuOyna(oyun) {
     assert.ok(fark <= 1, `${ad}: ${yer} ekranında yatay taşma var (${fark}px)`);
     // Ekrandaki yazı: Türkçe arayüz, ham değer sızıntısı yok.
     const yazi = await s.evaluate(() => document.body.innerText);
-    const sizinti = yazi.match(/\b(undefined|NaN|null|Infinity)\b|\[object /);
+    const sizinti = yazi.match(/\b(undefined|NaN|null|Infinity)\b|\[object |\d[.,]\d{3,}/);
     assert.equal(sizinti, null, `${ad}: ${yer} ekranında ham değer görünüyor: ${sizinti?.[0]}`);
     const ingilizce = yazi.match(/\b(Loading|Save|Load|Cancel|Close|Settings|Back|Next|Continue|New game|Help|Error|Warning|Turn|Gold|Army)\b/);
     assert.equal(ingilizce, null, `${ad}: ${yer} ekranında İngilizce arayüz sözü var: ${ingilizce?.[0]}`);
@@ -87,6 +174,38 @@ async function oyunuOyna(oyun) {
   assert.equal(await s.locator("[data-mesruiyet]").count(), 4, "dört meşruiyet çubuğu görünmeli");
   assert.equal(await s.locator(".harita [data-il]").count(), 18, "haritada 18 il çizili olmalı");
 
+  /** Karar penceresi: etiketler, kaynak notu ve seçenek rozetleri ekranda mı? */
+  const gorulenPencere = { kart: 0, esir: 0, ahit: 0 };
+  const kararPenceresiniDenetle = async (secenekSayisi) => {
+    const esir = await s.locator(".pencere-esir").count();
+    const b = await s.evaluate(() => window.__fetret.durum().bekleyen[0]);
+    if (esir) {
+      gorulenPencere.esir++;
+      assert.equal(secenekSayisi, 3, "esir kararında üç yol olmalı");
+      assert.equal(await s.locator(".pencere-esir .secenek .etiket").count(), 3, "esir seçeneklerinde tarih etiketi olmalı");
+      assert.ok((await s.locator(".pencere-esir .secenek .rozet").count()) >= 9, "esir seçeneklerinde bedel rozetleri olmalı");
+    } else if (b?.tip === "ahit") {
+      gorulenPencere.ahit++;
+      assert.equal(secenekSayisi, 2);
+      assert.ok((await s.locator(".perde .secenek .rozet").count()) >= 2, "ahit seçeneklerinde sonuç rozetleri olmalı");
+    } else if (b?.tip === "kart") {
+      gorulenPencere.kart++;
+      const kart = await s.evaluate((id) => {
+        const k = window.__fetret.veri.kart[id];
+        return { etiket: k.etiket, celiski: Boolean(k.celiski), baslik: k.baslik };
+      }, b.kart);
+      // textContent: CSS büyük harfe çevirse de ("TARİHTE OLAN") özgün yazıya bakılır.
+      const ust = await s.locator(".pencere-kart .kart-tema").textContent();
+      assert.match(ust, kart.etiket === "tarihte_olan" ? /tarihte olan/i : /alternatif/i, `${kart.baslik}: kart etiketi ekranda yok`);
+      if (kart.celiski) assert.match(ust, /kaynaklar çelişiyor/i, `${kart.baslik}: çelişki etiketi ekranda yok`);
+      assert.equal(await s.locator(".pencere-kart .secenek .etiket").count(), secenekSayisi, `${kart.baslik}: her seçenekte etiket olmalı`);
+      assert.ok((await s.locator(".pencere-kart .kaynak-notu .kaynaklar li").count()) >= 1, `${kart.baslik}: kaynak listesi boş`);
+      assert.ok((await s.locator(".pencere-kart .kaynak-notu p").first().textContent()).length > 20, `${kart.baslik}: kaynak notu boş`);
+      for (const satir of await s.locator(".pencere-kart .zar-satir").allTextContents()) assert.ok(satir.replace(/^.*olasılıkla:/, "").trim().length > 3, `${kart.baslik}: boş olasılık satırı ("${satir}")`);
+    }
+    await tasma("karar penceresi");
+  };
+
   /** Açık pencereyi ilerletir; pencere yoksa false döner. */
   const pencereyiIlerlet = async () => {
     if (!(await s.locator(".perde").count())) return false;
@@ -94,6 +213,7 @@ async function oyunuOyna(oyun) {
     const secenekler = s.locator(".perde [data-secenek]");
     const n = await secenekler.count();
     if (n) {
+      await kararPenceresiniDenetle(n);
       await secenekler.nth(Math.floor(zar() * n)).click();
       return true;
     }
@@ -252,8 +372,20 @@ async function oyunuOyna(oyun) {
     if (d.tur % 7 === 0 && denetim <= d.tur) {
       denetim = d.tur + 1;
       enCokDugme = Math.max(enCokDugme, await kapsamiDenetle());
-      await s.locator('button[data-sekme="divan"]').click();
-      await tasma(`${d.tur + 1}. mevsim`);
+      for (const sekme of ["il", "saray", "kardesler", "tertip", "hedefler", "defter", "gunluk", "divan"]) {
+        await s.locator(`button[data-sekme="${sekme}"]`).click();
+        await tasma(`${d.tur + 1}. mevsim, ${sekme} sekmesi`);
+        // Sekmedeki ilk eylem düğmesi gerçekten görünür ve basılabilir olmalı (yalnız DOM'da durması yetmez).
+        const ilk = s.locator(".panel-govde > * button[data-eylem]:not([disabled])").first();
+        if ((await ilk.count()) && !(await ilk.evaluate((x) => Boolean(x.closest("details:not([open])"))))) {
+          await ilk.scrollIntoViewIfNeeded();
+          assert.ok(await ilk.isVisible(), `${sekme} sekmesinde eylem düğmesi görünmüyor`);
+        }
+      }
+      for (const kip of ["sadakat", "gelir", "kale", "siyasi"]) {
+        await s.locator(`.harita-modlari [data-mod="${kip}"]`).click();
+        await tasma(`${d.tur + 1}. mevsim, ${kip} kipi`);
+      }
       await cek(`1-mevsim-${String(d.tur + 1).padStart(2, "0")}`);
       continue;
     }
@@ -297,20 +429,24 @@ async function oyunuOyna(oyun) {
   await cek("2-sonuc");
   assert.deepEqual(hatalar, [], `${ad}: tarayıcı hata verdi`);
   await baglam.close();
-  const satir = { sehzade: oyun.sehzade, mod: oyun.mod, ekran: `${oyun.en}x${oyun.boy}`, sonuc: son.sonuc.durum, mevsim: son.sonuc.tur ?? son.tur, eylem: eylemSayisi, dugme: enCokDugme };
+  assert.ok(gorulenPencere.kart >= 3, `${ad}: oyunda en az üç olay kartı denetlenmeliydi`);
+  for (const [k, v] of Object.entries(gorulenPencere)) toplamPencere[k] = (toplamPencere[k] ?? 0) + v;
+  const satir = { sehzade: oyun.sehzade, mod: oyun.mod, ekran: `${oyun.en}x${oyun.boy}`, sonuc: son.sonuc.durum, mevsim: son.sonuc.tur ?? son.tur, eylem: eylemSayisi, dugme: enCokDugme, pencere: gorulenPencere };
   rapor.push(satir);
   console.log(`${ad}: ${satir.sonuc} · mevsim ${satir.mevsim} · ${satir.eylem} eylem · bir ekranda en çok ${satir.dugme} ayrı eylem düğmesi`);
 }
 
 try {
   for (const oyun of OYUNLAR) await oyunuOyna(oyun);
+  if (OYUNLAR.length === 4 || arg("zafer")) await zaferVeBozukKayit();
   // Dört oyunun toplamında temel eylem türlerinin her birine düğmeyle basılmış olmalı.
   if (OYUNLAR.length === 4) {
     for (const tip of ["sefer", "intikal", "asker", "vergi", "divan", "lutuf", "elci", "imar", "tertip", "siyaset", "ata", "durus"]) {
       assert.ok(tiklananTipler[tip] > 0, `dört oyunda "${tip}" düğmesine hiç basılmadı`);
     }
   }
-  writeFileSync(resolve(cikti, `${etiket}-rapor.json`), JSON.stringify({ oyunlar: rapor, tiklananTipler }, null, 2));
+  if (OYUNLAR.length === 4) assert.ok(toplamPencere.kart >= 40, `dört oyunda yalnız ${toplamPencere.kart} olay kartı denetlendi`);
+  writeFileSync(resolve(cikti, `${etiket}-rapor.json`), JSON.stringify({ oyunlar: rapor, tiklananTipler, toplamPencere }, null, 2));
   console.log(`basılan eylem türleri: ${Object.entries(tiklananTipler).map(([k, v]) => `${k} ${v}`).join(", ")}`);
   console.log(`FETRET tarayıcı testi geçti (${etiket}): ${rapor.length} oyun.`);
 } finally {
