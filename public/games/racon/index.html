@@ -685,6 +685,7 @@ html,body{font-size:14px}
 <script src="network.js"></script>
 <script src="map-model.js"></script>
 <script src="map-view.js"></script>
+<script type="module" src="ai-voice.js"></script>
 <script src="../shared/outcome-runtime.js"></script>
 <script src="outcome-moment.js"></script>
 <script>
@@ -5730,6 +5731,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     drawStage();
     drawModal();
     decorateActions();
+    try { var aiCtx = S && UI.mode === "play" ? { S: S, UI: UI, roleName: function (r) { return ROL[r] || r; } } : null; if (window.RaconAI) window.RaconAI.decorate(aiCtx); else window.RaconAIPending = aiCtx; } catch (e) {}
     refreshRaconMap();
     var forecastEl=document.querySelector(".rm-forecast"), arrivalsEl=document.querySelector(".rm-arrivals");
     if(forecastEl && forecastOpen!==undefined)forecastEl.open=forecastOpen;

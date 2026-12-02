@@ -8,6 +8,7 @@ import {
   parseFacts,
   pickProvider,
   sanitizeLine,
+  type ApartmanFacts,
 } from "./npc-line.ts";
 
 const facts = {
@@ -33,7 +34,7 @@ test("parseFacts accepts a clean fact sheet and rejects malformed ones", () => {
   assert.equal(parseFacts({ ...facts, trust: "high" }), null);
   assert.equal(parseFacts(null), null);
   assert.equal(parseFacts({ ...facts, lang: "de" })?.lang, "tr");
-  assert.equal(parseFacts({ ...facts, trust: 500 })?.trust, 100);
+  assert.equal((parseFacts({ ...facts, trust: 500 }) as ApartmanFacts | null)?.trust, 100);
   assert.equal(parseFacts({ ...facts, name: "A<script>b".padEnd(200, "x") })?.name.length, 40);
   assert.ok(!parseFacts({ ...facts, name: "A<b>c" })?.name.includes("<"));
 });
@@ -142,4 +143,113 @@ test("generateLine never throws and reports why it fell back", async () => {
     await generateLine(facts, { limiter: limited, clientId: "z", env: { ANTHROPIC_API_KEY: "k" }, fetchImpl: async () => okResponse({}) }),
     { ok: false, reason: "rate_limited" },
   );
+});
+
+const sonKoy = {
+  game: "son-koy",
+  lang: "tr",
+  name: "Eczacı Nermin",
+  goal: "İlaç borcunu kapatmak",
+  voice: "İlaç adı kısadır. Borç uzun.",
+  redLine: "Veresiye defteri silinmez.",
+  family: "Kız kardeşi ilçede hemşire.",
+  trust: 30,
+  loyalty: 20,
+  present: true,
+  memory: "Sağlık ocağını erteledin.",
+  village: "Çınarlı",
+  stage: "Acil muhtarlık",
+  month: 5,
+  population: 700,
+  initialPopulation: 900,
+  budget: 20000,
+  debt: 60000,
+};
+
+test("Son Köy facts are validated and become a village prompt", () => {
+  const facts = parseFacts(sonKoy);
+  assert.equal(facts?.game, "son-koy");
+  assert.equal(parseFacts({ ...sonKoy, loyalty: "x" }), null);
+  assert.equal(parseFacts({ ...sonKoy, month: undefined }), null);
+  const { system, user } = buildPrompt(facts!);
+  assert.match(system, /Son Köy Manager/);
+  assert.match(system, /face to face/);
+  assert.match(user, /Eczacı Nermin/);
+  assert.match(user, /thinking of leaving/);
+  assert.match(user, /lost about 22% of its people/);
+  assert.match(user, /Debt is larger than the cash in hand/);
+  assert.match(user, /do not repeat it/);
+  const gone = buildPrompt(parseFacts({ ...sonKoy, present: false })!);
+  assert.match(gone.system, /already left the village/);
+  const fresh = buildPrompt(parseFacts({ ...sonKoy, population: 900, budget: 100, debt: 0 })!);
+  assert.match(fresh.user, /has not shrunk yet/);
+  assert.doesNotMatch(fresh.user, /Debt is larger/);
+});
+
+test("generateLine works for Son Köy", async () => {
+  const result = await generateLine(sonKoy, {
+    env: { ANTHROPIC_API_KEY: "k" },
+    limiter: new RateLimiter(),
+    clientId: "t",
+    fetchImpl: async (_url, init) => {
+      assert.match(JSON.parse(String(init.body)).system, /dying Turkish village/);
+      return okResponse({ content: [{ type: "text", text: "Defter hâlâ açık, sen ne zaman kapatacaksın?" }] });
+    },
+  });
+  assert.deepEqual(result, { ok: true, line: "Defter hâlâ açık, sen ne zaman kapatacaksın?", source: "ai" });
+});
+
+const racon = {
+  game: "racon",
+  lang: "tr",
+  name: "Kısa Hasan",
+  role: "ayakçı",
+  trust: 35,
+  fatigue: 70,
+  form: 50,
+  status: "hapis",
+  sulking: true,
+  tie: "karakol kuzeni",
+  grievances: "yevmiye geç kaldı; işten haber verilmedi",
+  week: 6,
+  fear: 20,
+  respect: 30,
+};
+
+test("Racon facts are validated and become a crew prompt", () => {
+  const facts = parseFacts(racon);
+  assert.equal(facts?.game, "racon");
+  assert.equal(parseFacts({ ...racon, status: "olu" }), null, "dead men do not speak");
+  assert.equal(parseFacts({ ...racon, status: "bilinmez" }), null);
+  assert.equal(parseFacts({ ...racon, week: "x" }), null);
+  const { system, user } = buildPrompt(facts!);
+  assert.match(system, /Racon Manager/);
+  assert.match(system, /in prison/);
+  assert.match(system, /Never describe how to commit a crime/);
+  assert.match(user, /Kısa Hasan, ayakçı/);
+  assert.match(user, /35\/100 \(unhappy, may walk\)/);
+  assert.match(user, /sulking/);
+  assert.match(user, /yevmiye geç kaldı/);
+  assert.match(user, /karakol kuzeni/);
+  const loyal = buildPrompt(parseFacts({ ...racon, trust: 90, sulking: false, status: "hazir", grievances: "" })!);
+  assert.match(loyal.user, /\(loyal\)/);
+  assert.match(loyal.system, /coffeehouse/);
+  assert.doesNotMatch(loyal.user, /sulking/);
+});
+
+test("Çete rival facts are validated and become a rival prompt", () => {
+  const cete = { game: "cete", lang: "tr", name: "Kel Mahmut", title: "Semt Ağası", hood: "Eyüp", level: 5, playerLevel: 3, health: 30, richer: true, revenge: true, bounty: true, clinic: false };
+  const facts = parseFacts(cete);
+  assert.equal(facts?.game, "cete");
+  assert.equal(parseFacts({ ...cete, level: "x" }), null);
+  const { system, user } = buildPrompt(facts!);
+  assert.match(system, /Çete Savaşları/);
+  assert.match(system, /no explicit threats to kill or maim/);
+  assert.doesNotMatch(system, /no threats of violence/);
+  assert.match(user, /outranks the player/);
+  assert.match(user, /badly hurt/);
+  assert.match(user, /out for revenge/);
+  assert.match(user, /bounty on his head/);
+  assert.match(buildPrompt(parseFacts({ ...cete, clinic: true })!).system, /clinic bed/);
+  assert.match(buildPrompt(parseFacts({ ...cete, level: 2 })!).user, /player outranks him/);
 });
