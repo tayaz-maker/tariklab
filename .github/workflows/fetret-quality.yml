@@ -1,0 +1,53 @@
+name: FETRET quality
+on:
+  pull_request:
+    paths:
+      - "public/games/fetret/**"
+      - "scripts/fetret-*.mjs"
+      - "scripts/static-game-server.mjs"
+      - ".github/workflows/fetret-quality.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fetret-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ci-node
+      - name: Lint the game and its scripts
+        run: npx eslint public/games/fetret scripts/fetret-*.mjs
+      - name: History data and card pool audit (every record sourced)
+        run: node scripts/fetret-kart-denetle.mjs
+      - name: Engine rules, full games for all four princes, history data (three consecutive runs, no flaky tests)
+        run: |
+          for run in 1 2 3; do
+            node --test 'scripts/fetret-*.test.mjs' > "$RUNNER_TEMP/fetret-test.log" 2>&1 || { cat "$RUNNER_TEMP/fetret-test.log"; echo "run $run failed"; exit 1; }
+          done
+          tail -n 12 "$RUNNER_TEMP/fetret-test.log"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ci-node
+      - name: Use the runner's Chrome, or install Chromium
+        run: |
+          browser_path="$(command -v google-chrome || command -v chromium || true)"
+          if [ -n "$browser_path" ]; then
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$browser_path" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium --only-shell
+          fi
+      - name: Four full games through visible controls (desktop and phone, save and reload, every action reachable)
+        run: node scripts/fetret-browser.mjs --serve public --label source
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fetret-browser-${{ github.sha }}
+          path: ${{ runner.temp }}/screenshots/fetret
+          retention-days: 7

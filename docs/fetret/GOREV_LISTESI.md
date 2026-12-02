@@ -7,17 +7,17 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
 | G-01 | Repo incelendi: mevcut oyunların yapısı, Cloudflare Workers dağıtımı, AI altyapısı | BITTI | Repo yapısı ve kuralları K-01, K-02, K-03, K-21'de; oyun `public/games/fetret/` altında, testler `scripts/fetret-*.test.mjs`. |
-| G-02 | Aynı yapı ve repo kuralları kullanılıyor (PR, test, Cloudflare yayın doğrulama) | DEVAM | Dal `fetret/faz-1-cekirdek-motor`; testler repo test komutuna giriyor. PR, birleştirme ve Cloudflare doğrulaması Faz 2 ve Faz 5'te. |
+| G-02 | Aynı yapı ve repo kuralları kullanılıyor (PR, test, Cloudflare yayın doğrulama) | DEVAM | Dal `fetret/faz-1-cekirdek-motor`; testler repo test komutuna giriyor. CI için `fetret-quality.yml` eklendi (K-63). PR Faz 2'de, katalog kaydı, birleştirme ve Cloudflare doğrulaması Faz 5'te (K-64). |
 | G-03 | Bu görev listesi yazıldı; promptun tüm maddeleri ayrı satır | BITTI | Bu dosya: 10 bölüm (0-9), 95 numaralı madde. |
-| G-04 | Belirsiz kararlar KARAR_GUNLUGU.md'ye tek satırla yazılıyor | DEVAM | KARAR_GUNLUGU.md: K-01 ... K-58. |
+| G-04 | Belirsiz kararlar KARAR_GUNLUGU.md'ye tek satırla yazılıyor | DEVAM | KARAR_GUNLUGU.md: K-01 ... K-64. |
 
 ## 1. Oyun tasarımı
 
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
-| T-01 | Tür: sıra tabanlı hafif strateji + saray entrikası | BEKLIYOR | |
+| T-01 | Tür: sıra tabanlı hafif strateji + saray entrikası | DEVAM | Tarayıcıda oynanıyor: mevsim mevsim sıra, harita ve ordu, divan eylemleri, saray (sadakat, makam), kardeşler (ahit, esir), tertip sekmesi. Kanıt: `node scripts/fetret-browser.mjs` (dört oyun). Faz 2 denetimi bekleniyor. |
 | T-02 | 1402-1413, 11 yıl x 4 mevsim = 44 tur | BITTI | Test: "takvim: Güz 1402'den Yaz 1413'e 44 mevsim"; "kabul: ... 44 turluk oyun". |
-| T-03 | Bir oyun 1-2 saat sürer | BEKLIYOR | |
+| T-03 | Bir oyun 1-2 saat sürer | DEVAM | Ölçüm: tam bir oyunda 44 mevsim, 32-35 olay kartı ve mevsimde en çok 3 divan + 1 ordu eylemi, yani 200-260 karar; karar başına 20-30 saniyeyle 70-130 dakika. İnsan oyuncuyla süre ölçümü son kabulde. |
 | T-04 | 4 oynanabilir şehzade | DEVAM | Motor ve terminal: test "kabul: dört şehzadenin her biriyle..." ve "terminal oyunu". Tarayıcı Faz 2. |
 | T-05 | Süleyman: Edirne, zengin, Bizans/Venedik diplomasisi, gazi güveni zayıf | DEVAM | Veri: 10 il, 50 akçe, gazi 34, `sulhsever`; test "karakter özellikleri..." (Bizans +4, uç beyi -3). Tarayıcı Faz 2. |
 | T-06 | Mehmed: Anadolu, yavaş büyür, sabırlı | DEVAM | Veri: 2 il (Amasya, Sivas), `sabirli`, `adil`. Tarayıcı Faz 2. |
@@ -70,12 +70,12 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
-| V-01 | SVG tabanlı bölge haritası | BEKLIYOR | |
-| V-02 | 4 şehzade için ayrı renk (kırmızı, mavi, yeşil, sarı) | BEKLIYOR | |
-| V-03 | Minyatür estetiği | BEKLIYOR | |
-| V-04 | Telifli görsel, font, ses yok; her şey özgün ya da telifsiz | BEKLIYOR | |
-| V-05 | Mobil uyumlu | BEKLIYOR | |
-| V-06 | Arayüz Türkçe | BEKLIYOR | |
+| V-01 | SVG tabanlı bölge haritası | DEVAM | `arayuz/harita.js`: 18 il, komşu ülkeler, adalar, nehirler, boğazlar, şehir ve sancak simgeleri; kaydırma ve yakınlaştırma. Kanıt: `node scripts/fetret-browser.mjs` (haritada 18 il sayılır, ile tıklanınca il paneli açılır); `artifacts/fetret/ekran-masaustu-oyun.png`. Faz 2 denetimi bekleniyor. |
+| V-02 | 4 şehzade için ayrı renk (kırmızı, mavi, yeşil, sarı) | DEVAM | Veri: Süleyman kırmızı, Mehmed mavi, Musa yeşil, İsa sarı; harita, lejant, sancaklar ve kardeş kartları bu renklerle boyanır (ekran görüntüleri). Faz 2 denetimi bekleniyor. |
+| V-03 | Minyatür estetiği | DEVAM | Kâğıt zemin, lacivert ve altın çerçeve, al başlıklar, bezeme şeridi, sekiz köşeli yıldız amblemi, minyatür üslubunda şehir ve sancak simgeleri (`stil.css`, `parcalar.js`). Ekran görüntüleri `artifacts/fetret/`. Faz 5 cilası ve denetim bekleniyor. |
+| V-04 | Telifli görsel, font, ses yok; her şey özgün ya da telifsiz | DEVAM | Oyun klasöründe resim, yazı tipi ve ses dosyası yok (yalnız .js, .json, .css, .html); yazı tipleri aygıttan gelir, bütün çizimler kodla üretilen özgün SVG (K-61). Son teslimde dosya taramasıyla yeniden kanıtlanacak. |
+| V-05 | Mobil uyumlu | DEVAM | `node scripts/fetret-browser.mjs`: iki oyun 390x844 dokunmatik ekranda baştan sona oynanır; her ekranda yatay taşma denetimi geçer; dokunmayla ipucu açılır. `artifacts/fetret/ekran-telefon-oyun.png`. Son kabul (S-17) bekleniyor. |
+| V-06 | Arayüz Türkçe | DEVAM | `node scripts/fetret-browser.mjs`: her ekran görüntüsünde `lang="tr"` ve görünen yazıda İngilizce arayüz sözü ile ham değer (undefined, NaN) taraması geçer. Faz 2 denetimi bekleniyor. |
 | V-07 | Harita eksiksiz, hatasız, tutarlı ve mantıklı (23:23 talimatı): bütün iller, komşuluklar oyun verisiyle birebir, boğazlar, komşu devletler, denizler, nehirler; otomatik denetim ve gözle kontrol | DEVAM | Harita verisi, üretici ve denetçi: test "harita eksiksiz ve tutarlı"; önizleme `artifacts/fetret/harita-onizleme.png`. Oyun içi çizim Faz 2. |
 
 ## 6. Faz kabul kriterleri
@@ -85,8 +85,8 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 | F1-1 | Faz 1: AI'sız çekirdek motor + testler + kardeş kanı ve sadakat mekaniği | DEVAM | Motor ve testler tamam (73 test). Bağımsız denetim 13 bulgu verdi; 12'si düzeltildi ve testlendi (K-51 ... K-58), kart kaynak denetimi (bulgu 7 ve 13) ikinci denetimde. |
 | F1-2 | Faz 1 kabul: terminalde 44 turluk oyun baştan sona oynanıyor | DEVAM | Test "terminal oyunu: dört şehzadeyle bot baştan sona oynar...; elle oyun da ilerler". Bağımsız denetçi 8 bot oyununu ve bir elle oyunu kendisi oynadı: hepsi sonuçla bitti. İkinci denetim bekleniyor. |
 | F1-3 | Faz 1 kabul: testler geçiyor | DEVAM | `node --test 'scripts/fetret-*.test.mjs'` -> 73 geçti, 0 kaldı (denetçi ilk 67'yi üç kez çalıştırdı: kararsız test yok). Repo test komutu (CI) ve ikinci denetim bekleniyor. |
-| F2-1 | Faz 2: harita, arayüz, olay kartları, tam oynanabilir akış | BEKLIYOR | |
-| F2-2 | Faz 2 kabul: tarayıcıda baştan sona oynanıyor | BEKLIYOR | |
+| F2-1 | Faz 2: harita, arayüz, olay kartları, tam oynanabilir akış | DEVAM | Giriş, yeni oyun (şehzade, kip, zorluk, tohum), oyun ekranı, olay kartı, esir ve ahit kararları, sefer öngörüsü, mevsim haberleri, sonuç ve "tarihte öyle olmamıştı" dökümü, kayıt yuvaları çalışıyor. Kanıt: `node scripts/fetret-browser.mjs`. Bağımsız denetim bekleniyor. |
+| F2-2 | Faz 2 kabul: tarayıcıda baştan sona oynanıyor | DEVAM | `node scripts/fetret-browser.mjs` -> "FETRET tarayıcı testi geçti: 4 oyun" (Süleyman 44 mevsim fetret; Mehmed, Musa, İsa ölümle bitti; konsol hatasız; kayıt birebir geri yüklendi). Rapor: `artifacts/fetret/tarayici-raporu.json`. Bağımsız denetim bekleniyor. |
 | F3-1 | Faz 3: AI anlatı katmanı (A, C) + yedek şablonlar | BEKLIYOR | |
 | F4-1 | Faz 4: serbest yazıyla diplomasi + söz/ihanet hafızası (B), alternatif tarih (D) | BEKLIYOR | |
 | F5-1 | Faz 5: bot denge testi (4 şehzade için binlerce bot oyunu), kazanma oranları dengelendi | BEKLIYOR | |
@@ -144,5 +144,5 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 | P-12 | Oyun kuralları: zorluk düzeyi, mod | DEVAM | Motor: test "zorluk düzeyleri: ..."; mod testleri. Seçim ekranı Faz 2. |
 | P-13 | Olay zincirleri (bir kararın sonraki kartı tetiklemesi) | DEVAM | Motor: test "kart çekimi: ... zincir kartı planlanan turda gelir", "Kırşehir zinciri". Ekran Faz 2. |
 | P-14 | Defter: istatistikler, yıl sonu tabloları | DEVAM | Motor: istatistikler ve yıl sonu kayıtları (test "kabul": her biten yıl için kayıt). Defter ekranı Faz 2. |
-| P-15 | Arayüz: ipuçları (tooltip), harita modları (siyasi, sadakat, gelir, kale), mesaj akışı, il ve karakter panelleri | BEKLIYOR | |
+| P-15 | Arayüz: ipuçları (tooltip), harita modları (siyasi, sadakat, gelir, kale), mesaj akışı, il ve karakter panelleri | DEVAM | `node scripts/fetret-browser.mjs` "arayüz turu": meşruiyet ipucu açılır, dört harita kipi illeri farklı boyar, haritadan il paneli, saraydan kişi paneli (sadakat dökümü, çıkar-korku-hırs), günlük süzgeçleri, sekiz hedef, defter dökümleri, yardım ve 60+ kaynaklı kaynakça. Bağımsız denetim bekleniyor. |
 | P-16 | Rakip yapay zekâ: cephe seçimi, ordu yürüyüşü, kuşatma/yardım, tertip, ahit, atama ve siyaset kararları | BITTI | Test: "rakip yapay zekâ: cephe seçer, yürür, kuşatır, yardıma koşar, tertip kurar, ahit yapar, atar, siyaset belirler"; "rakibin siyaset kararı hâle bakar"; "öldürmezsen o seni hedef alır: ..." (kin kararı belirler); "ahit ile kuşatma bir arada olmaz: ..." (denetimin bulduğu ahit hatası kapandı, K-52). |

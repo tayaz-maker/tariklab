@@ -1,0 +1,642 @@
+// FETRET arayüzü: uygulama kabuğu. Veriyi yükler, ekranları kurar, oyuncunun kararlarını motora iletir.
+// Bütün kurallar ../motor içindedir; bu dosya yalnız gösterir ve motorun saf işlevlerini çağırır.
+import * as M from "../motor/index.js";
+import { h, s, sayi, isaretli, simge, bezemeSeridi, dokumTablosu, doldur } from "./parcalar.js";
+import { haritaKur, HARITA_MODLARI } from "./harita.js";
+import { pencereKatmani, kartPenceresi, esirPenceresi, ahitPenceresi, seferPenceresi, haberlerPenceresi, sonucPenceresi, yardimPenceresi, kaynaklarPenceresi } from "./pencereler.js";
+import { SEKMELER, SEKME_CIZICI, EYLEM_SEKMESI, aktorAc, anahtar, cubuk, nokta, sehzadeHali } from "./sekmeler.js";
+
+const kok = document.getElementById("uygulama");
+const OTOMATIK_YUVA = 1;
+const AYAR_ANAHTARI = "tariklab.fetret.ayar";
+
+// Depo: localStorage kapalıysa (gizli sekme, gömülü çerçeve) bellek içi depoya düşer; oyun yine oynanır.
+const depo = (() => {
+  try {
+    const d = window.localStorage;
+    d.setItem("tariklab.fetret.sinama", "1");
+    d.removeItem("tariklab.fetret.sinama");
+    return d;
+  } catch {
+    const bellek = new Map();
+    return { getItem: (k) => bellek.get(k) ?? null, setItem: (k, v) => void bellek.set(k, String(v)), removeItem: (k) => void bellek.delete(k), gecici: true };
+  }
+})();
+
+const ayarlar = (() => {
+  try {
+    return { haberler: true, ...JSON.parse(depo.getItem(AYAR_ANAHTARI) ?? "{}") };
+  } catch {
+    return { haberler: true };
+  }
+})();
+const ayarKaydet = () => {
+  try {
+    depo.setItem(AYAR_ANAHTARI, JSON.stringify(ayarlar));
+  } catch {
+    /* depo dolu ya da kapalı: ayar yalnız bu oturumda geçerli */
+  }
+};
+
+let veri = null;
+let harita = null;
+let durum = null;
+let ozetOnbellek = null;
+let eylemOnbellek = null;
+let secim = { sekme: "divan", il: null, mod: "siyasi", suzgec: "hepsi", gunlukSiniri: 120 };
+let kararSakli = false;
+let haritaNesnesi = null;
+let P = null;
+const el = {};
+
+const U = {
+  M,
+  get veri() {
+    return veri;
+  },
+  get P() {
+    return P;
+  },
+  durum: () => durum,
+  ozet: () => (ozetOnbellek ??= M.ozet(durum, veri)),
+  eylemler: () => (eylemOnbellek ??= M.eylemler(durum, veri)),
+  secim: () => secim,
+  secimDegistir: (ek) => {
+    secim = { ...secim, ...ek };
+    ciz();
+  },
+  ilSec: (id) => {
+    secim = { ...secim, il: id, sekme: id ? "il" : secim.sekme };
+    ciz();
+  },
+  aktorAc: (id) => aktorAc(U, id),
+  yap: (e) => eylemYap(e),
+  kararlariAc: () => kararlariAc(true),
+};
+
+// ---------------------------------------------------------------------------------------------
+// İpuçları: fareyle üstüne gelince, dokunmatikte basılı tutunca ya da dokununca açılır.
+// ---------------------------------------------------------------------------------------------
+const ipucuKutusu = h("div", { class: "ipucu", role: "tooltip", hidden: true });
+let ipucuZamani = null;
+function ipucuGoster(hedef, x, y) {
+  const icerik = typeof hedef.__ipucu === "function" ? hedef.__ipucu() : hedef.__ipucu;
+  if (!icerik) return;
+  doldur(ipucuKutusu, icerik instanceof Node ? icerik : document.createTextNode(String(icerik)));
+  ipucuKutusu.hidden = false;
+  const kutu = ipucuKutusu.getBoundingClientRect();
+  const sol = Math.max(8, Math.min(window.innerWidth - kutu.width - 8, x + 14));
+  const ust = y + 18 + kutu.height > window.innerHeight ? Math.max(8, y - kutu.height - 12) : y + 18;
+  ipucuKutusu.style.left = `${sol}px`;
+  ipucuKutusu.style.top = `${ust}px`;
+}
+function ipucuGizle() {
+  clearTimeout(ipucuZamani);
+  ipucuKutusu.hidden = true;
+}
+function ipuclariniKur() {
+  document.body.append(ipucuKutusu);
+  const bul = (t) => (t instanceof Element ? t.closest(".ipuclu") : null);
+  document.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const hedef = bul(e.target);
+    clearTimeout(ipucuZamani);
+    if (!hedef) return ipucuGizle();
+    ipucuZamani = setTimeout(() => ipucuGoster(hedef, e.clientX, e.clientY), 220);
+  });
+  document.addEventListener("pointerout", (e) => e.pointerType === "mouse" && !bul(e.relatedTarget) && ipucuGizle());
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse") return ipucuGizle();
+    const hedef = bul(e.target);
+    ipucuGizle();
+    // Dokunmatikte: düğme olmayan ipuçlu ögeye dokununca, düğmelerde basılı tutunca açılır.
+    if (!hedef) return;
+    if (hedef.matches("button, select, path, a")) ipucuZamani = setTimeout(() => ipucuGoster(hedef, e.clientX, e.clientY), 480);
+    else ipucuGoster(hedef, e.clientX, e.clientY);
+  });
+  document.addEventListener("pointerup", () => clearTimeout(ipucuZamani));
+  window.addEventListener("scroll", ipucuGizle, true);
+  document.addEventListener("focusin", (e) => {
+    const hedef = bul(e.target);
+    if (hedef && e.target.matches(":focus-visible")) {
+      const r = hedef.getBoundingClientRect();
+      ipucuGoster(hedef, r.left, r.bottom - 14);
+    }
+  });
+  document.addEventListener("focusout", ipucuGizle);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Bildirimler (kısa, kendiliğinden kaybolan satırlar)
+// ---------------------------------------------------------------------------------------------
+const bildirimKutusu = h("div", { class: "bildirimler", role: "status", "aria-live": "polite" });
+function bildir(metin, ton = "notr") {
+  const satir = h("div", { class: `bildirim bildirim-${ton}` }, metin);
+  bildirimKutusu.append(satir);
+  while (bildirimKutusu.children.length > 3) bildirimKutusu.firstChild.remove();
+  const sure = Math.min(6500, 2600 + String(metin).length * 35);
+  setTimeout(() => satir.classList.add("soluyor"), sure);
+  setTimeout(() => satir.remove(), sure + 700);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Kayıt
+// ---------------------------------------------------------------------------------------------
+function otomatikKaydet() {
+  if (!durum) return;
+  const r = M.yuvayaKaydet(depo, OTOMATIK_YUVA, durum, "Otomatik kayıt");
+  if (!r.tamam) bildir(r.hata, "kotu");
+}
+function yuvaAdi(n) {
+  return n === OTOMATIK_YUVA ? "Otomatik kayıt" : `Yuva ${n}`;
+}
+function yuvaOzeti(bilgi) {
+  if (!bilgi) return "boş";
+  return `${veri.sehzade[bilgi.oyuncu]?.ad ?? bilgi.oyuncu} · ${M.turAdi(Math.min(43, bilgi.tur))} · ${bilgi.mod === "tarihi" ? "tarihî" : "alternatif"}${bilgi.bitti ? " · bitti" : ""}`;
+}
+function disaAktar() {
+  const metin = M.kayitMetni(durum);
+  const baglanti = h("a", { href: URL.createObjectURL(new Blob([metin], { type: "application/json" })), download: `fetret-${durum.oyuncu}-${M.turAdi(Math.min(43, durum.tur)).replace(" ", "-").toLocaleLowerCase("tr")}.json` });
+  document.body.append(baglanti);
+  baglanti.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(baglanti.href);
+    baglanti.remove();
+  }, 500);
+}
+function iceAktar(dosya) {
+  dosya
+    .text()
+    .then((metin) => oyunuAc(M.kayittanYukle(metin, veri)))
+    .then(() => bildir("Kayıt yüklendi.", "iyi"))
+    .catch((e) => bildir(e.message, "kotu"));
+}
+
+function menuPenceresi() {
+  const yuvalar = M.yuvaBilgileri(depo);
+  const oyunda = Boolean(durum);
+  const satir = ({ yuva, bilgi }) =>
+    h(
+      "div",
+      { class: "yuva", "data-yuva": yuva },
+      h("div", { class: "yuva-yazi" }, h("b", {}, yuvaAdi(yuva)), h("span", {}, yuvaOzeti(bilgi))),
+      h(
+        "div",
+        { class: "yuva-dugmeler" },
+        oyunda && yuva !== OTOMATIK_YUVA
+          ? h("button", { class: "dugme dugme-ikincil", type: "button", "data-is": "kaydet", onclick: () => {
+              const r = M.yuvayaKaydet(depo, yuva, durum, "Elle kayıt");
+              bildir(r.tamam ? `${yuvaAdi(yuva)} kaydedildi.` : r.hata, r.tamam ? "iyi" : "kotu");
+              menuPenceresi();
+            } }, "Kaydet")
+          : null,
+        bilgi
+          ? h("button", { class: "dugme dugme-ikincil", type: "button", "data-is": "yukle", onclick: () => {
+              const r = M.yuvadanYukle(depo, yuva, veri);
+              if (!r.tamam) return bildir(r.hata, "kotu");
+              P.kapat();
+              oyunuAc(r.durum);
+              bildir(r.yedek ? "Asıl kayıt bozuktu; bir önceki kayıt yüklendi." : "Kayıt yüklendi.", r.yedek ? "kotu" : "iyi");
+            } }, "Yükle")
+          : null,
+        bilgi && yuva !== OTOMATIK_YUVA
+          ? h("button", { class: "dugme dugme-ikincil", type: "button", "data-is": "sil", onclick: () => {
+              M.yuvayiSil(depo, yuva);
+              menuPenceresi();
+            } }, "Sil")
+          : null,
+      ),
+    );
+  const dosyaGirdisi = h("input", { type: "file", accept: "application/json,.json", hidden: true, onchange: (e) => e.target.files[0] && (P.kapat(), iceAktar(e.target.files[0])) });
+  P.ac({
+    sinif: "pencere-menu",
+    ustBilgi: h("div", { class: "kart-tema" }, simge("menu"), "FETRET"),
+    baslik: "Menü",
+    govde: [
+      depo.gecici ? h("p", { class: "uyari" }, "Bu tarayıcıda kalıcı depolama kapalı: kayıtlar yalnız bu sekme açıkken durur. Kaydını dosya olarak indirebilirsin.") : null,
+      h("h3", {}, "Kayıtlar"),
+      yuvalar.map(satir),
+      h("div", { class: "eylemler" }, oyunda ? h("button", { class: "dugme dugme-ikincil", type: "button", onclick: disaAktar }, simge("kaydet"), "Kaydı dosyaya indir") : null, h("button", { class: "dugme dugme-ikincil", type: "button", onclick: () => dosyaGirdisi.click() }, "Dosyadan yükle"), dosyaGirdisi),
+      h("h3", {}, "Ayarlar"),
+      h("label", { class: "onay" }, h("input", { type: "checkbox", checked: ayarlar.haberler, onchange: (e) => {
+        ayarlar.haberler = e.target.checked;
+        ayarKaydet();
+      } }), "Her mevsim sonunda haberler penceresini göster"),
+      h("h3", {}, "Yardım"),
+      h("div", { class: "eylemler" }, h("button", { class: "dugme dugme-ikincil", type: "button", "data-is": "yardim", onclick: () => yardimPenceresi(P) }, simge("yardim"), "Nasıl oynanır"), h("button", { class: "dugme dugme-ikincil", type: "button", "data-is": "kaynakca", onclick: () => kaynaklarPenceresi(P, U) }, simge("ulema"), "Kaynakça")),
+    ],
+    dugmeler: [oyunda ? h("button", { class: "dugme dugme-ikincil", type: "button", onclick: () => {
+      otomatikKaydet();
+      P.kapat();
+      girisEkrani();
+    } }, "Ana menüye dön") : null, h("button", { class: "dugme dugme-ana", type: "button", "data-odak": "", onclick: () => P.kapat() }, "Kapat")],
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Giriş ve yeni oyun ekranları
+// ---------------------------------------------------------------------------------------------
+function amblem() {
+  // Özgün amblem: sekiz köşeli yıldızın çevresinde dört şehzadenin sancağı.
+  const g = s("svg", { class: "amblem", viewBox: "-60 -60 120 120", "aria-hidden": "true" });
+  g.append(s("circle", { r: 56, class: "amblem-halka" }), s("circle", { r: 50, class: "amblem-zemin" }));
+  const yildiz = [];
+  for (let i = 0; i < 16; i++) {
+    const r = i % 2 ? 13 : 30;
+    const a = (i * Math.PI) / 8;
+    yildiz.push(`${(Math.sin(a) * r).toFixed(1)},${(-Math.cos(a) * r).toFixed(1)}`);
+  }
+  g.append(s("polygon", { points: yildiz.join(" "), class: "amblem-yildiz" }), s("circle", { r: 7, class: "amblem-gobek" }));
+  veri.sehzadeSirasi.forEach((p, i) => {
+    const a = i * 90 + 45;
+    g.append(s("g", { transform: `rotate(${a}) translate(0 -36)` }, s("path", { d: "M0 0 L11 3 L7 6 L11 9 L0 11 Z", fill: veri.sehzade[p].renk, class: "amblem-sancak" }), s("line", { x1: 0, y1: -2, x2: 0, y2: 15, class: "amblem-direk" })));
+  });
+  return g;
+}
+
+function girisEkrani() {
+  durum = null;
+  document.body.dataset.ekran = "giris";
+  const yuvalar = M.yuvaBilgileri(depo).filter((y) => y.bilgi);
+  const sonKayit = yuvalar.find((y) => y.yuva === OTOMATIK_YUVA && !y.bilgi.bitti) ?? yuvalar.find((y) => !y.bilgi.bitti);
+  doldur(kok,
+    h(
+      "main",
+      { class: "giris" },
+      h("div", { class: "giris-kart" },
+        h("div", { class: "pencere-serit" }, bezemeSeridi()),
+        amblem(),
+        h("p", { class: "giris-ust" }, "1402 – 1413"),
+        h("h1", {}, "FETRET"),
+        h("p", { class: "giris-alt" }, "Dört şehzade, bir taht."),
+        h("p", { class: "giris-metin" }, "Ankara'da Yıldırım Bayezid yenildi. Edirne'de Süleyman, Bursa'da İsa, Amasya'da Mehmed ve Timur'un otağında rehine Musa: on bir yıl sürecek kardeş kavgası başlıyor. Meşruiyetini dört ayrı terazide tart, beylerin gönlünü tut, kardeş kanının bedelini hesapla."),
+        h(
+          "div",
+          { class: "giris-dugmeler" },
+          sonKayit
+            ? h("button", { class: "dugme dugme-ana", type: "button", "data-is": "devam", onclick: () => {
+                const r = M.yuvadanYukle(depo, sonKayit.yuva, veri);
+                if (r.tamam) oyunuAc(r.durum);
+                else bildir(r.hata, "kotu");
+              } }, "Devam et", h("small", {}, yuvaOzeti(sonKayit.bilgi)))
+            : null,
+          h("button", { class: ["dugme", sonKayit ? "dugme-ikincil" : "dugme-ana"], type: "button", "data-is": "yeni", onclick: yeniOyunEkrani }, "Yeni oyun"),
+          h("button", { class: "dugme dugme-ikincil", type: "button", onclick: menuPenceresi }, "Kayıtlar"),
+          h("button", { class: "dugme dugme-ikincil", type: "button", onclick: () => yardimPenceresi(P) }, "Nasıl oynanır"),
+          h("button", { class: "dugme dugme-ikincil", type: "button", onclick: () => kaynaklarPenceresi(P, U) }, "Kaynakça"),
+        ),
+        h("p", { class: "giris-dipnot" }, `${veri.kartSirasi.length} kaynaklı olay kartı · ${veri.aktorSirasi.length} bey, vezir, âlim ve komşu güç · ${veri.bolgeSirasi.length} il · tarihî ve alternatif mod`),
+      ),
+    ),
+  );
+}
+
+function rastgeleTohum() {
+  const dizi = new Uint32Array(2);
+  (window.crypto ?? window.msCrypto).getRandomValues(dizi);
+  return Array.from(dizi, (n) => n.toString(36)).join("").slice(0, 10);
+}
+
+function yeniOyunEkrani() {
+  document.body.dataset.ekran = "yeni";
+  const secili = { sehzade: "mehmed", mod: "tarihi", zorluk: "sehzade", tohum: rastgeleTohum() };
+  const ciz2 = () => {
+    const sehzadeKarti = (p) => {
+      const t = veri.sehzade[p];
+      const b = t.baslangic;
+      return h(
+        "button",
+        { class: ["sehzade-karti", secili.sehzade === p ? "secili" : ""], type: "button", role: "radio", "aria-checked": String(secili.sehzade === p), "data-sehzade": p, style: { "--renk": t.renk }, onclick: () => {
+          secili.sehzade = p;
+          ciz2();
+        } },
+        h("span", { class: "sehzade-bant" }),
+        h("span", { class: "sehzade-ad" }, t.ad),
+        h("span", { class: "sehzade-zorluk" }, `Zorluk: ${t.zorluk}`),
+        h("span", { class: "sehzade-tanitim" }, t.tanitim),
+        h("span", { class: "sehzade-sayilar" }, b.bolgeler.length ? `${b.bolgeler.length} il` : "topraksız", ` · ${b.asker} bölük · ${b.akce} akçe`),
+        h("span", { class: "sehzade-cubuklar" }, M.MESRUIYET.map((m) => h("span", { class: "mini-cubuk" }, h("span", {}, M.MESRUIYET_ADI[m]), cubuk(b.mesruiyet[m], { renk: t.renk }), h("b", {}, b.mesruiyet[m])))),
+        h("span", { class: "ozellikler" }, t.ozellikler.map((o) => h("span", { class: "ozellik", title: veri.ozellik[o]?.aciklama ?? "" }, veri.ozellik[o]?.ad ?? o))),
+      );
+    };
+    const secenek = (alan, deger, ad, aciklama) =>
+      h("button", { class: ["secim-karti", secili[alan] === deger ? "secili" : ""], type: "button", role: "radio", "aria-checked": String(secili[alan] === deger), [`data-${alan}`]: deger, onclick: () => {
+        secili[alan] = deger;
+        ciz2();
+      } }, h("b", {}, ad), h("span", {}, aciklama));
+    doldur(kok,
+      h(
+        "main",
+        { class: "yeni" },
+        h("header", { class: "yeni-ust" }, h("button", { class: "dugme dugme-ikincil", type: "button", onclick: girisEkrani }, "Geri"), h("h1", {}, "Şehzadeni seç")),
+        h("div", { class: "sehzade-kartlari", role: "radiogroup", "aria-label": "Şehzade" }, veri.sehzadeSirasi.map(sehzadeKarti)),
+        h("h2", {}, "Kip"),
+        h("div", { class: "secim-kartlari", role: "radiogroup", "aria-label": "Kip" }, secenek("mod", "tarihi", "Tarihî", "Dünya olayları tarihteki mevsiminde yaşanır; rakipler tarihteki ana hattı izler. Tarihten ayrılan her şey senin kararındır ve “alternatif” diye etiketlenir."), secenek("mod", "alternatif", "Alternatif", "Dünya olayları kayabilir ya da hiç olmayabilir, Düzmece Mustafa erken çıkabilir, rakipler serbesttir. Her sapma etiketlenir ve oyun sonunda dökülür.")),
+        h("h2", {}, "Zorluk"),
+        h("div", { class: "secim-kartlari", role: "radiogroup", "aria-label": "Zorluk" }, Object.entries(veri.zorluk).map(([id, z]) => secenek("zorluk", id, z.ad, `Senin gelirin ×${sayi(z.oyuncuGelir)}, rakiplerin geliri ×${sayi(z.rakipGelir)}${z.rakipEsik ? `, rakipler ${z.rakipEsik < 0 ? "daha atak" : "daha çekingen"}` : ""}.`))),
+        h("h2", {}, "Tohum"),
+        h("p", { class: "dipnot" }, "Aynı şehzade, kip, zorluk ve tohum her zaman aynı oyunu başlatır. Boş bırakma; değiştirmek istersen yaz."),
+        h("input", { class: "tohum", type: "text", value: secili.tohum, maxlength: "24", "aria-label": "Tohum", oninput: (e) => (secili.tohum = e.target.value.trim() || secili.tohum) }),
+        h("div", { class: "yeni-alt" }, h("button", { class: "dugme dugme-ana dugme-buyuk", type: "button", "data-is": "basla", onclick: () => oyunuAc(M.yeniOyun(veri, { ...secili })) }, `${veri.sehzade[secili.sehzade].ad} ile başla`, simge("ileri"))),
+      ),
+    );
+  };
+  ciz2();
+}
+
+// ---------------------------------------------------------------------------------------------
+// Oyun ekranı
+// ---------------------------------------------------------------------------------------------
+function oyunuAc(yeniDurum) {
+  durum = yeniDurum;
+  ozetOnbellek = eylemOnbellek = null;
+  secim = { sekme: "divan", il: null, mod: "siyasi", suzgec: "hepsi", gunlukSiniri: 120 };
+  kararSakli = false;
+  document.body.dataset.ekran = "oyun";
+  el.ust = h("header", { class: "ust-cubuk" });
+  el.haritaKap = h("div", { class: "harita-kap" });
+  el.haritaArac = h("div", { class: "harita-arac" });
+  el.sekmeler = h("nav", { class: "sekmeler", role: "tablist", "aria-label": "Paneller" });
+  el.panel = h("div", { class: "panel-govde", role: "tabpanel", tabindex: "0" });
+  el.alt = h("footer", { class: "alt-cubuk" });
+  doldur(kok, h("div", { class: "oyun" }, el.ust, h("div", { class: "harita-bolmesi" }, el.haritaKap, el.haritaArac), h("aside", { class: "panel" }, el.sekmeler, el.panel), el.alt));
+  haritaNesnesi = haritaKur(el.haritaKap, {
+    harita,
+    veri,
+    olaylar: { ilSec: (id) => U.ilSec(id), ulkeSec: (id) => veri.aktor[id] && U.aktorAc(id), ilIpucu, ulkeIpucu },
+  });
+  ciz();
+  otomatikKaydet();
+  if (durum.sonuc) sonucuGoster();
+  else kararlariAc(false);
+}
+
+function ilIpucu(id) {
+  const b = durum.bolgeler[id];
+  const tanim = veri.bolge[id];
+  const sahip = b.asi ? `${b.asi.ad} (ayaklanma)` : b.sahip ? (veri.sehzade[b.sahip]?.ad ?? veri.aktor[b.sahip]?.ad) : "Sahipsiz";
+  const bey = veri.beyBolgesi[id];
+  const ordular = veri.sehzadeSirasi.filter((q) => durum.sehzadeler[q].hayatta && durum.sehzadeler[q].konum === id);
+  return h(
+    "div",
+    {},
+    h("b", {}, tanim.ad),
+    h("div", {}, sahip),
+    h("div", {}, `Gelir ${tanim.gelir} · insan ${tanim.insan} · sur ${b.kale}${b.huzursuzluk ? ` · huzursuzluk ${sayi(b.huzursuzluk)}` : ""}${b.yikim ? ` · yıkım ${sayi(b.yikim)}` : ""}`),
+    bey && durum.aktorler[bey].hayatta ? h("div", {}, `${veri.aktor[bey].ad}: sana bağlılığı ${Math.round(durum.aktorler[bey].sadakat[durum.oyuncu])}`) : null,
+    ordular.length ? h("div", {}, ordular.map((q) => `${veri.sehzade[q].ad}: ${Math.round(durum.sehzadeler[q].asker)} bölük`).join(" · ")) : null,
+    durum.kusatmalar[id] ? h("div", { class: "kotu" }, `Kuşatan: ${veri.sehzade[durum.kusatmalar[id].kim].ad}`) : null,
+  );
+}
+
+function ulkeIpucu(id) {
+  const a = veri.aktor[id];
+  if (!a) return h("div", {}, harita.ulkeler[id].ad);
+  const k = durum.aktorler[id];
+  const p = durum.oyuncu;
+  const konuklar = veri.sehzadeSirasi.filter((q) => durum.sehzadeler[q].hayatta && durum.sehzadeler[q].saray === id);
+  return h(
+    "div",
+    {},
+    h("b", {}, a.ad),
+    h("div", {}, k.taraf ? `${veri.sehzade[k.taraf].ad} tarafını tutuyor` : "Taraf tutmuyor", ` · sana bağlılığı ${Math.round(k.sadakat[p])}`),
+    durum.ittifak[p]?.[id] ? h("div", {}, "Seninle ahitli") : null,
+    konuklar.length ? h("div", {}, `Konuğu: ${konuklar.map((q) => veri.sehzade[q].ad).join(", ")}`) : null,
+  );
+}
+
+function mesruiyetIpucu(m) {
+  const sz = durum.sehzadeler[durum.oyuncu];
+  const son = sz.degisim.filter((x) => x.m === m).slice(-7).toReversed();
+  return h(
+    "div",
+    { class: "dokum" },
+    h("div", { class: "dokum-baslik" }, `${M.MESRUIYET_ADI[m]}: ${sayi(sz.mesruiyet[m])}`),
+    son.length
+      ? h("table", {}, h("tbody", {}, son.map((x) => h("tr", {}, h("td", {}, `${M.turAdi(Math.min(43, x.t))}: ${x.neden}`), h("td", { class: ["sag", x.n >= 0 ? "iyi" : "kotu"] }, isaretli(x.n))))))
+      : h("div", {}, "Henüz değişim yok."),
+    h("div", { class: "kucuk" }, "40-60 bandının dışına taşan kısım her mevsim biraz erir; 70'in üstünde kazanç küçülür."),
+  );
+}
+
+function ustCubuguCiz() {
+  const o = U.ozet();
+  const p = o.oyuncu;
+  const ben = o.sehzadeler[p];
+  const net = ben.gelir - ben.gider;
+  const tanim = veri.sehzade[p];
+  doldur(el.ust,
+    h("button", { class: "dugme-simge", type: "button", "aria-label": "Menü", "data-is": "menu", onclick: menuPenceresi }, simge("menu")),
+    h(
+      "div",
+      { class: "ust-zaman", ipucu: () => h("div", {}, `Tur ${o.turNo} / ${o.turSayisi}. Oyun 1413 yazı bitince sona erer.`, h("br"), `Kip: ${o.mod === "tarihi" ? "tarihî" : "alternatif"} · ${veri.zorluk[o.zorluk].ad}`) },
+      h("b", {}, o.zaman),
+      h("span", { class: "tur-cubugu", "aria-hidden": "true" }, h("span", { style: { width: `${(o.turNo / o.turSayisi) * 100}%` } })),
+      h("small", {}, `Tur ${o.turNo}/${o.turSayisi}`),
+    ),
+    h("div", { class: "ust-sehzade", style: { "--renk": tanim.renk } }, nokta(tanim.renk), h("span", {}, h("b", {}, tanim.ad), h("small", {}, sehzadeHali(U, p)))),
+    h(
+      "div",
+      { class: "ust-deger", ipucu: () => h("div", {}, dokumTablosu("Mevsimlik gelir", M.gelirDokumu(durum, veri, p)), dokumTablosu("Mevsimlik gider", M.giderDokumu(durum, veri, p), "", "kotu")) },
+      simge("akce"),
+      h("b", { "data-deger": "akce" }, ben.akce),
+      h("small", { class: net >= 0 ? "iyi" : "kotu" }, isaretli(net)),
+    ),
+    h("div", { class: "ust-deger", ipucu: () => h("div", {}, `Ordu: ${ben.asker} bölük. Elindeki toprağın besleyebileceği en büyük ordu: ${ben.orduTavani}.`, h("br"), `Savaş bezginliği: ${sayi(ben.bezginlik)}`) }, simge("asker"), h("b", { "data-deger": "asker" }, ben.asker), h("small", {}, `/${ben.orduTavani}`)),
+    h(
+      "div",
+      { class: "ust-mesruiyet", role: "group", "aria-label": "Meşruiyet" },
+      M.MESRUIYET.map((m) => h("div", { class: `mesruiyet mesruiyet-${m}`, "data-mesruiyet": m, tabindex: "0", ipucu: () => mesruiyetIpucu(m) }, simge(m), h("span", { class: "mesruiyet-ad" }, M.MESRUIYET_ADI[m]), cubuk(ben.mesruiyet[m], { isaretler: [40, 60] }), h("b", {}, Math.round(ben.mesruiyet[m])))),
+    ),
+  );
+}
+
+function altCubuguCiz() {
+  const o = U.ozet();
+  const son = durum.gunluk.findLast((g) => !g.gizli || g.kim === durum.oyuncu);
+  const bitir = durum.sonuc
+    ? h("button", { class: "dugme dugme-ana", type: "button", onclick: sonucuGoster }, "Sonucu göster")
+    : durum.bekleyen.length
+      ? h("button", { class: "dugme dugme-ana dugme-uyari", type: "button", "data-is": "karar", onclick: () => kararlariAc(true) }, simge("gunluk"), `Bekleyen karar (${durum.bekleyen.length})`)
+      : h(
+          "button",
+          { class: "dugme dugme-ana", type: "button", "data-is": "bitir", ipucu: () => h("div", {}, o.ep ? `${o.ep} divan eylemin duruyor.` : "Divan eylemlerin bitti.", o.orduHakki ? " Ordu bu mevsim yürümedi." : "") , onclick: mevsimiBitir },
+          "Mevsimi bitir",
+          simge("ileri"),
+        );
+  doldur(el.alt,
+    h("div", { class: "alt-haber", onclick: () => U.secimDegistir({ sekme: "gunluk" }), role: "button", tabindex: "0", title: "Günlüğü aç" }, simge("gunluk"), h("span", {}, son ? `${son.zaman}: ${son.metin}` : "")),
+    h("div", { class: "alt-sayaclar" }, h("span", { class: "pipler", title: `${o.ep} divan eylemi kaldı` }, Array.from({ length: o.epToplam }, (_, i) => h("span", { class: ["pip", i < o.ep ? "dolu" : ""] }))), h("span", { class: ["ordu-hakki", o.orduHakki ? "var" : ""], title: o.orduHakki ? "Ordu bu mevsim yürüyebilir" : "Ordu bu mevsim hareket etti" }, simge("ordu"))),
+    bitir,
+  );
+}
+
+function haritaAraclariniCiz() {
+  doldur(el.haritaArac,
+    h("div", { class: "harita-modlari", role: "group", "aria-label": "Harita kipi" }, HARITA_MODLARI.map((m) => h("button", { class: ["mod-dugme", secim.mod === m.id ? "secili" : ""], type: "button", "aria-pressed": String(secim.mod === m.id), "data-mod": m.id, title: m.aciklama, onclick: () => U.secimDegistir({ mod: m.id }) }, m.ad))),
+    h("div", { class: "harita-yakinlik" }, h("button", { class: "dugme-simge", type: "button", "aria-label": "Yakınlaş", onclick: () => haritaNesnesi.yakinlas(1.4) }, simge("arti")), h("button", { class: "dugme-simge", type: "button", "aria-label": "Uzaklaş", onclick: () => haritaNesnesi.yakinlas(1 / 1.4) }, simge("eksi")), h("button", { class: "dugme-simge", type: "button", "aria-label": "Haritanın tamamı", onclick: () => haritaNesnesi.sifirla() }, simge("harita"))),
+    h(
+      "div",
+      { class: "lejant" },
+      secim.mod === "siyasi"
+        ? veri.sehzadeSirasi.map((q) => h("span", { class: ["lejant-kalem", durum.sehzadeler[q].hayatta ? "" : "olu"] }, nokta(veri.sehzade[q].renk), veri.sehzade[q].ad.replace("Çelebi", "").replace("Emir", "").trim()))
+        : h("span", { class: "lejant-kalem" }, HARITA_MODLARI.find((m) => m.id === secim.mod).aciklama),
+    ),
+  );
+}
+
+function ciz() {
+  if (!durum) return;
+  ozetOnbellek = eylemOnbellek = null;
+  ustCubuguCiz();
+  altCubuguCiz();
+  haritaAraclariniCiz();
+  const liste = U.eylemler();
+  const hedefler = {};
+  for (const e of liste) {
+    if (e.tip === "intikal") hedefler[e.hedef] = "intikal";
+    if (e.tip === "sefer") hedefler[e.hedef] = "sefer";
+  }
+  haritaNesnesi.guncelle(durum, { mod: secim.mod, seciliIl: secim.il, hedefler });
+  // Sekmeler
+  const sayac = { kardesler: 0, tertip: U.ozet().tertipler.filter((t) => t.hazir).length };
+  doldur(el.sekmeler,
+    SEKMELER.map((x) =>
+      h(
+        "button",
+        { class: ["sekme", secim.sekme === x.id ? "secili" : ""], type: "button", role: "tab", "aria-selected": String(secim.sekme === x.id), "data-sekme": x.id, onclick: () => U.secimDegistir({ sekme: x.id }) },
+        simge(x.simge),
+        h("span", {}, x.ad),
+        sayac[x.id] ? h("span", { class: "sekme-sayac" }, sayac[x.id]) : null,
+      ),
+    ),
+  );
+  const kaydirma = el.panel.dataset.sekme === secim.sekme ? el.panel.scrollTop : 0;
+  el.panel.dataset.sekme = secim.sekme;
+  doldur(el.panel, SEKME_CIZICI[secim.sekme](U));
+  el.panel.scrollTop = kaydirma;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Akış: eylem, karar, mevsim sonu, sonuç
+// ---------------------------------------------------------------------------------------------
+const SAVAS_TIPLERI = new Set(["sefer", "hucum", "akin"]);
+
+function eylemYap(e, onayli = false) {
+  if (e.tip === "sefer" && !onayli) return seferPenceresi(P, U, e, () => eylemYap(e, true));
+  const onceki = durum.gunluk.length;
+  const r = M.oyna(durum, veri, e);
+  if (!r.sonuc.tamam) {
+    bildir(r.sonuc.hata ?? "Bu eylem şu an yapılamıyor.", "kotu");
+    return ciz();
+  }
+  durum = r.durum;
+  if (P.acikMi()) P.kapat();
+  const yeni = durum.gunluk.slice(onceki).filter((g) => !g.gizli || g.kim === durum.oyuncu);
+  ciz();
+  if (SAVAS_TIPLERI.has(e.tip) && yeni.length) {
+    return haberlerPenceresi(P, U, yeni, e.tip === "akin" ? "Akından haber" : "Seferden haber", sonrakiAdim);
+  }
+  for (const g of yeni.slice(-3)) bildir(g.metin, "notr");
+  sonrakiAdim();
+}
+
+function sonrakiAdim() {
+  if (durum.sonuc) return sonucuGoster();
+  if (durum.bekleyen.length) kararlariAc(false);
+}
+
+function kararlariAc(zorla) {
+  if (!durum || durum.sonuc || !durum.bekleyen.length) return;
+  if (kararSakli && !zorla) return;
+  kararSakli = false;
+  const b = durum.bekleyen[0];
+  const sec = (secimId) => {
+    const onceki = durum.gunluk.length;
+    const r = M.kararVer(durum, veri, secimId);
+    if (!r.sonuc.tamam) return bildir(r.sonuc.hata ?? "Bu seçenek artık geçerli değil.", "kotu");
+    durum = r.durum;
+    P.kapat();
+    ciz();
+    for (const g of durum.gunluk.slice(onceki).filter((x) => !x.gizli || x.kim === durum.oyuncu).slice(-2)) bildir(g.metin, "notr");
+    if (durum.sonuc) return sonucuGoster();
+    if (durum.bekleyen.length) kararlariAc(true);
+  };
+  const sakla = () => {
+    kararSakli = true;
+    P.kapat();
+    ciz();
+  };
+  if (b.tip === "kart") kartPenceresi(P, U, b, sec, sakla);
+  else if (b.tip === "esir") esirPenceresi(P, U, b, sec, sakla);
+  else ahitPenceresi(P, U, b, sec, sakla);
+}
+
+function mevsimiBitir() {
+  const biten = U.ozet().zaman;
+  const onceki = durum.gunluk.length;
+  const r = M.turuBitir(durum, veri);
+  if (!r.sonuc.tamam) return bildir(r.sonuc.hata, "kotu");
+  durum = r.durum;
+  kararSakli = false;
+  otomatikKaydet();
+  ciz();
+  const yeni = durum.gunluk.slice(onceki);
+  if (ayarlar.haberler || durum.sonuc) haberlerPenceresi(P, U, yeni, `${biten} haberleri`, sonrakiAdim);
+  else sonrakiAdim();
+}
+
+function sonucuGoster() {
+  otomatikKaydet();
+  sonucPenceresi(P, U, {
+    yeniOyun: () => {
+      P.kapat();
+      yeniOyunEkrani();
+    },
+    gunlugeBak: () => {
+      P.kapat();
+      U.secimDegistir({ sekme: "gunluk" });
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Açılış
+// ---------------------------------------------------------------------------------------------
+async function yukle() {
+  const oku = async (ad) => {
+    const yanit = await fetch(new URL(`../veri/${ad}`, import.meta.url));
+    if (!yanit.ok) throw new Error(`${ad} yüklenemedi (${yanit.status})`);
+    return yanit.json();
+  };
+  const [tarih, oyun, kartlar, h2] = await Promise.all([oku("tarih_verisi.json"), oku("oyun_verisi.json"), oku("kartlar.json"), oku("harita.json")]);
+  veri = M.veriHazirla({ tarih, oyun, kartlar });
+  harita = h2;
+}
+
+async function basla() {
+  P = pencereKatmani(document.body);
+  ipuclariniKur();
+  document.body.append(bildirimKutusu);
+  try {
+    await yukle();
+  } catch (e) {
+    doldur(kok, h("main", { class: "giris" }, h("div", { class: "giris-kart" }, h("h1", {}, "FETRET"), h("p", { class: "uyari" }, "Oyun verisi yüklenemedi. Bağlantını denetleyip sayfayı yenile."), h("p", { class: "dipnot" }, String(e?.message ?? e)))));
+    return;
+  }
+  // Sınama ve paylaşım için: ?sehzade=musa&mod=alternatif&zorluk=sehzade&tohum=abc doğrudan oyuna girer.
+  const q = new URLSearchParams(window.location.search);
+  window.__fetret = { M, veri, durum: () => durum, kapsam: EYLEM_SEKMESI, anahtar };
+  window.addEventListener("pagehide", otomatikKaydet);
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && otomatikKaydet());
+  if (q.get("sehzade") && veri.sehzade[q.get("sehzade")]) {
+    try {
+      return oyunuAc(M.yeniOyun(veri, { sehzade: q.get("sehzade"), mod: q.get("mod") ?? "tarihi", zorluk: q.get("zorluk") ?? "sehzade", tohum: q.get("tohum") ?? rastgeleTohum() }));
+    } catch (e) {
+      bildir(String(e?.message ?? e), "kotu");
+    }
+  }
+  girisEkrani();
+}
+
+basla();
