@@ -39,11 +39,13 @@ float shade(float ndl){
 }
 void main(){
   if (uClip > 0.5 && vPos.y < 0.0) discard; // the mirrored pass: nothing below the waterline is reflected
-  vec3 n = normalize(vNrm); if (!gl_FrontFacing) n = -n;
+  // (two normals that pull opposite ways can meet in nothing half-way across a face: never divide by that)
+  float nl0 = length(vNrm); vec3 n = nl0 > 1e-4 ? vNrm/nl0 : vec3(0.0, 1.0, 0.0); if (!gl_FrontFacing) n = -n;
   if (vMat > 6.5 && vMat < 7.5) { // a halo: light hanging in the air round a lamp, or spilled on the paving from a window
     float fall = pow(max(0.0, 1.0 - length(vUv)), 2.2);
     o = vec4(vCol*fall*uNight*uLit, 0.0); return;
   }
+  if (vMat > 9.5 && uSeason.z < 0.15) discard; // fine twigs: lost among the leaves until the leaves come down
   vec3 alb = vCol; vec3 em = vec3(0.0); float spec = 0.0; float rough = 1.0; float puddle = 0.0; float lit0 = 0.0;
   if (vMat > 3.5 && vMat < 5.5) {
     vec4 t = texture(uTex, vUv); alb = t.rgb;
@@ -201,52 +203,63 @@ void main(){
     alb = mix(alb, vec3(0.30,0.62,0.66), vCol.g*0.55);
   } else if (vMat > 2.5 && vMat < 3.5) {
     em = alb*vUv.x*(vUv.y > 0.5 ? 1.0 : uNight);
-  } else if (vMat > 7.5) {
+  } else if (vMat > 7.5 && vMat < 9.5) {
     // people: cloth is matte with a soft sheen at the edges; skin is warmer where the light falls off
     rough = 1.0;
   } else if (vMat > 5.5 && vMat < 6.5) {
-    // foliage: clumps of light and shade, and light coming through the leaves
-    // the crown's normals point out of one soft volume (see Geo.volume); each leaf catches the
-    // light at its own tilt, with dark gaps between the leaves
+    // foliage. The crown's normals point out of one soft volume (see Geo.volume); here the mass is
+    // broken up into clusters of leaves and single leaves, each catching the light at its own tilt
     vec3 lp = vPos*vec3(1.0, 1.25, 1.0);
     float lf = vnoise(lp.xz*19.0 + lp.y*13.0), lg = vnoise(lp.xz*4.5 + lp.y*3.7 + 7.0), lh = vnoise(lp.xz*41.0 - lp.y*37.0 + 3.0);
     vec3 lq = vPos*vec3(19.0, 25.0, 19.0), li = floor(lq - 0.5), lfr = lq - li;
-    float d1 = 8.0, d2 = 8.0, lid = 0.0;
+    float d1 = 8.0, d2 = 8.0, lid = 0.0, lup = 0.0;
     for (int k = 0; k <= 1; k++) for (int j = 0; j <= 1; j++) for (int i = 0; i <= 1; i++) { // the eight nearest cells are enough
       vec3 c = vec3(float(i), float(j), float(k)), cc = li + c;
       vec2 hk = cc.xz + cc.y*vec2(7.13, 3.71);
       vec3 o = c + vec3(hash(hk), hash(hk + 17.3), hash(hk + 41.9))*0.6 + 0.2 - lfr;
       float d = dot(o, o);
-      if (d < d1) { d2 = d1; d1 = d; lid = hash(hk + 5.1); } else if (d < d2) d2 = d;
+      if (d < d1) { d2 = d1; d1 = d; lid = hash(hk + 5.1); lup = -o.y; } else if (d < d2) d2 = d;
     }
     // far off, the leaves are smaller than a pixel: let them merge instead of shimmering
     float lfade = smoothstep(1.1, 0.35, length(fwidth(lq)));
-    // leaves overlap: each is lighter at its middle and darker where the next one tucks under it
-    float gap = mix(1.0, smoothstep(0.0, 0.45, sqrt(d2) - sqrt(d1))*(1.0 - 0.35*sqrt(d1)) + 0.15, lfade), ta = lid*6.2832;
+    // leaves overlap like tiles: each is lighter towards its tip and darker where the next one tucks under it
+    float sep = sqrt(d2) - sqrt(d1);
+    float gap = mix(1.0, smoothstep(0.0, 0.45, sep)*(1.0 - 0.35*sqrt(d1)) + 0.15 + 0.3*lup, lfade), ta = lid*6.2832;
+    float pinkish = step(vCol.g*1.15, vCol.r), tall = smoothstep(0.9, 1.6, vPos.y);
+    // the year turns: in winter most of the leaves are down, and what hangs on is a leaf here and there
+    if (uSeason.z > 0.01 && tall > 0.5) {
+      if (hash(floor(vPos.xz*13.0) + floor(vPos.y*13.0)*7.31) < uSeason.z*0.955) discard;
+      if (lfade > 0.3 && sep < 0.2*uSeason.z) discard;
+    }
+    // a clump is a shell of leaves: through a gap you see what stands behind it, never its own far side
+    if (!gl_FrontFacing && uSeason.z < 0.5) discard;
     // round clumps break up at their edges into single leaves, so the crown has no bubble outlines
     vec3 fnl = normalize(cross(dFdx(vPos), dFdy(vPos)));
     float edgeOn = abs(dot(fnl, uCamDir));
     if (lfade > 0.25 && edgeOn < 0.5 && lid < (0.5 - edgeOn)*2.4*lfade) discard;
-    n = normalize(n + 0.38*lfade*vec3(cos(ta), 0.35, sin(ta))*(lid*0.6 + 0.4) + 0.12*vec3(lf - 0.5, 0.0, lh - 0.5));
-    alb *= (0.7 + 0.26*lf + 0.22*lg)*(0.88 + 0.28*mix(0.5, lid, lfade))*(0.72 + 0.3*gap);
-    float pinkish = step(vCol.g*1.15, vCol.r), tall = smoothstep(0.9, 1.6, vPos.y);
-    // the year turns: blossom goes over to green, green to gold and rust, and in winter most of the leaves are down
-    if (uSeason.z > 0.01 && tall > 0.5 && hash(floor(vPos.xz*13.0) + floor(vPos.y*13.0)*7.31) < uSeason.z*0.9) discard;
+    // clusters of leaves stand proud of the clump, so its light and shade break up as foliage does
+    vec3 bump = vec3(vnoise(lp.xz*6.3 + lp.y*5.1), vnoise(lp.zy*6.3 - lp.x*5.1 + 3.0), vnoise(lp.xy*6.3 + lp.z*5.1 + 7.0)) - 0.5;
+    vec3 ln = n + bump*0.95 + 0.38*lfade*vec3(cos(ta), 0.35, sin(ta))*(lid*0.6 + 0.4) + 0.12*vec3(lf - 0.5, 0.0, lh - 0.5);
+    n = ln/max(length(ln), 1e-3);
+    alb *= (0.82 + 0.2*lf + 0.16*lg)*(0.9 + 0.22*mix(0.5, lid, lfade))*(0.78 + 0.26*gap);
     float lum1 = dot(alb, vec3(0.3,0.59,0.11));
-    alb = mix(alb, vec3(0.34,0.62,0.26)*(0.35 + lum1*1.5), pinkish*(1.0 - uSeason.x));
+    // blossom goes over to green
+    alb = mix(alb, vec3(0.3,0.5,0.2)*(0.35 + lum1*1.9), pinkish*(1.0 - uSeason.x));
     pinkish *= uSeason.x;
-    float turn = vnoise(vPos.xz*0.33 + 5.0);
-    vec3 fall = mix(vec3(0.95,0.62,0.12), vec3(0.74,0.24,0.1), smoothstep(0.35, 0.7, turn));
-    alb = mix(alb, fall*(0.3 + lum1*1.7), uSeason.y*tall*(1.0 - pinkish)*smoothstep(0.1, 0.4, turn + uSeason.y*0.5));
+    // green to gold and rust: tree by tree, clump by clump and leaf by leaf, never all at once
+    float turn = vnoise(vPos.xz*0.33 + 5.0)*0.62 + vnoise(lp.xz*1.9 + lp.y*1.4 + 11.0)*0.3 + mix(0.5, lid, lfade)*0.24;
+    vec3 fall = mix(vec3(0.5,0.47,0.11), vec3(0.74,0.42,0.07), smoothstep(0.3, 0.52, turn));
+    fall = mix(fall, vec3(0.5,0.16,0.06), smoothstep(0.56, 0.82, turn));
+    alb = mix(alb, fall*(0.3 + lum1*1.75), uSeason.y*tall*(1.0 - pinkish)*smoothstep(0.1, 0.4, turn + uSeason.y*0.5));
     // what still hangs on in winter is brown and dry
     alb = mix(alb, vec3(0.44,0.31,0.18)*(0.5 + lum1*1.2), uSeason.z*tall);
     alb = mix(alb, vec3(0.93,0.95,0.98), uSeason.w*uSnowK*smoothstep(0.25, 0.7, n.y)*0.85);
     alb = mix(alb, alb*mix(vec3(1.1,1.08,0.7), vec3(1.12,0.95,1.05), pinkish), smoothstep(0.55, 0.9, lg)*0.4);
-    alb += mix(vec3(0.12,0.14,0.02), vec3(0.16,0.06,0.12), pinkish)*max(dot(n, uSunDir)*0.5+0.5, 0.0)*lf*min(1.0, uSunCol.g);
   }
   // and snow caps whatever faces the sky: awnings, flat roofs, ledges, the tops of walls and lamps
-  if (uSeason.w*uSnowK > 0.01 && (vMat < 0.5 || (vMat > 4.5 && vMat < 5.5)) && vPos.y > 0.25) alb = mix(alb, vec3(0.93,0.95,0.98), uSeason.w*uSnowK*smoothstep(0.75, 0.95, n.y)*0.9);
-  bool leafy = vMat > 5.5 && vMat < 6.5, cloth = vMat > 7.5 && vMat < 8.5, skinny = vMat > 8.5;
+  // (a fine twig holds only a dusting)
+  if (uSeason.w*uSnowK > 0.01 && (vMat < 0.5 || vMat > 9.5 || (vMat > 4.5 && vMat < 5.5)) && vPos.y > 0.25) alb = mix(alb, vec3(0.93,0.95,0.98), uSeason.w*uSnowK*smoothstep(0.75, 0.95, n.y)*(vMat > 9.5 ? 0.3 : 0.9));
+  bool leafy = vMat > 5.5 && vMat < 6.5, cloth = vMat > 7.5 && vMat < 8.5, skinny = vMat > 8.5 && vMat < 9.5;
   // leaves wrap the light round the crown and let some of it through; so, a little, does skin
   float nd0 = dot(n, uSunDir), wrap = leafy ? 0.35 : skinny ? 0.25 : cloth ? 0.1 : 0.0;
   float ndl = max((nd0 + wrap)/(1.0 + wrap), 0.0);
@@ -260,13 +273,14 @@ void main(){
   vec3 lit = alb*(hemi + uSunCol*ndl*sh + uSunCol*0.07*(1.0-n.y)*uShadowK);
   if (rough < 0.99) { vec3 h = normalize(uSunDir - uCamDir); lit += uSunCol*pow(max(dot(n,h),0.0), 40.0)*(1.0-rough)*sh*0.5; }
   lit += uSunCol*spec*sh;
-  if (leafy) lit += alb*uSunCol*pow(max(dot(uCamDir, uSunDir), 0.0), 3.0)*0.35*(1.0 - uNight);
+  // sunlight comes through the leaves on the far side of the crown, yellower for the passage
+  if (leafy) lit += alb*uSunCol*vec3(0.75,0.85,0.35)*max(-nd0, 0.0)*0.45*(1.0 - uNight);
   // the red of blood under the skin shows where light turns to shade
   if (skinny) lit += vec3(0.32,0.07,0.03)*alb*uSunCol*sh*smoothstep(-0.35, 0.05, nd0)*(1.0 - smoothstep(0.05, 0.5, nd0))*0.9;
   // fabric fuzz catches the sky at grazing angles
   if (cloth) lit += alb*(uSky + uSunCol*0.3*sh)*pow(1.0 - max(dot(n, -uCamDir), 0.0), 1.6)*0.18;
   // a soft rim of sky light on round things, so figures and foliage stand off the ground
-  if (vMat < 0.5 || vMat > 5.5) lit += alb*uSky*pow(1.0 - max(dot(n, -uCamDir), 0.0), 2.5)*(leafy ? 0.22 : 0.55);
+  if (vMat < 0.5 || vMat > 5.5) lit += alb*uSky*pow(1.0 - max(dot(n, -uCamDir), 0.0), 2.5)*(leafy ? 0.2 : 0.55);
   for (int i=0;i<24;i++){ if (i>=uLamps) break;
     vec3 d = uLamp[i].xyz - vPos; float r2 = dot(d,d);
     float a = uLamp[i].w*2.3/(1.0 + r2*0.8) * smoothstep(81.0, 9.0, r2);
@@ -284,6 +298,8 @@ void main(){
     float mn = vnoise(vPos.xz*0.16 + vec2(uTime*0.03, uTime*0.012))*0.6 + vnoise(vPos.xz*0.45 - vec2(uTime*0.02, 0.0))*0.4;
     lit = mix(lit, uFog*1.05 + vec3(0.03), clamp(uMist*exp(-max(vPos.y, -0.4)*1.1)*(0.3 + 0.85*mn), 0.0, 0.45));
   }
+  // one bad number would be smeared into a black square by the bloom: never let one out
+  if (isnan(lit.r + lit.g + lit.b) || isinf(lit.r + lit.g + lit.b)) lit = uFog;
   o = vec4(lit, uAlpha);
 }`;
 
@@ -295,7 +311,8 @@ precision highp float; in vec3 vPos; in float vMat; uniform float uBare;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 void main(){
   // bare winter crowns throw a thin shadow, not the shadow of a tree in leaf
-  if (uBare > 0.01 && vMat > 5.5 && vMat < 6.5 && vPos.y > 1.25 && hash(floor(vPos.xz*13.0) + floor(vPos.y*13.0)*7.31) < uBare*0.9) discard;
+  if (uBare > 0.01 && vMat > 5.5 && vMat < 6.5 && vPos.y > 1.25 && hash(floor(vPos.xz*13.0) + floor(vPos.y*13.0)*7.31) < uBare*0.955) discard;
+  if (vMat > 9.5 && uBare < 0.15) discard; // fine twigs are hidden while the tree is in leaf
 }`;
 
 const QUAD_VS = `#version 300 es
@@ -586,6 +603,8 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
         vp = new Float32Array(s.vp);
         for (let i = 4; i < 8; i++) vp[i] = -vp[i];
       }
+      // a mirror turns every triangle round; tell GL, or the shader would light the mirrored scene inside out
+      gl.frontFace(mirror ? gl.CW : gl.CCW);
       gl.uniformMatrix4fv(U(main, "uVP"), false, vp);
       gl.uniformMatrix4fv(U(main, "uLVP"), false, s.lvp);
       gl.uniform3fv(U(main, "uSunDir"), s.sunDir);
@@ -624,6 +643,7 @@ export function createEngine(canvas: HTMLCanvasElement, lite: boolean) {
       drawItems(s.items, main, false, true, mirror);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
+      gl.frontFace(gl.CCW);
     };
     if (useRefl) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, reflT!.fbo);

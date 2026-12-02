@@ -12,12 +12,60 @@ const T = (g: Geo, a: V3, b: V3, ra: number, rb: number, col: V3): void => g.tub
 const B = (g: Geo, x: number, y: number, h: number, rx: number, rh: number, col: V3, _s = 0, _r = 0): void => g.orb(x, y, h, rx, rx, rh, col, 12, 7);
 /** Person units are metres; this many tiles to the metre. */
 export const PERSON = 0.8;
-/** Ground a foot covers in one step (tiles) at stride `amp`: legs of 0.76 swinging ±0.55·amp rad. */
-export const stepLength = (amp: number): number => Math.max(0.3, 2 * 0.76 * PERSON * Math.sin(0.55 * Math.min(1.5, amp)));
+/** A leg from hip to ankle is a thigh and a shin (person units). */
+const THIGH = 0.4,
+  SHIN = 0.36,
+  LEG = THIGH + SHIN;
 
-export type Pose3 = { look: Look; fx: number; fy: number; moving: boolean; act: string; t: number; phase: number; sit: boolean; umbrella?: boolean; talk?: boolean; lie?: boolean; amp?: number; winter?: boolean; ph?: number };
+// ---- gait ------------------------------------------------------------------------------------
+// People here cover ground quickly for their size, so the stride lengthens with the pace and, from
+// a brisk walk up, each foot spends less of the cycle on the ground: a jog and then a run, with both
+// feet in the air between steps. The numbers follow how people move: about two and a half steps a
+// second at a walk, three at a jog, under four at a run, and the legs swing some thirty degrees
+// either way at every pace. The planted foot travels back under the body at exactly the body's own
+// speed, which is what keeps it still on the ground.
+/** How far apart footfalls land (tiles) at `v` tiles a second. */
+export const stepLength = (v: number): number => Math.max(0.3, Math.min(1.15, 0.32 + 0.2 * v));
+/** The share of the cycle each foot spends planted: half at a walk, little more than a quarter at a run. */
+export const dutyOf = (v: number): number => (v <= 1.6 ? 0.5 : v <= 2.6 ? 0.5 - (v - 1.6) * 0.14 : Math.max(0.27, 0.36 - (v - 2.6) * 0.05));
+/** How far fore and aft of the hip the planted foot goes, in leg lengths, at `v` tiles a second. */
+export const reachOf = (v: number): number => Math.min(0.72, (dutyOf(v) * stepLength(v)) / (LEG * PERSON));
+/**
+ * Where one foot is in its cycle. `ph` advances by π a step and `side` is -1 or 1. Gives the foot's
+ * place fore (+) or aft of the hip in leg lengths, whether it is planted, and how far through that
+ * half of the cycle it is (0–1).
+ */
+export function footAt(ph: number, side: number, reach: number, duty: number): { x: number; stance: boolean; u: number } {
+  const TAU = Math.PI * 2,
+    q = (((ph + (side > 0 ? 0 : Math.PI) - Math.PI + Math.PI * duty) % TAU) + TAU) % TAU,
+    stance = q < TAU * duty,
+    u = stance ? q / (TAU * duty) : (q - TAU * duty) / (TAU * (1 - duty));
+  // planted, it goes back at the body's pace; in the air it comes through quickly at first, then reaches
+  return { x: stance ? reach * (1 - 2 * u) : -reach * Math.cos(Math.PI * Math.pow(u, 0.8)), stance, u };
+}
+const ease = (v: number): number => {
+  const t = Math.max(0, Math.min(1, v));
+  return t * t * (3 - 2 * t);
+};
+
+export type Pose3 = {
+  look: Look; fx: number; fy: number; moving: boolean; act: string; t: number; phase: number; sit: boolean; umbrella?: boolean; talk?: boolean; lie?: boolean; winter?: boolean;
+  /** How much of a stride this is (0 standing; about 0.5 at a stroll, 1.4 at a run): eases in and out. */
+  amp?: number;
+  /** The stride's phase, from the ground actually covered (π a step). */
+  ph?: number;
+  /** The planted foot's reach in leg lengths and the share of the cycle it is planted (see `reachOf`, `dutyOf`). */
+  reach?: number;
+  duty?: number;
+  /** 0 standing … 1 seated: sitting down and getting up take a moment. */
+  settle?: number;
+};
 
 export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void {
+  // sitting down and getting up take a moment: `settle` runs 0 (standing) to 1 (seated); past the
+  // half-way mark the figure is drawn seated, before it the knees bend under a lowering hip
+  const settle = p.settle ?? (p.sit ? 1 : 0);
+  if (settle > 0.5 !== p.sit) p = { ...p, sit: settle > 0.5 };
   const L = p.look,
     skin = C(SKIN[L.skin]),
     hair = C(HAIR[L.hair]),
@@ -45,12 +93,19 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   const ph = p.ph ?? (p.t / 1000) * 9.5 + p.phase * 6.28,
     // how much of a stride this is: eases in as someone sets off and out as they stop
     amp = p.amp ?? (p.moving ? 1 : 0),
+    stride = Math.min(1, amp / 0.45),
+    duty = p.duty ?? 0.5,
+    reach = (p.reach ?? 0.5) * stride,
+    runK = Math.max(0, Math.min(1, (0.5 - duty) / 0.2)),
     sw = Math.sin(ph) * amp,
-    bob = Math.abs(Math.cos(ph)) * 0.035 * amp + Math.sin(p.t / 900 + p.phase * 9) * 0.006 * (1 - amp);
+    over = Math.abs(Math.cos(ph)),
+    // a walker is highest over the planted foot; a runner is highest in the air between steps
+    bob = ((1 - runK) * (over * 0.03 - 0.025) + runK * ((1 - over) * 0.045 - 0.015)) * stride + Math.sin(p.t / 900 + p.phase * 9) * 0.006 * (1 - stride);
   const face = Math.atan2(p.fy, p.fx),
     twist = Math.sin(ph) * 0.09 * amp + Math.sin(p.t / 2300 + p.phase * 11) * 0.05 * (1 - amp);
-  g.place(x, y, h, face + twist, PERSON);
-  const hip = p.sit ? 0.5 : 0.8 + bob,
+  // the legs go where the person is going; the shoulders turn a little against the stride
+  g.place(x, y, h, face, PERSON);
+  const hip = p.sit ? 0.5 + (1 - settle) * 0.3 : 0.8 + bob - settle * 0.3,
     sh = hip + 0.5,
     head = sh + 0.21;
 
@@ -68,48 +123,55 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
       T(g, [0.38, hy, 0.05], [0.56, hy, 0.045], 0.066, 0.06, shoe);
       B(g, 0.6, hy, 0.045, 0.07, 0.05, shoe);
     } else {
-      // each foot is planted for half the cycle and travels back at exactly the body's pace (so it
-      // stays put on the ground), then swings forward through the air for the other half
-      const reach = Math.sin(0.55 * Math.min(1.5, amp)),
-        q = (((ph + (s > 0 ? 0 : Math.PI) - Math.PI / 2) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2),
-        stance = q < Math.PI,
-        u = stance ? q / Math.PI : (q - Math.PI) / Math.PI,
-        // in the swing the thigh comes through quickly, so the folded knee passes under the body
-        xf = stance ? reach * (1 - 2 * u) : -reach * Math.cos(Math.PI * Math.pow(u, 0.7)),
-        a = Math.asin(Math.max(-1, Math.min(1, xf))),
-        // a walk barely clears the ground; a run kicks the heel up. The knee folds early in the swing
-        lift = stance ? 0 : Math.sin(Math.PI * Math.pow(u, 0.75)) * 0.45 * amp * amp,
-        swingKnee: V3 = [Math.sin(a) * 0.4, hy, hip - Math.cos(a) * 0.4],
-        b = a - lift;
-      let knee = swingKnee,
-        ankle: V3 = [knee[0] + Math.sin(b) * 0.36, hy, Math.max(0.07, knee[2] - Math.cos(b) * 0.36)];
-      if (stance) {
-        // the planted foot stays on the ground: the knee gives instead (two-bone reach from the hip)
-        const fx = 0.76 * xf,
-          dz = hip - 0.07,
-          d = Math.min(0.755, Math.hypot(fx, dz)),
-          th = Math.atan2(fx, dz),
-          al = Math.acos(Math.max(-1, Math.min(1, (0.16 + d * d - 0.1296) / (0.8 * d)))),
-          ka = th + al;
-        knee = [Math.sin(ka) * 0.4, hy, hip - Math.cos(ka) * 0.4];
-        const dx2 = fx - knee[0],
-          dz2 = knee[2] - 0.07,
-          dl = Math.hypot(dx2, dz2) || 1;
-        ankle = [knee[0] + (dx2 / dl) * 0.36, hy, knee[2] - (dz2 / dl) * 0.36];
-      }
+      const f = footAt(ph, s, reach, duty),
+        // how much of a real step this is: a shuffle on the spot hardly rolls the foot
+        k = stride * Math.min(1, reach / 0.3),
+        // heel first, then flat, then up on the toes to push off; in the air the toes come up again for the landing
+        pitch = (f.stance ? (f.u < 0.18 ? 0.32 * (1 - f.u / 0.18) : -0.75 * ease((f.u - 0.6) / 0.4)) : -0.75 + 1.07 * ease(f.u * 1.15)) * k,
+        // a walk barely clears the ground; a run kicks the heel up behind
+        lift = f.stance ? 0 : Math.sin(Math.PI * Math.pow(f.u, 0.85)) * (0.06 + 0.2 * runK) * k,
+        fx = LEG * f.x,
+        cp = Math.cos(pitch),
+        sp = Math.sin(pitch),
+        // the ankle rides over whichever end of the shoe is on the ground: the heel, or the ball of the foot
+        ax = pitch >= 0 ? fx - 0.06 + 0.06 * cp - 0.075 * sp : fx + 0.11 - 0.11 * cp - 0.055 * sp,
+        az = (pitch >= 0 ? 0.06 * sp + 0.075 * cp : 0.02 - 0.11 * sp + 0.055 * cp) + lift,
+        // two bones from the hip to that ankle; a leg at full stretch gives a few per cent, as a real one does at the hip and ankle
+        dz = hip - az,
+        dist = Math.hypot(ax, dz),
+        stretch = Math.max(1, Math.min(1.07, dist / (LEG - 0.004))),
+        l1 = THIGH * stretch,
+        l2 = SHIN * stretch,
+        d = Math.min(l1 + l2 - 0.001, dist),
+        ka = Math.atan2(ax, dz) + Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))),
+        knee: V3 = [Math.sin(ka) * l1, hy, hip - Math.cos(ka) * l1],
+        kx = ax - knee[0],
+        kz = knee[2] - az,
+        kl = Math.hypot(kx, kz) || 1,
+        ankle: V3 = [knee[0] + (kx / kl) * l2, hy, knee[2] - (kz / kl) * l2],
+        // the shoe turns about the ankle with the foot
+        R = (dx: number, dh: number, y = hy): V3 => [ankle[0] + dx * cp - dh * sp, y, ankle[2] + dx * sp + dh * cp];
       T(g, [0, hy, hip], knee, r0, r1, legCol);
       T(g, knee, ankle, r1, r1 * 0.8, legCol);
       // a trouser cuff, a proper shoe with a toe cap and a pale sole
-      if (!skirt) T(g, [ankle[0], hy, ankle[2] + 0.05], [ankle[0], hy, ankle[2] + 0.005], r1 * 0.92, r1 * 0.98, C(shade(botHex, -0.16)));
-      T(g, [ankle[0] - 0.06, hy, ankle[2] - 0.015], [ankle[0] + 0.1, hy, ankle[2] - 0.025], 0.068, 0.064, shoe);
-      B(g, ankle[0] + 0.14, hy, ankle[2] - 0.032, 0.072, 0.05, shoe);
-      g.box(ankle[0] - 0.115, hy - 0.066, ankle[2] - 0.085, ankle[0] + 0.21, hy + 0.066, ankle[2] - 0.062, C("#e9e4d6"));
+      if (!skirt) T(g, [ankle[0] - (kx / kl) * 0.05, hy, ankle[2] + (kz / kl) * 0.05], [ankle[0] - (kx / kl) * 0.005, hy, ankle[2] + (kz / kl) * 0.005], r1 * 0.92, r1 * 0.98, C(shade(botHex, -0.16)));
+      T(g, R(-0.06, -0.015), R(0.1, -0.025), 0.068, 0.064, shoe);
+      const toe = R(0.14, -0.032);
+      B(g, toe[0], hy, toe[2], 0.072, 0.05, shoe);
+      const sole = C("#e9e4d6"),
+        y0 = hy - 0.066,
+        y1 = hy + 0.066;
+      g.quad(R(-0.115, -0.062, y0), R(0.21, -0.062, y0), R(0.21, -0.062, y1), R(-0.115, -0.062, y1), sole);
+      g.quad(R(-0.115, -0.085, y0), R(0.21, -0.085, y0), R(0.21, -0.085, y1), R(-0.115, -0.085, y1), sole);
+      for (const yy of [y0, y1]) g.quad(R(-0.115, -0.085, yy), R(0.21, -0.085, yy), R(0.21, -0.062, yy), R(-0.115, -0.062, yy), sole);
+      for (const xx of [-0.115, 0.21]) g.quad(R(xx, -0.085, y0), R(xx, -0.085, y1), R(xx, -0.062, y1), R(xx, -0.062, y0), sole);
     }
   }
   if (skirt) g.lathe(0, 0, [[p.sit ? hip - 0.05 : 0.42, p.sit ? 0.22 : 0.27], [hip - 0.1, 0.2], [hip + 0.08, 0.15]], bottom, 12, 1.25);
   else g.lathe(0, 0, [[hip - 0.12, 0.095], [hip - 0.02, 0.125], [hip + 0.07, 0.12]], bottom, 12, (wd / 2 - 0.01) / 0.125);
 
   // ---- torso -------------------------------------------------------------------------------
+  g.place(x, y, h, face + twist, PERSON);
   const tw = (wd / 2 + 0.02) / 0.135;
   // a jacket or jumper with a hem that stands off the hips, a chest, rounded shoulders
   g.lathe(0, 0, [[hip - 0.04, 0.128], [hip + 0.0, 0.134], [hip + 0.2, 0.122], [sh - 0.16, 0.132], [sh - 0.04, 0.136], [sh + 0.015, 0.11], [sh + 0.05, 0.05]], top, 14, tw);
@@ -170,9 +232,10 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
       elbow = [0.05, sy * 1.02, sh - 0.3];
       hand = [0.16, -sy * 0.35, sh - 0.27 + s * 0.02];
     } else {
-      const a = -s * sw * 0.5 + 0.04;
+      // arms swing against the legs; a runner's are bent at the elbow and pump harder
+      const a = -s * sw * (0.5 + 0.15 * runK) + 0.04;
       elbow = [Math.sin(a) * 0.26, sy * 1.05, sh - 0.03 - Math.cos(a) * 0.26];
-      const b = a + 0.14 + 0.26 * amp;
+      const b = a + 0.14 + 0.26 * amp + 1.0 * runK * stride;
       hand = [elbow[0] + Math.sin(b) * 0.24, sy * 1.03, elbow[2] - Math.cos(b) * 0.24];
     }
     const sleeve = p.winter ? C(shade(COATS[L.top % COATS.length], s > 0 ? -0.05 : -0.13)) : s > 0 ? top : C(shade(topHex, -0.08));

@@ -440,3 +440,15 @@ body.estate-map-open .apt-footer-actions { z-index: 0; }
   background: radial-gradient(120% 95% at 50% 45%, transparent 55%, #05080cb3 100%);
 }
 .estate-tag[hidden], .estate-pin[hidden] { display: none; }
+/* Resident talk (AI line with written fallback) */
+.talk-button {
+  display: block;
+  margin-top: 8px;
+  padding: 4px 10px;
+  font-size: 0.85em;
+}
+.talk-line {
+  margin: 6px 0 0;
+  font-style: italic;
+  line-height: 1.5;
+}

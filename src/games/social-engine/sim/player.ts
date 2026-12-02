@@ -272,7 +272,12 @@ export function findTarget(w: World): Target | null {
     else if (SEATS.has(s.t) && !w.spots[id]) offer({ kind: "seat", id, label: "Otur", x: s.x, y: s.y }, d + 0.1, 1.2);
     else if (s.t === "fish" && !w.spots[id]) offer({ kind: "fish", id, label: p.fish >= BUCKET ? "Kova dolu · önce balıkları sat" : "Olta at", x: s.x, y: s.y }, d + 0.25, 1.1);
   }
-  for (const s of SERVICES) offer({ kind: "svc", id: s.id, label: s.label, x: s.x, y: s.y }, Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2) + 0.2, 1.2);
+  for (const s of SERVICES) {
+    const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
+    // standing right at a counter or a stop means that's what the player is there for: someone
+    // walking past doesn't steal the prompt (a tram stop is on a busy pavement)
+    offer({ kind: "svc", id: s.id, label: s.label, x: s.x, y: s.y }, d < 0.45 ? d - 1 : d + 0.2, 1.2);
+  }
   return best;
 }
 
