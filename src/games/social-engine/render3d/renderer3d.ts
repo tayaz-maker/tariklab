@@ -228,7 +228,14 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       const n = w.npcs.find((q) => q.id === id);
       if (n && !n.hidden) seen.push([n.x, n.y]);
     }
+    /** Is (x, y) on the screen, or within `pad` unscaled pixels of it? */
+    const inView = (x: number, y: number, pad: number): boolean => Math.abs((x - y - view.x + view.y) * HW) < Wp / 2 / S + pad && Math.abs((x + y - view.x - view.y) * HH) < Hp / 2 / S + pad * 1.6;
     city.trees.forEach((tr, i) => {
+      // a tree well off the screen is not drawn at all (the margin keeps its shadow from vanishing at the edge)
+      if (!inView(tr.x, tr.y, 420)) {
+        tr.item.alpha = 0;
+        return;
+      }
       const hides = seen.some(([X, Y]) => tr.x + tr.y > X + Y + 0.2 && Math.abs(pxs(tr.x, tr.y) - pxs(X, Y)) < 46 && pys(X, Y, 24) > pys(tr.x, tr.y, 135) && pys(X, Y, 24) < pys(tr.x, tr.y, 30));
       const cur = treeFade[i] ?? 0;
       treeFade[i] = cur + Math.max(-dt / 220, Math.min(dt / 220, (hides ? 1 : 0) - cur));
@@ -259,7 +266,6 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       }
     };
     // only what the camera can see is built
-    const inView = (x: number, y: number, pad: number): boolean => Math.abs((x - y - view.x + view.y) * HW) < Wp / 2 / S + pad && Math.abs((x + y - view.x - view.y) * HH) < Hp / 2 / S + pad * 1.6;
     // the Tuesday market: crates of produce on every stall while it trades
     if (marketOpen(m)) for (const p of STALLS) if (inView(p.x, p.y, 120)) stallGoods(g, p);
     const one = (id: string, x: number, y: number, n: Npc | null) => {
