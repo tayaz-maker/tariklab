@@ -6,6 +6,9 @@ import {
 import { daBaglaci } from "./dil.js";
 
 /** Bir aktörün bir şehzadeye geçmesi / onu bırakması için eşikler. */
+/** Olay kartıyla safa geçen aktörün bağlılığının sınanmadığı süre (mevsim). */
+export const BIAT_SURESI = 2;
+
 export const ESIK = {
   katil: 58, // tarafsız aktör bu sadakatin üstünde saf tutar
   birak: 38, // bunun altında efendisini bırakır
@@ -207,7 +210,11 @@ export function sadakatGuncelle(durum, veri) {
       if (enIyi === null || k.sadakat[p] > k.sadakat[enIyi]) enIyi = p;
     }
     let yeni = eski;
-    if (eski === null) {
+    // Olay kartıyla yeni biat etmiş aktör (bu mevsim ve gelecek mevsim) saf değiştirmez; efendisi düşerse serbest kalır.
+    const biatTaze = Number.isInteger(k.biat) && durum.tur - k.biat < BIAT_SURESI && eski !== null && durum.sehzadeler[eski].durum !== "tutsak";
+    if (biatTaze) {
+      yeni = eski;
+    } else if (eski === null) {
       if (enIyi && k.sadakat[enIyi] >= ESIK.katil) yeni = enIyi;
     } else if (durum.sehzadeler[eski].durum === "tutsak" || !erisir(durum, veri, id, eski)) {
       yeni = enIyi && k.sadakat[enIyi] >= ESIK.gecis ? enIyi : null;

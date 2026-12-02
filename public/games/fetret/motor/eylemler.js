@@ -7,7 +7,7 @@ import { hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat.js";
 import { DURUSLAR, DURUS_ADI, EN_AZ_SEFER_ASKERI, hucumYap, intikalHedefleri, intikalYap, seferHedefleri, seferYap } from "./savas.js";
 import { esirDus, kardesKani, saliver, zindandanKac } from "./kardes.js";
 import { TERTIP_TURLERI, tertipBaslat, tertipMetni, tertipSecenekleri, tertipUygula } from "./tertip.js";
-import { AHIT_ADI, ahitDegerlendir, ahitKur } from "./ahit.js";
+import { AHIT_ADI, ahitDegerlendir, ahitKur, aralarindaKusatma } from "./ahit.js";
 import { eHali, iHali, inHali } from "./dil.js";
 import { gelirDokumu } from "./ekonomi.js";
 
@@ -43,6 +43,30 @@ export const EYLEM_ADI = {
   siginma: "Başka saraya sığın", kacis: "Kaçmayı dene", ata: "Makama ata", siyaset: "Siyaset değiştir", tertipBirak: "Tertipten vazgeç",
   durus: "Ordunun duruşunu değiştir", bekle: "Bekle",
 };
+
+/** Bir eylemin hazineden götüreceği akçe (arayüzde düğmenin yanında gösterilir). Bedelsizse 0. */
+export function eylemBedeli(durum, veri, p, e) {
+  switch (e.tip) {
+    case "asker":
+      return askerKotasi(durum, veri, p) * MALIYET.askerBirim;
+    case "taraftar":
+      return MALIYET.taraftar;
+    case "lutuf":
+      return bedel(durum, veri, p, "lutuf");
+    case "elci":
+      return e.tur === "ittifak" ? 0 : bedel(durum, veri, p, e.tur);
+    case "imar":
+      return MALIYET[e.eser];
+    case "tedbir":
+      return MALIYET.tedbir;
+    case "iade":
+      return bedel(durum, veri, p, "iade");
+    case "tertip":
+      return TERTIP_TURLERI[e.tur].maliyet;
+    default:
+      return 0;
+  }
+}
 
 export function kalanEp(durum, veri, p) {
   return veri.sabit.eylemPuani - (durum.turKaydi[p]?.ep ?? 0);
@@ -173,6 +197,7 @@ export function gecerliEylemler(durum, veri, p) {
     for (const q of rakipler) {
       const r = durum.sehzadeler[q];
       if (r.durum === "tutsak" || r.emanet) continue; // tutsakla da rehineyle de ahit olmaz
+      if (aralarindaKusatma(durum, p, q).length) continue; // kuşatma sürerken ahit konuşulmaz
       if (!ahitBul(durum, p, q) && !(Number.isInteger(s.ahitTeklif?.[q]) && durum.tur - s.ahitTeklif[q] < 4)) {
         liste.push({ tip: "ahit", kardes: q, tur: "saldirmazlik" });
         liste.push({ tip: "ahit", kardes: q, tur: "ittifak" });
@@ -347,7 +372,7 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
     case "taraftar":
       s.akce -= MALIYET.taraftar;
       s.asker += 4;
-      yaz("asker", `${ad} sürgünde 4 bölük taraftar topladı.`, { veri: { n: 4 } });
+      yaz("asker", `${ad} ${s.emanet ? "gözetim altında, gizlice" : "sürgünde"} 4 bölük taraftar topladı.`, { veri: { n: 4 } });
       break;
     case "lutuf": {
       s.akce -= bedel(durum, veri, p, "lutuf");
@@ -512,11 +537,16 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       const eski = s.saray;
       sarayaYerles(durum, p, eylem.saray);
       hafizaEkle(durum, eski, p, -4);
+      // Musa'nın Eflak'a çıkışı ancak Kırşehir anlaşmasının ardından ve tarihteki mevsiminde (kaynakların
+      // mevsim payı içinde) "tarihte olan"dır; başka her yol ve zaman alternatiftir.
       const eflakYolu = p === "musa" && eylem.saray === "eflak";
+      const gecis = veri.olay.musa_rumeliye_gecer;
+      const tarihi = Boolean(durum.bayraklar.kirsehir) && Math.abs(durum.tur - gecis.tur) <= (gecis.mevsimPayi ?? 0);
       yaz("siginma", `${ad}, ${veri.aktor[eski].ad} sarayından ayrılıp ${veri.aktor[eylem.saray].ad} yanına geçti.`, {
         hedef: eylem.saray,
-        etiket: eflakYolu ? (durum.tur < 24 ? "alternatif" : "tarihte_olan") : undefined,
-        kaynak: eflakYolu ? ["TDV-FETRET", "KASTRITSIS"] : undefined,
+        etiket: eflakYolu ? (tarihi ? "tarihte_olan" : "alternatif") : undefined,
+        kaynak: eflakYolu ? gecis.kaynak : undefined,
+        celiski: eflakYolu ? Boolean(gecis.celiski) : undefined,
       });
       break;
     }

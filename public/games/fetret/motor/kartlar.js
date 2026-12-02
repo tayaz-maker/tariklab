@@ -10,12 +10,19 @@ export const MEVSIMLIK_KART_SINIRI = 2;
 /** Yinelenebilen kart aynı oyunda en erken bu kadar tur sonra yeniden gelebilir. */
 export const TEKRAR_ARASI = 10;
 
+/** Kartın herhangi bir seçeneği oyuncuyu yola çıkarıyor ya da kardeşle ahit yaptırıyor mu? */
+function rehineyeUymaz(kart) {
+  return kart.secenekler.some((sec) => [sec.etki, sec.zar?.etki, sec.zar?.yoksa].some((e) => e && (e.saray || e.ahit)));
+}
+
 export function uygunKartlar(durum, veri, p) {
   return veri.kartSirasi
     .map((id) => veri.kart[id])
     .filter((k) => {
       const son = durum.kartTurlari[k.id];
       const gorulebilir = son === undefined || (k.tekrar && durum.tur - son >= TEKRAR_ARASI);
+      // Rehine şehzadeye, onu yola çıkaran ya da kardeşiyle ahit yaptıran kart gelmez (emanet kuralı).
+      if (durum.sehzadeler[p].emanet && rehineyeUymaz(k)) return false;
       return gorulebilir && kosulSaglar(durum, veri, p, k.kosul);
     });
 }
@@ -43,7 +50,7 @@ export function kartCek(durum, veri) {
   for (const plan of durum.planliKartlar) {
     const kart = veri.kart[plan.id];
     if (plan.tur > durum.tur) bekleyenPlan.push(plan);
-    else if (kart && !cekilen.length && kosulSaglar(durum, veri, p, kart.kosul)) cekilen.push(kart);
+    else if (kart && !cekilen.length && !(durum.sehzadeler[p].emanet && rehineyeUymaz(kart)) && kosulSaglar(durum, veri, p, kart.kosul)) cekilen.push(kart);
     else if (kart && durum.tur - plan.tur < 3) bekleyenPlan.push(plan); // koşul henüz tutmuyorsa birkaç tur bekler
   }
   durum.planliKartlar = bekleyenPlan;

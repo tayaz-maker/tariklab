@@ -89,7 +89,7 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
   }
   for (const id of veri.aktorSirasi) {
     const a = veri.aktor[id];
-    const kayit = { hayatta: true, taraf: a.ilkTaraf ?? null, sadakat: {}, lutuf: {}, hafiza: {}, makam: null };
+    const kayit = { hayatta: true, taraf: a.ilkTaraf ?? null, sadakat: {}, lutuf: {}, hafiza: {}, makam: null, biat: null };
     for (const p of veri.sehzadeSirasi) {
       kayit.sadakat[p] = a.taban[p];
       kayit.lutuf[p] = 0;

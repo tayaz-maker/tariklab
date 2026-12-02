@@ -586,7 +586,7 @@ function yardimSavasi(durum, veri, p, bolgeId, tur, sonuc) {
       kim: p,
       hedef: kusatan,
       veri: { bolge: bolgeId, kazandi: false, oran: oranYaz(r.oran), tip: tur },
-      metin: tur === "huruc" ? `${ad} ${ilAdi} kalesinden çıkış denedi; geri püskürtüldü.` : `${ad} ${ilAdi} kuşatmasını yaramadı.`,
+      metin: tur === "huruc" ? `${ad} ${ilAdi} kalesinden çıkış denedi; geri püskürtüldü.` : `${ad} ${ilAdi} önündeki kuşatma çemberini kıramadı.`,
     });
     if (tur === "yardim" && r.oran < 0.6 && sans(durum, 0.12)) {
       sonuc.esir = p;

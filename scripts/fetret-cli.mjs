@@ -68,7 +68,7 @@ function durumuYaz(durum) {
       s.durum === "hukumdar"
         ? `ordu ${veri.bolge[s.konum]?.ad ?? "-"}; iller: ${s.iller.map((b) => veri.bolge[b].ad).join(", ") || "yok"}`
         : s.durum === "surgun"
-          ? `sürgün: ${veri.aktor[s.saray].ad}`
+          ? `${s.emanet ? "rehine" : "sürgün"}: ${veri.aktor[s.saray].ad}`
           : `tutsak: ${veri.sehzade[s.tutan].ad} elinde`;
     const m = s.mesruiyet;
     console.log(

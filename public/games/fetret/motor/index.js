@@ -27,10 +27,10 @@ export { TUR_SAYISI, MEVSIMLER, BASLANGIC_YILI, turBilgisi, turAdi, tarihtenTura
 export { OYUN_KIMLIGI, DURUM_SURUMU, MODLAR, klon, yasayanlar, serbestler, bolgeleri, beyPayi, hamGelir, insanGucu, gucPuani, gucPayi, servetPayi, mesruiyetOrtalamasi, taraftarlar, makamSahibi, makamBecerisi, ahitBul, kusatmasi, icerde, ittifakli, siyasetCarpani, musaYolda } from "./durum.js";
 export { ESIK, sadakatDokumu, sadakatHedefi, erisir, bogazAcik, gemiDostu } from "./sadakat.js";
 export { KAN_BEDELI, FETVA_ESIGI, fetvaEsigi, olumEtiketi, iddiaciSuruyor } from "./kardes.js";
-export { EN_AZ_SEFER_ASKERI, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, seferTahmini, yurtCarpani } from "./savas.js";
+export { EN_AZ_SEFER_ASKERI, DURUSLAR, DURUS_ADI, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, seferTahmini, yurtCarpani } from "./savas.js";
 export { TERTIP_TURLERI, tertipHizi, kesifOlasiligi, tertipBasariOlasiligi, tertipSecenekleri, tertipMetni, sucOrtaklari } from "./tertip.js";
 export { AHIT_SURESI, AHIT_ADI, ahitDegerlendir } from "./ahit.js";
-export { MALIYET, SINIF, EYLEM_ADI, SALMA_ARASI, SALMA_CARPANI, eylemMetni, eylemAyni, kalanEp, orduHakki, orduTavani, askerKotasi } from "./eylemler.js";
+export { MALIYET, SINIF, EYLEM_ADI, SALMA_ARASI, SALMA_CARPANI, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi } from "./eylemler.js";
 export { EKONOMI, gelirDokumu, giderDokumu, dengeDestegi } from "./ekonomi.js";
 export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri } from "./kartlar.js";
 export { hedefDurumu } from "./hedef.js";

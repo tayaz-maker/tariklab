@@ -33,6 +33,9 @@ function tarihiEgilim(durum, veri, p, bolgeId) {
   return 0;
 }
 
+/** Bu kadar kin biriktiren kardeş karşısındakini öncelikli hedef sayar (ahit de kabul etmez). */
+export const KIN_ESIGI = 30;
+
 function hedefDegeri(durum, veri, p, bolgeId, ayar) {
   const s = durum.sehzadeler[p];
   const k = veri.sehzade[p].kisilik;
@@ -41,7 +44,9 @@ function hedefDegeri(durum, veri, p, bolgeId, ayar) {
   const rakip = b.sahip && durum.sehzadeler[b.sahip] ? b.sahip : null;
   let deger = il.gelir * 1.5 + (il.payitaht ? 6 : 0) + (il.donanma ? 3 : 0);
   if (rakip) {
-    deger += 4 + (s.kin[rakip] ?? 0) / 4;
+    // Kin hedef seçer: kin bağlanan kardeş öncelikli hedeftir ("öldürmezsen o seni hedef alır").
+    const kin = Math.max(0, s.kin[rakip] ?? 0);
+    deger += 4 + kin / 2 + (kin >= KIN_ESIGI ? 8 : 0);
     // Güçlüye karşı birleşme: ağır basan kardeş öncelikli hedef, zayıfı ezmek ikinci iş.
     deger += (gucPayi(durum, veri, rakip) - 0.3) * 40;
     const ahit = ahitBul(durum, p, rakip);
@@ -64,8 +69,12 @@ function seferEsigi(durum, veri, p, bolgeId, tahmin, ayar) {
   const rakip = b.sahip && durum.sehzadeler[b.sahip] ? b.sahip : null;
   let esik = rakip ? k.esik - durum.tur * 0.009 - (durum.tur >= 36 ? 0.12 : 0) : 1.15;
   if (rakip && tahmin.tip === "garnizon") esik = Math.min(esik, 1.2);
+  // Kin gözü karartır: kinli kardeş daha elverişsiz oranda da saldırır (60 kin: eşik 0,3 düşer).
+  const kin = rakip ? Math.max(0, s.kin[rakip] ?? 0) : 0;
+  esik -= Math.min(0.3, kin / 200);
   if (rakip && yasayanlar(durum).length === 2) esik -= 0.15;
-  if (s.durum === "surgun" && s.asker < 16) esik += 5;
+  // Sürgün bir avuç adamla sefere çıkmaz; kin bağladığı kardeşe karşı daha azıyla da dener.
+  if (s.durum === "surgun" && s.asker < (kin >= KIN_ESIGI ? 11 : 16)) esik += 5;
   if (Number.isInteger(s.sonSefer) && durum.tur - s.sonSefer < 2 && tahmin.tip === "meydan") esik += 0.2;
   if (ayar.oyuncuBotu) esik -= 0.08; // oyuncu yerine oynayan bot kazanmak için oynar: biraz daha atak
   else esik += veri.zorluk[durum.zorluk].rakipEsik;
@@ -289,6 +298,7 @@ export function divanBaglami(durum, veri, p) {
     fiyat: { lutuf: bedel(durum, veri, p, "lutuf"), hediye: bedel(durum, veri, p, "hediye"), evlilik: bedel(durum, veri, p, "evlilik"), iade: bedel(durum, veri, p, "iade") },
     kuskulu: serbestler(durum).some((q) => q !== p && (durum.sehzadeler[q].kin[p] ?? 0) >= 30 && veri.sehzade[q].beceri.entrika >= 5),
     yasayan: yasayanlar(durum).length,
+    kinli: yasayanlar(durum).some((q) => q !== p && (s.kin[q] ?? 0) >= KIN_ESIGI),
     kapilar,
   };
 }
@@ -314,7 +324,8 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
       return s.asker < hedef ? Math.min(30, 14 + (hedef - s.asker) * 0.6 + Math.min(6, c.kota * 0.4)) : 0;
     }
     case "taraftar":
-      return s.asker < 16 ? 16 : 4;
+      // Kin bağlamış sürgün dönmek için adam toplar: tavana dek durmaz.
+      return s.asker < 16 ? 16 : c.kinli ? 13 : 4;
     case "lutuf": {
       const a = veri.aktor[e.aktor];
       const kayit = durum.aktorler[e.aktor];
@@ -360,8 +371,15 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
       if (durum.bayraklar.timurAnadoluda) return e.tabi ? 14 : 2;
       return e.tabi ? 0 : 16;
     case "tertip": {
-      if (s.akce < 28) return 0;
+      // Kin tertibin de hedefini seçer: kinli kardeş, en güçlü rakip olmasa da hedef alınır.
+      const kin = Math.max(0, s.kin[e.hedef] ?? 0);
+      // Kin tek bir işe bağlanır: elinde süren bir tertip varken yenisini kurmaz (saray entrikaya boğulmasın).
+      const kinli = kin >= KIN_ESIGI && !durum.tertipler.some((t) => t.kim === p);
+      if (s.akce < (kinli ? 22 : 28)) return 0;
       const hedefGuclu = e.hedef === enGuclu;
+      if (kinli && e.tur === "suikast") return kin >= 50 || k.zalim > 0.6 ? 10 + kin / 10 + sucOrtaklari(durum, veri, p, e.hedef).length * 2 : 0;
+      if (kinli && e.tur === "iftira" && e.alan === "hanedan") return 7 + kin / 20;
+      if (kinli && e.tur === "isyan" && durum.sehzadeler[e.hedef].mesruiyet.halk < 50) return 7 + kin / 20;
       if (e.tur === "suikast") return hedefGuclu && (kilit || (k.zalim > 0.8 && durum.tur >= 16)) ? 11 + (gecOyun ? 6 : 0) + sucOrtaklari(durum, veri, p, e.hedef).length * 2 : 0;
       if (e.tur === "ayartma") {
         const a = veri.aktor[e.aktor];
@@ -408,6 +426,9 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
         if (c.kapilar[e.saray]) puan = Math.max(puan, 26);
         else if (veri.saray[e.saray].gecis.some((x) => c.kapilar[x] && durum.aktorler[x].hayatta && durum.aktorler[x].sadakat[p] >= 45)) puan = Math.max(puan, 18);
       }
+      // Kin yolu gösterir: kin bağladığı kardeşin sınırındaki saraya geçer ki dönüşü onun toprağından olsun.
+      const hasimSiniri = (saray) => veri.saray[saray].komsu.some((b) => (s.kin[durum.bolgeler[b].sahip] ?? 0) >= KIN_ESIGI);
+      if (c.kinli && !hasimSiniri(s.saray) && hasimSiniri(e.saray) && yeni >= 30) puan = Math.max(puan, 22);
       if (durum.mod === "tarihi" && p === "musa" && p !== durum.oyuncu) {
         // Tarihte Musa Kırşehir anlaşmasına dek Anadolu'da kaldı; anlaşma hiç kurulmazsa 1410'dan sonra kendi yolunu arar.
         // Anlaşmadan sonra Karadeniz'i dünya olayı aştırır: o güne dek konuk olduğu saraydan ayrılmaz.

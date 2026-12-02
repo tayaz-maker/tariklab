@@ -406,6 +406,11 @@
       "kunye": "\"Yeniçeri\", TDV İslâm Ansiklopedisi.",
       "url": "https://islamansiklopedisi.org.tr/yeniceri",
       "tur": "ansiklopedi"
+    },
+    "CIFTCIOGLU2008": {
+      "kunye": "İsmail Çiftçioğlu, \"Tamerlane's Place of Abode and Activities after Ankara War in Kütahya\", Humanity & Social Sciences Journal 3/2 (2008).",
+      "url": "https://www.medievalists.net/?p=29810",
+      "tur": "makale"
     }
   },
   "kisiler": [
@@ -1136,7 +1141,7 @@
         "TDV-FETRET",
         "KASTRITSIS"
       ],
-      "not": "Musa 1409'da Eflak üzerinden Rumeli'ye geçti; Çamurlu'dan sonra da Eflak'a kaçmaya çalışırken yakalandı.",
+      "not": "Musa Eflak üzerinden Rumeli'ye geçti (yılı tartışmalıdır: 1406 ile 1409 arası, bkz. olay kaydı); Çamurlu'dan sonra da Eflak'a kaçmaya çalışırken yakalandı.",
       "guven": "yuksek",
       "celiski": null
     },
@@ -1627,14 +1632,15 @@
         "yil": 1409,
         "ay": 7
       },
-      "ozet": "Musa Karadeniz'i aşıp Eflak'a çıktı; Mircea'nın desteği ve akıncıların katılımıyla Rumeli'de ortaya çıktı.",
+      "ozet": "Musa Karadeniz'i aşıp Eflak'a çıktı; Mircea'nın desteği ve akıncıların katılımıyla Rumeli'de ortaya çıktı. Neşrî'ye göre İsfendiyar Bey onu Sinop'tan gemiyle Eflak'a gönderdi.",
       "kaynak": [
         "TDV-FETRET",
         "KASTRITSIS",
         "WP-MUSA",
-        "ELAM2011"
+        "ELAM2011",
+        "KURE-MUSA"
       ],
-      "not": "Kastritsis yılı soru işaretiyle verir (1409?) ve Musa'nın Rumeli'deki ilk işlerini Eylül 1409 sonrasına koyar; TDV'nin Mehmed I maddesi 1406 der. Oyun takvimi 1409 yazını esas alır; kaynaklar mevsimi vermediği için bir mevsimlik kayma sapma sayılmaz.",
+      "not": "Sinop'tan gemiyle geçiş: Neşrî (ELAM2011 s. 22; KASTRITSIS s. 130-131) ve Küre'deki Musa maddesi. Kastritsis yılı soru işaretiyle verir (1409?) ve Musa'nın Rumeli'deki ilk işlerini Eylül 1409 sonrasına koyar; TDV'nin Mehmed I maddesi 1406 der. Oyun takvimi 1409 yazını esas alır; kaynaklar mevsimi vermediği için bir mevsimlik kayma sapma sayılmaz.",
       "guven": "orta",
       "celiski": {
         "konu": "Geçişin yılı ve onu kimin örgütlediği",

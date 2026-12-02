@@ -55,7 +55,8 @@ for (const k of kartlar) {
   if (basliklar.has(anahtar)) uyarilar.push(`aynı başlık iki kartta: "${k.baslik}" (${basliklar.get(anahtar)}, ${k.id})`);
   basliklar.set(anahtar, k.id);
   if (!k.tema) uyarilar.push(`kart ${k.id}: tema yok`);
-  if (k.etiket === "tarihte_olan" && !(k.secenekler ?? []).some((s) => s.etiket === "tarihte_olan")) uyarilar.push(`kart ${k.id}: 'tarihte_olan' kartta tarihte yapılan seçim işaretlenmemiş`);
+  // Olayı tarihî olup şehzadenin tepkisi kaynaklarda geçmeyen kartlar: bunu kaynak notunda açıkça söylemeleri gerekir.
+  if (k.etiket === "tarihte_olan" && !(k.secenekler ?? []).some((s) => s.etiket === "tarihte_olan") && !/kurgu/i.test(k.kaynakNotu ?? "")) uyarilar.push(`kart ${k.id}: 'tarihte_olan' kartta tarihî seçim yok ve kaynak notu seçeneklerin kurgu olduğunu söylemiyor`);
 }
 const say = (f) => kartlar.filter(f).length;
 console.log(`Dosya: ${dosyalar.map((d) => basename(d)).join(", ") || "(yalnız kartlar.json)"}`);
@@ -67,4 +68,4 @@ if (hepsiHata.length) {
   for (const h of hepsiHata) console.log(`- ${h}`);
   process.exit(1);
 }
-console.log("Denetim temiz.");
+console.log(uyarilar.length ? `Hata yok; ${uyarilar.length} uyarı var.` : "Denetim temiz.");

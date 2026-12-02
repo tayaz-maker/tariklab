@@ -170,9 +170,17 @@ export function zindandanCik(durum, veri, esir, tutan, asker = 3) {
 }
 
 /** Tutsağın kaçışı: tutana kin bağlar, hesabı kapanmamıştır. */
+/** Kin, eski dostluğun eksiye çektiği yerden değil en az sıfırdan sayılarak artar. */
+function kinTabani(durum, kimde, kime, n) {
+  const s = durum.sehzadeler[kimde];
+  s.kin[kime] = Math.max(0, s.kin[kime] ?? 0);
+  kinEkle(durum, kimde, kime, n);
+}
+
 export function zindandanKac(durum, veri, p, tutan) {
   const saray = zindandanCik(durum, veri, p, tutan, 4);
-  kinEkle(durum, p, tutan, 25);
+  // Zindandan kaçan, eski ahdi ya da dostluğu saymaz: kin sıfırın altından değil, sıfırdan başlar.
+  kinTabani(durum, p, tutan, 50);
   gunlugeYaz(durum, {
     tip: "kacis",
     kim: p,
@@ -189,7 +197,7 @@ export function saliver(durum, veri, salan, esir) {
   mesruiyetEkle(durum, salan, "ulema", 2, "Kardeşini salıverdi");
   zindandanCik(durum, veri, esir, null);
   const s = durum.sehzadeler[esir];
-  kinEkle(durum, esir, salan, 15);
+  kinTabani(durum, esir, salan, 40);
   gunlugeYaz(durum, {
     tip: "saliverme",
     kim: salan,

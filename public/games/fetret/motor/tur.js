@@ -149,7 +149,7 @@ const OLAY_ISLEYICI = {
       durum,
       veri,
       "gelibolu_antlasmasi",
-      "Süleyman Çelebi Gelibolu'da Bizans, Venedik, Ceneviz, Rodos Şövalyeleri ve Nakşa ile antlaşma yaptı." + (verildi ? " Selanik Bizans'a bırakıldı;" : "") + " Bizans haraçtan kurtuldu. Uç beyleri homurdanıyor.",
+      "Süleyman Çelebi Gelibolu'da Bizans, Venedik, Ceneviz, Rodos Şövalyeleri ve Nakşa ile antlaşma yaptı." + (verildi ? " Selanik Bizans'a bırakıldı;" : "") + " Bizans haraçtan kurtuldu. Antlaşma Osmanlılar arasında hoş karşılanmadı.",
       { kim: "suleyman", hedef: "bizans", veri: { selanik: verildi } },
     );
     return true;
@@ -430,7 +430,7 @@ function mustafaDene(durum, veri) {
     kaynak: veri.kisi.mustafa?.kaynak ?? [],
     celiski: Boolean(veri.kisi.mustafa?.celiski),
     veri: { iddiaci: "mustafa", bolge: il },
-    metin: `Ankara'da kaybolan Mustafa Çelebi olduğunu söyleyen biri ${veri.bolge[il].kisa} yöresinde bayrak açtı. O ayakta kaldıkça taht davası kapanmaz.`,
+    metin: `Ankara'da esir düşen Mustafa Çelebi olduğunu söyleyen biri ${veri.bolge[il].kisa} yöresinde bayrak açtı. O ayakta kaldıkça taht davası kapanmaz.`,
   });
 }
 

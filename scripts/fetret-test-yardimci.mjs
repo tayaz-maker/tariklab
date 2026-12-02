@@ -98,6 +98,11 @@ export function degismezler(durum, { turSiniri = false } = {}) {
     const anahtar = [x.a, x.b].sort().join("-");
     if (ciftler.has(anahtar)) hata(`ahit ${anahtar}: yinelenen kayıt`);
     ciftler.add(anahtar);
+    if (durum.sehzadeler[x.a].emanet || durum.sehzadeler[x.b].emanet) hata(`ahit ${anahtar}: rehine şehzade ahit yapamaz`);
+    for (const [bolge, k] of Object.entries(durum.kusatmalar)) {
+      const sahip = durum.bolgeler[bolge].sahip;
+      if ((k.kim === x.a && sahip === x.b) || (k.kim === x.b && sahip === x.a)) hata(`ahit ${anahtar}: ahit sürerken ${bolge} kuşatması duruyor (ahit ile kuşatma bir arada olmaz)`);
+    }
   }
   for (const t of durum.tertipler) {
     if (!yasayan.has(t.kim) || !yasayan.has(t.hedef)) hata(`tertip ${t.id}: taraflardan biri yaşamıyor`);

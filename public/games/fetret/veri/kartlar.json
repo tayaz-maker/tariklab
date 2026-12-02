@@ -629,15 +629,16 @@
     {
       "id": "otagda_rehine",
       "baslik": "Otağda rehine",
-      "metin": "Ankara bozgununda babanla birlikte Timur'un eline düştün. Ordugâh Anadolu'yu dolaşıyor, sen de ardından gidiyorsun. Ağabeylerin tahtı paylaşmaya koyuldu; senin elindeyse şimdilik sabır ve çevrendeki birkaç eski kul var.",
+      "metin": "Ankara bozgununda babanla birlikte Timur'un eline düştün. Timur ordugâhını Kütahya'da, Germiyan ilinde kurdu; baban da sen de orada, gözetim altındasınız. Ağabeylerin tahtı paylaşmaya koyuldu; senin elindeyse şimdilik sabır ve çevrendeki birkaç eski kul var.",
       "tema": "kisi",
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-INTERREGNUM",
         "KASTRITSIS",
-        "TDV-FETRET"
+        "TDV-FETRET",
+        "CIFTCIOGLU2008"
       ],
-      "kaynakNotu": "Belgeli olan: Musa Ankara'da babasıyla birlikte esir düştü (WP-INTERREGNUM, KASTRITSIS); TDV'ye göre Timur Anadolu'da bir süre dolaştı ve dönerken Musa'yı serbest bıraktı. Timur'un onu Germiyanoğlu Yakub'a mı bıraktığı, Bursa'ya mı gönderdiği kaynaklarda ayrışır (bkz. kişi kaydı). Rehineliğin günlerine dair ayrıntılar ve buradaki seçenekler kurgudur.",
+      "kaynakNotu": "Belgeli olan: Musa Ankara'da babasıyla birlikte esir düştü (WP-INTERREGNUM, KASTRITSIS); Timur savaştan sonra ordugâhını Kütahya'da kurdu (CIFTCIOGLU2008). Sonrası kaynaklarda ayrışır: bir anlatıya göre Timur Musa'yı Germiyanoğlu Yakub'a bıraktı ve Musa ancak Mehmed'in isteğiyle serbest kaldı; TDV'ye göre ise Timur İzmir'deyken Musa Bursa için İsa'yla savaştı, yani daha 1402 kışında serbestti. Oyun ilk anlatıyı esas alır ve Musa'yı Timur Anadolu'dan çekilene dek rehine sayar; öbür anlatı bu oyunda yaşanmaz. Rehineliğin günlerine dair ayrıntılar ve buradaki seçenekler kurgudur.",
       "celiski": true,
       "kosul": {
         "tur": [

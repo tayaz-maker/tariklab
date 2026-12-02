@@ -1,4 +1,12 @@
 import { gucPayi, gunlugeYaz, kinEkle, ozellikVar, serbestler, yasayanlar, ahitBul } from "./durum.js";
+import { kusatmayiKaldir } from "./savas.js";
+
+/** İki kardeşten biri öbürünün ilini kuşatıyor mu? (Kuşatma sürerken ahit konuşulmaz.) */
+export function aralarindaKusatma(durum, a, b) {
+  return Object.entries(durum.kusatmalar)
+    .filter(([il, k]) => (k.kim === a && durum.bolgeler[il].sahip === b) || (k.kim === b && durum.bolgeler[il].sahip === a))
+    .map(([il]) => il);
+}
 
 export const AHIT_SURESI = 8;
 export const AHIT_ADI = { saldirmazlik: "Saldırmazlık ahdi", ittifak: "İttifak ahdi" };
@@ -11,6 +19,7 @@ export const AHIT_ADI = { saldirmazlik: "Saldırmazlık ahdi", ittifak: "İttifa
 export function ahitDegerlendir(durum, veri, hedef, teklifEden, tur) {
   const h = durum.sehzadeler[hedef];
   if (h.emanet || durum.sehzadeler[teklifEden].emanet) return { kabul: false, neden: "emanet" };
+  if (aralarindaKusatma(durum, hedef, teklifEden).length) return { kabul: false, neden: "kusatma" };
   const kin = h.kin[teklifEden] ?? 0;
   if (kin >= 30) return { kabul: false, neden: "kin" };
   if (durum.sehzadeler[teklifEden].ahitBozdu) return { kabul: false, neden: "soz" };
@@ -34,6 +43,8 @@ export function ahitKur(durum, veri, a, b, tur) {
   const eski = ahitBul(durum, a, b);
   if (eski) durum.ahitler.splice(durum.ahitler.indexOf(eski), 1);
   durum.ahitler.push({ a, b, tur, baslangic: durum.tur, bitis: durum.tur + AHIT_SURESI });
+  // Ahit bağlanınca aralarındaki kuşatma kalkar (olay kartı ya da Kırşehir gibi bir anlaşma kuşatma sürerken gelebilir).
+  for (const il of aralarindaKusatma(durum, a, b)) kusatmayiKaldir(durum, veri, il, "ahit bağlandı");
   kinEkle(durum, a, b, -10);
   kinEkle(durum, b, a, -10);
   gunlugeYaz(durum, {

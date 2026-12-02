@@ -3,7 +3,7 @@ import { MEVSIMLER } from "./takvim.js";
 import {
   ahitBul, bolgeleri, doluMakamSayisi, gucPayi, icerde, ittifakli, kinEkle, kusatmasi, makamSahibi, mesruiyetEkle, serbestler, taraftarlar, yasayanlar, sarayaYerles,
 } from "./durum.js";
-import { gemiDostu, hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat.js";
+import { ESIK, gemiDostu, hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat.js";
 import { konumlariDuzelt, tahtSehri } from "./savas.js";
 import { zindandanCik, zindandanKac } from "./kardes.js";
 import { ahitKur } from "./ahit.js";
@@ -195,6 +195,18 @@ export function enGucluRakip(durum, veri, p) {
  * Ortak etki uygulayıcı. Etki dili bilerek dardır: yalnız motorun bildiği alanlar işlenir
  * (liste: veri.js > ETKI_ANAHTARLARI). `neden` meşruiyet değişim dökümünde görünür.
  */
+/**
+ * Kart bir aktörü bir şehzadenin safına geçirdiyse bağlılığı da buna uyar: saf tutma eşiğinin biraz üstüne
+ * çekilir, yeni efendisine hatır yazılır ve biat mevsimi kaydedilir. Yoksa mevsim sonundaki sadakat hesabı aktörü
+ * aynı mevsim geri döndürür ve anlatı ile durum çelişir. Biat iki mevsim tutar; sonra bağlılık olağan hesabıyla kayar.
+ */
+function safaBagla(durum, aktorId, p) {
+  const k = durum.aktorler[aktorId];
+  k.sadakat[p] = Math.max(k.sadakat[p], ESIK.katil + 8);
+  hafizaEkle(durum, aktorId, p, 12);
+  k.biat = durum.tur; // biat tazedir: bu mevsim ve gelecek mevsim saf değiştirmez (bkz. sadakatGuncelle)
+}
+
 export function etkiUygula(durum, veri, p, etki, neden = "Olay") {
   if (!etki) return;
   const s = durum.sehzadeler[p];
@@ -248,6 +260,7 @@ export function etkiUygula(durum, veri, p, etki, neden = "Olay") {
     if (k.taraf !== yeni) {
       makamdanDusur(durum, a);
       k.taraf = yeni && durum.sehzadeler[yeni]?.hayatta ? yeni : null;
+      if (k.taraf) safaBagla(durum, a, k.taraf);
     }
   }
   if (etki.tertip) for (const t of durum.tertipler) if (t.kim === p) t.guc = sinirla(t.guc + etki.tertip, 0, 100);
@@ -266,6 +279,7 @@ export function etkiUygula(durum, veri, p, etki, neden = "Olay") {
     if (!k.hayatta || eski === a || s.durum === "tutsak") continue;
     if (eski) makamdanDusur(durum, eski);
     makamdanDusur(durum, a);
+    if (k.taraf !== p) safaBagla(durum, a, p);
     k.taraf = p;
     k.makam = m;
     s.makamlar[m] = a;
@@ -273,7 +287,7 @@ export function etkiUygula(durum, veri, p, etki, neden = "Olay") {
   // Kardeşle ahit: ikisi de hayatta ve serbestse kurulur.
   for (const [q, tur] of Object.entries(etki.ahit ?? {})) {
     const r = durum.sehzadeler[q];
-    if (q !== p && r.hayatta && r.durum !== "tutsak" && s.durum !== "tutsak") ahitKur(durum, veri, p, q, tur);
+    if (q !== p && r.hayatta && r.durum !== "tutsak" && s.durum !== "tutsak" && !s.emanet && !r.emanet) ahitKur(durum, veri, p, q, tur);
   }
   if (etki.kacis && s.durum === "tutsak" && s.tutan) zindandanKac(durum, veri, p, s.tutan);
   if (etki.tutsakSal) {
