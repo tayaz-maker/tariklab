@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { facadeScales } from "../render3d/city.ts";
 import { Geo, STRIDE } from "../render3d/geo.ts";
-import { PERSON, dutyOf, footAt, reachOf, stepLength } from "../render3d/actors.ts";
+import { PERSON, detail, dutyOf, footAt, person, reachOf, stepLength } from "../render3d/actors.ts";
+import { PEOPLE } from "../world/people.ts";
 
 test("façades are painted finely, within a memory budget that holds as the map grows", () => {
   const [own, back] = facadeScales({ lite: false, software: false });
@@ -161,4 +162,70 @@ test("a vault's light side is its top: its normals stand up along the crown and 
   }
   assert.ok(up > 0.999, "the crown faces straight up");
   assert.ok(left < -0.2 && right > 0.2, "the sides lean outwards");
+});
+
+test("from far off a figure is drawn with half the triangles, and is the same figure", () => {
+  const box = (g: Geo): number[] => {
+    const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < g.n; i++)
+      for (let a = 0; a < 3; a++) {
+        const v = g.data[i * STRIDE + a];
+        b[a] = Math.min(b[a], v);
+        b[a + 3] = Math.max(b[a + 3], v);
+      }
+    return b;
+  };
+  try {
+    for (const [i, who] of PEOPLE.slice(0, 8).entries()) {
+      const pose = { look: who.look, fx: 1, fy: 0.3, moving: i % 2 === 0, act: "idle", t: 900, phase: 0.3, sit: i % 3 === 0, amp: i % 2 === 0 ? 0.9 : 0, ph: 1.1, reach: 0.5, duty: 0.5 };
+      const fine = new Geo(),
+        plain = new Geo();
+      detail(true);
+      person(fine, 5, 6, 0, pose);
+      detail(false);
+      person(plain, 5, 6, 0, pose);
+      assert.ok(plain.n < fine.n * 0.62, `${who.id}: ${plain.n} corners against ${fine.n}`);
+      assert.equal(windings(plain).against, 0, `${who.id}: the plain figure is lit from the right side too`);
+      const a = box(fine),
+        b = box(plain);
+      for (let k = 0; k < 6; k++) assert.ok(Math.abs(a[k] - b[k]) < 0.03, `${who.id}: the plain figure fills the same space (${a[k].toFixed(3)} against ${b[k].toFixed(3)})`);
+    }
+  } finally {
+    detail(true);
+  }
+});
+
+test("a lumped ball is still one closed skin: corners that met still meet, and it is still wound outward", () => {
+  const g = new Geo(4096);
+  g.orb(3, 4, 2, 0.6, 0.6, 0.5, [0.3, 0.5, 0.2], 16, 10);
+  const places = (): Set<string> => {
+    const s = new Set<string>();
+    for (let i = 0; i < g.n; i++) s.add(`${g.data[i * STRIDE].toFixed(5)},${g.data[i * STRIDE + 1].toFixed(5)},${g.data[i * STRIDE + 2].toFixed(5)}`);
+    return s;
+  };
+  const before = places().size;
+  // (the middle of the ball, in the mesh's own space: half-way between its extremes while it is still a ball)
+  const mid = [0, 1, 2].map((a) => {
+    let lo = Infinity,
+      hi = -Infinity;
+    for (let i = 0; i < g.n; i++) {
+      lo = Math.min(lo, g.data[i * STRIDE + a]);
+      hi = Math.max(hi, g.data[i * STRIDE + a]);
+    }
+    return [(lo + hi) / 2, (hi - lo) / 2];
+  });
+  g.lump(0, g.n, 3, 4, 2, 0.085, 0.37);
+  assert.equal(places().size, before, "no seam has opened: the same number of distinct corners as before");
+  const w = windings(g);
+  assert.equal(w.against, 0, `${w.against} triangles turned inside out by the lumping`);
+  // and it really is a lump now: its corners no longer lie at one distance from the middle
+  let lo = Infinity,
+    hi = 0;
+  for (let i = 0; i < g.n; i++) {
+    const o = i * STRIDE,
+      d = Math.hypot((g.data[o] - mid[0][0]) / mid[0][1], (g.data[o + 1] - mid[1][0]) / mid[1][1], (g.data[o + 2] - mid[2][0]) / mid[2][1]);
+    lo = Math.min(lo, d);
+    hi = Math.max(hi, d);
+  }
+  assert.ok(hi - lo > 0.08 && hi < 1.25 && lo > 0.75, `swells and dips of ${lo.toFixed(2)}…${hi.toFixed(2)} radii (want a visible lump that stays a clump)`);
 });

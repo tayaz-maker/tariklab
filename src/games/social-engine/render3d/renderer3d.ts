@@ -20,7 +20,7 @@ import { tramCar } from "../sim/tram.ts";
 import { Geo, MAT, PX_H } from "./geo.ts";
 import { createEngine, lookAt, mul, norm, ortho, cross, type Item, type Scene } from "./gl.ts";
 import { BZ, SEA_H, buildCity, erguvan, groundH, type City } from "./city.ts";
-import { PERSON, cat, dutyOf, reachOf, stepLength, ferry, gull, person, pigeon, ring, tram, trawler } from "./actors.ts";
+import { PERSON, cat, detail, dutyOf, reachOf, stepLength, ferry, gull, person, pigeon, ring, tram, trawler } from "./actors.ts";
 
 const SHOP_HOURS: Record<string, [number, number]> = {
   balik: [hm(8), hm(18, 30)], sahaf: [hm(10), hm(19)], fener: [hm(9, 30), hm(18, 30)], eczane: [hm(9), hm(19)], poyraz: [hm(10), hm(20)],
@@ -228,7 +228,14 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       const n = w.npcs.find((q) => q.id === id);
       if (n && !n.hidden) seen.push([n.x, n.y]);
     }
+    /** Is (x, y) on the screen, or within `pad` unscaled pixels of it? */
+    const inView = (x: number, y: number, pad: number): boolean => Math.abs((x - y - view.x + view.y) * HW) < Wp / 2 / S + pad && Math.abs((x + y - view.x - view.y) * HH) < Hp / 2 / S + pad * 1.6;
     city.trees.forEach((tr, i) => {
+      // a tree well off the screen is not drawn at all (the margin keeps its shadow from vanishing at the edge)
+      if (!inView(tr.x, tr.y, 420)) {
+        tr.item.alpha = 0;
+        return;
+      }
       const hides = seen.some(([X, Y]) => tr.x + tr.y > X + Y + 0.2 && Math.abs(pxs(tr.x, tr.y) - pxs(X, Y)) < 46 && pys(X, Y, 24) > pys(tr.x, tr.y, 135) && pys(X, Y, 24) < pys(tr.x, tr.y, 30));
       const cur = treeFade[i] ?? 0;
       treeFade[i] = cur + Math.max(-dt / 220, Math.min(dt / 220, (hides ? 1 : 0) - cur));
@@ -238,6 +245,8 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     // ---- everything that moves ----------------------------------------------------------------
     const g = actorGeo;
     g.reset();
+    // a figure stands about sixty device pixels tall for each unit of S: below a hundred or so, draw it plainly
+    detail(S >= 1.75);
     const fer = ferryAt(tod % 1440);
     let ferryX = -1;
     if (fer.phase) {
@@ -257,7 +266,6 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       }
     };
     // only what the camera can see is built
-    const inView = (x: number, y: number, pad: number): boolean => Math.abs((x - y - view.x + view.y) * HW) < Wp / 2 / S + pad && Math.abs((x + y - view.x - view.y) * HH) < Hp / 2 / S + pad * 1.6;
     // the Tuesday market: crates of produce on every stall while it trades
     if (marketOpen(m)) for (const p of STALLS) if (inView(p.x, p.y, 120)) stallGoods(g, p);
     const one = (id: string, x: number, y: number, n: Npc | null) => {
@@ -368,25 +376,52 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
         bx = dir > 0 ? -14 + k * (W + 28) : W + 14 - (k - 1) * (W + 28);
       if (inView(bx, 35.2, 160)) trawler(g, bx, 35.2, dir, t, dark);
     }
-    // the fountain plays: four arcs of water from the plinth into the basin, and rings where they land
+    // the fountain plays: four unbroken arcs of water from the plinth into the basin, drops flung
+    // off them where they break, and rings spreading where they land
     if (inView(25, 18, 80)) {
-      const wet: [number, number, number] = dark > 0.5 ? [0.5, 0.6, 0.72] : [0.86, 0.94, 0.97];
+      const wet: [number, number, number] = dark > 0.5 ? [0.5, 0.6, 0.74] : [0.8, 0.9, 0.94],
+        at = (a: number, u: number, wob: number): [number, number, number] => {
+          const r = 0.4 + u * 0.62 + wob * u;
+          return [25 + Math.cos(a) * r, 18 + Math.sin(a) * r, 0.93 + u * 0.75 - u * u * 1.26];
+        };
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-        for (let j = 0; j < 9; j++) {
-          const u = (t / 1000 + j / 9 + i * 0.13) % 1,
-            r = 0.4 + u * 0.62,
-            z = 0.93 + u * 0.75 - u * u * 1.26;
-          g.orb(25 + Math.cos(a) * r, 18 + Math.sin(a) * r, z, 0.022, 0.022, 0.03, wet, 4, 3);
+        g.mat = MAT.gloss;
+        g.glow = 0.85;
+        // (the jet pulses a little with the pump, so the arc is never quite still)
+        const wob = Math.sin(t / 190 + i * 1.7) * 0.012;
+        let from = at(a, 0, wob);
+        for (let j = 1; j <= 8; j++) {
+          const to = at(a, j / 8, wob);
+          g.tube(from, to, 0.013 + (j - 1) * 0.0012, 0.013 + j * 0.0012, wet, 5, false);
+          from = to;
         }
-        const k = (t / 700 + i * 0.25) % 1,
-          rr = 0.05 + k * 0.2,
-          cx = 25 + Math.cos(a) * 1.02,
+        g.glow = 0;
+        g.mat = MAT.plain;
+        // drops that have left the arc fall beside it and a little short of it
+        for (let j = 0; j < 5; j++) {
+          const u = 0.45 + ((t / 620 + j / 5 + i * 0.17) % 1) * 0.55,
+            p = at(a + (hash(i, j, 5) - 0.5) * 0.16, u, wob - 0.05 - hash(i, j, 6) * 0.06);
+          g.orb(p[0], p[1], Math.max(0.43, p[2] - 0.02), 0.011, 0.011, 0.017, wet, 4, 3);
+        }
+        const cx = 25 + Math.cos(a) * 1.02,
           cy = 18 + Math.sin(a) * 1.02;
-        for (let q = 0; q < 8; q++) {
-          const b0 = (q / 8) * Math.PI * 2,
-            b1 = ((q + 0.55) / 8) * Math.PI * 2;
-          g.quad([cx + Math.cos(b0) * rr, cy + Math.sin(b0) * rr, 0.42], [cx + Math.cos(b1) * rr, cy + Math.sin(b1) * rr, 0.42], [cx + Math.cos(b1) * (rr + 0.018), cy + Math.sin(b1) * (rr + 0.018), 0.42], [cx + Math.cos(b0) * (rr + 0.018), cy + Math.sin(b0) * (rr + 0.018), 0.42], wet);
+        // two rings at a time run out from where the arc lands, thinning as they go
+        for (let n = 0; n < 2; n++) {
+          const k = (t / 900 + i * 0.25 + n * 0.5) % 1,
+            rr = 0.04 + k * 0.26,
+            wd = 0.02 * (1 - k) + 0.003;
+          for (let q = 0; q < 20; q++) {
+            const b0 = (q / 20) * Math.PI * 2,
+              b1 = ((q + 1) / 20) * Math.PI * 2;
+            g.quad([cx + Math.cos(b0) * rr, cy + Math.sin(b0) * rr, 0.42], [cx + Math.cos(b1) * rr, cy + Math.sin(b1) * rr, 0.42], [cx + Math.cos(b1) * (rr + wd), cy + Math.sin(b1) * (rr + wd), 0.42], [cx + Math.cos(b0) * (rr + wd), cy + Math.sin(b0) * (rr + wd), 0.42], wet);
+          }
+        }
+        // and a little crown of spray at the foot of the arc
+        for (let j = 0; j < 4; j++) {
+          const u = (t / 260 + j / 4 + i * 0.31) % 1,
+            b = hash(i, j, Math.floor(t / 260 + j / 4 + i * 0.31)) * Math.PI * 2;
+          g.orb(cx + Math.cos(b) * u * 0.07, cy + Math.sin(b) * u * 0.07, 0.43 + u * 0.16 - u * u * 0.16, 0.009, 0.009, 0.012, wet, 4, 3);
         }
       }
     }
