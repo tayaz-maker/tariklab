@@ -143,3 +143,57 @@ test("generateLine never throws and reports why it fell back", async () => {
     { ok: false, reason: "rate_limited" },
   );
 });
+
+const sonKoy = {
+  game: "son-koy",
+  lang: "tr",
+  name: "Eczacı Nermin",
+  goal: "İlaç borcunu kapatmak",
+  voice: "İlaç adı kısadır. Borç uzun.",
+  redLine: "Veresiye defteri silinmez.",
+  family: "Kız kardeşi ilçede hemşire.",
+  trust: 30,
+  loyalty: 20,
+  present: true,
+  memory: "Sağlık ocağını erteledin.",
+  village: "Çınarlı",
+  stage: "Acil muhtarlık",
+  month: 5,
+  population: 700,
+  initialPopulation: 900,
+  budget: 20000,
+  debt: 60000,
+};
+
+test("Son Köy facts are validated and become a village prompt", () => {
+  const facts = parseFacts(sonKoy);
+  assert.equal(facts?.game, "son-koy");
+  assert.equal(parseFacts({ ...sonKoy, loyalty: "x" }), null);
+  assert.equal(parseFacts({ ...sonKoy, month: undefined }), null);
+  const { system, user } = buildPrompt(facts!);
+  assert.match(system, /Son Köy Manager/);
+  assert.match(system, /face to face/);
+  assert.match(user, /Eczacı Nermin/);
+  assert.match(user, /thinking of leaving/);
+  assert.match(user, /lost about 22% of its people/);
+  assert.match(user, /Debt is larger than the cash in hand/);
+  assert.match(user, /do not repeat it/);
+  const gone = buildPrompt(parseFacts({ ...sonKoy, present: false })!);
+  assert.match(gone.system, /already left the village/);
+  const fresh = buildPrompt(parseFacts({ ...sonKoy, population: 900, budget: 100, debt: 0 })!);
+  assert.match(fresh.user, /has not shrunk yet/);
+  assert.doesNotMatch(fresh.user, /Debt is larger/);
+});
+
+test("generateLine works for Son Köy", async () => {
+  const result = await generateLine(sonKoy, {
+    env: { ANTHROPIC_API_KEY: "k" },
+    limiter: new RateLimiter(),
+    clientId: "t",
+    fetchImpl: async (_url, init) => {
+      assert.match(JSON.parse(String(init.body)).system, /dying Turkish village/);
+      return okResponse({ content: [{ type: "text", text: "Defter hâlâ açık, sen ne zaman kapatacaksın?" }] });
+    },
+  });
+  assert.deepEqual(result, { ok: true, line: "Defter hâlâ açık, sen ne zaman kapatacaksın?", source: "ai" });
+});
