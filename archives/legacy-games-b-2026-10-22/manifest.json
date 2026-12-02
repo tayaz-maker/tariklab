@@ -7270,7 +7270,7 @@
   "protectedFiles": [
     {
       "path": "public/games/apartman/app.js",
-      "sha256": "67238d818905c74a7a8a4af84272354e2970a7d9c8c741bc4696f26169c1ecf0"
+      "sha256": "2882066e092b2719b7543adb682db460a069f08c5a518e3e48088c05bdd30df6"
     },
     {
       "path": "public/games/apartman/help.js",
@@ -7290,7 +7290,7 @@
     },
     {
       "path": "public/games/apartman/style.css",
-      "sha256": "94d08d643e1028702e4c05bc377effedd881d4076c4522352776b9c889ba7374"
+      "sha256": "36f6c00068cc4b5430d7ef2eb3efee9d49f2bc45d789a86f245fd80032f2ee50"
     },
     {
       "path": "public/games/duel-core/actions.js",
