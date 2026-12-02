@@ -7666,7 +7666,7 @@
     },
     {
       "path": "public/games/son-kasaba/app.js",
-      "sha256": "34ed79b7232c2b529476903a7a4a6cd344be19f55970813e4f387af1617172fa"
+      "sha256": "a2a98e523a1ec69edda7e8867d9ad61de60bfebf45ddd247fa12271facda619d"
     },
     {
       "path": "public/games/son-kasaba/content.js",
@@ -7698,7 +7698,7 @@
     },
     {
       "path": "public/games/son-kasaba/style.css",
-      "sha256": "3f47d781fa70ba86054c61fd354ca3a14923870bdc59756925129fe16487665d"
+      "sha256": "30519178cf07202950e58ccfa9a6df0caa1b82bf440a373c238de0b6f5cc118d"
     },
     {
       "path": "public/games/tc-sim/assets/map/quarter-edge.prompt.txt",
