@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { facadeScales } from "../render3d/city.ts";
 import { Geo, STRIDE } from "../render3d/geo.ts";
-import { PERSON, dutyOf, footAt, reachOf, stepLength } from "../render3d/actors.ts";
+import { PERSON, detail, dutyOf, footAt, person, reachOf, stepLength } from "../render3d/actors.ts";
+import { PEOPLE } from "../world/people.ts";
 
 test("façades are painted finely, within a memory budget that holds as the map grows", () => {
   const [own, back] = facadeScales({ lite: false, software: false });
@@ -161,4 +162,35 @@ test("a vault's light side is its top: its normals stand up along the crown and 
   }
   assert.ok(up > 0.999, "the crown faces straight up");
   assert.ok(left < -0.2 && right > 0.2, "the sides lean outwards");
+});
+
+test("from far off a figure is drawn with half the triangles, and is the same figure", () => {
+  const box = (g: Geo): number[] => {
+    const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < g.n; i++)
+      for (let a = 0; a < 3; a++) {
+        const v = g.data[i * STRIDE + a];
+        b[a] = Math.min(b[a], v);
+        b[a + 3] = Math.max(b[a + 3], v);
+      }
+    return b;
+  };
+  try {
+    for (const [i, who] of PEOPLE.slice(0, 8).entries()) {
+      const pose = { look: who.look, fx: 1, fy: 0.3, moving: i % 2 === 0, act: "idle", t: 900, phase: 0.3, sit: i % 3 === 0, amp: i % 2 === 0 ? 0.9 : 0, ph: 1.1, reach: 0.5, duty: 0.5 };
+      const fine = new Geo(),
+        plain = new Geo();
+      detail(true);
+      person(fine, 5, 6, 0, pose);
+      detail(false);
+      person(plain, 5, 6, 0, pose);
+      assert.ok(plain.n < fine.n * 0.62, `${who.id}: ${plain.n} corners against ${fine.n}`);
+      assert.equal(windings(plain).against, 0, `${who.id}: the plain figure is lit from the right side too`);
+      const a = box(fine),
+        b = box(plain);
+      for (let k = 0; k < 6; k++) assert.ok(Math.abs(a[k] - b[k]) < 0.03, `${who.id}: the plain figure fills the same space (${a[k].toFixed(3)} against ${b[k].toFixed(3)})`);
+    }
+  } finally {
+    detail(true);
+  }
 });
