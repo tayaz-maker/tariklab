@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "reference": "c055514627db537c79f4c92481d38109606deaa6",
+  "firstCareer": "health",
+  "chromium": "158.0.8127.88",
+  "generation": 5,
+  "olderPairsPreservedOnPromotion": [
+    "tariklab.boardworld.v7.living-depth",
+    "tariklab.boardworld.v7.living-world-3"
+  ],
+  "staleWritersRejected": true,
+  "resumedOldBranchIsolated": true,
+  "promotedStateReloaded": true,
+  "slotStickyAfterResignation": true,
+  "sharedCareerSlot": "tariklab.boardworld.v7.living-depth.careers",
+  "healthCourseReloaded": true,
+  "coldSavePromotion": true,
+  "coldPortableImport": true,
+  "coldCareerBackupRecovery": true
+}

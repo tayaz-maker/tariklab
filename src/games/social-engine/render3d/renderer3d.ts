@@ -20,7 +20,7 @@ import { tramCar } from "../sim/tram.ts";
 import { Geo, MAT, PX_H } from "./geo.ts";
 import { createEngine, lookAt, mul, norm, ortho, cross, type Item, type Scene } from "./gl.ts";
 import { BZ, SEA_H, buildCity, erguvan, groundH, type City } from "./city.ts";
-import { PERSON, cat, stepLength, ferry, gull, person, pigeon, ring, tram, trawler } from "./actors.ts";
+import { PERSON, cat, dutyOf, reachOf, stepLength, ferry, gull, person, pigeon, ring, tram, trawler } from "./actors.ts";
 
 const SHOP_HOURS: Record<string, [number, number]> = {
   balik: [hm(8), hm(18, 30)], sahaf: [hm(10), hm(19)], fener: [hm(9, 30), hm(18, 30)], eczane: [hm(9), hm(19)], poyraz: [hm(10), hm(20)],
@@ -80,7 +80,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
   const cut: Record<string, number> = {},
     ghost: Record<string, number> = {},
     treeFade: number[] = [],
-    gait: Record<string, { a: number; m: number; x: number; y: number; ph: number; v: number; gt: number }> = {},
+    gait: Record<string, { a: number; m: number; x: number; y: number; ph: number; v: number; gt: number; s: number }> = {},
     calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches,
     greeted = new Map<string, number>();
 
@@ -276,10 +276,12 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
         [dx, dy] = lie ? [bed.x, bed.y] : [ix, iy];
       // nobody snaps round or breaks into a full stride from a standstill: turn and gait are eased
       const want = Math.atan2(n ? n.fy : pl.fy, n ? n.fx : pl.fx),
-        ps = (gait[id] ??= { a: want, m: moving ? 1 : 0, x: ix, y: iy, ph: (hashStr(id) % 997) / 158.7, v: 0, gt: 0 });
+        ps = (gait[id] ??= { a: want, m: moving ? 1 : 0, x: ix, y: iy, ph: (hashStr(id) % 997) / 158.7, v: 0, gt: 0, s: sit ? 1 : 0 });
       let da = want - ps.a;
       da -= Math.round(da / (Math.PI * 2)) * Math.PI * 2;
-      ps.a += da * Math.min(1, dt / 110);
+      const turn = da * Math.min(1, dt / 110);
+      ps.a += turn;
+      ps.s += ((sit ? 1 : 0) - ps.s) * Math.min(1, dt / 180);
       // the stride follows the ground actually covered: faster means longer steps, and the feet never slide
       let moved = Math.hypot(ix - ps.x, iy - ps.y);
       if (moved > 3) moved = 0; // a jump (a door, a tram, a reload), not a walk
@@ -291,8 +293,13 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       ps.gt = gt;
       if (dg > 0 && dg < 1) ps.v += (moved / dg - ps.v) * Math.min(1, dt / 160);
       ps.m += ((moving ? Math.max(0.45, Math.min(1.4, ps.v / 2.3)) : 0) - ps.m) * Math.min(1, dt / 140);
-      if (moving || ps.m > 0.05) ps.ph += Math.min(1.2, (moved * Math.PI) / stepLength(ps.m));
-      person(g, dx, dy, lie ? 0.3 : groundH(dx, dy), { look: n ? n.look : pl.look, fx: Math.cos(ps.a), fy: Math.sin(ps.a), moving, winter: season[3] > 0.5 && !venueAt(dx, dy), amp: ps.m, act, t, phase: (hashStr(id) % 997) / 997, ph: ps.ph, sit, umbrella, talk, lie });
+      if (moving || ps.m > 0.05) ps.ph += Math.min(1.2, (moved * Math.PI) / stepLength(ps.v));
+      // turning on the spot is done in small steps, not by spinning on the heels
+      if (!moving && !sit && !lie && Math.abs(da) > 0.35) {
+        ps.m = Math.max(ps.m, Math.min(0.45, Math.abs(da) * 0.4));
+        ps.ph += Math.abs(turn) * 2.2;
+      }
+      person(g, dx, dy, lie ? 0.3 : groundH(dx, dy), { look: n ? n.look : pl.look, fx: Math.cos(ps.a), fy: Math.sin(ps.a), moving, winter: season[3] > 0.5 && !venueAt(dx, dy), amp: ps.m, act, t, phase: (hashStr(id) % 997) / 997, ph: ps.ph, reach: reachOf(ps.v), duty: dutyOf(ps.v), settle: ps.s, sit, umbrella, talk, lie });
       heads[id] = [dx, dy, (sit ? 1.52 : 1.86) * PERSON];
       if (!lie) blob(dx, dy, groundH(dx, dy), sit ? 0.3 : 0.24);
     };

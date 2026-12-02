@@ -1,0 +1,220 @@
+{
+  "ok": true,
+  "district": "ankara:altindag",
+  "supplies": 120,
+  "manualSale": {
+    "units": 3,
+    "gross": 138,
+    "materials": 21
+  },
+  "staff": {
+    "wage": 99,
+    "units": 2,
+    "revenue": 92
+  },
+  "overhead": 11,
+  "familyCareReserve": 250,
+  "reopened": true,
+  "reloaded": true,
+  "errors": [],
+  "trace": [
+    {
+      "id": "district:visit:ankara:altindag:work",
+      "day": 1,
+      "minutes": 15,
+      "householdDelta": 0,
+      "companyDelta": 0,
+      "stock": 0
+    },
+    {
+      "id": "business:start:kitchen",
+      "day": 1,
+      "minutes": 150,
+      "householdDelta": -3200,
+      "companyDelta": 0,
+      "stock": 0,
+      "revenue": 0,
+      "costs": 3200
+    },
+    {
+      "id": "business:fund:2000",
+      "day": 1,
+      "minutes": 5,
+      "householdDelta": -2000,
+      "companyDelta": 2000,
+      "stock": 0,
+      "revenue": 0,
+      "costs": 3200
+    },
+    {
+      "id": "business:stock:6",
+      "day": 1,
+      "minutes": 90,
+      "householdDelta": 0,
+      "companyDelta": -120,
+      "stock": 6,
+      "revenue": 0,
+      "costs": 3320
+    },
+    {
+      "id": "economy:price:120",
+      "day": 1,
+      "minutes": 5,
+      "householdDelta": 0,
+      "companyDelta": 0,
+      "stock": 6,
+      "revenue": 0,
+      "costs": 3320
+    },
+    {
+      "id": "economy:price:85",
+      "day": 1,
+      "minutes": 5,
+      "householdDelta": 0,
+      "companyDelta": 0,
+      "stock": 6,
+      "revenue": 0,
+      "costs": 3320
+    },
+    {
+      "id": "economy:hire",
+      "day": 1,
+      "minutes": 30,
+      "householdDelta": 0,
+      "companyDelta": 0,
+      "stock": 6,
+      "revenue": 0,
+      "costs": 3320
+    },
+    {
+      "id": "business:serve",
+      "day": 1,
+      "minutes": 90,
+      "householdDelta": 0,
+      "companyDelta": 117,
+      "stock": 3,
+      "revenue": 138,
+      "costs": 3341
+    },
+    {
+      "id": "family:adopt",
+      "day": 1,
+      "minutes": 120,
+      "householdDelta": -900,
+      "companyDelta": 0,
+      "stock": 3,
+      "revenue": 138,
+      "costs": 3341
+    },
+    {
+      "id": "business:family-care",
+      "day": 1,
+      "minutes": 15,
+      "householdDelta": 0,
+      "companyDelta": -250,
+      "stock": 3,
+      "revenue": 138,
+      "costs": 3341
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "householdDelta": 0,
+      "companyDelta": 0,
+      "stock": 3,
+      "revenue": 138,
+      "costs": 3341
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "householdDelta": 0,
+      "companyDelta": 0,
+      "stock": 3,
+      "revenue": 138,
+      "costs": 3341
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "householdDelta": 0,
+      "companyDelta": 0,
+      "stock": 3,
+      "revenue": 138,
+      "costs": 3341
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "householdDelta": 0,
+      "companyDelta": 0,
+      "stock": 3,
+      "revenue": 138,
+      "costs": 3341
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "householdDelta": 0,
+      "companyDelta": 0,
+      "stock": 3,
+      "revenue": 138,
+      "costs": 3341
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "householdDelta": 0,
+      "companyDelta": 0,
+      "stock": 3,
+      "revenue": 138,
+      "costs": 3341
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "householdDelta": 0,
+      "companyDelta": 0,
+      "stock": 3,
+      "revenue": 138,
+      "costs": 3341
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "householdDelta": 0,
+      "companyDelta": -21,
+      "stock": 1,
+      "revenue": 230,
+      "costs": 3454
+    },
+    {
+      "id": "business:pause",
+      "day": 2,
+      "minutes": 30,
+      "householdDelta": 0,
+      "companyDelta": -11,
+      "stock": 1,
+      "revenue": 230,
+      "costs": 3465
+    },
+    {
+      "id": "business:pause",
+      "day": 2,
+      "minutes": 30,
+      "householdDelta": 0,
+      "companyDelta": 0,
+      "stock": 1,
+      "revenue": 230,
+      "costs": 3465
+    }
+  ]
+}
