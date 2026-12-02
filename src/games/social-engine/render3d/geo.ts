@@ -5,8 +5,13 @@ export const STRIDE = 12;
 /** Heights in the 2D art are pixels; this many of them make one tile of height in 3D. */
 export const PX_H = 39.19;
 
-/** `twig` is the fine branching of a tree: hidden while the tree is in leaf, bare against the sky in winter. */
-export const MAT = { plain: 0, tile: 1, water: 2, glow: 3, ground: 4, wall: 5, leaf: 6, halo: 7, cloth: 8, skin: 9, twig: 10 } as const;
+/**
+ * `twig` is the fine branching of a tree: hidden while the tree is in leaf, bare against the sky in winter.
+ * `gloss` is enamel and glass: it mirrors the sky and flashes in the sun. For it, `Geo.glow` says how
+ * much of a mirror the surface is (0 painted metal … 1 window glass) and `Geo.on` how brightly it is
+ * lit from within after dark.
+ */
+export const MAT = { plain: 0, tile: 1, water: 2, glow: 3, ground: 4, wall: 5, leaf: 6, halo: 7, cloth: 8, skin: 9, twig: 10, gloss: 11 } as const;
 
 const hexCache = new Map<string, [number, number, number] | null>();
 /** "#rrggbb" or "rgb(a)(…)" to linear-ish 0–1 components; null for anything too transparent to be a surface. */
@@ -315,6 +320,23 @@ export class Geo {
   private quadN(a: V3, b: V3, c: V3, d: V3, na: V3, nb: V3, nc: V3, nd: V3, col: V3): void {
     this.triN(a, b, c, na, nb, nc, col);
     this.triN(a, c, d, na, nc, nd, col);
+  }
+  /**
+   * A barrel vault over the rectangle x0..x1 by y0..y1: level along x, arched across y, standing
+   * `rise` above `h` at its crown. Smooth, so that light slides over it: the roof of a tram, the
+   * bonnet of a car.
+   */
+  arch(x0: number, x1: number, y0: number, y1: number, h: number, rise: number, col: V3, segs = 8): void {
+    const at = (i: number): [number, number, V3] => {
+      const a = (Math.PI * i) / segs;
+      // across the vault the surface runs (dy, dh) = (y1 - y0, rise·π·cos a) per unit of the way; the normal stands square to that
+      return [y0 + ((y1 - y0) * i) / segs, h + rise * Math.sin(a), [0, -rise * Math.PI * Math.cos(a), y1 - y0]];
+    };
+    for (let i = 0; i < segs; i++) {
+      const [ya, ha, na] = at(i),
+        [yb, hb, nb] = at(i + 1);
+      this.quadN([x0, ya, ha], [x1, ya, ha], [x1, yb, hb], [x0, yb, hb], na, na, nb, nb, col);
+    }
   }
   /** A smooth ellipsoid with its own radius along each axis. */
   orb(x: number, y: number, h: number, rx: number, ry: number, rh: number, col: V3, sides = 12, rings = 8): void {

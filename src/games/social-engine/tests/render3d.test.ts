@@ -44,6 +44,7 @@ test("every shape is wound the way its normals point, so nothing is lit inside o
     "open tube": (g) => g.tube([0, 0, 0], [0.3, -0.2, 1], 0.1, 0.08, [1, 1, 1], 5, false),
     "lathe, bottom to top": (g) => g.lathe(0, 0, [[0, 0.3], [0.5, 0.2], [1, 0.25]], [1, 1, 1], 12),
     "lathe, top to bottom": (g) => g.lathe(0, 0, [[1, 0.3], [0.5, 0.2], [0, 0.25]], [1, 1, 1], 12),
+    arch: (g) => g.arch(-1, 1, -0.5, 0.5, 1.7, 0.1, [1, 1, 1], 8),
     "placed and turned": (g) => {
       g.place(3, 4, 1, 1.1, 0.8);
       g.orb(0, 0, 1, 0.5, 0.4, 0.3, [1, 1, 1]);
@@ -140,4 +141,24 @@ test("a planted foot stays where it was put down, at a walk, a jog and a run", (
   }
   assert.ok(dutyOf(1.5) === 0.5 && dutyOf(4.2) < 0.3, "a walk has a foot down half the time, a run much less");
   assert.ok(stepLength(4.2) > stepLength(1.5) * 1.5, "strides lengthen with the pace");
+});
+
+test("a vault's light side is its top: its normals stand up along the crown and lean out at the springing", () => {
+  const g = new Geo();
+  g.arch(-1, 1, -0.5, 0.5, 1.7, 0.1, [1, 1, 1], 8);
+  let up = 0,
+    left = 0,
+    right = 0;
+  for (let i = 0; i < g.n; i++) {
+    const o = i * STRIDE,
+      across = g.data[o + 2], // world z is the map's y
+      nUp = g.data[o + 4],
+      nAcross = g.data[o + 5];
+    assert.ok(nUp > 0, "no part of the vault faces down");
+    if (Math.abs(across) < 0.01) up = Math.max(up, nUp);
+    if (across < -0.45) left = Math.min(left, nAcross);
+    if (across > 0.45) right = Math.max(right, nAcross);
+  }
+  assert.ok(up > 0.999, "the crown faces straight up");
+  assert.ok(left < -0.2 && right > 0.2, "the sides lean outwards");
 });

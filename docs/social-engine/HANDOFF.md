@@ -73,6 +73,8 @@ Bilinmesi gerekenler:
 - Yeni bir mekân (venue) eklenirse `render/buildings.ts` içindeki `FLOORS` ve `WALLS` kayıtları da eklenmelidir; yoksa 3B görünüm kurulurken hata verir ve oyun sessizce 2B'ye düşer (`selvili.test.ts` bunu denetler).
 - Fotoğraf modunda kış seçilince mahalleli kışlık giyinir ama davranışı oyunun kendi tarihine göredir.
 - Portal kartında oyun hâlâ "Prototip / Geliştiriliyor" yazar; portal kuralı nedeniyle değiştirilmedi. Sahibi isterse değiştirilir.
+- Yağmur başlayınca açıkta oturanlar (bank, çay bahçesi, olta, kedi besleme, sokak dinleyicisi) iki dakika içinde toparlanıp kalkar; süren bir sohbet önce biter (`npc.ts: RAINED_OFF`, `weather.test.ts`). Yağmurda kedi beslemeye de gidilmez.
+- Aynı karoda iki sokak eşyası duramaz (`district.test.ts`): rıhtımdaki bir bank ATM'nin içinde kalmıştı.
 - **Harita büyüyecek** (sahibinin isteği). Görüntü buna göre kuruldu:
   - Cephe dokuları tek bir bellek bütçesini paylaşır (`city.ts: facadeScales`, `render3d.test.ts`). Sokak binaları en çok 3×, dekor bloklar en çok 2× çizilir; bina sayısı arttıkça uzak bloklar kendiliğinden biraz kabalaşır. Işıklı pencere dokusu yarım boydadır.
   - Zemin dokusu harita genişliğinden hesaplanır (`groundPx`).
@@ -82,7 +84,9 @@ Bilinmesi gerekenler:
   - **NaN kuralı.** Tek bir bozuk sayı, parlama (bloom) geçişinde ekrana siyah bir kare olarak yayılır. Normal bölmeleri korumalıdır ve ana shader'ın son satırı NaN/sonsuz değeri dışarı bırakmaz. Shader'a yeni bir `normalize`, `pow`, `sqrt`, `acos` eklenirse sıfır ve eksi girdiler düşünülmeli.
   - Ağaç tepeleri: her öbek kendi gölgesini taşır, tepe tek kütle gibi ışık alır (`Geo.volume`), öbeklerin birleştiği yerler ve tepenin içi köşe rengine koyu işlenir (`city.ts: tree`). Yapraklar kiremit gibi üst üste biner (`gl.ts`, yaprak hücreleri). Sonbaharda ağaç ağaç, öbek öbek, yaprak yaprak döner.
   - Her öbek bir dala bağlıdır. İnce dallar ayrı bir malzemedir (`MAT.twig`): ağaç yapraklıyken çizilmez, kışın çıplak görünür.
-  - Cam pencereler sokağı ve gökyüzünü yansıtır.
+  - Cam pencereler sokağı ve gökyüzünü yansıtır. 3B cephede cam, lento ve söve gölgesiyle duvarın içine oturur; bazı pencerelerde kenara toplanmış tül vardır (`buildings.ts: glass`, `curtains`).
+  - **Boya ve cam** ayrı bir malzemedir (`MAT.gloss`): gökyüzünü ve güneşli sokağı yansıtır, güneşte parlar. `Geo.glow` yüzeyin ne kadar ayna olduğunu (0 boyalı sac … 1 cam), `Geo.on` gece içeriden ne kadar aydınlandığını söyler. Tramvay, arabalar ve motosikletler bu malzemededir. Tramvayın çatısı ve kaportalar `Geo.arch` ile kavislidir.
+  - Mevsim zemine de iner: çimen sonbaharda sararır, kışın solar; papatyalar yalnız mevsiminde açar; dökülen yapraklar çimende ve taşta öbek öbek durur. Ağaç tepeleri yaprak dökerken kare kare değil, dağınık öbekler hâlinde seyrelir; gölge geçişi de aynı biçimde seyreltir (iki shader'daki formül aynı kalmalı).
   - **Yürüyüş** (`actors.ts`: `stepLength`, `dutyOf`, `reachOf`, `footAt`): adım boyu hızla uzar; hızlı yürüyüşten sonra ayağın yerde kalma payı düşer (tempolu koşu, sonra iki ayağın da havada olduğu koşu). Yere basan ayak gövdenin hızıyla geriye gider, yani yerde sabit kalır; `render3d.test.ts` bunu yedi hızda denetler. Önce topuk, sonra düz taban, sonra parmak ucu. Bacaklar gidilen yöne bakar; yalnız omuzlar adıma karşı döner.
   - Oyuncunun varsayılan hızı (saniyede 2,6 karo) bu ölçekte hafif bir koşudur ve öyle çizilir; mahalleli (1,5–1,95) yürür.
   - Canlandırmayı kare kare görmek için: sayfaya `requestAnimationFrame` ve `performance.now` yerine elle ilerleyen bir saat konur, her karede ekran görüntüsü alınır. Gerçek zamanlı ekran görüntüsü kareleri atlar, yanıltır.
@@ -100,8 +104,5 @@ Hiçbiri görüntü motoruna dokunmayı gerektirmez.
    Selvili'de ev: Lale Apartmanı'nda kiralık 2+1 (₺1.450, kombili; emlakçıda 5. kiralık, `tier 4`). Ev sıraları kayıtlarda numara olarak durduğu için yeni ev sona eklendi; konfor sırası `map.ts: comfortOf` ile ayrı tutulur (Lale, deniz gören 2+1 ile aynı konforda). Salı sabahı 10:00'a kadar pazarcıya "Tezgâha yardım edeyim mi?" denebilir: öğlene kadar 4 saat, ₺40, haftada bir. Halı sahada oynayanlar koşar (2,3 kat hız). Pazar tezgâhlarındaki mallar yalnız salı pazar saatlerinde görünür (2B `props.ts: setMarket`, 3B hareketli katmanda `stallGoods`).
 7. ~~**Erişilebilirlik ve dokunmatik**~~ — yapıldı (Aralık 2026): oyun klavyesiz oynanır. Yere dokun/tıkla → oraya yürür; ekrandaki istem ("Rıza Usta ile konuş") bir düğmedir; alt çubuktaki etkileş/defter/cep/hayat/karanlık işler düğmeleri tuşlarla aynı işi yapar (`ui/app.ts: press`). Telefonda (≤860 px) çubuk tam genişlikte, akış tek satır, bölge adı ve istem üst üste binmez. Tarayıcı botu telefon görünümünde dokunarak yürür, konuşur, defteri ve Hayat'ı açar (`checks.touch`). Koşmak dokunmatikte yoktur (yere dokununca zaten koşarak gider).
 8. **Tarayıcı sınaması:** Firefox ve Safari'de elle bir tur.
-9. **Gerçekçilik (sahibinin isteği, sürüyor):** ağaçlar, cam, cephe keskinliği, doğru ışık, yürüyüş, oturma/kalkma geçişi, yerinde dönerken adım ve yüzler yapıldı. Sırada:
-   - malzeme: boyalı metalin ve camın parlaması (tramvay, arabalar), duvarlarda yıpranma;
-   - binalarda pencere içi derinliği;
-   - sonbahar ve kışta zemin (kuruyan çimen, dökülen yaprak).
+9. **Gerçekçilik (sahibinin isteği):** ağaçlar, cam, cephe keskinliği, doğru ışık, yürüyüş, oturma/kalkma geçişi, yerinde dönerken adım, yüzler, boya ve cam malzemesi, yeni tramvay, duvar yıpranması, pencere derinliği, mevsime göre zemin yapıldı. Açık kalan fikirler: vapur ve balıkçı teknesinin camlarını da `MAT.gloss` yapmak; 2B görünüme mevsim getirmek.
    Her adım önce/sonra ekran görüntüsüyle sahibine gösterilir.
