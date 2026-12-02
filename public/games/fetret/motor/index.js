@@ -46,6 +46,7 @@ export { SOZ, SOZ_TURLERI, sozGuveni, sozEngeli, sozSecenekleri, sozMetni, sozDe
 export {
   ANLATI, ANLATI_TURLERI, SEMALAR, SES_KODLARI, anlatiHakki, sesIstegi, yilIstegi, kapanisIstegi, sapmaIstegi, sozIstegi, anlatiDogrula, anlatiSablonu, metinSorunlari,
   sozEsle, sozCoz, istemKur, istekSorunlari, jsonAyikla, oyuncuMetniTemizle, bitenYillar, vakayiname, vakayinameMetni,
+  ucuncuKisi, metniDuzle, semaSorunlari,
 } from "./anlati.js";
 
 /** Yeni oyun. Aynı (şehzade, mod, zorluk, tohum) her zaman aynı oyunu başlatır. */

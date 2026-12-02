@@ -1,0 +1,79 @@
+// FETRET bot denge ölçümü: her şehzadeyi oyuncu koltuğunda, kurallarla oynayan botla baştan sona oynatır.
+// Kullanım: node scripts/fetret-denge.mjs [--oyun 1000] [--zorluk sehzade] [--sehzade musa] [--tohum denge] [--cikti rapor.json]
+// Her (şehzade, kip) çifti için --oyun/2 oyun oynanır. Aynı tohum aynı sonucu verir.
+import { writeFileSync } from "node:fs";
+import { M, veri } from "./fetret-veri.mjs";
+
+const arg = (ad, varsayilan) => {
+  const i = process.argv.indexOf(`--${ad}`);
+  return i > 0 ? process.argv[i + 1] : varsayilan;
+};
+const oyunSayisi = Number(arg("oyun", "1000"));
+const zorluk = arg("zorluk", "sehzade");
+const tohum = arg("tohum", "denge");
+const yalniz = arg("sehzade", null);
+const sehzadeler = veri.sehzadeSirasi.filter((p) => !yalniz || p === yalniz);
+
+const yuzde = (n, t) => (t ? Math.round((1000 * n) / t) / 10 : 0);
+const medyan = (liste) => (liste.length ? [...liste].sort((a, b) => a - b)[liste.length >> 1] : null);
+
+export function olc({ sehzade, mod, adet, zorluk: z = "sehzade", tohum: t = "denge" }) {
+  const r = { sehzade, mod, oyun: 0, zafer: 0, olum: 0, fetret: 0, bitis: [], olumYili: {}, katil: {}, olumSebebi: {}, topraksizOlum: 0, enCokIl: [], sonIl: [], hayattaKalan: [], zaferMevsimi: [] };
+  for (let i = 0; i < adet; i++) {
+    const d = M.botOyunu(veri, { sehzade, mod, zorluk: z, tohum: `${t}-${i}` });
+    const s = d.sehzadeler[sehzade];
+    r.oyun += 1;
+    r[d.sonuc.durum] += 1;
+    r.bitis.push(d.sonuc.tur);
+    const yillar = d.gunluk.filter((g) => g.tip === "yil_sonu");
+    r.enCokIl.push(Math.max(0, ...yillar.map((g) => g.veri.tablo[sehzade]?.il ?? 0)));
+    r.sonIl.push(Object.values(d.bolgeler).filter((b) => b.sahip === sehzade).length);
+    r.hayattaKalan.push(veri.sehzadeSirasi.filter((q) => d.sehzadeler[q].durum !== "olu").length);
+    if (d.sonuc.durum === "zafer") r.zaferMevsimi.push(d.sonuc.tur);
+    if (d.sonuc.durum === "olum") {
+      const o = s.olum ?? {};
+      const yil = 1402 + Math.ceil((d.sonuc.tur + 1) / 4);
+      r.olumYili[yil] = (r.olumYili[yil] ?? 0) + 1;
+      r.katil[o.kim ?? "bilinmiyor"] = (r.katil[o.kim ?? "bilinmiyor"] ?? 0) + 1;
+      r.olumSebebi[o.sebep ?? "bilinmiyor"] = (r.olumSebebi[o.sebep ?? "bilinmiyor"] ?? 0) + 1;
+      if (r.sonIl.at(-1) === 0) r.topraksizOlum += 1;
+    }
+  }
+  return r;
+}
+
+export function ozetle(r) {
+  return {
+    sehzade: r.sehzade,
+    mod: r.mod,
+    oyun: r.oyun,
+    zafer: yuzde(r.zafer, r.oyun),
+    olum: yuzde(r.olum, r.oyun),
+    fetret: yuzde(r.fetret, r.oyun),
+    medyanBitis: medyan(r.bitis),
+    medyanZafer: medyan(r.zaferMevsimi),
+    medyanEnCokIl: medyan(r.enCokIl),
+    ortHayatta: Math.round((10 * r.hayattaKalan.reduce((a, b) => a + b, 0)) / r.oyun) / 10,
+    olumYili: r.olumYili,
+    katil: r.katil,
+    olumSebebi: r.olumSebebi,
+  };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const bas = Date.now();
+  const satirlar = [];
+  for (const sehzade of sehzadeler) for (const mod of M.MODLAR) satirlar.push(ozetle(olc({ sehzade, mod, adet: Math.ceil(oyunSayisi / 2), zorluk, tohum })));
+  const toplam = {};
+  for (const p of sehzadeler) {
+    const iki = satirlar.filter((x) => x.sehzade === p);
+    const n = iki.reduce((a, x) => a + x.oyun, 0);
+    toplam[p] = { oyun: n, zafer: Math.round(iki.reduce((a, x) => a + x.zafer * x.oyun, 0) / n * 10) / 10, olum: Math.round(iki.reduce((a, x) => a + x.olum * x.oyun, 0) / n * 10) / 10, fetret: Math.round(iki.reduce((a, x) => a + x.fetret * x.oyun, 0) / n * 10) / 10 };
+  }
+  console.log(`FETRET denge ölçümü · zorluk ${zorluk} · tohum ${tohum} · ${satirlar.reduce((a, x) => a + x.oyun, 0)} oyun · ${Math.round((Date.now() - bas) / 1000)} sn`);
+  console.log("şehzade/kip          oyun  zafer%  ölüm%  fetret%  medyan bitiş  medyan en çok il  ort. hayatta");
+  for (const x of satirlar) console.log(`${`${x.sehzade}/${x.mod}`.padEnd(20)} ${String(x.oyun).padStart(4)}  ${String(x.zafer).padStart(6)}  ${String(x.olum).padStart(5)}  ${String(x.fetret).padStart(7)}  ${String(x.medyanBitis).padStart(12)}  ${String(x.medyanEnCokIl).padStart(16)}  ${String(x.ortHayatta).padStart(12)}`);
+  for (const [p, t] of Object.entries(toplam)) console.log(`${p.padEnd(10)} toplam ${t.oyun}: zafer %${t.zafer} · ölüm %${t.olum} · fetret %${t.fetret}`);
+  for (const x of satirlar) console.log(`${x.sehzade}/${x.mod} ölüm yılı ${JSON.stringify(x.olumYili)} · eliyle ${JSON.stringify(x.katil)} · ${JSON.stringify(x.olumSebebi)}`);
+  if (arg("cikti", null)) writeFileSync(arg("cikti"), JSON.stringify({ zorluk, tohum, satirlar, toplam }, null, 2));
+}

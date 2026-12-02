@@ -105,6 +105,24 @@ test("sağlayıcı çökse de uç çökmez: hata kodu, zaman aşımı, bozuk ya 
     assert.deepEqual(await dene(sahteAnthropic(bozuk).fetchImpl), { ok: false, neden: "saglayici" }, bozuk.slice(0, 40));
   }
   assert.ok(gunluk.some((m) => m.includes("anthropic 500")) && gunluk.every((m) => !m.includes("sinama-anahtari")), "günlüğe anahtar yazılmaz");
+  // Sunucu da şemayı uygular: türe uymayan çıktı (yanlış alan, fazla alan, kısa ya da uzun yazı, izinsiz değer) istemciye gitmez.
+  const ses = gonder(M.sesIstegi(d, veri, "evrenos", "durum"));
+  const soz = gonder(M.sozIstegi(d, veri, "hasan_aga", "sana on kese akçe veririm"));
+  for (const [gonderilen, cikti] of [
+    [ses, '{"metin":"Bu alan ses türünde yoktur, sunucu bunu geri çevirmeli."}'],
+    [ses, '{"soz":"Devletin baki olsun şehzadem.","ek":"fazladan alan"}'],
+    [ses, '{"soz":"kısa"}'],
+    [ses, JSON.stringify({ soz: "u".repeat(400) })],
+    [soz, '{"tur":"hazine","hedef":null,"deger":9999}'],
+    [soz, '{"tur":"akce","hedef":null}'],
+    [soz, '{"tur":"akce","hedef":null,"deger":"çok"}'],
+    [istek, '{"baslik":"Yıl","metin":"kısa"}'],
+  ]) {
+    assert.deepEqual(await anlatiUret(gonderilen, bag({ fetchImpl: sahteAnthropic(cikti).fetchImpl })), { ok: false, neden: "saglayici" }, cikti.slice(0, 50));
+  }
+  assert.equal(ciktiyiSadelestir('{"soz":"Devletin baki olsun şehzadem."}', "ses")?.soz, "Devletin baki olsun şehzadem.");
+  assert.equal(ciktiyiSadelestir('{"soz":"Devletin baki olsun şehzadem."}', "yil"), null);
+  assert.equal(ciktiyiSadelestir('{"soz":"Devletin baki olsun şehzadem."}', "bilinmeyen"), null);
   // Çitle sarılmış ya da önü arkası yazılı JSON ayıklanır.
   assert.deepEqual(ciktiyiSadelestir('```json\n{"baslik":"a","metin":"b"}\n```'), { baslik: "a", metin: "b" });
   assert.deepEqual(ciktiyiSadelestir('Buyurun: {"metin":"b"} hayırlı olsun'), { metin: "b" });

@@ -128,7 +128,7 @@ export function sozVerIc(durum, veri, aktorId, soz) {
   kayit(durum);
   const tk = (durum.turKaydi[p] ||= {});
   tk.ep = (tk.ep ?? 0) + 1;
-  const yeni = { id: ++durum.sozSayaci, kime: aktorId, tur: secenek.tur, hedef: secenek.hedef, deger: secenek.deger, verildi: durum.tur, vade: durum.tur + secenek.vade, puan: secenek.puan, durum: "acik" };
+  const yeni = { id: ++durum.sozSayaci, kime: aktorId, tur: secenek.tur, hedef: secenek.hedef, deger: secenek.deger, verildi: durum.tur, sira: durum.gunluk.length, vade: durum.tur + secenek.vade, puan: secenek.puan, durum: "acik" };
   durum.sozler.push(yeni);
   lutufEkle(durum, aktorId, p, secenek.puan);
   gunlugeYaz(durum, {
@@ -185,18 +185,27 @@ export function sozTutIc(durum, veri, id) {
   return { tamam: true, soz };
 }
 
+/**
+ * Sözden SONRA yazılmış günlük kayıtları. Sıra mevsime göre değil günlükteki yere göre tutulur: aynı mevsimde
+ * sözden önce yapılan sefer sözü tutmuş saymaz, sözden önce salınan akın da amanı bozmuş saymaz.
+ */
+function sozdenSonra(durum, soz) {
+  const bas = soz.sira ?? durum.gunluk.findIndex((g) => g.t > soz.verildi);
+  return bas < 0 ? [] : durum.gunluk.slice(bas);
+}
+
 /** Oyuncu, söz verdikten sonra o kardeşin bir iline sefer açtı mı? */
 function seferEtti(durum, soz) {
   const p = durum.oyuncu;
-  return durum.gunluk.some((g) => g.t >= soz.verildi && g.kim === p && SEFER_KAYITLARI.has(g.tip) && g.hedef === soz.hedef);
+  return sozdenSonra(durum, soz).some((g) => g.kim === p && SEFER_KAYITLARI.has(g.tip) && g.hedef === soz.hedef);
 }
 
 /** Oyuncu, aman verdiği güce ya da beyin iline saldırdı ya da akın saldı mı? */
 function amanBozuldu(durum, veri, soz) {
   const p = durum.oyuncu;
   const bolge = veri.aktor[soz.kime].bolge;
-  return durum.gunluk.some((g) => {
-    if (g.t < soz.verildi || g.kim !== p) return false;
+  return sozdenSonra(durum, soz).some((g) => {
+    if (g.kim !== p) return false;
     if (g.tip === "akin" && g.hedef === soz.kime) return true;
     if (!SEFER_KAYITLARI.has(g.tip)) return false;
     return g.hedef === soz.kime || (bolge && g.veri?.bolge === bolge);
@@ -222,6 +231,8 @@ export function sozleriDenetle(durum, veri) {
       soz.kapandi = durum.tur;
     } else if (soz.tur === "sefer" && seferEtti(durum, soz)) kapat(durum, veri, soz, true);
     else if (soz.tur === "aman" && amanBozuldu(durum, veri, soz)) kapat(durum, veri, soz, false, "saldiri");
+    // Zindandaki ya da rehin tutulan şehzadeden söz beklenmez: vade, serbest kalana dek işlemez (aman zaten tutuluyor sayılır).
+    else if (soz.tur !== "aman" && (durum.sehzadeler[p].durum === "tutsak" || durum.sehzadeler[p].emanet)) soz.vade += 1;
     // Vade: sözün verildiği mevsim dahil `vade` mevsim. Son mevsimin sonunda hâlâ açıksa süresi dolmuştur.
     else if (durum.tur + 1 >= soz.vade) kapat(durum, veri, soz, soz.tur === "aman", "vade");
   }

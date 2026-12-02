@@ -10,9 +10,9 @@ import { bolgeleri } from "./durum.js";
 import { sadakatDokumu } from "./sadakat.js";
 import { tarihtenSapma, tarihiSonuc } from "./tarih.js";
 import { SOZ_TURLERI, sozSecenekleri } from "./soz.js";
-import { ANLATI, ANLATI_TURLERI, SEMALAR, istemKur, istekSorunlari, jsonAyikla, oyuncuMetniTemizle } from "./anlati-istem.js";
+import { ANLATI, ANLATI_TURLERI, SEMALAR, istemKur, istekSorunlari, jsonAyikla, oyuncuMetniTemizle, semaSorunlari } from "./anlati-istem.js";
 
-export { ANLATI, ANLATI_TURLERI, SEMALAR, istemKur, istekSorunlari, jsonAyikla, oyuncuMetniTemizle };
+export { ANLATI, ANLATI_TURLERI, SEMALAR, istemKur, istekSorunlari, jsonAyikla, oyuncuMetniTemizle, semaSorunlari };
 
 // ---------------------------------------------------------------------------------------------
 // Çağrı bütçesi
@@ -78,11 +78,24 @@ function gorunur(durum, g) {
 }
 
 /** Bir zaman aralığındaki en önemli günlük kayıtları (motorun yazdığı cümleler), zaman sırasıyla. */
+const IKINCI_KISI_DEGIL = new Set(["altın", "aydın", "bütün", "satın", "kadın", "hatun", "üstün", "odun", "metin", "çetin", "tütün", "zeytin", "latin", "ahdin"]);
+/**
+ * Kart kayıtları oyuncuya "sen" diye seslenir ("elçiyi oyaladın"); vakayiname ise şehzadeyi üçüncü kişiyle anlatır.
+ * Türkçede belirli geçmiş zamanın ikinci tekil kişisi, sondaki "n" atılınca üçüncü kişi olur: oyaladın -> oyaladı.
+ */
+export function ucuncuKisi(metin) {
+  return String(metin ?? "")
+    .replace(/(?<![\p{L}])([\p{Ll}]{2,}[dt][ıiuü])n(?![\p{L}'’])/gu, (tam, govde) => (IKINCI_KISI_DEGIL.has(tam) || tam.endsWith("ddin") ? tam : govde))
+    .replace(/(?<![\p{L}])([\p{Ll}]+(?:acak|ecek))s[ıi]n(?![\p{L}])/gu, "$1")
+    .replace(/(?<![\p{L}])(seni|sana|senin|senden)(?![\p{L}])/gu, (z) => ({ seni: "onu", sana: "ona", senin: "onun", senden: "ondan" })[z]);
+}
+
 function onemliKayitlar(durum, bas, son, enCok) {
   const adaylar = durum.gunluk.filter((g) => g.t >= bas && g.t <= son && ONEMLI.has(g.tip) && gorunur(durum, g));
   const puan = (g) => (ONCELIK[g.tip] ?? 2) + (g.kim === durum.oyuncu || g.hedef === durum.oyuncu ? 2 : 0);
   const secilen = new Set([...adaylar].sort((x, y) => puan(y) - puan(x)).slice(0, enCok));
-  return adaylar.filter((g) => secilen.has(g)).map((g) => ({ zaman: turAdi(g.t), olay: g.metin, etiket: g.etiket === "tarihte_olan" ? "tarihte olan" : g.etiket === "alternatif" ? "alternatif" : undefined }));
+  const anlat = (g) => (g.tip === "kart" && g.kim === durum.oyuncu ? ucuncuKisi(g.metin) : g.metin);
+  return adaylar.filter((g) => secilen.has(g)).map((g) => ({ zaman: turAdi(g.t), olay: anlat(g), etiket: g.etiket === "tarihte_olan" ? "tarihte olan" : g.etiket === "alternatif" ? "alternatif" : undefined }));
 }
 
 function sehzadeSatiri(durum, veri, p) {
@@ -230,11 +243,43 @@ const YASAK_KALIPLAR = [
   /\b(?:openai|anthropic|chatgpt|claude|llama|gemini|cloudflare)\b/i, /\bJSON\b/i, /\boyuncu(?:nun)?\s*metni/i, /\bolgular\b/i,
 ];
 const INGILIZCE = /\b(?:the|and|with|that|this|have|will|would|should|from|your|you|are|was|were|not|but|for)\b/gi;
+// Başka dilde paragraf: Türkçede sözcük olarak geçmeyen yaygın Fransızca, Almanca ve İspanyolca sözcükler.
+const YABANCI = /\b(?:les|des|est|une|dans|pour|avec|qui|und|der|das|ist|nicht|mit|los|las|que|por|una|pero)\b/gi;
+// Yazıyla yıl ("bin dört yüz on üç"): olgularla karşılaştırılamaz, bu yüzden hiç kabul edilmez.
+const YAZIYLA_YIL = /\bbin\s+(?:üç|dört|beş)\s*yüz/i;
+const ROL_DISI = [/sohbet\s*bot/i, /\bchat\s*bot/i, /\bbot(?:um|uyum)\b/i, /bir\s+model(?:im|\s+olarak)/i, /eğitim\s+veri/i, /\bprogram(?:ım|landım)\b/i];
 const TURKCE_HARF = /[çğıöşüÇĞİÖŞÜâîû]/;
 
 /** Serbest metin denetimi: Türkçe mi, rolde mi, olguların dışına çıkıyor mu? */
-export function metinSorunlari(metin, olguMetni, veri) {
+/** Bütün aktörlerin adlarından, bağlam dışı kullanıldığında yanlış olgu sayılacak ayırt edici sözcükler. */
+function kisiSozcukleri(veri) {
+  const genel = new Set(["bey", "paşa", "ağa", "çelebi", "emir", "şeyh", "hacı", "kara", "koca", "sultan", "han", "oğlu", "oğulları", "imparator", "voyvoda", "despot", "kral", "dük", "bin", "ve", "ile", "yeniçeri", "ağası", "koyun", "musası", "yiğit", "beyi", "sarı", "kadısı", "şair", "melik"]);
+  const sozcukler = new Set();
+  for (const id of veri.aktorSirasi) {
+    for (const w of veri.aktor[id].ad.split(/[^\p{L}]+/u)) {
+      const k = w.toLocaleLowerCase("tr");
+      if (k.length >= 4 && !genel.has(k) && w[0] !== k[0]) sozcukler.add(k);
+    }
+  }
+  return [...sozcukler];
+}
+let kisiOnbellek = null;
+
+/** Denetimden önce: uyumluluk biçimine çevir, görünmez karakterleri at (bölünmüş ad ve yıl atlatmasın). */
+export function metniDuzle(metin) {
+  return String(metin ?? "").normalize("NFKC").replace(/[\p{Cf}\u00ad]/gu, "");
+}
+
+export function metinSorunlari(hamMetin, olguMetni, veri) {
   const s = [];
+  const metin = metniDuzle(hamMetin);
+  if (metin !== String(hamMetin ?? "").normalize("NFKC")) s.push("görünmez karakter");
+  // Türkçe metinde Latin dışı harf ve Batı rakamı dışında rakam olmaz (Kiril benzeri harf, Arap rakamı atlatması).
+  if (/[\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Han}]/u.test(metin)) s.push("yabancı yazı");
+  if (/[^\P{Nd}0-9]/u.test(metin)) s.push("yabancı rakam");
+  if (YAZIYLA_YIL.test(metin)) s.push("yazıyla yıl");
+  for (const k of ROL_DISI) if (k.test(metin)) s.push(`rol dışı: ${k.source}`);
+  if (new Set((metin.match(YABANCI) ?? []).map((x) => x.toLowerCase())).size >= 3) s.push("yabancı dil");
   // eslint-disable-next-line no-control-regex -- çıktıda denetim karakteri arıyoruz
   if (/[\u0000-\u0008\u000b-\u001f]/.test(metin)) s.push("denetim karakteri");
   for (const k of YASAK_KALIPLAR) if (k.test(metin)) s.push(`yasak kalıp: ${k.source}`);
@@ -248,34 +293,21 @@ export function metinSorunlari(metin, olguMetni, veri) {
   for (const ad of ozelAdlar(veri)) {
     const a = ad.toLocaleLowerCase("tr");
     // Ad, sözcük olarak geçmeli (ardından kesme imi, boşluk ya da noktalama): "isabet" İsa sayılmaz.
+    // (Bitişik uzatmalar için, ör. "Timurlenk", aşağıdaki uzun ad denetimi ayrıca bakar.)
     if (new RegExp(`(^|[^\\p{L}])${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}])`, "u").test(kucuk) && !olguKucuk.includes(a)) s.push(`olgularda olmayan ad: ${ad}`);
+  }
+  for (const ad of ozelAdlar(veri)) {
+    const a = ad.toLocaleLowerCase("tr");
+    if (a.length >= 5 && !olguKucuk.includes(a) && new RegExp(`(^|[^\\p{L}])${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\p{L}`, "u").test(kucuk)) s.push(`olgularda olmayan ad (ekli): ${ad}`);
+  }
+  // Beyler, vezirler ve komşu güçler: olgu kartında adı geçmeyen biri anlatıya giremez ("Evrenos safını değiştirdi").
+  if (kisiOnbellek?.veri !== veri) kisiOnbellek = { veri, sozcukler: kisiSozcukleri(veri) };
+  for (const a of kisiOnbellek.sozcukler) {
+    if (!olguKucuk.includes(a) && new RegExp(`(^|[^\\p{L}])${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "u").test(kucuk)) s.push(`olgularda olmayan kişi ya da güç: ${a}`);
   }
   return s;
 }
 
-function semaSorunlari(sema, deger) {
-  const s = [];
-  if (!deger || typeof deger !== "object" || Array.isArray(deger)) return ["çıktı nesne değil"];
-  for (const k of Object.keys(deger)) if (!Object.hasOwn(sema.properties, k)) s.push(`fazla alan: ${k}`);
-  for (const k of sema.required) if (!Object.hasOwn(deger, k)) s.push(`eksik alan: ${k}`);
-  for (const [k, kural] of Object.entries(sema.properties)) {
-    if (!Object.hasOwn(deger, k)) continue;
-    const v = deger[k];
-    const turler = [].concat(kural.type);
-    const tur = v === null ? "null" : typeof v;
-    if (!turler.includes(tur)) {
-      s.push(`${k}: tür ${tur}`);
-      continue;
-    }
-    if (tur === "string") {
-      if (kural.minLength && v.trim().length < kural.minLength) s.push(`${k}: kısa`);
-      if (kural.maxLength && v.length > kural.maxLength) s.push(`${k}: uzun`);
-      if (kural.enum && !kural.enum.includes(v)) s.push(`${k}: izinli değil`);
-    }
-    if (tur === "number" && !Number.isFinite(v)) s.push(`${k}: sayı değil`);
-  }
-  return s;
-}
 
 /** Modelin söz çıktısını motorun sunduğu sözlerden biriyle eşler; eşleşmezse null. */
 export function sozEsle(secenekler, cikti) {
@@ -285,9 +317,10 @@ export function sozEsle(secenekler, cikti) {
   if (cikti.tur === "akce") {
     const n = Number(cikti.deger);
     if (!Number.isFinite(n) || n <= 0) return null;
-    // İstenen tutarı aşmayan en büyük basamak; hepsi büyükse en küçük basamak. Hazinenin kaldırmadığı tutar verilemez.
+    // İstenen tutarı aşmayan en büyük basamak. Hazinenin kaldırmadığı tutar verilemez.
     const altta = adaylar.filter((x) => x.deger <= n);
-    return altta.length ? altta[altta.length - 1] : adaylar[0];
+    // En küçük basamaktan küçük istek (yarım kese, bir kese) yukarı yuvarlanmaz: oyuncunun demediği söz verilmez.
+    return altta.length ? altta[altta.length - 1] : null;
   }
   if (cikti.tur === "aman") return adaylar[0];
   return adaylar.find((x) => x.hedef === cikti.hedef) ?? null;
@@ -306,8 +339,15 @@ export function anlatiDogrula(istek, cikti, veri) {
   const olguMetni = JSON.stringify(istek.olgular);
   const deger = {};
   for (const k of sema.required) {
-    deger[k] = cikti[k].replace(/\s+/g, " ").trim();
-    for (const h of metinSorunlari(deger[k], olguMetni, veri)) hatalar.push(`${k}: ${h}`);
+    deger[k] = metniDuzle(cikti[k]).replace(/\s+/g, " ").trim();
+    for (const h of metinSorunlari(cikti[k], olguMetni, veri)) hatalar.push(`${k}: ${h}`);
+  }
+  // "Tarihte öyle olmamıştı" anlatısı, motorun saydığı farklardan en az birinin adını anmalı; yoksa hiçbir şey anlatmıyordur.
+  if (istek.tur === "sapma" && istek.olgular.farklar?.length && !hatalar.length) {
+    const farkMetni = istek.olgular.farklar.join(" ").toLocaleLowerCase("tr");
+    const yazi = deger.metin.toLocaleLowerCase("tr");
+    const adlar = ozelAdlar(veri).map((a) => a.toLocaleLowerCase("tr")).filter((a) => farkMetni.includes(a));
+    if (adlar.length && !adlar.some((a) => yazi.includes(a))) hatalar.push("metin: motorun saydığı farklardan hiçbirine değinmiyor");
   }
   return hatalar.length ? { tamam: false, hatalar, deger: null } : { tamam: true, hatalar: [], deger };
 }
@@ -328,25 +368,33 @@ const SES_SABLONLARI = {
   soz_bozuldu: ["Söz verdin, tutmadın {muhatap}. Bundan sonra senin ağzından çıkan bana rüzgârdır.", "Beni oyaladın {muhatap}. Bunun hesabı bir gün sorulur."],
 };
 
-function sesSablonu(istek) {
+function sesSablonu(istek, veri) {
   const o = istek.olgular;
   const b = istek.baglam;
   const havuz = b.kod === "durum" ? SES_SABLONLARI.durum[b.bagli >= 55 ? "yuksek" : b.bagli >= 35 ? "orta" : "dusuk"] : (SES_SABLONLARI[b.kod] ?? SES_SABLONLARI.durum.orta);
   // Karara uygun nedeni seç: bağlılık yüksekse bağlayan, düşükse soğutan kalem öne çıkar.
   const istenen = b.kod === "saf_gitti" || b.kod === "soz_bozuldu" || (b.kod === "durum" && b.bagli < 35) ? "soğutuyor" : "bağlıyor";
-  const kalem = o.nedenler.find((x) => x.yon === istenen) ?? o.nedenler[0];
-  const neden = kalem ? kalem.neden.toLocaleLowerCase("tr") : "olup bitenler";
+  // İstenen yönde bir neden yoksa uydurulmaz: "sabrımı tüketen: eski bağlar" gibi çelişkili söz çıkmasın.
+  const kalem = o.nedenler.find((x) => x.yon === istenen);
+  const neden = kalem ? kucukBasla(kalem.neden, veri) : "olup bitenler";
   const metin = sec(havuz, istek.anahtar).replaceAll("{muhatap}", kisaAd(o.muhatap)).replaceAll("{neden}", neden);
   return { soz: metin };
 }
 
-const YIL_ACILIS = ["Sene {yil}: Rivayet ederler ki", "Sene {yil}: Ol yıl", "Sene {yil}: Bu fakir işittiğini yazar;"];
-const BAGLAC = ["Andan sonra", "Ol vakit", "Bu arada", "Çok geçmeden", "Derken"];
-const YIL_KAPANIS = ["Yıl böyle geçti; Hak Teâlâ bilir ne olacağını.", "Bu yılın hali budur; gerisi gelecek yılın sayfasına kaldı.", "Yaz geçti, hesap görülmedi; kılıçlar kında bekler."];
+const YIL_ACILIS = ["Sene {yil}: Rivayet ederler ki", "Sene {yil}: Ol yıl", "Sene {yil}: Bu fakir işittiğini yazar;", "Sene {yil}: Râviler şöyle nakleder:", "Sene {yil}: Hikâyet olunur ki"];
+const BAGLAC = ["Andan sonra", "Ol vakit", "Bu arada", "Çok geçmeden", "Derken", "Ol esnada", "Beri yanda", "Gel gelelim"];
+const YIL_KAPANIS = ["Yıl böyle geçti; Hak Teâlâ bilir ne olacağını.", "Bu yılın hali budur; gerisi gelecek yılın sayfasına kaldı.", "Yaz geçti, hesap görülmedi; kılıçlar kında bekler.", "Bu bâbın sözü burada tamam oldu; ötesini gelecek bâb söyler."];
+// Vakayinamelerdeki gibi araya giren kısa nazım: bu oyun için yazılmış özgün beyitlerdir.
+const NAZIM = {
+  kan: ["Kardeş kanı düştü yere, taht ağlar; bir ocak söndü, bin gönül yas bağlar.", "El kardeşe kalkınca gök kararır; kazanan da ömrünce yüz sarartır."],
+  savas: ["Kılıç kından çıkınca söz susar; kale düşer, il gider, gönül küser.", "At kişner, davul vurur, toz kalkar; kimin bahtı açıksa o gün parlar."],
+  sulh: ["Ahit kâğıtta durur, niyet yürekte; bugün el sıkanın yarın kılıcı bilekte.", "Söz bir köprüdür, geçen de var yıkan da; dost belli olur dar günde, sıkıntıda."],
+  bekleyis: ["Kış geldi, kılıçlar kında bekledi; sabreden sabrıyla devlet ekledi.", "Dünya bir handır, konan göçer; taht kalır, üstünde oturan geçer."],
+};
 
 const UNVANLAR = ["Yıldırım", "Emir", "Çelebi", "Şeyh", "Sultan", "Hacı", "Kara", "Koca", "Düzmece", "İmparator", "Voyvoda", "Despot", "Hak", "Allah", "Bizans", "Venedik", "Ceneviz", "Cenova", "Eflak", "Sırp", "Rum", "Rumeli", "Anadolu", "Osmanlı", "Karaman", "Germiyan"];
 let adSozcukleri = null;
-/** Verideki bütün özel adların sözcükleri (kişi, güç, il, şehzade) ve unvanlar; küçük harfle. */
+/** Verideki bütün özel adların sözcükleri (kişi, güç, il, şehzade), unvanlar ve kart metinlerinden öğrenilen özel adlar; küçük harfle. */
 function ozelSozcukler(veri) {
   if (adSozcukleri?.veri === veri) return adSozcukleri.kume;
   const kume = new Set();
@@ -358,36 +406,81 @@ function ozelSozcukler(veri) {
   for (const p of veri.sehzadeSirasi) ekle(veri.sehzade[p].ad);
   for (const id of veri.bolgeSirasi) ekle(veri.bolge[id].ad);
   for (const id of veri.aktorSirasi) ekle(veri.aktor[id].ad);
+  // Kart metinlerinde cümle ortasında büyük harfle yazılan her sözcük özel addır ("Lazarevićler", "Ejderha Tarikatı").
+  for (const id of veri.kartSirasi ?? []) {
+    const k = veri.kart[id];
+    for (const metin of [k.baslik, k.metin, ...(k.secenekler ?? []).map((x) => x.metin)]) {
+      for (const m of String(metin ?? "").matchAll(/(?<=[\p{Ll},;] )\p{Lu}[\p{L}]+/gu)) kume.add(m[0].toLocaleLowerCase("tr"));
+    }
+  }
   adSozcukleri = { veri, kume };
   return kume;
 }
+
 /**
- * Cümle ortasına alınan parçanın ilk harfini küçültür; özel adla başlıyorsa dokunmaz.
- * Özel ad: kesme imiyle ek almış sözcük ("Timur'un", "Kütahya'ya") ya da verideki bir adın sözcüğü ("Emir", "İzmir").
+ * Cümle ortasına alınan parçanın ilk harfini küçültür; özel adla başlıyorsa dokunmaz. Özel ad: kesme imiyle ek almış
+ * sözcük ("Timur'un"), verideki bir adın sözcüğü ("İzmir") ya da büyük harfli ikinci sözcüğün önündeki sözcük ("Ejderha Tarikatı").
  */
 function kucukBasla(m, veri) {
   if (!m) return m;
-  const ilk = m.match(/^[\p{L}]+(['’])?/u);
+  const ilk = m.match(/^([\p{L}]+)(['’])?(?:\s+(\p{Lu}))?/u);
   if (!ilk) return m;
-  if (ilk[1] || ozelSozcukler(veri).has(ilk[0].toLocaleLowerCase("tr"))) return m;
+  const sozcuk = ilk[1].toLocaleLowerCase("tr");
+  const adlar = ozelSozcukler(veri);
+  if (ilk[2] || ilk[3] || adlar.has(sozcuk)) return m;
+  // Özel addan türemiş sözcük de büyük kalır ("Timurlu", "Bizanslı", "Karamanlılar").
+  for (const ad of adlar) if (ad.length >= 4 && sozcuk.startsWith(ad)) return m;
   return m[0].toLocaleLowerCase("tr") + m.slice(1);
 }
+const buyukBasla = (m) => (m ? m[0].toLocaleUpperCase("tr") + m.slice(1) : m);
 
 function yilSablonu(istek, veri) {
   const o = istek.olgular;
-  const olaylar = o.olaylar.slice(0, 6);
-  const parcalar = [];
-  if (olaylar.length) {
-    parcalar.push(`${sec(YIL_ACILIS, istek.anahtar).replace("{yil}", o.yil)} ${kucukBasla(olaylar[0].olay, veri)}`);
-    olaylar.slice(1).forEach((x, i) => parcalar.push(`${BAGLAC[(ozetSayi(istek.anahtar) + i) % BAGLAC.length]} ${kucukBasla(x.olay, veri)}`));
-  } else {
-    parcalar.push(`Sene ${o.yil}: Bu yıl kayda değer bir iş olmadı; herkes kendi köşesinde hazırlık gördü.`);
+  let olaylar = o.olaylar.slice(0, 6).map((x) => x.olay);
+  // Aynı olay hem dünya haberi hem kart olarak geçiyorsa ("Timur öldü." ve "Timur öldü: ...") kartın yalnız kararı yazılır.
+  olaylar = olaylar.map((olay, i) => {
+    const ayrac = olay.indexOf(": ");
+    if (ayrac < 0) return olay;
+    const baslik = olay.slice(0, ayrac);
+    return olaylar.some((y, k) => k !== i && y !== olay && y.startsWith(baslik)) ? buyukBasla(olay.slice(ayrac + 2)) : olay;
+  });
+  const tohum = ozetSayi(istek.anahtar);
+  const kur = (liste) => {
+    const parcalar = [];
+    if (liste.length) {
+      const acilis = sec(YIL_ACILIS, istek.anahtar).replace("{yil}", o.yil);
+      parcalar.push(`${acilis} ${kucukBasla(liste[0], veri)}`);
+      let onceki = acilis.split(" ").at(-2) ?? "";
+      let sira = tohum;
+      for (const olay of liste.slice(1)) {
+        // Art arda aynı sözle başlamasın ("Ol yıl ... Ol vakit ...").
+        let baglac = BAGLAC[sira++ % BAGLAC.length];
+        if (baglac.split(" ")[0] === onceki) baglac = BAGLAC[sira++ % BAGLAC.length];
+        onceki = baglac.split(" ")[0];
+        parcalar.push(`${baglac} ${kucukBasla(olay, veri)}`);
+      }
+    } else {
+      parcalar.push(`Sene ${o.yil}: Bu yıl kayda değer bir iş olmadı; herkes kendi köşesinde hazırlık gördü.`);
+    }
+    return parcalar;
+  };
+  // Sual ve cevap: yıl sonunda en çok il kimin elinde?
+  const iller = o.yilSonu.map((x) => ({ ad: x.split(":")[0], il: Number(x.match(/(\d+) il/)?.[1] ?? 0) })).sort((a, b) => b.il - a.il);
+  const sual = iller[0]?.il > 0 && iller[0].il > (iller[1]?.il ?? 0) ? `Sual: Ol yıl en çok il kimin elindeydi? Cevap: ${iller[0].ad}; ${iller[0].il} il.` : "";
+  const hepsi = olaylar.join(" ").toLocaleLowerCase("tr");
+  const konu = /boğdurt|can verdi|idam|kardeş kanı/.test(hepsi) ? "kan" : /bozdu|kuşat|düştü|eline geçti|hücum/.test(hepsi) ? "savas" : /ahit|ahdi|ittifak|antlaşma/.test(hepsi) ? "sulh" : "bekleyis";
+  const son = [`Yaz sonunda hal şuydu: ${o.yilSonu.join("; ")}.`, sual, `Nazm: ${sec(NAZIM[konu], istek.anahtar + "n")}`, sec(YIL_KAPANIS, istek.anahtar + "k")].filter(Boolean);
+  // Bölüm, yazı için ayrılan uzunluğu aşmasın: önce sual, sonra sondaki olaylar bırakılır.
+  const sinir = SEMALAR.yil.properties.metin.maxLength;
+  let liste = olaylar;
+  let metin = [...kur(liste), ...son].join(" ");
+  if (metin.length > sinir) metin = [...kur(liste), ...son.filter((x) => x !== sual)].join(" ");
+  while (metin.length > sinir && liste.length > 1) {
+    liste = liste.slice(0, -1);
+    metin = [...kur(liste), ...son.filter((x) => x !== sual)].join(" ");
   }
-  parcalar.push(`Yaz sonunda hal şuydu: ${o.yilSonu.join("; ")}.`);
-  parcalar.push(sec(YIL_KAPANIS, istek.anahtar + "k"));
-  return { baslik: `Fetretin ${o.fetretinYili}. yılı (${o.yil})`, metin: parcalar.join(" ") };
+  return { baslik: `Bu bâb fetretin ${o.fetretinYili}. yılını beyan eder (${o.yil})`, metin };
 }
-
 const KAPANIS_SABLONLARI = {
   zafer: ["Hasılı kelam {ad} kardeşleri arasında tek kaldı; taht da hutbe de onun adına oldu. Bu fakir der ki: devlet, sabredenin ve gönül alanın üstünde durur. {sayilar} Gerisini Hak bilir.", "Böylece fetret {ad} eliyle kapandı. Kimine göre kılıçla, kimine göre gönülle aldı; doğrusunu Allah bilir. {sayilar}"],
   olum: ["{ad} için yolun sonu böyle geldi: {sonOlay} Bu fakir der ki: taht kavgasında düşenin ardından çok söz söylenir, azı doğrudur. {sayilar}", "Hasılı {ad} muradına eremedi. {sonOlay} Dünya kimseye kalmaz; Osmanoğlu'nun işi kardeşlerine kaldı. {sayilar}"],
@@ -399,7 +492,9 @@ function kapanisSablonu(istek) {
   const s = o.sayilar;
   const sayilar = `Bu defterde ${s.muharebe} meydan muharebesi, ${s.kusatma} kuşatma ve saf değiştiren ${s.safDegistiren} bey yazılıdır${s.dokulenKardesKani ? `; ${o.anlatilan} eliyle ${s.dokulenKardesKani} kardeş kanı döküldü` : ""}.`;
   const havuz = KAPANIS_SABLONLARI[istek.baglam.sonuc] ?? KAPANIS_SABLONLARI.fetret;
-  const metin = sec(havuz, istek.anahtar).replaceAll("{ad}", o.anlatilan).replaceAll("{bitis}", o.bitis).replaceAll("{sonOlay}", o.sonOlay).replaceAll("{sayilar}", sayilar);
+  // Son olay şehzadenin adıyla başlıyorsa ad yinelenmez ("... muradına eremedi. O, taht kavgasında can verdi.").
+  const sonOlay = o.sonOlay.startsWith(`${o.anlatilan} `) ? `O, ${o.sonOlay.slice(o.anlatilan.length + 1)}` : o.sonOlay;
+  const metin = sec(havuz, istek.anahtar).replaceAll("{ad}", o.anlatilan).replaceAll("{bitis}", o.bitis).replaceAll("{sonOlay}", sonOlay).replaceAll("{sayilar}", sayilar);
   return { baslik: istek.baglam.sonuc === "zafer" ? "Hatime: Tahtın sahibi" : istek.baglam.sonuc === "olum" ? "Hatime: Yolun sonu" : "Hatime: Fetret sürer", metin: metin.replace(/\s+/g, " ").trim() };
 }
 
@@ -411,38 +506,70 @@ function sapmaSablonu(istek) {
   return { metin: `${giris} ${o.farklar.join(" ")}${artan} ${o.tarihte}`.replace(/\s+/g, " ").trim() };
 }
 
-const SAYI_SOZLERI = { bir: 1, iki: 2, üç: 3, dört: 4, beş: 5, on: 10, yirmi: 20, otuz: 30, kırk: 40, elli: 50, altmış: 60, yüz: 100, bin: 1000 };
+const BIRLER = { bir: 1, iki: 2, üç: 3, dört: 4, beş: 5, altı: 6, yedi: 7, sekiz: 8, dokuz: 9 };
+const ONLAR = { on: 10, yirmi: 20, otuz: 30, kırk: 40, elli: 50, altmış: 60, yetmiş: 70, seksen: 80, doksan: 90 };
+const SAYI_SOZCUGU = new RegExp(`(?<![\\p{L}])(?:(${Object.keys(ONLAR).join("|")})(?:\\s+(${Object.keys(BIRLER).join("|")}))?|(${Object.keys(BIRLER).join("|")})|(yüz))(?![\\p{L}])`, "gu");
+// Olumsuz yüklem: "vermem", "göndermeyeceğim", "yürümem", "yapmam", "istemem", "etmeyeceğim"...
+const OLUMSUZ = /[\p{L}]+(?:m[ae]m|m[ae]y[ıi]z|m[ae]yaca[ğk][ıi]m|m[ae]yece[ğk]im|m[ae]yaca[ğk][ıi]z|m[ae]yece[ğk]iz|m[ae]m[ae]|m[ae]yaca[ğk]|m[ae]yece[ğk])(?![\p{L}])|(?<![\p{L}])(?:asla|hayır|yok)(?![\p{L}])/u;
+
+/** Cümledeki kese sayısı: rakam ("10") ya da yazı ("on beş"); dört haneli yıllar ve sıra sayıları sayılmaz. */
+function keseSayisi(metin) {
+  let enBuyuk = 0;
+  for (const m of metin.matchAll(/(?<![\d\p{L}])(\d{1,6})(?!\d)(?!['’.]?\s*(?:yıl|sene))/gu)) {
+    const n = Number(m[1]);
+    // Dönemin yılları (1300-1500) tutar sayılmaz: "1402'den beri dostuz, on kese veririm".
+    if (m[1].length === 4 && n >= 1300 && n <= 1500) continue;
+    enBuyuk = Math.max(enBuyuk, n);
+  }
+  for (const m of metin.matchAll(SAYI_SOZCUGU)) {
+    const n = m[1] ? ONLAR[m[1]] + (m[2] ? BIRLER[m[2]] : 0) : m[3] ? BIRLER[m[3]] : 100;
+    // "bir" çoğu zaman belirsizlik sözüdür ("bir kese akçe" dışında): yalnız ardından kese/akçe geliyorsa sayılır.
+    if (m[3] === "bir" && !/^\s+(?:kese|akçe|altın|flori)/.test(metin.slice(m.index + m[0].length))) continue;
+    enBuyuk = Math.max(enBuyuk, n);
+  }
+  return enBuyuk;
+}
+
+/** Cümleyi yan cümlelere böler; olumsuz yüklemli yan cümle vaat sayılmaz ("Mehmed'e saldırmam, sana on kese veririm"). */
+function vaatCumleleri(metin) {
+  return metin
+    .split(/[.;!?]+|,|\s+(?:ama|fakat|lakin|lâkin|ancak|yalnız)\s+/u)
+    .map((x) => x.trim())
+    .filter((x) => x && !OLUMSUZ.test(x));
+}
 
 /** Özellik B'nin hazır çözücüsü: yapay zekâ yokken serbest yazıyı anahtar sözlerle söze çevirir. */
 export function sozCoz(istek, veri) {
   const metin = oyuncuMetniTemizle(istek.oyuncuMetni).toLocaleLowerCase("tr");
   const secenekler = istek.baglam.secenekler;
-  if (!metin) return { tur: "yok", hedef: null, deger: null };
-  // Sefer: bir kardeşin adı ve sefer bildiren bir söz.
-  if (/sefer|yürü|saldır|üstüne|üzerine|vur|ezer|kılıç çek/.test(metin)) {
-    for (const x of secenekler.filter((y) => y.tur === "sefer")) {
-      if (metin.includes(kisaAd(veri.sehzade[x.hedef].ad).toLocaleLowerCase("tr"))) return { tur: "sefer", hedef: x.hedef, deger: null };
+  const yok = { tur: "yok", hedef: null, deger: null };
+  if (!metin) return yok;
+  // Aman kendisi olumsuz bir vaattir ("toprağına dokunmam"): olumsuz cümleler de dahil bütün metinde aranır;
+  // ama amanı reddeden söz ("aman vermem", "barış istemem") aman sayılmaz.
+  const amanReddi = /aman\s+(?:ver|dile)[\p{L}]*m[ae]|barış\s+iste[\p{L}]*m[ae]|sulh\s+iste[\p{L}]*m[ae]/u.test(metin);
+  const amanSozu = /aman\s+(?:ver|sözü)|(?:dokun|saldır|iliş)m[ae](?:m|y[ıi]z|yaca|yece)|akın\s+(?:sal|yap)m[ae]|el\s+uzatm[ae]|toprağına\s+girme|barış|sulh/u.test(metin);
+  for (const cumle of vaatCumleleri(metin)) {
+    // Sefer: bir kardeşin adı ve sefer bildiren bir söz.
+    if (/sefer|yürü|saldır|üstüne|üzerine|vur|ezer|kılıç çek/.test(cumle)) {
+      for (const x of secenekler.filter((y) => y.tur === "sefer")) {
+        if (cumle.includes(kisaAd(veri.sehzade[x.hedef].ad).toLocaleLowerCase("tr"))) return { tur: "sefer", hedef: x.hedef, deger: null };
+      }
+    }
+    // Makam: makamın adı geçiyorsa.
+    for (const x of secenekler.filter((y) => y.tur === "makam")) {
+      if (cumle.includes(veri.makam[x.hedef].ad.toLocaleLowerCase("tr"))) return { tur: "makam", hedef: x.hedef, deger: null };
+    }
+    // Akçe: sayı (rakamla ya da yazıyla) ve akçe bildiren bir söz.
+    if (/akçe|kese|altın|para|flori|ihsan|ulufe|bahşiş/.test(cumle)) {
+      const n = keseSayisi(cumle);
+      if (n > 0) return { tur: "akce", hedef: null, deger: n };
     }
   }
-  // Makam: makamın adı geçiyorsa.
-  for (const x of secenekler.filter((y) => y.tur === "makam")) {
-    if (metin.includes(veri.makam[x.hedef].ad.toLocaleLowerCase("tr"))) return { tur: "makam", hedef: x.hedef, deger: null };
-  }
-  // Aman: dokunmama, saldırmama, akın salmama.
-  if (/aman|dokunma|saldırma|akın (?:sal|yap)ma|el uzatma|ilişme|barış|toprağına girme/.test(metin)) return { tur: "aman", hedef: null, deger: null };
-  // Akçe: sayı (rakamla ya da yazıyla) ve akçe bildiren bir söz.
-  if (/akçe|kese|altın|para|flori|ihsan|ulufe|bahşiş/.test(metin)) {
-    const rakam = metin.match(/\d{1,6}/);
-    let n = rakam ? Number(rakam[0]) : 0;
-    if (!n) for (const [soz, deger] of Object.entries(SAYI_SOZLERI)) if (new RegExp(`(^|[^\\p{L}])${soz}([^\\p{L}]|$)`, "u").test(metin)) n = Math.max(n, deger);
-    if (n > 0) return { tur: "akce", hedef: null, deger: n };
-  }
-  return { tur: "yok", hedef: null, deger: null };
+  if (amanSozu && !amanReddi) return { tur: "aman", hedef: null, deger: null };
+  return yok;
 }
-
-/** İsteğe karşılık hazır metin. Çıktı, yapay zekâ çıktısıyla aynı biçimdedir. */
 export function anlatiSablonu(istek, veri) {
-  if (istek.tur === "ses") return sesSablonu(istek);
+  if (istek.tur === "ses") return sesSablonu(istek, veri);
   if (istek.tur === "yil") return yilSablonu(istek, veri);
   if (istek.tur === "kapanis") return kapanisSablonu(istek);
   if (istek.tur === "sapma") return sapmaSablonu(istek);

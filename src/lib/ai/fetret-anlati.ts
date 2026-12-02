@@ -18,7 +18,7 @@
  */
 import { pickProvider, type AiEnv, type Provider, type RateLimiter } from "./npc-line.ts";
 // The shared core is plain JS used by the browser engine too (single source for schemas and prompts).
-import { ANLATI, istemKur, istekSorunlari, jsonAyikla } from "../../../public/games/fetret/motor/anlati-istem.js";
+import { ANLATI, SEMALAR, istemKur, istekSorunlari, jsonAyikla, semaSorunlari } from "../../../public/games/fetret/motor/anlati-istem.js";
 
 export type AnlatiIstegi = { tur: string; olgular: Record<string, unknown>; oyuncuMetni?: string };
 
@@ -42,8 +42,12 @@ export function istegiAyikla(girdi: unknown): AnlatiIstegi | null {
   return (istekSorunlari(istek) as string[]).length === 0 ? istek : null;
 }
 
-/** Keeps a flat object of short strings, finite numbers and nulls; anything else makes the output unusable. */
-export function ciktiyiSadelestir(ham: unknown): Record<string, string | number | null> | null {
+/**
+ * Keeps a flat object of short strings, finite numbers and nulls; anything else makes the output unusable.
+ * With `tur`, the output must also match that request type's fixed schema (required keys, no extra keys,
+ * lengths, enumerated values), so the endpoint cannot be used to relay arbitrary model output.
+ */
+export function ciktiyiSadelestir(ham: unknown, tur?: string): Record<string, string | number | null> | null {
   const nesne = jsonAyikla(ham) as Record<string, unknown> | null;
   if (!nesne) return null;
   const temiz: Record<string, string | number | null> = {};
@@ -57,6 +61,10 @@ export function ciktiyiSadelestir(ham: unknown): Record<string, string | number 
     } else if (typeof v === "number" && Number.isFinite(v)) temiz[k] = v;
     else if (v === null) temiz[k] = null;
     else return null;
+  }
+  if (tur !== undefined) {
+    const sema = (SEMALAR as Record<string, object>)[tur];
+    if (!sema || semaSorunlari(sema, temiz).length > 0) return null;
   }
   return temiz;
 }
@@ -127,7 +135,7 @@ export async function anlatiUret(girdi: unknown, deps: AnlatiBagimliliklari): Pr
     if (!istem) return { ok: false, neden: "gecersiz" };
     if (!deps.limiter.allow(deps.clientId)) return { ok: false, neden: "sinir" };
     const ham = await modeliCagir(saglayici, istem, deps.fetchImpl || fetch);
-    const cikti = ciktiyiSadelestir(ham);
+    const cikti = ciktiyiSadelestir(ham, istek.tur);
     if (!cikti) return { ok: false, neden: "saglayici" };
     return { ok: true, cikti, kaynak: "yz" };
   } catch (hata) {

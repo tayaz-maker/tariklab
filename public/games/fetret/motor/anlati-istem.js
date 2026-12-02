@@ -137,3 +137,35 @@ export function jsonAyikla(ham) {
   }
   return null;
 }
+
+/**
+ * Çıktının şemaya uyup uymadığını denetler (tür, zorunlu alan, fazla alan, uzunluk, sıralı değer).
+ * Hem motor (tarayıcı) hem sunucu kullanır: sunucu şemaya uymayan çıktıyı istemciye hiç yollamaz.
+ * @param {any} sema
+ * @param {any} deger
+ * @returns {string[]}
+ */
+export function semaSorunlari(sema, deger) {
+  /** @type {string[]} */
+  const s = [];
+  if (!deger || typeof deger !== "object" || Array.isArray(deger)) return ["çıktı nesne değil"];
+  for (const k of Object.keys(deger)) if (!Object.hasOwn(sema.properties, k)) s.push(`fazla alan: ${k}`);
+  for (const k of sema.required) if (!Object.hasOwn(deger, k)) s.push(`eksik alan: ${k}`);
+  for (const [k, kural] of Object.entries(sema.properties)) {
+    if (!Object.hasOwn(deger, k)) continue;
+    const v = deger[k];
+    const turler = Array.isArray(kural.type) ? kural.type : [kural.type];
+    const tur = v === null ? "null" : typeof v;
+    if (!turler.includes(tur)) {
+      s.push(`${k}: tür ${tur}`);
+      continue;
+    }
+    if (tur === "string") {
+      if (kural.minLength && v.trim().length < kural.minLength) s.push(`${k}: kısa`);
+      if (kural.maxLength && v.length > kural.maxLength) s.push(`${k}: uzun`);
+      if (kural.enum && !kural.enum.includes(v)) s.push(`${k}: izinli değil`);
+    }
+    if (tur === "number" && !Number.isFinite(v)) s.push(`${k}: sayı değil`);
+  }
+  return s;
+}

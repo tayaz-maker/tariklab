@@ -14,7 +14,7 @@ import { createStaticGameServer } from "./static-game-server.mjs";
 import { M, veri } from "./fetret-veri.mjs";
 import { hazirOyun, mevsimGecir } from "./fetret-test-yardimci.mjs";
 import { esirDus, hapset, kardesKani } from "../public/games/fetret/motor/kardes.js";
-import { SAHTE_YAZI, sahteAnlatiKur } from "./fetret-sahte-anlati.mjs";
+import { SAHTE_YAZI, sahteAnlatiKur, sapmaYazisi } from "./fetret-sahte-anlati.mjs";
 
 const arg = (ad, varsayilan) => {
   const i = process.argv.indexOf(`--${ad}`);
@@ -59,7 +59,7 @@ function depoGirdileri(durum) {
 }
 
 /** Hazır kayıtla oyunu açar. `beklenenHata`: bu senaryoda olağan sayılan konsol satırı kalıbı (çökük uç gibi). */
-async function oturumAc(durum, ayar, { en = 1366, boy = 768, beklenenHata = null } = {}) {
+async function oturumAc(durum, ayar, { en = 1366, boy = 768, beklenenHata = null, sorgu = "" } = {}) {
   const telefon = en < 600;
   const baglam = await tarayici.newContext({ viewport: { width: en, height: boy }, hasTouch: telefon, isMobile: telefon, locale: "tr-TR", acceptDownloads: true });
   await baglam.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
@@ -73,7 +73,7 @@ async function oturumAc(durum, ayar, { en = 1366, boy = 768, beklenenHata = null
     for (const [k, v] of liste) window.localStorage.setItem(k, v);
     window.localStorage.setItem("tariklab.fetret.sinama-kuruldu", "1");
   }, depoGirdileri(durum));
-  await s.goto(adres, { waitUntil: "networkidle" });
+  await s.goto(`${adres}${sorgu}`, { waitUntil: "load" });
   await s.locator('[data-is="devam"]').click();
   await s.waitForSelector('body[data-ekran="oyun"]');
   const oyun = () => s.evaluate(() => {
@@ -401,7 +401,33 @@ async function cokukUc() {
   assert.equal((await o2.oyun()).anlati.metinler["yil-1403"].kaynak, "sablon");
   assert.deepEqual(o2.hatalar, []);
   await o2.baglam.close();
-  console.log(`${etiket}-anlati 4/5: çökük, 500 dönen, erişilmez ve ayardan kapalı uç ile oyun sürdü`);
+  // Yanıt vermeyen (asılı) uç: yoklama da yazı isteği de süreyle sınırlıdır; düğmeler kilitli kalmaz (denetim D2).
+  // Bekleme süresi sınama için kısaltılır (?anlatiSuresi=1500); gerçek süreler 6 ve 12 saniyedir.
+  for (const kip of ["asili", "yazi-asili"]) {
+    const d3 = hazirDurum("suleyman");
+    const kisi3 = sozVerilecekKisi(d3);
+    const o3 = await oturumAc(d3, { kip }, { sorgu: "?anlatiSuresi=1500" });
+    await o3.aktorAc(kisi3);
+    const bas = Date.now();
+    await o3.s.locator(".pencere-aktor .soz-kutusu").fill("sana on kese akçe veririm");
+    await o3.s.locator('.pencere-aktor [data-is="soz-yaz"]').click();
+    await o3.s.waitForSelector(".pencere-soz", { timeout: 9000 });
+    assert.ok(Date.now() - bas < 9000, `${kip}: kâtip asılı uçta takılı kaldı`);
+    assert.match(await o3.s.locator('.pencere-soz [data-is="soz-yorum"]').innerText(), /10 kese akçe[\s\S]*hazır metin/);
+    await o3.s.locator('.pencere-soz [data-is="soz-ver"]').click();
+    await o3.s.waitForSelector(".pencere-aktor");
+    assert.equal((await o3.oyun()).sozler.length, 1, `${kip}: asılı uçla da söz verilebilmeli`);
+    // Yoklama asılıysa hiç yazı isteği gitmez; yalnız yazı asılıysa kâtibin isteği (ve sözün ardından kişinin sesi) gider, süresi dolunca bırakılır.
+    if (kip === "asili") assert.equal(o3.anlati.cagrilar.length, 0, "yoklama asılıyken yazı isteği gitmemeli");
+    else assert.ok(o3.anlati.cagrilar.length >= 1 && o3.anlati.cagrilar.length <= 2, `yazı isteği sayısı: ${o3.anlati.cagrilar.length}`);
+    await o3.s.locator('.perde [aria-label="Kapat"]').first().click();
+    await o3.s.locator('[data-is="bitir"]').click();
+    await o3.s.waitForSelector('.pencere-haber [data-is="yil-bolumu"] [data-anlati="yil"][data-bekliyor="0"][data-kaynak="sablon"]', { timeout: 9000 });
+    assert.equal((await o3.oyun()).tur, 4, `${kip}: asılı uçla oyun durmamalı`);
+    assert.deepEqual(o3.hatalar, []);
+    await o3.baglam.close();
+  }
+  console.log(`${etiket}-anlati 4/5: çökük, 500 dönen, erişilmez, asılı ve ayardan kapalı uç ile oyun sürdü`);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -447,10 +473,11 @@ async function oyunSonu() {
   await s.waitForSelector('.pencere-sonuc [data-anlati="kapanis"][data-kaynak="yz"]');
   await s.waitForSelector('.pencere-sonuc [data-anlati="sapma"][data-kaynak="yz"]');
   assert.equal(await s.locator('.pencere-sonuc [data-anlati="kapanis"] .anlati-metin').innerText(), SAHTE_YAZI.kapanis.metin);
-  assert.equal(await s.locator('.pencere-sonuc [data-anlati="sapma"] .anlati-metin').innerText(), SAHTE_YAZI.sapma.metin);
   // Farkı motor hesaplar: listedeki maddeler motorun `tarihtenSapma` çıktısıdır, yazı yalnız anlatır.
   const sapmalar = await s.evaluate(() => window.__fetret.M.tarihtenSapma(window.__fetret.durum(), window.__fetret.veri).map((x) => x.metin));
   assert.ok(sapmalar.length >= 1);
+  const sapmaMetni = sapmaYazisi(sapmalar);
+  assert.equal(await s.locator('.pencere-sonuc [data-anlati="sapma"] .anlati-metin').innerText(), sapmaMetni);
   assert.deepEqual(await s.locator(".pencere-sonuc .sapmalar li").allInnerTexts(), sapmalar);
   const sapmaIstegi = o.anlati.cagrilar.find((c) => c.govde.tur === "sapma");
   assert.deepEqual(sapmaIstegi.govde.olgular.farklar, sapmalar.slice(0, 8), "modele giden farklar motorun hesabıdır");
@@ -471,7 +498,7 @@ async function oyunSonu() {
   assert.match(indirme.suggestedFilename(), /^fetret-vakayiname-mehmed-.*\.txt$/);
   const dosya = readFileSync(await indirme.path(), "utf8");
   assert.match(dosya, /^VAKAYİNAME-İ ÇELEBİ MEHMED/);
-  assert.ok(dosya.includes(SAHTE_YAZI.kapanis.metin) && dosya.includes(SAHTE_YAZI.sapma.metin) && dosya.includes("Tarihte öyle olmamıştı"));
+  assert.ok(dosya.includes(SAHTE_YAZI.kapanis.metin) && dosya.includes(sapmaMetni) && dosya.includes("Tarihte öyle olmamıştı"));
   assert.equal(dosya, await s.evaluate(() => window.__fetret.M.vakayinameMetni(window.__fetret.durum(), window.__fetret.veri)));
   // Kopyala: hata vermez, bildirim çıkar.
   await s.locator('[data-is="vakayiname-kopyala"]').click();
@@ -499,7 +526,7 @@ try {
     [M.sesIstegi(d0, veri, sozVerilecekKisi(d0), "durum"), SAHTE_YAZI.ses],
     [M.yilIstegi(mevsimGecir(d0, 1), veri, 1403), SAHTE_YAZI.yil],
     [M.kapanisIstegi(d0, veri), SAHTE_YAZI.kapanis],
-    [M.sapmaIstegi(d0, veri), SAHTE_YAZI.sapma],
+    [M.sapmaIstegi(d0, veri), { metin: sapmaYazisi(M.sapmaIstegi(d0, veri).olgular.farklar) }],
   ]) {
     const denetim = M.anlatiDogrula(istek, cikti, veri);
     assert.equal(denetim.tamam, true, `sahte ${istek.tur} yazısı denetimden geçmeli: ${denetim.hatalar.join("; ")}`);

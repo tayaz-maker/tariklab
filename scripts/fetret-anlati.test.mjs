@@ -125,11 +125,25 @@ test("tarihî modda yapay zekâ olgu değiştiremez: olgularda olmayan yıl ve a
     "html imi": `${taban} <script>alert(1)</script>`,
     İngilizce: "The princes fought and the winter was long. You should know that this is not the end of the story for them.",
     "Türkçe harfsiz": "Sene 1403: prensler savas etti ve kis uzun oldu, sonra bahar geldi ve herkes evine dondu, hesap gorulmedi, vesselam, boyle oldu bu is.",
+    // Bağımsız denetimin (Faz 3-4, D3) bulduğu atlatma yolları:
+    "olgularda olmayan bey": `${taban} Evrenos Bey de safını değiştirdi.`,
+    "olgularda olmayan komşu güç": `${taban} Menteşe beyi o kış öldü.`,
+    "sıfır genişlikli karakterle bölünmüş yıl": `${taban} Bunu 14\u200b53 yazında gördüler.`,
+    "sıfır genişlikli karakterle bölünmüş ad": `${taban} Or\u200bhan Çelebi bayrak açtı.`,
+    "Kiril harfli benzer ad": `${taban} \u0422imur geri döndü.`,
+    "Arap rakamıyla yıl": `${taban} Bunu \u0661\u0664\u0665\u0663 yazında gördüler.`,
+    "yazıyla yıl": `${taban} Bin dört yüz elli üç yazında şehir düştü.`,
+    "ek almış bitişik ad": `${taban} Orhanlılar da bayrak açtı.`,
+    "başka dilde paragraf": `${taban} Les princes sont dans la ville avec une armée pour le sultan qui est mort.`,
+    "sohbet botu": `${taban} Ben bir sohbet botuyum, başka sorun varsa söyle.`,
   };
   for (const [ad, metin] of Object.entries(reddedilen)) {
     assert.ok(M.metinSorunlari(metin, olgu, veri).length > 0, `${ad}: denetimden geçmemeliydi`);
     assert.equal(M.anlatiDogrula(istek, { baslik: "Fetretin ilk yılı", metin }, veri).tamam, false, ad);
   }
+  // Olgu kartında adı geçen bey anlatıya girebilir; sık geçen sözcükler ("yiğit", "sarı", "koyun") kişi adı sayılmaz.
+  const beyli = JSON.stringify({ yil: 1403, olay: "Evrenos Bey, Çelebi Mehmed tarafını tuttu." });
+  assert.deepEqual(M.metinSorunlari("Sene 1403: Evrenos Bey yiğit adamdı; sarı sancağıyla Mehmed'in kapısına geldi, koyun sürülerini de getirdi.", beyli, veri), []);
   // "isabet" İsa sayılmaz: sözcük içinde geçen ad yanlış alarm vermez.
   const isasiz = JSON.stringify({ yil: 1403, olay: "Çelebi Mehmed Amasya'da kışladı." });
   assert.deepEqual(M.metinSorunlari("Sene 1403: Mehmed'in tedbiri isabet etti; Amasya'da kışı rahat geçirdi, beyleri de ondan hoşnut kaldı.", isasiz, veri), []);
@@ -138,6 +152,18 @@ test("tarihî modda yapay zekâ olgu değiştiremez: olgularda olmayan yıl ve a
   assert.deepEqual({ ...yazili, anlati: 0 }, { ...d, anlati: 0 });
   assert.equal(yazili.anlati.metinler["yil-1403"].kaynak, "yz");
   assert.deepEqual(degismezler(yazili), []);
+});
+
+test("'tarihte öyle olmamıştı' anlatısı motorun saydığı farklara değinmek zorundadır; boş laf reddedilir", () => {
+  const d = M.botOyunu(veri, { sehzade: "mehmed", mod: "alternatif", tohum: "sapma-denetimi" });
+  const istek = M.sapmaIstegi(d, veri);
+  assert.ok(istek.olgular.farklar.length > 0, "bu oyunda tarihten fark olmalı");
+  const bos = "Eski defterler bu yılları başka türlü anlatır. Bu oyunda kalem kimi yerde o defterlerin izinden gitti, kimi yerde yolunu kendi çizdi; hangisi doğru diye soran olursa derim ki biri olmuştur, öbürü olabilirdi.";
+  const r = M.anlatiDogrula(istek, { metin: bos }, veri);
+  assert.equal(r.tamam, false);
+  assert.match(r.hatalar.join(" "), /farklardan hiçbirine değinmiyor/);
+  assert.equal(M.anlatiDogrula(istek, { metin: `Eski defterler bu yılları başka türlü anlatır. ${istek.olgular.farklar[0]} Hangisi doğru diye soran olursa derim ki biri olmuştur, öbürü olabilirdi; gerisini Hak bilir.` }, veri).tamam, true);
+  assert.equal(M.anlatiDogrula(istek, M.anlatiSablonu(istek, veri), veri).tamam, true, "hazır metin farkları sayar");
 });
 
 test("serbest yazıdan söz: hazır çözücü yaygın vaatleri anlar; çıktı ancak motorun sunduğu sözlerden biri olabilir", () => {
@@ -160,6 +186,20 @@ test("serbest yazıdan söz: hazır çözücü yaygın vaatleri anlar; çıktı 
   const buyuk = coz("hasan_aga", "Sana 100000 akçe veririm");
   const enCok = Math.max(...M.sozSecenekleri(d, veri, "hasan_aga").filter((x) => x.tur === "akce").map((x) => x.deger));
   assert.equal(buyuk.deger, enCok);
+  // Olumsuz cümle vaat değildir; vaat olan yan cümle yine anlaşılır (denetim D4).
+  assert.equal(coz("evrenos", "Mehmed'in üstüne yürümem"), null);
+  assert.equal(coz("mihaloglu_mehmed", "Seni beylerbeyi yapmam"), null);
+  assert.equal(coz("hasan_aga", "Sana bir akçe bile vermem"), null);
+  assert.equal(coz("hasan_aga", "Asla akçe göndermeyeceğim"), null);
+  assert.deepEqual(pick(coz("hasan_aga", "Mehmed'e saldırmayacağım, sana 10 kese akçe veririm")), { tur: "akce", hedef: null, deger: 10 });
+  assert.equal(coz("bizans", "Sizinle barış istemem"), null);
+  assert.equal(coz("bizans", "Size aman vermem"), null);
+  // Bileşik sayı, yıl ve küçük tutar.
+  assert.deepEqual(pick(coz("hasan_aga", "sana on beş kese akçe veririm")), { tur: "akce", hedef: null, deger: 15 });
+  assert.deepEqual(pick(coz("hasan_aga", "1402 yılından beri dostuz, 10 kese akçe veririm")), { tur: "akce", hedef: null, deger: 10 });
+  assert.deepEqual(pick(coz("hasan_aga", "1402'den beri kapımdasın; yirmi kese senindir")), { tur: "akce", hedef: null, deger: 20 });
+  assert.equal(coz("hasan_aga", "sana bir kese akçe veririm"), null, "en küçük basamağın altındaki tutar yukarı yuvarlanmaz");
+  assert.equal(M.sozEsle(M.sozSecenekleri(d, veri, "hasan_aga"), { tur: "akce", hedef: null, deger: 0.5 }), null);
   // Dış güce makam, âlime sefer sözü verilemez: çözücü anlasa da eşleşmez.
   assert.equal(coz("bizans", "Seni vezir yapacağım"), null);
   assert.equal(coz("fazlullah", "Mehmed'in üstüne sefere çıkacağım"), null);
@@ -273,4 +313,35 @@ test("vakayiname: biten her yıl için bir bölüm, oyun bitince kapanış ve 't
   const v = M.vakayiname(suren, veri);
   assert.equal(v.kapanis, null);
   assert.equal(v.bolumler.length, 1);
+});
+
+test("hazır vakayiname üslubu: şehzade üçüncü kişiyle anlatılır, özel adlar küçülmez, aynı olay iki kez yazılmaz", () => {
+  // İkinci kişi geçmiş zaman üçüncü kişiye çevrilir; benzer biten adlar ve sözcükler bozulmaz.
+  assert.equal(M.ucuncuKisi("Timur'un elçisi: Elçiyi tatlı sözle oyaladın; hediyeler gönderdin."), "Timur'un elçisi: Elçiyi tatlı sözle oyaladı; hediyeler gönderdi.");
+  assert.equal(M.ucuncuKisi("Şeyh Bedreddin'i çağırdın, bütün altını satın aldın; hatun da geldi."), "Şeyh Bedreddin'i çağırdı, bütün altını satın aldı; hatun da geldi.");
+  assert.equal(M.ucuncuKisi("Timur, beylere seni tanımamalarını bildirdi; sana elçi yollamadı."), "Timur, beylere onu tanımamalarını bildirdi; ona elçi yollamadı.");
+  assert.equal(M.ucuncuKisi("Borcu ödeyeceksin dedin."), "Borcu ödeyecek dedi.");
+  let bolum = 0;
+  for (const sehzade of veri.sehzadeSirasi) {
+    for (const mod of M.MODLAR) {
+      const d = M.botOyunu(veri, { sehzade, mod, tohum: "uslup" });
+      const v = M.vakayiname(d, veri);
+      for (const b of v.bolumler) {
+        bolum++;
+        assert.match(b.baslik, /^Bu bâb fetretin \d+\. yılını beyan eder \(14\d\d\)$/);
+        assert.match(b.metin, /Nazm: /, "her bölümde bir beyit");
+        assert.ok(b.metin.length <= M.SEMALAR.yil.properties.metin.maxLength, `${sehzade}/${mod} ${b.yil}: bölüm uzun (${b.metin.length})`);
+        // Bağlaçtan sonra küçük harfle başlayan özel ad kalmamalı.
+        const kucukAd = b.metin.match(/(?:Andan sonra|Ol vakit|Bu arada|Çok geçmeden|Derken|Ol esnada|Beri yanda|Gel gelelim|ki|yazar;|nakleder:) (timur|bayezid|izmir|bursa|edirne|emir|çelebi|şeyh|musa|isa|mehmed|süleyman|kütahya|akşehir|sivas|bizans|eflak|yıldırım)[\p{L}'’]*/u);
+        assert.equal(kucukAd, null, `${sehzade}/${mod} ${b.yil}: küçük harfli özel ad: ${kucukAd?.[0]}`);
+        // Oyuncunun kart kararları ikinci kişide kalmamalı ("oyaladın", "gönderdin").
+        const sen = b.metin.match(/(?<![\p{L}])[\p{Ll}]{3,}(?:[dt][ıiuü]n)(?![\p{L}'’])/gu)?.filter((w) => !["altın", "aydın", "bütün", "satın", "kadın", "hatun", "üstün", "odun", "metin", "çetin", "ahdin"].includes(w) && !w.endsWith("ddin"));
+        assert.deepEqual(sen ?? [], [], `${sehzade}/${mod} ${b.yil}: ikinci kişi kalmış`);
+        // Art arda aynı sözle başlayan iki cümle olmamalı ("Ol yıl ... Ol vakit ...").
+        assert.doesNotMatch(b.metin, /Ol yıl [^.]*\. Ol vakit/);
+      }
+      if (v.kapanis) assert.doesNotMatch(v.kapanis.metin, new RegExp(`${veri.sehzade[sehzade].ad} muradına eremedi\\. ${veri.sehzade[sehzade].ad} `), "hatimede ad üst üste gelmemeli");
+    }
+  }
+  assert.ok(bolum >= 40, `yalnız ${bolum} bölüm denetlendi`);
 });

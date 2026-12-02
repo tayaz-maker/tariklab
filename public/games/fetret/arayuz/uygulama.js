@@ -60,7 +60,12 @@ const anlati = anlatiKur({
   durumYaz: (yeni) => {
     durum = yeni;
   },
+  nesilAl: () => nesil,
   ayarlar,
+  // Sınama için: ?anlatiSuresi=1500 yazı isteğinin ve yoklamanın bekleme süresini (ms) kısaltır.
+  ...(Number(new URLSearchParams(window.location.search).get("anlatiSuresi")) >= 200
+    ? { zamanAsimi: Number(new URLSearchParams(window.location.search).get("anlatiSuresi")), yoklamaZamanAsimi: Number(new URLSearchParams(window.location.search).get("anlatiSuresi")) }
+    : {}),
 });
 
 const U = {

@@ -12,6 +12,7 @@ import { ahitKur, aralarindaKusatma } from "../public/games/fetret/motor/ahit.js
 import { SAVAS, birlikPuani, cozulme, karsilar, kusatmalariIsle, seferYap } from "../public/games/fetret/motor/savas.js";
 import { AKIS, turBasi } from "../public/games/fetret/motor/tur.js";
 import { etkiUygula } from "../public/games/fetret/motor/kosul.js";
+import { sozleriDenetle } from "../public/games/fetret/motor/soz.js";
 import { tertipleriIlerlet } from "../public/games/fetret/motor/tertip.js";
 import { hedefleriDenetle } from "../public/games/fetret/motor/hedef.js";
 import { kartCek } from "../public/games/fetret/motor/kartlar.js";
@@ -1837,4 +1838,44 @@ test("söz: makam atamayla, sefer sözü seferle tutulur; aman sözü saldırıy
   const vade = M.acikSozler(t)[0].vade;
   while (t.tur < vade && !t.sonuc) t = mevsimGecir(t, 1);
   if (!t.sonuc) assert.ok(t.gunluk.some((g) => g.tip === "soz_tutuldu" && g.hedef === "venedik"));
+});
+
+test("söz: sıra önemlidir; aynı mevsimde sözden ÖNCE yapılan sefer sözü tutmuş, sözden önce salınan akın amanı bozmuş saymaz", () => {
+  const p = "suleyman";
+  // Önce sefer, sonra o kardeş için sefer sözü: söz bedavaya tutulmuş sayılmamalı (bağımsız denetim, Faz 3-4 D1).
+  let e = sakin(p);
+  e.bolgeler.kocaeli.sahip = p;
+  e.bolgeler.bolu.sahip = "mehmed";
+  Object.assign(e.sehzadeler[p], { konum: "kocaeli", asker: 80 });
+  seferYap(e, veri, p, "bolu");
+  e.bekleyen = [];
+  assert.ok(e.gunluk.some((g) => g.kim === p && g.hedef === "mehmed" && ["sefer", "kusatma"].includes(g.tip)), "sınama: sefer günlükte olmalı");
+  let r = M.sozVer(e, veri, "evrenos", { tur: "sefer", hedef: "mehmed" });
+  assert.equal(r.sonuc.tamam, true, r.sonuc.hata);
+  assert.equal(M.acikSozler(r.durum)[0].sira, e.gunluk.length, "söz, günlükteki yerini kaydeder");
+  let sonra = mevsimGecir(r.durum, 1);
+  assert.equal(sonra.gunluk.some((g) => g.tip === "soz_tutuldu" && g.hedef === "evrenos"), false, "sözden önceki sefer sözü tutmuş saymamalı");
+  assert.equal(M.acikSozler(sonra).length, 1, "söz hâlâ açık olmalı");
+
+  // Önce akın, sonra aman sözü: oyuncu tuzağa düşmemeli, söz o mevsim bozulmuş sayılmamalı.
+  let a = sakin(p);
+  a.gunluk.push({ t: a.tur, tip: "akin", kim: p, hedef: "karaman", metin: "sınama akını" });
+  r = M.sozVer(a, veri, "karaman", { tur: "aman" });
+  assert.equal(r.sonuc.tamam, true, r.sonuc.hata);
+  sonra = mevsimGecir(r.durum, 1);
+  assert.equal(sonra.gunluk.some((g) => g.tip === "soz_bozuldu"), false, "sözden önceki akın amanı bozmuş saymamalı");
+  assert.equal(M.acikSozler(sonra).length, 1);
+  // Sözden sonra salınan akın ise amanı bozar.
+  const b = M.klon(sonra);
+  b.gunluk.push({ t: b.tur, tip: "akin", kim: p, hedef: "karaman", metin: "ikinci sınama akını" });
+  assert.ok(mevsimGecir(b, 1).gunluk.some((g) => g.tip === "soz_bozuldu" && g.veri.neden === "saldiri"));
+
+  // Zindandaki şehzadeden söz beklenmez: tutsakken vade işlemez, söz ihanete dönmez.
+  let z = M.klon(M.sozVer(sakin(p), veri, "hasan_aga", { tur: "akce", deger: 5 }).durum);
+  const ilkVade = M.acikSozler(z)[0].vade;
+  z.sehzadeler[p].durum = "tutsak";
+  sozleriDenetle(z, veri);
+  sozleriDenetle(z, veri);
+  assert.equal(M.acikSozler(z)[0].vade, ilkVade + 2, "tutsakken vade ertelenir");
+  assert.equal(z.sozKaydi.bozulan, 0);
 });

@@ -6,6 +6,7 @@ import { h, simge, doldur } from "./parcalar.js";
 
 const UC = "/api/ai/fetret";
 const ZAMAN_ASIMI = 12000;
+const YOKLAMA_ZAMAN_ASIMI = 6000;
 const ARA_SURESI = 5 * 60 * 1000;
 const ARDARDA_HATA = 3;
 
@@ -24,7 +25,7 @@ const NEDEN_ADI = {
  * `iste(istek)` her zaman `{ deger, kaynak, neden }` döner: kaynak "yz" ise metin sunucudan gelmiş ve motorun
  * denetiminden geçmiştir, "sablon" ise hazır metindir.
  */
-export function anlatiKur({ M, veriAl, durumAl, durumYaz, ayarlar, getir = (...a) => window.fetch(...a), uc = UC }) {
+export function anlatiKur({ M, veriAl, durumAl, durumYaz, ayarlar, nesilAl = () => 0, getir = (...a) => window.fetch(...a), uc = UC, zamanAsimi = ZAMAN_ASIMI, yoklamaZamanAsimi = YOKLAMA_ZAMAN_ASIMI }) {
   let sunucu = "bilinmiyor"; // bilinmiyor | acik | kapali | erisilemez
   let ardArda = 0;
   let araBitis = 0;
@@ -46,12 +47,17 @@ export function anlatiKur({ M, veriAl, durumAl, durumYaz, ayarlar, getir = (...a
   /** Sunucuda anlatıcı açık mı? Model çağırmaz; yalnız bir kez sorulur. */
   const yokla = () =>
     (yoklama ??= (async () => {
+      // Yoklama da süreyle sınırlıdır: yanıt vermeyen bir uç, ardından gelen yazı isteklerini asılı bırakamaz.
+      const denetleyici = new AbortController();
+      const zaman = setTimeout(() => denetleyici.abort(), yoklamaZamanAsimi);
       try {
-        const yanit = await getir(uc, { method: "GET", headers: { accept: "application/json" } });
+        const yanit = await getir(uc, { method: "GET", signal: denetleyici.signal, headers: { accept: "application/json" } });
         const govde = yanit.ok ? await yanit.json() : null;
         sunucu = govde?.ok ? (govde.acik ? "acik" : "kapali") : "erisilemez";
       } catch {
         sunucu = "erisilemez";
+      } finally {
+        clearTimeout(zaman);
       }
       // Uca ulaşılamadıysa bir süre hiç denenmez; süre dolunca bir kez daha yoklanır.
       if (sunucu === "erisilemez") {
@@ -79,7 +85,7 @@ export function anlatiKur({ M, veriAl, durumAl, durumYaz, ayarlar, getir = (...a
     durumYaz(sayim.durum);
     sayac.cagri += 1;
     const denetleyici = new AbortController();
-    const zaman = setTimeout(() => denetleyici.abort(), ZAMAN_ASIMI);
+    const zaman = setTimeout(() => denetleyici.abort(), zamanAsimi);
     try {
       const govde = { tur: istek.tur, olgular: istek.olgular };
       if (istek.oyuncuMetni !== undefined) govde.oyuncuMetni = istek.oyuncuMetni;
@@ -110,8 +116,10 @@ export function anlatiKur({ M, veriAl, durumAl, durumYaz, ayarlar, getir = (...a
     const ilkEngel = engel();
     if (ilkEngel) return sablon(istek, ilkEngel);
     let son = "hata";
+    const nesil = nesilAl();
     for (let deneme = 0; deneme < M.ANLATI.deneme; deneme++) {
-      if (deneme > 0 && engel()) break;
+      // Yeniden deneme yalnız aynı oyunda yapılır: bu arada yeni oyun açıldıysa onun hakkından düşülmez.
+      if (deneme > 0 && (engel() || nesilAl() !== nesil)) break;
       const r = await birCagri(istek);
       son = r.son;
       if (r.son === "tamam") {
@@ -359,7 +367,7 @@ export function sozOnayPenceresi(P, U, aktorId, secenek, { metin = "", kaynak = 
     baslik: `${ad}: söz`,
     govde: [
       metin ? h("blockquote", { class: "soz-yazi" }, metin) : null,
-      h("p", { class: "soz-yorum", "data-is": "soz-yorum", "data-tur": secenek.tur }, simge(SOZ_SIMGESI[secenek.tur]), h("b", {}, M.SOZ_TURLERI[secenek.tur].ad), ": ", sozSecenekMetni(U, secenek), metin ? kaynakRozeti(kaynak) : null),
+      h("p", { class: "soz-yorum", "data-is": "soz-yorum", "data-tur": secenek.tur }, simge(SOZ_SIMGESI[secenek.tur]), h("span", {}, h("b", {}, `${M.SOZ_TURLERI[secenek.tur].ad}:`), ` ${sozSecenekMetni(U, secenek)}`), metin ? kaynakRozeti(kaynak) : null),
       h("ul", { class: "notlar" }, h("li", {}, `Vade ${secenek.vade} mevsim. ${SOZ_NASIL_TUTULUR[secenek.tur]}`), h("li", {}, `Söz verildiği an hatırı ${secenek.puan} artar; bir divan eylemi harcar.`), h("li", {}, "Tutmazsan ihanet sayılır: hatırı ve bağlılığı düşer, hafızasına yazılır, haber öbür kapılara da yayılır.")),
     ],
     dugmeler: [
