@@ -431,3 +431,12 @@ body.estate-map-open .apt-footer-actions { z-index: 0; }
   .estate-toolbar [data-act="mode"] { display: none; } /* still in ⚙ settings */
   .estate-toolbar button { padding: 4px 8px; font-size: .74rem; }
 }
+/* A soft vignette frames the model like a photographed maquette. */
+.estate-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 95% at 50% 45%, transparent 55%, #05080cb3 100%);
+}
+.estate-tag[hidden], .estate-pin[hidden] { display: none; }

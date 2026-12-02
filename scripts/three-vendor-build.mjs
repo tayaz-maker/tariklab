@@ -23,6 +23,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // destructures exactly these from the module; the vendor test checks both
 // lists stay identical.
 export const THREE_EXPORTS = [
+  "ACESFilmicToneMapping",
   "AdditiveBlending",
   "BoxGeometry",
   "BufferAttribute",
@@ -33,7 +34,6 @@ export const THREE_EXPORTS = [
   "DirectionalLight",
   "DodecahedronGeometry",
   "Fog",
-  "Group",
   "HemisphereLight",
   "IcosahedronGeometry",
   "InstancedMesh",
@@ -47,6 +47,7 @@ export const THREE_EXPORTS = [
   "Points",
   "PointsMaterial",
   "Raycaster",
+  "RepeatWrapping",
   "RingGeometry",
   "SRGBColorSpace",
   "Scene",
