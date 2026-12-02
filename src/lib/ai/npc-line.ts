@@ -69,7 +69,22 @@ export type RaconFacts = {
   respect: number;
 };
 
-export type NpcFacts = ApartmanFacts | SonKoyFacts | RaconFacts;
+export type CeteFacts = {
+  game: "cete";
+  lang: Lang;
+  name: string;
+  title: string;
+  hood: string;
+  level: number;
+  playerLevel: number;
+  health: number;
+  richer: boolean;
+  revenge: boolean;
+  bounty: boolean;
+  clinic: boolean;
+};
+
+export type NpcFacts = ApartmanFacts | SonKoyFacts | RaconFacts | CeteFacts;
 
 export type LineResult =
   | { ok: true; line: string; source: "ai" }
@@ -85,7 +100,7 @@ export type AiEnv = {
 
 export type Provider = { kind: "anthropic" | "xai"; key: string; model: string };
 
-const GAMES = new Set(["apartman", "son-koy", "racon"]);
+const GAMES = new Set(["apartman", "son-koy", "racon", "cete"]);
 const RACON_STATUS = new Set(["hazir", "yorgun", "yarali", "hapis", "izinli", "asker"]);
 const LANGS = new Set(["tr", "en", "pl"]);
 export const MAX_LINE_CHARS = 280;
@@ -125,6 +140,26 @@ export function parseFacts(input: unknown): NpcFacts | null {
   const lang = typeof raw.lang === "string" && LANGS.has(raw.lang) ? (raw.lang as Lang) : "tr";
   const name = cleanText(raw.name, 40);
   if (!name) return null;
+  if (raw.game === "cete") {
+    const level = clampInt(raw.level, 1, 100);
+    const playerLevel = clampInt(raw.playerLevel, 1, 100);
+    const health = clampInt(raw.health, 0, 100);
+    if (level === null || playerLevel === null || health === null) return null;
+    return {
+      game: "cete",
+      lang,
+      name,
+      title: cleanText(raw.title, 40),
+      hood: cleanText(raw.hood, 30),
+      level,
+      playerLevel,
+      health,
+      richer: raw.richer === true,
+      revenge: raw.revenge === true,
+      bounty: raw.bounty === true,
+      clinic: raw.clinic === true,
+    };
+  }
   const trust = clampInt(raw.trust, 0, 100);
   if (trust === null) return null;
   if (raw.game === "racon") {
@@ -207,12 +242,12 @@ function trustBand(trust: number): string {
   return "high: friendly, on the manager's side";
 }
 
-function sharedRules(lang: Lang): string[] {
+function sharedRules(lang: Lang, tone = "Blunt, warm, weary or sarcastic is fine; no slurs, no threats of violence, nothing sexual."): string[] {
   return [
     `Rules:`,
     `- Write in ${LANG_NAME[lang]}. First person. One or two sentences, at most 35 words.`,
     `- Stay inside the facts given. Do not invent numbers, money amounts, events, deaths or new people.`,
-    `- Blunt, warm, weary or sarcastic is fine; no slurs, no threats of violence, nothing sexual.`,
+    `- ${tone}`,
     `- Output only the line itself: no name label, no quotation marks, no stage directions, no emoji.`,
   ];
 }
@@ -293,10 +328,39 @@ function raconPrompt(facts: RaconFacts): { system: string; user: string } {
   return { system, user: lines.filter(Boolean).join("\n") };
 }
 
+function cetePrompt(facts: CeteFacts): { system: string; user: string } {
+  const scene = facts.clinic
+    ? "He is laid up in a clinic bed and the player has come to the door."
+    : "The player runs into him on the street in his district.";
+  const system = [
+    `You write one spoken line for a rival boss in "Çete Savaşları", a satirical Turkish underworld management game.`,
+    `The player is an up-and-coming rival. ${scene}`,
+    `Never describe how to commit a crime and never give real-world instructions.`,
+    ...sharedRules(
+      facts.lang,
+      "Street swagger, trash talk and veiled warnings are fine; no explicit threats to kill or maim, no graphic violence, no slurs, nothing sexual.",
+    ),
+  ].join("\n");
+  const rank =
+    facts.level > facts.playerLevel ? "He outranks the player and knows it." : facts.level < facts.playerLevel ? "The player outranks him; he is wary but proud." : "He and the player are the same rank.";
+  const lines = [
+    `Rival: ${facts.name}${facts.title ? `, ${facts.title}` : ""}`,
+    facts.hood ? `His district: ${facts.hood}` : "",
+    rank,
+    facts.richer ? `He has more cash on hand than the player.` : `He has less cash on hand than the player.`,
+    facts.health < 40 ? `He is badly hurt.` : facts.health < 75 ? `He is bruised.` : "",
+    facts.revenge ? `He is out for revenge against the player.` : "",
+    facts.bounty ? `There is a bounty on his head and he knows it.` : "",
+    `Write the line now.`,
+  ];
+  return { system, user: lines.filter(Boolean).join("\n") };
+}
+
 /** Builds the system and user prompt for one line. Pure; no I/O. */
 export function buildPrompt(facts: NpcFacts): { system: string; user: string } {
   if (facts.game === "son-koy") return sonKoyPrompt(facts);
   if (facts.game === "racon") return raconPrompt(facts);
+  if (facts.game === "cete") return cetePrompt(facts);
   return apartmanPrompt(facts);
 }
 

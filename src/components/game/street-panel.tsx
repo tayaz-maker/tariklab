@@ -19,6 +19,7 @@ import { freeCrew, rivalPressure, turfDefense } from "@/game/formulas";
 import type { Player } from "@/game/types";
 import { formatCeteMoney } from "@/game/cete-format";
 import { PL_CREW, PL_CREW_NAMES, PL_RIVAL_TITLES } from "@/game/cete-pl";
+import { RivalVoice } from "@/components/game/rival-voice";
 
 export function StreetPanel({ player }: { player: Player }) {
   const { lang, phrase } = useLang();
@@ -265,6 +266,7 @@ export function StreetPanel({ player }: { player: Player }) {
                     </Button>
                   </div>
                 ) : null}
+                <RivalVoice rival={r} player={player} lang={lang} hoodName={NEIGHBORHOODS.find((n) => n.id === r.hood)?.name ?? ""} />
               </li>
             );
           })}

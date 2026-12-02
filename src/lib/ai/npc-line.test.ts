@@ -236,3 +236,20 @@ test("Racon facts are validated and become a crew prompt", () => {
   assert.match(loyal.system, /coffeehouse/);
   assert.doesNotMatch(loyal.user, /sulking/);
 });
+
+test("Çete rival facts are validated and become a rival prompt", () => {
+  const cete = { game: "cete", lang: "tr", name: "Kel Mahmut", title: "Semt Ağası", hood: "Eyüp", level: 5, playerLevel: 3, health: 30, richer: true, revenge: true, bounty: true, clinic: false };
+  const facts = parseFacts(cete);
+  assert.equal(facts?.game, "cete");
+  assert.equal(parseFacts({ ...cete, level: "x" }), null);
+  const { system, user } = buildPrompt(facts!);
+  assert.match(system, /Çete Savaşları/);
+  assert.match(system, /no explicit threats to kill or maim/);
+  assert.doesNotMatch(system, /no threats of violence/);
+  assert.match(user, /outranks the player/);
+  assert.match(user, /badly hurt/);
+  assert.match(user, /out for revenge/);
+  assert.match(user, /bounty on his head/);
+  assert.match(buildPrompt(parseFacts({ ...cete, clinic: true })!).system, /clinic bed/);
+  assert.match(buildPrompt(parseFacts({ ...cete, level: 2 })!).user, /player outranks him/);
+});
