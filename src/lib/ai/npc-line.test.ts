@@ -197,3 +197,41 @@ test("generateLine works for Son Köy", async () => {
   });
   assert.deepEqual(result, { ok: true, line: "Defter hâlâ açık, sen ne zaman kapatacaksın?", source: "ai" });
 });
+
+const racon = {
+  game: "racon",
+  lang: "tr",
+  name: "Kısa Hasan",
+  role: "ayakçı",
+  trust: 35,
+  fatigue: 70,
+  form: 50,
+  status: "hapis",
+  sulking: true,
+  tie: "karakol kuzeni",
+  grievances: "yevmiye geç kaldı; işten haber verilmedi",
+  week: 6,
+  fear: 20,
+  respect: 30,
+};
+
+test("Racon facts are validated and become a crew prompt", () => {
+  const facts = parseFacts(racon);
+  assert.equal(facts?.game, "racon");
+  assert.equal(parseFacts({ ...racon, status: "olu" }), null, "dead men do not speak");
+  assert.equal(parseFacts({ ...racon, status: "bilinmez" }), null);
+  assert.equal(parseFacts({ ...racon, week: "x" }), null);
+  const { system, user } = buildPrompt(facts!);
+  assert.match(system, /Racon Manager/);
+  assert.match(system, /in prison/);
+  assert.match(system, /Never describe how to commit a crime/);
+  assert.match(user, /Kısa Hasan, ayakçı/);
+  assert.match(user, /35\/100 \(unhappy, may walk\)/);
+  assert.match(user, /sulking/);
+  assert.match(user, /yevmiye geç kaldı/);
+  assert.match(user, /karakol kuzeni/);
+  const loyal = buildPrompt(parseFacts({ ...racon, trust: 90, sulking: false, status: "hazir", grievances: "" })!);
+  assert.match(loyal.user, /\(loyal\)/);
+  assert.match(loyal.system, /coffeehouse/);
+  assert.doesNotMatch(loyal.user, /sulking/);
+});
