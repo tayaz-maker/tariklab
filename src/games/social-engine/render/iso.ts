@@ -100,12 +100,25 @@ export function rgb(hex: string): [number, number, number] {
   return v;
 }
 const hex2 = (n: number): string => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+// The same few shades of the same few colours are asked for on every frame (a sleeve, its shadow
+// side, a trouser cuff): each is worked out once and remembered.
+const shades = new Map<string, Map<number, string>>();
 /** f < 0 darkens towards black, f > 0 lightens towards white. */
 export function shade(hex: string, f: number): string {
-  const [r, g, b] = rgb(hex);
-  const t = f < 0 ? 0 : 255,
-    k = Math.abs(f);
-  return `#${hex2(r + (t - r) * k)}${hex2(g + (t - g) * k)}${hex2(b + (t - b) * k)}`;
+  let known = shades.get(hex);
+  if (!known) {
+    if (shades.size > 4096) shades.clear();
+    shades.set(hex, (known = new Map()));
+  }
+  let v = known.get(f);
+  if (v === undefined) {
+    const [r, g, b] = rgb(hex),
+      t = f < 0 ? 0 : 255,
+      k = Math.abs(f);
+    v = `#${hex2(r + (t - r) * k)}${hex2(g + (t - g) * k)}${hex2(b + (t - b) * k)}`;
+    if (known.size < 64) known.set(f, v);
+  }
+  return v;
 }
 export function mix(a: string, b: string, t: number): string {
   const p = rgb(a),
