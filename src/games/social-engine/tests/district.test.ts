@@ -10,7 +10,7 @@ import { findPath } from "../sim/path.ts";
 import { walkTo } from "../sim/autopilot.ts";
 import { findTarget } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { SPOTS, BUILDINGS, CANAL, H, ROUTES, SERVICES, STROLL, T, W, areaName, isGround, isOpen, tileAt, venueAt } from "../world/map.ts";
+import { PROPS, SPOTS, BUILDINGS, CANAL, H, ROUTES, SERVICES, STROLL, T, W, areaName, isGround, isOpen, tileAt, venueAt } from "../world/map.ts";
 import { PEOPLE } from "../world/people.ts";
 import { TRAM_FARE, TRAM_LAP, TRAM_STOPS, rideX, shuttleX, tramCar, tramMinutes, tramStopAt, tramWait } from "../sim/tram.ts";
 import { r2 } from "../core/money.ts";
@@ -266,4 +266,14 @@ test("the idle tram shuttles smoothly between the two ends of the line and never
   assert.equal(lo, a);
   assert.equal(hi, b);
   assert.equal(shuttleX(-98000), shuttleX(0));
+});
+
+test("no two pieces of street furniture stand on the same tile", () => {
+  // a bench once stood inside the quay's cash machine
+  const seen = new Map<string, string>();
+  for (const p of PROPS) {
+    const key = `${Math.floor(p.x)},${Math.floor(p.y)}`;
+    assert.equal(seen.get(key), undefined, `${p.k} and ${seen.get(key)} both stand on ${key}`);
+    seen.set(key, p.k);
+  }
 });

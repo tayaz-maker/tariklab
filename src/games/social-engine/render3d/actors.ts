@@ -454,7 +454,11 @@ export function ferry(g: Geo, bx: number, by: number, t: number, moving: boolean
   g.place(0, 0, 0);
 }
 
-/** The street's old tram: a single red-and-cream car on four wheels, a trolley pole, a lamp at each end. Runs along x. */
+/**
+ * The street's old tram: a single red-and-cream car on four wheels with rounded ends, enamel that
+ * takes the sky, a row of windows, an arched roof with a raised lantern, a trolley pole and a lamp
+ * at each end. Runs along x.
+ */
 export function tram(g: Geo, x: number, y: number, h: number, dir: number, t: number, night: number, moving: boolean): void {
   const red = C("#a5322b"),
     redD = C("#7f241f"),
@@ -463,60 +467,83 @@ export function tram(g: Geo, x: number, y: number, h: number, dir: number, t: nu
     iron = C("#26282b"),
     wood = C("#8a6b48"),
     brass = C("#c9a44a"),
-    sway = moving ? Math.sin(t / 210) * 0.006 : 0;
+    sway = moving ? Math.sin(t / 210) * 0.006 : 0,
+    lit = night > 0.35 ? 0.5 : 0,
+    // dark glass by day, a lit saloon after dusk (amber, so the cream posts still stand out against it)
+    glass = lit ? C("#f0b662") : C("#2c4252");
   g.mat = MAT.plain;
   g.place(x, y, h + sway, dir > 0 ? 0 : Math.PI, 1);
   const L = 1.75,
-    Wd = 0.5;
-  // running gear: a truck with four spoked wheels, guards at both ends
+    Wd = 0.5,
+    // the ends are rounded: half an oval drum past each end of the saloon
+    E = 0.32,
+    S = L - E,
+    oval = Wd / E;
+  // running gear: a truck with four wheels, guards at both ends
   g.box(-1.1, -0.36, 0.12, 1.1, 0.36, 0.26, iron);
   for (const wx of [-0.72, 0.72])
     for (const wy of [-0.43, 0.43]) {
-      g.tube([wx, wy - 0.03, 0.17], [wx, wy + 0.03, 0.17], 0.17, 0.17, iron, 12, true);
-      g.tube([wx, wy - 0.04, 0.17], [wx, wy + 0.04, 0.17], 0.05, 0.05, brass, 6, true);
+      // iron wheels: a tyre, a flat face and a hub
+      g.tube([wx, wy - 0.03, 0.17], [wx, wy + 0.03, 0.17], 0.17, 0.17, iron, 14, false);
+      const face = wy + Math.sign(wy) * 0.03;
+      for (let i = 0; i < 14; i++) {
+        const a0 = (i / 14) * Math.PI * 2,
+          a1 = ((i + 1) / 14) * Math.PI * 2;
+        g.tri([wx, face, 0.17], [wx + Math.cos(a0) * 0.17, face, 0.17 + Math.sin(a0) * 0.17], [wx + Math.cos(a1) * 0.17, face, 0.17 + Math.sin(a1) * 0.17], C("#34373b"));
+      }
+      g.tube([wx, face, 0.17], [wx, face + Math.sign(wy) * 0.015, 0.17], 0.05, 0.04, brass, 6, true);
     }
-  for (const e of [-1, 1]) g.box(e * (L + 0.12) - 0.04, -0.4, 0.1, e * (L + 0.12) + 0.04, 0.4, 0.2, iron);
-  // the body: a red skirt, a cream waist, a row of windows, a roof with a raised lantern
-  g.box(-L, -Wd, 0.26, L, Wd, 0.34, redD);
-  g.box(-L, -Wd, 0.34, L, Wd, 0.86, red);
-  g.box(-L - 0.005, -Wd - 0.005, 0.84, L + 0.005, Wd + 0.005, 0.9, brass);
-  g.box(-L, -Wd, 0.9, L, Wd, 1.02, cream);
-  // window posts and the glass between them
-  const bays = 7;
-  for (let i = 0; i <= bays; i++) {
-    const px = -L + 0.3 + ((2 * L - 0.6) * i) / bays;
-    for (const sgn of [-1, 1]) g.box(px - 0.03, sgn * Wd - 0.03, 1.02, px + 0.03, sgn * Wd + 0.03, 1.62, cream);
-  }
-  for (const e of [-1, 1]) for (const sgn of [-1, 1]) g.box(e * L - 0.04, sgn * Wd - 0.04, 1.02, e * L + 0.04, sgn * Wd + 0.04, 1.62, cream);
-  g.mat = MAT.glow;
-  g.glow = 0.75;
-  g.on = 0;
-  // dark glass by day, a lit saloon after dusk
-  const glass = night > 0.35 ? C("#ffd9a0") : C("#3f5a6c");
-  for (const sgn of [-1, 1]) g.box(-L + 0.3, sgn * Wd - 0.008, 1.04, L - 0.3, sgn * Wd + 0.008, 1.6, glass);
-  for (const e of [-1, 1]) g.box(e * L - 0.008, -Wd + 0.06, 1.04, e * L + 0.008, Wd - 0.06, 1.6, glass);
-  g.on = 0;
+  for (const e of [-1, 1]) g.box(e * (L + 0.1) - 0.04, -0.4, 0.1, e * (L + 0.1) + 0.04, 0.4, 0.2, iron);
+  // the body, in enamel: a dark skirt, red sides, a brass rail, a cream waist
+  g.mat = MAT.gloss;
   g.glow = 0;
+  g.on = 0;
+  const bands: [number, number, V3, number][] = [
+    [0.26, 0.34, redD, 0],
+    [0.34, 0.86, red, 0],
+    [0.84, 0.9, brass, 0.006],
+    [0.9, 1.02, cream, 0],
+    [1.62, 1.7, cream, 0.012],
+  ];
+  for (const [h0, h1, col, out] of bands) {
+    g.box(-S, -Wd - out, h0, S, Wd + out, h1, col);
+    for (const e of [-1, 1]) g.lathe(e * S, 0, [[h0, E + out], [h1, E + out]], col, 14, oval);
+  }
+  // window posts down the sides and round the ends
+  const bays = 6;
+  for (let i = 0; i <= bays; i++) {
+    const px = -S + (2 * S * i) / bays;
+    for (const sgn of [-1, 1]) g.box(px - 0.028, sgn * Wd - 0.028, 1.02, px + 0.028, sgn * Wd + 0.028, 1.62, cream);
+  }
+  for (const e of [-1, 1])
+    for (const a of [-0.62, 0, 0.62]) g.tube([e * (S + Math.cos(a) * E), Math.sin(a) * Wd, 1.02], [e * (S + Math.cos(a) * E), Math.sin(a) * Wd, 1.62], 0.026, 0.026, cream, 5, false);
+  // the glass between them
+  g.glow = 1;
+  g.on = lit;
+  for (const sgn of [-1, 1]) g.box(-S, sgn * Wd - 0.01, 1.03, S, sgn * Wd + 0.01, 1.61, glass);
+  for (const e of [-1, 1]) g.lathe(e * S, 0, [[1.03, E - 0.012], [1.61, E - 0.012]], glass, 14, oval);
+  g.glow = 0;
+  g.on = 0;
+  // an arched roof with rounded ends, and the raised lantern along its ridge
+  g.arch(-S, S, -Wd - 0.06, Wd + 0.06, 1.7, 0.11, roof, 8);
+  for (const e of [-1, 1]) g.orb(e * S, 0, 1.7, E + 0.07, Wd + 0.06, 0.11, roof, 14, 6);
+  g.box(-S + 0.2, -Wd + 0.2, 1.78, S - 0.2, Wd - 0.2, 1.9, cream);
+  g.arch(-S + 0.14, S - 0.14, -Wd + 0.16, Wd - 0.16, 1.9, 0.05, roof, 6);
   g.mat = MAT.plain;
-  g.box(-L - 0.02, -Wd - 0.02, 1.62, L + 0.02, Wd + 0.02, 1.7, cream);
-  g.box(-L - 0.08, -Wd - 0.06, 1.7, L + 0.08, Wd + 0.06, 1.76, roof);
-  g.box(-L + 0.35, -Wd + 0.16, 1.76, L - 0.35, Wd - 0.16, 1.9, cream);
-  g.box(-L + 0.3, -Wd + 0.12, 1.9, L - 0.3, Wd - 0.12, 1.95, roof);
   // the trolley pole trails behind, up to where the wire would be
-  g.tube([0.2, 0, 1.95], [-1.5, 0, 2.75], 0.018, 0.012, iron, 5, false);
+  g.tube([0.2, 0, 1.94], [-1.5, 0, 2.75], 0.018, 0.012, iron, 5, false);
   g.orb(-1.5, 0, 2.75, 0.03, 0.03, 0.03, brass, 5, 3);
   // a lamp and a number board at each end; the leading lamp is lit
   for (const e of [-1, 1]) {
-    g.box(e * L - 0.01, -0.22, 1.72, e * L + 0.03 * e + 0.01 * e, 0.22, 1.86, iron);
+    g.box(e * (L - 0.06), -0.2, 1.7, e * (L - 0.02), 0.2, 1.84, iron);
     g.mat = MAT.glow;
     g.glow = e > 0 ? 2.4 : 0.5;
-    g.on = e > 0 ? 0 : 0;
-    g.orb(e * (L + 0.03), 0, 0.62, 0.06, 0.06, 0.06, e > 0 ? C("#fff0c0") : C("#c0392b"), 6, 4);
+    g.orb(e * (L + 0.02), 0, 0.62, 0.065, 0.065, 0.065, e > 0 ? C("#fff0c0") : C("#c0392b"), 8, 5);
     g.glow = 0;
     g.mat = MAT.plain;
     // the driver's platform: a dash and a brass handle
-    g.box(e * (L - 0.22), -0.3, 0.9, e * (L - 0.12), 0.3, 1.08, wood);
-    g.tube([e * (L - 0.17), 0.12, 1.08], [e * (L - 0.17), 0.12, 1.2], 0.012, 0.012, brass, 4, false);
+    g.box(e * (S - 0.02), -0.3, 0.9, e * (S + 0.08), 0.3, 1.08, wood);
+    g.tube([e * (S + 0.03), 0.12, 1.08], [e * (S + 0.03), 0.12, 1.2], 0.012, 0.012, brass, 4, false);
   }
   g.place(0, 0, 0);
 }
@@ -590,19 +617,42 @@ export function gull(g: Geo, x: number, y: number, h: number, dir: number, flap:
 }
 
 export function pigeon(g: Geo, x: number, y: number, h: number, dir: number, flying: boolean, t: number, i: number): void {
-  const body: V3 = [0.5, 0.52, 0.58];
+  const grey: V3 = [0.56, 0.58, 0.64],
+    pale: V3 = [0.66, 0.68, 0.73],
+    dark: V3 = [0.3, 0.32, 0.38],
+    sheen: V3 = [0.27, 0.42, 0.4];
   g.mat = MAT.plain;
   g.place(x, y, h, dir, 1);
-  const peck = !flying && hash(i, Math.floor(t / 700)) > 0.6 ? 0.04 : 0;
-  B(g, 0, 0, 0.07, 0.07, 0.05, body, 6, 4);
-  B(g, 0.07, 0, 0.11 - peck * 2, 0.035, 0.035, [0.36, 0.42, 0.46], 5, 3);
+  // on the ground it nods as it walks and dips to peck; a plump body, a glossy neck, a small dark head
+  const peck = !flying && hash(i, Math.floor(t / 700)) > 0.6 ? 1 : 0,
+    nod = flying ? 0 : Math.sin(t / 140 + i * 2.1) * 0.008,
+    hx = 0.09 + peck * 0.035 + nod,
+    hz = 0.14 - peck * 0.09;
+  g.orb(0, 0, 0.078, 0.088, 0.05, 0.047, grey, 9, 5);
+  g.orb(0.05, 0, 0.086 - peck * 0.02, 0.042, 0.04, 0.042, pale, 7, 4);
+  g.tube([0.055, 0, 0.1 - peck * 0.02], [hx - 0.008, 0, hz - 0.014], 0.027, 0.019, sheen, 6, false);
+  g.orb(hx, 0, hz, 0.025, 0.023, 0.023, dark, 7, 4);
+  g.tri([hx + 0.02, -0.007, hz + 0.002], [hx + 0.02, 0.007, hz + 0.002], [hx + 0.05, 0, hz - 0.01], [0.24, 0.22, 0.2]);
+  // tail
+  g.quad([-0.07, -0.024, 0.085], [-0.07, 0.024, 0.085], [-0.155, 0.032, 0.062], [-0.155, -0.032, 0.062], dark);
   if (flying) {
-    const f = Math.sin(t / 60 + i) * 0.12;
-    for (const s of [-1, 1]) g.tri([0.04, 0, 0.08], [-0.02, s * 0.2, 0.1 + f], [-0.07, 0, 0.08], [0.72, 0.73, 0.78]);
-  }
+    const f = Math.sin(t / 60 + i) * 0.13;
+    for (const s of [-1, 1]) {
+      // a wing in two parts, beating from the shoulder
+      const el: V3 = [-0.005, s * 0.11, 0.09 + f * 0.5],
+        tip: V3 = [-0.05, s * 0.23, 0.09 + f];
+      g.quad([0.05, s * 0.03, 0.09], [-0.06, s * 0.03, 0.09], [el[0] - 0.055, el[1], el[2]], [el[0] + 0.045, el[1], el[2]], pale);
+      g.tri([el[0] + 0.045, el[1], el[2]], [el[0] - 0.055, el[1], el[2]], tip, grey);
+    }
+  } else
+    for (const s of [-1, 1]) {
+      // folded wings with their two dark bars, and pink feet
+      g.orb(-0.018, s * 0.041, 0.086, 0.072, 0.014, 0.034, pale, 7, 4);
+      for (const bx of [-0.045, -0.075]) g.quad([bx, s * 0.056, 0.07], [bx - 0.012, s * 0.056, 0.07], [bx - 0.02, s * 0.05, 0.1], [bx - 0.008, s * 0.05, 0.1], dark);
+      g.tube([0.012, s * 0.02, 0.035], [0.018, s * 0.022, 0.003], 0.0045, 0.0045, [0.82, 0.45, 0.42], 3, false);
+    }
   g.place(0, 0, 0);
 }
-
 /** A glowing ring on the ground. */
 export function ring(g: Geo, x: number, y: number, r: number, col: V3): void {
   g.mat = MAT.glow;
