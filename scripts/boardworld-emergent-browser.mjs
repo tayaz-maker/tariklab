@@ -235,7 +235,7 @@ try {
     assert.deepEqual(
       await boardworldDestinations(surface),
       [
-        "dashboard", "life", "plan", "work", "study", "projects", "goals",
+        "dashboard", "life", "daramcik", "plan", "work", "study", "projects", "goals",
         "board", "expansion-world", "stories", "log", "people", "expansion",
         "wallet", "enterprise", "expansion-finance", "bag",
       ],

@@ -1,0 +1,359 @@
+{
+  "ok": true,
+  "role": "finance",
+  "career": {
+    "city": "izmir",
+    "district": "izmir:bornova",
+    "course": "finance",
+    "workplace": "work",
+    "firm": "izmir:digital"
+  },
+  "enrolledReloaded": true,
+  "paidShiftReloaded": true,
+  "chromium": "158.0.8127.88",
+  "errors": [],
+  "steps": [
+    {
+      "id": "district:visit:izmir:bornova:institution",
+      "day": 1,
+      "minutes": 15,
+      "bankChange": 0
+    },
+    {
+      "id": "institution:school:finance",
+      "day": 1,
+      "minutes": 30,
+      "bankChange": -505
+    },
+    {
+      "id": "institution:study",
+      "day": 1,
+      "minutes": 90,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 1,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "world:rest",
+      "day": 2,
+      "minutes": 480,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "cook",
+      "day": 2,
+      "minutes": 45,
+      "bankChange": 0
+    },
+    {
+      "id": "institution:study",
+      "day": 2,
+      "minutes": 90,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 2,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "world:rest",
+      "day": 3,
+      "minutes": 480,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 3,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 3,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 3,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "institution:study",
+      "day": 3,
+      "minutes": 90,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 3,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 3,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 3,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 3,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 3,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 3,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 3,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 3,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "cook",
+      "day": 3,
+      "minutes": 45,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 3,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 3,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 3,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "world:rest",
+      "day": 4,
+      "minutes": 480,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 4,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 4,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "wait:60",
+      "day": 4,
+      "minutes": 60,
+      "bankChange": 0
+    },
+    {
+      "id": "institution:study",
+      "day": 4,
+      "minutes": 90,
+      "bankChange": 0
+    },
+    {
+      "id": "event:graduation:network",
+      "day": 4,
+      "minutes": 90,
+      "bankChange": 0
+    },
+    {
+      "id": "district:visit:izmir:bornova:work",
+      "day": 4,
+      "minutes": 15,
+      "bankChange": 0
+    },
+    {
+      "id": "district:apply:finance",
+      "day": 4,
+      "minutes": 30,
+      "bankChange": 0
+    },
+    {
+      "id": "district:shift",
+      "day": 4,
+      "minutes": 270,
+      "bankChange": 535
+    }
+  ]
+}

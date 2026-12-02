@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 const areaFor = {
   dashboard: "dashboard", life: "dashboard", plan: "dashboard", work: "dashboard",
-  study: "dashboard", projects: "dashboard", goals: "dashboard",
+  study: "dashboard", projects: "dashboard", goals: "dashboard", daramcik: "dashboard",
   board: "board", stories: "board", log: "board", "expansion-world": "board",
   people: "people", expansion: "people",
   wallet: "wallet", enterprise: "wallet", "expansion-finance": "wallet",
