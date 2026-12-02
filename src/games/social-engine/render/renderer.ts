@@ -106,7 +106,10 @@ export function createRenderer(canvas: HTMLCanvasElement) {
   // transparent overlay if the player switches pictures mid-game, and a context's alpha cannot be changed later
   const c = canvas.getContext("2d")! as Ctx;
   const lm = document.createElement("canvas"),
-    lc = lm.getContext("2d")!;
+    lc = lm.getContext("2d")!,
+    warm = document.createElement("canvas"),
+    dusk = document.createElement("canvas");
+  let grain: CanvasPattern | null = null;
   let Wp = 0,
     Hp = 0,
     dpr = 1,
@@ -127,6 +130,51 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     canvas.height = Hp;
     lm.width = Math.ceil(Wp / 4);
     lm.height = Math.ceil(Hp / 4);
+    // the grade, painted once for this size: warm where the eye rests and cool towards the top and bottom...
+    warm.width = dusk.width = Math.ceil(Wp / 2);
+    warm.height = dusk.height = Math.ceil(Hp / 2);
+    const gw = warm.width,
+      gh = warm.height,
+      wc = warm.getContext("2d")!,
+      dc = dusk.getContext("2d")!;
+    const lin = wc.createLinearGradient(0, 0, 0, gh);
+    lin.addColorStop(0, "rgba(40, 90, 120, 0.16)");
+    lin.addColorStop(1, "rgba(20, 40, 70, 0.2)");
+    wc.fillStyle = lin;
+    wc.fillRect(0, 0, gw, gh);
+    const oval = (g: CanvasRenderingContext2D, rx: number, ry: number, stops: [number, string][]): void => {
+      g.save();
+      g.translate(gw * 0.5, gh * 0.46);
+      g.scale(gw * rx, gh * ry);
+      const rad = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      for (const [at, col] of stops) rad.addColorStop(at, col);
+      g.fillStyle = rad;
+      g.fillRect(-2, -2, 4, 4);
+      g.restore();
+    };
+    oval(wc, 1.2, 0.9, [[0, "rgba(255, 214, 160, 0.2)"], [0.55, "rgba(255, 214, 160, 0)"]]);
+    // ...and corners that fall away
+    oval(dc, 0.7071, 0.7637, [[0, "rgba(8, 12, 22, 0)"], [0.55, "rgba(8, 12, 22, 0)"], [1, "rgba(8, 12, 22, 0.42)"]]);
+  }
+
+  /**
+   * The cinema grade and the film grain, laid into the picture itself. They used to be three layers of the page over the
+   * canvas with CSS blend modes; a browser that cannot blend a layer over a canvas (WebKit) showed them as a grey veil.
+   */
+  function grade(): void {
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = "soft-light";
+    c.drawImage(warm, 0, 0, Wp, Hp);
+    c.globalCompositeOperation = "overlay";
+    c.globalAlpha = 0.16;
+    grain ??= c.createPattern(grainTile(), "repeat");
+    c.fillStyle = grain ?? "#808080";
+    c.scale(dpr, dpr);
+    c.fillRect(0, 0, Wp / dpr + 1, Hp / dpr + 1);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = "source-over";
+    c.drawImage(dusk, 0, 0, Wp, Hp);
   }
 
   function sprite(b: Building, backdrop: boolean): Sprite {
@@ -1061,7 +1109,30 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     c.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  return { resize, draw };
+  return {
+    resize,
+    draw: (w: World, view: View, t: number, f: Frame): void => {
+      draw(w, view, t, f);
+      grade();
+    },
+  };
+}
+
+/** One small tile of noise for the film grain, made here so that no image file is shipped. */
+function grainTile(): HTMLCanvasElement {
+  const g = document.createElement("canvas");
+  g.width = g.height = 192;
+  const gc = g.getContext("2d")!,
+    img = gc.createImageData(192, 192);
+  let seed = 20170418;
+  for (let i = 0; i < img.data.length; i += 4) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const v = 96 + ((seed >>> 24) % 64);
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  gc.putImageData(img, 0, 0);
+  return g;
 }
 
 export type Renderer = ReturnType<typeof createRenderer>;

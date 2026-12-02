@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { facadeScales } from "../render3d/city.ts";
 import { Geo, STRIDE } from "../render3d/geo.ts";
 import { PERSON, detail, dutyOf, footAt, person, reachOf, stepLength } from "../render3d/actors.ts";
@@ -228,4 +229,27 @@ test("a lumped ball is still one closed skin: corners that met still meet, and i
     hi = Math.max(hi, d);
   }
   assert.ok(hi - lo > 0.08 && hi < 1.25 && lo > 0.75, `swells and dips of ${lo.toFixed(2)}…${hi.toFixed(2)} radii (want a visible lump that stays a clump)`);
+});
+
+test("every shader reads its textures at full precision, and the page lays no blended layer over the picture", () => {
+  // GLSL ES reads a texture at low precision unless told otherwise. Desktop GPUs ignore that; WebKit's software path
+  // and phone GPUs do not, and a depth buffer read in sixteen bits stripes the whole ground with false shade.
+  const src = readFileSync(new URL("../render3d/gl.ts", import.meta.url), "utf8");
+  const shaders = src.split("#version 300 es").slice(1).map((s) => s.slice(0, s.indexOf("`")));
+  assert.ok(shaders.length >= 9, `found ${shaders.length} shaders`);
+  let reading = 0;
+  for (const s of shaders) {
+    if (!/\bsampler2D\b(?!Shadow)/.test(s.replace(/precision highp sampler2D;/g, ""))) continue;
+    reading++;
+    assert.match(s, /precision highp sampler2D;/, `a shader samples a texture at default precision: ${s.slice(0, 90).replace(/\s+/g, " ")}`);
+  }
+  assert.ok(reading >= 6, `${reading} shaders sample a texture`);
+  // The grade, the grain and the vignette are painted into the picture. As CSS layers with blend modes they were a
+  // grey veil in WebKit, which does not blend a layer over a canvas.
+  const css = readFileSync(new URL("../ui/styles.css", import.meta.url), "utf8"),
+    html = readFileSync(new URL("../ui/index.html", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /mix-blend-mode/, "no CSS blend modes over the canvas");
+  assert.doesNotMatch(html, /id="(grade|grain|vignette)"/, "no grade layers in the page");
+  assert.match(src, /softLight\(/, "the 3D view grades its own picture");
+  assert.match(readFileSync(new URL("../render/renderer.ts", import.meta.url), "utf8"), /globalCompositeOperation = "soft-light"/, "the 2D view grades its own picture");
 });

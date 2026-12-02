@@ -72,7 +72,8 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
   let Wp = 0,
     Hp = 0,
     dpr = 1,
-    quality = lite ? 0.75 : 1,
+    // a GPU that is only software starts at half resolution: at full size it takes seconds over a frame
+    quality = engine.software ? 0.5 : lite ? 0.75 : 1,
     slow = 0,
     fast = 0,
     lastT = 0,
@@ -109,6 +110,8 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     if (lastDraw && !lite) {
       const gap = now - lastDraw;
       if (gap > 26 && gap < 400) slow++;
+      // a frame that takes most of a second is not a pause; it is a machine that cannot hold this picture at all
+      else if (gap >= 400 && gap < 15000) slow += 12;
       else if (gap < 18) fast++;
       if (slow > 45) {
         slow = fast = 0;
@@ -710,6 +713,9 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
 
   const dispose = (): void => {
     glc.remove();
+    // hand the GPU memory back now rather than whenever the old context is collected: switching the picture used to keep
+    // two full sets of city textures alive, which on a software GPU stalled the page for tens of seconds
+    engine.gl.getExtension("WEBGL_lose_context")?.loseContext();
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalAlpha = 1;
   };
