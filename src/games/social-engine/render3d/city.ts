@@ -132,7 +132,10 @@ function tree(g: Geo, x: number, y: number, v: number): void {
   const spans: [number, number][] = [];
   for (const c of clumps) {
     const first = g.n;
-    g.orb(c.at[0], c.at[1], c.at[2], c.r, c.r * (0.92 + hash(v, c.i, 11) * 0.16), c.r * 0.78, tone(c.at[2], c.i), 16, 10);
+    // (the great clump at the heart of the crown is drawn most finely)
+    g.orb(c.at[0], c.at[1], c.at[2], c.r, c.r * (0.92 + hash(v, c.i, 11) * 0.16), c.r * 0.78, tone(c.at[2], c.i), c.r > 0.7 * k ? 20 : 16, c.r > 0.7 * k ? 12 : 10);
+    // no clump is a ball: each swells and dips its own way
+    g.lump(first, g.n, c.at[0], c.at[1], c.at[2], 0.085, hash(v, c.i, 13));
     spans.push([first, g.n]);
   }
   // where two clumps meet neither sees much sky: the creases between them are in shade, and it is
@@ -164,7 +167,7 @@ function tree(g: Geo, x: number, y: number, v: number): void {
       el = (hash(v, i, 32) - 0.25) * 1.5,
       R = (0.8 + hash(v, i, 33) * 0.22) * k,
       r = (0.11 + hash(v, i, 34) * 0.09) * k;
-    g.orb(cx + Math.cos(a) * Math.cos(el) * R * 1.05, y + Math.sin(a) * Math.cos(el) * R * 1.05, 2.42 * k + Math.sin(el) * R * 0.86, r, r, r * 0.9, tone(2.42 * k + Math.sin(el) * R * 0.86, i + 60), 9, 6);
+    g.orb(cx + Math.cos(a) * Math.cos(el) * R * 1.05, y + Math.sin(a) * Math.cos(el) * R * 1.05, 2.42 * k + Math.sin(el) * R * 0.86, r, r, r * 0.9, tone(2.42 * k + Math.sin(el) * R * 0.86, i + 60), 8, 5);
   }
   // one mass, lit from one side, darker in its depths
   g.volume(leaf0, cx, y, 2.35 * k, 1.12 * k, 1.0 * k, 0.5, 0.36);
@@ -193,13 +196,13 @@ function statue(g: Geo): void {
     dark = C("#a69f91"),
     bronze = C("#3f7a68");
   g.lathe(25, 18, [[0, 1.2], [0.14, 1.2], [0.16, 1.12], [0.17, 0.95], [0.3, 0.95], [0.32, 0.88]], dark, 28);
-  g.lathe(25, 18, [[0.32, 0.5], [0.4, 0.5], [0.44, 0.42], [0.5, 0.38], [1.25, 0.33], [1.3, 0.4], [1.36, 0.44], [1.4, 0.44], [1.42, 0.4]], stone, 20);
+  g.lathe(25, 18, [[0.32, 0.5], [0.4, 0.5], [0.44, 0.42], [0.5, 0.38], [1.25, 0.33], [1.3, 0.4], [1.36, 0.44], [1.4, 0.44], [1.42, 0.4]], stone, 40);
   // the basin is full: the square's fountain
   g.mat = MAT.water;
   const pool: V3 = [1, 1, 1];
-  for (let i = 0; i < 24; i++) {
-    const a0 = (i / 24) * Math.PI * 2,
-      a1 = ((i + 1) / 24) * Math.PI * 2;
+  for (let i = 0; i < 40; i++) {
+    const a0 = (i / 40) * Math.PI * 2,
+      a1 = ((i + 1) / 40) * Math.PI * 2;
     g.tri([25, 18, 0.415], [25 + Math.cos(a1) * 1.33, 18 + Math.sin(a1) * 1.33, 0.415], [25 + Math.cos(a0) * 1.33, 18 + Math.sin(a0) * 1.33, 0.415], pool);
   }
   g.mat = MAT.plain;
@@ -207,24 +210,47 @@ function statue(g: Geo): void {
     const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
     g.tube([25 + Math.cos(a) * 0.3, 18 + Math.sin(a) * 0.3, 0.9], [25 + Math.cos(a) * 0.4, 18 + Math.sin(a) * 0.4, 0.93], 0.03, 0.022, bronze, 6);
   }
-  // a cormorant drying its wings
-  g.orb(25, 18, 1.78, 0.17, 0.17, 0.3, bronze, 12, 8);
-  g.tube([25, 18, 1.98], [25.08, 18.08, 2.38], 0.07, 0.045, bronze, 8);
-  g.orb(25.11, 18.11, 2.43, 0.075, 0.075, 0.065, bronze, 8, 6);
+  // a cormorant drying its wings, in bronze gone green
+  g.mat = MAT.gloss;
+  g.glow = 0.12;
+  g.orb(25, 18, 1.78, 0.17, 0.17, 0.3, bronze, 16, 10);
+  g.tube([25, 18, 1.98], [25.08, 18.08, 2.38], 0.07, 0.045, bronze, 10);
+  g.orb(25.11, 18.11, 2.43, 0.075, 0.075, 0.065, bronze, 10, 7);
   g.tube([25.14, 18.14, 2.43], [25.28, 18.28, 2.4], 0.028, 0.008, bronze, 6);
+  const deep: V3 = [bronze[0] * 0.8, bronze[1] * 0.8, bronze[2] * 0.8];
   for (const s of [-1, 1]) {
     const sh: V3 = [25 + s * 0.1, 18 - s * 0.1, 2.0],
       el: V3 = [25 + s * 0.45, 18 - s * 0.45, 2.22],
-      tip: V3 = [25 + s * 0.8, 18 - s * 0.8, 2.02];
-    g.tube(sh, el, 0.05, 0.035, bronze, 6);
-    g.tube(el, tip, 0.035, 0.012, bronze, 6);
-    for (let i = 0; i < 6; i++) {
-      const u = i / 5,
-        a: V3 = u < 0.5 ? [sh[0] + (el[0] - sh[0]) * u * 2, sh[1] + (el[1] - sh[1]) * u * 2, sh[2] + (el[2] - sh[2]) * u * 2] : [el[0] + (tip[0] - el[0]) * (u * 2 - 1), el[1] + (tip[1] - el[1]) * (u * 2 - 1), el[2] + (tip[2] - el[2]) * (u * 2 - 1)];
-      g.tube(a, [a[0] - 0.02, a[1] - 0.02, a[2] - 0.42 + u * 0.14], 0.03, 0.006, bronze, 5);
+      tip: V3 = [25 + s * 0.8, 18 - s * 0.8, 2.02],
+      // a point u of the way along the arm of the wing, shoulder to elbow to tip
+      arm = (u: number): V3 => (u < 0.5 ? [sh[0] + (el[0] - sh[0]) * u * 2, sh[1] + (el[1] - sh[1]) * u * 2, sh[2] + (el[2] - sh[2]) * u * 2] : [el[0] + (tip[0] - el[0]) * (u * 2 - 1), el[1] + (tip[1] - el[1]) * (u * 2 - 1), el[2] + (tip[2] - el[2]) * (u * 2 - 1)]);
+    g.tube(sh, el, 0.05, 0.035, bronze, 8);
+    g.tube(el, tip, 0.035, 0.012, bronze, 8);
+    // the flight feathers hang from the arm, each a blade lapping the next, longest at the elbow
+    const N = 11;
+    for (let i = 0; i < N; i++) {
+      const u0 = i / N,
+        u1 = (i + 1.25) / N,
+        um = (u0 + u1) / 2,
+        len = 0.26 + 0.2 * Math.sin(Math.PI * Math.min(1, um * 1.15)) - um * 0.06,
+        A = arm(u0),
+        B = arm(Math.min(1, u1)),
+        // (each blade stands a hair off the last, so they lap and do not fight for the same place)
+        off = (i % 2 ? 0.006 : -0.006) + 0.012,
+        drop = (p: V3, k: number): V3 => [p[0] - 0.02 * k + off, p[1] - 0.02 * k + off, p[2] - len * k],
+        M: V3 = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2],
+        a1 = drop(A, 0.72),
+        b1 = drop(B, 0.72),
+        t = drop(M, 1),
+        col = i % 2 ? bronze : deep;
+      g.quad(A, B, b1, a1, col);
+      g.tri(a1, b1, t, col);
     }
   }
-  g.tube([25 - 0.06, 18 - 0.06, 1.55], [25 - 0.2, 18 - 0.2, 1.42], 0.05, 0.015, bronze, 6);
+  // the tail, a wedge of feathers behind
+  g.tube([25 - 0.06, 18 - 0.06, 1.55], [25 - 0.2, 18 - 0.2, 1.42], 0.05, 0.015, bronze, 8);
+  g.glow = 0;
+  g.mat = MAT.plain;
 }
 
 function decor(g: Geo, lamps: number[]): void {

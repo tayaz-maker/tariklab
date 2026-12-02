@@ -202,20 +202,35 @@ void main(){
     // snow lies on the roofs, thinner towards the eaves where it slides
     alb = mix(alb, vec3(0.93,0.95,0.98), uSeason.w*uSnowK*smoothstep(0.15, 0.6, n.y)*(0.72 + 0.28*vnoise(vPos.xz*1.3)));
   } else if (vMat > 1.5 && vMat < 2.5) {
-    // the strait: two crossing swells bend the surface, the sun glints on it, the sky tints it
+    // the strait: a long swell, a cross chop on it, and the wind's fine ripple over both
     vec2 q = vPos.xz;
-    float w1 = sin(q.x*1.7 + q.y*0.9 + uTime*0.9), w2 = sin(q.x*-0.8 + q.y*2.3 + uTime*1.3), w3 = sin(q.x*5.1 - q.y*4.3 + uTime*2.1), w4 = sin(q.x*11.0 + q.y*7.0 - uTime*2.7);
-    n = normalize(vec3(0.10*w1 - 0.07*w2 + 0.04*w3 + 0.02*w4, 1.0, 0.08*w1 + 0.09*w2 - 0.04*w3 + 0.02*w4));
+    float waa = fwidth(q.x) + fwidth(q.y), still = clamp(vCol.g, 0.0, 1.0);
+    float w1 = sin(q.x*1.7 + q.y*0.9 + uTime*0.9), w2 = sin(q.x*-0.8 + q.y*2.3 + uTime*1.3), w3 = sin(q.x*5.1 - q.y*4.3 + uTime*2.1);
+    // (the ripple is the slope of drifting noise, three sizes of it; the finest is let go when it would be smaller than a pixel)
+    vec2 c1 = q*2.6 + vec2(uTime*0.33, uTime*0.21), c2 = mat2(0.8, -0.6, 0.6, 0.8)*q*6.3 + vec2(-uTime*0.47, uTime*0.36), c3 = mat2(0.6, 0.8, -0.8, 0.6)*q*15.0 + vec2(uTime*0.7, -uTime*0.55);
+    float n1 = vnoise(c1), n2 = vnoise(c2), n3 = vnoise(c3);
+    // (the three are turned against one another, so no grid shows through; each slope is turned back)
+    vec2 chop = vec2(vnoise(c1 + vec2(0.12, 0.0)) - n1, vnoise(c1 + vec2(0.0, 0.12)) - n1)*1.5
+              + vec2(vnoise(c2 + vec2(0.12, 0.0)) - n2, vnoise(c2 + vec2(0.0, 0.12)) - n2)*mat2(0.8, -0.6, 0.6, 0.8)*1.1*smoothstep(0.45, 0.12, waa*6.3)
+              + vec2(vnoise(c3 + vec2(0.12, 0.0)) - n3, vnoise(c3 + vec2(0.0, 0.12)) - n3)*mat2(0.6, 0.8, -0.8, 0.6)*0.7*smoothstep(0.45, 0.12, waa*15.0);
+    chop *= mix(1.0, 0.3, still)*(1.0 + 0.8*uWet);
+    n = normalize(vec3(0.085*w1 - 0.06*w2 + 0.03*w3 + chop.x, 1.0, 0.07*w1 + 0.075*w2 - 0.03*w3 + chop.y));
     float depth = clamp(vCol.r, 0.0, 1.0), shore = (1.0 - depth)*7.0;
-    alb = mix(vec3(0.035,0.17,0.25), vec3(0.10,0.42,0.45), depth*depth) * (0.93 + 0.07*w3);
+    // deep water is dark and blue; over the shallows by the wall the bottom lends it green
+    alb = mix(vec3(0.022,0.115,0.2), vec3(0.085,0.37,0.4), depth*depth);
+    // the sunward face of each ripple lets light through its back: a paler, greener crest
+    float crest = clamp(dot(normalize(vec3(chop.x, 0.0, chop.y) + 1e-4), normalize(vec3(uSunDir.x, 0.0, uSunDir.z) + 1e-4))*length(chop)*5.0, 0.0, 1.0);
+    alb += vec3(0.02,0.11,0.1)*crest*(1.0 - uNight);
     vec3 h = normalize(uSunDir - uCamDir);
-    spec = (pow(max(dot(n,h),0.0), 120.0)*2.2 + pow(max(dot(n,h),0.0), 14.0)*0.14)*(1.0 + 5.0*uNight);
+    float nh = max(dot(n, h), 0.0);
+    // the sun's road on the water: a hard glint off each ripple that faces it, and a wide soft glow under them
+    spec = (pow(nh, 260.0)*5.0 + pow(nh, 48.0)*0.55 + pow(nh, 9.0)*0.09)*(1.0 + 5.0*uNight);
     // the sky seen in the water, more of it at grazing angles
     float fres = pow(1.0 - max(dot(n, -uCamDir), 0.0), 3.0);
-    float rk = clamp(0.2 + fres*1.6, 0.0, 0.62);
+    float rk = clamp(0.2 + fres*1.7, 0.0, 0.66);
     if (uReflK > 0.5 && vCol.g < 0.5) {
-      // the quay, the boats and the lamps stand upside down in the water, broken by the swell
-      vec2 suv = gl_FragCoord.xy/uScreen - uReflShift + n.xz*vec2(0.035, 0.06) + vec2(0.0, 0.004*w4);
+      // the quay, the boats and the lamps stand upside down in the water, broken by the ripple
+      vec2 suv = gl_FragCoord.xy/uScreen - uReflShift + n.xz*vec2(0.03, 0.055);
       vec4 rs = texture(uRefl, suv)*0.6 + texture(uRefl, suv + vec2(0.0, 0.006))*0.2 + texture(uRefl, suv - vec2(0.0, 0.006))*0.2;
       // where nothing stands in the mirror there is sky, and the same clouds whose shadows cross the square
       vec2 kp = (q + n.xz*6.0)*0.07 + vec2(uTime*0.012, uTime*0.005);
@@ -224,11 +239,18 @@ void main(){
       vec3 rc = mix(skyc, rs.rgb, clamp(rs.a, 0.0, 1.0));
       alb *= 1.0 - rk; em += rc*rk*0.85;
     } else alb = mix(alb, uSky*1.25, rk);
-    // foam breathing against the wall
-    float fo = smoothstep(0.55, 0.0, shore + 0.12*w2 + 0.06*w4 - 0.1) * (0.6 + 0.4*hash(floor(q*14.0) + floor(uTime*1.5)));
+    // foam against the wall: a band that comes and goes with the swell, torn into lace by the ripple
+    float lace = vnoise(q*7.0 + vec2(uTime*0.25, -uTime*0.18))*0.6 + vnoise(q*17.0 - vec2(uTime*0.4, uTime*0.3))*0.4;
+    float reach = 0.42 + 0.14*w2 + 0.05*w3;
+    float fo = smoothstep(reach, reach - 0.3, shore)*smoothstep(0.28 + 0.5*clamp(shore/max(reach, 0.05), 0.0, 1.0), 0.62 + 0.3*clamp(shore/max(reach, 0.05), 0.0, 1.0), lace + 0.25);
+    // (a thin bright line where the water actually meets the stone)
+    fo = max(fo, smoothstep(0.07, 0.02, shore)*0.85);
     // a basin (marked in green) is still water: no surf, a paler bottom showing through
-    alb = mix(alb, vec3(0.86,0.93,0.92), fo*0.75*(1.0 - vCol.g));
-    alb = mix(alb, vec3(0.30,0.62,0.66), vCol.g*0.55);
+    alb = mix(alb, vec3(0.88,0.94,0.93), fo*0.8*(1.0 - still));
+    spec *= 1.0 - fo*(1.0 - still);
+    alb = mix(alb, vec3(0.30,0.62,0.66), still*0.55);
+    // (even a basin is never glass: the falling water keeps its face moving, and the light shows it)
+    alb *= 1.0 + still*((n2 - 0.5)*0.2*smoothstep(0.45, 0.12, waa*6.3) + (n3 - 0.5)*0.22*smoothstep(0.45, 0.12, waa*15.0));
   } else if (vMat > 2.5 && vMat < 3.5) {
     em = alb*vUv.x*(vUv.y > 0.5 ? 1.0 : uNight);
   } else if (vMat > 10.5) {

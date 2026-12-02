@@ -139,18 +139,53 @@ export class Geo {
       }
     }
   }
+  /**
+   * Corners `from`..`to` are pushed in and out along their line from (x, y, h), by a slow wave over
+   * the direction they lie in: a ball becomes a lump, no two alike. Corners that shared a place
+   * still share it, since the push depends on the direction alone.
+   */
+  lump(from: number, to: number, x: number, y: number, h: number, amount: number, seed: number): void {
+    const c = this.w([x, y, h]),
+      d = this.data,
+      p = seed * 6.283;
+    for (let i = from; i < to; i++) {
+      const o = i * STRIDE,
+        vx = d[o] - c[0],
+        vy = d[o + 1] - c[1],
+        vz = d[o + 2] - c[2],
+        vl = Math.hypot(vx, vy, vz);
+      if (vl < 1e-6) continue;
+      const ux = vx / vl,
+        uy = vy / vl,
+        uz = vz / vl,
+        f = 1 + amount * (Math.sin(ux * 4.3 + p) * Math.sin(uz * 3.7 + p * 1.7) + 0.7 * Math.sin(uy * 5.1 + p * 2.3) * Math.sin((ux + uz) * 3.1 + p * 0.6) + 0.45 * Math.sin(ux * 8.9 - uz * 7.3 + uy * 6.1 + p * 3.1));
+      d[o] = c[0] + vx * f;
+      d[o + 1] = c[1] + vy * f;
+      d[o + 2] = c[2] + vz * f;
+    }
+  }
   /** A triangle through three game-space points (x, y, h). */
   tri(a: V3, b: V3, c: V3, col: V3, ua = this.glow, va = this.on, ub = this.glow, vb = this.on, uc = this.glow, vc = this.on): void {
     this.grow(3);
-    const A = this.w(a),
-      B = this.w(b),
-      C = this.w(c);
-    const e1x = B[0] - A[0],
-      e1y = B[1] - A[1],
-      e1z = B[2] - A[2],
-      e2x = C[0] - A[0],
-      e2y = C[1] - A[1],
-      e2z = C[2] - A[2];
+    // (written out in plain numbers: no little arrays are made on the way)
+    const sc = this.sc,
+      cs = this.cs,
+      sn = this.sn,
+      Ax = this.tx + (a[0] * cs - a[1] * sn) * sc,
+      Ay = this.th + a[2] * sc,
+      Az = this.ty + (a[0] * sn + a[1] * cs) * sc,
+      Bx = this.tx + (b[0] * cs - b[1] * sn) * sc,
+      By = this.th + b[2] * sc,
+      Bz = this.ty + (b[0] * sn + b[1] * cs) * sc,
+      Cx = this.tx + (c[0] * cs - c[1] * sn) * sc,
+      Cy = this.th + c[2] * sc,
+      Cz = this.ty + (c[0] * sn + c[1] * cs) * sc,
+      e1x = Bx - Ax,
+      e1y = By - Ay,
+      e1z = Bz - Az,
+      e2x = Cx - Ax,
+      e2y = Cy - Ay,
+      e2z = Cz - Az;
     let nx = e1y * e2z - e1z * e2y,
       ny = e1z * e2x - e1x * e2z,
       nz = e1x * e2y - e1y * e2x;
@@ -158,9 +193,51 @@ export class Geo {
     nx /= l;
     ny /= l;
     nz /= l;
-    this.put(A, nx, ny, nz, col, ua, va);
-    this.put(B, nx, ny, nz, col, ub, vb);
-    this.put(C, nx, ny, nz, col, uc, vc);
+    const d = this.data,
+      m = this.mat,
+      r = col[0],
+      g = col[1],
+      bl = col[2];
+    let o = this.n * STRIDE;
+    d[o] = Ax;
+    d[o + 1] = Ay;
+    d[o + 2] = Az;
+    d[o + 3] = nx;
+    d[o + 4] = ny;
+    d[o + 5] = nz;
+    d[o + 6] = r;
+    d[o + 7] = g;
+    d[o + 8] = bl;
+    d[o + 9] = ua;
+    d[o + 10] = va;
+    d[o + 11] = m;
+    o += STRIDE;
+    d[o] = Bx;
+    d[o + 1] = By;
+    d[o + 2] = Bz;
+    d[o + 3] = nx;
+    d[o + 4] = ny;
+    d[o + 5] = nz;
+    d[o + 6] = r;
+    d[o + 7] = g;
+    d[o + 8] = bl;
+    d[o + 9] = ub;
+    d[o + 10] = vb;
+    d[o + 11] = m;
+    o += STRIDE;
+    d[o] = Cx;
+    d[o + 1] = Cy;
+    d[o + 2] = Cz;
+    d[o + 3] = nx;
+    d[o + 4] = ny;
+    d[o + 5] = nz;
+    d[o + 6] = r;
+    d[o + 7] = g;
+    d[o + 8] = bl;
+    d[o + 9] = uc;
+    d[o + 10] = vc;
+    d[o + 11] = m;
+    this.n += 3;
   }
   quad(a: V3, b: V3, c: V3, d: V3, col: V3, uv?: [number, number, number, number]): void {
     if (uv) {
@@ -291,35 +368,120 @@ export class Geo {
       NA = this.wn(na),
       NB = this.wn(nb),
       NC = this.wn(nc);
+    // (plain numbers, no little arrays: this runs a hundred thousand times a frame for the people in the street)
+    let l = Math.hypot(NA[0], NA[1], NA[2]) || 1;
+    const ax = NA[0] / l,
+      ay = NA[1] / l,
+      az = NA[2] / l;
+    l = Math.hypot(NB[0], NB[1], NB[2]) || 1;
+    const bx = NB[0] / l,
+      by = NB[1] / l,
+      bz = NB[2] / l;
+    l = Math.hypot(NC[0], NC[1], NC[2]) || 1;
+    const cx = NC[0] / l,
+      cy = NC[1] / l,
+      cz = NC[2] / l;
     const e1x = B[0] - A[0],
       e1y = B[1] - A[1],
       e1z = B[2] - A[2],
       e2x = C[0] - A[0],
       e2y = C[1] - A[1],
       e2z = C[2] - A[2],
-      gx = e1y * e2z - e1z * e2y,
-      gy = e1z * e2x - e1x * e2z,
-      gz = e1x * e2y - e1y * e2x;
-    const unit = (n: V3): V3 => {
-      const l = Math.hypot(n[0], n[1], n[2]) || 1;
-      return [n[0] / l, n[1] / l, n[2] / l];
-    };
-    const ua = unit(NA),
-      ub = unit(NB),
-      uc = unit(NC),
-      against = gx * (ua[0] + ub[0] + uc[0]) + gy * (ua[1] + ub[1] + uc[1]) + gz * (ua[2] + ub[2] + uc[2]) < 0;
-    this.put(A, ua[0], ua[1], ua[2], col, this.glow, this.on);
+      against = (e1y * e2z - e1z * e2y) * (ax + bx + cx) + (e1z * e2x - e1x * e2z) * (ay + by + cy) + (e1x * e2y - e1y * e2x) * (az + bz + cz) < 0;
+    this.put(A, ax, ay, az, col, this.glow, this.on);
     if (against) {
-      this.put(C, uc[0], uc[1], uc[2], col, this.glow, this.on);
-      this.put(B, ub[0], ub[1], ub[2], col, this.glow, this.on);
+      this.put(C, cx, cy, cz, col, this.glow, this.on);
+      this.put(B, bx, by, bz, col, this.glow, this.on);
     } else {
-      this.put(B, ub[0], ub[1], ub[2], col, this.glow, this.on);
-      this.put(C, uc[0], uc[1], uc[2], col, this.glow, this.on);
+      this.put(B, bx, by, bz, col, this.glow, this.on);
+      this.put(C, cx, cy, cz, col, this.glow, this.on);
     }
   }
   private quadN(a: V3, b: V3, c: V3, d: V3, na: V3, nb: V3, nc: V3, nd: V3, col: V3): void {
     this.triN(a, b, c, na, nb, nc, col);
     this.triN(a, c, d, na, nc, nd, col);
+  }
+
+  // ---- a scratch grid for round shapes ---------------------------------------------------------
+  // A round shape is laid out as a grid of corners, each worked out once (its place and its normal,
+  // already in world space), and then stitched into triangles. The people in the street are a
+  // hundred thousand triangles a frame: nothing here makes a little array or takes a sine twice.
+  private grid = new Float64Array(6 * 512);
+  private ring = new Float64Array(2 * 66);
+  /** Room for `count` corners; returns the grid. */
+  private corners(count: number): Float64Array {
+    if (this.grid.length < count * 6) this.grid = new Float64Array(count * 12);
+    return this.grid;
+  }
+  /** The cosine and sine of each step round a circle of `sides`, the first repeated at the end. */
+  private circle(sides: number): Float64Array {
+    if (this.ring.length < (sides + 1) * 2) this.ring = new Float64Array((sides + 1) * 4);
+    const r = this.ring;
+    for (let i = 0; i <= sides; i++) {
+      const a = (i / sides) * Math.PI * 2;
+      r[i * 2] = Math.cos(a);
+      r[i * 2 + 1] = Math.sin(a);
+    }
+    return r;
+  }
+  /** Corner `k` of the grid: a game-space place (x, y, h) and a normal (need not be unit length). */
+  private corner(k: number, x: number, y: number, h: number, nx: number, ny: number, nh: number): void {
+    const g = this.grid,
+      o = k * 6,
+      X = x * this.sc,
+      Y = y * this.sc,
+      wx = nx * this.cs - ny * this.sn,
+      wz = nx * this.sn + ny * this.cs,
+      l = Math.hypot(wx, nh, wz) || 1;
+    g[o] = this.tx + X * this.cs - Y * this.sn;
+    g[o + 1] = this.th + h * this.sc;
+    g[o + 2] = this.ty + X * this.sn + Y * this.cs;
+    g[o + 3] = wx / l;
+    g[o + 4] = nh / l;
+    g[o + 5] = wz / l;
+  }
+  /** A triangle between three corners of the grid, wound the way their normals point (see `triN`). */
+  private stitch(a: number, b: number, c: number, col: V3): void {
+    const g = this.grid;
+    a *= 6;
+    b *= 6;
+    c *= 6;
+    const e1x = g[b] - g[a],
+      e1y = g[b + 1] - g[a + 1],
+      e1z = g[b + 2] - g[a + 2],
+      e2x = g[c] - g[a],
+      e2y = g[c + 1] - g[a + 1],
+      e2z = g[c + 2] - g[a + 2];
+    if ((e1y * e2z - e1z * e2y) * (g[a + 3] + g[b + 3] + g[c + 3]) + (e1z * e2x - e1x * e2z) * (g[a + 4] + g[b + 4] + g[c + 4]) + (e1x * e2y - e1y * e2x) * (g[a + 5] + g[b + 5] + g[c + 5]) < 0) {
+      const t = b;
+      b = c;
+      c = t;
+    }
+    const d = this.data,
+      m = this.mat,
+      u = this.glow,
+      v = this.on,
+      r = col[0],
+      gr = col[1],
+      bl = col[2];
+    let o = this.n * STRIDE;
+    for (let q = 0; q < 3; q++) {
+      const s = q === 0 ? a : q === 1 ? b : c;
+      d[o] = g[s];
+      d[o + 1] = g[s + 1];
+      d[o + 2] = g[s + 2];
+      d[o + 3] = g[s + 3];
+      d[o + 4] = g[s + 4];
+      d[o + 5] = g[s + 5];
+      d[o + 6] = r;
+      d[o + 7] = gr;
+      d[o + 8] = bl;
+      d[o + 9] = u;
+      d[o + 10] = v;
+      d[o + 11] = m;
+      o += STRIDE;
+    }
+    this.n += 3;
   }
   /**
    * A barrel vault over the rectangle x0..x1 by y0..y1: level along x, arched across y, standing
@@ -340,22 +502,25 @@ export class Geo {
   }
   /** A smooth ellipsoid with its own radius along each axis. */
   orb(x: number, y: number, h: number, rx: number, ry: number, rh: number, col: V3, sides = 12, rings = 8): void {
-    const at = (i: number, j: number): [V3, V3] => {
+    const W = sides + 1,
+      c = this.circle(sides);
+    this.corners(W * (rings + 1));
+    for (let j = 0; j <= rings; j++) {
       const p = (j / rings) * Math.PI - Math.PI / 2,
-        a = (i / sides) * Math.PI * 2,
-        cx = Math.cos(a) * Math.cos(p),
-        cy = Math.sin(a) * Math.cos(p),
+        cp = Math.cos(p),
         ch = Math.sin(p);
-      return [[x + cx * rx, y + cy * ry, h + ch * rh], [cx / rx, cy / ry, ch / rh]];
-    };
+      for (let i = 0; i <= sides; i++) {
+        const cx = c[i * 2] * cp,
+          cy = c[i * 2 + 1] * cp;
+        this.corner(j * W + i, x + cx * rx, y + cy * ry, h + ch * rh, cx / rx, cy / ry, ch / rh);
+      }
+    }
+    this.grow(sides * (rings - 1) * 6);
     for (let j = 0; j < rings; j++)
       for (let i = 0; i < sides; i++) {
-        const [p0, n0] = at(i, j),
-          [p1, n1] = at(i + 1, j),
-          [p2, n2] = at(i + 1, j + 1),
-          [p3, n3] = at(i, j + 1);
-        if (j > 0) this.triN(p0, p1, p2, n0, n1, n2, col);
-        if (j < rings - 1) this.triN(p0, p2, p3, n0, n2, n3, col);
+        const k = j * W + i;
+        if (j > 0) this.stitch(k, k + 1, k + W + 1, col);
+        if (j < rings - 1) this.stitch(k, k + W + 1, k + W, col);
       }
   }
   /** A smooth round bar from one point to another, closed with a dome at each end. */
@@ -364,51 +529,72 @@ export class Geo {
       dy = b[1] - a[1],
       dh = b[2] - a[2],
       l = Math.hypot(dx, dy, dh) || 1e-6,
-      ax: V3 = [dx / l, dy / l, dh / l];
-    let u: V3 = Math.abs(ax[2]) > 0.95 ? [1, 0, 0] : [ax[1], -ax[0], 0];
-    const ul = Math.hypot(u[0], u[1], u[2]);
-    u = [u[0] / ul, u[1] / ul, u[2] / ul];
-    const v: V3 = [ax[1] * u[2] - ax[2] * u[1], ax[2] * u[0] - ax[0] * u[2], ax[0] * u[1] - ax[1] * u[0]];
-    const dir = (i: number): V3 => {
-      const t = (i / sides) * Math.PI * 2,
-        c = Math.cos(t),
-        s = Math.sin(t);
-      return [u[0] * c + v[0] * s, u[1] * c + v[1] * s, u[2] * c + v[2] * s];
-    };
-    const ringAt = (p: V3, r: number, i: number, push: number, k: number): [V3, V3] => {
-      const d = dir(i);
-      return [[p[0] + d[0] * r * k + ax[0] * push, p[1] + d[1] * r * k + ax[1] * push, p[2] + d[2] * r * k + ax[2] * push], [d[0] * k + ax[0] * (push > 0 ? 1 : push < 0 ? -1 : 0) * Math.sqrt(Math.max(0, 1 - k * k)), d[1] * k + ax[1] * (push > 0 ? 1 : push < 0 ? -1 : 0) * Math.sqrt(Math.max(0, 1 - k * k)), d[2] * k + ax[2] * (push > 0 ? 1 : push < 0 ? -1 : 0) * Math.sqrt(Math.max(0, 1 - k * k))]];
-    };
-    // rings along the bar: dome, body, dome
-    const rows: [V3, number, number, number][] = domes
-      ? [[a, ra, -ra, 0.02], [a, ra, -ra * 0.7, 0.7], [a, ra, 0, 1], [b, rb, 0, 1], [b, rb, rb * 0.7, 0.7], [b, rb, rb, 0.02]]
-      : [[a, ra, 0, 1], [b, rb, 0, 1]];
-    for (let j = 0; j < rows.length - 1; j++)
+      ax = dx / l,
+      ay = dy / l,
+      ah = dh / l;
+    // two directions square to the bar and to each other
+    let ux = Math.abs(ah) > 0.95 ? 1 : ay,
+      uy = Math.abs(ah) > 0.95 ? 0 : -ax;
+    const uh = 0,
+      ul = Math.hypot(ux, uy);
+    ux /= ul;
+    uy /= ul;
+    const vx = ay * uh - ah * uy,
+      vy = ah * ux - ax * uh,
+      vh = ax * uy - ay * ux,
+      W = sides + 1,
+      c = this.circle(sides),
+      rows = domes ? 6 : 2;
+    this.corners(W * rows);
+    for (let j = 0; j < rows; j++) {
+      // rings along the bar: dome, body, dome
+      const atB = domes ? j > 2 : j > 0,
+        r = atB ? rb : ra,
+        push = domes ? [-ra, -ra * 0.7, 0, 0, rb * 0.7, rb][j] : 0,
+        k = domes ? [0.02, 0.7, 1, 1, 0.7, 0.02][j] : 1,
+        lean = (push > 0 ? 1 : push < 0 ? -1 : 0) * Math.sqrt(Math.max(0, 1 - k * k)),
+        px = (atB ? b[0] : a[0]) + ax * push,
+        py = (atB ? b[1] : a[1]) + ay * push,
+        ph = (atB ? b[2] : a[2]) + ah * push;
+      for (let i = 0; i <= sides; i++) {
+        const ct = c[i * 2],
+          st = c[i * 2 + 1],
+          ddx = ux * ct + vx * st,
+          ddy = uy * ct + vy * st,
+          ddh = uh * ct + vh * st;
+        this.corner(j * W + i, px + ddx * r * k, py + ddy * r * k, ph + ddh * r * k, ddx * k + ax * lean, ddy * k + ay * lean, ddh * k + ah * lean);
+      }
+    }
+    this.grow(sides * (rows - 1) * 6);
+    for (let j = 0; j < rows - 1; j++)
       for (let i = 0; i < sides; i++) {
-        const [p0, n0] = ringAt(rows[j][0], rows[j][1], i, rows[j][2], rows[j][3]),
-          [p1, n1] = ringAt(rows[j][0], rows[j][1], i + 1, rows[j][2], rows[j][3]),
-          [p2, n2] = ringAt(rows[j + 1][0], rows[j + 1][1], i + 1, rows[j + 1][2], rows[j + 1][3]),
-          [p3, n3] = ringAt(rows[j + 1][0], rows[j + 1][1], i, rows[j + 1][2], rows[j + 1][3]);
-        this.quadN(p0, p1, p2, p3, n0, n1, n2, n3, col);
+        const q = j * W + i;
+        this.stitch(q, q + 1, q + W + 1, col);
+        this.stitch(q, q + W + 1, q + W, col);
       }
   }
   /** A smooth shape turned on a lathe: `profile` is a list of [height, radius] from bottom to top. */
   lathe(x: number, y: number, profile: [number, number][], col: V3, sides = 12, sy = 1): void {
+    const W = sides + 1,
+      c = this.circle(sides);
+    this.corners(W * 2);
     for (let j = 0; j < profile.length - 1; j++) {
-      const [h0, r0] = profile[j],
-        [h1, r1] = profile[j + 1],
+      const h0 = profile[j][0],
+        r0 = profile[j][1],
+        h1 = profile[j + 1][0],
+        r1 = profile[j + 1][1],
         // the surface leans up where it narrows with height, whichever way the profile is listed
         slope = ((r0 - r1) / (Math.abs(h1 - h0) + 1e-5)) * (h1 < h0 ? -1 : 1);
+      for (let i = 0; i <= sides; i++) {
+        const ct = c[i * 2],
+          st = c[i * 2 + 1];
+        this.corner(i, x + ct * r0, y + st * r0 * sy, h0, ct, st, slope);
+        this.corner(W + i, x + ct * r1, y + st * r1 * sy, h1, ct, st, slope);
+      }
+      this.grow(sides * 6);
       for (let i = 0; i < sides; i++) {
-        const a0 = (i / sides) * Math.PI * 2,
-          a1 = ((i + 1) / sides) * Math.PI * 2,
-          c0 = Math.cos(a0),
-          s0 = Math.sin(a0),
-          c1 = Math.cos(a1),
-          s1 = Math.sin(a1);
-        const n0: V3 = [c0, s0, slope],
-          n1: V3 = [c1, s1, slope];
-        this.quadN([x + c0 * r0, y + s0 * r0 * sy, h0], [x + c1 * r0, y + s1 * r0 * sy, h0], [x + c1 * r1, y + s1 * r1 * sy, h1], [x + c0 * r1, y + s0 * r1 * sy, h1], n0, n1, n1, n0, col);
+        this.stitch(i, i + 1, W + i + 1, col);
+        this.stitch(i, W + i + 1, W + i, col);
       }
     }
     const [ht, rt] = profile[profile.length - 1];
