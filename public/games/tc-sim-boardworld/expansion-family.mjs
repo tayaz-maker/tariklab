@@ -374,6 +374,19 @@ export function tickFamily(s, api) {
   tickBackground(s, api, day);
 }
 
+/** Ömür dolmadan biten bir hayat (ör. aşırı doz): ömür sonuyla aynı aile akışı. */
+export function familyPlayerDeath(s, api, detail) {
+  const family = s.expansion?.family;
+  const person = family && select(family, s.expansion.playerId);
+  if (!person || !alive(person)) return false;
+  const day = dayOf(s);
+  api.settleCareer(s);
+  severUnion(s, activeUnion(family, person.id), api, "widowed");
+  person.died = day;
+  event(s, api, "family-loss", person.id, `${person.name} hayatını kaybetti. ${String(detail || "").slice(0, 100)}`.trim());
+  return true;
+}
+
 function finishSuccession(s, id, api) {
   const family = s.expansion.family;
   const predecessor = select(family, s.expansion.playerId);

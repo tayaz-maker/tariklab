@@ -7,6 +7,8 @@ import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { ridesFree } from "../sim/npc.ts";
+import { findTarget } from "../sim/player.ts";
+import { SERVICES } from "../world/map.ts";
 import { TRAM_FARE, TRAM_FINE, TRAM_LAP, TRAM_PASS, TRAM_STOPS, hasPass, nextRide, rideX, tramCar, tramMinutes, tramWait } from "../sim/tram.ts";
 
 const setClock = (w: World, day: number, tod: number): void => {
@@ -166,4 +168,19 @@ test("riding without a ticket: most get away with it, some meet the inspector, p
   setClock(w, 6, hm(2));
   [w.player.x, w.player.y] = tramWait(2);
   assert.match(serviceAct(w, "tramvay", "kacak0", 0), /çalışmıyor/);
+});
+
+test("at a tram stop the stop's prompt wins over a neighbour walking past", () => {
+  const w = createWorld(43);
+  const stop = SERVICES.find((s) => s.id === "tramvay")!;
+  w.player.x = stop.x;
+  w.player.y = stop.y;
+  const n = w.npcs.find((q) => !q.hidden)!;
+  n.x = stop.x + 0.25;
+  n.y = stop.y + 0.15;
+  n.path = [1, 2, 3];
+  n.pi = 0;
+  assert.equal(findTarget(w)?.id, "tramvay", "standing on the stop");
+  w.player.x = stop.x + 1.0;
+  assert.equal(findTarget(w)?.kind, "npc", "a step away, the passer-by can still be hailed");
 });

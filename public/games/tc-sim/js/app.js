@@ -95,6 +95,7 @@ import {
 } from "./education.js?v=10";
 import { PRESENT_DAY_ERA_ID, getEraById } from "./eras.js?v=10";
 import { NAVIGATION_ITEMS, getNavigationTarget, screenTitle, screenFromLocation } from "./navigation.js?v=10";
+import { daramcikAct, localize as localizeDaramcik, processDaramcikWeek, renderDaramcikShelf } from "./daramcik-tc.js?v=10";
 import {
   RELATIONSHIP_STAGES,
   SOCIAL_ROLE_LABELS,
@@ -1193,11 +1194,15 @@ function renderMarket() {
   const shelves = [...MARKET_SHELVES, ...(hasOther ? [{ id: "diger", label: "Diğer" }] : [])].filter((shelf) =>
     Object.keys(groups).some((cat) => marketShelfId(cat) === shelf.id),
   );
-  const open = shelves.some((shelf) => shelf.id === marketShelf) ? marketShelf : shelves[0].id;
-  const visible = Object.entries(groups).filter(([cat]) => marketShelfId(cat) === open);
+  const daramcikOpen = marketShelf === "daramcik";
+  const open = daramcikOpen ? "daramcik" : shelves.some((shelf) => shelf.id === marketShelf) ? marketShelf : shelves[0].id;
+  const visible = daramcikOpen ? [] : Object.entries(groups).filter(([cat]) => marketShelfId(cat) === open);
+  const lang = window.tlabI18n?.getLang?.() || "tr";
+  const daramcikLabel = { tr: "Mahalle & Gece", en: "Neighbourhood & Night", pl: "Dzielnica i noc" }[lang] || "Mahalle & Gece";
   return `<div class="workspace-head"><div><p class="eyebrow">Çarşı</p><h1>Ne alacaksın?</h1></div>${renderWeekControl()}</div>
     <p class="context-note">${escapeText(periodContext(state).label)}. Temel yaşam gideri aylık bütçede; buradaki alışverişler ek tüketimdir. ${escapeText(bankText(document.documentElement?.lang || 'tr', 'Konut Ev ekranında; araç ve kalıcı eşya Araç ve Eşya ekranında.', 'Housing is on Home; vehicles and durables are on Vehicles and Goods.', 'Mieszkania są w Domu; pojazdy i trwałe przedmioty mają osobną sekcję.'))}</p>
-    <div class="market-shelves" role="tablist" aria-label="Çarşı rafları">${shelves.map((shelf) => `<button type="button" class="button button-quiet${shelf.id === open ? " is-active" : ""}" data-market-shelf="${shelf.id}" aria-pressed="${shelf.id === open}">${escapeText(shelf.label)}</button>`).join("")}</div>
+    <div class="market-shelves" role="tablist" aria-label="Çarşı rafları">${shelves.map((shelf) => `<button type="button" class="button button-quiet${shelf.id === open ? " is-active" : ""}" data-market-shelf="${shelf.id}" aria-pressed="${shelf.id === open}">${escapeText(shelf.label)}</button>`).join("")}<button type="button" class="button button-quiet${daramcikOpen ? " is-active" : ""}" data-market-shelf="daramcik" aria-pressed="${daramcikOpen}" data-i18n-skip>${escapeText(daramcikLabel)}</button></div>
+    ${daramcikOpen ? `${notice ? renderResult() : ""}${renderDaramcikShelf(state, { escapeText, lang })}` : ""}
     ${visible.map(([cat, rows]) => `<section class="panel"><div class="panel-head"><div><p class="eyebrow">RAF</p><h2>${escapeText(cat)}</h2></div><span>${rows.length}</span></div><div class="wealth-grid">${rows.map(([id, item]) => wealthButton("spend", id, item.label, `${money(item.cost)} · ${marketEffectText(state, id)}`)).join("")}</div></section>`).join("")}`;
 }
 
@@ -1594,6 +1599,17 @@ function render() {
     persist();
     render();
   }));
+  document.querySelectorAll("[data-daramcik]").forEach((button) => button.addEventListener("click", () => {
+    const lang = window.tlabI18n?.getLang?.() || "tr";
+    // Paketin metni önce kendi başına, TC SIM'in eklediği cüzdan satırı sonra çevrilir.
+    const result = presentDecision(() => {
+      const outcome = daramcikAct(state, button.dataset.daramcik);
+      return { ...outcome, message: outcome.message && localizeDaramcik(outcome.message, lang), reason: outcome.reason && localizeDaramcik(outcome.reason, lang) };
+    });
+    notice = localizeDaramcik(result.message || result.reason || "", lang);
+    persist();
+    render();
+  }));
   document.querySelectorAll("[data-wealth-action]").forEach((button) => button.addEventListener("click", () => {
     const result = presentDecision(() => applyWealthAction(state, button.dataset.wealthAction, button.dataset.wealthValue));
     notice = result.message || result.reason;
@@ -1759,10 +1775,12 @@ function render() {
     const before = weekStartSnapshot || snapshotWeekState(state);
     const result = advanceWeek(state);
     if (result.ok) {
+      const daramcikNote = processDaramcikWeek(state);
       const changes = summarizeWeek(before, state);
       notice = changes.length
         ? changes.map((change) => describeWeeklyChange(change)).join(" · ")
         : "Sakin bir hafta geçti.";
+      if (daramcikNote) notice = `${localizeDaramcik(daramcikNote, window.tlabI18n?.getLang?.() || "tr")} ${notice}`;
       const pocketBanner = state.flags?.pocket?.banner;
       const calendarBanner = state.flags?.calendar?.banner;
       const partnerBanner = state.flags?.partnerMonth?.banner;

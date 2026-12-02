@@ -1,0 +1,15 @@
+/* Mahalle & Gece (Daramcık paketi) */
+.daramcik-shelf { display: grid; gap: .75rem; }
+.daramcik-group > h3 { margin: .5rem 0 .4rem; font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; opacity: .8; }
+.daramcik-card { margin: 0 0 .5rem; }
+.daramcik-card > summary { cursor: pointer; display: flex; gap: .6rem; align-items: baseline; justify-content: space-between; }
+.daramcik-card > summary small { opacity: .7; }
+.daramcik-lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .25rem .9rem; margin: .5rem 0; }
+.daramcik-lines div { display: flex; justify-content: space-between; gap: .5rem; border-bottom: 1px dotted currentColor; border-color: rgba(127,127,127,.35); padding: .1rem 0; }
+.daramcik-lines dt { opacity: .75; }
+.daramcik-lines dd { margin: 0; font-weight: 600; text-align: right; }
+.daramcik-actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .35rem; margin-top: .5rem; }
+.daramcik-act { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: .15rem; min-height: 44px; }
+.daramcik-act small { opacity: .7; font-size: .75rem; }
+.daramcik-feed { margin: 0; padding-left: 1.1rem; }
+@media (max-width: 520px) { .daramcik-actions { grid-template-columns: 1fr 1fr; } .daramcik-lines { grid-template-columns: 1fr; } }

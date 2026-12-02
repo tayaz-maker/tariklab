@@ -1,4 +1,12 @@
 import {
+  daramcikActions,
+  adaptDaramcikActions,
+  tickDaramcik,
+  afterDaramcikAction,
+  validateDaramcik,
+  daramcikView,
+} from "./daramcik-board.mjs";
+import {
   DISTRICTS,
   SCENARIOS,
   EDUCATIONS,
@@ -666,6 +674,7 @@ function advance(s, minutes, { sleeping = false } = {}) {
     accrueDeepTime(s, elapsed);
     const prior = dayOf(s);
     s.time = next;
+    if (s.daramcik) tickDaramcik(s, API, next - elapsed, next);
     if (s.version >= 3) tickLiving(s, API);
     if (next === boundary) daily(s, prior);
     if (s.version >= 3) tickCalendar(s, API);
@@ -1886,6 +1895,7 @@ function makeActions(s) {
         }
   }
   if (expansion) actions = expansion.expansionActions(s, actions, API);
+  actions.push(...daramcikActions(s, API));
   for (const a of actions) {
     if (a.disabled) continue;
     let reason = actionCalendarConflict(s, a);
@@ -1939,7 +1949,11 @@ function makeActions(s) {
     reason: nextReason,
     run: () => "",
   });
-  return actions;
+  return adaptDaramcikActions(s, actions);
+}
+
+export function getDaramcikView(s) {
+  return daramcikView(s, API);
 }
 
 export function getActions(s) {
@@ -2155,6 +2169,7 @@ export function resolveAction(state, actionId, payload) {
     delete s._attendance;
   }
   const effectiveId = action.effectId || actionId;
+  if (s.daramcik) afterDaramcikAction(s, API, effectiveId);
   afterDeepAction(s, effectiveId, state, API);
   afterLivingAction(s, effectiveId, state, API, action);
   if (s.version >= 4) {
@@ -2425,6 +2440,7 @@ export function validateState(s) {
       !s.achievements.every((id) => allowed.includes(id))
     )
       return false;
+    if (!validateDaramcik(s)) return false;
     return (
       s.version === 1 ||
       (validateDeep(s) &&

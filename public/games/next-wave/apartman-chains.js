@@ -1193,7 +1193,7 @@ export const CHAINS = [
       {
         id: "site-3", minWeek: 20, cooldown: 10,
         title: "Bina başka site olmaz",
-        lateBody: "Yunus Apartmanı yan sitenin kopyası değil. Kimlik ya tutulur ya satılır.",
+        lateBody: "Daramcık Apartmanı yan sitenin kopyası değil. Kimlik ya tutulur ya satılır.",
         body: "Karşılaştırma durur ya da biter.",
         choices: [
           { id: "kimlik", label: "Bu bina bu bina, rakam içerde", effects: { trust: { r0: 8, r1: 4, r13: 4, r4: -4 }, flags: { siteSon: "kimlik" }, schedule: { due: 2, next: 3 } } },

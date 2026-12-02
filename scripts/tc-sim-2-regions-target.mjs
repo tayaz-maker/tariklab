@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {checkedOutcomeOrigin, fingerprintPaths, verifyOutcomeBuild} from './tc-sim-job-start-target.mjs';
 export const REGION_FINGERPRINT_PATHS=Object.freeze([
- '/games/tc-sim/index.html','/games/tc-sim/region-map.css?v=10',
+ '/games/tc-sim/index.html','/games/tc-sim/region-map.css?v=11',
  ...['region-data.js','region-map-data.js','region-map.js','quarters.js','state.js','save.js'].map(file=>`/games/tc-sim/js/${file}?v=10`),
  ...['istanbul','ankara','izmir'].map(city=>`/games/tc-sim/assets/map/tc-sim-2-${city}.webp`),
 ]);

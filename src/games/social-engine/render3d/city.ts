@@ -5,12 +5,12 @@
 import { hash, hashStr } from "../core/rng.ts";
 import { BUILDINGS, CANAL, PROPS, T, TRAM_XS, W, H, isHome, tileAt, venueAt, type Building } from "../world/map.ts";
 import { PAL } from "../render/palette.ts";
-import { NULL_CTX, capture, setFlat, type Sink } from "../render/iso.ts";
+import { NULL_CTX, capture, setFlat, type Sink, shade } from "../render/iso.ts";
 import { paintGround } from "../render/ground.ts";
 import { AWNINGS, FLOORS, STYLES, WALLS, backdropStyle, drawAwning, faceTexture, heightOf, roofGeometry } from "../render/buildings.ts";
 import { drawProp, drawRug } from "../render/props.ts";
 import { BACKDROP, BOATS, BOLLARDS, DECOR } from "../render/renderer.ts";
-import { Geo, MAT, PX_H, colour, type V3 } from "./geo.ts";
+import { Geo, MAT, PX_H, STRIDE, colour, type V3 } from "./geo.ts";
 import { car, prop3d, rowboat, scooter } from "./props3d.ts";
 import type { Engine, Item, Mesh } from "./gl.ts";
 
@@ -61,7 +61,9 @@ export const erguvan = (v: number): boolean => hash(v, 21) < 0.23;
 function tree(g: Geo, x: number, y: number, v: number): void {
   const k = 0.92 + hash(v, 3) * 0.3,
     bark = C("#7d7466"),
-    lean = (hash(v, 4) - 0.5) * 0.18;
+    twig = C("#5a5048"),
+    lean = (hash(v, 4) - 0.5) * 0.18,
+    cx = x + lean;
   g.mat = MAT.plain;
   // an iron grate set in the paving, a trunk that flares at the root, three boughs
   g.lathe(x, y, [[0, 0.4], [0.03, 0.4], [0.035, 0.36]], C("#4c4a47"), 14);
@@ -71,45 +73,101 @@ function tree(g: Geo, x: number, y: number, v: number): void {
   const tips: V3[] = [];
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2 + hash(v, i, 5) * 1.2,
-      tip: V3 = [x + Math.cos(a) * 0.5 * k + lean, y + Math.sin(a) * 0.5 * k, (1.75 + hash(v, i, 6) * 0.3) * k];
+      tip: V3 = [cx + Math.cos(a) * 0.5 * k, y + Math.sin(a) * 0.5 * k, (1.75 + hash(v, i, 6) * 0.3) * k];
     g.tube(fork, tip, 0.07, 0.035, bark, 7, false);
     tips.push(tip);
   }
-  g.mat = MAT.leaf;
-  const leaf0 = g.n;
-  // leaves in the light on top, deep shade underneath: the crown reads as a volume
-  const tone = (bh: number, i: number): V3 => {
-    const u = Math.max(0, Math.min(1, (bh / k - 1.75) / 1.35 + (hash(v, i, 12) - 0.5) * 0.35)),
-      // it is April on the Bosphorus: one tree in four is a Judas tree in full flower
-      lo = C(erguvan(v) ? "#8f2f6e" : "#2f6a36"),
-      hi = C(erguvan(v) ? (hash(v, 2) > 0.5 ? "#ec9fd0" : "#d977b8") : hash(v, 2) > 0.5 ? "#86bd58" : "#74b04e");
-    return [lo[0] + (hi[0] - lo[0]) * u, lo[1] + (hi[1] - lo[1]) * u, lo[2] + (hi[2] - lo[2]) * u];
-  };
-  const blob = (bx: number, by: number, bh: number, r: number, i: number) => g.orb(bx, by, bh, r, r * (0.92 + hash(v, i, 11) * 0.16), r * 0.78, tone(bh, i), 16, 10);
-  blob(x + lean, y, 2.5 * k, 0.86 * k, 0);
+  // the crown is a mass of clumps of leaf, each on a branch of its own: listed first, so that the
+  // boughs can fork towards them (the branches show when the leaves are down)
+  type Clump = { at: V3; r: number; i: number; from: V3 };
+  const clumps: Clump[] = [{ at: [cx, y, 2.5 * k], r: 0.86 * k, i: 0, from: fork }];
   let n = 1;
   for (const tip of tips) {
-    blob(tip[0], tip[1], tip[2] + 0.25 * k, 0.6 * k, n++);
+    clumps.push({ at: [tip[0], tip[1], tip[2] + 0.25 * k], r: 0.6 * k, i: n++, from: tip });
     for (let i = 0; i < 4; i++) {
       const a = hash(v, n, 13) * Math.PI * 2,
         r = (0.35 + hash(v, n, 14) * 0.4) * k;
-      blob(tip[0] + Math.cos(a) * r, tip[1] + Math.sin(a) * r, tip[2] + (0.05 + hash(v, n, 15) * 0.75) * k, (0.3 + hash(v, n, 16) * 0.22) * k, n++);
+      clumps.push({ at: [tip[0] + Math.cos(a) * r, tip[1] + Math.sin(a) * r, tip[2] + (0.05 + hash(v, n, 15) * 0.75) * k], r: (0.3 + hash(v, n, 16) * 0.22) * k, i: n++, from: tip });
     }
   }
   for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + hash(v, i, 17);
-    blob(x + lean + Math.cos(a) * 0.95 * k, y + Math.sin(a) * 0.95 * k, (2.0 + hash(v, i, 18) * 0.5) * k, (0.34 + hash(v, i, 19) * 0.16) * k, n++);
+    const a = (i / 6) * Math.PI * 2 + hash(v, i, 17),
+      at: V3 = [cx + Math.cos(a) * 0.95 * k, y + Math.sin(a) * 0.95 * k, (2.0 + hash(v, i, 18) * 0.5) * k];
+    // each of these hangs off whichever bough ends nearest it
+    let from = tips[0];
+    for (const tip of tips) if (Math.hypot(tip[0] - at[0], tip[1] - at[1], tip[2] - at[2]) < Math.hypot(from[0] - at[0], from[1] - at[1], from[2] - at[2])) from = tip;
+    clumps.push({ at, r: (0.34 + hash(v, i, 19) * 0.16) * k, i: n++, from });
   }
+  for (const c of clumps) if (c.i > 0) g.tube(c.from, c.at, 0.03 * k, 0.016 * k, twig, 5, false);
+  // from the end of every branch finer twigs reach for the light, each forking once more; they
+  // are lost among the leaves all summer (the shader leaves them out) and stand bare in winter
+  g.mat = MAT.twig;
+  for (const c of clumps)
+    for (let j = 0; j < 4; j++) {
+      const a = hash(v, c.i, 40 + j) * Math.PI * 2,
+        el = 0.2 + hash(v, c.i, 44 + j) * 1.15,
+        out = c.r * (0.7 + hash(v, c.i, 48 + j) * 0.25),
+        ox = (c.at[0] - cx) * 0.18,
+        oy = (c.at[1] - y) * 0.18,
+        end: V3 = [c.at[0] + Math.cos(a) * Math.cos(el) * out + ox, c.at[1] + Math.sin(a) * Math.cos(el) * out + oy, c.at[2] + Math.sin(el) * out * 0.85],
+        mid: V3 = [c.at[0] + (end[0] - c.at[0]) * 0.55, c.at[1] + (end[1] - c.at[1]) * 0.55, c.at[2] + (end[2] - c.at[2]) * 0.55];
+      g.tube(c.at, end, 0.013 * k, 0.004 * k, twig, 4, false);
+      for (let q = 0; q < 2; q++) {
+        const b = a + (q ? 0.9 : -0.8) + (hash(v, c.i, 52 + j * 2 + q) - 0.5) * 0.5,
+          l = out * (0.32 + hash(v, c.i, 60 + j * 2 + q) * 0.18);
+        g.tube(mid, [mid[0] + Math.cos(b) * l, mid[1] + Math.sin(b) * l, mid[2] + l * (0.5 + hash(v, c.i, 68 + j * 2 + q) * 0.5)], 0.007 * k, 0.003 * k, twig, 3, false);
+      }
+    }
+  g.mat = MAT.leaf;
+  const leaf0 = g.n;
+  // every clump its own green, a little apart from its neighbours; light and shade are the sun's work
+  const judas = erguvan(v),
+    // it is April on the Bosphorus: one tree in four is a Judas tree in full flower
+    lo = C(judas ? "#8a3a72" : "#31632b"),
+    hi = C(judas ? (hash(v, 2) > 0.5 ? "#b9609c" : "#a94f8e") : hash(v, 2) > 0.5 ? "#55902f" : "#4a8433");
+  const tone = (bh: number, i: number): V3 => {
+    const u = Math.max(0, Math.min(1, 0.5 + ((bh / k - 2.4) / 1.4) * 0.5 + (hash(v, i, 12) - 0.5) * 0.3));
+    return [lo[0] + (hi[0] - lo[0]) * u, lo[1] + (hi[1] - lo[1]) * u, lo[2] + (hi[2] - lo[2]) * u];
+  };
+  const spans: [number, number][] = [];
+  for (const c of clumps) {
+    const first = g.n;
+    g.orb(c.at[0], c.at[1], c.at[2], c.r, c.r * (0.92 + hash(v, c.i, 11) * 0.16), c.r * 0.78, tone(c.at[2], c.i), 16, 10);
+    spans.push([first, g.n]);
+  }
+  // where two clumps meet neither sees much sky: the creases between them are in shade, and it is
+  // those dark seams that make a crown read as a deep mass of leaves and not as a painted ball
+  clumps.forEach((c, ci) => {
+    const [first, end] = spans[ci],
+      near = clumps.filter((q, qi) => qi !== ci && Math.hypot(q.at[0] - c.at[0], q.at[1] - c.at[1], q.at[2] - c.at[2]) < (q.r + c.r) * 1.35);
+    for (let i = first; i < end; i++) {
+      const o = i * STRIDE,
+        px = g.data[o],
+        ph = g.data[o + 1],
+        py = g.data[o + 2];
+      let open = 1;
+      for (const q of near) {
+        // how far outside the neighbour this point lies, in the neighbour's own radii (it is flatter than it is wide)
+        const d = Math.hypot(px - q.at[0], py - q.at[1], (ph - q.at[2]) / 0.78) / q.r,
+          t = Math.max(0, Math.min(1, (d - 0.92) / 0.5));
+        open = Math.min(open, t * t * (3 - 2 * t));
+      }
+      const f = 0.56 + 0.44 * open;
+      g.data[o + 6] *= f;
+      g.data[o + 7] *= f;
+      g.data[o + 8] *= f;
+    }
+  });
   // sprays of leaves standing off the crown, so it has an edge and not an outline
   for (let i = 0; i < 64; i++) {
     const a = hash(v, i, 31) * Math.PI * 2,
       el = (hash(v, i, 32) - 0.25) * 1.5,
       R = (0.8 + hash(v, i, 33) * 0.22) * k,
       r = (0.11 + hash(v, i, 34) * 0.09) * k;
-    g.orb(x + lean + Math.cos(a) * Math.cos(el) * R * 1.05, y + Math.sin(a) * Math.cos(el) * R * 1.05, 2.42 * k + Math.sin(el) * R * 0.86, r, r, r * 0.9, tone(2.42 * k + Math.sin(el) * R * 0.86, i + 60), 9, 6);
+    g.orb(cx + Math.cos(a) * Math.cos(el) * R * 1.05, y + Math.sin(a) * Math.cos(el) * R * 1.05, 2.42 * k + Math.sin(el) * R * 0.86, r, r, r * 0.9, tone(2.42 * k + Math.sin(el) * R * 0.86, i + 60), 9, 6);
   }
-  // light the whole crown as one soft mass
-  g.volume(leaf0, x + lean, y, 2.35 * k, 1.05 * k, 0.95 * k, 0.85);
+  // one mass, lit from one side, darker in its depths
+  g.volume(leaf0, cx, y, 2.35 * k, 1.12 * k, 1.0 * k, 0.5, 0.36);
   g.mat = MAT.plain;
 }
 
@@ -181,7 +239,20 @@ function decor(g: Geo, lamps: number[]): void {
         for (let i = 0; i < 4; i++) g.orb2(d.x + (hash(a, i, 1) - 0.5) * 0.25, d.y + (hash(a, i, 2) - 0.5) * 0.25, 0.8 + hash(a, i, 3) * 0.22, 0.17, 0.14, C("#7d9460"), 6, 4);
       } else {
         g.mat = MAT.leaf;
-        for (let i = 0; i < 5; i++) g.orb2(d.x + (hash(a, i, 1) - 0.5) * 0.2, d.y + (hash(a, i, 2) - 0.5) * 0.2, 0.3 + hash(a, i, 3) * 0.14, 0.1, 0.09, C(d.k === "flowers" ? ["#e0567a", "#f0c040", "#f4f1ea", "#b05ad0"][(a + i) % 4] : PAL.leaf[1 + (i % 3)]), 5, 3);
+        for (let i = 0; i < 5; i++) g.orb2(d.x + (hash(a, i, 1) - 0.5) * 0.2, d.y + (hash(a, i, 2) - 0.5) * 0.2, 0.3 + hash(a, i, 3) * 0.14, 0.1, 0.09, C(PAL.leaf[1 + (i % 3)]), 8, 5);
+        if (d.k === "flowers") {
+          // geraniums: heads of bloom standing clear of the leaves, each with a paler heart
+          g.mat = MAT.plain;
+          const bloom = ["#e0567a", "#f0c040", "#f4f1ea", "#b05ad0"][a % 4],
+            heart = C(shade(bloom, 0.35));
+          for (let i = 0; i < 8; i++) {
+            const fx = d.x + (hash(a, i, 21) - 0.5) * 0.3,
+              fy = d.y + (hash(a, i, 22) - 0.5) * 0.3,
+              fh = 0.4 + hash(a, i, 23) * 0.1;
+            g.orb(fx, fy, fh, 0.042, 0.042, 0.026, C(i % 4 === 3 ? ["#e0567a", "#f0c040", "#f4f1ea", "#b05ad0"][(a + 1) % 4] : bloom), 7, 4);
+            g.orb(fx, fy, fh + 0.018, 0.016, 0.016, 0.012, heart, 5, 3);
+          }
+        }
       }
     } else if (d.k === "bin") {
       g.drum(d.x, d.y, 0, 0.42, 0.12, 0.14, C("#3f7f5c"), 8);

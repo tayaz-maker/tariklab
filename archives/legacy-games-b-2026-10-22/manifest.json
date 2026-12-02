@@ -7270,11 +7270,11 @@
   "protectedFiles": [
     {
       "path": "public/games/apartman/app.js",
-      "sha256": "67238d818905c74a7a8a4af84272354e2970a7d9c8c741bc4696f26169c1ecf0"
+      "sha256": "d51a510825acbc05d77b94875af882a59500b6b3c524ada72c2f427a8ad4cc99"
     },
     {
       "path": "public/games/apartman/help.js",
-      "sha256": "b95cad400ea150d3e18a034e1265521b975fcb8c8cab290e6e29f9aa5a5143e5"
+      "sha256": "f879b6c35467bc0f0d61b6b71626c6a288f4ac5515991b2fee826350e4b4a90f"
     },
     {
       "path": "public/games/apartman/index.html",
@@ -7290,7 +7290,7 @@
     },
     {
       "path": "public/games/apartman/style.css",
-      "sha256": "94d08d643e1028702e4c05bc377effedd881d4076c4522352776b9c889ba7374"
+      "sha256": "8986ac7a5385629e12cf48bb14784676398aa097969e7ba97ccc6c54a389c050"
     },
     {
       "path": "public/games/duel-core/actions.js",
@@ -7542,7 +7542,7 @@
     },
     {
       "path": "public/games/next-wave/apartman-chains.js",
-      "sha256": "aa4607c49771a0eee543e9f9f3e99f0ee16ad467d61b0b83841c4ce0e362b38a"
+      "sha256": "2d5c820f924bc1fa45e15f3ef633b468111efea48f01abfe6347aaf5ee6c4354"
     },
     {
       "path": "public/games/next-wave/apartman-data.js",
@@ -7734,7 +7734,7 @@
     },
     {
       "path": "public/games/tc-sim/index.html",
-      "sha256": "6a5ee79059c1d642fcb0a9692169b383800aeb366424160c978d0eccb0e9e58d"
+      "sha256": "8cc04ff6782f0e74170c3a284a5120a93c1127dcbf6158020c8928d43361a8f7"
     },
     {
       "path": "public/games/tc-sim/js/adult-life-events.js",
@@ -7742,7 +7742,7 @@
     },
     {
       "path": "public/games/tc-sim/js/app.js",
-      "sha256": "e5acf7f5fcfd19dc91390c595da795953d24802bd6f130d4df30aa19db9da170"
+      "sha256": "f923f5fda6aab6e832d854d355a73deee277012e58b67102d402a14e7204a178"
     },
     {
       "path": "public/games/tc-sim/js/askerlik.js",
@@ -8026,7 +8026,7 @@
     },
     {
       "path": "public/games/tc-sim/region-map.css",
-      "sha256": "db8d6de1ed8109e49f75224b4bb46071333f73d27ecb5fc2059c7c2be1d6a0d9"
+      "sha256": "ec5a4b99b7c23805ecb5cc0ca070811818a4ce608b427e8fe4266897a413ebf1"
     },
     {
       "path": "public/games/tc-sim/styles.css",
@@ -8034,7 +8034,7 @@
     },
     {
       "path": "public/games/tc-sim/ui-shell.css",
-      "sha256": "cd8791e2a442d99a04864dd151cc52711c442c4ea81d4ca0d00c8e4305ec3584"
+      "sha256": "046503d59572849c769630a07c8f8b3f513e60c265d1e7b0e57eb9d704a3ccb8"
     }
   ],
   "productionRemovedBytes": 8779396
