@@ -8,6 +8,7 @@ import {
   parseFacts,
   pickProvider,
   sanitizeLine,
+  type ApartmanFacts,
 } from "./npc-line.ts";
 
 const facts = {
@@ -33,7 +34,7 @@ test("parseFacts accepts a clean fact sheet and rejects malformed ones", () => {
   assert.equal(parseFacts({ ...facts, trust: "high" }), null);
   assert.equal(parseFacts(null), null);
   assert.equal(parseFacts({ ...facts, lang: "de" })?.lang, "tr");
-  assert.equal(parseFacts({ ...facts, trust: 500 })?.trust, 100);
+  assert.equal((parseFacts({ ...facts, trust: 500 }) as ApartmanFacts | null)?.trust, 100);
   assert.equal(parseFacts({ ...facts, name: "A<script>b".padEnd(200, "x") })?.name.length, 40);
   assert.ok(!parseFacts({ ...facts, name: "A<b>c" })?.name.includes("<"));
 });
