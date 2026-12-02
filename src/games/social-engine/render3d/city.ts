@@ -5,7 +5,7 @@
 import { hash, hashStr } from "../core/rng.ts";
 import { BUILDINGS, CANAL, PROPS, T, TRAM_XS, W, H, isHome, tileAt, venueAt, type Building } from "../world/map.ts";
 import { PAL } from "../render/palette.ts";
-import { NULL_CTX, capture, setFlat, type Sink } from "../render/iso.ts";
+import { NULL_CTX, capture, setFlat, type Sink, shade } from "../render/iso.ts";
 import { paintGround } from "../render/ground.ts";
 import { AWNINGS, FLOORS, STYLES, WALLS, backdropStyle, drawAwning, faceTexture, heightOf, roofGeometry } from "../render/buildings.ts";
 import { drawProp, drawRug } from "../render/props.ts";
@@ -106,9 +106,9 @@ function tree(g: Geo, x: number, y: number, v: number): void {
     for (let j = 0; j < 4; j++) {
       const a = hash(v, c.i, 40 + j) * Math.PI * 2,
         el = 0.2 + hash(v, c.i, 44 + j) * 1.15,
-        out = c.r * (0.85 + hash(v, c.i, 48 + j) * 0.3),
-        ox = (c.at[0] - cx) * 0.3,
-        oy = (c.at[1] - y) * 0.3,
+        out = c.r * (0.7 + hash(v, c.i, 48 + j) * 0.25),
+        ox = (c.at[0] - cx) * 0.18,
+        oy = (c.at[1] - y) * 0.18,
         end: V3 = [c.at[0] + Math.cos(a) * Math.cos(el) * out + ox, c.at[1] + Math.sin(a) * Math.cos(el) * out + oy, c.at[2] + Math.sin(el) * out * 0.85],
         mid: V3 = [c.at[0] + (end[0] - c.at[0]) * 0.55, c.at[1] + (end[1] - c.at[1]) * 0.55, c.at[2] + (end[2] - c.at[2]) * 0.55];
       g.tube(c.at, end, 0.013 * k, 0.004 * k, twig, 4, false);
@@ -152,7 +152,7 @@ function tree(g: Geo, x: number, y: number, v: number): void {
           t = Math.max(0, Math.min(1, (d - 0.92) / 0.5));
         open = Math.min(open, t * t * (3 - 2 * t));
       }
-      const f = 0.5 + 0.5 * open;
+      const f = 0.56 + 0.44 * open;
       g.data[o + 6] *= f;
       g.data[o + 7] *= f;
       g.data[o + 8] *= f;
@@ -167,7 +167,7 @@ function tree(g: Geo, x: number, y: number, v: number): void {
     g.orb(cx + Math.cos(a) * Math.cos(el) * R * 1.05, y + Math.sin(a) * Math.cos(el) * R * 1.05, 2.42 * k + Math.sin(el) * R * 0.86, r, r, r * 0.9, tone(2.42 * k + Math.sin(el) * R * 0.86, i + 60), 9, 6);
   }
   // one mass, lit from one side, darker in its depths
-  g.volume(leaf0, cx, y, 2.35 * k, 1.12 * k, 1.0 * k, 0.5, 0.4);
+  g.volume(leaf0, cx, y, 2.35 * k, 1.12 * k, 1.0 * k, 0.5, 0.36);
   g.mat = MAT.plain;
 }
 
@@ -239,7 +239,20 @@ function decor(g: Geo, lamps: number[]): void {
         for (let i = 0; i < 4; i++) g.orb2(d.x + (hash(a, i, 1) - 0.5) * 0.25, d.y + (hash(a, i, 2) - 0.5) * 0.25, 0.8 + hash(a, i, 3) * 0.22, 0.17, 0.14, C("#7d9460"), 6, 4);
       } else {
         g.mat = MAT.leaf;
-        for (let i = 0; i < 5; i++) g.orb2(d.x + (hash(a, i, 1) - 0.5) * 0.2, d.y + (hash(a, i, 2) - 0.5) * 0.2, 0.3 + hash(a, i, 3) * 0.14, 0.1, 0.09, C(d.k === "flowers" ? ["#e0567a", "#f0c040", "#f4f1ea", "#b05ad0"][(a + i) % 4] : PAL.leaf[1 + (i % 3)]), 5, 3);
+        for (let i = 0; i < 5; i++) g.orb2(d.x + (hash(a, i, 1) - 0.5) * 0.2, d.y + (hash(a, i, 2) - 0.5) * 0.2, 0.3 + hash(a, i, 3) * 0.14, 0.1, 0.09, C(PAL.leaf[1 + (i % 3)]), 8, 5);
+        if (d.k === "flowers") {
+          // geraniums: heads of bloom standing clear of the leaves, each with a paler heart
+          g.mat = MAT.plain;
+          const bloom = ["#e0567a", "#f0c040", "#f4f1ea", "#b05ad0"][a % 4],
+            heart = C(shade(bloom, 0.35));
+          for (let i = 0; i < 8; i++) {
+            const fx = d.x + (hash(a, i, 21) - 0.5) * 0.3,
+              fy = d.y + (hash(a, i, 22) - 0.5) * 0.3,
+              fh = 0.4 + hash(a, i, 23) * 0.1;
+            g.orb(fx, fy, fh, 0.042, 0.042, 0.026, C(i % 4 === 3 ? ["#e0567a", "#f0c040", "#f4f1ea", "#b05ad0"][(a + 1) % 4] : bloom), 7, 4);
+            g.orb(fx, fy, fh + 0.018, 0.016, 0.016, 0.012, heart, 5, 3);
+          }
+        }
       }
     } else if (d.k === "bin") {
       g.drum(d.x, d.y, 0, 0.42, 0.12, 0.14, C("#3f7f5c"), 8);

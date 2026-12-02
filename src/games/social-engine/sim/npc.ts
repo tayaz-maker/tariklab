@@ -368,7 +368,7 @@ function planLeisure(w: World, n: Npc, m: number): void {
     } else if (h === "fish" && !rain && tod >= hm(5, 30) && tod < hm(19, 30)) {
       const s = freeSpot(w, n, "fish");
       if (s && goSpot(w, n, s, dur("fish", Math.min(rint(w, 50, 140), hm(20, 30) - tod)))) return;
-    } else if (h === "cats" && !w.spots.feed && (inWindow(tod, hm(8), hm(9, 30)) || inWindow(tod, hm(17), hm(18, 30))) && w.feedUntil < m - 120) {
+    } else if (h === "cats" && !rain && !w.spots.feed && (inWindow(tod, hm(8), hm(9, 30)) || inWindow(tod, hm(17), hm(18, 30))) && w.feedUntil < m - 120) {
       if (goSpot(w, n, "feed", dur("feed", rint(w, 12, 18)))) return;
     } else if (h === "watch") {
       const s = concert ? freeSpot(w, n, "aud") : null;
@@ -518,6 +518,8 @@ export function npcMinute(w: World, n: Npc, m: number): void {
     const until = n.act.until;
     if (goTo(w, n, 107.5 + rnd(w) * 9, 15.2 + rnd(w) * 5.6, { type: "play", until })) return;
   }
+  // caught out by the rain: nobody sits it out on a bench, on the terrace or over a fishing line
+  if (m < n.act.until - 2 && RAINED_OFF.has(n.act.type) && n.hidden === null && isRaining(w, m) && !isSheltered(n.x, n.y)) n.act.until = m + 2;
   if (asleep && n.hunger >= 66) n.hunger = 24; // a midnight snack from the fridge
   if (n.act.type === "fish" && rnd(w) < 0.006) say(w, m, `${n.title} rıhtımda ${pick(w, ["bir istavrit", "iki istavrit", "bir çinekop", "koca bir lüfer", "bir izmarit"])} tuttu.`);
   if (m < n.act.until) {
@@ -532,6 +534,8 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   decide(w, n, m);
 }
 
+/** What people give up when the rain comes on and they have no roof over them. */
+const RAINED_OFF = new Set(["sit", "tea", "fish", "feed", "watch"]);
 const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "waitTram", "browse", "work", "busk", "pazar"]);
 
 export function chatMinute(w: World, m: number): void {
