@@ -28,6 +28,13 @@ uniform vec4 uLamp[24]; uniform int uLamps;
 out vec4 o;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); return mix(mix(hash(i), hash(i + vec2(1.0,0.0)), f.x), mix(hash(i + vec2(0.0,1.0)), hash(i + vec2(1.0,1.0)), f.x), f.y); }
+// what a mirror facing rd shows: the street and the houses opposite below the horizon (street says
+// how bright the paving is in it), sky and drifting cloud above
+vec3 envOf(vec3 rd, float street){
+  vec3 env = rd.y < 0.0 ? mix(uFog*0.75, uGround*street, smoothstep(0.0, -0.35, rd.y)) : mix(uFog*1.05, uSky*1.15, smoothstep(0.0, 0.5, rd.y));
+  float cl = vnoise(rd.xz/max(rd.y, 0.12)*1.3 + vec2(uTime*0.01, 0.0) + vPos.xz*0.05);
+  return mix(env, env*0.6 + vec3(0.35)*(1.0 - uNight), smoothstep(0.45, 0.8, cl)*step(0.0, rd.y));
+}
 float shade(float ndl){
   vec3 p = vL.xyz/vL.w*0.5+0.5;
   if (p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0) return 1.0;
@@ -45,7 +52,7 @@ void main(){
     float fall = pow(max(0.0, 1.0 - length(vUv)), 2.2);
     o = vec4(vCol*fall*uNight*uLit, 0.0); return;
   }
-  if (vMat > 9.5 && uSeason.z < 0.15) discard; // fine twigs: lost among the leaves until the leaves come down
+  if (vMat > 9.5 && vMat < 10.5 && uSeason.z < 0.15) discard; // fine twigs: lost among the leaves until the leaves come down
   vec3 alb = vCol; vec3 em = vec3(0.0); float spec = 0.0; float rough = 1.0; float puddle = 0.0; float lit0 = 0.0;
   if (vMat > 3.5 && vMat < 5.5) {
     vec4 t = texture(uTex, vUv); alb = t.rgb;
@@ -56,10 +63,8 @@ void main(){
       float glass = smoothstep(0.0, 0.07, alb.b - alb.r*1.2)*(1.0 - smoothstep(0.22, 0.4, lum0));
       if (glass > 0.01) {
         vec3 rd = reflect(uCamDir, n);
-        // what the pane mirrors: the street and the houses opposite below the horizon, sky and drifting cloud above
-        float sweep = vnoise(vec2(vPos.x + vPos.z, vPos.y)*0.45 + 3.0), cl = vnoise(rd.xz/max(rd.y, 0.12)*1.3 + vec2(uTime*0.01, 0.0) + vPos.xz*0.05);
-        vec3 env = rd.y < 0.0 ? mix(uFog*0.75, uGround*0.55, smoothstep(0.0, -0.35, rd.y)) : mix(uFog*1.05, uSky*1.15, smoothstep(0.0, 0.5, rd.y));
-        env = mix(env, env*0.6 + vec3(0.35)*(1.0 - uNight), smoothstep(0.45, 0.8, cl)*step(0.0, rd.y));
+        float sweep = vnoise(vec2(vPos.x + vPos.z, vPos.y)*0.45 + 3.0);
+        vec3 env = envOf(rd, 0.55);
         float fres = 0.08 + 0.92*pow(1.0 - max(dot(n, -uCamDir), 0.0), 5.0);
         // panes are not perfectly flat: the reflection wobbles a little from pane to pane
         env *= 0.85 + 0.3*sweep;
@@ -72,6 +77,12 @@ void main(){
       vec2 wq = vec2(vPos.x + vPos.z, vPos.y);
       float mott = vnoise(wq*2.3)*0.6 + vnoise(wq*9.0 + 4.0)*0.4;
       alb *= 0.955 + 0.08*mott;
+      // years of weather: broad damp patches, the trowel's grain close to, and soot washed down in long streaks
+      float waa = fwidth(wq.x) + fwidth(wq.y);
+      alb *= 0.965 + 0.07*vnoise(wq*0.6 + 9.0);
+      alb *= 0.985 + 0.03*vnoise(wq*42.0)*smoothstep(0.05, 0.012, waa);
+      float streak = vnoise(vec2(wq.x*6.5, wq.y*0.45 + 2.0));
+      alb *= 1.0 - 0.06*smoothstep(0.55, 0.85, streak)*smoothstep(0.3, 2.2, vPos.y);
       alb *= 1.0 - 0.10*smoothstep(0.55, 0.0, vPos.y);
       alb *= 1.0 - 0.05*step(0.93, hash(vec2(floor((vPos.x + vPos.z)*3.0), 3.0)))*smoothstep(0.0, 2.5, vPos.y);
     }
@@ -81,13 +92,17 @@ void main(){
       float kind = vCol.r*10.0, aa = fwidth(vPos.x) + fwidth(vPos.z);
       if (kind > 4.5 && kind < 5.5) {
         // grass: mown in soft patches, blades catching the light
-        float g1 = vnoise(vPos.xz*1.7), g2 = vnoise(vPos.xz*9.0 + 3.0), g3 = hash(floor(vPos.xz*70.0));
+        float g1 = vnoise(vPos.xz*1.7), g2 = vnoise(vPos.xz*9.0 + 3.0), g3 = vnoise(vPos.xz*vec2(64.0, 71.0));
         alb *= 0.84 + 0.2*g1 + 0.12*g2;
         alb += vec3(0.05,0.07,0.0)*g3*smoothstep(0.03, 0.006, aa);
         alb = mix(alb, alb*vec3(1.12,1.06,0.72), smoothstep(0.62, 0.9, vnoise(vPos.xz*0.9 + 11.0))*0.5);
+        // the lawn yellows as the year turns and lies dull and thin through the winter
+        alb = mix(alb, alb*vec3(1.1,0.99,0.68), uSeason.y*0.55);
+        alb = mix(alb, dot(alb, vec3(0.3,0.59,0.11))*vec3(1.02,0.96,0.72), uSeason.z*0.55);
         // daisies and clover in drifts, thick in some corners and absent in others
         vec2 fc = floor(vPos.xz*9.0), ff = fract(vPos.xz*9.0) - 0.5 - (vec2(hash(fc + 1.0), hash(fc + 2.0)) - 0.5)*0.5;
-        float fh = hash(fc + 5.0), drift = smoothstep(0.45, 0.75, vnoise(vPos.xz*0.6 + 23.0));
+        // (they flower from spring to the end of summer)
+        float fh = hash(fc + 5.0), drift = smoothstep(0.45, 0.75, vnoise(vPos.xz*0.6 + 23.0))*(1.0 - uSeason.y)*(1.0 - uSeason.z);
         if (fh > 1.0 - 0.16*drift) {
           float dot0 = smoothstep(0.16 + aa*9.0, 0.09, length(ff));
           vec3 fcol = fh > 0.985 ? vec3(0.93,0.36,0.5) : fh > 0.95 ? vec3(0.98,0.85,0.3) : vec3(0.97,0.97,0.94);
@@ -137,6 +152,19 @@ void main(){
             alb = mix(alb, vec3(0.17,0.175,0.185)*(1.0 + 0.5*stud - 0.5*ring), smoothstep(0.3, 0.28, md)*fade + (1.0 - fade)*0.6*smoothstep(0.3, 0.28, md));
             rough = 0.55;
           }
+        }
+      }
+      // fallen leaves lie where the wind has left them: thick in drifts on the grass, thinner on the paving
+      float fallen = max(uSeason.y, uSeason.z*0.7)*(1.0 - 0.6*uSeason.w);
+      if (fallen > 0.02 && kind > 0.5 && (kind < 5.5 || kind > 7.5)) {
+        vec2 lc = floor(vPos.xz*6.0), lo2 = fract(vPos.xz*6.0) - 0.5 - (vec2(hash(lc + 3.1), hash(lc + 7.7)) - 0.5)*0.5;
+        float lh2 = hash(lc + 9.3), ldrift = smoothstep(0.3, 0.75, vnoise(vPos.xz*0.33 + 31.0))*(kind > 4.5 && kind < 5.5 ? 1.0 : 0.4);
+        if (lh2 > 1.0 - 0.75*ldrift*fallen) {
+          float la = hash(lc + 1.7)*6.2832;
+          vec2 lr = vec2(cos(la)*lo2.x - sin(la)*lo2.y, sin(la)*lo2.x + cos(la)*lo2.y);
+          float leafOn = smoothstep(0.3 + aa*4.0, 0.2, length(lr*vec2(1.0, 1.8)));
+          vec3 lcol = mix(vec3(0.72,0.47,0.1), vec3(0.5,0.2,0.07), hash(lc + 4.4))*(0.75 + 0.5*hash(lc + 2.2));
+          alb = mix(alb, mix(lcol, vec3(0.4,0.3,0.2), uSeason.z*0.6), leafOn*smoothstep(0.12, 0.03, aa));
         }
       }
       if (uSeason.w > 0.01) {
@@ -203,6 +231,20 @@ void main(){
     alb = mix(alb, vec3(0.30,0.62,0.66), vCol.g*0.55);
   } else if (vMat > 2.5 && vMat < 3.5) {
     em = alb*vUv.x*(vUv.y > 0.5 ? 1.0 : uNight);
+  } else if (vMat > 10.5) {
+    // enamel and glass (vUv.x: 0 painted metal … 1 window glass; vUv.y: lit from within after dark)
+    float gl = clamp(vUv.x, 0.0, 1.0);
+    vec3 rd = reflect(uCamDir, n);
+    float graze = pow(1.0 - max(dot(n, -uCamDir), 0.0), 4.0);
+    em = alb*vUv.y*uNight;
+    // the lacquer mirrors a little of the sky everywhere and a great deal of it at a glancing angle; glass
+    // far more, and what it mirrors slides across it as the car moves (the sunlit street is bright in it)
+    float slide = 0.75 + 0.5*vnoise(vec2(vPos.x + vPos.z, vPos.y*1.7)*0.9 + 3.0);
+    em += envOf(rd, 1.7)*mix(0.1, 0.5, gl)*(0.45 + 0.55*graze)*mix(1.0, slide, gl)*(1.0 - 0.6*vUv.y*uNight);
+    alb *= mix(1.0, 0.6, gl);
+    float rs = max(dot(rd, uSunDir), 0.0);
+    spec = pow(rs, mix(70.0, 260.0, gl))*mix(1.6, 3.0, gl) + pow(rs, 9.0)*mix(0.12, 0.2, gl);
+    rough = mix(0.5, 0.2, gl);
   } else if (vMat > 7.5 && vMat < 9.5) {
     // people: cloth is matte with a soft sheen at the edges; skin is warmer where the light falls off
     rough = 1.0;
@@ -227,9 +269,11 @@ void main(){
     float gap = mix(1.0, smoothstep(0.0, 0.45, sep)*(1.0 - 0.35*sqrt(d1)) + 0.15 + 0.3*lup, lfade), ta = lid*6.2832;
     float pinkish = step(vCol.g*1.15, vCol.r), tall = smoothstep(0.9, 1.6, vPos.y);
     // the year turns: in winter most of the leaves are down, and what hangs on is a leaf here and there
+    // (the crown thins in ragged patches, never in squares; the shadow pass thins it the same way)
     if (uSeason.z > 0.01 && tall > 0.5) {
-      if (hash(floor(vPos.xz*13.0) + floor(vPos.y*13.0)*7.31) < uSeason.z*0.955) discard;
-      if (lfade > 0.3 && sep < 0.2*uSeason.z) discard;
+      float thin = vnoise(vPos.xz*9.0 + vPos.y*7.3)*0.6 + vnoise(vPos.xz*23.0 - vPos.y*19.0)*0.4;
+      if (thin < uSeason.z*1.0 - 0.1 && !(lfade > 0.3 && lid > 0.985 - 0.03*(1.0 - uSeason.z))) discard;
+      if (lfade > 0.3 && sep < 0.2*smoothstep(0.55, 1.0, uSeason.z)) discard;
     }
     // a clump is a shell of leaves: through a gap you see what stands behind it, never its own far side
     if (!gl_FrontFacing && uSeason.z < 0.5) discard;
@@ -258,7 +302,7 @@ void main(){
   }
   // and snow caps whatever faces the sky: awnings, flat roofs, ledges, the tops of walls and lamps
   // (a fine twig holds only a dusting)
-  if (uSeason.w*uSnowK > 0.01 && (vMat < 0.5 || vMat > 9.5 || (vMat > 4.5 && vMat < 5.5)) && vPos.y > 0.25) alb = mix(alb, vec3(0.93,0.95,0.98), uSeason.w*uSnowK*smoothstep(0.75, 0.95, n.y)*(vMat > 9.5 ? 0.3 : 0.9));
+  if (uSeason.w*uSnowK > 0.01 && (vMat < 0.5 || vMat > 9.5 || (vMat > 4.5 && vMat < 5.5)) && vPos.y > 0.25) alb = mix(alb, vec3(0.93,0.95,0.98), uSeason.w*uSnowK*smoothstep(0.75, 0.95, n.y)*(vMat > 9.5 && vMat < 10.5 ? 0.3 : 0.9));
   bool leafy = vMat > 5.5 && vMat < 6.5, cloth = vMat > 7.5 && vMat < 8.5, skinny = vMat > 8.5 && vMat < 9.5;
   // leaves wrap the light round the crown and let some of it through; so, a little, does skin
   float nd0 = dot(n, uSunDir), wrap = leafy ? 0.35 : skinny ? 0.25 : cloth ? 0.1 : 0.0;
@@ -281,11 +325,13 @@ void main(){
   if (cloth) lit += alb*(uSky + uSunCol*0.3*sh)*pow(1.0 - max(dot(n, -uCamDir), 0.0), 1.6)*0.18;
   // a soft rim of sky light on round things, so figures and foliage stand off the ground
   if (vMat < 0.5 || vMat > 5.5) lit += alb*uSky*pow(1.0 - max(dot(n, -uCamDir), 0.0), 2.5)*(leafy ? 0.2 : 0.55);
+  // wet paving throws lamplight back; enamel and glass keep theirs to a glint
+  float lampK = vMat > 10.5 ? 1.0 : 1.0 + (1.0-rough)*1.5;
   for (int i=0;i<24;i++){ if (i>=uLamps) break;
     vec3 d = uLamp[i].xyz - vPos; float r2 = dot(d,d);
     float a = uLamp[i].w*2.3/(1.0 + r2*0.8) * smoothstep(81.0, 9.0, r2);
     a *= 0.35 + 0.65*max(dot(n, normalize(d)), 0.0);
-    lit += alb*vec3(1.0,0.70,0.36)*a*(leafy ? 0.45 : 1.0)*(1.0 + (1.0-rough)*1.5);
+    lit += alb*vec3(1.0,0.70,0.36)*a*(leafy ? 0.45 : 1.0)*lampK;
     // lamps stand doubled in the water, drawn out along the swell
     if (vMat > 1.5 && vMat < 2.5) { vec3 hl = normalize(normalize(d) - uCamDir); lit += vec3(1.0,0.74,0.42)*pow(max(dot(n, hl), 0.0), 420.0)*uLamp[i].w*smoothstep(110.0, 12.0, r2)*0.55; }
   }
@@ -309,10 +355,11 @@ void main(){ vMat = aMat; vec3 p = aPos; if (aMat > 5.5 && aMat < 6.5) { p += aN
 const DEPTH_FS = `#version 300 es
 precision highp float; in vec3 vPos; in float vMat; uniform float uBare;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); return mix(mix(hash(i), hash(i + vec2(1.0,0.0)), f.x), mix(hash(i + vec2(0.0,1.0)), hash(i + vec2(1.0,1.0)), f.x), f.y); }
 void main(){
-  // bare winter crowns throw a thin shadow, not the shadow of a tree in leaf
-  if (uBare > 0.01 && vMat > 5.5 && vMat < 6.5 && vPos.y > 1.25 && hash(floor(vPos.xz*13.0) + floor(vPos.y*13.0)*7.31) < uBare*0.955) discard;
-  if (vMat > 9.5 && uBare < 0.15) discard; // fine twigs are hidden while the tree is in leaf
+  // bare winter crowns throw a thin shadow, not the shadow of a tree in leaf (thinned as the main pass thins them)
+  if (uBare > 0.01 && vMat > 5.5 && vMat < 6.5 && vPos.y > 1.25 && vnoise(vPos.xz*9.0 + vPos.y*7.3)*0.6 + vnoise(vPos.xz*23.0 - vPos.y*19.0)*0.4 < uBare*1.0 - 0.1) discard;
+  if (vMat > 9.5 && vMat < 10.5 && uBare < 0.15) discard; // fine twigs are hidden while the tree is in leaf
 }`;
 
 const QUAD_VS = `#version 300 es

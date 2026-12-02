@@ -476,14 +476,22 @@ export function scooter(g: Geo, x: number, y: number, angle: number, col: V3): v
   g.place(x, y, 0, angle);
   wheel(g, -0.36, 0, 0.15, 0.15, "x", dk, 6);
   wheel(g, 0.38, 0, 0.15, 0.15, "x", dk, 6);
-  // floorboard, the swelling tail over the engine, a long seat
+  // floorboard, the swelling tail over the engine (enamel that takes the sky), a long seat
+  g.mat = MAT.gloss;
+  g.glow = 0;
+  g.on = 0;
   g.box(-0.2, -0.09, 0.12, 0.22, 0.09, 0.18, col);
-  g.orb(-0.3, 0, 0.3, 0.26, 0.11, 0.14, col, 10, 6);
+  g.orb(-0.3, 0, 0.3, 0.26, 0.11, 0.14, col, 12, 7);
+  g.mat = MAT.plain;
   g.orb(-0.26, 0, 0.45, 0.22, 0.085, 0.04, C("#2a2422"), 10, 4);
   // leg shield rising to the handlebars, headlamp, mirrors
+  g.mat = MAT.gloss;
   g.quad([0.2, -0.13, 0.14], [0.2, 0.13, 0.14], [0.36, 0.1, 0.62], [0.36, -0.1, 0.62], col);
+  g.orb(0.36, 0, 0.7, 0.07, 0.09, 0.06, col, 10, 6);
+  g.glow = 0.7;
   g.tube([0.38, 0, 0.15], [0.33, 0, 0.72], 0.022, 0.02, chrome, 6);
-  g.orb(0.36, 0, 0.7, 0.07, 0.09, 0.06, col, 8, 5);
+  g.glow = 0;
+  g.mat = MAT.plain;
   g.tube([0.33, -0.2, 0.74], [0.33, 0.2, 0.74], 0.014, 0.014, dk, 5);
   g.mat = MAT.glow;
   g.glow = 0.8;
@@ -494,28 +502,43 @@ export function scooter(g: Geo, x: number, y: number, angle: number, col: V3): v
     g.tube([0.33, s * 0.16, 0.74], [0.3, s * 0.2, 0.86], 0.006, 0.006, chrome, 4);
     g.orb(0.3, s * 0.2, 0.88, 0.012, 0.035, 0.028, chrome, 6, 4);
   }
+  g.mat = MAT.gloss;
   g.orb(0.38, 0, 0.27, 0.17, 0.05, 0.05, col, 8, 4);
+  g.mat = MAT.plain;
   g.tube([-0.05, 0.1, 0.12], [-0.02, 0.17, 0.0], 0.01, 0.01, chrome, 4);
   g.place(0, 0, 0);
 }
 
 export function car(g: Geo, x: number, y: number, angle: number, col: V3): void {
   const dk = C("#1d1c1f"),
-    glass = C("#26384a"),
-    chrome = C("#c9cfd2");
+    glass = C("#22323f"),
+    chrome = C("#c9cfd2"),
+    sill: V3 = [col[0] * 0.85, col[1] * 0.85, col[2] * 0.85];
   g.mat = MAT.plain;
   g.place(x, y, 0, angle);
   for (const wx of [-0.62, 0.62]) for (const wy of [-0.4, 0.4]) {
     g.orb(wx, wy, 0.16, 0.16, 0.07, 0.16, dk, 12, 6);
     g.orb(wx, wy + Math.sign(wy) * 0.05, 0.16, 0.09, 0.03, 0.09, chrome, 8, 4);
   }
-  // a boxy saloon of the eighties: sill, body, a glasshouse that leans in, bumpers
-  g.box(-1.02, -0.42, 0.12, 1.02, 0.42, 0.3, [col[0] * 0.85, col[1] * 0.85, col[2] * 0.85]);
-  g.box(-1.05, -0.43, 0.28, 1.05, 0.43, 0.56, col, 0.97);
+  // a boxy saloon of the eighties in lacquer that takes the sky: sill, body, a bonnet and a boot
+  // with a little crown to them, a glasshouse that leans in, bumpers
+  g.mat = MAT.gloss;
+  g.glow = 0;
+  g.on = 0;
+  g.box(-1.02, -0.42, 0.12, 1.02, 0.42, 0.3, sill);
+  g.box(-1.05, -0.43, 0.28, 1.05, 0.43, 0.55, col, 0.97);
+  g.arch(-1.04, -0.56, -0.42, 0.42, 0.55, 0.022, col, 6);
+  g.arch(0.4, 1.04, -0.42, 0.42, 0.55, 0.022, col, 6);
+  g.arch(-0.47, 0.34, -0.33, 0.33, 0.875, 0.028, col, 6);
+  for (const s of [-1, 1]) g.box(-0.02, s * 0.36 - 0.02, 0.56, 0.02, s * 0.36 + 0.02, 0.88, col);
+  g.glow = 1;
   g.box(-0.58, -0.4, 0.56, 0.42, 0.4, 0.88, glass, 0.8);
-  g.box(-0.47, -0.33, 0.87, 0.34, 0.33, 0.9, col);
+  g.glow = 0.7;
+  g.box(-1.1, -0.44, 0.2, -1.03, 0.44, 0.28, chrome);
+  g.box(1.03, -0.44, 0.2, 1.1, 0.44, 0.28, chrome);
+  g.glow = 0;
+  g.mat = MAT.plain;
   for (const s of [-1, 1]) {
-    g.box(-0.02, s * 0.36 - 0.02, 0.56, 0.02, s * 0.36 + 0.02, 0.88, col);
     g.box(-1.08, s * 0.3 - 0.08, 0.36, -1.05, s * 0.3 + 0.08, 0.46, C("#c8372d"));
     g.mat = MAT.glow;
     g.glow = 0.5;
@@ -524,8 +547,6 @@ export function car(g: Geo, x: number, y: number, angle: number, col: V3): void 
     g.mat = MAT.plain;
     g.orb(0.4, s * 0.47, 0.6, 0.04, 0.03, 0.03, dk, 6, 4);
   }
-  g.box(-1.1, -0.44, 0.2, -1.03, 0.44, 0.28, chrome);
-  g.box(1.03, -0.44, 0.2, 1.1, 0.44, 0.28, chrome);
   g.box(1.05, -0.16, 0.36, 1.065, 0.16, 0.46, dk);
   g.place(0, 0, 0);
 }

@@ -324,7 +324,7 @@ prop("planter", 29, 13, 1);
 prop("planter", 37, 13, 2);
 bench("bq1", 12, 24, "y");
 bench("bq2", 18, 24, "y");
-bench("bq3", 30, 24, "y");
+bench("bq3", 32, 24, "y");
 bench("bq4", 36, 24, "y");
 bench("be1", 42, 15, "x");
 bench("be2", 42, 20, "x");
