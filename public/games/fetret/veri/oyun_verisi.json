@@ -1,0 +1,2858 @@
+{
+  "surum": 2,
+  "aciklama": "FETRET oyun tasarım verisi. Buradaki sayılar, il sınırları, beceri puanları ve özellikler oyun kuralıdır, tarih iddiası değildir; tarih kayıtları tarih_verisi.json içindedir. 'tarihRef' alanı ilgili tarih kaydını gösterir.",
+  "sabitler": {
+    "turSayisi": 44,
+    "eylemPuani": 3,
+    "enCokSiyaset": 3,
+    "siyasetBekleme": 4,
+    "enCokTertip": 2,
+    "yurtCarpani": 1.15,
+    "yurtSonTur": 24,
+    "karsiYakaCarpani": 0.9,
+    "kisCarpani": 0.9,
+    "araziCarpani": 1.15,
+    "orduTavaniTaban": 14,
+    "orduTavaniInsan": 6,
+    "surgunOrduTavani": 24,
+    "askerBirimi": "yüz kişilik bölük"
+  },
+  "bolgeler": [
+    {
+      "id": "edirne",
+      "ad": "Edirne ve Trakya",
+      "yaka": "rumeli",
+      "gelir": 9,
+      "insan": 7,
+      "kale": 3,
+      "arazi": "ova",
+      "payitaht": true,
+      "kisa": "Edirne"
+    },
+    {
+      "id": "gelibolu",
+      "ad": "Gelibolu",
+      "yaka": "rumeli",
+      "gelir": 5,
+      "insan": 3,
+      "kale": 3,
+      "arazi": "kiyi",
+      "donanma": true,
+      "kisa": "Gelibolu"
+    },
+    {
+      "id": "filibe",
+      "ad": "Filibe",
+      "yaka": "rumeli",
+      "gelir": 6,
+      "insan": 6,
+      "kale": 2,
+      "arazi": "ova",
+      "kisa": "Filibe"
+    },
+    {
+      "id": "sofya",
+      "ad": "Sofya",
+      "yaka": "rumeli",
+      "gelir": 4,
+      "insan": 5,
+      "kale": 1,
+      "arazi": "dag",
+      "kisa": "Sofya"
+    },
+    {
+      "id": "nigbolu",
+      "ad": "Niğbolu ve Tuna boyu",
+      "yaka": "rumeli",
+      "gelir": 4,
+      "insan": 6,
+      "kale": 2,
+      "arazi": "ova",
+      "kisa": "Niğbolu"
+    },
+    {
+      "id": "silistre",
+      "ad": "Silistre ve Dobruca",
+      "yaka": "rumeli",
+      "gelir": 3,
+      "insan": 5,
+      "kale": 1,
+      "arazi": "ova",
+      "kisa": "Silistre"
+    },
+    {
+      "id": "uskup",
+      "ad": "Üsküp uçları",
+      "yaka": "rumeli",
+      "gelir": 5,
+      "insan": 6,
+      "kale": 2,
+      "arazi": "dag",
+      "kisa": "Üsküp"
+    },
+    {
+      "id": "serez",
+      "ad": "Serez ve Makedonya",
+      "yaka": "rumeli",
+      "gelir": 6,
+      "insan": 5,
+      "kale": 1,
+      "arazi": "ova",
+      "kisa": "Serez"
+    },
+    {
+      "id": "selanik",
+      "ad": "Selanik",
+      "yaka": "rumeli",
+      "gelir": 7,
+      "insan": 3,
+      "kale": 3,
+      "arazi": "kiyi",
+      "kisa": "Selanik"
+    },
+    {
+      "id": "tirhala",
+      "ad": "Tırhala (Tesalya)",
+      "yaka": "rumeli",
+      "gelir": 5,
+      "insan": 4,
+      "kale": 1,
+      "arazi": "ova",
+      "kisa": "Tırhala"
+    },
+    {
+      "id": "bursa",
+      "ad": "Bursa",
+      "yaka": "anadolu",
+      "gelir": 10,
+      "insan": 6,
+      "kale": 3,
+      "arazi": "ova",
+      "payitaht": true,
+      "kisa": "Bursa"
+    },
+    {
+      "id": "kocaeli",
+      "ad": "Kocaeli (İzmit)",
+      "yaka": "anadolu",
+      "gelir": 4,
+      "insan": 4,
+      "kale": 2,
+      "arazi": "kiyi",
+      "kisa": "Kocaeli"
+    },
+    {
+      "id": "karesi",
+      "ad": "Karesi (Balıkesir)",
+      "yaka": "anadolu",
+      "gelir": 5,
+      "insan": 5,
+      "kale": 1,
+      "arazi": "kiyi",
+      "kisa": "Karesi"
+    },
+    {
+      "id": "eskisehir",
+      "ad": "Sultanönü (Eskişehir)",
+      "yaka": "anadolu",
+      "gelir": 3,
+      "insan": 4,
+      "kale": 1,
+      "arazi": "ova",
+      "kisa": "Sultanönü"
+    },
+    {
+      "id": "bolu",
+      "ad": "Bolu",
+      "yaka": "anadolu",
+      "gelir": 3,
+      "insan": 4,
+      "kale": 1,
+      "arazi": "dag",
+      "kisa": "Bolu"
+    },
+    {
+      "id": "ankara",
+      "ad": "Ankara",
+      "yaka": "anadolu",
+      "gelir": 5,
+      "insan": 5,
+      "kale": 3,
+      "arazi": "ova",
+      "kisa": "Ankara"
+    },
+    {
+      "id": "amasya",
+      "ad": "Amasya",
+      "yaka": "anadolu",
+      "gelir": 6,
+      "insan": 7,
+      "kale": 3,
+      "arazi": "dag",
+      "kisa": "Amasya"
+    },
+    {
+      "id": "sivas",
+      "ad": "Tokat ve Sivas",
+      "yaka": "anadolu",
+      "gelir": 5,
+      "insan": 7,
+      "kale": 2,
+      "arazi": "dag",
+      "kisa": "Sivas"
+    }
+  ],
+  "komsuluk": [
+    [
+      "edirne",
+      "gelibolu"
+    ],
+    [
+      "edirne",
+      "filibe"
+    ],
+    [
+      "edirne",
+      "silistre"
+    ],
+    [
+      "edirne",
+      "serez"
+    ],
+    [
+      "filibe",
+      "sofya"
+    ],
+    [
+      "filibe",
+      "nigbolu"
+    ],
+    [
+      "sofya",
+      "nigbolu"
+    ],
+    [
+      "sofya",
+      "uskup"
+    ],
+    [
+      "nigbolu",
+      "silistre"
+    ],
+    [
+      "uskup",
+      "serez"
+    ],
+    [
+      "uskup",
+      "selanik"
+    ],
+    [
+      "serez",
+      "selanik"
+    ],
+    [
+      "selanik",
+      "tirhala"
+    ],
+    [
+      "bursa",
+      "kocaeli"
+    ],
+    [
+      "bursa",
+      "karesi"
+    ],
+    [
+      "bursa",
+      "eskisehir"
+    ],
+    [
+      "kocaeli",
+      "bolu"
+    ],
+    [
+      "kocaeli",
+      "eskisehir"
+    ],
+    [
+      "bolu",
+      "ankara"
+    ],
+    [
+      "eskisehir",
+      "ankara"
+    ],
+    [
+      "ankara",
+      "amasya"
+    ],
+    [
+      "ankara",
+      "sivas"
+    ],
+    [
+      "amasya",
+      "sivas"
+    ]
+  ],
+  "bogazlar": [
+    {
+      "uclar": [
+        "gelibolu",
+        "karesi"
+      ],
+      "ad": "Çanakkale Boğazı",
+      "donanmaYeter": true
+    },
+    {
+      "uclar": [
+        "edirne",
+        "kocaeli"
+      ],
+      "ad": "İstanbul Boğazı",
+      "donanmaYeter": false
+    }
+  ],
+  "saraylar": {
+    "bizans": {
+      "komsu": [
+        "edirne",
+        "kocaeli",
+        "selanik"
+      ],
+      "gecis": [
+        "sirbistan",
+        "eflak",
+        "germiyan",
+        "candar",
+        "karaman",
+        "aydin",
+        "saruhan_mentese",
+        "dulkadir"
+      ],
+      "denizle": [
+        "kocaeli",
+        "selanik"
+      ]
+    },
+    "sirbistan": {
+      "komsu": [
+        "uskup",
+        "sofya",
+        "nigbolu"
+      ],
+      "gecis": [
+        "eflak",
+        "bizans"
+      ]
+    },
+    "eflak": {
+      "komsu": [
+        "nigbolu",
+        "silistre"
+      ],
+      "gecis": [
+        "sirbistan",
+        "bizans",
+        "candar"
+      ]
+    },
+    "germiyan": {
+      "komsu": [
+        "eskisehir",
+        "karesi",
+        "bursa"
+      ],
+      "gecis": [
+        "karaman",
+        "candar",
+        "aydin",
+        "saruhan_mentese",
+        "dulkadir",
+        "bizans"
+      ]
+    },
+    "candar": {
+      "komsu": [
+        "bolu",
+        "ankara",
+        "amasya"
+      ],
+      "gecis": [
+        "germiyan",
+        "karaman",
+        "aydin",
+        "dulkadir",
+        "eflak",
+        "bizans"
+      ]
+    },
+    "karaman": {
+      "komsu": [
+        "ankara",
+        "eskisehir"
+      ],
+      "gecis": [
+        "germiyan",
+        "candar",
+        "aydin",
+        "saruhan_mentese",
+        "dulkadir",
+        "bizans"
+      ]
+    },
+    "aydin": {
+      "komsu": [],
+      "gecis": [
+        "germiyan",
+        "karaman",
+        "saruhan_mentese",
+        "bizans"
+      ]
+    },
+    "saruhan_mentese": {
+      "komsu": [
+        "karesi"
+      ],
+      "gecis": [
+        "germiyan",
+        "aydin",
+        "karaman",
+        "bizans"
+      ]
+    },
+    "dulkadir": {
+      "komsu": [
+        "sivas"
+      ],
+      "gecis": [
+        "karaman",
+        "candar",
+        "germiyan",
+        "bizans"
+      ]
+    }
+  },
+  "akinSiniri": {
+    "venedik": [
+      "tirhala",
+      "selanik"
+    ]
+  },
+  "makamlar": [
+    {
+      "id": "vezir",
+      "ad": "Vezir",
+      "beceri": "yonetim",
+      "uygun": [
+        "vezir"
+      ],
+      "enAzBeceri": 0,
+      "etki": "Her yönetim puanı geliri %3 artırır."
+    },
+    {
+      "id": "kazasker",
+      "ad": "Kazasker",
+      "beceri": "ilim",
+      "uygun": [
+        "ulema",
+        "vezir"
+      ],
+      "enAzBeceri": 6,
+      "etki": "Ulema desteğini besler; ilmi yüksekse fetva eşiğini düşürür."
+    },
+    {
+      "id": "beylerbeyi",
+      "ad": "Beylerbeyi",
+      "beceri": "savas",
+      "uygun": [
+        "bey",
+        "ucbeyi",
+        "vezir"
+      ],
+      "enAzBeceri": 5,
+      "etki": "Her savaş puanı muharebe gücünü %2 artırır."
+    },
+    {
+      "id": "subasi",
+      "ad": "Subaşı",
+      "beceri": "entrika",
+      "uygun": [
+        "bey",
+        "vezir"
+      ],
+      "enAzBeceri": 0,
+      "etki": "Tertiplerini hızlandırır, sana kurulan tertipleri açığa çıkarır."
+    }
+  ],
+  "ozellikler": {
+    "sadik": {
+      "ad": "Sadık",
+      "aciklama": "Efendisini kolay bırakmaz; sadakati yavaş değişir."
+    },
+    "donek": {
+      "ad": "Dönek",
+      "aciklama": "Rüzgâra göre saf tutar; sadakati oynaktır."
+    },
+    "hirsli": {
+      "ad": "Hırslı",
+      "aciklama": "Makam ister; makamsız kalırsa küser."
+    },
+    "tamahkar": {
+      "ad": "Tamahkâr",
+      "aciklama": "İhsana ve dolu hazineye düşkündür."
+    },
+    "gazi": {
+      "ad": "Gazi",
+      "aciklama": "Gaza ister; Hristiyan güçlerle ahitten hoşlanmaz."
+    },
+    "dindar": {
+      "ad": "Dindar",
+      "aciklama": "Ulemanın sözüne bakar; kardeş kanını unutmaz."
+    },
+    "kindar": {
+      "ad": "Kindar",
+      "aciklama": "Hatırı da kini de uzun sürer."
+    },
+    "temkinli": {
+      "ad": "Temkinli",
+      "aciklama": "Güçlü olanın yanında durur."
+    },
+    "magrur": {
+      "ad": "Mağrur",
+      "aciklama": "Baş eğmeyi sevmez; zayıf hükümdarı tanımaz."
+    },
+    "halkci": {
+      "ad": "Halkın adamı",
+      "aciklama": "Halkın desteğine bakar; saray erkânıyla arası soğuktur."
+    },
+    "comert": {
+      "ad": "Cömert",
+      "aciklama": "İhsanları daha çok gönül alır.",
+      "dayanak": "Oyun yorumu."
+    },
+    "zevke_duskun": {
+      "ad": "Zevke düşkün",
+      "aciklama": "Dirayetli veziri ölünce işleri bırakmaya meyleder.",
+      "dayanak": "Vakanüvislerin Süleyman'ı Edirne'de zevk ü sefa içinde göstermesi (WP-EDIRNE1410, WP-SULEYMAN)."
+    },
+    "sulhsever": {
+      "ad": "Sulhsever",
+      "aciklama": "Elçileri daha iyi karşılanır; gaziler ondan uzak durur.",
+      "dayanak": "1403 antlaşması ve sonraki barış siyaseti (WP-GALLIPOLI)."
+    },
+    "sabirli": {
+      "ad": "Sabırlı",
+      "aciklama": "Yenilgiden sonra meşruiyeti daha az sarsılır.",
+      "dayanak": "Oyun yorumu."
+    },
+    "adil": {
+      "ad": "Adil",
+      "aciklama": "Divanı halkı ve ulemayı daha çok memnun eder.",
+      "dayanak": "Oyun yorumu."
+    },
+    "sert": {
+      "ad": "Sert",
+      "aciklama": "Akıncı ve halk sever; köklü beyler ve vezirler ondan çekinir.",
+      "dayanak": "Akıncılara dayanıp Hristiyan komşulara sert davrandığı ve beylerinin onu bıraktığı aktarılır (WP-SELYMBRIA, TDV-FETRET)."
+    },
+    "gazi_sehzade": {
+      "ad": "Gazi şehzade",
+      "aciklama": "Akınları daha çok ganimet getirir.",
+      "dayanak": "Oyun yorumu."
+    },
+    "gururlu": {
+      "ad": "Gururlu",
+      "aciklama": "Ağabeyliğine güvenir; ahit teklifleri daha zor kabul görür.",
+      "dayanak": "Oyun yorumu."
+    }
+  },
+  "siyasetler": [
+    {
+      "id": "akin_serbest",
+      "ad": "Uçlara akın serbestliği",
+      "aciklama": "Akıncı beyleri sınırı dilediği gibi vurur. Gaziler ve uç beyleri memnun olur; Hristiyan komşular düşmanlaşır.",
+      "carpan": {},
+      "mevsimlik": {
+        "mesruiyet": {
+          "gazi": 1
+        },
+        "tavan": {
+          "gazi": 78
+        },
+        "aktorLutuf": {
+          "ucbeyi": 1.5
+        },
+        "hristiyanHafiza": -0.8,
+        "akce": 2
+      },
+      "dislar": [
+        "ahde_vefa"
+      ]
+    },
+    {
+      "id": "ahde_vefa",
+      "ad": "Ahde vefa",
+      "aciklama": "Hristiyan komşularla yapılan ahitler titizlikle korunur. Elçiler ve tüccarlar memnun olur; gaziler homurdanır.",
+      "carpan": {},
+      "mevsimlik": {
+        "mesruiyet": {
+          "gazi": -1
+        },
+        "taban": {
+          "gazi": 25
+        },
+        "hristiyanHafiza": 0.8,
+        "aktorLutuf": {
+          "tuccar": 1
+        }
+      },
+      "dislar": [
+        "akin_serbest"
+      ]
+    },
+    {
+      "id": "kul_ocagi",
+      "ad": "Kapıkulunu güçlendir",
+      "aciklama": "Ulufeli kapıkulu askeri çoğaltılır. Ordu daha iyi dövüşür ama bakımı artar; uç beyleri merkezin güçlenmesinden hoşlanmaz.",
+      "carpan": {
+        "muharebe": 1.08,
+        "bakim": 1.12
+      },
+      "mevsimlik": {
+        "aktorLutuf": {
+          "ucbeyi": -1
+        }
+      },
+      "dislar": [
+        "timar_bollugu"
+      ]
+    },
+    {
+      "id": "timar_bollugu",
+      "ad": "Beylere geniş tımar",
+      "aciklama": "Beylere bol tımar dağıtılır. Beyler bağlanır; hazineye giren gelir azalır.",
+      "carpan": {
+        "gelir": 0.88
+      },
+      "mevsimlik": {
+        "aktorLutuf": {
+          "bey": 1.5,
+          "ucbeyi": 1.5
+        }
+      },
+      "dislar": [
+        "kul_ocagi"
+      ]
+    },
+    {
+      "id": "vakif_muafiyeti",
+      "ad": "Vakıf muafiyetleri",
+      "aciklama": "Medrese ve zaviye vakıfları vergiden muaf tutulur. Ulema desteği artar; gelir azalır.",
+      "carpan": {
+        "gelir": 0.92
+      },
+      "mevsimlik": {
+        "mesruiyet": {
+          "ulema": 1
+        },
+        "tavan": {
+          "ulema": 78
+        }
+      },
+      "dislar": []
+    },
+    {
+      "id": "avariz",
+      "ad": "Olağanüstü avarız",
+      "aciklama": "Savaş bahanesiyle sürekli ek vergi toplanır. Hazine dolar; halk ezilir, illerde huzursuzluk artar.",
+      "carpan": {
+        "gelir": 1.2
+      },
+      "mevsimlik": {
+        "mesruiyet": {
+          "halk": -1.5
+        },
+        "taban": {
+          "halk": 10
+        },
+        "huzursuzluk": 0.5
+      },
+      "dislar": [
+        "esnaf_berati"
+      ]
+    },
+    {
+      "id": "esnaf_berati",
+      "ad": "Ahilere ve esnafa berat",
+      "aciklama": "Şehirlerin esnafına ve ahilerine ayrıcalık tanınır. Halk ve tüccarlar memnun olur; gelir biraz azalır.",
+      "carpan": {
+        "gelir": 0.95
+      },
+      "mevsimlik": {
+        "mesruiyet": {
+          "halk": 0.5
+        },
+        "tavan": {
+          "halk": 75
+        },
+        "aktorLutuf": {
+          "tuccar": 1.5
+        },
+        "huzursuzluk": -0.25
+      },
+      "dislar": [
+        "avariz"
+      ]
+    },
+    {
+      "id": "garibe_arka",
+      "ad": "Rençbere ve garibe arka çık",
+      "aciklama": "Köylünün ve yoksulun şikâyeti beyin sözünün önüne konur. Halk bağlanır; ulema ve köklü beyler soğur.",
+      "carpan": {},
+      "mevsimlik": {
+        "mesruiyet": {
+          "halk": 1,
+          "ulema": -0.5
+        },
+        "tavan": {
+          "halk": 80
+        },
+        "aktorLutuf": {
+          "bey": -1,
+          "vezir": -1
+        },
+        "huzursuzluk": -0.5
+      },
+      "dislar": []
+    }
+  ],
+  "zorluklar": {
+    "celebi": {
+      "ad": "Çelebi (kolay)",
+      "oyuncuGelir": 1.15,
+      "rakipGelir": 0.9,
+      "rakipEsik": 0.1
+    },
+    "sehzade": {
+      "ad": "Şehzade (olağan)",
+      "oyuncuGelir": 1.0,
+      "rakipGelir": 1.0,
+      "rakipEsik": 0.0
+    },
+    "padisah": {
+      "ad": "Padişah (zor)",
+      "oyuncuGelir": 0.9,
+      "rakipGelir": 1.12,
+      "rakipEsik": -0.1
+    }
+  },
+  "sehzadeler": [
+    {
+      "id": "suleyman",
+      "ad": "Emir Süleyman",
+      "renk": "#b3261e",
+      "renkAdi": "kırmızı",
+      "zorluk": "kolay",
+      "tanitim": "Edirne'de hazine, arşiv ve vezirler onda. Bizans ve Venedik'le masaya oturabilir; ama gazilerin gözünde tavizci bir beyefendi ve Rumeli'nin yarısı aslında uç beylerinin.",
+      "beceri": {
+        "savas": 5,
+        "yonetim": 6,
+        "entrika": 5,
+        "ilim": 6
+      },
+      "ozellikler": [
+        "comert",
+        "sulhsever",
+        "zevke_duskun"
+      ],
+      "yurt": [
+        "edirne",
+        "gelibolu"
+      ],
+      "evYaka": "rumeli",
+      "baslangic": {
+        "akce": 50,
+        "asker": 48,
+        "konum": "edirne",
+        "saray": null,
+        "bolgeler": [
+          "edirne",
+          "gelibolu",
+          "filibe",
+          "sofya",
+          "nigbolu",
+          "silistre",
+          "uskup",
+          "serez",
+          "selanik",
+          "tirhala"
+        ],
+        "mesruiyet": {
+          "hanedan": 64,
+          "ulema": 55,
+          "gazi": 34,
+          "halk": 50
+        }
+      },
+      "kisilik": {
+        "saldirganlik": 0.35,
+        "diplomasi": 0.9,
+        "imar": 0.6,
+        "zalim": 0.5,
+        "esik": 1.25,
+        "siyasetler": [
+          "ahde_vefa",
+          "esnaf_berati"
+        ]
+      },
+      "tarihRef": "suleyman"
+    },
+    {
+      "id": "mehmed",
+      "ad": "Çelebi Mehmed",
+      "renk": "#1f4e9c",
+      "renkAdi": "mavi",
+      "zorluk": "orta",
+      "tanitim": "Amasya-Tokat'ın Türkmen beyleri arasında küçük başlar, yavaş büyür. Sabrı, lalası Bayezid Paşa ve sağlam müttefikleri en büyük sermayesi.",
+      "beceri": {
+        "savas": 7,
+        "yonetim": 7,
+        "entrika": 6,
+        "ilim": 5
+      },
+      "ozellikler": [
+        "sabirli",
+        "adil"
+      ],
+      "yurt": [
+        "amasya",
+        "sivas"
+      ],
+      "evYaka": "anadolu",
+      "baslangic": {
+        "akce": 26,
+        "asker": 32,
+        "konum": "amasya",
+        "saray": null,
+        "bolgeler": [
+          "amasya",
+          "sivas"
+        ],
+        "mesruiyet": {
+          "hanedan": 46,
+          "ulema": 50,
+          "gazi": 54,
+          "halk": 56
+        }
+      },
+      "kisilik": {
+        "saldirganlik": 0.55,
+        "diplomasi": 0.7,
+        "imar": 0.7,
+        "zalim": 0.75,
+        "esik": 1.15,
+        "siyasetler": [
+          "timar_bollugu",
+          "vakif_muafiyeti"
+        ]
+      },
+      "tarihRef": "mehmed"
+    },
+    {
+      "id": "musa",
+      "ad": "Musa Çelebi",
+      "renk": "#2e7d32",
+      "renkAdi": "yeşil",
+      "zorluk": "zor (yüksek risk)",
+      "tanitim": "Ankara'da babasıyla esir düşmüş, topraksız bir emanet şehzade. Kozu Rumeli'nin uç beyleri, Eflak ve Şeyh Bedreddin; ya hep ya hiç.",
+      "beceri": {
+        "savas": 8,
+        "yonetim": 3,
+        "entrika": 5,
+        "ilim": 4
+      },
+      "ozellikler": [
+        "sert",
+        "gazi_sehzade"
+      ],
+      "yurt": [],
+      "evYaka": null,
+      "baslangic": {
+        "akce": 14,
+        "asker": 9,
+        "konum": null,
+        "saray": "germiyan",
+        "bolgeler": [],
+        "mesruiyet": {
+          "hanedan": 36,
+          "ulema": 36,
+          "gazi": 60,
+          "halk": 42
+        },
+        "emanet": true
+      },
+      "kisilik": {
+        "saldirganlik": 0.9,
+        "diplomasi": 0.4,
+        "imar": 0.2,
+        "zalim": 0.9,
+        "esik": 1.0,
+        "siyasetler": [
+          "akin_serbest",
+          "garibe_arka"
+        ]
+      },
+      "tarihRef": "musa"
+    },
+    {
+      "id": "isa",
+      "ad": "İsa Çelebi",
+      "renk": "#c79a12",
+      "renkAdi": "sarı",
+      "zorluk": "çok zor",
+      "tanitim": "Bursa onda ama dört yanı rakip. Tarihte ilk düşen o oldu; yazgıyı tersine çevirmek için beyliklerin ve ağabeyinin kapısını çalmak zorunda.",
+      "beceri": {
+        "savas": 4,
+        "yonetim": 5,
+        "entrika": 4,
+        "ilim": 5
+      },
+      "ozellikler": [
+        "gururlu"
+      ],
+      "yurt": [
+        "bursa",
+        "karesi"
+      ],
+      "evYaka": "anadolu",
+      "baslangic": {
+        "akce": 30,
+        "asker": 28,
+        "konum": "bursa",
+        "saray": null,
+        "bolgeler": [
+          "bursa",
+          "karesi"
+        ],
+        "mesruiyet": {
+          "hanedan": 50,
+          "ulema": 46,
+          "gazi": 44,
+          "halk": 46
+        }
+      },
+      "kisilik": {
+        "saldirganlik": 0.5,
+        "diplomasi": 0.8,
+        "imar": 0.4,
+        "zalim": 0.5,
+        "esik": 1.2,
+        "siyasetler": [
+          "esnaf_berati",
+          "timar_bollugu"
+        ]
+      },
+      "tarihRef": "isa"
+    }
+  ],
+  "aktorler": [
+    {
+      "id": "candarli_ali",
+      "ad": "Çandarlı Ali Paşa",
+      "tur": "vezir",
+      "yaka": "rumeli",
+      "guc": 0,
+      "maiyet": true,
+      "beceri": {
+        "savas": 5,
+        "yonetim": 9,
+        "entrika": 6,
+        "ilim": 7
+      },
+      "ozellikler": [
+        "sadik",
+        "temkinli"
+      ],
+      "taban": {
+        "suleyman": 78,
+        "isa": 40,
+        "mehmed": 38,
+        "musa": 25
+      },
+      "agirlik": {
+        "hanedan": 0.9,
+        "ulema": 0.5,
+        "gazi": 0.1,
+        "halk": 0.3,
+        "guc": 0.4,
+        "servet": 0.2,
+        "kan": 6
+      },
+      "ilkTaraf": "suleyman",
+      "ilkMakam": "vezir",
+      "tarihRef": "candarli_ali",
+      "profil": {
+        "cikar": "Devletin tek elde toplanması ve Çandarlı hanesinin vezirlikte kalması.",
+        "korku": "Uç beylerinin başına buyruk kalması ve Timur'un geri dönmesi.",
+        "hirs": "Efendisini Bursa'da, ata tahtında görmek."
+      }
+    },
+    {
+      "id": "candarli_ibrahim",
+      "ad": "Çandarlı İbrahim Paşa",
+      "tur": "vezir",
+      "yaka": "anadolu",
+      "guc": 0,
+      "maiyet": true,
+      "beceri": {
+        "savas": 3,
+        "yonetim": 7,
+        "entrika": 6,
+        "ilim": 8
+      },
+      "ozellikler": [
+        "temkinli",
+        "dindar"
+      ],
+      "rakip": [
+        "seyh_bedreddin"
+      ],
+      "taban": {
+        "suleyman": 55,
+        "isa": 55,
+        "mehmed": 50,
+        "musa": 40
+      },
+      "agirlik": {
+        "hanedan": 0.7,
+        "ulema": 0.8,
+        "gazi": 0.1,
+        "halk": 0.3,
+        "guc": 0.3,
+        "servet": 0.1,
+        "kan": 7
+      },
+      "ilkTaraf": null,
+      "tarihRef": "candarli_ibrahim",
+      "profil": {
+        "cikar": "Kadılık düzeninin ve medrese ulemasının sözünün geçmesi.",
+        "korku": "Sert bir hükümdarın elinde harcanmak; aykırı şeyhlerin yükselmesi.",
+        "hirs": "Ağabeyinin yerine vezirlik makamına oturmak."
+      }
+    },
+    {
+      "id": "bayezid_pasa",
+      "ad": "Amasyalı Bayezid Paşa",
+      "tur": "vezir",
+      "yaka": "anadolu",
+      "guc": 6,
+      "maiyet": true,
+      "beceri": {
+        "savas": 8,
+        "yonetim": 7,
+        "entrika": 6,
+        "ilim": 4
+      },
+      "ozellikler": [
+        "sadik"
+      ],
+      "taban": {
+        "suleyman": 25,
+        "isa": 25,
+        "mehmed": 85,
+        "musa": 30
+      },
+      "agirlik": {
+        "hanedan": 0.5,
+        "ulema": 0.3,
+        "gazi": 0.4,
+        "halk": 0.3,
+        "guc": 0.2,
+        "servet": 0.1,
+        "kan": 3
+      },
+      "ilkTaraf": "mehmed",
+      "ilkMakam": "vezir",
+      "tarihRef": "bayezid_pasa",
+      "profil": {
+        "cikar": "Ankara bozgunundan kurtardığı şehzadenin tahta çıkması.",
+        "korku": "Mehmed'in aceleyle kendini harcaması.",
+        "hirs": "Beylerbeyilik ve vezirlik."
+      }
+    },
+    {
+      "id": "imamzade_halil",
+      "ad": "İmamzade Halil Paşa",
+      "tur": "vezir",
+      "yaka": "anadolu",
+      "guc": 0,
+      "maiyet": true,
+      "beceri": {
+        "savas": 3,
+        "yonetim": 6,
+        "entrika": 4,
+        "ilim": 6
+      },
+      "ozellikler": [
+        "temkinli"
+      ],
+      "taban": {
+        "suleyman": 30,
+        "isa": 36,
+        "mehmed": 62,
+        "musa": 30
+      },
+      "agirlik": {
+        "hanedan": 0.6,
+        "ulema": 0.5,
+        "gazi": 0.1,
+        "halk": 0.3,
+        "guc": 0.4,
+        "servet": 0.2,
+        "kan": 5
+      },
+      "ilkTaraf": "mehmed",
+      "tarihRef": "imamzade_halil",
+      "profil": {
+        "cikar": "Divanın düzenli işlemesi.",
+        "korku": "Yanlış ata oynamak.",
+        "hirs": "Vezirlikte kalıcı olmak."
+      }
+    },
+    {
+      "id": "kor_sah_melik",
+      "ad": "Kör Şah Melik",
+      "tur": "vezir",
+      "yaka": "rumeli",
+      "guc": 0,
+      "maiyet": true,
+      "beceri": {
+        "savas": 3,
+        "yonetim": 6,
+        "entrika": 5,
+        "ilim": 4
+      },
+      "ozellikler": [
+        "hirsli"
+      ],
+      "taban": {
+        "suleyman": 20,
+        "isa": 25,
+        "mehmed": 30,
+        "musa": 75
+      },
+      "agirlik": {
+        "hanedan": 0.3,
+        "ulema": 0.2,
+        "gazi": 0.5,
+        "halk": 0.4,
+        "guc": 0.3,
+        "servet": 0.2,
+        "kan": 2
+      },
+      "ilkTaraf": "musa",
+      "ilkMakam": "vezir",
+      "tarihRef": "kor_sah_melik",
+      "profil": {
+        "cikar": "Musa'nın yanında yükselmek.",
+        "korku": "Çandarlılar gibi köklü vezir hanelerinin geri dönmesi.",
+        "hirs": "Edirne divanında vezirlik."
+      }
+    },
+    {
+      "id": "eyne_bey",
+      "ad": "Eyne Bey",
+      "tur": "bey",
+      "yaka": "rumeli",
+      "guc": 4,
+      "maiyet": true,
+      "beceri": {
+        "savas": 6,
+        "yonetim": 4,
+        "entrika": 5,
+        "ilim": 2
+      },
+      "ozellikler": [
+        "temkinli"
+      ],
+      "taban": {
+        "suleyman": 65,
+        "isa": 40,
+        "mehmed": 45,
+        "musa": 30
+      },
+      "agirlik": {
+        "hanedan": 0.5,
+        "ulema": 0.2,
+        "gazi": 0.4,
+        "halk": 0.2,
+        "guc": 0.5,
+        "servet": 0.3,
+        "kan": 4
+      },
+      "ilkTaraf": "suleyman",
+      "ilkMakam": "subasi",
+      "tarihRef": "eyne_bey",
+      "profil": {
+        "cikar": "Subaşılık ve yanındaki askerin geçimi.",
+        "korku": "Yenilen tarafta kalmak.",
+        "hirs": "Bir sancak."
+      }
+    },
+    {
+      "id": "hasan_aga",
+      "ad": "Yeniçeri Ağası Hasan Ağa",
+      "tur": "bey",
+      "yaka": "rumeli",
+      "guc": 5,
+      "maiyet": true,
+      "beceri": {
+        "savas": 7,
+        "yonetim": 3,
+        "entrika": 3,
+        "ilim": 2
+      },
+      "ozellikler": [
+        "tamahkar"
+      ],
+      "taban": {
+        "suleyman": 68,
+        "isa": 35,
+        "mehmed": 45,
+        "musa": 30
+      },
+      "agirlik": {
+        "hanedan": 0.6,
+        "ulema": 0.2,
+        "gazi": 0.2,
+        "halk": 0.1,
+        "guc": 0.5,
+        "servet": 0.6,
+        "kan": 3
+      },
+      "ilkTaraf": "suleyman",
+      "tarihRef": "hasan_aga",
+      "profil": {
+        "cikar": "Ulufenin vaktinde ödenmesi.",
+        "korku": "Ocağın dağıtılması.",
+        "hirs": "Kapıkulunun sözünün geçtiği bir saray."
+      }
+    },
+    {
+      "id": "koyun_musasi",
+      "ad": "Koyun Musası",
+      "tur": "bey",
+      "yaka": "rumeli",
+      "guc": 2,
+      "maiyet": true,
+      "beceri": {
+        "savas": 5,
+        "yonetim": 2,
+        "entrika": 8,
+        "ilim": 1
+      },
+      "ozellikler": [
+        "sadik",
+        "kindar"
+      ],
+      "taban": {
+        "suleyman": 15,
+        "isa": 20,
+        "mehmed": 20,
+        "musa": 85
+      },
+      "agirlik": {
+        "hanedan": 0.1,
+        "ulema": 0.0,
+        "gazi": 0.4,
+        "halk": 0.1,
+        "guc": 0.1,
+        "servet": 0.3,
+        "kan": 0
+      },
+      "ilkTaraf": "musa",
+      "ilkMakam": "subasi",
+      "tarihRef": "koyun_musasi",
+      "profil": {
+        "cikar": "Efendisi Musa'nın gözünde kalmak.",
+        "korku": "Efendisiz kalmak.",
+        "hirs": "Kirli işlerin tek adamı olmak."
+      }
+    },
+    {
+      "id": "evrenos",
+      "ad": "Evrenos Bey",
+      "tur": "ucbeyi",
+      "yaka": "rumeli",
+      "guc": 9,
+      "bolge": "serez",
+      "beceri": {
+        "savas": 9,
+        "yonetim": 6,
+        "entrika": 6,
+        "ilim": 3
+      },
+      "ozellikler": [
+        "gazi",
+        "temkinli"
+      ],
+      "taban": {
+        "suleyman": 60,
+        "isa": 30,
+        "mehmed": 46,
+        "musa": 44
+      },
+      "agirlik": {
+        "hanedan": 0.4,
+        "ulema": 0.1,
+        "gazi": 0.9,
+        "halk": 0.2,
+        "guc": 0.5,
+        "servet": 0.1,
+        "kan": 3
+      },
+      "ilkTaraf": "suleyman",
+      "ilkMakam": "beylerbeyi",
+      "tarihRef": "evrenos",
+      "profil": {
+        "cikar": "Ucun, akının ve kendi hanesinin serbestliği.",
+        "korku": "Uçları merkeze bağlamak isteyen sert bir hükümdar.",
+        "hirs": "Rumeli'de sözü geçen ilk bey olarak kalmak."
+      }
+    },
+    {
+      "id": "mihaloglu_mehmed",
+      "ad": "Mihaloğlu Mehmed Bey",
+      "tur": "ucbeyi",
+      "yaka": "rumeli",
+      "guc": 8,
+      "bolge": "nigbolu",
+      "beceri": {
+        "savas": 8,
+        "yonetim": 4,
+        "entrika": 5,
+        "ilim": 3
+      },
+      "ozellikler": [
+        "gazi",
+        "hirsli"
+      ],
+      "dost": [
+        "seyh_bedreddin"
+      ],
+      "taban": {
+        "suleyman": 50,
+        "isa": 28,
+        "mehmed": 40,
+        "musa": 62
+      },
+      "agirlik": {
+        "hanedan": 0.2,
+        "ulema": 0.0,
+        "gazi": 1.0,
+        "halk": 0.2,
+        "guc": 0.4,
+        "servet": 0.1,
+        "kan": 2
+      },
+      "ilkTaraf": "suleyman",
+      "tarihRef": "mihaloglu_mehmed",
+      "profil": {
+        "cikar": "Akıncının geçimi: sınır açık, ganimet bol olmalı.",
+        "korku": "Kâfirle ahit yapıp akını yasaklayan bir hükümdar.",
+        "hirs": "Rumeli beylerbeyliği."
+      }
+    },
+    {
+      "id": "pasa_yigit",
+      "ad": "Paşa Yiğit Bey",
+      "tur": "ucbeyi",
+      "yaka": "rumeli",
+      "guc": 8,
+      "bolge": "uskup",
+      "beceri": {
+        "savas": 8,
+        "yonetim": 5,
+        "entrika": 4,
+        "ilim": 2
+      },
+      "ozellikler": [
+        "gazi",
+        "temkinli"
+      ],
+      "taban": {
+        "suleyman": 60,
+        "isa": 30,
+        "mehmed": 45,
+        "musa": 48
+      },
+      "agirlik": {
+        "hanedan": 0.4,
+        "ulema": 0.1,
+        "gazi": 0.8,
+        "halk": 0.2,
+        "guc": 0.6,
+        "servet": 0.1,
+        "kan": 3
+      },
+      "ilkTaraf": "suleyman",
+      "tarihRef": "pasa_yigit",
+      "profil": {
+        "cikar": "Üsküp ucunun ve akın yollarının elinde kalması.",
+        "korku": "Kaybeden şehzadeyle birlikte batmak.",
+        "hirs": "Hanesini uçta kalıcı kılmak."
+      }
+    },
+    {
+      "id": "sinan_bey",
+      "ad": "Tırhala Beyi Sinan Bey",
+      "tur": "bey",
+      "yaka": "rumeli",
+      "guc": 5,
+      "bolge": "tirhala",
+      "beceri": {
+        "savas": 6,
+        "yonetim": 5,
+        "entrika": 4,
+        "ilim": 2
+      },
+      "ozellikler": [
+        "temkinli"
+      ],
+      "taban": {
+        "suleyman": 58,
+        "isa": 30,
+        "mehmed": 42,
+        "musa": 45
+      },
+      "agirlik": {
+        "hanedan": 0.5,
+        "ulema": 0.1,
+        "gazi": 0.6,
+        "halk": 0.2,
+        "guc": 0.6,
+        "servet": 0.2,
+        "kan": 3
+      },
+      "ilkTaraf": "suleyman",
+      "tarihRef": "sinan_bey",
+      "profil": {
+        "cikar": "Tesalya'daki sancağını korumak.",
+        "korku": "Bizans'a ya da Venedik'e bırakılacak bir toprağın beyi olmak.",
+        "hirs": "Kazanan tarafta yer almak."
+      }
+    },
+    {
+      "id": "sari_timurtas",
+      "ad": "Sarı Timurtaş Paşa",
+      "tur": "bey",
+      "yaka": "anadolu",
+      "guc": 6,
+      "bolge": "karesi",
+      "beceri": {
+        "savas": 6,
+        "yonetim": 4,
+        "entrika": 3,
+        "ilim": 2
+      },
+      "ozellikler": [
+        "sadik"
+      ],
+      "taban": {
+        "suleyman": 40,
+        "isa": 75,
+        "mehmed": 35,
+        "musa": 35
+      },
+      "agirlik": {
+        "hanedan": 0.6,
+        "ulema": 0.2,
+        "gazi": 0.4,
+        "halk": 0.2,
+        "guc": 0.5,
+        "servet": 0.2,
+        "kan": 4
+      },
+      "ilkTaraf": "isa",
+      "ilkMakam": "beylerbeyi",
+      "tarihRef": "sari_timurtas",
+      "profil": {
+        "cikar": "Bursa tahtının büyük ağabeyde kalması.",
+        "korku": "Amasya'dan gelen genç şehzadenin önünde bozguna uğramak.",
+        "hirs": "İsa'nın beylerbeyi olarak anılmak."
+      }
+    },
+    {
+      "id": "umur_bey",
+      "ad": "Timurtaş Paşaoğlu Umur Bey",
+      "tur": "bey",
+      "yaka": "anadolu",
+      "guc": 5,
+      "maiyet": true,
+      "beceri": {
+        "savas": 6,
+        "yonetim": 5,
+        "entrika": 4,
+        "ilim": 3
+      },
+      "ozellikler": [
+        "hirsli"
+      ],
+      "taban": {
+        "suleyman": 45,
+        "isa": 46,
+        "mehmed": 40,
+        "musa": 55
+      },
+      "agirlik": {
+        "hanedan": 0.4,
+        "ulema": 0.1,
+        "gazi": 0.6,
+        "halk": 0.2,
+        "guc": 0.3,
+        "servet": 0.2,
+        "kan": 2
+      },
+      "ilkTaraf": null,
+      "tarihRef": "umur_bey",
+      "profil": {
+        "cikar": "Timurtaş hanesinin eski itibarı.",
+        "korku": "Babasının adının unutulması.",
+        "hirs": "Bir beylerbeyilik."
+      }
+    },
+    {
+      "id": "mezid_bey",
+      "ad": "Mezid Bey",
+      "tur": "bey",
+      "yaka": "anadolu",
+      "guc": 6,
+      "bolge": "sivas",
+      "beceri": {
+        "savas": 7,
+        "yonetim": 3,
+        "entrika": 4,
+        "ilim": 2
+      },
+      "ozellikler": [
+        "magrur"
+      ],
+      "taban": {
+        "suleyman": 22,
+        "isa": 30,
+        "mehmed": 46,
+        "musa": 35
+      },
+      "agirlik": {
+        "hanedan": 0.1,
+        "ulema": 0.1,
+        "gazi": 0.5,
+        "halk": 0.5,
+        "guc": 0.7,
+        "servet": 0.2,
+        "kan": 2
+      },
+      "ilkTaraf": null,
+      "tarihRef": "mezid_bey",
+      "profil": {
+        "cikar": "Sivas-Tokat yöresinde kendi başına buyruk kalmak.",
+        "korku": "Osmanoğlu'nun yeniden güçlenip onu ezmesi.",
+        "hirs": "Rum'un sözü dinlenen beyi olmak."
+      }
+    },
+    {
+      "id": "seyh_bedreddin",
+      "ad": "Şeyh Bedreddin",
+      "tur": "ulema",
+      "yaka": "rumeli",
+      "guc": 0,
+      "beceri": {
+        "savas": 2,
+        "yonetim": 4,
+        "entrika": 5,
+        "ilim": 10
+      },
+      "ozellikler": [
+        "halkci"
+      ],
+      "rakip": [
+        "candarli_ibrahim",
+        "fazlullah"
+      ],
+      "dost": [
+        "mihaloglu_mehmed"
+      ],
+      "taban": {
+        "suleyman": 30,
+        "isa": 35,
+        "mehmed": 35,
+        "musa": 58
+      },
+      "agirlik": {
+        "hanedan": -0.3,
+        "ulema": -0.2,
+        "gazi": 0.4,
+        "halk": 1.0,
+        "guc": -0.2,
+        "servet": -0.2,
+        "kan": 5
+      },
+      "ilkTaraf": null,
+      "tarihRef": "seyh_bedreddin",
+      "profil": {
+        "cikar": "Halkın ve gazilerin hakkının gözetildiği bir düzen.",
+        "korku": "Medrese ulemasının ve köklü vezirlerin onu susturması.",
+        "hirs": "Sözünün ordunun kadılığında, hükmünün halk arasında geçmesi."
+      }
+    },
+    {
+      "id": "fazlullah",
+      "ad": "Gebze Kadısı Fazlullah",
+      "tur": "ulema",
+      "yaka": "anadolu",
+      "guc": 0,
+      "beceri": {
+        "savas": 1,
+        "yonetim": 5,
+        "entrika": 6,
+        "ilim": 7
+      },
+      "ozellikler": [
+        "dindar",
+        "temkinli"
+      ],
+      "rakip": [
+        "seyh_bedreddin"
+      ],
+      "taban": {
+        "suleyman": 50,
+        "isa": 46,
+        "mehmed": 54,
+        "musa": 30
+      },
+      "agirlik": {
+        "hanedan": 0.5,
+        "ulema": 1.0,
+        "gazi": 0.0,
+        "halk": 0.3,
+        "guc": 0.2,
+        "servet": 0.0,
+        "kan": 8
+      },
+      "ilkTaraf": null,
+      "tarihRef": "fazlullah",
+      "profil": {
+        "cikar": "Şer'i düzenin ve kadı hükmünün geçerli olması.",
+        "korku": "Kardeş kanıyla lekelenmiş bir tahta fetva vermek zorunda kalmak.",
+        "hirs": "İmparatorla şehzade arasında aranan aracı olmak."
+      }
+    },
+    {
+      "id": "ahmedi",
+      "ad": "Şair Ahmedî",
+      "tur": "ulema",
+      "yaka": "anadolu",
+      "guc": 0,
+      "beceri": {
+        "savas": 1,
+        "yonetim": 3,
+        "entrika": 3,
+        "ilim": 8
+      },
+      "ozellikler": [
+        "tamahkar"
+      ],
+      "taban": {
+        "suleyman": 56,
+        "isa": 42,
+        "mehmed": 52,
+        "musa": 30
+      },
+      "agirlik": {
+        "hanedan": 0.5,
+        "ulema": 0.7,
+        "gazi": 0.1,
+        "halk": 0.2,
+        "guc": 0.2,
+        "servet": 0.6,
+        "kan": 5
+      },
+      "ilkTaraf": null,
+      "tarihRef": "ahmedi",
+      "profil": {
+        "cikar": "Hamisinin cömertliği ve eserinin okunması.",
+        "korku": "Hamisiz kalmak.",
+        "hirs": "Adını hanedanın destanına yazdırmak."
+      }
+    },
+    {
+      "id": "bursa_tuccarlari",
+      "ad": "Bursa tüccarları",
+      "tur": "tuccar",
+      "yaka": "anadolu",
+      "guc": 0,
+      "bolge": "bursa",
+      "soyutlama": true,
+      "beceri": {
+        "savas": 0,
+        "yonetim": 4,
+        "entrika": 3,
+        "ilim": 2
+      },
+      "ozellikler": [
+        "tamahkar"
+      ],
+      "taban": {
+        "suleyman": 46,
+        "isa": 50,
+        "mehmed": 48,
+        "musa": 38
+      },
+      "agirlik": {
+        "hanedan": 0.2,
+        "ulema": 0.2,
+        "gazi": -0.2,
+        "halk": 0.6,
+        "guc": 0.4,
+        "servet": 0.3,
+        "kan": 3
+      },
+      "ilkTaraf": null,
+      "tarihRef": null,
+      "profil": {
+        "cikar": "Açık yollar, güvenli hanlar, düşük gümrük.",
+        "korku": "Şehrin bir kez daha yağmalanması.",
+        "hirs": "Kimin hükmü geçerse geçsin ticaretin sürmesi."
+      }
+    },
+    {
+      "id": "rumeli_tuccarlari",
+      "ad": "Edirne ve Gelibolu tüccarları",
+      "tur": "tuccar",
+      "yaka": "rumeli",
+      "guc": 0,
+      "bolge": "edirne",
+      "soyutlama": true,
+      "beceri": {
+        "savas": 0,
+        "yonetim": 4,
+        "entrika": 3,
+        "ilim": 2
+      },
+      "ozellikler": [
+        "tamahkar"
+      ],
+      "taban": {
+        "suleyman": 54,
+        "isa": 40,
+        "mehmed": 44,
+        "musa": 38
+      },
+      "agirlik": {
+        "hanedan": 0.2,
+        "ulema": 0.1,
+        "gazi": -0.3,
+        "halk": 0.5,
+        "guc": 0.4,
+        "servet": 0.3,
+        "kan": 3
+      },
+      "ilkTaraf": "suleyman",
+      "tarihRef": null,
+      "profil": {
+        "cikar": "Venedik ve Ceneviz gemileriyle kesintisiz alışveriş.",
+        "korku": "Akınların limanları kapatması.",
+        "hirs": "Boğaz ticaretinde pay."
+      }
+    },
+    {
+      "id": "bizans",
+      "ad": "Bizans (İmparator Manuel)",
+      "tur": "disguc",
+      "yaka": "rumeli",
+      "guc": 10,
+      "gemi": true,
+      "hristiyan": true,
+      "evlilik": true,
+      "taban": {
+        "suleyman": 50,
+        "isa": 46,
+        "mehmed": 46,
+        "musa": 36
+      },
+      "agirlik": {
+        "hanedan": 0.2,
+        "ulema": 0.0,
+        "gazi": -0.6,
+        "halk": 0.0,
+        "guc": -0.9,
+        "servet": 0.0,
+        "kan": 2
+      },
+      "ilkTaraf": null,
+      "tarihRef": "bizans",
+      "profil": {
+        "cikar": "Osmanoğullarının bölünmüş kalması ve 1403'te kazanılanların korunması.",
+        "korku": "Tek ve güçlü bir sultanın yeniden surların önüne gelmesi.",
+        "hirs": "Şehzadeleri birbirine kırdırıp hakem kalmak."
+      }
+    },
+    {
+      "id": "sirbistan",
+      "ad": "Sırbistan (Despot Stefan)",
+      "tur": "disguc",
+      "yaka": "rumeli",
+      "guc": 9,
+      "hristiyan": true,
+      "evlilik": true,
+      "taban": {
+        "suleyman": 46,
+        "isa": 30,
+        "mehmed": 42,
+        "musa": 40
+      },
+      "agirlik": {
+        "hanedan": 0.3,
+        "ulema": 0.0,
+        "gazi": -0.5,
+        "halk": 0.0,
+        "guc": -0.4,
+        "servet": 0.0,
+        "kan": 2
+      },
+      "ilkTaraf": null,
+      "tarihRef": "sirbistan",
+      "profil": {
+        "cikar": "Despotluğun Macar ile Osmanlı arasında ayakta kalması.",
+        "korku": "Akıncıların Morava vadisine dönmesi.",
+        "hirs": "Kardeşi Vuk'un ve Brankovićlerin payını tek elde toplamak."
+      }
+    },
+    {
+      "id": "eflak",
+      "ad": "Eflak (Voyvoda Mircea)",
+      "tur": "disguc",
+      "yaka": "rumeli",
+      "guc": 8,
+      "hristiyan": true,
+      "evlilik": true,
+      "taban": {
+        "suleyman": 30,
+        "isa": 26,
+        "mehmed": 36,
+        "musa": 55
+      },
+      "agirlik": {
+        "hanedan": 0.0,
+        "ulema": 0.0,
+        "gazi": -0.2,
+        "halk": 0.0,
+        "guc": -0.7,
+        "servet": 0.0,
+        "kan": 1
+      },
+      "ilkTaraf": null,
+      "tarihRef": "eflak",
+      "profil": {
+        "cikar": "Tuna'nın güneyinde kendisine borçlu bir Osmanlı şehzadesi.",
+        "korku": "Edirne'de güçlü bir hükümdarın Tuna'yı yeniden geçmesi.",
+        "hirs": "Dobruca ve Silistre."
+      }
+    },
+    {
+      "id": "venedik",
+      "ad": "Venedik",
+      "tur": "disguc",
+      "yaka": "rumeli",
+      "guc": 0,
+      "gemi": true,
+      "ticaret": true,
+      "hristiyan": true,
+      "taban": {
+        "suleyman": 50,
+        "isa": 36,
+        "mehmed": 40,
+        "musa": 32
+      },
+      "agirlik": {
+        "hanedan": 0.2,
+        "ulema": 0.0,
+        "gazi": -0.6,
+        "halk": 0.1,
+        "guc": 0.2,
+        "servet": 0.2,
+        "kan": 1
+      },
+      "ilkTaraf": null,
+      "tarihRef": "venedik",
+      "profil": {
+        "cikar": "Ege'deki limanların ve tahıl ticaretinin güvenliği.",
+        "korku": "Gelibolu'da güçlü bir Osmanlı donanması.",
+        "hirs": "Kim hükmederse onunla en ucuz ahdi yapmak."
+      }
+    },
+    {
+      "id": "ceneviz",
+      "ad": "Ceneviz",
+      "tur": "disguc",
+      "yaka": "anadolu",
+      "guc": 0,
+      "gemi": true,
+      "ticaret": true,
+      "hristiyan": true,
+      "taban": {
+        "suleyman": 46,
+        "isa": 46,
+        "mehmed": 46,
+        "musa": 36
+      },
+      "agirlik": {
+        "hanedan": 0.1,
+        "ulema": 0.0,
+        "gazi": -0.4,
+        "halk": 0.1,
+        "guc": -0.2,
+        "servet": 0.2,
+        "kan": 1
+      },
+      "ilkTaraf": null,
+      "tarihRef": "ceneviz",
+      "profil": {
+        "cikar": "Pera, Sakız ve Karadeniz kolonilerinin haraçsız ticareti.",
+        "korku": "Venedik'in tek başına ahit yapması.",
+        "hirs": "Boğaz geçişlerinden para kazanmak."
+      }
+    },
+    {
+      "id": "karaman",
+      "ad": "Karamanoğulları (Mehmed Bey)",
+      "tur": "disguc",
+      "yaka": "anadolu",
+      "guc": 9,
+      "evlilik": true,
+      "taban": {
+        "suleyman": 36,
+        "isa": 40,
+        "mehmed": 32,
+        "musa": 45
+      },
+      "agirlik": {
+        "hanedan": -0.2,
+        "ulema": 0.1,
+        "gazi": 0.0,
+        "halk": 0.0,
+        "guc": -0.9,
+        "servet": 0.0,
+        "kan": 1
+      },
+      "ilkTaraf": null,
+      "tarihRef": "karaman",
+      "profil": {
+        "cikar": "Anadolu'da Osmanlı üstünlüğünün bir daha kurulmaması.",
+        "korku": "Anadolu'yu tek başına toplayan bir Osmanoğlu.",
+        "hirs": "Bursa'ya kadar uzanmak."
+      }
+    },
+    {
+      "id": "germiyan",
+      "ad": "Germiyanoğulları (II. Yakub)",
+      "tur": "disguc",
+      "yaka": "anadolu",
+      "guc": 5,
+      "evlilik": true,
+      "taban": {
+        "suleyman": 36,
+        "isa": 45,
+        "mehmed": 42,
+        "musa": 60
+      },
+      "agirlik": {
+        "hanedan": 0.0,
+        "ulema": 0.1,
+        "gazi": 0.0,
+        "halk": 0.0,
+        "guc": -0.4,
+        "servet": 0.1,
+        "kan": 1
+      },
+      "ilkTaraf": "musa",
+      "tarihRef": "germiyan",
+      "profil": {
+        "cikar": "Timur'un geri verdiği beyliğin elde kalması.",
+        "korku": "Karaman'ın ya da güçlü bir Osmanoğlu'nun Kütahya'ya göz dikmesi.",
+        "hirs": "Elindeki şehzadeyi iyi fiyata kullanmak."
+      }
+    },
+    {
+      "id": "candar",
+      "ad": "Candaroğulları (İsfendiyar Bey)",
+      "tur": "disguc",
+      "yaka": "anadolu",
+      "guc": 6,
+      "evlilik": true,
+      "taban": {
+        "suleyman": 30,
+        "isa": 50,
+        "mehmed": 42,
+        "musa": 50
+      },
+      "agirlik": {
+        "hanedan": 0.0,
+        "ulema": 0.1,
+        "gazi": 0.0,
+        "halk": 0.0,
+        "guc": -0.6,
+        "servet": 0.1,
+        "kan": 1
+      },
+      "ilkTaraf": null,
+      "tarihRef": "candar",
+      "profil": {
+        "cikar": "Kastamonu ve Sinop'un bağımsızlığı.",
+        "korku": "Amasya'dan büyüyen komşu.",
+        "hirs": "Sinop limanından şehzade ve asker taşıyıp söz sahibi olmak."
+      }
+    },
+    {
+      "id": "aydin",
+      "ad": "İzmiroğlu Cüneyd Bey",
+      "tur": "disguc",
+      "yaka": "anadolu",
+      "guc": 6,
+      "ozellikler": [
+        "donek"
+      ],
+      "taban": {
+        "suleyman": 46,
+        "isa": 50,
+        "mehmed": 32,
+        "musa": 40
+      },
+      "agirlik": {
+        "hanedan": 0.0,
+        "ulema": 0.0,
+        "gazi": 0.1,
+        "halk": 0.0,
+        "guc": -0.3,
+        "servet": 0.3,
+        "kan": 1
+      },
+      "ilkTaraf": null,
+      "tarihRef": "aydin",
+      "profil": {
+        "cikar": "İzmir ve Ayasuluk'un kendi elinde kalması.",
+        "korku": "Kimin kazanacağını yanlış tahmin etmek.",
+        "hirs": "Her şehzadeden bir sancak koparmak."
+      }
+    },
+    {
+      "id": "saruhan_mentese",
+      "ad": "Saruhan ve Menteşe beyleri",
+      "tur": "disguc",
+      "yaka": "anadolu",
+      "guc": 5,
+      "taban": {
+        "suleyman": 38,
+        "isa": 48,
+        "mehmed": 34,
+        "musa": 40
+      },
+      "agirlik": {
+        "hanedan": 0.0,
+        "ulema": 0.1,
+        "gazi": 0.0,
+        "halk": 0.0,
+        "guc": -0.5,
+        "servet": 0.1,
+        "kan": 1
+      },
+      "ilkTaraf": null,
+      "tarihRef": "saruhan_mentese",
+      "profil": {
+        "cikar": "Timur'un geri verdiği toprakların korunması.",
+        "korku": "Bursa'da güçlü bir Osmanoğlu.",
+        "hirs": "Komşu beyliklerle birlikte ayakta kalmak."
+      }
+    },
+    {
+      "id": "dulkadir",
+      "ad": "Dulkadıroğulları (Nasıreddin Mehmed)",
+      "tur": "disguc",
+      "yaka": "anadolu",
+      "guc": 6,
+      "evlilik": true,
+      "taban": {
+        "suleyman": 26,
+        "isa": 26,
+        "mehmed": 54,
+        "musa": 30
+      },
+      "agirlik": {
+        "hanedan": 0.2,
+        "ulema": 0.1,
+        "gazi": 0.1,
+        "halk": 0.0,
+        "guc": 0.1,
+        "servet": 0.0,
+        "kan": 1
+      },
+      "ilkTaraf": null,
+      "tarihRef": "dulkadir",
+      "profil": {
+        "cikar": "Memlûk ile Osmanlı arasında sağlam bir dünür.",
+        "korku": "Karaman'ın doğuya yayılması.",
+        "hirs": "Damadını tahtta görmek."
+      }
+    }
+  ],
+  "hedefler": [
+    {
+      "id": "s1",
+      "sehzade": "suleyman",
+      "ad": "Edirne'de düzen",
+      "aciklama": "Divanın dört makamından en az üçünü doldur.",
+      "kosul": {
+        "makamDolu": 3
+      },
+      "odul": {
+        "akce": 10
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TDV-FETRET"
+      ]
+    },
+    {
+      "id": "s2",
+      "sehzade": "suleyman",
+      "ad": "Masada kazan",
+      "aciklama": "Hristiyan güçlerden en az ikisiyle ahit ya da evlilik bağı kur.",
+      "kosul": {
+        "ittifakSayisi": {
+          "icinden": [
+            "bizans",
+            "venedik",
+            "ceneviz",
+            "sirbistan",
+            "eflak"
+          ],
+          "enAz": 2
+        }
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 3
+        },
+        "hafiza": {
+          "rumeli_tuccarlari": 8
+        }
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "WP-GALLIPOLI"
+      ]
+    },
+    {
+      "id": "s3",
+      "sehzade": "suleyman",
+      "ad": "Uçları dizginle",
+      "aciklama": "Evrenos, Paşa Yiğit ve Mihaloğlu aynı anda senin safında olsun.",
+      "kosul": {
+        "tur": [
+          9,
+          44
+        ],
+        "aktorBende": [
+          "evrenos",
+          "pasa_yigit",
+          "mihaloglu_mehmed"
+        ]
+      },
+      "odul": {
+        "mesruiyet": {
+          "gazi": 6
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "WP-MIHALOGLU"
+      ]
+    },
+    {
+      "id": "s4",
+      "sehzade": "suleyman",
+      "ad": "Ata tahtı Bursa",
+      "aciklama": "Bursa'yı ele geçir.",
+      "kosul": {
+        "sahip": [
+          "bursa"
+        ]
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 8
+        }
+      },
+      "onkosul": [
+        "s1"
+      ],
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "WP-INTERREGNUM",
+        "KASTRITSIS"
+      ]
+    },
+    {
+      "id": "s5",
+      "sehzade": "suleyman",
+      "ad": "Anadolu yakası",
+      "aciklama": "Anadolu'da en az dört il tut.",
+      "kosul": {
+        "sahipSayisi": {
+          "yaka": "anadolu",
+          "enAz": 4
+        }
+      },
+      "odul": {
+        "asker": 8
+      },
+      "onkosul": [
+        "s4"
+      ],
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TDV-FETRET"
+      ]
+    },
+    {
+      "id": "s6",
+      "sehzade": "suleyman",
+      "ad": "Gaziye gönül",
+      "aciklama": "Gazi meşruiyetini 55'e çıkar.",
+      "kosul": {
+        "mesruiyetEnAz": {
+          "gazi": 55
+        }
+      },
+      "odul": {
+        "mesruiyet": {
+          "halk": 4
+        },
+        "hafiza": {
+          "evrenos": 6,
+          "pasa_yigit": 6
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "WP-GALLIPOLI"
+      ]
+    },
+    {
+      "id": "s7",
+      "sehzade": "suleyman",
+      "ad": "Son rakip",
+      "aciklama": "Hayatta yalnız bir kardeşin kalsın.",
+      "kosul": {
+        "rakipEnCok": 1
+      },
+      "odul": {
+        "akce": 20
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "WP-SULEYMAN"
+      ]
+    },
+    {
+      "id": "s8",
+      "sehzade": "suleyman",
+      "ad": "İki yakanın emiri",
+      "aciklama": "On dört il tut.",
+      "kosul": {
+        "sahipSayisi": {
+          "enAz": 14
+        }
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 5,
+          "halk": 3
+        }
+      },
+      "onkosul": [
+        "s5"
+      ],
+      "etiket": "alternatif",
+      "kaynak": [
+        "TDV-FETRET"
+      ]
+    },
+    {
+      "id": "m1",
+      "sehzade": "mehmed",
+      "ad": "Rum'u derle",
+      "aciklama": "Amasya ve Tokat-Sivas elinde olsun, Mezid Bey safına geçsin.",
+      "kosul": {
+        "sahip": [
+          "amasya",
+          "sivas"
+        ],
+        "aktorBende": [
+          "mezid_bey"
+        ]
+      },
+      "odul": {
+        "asker": 6,
+        "mesruiyet": {
+          "gazi": 3
+        }
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TDV-MEHMED1",
+        "BIYOGRAFYA-MEHMED"
+      ]
+    },
+    {
+      "id": "m2",
+      "sehzade": "mehmed",
+      "ad": "Ankara kapısı",
+      "aciklama": "Ankara'yı al.",
+      "kosul": {
+        "sahip": [
+          "ankara"
+        ]
+      },
+      "odul": {
+        "akce": 10
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TDV-MEHMED1"
+      ]
+    },
+    {
+      "id": "m3",
+      "sehzade": "mehmed",
+      "ad": "Dulkadır dünürü",
+      "aciklama": "Dulkadıroğulları ile evlilik ya da ahit bağı kur.",
+      "kosul": {
+        "ittifakSayisi": {
+          "icinden": [
+            "dulkadir"
+          ],
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "asker": 4,
+        "hafiza": {
+          "dulkadir": 8
+        }
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "WP-MEHMED1"
+      ]
+    },
+    {
+      "id": "m4",
+      "sehzade": "mehmed",
+      "ad": "Bursa'da cülus",
+      "aciklama": "Bursa'yı al ve hükümdarlığını ilan et.",
+      "kosul": {
+        "sahip": [
+          "bursa"
+        ],
+        "ilan": true
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 8,
+          "ulema": 3
+        }
+      },
+      "onkosul": [
+        "m2"
+      ],
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "KASTRITSIS",
+        "WP-ULUBAD"
+      ]
+    },
+    {
+      "id": "m5",
+      "sehzade": "mehmed",
+      "ad": "Anadolu'yu topla",
+      "aciklama": "Anadolu'da en az yedi il tut.",
+      "kosul": {
+        "sahipSayisi": {
+          "yaka": "anadolu",
+          "enAz": 7
+        }
+      },
+      "odul": {
+        "asker": 8,
+        "mesruiyet": {
+          "halk": 5
+        }
+      },
+      "onkosul": [
+        "m4"
+      ],
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TDV-FETRET"
+      ]
+    },
+    {
+      "id": "m6",
+      "sehzade": "mehmed",
+      "ad": "Beylikleri yatıştır",
+      "aciklama": "Anadolu beyliklerinden en az ikisiyle ahit ya da evlilik bağı kur.",
+      "kosul": {
+        "ittifakSayisi": {
+          "icinden": [
+            "germiyan",
+            "candar",
+            "karaman",
+            "aydin",
+            "saruhan_mentese",
+            "dulkadir"
+          ],
+          "enAz": 2
+        }
+      },
+      "odul": {
+        "akce": 12
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TDV-FETRET"
+      ]
+    },
+    {
+      "id": "m7",
+      "sehzade": "mehmed",
+      "ad": "Boğazı aç",
+      "aciklama": "Gemi verecek bir dost bul ya da Gelibolu'yu al.",
+      "kosul": {
+        "gemi": true
+      },
+      "odul": {
+        "akce": 10
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TDV-FETRET",
+        "WP-INCEGIZ"
+      ]
+    },
+    {
+      "id": "m8",
+      "sehzade": "mehmed",
+      "ad": "Rumeli'ye ayak bas",
+      "aciklama": "Rumeli'de bir il tut.",
+      "kosul": {
+        "sahipSayisi": {
+          "yaka": "rumeli",
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "mesruiyet": {
+          "gazi": 5,
+          "hanedan": 3
+        }
+      },
+      "onkosul": [
+        "m7"
+      ],
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "WP-CAMURLU"
+      ]
+    },
+    {
+      "id": "u1",
+      "sehzade": "musa",
+      "ad": "Emanetten çık",
+      "aciklama": "Kendi adına bir il tut.",
+      "kosul": {
+        "sahipSayisi": {
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "asker": 5
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TDV-FETRET"
+      ]
+    },
+    {
+      "id": "u2",
+      "sehzade": "musa",
+      "ad": "Tuna'nın ötesi",
+      "aciklama": "Eflak ile ahit ya da evlilik bağı kur.",
+      "kosul": {
+        "ittifakSayisi": {
+          "icinden": [
+            "eflak"
+          ],
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "hafiza": {
+          "eflak": 10
+        },
+        "asker": 4
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "WP-MUSA",
+        "ELAM2011"
+      ]
+    },
+    {
+      "id": "u3",
+      "sehzade": "musa",
+      "ad": "Akıncının gönlü",
+      "aciklama": "Mihaloğlu Mehmed Bey'i safına kat.",
+      "kosul": {
+        "aktorBende": [
+          "mihaloglu_mehmed"
+        ]
+      },
+      "odul": {
+        "asker": 6,
+        "mesruiyet": {
+          "gazi": 5
+        }
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "WP-MIHALOGLU"
+      ]
+    },
+    {
+      "id": "u4",
+      "sehzade": "musa",
+      "ad": "Uç beyleri safında",
+      "aciklama": "Evrenos, Paşa Yiğit, Mihaloğlu ve Sinan Bey'den en az üçü senin safında olsun.",
+      "kosul": {
+        "aktorSayisi": {
+          "icinden": [
+            "evrenos",
+            "pasa_yigit",
+            "mihaloglu_mehmed",
+            "sinan_bey"
+          ],
+          "enAz": 3
+        }
+      },
+      "odul": {
+        "asker": 8
+      },
+      "onkosul": [
+        "u3"
+      ],
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "WP-KOSMIDION",
+        "WP-MIHALOGLU"
+      ]
+    },
+    {
+      "id": "u5",
+      "sehzade": "musa",
+      "ad": "Edirne tahtı",
+      "aciklama": "Edirne'yi al.",
+      "kosul": {
+        "sahip": [
+          "edirne"
+        ]
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 10
+        }
+      },
+      "onkosul": [
+        "u1"
+      ],
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "WP-SULEYMAN",
+        "TDV-FETRET"
+      ]
+    },
+    {
+      "id": "u6",
+      "sehzade": "musa",
+      "ad": "Şeyhin duası",
+      "aciklama": "Şeyh Bedreddin'i kazasker yap.",
+      "kosul": {
+        "makam": {
+          "kazasker": "seyh_bedreddin"
+        }
+      },
+      "odul": {
+        "mesruiyet": {
+          "halk": 6
+        }
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TDV-FETRET",
+        "WP-MUSA"
+      ]
+    },
+    {
+      "id": "u7",
+      "sehzade": "musa",
+      "ad": "Kostantiniyye kapısında",
+      "aciklama": "Edirne ve Gelibolu elindeyken en az altmış bölük asker topla.",
+      "kosul": {
+        "sahip": [
+          "edirne",
+          "gelibolu"
+        ],
+        "enAz": {
+          "asker": 60
+        }
+      },
+      "odul": {
+        "mesruiyet": {
+          "gazi": 8
+        },
+        "akce": 12
+      },
+      "onkosul": [
+        "u5"
+      ],
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "WP-SIEGE1411"
+      ]
+    },
+    {
+      "id": "u8",
+      "sehzade": "musa",
+      "ad": "İki yakanın sahibi",
+      "aciklama": "Rumeli'de altı, Anadolu'da bir il tut.",
+      "kosul": {
+        "sahipSayisi": {
+          "yaka": "rumeli",
+          "enAz": 6
+        },
+        "yaka": "anadolu"
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 6,
+          "halk": 4
+        }
+      },
+      "onkosul": [
+        "u5"
+      ],
+      "etiket": "alternatif",
+      "kaynak": [
+        "TDV-FETRET"
+      ]
+    },
+    {
+      "id": "i1",
+      "sehzade": "isa",
+      "ad": "Bursa'yı tut",
+      "aciklama": "1404 güzünde Bursa hâlâ elinde olsun.",
+      "kosul": {
+        "sahip": [
+          "bursa"
+        ],
+        "tur": [
+          9,
+          44
+        ]
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 6
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "WP-ISA",
+        "KASTRITSIS"
+      ]
+    },
+    {
+      "id": "i2",
+      "sehzade": "isa",
+      "ad": "Beylerle omuz omuza",
+      "aciklama": "Anadolu beyliklerinden en az ikisiyle ahit ya da evlilik bağı kur.",
+      "kosul": {
+        "ittifakSayisi": {
+          "icinden": [
+            "germiyan",
+            "candar",
+            "karaman",
+            "aydin",
+            "saruhan_mentese"
+          ],
+          "enAz": 2
+        }
+      },
+      "odul": {
+        "asker": 6
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TDV-FETRET"
+      ]
+    },
+    {
+      "id": "i3",
+      "sehzade": "isa",
+      "ad": "Sikke ve hutbe",
+      "aciklama": "Hükümdarlığını ilan et.",
+      "kosul": {
+        "ilan": true
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 4
+        },
+        "akce": 6
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "WP-INTERREGNUM"
+      ]
+    },
+    {
+      "id": "i4",
+      "sehzade": "isa",
+      "ad": "Sultanönü ve Kocaeli",
+      "aciklama": "Eskişehir ve Kocaeli'yi al.",
+      "kosul": {
+        "sahip": [
+          "eskisehir",
+          "kocaeli"
+        ]
+      },
+      "odul": {
+        "akce": 10
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "TDV-FETRET"
+      ]
+    },
+    {
+      "id": "i5",
+      "sehzade": "isa",
+      "ad": "Mehmed'i durdur",
+      "aciklama": "Çelebi Mehmed'e karşı bir muharebe kazan.",
+      "kosul": {
+        "zafer": {
+          "rakip": "mehmed",
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "mesruiyet": {
+          "gazi": 6,
+          "hanedan": 3
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "WP-ULUBAD"
+      ]
+    },
+    {
+      "id": "i6",
+      "sehzade": "isa",
+      "ad": "Batı Anadolu senin",
+      "aciklama": "Bursa, Karesi, Kocaeli, Eskişehir ve Bolu elinde olsun.",
+      "kosul": {
+        "sahip": [
+          "bursa",
+          "karesi",
+          "kocaeli",
+          "eskisehir",
+          "bolu"
+        ]
+      },
+      "odul": {
+        "asker": 6,
+        "mesruiyet": {
+          "halk": 5
+        }
+      },
+      "onkosul": [
+        "i4"
+      ],
+      "etiket": "alternatif",
+      "kaynak": [
+        "TDV-FETRET"
+      ]
+    },
+    {
+      "id": "i7",
+      "sehzade": "isa",
+      "ad": "Yazgıyı çevir",
+      "aciklama": "1407 güzünü gör.",
+      "kosul": {
+        "tur": [
+          21,
+          44
+        ]
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 6,
+          "ulema": 3
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "WP-ISA",
+        "TDV-FETRET"
+      ]
+    },
+    {
+      "id": "i8",
+      "sehzade": "isa",
+      "ad": "Anadolu'nun efendisi",
+      "aciklama": "Anadolu'da en az yedi il tut.",
+      "kosul": {
+        "sahipSayisi": {
+          "yaka": "anadolu",
+          "enAz": 7
+        }
+      },
+      "odul": {
+        "asker": 8,
+        "mesruiyet": {
+          "hanedan": 5
+        }
+      },
+      "onkosul": [
+        "i6"
+      ],
+      "etiket": "alternatif",
+      "kaynak": [
+        "TDV-FETRET"
+      ]
+    }
+  ]
+}

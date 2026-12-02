@@ -1,0 +1,87 @@
+{
+  "oyunlar": [
+    {
+      "sehzade": "suleyman",
+      "mod": "tarihi",
+      "ekran": "1366x768",
+      "sonuc": "olum",
+      "mevsim": 29,
+      "eylem": 57,
+      "dugme": 130,
+      "pencere": {
+        "kart": 27,
+        "esir": 0,
+        "ahit": 4
+      }
+    },
+    {
+      "sehzade": "mehmed",
+      "mod": "alternatif",
+      "ekran": "390x844",
+      "sonuc": "olum",
+      "mevsim": 44,
+      "eylem": 64,
+      "dugme": 104,
+      "pencere": {
+        "kart": 41,
+        "esir": 0,
+        "ahit": 2
+      }
+    },
+    {
+      "sehzade": "musa",
+      "mod": "tarihi",
+      "ekran": "390x844",
+      "sonuc": "olum",
+      "mevsim": 9,
+      "eylem": 12,
+      "dugme": 93,
+      "pencere": {
+        "kart": 9,
+        "esir": 0,
+        "ahit": 1
+      }
+    },
+    {
+      "sehzade": "isa",
+      "mod": "alternatif",
+      "ekran": "1366x768",
+      "sonuc": "olum",
+      "mevsim": 26,
+      "eylem": 35,
+      "dugme": 103,
+      "pencere": {
+        "kart": 28,
+        "esir": 0,
+        "ahit": 4
+      }
+    }
+  ],
+  "tiklananTipler": {
+    "asker": 8,
+    "vergi": 10,
+    "intikal": 5,
+    "tedbir": 2,
+    "siyaset": 34,
+    "akin": 2,
+    "ata": 23,
+    "elci": 10,
+    "ahit": 28,
+    "durus": 23,
+    "ilan": 2,
+    "imar": 1,
+    "lutuf": 9,
+    "iade": 5,
+    "tertip": 8,
+    "divan": 5,
+    "sefer": 14,
+    "tertipBirak": 4,
+    "taraftar": 1,
+    "siginma": 3
+  },
+  "toplamPencere": {
+    "kart": 105,
+    "esir": 0,
+    "ahit": 11
+  }
+}

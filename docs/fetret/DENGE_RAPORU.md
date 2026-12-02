@@ -1,0 +1,63 @@
+# FETRET bot dengesi raporu
+
+Ölçüm komutu: `node scripts/fetret-denge.mjs --oyun 1000` (her şehzade için 1000 oyun: 500 tarihî, 500 alternatif kip; toplam 4000 oyun; zorluk Şehzade; tohum `denge-0 ... denge-499`). Oyuncunun koltuğunda kurallarla oynayan bot oturur; aynı tohum aynı sonucu verir.
+
+Üç sonuç vardır: **zafer** (1413 yazında hayatta kalan tek şehzade), **ölüm**, **fetret** (hayatta ama taht paylaşılıyor; kazanma sayılmaz).
+
+## Hedef
+
+Şehzadeler bilerek eşit değildir (görev: Süleyman zengin, Mehmed sabırlı, Musa yüksek risk, İsa zor mod). Hedef bantları (K-91): Süleyman zafer %25-35, Mehmed %20-30, Musa %10-18, İsa %5-10; fetret oranı düşsün.
+
+## Ayardan önce (800 oyun, tohum denge-0 ... 99)
+
+| Şehzade | Zafer | Ölüm | Fetret |
+|---|---|---|---|
+| Süleyman | %24,5 | %38 | %37,5 |
+| Mehmed | %20 | %25 | %55 |
+| Musa | %3 | %57 | %40 |
+| İsa | %1,5 | %69 | %29,5 |
+
+Tanı: (1) oyunların üçte birinden çoğu sonuçsuz bitiyordu; fetretle biten 121 oyunun 114'ünde rakipler aynı yakadaydı ve aralarında ahit yoktu, yani engel coğrafya ya da antlaşma değil, orduların birbirinden kaçıp boş il değiş tokuş etmesiydi. (2) Musa ve İsa botu kendisinden kat kat güçlü kardeşin üstüne yürüyüp ilk bozgunda boğduruluyordu (İsa'nın 41 ölümünün 39'u esir düştüğü mevsim).
+
+## Yapılan ayarlar
+
+| Ayar | Değer | Gerekçe |
+|---|---|---|
+| Ordu avı (`ORDU_AVI`) | 24. mevsimden sonra rakibin ordusunun bulunduğu ile mevsim başına +1,5 öncelik; iki kardeş kalınca +10 | 1410-1413'ün belirleyici olayları meydan muharebeleriydi; il kapmak savaşı bitirmez. |
+| Hâkimiyet (`SAVAS.hakimiyetArtis`) | 24. mevsimden sonra il payı farkı, mevsim başına 5 puanla birlik farkına eklenir | Geç oyunda illerin çoğunu tutanın sancağı ağır basar; asker güçlüye geçer (1411'de Süleyman'ın, 1413'te Musa'nın ordusu böyle çözüldü). |
+| Geç oyunda yakalanma (`SAVAS.gecOyunEnCok`) | bozgunda yakalanma payı 24. mevsimden sonra 0,1'den 0,3'e tırmanır | Yıllar geçtikçe kaçacak dost kapı azalır. |
+| Esir kozu (`ESIR_KOZU`) | galipten güçlü bir üçüncü kardeş ayaktayken (36. mevsime dek) esiri öldürme olasılığı 0,4 düşer | Mehmed, Musa'yı yıllarca yanında tutup 1409'da Süleyman'ın üstüne saldı: esir kardeş bir kozdur. |
+| Bot ihtiyatı (`BOT_IHTIYAT`) | oyuncu koltuğundaki bot güç payı 0,22'nin altındayken güçlüyü hedef almaz; kendisinin 1,3 katı güçlü kardeşe 0,3 daha yüksek üstünlükle yürür | Ölçüm, aklı başında bir oyuncuyu temsil etmeli; bu ayar yalnız botu etkiler, oyuncuyu ve rakipleri değil. |
+| Akın mevsimi | gazi huylu rakip, evi tehdit altında değilse baharda akın salar | Ordu avı eklenince rakipler hiç akın yapmaz olmuştu (test yakaladı). |
+
+Denenip geri alınan: İsa'nın başlangıç askeri ve akçesini artırmak (800 oyunda zaferi değiştirmedi, iki testi tohuma bağlı olarak bozdu).
+
+## Ayardan sonra (4000 oyun)
+
+| Şehzade / kip | Oyun | Zafer | Ölüm | Fetret | Medyan bitiş (mevsim) |
+|---|---|---|---|---|---|
+| Süleyman / tarihî | 500 | %39,2 | %36,6 | %24,2 | 34 |
+| Süleyman / alternatif | 500 | %21,4 | %54,2 | %24,4 | 33 |
+| Mehmed / tarihî | 500 | %27,8 | %31,4 | %40,8 | 41 |
+| Mehmed / alternatif | 500 | %25,4 | %37,0 | %37,6 | 39 |
+| Musa / tarihî | 500 | %10,6 | %59,4 | %30,0 | 36 |
+| Musa / alternatif | 500 | %8,6 | %59,2 | %32,2 | 37 |
+| İsa / tarihî | 500 | %2,8 | %74,8 | %22,4 | 28 |
+| İsa / alternatif | 500 | %4,0 | %67,2 | %28,8 | 32 |
+
+| Şehzade | Zafer | Ölüm | Fetret | Hedef | Sonuç |
+|---|---|---|---|---|---|
+| Süleyman | %30,3 | %45,4 | %24,3 | %25-35 | bantta |
+| Mehmed | %26,6 | %34,2 | %39,2 | %20-30 | bantta |
+| Musa | %9,6 | %59,3 | %31,1 | %10-18 | sınırda (0,4 puan altında) |
+| İsa | %3,4 | %71,0 | %25,6 | %5-10 | bandın altında |
+
+Zorluk düzeyleri (800'er oyun, aynı ayarlar): Çelebi (kolay) Süleyman %29, Mehmed %29, Musa %9, İsa %3; Padişah (zor) %29, %28, %6,5, %2,5.
+
+## Okuma
+
+- Süleyman ve Mehmed hedef bandında; fetret oranı Süleyman'da 37,5'ten 24,3'e, Mehmed'de 55'ten 39,2'ye indi.
+- Musa üç kattan çok iyileşti (3 -> 9,6) ve "yüksek risk" tanımına uyuyor: en çok ölen ikinci, ama onda bir kazanıyor.
+- İsa hâlâ çok zor: bot %3,4 kazanıyor (ayardan önce %1,5). Bu, görevdeki "zor mod" tanımıyla uyumlu ama hedef bandının altında; **bilinen eksik** olarak kayıtlıdır. İsa'nın ölümlerinin çoğu 1405-1409'da, Bursa'ya yürüyen Süleyman ve Mehmed eliyle oluyor; bu tarihteki akıbetidir. Bot ahit ve dış destekle zaman kazanmayı bir insan kadar iyi bilmez; insan oyuncunun oranı ölçülmedi.
+- Süleyman alternatif kipte tarihî kipe göre belirgin zorlanıyor (%21 ve %39): alternatif kipte rakipler tarihteki çekingenliklerini taşımaz ve güçlüye karşı birleşir.
+- Zorluk düzeyleri bot sonuçlarını az oynatıyor (gelir çarpanı ±%10-15): düzeyler arasındaki farkın açılması bilinen eksiktir.

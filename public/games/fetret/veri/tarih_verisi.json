@@ -1,0 +1,2087 @@
+{
+  "surum": 1,
+  "aciklama": "FETRET oyununun tarih veritabanı. Her kayıt kaynak anahtarı ve kaynak notu taşır. Kaynakların ayrıştığı yerlerde 'celiski' alanı doludur ve oyun bunu 'kaynaklar çelişiyor' etiketiyle gösterir; tek bir versiyon kesinmiş gibi sunulmaz.",
+  "dogrulama": {
+    "tarih": "2026-12-01",
+    "yontem": "Web araması ve sayfa okuması. Kastritsis 2007 doğrudan değil, içindekiler sayfası ve ona atıf yapan Wikipedia maddeleri üzerinden kullanıldı; bu kayıtların notunda belirtilir."
+  },
+  "kaynaklar": {
+    "TDV-FETRET": {
+      "kunye": "Fahameddin Başar, \"Fetret Devri\", TDV İslâm Ansiklopedisi, 1995.",
+      "url": "https://islamansiklopedisi.org.tr/fetret-devri",
+      "tur": "ansiklopedi"
+    },
+    "TDV-MEHMED1": {
+      "kunye": "\"Mehmed I\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/mehmed-i",
+      "tur": "ansiklopedi"
+    },
+    "TDV-CUNEYD": {
+      "kunye": "\"Cüneyd Bey\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/cuneyd-bey",
+      "tur": "ansiklopedi"
+    },
+    "TDV-CANDARLI-IBRAHIM": {
+      "kunye": "M. Münir Aktepe, \"Çandarlı İbrâhim Paşa\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/candarli-ibrahim-pasa--karahalil-oglu",
+      "tur": "ansiklopedi"
+    },
+    "TDV-ABDULVASI": {
+      "kunye": "Günay Kut, \"Abdülvâsi Çelebi\", TDV İslâm Ansiklopedisi, 1988.",
+      "url": "https://islamansiklopedisi.org.tr/abdulvasi-celebi",
+      "tur": "ansiklopedi"
+    },
+    "KASTRITSIS": {
+      "kunye": "Dimitris J. Kastritsis, The Sons of Bayezid: Empire Building and Representation in the Ottoman Civil War of 1402-1413, The Ottoman Empire and its Heritage 38, Leiden-Boston: Brill, 2007 (ISBN 978-90-04-15836-8).",
+      "url": "https://lccn.loc.gov/2007036707",
+      "tur": "monografi",
+      "not": "Sayfa atıfları ikinci bağımsız denetimde kitabın metniyle (s. 1-185) karşılaştırıldı; s. 185 sonrasına yapılan atıflar ikincil kaynaklar (Wikipedia maddelerindeki sayfa atıfları) üzerindendir ve kartların notunda öyle belirtilir."
+    },
+    "WP-INTERREGNUM": {
+      "kunye": "\"Ottoman Interregnum\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Ottoman_Interregnum",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-GALLIPOLI": {
+      "kunye": "\"Treaty of Gallipoli\", İngilizce Wikipedia (Dennis 1967 ve Kastritsis 2007 atıflı).",
+      "url": "https://en.wikipedia.org/wiki/Treaty_of_Gallipoli",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-KOSMIDION": {
+      "kunye": "\"Battle of Kosmidion\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Kosmidion",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-EDIRNE1410": {
+      "kunye": "\"Battle of Edirne (1410)\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Edirne_(1410)",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-CAMURLU": {
+      "kunye": "\"Battle of Çamurlu\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_%C3%87amurlu",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-INCEGIZ": {
+      "kunye": "\"Battle of İnceğiz\", İngilizce Wikipedia.",
+      "url": "https://www.wikipedia.org/wiki/Battle_of_%C4%B0nce%C4%9Fiz",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-ULUBAD": {
+      "kunye": "\"Battle of Ulubad\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Ulubad",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-ISA": {
+      "kunye": "\"İsa Çelebi\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/%C4%B0sa_%C3%87elebi",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-SULEYMAN": {
+      "kunye": "\"Süleyman Çelebi\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/S%C3%BCleyman_%C3%87elebi",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-MUSA": {
+      "kunye": "\"Musa Çelebi\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Musa_%C3%87elebi",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-MEHMED1": {
+      "kunye": "\"Mehmed I\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Mehmed_I",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-BAYEZID1": {
+      "kunye": "\"Bayezid I\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Bayezid_I",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-VUK": {
+      "kunye": "\"Vuk Lazarević\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Vuk_Lazarevi%C4%87",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-STEFAN": {
+      "kunye": "\"Stefan Lazarević\" ve \"Serbian Despotate\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Serbian_Despotate",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-SELYMBRIA": {
+      "kunye": "\"Treaty of Selymbria\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Treaty_of_Selymbria",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-SIEGE1411": {
+      "kunye": "\"Siege of Constantinople (1411)\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Siege_of_Constantinople_(1411)",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-CANDARLI-ALI": {
+      "kunye": "\"Çandarlızade Ali Pasha\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/%C3%87andarl%C4%B1zade_Ali_Pasha",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-IMAMZADE": {
+      "kunye": "\"Imamzade Halil Pasha\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Imamzade_Halil_Pasha",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-BAYEZIDPASA": {
+      "kunye": "\"Bayezid Pasha\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Bayezid_Pasha",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-MIHALOGLU": {
+      "kunye": "\"Mihaloğlu Mehmed Bey\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Mihalo%C4%9Flu_Mehmed_Bey",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-JUNAYD": {
+      "kunye": "\"Junayd of Aydın\" ve \"Aydinids\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Junayd_of_Ayd%C4%B1n",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "ELAM2011": {
+      "kunye": "Nilgün Elam, \"Musa Çelebi'nin Rumeli'ye Geçişinde Hıristiyan Aktörlerin Rolü (1403-1410)\", SDÜ Sosyal Bilimler Enstitüsü Dergisi 13 (2011), s. 1-37.",
+      "url": "https://dergipark.org.tr/en/download/article-file/215481",
+      "tur": "makale"
+    },
+    "KOPRULU": {
+      "kunye": "M. Fuad Köprülü, \"Yıldırım Bayezid'in İntiharı Mes'elesi\", Belleten.",
+      "url": "https://dergipark.org.tr/en/download/article-file/3553463",
+      "tur": "makale"
+    },
+    "DP-BIZANS1403": {
+      "kunye": "Şahin Kılıç, \"Byzantine-Ottoman Relations in Early 1420's\", U.Ü. Fen-Edebiyat Fakültesi Sosyal Bilimler Dergisi 14/25 (2013/2), s. 245-266 (1403 antlaşmasının imza ve onay tarihleri, İsa'nın 18 Mayıs 1403'te Anadolu'ya dönüşü).",
+      "url": "https://dergipark.org.tr/en/download/article-file/272463",
+      "tur": "makale"
+    },
+    "DP-MUSTAFA": {
+      "kunye": "I. Mehmed'in 1403 antlaşmasını onaylaması, Musa'nın antlaşmayı tanımaması ve Orhan'ın Selanik yöresine gönderilmesi üzerine makale, DergiPark.",
+      "url": "https://dergipark.org.tr/en/download/article-file/2153301",
+      "tur": "makale"
+    },
+    "KURE-ISA": {
+      "kunye": "\"Îsâ Çelebi\", Küre Ansiklopedi (TDV İslâm Ansiklopedisi maddesine dayalı metin).",
+      "url": "https://kureansiklopedi.com/tr/detay/isa-celebi-2",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "TUBITAK-FETRET": {
+      "kunye": "\"Fetret Devri nedir\", TÜBİTAK Ansiklopedi içeriği (Habertürk üzerinden).",
+      "url": "https://www.haberturk.com/tubitak-ansiklopedi/fetret-devri-nedir",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "BRITANNICA-ANKARA": {
+      "kunye": "\"Battle of Ankara\", Encyclopaedia Britannica.",
+      "url": "https://www.britannica.com/event/Battle-of-Ankara",
+      "tur": "ansiklopedi"
+    },
+    "BIYOGRAFYA-MEHMED": {
+      "kunye": "\"Çelebi Mehmed\" biyografisi, Biyografya.",
+      "url": "https://www.biyografya.com/biyografi/13959?lang=en",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-EMINE": {
+      "kunye": "\"Emine Hatun\", İngilizce Wikipedia (Kastritsis 2007, s. 106-107 atıflı).",
+      "url": "https://en.wikipedia.org/wiki/Emine_Hatun",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "BELLETEN-ILALDI": {
+      "kunye": "Hamit Şafakcı, \"Osmanlı ile Karamanlı Arasında Bir Kadın: İlaldı Hatun\", Belleten (Sakaoğlu atıflı dipnot: Emine Hatun, Dulkadiroğlu Süli Bey'in kızı).",
+      "url": "https://belleten.gov.tr/tam-metin-pdf/2634/tur",
+      "tur": "makale"
+    },
+    "TDV-SILISTRE": {
+      "kunye": "Machiel Kiel, \"Silistre\", TDV İslâm Ansiklopedisi, c. 37, İstanbul 2009, s. 202-205.",
+      "url": "https://islamansiklopedisi.org.tr/silistre",
+      "tur": "ansiklopedi"
+    },
+    "TDV-DOBRUCA": {
+      "kunye": "Kemal H. Karpat, \"Dobruca\", TDV İslâm Ansiklopedisi, c. 9, 1994, s. 482-486.",
+      "url": "https://islamansiklopedisi.org.tr/dobruca",
+      "tur": "ansiklopedi"
+    },
+    "WP-MIRCEA": {
+      "kunye": "\"Mircea the Elder\", İngilizce Wikipedia (Giurescu, Istoria Românilor atıflı).",
+      "url": "https://en.wikipedia.org/wiki/Mircea_the_Elder",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "KURE-SILISTRE": {
+      "kunye": "\"Silistre\", Küre Ansiklopedi (Kiel'in TDV maddesini izler).",
+      "url": "https://kureansiklopedi.com/tr/detay/silistre-2",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "KURE-SULEYMAN": {
+      "kunye": "Levent Kayapınar, \"Süleyman Çelebi, Emîr\", Küre Ansiklopedi (TDV İslâm Ansiklopedisi maddesine dayalı metin).",
+      "url": "https://kureansiklopedi.com/tr/detay/suleyman-celebi-emir-2",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "KURE-MUSA": {
+      "kunye": "Fahameddin Başar, \"Mûsâ Çelebi\", Küre Ansiklopedi (TDV İslâm Ansiklopedisi maddesine dayalı metin), 2024.",
+      "url": "https://kureansiklopedi.com/tr/detay/musa-celebi-2",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "KILIC2012": {
+      "kunye": "Şahin Kılıç, \"Musa Çelebi 1403'te 'Sultan' oldu mu? Bizans ve Osmanlı Kaynaklarına Göre Yeni Bir Değerlendirme\", U.Ü. Fen-Edebiyat Fakültesi Sosyal Bilimler Dergisi 13/23 (2012/2), s. 283-296.",
+      "url": "https://dergipark.org.tr/en/download/article-file/214272",
+      "tur": "makale"
+    },
+    "YUKSEL2017": {
+      "kunye": "Hasan Yüksel, \"Kadı Burhaneddin'in Damadı Mezid Bey\", ASOBİD - Amasya Üniversitesi Sosyal Bilimler Dergisi 1/1 (2017), s. 127-142.",
+      "url": "https://dergipark.org.tr/en/download/article-file/316393",
+      "tur": "makale"
+    },
+    "BIYOGRAFYA-MEHMED2": {
+      "kunye": "\"Sultan Çelebi Mehmed\" biyografisi, Biyografya.",
+      "url": "https://www.biyografya.com/biyografi/16760",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-SMYRNA": {
+      "kunye": "\"Siege of Smyrna\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Siege_of_Smyrna",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-ANKARA": {
+      "kunye": "\"Battle of Ankara\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Ankara",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-YAKUB2": {
+      "kunye": "\"Yakub II\" (Germiyan), İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Yakub_II",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-CLAVIJO": {
+      "kunye": "\"Ruy González de Clavijo\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Ruy_Gonz%C3%A1lez_de_Clavijo",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "HT-TIMUR": {
+      "kunye": "\"The Death of Tamerlane\", History Today (Months Past dizisi).",
+      "url": "https://www.historytoday.com/archive/months-past/death-tamerlane",
+      "tur": "makale"
+    },
+    "TDV-CANDARLI-ALI": {
+      "kunye": "M. Münir Aktepe, \"Çandarlı Ali Paşa\", TDV İslâm Ansiklopedisi, 1993.",
+      "url": "https://islamansiklopedisi.org.tr/candarli-ali-pasa",
+      "tur": "ansiklopedi"
+    },
+    "TDV-MEVLID": {
+      "kunye": "\"Mevlid (Süleyman Çelebi)\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/mevlid--suleyman-celebi",
+      "tur": "ansiklopedi"
+    },
+    "TDV-AHMEDI": {
+      "kunye": "\"Ahmedî\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/ahmedi",
+      "tur": "ansiklopedi"
+    },
+    "WP-STEFAN-LAZAREVIC": {
+      "kunye": "\"Stefan Lazarević\", İngilizce Wikipedia (Kostenetsli Konstantin ve Kastritsis 2007 atıflı).",
+      "url": "https://en.wikipedia.org/wiki/Stefan_Lazarevi%C4%87",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "TDV-MUSA": {
+      "kunye": "\"Mûsâ Çelebi\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/musa-celebi",
+      "tur": "ansiklopedi"
+    },
+    "TDV-BEDREDDIN": {
+      "kunye": "\"Bedreddin Simâvî\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/bedreddin-simavi",
+      "tur": "ansiklopedi"
+    },
+    "TDV-CENEVIZ": {
+      "kunye": "Aldo Gallotta, \"Ceneviz\", TDV İslâm Ansiklopedisi, c. 7, İstanbul 1993, s. 363-365.",
+      "url": "https://islamansiklopedisi.org.tr/ceneviz",
+      "tur": "ansiklopedi"
+    },
+    "TDV-GERMIYAN": {
+      "kunye": "Mustafa Çetin Varlık, \"Germiyanoğulları\", TDV İslâm Ansiklopedisi, 1996.",
+      "url": "https://islamansiklopedisi.org.tr/germiyanogullari",
+      "tur": "ansiklopedi"
+    },
+    "TDV-CANDAROGULLARI": {
+      "kunye": "Yaşar Yücel, \"Candaroğulları\", TDV İslâm Ansiklopedisi, c. 7, 1993.",
+      "url": "https://islamansiklopedisi.org.tr/candarogullari",
+      "tur": "ansiklopedi"
+    },
+    "TDV-SARUHAN": {
+      "kunye": "Feridun Emecen, \"Saruhanoğulları\", TDV İslâm Ansiklopedisi, 2009.",
+      "url": "https://islamansiklopedisi.org.tr/saruhanogullari",
+      "tur": "ansiklopedi"
+    },
+    "TDV-KARAMAN": {
+      "kunye": "Faruk Sümer, \"Karamanoğulları\", TDV İslâm Ansiklopedisi, c. 24, 2001, s. 454-460.",
+      "url": "https://islamansiklopedisi.org.tr/karamanogullari",
+      "tur": "ansiklopedi"
+    },
+    "TDV-ISFENDIYAR": {
+      "kunye": "\"İsfendiyar Bey\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/isfendiyar-bey",
+      "tur": "ansiklopedi"
+    },
+    "TDV-TIMAR": {
+      "kunye": "\"Tımar\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/timar",
+      "tur": "ansiklopedi"
+    },
+    "TDV-PARA": {
+      "kunye": "\"Para\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/para",
+      "tur": "ansiklopedi"
+    },
+    "KURE-AKCE": {
+      "kunye": "\"Akçe\", Küre Ansiklopedi.",
+      "url": "https://kureansiklopedi.com/tr/detay/akce-2",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "TDV-KAZASKER": {
+      "kunye": "\"Kazasker\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/kazasker",
+      "tur": "ansiklopedi"
+    },
+    "TDV-PENCIK": {
+      "kunye": "\"Pençik\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/pencik",
+      "tur": "ansiklopedi"
+    },
+    "TDV-AHI-BABA": {
+      "kunye": "\"Ahî Baba\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/ahi-baba",
+      "tur": "ansiklopedi"
+    },
+    "WP-AHIS": {
+      "kunye": "\"Ahis\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Ahis",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-GALLIPOLI1416": {
+      "kunye": "\"Battle of Gallipoli (1416)\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Gallipoli_(1416)",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-DRAGON": {
+      "kunye": "\"Order of the Dragon\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Order_of_the_Dragon",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "BRITANNICA-NICOPOLIS": {
+      "kunye": "\"Crusade of Nicopolis\", Encyclopaedia Britannica.",
+      "url": "https://www.britannica.com/topic/Crusade-of-Nicopolis",
+      "tur": "ansiklopedi"
+    },
+    "BRITANNICA-SCHISM": {
+      "kunye": "\"Western Schism\", Encyclopaedia Britannica.",
+      "url": "https://www.britannica.com/event/Western-Schism",
+      "tur": "ansiklopedi"
+    },
+    "WP-QARAYUSUF": {
+      "kunye": "\"Qara Yusuf\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Qara_Yusuf",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "BRITANNICA-TIMUR": {
+      "kunye": "\"Timur\", Encyclopaedia Britannica.",
+      "url": "https://www.britannica.com/topic/Timur",
+      "tur": "ansiklopedi"
+    },
+    "WP-BOUCICAUT": {
+      "kunye": "\"Jean II Le Maingre\" (Boucicaut), İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Jean_II_Le_Maingre",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-MUSTAFA-CELEBI": {
+      "kunye": "\"Mustafa Çelebi\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Mustafa_%C3%87elebi",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-TIMURID-SUCCESSION": {
+      "kunye": "\"Timurid War of Succession\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Timurid_War_of_Succession",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "TDV-YENICERI": {
+      "kunye": "\"Yeniçeri\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/yeniceri",
+      "tur": "ansiklopedi"
+    },
+    "CIFTCIOGLU2008": {
+      "kunye": "İsmail Çiftçioğlu, \"Tamerlane's Place of Abode and Activities after Ankara War in Kütahya\", Humanity & Social Sciences Journal 3/2 (2008).",
+      "url": "https://www.medievalists.net/?p=29810",
+      "tur": "makale"
+    },
+    "KURE-MEHMED1": {
+      "kunye": "\"Mehmed I\", Küre Ansiklopedi.",
+      "url": "https://kureansiklopedi.com/tr/detay/mehmed-i",
+      "tur": "ansiklopedi-ikincil"
+    }
+  },
+  "kisiler": [
+    {
+      "id": "bayezid1",
+      "ad": "Yıldırım Bayezid",
+      "rol": "Osmanlı hükümdarı (1389-1402), şehzadelerin babası",
+      "olum": {
+        "yil": 1403,
+        "ay": 3,
+        "gun": 8,
+        "yer": "Akşehir"
+      },
+      "kaynak": [
+        "WP-BAYEZID1",
+        "KOPRULU"
+      ],
+      "not": "Ankara Savaşı'nda Timur'a esir düştü, esarette öldü.",
+      "guven": "yuksek",
+      "celiski": {
+        "konu": "Ölüm sebebi",
+        "versiyonlar": [
+          {
+            "iddia": "Hastalıktan, eceliyle öldü.",
+            "kaynak": [
+              "KOPRULU"
+            ]
+          },
+          {
+            "iddia": "Zehir içerek intihar etti.",
+            "kaynak": [
+              "KOPRULU"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "timur",
+      "ad": "Timur",
+      "rol": "Ankara galibi; Anadolu beyliklerini yeniden kurdu, şehzadeleri kendine tâbi saydı",
+      "olum": {
+        "yil": 1405
+      },
+      "kaynak": [
+        "BRITANNICA-ANKARA",
+        "TDV-FETRET"
+      ],
+      "not": "Ölüm yılı doğrulandı (1405); ay bu çalışmada ayrıca doğrulanmadı, oyunda Kış 1405 turuna yerleştirildi.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "suleyman",
+      "ad": "Emir Süleyman Çelebi",
+      "rol": "Bayezid'in büyük oğlu; Edirne merkezli Rumeli hâkimi",
+      "olum": {
+        "yil": 1411,
+        "ay": 2,
+        "gun": 17,
+        "yer": "Düğüncü köyü, İstanbul yolu"
+      },
+      "kaynak": [
+        "WP-SULEYMAN",
+        "KASTRITSIS",
+        "TDV-FETRET"
+      ],
+      "not": "Hazineyi, arşivi ve devlet erkânını alıp Rumeli'ye geçti. Sikkelerinde 'Emir Süleyman b. Bayezid' yazar.",
+      "guven": "yuksek",
+      "celiski": {
+        "konu": "Nasıl öldürüldüğü",
+        "versiyonlar": [
+          {
+            "iddia": "Yakalanıp Musa'nın adamı Koyun Musası'na teslim edildi ve boğduruldu.",
+            "kaynak": [
+              "WP-INTERREGNUM",
+              "KASTRITSIS"
+            ]
+          },
+          {
+            "iddia": "Bizans topraklarına kaçarken köylülerce öldürüldü.",
+            "kaynak": [
+              "WP-MUSA"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "isa",
+      "ad": "İsa Çelebi",
+      "rol": "Bayezid'in oğlu; Bursa ve Karesi (Balıkesir) hâkimi",
+      "olum": {
+        "yil": 1403,
+        "yer": "Eskişehir"
+      },
+      "kaynak": [
+        "WP-ISA",
+        "TDV-FETRET",
+        "KURE-ISA",
+        "KASTRITSIS"
+      ],
+      "not": "Günümüze ulaşan sikkesi yoktur. Eskişehir'de bir hamamda yakalanıp boğdurulduğu aktarılır.",
+      "guven": "orta",
+      "celiski": {
+        "konu": "Ölüm tarihi ve akıbeti",
+        "versiyonlar": [
+          {
+            "iddia": "1403'te öldürüldü; Clavijo'ya göre Eylül 1403'te hayatta değildi.",
+            "kaynak": [
+              "WP-ISA",
+              "KASTRITSIS"
+            ]
+          },
+          {
+            "iddia": "Ulubat 1404'te oldu; İsa 1405-1406'da Eskişehir'de yakalanıp boğduruldu.",
+            "kaynak": [
+              "TDV-FETRET"
+            ]
+          },
+          {
+            "iddia": "Mücadeleyi kaybedince gizlendi; izi kayboldu (Hammer).",
+            "kaynak": [
+              "WP-ISA"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mehmed",
+      "ad": "Çelebi Mehmed",
+      "rol": "Bayezid'in oğlu; Amasya-Tokat (Rum vilayeti) hâkimi, 1413'te tek hükümdar",
+      "olum": {
+        "yil": 1421,
+        "ay": 5,
+        "gun": 26,
+        "yer": "Edirne"
+      },
+      "kaynak": [
+        "TDV-MEHMED1",
+        "WP-MEHMED1",
+        "WP-INTERREGNUM"
+      ],
+      "not": "Haziran 1399'da Rum vilayeti valiliğine gönderilmişti. Fetret boyunca yalnız o kendini sultan unvanıyla anan sikke bastırdı; bir sikkesinde Timur'u metbu olarak anar.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "musa",
+      "ad": "Musa Çelebi",
+      "rol": "Bayezid'in oğlu; 1411-1413 Rumeli hâkimi",
+      "olum": {
+        "yil": 1413,
+        "ay": 7,
+        "gun": 5,
+        "yer": "Çamurlu, Samakov yakını"
+      },
+      "kaynak": [
+        "WP-MUSA",
+        "TDV-FETRET",
+        "KASTRITSIS",
+        "WP-INTERREGNUM"
+      ],
+      "not": "Çamurlu'da yenildi, kaçarken yakalanıp boğduruldu. Sikkelerinde 'Musa b. Bayezid' yazar.",
+      "guven": "yuksek",
+      "celiski": {
+        "konu": "1402-1403'te nerede olduğu",
+        "versiyonlar": [
+          {
+            "iddia": "Ankara'da esir düştü; Timur onu Germiyanoğlu Yakub'a bıraktı, Mehmed'in isteğiyle serbest kaldı.",
+            "kaynak": [
+              "WP-INTERREGNUM",
+              "KASTRITSIS"
+            ]
+          },
+          {
+            "iddia": "Timur İzmir'deyken İsa ile Bursa için savaştı, kısa süre Bursa'ya hâkim oldu; yenilince Kütahya'ya, sonra Karamanoğlu'na gitti.",
+            "kaynak": [
+              "TDV-FETRET"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mustafa",
+      "ad": "Mustafa Çelebi",
+      "rol": "Bayezid'in oğlu; Ankara'da esir düştü, Semerkant'ta tutuldu",
+      "kaynak": [
+        "WP-BAYEZID1",
+        "TDV-FETRET"
+      ],
+      "not": "1405'e kadar Semerkant'ta tutulduğu aktarılır. Fetret'ten sonra iki kez taht iddiasıyla ortaya çıktı (Düzme Mustafa).",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "kasim",
+      "ad": "Kasım Çelebi",
+      "rol": "Bayezid'in küçük oğlu; 1403 antlaşmasından sonra kız kardeşi Fatma ile İstanbul'da bırakıldı",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "not": "Süleyman'ın Bursa'dan yanında götürdüğü küçük kardeş.",
+      "guven": "orta",
+      "celiski": {
+        "konu": "İstanbul'da bırakılan şehzadenin adı",
+        "versiyonlar": [
+          {
+            "iddia": "Kasım Çelebi.",
+            "kaynak": [
+              "TDV-FETRET"
+            ]
+          },
+          {
+            "iddia": "Bazı kaynaklarda Orhan.",
+            "kaynak": [
+              "TDV-FETRET"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "orhan",
+      "ad": "Orhan Çelebi",
+      "rol": "Süleyman Çelebi'nin oğlu; Bizans'ın Musa'ya karşı öne sürdüğü taht adayı",
+      "kaynak": [
+        "WP-SULEYMAN",
+        "TDV-FETRET",
+        "DP-MUSTAFA"
+      ],
+      "not": "İmparator onu Selanik yöresine gönderdi; isyanı Musa tarafından bastırıldı.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "candarli_ali",
+      "ad": "Çandarlı Ali Paşa",
+      "rol": "Vezîriâzam; Fetret'te Süleyman Çelebi'nin veziri",
+      "olum": {
+        "yil": 1406,
+        "ay": 12,
+        "gun": 18,
+        "yer": "Ankara"
+      },
+      "kaynak": [
+        "WP-CANDARLI-ALI",
+        "WP-SULEYMAN",
+        "TDV-FETRET"
+      ],
+      "not": "Ölümünden sonra Süleyman'ın devlet işlerine ilgisizliği yüzünden taraftar kaybettiği aktarılır.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "candarli_ibrahim",
+      "ad": "Çandarlı İbrahim Paşa",
+      "rol": "Ali Paşa'nın kardeşi; kadı, sonra vezir",
+      "kaynak": [
+        "TDV-CANDARLI-IBRAHIM",
+        "TDV-FETRET"
+      ],
+      "not": "Ocak 1406'da Bursa kadısıydı. Bir süre Edirne'de Musa'nın yanında kaldı; Musa'nın haraç için İstanbul'a gönderdiği İbrahim orada kalıp imparatorla iş birliği yaptı.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "bayezid_pasa",
+      "ad": "Amasyalı Bayezid Paşa",
+      "rol": "Çelebi Mehmed'in lalası ve komutanı",
+      "olum": {
+        "yil": 1421,
+        "ay": 7,
+        "yer": "Sazlıdere"
+      },
+      "kaynak": [
+        "WP-BAYEZIDPASA",
+        "TDV-FETRET"
+      ],
+      "not": "Ankara bozgununda Mehmed'i kurtarıp Amasya'ya götürdü. Çamurlu'dan sonra Musa'yı yakalayanlar arasında anılır.",
+      "guven": "orta",
+      "celiski": {
+        "konu": "Kökeni",
+        "versiyonlar": [
+          {
+            "iddia": "Arnavut asıllı (Dukas).",
+            "kaynak": [
+              "WP-BAYEZIDPASA"
+            ]
+          },
+          {
+            "iddia": "Amasyalı Yahşi Bey'in oğlu (Uzunçarşılı).",
+            "kaynak": [
+              "WP-BAYEZIDPASA"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "imamzade_halil",
+      "ad": "İmamzade Halil Paşa",
+      "rol": "Çelebi Mehmed'in veziri",
+      "kaynak": [
+        "WP-IMAMZADE",
+        "WP-INTERREGNUM"
+      ],
+      "not": "Wikipedia vezirlik dönemini 1406-1413 olarak verir; birincil kaynakla doğrulanmadı.",
+      "guven": "dusuk",
+      "celiski": null
+    },
+    {
+      "id": "eyne_bey",
+      "ad": "Eyne Bey",
+      "rol": "Subaşı; Ankara'dan sonra Süleyman'la birlikte Rumeli'ye geçti",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "not": "Süleyman'ın maiyetindeki devlet erkânı arasında sayılır.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "hasan_aga",
+      "ad": "Hasan Ağa",
+      "rol": "Yeniçeri ağası",
+      "kaynak": [
+        "TDV-FETRET",
+        "WP-INTERREGNUM"
+      ],
+      "not": "Ankara'dan sonra Süleyman'ın yanındaydı. Çamurlu'da Mehmed'in yeniçeri ağası olarak Musa'nın askerini kazanmaya çalışırken Musa tarafından öldürüldüğü aktarılır.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "evrenos",
+      "ad": "Evrenos Bey",
+      "rol": "Rumeli uç beyi, akıncı komutanı",
+      "kaynak": [
+        "TDV-FETRET",
+        "WP-CAMURLU",
+        "WP-GALLIPOLI",
+        "WP-MIHALOGLU"
+      ],
+      "not": "Süleyman döneminin önde gelen uç beylerindendi. 1413'te Mehmed'i destekledi, Sırpları onun safına kazandı ve muhtemel firarları haber verdi.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "mihaloglu_mehmed",
+      "ad": "Mihaloğlu Mehmed Bey",
+      "rol": "Akıncı beyi; Musa'nın beylerbeyi",
+      "olum": {
+        "yil": 1423,
+        "ay": 1,
+        "yer": "İznik"
+      },
+      "kaynak": [
+        "WP-MIHALOGLU",
+        "TDV-FETRET"
+      ],
+      "not": "Şeyh Bedreddin'in yakın dostuydu.",
+      "guven": "orta",
+      "celiski": {
+        "konu": "Musa'yı terk edip etmediği",
+        "versiyonlar": [
+          {
+            "iddia": "Kısa süre sonra Mehmed'e geçti; İstanbul üzerinden Anadolu'ya geçirildi.",
+            "kaynak": [
+              "WP-MIHALOGLU"
+            ]
+          },
+          {
+            "iddia": "Sonuna kadar Musa'nın yanında kaldı.",
+            "kaynak": [
+              "TDV-FETRET"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pasa_yigit",
+      "ad": "Paşa Yiğit Bey",
+      "rol": "Rumeli uç beyi (Üsküp uçları)",
+      "kaynak": [
+        "WP-MIHALOGLU",
+        "WP-CAMURLU"
+      ],
+      "not": "Süleyman döneminin önde gelen uç beylerindendi. Çamurlu'da Musa'yı bırakıp Mehmed'e geçti.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "sinan_bey",
+      "ad": "Tırhala Beyi Sinan Bey",
+      "rol": "Rumeli beyi (Tesalya)",
+      "kaynak": [
+        "WP-CAMURLU"
+      ],
+      "not": "Çamurlu'da Musa'yı bırakıp Mehmed'e geçti.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "kor_sah_melik",
+      "ad": "Kör Şah Melik",
+      "rol": "Musa Çelebi'nin veziri",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "not": "Musa Edirne'de hükümdarlığını ilan edince vezir tayin edildi.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "umur_bey",
+      "ad": "Timurtaş Paşaoğlu Umur Bey",
+      "rol": "Bey; Musa'nın yanında kalanlardan",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "not": "Musa'nın beyleri onu terk ederken yanında kalanlar arasında sayılır.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "sari_timurtas",
+      "ad": "Sarı Timurtaş Paşa",
+      "rol": "İsa Çelebi'nin komutanı",
+      "kaynak": [
+        "KURE-ISA"
+      ],
+      "not": "Mehmed'le ilk çarpışmada emrindeki birlikler bozguna uğradı.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "koyun_musasi",
+      "ad": "Koyun Musası",
+      "rol": "Musa Çelebi'nin adamı",
+      "kaynak": [
+        "WP-INTERREGNUM"
+      ],
+      "not": "Süleyman'ın kendisine teslim edilip boğdurulduğu aktarılır.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "mezid_bey",
+      "ad": "Mezid Bey",
+      "rol": "Sivas-Tokat yöresinde Türkmen beyi",
+      "kaynak": [
+        "TDV-MEHMED1",
+        "BIYOGRAFYA-MEHMED"
+      ],
+      "not": "Mehmed'in Rum vilayetinde ilk yıllarda mücadele ettiği beyler arasında Kara Devletşah, Kubadoğlu ve Mezid Bey anılır; Mehmed Kara Devletşah'ı yenip Amasya'yı aldı.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "seyh_bedreddin",
+      "ad": "Şeyh Bedreddin Mahmud (Simavna Kadısı Oğlu)",
+      "rol": "Fakih ve mutasavvıf; Musa Çelebi'nin kazaskeri",
+      "olum": {
+        "yil": 1420
+      },
+      "kaynak": [
+        "TDV-FETRET",
+        "WP-MUSA",
+        "WP-MIHALOGLU",
+        "WP-INTERREGNUM"
+      ],
+      "not": "Musa'nın hükümdarlığında kazasker oldu. 1416'da I. Mehmed'e karşı isyanı bastırıldı. Ölümü 823/1420.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "fazlullah",
+      "ad": "Gebze Kadısı Fazlullah",
+      "rol": "Kadı; Mehmed ile İmparator Manuel arasında aracı",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "not": "Mehmed'in Rumeli'ye geçişi öncesinde imparatorla görüşmeleri yürüttü.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "ahmedi",
+      "ad": "Ahmedî",
+      "rol": "Şair",
+      "olum": {
+        "yil": 1412
+      },
+      "kaynak": [
+        "TDV-ABDULVASI"
+      ],
+      "not": "Çelebi Mehmed ondan Vîs ü Râmîn'i tercüme etmesini istedi; ölümü 815 (1412-13).",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "manuel2",
+      "ad": "II. Manuel Palaiologos",
+      "rol": "Bizans imparatoru",
+      "kaynak": [
+        "WP-GALLIPOLI",
+        "TDV-FETRET",
+        "WP-INTERREGNUM",
+        "DP-BIZANS1403"
+      ],
+      "not": "1403 antlaşması görüşülürken Batı'daydı; 9 Haziran 1403'te döndü ve antlaşmayı onayladı. Önce Süleyman'la, sonra Musa'ya karşı Mehmed'le iş birliği yaptı.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "ioannes7",
+      "ad": "VII. İoannes Palaiologos",
+      "rol": "Manuel yokken Bizans'ı yöneten naip-imparator",
+      "kaynak": [
+        "WP-GALLIPOLI",
+        "DP-BIZANS1403"
+      ],
+      "not": "1403 antlaşması metninde Süleyman'ın 'babam' diye andığı imparator odur; İsa'yı Süleyman'ın araya girmesiyle serbest bıraktığı aktarılır.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "stefan",
+      "ad": "Stefan Lazarević",
+      "rol": "Sırp despotu (1402-1427)",
+      "kaynak": [
+        "WP-STEFAN",
+        "WP-KOSMIDION",
+        "WP-CAMURLU"
+      ],
+      "not": "Ankara'da Bayezid'in vasalı olarak savaştı; 1402'de Bizans'tan despot unvanını aldı. Çamurlu'da Mehmed'in müttefikiydi.",
+      "guven": "yuksek",
+      "celiski": {
+        "konu": "Kosmidion'da hangi safta olduğu",
+        "versiyonlar": [
+          {
+            "iddia": "Manuel'in baskısıyla o da Süleyman'a geçti (Halkokondil).",
+            "kaynak": [
+              "WP-KOSMIDION"
+            ]
+          },
+          {
+            "iddia": "Savaşta Musa'nın yanında dövüştü (Kostenetsli Konstantin).",
+            "kaynak": [
+              "WP-KOSMIDION"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "vuk",
+      "ad": "Vuk Lazarević",
+      "rol": "Sırp prensi, Stefan'ın kardeşi",
+      "olum": {
+        "yil": 1410,
+        "ay": 7,
+        "gun": 6
+      },
+      "kaynak": [
+        "WP-VUK",
+        "WP-KOSMIDION",
+        "WP-EDIRNE1410"
+      ],
+      "not": "Kosmidion'da Musa'yı bırakıp Süleyman'a geçti; Filibe'de yakalandı ve Musa tarafından idam ettirildi.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "durad",
+      "ad": "Đurađ (Yorgi) Branković",
+      "rol": "Sırp soylusu, sonradan despot",
+      "kaynak": [
+        "WP-EDIRNE1410",
+        "WP-STEFAN"
+      ],
+      "not": "1410 Edirne muharebesinde Süleyman'ın yanında savaştı; Musa onu saf değiştirtmeye çalıştı, başaramadı.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "mircea",
+      "ad": "Mircea (Yaşlı Mircea)",
+      "rol": "Eflak voyvodası",
+      "kaynak": [
+        "WP-MUSA",
+        "KASTRITSIS",
+        "ELAM2011",
+        "TDV-FETRET"
+      ],
+      "not": "Musa'nın Rumeli'deki ilk destekçisi. Musa'nın onun kızıyla evlendiği aktarılır; evlilik tarihi belirsizdir.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "karamanoglu_mehmed",
+      "ad": "Karamanoğlu Mehmed Bey",
+      "rol": "Karaman beyi",
+      "kaynak": [
+        "TDV-FETRET",
+        "KURE-ISA"
+      ],
+      "not": "Musa bir süre onun yanında kaldı; İsa da yenilgiden sonra ona sığındı ama barınamadı.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "yakub2",
+      "ad": "Germiyanoğlu II. Yakub Bey",
+      "rol": "Germiyan beyi (Kütahya)",
+      "kaynak": [
+        "WP-INTERREGNUM",
+        "TDV-FETRET"
+      ],
+      "not": "Timur'un Musa'yı ona emanet ettiği aktarılır. İsa'nın ölümünden sonra Mehmed'in üstünlüğünü tanıyan beyler arasındadır.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "isfendiyar",
+      "ad": "İsfendiyar Bey",
+      "rol": "Candaroğlu beyi (Kastamonu, Sinop)",
+      "kaynak": [
+        "TDV-FETRET",
+        "ELAM2011"
+      ],
+      "not": "İsa bir ara ona sığındı. Osmanlı kronikleri Musa'nın Rumeli'ye geçişini Mehmed'in İsfendiyar ve Mircea ile ittifakına bağlar.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "cuneyd",
+      "ad": "İzmiroğlu Cüneyd Bey",
+      "rol": "İzmir ve Aydın-ili hâkimi (1405-1426)",
+      "kaynak": [
+        "TDV-CUNEYD",
+        "WP-JUNAYD",
+        "TDV-FETRET"
+      ],
+      "not": "Şehzadeler arasında defalarca saf değiştirdi. İsa'yla birleşti; Süleyman onu korudu, sonra arası açıldı; Süleyman'ın yanında Ohri sancakbeyi olarak Rumeli'ye götürüldü.",
+      "guven": "yuksek",
+      "celiski": {
+        "konu": "Aydınoğulları hanedanıyla bağı",
+        "versiyonlar": [
+          {
+            "iddia": "İzmir subaşısı Karasubaşı'nın oğludur; hanedanla bağı belirsizdir.",
+            "kaynak": [
+              "TDV-CUNEYD",
+              "WP-JUNAYD"
+            ]
+          },
+          {
+            "iddia": "Aydınoğulları'nın son beyi sayılır.",
+            "kaynak": [
+              "WP-JUNAYD"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nasireddin_dulkadir",
+      "ad": "Dulkadıroğlu Nasıreddin Mehmed Bey",
+      "rol": "Dulkadır beyi",
+      "kaynak": [
+        "TDV-FETRET",
+        "WP-MEHMED1",
+        "WP-CAMURLU"
+      ],
+      "not": "Kızı Emine Hatun'un 1403'te Mehmed'le evlendiği aktarılır; 1413 seferinde Mehmed'e yardımcı kuvvet verdi.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "sigismund",
+      "ad": "Sigismund",
+      "rol": "Macar kralı",
+      "kaynak": [
+        "WP-STEFAN"
+      ],
+      "not": "Stefan Lazarević ona da bağlıydı; 1411'de Stefan'ı sadakati için ödüllendirdi.",
+      "guven": "orta",
+      "celiski": null
+    }
+  ],
+  "gucler": [
+    {
+      "id": "bizans",
+      "ad": "Bizans İmparatorluğu",
+      "merkez": "Konstantiniyye",
+      "kaynak": [
+        "WP-GALLIPOLI",
+        "TDV-FETRET",
+        "ELAM2011",
+        "DP-MUSTAFA"
+      ],
+      "not": "1403'te haraçtan kurtuldu ve toprak kazandı. Şehzadeleri birbirine karşı destekledi: Süleyman'la antlaşma, Musa'nın Rumeli'ye çıkışında rol, Musa'ya karşı Orhan ve Mehmed.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "sirbistan",
+      "ad": "Sırp Despotluğu",
+      "merkez": "Belgrad",
+      "kaynak": [
+        "WP-STEFAN",
+        "WP-GALLIPOLI"
+      ],
+      "not": "1403 antlaşmasına göre Stefan, Bayezid dönemindeki yükümlülükleri (haraç ve asker) sürdürmek şartıyla topraklarını korudu.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "eflak",
+      "ad": "Eflak Voyvodalığı",
+      "merkez": "Tuna'nın kuzeyi",
+      "kaynak": [
+        "WP-MUSA",
+        "TDV-FETRET",
+        "KASTRITSIS"
+      ],
+      "not": "Musa Eflak üzerinden Rumeli'ye geçti (yılı tartışmalıdır: 1406 ile 1409 arası, bkz. olay kaydı); Çamurlu'dan sonra da Eflak'a kaçmaya çalışırken yakalandı.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "venedik",
+      "ad": "Venedik Cumhuriyeti",
+      "merkez": "Venedik",
+      "kaynak": [
+        "WP-GALLIPOLI",
+        "WP-SELYMBRIA"
+      ],
+      "not": "1403 antlaşmasının tarafı (müzakereciler Pietro Zeno ve Marco Grimani). Antlaşma 1409'da yenilendi; Musa ile 3 Eylül 1411'de Silivri'de yeni antlaşma yapıldı.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "ceneviz",
+      "ad": "Ceneviz Cumhuriyeti",
+      "merkez": "Cenova; Pera, Sakız ve Karadeniz kolonileri",
+      "kaynak": [
+        "WP-GALLIPOLI",
+        "TDV-FETRET"
+      ],
+      "not": "1403 antlaşmasının tarafı (müzakereci Jean de Chateaumorand). Sakız ve Yeni Foça'nın haracı kalktı, Karadeniz kolonileri haraçtan kurtuldu.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "karaman",
+      "ad": "Karamanoğulları",
+      "merkez": "Konya-Larende",
+      "kaynak": [
+        "TDV-FETRET",
+        "KURE-ISA"
+      ],
+      "not": "Timur'un yeniden kurduğu beyliklerden; yenilen şehzadelere sığınak oldu.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "germiyan",
+      "ad": "Germiyanoğulları",
+      "merkez": "Kütahya",
+      "kaynak": [
+        "WP-INTERREGNUM",
+        "TDV-FETRET"
+      ],
+      "not": "Musa'nın ilk yıllarındaki himaye yeri olarak geçer.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "candar",
+      "ad": "Candaroğulları (İsfendiyar)",
+      "merkez": "Kastamonu-Sinop",
+      "kaynak": [
+        "TDV-FETRET",
+        "ELAM2011",
+        "KASTRITSIS"
+      ],
+      "not": "Kastritsis'in başlıklarında Musa'nın Kastamonu ve Karaman'daki dönemi ayrı bir bölümdür.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "aydin",
+      "ad": "Aydın-ili / İzmir (Cüneyd Bey)",
+      "merkez": "İzmir-Ayasuluk",
+      "kaynak": [
+        "TDV-CUNEYD",
+        "WP-JUNAYD"
+      ],
+      "not": "Timur beyliği eski sahiplerine geri verdi; 1405'ten itibaren Cüneyd hâkim oldu.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "dulkadir",
+      "ad": "Dulkadıroğulları",
+      "merkez": "Elbistan-Maraş",
+      "kaynak": [
+        "TDV-FETRET",
+        "WP-CAMURLU",
+        "WP-MEHMED1"
+      ],
+      "not": "Mehmed'in evlilik yoluyla müttefiki; Çamurlu'da Mehmed'in safında anılır.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "saruhan_mentese",
+      "ad": "Saruhan ve Menteşe beylikleri",
+      "merkez": "Manisa; Muğla yöresi",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "not": "İsa'nın Mehmed'e karşı birleştiği Batı Anadolu beylikleri arasında sayılır.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "rodos_naksa",
+      "ad": "Rodos Şövalyeleri ve Nakşa Dükalığı",
+      "merkez": "Rodos; Nakşa",
+      "kaynak": [
+        "WP-GALLIPOLI",
+        "DP-MUSTAFA"
+      ],
+      "not": "1403 antlaşmasının diğer tarafları.",
+      "guven": "orta",
+      "celiski": null
+    }
+  ],
+  "olaylar": [
+    {
+      "id": "ankara_savasi",
+      "ad": "Ankara Savaşı",
+      "tarih": {
+        "yil": 1402,
+        "ay": 7,
+        "gun": 28
+      },
+      "oyunOncesi": true,
+      "ozet": "Timur, Yıldırım Bayezid'i yendi ve esir aldı. Oyun bu bozgunun ertesinde, Güz 1402'de başlar.",
+      "kaynak": [
+        "TDV-FETRET",
+        "WP-INTERREGNUM",
+        "WP-BAYEZID1"
+      ],
+      "not": "TDV ve Wikipedia bilgi kutusu 28 Temmuz verir.",
+      "guven": "yuksek",
+      "celiski": {
+        "konu": "Savaşın günü",
+        "versiyonlar": [
+          {
+            "iddia": "28 Temmuz 1402.",
+            "kaynak": [
+              "TDV-FETRET",
+              "WP-INTERREGNUM"
+            ]
+          },
+          {
+            "iddia": "20 Temmuz 1402.",
+            "kaynak": [
+              "WP-BAYEZID1",
+              "WP-SIEGE1411"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "suleyman_rumeliye_gecer",
+      "ad": "Süleyman hazineyle Rumeli'ye geçer",
+      "tarih": {
+        "yil": 1402,
+        "ay": 8,
+        "gun": 20
+      },
+      "oyunOncesi": true,
+      "ozet": "Süleyman Bursa'dan hazineyi, arşivi, ailesini, kardeşi Kasım'ı ve Fatma Sultan'ı aldı; Çandarlı Ali Paşa, Eyne Bey ve Hasan Ağa ile Gelibolu'ya ulaştı.",
+      "kaynak": [
+        "TDV-FETRET",
+        "WP-GALLIPOLI"
+      ],
+      "not": "Gelibolu'ya varış günü Wikipedia'dan (20 Ağustos); güzergâh TDV'den.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "timur_izmir",
+      "ad": "Timur İzmir önünde; şehzadeler Timur'a tâbi",
+      "tarih": {
+        "yil": 1402,
+        "ay": 12
+      },
+      "ozet": "Timur İzmir'i kuşatırken şehzadeler onun üstünlüğünü tanıyarak hüküm sürdü; Süleyman'a Boğaz'ın ötesi için yarlık verildiği, İsa'nın Karesi'de Timur vasalı olduğu aktarılır.",
+      "kaynak": [
+        "TUBITAK-FETRET",
+        "TDV-FETRET",
+        "WP-ISA"
+      ],
+      "not": "Kuşatma Aralık 1402 - Ocak 1403.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "gelibolu_antlasmasi",
+      "ad": "Gelibolu Antlaşması",
+      "tarih": {
+        "yil": 1403,
+        "ay": 2
+      },
+      "ozet": "Süleyman; Bizans, Venedik, Ceneviz, Rodos Şövalyeleri ve Nakşa ile antlaşma yaptı. Selanik ve kıyı şeridi Bizans'a bırakıldı, Bizans haraçtan kurtuldu.",
+      "kaynak": [
+        "WP-GALLIPOLI",
+        "TDV-FETRET",
+        "DP-BIZANS1403"
+      ],
+      "not": "İmza Ocak ya da Şubat 1403 başı; Pera kâtiplerine 20 Şubat'ta ödeme yapılmış. Metnin yalnız kötü bir Venedikçe çevirisi günümüze ulaşmıştır. Antlaşma Osmanlılar arasında çok sevimsizdi; Gelibolu'nun dışarıda kalması uç beylerinin muhalefetine bağlanır (ihtimal olarak).",
+      "guven": "yuksek",
+      "celiski": {
+        "konu": "Bırakılan toprakların kapsamı",
+        "versiyonlar": [
+          {
+            "iddia": "Selanik ve Kalamaria, Gallikos'tan Vardar'a kıyı, Panidos'tan Misivri'ye şerit, Kuzey Sporadlar (antlaşma metni).",
+            "kaynak": [
+              "WP-GALLIPOLI"
+            ]
+          },
+          {
+            "iddia": "Struma'dan Zitunyon'a kadar bölge, Mora, İstanbul çevresi ve Boğaz'dan Varna'ya Karadeniz kaleleri (Dukas).",
+            "kaynak": [
+              "WP-GALLIPOLI"
+            ]
+          },
+          {
+            "iddia": "Anadolu yakasında Kartal, Pendik, Gebze; Rumeli'de Selanik ve Tesalya.",
+            "kaynak": [
+              "TDV-FETRET"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bayezid_olumu",
+      "ad": "Yıldırım Bayezid'in ölümü",
+      "tarih": {
+        "yil": 1403,
+        "ay": 3,
+        "gun": 8
+      },
+      "ozet": "Bayezid Akşehir'de esarette öldü. Taht kavgası açığa çıktı.",
+      "kaynak": [
+        "WP-BAYEZID1",
+        "KOPRULU"
+      ],
+      "not": "Ölüm sebebi tartışmalıdır (bkz. kişi kaydı).",
+      "guven": "yuksek",
+      "celiski": {
+        "konu": "Ölüm sebebi",
+        "versiyonlar": [
+          {
+            "iddia": "Hastalık.",
+            "kaynak": [
+              "KOPRULU"
+            ]
+          },
+          {
+            "iddia": "İntihar.",
+            "kaynak": [
+              "KOPRULU"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "timur_ayrilir",
+      "ad": "Timur Anadolu'dan çekilir",
+      "tarih": {
+        "yil": 1403,
+        "ay": 4
+      },
+      "ozet": "Timur'un ordusu kalıcı bir yönetim kurmadan doğuya döndü; geride yeniden kurulmuş beylikler kaldı.",
+      "kaynak": [
+        "BRITANNICA-ANKARA",
+        "TDV-FETRET"
+      ],
+      "not": "Çekilişin ayı kaynaklarda net değil; 1403 baharı olarak yerleştirildi.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "ulubat",
+      "ad": "Ermeni Beli ve Ulubat muharebeleri",
+      "tarih": {
+        "yil": 1403,
+        "ay": 4
+      },
+      "ozet": "Mehmed, İsa'yı Ulubat'ta yendi. İsa Yalova'dan gemiyle İstanbul'a kaçtı; Mehmed Bursa'ya girdi ve Bayezid'in cenazesini defnettirdi.",
+      "kaynak": [
+        "WP-ULUBAD",
+        "KASTRITSIS",
+        "KURE-ISA",
+        "TDV-FETRET"
+      ],
+      "not": "Kastritsis'e dayanan tarihleme: 9 Mart ile Mayıs 1403 başı arası.",
+      "guven": "orta",
+      "celiski": {
+        "konu": "Muharebenin yılı",
+        "versiyonlar": [
+          {
+            "iddia": "Mart-Mayıs 1403.",
+            "kaynak": [
+              "WP-ULUBAD",
+              "KASTRITSIS"
+            ]
+          },
+          {
+            "iddia": "1404.",
+            "kaynak": [
+              "TDV-FETRET"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "isa_doner",
+      "ad": "İsa, Süleyman'ın desteğiyle Anadolu'ya döner",
+      "tarih": {
+        "yil": 1403,
+        "ay": 5,
+        "gun": 18
+      },
+      "ozet": "İsa İstanbul'dan Anadolu'ya döndü; İsfendiyar, Cüneyd, Saruhan ve Menteşe beyleriyle birleşti ama yine yenildi ve Karaman'a sığındı.",
+      "kaynak": [
+        "WP-ULUBAD",
+        "DP-BIZANS1403",
+        "TDV-FETRET",
+        "KURE-ISA"
+      ],
+      "not": "Süleyman ile İsa'nın gerçekten müttefik olup olmadığı Kastritsis'te ayrı bir tartışma başlığıdır.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "isa_olumu",
+      "ad": "İsa Çelebi'nin sonu",
+      "tarih": {
+        "yil": 1403,
+        "ay": 9
+      },
+      "ozet": "İsa'nın Eskişehir'de bir hamamda yakalanıp boğdurulduğu aktarılır.",
+      "kaynak": [
+        "WP-ISA",
+        "TDV-FETRET",
+        "KASTRITSIS"
+      ],
+      "not": "Oyunda 1403 tarihlemesi esas alındı; öbür versiyonlar kart üzerinde gösterilir.",
+      "guven": "dusuk",
+      "celiski": {
+        "konu": "Ölüm tarihi ve akıbeti",
+        "versiyonlar": [
+          {
+            "iddia": "1403 (Eylül'de hayatta değil).",
+            "kaynak": [
+              "WP-ISA",
+              "KASTRITSIS"
+            ]
+          },
+          {
+            "iddia": "1405-1406.",
+            "kaynak": [
+              "TDV-FETRET"
+            ]
+          },
+          {
+            "iddia": "Gizlendi; akıbeti bilinmiyor (Hammer).",
+            "kaynak": [
+              "WP-ISA"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mehmed_dulkadir_evliligi",
+      "ad": "Mehmed'in Dulkadır evliliği",
+      "tarih": {
+        "yil": 1403,
+        "ay": 7
+      },
+      "ozet": "Mehmed'in, Dulkadıroğlu Nasıreddin Mehmed Bey'in kızı Emine Hatun'la evlendiği aktarılır.",
+      "kaynak": [
+        "WP-MEHMED1"
+      ],
+      "not": "Yıl Wikipedia'dan; mevsim bilinmiyor, oyunda Yaz 1403'e yerleştirildi.",
+      "guven": "dusuk",
+      "celiski": null
+    },
+    {
+      "id": "suleyman_bursa",
+      "ad": "Süleyman Anadolu'ya geçer, Bursa'yı alır",
+      "tarih": {
+        "yil": 1404,
+        "ay": 3
+      },
+      "ozet": "Süleyman büyük bir orduyla boğazı geçti; Bursa'yı, aynı yıl içinde Ankara'yı aldı. Mehmed Rum'a çekildi.",
+      "kaynak": [
+        "WP-INTERREGNUM",
+        "KASTRITSIS",
+        "TDV-FETRET"
+      ],
+      "not": "Bursa için Mart 1404 tarihi Kastritsis atıflıdır.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "mircea_silistre",
+      "ad": "Mircea Silistre'yi ve Dobruca'yı geri alır",
+      "tarih": {
+        "yil": 1404,
+        "ay": 6
+      },
+      "ozet": "Eflak voyvodası Mircea, Ankara bozgunundan sonraki karışıklıkta Silistre'yi yeniden aldı ve 1418'deki ölümüne dek elinde tuttu; Dobruca'ya da yeniden girdi. Osmanlılar Silistre'yi ve Dobruca'yı ancak 1419 baharında, Çelebi Mehmed döneminde geri aldı.",
+      "kaynak": [
+        "TDV-SILISTRE",
+        "KURE-SILISTRE",
+        "TDV-DOBRUCA",
+        "WP-MIRCEA"
+      ],
+      "not": "TDV yalnız 'Ankara Savaşı'ndan sonra' der; yılı 1404 olarak WP-MIRCEA verir. Ay doğrulanmadı; oyun takvimi için yıl ortası alındı.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "timur_olumu",
+      "ad": "Timur'un ölümü",
+      "tarih": {
+        "yil": 1405,
+        "ay": 2
+      },
+      "ozet": "Timur öldü; imparatorluğu hızla zayıfladı. Şehzadelerin üzerindeki Timur gölgesi kalktı.",
+      "kaynak": [
+        "BRITANNICA-ANKARA"
+      ],
+      "not": "Yıl doğrulandı; ay bu çalışmada ayrıca doğrulanmadı.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "cuneyd_izmir",
+      "ad": "Cüneyd İzmir ve Ayasuluk'a hâkim olur",
+      "tarih": {
+        "yil": 1405,
+        "ay": 7
+      },
+      "ozet": "Cüneyd kardeşiyle İzmir ve Ayasuluk'u ele geçirdi. Mehmed rakipleri İlyas ve Umur beyleri, Süleyman ise Cüneyd'i destekledi.",
+      "kaynak": [
+        "TDV-CUNEYD",
+        "WP-JUNAYD"
+      ],
+      "not": "Süleyman'ın 1405 yazında Ayasuluk'a karşı harekete hazırlandığı aktarılır.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "candarli_ali_olumu",
+      "ad": "Çandarlı Ali Paşa'nın ölümü",
+      "tarih": {
+        "yil": 1406,
+        "ay": 12,
+        "gun": 18
+      },
+      "ozet": "Süleyman'ın dirayetli veziri Ankara'da öldü.",
+      "kaynak": [
+        "WP-CANDARLI-ALI",
+        "WP-SULEYMAN"
+      ],
+      "not": "Aralık 1406 oyunda Kış 1407 turuna denk gelir.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "kirsehir_ittifaki",
+      "ad": "Mehmed ile Musa'nın Kırşehir ittifakı",
+      "tarih": {
+        "yil": 1409,
+        "ay": 3
+      },
+      "ozet": "Mehmed ile Musa Süleyman'a karşı anlaştı; Musa'nın Rumeli'ye gönderilmesi kararlaştırıldı.",
+      "kaynak": [
+        "WP-MUSA",
+        "TDV-FETRET"
+      ],
+      "not": "İttifakın ayrıntıları açık değildir; kaynaklar mevsimi vermez (oyun takvimi ilkbaharı esas alır, bir mevsimlik kayma sapma sayılmaz). Buluşmanın Mehmed ile Musa arasında olduğu Wikipedia'daki Musa maddesine dayanır; Kastritsis aynı yöredeki bir buluşmayı (s. 120) Mehmed ile Karamanoğlu arasında anlatır. İkinci denetim bu farkı not etti; ayrıntı doğrulanamadı.",
+      "guven": "dusuk",
+      "celiski": null,
+      "mevsimPayi": 1
+    },
+    {
+      "id": "musa_rumeliye_gecer",
+      "ad": "Musa Eflak üzerinden Rumeli'ye geçer",
+      "tarih": {
+        "yil": 1409,
+        "ay": 7
+      },
+      "ozet": "Musa Karadeniz'i aşıp Eflak'a çıktı; Mircea'nın desteği ve akıncıların katılımıyla Rumeli'de ortaya çıktı. Neşrî'ye göre İsfendiyar Bey onu Sinop'tan gemiyle Eflak'a gönderdi.",
+      "kaynak": [
+        "TDV-FETRET",
+        "KASTRITSIS",
+        "WP-MUSA",
+        "ELAM2011",
+        "KURE-MUSA"
+      ],
+      "not": "Sinop'tan gemiyle geçiş: Neşrî (ELAM2011 s. 22; KASTRITSIS s. 130-131) ve Küre'deki Musa maddesi. Kastritsis yılı soru işaretiyle verir (1409?) ve Musa'nın Rumeli'deki ilk işlerini Eylül 1409 sonrasına koyar; TDV'nin Mehmed I maddesi 1406 der. Oyun takvimi 1409 yazını esas alır; kaynaklar mevsimi vermediği için bir mevsimlik kayma sapma sayılmaz.",
+      "guven": "orta",
+      "celiski": {
+        "konu": "Geçişin yılı ve onu kimin örgütlediği",
+        "versiyonlar": [
+          {
+            "iddia": "Mehmed'in İsfendiyar ve Mircea ile ittifakının işi (Osmanlı kronikleri).",
+            "kaynak": [
+              "ELAM2011",
+              "TDV-FETRET"
+            ]
+          },
+          {
+            "iddia": "Bizans'ın da içinde olduğu daha geniş bir müttefik grubunun ortak operasyonu (Bizans ve Latin kaynakları).",
+            "kaynak": [
+              "ELAM2011",
+              "DP-MUSTAFA"
+            ]
+          },
+          {
+            "iddia": "Geçiş 1406'da oldu (TDV, Mehmed I maddesi); Kastritsis 1409'u soru işaretiyle verir.",
+            "kaynak": [
+              "TDV-MEHMED1",
+              "KASTRITSIS"
+            ]
+          }
+        ]
+      },
+      "mevsimPayi": 1
+    },
+    {
+      "id": "mehmed_bursayi_geri_alir",
+      "ad": "Mehmed Ankara ve Bursa'yı geri alır",
+      "tarih": {
+        "yil": 1409,
+        "ay": 10
+      },
+      "ozet": "Süleyman Musa tehdidi yüzünden Rumeli'ye dönünce Mehmed Ankara ve Bursa'yı yeniden aldı.",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "not": "Yıl TDV'den; mevsim bilinmiyor.",
+      "guven": "dusuk",
+      "celiski": null
+    },
+    {
+      "id": "kosmidion",
+      "ad": "Kosmidion (Eyüp) Muharebesi",
+      "tarih": {
+        "yil": 1410,
+        "ay": 6,
+        "gun": 15
+      },
+      "ozet": "Süleyman, İstanbul surları önünde Musa'yı yendi. Musa'nın eskiden Süleyman'a hizmet etmiş vasalları savaş sırasında saf değiştirdi; aralarında Vuk Lazarević de vardı.",
+      "kaynak": [
+        "WP-KOSMIDION",
+        "KASTRITSIS",
+        "TDV-FETRET"
+      ],
+      "not": "Manuel, Süleyman için tahliye gemileri hazırladı; Musa bunları savaştan önce yaktırdı.",
+      "guven": "yuksek",
+      "celiski": {
+        "konu": "Stefan Lazarević'in safı",
+        "versiyonlar": [
+          {
+            "iddia": "O da Süleyman'a geçti (Halkokondil).",
+            "kaynak": [
+              "WP-KOSMIDION"
+            ]
+          },
+          {
+            "iddia": "Musa'nın yanında savaştı (Kostenetsli Konstantin).",
+            "kaynak": [
+              "WP-KOSMIDION"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "vuk_idami",
+      "ad": "Vuk Lazarević'in idamı",
+      "tarih": {
+        "yil": 1410,
+        "ay": 7,
+        "gun": 6
+      },
+      "ozet": "Filibe'de yakalanan Vuk, Kosmidion'daki ihaneti yüzünden Musa tarafından idam ettirildi.",
+      "kaynak": [
+        "WP-VUK",
+        "WP-EDIRNE1410"
+      ],
+      "not": "Vuk'u Musa'nın adamlarından Aliaz yakaladı.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "edirne_1410",
+      "ad": "Edirne Muharebesi",
+      "tarih": {
+        "yil": 1410,
+        "ay": 7,
+        "gun": 11
+      },
+      "ozet": "Süleyman Edirne önünde Musa'yı bir kez daha yendi; Musa Yanbolu taraflarına çekildi.",
+      "kaynak": [
+        "WP-EDIRNE1410",
+        "KASTRITSIS"
+      ],
+      "not": "Vakanüvisler Süleyman'ı bundan sonra Edirne'de zevk ü sefaya dalmış gösterir.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "suleyman_olumu",
+      "ad": "Süleyman Çelebi'nin ölümü",
+      "tarih": {
+        "yil": 1411,
+        "ay": 2,
+        "gun": 17
+      },
+      "ozet": "Musa Edirne'ye yürüyünce Süleyman'ın askeri ona geçti. Süleyman İstanbul'a kaçarken yakalanıp öldürüldü; Rumeli Musa'nın oldu.",
+      "kaynak": [
+        "WP-SULEYMAN",
+        "KASTRITSIS",
+        "WP-INTERREGNUM"
+      ],
+      "not": "Tarih Kastritsis'in bölüm başlığında da 17 Şubat 1411'dir.",
+      "guven": "yuksek",
+      "celiski": {
+        "konu": "Nasıl öldürüldüğü",
+        "versiyonlar": [
+          {
+            "iddia": "Koyun Musası'na teslim edilip boğduruldu.",
+            "kaynak": [
+              "WP-INTERREGNUM",
+              "KASTRITSIS"
+            ]
+          },
+          {
+            "iddia": "Kaçarken köylülerce öldürüldü.",
+            "kaynak": [
+              "WP-MUSA"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "musa_hukumdar",
+      "ad": "Musa Edirne'de hükümdarlığını ilan eder",
+      "tarih": {
+        "yil": 1411,
+        "ay": 3
+      },
+      "ozet": "Musa adına sikke kestirdi; Kör Şah Melik'i vezir, Mihaloğlu Mehmed'i beylerbeyi, Şeyh Bedreddin'i kazasker yaptı. Mehmed'le anlaşması bozuldu.",
+      "kaynak": [
+        "TDV-FETRET",
+        "WP-MUSA",
+        "WP-MIHALOGLU"
+      ],
+      "not": "Akıncılara dayanan Musa, Hristiyan komşulara karşı sert bir siyaset izledi.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "istanbul_kusatmasi_1411",
+      "ad": "Musa İstanbul'u kuşatır",
+      "tarih": {
+        "yil": 1411,
+        "ay": 8
+      },
+      "ozet": "Musa, Bizans'ın Süleyman'a verdiği destek yüzünden İstanbul'u abluka altına aldı; 1403 antlaşmasını tanımadığını ilan etti.",
+      "kaynak": [
+        "WP-SIEGE1411",
+        "WP-INCEGIZ",
+        "DP-MUSTAFA"
+      ],
+      "not": "Ablukanın Ağustos 1411'de sürdüğü aktarılır. Kuşatma sonuçsuz kaldı.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
+      "id": "silivri_antlasmasi",
+      "ad": "Silivri (Selymbria) Antlaşması",
+      "tarih": {
+        "yil": 1411,
+        "ay": 9,
+        "gun": 3
+      },
+      "ozet": "Venedik, Musa ile yeni bir antlaşma yaptı.",
+      "kaynak": [
+        "WP-SELYMBRIA"
+      ],
+      "not": "Süleyman'ın ölümünden sonra Venedik'in ödemeleri aksamıştı.",
+      "guven": "yuksek",
+      "celiski": null
+    },
+    {
+      "id": "orhan_isyani",
+      "ad": "Orhan'ın isyanı",
+      "tarih": {
+        "yil": 1412,
+        "ay": 4
+      },
+      "ozet": "Manuel, Süleyman'ın oğlu Orhan'ı Selanik yöresine gönderdi; Orhan yenildi, Musa Selanik'i kuşattı.",
+      "kaynak": [
+        "TDV-FETRET",
+        "DP-MUSTAFA",
+        "KASTRITSIS"
+      ],
+      "not": "Kastritsis olayı Musa'nın 1411-1412 Sırbistan seferleriyle birlikte ele alır; ay belirsiz.",
+      "guven": "dusuk",
+      "celiski": null
+    },
+    {
+      "id": "incegiz",
+      "ad": "İnceğiz Muharebesi",
+      "tarih": {
+        "yil": 1412,
+        "ay": 3
+      },
+      "ozet": "Mehmed Bizans gemileriyle Rumeli'ye geçti ama İstanbul yakınında Musa'ya yenildi; İstanbul üzerinden Anadolu'ya döndü.",
+      "kaynak": [
+        "WP-INCEGIZ",
+        "KASTRITSIS",
+        "TDV-FETRET"
+      ],
+      "not": "Muharebenin yeri ve tarihi kesin değildir.",
+      "guven": "dusuk",
+      "celiski": {
+        "konu": "Muharebenin tarihi",
+        "versiyonlar": [
+          {
+            "iddia": "1411 güzü ya da 1412 baharı.",
+            "kaynak": [
+              "WP-INCEGIZ"
+            ]
+          },
+          {
+            "iddia": "Kış sonu - bahar başı 1412 (soru işaretiyle).",
+            "kaynak": [
+              "KASTRITSIS"
+            ]
+          },
+          {
+            "iddia": "Ekim 1412.",
+            "kaynak": [
+              "TDV-FETRET"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ibrahim_istanbulda_kalir",
+      "ad": "Çandarlı İbrahim İstanbul'da kalır",
+      "tarih": {
+        "yil": 1412,
+        "ay": 10
+      },
+      "ozet": "Musa'nın haraç istemek için İstanbul'a gönderdiği Çandarlı İbrahim geri dönmedi; imparatorla iş birliği yaptı.",
+      "kaynak": [
+        "TDV-FETRET",
+        "TDV-CANDARLI-IBRAHIM"
+      ],
+      "not": "Tarih kesin değil; Musa'nın saltanatı içinde.",
+      "guven": "dusuk",
+      "celiski": null
+    },
+    {
+      "id": "camurlu",
+      "ad": "Çamurlu Muharebesi",
+      "tarih": {
+        "yil": 1413,
+        "ay": 7,
+        "gun": 5
+      },
+      "ozet": "Mehmed; Sırp, Bizans ve Dulkadır desteğiyle Samakov yakınında Musa'yı yendi. Paşa Yiğit ve Tırhala beyi Sinan saf değiştirdi. Musa kaçarken yakalanıp boğduruldu; Mehmed tek hükümdar kaldı.",
+      "kaynak": [
+        "WP-CAMURLU",
+        "TDV-FETRET",
+        "KASTRITSIS",
+        "WP-INTERREGNUM"
+      ],
+      "not": "Musa'yı Bayezid Paşa, Mihaloğlu Yahşi Bey ve Burak Bey'in yakaladığı aktarılır. Oyunun son turu (Yaz 1413) bu tarihe denk gelir.",
+      "guven": "yuksek",
+      "celiski": null
+    }
+  ],
+  "tarihiAkis": [
+    {
+      "tarih": {
+        "yil": 1402,
+        "ay": 9
+      },
+      "hayatta": [
+        "suleyman",
+        "isa",
+        "mehmed",
+        "musa"
+      ],
+      "sahip": {
+        "edirne": "suleyman",
+        "gelibolu": "suleyman",
+        "bursa": "isa",
+        "karesi": "isa",
+        "amasya": "mehmed"
+      },
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "not": "Süleyman Edirne'de, İsa Balıkesir ve Bursa'da, Mehmed Amasya'da."
+    },
+    {
+      "tarih": {
+        "yil": 1403,
+        "ay": 5
+      },
+      "hayatta": [
+        "suleyman",
+        "isa",
+        "mehmed",
+        "musa"
+      ],
+      "sahip": {
+        "edirne": "suleyman",
+        "bursa": "mehmed",
+        "amasya": "mehmed"
+      },
+      "kaynak": [
+        "WP-ULUBAD",
+        "KASTRITSIS"
+      ],
+      "not": "Ulubat'tan sonra Bursa Mehmed'de (1403 tarihlemesine göre)."
+    },
+    {
+      "tarih": {
+        "yil": 1403,
+        "ay": 9
+      },
+      "hayatta": [
+        "suleyman",
+        "mehmed",
+        "musa"
+      ],
+      "sahip": {
+        "edirne": "suleyman",
+        "bursa": "mehmed",
+        "amasya": "mehmed"
+      },
+      "kaynak": [
+        "WP-ISA",
+        "KASTRITSIS"
+      ],
+      "not": "İsa'nın 1403'te öldüğü versiyon esas alındı; çelişki kişi kaydındadır."
+    },
+    {
+      "tarih": {
+        "yil": 1404,
+        "ay": 3
+      },
+      "hayatta": [
+        "suleyman",
+        "mehmed",
+        "musa"
+      ],
+      "sahip": {
+        "edirne": "suleyman",
+        "bursa": "suleyman",
+        "amasya": "mehmed"
+      },
+      "kaynak": [
+        "WP-INTERREGNUM",
+        "KASTRITSIS"
+      ],
+      "not": "Süleyman Bursa'yı aldı; yıl içinde Ankara da ona geçti."
+    },
+    {
+      "tarih": {
+        "yil": 1409,
+        "ay": 10
+      },
+      "hayatta": [
+        "suleyman",
+        "mehmed",
+        "musa"
+      ],
+      "sahip": {
+        "edirne": "suleyman",
+        "bursa": "mehmed",
+        "ankara": "mehmed",
+        "amasya": "mehmed"
+      },
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "not": "Süleyman Rumeli'ye dönünce Mehmed Ankara ve Bursa'yı geri aldı."
+    },
+    {
+      "tarih": {
+        "yil": 1411,
+        "ay": 2
+      },
+      "hayatta": [
+        "mehmed",
+        "musa"
+      ],
+      "sahip": {
+        "edirne": "musa",
+        "bursa": "mehmed",
+        "amasya": "mehmed"
+      },
+      "kaynak": [
+        "WP-SULEYMAN",
+        "KASTRITSIS"
+      ],
+      "not": "Süleyman öldü; Rumeli Musa'nın."
+    },
+    {
+      "tarih": {
+        "yil": 1413,
+        "ay": 7
+      },
+      "hayatta": [
+        "mehmed"
+      ],
+      "sahip": {
+        "edirne": "mehmed",
+        "bursa": "mehmed",
+        "amasya": "mehmed"
+      },
+      "kaynak": [
+        "WP-CAMURLU",
+        "TDV-FETRET"
+      ],
+      "not": "Çamurlu'dan sonra Mehmed tek hükümdar."
+    }
+  ]
+}

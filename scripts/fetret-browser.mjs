@@ -1,0 +1,475 @@
+// FETRET tarayıcı kabul testi: dört şehzadeyle, yalnız ekrandaki düğmelerle, baştan sona birer oyun oynar.
+// Kullanım: node scripts/fetret-browser.mjs [--serve public] [--label kaynak] [--sehzade musa] [--tohum x]
+// Denetlenenler: konsol ve sayfa hatası yok; motorun sunduğu her eylemin ekranda düğmesi var; oyun sonuca varıyor;
+// kayıt yuvası oyunu geri yüklüyor; masaüstü ve telefon boyutunda yatay taşma yok.
+import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { chromium } from "playwright";
+import { createStaticGameServer } from "./static-game-server.mjs";
+import { M, veri } from "./fetret-veri.mjs";
+import { esirDus, hapset, kardesKani } from "../public/games/fetret/motor/kardes.js";
+import { sahteAnlatiKur } from "./fetret-sahte-anlati.mjs";
+
+const arg = (ad, varsayilan) => {
+  const i = process.argv.indexOf(`--${ad}`);
+  return i > 0 ? process.argv[i + 1] : varsayilan;
+};
+const kok = resolve(arg("serve", "public"));
+const etiket = arg("label", "kaynak");
+const tohum = arg("tohum", "tarayici");
+const cikti = resolve(process.env.RUNNER_TEMP || "work", "screenshots", "fetret");
+mkdirSync(cikti, { recursive: true });
+
+// Dört oyun: iki masaüstü, iki telefon; iki tarihî, iki alternatif.
+const OYUNLAR = [
+  { sehzade: "suleyman", mod: "tarihi", en: 1366, boy: 768 },
+  { sehzade: "mehmed", mod: "alternatif", en: 390, boy: 844 },
+  { sehzade: "musa", mod: "tarihi", en: 390, boy: 844 },
+  { sehzade: "isa", mod: "alternatif", en: 1366, boy: 768 },
+].filter((o) => !arg("sehzade") || o.sehzade === arg("sehzade"));
+
+/** Küçük tohumlu üreteç: testin kendi seçimleri için (oyunun zarı motorun içindedir). */
+function uretec(metin) {
+  let a = 2166136261;
+  for (const c of metin) a = Math.imul(a ^ c.codePointAt(0), 16777619) >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const sunucu = createStaticGameServer(kok);
+await new Promise((tamam) => sunucu.listen(0, "127.0.0.1", tamam));
+const adres = `http://127.0.0.1:${sunucu.address().port}/games/fetret/`;
+const tarayici = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, args: ["--no-sandbox"] });
+const rapor = [];
+const tiklananTipler = {};
+const toplamPencere = {};
+
+/** Tarayıcı deposuna konacak kayıtlar: motorun kendi kayıt biçimiyle (yuvayaKaydet) üretilir. */
+function kayitlar(durum, yuva = 1) {
+  const kutu = new Map();
+  const depo = { getItem: (k) => kutu.get(k) ?? null, setItem: (k, v) => kutu.set(k, String(v)), removeItem: (k) => kutu.delete(k), key: (i) => [...kutu.keys()][i] ?? null, get length() { return kutu.size; } };
+  const r = M.yuvayaKaydet(depo, yuva, durum, "Sınama kaydı");
+  assert.equal(r.tamam, true, r.hata);
+  return [...kutu.entries()];
+}
+
+/**
+ * Zafer ekranı: rastgele oyunlarda zafer nadirdir, bu yüzden zafere bir adım kalmış gerçek bir kayıt hazırlanır
+ * (iki kardeş ölmüş, üçüncüsü oyuncunun zindanında) ve oyuncu son kararı ekrandaki düğmeyle verir.
+ * Aynı oturumda bozuk ve yabancı kayıtların ekrana ham değer sızdırmadığı da sınanır.
+ */
+async function zaferVeBozukKayit() {
+  const d = M.klon(M.yeniOyun(veri, { sehzade: "mehmed", mod: "alternatif", tohum: "zafer" }));
+  d.bekleyen = [];
+  d.bayraklar.timurAnadoluda = false;
+  for (const p of veri.sehzadeSirasi) d.sehzadeler[p].emanet = false;
+  d.tur = 30;
+  d.sehzadeler.mehmed.mesruiyet.ulema = 80;
+  kardesKani(d, veri, "mehmed", "isa", "idam");
+  kardesKani(d, veri, "mehmed", "musa", "idam");
+  esirDus(d, veri, "mehmed", "suleyman", "sınama");
+  d.bekleyen = [];
+  hapset(d, veri, "mehmed", "suleyman");
+  for (const il of Object.keys(d.bolgeler)) if (d.bolgeler[il].sahip && d.bolgeler[il].sahip !== "mehmed" && veri.sehzade[d.bolgeler[il].sahip]) d.bolgeler[il].sahip = "mehmed";
+  d.kusatmalar = {};
+  d.tertipler = [];
+  d.ahitler = [];
+  for (const a of Object.values(d.aktorler)) if (a.taraf && a.taraf !== "mehmed") { a.taraf = null; a.makam = null; }
+  assert.deepEqual(M.durumSorunlari(d, veri), []);
+  assert.ok(M.eylemler(d, veri).some((e) => e.tip === "infaz" && e.hedef === "suleyman"), "hazırlanan kayıtta infaz eylemi olmalı");
+  const girdiler = kayitlar(d, 1);
+  const baglam = await tarayici.newContext({ viewport: { width: 1366, height: 768 }, locale: "tr-TR" });
+  const anlati = await sahteAnlatiKur(baglam, { kip: "kapali" });
+  const s = await baglam.newPage();
+  const hatalar = [];
+  s.on("pageerror", (e) => hatalar.push(`sayfa hatası: ${e.message}`));
+  s.on("console", (m) => m.type() === "error" && hatalar.push(`konsol: ${m.text()}`));
+  await s.addInitScript((liste) => {
+    if (window.localStorage.getItem("tariklab.fetret.sinama-kuruldu")) return;
+    for (const [k, v] of liste) window.localStorage.setItem(k, v);
+    // Üçüncü yuvada yabancı bir kayıt, ikinci yuvada bozuk JSON: ikisi de oyunu çökertmemeli, ham değer göstermemeli.
+    const anahtar = "tariklab.fetret.v1.";
+    window.localStorage.setItem(`${anahtar}yuva3.bilgi`, JSON.stringify({ baska: "uygulama", sayi: 7 }));
+    window.localStorage.setItem(`${anahtar}yuva3`, "{}");
+    window.localStorage.setItem(`${anahtar}yuva2.bilgi`, "{bozuk");
+    window.localStorage.setItem("tariklab.fetret.sinama-kuruldu", "1");
+  }, girdiler);
+  await s.goto(adres, { waitUntil: "networkidle" });
+  const giris = await s.evaluate(() => document.body.innerText);
+  assert.doesNotMatch(giris, /undefined|NaN|\[object/, "girişte ham değer görünüyor");
+  assert.match(giris, /Çelebi Mehmed/, "geçerli kayıt girişte görünmeli");
+  await s.locator('[data-is="devam"]').click();
+  await s.waitForSelector('body[data-ekran="oyun"]');
+  await s.locator('[data-is="menu"]').click();
+  const menu = await s.locator(".pencere-menu").innerText();
+  assert.doesNotMatch(menu, /undefined|NaN|\[object/, "menüde ham değer görünüyor");
+  assert.match(menu, /okunamayan kayıt/, "yabancı kayıt 'okunamayan kayıt' diye görünmeli");
+  assert.equal(await s.locator('.pencere-menu [data-is="yukle"]').count(), 1, "yalnız geçerli yuvada Yükle düğmesi olmalı");
+  await s.locator('.perde [aria-label="Kapat"]').first().click();
+  // Klavye: pencere açıkken Sekme tuşu odağı pencerenin içinde tutar.
+  await s.locator('[data-is="menu"]').click();
+  for (let i = 0; i < 25; i++) {
+    await s.keyboard.press("Tab");
+    assert.ok(await s.evaluate(() => Boolean(document.activeElement?.closest(".pencere"))), "odak pencerenin dışına kaçtı");
+  }
+  await s.keyboard.press("Escape");
+  assert.equal(await s.locator(".perde").count(), 0, "Esc pencereyi kapatmalı");
+  // Son karar: zindandaki kardeşin infazı. Fetva var (ulema 80): tepki yarıya iner.
+  await s.locator('button[data-sekme="kardesler"]').click();
+  await s.locator('button[data-tip="infaz"]').click();
+  await s.waitForSelector(".pencere-sonuc-zafer");
+  const sonuc = await s.locator(".pencere-sonuc").innerText();
+  assert.match(sonuc, /Taht senin/);
+  assert.match(sonuc, /Tarihte öyle olmamıştı/);
+  assert.doesNotMatch(sonuc, /undefined|NaN|\[object/);
+  assert.equal(await s.evaluate(() => window.__fetret.durum().sonuc.durum), "zafer");
+  // Anlatıcı kapalı: kapanış ve "tarihte öyle olmamıştı" hazır metinle gelir, hiç yazı isteği gitmez.
+  assert.equal(await s.locator('.pencere-sonuc [data-anlati="kapanis"][data-kaynak="sablon"]').count(), 1, "sonuç penceresinde kapanış bölümü olmalı");
+  assert.equal(await s.locator('.pencere-sonuc [data-anlati="sapma"][data-kaynak="sablon"]').count(), 1, "sonuç penceresinde sapma anlatısı olmalı");
+  assert.equal(anlati.cagrilar.length, 0, "anlatıcı kapalıyken yazı isteği gitmemeli");
+  await s.screenshot({ path: resolve(cikti, `${etiket}-zafer.png`) });
+  assert.deepEqual(hatalar, [], "zafer senaryosunda tarayıcı hata verdi");
+  await baglam.close();
+  console.log(`${etiket}-zafer: hazır kayıttan zafer ekranı, bozuk ve yabancı kayıt, odak tuzağı denetlendi`);
+}
+
+async function oyunuOyna(oyun) {
+  const zar = uretec(`${tohum}-${oyun.sehzade}`);
+  const telefon = oyun.en < 600;
+  const baglam = await tarayici.newContext({ viewport: { width: oyun.en, height: oyun.boy }, hasTouch: telefon, isMobile: telefon, locale: "tr-TR" });
+  // Bu dört oyun anlatıcı kapalıyken oynanır (anahtarsız sunucunun hali): oyun yalnız hazır metinlerle bitmelidir.
+  const anlati = await sahteAnlatiKur(baglam, { kip: "kapali" });
+  const s = await baglam.newPage();
+  const hatalar = [];
+  s.on("pageerror", (e) => hatalar.push(`sayfa hatası: ${e.message}`));
+  s.on("console", (m) => m.type() === "error" && hatalar.push(`konsol: ${m.text()}`));
+  s.on("response", (r) => r.status() >= 400 && hatalar.push(`${r.status()}: ${r.url()}`));
+  const ad = `${etiket}-${oyun.sehzade}-${oyun.en}`;
+  const cek = (ek) => s.screenshot({ path: resolve(cikti, `${ad}-${ek}.png`) });
+  const durum = () => s.evaluate(() => {
+    const d = window.__fetret.durum();
+    return { tur: d.tur, sonuc: d.sonuc, bekleyen: d.bekleyen.length, oyuncu: d.oyuncu, gunluk: d.gunluk.length };
+  });
+  const tasma = async (yer) => {
+    const fark = await s.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(fark <= 1, `${ad}: ${yer} ekranında yatay taşma var (${fark}px)`);
+    // Ekrandaki yazı: Türkçe arayüz, ham değer sızıntısı yok.
+    const yazi = await s.evaluate(() => document.body.innerText);
+    const sizinti = yazi.match(/\b(undefined|NaN|null|Infinity)\b|\[object |\d[.,]\d{3,}/);
+    assert.equal(sizinti, null, `${ad}: ${yer} ekranında ham değer görünüyor: ${sizinti?.[0]}`);
+    const ingilizce = yazi.match(/\b(Loading|Save|Load|Cancel|Close|Settings|Back|Next|Continue|New game|Help|Error|Warning|Turn|Gold|Army)\b/);
+    assert.equal(ingilizce, null, `${ad}: ${yer} ekranında İngilizce arayüz sözü var: ${ingilizce?.[0]}`);
+    assert.equal(await s.evaluate(() => document.documentElement.lang), "tr");
+  };
+
+  // 1) Giriş ekranından, düğmelerle yeni oyun kur.
+  await s.goto(adres, { waitUntil: "networkidle" });
+  await s.locator('[data-is="yeni"]').click();
+  await s.locator(`[data-sehzade="${oyun.sehzade}"]`).click();
+  await s.locator(`[data-mod="${oyun.mod}"]`).click();
+  await s.locator(".tohum").fill(`${tohum}-${oyun.sehzade}`);
+  await tasma("yeni oyun");
+  await cek("0-yeni");
+  await s.locator('[data-is="basla"]').click();
+  await s.waitForSelector('body[data-ekran="oyun"]');
+  assert.equal((await durum()).oyuncu, oyun.sehzade);
+  assert.equal(await s.locator("[data-mesruiyet]").count(), 4, "dört meşruiyet çubuğu görünmeli");
+  assert.equal(await s.locator(".harita [data-il]").count(), 18, "haritada 18 il çizili olmalı");
+
+  /** Karar penceresi: etiketler, kaynak notu ve seçenek rozetleri ekranda mı? */
+  const gorulenPencere = { kart: 0, esir: 0, ahit: 0 };
+  const kararPenceresiniDenetle = async (secenekSayisi) => {
+    const esir = await s.locator(".pencere-esir").count();
+    const b = await s.evaluate(() => window.__fetret.durum().bekleyen[0]);
+    if (esir) {
+      gorulenPencere.esir++;
+      assert.equal(secenekSayisi, 3, "esir kararında üç yol olmalı");
+      assert.equal(await s.locator(".pencere-esir .secenek .etiket").count(), 3, "esir seçeneklerinde tarih etiketi olmalı");
+      assert.ok((await s.locator(".pencere-esir .secenek .rozet").count()) >= 9, "esir seçeneklerinde bedel rozetleri olmalı");
+    } else if (b?.tip === "ahit") {
+      gorulenPencere.ahit++;
+      assert.equal(secenekSayisi, 2);
+      assert.ok((await s.locator(".perde .secenek .rozet").count()) >= 2, "ahit seçeneklerinde sonuç rozetleri olmalı");
+    } else if (b?.tip === "kart") {
+      gorulenPencere.kart++;
+      const kart = await s.evaluate((id) => {
+        const k = window.__fetret.veri.kart[id];
+        return { etiket: k.etiket, celiski: Boolean(k.celiski), baslik: k.baslik };
+      }, b.kart);
+      // textContent: CSS büyük harfe çevirse de ("TARİHTE OLAN") özgün yazıya bakılır.
+      const ust = await s.locator(".pencere-kart .kart-tema").textContent();
+      assert.match(ust, kart.etiket === "tarihte_olan" ? /tarihte olan/i : /alternatif/i, `${kart.baslik}: kart etiketi ekranda yok`);
+      if (kart.celiski) assert.match(ust, /kaynaklar çelişiyor/i, `${kart.baslik}: çelişki etiketi ekranda yok`);
+      assert.equal(await s.locator(".pencere-kart .secenek .etiket").count(), secenekSayisi, `${kart.baslik}: her seçenekte etiket olmalı`);
+      assert.ok((await s.locator(".pencere-kart .kaynak-notu .kaynaklar li").count()) >= 1, `${kart.baslik}: kaynak listesi boş`);
+      assert.ok((await s.locator(".pencere-kart .kaynak-notu p").first().textContent()).length > 20, `${kart.baslik}: kaynak notu boş`);
+      for (const satir of await s.locator(".pencere-kart .zar-satir").allTextContents()) assert.ok(satir.replace(/^.*olasılıkla:/, "").trim().length > 3, `${kart.baslik}: boş olasılık satırı ("${satir}")`);
+    }
+    await tasma("karar penceresi");
+  };
+
+  /** Açık pencereyi ilerletir; pencere yoksa false döner. */
+  const pencereyiIlerlet = async () => {
+    if (!(await s.locator(".perde").count())) return false;
+    if (await s.locator(".pencere-sonuc").count()) return false;
+    const secenekler = s.locator(".perde [data-secenek]");
+    const n = await secenekler.count();
+    if (n) {
+      await kararPenceresiniDenetle(n);
+      await secenekler.nth(Math.floor(zar() * n)).click();
+      return true;
+    }
+    const onay = s.locator(".perde [data-onay]");
+    if (await onay.count()) {
+      await onay.first().click();
+      return true;
+    }
+    await s.locator('.perde [aria-label="Kapat"]').first().click();
+    return true;
+  };
+
+  /** Motorun sunduğu her eylemin ekranda bir düğmesi (ya da seçeneği) olmalı. */
+  const kapsamiDenetle = async () => {
+    const gorulen = new Set();
+    const topla = async () => {
+      for (const k of await s.locator("[data-eylem]").evaluateAll((liste) => liste.map((x) => x.getAttribute("data-eylem")))) gorulen.add(k);
+    };
+    for (const sekme of ["divan", "il", "saray", "kardesler", "tertip"]) {
+      await s.locator(`button[data-sekme="${sekme}"]`).click();
+      await topla();
+      if (sekme !== "il") continue;
+      const iller = await s.evaluate(() => {
+        const f = window.__fetret;
+        return [...new Set(f.M.eylemler(f.durum(), f.veri).filter((e) => e.tip === "imar").map((e) => e.bolge))];
+      });
+      for (const il of iller) {
+        await s.locator(`[data-il-satiri="${il}"]`).click();
+        await topla();
+        await s.locator('[aria-label="Seçimi kaldır"]').click();
+      }
+    }
+    const eksik = await s.evaluate((gorulenler) => {
+      const f = window.__fetret;
+      const var_ = new Set(gorulenler);
+      return f.M.eylemler(f.durum(), f.veri)
+        .filter((e) => e.tip !== "bekle" && !var_.has(f.anahtar(e)))
+        .map((e) => f.anahtar(e));
+    }, [...gorulen]);
+    assert.deepEqual(eksik, [], `${ad}: motorun sunduğu ${eksik.length} eylemin ekranda düğmesi yok`);
+    return gorulen.size;
+  };
+
+  /** Rastgele bir sekmeden görünür bir eylem düğmesine basar. */
+  const birEylemYap = async () => {
+    const sekmeler = ["divan", "divan", "il", "saray", "kardesler", "tertip"];
+    await s.locator(`button[data-sekme="${sekmeler[Math.floor(zar() * sekmeler.length)]}"]`).click();
+    if (await s.locator(".il-satiri").count() && zar() < 0.7) {
+      const satirlar = s.locator(".il-satiri");
+      await satirlar.nth(Math.floor(zar() * (await satirlar.count()))).click();
+    }
+    // Divan makamları açılır listeden atanır.
+    const makamlar = s.locator(".panel-govde select.makam-sec");
+    if ((await makamlar.count()) && zar() < 0.5) {
+      const liste = makamlar.nth(Math.floor(zar() * (await makamlar.count())));
+      const degerler = await liste.locator("option[data-eylem]").evaluateAll((l) => l.map((x) => x.value));
+      if (degerler.length) {
+        await liste.selectOption(degerler[Math.floor(zar() * degerler.length)]);
+        tiklananTipler.ata = (tiklananTipler.ata ?? 0) + 1;
+        return;
+      }
+    }
+    // Tertip türleri kapalı başlıklar altındadır: bir başlığı açar.
+    const kapali = s.locator(".panel-govde details:not([open]) > summary");
+    if (await kapali.count()) await kapali.nth(Math.floor(zar() * (await kapali.count()))).click();
+    const dugmeler = s.locator(".panel-govde button[data-eylem]:not([disabled])");
+    const n = await dugmeler.count();
+    if (!n) return;
+    const dugme = dugmeler.nth(Math.floor(zar() * n));
+    if (!(await dugme.isVisible())) return;
+    const tip = await dugme.getAttribute("data-tip");
+    await dugme.click();
+    tiklananTipler[tip] = (tiklananTipler[tip] ?? 0) + 1;
+  };
+
+  /** Arayüz turu: ipuçları, harita kipleri, il ve kişi panelleri, günlük süzgeci, yardım ve kaynakça. */
+  const arayuzTuru = async () => {
+    // İpucu: meşruiyet çubuğunun üstünde neden dökümü açılır (telefonda dokunmayla).
+    const cubuk = s.locator('[data-mesruiyet="hanedan"]');
+    if (telefon) await cubuk.tap();
+    else await cubuk.hover();
+    await s.waitForSelector(".ipucu:not([hidden])");
+    assert.ok((await s.locator(".ipucu").innerText()).length > 20, "meşruiyet ipucu boş");
+    await s.mouse.move(2, 300);
+    // Harita kipleri: dört kip, her biri illerin rengini değiştirir.
+    const renkler = {};
+    for (const kip of ["siyasi", "sadakat", "gelir", "kale"]) {
+      await s.locator(`.harita-modlari [data-mod="${kip}"]`).click();
+      assert.equal(await s.locator(".harita").getAttribute("data-mod"), kip);
+      renkler[kip] = (await s.locator(".harita [data-il]").evaluateAll((l) => l.map((x) => x.getAttribute("fill") || getComputedStyle(x).fill))).join("|");
+    }
+    assert.equal(new Set(Object.values(renkler)).size, 4, "harita kipleri illeri farklı boyamalı");
+    await cek("3-harita-kale");
+    await s.locator('.harita-modlari [data-mod="siyasi"]').click();
+    // İl paneli: haritadan il seçilir, panel o ili gösterir.
+    await s.locator('.harita [data-il="bursa"]').dispatchEvent("click");
+    await s.waitForSelector(".il-baslik");
+    assert.match(await s.locator(".il-baslik h3").innerText(), /Bursa/);
+    assert.ok(await s.locator(".panel-govde .bilgi").count() >= 4, "il panelinde bilgiler eksik");
+    await cek("3-il-paneli");
+    await s.locator('[aria-label="Seçimi kaldır"]').click();
+    // Kişi paneli: saray sekmesinden bir bey açılır; sadakat dökümü ve profil görünür.
+    await s.locator('button[data-sekme="saray"]').click();
+    await s.locator(".aktor-satiri").first().click();
+    await s.waitForSelector(".pencere-aktor");
+    assert.ok(await s.locator(".pencere-aktor .dokum tr").count() >= 3, "sadakat dökümü görünmüyor");
+    assert.ok(await s.locator(".pencere-aktor .profil dt").count() >= 3, "profil kartı (çıkar, korku, hırs) görünmüyor");
+    await cek("3-kisi-paneli");
+    await s.locator('.perde [aria-label="Kapat"]').click();
+    // Mesaj akışı: günlük sekmesi ve süzgeçleri.
+    await s.locator('button[data-sekme="gunluk"]').click();
+    assert.ok(await s.locator(".haber").count() >= 1, "günlük boş");
+    const suzgecler = await s.locator("[data-suzgec]").count();
+    assert.ok(suzgecler >= 4, "günlük süzgeçleri eksik");
+    await s.locator("[data-suzgec]").nth(1).click();
+    assert.equal(await s.locator('[data-suzgec][aria-pressed="true"]').count(), 1);
+    await s.locator("[data-suzgec]").first().click();
+    // Hedefler ve defter.
+    await s.locator('button[data-sekme="hedefler"]').click();
+    assert.equal(await s.locator("[data-hedef]").count(), 8, "şehzadenin sekiz hedefi görünmeli");
+    await s.locator('button[data-sekme="defter"]').click();
+    assert.ok(await s.locator(".panel-govde .dokum").count() >= 2, "defterde gelir ve gider dökümü olmalı");
+    // Yardım ve kaynakça.
+    await s.locator('[data-is="menu"]').click();
+    await s.locator('[data-is="yardim"]').click();
+    assert.ok((await s.locator(".pencere-yardim").innerText()).length > 600, "yardım metni kısa");
+    await s.locator(".perde .pencere-alt .dugme-ana").click();
+    await s.locator('[data-is="menu"]').click();
+    await s.locator('[data-is="kaynakca"]').click();
+    const kaynakSayisi = await s.locator(".pencere-yardim .kaynaklar li").count();
+    assert.ok(kaynakSayisi >= 60, `kaynakçada ${kaynakSayisi} kaynak var`);
+    await s.locator(".perde .pencere-alt .dugme-ana").click();
+    assert.equal(await s.locator(".perde").count(), 0);
+    await s.locator('button[data-sekme="divan"]').click();
+  };
+
+  let eylemSayisi = 0;
+  let denetim = 0;
+  let turAtildi = false;
+  let enCokDugme = 0;
+  let kayitDenendi = false;
+  for (let adim = 0; adim < 4000; adim++) {
+    const d = await durum();
+    if (d.sonuc) break;
+    if (await pencereyiIlerlet()) continue;
+    if (d.bekleyen) {
+      await s.locator('[data-is="karar"]').click();
+      continue;
+    }
+    if (!turAtildi && d.tur >= 2) {
+      turAtildi = true;
+      await arayuzTuru();
+      continue;
+    }
+    // Her yedi mevsimde bir: kapsam denetimi ve ekran görüntüsü.
+    if (d.tur % 7 === 0 && denetim <= d.tur) {
+      denetim = d.tur + 1;
+      enCokDugme = Math.max(enCokDugme, await kapsamiDenetle());
+      for (const sekme of ["il", "saray", "kardesler", "tertip", "hedefler", "defter", "gunluk", "divan"]) {
+        await s.locator(`button[data-sekme="${sekme}"]`).click();
+        await tasma(`${d.tur + 1}. mevsim, ${sekme} sekmesi`);
+        // Sekmedeki ilk eylem düğmesi gerçekten görünür ve basılabilir olmalı (yalnız DOM'da durması yetmez).
+        const ilk = s.locator(".panel-govde > * button[data-eylem]:not([disabled])").first();
+        if ((await ilk.count()) && !(await ilk.evaluate((x) => Boolean(x.closest("details:not([open])"))))) {
+          await ilk.scrollIntoViewIfNeeded();
+          assert.ok(await ilk.isVisible(), `${sekme} sekmesinde eylem düğmesi görünmüyor`);
+        }
+      }
+      for (const kip of ["sadakat", "gelir", "kale", "siyasi"]) {
+        await s.locator(`.harita-modlari [data-mod="${kip}"]`).click();
+        await tasma(`${d.tur + 1}. mevsim, ${kip} kipi`);
+      }
+      await cek(`1-mevsim-${String(d.tur + 1).padStart(2, "0")}`);
+      continue;
+    }
+    // Oyunun ortasında bir kez: elle kaydet, sayfayı yenile, kayıttan sürdür.
+    if (!kayitDenendi && d.tur >= 9) {
+      kayitDenendi = true;
+      const once = await s.evaluate(() => JSON.stringify(window.__fetret.durum()));
+      await s.locator('[data-is="menu"]').click();
+      await s.locator('[data-is="kaydet"]').first().click();
+      await s.reload({ waitUntil: "networkidle" });
+      await s.locator('[data-is="devam"]').click();
+      await s.waitForSelector('body[data-ekran="oyun"]');
+      assert.equal(await s.evaluate(() => JSON.stringify(window.__fetret.durum())), once, `${ad}: kayıttan dönen oyun birebir aynı değil`);
+      continue;
+    }
+    const kota = 1 + Math.floor(zar() * 4);
+    let yapilan = 0;
+    for (let i = 0; i < kota; i++) {
+      const once = (await durum()).gunluk;
+      await birEylemYap();
+      for (let k = 0; k < 6 && (await pencereyiIlerlet()); k++);
+      const sonra = await durum();
+      if (sonra.sonuc) break;
+      if (sonra.gunluk > once) yapilan++;
+    }
+    eylemSayisi += yapilan;
+    if ((await durum()).sonuc) break;
+    for (let k = 0; k < 8 && (await pencereyiIlerlet()); k++);
+    const bitir = s.locator('[data-is="bitir"]');
+    if (await bitir.count()) await bitir.click();
+  }
+
+  const son = await durum();
+  assert.ok(son.sonuc, `${ad}: oyun sonuca varmadı (mevsim ${son.tur})`);
+  assert.ok(son.tur <= 44, `${ad}: oyun 44 mevsimi aştı`);
+  // Sonuç penceresi: haber penceresi kapandıktan sonra açılır.
+  for (let k = 0; k < 6 && !(await s.locator(".pencere-sonuc").count()); k++) await pencereyiIlerlet();
+  await s.waitForSelector(".pencere-sonuc");
+  assert.ok((await s.locator(".pencere-sonuc").innerText()).length > 200, "sonuç penceresi boş");
+  await tasma("sonuç");
+  await cek("2-sonuc");
+  // Vakayiname: biten her yıl için bir bölüm, kapanış ve "tarihte öyle olmamıştı"; hepsi hazır metin.
+  const yilSayisi = await s.evaluate(() => window.__fetret.M.bitenYillar(window.__fetret.durum()).length);
+  await s.locator('.pencere-sonuc [data-is="vakayiname"]').click();
+  await s.waitForSelector(".pencere-vakayiname");
+  assert.equal(await s.locator(".pencere-vakayiname .vakayiname-bolum").count(), yilSayisi + 2, `${ad}: vakayinamede ${yilSayisi} yıl bölümü, kapanış ve sapma olmalı`);
+  assert.equal(await s.locator('.pencere-vakayiname .vakayiname-bolum[data-kaynak="yz"]').count(), 0);
+  await tasma("vakayiname");
+  await cek("3-vakayiname");
+  await s.locator(".pencere-vakayiname .pencere-alt .dugme-ana").click();
+  await s.waitForSelector(".pencere-sonuc");
+  assert.equal(anlati.cagrilar.length, 0, `${ad}: anlatıcı kapalıyken yazı isteği gitmemeli`);
+  assert.ok(anlati.yoklama >= 1, `${ad}: anlatıcının açık olup olmadığı sorulmalı`);
+  assert.deepEqual(hatalar, [], `${ad}: tarayıcı hata verdi`);
+  await baglam.close();
+  assert.ok(gorulenPencere.kart >= 3, `${ad}: oyunda en az üç olay kartı denetlenmeliydi`);
+  for (const [k, v] of Object.entries(gorulenPencere)) toplamPencere[k] = (toplamPencere[k] ?? 0) + v;
+  const satir = { sehzade: oyun.sehzade, mod: oyun.mod, ekran: `${oyun.en}x${oyun.boy}`, sonuc: son.sonuc.durum, mevsim: son.sonuc.tur ?? son.tur, eylem: eylemSayisi, dugme: enCokDugme, pencere: gorulenPencere };
+  rapor.push(satir);
+  console.log(`${ad}: ${satir.sonuc} · mevsim ${satir.mevsim} · ${satir.eylem} eylem · bir ekranda en çok ${satir.dugme} ayrı eylem düğmesi`);
+}
+
+try {
+  for (const oyun of OYUNLAR) await oyunuOyna(oyun);
+  if (OYUNLAR.length === 4 || arg("zafer")) await zaferVeBozukKayit();
+  // Dört oyunun toplamında temel eylem türlerinin her birine düğmeyle basılmış olmalı.
+  if (OYUNLAR.length === 4) {
+    for (const tip of ["sefer", "intikal", "asker", "vergi", "divan", "lutuf", "elci", "imar", "tertip", "siyaset", "ata", "durus"]) {
+      assert.ok(tiklananTipler[tip] > 0, `dört oyunda "${tip}" düğmesine hiç basılmadı`);
+    }
+  }
+  if (OYUNLAR.length === 4) assert.ok(toplamPencere.kart >= 40, `dört oyunda yalnız ${toplamPencere.kart} olay kartı denetlendi`);
+  writeFileSync(resolve(cikti, `${etiket}-rapor.json`), JSON.stringify({ oyunlar: rapor, tiklananTipler, toplamPencere }, null, 2));
+  console.log(`basılan eylem türleri: ${Object.entries(tiklananTipler).map(([k, v]) => `${k} ${v}`).join(", ")}`);
+  console.log(`FETRET tarayıcı testi geçti (${etiket}): ${rapor.length} oyun.`);
+} finally {
+  await tarayici.close();
+  sunucu.close();
+}
