@@ -1896,3 +1896,7 @@ The first 3D map read as coloured boxes. Same data and interactions, new look (`
 ## 2026-12-02 — APARTMAN: the building is now Daramcık Apartmanı
 
 The building's name changes from Yunus Apartmanı to Daramcık Apartmanı in the help text (TR/EN), the identity chain line, the Polish dictionary and the 3D map's gate sign.
+
+## 2026-12-02 — Son Köy Manager: villagers speak ("Dinle", AI line with a written fallback)
+
+Each villager card on the People screen gets a "Dinle" (Listen) button next to the existing talk action. It asks `POST /api/ai/line` (now also accepting `game: "son-koy"`) for one short line built from the villager's goal, voice, red line, family, trust, loyalty, whether they have already left (then they speak by phone from the city), their last remembered decision, the village stage, month, population loss and cash/debt. Without a key or on any failure, the villager says one of their own written lines from `data.js`. Flavour only: the existing talk action, capacity, trust and saves are unchanged; one line per villager per month, kept in page memory. The request/fallback client is now shared in `public/games/shared/ai-line.js`. Native: not applicable.

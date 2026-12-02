@@ -17,7 +17,7 @@
 
 export type Lang = "tr" | "en" | "pl";
 
-export type NpcFacts = {
+export type ApartmanFacts = {
   game: "apartman";
   lang: Lang;
   name: string;
@@ -30,6 +30,29 @@ export type NpcFacts = {
   week: number;
   buildingCondition: number;
 };
+
+export type SonKoyFacts = {
+  game: "son-koy";
+  lang: Lang;
+  name: string;
+  goal: string;
+  voice: string;
+  redLine: string;
+  family: string;
+  trust: number;
+  loyalty: number;
+  present: boolean;
+  memory: string;
+  village: string;
+  stage: string;
+  month: number;
+  population: number;
+  initialPopulation: number;
+  budget: number;
+  debt: number;
+};
+
+export type NpcFacts = ApartmanFacts | SonKoyFacts;
 
 export type LineResult =
   | { ok: true; line: string; source: "ai" }
@@ -45,7 +68,7 @@ export type AiEnv = {
 
 export type Provider = { kind: "anthropic" | "xai"; key: string; model: string };
 
-const GAMES = new Set(["apartman"]);
+const GAMES = new Set(["apartman", "son-koy"]);
 const LANGS = new Set(["tr", "en", "pl"]);
 export const MAX_LINE_CHARS = 280;
 const TIMEOUT_MS = 9000;
@@ -85,9 +108,39 @@ export function parseFacts(input: unknown): NpcFacts | null {
   const name = cleanText(raw.name, 40);
   if (!name) return null;
   const trust = clampInt(raw.trust, 0, 100);
+  if (trust === null) return null;
+  if (raw.game === "son-koy") {
+    const loyalty = clampInt(raw.loyalty, 0, 100);
+    const month = clampInt(raw.month, 1, 240);
+    const population = clampInt(raw.population, 0, 1_000_000);
+    const initialPopulation = clampInt(raw.initialPopulation, 1, 1_000_000);
+    const budget = clampInt(raw.budget, -1_000_000_000, 1_000_000_000);
+    const debt = clampInt(raw.debt, 0, 1_000_000_000);
+    if ([loyalty, month, population, initialPopulation, budget, debt].some((v) => v === null)) return null;
+    return {
+      game: "son-koy",
+      lang,
+      name,
+      goal: cleanText(raw.goal, 80),
+      voice: cleanText(raw.voice, 120),
+      redLine: cleanText(raw.redLine, 100),
+      family: cleanText(raw.family, 100),
+      trust,
+      loyalty: loyalty as number,
+      present: raw.present !== false,
+      memory: cleanText(raw.memory, 120),
+      village: cleanText(raw.village, 30),
+      stage: cleanText(raw.stage, 60),
+      month: month as number,
+      population: population as number,
+      initialPopulation: initialPopulation as number,
+      budget: budget as number,
+      debt: debt as number,
+    };
+  }
   const week = clampInt(raw.week, 1, 10000);
   const buildingCondition = clampInt(raw.buildingCondition, 0, 100);
-  if (trust === null || week === null || buildingCondition === null) return null;
+  if (week === null || buildingCondition === null) return null;
   return {
     game: "apartman",
     lang,
@@ -111,16 +164,21 @@ function trustBand(trust: number): string {
   return "high: friendly, on the manager's side";
 }
 
-/** Builds the system and user prompt for one line. Pure; no I/O. */
-export function buildPrompt(facts: NpcFacts): { system: string; user: string } {
+function sharedRules(lang: Lang): string[] {
+  return [
+    `Rules:`,
+    `- Write in ${LANG_NAME[lang]}. First person. One or two sentences, at most 35 words.`,
+    `- Stay inside the facts given. Do not invent numbers, money amounts, events, deaths or new people.`,
+    `- Blunt, warm, weary or sarcastic is fine; no slurs, no threats of violence, nothing sexual.`,
+    `- Output only the line itself: no name label, no quotation marks, no stage directions, no emoji.`,
+  ];
+}
+
+function apartmanPrompt(facts: ApartmanFacts): { system: string; user: string } {
   const system = [
     `You write one spoken line for a resident in "Apartman", a Turkish apartment-management game.`,
     `The player is the building manager on night watch. The resident speaks directly to the manager.`,
-    `Rules:`,
-    `- Write in ${LANG_NAME[facts.lang]}. First person. One or two sentences, at most 35 words.`,
-    `- Stay inside the facts given. Do not invent numbers, money amounts, events, deaths or new people.`,
-    `- Neighbourhood tone: blunt, warm or sarcastic is fine; no slurs, no threats of violence, nothing sexual.`,
-    `- Output only the line itself: no name label, no quotation marks, no stage directions, no emoji.`,
+    ...sharedRules(facts.lang),
   ].join("\n");
   const lines = [
     `Resident: ${facts.name}`,
@@ -134,6 +192,38 @@ export function buildPrompt(facts: NpcFacts): { system: string; user: string } {
     `Write the line now.`,
   ];
   return { system, user: lines.filter(Boolean).join("\n") };
+}
+
+function sonKoyPrompt(facts: SonKoyFacts): { system: string; user: string } {
+  const system = [
+    `You write one spoken line for a villager in "Son Köy Manager", a game about a dying Turkish village.`,
+    `The player is the interim village administrator trying to stop everyone from leaving.`,
+    facts.present
+      ? `The villager speaks to the administrator face to face in the village.`
+      : `The villager has already left the village and speaks to the administrator by phone from the city.`,
+    ...sharedRules(facts.lang),
+  ].join("\n");
+  const shrink = facts.initialPopulation > 0 ? Math.round((1 - facts.population / facts.initialPopulation) * 100) : 0;
+  const lines = [
+    `Villager: ${facts.name}`,
+    facts.goal ? `What they want: ${facts.goal}` : "",
+    facts.voice ? `How they talk (example, do not repeat it): ${facts.voice}` : "",
+    facts.redLine ? `Their red line: ${facts.redLine}` : "",
+    facts.family ? `Family: ${facts.family}` : "",
+    `Trust in the administrator: ${facts.trust}/100 (${trustBand(facts.trust)})`,
+    `Attachment to the village: ${facts.loyalty}/100${facts.loyalty < 35 ? " (thinking of leaving)" : ""}`,
+    facts.memory ? `Remembers this earlier decision by the administrator: ${facts.memory}` : "",
+    `Village: ${facts.village || "the village"}${facts.stage ? `, ${facts.stage}` : ""}. Month ${facts.month} of 24.`,
+    shrink > 0 ? `The village has lost about ${shrink}% of its people.` : `The village has not shrunk yet.`,
+    facts.budget < 0 ? `The village treasury is in the red.` : facts.debt > facts.budget ? `Debt is larger than the cash in hand.` : "",
+    `Write the line now.`,
+  ];
+  return { system, user: lines.filter(Boolean).join("\n") };
+}
+
+/** Builds the system and user prompt for one line. Pure; no I/O. */
+export function buildPrompt(facts: NpcFacts): { system: string; user: string } {
+  return facts.game === "son-koy" ? sonKoyPrompt(facts) : apartmanPrompt(facts);
 }
 
 /** Turns raw model text into one safe display line, or "" if unusable. */
