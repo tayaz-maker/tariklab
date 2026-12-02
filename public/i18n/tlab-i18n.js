@@ -706,7 +706,7 @@
       },
       {
         h: "Third-party components",
-        lead: "Principal third-party components of the portal and Çete Savaşları application: React, TanStack Router, Zustand, Radix UI, Lucide and Zod. Rights in those components belong to their owners. The note on TLab Classics' independent game logic is separate from this application stack. Map render infrastructure: PixiJS (MIT, version 8.21.0) draws Kıyı Eşiği's map; a browser without WebGL falls back to the game's own SVG map, no player is excluded. The 55 packages shipped to the browser have verified licences: 52 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD.",
+        lead: "Principal third-party components of the portal and Çete Savaşları application: React, TanStack Router, Zustand, Radix UI, Lucide and Zod. Rights in those components belong to their owners. The note on TLab Classics' independent game logic is separate from this application stack. Map render infrastructure: PixiJS (MIT, version 8.21.0) draws Kıyı Eşiği's map; a browser without WebGL falls back to the game's own SVG map, no player is excluded. 3D render infrastructure: three.js (MIT, version 0.187.0) draws Apartman's 3D estate map; without WebGL the game falls back to its own 2D plan, no player is excluded. The 56 packages shipped to the browser have verified licences: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD.",
       },
     ],
     legal:
@@ -735,7 +735,7 @@
         "Grafiki kart rysowane kodem: grafiki kart i tła stołu VETO-H! i GETT-OH! powstają w scripts/duel-card-art.",
         "Obrazy narysowane na nowo kodem: grafiki udostępniania portalu i tło portalu powstają w scripts/ip/render-original-art.mjs i CSS; starsze pliki bez zapisanego autora zostały usunięte. Ikona Son Mahalle Bükücü została zastąpiona SVG narysowanym kodem.",
       ]},
-      { h: "Komponenty zewnętrzne", lead: "Główne komponenty zewnętrzne portalu i Çete Savaşları: React, TanStack Router, Zustand, Radix UI, Lucide i Zod. Prawa do nich należą do ich właścicieli. Infrastruktura renderowania mapy: PixiJS (MIT, wersja 8.21.0) rysuje mapę Kıyı Eşiği; przeglądarka bez WebGL wraca do własnej mapy SVG gry, żaden gracz nie jest wykluczony. 55 pakietów wysyłanych do przeglądarki ma potwierdzone licencje: 52 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD." },
+      { h: "Komponenty zewnętrzne", lead: "Główne komponenty zewnętrzne portalu i Çete Savaşları: React, TanStack Router, Zustand, Radix UI, Lucide i Zod. Prawa do nich należą do ich właścicieli. Infrastruktura renderowania mapy: PixiJS (MIT, wersja 8.21.0) rysuje mapę Kıyı Eşiği; przeglądarka bez WebGL wraca do własnej mapy SVG gry, żaden gracz nie jest wykluczony. Infrastruktura renderowania 3D: three.js (MIT, wersja 0.187.0) rysuje trójwymiarową mapę osiedla w grze Apartman; bez WebGL gra wraca do własnego planu 2D, żaden gracz nie jest wykluczony. 56 pakietów wysyłanych do przeglądarki ma potwierdzone licencje: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD." },
     ],
     legal: "© 2026 TarikLab. Wszelkie prawa zastrzeżone. Nie zgłasza się roszczeń do klasycznych zasad gier z domeny publicznej.",
   };

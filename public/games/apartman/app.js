@@ -2,6 +2,7 @@ import { apartmanForecast, PROPOSALS, RESIDENTS } from "../next-wave.js";
 import { apartmanOperatingCost } from "../next-wave/apartman-chains.js";
 import { HELP_SECTIONS } from "./help.js";
 import { memoryLabel, allianceLabel, systemLabel, managementLabel } from "./presentation.js";
+import { createEstateMap } from "./map3d.js";
 import { createTalkCache, factsFor, fallbackLine, requestLine } from "./ai-talk.js";
 import {
   bindFrontMenu,
@@ -22,6 +23,30 @@ const money = (n) => new Intl.NumberFormat("tr-TR").format(Math.round(n));
 let view = "menu";
 let siteScale = 2;
 let pane = "queue";
+// The 3D estate map lives across redraws: draw() rewrites the page's HTML, so the
+// map's element (and its WebGL canvas) is created once and moved back into the
+// fresh slot each time instead of being rebuilt.
+let estateMap = null;
+let mapSession = null;
+function mountEstateMap(session, state, focus, open) {
+  const slot = root.querySelector("[data-map-slot]");
+  if (!slot) return;
+  mapSession = session;
+  estateMap ||= createEstateMap({
+    t,
+    label: displayLabel,
+    plan: (current) => courtyardSvg(current.building.parts),
+    onFocusIssue: (id) => {
+      if (!mapSession?.state?.issues?.some((issue) => issue.id === id && issue.status === "acik")) return;
+      // On phones the map and the desk are separate tabs: show the desk with the issue on it.
+      if (window.matchMedia?.("(max-width: 720px)").matches) pane = "queue";
+      mapSession.act(`focus:${id}`);
+    },
+  });
+  slot.replaceWith(estateMap.el);
+  estateMap.update(state, { focus: focus?.id || null, open });
+}
+
 const talks = createTalkCache();
 const contentLang = () => {
   const lang = window.tlabI18n?.getLang?.();
@@ -146,6 +171,7 @@ function deskIssues(open, focus) {
 function draw(session) {
   const state = session.state;
   if (!state) {
+    document.body.classList.remove("estate-map-open");
     return view === "setup" ? setup(session) : menu(session);
   }
 
@@ -161,6 +187,7 @@ function draw(session) {
     // here too. Without it, the only exit from an ended run was "MENÜ", which
     // reloads the page into the same active slot and the same ended state -
     // a dead end with no way to load a different slot or start over.
+    document.body.classList.remove("estate-map-open");
     root.innerHTML = `<main class="game-root"><header class="topbar global-chrome"><a href="/">${t("← Oyunlar", "← Games")}</a><div class="topbar__tools"><span data-lang-host></span>${savePanel(session)}</div></header><section class="card run-summary"><p class="eyebrow">${t("YÖNETİM DOSYASI", "MANAGEMENT FILE")}</p><h1>${h(state.runSummary.result)}</h1><p>${h(state.runSummary.cause)}</p><div class="apt-metrics"><span class="pill">${state.week}. ${t("hafta", "week")}</span><span class="pill">${t("Güven", "Confidence")} ${confidence}/100</span><span class="pill">${h(displayLabel(state.runSummary.phase))}</span></div><h2>${t("Karar izi", "Decision trail")}</h2>${state.runSummary.decisions.map((row) => `<p>${h(row.proposal)} · ${row.accepted ? t("kabul", "passed") : t("ret", "rejected")} · ${row.yes}-${row.no}</p>`).join("")}${(state.runSummary.traces || []).length ? `<h2>${t("Hane izi", "Household trail")}</h2>${state.runSummary.traces.map((row) => `<p>${h(row)}</p>`).join("")}` : ""}<p class="muted">${t("Yeni bir yönetim için farklı bir kayıt yerini yükle.", "Load a different save slot to take on a new management.")}</p></section></main>`;
     bindSavePanel(root, session);
     return;
@@ -169,8 +196,8 @@ function draw(session) {
   root.innerHTML = `<main class="game-root"><header class="topbar global-chrome"><a href="/">${t("← Oyunlar", "← Games")}</a><span class="topbar__title">APARTMAN</span><div class="topbar__tools"><span data-lang-host></span>${savePanel(session)}</div></header>
     <section class="apt-head"><div><p class="eyebrow">${state.week}. ${t("HAFTA", "WEEK")} · ${h(displayLabel(state.progression?.phase || "yıpranmış bina"))}</p><h1>${t("Gece nöbet masası", "Night watch desk")}</h1><p class="muted">${state.site?.blocks || 2} ${t("blok", "blocks")} · ${state.site?.units || 32} ${t("daire", "units")} · ${t("masada en fazla üç açık karar", "at most three open decisions on the desk")}</p></div><div class="apt-metrics"><span class="pill metric">${t("Kasa", "Cash")} ₺${money(state.finance.cash)}</span><span class="pill metric">${t("Aidat borcu", "Arrears")} ₺${money(state.finance.arrears || 0)}</span><span class="pill metric" title="${t("Merdiven ışığı, temizlik, kapıcı ve küçük onarımlar. Bina yıprandıkça artar.", "Stair lights, cleaning, the caretaker and small repairs. Rises as the building wears.")}">${t("Haftalık gider", "Weekly costs")} ₺${money(apartmanOperatingCost(state).total)}</span><span class="pill">${t("Bina", "Building")} ${state.building.condition}/100</span><span class="pill ${confidence < 35 ? "danger-pill" : ""}">${t("Güven", "Confidence")} ${confidence}/100</span></div></section>
     ${(state.politics?.warnings || []).map((warning) => `<p class="danger-warning">⚠ ${h(loc(warning))}</p>`).join("")}
-    <nav class="desk-tabs" aria-label="${t("Masa bölümleri", "Desk sections")}"><button type="button" data-pane="queue" aria-pressed="${pane === "queue"}">${t("Kuyruk", "Queue")}</button><button type="button" data-pane="court" aria-pressed="${pane === "court"}">${t("Avlu", "Court")}</button><button type="button" data-pane="people" aria-pressed="${pane === "people"}">${t("Sakinler", "Residents")}</button></nav>
-    <section class="apt-board"><aside class="card night-court" data-pane="court"><p class="eyebrow">${t("AVLU", "COURTYARD")}</p>${courtyardSvg(state.building.parts)}</aside>
+    <nav class="desk-tabs" aria-label="${t("Masa bölümleri", "Desk sections")}"><button type="button" data-pane="queue" aria-pressed="${pane === "queue"}">${t("Kuyruk", "Queue")}</button><button type="button" data-pane="court" aria-pressed="${pane === "court"}">${t("Harita", "Map")}</button><button type="button" data-pane="people" aria-pressed="${pane === "people"}">${t("Sakinler", "Residents")}</button></nav>
+    <section class="apt-board"><aside class="card night-court" data-pane="court"><p class="eyebrow">${t("SİTE HARİTASI", "ESTATE MAP")} · ${state.site?.blocks || 2} ${t("blok", "blocks")}</p><div data-map-slot></div></aside>
       <section class="card desk" data-pane="queue"><p class="eyebrow">${t("ÜÇ KARAR", "THREE DECISIONS")} · ${open.length}</p><div class="issue-list">${
         visible
           .map((issue) => issueCard(issue, state))
@@ -250,6 +277,7 @@ function draw(session) {
     }),
   );
   document.body.dataset.pane = pane;
+  mountEstateMap(session, state, focus, open);
   bindSavePanel(root, session);
 }
 

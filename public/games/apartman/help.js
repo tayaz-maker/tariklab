@@ -4,8 +4,8 @@ export const HELP_SECTIONS = [
     h: ["Amaç", "The goal"],
     p: [
       [
-        "Yunus Apartmanı'nın yöneticisisin. Kasaya, binaya ve sakinlere sen bakarsın. Amacın binayı ayakta, kasayı dengede ve sakinleri idare edilebilir tutmak.",
-        "You are the manager of Yunus Apartmanı. The budget, the building and the residents are yours to look after. Keep the building standing, the budget balanced and the residents manageable.",
+        "Daramcık Apartmanı'nın yöneticisisin. Kasaya, binaya ve sakinlere sen bakarsın. Amacın binayı ayakta, kasayı dengede ve sakinleri idare edilebilir tutmak.",
+        "You are the manager of Daramcık Apartmanı. The budget, the building and the residents are yours to look after. Keep the building standing, the budget balanced and the residents manageable.",
       ],
       [
         "Resmî bir bitiş yok. İstediğin kadar hafta yönetebilirsin; oyun seni bir sayıya değil, binayı ne kadar süre iyi idare ettiğine bakar.",
