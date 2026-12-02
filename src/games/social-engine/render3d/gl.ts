@@ -17,7 +17,7 @@ void main(){
 }`;
 
 const FS = `#version 300 es
-precision highp float; precision highp sampler2DShadow;
+precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow;
 in vec3 vPos; in vec3 vNrm; in vec3 vCol; in vec2 vUv; in float vMat; in vec4 vL;
 uniform sampler2D uTex, uEmis, uRefl; uniform sampler2DShadow uShadow;
 uniform vec2 uScreen, uReflShift; uniform float uReflK, uClip, uMist, uSnowK;
@@ -387,15 +387,15 @@ void main(){
 const QUAD_VS = `#version 300 es
 out vec2 v; void main(){ v = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec4(v*2.0-1.0, 0.0, 1.0); }`;
 const BRIGHT_FS = `#version 300 es
-precision highp float; in vec2 v; uniform sampler2D uSrc; out vec4 o;
+precision highp float; precision highp int; precision highp sampler2D; in vec2 v; uniform sampler2D uSrc; out vec4 o;
 void main(){ vec3 c = texture(uSrc, v).rgb; float l = max(c.r, max(c.g, c.b)); o = vec4(c*smoothstep(0.92, 1.5, l), 1.0); }`;
 const BLUR_FS = `#version 300 es
-precision highp float; in vec2 v; uniform sampler2D uSrc; uniform vec2 uDir; out vec4 o;
+precision highp float; precision highp int; precision highp sampler2D; in vec2 v; uniform sampler2D uSrc; uniform vec2 uDir; out vec4 o;
 void main(){ vec3 c = texture(uSrc, v).rgb*0.227;
   c += (texture(uSrc, v+uDir*1.385).rgb + texture(uSrc, v-uDir*1.385).rgb)*0.316;
   c += (texture(uSrc, v+uDir*3.231).rgb + texture(uSrc, v-uDir*3.231).rgb)*0.070; o = vec4(c,1.0); }`;
 const AO_FS = `#version 300 es
-precision highp float; in vec2 v; uniform sampler2D uDepth; uniform float uRad; out vec4 o;
+precision highp float; precision highp int; precision highp sampler2D; in vec2 v; uniform sampler2D uDepth; uniform float uRad; out vec4 o;
 float ign(vec2 p){ return fract(52.9829189*fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 void main(){
   ivec2 p = ivec2(gl_FragCoord.xy)*2, top = textureSize(uDepth, 0) - 1;
@@ -416,10 +416,14 @@ void main(){
   o = vec4(vec3(1.0 - occ/14.0), 1.0);
 }`;
 const COPY_FS = `#version 300 es
-precision highp float; in vec2 v; uniform sampler2D uSrc; out vec4 o; void main(){ o = texture(uSrc, v); }`;
+precision highp float; precision highp int; precision highp sampler2D; in vec2 v; uniform sampler2D uSrc; out vec4 o; void main(){ o = texture(uSrc, v); }`;
 const POST_FS = `#version 300 es
-precision highp float; in vec2 v; uniform sampler2D uSrc, uBloom, uAO, uSoft; uniform vec2 uPx; uniform float uTime, uNight, uGrain, uWarm, uAOK; out vec4 o;
+precision highp float; precision highp int; precision highp sampler2D; in vec2 v; uniform sampler2D uSrc, uBloom, uAO, uSoft; uniform vec2 uPx; uniform float uTime, uNight, uGrain, uWarm, uAOK; out vec4 o;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+vec3 softLight(vec3 b, vec3 s){
+  vec3 d = mix(((16.0*b - 12.0)*b + 4.0)*b, sqrt(max(b, 0.0)), step(0.25, b));
+  return mix(b - (1.0 - 2.0*s)*b*(1.0 - b), b + (2.0*s - 1.0)*(d - b), step(0.5, s));
+}
 void main(){
   vec3 c = texture(uSrc, v).rgb;
   // a lens that is sharp where the player stands and soft towards the top and bottom of the frame
@@ -441,6 +445,20 @@ void main(){
 
   vec2 d = v - vec2(0.5, 0.48); c *= 1.0 - dot(d,d)*0.5;
   c += (hash(v*vec2(1920.0,1080.0) + fract(uTime)*91.0) - 0.5)*uGrain;
+  // The cinema grade. It used to be three layers the page laid over the canvas with CSS blend modes; a browser that
+  // cannot blend a layer over a GL canvas (WebKit) painted them as a plain grey veil. Here it is the same in every browser.
+  c = clamp(c, 0.0, 1.0);
+  vec2 q = vec2(v.x, 1.0 - v.y);
+  // warm where the eye rests, cool towards the top and bottom: soft light
+  float ar = 0.2*clamp(1.0 - length((q - vec2(0.5, 0.46))/vec2(1.2, 0.9))/0.55, 0.0, 1.0), al = mix(0.16, 0.2, q.y);
+  vec3 cl = mix(vec3(40.0, 90.0, 120.0)*0.16, vec3(20.0, 40.0, 70.0)*0.2, q.y)/(255.0*al);
+  float ag = ar + al*(1.0 - ar);
+  c = mix(c, softLight(c, (vec3(1.0, 0.839, 0.627)*ar + cl*al*(1.0 - ar))/ag), ag);
+  // film grain that does not move: overlay
+  float gn = (96.0 + floor(hash(floor(gl_FragCoord.xy) + 0.37)*64.0))/255.0;
+  c = mix(c, mix(2.0*c*gn, 1.0 - 2.0*(1.0 - c)*(1.0 - gn), step(0.5, c)), 0.16);
+  // the corners fall away
+  c = mix(c, vec3(8.0, 12.0, 22.0)/255.0, 0.42*clamp((length((q - vec2(0.5, 0.46))/vec2(0.7071, 0.7637)) - 0.55)/0.45, 0.0, 1.0));
   o = vec4(c, 1.0);
 }`;
 
