@@ -324,31 +324,75 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
 }
 
 export function cat(g: Geo, x: number, y: number, h: number, coat: number, fx: number, fy: number, act: string, moving: boolean, t: number): void {
-  const col = C(COATS[coat]),
-    dk = C(shade(COATS[coat], -0.3));
-  g.mat = MAT.plain;
+  const hex = COATS[coat % COATS.length],
+    // a street cat is seldom one colour: a pale bib and socks on the dark ones, grey points on the white
+    pale = coat === 4,
+    // (a white cat in the sun is cream, not paper)
+    col = C(pale ? shade(hex, -0.12) : hex),
+    dk = C(shade(hex, -0.3)),
+    bib = pale ? C("#b9b2a6") : C("#efe9dc"),
+    marked = pale || coat % 2 === 1,
+    eye = C(coat === 2 ? "#3f5a2c" : "#c9a53a"),
+    nose = C("#c98a86"),
+    pupil = C("#141414");
+  g.mat = MAT.cloth;
   g.place(x, y, h, Math.atan2(fy, fx || 0.001), 1);
   if (act === "nap" && !moving) {
-    B(g, 0, 0, 0.07, 0.17, 0.08, col, 8, 4);
-    B(g, 0.13, 0.05, 0.08, 0.07, 0.06, col, 7, 4);
-    T(g, [-0.14, 0.04, 0.03], [0.02, 0.17, 0.03], 0.022, 0.016, dk);
+    // curled up, nose under its tail, breathing slowly
+    const br = 1 + Math.sin(t / 900) * 0.035;
+    g.orb(0, 0, 0.07 * br, 0.17, 0.13, 0.08 * br, col, N(12), FINE ? 7 : 5);
+    B(g, 0.12, 0.06, 0.075, 0.068, 0.058, col, 7, 4);
+    for (const sd of [-1, 1]) g.tri([0.1, 0.06 + sd * 0.05, 0.11], [0.14, 0.06 + sd * 0.02, 0.125], [0.12, 0.06 + sd * 0.045, 0.175], dk);
+    T(g, [-0.15, 0.02, 0.03], [-0.05, 0.15, 0.035], 0.024, 0.02, dk);
+    T(g, [-0.05, 0.15, 0.035], [0.1, 0.14, 0.035], 0.02, 0.014, dk);
   } else {
     const ph = t / 110,
       sit = !moving && act !== "walk";
     const back: V3 = [-0.15, 0, sit ? 0.1 : 0.17],
-      front: V3 = [0.12, 0, sit ? 0.2 : 0.18];
+      front: V3 = [0.12, 0, sit ? 0.2 : 0.18],
+      // the spine rides a little with each step, and the head bobs against it
+      ride = moving ? Math.sin(ph * 2) * 0.006 : 0,
+      hz = front[2] + 0.07 - ride;
+    back[2] += ride;
+    front[2] -= ride;
     T(g, back, front, sit ? 0.085 : 0.065, 0.06, col);
-    B(g, 0.19, 0, front[2] + 0.07, 0.068, 0.062, col, 7, 4);
-    for (const s of [-1, 1]) g.tri([0.17, s * 0.055, front[2] + 0.11], [0.21, s * 0.02, front[2] + 0.12], [0.19, s * 0.05, front[2] + 0.18], dk);
-    for (const [lx, k] of [[-0.13, 0], [0.1, Math.PI]] as [number, number][])
-      for (const s of [-1, 1]) {
-        const sw = moving ? Math.sin(ph + k + (s > 0 ? 0 : Math.PI)) * 0.06 : 0;
-        T(g, [lx, s * 0.04, sit && lx < 0 ? 0.06 : 0.15], [lx + sw + (sit && lx < 0 ? 0.08 : 0), s * 0.045, 0.01], 0.022, 0.018, col);
+    // haunches and chest give the body its weight
+    B(g, back[0] + 0.02, 0, back[2] - (sit ? 0.01 : 0.005), sit ? 0.095 : 0.074, sit ? 0.095 : 0.07, col, 8, 5);
+    B(g, front[0] - 0.01, 0, front[2] - 0.012, 0.066, 0.068, marked ? bib : col, 8, 5);
+    // the head: skull, muzzle, ears, eyes that catch the light
+    B(g, 0.19, 0, hz, 0.068, 0.062, col, 8, 5);
+    B(g, 0.238, 0, hz - 0.018, 0.034, 0.028, marked ? bib : col, 6, 4);
+    for (const sd of [-1, 1]) {
+      g.tri([0.165, sd * 0.058, hz + 0.035], [0.215, sd * 0.02, hz + 0.05], [0.185, sd * 0.052, hz + 0.118], dk);
+      if (FINE) {
+        g.mat = MAT.gloss;
+        g.glow = 0.7;
+        g.orb(0.238, sd * 0.032, hz + 0.012, 0.012, 0.014, 0.014, eye, 6, 4);
+        g.orb(0.248, sd * 0.032, hz + 0.012, 0.005, 0.006, 0.011, pupil, 5, 3);
+        g.glow = 0;
+        g.mat = MAT.cloth;
       }
-    const wag = Math.sin(t / 420) * 0.08;
-    T(g, [-0.16, 0, back[2] + 0.02], [-0.27, wag, back[2] + 0.14], 0.02, 0.016, dk);
-    T(g, [-0.27, wag, back[2] + 0.14], [-0.29, wag * 2, back[2] + 0.27], 0.016, 0.012, dk);
+    }
+    if (FINE) g.orb(0.27, 0, hz - 0.012, 0.008, 0.01, 0.007, nose, 5, 3);
+    for (const [lx, k] of [[-0.13, 0], [0.1, Math.PI]] as [number, number][])
+      for (const sd of [-1, 1]) {
+        const sw = moving ? Math.sin(ph + k + (sd > 0 ? 0 : Math.PI)) * 0.06 : 0,
+          lift = moving ? Math.max(0, Math.cos(ph + k + (sd > 0 ? 0 : Math.PI))) * 0.022 : 0,
+          top: V3 = [lx, sd * 0.04, sit && lx < 0 ? 0.06 : 0.15],
+          paw: V3 = [lx + sw + (sit && lx < 0 ? 0.08 : 0), sd * 0.045, 0.012 + lift],
+          knee: V3 = [(top[0] + paw[0]) / 2 + (lx < 0 ? -0.012 : 0.008), (top[1] + paw[1]) / 2, (top[2] + paw[2]) / 2];
+        T(g, top, knee, 0.024, 0.019, col);
+        T(g, knee, paw, 0.019, 0.016, marked ? bib : col);
+        B(g, paw[0] + 0.012, paw[1], paw[2], 0.021, 0.014, marked ? bib : col, 6, 4);
+      }
+    // the tail carried up in a curve, its tip never still
+    const wag = Math.sin(t / 420) * 0.08,
+      tip = Math.sin(t / 230 + 1) * 0.03;
+    T(g, [-0.16, 0, back[2] + 0.02], [-0.25, wag * 0.5, back[2] + 0.1], 0.021, 0.018, col);
+    T(g, [-0.25, wag * 0.5, back[2] + 0.1], [-0.29, wag, back[2] + 0.2], 0.018, 0.015, col);
+    T(g, [-0.29, wag, back[2] + 0.2], [-0.27, wag * 1.6 + tip, back[2] + 0.29], 0.015, 0.011, dk);
   }
+  g.mat = MAT.plain;
   g.place(0, 0, 0);
 }
 
