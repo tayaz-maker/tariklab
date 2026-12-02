@@ -218,6 +218,228 @@ body {
   text-shadow: 0 0 40px rgba(232,184,96,.25);
 }
 
+/* ---------------------------------------------------------------- 3D estate map */
+.apt-board {
+  grid-template-columns: minmax(300px, 1.2fr) minmax(330px, 1.3fr) minmax(220px, 0.8fr);
+}
+.night-court { display: flex; flex-direction: column; gap: 8px; }
+.estate-map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.estate-stage {
+  position: relative;
+  height: clamp(340px, 52vh, 560px);
+  border-radius: 10px;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, #15202a 0%, #0a1015 70%);
+  border: 1px solid var(--line);
+}
+.estate-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+  cursor: grab;
+}
+.estate-canvas:active { cursor: grabbing; }
+.estate-canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.estate-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: .9rem;
+  pointer-events: none;
+}
+.estate-loading:empty { display: none; }
+.estate-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.estate-tag,
+.estate-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  will-change: transform;
+}
+.estate-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #0b1210d9;
+  border: 1px solid #ffffff1f;
+  color: #e9e2cc;
+  font: 600 11px/1.5 system-ui, sans-serif;
+}
+.estate-pin {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  max-width: 220px;
+  padding: 3px 9px 3px 3px;
+  border-radius: 999px 999px 999px 4px;
+  background: #f1e9d2;
+  color: #1f241f;
+  border: 1px solid #00000040;
+  box-shadow: 0 6px 18px #0009;
+  font: 700 12px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  animation: estate-bob 2.6s ease-in-out infinite;
+}
+.estate-pin__sev {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e2b45c;
+  color: #1b1b16;
+  flex: none;
+}
+.estate-pin[data-sev="3"] .estate-pin__sev { background: #e0814f; }
+.estate-pin[data-sev="4"] .estate-pin__sev { background: #d8483b; color: #fff; }
+.estate-pin[data-sev="1"] .estate-pin__sev { background: #9cc7a8; }
+.estate-pin__title { overflow: hidden; text-overflow: ellipsis; max-width: 0; transition: max-width .2s ease; }
+.estate-pin:hover .estate-pin__title,
+.estate-pin:focus-visible .estate-pin__title,
+.estate-pin.is-focus .estate-pin__title { max-width: 180px; }
+.estate-pin:hover, .estate-pin:focus-visible { background: #fff7e2; outline: none; }
+.estate-pin.is-focus { background: #f6d48e; box-shadow: 0 0 0 3px var(--accent), 0 8px 24px #000b; animation: none; }
+.estate-pin.is-off, .estate-tag.is-off { visibility: hidden; }
+@keyframes estate-bob { 50% { margin-top: -4px; } }
+@media (prefers-reduced-motion: reduce) { .estate-pin { animation: none; } }
+.estate-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3000;
+  max-width: 230px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #0b1210f2;
+  border: 1px solid var(--line);
+  color: #e9e2cc;
+  font: 12px/1.45 system-ui, sans-serif;
+  pointer-events: none;
+}
+.tip-good { color: #8fd6a6; } .tip-fair { color: #f0c46f; } .tip-bad { color: #ef7c69; }
+.estate-toolbar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3001;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.estate-toolbar button {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: .78rem;
+  background: #0d1512e6;
+  border-color: #3a5146;
+  backdrop-filter: blur(4px);
+}
+.estate-toolbar button[aria-pressed="true"],
+.estate-toolbar button[aria-expanded="true"] { background: #2b4a3a; border-color: var(--accent); }
+.estate-map[data-mode="plan"] .estate-toolbar { position: static; justify-content: flex-start; order: -1; }
+.estate-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: .74rem;
+  color: var(--muted);
+}
+.estate-legend span, .estate-tag { white-space: nowrap; }
+.estate-map .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+.estate-map .dot.good { background: #6fbf8a; } .estate-map .dot.fair { background: #e2b45c; }
+.estate-map .dot.bad { background: #d8644f; } .estate-map .dot.res { background: #6fd49a; box-shadow: 4px 0 0 #f0b85a, 8px 0 0 #e2574a; margin-right: 13px; }
+.estate-settings {
+  position: absolute;
+  top: 50px;
+  right: 8px;
+  z-index: 3002;
+  width: min(340px, calc(100% - 16px));
+  max-height: calc(100% - 58px);
+  overflow: auto;
+  padding: 12px;
+  border-radius: 10px;
+  background: #0e1613f7;
+  border: 1px solid #3a5146;
+  box-shadow: 0 20px 50px #000c;
+  font-size: .82rem;
+}
+.estate-map[data-mode="plan"] .estate-settings { top: 46px; max-height: none; }
+.estate-settings__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.estate-settings__head button { min-height: 32px; min-width: 32px; padding: 0; }
+.estate-row { display: grid; gap: 4px; margin-bottom: 8px; }
+.estate-row > span { color: var(--muted); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; }
+.estate-seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.estate-seg button { flex: 1 1 auto; min-height: 34px; padding: 4px 8px; font-size: .78rem; }
+.estate-seg button[aria-pressed="true"] { background: #2b4a3a; border-color: var(--accent); color: #f3ead7; }
+.estate-checks { display: grid; gap: 6px; margin: 6px 0; }
+.estate-check { display: flex; gap: 8px; align-items: center; min-height: 30px; cursor: pointer; }
+.estate-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.estate-check input:disabled + span { opacity: .55; }
+.estate-perf, .estate-hint { margin: 6px 0 0; color: var(--muted); font-size: .74rem; }
+.estate-perf:empty { display: none; }
+.estate-status { margin: 0; min-height: 1.2em; font-size: .78rem; color: #f0c46f; }
+.estate-status:empty { min-height: 0; }
+.estate-plan .courtyard { max-width: 520px; margin: 0 auto; }
+
+/* Expanded: the map takes the whole window; Escape or ⤢ returns. */
+.estate-map.is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  padding: 10px;
+  background: #070b0e;
+}
+.estate-map.is-expanded .estate-stage { flex: 1; height: auto; }
+body.estate-map-open { overflow: hidden; }
+body.estate-map-open .apt-footer-actions { z-index: 0; }
+
+@media (max-width: 900px) {
+  .apt-board { grid-template-columns: 1fr 1.2fr; }
+}
+@media (max-width: 720px) {
+  .estate-stage { height: min(58dvh, 480px); }
+  .estate-toolbar { left: 8px; justify-content: flex-start; }
+  .estate-toolbar button { min-height: 40px; }
+  .estate-pin { min-height: 34px; }
+  .estate-settings { top: 54px; }
+}
+@media (max-width: 720px) {
+  /* Phones: the controls sit above the 3D view instead of covering it. */
+  .estate-toolbar, .estate-settings { order: -1; }
+  .estate-toolbar { position: static; }
+  .estate-toolbar button { flex: 1 1 auto; }
+  .estate-settings { position: static; width: 100%; max-height: none; }
+}
+@media (max-width: 720px) {
+  .estate-toolbar [data-act="mode"] { display: none; } /* still in ⚙ settings */
+  .estate-toolbar button { padding: 4px 8px; font-size: .74rem; }
+}
+/* A soft vignette frames the model like a photographed maquette. */
+.estate-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 95% at 50% 45%, transparent 55%, #05080cb3 100%);
+}
+.estate-tag[hidden], .estate-pin[hidden] { display: none; }
 /* Resident talk (AI line with written fallback) */
 .talk-button {
   display: block;
