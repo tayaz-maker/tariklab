@@ -8,8 +8,19 @@ import { SEA_H } from "./city.ts";
 import { Geo, MAT, colour, type V3 } from "./geo.ts";
 
 const C = (s: string): V3 => colour(s) ?? [1, 0, 1];
-const T = (g: Geo, a: V3, b: V3, ra: number, rb: number, col: V3): void => g.tube(a, b, ra, rb, col, 10);
-const B = (g: Geo, x: number, y: number, h: number, rx: number, rh: number, col: V3, _s = 0, _r = 0): void => g.orb(x, y, h, rx, rx, rh, col, 12, 7);
+/**
+ * How finely people are drawn. Close to, limbs have ten sides and faces their brows and lips; when a
+ * figure is a few dozen pixels tall that is all lost on the screen, and half the triangles draw the
+ * same picture (a crowded square is rebuilt every frame).
+ */
+let FINE = true;
+export function detail(fine: boolean): void {
+  FINE = fine;
+}
+/** The sides a round shape gets at the present level of detail. */
+const N = (sides: number): number => (FINE ? sides : Math.max(6, Math.round(sides * 0.62)));
+const T = (g: Geo, a: V3, b: V3, ra: number, rb: number, col: V3): void => g.tube(a, b, ra, rb, col, FINE ? 10 : 6);
+const B = (g: Geo, x: number, y: number, h: number, rx: number, rh: number, col: V3, _s = 0, _r = 0): void => g.orb(x, y, h, rx, rx, rh, col, FINE ? 12 : 8, FINE ? 7 : 5);
 /** Person units are metres; this many tiles to the metre. */
 export const PERSON = 0.8;
 /** A leg from hip to ankle is a thigh and a shin (person units). */
@@ -167,17 +178,17 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
       for (const xx of [-0.115, 0.21]) g.quad(R(xx, -0.085, y0), R(xx, -0.085, y1), R(xx, -0.062, y1), R(xx, -0.062, y0), sole);
     }
   }
-  if (skirt) g.lathe(0, 0, [[p.sit ? hip - 0.05 : 0.42, p.sit ? 0.22 : 0.27], [hip - 0.1, 0.2], [hip + 0.08, 0.15]], bottom, 12, 1.25);
-  else g.lathe(0, 0, [[hip - 0.12, 0.095], [hip - 0.02, 0.125], [hip + 0.07, 0.12]], bottom, 12, (wd / 2 - 0.01) / 0.125);
+  if (skirt) g.lathe(0, 0, [[p.sit ? hip - 0.05 : 0.42, p.sit ? 0.22 : 0.27], [hip - 0.1, 0.2], [hip + 0.08, 0.15]], bottom, N(12), 1.25);
+  else g.lathe(0, 0, [[hip - 0.12, 0.095], [hip - 0.02, 0.125], [hip + 0.07, 0.12]], bottom, N(12), (wd / 2 - 0.01) / 0.125);
 
   // ---- torso -------------------------------------------------------------------------------
   g.place(x, y, h, face + twist, PERSON);
   const tw = (wd / 2 + 0.02) / 0.135;
   // a jacket or jumper with a hem that stands off the hips, a chest, rounded shoulders
-  g.lathe(0, 0, [[hip - 0.04, 0.128], [hip + 0.0, 0.134], [hip + 0.2, 0.122], [sh - 0.16, 0.132], [sh - 0.04, 0.136], [sh + 0.015, 0.11], [sh + 0.05, 0.05]], top, 14, tw);
-  g.lathe(0, 0, [[hip - 0.045, 0.131], [hip - 0.02, 0.133]], C(shade(topHex, -0.18)), 14, tw);
-  g.lathe(0, 0, [[sh + 0.02, 0.082], [sh + 0.075, 0.072]], C(shade(topHex, 0.25)), 10);
-  if (!skirt && !p.sit) g.lathe(0, 0, [[hip - 0.085, 0.124], [hip - 0.055, 0.126]], C("#2a2422"), 12, (wd / 2 - 0.005) / 0.126);
+  g.lathe(0, 0, [[hip - 0.04, 0.128], [hip + 0.0, 0.134], [hip + 0.2, 0.122], [sh - 0.16, 0.132], [sh - 0.04, 0.136], [sh + 0.015, 0.11], [sh + 0.05, 0.05]], top, N(14), tw);
+  g.lathe(0, 0, [[hip - 0.045, 0.131], [hip - 0.02, 0.133]], C(shade(topHex, -0.18)), N(14), tw);
+  g.lathe(0, 0, [[sh + 0.02, 0.082], [sh + 0.075, 0.072]], C(shade(topHex, 0.25)), N(10));
+  if (!skirt && !p.sit) g.lathe(0, 0, [[hip - 0.085, 0.124], [hip - 0.055, 0.126]], C("#2a2422"), N(12), (wd / 2 - 0.005) / 0.126);
   if (L.extra & 64) {
     g.box(0.1, -0.055, hip + 0.02, 0.142, 0.055, sh - 0.02, C(shade(TOPS[L.top], 0.55)));
     for (let i = 0; i < 3; i++) g.box(0.142, -0.012, hip + 0.1 + i * 0.12, 0.148, 0.012, hip + 0.124 + i * 0.12, C(shade(TOPS[L.top], -0.3)));
@@ -194,8 +205,8 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   if (p.winter) {
     const coat = C(shade(COATS[L.top % COATS.length], -0.05)),
       scarf = C(TOPS[(L.top + 4) % TOPS.length]);
-    g.lathe(0, 0, [[hip - (p.sit ? 0.06 : 0.3), 0.15], [hip - 0.1, 0.143], [hip + 0.2, 0.132], [sh - 0.16, 0.142], [sh - 0.04, 0.146], [sh + 0.02, 0.118]], coat, 14, tw);
-    g.lathe(0, 0, [[sh + 0.0, 0.1], [sh + 0.035, 0.112], [sh + 0.085, 0.108], [sh + 0.11, 0.09]], scarf, 12);
+    g.lathe(0, 0, [[hip - (p.sit ? 0.06 : 0.3), 0.15], [hip - 0.1, 0.143], [hip + 0.2, 0.132], [sh - 0.16, 0.142], [sh - 0.04, 0.146], [sh + 0.02, 0.118]], coat, N(14), tw);
+    g.lathe(0, 0, [[sh + 0.0, 0.1], [sh + 0.035, 0.112], [sh + 0.085, 0.108], [sh + 0.11, 0.09]], scarf, N(12));
     g.box(0.07, -0.05, sh - 0.2, 0.158, 0.03, sh + 0.03, scarf);
   }
   // ---- arms --------------------------------------------------------------------------------
@@ -262,25 +273,25 @@ export function person(g: Geo, x: number, y: number, h: number, p: Pose3): void 
   const HS = 1.22;
   g.place(x, y, h + sh * PERSON * (1 - HS), Math.atan2(p.fy, p.fx) + (p.talk && !p.moving ? Math.sin(p.t / 900 + p.phase * 5) * 0.18 : 0), PERSON * HS);
   g.mat = MAT.skin;
-  g.lathe(0, 0, [[sh, 0.052], [sh + 0.1, 0.046]], skin, 10);
+  g.lathe(0, 0, [[sh, 0.052], [sh + 0.1, 0.046]], skin, N(10));
   // a head with a jaw, a nose and ears, so a face reads at any distance
-  g.orb(0.006, 0, head + 0.012, 0.106, 0.098, 0.122, skin, 12, 8);
-  g.orb(0.03, 0, head - 0.062, 0.078, 0.074, 0.062, skin, 10, 6);
+  g.orb(0.006, 0, head + 0.012, 0.106, 0.098, 0.122, skin, N(12), FINE ? 8 : 6);
+  g.orb(0.03, 0, head - 0.062, 0.078, 0.074, 0.062, skin, N(10), FINE ? 6 : 4);
   g.orb(0.108, 0, head - 0.012, 0.022, 0.018, 0.03, C(shade(SKIN[L.skin], -0.06)), 6, 4);
   for (const s of [-1, 1]) g.orb(-0.005, s * 0.098, head, 0.022, 0.012, 0.03, C(shade(SKIN[L.skin], -0.05)), 6, 4);
-  // lips, brows, and eyes with a white and a dark iris, all rounded into the face
-  g.orb(0.1, 0, head - 0.064, 0.012, 0.032, 0.008, C(shade(SKIN[L.skin], -0.28)), 8, 4);
+  // lips, brows, and eyes with a white and a dark iris, all rounded into the face (from far off, two dark eyes are the face)
+  if (FINE) g.orb(0.1, 0, head - 0.064, 0.012, 0.032, 0.008, C(shade(SKIN[L.skin], -0.28)), 8, 4);
   g.mat = MAT.cloth;
-  for (const s of [-1, 1]) g.orb(0.096, s * 0.045, head + 0.046, 0.01, 0.024, 0.0065, C(shade(HAIR[L.hair], -0.1)), 8, 4);
+  if (FINE) for (const s of [-1, 1]) g.orb(0.096, s * 0.045, head + 0.046, 0.01, 0.024, 0.0065, C(shade(HAIR[L.hair], -0.1)), 8, 4);
   const dark = C("#231d1c");
   for (const s of [-1, 1]) {
-    g.orb(0.094, s * 0.043, head + 0.018, 0.011, 0.018, 0.012, C("#efe9e1"), 8, 5);
-    g.orb(0.103, s * 0.043, head + 0.018, 0.006, 0.0095, 0.0105, dark, 8, 5);
+    if (FINE) g.orb(0.094, s * 0.043, head + 0.018, 0.011, 0.018, 0.012, C("#efe9e1"), 8, 5);
+    g.orb(0.103, s * 0.043, head + 0.018, FINE ? 0.006 : 0.008, FINE ? 0.0095 : 0.013, FINE ? 0.0105 : 0.014, dark, FINE ? 8 : 5, FINE ? 5 : 3);
   }
   if (L.extra & 2) B(g, 0.035, 0, head - 0.07, 0.082, 0.07, hair, 7, 4);
   if (L.extra & 1) g.box(0.1, -0.04, head - 0.045, 0.118, 0.04, head - 0.028, hair);
   if (L.extra & 4) for (const s of [-1, 1]) g.box(0.105, s * 0.045 - 0.026, head + 0.004, 0.118, s * 0.045 + 0.026, head + 0.042, C("#1a1a1e"));
-  const cap = (col: V3, r: number, rh: number, back = 0.028, up = 0.038) => g.orb(-back, 0, head + up, r, r * 0.94, rh, col, 12, 7);
+  const cap = (col: V3, r: number, rh: number, back = 0.028, up = 0.038) => g.orb(-back, 0, head + up, r, r * 0.94, rh, col, N(12), FINE ? 7 : 5);
   const st = L.style;
   if (st === 0 || st === 2 || st === 8 || st === 1 || st === 3 || st === 7) cap(hair, 0.116, 0.118);
   if (st === 1) B(g, 0.05, -0.05, head + 0.09, 0.07, 0.05, hair, 6, 4);

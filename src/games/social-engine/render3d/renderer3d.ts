@@ -20,7 +20,7 @@ import { tramCar } from "../sim/tram.ts";
 import { Geo, MAT, PX_H } from "./geo.ts";
 import { createEngine, lookAt, mul, norm, ortho, cross, type Item, type Scene } from "./gl.ts";
 import { BZ, SEA_H, buildCity, erguvan, groundH, type City } from "./city.ts";
-import { PERSON, cat, dutyOf, reachOf, stepLength, ferry, gull, person, pigeon, ring, tram, trawler } from "./actors.ts";
+import { PERSON, cat, detail, dutyOf, reachOf, stepLength, ferry, gull, person, pigeon, ring, tram, trawler } from "./actors.ts";
 
 const SHOP_HOURS: Record<string, [number, number]> = {
   balik: [hm(8), hm(18, 30)], sahaf: [hm(10), hm(19)], fener: [hm(9, 30), hm(18, 30)], eczane: [hm(9), hm(19)], poyraz: [hm(10), hm(20)],
@@ -238,6 +238,8 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
     // ---- everything that moves ----------------------------------------------------------------
     const g = actorGeo;
     g.reset();
+    // a figure stands about sixty device pixels tall for each unit of S: below a hundred or so, draw it plainly
+    detail(S >= 1.75);
     const fer = ferryAt(tod % 1440);
     let ferryX = -1;
     if (fer.phase) {
