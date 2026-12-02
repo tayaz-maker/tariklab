@@ -17,7 +17,7 @@
 
 export type Lang = "tr" | "en" | "pl";
 
-export type NpcFacts = {
+export type ApartmanFacts = {
   game: "apartman";
   lang: Lang;
   name: string;
@@ -30,6 +30,61 @@ export type NpcFacts = {
   week: number;
   buildingCondition: number;
 };
+
+export type SonKoyFacts = {
+  game: "son-koy";
+  lang: Lang;
+  name: string;
+  goal: string;
+  voice: string;
+  redLine: string;
+  family: string;
+  trust: number;
+  loyalty: number;
+  present: boolean;
+  memory: string;
+  village: string;
+  stage: string;
+  month: number;
+  population: number;
+  initialPopulation: number;
+  budget: number;
+  debt: number;
+};
+
+export type RaconFacts = {
+  game: "racon";
+  lang: Lang;
+  name: string;
+  role: string;
+  morale: number;
+  fatigue: number;
+  form: number;
+  status: "hazir" | "yorgun" | "yarali" | "hapis" | "izinli" | "asker";
+  sulking: boolean;
+  tie: string;
+  grievances: string;
+  week: number;
+  fear: number;
+  respect: number;
+};
+
+export type CeteFacts = {
+  game: "cete";
+  lang: Lang;
+  name: string;
+  title: string;
+  hood: string;
+  level: number;
+  playerLevel: number;
+  health: number;
+  richer: boolean;
+  revenge: boolean;
+  bounty: boolean;
+  clinic: boolean;
+};
+
+export type NpcFacts = ApartmanFacts | SonKoyFacts | RaconFacts | CeteFacts;
 
 export type LineResult =
   | { ok: true; line: string; source: "ai" }
@@ -45,7 +100,8 @@ export type AiEnv = {
 
 export type Provider = { kind: "anthropic" | "xai"; key: string; model: string };
 
-const GAMES = new Set(["apartman"]);
+const GAMES = new Set(["apartman", "son-koy", "racon", "cete"]);
+const RACON_STATUS = new Set(["hazir", "yorgun", "yarali", "hapis", "izinli", "asker"]);
 const LANGS = new Set(["tr", "en", "pl"]);
 export const MAX_LINE_CHARS = 280;
 const TIMEOUT_MS = 9000;
@@ -84,10 +140,85 @@ export function parseFacts(input: unknown): NpcFacts | null {
   const lang = typeof raw.lang === "string" && LANGS.has(raw.lang) ? (raw.lang as Lang) : "tr";
   const name = cleanText(raw.name, 40);
   if (!name) return null;
+  if (raw.game === "cete") {
+    const level = clampInt(raw.level, 1, 100);
+    const playerLevel = clampInt(raw.playerLevel, 1, 100);
+    const health = clampInt(raw.health, 0, 100);
+    if (level === null || playerLevel === null || health === null) return null;
+    return {
+      game: "cete",
+      lang,
+      name,
+      title: cleanText(raw.title, 40),
+      hood: cleanText(raw.hood, 30),
+      level,
+      playerLevel,
+      health,
+      richer: raw.richer === true,
+      revenge: raw.revenge === true,
+      bounty: raw.bounty === true,
+      clinic: raw.clinic === true,
+    };
+  }
   const trust = clampInt(raw.trust, 0, 100);
+  if (trust === null) return null;
+  if (raw.game === "racon") {
+    const fatigue = clampInt(raw.fatigue, 0, 100);
+    const form = clampInt(raw.form, 0, 100);
+    const week = clampInt(raw.week, 1, 10000);
+    const fear = clampInt(raw.fear, 0, 1000);
+    const respect = clampInt(raw.respect, 0, 1000);
+    if ([fatigue, form, week, fear, respect].some((v) => v === null)) return null;
+    if (typeof raw.status !== "string" || !RACON_STATUS.has(raw.status)) return null;
+    return {
+      game: "racon",
+      lang,
+      name,
+      role: cleanText(raw.role, 30),
+      morale: trust,
+      fatigue: fatigue as number,
+      form: form as number,
+      status: raw.status as RaconFacts["status"],
+      sulking: raw.sulking === true,
+      tie: cleanText(raw.tie, 60),
+      grievances: cleanText(raw.grievances, 200),
+      week: week as number,
+      fear: fear as number,
+      respect: respect as number,
+    };
+  }
+  if (raw.game === "son-koy") {
+    const loyalty = clampInt(raw.loyalty, 0, 100);
+    const month = clampInt(raw.month, 1, 240);
+    const population = clampInt(raw.population, 0, 1_000_000);
+    const initialPopulation = clampInt(raw.initialPopulation, 1, 1_000_000);
+    const budget = clampInt(raw.budget, -1_000_000_000, 1_000_000_000);
+    const debt = clampInt(raw.debt, 0, 1_000_000_000);
+    if ([loyalty, month, population, initialPopulation, budget, debt].some((v) => v === null)) return null;
+    return {
+      game: "son-koy",
+      lang,
+      name,
+      goal: cleanText(raw.goal, 80),
+      voice: cleanText(raw.voice, 120),
+      redLine: cleanText(raw.redLine, 100),
+      family: cleanText(raw.family, 100),
+      trust,
+      loyalty: loyalty as number,
+      present: raw.present !== false,
+      memory: cleanText(raw.memory, 120),
+      village: cleanText(raw.village, 30),
+      stage: cleanText(raw.stage, 60),
+      month: month as number,
+      population: population as number,
+      initialPopulation: initialPopulation as number,
+      budget: budget as number,
+      debt: debt as number,
+    };
+  }
   const week = clampInt(raw.week, 1, 10000);
   const buildingCondition = clampInt(raw.buildingCondition, 0, 100);
-  if (trust === null || week === null || buildingCondition === null) return null;
+  if (week === null || buildingCondition === null) return null;
   return {
     game: "apartman",
     lang,
@@ -111,16 +242,21 @@ function trustBand(trust: number): string {
   return "high: friendly, on the manager's side";
 }
 
-/** Builds the system and user prompt for one line. Pure; no I/O. */
-export function buildPrompt(facts: NpcFacts): { system: string; user: string } {
+function sharedRules(lang: Lang, tone = "Blunt, warm, weary or sarcastic is fine; no slurs, no threats of violence, nothing sexual."): string[] {
+  return [
+    `Rules:`,
+    `- Write in ${LANG_NAME[lang]}. First person. One or two sentences, at most 35 words.`,
+    `- Stay inside the facts given. Do not invent numbers, money amounts, events, deaths or new people.`,
+    `- ${tone}`,
+    `- Output only the line itself: no name label, no quotation marks, no stage directions, no emoji.`,
+  ];
+}
+
+function apartmanPrompt(facts: ApartmanFacts): { system: string; user: string } {
   const system = [
     `You write one spoken line for a resident in "Apartman", a Turkish apartment-management game.`,
     `The player is the building manager on night watch. The resident speaks directly to the manager.`,
-    `Rules:`,
-    `- Write in ${LANG_NAME[facts.lang]}. First person. One or two sentences, at most 35 words.`,
-    `- Stay inside the facts given. Do not invent numbers, money amounts, events, deaths or new people.`,
-    `- Neighbourhood tone: blunt, warm or sarcastic is fine; no slurs, no threats of violence, nothing sexual.`,
-    `- Output only the line itself: no name label, no quotation marks, no stage directions, no emoji.`,
+    ...sharedRules(facts.lang),
   ].join("\n");
   const lines = [
     `Resident: ${facts.name}`,
@@ -134,6 +270,98 @@ export function buildPrompt(facts: NpcFacts): { system: string; user: string } {
     `Write the line now.`,
   ];
   return { system, user: lines.filter(Boolean).join("\n") };
+}
+
+function sonKoyPrompt(facts: SonKoyFacts): { system: string; user: string } {
+  const system = [
+    `You write one spoken line for a villager in "Son Köy Manager", a game about a dying Turkish village.`,
+    `The player is the interim village administrator trying to stop everyone from leaving.`,
+    facts.present
+      ? `The villager speaks to the administrator face to face in the village.`
+      : `The villager has already left the village and speaks to the administrator by phone from the city.`,
+    ...sharedRules(facts.lang),
+  ].join("\n");
+  const shrink = facts.initialPopulation > 0 ? Math.round((1 - facts.population / facts.initialPopulation) * 100) : 0;
+  const lines = [
+    `Villager: ${facts.name}`,
+    facts.goal ? `What they want: ${facts.goal}` : "",
+    facts.voice ? `How they talk (example, do not repeat it): ${facts.voice}` : "",
+    facts.redLine ? `Their red line: ${facts.redLine}` : "",
+    facts.family ? `Family: ${facts.family}` : "",
+    `Trust in the administrator: ${facts.trust}/100 (${trustBand(facts.trust)})`,
+    `Attachment to the village: ${facts.loyalty}/100${facts.loyalty < 35 ? " (thinking of leaving)" : ""}`,
+    facts.memory ? `Remembers this earlier decision by the administrator: ${facts.memory}` : "",
+    `Village: ${facts.village || "the village"}${facts.stage ? `, ${facts.stage}` : ""}. Month ${facts.month} of 24.`,
+    shrink > 0 ? `The village has lost about ${shrink}% of its people.` : `The village has not shrunk yet.`,
+    facts.budget < 0 ? `The village treasury is in the red.` : facts.debt > facts.budget ? `Debt is larger than the cash in hand.` : "",
+    `Write the line now.`,
+  ];
+  return { system, user: lines.filter(Boolean).join("\n") };
+}
+
+const RACON_SCENE: Record<RaconFacts["status"], string> = {
+  hazir: "The crew member is ready for work and speaks to the boss at the coffeehouse.",
+  yorgun: "The crew member is worn out and speaks to the boss at the coffeehouse.",
+  yarali: "The crew member is wounded and recovering at home; the boss has come to see him.",
+  hapis: "The crew member is in prison; the boss is visiting him across the visitors' table.",
+  izinli: "The crew member is on leave and calls the boss on the phone.",
+  asker: "The crew member is away on military service and writes or calls the boss briefly.",
+};
+
+function raconPrompt(facts: RaconFacts): { system: string; user: string } {
+  const system = [
+    `You write one spoken line for a crew member in "Racon Manager", a game about running a small neighbourhood crew in an Istanbul district.`,
+    `The player is the crew boss ("abi"). ${RACON_SCENE[facts.status]}`,
+    `Street talk is fine. Never describe how to commit a crime, never give real-world instructions, no graphic violence.`,
+    ...sharedRules(facts.lang),
+  ].join("\n");
+  const lines = [
+    `Crew member: ${facts.name}${facts.role ? `, ${facts.role}` : ""}`,
+    `Morale (gönül) toward the boss: ${facts.morale}/100${facts.morale <= 40 ? " (unhappy, may walk)" : facts.morale >= 75 ? " (loyal)" : ""}`,
+    facts.sulking ? `He is sulking (küs) with the boss.` : "",
+    facts.grievances ? `What has been bothering him: ${facts.grievances}` : "",
+    `Fatigue: ${facts.fatigue}/100. Form: ${facts.form}/100.`,
+    facts.tie ? `His tie in the neighbourhood: ${facts.tie}` : "",
+    `The crew's standing: fear ${facts.fear}, respect ${facts.respect}. Week ${facts.week}.`,
+    `Write the line now.`,
+  ];
+  return { system, user: lines.filter(Boolean).join("\n") };
+}
+
+function cetePrompt(facts: CeteFacts): { system: string; user: string } {
+  const scene = facts.clinic
+    ? "He is laid up in a clinic bed and the player has come to the door."
+    : "The player runs into him on the street in his district.";
+  const system = [
+    `You write one spoken line for a rival boss in "Çete Savaşları", a satirical Turkish underworld management game.`,
+    `The player is an up-and-coming rival. ${scene}`,
+    `Never describe how to commit a crime and never give real-world instructions.`,
+    ...sharedRules(
+      facts.lang,
+      "Street swagger, trash talk and veiled warnings are fine; no explicit threats to kill or maim, no graphic violence, no slurs, nothing sexual.",
+    ),
+  ].join("\n");
+  const rank =
+    facts.level > facts.playerLevel ? "He outranks the player and knows it." : facts.level < facts.playerLevel ? "The player outranks him; he is wary but proud." : "He and the player are the same rank.";
+  const lines = [
+    `Rival: ${facts.name}${facts.title ? `, ${facts.title}` : ""}`,
+    facts.hood ? `His district: ${facts.hood}` : "",
+    rank,
+    facts.richer ? `He has more cash on hand than the player.` : `He has less cash on hand than the player.`,
+    facts.health < 40 ? `He is badly hurt.` : facts.health < 75 ? `He is bruised.` : "",
+    facts.revenge ? `He is out for revenge against the player.` : "",
+    facts.bounty ? `There is a bounty on his head and he knows it.` : "",
+    `Write the line now.`,
+  ];
+  return { system, user: lines.filter(Boolean).join("\n") };
+}
+
+/** Builds the system and user prompt for one line. Pure; no I/O. */
+export function buildPrompt(facts: NpcFacts): { system: string; user: string } {
+  if (facts.game === "son-koy") return sonKoyPrompt(facts);
+  if (facts.game === "racon") return raconPrompt(facts);
+  if (facts.game === "cete") return cetePrompt(facts);
+  return apartmanPrompt(facts);
 }
 
 /** Turns raw model text into one safe display line, or "" if unusable. */
