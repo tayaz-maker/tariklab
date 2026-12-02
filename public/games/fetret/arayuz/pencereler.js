@@ -1,5 +1,6 @@
 // FETRET arayüzü: pencereler (olay kartı, esir kararı, ahit teklifi, sefer tahmini, haberler, sonuç, yardım, kaynaklar).
 import { h, bosalt, sayi, isaretli, yuzde, simge, etkiRozetleri, dokumTablosu, tarihRozeti, bezemeSeridi } from "./parcalar.js";
+import { canliMetin, sozBolumu } from "./anlati.js";
 
 const TEMA_SIMGESI = { savas: "gazi", saray: "saray", diplomasi: "gemi", din: "ulema", ekonomi: "akce", halk: "halk", kisi: "kardes", tarih: "gunluk" };
 const TEMA_ADI = { savas: "Savaş", saray: "Saray", diplomasi: "Diplomasi", din: "Din ve ilim", ekonomi: "Hazine", halk: "Halk", kisi: "Kişiler", tarih: "Zamanın akışı" };
@@ -322,7 +323,7 @@ function sonucAyrintisi(U) {
   return satirlar.length ? h("ul", { class: "notlar sonuc-ayrinti" }, satirlar.map((x) => h("li", {}, x))) : null;
 }
 
-export function sonucPenceresi(P, U, { yeniOyun, gunlugeBak, ekGovde = null, ekDugmeler = [] }) {
+export function sonucPenceresi(P, U, { yeniOyun, gunlugeBak, ekGovde = null, sapmaGovde = null, ekDugmeler = [] }) {
   const { veri, M } = U;
   const d = U.durum();
   const sonuc = d.sonuc;
@@ -341,6 +342,7 @@ export function sonucPenceresi(P, U, { yeniOyun, gunlugeBak, ekGovde = null, ekD
       ekGovde,
       h("div", { class: "sayaclar" }, [["Muharebe", ist.muharebe], ["Kuşatma", ist.kusatma], ["Saf değiştiren", ist.saf], ["Tertip", ist.tertip], ["İsyan", ist.isyan], ["Kardeş kanı", d.sehzadeler[d.oyuncu].kan], ["Görülen olay", d.gorulenKartlar.length]].map(([k, v]) => h("div", { class: "sayac" }, h("b", {}, v), h("span", {}, k)))),
       h("h3", {}, "Tarihte öyle olmamıştı"),
+      sapmaGovde,
       sapmalar.length
         ? h("ul", { class: "sapmalar" }, sapmalar.map((x) => h("li", {}, x.metin)))
         : h("p", { class: "dipnot" }, "Bu oyun, ana hatlarıyla tarihin izinden gitti."),
@@ -351,7 +353,7 @@ export function sonucPenceresi(P, U, { yeniOyun, gunlugeBak, ekGovde = null, ekD
 }
 
 /** Aktör kartı: profil, beceriler, özellikler ve sadakat dökümü. */
-export function aktorPenceresi(P, U, id, eylemler) {
+export function aktorPenceresi(P, U, id, eylemler, { sesKodu = "durum", sozNotu = null, sozTaslagi = "" } = {}) {
   const { veri, M } = U;
   const d = U.durum();
   const p = d.oyuncu;
@@ -360,6 +362,9 @@ export function aktorPenceresi(P, U, id, eylemler) {
   const dokum = M.sadakatDokumu(d, veri, id, p);
   const taraf = k.taraf ? veri.sehzade[k.taraf] : null;
   const tarih = a.tarihRef ? (veri.kisi[a.tarihRef] ?? veri.guc[a.tarihRef]) : null;
+  // Karakterin sesi ve hafızası aynı olgu kartından gelir: motorun bağlılık dökümü ve günlükteki ortak geçmiş.
+  const sesIstegi = k.hayatta ? M.sesIstegi(d, veri, id, sesKodu) : null;
+  const hafiza = sesIstegi?.olgular.hafiza ?? [];
   P.ac({
     sinif: "pencere-aktor",
     ustBilgi: h("div", { class: "kart-tema" }, simge(a.tur === "disguc" ? "gemi" : "saray"), M.AKTOR_TUR_ADI[a.tur], a.bolge ? ` · ${veri.bolge[a.bolge].kisa}` : "", k.makam && veri.makam[k.makam].ad !== M.AKTOR_TUR_ADI[a.tur] ? ` · ${veri.makam[k.makam].ad}` : ""),
@@ -367,12 +372,14 @@ export function aktorPenceresi(P, U, id, eylemler) {
     govde: [
       !k.hayatta ? h("p", { class: "hukum hukum-kotu" }, "Artık hayatta değil.") : null,
       h("p", { class: "aktor-taraf" }, taraf ? [h("span", { class: "nokta", style: { background: taraf.renk } }), `${taraf.ad} safında`] : "Kimsenin safında değil", ` · sana bağlılığı ${Math.round(k.sadakat[p])} (hedef ${Math.round(dokum.toplam)})`),
+      sesIstegi ? canliMetin(U, sesIstegi, { otomatik: sesKodu !== "durum", konusan: a.ad }) : null,
       a.profil
-        ? h("dl", { class: "profil" }, h("dt", {}, "Çıkarı"), h("dd", {}, a.profil.cikar), h("dt", {}, "Korkusu"), h("dd", {}, a.profil.korku), h("dt", {}, "Hırsı"), h("dd", {}, a.profil.hirs))
+        ? h("dl", { class: "profil" }, h("dt", {}, "Çıkarı"), h("dd", {}, a.profil.cikar), h("dt", {}, "Korkusu"), h("dd", {}, a.profil.korku), h("dt", {}, "Hırsı"), h("dd", {}, a.profil.hirs), h("dt", {}, "Hafızası"), h("dd", { "data-is": "hafiza" }, hafiza.length ? h("ul", { class: "hafiza" }, hafiza.map((x) => h("li", {}, x))) : "Aranızda henüz anılacak bir şey geçmedi."))
         : null,
       h("div", { class: "beceriler" }, Object.entries(a.beceri ?? {}).map(([b, n]) => h("span", { class: "beceri" }, M.BECERI_ADI[b], " ", h("b", {}, n)))),
       h("div", { class: "ozellikler" }, (a.ozellikler ?? []).map((o) => h("span", { class: "ozellik", title: veri.ozellik[o]?.aciklama ?? "" }, veri.ozellik[o]?.ad ?? o))),
       dokumTablosu("Sana bağlılığı neden böyle?", dokum),
+      k.hayatta && !d.sonuc ? sozBolumu(P, U, id, { not: sozNotu, taslak: sozTaslagi }) : null,
       h("p", { class: "dipnot" }, `Bağlılık her mevsim hedefe doğru en çok ${M.ESIK.adim} puan kayar. ${M.ESIK.katil} ve üstündeyse saf tutar; başka bir kardeşe bağlıyken sana geçmesi için en az ${M.ESIK.gecis} ve belirgin bir fark gerekir; ${M.ESIK.birak} altına düşerse efendisini bırakır.`),
       tarih ? h("details", { class: "kaynak-notu" }, h("summary", {}, "Tarihte kimdi?"), h("p", {}, [tarih.rol, tarih.merkez ? `Merkez: ${tarih.merkez}` : null, tarih.not].filter(Boolean).join(" ")), tarih.celiski ? h("p", {}, tarihRozeti(null, true), " ", tarih.celiski.konu) : null, kaynakListesi(veri, tarih.kaynak ?? [])) : null,
     ],
@@ -397,6 +404,8 @@ export function yardimPenceresi(P, kapaninca = null) {
       ...b("Kardeş kanı", "Kardeşini ele geçirirsen üç yol var: öldür, hapset, salıver. Öldürmek rakibi bitirir ama hanedan, halk ve ulema önünde bedeli ağırdır ve herkes bunu hatırlar. Bağışlamak itibar kazandırır; ama kaçan ya da salıverilen kardeş kin bağlar ve geri döner."),
       ...b("Olay kartları", "Her mevsim önüne olaylar gelir. Her kartta ve her seçenekte bir etiket vardır: “tarihte olan” belgeli olayı ya da tarihteki tercihi, “alternatif” belgesiz ya da tarihte olmamış yolu gösterir. Kaynaklar birbirini tutmuyorsa “kaynaklar çelişiyor” yazar; ayrıntı kartın altındaki kaynak notundadır."),
       ...b("Tarihî ve alternatif kip", "Tarihî kipte dünya olayları (Bayezid'in ölümü, Timur'un çekilişi, Kırşehir anlaşması...) tarihteki mevsiminde yaşanır ve rakiplerin tarihteki ana hattı izler. Alternatif kipte bu olaylar kayabilir ya da hiç olmayabilir; Düzmece Mustafa erken çıkabilir. İki kipte de senin kararların serbesttir; oyun sonunda tarihten nerede ayrıldığın dökülür."),
+      ...b("Söz", "Bir kişinin penceresinde ona kendi sözlerinle yazabilirsin. Kâtip yazıdan akçe, makam, sefer ya da aman vaadini çıkarır; sen onaylamadan hiçbir şey olmaz. Söz verildiği an hatır kazandırır. Vadesinde tutmazsan ihanet sayılır: o kişi bunu unutmaz, haber öbür kapılara da yayılır ve sonraki sözlerinin ağırlığı düşer."),
+      ...b("Anlatıcı ve vakayiname", "Karakterlerin sözlerini, her yılın sonunda yazılan vakayiname bölümünü ve oyun sonundaki “tarihte öyle olmamıştı” anlatısını bir yapay zekâ kalemi yazabilir. Bu kalem yalnız anlatır: kuralları, sayıları ve sonuçları oyun belirler; yazdığı her şey denetlenir, uymayan yazı atılır. Anlatıcı kapalıysa ya da ulaşılamıyorsa oyun kendi hazır metinleriyle eksiksiz sürer. Menüden kapatabilirsin."),
       ...b("Kayıt", "Oyun her mevsim sonunda kendiliğinden kaydedilir. Menüden iki ayrı yuvaya elle kaydedebilir, kaydı dosya olarak indirip başka cihazda yükleyebilirsin."),
     ],
     dugmeler: [h("button", { class: "dugme dugme-ana", type: "button", "data-odak": "", onclick: () => P.kapat() }, "Anladım")],

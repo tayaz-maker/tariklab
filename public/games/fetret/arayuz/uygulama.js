@@ -5,6 +5,7 @@ import { h, s, sayi, isaretli, simge, bezemeSeridi, dokumTablosu, doldur } from 
 import { haritaKur, HARITA_MODLARI } from "./harita.js";
 import { pencereKatmani, kartPenceresi, esirPenceresi, ahitPenceresi, seferPenceresi, haberlerPenceresi, sonucPenceresi, yardimPenceresi, kaynaklarPenceresi } from "./pencereler.js";
 import { SEKMELER, SEKME_CIZICI, EYLEM_SEKMESI, aktorAc, anahtar, cubuk, nokta, sehzadeHali } from "./sekmeler.js";
+import { anlatiKur, mevsimSesi, yilBolumu, kapanisBolumu, sapmaBolumu, vakayinamePenceresi } from "./anlati.js";
 
 const kok = document.getElementById("uygulama");
 const OTOMATIK_YUVA = 1;
@@ -25,9 +26,9 @@ const depo = (() => {
 
 const ayarlar = (() => {
   try {
-    return { haberler: true, ...JSON.parse(depo.getItem(AYAR_ANAHTARI) ?? "{}") };
+    return { haberler: true, anlati: true, ...JSON.parse(depo.getItem(AYAR_ANAHTARI) ?? "{}") };
   } catch {
-    return { haberler: true };
+    return { haberler: true, anlati: true };
   }
 })();
 const ayarKaydet = () => {
@@ -47,7 +48,20 @@ let secim = { sekme: "divan", il: null, mod: "siyasi", suzgec: "hepsi", gunlukSi
 let kararSakli = false;
 let haritaNesnesi = null;
 let P = null;
+// Oyun nesli: yeni oyun ya da kayıt yüklenince artar; geç gelen anlatı yanıtları eski oyuna yazılmaz.
+let nesil = 0;
 const el = {};
+
+// Anlatı katmanı (yapay zekâ): yalnız yazı getirir; kural da karar da motorda kalır.
+const anlati = anlatiKur({
+  M,
+  veriAl: () => veri,
+  durumAl: () => durum,
+  durumYaz: (yeni) => {
+    durum = yeni;
+  },
+  ayarlar,
+});
 
 const U = {
   M,
@@ -69,8 +83,20 @@ const U = {
     secim = { ...secim, il: id, sekme: id ? "il" : secim.sekme };
     ciz();
   },
-  aktorAc: (id) => aktorAc(U, id),
+  aktorAc: (id, ek) => aktorAc(U, id, ek),
   yap: (e) => eylemYap(e),
+  anlati,
+  nesil: () => nesil,
+  bildir: (metin, ton) => bildir(metin, ton),
+  /** Denetimden geçmiş anlatı metnini kayda yazar (vakayiname bölümü). Oyun kurallarına dokunmaz. */
+  anlatiYaz: (alan, deger, kaynak) => {
+    if (!durum) return;
+    durum = M.anlatiYaz(durum, alan, deger, kaynak);
+    if (durum.sonuc) otomatikKaydet();
+  },
+  sozVer: (aktorId, soz) => sozVer(aktorId, soz),
+  sozTut: (id) => sozTut(id),
+  vakayiname: (kapaninca = null) => vakayinamePenceresi(P, U, kapaninca),
   yardim: () => yardimPenceresi(P, () => kararlariAc(true)),
   kararlariAc: () => kararlariAc(true),
 };
@@ -179,6 +205,16 @@ function iceAktar(dosya) {
     .catch((e) => bildir(e.message, "kotu"));
 }
 
+function anlatiHali() {
+  const hal = anlati.hal();
+  const hak = hal.hak ? ` Bu mevsim ${hal.hak.mevsim}, bu oyunda ${hal.hak.oyun} çağrı hakkın var.` : "";
+  if (!hal.ayar) return "Kapalı: bütün yazılar oyunun kendi hazır metinlerinden gelir.";
+  if (hal.sunucu === "kapali") return "Sunucuda anlatıcı kapalı: oyun hazır metinlerle eksiksiz sürer.";
+  if (hal.sunucu === "erisilemez" || hal.ara) return "Anlatıcıya ulaşılamıyor: oyun hazır metinlerle eksiksiz sürer.";
+  if (hal.sunucu === "acik") return `Açık. Anlatıcı yalnız yazı yazar; kuralları ve sonuçları oyun belirler.${hak}`;
+  return `Bağlantı ilk yazıda denenir.${hak}`;
+}
+
 function menuPenceresi() {
   const yuvalar = M.yuvaBilgileri(depo);
   const oyunda = Boolean(durum);
@@ -229,6 +265,12 @@ function menuPenceresi() {
         ayarlar.haberler = e.target.checked;
         ayarKaydet();
       } }), "Her mevsim sonunda haberler penceresini göster"),
+      h("label", { class: "onay" }, h("input", { type: "checkbox", "data-is": "anlati-ayari", checked: ayarlar.anlati !== false, onchange: (e) => {
+        ayarlar.anlati = e.target.checked;
+        ayarKaydet();
+        menuPenceresi();
+      } }), "Yapay zekâ anlatıcı: karakter sesi, vakayiname, serbest yazıyla söz"),
+      h("p", { class: "dipnot", "data-is": "anlati-hali" }, anlatiHali()),
       h("h3", {}, "Yardım"),
       h("div", { class: "eylemler" }, h("button", { class: "dugme dugme-ikincil", type: "button", "data-is": "yardim", onclick: () => yardimPenceresi(P) }, simge("yardim"), "Nasıl oynanır"), h("button", { class: "dugme dugme-ikincil", type: "button", "data-is": "kaynakca", onclick: () => kaynaklarPenceresi(P, U) }, simge("ulema"), "Kaynakça")),
     ],
@@ -356,6 +398,7 @@ function yeniOyunEkrani() {
 // ---------------------------------------------------------------------------------------------
 function oyunuAc(yeniDurum) {
   durum = yeniDurum;
+  nesil += 1;
   ozetOnbellek = eylemOnbellek = null;
   secim = { sekme: "divan", il: null, mod: "siyasi", suzgec: "hepsi", gunlukSiniri: 120 };
   kararSakli = false;
@@ -564,6 +607,29 @@ function eylemYap(e, onayli = false) {
   sonrakiAdim();
 }
 
+// Söz: motor yalnız `sozSecenekleri` listesindeki sözü kabul eder; serbest yazı buraya hiç ulaşmaz.
+function sozVer(aktorId, soz) {
+  const r = M.sozVer(durum, veri, aktorId, soz);
+  if (!r.sonuc.tamam) {
+    bildir(r.sonuc.hata ?? "Bu söz şu an verilemiyor.", "kotu");
+    return U.aktorAc(aktorId);
+  }
+  durum = r.durum;
+  ciz();
+  bildir(durum.gunluk.at(-1).metin, "iyi");
+  U.aktorAc(aktorId, { sesKodu: "soz_verildi" });
+}
+
+function sozTut(id) {
+  const soz = M.acikSozler(durum).find((x) => x.id === id);
+  const r = M.sozTut(durum, veri, id);
+  if (!r.sonuc.tamam) return bildir(r.sonuc.hata ?? "Bu söz şu an tutulamıyor.", "kotu");
+  durum = r.durum;
+  ciz();
+  bildir(durum.gunluk.at(-1).metin, "iyi");
+  if (soz) U.aktorAc(soz.kime, { sesKodu: "soz_tutuldu" });
+}
+
 function sonrakiAdim() {
   if (durum.sonuc) return sonucuGoster();
   if (durum.bekleyen.length) kararlariAc(false);
@@ -605,7 +671,10 @@ function mevsimiBitir() {
   otomatikKaydet();
   ciz();
   const yeni = durum.gunluk.slice(onceki);
-  if (ayarlar.haberler || durum.sonuc) haberlerPenceresi(P, U, yeni, `${biten} haberleri`, sonrakiAdim);
+  const yilSonu = yeni.find((g) => g.tip === "yil_sonu");
+  // Yıl bölümü pencere kapalı olsa da yazılır: vakayiname eksik kalmaz.
+  const yilYazisi = yilSonu ? yilBolumu(U, yilSonu.veri.yil) : null;
+  if (ayarlar.haberler || durum.sonuc) haberlerPenceresi(P, U, yeni, `${biten} haberleri`, sonrakiAdim, [mevsimSesi(U, yeni), yilYazisi ? h("section", { class: "anlati-yil", "data-is": "yil-bolumu" }, yilYazisi) : null]);
   else sonrakiAdim();
 }
 
@@ -620,6 +689,9 @@ function sonucuGoster() {
       P.kapat();
       U.secimDegistir({ sekme: "gunluk" });
     },
+    ekGovde: kapanisBolumu(U),
+    sapmaGovde: sapmaBolumu(U),
+    ekDugmeler: [h("button", { class: "dugme dugme-ikincil", type: "button", "data-is": "vakayiname", onclick: () => vakayinamePenceresi(P, U, sonucuGoster) }, simge("ulema"), "Vakayinameyi oku")],
   });
 }
 
@@ -649,7 +721,9 @@ async function basla() {
   }
   // Sınama ve paylaşım için: ?sehzade=musa&mod=alternatif&zorluk=sehzade&tohum=abc doğrudan oyuna girer.
   const q = new URLSearchParams(window.location.search);
-  window.__fetret = { M, veri, durum: () => durum, kapsam: EYLEM_SEKMESI, anahtar };
+  window.__fetret = { M, veri, durum: () => durum, kapsam: EYLEM_SEKMESI, anahtar, anlati };
+  // Anlatıcı açık mı diye bir kez sorulur (model çağırmaz); yanıt gelmese de oyun başlar.
+  anlati.yokla();
   window.addEventListener("pagehide", otomatikKaydet);
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && otomatikKaydet());
   if (q.get("sehzade") && veri.sehzade[q.get("sehzade")]) {

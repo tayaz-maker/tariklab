@@ -9,6 +9,7 @@ import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
 import { M, veri } from "./fetret-veri.mjs";
 import { esirDus, hapset, kardesKani } from "../public/games/fetret/motor/kardes.js";
+import { sahteAnlatiKur } from "./fetret-sahte-anlati.mjs";
 
 const arg = (ad, varsayilan) => {
   const i = process.argv.indexOf(`--${ad}`);
@@ -84,6 +85,7 @@ async function zaferVeBozukKayit() {
   assert.ok(M.eylemler(d, veri).some((e) => e.tip === "infaz" && e.hedef === "suleyman"), "hazırlanan kayıtta infaz eylemi olmalı");
   const girdiler = kayitlar(d, 1);
   const baglam = await tarayici.newContext({ viewport: { width: 1366, height: 768 }, locale: "tr-TR" });
+  const anlati = await sahteAnlatiKur(baglam, { kip: "kapali" });
   const s = await baglam.newPage();
   const hatalar = [];
   s.on("pageerror", (e) => hatalar.push(`sayfa hatası: ${e.message}`));
@@ -127,6 +129,10 @@ async function zaferVeBozukKayit() {
   assert.match(sonuc, /Tarihte öyle olmamıştı/);
   assert.doesNotMatch(sonuc, /undefined|NaN|\[object/);
   assert.equal(await s.evaluate(() => window.__fetret.durum().sonuc.durum), "zafer");
+  // Anlatıcı kapalı: kapanış ve "tarihte öyle olmamıştı" hazır metinle gelir, hiç yazı isteği gitmez.
+  assert.equal(await s.locator('.pencere-sonuc [data-anlati="kapanis"][data-kaynak="sablon"]').count(), 1, "sonuç penceresinde kapanış bölümü olmalı");
+  assert.equal(await s.locator('.pencere-sonuc [data-anlati="sapma"][data-kaynak="sablon"]').count(), 1, "sonuç penceresinde sapma anlatısı olmalı");
+  assert.equal(anlati.cagrilar.length, 0, "anlatıcı kapalıyken yazı isteği gitmemeli");
   await s.screenshot({ path: resolve(cikti, `${etiket}-zafer.png`) });
   assert.deepEqual(hatalar, [], "zafer senaryosunda tarayıcı hata verdi");
   await baglam.close();
@@ -137,6 +143,8 @@ async function oyunuOyna(oyun) {
   const zar = uretec(`${tohum}-${oyun.sehzade}`);
   const telefon = oyun.en < 600;
   const baglam = await tarayici.newContext({ viewport: { width: oyun.en, height: oyun.boy }, hasTouch: telefon, isMobile: telefon, locale: "tr-TR" });
+  // Bu dört oyun anlatıcı kapalıyken oynanır (anahtarsız sunucunun hali): oyun yalnız hazır metinlerle bitmelidir.
+  const anlati = await sahteAnlatiKur(baglam, { kip: "kapali" });
   const s = await baglam.newPage();
   const hatalar = [];
   s.on("pageerror", (e) => hatalar.push(`sayfa hatası: ${e.message}`));
@@ -427,6 +435,18 @@ async function oyunuOyna(oyun) {
   assert.ok((await s.locator(".pencere-sonuc").innerText()).length > 200, "sonuç penceresi boş");
   await tasma("sonuç");
   await cek("2-sonuc");
+  // Vakayiname: biten her yıl için bir bölüm, kapanış ve "tarihte öyle olmamıştı"; hepsi hazır metin.
+  const yilSayisi = await s.evaluate(() => window.__fetret.M.bitenYillar(window.__fetret.durum()).length);
+  await s.locator('.pencere-sonuc [data-is="vakayiname"]').click();
+  await s.waitForSelector(".pencere-vakayiname");
+  assert.equal(await s.locator(".pencere-vakayiname .vakayiname-bolum").count(), yilSayisi + 2, `${ad}: vakayinamede ${yilSayisi} yıl bölümü, kapanış ve sapma olmalı`);
+  assert.equal(await s.locator('.pencere-vakayiname .vakayiname-bolum[data-kaynak="yz"]').count(), 0);
+  await tasma("vakayiname");
+  await cek("3-vakayiname");
+  await s.locator(".pencere-vakayiname .pencere-alt .dugme-ana").click();
+  await s.waitForSelector(".pencere-sonuc");
+  assert.equal(anlati.cagrilar.length, 0, `${ad}: anlatıcı kapalıyken yazı isteği gitmemeli`);
+  assert.ok(anlati.yoklama >= 1, `${ad}: anlatıcının açık olup olmadığı sorulmalı`);
   assert.deepEqual(hatalar, [], `${ad}: tarayıcı hata verdi`);
   await baglam.close();
   assert.ok(gorulenPencere.kart >= 3, `${ad}: oyunda en az üç olay kartı denetlenmeliydi`);

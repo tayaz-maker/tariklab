@@ -2,6 +2,7 @@
 // Kural yoktur: eylem listesi motordan (M.eylemler) gelir, burada yalnız yerleştirilir.
 import { h, sayi, isaretli, yuzde, simge, etkiRozetleri, dokumTablosu, tarihRozeti } from "./parcalar.js";
 import { aktorPenceresi, gunlukSatiri, yilTablosu, kaynaklarPenceresi, kinMetni } from "./pencereler.js";
+import { sozDefteriBolumu, sozSecenekMetni } from "./anlati.js";
 
 export const SEKMELER = [
   { id: "divan", ad: "Divan", simge: "divan" },
@@ -193,7 +194,12 @@ export function sekmeDivan(U) {
         )
       : null;
 
-  return h("div", {}, tehdit, rehber, ordu, divan, siyasetler);
+  // Vadesi yaklaşan sözler: tutulmayan söz ihanet sayıldığı için divanın en üstünde durur.
+  const yakinSozler = M.sozDefteri(d, veri).aciklar.filter((x) => x.kalan <= 2);
+  const sozUyarisi = yakinSozler.length
+    ? h("section", { class: "bolum soz-uyarisi", "data-is": "soz-uyarisi" }, h("h3", {}, simge("ulema"), `Vadesi yaklaşan söz (${yakinSozler.length})`), yakinSozler.map((x) => h("button", { class: "tehdit tehdit-orta", type: "button", onclick: () => U.aktorAc(x.kime) }, h("span", { class: "tehdit-metin" }, `${x.kimeAd}: ${sozSecenekMetni(U, x)}`), h("span", { class: `rozet rozet-${x.kalan <= 1 ? "kotu" : "notr"}` }, `${x.kalan} mevsim`))))
+    : null;
+  return h("div", {}, tehdit, sozUyarisi, rehber, ordu, divan, siyasetler);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -300,9 +306,9 @@ export function sekmeSaray(U) {
 }
 
 /** Aktör penceresini o aktöre ait eylem düğmeleriyle açar. */
-export function aktorAc(U, id) {
+export function aktorAc(U, id, ek = {}) {
   const liste = U.eylemler().filter((e) => (e.tip === "lutuf" && e.aktor === id) || (e.tip === "elci" && e.guc === id) || (e.tip === "ata" && e.aktor === id));
-  aktorPenceresi(U.P, U, id, liste.map((e) => eylemDugmesi(U, e)));
+  aktorPenceresi(U.P, U, id, liste.map((e) => eylemDugmesi(U, e)), ek);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -436,6 +442,8 @@ export function sekmeDefter(U) {
     {},
     bolum("Hazine", h("p", { class: "satir" }, simge("akce"), h("b", {}, `${ben.akce} akçe`), ` · mevsimlik net `, h("b", { class: net >= 0 ? "iyi" : "kotu" }, isaretli(net))), h("div", { class: "iki-sutun" }, dokumTablosu("Mevsimlik gelir", M.gelirDokumu(d, veri, p)), dokumTablosu("Mevsimlik gider", M.giderDokumu(d, veri, p), "", "kotu")), h("p", { class: "dipnot" }, "Ulufe ödenemezse ordu dağılmaya başlar.")),
     bolum("Bu oyunun sayıları", h("div", { class: "sayaclar" }, [["Muharebe", ist.muharebe], ["Kuşatma", ist.kusatma], ["Saf değiştiren", ist.saf], ["Tertip", ist.tertip], ["İsyan", ist.isyan], ["Görülen olay", d.gorulenKartlar.length]].map(([k, v]) => h("div", { class: "sayac" }, h("b", {}, v), h("span", {}, k))))),
+    bolum("Söz defteri", sozDefteriBolumu(U)),
+    bolum("Vakayiname", h("p", { class: "dipnot" }, "Her yılın sonunda bu oyunun vakayinamesine bir bölüm eklenir."), h("button", { class: "dugme dugme-ikincil", type: "button", "data-is": "vakayiname", onclick: () => U.vakayiname() }, simge("gunluk"), `Vakayinameyi oku (${yillar.length} bölüm)`)),
     bolum("Yıl sonu tabloları", yillar.length ? yillar.toReversed().map((y, i) => h("details", { open: i === 0 }, h("summary", {}, `${y.veri.yil} · fetretin ${y.veri.saltanatYili}. yılı`), yilTablosu(U, y))) : h("p", { class: "dipnot" }, "İlk tablo 1403 yazı bitince gelir.")),
     bolum("Tarihte öyle olmamıştı", sapmalar.length ? h("ul", { class: "sapmalar" }, sapmalar.map((x) => h("li", {}, x.metin))) : h("p", { class: "dipnot" }, "Şu ana dek ana hatlarıyla tarihin izindesin."), h("p", { class: "dipnot" }, `Kip: ${d.mod === "tarihi" ? "tarihî" : "alternatif"} · zorluk: ${veri.zorluk[d.zorluk].ad} · tohum: ${d.tohum}`)),
     h("button", { class: "dugme dugme-ikincil", type: "button", onclick: () => kaynaklarPenceresi(U.P, U) }, simge("ulema"), "Kaynakça"),

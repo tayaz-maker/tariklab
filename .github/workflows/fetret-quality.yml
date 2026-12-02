@@ -5,6 +5,8 @@ on:
       - "public/games/fetret/**"
       - "scripts/fetret-*.mjs"
       - "scripts/static-game-server.mjs"
+      - "src/lib/ai/**"
+      - "src/routes/api.ai.fetret.ts"
       - ".github/workflows/fetret-quality.yml"
   workflow_dispatch:
 permissions:
@@ -20,10 +22,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/ci-node
       - name: Lint the game and its scripts
-        run: npx eslint public/games/fetret scripts/fetret-*.mjs
+        run: npx eslint public/games/fetret scripts/fetret-*.mjs src/lib/ai/fetret-anlati.ts src/routes/api.ai.fetret.ts
       - name: History data and card pool audit (every record sourced)
         run: node scripts/fetret-kart-denetle.mjs
-      - name: Engine rules, full games for all four princes, history data (three consecutive runs, no flaky tests)
+      - name: Engine rules, full games for all four princes, history data, narrative layer and its server endpoint (three consecutive runs, no flaky tests)
         run: |
           for run in 1 2 3; do
             node --test 'scripts/fetret-*.test.mjs' > "$RUNNER_TEMP/fetret-test.log" 2>&1 || { cat "$RUNNER_TEMP/fetret-test.log"; echo "run $run failed"; exit 1; }
@@ -45,6 +47,8 @@ jobs:
           fi
       - name: Four full games through visible controls (desktop and phone, save and reload, every action reachable)
         run: node scripts/fetret-browser.mjs --serve public --label source
+      - name: Narrative layer with a fake model (valid, invalid, hostile and unreachable answers; prompt injection; chronicle)
+        run: node scripts/fetret-anlati-browser.mjs --serve public --label source
       - uses: actions/upload-artifact@v4
         if: always()
         with:

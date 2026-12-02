@@ -17,6 +17,7 @@ import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as OynaSlugRouteImport } from './routes/oyna.$slug'
 import { Route as OynaSocialEngineRouteImport } from './routes/oyna.social-engine'
 import { Route as ApiAiLineRouteImport } from './routes/api.ai.line'
+import { Route as ApiAiFetretRouteImport } from './routes/api.ai.fetret'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +59,11 @@ const ApiAiLineRoute = ApiAiLineRouteImport.update({
   path: '/api/ai/line',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAiFetretRoute = ApiAiFetretRouteImport.update({
+  id: '/api/ai/fetret',
+  path: '/api/ai/fetret',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/oyna/$slug': typeof OynaSlugRoute
   '/oyna/social-engine': typeof OynaSocialEngineRoute
   '/api/ai/line': typeof ApiAiLineRoute
+  '/api/ai/fetret': typeof ApiAiFetretRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/oyna/$slug': typeof OynaSlugRoute
   '/oyna/social-engine': typeof OynaSocialEngineRoute
   '/api/ai/line': typeof ApiAiLineRoute
+  '/api/ai/fetret': typeof ApiAiFetretRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/oyna/$slug': typeof OynaSlugRoute
   '/oyna/social-engine': typeof OynaSocialEngineRoute
   '/api/ai/line': typeof ApiAiLineRoute
+  '/api/ai/fetret': typeof ApiAiFetretRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/oyna/$slug'
     | '/oyna/social-engine'
     | '/api/ai/line'
+    | '/api/ai/fetret'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/oyna/$slug'
     | '/oyna/social-engine'
     | '/api/ai/line'
+    | '/api/ai/fetret'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/oyna/$slug'
     | '/oyna/social-engine'
     | '/api/ai/line'
+    | '/api/ai/fetret'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +144,7 @@ export interface RootRouteChildren {
   OynaSlugRoute: typeof OynaSlugRoute
   OynaSocialEngineRoute: typeof OynaSocialEngineRoute
   ApiAiLineRoute: typeof ApiAiLineRoute
+  ApiAiFetretRoute: typeof ApiAiFetretRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAiLineRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ai/fetret': {
+      id: '/api/ai/fetret'
+      path: '/api/ai/fetret'
+      fullPath: '/api/ai/fetret'
+      preLoaderRoute: typeof ApiAiFetretRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,6 +224,7 @@ const rootRouteChildren: RootRouteChildren = {
   OynaSlugRoute: OynaSlugRoute,
   OynaSocialEngineRoute: OynaSocialEngineRoute,
   ApiAiLineRoute: ApiAiLineRoute,
+  ApiAiFetretRoute: ApiAiFetretRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -2286,3 +2286,233 @@ details > summary {
 .rozet {
   max-width: 100%;
 }
+
+/* ---------------------------------------------------------------------------------------------
+   Anlatı katmanı: karakter sesi, vakayiname, söz
+   --------------------------------------------------------------------------------------------- */
+.anlati {
+  margin: 0.6rem 0;
+  padding: 0.55rem 0.75rem 0.5rem;
+  border-left: 3px solid var(--altin);
+  background: rgb(168 128 42 / 0.1);
+  border-radius: 0 var(--yaricap) var(--yaricap) 0;
+}
+
+.anlati[data-bekliyor="1"] {
+  opacity: 0.85;
+}
+
+.anlati-soz {
+  margin: 0;
+  font-style: italic;
+  font-size: 1.02rem;
+}
+
+.anlati-soz::before {
+  content: "“";
+}
+
+.anlati-soz::after {
+  content: "”";
+}
+
+.anlati-baslik {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  color: var(--al);
+}
+
+.anlati-metin {
+  margin: 0;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.anlati-alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--soluk);
+}
+
+.anlati-konusan {
+  font-weight: 700;
+  color: var(--murekkep);
+}
+
+.anlati-kaynak {
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--kagit-3);
+  border-radius: 999px;
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.anlati-kaynak-yz {
+  border-color: var(--lacivert-2);
+  color: var(--lacivert);
+  background: rgb(44 74 114 / 0.1);
+}
+
+.anlati-bekle {
+  font-style: italic;
+}
+
+.dugme-yazi {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  padding: 0.15rem 0.45rem;
+  border: 0;
+  border-bottom: 1px dotted var(--lacivert-2);
+  background: none;
+  font: inherit;
+  font-size: 0.86rem;
+  color: var(--lacivert);
+  cursor: pointer;
+}
+
+.dugme-yazi:hover,
+.dugme-yazi:focus-visible {
+  color: var(--al);
+  border-bottom-color: var(--al);
+}
+
+.dugme-yazi svg {
+  width: 1em;
+  height: 1em;
+}
+
+.anlati-yil {
+  margin: 0.6rem 0;
+}
+
+.hafiza {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+}
+
+.soz-bolumu {
+  margin: 0.8rem 0 0.4rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--kagit-3);
+}
+
+.soz-bolumu h3 {
+  margin: 0 0 0.3rem;
+}
+
+.soz-kutusu {
+  display: block;
+  width: 100%;
+  min-height: 4.2rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--kagit-3);
+  border-radius: var(--yaricap);
+  background: #fbf5e4;
+  font: inherit;
+  font-size: 16px; /* telefonda odaklanınca sayfa yakınlaşmasın */
+  color: var(--murekkep);
+  resize: vertical;
+}
+
+.soz-kutusu:focus-visible {
+  outline: 2px solid var(--lacivert-2);
+  outline-offset: 1px;
+}
+
+.soz-alt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0.35rem 0 0.5rem;
+}
+
+.soz-sayac {
+  margin: 0;
+}
+
+.soz-hazir summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.3rem 0;
+}
+
+.soz-secenekler {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.3rem;
+}
+
+.soz-yazi {
+  margin: 0 0 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--kagit-3);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.soz-yorum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.45rem;
+  margin: 0.4rem 0;
+  font-size: 1.05rem;
+}
+
+.soz-yorum svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.soz-listesi {
+  margin: 0.3rem 0;
+  padding-left: 1.1rem;
+}
+
+.soz-listesi li {
+  margin: 0.25rem 0;
+}
+
+.soz-listesi .dugme {
+  margin-left: 0.4rem;
+}
+
+.vakayiname-bolum {
+  margin: 0.8rem 0;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--kagit-3);
+}
+
+.vakayiname-bolum h3 {
+  margin: 0 0 0.25rem;
+  color: var(--al);
+}
+
+.vakayiname-bolum p {
+  margin: 0 0 0.3rem;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.vakayiname-kapanis,
+.vakayiname-sapma {
+  background: rgb(168 128 42 / 0.08);
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--yaricap);
+}
+
+.gizli-kutu {
+  position: fixed;
+  left: -200vw;
+  top: 0;
+  opacity: 0;
+}
