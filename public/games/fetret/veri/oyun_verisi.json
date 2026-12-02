@@ -26,7 +26,8 @@
       "insan": 7,
       "kale": 3,
       "arazi": "ova",
-      "payitaht": true
+      "payitaht": true,
+      "kisa": "Edirne"
     },
     {
       "id": "gelibolu",
@@ -36,7 +37,8 @@
       "insan": 3,
       "kale": 3,
       "arazi": "kiyi",
-      "donanma": true
+      "donanma": true,
+      "kisa": "Gelibolu"
     },
     {
       "id": "filibe",
@@ -45,7 +47,8 @@
       "gelir": 6,
       "insan": 6,
       "kale": 2,
-      "arazi": "ova"
+      "arazi": "ova",
+      "kisa": "Filibe"
     },
     {
       "id": "sofya",
@@ -54,7 +57,8 @@
       "gelir": 4,
       "insan": 5,
       "kale": 1,
-      "arazi": "dag"
+      "arazi": "dag",
+      "kisa": "Sofya"
     },
     {
       "id": "nigbolu",
@@ -63,7 +67,8 @@
       "gelir": 4,
       "insan": 6,
       "kale": 2,
-      "arazi": "ova"
+      "arazi": "ova",
+      "kisa": "Niğbolu"
     },
     {
       "id": "silistre",
@@ -72,7 +77,8 @@
       "gelir": 3,
       "insan": 5,
       "kale": 1,
-      "arazi": "ova"
+      "arazi": "ova",
+      "kisa": "Silistre"
     },
     {
       "id": "uskup",
@@ -81,7 +87,8 @@
       "gelir": 5,
       "insan": 6,
       "kale": 2,
-      "arazi": "dag"
+      "arazi": "dag",
+      "kisa": "Üsküp"
     },
     {
       "id": "serez",
@@ -90,7 +97,8 @@
       "gelir": 6,
       "insan": 5,
       "kale": 1,
-      "arazi": "ova"
+      "arazi": "ova",
+      "kisa": "Serez"
     },
     {
       "id": "selanik",
@@ -99,7 +107,8 @@
       "gelir": 7,
       "insan": 3,
       "kale": 3,
-      "arazi": "kiyi"
+      "arazi": "kiyi",
+      "kisa": "Selanik"
     },
     {
       "id": "tirhala",
@@ -108,7 +117,8 @@
       "gelir": 5,
       "insan": 4,
       "kale": 1,
-      "arazi": "ova"
+      "arazi": "ova",
+      "kisa": "Tırhala"
     },
     {
       "id": "bursa",
@@ -118,7 +128,8 @@
       "insan": 6,
       "kale": 3,
       "arazi": "ova",
-      "payitaht": true
+      "payitaht": true,
+      "kisa": "Bursa"
     },
     {
       "id": "kocaeli",
@@ -127,7 +138,8 @@
       "gelir": 4,
       "insan": 4,
       "kale": 2,
-      "arazi": "kiyi"
+      "arazi": "kiyi",
+      "kisa": "Kocaeli"
     },
     {
       "id": "karesi",
@@ -136,7 +148,8 @@
       "gelir": 5,
       "insan": 5,
       "kale": 1,
-      "arazi": "kiyi"
+      "arazi": "kiyi",
+      "kisa": "Karesi"
     },
     {
       "id": "eskisehir",
@@ -145,7 +158,8 @@
       "gelir": 3,
       "insan": 4,
       "kale": 1,
-      "arazi": "ova"
+      "arazi": "ova",
+      "kisa": "Sultanönü"
     },
     {
       "id": "bolu",
@@ -154,7 +168,8 @@
       "gelir": 3,
       "insan": 4,
       "kale": 1,
-      "arazi": "dag"
+      "arazi": "dag",
+      "kisa": "Bolu"
     },
     {
       "id": "ankara",
@@ -163,7 +178,8 @@
       "gelir": 5,
       "insan": 5,
       "kale": 3,
-      "arazi": "ova"
+      "arazi": "ova",
+      "kisa": "Ankara"
     },
     {
       "id": "amasya",
@@ -172,7 +188,8 @@
       "gelir": 6,
       "insan": 7,
       "kale": 3,
-      "arazi": "dag"
+      "arazi": "dag",
+      "kisa": "Amasya"
     },
     {
       "id": "sivas",
@@ -181,7 +198,8 @@
       "gelir": 5,
       "insan": 7,
       "kale": 2,
-      "arazi": "dag"
+      "arazi": "dag",
+      "kisa": "Sivas"
     }
   ],
   "komsuluk": [
@@ -312,12 +330,17 @@
         "aydin",
         "saruhan_mentese",
         "dulkadir"
+      ],
+      "denizle": [
+        "kocaeli",
+        "selanik"
       ]
     },
     "sirbistan": {
       "komsu": [
         "uskup",
-        "sofya"
+        "sofya",
+        "nigbolu"
       ],
       "gecis": [
         "eflak",
@@ -380,9 +403,7 @@
       ]
     },
     "aydin": {
-      "komsu": [
-        "karesi"
-      ],
+      "komsu": [],
       "gecis": [
         "germiyan",
         "karaman",
@@ -845,7 +866,7 @@
       "renk": "#2e7d32",
       "renkAdi": "yeşil",
       "zorluk": "zor (yüksek risk)",
-      "tanitim": "Topraksız bir emanet şehzade. Kozu Rumeli'nin uç beyleri, Eflak ve Şeyh Bedreddin; ya hep ya hiç.",
+      "tanitim": "Ankara'da babasıyla esir düşmüş, topraksız bir emanet şehzade. Kozu Rumeli'nin uç beyleri, Eflak ve Şeyh Bedreddin; ya hep ya hiç.",
       "beceri": {
         "savas": 8,
         "yonetim": 3,
@@ -869,7 +890,8 @@
           "ulema": 36,
           "gazi": 60,
           "halk": 42
-        }
+        },
+        "emanet": true
       },
       "kisilik": {
         "saldirganlik": 0.9,

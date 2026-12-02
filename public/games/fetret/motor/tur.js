@@ -2,7 +2,7 @@ import { karistir, sans, sinirla, zarTam } from "./rng.js";
 import { MESRUIYET } from "./veri.js";
 import { turAdi, turBilgisi } from "./takvim.js";
 import {
-  ahitBul, bolgeleri, gunlugeYaz, ittifakli, kinEkle, kusatmasi, makamBecerisi, mesruiyetEkle, ozellikVar, serbestler, yasayanlar,
+  ahitBul, bolgeleri, gunlugeYaz, ittifakli, kinEkle, kusatmasi, makamBecerisi, mesruiyetEkle, ozellikVar, sarayaYerles, serbestler, yasayanlar,
 } from "./durum.js";
 import { erisir, hafizaEkle, lutufEkle, makamdanDusur, sadakatGuncelle } from "./sadakat.js";
 import { esirDus, esirKarariUygula, sonucKontrol, surguneGit, tutsaklariSal } from "./kardes.js";
@@ -21,7 +21,18 @@ import { inHali } from "./dil.js";
  * Tarihî modda tarih_verisi.json'daki mevsimde gerçekleşir; alternatif modda birkaç mevsim
  * kayabilir ya da hiç olmayabilir. Hangi mevsime kondukları oyun başında (tohumla) belirlenir.
  */
-export const DUNYA_OLAYLARI = ["gelibolu_antlasmasi", "bayezid_olumu", "timur_ayrilir", "timur_olumu", "candarli_ali_olumu", "kirsehir_ittifaki"];
+export const DUNYA_OLAYLARI = [
+  "gelibolu_antlasmasi", "bayezid_olumu", "timur_ayrilir", "mircea_silistre", "timur_olumu", "candarli_ali_olumu", "kirsehir_ittifaki", "musa_rumeliye_gecer",
+];
+/** Alternatif modda hiç yaşanmayabilecek olaylar ve yaşanmama olasılıkları. */
+const IPTAL_OLASILIGI = { mircea_silistre: 0.3, candarli_ali_olumu: 0.4, kirsehir_ittifaki: 0.5 };
+/**
+ * Çoğu olay mevsimin BAŞINDA haber olarak gelir (o mevsimin kartları onu bilir).
+ * Buradakiler mevsimin SONUNDA işlenir: sonuçları ancak ertesi mevsim görülür.
+ */
+const MEVSIM_SONU_OLAYLARI = new Set(["musa_rumeliye_gecer"]);
+/** Oyuncunun önündeki kart zinciri yüzünden bir olay en çok bu kadar mevsim ertelenir (kaynakların mevsim payı içinde kalır). */
+const ERTELEME_SINIRI = 1;
 
 export function dunyaTakvimi(durum, veri) {
   const t = {};
@@ -31,14 +42,16 @@ export function dunyaTakvimi(durum, veri) {
     t.gelibolu_antlasmasi = sinirla(t.gelibolu_antlasmasi, 1, 5);
     t.timur_ayrilir = sinirla(t.timur_ayrilir, 1, 6);
     t.timur_olumu = Math.max(t.timur_olumu, t.timur_ayrilir + 2);
-    if (sans(durum, 0.4)) t.candarli_ali_olumu = null;
-    if (sans(durum, 0.5)) t.kirsehir_ittifaki = null;
+    for (const id of Object.keys(IPTAL_OLASILIGI)) if (sans(durum, IPTAL_OLASILIGI[id])) t[id] = null;
+    // Musa'nın geçişi Kırşehir anlaşmasına bağlıdır: anlaşma yoksa geçiş de yoktur, varsa ondan sonradır.
+    t.musa_rumeliye_gecer = t.kirsehir_ittifaki === null ? null : Math.max(t.musa_rumeliye_gecer, t.kirsehir_ittifaki + 1);
   }
   durum.dunya = t;
 }
 
+/** Kaynakların mevsimini vermediği olaylarda (mevsimPayi) bir mevsimlik kayma tarihten sapma sayılmaz. */
 function olayEtiketi(durum, veri, id) {
-  return durum.dunya[id] === veri.olay[id].tur ? "tarihte_olan" : "alternatif";
+  return Math.abs(durum.dunya[id] - veri.olay[id].tur) <= (veri.olay[id].mevsimPayi ?? 0) ? "tarihte_olan" : "alternatif";
 }
 
 function dunyaKaydi(durum, veri, id, metin, ek = {}) {
@@ -58,33 +71,58 @@ export function kirsehirKur(durum, veri, etiket) {
   lutufEkle(durum, "eflak", "musa", 25);
   hafizaEkle(durum, "eflak", "musa", 10);
   dunyaKaydi(durum, veri, "kirsehir_ittifaki", "Mehmed ile Musa, Süleyman'a karşı anlaştı: Musa Rumeli'ye gönderilecek, ağabeyine ikinci bir cephe açacak.", { etiket, kim: "mehmed", hedef: "musa" });
-  // Tarihî modda rakip Musa tarihteki yolu izler: Anadolu'da tuttuğu ne varsa Mehmed'e bırakır, Karadeniz'i aşıp Eflak'a çıkar.
-  if (durum.mod === "tarihi" && durum.oyuncu !== "musa" && durum.aktorler.eflak.hayatta) {
+  // Tarihî modda rakip Musa tarihteki yolu izler: Anadolu'da tuttuğu ne varsa Mehmed'e bırakır,
+  // önce İsfendiyar Bey'in yanına (Candar) gider; Karadeniz'i ayrı bir olayda (musa_rumeliye_gecer) aşar.
+  if (durum.mod === "tarihi" && durum.oyuncu !== "musa") {
     const rumelide = bolgeleri(durum, "musa").some((b) => veri.bolge[b].yaka === "rumeli");
-    if (!rumelide && m.saray !== "eflak") {
-      for (const b of bolgeleri(durum, "musa")) {
-        if (durum.kusatmalar[b]) delete durum.kusatmalar[b];
-        durum.bolgeler[b].sahip = "mehmed";
-        durum.bolgeler[b].sonEl = durum.tur;
-      }
-      for (const [bolge, k] of Object.entries(durum.kusatmalar)) if (k.kim === "musa") delete durum.kusatmalar[bolge];
-      tutsaklariSal(durum, veri, "musa");
-      m.durum = "surgun";
-      m.konum = null;
-      m.saray = "eflak";
-      m.sonSiginma = durum.tur;
-      const olay = veri.olay.musa_rumeliye_gecer;
+    const durak = durum.aktorler.candar.hayatta ? "candar" : durum.aktorler.eflak.hayatta ? "eflak" : null;
+    if (!rumelide && durak && m.saray !== "eflak" && m.saray !== durak) {
+      musayiYolaCikar(durum, veri, durak);
       gunlugeYaz(durum, {
         tip: "siginma",
         kim: "musa",
-        hedef: "eflak",
-        etiket: Math.abs(durum.tur - olay.tur) <= 2 ? "tarihte_olan" : "alternatif",
-        kaynak: olay.kaynak,
-        celiski: Boolean(olay.celiski),
-        veri: { olay: "musa_rumeliye_gecer" },
-        metin: "Musa Çelebi Karadeniz'i aşıp Eflak'a çıktı; voyvoda Mircea onu karşıladı.",
+        hedef: durak,
+        etiket,
+        kaynak: veri.olay.kirsehir_ittifaki.kaynak,
+        metin: `Musa Çelebi yola çıktı; ${veri.aktor[durak].ad} yanına vardı.`,
       });
     }
+  }
+}
+
+/** Rakip Musa elindekini Mehmed'e bırakıp ordusuyla bir saraya geçer (Kırşehir yolunun bir adımı). */
+function musayiYolaCikar(durum, veri, saray) {
+  const m = durum.sehzadeler.musa;
+  for (const b of bolgeleri(durum, "musa")) {
+    if (durum.kusatmalar[b]) delete durum.kusatmalar[b];
+    durum.bolgeler[b].sahip = durum.sehzadeler.mehmed.hayatta ? "mehmed" : null;
+    durum.bolgeler[b].sonEl = durum.tur;
+  }
+  for (const [bolge, k] of Object.entries(durum.kusatmalar)) if (k.kim === "musa") delete durum.kusatmalar[bolge];
+  tutsaklariSal(durum, veri, "musa");
+  m.durum = "surgun";
+  m.konum = null;
+  sarayaYerles(durum, "musa", saray);
+  konumlariDuzelt(durum, veri);
+}
+
+/** Timur çekilince (ya da ölünce) elindeki rehine şehzade serbest kalır: artık konuk olduğu sarayın misafiridir. */
+function emanetiBitir(durum, veri) {
+  for (const p of veri.sehzadeSirasi) {
+    const s = durum.sehzadeler[p];
+    if (!s.emanet) continue;
+    s.emanet = false;
+    if (!s.hayatta) continue;
+    const kisi = veri.kisi[p];
+    gunlugeYaz(durum, {
+      tip: "emanet",
+      kim: p,
+      hedef: s.saray,
+      etiket: olayEtiketi(durum, veri, "timur_ayrilir"),
+      kaynak: kisi?.kaynak ?? veri.olay.timur_ayrilir.kaynak,
+      celiski: Boolean(kisi?.celiski),
+      metin: `Timur çekilirken ${veri.sehzade[p].ad} elinden kurtuldu; artık ${s.saray ? veri.aktor[s.saray].ad + " yanında konuk" : "başına buyruk"}.`,
+    });
   }
 }
 
@@ -93,7 +131,7 @@ const OLAY_ISLEYICI = {
     const s = durum.sehzadeler.suleyman;
     const rumelide = s.hayatta && s.durum === "hukumdar" && bolgeleri(durum, "suleyman").some((b) => veri.bolge[b].yaka === "rumeli");
     if (!rumelide) return false;
-    if (durum.oyuncu === "suleyman") return Boolean(durum.bayraklar.geliboluImzalandi); // oyuncu kararını kartla verir
+    if (durum.oyuncu === "suleyman") return null; // oyuncu kararını kartla verir; sonuç geliboluImzalandi bayrağından okunur
     s.akce += 10;
     mesruiyetEkle(durum, "suleyman", "gazi", -12, "Gelibolu Antlaşması");
     mesruiyetEkle(durum, "suleyman", "hanedan", -2, "Gelibolu Antlaşması");
@@ -124,11 +162,32 @@ const OLAY_ISLEYICI = {
   timur_ayrilir(durum, veri) {
     durum.bayraklar.timurAnadoluda = false;
     dunyaKaydi(durum, veri, "timur_ayrilir", "Timur'un ordusu doğuya döndü. Geride yeniden kurulmuş beylikler kaldı; yollar ve boğazlar açıldı.");
+    emanetiBitir(durum, veri);
+    return true;
+  },
+  mircea_silistre(durum, veri) {
+    const b = durum.bolgeler.silistre;
+    const q = b.sahip && durum.sehzadeler[b.sahip] ? b.sahip : null;
+    if (!q || !durum.aktorler.eflak.hayatta) return false;
+    if (q === durum.oyuncu) {
+      // Oyuncu kararını kartla verir: kart henüz görülmediyse bu mevsime planlanır.
+      const kart = "c_dis_eflak_dobruca";
+      if (veri.kart[kart] && !durum.gorulenKartlar.includes(kart)) durum.planliKartlar.push({ id: kart, tur: durum.tur });
+      return null;
+    }
+    if (durum.kusatmalar.silistre || durum.sehzadeler[q].konum === "silistre" || ittifakli(durum, q, "eflak")) return false;
+    b.sahip = "eflak";
+    b.sonEl = durum.tur;
+    durum.bayraklar.silistreEflakta = true;
+    mesruiyetEkle(durum, q, "gazi", -4, "Silistre Eflak'a geçti");
+    dunyaKaydi(durum, veri, "mircea_silistre", `Eflak voyvodası Mircea, taht kavgasından yararlanıp Silistre'yi ve Dobruca'yı yeniden aldı. ${veri.sehzade[q].ad} seyretmekle yetindi.`, { kim: q, hedef: "eflak" });
+    konumlariDuzelt(durum, veri);
     return true;
   },
   timur_olumu(durum, veri) {
     durum.bayraklar.timurHayatta = false;
     durum.bayraklar.timurAnadoluda = false;
+    emanetiBitir(durum, veri);
     for (const p of yasayanlar(durum)) {
       const s = durum.sehzadeler[p];
       if (p !== durum.oyuncu && s.tabi) {
@@ -168,13 +227,31 @@ const OLAY_ISLEYICI = {
     kirsehirKur(durum, veri, etiket);
     return true;
   },
+  musa_rumeliye_gecer(durum, veri) {
+    // Oyuncu Musa yolunu kendi çizer (kart ve sığınma kararı); alternatif modda rakip Musa da kararını kendi verir.
+    // İki hâlde de sonuç oyundan okunur: Musa Eflak'a çıktığı an sarayaYerles bunu olay kaydına işler.
+    const m = durum.sehzadeler.musa;
+    if (durum.oyuncu === "musa" || durum.mod !== "tarihi") return null;
+    // Tarihî modda rakip Musa: Kırşehir'den sonra İsfendiyar'ın yanından Karadeniz'i aşıp Eflak'a çıkar.
+    if (!durum.bayraklar.kirsehir || !m.hayatta || m.durum !== "surgun" || !durum.aktorler.eflak.hayatta) return false;
+    // Oyuncunun önünde Musa'nın Anadolu'daki konukluğuna bağlı bir kart sıradaysa geçiş o kartı bekler.
+    const bagli = (id) => Boolean(veri.kart[id]?.kosul?.rakip?.musa?.saray);
+    if (durum.planliKartlar.some((x) => bagli(x.id)) && durum.tur - veri.olay.musa_rumeliye_gecer.tur < ERTELEME_SINIRI) return "ertele";
+    const etiket = olayEtiketi(durum, veri, "musa_rumeliye_gecer");
+    sarayaYerles(durum, "musa", "eflak");
+    dunyaKaydi(durum, veri, "musa_rumeliye_gecer", "Musa Çelebi Sinop'tan Karadeniz'i aşıp Eflak'a çıktı; voyvoda Mircea onu karşıladı. Rumeli'nin kapısı önünde.", { etiket, kim: "musa", hedef: "eflak" });
+    return true;
+  },
 };
 
-function dunyaOlaylari(durum, veri) {
+/** O mevsime düşen dünya olaylarını işler. `an`: "bas" (mevsim başı) ya da "son" (mevsim sonu). */
+function dunyaOlaylari(durum, veri, an) {
   for (const id of DUNYA_OLAYLARI) {
+    if (MEVSIM_SONU_OLAYLARI.has(id) !== (an === "son")) continue;
     if (durum.dunya[id] !== durum.tur || durum.olaySonucu[id]) continue;
     const oldu = OLAY_ISLEYICI[id](durum, veri);
-    durum.olaySonucu[id] = { tur: durum.tur, oldu };
+    if (oldu === "ertele") durum.dunya[id] = durum.tur + 1;
+    else durum.olaySonucu[id] = { tur: durum.tur, oldu };
   }
 }
 
@@ -197,7 +274,7 @@ function timurCapulu(durum, veri) {
     b.huzursuzluk = sinirla(b.huzursuzluk + 1, 0, 10);
     mesruiyetEkle(durum, p, "halk", -2, "Timur'un çapulu");
   }
-  gunlugeYaz(durum, { tip: "capul", kim: p, veri: { bolge: id }, metin: `Timur'un çapulcuları ${veri.bolge[id].ad} ilini yağmaladı.` });
+  gunlugeYaz(durum, { tip: "capul", kim: p, veri: { bolge: id }, metin: `Timur'un çapulcuları ${veri.bolge[id].kisa} ilini yağmaladı.` });
 }
 
 /** Yürürlükteki siyasetlerin mevsimlik etkileri (yalnız toprak tutan hükümdar için işler). */
@@ -323,7 +400,7 @@ function orhanDene(durum, veri) {
     etiket: hedef === "musa" && Math.abs(durum.tur - olay.tur) <= 2 ? "tarihte_olan" : "alternatif",
     kaynak: olay.kaynak,
     veri: { iddiaci: "orhan", bolge: il },
-    metin: `İmparator Manuel, Süleyman'ın oğlu Orhan'ı ${inHali(veri.sehzade[hedef].ad)} üzerine saldı; Orhan ${veri.bolge[il].ad} yöresinde bayrak açtı.`,
+    metin: `İmparator Manuel, Süleyman'ın oğlu Orhan'ı ${inHali(veri.sehzade[hedef].ad)} üzerine saldı; Orhan ${veri.bolge[il].kisa} yöresinde bayrak açtı.`,
   });
 }
 
@@ -353,7 +430,7 @@ function mustafaDene(durum, veri) {
     kaynak: veri.kisi.mustafa?.kaynak ?? [],
     celiski: Boolean(veri.kisi.mustafa?.celiski),
     veri: { iddiaci: "mustafa", bolge: il },
-    metin: `Ankara'da kaybolan Mustafa Çelebi olduğunu söyleyen biri ${veri.bolge[il].ad} yöresinde bayrak açtı. O ayakta kaldıkça taht davası kapanmaz.`,
+    metin: `Ankara'da kaybolan Mustafa Çelebi olduğunu söyleyen biri ${veri.bolge[il].kisa} yöresinde bayrak açtı. O ayakta kaldıkça taht davası kapanmaz.`,
   });
 }
 
@@ -423,8 +500,7 @@ function surgunler(durum, veri) {
     }
     if (!yeni || durum.aktorler[yeni].sadakat[p] <= sad) continue;
     const eski = s.saray;
-    s.saray = yeni;
-    s.sonSiginma = durum.tur;
+    sarayaYerles(durum, p, yeni);
     s.asker = Math.max(2, Math.round(s.asker * 0.8));
     gunlugeYaz(durum, { tip: "siginma", kim: p, hedef: yeni, veri: { kovuldu: true, eski }, metin: `${veri.aktor[eski].ad} misafirine kapıyı gösterdi; ${veri.sehzade[p].ad} ${veri.aktor[yeni].ad} yanına sığındı.` });
   }
@@ -536,17 +612,25 @@ export function yzOyna(durum, veri, p, ayar = {}) {
   }
 }
 
-/** Yeni mevsim: eylem kayıtları sıfırlanır, oyuncuya kart çekilir. */
+/**
+ * Yeni mevsim: eylem kayıtları sıfırlanır, o mevsimin dünya olayları haber olarak gelir, oyuncuya kart çekilir.
+ * Dünya olayı mevsimin BAŞINDA işlenir: haber o mevsim duyulur, o mevsimin kartları onu bilir.
+ */
 export function turBasi(durum, veri) {
   for (const p of veri.sehzadeSirasi) durum.turKaydi[p] = {};
+  if (durum.sonuc) return;
+  dunyaOlaylari(durum, veri, "bas");
+  konumlariDuzelt(durum, veri);
+  if (sonucKontrol(durum, veri)) return;
   bekleyenleriAyikla(durum, veri);
-  if (!durum.sonuc) kartCek(durum, veri);
+  kartCek(durum, veri);
 }
 
 /**
  * Mevsim sonu: rakipler oynar, dünya döner. Sıra sabittir ve hepsi düz koddur:
- * rakip hamleleri, dünya olayları, kuşatmalar, tertipler, ekonomi, siyasetler, iller, iddiacılar,
- * meşruiyet akışı, sadakat hesabı, sürgünler, ahitler, hedefler, yıl sonu kaydı, takvim, sonuç.
+ * rakip hamleleri, Timur çapulu, kuşatmalar, tertipler, ekonomi, siyasetler, iller, iddiacılar,
+ * meşruiyet akışı, sadakat hesabı, sürgünler, ahitler, hedefler, mevsim sonu olayları, yıl sonu kaydı,
+ * takvim, sonuç; ardından yeni mevsimin başı (turBasi).
  */
 export function turSonu(durum, veri, ayar = {}) {
   if (durum.sonuc) return;
@@ -558,7 +642,6 @@ export function turSonu(durum, veri, ayar = {}) {
     if (!oyuncu.hayatta) break;
   }
   if (sonucKontrol(durum, veri)) return;
-  dunyaOlaylari(durum, veri);
   timurCapulu(durum, veri);
   kusatmalariIsle(durum, veri);
   tertipleriIlerlet(durum, veri);
@@ -574,6 +657,7 @@ export function turSonu(durum, veri, ayar = {}) {
   surgunler(durum, veri);
   ahitleriIsle(durum, veri);
   hedefleriDenetle(durum, veri);
+  dunyaOlaylari(durum, veri, "son");
   yilSonuKaydi(durum, veri);
   durum.tur += 1;
   if (sonucKontrol(durum, veri)) return;

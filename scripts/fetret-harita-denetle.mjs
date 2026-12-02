@@ -339,9 +339,34 @@ function denetimAyrinti(harita, oyun) {
     if (!ulkeGeo[guc]) { hata(`(d) saray gücü çizilmemiş: ${guc}`); continue; }
     if (ulkeler[guc].tur !== 'saray') hata(`(d) ${guc} türü 'saray' olmalı`);
     const gercek = ulkeIl[guc] || new Set();
-    const ist = new Set(s.komsu || []);
+    // Sarayın denizden ulaştığı iller (denizle) ortak kenar değil, bir deniz yolu ister.
+    const deniz = new Set(s.denizle || []);
+    for (const il of deniz) if (!(s.komsu || []).includes(il)) hata(`(d) ${guc}: denizle listesindeki ${il} komsu listesinde yok`);
+    const ist = new Set((s.komsu || []).filter((il) => !deniz.has(il)));
     for (const il of ist) if (!gercek.has(il)) hata(`(d) ${guc}: ${il} ile ortak kenar yok ama olmalı`);
     for (const il of gercek) if (!ist.has(il)) hata(`(d) ${guc}: ${il} ile beklenmeyen ortak kenar`);
+    for (const il of deniz) {
+      const k = ciftAnahtar(guc, il);
+      const yol = (harita.denizYollari || []).find((x) => Array.isArray(x.uclar) && x.uclar.length === 2 && ciftAnahtar(...x.uclar) === k);
+      if (!yol) { hata(`(d) ${guc}: ${il} için deniz yolu çizilmemiş`); continue; }
+      const cizgi = yol.cizgi || [];
+      if (cizgi.length < 2 || !geo[il]) { hata(`(d) deniz yolu ${yol.ad}: çizgi ya da il geometrisi eksik`); continue; }
+      const uz = (p, H) => (konum(p, H) === 'ic' ? 0 : sinirUzaklik(p, H));
+      const [bas, son] = [cizgi[0], cizgi[cizgi.length - 1]];
+      const d1 = Math.max(uz(bas, ulkeGeo[guc]), uz(son, geo[il]));
+      const d2 = Math.max(uz(bas, geo[il]), uz(son, ulkeGeo[guc]));
+      if (Math.min(d1, d2) > 12) hata(`(d) deniz yolu ${yol.ad}: uçlar kıyıya ${Math.min(d1, d2).toFixed(1)} birim uzak (en çok 12)`);
+      // Ara noktalar denizde olmalı: hiçbir il, ülke ya da adanın içine girmemeli.
+      for (const p of cizgi.slice(1, -1)) {
+        for (const t of tumu) if (konum(p, t.h) === 'ic') hata(`(d) deniz yolu ${yol.ad}: (${p}) noktası karada (${t.ad})`);
+      }
+    }
+  }
+  for (const yol of harita.denizYollari || []) {
+    const [a, b] = yol.uclar || [];
+    const saray = oyun.saraylar?.[a] ? a : oyun.saraylar?.[b] ? b : null;
+    const il = saray === a ? b : a;
+    if (!saray || !(oyun.saraylar[saray].denizle || []).includes(il)) hata(`(d) deniz yolu ${yol.ad}: oyun verisinde karşılığı yok`);
   }
 
   // (e) etiket ve şehir noktaları
@@ -414,11 +439,18 @@ export function onizlemeSvg(harita, oyun) {
   }
   const satirla = (ad) => (ad.length > 12 && ad.includes(' ve ') ? [ad.split(' ve ')[0], 've ' + ad.split(' ve ').slice(1).join(' ve ')] : [ad]);
   for (const u of Object.values(harita.ulkeler || {})) {
-    const satirlar = satirla(u.ad);
-    satirlar.forEach((s, i) => {
-      const yy = u.etiket[1] + 3 + (i - (satirlar.length - 1) / 2) * 10.5;
-      out.push(`<text x="${u.etiket[0]}" y="${yy}" font-size="${u.tur === 'saray' ? 10 : 9}" fill="${u.tur === 'saray' ? '#4d473d' : '#7d786e'}" text-anchor="middle" font-weight="${u.tur === 'saray' ? 'bold' : 'normal'}">${kacis(s)}</text>`);
-    });
+    // Parçalı ülkede (Saruhan ve Menteşe) her parça kendi adıyla yazılır.
+    const yazilar = u.etiketler ? u.etiketler.map((e) => [e.ad, e.nokta]) : [[u.ad, u.etiket]];
+    for (const [ad, nokta] of yazilar) {
+      const satirlar = satirla(ad);
+      satirlar.forEach((s, i) => {
+        const yy = nokta[1] + 3 + (i - (satirlar.length - 1) / 2) * 10.5;
+        out.push(`<text x="${nokta[0]}" y="${yy}" font-size="${u.tur === 'saray' ? 10 : 9}" fill="${u.tur === 'saray' ? '#4d473d' : '#7d786e'}" text-anchor="middle" font-weight="${u.tur === 'saray' ? 'bold' : 'normal'}">${kacis(s)}</text>`);
+      });
+    }
+  }
+  for (const d of harita.denizYollari || []) {
+    out.push(`<path d="${d.cizgi.map((p, i) => `${i ? 'L' : 'M'} ${p[0]},${p[1]}`).join(' ')}" fill="none" stroke="#3d6f8f" stroke-width="1.1" stroke-dasharray="4 3" stroke-linejoin="round"/>`);
   }
   for (const a of harita.adalar || []) {
     const n = yolAyristir(a.yol).halkalar[0];

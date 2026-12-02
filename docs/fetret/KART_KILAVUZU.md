@@ -4,6 +4,8 @@ FETRET, Fetret Devri'ni (1402-1413) anlatan sıra tabanlı bir strateji ve saray
 
 Bu kılavuz kart yazan herkes için bağlayıcıdır. Kartlar veri dosyasıdır; kod yazılmaz.
 
+Havuz tek dosyadır: `public/games/fetret/veri/kartlar.json` (246 kart). Yeni kart yazan kişi kendi parça dosyasında çalışır (bkz. Bölüm 3); parça, şema denetiminden ve bağımsız bir tarih denetiminden geçtikten sonra havuza katılır ve parça dosyası silinir.
+
 ## 1. Değişmez kurallar
 
 1. **Tarih uydurma.** Tarihî bir iddia (kişi, tarih, yer, olay, kim kime ne yaptı) ancak şu iki yerden birine dayanabilir:
@@ -104,6 +106,8 @@ Kendi dosyana yaz (sana söylenen ad, örn. `public/games/fetret/veri/kartlar/a.
 - `tema`: `savas`, `saray`, `diplomasi`, `din`, `ekonomi`, `halk`, `kisi`, `tarih` değerlerinden biri (arayüzde simge için).
 - `zorunlu: true`: koşulu sağlandığı ilk turda mutlaka gelir. Yalnız takvime bağlı gerçek dönüm noktaları için; dar bir `tur` aralığı ver.
 - `tekrar: true`: aynı oyunda yeniden gelebilir (en erken 10 tur sonra). Yalnız genel yönetim kartları için.
+- Bir mevsimde oyuncunun önüne en çok iki kart gelir: önce zincirin vakti gelen halkası, sonra zorunlu kartlar; yer kalırsa çekiliş (zorunlu kart gelmediyse %80, geldiyse %35 olasılıkla).
+- Zincir halkası (`kart` etkisiyle sıraya konan kart) oyuncunun seçiminin sonucudur: o seçim yinelenirse halka da yeniden gelir, `tekrar` alanına bakılmaz. Yinelenebilen bir kartın halkasını buna göre yaz (koşulunda zincirin bayrağı olsun, seçenekleri o bayrağı kapatsın).
 - `agirlik`: çekilme ağırlığı (varsayılan 1; sıradan genel kartlar için 0.4-0.7).
 - 2-4 seçenek. En az bir seçenek koşulsuz olmalı (oyuncu kilitlenmesin). Seçenek `metin` 5-220 karakter.
 - `zar`: isteğe bağlı kumar. `olasilik` ihtimalle `etki` + `metin`, aksi hâlde `yoksa` + `yoksaMetin` uygulanır. Seçeneğin kendi `etki`si her durumda uygulanır.
@@ -130,7 +134,9 @@ Kart ve seçenek koşullarında yalnız şu anahtarlar kullanılabilir (hepsi "v
 | `aktorHayatta` / `aktorOlu` | bu aktörler hayatta / ölü | `["candarli_ali"]` |
 | `aktorBende` | bu aktörlerin hepsi oyuncunun safında | `["evrenos"]` |
 | `aktorSayisi` | listeden en az şu kadarı oyuncunun safında | `{ "icinden": ["evrenos","pasa_yigit"], "enAz": 1 }` |
-| `aktorKimde` | aktör kimin safında | `{ "evrenos": "suleyman" }`, değer `"@rakip"`, `"@kimse"`, `"@oyuncu"` da olabilir |
+| `aktorKimde` | aktör kimin safında | `{ "evrenos": "suleyman" }`, değer `"@rakip"` (bir rakibin safında), `"@kimse"` (tarafsız), `"@oyuncu"`, `"@bendeDegil"` (tarafsız ya da rakipte) de olabilir |
+| `ilSahibi` | bir il kimde | `{ "bursa": "mehmed" }`; değer `"@oyuncu"`, `"@oyuncuDegil"`, `"@rakip"` (herhangi bir rakip kardeş), `"@sahipsiz"`, `"@disguc"` ya da bir dış güç kimliği olabilir |
+| `rakip` | bir kardeşin durumu (o kardeş hayatta olmalı) | `{ "musa": { "durum": "hukumdar", "yaka": "rumeli" } }`; alanlar: `durum`, `yaka` (o yakada ili var), `saray` (şu saraylardan birinde sürgün), `sahip` (illerin hepsi onda), `sahipHerhangi`, `konum` (ordusu orada), `ilan`, `il` (`{enAz, enCok}` il sayısı), `tutan` (`"@oyuncu"` ya da bir şehzade: onun tutsağı). Anahtar `"@herhangi"` olursa rakiplerden biri uysun yeter |
 | `saray` | oyuncu bu saraylardan birinde sürgün | `["eflak"]` |
 | `bayrak` | bayrak durumu | `{ "geliboluImzalandi": true }` |
 | `enAz` / `enCok` | akçe ve asker sınırı | `{ "akce": 10 }` |
@@ -149,7 +155,15 @@ Kart ve seçenek koşullarında yalnız şu anahtarlar kullanılabilir (hepsi "v
 | `ahit` | bir kardeşle ahit | `{ "kardes": "musa", "var": true }` ya da `"@herhangi"` |
 | `mevsim` | mevsim | `["Kış"]` |
 
-Hazır bayraklar (motor koyar): `timurAnadoluda` (Timur İlkbahar 1403'e dek Anadolu'da), `timurHayatta` (Kış 1405'e dek), `bayezidOldu`, `geliboluImzalandi` (Süleyman 1403 antlaşmasını imzaladıysa), `kirsehir` (Mehmed-Musa ittifakı kurulduysa), `orhanCikti`, `mustafaCikti`. Kendi zincirlerin için yeni bayrak koyabilirsin; adını önekinle başlat (`a_mektupGitti`).
+**Anlatı ile koşul tutmalı.** Kart metni oyundaki bir durumu varsayıyorsa (bir kardeş Rumeli'de, bir il rakipte, biri sürgünde, bir bey karşı safta) bunu koşula yaz: `rakip`, `ilSahibi`, `aktorKimde` bunun içindir. Oyun tarihten sapmışsa kart o oyunda hiç gelmemelidir; gelip oyundaki durumla çelişen bir hikâye anlatmamalıdır.
+
+Koşulda `bayrak: { "x": false }` hiç konmamış bayrakla da eşleşir. `gemi: false` "boğazı geçecek gemisi yok" demektir.
+
+Hazır bayraklar (motor koyar): `timurAnadoluda` (Timur İlkbahar 1403'e dek Anadolu'da), `timurHayatta` (Kış 1405'e dek), `bayezidOldu`, `geliboluImzalandi` (Süleyman 1403 antlaşmasını imzaladıysa), `silistreEflakta` (Mircea Silistre'yi geri aldıysa), `kirsehir` (Mehmed-Musa ittifakı kurulduysa), `musaGecti` (Musa Eflak'a çıktıysa), `orhanCikti`, `mustafaCikti`. Kendi zincirlerin için yeni bayrak koyabilirsin; adını önekinle başlat (`a_mektupGitti`).
+
+**Dünya olayları ve kart zamanı.** Takvime bağlı dünya olayları mevsimin başında, kartlardan önce işlenir: Bayezid'in ölümü tur 3'te (İlkbahar 1403) haber olarak gelir, o mevsimin kartı `bayezidOldu: true` koşulunu görür. Tek istisna Musa'nın Karadeniz'i aşmasıdır; o mevsimin sonunda olur, sonucu ertesi mevsim görülür. Tarihî modda sıra şöyledir: Gelibolu Antlaşması tur 2, Bayezid'in ölümü ve Timur'un çekilişi tur 3, Mircea'nın Silistre'yi alması tur 8, Timur'un ölümü tur 10, Çandarlı Ali'nin ölümü tur 18, Kırşehir tur 27, Musa'nın geçişi tur 28'in sonu. Alternatif modda bunlar birkaç mevsim kayabilir ya da hiç olmayabilir; kart bayrağa baksın, tura güvenmesin.
+
+**Musa'nın ilk yılları.** Musa oyuna Timur'un elinde rehine (emanet) olarak başlar: Timur çekilene dek saray değiştiremez, sefere çıkamaz, ahit yapamaz. Oyuncu Musa'ya tur 1-2'de gelecek kart bunu varsaymalı; onu yola çıkaran ya da anlaşma yaptıran kartın koşulunda `bayrak: { "timurAnadoluda": false }` olmalı. Tarihî modda rakip Musa Kırşehir'e dek Anadolu'da bir sarayda konuktur; Kırşehir'den sonra İsfendiyar'ın yanına (Candar) gider, oradan Eflak'a çıkar.
 
 ## 5. Etki dili (`etki`)
 
@@ -160,13 +174,18 @@ Hazır bayraklar (motor koyar): `timurAnadoluda` (Timur İlkbahar 1403'e dek Ana
 | `mesruiyet` | `{ "hanedan": n, "ulema": n, "gazi": n, "halk": n }` | ±2 … ±8 (en çok ±12) |
 | `sadakat` | aktörün oyuncuya kısa süreli teveccühü (her mevsim %15 erir) | ±4 … ±12 (en çok ±20) |
 | `hafiza` | aktörün oyuncuya uzun süreli hatırı ya da kini (her mevsim %4 erir) | ±5 … ±20 (en çok ±40) |
-| `kin` | o kardeşin oyuncuya kini: `{ "isa": 10 }` (eksi değer yumuşatır) | ±5 … ±20 |
+| `kin` | o kardeşin oyuncuya kini: `{ "isa": 10 }` (eksi değer yumuşatır); anahtar `"@tutsak"` (oyuncunun elindeki tutsak kardeş), `"@tutan"` (oyuncuyu tutsak eden kardeş), `"@enGuclu"` olabilir | ±5 … ±20 |
 | `bayrak` | `{ "a_bayrakAdi": true }` | |
 | `bolge` | il sahibini değiştir: `{ "selanik": "bizans" }`; değer şehzade, dış güç, `null` (sahipsiz) ya da `"@oyuncu"` | çok seyrek kullan |
 | `ittifak` / `ittifakBoz` | dış güçle ahit kur / boz: `["eflak"]` | |
-| `huzursuzluk` | ilde huzursuzluk (0-10 ölçeği): `{ "bursa": 2 }`; anahtar `"@konum"`, `"@hepsi"`, `"@rastgele"` olabilir | ±1 … ±3 |
+| `huzursuzluk` | ilde huzursuzluk (0-10 ölçeği): `{ "bursa": 2 }`; anahtar `"@konum"` (ordunun bulunduğu il; kuşatma yürütüyorsa kuşatılan düşman kalesi), `"@hepsi"`, `"@rastgele"` (oyuncunun illerinden), `"@kusatilan"` (oyuncunun kuşatma altındaki ili), `"@kusatma"` (oyuncunun kuşattığı kale), `"@taht"` (oyuncunun taht şehri) olabilir | ±1 … ±3 |
 | `yikim` | ilde savaş yıkımı (0-5 ölçeği), aynı anahtarlar | ±1 … ±2 |
-| `kale` | sur düzeyi: `{ "@konum": 1 }` | ±1 |
+| `kale` | sur düzeyi: `{ "@konum": 1 }`; `"@kusatilan"`, `"@kusatma"`, `"@taht"` da olabilir | ±1 |
+| `saray` | sürgündeki oyuncu şu saraya geçer: `"bizans"` (hükümdar, tutsak ya da rehineyse etkisiz) | yalnız sürgün kartlarında |
+| `kacis` | `true`: tutsak oyuncu zindandan kaçar, bir saraya sığınır | yalnız tutsaklık kartlarında, çoğunlukla `zar` içinde |
+| `tutsakSal` | `true`: oyuncunun elindeki tutsak kardeş(ler) serbest kalır. Meşruiyet etkisini ve (varsa) kini ayrıca yaz; `kin: { "@tutsak": n }` aynı seçenekte tutsak salınmadan önce işler | seyrek |
+| `makam` | makama atama: `{ "kazasker": "seyh_bedreddin" }`; aktör oyuncunun safına geçer ve makama oturur, eski sahibi düşer. Değer `null` ise makam boşalır. Aktör makama uygun olmalı (vezir: vezir; kazasker: ulema ya da vezir, ilim en az 6; beylerbeyi: bey, uç beyi ya da vezir, savaş en az 5; subaşı: bey ya da vezir) | metin "şunu şu makama getirdin" diyorsa mutlaka kullan |
+| `ahit` | kardeşle ahit kur: `{ "mehmed": "saldirmazlik" }` ya da `"ittifak"` (iki yıl sürer; ikisi de hayatta ve serbestse) | metin bir anlaşma anlatıyorsa |
 | `bezginlik` | savaş bezginliği (0-20) | ±1 … ±3 |
 | `tedbir` | oyuncunun suikasta karşı tedbiri | +1 |
 | `tertip` | oyuncunun yürüyen tertiplerine ilerleme | +10 … +30 |
@@ -175,7 +194,9 @@ Hazır bayraklar (motor koyar): `timurAnadoluda` (Timur İlkbahar 1403'e dek Ana
 | `kart` | zincir: `{ "id": "a_devami", "tur": 3 }` → 3 tur sonra o kart gelir (koşulları sağlanıyorsa) | tur 1-12 |
 | `rakip` | bir rakibe etki: `{ "mehmed": { "asker": 5 } }` ya da `"@enGuclu"`; içinde yalnız `akce`, `asker`, `mesruiyet` | |
 
-`sadakat` ve `hafiza` anahtarlarında `"@bey"` (oyuncunun en güçlü beyi), `"@vezir"`, `"@ulema"` jokerleri kullanılabilir.
+`sadakat` ve `hafiza` anahtarlarında `"@bey"` (oyuncunun en güçlü beyi), `"@vezir"`, `"@ulema"`, `"@saray"` (sürgündeki oyuncunun ev sahibi) jokerleri kullanılabilir. Karşılığı olmayan joker sessizce atlanır.
+
+Şehzadeyi öldüren ya da esir düşüren kart etkisi bilerek yoktur: ölüm kararı motorda (muharebe, kuşatma, tertip, esir kararı) verilir. Kart yalnız zemini hazırlar (`kin`, `tertip`, `rakip`, `hafiza`).
 
 Zincir kartı (yalnız `kart` etkisiyle gelen kart) normal çekilişe girmesin istiyorsan koşuluna kendi bayrağını koy: önceki seçenek `bayrak` ile açar.
 
@@ -212,10 +233,12 @@ Kartta adı geçen ama aktör olmayan tarihî kişiler (Manuel, Stefan Lazarevi�
 
 ## 8. Denetim
 
-Dosyanı yazdıktan sonra şu komut **hatasız** bitmeli:
+Parça dosyanı yazdıktan sonra şu komut **hatasız** bitmeli:
 
 ```
 node scripts/fetret-kart-denetle.mjs public/games/fetret/veri/kartlar/<dosyan>.json
 ```
+
+Havuzun tamamı argümansız denetlenir (`node scripts/fetret-kart-denetle.mjs`); aynı denetim `scripts/fetret-tarih-verisi.test.mjs` içinde her test koşusunda çalışır.
 
 Uyarılar (tema yok, aynı başlık, tarihte yapılan seçim işaretlenmemiş) da giderilmelidir; son uyarı yalnız tarihte kimsenin belgeli bir seçimi yoksa kalabilir.

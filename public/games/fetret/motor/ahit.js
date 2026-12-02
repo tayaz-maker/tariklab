@@ -10,6 +10,7 @@ export const AHIT_ADI = { saldirmazlik: "Saldırmazlık ahdi", ittifak: "İttifa
  */
 export function ahitDegerlendir(durum, veri, hedef, teklifEden, tur) {
   const h = durum.sehzadeler[hedef];
+  if (h.emanet || durum.sehzadeler[teklifEden].emanet) return { kabul: false, neden: "emanet" };
   const kin = h.kin[teklifEden] ?? 0;
   if (kin >= 30) return { kabul: false, neden: "kin" };
   if (durum.sehzadeler[teklifEden].ahitBozdu) return { kabul: false, neden: "soz" };

@@ -1,10 +1,12 @@
 import { sinirla, zarTam } from "./rng.js";
 import { MEVSIMLER } from "./takvim.js";
 import {
-  ahitBul, bolgeleri, doluMakamSayisi, gucPayi, icerde, ittifakli, kinEkle, kusatmasi, makamSahibi, mesruiyetEkle, serbestler, taraftarlar, yasayanlar,
+  ahitBul, bolgeleri, doluMakamSayisi, gucPayi, icerde, ittifakli, kinEkle, kusatmasi, makamSahibi, mesruiyetEkle, serbestler, taraftarlar, yasayanlar, sarayaYerles,
 } from "./durum.js";
 import { gemiDostu, hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat.js";
-import { konumlariDuzelt } from "./savas.js";
+import { konumlariDuzelt, tahtSehri } from "./savas.js";
+import { zindandanCik, zindandanKac } from "./kardes.js";
+import { ahitKur } from "./ahit.js";
 
 /**
  * Ortak koşul değerlendirici. Olay kartları, kart seçenekleri ve hedefler aynı dili kullanır.
@@ -44,7 +46,26 @@ export function kosulSaglar(durum, veri, p, kosul) {
   for (const [a, kim] of Object.entries(kosul.aktorKimde ?? {})) {
     const k = durum.aktorler[a];
     if (!k.hayatta) return false;
-    if (kim === "@oyuncu" ? k.taraf !== p : kim === "@kimse" ? k.taraf !== null : kim === "@rakip" ? !k.taraf || k.taraf === p : k.taraf !== kim) return false;
+    if (kim === "@bendeDegil") {
+      if (k.taraf === p) return false;
+    } else if (kim === "@oyuncu" ? k.taraf !== p : kim === "@kimse" ? k.taraf !== null : kim === "@rakip" ? !k.taraf || k.taraf === p : k.taraf !== kim) return false;
+  }
+  for (const [b, kim] of Object.entries(kosul.ilSahibi ?? {})) {
+    const sahip = durum.bolgeler[b].sahip;
+    const kardes = sahip && durum.sehzadeler[sahip] ? sahip : null;
+    let uyar;
+    if (kim === "@oyuncu") uyar = sahip === p;
+    else if (kim === "@oyuncuDegil") uyar = sahip !== p;
+    else if (kim === "@rakip") uyar = Boolean(kardes) && kardes !== p;
+    else if (kim === "@sahipsiz") uyar = !sahip;
+    else if (kim === "@disguc") uyar = Boolean(sahip) && !kardes;
+    else uyar = sahip === kim;
+    if (!uyar) return false;
+  }
+  for (const [kim, alt] of Object.entries(kosul.rakip ?? {})) {
+    if (kim === "@herhangi") {
+      if (!yasayanlar(durum).some((q) => q !== p && rakipUyar(durum, veri, p, q, alt))) return false;
+    } else if (kim === p || !durum.sehzadeler[kim].hayatta || !rakipUyar(durum, veri, p, kim, alt)) return false;
   }
   if (kosul.saray && !(s.durum === "surgun" && kosul.saray.includes(s.saray))) return false;
   for (const [ad, deger] of Object.entries(kosul.bayrak ?? {})) if (Boolean(durum.bayraklar[ad]) !== Boolean(deger)) return false;
@@ -90,6 +111,22 @@ export function kosulSaglar(durum, veri, p, kosul) {
   return true;
 }
 
+/** `rakip` koşulu: bir kardeşin görünen durumu (yeri, toprakları, tutsaklığı) istenen kalıba uyuyor mu? */
+function rakipUyar(durum, veri, p, q, alt) {
+  const r = durum.sehzadeler[q];
+  const iller = bolgeleri(durum, q);
+  if (alt.durum && alt.durum !== r.durum) return false;
+  if (alt.yaka && !iller.some((b) => veri.bolge[b].yaka === alt.yaka)) return false;
+  if (alt.saray && !(r.durum === "surgun" && alt.saray.includes(r.saray))) return false;
+  if (alt.sahip && !alt.sahip.every((b) => iller.includes(b))) return false;
+  if (alt.sahipHerhangi && !alt.sahipHerhangi.some((b) => iller.includes(b))) return false;
+  if (alt.konum && !alt.konum.includes(r.konum)) return false;
+  if (alt.ilan !== undefined && alt.ilan !== r.ilan) return false;
+  if (alt.il && ((alt.il.enAz !== undefined && iller.length < alt.il.enAz) || (alt.il.enCok !== undefined && iller.length > alt.il.enCok))) return false;
+  if (alt.tutan !== undefined && !(r.durum === "tutsak" && r.tutan === (alt.tutan === "@oyuncu" ? p : alt.tutan))) return false;
+  return true;
+}
+
 function enIyiAktor(durum, veri, p, turler) {
   let en = null;
   for (const id of taraftarlar(durum, p)) {
@@ -105,14 +142,43 @@ function aktorCoz(durum, veri, p, id) {
   if (id === "@bey") return enIyiAktor(durum, veri, p, ["bey", "ucbeyi"]);
   if (id === "@vezir") return enIyiAktor(durum, veri, p, ["vezir"]);
   if (id === "@ulema") return enIyiAktor(durum, veri, p, ["ulema"]);
+  if (id === "@saray") {
+    const s = durum.sehzadeler[p];
+    return s.durum === "surgun" && durum.aktorler[s.saray]?.hayatta ? s.saray : null;
+  }
   return id;
 }
 
+/** İl jokerlerini somut illere çevirir; karşılığı yoksa boş liste döner (etki sessizce atlanır). */
 function bolgeCoz(durum, veri, p, anahtar) {
   const benim = bolgeleri(durum, p);
   if (anahtar === "@konum") return durum.sehzadeler[p].konum && durum.bolgeler[durum.sehzadeler[p].konum] ? [durum.sehzadeler[p].konum] : [];
   if (anahtar === "@hepsi") return benim;
   if (anahtar === "@rastgele") return benim.length ? [benim[zarTam(durum, 0, benim.length - 1)]] : [];
+  if (anahtar === "@kusatilan") {
+    const ice = icerde(durum, p);
+    return ice ? [ice] : benim.filter((b) => durum.kusatmalar[b]).slice(0, 1);
+  }
+  if (anahtar === "@kusatma") {
+    const k = kusatmasi(durum, p);
+    return k ? [k] : [];
+  }
+  if (anahtar === "@taht") {
+    const taht = tahtSehri(veri, p);
+    if (taht && benim.includes(taht)) return [taht];
+    const payitaht = benim.find((b) => veri.bolge[b].payitaht);
+    return payitaht ? [payitaht] : benim.slice(0, 1);
+  }
+  return [anahtar];
+}
+
+function kinCoz(durum, veri, p, anahtar) {
+  if (anahtar === "@tutsak") return yasayanlar(durum).filter((q) => durum.sehzadeler[q].durum === "tutsak" && durum.sehzadeler[q].tutan === p);
+  if (anahtar === "@tutan") return durum.sehzadeler[p].durum === "tutsak" && durum.sehzadeler[p].tutan ? [durum.sehzadeler[p].tutan] : [];
+  if (anahtar === "@enGuclu") {
+    const q = enGucluRakip(durum, veri, p);
+    return q ? [q] : [];
+  }
   return [anahtar];
 }
 
@@ -152,7 +218,9 @@ export function etkiUygula(durum, veri, p, etki, neden = "Olay") {
     durum.bolgeler[b].sonEl = durum.tur;
   }
   if (etki.bolge) konumlariDuzelt(durum, veri);
-  for (const [q, n] of Object.entries(etki.kin ?? {})) if (durum.sehzadeler[q].hayatta) kinEkle(durum, q, p, n);
+  for (const [anahtar, n] of Object.entries(etki.kin ?? {})) {
+    for (const q of kinCoz(durum, veri, p, anahtar)) if (q !== p && durum.sehzadeler[q].hayatta) kinEkle(durum, q, p, n);
+  }
   for (const g of etki.ittifak ?? []) if (durum.aktorler[g].hayatta) durum.ittifak[p][g] = true;
   for (const g of etki.ittifakBoz ?? []) delete durum.ittifak[p][g];
   for (const [anahtar, n] of Object.entries(etki.huzursuzluk ?? {})) {
@@ -183,6 +251,38 @@ export function etkiUygula(durum, veri, p, etki, neden = "Olay") {
     }
   }
   if (etki.tertip) for (const t of durum.tertipler) if (t.kim === p) t.guc = sinirla(t.guc + etki.tertip, 0, 100);
+  // Sürgündeki şehzade kartla başka bir saraya geçebilir (hükümdar ya da tutsaksa etkisizdir).
+  if (etki.saray && s.durum === "surgun" && !s.emanet && s.saray !== etki.saray && durum.aktorler[etki.saray]?.hayatta) {
+    sarayaYerles(durum, p, etki.saray);
+  }
+  // Makama atama: aktör oyuncunun safına geçer ve makama oturur; eski sahibi azledilmiş olur (null: makam boşalır).
+  for (const [m, a] of Object.entries(etki.makam ?? {})) {
+    const eski = makamSahibi(durum, p, m);
+    if (a === null) {
+      if (eski) makamdanDusur(durum, eski);
+      continue;
+    }
+    const k = durum.aktorler[a];
+    if (!k.hayatta || eski === a || s.durum === "tutsak") continue;
+    if (eski) makamdanDusur(durum, eski);
+    makamdanDusur(durum, a);
+    k.taraf = p;
+    k.makam = m;
+    s.makamlar[m] = a;
+  }
+  // Kardeşle ahit: ikisi de hayatta ve serbestse kurulur.
+  for (const [q, tur] of Object.entries(etki.ahit ?? {})) {
+    const r = durum.sehzadeler[q];
+    if (q !== p && r.hayatta && r.durum !== "tutsak" && s.durum !== "tutsak") ahitKur(durum, veri, p, q, tur);
+  }
+  if (etki.kacis && s.durum === "tutsak" && s.tutan) zindandanKac(durum, veri, p, s.tutan);
+  if (etki.tutsakSal) {
+    for (const q of yasayanlar(durum)) {
+      const r = durum.sehzadeler[q];
+      if (r.durum !== "tutsak" || r.tutan !== p) continue;
+      zindandanCik(durum, veri, q, null);
+    }
+  }
   if (etki.kart) durum.planliKartlar.push({ id: etki.kart.id, tur: durum.tur + etki.kart.tur });
   for (const [kim, alt] of Object.entries(etki.rakip ?? {})) {
     const q = kim === "@enGuclu" ? enGucluRakip(durum, veri, p) : kim;

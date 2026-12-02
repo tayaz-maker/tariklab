@@ -59,6 +59,8 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
       konum: b.konum,
       saray: b.saray,
       tutan: null,
+      // Emanet: Timur Anadolu'dayken onun elinde rehine olan şehzade ne saray değiştirebilir ne sefere çıkabilir.
+      emanet: Boolean(b.emanet),
       mesruiyet: { ...b.mesruiyet },
       kan: 0,
       ilan: false,
@@ -238,7 +240,7 @@ export function mesruiyetEkle(durum, p, anahtar, n, neden = null) {
     // Aynı nedenle yinelenen değişim (mevsimlik siyaset etkisi gibi) tek satırda birikir; defter kısa ve okunur kalır.
     const sira = s.degisim.findIndex((d) => d.m === anahtar && d.neden === neden);
     const onceki = sira >= 0 ? s.degisim.splice(sira, 1)[0].n : 0;
-    s.degisim.push({ t: durum.tur, m: anahtar, n: Math.round((onceki + fark) * 10) / 10, neden });
+    s.degisim.push({ t: durum.tur, m: anahtar, n: Math.round((onceki + fark) * 10) / 10 + 0, neden });
     if (s.degisim.length > 20) s.degisim.shift();
   }
 }
@@ -255,7 +257,10 @@ export function kinEkle(durum, kimde, kime, n) {
 }
 
 export function gunlugeYaz(durum, kayit) {
-  durum.gunluk.push({ t: durum.tur, zaman: turAdi(Math.min(durum.tur, 43)), ...kayit });
+  const satir = { t: durum.tur, zaman: turAdi(Math.min(durum.tur, 43)) };
+  // Tanımsız alan yazılmaz: durum her an düz JSON'dur (kaydet/yükle birebir geri verir).
+  for (const [anahtar, deger] of Object.entries(kayit)) if (deger !== undefined) satir[anahtar] = deger;
+  durum.gunluk.push(satir);
 }
 
 export function taraftarlar(durum, p) {
@@ -265,6 +270,32 @@ export function taraftarlar(durum, p) {
 /** İki kardeş arasında yürürlükte ahit var mı? Varsa kaydı döndürür. */
 export function ahitBul(durum, a, b) {
   return durum.ahitler.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a)) ?? null;
+}
+
+/**
+ * Sürgündeki şehzadeyi bir saraya yerleştirir. Saray değişimi hep bu kapıdan geçer ki kalıcı izler kaçmasın:
+ * Musa'nın Eflak'a çıkışı (tarihte Rumeli'ye dönüş yolu) bayrağa ve dünya olayı kaydına bir kez işlenir.
+ */
+export function sarayaYerles(durum, p, saray, sayac = true) {
+  const s = durum.sehzadeler[p];
+  s.saray = saray;
+  if (sayac) s.sonSiginma = durum.tur;
+  if (p === "musa" && saray === "eflak" && !durum.bayraklar.musaGecti) {
+    durum.bayraklar.musaGecti = true;
+    durum.olaySonucu.musa_rumeliye_gecer = { tur: durum.tur, oldu: true };
+  }
+}
+
+/**
+ * Tarihî modda rakip Musa, Kırşehir anlaşmasından sonra Karadeniz'i aşana dek konuk olduğu sarayda bekler:
+ * ne saray değiştirir ne sefere çıkar. Geçişi dünya olayı (musa_rumeliye_gecer) yaptırır.
+ */
+export function musaYolda(durum) {
+  const m = durum.sehzadeler.musa;
+  return (
+    durum.mod === "tarihi" && durum.oyuncu !== "musa" && Boolean(durum.bayraklar.kirsehir) && !durum.bayraklar.musaGecti &&
+    !durum.olaySonucu.musa_rumeliye_gecer && Number.isInteger(durum.dunya.musa_rumeliye_gecer) && m.hayatta && m.durum === "surgun"
+  );
 }
 
 /** Bir şehzadenin yürüttüğü kuşatma (il kimliği) ya da null. */

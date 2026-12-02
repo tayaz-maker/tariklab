@@ -18,17 +18,23 @@ export const KOSUL_ANAHTARLARI = [
   "hayatta", "olu", "rakipEnCok", "rakipEnAz", "aktorHayatta", "aktorOlu", "aktorBende", "aktorSayisi", "aktorKimde",
   "saray", "bayrak", "enAz", "enCok", "mesruiyetEnAz", "mesruiyetEnCok", "siyaset", "siyasetYok", "makam", "makamDolu",
   "ittifakSayisi", "ittifakVar", "ittifakYok", "gemi", "kusatmada", "kusatiliyor", "tutsakVar", "kan", "zafer",
-  "bezginlik", "ahit", "mevsim",
+  "bezginlik", "ahit", "mevsim", "ilSahibi", "rakip",
 ];
+
+/** `rakip` koşulunun bir kardeş için sorabildiği alanlar. */
+export const RAKIP_KOSUL_ANAHTARLARI = ["durum", "yaka", "saray", "sahip", "sahipHerhangi", "konum", "ilan", "il", "tutan"];
 
 /** Kart seçeneklerinin ve hedef ödüllerinin etkilerinde kullanılabilen anahtarlar. */
 export const ETKI_ANAHTARLARI = [
   "akce", "asker", "mesruiyet", "sadakat", "hafiza", "bayrak", "bolge", "kin", "ittifak", "ittifakBoz", "huzursuzluk",
-  "yikim", "kale", "bezginlik", "tedbir", "aktorOl", "aktorTaraf", "tertip", "kart", "rakip",
+  "yikim", "kale", "bezginlik", "tedbir", "aktorOl", "aktorTaraf", "tertip", "kart", "rakip", "saray", "kacis", "tutsakSal",
+  "makam", "ahit",
 ];
 
-const AKTOR_JOKERLERI = ["@bey", "@vezir", "@ulema"];
-const BOLGE_JOKERLERI = ["@konum", "@hepsi", "@rastgele"];
+export const AKTOR_JOKERLERI = ["@bey", "@vezir", "@ulema", "@saray"];
+export const BOLGE_JOKERLERI = ["@konum", "@hepsi", "@rastgele", "@kusatilan", "@kusatma", "@taht"];
+export const KIN_JOKERLERI = ["@tutsak", "@tutan", "@enGuclu"];
+const IL_SAHIBI_JOKERLERI = ["@oyuncu", "@oyuncuDegil", "@rakip", "@sahipsiz", "@disguc"];
 
 /**
  * Ham JSON dosyalarını (tarih, oyun, kartlar) motorun kullandığı dizinli yapıya çevirir
@@ -150,6 +156,7 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     if (!k.tarih || !Number.isInteger(k.tarih.yil)) s.push(`olay ${k.id}: tarih yok`);
     else if (tarihtenTura(k.tarih) === null) s.push(`olay ${k.id}: ay bilgisi yok, tura yerleştirilemez`);
     else if (!k.oyunOncesi && (tarihtenTura(k.tarih) < 0 || tarihtenTura(k.tarih) >= TUR_SAYISI)) s.push(`olay ${k.id}: oyun takviminin dışında`);
+    if (k.mevsimPayi !== undefined && ![1, 2].includes(k.mevsimPayi)) s.push(`olay ${k.id}: mevsimPayi 1 ya da 2 olmalı (kaynak mevsimi vermiyorsa)`);
   }
   for (const k of dizi(tarih?.tarihiAkis)) {
     kayitDenetle("akış", { ...k, id: `${k.tarih?.yil}-${k.tarih?.ay}` });
@@ -178,6 +185,7 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     if (!["rumeli", "anadolu"].includes(b.yaka)) s.push(`il ${b.id}: yaka hatalı`);
     if (!ARAZILER.includes(b.arazi)) s.push(`il ${b.id}: arazi hatalı`);
     for (const alan of ["gelir", "insan", "kale"]) if (!Number.isFinite(b[alan])) s.push(`il ${b.id}: ${alan} sayı olmalı`);
+    if (!b.ad || !b.kisa) s.push(`il ${b.id}: ad ve kısa ad zorunlu`);
   }
   for (const [a, b] of dizi(oyun?.komsuluk)) if (!bolgeIds.has(a) || !bolgeIds.has(b)) s.push(`komşuluk ${a}-${b}: bilinmeyen il`);
   for (const g of dizi(oyun?.bogazlar)) for (const u of g.uclar) if (!bolgeIds.has(u)) s.push(`boğaz ${g.ad}: bilinmeyen il ${u}`);
@@ -185,6 +193,7 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     if (!disGucIds.has(id)) s.push(`saray ${id}: karşılığı olan dış güç yok`);
     for (const b of sr.komsu) if (!bolgeIds.has(b)) s.push(`saray ${id}: bilinmeyen il ${b}`);
     for (const g of sr.gecis) if (!oyun.saraylar[g]) s.push(`saray ${id}: bilinmeyen geçiş ${g}`);
+    for (const b of dizi(sr.denizle)) if (!sr.komsu.includes(b)) s.push(`saray ${id}: denizle listesindeki ${b} komşu listesinde yok`);
   }
   for (const [id, liste] of Object.entries(oyun?.akinSiniri ?? {})) {
     if (!disGucIds.has(id)) s.push(`akın sınırı ${id}: dış güç değil`);
@@ -274,7 +283,27 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     }
     for (const [a, kim] of Object.entries(k.aktorKimde ?? {})) {
       if (!aktorIds.has(a)) s.push(`${ad}: aktorKimde içinde bilinmeyen aktör ${a}`);
-      if (!sehzadeIds.has(kim) && !["@oyuncu", "@rakip", "@kimse"].includes(kim)) s.push(`${ad}: aktorKimde değeri hatalı (${kim})`);
+      if (!sehzadeIds.has(kim) && !["@oyuncu", "@rakip", "@kimse", "@bendeDegil"].includes(kim)) s.push(`${ad}: aktorKimde değeri hatalı (${kim})`);
+    }
+    for (const [b, kim] of Object.entries(k.ilSahibi ?? {})) {
+      if (!bolgeIds.has(b)) s.push(`${ad}: ilSahibi içinde bilinmeyen il ${b}`);
+      if (!sehzadeIds.has(kim) && !disGucIds.has(kim) && !IL_SAHIBI_JOKERLERI.includes(kim)) s.push(`${ad}: ilSahibi değeri hatalı (${kim})`);
+    }
+    for (const [q, alt] of Object.entries(k.rakip ?? {})) {
+      const rad = `${ad} rakip.${q}`;
+      if (!sehzadeIds.has(q) && q !== "@herhangi") s.push(`${rad}: bilinmeyen şehzade`);
+      if (!alt || typeof alt !== "object" || Array.isArray(alt)) {
+        s.push(`${rad}: nesne olmalı`);
+        continue;
+      }
+      for (const anahtar of Object.keys(alt)) if (!RAKIP_KOSUL_ANAHTARLARI.includes(anahtar)) s.push(`${rad}: bilinmeyen anahtar '${anahtar}'`);
+      if (alt.durum && !DURUMLAR.includes(alt.durum)) s.push(`${rad}: durum hatalı`);
+      if (alt.yaka && !["rumeli", "anadolu"].includes(alt.yaka)) s.push(`${rad}: yaka hatalı`);
+      listeDenetle(rad, "saray", alt.saray, new Set(Object.keys(oyun?.saraylar ?? {})));
+      for (const alan of ["sahip", "sahipHerhangi", "konum"]) listeDenetle(rad, alan, alt[alan], bolgeIds);
+      if (alt.ilan !== undefined && typeof alt.ilan !== "boolean") s.push(`${rad}: ilan true/false olmalı`);
+      aralik(rad, "il", alt.il);
+      if (alt.tutan !== undefined && alt.tutan !== "@oyuncu" && !sehzadeIds.has(alt.tutan)) s.push(`${rad}: tutan hatalı`);
     }
     listeDenetle(ad, "saray", k.saray, new Set(Object.keys(oyun?.saraylar ?? {})));
     for (const alan of ["enAz", "enCok"]) for (const x of Object.keys(k[alan] ?? {})) if (!["akce", "asker"].includes(x)) s.push(`${ad}: ${alan} yalnız akce/asker alır`);
@@ -316,10 +345,23 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     sayiHaritasi(ad, "mesruiyet", e.mesruiyet, new Set(MESRUIYET), [], 12);
     sayiHaritasi(ad, "sadakat", e.sadakat, aktorIds, AKTOR_JOKERLERI, 20);
     sayiHaritasi(ad, "hafiza", e.hafiza, aktorIds, AKTOR_JOKERLERI, 40);
-    sayiHaritasi(ad, "kin", e.kin, sehzadeIds, [], 40);
+    sayiHaritasi(ad, "kin", e.kin, sehzadeIds, KIN_JOKERLERI, 40);
     sayiHaritasi(ad, "huzursuzluk", e.huzursuzluk, bolgeIds, BOLGE_JOKERLERI, 6);
     sayiHaritasi(ad, "yikim", e.yikim, bolgeIds, BOLGE_JOKERLERI, 3);
-    sayiHaritasi(ad, "kale", e.kale, bolgeIds, ["@konum"], 2);
+    sayiHaritasi(ad, "kale", e.kale, bolgeIds, ["@konum", "@kusatilan", "@kusatma", "@taht"], 2);
+    if (e.saray !== undefined && !oyun?.saraylar?.[e.saray]) s.push(`${ad}: bilinmeyen saray ${e.saray}`);
+    for (const [m, a] of Object.entries(e.makam ?? {})) {
+      const tanim = dizi(oyun?.makamlar).find((x) => x.id === m);
+      const aktor = dizi(oyun?.aktorler).find((x) => x.id === a);
+      if (!tanim) s.push(`${ad}: makam içinde bilinmeyen makam ${m}`);
+      if (a !== null && !aktor) s.push(`${ad}: makam içinde bilinmeyen aktör ${a}`);
+      if (tanim && aktor && (!tanim.uygun.includes(aktor.tur) || aktor.beceri[tanim.beceri] < (tanim.enAzBeceri ?? 0))) s.push(`${ad}: ${a} ${m} makamına uygun değil`);
+    }
+    for (const [q, tur] of Object.entries(e.ahit ?? {})) {
+      if (!sehzadeIds.has(q)) s.push(`${ad}: ahit içinde bilinmeyen şehzade ${q}`);
+      if (!["saldirmazlik", "ittifak"].includes(tur)) s.push(`${ad}: ahit türü 'saldirmazlik' ya da 'ittifak' olmalı`);
+    }
+    for (const alan of ["kacis", "tutsakSal"]) if (e[alan] !== undefined && e[alan] !== true) s.push(`${ad}: ${alan} yalnız true olabilir`);
     for (const [b, sahip] of Object.entries(e.bolge ?? {})) {
       if (!bolgeIds.has(b)) s.push(`${ad}: bolge içinde bilinmeyen il ${b}`);
       if (sahip !== null && sahip !== "@oyuncu" && !disGucIds.has(sahip) && !sehzadeIds.has(sahip)) s.push(`${ad}: bilinmeyen sahip ${sahip}`);
@@ -372,6 +414,7 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     for (const sec of dizi(k.secenekler)) {
       const sad = `${ad}/${sec.id ?? "?"}`;
       if (!sec.id || typeof sec.metin !== "string" || sec.metin.length < 5 || sec.metin.length > 220) s.push(`${sad}: id ve 5-220 karakterlik metin zorunlu`);
+      if (sec.id && !/^[a-z0-9_]+$/.test(sec.id)) s.push(`${sad}: seçenek id'si yalnız küçük harf, rakam ve alt çizgi içermeli`);
       if (secIds.has(sec.id)) s.push(`${sad}: yinelenen seçenek`);
       secIds.add(sec.id);
       if (!ETIKETLER.includes(sec.etiket)) s.push(`${sad}: seçenek etiketi eksik`);

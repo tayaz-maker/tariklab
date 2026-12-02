@@ -1,4 +1,4 @@
-import { zarAralik, sinirla } from "./rng.js";
+import { kes, sinirla, zarAralik } from "./rng.js";
 import { MESRUIYET, MESRUIYET_ADI } from "./veri.js";
 import {
   aktorOzellik, bolgeleri, gucPayi, gunlugeYaz, icerde, mesruiyetOrtalamasi, ozellikVar, servetPayi, siyasetVar, yasayanlar,
@@ -22,8 +22,10 @@ export const ESIK = {
  */
 export function erisir(durum, veri, aktorId, p) {
   const a = veri.aktor[aktorId];
-  if (a.tur === "disguc" || a.tur === "ulema" || a.maiyet) return true;
   const s = durum.sehzadeler[p];
+  // Rehine şehzadenin yanında yalnız kendi maiyeti durabilir; kimse açıktan onun safını tutamaz.
+  if (s.emanet) return Boolean(a.maiyet);
+  if (a.tur === "disguc" || a.tur === "ulema" || a.maiyet) return true;
   if (bolgeleri(durum, p).some((b) => veri.bolge[b].yaka === a.yaka)) return true;
   if (s.konum && veri.bolge[s.konum].yaka === a.yaka) return true;
   return s.durum === "surgun" && Boolean(veri.saray[s.saray]?.komsu.some((b) => veri.bolge[b].yaka === a.yaka));
@@ -195,8 +197,8 @@ export function sadakatGuncelle(durum, veri) {
       const hedef = sadakatHedefi(durum, veri, id, p, on);
       const fark = sinirla(hedef - k.sadakat[p], -adim, adim);
       k.sadakat[p] = Math.round(sinirla(k.sadakat[p] + fark + zarAralik(durum, -oynaklik, oynaklik), 0, 100));
-      k.lutuf[p] = Math.trunc(k.lutuf[p] * 0.85 * 10) / 10;
-      k.hafiza[p] = Math.trunc(k.hafiza[p] * hafizaErimesi * 10) / 10;
+      k.lutuf[p] = kes(k.lutuf[p] * 0.85);
+      k.hafiza[p] = kes(k.hafiza[p] * hafizaErimesi);
     }
     const eski = k.taraf && durum.sehzadeler[k.taraf].hayatta ? k.taraf : null;
     let enIyi = null;
@@ -254,7 +256,7 @@ function safMetni(veri, d) {
   else if (kime) m = `${ad}, ${kime} tarafını tuttu.`;
   else m = `${ad}, ${kimden} ile bağını kopardı; kimsenin adamı değil.`;
   if (d.makam) m += ` ${veri.makam[d.makam].ad} makamı boşaldı.`;
-  if (d.bolge) m += ` ${veri.bolge[d.bolge].ad} ${daBaglaci(veri.bolge[d.bolge].ad)} onunla birlikte el değiştirdi.`;
+  if (d.bolge) m += ` ${veri.bolge[d.bolge].kisa} ${daBaglaci(veri.bolge[d.bolge].kisa)} onunla birlikte el değiştirdi.`;
   return m;
 }
 

@@ -54,5 +54,11 @@ export function agirlikliSec(durum, liste, agirlikOku) {
 
 export function sinirla(n, alt, ust) {
   const v = Number.isFinite(n) ? n : alt;
-  return Math.max(alt, Math.min(ust, v));
+  return Math.max(alt, Math.min(ust, v)) + 0; // "+ 0": eksi sıfırı sıfıra çevirir (JSON eksi sıfırı tutmaz)
+}
+
+/** Ondalığı verilen basamakta keser; eksi sıfır üretmez (durum düz JSON kalır). */
+export function kes(n, basamak = 1) {
+  const c = 10 ** basamak;
+  return Math.trunc(n * c) / c + 0;
 }

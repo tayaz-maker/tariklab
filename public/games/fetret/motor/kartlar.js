@@ -3,6 +3,10 @@ import { gunlugeYaz } from "./durum.js";
 import { etkiUygula, kosulSaglar } from "./kosul.js";
 
 export const KART_OLASILIGI = 0.8;
+/** O mevsim zorunlu ya da zincir kartı geldiyse yanına ikinci (çekiliş) kartının gelme olasılığı. */
+export const EK_KART_OLASILIGI = 0.35;
+/** Bir mevsimde oyuncunun önüne en çok bu kadar kart gelir. */
+export const MEVSIMLIK_KART_SINIRI = 2;
 /** Yinelenebilen kart aynı oyunda en erken bu kadar tur sonra yeniden gelebilir. */
 export const TEKRAR_ARASI = 10;
 
@@ -27,7 +31,7 @@ function kartiSun(durum, veri, kart) {
 }
 
 /**
- * Tur başında oyuncuya kart çeker. Öncelik sırası: zincirin vakti gelen halkası,
+ * Tur başında oyuncuya kart çeker (mevsimde en çok iki). Öncelik sırası: zincirin vakti gelen halkası,
  * zorunlu kartlar (takvime bağlı dönüm noktaları), sonra ağırlıklı çekiliş.
  */
 export function kartCek(durum, veri) {
@@ -44,8 +48,10 @@ export function kartCek(durum, veri) {
   }
   durum.planliKartlar = bekleyenPlan;
   const uygun = uygunKartlar(durum, veri, p).filter((k) => !cekilen.includes(k));
-  for (const k of uygun) if (k.zorunlu && cekilen.length < 2) cekilen.push(k);
-  if (!cekilen.length && sans(durum, KART_OLASILIGI)) {
+  for (const k of uygun) if (k.zorunlu && cekilen.length < MEVSIMLIK_KART_SINIRI) cekilen.push(k);
+  // Dönüm noktası kartı gelen mevsimde de çekiliş yapılır (daha düşük olasılıkla): yoksa açılış yıllarının
+  // dar pencereli kartları, zorunlu kartların gölgesinde hiç görülmezdi.
+  if (cekilen.length < MEVSIMLIK_KART_SINIRI && sans(durum, cekilen.length ? EK_KART_OLASILIGI : KART_OLASILIGI)) {
     const planli = new Set(durum.planliKartlar.map((x) => x.id));
     const secmeli = uygun.filter((k) => !k.zorunlu && !planli.has(k.id));
     const kart = agirlikliSec(durum, secmeli, (k) => (k.agirlik ?? 1) * (durum.mod === "tarihi" && k.etiket === "tarihte_olan" ? 2 : 1));

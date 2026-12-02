@@ -103,7 +103,7 @@ export function tertipMetni(veri, t) {
   const hedef = veri.sehzade[t.hedef].ad;
   if (t.tur === "suikast") return `${eHali(hedef)} suikast`;
   if (t.tur === "ayartma") return `${veri.aktor[t.aktor].ad} ayartılıyor (${hedef} safından)`;
-  if (t.tur === "isyan") return `${veri.bolge[t.bolge].ad} ilinde isyan (${hedef} aleyhine)`;
+  if (t.tur === "isyan") return `${veri.bolge[t.bolge].kisa} ilinde isyan (${hedef} aleyhine)`;
   if (t.tur === "iftira") return `${hedef} hakkında iftira (${MESRUIYET_ADI[t.alan]} nezdinde)`;
   return `Tutsak ${iHali(veri.sehzade[t.aktor].ad)} ${hedef} zindanından kaçırma`;
 }
@@ -180,7 +180,7 @@ export function tertipUygula(durum, veri, id) {
     } else if (t.tur === "isyan") {
       const b = durum.bolgeler[t.bolge];
       b.huzursuzluk = sinirla(b.huzursuzluk + 6, 0, 10);
-      gunlugeYaz(durum, { tip: "tertip_sonuc", kim: p, hedef: q, veri: { tur: t.tur, bolge: t.bolge }, metin: `${veri.bolge[t.bolge].ad} ilinde ${qAd} aleyhine fısıltılar ayaklanmaya dönüyor.` });
+      gunlugeYaz(durum, { tip: "tertip_sonuc", kim: p, hedef: q, veri: { tur: t.tur, bolge: t.bolge }, metin: `${veri.bolge[t.bolge].kisa} ilinde ${qAd} aleyhine fısıltılar ayaklanmaya dönüyor.` });
     } else if (t.tur === "iftira") {
       mesruiyetEkle(durum, q, t.alan, -8, "İftira");
       gunlugeYaz(durum, { tip: "tertip_sonuc", kim: p, hedef: q, veri: { tur: t.tur, alan: t.alan }, metin: `${qAd} hakkında çıkan söylentiler ${MESRUIYET_ADI[t.alan].toLocaleLowerCase("tr")} nezdinde itibarını sarstı.` });

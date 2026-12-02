@@ -1,6 +1,6 @@
 import { zarAralik } from "./rng.js";
 import {
-  ahitBul, bolgeleri, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar,
+  ahitBul, bolgeleri, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda,
 } from "./durum.js";
 import { askerKotasi, bedel, gecerliEylemler, orduTavani, SINIF } from "./eylemler.js";
 import { bogazAcik } from "./sadakat.js";
@@ -8,6 +8,7 @@ import { garnizonGucu, intikalHedefleri, muharebeGucu, seferHedefleri, seferTahm
 import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
 import { ahitDegerlendir } from "./ahit.js";
 import { enGucluRakip } from "./kosul.js";
+import { gelirDokumu, giderDokumu } from "./ekonomi.js";
 
 /**
  * Rakip şehzadelerin (ve oyuncu yerine oynayan botun) karar kuralları. Dil modeli değil, düz puanlama:
@@ -134,6 +135,8 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   const k = veri.sehzade[p].kisilik;
   const eylemler = gecerliEylemler(durum, veri, p).filter((e) => SINIF[e.tip] === "ordu");
   if (!eylemler.length) return null;
+  // Tarihî modda rakip Musa tarihteki ana hattı izler: Eflak'a çıkana dek (ya da 1410'a dek) sürgünde bekler.
+  if (p === "musa" && p !== durum.oyuncu && durum.mod === "tarihi" && s.durum === "surgun" && !durum.bayraklar.musaGecti && durum.tur < 30) return null;
   const seferler = seferHedefleri(durum, veri, p);
 
   const ice = icerde(durum, p);
@@ -406,8 +409,10 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
         else if (veri.saray[e.saray].gecis.some((x) => c.kapilar[x] && durum.aktorler[x].hayatta && durum.aktorler[x].sadakat[p] >= 45)) puan = Math.max(puan, 18);
       }
       if (durum.mod === "tarihi" && p === "musa" && p !== durum.oyuncu) {
-        if (durum.tur < 24) puan += e.saray === "eflak" ? -100 : -15;
-        else if (durum.tur <= 32 && (e.saray === "candar" || e.saray === "eflak")) puan += 40;
+        // Tarihte Musa Kırşehir anlaşmasına dek Anadolu'da kaldı; anlaşma hiç kurulmazsa 1410'dan sonra kendi yolunu arar.
+        // Anlaşmadan sonra Karadeniz'i dünya olayı aştırır: o güne dek konuk olduğu saraydan ayrılmaz.
+        if (musaYolda(durum)) return -200;
+        if (!durum.bayraklar.kirsehir && durum.tur < 30) puan += e.saray === "eflak" ? -100 : -15;
       }
       return puan;
     }
@@ -456,10 +461,85 @@ export function yzSerbestEylemler(durum, veri, p) {
       atanacak.add(en.e.aktor);
     }
   }
-  const istenen = veri.sehzade[p].kisilik.siyasetler ?? [];
-  const ac = liste.find((e) => e.tip === "siyaset" && e.ac && istenen.includes(e.id));
-  if (ac) secilen.push(ac);
+  // Siyaset: mizaç bir eğilimdir, hâl ise belirleyici. Mevsimde en çok bir kaldırma ve bir koyma yapılır.
+  if (s.durum === "hukumdar") {
+    const puan = siyasetPuanlari(durum, veri, p);
+    const kaldir = liste
+      .filter((e) => e.tip === "siyaset" && !e.ac && puan[e.id] <= 0)
+      .sort((x, y) => puan[x.id] - puan[y.id])[0];
+    if (kaldir) secilen.push(kaldir);
+    const kalan = s.siyasetler.filter((id) => id !== kaldir?.id);
+    const koy = liste
+      .filter((e) => e.tip === "siyaset" && e.ac && puan[e.id] >= 2 && !veri.siyaset[e.id].dislar.some((d) => kalan.includes(d) && puan[d] >= puan[e.id]))
+      .sort((x, y) => puan[y.id] - puan[x.id] || (x.id < y.id ? -1 : 1))[0];
+    // Yer doluysa ya da dışladığı bir siyaset yürürlükteyse bu mevsim koyamaz; eylem listesi bunu zaten süzer.
+    if (koy && kalan.length === s.siyasetler.length) secilen.push(koy);
+  }
   return secilen;
+}
+
+/**
+ * Her siyasetin o anki hâle göre puanı (2 ve üstü: yürürlüğe konmaya değer; 0 ve altı: kaldırılmalı).
+ * Kurallar düz ve okunur: hazine darsa avarız, ulema soğuksa vakıf muafiyeti, beyler küskünse tımar,
+ * cephe açıksa kapıkulu, gaziler küskünse akın serbestliği, Hristiyan ahdi varsa ahde vefa.
+ */
+export function siyasetPuanlari(durum, veri, p) {
+  const s = durum.sehzadeler[p];
+  const k = veri.sehzade[p].kisilik;
+  const m = s.mesruiyet;
+  const benim = bolgeleri(durum, p);
+  const gelir = gelirDokumu(durum, veri, p).toplam;
+  const gider = giderDokumu(durum, veri, p).toplam;
+  const darlik = gelir < gider || s.akce < gider * 2;
+  const bolluk = gelir > gider * 1.2 && s.akce > gider * 8;
+  const beyler = taraftarlar(durum, p).filter((id) => ["bey", "ucbeyi"].includes(veri.aktor[id].tur));
+  const beySadakati = beyler.length ? beyler.reduce((t, id) => t + durum.aktorler[id].sadakat[p], 0) / beyler.length : 60;
+  const merkez = merkezIl(durum, veri, p);
+  const cephe = Boolean(kusatmasi(durum, p)) || benim.some((b) => durum.kusatmalar[b]) || (merkez ? merkezTehditleri(durum, veri, p, merkez).length > 0 : false);
+  const hristiyanAhit = Object.keys(durum.ittifak[p] ?? {}).filter((g) => veri.aktor[g]?.hristiyan && durum.aktorler[g].hayatta).length;
+  const huzursuz = benim.some((b) => durum.bolgeler[b].huzursuzluk >= 5);
+  const puan = {};
+  for (const id of veri.siyasetSirasi) {
+    let x = (k.siyasetler ?? []).includes(id) ? 2 : 0;
+    switch (id) {
+      case "avariz":
+        x += darlik ? 3 : bolluk ? -3 : -1;
+        if (m.halk < 35 || huzursuz) x -= 4;
+        break;
+      case "esnaf_berati":
+        x += m.halk < 45 || huzursuz ? 2 : 0;
+        if (darlik) x -= 2;
+        break;
+      case "vakif_muafiyeti":
+        x += m.ulema < 45 ? 3 : m.ulema > 70 ? -2 : 0;
+        if (darlik) x -= 2;
+        break;
+      case "garibe_arka":
+        x += m.halk < 35 ? 3 : 0;
+        if (m.ulema < 35) x -= 2;
+        break;
+      case "timar_bollugu":
+        x += beySadakati < 50 ? 3 : beySadakati > 72 ? -1 : 0;
+        if (darlik) x -= 3;
+        break;
+      case "kul_ocagi":
+        x += cephe ? 3 : 0;
+        if (darlik) x -= 3;
+        break;
+      case "akin_serbest":
+        x += m.gazi < 40 ? 3 : 0;
+        x -= hristiyanAhit * 2;
+        break;
+      case "ahde_vefa":
+        x += hristiyanAhit ? 2 + (k.diplomasi > 0.7 ? 1 : 0) : 0;
+        if (m.gazi < 30) x -= 3;
+        break;
+      default:
+        break;
+    }
+    puan[id] = x;
+  }
+  return puan;
 }
 
 /** Oyuncu yerine oynayan bot: bekleyen kararlar için basit ve tutarlı bir seçim yapar. */

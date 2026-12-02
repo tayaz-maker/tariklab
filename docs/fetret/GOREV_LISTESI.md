@@ -6,52 +6,52 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
-| G-01 | Repo incelendi: mevcut oyunların yapısı, Cloudflare Workers dağıtımı, AI altyapısı | BEKLIYOR | |
-| G-02 | Aynı yapı ve repo kuralları kullanılıyor (PR, test, Cloudflare yayın doğrulama) | BEKLIYOR | |
-| G-03 | Bu görev listesi yazıldı; promptun tüm maddeleri ayrı satır | BEKLIYOR | |
-| G-04 | Belirsiz kararlar KARAR_GUNLUGU.md'ye tek satırla yazılıyor | BEKLIYOR | |
+| G-01 | Repo incelendi: mevcut oyunların yapısı, Cloudflare Workers dağıtımı, AI altyapısı | BITTI | Repo yapısı ve kuralları K-01, K-02, K-03, K-21'de; oyun `public/games/fetret/` altında, testler `scripts/fetret-*.test.mjs`. |
+| G-02 | Aynı yapı ve repo kuralları kullanılıyor (PR, test, Cloudflare yayın doğrulama) | DEVAM | Dal `fetret/faz-1-cekirdek-motor`; testler repo test komutuna giriyor. PR, birleştirme ve Cloudflare doğrulaması Faz 2 ve Faz 5'te. |
+| G-03 | Bu görev listesi yazıldı; promptun tüm maddeleri ayrı satır | BITTI | Bu dosya: 10 bölüm (0-9), 95 numaralı madde. |
+| G-04 | Belirsiz kararlar KARAR_GUNLUGU.md'ye tek satırla yazılıyor | DEVAM | KARAR_GUNLUGU.md: K-01 ... K-50. |
 
 ## 1. Oyun tasarımı
 
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
 | T-01 | Tür: sıra tabanlı hafif strateji + saray entrikası | BEKLIYOR | |
-| T-02 | 1402-1413, 11 yıl x 4 mevsim = 44 tur | BEKLIYOR | |
+| T-02 | 1402-1413, 11 yıl x 4 mevsim = 44 tur | BITTI | Test: "takvim: Güz 1402'den Yaz 1413'e 44 mevsim"; "kabul: ... 44 turluk oyun". |
 | T-03 | Bir oyun 1-2 saat sürer | BEKLIYOR | |
-| T-04 | 4 oynanabilir şehzade | BEKLIYOR | |
-| T-05 | Süleyman: Edirne, zengin, Bizans/Venedik diplomasisi, gazi güveni zayıf | BEKLIYOR | |
-| T-06 | Mehmed: Anadolu, yavaş büyür, sabırlı | BEKLIYOR | |
-| T-07 | Musa: Rumeli, uç beyleri, Eflak, Şeyh Bedreddin, yüksek risk | BEKLIYOR | |
-| T-08 | İsa: Bursa, zor mod | BEKLIYOR | |
-| T-09 | Kazanma: 1413'te hayatta kalan tek şehzade olmak | BEKLIYOR | |
-| T-10 | Kaybetme: ölmek | BEKLIYOR | |
-| T-11 | Meşruiyet 4 ayrı çubuk (hanedan, ulema, gaziler, halk); biri dolarken öbürü yanar | BEKLIYOR | |
-| T-12 | Sadakat: beyler, vezirler, ulema, tüccarlar ve dış güçler (Bizans, Sırbistan, Eflak, Venedik, Cenova, Karamanoğulları) her tur yeniden hesaplar ve taraf değiştirebilir | BEKLIYOR | |
-| T-13 | Kardeş kanı ikilemi: öldürmek güç verir, meşruiyeti düşürür; öldürmezsen o seni hedef alır | BEKLIYOR | |
-| T-14 | Her olay kartında "tarihte olan" / "alternatif" etiketi | BEKLIYOR | |
+| T-04 | 4 oynanabilir şehzade | DEVAM | Motor ve terminal: test "kabul: dört şehzadenin her biriyle..." ve "terminal oyunu". Tarayıcı Faz 2. |
+| T-05 | Süleyman: Edirne, zengin, Bizans/Venedik diplomasisi, gazi güveni zayıf | DEVAM | Veri: 10 il, 50 akçe, gazi 34, `sulhsever`; test "karakter özellikleri..." (Bizans +4, uç beyi -3). Tarayıcı Faz 2. |
+| T-06 | Mehmed: Anadolu, yavaş büyür, sabırlı | DEVAM | Veri: 2 il (Amasya, Sivas), `sabirli`, `adil`. Tarayıcı Faz 2. |
+| T-07 | Musa: Rumeli, uç beyleri, Eflak, Şeyh Bedreddin, yüksek risk | DEVAM | Veri: topraksız, `gazi_sehzade`; test "emanet: ...", "Musa'nın geçişi", hedef ağacı (Şeyhin duası, Tuna'nın ötesi, Akıncının gönlü). Tarayıcı Faz 2. |
+| T-08 | İsa: Bursa, zor mod | DEVAM | Veri: Bursa ve Karesi, zorluk "çok zor". Tarayıcı Faz 2. |
+| T-09 | Kazanma: 1413'te hayatta kalan tek şehzade olmak | BITTI | Test: "sonuç: tek yaşayan oyuncu kazanır, ölen kaybeder, 1413 yazında taht paylaşılmışsa fetret sürer". |
+| T-10 | Kaybetme: ölmek | BITTI | Aynı test (ölüm sonucu) ve "kabul" testindeki ölümle biten oyunlar. |
+| T-11 | Meşruiyet 4 ayrı çubuk (hanedan, ulema, gaziler, halk); biri dolarken öbürü yanar | DEVAM | Motor: test "meşruiyet 0-100..." ve "ödünleşim: bir çubuğu dolduran her eylem...". Çubukların ekranda gösterimi Faz 2. |
+| T-12 | Sadakat: beyler, vezirler, ulema, tüccarlar ve dış güçler (Bizans, Sırbistan, Eflak, Venedik, Cenova, Karamanoğulları) her tur yeniden hesaplar ve taraf değiştirebilir | DEVAM | Motor: test "sadakat her mevsim yeniden hesaplanır...", "uç beyi safını değiştirirken...", "dış güçler zayıfı..."; veri: 31 aktör, 11 dış güç. Ekran Faz 2. |
+| T-13 | Kardeş kanı ikilemi: öldürmek güç verir, meşruiyeti düşürür; öldürmezsen o seni hedef alır | DEVAM | Motor: test "kardeş kanı: ...", "fetva: ...", "merhametin bedeli: ...". Ekran Faz 2. |
+| T-14 | Her olay kartında "tarihte olan" / "alternatif" etiketi | DEVAM | Veri: test "olay kartları: en az 150, hepsi etiketli..." (246 kart). Ekranda etiket Faz 2. |
 | T-15 | Oyun sonunda oyuncuya özel vakayiname (Aşıkpaşazade/Neşri üslubu) | BEKLIYOR | |
 
 ## 2. Tarih kuralları
 
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
-| H-01 | Tüm kişi, tarih, olay verisi tarih_verisi.json içinde kaynak notuyla | BEKLIYOR | |
-| H-02 | Web aramasıyla doğrulama yapıldı | BEKLIYOR | |
-| H-03 | Çelişen kaynaklarda "kaynaklar çelişiyor" etiketi; tek versiyon kesinmiş gibi yazılmıyor | BEKLIYOR | |
-| H-04 | Verilen bilgiler doğrulandı: Ankara 1402, Süleyman'ın ölümü 1411, Çamurlu 1413, Bedreddin kazasker, 1403 antlaşması, İsa'nın akıbeti | BEKLIYOR | |
+| H-01 | Tüm kişi, tarih, olay verisi tarih_verisi.json içinde kaynak notuyla | BITTI | Test: "her tarih kaydının kaynağı, kaynak notu ve güven düzeyi var"; "veri denetimi temiz". |
+| H-02 | Web aramasıyla doğrulama yapıldı | BITTI | tarih_verisi.json: 80 kaynak, hepsi bağlantılı; dört bağımsız kart denetimi (K-36); Silistre için ayrıca arama (K-38). |
+| H-03 | Çelişen kaynaklarda "kaynaklar çelişiyor" etiketi; tek versiyon kesinmiş gibi yazılmıyor | DEVAM | Veri ve motor: test "çelişen kaynaklar tek versiyona indirilmemiş"; günlük kayıtları `celiski` taşır (terminalde "[kaynaklar çelişiyor]"). Ekran Faz 2. |
+| H-04 | Verilen bilgiler doğrulandı: Ankara 1402, Süleyman'ın ölümü 1411, Çamurlu 1413, Bedreddin kazasker, 1403 antlaşması, İsa'nın akıbeti | BITTI | Test: "görevde adı geçen olgular veride doğru ve kaynaklı duruyor". |
 | H-05 | Tarihî modda AI olgu değiştiremez; alternatif modda değişiklik etiketlenir | BEKLIYOR | |
 
 ## 3. Mimari
 
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
-| M-01 | Katman 1: deterministik motor (kurallar, sayılar, sadakat, savaş, sonuçlar düz kodla) | BEKLIYOR | |
-| M-02 | Tohumlu rastgelelik | BEKLIYOR | |
-| M-03 | JSON oyun durumu | BEKLIYOR | |
-| M-04 | Kaydet / yükle | BEKLIYOR | |
-| M-05 | Motorda AI karar vermez | BEKLIYOR | |
-| M-06 | Katman 2: tarih veritabanı | BEKLIYOR | |
-| M-07 | Olay kartı havuzu: en az 150 kart, kaynaklı | BEKLIYOR | |
+| M-01 | Katman 1: deterministik motor (kurallar, sayılar, sadakat, savaş, sonuçlar düz kodla) | BITTI | 20 modül, `public/games/fetret/motor/`; 50 kural testi (`fetret-motor.test.mjs`). |
+| M-02 | Tohumlu rastgelelik | BITTI | Test: "determinizm: aynı tohum aynı oyunu..."; motorda `Math.random` ve saat yok (arama boş). |
+| M-03 | JSON oyun durumu | BITTI | Test: "kabul" (her mevsim JSON gidiş-dönüş değişmezi, K-48). |
+| M-04 | Kaydet / yükle | BITTI | Test: "kaydet / yükle: ...", "kayıt yuvaları: ..."; "kabul" testinde her mevsim kaydet-yükle. |
+| M-05 | Motorda AI karar vermez | BITTI | Motorda ağ çağrısı yok: `fetch`, `XMLHttpRequest`, `WebSocket`, `import(` araması boş; rakipler `rakip.js` kurallarıyla oynar. |
+| M-06 | Katman 2: tarih veritabanı | BITTI | `veri/tarih_verisi.json`: 80 kaynak, kişi, güç, olay ve tarihî akış kayıtları; test "veri denetimi temiz". |
+| M-07 | Olay kartı havuzu: en az 150 kart, kaynaklı | BITTI | 246 kart; test "olay kartları: en az 150, hepsi etiketli, kaynaklı ve kaynak notlu"; `node scripts/fetret-kart-denetle.mjs` -> "Denetim temiz." |
 | M-08 | Katman 3: AI anlatı katmanı | BEKLIYOR | |
 
 ## 4. AI katmanı
@@ -76,15 +76,15 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 | V-04 | Telifli görsel, font, ses yok; her şey özgün ya da telifsiz | BEKLIYOR | |
 | V-05 | Mobil uyumlu | BEKLIYOR | |
 | V-06 | Arayüz Türkçe | BEKLIYOR | |
-| V-07 | Harita eksiksiz, hatasız, tutarlı ve mantıklı (23:23 talimatı): bütün iller, komşuluklar oyun verisiyle birebir, boğazlar, komşu devletler, denizler, nehirler; otomatik denetim ve gözle kontrol | BEKLIYOR | |
+| V-07 | Harita eksiksiz, hatasız, tutarlı ve mantıklı (23:23 talimatı): bütün iller, komşuluklar oyun verisiyle birebir, boğazlar, komşu devletler, denizler, nehirler; otomatik denetim ve gözle kontrol | DEVAM | Harita verisi, üretici ve denetçi: test "harita eksiksiz ve tutarlı"; önizleme `artifacts/fetret/harita-onizleme.png`. Oyun içi çizim Faz 2. |
 
 ## 6. Faz kabul kriterleri
 
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
-| F1-1 | Faz 1: AI'sız çekirdek motor + testler + kardeş kanı ve sadakat mekaniği | BEKLIYOR | |
-| F1-2 | Faz 1 kabul: terminalde 44 turluk oyun baştan sona oynanıyor | BEKLIYOR | |
-| F1-3 | Faz 1 kabul: testler geçiyor | BEKLIYOR | |
+| F1-1 | Faz 1: AI'sız çekirdek motor + testler + kardeş kanı ve sadakat mekaniği | DEVAM | Motor ve testler tamam (67 test). Bağımsız denetim bekleniyor (S-03). |
+| F1-2 | Faz 1 kabul: terminalde 44 turluk oyun baştan sona oynanıyor | DEVAM | Test "terminal oyunu: dört şehzadeyle bot baştan sona oynar...; elle oyun da ilerler". Bağımsız denetim bekleniyor. |
+| F1-3 | Faz 1 kabul: testler geçiyor | DEVAM | `node --test 'scripts/fetret-*.test.mjs'` -> 67 geçti, 0 kaldı. Repo test komutu ve bağımsız denetim bekleniyor. |
 | F2-1 | Faz 2: harita, arayüz, olay kartları, tam oynanabilir akış | BEKLIYOR | |
 | F2-2 | Faz 2 kabul: tarayıcıda baştan sona oynanıyor | BEKLIYOR | |
 | F3-1 | Faz 3: AI anlatı katmanı (A, C) + yedek şablonlar | BEKLIYOR | |
@@ -97,30 +97,30 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
-| C-01 | Çalışmayan ya da test edilmemiş hiçbir şey "bitti" denmedi; sayılar ve tarihler çalıştırılarak doğrulandı | BEKLIYOR | |
-| C-02 | Faz 1-2'de oynanış kalitesine odaklanıldı | BEKLIYOR | |
-| C-03 | Uzun işlerde tek satırlık durum mesajları | BEKLIYOR | |
+| C-01 | Çalışmayan ya da test edilmemiş hiçbir şey "bitti" denmedi; sayılar ve tarihler çalıştırılarak doğrulandı | DEVAM | Her madde test adıyla kanıtlanıyor; kanıtsız madde BITTI yazılmıyor. |
+| C-02 | Faz 1-2'de oynanış kalitesine odaklanıldı | DEVAM | Faz 1: denge ve oynanış için K-23 ... K-28, K-42 ... K-47 kararları; bot oyunlarıyla ölçüldü. |
+| C-03 | Uzun işlerde tek satırlık durum mesajları | DEVAM | Oturum boyunca kısa durum mesajları gönderildi. |
 | C-04 | En sonda: oyunun adresi, nasıl oynanır, bilinen eksikler, karar günlüğü özeti | BEKLIYOR | |
 
 ## 8. Tamamlama garantisi
 
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
-| S-01 | Hiçbir adım atlanmadı, küçültülmedi; yapılamayan "BLOKE: sebep" diye yazıldı | BEKLIYOR | |
-| S-02 | Her "devam"da önce bu liste ve karar günlüğü baştan okundu | BEKLIYOR | |
+| S-01 | Hiçbir adım atlanmadı, küçültülmedi; yapılamayan "BLOKE: sebep" diye yazıldı | DEVAM | Şu ana dek atlanan ya da BLOKE madde yok. |
+| S-02 | Her "devam"da önce bu liste ve karar günlüğü baştan okundu | DEVAM | 2 Aralık 08:16 "devam"ında iki dosya baştan okundu; Faz 1 kapanışından önce yeniden okundu. |
 | S-03 | Faz sonu denetimi: işi görmemiş ayrı ajan listeyi ve kodu karşılaştırdı (her faz için) | BEKLIYOR | |
 | S-04 | Yer tutucu yok: TODO, FIXME, "ileride", sahte veri, boş fonksiyon araması temiz | BEKLIYOR | |
-| S-05 | Alt sınır: 4 oynanabilir şehzade | BEKLIYOR | |
-| S-06 | Alt sınır: 44 tur | BEKLIYOR | |
-| S-07 | Alt sınır: en az 150 kaynaklı olay kartı | BEKLIYOR | |
-| S-08 | Alt sınır: en az 20 adlandırılmış karakter/güç | BEKLIYOR | |
-| S-09 | Alt sınır: 4 meşruiyet çubuğu | BEKLIYOR | |
-| S-10 | Alt sınır: tarihî ve alternatif mod | BEKLIYOR | |
+| S-05 | Alt sınır: 4 oynanabilir şehzade | DEVAM | Motor ve terminalde dört şehzade oynanıyor (test "kabul", "terminal oyunu"). Tarayıcı Faz 2. |
+| S-06 | Alt sınır: 44 tur | BITTI | Test: "takvim: ... 44 mevsim"; "kabul" (oyun 44 mevsimi aşamaz, fetret sonucu 44. mevsimde). |
+| S-07 | Alt sınır: en az 150 kaynaklı olay kartı | BITTI | 246 kart; test "olay kartları: en az 150, hepsi etiketli, kaynaklı ve kaynak notlu". |
+| S-08 | Alt sınır: en az 20 adlandırılmış karakter/güç | BITTI | Test: "alt sınırlar: ... 20'den çok adlandırılmış karakter ve güç" (31 aktör). |
+| S-09 | Alt sınır: 4 meşruiyet çubuğu | BITTI | Test: "alt sınırlar: 4 şehzade, 4 meşruiyet çubuğu, 2 mod...". |
+| S-10 | Alt sınır: tarihî ve alternatif mod | DEVAM | Motor: test "dünya olayları tarihî modda...", "alternatif modda dünya olayları kayar..."; mod seçimi ekranı Faz 2. |
 | S-11 | Alt sınır: 4 AI özelliği (A, B, C, D) | BEKLIYOR | |
 | S-12 | Son kabul 1: 4 şehzadenin her biriyle baştan sona bir oyun oynandı, sonuç kaydedildi | BEKLIYOR | |
 | S-13 | Son kabul 2: AI kasten kapatıldı/bozuldu; oyun yedek metinlerle sürdü | BEKLIYOR | |
 | S-14 | Son kabul 3: prompt enjeksiyonu denemeleri etkisiz kaldı | BEKLIYOR | |
-| S-15 | Son kabul 4: tarih verisindeki her kaydın kaynak notu var (otomatik kontrol) | BEKLIYOR | |
+| S-15 | Son kabul 4: tarih verisindeki her kaydın kaynak notu var (otomatik kontrol) | BITTI | Test: "her tarih kaydının kaynağı, kaynak notu ve güven düzeyi var; kaynak anahtarları tanımlı". |
 | S-16 | Son kabul 5: bot dengesi raporu (kazanma oranları ve gerekçeli ayar) | BEKLIYOR | |
 | S-17 | Son kabul 6: mobil ve masaüstünde ekran kontrolü | BEKLIYOR | |
 | S-18 | Son kabul 7: yayınlanan adreste canlı doğrulama | BEKLIYOR | |
@@ -130,19 +130,19 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
-| P-01 | Harita: en az 18 il; arazi, kale, komşuluk, boğazlar; ordu konumu ve intikal | BEKLIYOR | |
-| P-02 | Savaş: meydan muharebesi, kuşatma (çok mevsimli), hücum, yardım (huruç), kış ve ikmal etkisi, komutan etkisi, muharebe dökümü | BEKLIYOR | |
-| P-03 | Divan makamları (vezir, kazasker, beylerbeyi, subaşı) ve atama | BEKLIYOR | |
-| P-04 | Karakter becerileri ve özellikleri (şehzadeler ve aktörler); sadakati etkiler | BEKLIYOR | |
-| P-05 | Tertip sistemi: çok mevsimli entrika, suç ortakları, açığa çıkma, karşı tedbir | BEKLIYOR | |
-| P-06 | Kalıcı siyasetler (zümre imtiyazları): süregelen ödünleşimler | BEKLIYOR | |
-| P-07 | Kardeşler arası ahit (saldırmazlık/ittifak) ve bozmanın bedeli; dış güçlerle ittifak, evlilik | BEKLIYOR | |
-| P-08 | Şehzade başına hedef ağacı (koşul ve ödül) | BEKLIYOR | |
-| P-09 | Huzursuzluk ve isyan, yıkım, savaş bezginliği | BEKLIYOR | |
-| P-10 | Taht iddiacıları (Orhan; alternatif modda Mustafa) | BEKLIYOR | |
-| P-11 | Neden dökümleri: sadakat, gelir/gider, muharebe gücü, meşruiyet değişimi | BEKLIYOR | |
-| P-12 | Oyun kuralları: zorluk düzeyi, mod | BEKLIYOR | |
-| P-13 | Olay zincirleri (bir kararın sonraki kartı tetiklemesi) | BEKLIYOR | |
-| P-14 | Defter: istatistikler, yıl sonu tabloları | BEKLIYOR | |
+| P-01 | Harita: en az 18 il; arazi, kale, komşuluk, boğazlar; ordu konumu ve intikal | DEVAM | Motor: test "oyun verisi: 18 il, iki yaka, boğazlar...", "boğazlar: ..."; harita çizimi Faz 2. |
+| P-02 | Savaş: meydan muharebesi, kuşatma (çok mevsimli), hücum, yardım (huruç), kış ve ikmal etkisi, komutan etkisi, muharebe dökümü | DEVAM | Motor: test "muharebe gücü", "karşılama", "çözülme", "kuşatma", "taht şehri düşerse". Ekranda döküm Faz 2. |
+| P-03 | Divan makamları (vezir, kazasker, beylerbeyi, subaşı) ve atama | DEVAM | Motor: test "makamlar: atama beceriyi devreye sokar...". Ekran Faz 2. |
+| P-04 | Karakter becerileri ve özellikleri (şehzadeler ve aktörler); sadakati etkiler | DEVAM | Motor: test "karakter özellikleri sadakati etkiler...". Ekran Faz 2. |
+| P-05 | Tertip sistemi: çok mevsimli entrika, suç ortakları, açığa çıkma, karşı tedbir | DEVAM | Motor: test "tertip: ...", "suikast tertibi tutarsa...". Ekran Faz 2. |
+| P-06 | Kalıcı siyasetler (zümre imtiyazları): süregelen ödünleşimler | DEVAM | Motor: test "siyasetler: en çok üç...". Ekran Faz 2. |
+| P-07 | Kardeşler arası ahit (saldırmazlık/ittifak) ve bozmanın bedeli; dış güçlerle ittifak, evlilik | DEVAM | Motor: test "ahit: ...", "rakipten gelen ahit teklifi...", "ödünleşim" (dış güçle ahit). Ekran Faz 2. |
+| P-08 | Şehzade başına hedef ağacı (koşul ve ödül) | DEVAM | Motor: test "hedef ağacı: koşul sağlanınca ödül bir kez verilir...". Ekran Faz 2. |
+| P-09 | Huzursuzluk ve isyan, yıkım, savaş bezginliği | DEVAM | Motor: test "huzursuzluk taşan il ayaklanır...", "taht şehri düşerse" (yıkım), "çözülme" (bezginlik). Ekran Faz 2. |
+| P-10 | Taht iddiacıları (Orhan; alternatif modda Mustafa) | DEVAM | Motor: test "Orhan Çelebi: ...", "alternatif modda Mustafa bayrak açmışsa...". Ekran Faz 2. |
+| P-11 | Neden dökümleri: sadakat, gelir/gider, muharebe gücü, meşruiyet değişimi | DEVAM | Motor: test "sadakat dökümü", "gelir ve gider dökümü", "muharebe gücü", "meşruiyet..." (değişim defteri). Ekranda ipucu Faz 2. |
+| P-12 | Oyun kuralları: zorluk düzeyi, mod | DEVAM | Motor: test "zorluk düzeyleri: ..."; mod testleri. Seçim ekranı Faz 2. |
+| P-13 | Olay zincirleri (bir kararın sonraki kartı tetiklemesi) | DEVAM | Motor: test "kart çekimi: ... zincir kartı planlanan turda gelir", "Kırşehir zinciri". Ekran Faz 2. |
+| P-14 | Defter: istatistikler, yıl sonu tabloları | DEVAM | Motor: istatistikler ve yıl sonu kayıtları (test "kabul": her biten yıl için kayıt). Defter ekranı Faz 2. |
 | P-15 | Arayüz: ipuçları (tooltip), harita modları (siyasi, sadakat, gelir, kale), mesaj akışı, il ve karakter panelleri | BEKLIYOR | |
-| P-16 | Rakip yapay zekâ: cephe seçimi, ordu yürüyüşü, kuşatma/yardım, tertip, ahit, atama ve siyaset kararları | BEKLIYOR | |
+| P-16 | Rakip yapay zekâ: cephe seçimi, ordu yürüyüşü, kuşatma/yardım, tertip, ahit, atama ve siyaset kararları | BITTI | Test: "rakip yapay zekâ: cephe seçer, yürür, kuşatır, yardıma koşar, tertip kurar, ahit yapar, atar, siyaset belirler"; "rakibin siyaset kararı hâle bakar". |

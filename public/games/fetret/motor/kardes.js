@@ -1,6 +1,6 @@
 import { sans } from "./rng.js";
 import { tarihtenTura } from "./takvim.js";
-import { bolgeleri, gunlugeYaz, kinEkle, makamBecerisi, mesruiyetEkle, taraftarlar, yasayanlar } from "./durum.js";
+import { bolgeleri, gunlugeYaz, kinEkle, makamBecerisi, mesruiyetEkle, sarayaYerles, taraftarlar, yasayanlar } from "./durum.js";
 import { lutufEkle, makamdanDusur } from "./sadakat.js";
 import { iHali, inHali } from "./dil.js";
 
@@ -131,7 +131,8 @@ export function kardesKani(durum, veri, katil, kurban, yontem) {
     kim: katil,
     hedef: kurban,
     etiket,
-    kaynak: olay?.kaynak ?? [],
+    // Tarihte bu dönemde ölmeyen kardeş (Mehmed) için dayanak onun kişi kaydıdır: öldürülmesi tarihten sapmadır.
+    kaynak: olay?.kaynak ?? veri.kisi[kurban]?.kaynak ?? [],
     celiski: Boolean(olay?.celiski),
     veri: { yontem, fetva, ganimetAsker, ganimetAkce },
     metin:
@@ -160,14 +161,34 @@ export function hapset(durum, veri, tutan, esir) {
   });
 }
 
+/** Tutsağın zindandan çıkışı (salıverilme ya da kaçış): bir saraya sığınır, yanında bir avuç adam kalır. */
+export function zindandanCik(durum, veri, esir, tutan, asker = 3) {
+  const s = durum.sehzadeler[esir];
+  surguneGit(durum, veri, esir, tutan, true);
+  s.asker = Math.max(s.asker, asker);
+  return s.saray;
+}
+
+/** Tutsağın kaçışı: tutana kin bağlar, hesabı kapanmamıştır. */
+export function zindandanKac(durum, veri, p, tutan) {
+  const saray = zindandanCik(durum, veri, p, tutan, 4);
+  kinEkle(durum, p, tutan, 25);
+  gunlugeYaz(durum, {
+    tip: "kacis",
+    kim: p,
+    hedef: tutan,
+    etiket: "alternatif",
+    metin: `${veri.sehzade[p].ad} zindandan kaçtı ve ${veri.aktor[saray].ad} yanına sığındı. Hesabı kapanmadı.`,
+  });
+}
+
 /** Salıvermek: en yüksek meşruiyet kazancı, en yüksek risk. Salınan kardeş bir saraya sığınır ve geri döner. */
 export function saliver(durum, veri, salan, esir) {
   mesruiyetEkle(durum, salan, "hanedan", 6, "Kardeşini salıverdi");
   mesruiyetEkle(durum, salan, "halk", 5, "Kardeşini salıverdi");
   mesruiyetEkle(durum, salan, "ulema", 2, "Kardeşini salıverdi");
-  surguneGit(durum, veri, esir, null, true);
+  zindandanCik(durum, veri, esir, null);
   const s = durum.sehzadeler[esir];
-  s.asker = Math.max(s.asker, 3);
   kinEkle(durum, esir, salan, 15);
   gunlugeYaz(durum, {
     tip: "saliverme",
@@ -196,7 +217,7 @@ export function surguneGit(durum, veri, p, kovalayan, zorla = false) {
   for (const b of bolgeleri(durum, p)) durum.bolgeler[b].sahip = null;
   for (const [bolge, k] of Object.entries(durum.kusatmalar)) if (k.kim === p || k.icerde === p) delete durum.kusatmalar[bolge];
   s.durum = "surgun";
-  s.saray = enIyi;
+  sarayaYerles(durum, p, enIyi, false);
   s.konum = null;
   s.tutan = null;
   s.asker = Math.max(2, Math.round(s.asker * 0.3));
@@ -263,7 +284,9 @@ export function sonucKontrol(durum, veri) {
   } else if (yasayan.length === 1 && !iddiaciSuruyor(durum)) {
     durum.sonuc = { durum: "zafer", tur: durum.tur, kazanan: durum.oyuncu };
   } else if (durum.tur >= veri.sabit.turSayisi) {
-    durum.sonuc = { durum: "fetret", tur: durum.tur, kazanan: null, yasayan };
+    // Öbür kardeşlerin hepsi oyuncunun zindanındaysa taht fiilen onundur ama tanım gereği zafer sayılmaz (K-05).
+    const zindan = yasayan.every((q) => q === durum.oyuncu || (durum.sehzadeler[q].durum === "tutsak" && durum.sehzadeler[q].tutan === durum.oyuncu));
+    durum.sonuc = { durum: "fetret", tur: durum.tur, kazanan: null, yasayan, alt: zindan ? "zindan" : iddiaciSuruyor(durum) && yasayan.length === 1 ? "iddiaci" : "paylasim" };
   }
   if (durum.sonuc) {
     durum.bekleyen = [];
@@ -276,5 +299,7 @@ function sonucMetni(durum, veri) {
   const ad = veri.sehzade[durum.oyuncu].ad;
   if (durum.sonuc.durum === "zafer") return `${ad} Bayezid'in hayatta kalan tek oğlu olarak tahta tek başına oturdu. Fetret sona erdi.`;
   if (durum.sonuc.durum === "olum") return `${ad} taht kavgasında can verdi.`;
+  if (durum.sonuc.alt === "zindan") return `1413 yazı geldi. Taht fiilen ${inHali(ad)}; ama zindanında yaşayan kardeşi var. Vakanüvisler buna zafer demedi: fetret bitmedi, ertelendi.`;
+  if (durum.sonuc.alt === "iddiaci") return `1413 yazı geldi. ${ad} kardeşlerinin hepsinden uzun yaşadı; ama Mustafa Çelebi hâlâ bayrak açmış duruyor. Fetret sürüyor.`;
   return `1413 yazı geldi; taht hâlâ paylaşılmış. ${ad} hayatta ama fetret sürüyor.`;
 }

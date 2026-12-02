@@ -189,7 +189,9 @@ export function seferHedefleri(durum, veri, p) {
   if (s.durum === "hukumdar" && s.konum) {
     for (const k of veri.komsu[s.konum]) ekle(k.id, k.bogaz);
   } else if (s.durum === "surgun" && veri.saray[s.saray]) {
-    if (durum.aktorler[s.saray].sadakat[p] >= 40) for (const id of veri.saray[s.saray].komsu) ekle(id, null);
+    // Sürgün, ev sahibinin gönlü varsa onun sınırından sefere çıkar; ev sahibinin kendi iline el uzatamaz.
+    // Rehine (emanet) şehzade hiçbir yere yürüyemez.
+    if (!s.emanet && durum.aktorler[s.saray].sadakat[p] >= 40) for (const id of veri.saray[s.saray].komsu) if (durum.bolgeler[id].sahip !== s.saray) ekle(id, null);
   }
   return [...hedefler.values()];
 }
@@ -335,7 +337,7 @@ function baskentDustu(durum, veri, bolgeId, eski, yeni) {
     kim: yeni && durum.sehzadeler[yeni] ? yeni : null,
     hedef: eski,
     veri: { bolge: bolgeId, yagma, kendiTahti },
-    metin: `${veri.bolge[bolgeId].ad} düştü: ${veri.sehzade[eski].ad} ${kendiTahti ? "taht şehrini" : "payitahtı"} yitirdi` + (yagma ? `; hazinesinden ${yagma} kese yağmalandı.` : "."),
+    metin: `${veri.bolge[bolgeId].kisa} düştü: ${veri.sehzade[eski].ad} ${kendiTahti ? "taht şehrini" : "payitahtı"} yitirdi` + (yagma ? `; hazinesinden ${yagma} kese yağmalandı.` : "."),
   });
 }
 
@@ -442,7 +444,7 @@ function carpis(durum, veri, saldiran, savunan, bolgeId, rolS, rolD) {
       kim: akan.kime,
       hedef: akan.kimden,
       veri: { bolge: bolgeId, giden: akan.giden, gecen: akan.gecen },
-      metin: `${veri.bolge[bolgeId].ad} önünde ${veri.sehzade[akan.kimden].ad} ordusundan ${akan.giden} bölük çözüldü; ${akan.gecen} bölüğü ${veri.sehzade[akan.kime].ad} safına geçti.`,
+      metin: `${veri.bolge[bolgeId].kisa} önünde ${veri.sehzade[akan.kimden].ad} ordusundan ${akan.giden} bölük çözüldü; ${akan.gecen} bölüğü ${veri.sehzade[akan.kime].ad} safına geçti.`,
     });
   }
   const S = muharebeGucu(durum, veri, saldiran, bolgeId, rolS);
@@ -485,8 +487,8 @@ function kusatmaBaslat(durum, veri, bolgeId, kim, icerdeKim) {
     hedef: sahip,
     veri: { bolge: bolgeId, icerde: icerdeKim },
     metin: icerdeKim
-      ? `${veri.sehzade[icerdeKim].ad} ${veri.bolge[bolgeId].ad} kalesine kapandı; ${veri.sehzade[kim].ad} kaleyi kuşattı.`
-      : `${veri.sehzade[kim].ad}, ${veri.bolge[bolgeId].ad} kalesini kuşattı.`,
+      ? `${veri.sehzade[icerdeKim].ad} ${veri.bolge[bolgeId].kisa} kalesine kapandı; ${veri.sehzade[kim].ad} kaleyi kuşattı.`
+      : `${veri.sehzade[kim].ad}, ${veri.bolge[bolgeId].kisa} kalesini kuşattı.`,
   });
 }
 
@@ -494,7 +496,7 @@ export function kusatmayiKaldir(durum, veri, bolgeId, neden) {
   const k = durum.kusatmalar[bolgeId];
   if (!k) return;
   delete durum.kusatmalar[bolgeId];
-  gunlugeYaz(durum, { tip: "kusatma_kalkti", kim: k.kim, veri: { bolge: bolgeId, neden }, metin: `${veri.bolge[bolgeId].ad} kuşatması kalktı (${neden}).` });
+  gunlugeYaz(durum, { tip: "kusatma_kalkti", kim: k.kim, veri: { bolge: bolgeId, neden }, metin: `${veri.bolge[bolgeId].kisa} kuşatması kalktı (${neden}).` });
   konumuDuzelt(durum, veri, k.kim);
 }
 
@@ -517,7 +519,7 @@ function yerelSefer(durum, veri, p, bolgeId, sonuc) {
   const kazandi = surgun && b.kale >= 2 ? oran > 1.5 : oran > 1;
   sonuc.kazandi = kazandi;
   const ad = veri.sehzade[p].ad;
-  const ilAdi = veri.bolge[bolgeId].ad;
+  const ilAdi = veri.bolge[bolgeId].kisa;
   if (kazandi) {
     s.asker = Math.max(0, Math.round(s.asker * 0.9));
     if (disGuc) {
@@ -556,7 +558,7 @@ function yardimSavasi(durum, veri, p, bolgeId, tur, sonuc) {
   const r = carpis(durum, veri, p, kusatan, bolgeId, tur, "kusatan");
   Object.assign(sonuc, { tip: tur, oran: r.oran, kazandi: r.kazandi, saldiri: r.saldiri, savunma: r.savunma, savunan: kusatan });
   const ad = veri.sehzade[p].ad;
-  const ilAdi = veri.bolge[bolgeId].ad;
+  const ilAdi = veri.bolge[bolgeId].kisa;
   if (r.kazandi) {
     delete durum.kusatmalar[bolgeId];
     durum.sehzadeler[p].konum = bolgeId;
@@ -601,7 +603,7 @@ function kardesSeferi(durum, veri, p, q, bolgeId, sonuc) {
   const b = durum.bolgeler[bolgeId];
   const ad = veri.sehzade[p].ad;
   const qAd = veri.sehzade[q].ad;
-  const ilAdi = veri.bolge[bolgeId].ad;
+  const ilAdi = veri.bolge[bolgeId].kisa;
   const surgun = s.durum === "surgun";
   if (ahitBul(durum, p, q)) ahdiCigne(durum, veri, p, q);
   sonuc.ihanetler = meydanIhaneti(durum, veri, p, q, bolgeId);
@@ -612,7 +614,7 @@ function kardesSeferi(durum, veri, p, q, bolgeId, sonuc) {
     const nereden = d.konum;
     d.konum = bolgeId;
     sonuc.karsilama = true;
-    gunlugeYaz(durum, { tip: "karsilama", kim: q, hedef: p, veri: { bolge: bolgeId, nereden }, metin: `${qAd} ordusu ${veri.bolge[nereden].ad} üzerinden ${ilAdi} imdadına koştu.` });
+    gunlugeYaz(durum, { tip: "karsilama", kim: q, hedef: p, veri: { bolge: bolgeId, nereden }, metin: `${qAd} ordusu ${veri.bolge[nereden].kisa} üzerinden ${ilAdi} imdadına koştu.` });
   }
 
   if (d.konum === bolgeId && !icerde(durum, q)) {
@@ -644,7 +646,7 @@ function kardesSeferi(durum, veri, p, q, bolgeId, sonuc) {
       if (dustu) {
         ilDustu(durum, veri, bolgeId, p);
         orduyuKondur(durum, p, bolgeId);
-        gunlugeYaz(durum, { tip: "il_dustu", kim: p, hedef: q, veri: { bolge: bolgeId }, metin: `${ilAdi} ${ad} eline geçti; ${qAd} ${veri.bolge[yer].ad} yönüne çekildi.` });
+        gunlugeYaz(durum, { tip: "il_dustu", kim: p, hedef: q, veri: { bolge: bolgeId }, metin: `${ilAdi} ${ad} eline geçti; ${qAd} ${veri.bolge[yer].kisa} yönüne çekildi.` });
       } else if (surlu && !surgun) {
         s.konum = bolgeId;
         kusatmaBaslat(durum, veri, bolgeId, p, null);
@@ -728,7 +730,7 @@ export function hucumYap(durum, veri, p) {
   s.bezginlik = sinirla(s.bezginlik + 1, 0, 20);
   const sonuc = { tamam: true, bolge: bolgeId, tip: "hucum", oran, kazandi, saldiri: S, savunma: G, esir: null };
   const ad = veri.sehzade[p].ad;
-  const ilAdi = veri.bolge[bolgeId].ad;
+  const ilAdi = veri.bolge[bolgeId].kisa;
   if (!kazandi) {
     s.asker = Math.max(0, Math.round(s.asker * 0.7));
     kusatma.ilerleme = Math.max(0, kusatma.ilerleme - 0.5);
@@ -755,7 +757,7 @@ export function intikalYap(durum, veri, p, bolgeId) {
   if (kendiKusatmasi) kusatmayiKaldir(durum, veri, kendiKusatmasi, "ordu çekildi");
   const nereden = s.konum;
   s.konum = bolgeId;
-  gunlugeYaz(durum, { tip: "intikal", kim: p, veri: { nereden, nereye: bolgeId }, metin: `${veri.sehzade[p].ad} ordusuyla ${veri.bolge[bolgeId].ad} iline geçti.` });
+  gunlugeYaz(durum, { tip: "intikal", kim: p, veri: { nereden, nereye: bolgeId }, metin: `${veri.sehzade[p].ad} ordusuyla ${veri.bolge[bolgeId].kisa} iline geçti.` });
   return { tamam: true, nereden, nereye: bolgeId };
 }
 
@@ -793,7 +795,7 @@ export function kusatmalariIsle(durum, veri) {
       const icerdeki = k.icerde;
       ilDustu(durum, veri, bolgeId, k.kim);
       mesruiyetEkle(durum, k.kim, "gazi", 2, "Kale aldı");
-      gunlugeYaz(durum, { tip: "il_dustu", kim: k.kim, hedef: eskiSahip, veri: { bolge: bolgeId, kusatma: true }, metin: `${veri.bolge[bolgeId].ad} kalesi kuşatmaya dayanamadı; ${veri.sehzade[k.kim].ad} eline geçti.` });
+      gunlugeYaz(durum, { tip: "il_dustu", kim: k.kim, hedef: eskiSahip, veri: { bolge: bolgeId, kusatma: true }, metin: `${veri.bolge[bolgeId].kisa} kalesi kuşatmaya dayanamadı; ${veri.sehzade[k.kim].ad} eline geçti.` });
       if (icerdeki && durum.sehzadeler[icerdeki].hayatta) bozgunAkibeti(durum, veri, k.kim, icerdeki, 0.65, "kale_dustu");
     }
   }

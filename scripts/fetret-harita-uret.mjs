@@ -14,9 +14,9 @@ const VARSAYILAN_CIKTI = path.join(KOK, 'public/games/fetret/veri/harita.json');
 
 // ---------------------------------------------------------------------------
 // İzdüşüm: eşit aralıklı silindirik. Boylam 18.5-39.5, enlem 34.8-46.8.
-// Enlem ölçeği boylam ölçeğinden ~%11 büyük (görünüm oranı içinde kalan kısmi düzeltme).
+// Enlem ölçeği boylam ölçeğinin 1.31 katı: haritanın ortasında (40-41. enlem) şekiller gerçek oranındadır.
 const GENIS = 1200;
-const YUKSEK = 760;
+const YUKSEK = 900;
 const BOY = [18.5, 39.5];
 const EN = [34.8, 46.8];
 const yuvarla = (v) => Math.round(v * 10) / 10;
@@ -47,14 +47,15 @@ const N = {
   GK: [26.37, 40.16],   // Kilitbahir (Çanakkale Boğazı Rumeli yakası)
   SS: [23.8, 40.77],    // serez / selanik, Struma ağzı
   USS: [22.75, 41.2],   // üsküp / serez / selanik
-  N1: [23.88, 40.4],    // selanik / bizans (Aynaroz) doğu
-  N2: [23.8, 40.33],    // selanik / bizans (Aynaroz) batı
+  N1: [23.88, 40.4],    // Aynaroz yarımadasının kökü, doğu
+  N2: [23.8, 40.33],    // Aynaroz yarımadasının kökü, batı
   TSc: [22.6, 40.0],    // selanik / tırhala kıyısı
   TSE: [21.1, 40.15],   // selanik / tırhala / arnavutluk
   USE: [21.0, 40.95],   // üsküp / selanik / arnavutluk
   UAS: [20.6, 42.05],   // üsküp / arnavutluk / sırbistan
   SUS: [22.35, 42.35],  // sofya / üsküp / sırbistan
-  W: [22.68, 44.22],    // niğbolu / sofya / sırbistan / eflak (Timok ağzı, nokta teması)
+  W: [22.68, 44.22],    // niğbolu / sırbistan / eflak (Timok ağzı)
+  V3: [22.6, 43.35],    // sofya / niğbolu / sırbistan (Batı Balkan, Kom yöresi)
   F3: [24.3, 42.75],    // filibe / niğbolu / sofya
   TU: [26.62, 44.05],   // niğbolu / silistre / eflak (Tutrakan)
   GL: [28.05, 45.43],   // silistre / eflak / boğdan (Kalas)
@@ -71,13 +72,13 @@ const N = {
   MI1: [23.0, 37.9],    // Kordos berzahı, Saronik yakası
   MI2: [22.95, 37.95],  // Kordos berzahı, İnebahtı yakası
   // Anadolu
-  BZ: [29.15, 40.93],   // bizans (Asya) / kocaeli, Marmara kıyısı
-  KZ: [29.12, 41.1],    // bizans (Asya) / kocaeli, Boğaz kıyısı
+  BZ: [29.15, 40.93],   // Kocaeli kıyısı: Marmara'dan Boğaz'a dönüş (Kartal)
+  KZ: [29.12, 41.1],    // Kocaeli kıyısı: Boğaz'dan Karadeniz'e dönüş (Anadoluhisarı üstü)
   BK: [29.1, 40.6],     // bursa / kocaeli kıyısı
   BKa: [28.45, 40.4],   // bursa / karesi kıyısı
   KC: [26.47, 40.1],    // Çanakkale (Anadolu yakası)
-  KAc: [26.93, 38.97],  // karesi / aydın kıyısı (Çandarlı)
-  KA: [27.3, 39.0],     // karesi / aydın / saruhan
+  KAc: [26.93, 38.97],  // karesi / saruhan kıyısı (Çandarlı)
+  SAc: [27.05, 38.5],   // saruhan / aydın kıyısı (İzmir körfezinin kuzeyi)
   KS: [28.1, 38.95],    // karesi / saruhan / germiyan
   KG: [28.8, 39.45],    // karesi / bursa / germiyan
   B3: [29.6, 39.85],    // bursa / eskişehir / germiyan
@@ -132,8 +133,7 @@ const H = {
     [27.3, 40.4], [26.98, 40.38], [26.73, 40.34], [26.62, 40.24], 'KC', [26.34, 40.02], [26.23, 39.96],
     [26.15, 39.75], [26.1, 39.6], [26.06, 39.48], [26.35, 39.47], [26.65, 39.55], [26.98, 39.58],
     [26.95, 39.48], [26.7, 39.35], [26.72, 39.2], [26.88, 39.08], 'KAc'],
-  karesi_aydin: ['KAc', 'KA'],
-  karesi_saruhan: ['KA', [27.7, 39.05], 'KS'],
+  karesi_saruhan: ['KAc', [27.3, 39.0], [27.7, 39.05], 'KS'],
   karesi_germiyan: ['KS', [28.55, 39.15], 'KG'],
   bursa_karesi: ['KG', [28.6, 39.6], [28.5, 40.0], 'BKa'],
   kiyi_bursa: ['BK', [28.82, 40.55], [29.15, 40.43], [28.88, 40.37], [28.6, 40.38], 'BKa'],
@@ -142,8 +142,7 @@ const H = {
   bursa_kocaeli: ['K3', [30.0, 40.5], [29.5, 40.6], 'BK'],
   kiyi_kocaeliM: ['BK', [29.27, 40.66], [29.45, 40.7], [29.8, 40.69], [29.97, 40.75], [29.7, 40.8],
     [29.45, 40.8], [29.3, 40.83], 'BZ'],
-  kocaeli_bizans: ['BZ', [29.22, 41.02], 'KZ'],
-  kiyi_bizansA: ['BZ', [29.07, 40.98], [29.08, 41.03], [29.11, 41.08], 'KZ'],
+  kiyi_kocaeliB: ['BZ', [29.07, 40.98], [29.08, 41.03], [29.11, 41.08], 'KZ'],
   kiyi_kocaeliK: ['KZ', [29.13, 41.16], [29.17, 41.23], [29.4, 41.2], [29.6, 41.18], [29.9, 41.15],
     [30.15, 41.15], [30.45, 41.18], [30.65, 41.12], 'KB'],
   kocaeli_bolu: ['KB', [30.9, 40.85], [31.0, 40.6], 'Q'],
@@ -197,11 +196,12 @@ const H = {
     [27.8, 36.88], [27.38, 36.69], [27.85, 36.72], [28.25, 36.82], [28.6, 36.72], [29.05, 36.68], 'MT'],
   mentese_germiyan: ['MGH', [29.0, 37.65], 'AGM'],
   aydin_mentese: ['AGM', [27.8, 37.62], 'AM'],
-  kiyi_aydin: ['KAc', [26.97, 38.8], [26.76, 38.67], [26.95, 38.58], [27.12, 38.44], [26.85, 38.42],
+  kiyi_saruhan: ['KAc', [26.97, 38.8], [26.76, 38.67], [26.95, 38.58], 'SAc'],
+  kiyi_aydin: ['SAc', [27.12, 38.44], [26.85, 38.42],
     [26.5, 38.68], [26.38, 38.55], [26.3, 38.32], [26.55, 38.25], [26.78, 38.2], [26.95, 38.07],
     [27.25, 37.86], [27.22, 37.62], 'AM'],
   aydin_germiyan: ['AGM', 'ASG'],
-  aydin_saruhan: ['ASG', [28.3, 38.4], [27.8, 38.4], [27.38, 38.52], [27.2, 38.75], 'KA'],
+  aydin_saruhan: ['ASG', [28.3, 38.4], [27.6, 38.36], [27.25, 38.47], 'SAc'],
   saruhan_germiyan: ['ASG', [28.4, 38.7], 'KS'],
 
   // --- Makedonya, Tesalya, Yunanistan
@@ -210,7 +210,6 @@ const H = {
   serez_selanik: ['SS', [23.3, 40.95], 'USS'],
   uskup_serez: ['USS', [23.2, 41.45], [23.7, 41.6], 'P'],
   kiyi_selanik1: ['SS', [23.72, 40.71], [23.7, 40.64], [23.8, 40.5], 'N1'],
-  selanik_bizans: ['N1', 'N2'],
   kiyi_aynaroz: ['N1', [24.12, 40.3], [24.4, 40.15], [24.28, 40.12], [24.0, 40.22], 'N2'],
   kiyi_selanik2: ['N2', [23.92, 40.15], [23.98, 39.93], [23.85, 39.95], [23.72, 40.15], [23.55, 40.28],
     [23.42, 40.23], [23.52, 40.05], [23.72, 39.92], [23.55, 39.93], [23.32, 40.05], [23.25, 40.23],
@@ -226,7 +225,7 @@ const H = {
   kiyi_atina1: ['TA', [22.6, 38.8], [22.95, 38.65], [23.25, 38.45], [23.55, 38.36], [23.85, 38.2],
     [24.02, 38.02], [24.05, 37.82], [24.02, 37.65], [23.75, 37.8], [23.62, 37.94], [23.5, 38.03],
     [23.33, 37.98], [23.1, 37.93], 'MI1'],
-  atina_bizans: ['MI1', 'MI2'],
+  atina_mora: ['MI1', 'MI2'],
   kiyi_atina2: ['MI2', [22.98, 38.08], [23.12, 38.17], [22.8, 38.23], [22.42, 38.36], 'EAt'],
   atina_arnavutluk: ['EAt', [21.9, 38.7], 'ATE'],
   kiyi_mora: ['MI2', [22.88, 37.96], [22.75, 38.0], [22.08, 38.25], [21.78, 38.3], [21.73, 38.24],
@@ -245,8 +244,9 @@ const H = {
   // --- Orta Balkan ve Tuna
   uskup_sirbistan: ['UAS', [20.9, 42.1], [21.3, 42.25], [21.8, 42.3], 'SUS'],
   uskup_sofya: ['SUS', [22.7, 42.3], [23.1, 42.1], [23.6, 41.85], 'P'],
-  sofya_sirbistan: ['SUS', [22.45, 42.6], [22.6, 43.0], [22.4, 43.4], [22.5, 43.85], 'W'],
-  nigbolu_sofya: ['W', [22.75, 43.85], [22.85, 43.6], [23.1, 43.25], [23.6, 43.0], 'F3'],
+  sofya_sirbistan: ['SUS', [22.45, 42.6], [22.55, 43.0], 'V3'],
+  nigbolu_sirbistan: ['V3', [22.38, 43.6], [22.42, 43.95], 'W'],
+  nigbolu_sofya: ['V3', [22.85, 43.3], [23.1, 43.2], [23.6, 43.0], 'F3'],
   filibe_sofya: ['F3', [24.05, 42.3], 'P'],
   filibe_nigbolu: ['F3', [25.2, 42.75], [25.8, 42.85], 'J'],
   tuna_nigbolu: ['W', [22.88, 44.02], [23.05, 43.86], [23.24, 43.83], [23.6, 43.78], [23.96, 43.73],
@@ -293,17 +293,17 @@ const ILLER = {
   gelibolu: { halkalar: [['kiyi_gelibolu', '-edirne_gelibolu']], sehir: ['Gelibolu', [26.58, 40.44]] },
   filibe: { halkalar: [['filibe_nigbolu', 'edirne_filibe', '-filibe_sofya']], sehir: ['Filibe', [24.75, 42.15]] },
   sofya: { halkalar: [['sofya_sirbistan', 'nigbolu_sofya', 'filibe_sofya', '-uskup_sofya']], sehir: ['Sofya', [23.32, 42.7]] },
-  nigbolu: { halkalar: [['tuna_nigbolu', 'nigbolu_silistre', '-filibe_nigbolu', '-nigbolu_sofya']], sehir: ['Niğbolu', [24.9, 43.65]] },
+  nigbolu: { halkalar: [['tuna_nigbolu', 'nigbolu_silistre', '-filibe_nigbolu', '-nigbolu_sofya', 'nigbolu_sirbistan']], sehir: ['Niğbolu', [24.9, 43.65]] },
   silistre: { halkalar: [['tuna_silistre', 'silistre_bogdan', 'kiyi_silistre', 'edirne_silistre', '-nigbolu_silistre']], sehir: ['Silistre', [27.25, 44.07]] },
   uskup: { halkalar: [['uskup_sirbistan', 'uskup_sofya', '-uskup_serez', '-uskup_selanik', 'uskup_arnavutluk']], sehir: ['Üsküp', [21.43, 42.0]] },
   serez: { halkalar: [['kiyi_serez', 'serez_selanik', 'uskup_serez', 'edirne_serez']], sehir: ['Serez', [23.55, 41.09]] },
-  selanik: { halkalar: [['kiyi_selanik1', 'selanik_bizans', 'kiyi_selanik2', 'selanik_tirhala', 'selanik_arnavutluk',
+  selanik: { halkalar: [['kiyi_selanik1', 'kiyi_aynaroz', 'kiyi_selanik2', 'selanik_tirhala', 'selanik_arnavutluk',
     'uskup_selanik', '-serez_selanik']], sehir: ['Selanik', [22.96, 40.67]] },
   tirhala: { halkalar: [['kiyi_tirhala', 'tirhala_atina', 'tirhala_arnavutluk', '-selanik_tirhala']], sehir: ['Tırhala', [21.77, 39.55]] },
   bursa: { halkalar: [['kiyi_bursa', '-bursa_karesi', 'bursa_germiyan', 'bursa_eskisehir', 'bursa_kocaeli']], sehir: ['Bursa', [29.06, 40.18]] },
-  kocaeli: { halkalar: [['kiyi_kocaeliM', 'kocaeli_bizans', 'kiyi_kocaeliK', 'kocaeli_bolu', 'kocaeli_eskisehir',
+  kocaeli: { halkalar: [['kiyi_kocaeliM', 'kiyi_kocaeliB', 'kiyi_kocaeliK', 'kocaeli_bolu', 'kocaeli_eskisehir',
     'bursa_kocaeli']], sehir: ['İzmit', [29.93, 40.83]] },
-  karesi: { halkalar: [['kiyi_karesi', 'karesi_aydin', 'karesi_saruhan', 'karesi_germiyan', 'bursa_karesi']], sehir: ['Balıkesir', [27.88, 39.65]] },
+  karesi: { halkalar: [['kiyi_karesi', 'karesi_saruhan', 'karesi_germiyan', 'bursa_karesi']], sehir: ['Balıkesir', [27.88, 39.65]] },
   eskisehir: { halkalar: [['-kocaeli_eskisehir', '-ankara_eskisehir', 'eskisehir_karaman', 'eskisehir_germiyan',
     'bursa_eskisehir']], sehir: ['Eskişehir', [30.52, 39.78]] },
   bolu: { halkalar: [['kiyi_bolu', 'bolu_candar', 'bolu_ankara', '-kocaeli_bolu']], sehir: ['Bolu', [31.6, 40.73]] },
@@ -314,14 +314,9 @@ const ILLER = {
 };
 
 const ULKELER = {
-  bizans: { ad: 'Bizans', tur: 'saray', halkalar: [
-    ['kiyi_bizansE', '-edirne_bizans'],
-    ['kiyi_bizansA', '-kocaeli_bizans'],
-    ['kiyi_aynaroz', '-selanik_bizans'],
-    ['kiyi_mora', 'atina_bizans'],
-  ], etiketHalka: 0 },
+  bizans: { ad: 'Bizans', tur: 'saray', halkalar: [['kiyi_bizansE', '-edirne_bizans']] },
   sirbistan: { ad: 'Sırbistan', tur: 'saray', halkalar: [['sirbistan_macaristan', 'bosna_sirbistan', '-sirbistan_arnavutluk',
-    'uskup_sirbistan', 'sofya_sirbistan', 'eflak_sirbistan']] },
+    'uskup_sirbistan', 'sofya_sirbistan', 'nigbolu_sirbistan', 'eflak_sirbistan']] },
   eflak: { ad: 'Eflak', tur: 'saray', halkalar: [['eflak_sirbistan', 'eflak_macaristan', 'eflak_bogdan', '-tuna_silistre',
     '-tuna_nigbolu']] },
   germiyan: { ad: 'Germiyan', tur: 'saray', halkalar: [['bursa_germiyan', '-eskisehir_germiyan', '-karaman_germiyan',
@@ -329,10 +324,9 @@ const ULKELER = {
   candar: { ad: 'Candaroğulları', tur: 'saray', halkalar: [['kiyi_candar', 'candar_amasya', 'candar_ankara', '-bolu_candar']] },
   karaman: { ad: 'Karaman', tur: 'saray', halkalar: [['-kiyi_karaman', 'karaman_hamid', 'karaman_germiyan', '-eskisehir_karaman',
     '-ankara_karaman', '-dulkadir_karaman', 'karaman_memluk']] },
-  aydin: { ad: 'Aydın', tur: 'saray', halkalar: [['kiyi_aydin', '-aydin_mentese', 'aydin_germiyan', 'aydin_saruhan',
-    '-karesi_aydin']] },
-  saruhan_mentese: { ad: 'Saruhan ve Menteşe', tur: 'saray', halkalar: [
-    ['karesi_saruhan', '-saruhan_germiyan', 'aydin_saruhan'],
+  aydin: { ad: 'Aydın', tur: 'saray', halkalar: [['kiyi_aydin', '-aydin_mentese', 'aydin_germiyan', 'aydin_saruhan']] },
+  saruhan_mentese: { ad: 'Saruhan ve Menteşe', tur: 'saray', parcaAdlari: ['Saruhan', 'Menteşe'], halkalar: [
+    ['karesi_saruhan', '-saruhan_germiyan', 'aydin_saruhan', '-kiyi_saruhan'],
     ['kiyi_mentese', '-mentese_hamid', 'mentese_germiyan', 'aydin_mentese'],
   ] },
   dulkadir: { ad: 'Dulkadir', tur: 'saray', halkalar: [['-dogu_dulkadir', 'dulkadir_memluk', 'dulkadir_karaman',
@@ -343,7 +337,7 @@ const ULKELER = {
     '-bosna_sirbistan']] },
   arnavutluk: { ad: 'Arnavutluk ve Epir', tur: 'cevre', halkalar: [['kiyi_arnavutluk', 'atina_arnavutluk', 'tirhala_arnavutluk',
     'selanik_arnavutluk', 'uskup_arnavutluk', 'sirbistan_arnavutluk', '-bosna_arnavutluk']] },
-  atina: { ad: 'Atina Dükalığı', tur: 'cevre', halkalar: [['kiyi_atina1', 'atina_bizans', 'kiyi_atina2', 'atina_arnavutluk',
+  atina: { ad: 'Atina Dükalığı', tur: 'cevre', halkalar: [['kiyi_atina1', 'atina_mora', 'kiyi_atina2', 'atina_arnavutluk',
     '-tirhala_atina']] },
   bogdan: { ad: 'Boğdan', tur: 'cevre', halkalar: [['kenar_bogdan', 'bogdan_altinordu', 'kiyi_bogdan', '-silistre_bogdan',
     '-eflak_bogdan', '-macaristan_bogdan']] },
@@ -353,11 +347,14 @@ const ULKELER = {
   ] },
   trabzon: { ad: 'Trabzon', tur: 'cevre', halkalar: [['kiyi_trabzon', 'kenar_trabzon', 'trabzon_dogu', '-sivas_trabzon',
     '-amasya_trabzon']] },
-  dogu: { ad: 'Karakoyunlu ve Akkoyunlu', tur: 'cevre', halkalar: [['kenar_dogu', 'dogu_memluk', 'dogu_dulkadir', '-sivas_dogu',
+  // Erzincan emirliği ile Karakoyunlu ve Akkoyunlu Türkmenlerinin yöresi; dar bir kenar şeridi olduğu için kısa adla yazılır.
+  dogu: { ad: 'Doğu beylikleri', tur: 'cevre', halkalar: [['kenar_dogu', 'dogu_memluk', 'dogu_dulkadir', '-sivas_dogu',
     '-trabzon_dogu']] },
   memluk: { ad: 'Memlûkler', tur: 'cevre', halkalar: [['kiyi_memluk', 'kenar_memluk', 'dogu_memluk', 'dulkadir_memluk',
     'karaman_memluk']] },
   hamid_teke: { ad: 'Hamid ve Teke', tur: 'cevre', halkalar: [['kiyi_teke', 'karaman_hamid', 'hamid_germiyan', 'mentese_hamid']] },
+  // Mora 1402'de Bizans despotluğu ile Latin beylikleri (Ahaya, Venedik limanları) arasında bölünmüştü; oyunda yalnız çevre olarak görünür.
+  mora: { ad: 'Mora', tur: 'cevre', halkalar: [['kiyi_mora', 'atina_mora']] },
 };
 
 const ADALAR = [
@@ -408,6 +405,13 @@ const NEHIRLER = [
 const BOGAZLAR = [
   { ad: 'Çanakkale Boğazı', uclar: ['gelibolu', 'karesi'], cizgi: ['GK', 'KC'] },
   { ad: 'İstanbul Boğazı', uclar: ['edirne', 'kocaeli'], cizgi: [[29.03, 41.17], [29.13, 41.16]] },
+];
+
+// Deniz yolları: bir sarayın bir ile karadan değil denizden ulaştığı bağlar (oyun_verisi.json > saraylar.*.denizle).
+const DENIZ_YOLLARI = [
+  { ad: 'Boğaz geçidi', uclar: ['bizans', 'kocaeli'], cizgi: [[28.99, 41.02], [29.07, 41.02]] },
+  { ad: 'Selanik deniz yolu', uclar: ['bizans', 'selanik'], cizgi: [[28.88, 40.97], [28.2, 40.78], [27.3, 40.52], [26.72, 40.45], [26.42, 40.19],
+    [26.12, 39.98], [25.4, 40.08], [24.55, 39.92], [23.85, 39.78], [23.2, 39.95], [22.86, 40.35], [22.93, 40.6]] },
 ];
 
 const GECILMEZ = [];
@@ -539,13 +543,14 @@ export function haritaUret() {
   const ilAdi = Object.fromEntries(oyun.bolgeler.map((b) => [b.id, b.ad.replace(/\s*\(.*\)$/, '')]));
   const harita = {
     gorunum: [0, 0, GENIS, YUKSEK],
-    izdusum: { boylam: BOY, enlem: EN, not: 'eşit aralıklı silindirik, enlem düzeltmeli' },
+    izdusum: { boylam: BOY, enlem: EN, not: 'eşit aralıklı silindirik; 40-41. enlemde gerçek oran' },
     iller: {},
     ulkeler: {},
     adalar: [],
     denizler: [],
     nehirler: [],
     bogazlar: [],
+    denizYollari: [],
     gecilmez: GECILMEZ,
   };
   for (const [id, t] of Object.entries(ILLER)) {
@@ -566,7 +571,10 @@ export function haritaUret() {
         if (alan(h) > alan(halkalar[secili])) secili = i;
       });
     }
-    harita.ulkeler[id] = { ad: t.ad, tur: t.tur, yol: yolYaz(halkalar), etiket: etiketNoktasi(halkalar[secili], ...yaziKutusu(t.ad, t.tur === 'saray' ? 6.6 : 5.4)) };
+    const harf = t.tur === 'saray' ? 6.6 : 5.4;
+    harita.ulkeler[id] = { ad: t.ad, tur: t.tur, yol: yolYaz(halkalar), etiket: etiketNoktasi(halkalar[secili], ...yaziKutusu(t.ad, harf)) };
+    // Birden çok parçalı ülkede her parça kendi adını taşıyabilir (Saruhan / Menteşe).
+    if (t.parcaAdlari) harita.ulkeler[id].etiketler = t.parcaAdlari.map((ad, i) => ({ ad, nokta: etiketNoktasi(halkalar[i], ...yaziKutusu(ad, harf)) }));
   }
   for (const a of ADALAR) {
     const ada = { ad: a.ad, yol: yolYaz([a.noktalar.map(izdus)]) };
@@ -583,6 +591,7 @@ export function haritaUret() {
     harita.nehirler.push({ ad: n.ad, yol: noktalar.map(izdus).map((p, i) => `${i ? 'L' : 'M'} ${p[0]},${p[1]}`).join(' ') });
   }
   for (const b of BOGAZLAR) harita.bogazlar.push({ ad: b.ad, uclar: b.uclar, cizgi: b.cizgi.map(noktaCoz).map(izdus) });
+  for (const d of DENIZ_YOLLARI) harita.denizYollari.push({ ad: d.ad, uclar: d.uclar, cizgi: d.cizgi.map(noktaCoz).map(izdus) });
   return harita;
 }
 

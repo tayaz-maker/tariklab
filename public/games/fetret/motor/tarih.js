@@ -1,6 +1,20 @@
 import { turAdi } from "./takvim.js";
 import { bolgeleri } from "./durum.js";
 
+/**
+ * Sonucu olay anında belli olmayan dünya olayları (oldu: null) oyun durumundan okunur:
+ * kararı oyuncuya kartla sorulanlar ve gerçekleşmesi şehzadenin kendi yoluna bağlı olanlar.
+ * true: oldu; false: olmadı; null: henüz belli değil.
+ */
+const kartKarari = (d, kart) => d.gorulenKartlar.includes(kart) && !d.bekleyen.some((b) => b.kart === kart);
+const DURUMDAN_OKUNAN = {
+  gelibolu_antlasmasi: (d) => (d.bayraklar.geliboluImzalandi ? true : kartKarari(d, "gelibolu_masasi") ? false : null),
+  mircea_silistre: (d) => (d.bayraklar.silistreEflakta ? true : kartKarari(d, "c_dis_eflak_dobruca") ? false : null),
+  kirsehir_ittifaki: (d) => (d.bayraklar.kirsehir ? true : d.bekleyen.some((b) => b.olay === "kirsehir_ittifaki") ? null : false),
+  // Musa Eflak'a çıktığı an kayıt "oldu" diye yazılır; yazılmadıysa birkaç mevsim beklenir, sonra olmadı sayılır.
+  musa_rumeliye_gecer: (d, veri, sonuc) => (d.sonuc || d.tur - sonuc.tur > 4 ? false : null),
+};
+
 /** Verilen turda tarihteki durum: o tura kadarki en son tarihî akış kaydı. */
 export function tarihiAn(veri, tur) {
   let an = null;
@@ -42,22 +56,23 @@ export function tarihtenSapma(durum, veri) {
         tarihte,
         oyunda: oyunda ?? null,
         kaynak: an.kaynak,
-        metin: `Tarihte ${turAdi(tur)} geldiğinde ${veri.bolge[bolge].ad} ${veri.sehzade[tarihte].ad} elindeydi; bu oyunda ${oyunda ? kimde + " elinde" : "sahipsiz"}.`,
+        metin: `Tarihte ${turAdi(tur)} geldiğinde ${veri.bolge[bolge].kisa} ${veri.sehzade[tarihte].ad} elindeydi; bu oyunda ${oyunda ? kimde + " elinde" : "sahipsiz"}.`,
       });
     }
   }
   for (const [id, planli] of Object.entries(durum.dunya)) {
     const olay = veri.olay[id];
     const sonuc = durum.olaySonucu[id];
-    if (planli === null) {
+    const oldu = sonuc ? (sonuc.oldu ?? DURUMDAN_OKUNAN[id]?.(durum, veri, sonuc) ?? null) : null;
+    if (oldu === true) {
+      // Kaynakların mevsimini vermediği olaylarda (mevsimPayi) bir mevsimlik kayma sapma sayılmaz.
+      if (Math.abs(sonuc.tur - olay.tur) > (olay.mevsimPayi ?? 0)) {
+        farklar.push({ tur: "olay", olay: id, tarihte: olay.tur, oyunda: sonuc.tur, kaynak: olay.kaynak, metin: `${olay.ad}: tarihte ${turAdi(olay.tur)}, bu oyunda ${turAdi(sonuc.tur)}.` });
+      }
+    } else if (planli === null) {
       if (durum.tur > olay.tur) farklar.push({ tur: "olay", olay: id, tarihte: olay.tur, oyunda: null, kaynak: olay.kaynak, metin: `Tarihte ${turAdi(olay.tur)}: ${olay.ad}. Bu oyunda hiç yaşanmadı.` });
-      continue;
-    }
-    if (!sonuc) continue;
-    if (sonuc.oldu === false) {
+    } else if (oldu === false) {
       farklar.push({ tur: "olay", olay: id, tarihte: olay.tur, oyunda: null, kaynak: olay.kaynak, metin: `Tarihte ${turAdi(olay.tur)}: ${olay.ad}. Bu oyunda şartlar oluşmadı; yaşanmadı.` });
-    } else if (sonuc.oldu && sonuc.tur !== olay.tur) {
-      farklar.push({ tur: "olay", olay: id, tarihte: olay.tur, oyunda: sonuc.tur, kaynak: olay.kaynak, metin: `${olay.ad}: tarihte ${turAdi(olay.tur)}, bu oyunda ${turAdi(sonuc.tur)}.` });
     }
   }
   return farklar;

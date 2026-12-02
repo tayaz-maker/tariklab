@@ -39,6 +39,7 @@ export function durumSorunlari(durum, veri) {
       continue;
     }
     if (typeof x.hayatta !== "boolean") s.push(`${p}: hayatta alanı geçersiz.`);
+    if (typeof x.emanet !== "boolean") s.push(`${p}: emanet alanı geçersiz.`);
     if (!["hukumdar", "surgun", "tutsak", "olu"].includes(x.durum)) s.push(`${p}: durum geçersiz.`);
     if (!Number.isFinite(x.akce) || !Number.isFinite(x.asker) || x.asker < 0) s.push(`${p}: hazine ya da asker geçersiz.`);
     for (const m of MESRUIYET) if (!Number.isFinite(x.mesruiyet?.[m]) || x.mesruiyet[m] < 0 || x.mesruiyet[m] > 100) s.push(`${p}: ${m} meşruiyeti geçersiz.`);

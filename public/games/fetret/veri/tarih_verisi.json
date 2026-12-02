@@ -181,6 +181,231 @@
       "kunye": "\"Çelebi Mehmed\" biyografisi, Biyografya.",
       "url": "https://www.biyografya.com/biyografi/13959?lang=en",
       "tur": "ansiklopedi-ikincil"
+    },
+    "WP-EMINE": {
+      "kunye": "\"Emine Hatun\", İngilizce Wikipedia (Kastritsis 2007, s. 106-107 atıflı).",
+      "url": "https://en.wikipedia.org/wiki/Emine_Hatun",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "BELLETEN-ILALDI": {
+      "kunye": "Hamit Şafakcı, \"Osmanlı ile Karamanlı Arasında Bir Kadın: İlaldı Hatun\", Belleten (Sakaoğlu atıflı dipnot: Emine Hatun, Dulkadiroğlu Süli Bey'in kızı).",
+      "url": "https://belleten.gov.tr/tam-metin-pdf/2634/tur",
+      "tur": "makale"
+    },
+    "TDV-SILISTRE": {
+      "kunye": "Machiel Kiel, \"Silistre\", TDV İslâm Ansiklopedisi, c. 37, İstanbul 2009, s. 202-205.",
+      "url": "https://islamansiklopedisi.org.tr/silistre",
+      "tur": "ansiklopedi"
+    },
+    "TDV-DOBRUCA": {
+      "kunye": "Kemal H. Karpat, \"Dobruca\", TDV İslâm Ansiklopedisi, c. 9, 1994, s. 482-486.",
+      "url": "https://islamansiklopedisi.org.tr/dobruca",
+      "tur": "ansiklopedi"
+    },
+    "WP-MIRCEA": {
+      "kunye": "\"Mircea the Elder\", İngilizce Wikipedia (Giurescu, Istoria Românilor atıflı).",
+      "url": "https://en.wikipedia.org/wiki/Mircea_the_Elder",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "KURE-SILISTRE": {
+      "kunye": "\"Silistre\", Küre Ansiklopedi (Kiel'in TDV maddesini izler).",
+      "url": "https://kureansiklopedi.com/tr/detay/silistre-2",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "KURE-SULEYMAN": {
+      "kunye": "Levent Kayapınar, \"Süleyman Çelebi, Emîr\", Küre Ansiklopedi (TDV İslâm Ansiklopedisi maddesine dayalı metin).",
+      "url": "https://kureansiklopedi.com/tr/detay/suleyman-celebi-emir-2",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "KURE-MUSA": {
+      "kunye": "Fahameddin Başar, \"Mûsâ Çelebi\", Küre Ansiklopedi (TDV İslâm Ansiklopedisi maddesine dayalı metin), 2024.",
+      "url": "https://kureansiklopedi.com/tr/detay/musa-celebi-2",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "KILIC2012": {
+      "kunye": "Şahin Kılıç, \"Musa Çelebi 1403'te 'Sultan' oldu mu? Bizans ve Osmanlı Kaynaklarına Göre Yeni Bir Değerlendirme\", U.Ü. Fen-Edebiyat Fakültesi Sosyal Bilimler Dergisi 13/23 (2012/2), s. 283-296.",
+      "url": "https://dergipark.org.tr/en/download/article-file/214272",
+      "tur": "makale"
+    },
+    "YUKSEL2017": {
+      "kunye": "Hasan Yüksel, \"Kadı Burhaneddin'in Damadı Mezid Bey\", ASOBİD - Amasya Üniversitesi Sosyal Bilimler Dergisi 1/1 (2017), s. 127-142.",
+      "url": "https://dergipark.org.tr/en/download/article-file/316393",
+      "tur": "makale"
+    },
+    "BIYOGRAFYA-MEHMED2": {
+      "kunye": "\"Sultan Çelebi Mehmed\" biyografisi, Biyografya.",
+      "url": "https://www.biyografya.com/biyografi/16760",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-SMYRNA": {
+      "kunye": "\"Siege of Smyrna\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Siege_of_Smyrna",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-ANKARA": {
+      "kunye": "\"Battle of Ankara\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Ankara",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-YAKUB2": {
+      "kunye": "\"Yakub II\" (Germiyan), İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Yakub_II",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-CLAVIJO": {
+      "kunye": "\"Ruy González de Clavijo\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Ruy_Gonz%C3%A1lez_de_Clavijo",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "HT-TIMUR": {
+      "kunye": "\"The Death of Tamerlane\", History Today (Months Past dizisi).",
+      "url": "https://www.historytoday.com/archive/months-past/death-tamerlane",
+      "tur": "makale"
+    },
+    "TDV-CANDARLI-ALI": {
+      "kunye": "M. Münir Aktepe, \"Çandarlı Ali Paşa\", TDV İslâm Ansiklopedisi, 1993.",
+      "url": "https://islamansiklopedisi.org.tr/candarli-ali-pasa",
+      "tur": "ansiklopedi"
+    },
+    "TDV-MEVLID": {
+      "kunye": "\"Mevlid (Süleyman Çelebi)\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/mevlid--suleyman-celebi",
+      "tur": "ansiklopedi"
+    },
+    "TDV-AHMEDI": {
+      "kunye": "\"Ahmedî\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/ahmedi",
+      "tur": "ansiklopedi"
+    },
+    "WP-STEFAN-LAZAREVIC": {
+      "kunye": "\"Stefan Lazarević\", İngilizce Wikipedia (Kostenetsli Konstantin ve Kastritsis 2007 atıflı).",
+      "url": "https://en.wikipedia.org/wiki/Stefan_Lazarevi%C4%87",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "TDV-MUSA": {
+      "kunye": "\"Mûsâ Çelebi\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/musa-celebi",
+      "tur": "ansiklopedi"
+    },
+    "TDV-BEDREDDIN": {
+      "kunye": "\"Bedreddin Simâvî\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/bedreddin-simavi",
+      "tur": "ansiklopedi"
+    },
+    "TDV-CENEVIZ": {
+      "kunye": "Aldo Gallotta, \"Ceneviz\", TDV İslâm Ansiklopedisi, c. 7, İstanbul 1993, s. 363-365.",
+      "url": "https://islamansiklopedisi.org.tr/ceneviz",
+      "tur": "ansiklopedi"
+    },
+    "TDV-GERMIYAN": {
+      "kunye": "Mustafa Çetin Varlık, \"Germiyanoğulları\", TDV İslâm Ansiklopedisi, 1996.",
+      "url": "https://islamansiklopedisi.org.tr/germiyanogullari",
+      "tur": "ansiklopedi"
+    },
+    "TDV-CANDAROGULLARI": {
+      "kunye": "Yaşar Yücel, \"Candaroğulları\", TDV İslâm Ansiklopedisi, c. 7, 1993.",
+      "url": "https://islamansiklopedisi.org.tr/candarogullari",
+      "tur": "ansiklopedi"
+    },
+    "TDV-SARUHAN": {
+      "kunye": "Feridun Emecen, \"Saruhanoğulları\", TDV İslâm Ansiklopedisi, 2009.",
+      "url": "https://islamansiklopedisi.org.tr/saruhanogullari",
+      "tur": "ansiklopedi"
+    },
+    "TDV-KARAMAN": {
+      "kunye": "Faruk Sümer, \"Karamanoğulları\", TDV İslâm Ansiklopedisi, c. 24, 2001, s. 454-460.",
+      "url": "https://islamansiklopedisi.org.tr/karamanogullari",
+      "tur": "ansiklopedi"
+    },
+    "TDV-ISFENDIYAR": {
+      "kunye": "\"İsfendiyar Bey\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/isfendiyar-bey",
+      "tur": "ansiklopedi"
+    },
+    "TDV-TIMAR": {
+      "kunye": "\"Tımar\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/timar",
+      "tur": "ansiklopedi"
+    },
+    "TDV-PARA": {
+      "kunye": "\"Para\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/para",
+      "tur": "ansiklopedi"
+    },
+    "KURE-AKCE": {
+      "kunye": "\"Akçe\", Küre Ansiklopedi.",
+      "url": "https://kureansiklopedi.com/tr/detay/akce-2",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "TDV-KAZASKER": {
+      "kunye": "\"Kazasker\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/kazasker",
+      "tur": "ansiklopedi"
+    },
+    "TDV-PENCIK": {
+      "kunye": "\"Pençik\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/pencik",
+      "tur": "ansiklopedi"
+    },
+    "TDV-AHI-BABA": {
+      "kunye": "\"Ahî Baba\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/ahi-baba",
+      "tur": "ansiklopedi"
+    },
+    "WP-AHIS": {
+      "kunye": "\"Ahis\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Ahis",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-GALLIPOLI1416": {
+      "kunye": "\"Battle of Gallipoli (1416)\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Gallipoli_(1416)",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-DRAGON": {
+      "kunye": "\"Order of the Dragon\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Order_of_the_Dragon",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "BRITANNICA-NICOPOLIS": {
+      "kunye": "\"Crusade of Nicopolis\", Encyclopaedia Britannica.",
+      "url": "https://www.britannica.com/topic/Crusade-of-Nicopolis",
+      "tur": "ansiklopedi"
+    },
+    "BRITANNICA-SCHISM": {
+      "kunye": "\"Western Schism\", Encyclopaedia Britannica.",
+      "url": "https://www.britannica.com/event/Western-Schism",
+      "tur": "ansiklopedi"
+    },
+    "WP-QARAYUSUF": {
+      "kunye": "\"Qara Yusuf\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Qara_Yusuf",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "BRITANNICA-TIMUR": {
+      "kunye": "\"Timur\", Encyclopaedia Britannica.",
+      "url": "https://www.britannica.com/topic/Timur",
+      "tur": "ansiklopedi"
+    },
+    "WP-BOUCICAUT": {
+      "kunye": "\"Jean II Le Maingre\" (Boucicaut), İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Jean_II_Le_Maingre",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-MUSTAFA-CELEBI": {
+      "kunye": "\"Mustafa Çelebi\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Mustafa_%C3%87elebi",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "WP-TIMURID-SUCCESSION": {
+      "kunye": "\"Timurid War of Succession\", İngilizce Wikipedia.",
+      "url": "https://en.wikipedia.org/wiki/Timurid_War_of_Succession",
+      "tur": "ansiklopedi-ikincil"
+    },
+    "TDV-YENICERI": {
+      "kunye": "\"Yeniçeri\", TDV İslâm Ansiklopedisi.",
+      "url": "https://islamansiklopedisi.org.tr/yeniceri",
+      "tur": "ansiklopedi"
     }
   },
   "kisiler": [
@@ -1313,6 +1538,24 @@
       "celiski": null
     },
     {
+      "id": "mircea_silistre",
+      "ad": "Mircea Silistre'yi ve Dobruca'yı geri alır",
+      "tarih": {
+        "yil": 1404,
+        "ay": 6
+      },
+      "ozet": "Eflak voyvodası Mircea, Ankara bozgunundan sonraki karışıklıkta Silistre'yi yeniden aldı ve 1418'deki ölümüne dek elinde tuttu; Dobruca'ya da yeniden girdi. Osmanlılar Silistre'yi ve Dobruca'yı ancak 1419 baharında, Çelebi Mehmed döneminde geri aldı.",
+      "kaynak": [
+        "TDV-SILISTRE",
+        "KURE-SILISTRE",
+        "TDV-DOBRUCA",
+        "WP-MIRCEA"
+      ],
+      "not": "TDV yalnız 'Ankara Savaşı'ndan sonra' der; yılı 1404 olarak WP-MIRCEA verir. Ay doğrulanmadı; oyun takvimi için yıl ortası alındı.",
+      "guven": "orta",
+      "celiski": null
+    },
+    {
       "id": "timur_olumu",
       "ad": "Timur'un ölümü",
       "tarih": {
@@ -1372,9 +1615,10 @@
         "WP-MUSA",
         "TDV-FETRET"
       ],
-      "not": "İttifakın ayrıntıları açık değildir; mevsim bilinmiyor.",
+      "not": "İttifakın ayrıntıları açık değildir; kaynaklar mevsimi vermez (oyun takvimi ilkbaharı esas alır, bir mevsimlik kayma sapma sayılmaz).",
       "guven": "dusuk",
-      "celiski": null
+      "celiski": null,
+      "mevsimPayi": 1
     },
     {
       "id": "musa_rumeliye_gecer",
@@ -1390,10 +1634,10 @@
         "WP-MUSA",
         "ELAM2011"
       ],
-      "not": "Kastritsis yılı soru işaretiyle verir (1409?). Mevsim bilinmiyor.",
+      "not": "Kastritsis yılı soru işaretiyle verir (1409?) ve Musa'nın Rumeli'deki ilk işlerini Eylül 1409 sonrasına koyar; TDV'nin Mehmed I maddesi 1406 der. Oyun takvimi 1409 yazını esas alır; kaynaklar mevsimi vermediği için bir mevsimlik kayma sapma sayılmaz.",
       "guven": "orta",
       "celiski": {
-        "konu": "Geçişi kimin örgütlediği",
+        "konu": "Geçişin yılı ve onu kimin örgütlediği",
         "versiyonlar": [
           {
             "iddia": "Mehmed'in İsfendiyar ve Mircea ile ittifakının işi (Osmanlı kronikleri).",
@@ -1408,9 +1652,17 @@
               "ELAM2011",
               "DP-MUSTAFA"
             ]
+          },
+          {
+            "iddia": "Geçiş 1406'da oldu (TDV, Mehmed I maddesi); Kastritsis 1409'u soru işaretiyle verir.",
+            "kaynak": [
+              "TDV-MEHMED1",
+              "KASTRITSIS"
+            ]
           }
         ]
-      }
+      },
+      "mevsimPayi": 1
     },
     {
       "id": "mehmed_bursayi_geri_alir",

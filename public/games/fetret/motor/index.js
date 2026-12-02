@@ -24,7 +24,7 @@ import { tertipMetni } from "./tertip.js";
 
 export { MESRUIYET, MESRUIYET_ADI, SEHZADELER, ETIKETLER, BECERILER, BECERI_ADI, AKTOR_TURLERI, AKTOR_TUR_ADI, TEMALAR, KOSUL_ANAHTARLARI, ETKI_ANAHTARLARI, veriHazirla, veriDenetle } from "./veri.js";
 export { TUR_SAYISI, MEVSIMLER, BASLANGIC_YILI, turBilgisi, turAdi, tarihtenTura } from "./takvim.js";
-export { OYUN_KIMLIGI, DURUM_SURUMU, MODLAR, klon, yasayanlar, serbestler, bolgeleri, beyPayi, hamGelir, insanGucu, gucPuani, gucPayi, servetPayi, mesruiyetOrtalamasi, taraftarlar, makamSahibi, makamBecerisi, ahitBul, kusatmasi, icerde, ittifakli, siyasetCarpani } from "./durum.js";
+export { OYUN_KIMLIGI, DURUM_SURUMU, MODLAR, klon, yasayanlar, serbestler, bolgeleri, beyPayi, hamGelir, insanGucu, gucPuani, gucPayi, servetPayi, mesruiyetOrtalamasi, taraftarlar, makamSahibi, makamBecerisi, ahitBul, kusatmasi, icerde, ittifakli, siyasetCarpani, musaYolda } from "./durum.js";
 export { ESIK, sadakatDokumu, sadakatHedefi, erisir, bogazAcik, gemiDostu } from "./sadakat.js";
 export { KAN_BEDELI, FETVA_ESIGI, fetvaEsigi, olumEtiketi, iddiaciSuruyor } from "./kardes.js";
 export { EN_AZ_SEFER_ASKERI, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, seferTahmini, yurtCarpani } from "./savas.js";
@@ -36,7 +36,7 @@ export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri } from "./k
 export { hedefDurumu } from "./hedef.js";
 export { DUNYA_OLAYLARI } from "./tur.js";
 export { kosulSaglar, enGucluRakip } from "./kosul.js";
-export { divanPuani } from "./rakip.js";
+export { divanPuani, siyasetPuanlari } from "./rakip.js";
 export { tarihiAn, tarihtenSapma, tarihiSonuc } from "./tarih.js";
 export { KAYIT_ANAHTARI, YUVA_SAYISI, durumSorunlari, kayitMetni, kayittanYukle, yuvayaKaydet, yuvadanYukle, yuvaBilgileri, yuvayiSil } from "./kayit.js";
 export { iHali, eHali, inHali } from "./dil.js";
@@ -130,6 +130,7 @@ export function ozet(durum, veri) {
       konum: s.konum,
       saray: s.saray,
       tutan: s.tutan,
+      emanet: s.emanet,
       akce: Math.floor(s.akce),
       asker: Math.round(s.asker),
       orduTavani: s.hayatta ? orduTavani(durum, veri, p) : 0,
