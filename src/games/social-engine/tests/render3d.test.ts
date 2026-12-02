@@ -194,3 +194,38 @@ test("from far off a figure is drawn with half the triangles, and is the same fi
     detail(true);
   }
 });
+
+test("a lumped ball is still one closed skin: corners that met still meet, and it is still wound outward", () => {
+  const g = new Geo(4096);
+  g.orb(3, 4, 2, 0.6, 0.6, 0.5, [0.3, 0.5, 0.2], 16, 10);
+  const places = (): Set<string> => {
+    const s = new Set<string>();
+    for (let i = 0; i < g.n; i++) s.add(`${g.data[i * STRIDE].toFixed(5)},${g.data[i * STRIDE + 1].toFixed(5)},${g.data[i * STRIDE + 2].toFixed(5)}`);
+    return s;
+  };
+  const before = places().size;
+  // (the middle of the ball, in the mesh's own space: half-way between its extremes while it is still a ball)
+  const mid = [0, 1, 2].map((a) => {
+    let lo = Infinity,
+      hi = -Infinity;
+    for (let i = 0; i < g.n; i++) {
+      lo = Math.min(lo, g.data[i * STRIDE + a]);
+      hi = Math.max(hi, g.data[i * STRIDE + a]);
+    }
+    return [(lo + hi) / 2, (hi - lo) / 2];
+  });
+  g.lump(0, g.n, 3, 4, 2, 0.085, 0.37);
+  assert.equal(places().size, before, "no seam has opened: the same number of distinct corners as before");
+  const w = windings(g);
+  assert.equal(w.against, 0, `${w.against} triangles turned inside out by the lumping`);
+  // and it really is a lump now: its corners no longer lie at one distance from the middle
+  let lo = Infinity,
+    hi = 0;
+  for (let i = 0; i < g.n; i++) {
+    const o = i * STRIDE,
+      d = Math.hypot((g.data[o] - mid[0][0]) / mid[0][1], (g.data[o + 1] - mid[1][0]) / mid[1][1], (g.data[o + 2] - mid[2][0]) / mid[2][1]);
+    lo = Math.min(lo, d);
+    hi = Math.max(hi, d);
+  }
+  assert.ok(hi - lo > 0.08 && hi < 1.25 && lo > 0.75, `swells and dips of ${lo.toFixed(2)}…${hi.toFixed(2)} radii (want a visible lump that stays a clump)`);
+});

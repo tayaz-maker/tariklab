@@ -139,6 +139,31 @@ export class Geo {
       }
     }
   }
+  /**
+   * Corners `from`..`to` are pushed in and out along their line from (x, y, h), by a slow wave over
+   * the direction they lie in: a ball becomes a lump, no two alike. Corners that shared a place
+   * still share it, since the push depends on the direction alone.
+   */
+  lump(from: number, to: number, x: number, y: number, h: number, amount: number, seed: number): void {
+    const c = this.w([x, y, h]),
+      d = this.data,
+      p = seed * 6.283;
+    for (let i = from; i < to; i++) {
+      const o = i * STRIDE,
+        vx = d[o] - c[0],
+        vy = d[o + 1] - c[1],
+        vz = d[o + 2] - c[2],
+        vl = Math.hypot(vx, vy, vz);
+      if (vl < 1e-6) continue;
+      const ux = vx / vl,
+        uy = vy / vl,
+        uz = vz / vl,
+        f = 1 + amount * (Math.sin(ux * 4.3 + p) * Math.sin(uz * 3.7 + p * 1.7) + 0.7 * Math.sin(uy * 5.1 + p * 2.3) * Math.sin((ux + uz) * 3.1 + p * 0.6) + 0.45 * Math.sin(ux * 8.9 - uz * 7.3 + uy * 6.1 + p * 3.1));
+      d[o] = c[0] + vx * f;
+      d[o + 1] = c[1] + vy * f;
+      d[o + 2] = c[2] + vz * f;
+    }
+  }
   /** A triangle through three game-space points (x, y, h). */
   tri(a: V3, b: V3, c: V3, col: V3, ua = this.glow, va = this.on, ub = this.glow, vb = this.on, uc = this.glow, vc = this.on): void {
     this.grow(3);
