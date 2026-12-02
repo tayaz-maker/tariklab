@@ -1928,3 +1928,7 @@ Each living rival's card on the Street tab gets a "Laf at" (Talk) button. It ask
 ## 2026-12-02 — FETRET: narrative endpoint `/api/ai/fetret`
 
 A second AI route next to `/api/ai/line`, same pattern and same environment variables (`ANTHROPIC_API_KEY` first, then `XAI_API_KEY`; `AI_MODEL`, `AI_DISABLED`, `AI_DAILY_LIMIT`). No new Worker, binding or dependency. `GET` reports whether a provider is configured without calling a model; `POST` accepts `{ tur, olgular, oyuncuMetni? }`, builds the prompt on the server from `public/games/fetret/motor/anlati-istem.js` (the same file the browser engine uses for schemas), and answers `{ ok, cikti }` or `{ ok: false, neden }`. Same-origin check, JSON only, body cap, 20 requests a minute per client plus the shared daily cap, 9 s provider timeout. The game validates every answer again in the browser and falls back to its own templates, so with no key configured the game is complete and makes no model calls. Files: `src/lib/ai/fetret-anlati.ts`, `src/routes/api.ai.fetret.ts`, `src/routeTree.gen.ts`; tests `scripts/fetret-ai-sunucu.test.mjs`, `scripts/fetret-anlati-browser.mjs` (fake model in the browser: valid, invalid, hostile, unreachable).
+
+## 2026-12-02 — FETRET: release record
+
+PR #329 merged as 3dc1bab. The Cloudflare Workers build for that commit failed while the same build passes locally and in CI; the two main commits before it failed the Cloudflare build too. This docs-only change records the release state in `docs/fetret/` and lets the Cloudflare Git integration build main again.
