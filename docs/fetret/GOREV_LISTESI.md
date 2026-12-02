@@ -7,7 +7,7 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 | No | Madde | Durum | Kanıt |
 |---|---|---|---|
 | G-01 | Repo incelendi: mevcut oyunların yapısı, Cloudflare Workers dağıtımı, AI altyapısı | BITTI | Repo yapısı ve kuralları K-01, K-02, K-03, K-21'de; oyun `public/games/fetret/` altında, testler `scripts/fetret-*.test.mjs`. |
-| G-02 | Aynı yapı ve repo kuralları kullanılıyor (PR, test, Cloudflare yayın doğrulama) | DEVAM | Dal `fetret/faz-1-cekirdek-motor`; testler repo test komutuna giriyor. CI için `fetret-quality.yml` eklendi (K-63). PR Faz 2'de, katalog kaydı, birleştirme ve Cloudflare doğrulaması Faz 5'te (K-64). |
+| G-02 | Aynı yapı ve repo kuralları kullanılıyor (PR, test, Cloudflare yayın doğrulama) | BITTI | PR #329 ana dala alındı (squash, 3dc1bab); PR'da ve ana dalda `ci`, `tc-job-start-outcome`, `Boardworld quality`, `FETRET quality` yeşil. Yayın ve canlı doğrulama F5-3 ve S-18 satırlarında. |
 | G-03 | Bu görev listesi yazıldı; promptun tüm maddeleri ayrı satır | BITTI | Bu dosya: 10 bölüm (0-9), 95 numaralı madde. |
 | G-04 | Belirsiz kararlar KARAR_GUNLUGU.md'ye tek satırla yazılıyor | BITTI | KARAR_GUNLUGU.md: K-01 ... K-94. |
 
