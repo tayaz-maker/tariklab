@@ -91,7 +91,7 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 | F4-1 | Faz 4: serbest yazıyla diplomasi + söz/ihanet hafızası (B), alternatif tarih (D) | BITTI | B ve D tarayıcıda çalışıyor. Kanıt: A-04, A-06, A-07 satırları; `node scripts/fetret-anlati-browser.mjs`. Bağımsız denetim (Faz 3-4) yapıldı; bulguları düzeltildi ve testlendi (K-86 ... K-90). |
 | F5-1 | Faz 5: bot denge testi (4 şehzade için binlerce bot oyunu), kazanma oranları dengelendi | BITTI | `node scripts/fetret-denge.mjs --oyun 1000` -> 4000 oyun; rapor `docs/fetret/DENGE_RAPORU.md` (ayardan önce ve sonra, gerekçeli ayarlar; K-91 ... K-93). Süleyman %30,3, Mehmed %26,6, Musa %9,6 (bant sınırında), İsa %3,4 (bandın altında: bilinen eksik). |
 | F5-2 | Faz 5: cila ve mobil | BLOKE | BLOKE: kullanıcının "işi bitir, yayınla" talimatı ve biten kullanım hakkı nedeniyle K-73'teki cila kalemleri yapılmadı (akçe biriktiğinde harcanacak yeni iş, düğme yığınının gruplanması, İstanbul simgesi ve Halkidiki sınırı, haritanın minyatür dokusu). Mobil yapıldı ve sınandı: iki tam oyun ve anlatı senaryosu 390x844 dokunmatik ekranda, her ekranda yatay taşma denetimiyle geçti. |
-| F5-3 | Faz 5: yayın ve yayın doğrulama | BEKLIYOR | |
+| F5-3 | Faz 5: yayın ve yayın doğrulama | BITTI | #329 (3dc1bab) ve #340 (e3d7699) ana dala alındı; 3dc1bab'nin Cloudflare derlemesi düştü (K-95), e3d7699'unki başarılı. `cloudflare-production.yml` expected_sha=e3d769975b646b5c5db3082ddbf851d80f434363 ile çalıştırıldı (run 46961938589): www ve workers.dev üretim işleri ile beş yayın sonrası işi başarılı. |
 
 ## 7. Çalışma kuralları
 
@@ -100,7 +100,7 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 | C-01 | Çalışmayan ya da test edilmemiş hiçbir şey "bitti" denmedi; sayılar ve tarihler çalıştırılarak doğrulandı | BITTI | Her madde test adıyla ya da komut çıktısıyla kanıtlandı; yapılamayanlar BLOKE diye yazıldı (T-03, F5-2). |
 | C-02 | Faz 1-2'de oynanış kalitesine odaklanıldı | BITTI | Faz 1-2: denge ve oynanış için K-23 ... K-28, K-42 ... K-47, K-51 ... K-58, K-65 ... K-73 kararları; bot oyunlarıyla ve bağımsız oynanışla ölçüldü. |
 | C-03 | Uzun işlerde tek satırlık durum mesajları | BITTI | Oturum boyunca kısa durum mesajları gönderildi. |
-| C-04 | En sonda: oyunun adresi, nasıl oynanır, bilinen eksikler, karar günlüğü özeti | BEKLIYOR | |
+| C-04 | En sonda: oyunun adresi, nasıl oynanır, bilinen eksikler, karar günlüğü özeti | BITTI | Son rapor sohbette verildi: adres, nasıl oynanır, bilinen eksikler, karar günlüğü özeti. |
 
 ## 8. Tamamlama garantisi
 
@@ -123,8 +123,8 @@ Durumlar: `BEKLIYOR` / `DEVAM` / `BITTI` / `BLOKE`. Bir madde ancak kanıtla `BI
 | S-15 | Son kabul 4: tarih verisindeki her kaydın kaynak notu var (otomatik kontrol) | BITTI | Test: "her tarih kaydının kaynağı, kaynak notu ve güven düzeyi var; kaynak anahtarları tanımlı". |
 | S-16 | Son kabul 5: bot dengesi raporu (kazanma oranları ve gerekçeli ayar) | BITTI | `docs/fetret/DENGE_RAPORU.md`: 4000 oyun, kazanma oranları, gerekçeli ayarlar, bilinen eksikler. |
 | S-17 | Son kabul 6: mobil ve masaüstünde ekran kontrolü | BITTI | `node scripts/fetret-browser.mjs` (dört şehzade, dört tam oyun, yalnız ekrandaki düğmelerle; 1366x768 ve 390x844) ve `node scripts/fetret-anlati-browser.mjs` (5 senaryo): her ekranda yatay taşma, ham değer ve İngilizce söz taraması; ekran görüntüleri gözle incelendi (`artifacts/fetret/`). |
-| S-18 | Son kabul 7: yayınlanan adreste canlı doğrulama | BEKLIYOR | |
-| S-19 | Son raporda bu listenin tamamı gösterildi (kaç BITTI, kaç BLOKE, kanıtlar) | BEKLIYOR | |
+| S-18 | Son kabul 7: yayınlanan adreste canlı doğrulama | BLOKE | Canlıda doğrulanan: `https://www.tariklab.com/games/fetret/` sayfası (başlık "FETRET 1402-1413 · TarikLab"), `arayuz/uygulama.js`, `stil.css`, `veri/kartlar.json` sunuluyor; `GET /api/ai/fetret` -> `{"ok":true,"acik":true}` (sağlayıcı anahtarı tanımlı). BLOKE kısmı: canlı adreste tarayıcıyla oynanış ve gerçek modelin yanıtı bu ortamdan sınanamadı (bu çalışma ortamı siteye tarayıcıyla ve POST isteğiyle ulaşamıyor; kullanıcının Chrome eklentisi bağlı değildi). Aynı kod, yerel sunucuda dört tam oyun ve beş anlatı senaryosuyla sınandı. |
+| S-19 | Son raporda bu listenin tamamı gösterildi (kaç BITTI, kaç BLOKE, kanıtlar) | BITTI | Son raporda listenin tamamı ve sayımları verildi. |
 
 ## 9. Paradox düzeyi derinlik (22:53 talimatı; ölçüt K-14)
 
