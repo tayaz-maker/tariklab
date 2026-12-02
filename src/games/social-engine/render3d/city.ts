@@ -152,7 +152,7 @@ function tree(g: Geo, x: number, y: number, v: number): void {
           t = Math.max(0, Math.min(1, (d - 0.92) / 0.5));
         open = Math.min(open, t * t * (3 - 2 * t));
       }
-      const f = 0.5 + 0.5 * open;
+      const f = 0.56 + 0.44 * open;
       g.data[o + 6] *= f;
       g.data[o + 7] *= f;
       g.data[o + 8] *= f;
@@ -167,7 +167,7 @@ function tree(g: Geo, x: number, y: number, v: number): void {
     g.orb(cx + Math.cos(a) * Math.cos(el) * R * 1.05, y + Math.sin(a) * Math.cos(el) * R * 1.05, 2.42 * k + Math.sin(el) * R * 0.86, r, r, r * 0.9, tone(2.42 * k + Math.sin(el) * R * 0.86, i + 60), 9, 6);
   }
   // one mass, lit from one side, darker in its depths
-  g.volume(leaf0, cx, y, 2.35 * k, 1.12 * k, 1.0 * k, 0.5, 0.4);
+  g.volume(leaf0, cx, y, 2.35 * k, 1.12 * k, 1.0 * k, 0.5, 0.36);
   g.mat = MAT.plain;
 }
 

@@ -258,12 +258,41 @@ function paintFace(c: Ctx, b: Building, st: Style, which: "x" | "y", wins: Win[]
   };
   const glass = (u: number, v: number, w: number, h: number) => {
     R(u, v, w, h, PAL.glass);
+    if (flatFace) {
+      // in 3D the pane mirrors the real sky (the shader's work); what is painted here is its depth:
+      // set back in the wall, it lies in the shade of its lintel and of one jamb
+      const top = Math.min(3.4, h * 0.2),
+        side = Math.min(2.4, w * 0.17);
+      let g = c.createLinearGradient(0, -(v + h), 0, -(v + h) + top);
+      g.addColorStop(0, "rgba(6,11,18,0.62)");
+      g.addColorStop(1, "rgba(6,11,18,0)");
+      c.fillStyle = g;
+      c.fillRect(u, -(v + h), w, top);
+      g = c.createLinearGradient(u, 0, u + side, 0);
+      g.addColorStop(0, "rgba(6,11,18,0.5)");
+      g.addColorStop(1, "rgba(6,11,18,0)");
+      c.fillStyle = g;
+      c.fillRect(u, -(v + h), side, h);
+      return;
+    }
     c.fillStyle = rgba(PAL.glassHi, 0.35);
     c.beginPath();
     c.moveTo(u, -(v + h));
     c.lineTo(u + w * 0.55, -(v + h));
     c.lineTo(u, -(v + h * 0.35));
     c.fill();
+  };
+  /** Net curtains drawn back to the sides of a window, in soft folds (3D façades only). */
+  const curtains = (u: number, v: number, w: number, h: number, tint: string) => {
+    for (const side of [0, 1]) {
+      const cw = w * 0.27;
+      for (let q = 0; q < 4; q++) {
+        const x0 = side ? u + w - cw + (q * cw) / 4 : u + (q * cw) / 4;
+        R(x0, v, cw / 4 + 0.05, h, rgba(tint, q % 2 ? 0.5 : 0.36));
+      }
+      // gathered at the waist by a tie-back
+      R(side ? u + w - cw : u, v + h * 0.42, cw, 0.7, rgba(shade(tint, -0.3), 0.55));
+    }
   };
   c.save();
   c.transform(1, shear, 0, 1, ox, oy);
@@ -357,7 +386,8 @@ function paintFace(c: Ctx, b: Building, st: Style, which: "x" | "y", wins: Win[]
         R(u + 7, vb + 4, 18, 2, shade(trim, -0.18));
         R(u + 7, vb + 3.2, 18, 0.9, "rgba(0,0,0,0.16)");
         const cur = hash(seed, kk, 5);
-        if (cur > 0.45) R(u + 9, vb + 19, 14, 7, rgba(cur > 0.75 ? "#f4ead2" : "#dfe9ee", 0.55));
+        if (flatFace && cur > 0.3 && cur <= 0.58) curtains(u + 9, vb + 7, 14, 19, cur > 0.45 ? "#f4ead2" : "#e3ebef");
+        else if (cur > 0.45) R(u + 9, vb + 19, 14, 7, rgba(cur > 0.75 ? "#f4ead2" : "#dfe9ee", 0.55));
         if (st.shutter && hash(seed, kk, 6) > 0.35) {
           R(u + 4.5, vb + 6, 3.5, 21, st.shutter);
           R(u + 24, vb + 6, 3.5, 21, st.shutter);
