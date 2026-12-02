@@ -78,9 +78,14 @@ Bilinmesi gerekenler:
   - Zemin dokusu harita genişliğinden hesaplanır (`groundPx`).
   - Harita büyütülünce yeni bir sabit yazılmaz; yalnızca `render3d.test.ts` geçmeli ve 3B görüntü yakından bakılarak kontrol edilmeli.
 - **Görsel yön: gerçekçilik** (sahibi çizgi roman görünümünü istemedi).
-  - Ağaç tepeleri tek bir yumuşak hacim gibi ışık alır (`Geo.volume`) ve yaprak yaprak gölgelenir (`gl.ts`, yaprak hücreleri).
+  - **Sarım kuralı (önemli).** Shader, arka yüzün normalini çevirir (ince kabuklar iki yandan ışık alsın diye). Bu yüzden her üçgen, normalinin baktığı yöne sarılmalıdır; yoksa şekil içten dışa ışık alır. Aralık 2026'ya kadar bütün yuvarlak şekiller (insanlar, ağaç tepeleri, direkler, saksılar) böyle ters ışık alıyordu. `Geo.triN` artık sarımı normale göre kendisi düzeltir; aynalı geçişte `gl.frontFace` çevrilir. `render3d.test.ts` bunu her şekil için denetler. Yeni bir şekil eklenirse o teste de eklenmeli.
+  - **NaN kuralı.** Tek bir bozuk sayı, parlama (bloom) geçişinde ekrana siyah bir kare olarak yayılır. Normal bölmeleri korumalıdır ve ana shader'ın son satırı NaN/sonsuz değeri dışarı bırakmaz. Shader'a yeni bir `normalize`, `pow`, `sqrt`, `acos` eklenirse sıfır ve eksi girdiler düşünülmeli.
+  - Ağaç tepeleri: her öbek kendi gölgesini taşır, tepe tek kütle gibi ışık alır (`Geo.volume`), öbeklerin birleştiği yerler ve tepenin içi köşe rengine koyu işlenir (`city.ts: tree`). Yapraklar kiremit gibi üst üste biner (`gl.ts`, yaprak hücreleri). Sonbaharda ağaç ağaç, öbek öbek, yaprak yaprak döner.
+  - Her öbek bir dala bağlıdır. İnce dallar ayrı bir malzemedir (`MAT.twig`): ağaç yapraklıyken çizilmez, kışın çıplak görünür.
   - Cam pencereler sokağı ve gökyüzünü yansıtır.
-  - Yürüyüşte adım evresi yürünen yoldan gelir; yere basan ayak iki kemikli IK ile yerde tutulur (`actors.ts: stepLength`, `renderer3d.ts: gait`). Bacak kodu değişirse ayakların kaymadığı yakın çekimle kontrol edilmeli.
+  - **Yürüyüş** (`actors.ts`: `stepLength`, `dutyOf`, `reachOf`, `footAt`): adım boyu hızla uzar; hızlı yürüyüşten sonra ayağın yerde kalma payı düşer (tempolu koşu, sonra iki ayağın da havada olduğu koşu). Yere basan ayak gövdenin hızıyla geriye gider, yani yerde sabit kalır; `render3d.test.ts` bunu yedi hızda denetler. Önce topuk, sonra düz taban, sonra parmak ucu. Bacaklar gidilen yöne bakar; yalnız omuzlar adıma karşı döner.
+  - Oyuncunun varsayılan hızı (saniyede 2,6 karo) bu ölçekte hafif bir koşudur ve öyle çizilir; mahalleli (1,5–1,95) yürür.
+  - Canlandırmayı kare kare görmek için: sayfaya `requestAnimationFrame` ve `performance.now` yerine elle ilerleyen bir saat konur, her karede ekran görüntüsü alınır. Gerçek zamanlı ekran görüntüsü kareleri atlar, yanıltır.
 
 ## 6. Sıradaki işler (içerik ve denge ağırlıklı)
 
@@ -95,8 +100,8 @@ Hiçbiri görüntü motoruna dokunmayı gerektirmez.
    Selvili'de ev: Lale Apartmanı'nda kiralık 2+1 (₺1.450, kombili; emlakçıda 5. kiralık, `tier 4`). Ev sıraları kayıtlarda numara olarak durduğu için yeni ev sona eklendi; konfor sırası `map.ts: comfortOf` ile ayrı tutulur (Lale, deniz gören 2+1 ile aynı konforda). Salı sabahı 10:00'a kadar pazarcıya "Tezgâha yardım edeyim mi?" denebilir: öğlene kadar 4 saat, ₺40, haftada bir. Halı sahada oynayanlar koşar (2,3 kat hız). Pazar tezgâhlarındaki mallar yalnız salı pazar saatlerinde görünür (2B `props.ts: setMarket`, 3B hareketli katmanda `stallGoods`).
 7. ~~**Erişilebilirlik ve dokunmatik**~~ — yapıldı (Aralık 2026): oyun klavyesiz oynanır. Yere dokun/tıkla → oraya yürür; ekrandaki istem ("Rıza Usta ile konuş") bir düğmedir; alt çubuktaki etkileş/defter/cep/hayat/karanlık işler düğmeleri tuşlarla aynı işi yapar (`ui/app.ts: press`). Telefonda (≤860 px) çubuk tam genişlikte, akış tek satır, bölge adı ve istem üst üste binmez. Tarayıcı botu telefon görünümünde dokunarak yürür, konuşur, defteri ve Hayat'ı açar (`checks.touch`). Koşmak dokunmatikte yoktur (yere dokununca zaten koşarak gider).
 8. **Tarayıcı sınaması:** Firefox ve Safari'de elle bir tur.
-9. **Gerçekçilik (sahibinin isteği, sürüyor):** ağaçlar, cam, cephe keskinliği, yürüyüş ve yüzler yapıldı. Sırada:
-   - ışık ve malzeme: taşın, sıvanın ve metalin farklı parlaması; daha derin atmosfer;
-   - karakterler: kıyafet kumaşı, dönerken adım atma, oturma ve kalkma geçişleri;
-   - binalarda pencere içi derinliği.
+9. **Gerçekçilik (sahibinin isteği, sürüyor):** ağaçlar, cam, cephe keskinliği, doğru ışık, yürüyüş, oturma/kalkma geçişi, yerinde dönerken adım ve yüzler yapıldı. Sırada:
+   - malzeme: boyalı metalin ve camın parlaması (tramvay, arabalar), duvarlarda yıpranma;
+   - binalarda pencere içi derinliği;
+   - sonbahar ve kışta zemin (kuruyan çimen, dökülen yaprak).
    Her adım önce/sonra ekran görüntüsüyle sahibine gösterilir.
