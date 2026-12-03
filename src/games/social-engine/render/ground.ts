@@ -245,16 +245,62 @@ function tile(c: Ctx, x: number, y: number): void {
   }
 }
 
-/** Paint every ground tile that touches the given world-pixel rectangle. */
-export function paintGround(c: Ctx, x0: number, y0: number, w: number, h: number): void {
+/**
+ * Paint every ground tile that touches the given world-pixel rectangle. `season` ([blossom, autumn, bare, snow], from
+ * core/season.ts) lays the time of year over it in the 2D view; the 3D ground has its own in the shader.
+ */
+export function paintGround(c: Ctx, x0: number, y0: number, w: number, h: number, season?: readonly number[]): void {
+  const shown: [number, number][] = [];
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       const X = px(x, y),
         Y = py(x, y);
       if (X + HW < x0 || X - HW > x0 + w || Y + HH * 2 + WALL < y0 || Y > y0 + h) continue;
       tile(c, x, y);
+      shown.push([x, y]);
     }
   pitchMarkings(c);
+  if (season && !isFlat()) for (const [x, y] of shown) seasonTile(c, x, y, season);
+}
+
+const LEAF_FALL = ["#c8862a", "#a9541c", "#d9a441", "#8e5a2b", "#b96d22"];
+/** The time of year on one tile: turf that yellows and fades, fallen leaves, and snow that lies where nobody treads. */
+function seasonTile(c: Ctx, x: number, y: number, s: readonly number[]): void {
+  const t = tileAt(x, y);
+  if (t === T.SEA || solid(t)) return;
+  const [, autumn, bare, snow] = s,
+    d = [px(x, y), py(x, y) - 0.4, px(x + 1, y) + 0.6, py(x + 1, y), px(x + 1, y + 1), py(x + 1, y + 1) + 0.4, px(x, y + 1) - 0.6, py(x, y + 1)];
+  if (t === T.GRASS) {
+    // the turf yellows in October and goes a tired straw colour in winter
+    if (autumn > 0.05) poly(c, d, `rgba(196,160,64,${0.32 * autumn})`);
+    if (bare > 0.05) poly(c, d, `rgba(168,156,120,${0.36 * bare * (1 - autumn * 0.5)})`);
+  }
+  // fallen leaves: thickest under the trees and on the grass, swept off the busy street
+  const fallen = Math.max(autumn, bare * 0.7) * (1 - 0.6 * snow);
+  if (fallen > 0.05) {
+    const near = underTree(x, y) || TREES.some(([tx, ty]) => Math.abs(tx - x) <= 1 && Math.abs(ty - y) <= 1);
+    const n = Math.round(fallen * (near ? 9 : t === T.GRASS ? 4 : t === T.COBBLE ? 0.6 : 1.5));
+    for (let i = 0; i < n; i++) {
+      const u = hash(x, y, 300 + i),
+        v = hash(x, y, 400 + i),
+        X = px(x + u, y + v),
+        Y = py(x + u, y + v);
+      ellipse(c, X, Y, 1.9, 1.1, LEAF_FALL[Math.floor(hash(x, y, 500 + i) * LEAF_FALL.length)]);
+    }
+  }
+  if (snow > 0.02) {
+    // snow lies thick on the grass and the quiet corners, thinner and grey where the street is trodden
+    const trodden = t === T.COBBLE || t === T.BRIDGE || t === T.PIER ? 0.55 : t === T.QUAY || t === T.PLAZA ? 0.78 : 0.95;
+    poly(c, d, `rgba(240,244,248,${(snow * trodden * (0.86 + hash(x, y, 600) * 0.14)).toFixed(3)})`);
+    if (trodden < 0.9)
+      for (let i = 0; i < 3; i++) {
+        // slush and footprints
+        const u = 0.15 + hash(x, y, 610 + i) * 0.7,
+          v = 0.15 + hash(x, y, 620 + i) * 0.7;
+        ellipse(c, px(x + u, y + v), py(x + u, y + v), 3.2, 1.4, `rgba(120,124,130,${0.18 * snow})`);
+      }
+    else if (hash(x, y, 630) > 0.7) ellipse(c, px(x + 0.5, y + 0.5), py(x + 0.5, y + 0.5), 5, 2.2, `rgba(255,255,255,${0.5 * snow})`);
+  }
 }
 
 /** The five-a-side pitch in Selvili: mown stripes and white lines, painted over the turf. */

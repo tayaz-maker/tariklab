@@ -1,6 +1,7 @@
 import type { Npc, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
-import { START_MIN, TPM, hm, minuteOf, todOf, dayOf } from "../core/time.ts";
+import { START_MIN, TPM, dateOf, hm, minuteOf, todOf, dayOf } from "../core/time.ts";
+import { seasonShown } from "../core/season.ts";
 import { BUILDINGS, CANAL, PROPS, SPOTS, VENUES, type Building, type Prop, T, W, H, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { AMBIENT } from "../world/lines.ts";
 import { ferryAt } from "../sim/ferry.ts";
@@ -10,7 +11,7 @@ import { PAL, daylight } from "./palette.ts";
 import { type Ctx, box, px, py, ellipse, rrect, rgba } from "./iso.ts";
 import { paintGround, paintFarGround } from "./ground.ts";
 import { AWNINGS, STYLES, type Sprite, backdropStyle, drawAwning, drawInterior, heightOf, paintBuilding } from "./buildings.ts";
-import { FERRY, type Decor, drawBoat, drawBollard, drawDecor, drawFerry, drawPigeon, drawProp, drawRug, setMarket } from "./props.ts";
+import { FERRY, type Decor, drawBoat, drawBollard, drawDecor, drawFerry, drawPigeon, drawProp, drawRug, setMarket, setSeason } from "./props.ts";
 import { marketOpen } from "../sim/selvili.ts";
 import { drawCat, drawPerson } from "./people.ts";
 
@@ -114,6 +115,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     Hp = 0,
     dpr = 1,
     rs = 0;
+  let lastSeason = "";
   const chunks = new Map<string, HTMLCanvasElement>(),
     sprites = new Map<string, Sprite>(),
     greeted = new Map<string, number>(),
@@ -204,7 +206,17 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       tod = todOf(m) + ((w.tick % TPM) + f.alpha) / TPM,
       raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to,
       light = daylight(tod, w.weather, raining),
-      dark = light.dark;
+      dark = light.dark,
+      date = dateOf(m),
+      season = seasonShown(date.mo, date.d),
+      snowing = raining && season[3] > 0.5;
+    // the ground is painted once per time of year: a new season (by a tenth) repaints it
+    const seasonKey = season.map((v) => Math.round(v * 10)).join();
+    if (seasonKey !== lastSeason) {
+      lastSeason = seasonKey;
+      chunks.clear();
+    }
+    setSeason(season);
     const camX = px(view.x, view.y),
       camY = py(view.x, view.y) - 26;
     const vx0 = camX - Wp / 2 / S,
@@ -242,8 +254,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         c.stroke();
       }
 
-    // rain: rings where drops land, drawn on the ground before anything stands on it
-    if (raining) {
+    // rain: rings where drops land, drawn on the ground before anything stands on it (snow just settles)
+    if (raining && !snowing) {
       c.lineWidth = 0.8;
       const slot = Math.floor(t / 90);
       for (let i = 0; i < 70; i++) {
@@ -449,7 +461,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
           ch.width = ch.height = CHUNK * rs;
           const cc = ch.getContext("2d")!;
           cc.setTransform(rs, 0, 0, rs, -gx * CHUNK * rs, -gy * CHUNK * rs);
-          paintGround(cc, gx * CHUNK, gy * CHUNK, CHUNK, CHUNK);
+          paintGround(cc, gx * CHUNK, gy * CHUNK, CHUNK, CHUNK, season);
           chunks.set(key, ch);
         }
         c.drawImage(ch, gx * CHUNK, gy * CHUNK, CHUNK, CHUNK);
@@ -796,6 +808,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       pt(dxp, dyp, 64, 22, alphaDraw(a, () => {
         drawPerson(c, px(dxp, dyp), py(dxp, dyp, lie ? 11 : sit && spot && SPOTS[spot].t === "bench" ? 2 : 0), {
           look: n ? n.look : pl.look, fx: n ? n.fx : pl.fx, fy: n ? n.fy : pl.fy, moving, act, t, phase: (hashStr(id) % 997) / 997, sit, umbrella, talk, lie,
+          winter: season[3] > 0.5 && !venueAt(ix, iy),
         });
         if (mark) {
           // a small pennant bobbing over the neighbour the player is looking for
@@ -1002,8 +1015,24 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       c.globalCompositeOperation = "source-over";
     }
 
+    // ---- snow ----------------------------------------------------------------------------
+    if (snowing) {
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.fillStyle = "rgba(250,252,255,0.85)";
+      const sec = t / 1000;
+      for (let i = 0; i < 170; i++) {
+        // each flake falls at its own pace and drifts on the wind
+        const sp = 28 + hash(i, 7, 3) * 34,
+          size = (1 + hash(i, 7, 4) * 1.8) * dpr,
+          x = (((hash(i, 7, 1) * (Wp + 60) + Math.sin(sec * 0.9 + i) * 14 * dpr + sec * 9 * dpr) % (Wp + 60)) + Wp + 60) % (Wp + 60) - 30,
+          y = (hash(i, 7, 2) * Hp + sec * sp * dpr) % Hp;
+        c.beginPath();
+        c.arc(x, y, size, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
     // ---- rain ----------------------------------------------------------------------------
-    if (raining) {
+    if (raining && !snowing) {
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.strokeStyle = "rgba(210,225,240,0.32)";
       c.lineWidth = 1.2 * dpr;
