@@ -299,7 +299,7 @@ function frame(now: number): void {
     target = null;
   }
   const t0 = qa ? performance.now() : 0;
-  const scene = { at, alpha, target: photo ? null : target, showPlayer: mode === "play" && rideX(w) === null, floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined };
+  const scene = { at, alpha, target: photo ? null : target, showPlayer: mode === "play" && rideX(w) === null, floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined, quiet: mode !== "play" && innerWidth <= 860 };
   // in photograph mode the same world is shown at another hour and under another sky, without touching it
   let shown = w;
   if (photo && mode === "play") {
