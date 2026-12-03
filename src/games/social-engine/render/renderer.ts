@@ -10,7 +10,7 @@ import type { Target } from "../sim/player.ts";
 import { PAL, daylight } from "./palette.ts";
 import { type Ctx, box, px, py, ellipse, rrect, rgba } from "./iso.ts";
 import { paintGround, paintFarGround } from "./ground.ts";
-import { AWNINGS, STYLES, type Sprite, backdropStyle, drawAwning, drawInterior, heightOf, paintBuilding } from "./buildings.ts";
+import { AWNINGS, STYLES, type Sprite, backdropStyle, drawAwning, drawInterior, heightOf, paintBuilding, setRoofSnow } from "./buildings.ts";
 import { FERRY, type Decor, drawBoat, drawBollard, drawDecor, drawFerry, drawPigeon, drawProp, drawRug, setMarket, setSeason } from "./props.ts";
 import { marketOpen } from "../sim/selvili.ts";
 import { drawCat, drawPerson } from "./people.ts";
@@ -27,6 +27,8 @@ export type Frame = {
   floats: { text: string; x: number; y: number; born: number; col: string }[];
   /** Neighbours the player is looking for right now (a parcel to hand over, rent to pay). */
   marks?: Record<string, string>;
+  /** No speech bubbles or street cries (the title menu covers a phone's screen). */
+  quiet?: boolean;
 };
 
 type Node = {
@@ -213,8 +215,11 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     // the ground is painted once per time of year: a new season (by a tenth) repaints it
     const seasonKey = season.map((v) => Math.round(v * 10)).join();
     if (seasonKey !== lastSeason) {
+      // snow on the roofs is painted into the building sprites: those are repainted only when it changes
+      if (lastSeason && Math.round(season[3] * 10) !== Number(lastSeason.split(",")[3])) sprites.clear();
       lastSeason = seasonKey;
       chunks.clear();
+      setRoofSnow(season[3]);
     }
     setSeason(season);
     const camX = px(view.x, view.y),
@@ -1050,6 +1055,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     // ---- speech and labels (drawn last so the night never dims them) ---------------------
     world();
     const bubble = (x: number, y: number, text: string, a: number) => {
+      if (f.quiet) return; // the title screen over a narrow window: no speech under the menu
       const X = px(x, y),
         Y = py(x, y, 56);
       if (!onScreen(X - 70, Y - 30, X + 70, Y + 10)) return;

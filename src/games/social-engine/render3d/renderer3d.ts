@@ -629,6 +629,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       c.stroke();
     }
     const bubble = (x: number, y: number, text: string, al: number, h = 1.5) => {
+      if (f.quiet) return; // the title screen over a narrow window: no speech under the menu
       const bx = X(x, y),
         by = Y(x, y, h);
       if (!onScreen(bx, by)) return;

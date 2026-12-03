@@ -299,7 +299,7 @@ function frame(now: number): void {
     target = null;
   }
   const t0 = qa ? performance.now() : 0;
-  const scene = { at, alpha, target: photo ? null : target, showPlayer: mode === "play" && rideX(w) === null, floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined };
+  const scene = { at, alpha, target: photo ? null : target, showPlayer: mode === "play" && rideX(w) === null, floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined, quiet: mode !== "play" && innerWidth <= 860 };
   // in photograph mode the same world is shown at another hour and under another sky, without touching it
   let shown = w;
   if (photo && mode === "play") {
@@ -976,24 +976,24 @@ if (qa) {
       },
       minute: () => (world ? minuteOf(world) : 0),
       /** Show the district as on a day of the year (month, day); 0 goes back to the game's own date. */
-    season: (mo: number, d = 15) => showSeason(mo, d),
-    /** Every resident's portrait on one sheet, as a data URL: for looking the cast over. */
-    portraits: () => {
-      const cv = document.createElement("canvas"),
-        cols = 9,
-        px = 144;
-      cv.width = cols * px;
-      cv.height = Math.ceil(PEOPLE.length / cols) * px;
-      const c2 = cv.getContext("2d")!,
-        one = document.createElement("canvas");
-      one.width = one.height = px;
-      PEOPLE.forEach((q, i) => {
-        drawPortrait(one.getContext("2d")!, q.look, px);
-        c2.drawImage(one, (i % cols) * px, Math.floor(i / cols) * px);
-      });
-      return cv.toDataURL("image/png");
-    },
-    attractTo: (tod: number) => {
+      season: (mo: number, d = 15) => showSeason(mo, d),
+      /** Every resident's portrait on one sheet, as a data URL: for looking the cast over. */
+      portraits: () => {
+        const cv = document.createElement("canvas"),
+          cols = 9,
+          px = 144;
+        cv.width = cols * px;
+        cv.height = Math.ceil(PEOPLE.length / cols) * px;
+        const c2 = cv.getContext("2d")!,
+          one = document.createElement("canvas");
+        one.width = one.height = px;
+        PEOPLE.forEach((q, i) => {
+          drawPortrait(one.getContext("2d")!, q.look, px);
+          c2.drawImage(one, (i % cols) * px, Math.floor(i / cols) * px);
+        });
+        return cv.toDataURL("image/png");
+      },
+      attractTo: (tod: number) => {
         while (todOf(minuteOf(attract)) !== tod) step(attract);
       },
       skipTo: (tod: number) => {
