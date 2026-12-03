@@ -580,6 +580,7 @@
       subtitle: "From one settlement to a great dynasty. Read the map, build your future.",
     },
     racon: { title: "Racon Manager", subtitle: "Men die. The name remains." },
+    fetret: { title: "FETRET 1402-1413", subtitle: "After Ankara the throne stands empty. Four princes, eleven years; one remains. Game in Turkish." },
     "tc-sim": { title: "TC SIM", subtitle: "One life. Weekly choices, years of fallout." },
     "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Build a life across Istanbul's city board. Game text in Turkish." },
     bukucu: {
@@ -633,6 +634,7 @@
     "cete-savaslari": { title: "Çete Savaşları", subtitle: "Racon, dzielnica, gotówka w TL." },
     hanedanian: { title: "HANEDANIAN", subtitle: "Od jednej osady do wielkiej dynastii. Czytaj mapę, buduj przyszłość." },
     racon: { title: "Racon Manager", subtitle: "Ludzie umierają. Imię zostaje." },
+    fetret: { title: "FETRET 1402-1413", subtitle: "Po Ankarze tron stoi pusty. Czterech książąt, jedenaście lat; zostaje jeden. Gra po turecku." },
     "tc-sim": { title: "TC SIM", subtitle: "Jedno życie. Tygodniowe wybory, lata konsekwencji." },
     "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Ułóż życie na planszy Stambułu. Tekst gry po turecku." },
     bukucu: { title: "Son Mahalle Bükücü", subtitle: "Stambułskie akty własności. Kto trzyma dzielnicę, ten nią rządzi. Pieniądze w TL." },
@@ -657,12 +659,13 @@
     sections: [
       {
         h: "Catalog",
-        lead: "TarikLab has 8 playable games in the live catalog.",
+        lead: "TarikLab has 9 playable games in the live catalog.",
         items: [
           '<a href="/oyna/social-engine">SOCIAL ENGINE</a> · LIVE — Find work, get to know your neighbours and see how your choices change DARAMCIK. Game in Turkish.',
           '<a href="/cete-savaslari">Çete Savaşları</a> · LIVE — Build a crew, run missions and hold turf under police and rival pressure.',
           '<a href="/oyna/hanedanian">HANEDANIAN</a> · LIVE — Build settlements, secure resources and lead a dynasty across a seeded strategy map; single-player and offline-first.',
           '<a href="/oyna/racon">Racon Manager</a> · LIVE — Narrative management shaped by relationships, decisions and delayed consequences.',
+          '<a href="/oyna/fetret">FETRET 1402-1413</a> · LIVE — Turn-based strategy and court intrigue in the Ottoman Interregnum as one of four princes; historical and alternative modes, sourced event cards and a chronicle of your own game. Game in Turkish.',
           '<a href="/oyna/tc-sim">TC SIM</a> · LIVE — Allocate seven weekly time-and-focus blocks across work, education, family, friends, relationships and recovery (eight without standing commitments, three during critical health). Some choices return as Long Shadows years later. From 1999 the wage scale follows the Ministry of Labour net minimum-wage schedule (2025 net TRY 22,104.67). Before 1999, annual CPI is World Bank FP.CPI.TOTL for Türkiye (2010=100). Other prices are a game budget. FX quarters are TCMB bulletins; gold is the World Bank monthly ounce series.',
           '<a href="/oyna/tc-sim-boardworld">TC SIM: Boardworld</a> · LIVE — Manage time, travel, work, education, housing and relationships across three Istanbul districts. Independent board RPG with Turkish game text; prices and people are fictional.',
           '<a href="/oyna/apartman">Apartman</a> · LIVE — Night courtyard desk for a two, four or ten-block estate: three open decisions, maintenance debt, trust and cash.',
@@ -704,11 +707,12 @@
   const CREDITS_PL = {
     h1: "Materiały źródłowe", kicker: "TarikLab · gry i struktura techniczna", back: "← Gry",
     sections: [
-      { h: "Katalog", lead: "TarikLab ma 8 dostępnych gier.", items: [
+      { h: "Katalog", lead: "TarikLab ma 9 dostępnych gier.", items: [
         '<a href="/oyna/social-engine">SOCIAL ENGINE</a> · LIVE — Znajdź pracę, poznaj sąsiadów i zobacz, jak twoje decyzje zmieniają dzielnicę DARAMCIK. Gra po turecku.',
         '<a href="/cete-savaslari">Çete Savaşları</a> · LIVE — Zbuduj ekipę, prowadź zadania i utrzymuj dzielnicę pod presją policji oraz rywali.',
         '<a href="/oyna/hanedanian">HANEDANIAN</a> · LIVE — Buduj osady, zabezpieczaj zasoby i prowadź dynastię na generowanej mapie strategii.',
         '<a href="/oyna/racon">Racon Manager</a> · LIVE — Narracyjna gra menedżerska o relacjach, decyzjach i opóźnionych konsekwencjach.',
+        '<a href="/oyna/fetret">FETRET 1402-1413</a> · LIVE — Turowa strategia i dworskie intrygi w osmańskim bezkrólewiu jako jeden z czterech książąt; tryb historyczny i alternatywny, karty wydarzeń ze źródłami i kronika twojej gry. Gra po turecku.',
         '<a href="/oyna/tc-sim">TC SIM</a> · LIVE — Co tydzień 7 decyzji (8 bez stałej pracy, szkoły i opieki; 3 przy złym zdrowiu). Część skutków wraca po latach. Od 1999 skala płacy to net minimalny według ministerstwa pracy; wcześniej roczny CPI (Bank Światowy). Reszta to budżet gry.',
         '<a href="/oyna/tc-sim-boardworld">TC SIM: Boardworld</a> · LIVE — Zarządzaj czasem, podróżami, pracą, nauką, mieszkaniem i relacjami w trzech dzielnicach Stambułu. Niezależne planszowe RPG po turecku; ceny i postacie są fikcyjne.',
         '<a href="/oyna/apartman">Apartman</a> · LIVE — Nocne biurko dziedzińca: trzy decyzje, dług napraw, zaufanie i kasa.',

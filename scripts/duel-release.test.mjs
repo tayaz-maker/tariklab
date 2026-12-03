@@ -277,7 +277,7 @@ test("every playable catalog game ships teaching content", () => {
   const slugs = [...catalog.matchAll(/slug: "([^"]+)",[^}]*?status: "(live|soon|archived)"/g)]
     .filter((m) => m[2] === "live")
     .map((m) => m[1]);
-  assert.ok(slugs.length === 8, `catalog parse found only ${slugs.length} live games`);
+  assert.ok(slugs.length === 9, `catalog parse found only ${slugs.length} live games`);
 
   // Where each game's player-facing teaching content lives.
   const sources = {
@@ -301,6 +301,7 @@ test("every playable catalog game ships teaching content", () => {
     "veto-h": ["public/games/duel-core/help-duel.js"],
     "gett-oh": ["public/games/duel-core/help-duel.js"],
     ihtilal: ["public/games/ihtilal/copy.js"],
+    fetret: ["public/games/fetret/arayuz/pencereler.js"],
   };
 
   for (const slug of slugs) {

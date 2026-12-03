@@ -2516,3 +2516,19 @@ details > summary {
   top: 0;
   opacity: 0;
 }
+
+.giris-donus {
+  display: inline-block;
+  margin-top: 0.9rem;
+  padding: 0.35rem 0.2rem;
+  color: var(--lacivert);
+  font-size: 0.95rem;
+  text-decoration: none;
+  border-bottom: 1px dotted var(--lacivert-2);
+}
+
+.giris-donus:hover,
+.giris-donus:focus-visible {
+  color: var(--al);
+  border-bottom-color: var(--al);
+}

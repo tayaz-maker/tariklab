@@ -51,7 +51,7 @@ test("EN dictionary covers required portal and common keys", () => {
 
 test("catalog EN covers every current public game slug", () => {
   const slugs = [...read("src/lib/games.ts").matchAll(/slug: "([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(slugs.length, 20);
+  assert.equal(slugs.length, 21);
   for (const slug of slugs) {
     assert.ok(I.CATALOG_EN[slug], slug);
     assert.ok(I.CATALOG_EN[slug].subtitle.length > 8, slug);
@@ -157,8 +157,8 @@ test("credits English pack exists and no longer credits the archived Amiral Batt
   assert.match(I.CREDITS_EN.legal, /All rights reserved/);
 });
 
-test("credits Polish pack exposes 8 live games and preserves the personal note", () => {
-  assert.match(JSON.stringify(I.CREDITS_PL), /8 dostępnych gier/);
+test("credits Polish pack exposes 9 live games and preserves the personal note", () => {
+  assert.match(JSON.stringify(I.CREDITS_PL), /9 dostępnych gier/);
   assert.doesNotMatch(JSON.stringify(I.CREDITS_PL), /JITEM: Derin Ağ/);
   assert.match(JSON.stringify(I.CREDITS_PL), /Tarık jest synem swojej matki\./);
   assert.doesNotMatch(JSON.stringify(I.CREDITS_PL), /Tarık Halil Ayaz/);
