@@ -1,7 +1,7 @@
 import { hash } from "../core/rng.ts";
 import type { Prop } from "../world/map.ts";
 import { PAL } from "./palette.ts";
-import { type Ctx, px, py, poly, poly3, box, ellipse, rrect, line, shade, rgba } from "./iso.ts";
+import { type Ctx, px, py, poly, poly3, box, ellipse, rrect, line, shade, rgba, mix } from "./iso.ts";
 
 // Street furniture, shop fittings and the ferry. Everything is a handful of boxes,
 // ellipses and lines in the shared palette.
@@ -14,7 +14,18 @@ function steam(c: Ctx, X: number, Y: number, t: number, n = 3): void {
   }
 }
 
+// the time of year the trees show ([blossom, autumn, bare, snow]); set by the renderer before it draws
+let SEASON: readonly number[] = [0, 0, 0, 0];
+export const setSeason = (s: readonly number[]): void => void (SEASON = s);
+const AUTUMN = ["#8a4a1c", "#b8611f", "#d08a2c", "#e3b347"];
+const BLOOM = ["#c45a9a", "#d77bb1", "#e9a3cb", "#f3c4de"];
 export function drawTree(c: Ctx, x: number, y: number, v: number, t: number): void {
+  const [bloom, autumn, bare, snow] = SEASON,
+    // the same trees as in the 3D view are Judas trees, pink in spring before their leaves
+    judas = hash(x * 31 + y, 21) < 0.23,
+    // each tree turns and drops its leaves in its own time
+    turn = Math.max(0, Math.min(1, autumn * (0.75 + hash(v, 61) * 0.5))),
+    leafy = Math.max(0, Math.min(1, 1 - bare * (0.85 + hash(v, 62) * 0.3)));
   const X = px(x + 0.5, y + 0.5),
     Y = py(x + 0.5, y + 0.5),
     k = 0.95 + hash(v, 9) * 0.3;
@@ -42,7 +53,40 @@ export function drawTree(c: Ctx, x: number, y: number, v: number, t: number): vo
   // foliage in three depths so the crown has volume: dark underside, body, sunlit top
   const cx = X + lean,
     cy = top - 26 * k;
-  const layer = (n: number, seed: number, spread: number, lift: number, r0: number, col: string, hi: string | null) => {
+  if (leafy < 0.98) {
+    // bare twigs: what the crown hides in summer
+    c.lineWidth = 1.1;
+    c.strokeStyle = "#6c5c4a";
+    c.beginPath();
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + hash(v, i, 70) * 0.6,
+        r = (24 + hash(v, i, 71) * 18) * k,
+        bx = cx + Math.cos(a) * r,
+        by = cy + Math.sin(a) * r * 0.55 - 6 * k;
+      c.moveTo(cx + Math.cos(a) * 6, cy + 4);
+      c.quadraticCurveTo(cx + Math.cos(a) * r * 0.5, cy + Math.sin(a) * r * 0.3 - 8 * k, bx, by);
+      c.moveTo(bx - Math.cos(a) * r * 0.3, by - Math.sin(a) * r * 0.16);
+      c.lineTo(bx + Math.cos(a + 0.6) * 6, by - 5);
+    }
+    c.stroke();
+    if (snow > 0.05)
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2 + hash(v, i, 70) * 0.6,
+          r = (24 + hash(v, i, 71) * 18) * k * 0.7;
+        ellipse(c, cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.55 - 9 * k, 4, 1.2, `rgba(248,250,252,${0.85 * snow})`);
+      }
+  }
+  const pink = judas && bloom > 0.05;
+  const tint = (col: string, i: number): string => {
+    if (pink) return mix(col, BLOOM[i], bloom * 0.85);
+    return mix(col, AUTUMN[i], turn);
+  };
+  const layer = (n0: number, seed: number, spread: number, lift: number, r0: number, col0: string, hi0: string | null) => {
+    // a Judas tree flowers on bare wood: in blossom it is all flower, whatever the leaves are doing
+    const n = Math.round(n0 * (pink ? Math.max(leafy, bloom) : leafy));
+    const li = (PAL.leaf as readonly string[]).indexOf(col0),
+      col = tint(col0, Math.max(0, li)),
+      hi = hi0 && tint(PAL.leaf[Math.min(3, li + 1)], Math.min(3, li + 1));
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + hash(v, i, seed) * 0.9,
         d = spread * (0.45 + hash(v, i, seed + 1) * 0.55),
@@ -51,7 +95,8 @@ export function drawTree(c: Ctx, x: number, y: number, v: number, t: number): vo
         bx = cx + Math.cos(a) * d * k + s,
         by = cy + Math.sin(a) * d * 0.55 * k - lift * k;
       ellipse(c, bx, by, r, r * 0.8, col);
-      if (hi) ellipse(c, bx - r * 0.28, by - r * 0.3, r * 0.52, r * 0.36, hi);
+      if (hi) ellipse(c, bx - r * 0.28, by - r * 0.3, r * 0.52, r * 0.36, rgba(hi, 0.6));
+      if (snow > 0.05 && lift > 5) ellipse(c, bx - r * 0.1, by - r * 0.45, r * 0.7, r * 0.3, `rgba(248,250,252,${0.8 * snow})`);
     }
   };
   layer(7, 20, 36, -8, 15, PAL.leaf[0], null);
@@ -61,8 +106,11 @@ export function drawTree(c: Ctx, x: number, y: number, v: number, t: number): vo
   for (let i = 0; i < 12; i++) {
     const a = hash(v, i, 50) * Math.PI * 2,
       d = (38 + hash(v, i, 51) * 8) * k;
-    ellipse(c, cx + Math.cos(a) * d + Math.sin(t / 900 + i) * 1.2, cy + Math.sin(a) * d * 0.55 - 2, 2.6, 1.7, PAL.leaf[1 + (i % 3)]);
+    if (hash(v, i, 52) > (pink ? Math.max(leafy, bloom) : leafy)) continue;
+    ellipse(c, cx + Math.cos(a) * d + Math.sin(t / 900 + i) * 1.2, cy + Math.sin(a) * d * 0.55 - 2, 2.6, 1.7, tint(PAL.leaf[1 + (i % 3)], 1 + (i % 3)));
   }
+  // snow in the tree pit
+  if (snow > 0.05) ellipse(c, X, Y, 10.5, 5.2, `rgba(242,245,249,${0.9 * snow})`);
 }
 
 export function drawLamp(c: Ctx, x: number, y: number, on: number): void {

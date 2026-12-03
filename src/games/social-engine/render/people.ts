@@ -16,6 +16,8 @@ export type Pose = {
   umbrella?: boolean;
   talk?: boolean;
   lie?: boolean;
+  /** Out of doors in deep winter: a coat and a scarf. */
+  winter?: boolean;
 };
 
 const ink = (col: string): string => shade(col, -0.5);
@@ -38,7 +40,7 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
     flip = sdx < -0.05 ? -1 : 1;
   const skin = SKIN[L.skin],
     hair = HAIR[L.hair],
-    top = TOPS[L.top],
+    top = p.winter ? COATS[(L.top + L.bottom) % COATS.length] : TOPS[L.top],
     bottom = BOTTOMS[L.bottom],
     wd = [10.4, 11.6, 13.4][L.build],
     skirt = (L.extra & 512) !== 0;
@@ -211,6 +213,12 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
 
   // ---- head ----------------------------------------------------------------------------
   part(c, shade(skin, -0.1), () => c.roundRect(-1.5, sh - 2.6, 3, 3.6, 1), 0.4);
+  if (p.winter) {
+    // a wool scarf wound round the neck, one end hanging down the front
+    const wool = TOPS[(L.top + 3) % TOPS.length];
+    part(c, wool, () => c.roundRect(-4.2, sh - 2.4, 8.4, 3.6, 1.6), 0.5);
+    if (!back) part(c, shade(wool, -0.08), () => c.roundRect(1, sh + 0.4, 2.6, 7, 1), 0.4);
+  }
   // everything above the neck is drawn at head scale around the head's own centre
   c.save();
   c.translate(0, hy);
