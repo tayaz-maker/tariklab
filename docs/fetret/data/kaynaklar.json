@@ -3,6 +3,12 @@
   "uretim": "2026-12-03",
   "kaynakKurali": "Esas kaynak Türk Tarih Kurumu yayınlarıdır; diğer kaynaklar tamamlayıcıdır. TTK ile başka kaynak çelişirse TTK anlatımı varsayılandır ve fark farkliAnlatimlar alanına yazılır. Okunmayan kaynak okunmuş gibi gösterilmez.",
   "kaynaklar": {
+    "INALCIK-KLASIK-CAG": {
+      "tur": "monografi",
+      "erisim": "kismi",
+      "kunye": "Halil İnalcık, Osmanlı İmparatorluğu: Klasik Çağ (1300-1600), çev. Ruşen Sezer; \"Fetret Dönemi ve Toparlanış\" bölümü, s. 24-26.",
+      "not": "Yalnızca Fetret bölümü okundu (proje sahibinin sağladığı dijital nüsha)."
+    },
     "TDV-FETRET": {
       "tur": "ansiklopedi",
       "erisim": "tam_metin",
@@ -208,9 +214,10 @@
     },
     "TTK-UZUNCARSILI-OT1": {
       "tur": "ttk_kitap",
-      "erisim": "ikincil",
+      "erisim": "tam_metin",
       "kunye": "İsmail Hakkı Uzunçarşılı, Osmanlı Tarihi, c. I, Türk Tarih Kurumu Yayınları, Ankara (ilk baskı 1947; sonraki baskılar).",
-      "not": "TAM METNİ OKUNAMADI. TTK sitesinde açık erişimde değil. Sayfa numaraları yalnızca adı verilen çalışmaların atıflarından alınmıştır; baskılar arasında sayfa farkı olabilir."
+      "not": "İlgili bölümler (I 309-375: Ankara Savaşı, Fetret Devri, I. Mehmed) baştan sona okundu. Sayfa numaraları bölüm aralığıdır; tek tek sayfa verilmez. Önceki turdan kalan ve başka çalışmaların aktardığı tekil sayfa numaraları (ör. I 339, 362) ayrıca doğrulanmadı.",
+      "nusha": "Proje sahibinin sağladığı dijital nüsha (yeniden dizilmiş metin). Bölüm sonlarında TTK baskısının sayfa aralığı yazılıdır; basılı nüsha görülmedi."
     },
     "TTK-UZUNCARSILI-AB": {
       "tur": "ttk_kitap",

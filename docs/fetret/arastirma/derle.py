@@ -8,6 +8,7 @@ T = 'https://islamansiklopedisi.org.tr/'
 
 # ---- kaynak kaydı: kimlik -> (tür, erişim, künye, url, not, eşleşme regex'i) ; sıra önemlidir (özel olan önce)
 K = [
+ ('INALCIK-KLASIK-CAG','monografi','kismi','Halil İnalcık, Osmanlı İmparatorluğu: Klasik Çağ (1300-1600), çev. Ruşen Sezer; "Fetret Dönemi ve Toparlanış" bölümü, s. 24-26.',None,'Yalnızca Fetret bölümü okundu (proje sahibinin sağladığı dijital nüsha).', r'Klasik Çağ'),
  ('TDV-FETRET','ansiklopedi','tam_metin','Fahameddin Başar, "Fetret Devri", TDV İslâm Ansiklopedisi, c. 12 (1995), s. 480-482.',T+'fetret-devri','Tamamı okundu.', r'(Başar[^;]*(DİA|TDV)[^;]*Fetret|(DİA|TDV)[^;]*"Fetret Devri"|Başar 1995|\bD2\b|Başar, "Fetret)'),
  ('TDV-MUSA','ansiklopedi','tam_metin','Fahameddin Başar, "Mûsâ Çelebi", TDV İslâm Ansiklopedisi, c. 31 (2020), s. 216-217.',T+'musa-celebi','Tamamı okundu.', r'(Mûsâ Çelebi"|Başar 2020|\bD1\b|Başar[^;]*Mûsâ)'),
  ('TDV-MEHMED1','ansiklopedi','tam_metin','Halil İnalcık, "Mehmed I", TDV İslâm Ansiklopedisi, c. 28 (2003), s. 391-394.',T+'mehmed-i','Tamamı okundu.', r'("Mehmed I"|İnalcık[^;]*(DİA|TDV)|\bD3\b|İnalcık →|İnalcık \(TDV\))'),
@@ -37,7 +38,7 @@ K = [
  ('TTK-BELLETEN-TRIFONOV-1996','ttk_makale','tam_metin','A. Trifonov, "Tarih ve Söylentilerde Mihalbeyoğulları", Belleten LX/229 (1996), s. 801-818.',B%2403,'İlgili pasajlar okundu.', r'Trifonov'),
  ('TTK-BELLETEN-KILIC-2011','ttk_makale','tam_metin','Ayşegül Kılıç, "Evrenos Bey\'in Kökeni…", Belleten LXXV/274 (Aralık 2011), s. 745-768.',B%154,'s. 746, 756, 761 okundu.', r'Kılıç, Belleten'),
  ('TTK-BELGELER-AKA','ttk_makale','kismi','İsmail Aka, "Timur\'un Ankara Savaşı (1402) Fetihnâmesi", Belgeler XI/15 (1981-1986), s. 1-22.','https://belgeler.gov.tr/tam-metin-pdf/81/tur','Yalnız s. 1-4 okundu; Farsça metin ve çevirisi okunmadı.', r'Belgeler'),
- ('TTK-UZUNCARSILI-OT1','ttk_kitap','ikincil','İsmail Hakkı Uzunçarşılı, Osmanlı Tarihi, c. I, Türk Tarih Kurumu Yayınları, Ankara (ilk baskı 1947; sonraki baskılar).',None,'TAM METNİ OKUNAMADI. TTK sitesinde açık erişimde değil. Sayfa numaraları yalnızca adı verilen çalışmaların atıflarından alınmıştır; baskılar arasında sayfa farkı olabilir.', r'(OT I|Osmanlı Tarihi I)'),
+ ('TTK-UZUNCARSILI-OT1','ttk_kitap','tam_metin','İsmail Hakkı Uzunçarşılı, Osmanlı Tarihi, c. I, Türk Tarih Kurumu Yayınları, Ankara (ilk baskı 1947; sonraki baskılar).',None,'İlgili bölümler (I 309-375: Ankara Savaşı, Fetret Devri, I. Mehmed) baştan sona okundu. Sayfa numaraları bölüm aralığıdır; tek tek sayfa verilmez. Önceki turdan kalan ve başka çalışmaların aktardığı tekil sayfa numaraları (ör. I 339, 362) ayrıca doğrulanmadı.', r'(OT I|Osmanlı Tarihi I)'),
  ('TTK-UZUNCARSILI-AB','ttk_kitap','ikincil','İsmail Hakkı Uzunçarşılı, Anadolu Beylikleri ve Akkoyunlu, Karakoyunlu Devletleri, Türk Tarih Kurumu Yayınları, Ankara (1. baskı 1937; 7. baskı).','https://www.ttk.gov.tr/karekod/anadolubeylikleri.pdf','Künye TTK sitesindeki ön sayfalardan doğrulandı; metin okunamadı, sayfa numaraları ikincil atıftır.', r'(\bAB\b|Anadolu Beylikleri)'),
  ('TTK-UZUNCARSILI-CVA','ttk_kitap','ikincil','İsmail Hakkı Uzunçarşılı, Çandarlı Vezir Ailesi, Türk Tarih Kurumu Yayınları VII. Dizi, Sayı 663, Ankara (1. baskı 1974; 4. baskı 2021).','https://www.ttk.gov.tr/karekod/candarlivezirailesi.pdf','Künye ve içindekiler TTK sitesindeki ön sayfalardan doğrulandı; metin okunamadı.', r'Çandarlı Vezir Ailesi'),
  ('TTK-AKA-TIMUR','ttk_kitap','ikincil','İsmail Aka, Timur ve Devleti, Türk Tarih Kurumu Yayınları, Ankara 1991.',None,'Okunamadı; yalnızca atıf yoluyla.', r'Timur ve Devleti'),
@@ -56,7 +57,10 @@ K = [
  ('OYUN-V1','makale','kismi','FETRET oyununun mevcut tarih veritabanı: public/games/fetret/veri/tarih_verisi.json (1 Aralık 2026; ağırlıkla TDV İslâm Ansiklopedisi ve Wikipedia\'ya dayanır).','https://github.com/tayaz-maker/tariklab','Bu turda yeniden doğrulanmayan kişi kayıtlarının devralındığı yer. TTK kaynağı değildir; bu kayıtlar C güvenlidir ve doğrulama bekler.', None),
  ('ON-ARASTIRMA','makale','kismi','Proje sahibinin ön araştırma derlemesi: docs/fetret/arastirma/KULLANICI-on-arastirma.md (Aralık 2026; kaynak adı verir, sayfa vermez).','https://github.com/tayaz-maker/tariklab','Yalnızca başka kayıtla doğrulanamayan kişilerde, kaydın nereden geldiğini göstermek için kullanılır. TTK kaynağı değildir; bu kayıtlar C güvenlidir.', None),
 ]
+NUSHA = 'Proje sahibinin sağladığı dijital nüsha (yeniden dizilmiş metin). Bölüm sonlarında TTK baskısının sayfa aralığı yazılıdır; basılı nüsha görülmedi.'
 KS = {k[0]: dict(tur=k[1], erisim=k[2], kunye=k[3], **({'url': k[4]} if k[4] else {}), **{'not': k[5]}) for k in K}
+
+KS['TTK-UZUNCARSILI-OT1']['nusha'] = NUSHA
 
 def eslestir(parca):
     for k in K:
@@ -65,7 +69,7 @@ def eslestir(parca):
 
 # ---- araştırma kayıtlarını oku
 REC = {}
-for kisa, dosya in [('R1','R1-belleten-ttk.md'),('R2','R2-kronoloji-1402-1405.md'),('R3','R3-kronoloji-1406-1421.md')]:
+for kisa, dosya in [('R1','R1-belleten-ttk.md'),('R2','R2-kronoloji-1402-1405.md'),('R3','R3-kronoloji-1406-1421.md'),('R5','R5-uzuncarsili-ot1.md')]:
     t = open(os.path.join(AR, dosya), encoding='utf8').read()
     for i, r in enumerate(re.split(r'\n### ', t)[1:]):
         r = re.split(r'\n## ', r)[0]
@@ -93,9 +97,13 @@ def kaynak_blogu(refs):
             if not k.startswith('TTK-'):
                 if k not in [d['kaynak'] for d in diger]: diger.append({'kaynak': k, 'yer': p[:160]})
                 continue
-            if k in [a['kaynak'] for a in ttk]: continue
+            if k in [a['kaynak'] for a in ttk]:
+                if ref.startswith('R5'):
+                    for a in ttk:
+                        if a['kaynak'] == k: a['yer'] = p[:200]
+                continue
             ttk.append({'kaynak': k, 'yer': p[:200]})
-        if ref == refs[0]:
+        if ref == refs[0] or ref.startswith('R5'):
             for p in parcalar(r['fark']):
                 if '→' not in p: continue
                 sol, sag = p.split('→', 1)
@@ -133,7 +141,7 @@ exec(open(os.path.join(os.path.dirname(__file__), 'spec.py'), encoding='utf8').r
 kayitlar = []
 for s in OLAYLAR:
     kid, refs, tarih, kes, kat, kap, tr, en, pl, kisiler, vars_ = s
-    refs = refs.split(',')
+    refs = refs.split(',') + [x for x in EK.get(kid, '').split(',') if x]
     r = REC[refs[0]]
     blok = kaynak_blogu(refs)
     fark = blok['fark'] if len(blok['fark']) >= 2 else None
@@ -143,10 +151,14 @@ for s in OLAYLAR:
     notu = r['nott'] or 'Ayrıntı araştırma kaydındadır.'
     if blok['ttk']['durum'] == 'dogrulanamadi': notu = 'TTK kaynağı doğrulanamadı. ' + notu
     k = dict(id=kid, tarih={'deger': tarih, 'kesinlik': kes}, kategori=kat, kapsam=kap, baslik={'tr': tr, 'en': en, 'pl': pl},
-             ozet={'tr': ' '.join(REC[x]['iddia'] for x in refs if REC[x]['iddia'])}, guven=g, ttk=blok['ttk'], kaynaklar=blok['kaynaklar'])
+             ozet={'tr': ' '.join(REC[x]['iddia'] for x in refs if REC[x]['iddia'] and (not x.startswith('R5') or refs[0].startswith('R5')))}, guven=g, ttk=blok['ttk'], kaynaklar=blok['kaynaklar'])
     if fark:
         k['farkliAnlatimlar'] = fark
         k['varsayilan'] = vars_ or f'Oyun, özet alanındaki anlatımı ve {tarih} tarihini esas alır (TTK yayınındaki anlatım önceliklidir); diğer anlatımlar "Kaynaklar farklı anlatıyor" notunda gösterilir.'
+    r5 = [REC[x]['iddia'] for x in refs if x.startswith('R5')]
+    if r5 and not refs[0].startswith('R5'): k['ttkAnlatimi'] = {'tr': ' '.join(r5)}
+    r5n = [REC[x]['nott'] for x in refs[1:] if x.startswith('R5') and REC[x]['nott'] and REC[x]['nott'] != 'yok']
+    if r5n: notu = notu + ' Uzunçarşılı okuması: ' + ' '.join(r5n)
     if kisiler: k['kisiler'] = ['kisi.' + x for x in kisiler.split()]
     k['not'] = notu
     k['kaynakMetni'] = blok['ham']

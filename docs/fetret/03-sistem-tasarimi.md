@@ -42,9 +42,62 @@ Oyun takvimi kaynakların kullandığı takvimdir (Jülyen); dönüşüm yapılm
 
 - **Başlangıç:** 1 Ağustos 1402 (Ankara Savaşı'nın ertesi; savaşın günü kaynaklarda ihtilaflı olduğundan oyun ayın başında açılır).
 - **Bitiş:** 31 Aralık 1413. Toplam **4.171 gün**. Tarihî son (Çamurlu, 5 Temmuz 1413) 3.992. güne düşer.
-- **Hız:** duraklat + 5 hız (gün başına 2 sn / 1 sn / 0,5 sn / 0,2 sn / olabildiğince hızlı). Olay, muharebe ve mevsim özeti pencereleri saati durdurur.
-- **Atlama düğmeleri:** "Sonraki olaya kadar", "Ay sonuna kadar", "Mevsim sonuna kadar". Telefonda asıl oynama biçimi budur.
+- **Hız ve oynama biçimi:** **Zaman Çarkı** ile (§2.5). Oyuncu iki biçimden birini seçer ve istediği an değiştirir: **Akan zaman** (duraklat + 5 hız) ya da **Tur tur** (saat hep durur; oyuncu "mevsim sonuna kadar" gibi adımlarla ilerletir).
 - **Divan hakkı:** "mevsimde 3 eylem" kuralı **Divan Gücü** kaynağına dönüşür (§3): ayda birikir, kararlar bunu harcar. Böylece gerçek zamanda da eylem bolluğu olmaz.
+
+### 2.5 Zaman Çarkı (onaylandı: 3 Aralık 2026)
+
+Proje sahibinin kararı: zaman **seçenekli** olacak; hem hızlandırılıp duraklatılabilen akan saat,
+hem de mevsimlik tur gibi adım adım oynama. İkisi **aynı gün tabanlı motorun** iki kullanım biçimidir;
+kayıt, denge ve olay sırası biçimden bağımsızdır (aynı oyun kodu, aynı emirler → aynı sonuç).
+
+**Oynama biçimleri**
+
+| Biçim | Nasıl ilerler | Kime göre |
+|---|---|---|
+| **Akan zaman** | Saat seçilen hızda akar; boşluk tuşu ya da düğme duraklatır. | Masaüstü, strateji oyunlarına alışkın oyuncu |
+| **Tur tur** | Saat kendiliğinden akmaz. Oyuncu emirlerini verir, sonra "Mevsimi bitir" (ya da "Ayı bitir") der; motor o tarihe kadar günleri işler ve durur. | Telefon, eski oyuna alışkın oyuncu |
+
+**Hızlar** (gerçek süre / oyun günü): 1 = 2 sn · 2 = 1 sn · 3 = 0,5 sn · 4 = 0,2 sn · 5 = 0,05 sn.
+En yüksek hızda bile bir karede en çok 8 gün işlenir; sekme arka plandayken saat durur.
+Bir oyun yılı 3. hızda yaklaşık 3 dakika, bütün oyun (4.171 gün) kesintisiz 3. hızda yaklaşık 35 dakikadır;
+olaylar ve kararlarla gerçek süre bunun birkaç katıdır.
+
+**Adım düğmeleri** (iki biçimde de çalışır): 1 gün · 1 hafta · ay sonuna kadar · mevsim sonuna kadar ·
+sonraki olaya kadar. Adım, aşağıdaki "kendiliğinden durma" nedenlerinden biri çıkarsa erken biter ve nedenini söyler.
+
+**Kendiliğinden durma** (oyunun mantığına uygunluk buradadır). Saat şu durumlarda durur ve nedeni çarkta yazar:
+
+| Neden | Varsayılan | Kapatılabilir mi |
+|---|---|---|
+| Karar isteyen olay | durur | hayır |
+| Muharebe başladı / bitti | durur | hayır |
+| Mevsim özeti (1 Mart, 1 Haziran, 1 Eylül, 1 Aralık) | durur | evet |
+| Kuşatma düştü ya da kalktı | durur | evet |
+| Düşman ordusu topraklarına girdi | durur | evet |
+| Bir kişi öldü, taraf değiştirdi ya da esir düştü | durur | evet |
+| Entrika ortaya çıktı | durur | evet |
+| Hedef tamamlandı ya da süresi doldu | durur | evet |
+| Hazine eksiye düştü | durur | evet |
+| Tarihî olay haberi (karar gerektirmeyen) | durmaz, bildirim | evet |
+
+**Tehlike yavaşlatması:** Oyuncunun bir ordusu düşman ordusuna üç günlük yoldan yakınsa ya da
+payitahtı kuşatma altındaysa hız en çok 2 olur (çarkta "tehlike yakın" yazar). Oyuncu bunu ayarlardan kapatabilir.
+Amaç, kısa sürede sonuçlanan çarpışmaların (1410'da 26 gün arayla iki muharebe) yüksek hızda kaçmamasıdır.
+
+**Duraklamışken oynamak:** Saat dururken bütün emirler verilebilir (ordu hedefi, karar, diplomasi, entrika).
+Emirler hemen kuyruğa girer, etkileri saat ilerleyince işlenir. "Tur tur" biçiminin tamamı budur.
+
+**Divan Gücü ile ilişkisi:** Karar bütçesi takvime bağlıdır (ay başında birikir), gerçek süreye değil.
+Bu yüzden hızlı oynayan oyuncu yavaş oynayandan daha çok karar veremez.
+
+**Denetimler:** boşluk = duraklat/sürdür · `1`-`5` = hız · `+` / `-` = hız artır/azalt · `.` = 1 gün ·
+`Enter` = mevsimi bitir ("Tur tur" biçiminde). Telefonda çark ekranın altında sabit durur: büyük
+duraklat düğmesi, hız dilimleri ve tek "ileri" düğmesi (uzun basınca adım seçenekleri).
+Çark her zaman tarihi (gün, ay, yıl, mevsim), hızı ve duruyorsa **neden durduğunu** gösterir.
+
+**Uygulama:** `public/games/fetret/motor/cekirdek/gun.js` (takvim) ve `saat.js` (çark durumu, adım ve durma
+mantığı); arayüzden bağımsız, saf ve belirlenimci. Testi: `scripts/fetret-saat.test.mjs`.
 
 ### 2.2 Gerekçe
 

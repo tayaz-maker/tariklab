@@ -3,7 +3,7 @@
 İki istem var. İkisi de **tek seferde** yapıştırılacak biçimde yazıldı.
 Grok'un çıktısı repoya girdikten sonra Claude yalnızca denetler (şema, boyut, tutarlılık) ve işler.
 
-- **İstem 1 — Araştırma:** eksik kalan kişi, aile ve kurum bilgileri. Çıktı: tek bir `.md` dosyası.
+- **İstem 1 — Araştırma (artık isteğe bağlı):** kaynak araması 3 Aralık 2026'da kapandı; Uzunçarşılı okumasıyla soruların çoğu yanıtlandı. İstem, ileride ek doğrulama istenirse diye duruyor. Çıktı: tek bir `.md` dosyası.
 - **İstem 2 — Görseller:** portreler, sancak simgeleri, olay resimleri, dokular. Çıktı: dosyalar + tek PR.
 
 ---

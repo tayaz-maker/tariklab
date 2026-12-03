@@ -38,7 +38,9 @@ o.append(f"""# FETRET — 01 · Kronoloji (TTK esaslı)
 - Okunamayan kaynak okunmuş gibi gösterilmedi. TTK dayanağı bulunamayan kayıtlar **"TTK kaynağı doğrulanamadı"** diye işaretlidir.
 - Güven etiketi: **A** = en az iki bağımsız kaynak aynı şeyi söylüyor, ihtilaf yok · **B** = sağlam ama tek kaynaklı ya da ayrıntıda ihtilaflı · **C** = zayıf / doğrulama bekliyor · **K** = kurgu (bu dosyada K yoktur; kurgu yalnızca oyun içeriğinde ve etiketli olur).
 
-**Önemli sınır:** İ. H. Uzunçarşılı'nın *Osmanlı Tarihi* I. cildi (TTK) bu turda **okunamadı** (TTK'nın sitesinde yalnızca ön sayfalar açık; korsan tarama kullanılmadı). Bu eserden gelen sayfa numaraları yalnızca onu aktaran çalışmalardan alınmıştır ve "aktarım yoluyla" diye işaretlidir. Buna karşılık Belleten makalelerinin (Uzunçarşılı 1941, Wittek 1943, Keskin 2014 vb.) tam metni okundu.
+**Temel TTK kaynağı:** İ. H. Uzunçarşılı, *Osmanlı Tarihi* I (TTK). Proje sahibinin sağladığı dijital nüshadan ilgili bölümler (I 309-375) baştan sona okundu. Bu nüsha yeniden dizildiği için **sayfa numaraları bölüm aralığı olarak** verilir (ör. "s. 330-333"); tek tek sayfa verilmez. Belleten makalelerinin (Uzunçarşılı 1941, Wittek 1943, Keskin 2014 vb.) tam metni de okundu.
+
+**TTK yayınları kendi içinde ayrıştığında** (Uzunçarşılı'nın kitabı ile Belleten'deki Wittek makalesi üç tarihte ayrışıyor: Süleyman'ın ölümü, İnceğiz, Çamurlu) olayların iç tutarlılığına uyan tarih esas alındı, öteki "farklı anlatım" olarak yazıldı; gerekçe kaydın "Oyundaki varsayılan" satırındadır.
 
 ## 2. Sayılar
 
@@ -76,21 +78,22 @@ for r in KR:
         for f in r['farkliAnlatimlar']:
             o.append(f"  - {f['anlatim']} ({', '.join('`'+k+'`' for k in f['kaynaklar'])})")
         o.append(f"- **Oyundaki varsayılan:** {r['varsayilan']}")
+    if r.get('ttkAnlatimi'): o.append(f"- **Uzunçarşılı'nın anlatımı (Osmanlı Tarihi I):** {r['ttkAnlatimi']['tr']}")
     if r.get('kisiler'): o.append("- Kişiler: " + ', '.join(ad.get(k, k) for k in r['kisiler']))
     if r.get('not'): o.append(f"- Not: {r['not']}")
     o.append("")
 
 ESLE = [
- ('ankara_savasi', 'kr.ankara_savasi', 'Aynı (28 Temmuz 1402). Eski verideki "20 Temmuz" alternatifi hiçbir akademik kaynakta bulunamadı; kaldırıldı.'),
+ ('ankara_savasi', 'kr.ankara_savasi', 'Aynı (28 Temmuz 1402). "20 Temmuz" Yezdî\'nin tarihidir; Uzunçarşılı ikisini de anar, 28 Temmuz\'u daha yakın bulur. Farklı anlatım olarak duruyor.'),
  ('suleyman_rumeliye_gecer', 'kr.suleyman_rumeliye_gecer', 'Aynı (20 Ağustos 1402).'),
- ('timur_izmir', 'kr.izmirin_alinmasi', 'Aralık 1402 → kuşatma 2 Aralık 1402 – 5 Ocak 1403 (İnalcık); 16 Aralık anlatımı ayrıca kayıtlı.'),
- ('gelibolu_antlasmasi', 'kr.gelibolu_antlasmasi', 'Şubat 1403 → Ocak-Şubat 1403. Bizans adına imzalayan Manuel değil VII. İoannes. Rehin maddesi antlaşma metninde yok.'),
- ('bayezid_olumu', 'kr.bayezid_olumu', '8 Mart → **9 Mart 1403** (Belleten). 8 Mart farklı anlatım olarak duruyor.'),
- ('timur_ayrilir', 'kr.timur_ayrilir', 'Nisan 1403 → yalnızca yıl doğrulandı (1403); ay doğrulanamadı.'),
+ ('timur_izmir', 'kr.izmirin_alinmasi', 'Aralık 1402 → Uzunçarşılı: şehir 2 Aralık 1402\'de alındı; İnalcık: kuşatma 2 Aralık 1402 – 5 Ocak 1403.'),
+ ('gelibolu_antlasmasi', 'kr.gelibolu_antlasmasi', 'Şubat 1403 → 1403 (ay ihtilaflı). İmzacı ihtilaflı: Uzunçarşılı Manuel, antlaşma metnini inceleyenler VII. İoannes der.'),
+ ('bayezid_olumu', 'kr.bayezid_olumu', '8 Mart → **9 Mart 1403 Perşembe** (Uzunçarşılı ve Belleten). 8 Mart farklı anlatım olarak duruyor.'),
+ ('timur_ayrilir', 'kr.timur_ayrilir', 'Nisan 1403 → yalnızca yıl (1403); Uzunçarşılı "sekiz ay kaldı" der, ay vermez.'),
  ('ulubat', 'kr.ulubat', 'Nisan 1403 → 9 Mart – 18 Mayıs 1403 arası; kesin gün yok.'),
  ('isa_doner', 'kr.isa_donusu', '18 Mayıs 1403 (tek gün) → Mayıs-Eylül 1403 aralığı; 18 Mayıs Ulubat için üst sınırdır.'),
- ('isa_olumu', 'kr.isa_olumu', 'Eylül 1403 → Ağustos-Eylül 1403; üç ayrı tarih ve fail ihtilafı kayıtlı.'),
- ('mehmed_dulkadir_evliligi', '—', 'Tarihi doğrulanamadı; kronolojiden çıkarıldı. Evlilik `kisi.emine_hatun` kaydında C güvenle duruyor (Grok doğrulaması bekliyor).'),
+ ('isa_olumu', 'kr.isa_olumu', 'Eylül 1403 → **1405-1406 dolayları** (TTK, Uzunçarşılı). 1403 anlatımı (Clavijo) farklı anlatım olarak duruyor.'),
+ ('mehmed_dulkadir_evliligi', 'kr.mehmed_dulkadir_nisani', 'Temmuz 1403 → nişan, 1403-1406 arası (Uzunçarşılı yıl vermez).'),
  ('suleyman_bursa', 'kr.suleyman_bursayi_alir', 'Aynı (Mart 1404).'),
  ('mircea_silistre', '—', 'Bu turda araştırılmadı; kronolojiye alınmadı (Grok doğrulaması bekliyor).'),
  ('timur_olumu', 'kr.timur_olumu', 'Şubat 1405 → 18 Şubat 1405.'),
@@ -100,16 +103,16 @@ ESLE = [
  ('musa_rumeliye_gecer', 'kr.musa_eflaka_gecer', 'Temmuz 1409 → 1409 (ay belirsiz; Wittek "yılın sonları"). 1406 anlatımı kayıtlı.'),
  ('mehmed_bursayi_geri_alir', 'kr.suleyman_rumeliye_doner', 'Ekim 1409 → Süleyman\'ın 1410 başında Rumeli\'ye dönüşü kaydının içinde; ayrı tarih doğrulanamadı.'),
  ('kosmidion', 'kr.kosmidion', 'Aynı (15 Haziran 1410).'),
- ('vuk_idami', '—', '6 Temmuz 1410 idamı **doğrulanamadı**; kronolojiden çıkarıldı (`kisi.vuk` notuna bakınız).'),
+ ('vuk_idami', 'kr.musa_culus', 'Ayrı olay değil; Musa\'nın hükümdarlığı kaydında. Uzunçarşılı öldürüldüğünü doğrular; günü güvenilmez.'),
  ('edirne_1410', 'kr.edirne_1410', 'Aynı (11 Temmuz 1410). Bir Belleten tanıtmasındaki 14 Temmuz kayıtlı.'),
- ('suleyman_olumu', 'kr.suleyman_olumu', 'Aynı (17 Şubat 1411). Katil ihtilafı kayıtlı.'),
+ ('suleyman_olumu', 'kr.suleyman_olumu', 'Aynı (17 Şubat 1411, Belleten). Uzunçarşılı\'nın kitabındaki 18 Mayıs 1410 ve katil ihtilafı kayıtlı.'),
  ('musa_hukumdar', 'kr.musa_culus', 'Mart 1411 → Şubat-Mart 1411.'),
  ('istanbul_kusatmasi_1411', 'kr.istanbul_kusatmasi_1411', 'Ağustos 1411 → yalnızca yıl (1411).'),
  ('silivri_antlasmasi', 'kr.silivri_antlasmasi', 'Aynı (3 Eylül 1411); yalnızca başlık düzeyinde doğrulandı, maddeleri değil.'),
  ('orhan_isyani', 'kr.orhan_meselesi', 'Nisan 1412 → 1411-1412; 1413 başı anlatımı kayıtlı.'),
  ('incegiz', 'kr.incegiz', 'Mart 1412 → **Temmuz 1412** (Wittek, Belleten). İlkbahar 1412, 1411 ve Ekim 1412 farklı anlatım.'),
  ('ibrahim_istanbulda_kalir', 'kr.ali_pasa_halefi', 'Ekim 1412 tarihi doğrulanamadı; olay İbrahim Paşa\'nın kariyeri kaydına alındı.'),
- ('camurlu', 'kr.camurlu', 'Aynı (5 Temmuz 1413).'),
+ ('camurlu', 'kr.camurlu', 'Aynı (5 Temmuz 1413). Uzunçarşılı\'nın kitabındaki 10 Temmuz kayıtlı.'),
 ]
 eo = {x['id']: x for x in ESKI['olaylar']}
 def et(t): return ' '.join(str(x) for x in [t.get('gun', ''), AY[t['ay']] if t.get('ay') else '', t['yil']] if x != '')
@@ -128,35 +131,35 @@ o.append("""## 6. Brief'teki ve ön araştırmadaki hatalı ya da doğrulanmayan
 
 | # | Brief / ön araştırma ne diyordu | Doğrulama sonucu | Kayıt |
 |---|---|---|---|
-| 1 | Ankara Savaşı "20 Temmuz 1402" olabilir | **Yanlış.** 28 Temmuz 1402; "20 Temmuz" hiçbir kaynakta yok. | `kr.ankara_savasi` |
-| 2 | Bayezid 8 Mart 1403'te öldü | TTK (Belleten, Keskin) **9 Mart** verir; 8 Mart TDV anlatımı. Ölüm sebebi ihtilaflı (intihar / hastalık). | `kr.bayezid_olumu`, `kr.bayezid_olum_sebebi` |
-| 3 | "16 Aralık 1402: İsa Karesi valisi" | **Yanlış tarihleme.** 16 Aralık, bir anlatımda İzmir'in düşüş günüdür. | `kr.izmirin_alinmasi` |
-| 4 | 1403 antlaşmasını İmparator Manuel imzaladı | **Yanlış.** Manuel Batı'daydı; Bizans adına VII. İoannes imzaladı. Antlaşma Ocak-Şubat 1403. | `kr.gelibolu_antlasmasi` |
-| 5 | Antlaşmada rehin maddesi var | Antlaşma metninde **yok**; rehin verilişin zamanı dört ayrı biçimde anlatılıyor. | `kr.rehineler` |
-| 6 | Kasım, Süleyman'ın oğlu Orhan'ın diğer adı | **Yanlış.** Kasım Bayezid'in oğlu (Süleyman'ın kardeşi), Orhan Süleyman'ın oğlu. | `kr.orhan_meselesi` |
+| 1 | Ankara Savaşı "20 Temmuz 1402" olabilir | **Kısmen doğru.** Uzunçarşılı iki tarihi de anar: 20 Temmuz (Yezdî) ve 28 Temmuz (İbn Arabşah); 28 Temmuz'u daha yakın bulur. Oyun 28 Temmuz'u esas alır. (Önceki raporumdaki "20 Temmuz hiçbir kaynakta yok" cümlesi yanlıştı.) | `kr.ankara_savasi` |
+| 2 | Bayezid 8 Mart 1403'te öldü | TTK (Uzunçarşılı ve Belleten) **9 Mart 1403 Perşembe** verir. Uzunçarşılı zehir içerek intihar ettiğini yazar; birçok kaynak hastalık der. | `kr.bayezid_olumu`, `kr.bayezid_olum_sebebi` |
+| 3 | "16 Aralık 1402: İsa Karesi valisi" | **Yanlış tarihleme.** Uzunçarşılı'ya göre İzmir 2 Aralık 1402'de alındı; İsa bu sırada Balıkesir taraflarında gizleniyordu, sonra Bursa'yı işgal etti. | `kr.izmirin_alinmasi` |
+| 4 | 1403 antlaşmasını İmparator Manuel imzaladı | **İhtilaflı.** Uzunçarşılı (TTK) Manuel der; antlaşma metnini inceleyen çalışmalar Manuel dönmeden, Ocak-Şubat 1403'te VII. İoannes ile yapıldığını söyler. | `kr.gelibolu_antlasmasi` |
+| 5 | Antlaşmada rehin maddesi var | Uzunçarşılı Kasım ile Fatma'nın bu antlaşmayla rehin bırakıldığını yazar; antlaşma metninde böyle bir madde bulunmadığı da aktarılır. İhtilaf kayıtlı. | `kr.rehineler` |
+| 6 | Kasım, Süleyman'ın oğlu Orhan'ın diğer adı | **Yanlış.** Uzunçarşılı açıkça ayırır: Dukas'ın "Orhan" dediği rehine aslında Kasım'dır (Bayezid'in küçük oğlu); Orhan Süleyman'ın oğludur. | `kr.orhan_meselesi` |
 | 7 | Mehmed Bursa'da 1404'te tahta çıktı | Çoğunluk **1403 ilkbahar-yaz**; 1404 tek kaynakta. | `kr.mehmed_bursaya_girer` |
-| 8 | "İsa Karesi'de yenilir", "hamamda boğuldu" kesin bilgi | Yer ve ayrıntı kesin değil; hamam ayrıntısı yalnızca geç bir kronikte. Tarih 1403 / 1403-04 / 1405-06; fail Mehmed ya da Süleyman. | `kr.isa_olumu` |
+| 8 | İsa 1403'te Karesi'de yenildi ve öldü | TTK (Uzunçarşılı): İsa 1403'ten sonra da birkaç kez denedi; **1405-1406 dolaylarında Eskişehir'de hamamda** Mehmed'in adamlarınca boğuldu. 1403 anlatımı çağdaş tanık Clavijo'ya dayanır; farklı anlatım olarak duruyor. | `kr.isa_olumu` |
 | 9 | Süleyman Bursa'yı "1406-1409" arasında aldı | **Yanlış.** Mart 1404. | `kr.suleyman_bursayi_alir` |
 | 10 | Yenişehir'de Süleyman Mehmed'i yendi | TTK (Uzunçarşılı, Belleten): **meydan savaşı olmadı**, Mehmed çekildi. | `kr.yenisehir` |
 | 11 | Ali Paşa "1402-1406 veziri"; halefi kardeşi İbrahim | Vezirliği 1402'den çok önce başlar. Ölümü 18 Aralık 1406 (kitabe). Halefinin İbrahim olduğu Uzunçarşılı'ya göre **yanlış**. | `kr.ali_pasa_olumu`, `kr.ali_pasa_halefi` |
 | 12 | Musa 1409'da geçti (kesin) | TTK (Wittek) 1409 sonları; başka kaynaklar 1406. İlk zafer 13 Şubat 1410. | `kr.musa_eflaka_gecer`, `kr.yanbolu` |
 | 13 | Kosmidion "14-15 Haziran" | Tek gün: **15 Haziran 1410**. | `kr.kosmidion` |
-| 14 | Süleyman'ı kimin öldürdüğü belli | **İhtilaflı** (Koyun Musası / köylüler). | `kr.suleyman_olumu` |
-| 15 | İnceğiz "Ekim 1412" | Yalnızca bir kaynakta. TTK (Wittek): **Temmuz 1412**. | `kr.incegiz` |
-| 16 | Musa'yı kimin yakaladığı belli | **İhtilaflı** (Bayezid Paşa-Yahşi-Burak / Derzi Saruca). | `kr.camurlu` |
-| 17 | Mehmed 26 Mayıs 1421'de öldü | Uzunçarşılı "Mayıs 1421"; 21 Mayıs Bizans notları; 26 Mayıs tek kaynak. | `kr.mehmed_olumu` |
+| 14 | Süleyman'ı kimin öldürdüğü belli; tarih 17 Şubat 1411 | Katil **ihtilaflı** (Koyun Musası / köylüler). Tarihte TTK yayınları ayrışır: Belleten 17 Şubat 1411, Uzunçarşılı'nın kitabı 18 Mayıs 1410. | `kr.suleyman_olumu` |
+| 15 | İnceğiz "Ekim 1412" | Yalnızca bir kaynakta. TTK yayınları da ayrışır: Belleten (Wittek) Temmuz 1412, Uzunçarşılı'nın kitabı 1411. | `kr.incegiz` |
+| 16 | Musa'yı kimin yakaladığı belli; tarih 5 Temmuz | TTK (Uzunçarşılı): yakalayanlar Bayezid Paşa, Mihaloğlu Yahşi, Barak; boğan Baltaoğlu. Derzi Saruca anlatımı da var. Uzunçarşılı günü 10 Temmuz verir. | `kr.camurlu` |
+| 17 | Mehmed 26 Mayıs 1421'de öldü | Uzunçarşılı: "824 Cemaziyelevvel / Mayıs 1421"; kitabede gün yazmaz. 21 ve 26 Mayıs başka kaynaklardan. | `kr.mehmed_olumu` |
 | 18 | "Yalnızca Mehmed sultan unvanını kullandı" | **Doğrulanamadı.** Sikke yazıları ayrıca kayıtlı. | `kr.sikke_unvanlar` |
-| 19 | Hasan Ağa Mehmed tarafında, Çamurlu'da öldürüldü | **Doğrulanamadı**; kaynaklar onu 1411'de Musa'ya geçerken gösteriyor. | `kr.hasan_aga` |
-| 20 | Vuk Lazarević ve Lazar Branković'in Musa'ca idamı; Musa'nın Tocco evliliği; Emine Hatun evliliğinin tarihi | **Doğrulanamadı**; oyuna kesin bilgi olarak girmez. | `kisi.vuk`, `kisi.lazar_brankovic`, `kisi.emine_hatun` |
-| 21 | Bedreddin 1416'da idam edildi (kesin) | 1416 / 1420 ihtilafı var. | `kr.bedreddin_isyani` |
-| 22 | Mustafa'nın ilk hareketi 1415-16 (kesin) | 1415-16 / 1419-20 ihtilafı var. | `kr.mustafa_ilk_hareket` |
+| 19 | Hasan Ağa Mehmed tarafında, Çamurlu'da öldürüldü | **Yanlış görünüyor.** Uzunçarşılı: Hasan Ağa Süleyman'ın yeniçeri ağasıydı, hakarete uğrayınca yeniçerilerle Musa'ya geçti. | `kr.hasan_aga` |
+| 20 | Vuk Lazarević'in Musa'ca idamı; Musa'nın evlilikleri; Emine Hatun | Uzunçarşılı Vuk'un öldürüldüğünü doğrular (günü güvenilmez). Musa'nın Mircea'nın kızıyla evlendiği Âlî'den aktarılır; Tocco evliliği **doğrulanamadı**. Mehmed'in Dulkadır nişanı doğrulandı, yılı belli değil. | `kisi.vuk`, `kisi.musa`, `kr.mehmed_dulkadir_nisani` |
+| 21 | Bedreddin 1416'da idam edildi (kesin) | İhtilaflı: Uzunçarşılı 1420, İnalcık 1416 güzü. | `kr.bedreddin_isyani` |
+| 22 | Mustafa'nın ilk hareketi 1415-16 (kesin) | İhtilaflı: Uzunçarşılı "kesin olmayarak" 1419 der; İnalcık 1416. | `kr.mustafa_ilk_hareket` |
 
 ## 7. Doğrulama bekleyenler
 
-Aşağıdaki kayıtlarda TTK dayanağı bulunamadı. Bunlar Grok araştırma istemine konuldu (`GROK-ISTEMLERI.md`):
+Aşağıdaki kayıtlarda TTK dayanağı bulunamadı. İstenirse `GROK-ISTEMLERI.md` içindeki araştırma istemiyle tamamlanabilir:
 """)
 for r in dy: o.append(f"- `{r['id']}` — {r['baslik']['tr']} ({tarih(r['tarih']['deger'])})")
-o.append("\nAyrıca eski oyun verisindeki şu olaylar yeni kronolojiye **alınmadı** (doğrulanamadı): Mehmed'in Dulkadır evliliği (Temmuz 1403), Mircea'nın Silistre'yi alması (Haziran 1404), Vuk Lazarević'in idamı (6 Temmuz 1410).\n")
+o.append("\nAyrıca eski oyun verisindeki “Mircea'nın Silistre'yi alması (Haziran 1404)” olayı yeni kronolojiye **alınmadı** (okunan kaynaklarda geçmiyor).\n")
 open(os.path.join(D, '01-kronoloji.md'), 'w', encoding='utf8').write('\n'.join(o) + '\n')
 
 # ---------------- 02-karakterler.md
@@ -171,28 +174,29 @@ o.append(f"""# FETRET — 02 · Kişiler ve aile
 ## 1. Durum (dürüst özet)
 
 - Toplam **{len(KI)} kişi** (hedef en az 60). Güven A / B / C: {ks('A')} / {ks('B')} / {ks('C')}.
-- **{sum(1 for k in KI if k['ttk']['durum']=='dogrulanamadi')} kişide TTK kaynağı doğrulanamadı.** Kişi ve aile araştırması (dördüncü araştırma kolu) kullanım sınırına takılıp tamamlanamadı. Bu kişiler ya mevcut oyun verisinden ya da ön araştırma dosyasından **C güvenle devralındı** ve doğrulama bekliyor.
-- Diğer kişilerde kaynaklar, kişinin adının geçtiği kronoloji araştırma kayıtlarından toplandı; kişi başına ayrı sayfa eşlemesi yapılmadı. Bu yüzden kişi düzeyinde A etiketi "adı, üç ya da daha çok TTK destekli kayıtta geçiyor" demektir, biyografinin tamamı doğrulandı demek değildir.
-- **Doğum tarihi hiçbir kişi için yazılmadı**: kaynakla doğrulanmış doğum tarihi elde edilemedi, uydurulmadı. Oyundaki yaş gösterimi Aşama 1'den önce Grok araştırmasıyla doldurulmalı.
-- Eksikler `GROK-ISTEMLERI.md` içindeki araştırma istemine konuldu.
+- **{sum(1 for k in KI if k['ttk']['durum']=='dogrulanamadi')} kişide TTK kaynağı doğrulanamadı**; bunlar mevcut oyun verisinden ya da ön araştırma dosyasından **C güvenle devralındı**.
+- Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplandı; kişi başına ayrı sayfa eşlemesi yapılmadı. Kişi düzeyinde A etiketi "adı, üç ya da daha çok TTK destekli kayıtta geçiyor" demektir; biyografinin tamamı doğrulandı demek değildir.
+- **Doğum tarihleri:** Uzunçarşılı yalnızca Bayezid için yıl verir (1362, çoğunluk görüşü) ve Murad'ın yaşını söyler. Şehzadelerin doğum yılı verilmez; yalnızca **yaş sırası** verilir: Süleyman, İsa, Mehmed, Musa, Mustafa, Kasım. Oyun yaşı bu sıradan türetir ve "yaklaşık" diye gösterir; yıl uydurulmadı.
 
 ## 2. Aile ağacı (doğrulanan bağlar)
 
 ```
-Yıldırım Bayezid (ö. 9 Mart 1403)
+Yıldırım Bayezid (d. 1362?, ö. 9 Mart 1403)
+│  (yaş sırasıyla; Uzunçarşılı)
 ├─ Emir Süleyman (ö. 17 Şubat 1411)
-│   └─ Orhan
-├─ İsa Çelebi (ö. 1403; ihtilaflı)
-├─ Çelebi Mehmed (ö. Mayıs 1421)   annesi: Devlet Hatun (C)   eşi: Emine Hatun, Dulkadırlı (C)
-│   ├─ Murad (II. Murad, tahta çıkış 25 Haziran 1421)
+│   └─ Orhan (1413'ten sonra kör edildi, Bursa)
+├─ İsa Çelebi (ö. 1405-1406 dolayları)      annesi: Germiyanlı hatun (Devletşah)
+├─ Çelebi Mehmed (ö. Mayıs 1421)             annesi: cariye (adı "Devlet Hatun" olarak anılır, C)
+│   │  nişanlısı/eşi: Dulkadıroğlu Nâsırüddin Mehmed Bey'in kızı ("Emine")
+│   ├─ Murad (II. Murad; d. 1403-1404?, tahta çıkış 1421)
 │   └─ Selçuk Hatun
-├─ Musa Çelebi (ö. 5 Temmuz 1413)
-├─ Mustafa Çelebi
-├─ Kasım Çelebi  (Bizans'a rehin)
+├─ Musa Çelebi (ö. 5 Temmuz 1413)            annesi: Germiyanlı hatun (Devletşah)
+├─ Mustafa Çelebi (Ankara'da kayboldu; Timur götürdü)
+├─ Kasım Çelebi  (çok küçük; Bizans'a rehin; ö. 1417 İstanbul, C)
 └─ Fatma Hatun   (Bizans'a rehin)
 ```
 
-Annelerin kim olduğu (Devletşah Hatun, Devlet Hatun, Olivera) bu turda **doğrulanamadı**; veri dosyasında yalnızca Mehmed-Devlet Hatun bağı C güvenle durur. Brief'teki "İsa ve Musa'nın annesi Devletşah Hatun" bilgisi veriyle bağlanmadı.
+Uzunçarşılı'ya göre İsa ile Musa, Germiyanoğlu Yakub Bey'in yeğenidir (anneleri Germiyan hanedanındandır); Mehmed'in annesi cariyedir. Olivera'nın (Sırp despotunun kız kardeşi) Ankara'dan sonra iki kızıyla Yenişehir'de yakalanıp Timur'a götürüldüğü yazılır. Annelerin **adları** Uzunçarşılı'nın bu bölümünde geçmez; adlar ön araştırma dosyasındandır.
 
 ## 3. Kişi listesi
 """)
@@ -224,18 +228,19 @@ Kural: kişilik özelliği yalnızca kaynakta dayanağı varsa verilir. Kazanan 
 
 ## 5. Kurumlar ve anakronizm
 
-Bu bölümün araştırması **tamamlanmadı**; aşağıda yalnızca bu turda kaynakla karşılaşılan noktalar kesin olarak yazıldı. Geri kalanı ihtiyatlı varsayılanla tasarlandı ve Grok araştırma istemine konuldu.
+Dayanak: Uzunçarşılı, *Osmanlı Tarihi* I, s. 309-345 (`kr.kurumlar`) ve İnalcık, *Klasik Çağ*, s. 24-26.
 
-| Konu | Bu turda görülen | Güven | Oyundaki ihtiyatlı karar |
+| Konu | Kaynakta görülen | Güven | Oyundaki karar |
 |---|---|---|---|
-| Vezir, kazasker, beylerbeyi | Musa'nın 1411 atamaları: Kör Şah Melik vezir, Mihaloğlu Mehmed beylerbeyi, Şeyh Bedreddin kazasker (`kr.musa_culus`; Uzunçarşılı *Osmanlı Tarihi* I s. 339, 362'ye aktarım yoluyla). | B | Bu üç makam oyunda vardır. |
-| "Vezir-i âzam" unvanı | Dönemde yerleşik kullanım olup olmadığı **doğrulanmadı**. | C | Arayüzde "vezir" / "baş vezir" denir; "sadrazam" denmez. |
-| Yeniçeri | 1411'de "yeniçeri ağası Hasan" kaydı var (`kr.hasan_aga`). Sayı ve teşkilat ayrıntısı doğrulanmadı. | B | Küçük, seçkin kapıkulu birliği olarak yer alır; kitle ordusu değildir. |
-| Devşirme | Dönemdeki uygulama **doğrulanmadı**. | C | Oyuncu kararı olarak yer almaz; yalnızca "kapıkulu toplama" denir. |
-| Ateşli silah | Dönemde Osmanlı kullanımı **doğrulanmadı**. | C | Ateşli silah birliği **yoktur** (`03-sistem-tasarimi.md`). |
-| Sikke ve unvan | Süleyman ve Musa'nın sikke yazıları ile Mehmed'in Timur adına sikkesi doğrulandı; "yalnızca Mehmed sultan unvanını kullandı" iddiası doğrulanamadı (`kr.sikke_unvanlar`). | B | Unvan seçimi meşruiyet kararıdır; hiçbir şehzadeye tekel verilmez. |
-| Tımar, sancak, subaşı, kadı | Kayıtlarda geçiyor (ör. Bursa subaşısı, Gebze kadısı). | B | Kullanılır. |
-| Kapudan paşa, defterdar, nişancı, şeyhülislam | Dönem için **doğrulanmadı**. | C | Doğrulanana kadar oyunda makam olarak yer almaz. |
+| Vezir, kazasker, beylerbeyi | Uzunçarşılı: Çandarlı Ali Paşa "vezir-i âzam"; Şeyh Ramazan ve Şeyh Bedreddin kazasker; Firuz Paşa, Sarı Timurtaş Paşa, Mihaloğlu Mehmed Bey beylerbeyi; Musa'nın veziri Kör Melikşah. | A | Üç makam da oyunda vardır. |
+| "Vezir-i âzam" adı | Uzunçarşılı'nın kullandığı addır; dönem belgesindeki unvanı göstermez. | B | Arayüzde "baş vezir" denir, ipucunda "vezir-i âzam" yazılır. "Sadrazam" denmez. |
+| Yeniçeri | Yeniçeri ağası Hasan Ağa adıyla anılır. Ankara'da on bin, İnceğiz'de Musa'nın yanında yedi bin yeniçeri rivayet edilir; İnalcık dönem için altı-yedi bin der. Yeniçerilerin taraf değiştirmesi 1411'de sonucu belirledi. | B | Birkaç bin kişilik seçkin kapıkulu birliği; kime bağlı olduğu ayrı izlenir ve taraf değiştirebilir. |
+| Devşirme | Okunan bölümlerde geçmiyor. | C | Oyuncu kararı olarak yer almaz. |
+| Ateşli silah | Uzunçarşılı Bayezid'in İstanbul kuşatması için "o tarihte surları dövüp yıkacak kudretli toplar yoktu" der; Neşrî'den "o zamanda şimdiki gibi top çok değildi" aktarılır. Yani top biliniyordu ama azdı ve zayıftı. | B | Ayrı bir ateşli silah birliği **yoktur**; kuşatmada top, sur yıkan bir etken olarak yer almaz. Tüfek yoktur. |
+| Sikke ve unvan | Mehmed'in Timur adına 806 tarihli Bursa darplı sikkeleri; Musa'nın 813 tarihli akçesi doğrulandı. "Yalnızca Mehmed sultan unvanını kullandı" iddiası doğrulanamadı. | A | Unvan seçimi meşruiyet kararıdır; hiçbir şehzadeye tekel verilmez. |
+| Sancak beyi, subaşı, kadı, lala | Hepsi geçiyor (Balıkesir subaşısı, Üsküp sancak beyi, Gebze kadısı, şehzade lalası). | A | Kullanılır. |
+| Donanma | 1415'te Gelibolu'da otuz kadırga hazırlandı. 1402-1413'te Boğaz geçişlerini Venedik, Ceneviz ve Bizans gemileri sağladı. | A | Şehzadelerin kendi donanması yoktur; geçiş için anlaşma gerekir. |
+| Kapudan paşa, defterdar, nişancı, şeyhülislam | Okunan bölümlerde bu dönem için geçmiyor. | C | Oyunda makam olarak yer almaz. |
 
 ## 6. Mevcut oyun verisi → yeni veri (kişiler)
 
@@ -273,16 +278,17 @@ def blok(baslik, kosul):
         if not alt: continue
         o.append(f"\n### {ER[er]} ({len(alt)})\n")
         for i, k in sorted(alt):
-            o.append(f"- **`{i}`** — {k['kunye']}" + (f" <{k['url']}>" if k.get('url') else '') + f"\n  - {k['not']}" + ("\n  - Yalnızca künye doğrulaması için listede; kayıtlarda atıf yapılmadı." if k.get('kullanim') else ''))
+            o.append(f"- **`{i}`** — {k['kunye']}" + (f" <{k['url']}>" if k.get('url') else '') + (f"\n  - Okunan nüsha: {k['nusha']}" if k.get('nusha') else '') + f"\n  - {k['not']}" + ("\n  - Yalnızca künye doğrulaması için listede; kayıtlarda atıf yapılmadı." if k.get('kullanim') else ''))
 blok('1. Türk Tarih Kurumu yayınları (esas kaynak)', lambda i, k: k['tur'].startswith('ttk_'))
 blok('2. Tamamlayıcı kaynaklar', lambda i, k: not k['tur'].startswith('ttk_'))
 o.append("""
 ## 3. Erişim hakkında dürüst not
 
-- **İ. H. Uzunçarşılı, *Osmanlı Tarihi* I (TTK):** okunamadı. TTK'nın sitesinde yalnızca ön sayfalar açık. Korsan tarama kullanılmadı. Bu eserin sayfa numaraları yalnızca onu aktaran çalışmalardan alındı ve her yerde "aktarım yoluyla" diye işaretlendi. Basılı nüshadan doğrulama önerilir.
+- **İ. H. Uzunçarşılı, *Osmanlı Tarihi* I (TTK):** ilgili bölümler (I 309-375) proje sahibinin sağladığı dijital nüshadan okundu. Nüsha yeniden dizildiği için sayfa numaraları **bölüm aralığı** olarak verildi; basılı nüsha görülmedi. Önceki turda başka çalışmalardan aktarılan tekil sayfa numaraları (ör. I 339, 362) ayrıca doğrulanmadı.
 - **Belleten, Belgeler, Höyük:** tam metin açık; ilgili makaleler okundu.
 - **Dönem kaynakları (kronikler, elçi raporları):** hiçbiri doğrudan okunmadı; yalnızca adı verilen modern çalışmaların aktarımıyla kullanıldı.
 - **Kastritsis, *The Sons of Bayezid* (2007):** yalnızca kısmen / aktarım yoluyla.
+- **Halil İnalcık, *Klasik Çağ*:** yalnızca "Fetret Dönemi ve Toparlanış" bölümü okundu.
 
 ## 4. Kaynakların farklı anlattığı konular
 """)

@@ -165,7 +165,8 @@ function kaynaklariDenetle(dosya, hatalar) {
     if (!KAYNAK_ERISIM.includes(k.erisim)) hata(`bilinmeyen erişim ${k.erisim}`);
     if (!dolu(k.kunye)) hata("künye boş");
     if (k.url !== undefined && !/^https:\/\//.test(k.url)) hata("url https ile başlamalı");
-    if (k.erisim === "tam_metin" && !dolu(k.url)) hata("tam metin okunan kaynağın url'si olmalı");
+    if (k.erisim === "tam_metin" && !dolu(k.url) && !dolu(k.nusha))
+      hata("tam metin okunan kaynağın url'si ya da nusha açıklaması olmalı");
     if (kimlik.startsWith("TTK-") !== k.tur.startsWith("ttk_"))
       hata("TTK- öneki ile ttk_ türü birlikte kullanılmalı");
     if (!dolu(k.not)) hata("not boş (ne kadarının okunduğu yazılmalı)");

@@ -1,15 +1,15 @@
 # FETRET — Durum
 
-Son güncelleme: 3 Aralık 2026 · Aşama: **0 (denetim, araştırma, tasarım) — onay bekliyor**
+Son güncelleme: 3 Aralık 2026 · Aşama: **0 tamam (PR-0 incelemede) · Aşama 1 başladı (zaman çekirdeği)**
 
 ## Aşama 0'da yapılan
 
 | İş | Dosya | Durum |
 |---|---|---|
 | Kod denetimi | `00-denetim.md`, `denetim/` | Tamam |
-| Kronoloji (76 kayıt) | `01-kronoloji.md`, `data/kronoloji.json` | Tamam; 6 kayıtta TTK kaynağı doğrulanamadı |
-| Kişiler ve aile (69 kişi) | `02-karakterler.md`, `data/karakterler.json` | **Kısmen**: 23 kişide TTK kaynağı doğrulanamadı; doğum tarihleri ve annelik bağları eksik |
-| Sistem tasarımı | `03-sistem-tasarimi.md` | Tamam; zaman modeli kararı onay bekliyor |
+| Kronoloji (78 kayıt) | `01-kronoloji.md`, `data/kronoloji.json` | Tamam; 3 kayıtta TTK kaynağı doğrulanamadı |
+| Kişiler ve aile (74 kişi) | `02-karakterler.md`, `data/karakterler.json` | Tamam; 9 kişide TTK kaynağı doğrulanamadı (C güvenle devralındı); şehzadelerin doğum yılı kaynakta yok, yalnız yaş sırası var |
+| Sistem tasarımı | `03-sistem-tasarimi.md` | Tamam; zaman modeli onaylandı (Zaman Çarkı, §2.5) |
 | İçerik planı | `04-icerik-plani.md` | Tamam |
 | Arayüz kılavuzu | `05-ui-kilavuzu.md` | Tamam |
 | Kaynaklar, lisanslar, sözlük | `KAYNAKLAR.md`, `LICENSES.md`, `SOZLUK.md` | Tamam |
@@ -20,21 +20,22 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
 
 ## Bilinen eksikler
 
-1. **Uzunçarşılı, *Osmanlı Tarihi* I okunamadı.** Bu eserden gelen sayfa numaraları yalnızca aktarım yoluyladır.
-2. **Kişi ve aile araştırması yarım.** Dördüncü araştırma kolu kullanım sınırına takıldı. Eksikler Grok istemine konuldu.
-3. **Kurumlar ve anakronizm** bölümü ihtiyatlı varsayılanlarla yazıldı (`02-karakterler.md` §5).
-4. Kişi kayıtlarındaki kaynaklar kayıt eşleşmesiyle toplandı; kişi başına sayfa eşlemesi yapılmadı.
+1. Uzunçarşılı, *Osmanlı Tarihi* I'in ilgili bölümleri (I 309-375) dijital nüshadan okundu; sayfa numaraları **bölüm aralığıdır**, basılı nüsha görülmedi.
+2. TTK yayınları üç tarihte kendi içinde ayrışıyor (Süleyman'ın ölümü, İnceğiz, Çamurlu); seçim ve gerekçe ilgili kayıtlarda yazılı.
+3. Kişi kayıtlarındaki kaynaklar kayıt eşleşmesiyle toplandı; kişi başına sayfa eşlemesi yapılmadı.
+4. Şehzadelerin doğum yılı, annelerin adları ve devşirme için kaynak bulunamadı; uydurulmadı.
 
-## Onay bekleyen karar
+## Kararlar
 
-**Zaman modeli:** gün esaslı, duraklatılabilir saat; aylık ve mevsimlik kapanışlar
-(`03-sistem-tasarimi.md` §2). Bedeli: eski kayıtlar (sürüm 2) yeni oyuna taşınmaz.
-Seçenek: bugünkü mevsimlik tur düzenini korumak.
+- **Kaynak araması kapandı (3 Aralık 2026):** proje sahibi Uzunçarşılı ve İnalcık nüshalarını verdi; başka kaynak aranmayacak.
+- **Zaman modeli (3 Aralık 2026):** gün tabanlı motor + Zaman Çarkı; oyuncu "Akan zaman" ile "Tur tur" arasında seçer (`03-sistem-tasarimi.md` §2.5). Bedeli: sürüm 2 kayıtları yeni oyuna taşınmaz.
 
 ## Sıradaki (onaydan sonra)
 
-- Grok araştırması gelirse `arastirma/R4-kisiler-kurumlar.md` olarak eklenir; veri yeniden derlenir.
-- Aşama 1: yeni motor çekirdeği (zaman, kayıt sürüm 3, veri yükleyici) ve testleri.
+- PR-1a: zaman çekirdeği (`motor/cekirdek/gun.js`, `saat.js`) ve testleri — **bu adım**.
+- PR-1a devamı: veri şemaları, dil altyapısı, kayıt sürüm 3.
+- PR-1b: ekonomi, il, ordu ve savaş çekirdeğinin güne taşınması; Zaman Çarkı'nın oyuna bağlanması.
+- Görseller: `GROK-ISTEMLERI.md` İstem 2.
 
 ## Veriyi yeniden üretmek
 

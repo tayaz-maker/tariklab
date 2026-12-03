@@ -15,7 +15,7 @@ ipucu gösterilir.
 
 | Tür | Bugün | Hedef (en az) | Not |
 |---|---|---|---|
-| Tarihî olay ve zincir halkası | 29 tarihî olay (kart olarak dağınık) | **45** | Aşağıda §2: 52 halka planlandı |
+| Tarihî olay ve zincir halkası | 29 tarihî olay (kart olarak dağınık) | **45** | Aşağıda §2: 53 halka planlandı |
 | Rastgele olay | 246 kartın büyük bölümü | **90** | Mevcut kartlar elden geçirilip yeni biçime taşınır; kısaltılır |
 | Kişisel olay (şehzadeye ya da kişiye özgü) | — | **40** | Şehzade başına 8, başlıca kişiler için 8 |
 | Alt tarih olayı | — | **30** | §3'teki 10 sapma noktasından türer |
@@ -65,7 +65,7 @@ Her halka bir kronoloji kaydına bağlıdır. "Tetik" sütunu tarihî akışta o
 | C4 | İmparator döner | `kr.manuel_doner` | haber |
 | C5 | Belgrad'da yeni despot | `kr.stefan_belgrad` | Süleyman |
 
-### Zincir D — Bursa kimin (1403-1404), 7 halka
+### Zincir D — Bursa kimin (1403-1406), 8 halka
 
 | # | Olay | tarihRef | Oyuncu |
 |---|---|---|---|
@@ -73,7 +73,8 @@ Her halka bir kronoloji kaydına bağlıdır. "Tetik" sütunu tarihî akışta o
 | D2 | Ulubat | `kr.ulubat` | Mehmed, İsa |
 | D3 | Bursa'da tahta çıkış | `kr.mehmed_bursaya_girer` | Mehmed |
 | D4 | İsa geri gelir | `kr.isa_donusu` | İsa, Mehmed |
-| D5 | İsa'nın sonu | `kr.isa_olumu` | İsa, Mehmed |
+| D5 | İsa'nın sonu (TTK: 1405-1406 dolayları; 1403 anlatımı ipucunda) | `kr.isa_olumu` | İsa, Mehmed |
+| D8 | Dulkadır nişanı | `kr.mehmed_dulkadir_nisani` | Mehmed |
 | D6 | Süleyman Anadolu'da | `kr.suleyman_bursayi_alir`, `kr.ankaranin_alinmasi` | Süleyman, Mehmed |
 | D7 | Cüneyd | `kr.cuneyd_aydin`, `kr.suleyman_bati_anadolu` | Süleyman |
 
@@ -124,7 +125,7 @@ Her halka bir kronoloji kaydına bağlıdır. "Tetik" sütunu tarihî akışta o
 | H5 | Musa'nın adamları | `kr.musa_adamlari`, `kr.musa_defni` | Mehmed |
 | H6 | Tek taht | `kr.mehmed_edirne_culus` | Mehmed |
 
-**Toplam: 52 halka** (hedef 45). Epilog (`kr.mustafa_ilk_hareket`, `kr.bedreddin_isyani`,
+**Toplam: 53 halka** (hedef 45). Epilog (`kr.mustafa_ilk_hareket`, `kr.bedreddin_isyani`,
 `kr.gelibolu_deniz_1416`, `kr.evrenos_olumu`, `kr.mehmed_olumu`, `kr.murad_culus`, `kr.mustafa_1421`)
 oyun sonu ekranında "Sonra ne oldu?" sayfasında metin olarak verilir; oynanmaz.
 
@@ -201,7 +202,7 @@ Her şehzadenin ağacı üç daldan oluşur: **tarihî yol** (gerçekte olanı i
 | Musa | Serbest kal · Eflak'a geç · İlk zafer · Edirne'yi al · Tek hükümdar ol | Akıncıları doyur · Büyük beyleri dizginle · Venedik'le ahit · Kapıkulunu kur | Çamurlu'yu kazan · İstanbul'u al · Beylerle barış |
 | İsa | Bursa'ya yerleş · Timur'un yarlığını al · Karesi'yi tut · Batı beylerini topla · Mehmed'i durdur | Bursa'yı onar · Süleyman'la anlaş · Hazine bul · Ulema desteği | 1403'ü atlat · Bursa beyliği · Süleyman'a karşı dön |
 
-İsa'nın tarihî yolu kısa olduğu için (1403), dördüncü ve beşinci hedefleri zorluk açısından en yüksek
+İsa'nın tarihî yolu kısa olduğu için (TTK anlatımına göre 1405-1406'da biter), dördüncü ve beşinci hedefleri zorluk açısından en yüksek
 ödülü taşır; ağacının asıl uzunluğu alt tarih dalındadır. Bu durum oyuncuya açıkça söylenir.
 
 ---
@@ -242,6 +243,6 @@ Her adımın sonunda: şema doğrulaması, üç dilde uzunluk sınaması, `tarih
 
 ## 8. Araştırmaya bağlı kalanlar
 
-Aşağıdakiler `GROK-ISTEMLERI.md` içindeki araştırma tamamlanmadan **tarihî** etiketiyle yazılmaz:
-aile ve evlilik olayları (anneler, Dulkadır evliliği), Vuk Lazarević'in sonu, Mircea'nın Silistre
-harekâtı, yeniçeri-devşirme-ateşli silah içeren her olay, şehzadelerin yaşına dayanan olaylar.
+Aşağıdakiler kaynakla doğrulanmadığı için **tarihî** etiketiyle yazılmaz (rivayet ya da kurgu etiketi alır):
+annelerin adları, Musa'nın Tocco evliliği, Mircea'nın Silistre harekâtı, devşirme içeren her olay,
+şehzadelerin kesin yaşına dayanan olaylar (yalnız yaş sırası bilinir).

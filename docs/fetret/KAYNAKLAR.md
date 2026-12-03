@@ -8,7 +8,7 @@
 ## 1. Türk Tarih Kurumu yayınları (esas kaynak)
 
 
-### Tam metin okundu (22)
+### Tam metin okundu (23)
 
 - **`TTK-BELLETEN-ARIKAN-1990`** — Zeki Arıkan, "XIV-XVI. Yüzyıllarda Ayasuluğ", Belleten LIV/209 (Nisan 1990), s. 121-178. <https://belleten.gov.tr/tam-metin-pdf/2130/tur>
   - İlgili bölümler okundu.
@@ -54,13 +54,16 @@
   - Yalnız bir sayfa okundu (sayımla s. 661; sayfa numarası kesin değil).
 - **`TTK-BELLETEN-WITTEK-1943`** — Paul Wittek, "Ankara Bozgunundan İstanbul'un Zaptına (1402-1455)", çev. Halil İnalcık, Belleten VII/27 (Temmuz 1943), s. 557-589. <https://belleten.gov.tr/tam-metin-pdf/719/tur>
   - s. 557-587 okundu.
+- **`TTK-UZUNCARSILI-OT1`** — İsmail Hakkı Uzunçarşılı, Osmanlı Tarihi, c. I, Türk Tarih Kurumu Yayınları, Ankara (ilk baskı 1947; sonraki baskılar).
+  - Okunan nüsha: Proje sahibinin sağladığı dijital nüsha (yeniden dizilmiş metin). Bölüm sonlarında TTK baskısının sayfa aralığı yazılıdır; basılı nüsha görülmedi.
+  - İlgili bölümler (I 309-375: Ankara Savaşı, Fetret Devri, I. Mehmed) baştan sona okundu. Sayfa numaraları bölüm aralığıdır; tek tek sayfa verilmez. Önceki turdan kalan ve başka çalışmaların aktardığı tekil sayfa numaraları (ör. I 339, 362) ayrıca doğrulanmadı.
 
 ### Kısmen okundu (1)
 
 - **`TTK-BELGELER-AKA`** — İsmail Aka, "Timur'un Ankara Savaşı (1402) Fetihnâmesi", Belgeler XI/15 (1981-1986), s. 1-22. <https://belgeler.gov.tr/tam-metin-pdf/81/tur>
   - Yalnız s. 1-4 okundu; Farsça metin ve çevirisi okunmadı.
 
-### Okunamadı; yalnızca başka çalışmaların aktarımıyla (6)
+### Okunamadı; yalnızca başka çalışmaların aktarımıyla (5)
 
 - **`TTK-AKA-TIMUR`** — İsmail Aka, Timur ve Devleti, Türk Tarih Kurumu Yayınları, Ankara 1991.
   - Okunamadı; yalnızca atıf yoluyla.
@@ -72,8 +75,6 @@
   - Künye TTK sitesindeki ön sayfalardan doğrulandı; metin okunamadı, sayfa numaraları ikincil atıftır.
 - **`TTK-UZUNCARSILI-CVA`** — İsmail Hakkı Uzunçarşılı, Çandarlı Vezir Ailesi, Türk Tarih Kurumu Yayınları VII. Dizi, Sayı 663, Ankara (1. baskı 1974; 4. baskı 2021). <https://www.ttk.gov.tr/karekod/candarlivezirailesi.pdf>
   - Künye ve içindekiler TTK sitesindeki ön sayfalardan doğrulandı; metin okunamadı.
-- **`TTK-UZUNCARSILI-OT1`** — İsmail Hakkı Uzunçarşılı, Osmanlı Tarihi, c. I, Türk Tarih Kurumu Yayınları, Ankara (ilk baskı 1947; sonraki baskılar).
-  - TAM METNİ OKUNAMADI. TTK sitesinde açık erişimde değil. Sayfa numaraları yalnızca adı verilen çalışmaların atıflarından alınmıştır; baskılar arasında sayfa farkı olabilir.
 
 ## 2. Tamamlayıcı kaynaklar
 
@@ -105,8 +106,10 @@
 - **`YENI-2025`** — H. Yeni, "'Gine Rumilili Hâyin Oldılar': 1402-1444 Arasında Osmanlı'da Uç Beyleri ve Merkezileşme İlişkisi", Hacettepe Üniversitesi Türkiyat Araştırmaları Dergisi 42 (2025), s. 7-27. <https://dergipark.org.tr/tr/download/article-file/3878964>
   - Tamamı okundu.
 
-### Kısmen okundu (3)
+### Kısmen okundu (4)
 
+- **`INALCIK-KLASIK-CAG`** — Halil İnalcık, Osmanlı İmparatorluğu: Klasik Çağ (1300-1600), çev. Ruşen Sezer; "Fetret Dönemi ve Toparlanış" bölümü, s. 24-26.
+  - Yalnızca Fetret bölümü okundu (proje sahibinin sağladığı dijital nüsha).
 - **`ON-ARASTIRMA`** — Proje sahibinin ön araştırma derlemesi: docs/fetret/arastirma/KULLANICI-on-arastirma.md (Aralık 2026; kaynak adı verir, sayfa vermez). <https://github.com/tayaz-maker/tariklab>
   - Yalnızca başka kayıtla doğrulanamayan kişilerde, kaydın nereden geldiğini göstermek için kullanılır. TTK kaynağı değildir; bu kayıtlar C güvenlidir.
 - **`OYUN-V1`** — FETRET oyununun mevcut tarih veritabanı: public/games/fetret/veri/tarih_verisi.json (1 Aralık 2026; ağırlıkla TDV İslâm Ansiklopedisi ve Wikipedia'ya dayanır). <https://github.com/tayaz-maker/tariklab>
@@ -125,10 +128,11 @@
 
 ## 3. Erişim hakkında dürüst not
 
-- **İ. H. Uzunçarşılı, *Osmanlı Tarihi* I (TTK):** okunamadı. TTK'nın sitesinde yalnızca ön sayfalar açık. Korsan tarama kullanılmadı. Bu eserin sayfa numaraları yalnızca onu aktaran çalışmalardan alındı ve her yerde "aktarım yoluyla" diye işaretlendi. Basılı nüshadan doğrulama önerilir.
+- **İ. H. Uzunçarşılı, *Osmanlı Tarihi* I (TTK):** ilgili bölümler (I 309-375) proje sahibinin sağladığı dijital nüshadan okundu. Nüsha yeniden dizildiği için sayfa numaraları **bölüm aralığı** olarak verildi; basılı nüsha görülmedi. Önceki turda başka çalışmalardan aktarılan tekil sayfa numaraları (ör. I 339, 362) ayrıca doğrulanmadı.
 - **Belleten, Belgeler, Höyük:** tam metin açık; ilgili makaleler okundu.
 - **Dönem kaynakları (kronikler, elçi raporları):** hiçbiri doğrudan okunmadı; yalnızca adı verilen modern çalışmaların aktarımıyla kullanıldı.
 - **Kastritsis, *The Sons of Bayezid* (2007):** yalnızca kısmen / aktarım yoluyla.
+- **Halil İnalcık, *Klasik Çağ*:** yalnızca "Fetret Dönemi ve Toparlanış" bölümü okundu.
 
 ## 4. Kaynakların farklı anlattığı konular
 
@@ -137,7 +141,9 @@
 
 - Wittek/İnalcık çev., Belleten VII/27, s. 570 → "28 Ağustos 1402" (aynı makale s. 571'de Bayezid'in ölümünü savaştan sekiz ay sonra Mart 1403'e koyduğu için dizgi/çeviri hatası olarak görünüyor) (`TTK-BELLETEN-WITTEK-1943`)
 - İnalcık, Belleten XI/42, s. 341-345 → Alexandrescu-Dersca'nın kitabında savaş tarihinin tartışıldığı ayrı bir ek (Ek III) vardır, yani tarih literatürde tartışılmıştır (`TTK-BELLETEN-INALCIK-1947`)
-- **Oyundaki varsayılan:** Oyun, özet alanındaki anlatımı ve 1402-07-28 tarihini esas alır (TTK yayınındaki anlatım önceliklidir); diğer anlatımlar "Kaynaklar farklı anlatıyor" notunda gösterilir.
+- Uzunçarşılı, OT I → Şerefeddin Yezdî 19 Zilhicce 804 / 20 Temmuz 1402 der (`TTK-UZUNCARSILI-OT1`)
+- Uzunçarşılı, OT I → İbn Arabşah ve Françes 28 Temmuz 1402 der, yazar bunu daha yakın bulur (`TTK-UZUNCARSILI-OT1`)
+- **Oyundaki varsayılan:** 28 Temmuz 1402 Cuma (Uzunçarşılı'nın daha yakın bulduğu, İbn Arabşah'a dayanan tarih). Yezdî'nin verdiği 20 Temmuz 1402 farklı anlatım olarak gösterilir.
 
 ### Bayezid ve şehzadeler esir düşer (`kr.ankara_esirler`, 28 Temmuz 1402)
 
@@ -170,19 +176,25 @@
 - Aykut → İzmir'in alınışı 20 Cemâziyelevvel 805 / 16 Aralık 1402 (`TDV-ISA`)
 - İnalcık → kuşatma 6 Cemâziyelevvel–10 Cemâziyelâhir 805 / 2 Aralık 1402–5 Ocak 1403 (`TDV-MEHMED1`)
 - DİA "İzmir" → Aralık 1402 (`TDV-DIGER`)
+- Uzunçarşılı, OT I → şehir 2 Aralık 1402'de alındı (on beş günlük kuşatma) (`TTK-UZUNCARSILI-OT1`)
+- İnalcık (TDV) → kuşatma 2 Aralık 1402 - 5 Ocak 1403 (`TDV-MEHMED1`)
 - **Oyundaki varsayılan:** Oyun, özet alanındaki anlatımı ve 1402-12..1403-01-05 tarihini esas alır (TTK yayınındaki anlatım önceliklidir); diğer anlatımlar "Kaynaklar farklı anlatıyor" notunda gösterilir.
 
 ### 1403 Antlaşması (Gelibolu) (`kr.gelibolu_antlasmasi`, Ocak 1403 – Şubat 1403)
 
 - Dennis, Kayapınar, Mollaoğlu → Ocak veya Şubat 1403 (`DENNIS-1967`, `TTK-BELLETEN-KAYAPINAR-2009`, `MOLLAOGLU-2009`)
 - eski literatür (Dennis'in reddettiği) → 3 Haziran 1403 (`DENNIS-1967`)
-- **Oyundaki varsayılan:** Oyun, özet alanındaki anlatımı ve 1403-01..1403-02 tarihini esas alır (TTK yayınındaki anlatım önceliklidir); diğer anlatımlar "Kaynaklar farklı anlatıyor" notunda gösterilir.
+- Uzunçarşılı, OT I → muahedeyi dönüşünde İmparator Manuel yaptı (`TTK-UZUNCARSILI-OT1`)
+- Zachariadou → antlaşma Ocak-Şubat 1403'te, Manuel dönmeden, VII. İoannes ile yapıldı (`ZACHARIADOU-1983`)
+- **Oyundaki varsayılan:** Antlaşma 1403'tedir (bunda ihtilaf yok). Kimin imzaladığı ihtilaflıdır: Uzunçarşılı (TTK) İmparator Manuel der; antlaşma metnini inceleyen çalışmalar Ocak-Şubat 1403 ve VII. İoannes der. Oyun olayı "Bizans sarayı ile" diye sunar ve imzacıyı ipucunda iki anlatımla gösterir.
 
 ### 1403 Antlaşması'nın hükümleri (`kr.gelibolu_hukumleri`, Ocak 1403 – Şubat 1403)
 
 - Başar (DİA "Fetret Devri") → Kartal, Pendik, Gebze, bazı adalar, Misivri'ye kadar Karadeniz kıyısı, Selânik ve Tesalya (`TDV-FETRET`)
 - Dukas (aktaran: Elam s. 12) → Selânik, Strymon'dan Zetounion'a kadar, Mora, Panidos'tan Hieron Stomion'a ve Varna'ya kadar kıyı (`ELAM-2011`)
 - Dennis metni → Tesalya, Mora ve Varna geçmez (`DENNIS-1967`)
+- Uzunçarşılı, OT I → muahedeyi dönüşünde İmparator Manuel yaptı (`TTK-UZUNCARSILI-OT1`)
+- Zachariadou → antlaşma Ocak-Şubat 1403'te, Manuel dönmeden, VII. İoannes ile yapıldı (`ZACHARIADOU-1983`)
 - **Oyundaki varsayılan:** Oyun, özet alanındaki anlatımı ve 1403-01..1403-02 tarihini esas alır (TTK yayınındaki anlatım önceliklidir); diğer anlatımlar "Kaynaklar farklı anlatıyor" notunda gösterilir.
 
 ### Kasım ve Fatma Bizans'a rehin verilir (`kr.rehineler`, 1403)
@@ -192,6 +204,8 @@
 - Kayapınar → 1404 ikinci yarısı–1405 yazı arasında Rumeli'ye dönerken (`TTK-BELLETEN-KAYAPINAR-2009`)
 - Oruç/APZ/Anonim (aktaran: Kılıç) → Musa'yı Bursa'dan kaçırıp Rumeli'ye dönerken (h. 805 (`BIRINCIL-AKTARIM`, `KILIC-2012`)
 - antlaşma metni (Dennis) → rehine maddesi YOK (`DENNIS-1967`)
+- Uzunçarşılı, OT I → muahedeyi dönüşünde İmparator Manuel yaptı (`TTK-UZUNCARSILI-OT1`)
+- Zachariadou → antlaşma Ocak-Şubat 1403'te, Manuel dönmeden, VII. İoannes ile yapıldı (`ZACHARIADOU-1983`)
 - **Oyundaki varsayılan:** Oyun, özet alanındaki anlatımı ve 1403 tarihini esas alır (TTK yayınındaki anlatım önceliklidir); diğer anlatımlar "Kaynaklar farklı anlatıyor" notunda gösterilir.
 
 ### Cüneyd Aydın-ili'ne hâkim olur (`kr.cuneyd_aydin`, 1403 – 1405)
@@ -215,6 +229,8 @@
 - Şükrullah, Enverî, Karamânî Mehmed Paşa, Behiştî (hummâ-yı muhrıka), İbn Arabşah → tabiî ölüm (`BIRINCIL-AKTARIM`)
 - Dukas → kendini zehirlediği söylentisi (`BIRINCIL-AKTARIM`)
 - Keskin → kimi tarihçilere göre zehir, kimine göre hastalık (`TTK-BELLETEN-KESKIN-2014`)
+- Uzunçarşılı, OT I → zehir içerek intihar (Âşıkpaşazâde, Neşrî, Oruç Bey, Lütfî Paşa, Dukas'a dayanarak) (`TTK-UZUNCARSILI-OT1`)
+- Uzunçarşılı, OT I → Yezdî, Şâmî ve Osmanlı tarihlerinin çoğu hastalık der, İbn Arabşah intihardan söz etmez (`TTK-UZUNCARSILI-OT1`)
 - **Oyundaki varsayılan:** Oyun ölüm sebebi için tek anlatım seçmez: olay metni "esarette öldü" der, intihar ve hastalık anlatımlarını ipucunda verir.
 
 ### Bayezid'in defni ve Bursa'ya nakli (`kr.bayezid_defni`, Mart 1403 – 1406)
@@ -238,7 +254,9 @@
 - İnalcık (DİA) → 8 Mart 1403 (`TDV-MEHMED1`)
 - Keskin (Belleten), Schreiner/Kastritsis (aktaran: Kılıç, Kayapınar) → 9 Mart 1403 (`TTK-BELLETEN-KESKIN-2014`, `KASTRITSIS-2007`, `TTK-BELLETEN-KAYAPINAR-2009`)
 - Wittek, Aka → yalnız "Mart 1403" (`TTK-BELLETEN-WITTEK-1943`)
-- **Oyundaki varsayılan:** 9 Mart 1403, Akşehir (Belleten'deki tarih). TDV'deki 8 Mart farklı anlatım olarak gösterilir.
+- Uzunçarşılı, OT I → zehir içerek intihar (Âşıkpaşazâde, Neşrî, Oruç Bey, Lütfî Paşa, Dukas'a dayanarak) (`TTK-UZUNCARSILI-OT1`)
+- Uzunçarşılı, OT I → Yezdî, Şâmî ve Osmanlı tarihlerinin çoğu hastalık der, İbn Arabşah intihardan söz etmez (`TTK-UZUNCARSILI-OT1`)
+- **Oyundaki varsayılan:** 9 Mart 1403 Perşembe, Akşehir (Uzunçarşılı, Osmanlı Tarihi I ve Belleten). TDV'deki 8 Mart farklı anlatım olarak gösterilir.
 
 ### Ulubat Savaşı (`kr.ulubat`, 9 Mart 1403 – 18 Mayıs 1403)
 
@@ -261,7 +279,15 @@
 - Chalkokondyles (aktaran: Kayapınar, DİA) → İsa Süleyman'la savaştı ve esir düştü (`TTK-BELLETEN-KAYAPINAR-2009`, `TDV-DIGER`)
 - **Oyundaki varsayılan:** Oyun, özet alanındaki anlatımı ve 1403-05..1403-09 tarihini esas alır (TTK yayınındaki anlatım önceliklidir); diğer anlatımlar "Kaynaklar farklı anlatıyor" notunda gösterilir.
 
-### İsa Çelebi'nin sonu (`kr.isa_olumu`, Ağustos 1403 – Eylül 1403)
+### Süleyman Anadolu'ya geçer, Bursa'yı alır (`kr.suleyman_bursayi_alir`, Mart 1404)
+
+- Kayapınar (DİA) → Mart 1404 (`TDV-SULEYMAN`)
+- İnalcık → 806 (1403-1404) (`TDV-MEHMED1`)
+- Elam → Mart 1404 belgesi + 1404 sonbaharı/1405 baharı (Neşrî'den çıkarım) + 1405/6 (kendi içinde tutarsız) (`ELAM-2011`)
+- Oruç/APZ/Anonim (aktaran: Kılıç) → Süleyman Bursa'ya h. 805'te (Musa'ya karşı) geldi (`BIRINCIL-AKTARIM`, `KILIC-2012`)
+- **Oyundaki varsayılan:** Mart 1404. Brief'teki "1406-1409" tarihi hiçbir kaynakta bulunamadı.
+
+### İsa Çelebi'nin sonu (`kr.isa_olumu`, 1405 – 1406)
 
 - Elam) → Eylül 1403'te (Sakız'dayken) İsa'nın öldürüldüğünü kaydeder (`ELAM-2011`)
 - Kayapınar → Ağustos 1403 (Clavijo 29 (`TTK-BELLETEN-KAYAPINAR-2009`)
@@ -270,15 +296,9 @@
 - Kılıç s. 294) → Süleyman öldürttü (`KILIC-2012`)
 - Dukas (aktaran: Elam s. 10) → Mehmed "Temirtes"i gönderdi, o İsa'nın başını kesti. YER/ŞEKİL: Aykut, Başar → Eskişehir yakınında bir hamamda yakalanıp yay kirişiyle boğuldu, Bursa'ya gömüldü (`ELAM-2011`)
 - Elam s. 12 dn. 44 → hamam hikâyesinin tek Osmanlı kaynağı Hoca Sâdeddin'dir (II, 26 (`ELAM-2011`)
-- **Oyundaki varsayılan:** Oyun Ağustos-Eylül 1403'ü esas alır (çağdaş tanık Clavijo'nun aktarılan kaydı). TTK'nın (Uzunçarşılı) verdiği tarih doğrulanamadı; 1403-04 ve 1405-06 anlatımları ile failin kim olduğu ihtilafı ipucunda gösterilir.
-
-### Süleyman Anadolu'ya geçer, Bursa'yı alır (`kr.suleyman_bursayi_alir`, Mart 1404)
-
-- Kayapınar (DİA) → Mart 1404 (`TDV-SULEYMAN`)
-- İnalcık → 806 (1403-1404) (`TDV-MEHMED1`)
-- Elam → Mart 1404 belgesi + 1404 sonbaharı/1405 baharı (Neşrî'den çıkarım) + 1405/6 (kendi içinde tutarsız) (`ELAM-2011`)
-- Oruç/APZ/Anonim (aktaran: Kılıç) → Süleyman Bursa'ya h. 805'te (Musa'ya karşı) geldi (`BIRINCIL-AKTARIM`, `KILIC-2012`)
-- **Oyundaki varsayılan:** Mart 1404. Brief'teki "1406-1409" tarihi hiçbir kaynakta bulunamadı.
+- Uzunçarşılı, OT I → 808 ya da 809 (1405-1406), Eskişehir'de hamamda, Mehmed'in adamlarınca (`TTK-UZUNCARSILI-OT1`)
+- Clavijo (aktaran Kastritsis) → Ağustos-Eylül 1403 (`KASTRITSIS-2007`)
+- **Oyundaki varsayılan:** TTK anlatımı (Uzunçarşılı, Osmanlı Tarihi I): İsa birkaç kez daha taht denemesi yaptıktan sonra 1405-1406 dolaylarında Eskişehir'de bir hamamda Mehmed'in adamlarınca boğuldu; Uzunçarşılı tarihi kesin vermez. Çağdaş tanık Clavijo'ya dayanan Ağustos-Eylül 1403 anlatımı ve failin Süleyman olduğu anlatımı ipucunda gösterilir.
 
 ### Süleyman'ın Batı Anadolu seferi (`kr.suleyman_bati_anadolu`, 1405 – 1407)
 
@@ -333,6 +353,18 @@
 - Kastritsis (başlık) → 1411-1412 (`KASTRITSIS-2007`)
 - **Oyundaki varsayılan:** Oyun, özet alanındaki anlatımı ve 1411..1413 tarihini esas alır (TTK yayınındaki anlatım önceliklidir); diğer anlatımlar "Kaynaklar farklı anlatıyor" notunda gösterilir.
 
+### Mehmed ile Bizans'ın anlaşması (`kr.fazlullah`, 1411 – 1412)
+
+- Uzunçarşılı, OT I → 814 / 1411 (Makrizî: haber Kasım 1411'de Kahire'ye ulaştı) (`TTK-UZUNCARSILI-OT1`)
+- Wittek (Belleten) → Temmuz 1412 (`TTK-BELLETEN-WITTEK-1943`)
+- **Oyundaki varsayılan:** Oyun, özet alanındaki anlatımı ve 1411..1412 tarihini esas alır (TTK yayınındaki anlatım önceliklidir); diğer anlatımlar "Kaynaklar farklı anlatıyor" notunda gösterilir.
+
+### Yeniçeri ağası Hasan Musa'ya geçer (`kr.hasan_aga`, Şubat 1411)
+
+- Uzunçarşılı, OT I → ölüm 813 Muharrem / 18 Mayıs 1410 (`TTK-UZUNCARSILI-OT1`)
+- Wittek (Belleten) → 17 Şubat 1411 (`TTK-BELLETEN-WITTEK-1943`)
+- **Oyundaki varsayılan:** Oyun, özet alanındaki anlatımı ve 1411-02 tarihini esas alır (TTK yayınındaki anlatım önceliklidir); diğer anlatımlar "Kaynaklar farklı anlatıyor" notunda gösterilir.
+
 ### Musa Edirne'de hükümdar olur (`kr.musa_culus`, Şubat 1411 – Mart 1411)
 
 - İpşirli → iki buçuk yıl (`TTK-BELLETEN-IPSIRLI-1997`)
@@ -345,7 +377,9 @@
 - Saadeddin hesabı (Wittek n. 28) → 18 Şubat 1411 (`TTK-BELLETEN-WITTEK-1943`)
 - Başar 1995 (D2) → metinde "(18 Mayıs 1410)" (açık hata) (`TDV-FETRET`)
 - Sırp kronikleri → 5 Haziran 1411 (Wittek: yanlış) (`TTK-BELLETEN-WITTEK-1943`)
-- **Oyundaki varsayılan:** 17 Şubat 1411. Katilin kim olduğu (Koyun Musası ya da köylüler) tek anlatıma indirilmez.
+- Uzunçarşılı, OT I → ölüm 813 Muharrem / 18 Mayıs 1410 (`TTK-UZUNCARSILI-OT1`)
+- Wittek (Belleten) → 17 Şubat 1411 (`TTK-BELLETEN-WITTEK-1943`)
+- **Oyundaki varsayılan:** 17 Şubat 1411 (Wittek, Belleten). Uzunçarşılı'nın Osmanlı Tarihi I'de verdiği 18 Mayıs 1410, Süleyman'ın Haziran-Temmuz 1410 savaşlarıyla bağdaşmadığı için farklı anlatım olarak gösterilir. Katilin kim olduğu (Koyun Musası ya da köylüler) tek anlatıma indirilmez.
 
 ### İnceğiz Savaşı (`kr.incegiz`, Temmuz 1412)
 
@@ -354,24 +388,32 @@
 - Imber, Başar 2020 → 1412 baharı (`TDV-MUSA`)
 - Başar 1995 → Ekim 1412 (`TDV-FETRET`)
 - Öztürk, İnalcık → 1411 (`OZTURK-1999`)
-- **Oyundaki varsayılan:** Temmuz 1412 (Wittek, Belleten). 1411, 1412 ilkbaharı ve Ekim 1412 anlatımları farklı anlatım olarak gösterilir.
+- Uzunçarşılı, OT I → 814 / 1411 (Makrizî: haber Kasım 1411'de Kahire'ye ulaştı) (`TTK-UZUNCARSILI-OT1`)
+- Wittek (Belleten) → Temmuz 1412 (`TTK-BELLETEN-WITTEK-1943`)
+- **Oyundaki varsayılan:** Temmuz 1412 (Wittek, Belleten). Uzunçarşılı'nın Osmanlı Tarihi I'deki 1411'i ile 1412 ilkbaharı ve Ekim 1412 anlatımları farklı anlatım olarak gösterilir; TTK yayınları bu tarihte kendi içinde ayrışır.
 
 ### Çamurlu Savaşı ve Musa'nın ölümü (`kr.camurlu`, 5 Temmuz 1413)
 
 - Wittek, İnalcık, Başar, Kastritsis → 5 Temmuz 1413 (`TTK-BELLETEN-WITTEK-1943`, `KASTRITSIS-2007`)
 - Öztürk → Musa'nın ölümü "10 Temmuz 1413" (`OZTURK-1999`)
-- **Oyundaki varsayılan:** Oyun, özet alanındaki anlatımı ve 1413-07-05 tarihini esas alır (TTK yayınındaki anlatım önceliklidir); diğer anlatımlar "Kaynaklar farklı anlatıyor" notunda gösterilir.
+- Uzunçarşılı, OT I → 816 Rebiülevvel / 10 Temmuz 1413 (`TTK-UZUNCARSILI-OT1`)
+- Wittek (Belleten) → 5 Temmuz 1413 (`TTK-BELLETEN-WITTEK-1943`)
+- **Oyundaki varsayılan:** 5 Temmuz 1413 (Wittek, Belleten ve çoğunluk). Uzunçarşılı'nın Osmanlı Tarihi I'deki 10 Temmuz 1413'ü farklı anlatım olarak gösterilir. Musa'yı yakalayanlar için TTK anlatımı (Bayezid Paşa, Mihaloğlu Yahşi, Barak; boğan Baltaoğlu) esas alınır; Derzi Saruca anlatımı ipucunda durur.
 
 ### Mustafa Çelebi'nin ilk hareketi (`kr.mustafa_ilk_hareket`, Ağustos 1415 – 1417)
 
 - Wittek, Mollaoğlu, Sphrantzes (aktaran Elâm) → 1415–1416/17 (`TTK-BELLETEN-WITTEK-1943`, `MOLLAOGLU-2009`, `ELAM-2011`)
 - TDV (Başar, Emecen) → 1419–1420 (`TDV-DIGER`, `TTK-BELLETEN-EMECEN-1996`)
+- Uzunçarşılı, OT I → kesin olmayarak 822 / 1419 (`TTK-UZUNCARSILI-OT1`)
+- İnalcık, Klasik Çağ → Bedreddin'den önce, 1416 (`INALCIK-KLASIK-CAG`)
 - **Oyundaki varsayılan:** Oyun, özet alanındaki anlatımı ve 1415-08..1417 tarihini esas alır (TTK yayınındaki anlatım önceliklidir); diğer anlatımlar "Kaynaklar farklı anlatıyor" notunda gösterilir.
 
 ### Şeyh Bedreddin, Börklüce Mustafa, Torlak Kemal (`kr.bedreddin_isyani`, 1416 – 1420)
 
 - Mollaoğlu → 18 Aralık 1416 (`MOLLAOGLU-2009`)
 - TDV (Dindar, Taneri) → 1420 (`TDV-DIGER`)
+- Uzunçarşılı, OT I → 1420 (`TTK-UZUNCARSILI-OT1`)
+- İnalcık, Klasik Çağ → ayaklanma 1416 güzünde bastırıldı (`INALCIK-KLASIK-CAG`)
 - **Oyundaki varsayılan:** Oyun, özet alanındaki anlatımı ve 1416..1420 tarihini esas alır (TTK yayınındaki anlatım önceliklidir); diğer anlatımlar "Kaynaklar farklı anlatıyor" notunda gösterilir.
 
 ### Gelibolu deniz yenilgisi (`kr.gelibolu_deniz_1416`, 29 Mayıs 1416)
@@ -385,12 +427,9 @@
 **Olaylar:**
 
 - `kr.timur_sefere_cikar` — Timur Anadolu seferine çıkar
-- `kr.suleyman_rumeli_diplomasisi` — Süleyman'ın Rumeli diplomasisi
 - `kr.manuel_doner` — II. Manuel Konstantinopolis'e döner
 - `kr.musa_defni` — Musa'nın defni
-- `kr.gelibolu_deniz_1416` — Gelibolu deniz yenilgisi
-- `kr.mustafa_1421` — Mustafa'nın 1421-1422 taht mücadelesi
 
 **Kişiler:**
 
-Emine Hatun, Olivera Despina, Devletşah Hatun, Mihaloğlu Yahşi Bey, Burak (Barak) Bey, Tırhala Beyi Sinan Bey, Derzi Saruca, Eyne Bey, Azab Bey, İmamzade Halil Paşa, Ahmedî, Saruhanoğlu Hızır Şah, Mezid Bey, Kara Devletşah, Kubadoğlu, İnaloğlu, II. Manuel Palaiologos, Demetrios Laskaris Leontares, Đurađ Branković, Lazar Branković, Sigismund, Pietro Zeno, Ruy González de Clavijo.
+Olivera Despina, Derzi Saruca, Azab Bey, İmamzade Halil Paşa, Ahmedî, Đurađ Branković, Lazar Branković, Sigismund, Ruy González de Clavijo.

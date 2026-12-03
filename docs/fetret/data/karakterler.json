@@ -12,7 +12,8 @@
       },
       "grup": "hanedan",
       "dogum": {
-        "tarih": null
+        "tarih": "1362",
+        "guven": "C"
       },
       "olum": {
         "tarih": "1403-03-09",
@@ -25,7 +26,8 @@
       },
       "oynanabilir": false,
       "esler": [
-        "kisi.devlet_hatun"
+        "kisi.devlet_hatun",
+        "kisi.devletsah"
       ],
       "cocuklar": [
         "kisi.suleyman",
@@ -72,8 +74,7 @@
           },
           {
             "kaynak": "TTK-UZUNCARSILI-OT1",
-            "yer": "OT I (sayfa doğrulanamadı",
-            "aktaran": "TTK-BELLETEN-KESKIN-2014"
+            "yer": "OT I (sayfa doğrulanamadı"
           }
         ]
       },
@@ -95,7 +96,7 @@
           "yer": "Başar, DİA \"Mûsâ Çelebi\" ve \"Fetret Devri\""
         }
       ],
-      "not": "Ölüm günü Belleten'de 9 Mart, TDV'de 8 Mart; sebebi ihtilaflıdır. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "not": "Doğum yılı için çoğunlukla 763 / 1362 kabul edilir (Uzunçarşılı). Ölüm günü TTK'da 9 Mart, TDV'de 8 Mart; sebebi ihtilaflıdır. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R1.12",
         "R1.5",
@@ -107,7 +108,8 @@
         "R2.24",
         "R2.36",
         "R2.5",
-        "R2.8"
+        "R2.8",
+        "R5.7"
       ]
     },
     {
@@ -214,9 +216,9 @@
         "tarih": null
       },
       "olum": {
-        "tarih": "1403-08..1403-09",
+        "tarih": "1405..1406",
         "tip": "bogdurma",
-        "yer": "Eskişehir (rivayet)",
+        "yer": "Eskişehir",
         "guven": "B"
       },
       "rol": {
@@ -224,6 +226,7 @@
       },
       "oynanabilir": true,
       "baba": "kisi.bayezid_i",
+      "anne": "kisi.devletsah",
       "mevcutOyunKimligi": "isa",
       "oyun": {
         "istatistik": {
@@ -298,7 +301,7 @@
           "yer": "Başar, DİA \"Mûsâ Çelebi\" (savaşta Mehmed, Süleyman, İsa, Mustafa ile birlikte)"
         }
       ],
-      "not": "Ölüm tarihi, yeri ve faili ihtilaflıdır (1403 / 1403-04 / 1405-06). Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "not": "Ölüm tarihi ihtilaflıdır: TTK (Uzunçarşılı) 1405-1406 dolayları, Eskişehir; çağdaş tanık Clavijo 1403. Uzunçarşılı'ya göre Germiyanoğlu Yakub Bey'in yeğenidir. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R1.10",
         "R1.17",
@@ -403,7 +406,7 @@
           "yer": "Kastritsis, The Sons of Bayezid (2007) — yalnız Belleten tanıtması üzerinden."
         }
       ],
-      "not": "Ölüm günü ihtilaflıdır (Mayıs 1421; 21 ya da 26 Mayıs). Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "not": "Ölümü: 824 Cemaziyelevvel / Mayıs 1421 (Uzunçarşılı); gün ihtilaflıdır (21 ya da 26 Mayıs). Uzunçarşılı'nın aktardığına göre annesi cariyedir. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R1.10",
         "R1.18",
@@ -441,6 +444,7 @@
       },
       "oynanabilir": true,
       "baba": "kisi.bayezid_i",
+      "anne": "kisi.devletsah",
       "mevcutOyunKimligi": "musa",
       "oyun": {
         "istatistik": {
@@ -488,7 +492,7 @@
           "yer": "Kastritsis, The Sons of Bayezid (2007) — yalnız Belleten tanıtması üzerinden."
         }
       ],
-      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "not": "Uzunçarşılı'ya göre Germiyanoğlu Yakub Bey'in yeğenidir; Âlî'den aktarılan bir kayda göre Eflak beyi Mircea'nın kızıyla evlendi. Uzunçarşılı ölüm gününü 10 Temmuz 1413 verir. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R1.18",
         "R1.24",
@@ -542,8 +546,7 @@
           },
           {
             "kaynak": "TTK-UZUNCARSILI-OT1",
-            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 367-368 (1947 baskısı)",
-            "aktaran": "TTK-BELLETEN-KESKIN-2014"
+            "yer": "Uzunçarşılı, OT I, s. 366-368 (bölüm: Mustafa Çelebi vak'ası)"
           }
         ]
       },
@@ -563,6 +566,10 @@
         {
           "kaynak": "TDV-MEHMED1",
           "yer": "D3 (Şâhruh Mustafa'yı 819/1416'da bıraktı)"
+        },
+        {
+          "kaynak": "INALCIK-KLASIK-CAG",
+          "yer": "İnalcık, Klasik Çağ, s. 24-26"
         },
         {
           "kaynak": "TDV-MUSA",
@@ -585,7 +592,8 @@
         "R2.8",
         "R3.42",
         "R3.46",
-        "R3.8"
+        "R3.8",
+        "R5.36"
       ]
     },
     {
@@ -600,7 +608,10 @@
         "tarih": null
       },
       "olum": {
-        "tarih": null
+        "tarih": "1417",
+        "tip": "dogal",
+        "yer": "İstanbul",
+        "guven": "C"
       },
       "rol": {
         "tr": "Bayezid'in küçük oğlu; kız kardeşi Fatma ile Bizans'a rehin verildi."
@@ -634,8 +645,7 @@
           },
           {
             "kaynak": "TTK-UZUNCARSILI-OT1",
-            "yer": "OT I, s. 301-315 (içerik görülemedi)",
-            "aktaran": "TTK-BELLETEN-UZUNCARSILI-1975"
+            "yer": "OT I, s. 301-315 (içerik görülemedi)"
           }
         ]
       },
@@ -714,8 +724,7 @@
           },
           {
             "kaynak": "TTK-UZUNCARSILI-OT1",
-            "yer": "OT I, s. 316 (harem için)",
-            "aktaran": "TTK-BELLETEN-WITTEK-1943"
+            "yer": "Uzunçarşılı, OT I, s. 328-329 (bölüm: Osmanlı Şehzadelerinin Saltanat Mücadeleleri)"
           }
         ]
       },
@@ -751,7 +760,9 @@
         "R2.1",
         "R2.11",
         "R2.31",
-        "R3.25"
+        "R3.25",
+        "R5.1",
+        "R5.11"
       ]
     },
     {
@@ -769,18 +780,22 @@
         "tarih": null
       },
       "rol": {
-        "tr": "Süleyman'ın oğlu; Bizans'ın Musa'ya karşı öne sürdüğü taht adayı."
+        "tr": "Süleyman'ın oğlu; Bizans'ın Musa'ya karşı öne sürdüğü taht adayı. 1413'ten sonra gözlerine mil çekilip Bursa'da oturtuldu."
       },
       "oynanabilir": false,
       "baba": "kisi.suleyman",
       "mevcutOyunKimligi": "orhan",
-      "guven": "B",
+      "guven": "A",
       "ttk": {
         "durum": "tam_metin",
         "atiflar": [
           {
             "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
             "yer": "Kayapınar tanıtımı (Kastritsis s. 184-187: \"Musa'nın 1411-1412 Sırbistan seferleri ve Süleyman'ın oğlu Orhan'ın meydan okuması\")"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 339-345, 347-349 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı, I. Mehmed devri)"
           }
         ]
       },
@@ -818,7 +833,10 @@
         "R2.18",
         "R2.7",
         "R3.25",
-        "R3.26"
+        "R3.26",
+        "R5.11",
+        "R5.27",
+        "R5.32"
       ]
     },
     {
@@ -830,7 +848,8 @@
       },
       "grup": "hanedan",
       "dogum": {
-        "tarih": null
+        "tarih": "1403",
+        "guven": "C"
       },
       "olum": {
         "tarih": null
@@ -854,8 +873,7 @@
           },
           {
             "kaynak": "TTK-UZUNCARSILI-OT1",
-            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 373, 375",
-            "aktaran": "TTK-BELLETEN-WITTEK-1943"
+            "yer": "Uzunçarşılı, OT I, s. 316-319, 325-326 (bölüm: Ankara Muharebesinden Sonraki Durum, İç Durum)"
           }
         ]
       },
@@ -881,7 +899,7 @@
           "yer": "M6 (Giese s. 56)"
         }
       ],
-      "not": "Doğum yılı bu turda doğrulanmadı. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "not": "Doğum yılı çıkarımdır: Uzunçarşılı 1421'de on sekiz yaşında olduğunu söyler (İnalcık on yedi); aynı eser 1413'te yedi yaşında gösterir, ikisi bağdaşmaz. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R1.33",
         "R1.34",
@@ -891,7 +909,10 @@
         "R3.18",
         "R3.39",
         "R3.45",
-        "R3.46"
+        "R3.46",
+        "R5.1",
+        "R5.33",
+        "R5.37"
       ]
     },
     {
@@ -1005,13 +1026,19 @@
         "tr": "Dulkadırlı hanedan kızı; Mehmed'in eşi."
       },
       "oynanabilir": false,
+      "baba": "kisi.nasireddin_dulkadir",
       "esler": [
         "kisi.mehmed"
       ],
-      "guven": "C",
+      "guven": "B",
       "ttk": {
-        "durum": "dogrulanamadi",
-        "atiflar": []
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 330-333, 339-345 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri, Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+          }
+        ]
       },
       "kaynaklar": [
         {
@@ -1035,9 +1062,10 @@
           "yer": "D1 (Sırp, Macar, Bosna kuvvetleri)"
         }
       ],
-      "not": "Evlilik tarihi ve babasının kim olduğu doğrulanamadı. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "not": "Uzunçarşılı adını vermez: Mehmed, Dulkadıroğlu Nâsırüddin Mehmed Bey'in kızıyla nişanlandı. \"Emine\" adı ön araştırma dosyasındandır; yıl belli değildir. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
-        "R3.30"
+        "R3.30",
+        "R5.17"
       ]
     },
     {
@@ -1089,18 +1117,28 @@
         "tr": "Germiyanlı; Bayezid'in eşi."
       },
       "oynanabilir": false,
-      "guven": "C",
-      "ttk": {
-        "durum": "dogrulanamadi",
-        "atiflar": []
-      },
-      "kaynaklar": [
-        {
-          "kaynak": "ON-ARASTIRMA",
-          "yer": "Bölüm 3-4 (kişiler)"
-        }
+      "esler": [
+        "kisi.bayezid_i"
       ],
-      "not": "Hangi şehzadelerin annesi olduğu bu turda doğrulanamadı; brief'teki \"İsa ve Musa'nın annesi\" bilgisi kaynakla teyit edilmedi. TTK kaynağı doğrulanamadı. Bu kayıt mevcut oyun verisinden devralındı ve bu turda yeniden doğrulanmadı; doğrulama bekliyor."
+      "cocuklar": [
+        "kisi.isa",
+        "kisi.musa"
+      ],
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 320-323, 325-326, 330-333 (bölüm: Yıldırım Bayezid'in Vefatı, İç Durum, İsa ve Mehmed Çelebiler'in Mücadeleleri (dipnot))"
+          }
+        ]
+      },
+      "kaynaklar": [],
+      "not": "Uzunçarşılı adını vermeden İsa ve Musa'yı Germiyanoğlu Yakub Bey'in yeğeni, Germiyanoğlu'nu Musa'nın dayısı olarak anar; ad ön araştırma dosyasındandır. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R5.9"
+      ]
     },
     {
       "id": "kisi.candarli_ali",
@@ -1213,8 +1251,7 @@
           },
           {
             "kaynak": "TTK-UZUNCARSILI-OT1",
-            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 375-388 (serbest bırakılış 375-376",
-            "aktaran": "TTK-BELLETEN-UZUNCARSILI-1957B"
+            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 375-388 (serbest bırakılış 375-376"
           }
         ]
       },
@@ -1277,7 +1314,7 @@
         }
       ],
       "mevcutOyunKimligi": "bayezid_pasa",
-      "guven": "B",
+      "guven": "A",
       "ttk": {
         "durum": "tam_metin",
         "atiflar": [
@@ -1291,8 +1328,7 @@
           },
           {
             "kaynak": "TTK-UZUNCARSILI-OT1",
-            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 375-388 (serbest bırakılış 375-376",
-            "aktaran": "TTK-BELLETEN-WITTEK-1943"
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
           }
         ]
       },
@@ -1324,7 +1360,9 @@
         "R3.3",
         "R3.34",
         "R3.43",
-        "R3.46"
+        "R3.46",
+        "R5.19",
+        "R5.31"
       ]
     },
     {
@@ -1346,7 +1384,7 @@
       },
       "oynanabilir": false,
       "mevcutOyunKimligi": "kor_sah_melik",
-      "guven": "B",
+      "guven": "A",
       "ttk": {
         "durum": "tam_metin",
         "atiflar": [
@@ -1356,8 +1394,7 @@
           },
           {
             "kaynak": "TTK-UZUNCARSILI-OT1",
-            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 339, 362",
-            "aktaran": "TTK-BELLETEN-IPSIRLI-1997"
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
           },
           {
             "kaynak": "TTK-BELLETEN-WITTEK-1943",
@@ -1398,7 +1435,9 @@
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R3.20",
-        "R3.28"
+        "R3.28",
+        "R5.26",
+        "R5.29"
       ]
     },
     {
@@ -1438,8 +1477,7 @@
           },
           {
             "kaynak": "TTK-UZUNCARSILI-OT1",
-            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 339, 362",
-            "aktaran": "TTK-BELLETEN-WITTEK-1943"
+            "yer": "Uzunçarşılı, OT I, s. 337-339 (bölüm: Emir Süleyman ve Musa Çelebi Mücadeleleri)"
           },
           {
             "kaynak": "TTK-BELLETEN-TRIFONOV-1996",
@@ -1493,7 +1531,9 @@
         "R3.24",
         "R3.33",
         "R3.39",
-        "R3.46"
+        "R3.46",
+        "R5.25",
+        "R5.26"
       ]
     },
     {
@@ -1516,8 +1556,13 @@
       "oynanabilir": false,
       "guven": "B",
       "ttk": {
-        "durum": "dogrulanamadi",
-        "atiflar": []
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+          }
+        ]
       },
       "kaynaklar": [
         {
@@ -1541,7 +1586,8 @@
       "arastirmaKaydi": [
         "R1.30",
         "R3.34",
-        "R3.39"
+        "R3.39",
+        "R5.31"
       ]
     },
     {
@@ -1566,13 +1612,17 @@
       },
       "oynanabilir": false,
       "mevcutOyunKimligi": "evrenos",
-      "guven": "B",
+      "guven": "A",
       "ttk": {
         "durum": "tam_metin",
         "atiflar": [
           {
             "kaynak": "TTK-BELLETEN-KILIC-2011",
             "yer": "Kılıç, Belleten LXXV/274, s. 746, 756, 761 (mezar kitabesi)"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
           }
         ]
       },
@@ -1642,8 +1692,13 @@
       "oynanabilir": false,
       "guven": "B",
       "ttk": {
-        "durum": "dogrulanamadi",
-        "atiflar": []
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+          }
+        ]
       },
       "kaynaklar": [
         {
@@ -1675,7 +1730,9 @@
       "arastirmaKaydi": [
         "R3.31",
         "R3.34",
-        "R3.37"
+        "R3.37",
+        "R5.30",
+        "R5.31"
       ]
     },
     {
@@ -1697,7 +1754,7 @@
       },
       "oynanabilir": false,
       "mevcutOyunKimligi": "pasa_yigit",
-      "guven": "B",
+      "guven": "A",
       "ttk": {
         "durum": "tam_metin",
         "atiflar": [
@@ -1708,6 +1765,10 @@
           {
             "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
             "yer": "Kayapınar tanıtımı (Kastritsis s. 182-184: Mehmed'in ikinci seferi)"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
           }
         ]
       },
@@ -1737,7 +1798,9 @@
       "arastirmaKaydi": [
         "R1.16",
         "R3.29",
-        "R3.31"
+        "R3.31",
+        "R5.29",
+        "R5.30"
       ]
     },
     {
@@ -1761,8 +1824,13 @@
       "mevcutOyunKimligi": "sinan_bey",
       "guven": "B",
       "ttk": {
-        "durum": "dogrulanamadi",
-        "atiflar": []
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+          }
+        ]
       },
       "kaynaklar": [
         {
@@ -1784,7 +1852,8 @@
       ],
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
-        "R3.31"
+        "R3.31",
+        "R5.30"
       ]
     },
     {
@@ -1808,12 +1877,16 @@
       "mevcutOyunKimligi": "umur_bey",
       "guven": "B",
       "ttk": {
-        "durum": "ikincil_atif",
+        "durum": "tam_metin",
         "atiflar": [
           {
             "kaynak": "TTK-NESRI",
             "yer": "Neşrî II (Öztürk'ün atıf yaptığı kısım, s. 503-507 arası)",
-            "aktaran": "TDV-FETRET"
+            "aktaran": "TTK-UZUNCARSILI-OT1"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
           }
         ]
       },
@@ -1830,7 +1903,8 @@
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R1.30",
-        "R3.33"
+        "R3.33",
+        "R5.31"
       ]
     },
     {
@@ -1845,14 +1919,17 @@
         "tarih": null
       },
       "olum": {
-        "tarih": null
+        "tarih": "1403",
+        "tip": "idam",
+        "yer": "Ulubat sonrası",
+        "guven": "B"
       },
       "rol": {
-        "tr": "İsa'nın çevresinde anılan komutan; Dukas'ta İsa'nın ölümüyle ilişkilendirilen \"Temirtes\"."
+        "tr": "Beylerbeyi; Ankara'da esir düşüp serbest kaldı, İsa'nın yanında yer aldı; Ulubat'tan sonra Mehmed öldürtüp başını Süleyman'a gönderdi."
       },
       "oynanabilir": false,
       "mevcutOyunKimligi": "sari_timurtas",
-      "guven": "C",
+      "guven": "A",
       "ttk": {
         "durum": "tam_metin",
         "atiflar": [
@@ -1866,8 +1943,7 @@
           },
           {
             "kaynak": "TTK-UZUNCARSILI-OT1",
-            "yer": "OT I, s. 325-337",
-            "aktaran": "TTK-BELLETEN-UZUNCARSILI-1957A"
+            "yer": "Uzunçarşılı, OT I, s. 309-345 (bölüm: Ankara Meydan Muharebesi'nden Musa Çelebi'nin Rumeli'de Hükümdarlığı'na kadar)"
           }
         ]
       },
@@ -1887,6 +1963,10 @@
         {
           "kaynak": "TDV-FETRET",
           "yer": "Başar, DİA \"Fetret Devri\" (Mehmed paylaşım teklif etti)"
+        },
+        {
+          "kaynak": "INALCIK-KLASIK-CAG",
+          "yer": "İnalcık, Klasik Çağ, s. 24-26"
         },
         {
           "kaynak": "TDV-SULEYMAN",
@@ -1917,7 +1997,10 @@
         "R2.35",
         "R2.36",
         "R2.39",
-        "R2.40"
+        "R2.40",
+        "R5.14",
+        "R5.31",
+        "R5.39"
       ]
     },
     {
@@ -1969,7 +2052,8 @@
       ],
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
-        "R3.17"
+        "R3.17",
+        "R5.25"
       ]
     },
     {
@@ -2015,7 +2099,8 @@
       ],
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
-        "R3.34"
+        "R3.34",
+        "R5.31"
       ]
     },
     {
@@ -2037,7 +2122,7 @@
       },
       "oynanabilir": false,
       "mevcutOyunKimligi": "hasan_aga",
-      "guven": "B",
+      "guven": "A",
       "ttk": {
         "durum": "tam_metin",
         "atiflar": [
@@ -2053,6 +2138,10 @@
             "kaynak": "TTK-NESRI",
             "yer": "Neşrî II, s. 482 vdd.",
             "aktaran": "TTK-BELLETEN-UZUNCARSILI-1941"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 309-345 (bölüm: Ankara Meydan Muharebesi'nden Musa Çelebi'nin Rumeli'de Hükümdarlığı'na kadar)"
           }
         ]
       },
@@ -2064,6 +2153,10 @@
         {
           "kaynak": "YENI-2025",
           "yer": "M5"
+        },
+        {
+          "kaynak": "INALCIK-KLASIK-CAG",
+          "yer": "İnalcık, Klasik Çağ, s. 24-26"
         },
         {
           "kaynak": "TDV-FETRET",
@@ -2086,14 +2179,17 @@
           "yer": "D3"
         }
       ],
-      "not": "Brief'teki \"Mehmed tarafında, Çamurlu'da Musa'ca öldürüldü\" bilgisi doğrulanamadı. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "not": "Uzunçarşılı: Ankara'dan Süleyman'la çıktı; Süleyman sakalını kestirince yeniçerilerle Musa'ya geçti. Brief'teki \"Mehmed tarafında, Çamurlu'da öldürüldü\" bilgisi TTK anlatımıyla uyuşmaz. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R1.3",
         "R2.1",
         "R2.10",
         "R2.43",
         "R3.16",
-        "R3.36"
+        "R3.36",
+        "R5.1",
+        "R5.25",
+        "R5.39"
       ]
     },
     {
@@ -2108,17 +2204,25 @@
         "tarih": null
       },
       "olum": {
-        "tarih": null
+        "tarih": "1403",
+        "tip": "savas",
+        "yer": "Ulubat",
+        "guven": "B"
       },
       "rol": {
-        "tr": "Subaşı; Ankara'dan sonra Süleyman'ı savaş alanından çıkaranlardan."
+        "tr": "Balıkesir subaşısı; Ankara'dan Süleyman'la çıktı, sonra Mehmed'in serdarı oldu; Ulubat'ta İsa tarafından öldürüldü."
       },
       "oynanabilir": false,
       "mevcutOyunKimligi": "eyne_bey",
       "guven": "B",
       "ttk": {
-        "durum": "dogrulanamadi",
-        "atiflar": []
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 330-333 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri)"
+          }
+        ]
       },
       "kaynaklar": [
         {
@@ -2149,7 +2253,9 @@
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R2.10",
-        "R2.35"
+        "R2.35",
+        "R5.1",
+        "R5.14"
       ]
     },
     {
@@ -2212,6 +2318,10 @@
           {
             "kaynak": "TTK-BELLETEN-UZUNCARSILI-1939",
             "yer": "Uzunçarşılı, Belleten III/11–12, s. 390 (n. 1: Bayezid Paşa, Hacı İvaz Paşa, Sofu Bayezid, Bicaroğlu Hamza Bey Amasya–Tokat çevresinden)"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 349-350 (bölüm: Anadolu Harekâtı)"
           }
         ]
       },
@@ -2228,7 +2338,8 @@
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R1.33",
-        "R3.33"
+        "R3.33",
+        "R5.33"
       ]
     },
     {
@@ -2246,20 +2357,28 @@
         "tarih": null
       },
       "rol": {
-        "tr": "Bayezid döneminden gelen bey; oğlu Yakub Bey Ankara muhafızıydı."
+        "tr": "Bayezid döneminden gelen bey; oğlu Yakub Bey Mehmed'in Ankara muhafızıydı. (Timur'un idam ettirdiği Rumeli beylerbeyi Firuz Paşa ile aynı kişi olup olmadığı açık değil.)"
       },
       "oynanabilir": false,
-      "guven": "C",
+      "guven": "A",
       "ttk": {
         "durum": "tam_metin",
         "atiflar": [
           {
             "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
             "yer": "Uzunçarşılı, Belleten XXI/81 (1957), s. 176"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 309-345 (bölüm: Ankara Meydan Muharebesi'nden Musa Çelebi'nin Rumeli'de Hükümdarlığı'na kadar)"
           }
         ]
       },
       "kaynaklar": [
+        {
+          "kaynak": "INALCIK-KLASIK-CAG",
+          "yer": "İnalcık, Klasik Çağ, s. 24-26"
+        },
         {
           "kaynak": "TDV-SULEYMAN",
           "yer": "D4 (Bursa: Ramazan 806 / Mart 1404"
@@ -2280,7 +2399,9 @@
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R1.2",
-        "R3.0"
+        "R3.0",
+        "R5.18",
+        "R5.39"
       ]
     },
     {
@@ -2316,6 +2437,10 @@
           {
             "kaynak": "TTK-BELLETEN-UZUNCARSILI-1939",
             "yer": "Uzunçarşılı, Belleten III/11–12, s. 390 (n. 1: Bayezid Paşa, Hacı İvaz Paşa, Sofu Bayezid, Bicaroğlu Hamza Bey Amasya–Tokat çevresinden)"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 349-350 (bölüm: Anadolu Harekâtı)"
           }
         ]
       },
@@ -2323,7 +2448,8 @@
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R1.31",
-        "R1.33"
+        "R1.33",
+        "R5.33"
       ]
     },
     {
@@ -2359,6 +2485,230 @@
       "not": "TTK kaynağı doğrulanamadı. Bu kayıt mevcut oyun verisinden devralındı ve bu turda yeniden doğrulanmadı; doğrulama bekliyor."
     },
     {
+      "id": "kisi.baltaoglu",
+      "adlar": {
+        "tr": "Baltaoğlu",
+        "en": "Baltaoğlu",
+        "pl": "Baltaoğlu"
+      },
+      "grup": "komutan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Uzunçarşılı'ya göre Çamurlu'da Musa'yı boğan kişi."
+      },
+      "oynanabilir": false,
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+          }
+        ]
+      },
+      "kaynaklar": [],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R5.31"
+      ]
+    },
+    {
+      "id": "kisi.sarabdar_ilyas",
+      "adlar": {
+        "tr": "Şarabdar İlyas",
+        "en": "Şarabdar İlyas",
+        "pl": "Szarabdar Iljas"
+      },
+      "grup": "komutan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Mehmed'in emiri; Yenişehir'de gizlice Süleyman'a geçti."
+      },
+      "oynanabilir": false,
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, Belleten 5/20, s. 569-571 (\"muharebe etmeden çekilip gitti\")"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 333-335 (bölüm: Emir Süleyman ve Çelebi Mehmed Mücadeleleri)"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (\"Yenişehir ovasında … mağlûp olarak\" Amasya'ya döndü"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (Ahvâl'e göre Evrenos ile Mehmed'in öncüleri arasında bir hafta süren çarpışmalar, sonra Mehmed Rum'a çekildi)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.1",
+        "R5.19"
+      ]
+    },
+    {
+      "id": "kisi.sofu_bayezid",
+      "adlar": {
+        "tr": "Sofu Bayezid",
+        "en": "Sofu Bayezid",
+        "pl": "Sofu Bajazyd"
+      },
+      "grup": "ulema_edip",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Mehmed'in hocası; Timur'a gönderdiği elçi."
+      },
+      "oynanabilir": false,
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 581 (n. 36: Halil Ethem no. 92)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1939",
+            "yer": "Uzunçarşılı, Belleten III/11–12, s. 390 (n. 1: Bayezid Paşa, Hacı İvaz Paşa, Sofu Bayezid, Bicaroğlu Hamza Bey Amasya–Tokat çevresinden)"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 316-319, 326-328 (bölüm: Ankara Muharebesinden Sonraki Durum, Timur'un Siyaseti)"
+          }
+        ]
+      },
+      "kaynaklar": [],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.33",
+        "R5.5"
+      ]
+    },
+    {
+      "id": "kisi.kara_halil",
+      "adlar": {
+        "tr": "Kara Halil",
+        "en": "Kara Halil",
+        "pl": "Kara Halil"
+      },
+      "grup": "komutan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Musa'nın 1413'te Vize tarafında yenilen öncü komutanı."
+      },
+      "oynanabilir": false,
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Yalova"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (Vize suyu"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1 (Musa Zağra, Değirmendere, Çamurluova'ya çekildi)"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (Kara Halil'in öncüleri yenildi)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.31",
+        "R5.30"
+      ]
+    },
+    {
+      "id": "kisi.cali_bey",
+      "adlar": {
+        "tr": "Çalı Bey",
+        "en": "Çalı Bey",
+        "pl": "Czały Bej"
+      },
+      "grup": "komutan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": "1416-05",
+        "tip": "savas",
+        "yer": "Gelibolu açıkları",
+        "guven": "A"
+      },
+      "rol": {
+        "tr": "Osmanlı donanma komutanı; 1416 deniz savaşında öldü."
+      },
+      "oynanabilir": false,
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 353-355 (bölüm: Venediklilerle İlk Deniz Muharebesi)"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D11 İnalcık (29 Mayıs 1416)"
+        },
+        {
+          "kaynak": "MOLLAOGLU-2009",
+          "yer": "M3 (29 Mayıs 1416)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.41",
+        "R5.34"
+      ]
+    },
+    {
       "id": "kisi.seyh_ramazan",
       "adlar": {
         "tr": "Şeyh Ramazan",
@@ -2376,20 +2726,31 @@
         "tr": "Süleyman'ın Timur'a gönderdiği elçi."
       },
       "oynanabilir": false,
-      "guven": "B",
+      "guven": "A",
       "ttk": {
         "durum": "tam_metin",
         "atiflar": [
           {
             "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
             "yer": "Uzunçarşılı, Belleten V/20, s. 559–560 (Yezdî'ye dayanarak)"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 309-345 (bölüm: Ankara Meydan Muharebesi'nden Musa Çelebi'nin Rumeli'de Hükümdarlığı'na kadar)"
           }
         ]
       },
-      "kaynaklar": [],
+      "kaynaklar": [
+        {
+          "kaynak": "INALCIK-KLASIK-CAG",
+          "yer": "İnalcık, Klasik Çağ, s. 24-26"
+        }
+      ],
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
-        "R1.11"
+        "R1.11",
+        "R5.39",
+        "R5.5"
       ]
     },
     {
@@ -2436,8 +2797,7 @@
           },
           {
             "kaynak": "TTK-UZUNCARSILI-OT1",
-            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 339, 362",
-            "aktaran": "TTK-BELLETEN-WITTEK-1943"
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
           }
         ]
       },
@@ -2469,6 +2829,10 @@
         {
           "kaynak": "MOLLAOGLU-2009",
           "yer": "M3 (isyanın bastırılması 18 Aralık 1416)"
+        },
+        {
+          "kaynak": "INALCIK-KLASIK-CAG",
+          "yer": "İnalcık, Klasik Çağ, s. 24-26"
         }
       ],
       "not": "İdam yılı ihtilaflıdır (1416 / 1420). Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
@@ -2478,7 +2842,11 @@
         "R1.32",
         "R3.20",
         "R3.39",
-        "R3.43"
+        "R3.43",
+        "R5.26",
+        "R5.35",
+        "R5.36",
+        "R5.39"
       ]
     },
     {
@@ -2510,6 +2878,10 @@
           {
             "kaynak": "TTK-BELLETEN-UYANIK-1991",
             "yer": "Uyanık, Belleten 55/213 (hareket 1416'da)"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 360-366 (bölüm: Şeyh Bedreddin Kimdir, Şeyh Bedreddin'in Yakalanarak İdamı)"
           }
         ]
       },
@@ -2521,11 +2893,16 @@
         {
           "kaynak": "MOLLAOGLU-2009",
           "yer": "M3 (isyanın bastırılması 18 Aralık 1416)"
+        },
+        {
+          "kaynak": "INALCIK-KLASIK-CAG",
+          "yer": "İnalcık, Klasik Çağ, s. 24-26"
         }
       ],
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
-        "R3.43"
+        "R3.43",
+        "R5.35"
       ]
     },
     {
@@ -2557,6 +2934,10 @@
           {
             "kaynak": "TTK-BELLETEN-UYANIK-1991",
             "yer": "Uyanık, Belleten 55/213 (hareket 1416'da)"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 360-366 (bölüm: Şeyh Bedreddin Kimdir, Şeyh Bedreddin'in Yakalanarak İdamı)"
           }
         ]
       },
@@ -2568,11 +2949,16 @@
         {
           "kaynak": "MOLLAOGLU-2009",
           "yer": "M3 (isyanın bastırılması 18 Aralık 1416)"
+        },
+        {
+          "kaynak": "INALCIK-KLASIK-CAG",
+          "yer": "İnalcık, Klasik Çağ, s. 24-26"
         }
       ],
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
-        "R3.43"
+        "R3.43",
+        "R5.35"
       ]
     },
     {
@@ -2601,6 +2987,10 @@
           {
             "kaynak": "TTK-BELLETEN-WITTEK-1943",
             "yer": "Wittek, Belleten 7/27, s. 578 (imparator Mehmed'i Avrupa'ya geçirmeyi vaat etti) — Fazlullah adı yok"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
           }
         ]
       },
@@ -2620,7 +3010,8 @@
       ],
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
-        "R3.28"
+        "R3.28",
+        "R5.28"
       ]
     },
     {
@@ -2694,6 +3085,10 @@
             "kaynak": "TTK-NESRI",
             "yer": "Neşrî II, s. 519-520 (Bursa kuşatması)",
             "aktaran": "TTK-BELLETEN-KESKIN-2014"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 330-333 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri)"
           }
         ]
       },
@@ -2747,7 +3142,8 @@
         "R3.4",
         "R3.40",
         "R3.5",
-        "R3.7"
+        "R3.7",
+        "R5.16"
       ]
     },
     {
@@ -2783,8 +3179,7 @@
           },
           {
             "kaynak": "TTK-UZUNCARSILI-OT1",
-            "yer": "OT I, s. 325-337",
-            "aktaran": "TTK-BELLETEN-UZUNCARSILI-1957A"
+            "yer": "Uzunçarşılı, OT I, s. 333-335 (bölüm: Emir Süleyman ve Çelebi Mehmed Mücadeleleri)"
           },
           {
             "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
@@ -2841,7 +3236,10 @@
         "R2.25",
         "R2.35",
         "R3.0",
-        "R3.5"
+        "R3.5",
+        "R5.10",
+        "R5.18",
+        "R5.9"
       ]
     },
     {
@@ -2863,7 +3261,7 @@
       },
       "oynanabilir": false,
       "mevcutOyunKimligi": "isfendiyar",
-      "guven": "B",
+      "guven": "A",
       "ttk": {
         "durum": "tam_metin",
         "atiflar": [
@@ -2873,8 +3271,7 @@
           },
           {
             "kaynak": "TTK-UZUNCARSILI-OT1",
-            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 335-336",
-            "aktaran": "TTK-BELLETEN-WITTEK-1943"
+            "yer": "Uzunçarşılı, OT I, s. 335-337 (bölüm: Musa Çelebi'nin Rumeli'ye Geçirilmesi)"
           },
           {
             "kaynak": "TTK-BELLETEN-UYANIK-1991",
@@ -2929,7 +3326,10 @@
         "R2.38",
         "R2.44",
         "R3.43",
-        "R3.7"
+        "R3.7",
+        "R5.15",
+        "R5.23",
+        "R5.3"
       ]
     },
     {
@@ -2979,8 +3379,7 @@
           },
           {
             "kaynak": "TTK-UZUNCARSILI-OT1",
-            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 367-368 (1947 baskısı)",
-            "aktaran": "TTK-BELLETEN-ARIKAN-1990"
+            "yer": "Uzunçarşılı, OT I, s. 330-333 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri)"
           }
         ]
       },
@@ -3032,7 +3431,10 @@
         "R3.4",
         "R3.40",
         "R3.42",
-        "R3.46"
+        "R3.46",
+        "R5.15",
+        "R5.22",
+        "R5.36"
       ]
     },
     {
@@ -3095,16 +3497,24 @@
         "tarih": null
       },
       "olum": {
-        "tarih": null
+        "tarih": "1405..1410",
+        "tip": "idam",
+        "yer": "Manisa",
+        "guven": "C"
       },
       "rol": {
-        "tr": "Saruhan beyi."
+        "tr": "Saruhan beyi; Mehmed tarafından Manisa'da yakalatılıp öldürtüldü."
       },
       "oynanabilir": false,
       "guven": "C",
       "ttk": {
-        "durum": "dogrulanamadi",
-        "atiflar": []
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 330-333 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri)"
+          }
+        ]
       },
       "kaynaklar": [
         {
@@ -3114,7 +3524,8 @@
       ],
       "not": "Saruhan'ın ilhak tarihi TTK yayınları içinde çelişkilidir (1410 / İsa'nın yenilgisi sırası). Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
-        "R2.18"
+        "R2.18",
+        "R5.15"
       ]
     },
     {
@@ -3135,8 +3546,11 @@
         "tr": "Dulkadır beyi; 1413'te Mehmed'i destekledi."
       },
       "oynanabilir": false,
+      "cocuklar": [
+        "kisi.emine_hatun"
+      ],
       "mevcutOyunKimligi": "nasireddin_dulkadir",
-      "guven": "B",
+      "guven": "A",
       "ttk": {
         "durum": "tam_metin",
         "atiflar": [
@@ -3147,6 +3561,10 @@
           {
             "kaynak": "TTK-BELLETEN-WITTEK-1943",
             "yer": "Wittek, Belleten 7/27, s. 578-579 (Bizans, Stefan, \"garp serhadlerindeki büyük gazi reisleri\")"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
           }
         ]
       },
@@ -3175,7 +3593,9 @@
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R1.36",
-        "R3.30"
+        "R3.30",
+        "R5.17",
+        "R5.30"
       ]
     },
     {
@@ -3199,8 +3619,13 @@
       "mevcutOyunKimligi": "mezid_bey",
       "guven": "B",
       "ttk": {
-        "durum": "dogrulanamadi",
-        "atiflar": []
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 330-333, 347-349 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri, I. Mehmed devri)"
+          }
+        ]
       },
       "kaynaklar": [
         {
@@ -3215,7 +3640,8 @@
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R2.1",
-        "R2.15"
+        "R2.15",
+        "R5.13"
       ]
     },
     {
@@ -3238,8 +3664,13 @@
       "oynanabilir": false,
       "guven": "C",
       "ttk": {
-        "durum": "dogrulanamadi",
-        "atiflar": []
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 330-333, 347-349 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri, I. Mehmed devri)"
+          }
+        ]
       },
       "kaynaklar": [
         {
@@ -3253,7 +3684,8 @@
       ],
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
-        "R2.15"
+        "R2.15",
+        "R5.13"
       ]
     },
     {
@@ -3276,8 +3708,13 @@
       "oynanabilir": false,
       "guven": "C",
       "ttk": {
-        "durum": "dogrulanamadi",
-        "atiflar": []
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 330-333, 347-349 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri, I. Mehmed devri)"
+          }
+        ]
       },
       "kaynaklar": [
         {
@@ -3291,7 +3728,8 @@
       ],
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
-        "R2.15"
+        "R2.15",
+        "R5.13"
       ]
     },
     {
@@ -3314,8 +3752,13 @@
       "oynanabilir": false,
       "guven": "C",
       "ttk": {
-        "durum": "dogrulanamadi",
-        "atiflar": []
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 330-333, 347-349 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri, I. Mehmed devri)"
+          }
+        ]
       },
       "kaynaklar": [
         {
@@ -3329,7 +3772,8 @@
       ],
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
-        "R2.15"
+        "R2.15",
+        "R5.13"
       ]
     },
     {
@@ -3469,10 +3913,15 @@
       },
       "oynanabilir": false,
       "mevcutOyunKimligi": "manuel2",
-      "guven": "B",
+      "guven": "A",
       "ttk": {
-        "durum": "dogrulanamadi",
-        "atiflar": []
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+          }
+        ]
       },
       "kaynaklar": [
         {
@@ -3524,7 +3973,10 @@
         "R2.30",
         "R2.32",
         "R3.11",
-        "R3.38"
+        "R3.38",
+        "R5.11",
+        "R5.28",
+        "R5.5"
       ]
     },
     {
@@ -3595,7 +4047,8 @@
         "R1.39",
         "R2.21",
         "R2.28",
-        "R2.36"
+        "R2.36",
+        "R5.11"
       ]
     },
     {
@@ -3656,10 +4109,19 @@
       "oynanabilir": false,
       "guven": "C",
       "ttk": {
-        "durum": "dogrulanamadi",
-        "atiflar": []
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 366-368 (bölüm: Mustafa Çelebi vak'ası)"
+          }
+        ]
       },
       "kaynaklar": [
+        {
+          "kaynak": "INALCIK-KLASIK-CAG",
+          "yer": "İnalcık, Klasik Çağ, s. 24-26"
+        },
         {
           "kaynak": "TDV-DIGER",
           "yer": "D9 (Gelibolu 15 Ağustos 1421"
@@ -3667,7 +4129,8 @@
       ],
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
-        "R3.46"
+        "R3.46",
+        "R5.36"
       ]
     },
     {
@@ -3769,20 +4232,27 @@
         "tarih": null
       },
       "olum": {
-        "tarih": null
+        "tarih": "1410",
+        "tip": "idam",
+        "yer": "belirsiz",
+        "guven": "B"
       },
       "rol": {
         "tr": "Stefan'ın kardeşi ve rakibi."
       },
       "oynanabilir": false,
       "mevcutOyunKimligi": "vuk",
-      "guven": "B",
+      "guven": "A",
       "ttk": {
         "durum": "tam_metin",
         "atiflar": [
           {
             "kaynak": "TTK-BELLETEN-WITTEK-1943",
             "yer": "Wittek, Belleten VII/27, s. 573"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
           }
         ]
       },
@@ -3792,10 +4262,12 @@
           "yer": "D2 (\"son anda Sırp kuvvetlerinin Emîr Süleyman tarafına geçmesi\")"
         }
       ],
-      "not": "Musa tarafından idam edildiği bilgisi bu turda doğrulanamadı. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "not": "Uzunçarşılı'ya göre Musa onu bir baskınla yakalayıp öldürdü; verdiği gün (6 Haziran 1410) 15 Haziran'daki savaştan önce olduğu için güvenilmez. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R1.16",
-        "R3.13"
+        "R3.13",
+        "R5.24",
+        "R5.26"
       ]
     },
     {
@@ -3839,7 +4311,8 @@
       "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R3.13",
-        "R3.24"
+        "R3.24",
+        "R5.31"
       ]
     },
     {
@@ -3871,7 +4344,7 @@
           "yer": "D2 (\"son anda Sırp kuvvetlerinin Emîr Süleyman tarafına geçmesi\")"
         }
       ],
-      "not": "Musa tarafından idam edildiği bilgisi doğrulanamadı. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "not": "Uzunçarşılı Vuk'la aynı sonu paylaştığını yazar, ama onu \"despot Stefan'ın oğlu\" diye anar; kimliği yeniden bakılmalı. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
       "arastirmaKaydi": [
         "R3.13"
       ]
@@ -3914,6 +4387,10 @@
           {
             "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
             "yer": "Uzunçarşılı, Belleten XXI/81, s. 184 (idam 823)"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 335-337 (bölüm: Musa Çelebi'nin Rumeli'ye Geçirilmesi)"
           }
         ]
       },
@@ -3954,7 +4431,8 @@
         "R2.20",
         "R3.43",
         "R3.8",
-        "R3.9"
+        "R3.9",
+        "R5.23"
       ]
     },
     {
@@ -4009,8 +4487,13 @@
       "oynanabilir": false,
       "guven": "B",
       "ttk": {
-        "durum": "dogrulanamadi",
-        "atiflar": []
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, OT I, s. 353-355 (bölüm: Venediklilerle İlk Deniz Muharebesi)"
+          }
+        ]
       },
       "kaynaklar": [
         {
@@ -4030,7 +4513,8 @@
       "arastirmaKaydi": [
         "R1.13",
         "R2.27",
-        "R2.33"
+        "R2.33",
+        "R5.34"
       ]
     },
     {
@@ -4151,7 +4635,8 @@
         "R2.38",
         "R2.39",
         "R2.40",
-        "R2.44"
+        "R2.44",
+        "R5.16"
       ]
     },
     {
