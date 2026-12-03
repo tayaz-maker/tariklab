@@ -160,7 +160,7 @@ Aşağıdaki kayıtlarda TTK dayanağı bulunamadı. İstenirse `GROK-ISTEMLERI.
 """)
 for r in dy: o.append(f"- `{r['id']}` — {r['baslik']['tr']} ({tarih(r['tarih']['deger'])})")
 o.append("\nAyrıca eski oyun verisindeki “Mircea'nın Silistre'yi alması (Haziran 1404)” olayı yeni kronolojiye **alınmadı** (okunan kaynaklarda geçmiyor).\n")
-open(os.path.join(D, '01-kronoloji.md'), 'w', encoding='utf8').write('\n'.join(o) + '\n')
+open(os.path.join(D, '01-kronoloji.md'), 'w', encoding='utf8').write('\n'.join(o).rstrip('\n') + '\n')
 
 # ---------------- 02-karakterler.md
 GR = [('hanedan', 'Hanedan'), ('devlet_adami', 'Devlet adamları'), ('komutan', 'Komutanlar'), ('uc_beyi', 'Uç beyleri'), ('ulema_edip', 'Ulema, şeyhler, edipler'), ('anadolu_beyi', 'Anadolu beyleri'), ('yerel_rakip', 'Yerel rakipler'), ('dis_hukumdar', 'Dış hükümdarlar ve soylular'), ('elci', 'Elçiler ve tanıklar')]
@@ -259,7 +259,7 @@ for e in ESKI['kisiler']:
     else:
         o.append(f"| `{e['id']}` | — | {eo_} | — | yeni listeye alınmadı (doğrulanamadı; Grok istemine konuldu) |")
 o.append(f"\nEski veride {len(ESKI['kisiler'])} kişi vardı; yeni veride {len(KI)} kişi var, bunların {sum(1 for k in KI if not k.get('mevcutOyunKimligi'))} tanesi yenidir.\n")
-open(os.path.join(D, '02-karakterler.md'), 'w', encoding='utf8').write('\n'.join(o) + '\n')
+open(os.path.join(D, '02-karakterler.md'), 'w', encoding='utf8').write('\n'.join(o).rstrip('\n') + '\n')
 
 # ---------------- KAYNAKLAR.md
 ER = {'tam_metin': 'Tam metin okundu', 'kismi': 'Kısmen okundu', 'kunye': 'Yalnızca künye görüldü', 'ikincil': 'Okunamadı; yalnızca başka çalışmaların aktarımıyla', 'yok': 'Erişilemedi'}
@@ -300,5 +300,5 @@ o.append("\n## 5. TTK kaynağı doğrulanamayan kayıtlar\n\n**Olaylar:**\n")
 for r in dy: o.append(f"- `{r['id']}` — {r['baslik']['tr']}")
 o.append("\n**Kişiler:**\n")
 o.append(', '.join(f"{k['adlar']['tr']}" for k in KI if k['ttk']['durum'] == 'dogrulanamadi') + '.')
-open(os.path.join(D, 'KAYNAKLAR.md'), 'w', encoding='utf8').write('\n'.join(o) + '\n')
+open(os.path.join(D, 'KAYNAKLAR.md'), 'w', encoding='utf8').write('\n'.join(o).rstrip('\n') + '\n')
 print('tamam', len(iht), len(dy))

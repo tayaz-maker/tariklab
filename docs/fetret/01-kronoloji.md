@@ -1309,4 +1309,3 @@ Aşağıdaki kayıtlarda TTK dayanağı bulunamadı. İstenirse `GROK-ISTEMLERI.
 - `kr.musa_defni` — Musa'nın defni (Temmuz 1413)
 
 Ayrıca eski oyun verisindeki “Mircea'nın Silistre'yi alması (Haziran 1404)” olayı yeni kronolojiye **alınmadı** (okunan kaynaklarda geçmiyor).
-
