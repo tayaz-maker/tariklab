@@ -21,7 +21,7 @@ export type GameCategory = "strategy" | "life" | "dossier" | "tabletop";
  */
 export const GAME_CATEGORIES: ReadonlyArray<{ id: GameCategory; slugs: readonly string[] }> = [
   // Territory, turf and state power: you grow and hold something on a map.
-  { id: "strategy", slugs: ["cete-savaslari", "hanedanian", "racon", "bukucu", "tc-sim-devlet", "esik"] },
+  { id: "strategy", slugs: ["cete-savaslari", "hanedanian", "racon", "fetret", "bukucu", "tc-sim-devlet", "esik"] },
   // One life, one building, one village, one hundred days: running people over time.
   { id: "life", slugs: ["social-engine", "tc-sim", "tc-sim-boardworld", "apartman", "son-kasaba", "son-100-gun"] },
   // Read the record, connect the evidence, decide.
@@ -49,6 +49,7 @@ export const HTML5_SLUGS = [
   "gett-oh",
   "ihtilal",
   "esik",
+  "fetret",
 ] as const;
 
 export type Html5Slug = (typeof HTML5_SLUGS)[number];
@@ -103,6 +104,15 @@ export const GAMES: CatalogGame[] = [
     href: "/oyna/racon",
     icon: "racon",
     meta: { genre: "Mahalle yönetimi", pace: "Sezonluk", accent: "#9a6a3a" },
+  },
+  {
+    slug: "fetret",
+    title: "FETRET 1402-1413",
+    subtitle: "Ankara'dan sonra taht boş. Dört şehzade, on bir yıl; sonunda tek biri kalır.",
+    status: "live",
+    href: "/oyna/fetret",
+    icon: "fetret",
+    meta: { genre: "Tarihî strateji", pace: "1-2 saat", accent: "#a8802a", badge: "Yeni" },
   },
   {
     slug: "tc-sim",
