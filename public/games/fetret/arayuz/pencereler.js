@@ -242,7 +242,7 @@ const HABER_SIMGESI = {
   saf_degisimi: "kardes", lutuf: "akce", vergi: "akce", ulufe: "akce", imar: "cami", divan: "divan", ilan: "hanedan", ata: "saray", atama: "saray", siyaset: "siyaset",
   tertip: "tertip", tertip_sonuc: "tertip", tertip_hazir: "tertip", tertip_acik: "tertip", tedbir: "tertip",
   ahit: "zincir", ahit_ret: "zincir", ahit_bozuldu: "zincir", ahit_bitti: "zincir", ittifak: "gemi", evlilik: "gemi", elci: "gemi",
-  isyan: "isyan", iddiaci: "isyan", hedef: "hedef", kart: "gunluk", siginma: "saray", surgun: "saray", asker: "asker", taraftar: "asker", durus: "ordu",
+  isyan: "isyan", iddiaci: "isyan", hedef: "hedef", kart: "gunluk", siginma: "saray", surgun: "saray", asker: "asker", taraftar: "asker", ucretli: "asker", ucretli_bitti: "asker", durus: "ordu",
 };
 
 /** Tek bir günlük satırı (haberler penceresi ve günlük sekmesi ortak kullanır). */
@@ -259,7 +259,7 @@ export function gunlukSatiri(U, g) {
 
 /** Mevsim sonu haberleri: biten mevsimde olup bitenler. */
 const BUYUK_HABER = new Set(["dunya", "kardes_kani", "infaz", "esir", "baskent", "iddiaci", "son", "emanet"]);
-const KUCUK_IS = new Set(["asker", "taraftar", "vergi", "lutuf", "elci", "imar", "divan", "siyaset", "atama", "ata", "intikal", "tedbir", "hedef", "tertip", "soz"]);
+const KUCUK_IS = new Set(["asker", "ucretli", "taraftar", "vergi", "lutuf", "elci", "imar", "divan", "siyaset", "atama", "ata", "intikal", "tedbir", "hedef", "tertip", "soz"]);
 
 export function haberlerPenceresi(P, U, kayitlar, baslik, kapaninca, ekGovde = null) {
   const d = U.durum();
@@ -401,6 +401,7 @@ export function yardimPenceresi(P, kapaninca = null) {
       ...b("Dört meşruiyet", "Hanedan (saray ve kullar), ulema, gaziler ve halk. Her biri ayrı bir çubuktur ve neredeyse her karar birini doldururken ötekini yakar: vakıf ulemayı ve halkı sevindirir, gaziyi soğutur; akın gaziyi coşturur, komşuyu düşman eder; Hristiyan güçle ahit hazineyi ve sınırı rahatlatır, gaziyi küstürür. Çubukların üstüne gelirsen son değişimlerin nedenini görürsün."),
       ...b("Sadakat", "Beyler, vezirler, ulema, tüccarlar ve komşu güçler her mevsim sana ve kardeşlerine bağlılığını yeniden tartar: meşruiyetine, gücüne, hazinene, ihsanına, hatıra ve kine bakar. Bağlılığı düşen bey safını değiştirir; uç beyi ilini de götürür. Komşu güçler zayıfı kollar, beyler güçlüye yanaşır. “Saray” sekmesinde herkesin hesabını kalem kalem görebilirsin."),
       ...b("Savaş", "Ordun tek parçadır ve mevsimde bir kez yürür. Sefere çıkmadan önce tahmin penceresi iki tarafın gücünü kalem kalem gösterir. Surlu iller kuşatma ister. İki kardeş meydanda karşılaşınca itibarı düşük olanın askeri çözülüp karşıya geçebilir: savaşı çoğu zaman kılıç değil meşruiyet kazanır. Boğazları geçmek için Gelibolu ya da gemili bir dost gerekir."),
+      ...b("Hazine ve ücretli asker", "Toprağın besleyebileceği ordunun bir tavanı vardır. Hazinede akçe biriktiyse Divan sekmesinden ücretli asker tutabilirsin: tavanın üstünde durur, ama ulufesi ağırdır, her yeni bölük öncekinden pahalıdır, sözleşmesi bir yıl sonra biter ve ulufe çıkmadığı mevsim hepsi dağılır. Gaziler akçeyle tutulan askeri sevmez. Bu düzen oyun soyutlamasıdır; tarih iddiası değildir."),
       ...b("Kardeş kanı", "Kardeşini ele geçirirsen üç yol var: öldür, hapset, salıver. Öldürmek rakibi bitirir ama hanedan, halk ve ulema önünde bedeli ağırdır ve herkes bunu hatırlar. Bağışlamak itibar kazandırır; ama kaçan ya da salıverilen kardeş kin bağlar ve geri döner."),
       ...b("Olay kartları", "Her mevsim önüne olaylar gelir. Her kartta ve her seçenekte bir etiket vardır: “tarihte olan” belgeli olayı ya da tarihteki tercihi, “alternatif” belgesiz ya da tarihte olmamış yolu gösterir. Kaynaklar birbirini tutmuyorsa “kaynaklar çelişiyor” yazar; ayrıntı kartın altındaki kaynak notundadır."),
       ...b("Tarihî ve alternatif kip", "Tarihî kipte dünya olayları (Bayezid'in ölümü, Timur'un çekilişi, Kırşehir anlaşması...) tarihteki mevsiminde yaşanır ve rakiplerin tarihteki ana hattı izler. Alternatif kipte bu olaylar kayabilir ya da hiç olmayabilir; Düzmece Mustafa erken çıkabilir. İki kipte de senin kararların serbesttir; oyun sonunda tarihten nerede ayrıldığın dökülür."),

@@ -11,7 +11,7 @@ import { tertipleriIlerlet } from "./tertip.js";
 import { AHIT_ADI, ahitKur, ahitleriIsle } from "./ahit.js";
 import { hedefleriDenetle } from "./hedef.js";
 import { kartCek, kartSec, kartSecenekleri } from "./kartlar.js";
-import { dengeDestegi, ekonomiIsle } from "./ekonomi.js";
+import { dengeDestegi, ekonomiIsle, ucretliSayisi } from "./ekonomi.js";
 import { eylemUygulaIc, kalanEp, orduTavani } from "./eylemler.js";
 import { botKarar, yzDivanEylemi, yzOrduHamlesi, yzSerbestEylemler } from "./rakip.js";
 import { inHali } from "./dil.js";
@@ -105,6 +105,7 @@ function musayiYolaCikar(durum, veri, saray) {
   for (const [bolge, k] of Object.entries(durum.kusatmalar)) if (k.kim === "musa") delete durum.kusatmalar[bolge];
   tutsaklariSal(durum, veri, "musa");
   m.durum = "surgun";
+  m.ucretli = 0;
   m.konum = null;
   sarayaYerles(durum, "musa", saray);
   konumlariDuzelt(durum, veri);
@@ -316,7 +317,7 @@ function dengeYardimi(durum, veri) {
     const destek = dengeDestegi(durum, veri, p);
     if (!destek) continue;
     const s = durum.sehzadeler[p];
-    if (s.asker + destek <= orduTavani(durum, veri, p)) s.asker += destek;
+    if (s.asker - ucretliSayisi(s) + destek <= orduTavani(durum, veri, p)) s.asker += destek;
   }
 }
 

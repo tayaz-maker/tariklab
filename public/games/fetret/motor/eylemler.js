@@ -9,7 +9,7 @@ import { esirDus, kardesKani, saliver, zindandanKac } from "./kardes.js";
 import { TERTIP_TURLERI, tertipBaslat, tertipMetni, tertipSecenekleri, tertipUygula } from "./tertip.js";
 import { AHIT_ADI, ahitDegerlendir, ahitKur, aralarindaKusatma } from "./ahit.js";
 import { eHali, iHali, inHali } from "./dil.js";
-import { gelirDokumu } from "./ekonomi.js";
+import { UCRETLI, gelirDokumu, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
 
 export const MALIYET = { askerBirim: 1.5, taraftar: 6, lutuf: 6, hediye: 8, evlilik: 12, vakif: 14, han: 12, kale: 10, tedbir: 8, iade: 25 };
 /** Zengin şehzadeden daha büyük ihsan beklenir: bu bedeller mevsimlik gelirin bir oranı kadar artar. */
@@ -32,14 +32,14 @@ export const SALMA_CARPANI = { olagan: 1.2, agir: 2.0 };
 /** Eylem sınıfları: "ordu" mevsimde bir kez yapılır, "divan" eylem puanı harcar, "serbest" bedelsizdir. */
 export const SINIF = {
   intikal: "ordu", sefer: "ordu", hucum: "ordu", akin: "ordu",
-  vergi: "divan", asker: "divan", taraftar: "divan", lutuf: "divan", elci: "divan", ahit: "divan", imar: "divan", divan: "divan",
+  vergi: "divan", asker: "divan", ucretli: "divan", taraftar: "divan", lutuf: "divan", elci: "divan", ahit: "divan", imar: "divan", divan: "divan",
   ilan: "divan", tertip: "divan", tertipUygula: "divan", tedbir: "divan", iade: "divan", infaz: "divan", saliver: "divan", siginma: "divan", kacis: "divan",
   ata: "serbest", siyaset: "serbest", tertipBirak: "serbest", durus: "serbest", bekle: "serbest",
 };
 
 export const EYLEM_ADI = {
   intikal: "Orduyu yürüt", sefer: "Sefere çık", hucum: "Kaleye hücum et", akin: "Akın düzenle",
-  vergi: "Salma sal", asker: "Asker yaz", taraftar: "Taraftar topla", lutuf: "İhsanda bulun", elci: "Elçi gönder", ahit: "Kardeşe ahit öner",
+  vergi: "Salma sal", asker: "Asker yaz", ucretli: "Ücretli asker tut", taraftar: "Taraftar topla", lutuf: "İhsanda bulun", elci: "Elçi gönder", ahit: "Kardeşe ahit öner",
   imar: "İmar et", divan: "Divan kur, adalet dağıt", ilan: "Hükümdarlık ilan et", tertip: "Tertip kur", tertipUygula: "Tertibi uygula",
   tedbir: "Tedbir al", iade: "Sığınan kardeşin iadesini iste", infaz: "Tutsak kardeşi idam ettir", saliver: "Tutsak kardeşi salıver",
   siginma: "Başka saraya sığın", kacis: "Kaçmayı dene", ata: "Makama ata", siyaset: "Siyaset değiştir", tertipBirak: "Tertipten vazgeç",
@@ -51,6 +51,8 @@ export function eylemBedeli(durum, veri, p, e) {
   switch (e.tip) {
     case "asker":
       return askerKotasi(durum, veri, p) * MALIYET.askerBirim;
+    case "ucretli":
+      return ucretliBedeli(durum, veri, p);
     case "taraftar":
       return MALIYET.taraftar;
     case "lutuf":
@@ -91,7 +93,8 @@ export function orduTavani(durum, veri, p) {
 export function askerKotasi(durum, veri, p) {
   const s = durum.sehzadeler[p];
   const kota = Math.round(Math.sqrt(insanGucu(durum, veri, p)) * 2 * (0.7 + s.mesruiyet.halk / 170) * (1 - s.bezginlik * 0.02)) + 1;
-  const bosluk = Math.floor(orduTavani(durum, veri, p) - s.asker);
+  // Tavan toprağın beslediği askeri sınırlar; akçeyle tutulan ücretli bölükler tavanın dışındadır.
+  const bosluk = Math.floor(orduTavani(durum, veri, p) - (s.asker - ucretliSayisi(s)));
   return Math.max(0, Math.min(kota, bosluk, Math.floor(s.akce / MALIYET.askerBirim)));
 }
 
@@ -158,6 +161,8 @@ export function gecerliEylemler(durum, veri, p) {
         liste.push({ tip: "vergi", agir: true });
       }
       if (askerKotasi(durum, veri, p) >= 2) liste.push({ tip: "asker" });
+      // Ücretli asker: mevsimde bir kez, eldeki sayı üst sınırı aşmadıkça, bedeli hazinede varsa.
+      if (benim.length && !kayit.ucretli && ucretliSayisi(s) + UCRETLI.boluk <= UCRETLI.enCok && s.akce >= ucretliBedeli(durum, veri, p)) liste.push({ tip: "ucretli" });
       for (const b of benim) {
         if (durum.kusatmalar[b]) continue;
         const kayitB = durum.bolgeler[b];
@@ -256,6 +261,8 @@ export function eylemMetni(durum, veri, e) {
       return `${veri.aktor[e.hedef].ad} topraklarına akın düzenle`;
     case "vergi":
       return e.agir ? "Ağır salma sal (halk ve ulema küser, illerde huzursuzluk artar)" : "Salma sal (olağanüstü vergi; halk hoşnutsuz olur)";
+    case "ucretli":
+      return `Ücretli asker tut (+${UCRETLI.boluk} bölük; bir yıllığına, ulufesi ağır)`;
     case "lutuf":
       return `${veri.aktor[e.aktor].ad} için ihsanda bulun`;
     case "elci":
@@ -369,6 +376,18 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       mesruiyetEkle(durum, p, "halk", -1, "Asker yazımı");
       yaz("asker", `${ad} ${n} bölük asker yazdı.`, { veri: { n } });
       sonuc.n = n;
+      break;
+    }
+    case "ucretli": {
+      const fiyat = ucretliBedeli(durum, veri, p);
+      s.akce -= fiyat;
+      if (ucretliSayisi(s) === 0 || !Number.isInteger(s.ucretliBitis)) s.ucretliBitis = durum.tur + UCRETLI.sure;
+      s.ucretli = ucretliSayisi(s) + UCRETLI.boluk;
+      s.asker += UCRETLI.boluk;
+      kayit.ucretli = true;
+      mesruiyetEkle(durum, p, "gazi", UCRETLI.gazi, "Ücretli asker");
+      yaz("ucretli", `${ad} akçeyle ${UCRETLI.boluk} bölük ücretli asker tuttu.`, { veri: { n: UCRETLI.boluk, bedel: fiyat } });
+      sonuc.n = UCRETLI.boluk;
       break;
     }
     case "taraftar":

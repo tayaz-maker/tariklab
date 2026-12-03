@@ -87,3 +87,19 @@ Denetimin ölçüm aracına dair uyarıları (sayıları okurken bilinmeli):
 - Bot ihtiyatı (`BOT_IHTIYAT`) yalnız ölçüm botunu etkiler ve ayarlandığı tohum ailesiyle sınandı. Bu ayar kapalıyken Musa'nın zaferi yaklaşık %6'dır; yani Musa'daki iyileşmenin bir bölümü oyunun değil, botun akıllanmasıdır.
 - Hiçbir şey yapmayan (her mevsimi boş geçen) bir oyuncu, Musa ve İsa ile bottan daha uzun yaşıyor. Bot zayıf şehzadelerle fazla atılgan oynuyor; insan oyuncunun oranı bu sayılardan iyi olabilir, ama ölçülmedi.
 - Araç, klasör adında boşluk olan bir yoldan çalıştırıldığında hiç çıktı vermeden bitiyordu; düzeltildi (K-98).
+
+## Cila sonrası (3 Aralık 2026, K-102 ve K-103)
+
+Ücretli asker eklendi ve Musa ile İsa'nın taban bağlılıkları ayarlandı (bot ayarına dokunulmadı). Komut: `node scripts/fetret-denge.mjs --oyun 1000 --tohum <tohum> --zorluk <zorluk>`.
+
+| Ölçüm | Süleyman (%25-35) | Mehmed (%20-30) | Musa (%10-18) | İsa (%5-10) |
+|---|---|---|---|---|
+| Önce, tohum `denge`, 4000 oyun | %30,3 | %26,6 | %9,6 | %3,4 |
+| Sonra, tohum `denge`, 4000 oyun | %24,9 | %29,0 | %10,9 | %4,2 |
+| Sonra, tohum `dogrulama` (hiç ayarlanmamış), 4000 oyun | %28,4 | %27,8 | %10,9 | %4,1 |
+| Sonra, Çelebi (kolay), `dogrulama`, 800 oyun | %33,5 | %26,5 | %15,5 | %3,5 |
+| Sonra, Padişah (zor), `dogrulama`, 800 oyun | %29,0 | %25,0 | %12,0 | %3,0 |
+
+- Mehmed ve Musa bantta. Süleyman ayarlanmamış tohumda bantta; `denge` tohumunda sınırın 0,1 puan altında (1000 oyunda ±1,4 puanlık oynama olağandır).
+- **İsa hâlâ bandın altında** (%4,1): bilinen eksik. Denenip bırakılanlar: yenilgide dost kapıya kaçış (İsa %3,0-3,3; Süleyman ve Mehmed düştü), daha büyük başlangıç ordusu ve hazinesi (İsa %3,6; Musa %8,8), Süleyman'ın İsa'yı kollaması (İsa %3,0-3,2). İsa'yı %5'e ancak savaş becerisini artırmak gibi tarihle savunulması güç bir ayar çıkardı; yapılmadı.
+- Süleyman alternatif kipte zayıf kalıyor (%17-19; tarihî kipte %33-38).

@@ -379,6 +379,17 @@ function denetimAyrinti(harita, oyun) {
     if (!il.sehir?.ad) hata(`(e) ${id}: sehir.ad eksik`);
   }
 
+  // (e2) İstanbul: Bizans'ın şehir simgesi kendi şeridinin içinde, adı harita alanında olmalı.
+  {
+    const ist = ulkeler.bizans?.sehir;
+    if (!ist || ist.ad !== 'İstanbul') hata('(e2) Bizans\'ın İstanbul şehir simgesi yok');
+    else {
+      if (!ulkeGeo.bizans || konum(ist.nokta, ulkeGeo.bizans) !== 'ic') hata(`(e2) İstanbul simgesi (${ist.nokta}) Bizans çokgeninin içinde değil`);
+      const [gx, gy, gw, gh] = harita.gorunum;
+      if (!Array.isArray(ist.etiket) || ist.etiket[0] < gx || ist.etiket[0] > gx + gw || ist.etiket[1] < gy || ist.etiket[1] > gy + gh) hata('(e2) İstanbul yazısı harita alanının dışında');
+    }
+  }
+
   // (f) boğazlar
   for (const b of oyun.bogazlar || []) {
     const k = ciftAnahtar(...b.uclar);

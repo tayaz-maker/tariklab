@@ -30,6 +30,7 @@ const ETIKET = { tarihte_olan: "[tarihte olan]", alternatif: "[alternatif]" };
 const OLAGAN = new Set([
   "vergi",
   "asker",
+  "ucretli",
   "lutuf",
   "elci",
   "imar",

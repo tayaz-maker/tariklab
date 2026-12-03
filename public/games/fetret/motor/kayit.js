@@ -1,5 +1,6 @@
 import { DURUM_SURUMU, MODLAR, OYUN_KIMLIGI } from "./durum.js";
 import { MESRUIYET } from "./veri.js";
+import { UCRETLI } from "./ekonomi.js";
 
 /**
  * Kaydet / yükle. Oyun durumu düz JSON'dur; kayıt, sürüm ve sağlama (FNV-1a) taşıyan bir zarfa konur.
@@ -12,6 +13,33 @@ function saglama(metin) {
   let h = 2166136261;
   for (let i = 0; i < metin.length; i++) h = Math.imul(h ^ metin.charCodeAt(i), 16777619);
   return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+/**
+ * Eski kayıtları bugünkü biçime getirir: sonradan eklenen alanlar varsayılan değerini alır.
+ * Kayıt sürümü değişmez; alanı zaten taşıyan kayıt aynen kalır (gidiş dönüş birebirdir).
+ */
+export function kaydiGuncelle(durum) {
+  if (!durum || typeof durum !== "object" || !durum.sehzadeler || typeof durum.sehzadeler !== "object") return durum;
+  for (const s of Object.values(durum.sehzadeler)) {
+    if (!s || typeof s !== "object") continue;
+    // Ücretli asker alanı (Faz 5): eski kayıtta kimsenin ücretlisi yoktur. Alan `asker`in hemen ardına konur ki
+    // eski kayıttan sürdürülen oyun ile baştan oynanan oyun bayt bayt aynı kalsın.
+    if (s.ucretli === undefined) {
+      const kopya = { ...s };
+      for (const k of Object.keys(s)) delete s[k];
+      for (const [k, v] of Object.entries(kopya)) {
+        s[k] = v;
+        if (k === "asker") {
+          s.ucretli = 0;
+          s.ucretliBitis = null;
+        }
+      }
+      if (s.ucretli === undefined) s.ucretli = 0;
+      if (s.ucretliBitis === undefined) s.ucretliBitis = null;
+    }
+  }
+  return durum;
 }
 
 /** Durumun biçimce geçerli olup olmadığını denetler; sorun listesini döndürür (boşsa geçerli). */
@@ -47,6 +75,8 @@ export function durumSorunlari(durum, veri) {
     if (typeof x.emanet !== "boolean") s.push(`${p}: emanet alanı geçersiz.`);
     if (!["hukumdar", "surgun", "tutsak", "olu"].includes(x.durum)) s.push(`${p}: durum geçersiz.`);
     if (!Number.isFinite(x.akce) || !Number.isFinite(x.asker) || x.asker < 0) s.push(`${p}: hazine ya da asker geçersiz.`);
+    if (!Number.isInteger(x.ucretli) || x.ucretli < 0 || x.ucretli > UCRETLI.enCok) s.push(`${p}: ücretli asker sayısı geçersiz.`);
+    if (x.ucretliBitis !== null && !Number.isInteger(x.ucretliBitis)) s.push(`${p}: ücretli asker sözleşmesi geçersiz.`);
     for (const m of MESRUIYET) if (!Number.isFinite(x.mesruiyet?.[m]) || x.mesruiyet[m] < 0 || x.mesruiyet[m] > 100) s.push(`${p}: ${m} meşruiyeti geçersiz.`);
     if (x.konum !== null && !veri.bolge[x.konum]) s.push(`${p}: konum bilinmiyor.`);
     if (x.saray !== null && !veri.saray[x.saray]) s.push(`${p}: saray bilinmiyor.`);
@@ -102,6 +132,7 @@ export function kayittanYukle(metin, veri) {
   } catch {
     throw new Error("Kayıt okunamadı: içerik bozuk.");
   }
+  kaydiGuncelle(durum);
   const sorun = durumSorunlari(durum, veri);
   if (sorun.length) throw new Error("Kayıt geçersiz: " + sorun.slice(0, 3).join(" "));
   return durum;

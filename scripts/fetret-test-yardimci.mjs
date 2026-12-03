@@ -35,6 +35,13 @@ export function degismezler(durum, { turSiniri = false } = {}) {
       continue;
     }
     if (x.durum === "olu") hata(`${p}: yaşıyor ama durumu ölü`);
+    // Ücretli asker: yalnız toprak tutan hükümdarın olur, üst sınırı aşmaz, sözleşmesiz ücretli olmaz.
+    if (!Number.isInteger(x.ucretli) || x.ucretli < 0 || x.ucretli > M.UCRETLI.enCok) hata(`${p}: ücretli asker sınır dışı (${x.ucretli})`);
+    if (x.ucretli > 0 && x.durum !== "hukumdar") hata(`${p}: ${x.durum} ama ücretli askeri var`);
+    if (x.ucretli > 0 && !Number.isInteger(x.ucretliBitis)) hata(`${p}: ücretli askerin sözleşme bitişi yok`);
+    if (turSiniri && x.ucretli > x.asker) hata(`${p}: ücretli asker ordudan büyük (${x.ucretli} > ${x.asker})`);
+    if (turSiniri && x.ucretli > 0 && x.ucretliBitis <= durum.tur) hata(`${p}: süresi dolmuş ücretli asker hâlâ orduda`);
+    if (turSiniri && x.ucretli === 0 && x.ucretliBitis !== null) hata(`${p}: ücretlisi yok ama sözleşme kaydı duruyor`);
     if (x.durum === "hukumdar") {
       if (x.saray !== null || x.tutan !== null) hata(`${p}: hükümdarın sarayı ya da tutanı var`);
       if (!x.konum) hata(`${p}: hükümdarın ordusu hiçbir yerde değil`);

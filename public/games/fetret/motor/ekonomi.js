@@ -18,6 +18,36 @@ export const EKONOMI = {
 };
 
 /**
+ * ÜCRETLİ ASKER (oyun soyutlaması; tarih iddiası değildir): akçeyle tutulan, ordu tavanının üstünde duran bölükler.
+ * Biriken hazinenin harcanacağı yerdir, bedava güç değildir: her tutuşta bedel artar, zenginden daha çok istenir,
+ * ulufesi olağan askerin `bakim / EKONOMI.bakim` katıdır, ulufe ödenemediği mevsim hepsi dağılır ve bir yıllığına
+ * tutulurlar: ilk bölüğün tutulduğu mevsimden `sure` mevsim sonra sözleşme biter, hepsi dağılır.
+ */
+export const UCRETLI = {
+  boluk: 4, // bir divan eylemiyle tutulan bölük
+  birim: 3, // bölük başına taban bedel (asker yazmanın iki katı)
+  artis: 0.5, // elde tutulan her `boluk` bölük, yeni tutuşun taban bedelini bu oranda artırır
+  gelirPayi: 0.3, // bedele mevsimlik gelirin bu oranı eklenir (zenginden daha çok istenir)
+  enCok: 16, // aynı anda eldeki en çok ücretli bölük
+  bakim: 0.36, // bölük başına mevsimlik ulufe
+  sure: 4, // sözleşme süresi (mevsim): ilk tutuştan bu kadar mevsim sonra hepsi dağılır
+  gazi: -1, // her tutuşta gazi meşruiyeti (akçeyle tutulan asker gazanın askerine denk sayılmaz)
+};
+
+/** Şehzadenin elindeki ücretli bölük sayısı (ordunun içindedir; ordu bu sayının altına inerse kalanın hepsi ücretlidir). */
+export function ucretliSayisi(s) {
+  if (!s.hayatta || s.durum !== "hukumdar") return 0;
+  return Math.max(0, Math.min(s.ucretli ?? 0, Math.floor(s.asker)));
+}
+
+/** Yeni bir ücretli bölük grubunun bedeli: eldeki her grup bedeli artırır, gelir payı eklenir. */
+export function ucretliBedeli(durum, veri, p) {
+  const s = durum.sehzadeler[p];
+  const grup = ucretliSayisi(s) / UCRETLI.boluk;
+  return Math.round(UCRETLI.boluk * UCRETLI.birim * (1 + UCRETLI.artis * grup) + UCRETLI.gelirPayi * gelirDokumu(durum, veri, p).toplam);
+}
+
+/**
  * Denge desteği: dış güçler tek ve güçlü bir sultan istemez. Güç payı düşen şehzadeye, ahitli olduğu,
  * safında duran ya da onu misafir eden "zayıfı tutan" güçler (agirlik.guc < 0) akçe ve asker yollar.
  * Döndürdüğü sayı destek veren güç sayısıdır.
@@ -84,8 +114,13 @@ export function giderDokumu(durum, veri, p) {
   const s = durum.sehzadeler[p];
   const kalemler = [];
   if (!s.hayatta || s.durum === "tutsak") return { toplam: 0, kalemler };
-  let gider = s.asker * (s.durum === "surgun" ? EKONOMI.surgunBakim : EKONOMI.bakim);
+  const ucretli = ucretliSayisi(s);
+  let gider = (s.asker - ucretli) * (s.durum === "surgun" ? EKONOMI.surgunBakim : EKONOMI.bakim);
   kalemler.push({ ad: "Ordunun ulufesi ve iaşesi", deger: yuvarla(gider) });
+  if (ucretli) {
+    gider += ucretli * UCRETLI.bakim;
+    kalemler.push({ ad: "Ücretli askerin ulufesi", deger: yuvarla(ucretli * UCRETLI.bakim) });
+  }
   const carp = (ad, c) => {
     if (Math.abs(c - 1) < 0.005) return;
     gider *= c;
@@ -100,16 +135,36 @@ export function giderDokumu(durum, veri, p) {
 export function ekonomiIsle(durum, veri) {
   for (const p of Object.keys(durum.sehzadeler)) {
     const s = durum.sehzadeler[p];
+    // Ücretli bölük sayısı ordudan büyük olamaz; toprağını yitiren (sürgün, tutsak, ölü) şehzadenin ücretlisi kalmaz.
+    s.ucretli = ucretliSayisi(s);
+    if (s.ucretli === 0) s.ucretliBitis = null;
     if (!s.hayatta || s.durum === "tutsak") continue;
     const gelir = gelirDokumu(durum, veri, p).toplam;
     const gider = giderDokumu(durum, veri, p).toplam;
     s.akce = yuvarla(s.akce + gelir - gider);
     if (s.akce < 0) {
-      const kacan = Math.max(1, Math.round(s.asker * EKONOMI.firar));
+      // Ulufe çıkmadı: parayla gelen parasız kalınca ilk giden olur. Ücretli yoksa ordunun bir kısmı dağılır.
+      const ucretli = s.ucretli;
+      const kacan = ucretli > 0 ? ucretli : Math.max(1, Math.round(s.asker * EKONOMI.firar));
       s.asker = Math.max(0, s.asker - kacan);
+      s.ucretli = 0;
+      s.ucretliBitis = null;
       s.akce = 0;
       mesruiyetEkle(durum, p, "gazi", -2, "Ulufe ödenemedi");
-      gunlugeYaz(durum, { tip: "ulufe", kim: p, veri: { kacan }, metin: `${veri.sehzade[p].ad} ulufeyi ödeyemedi; ${kacan} bölük dağıldı.` });
+      gunlugeYaz(durum, {
+        tip: "ulufe",
+        kim: p,
+        veri: ucretli > 0 ? { kacan, ucretli: true } : { kacan },
+        metin: ucretli > 0 ? `${veri.sehzade[p].ad} ulufeyi ödeyemedi; ${kacan} ücretli bölük sancağı bırakıp dağıldı.` : `${veri.sehzade[p].ad} ulufeyi ödeyemedi; ${kacan} bölük dağıldı.`,
+      });
     }
+    // Sözleşme: ücretliler bir yıllığına tutulur; süre dolunca hepsi dağılır (yeniden tutmak yeni bedel ister).
+    if (s.ucretli > 0 && Number.isInteger(s.ucretliBitis) && durum.tur + 1 >= s.ucretliBitis) {
+      const giden = s.ucretli;
+      s.asker = Math.max(0, s.asker - giden);
+      s.ucretli = 0;
+      gunlugeYaz(durum, { tip: "ucretli_bitti", kim: p, veri: { giden }, metin: `${veri.sehzade[p].ad} ordusundaki ${giden} ücretli bölüğün sözleşmesi doldu; dağıldılar.` });
+    }
+    if (s.ucretli === 0) s.ucretliBitis = null;
   }
 }

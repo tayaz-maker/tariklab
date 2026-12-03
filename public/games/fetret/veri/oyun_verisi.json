@@ -1778,7 +1778,7 @@
       "evlilik": true,
       "taban": {
         "suleyman": 50,
-        "isa": 46,
+        "isa": 54,
         "mehmed": 46,
         "musa": 36
       },
@@ -1842,7 +1842,7 @@
         "suleyman": 30,
         "isa": 26,
         "mehmed": 36,
-        "musa": 55
+        "musa": 62
       },
       "agirlik": {
         "hanedan": 0.0,
@@ -1994,7 +1994,7 @@
       "evlilik": true,
       "taban": {
         "suleyman": 30,
-        "isa": 50,
+        "isa": 60,
         "mehmed": 42,
         "musa": 50
       },
@@ -2026,7 +2026,7 @@
       ],
       "taban": {
         "suleyman": 46,
-        "isa": 50,
+        "isa": 60,
         "mehmed": 32,
         "musa": 40
       },
@@ -2055,7 +2055,7 @@
       "guc": 5,
       "taban": {
         "suleyman": 38,
-        "isa": 48,
+        "isa": 60,
         "mehmed": 34,
         "musa": 40
       },
