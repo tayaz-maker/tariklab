@@ -21,3 +21,10 @@ export const isWinter = (m: number): boolean => {
   const { mo, d } = dateOf(m);
   return seasonOf(mo, d)[3] > 0.5;
 };
+
+// Photograph mode can show another time of year than the game's own date; both views read it from here.
+let shown: [number, number] | null = null;
+/** Show the district in another month (0 = the game's own date). */
+export const showSeason = (mo: number, d: number): void => void (shown = mo ? [mo, d] : null);
+/** The time of year the views paint for the game's date `mo`/`d`, or the one photograph mode asked for. */
+export const seasonShown = (mo: number, d: number): [number, number, number, number] => (shown ? seasonOf(shown[0], shown[1]) : seasonOf(mo, d));
