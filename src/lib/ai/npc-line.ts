@@ -364,6 +364,23 @@ export function buildPrompt(facts: NpcFacts): { system: string; user: string } {
   return apartmanPrompt(facts);
 }
 
+// The model sometimes repeats its brief ("Write in Turkish, one or two sentences,
+// max 35 words, no quotes or labels.") before the line. These phrases only occur in
+// our own prompts, never in a character's speech.
+const ECHOED_INSTRUCTION =
+  /\b(?:write in (?:turkish|english|polish)\b|write the line\b|(?:max(?:imum)?|at most) \d+ words\b|one or two sentences\b|no quotes\b|no (?:labels|narration|stage directions)\b)/gi;
+
+/** Keeps what follows an echoed brief; "" when nothing usable follows it. */
+function dropEchoedInstructions(line: string): string {
+  let last = -1;
+  for (const match of line.matchAll(ECHOED_INSTRUCTION)) last = match.index + match[0].length;
+  if (last < 0) return line;
+  const rest = line.slice(last);
+  const end = rest.search(/[.!?:](?:\s|$)/);
+  const spoken = (end < 0 ? "" : rest.slice(end + 1)).replace(/^["'“”«»„\s]+|["'“”«»„\s]+$/g, "");
+  return spoken.length >= 12 ? spoken : "";
+}
+
 /** Turns raw model text into one safe display line, or "" if unusable. */
 export function sanitizeLine(raw: unknown, name = ""): string {
   if (typeof raw !== "string") return "";
@@ -374,6 +391,7 @@ export function sanitizeLine(raw: unknown, name = ""): string {
     line = line.replace(label, "");
   }
   line = line.replace(/^["'“”«»„]+|["'“”«»„]+$/g, "").trim();
+  line = dropEchoedInstructions(line);
   if (line.length > MAX_LINE_CHARS) {
     const cut = line.slice(0, MAX_LINE_CHARS);
     const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));

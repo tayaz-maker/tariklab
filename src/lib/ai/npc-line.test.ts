@@ -275,3 +275,17 @@ test("Çete rival facts are validated and become a rival prompt", () => {
   assert.match(buildPrompt(parseFacts({ ...cete, clinic: true })!).system, /clinic bed/);
   assert.match(buildPrompt(parseFacts({ ...cete, level: 2 })!).user, /player outranks him/);
 });
+
+test("an echoed brief is cut away and only the spoken line is shown", () => {
+  const leaked =
+    "Hasan sulking, morale 35, complaints: daily pay late, not told about jobs. Write in Turkish, one or two sentences, max 35 words, no quotes or labels. Abi, yevmiyem yine geç geldi, üstelik bir iş olacağını bile bana haber vermeden öğrendim.";
+  assert.equal(
+    sanitizeLine(leaked, "Kısa Hasan"),
+    "Abi, yevmiyem yine geç geldi, üstelik bir iş olacağını bile bana haber vermeden öğrendim.",
+  );
+  assert.equal(sanitizeLine("Write in Turkish, at most 35 words: \"Kira yine gecikti.\""), "Kira yine gecikti.");
+  assert.equal(sanitizeLine("I should write in Turkish, max 35 words, no quotes."), "", "nothing spoken follows: fall back to the written line");
+  assert.equal(sanitizeLine("Sana bir şey yazdım, okudun mu? Yarın konuşuruz."), "Sana bir şey yazdım, okudun mu? Yarın konuşuruz.");
+  assert.equal(sanitizeLine("I will write in the morning, when the lift is fixed."), "I will write in the morning, when the lift is fixed.");
+  assert.equal(sanitizeLine("You never write back. I waited a week for the plumber."), "You never write back. I waited a week for the plumber.");
+});
