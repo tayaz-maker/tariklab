@@ -27,6 +27,8 @@ export type Frame = {
   floats: { text: string; x: number; y: number; born: number; col: string }[];
   /** Neighbours the player is looking for right now (a parcel to hand over, rent to pay). */
   marks?: Record<string, string>;
+  /** No speech bubbles or street cries (the title menu covers a phone's screen). */
+  quiet?: boolean;
 };
 
 type Node = {
@@ -1050,6 +1052,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     // ---- speech and labels (drawn last so the night never dims them) ---------------------
     world();
     const bubble = (x: number, y: number, text: string, a: number) => {
+      if (f.quiet) return; // the title screen over a narrow window: no speech under the menu
       const X = px(x, y),
         Y = py(x, y, 56);
       if (!onScreen(X - 70, Y - 30, X + 70, Y + 10)) return;
