@@ -13,19 +13,8 @@
         --subtle: #9a9086;
         --border: #2c2621;
       }
-      html,
-      body {
-        margin: 0;
-        background: #080706;
-        color: var(--fg);
-        font-family: Barlow, "Segoe UI", system-ui, sans-serif;
-        line-height: 1.55;
-      }
-      body::before {
-        content: "";
-        position: fixed;
-        inset: 0;
-        z-index: -1;
+      html {
+        min-height: 100%;
         background-color: #080706;
         background-repeat: no-repeat;
         background-position: center;
@@ -34,8 +23,15 @@
           linear-gradient(180deg, rgba(8, 7, 6, 0.82) 0%, rgba(8, 7, 6, 0.55) 30%, rgba(8, 7, 6, 0.78) 100%),
           url("/brand/menu-desktop.webp");
       }
+      body {
+        margin: 0;
+        background: transparent;
+        color: var(--fg);
+        font-family: Barlow, "Segoe UI", system-ui, sans-serif;
+        line-height: 1.55;
+      }
       @media (max-width: 767px) {
-        body::before {
+        html {
           background-image:
             linear-gradient(180deg, rgba(8, 7, 6, 0.72) 0%, rgba(8, 7, 6, 0.5) 28%, rgba(8, 7, 6, 0.82) 100%),
             url("/brand/menu-mobile.webp");
