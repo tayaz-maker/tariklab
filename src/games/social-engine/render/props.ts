@@ -25,7 +25,7 @@ export function drawTree(c: Ctx, x: number, y: number, v: number, t: number): vo
     judas = hash(x * 31 + y, 21) < 0.23,
     // each tree turns and drops its leaves in its own time
     turn = Math.max(0, Math.min(1, autumn * (0.75 + hash(v, 61) * 0.5))),
-    leafy = Math.max(0, Math.min(1, 1 - bare * (0.85 + hash(v, 62) * 0.3)));
+    leafy = Math.max(0, Math.min(1, 1 - bare * (1 + hash(v, 62) * 0.4))); // some trees bare sooner, every tree bare by midwinter
   const X = px(x + 0.5, y + 0.5),
     Y = py(x + 0.5, y + 0.5),
     k = 0.95 + hash(v, 9) * 0.3;
