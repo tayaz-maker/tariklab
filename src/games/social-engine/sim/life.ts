@@ -349,12 +349,16 @@ function endMarriage(w: World, m: number): void {
 }
 
 // ---- business ---------------------------------------------------------------------------------
+// The day's takings once the staff are paid; the owner need not stand behind the counter. Measured (Dec 2026) so that
+// a shop run by a known, liked owner returns about a third of its price a year and a poor one a tenth: a deposit pays
+// ~9%, an honest working month ~₺3.200. They used to return 50–100% a year, and the import office, on ₺12.500, up to
+// ₺20.000 a month (tests/business.test.ts).
 export const TRADES: Record<string, { label: string; cost: number; monthly: number; profit: [number, number]; text: string }> = {
-  tezgah: { label: "Seyyar tezgâh", cost: 1800, monthly: 0, profit: [35, 90], text: "İzinsizdir; zabıta denk gelirse mala el koyar, ceza keser." },
-  bufe: { label: "Büfe (devren)", cost: 55000, monthly: 3200, profit: [140, 330], text: "Kira, Bağ-Kur ve muhasebeci ayda ₺3.200 tutar." },
-  bakkal: { label: "Bakkal dükkânı", cost: 120000, monthly: 5200, profit: [260, 560], text: "Veresiye defteri, sabah yedide kepenk." },
-  kafe: { label: "Kafe", cost: 260000, monthly: 11500, profit: [520, 1250], text: "Üç çalışan, yüksek kira; iyi günde çok, kötü günde hiç." },
-  sirket: { label: "Limited şirket · ithalat ofisi", cost: 12500, monthly: 4200, profit: [-350, 2100], text: "Asgari sermaye ₺10.000, kuruluş masrafı ₺2.500. Kâr kura ve tanıdığına bakar." },
+  tezgah: { label: "Seyyar tezgâh", cost: 1800, monthly: 0, profit: [6, 18], text: "İzinsizdir; zabıta denk gelirse mala el koyar, ceza keser." },
+  bufe: { label: "Büfe (devren)", cost: 55000, monthly: 3200, profit: [110, 260], text: "Kira, Bağ-Kur ve muhasebeci ayda ₺3.200 tutar." },
+  bakkal: { label: "Bakkal dükkânı", cost: 120000, monthly: 5200, profit: [220, 400], text: "Veresiye defteri, sabah yedide kepenk." },
+  kafe: { label: "Kafe", cost: 260000, monthly: 11500, profit: [380, 1000], text: "Üç çalışan, yüksek kira; iyi günde çok, kötü günde hiç." },
+  sirket: { label: "Limited şirket · ithalat ofisi", cost: 12500, monthly: 4200, profit: [-350, 450], text: "Asgari sermaye ₺10.000, kuruluş masrafı ₺2.500. Kâr kura ve tanıdığına bakar." },
 };
 
 function tradeAct(w: World, id: string, amount: number): string {

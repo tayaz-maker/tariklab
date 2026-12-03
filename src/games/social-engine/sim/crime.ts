@@ -99,7 +99,8 @@ export function crimeAct(w: World, svc: string, id: string): string {
     if (!n) return "Yakınında kimse yok.";
     const chance = clamp(0.42 + l.racon / 200 + (seen >= 3 ? 0.12 : 0) + (night ? 0.08 : 0) - (w.convo ? 0.3 : 0) - (p.body.alkol >= 50 ? 0.2 : 0), 0.1, 0.85);
     if (rnd(w) < chance) {
-      const got = Math.min(purse(w, n), 400);
+      const got = r2(Math.min(purse(w, n), 400, Math.max(0, n.money)));
+      n.money = r2(n.money - got); // it comes out of their pocket, not out of thin air
       p.money = r2(p.money + got);
       l.racon = clamp(l.racon + 0.6, 0, 100);
       // nobody felt it, but somebody may have seen it
@@ -147,7 +148,8 @@ export function crimeAct(w: World, svc: string, id: string): string {
   if (id === "gasp") {
     if (!n) return "Yakınında kimse yok.";
     if (!armed(p)) return "Elinde gösterecek bir şey olmadan kimse parasını vermez.";
-    const got = purse(w, n) * (armed(p) >= 3 ? 3 : 2);
+    const got = r2(Math.min(purse(w, n) * (armed(p) >= 3 ? 3 : 2), Math.max(0, n.money)));
+    n.money = r2(n.money - got);
     hurt(n, 80);
     bump(p, "itibar", -9);
     bump(p, "maneviyat", -3);
