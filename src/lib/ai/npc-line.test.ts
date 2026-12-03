@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  ANTHROPIC_THINKING_HEADROOM,
   RateLimiter,
+  anthropicBody,
   buildPrompt,
   dailyLimitFrom,
   generateLine,
@@ -98,6 +100,26 @@ test("generateLine returns the AI line from Claude", async () => {
   assert.deepEqual(result, { ok: true, line: "Asansörü ne zaman yaptıracaksın?", source: "ai" });
   assert.equal(seen!.url, "https://api.anthropic.com/v1/messages");
   assert.equal(seen!.body.model, "claude-haiku-5-5");
+  // Room to think on top of the line itself, and low effort so the thinking stays short.
+  assert.equal(seen!.body.max_tokens, 150 + ANTHROPIC_THINKING_HEADROOM);
+  assert.deepEqual(seen!.body.output_config, { effort: "low" });
+});
+
+test("a response that is all thinking and no text falls back instead of showing an empty line", async () => {
+  const result = await generateLine(facts, {
+    env: { ANTHROPIC_API_KEY: "k" },
+    limiter: new RateLimiter(),
+    clientId: "t",
+    fetchImpl: async () => okResponse({ stop_reason: "max_tokens", content: [{ type: "thinking", thinking: "", signature: "s" }] }),
+  });
+  assert.deepEqual(result, { ok: false, reason: "provider_error" });
+});
+
+test("anthropicBody sends effort only with the default model", () => {
+  const custom = anthropicBody({ kind: "anthropic", key: "k", model: "some-other-model" }, "s", "u", 150);
+  assert.equal(custom.output_config, undefined);
+  assert.equal(custom.max_tokens, 150 + ANTHROPIC_THINKING_HEADROOM);
+  assert.deepEqual(custom.messages, [{ role: "user", content: "u" }]);
 });
 
 test("generateLine returns the AI line from Grok", async () => {

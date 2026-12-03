@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { M, veri } from "./fetret-veri.mjs";
 import { hazirOyun, mevsimGecir } from "./fetret-test-yardimci.mjs";
 import { FETRET_GOVDE_SINIRI, anlatiAcik, anlatiUret, ciktiyiSadelestir, istegiAyikla } from "../src/lib/ai/fetret-anlati.ts";
-import { RateLimiter } from "../src/lib/ai/npc-line.ts";
+import { ANTHROPIC_THINKING_HEADROOM as DUSUNME_PAYI, RateLimiter } from "../src/lib/ai/npc-line.ts";
 
 const rota = readFileSync(new URL("../src/routes/api.ai.fetret.ts", import.meta.url), "utf8");
 const agac = readFileSync(new URL("../src/routeTree.gen.ts", import.meta.url), "utf8");
@@ -67,8 +67,10 @@ test("istem sunucuda kurulur: sabit sistem istemi, olgular ve oyuncu yazısı ay
   assert.equal(c.url, "https://api.anthropic.com/v1/messages");
   assert.equal(c.basliklar["x-api-key"], "sinama-anahtari");
   assert.equal(c.govde.model, "claude-haiku-5-5", "küçük ve hızlı model");
-  assert.equal(c.govde.max_tokens, M.ANLATI.belirtec.soz);
-  assert.ok(c.govde.max_tokens <= 420);
+  // Yanıt payı + modelin düşünme payı: pay olmazsa Haiku 5.5 bütün sınırı düşünmeye harcar, yazı boş döner.
+  assert.equal(c.govde.max_tokens, M.ANLATI.belirtec.soz + DUSUNME_PAYI);
+  assert.ok(c.govde.max_tokens <= 420 + DUSUNME_PAYI);
+  assert.deepEqual(c.govde.output_config, { effort: "low" });
   assert.equal(c.govde.system, M.istemKur({ tur: "soz", olgular: {}, oyuncuMetni: "" }).sistem, "sistem istemi isteğe göre değişmez");
   assert.ok(!c.govde.system.includes("9999") && !c.govde.system.includes("unut"));
   assert.equal(c.govde.messages.length, 1);
@@ -154,7 +156,7 @@ test("uçtan uca: beş istek türü de sunucudan geçer ve motorun denetiminden 
     assert.equal(r.ok, true, istek.tur);
     const denetim = M.anlatiDogrula(istek, r.cikti, veri);
     assert.equal(denetim.tamam, true, `${istek.tur}: ${denetim.hatalar.join("; ")}`);
-    assert.equal(s.cagrilar[0].govde.max_tokens, M.ANLATI.belirtec[istek.tur]);
+    assert.equal(s.cagrilar[0].govde.max_tokens, M.ANLATI.belirtec[istek.tur] + DUSUNME_PAYI);
   }
 });
 

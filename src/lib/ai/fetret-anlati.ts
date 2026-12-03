@@ -16,7 +16,7 @@
  * Providers and limits are shared with `npc-line.ts` (ANTHROPIC_API_KEY first,
  * then XAI_API_KEY; AI_MODEL, AI_DISABLED, AI_DAILY_LIMIT).
  */
-import { pickProvider, type AiEnv, type Provider, type RateLimiter } from "./npc-line.ts";
+import { anthropicBody, pickProvider, type AiEnv, type Provider, type RateLimiter } from "./npc-line.ts";
 // The shared core is plain JS used by the browser engine too (single source for schemas and prompts).
 import { ANLATI, SEMALAR, istemKur, istekSorunlari, jsonAyikla, semaSorunlari } from "../../../public/games/fetret/motor/anlati-istem.js";
 
@@ -78,12 +78,7 @@ async function modeliCagir(saglayici: Provider, istem: Istem, fetchImpl: FetchLi
         method: "POST",
         signal: denetleyici.signal,
         headers: { "content-type": "application/json", "x-api-key": saglayici.key, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({
-          model: saglayici.model,
-          max_tokens: istem.belirtec,
-          system: istem.sistem,
-          messages: [{ role: "user", content: istem.kullanici }],
-        }),
+        body: JSON.stringify(anthropicBody(saglayici, istem.sistem, istem.kullanici, istem.belirtec)),
       });
       if (!yanit.ok) throw new Error(`anthropic ${yanit.status}`);
       const veri = (await yanit.json()) as { content?: Array<{ type?: string; text?: string }> };

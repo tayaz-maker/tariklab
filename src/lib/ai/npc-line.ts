@@ -382,11 +382,33 @@ export function sanitizeLine(raw: unknown, name = ""): string {
   return line.length >= 2 ? line : "";
 }
 
+const DEFAULT_ANTHROPIC_MODEL = "claude-haiku-5-5";
+
+/**
+ * Room for the model's own thinking, on top of the tokens the answer needs.
+ * Claude Haiku 5.5 thinks before it answers unless told otherwise, and that
+ * thinking counts toward `max_tokens`: with a cap sized for one short line the
+ * thinking used the whole cap and the response came back with no text at all.
+ */
+export const ANTHROPIC_THINKING_HEADROOM = 1024;
+
+/** Request body for the Anthropic Messages API: a short answer, with room to think first. */
+export function anthropicBody(provider: Provider, system: string, user: string, answerTokens: number): Record<string, unknown> {
+  return {
+    model: provider.model,
+    max_tokens: answerTokens + ANTHROPIC_THINKING_HEADROOM,
+    // Low effort keeps the thinking short. Sent only with the default model: an AI_MODEL override may not accept it.
+    ...(provider.model === DEFAULT_ANTHROPIC_MODEL ? { output_config: { effort: "low" } } : {}),
+    system,
+    messages: [{ role: "user", content: user }],
+  };
+}
+
 export function pickProvider(env: AiEnv): Provider | null {
   if (env.AI_DISABLED === "1" || env.AI_DISABLED === "true") return null;
   const model = cleanText(env.AI_MODEL, 80);
   const anthropic = env.ANTHROPIC_API_KEY?.trim();
-  if (anthropic) return { kind: "anthropic", key: anthropic, model: model || "claude-haiku-5-5" };
+  if (anthropic) return { kind: "anthropic", key: anthropic, model: model || DEFAULT_ANTHROPIC_MODEL };
   const xai = env.XAI_API_KEY?.trim();
   if (xai) return { kind: "xai", key: xai, model: model || "grok-4.5" };
   return null;
@@ -444,12 +466,7 @@ async function callProvider(provider: Provider, prompt: { system: string; user: 
           "x-api-key": provider.key,
           "anthropic-version": "2023-06-01",
         },
-        body: JSON.stringify({
-          model: provider.model,
-          max_tokens: 150,
-          system: prompt.system,
-          messages: [{ role: "user", content: prompt.user }],
-        }),
+        body: JSON.stringify(anthropicBody(provider, prompt.system, prompt.user, 150)),
       });
       if (!res.ok) throw new Error(`anthropic ${res.status}`);
       const data = (await res.json()) as { content?: Array<{ type?: string; text?: string }> };
