@@ -1,5 +1,25 @@
 # Boardworld 7.0 Gold — acceptance contract and evidence history
 
+## Status review — 3 December 2026 (Gold not declared)
+
+This section records what was re-measured on 3 December 2026 and what is still missing. It does not declare Gold and does not pin `GOLD_BASE_SHA`. Everything below it is older history and is unchanged.
+
+What happened after the records below were written: PR #254 was merged on 13 November 2026 as `d6a6c8128f047bb2c3a85533573a32ef6d741ddc`. Later work (including #259, the integrated 8–15 branch, on 14 November) was merged on top of it, so today's production build is no longer the 7.0 Gold candidate.
+
+| Gate | Result on 3 December 2026 | Evidence |
+| --- | --- | --- |
+| Exact-main CI on the Gold merge | PASS | `d6a6c812`: `ci`, `Boardworld quality`, `tc-job-start-outcome`, `esik-save-recovery` and `Workers Builds: tariklab` all succeeded (runs 43488362039, 43488362043, 43488362062, 43488362029) |
+| Fixed gzip budgets on the Gold merge | PASS | Re-packed `d6a6c812` with its own `scripts/boardworld-build-assets.mjs`: all languages 301,668 ≤ 301,836; initial TR 195,503 ≤ 205,874 |
+| Fixed gzip budgets on current main | FAIL | `node --test scripts/boardworld-build-assets.test.mjs` on `6d2ada71`: Gold 384,314; initial TR 255,354. Cause: content merged after Gold |
+| Concurrent / stale writers (former blocker BW7-CONCURRENT-WRITER-003) | PASS on current main | Gold acceptance 19/19; concurrent-writer suite 50 repeats; stale-cache 20 repeats; transaction suite 31; stale-browser suite. The CI job "Gold native cross-tab transaction and import races" is green on main |
+| Boardworld unit tests on current main | PASS | `node scripts/ci-parallel.mjs run boardworld <0..3> 4`: 795 tests, 795 pass |
+| Dependency audit | PASS high/critical gate | 0 critical, 0 high, 1 moderate |
+| Fixed p95 ≤ 23.4 / 23.4 / 24.0 ms on the Gold merge | NOT ESTABLISHED | `boardworld-living-browser.mjs` against the re-packed `d6a6c812`. Three runs on a busy machine: medians 22.4 / 23.2 / 37.8. Five later runs: 33.0 / 32.3 / 32.9, but the machine was on battery in Low Power Mode (median handler time rose from 20 to 29 ms), so these are not a matched measurement. Needs mains power, Low Power Mode off, an idle machine |
+| Production verification of the Gold merge | MISSING, cannot be recovered | No `cloudflare-production` acceptance run exists between 21 October and 20 November 2026. Production has since moved on, so both-origin asset hashes and live save/upgrade checks for `d6a6c812` can no longer be taken |
+| Owner physical acceptance | NOT RUN | The five checks in `BOARDWORLD_7_MANUAL_PLAYTEST.md` |
+
+Decision left to the owner: either accept `d6a6c812` as the Gold base knowing that its production verification was never recorded (after a matched p95 run and the five owner checks), or set new budgets for the current product. Until then `GOLD_BASE_SHA` stays unset. `BOARDWORLD_7_EVIDENCE.json`, `BOARDWORLD_7_FINALIZATION.json` and `BOARDWORLD_7_KNOWN_ISSUES.json` are historical snapshots from 3 November and were not edited.
+
 The final release decision, exact-head/main CI and deployed commit/version are recorded in [Gold PR #254](https://github.com/tayaz-maker/tariklab/pull/254) and its linked delivery evidence. This source document is prepared before the final candidate freeze: implementation checks and historical results below do not certify a later commit or a production deployment. Physical playtesting remains assigned to the owner.
 
 The save protocol keeps authoritative slots and generation in one IndexedDB transaction, with a fresh generation/byte comparison under Web Locks and success only after commit. Every observed valid divergent slot is preserved for explicit recovery; an old tab cannot replace an existing Gold winner. Empty origins remain unclaimed until a validated life is loaded or saved. The prior Gold protocol's empty bookkeeping record can bootstrap a late legacy save; damaged claimed heads retain authoritative precedence. Immutable originals and the original TC SIM slot remain protected.
