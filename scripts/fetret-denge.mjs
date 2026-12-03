@@ -2,6 +2,8 @@
 // Kullanım: node scripts/fetret-denge.mjs [--oyun 1000] [--zorluk sehzade] [--sehzade musa] [--tohum denge] [--cikti rapor.json]
 // Her (şehzade, kip) çifti için --oyun/2 oyun oynanır. Aynı tohum aynı sonucu verir.
 import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { M, veri } from "./fetret-veri.mjs";
 
 const arg = (ad, varsayilan) => {
@@ -60,7 +62,8 @@ export function ozetle(r) {
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Yol karşılaştırması URL ile değil dosya yoluyla yapılır: klasör adında boşluk varken URL kodlanır ve eşleşmezdi.
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const bas = Date.now();
   const satirlar = [];
   for (const sehzade of sehzadeler) for (const mod of M.MODLAR) satirlar.push(ozetle(olc({ sehzade, mod, adet: Math.ceil(oyunSayisi / 2), zorluk, tohum })));

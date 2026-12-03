@@ -456,8 +456,52 @@ async function oyunuOyna(oyun) {
   console.log(`${ad}: ${satir.sonuc} · mevsim ${satir.mevsim} · ${satir.eylem} eylem · bir ekranda en çok ${satir.dugme} ayrı eylem düğmesi`);
 }
 
+/**
+ * Küçük ve yan tutulan telefon ekranları: eylem paneli kullanılacak kadar yer bulmalı.
+ * (Bağımsız denetim: 844x390'da panele 35px kalıyordu; yalnız 390x844 sınanıyordu.)
+ */
+async function kucukEkranlar() {
+  for (const [en, boy] of [[844, 390], [667, 375], [360, 640], [320, 568]]) {
+    const baglam = await tarayici.newContext({ viewport: { width: en, height: boy }, hasTouch: true, isMobile: true, locale: "tr-TR" });
+    await sahteAnlatiKur(baglam, { kip: "kapali" });
+    const s = await baglam.newPage();
+    const hatalar = [];
+    s.on("pageerror", (e) => hatalar.push(`sayfa hatası: ${e.message}`));
+    await s.goto(adres, { waitUntil: "networkidle" });
+    await s.locator('[data-is="yeni"]').click();
+    await s.locator('[data-sehzade="mehmed"]').click();
+    await s.locator('[data-is="basla"]').click();
+    await s.waitForSelector('body[data-ekran="oyun"]');
+    for (let i = 0; i < 6 && (await s.locator(".perde").count()); i++) {
+      await s.locator('.perde [data-secenek], .perde [data-onay], .perde [aria-label="Kapat"]').first().click();
+      await s.waitForTimeout(150);
+    }
+    const olcu = await s.evaluate(() => {
+      const kutu = (q) => document.querySelector(q).getBoundingClientRect();
+      const bitir = kutu('[data-is="bitir"]');
+      return {
+        panel: Math.round(kutu(".panel-govde").height),
+        harita: Math.round(kutu(".harita-bolmesi").height),
+        tasma: document.documentElement.scrollWidth - window.innerWidth,
+        bitirGorunur: bitir.top >= 0 && bitir.bottom <= window.innerHeight && bitir.left >= 0 && bitir.right <= window.innerWidth,
+        kirpilanAd: [...document.querySelectorAll(".mesruiyet-ad")].filter((e) => e.getBoundingClientRect().width > 2 && e.scrollWidth > e.clientWidth).map((e) => e.textContent),
+      };
+    });
+    await s.screenshot({ path: resolve(cikti, `${etiket}-kucuk-${en}x${boy}.png`) });
+    assert.ok(olcu.panel >= 150, `${en}x${boy}: eylem paneline yalnız ${olcu.panel}px kalıyor`);
+    assert.ok(olcu.harita >= 150, `${en}x${boy}: haritaya yalnız ${olcu.harita}px kalıyor`);
+    assert.ok(olcu.tasma <= 1, `${en}x${boy}: yatay taşma var (${olcu.tasma}px)`);
+    assert.equal(olcu.bitirGorunur, true, `${en}x${boy}: "Mevsimi bitir" düğmesi ekranda değil`);
+    assert.deepEqual(olcu.kirpilanAd, [], `${en}x${boy}: meşruiyet adı kırpılıyor`);
+    assert.deepEqual(hatalar, [], `${en}x${boy}: tarayıcı hata verdi`);
+    await baglam.close();
+    console.log(`küçük ekran ${en}x${boy}: panel ${olcu.panel}px, harita ${olcu.harita}px`);
+  }
+}
+
 try {
   for (const oyun of OYUNLAR) await oyunuOyna(oyun);
+  if (OYUNLAR.length === 4 || arg("kucuk")) await kucukEkranlar();
   if (OYUNLAR.length === 4 || arg("zafer")) await zaferVeBozukKayit();
   // Dört oyunun toplamında temel eylem türlerinin her birine düğmeyle basılmış olmalı.
   if (OYUNLAR.length === 4) {
