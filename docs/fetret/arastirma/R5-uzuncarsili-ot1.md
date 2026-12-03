@@ -88,7 +88,7 @@ Toparlanış" bölümü de okundu (aynı yolla sağlanan nüsha, s. 24-26).
 - tamamlayici_kaynaklar: yok
 - farkli_anlatimlar: Uzunçarşılı, OT I → zehir içerek intihar (Âşıkpaşazâde, Neşrî, Oruç Bey, Lütfî Paşa, Dukas'a dayanarak); Uzunçarşılı, OT I → Yezdî, Şâmî ve Osmanlı tarihlerinin çoğu hastalık der, İbn Arabşah intihardan söz etmez
 - guven: A
-- not: Abdürrezzak Semerkandî 13 Şaban gecesini verir (OT I dipnotu).
+- not: Abdürrezzak Semerkandî 13 Şaban gecesini verir (OT I dipnotu). Dikkat: Jülyen takviminde 9 Mart 1403 Cuma'dır; Uzunçarşılı'nın yazdığı "Perşembe" 8 Mart'a düşer. Eserdeki gün adı ile tarih birbirini tutmaz; 8 Mart anlatımı gün adıyla uyumludur.
 
 ### Bayezid'in defni
 - iddia: Cesedi tahnit edilip Akşehir'de Mahmud Hayranî türbesine kondu; Timur dönerken tabutu Musa Çelebi'ye teslim etti. Bursa'da camiinin aşağısına gömüldü; türbesini 809 / 1406'da büyük oğlu Süleyman yaptırdı.

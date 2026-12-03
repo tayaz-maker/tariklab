@@ -256,7 +256,7 @@
 - Wittek, Aka → yalnız "Mart 1403" (`TTK-BELLETEN-WITTEK-1943`)
 - Uzunçarşılı, OT I → zehir içerek intihar (Âşıkpaşazâde, Neşrî, Oruç Bey, Lütfî Paşa, Dukas'a dayanarak) (`TTK-UZUNCARSILI-OT1`)
 - Uzunçarşılı, OT I → Yezdî, Şâmî ve Osmanlı tarihlerinin çoğu hastalık der, İbn Arabşah intihardan söz etmez (`TTK-UZUNCARSILI-OT1`)
-- **Oyundaki varsayılan:** 9 Mart 1403 Perşembe, Akşehir (Uzunçarşılı, Osmanlı Tarihi I ve Belleten). TDV'deki 8 Mart farklı anlatım olarak gösterilir.
+- **Oyundaki varsayılan:** 9 Mart 1403, Akşehir (Uzunçarşılı, Osmanlı Tarihi I ve Belleten). Uzunçarşılı günü Perşembe diye yazar; takvim hesabıyla 9 Mart Cuma, 8 Mart Perşembe'dir. Bu yüzden TDV'deki 8 Mart güçlü bir farklı anlatımdır ve ipucunda gösterilir.
 
 ### Ulubat Savaşı (`kr.ulubat`, 9 Mart 1403 – 18 Mayıs 1403)
 

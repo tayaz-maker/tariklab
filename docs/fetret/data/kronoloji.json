@@ -2092,7 +2092,7 @@
       "ttkAnlatimi": {
         "tr": "Bayezid Akşehir'de 14 Şaban 805 / 9 Mart 1403 Perşembe günü öldü. Uzunçarşılı, Semerkand'a götürüleceğini anlayınca yüzüğündeki zehri içtiğini yazar; Yezdî, Şâmî ve Osmanlı tarihlerinin çoğu ise hastalıktan (nefes darlığı, hunnak, humma) öldüğünü söyler. Doğumu için çoğunlukla 763 / 1362 kabul edilir."
       },
-      "not": "Oyun metninde kesin sebep verilmemeli. APZ'nin ravisi: Bayezid'in yanında ölümüne kadar bulunan bir solak (Köprülü 1943). Uzunçarşılı okuması: Abdürrezzak Semerkandî 13 Şaban gecesini verir (OT I dipnotu).",
+      "not": "Oyun metninde kesin sebep verilmemeli. APZ'nin ravisi: Bayezid'in yanında ölümüne kadar bulunan bir solak (Köprülü 1943). Uzunçarşılı okuması: Abdürrezzak Semerkandî 13 Şaban gecesini verir (OT I dipnotu). Dikkat: Jülyen takviminde 9 Mart 1403 Cuma'dır; Uzunçarşılı'nın yazdığı \"Perşembe\" 8 Mart'a düşer. Eserdeki gün adı ile tarih birbirini tutmaz; 8 Mart anlatımı gün adıyla uyumludur.",
       "kaynakMetni": {
         "ttk": [
           "Köprülü, Belleten I/2 (1937), s. 591-603; Köprülü, Belleten VII/27 (1943), s. 591-599; Wittek, Belleten VII/27, s. 571; Keskin, Belleten LXXVIII/283, s. 899",
@@ -2463,14 +2463,14 @@
           ]
         }
       ],
-      "varsayilan": "9 Mart 1403 Perşembe, Akşehir (Uzunçarşılı, Osmanlı Tarihi I ve Belleten). TDV'deki 8 Mart farklı anlatım olarak gösterilir.",
+      "varsayilan": "9 Mart 1403, Akşehir (Uzunçarşılı, Osmanlı Tarihi I ve Belleten). Uzunçarşılı günü Perşembe diye yazar; takvim hesabıyla 9 Mart Cuma, 8 Mart Perşembe'dir. Bu yüzden TDV'deki 8 Mart güçlü bir farklı anlatımdır ve ipucunda gösterilir.",
       "ttkAnlatimi": {
         "tr": "Bayezid Akşehir'de 14 Şaban 805 / 9 Mart 1403 Perşembe günü öldü. Uzunçarşılı, Semerkand'a götürüleceğini anlayınca yüzüğündeki zehri içtiğini yazar; Yezdî, Şâmî ve Osmanlı tarihlerinin çoğu ise hastalıktan (nefes darlığı, hunnak, humma) öldüğünü söyler. Doğumu için çoğunlukla 763 / 1362 kabul edilir."
       },
       "kisiler": [
         "kisi.bayezid_i"
       ],
-      "not": "BRIEF: \"8 Mart 1403\" tek tarih olarak verilmemeli; TTK yayını (Belleten, Keskin) 9 Mart der. Varsayılan (TTK): 9 Mart 1403; alternatif: 8 Mart (İnalcık). Kendi hesabım: 8 Mart 1403 = Perşembe = 13 Şâban 805; 9 Mart = Cuma = 14 Şâban 805 — fark, hicrî günün akşamdan başlamasıyla açıklanabilir (bu benim yorumum, kaynak değil). Uzunçarşılı okuması: Abdürrezzak Semerkandî 13 Şaban gecesini verir (OT I dipnotu).",
+      "not": "BRIEF: \"8 Mart 1403\" tek tarih olarak verilmemeli; TTK yayını (Belleten, Keskin) 9 Mart der. Varsayılan (TTK): 9 Mart 1403; alternatif: 8 Mart (İnalcık). Kendi hesabım: 8 Mart 1403 = Perşembe = 13 Şâban 805; 9 Mart = Cuma = 14 Şâban 805 — fark, hicrî günün akşamdan başlamasıyla açıklanabilir (bu benim yorumum, kaynak değil). Uzunçarşılı okuması: Abdürrezzak Semerkandî 13 Şaban gecesini verir (OT I dipnotu). Dikkat: Jülyen takviminde 9 Mart 1403 Cuma'dır; Uzunçarşılı'nın yazdığı \"Perşembe\" 8 Mart'a düşer. Eserdeki gün adı ile tarih birbirini tutmaz; 8 Mart anlatımı gün adıyla uyumludur.",
       "kaynakMetni": {
         "ttk": [
           "Keskin, Belleten LXXVIII/283, s. 899 (9 Mart 1403); Wittek, Belleten VII/27, s. 571 (Mart 1403); OT I (Uzunçarşılı'nın verdiği gün görülemedi)",
