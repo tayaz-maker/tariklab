@@ -1932,3 +1932,7 @@ A second AI route next to `/api/ai/line`, same pattern and same environment vari
 ## 2026-12-02 — FETRET: release record
 
 PR #329 merged as 3dc1bab. The Cloudflare Workers build for that commit failed while the same build passes locally and in CI; the two main commits before it failed the Cloudflare build too. This docs-only change records the release state in `docs/fetret/` and lets the Cloudflare Git integration build main again.
+
+## 2026-12-03 — Portal: FETRET listed with the live games
+
+FETRET 1402-1413 joins the home page under Strategy (`src/lib/games.ts`: live entry, strategy shelf, HTML5 list), plays at `/oyna/fetret`, and is listed on `public/credits.html`, in the EN/PL catalogue and credits copies (`src/lib/i18n.ts`, `public/i18n/tlab-i18n.js`), in `public/sitemap.xml` and in `docs/README.md`. New icon in `src/components/portal/game-icons.tsx`. The game's entry screen links back to `/`. Pinned catalogue tests now expect 9 live games, 19 HTML5 games and 21 catalogue entries.
