@@ -48,6 +48,7 @@ const adres = `http://127.0.0.1:${sunucu.address().port}/games/fetret/`;
 const tarayici = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, args: ["--no-sandbox"] });
 const rapor = [];
 const tiklananTipler = {};
+const gruplananlar = { acilan: 0, enCokAcikta: 0 };
 const toplamPencere = {};
 
 /** Tarayıcı deposuna konacak kayıtlar: motorun kendi kayıt biçimiyle (yuvayaKaydet) üretilir. */
@@ -181,6 +182,12 @@ async function oyunuOyna(oyun) {
   assert.equal((await durum()).oyuncu, oyun.sehzade);
   assert.equal(await s.locator("[data-mesruiyet]").count(), 4, "dört meşruiyet çubuğu görünmeli");
   assert.equal(await s.locator(".harita [data-il]").count(), 18, "haritada 18 il çizili olmalı");
+  // İstanbul simgesi ve adı haritada; minyatür dokusu (kıyı çizgisi, kâğıt lifi, cetvel) çizili ve tıklamayı tutmuyor.
+  assert.equal(await s.locator('.harita [data-sehir="istanbul"]').count(), 1, "haritada İstanbul simgesi olmalı");
+  assert.equal(await s.locator('.harita [data-yazi="istanbul"]').innerText().catch(() => s.locator('.harita [data-yazi="istanbul"]').textContent()), "İstanbul");
+  assert.ok((await s.locator(".harita .kiyi-hale").count()) >= 2 && (await s.locator(".harita .cetvel").count()) === 2 && (await s.locator(".harita rect.doku").count()) === 1, "harita dokusu eksik");
+  assert.equal(await s.evaluate(() => ["kat-kiyi", "kat-doku"].every((k) => getComputedStyle(document.querySelector(`.harita .${k}`)).pointerEvents === "none")), true, "harita dokusu tıklamayı tutmamalı");
+  assert.equal(await s.evaluate(() => document.querySelectorAll(".harita filter, .harita image").length), 0, "haritada süzgeç ya da görsel dosya kullanılmamalı");
 
   /** Karar penceresi: etiketler, kaynak notu ve seçenek rozetleri ekranda mı? */
   const gorulenPencere = { kart: 0, esir: 0, ahit: 0 };
@@ -235,6 +242,72 @@ async function oyunuOyna(oyun) {
   };
 
   /** Motorun sunduğu her eylemin ekranda bir düğmesi (ya da seçeneği) olmalı. */
+  /**
+   * Eylem grupları: her eylem düğmesi başlıklı bir grubun içindedir (Divan ve Saray'da açılıp kapanan grup; İller,
+   * Kardeşler ve Tertip'te il, kardeş ya da tertip türü başlığı); grup motorun eylem türüyle uyuşur; kapalı grup
+   * başlığına dokununca açılır ve içindeki düğmeler görünür olur; telefonda başlık ve düğmeler en az 40px'tir.
+   * Sekmede aynı anda görünen (açık gruplardaki) düğme sayısını döndürür.
+   */
+  const gruplariDenetle = async (sekme) => {
+    const olcu = await s.evaluate((sekmeAdi) => {
+      const f = window.__fetret;
+      const sorun = [];
+      const gorunur = (x) => x.getClientRects().length > 0;
+      const dugmeler = [...document.querySelectorAll(".panel-govde [data-eylem]")];
+      let acikta = 0;
+      let kisa = 40;
+      for (const x of dugmeler) {
+        const tip = x.getAttribute("data-tip") ?? (x.tagName === "OPTION" ? "ata" : null);
+        const grup = x.closest("details.grup");
+        const baslikli = grup ?? x.closest("details.tertip-turu, section.bolum, article.kardes");
+        if (!baslikli) sorun.push(`${x.getAttribute("data-eylem")}: başlıklı bir grubun içinde değil`);
+        if (sekmeAdi === "divan" || sekmeAdi === "saray") {
+          if (!grup) sorun.push(`${x.getAttribute("data-eylem")}: açılıp kapanan bir grupta değil`);
+          else if (tip) {
+            const beklenen = f.grubu[tip];
+            const ad = grup.getAttribute("data-grup");
+            if (!(ad === beklenen || (beklenen === "kisiler" && ad.startsWith("kisi-")))) sorun.push(`${tip} düğmesi ${ad} grubunda, ${beklenen} grubunda olmalıydı`);
+            if (f.gruplar[beklenen].sekme !== sekmeAdi) sorun.push(`${tip} düğmesi ${sekmeAdi} sekmesinde, ${f.gruplar[beklenen].sekme} sekmesinde olmalıydı`);
+          }
+        }
+        if (x.tagName === "BUTTON" && gorunur(x)) {
+          acikta++;
+          kisa = Math.min(kisa, Math.round(x.getBoundingClientRect().height));
+        }
+      }
+      // Eylem sayılan öbür dokunma hedefleri: duruş düğmeleri, makam seçimi, tertip türü başlıkları.
+      for (const x of document.querySelectorAll(".panel-govde .durus-dugme, .panel-govde select.makam-sec, .panel-govde details.tertip-turu > summary")) {
+        if (gorunur(x)) kisa = Math.min(kisa, Math.round(x.getBoundingClientRect().height));
+      }
+      const basliklar = [...document.querySelectorAll(".panel-govde details.grup > summary")];
+      for (const b of basliklar) {
+        if (!b.querySelector(".grup-ad")?.textContent.trim()) sorun.push("başlıksız grup");
+        kisa = Math.min(kisa, Math.round(b.getBoundingClientRect().height));
+      }
+      return { sorun, acikta, kisa, grup: basliklar.length, kapali: document.querySelectorAll(".panel-govde details.grup:not([open])").length };
+    }, sekme);
+    assert.deepEqual(olcu.sorun, [], `${ad}: ${sekme} sekmesinde eylem grupları tutarsız`);
+    assert.ok(olcu.kisa >= 40, `${ad}: ${sekme} sekmesinde ${olcu.kisa}px yüksekliğinde dokunma hedefi var (en az 40px olmalı)`);
+    if (sekme === "divan" || sekme === "saray") assert.ok(olcu.grup >= 2, `${ad}: ${sekme} sekmesinde eylemler gruplanmamış`);
+    // Kapalı gruplar: başlığa dokununca açılır, içindeki her düğme görünür olur; sonra eski hâline döner.
+    const kapalilar = await s.locator(".panel-govde details.grup:not([open])").evaluateAll((l) => l.map((x) => x.getAttribute("data-grup")));
+    for (const id of kapalilar) {
+      const grup = s.locator(`.panel-govde details.grup[data-grup="${id}"]`);
+      await grup.locator("> summary").click();
+      assert.equal(await grup.evaluate((x) => x.open), true, `${ad}: ${id} grubu başlığına basınca açılmadı`);
+      const gizli = await grup.locator("button[data-eylem]").evaluateAll((l) => l.filter((x) => x.getClientRects().length === 0).length);
+      assert.equal(gizli, 0, `${ad}: ${id} grubu açıkken ${gizli} düğmesi görünmüyor`);
+      // Açık hâl panel yeniden çizilince korunur (oyuncu her eylemden sonra grubu yeniden açmak zorunda kalmaz).
+      await s.locator(`button[data-sekme="${sekme}"]`).click();
+      assert.equal(await grup.evaluate((x) => x.open), true, `${ad}: ${id} grubu yeniden çizimde kapandı`);
+      await grup.locator("> summary").click();
+      assert.equal(await grup.evaluate((x) => x.open), false, `${ad}: ${id} grubu kapanmadı`);
+      gruplananlar.acilan++;
+    }
+    gruplananlar.enCokAcikta = Math.max(gruplananlar.enCokAcikta, olcu.acikta);
+    return olcu.acikta;
+  };
+
   const kapsamiDenetle = async () => {
     const gorulen = new Set();
     const topla = async () => {
@@ -243,6 +316,7 @@ async function oyunuOyna(oyun) {
     for (const sekme of ["divan", "il", "saray", "kardesler", "tertip"]) {
       await s.locator(`button[data-sekme="${sekme}"]`).click();
       await topla();
+      await gruplariDenetle(sekme);
       if (sekme !== "il") continue;
       const iller = await s.evaluate(() => {
         const f = window.__fetret;
@@ -251,6 +325,7 @@ async function oyunuOyna(oyun) {
       for (const il of iller) {
         await s.locator(`[data-il-satiri="${il}"]`).click();
         await topla();
+        await gruplariDenetle("il");
         await s.locator('[aria-label="Seçimi kaldır"]').click();
       }
     }
@@ -287,12 +362,18 @@ async function oyunuOyna(oyun) {
     // Tertip türleri kapalı başlıklar altındadır: bir başlığı açar.
     const kapali = s.locator(".panel-govde details:not([open]) > summary");
     if (await kapali.count()) await kapali.nth(Math.floor(zar() * (await kapali.count()))).click();
-    const dugmeler = s.locator(".panel-govde button[data-eylem]:not([disabled])");
+    // Yalnız görünen düğmeler: kapalı grubun içindeki düğmeye oyuncu da basamaz.
+    // Önce görünen eylem türlerinden biri, sonra o türün düğmelerinden biri seçilir: on sefer hedefi tek bir
+    // "asker yaz" düğmesini boğmasın, her tür basılma şansı bulsun.
+    const gorunen = s.locator(".panel-govde button[data-eylem]:not([disabled]):visible");
+    const turler = [...new Set(await gorunen.evaluateAll((l) => l.map((x) => x.getAttribute("data-tip"))))].sort();
+    if (!turler.length) return;
+    const tip = turler[Math.floor(zar() * turler.length)];
+    const dugmeler = s.locator(`.panel-govde button[data-eylem][data-tip="${tip}"]:not([disabled]):visible`);
     const n = await dugmeler.count();
     if (!n) return;
     const dugme = dugmeler.nth(Math.floor(zar() * n));
     if (!(await dugme.isVisible())) return;
-    const tip = await dugme.getAttribute("data-tip");
     await dugme.click();
     tiklananTipler[tip] = (tiklananTipler[tip] ?? 0) + 1;
   };
@@ -511,6 +592,8 @@ try {
   }
   if (OYUNLAR.length === 4) assert.ok(toplamPencere.kart >= 40, `dört oyunda yalnız ${toplamPencere.kart} olay kartı denetlendi`);
   writeFileSync(resolve(cikti, `${etiket}-rapor.json`), JSON.stringify({ oyunlar: rapor, tiklananTipler, toplamPencere }, null, 2));
+  if (OYUNLAR.length === 4) assert.ok(gruplananlar.acilan >= 8, `dört oyunda yalnız ${gruplananlar.acilan} kapalı eylem grubu açılıp sınandı`);
+  console.log(`eylem grupları: ${gruplananlar.acilan} kapalı grup açılıp sınandı; bir sekmede aynı anda görünen en çok ${gruplananlar.enCokAcikta} düğme`);
   console.log(`basılan eylem türleri: ${Object.entries(tiklananTipler).map(([k, v]) => `${k} ${v}`).join(", ")}`);
   console.log(`FETRET tarayıcı testi geçti (${etiket}): ${rapor.length} oyun.`);
 } finally {

@@ -65,6 +65,33 @@ function sehirSimgesi(payitaht) {
   return g;
 }
 
+/** İstanbul: surlu, kubbeli şehir. Bizans şeridi haritada çok küçük kaldığı için şehir ayrıca işaretlenir. */
+function istanbulSimgesi() {
+  return s(
+    "g",
+    { class: "sehir sehir-istanbul" },
+    s("path", { d: "M-11 4 V-3 H-9 V-5.5 H-7 V-3 H-4.5 C-4.5 -11.5 4.5 -11.5 4.5 -3 H7 V-5.5 H9 V-3 H11 V4 Z", class: "sehir-govde" }),
+    s("path", { d: "M-4.5 -3 C-4.5 -11.5 4.5 -11.5 4.5 -3 Z", class: "sehir-kubbe" }),
+    s("path", { d: "M0 -9.4 V-13.6 M-1.7 -12.2 H1.7", class: "sehir-hac" }),
+    s("path", { d: "M-1.7 4 V-0.6 a1.7 1.7 0 0 1 3.4 0 V4 Z", class: "sehir-kapi" }),
+    s("path", { d: "M-11 0.6 H-3.2 M3.2 0.6 H11", class: "sehir-sur" }),
+  );
+}
+
+/** Minyatür dokusu: sekiz kollu rüzgâr gülü (bezemedir; yön ya da ölçek bildirmez). */
+function ruzgarGulu(x, y, r) {
+  const kol = (aci, boy, sinif) => s("path", { d: `M0 0 L${-boy * 0.16} ${-boy * 0.3} L0 ${-boy} L${boy * 0.16} ${-boy * 0.3} Z`, transform: `rotate(${aci})`, class: sinif });
+  return s(
+    "g",
+    { class: "ruzgar-gulu", transform: `translate(${x} ${y})`, "aria-hidden": "true" },
+    s("circle", { r: r * 0.92, class: "gul-halka" }),
+    s("circle", { r: r * 0.6, class: "gul-halka gul-halka-ic" }),
+    [45, 135, 225, 315].map((a) => kol(a, r * 0.62, "gul-kol gul-kol-ara")),
+    [0, 90, 180, 270].map((a) => kol(a, r, a === 0 ? "gul-kol gul-kol-kuzey" : "gul-kol")),
+    s("circle", { r: r * 0.09, class: "gul-gobek" }),
+  );
+}
+
 function daglar(x, y) {
   return s("path", { class: "dag", d: `M${x - 12} ${y} l6 -9 l4 6 l4 -10 l7 13 Z M${x - 5.4} ${y - 8.2} l1.8 2.4 l1.4 -1.6 Z M${x + 2.4} ${y - 12.6} l1.6 2.8 l1.6 -1.4 Z` });
 }
@@ -83,10 +110,20 @@ export function haritaKur(kap, { harita, veri, olaylar }) {
     s("pattern", { id: "ft-asi", width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, s("rect", { width: 8, height: 8, fill: "#cdbb93" }), s("rect", { width: 3, height: 8, fill: "#6b2a1c" })),
     s("pattern", { id: "ft-kagit", width: 60, height: 60, patternUnits: "userSpaceOnUse" }, s("rect", { width: 60, height: 60, fill: KAGIT }), s("circle", { cx: 11, cy: 17, r: 0.8, fill: "#d8c597" }), s("circle", { cx: 41, cy: 44, r: 0.9, fill: "#d8c597" }), s("circle", { cx: 49, cy: 9, r: 0.6, fill: "#dccba0" })),
   );
+  // Kâğıt dokusu: seyrek lif ve benekler. Bütün haritanın üstüne çok hafif serilir (tıklamayı engellemez).
+  tanimlar.append(
+    s(
+      "pattern",
+      { id: "ft-doku", width: 90, height: 90, patternUnits: "userSpaceOnUse" },
+      s("path", { class: "doku-lif", d: "M6 14 q9 -3 17 1 M52 8 q7 3 15 0 M30 47 q8 -4 16 -1 M70 58 q6 3 13 1 M10 76 q9 2 16 -2 M44 83 q6 -3 12 0" }),
+      s("path", { class: "doku-lif doku-lif-acik", d: "M24 29 q8 3 15 0 M62 34 q7 -3 14 0 M3 52 q7 3 13 1 M78 20 q5 -2 9 0" }),
+      [[13, 39], [39, 18], [58, 70], [81, 44], [27, 64], [68, 86]].map(([cx, cy], i) => s("circle", { cx, cy, r: i % 2 ? 0.7 : 0.9, class: "doku-benek" })),
+    ),
+  );
   kok.append(tanimlar);
 
   const kat = {};
-  for (const ad of ["deniz", "ulke", "ada", "il", "nehir", "yol", "sehir", "isaret", "yazi", "ordu", "secim"]) {
+  for (const ad of ["deniz", "kiyi", "ulke", "ada", "il", "nehir", "yol", "doku", "sehir", "isaret", "yazi", "ordu", "secim"]) {
     kat[ad] = s("g", { class: `kat kat-${ad}` });
     kok.append(kat[ad]);
   }
@@ -112,6 +149,26 @@ export function haritaKur(kap, { harita, veri, olaylar }) {
     kat.ulke.append(el);
     for (const e of u.etiketler ?? [{ ad: u.ad, nokta: u.etiket }]) kat.yazi.append(s("text", { x: e.nokta[0], y: e.nokta[1], class: saray ? "yazi-ulke yazi-saray" : "yazi-ulke" }, e.ad));
   }
+  // İstanbul: Bizans'ın şehir simgesi ve adı. Simgeye basmak Bizans'ı seçer (şerit dokunmak için çok küçüktür).
+  const ist = harita.ulkeler.bizans?.sehir;
+  if (ist) {
+    const el = istanbulSimgesi();
+    el.setAttribute("transform", `translate(${ist.nokta[0]} ${ist.nokta[1]})`);
+    el.setAttribute("data-sehir", "istanbul");
+    el.append(s("title", {}, `${ist.ad} (Bizans)`));
+    el.__ipucu = () => olaylar.ulkeIpucu("bizans");
+    el.classList.add("ipuclu");
+    el.addEventListener("click", () => olaylar.ulkeSec("bizans"));
+    kat.sehir.append(el);
+    kat.yazi.append(s("text", { x: ist.etiket[0], y: ist.etiket[1], class: "yazi-sehir", "data-yazi": "istanbul" }, ist.ad));
+  }
+  // Minyatür dokusu: kıyı boyunca su çizgileri (kara katmanlarının altında kalır, yalnız deniz yanı görünür),
+  // kâğıt lifleri, rüzgâr gülü ve altın cetvel. Hepsi durağan SVG'dir; süzgeç ya da görsel dosya kullanılmaz.
+  const kiyilar = [...Object.values(harita.ulkeler), ...Object.values(harita.iller), ...harita.adalar].map((x) => x.yol).join(" ");
+  kat.kiyi.append(s("path", { d: kiyilar, class: "kiyi-hale kiyi-hale-dis" }), s("path", { d: kiyilar, class: "kiyi-hale kiyi-hale-ic" }));
+  kat.kiyi.append(ruzgarGulu(gx + gw * 0.105, gy + gh * 0.9, 30));
+  kat.doku.append(s("rect", { x: gx, y: gy, width: gw, height: gh, fill: "url(#ft-doku)", class: "doku" }));
+  kat.doku.append(s("rect", { x: gx + 5, y: gy + 5, width: gw - 10, height: gh - 10, class: "cetvel cetvel-dis" }), s("rect", { x: gx + 10.5, y: gy + 10.5, width: gw - 21, height: gh - 21, class: "cetvel cetvel-ic" }));
   for (const a of harita.adalar) kat.ada.append(s("path", { d: a.yol, class: "ada" }, s("title", {}, a.ad)));
   for (const n of harita.nehirler) kat.nehir.append(s("path", { d: n.yol, class: "nehir" }, s("title", {}, n.ad)));
 

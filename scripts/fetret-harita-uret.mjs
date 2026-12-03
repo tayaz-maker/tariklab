@@ -209,10 +209,12 @@ const H = {
     [24.42, 40.93], [24.2, 40.82], [24.0, 40.73], 'SS'],
   serez_selanik: ['SS', [23.3, 40.95], 'USS'],
   uskup_serez: ['USS', [23.2, 41.45], [23.7, 41.6], 'P'],
-  kiyi_selanik1: ['SS', [23.72, 40.71], [23.7, 40.64], [23.8, 40.5], 'N1'],
-  kiyi_aynaroz: ['N1', [24.12, 40.3], [24.4, 40.15], [24.28, 40.12], [24.0, 40.22], 'N2'],
-  kiyi_selanik2: ['N2', [23.92, 40.15], [23.98, 39.93], [23.85, 39.95], [23.72, 40.15], [23.55, 40.28],
-    [23.42, 40.23], [23.52, 40.05], [23.72, 39.92], [23.55, 39.93], [23.32, 40.05], [23.25, 40.23],
+  // Halkidiki: üç parmak (Kesendire, Sitonya, Aynaroz) harita ölçeğinde seçilecek kalınlıkta çizilir; aralarındaki
+  // Kesendire ve Aynaroz körfezleri açık kalır. Sınır çizgisi ince parmakları örtmesin diye kıyı sadeleştirilmiştir.
+  kiyi_selanik1: ['SS', [23.72, 40.71], [23.7, 40.62], [23.82, 40.5], 'N1'],
+  kiyi_aynaroz: ['N1', [24.12, 40.36], [24.36, 40.22], [24.4, 40.12], [24.22, 40.12], [24.02, 40.22], 'N2'],
+  kiyi_selanik2: ['N2', [23.96, 40.18], [24.02, 39.99], [23.9, 39.92], [23.77, 39.99], [23.71, 40.16], [23.58, 40.27],
+    [23.5, 40.19], [23.63, 40.02], [23.76, 39.93], [23.6, 39.9], [23.38, 40.0], [23.27, 40.2],
     [22.93, 40.4], [23.0, 40.56], [22.9, 40.62], [22.72, 40.56], [22.65, 40.5], [22.6, 40.3],
     [22.6, 40.12], 'TSc'],
   selanik_tirhala: ['TSc', [22.2, 40.05], [21.6, 40.1], 'TSE'],
@@ -314,7 +316,9 @@ const ILLER = {
 };
 
 const ULKELER = {
-  bizans: { ad: 'Bizans', tur: 'saray', halkalar: [['kiyi_bizansE', '-edirne_bizans']] },
+  // Bizans'ın elinde kalan şerit haritada çok küçüktür; İstanbul ayrı bir şehir simgesiyle gösterilir (Sarayburnu).
+  bizans: { ad: 'Bizans', tur: 'saray', halkalar: [['kiyi_bizansE', '-edirne_bizans']], sehir: ['İstanbul', [28.93, 41.03]],
+    sehirEtiket: [29.02, 41.33], etiketNokta: [28.22, 41.13] },
   sirbistan: { ad: 'Sırbistan', tur: 'saray', halkalar: [['sirbistan_macaristan', 'bosna_sirbistan', '-sirbistan_arnavutluk',
     'uskup_sirbistan', 'sofya_sirbistan', 'nigbolu_sirbistan', 'eflak_sirbistan']] },
   eflak: { ad: 'Eflak', tur: 'saray', halkalar: [['eflak_sirbistan', 'eflak_macaristan', 'eflak_bogdan', '-tuna_silistre',
@@ -411,10 +415,13 @@ const BOGAZLAR = [
 const DENIZ_YOLLARI = [
   { ad: 'Boğaz geçidi', uclar: ['bizans', 'kocaeli'], cizgi: [[28.99, 41.02], [29.07, 41.02]] },
   { ad: 'Selanik deniz yolu', uclar: ['bizans', 'selanik'], cizgi: [[28.88, 40.97], [28.2, 40.78], [27.3, 40.52], [26.72, 40.45], [26.42, 40.19],
-    [26.12, 39.98], [25.4, 40.08], [24.55, 39.92], [23.85, 39.78], [23.2, 39.95], [22.86, 40.35], [22.93, 40.6]] },
+    [26.12, 39.98], [25.4, 40.08], [24.55, 39.86], [23.85, 39.74], [23.15, 39.9], [22.84, 40.35], [22.9, 40.58]] },
 ];
 
 const GECILMEZ = [];
+
+// Kenara taşan yazıların elle verilen x konumu (harita birimi).
+const ETIKET_X = { ulke: { bosna: 44, trabzon: 1158, dogu: 1128 }, deniz: { Adriyatik: 62 } };
 
 // ---------------------------------------------------------------------------
 // Kurulum yardımcıları
@@ -574,6 +581,8 @@ export function haritaUret() {
     const harf = t.tur === 'saray' ? 6.6 : 5.4;
     harita.ulkeler[id] = { ad: t.ad, tur: t.tur, yol: yolYaz(halkalar), etiket: etiketNoktasi(halkalar[secili], ...yaziKutusu(t.ad, harf)) };
     // Birden çok parçalı ülkede her parça kendi adını taşıyabilir (Saruhan / Menteşe).
+    if (t.etiketNokta) harita.ulkeler[id].etiket = izdus(t.etiketNokta);
+    if (t.sehir) harita.ulkeler[id].sehir = { ad: t.sehir[0], nokta: izdus(t.sehir[1]), etiket: izdus(t.sehirEtiket ?? t.sehir[1]) };
     if (t.parcaAdlari) harita.ulkeler[id].etiketler = t.parcaAdlari.map((ad, i) => ({ ad, nokta: etiketNoktasi(halkalar[i], ...yaziKutusu(ad, harf)) }));
   }
   for (const a of ADALAR) {
@@ -592,6 +601,9 @@ export function haritaUret() {
   }
   for (const b of BOGAZLAR) harita.bogazlar.push({ ad: b.ad, uclar: b.uclar, cizgi: b.cizgi.map(noktaCoz).map(izdus) });
   for (const d of DENIZ_YOLLARI) harita.denizYollari.push({ ad: d.ad, uclar: d.uclar, cizgi: d.cizgi.map(noktaCoz).map(izdus) });
+  // Harita kenarına taşan yazılar: etiketin x'i elle içeri alınır (eskiden harita.json'da elle düzeltiliyordu).
+  for (const [id, x] of Object.entries(ETIKET_X.ulke)) harita.ulkeler[id].etiket[0] = x;
+  for (const [ad, x] of Object.entries(ETIKET_X.deniz)) harita.denizler.find((d) => d.ad === ad).etiket[0] = x;
   return harita;
 }
 
