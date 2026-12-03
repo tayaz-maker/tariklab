@@ -52,7 +52,14 @@ Denenip geri alınan: İsa'nın başlangıç askeri ve akçesini artırmak (800 
 | Musa | %9,6 | %59,3 | %31,1 | %10-18 | sınırda (0,4 puan altında) |
 | İsa | %3,4 | %71,0 | %25,6 | %5-10 | bandın altında |
 
-Zorluk düzeyleri (800'er oyun, aynı ayarlar): Çelebi (kolay) Süleyman %29, Mehmed %29, Musa %9, İsa %3; Padişah (zor) %29, %28, %6,5, %2,5.
+Zorluk düzeyleri (800'er oyun, aynı ayarlar; 3 Aralık 2026'da yeniden ölçüldü, komut: `node scripts/fetret-denge.mjs --oyun 200 --zorluk celebi` ve `--zorluk padisah`):
+
+| Zorluk | Süleyman | Mehmed | Musa | İsa |
+|---|---|---|---|---|
+| Çelebi (kolay) | %36 | %32,5 | %9 | %0,5 |
+| Padişah (zor) | %28,5 | %34 | %7,5 | %4,5 |
+
+Bu satırın ilk hâlindeki sayılar (Çelebi %29/%29/%9/%3, Padişah %29/%28/%6,5/%2,5) aynı komutla yeniden üretilemedi; bağımsız denetim bunu yakaladı (K-98). Şehzade başına 200 oyunda ±3 puanlık oynama olağandır; İsa'nın kolayda zordan az kazanması bu oynamanın içindedir, bir kural hatası kanıtı değildir.
 
 ## Okuma
 
@@ -61,3 +68,22 @@ Zorluk düzeyleri (800'er oyun, aynı ayarlar): Çelebi (kolay) Süleyman %29, M
 - İsa hâlâ çok zor: bot %3,4 kazanıyor (ayardan önce %1,5). Bu, görevdeki "zor mod" tanımıyla uyumlu ama hedef bandının altında; **bilinen eksik** olarak kayıtlıdır. İsa'nın ölümlerinin çoğu 1405-1409'da, Bursa'ya yürüyen Süleyman ve Mehmed eliyle oluyor; bu tarihteki akıbetidir. Bot ahit ve dış destekle zaman kazanmayı bir insan kadar iyi bilmez; insan oyuncunun oranı ölçülmedi.
 - Süleyman alternatif kipte tarihî kipe göre belirgin zorlanıyor (%21 ve %39): alternatif kipte rakipler tarihteki çekingenliklerini taşımaz ve güçlüye karşı birleşir.
 - Zorluk düzeyleri bot sonuçlarını az oynatıyor (gelir çarpanı ±%10-15): düzeyler arasındaki farkın açılması bilinen eksiktir.
+
+## Bağımsız denetim (3 Aralık 2026)
+
+İşi görmemiş ayrı bir denetçi raporu ve aracı kendi tohumlarıyla sınadı (K-97, K-98). Ayarların yapıldığı tohum ailesinin dışında, hiç kullanılmamış bir tohumla ölçüm: `node scripts/fetret-denge.mjs --oyun 1000 --tohum denetim` (4000 oyun, 365 sn).
+
+| Şehzade | Zafer | Ölüm | Fetret | Hedef | Sonuç |
+|---|---|---|---|---|---|
+| Süleyman | %32,4 | %46,1 | %21,5 | %25-35 | bantta |
+| Mehmed | %27,9 | %33,2 | %38,9 | %20-30 | bantta |
+| Musa | %9,7 | %58,0 | %32,3 | %10-18 | bandın 0,3 puan altında |
+| İsa | %2,9 | %69,5 | %27,6 | %5-10 | bandın altında |
+
+Yeni tohum, ilk ölçümü doğruluyor: dört orandan ikisi bantta, Musa sınırın hemen altında, İsa belirgin biçimde altında. "Dengelendi" sözü bu yüzden yalnız Süleyman ve Mehmed için doğrudur.
+
+Denetimin ölçüm aracına dair uyarıları (sayıları okurken bilinmeli):
+
+- Bot ihtiyatı (`BOT_IHTIYAT`) yalnız ölçüm botunu etkiler ve ayarlandığı tohum ailesiyle sınandı. Bu ayar kapalıyken Musa'nın zaferi yaklaşık %6'dır; yani Musa'daki iyileşmenin bir bölümü oyunun değil, botun akıllanmasıdır.
+- Hiçbir şey yapmayan (her mevsimi boş geçen) bir oyuncu, Musa ve İsa ile bottan daha uzun yaşıyor. Bot zayıf şehzadelerle fazla atılgan oynuyor; insan oyuncunun oranı bu sayılardan iyi olabilir, ama ölçülmedi.
+- Araç, klasör adında boşluk olan bir yoldan çalıştırıldığında hiç çıktı vermeden bitiyordu; düzeltildi (K-98).
