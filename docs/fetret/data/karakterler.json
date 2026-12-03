@@ -1,0 +1,4209 @@
+{
+  "surum": 1,
+  "uretim": "2026-12-03",
+  "kaynakKurali": "Esas kaynak Türk Tarih Kurumu yayınlarıdır; diğer kaynaklar tamamlayıcıdır. TTK ile başka kaynak çelişirse TTK anlatımı varsayılandır ve fark farkliAnlatimlar alanına yazılır. Okunmayan kaynak okunmuş gibi gösterilmez.",
+  "kisiler": [
+    {
+      "id": "kisi.bayezid_i",
+      "adlar": {
+        "tr": "Yıldırım Bayezid",
+        "en": "Bayezid I",
+        "pl": "Bajazyd I Błyskawica"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": "1403-03-09",
+        "tip": "esaret",
+        "yer": "Akşehir",
+        "guven": "B"
+      },
+      "rol": {
+        "tr": "Osmanlı hükümdarı (1389-1402). Ankara'da Timur'a esir düştü, esarette öldü."
+      },
+      "oynanabilir": false,
+      "esler": [
+        "kisi.devlet_hatun"
+      ],
+      "cocuklar": [
+        "kisi.suleyman",
+        "kisi.isa",
+        "kisi.mehmed",
+        "kisi.musa",
+        "kisi.mustafa",
+        "kisi.kasim",
+        "kisi.fatma"
+      ],
+      "mevcutOyunKimligi": "bayezid1",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-KESKIN-2014",
+            "yer": "Keskin, Belleten LXXVIII/283, s. 894"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 575"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, Belleten V/20, s. 569"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-BASTAV-1957",
+            "yer": "Baştav, Belleten XXI/81, s. 155 → \"1403 baharında Akşehir'de\""
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KOPRULU-1937",
+            "yer": "Köprülü, Belleten I/2, s. 593 → Akşehir"
+          },
+          {
+            "kaynak": "TTK-BELGELER-AKA",
+            "yer": "Aka, Belgeler XI/15, s. 2 → Muhammed Sultan 18 Şaban 805 (13 Mart 1403) Pazartesi, Bayezid'den 4 gün sonra Karahisar'da öldü",
+            "aktaran": "TTK-BELLETEN-KESKIN-2014"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-BASTAV-2004",
+            "yer": "Baştav, Belleten LXVIII/251, s. 73 (1405)"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "OT I (sayfa doğrulanamadı",
+            "aktaran": "TTK-BELLETEN-KESKIN-2014"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "İnalcık, DİA \"Bayezid I\", https://islamansiklopedisi.org.tr/bayezid-i"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Başar, DİA \"Mustafa Çelebi, Düzme\""
+        },
+        {
+          "kaynak": "KILIC-2012",
+          "yer": "Kılıç, s. 286-294"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Başar, DİA \"Mûsâ Çelebi\" ve \"Fetret Devri\""
+        }
+      ],
+      "not": "Ölüm günü Belleten'de 9 Mart, TDV'de 8 Mart; sebebi ihtilaflıdır. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.12",
+        "R1.5",
+        "R1.7",
+        "R1.8",
+        "R2.2",
+        "R2.22",
+        "R2.23",
+        "R2.24",
+        "R2.36",
+        "R2.5",
+        "R2.8"
+      ]
+    },
+    {
+      "id": "kisi.suleyman",
+      "adlar": {
+        "tr": "Emir Süleyman",
+        "en": "Emir Süleyman",
+        "pl": "Emir Sulejman"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": "1411-02-17",
+        "tip": "bogdurma",
+        "yer": "Edirne-İstanbul yolu",
+        "guven": "B"
+      },
+      "rol": {
+        "tr": "Bayezid'in oğlu; 1402'den 1411'e Edirne merkezli Rumeli hâkimi, 1404'ten sonra Bursa ve Ankara'yı da aldı."
+      },
+      "oynanabilir": true,
+      "baba": "kisi.bayezid_i",
+      "cocuklar": [
+        "kisi.orhan"
+      ],
+      "mevcutOyunKimligi": "suleyman",
+      "oyun": {
+        "istatistik": {
+          "diplomasi": 8,
+          "idare": 6,
+          "askerlik": 5,
+          "entrika": 5,
+          "ilim": 6
+        },
+        "ozellikler": [
+          "comert",
+          "sulhsever",
+          "zevke_duskun"
+        ],
+        "gerekce": "Sayılar oyun soyutlamasıdır ve mevcut oyun verisinden devralındı. Diplomasi 8: 1403'te Bizans, Venedik, Ceneviz ve Rodos ile çok taraflı antlaşma yaptı (kr.gelibolu_antlasmasi). Kroniklerdeki \"zevke düşkünlük\" tasviri kazanan tarafın anlatımıdır; özellik olarak yalnızca iddia etiketiyle kullanılır."
+      },
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, Belleten V/20 (1941), s. 568–569"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 572"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1975",
+            "yer": "Uzunçarşılı, Belleten XXXIX/156 (1975), s. 661 (sayfa no sayımla"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KESKIN-2014",
+            "yer": "Keskin, Belleten LXXVIII/283, s. 901 (Yezdî: İsa'ya Bursa için yarlığ)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-DELILBASI-1976",
+            "yer": "Delilbaşı, Belleten XL/160, s. 573, 576"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+            "yer": "Kayapınar, Belleten LXXIII/268, s. 797"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1953",
+            "yer": "Uzunçarşılı, Belleten XVII/68 (1953), s. 519–523 (n. 7)"
+          }
+        ]
+      },
+      "kaynaklar": [],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.10",
+        "R1.11",
+        "R1.13",
+        "R1.14",
+        "R1.15",
+        "R1.16",
+        "R1.17",
+        "R1.19",
+        "R1.21",
+        "R1.22",
+        "R1.23",
+        "R1.25"
+      ]
+    },
+    {
+      "id": "kisi.isa",
+      "adlar": {
+        "tr": "İsa Çelebi",
+        "en": "İsa Çelebi",
+        "pl": "Isa Czelebi"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": "1403-08..1403-09",
+        "tip": "bogdurma",
+        "yer": "Eskişehir (rivayet)",
+        "guven": "B"
+      },
+      "rol": {
+        "tr": "Bayezid'in oğlu; 1402-1403'te Bursa ve Karesi çevresinde hüküm sürdü, Mehmed'e yenildi."
+      },
+      "oynanabilir": true,
+      "baba": "kisi.bayezid_i",
+      "mevcutOyunKimligi": "isa",
+      "oyun": {
+        "istatistik": {
+          "diplomasi": 5,
+          "idare": 5,
+          "askerlik": 4,
+          "entrika": 4,
+          "ilim": 5
+        },
+        "ozellikler": [
+          "gururlu"
+        ],
+        "gerekce": "Sayılar oyun soyutlamasıdır ve mevcut oyun verisinden devralındı. Diplomasi 5: Batı Anadolu beyleriyle ittifak kurabildi ama kalıcı kılamadı (kr.isa_donusu)."
+      },
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1975",
+            "yer": "Uzunçarşılı, Belleten XXXIX/156 (1975), s. 661 (sayfa no sayımla"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, Belleten V/20, s. 560 (n. 15), 569"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 572 (n. 22: Halil Ethem, Meskûkât-ı Osmaniye no. 88–91)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KESKIN-2014",
+            "yer": "Keskin, Belleten LXXVIII/283, s. 901 (Yezdî: İsa'ya Bursa için yarlığ)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+            "yer": "Kayapınar, Belleten LXXIII/268, s. 797 (\"Ulubad Savaşı (9 Mart–18 Mayıs 1403)\")"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1939",
+            "yer": "Uzunçarşılı, Belleten III/11–12 (1939), s. 390 → \"(1410)\""
+          },
+          {
+            "kaynak": "TTK-BELLETEN-EMECEN-1996",
+            "yer": "Emecen, Belleten LX/227, s. 88 → Mehmed geri aldı, Timurtaşoğlu Ali Bey'i gönderdi"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "Kastritsis, The Sons of Bayezid (2007) — yalnız Belleten tanıtması üzerinden."
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi, Emîr\" (1389-90 sonrası Aydın-ili"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "İnalcık, DİA \"Mehmed I\" (Şevval 801 / Haziran 1399'dan itibaren Rum vilâyeti"
+        },
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\" (793/1391 Hamîd-ili sancakbeyi"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Y. Yücel (Süleyman'ın 1398 Sivas valiliği için s. 161 — eser adı DİA'da kısaltılmış)"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "Başar, DİA \"Mûsâ Çelebi\" (savaşta Mehmed, Süleyman, İsa, Mustafa ile birlikte)"
+        }
+      ],
+      "not": "Ölüm tarihi, yeri ve faili ihtilaflıdır (1403 / 1403-04 / 1405-06). Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.10",
+        "R1.17",
+        "R1.18",
+        "R1.19",
+        "R1.20",
+        "R1.6",
+        "R2.10",
+        "R2.14",
+        "R2.18",
+        "R2.19",
+        "R2.21",
+        "R2.22"
+      ]
+    },
+    {
+      "id": "kisi.mehmed",
+      "adlar": {
+        "tr": "Çelebi Mehmed",
+        "en": "Mehmed Çelebi",
+        "pl": "Mehmed Czelebi"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": "1421-05",
+        "tip": "dogal",
+        "yer": "Edirne",
+        "guven": "B"
+      },
+      "rol": {
+        "tr": "Bayezid'in oğlu; Amasya-Tokat'tan başlayıp 1413'te tek hükümdar oldu (I. Mehmed)."
+      },
+      "oynanabilir": true,
+      "baba": "kisi.bayezid_i",
+      "anne": "kisi.devlet_hatun",
+      "esler": [
+        "kisi.emine_hatun"
+      ],
+      "cocuklar": [
+        "kisi.murad",
+        "kisi.selcuk_hatun"
+      ],
+      "mevcutOyunKimligi": "mehmed",
+      "oyun": {
+        "istatistik": {
+          "diplomasi": 7,
+          "idare": 7,
+          "askerlik": 7,
+          "entrika": 6,
+          "ilim": 5
+        },
+        "ozellikler": [
+          "sabirli",
+          "adil"
+        ],
+        "gerekce": "Sayılar oyun soyutlamasıdır ve mevcut oyun verisinden devralındı. Diplomasi 7: Germiyan, Karaman, Candar, Dulkadır, Bizans ve Sırbistan'la ardı ardına anlaşmalar kurdu (kr.mehmed_germiyan, kr.ittifak_1413)."
+      },
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1975",
+            "yer": "Uzunçarşılı, Belleten XXXIX/156 (1975), s. 661 (sayfa no sayımla"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, Belleten V/20, s. 560 (n. 15), 569"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 572 (n. 22: Halil Ethem, Meskûkât-ı Osmaniye no. 88–91)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KESKIN-2014",
+            "yer": "Keskin, Belleten LXXVIII/283, s. 901 (Yezdî: İsa'ya Bursa için yarlığ)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+            "yer": "Kayapınar, Belleten LXXIII/268, s. 797 (\"Ulubad Savaşı (9 Mart–18 Mayıs 1403)\")"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1939",
+            "yer": "Uzunçarşılı, Belleten III/11–12 (1939), s. 390 → \"(1410)\""
+          },
+          {
+            "kaynak": "TTK-BELLETEN-EMECEN-1996",
+            "yer": "Emecen, Belleten LX/227, s. 88 → Mehmed geri aldı, Timurtaşoğlu Ali Bey'i gönderdi"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+            "yer": "Uzunçarşılı, Belleten XXI/81, s. 182–183"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "Kastritsis, The Sons of Bayezid (2007) — yalnız Belleten tanıtması üzerinden."
+        }
+      ],
+      "not": "Ölüm günü ihtilaflıdır (Mayıs 1421; 21 ya da 26 Mayıs). Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.10",
+        "R1.18",
+        "R1.20",
+        "R1.21",
+        "R1.25",
+        "R1.27",
+        "R1.28",
+        "R1.29",
+        "R1.30",
+        "R1.31",
+        "R1.32",
+        "R1.33"
+      ]
+    },
+    {
+      "id": "kisi.musa",
+      "adlar": {
+        "tr": "Musa Çelebi",
+        "en": "Musa Çelebi",
+        "pl": "Musa Czelebi"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": "1413-07-05",
+        "tip": "bogdurma",
+        "yer": "Çamurlu (Samokov yöresi)",
+        "guven": "A"
+      },
+      "rol": {
+        "tr": "Bayezid'in oğlu; Ankara'da esir düştü, 1409'da Eflak üzerinden Rumeli'ye geçti, 1411-1413'te Edirne'de hüküm sürdü."
+      },
+      "oynanabilir": true,
+      "baba": "kisi.bayezid_i",
+      "mevcutOyunKimligi": "musa",
+      "oyun": {
+        "istatistik": {
+          "diplomasi": 3,
+          "idare": 3,
+          "askerlik": 8,
+          "entrika": 5,
+          "ilim": 4
+        },
+        "ozellikler": [
+          "sert",
+          "gazi_sehzade"
+        ],
+        "gerekce": "Sayılar oyun soyutlamasıdır ve mevcut oyun verisinden devralındı. Diplomasi 3: büyük beyleri ve Hristiyan komşuları kısa sürede karşısına aldı (kr.musa_siyaseti); buna karşılık Eflak desteğini sağlamıştı."
+      },
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-KESKIN-2014",
+            "yer": "Keskin, Belleten LXXVIII/283, s. 894"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 575"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, Belleten V/20, s. 569"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1975",
+            "yer": "Uzunçarşılı, Belleten XXXIX/156 (1975), s. 661 (sayfa no sayımla"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+            "yer": "Kayapınar, Belleten LXXIII/268, s. 797 (\"Ulubad Savaşı (9 Mart–18 Mayıs 1403)\")"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "Kastritsis, The Sons of Bayezid (2007) — yalnız Belleten tanıtması üzerinden."
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.18",
+        "R1.24",
+        "R1.25",
+        "R1.26",
+        "R1.27",
+        "R1.28",
+        "R1.29",
+        "R1.30",
+        "R1.31",
+        "R1.32",
+        "R1.5",
+        "R1.6"
+      ]
+    },
+    {
+      "id": "kisi.mustafa",
+      "adlar": {
+        "tr": "Mustafa Çelebi",
+        "en": "Mustafa Çelebi",
+        "pl": "Mustafa Czelebi"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Bayezid'in oğlu; Ankara'da esir düştü. 1415-1416 ve 1421-1422'de taht iddiasıyla ortaya çıktı."
+      },
+      "oynanabilir": false,
+      "baba": "kisi.bayezid_i",
+      "mevcutOyunKimligi": "mustafa",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-KESKIN-2014",
+            "yer": "Keskin, Belleten LXXVIII/283, s. 894"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 575"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, Belleten V/20, s. 569"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 367-368 (1947 baskısı)",
+            "aktaran": "TTK-BELLETEN-KESKIN-2014"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D12 Karpat (Mircea Musa'yı damat edindi)"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Mircea kızını verdi)"
+        },
+        {
+          "kaynak": "MOLLAOGLU-2009",
+          "yer": "M3 (Ocak 1415 yardım arayışı"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "D3 (Şâhruh Mustafa'yı 819/1416'da bıraktı)"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "Başar, DİA \"Mûsâ Çelebi\" (savaşta Mehmed, Süleyman, İsa, Mustafa ile birlikte)"
+        },
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\" (İsa, Mustafa ve Musa ile babasının gerisinde)"
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\" (Süleyman Aydın-Saruhan-Karesi askeriyle)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.5",
+        "R2.1",
+        "R2.7",
+        "R2.8",
+        "R3.42",
+        "R3.46",
+        "R3.8"
+      ]
+    },
+    {
+      "id": "kisi.kasim",
+      "adlar": {
+        "tr": "Kasım Çelebi",
+        "en": "Kasım Çelebi",
+        "pl": "Kasım Czelebi"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Bayezid'in küçük oğlu; kız kardeşi Fatma ile Bizans'a rehin verildi."
+      },
+      "oynanabilir": false,
+      "baba": "kisi.bayezid_i",
+      "mevcutOyunKimligi": "kasim",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1975",
+            "yer": "Uzunçarşılı, Belleten XXXIX/156 (1975), s. 661 (sayfa no sayımla"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 573"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1953",
+            "yer": "Uzunçarşılı, Belleten XVII/68 (1953), s. 519–523 (n. 7)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957B",
+            "yer": "Uzunçarşılı, Belleten XXI/82, s. 253–255"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KILIC-2011",
+            "yer": "Kılıç, Belleten LXXV/274, s. 746, 756, 761 (mezar kitabesi)"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "OT I, s. 301-315 (içerik görülemedi)",
+            "aktaran": "TTK-BELLETEN-UZUNCARSILI-1975"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "Başar, DİA \"Mûsâ Çelebi\" (savaşta Mehmed, Süleyman, İsa, Mustafa ile birlikte)"
+        },
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\" (İsa, Mustafa ve Musa ile babasının gerisinde)"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Başar, DİA \"Mustafa Çelebi, Düzme\" (Mustafa Hamîd ve Teke askerinin başında)"
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\" (Süleyman Aydın-Saruhan-Karesi askeriyle)"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "İnalcık, DİA \"Mehmed I\" (Kasım Bursa sarayında)"
+        }
+      ],
+      "not": "Rehin verilişin zamanı dört ayrı biçimde anlatılır. Süleyman'ın oğlu Orhan'la karıştırılmamalıdır. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.12",
+        "R1.14",
+        "R1.35",
+        "R1.36",
+        "R1.38",
+        "R1.6",
+        "R2.11",
+        "R2.20",
+        "R2.21",
+        "R2.26",
+        "R2.3",
+        "R2.31"
+      ]
+    },
+    {
+      "id": "kisi.fatma",
+      "adlar": {
+        "tr": "Fatma Hatun",
+        "en": "Fatma Hatun",
+        "pl": "Fatma Hatun"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Bayezid'in kızı; kardeşi Kasım ile Bizans'a rehin verildi."
+      },
+      "oynanabilir": false,
+      "baba": "kisi.bayezid_i",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 573"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1953",
+            "yer": "Uzunçarşılı, Belleten XVII/68 (1953), s. 519–523 (n. 7)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KESKIN-2014",
+            "yer": "Keskin, Belleten LXXVIII/283, s. 895"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "OT I, s. 316 (harem için)",
+            "aktaran": "TTK-BELLETEN-WITTEK-1943"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Başar, DİA \"Fetret Devri\" (hazine, arşiv, aile, Kasım ve Fatma)"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "İnalcık, DİA \"Mehmed I\""
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\""
+        },
+        {
+          "kaynak": "KILIC-2012",
+          "yer": "Kılıç, s. 288-289"
+        },
+        {
+          "kaynak": "ELAM-2011",
+          "yer": "Elam, s. 12"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.14",
+        "R2.1",
+        "R2.11",
+        "R2.31",
+        "R3.25"
+      ]
+    },
+    {
+      "id": "kisi.orhan",
+      "adlar": {
+        "tr": "Orhan Çelebi",
+        "en": "Orhan Çelebi",
+        "pl": "Orhan Czelebi"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Süleyman'ın oğlu; Bizans'ın Musa'ya karşı öne sürdüğü taht adayı."
+      },
+      "oynanabilir": false,
+      "baba": "kisi.suleyman",
+      "mevcutOyunKimligi": "orhan",
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+            "yer": "Kayapınar tanıtımı (Kastritsis s. 184-187: \"Musa'nın 1411-1412 Sırbistan seferleri ve Süleyman'ın oğlu Orhan'ın meydan okuması\")"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "D3 (Süleyman önce kardeşi Kasım ile kız kardeşi Fatma'yı, sonra oğlu Orhan'ı rehin verdi"
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "D4 (Orhan 1395-1429"
+        },
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\" (İsa, Mustafa ve Musa ile babasının gerisinde)"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Başar, DİA \"Mustafa Çelebi, Düzme\" (Mustafa Hamîd ve Teke askerinin başında)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.14",
+        "R1.27",
+        "R1.28",
+        "R2.18",
+        "R2.7",
+        "R3.25",
+        "R3.26"
+      ]
+    },
+    {
+      "id": "kisi.murad",
+      "adlar": {
+        "tr": "Murad (II. Murad)",
+        "en": "Murad (later Murad II)",
+        "pl": "Murad (późniejszy Murad II)"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Mehmed'in oğlu; 1421'de tahta çıktı."
+      },
+      "oynanabilir": false,
+      "baba": "kisi.mehmed",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 581"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957B",
+            "yer": "Uzunçarşılı, Belleten XXI/82 (1957), s. 253"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 373, 375",
+            "aktaran": "TTK-BELLETEN-WITTEK-1943"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (I. Murad'ın yanına)"
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "D4 (I. Murad türbesi yakınına)"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D11 İnalcık"
+        },
+        {
+          "kaynak": "MOLLAOGLU-2009",
+          "yer": "M4"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Giese s. 56)"
+        }
+      ],
+      "not": "Doğum yılı bu turda doğrulanmadı. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.33",
+        "R1.34",
+        "R1.35",
+        "R1.36",
+        "R2.10",
+        "R3.18",
+        "R3.39",
+        "R3.45",
+        "R3.46"
+      ]
+    },
+    {
+      "id": "kisi.selcuk_hatun",
+      "adlar": {
+        "tr": "Selçuk Hatun",
+        "en": "Selçuk Hatun",
+        "pl": "Selczuk Hatun"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Mehmed'in kızı; evliliği Uzunçarşılı'nın Belleten makalesinin konusudur."
+      },
+      "oynanabilir": false,
+      "baba": "kisi.mehmed",
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957B",
+            "yer": "Uzunçarşılı, Belleten XXI/82, s. 253–255"
+          }
+        ]
+      },
+      "kaynaklar": [],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.36"
+      ]
+    },
+    {
+      "id": "kisi.devlet_hatun",
+      "adlar": {
+        "tr": "Devlet Hatun",
+        "en": "Devlet Hatun",
+        "pl": "Dewlet Hatun"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Çelebi Mehmed'in annesi olarak anılır."
+      },
+      "oynanabilir": false,
+      "esler": [
+        "kisi.bayezid_i"
+      ],
+      "cocuklar": [
+        "kisi.mehmed"
+      ],
+      "guven": "C",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+            "yer": "Uzunçarşılı, Belleten XXI/81, s. 185 vd. (IV. bölüm başlığı"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi, Emîr\" (1389-90 sonrası Aydın-ili"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "İnalcık, DİA \"Mehmed I\" (Şevval 801 / Haziran 1399'dan itibaren Rum vilâyeti"
+        },
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\" (793/1391 Hamîd-ili sancakbeyi"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Y. Yücel (Süleyman'ın 1398 Sivas valiliği için s. 161 — eser adı DİA'da kısaltılmış)"
+        }
+      ],
+      "not": "Uzunçarşılı'nın bu konudaki bölümünün sonucu okunamadı; kimliği ve kökeni doğrulama bekliyor. Germiyanlı Devletşah Hatun ile karıştırılmamalıdır. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.37",
+        "R2.3"
+      ]
+    },
+    {
+      "id": "kisi.emine_hatun",
+      "adlar": {
+        "tr": "Emine Hatun",
+        "en": "Emine Hatun",
+        "pl": "Emine Hatun"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Dulkadırlı hanedan kızı; Mehmed'in eşi."
+      },
+      "oynanabilir": false,
+      "esler": [
+        "kisi.mehmed"
+      ],
+      "guven": "C",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (Evrenos ve Dulkadıroğlu Nâsırüddin Bey'in yardımcı kuvvetleri)"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D12 Yinanç (Nâsırüddin Mehmed kızını Çelebi Mehmed'e verdi, oğlu Süleyman'ı yardıma gönderdi — tarihsiz)"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "D3 (Tatar ve Türkmen tümenleri — Neşrî II 512-513)"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Evrenos'un oğlu Ali Bey aracı"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1 (Sırp, Macar, Bosna kuvvetleri)"
+        }
+      ],
+      "not": "Evlilik tarihi ve babasının kim olduğu doğrulanamadı. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.30"
+      ]
+    },
+    {
+      "id": "kisi.olivera",
+      "adlar": {
+        "tr": "Olivera Despina",
+        "en": "Olivera Despina",
+        "pl": "Oliwera Despina"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Sırp prensesi; Bayezid'in eşi, Stefan Lazarević'in kız kardeşi."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "ON-ARASTIRMA",
+          "yer": "Bölüm 3-4 (kişiler)"
+        }
+      ],
+      "not": "TTK kaynağı doğrulanamadı. Bu kayıt mevcut oyun verisinden devralındı ve bu turda yeniden doğrulanmadı; doğrulama bekliyor."
+    },
+    {
+      "id": "kisi.devletsah",
+      "adlar": {
+        "tr": "Devletşah Hatun",
+        "en": "Devletşah Hatun",
+        "pl": "Dewletszah Hatun"
+      },
+      "grup": "hanedan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Germiyanlı; Bayezid'in eşi."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "ON-ARASTIRMA",
+          "yer": "Bölüm 3-4 (kişiler)"
+        }
+      ],
+      "not": "Hangi şehzadelerin annesi olduğu bu turda doğrulanamadı; brief'teki \"İsa ve Musa'nın annesi\" bilgisi kaynakla teyit edilmedi. TTK kaynağı doğrulanamadı. Bu kayıt mevcut oyun verisinden devralındı ve bu turda yeniden doğrulanmadı; doğrulama bekliyor."
+    },
+    {
+      "id": "kisi.candarli_ali",
+      "adlar": {
+        "tr": "Çandarlı Ali Paşa",
+        "en": "Çandarlı Ali Paşa",
+        "pl": "Czandarly Ali Pasza"
+      },
+      "grup": "devlet_adami",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": "1406-12-18",
+        "tip": "dogal",
+        "yer": "İznik (mezarı)",
+        "guven": "A"
+      },
+      "rol": {
+        "tr": "Bayezid'in ve ardından Süleyman'ın veziri; Süleyman'ı Ankara'dan çıkaranlardan."
+      },
+      "oynanabilir": false,
+      "taraf": [
+        {
+          "kime": "kisi.suleyman",
+          "baslangic": "1402-07",
+          "bitis": "1406-12-18"
+        }
+      ],
+      "mevcutOyunKimligi": "candarli_ali",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, Belleten V/20 (1941), s. 568–569"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 572"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-CVA",
+            "yer": "Uzunçarşılı, *Çandarlı Vezir Ailesi*, s. 31-45 (içerik görülemedi)",
+            "aktaran": "TTK-BELLETEN-UZUNCARSILI-1941"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Başar, DİA \"Fetret Devri\""
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\""
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Aktepe, DİA \"Çandarlı Ali Paşa\""
+        }
+      ],
+      "not": "Vezirliği 1402'de değil, çok önce başlar; brief'teki \"vezirlik 1402-1406\" ifadesi yanıltıcıdır. Ölüm tarihi mezar kitabesine dayanır. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.21",
+        "R1.22",
+        "R1.23",
+        "R1.3",
+        "R1.38",
+        "R2.1",
+        "R2.10",
+        "R2.33",
+        "R2.40",
+        "R2.41",
+        "R2.42",
+        "R2.44"
+      ]
+    },
+    {
+      "id": "kisi.candarli_ibrahim",
+      "adlar": {
+        "tr": "Çandarlı İbrahim Paşa",
+        "en": "Çandarlı İbrahim Paşa",
+        "pl": "Czandarly Ibrahim Pasza"
+      },
+      "grup": "devlet_adami",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Ali Paşa'nın kardeşi; Musa'nın elçisi olarak gittiği İstanbul'dan dönmedi, Mehmed'e geçti."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "candarli_ibrahim",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957B",
+            "yer": "Uzunçarşılı, Belleten XXI/82, s. 253–255"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, Belleten 5/20, s. 560"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 375-388 (serbest bırakılış 375-376",
+            "aktaran": "TTK-BELLETEN-UZUNCARSILI-1957B"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D5 Aktepe (1420'de ikinci vezir"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 Öztürk (İbrahim'i Musa'nın veziri ve Mehmed'in vezir-i âzamı gösterir)"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (ayrıca kulu Azeb Bey mîralem"
+        },
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "Kastritsis'e göre Kör Şah Melik ile Çandarlı İbrahim aynı kişi olabilir)"
+        }
+      ],
+      "not": "Ali Paşa'nın hemen ardından vezir olduğu bilgisi Uzunçarşılı'ya göre yanlıştır. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.36",
+        "R3.20",
+        "R3.24",
+        "R3.3",
+        "R3.46"
+      ]
+    },
+    {
+      "id": "kisi.bayezid_pasa",
+      "adlar": {
+        "tr": "Bayezid Paşa",
+        "en": "Bayezid Paşa",
+        "pl": "Bajazyd Pasza"
+      },
+      "grup": "devlet_adami",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Mehmed'in lalası ve baş komutanı; sonra veziri."
+      },
+      "oynanabilir": false,
+      "taraf": [
+        {
+          "kime": "kisi.mehmed"
+        }
+      ],
+      "mevcutOyunKimligi": "bayezid_pasa",
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 581 (n. 36: Halil Ethem no. 92)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1939",
+            "yer": "Uzunçarşılı, Belleten III/11–12, s. 390 (n. 1: Bayezid Paşa, Hacı İvaz Paşa, Sofu Bayezid, Bicaroğlu Hamza Bey Amasya–Tokat çevresinden)"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 375-388 (serbest bırakılış 375-376",
+            "aktaran": "TTK-BELLETEN-WITTEK-1943"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D9 (Gelibolu 15 Ağustos 1421"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 Öztürk (İbrahim'i Musa'nın veziri ve Mehmed'in vezir-i âzamı gösterir)"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2"
+        },
+        {
+          "kaynak": "MOLLAOGLU-2009",
+          "yer": "M3 (isyanın bastırılması 18 Aralık 1416)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.33",
+        "R3.3",
+        "R3.34",
+        "R3.43",
+        "R3.46"
+      ]
+    },
+    {
+      "id": "kisi.kor_sah_melik",
+      "adlar": {
+        "tr": "Kör Şah Melik",
+        "en": "Kör Şah Melik",
+        "pl": "Kör Szah Melik"
+      },
+      "grup": "devlet_adami",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Musa'nın veziri; sonra Mehmed'e geçti."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "kor_sah_melik",
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-IPSIRLI-1997",
+            "yer": "İpşirli, Belleten 61/232, s. 608-609"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 339, 362",
+            "aktaran": "TTK-BELLETEN-IPSIRLI-1997"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten 7/27, s. 576 (Bedreddin kadıasker)"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D10 (Bedreddin kazasker 814/1411)"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (ayrıca kulu Azeb Bey mîralem"
+        },
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "Kastritsis'e göre Kör Şah Melik ile Çandarlı İbrahim aynı kişi olabilir)"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (\"İbrahim Paşa ve Kör Şahmelik'i\" vezir)"
+        },
+        {
+          "kaynak": "BIRINCIL-AKTARIM",
+          "yer": "Aşıkpaşazade s. 83-84"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.20",
+        "R3.28"
+      ]
+    },
+    {
+      "id": "kisi.mihaloglu_mehmed",
+      "adlar": {
+        "tr": "Mihaloğlu Mehmed Bey",
+        "en": "Mihaloğlu Mehmed Bey",
+        "pl": "Mihaloğlu Mehmed Bej"
+      },
+      "grup": "uc_beyi",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Akıncı beyi; Musa'nın beylerbeyi. 1413'ten sonra Tokat'ta hapsedildi."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "mihaloglu_mehmed",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 576–578"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+            "yer": "Uzunçarşılı, Belleten XXI/81, s. 182–183"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-IPSIRLI-1997",
+            "yer": "İpşirli, Belleten 61/232, s. 608-609"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 339, 362",
+            "aktaran": "TTK-BELLETEN-WITTEK-1943"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-TRIFONOV-1996",
+            "yer": "Trifonov, Belleten 60/229 (Evliya'ya göre 814/1411'de Provadi vb. Mihalzade Mehmed Bey'in yardımıyla alındı)"
+          },
+          {
+            "kaynak": "TTK-NESRI",
+            "yer": "Neşrî II (Öztürk'ün atıf yaptığı kısım, s. 503-507 arası)",
+            "aktaran": "TTK-BELLETEN-WITTEK-1943"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UYANIK-1991",
+            "yer": "Uyanık, Belleten 55/213"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D10 (Bedreddin kazasker 814/1411)"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (ayrıca kulu Azeb Bey mîralem"
+        },
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "Kastritsis'e göre Kör Şah Melik ile Çandarlı İbrahim aynı kişi olabilir)"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (\"İbrahim Paşa ve Kör Şahmelik'i\" vezir)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.27",
+        "R1.28",
+        "R1.30",
+        "R1.32",
+        "R3.20",
+        "R3.22",
+        "R3.24",
+        "R3.33",
+        "R3.39",
+        "R3.46"
+      ]
+    },
+    {
+      "id": "kisi.mihaloglu_yahsi",
+      "adlar": {
+        "tr": "Mihaloğlu Yahşi Bey",
+        "en": "Mihaloğlu Yahşi Bey",
+        "pl": "Mihaloğlu Jahszi Bej"
+      },
+      "grup": "uc_beyi",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Uç beyi; bir anlatıma göre Çamurlu'da Musa'yı yakalayanlardan."
+      },
+      "oynanabilir": false,
+      "guven": "B",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D6"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.30",
+        "R3.34",
+        "R3.39"
+      ]
+    },
+    {
+      "id": "kisi.evrenos",
+      "adlar": {
+        "tr": "Evrenos Bey",
+        "en": "Evrenos Bey",
+        "pl": "Ewrenos Bej"
+      },
+      "grup": "uc_beyi",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": "1417-11-17",
+        "tip": "dogal",
+        "yer": "Yenice-i Vardar",
+        "guven": "A"
+      },
+      "rol": {
+        "tr": "Rumeli'nin en büyük uç beyi; 1413'te Mehmed'i destekledi."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "evrenos",
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-KILIC-2011",
+            "yer": "Kılıç, Belleten LXXV/274, s. 746, 756, 761 (mezar kitabesi)"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Başar, DİA \"Fetret Devri\""
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\""
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Aktepe, DİA \"Çandarlı Ali Paşa\""
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (Ahvâl'e göre Evrenos ile Mehmed'in öncüleri arasında bir hafta süren çarpışmalar, sonra Mehmed Rum'a çekildi)"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Süleyman Sivrihisar'da \"Karaman-oğlu tarafından mağlup edildi\")"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "D3"
+        }
+      ],
+      "not": "Ölüm tarihi mezar kitabesine dayanır. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.30",
+        "R1.38",
+        "R2.10",
+        "R2.33",
+        "R2.42",
+        "R3.1",
+        "R3.16",
+        "R3.21",
+        "R3.30",
+        "R3.31",
+        "R3.37",
+        "R3.4"
+      ]
+    },
+    {
+      "id": "kisi.burak_bey",
+      "adlar": {
+        "tr": "Burak (Barak) Bey",
+        "en": "Burak (Barak) Bey",
+        "pl": "Burak (Barak) Bej"
+      },
+      "grup": "uc_beyi",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Evrenos'un oğlu; bir anlatıma göre Çamurlu'da Musa'yı yakalayanlardan."
+      },
+      "oynanabilir": false,
+      "guven": "B",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Yalova"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (Vize suyu"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1 (Musa Zağra, Değirmendere, Çamurluova'ya çekildi)"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (Kara Halil'in öncüleri yenildi)"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D6"
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "D4 (1407'de Evrenosoğlu Barak Angelokastro'yu aldı)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.31",
+        "R3.34",
+        "R3.37"
+      ]
+    },
+    {
+      "id": "kisi.pasa_yigit",
+      "adlar": {
+        "tr": "Paşa Yiğit Bey",
+        "en": "Paşa Yiğit Bey",
+        "pl": "Pasza Jigit Bej"
+      },
+      "grup": "uc_beyi",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Üsküp uç beyi; Musa'dan Mehmed'e geçti."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "pasa_yigit",
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten 7/27, s. 578 (zaferden sonra beyler Mehmed'in müdahalesini istemeyi sürdürdü)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+            "yer": "Kayapınar tanıtımı (Kastritsis s. 182-184: Mehmed'in ikinci seferi)"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1 (Paşa Yiğit ve Mihaloğlu Stefan'a kaçtı"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (Imber s. 71: Stefan'la ortak girişim sel yüzünden bozuldu)"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (ertesi yıl İstanbul yakınında sonuçsuz ikinci savaş)"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (ikinci başarısız geçiş)"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "Uzunçarşılı, \"Mehmed I\", İA VII, s. 500"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.16",
+        "R3.29",
+        "R3.31"
+      ]
+    },
+    {
+      "id": "kisi.sinan_bey",
+      "adlar": {
+        "tr": "Tırhala Beyi Sinan Bey",
+        "en": "Sinan Bey of Trikala",
+        "pl": "Sinan Bej z Trikali"
+      },
+      "grup": "uc_beyi",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Tırhala (Tesalya) beyi; Musa'dan Mehmed'e geçti."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "sinan_bey",
+      "guven": "B",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Yalova"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (Vize suyu"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1 (Musa Zağra, Değirmendere, Çamurluova'ya çekildi)"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (Kara Halil'in öncüleri yenildi)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.31"
+      ]
+    },
+    {
+      "id": "kisi.umur_bey",
+      "adlar": {
+        "tr": "Timurtaş Paşaoğlu Umur Bey",
+        "en": "Umur Bey, son of Timurtaş Paşa",
+        "pl": "Umur Bej, syn Timurtasza Paszy"
+      },
+      "grup": "komutan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Çamurlu'da Musa'nın yanında kalan beylerden."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "umur_bey",
+      "guven": "B",
+      "ttk": {
+        "durum": "ikincil_atif",
+        "atiflar": [
+          {
+            "kaynak": "TTK-NESRI",
+            "yer": "Neşrî II (Öztürk'ün atıf yaptığı kısım, s. 503-507 arası)",
+            "aktaran": "TDV-FETRET"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (Mihaloğlu Mehmed ve Timurtaş Paşaoğlu Umur Bey)"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (\"Mihaloğlu Mehmed, Timurtaş Paşaoğlu ve Umur Bey\" — ayrı kişiler gibi yazılmış"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.30",
+        "R3.33"
+      ]
+    },
+    {
+      "id": "kisi.sari_timurtas",
+      "adlar": {
+        "tr": "Timurtaş Paşa",
+        "en": "Timurtaş Paşa",
+        "pl": "Timurtasz Pasza"
+      },
+      "grup": "komutan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "İsa'nın çevresinde anılan komutan; Dukas'ta İsa'nın ölümüyle ilişkilendirilen \"Temirtes\"."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "sari_timurtas",
+      "guven": "C",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+            "yer": "Uzunçarşılı, Belleten XXI/81 (1957), s. 176"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+            "yer": "Kayapınar, Belleten s. 797 (Kastritsis s. 81-89 \"Ulubad'da Yığınak: Mehmed'in Germiyan ile ittifakı\")"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "OT I, s. 325-337",
+            "aktaran": "TTK-BELLETEN-UZUNCARSILI-1957A"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\" (İsa Ermenidağı ve Domaniç geçitlerini tuttu"
+        },
+        {
+          "kaynak": "KILIC-2012",
+          "yer": "Kılıç, s. 292 (Mehmed–Yâkub sevgendnâmesi — Ş. Tekin"
+        },
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "Kastritsis 86)"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Başar, DİA \"Fetret Devri\" (Mehmed paylaşım teklif etti)"
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\""
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Aktepe, DİA \"Çandarlı Ali Paşa\""
+        },
+        {
+          "kaynak": "ELAM-2011",
+          "yer": "Elam, s. 10 (Schreiner kr. 12 §12: babalarının ölümünden sonra İsa ile \"Kyritzes\" savaştı, 5000 ölü"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "İnalcık, DİA \"Mehmed I\""
+        },
+        {
+          "kaynak": "BIRINCIL-AKTARIM",
+          "yer": "Clavijo 22 Mart 1404: Karadeniz Ereğlisi ve Samsun Süleyman'a bağlı)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.2",
+        "R2.1",
+        "R2.10",
+        "R2.35",
+        "R2.36",
+        "R2.39",
+        "R2.40"
+      ]
+    },
+    {
+      "id": "kisi.koyun_musasi",
+      "adlar": {
+        "tr": "Koyun Musası",
+        "en": "Koyun Musası",
+        "pl": "Kojun Musasy"
+      },
+      "grup": "komutan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Musa'nın adamı; bir anlatıma göre Süleyman'ı öldüren kişi."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "koyun_musasi",
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten 7/27, s. 576 (Konstantin Kostenečki'ye göre: halk ormanlardan çıkıp peşine düştü, yakalanıp boğazlandı) — köy adı ve Koyun Musası yok"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Düğüncü Babaeski köylerinden"
+        },
+        {
+          "kaynak": "BIRINCIL-AKTARIM",
+          "yer": "anonim vekayinâmeler: köylüler öldürdü, öfkelenen Musa köylüleri evlerinde yaktırdı"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (Musa'nın adamlarınca yakalanıp boğduruldu)"
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "D4"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.17"
+      ]
+    },
+    {
+      "id": "kisi.derzi_saruca",
+      "adlar": {
+        "tr": "Derzi Saruca",
+        "en": "Derzi Saruca",
+        "pl": "Derzi Sarudża"
+      },
+      "grup": "komutan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Bir anlatıma göre Musa'yı yakalayan kulu."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D6"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.34"
+      ]
+    },
+    {
+      "id": "kisi.hasan_aga",
+      "adlar": {
+        "tr": "Hasan Ağa",
+        "en": "Hasan Ağa",
+        "pl": "Hasan Aga"
+      },
+      "grup": "komutan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Yeniçeri ağası; 1411'de Süleyman'dan Musa'ya geçti."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "hasan_aga",
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, Belleten V/20 (1941), s. 568–569"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 572"
+          },
+          {
+            "kaynak": "TTK-NESRI",
+            "yer": "Neşrî II, s. 482 vdd.",
+            "aktaran": "TTK-BELLETEN-UZUNCARSILI-1941"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Başar, DİA \"Fetret Devri\""
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\""
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Aktepe, DİA \"Çandarlı Ali Paşa\""
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "D3"
+        }
+      ],
+      "not": "Brief'teki \"Mehmed tarafında, Çamurlu'da Musa'ca öldürüldü\" bilgisi doğrulanamadı. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.3",
+        "R2.1",
+        "R2.10",
+        "R2.43",
+        "R3.16",
+        "R3.36"
+      ]
+    },
+    {
+      "id": "kisi.eyne_bey",
+      "adlar": {
+        "tr": "Eyne Bey",
+        "en": "Eyne Bey",
+        "pl": "Ejne Bej"
+      },
+      "grup": "komutan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Subaşı; Ankara'dan sonra Süleyman'ı savaş alanından çıkaranlardan."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "eyne_bey",
+      "guven": "B",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Başar, DİA \"Fetret Devri\""
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\""
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Aktepe, DİA \"Çandarlı Ali Paşa\""
+        },
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\" (İsa Ermenidağı ve Domaniç geçitlerini tuttu"
+        },
+        {
+          "kaynak": "KILIC-2012",
+          "yer": "Kılıç, s. 292 (Mehmed–Yâkub sevgendnâmesi — Ş. Tekin"
+        },
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "Kastritsis 86)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R2.10",
+        "R2.35"
+      ]
+    },
+    {
+      "id": "kisi.azab_bey",
+      "adlar": {
+        "tr": "Azab Bey",
+        "en": "Azab Bey",
+        "pl": "Azab Bej"
+      },
+      "grup": "komutan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Musa'nın çevresinde anılan bey."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "ON-ARASTIRMA",
+          "yer": "Bölüm 3-4 (kişiler)"
+        }
+      ],
+      "not": "TTK kaynağı doğrulanamadı. Bu kayıt mevcut oyun verisinden devralındı ve bu turda yeniden doğrulanmadı; doğrulama bekliyor."
+    },
+    {
+      "id": "kisi.hamza_bey",
+      "adlar": {
+        "tr": "Hamza Bey",
+        "en": "Hamza Bey",
+        "pl": "Hamza Bej"
+      },
+      "grup": "komutan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Bayezid Paşa'nın kardeşi; Mehmed'in komutanlarından."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 581 (n. 36: Halil Ethem no. 92)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1939",
+            "yer": "Uzunçarşılı, Belleten III/11–12, s. 390 (n. 1: Bayezid Paşa, Hacı İvaz Paşa, Sofu Bayezid, Bicaroğlu Hamza Bey Amasya–Tokat çevresinden)"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (Mihaloğlu Mehmed ve Timurtaş Paşaoğlu Umur Bey)"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (\"Mihaloğlu Mehmed, Timurtaş Paşaoğlu ve Umur Bey\" — ayrı kişiler gibi yazılmış"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.33",
+        "R3.33"
+      ]
+    },
+    {
+      "id": "kisi.firuz_bey",
+      "adlar": {
+        "tr": "Firuz Bey",
+        "en": "Firuz Bey",
+        "pl": "Firuz Bej"
+      },
+      "grup": "komutan",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Bayezid döneminden gelen bey; oğlu Yakub Bey Ankara muhafızıydı."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+            "yer": "Uzunçarşılı, Belleten XXI/81 (1957), s. 176"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "D4 (Bursa: Ramazan 806 / Mart 1404"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "D3 (Mehmed Bursa ve Ankara'yı 806/1403-04'te yitirdi)"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Mehmed Ankara'da Firuzoğlu Yakub Bey'i bıraktı)"
+        },
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "T4 (Kastritsis s. 112-118)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.2",
+        "R3.0"
+      ]
+    },
+    {
+      "id": "kisi.haci_ivaz",
+      "adlar": {
+        "tr": "Hacı İvaz Paşa",
+        "en": "Hacı İvaz Paşa",
+        "pl": "Hadży Iwaz Pasza"
+      },
+      "grup": "devlet_adami",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Mehmed'in adamlarından; Karamanoğlu kuşatmasında Bursa'yı savunan subaşı."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-KESKIN-2014",
+            "yer": "Keskin, Belleten LXXVIII/283, s. 901"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 581 (n. 36: Halil Ethem no. 92)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1939",
+            "yer": "Uzunçarşılı, Belleten III/11–12, s. 390 (n. 1: Bayezid Paşa, Hacı İvaz Paşa, Sofu Bayezid, Bicaroğlu Hamza Bey Amasya–Tokat çevresinden)"
+          }
+        ]
+      },
+      "kaynaklar": [],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.31",
+        "R1.33"
+      ]
+    },
+    {
+      "id": "kisi.imamzade_halil",
+      "adlar": {
+        "tr": "İmamzade Halil Paşa",
+        "en": "İmamzade Halil Paşa",
+        "pl": "Imamzade Halil Pasza"
+      },
+      "grup": "devlet_adami",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Mehmed'in vezirlerinden olarak anılır."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "imamzade_halil",
+      "guven": "C",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "OYUN-V1",
+          "yer": "kisiler › imamzade_halil"
+        }
+      ],
+      "not": "TTK kaynağı doğrulanamadı. Bu kayıt mevcut oyun verisinden devralındı ve bu turda yeniden doğrulanmadı; doğrulama bekliyor."
+    },
+    {
+      "id": "kisi.seyh_ramazan",
+      "adlar": {
+        "tr": "Şeyh Ramazan",
+        "en": "Sheikh Ramazan",
+        "pl": "Szejch Ramazan"
+      },
+      "grup": "ulema_edip",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Süleyman'ın Timur'a gönderdiği elçi."
+      },
+      "oynanabilir": false,
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, Belleten V/20, s. 559–560 (Yezdî'ye dayanarak)"
+          }
+        ]
+      },
+      "kaynaklar": [],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.11"
+      ]
+    },
+    {
+      "id": "kisi.seyh_bedreddin",
+      "adlar": {
+        "tr": "Şeyh Bedreddin",
+        "en": "Sheikh Bedreddin",
+        "pl": "Szejch Bedreddin"
+      },
+      "grup": "ulema_edip",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": "1416..1420",
+        "tip": "idam",
+        "yer": "Serez",
+        "guven": "B"
+      },
+      "rol": {
+        "tr": "Fakih ve mutasavvıf; Musa'nın kazaskeri. 1413'te İznik'e sürüldü."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "seyh_bedreddin",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 576–578"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+            "yer": "Uzunçarşılı, Belleten XXI/81, s. 182–183"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UYANIK-1991",
+            "yer": "Uyanık, Belleten LV/213, s. 346 (1416)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-IPSIRLI-1997",
+            "yer": "İpşirli, Belleten 61/232, s. 608-609"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 339, 362",
+            "aktaran": "TTK-BELLETEN-WITTEK-1943"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D10 (Bedreddin kazasker 814/1411)"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (ayrıca kulu Azeb Bey mîralem"
+        },
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "Kastritsis'e göre Kör Şah Melik ile Çandarlı İbrahim aynı kişi olabilir)"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (\"İbrahim Paşa ve Kör Şahmelik'i\" vezir)"
+        },
+        {
+          "kaynak": "MOLLAOGLU-2009",
+          "yer": "M3 (isyanın bastırılması 18 Aralık 1416)"
+        }
+      ],
+      "not": "İdam yılı ihtilaflıdır (1416 / 1420). Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.28",
+        "R1.30",
+        "R1.32",
+        "R3.20",
+        "R3.39",
+        "R3.43"
+      ]
+    },
+    {
+      "id": "kisi.borkluce_mustafa",
+      "adlar": {
+        "tr": "Börklüce Mustafa",
+        "en": "Börklüce Mustafa",
+        "pl": "Börklüdże Mustafa"
+      },
+      "grup": "ulema_edip",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Bedreddin'e bağlanan Aydın-ili ayaklanmasının önderi."
+      },
+      "oynanabilir": false,
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten 7/27, s. 585-586 (Aydın'da isyan patlayınca Bedreddin Mircea ile anlaşıp Eflak'a, oradan Rumeli'ye)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UYANIK-1991",
+            "yer": "Uyanık, Belleten 55/213 (hareket 1416'da)"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D10 Dindar (kaçış muhtemelen 1416"
+        },
+        {
+          "kaynak": "MOLLAOGLU-2009",
+          "yer": "M3 (isyanın bastırılması 18 Aralık 1416)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.43"
+      ]
+    },
+    {
+      "id": "kisi.torlak_kemal",
+      "adlar": {
+        "tr": "Torlak Kemal",
+        "en": "Torlak Kemal",
+        "pl": "Torlak Kemal"
+      },
+      "grup": "ulema_edip",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Bedreddin'e bağlanan Manisa ayaklanmasının önderi."
+      },
+      "oynanabilir": false,
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten 7/27, s. 585-586 (Aydın'da isyan patlayınca Bedreddin Mircea ile anlaşıp Eflak'a, oradan Rumeli'ye)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UYANIK-1991",
+            "yer": "Uyanık, Belleten 55/213 (hareket 1416'da)"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D10 Dindar (kaçış muhtemelen 1416"
+        },
+        {
+          "kaynak": "MOLLAOGLU-2009",
+          "yer": "M3 (isyanın bastırılması 18 Aralık 1416)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.43"
+      ]
+    },
+    {
+      "id": "kisi.fazlullah",
+      "adlar": {
+        "tr": "Gebze Kadısı Fazlullah",
+        "en": "Fazlullah, kadi of Gebze",
+        "pl": "Fazlullah, kadi Gebze"
+      },
+      "grup": "ulema_edip",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Mehmed ile İmparator Manuel arasında aracı."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "fazlullah",
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten 7/27, s. 578 (imparator Mehmed'i Avrupa'ya geçirmeyi vaat etti) — Fazlullah adı yok"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (anonim vekayinâme, Giese s. 55"
+        },
+        {
+          "kaynak": "BIRINCIL-AKTARIM",
+          "yer": "Aşıkpaşazade s. 83-84"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.28"
+      ]
+    },
+    {
+      "id": "kisi.ahmedi",
+      "adlar": {
+        "tr": "Ahmedî",
+        "en": "Ahmedî",
+        "pl": "Ahmedi"
+      },
+      "grup": "ulema_edip",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Şair; Süleyman'ın çevresinde bulundu."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "ahmedi",
+      "guven": "C",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "OYUN-V1",
+          "yer": "kisiler › ahmedi"
+        }
+      ],
+      "not": "TTK kaynağı doğrulanamadı. Bu kayıt mevcut oyun verisinden devralındı ve bu turda yeniden doğrulanmadı; doğrulama bekliyor."
+    },
+    {
+      "id": "kisi.karamanoglu_mehmed",
+      "adlar": {
+        "tr": "Karamanoğlu Mehmed Bey",
+        "en": "Mehmed Bey of Karaman",
+        "pl": "Mehmed Bej Karamanida"
+      },
+      "grup": "anadolu_beyi",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Karaman beyi; 1413'te Bursa'yı kuşattı."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "karamanoglu_mehmed",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-KESKIN-2014",
+            "yer": "Keskin, Belleten LXXVIII/283, s. 901"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, Belleten 5/20, s. 571 (Ali Paşa sağken Süleyman Ankara'dan Ege'ye kadar hâkimdi) — Sivrihisar için yok"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten 7/27, s. 575 (Mehmed bağımsız beylerin sempatisini kazandı"
+          },
+          {
+            "kaynak": "TTK-NESRI",
+            "yer": "Neşrî II, s. 519-520 (Bursa kuşatması)",
+            "aktaran": "TTK-BELLETEN-KESKIN-2014"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D8 Emecen (1405 yazı Ayasuluk hazırlığı"
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "D4 (Evrenos'un Karaman'a gönderilmesi)"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (Ahvâl: önce Yenişehir, sonra Sivrihisar"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Süleyman Sivrihisar'da \"Karaman-oğlu tarafından mağlup edildi\")"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "D3"
+        },
+        {
+          "kaynak": "KILIC-2012",
+          "yer": "Kılıç, s. 286-294"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Başar, DİA \"Mûsâ Çelebi\" ve \"Fetret Devri\""
+        },
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\": 1403 yazında Edirne'ye"
+        },
+        {
+          "kaynak": "ELAM-2011",
+          "yer": "Elam s. 14 (Mehmed Bursa'dan Ankara'ya çekildi)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.31",
+        "R1.35",
+        "R2.18",
+        "R2.22",
+        "R2.38",
+        "R2.41",
+        "R2.42",
+        "R3.4",
+        "R3.40",
+        "R3.5",
+        "R3.7"
+      ]
+    },
+    {
+      "id": "kisi.yakub2",
+      "adlar": {
+        "tr": "Germiyanoğlu II. Yakub Bey",
+        "en": "Yakub II of Germiyan",
+        "pl": "Jakub II z Germijanu"
+      },
+      "grup": "anadolu_beyi",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Germiyan beyi; Timur'la beyliğini geri aldı, Musa'nın emanet edildiği bey."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "yakub2",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+            "yer": "Uzunçarşılı, Belleten XXI/81, s. 185 vd. (IV. bölüm başlığı"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+            "yer": "Kayapınar, Belleten s. 797 (Kastritsis s. 81-89 \"Ulubad'da Yığınak: Mehmed'in Germiyan ile ittifakı\")"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "OT I, s. 325-337",
+            "aktaran": "TTK-BELLETEN-UZUNCARSILI-1957A"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, \"Çandarlı Zâde Ali Paşa Vakfiyesi\", Belleten 5/20, s. 569-570"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten 7/27, s. 575"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\" (İsa Ermenidağı ve Domaniç geçitlerini tuttu"
+        },
+        {
+          "kaynak": "KILIC-2012",
+          "yer": "Kılıç, s. 292 (Mehmed–Yâkub sevgendnâmesi — Ş. Tekin"
+        },
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "Kastritsis 86)"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Başar, DİA \"Fetret Devri\" (Mehmed paylaşım teklif etti)"
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "D4 (Bursa: Ramazan 806 / Mart 1404"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "D3 (Mehmed Bursa ve Ankara'yı 806/1403-04'te yitirdi)"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Mehmed Ankara'da Firuzoğlu Yakub Bey'i bıraktı)"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "DİA \"Yıldırım Külliyesi\" (türbe kitabesi: 809/1406'da Bayezid'in oğlu Süleyman yaptırdı)"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (Cemâle Kalesi, Ahvâl)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.37",
+        "R2.22",
+        "R2.25",
+        "R2.35",
+        "R3.0",
+        "R3.5"
+      ]
+    },
+    {
+      "id": "kisi.isfendiyar",
+      "adlar": {
+        "tr": "İsfendiyar Bey",
+        "en": "İsfendiyar Bey",
+        "pl": "Isfendijar Bej"
+      },
+      "grup": "anadolu_beyi",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Candaroğlu beyi (Kastamonu, Sinop); İsa'nın müttefiki, Musa'yı Sinop'tan Eflak'a geçirdi."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "isfendiyar",
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten 7/27, s. 576 (Osmanlı topraklarında görünüşü \"1409 yılının sonlarında olmalıdır\")"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 335-336",
+            "aktaran": "TTK-BELLETEN-WITTEK-1943"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UYANIK-1991",
+            "yer": "Uyanık, Belleten 55/213 (hareket 1416'da)"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "ELAM-2011",
+          "yer": "M1 Elam (tartışmanın özeti)"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1 Başar (tarihsiz, bağlamdan 1409)"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 Başar (1409)"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 Öztürk (1409)"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "D3 İnalcık (809/1406)"
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "D4 Kayapınar (1406 sonları)"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D12 Günal (Sinop'tan Eflak beyinin elindeki Kili limanına)"
+        },
+        {
+          "kaynak": "MOLLAOGLU-2009",
+          "yer": "M3 (isyanın bastırılması 18 Aralık 1416)"
+        },
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\": 1403 yazında Edirne'ye"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.36",
+        "R2.1",
+        "R2.15",
+        "R2.18",
+        "R2.38",
+        "R2.44",
+        "R3.43",
+        "R3.7"
+      ]
+    },
+    {
+      "id": "kisi.cuneyd",
+      "adlar": {
+        "tr": "İzmiroğlu Cüneyd Bey",
+        "en": "Cüneyd Bey of İzmir",
+        "pl": "Dżunejd Bej z Izmiru"
+      },
+      "grup": "anadolu_beyi",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "İzmir ve Aydın-ili hâkimi; her kardeşle sırayla anlaştı."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "cuneyd",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-ARIKAN-1990",
+            "yer": "Arıkan, Belleten LIV/209 (Cüneyd İzmir'i, ardından 1404'te Ayasuluğ'u aldı"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-AB",
+            "yer": "AB, s. 115-118",
+            "aktaran": "TTK-BELLETEN-ARIKAN-1990"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, Belleten 5/20, s. 571 (Ali Paşa sağken Süleyman Ankara'dan Ege'ye kadar hâkimdi) — Sivrihisar için yok"
+          },
+          {
+            "kaynak": "TTK-NESRI",
+            "yer": "Neşrî II, s. 519-520 (Bursa kuşatması)",
+            "aktaran": "TTK-BELLETEN-ARIKAN-1990"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten 7/27, s. 585 (Mustafa Rumeli'yi karıştırdı: \"1415 yazı\")"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-OT1",
+            "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 367-368 (1947 baskısı)",
+            "aktaran": "TTK-BELLETEN-ARIKAN-1990"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Emecen, DİA \"Cüneyd Bey\" (Cüneyd ve Kara Hasan İzmir ve Ayasuluk'u ele geçirdi, Süleyman'a bağlılık bildirdi"
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "D4 (Evrenos'un Karaman'a gönderilmesi)"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (Ahvâl: önce Yenişehir, sonra Sivrihisar"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Süleyman Sivrihisar'da \"Karaman-oğlu tarafından mağlup edildi\")"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "D3"
+        },
+        {
+          "kaynak": "MOLLAOGLU-2009",
+          "yer": "M3 (Ocak 1415 yardım arayışı"
+        },
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\": 1403 yazında Edirne'ye"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Karamanoğlu Mehmed'e. Başar, DİA \"Fetret Devri\": Süleyman'ın isteğiyle Edirne'ye gönderildi, orduyla döndü, Bursa direndi"
+        },
+        {
+          "kaynak": "ELAM-2011",
+          "yer": "Elam s. 14 (Mehmed Bursa'dan Ankara'ya çekildi)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R2.1",
+        "R2.18",
+        "R2.38",
+        "R2.41",
+        "R2.43",
+        "R3.4",
+        "R3.40",
+        "R3.42",
+        "R3.46"
+      ]
+    },
+    {
+      "id": "kisi.umur2",
+      "adlar": {
+        "tr": "Aydınoğlu II. Umur Bey",
+        "en": "Umur II of Aydın",
+        "pl": "Umur II z Ajdynu"
+      },
+      "grup": "anadolu_beyi",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": "1405",
+        "tip": "belirsiz",
+        "yer": "Aydın-ili",
+        "guven": "C"
+      },
+      "rol": {
+        "tr": "Timur'un yeniden kurduğu Aydın beyliğinin beyi; Cüneyd'in rakibi."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-ARIKAN-1990",
+            "yer": "Arıkan, Belleten LIV/209 (Cüneyd İzmir'i, ardından 1404'te Ayasuluğ'u aldı"
+          },
+          {
+            "kaynak": "TTK-UZUNCARSILI-AB",
+            "yer": "AB, s. 115-118",
+            "aktaran": "TTK-BELLETEN-ARIKAN-1990"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Emecen, DİA \"Cüneyd Bey\" (Cüneyd ve Kara Hasan İzmir ve Ayasuluk'u ele geçirdi, Süleyman'a bağlılık bildirdi"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R2.18",
+        "R2.43"
+      ]
+    },
+    {
+      "id": "kisi.hizir_sah",
+      "adlar": {
+        "tr": "Saruhanoğlu Hızır Şah",
+        "en": "Hızır Şah of Saruhan",
+        "pl": "Hyzyr Szah z Saruhanu"
+      },
+      "grup": "anadolu_beyi",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Saruhan beyi."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "DİA \"Germiyanoğulları\" (II. Yâkub 1399'da Timur'a sığınmıştı, 1402'de geri döndü)"
+        }
+      ],
+      "not": "Saruhan'ın ilhak tarihi TTK yayınları içinde çelişkilidir (1410 / İsa'nın yenilgisi sırası). Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R2.18"
+      ]
+    },
+    {
+      "id": "kisi.nasireddin_dulkadir",
+      "adlar": {
+        "tr": "Dulkadıroğlu Nâsırüddin Mehmed Bey",
+        "en": "Nâsırüddin Mehmed of Dulkadir",
+        "pl": "Nasreddin Mehmed z Zulkadru"
+      },
+      "grup": "anadolu_beyi",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Dulkadır beyi; 1413'te Mehmed'i destekledi."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "nasireddin_dulkadir",
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957B",
+            "yer": "Uzunçarşılı, Belleten XXI/82, s. 253–255"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten 7/27, s. 578-579 (Bizans, Stefan, \"garp serhadlerindeki büyük gazi reisleri\")"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (Evrenos ve Dulkadıroğlu Nâsırüddin Bey'in yardımcı kuvvetleri)"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D12 Yinanç (Nâsırüddin Mehmed kızını Çelebi Mehmed'e verdi, oğlu Süleyman'ı yardıma gönderdi — tarihsiz)"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "D3 (Tatar ve Türkmen tümenleri — Neşrî II 512-513)"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Evrenos'un oğlu Ali Bey aracı"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1 (Sırp, Macar, Bosna kuvvetleri)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.36",
+        "R3.30"
+      ]
+    },
+    {
+      "id": "kisi.mezid_bey",
+      "adlar": {
+        "tr": "Mezid Bey",
+        "en": "Mezid Bey",
+        "pl": "Mezid Bej"
+      },
+      "grup": "yerel_rakip",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Sivas-Tokat yöresinde Türkmen beyi; Mehmed'in ilk rakiplerinden."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "mezid_bey",
+      "guven": "B",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "İnalcık, DİA \"Mehmed I\" (Kara Devletşah, Kubad-oğlu, Mezid Bey, Taşan ailesi Timur'u tanıdı)"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Günal, DİA \"İsfendiyar Bey\" (İsfendiyar'ın yeğeni Kara Yahya Mehmed'in yolunu kesmeye çalıştı)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R2.1",
+        "R2.15"
+      ]
+    },
+    {
+      "id": "kisi.kara_devletsah",
+      "adlar": {
+        "tr": "Kara Devletşah",
+        "en": "Kara Devletşah",
+        "pl": "Kara Dewletszah"
+      },
+      "grup": "yerel_rakip",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Mehmed'in 1402-1403'te Amasya çevresinde çarpıştığı Türkmen beyi."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "İnalcık, DİA \"Mehmed I\" (Kara Devletşah, Kubad-oğlu, Mezid Bey, Taşan ailesi Timur'u tanıdı)"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Günal, DİA \"İsfendiyar Bey\" (İsfendiyar'ın yeğeni Kara Yahya Mehmed'in yolunu kesmeye çalıştı)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R2.15"
+      ]
+    },
+    {
+      "id": "kisi.kubadoglu",
+      "adlar": {
+        "tr": "Kubadoğlu",
+        "en": "Kubadoğlu",
+        "pl": "Kubadoğlu"
+      },
+      "grup": "yerel_rakip",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Mehmed'in 1402-1403'te çarpıştığı yerel bey."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "İnalcık, DİA \"Mehmed I\" (Kara Devletşah, Kubad-oğlu, Mezid Bey, Taşan ailesi Timur'u tanıdı)"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Günal, DİA \"İsfendiyar Bey\" (İsfendiyar'ın yeğeni Kara Yahya Mehmed'in yolunu kesmeye çalıştı)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R2.15"
+      ]
+    },
+    {
+      "id": "kisi.inaloglu",
+      "adlar": {
+        "tr": "İnaloğlu",
+        "en": "İnaloğlu",
+        "pl": "Inaloğlu"
+      },
+      "grup": "yerel_rakip",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Mehmed'in 1402-1403'te çarpıştığı Türkmen beyi."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "İnalcık, DİA \"Mehmed I\" (Kara Devletşah, Kubad-oğlu, Mezid Bey, Taşan ailesi Timur'u tanıdı)"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Günal, DİA \"İsfendiyar Bey\" (İsfendiyar'ın yeğeni Kara Yahya Mehmed'in yolunu kesmeye çalıştı)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R2.15"
+      ]
+    },
+    {
+      "id": "kisi.timur",
+      "adlar": {
+        "tr": "Timur",
+        "en": "Timur (Tamerlane)",
+        "pl": "Timur (Tamerlan)"
+      },
+      "grup": "dis_hukumdar",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": "1405-02-18",
+        "tip": "dogal",
+        "yer": "Otrar",
+        "guven": "A"
+      },
+      "rol": {
+        "tr": "Ankara galibi; Anadolu beyliklerini yeniden kurdu, şehzadeleri kendine bağladı."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "timur",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+            "yer": "Uzunçarşılı, Belleten XXI/81 (1957), s. 176"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KESKIN-2014",
+            "yer": "Keskin, Belleten LXXVIII/283, s. 895, 900 (Gerardo Sagredo'ya dayanarak)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 575"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+            "yer": "Uzunçarşılı, Belleten V/20, s. 569"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1975",
+            "yer": "Belleten XXXIX/156, s. 661"
+          }
+        ]
+      },
+      "kaynaklar": [],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.1",
+        "R1.10",
+        "R1.11",
+        "R1.12",
+        "R1.17",
+        "R1.2",
+        "R1.20",
+        "R1.3",
+        "R1.30",
+        "R1.4",
+        "R1.41",
+        "R1.5"
+      ]
+    },
+    {
+      "id": "kisi.muhammed_sultan",
+      "adlar": {
+        "tr": "Muhammed Sultan Mirza",
+        "en": "Muhammad Sultan Mirza",
+        "pl": "Muhammad Sultan Mirza"
+      },
+      "grup": "dis_hukumdar",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Timur'un torunu; Bursa'ya gönderilen kuvvetlerin başında."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-KESKIN-2014",
+            "yer": "Keskin, Belleten LXXVIII/283, s. 895, 900 (Gerardo Sagredo'ya dayanarak)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 571 → Mart 1403, savaştan sekiz ay sonra"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-BASTAV-1957",
+            "yer": "Baştav, Belleten XXI/81, s. 155 → \"1403 baharında Akşehir'de\""
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KOPRULU-1937",
+            "yer": "Köprülü, Belleten I/2, s. 593 → Akşehir"
+          },
+          {
+            "kaynak": "TTK-BELGELER-AKA",
+            "yer": "Aka, Belgeler XI/15, s. 2 → Muhammed Sultan 18 Şaban 805 (13 Mart 1403) Pazartesi, Bayezid'den 4 gün sonra Karahisar'da öldü",
+            "aktaran": "TTK-BELLETEN-KESKIN-2014"
+          }
+        ]
+      },
+      "kaynaklar": [],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.4",
+        "R1.7",
+        "R2.12"
+      ]
+    },
+    {
+      "id": "kisi.manuel2",
+      "adlar": {
+        "tr": "II. Manuel Palaiologos",
+        "en": "Manuel II Palaiologos",
+        "pl": "Manuel II Paleolog"
+      },
+      "grup": "dis_hukumdar",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Bizans imparatoru; 9 Haziran 1403'te Batı yolculuğundan döndü."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "manuel2",
+      "guven": "B",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\""
+        },
+        {
+          "kaynak": "MOLLAOGLU-2009",
+          "yer": "Mollaoğlu, DTCFD 49/2"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Başar, DİA \"Fetret Devri\" (Timur İzmir'deyken)"
+        },
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\" (Kasım 1402'de Boğaz'ın Asya yakası ve Güney Marmara denetiminde"
+        },
+        {
+          "kaynak": "DENNIS-1967",
+          "yer": "Mollaoğlu, dn. (Dennis 153-166"
+        },
+        {
+          "kaynak": "ZACHARIADOU-1983",
+          "yer": "Zachariadou 270-271, 274-283"
+        },
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "Kastritsis 50-59)"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1 (II. Manuel'in yardımıyla)"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "D3 (elçiler)"
+        },
+        {
+          "kaynak": "BIRINCIL-AKTARIM",
+          "yer": "M2 (Dukas: Karadeniz kaleleri, Teselya köy/kaleleri, Propontis"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.28",
+        "R2.21",
+        "R2.28",
+        "R2.30",
+        "R2.32",
+        "R3.11",
+        "R3.38"
+      ]
+    },
+    {
+      "id": "kisi.ioannes7",
+      "adlar": {
+        "tr": "VII. İoannes Palaiologos",
+        "en": "John VII Palaiologos",
+        "pl": "Jan VII Paleolog"
+      },
+      "grup": "dis_hukumdar",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Manuel yokken Bizans'ı yöneten naip-imparator; 1403 antlaşmasını Bizans adına o imzaladı."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "ioannes7",
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-DELILBASI-1976",
+            "yer": "Delilbaşı, Belleten XL/160, s. 573, 576"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\" (Naksos, Sakız, Ceneviz, Venedik, Rodos"
+        },
+        {
+          "kaynak": "DENNIS-1967",
+          "yer": "Mollaoğlu, dn. (Dennis 153-166"
+        },
+        {
+          "kaynak": "ZACHARIADOU-1983",
+          "yer": "Zachariadou 270-271, 274-283"
+        },
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "Kastritsis 50-59)"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Başar, DİA \"Fetret Devri\" (Timur İzmir'deyken)"
+        },
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\" (Kasım 1402'de Boğaz'ın Asya yakası ve Güney Marmara denetiminde"
+        },
+        {
+          "kaynak": "KILIC-2012",
+          "yer": "Kılıç, s. 294"
+        },
+        {
+          "kaynak": "ELAM-2011",
+          "yer": "Elam, s. 10 (Schreiner kr. 12 §12: babalarının ölümünden sonra İsa ile \"Kyritzes\" savaştı, 5000 ölü"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.39",
+        "R2.21",
+        "R2.28",
+        "R2.36"
+      ]
+    },
+    {
+      "id": "kisi.theodoros",
+      "adlar": {
+        "tr": "Theodoros Palaiologos",
+        "en": "Theodore Palaiologos",
+        "pl": "Teodor Paleolog"
+      },
+      "grup": "dis_hukumdar",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Mora despotu; Süleyman'ın evliliğiyle ilişkilendirilir."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 573 (n. 24)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-BASTAV-1957",
+            "yer": "Baştav, Belleten XXI/81, s. 155"
+          }
+        ]
+      },
+      "kaynaklar": [],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.15"
+      ]
+    },
+    {
+      "id": "kisi.leontares",
+      "adlar": {
+        "tr": "Demetrios Laskaris Leontares",
+        "en": "Demetrios Laskaris Leontares",
+        "pl": "Demetriusz Laskarys Leontares"
+      },
+      "grup": "elci",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Bizanslı devlet adamı ve elçi."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D9 (Gelibolu 15 Ağustos 1421"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.46"
+      ]
+    },
+    {
+      "id": "kisi.stefan",
+      "adlar": {
+        "tr": "Stefan Lazarević",
+        "en": "Stefan Lazarević",
+        "pl": "Stefan Lazarević"
+      },
+      "grup": "dis_hukumdar",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Sırp despotu; 1410'da ve 1413'te belirleyici rol oynadı."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "stefan",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 573"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+            "yer": "Kayapınar, Belleten LXXIII/268, s. 798"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+            "yer": "Uzunçarşılı, Belleten XXI/81, s. 181, 183 (816 H./1413)"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "DİA \"Belgrad\" (1403'te şehri Macarlardan aldı, merkezi Kruševac'tan buraya taşıdı)"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (Aşıkpaşazade: Rumeli beyleri davet etti, Silistre'de katılım"
+        },
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "T4 (Kastritsis s. 137-142: Mircea, Bizans, akıncılar)"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (\"son anda Sırp kuvvetlerinin Emîr Süleyman tarafına geçmesi\")"
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\" (Naksos, Sakız, Ceneviz, Venedik, Rodos"
+        },
+        {
+          "kaynak": "DENNIS-1967",
+          "yer": "Mollaoğlu, dn. (Dennis 153-166"
+        },
+        {
+          "kaynak": "ZACHARIADOU-1983",
+          "yer": "Zachariadou 270-271, 274-283"
+        }
+      ],
+      "not": "Kosmidion'da hangi safta olduğu ihtilaflıdır. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.16",
+        "R1.25",
+        "R1.30",
+        "R2.28",
+        "R2.29",
+        "R2.34",
+        "R3.13",
+        "R3.14",
+        "R3.29",
+        "R3.30",
+        "R3.38",
+        "R3.9"
+      ]
+    },
+    {
+      "id": "kisi.vuk",
+      "adlar": {
+        "tr": "Vuk Lazarević",
+        "en": "Vuk Lazarević",
+        "pl": "Vuk Lazarević"
+      },
+      "grup": "dis_hukumdar",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Stefan'ın kardeşi ve rakibi."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "vuk",
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 573"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (\"son anda Sırp kuvvetlerinin Emîr Süleyman tarafına geçmesi\")"
+        }
+      ],
+      "not": "Musa tarafından idam edildiği bilgisi bu turda doğrulanamadı. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.16",
+        "R3.13"
+      ]
+    },
+    {
+      "id": "kisi.durad",
+      "adlar": {
+        "tr": "Đurađ Branković",
+        "en": "Đurađ Branković",
+        "pl": "Jerzy Branković"
+      },
+      "grup": "dis_hukumdar",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Sırp soylusu, sonradan despot."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "durad",
+      "guven": "B",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (\"son anda Sırp kuvvetlerinin Emîr Süleyman tarafına geçmesi\")"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1 (1411 sonbaharı"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (İbrahim'in firarı 1411 yazı kuşatmasında olabilir)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.13",
+        "R3.24"
+      ]
+    },
+    {
+      "id": "kisi.lazar_brankovic",
+      "adlar": {
+        "tr": "Lazar Branković",
+        "en": "Lazar Branković",
+        "pl": "Łazarz Branković"
+      },
+      "grup": "dis_hukumdar",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Sırp soylusu; Đurađ'ın kardeşi."
+      },
+      "oynanabilir": false,
+      "guven": "C",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (\"son anda Sırp kuvvetlerinin Emîr Süleyman tarafına geçmesi\")"
+        }
+      ],
+      "not": "Musa tarafından idam edildiği bilgisi doğrulanamadı. Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.13"
+      ]
+    },
+    {
+      "id": "kisi.mircea",
+      "adlar": {
+        "tr": "Mircea (Yaşlı Mircea)",
+        "en": "Mircea the Elder",
+        "pl": "Mircza Stary"
+      },
+      "grup": "dis_hukumdar",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Eflak voyvodası; Musa'nın, sonra Mustafa'nın hâmisi."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "mircea",
+      "guven": "A",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten VII/27, s. 575–576"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+            "yer": "Kayapınar, Belleten LXXIII/268, s. 797–798 (\"1409?\""
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UYANIK-1991",
+            "yer": "Uyanık, Belleten LV/213, s. 346 (1416)"
+          },
+          {
+            "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+            "yer": "Uzunçarşılı, Belleten XXI/81, s. 184 (idam 823)"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\" (4 Eylül 1402 \"tarihinden önce\" barış teklifi"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "D12 Karpat (Mircea Musa'yı damat edindi)"
+        },
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Mircea kızını verdi)"
+        },
+        {
+          "kaynak": "MOLLAOGLU-2009",
+          "yer": "M3 (isyanın bastırılması 18 Aralık 1416)"
+        },
+        {
+          "kaynak": "YENI-2025",
+          "yer": "M5 (Aşıkpaşazade: Rumeli beyleri davet etti, Silistre'de katılım"
+        },
+        {
+          "kaynak": "KASTRITSIS-2007",
+          "yer": "T4 (Kastritsis s. 137-142: Mircea, Bizans, akıncılar)"
+        },
+        {
+          "kaynak": "TDV-MUSA",
+          "yer": "D1"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.24",
+        "R1.32",
+        "R2.20",
+        "R3.43",
+        "R3.8",
+        "R3.9"
+      ]
+    },
+    {
+      "id": "kisi.sigismund",
+      "adlar": {
+        "tr": "Sigismund",
+        "en": "Sigismund of Luxembourg",
+        "pl": "Zygmunt Luksemburski"
+      },
+      "grup": "dis_hukumdar",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Macar kralı."
+      },
+      "oynanabilir": false,
+      "mevcutOyunKimligi": "sigismund",
+      "guven": "C",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "OYUN-V1",
+          "yer": "kisiler › sigismund"
+        }
+      ],
+      "not": "TTK kaynağı doğrulanamadı. Bu kayıt mevcut oyun verisinden devralındı ve bu turda yeniden doğrulanmadı; doğrulama bekliyor."
+    },
+    {
+      "id": "kisi.pietro_zeno",
+      "adlar": {
+        "tr": "Pietro Zeno",
+        "en": "Pietro Zeno",
+        "pl": "Pietro Zeno"
+      },
+      "grup": "elci",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Andros beyi; 1403 antlaşması görüşmelerinde Venedik elçisi ve görüşmelerin raportörü."
+      },
+      "oynanabilir": false,
+      "guven": "B",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\" (Ocak veya Şubat 1403)"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Başar, DİA \"Fetret Devri\" (Şubat 1403)"
+        },
+        {
+          "kaynak": "MOLLAOGLU-2009",
+          "yer": "Mollaoğlu, DTCFD 49/2 (Ocak/Şubat 1403)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.13",
+        "R2.27",
+        "R2.33"
+      ]
+    },
+    {
+      "id": "kisi.sagredo",
+      "adlar": {
+        "tr": "Gerardo Sagredo",
+        "en": "Gerardo Sagredo",
+        "pl": "Gerardo Sagredo"
+      },
+      "grup": "elci",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Bursa'nın yağmalanışının çağdaş tanığı; raporu yağmanın tarihini verir."
+      },
+      "oynanabilir": false,
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-KESKIN-2014",
+            "yer": "Keskin, Belleten LXXVIII/283, s. 895, 900 (Gerardo Sagredo'ya dayanarak)"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Başar, DİA \"Fetret Devri\" (hazine, arşiv, aile, Kasım ve Fatma)"
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\" (Schreiner I, 634"
+        },
+        {
+          "kaynak": "DENNIS-1967",
+          "yer": "Dennis 72-88)"
+        },
+        {
+          "kaynak": "ELAM-2011",
+          "yer": "Elam, s. 9 dn. 36 (Schreiner kronik 95 §3'ün Yunanca metni: ayın \"κ΄\" = 20'si)"
+        },
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\" (Kasım 1402'de Boğaz'ın Asya yakası ve Güney Marmara denetiminde"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R1.4",
+        "R2.11",
+        "R2.12",
+        "R2.13",
+        "R2.21"
+      ]
+    },
+    {
+      "id": "kisi.clavijo",
+      "adlar": {
+        "tr": "Ruy González de Clavijo",
+        "en": "Ruy González de Clavijo",
+        "pl": "Ruy González de Clavijo"
+      },
+      "grup": "elci",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Kastilya kralının Timur'a gönderdiği elçi; 1403 sonbaharında bölgeden geçti, İsa'nın akıbeti için çağdaş tanık."
+      },
+      "oynanabilir": false,
+      "guven": "B",
+      "ttk": {
+        "durum": "dogrulanamadi",
+        "atiflar": []
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "TDV-ISA",
+          "yer": "Aykut, DİA \"Îsâ Çelebi\": 1403 yazında Edirne'ye"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "Karamanoğlu Mehmed'e. Başar, DİA \"Fetret Devri\": Süleyman'ın isteğiyle Edirne'ye gönderildi, orduyla döndü, Bursa direndi"
+        },
+        {
+          "kaynak": "TDV-DIGER",
+          "yer": "Karaman-ili. Günal, DİA \"İsfendiyar Bey\": İsfendiyar ile İsa Gerede yakınında yenildi \"(1405)\". Elam s. 13: İsa'ya karşı dört savaş"
+        },
+        {
+          "kaynak": "TDV-MEHMED1",
+          "yer": "İnalcık, DİA \"Mehmed I\""
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "Kayapınar, DİA \"Süleyman Çelebi\""
+        },
+        {
+          "kaynak": "ELAM-2011",
+          "yer": "Elam, s. 10-13"
+        },
+        {
+          "kaynak": "BIRINCIL-AKTARIM",
+          "yer": "Clavijo 22 Mart 1404: Karadeniz Ereğlisi ve Samsun Süleyman'a bağlı)"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R2.1",
+        "R2.38",
+        "R2.39",
+        "R2.40",
+        "R2.44"
+      ]
+    },
+    {
+      "id": "kisi.kostenecki",
+      "adlar": {
+        "tr": "Konstantin Kostenečki",
+        "en": "Constantine of Kostenets",
+        "pl": "Konstantyn z Kostenca"
+      },
+      "grup": "ulema_edip",
+      "dogum": {
+        "tarih": null
+      },
+      "olum": {
+        "tarih": null
+      },
+      "rol": {
+        "tr": "Stefan Lazarević'in biyografi yazarı; 1410-1411 olaylarının Sırp tanığı."
+      },
+      "oynanabilir": false,
+      "guven": "B",
+      "ttk": {
+        "durum": "tam_metin",
+        "atiflar": [
+          {
+            "kaynak": "TTK-BELLETEN-WITTEK-1943",
+            "yer": "Wittek, Belleten 7/27, s. 576 (Konstantin Kostenečki'ye göre: halk ormanlardan çıkıp peşine düştü, yakalanıp boğazlandı) — köy adı ve Koyun Musası yok"
+          }
+        ]
+      },
+      "kaynaklar": [
+        {
+          "kaynak": "OZTURK-1999",
+          "yer": "M6 (Düğüncü Babaeski köylerinden"
+        },
+        {
+          "kaynak": "BIRINCIL-AKTARIM",
+          "yer": "anonim vekayinâmeler: köylüler öldürdü, öfkelenen Musa köylüleri evlerinde yaktırdı"
+        },
+        {
+          "kaynak": "TDV-FETRET",
+          "yer": "D2 (Musa'nın adamlarınca yakalanıp boğduruldu)"
+        },
+        {
+          "kaynak": "TDV-SULEYMAN",
+          "yer": "D4"
+        }
+      ],
+      "not": "Kaynaklar, kişinin adının geçtiği araştırma kayıtlarından toplanmıştır (kayıt eşleşmesi); kişi düzeyinde ayrı sayfa eşlemesi yapılmamıştır.",
+      "arastirmaKaydi": [
+        "R3.17"
+      ]
+    }
+  ]
+}
