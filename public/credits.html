@@ -16,16 +16,39 @@
       html,
       body {
         margin: 0;
-        background: var(--bg);
+        background: #080706;
         color: var(--fg);
         font-family: Barlow, "Segoe UI", system-ui, sans-serif;
         line-height: 1.55;
       }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background-color: #080706;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
+        background-image:
+          linear-gradient(180deg, rgba(8, 7, 6, 0.82) 0%, rgba(8, 7, 6, 0.55) 30%, rgba(8, 7, 6, 0.78) 100%),
+          url("/brand/menu-desktop.webp");
+      }
+      @media (max-width: 767px) {
+        body::before {
+          background-image:
+            linear-gradient(180deg, rgba(8, 7, 6, 0.72) 0%, rgba(8, 7, 6, 0.5) 28%, rgba(8, 7, 6, 0.82) 100%),
+            url("/brand/menu-mobile.webp");
+        }
+      }
       main {
+        position: relative;
+        z-index: 1;
         max-width: 40rem;
         margin: 0 auto;
         padding: 2.5rem 1.25rem 4rem;
         overflow-wrap: anywhere;
+        background: rgba(14, 12, 11, 0.72);
       }
       a {
         color: var(--fg);
@@ -214,7 +237,7 @@
         <li>Font dosyası ve ses dosyası kullanılmaz. Üçüncü taraf harita verisi yalnız TC SIM: Boardworld'ün ilçe sınırlarında vardır (geoBoundaries; © OpenStreetMap katkıcıları, ODbL 1.0).</li>
       </ul>
       <ul data-chain="review">
-        <li>Kodla yeniden çizilen görseller: portal paylaşım görselleri ve portal arka planı <code>scripts/ip/render-original-art.mjs</code> ve CSS ile üretildi; yaratıcısı kayda geçmemiş eski dosyalar kaldırıldı.</li>
+        <li>Kodla yeniden çizilen görseller: portal paylaşım görselleri <code>scripts/ip/render-original-art.mjs</code> ve CSS ile üretildi; yaratıcısı kayda geçmemiş eski dosyalar kaldırıldı. Ana menü ve Kaynaklar arka planı ayrı manzara görselleridir (masaüstü 16:9, telefon 9:16).</li>
       </ul>
 
       <h2>Üçüncü taraf bileşenler</h2>
