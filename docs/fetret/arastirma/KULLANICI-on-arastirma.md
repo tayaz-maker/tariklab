@@ -1,12 +1,12 @@
 # FETRET 1402–1413 — Detaylı Tarihi Araştırma ve Oyun Verisi Temeli
 
-**Hazırlanma tarihi:** 3 Aralık 2026  
-**Kaynak hiyerarşisi:** TDV İslâm Ansiklopedisi (Fahameddin Başar ve diğerleri), Dimitris J. Kastritsis *The Sons of Bayezid* (Brill, 2007), birincil kronikler (Âşıkpaşazâde, Neşrî, Oruç b. Âdil, Enverî, Dukas, Khalkokondyles, Ruy González de Clavijo), modern akademik literatür.  
-**Güven etiketleri:**  
-- **A**: Çok kaynakla teyitli  
-- **B**: Kaynaklar tarih veya ayrıntıda farklı  
-- **C**: Tek kaynak, tahmin veya rekonstrüksiyon  
-- **K**: Kurgu / alternatif tarih  
+**Hazırlanma tarihi:** 3 Aralık 2026
+**Kaynak hiyerarşisi:** TDV İslâm Ansiklopedisi (Fahameddin Başar ve diğerleri), Dimitris J. Kastritsis *The Sons of Bayezid* (Brill, 2007), birincil kronikler (Âşıkpaşazâde, Neşrî, Oruç b. Âdil, Enverî, Dukas, Khalkokondyles, Ruy González de Clavijo), modern akademik literatür.
+**Güven etiketleri:**
+- **A**: Çok kaynakla teyitli
+- **B**: Kaynaklar tarih veya ayrıntıda farklı
+- **C**: Tek kaynak, tahmin veya rekonstrüksiyon
+- **K**: Kurgu / alternatif tarih
 
 > **Dürüstlük notu:** Fetret Devri kaynakları çelişkili ve eksiktir. Mükemmel doğruluk iddiası yoktur. Her tarihi kayıtta kaynak ve güven etiketi zorunludur. Osmanlı kronikleri çoğunlukla kazanan taraf (Mehmed) döneminde yazılmıştır; Süleyman ve Musa’ya dair olumsuz tasvirler “iddia” olarak ele alınmalıdır.
 
@@ -78,52 +78,52 @@
 
 ### Bayezid I (Yıldırım)
 - Ölüm: 8 Mart 1403, Akşehir (esaret altında). (**A**)
-- Eşleri (önemli olanlar):  
-  - **Devletşah Hatun** (Germiyan, Süleyman Şah’ın kızı): İsa ve Musa’nın annesi (TDV ve modern kaynaklar). (**B**)  
-  - **Devlet Hatun** (cariye): Mehmed I’in annesi. (**A/B**)  
-  - **Olivera Despina Hatun** (Sırp, Lazar’ın kızı, Stefan Lazarević’in kız kardeşi): 1389’da evlilik. Ankara’da esir. (**A**)  
+- Eşleri (önemli olanlar):
+  - **Devletşah Hatun** (Germiyan, Süleyman Şah’ın kızı): İsa ve Musa’nın annesi (TDV ve modern kaynaklar). (**B**)
+  - **Devlet Hatun** (cariye): Mehmed I’in annesi. (**A/B**)
+  - **Olivera Despina Hatun** (Sırp, Lazar’ın kızı, Stefan Lazarević’in kız kardeşi): 1389’da evlilik. Ankara’da esir. (**A**)
 - Oğulları: Süleyman, İsa, Mehmed, Musa, Mustafa (Ankara’da esir, Timur’un yanında), Kasım, Ertuğrul (daha önce ölmüş).
 
 ### Emir Süleyman Çelebi
-- Doğum: yaklaşık 1377. (**B**)  
-- Başlangıç: Edirne, Rumeli. Vezir: Çandarlı Ali Paşa.  
-- Ölüm: 17 Şubat 1411, Düğüncü köyü yakınında boğduruldu. (**A**)  
-- Oğlu: Orhan (Bizans’ta rehine; kaynaklarda Kasım da geçer). (**B**)  
-- Güçlü yanlar: Rumeli ordusu, hazine, Gelibolu Antlaşması.  
+- Doğum: yaklaşık 1377. (**B**)
+- Başlangıç: Edirne, Rumeli. Vezir: Çandarlı Ali Paşa.
+- Ölüm: 17 Şubat 1411, Düğüncü köyü yakınında boğduruldu. (**A**)
+- Oğlu: Orhan (Bizans’ta rehine; kaynaklarda Kasım da geçer). (**B**)
+- Güçlü yanlar: Rumeli ordusu, hazine, Gelibolu Antlaşması.
 - Zayıf yanlar: Uç beylerinin sadakati kırılgan; kroniklerde “zevke düşkünlük” iddiası (kazanan taraf anlatımı).
 
 ### İsa Çelebi
-- Doğum: yaklaşık 1380. Annesi: Devletşah Hatun. (**B**)  
-- Başlangıç: Karesi (Balıkesir) + Bursa.  
-- Ölüm: 1403 sonu veya 1405–1406, Eskişehir’de boğduruldu. (**B**)  
+- Doğum: yaklaşık 1380. Annesi: Devletşah Hatun. (**B**)
+- Başlangıç: Karesi (Balıkesir) + Bursa.
+- Ölüm: 1403 sonu veya 1405–1406, Eskişehir’de boğduruldu. (**B**)
 - Özel: Batı Anadolu beylikleriyle koalisyon denemeleri (Aydın, Saruhan, Menteşe, Candar).
 
 ### Mehmed Çelebi (I. Mehmed)
-- Doğum: 1386 veya 1387. Annesi: Devlet Hatun. (**B**)  
-- Başlangıç: Amasya–Tokat–Sivas. Timur onayı.  
-- Tarihi yol: Ulubat → Bursa → Musa’yı Rumeli’ye gönderme (1409) → İnceğiz yenilgisi → Çamurlu (1413).  
-- Oğlu: Murad (II. Murad, yaklaşık 1404).  
+- Doğum: 1386 veya 1387. Annesi: Devlet Hatun. (**B**)
+- Başlangıç: Amasya–Tokat–Sivas. Timur onayı.
+- Tarihi yol: Ulubat → Bursa → Musa’yı Rumeli’ye gönderme (1409) → İnceğiz yenilgisi → Çamurlu (1413).
+- Oğlu: Murad (II. Murad, yaklaşık 1404).
 - Güçlü yanlar: Anadolu desteği, uç beyleri, Bizans ile geçici ittifak.
 
 ### Musa Çelebi
-- Ankara’da esir; Timur tarafından serbest bırakıldı.  
-- Annesi: Devletşah Hatun (doğrula). (**B/C**)  
-- Başlangıç: Germiyan gözetimi veya Karaman. Toprağı yok.  
-- Tarihi yol: Karaman → Eflak üzerinden Rumeli (1409) → 1410 yenilgiler → Edirne (17 Şubat 1411) → Şeyh Bedreddin kazasker → İstanbul kuşatması → İnceğiz → Çamurlu.  
+- Ankara’da esir; Timur tarafından serbest bırakıldı.
+- Annesi: Devletşah Hatun (doğrula). (**B/C**)
+- Başlangıç: Germiyan gözetimi veya Karaman. Toprağı yok.
+- Tarihi yol: Karaman → Eflak üzerinden Rumeli (1409) → 1410 yenilgiler → Edirne (17 Şubat 1411) → Şeyh Bedreddin kazasker → İstanbul kuşatması → İnceğiz → Çamurlu.
 - Ölüm: 5 Temmuz 1413, boğduruldu. (**A**)
 
 ### Mustafa Çelebi (Düzmece)
-- Ankara’da esir, Timur’un yanında Semerkand’a götürüldü.  
+- Ankara’da esir, Timur’un yanında Semerkand’a götürüldü.
 - Oyun içinde “kayıp prens” olarak Doğu’da yaşar. Dönüşü alternatif tarih olayı (güven K). Gerçek hak iddiası 1419–1421 (oyun dışı).
 
 ### Önemli Devlet Adamları ve Komutanlar
-- **Çandarlı Ali Paşa**: Süleyman’ın veziri (vezir-i azam). Ölümü yaklaşık 1406. (**B**)  
-- **Şeyh Bedreddin Mahmud**: Musa’nın kazaskeri. 1416 ayaklanması oyun dışı. (**A/B**)  
-- **Kör Şah Melik**: Musa’nın veziri. (**B**)  
-- **Mihaloğlu Mehmed Bey**: Musa’nın beylerbeyi. (**B**)  
-- **Koyun Musası**: Süleyman’ı boğduran muhafız. (**B**)  
-- **Gazi Evrenos Bey**: Rumeli uç beyi; 1413’te Mehmed’e geçer. (**B**)  
-- **Bayezid Paşa**: Mehmed’in komutanı; Çamurlu’da Musa’yı yakalayanlardan. (**B**)  
+- **Çandarlı Ali Paşa**: Süleyman’ın veziri (vezir-i azam). Ölümü yaklaşık 1406. (**B**)
+- **Şeyh Bedreddin Mahmud**: Musa’nın kazaskeri. 1416 ayaklanması oyun dışı. (**A/B**)
+- **Kör Şah Melik**: Musa’nın veziri. (**B**)
+- **Mihaloğlu Mehmed Bey**: Musa’nın beylerbeyi. (**B**)
+- **Koyun Musası**: Süleyman’ı boğduran muhafız. (**B**)
+- **Gazi Evrenos Bey**: Rumeli uç beyi; 1413’te Mehmed’e geçer. (**B**)
+- **Bayezid Paşa**: Mehmed’in komutanı; Çamurlu’da Musa’yı yakalayanlardan. (**B**)
 - **Timurtaş Paşaoğlu Umur Bey**: Musa’nın yanında kalan nadir beylerden. (**B**)
 
 **Hedef:** Kaynaklı en az 60 adlandırılmış karakter. Eksik kalanlar “dönem tipi (K)” olarak açıkça etiketlenir.
@@ -147,36 +147,36 @@
 
 ## 6. Anakronizm Yasak Listesi (Oyunda Olmamalı)
 
-- “Sultan” unvanı yalnızca taht hakkı bağlamında (sikke bulgusuna göre).  
-- Kardeş katli kanunu (Fatih’e atfedilen) yok.  
-- Barutlu topçu yaygın değil.  
-- “Sadrazam” yerine vezir / vezir-i azam.  
-- Modern coğrafya adları yok (Türkiye, Bulgaristan vb.).  
-- Konstantinopolis: “Konstantinopolis (Kostantiniyye / İstanbul)” + tooltip.  
+- “Sultan” unvanı yalnızca taht hakkı bağlamında (sikke bulgusuna göre).
+- Kardeş katli kanunu (Fatih’e atfedilen) yok.
+- Barutlu topçu yaygın değil.
+- “Sadrazam” yerine vezir / vezir-i azam.
+- Modern coğrafya adları yok (Türkiye, Bulgaristan vb.).
+- Konstantinopolis: “Konstantinopolis (Kostantiniyye / İstanbul)” + tooltip.
 - Takvim: Miladi ana; Hicri tooltip isteğe bağlı.
 
 ---
 
 ## 7. Sapma Noktaları (Alternatif Tarih Hook’ları)
 
-1. 1403 Ulubat: İsa kazanırsa Bursa onda kalır.  
-2. 1403 Gelibolu: Süleyman–Bizans ittifakı derinleşir.  
-3. 1404 Süleyman’ın Bursa seferi.  
-4. 1405 Timur’un ölümü.  
-5. 1409 Musa’nın Eflak geçişi.  
-6. Haziran–Temmuz 1410 savaşları.  
-7. Şubat 1411 Süleyman’ın ordusunun ayrılması.  
-8. 1411 İstanbul kuşatması.  
-9. Ekim 1412 İnceğiz.  
+1. 1403 Ulubat: İsa kazanırsa Bursa onda kalır.
+2. 1403 Gelibolu: Süleyman–Bizans ittifakı derinleşir.
+3. 1404 Süleyman’ın Bursa seferi.
+4. 1405 Timur’un ölümü.
+5. 1409 Musa’nın Eflak geçişi.
+6. Haziran–Temmuz 1410 savaşları.
+7. Şubat 1411 Süleyman’ın ordusunun ayrılması.
+8. 1411 İstanbul kuşatması.
+9. Ekim 1412 İnceğiz.
 10. 1413 Çamurlu.
 
 ---
 
 ## 8. Kaynaklar (Başlangıç Listesi)
 
-- TDV İslâm Ansiklopedisi: “Fetret Devri” (F. Başar), “Mehmed I”, “Mûsâ Çelebi”, “Süleyman Çelebi, Emîr”, “Îsâ Çelebi”, “Ankara Savaşı”.  
-- Dimitris J. Kastritsis, *The Sons of Bayezid: Empire Building and Representation in the Ottoman Civil War of 1402–13* (Brill, 2007).  
-- Birincil: Âşıkpaşazâde, Neşrî, Oruç, Enverî, Dukas, Khalkokondyles, Clavijo.  
+- TDV İslâm Ansiklopedisi: “Fetret Devri” (F. Başar), “Mehmed I”, “Mûsâ Çelebi”, “Süleyman Çelebi, Emîr”, “Îsâ Çelebi”, “Ankara Savaşı”.
+- Dimitris J. Kastritsis, *The Sons of Bayezid: Empire Building and Representation in the Ottoman Civil War of 1402–13* (Brill, 2007).
+- Birincil: Âşıkpaşazâde, Neşrî, Oruç, Enverî, Dukas, Khalkokondyles, Clavijo.
 - Modern: Caroline Finkel *Osman’s Dream*; Halil İnalcık; Elizabeth Zachariadou.
 
 ---

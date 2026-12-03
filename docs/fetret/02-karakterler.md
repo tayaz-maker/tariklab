@@ -232,4 +232,3 @@ Dayanak: Uzunçarşılı, *Osmanlı Tarihi* I, s. 309-345 (`kr.kurumlar`) ve İn
 | `sigismund` | `kisi.sigismund` | — | — | devralındı; doğrulama bekliyor |
 
 Eski veride 39 kişi vardı; yeni veride 74 kişi var, bunların 35 tanesi yenidir.
-
