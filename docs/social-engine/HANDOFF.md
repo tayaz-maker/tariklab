@@ -12,7 +12,7 @@ doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 - Hiçbir zaman sahibinin yerine şifre yazılmaz.
 - Telifli hiçbir varlık yok: bütün görseller kodla çizilir; oyunda resim, ses ya da font dosyası bulunmaz.
 - Sahibiyle sade Türkçe konuşulur; commit ve PR metinleri İngilizcedir.
-- **Ses kapalıdır.** `scripts/silence.test.mjs` bütün sitede sesi yasaklar. Yazılmış ama yayınlanmamış bir ses sistemi `docs/social-engine/parked/` altında durur (`audio.ts.txt`, `app-with-sound.diff.txt`). Sahibi açıkça "ses olsun" demeden ne bu dosyalar `src/` altına alınır ne de o teste dokunulur.
+- **Ses yalnız SOCIAL ENGINE'de açıktır** (sahibi 3 Aralık 2026'da onayladı). Bütün sesler tarayıcıda üretilir (`ui/audio.ts`); ses dosyası yoktur. Ses oyuncunun ilk tıklaması ya da tuşuyla başlar, Mola menüsündeki "Ses" düğmesiyle kapatılır ve bu seçim cihazda saklanır. `scripts/silence.test.mjs` sitenin geri kalanında sesi yasaklamayı sürdürür; istisna yalnız bu modül ve oyunun derlenmiş betiği içindir. `docs/social-engine/parked/` altındaki dosyalar eski taslaktır.
 
 ## 2. Kod haritası
 

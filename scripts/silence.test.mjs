@@ -2,12 +2,19 @@
 // device, or autoplays media. This guards the whole shipped tree (portal source,
 // every game under public/, and the built client output when present) so a
 // future change cannot quietly bring any of it back.
+//
+// One exception, approved by the owner on 3 December 2026: SOCIAL ENGINE may make
+// sound, synthesised in the browser by its own audio module. The exception is as
+// narrow as it can be: that one source file and the game's built script may use
+// the Web Audio synthesis APIs and nothing else on the list; no media files, no
+// voice, no vibration, no autoplay. The last test in this file holds it to that.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const MEDIA = /\.(mp3|ogg|oga|wav|m4a|aac|flac|opus|mid|midi|weba|webm|mp4|m4v|mov)$/i;
 const TEXT = /\.(m?js|cjs|ts|tsx|jsx|html?|css|json|webmanifest|svg)$/i;
 // Real APIs and markup that make noise or buzz. React DOM's generic attribute
@@ -27,6 +34,10 @@ const NOISE = [
   /\bautoplay\b/,
   /["']data:audio\//,
 ];
+
+// The Web Audio synthesis APIs, and the only places allowed to use them.
+const SYNTHESIS = new Set([/\bAudioContext\b/.source, /\bwebkitAudioContext\b/.source, /\bcreateOscillator\s*\(/.source]);
+const SOCIAL_ENGINE_SOUND = /(^|[/\\])(src[/\\]games[/\\]social-engine[/\\]ui[/\\]audio\.ts|games[/\\]social-engine[/\\]app-[0-9a-f]+\.js)$/;
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -68,6 +79,7 @@ test("no sound, voice, vibration or autoplay code in shipped source", () => {
       const isVendoredPixi = VENDORED_PIXI.test(file);
       const text = readFileSync(file, "utf8");
       for (const re of NOISE) {
+        if (SYNTHESIS.has(re.source) && SOCIAL_ENGINE_SOUND.test(file)) continue;
         const isAutoplayPattern = re.source === /\bautoplay\b/.source;
         if (isVendoredPixi && isAutoplayPattern) {
           const count = (text.match(new RegExp(re.source, "g")) || []).length;
@@ -107,4 +119,25 @@ test("the portal has no vibration setting left", () => {
   assert.equal(existsSync(join(root, "src/lib/haptic.ts")), false);
   const panel = readFileSync(join(root, "src/components/game/me-panel.tsx"), "utf8");
   assert.doesNotMatch(panel, /haptic|Titreşim|Vibration/);
+});
+
+
+test("SOCIAL ENGINE's sound is synthesised, starts only after the player acts, and can be switched off", () => {
+  const audio = readFileSync(join(root, "src/games/social-engine/ui/audio.ts"), "utf8");
+  const app = readFileSync(join(root, "src/games/social-engine/ui/app.ts"), "utf8");
+  // nothing recorded or fetched: no files, no URLs, no decoding, no microphone, no speech
+  assert.doesNotMatch(audio, /fetch\(|decodeAudioData|getUserMedia|https?:\/\/|import\(|new\s+Audio\s*\(|speechSynthesis/);
+  // the context is created inside boot(), and boot() is only wired to the player's own input
+  assert.equal((audio.match(/new AC\(\)/g) || []).length, 1);
+  assert.match(app, /for \(const ev of \["pointerdown", "keydown"\]\) window\.addEventListener\(ev, \(\) => audio\.boot\(\)/);
+  assert.equal((app.match(/audio\.boot\(/g) || []).length, 1, "boot is called from the input listener only");
+  // an off switch in the pause menu, remembered on the device
+  assert.match(app, /data-a="sound"/);
+  assert.match(audio, /localStorage\.setItem\(STORE, v \? "on" : "off"\)/);
+  assert.match(audio, /if \(ctx \|\| !on\) return;/, "switched off means the audio context is never created");
+  // no other source file in the game touches the audio APIs
+  for (const file of walk(join(root, "src/games/social-engine"))) {
+    if (!TEXT.test(file) || SOCIAL_ENGINE_SOUND.test(file)) continue;
+    assert.doesNotMatch(readFileSync(file, "utf8"), /AudioContext|createOscillator|createBufferSource/, relative(root, file));
+  }
 });
