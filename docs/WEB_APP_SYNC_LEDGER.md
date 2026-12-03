@@ -1932,3 +1932,7 @@ A second AI route next to `/api/ai/line`, same pattern and same environment vari
 ## 2026-12-02 — FETRET: release record
 
 PR #329 merged as 3dc1bab. The Cloudflare Workers build for that commit failed while the same build passes locally and in CI; the two main commits before it failed the Cloudflare build too. This docs-only change records the release state in `docs/fetret/` and lets the Cloudflare Git integration build main again.
+
+## 2026-12-02 — Kaynaklar (credits page): three stale statements corrected
+
+`public/credits.html` and its EN/PL translations (`CREDITS_EN`, `CREDITS_PL` in `public/i18n/tlab-i18n.js`) are brought in line with the live catalogue. (1) The PixiJS line named Kıyı Eşiği, which is archived; it now names the live games that actually draw with Pixi (HANEDANIAN's terrain layer and Racon Manager's map), with the fallback worded as each game's own 2D map. (2) "No third-party map data is used" contradicted the TC SIM: Boardworld entry on the same page; it now says third-party map data appears only in Boardworld's district boundaries (geoBoundaries, © OpenStreetMap contributors, ODbL 1.0). (3) The save-slot paragraph described the autosave of VETO-H! and GETT-OH!, both archived; that sentence is removed. "Katkı ve atıflar" and every other test-pinned statement are untouched. No gameplay, saves or routes change. Native: not applicable.

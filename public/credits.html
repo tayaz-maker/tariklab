@@ -187,8 +187,7 @@
           Uzun soluklu oyunların çoğunda üç yerel slot bulunur; slotlar aynı cihazda birbirinden
           bağımsız tutulur. HANEDANIAN, otomatik kayıt, önceki otomatik kayıt ve ayrı bir elle kayıt
           tutar; kayıt dosyası dışa ve içe aktarılabilir. Eski HANEDAN kayıtları eski oyun üzerinden
-          erişilebilir kalır. VETO-H! ve GETT-OH! her biri tek aktif düelloyu otomatik
-          kaydeder; yenileme deste sırasını, hamle haklarını veya bekleyen tepkiyi değiştirmez.
+          erişilebilir kalır.
         </li>
         <li>Portal ve mevcut altı oyun Türkçe ve İngilizce kullanılabilir; dil değişimi oyun durumunu veya rastgeleliği değiştirmez. TC SIM: Boardworld ve SOCIAL ENGINE Türkçe oynanır.</li>
         <li>Lehçe, arayüzü ve bir çeviri katmanıyla oyun metnini (hikâye, olay, kart, yardım) kapsar; Lehçe çevirisi olmayan metin İngilizce gösterilir. Lehçe metinler henüz anadili Lehçe olan biri tarafından gözden geçirilmedi.</li>
@@ -227,7 +226,7 @@
       <p>Yalnız kaydı doğrulanmış haklar burada lisans olarak gösterilir.</p>
       <ul data-chain="verified">
         <li>Kodla çizilmiş görseller (oyun amblemleri, T monogramı, ikonlar, tohumdan üretilen haritalar, DEVLET bölge çizimleri): TarikLab, tüm hakları saklıdır.</li>
-        <li>Font dosyası, ses dosyası ve üçüncü taraf harita verisi kullanılmaz.</li>
+        <li>Font dosyası ve ses dosyası kullanılmaz. Üçüncü taraf harita verisi yalnız TC SIM: Boardworld'ün ilçe sınırlarında vardır (geoBoundaries; © OpenStreetMap katkıcıları, ODbL 1.0).</li>
       </ul>
       <ul data-chain="review">
         <li>Kodla çizilen kart görselleri: VETO-H! ve GETT-OH! kart görselleri ile masa arka planları <code>scripts/duel-card-art</code> ile koddan üretilir.</li>
@@ -241,9 +240,9 @@
         TLab Classics'in bağımsız oyun mantığına ilişkin açıklama bu uygulama altyapısından ayrıdır.
       </p>
       <p data-pixi="8.21.0">
-        Harita render altyapısı: PixiJS (MIT, sürüm 8.21.0). Kıyı Eşiği'nin haritası bu kütüphaneyle
-        çiziliyor; WebGL'i desteklemeyen bir tarayıcıda oyunun kendi SVG haritasına döner, oyun
-        dışlanmaz.
+        Harita render altyapısı: PixiJS (MIT, sürüm 8.21.0). HANEDANIAN ve Racon Manager
+        haritalarında çizim için bu kütüphane kullanılır; WebGL'i desteklemeyen bir tarayıcıda
+        oyunlar kendi 2D haritalarına döner, oyun dışlanmaz.
       </p>
       <p data-three="0.187.0">
         3D render altyapısı: three.js (MIT, sürüm 0.187.0). Apartman'ın 3D site haritası bu kütüphaneyle
