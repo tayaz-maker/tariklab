@@ -20,6 +20,7 @@ import { heatStars, heatWord } from "../sim/crime.ts";
 import { TRAM_FARE, TRAM_STOPS, rideX } from "../sim/tram.ts";
 import { isWinter } from "../core/season.ts";
 import { createRenderer3d, showSeason } from "../render3d/renderer3d.ts";
+import { createAudio } from "./audio.ts";
 import { drawPerson, drawPortrait } from "../render/people.ts";
 import { HAIR, SKIN, TOPS, BOTTOMS, PAL } from "../render/palette.ts";
 import { STYLES } from "../render/buildings.ts";
@@ -233,6 +234,10 @@ function watchSpeed(dt: number): void {
   }
 }
 
+const audio = createAudio();
+// browsers only allow sound after the player has done something
+for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => audio.boot(), { passive: true });
+
 function frame(now: number): void {
   const dt = Math.min(250, now - last);
   last = now;
@@ -340,6 +345,7 @@ function frame(now: number): void {
     drawMs.push(performance.now() - t0);
     if (drawMs.length > 240) drawMs.shift();
   }
+  audio.update(w, mode === "play" && !paused, now);
   if (mode === "play") {
     if (now - lastHud > 120) {
       lastHud = now;
@@ -637,7 +643,7 @@ function openPanel(name: string, tab = "goals"): void {
     return;
   } else if (name === "pause") {
     el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
-      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="gfx" title="Görüntü kalitesi: Otomatik, Yüksek (bütün efektler), Hafif (yansımasız, daha hızlı) ya da 2B">Görüntü: ${GFX_LABEL[gfx]}${gfx !== "2d" && !renderer3d ? " (bu cihazda 2B)" : ""}</button><button data-a="photo">Fotoğraf modu</button><button data-a="help">Nasıl oynanır</button><button data-a="quit">Ana menü</button></div></div>`;
+      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="gfx" title="Görüntü kalitesi: Otomatik, Yüksek (bütün efektler), Hafif (yansımasız, daha hızlı) ya da 2B">Görüntü: ${GFX_LABEL[gfx]}${gfx !== "2d" && !renderer3d ? " (bu cihazda 2B)" : ""}</button><button data-a="photo">Fotoğraf modu</button><button data-a="help">Nasıl oynanır</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="quit">Ana menü</button></div></div>`;
   } else if (name === "help") {
     el.innerHTML = `<div class="sheet card"><h2>Nasıl oynanır</h2>
       <h3>Hareket</h3><p><b>WASD</b> ya da ok tuşlarıyla yürü, <b>Shift</b> ile koş. Yere tıklarsan karakterin oraya kendisi yürür. Fare tekerleği yakınlaştırır.</p>
@@ -697,8 +703,12 @@ $("panel").addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
   if (!b || !world) return;
   const a = b.dataset.a;
+  audio.ui.pick();
   if (a === "close") closePanel();
-  else if (a === "quit") toTitle();
+  else if (a === "sound") {
+    audio.setOn(!audio.isOn());
+    openPanel("pause");
+  } else if (a === "quit") toTitle();
   else if (a === "photo") photoOpen();
   else if (a === "gfx") {
     const order: Gfx[] = ["auto", "high", "lite", "2d"];
@@ -1012,6 +1022,7 @@ if (qa) {
       gfx: (g?: Gfx) => (g ? setGfx(g) : gfx),
       colours: () => renderer3d?.colours() ?? 0,
       break3d: () => renderer3d?.fail(),
+      sound: () => ({ on: audio.isOn(), state: audio.state() }),
       perf: () => {
         const sorted = [...drawMs].sort((a, b) => a - b);
         return { frames: sorted.length, median: sorted[Math.floor(sorted.length / 2)] ?? 0, p95: sorted[Math.floor(sorted.length * 0.95)] ?? 0 };

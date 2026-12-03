@@ -91,6 +91,26 @@ try {
   assert.ok(s0.x - s0.y < s1.x - s1.y - 0.3, "A moves the player to the left of the screen");
   report.checks.keyboard = true;
 
+  // ---- sound: made in the browser, starts with the player's first input, and has an off switch ----
+  {
+    const fresh = await open(900, 600);
+    assert.deepEqual(await se(fresh.page, () => window.__se.sound()), { on: true, state: "none" }, "no audio context exists before the player does anything");
+    await fresh.context.close();
+    const first = await se(page, () => window.__se.sound());
+    assert.equal(first.on, true);
+    assert.notEqual(first.state, "none", "sound starts once the player has clicked or pressed a key");
+    await page.keyboard.press("Escape"); // the pause menu
+    await page.waitForSelector('#panel [data-a="sound"]');
+    await page.click('#panel [data-a="sound"]');
+    assert.equal((await se(page, () => window.__se.sound())).on, false, "the pause menu switches sound off");
+    assert.equal(await se(page, () => localStorage.getItem("tariklab.social-engine.sound")), "off", "the choice is remembered");
+    assert.match(await page.textContent('#panel [data-a="sound"]'), /Ses: kapalı/);
+    await page.click('#panel [data-a="sound"]');
+    assert.equal((await se(page, () => window.__se.sound())).on, true, "and back on");
+    await page.click('#panel [data-a="close"]');
+    report.checks.sound = true;
+  }
+
   await se(page, () => window.__se.speed(4));
   // ---- venues: walk in through the door and back out ----------------------------------------
   for (const [id, inside] of [["bakkal", [24.5, 6.5]], ["lokanta", [34.5, 6.5]], ["cay", [5.5, 16.5]], ["marti", [11.5, 6.5]]]) {
