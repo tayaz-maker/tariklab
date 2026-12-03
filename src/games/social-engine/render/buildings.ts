@@ -542,7 +542,12 @@ function paintBays(c: Ctx, b: Building, st: Style, which: "x" | "y", wins: Win[]
   });
 }
 
+// snow lying on the roofs in the 2D view (0..1); the 3D view lays its own in the shader
+let ROOF_SNOW = 0;
+export const setRoofSnow = (v: number): void => void (ROOF_SNOW = v);
+
 function paintRoof(c: Ctx, b: Building, st: Style, seed: number): void {
+  const snow = capturing() ? 0 : ROOF_SNOW;
   const z = heightOf(b),
     { x0, y0, x1, y1 } = b;
   if (st.roof === "tile") {
@@ -639,6 +644,22 @@ function paintRoof(c: Ctx, b: Building, st: Style, seed: number): void {
       courses(E3, E2, B, B, t);
       courses(E2, E1, B, A, right);
     }
+    if (snow > 0.05) {
+      // snow on every slope, thinning where the slope is steep enough to shed it at the eaves
+      const white = `rgba(242,246,250,${(0.88 * snow).toFixed(3)})`,
+        lay = (p: P2, q: P2, r: P2, s2: P2 | null) => poly3(c, [p[0], p[1], z + 1.5, q[0], q[1], z + 1.5, r[0], r[1], zr, ...(s2 ? [s2[0], s2[1], zr] : [])], white);
+      if (alongX) {
+        lay(E0, E1, B, A);
+        lay(E0, E3, A, null);
+        lay(E1, E2, B, null);
+        lay(E3, E2, B, A);
+      } else {
+        lay(E0, E1, A, null);
+        lay(E0, E3, B, A);
+        lay(E1, E2, B, A);
+        lay(E3, E2, B, null);
+      }
+    }
     line(c, px(A[0], A[1]), py(A[0], A[1], zr), px(B[0], B[1]), py(B[0], B[1], zr), shade(t, 0.25), 1.8);
     for (const [p, q] of [[E2, B], [E3, alongX ? A : B]] as [P2, P2][]) line(c, px(p[0], p[1]), py(p[0], p[1], z), px(q[0], q[1]), py(q[0], q[1], zr), shade(t, 0.2), 1.3);
     if (w >= 5 && alongX) {
@@ -691,6 +712,7 @@ function paintRoof(c: Ctx, b: Building, st: Style, seed: number): void {
     ellipse(c, px(gx, gy), py(gx, gy, z - 3), 12 + hash(seed, k, 86) * 16, 5 + hash(seed, k, 87) * 7, "rgba(30,26,22,0.07)", "rgba(240,236,226,0.1)");
   }
   for (let k = 0; k < 5; k++) ellipse(c, px(x0 + 0.8 + hash(seed, k, 41) * (x1 - x0 - 1.6), y0 + 0.8 + hash(seed, k, 42) * (y1 - y0 - 1.6)), py(x0 + 0.8 + hash(seed, k, 41) * (x1 - x0 - 1.6), y0 + 0.8 + hash(seed, k, 42) * (y1 - y0 - 1.6), z - 3), 9 + hash(seed, k, 43) * 9, 4 + hash(seed, k, 44) * 4, "rgba(30,24,18,0.05)");
+  if (snow > 0.05) poly3(c, [x0 + i, y0 + i, z - 3, x1 - i, y0 + i, z - 3, x1 - i, y1 - i, z - 3, x0 + i, y1 - i, z - 3], `rgba(240,244,248,${(0.9 * snow).toFixed(3)})`);
   // place things on a coarse grid so nothing overlaps
   const cells: [number, number][] = [];
   for (let gy = y0 + 0.5; gy + 1.5 <= y1 - 0.3; gy += 1.7) for (let gx = x0 + 0.5; gx + 1.5 <= x1 - 0.3; gx += 1.7) cells.push([gx, gy]);
