@@ -2160,6 +2160,66 @@ details > summary {
   }
 }
 
+/* Yan tutulan telefon: harita ile panel üst üste sığmaz (panele 35px kalıyordu); yan yana dizilir. */
+@media (max-width: 899px) and (orientation: landscape) and (max-height: 520px) {
+  .oyun {
+    grid-template: "ust ust" auto "harita panel" minmax(0, 1fr) "alt alt" auto / minmax(0, 42fr) minmax(0, 58fr);
+  }
+
+  .harita-bolmesi {
+    border-right: 3px double var(--altin);
+    border-bottom: 0;
+  }
+
+  .ust-mesruiyet {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* Dar üst şeritte ad sığmaz; simge, sayı ve çubuk kalır. Ad ekran okuyucu için yerinde durur. */
+  .mesruiyet-ad {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sekme {
+    min-height: 40px;
+  }
+
+  .alt-cubuk {
+    padding-block: 0.2rem;
+  }
+}
+
+/* Küçük dik telefon: meşruiyet adları kırpılmasın, panele daha çok yer kalsın. */
+@media (max-width: 380px) {
+  .mesruiyet {
+    column-gap: 0.12rem;
+  }
+
+  .mesruiyet-ad {
+    font-size: 0.6rem;
+    letter-spacing: -0.01em;
+  }
+}
+
+@media (max-width: 340px) {
+  .mesruiyet-ad {
+    font-size: 0.54rem;
+    letter-spacing: -0.04em;
+  }
+}
+
+@media (max-width: 899px) and (orientation: portrait) and (max-height: 660px) {
+  .oyun {
+    grid-template: "ust" auto "harita" minmax(150px, 30dvh) "panel" minmax(0, 1fr) "alt" auto / minmax(0, 1fr);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
