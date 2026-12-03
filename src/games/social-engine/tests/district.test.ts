@@ -277,3 +277,12 @@ test("no two pieces of street furniture stand on the same tile", () => {
     seen.set(key, p.k);
   }
 });
+
+test("photograph mode's time of year reaches both views from one place", async () => {
+  const { showSeason, seasonShown } = await import("../core/season.ts");
+  assert.deepEqual(seasonShown(7, 15), seasonOf(7, 15), "the game's own date by default");
+  showSeason(1, 15);
+  assert.deepEqual(seasonShown(7, 15), seasonOf(1, 15), "the month asked for");
+  showSeason(0, 0);
+  assert.deepEqual(seasonShown(7, 15), seasonOf(7, 15), "and back");
+});
