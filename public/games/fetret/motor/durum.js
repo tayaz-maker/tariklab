@@ -61,6 +61,9 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
       durum: b.konum ? "hukumdar" : "surgun",
       akce: b.akce,
       asker: b.asker,
+      // Akçeyle tutulan bölükler (asker sayısının içindedir; bkz. ekonomi.js UCRETLI).
+      ucretli: 0,
+      ucretliBitis: null,
       konum: b.konum,
       saray: b.saray,
       tutan: null,

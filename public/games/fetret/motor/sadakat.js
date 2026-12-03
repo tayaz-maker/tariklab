@@ -8,6 +8,12 @@ import { daBaglaci } from "./dil.js";
 /** Bir aktörün bir şehzadeye geçmesi / onu bırakması için eşikler. */
 /** Olay kartıyla safa geçen aktörün bağlılığının sınanmadığı süre (mevsim). */
 export const BIAT_SURESI = 2;
+/**
+ * "Gazi şehzade" özelliğinin uç beylerindeki karşılığı (yalnız Musa bu özelliği taşır). Rumeli akıncılarının ve uç
+ * beylerinin Musa'nın safına geçişi kaynaklıdır (tarih_verisi "musa_rumeliye_gecer", "suleyman_olumu"); sayının
+ * kendisi oyun soyutlamasıdır, tarih iddiası değildir. Faz 5 dengesinde 3'ten 9'a çıkarıldı (K-91).
+ */
+export const GAZI_SEHZADE_UC = 9;
 
 export const ESIK = {
   katil: 58, // tarafsız aktör bu sadakatin üstünde saf tutar
@@ -105,7 +111,7 @@ export function sadakatDokumu(durum, veri, aktorId, p, on = null) {
     if (a.tur === "ucbeyi") ekle("Fazla sulhsever", -3);
   }
   if (ozellikVar(veri, p, "gazi_sehzade")) {
-    if (a.tur === "ucbeyi") ekle("Gazi şehzade", 3);
+    if (a.tur === "ucbeyi") ekle("Gazi şehzade", GAZI_SEHZADE_UC);
     if (a.hristiyan) ekle("Akıncıların şehzadesi", -3);
   }
   let toplam = kalemler.reduce((t, k) => t + k.deger, 0);

@@ -8,7 +8,7 @@ import { garnizonGucu, intikalHedefleri, muharebeGucu, seferHedefleri, seferTahm
 import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
 import { ahitDegerlendir } from "./ahit.js";
 import { enGucluRakip } from "./kosul.js";
-import { gelirDokumu, giderDokumu } from "./ekonomi.js";
+import { UCRETLI, gelirDokumu, giderDokumu, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
 
 /**
  * Rakip şehzadelerin (ve oyuncu yerine oynayan botun) karar kuralları. Dil modeli değil, düz puanlama:
@@ -311,6 +311,7 @@ export function divanBaglami(durum, veri, p) {
   return {
     gelir,
     bakim: s.asker * 0.12,
+    ucretli: s.durum === "hukumdar" ? { fiyat: ucretliBedeli(durum, veri, p), net: gelirDokumu(durum, veri, p).toplam - giderDokumu(durum, veri, p).toplam, sayi: ucretliSayisi(s) } : null,
     tehdit: enGucluKomsuTehdidi(durum, veri, p),
     gecOyun: durum.tur >= 30,
     kilit: s.durum === "hukumdar" && durum.tur >= 16 && durum.tur - (s.sonSefer ?? -99) >= 4,
@@ -345,6 +346,14 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
       const hedef = Math.min(c.tavan, Math.max(22, tehdit * 0.95, c.tavan * 0.9));
       if (s.akce < 10 || (gelir * 0.75 < bakim + 1 && s.asker >= 20 && s.akce < 30)) return 0;
       return s.asker < hedef ? Math.min(30, 14 + (hedef - s.asker) * 0.6 + Math.min(6, c.kota * 0.4)) : 0;
+    }
+    case "ucretli": {
+      // Ücretli asker son çaredir: önce kendi askerini yazar; hazinede bedelin üstünde bir pay ve ulufeyi taşıyacak
+      // net gelir yoksa tutmaz. Tehdit altındayken, geç oyunda ya da cephe kilitlenince tutar.
+      const u = c.ucretli;
+      if (!u || s.akce < u.fiyat + 30 || u.net < UCRETLI.boluk * UCRETLI.bakim + 1) return 0;
+      if (s.asker - u.sayi < c.tavan * 0.9) return 0;
+      return tehdit > s.asker * 0.9 || gecOyun || kilit ? 11 + Math.min(6, (s.akce - u.fiyat) / 20) : 0;
     }
     case "taraftar":
       // Kin bağlamış sürgün dönmek için adam toplar: tavana dek durmaz.

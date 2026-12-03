@@ -2,10 +2,11 @@
 // işlevleriyle kurulur, gerektiğinde klon üzerinde elle hazırlanır (hazırlanan durum değişmezlerden geçer).
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { M, veri } from "./fetret-veri.mjs";
 import { degismezler, hazirOyun, kararlariKapat, mevsimGecir, sahteDepo, tekrarSorunlari } from "./fetret-test-yardimci.mjs";
 import { mesruiyetEkle, kinEkle, sarayaYerles } from "../public/games/fetret/motor/durum.js";
-import { hafizaEkle, lutufEkle, sadakatGuncelle } from "../public/games/fetret/motor/sadakat.js";
+import { GAZI_SEHZADE_UC, hafizaEkle, lutufEkle, sadakatGuncelle } from "../public/games/fetret/motor/sadakat.js";
 import { esirDus, hapset, kardesKani, saliver, sonucKontrol } from "../public/games/fetret/motor/kardes.js";
 import { KAN_DAVASI, KIN_ESIGI, KIN_TERTIP_ARASI, divanBaglami, yzOrduHamlesi } from "../public/games/fetret/motor/rakip.js";
 import { ahitKur, aralarindaKusatma } from "../public/games/fetret/motor/ahit.js";
@@ -289,7 +290,8 @@ test("karakter özellikleri sadakati etkiler: tamahkâr, dindar, hırslı, gazi,
   // Şehzadenin mizacı: sulhsever Süleyman Hristiyan güçlere yakın, uç beylerine uzak; gazi şehzade Musa tersine.
   assert.equal(kalem("bizans", "suleyman", "Sulhsever bilinir"), 4);
   assert.equal(kalem("pasa_yigit", "suleyman", "Fazla sulhsever"), -3);
-  assert.equal(kalem("pasa_yigit", "musa", "Gazi şehzade"), 3);
+  assert.equal(kalem("pasa_yigit", "musa", "Gazi şehzade"), GAZI_SEHZADE_UC);
+  assert.ok(GAZI_SEHZADE_UC > 0);
   assert.equal(kalem("bizans", "musa", "Akıncıların şehzadesi"), -3);
   // Sadık aktör daha yavaş kayar: adımı öbürlerinin %60'ıdır (oynaklık zarı ±2 ile).
   assert.ok(oz("candarli_ali", "sadik"));
@@ -1193,6 +1195,176 @@ test("ordu tavanı insan gücünün kareköküyle büyür; asker yazımı tavan�
   const r = yap(d, { tip: "asker" }).durum;
   assert.equal(r.sehzadeler.suleyman.asker, 20 + kota);
   assert.equal(r.sehzadeler.suleyman.akce, d.sehzadeler.suleyman.akce - kota * M.MALIYET.askerBirim);
+});
+
+test("ücretli asker: bedeli gelirle ve eldeki sayıyla artar, tavanın dışında durur, mevsimde bir kez tutulur, üst sınırı vardır", () => {
+  const U = M.UCRETLI;
+  const d = sakin("suleyman");
+  const s = d.sehzadeler.suleyman;
+  s.asker = M.orduTavani(d, veri, "suleyman"); // tavan dolu: olağan asker yazılamaz
+  s.akce = 1000;
+  assert.equal(eylem(d, { tip: "asker" }), undefined);
+  const bedel0 = M.ucretliBedeli(d, veri, "suleyman");
+  assert.equal(bedel0, Math.round(U.boluk * U.birim + U.gelirPayi * M.gelirDokumu(d, veri, "suleyman").toplam));
+  assert.equal(M.eylemBedeli(d, veri, "suleyman", { tip: "ucretli" }), bedel0, "arayüzün okuduğu bedel aynı işlevden gelmeli");
+  assert.ok(bedel0 > U.boluk * M.MALIYET.askerBirim, "ücretli bölük olağan askerden pahalı olmalı");
+  const gaziOnce = s.mesruiyet.gazi;
+  const r = yap(d, { tip: "ucretli" }).durum;
+  const x = r.sehzadeler.suleyman;
+  assert.equal(x.asker, s.asker + U.boluk, "tavanın üstüne çıkar");
+  assert.equal(x.ucretli, U.boluk);
+  assert.equal(x.ucretliBitis, d.tur + U.sure);
+  assert.equal(x.akce, 1000 - bedel0);
+  assert.equal(x.mesruiyet.gazi, gaziOnce + U.gazi, "gaziler akçeyle tutulan askeri sevmez");
+  assert.ok(r.gunluk.some((g) => g.tip === "ucretli" && g.kim === "suleyman" && g.veri.bedel === bedel0));
+  assert.equal(M.ozet(r, veri).sehzadeler.suleyman.ucretli, U.boluk, "özet ücretli sayısını taşımalı");
+  // Aynı mevsimde ikinci kez tutulmaz; tavan hesabı ücretliyi saymaz (olağan asker için yer açılmaz ama kapanmaz da).
+  assert.equal(eylem(r, { tip: "ucretli" }), undefined);
+  assert.equal(M.askerKotasi(r, veri, "suleyman"), 0);
+  // Ertesi mevsim: eldeki her grup bedeli artırır.
+  let e = mevsimGecir(r, 1);
+  e = M.klon(e);
+  e.sehzadeler.suleyman.akce = 1000;
+  const bedel1 = M.ucretliBedeli(e, veri, "suleyman");
+  assert.equal(bedel1, Math.round(U.boluk * U.birim * (1 + U.artis) + U.gelirPayi * M.gelirDokumu(e, veri, "suleyman").toplam));
+  assert.ok(bedel1 > bedel0 - 1, "ikinci grup birincisinden ucuz olmamalı");
+  // Zenginden daha çok istenir: aynı durumda geliri düşük kardeş daha az öder.
+  assert.ok(M.ucretliBedeli(d, veri, "mehmed") < bedel0);
+  // Üst sınır: en çok enCok bölük; hazine yetmiyorsa eylem sunulmaz.
+  e.sehzadeler.suleyman.ucretli = U.enCok;
+  e.sehzadeler.suleyman.asker = Math.max(e.sehzadeler.suleyman.asker, U.enCok);
+  assert.equal(eylem(e, { tip: "ucretli" }), undefined, "üst sınırda yeni ücretli tutulmamalı");
+  const yoksul = M.klon(d);
+  yoksul.sehzadeler.suleyman.akce = bedel0 - 1;
+  assert.equal(eylem(yoksul, { tip: "ucretli" }), undefined, "hazine yetmiyorsa sunulmamalı");
+  // Topraksız (sürgün) şehzade ücretli tutamaz.
+  assert.equal(eylem(sakin("musa"), { tip: "ucretli" }), undefined);
+});
+
+test("ücretli askerin sonuçları: ulufesi ağırdır, ulufe çıkmazsa hepsi dağılır, sözleşme dolunca dağılır, esir düşenin ücretlisi kalmaz", () => {
+  const U = M.UCRETLI;
+  const d = sakin("suleyman");
+  d.sehzadeler.suleyman.akce = 1000;
+  const giderOnce = M.giderDokumu(d, veri, "suleyman");
+  const r = yap(d, { tip: "ucretli" }).durum;
+  const gider = M.giderDokumu(r, veri, "suleyman");
+  const kalem = gider.kalemler.find((k) => k.ad === "Ücretli askerin ulufesi");
+  assert.ok(kalem, "gider dökümünde ücretlinin ulufesi ayrı kalem olmalı");
+  assert.equal(kalem.deger, Math.round(U.boluk * U.bakim * 10) / 10);
+  assert.ok(gider.toplam - giderOnce.toplam >= U.boluk * U.bakim - 0.11, "gider en az ücretli bölük başına bakim kadar artmalı (garnizon yükü çarpanı üstüne biner)");
+  assert.ok(U.bakim > M.EKONOMI.bakim * 2, "ücretlinin ulufesi olağan askerin iki katından ağır olmalı");
+
+  // 1) Sözleşme: `sure` mevsim sonra hepsi dağılır; o güne kadar ordudadır.
+  let e = r;
+  const askerOnce = r.sehzadeler.suleyman.asker;
+  for (let i = 0; i < U.sure - 1; i++) {
+    e = M.klon(mevsimGecir(e, 1));
+    e.sehzadeler.suleyman.akce = 1000; // hazine dolu: firar olmasın
+    if (i < U.sure - 2) assert.equal(e.sehzadeler.suleyman.ucretli, U.boluk, `${i + 1}. mevsim sonunda ücretli hâlâ orduda olmalı`);
+  }
+  e = mevsimGecir(e, 1);
+  assert.equal(e.sehzadeler.suleyman.ucretli, 0, "sözleşme dolunca ücretli kalmamalı");
+  assert.equal(e.sehzadeler.suleyman.ucretliBitis, null);
+  const bitis = e.gunluk.find((g) => g.tip === "ucretli_bitti" && g.kim === "suleyman");
+  assert.ok(bitis, "sözleşmenin bittiği günlüğe yazılmalı");
+  assert.equal(bitis.veri.giden, U.boluk);
+  assert.ok(e.sehzadeler.suleyman.asker <= askerOnce - U.boluk + 0.001 || e.sehzadeler.suleyman.asker < askerOnce, "dağılan bölükler ordudan düşmeli");
+  assert.deepEqual(degismezler(e, { turSiniri: true }), []);
+
+  // 2) Ulufe çıkmazsa: parayla gelen ilk giden olur, olağan asker yerinde kalır.
+  const f = M.klon(r);
+  f.sehzadeler.suleyman.akce = 0;
+  f.sehzadeler.suleyman.asker = 190 + U.boluk; // ordu büyük, iller yıkık: ulufe çıkmaz
+  for (const il of M.bolgeleri(f, "suleyman")) f.bolgeler[il].yikim = 5;
+  assert.ok(M.giderDokumu(f, veri, "suleyman").toplam > M.gelirDokumu(f, veri, "suleyman").toplam + 1, "sınama durumu: gider geliri aşmalı");
+  const g = mevsimGecir(f, 1);
+  const firar = g.gunluk.find((x) => x.tip === "ulufe" && x.kim === "suleyman");
+  assert.ok(firar, "ulufe ödenemeyince günlüğe yazılmalı");
+  assert.equal(firar.veri.ucretli, true);
+  assert.equal(firar.veri.kacan, U.boluk, "dağılanlar ücretli bölüklerin hepsi olmalı");
+  assert.match(firar.metin, /ücretli bölük/);
+  assert.equal(g.sehzadeler.suleyman.ucretli, 0);
+  assert.ok(g.sehzadeler.suleyman.akce >= 0);
+
+  // 3) Esir düşen, sürgüne giden ya da ölen şehzadenin ücretlisi kalmaz.
+  const h1 = M.klon(r);
+  esirDus(h1, veri, "mehmed", "suleyman", "sınama");
+  assert.equal(h1.sehzadeler.suleyman.ucretli, 0);
+  assert.equal(M.ucretliSayisi(h1.sehzadeler.suleyman), 0);
+});
+
+test("rakipler de ücretli asker tutar: hazinesi dolu, tavanı dolu ve sıkışmış rakip bu eylemi seçer; yoksul rakip seçmez", () => {
+  const U = M.UCRETLI;
+  let tutan = 0;
+  let oyunSayisi = 0;
+  for (const sehzade of ["isa", "musa"]) {
+    for (const mod of ["tarihi", "alternatif"]) {
+      for (let i = 0; i < 3; i++) {
+        const durum = M.botOyunu(veri, { sehzade, mod, tohum: `ucretli-${i}` });
+        oyunSayisi++;
+        const kayitlar = durum.gunluk.filter((g) => g.tip === "ucretli");
+        if (kayitlar.some((g) => g.kim !== durum.oyuncu)) tutan++;
+        for (const g of kayitlar) assert.equal(g.veri.n, U.boluk);
+      }
+    }
+  }
+  assert.ok(tutan >= 3, `${oyunSayisi} oyunun yalnız ${tutan} tanesinde bir rakip ücretli asker tuttu`);
+  // Puan kuralı: hazinesi bedelin altında olan rakip için ücretli asker hiç aday değildir.
+  const d = sakin("isa");
+  d.sehzadeler.suleyman.akce = 0;
+  assert.equal(M.eylemler({ ...d, oyuncu: "suleyman" }, veri).some((e) => e.tip === "ucretli"), false);
+});
+
+test("eski kayıt: ücretli asker alanı olmayan (Faz 5 öncesi) kayıt yüklenir, alanlar varsayılanla gelir ve oyun sürer", () => {
+  const dosya = JSON.parse(readFileSync(new URL("./fetret-eski-kayit.json", import.meta.url), "utf8"));
+  const ham = JSON.parse(JSON.parse(dosya.kayit).yuk);
+  for (const p of veri.sehzadeSirasi) assert.equal("ucretli" in ham.sehzadeler[p], false, "sınama kaydı gerçekten eski biçimde olmalı");
+  const d = M.kayittanYukle(dosya.kayit, veri);
+  for (const p of veri.sehzadeSirasi) {
+    assert.equal(d.sehzadeler[p].ucretli, 0);
+    assert.equal(d.sehzadeler[p].ucretliBitis, null);
+    assert.equal(d.sehzadeler[p].asker, ham.sehzadeler[p].asker, "eski alanlar değişmemeli");
+    assert.equal(d.sehzadeler[p].akce, ham.sehzadeler[p].akce);
+  }
+  assert.equal(d.tur, ham.tur);
+  assert.deepEqual(degismezler(d), []);
+  // Yüklenen oyun yeniden kaydedilip yüklenince birebir aynıdır ve sonuna kadar oynanır (iki kez aynı sonla: belirlenimci).
+  assert.deepEqual(M.kayittanYukle(M.kayitMetni(d), veri), d);
+  const oyna = () => {
+    let x = d;
+    for (let i = 0; i < 4000 && !x.sonuc; i++) x = M.botAdimi(x, veri);
+    return x;
+  };
+  const a = oyna();
+  assert.ok(a.sonuc, "eski kayıttan sürdürülen oyun sonuca varmalı");
+  assert.deepEqual(degismezler(a), []);
+  assert.equal(M.kayitMetni(oyna()), M.kayitMetni(a));
+  // Eski kayıttan sürdürülen oyunda yeni eylem de kullanılabilir.
+  const zengin = M.klon(d);
+  zengin.bekleyen = [];
+  zengin.sehzadeler[zengin.oyuncu].akce = 1000;
+  assert.ok(eylem(zengin, { tip: "ucretli" }), "eski kayıtta ücretli asker eylemi sunulmalı");
+  assert.equal(yap(zengin, { tip: "ucretli" }).durum.sehzadeler[zengin.oyuncu].ucretli, M.UCRETLI.boluk);
+});
+
+test("eylem grupları: motorun tanıdığı her eylem türü tam bir başlıklı gruba ve o grubun sekmesine aittir", async () => {
+  const { GRUPLAR, EYLEM_GRUBU, EYLEM_SEKMESI, SEKMELER } = await import("../public/games/fetret/arayuz/sekmeler.js");
+  const turler = Object.keys(M.SINIF).filter((t) => t !== "bekle");
+  assert.ok(turler.includes("ucretli"));
+  const sekmeler = new Set(SEKMELER.map((x) => x.id));
+  for (const t of turler) {
+    const sahipler = Object.entries(GRUPLAR).filter(([, g]) => g.tipler.includes(t)).map(([id]) => id);
+    assert.equal(sahipler.length, 1, `${t} eylemi ${sahipler.length} gruba ait (${sahipler})`);
+    assert.equal(EYLEM_GRUBU[t], sahipler[0]);
+    assert.equal(EYLEM_SEKMESI[t], GRUPLAR[sahipler[0]].sekme);
+    assert.ok(M.EYLEM_ADI[t], `${t} eyleminin Türkçe adı yok`);
+  }
+  for (const [id, g] of Object.entries(GRUPLAR)) {
+    assert.ok(sekmeler.has(g.sekme), `${id} grubunun sekmesi yok`);
+    assert.ok(g.ad && g.ad.length >= 3, `${id} grubunun başlığı yok`);
+    assert.ok(g.tipler.length >= 1 && g.tipler.length <= 5, `${id} grubunda ${g.tipler.length} eylem türü var: grup bölünmeli`);
+    for (const t of g.tipler) assert.ok(turler.includes(t), `${id} grubundaki ${t} motorun tanıdığı bir eylem değil`);
+  }
 });
 
 test("huzursuzluk taşan il ayaklanır; ayaklanan il sahipsiz kalır ve bastırılabilir", () => {

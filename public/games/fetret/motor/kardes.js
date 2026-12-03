@@ -111,6 +111,7 @@ export function olumIsle(durum, veri, kurban, { sebep, fail = null, mirasci = nu
   taraftarlariDagit(durum, kurban, fail);
   tutsaklariSal(durum, veri, kurban);
   s.asker = 0;
+  s.ucretli = 0;
   for (const kayit of Object.values(durum.aktorler)) kayit.sadakat[kurban] = 0;
   return etiket;
 }
@@ -157,6 +158,7 @@ export function kardesKani(durum, veri, katil, kurban, yontem) {
 export function hapset(durum, veri, tutan, esir) {
   const s = durum.sehzadeler[esir];
   s.durum = "tutsak";
+  s.ucretli = 0;
   s.tutan = tutan;
   s.konum = null;
   s.saray = null;
@@ -229,6 +231,7 @@ export function surguneGit(durum, veri, p, kovalayan, zorla = false) {
   s.konum = null;
   s.tutan = null;
   s.asker = Math.max(2, Math.round(s.asker * 0.3));
+  s.ucretli = 0; // ücretli bölükler toprağını yitiren efendiyle sürgüne gitmez
   return true;
 }
 
@@ -273,6 +276,7 @@ export function esirDus(durum, veri, galip, esir, baglam) {
   tutsaklariSal(durum, veri, esir);
   g.asker += ganimet;
   s.asker = 0;
+  s.ucretli = 0;
   s.durum = "tutsak";
   s.tutan = galip;
   s.konum = null;

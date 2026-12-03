@@ -4,7 +4,7 @@ import * as M from "../motor/index.js";
 import { h, s, sayi, isaretli, simge, bezemeSeridi, dokumTablosu, doldur } from "./parcalar.js";
 import { haritaKur, HARITA_MODLARI } from "./harita.js";
 import { pencereKatmani, kartPenceresi, esirPenceresi, ahitPenceresi, seferPenceresi, haberlerPenceresi, sonucPenceresi, yardimPenceresi, kaynaklarPenceresi } from "./pencereler.js";
-import { SEKMELER, SEKME_CIZICI, EYLEM_SEKMESI, aktorAc, anahtar, cubuk, nokta, sehzadeHali } from "./sekmeler.js";
+import { SEKMELER, SEKME_CIZICI, EYLEM_SEKMESI, GRUPLAR, EYLEM_GRUBU, aktorAc, anahtar, cubuk, nokta, sehzadeHali } from "./sekmeler.js";
 import { anlatiKur, mevsimSesi, yilBolumu, kapanisBolumu, sapmaBolumu, vakayinamePenceresi } from "./anlati.js";
 
 const kok = document.getElementById("uygulama");
@@ -510,7 +510,7 @@ function ustCubuguCiz() {
       h("b", { "data-deger": "akce" }, ben.akce),
       h("small", { class: net >= 0 ? "iyi" : "kotu" }, isaretli(net)),
     ),
-    h("div", { class: "ust-deger", ipucu: () => h("div", {}, `Ordu: ${ben.asker} bölük. Elindeki toprağın besleyebileceği en büyük ordu: ${ben.orduTavani}.`, h("br"), `Savaş bezginliği: ${sayi(ben.bezginlik)}`) }, simge("asker"), h("b", { "data-deger": "asker" }, ben.asker), h("small", {}, `/${ben.orduTavani}`)),
+    h("div", { class: "ust-deger", ipucu: () => h("div", {}, `Ordu: ${ben.asker} bölük${ben.ucretli ? ` (${ben.ucretli} bölüğü ücretli)` : ""}. Elindeki toprağın besleyebileceği en büyük ordu: ${ben.orduTavani}.`, h("br"), `Savaş bezginliği: ${sayi(ben.bezginlik)}`) }, simge("asker"), h("b", { "data-deger": "asker" }, ben.asker), h("small", {}, `/${ben.orduTavani}`)),
     tehditSayisi
       ? h("button", { class: "ust-tehdit", type: "button", "data-is": "tehdit", "aria-label": `${tehditSayisi} tehdit`, ipucu: () => h("div", {}, `${tehditSayisi} açık tehdit var: kuşatma ya da sana yürüyebilecek bir kardeş. Ayrıntı Divan sekmesinin başında.`), onclick: () => U.secimDegistir({ sekme: "divan" }) }, simge("ates"), h("b", {}, tehditSayisi))
       : null,
@@ -729,7 +729,7 @@ async function basla() {
   }
   // Sınama ve paylaşım için: ?sehzade=musa&mod=alternatif&zorluk=sehzade&tohum=abc doğrudan oyuna girer.
   const q = new URLSearchParams(window.location.search);
-  window.__fetret = { M, veri, durum: () => durum, kapsam: EYLEM_SEKMESI, anahtar, anlati };
+  window.__fetret = { M, veri, durum: () => durum, kapsam: EYLEM_SEKMESI, gruplar: GRUPLAR, grubu: EYLEM_GRUBU, anahtar, anlati };
   // Anlatıcı açık mı diye bir kez sorulur (model çağırmaz); yanıt gelmese de oyun başlar.
   anlati.yokla();
   window.addEventListener("pagehide", otomatikKaydet);

@@ -19,7 +19,7 @@ import { sonucKontrol } from "./kardes.js";
 import { konumlariDuzelt } from "./savas.js";
 import { EYLEM_ADI, SINIF, eylemAyni, eylemMetni, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduTavani } from "./eylemler.js";
 import { bekleyenleriAyikla, dunyaTakvimi, kararUygulaIc, turBasi, turSonu, yzOyna } from "./tur.js";
-import { gelirDokumu, giderDokumu } from "./ekonomi.js";
+import { gelirDokumu, giderDokumu, ucretliSayisi } from "./ekonomi.js";
 import { tertipMetni } from "./tertip.js";
 import { sozTutIc, sozVerIc } from "./soz.js";
 import { anlatiSayIc, anlatiYazIc } from "./anlati.js";
@@ -33,7 +33,7 @@ export { EN_AZ_SEFER_ASKERI, DURUSLAR, DURUS_ADI, AHIT_BOZMA, muharebeGucu, garn
 export { TERTIP_TURLERI, tertipHizi, kesifOlasiligi, tertipBasariOlasiligi, tertipSecenekleri, tertipMetni, sucOrtaklari } from "./tertip.js";
 export { AHIT_SURESI, AHIT_ADI, ahitDegerlendir } from "./ahit.js";
 export { MALIYET, SINIF, EYLEM_ADI, SALMA_ARASI, SALMA_CARPANI, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi, TARAFTAR_BOLUGU } from "./eylemler.js";
-export { EKONOMI, gelirDokumu, giderDokumu, dengeDestegi } from "./ekonomi.js";
+export { EKONOMI, UCRETLI, gelirDokumu, giderDokumu, dengeDestegi, ucretliSayisi, ucretliBedeli } from "./ekonomi.js";
 export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri } from "./kartlar.js";
 export { hedefDurumu } from "./hedef.js";
 export { DUNYA_OLAYLARI, AHIT_RET_KINI } from "./tur.js";
@@ -168,6 +168,8 @@ export function ozet(durum, veri) {
       emanet: s.emanet,
       akce: Math.floor(s.akce),
       asker: Math.round(s.asker),
+      ucretli: ucretliSayisi(s),
+      ucretliBitis: ucretliSayisi(s) ? s.ucretliBitis : null,
       orduTavani: s.hayatta ? orduTavani(durum, veri, p) : 0,
       mesruiyet: { ...s.mesruiyet },
       kan: s.kan,
