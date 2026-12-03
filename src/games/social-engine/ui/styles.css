@@ -87,7 +87,7 @@ button { cursor: pointer; font: inherit; }
 .sheet.intro { max-width: 560px; }
 .sheet.intro p { font: 16px/1.55 var(--serif); color: #e4dcc6; }
 .sheet.intro .eyebrow { font: 11.5px var(--sans); color: var(--accent); }
-.tabs { display: flex; gap: 6px; margin: 12px 0 6px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 6px; }
 .tabs button, .menu button, .slot button { background: rgba(246, 239, 220, 0.08); color: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 9px 16px; }
 .tabs button.on { background: var(--accent); color: var(--ink); border-color: var(--accent); font-weight: 700; }
 .menu { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
@@ -194,3 +194,5 @@ body.in-photo #hud, body.in-photo #talk, body.in-photo #sleep { display: none; }
 .photo > button { background: rgba(255, 255, 255, 0.08); color: inherit; border: 1px solid rgba(255, 255, 255, 0.16); }
 .photo > button.primary { background: #f2b84b; color: #1a1408; border-color: transparent; }
 .photo > button[aria-pressed="true"] { background: rgba(242, 184, 75, 0.22); border-color: #f2b84b; }
+/* on a phone the notebook's four tabs share one line */
+@media (max-width: 480px) { .tabs { gap: 4px; } .tabs button { padding: 8px 7px; font-size: 13px; flex: 1 1 auto; } }
