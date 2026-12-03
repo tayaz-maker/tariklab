@@ -32,13 +32,37 @@ test("credits.html güncel yaratıcı bilgisini ve gerekli grupları taşır", (
   assert.match(html, /Tarık, annesinin oğludur\./);
   assert.match(read("public/i18n/tlab-i18n.js"), /Tarık is his mother's son\./);
   assert.doesNotMatch(read("public/i18n/tlab-i18n.js"), /Tarık Halil Ayaz/);
-  assert.match(html, /TLab Classics/);
-  assert.match(html, /Labirent/);
-  assert.match(html, /Tek Taş/);
-  assert.match(html, /Satranç/);
   assert.match(html, /TC SIM/);
-  assert.match(html, /Bükücü/);
   assert.match(html, /HANEDANIAN/);
+});
+
+// Owner decision (2026-12-02): archived games are no longer described on the
+// resources page, in Turkish or in the EN/PL packs. Keep them out.
+const ARCHIVED_TERMS = [
+  "TLab Classics",
+  "Labirent",
+  "Tek Taş",
+  "Satranç",
+  "Amiral Battı",
+  "Bükücü",
+  "VETO-H",
+  "GETT-OH",
+  "DEVLET",
+  "duel-card-art",
+];
+
+test("credits.html and the EN/PL credits packs no longer describe archived games", () => {
+  const html = read("public/credits.html");
+  const i18n = read("public/i18n/tlab-i18n.js");
+  const packs = i18n.slice(i18n.indexOf("const CREDITS_EN = {"), i18n.indexOf("const CETE_HELP_EN"));
+  assert.ok(packs.includes("const CREDITS_PL = {"), "the slice must cover both credits packs");
+  for (const term of ARCHIVED_TERMS) {
+    assert.equal(html.includes(term), false, `credits.html hâlâ "${term}" içeriyor`);
+    assert.equal(packs.includes(term), false, `credits packs still mention "${term}"`);
+  }
+  // The personal note stays in every language.
+  assert.match(packs, /Tarık is his mother's son\./);
+  assert.match(packs, /Tarık jest synem swojej matki\./);
 });
 
 test("resources catalog stays aligned with the canonical game catalog", () => {
@@ -167,7 +191,7 @@ test("TLab Classics telif satırları hâlâ tutarlı ve tam isim kullanıyor", 
   }
 });
 
-test("credits distinguishes independent Classics from shipping application dependencies", () => {
+test("credits names the shipping application dependencies", () => {
   const html = read("public/credits.html");
   const dependencies = JSON.parse(read("package.json")).dependencies;
   for (const [pkg, label] of [
@@ -187,7 +211,7 @@ test("credits distinguishes independent Classics from shipping application depen
   assert.doesNotMatch(html, /Çete Savaşları —[^<]*bağımlılığı yok/);
 });
 
-test("resources show only verified licences and record how every card picture is made", () => {
+test("resources show only verified licences and record how the portal pictures are made", () => {
   const tr = read("public/credits.html");
   const i18n = read("public/i18n/tlab-i18n.js");
   // No originality or licence claim for AI-generated card art.
@@ -197,7 +221,6 @@ test("resources show only verified licences and record how every card picture is
   }
   assert.match(tr, /data-chain="verified"/);
   assert.match(tr, /data-chain="review"/);
-  assert.match(tr, /Kodla çizilen kart görselleri[^\n]*duel-card-art/);
   // No AI card art is left to disclose, and nothing is left pending.
   for (const text of [tr, i18n]) assert.doesNotMatch(text, /provenance pending|Yapay zekâ ile üretilmiş görseller|AI-generated images:|Obrazy wygenerowane przez AI:/);
   assert.match(tr, /Kodla yeniden çizilen görseller[^\n]*render-original-art/);
@@ -208,8 +231,6 @@ test("resources show only verified licences and record how every card picture is
     assert.equal(existsSync(join(root, f)), false, f);
   }
   assert.doesNotMatch(read("src/styles.css"), /prism-spectrum/);
-  assert.match(i18n, /Card pictures drawn from code[^"]*duel-card-art/);
-  assert.match(i18n, /Grafiki kart rysowane kodem[^"]*duel-card-art/);
   // Licence counts come from the generated notice table.
   const notices = read("docs/ip/THIRD_PARTY_NOTICES.md");
   const rows = [...notices.matchAll(/^\| [^|]+ \| [^|]+ \| ([^|]+) \|$/gm)]

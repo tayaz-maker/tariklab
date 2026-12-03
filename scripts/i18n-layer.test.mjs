@@ -148,10 +148,11 @@ test("Çete help keeps canonical Turkish sections", () => {
   }
 });
 
-test("credits English pack exists and Amiral Battı stays credited", () => {
-  assert.match(read("public/credits.html"), /Amiral Battı/);
+test("credits English pack exists and no longer credits the archived Amiral Battı", () => {
+  assert.doesNotMatch(read("public/credits.html"), /Amiral Battı/);
   assert.doesNotMatch(read("public/credits.html"), /Tarık Halil Ayaz/);
-  assert.match(JSON.stringify(I.CREDITS_EN), /Amiral Battı/);
+  assert.doesNotMatch(JSON.stringify(I.CREDITS_EN), /Amiral Battı/);
+  assert.match(JSON.stringify(I.CREDITS_EN), /Tarık is his mother's son\./);
   assert.doesNotMatch(JSON.stringify(I.CREDITS_EN), /Tarık Halil Ayaz/);
   assert.match(I.CREDITS_EN.legal, /All rights reserved/);
 });

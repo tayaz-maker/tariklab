@@ -676,7 +676,7 @@
         h: "How it works",
         lead: "TarikLab is a collection of independent games that run directly in the browser. The portal and Çete Savaşları use React and TypeScript; the other games run as their own HTML, CSS and JavaScript applications.",
         items: [
-          "Most long-running games use three local slots, kept separate on the same device. HANEDANIAN keeps an autosave, its previous version and a separate manual save, with file export/import. Original HANEDAN saves remain accessible through the legacy game. VETO-H! and GETT-OH! each autosave one active duel; reload preserves deck order, action rights and pending responses.",
+          "Most long-running games use three local slots, kept separate on the same device. HANEDANIAN keeps an autosave, its previous version and a separate manual save, with file export/import. Original HANEDAN saves remain accessible through the legacy game.",
           "The portal and the six existing games support Turkish and English; each game keeps its own voice while the outer shell owns language navigation. TC SIM: Boardworld and SOCIAL ENGINE have Turkish game text.",
           "Polish covers the interface and, through a translation layer, game text (story, events, cards, help); anything without a Polish translation is shown in English. The Polish text has not yet been reviewed by a native speaker.",
           "Interfaces adapt to phone, tablet and desktop while preserving each game's own visual and interaction identity.",
@@ -687,29 +687,17 @@
         note: "Tarık is his mother's son.",
       },
       {
-        h: "TLab Classics",
-        lead: "Labirent, Tek Taş, Satranç and Amiral Battı were rewritten from scratch for TarikLab with independent game logic, interface and visuals. None carry an external runtime dependency.",
-        items: [
-          "Labirent — independent TarikLab implementation. No external dependency.",
-          "Tek Taş — independent TarikLab implementation. No external dependency.",
-          "Satranç — independent TarikLab rules engine and original piece set. No external dependency.",
-          "Amiral Battı — independent TarikLab grid-fleet implementation. Public-domain concept; original TLab code and visuals. No external dependency.",
-        ],
-        note: "Classic game rules (maze, peg solitaire, chess, grid-fleet) are public-domain concepts; this notice covers only TarikLab's own code, interface and original content.",
-      },
-      {
         h: "Visuals and chain of title",
         lead: "Only rights with a verified record are shown here as licences.",
         items: [
-          "Code-drawn visuals (game emblems, the T monogram, icons, seed-generated maps, DEVLET region outlines): TarikLab, all rights reserved.",
-          "No font files, audio files or third-party map data are used.",
-          "Card pictures drawn from code: VETO-H! and GETT-OH! card art and table backgrounds come from scripts/duel-card-art.",
-          "Images redrawn from code: the portal share images and the portal background are produced by scripts/ip/render-original-art.mjs and CSS; the older files whose creator was not recorded were removed. The Son Mahalle Bükücü icon was replaced with a code-drawn SVG.",
+          "Code-drawn visuals (game emblems, the T monogram, icons, seed-generated maps): TarikLab, all rights reserved.",
+          "No font files or audio files are used. Third-party map data appears only in the district boundaries of TC SIM: Boardworld (geoBoundaries; © OpenStreetMap contributors, ODbL 1.0).",
+          "Images redrawn from code: the portal share images and the portal background are produced by scripts/ip/render-original-art.mjs and CSS; the older files whose creator was not recorded were removed.",
         ],
       },
       {
         h: "Third-party components",
-        lead: "Principal third-party components of the portal and Çete Savaşları application: React, TanStack Router, Zustand, Radix UI, Lucide and Zod. Rights in those components belong to their owners. The note on TLab Classics' independent game logic is separate from this application stack. Map render infrastructure: PixiJS (MIT, version 8.21.0) draws Kıyı Eşiği's map; a browser without WebGL falls back to the game's own SVG map, no player is excluded. 3D render infrastructure: three.js (MIT, version 0.187.0) draws Apartman's 3D estate map; without WebGL the game falls back to its own 2D plan, no player is excluded. The 56 packages shipped to the browser have verified licences: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD.",
+        lead: "Principal third-party components of the portal and Çete Savaşları application: React, TanStack Router, Zustand, Radix UI, Lucide and Zod. Rights in those components belong to their owners. Map render infrastructure: PixiJS (MIT, version 8.21.0) is used to draw the maps in HANEDANIAN and Racon Manager; a browser without WebGL falls back to each game's own 2D map, no player is excluded. 3D render infrastructure: three.js (MIT, version 0.187.0) draws Apartman's 3D estate map; without WebGL the game falls back to its own 2D plan, no player is excluded. The 56 packages shipped to the browser have verified licences: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD.",
       },
     ],
     legal:
@@ -732,14 +720,12 @@
       ]},
       { h: "Jak to działa", lead: "TarikLab to zbiór niezależnych gier działających bezpośrednio w przeglądarce.", items: ["Portal i Çete Savaşları używają Reacta i TypeScriptu; pozostałe gry są osobnymi aplikacjami HTML, CSS i JavaScript.", "Portal i sześć dotychczasowych gier obsługują turecki i angielski. Tekst gier TC SIM: Boardworld i SOCIAL ENGINE jest po turecku. W pozostałych grach polski obejmuje interfejs oraz — przez warstwę tłumaczeń — tekst gier (fabuła, wydarzenia, karty, pomoc); tekst bez polskiego tłumaczenia pokazuje się po angielsku. Polskie teksty nie zostały jeszcze sprawdzone przez rodzimego użytkownika języka.", "Interfejsy dostosowują się do telefonu, tabletu i komputera." ]},
       { h: "Autorstwo", note: "Tarık jest synem swojej matki." },
-      { h: "TLab Classics", lead: "Labirent, Tek Taş, Satranç i Amiral Battı zostały napisane od podstaw dla TarikLab.", items: ["Labirent — niezależna implementacja TarikLab.", "Tek Taş — niezależna implementacja TarikLab.", "Satranç — niezależny silnik zasad TarikLab.", "Amiral Battı — niezależna implementacja siatki i floty TarikLab."], note: "Klasyczne zasady gier są koncepcjami domeny publicznej; ta informacja dotyczy wyłącznie kodu, interfejsu i oryginalnej treści TarikLab." },
       { h: "Grafiki i łańcuch praw", lead: "Jako licencje pokazujemy tylko prawa z potwierdzonym zapisem.", items: [
-        "Grafiki rysowane kodem (emblematy gier, monogram T, ikony, mapy generowane z ziarna, obrysy regionów DEVLET): TarikLab, wszelkie prawa zastrzeżone.",
-        "Nie używamy plików czcionek, plików dźwiękowych ani zewnętrznych danych map.",
-        "Grafiki kart rysowane kodem: grafiki kart i tła stołu VETO-H! i GETT-OH! powstają w scripts/duel-card-art.",
-        "Obrazy narysowane na nowo kodem: grafiki udostępniania portalu i tło portalu powstają w scripts/ip/render-original-art.mjs i CSS; starsze pliki bez zapisanego autora zostały usunięte. Ikona Son Mahalle Bükücü została zastąpiona SVG narysowanym kodem.",
+        "Grafiki rysowane kodem (emblematy gier, monogram T, ikony, mapy generowane z ziarna): TarikLab, wszelkie prawa zastrzeżone.",
+        "Nie używamy plików czcionek ani plików dźwiękowych. Zewnętrzne dane map występują tylko w granicach dzielnic w TC SIM: Boardworld (geoBoundaries; © współtwórcy OpenStreetMap, ODbL 1.0).",
+        "Obrazy narysowane na nowo kodem: grafiki udostępniania portalu i tło portalu powstają w scripts/ip/render-original-art.mjs i CSS; starsze pliki bez zapisanego autora zostały usunięte.",
       ]},
-      { h: "Komponenty zewnętrzne", lead: "Główne komponenty zewnętrzne portalu i Çete Savaşları: React, TanStack Router, Zustand, Radix UI, Lucide i Zod. Prawa do nich należą do ich właścicieli. Infrastruktura renderowania mapy: PixiJS (MIT, wersja 8.21.0) rysuje mapę Kıyı Eşiği; przeglądarka bez WebGL wraca do własnej mapy SVG gry, żaden gracz nie jest wykluczony. Infrastruktura renderowania 3D: three.js (MIT, wersja 0.187.0) rysuje trójwymiarową mapę osiedla w grze Apartman; bez WebGL gra wraca do własnego planu 2D, żaden gracz nie jest wykluczony. 56 pakietów wysyłanych do przeglądarki ma potwierdzone licencje: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD." },
+      { h: "Komponenty zewnętrzne", lead: "Główne komponenty zewnętrzne portalu i Çete Savaşları: React, TanStack Router, Zustand, Radix UI, Lucide i Zod. Prawa do nich należą do ich właścicieli. Infrastruktura renderowania mapy: PixiJS (MIT, wersja 8.21.0) służy do rysowania map w grach HANEDANIAN i Racon Manager; przeglądarka bez WebGL wraca do własnej mapy 2D każdej z gier, żaden gracz nie jest wykluczony. Infrastruktura renderowania 3D: three.js (MIT, wersja 0.187.0) rysuje trójwymiarową mapę osiedla w grze Apartman; bez WebGL gra wraca do własnego planu 2D, żaden gracz nie jest wykluczony. 56 pakietów wysyłanych do przeglądarki ma potwierdzone licencje: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD." },
     ],
     legal: "© 2026 TarikLab. Wszelkie prawa zastrzeżone. Nie zgłasza się roszczeń do klasycznych zasad gier z domeny publicznej.",
   };
