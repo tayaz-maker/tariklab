@@ -339,8 +339,9 @@ function girisEkrani() {
           h("button", { class: "dugme dugme-ikincil", type: "button", onclick: () => yardimPenceresi(P) }, "Nasıl oynanır"),
           h("button", { class: "dugme dugme-ikincil", type: "button", onclick: () => kaynaklarPenceresi(P, U) }, "Kaynakça"),
         ),
-        // TarikLab'ın oyun listesine dönüş: oyun /oyna/fetret içinde açıldıysa da bütün sayfa döner.
-        h("a", { class: "giris-donus", href: "/", target: "_top", "data-is": "oyunlara-don" }, "← Oyunlar"),
+        // TarikLab'ın oyun listesine dönüş. Oyun /oyna/fetret çerçevesinde açıksa portalın kendi dönüş çubuğu
+        // zaten görünür; bu bağlantı yalnız oyun doğrudan /games/fetret/ adresinden açıldığında gösterilir.
+        window.self === window.top ? h("a", { class: "giris-donus", href: "/", "data-is": "oyunlara-don" }, "← Oyunlar") : null,
         h("p", { class: "giris-dipnot" }, `${veri.kartSirasi.length} kaynaklı olay kartı · ${veri.aktorSirasi.length} bey, vezir, âlim ve komşu güç · ${veri.bolgeSirasi.length} il · tarihî ve alternatif kip`),
       ),
     ),
