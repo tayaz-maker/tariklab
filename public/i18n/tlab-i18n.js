@@ -692,7 +692,7 @@
         items: [
           "Code-drawn visuals (game emblems, the T monogram, icons, seed-generated maps): TarikLab, all rights reserved.",
           "No font files or audio files are used. Third-party map data appears only in the district boundaries of TC SIM: Boardworld (geoBoundaries; © OpenStreetMap contributors, ODbL 1.0).",
-          "Images redrawn from code: the portal share images and the portal background are produced by scripts/ip/render-original-art.mjs and CSS; the older files whose creator was not recorded were removed.",
+          "Images redrawn from code: the portal share images are produced by scripts/ip/render-original-art.mjs and CSS; the older files whose creator was not recorded were removed. The home menu and Sources backgrounds are separate landscape pictures (desktop 16:9, phone 9:16).",
         ],
       },
       {
@@ -723,7 +723,7 @@
       { h: "Grafiki i łańcuch praw", lead: "Jako licencje pokazujemy tylko prawa z potwierdzonym zapisem.", items: [
         "Grafiki rysowane kodem (emblematy gier, monogram T, ikony, mapy generowane z ziarna): TarikLab, wszelkie prawa zastrzeżone.",
         "Nie używamy plików czcionek ani plików dźwiękowych. Zewnętrzne dane map występują tylko w granicach dzielnic w TC SIM: Boardworld (geoBoundaries; © współtwórcy OpenStreetMap, ODbL 1.0).",
-        "Obrazy narysowane na nowo kodem: grafiki udostępniania portalu i tło portalu powstają w scripts/ip/render-original-art.mjs i CSS; starsze pliki bez zapisanego autora zostały usunięte.",
+        "Obrazy narysowane na nowo kodem: grafiki udostępniania portalu powstają w scripts/ip/render-original-art.mjs i CSS; starsze pliki bez zapisanego autora zostały usunięte. Tło menu i strony materiałów to osobne krajobrazy (komputer 16:9, telefon 9:16).",
       ]},
       { h: "Komponenty zewnętrzne", lead: "Główne komponenty zewnętrzne portalu i Çete Savaşları: React, TanStack Router, Zustand, Radix UI, Lucide i Zod. Prawa do nich należą do ich właścicieli. Infrastruktura renderowania mapy: PixiJS (MIT, wersja 8.21.0) służy do rysowania map w grach HANEDANIAN i Racon Manager; przeglądarka bez WebGL wraca do własnej mapy 2D każdej z gier, żaden gracz nie jest wykluczony. Infrastruktura renderowania 3D: three.js (MIT, wersja 0.187.0) rysuje trójwymiarową mapę osiedla w grze Apartman; bez WebGL gra wraca do własnego planu 2D, żaden gracz nie jest wykluczony. 56 pakietów wysyłanych do przeglądarki ma potwierdzone licencje: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD." },
     ],
