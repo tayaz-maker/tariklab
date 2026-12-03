@@ -2,7 +2,7 @@
 
 ## Status review — 3 December 2026 (Gold not declared)
 
-This section records what was re-measured on 3 December 2026 and what is still missing. It does not declare Gold and does not pin `GOLD_BASE_SHA`. Everything below it is older history and is unchanged.
+This section records what was re-measured on 3 December 2026 and what is still missing or failing. It does not declare Gold and does not pin `GOLD_BASE_SHA`. Everything below it is older history and is unchanged.
 
 What happened after the records below were written: PR #254 was merged on 13 November 2026 as `d6a6c8128f047bb2c3a85533573a32ef6d741ddc`. Later work (including #259, the integrated 8–15 branch, on 14 November) was merged on top of it, so today's production build is no longer the 7.0 Gold candidate.
 
@@ -14,11 +14,11 @@ What happened after the records below were written: PR #254 was merged on 13 Nov
 | Concurrent / stale writers (former blocker BW7-CONCURRENT-WRITER-003) | PASS on current main | Gold acceptance 19/19; concurrent-writer suite 50 repeats; stale-cache 20 repeats; transaction suite 31; stale-browser suite. The CI job "Gold native cross-tab transaction and import races" is green on main |
 | Boardworld unit tests on current main | PASS | `node scripts/ci-parallel.mjs run boardworld <0..3> 4`: 795 tests, 795 pass |
 | Dependency audit | PASS high/critical gate | 0 critical, 0 high, 1 moderate |
-| Fixed p95 ≤ 23.4 / 23.4 / 24.0 ms on the Gold merge | NOT ESTABLISHED | `boardworld-living-browser.mjs` against the re-packed `d6a6c812`. Three runs on a busy machine: medians 22.4 / 23.2 / 37.8. Five later runs: 33.0 / 32.3 / 32.9, but the machine was on battery in Low Power Mode (median handler time rose from 20 to 29 ms), so these are not a matched measurement. Needs mains power, Low Power Mode off, an idle machine |
+| Fixed p95 ≤ 23.4 / 23.4 / 24.0 ms on the Gold merge | FAIL | `boardworld-living-browser.mjs` against the re-packed `d6a6c812`, five serial runs, Low Power Mode off, load average under 3, on battery, Playwright Chromium (not the Chrome 156 of the 3 November runs). p95 at 1440: 25.6, 23.2, 31.0, 22.9, 30.9 (median 25.6, over 23.4). At 390: 22.8, 32.3, 22.1, 22.0, 22.7 (median 22.7, passes; one run over). At 320: 22.8, 37.3, 22.2, 38.3, 22.1 (median 22.8, passes; two runs over). Median handler time is about 20 ms, so with 20 samples a single slow action decides the p95. Earlier runs the same day on a busy machine and in Low Power Mode were discarded |
 | Production verification of the Gold merge | MISSING, cannot be recovered | No `cloudflare-production` acceptance run exists between 21 October and 20 November 2026. Production has since moved on, so both-origin asset hashes and live save/upgrade checks for `d6a6c812` can no longer be taken |
 | Owner physical acceptance | NOT RUN | The five checks in `BOARDWORLD_7_MANUAL_PLAYTEST.md` |
 
-Decision left to the owner: either accept `d6a6c812` as the Gold base knowing that its production verification was never recorded (after a matched p95 run and the five owner checks), or set new budgets for the current product. Until then `GOLD_BASE_SHA` stays unset. `BOARDWORLD_7_EVIDENCE.json`, `BOARDWORLD_7_FINALIZATION.json` and `BOARDWORLD_7_KNOWN_ISSUES.json` are historical snapshots from 3 November and were not edited.
+Decision left to the owner: either accept `d6a6c812` as the Gold base knowing that its production verification was never recorded (with a p95 that does not meet the fixed limit on today's re-measurement, and after the five owner checks), or set new budgets for the current product. Until then `GOLD_BASE_SHA` stays unset. `BOARDWORLD_7_EVIDENCE.json`, `BOARDWORLD_7_FINALIZATION.json` and `BOARDWORLD_7_KNOWN_ISSUES.json` are historical snapshots from 3 November and were not edited.
 
 The final release decision, exact-head/main CI and deployed commit/version are recorded in [Gold PR #254](https://github.com/tayaz-maker/tariklab/pull/254) and its linked delivery evidence. This source document is prepared before the final candidate freeze: implementation checks and historical results below do not certify a later commit or a production deployment. Physical playtesting remains assigned to the owner.
 
