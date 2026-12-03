@@ -224,7 +224,8 @@ test("five-a-side under the floodlights: evenings only, not on snow, tiring and 
   for (let i = 0; i < 7 * DAY; i += 5) {
     stepMany(town, 5 * TPM);
     for (const n of town.npcs)
-      if (n.act.type === "play" || (n.goal?.type === "play" && n.x > 106 && n.y > 14)) {
+      // (someone still walking over, round the netting from the flats to the south, is not on the pitch yet)
+      if (n.act.type === "play" || (n.goal?.type === "play" && n.x > 106 && n.y > 14 && n.y < 21.5)) {
         seen.add(n.id);
         assert.ok(n.x >= 105 && n.x <= 119 && n.y >= 13 && n.y <= 23, `${n.id} plays on the pitch (${n.x.toFixed(1)}, ${n.y.toFixed(1)})`);
         if (last[n.id] && Math.hypot(n.x - last[n.id][0], n.y - last[n.id][1]) > 0.5) moved++;

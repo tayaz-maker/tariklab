@@ -5,7 +5,7 @@
 import { hash, hashStr } from "../core/rng.ts";
 import type { Npc, World } from "../core/types.ts";
 import { START_MIN, TPM, dateOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { seasonOf } from "../core/season.ts";
+import { seasonShown, showSeason } from "../core/season.ts";
 import { ferryAt } from "../sim/ferry.ts";
 import { BUILDINGS, H, PROPS, SPOTS, T, VENUES, W, homeOfTier, homeSpots, isOpenAt, isSheltered, tileAt, venueAt } from "../world/map.ts";
 import { stallGoods } from "./props3d.ts";
@@ -29,9 +29,8 @@ const SHOP_HOURS: Record<string, [number, number]> = {
 // where butterflies live: a few spots on the grass
 const GRASS: [number, number][] = [];
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tileAt(x, y) === T.GRASS && hash(x, y, 77) < 0.12 && GRASS.length < 10) GRASS.push([x + 0.5, y + 0.5]);
-let seasonOverride: [number, number] | null = null;
 /** For photographs and tests: show the district as on this day of the year, whatever the game's date. */
-export const showSeason = (mo: number, d: number): void => void (seasonOverride = mo ? [mo, d] : null);
+export { showSeason };
 
 // the flagpole on the police station roof: where the hoist is, and how high the roof stands
 const KARAKOL = BUILDINGS.find((b) => b.id === "karakol");
@@ -129,7 +128,7 @@ export function createRenderer3d(overlay: HTMLCanvasElement, lite: boolean, forc
       raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to,
       cloudy = w.weather.kind !== "clear",
       today = dateOf(m),
-      season = seasonOf(seasonOverride ? seasonOverride[0] : today.mo, seasonOverride ? seasonOverride[1] : today.d),
+      season = seasonShown(today.mo, today.d),
       snowing = raining && season[3] > 0.5,
       // the streets stay wet for the best part of an hour after the rain stops
       wetK = snowing ? 0.3 : raining ? 1 : w.weather.kind === "rain" && m >= w.weather.to ? Math.max(0, 1 - (m - w.weather.to) / 50) : 0,

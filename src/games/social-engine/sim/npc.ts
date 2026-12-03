@@ -516,6 +516,7 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   // on the pitch nobody stands still: run to where the ball is going
   if (n.act.type === "play" && m < n.act.until && rnd(w) < 0.6) {
     const until = n.act.until;
+    release(w, n); // the place they took at kick-off is free again; otherwise eight runs filled the pitch for good
     if (goTo(w, n, 107.5 + rnd(w) * 9, 15.2 + rnd(w) * 5.6, { type: "play", until })) return;
   }
   // caught out by the rain: nobody sits it out on a bench, on the terrace or over a fishing line

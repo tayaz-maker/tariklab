@@ -1210,16 +1210,23 @@ test("a business earns by its owner's standing, pays its costs and tax, and can 
   assert.match(lifeAct(w, "ticaret", "ac:bufe", 0), /Zaten/);
   for (let d = 2; d < 12; d++) lifeMinute(w, d * DAY + hm(21));
   const b = p.biz!;
-  assert.ok(b.total > 0 && b.total < 10 * 95, `ten evenings at the stall made ${b.total}`);
+  // a stall is pocket money, and the municipal police may take a day's goods: at most ₺200 in ten evenings, or a fine
+  assert.ok(b.total > -260 && b.total < 10 * 20, `ten evenings at the stall made ${b.total}`);
   assert.equal(b.cash, b.total);
-  lifeAct(w, "ticaret", "kasa", 0);
-  assert.equal(b.cash, 0);
-  assert.equal(p.money, r2(4200 - 1800 + b.total));
-  // month end: a fifth of the profit goes in tax
+  if (b.total > 0) {
+    lifeAct(w, "ticaret", "kasa", 0);
+    assert.equal(b.cash, 0);
+    assert.equal(p.money, r2(4200 - 1800 + b.total));
+  } else {
+    // a fine left the till short: there is nothing to take out, and the owner's pocket is untouched until month end
+    assert.match(lifeAct(w, "ticaret", "kasa", 0), /Kasada para yok/);
+    assert.equal(p.money, 4200 - 1800);
+  }
+  // month end: a fifth of the profit goes in tax (and none on a month that lost money)
   const month = b.month;
   lifeAct(w, "ticaret", "koy", 500);
   lifeMinute(w, 13 * DAY + hm(9));
-  assert.equal(b.cash, r2(500 - r2(month * 0.2)));
+  assert.equal(b.cash, r2(500 + Math.min(0, b.total) - Math.max(0, r2(month * 0.2))));
   assert.equal(b.month, 0);
   // someone well regarded earns more from the same stall
   const rich = createWorld(75),
