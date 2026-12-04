@@ -23,7 +23,7 @@ Her PR yalnız kendi bölümünü günceller.
 
 | İş | Dosya | Durum |
 |---|---|---|
-| Harita sürüm 2 (`?v2=1`) | `arayuz/harita-v2.*`, `veri/harita-v2.json` | PR-2b (K-106); komşuluk ve alan testi, tarayıcı testi (etiket çakışması 0), ölçüm `docs/fetret/gorsel/harita/` (kaydırma, çimdik, teker 60 fps; 4 kat yavaş işlemci); tarih denetimi Fable'da, sınır ve yer adı değişikliği onun listesini bekliyor. Varlık kaydı A006 notu ve A032 |
+| Harita sürüm 2 (`?v2=1`) | `arayuz/harita-v2.*`, `veri/harita-v2.json` | PR-2b (K-106); komşuluk ve alan testi, tarayıcı testi (etiket çakışması 0), ölçüm `docs/fetret/gorsel/harita/` (kaydırma, çimdik, teker 60 fps; 4 kat yavaş işlemci); Fable'ın tarih denetimi (14 madde) uygulandı (K-107): yaklaşık sınırlar kesik-noktalı, kaydı olmayan yerler "?", notlar ve kaynaklar `veri/harita-v2-tarih.json` ve açılır lejantta; ekran görüntüleri `docs/fetret/gorsel/harita/tarih-*.jpg`. Varlık kaydı A006 notu ve A032 |
 
 ## Arayüz sürüm 2
 

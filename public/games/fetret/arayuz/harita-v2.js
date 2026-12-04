@@ -102,6 +102,7 @@ const DIS_JETON = {
   trabzon: "--dis-trabzon",
   venedik: "--dis-venedik",
   ceneviz: "--dis-ceneviz",
+  rodos: "--h2-dis-rodos",
 };
 const disBoya = (id, oran = 55) => `color-mix(in srgb, var(${DIS_JETON[id] ?? "--dis-cevre"}) ${oran}%, #fff)`;
 const sehzadeBoya = (p, renk) => `color-mix(in srgb, var(--sehzade-${p}, ${renk}) 50%, #fff)`;
@@ -138,6 +139,51 @@ const HARITA_IKONLARI = new Set(["sehir-1", "sehir-2", "sehir-3", "payitaht", "k
  * Haritayı kurar. Dönen nesne: guncelle(durum, { mod, seciliIl, hedefler, tehdit }), yakinlas(carpan), sifirla(), odakla(il).
  * olaylar: { ilSec(id), ulkeSec(id), ilIpucu(id) -> Node, ulkeIpucu(id) -> Node }
  */
+/**
+ * Haritanın köşesindeki "Sınırlar yaklaşıktır" notu açılır bir lejanttır: yaklaşık sınır, belirsiz (?) ve tarihî geçiş
+ * işaretleri ile tarih denetiminin notları (kaynak ve güven derecesiyle). Notlar veriden gelir; burada metin yazılmaz.
+ */
+function notKur(H) {
+  const el = (ad, ozellik, ...cocuk) => {
+    const e = Object.assign(document.createElement(ad), ozellik);
+    e.append(...cocuk.filter((c) => c != null));
+    return e;
+  };
+  const ornek = (sinif) => {
+    const svg = s("svg", { class: `h2-lejant-ornek ${sinif}`, viewBox: "0 0 28 8", width: 28, height: 8, "aria-hidden": "true" });
+    svg.append(sinif === "h2-lejant-belirsiz" ? s("text", { x: 14, y: 7, "text-anchor": "middle" }, "?") : s("path", { d: "M1 4H27" }));
+    return svg;
+  };
+  const satir = (sinif, metin) => el("li", {}, ornek(sinif), el("span", { textContent: metin }));
+  const notlar = H.tarihNotlari ?? [];
+  return el(
+    "details",
+    { className: "h2-not" },
+    el("summary", { textContent: "Sınırlar yaklaşıktır" }),
+    el(
+      "div",
+      { className: "h2-not-govde" },
+      el(
+        "ul",
+        { className: "h2-lejant" },
+        satir("h2-lejant-yaklasik", "Yaklaşık sınır: kaynak kesin çizgi vermiyor"),
+        satir("h2-lejant-belirsiz", "Belirsiz: kayıt yok ya da doğrulanamadı"),
+        satir("h2-lejant-yol", "Tarihî geçiş: güzergâh yaklaşık"),
+      ),
+      notlar.length
+        ? el(
+            "dl",
+            { className: "h2-tarih-notlari" },
+            ...notlar.flatMap((n) => [
+              el("dt", { textContent: n.konu }),
+              el("dd", { textContent: n.metin }, n.kaynak || n.guven ? el("small", { textContent: [n.kaynak, n.guven && `güven ${n.guven}`].filter(Boolean).join("; ") }) : null),
+            ]),
+          )
+        : null,
+    ),
+  );
+}
+
 export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   const H = HARITA ?? yedek;
   const [gx, gy, gw, gh] = H.gorunum;
@@ -219,7 +265,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     if (saray) {
       el.setAttribute("tabindex", "0");
       el.setAttribute("role", "button");
-      el.setAttribute("aria-label", u.ad);
+      el.setAttribute("aria-label", u.gorunenAd ?? u.ad);
       el.__ipucu = () => olaylar.ulkeIpucu(id);
       el.classList.add("ipuclu");
       el.addEventListener("click", dokununcaSec(() => olaylar.ulkeSec(id)));
@@ -229,7 +275,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     kat.boya.append(el);
   }
   for (const a of H.adalar) {
-    const el = s("path", { d: a.yol, class: "h2-ada", "data-ada": a.ad }, s("title", {}, a.ad));
+    const el = s("path", { d: a.yol, class: "h2-ada", "data-ada": a.ad }, s("title", {}, a.belirsiz ? `${a.ad} (belirsiz)` : a.ad));
     if (a.sahip) el.style.fill = disBoya(a.sahip, 35);
     kat.boya.append(el);
   }
@@ -243,18 +289,23 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
 
   // --- Sınırlar: her komşu çift için ortak kenar; türü (devlet / iç / iddia) her güncellemede seçilir ---
   const sinirEl = H.sinirlar.map((b) => {
-    const g = s("g", { class: "h2-sinir", "data-a": b.a, "data-b": b.b }, s("path", { d: b.yol, class: "h2-sinir-alt" }), s("path", { d: b.yol, class: "h2-sinir-ust" }));
+    const g = s("g", { class: b.yaklasik ? "h2-sinir h2-sinir-yaklasik" : "h2-sinir", "data-a": b.a, "data-b": b.b }, s("path", { d: b.yol, class: "h2-sinir-alt" }), s("path", { d: b.yol, class: "h2-sinir-ust" }));
     kat.sinir.append(g);
     return { ...b, g };
   });
 
   // --- Boğaz geçişleri ve deniz yolları ---
   const cizgi = (noktalar) => "M" + noktalar.map((p) => p.join(" ")).join("L");
-  for (const y of H.denizYollari) kat.yol.append(s("path", { d: cizgi(y.cizgi), class: y.cizgi.length > 2 ? "h2-deniz-yolu" : "h2-gecit" }, s("title", {}, y.ad)));
+  for (const y of H.denizYollari) kat.yol.append(s("path", { d: cizgi(y.cizgi), class: y.cizgi.length > 2 ? "h2-deniz-yolu" : "h2-gecit" }, s("title", {}, y.not ? `${y.ad}: ${y.not}` : y.ad)));
   for (const b of H.bogazlar) kat.yol.append(s("path", { d: cizgi(b.cizgi), class: "h2-gecit h2-bogaz", "data-bogaz": b.ad }, s("title", {}, b.ad)));
+  // Tarihî geçişler (veri/harita-v2-tarih.json'daki notlar): güzergâh yaklaşık; yalnız uçlar ve duraklar kaynakta.
+  if (H.tarihiYollar?.length) {
+    tanim.append(s("marker", { id: "h2-ok", viewBox: "0 0 8 8", refX: 6, refY: 4, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse", markerUnits: "userSpaceOnUse" }, s("path", { d: "M0 0L8 4L0 8z", class: "h2-tarihi-ok" })));
+    for (const y of H.tarihiYollar) kat.yol.append(s("path", { d: cizgi(y.cizgi), class: "h2-tarihi-yol", "data-yil": y.yil, ...(y.ok ? { "marker-end": "url(#h2-ok)" } : {}) }, s("title", {}, `${y.ad} (güzergâh yaklaşık)`)));
+  }
 
   // --- İşaretler: ekranda sabit boyda kalır (ölçeğe ters ölçeklenir) ---
-  const isaretler = []; // { el, x, y, boy }
+  const isaretler = []; // { el, x, y, kutu, lod? }
   const isaret = (sinif, simge, x, y, boy = 18) => {
     const g = s("g", { class: `h2-isaret ${sinif}` }, s("circle", { r: boy * 0.62, class: "h2-isaret-zemin" }), s("use", { href: `#h2-ikon-${simge}`, x: -boy / 2, y: -boy / 2, width: boy, height: boy }));
     const r = boy * 0.62;
@@ -270,6 +321,11 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     kat.yazi.append(el);
     return el;
   };
+  // Kaydı olmayan ya da belirsiz ad: yanına soru işareti (lejantta açıklanır).
+  const belirsizIsaret = (el) => {
+    el.append(s("tspan", { class: "h2-belirsiz", dx: "0.15em" }, "?"));
+    el.setAttribute("data-belirsiz", "");
+  };
   const yolluYazi = (sinif, yolId, d, metin, { oncelik, lod = 0 } = {}) => {
     tanim.append(s("path", { id: yolId, d }));
     const el = s("text", { class: `h2-etiket ${sinif}` }, s("textPath", { href: `#${yolId}`, startOffset: "50%", "text-anchor": "middle" }, metin));
@@ -282,9 +338,16 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   H.bogazEtiketleri.forEach((b, i) => yolluYazi("h2-yazi-bogaz", `h2-bogaz-yolu-${i}`, b.yol, b.ad, { oncelik: 7, lod: 2 }));
   for (const [id, u] of Object.entries(H.ulkeler)) {
     const saray = u.tur === "saray";
-    for (const e of u.etiketler ?? [{ ad: u.ad, nokta: u.etiket }]) yazi(saray ? "h2-yazi-ulke h2-yazi-saray" : "h2-yazi-ulke", e.nokta[0], e.nokta[1], e.ad, { oncelik: saray ? 3 : 4, veri: { "data-ulke-yazi": id } });
+    for (const e of u.etiketler ?? [{ ad: u.gorunenAd ?? u.ad, nokta: u.etiket }]) {
+      const el = yazi(saray ? "h2-yazi-ulke h2-yazi-saray" : "h2-yazi-ulke", e.nokta[0], e.nokta[1], e.ad, { oncelik: saray ? 3 : 4, veri: { "data-ulke-yazi": id } });
+      if (e.belirsiz) belirsizIsaret(el);
+    }
   }
-  for (const a of H.adalar) if (a.etiket) yazi("h2-yazi-ada", a.etiket[0], a.etiket[1] + 12, a.ad, { oncelik: 6, lod: 1 });
+  for (const a of H.adalar) {
+    if (!a.etiket) continue;
+    const el = yazi("h2-yazi-ada", a.etiket[0], a.etiket[1] + 12, a.ad, { oncelik: 6, lod: 1 });
+    if (a.belirsiz) belirsizIsaret(el);
+  }
 
   // İstanbul: Bizans'ın şehri. Simgeye basmak Bizans'ı seçer.
   const ist = H.ulkeler.bizans?.sehir;
@@ -299,6 +362,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   }
 
   // --- İller ---
+  // İl merkezi: tarih denetimi başka bir şehir gösterdiyse (Sivas ilinde Tokat) şehir işareti ve ordular oradadır.
+  const merkezNoktasi = (id) => (H.iller[id].merkez ?? H.iller[id].sehir).nokta;
   const ilEl = {};
   const ilDesen = {};
   const ilEk = {};
@@ -316,12 +381,27 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     kat.boya.append(el);
     ilDesen[id] = s("path", { d: il.yol, class: "h2-il-desen" });
     kat.desen.append(ilDesen[id]);
-    sehirEl[id] = isaret("h2-sehir", tanimIl.payitaht ? "payitaht" : "sehir-2", il.sehir.nokta[0], il.sehir.nokta[1], tanimIl.payitaht ? 18 : 15);
+    const merkez = il.merkez ?? il.sehir;
+    sehirEl[id] = isaret("h2-sehir", tanimIl.payitaht ? "payitaht" : "sehir-2", merkez.nokta[0], merkez.nokta[1], tanimIl.payitaht ? 18 : 15);
     kat.sehir.append(sehirEl[id]);
     const ad = yazi("h2-yazi-il", il.etiket[0], il.etiket[1], tanimIl.kisa, { oncelik: 2, veri: { "data-il-yazi": id } });
     ilEk[id] = s("tspan", { x: il.etiket[0], dy: "1.15em", class: "h2-yazi-il-ek" });
+    if (il.belirsiz) belirsizIsaret(ad);
     ad.append(ilEk[id]);
-    if (il.sehir.ad && il.sehir.ad !== tanimIl.kisa) yazi("h2-yazi-sehir", il.sehir.nokta[0], il.sehir.nokta[1] + 16, il.sehir.ad, { oncelik: 5, lod: 1 });
+    if (merkez.ad && merkez.ad !== tanimIl.kisa) yazi("h2-yazi-sehir", merkez.nokta[0], merkez.nokta[1] + 16, merkez.ad, { oncelik: 5, lod: 1 });
+  }
+
+  // --- Yer adları (tarih denetimi): küçük nokta ve ad; uzakta gizli ---
+  for (const y of H.yerler ?? []) {
+    const g = s("g", { class: "h2-isaret h2-yer", "data-yer": y.ad }, s("circle", { r: 3.2, class: "h2-yer-nokta" }), s("title", {}, y.not ? `${y.ad}: ${y.not}` : y.ad));
+    isaretler.push({ el: g, x: y.nokta[0], y: y.nokta[1], kutu: [-4, -4, 4, 4], lod: y.lod ?? 1 });
+    kat.sehir.append(g);
+    yazi("h2-yazi-sehir h2-yazi-yer", y.nokta[0], y.nokta[1] + 11, y.ad, { oncelik: 6.5, lod: y.lod ?? 1 });
+  }
+  for (const y of H.tarihiYollar ?? []) {
+    const [a, b] = [y.cizgi[0], y.cizgi[y.cizgi.length - 1]];
+    const orta = y.cizgi.length > 2 ? y.cizgi[1] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    yazi("h2-yazi-yol", orta[0], orta[1] - 9, y.yil, { oncelik: 6, lod: y.ok ? 0 : 1 });
   }
 
   // --- Kartuş, pusula, ölçek, kenar cetveli ---
@@ -344,9 +424,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   );
   kok.append(s("rect", { x: gx + 4, y: gy + 4, width: gw - 8, height: gh - 8, class: "h2-cetvel h2-cetvel-dis" }), s("rect", { x: gx + 9, y: gy + 9, width: gw - 18, height: gh - 18, class: "h2-cetvel h2-cetvel-ic" }));
 
-  const not = document.createElement("p");
-  not.className = "h2-not";
-  not.textContent = "Sınırlar yaklaşıktır";
+  const not = notKur(H);
   doldur(kap, kok, not);
 
   // --- Görünüm: kayıtlı viewBox (g) ve hareket sırasındaki CSS dönüşümü ---
@@ -533,7 +611,10 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     const lod = olc < LOD_ESIK[0] ? 0 : olc < LOD_ESIK[1] ? 1 : 2;
     kok.dataset.lod = String(lod);
     const k = 1 / Math.max(0.35, Math.min(olc, 3));
-    for (const i of isaretler) i.el.setAttribute("transform", `translate(${i.x} ${i.y}) scale(${k})`);
+    for (const i of isaretler) {
+      i.el.setAttribute("transform", `translate(${i.x} ${i.y}) scale(${k})`);
+      if (i.lod) i.el.classList.toggle("h2-gizli", i.lod > lod);
+    }
     for (const o of orduIsaretleri) o.el.setAttribute("transform", `translate(${o.x} ${o.y}) scale(${k})`);
     cakismaCoz();
   }
@@ -567,6 +648,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     const carpar = (a) => engeller.some((b) => a.x < b.x2 && a.x2 > b.x && a.y < b.y2 && a.y2 > b.y);
     // İşaretler (şehir, ordu) yazılardan önce yerleşir; yazı onların üstüne binmez.
     for (const i of [...isaretler, ...orduIsaretleri]) {
+      if (i.lod > lod) continue;
       const [a, b, c, d] = i.kutu;
       engeller.push({ x: i.x + a * k, y: i.y + b * k, x2: i.x + c * k, y2: i.y + d * k });
     }
@@ -712,7 +794,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       if (x.hayatta && x.durum === "hukumdar" && x.konum) (ildeki[x.konum] ??= []).push(p);
     }
     for (const [il, liste] of Object.entries(ildeki)) {
-      const [x, y] = H.iller[il].sehir.nokta;
+      const [x, y] = merkezNoktasi(il);
       orduDizisi(liste, x, y, (p) => {
         const asker = Math.round(durum.sehzadeler[p].asker);
         const el = orduRozeti(p, asker);
@@ -726,8 +808,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       const y = durum.sehzadeler[p].yuruyus;
       if (!y || !y.nereden || !H.iller[y.nereden] || !H.iller[y.hedef]) continue;
       if (p !== durum.oyuncu && durum.bolgeler[y.hedef].sahip !== durum.oyuncu) continue;
-      const [x1, y1] = H.iller[y.nereden].sehir.nokta;
-      const [x2, y2] = H.iller[y.hedef].sehir.nokta;
+      const [x1, y1] = merkezNoktasi(y.nereden);
+      const [x2, y2] = merkezNoktasi(y.hedef);
       const boy = Math.hypot(x2 - x1, y2 - y1) || 1;
       const ux = x2 - ((x2 - x1) / boy) * 16;
       const uy = y2 - ((y2 - y1) / boy) * 16;
@@ -749,7 +831,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       if (!durum.sehzadeler[p]?.yuruyus) el.remove();
     }
     for (const [il, k] of Object.entries(durum.kusatmalar)) {
-      const [x, y] = H.iller[il].sehir.nokta;
+      const [x, y] = merkezNoktasi(il);
       const gereken = kusatmaSuresi(durum.bolgeler[il].kale);
       const el = s(
         "g",

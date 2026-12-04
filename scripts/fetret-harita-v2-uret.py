@@ -169,6 +169,29 @@ for k in list(son):
 adli_kume = {id(p) for _, p in adli_ada}
 adsiz = [p for p in yansiz if id(p) not in adli_kume]
 
+# --- Tarih denetimi (Fable'ın listesi, docs/fetret/gorsel/HARITA-TARIH.md) ---
+# Kaynaklı olan çizilir; belirsiz olan kesin çizgiyle çizilmez: yeni ya da belirsiz sınır parçaları "yaklaşık" işaretlenir
+# (oyunda kesik-noktalı çizgi), kaydı olmayanlar "belirsiz" işaretini (?) alır. Kasabalar enlem-boylamla verilir.
+YER = {
+    "Kastamonu": (33.78, 41.38), "Tosya": (34.04, 41.02), "Çankırı": (33.61, 40.60), "Kalecik": (33.41, 40.10),
+    "Sivrihisar": (31.54, 39.45), "Beypazarı": (31.92, 40.17), "Kayseri": (35.49, 38.72), "Tokat": (36.55, 40.31),
+    "İzmir": (27.14, 38.42), "İznik": (29.72, 40.43), "Gemlik": (29.15, 40.43), "Anadoluhisarı": (29.07, 41.08),
+    "Yenişehir": (29.65, 40.26), "Ulubat": (28.43, 40.17), "Yanbolu": (26.51, 42.48), "Sinop": (35.15, 42.03),
+    "Sulina": (29.65, 45.16),
+}
+yer_n = lambda ad: Point(izdus(*YER[ad]))
+# Aktarımlar (OT I s. 316-319, 347-349; güven A): Candar'a Çankırı ve Kalecik, Karaman'a Sivrihisar, Beypazarı ve Kayseri.
+# Alanlar harita birimindedir (1 birim ≈ 1,47 km) ve kasabayı payla kapsar; oyunun komşuluk tablosu değişmesin diye
+# Beypazarı Karaman'ın ayrık parçasıdır (Eskişehir-Ankara ve Ankara-Bolu sınırları kesilmez), Kayseri'nin kuzeyinde
+# Dulkadir'in ince bir şeridi kalır (Karaman Sivas'a değmez). Bu aktarımların bütün yeni kenarları "yaklaşık"tır.
+AKTARIM = [
+    ("candar", ("ankara",), Polygon([(836, 438), (895, 436), (886, 478), (862, 509), (850, 509), (841, 482)]), ("Çankırı", "Kalecik"), ()),
+    ("karaman", ("eskisehir", "ankara"), Polygon([(733, 592), (733, 560), (738, 544), (752, 541), (761, 550), (761, 592)]), ("Sivrihisar",), ()),
+    ("karaman", ("ankara",), yer_n("Beypazarı").buffer(8, quad_segs=6), ("Beypazarı",), ("bolu", "eskisehir")),
+    ("karaman", ("dulkadir",), Polygon([(962, 599), (970, 600.5), (978, 604.5), (981, 622), (966, 628), (960, 612)]), ("Kayseri",), ("sivas",)),
+]
+YAKLASIK_BOLGE = ("selanik", "bizans", "sivas", "silistre")  # bütün sınırları yaklaşık (Fable 1, 2, 7, 9)
+
 # --- Elle çizilmiş görünüm: iç sınırlara düzgün, küçük bir kıvrım (kıyılar gerçek kalır) ---
 rng = np.random.default_rng(1402)
 DALGA = [(rng.uniform(0, 2 * np.pi), rng.uniform(0, 2 * np.pi), 2 * np.pi / L, rng.uniform(0, np.pi)) for L in (47, 29, 17)]
@@ -206,6 +229,18 @@ for y in yuzler:
     kume.setdefault(parcalar_hepsi[en][0], []).append(y)
 nihai = {k: shapely.union_all(v, grid_size=IZGARA) for k, v in kume.items()}
 
+# Aktarımlar kıvrımdan sonra yapılır; alanın kenarı da aynı kıvrımla çizilir (yeni sınırlar ötekilerle aynı görünür).
+# Alan, alıcının değmemesi gereken bölgelerden 3 birim uzak tutulur (oyunun komşuluk tablosu değişmez).
+AKTARIM = [
+    (a_, v_, cikar(Polygon(kivir(np.array(shapely.segmentize(alan.exterior, 2.5).coords))), unary_union([nihai[d].buffer(3) for d in dm]) if dm else Polygon()), k_)
+    for a_, v_, alan, k_, dm in AKTARIM
+]
+for alan_, verenler, alan, _ in AKTARIM:
+    for v_ in verenler:
+        parca_ = kes(nihai[v_], alan)
+        nihai[v_] = cikar(nihai[v_], alan)
+        nihai[alan_] = birles(nihai[alan_], parca_)
+
 # Kırıntı temizliği: eski, elle çizilmiş çokgenler karşı kıyıya taşabilir (ör. Gelibolu'nun Lapseki kıyısına düşen
 # parçası). Başka bir bölgeye değen, KIRINTI px²'den küçük her parça en uzun ortak sınırı olduğu bölgeye geçer;
 # kimseye değmeyen küçük parçalar (kıyı adacıkları) yerinde kalır.
@@ -229,6 +264,18 @@ for k in list(nihai):
         else:
             kalan.append(p)
     nihai[k] = shapely.union_all(kalan, grid_size=IZGARA)
+
+
+# Aktarılan kasabalar el çizimi kıvrımdan sonra da kendi bölgelerinde; Karaman Sivas'a değmiyor.
+for alan_, _, _, kasabalar in AKTARIM:
+    for ad in kasabalar:
+        if not nihai[alan_].buffer(-1.0).contains(yer_n(ad)):
+            raise SystemExit(f"{ad} {alan_} içinde değil")
+for ad, alan_ in (("Kastamonu", "candar"), ("Tosya", "candar"), ("Tokat", "sivas"), ("İzmir", "aydin")):
+    if not nihai[alan_].contains(yer_n(ad)):
+        raise SystemExit(f"{ad} {alan_} içinde değil")
+if shapely.intersection(nihai["karaman"].boundary, nihai["sivas"].boundary, grid_size=IZGARA).length > 0:
+    raise SystemExit("Karaman Sivas'a değiyor")
 
 
 def yol(g, ondalik=1):
@@ -324,6 +371,30 @@ for j, yy in enumerate(np.arange(GY + 8, GY + GH, ADIM_Y)):
 # --- Sınır parçaları: iki bölgenin ortak kenarı (sahiplik değişince çizgi türü oyunda seçilir) ---
 bolge_adlari = list(H["iller"]) + list(H["ulkeler"])
 agac3 = shapely.STRtree([nihai[k] for k in bolge_adlari])
+# "Yaklaşık" parçalar: YAKLASIK_BOLGE'nin bütün sınırları ve aktarımların yeni kenarları (kıvrım payıyla).
+yaklasik_alan = shapely.union_all(
+    [nihai[k].boundary.buffer(1.0) for k in YAKLASIK_BOLGE] + [alan.boundary.buffer(1.5) for _, _, alan, _ in AKTARIM]
+)
+
+
+def sinir_ekle(a, b, ortak):
+    """Ortak sınırı yaklaşık ve kesin parçalara böler; 2 birimden kısa parça ötekine katılır."""
+    yp = shapely.intersection(ortak, yaklasik_alan)
+    kp = shapely.difference(ortak, yaklasik_alan)
+    parcalar_ = [(yp, True), (kp, False)]
+    if min(yp.length, kp.length) < 2.0:
+        parcalar_ = [(ortak, yp.length >= kp.length)]
+    for g, yaklasik in parcalar_:
+        if g.geom_type == "MultiLineString":
+            g = linemerge(g)
+        if g.geom_type == "GeometryCollection":
+            g = shapely.union_all([x for x in g.geoms if x.geom_type in ("LineString", "MultiLineString")])
+        kayit = {"a": a, "b": b, "boy": round(g.length, 1), "yol": cizgi_yolu(g)}
+        if yaklasik:
+            kayit["yaklasik"] = True
+        sinirlar.append(kayit)
+
+
 sinirlar = []
 for i, a in enumerate(bolge_adlari):
     for j in agac3.query(nihai[a]):
@@ -340,7 +411,7 @@ for i, a in enumerate(bolge_adlari):
         ortak = linemerge(birlesik) if birlesik.geom_type == "MultiLineString" else birlesik
         if ortak.length < 2.0:
             continue
-        sinirlar.append({"a": a, "b": b, "boy": round(ortak.length, 1), "yol": cizgi_yolu(ortak)})
+        sinir_ekle(a, b, ortak)
 
 # --- Dalgalar: açık denizde hizalı, şaşırtmalı ızgara (rastgele dağılım yok) ---
 acik_deniz = cikar(CERCEVE.buffer(-14), KARA.buffer(26))
@@ -474,6 +545,49 @@ cikti = {
     "dagAlani": yol(DAG),
     "daglar": daglar,
 }
+# --- Tarih denetiminin görünüm alanları (yalnız yeni anahtarlar; eski haritanın alanları aynen kalır) ---
+nokta_ = lambda ad: [round(v, 1) for v in izdus(*YER[ad])]
+cikti["iller"]["sivas"]["merkez"] = {"ad": "Tokat", "nokta": nokta_("Tokat")}  # Fable 7
+cikti["iller"]["sivas"]["belirsiz"] = True
+cikti["iller"]["silistre"]["belirsiz"] = True  # Fable 9
+cikti["ulkeler"]["atina"]["gorunenAd"] = "Atina"  # Fable 11
+cikti["ulkeler"]["hamid_teke"]["gorunenAd"] = "Hamid"  # Fable 3, 5
+cikti["ulkeler"]["hamid_teke"]["etiketler"] = [{"ad": "Hamid", "nokta": [697, 684]}, {"ad": "Teke", "nokta": [703, 731], "belirsiz": True}]
+for e_ in cikti["ulkeler"]["hamid_teke"]["etiketler"]:
+    if not nihai["hamid_teke"].buffer(-3).contains(Point(e_["nokta"])):
+        raise SystemExit(f"{e_['ad']} etiketi Hamid-Teke dışında")
+ADA_SAHIBI = {"Limni": "bizans", "Rodos": "rodos"}  # Fable 10 (Sakız Ceneviz, Ağrıboz Venedik eski veride)
+for a_ in cikti["adalar"]:
+    if a_["ad"] in ADA_SAHIBI and "sahip" not in a_:
+        a_["sahip"] = ADA_SAHIBI[a_["ad"]]
+    if a_["ad"] in ("Midilli", "İmroz", "Girit", "Kıbrıs"):
+        a_["belirsiz"] = True
+next(y_ for y_ in cikti["denizYollari"] if y_["ad"] == "Boğaz geçidi")["not"] = "1410 ve 1412-13 geçişleri Bizans gemileriyle"
+# Yer adları (Fable 13; "İstanbul" eski veride). Kosmidion İstanbul'a, İnceğiz Bizans etiketine bu ölçekte biner; Çamurlu'nun
+# yeri depodaki kaynaklarda yok: alınmadı. lod: 1 orta, 2 yakın ayrıntı düzeyinde görünür.
+cikti["yerler"] = [
+    {"ad": "İznik", "nokta": nokta_("İznik"), "lod": 1},
+    {"ad": "Yenişehir", "nokta": nokta_("Yenişehir"), "lod": 2},
+    {"ad": "Ulubat", "nokta": nokta_("Ulubat"), "lod": 2},
+    {"ad": "Yanbolu", "nokta": nokta_("Yanbolu"), "lod": 1},
+    {"ad": "İzmir", "nokta": nokta_("İzmir"), "lod": 1, "not": "Aşağı kale Aralık 1402'ye kadar Rodos şövalyelerinde; 1404'ten sonra Cüneyd'in"},
+    *({"ad": ad, "nokta": nokta_(ad), "lod": 2} for ad in ("Çankırı", "Kalecik", "Sivrihisar", "Beypazarı", "Kayseri")),
+]
+for y_ in cikti["yerler"]:
+    if not any(nihai[k].contains(Point(y_["nokta"])) for k in nihai):
+        raise SystemExit(f"{y_['ad']} karada değil")
+# Tarihî geçişler (Fable 12): güzergâh yaklaşıktır, yalnız uçlar ve ara duraklar kaynaktadır.
+sinop, sulina = izdus(*YER["Sinop"]), izdus(*YER["Sulina"])
+yon = math.hypot(sinop[0] - sulina[0], sinop[1] - sulina[1])
+deniz_ucu = [round(sulina[0] + (sinop[0] - sulina[0]) / yon * 10, 1), round(sulina[1] + (sinop[1] - sulina[1]) / yon * 10, 1)]
+cikti["tarihiYollar"] = [
+    {"ad": "1402: Süleyman, İznik–Gemlik–Anadoluhisarı", "yil": "1402", "cizgi": [nokta_("İznik"), nokta_("Gemlik"), nokta_("Anadoluhisarı")]},
+    {"ad": "1409: Musa, Sinop'tan Eflak'a deniz yoluyla", "yil": "1409", "cizgi": [nokta_("Sinop"), deniz_ucu], "ok": True},
+]
+if KARA.contains(Point(deniz_ucu)) or LineString(cikti["tarihiYollar"][1]["cizgi"]).buffer(0.1).intersection(KARA).area > 40:
+    raise SystemExit("Musa'nın deniz yolu karadan geçiyor")
+cikti["tarihNotlari"] = json.load(open(ESKI.rsplit("/", 1)[0] + "/harita-v2-tarih.json", encoding="utf-8"))
+
 json.dump(cikti, open(CIKTI, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 import os, gzip
 ham = open(CIKTI, "rb").read()
