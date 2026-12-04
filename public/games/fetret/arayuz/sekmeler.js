@@ -327,7 +327,36 @@ export function sekmeDivan(U) {
         ),
       )
     : null;
-  return h("div", {}, tehdit, sozUyarisi, rehber, ordu, etkenler, divan, siyasetler);
+  // Hizipler: dört meşruiyet çubuğunun sahipleri. Tavır, safındaki üyeler ve varsa süreli talep.
+  const hizipler = h(
+    "section",
+    { class: "bolum hizipler", "data-is": "hizipler" },
+    h("h3", {}, simge("saray"), "Hizipler"),
+    o.hizipler.map((x) =>
+      h(
+        "div",
+        { class: `hizip hizip-${x.tavir}`, "data-hizip": x.id },
+        h(
+          "div",
+          { class: "hizip-ust" },
+          simge(x.id),
+          h("b", {}, x.ad),
+          h("span", { class: x.tavir === "sadik" ? "rozet rozet-iyi" : x.tavir === "huzursuz" ? "rozet rozet-kotu" : "rozet" }, `${M.TAVIR_ADI[x.tavir]} · ${Math.round(x.memnuniyet)}`),
+        ),
+        h("p", { class: "kucuk" }, veri.hizip[x.id].aciklama, x.uyeler.length ? ` Safında: ${x.uyeler.map((a) => veri.aktor[a].ad).join(", ")}.` : " Safında adı bilinen kimse yok."),
+        x.talep
+          ? h(
+              "div",
+              { class: "hizip-talep", "data-is": "hizip-talep" },
+              h("b", {}, `Talep: ${x.talep.ad}`),
+              h("span", { class: "etken-sure" }, t("etken.kalan", { n: x.talep.kalan, adet: x.talep.kalan })),
+              h("p", {}, x.talep.metin, ` Karşılarsan ${M.MESRUIYET_ADI[x.id]} +${M.HIZIP.odul}; süresi dolarsa −${Math.abs(M.HIZIP.ceza)}.`),
+            )
+          : null,
+      ),
+    ),
+  );
+  return h("div", {}, tehdit, sozUyarisi, rehber, ordu, etkenler, divan, siyasetler, hizipler);
 }
 
 // ---------------------------------------------------------------------------------------------

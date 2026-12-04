@@ -8,6 +8,7 @@ import { garnizonGucu, intikalHedefleri, muharebeGucu, seferHedefleri, seferTahm
 import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
 import { ahitDegerlendir } from "./ahit.js";
 import { enGucluRakip } from "./kosul.js";
+import { talepPrimi } from "./hizip.js";
 import { UCRETLI, gelirDokumu, giderDokumu, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
 
 /**
@@ -483,7 +484,7 @@ export function yzDivanEylemi(durum, veri, p) {
   const baglam = divanBaglami(durum, veri, p);
   for (const e of gecerliEylemler(durum, veri, p)) {
     if (veri.karar[e.tip].sinif !== "divan") continue;
-    const puan = divanPuani(durum, veri, p, e, baglam) + zarAralik(durum, 0, 4);
+    const puan = divanPuani(durum, veri, p, e, baglam) + talepPrimi(durum, veri, p, e) + zarAralik(durum, 0, 4);
     if (puan > enPuan) {
       enPuan = puan;
       en = e;

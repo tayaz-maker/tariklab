@@ -107,6 +107,10 @@ export function veriHazirla({ tarih, oyun, kartlar }) {
     // Kararlar: her eylem türünün adı, sınıfı, Divan Gücü bedeli ve bekleme kuralı (eylemler.js bunu okur).
     karar: Object.fromEntries(oyun.kararlar.map((k) => [k.id, k])),
     kararSirasi: oyun.kararlar.map((k) => k.id),
+    hizip: Object.fromEntries(
+      (oyun.hizipler ?? []).map((h) => [h.id, { ...h, talep: Object.fromEntries(h.talepler.map((t) => [t.id, t])), talepSirasi: h.talepler.map((t) => t.id) }]),
+    ),
+    hizipSirasi: (oyun.hizipler ?? []).map((h) => h.id),
     ozellik: oyun.ozellikler,
     zorluk: oyun.zorluklar,
     hedef: Object.fromEntries(oyun.hedefler.map((h) => [h.id, h])),
@@ -221,6 +225,25 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     if (k.sinif === "divan" ? !(Number.isInteger(k.divanGucu) && k.divanGucu >= 1 && k.divanGucu <= 3) : k.divanGucu !== undefined) s.push(`${ad}: Divan Gücü bedeli yalnız divan kararında olur ve 1-3 olmalı`);
     if (k.beklemeGun !== undefined && !(Number.isInteger(k.beklemeGun) && k.beklemeGun >= 30 && k.beklemeGun <= 3600)) s.push(`${ad}: beklemeGun 30-3600 olmalı`);
     if (k.mevsimdeBir !== undefined && k.mevsimdeBir !== true) s.push(`${ad}: mevsimdeBir yalnız true olabilir`);
+  }
+
+  // Hizipler: dört meşruiyet çubuğunun her birine bir hizip düşer; talepleri var olan bir karara bağlanır.
+  benzersiz("hizip", dizi(oyun?.hizipler));
+  if (dizi(oyun?.hizipler).map((h) => h.id).join() !== MESRUIYET.join()) s.push(`hizipler: sıra ve kimlikler ${MESRUIYET.join(", ")} olmalı`);
+  for (const h of dizi(oyun?.hizipler)) {
+    const ad = `hizip ${h.id ?? "?"}`;
+    if (typeof h.ad !== "string" || h.ad.length < 3 || typeof h.aciklama !== "string" || h.aciklama.length < 20) s.push(`${ad}: ad ve açıklama zorunlu`);
+    if (!dizi(h.uyeTurleri).length || dizi(h.uyeTurleri).some((t) => !AKTOR_TURLERI.includes(t) || t === "disguc")) s.push(`${ad}: üye türleri iç kişi türlerinden olmalı`);
+    if (dizi(h.talepler).length < 2) s.push(`${ad}: en az iki talep olmalı`);
+    benzersiz(`${ad} talebi`, dizi(h.talepler));
+    for (const t of dizi(h.talepler)) {
+      const tad = `${ad} talebi ${t.id ?? "?"}`;
+      if (typeof t.ad !== "string" || t.ad.length < 3 || typeof t.metin !== "string" || t.metin.length < 15) s.push(`${tad}: ad ve metin zorunlu`);
+      if (!dizi(oyun?.kararlar).some((k) => k.id === t.eylem?.tip)) s.push(`${tad}: bilinmeyen karar ${t.eylem?.tip}`);
+      for (const anahtar of Object.keys(t.eylem ?? {})) if (!["tip", "eser", "aktorTur"].includes(anahtar)) s.push(`${tad}: bilinmeyen eylem alanı ${anahtar}`);
+      if (t.eylem?.eser !== undefined && !["vakif", "han", "kale"].includes(t.eylem.eser)) s.push(`${tad}: bilinmeyen eser ${t.eylem.eser}`);
+      if (t.eylem?.aktorTur !== undefined && (!dizi(t.eylem.aktorTur).length || dizi(t.eylem.aktorTur).some((x) => !AKTOR_TURLERI.includes(x)))) s.push(`${tad}: bilinmeyen kişi türü`);
+    }
   }
 
   for (const b of dizi(oyun?.bolgeler)) {

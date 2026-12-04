@@ -38,6 +38,8 @@ export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri, olayUygun 
 export { ETKEN_ALANLARI, OLAY, etkenCarpani, etkenEkle, etkenleri, etkenToplami, gunlukOlasilik, toplamOlasilik, olayTohumu } from "./olay.js";
 import { etkenleri as etkenListesi } from "./olay.js";
 export { hedefDurumu } from "./hedef.js";
+export { HIZIP, TAVIR_ADI, hizipTavri, hizipDurumu, acikTalepler, talepOlasiligi, talepKarsilar } from "./hizip.js";
+import { hizipDurumu as hizipOzeti } from "./hizip.js";
 export { DUNYA_OLAYLARI, AHIT_RET_KINI, AY_PAYI } from "./tur.js";
 export { KUSATMA_MEVSIM_GUNU, YURUYUS, kusatmaSuresi, yuruyusSuresi } from "./savas.js";
 export { kosulSaglar, enGucluRakip } from "./kosul.js";
@@ -227,6 +229,7 @@ export function ozet(durum, veri) {
     tertipler: durum.tertipler.filter((t) => t.kim === oyuncu).map((t) => ({ ...t, metin: tertipMetni(veri, t), hazir: t.guc >= 100 })),
     bayraklar: { ...durum.bayraklar },
     // Oyuncunun yürürlükteki etkenleri: ad, açıklama, etki alanları ve kalan gün (null: kalıcı).
+    hizipler: hizipOzeti(durum, veri, oyuncu),
     etkenler: etkenListesi(durum, oyuncu).map((e) => ({ id: e.id, ad: veri.etken[e.id].ad, aciklama: veri.etken[e.id].aciklama, etki: { ...veri.etken[e.id].etki }, kaynak: e.kaynak, kalan: e.bitis === null ? null : Math.max(0, e.bitis - durum.gun) })),
   };
 }

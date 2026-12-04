@@ -48,6 +48,9 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     etkenler: [],
     gecikenler: [],
     olayGunleri: {},
+    // Hizipler (hizip.js): açık talepler ve her hizbin son talebini açtığı gün.
+    talepler: [],
+    talepGunleri: {},
     olaySonucu: {},
     gunluk: [],
     istatistik: { muharebe: 0, kusatma: 0, saf: 0, tertip: 0, isyan: 0 },

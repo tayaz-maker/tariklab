@@ -113,6 +113,14 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   yürüyüşlü gün motoru %25,5 · %29 · %13,5 · %4,5; Divan Gücü ile %29,5 · %31 · %15 · %4 (örneklem hatası yaklaşık 3
   puan). Kuşatma süresi bu ölçümle ayarlandı: rakipler artık mevsim ortasında kuşattığı için süre yarım mevsim kısaltıldı.
   Mevsim motoruna göre Süleyman ve Mehmed yaklaşık 5 puan yukarıda; izlenecek.
+- **Hizipler (PR-1d, 1. parça):** dört meşruiyet çubuğunun her biri bir hizbin memnuniyetidir (hanedan ve kapı halkı,
+  ulema, gaziler, halk). Tavır: 60 ve üstü sadık, 35 altı huzursuz. Her ayın 1'inde hükümdar şehzadeler için talep zarı
+  atılır (çubuk 50 iken %10; hoşnutsuz hizip daha sık ister; ayda en çok bir, aynı anda en çok iki talep; aynı hizip
+  240 günde bir). Talep var olan bir iştir (makam atama, ihsan, vakıf, divan, akın, han) ve 180 gün açık kalır:
+  karşılanırsa çubuk +5, süresi dolarsa −3. Rakipler de talep alır ve karşılamaya meyleder. Zar olay sayacından atılır.
+  Alanlar: `talepler`, `talepGunleri` (eski kayıtlara boş eklenir). Veri: `oyun_verisi.json > hizipler`. Hizipler oyun
+  soyutlamasıdır; tarih iddiası değildir. Ölçüm (200 oyun): Süleyman %33,5 · Mehmed %35 · Musa %11,5 · İsa %2
+  (örneklem hatası yaklaşık 3 puan; İsa'nın oranı PR-1e'de ele alınacak).
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
