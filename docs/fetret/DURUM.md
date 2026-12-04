@@ -34,12 +34,23 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
 
 - PR-1a: zaman çekirdeği (`motor/cekirdek/gun.js`, `saat.js`), Zaman Çarkı arayüzü (`arayuz/zaman-carki.js`, `.css`) ve
   denenebilir önizleme (`/games/fetret/onizleme/zaman-carki.html`) — **PR açık, incelemede**.
-- Çark canlı oyuna **mevsim köprüsüyle** bağlandı (`motor/cekirdek/mevsim-koprusu.js`): saat günü gösterir, yeni mevsimin ilk
-  gününe varınca mevsimi kapatır. Kurallar hâlâ mevsimliktir (`motor/tur.js` değişmedi); kayıt biçimi ve eski kayıtlar aynen
-  çalışır. Saatin ayarı ve mevsim içindeki gün `tariklab.fetret.saat` anahtarında, oyun kaydından ayrı tutulur.
+- Çark canlı oyuna bağlı. **Gün motoru (PR-1b, 1. parça)** ile oyun durumu günü kendi taşır (`durum.gun`; sürüm 2
+  kayıtlarına mevsim başı günü yazılarak açılır, kayıt sürümü değişmedi). `motor/tur.js` üç ritimle işler:
+  - **her gün:** kuşatmalar ilerler; kale, dayanma süresinin dolduğu gün düşer (sur 2 bir, sur 3 iki, sur 4 üç mevsim;
+    üstün kuşatan 1,25 kat hızlı, kış yarı hız);
+  - **her ayın 1'i:** gelir ve giderin üçte biri hazineye işlenir (hazine mevsim içinde eksiye düşebilir);
+  - **mevsimin ilk günü:** mevsim kapanışı (rakip hamleleri, ulufe hesabı ve firar, sadakat, iller, olaylar).
+- Saatin yalnız tercihleri (hız, biçim, durma ayarları) `tariklab.fetret.saat` anahtarında durur; gün oyun kaydındadır.
 - Saat kuralı: takvim önce bir gün ilerler, sonra varılan gün işlenir; saat bir olayda durduğunda görünen tarih olayın tarihidir.
+- **Geçici kural:** rakipler hâlâ mevsim kapanışında oynar. Kapanışta başlayan kuşatma peşin pay alır (eski motordaki ilk
+  mevsim ilerlemesinin karşılığı, 15 gün eksiğiyle); rakip hamleleri güne taşınınca kalkacak.
+- **Denge ölçümü (200 oyun, bot):** zafer oranı mevsim motorunda Süleyman %24,5 · Mehmed %26 · Musa %15 · İsa %4; gün
+  motorunda %28 · %24,5 · %11 · %4,5 (örneklem hatası içinde).
+- Henüz mevsimlik kalanlar: ordu yürüyüşü ve seferler, rakip hamleleri, sadakat, il gelişimi, olay kartları.
+- CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
+  yetki gerekiyor); yerelde çalıştırılıyor.
 - PR-1a devamı: veri şemaları, dil altyapısı, kayıt sürüm 3.
-- PR-1b: ekonomi, il, ordu ve savaş çekirdeğinin güne taşınması (o zaman köprü kalkar, olaylar kendi gününde yaşanır).
+- PR-1b devamı: ordu yürüyüşünün ve rakip hamlelerinin güne taşınması, Divan Gücü.
 - Görseller: `GROK-ISTEMLERI.md` İstem 2.
 
 ## Veriyi yeniden üretmek

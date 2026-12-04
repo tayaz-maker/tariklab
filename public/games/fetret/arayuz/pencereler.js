@@ -1,4 +1,5 @@
 // FETRET arayüzü: pencereler (olay kartı, esir kararı, ahit teklifi, sefer tahmini, haberler, sonuç, yardım, kaynaklar).
+import { tarihYaz } from "./zaman-carki.js";
 import { h, bosalt, sayi, isaretli, yuzde, simge, etkiRozetleri, dokumTablosu, tarihRozeti, bezemeSeridi } from "./parcalar.js";
 import { canliMetin, sozBolumu } from "./anlati.js";
 
@@ -251,7 +252,7 @@ export function gunlukSatiri(U, g) {
   const renk = g.kim && veri.sehzade[g.kim] ? veri.sehzade[g.kim].renk : null;
   return h(
     "li",
-    { class: ["haber", `haber-${g.tip}`, g.kim === U.durum().oyuncu ? "haber-benim" : ""], "data-tip": g.tip },
+    { class: ["haber", `haber-${g.tip}`, g.kim === U.durum().oyuncu ? "haber-benim" : ""], "data-tip": g.tip, title: Number.isInteger(g.g) ? tarihYaz(g.g) : null },
     h("span", { class: "haber-simge", style: renk ? { color: renk } : null }, simge(HABER_SIMGESI[g.tip] ?? "gunluk")),
     h("span", { class: "haber-metin" }, g.metin, " ", tarihRozeti(g.etiket, g.celiski)),
   );
@@ -398,7 +399,7 @@ export function yardimPenceresi(P, kapaninca = null) {
     govde: [
       ...b("Amaç", "Yıl 1402. Yıldırım Bayezid Ankara'da Timur'a yenildi; dört oğlu taht için karşı karşıya. Birini seç. 1413 yazı bittiğinde hayatta kalan tek şehzade sen olursan kazanırsın. Ölürsen kaybedersin. Kardeşlerinden biri bile hayattaysa (zindanda ya da sürgünde olsa da) fetret sürer: bu zafer sayılmaz."),
       ...b("Mevsim", "Oyun 44 mevsimdir (11 yıl). Her mevsim üç divan eylemin ve bir ordu hamlen vardır. Atama, siyaset ve ordu duruşu bedelsizdir. İşin bitince “Mevsimi bitir”e bas: kardeşlerin oynar, dünya döner, haberler gelir."),
-      ...b("Zaman Çarkı", "Haritanın altındaki şerit günü gösterir. “Akan zaman”da saati başlatırsın (Boşluk), 1-5 ile hızını seçersin; mevsimin son günü geçince mevsim kendiliğinden kapanır. Karar isteyen bir olay çıkınca saat durur. “Tur tur”da saat kendiliğinden akmaz: mevsimi sen bitirirsin. İki biçim arasında istediğin an geçebilirsin; kurallar aynıdır."),
+      ...b("Zaman Çarkı", "Haritanın altındaki şerit günü gösterir. “Akan zaman”da saati başlatırsın (Boşluk), 1-5 ile hızını seçersin; mevsimin son günü geçince mevsim kendiliğinden kapanır. Karar isteyen bir olay çıkınca saat durur. “Tur tur”da saat kendiliğinden akmaz: mevsimi sen bitirirsin. İki biçim arasında istediğin an geçebilirsin; kurallar aynıdır. Kuşatmalar gün gün ilerler ve kale, surları tükendiği gün düşer; gelir ve gider her ayın 1'inde, mevsimlik tutarın üçte biri olarak işlenir; kalan işler (kardeşlerin hamleleri, sadakat, meşruiyet) mevsim kapanırken görülür."),
       ...b("Dört meşruiyet", "Hanedan (saray ve kullar), ulema, gaziler ve halk. Her biri ayrı bir çubuktur ve neredeyse her karar birini doldururken ötekini yakar: vakıf ulemayı ve halkı sevindirir, gaziyi soğutur; akın gaziyi coşturur, komşuyu düşman eder; Hristiyan güçle ahit hazineyi ve sınırı rahatlatır, gaziyi küstürür. Çubukların üstüne gelirsen son değişimlerin nedenini görürsün."),
       ...b("Sadakat", "Beyler, vezirler, ulema, tüccarlar ve komşu güçler her mevsim sana ve kardeşlerine bağlılığını yeniden tartar: meşruiyetine, gücüne, hazinene, ihsanına, hatıra ve kine bakar. Bağlılığı düşen bey safını değiştirir; uç beyi ilini de götürür. Komşu güçler zayıfı kollar, beyler güçlüye yanaşır. “Saray” sekmesinde herkesin hesabını kalem kalem görebilirsin."),
       ...b("Savaş", "Ordun tek parçadır ve mevsimde bir kez yürür. Sefere çıkmadan önce tahmin penceresi iki tarafın gücünü kalem kalem gösterir. Surlu iller kuşatma ister. İki kardeş meydanda karşılaşınca itibarı düşük olanın askeri çözülüp karşıya geçebilir: savaşı çoğu zaman kılıç değil meşruiyet kazanır. Boğazları geçmek için Gelibolu ya da gemili bir dost gerekir."),

@@ -132,7 +132,12 @@ export function giderDokumu(durum, veri, p) {
 }
 
 /** Mevsim sonu: gelir girer, ulufe çıkar. Ulufe ödenemezse ordunun bir kısmı dağılır. */
-export function ekonomiIsle(durum, veri) {
+/**
+ * Gelir ve gideri işler. `pay` mevsimlik tutarın ne kadarının işleneceğidir: günlük işleyişte her ay başında
+ * üçte biri (1/3) işlenir. `hesap` yalnız mevsim kapanışında doğrudur: hazine mevsim içinde eksiye düşebilir
+ * (borç), hesap mevsim kapanırken görülür: ulufe çıkmadıysa asker dağılır, ücretli sözleşmeleri dolar.
+ */
+export function ekonomiIsle(durum, veri, { pay = 1, hesap = true } = {}) {
   for (const p of Object.keys(durum.sehzadeler)) {
     const s = durum.sehzadeler[p];
     // Ücretli bölük sayısı ordudan büyük olamaz; toprağını yitiren (sürgün, tutsak, ölü) şehzadenin ücretlisi kalmaz.
@@ -141,8 +146,10 @@ export function ekonomiIsle(durum, veri) {
     if (!s.hayatta || s.durum === "tutsak") continue;
     const gelir = gelirDokumu(durum, veri, p).toplam;
     const gider = giderDokumu(durum, veri, p).toplam;
-    s.akce = yuvarla(s.akce + gelir - gider);
-    if (s.akce < 0) {
+    // Aylık pay küsuratlıdır: onda bire yuvarlamak her ay kayıp biriktirirdi, binde bire yuvarlanır.
+    s.akce = Math.round((s.akce + (gelir - gider) * pay) * 1000) / 1000;
+    if (hesap) s.akce = yuvarla(s.akce);
+    if (hesap && s.akce < 0) {
       // Ulufe çıkmadı: parayla gelen parasız kalınca ilk giden olur. Ücretli yoksa ordunun bir kısmı dağılır.
       const ucretli = s.ucretli;
       const kacan = ucretli > 0 ? ucretli : Math.max(1, Math.round(s.asker * EKONOMI.firar));
@@ -159,7 +166,7 @@ export function ekonomiIsle(durum, veri) {
       });
     }
     // Sözleşme: ücretliler bir yıllığına tutulur; süre dolunca hepsi dağılır (yeniden tutmak yeni bedel ister).
-    if (s.ucretli > 0 && Number.isInteger(s.ucretliBitis) && durum.tur + 1 >= s.ucretliBitis) {
+    if (hesap && s.ucretli > 0 && Number.isInteger(s.ucretliBitis) && durum.tur + 1 >= s.ucretliBitis) {
       const giden = s.ucretli;
       s.asker = Math.max(0, s.asker - giden);
       s.ucretli = 0;

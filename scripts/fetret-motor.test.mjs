@@ -894,7 +894,10 @@ test("kuşatma: surlu il hemen düşmez, mevsim mevsim ilerler; hücum hızland�
   assert.equal(kusatma.kim, "suleyman");
   assert.equal(d.bolgeler.bursa.sahip, "isa", "kale hemen düşmez");
   assert.equal(d.sehzadeler.suleyman.konum, "bursa");
-  assert.equal(M.ozet(d, veri).kusatmalar[0].gereken, 2);
+  // Sur 3: bir mevsim ve 15 gün dayanır (günlük işleyiş; eski mevsimlik motorda ilk ilerleme başladığı mevsimin
+  // kapanışında hemen eklenir, kale ikinci kapanışta düşerdi).
+  assert.equal(M.ozet(d, veri).kusatmalar[0].gereken, M.kusatmaSuresi(3));
+  assert.equal(M.kusatmaSuresi(3), 2);
   const askerOnce = d.sehzadeler.suleyman.asker;
   kusatmalariIsle(d, veri);
   assert.equal(d.bolgeler.bursa.sahip, "isa", "üç surlu kale tek mevsimde düşmez");

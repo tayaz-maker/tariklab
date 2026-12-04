@@ -246,7 +246,7 @@ export function sekmeDivan(U) {
             { class: `tehdit tehdit-${t.duzey}`, type: "button", onclick: () => U.ilSec(t.bolge) },
             nokta(veri.sehzade[t.kim].renk),
             h("span", { class: "tehdit-metin" }, t.tur === "kusatma" ? `${veri.sehzade[t.kim].ad} ${veri.bolge[t.bolge].kisa} kalesini kuşatıyor${t.icerde ? "; içeridesin" : ""}` : `${veri.sehzade[t.kim].ad} ${veri.bolge[t.bolge].kisa} üstüne yürüyebilir`),
-            h("span", { class: "rozet rozet-kotu" }, t.tur === "kusatma" ? `kuşatma ${sayi(t.ilerleme)}` : `güç ${sayi(t.oran)} · ${DUZEY[t.duzey]}`),
+            h("span", { class: "rozet rozet-kotu" }, t.tur === "kusatma" ? `kuşatma %${Math.min(100, Math.round((t.ilerleme / M.kusatmaSuresi(U.durum().bolgeler[t.bolge].kale)) * 100))}` : `güç ${sayi(t.oran)} · ${DUZEY[t.duzey]}`),
           ),
         ),
         tehditListesi.length > 4 ? h("p", { class: "dipnot" }, `ve ${tehditListesi.length - 4} tehdit daha. Ahit, asker ya da ordunun duruşu tehdidi azaltır.`) : h("p", { class: "dipnot" }, "Güç 1'in üstündeyse saldıran üstündür. Ahit, asker ya da ordunun yeri tehdidi azaltır."),
@@ -326,7 +326,7 @@ export function sekmeIl(U) {
         ? h("button", { class: "aktor-satiri", type: "button", onclick: () => U.aktorAc(bey) }, h("span", { class: "aktor-ad" }, veri.aktor[bey].ad), h("span", { class: "aktor-alt" }, `İlin beyi · sana bağlılığı ${Math.round(d.aktorler[bey].sadakat[p])}`, b.sahip === p ? ` · vergiden sana düşen pay ${yuzde(M.beyPayi(d, veri, secili))}` : ""), cubuk(d.aktorler[bey].sadakat[p], { renk: veri.sehzade[p].renk, isaretler: [M.ESIK.birak, M.ESIK.katil] }))
         : null,
       ordular.length ? h("p", { class: "satir" }, simge("ordu"), ordular.map((q) => `${veri.sehzade[q].ad} (${Math.round(d.sehzadeler[q].asker)} bölük)`).join(", ")) : null,
-      kusatma ? h("p", { class: "uyari" }, simge("kusatma"), `Kuşatma altında: ${veri.sehzade[kusatma.kim].ad}. İlerleme ${sayi(kusatma.ilerleme)} / ${Math.max(1, b.kale - 1)}.`) : null,
+      kusatma ? h("p", { class: "uyari" }, simge("kusatma"), `Kuşatma altında: ${veri.sehzade[kusatma.kim].ad}. Surlar her gün yıpranıyor: %${Math.min(100, Math.round((kusatma.ilerleme / M.kusatmaSuresi(b.kale)) * 100))}.`) : null,
       b.sahip !== p ? dokumTablosu("Savunan garnizon", garnizon, "", "kotu") : null,
       buradaki.length ? h("div", { class: "eylemler" }, buradaki.map((e) => eylemDugmesi(U, e))) : h("p", { class: "dipnot" }, b.sahip === p ? "Bu ilde şu an yapılabilecek imar ya da hamle yok (eylem puanı, akçe ya da üst sınır)." : "Bu il şu an ordunun erişiminde değil."),
     );
