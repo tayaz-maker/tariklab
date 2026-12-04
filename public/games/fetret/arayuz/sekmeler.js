@@ -7,6 +7,7 @@ import { tarihYaz } from "./zaman-carki.js";
 import { t } from "./dil.js";
 import { hizipPaneli } from "./panel-hizip.js";
 import { ailePaneli } from "./panel-aile.js";
+import { entrikaPaneli } from "./panel-entrika.js";
 import { mesruiyetPaneli } from "./panel-mesruiyet.js";
 
 export const SEKMELER = [
@@ -518,7 +519,7 @@ export function sekmeTertip(U) {
     return h(
       "article",
       { class: ["tertip", t.hazir ? "hazir" : ""], "data-tertip": t.id },
-      h("header", {}, h("b", {}, M.TERTIP_TURLERI[t.tur].ad), h("span", { class: "rozet rozet-notr" }, t.hazir ? "hazır" : `%${Math.round(t.guc)}`)),
+      h("header", {}, h("b", {}, veri.tertipTuru[t.tur].ad), h("span", { class: "rozet rozet-notr" }, t.hazir ? "hazır" : `%${Math.round(t.guc)}`)),
       h("p", {}, t.metin),
       cubuk(t.guc, { renk: "#6b2a1c" }),
       h("p", { class: "satir kucuk" }, `Mevsimde +${sayi(hiz.toplam)} · açığa çıkma ${yuzde(M.kesifOlasiligi(d, veri, t))} · tutma olasılığı ${yuzde(M.tertipBasariOlasiligi(d, veri, t))}`, ortaklar.length ? ` · suç ortakları: ${ortaklar.map((id) => veri.aktor[id].ad).join(", ")}` : ""),
@@ -526,10 +527,10 @@ export function sekmeTertip(U) {
     );
   };
   const yeni = liste.filter((e) => e.tip === "tertip");
-  const tureGore = Object.keys(M.TERTIP_TURLERI).map((tur) => {
+  const tureGore = veri.tertipSirasi.map((tur) => {
     const secenekler = yeni.filter((e) => e.tur === tur);
     if (!secenekler.length) return null;
-    const tanim = M.TERTIP_TURLERI[tur];
+    const tanim = veri.tertipTuru[tur];
     return h("details", { class: "tertip-turu" }, h("summary", {}, h("b", {}, tanim.ad), h("span", { class: "eylem-bedel" }, simge("akce"), tanim.maliyet), h("span", { class: "rozet rozet-notr" }, `${secenekler.length} hedef`)), h("p", {}, tanim.aciklama), h("div", { class: "eylemler" }, secenekler.map((e) => eylemDugmesi(U, e, { metin: e.metin.replace("Tertip kur: ", "") }))));
   });
   const tedbir = liste.find((e) => e.tip === "tedbir");
@@ -538,6 +539,7 @@ export function sekmeTertip(U) {
     {},
     bolum(`Kurduğun tertipler (${aktif.length}/${veri.sabit.enCokTertip})`, aktif.length ? aktif.map(tertipKarti) : h("p", { class: "dipnot" }, "Yürüyen tertibin yok. Tertip mevsim mevsim olgunlaşır; subaşın ve hedefin yakınındaki suç ortakları işi hızlandırır, hedefin subaşısı ve tedbiri açığa çıkarabilir.")),
     bolum("Yeni tertip", tureGore.some(Boolean) ? tureGore : h("p", { class: "dipnot" }, d.bekleyen.length ? "Önce önündeki kararı ver." : s.emanet ? "Rehineyken tertip kuramazsın." : "Şu an kurulabilecek tertip yok (eylem puanı, akçe ya da tertip sınırı).")),
+    entrikaPaneli({ veri, rapor: U.ozet().casusRaporu }),
     bolum("Tedbir", h("p", { class: "satir" }, simge("tertip"), `Tedbir düzeyin ${s.tedbir}. Her düzey, sana kurulan tertiplerin açığa çıkma olasılığını artırır ve tutma olasılığını düşürür.`), tedbir ? eylemDugmesi(U, tedbir, { simgeAdi: "tertip" }) : null),
   );
 }

@@ -10,7 +10,7 @@ import {
 import { hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat.js";
 import { DURUSLAR, DURUS_ADI, EN_AZ_SEFER_ASKERI, hucumYap, intikalHedefleri, seferHedefleri, yuruyusBaslat, yuruyusIptal } from "./savas.js";
 import { esirDus, kardesKani, saliver, zindandanKac } from "./kardes.js";
-import { TERTIP_TURLERI, tertipBaslat, tertipGecerli, tertipMetni, tertipSecenekleri, tertipUygula } from "./tertip.js";
+import { tertipBaslat, tertipGecerli, tertipMetni, tertipSecenekleri, tertipUygula } from "./tertip.js";
 import { AHIT_ADI, ahitDegerlendir, ahitKur, aralarindaKusatma } from "./ahit.js";
 import { eHali, iHali, inHali } from "./dil.js";
 import { turBasiGunu } from "./cekirdek/mevsim-koprusu.js";
@@ -35,7 +35,9 @@ export const SALMA_CARPANI = { olagan: 1.2, agir: 2.0 };
  * alır, "divan" Divan Gücü harcar, "serbest" bedelsizdir), Divan Gücü bedeli (1-3), bekleme süresi (gün) ve
  * "mevsimde bir" kuralı oradan okunur.
  */
-export function kararBedeli(veri, tip) {
+export function kararBedeli(veri, tip, eylem = null) {
+  // Tertibin Divan Gücü bedeli türüne göre veriden okunur (kararlar > tertip > turler).
+  if (tip === "tertip" && eylem?.tur) return veri.tertipTuru[eylem.tur]?.divanGucu ?? veri.karar.tertip.divanGucu;
   return veri.karar[tip]?.divanGucu ?? 0;
 }
 
@@ -79,7 +81,7 @@ export function eylemBedeli(durum, veri, p, e) {
     case "iade":
       return bedel(durum, veri, p, "iade");
     case "tertip":
-      return TERTIP_TURLERI[e.tur].maliyet;
+      return veri.tertipTuru[e.tur].maliyet;
     default:
       return 0;
   }
@@ -113,8 +115,8 @@ export function kalanEp(durum, veri, p) {
 }
 
 /** Şehzadenin Divan Gücü bu kararın bedeline yetiyor mu? */
-export function divanYeter(durum, veri, p, tip) {
-  return durum.sehzadeler[p].divan + 1e-9 >= kararBedeli(veri, tip) * DIVAN.bedel;
+export function divanYeter(durum, veri, p, tip, eylem = null) {
+  return durum.sehzadeler[p].divan + 1e-9 >= kararBedeli(veri, tip, eylem) * DIVAN.bedel;
 }
 
 /** Bir divan eyleminin bedelini düşer. */
@@ -178,7 +180,7 @@ export function gecerliEylemler(durum, veri, p) {
     const karar = veri.karar[e.tip];
     if (karar.sinif !== "divan") return true;
     if (karar.mevsimdeBir && kayit[e.tip] === true) return false;
-    return divanYeter(durum, veri, p, e.tip);
+    return divanYeter(durum, veri, p, e.tip, e);
   });
 }
 
@@ -279,7 +281,7 @@ function hamEylemler(durum, veri, p) {
       }
     }
     for (const t of tertipSecenekleri(durum, veri, p)) liste.push({ tip: "tertip", ...t });
-    for (const t of durum.tertipler) if (t.kim === p && t.guc >= 100 && tertipGecerli(durum, t)) liste.push({ tip: "tertipUygula", id: t.id });
+    for (const t of durum.tertipler) if (t.kim === p && t.guc >= 100 && !veri.tertipTuru[t.tur].kendiliginden && tertipGecerli(durum, t)) liste.push({ tip: "tertipUygula", id: t.id });
     if (s.akce >= MALIYET.tedbir && s.tedbir < 4) liste.push({ tip: "tedbir" });
     for (const q of rakipler) {
       if (durum.sehzadeler[q].durum === "tutsak" && durum.sehzadeler[q].tutan === p) {
@@ -382,7 +384,7 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
   const sinif = veri.karar[eylem.tip].sinif;
   if (sinif === "divan") {
     kayit.ep = (kayit.ep ?? 0) + 1;
-    divanHarca(durum, p, kararBedeli(veri, eylem.tip));
+    divanHarca(durum, p, kararBedeli(veri, eylem.tip, eylem));
   }
   else if (sinif === "ordu") kayit.ordu = true;
   const ad = veri.sehzade[p].ad;
@@ -717,4 +719,4 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
   return sonuc;
 }
 
-export { MESRUIYET_ADI, TERTIP_TURLERI, ELCI_KISA };
+export { MESRUIYET_ADI, ELCI_KISA };

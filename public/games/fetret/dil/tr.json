@@ -127,5 +127,23 @@
     "other": "{n} kayıt"
   },
   "motor.mesruiyet.bos": "Henüz değişim yok.",
-  "motor.mesruiyet.not": "Her satır bir nedeni ve o nedenle biriken değişimi gösterir; en yeni üsttedir. 40-60 bandının dışına taşan kısım her mevsim biraz erir; 70'in üstünde kazanç küçülür."
+  "motor.mesruiyet.not": "Her satır bir nedeni ve o nedenle biriken değişimi gösterir; en yeni üsttedir. 40-60 bandının dışına taşan kısım her mevsim biraz erir; 70'in üstünde kazanç küçülür.",
+  "motor.entrika.baslik": "Casus raporu ve entrika sayıları",
+  "motor.entrika.rapor": "{kim} sarayındaki casusun",
+  "motor.entrika.raporSatir": "Hazine {akce} akçe · asker {asker} · Divan Gücü {divan} · casus {gun} gün daha çalışır",
+  "motor.entrika.tertipYok": "Kurduğu bir tertip görünmüyor.",
+  "motor.entrika.casusYok": "Hiçbir sarayda casusun yok. Casusluk tertibi tutarsa rakibin hazinesini, ordusunu ve tertiplerini burada görürsün.",
+  "motor.entrika.sayilar": "Tertip türlerinin sayıları",
+  "motor.entrika.sutun.tur": "Tür",
+  "motor.entrika.sutun.akce": "Akçe",
+  "motor.entrika.sutun.divan": "Divan Gücü",
+  "motor.entrika.sutun.bekleme": "Bekleme",
+  "motor.entrika.sutun.basari": "Başarı (taban)",
+  "motor.entrika.sutun.ifsa": "İfşa (mevsimlik taban)",
+  "motor.entrika.sutun.bedel": "İfşa olursa",
+  "motor.entrika.gun": {
+    "other": "{n} gün"
+  },
+  "motor.entrika.bedel": "{kayip}; kardeşin kini +{kin}",
+  "motor.entrika.not": "Taban sayılar veriden okunur; beceriler, suç ortakları, hedefin tedbiri ve meşruiyeti bunları değiştirir. Bekleme, aynı türün aynı kardeşe yeniden kurulabilmesi için geçmesi gereken süredir. Casusluk ve hizip desteği olgunlaşınca kendiliğinden sonuçlanır; ötekiler emrini bekler."
 }

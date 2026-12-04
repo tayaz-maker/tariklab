@@ -2,6 +2,8 @@ import { tarihtenTura, TUR_SAYISI } from "./takvim.js";
 import { SON_GUN, metindenGune } from "./cekirdek/gun.js";
 
 export const MESRUIYET = ["hanedan", "ulema", "gazi", "halk"];
+/** Motorun tanıdığı tertip (entrika) türleri; sayıları veridedir (oyun_verisi.json > kararlar > tertip > turler). */
+export const TERTIP_TURLERI = ["casusluk", "suikast", "ayartma", "isyan", "hizip", "iftira", "kacirma"];
 export const MESRUIYET_ADI = { hanedan: "Hanedan", ulema: "Ulema", gazi: "Gaziler", halk: "Halk" };
 export const SEHZADELER = ["suleyman", "mehmed", "musa", "isa"];
 export const ETIKETLER = ["tarihte_olan", "alternatif"];
@@ -107,6 +109,9 @@ export function veriHazirla({ tarih, oyun, kartlar }) {
     // Kararlar: her eylem türünün adı, sınıfı, Divan Gücü bedeli ve bekleme kuralı (eylemler.js bunu okur).
     karar: Object.fromEntries(oyun.kararlar.map((k) => [k.id, k])),
     kararSirasi: oyun.kararlar.map((k) => k.id),
+    // Tertip türleri (entrika): bedel, bekleme, başarı ve ifşa sayıları `kararlar > tertip > turler` altındadır.
+    tertipTuru: oyun.kararlar.find((k) => k.id === "tertip")?.turler ?? {},
+    tertipSirasi: Object.keys(oyun.kararlar.find((k) => k.id === "tertip")?.turler ?? {}),
     hizip: Object.fromEntries(
       (oyun.hizipler ?? []).map((h) => [h.id, { ...h, talep: Object.fromEntries(h.talepler.map((t) => [t.id, t])), talepSirasi: h.talepler.map((t) => t.id) }]),
     ),
@@ -228,6 +233,24 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     if (k.sinif === "divan" ? !(Number.isInteger(k.divanGucu) && k.divanGucu >= 1 && k.divanGucu <= 3) : k.divanGucu !== undefined) s.push(`${ad}: Divan Gücü bedeli yalnız divan kararında olur ve 1-3 olmalı`);
     if (k.beklemeGun !== undefined && !(Number.isInteger(k.beklemeGun) && k.beklemeGun >= 30 && k.beklemeGun <= 3600)) s.push(`${ad}: beklemeGun 30-3600 olmalı`);
     if (k.mevsimdeBir !== undefined && k.mevsimdeBir !== true) s.push(`${ad}: mevsimdeBir yalnız true olabilir`);
+    if ((k.id === "tertip") !== (k.turler !== undefined)) s.push(`${ad}: 'turler' yalnız tertip kararında olur ve orada zorunludur`);
+    for (const [tur, t] of Object.entries(k.turler ?? {})) {
+      const tad = `tertip türü ${tur}`;
+      if (!TERTIP_TURLERI.includes(tur)) s.push(`${tad}: bilinmeyen tür`);
+      if (typeof t.ad !== "string" || t.ad.length < 3 || typeof t.aciklama !== "string" || t.aciklama.length < 10) s.push(`${tad}: ad ve açıklama zorunlu`);
+      if (!(Number.isInteger(t.maliyet) && t.maliyet >= 1 && t.maliyet <= 60)) s.push(`${tad}: maliyet 1-60 akçe olmalı`);
+      if (!(Number.isInteger(t.divanGucu) && t.divanGucu >= 1 && t.divanGucu <= 3)) s.push(`${tad}: Divan Gücü bedeli 1-3 olmalı`);
+      if (!(Number.isInteger(t.beklemeGun) && t.beklemeGun >= 0 && t.beklemeGun <= 3600)) s.push(`${tad}: beklemeGun 0-3600 olmalı`);
+      if (!(t.basari > 0 && t.basari < 1)) s.push(`${tad}: başarı olasılığı 0-1 arasında olmalı`);
+      if (!(t.ifsa > 0 && t.ifsa <= 0.5)) s.push(`${tad}: ifşa riski 0-0.5 arasında olmalı`);
+      for (const alan of ["ifsaBedeli", "bosaBedeli"]) {
+        const b = t[alan];
+        const m = Object.entries(b?.mesruiyet ?? {});
+        if (!m.length || m.some(([a, n]) => !MESRUIYET.includes(a) || !(n < 0)) || !(Number.isInteger(b?.kin) && b.kin > 0)) s.push(`${tad}: ${alan} bir meşruiyet kaybı ve kin (ilişki kaybı) taşımalı`);
+      }
+      if (t.kendiliginden !== undefined && t.kendiliginden !== true) s.push(`${tad}: kendiliginden yalnız true olabilir`);
+    }
+    if (k.id === "tertip") for (const tur of TERTIP_TURLERI) if (!k.turler?.[tur]) s.push(`${ad}: ${tur} türü tanımsız`);
   }
 
   // Aile: kaynaklı hanedan üyeleri. Her üye bir şehzadenin hanesindedir ve karakter kaydına bağlanır.

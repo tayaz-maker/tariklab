@@ -134,5 +134,24 @@
     "other": "{n} entries"
   },
   "motor.mesruiyet.bos": "No changes yet.",
-  "motor.mesruiyet.not": "Each line shows one cause and the change accumulated from it; newest first. The part outside the 40–60 band erodes a little each season; above 70, gains shrink."
+  "motor.mesruiyet.not": "Each line shows one cause and the change accumulated from it; newest first. The part outside the 40–60 band erodes a little each season; above 70, gains shrink.",
+  "motor.entrika.baslik": "Spy report and intrigue numbers",
+  "motor.entrika.rapor": "Your spy at {kim}'s court",
+  "motor.entrika.raporSatir": "Treasury {akce} akçe · troops {asker} · Divan Power {divan} · the spy works {gun} more days",
+  "motor.entrika.tertipYok": "No plot of his is visible.",
+  "motor.entrika.casusYok": "You have no spy at any court. If a spying plot succeeds, you see the rival's treasury, army and plots here.",
+  "motor.entrika.sayilar": "Numbers of the plot types",
+  "motor.entrika.sutun.tur": "Type",
+  "motor.entrika.sutun.akce": "Akçe",
+  "motor.entrika.sutun.divan": "Divan Power",
+  "motor.entrika.sutun.bekleme": "Cooldown",
+  "motor.entrika.sutun.basari": "Success (base)",
+  "motor.entrika.sutun.ifsa": "Exposure (base, per season)",
+  "motor.entrika.sutun.bedel": "If exposed",
+  "motor.entrika.gun": {
+    "one": "{n} day",
+    "other": "{n} days"
+  },
+  "motor.entrika.bedel": "{kayip}; brother's grudge +{kin}",
+  "motor.entrika.not": "Base numbers come from data; skills, accomplices, the target's precautions and legitimacy change them. Cooldown is the time before the same type can be set against the same brother again. Spying and faction support resolve on their own when ready; the others wait for your order."
 }

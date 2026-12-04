@@ -1,4 +1,5 @@
 import { aileBaslat } from "./aile.js";
+import { entrikaBaslat } from "./durum.js";
 import { DURUM_SURUMU, MODLAR, OYUN_KIMLIGI } from "./durum.js";
 import { olayTohumu } from "./rng.js";
 import { MESRUIYET } from "./veri.js";
@@ -49,6 +50,15 @@ export function kaydiGuncelle(durum, veri = null) {
         durum.gecikenler = [];
         durum.olayGunleri = {};
       }
+    }
+  }
+  // Entrika alanı: eski kayıtta bekleme ve casus yoktur. Alan `tertipSayaci`nın ardına konur.
+  if (durum.entrika === undefined) {
+    const kopya = { ...durum };
+    for (const k of Object.keys(durum)) delete durum[k];
+    for (const [k, v] of Object.entries(kopya)) {
+      durum[k] = v;
+      if (k === "tertipSayaci") durum.entrika = entrikaBaslat(Object.keys(kopya.sehzadeler ?? {}));
     }
   }
   // Aile alanı: eski kayıtta aile kaydı yoktur; başlangıç haneleriyle kurulur. Alan `evlilik`in ardına konur.
@@ -139,7 +149,7 @@ export function durumSorunlari(durum, veri) {
   if (!Number.isInteger(durum.tur) || durum.tur < 0 || durum.tur > veri.sabit.turSayisi) s.push("Tur sayısı geçersiz.");
   if (!Number.isInteger(durum.gun) || durum.gun < 0 || durum.gun > SON_GUN) s.push("Oyun günü geçersiz.");
   if (!Number.isInteger(durum.rng) || durum.rng < 0 || durum.rng > 0xffffffff) s.push("Zar sayacı geçersiz.");
-  for (const alan of ["sehzadeler", "bolgeler", "aktorler", "kusatmalar", "ittifak", "evlilik", "aile", "harac", "turKaydi", "bayraklar", "dunya", "olaySonucu", "kartTurlari", "istatistik", "olayGunleri", "talepGunleri"]) {
+  for (const alan of ["sehzadeler", "bolgeler", "aktorler", "kusatmalar", "ittifak", "entrika", "evlilik", "aile", "harac", "turKaydi", "bayraklar", "dunya", "olaySonucu", "kartTurlari", "istatistik", "olayGunleri", "talepGunleri"]) {
     if (!durum[alan] || typeof durum[alan] !== "object" || Array.isArray(durum[alan])) s.push(`Alan eksik: ${alan}.`);
   }
   for (const alan of ["tertipler", "ahitler", "bekleyen", "gorulenKartlar", "planliKartlar", "gunluk", "sozler", "etkenler", "gecikenler", "talepler"]) {
@@ -199,6 +209,13 @@ export function durumSorunlari(durum, veri) {
   for (const e of durum.etkenler) {
     if (!veri.etken[e?.id] || !veri.sehzade[e.kim] || !Number.isInteger(e.baslangic) || !(e.bitis === null || Number.isInteger(e.bitis))) s.push("Etken kaydı geçersiz.");
   }
+  for (const alan of ["bekleme", "casus"]) {
+    for (const p of veri.sehzadeSirasi) {
+      const k = durum.entrika?.[alan]?.[p];
+      if (!k || typeof k !== "object" || Object.values(k).some((g) => !Number.isInteger(g))) s.push(`Entrika kaydı geçersiz: ${alan}/${p}.`);
+    }
+  }
+  for (const t of durum.tertipler) if (!veri.tertipTuru[t?.tur]) s.push("Tertip kaydı geçersiz: bilinmeyen tür.");
   for (const [id, u] of Object.entries(durum.aile ?? {})) {
     const tanimli = veri.aile[id] || (u?.kurgu === true && typeof u.ad === "string" && ["ogul", "kiz"].includes(u.bag));
     if (!tanimli || !veri.sehzade[u.hane] || typeof u.hayatta !== "boolean" || !(u.rehine === null || veri.aktor[u.rehine]?.tur === "disguc")) s.push(`Aile kaydı geçersiz: ${id}.`);
