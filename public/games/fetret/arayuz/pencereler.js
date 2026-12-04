@@ -72,6 +72,7 @@ function kaynakListesi(veri, anahtarlar) {
     anahtarlar.map((k) => {
       const kay = veri.kaynak[k];
       if (!kay) return null;
+      if (kay.tur === "kurgu") return h("li", { class: "kaynak-kurgu", "data-is": "kurgu-kaynak" }, kay.kunye);
       return h("li", {}, kay.url ? h("a", { href: kay.url, target: "_blank", rel: "noopener noreferrer" }, kay.kunye) : kay.kunye);
     }),
   );
@@ -420,7 +421,7 @@ export function yardimPenceresi(P, kapaninca = null) {
 export function kaynaklarPenceresi(P, U) {
   const { veri } = U;
   const TUR = { ansiklopedi: "Ansiklopedi", "ansiklopedi-ikincil": "Ansiklopedi (ikincil)", makale: "Akademik makale", monografi: "Monografi" };
-  const liste = Object.entries(veri.kaynak).sort((x, y) => x[1].kunye.localeCompare(y[1].kunye, "tr"));
+  const liste = Object.entries(veri.kaynak).filter(([, k]) => k.tur !== "kurgu").sort((x, y) => x[1].kunye.localeCompare(y[1].kunye, "tr"));
   P.ac({
     sinif: "pencere-yardim",
     ustBilgi: h("div", { class: "kart-tema" }, simge("ulema"), `${liste.length} kaynak`),

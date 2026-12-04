@@ -27,7 +27,9 @@ test("her tarih kaydının kaynağı, kaynak notu ve güven düzeyi var; kaynak 
   for (const k of kayitlar) assert.ok(["yuksek", "orta", "dusuk"].includes(k.guven), `${k.id}: güven düzeyi yok`);
   for (const [anahtar, k] of Object.entries(tarih.kaynaklar)) {
     assert.ok(k.kunye && k.tur, `${anahtar}: künye ya da tür yok`);
-    assert.match(k.url, /^https:\/\//, `${anahtar}: url https ile başlamalı`);
+    // KURGU gerçek bir kaynak değildir; adresi olmaz. Gerisi https adresi taşır.
+    if (anahtar === M.KURGU_KAYNAK) assert.equal(k.url, undefined, `${anahtar}: kurgu kaynağının adresi olmaz`);
+    else assert.match(k.url, /^https:\/\//, `${anahtar}: url https ile başlamalı`);
   }
 });
 

@@ -248,3 +248,49 @@ test("kayıt: olay alanları olmayan eski kayıt açılır; bozuk etken ve gecik
   );
   assert.deepEqual(M.kayittanYukle(M.kayitMetni(d), veri), d);
 });
+
+test("kurgu kaynağı: kurgu kartlar KURGU anahtarını taşır; rastgele olaylar yalnız onu taşır", () => {
+  const kurgu = ham.tarih.kaynaklar[M.KURGU_KAYNAK];
+  assert.equal(kurgu.tur, "kurgu");
+  assert.equal(kurgu.url, undefined, "kurgu kaynağının adresi olmaz");
+  for (const id of veri.olaySirasi) assert.deepEqual(veri.kart[id].kaynak, [M.KURGU_KAYNAK], id);
+  for (const k of ham.kartlar.kartlar) {
+    const kurguKart = k.kaynak.includes(M.KURGU_KAYNAK);
+    assert.equal(kurguKart, /^Kurgusal/.test(k.kaynakNotu), `${k.id}: not ile anahtar uyuşmuyor`);
+    if (kurguKart) assert.equal(k.etiket, "alternatif", k.id);
+  }
+  // Hiçbir tarih kaydı kurguya dayanmaz.
+  for (const tur of ["kisiler", "gucler", "olaylar", "tarihiAkis"])
+    for (const k of ham.tarih[tur] ?? [])
+      assert.ok(!(k.kaynak ?? []).includes(M.KURGU_KAYNAK), `${tur} ${k.id}`);
+});
+
+test("kurgu kaynağı: veri denetimi yanlış kullanımı yakalar", () => {
+  const kopya = () => structuredClone({ tarih: ham.tarih, oyun: ham.oyun, kartlar: ham.kartlar });
+  const olay = (v) => v.kartlar.kartlar.find((k) => k.id === veri.olaySirasi[0]);
+  assert.deepEqual(M.veriDenetle(kopya()), []);
+
+  let v = kopya();
+  olay(v).kaynak = ["TDV-FETRET"]; // kurgu, gerçek kaynağın arkasına saklanamaz
+  assert.ok(M.veriDenetle(v).some((x) => x.includes("KURGU kaynak anahtarı taşımalı")));
+
+  v = kopya();
+  olay(v).kaynak = ["TDV-FETRET", "KURGU"];
+  assert.ok(M.veriDenetle(v).some((x) => x.includes("ilk sırada")));
+
+  v = kopya();
+  olay(v).etiket = "tarihte_olan";
+  assert.ok(M.veriDenetle(v).some((x) => x.includes("'tarihte_olan' olamaz")));
+
+  v = kopya();
+  v.tarih.olaylar[0].kaynak = ["KURGU"];
+  assert.ok(M.veriDenetle(v).some((x) => x.includes("tarih kaydı KURGU")));
+
+  v = kopya();
+  v.tarih.kaynaklar.KURGU.url = "https://example.org";
+  assert.ok(M.veriDenetle(v).some((x) => x.includes("url olmamalı")));
+
+  v = kopya();
+  v.tarih.kaynaklar["TDV-FETRET"].tur = "kurgu";
+  assert.ok(M.veriDenetle(v).some((x) => x.includes("yalnız KURGU anahtarına aittir")));
+});
