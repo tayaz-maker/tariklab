@@ -51,6 +51,24 @@ const PLAN_1402_1405 = [
   ],
 ].map((x) => `kr.${x}`);
 
+// §2: 1405-1410 halkalarının (E zinciri ve F zincirinin 1410'a kadarki kısmı) dayandığı kayıtlar.
+const PLAN_1406_1410 = [
+  ...[
+    "ali_pasa_vakfiyesi",
+    "ali_pasa_olumu",
+    "ali_pasa_halefi",
+    "yenisehir",
+    "mehmed_karaman_germiyan",
+  ],
+  ...[
+    "mehmed_musa_anlasmasi",
+    "musa_eflaka_gecer",
+    "suleyman_bati_anadolu",
+    "musa_ilk_destekciler",
+  ],
+  ...["yanbolu", "suleyman_rumeliye_doner", "kosmidion", "edirne_1410", "sikke_unvanlar"],
+].map((x) => `kr.${x}`);
+
 const kartlar = veri.kartSirasi.map((id) => veri.kart[id]);
 
 test("kronoloji dizini araştırma verisiyle aynıdır (üretici betik güncel)", () => {
@@ -69,6 +87,10 @@ test("tarihRef: her bağ kronolojide vardır; plandaki 1402-1405 kayıtlarının
     }
   assert.deepEqual(
     PLAN_1402_1405.filter((r) => !bagli.has(r)),
+    [],
+  );
+  assert.deepEqual(
+    PLAN_1406_1410.filter((r) => !bagli.has(r)),
     [],
   );
   // Kurgu kart tarih kaydına bağlanamaz; bağlandığı kayıtta kaynaklar ayrışan tarihî kart bunu söyler.
@@ -103,8 +125,9 @@ test("Tarihte notu: güven en zayıf kayıttan gelir; C güven rivayettir; bağs
 });
 
 test("yeni zincir halkaları gün esaslıdır: doğru şehzadeye, tarih aralığında, bir kez gelir", () => {
-  const yeni = kartlar.filter((k) => k.id.startsWith("t1_"));
-  assert.equal(yeni.length, 9);
+  const yeni = kartlar.filter((k) => /^t\d+_/.test(k.id));
+  assert.equal(yeni.filter((k) => k.id.startsWith("t1_")).length, 9);
+  assert.equal(yeni.filter((k) => k.id.startsWith("t2_")).length, 1);
   for (const k of yeni) {
     assert.equal(k.olay && k.zorunlu, true, k.id);
     assert.ok(k.kosul.tarih && k.kosul.sehzade?.length, k.id);
