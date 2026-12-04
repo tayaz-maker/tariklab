@@ -127,6 +127,9 @@ export function veriHazirla({ tarih, oyun, kartlar }) {
     epilog: tarih.epilog ?? [],
     // Kronoloji dizini: kartların `tarihRef` ile bağlandığı araştırma kayıtları (scripts/fetret-sema-kronoloji.mjs üretir).
     kronoloji: Object.fromEntries((tarih.kronoloji ?? []).map((k) => [k.id, k])),
+    // Kişi dizini: araştırmadaki 74 kişi (kisi.*); `karakterOyun` oyundaki kimlikten kişiye götürür.
+    karakter: Object.fromEntries((tarih.karakterler ?? []).map((k) => [k.id, k])),
+    karakterOyun: Object.fromEntries((tarih.karakterler ?? []).filter((k) => k.oyun).map((k) => [k.oyun, k.id])),
     hedef: Object.fromEntries(oyun.hedefler.map((h) => [h.id, h])),
     hedefSirasi: oyun.hedefler.map((h) => h.id),
     kisi,
@@ -226,6 +229,23 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     if (!dizi(e.atif).length || dizi(e.atif).some((x) => typeof x !== "string" || x.length < 8)) s.push(`${ead}: en az bir atıf zorunlu`);
   }
   benzersiz("epilog", dizi(tarih?.epilog));
+  // Kişi dizini (scripts/fetret-sema-kronoloji.mjs üretir): güven etiketi, portre kimliği ve oyun bağı denetlenir.
+  if (!dizi(tarih?.karakterler).length) s.push("karakterler: liste yok ya da boş");
+  const oyunKimlikleri = new Set([...dizi(oyun?.sehzadeler), ...dizi(oyun?.aktorler), ...dizi(oyun?.aile), ...dizi(tarih?.kisiler)].map((x) => x.id));
+  for (const k of dizi(tarih?.karakterler)) {
+    const kad = `karakter ${k.id ?? "?"}`;
+    if (!/^kisi\.[a-z0-9_]+$/.test(k.id ?? "")) s.push(`${kad}: id 'kisi.' ile başlamalı`);
+    if (typeof k.ad?.tr !== "string" || typeof k.rol !== "string" || k.rol.length < 10) s.push(`${kad}: ad ve rol zorunlu`);
+    if (!["A", "B", "C"].includes(k.guven)) s.push(`${kad}: güven A, B ya da C olmalı`);
+    if (!["tam_metin", "dogrulanamadi"].includes(k.ttk)) s.push(`${kad}: ttk durumu bilinmiyor`);
+    if (k.ttk === "tam_metin" && !dizi(k.atif).length) s.push(`${kad}: TTK atfı eksik`);
+    for (const a of dizi(k.atif)) if (!kaynaklar[a.kaynak]) s.push(`${kad}: bilinmeyen kaynak (${a.kaynak})`);
+    for (const alan of ["portre", "portreYedek", "portreYasli"]) if (k[alan] !== undefined && !/^(kisi\.[a-z0-9_]+(\.yasli)?|tip\.[a-z_]+\.[1-3])$/.test(k[alan])) s.push(`${kad}: ${alan} kimliği hatalı (${k[alan]})`);
+    if (!k.portre) s.push(`${kad}: portre kimliği zorunlu`);
+    if (k.portre?.startsWith("kisi.") && (k.portre !== k.id || !k.portreYedek?.startsWith("tip."))) s.push(`${kad}: kişi portresi kendi kimliğini ve bir tip yedeğini taşımalı`);
+    if (k.oyun && !oyunKimlikleri.has(k.oyun)) s.push(`${kad}: oyun kimliği bulunamadı (${k.oyun})`);
+  }
+  benzersiz("karakter", dizi(tarih?.karakterler));
   // Kronoloji dizini: oyun içi ve oyun öncesi kayıtlar. Güven etiketi zorunlu; TTK atfı yoksa durum bunu söylemeli.
   const krIds = new Set(dizi(tarih?.kronoloji).map((k) => k.id));
   for (const k of dizi(tarih?.kronoloji)) {

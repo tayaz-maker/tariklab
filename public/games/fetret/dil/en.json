@@ -211,5 +211,16 @@
   "olay.tarih.farkli": "Sources tell it differently",
   "olay.tarih.tamamlayici": "supplementary source",
   "olay.tarih.tamamlayiciAciklama": "This card is not tied to a chronology record sourced from the Turkish Historical Society; it rests on the supplementary sources below.",
-  "olay.tarih.ttkYok": "No Turkish Historical Society source could be verified."
+  "olay.tarih.ttkYok": "No Turkish Historical Society source could be verified.",
+  "motor.kisi.dogum": "Born: {tarih}",
+  "motor.kisi.olum": "Died: {tarih}, {yer} ({tip})",
+  "motor.kisi.olumBelirsiz": "Date of death uncertain",
+  "motor.kisi.belirsiz": "place uncertain",
+  "motor.kisi.olumTipi.dogal": "natural causes",
+  "motor.kisi.olumTipi.bogdurma": "strangled",
+  "motor.kisi.olumTipi.esaret": "in captivity",
+  "motor.kisi.olumTipi.idam": "executed",
+  "motor.kisi.olumTipi.savas": "in battle",
+  "motor.kisi.olumTipi.belirsiz": "cause uncertain",
+  "motor.kisi.temsili": "This person has no portrait of their own; a representative type portrait is used."
 }

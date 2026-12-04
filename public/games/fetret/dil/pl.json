@@ -233,5 +233,16 @@
   "olay.tarih.farkli": "Źródła podają to różnie",
   "olay.tarih.tamamlayici": "źródło uzupełniające",
   "olay.tarih.tamamlayiciAciklama": "Ta karta nie jest powiązana z zapisem chronologii opartym na źródłach Tureckiego Towarzystwa Historycznego; opiera się na poniższych źródłach uzupełniających.",
-  "olay.tarih.ttkYok": "Nie udało się potwierdzić źródła Tureckiego Towarzystwa Historycznego."
+  "olay.tarih.ttkYok": "Nie udało się potwierdzić źródła Tureckiego Towarzystwa Historycznego.",
+  "motor.kisi.dogum": "Urodzony: {tarih}",
+  "motor.kisi.olum": "Zmarł: {tarih}, {yer} ({tip})",
+  "motor.kisi.olumBelirsiz": "Data śmierci niepewna",
+  "motor.kisi.belirsiz": "miejsce niepewne",
+  "motor.kisi.olumTipi.dogal": "śmierć naturalna",
+  "motor.kisi.olumTipi.bogdurma": "uduszony",
+  "motor.kisi.olumTipi.esaret": "w niewoli",
+  "motor.kisi.olumTipi.idam": "stracony",
+  "motor.kisi.olumTipi.savas": "w bitwie",
+  "motor.kisi.olumTipi.belirsiz": "przyczyna niepewna",
+  "motor.kisi.temsili": "Ta osoba nie ma własnego portretu; używany jest portret typu."
 }
