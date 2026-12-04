@@ -38,6 +38,7 @@ export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri, olayUygun 
 export { ETKEN_ALANLARI, OLAY, etkenCarpani, etkenEkle, etkenleri, etkenToplami, gunlukOlasilik, toplamOlasilik, olayTohumu } from "./olay.js";
 import { etkenleri as etkenListesi } from "./olay.js";
 export { hedefDurumu } from "./hedef.js";
+export { donemSonu } from "./donem.js";
 export { AILE, YAS_SIRASI, BAG_ADI, haneUyeleri, rehineleri, rehineAdaylari, rehineGeriVerir, uyeTanimi, verasetDurumu, evli } from "./aile.js";
 import { verasetDurumu as verasetOzeti } from "./aile.js";
 import { MESRUIYET as D_MESRUIYET } from "./veri.js";

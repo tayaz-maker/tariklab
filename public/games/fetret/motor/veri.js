@@ -120,6 +120,8 @@ export function veriHazirla({ tarih, oyun, kartlar }) {
     aileSirasi: (oyun.aile ?? []).map((u) => u.id),
     ozellik: oyun.ozellikler,
     zorluk: oyun.zorluklar,
+    // Epilog: 1413'ten sonra gerçekte olanlar (docs/fetret/data/kronoloji.json, kapsam: epilog).
+    epilog: tarih.epilog ?? [],
     hedef: Object.fromEntries(oyun.hedefler.map((h) => [h.id, h])),
     hedefSirasi: oyun.hedefler.map((h) => h.id),
     kisi,
@@ -204,6 +206,19 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     kayitDenetle("akış", { ...k, id: `${k.tarih?.yil}-${k.tarih?.ay}` });
     if (tarihtenTura(k.tarih) === null) s.push("akış: tarih tura çevrilemiyor");
   }
+  // Epilog kayıtları: araştırma verisinden gelir; güven etiketi ve en az bir atıf taşır.
+  if (!dizi(tarih?.epilog).length) s.push("epilog: liste yok ya da boş");
+  for (const e of dizi(tarih?.epilog)) {
+    const ead = `epilog ${e.id ?? "?"}`;
+    if (!/^kr\.[a-z0-9_]+$/.test(e.id ?? "")) s.push(`${ead}: id 'kr.' ile başlamalı`);
+    if (!/^14\d\d/.test(e.tarih ?? "") || !["gun", "ay", "yil", "aralik"].includes(e.kesinlik)) s.push(`${ead}: tarih ya da kesinlik hatalı`);
+    if (Number(String(e.tarih).slice(0, 4)) < 1413) s.push(`${ead}: epilog 1413'ten önce olamaz`);
+    if (typeof e.baslik?.tr !== "string" || typeof e.ozet !== "string" || e.ozet.length < 20) s.push(`${ead}: başlık ve özet zorunlu`);
+    if (!["A", "B", "C"].includes(e.guven)) s.push(`${ead}: güven A, B ya da C olmalı`);
+    if (!Number.isInteger(e.farkliAnlatim) || e.farkliAnlatim < 0) s.push(`${ead}: farkliAnlatim sayı olmalı`);
+    if (!dizi(e.atif).length || dizi(e.atif).some((x) => typeof x !== "string" || x.length < 8)) s.push(`${ead}: en az bir atıf zorunlu`);
+  }
+  benzersiz("epilog", dizi(tarih?.epilog));
   benzersiz("kişi", dizi(tarih?.kisiler));
   benzersiz("güç", dizi(tarih?.gucler));
   benzersiz("olay", dizi(tarih?.olaylar));

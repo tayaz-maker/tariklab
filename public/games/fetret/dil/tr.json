@@ -151,5 +151,33 @@
   "motor.akis.alternatif": "Tarihî önyargı kapalı. Dünya olayları kayar, bazıları hiç yaşanmaz; tarihte olmamış olaylar (ör. Mustafa'nın dönüşü) açılır. Rakipler yalnız kendi çıkarına bakar.",
   "motor.zorluk.celebi": "Senin gelirin ×{senin}, rakiplerin geliri ×{rakip}. Kardeşlerin sana yürümek için belirgin bir üstünlük arar ve önce birbirleriyle uğraşır.",
   "motor.zorluk.sehzade": "Gelirler eşit. Kardeşlerin seni öteki kardeşlerden ayırmaz.",
-  "motor.zorluk.padisah": "Senin gelirin ×{senin}, rakiplerin geliri ×{rakip}. Kardeşlerin sana daha küçük üstünlükle yürür ve önce senin illerine göz diker."
+  "motor.zorluk.padisah": "Senin gelirin ×{senin}, rakiplerin geliri ×{rakip}. Kardeşlerin sana daha küçük üstünlükle yürür ve önce senin illerine göz diker.",
+  "motor.donem.baslik": "Dönem sonu özeti",
+  "motor.donem.uygunluk": "Tarihe uygunluk: %{n}",
+  "motor.donem.uygunlukAciklama": "{toplam} ölçütten {tutan} tanesi tarihteki 1413 yazıyla aynı: kim hayatta, hangi il kimde, hangi dünya olayı yaşandı.",
+  "motor.donem.kazananAyni": "Tarihte de taht {kim} adına birleşti.",
+  "motor.donem.kazananFarkli": "Tarihte taht {kim} adına birleşti; bu oyunda öyle olmadı.",
+  "motor.donem.sapma.hayat": {
+    "one": "{n} kardeşin sonu tarihtekinden farklı",
+    "other": "{n} kardeşin sonu tarihtekinden farklı"
+  },
+  "motor.donem.sapma.toprak": {
+    "one": "{n} il tarihtekinden başka elde",
+    "other": "{n} il tarihtekinden başka elde"
+  },
+  "motor.donem.sapma.olay": {
+    "one": "{n} dünya olayı tarihtekinden farklı",
+    "other": "{n} dünya olayı tarihtekinden farklı"
+  },
+  "motor.donem.epilog": "Gerçekte sonra ne oldu?",
+  "motor.donem.epilogGiris": "Aşağıdakiler oyunun değil, tarihin devamıdır: 1413'ten sonra gerçekte yaşananlar.",
+  "motor.donem.guven.A": "güven A: kaynaklar uyuşuyor",
+  "motor.donem.guven.B": "güven B: ana hatları sağlam",
+  "motor.donem.guven.C": "güven C: belirsiz",
+  "motor.donem.farkli": "Kaynaklar farklı anlatıyor",
+  "motor.donem.atif": "Kaynak: {atif}",
+  "motor.donem.kesinlik.gun": "{tarih}",
+  "motor.donem.kesinlik.ay": "{tarih}",
+  "motor.donem.kesinlik.yil": "{tarih}",
+  "motor.donem.kesinlik.aralik": "{tarih} (kaynaklar aralık verir)"
 }

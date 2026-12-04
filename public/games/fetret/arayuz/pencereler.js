@@ -1,4 +1,5 @@
 // FETRET arayüzü: pencereler (olay kartı, esir kararı, ahit teklifi, sefer tahmini, haberler, sonuç, yardım, kaynaklar).
+import { donemSonuPaneli } from "./panel-donem-sonu.js";
 import { tarihYaz } from "./zaman-carki.js";
 import { h, bosalt, sayi, isaretli, yuzde, simge, etkiRozetleri, dokumTablosu, tarihRozeti, bezemeSeridi } from "./parcalar.js";
 import { canliMetin, sozBolumu } from "./anlati.js";
@@ -349,6 +350,7 @@ export function sonucPenceresi(P, U, { yeniOyun, gunlugeBak, ekGovde = null, sap
         ? h("ul", { class: "sapmalar" }, sapmalar.map((x) => h("li", {}, x.metin)))
         : h("p", { class: "dipnot" }, "Bu oyun, ana hatlarıyla tarihin izinden gitti."),
       h("p", { class: "dipnot" }, `Tarihte 1413 yazında hayatta kalan tek kardeş ${veri.sehzade[M.tarihiSonuc(d, veri).tarihiKazanan].ad} oldu (Çamurlu, 5 Temmuz 1413).`),
+      donemSonuPaneli({ veri, ozet: M.donemSonu(d, veri) }),
     ],
     dugmeler: [...ekDugmeler, h("button", { class: "dugme dugme-ikincil", type: "button", onclick: gunlugeBak }, simge("gunluk"), "Günlüğü oku"), h("button", { class: "dugme dugme-ana", type: "button", "data-odak": "", onclick: yeniOyun }, "Yeni oyun")],
   });
