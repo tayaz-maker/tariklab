@@ -159,5 +159,33 @@
   "motor.akis.alternatif": "Historical bias is off. World events shift, some never happen; events that did not happen in history (e.g. Mustafa's return) are unlocked. Rivals follow only their own interest.",
   "motor.zorluk.celebi": "Your income ×{senin}, rivals' income ×{rakip}. Your brothers want a clear advantage before marching on you and deal with each other first.",
   "motor.zorluk.sehzade": "Incomes are equal. Your brothers treat you like any other brother.",
-  "motor.zorluk.padisah": "Your income ×{senin}, rivals' income ×{rakip}. Your brothers march on you with a smaller advantage and eye your provinces first."
+  "motor.zorluk.padisah": "Your income ×{senin}, rivals' income ×{rakip}. Your brothers march on you with a smaller advantage and eye your provinces first.",
+  "motor.donem.baslik": "End-of-period summary",
+  "motor.donem.uygunluk": "Match with history: {n}%",
+  "motor.donem.uygunlukAciklama": "{tutan} of {toplam} checks match the historical summer of 1413: who is alive, who holds which province, which world events happened.",
+  "motor.donem.kazananAyni": "In history, too, the throne was united under {kim}.",
+  "motor.donem.kazananFarkli": "In history the throne was united under {kim}; not so in this game.",
+  "motor.donem.sapma.hayat": {
+    "one": "{n} brother ended differently from history",
+    "other": "{n} brothers ended differently from history"
+  },
+  "motor.donem.sapma.toprak": {
+    "one": "{n} province is in other hands than in history",
+    "other": "{n} provinces are in other hands than in history"
+  },
+  "motor.donem.sapma.olay": {
+    "one": "{n} world event differs from history",
+    "other": "{n} world events differ from history"
+  },
+  "motor.donem.epilog": "What really happened next?",
+  "motor.donem.epilogGiris": "What follows continues history, not this game: what really happened after 1413.",
+  "motor.donem.guven.A": "confidence A: sources agree",
+  "motor.donem.guven.B": "confidence B: outline is solid",
+  "motor.donem.guven.C": "confidence C: uncertain",
+  "motor.donem.farkli": "Sources tell it differently",
+  "motor.donem.atif": "Source: {atif}",
+  "motor.donem.kesinlik.gun": "{tarih}",
+  "motor.donem.kesinlik.ay": "{tarih}",
+  "motor.donem.kesinlik.yil": "{tarih}",
+  "motor.donem.kesinlik.aralik": "{tarih} (sources give a range)"
 }

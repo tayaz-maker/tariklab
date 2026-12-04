@@ -162,6 +162,12 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   oyuncunun illerine verdiği değer: kolay −10, zor +15). Gelir çarpanları aynı kaldı; genel `rakipEsik` 0 oldu. Hile
   yok: rakibin gücü değişmez, yalnız kime yürüdüğü değişir. Esnek kipin tarihî önyargısı 0,5'ten 0,75'e çıktı
   (Süleyman Esnek'te çok erken düşüyordu). Ölçüm DENGE_RAPORU.md'nin son bölümündedir.
+- **Dönem sonu özeti ve epilog (PR-1e, 3. parça):** oyun sonu ekranında "tarihe uygunluk" yüzdesi (kim hayatta,
+  hangi il kimde, hangi dünya olayı yaşandı: tutan ölçüt / toplam ölçüt), sapmaların türüne göre sayımı ve epilog.
+  Epilog yedi kayıttır (`tarih_verisi.json > epilog`): `docs/fetret/data/kronoloji.json` içindeki `kapsam: epilog`
+  kayıtlarının tarihi, özeti, güven etiketi, "kaynaklar farklı anlatıyor" sayısı ve TTK atıflarıdır; bir test iki
+  dosyanın eşleştiğini denetler. Motor: `motor/donem.js > donemSonu`. **Yapılmadı:** ana hedefle zafer ve meşruiyet
+  çöküşüyle yenilgi (tasarım 12.3); karar bekliyor.
   Ölçüm (200 oyun): Süleyman %31 · Mehmed %32,5 · Musa %8 · İsa %4,5. **Rehine**, aile üyeleri oyuna girince (aile
   parçası) eklenecek.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.

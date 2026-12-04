@@ -2087,5 +2087,124 @@
       ],
       "not": "Çamurlu'dan sonra Mehmed tek hükümdar."
     }
+  ],
+  "epilog": [
+    {
+      "id": "kr.mustafa_ilk_hareket",
+      "tarih": "1415-08..1417",
+      "kesinlik": "aralik",
+      "baslik": {
+        "tr": "Mustafa Çelebi'nin ilk hareketi",
+        "en": "Mustafa Çelebi's first bid",
+        "pl": "Pierwsze wystąpienie Mustafy Czelebiego"
+      },
+      "ozet": "Mustafa Çelebi Eflak üzerinden Rumeli'ye geçti, Cüneyd'le birleşti, yenilip Selanik'e sığındı; Bizans yıllık 300.000 akçe karşılığı onu Limni'de, Cüneyd'i İstanbul'da bir manastırda gözetimde tuttu.",
+      "guven": "B",
+      "farkliAnlatim": 4,
+      "atif": [
+        "Wittek, Belleten 7/27, s. 585 (Mustafa Rumeli'yi karıştırdı: \"1415 yazı\")",
+        "Uzunçarşılı, OT I, s. 366-368 (bölüm: Mustafa Çelebi vak'ası)"
+      ]
+    },
+    {
+      "id": "kr.gelibolu_deniz_1416",
+      "tarih": "1416-05-29",
+      "kesinlik": "gun",
+      "baslik": {
+        "tr": "Gelibolu deniz yenilgisi",
+        "en": "Naval defeat off Gallipoli",
+        "pl": "Klęska morska pod Gallipoli"
+      },
+      "ozet": "Venedik donanması (Pietro Loredan) Gelibolu önünde Osmanlı donanmasını yok etti; Çalı Bey öldü.",
+      "guven": "B",
+      "farkliAnlatim": 2,
+      "atif": [
+        "Uzunçarşılı, OT I, s. 353-355 (bölüm: Venediklilerle İlk Deniz Muharebesi)"
+      ]
+    },
+    {
+      "id": "kr.bedreddin_isyani",
+      "tarih": "1416..1420",
+      "kesinlik": "aralik",
+      "baslik": {
+        "tr": "Şeyh Bedreddin, Börklüce Mustafa, Torlak Kemal",
+        "en": "Sheikh Bedreddin, Börklüce Mustafa, Torlak Kemal",
+        "pl": "Szejch Bedreddin, Börklüce Mustafa, Torlak Kemal"
+      },
+      "ozet": "Börklüce Mustafa Karaburun'da, Torlak Kemal Manisa'da ayaklandı ve bastırıldı; İznik'ten kaçan Bedreddin İsfendiyar ve Eflak üzerinden Rumeli'ye (Deliorman) geçti, yakalanıp Serez'de yargılanarak idam edildi.",
+      "guven": "B",
+      "farkliAnlatim": 4,
+      "atif": [
+        "Wittek, Belleten 7/27, s. 585-586 (Aydın'da isyan patlayınca Bedreddin Mircea ile anlaşıp Eflak'a, oradan Rumeli'ye)",
+        "Uyanık, Belleten 55/213 (hareket 1416'da)",
+        "Uzunçarşılı, OT I, s. 360-366 (bölüm: Şeyh Bedreddin Kimdir, Şeyh Bedreddin'in Yakalanarak İdamı)"
+      ]
+    },
+    {
+      "id": "kr.evrenos_olumu",
+      "tarih": "1417-11-17",
+      "kesinlik": "gun",
+      "baslik": {
+        "tr": "Evrenos Bey'in ölümü",
+        "en": "Death of Evrenos Bey",
+        "pl": "Śmierć Ewrenosa Beja"
+      },
+      "ozet": "Evrenos Bey 1413'te hâlâ sahadaydı ve 17 Kasım 1417'de öldü.",
+      "guven": "B",
+      "farkliAnlatim": 0,
+      "atif": [
+        "Kılıç, Belleten LXXV/274, s. 746, 756, 761 (mezar kitabesi)"
+      ]
+    },
+    {
+      "id": "kr.mehmed_olumu",
+      "tarih": "1421-05",
+      "kesinlik": "ay",
+      "baslik": {
+        "tr": "Çelebi Mehmed'in ölümü",
+        "en": "Death of Mehmed I",
+        "pl": "Śmierć Mehmeda I"
+      },
+      "ozet": "Çelebi Mehmed Edirne'de öldü; ölümü, Mustafa tehlikesi yüzünden vezirlerce yaklaşık 40 gün gizlendi. Çelebi Mehmed 824 H./1421'de öldü; ölümü Murad Amasya'dan Bursa'ya gelene dek gizlendi.",
+      "guven": "B",
+      "farkliAnlatim": 0,
+      "atif": [
+        "Uzunçarşılı, OT I, s. 372-374 (bölüm: Çelebi Mehmed'in vefatı)",
+        "Wittek, Belleten VII/27, s. 581",
+        "Uzunçarşılı, Belleten XXI/82 (1957), s. 253"
+      ]
+    },
+    {
+      "id": "kr.murad_culus",
+      "tarih": "1421-06-25",
+      "kesinlik": "gun",
+      "baslik": {
+        "tr": "II. Murad'ın tahta çıkışı",
+        "en": "Accession of Murad II",
+        "pl": "Wstąpienie na tron Murada II"
+      },
+      "ozet": "II. Murad Bursa'da tahta çıktı.",
+      "guven": "A",
+      "farkliAnlatim": 0,
+      "atif": [
+        "Uzunçarşılı, OT I, s. 374-375 (bölüm: II. Murad)"
+      ]
+    },
+    {
+      "id": "kr.mustafa_1421",
+      "tarih": "1421-08..1422",
+      "kesinlik": "aralik",
+      "baslik": {
+        "tr": "Mustafa'nın 1421-1422 taht mücadelesi",
+        "en": "Mustafa's bid for the throne, 1421-1422",
+        "pl": "Walka Mustafy o tron 1421-1422"
+      },
+      "ozet": "Bizans'ın serbest bıraktığı Mustafa ve Cüneyd Gelibolu'ya çıktı; Sazlıdere'de Bayezid Paşa öldürüldü; Mustafa Edirne'de hükümdarlık ilan etti; Anadolu'ya geçince Ulubat'ta ordusu dağıldı; Kızılağaç Yenicesi'nde yakalanıp Edirne'de asıldı.",
+      "guven": "B",
+      "farkliAnlatim": 0,
+      "atif": [
+        "Uzunçarşılı, Osmanlı Tarihi I, s. 375-388 (serbest bırakılış 375-376"
+      ]
+    }
   ]
 }

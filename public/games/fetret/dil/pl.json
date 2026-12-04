@@ -175,5 +175,39 @@
   "motor.akis.alternatif": "Historyczne nastawienie jest wyłączone. Wydarzenia światowe się przesuwają, niektóre nie następują wcale; odblokowane są wydarzenia, których w historii nie było (np. powrót Mustafy). Rywale kierują się tylko własnym interesem.",
   "motor.zorluk.celebi": "Twój dochód ×{senin}, dochód rywali ×{rakip}. Bracia ruszają na ciebie dopiero z wyraźną przewagą i najpierw zajmują się sobą nawzajem.",
   "motor.zorluk.sehzade": "Dochody są równe. Bracia traktują cię jak każdego innego brata.",
-  "motor.zorluk.padisah": "Twój dochód ×{senin}, dochód rywali ×{rakip}. Bracia ruszają na ciebie z mniejszą przewagą i najpierw patrzą na twoje prowincje."
+  "motor.zorluk.padisah": "Twój dochód ×{senin}, dochód rywali ×{rakip}. Bracia ruszają na ciebie z mniejszą przewagą i najpierw patrzą na twoje prowincje.",
+  "motor.donem.baslik": "Podsumowanie okresu",
+  "motor.donem.uygunluk": "Zgodność z historią: {n}%",
+  "motor.donem.uygunlukAciklama": "{tutan} z {toplam} kryteriów zgadza się z historycznym latem 1413: kto żyje, kto włada którą prowincją, które wydarzenia światowe nastąpiły.",
+  "motor.donem.kazananAyni": "W historii tron również zjednoczył {kim}.",
+  "motor.donem.kazananFarkli": "W historii tron zjednoczył {kim}; w tej grze stało się inaczej.",
+  "motor.donem.sapma.hayat": {
+    "one": "los {n} brata różni się od historii",
+    "few": "los {n} braci różni się od historii",
+    "many": "los {n} braci różni się od historii",
+    "other": "los {n} brata różni się od historii"
+  },
+  "motor.donem.sapma.toprak": {
+    "one": "{n} prowincja jest w innych rękach niż w historii",
+    "few": "{n} prowincje są w innych rękach niż w historii",
+    "many": "{n} prowincji jest w innych rękach niż w historii",
+    "other": "{n} prowincji jest w innych rękach niż w historii"
+  },
+  "motor.donem.sapma.olay": {
+    "one": "{n} wydarzenie światowe różni się od historii",
+    "few": "{n} wydarzenia światowe różnią się od historii",
+    "many": "{n} wydarzeń światowych różni się od historii",
+    "other": "{n} wydarzenia światowego różni się od historii"
+  },
+  "motor.donem.epilog": "Co naprawdę stało się potem?",
+  "motor.donem.epilogGiris": "Poniżej ciąg dalszy historii, nie tej gry: to, co naprawdę wydarzyło się po 1413 roku.",
+  "motor.donem.guven.A": "pewność A: źródła są zgodne",
+  "motor.donem.guven.B": "pewność B: zarys jest pewny",
+  "motor.donem.guven.C": "pewność C: niepewne",
+  "motor.donem.farkli": "Źródła podają to różnie",
+  "motor.donem.atif": "Źródło: {atif}",
+  "motor.donem.kesinlik.gun": "{tarih}",
+  "motor.donem.kesinlik.ay": "{tarih}",
+  "motor.donem.kesinlik.yil": "{tarih}",
+  "motor.donem.kesinlik.aralik": "{tarih} (źródła podają przedział)"
 }
