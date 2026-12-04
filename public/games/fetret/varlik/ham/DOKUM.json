@@ -318,5 +318,45 @@
     "arac": "Grok Imagine",
     "istem": "Fictional type bust, Ottoman vizier variant 2, black beard, olive kaftan, small turban, navy ground, top-left light, oil-on-parchment, no text, invented face.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.vezir.3.png",
+    "parti": 9,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2867626,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, older vizier variant 3, thin white beard, brown kaftan, small turban, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.uc_beyi.1.png",
+    "parti": 9,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2936171,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, frontier bey variant 1, mail and pointed helmet, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.uc_beyi.2.png",
+    "parti": 9,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 3059125,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, frontier bey variant 2, white moustache, fur cloak, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.uc_beyi.3.png",
+    "parti": 9,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 3244259,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, younger frontier bey variant 3, steel cap, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
   }
 ]
