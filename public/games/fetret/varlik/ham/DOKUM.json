@@ -959,10 +959,11 @@
     "parti": 25,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 3203786,
+    "bayt": 3063397,
     "arac": "Grok Imagine",
-    "istem": "Calm palace accession, plain banners, no text.",
-    "tarih": "2026-12-04"
+    "istem": "Correction: accession on a low divan, turban, plain banners, no European crown.",
+    "tarih": "2026-12-04",
+    "duzeltme": 8
   },
   {
     "dosya": "olay/kr.silivri_antlasmasi.png",
@@ -1039,10 +1040,11 @@
     "parti": 27,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 2799344,
+    "bayt": 2886400,
     "arac": "Grok Imagine",
-    "istem": "Quiet palace hall, one seated prince, no text.",
-    "tarih": "2026-12-04"
+    "istem": "Correction: Edirne hall, low cushioned divan, turban, no European throne, no Gothic.",
+    "tarih": "2026-12-04",
+    "duzeltme": 8
   },
   {
     "dosya": "olay/genel.divan.png",
@@ -1172,10 +1174,11 @@
     "parti": 31,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 2993520,
+    "bayt": 2756506,
     "arac": "Grok Imagine",
-    "istem": "Treasury, chests and a blank ledger, no readable text.",
-    "tarih": "2026-12-04"
+    "istem": "Correction: Ottoman treasury, turbaned clerk, chests and scales, no Gothic, no readable text.",
+    "tarih": "2026-12-04",
+    "duzeltme": 8
   },
   {
     "dosya": "olay/genel.ordugah.png",
@@ -1264,10 +1267,11 @@
     "parti": 33,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 3446691,
-    "arac": "Grok Imagine",
-    "istem": "Social cover, four princes around an empty throne, no text.",
-    "tarih": "2026-12-04"
+    "bayt": 3187076,
+    "arac": "crop of kapak.png",
+    "istem": "Replaced the old European throne image with the corrected cover. Not a new generation.",
+    "tarih": "2026-12-04",
+    "duzeltme": 8
   },
   {
     "dosya": "doku/ayrac.svg",
