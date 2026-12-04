@@ -1,15 +1,45 @@
 {
- "kosul": "390x844 dokunmatik, işlemci 4 kat yavaş, 1,6 Mbps / 150 ms (yavaş 4G), gzip; 3 ölçümün ortancası",
+ "kosul": "390x844 dokunmatik, işlemci 4 kat yavaş, 1,6 Mbps / 150 ms (yavaş 4G), gzip; 3 ölçümün ortancası. aktarimKB: ilk ağ sessizliğine kadar; yaziVeDokuDahilKB: olay penceresi kapanıp yazı tipleri ve dokular indikten sonra; kapanistanSonraGorevMs: pencere kapandıktan bu ana kadar en uzun görev (kapanış ve etiketlerin yeniden yerleşmesi). Kaydırma, çimdik ve teker yazı tipleri indikten sonra: 120 kare, karede bir olay; enUzunGorevMs hareket ve bırakıştan sonraki 600 ms içindeki en uzun görev",
  "eski": {
-  "ilkAnlamliBoyamaMs": 2920,
-  "kaydirmaFps": 59,
-  "kareP95Ms": 16.8,
-  "aktarimKB": 328
+  "ilkAnlamliBoyamaMs": 2945,
+  "aktarimKB": 328,
+  "yaziVeDokuDahilKB": 328,
+  "kapanistanSonraGorevMs": 0,
+  "kaydirma": {
+   "fps": 59,
+   "kareP95Ms": 16.8,
+   "enUzunGorevMs": 0
+  },
+  "cimdik": {
+   "fps": 40,
+   "kareP95Ms": 50,
+   "enUzunGorevMs": 56
+  },
+  "teker": {
+   "fps": 57.1,
+   "kareP95Ms": 33.2,
+   "enUzunGorevMs": 0
+  }
  },
  "yeni": {
-  "ilkAnlamliBoyamaMs": 3812,
-  "kaydirmaFps": 59.5,
-  "kareP95Ms": 16.8,
-  "aktarimKB": 649
+  "ilkAnlamliBoyamaMs": 4157,
+  "aktarimKB": 463,
+  "yaziVeDokuDahilKB": 649,
+  "kapanistanSonraGorevMs": 53,
+  "kaydirma": {
+   "fps": 60,
+   "kareP95Ms": 16.8,
+   "enUzunGorevMs": 66
+  },
+  "cimdik": {
+   "fps": 60,
+   "kareP95Ms": 16.8,
+   "enUzunGorevMs": 73
+  },
+  "teker": {
+   "fps": 60,
+   "kareP95Ms": 16.7,
+   "enUzunGorevMs": 94
+  }
  }
 }

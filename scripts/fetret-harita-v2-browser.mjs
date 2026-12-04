@@ -10,7 +10,7 @@
 //   4) etkileşim: fareyle sürükleme, tekerlek, çift tıklama, kıskaç, çift dokunma, klavye (ok, +, -, 0; Sekme ve
 //      Enter ile il seçimi), tıklayarak il seçimi, dokunmatikte basılı tutunca ipucu
 //   5) ordu işaretleri birbirine binmez; "Sınırlar yaklaşıktır" notu görünür; Arazi kipi ilin arazisine göre boyar
-// --olc: eski ve yeni haritanın ilk anlamlı boyaması ve kaydırma akıcılığı ölçülür (orta düzey telefon: işlemci 4 kat
+// --olc: eski ve yeni haritanın ilk anlamlı boyaması, kaydırma, çimdik ve teker akıcılığı ölçülür (orta düzey telefon: işlemci 4 kat
 //   yavaş, yavaş 4G, sıkıştırmalı sunucu; üçer ölçümün ortancası) ve eski / yeni ekran görüntüleri yan yana kaydedilir.
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
@@ -361,9 +361,10 @@ if (OLC) {
   const olcum = {};
   for (const surum of ["eski", "yeni"]) {
     const fmp = [];
-    const fps = [];
-    const p95 = [];
     const aktarim = [];
+    const toplamAktarim = [];
+    const yaziGorev = [];
+    const hareketler = { kaydirma: [], cimdik: [], teker: [] };
     for (let tur = 0; tur < 3; tur++) {
       const baglam = await tarayici.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: "tr-TR" });
       await sahteAnlatiKur(baglam, { kip: "kapali" });
@@ -387,41 +388,87 @@ if (OLC) {
       fmp.push(await sayfa.evaluate(() => window.__haritaBoyandi));
       await sayfa.waitForLoadState("networkidle");
       aktarim.push(bayt);
+      await sayfa.evaluate(() => {
+        window.__yaziGorev = 0;
+        new PerformanceObserver((l) => l.getEntries().forEach((g) => (window.__yaziGorev = Math.max(window.__yaziGorev, g.duration)))).observe({ type: "longtask" });
+      });
       const kapat = sayfa.getByRole("button", { name: /haritaya bak/i });
       if (await kapat.count()) await kapat.first().click();
-      await kareBekle(sayfa, 10);
-      // Her karede bir işaretçi hareketiyle 2 saniyelik sürükleme; kareler arası süre ölçülür.
-      const s = await sayfa.evaluate(async () => {
-        const kok = document.querySelector("svg.harita");
-        const r = kok.getBoundingClientRect();
-        const x0 = r.left + r.width / 2;
-        const y0 = r.top + r.height / 2;
-        const ev = (tur, x, y) => kok.dispatchEvent(new PointerEvent(tur, { bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x, clientY: y, buttons: tur === "pointerup" ? 0 : 1 }));
-        ev("pointerdown", x0, y0);
-        const zaman = [];
-        let i = 0;
-        await new Promise((son) => {
-          const adim = (t) => {
-            zaman.push(t);
-            i++;
-            ev("pointermove", x0 + Math.sin(i / 20) * 120, y0 + Math.cos(i / 25) * 80);
-            if (i < 120) requestAnimationFrame(adim);
-            else son();
-          };
-          requestAnimationFrame(adim);
-        });
-        ev("pointerup", x0, y0);
-        const ara = zaman.slice(2).map((t, j) => t - zaman[j + 1]).sort((a, b) => a - b);
-        return { fps: (ara.length / ara.reduce((a, b) => a + b, 0)) * 1000, p95: ara[Math.floor(ara.length * 0.95)] };
-      });
-      fps.push(s.fps);
-      p95.push(s.p95);
+      // Olay penceresi kapanınca yazı tipleri ve dokular iner (ilk ziyarette yavaş 4G'de yaklaşık 0,5-1 sn);
+      // etiketler yazı tipi gelince yeniden yerleşir. Akıcılık bu iş bittikten sonra ölçülür; o tek seferlik
+      // arada (pencerenin kapanışı dahil) en uzun görev ayrıca yazılır (kapanistanSonraGorevMs).
+      await sayfa.evaluate(() => document.fonts.ready);
+      for (let once = -1; once !== bayt; ) {
+        once = bayt;
+        await sayfa.waitForTimeout(700);
+      }
+      await kareBekle(sayfa, 30);
+      toplamAktarim.push(bayt);
+      yaziGorev.push(await sayfa.evaluate(() => window.__yaziGorev));
+      // Üç hareket, her biri 120 kare (yaklaşık 2 saniye), her karede bir olay:
+      // kaydirma = tek parmakla sürükleme; cimdik = iki parmak açılıp kapanır (1x-3,3x);
+      // teker = fare tekeri, 15 karede bir yön değiştirir. Kareler arası süre ölçülür.
+      // enUzunGorevMs: hareket sırasında ve bırakıldıktan sonraki 600 ms içindeki en uzun ana iş parçacığı görevi
+      // (bırakınca haritanın yeniden çizilmesi bu sayıya girer).
+      for (const tur of Object.keys(hareketler)) {
+        const s = await sayfa.evaluate(async (tur) => {
+          const kok = document.querySelector("svg.harita");
+          const r = kok.getBoundingClientRect();
+          const x0 = r.left + r.width / 2;
+          const y0 = r.top + r.height / 2;
+          let enUzun = 0;
+          const gozcu = new PerformanceObserver((l) => l.getEntries().forEach((g) => (enUzun = Math.max(enUzun, g.duration))));
+          gozcu.observe({ type: "longtask" });
+          const ev = (t, id, x, y) => kok.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: id, pointerType: "touch", isPrimary: id === 7, clientX: x, clientY: y, buttons: t === "pointerup" ? 0 : 1 }));
+          const teker = (dy) => kok.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, clientX: x0, clientY: y0, deltaY: dy, deltaMode: 0 }));
+          if (tur === "kaydirma") ev("pointerdown", 7, x0, y0);
+          if (tur === "cimdik") {
+            ev("pointerdown", 7, x0 - 60, y0);
+            ev("pointerdown", 8, x0 + 60, y0);
+          }
+          const zaman = [];
+          let i = 0;
+          await new Promise((son) => {
+            const adim = (t) => {
+              zaman.push(t);
+              i++;
+              if (tur === "kaydirma") ev("pointermove", 7, x0 + Math.sin(i / 20) * 120, y0 + Math.cos(i / 25) * 80);
+              else if (tur === "cimdik") {
+                const d = 60 + 70 * (1 - Math.cos(i / 12));
+                ev("pointermove", 7, x0 - d, y0);
+                ev("pointermove", 8, x0 + d, y0);
+              } else teker(Math.floor(i / 15) % 2 ? 100 : -100);
+              if (i < 120) requestAnimationFrame(adim);
+              else son();
+            };
+            requestAnimationFrame(adim);
+          });
+          if (tur === "kaydirma") ev("pointerup", 7, x0, y0);
+          if (tur === "cimdik") {
+            ev("pointerup", 8, x0 + 60, y0);
+            ev("pointerup", 7, x0 - 60, y0);
+          }
+          await new Promise((t) => setTimeout(t, 600));
+          gozcu.disconnect();
+          const ara = zaman.slice(2).map((t, j) => t - zaman[j + 1]).sort((a, b) => a - b);
+          return { fps: (ara.length / ara.reduce((a, b) => a + b, 0)) * 1000, p95: ara[Math.floor(ara.length * 0.95)], enUzun };
+        }, tur);
+        hareketler[tur].push(s);
+        await kareBekle(sayfa, 10);
+      }
       await baglam.close();
     }
-    olcum[surum] = { ilkAnlamliBoyamaMs: Math.round(ortanca(fmp)), kaydirmaFps: Math.round(ortanca(fps) * 10) / 10, kareP95Ms: Math.round(ortanca(p95) * 10) / 10, aktarimKB: Math.round(ortanca(aktarim) / 1000) };
+    const yuvarla = (l, a) => Math.round(ortanca(l.map((x) => x[a])) * 10) / 10;
+    olcum[surum] = {
+      ilkAnlamliBoyamaMs: Math.round(ortanca(fmp)),
+      aktarimKB: Math.round(ortanca(aktarim) / 1000),
+      yaziVeDokuDahilKB: Math.round(ortanca(toplamAktarim) / 1000),
+      kapanistanSonraGorevMs: Math.round(ortanca(yaziGorev)),
+    };
+    for (const [tur, l] of Object.entries(hareketler)) olcum[surum][tur] = { fps: yuvarla(l, "fps"), kareP95Ms: yuvarla(l, "p95"), enUzunGorevMs: Math.round(ortanca(l.map((x) => x.enUzun))) };
   }
   s2.close();
-  writeFileSync(join(cikti, "olcum.json"), JSON.stringify({ kosul: "390x844 dokunmatik, işlemci 4 kat yavaş, 1,6 Mbps / 150 ms (yavaş 4G), gzip; 3 ölçümün ortancası", ...olcum }, null, 1));
+  writeFileSync(join(cikti, "olcum.json"), JSON.stringify({ kosul: "390x844 dokunmatik, işlemci 4 kat yavaş, 1,6 Mbps / 150 ms (yavaş 4G), gzip; 3 ölçümün ortancası. aktarimKB: ilk ağ sessizliğine kadar; yaziVeDokuDahilKB: olay penceresi kapanıp yazı tipleri ve dokular indikten sonra; kapanistanSonraGorevMs: pencere kapandıktan bu ana kadar en uzun görev (kapanış ve etiketlerin yeniden yerleşmesi). Kaydırma, çimdik ve teker yazı tipleri indikten sonra: 120 kare, karede bir olay; enUzunGorevMs hareket ve bırakıştan sonraki 600 ms içindeki en uzun görev", ...olcum }, null, 1));
   console.log("ölçüm:", JSON.stringify(olcum));
 
   // Eski ve yeni yan yana (deviceScaleFactor 2).

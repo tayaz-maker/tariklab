@@ -561,7 +561,8 @@
   fill: var(--renk-parsomen-acik);
 }
 
-/* Kaydırma ve yakınlaştırma önizlemesinde harita tek katman olarak taşınır (her karede yeniden boyanmaz). */
-.harita-v2.h2-hareket {
+/* Harita kendi katmanında durur: kaydırma ve yakınlaştırma önizlemesinde katman taşınır (her karede yeniden
+   boyanmaz). Katman hareketin başında değil baştan kurulur; yoksa ilk 2-3 kare katman çizimine gider. */
+.harita-v2 {
   will-change: transform;
 }
