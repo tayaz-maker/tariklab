@@ -478,5 +478,45 @@
     "arac": "Grok Imagine",
     "istem": "Fictional type bust, younger judge variant 3, ink-dark robe, modest turban, navy ground, top-left light, oil-on-parchment, no text, invented face.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.anadolu_beyi.1.png",
+    "parti": 13,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 3029590,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, Anatolian bey variant 1, rust kaftan, felt cap, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.anadolu_beyi.2.png",
+    "parti": 13,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2774629,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, older Anatolian bey variant 2, white beard, faded blue kaftan, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.anadolu_beyi.3.png",
+    "parti": 13,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2697615,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, younger Anatolian bey variant 3, dark red kaftan, small cap, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.turkmen_beyi.1.png",
+    "parti": 13,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 3141231,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, Turkmen bey variant 1, sheepskin cloak, felt cap, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
   }
 ]
