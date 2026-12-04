@@ -398,5 +398,45 @@
     "arac": "Grok Imagine",
     "istem": "Fictional type bust, scholar variant 1, brown robe, small turban, navy ground, top-left light, oil-on-parchment, no text, invented face.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.alim.2.png",
+    "parti": 11,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2628045,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, older scholar variant 2, long white beard, cream robe, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.alim.3.png",
+    "parti": 11,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2306929,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, younger scholar variant 3, dark green robe, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.seyh.1.png",
+    "parti": 11,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2731509,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, sufi sheikh variant 1, brown wool robe, small cap, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.seyh.2.png",
+    "parti": 11,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 3277244,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, older sufi variant 2, white beard, grey robe, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
   }
 ]
