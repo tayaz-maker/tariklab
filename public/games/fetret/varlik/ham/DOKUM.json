@@ -78,5 +78,45 @@
     "arac": "Grok Imagine",
     "istem": "Same fictional prince aged about ten years, mid thirties, tired, saffron kaftan, small turban, navy ground, top-left light, oil-on-parchment, no text, no frame.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/kisi.bayezid_i.png",
+    "parti": 3,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2955408,
+    "arac": "Grok Imagine",
+    "istem": "Fictional bust, old exhausted captive Ottoman ruler, plain ivory kaftan, small limp turban, navy ground, top-left light, oil-on-parchment, no text, no frame, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/kisi.timur.png",
+    "parti": 3,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 3355168,
+    "arac": "Grok Imagine",
+    "istem": "Fictional bust, old stern Timurid conqueror, Central Asian helmet and armor, navy ground, top-left light, oil-on-parchment, no text, no frame, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/kisi.candarli_ali.png",
+    "parti": 3,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2828928,
+    "arac": "Grok Imagine",
+    "istem": "Fictional bust, old scholar-vizier, dark kaftan, small turban, white beard, navy ground, top-left light, oil-on-parchment, no text, no frame, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/kisi.evrenos.png",
+    "parti": 3,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 3249435,
+    "arac": "Grok Imagine",
+    "istem": "Fictional bust, very old marcher bey, white beard, fur-trimmed cap, wool kaftan, navy ground, top-left light, oil-on-parchment, no text, no frame, invented face.",
+    "tarih": "2026-12-04"
   }
 ]
