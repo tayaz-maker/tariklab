@@ -3,6 +3,7 @@
 import { h, sayi, isaretli, yuzde, simge, etkiRozetleri, dokumTablosu, tarihRozeti } from "./parcalar.js";
 import { aktorPenceresi, gunlukSatiri, yilTablosu, kaynaklarPenceresi, kinMetni } from "./pencereler.js";
 import { sozDefteriBolumu, sozSecenekMetni } from "./anlati.js";
+import { tarihYaz } from "./zaman-carki.js";
 
 export const SEKMELER = [
   { id: "divan", ad: "Divan", simge: "divan" },
@@ -24,6 +25,7 @@ export const SEKMELER = [
  */
 export const GRUPLAR = {
   ordu: { sekme: "divan", ad: "Ordu", acik: true, tipler: ["durus", "sefer", "hucum", "akin", "intikal"] },
+  yol: { sekme: "divan", ad: "Yoldaki ordu", acik: true, tipler: ["yuruyusIptal"] },
   hazine: { sekme: "divan", ad: "Hazine ve asker", acik: true, tipler: ["vergi", "asker", "ucretli", "taraftar"] },
   taht: { sekme: "divan", ad: "Taht ve yol", acik: true, tipler: ["divan", "ilan", "siginma", "kacis"] },
   siyaset: { sekme: "divan", ad: "Siyasetler", acik: false, tipler: ["siyaset"] },
@@ -128,15 +130,26 @@ export function sekmeDivan(U) {
   const seferler = tip("sefer").map((e) => {
     const t = M.seferTahmini(d, veri, p, e.hedef);
     const ton = t.oran >= 1.15 ? "iyi" : t.oran >= 0.9 ? "notr" : "kotu";
-    return h("button", { class: "eylem eylem-ordu", type: "button", "data-eylem": anahtar(e), "data-tip": "sefer", onclick: () => U.yap(e) }, simge("gazi"), h("span", { class: "eylem-metin" }, e.metin), h("span", { class: `rozet rozet-${ton}` }, `güç ${sayi(Math.round(t.oran * 100) / 100)}`), t.kusatmaGerekir ? h("span", { class: "rozet rozet-notr" }, "kuşatma") : null);
+    return h("button", { class: "eylem eylem-ordu", type: "button", "data-eylem": anahtar(e), "data-tip": "sefer", onclick: () => U.yap(e) }, simge("gazi"), h("span", { class: "eylem-metin" }, e.metin), h("span", { class: `rozet rozet-${ton}` }, `güç ${sayi(Math.round(t.oran * 100) / 100)}`), t.kusatmaGerekir ? h("span", { class: "rozet rozet-notr" }, "kuşatma") : null, h("span", { class: "rozet rozet-notr" }, `${M.yuruyusSuresi(d, veri, p, "sefer", e.hedef)} gün`));
   });
+  // Yoldaki ordu: emir verilmiş, varış günü bekleniyor.
+  const yol = s.yuruyus;
+  const yolKutusu = yol
+    ? h(
+        "div",
+        { class: "uyari yol-kutusu", "data-is": "yuruyus" },
+        simge("ordu"),
+        h("span", {}, `Ordu ${veri.bolge[yol.hedef].kisa} ${yol.tip === "sefer" ? "üzerine yürüyor" : "iline gidiyor"}: ${Math.max(0, yol.varis - d.gun)} gün sonra, ${tarihYaz(yol.varis)} günü varır. O güne dek eski yerinde sayılır.`),
+        tip("yuruyusIptal").map((e) => eylemDugmesi(U, e, { metin: "Emri geri al", sinif: "eylem-kucuk" })),
+      )
+    : null;
   const ucretli = o.sehzadeler[p].ucretli;
   const orduIsleri = seferler.length + tip("hucum").length + tip("akin").length + tip("intikal").length;
   const ordu = grup(
     U,
     "ordu",
     "Ordu",
-    o.orduHakki ? isSayisi(orduIsleri) : "bu mevsim yürüdü",
+    yol ? "ordu yolda" : o.orduHakki ? isSayisi(orduIsleri) : "bu mevsim yürüdü",
     [
     h("p", { class: "satir" }, simge("ordu"), h("b", {}, `${o.sehzadeler[p].asker} bölük`), ` / ${o.sehzadeler[p].orduTavani}`, ucretli ? ` (${ucretli} bölüğü ücretli)` : "", " · ", sehzadeHali(U, p)),
     s.durum === "hukumdar"
@@ -150,11 +163,12 @@ export function sekmeDivan(U) {
         )
       : null,
     s.durum === "hukumdar" ? h("p", { class: "dipnot" }, `Duruş: ${M.DURUS_ADI[s.durus]}. Düşman komşu iline yürüdüğünde ordunun ne yapacağını belirler.`) : null,
-    !o.orduHakki ? h("p", { class: "dipnot" }, "Ordu bu mevsim hareket etti.") : null,
+    yolKutusu,
+    !o.orduHakki && !yol ? h("p", { class: "dipnot" }, "Ordu bu mevsim hareket etti.") : null,
     seferler,
     tip("hucum").map((e) => eylemDugmesi(U, e, { simgeAdi: "kusatma" })),
     tip("akin").map((e) => eylemDugmesi(U, e, { simgeAdi: "ates" })),
-    tip("intikal").length ? h("div", { class: "yonca" }, h("span", { class: "yonca-baslik" }, "Yürüt:"), tip("intikal").map((e) => eylemDugmesi(U, e, { metin: veri.bolge[e.hedef].kisa, sinif: "eylem-kucuk" }))) : null,
+    tip("intikal").length ? h("div", { class: "yonca" }, h("span", { class: "yonca-baslik" }, "Yürüt:"), tip("intikal").map((e) => eylemDugmesi(U, e, { metin: `${veri.bolge[e.hedef].kisa} · ${M.yuruyusSuresi(d, veri, p, "intikal", e.hedef)} gün`, sinif: "eylem-kucuk" }))) : null,
     o.orduHakki && !seferler.length && !tip("intikal").length && !tip("akin").length && !tip("hucum").length ? h("p", { class: "dipnot" }, s.emanet ? "Rehinesin: Timur Anadolu'dan çekilene dek hiçbir yere yürüyemezsin." : s.durum === "surgun" ? "Sürgündesin: sefer için ev sahibinin gönlü ve en az birkaç bölük adam gerekir." : "Ordunun yürüyebileceği yer yok.") : null,
     ],
     GRUPLAR.ordu.acik,

@@ -23,6 +23,12 @@ export function degismezler(durum, { turSiniri = false } = {}) {
     // Mevsim içinde hazine eksiye düşebilir (borç); hesap mevsim kapanırken görülür ve hazine sıfırın altında kalmaz.
     if (turSiniri && x.akce < -0.001) hata(`${p}: hazine mevsim kapanışında ekside (${x.akce})`);
     if (!Number.isFinite(x.akce)) hata(`${p}: hazine sayı değil`);
+    // Yürüyüş emri: biçimi tam, varışı gelecekte (günü gelen emir o gün sonuçlanır) ve bir ile dönük.
+    if (x.yuruyus !== null) {
+      const y = x.yuruyus;
+      if (!["sefer", "intikal"].includes(y?.tip) || !veri.bolge[y.hedef] || !Number.isInteger(y.varis) || y.varis <= durum.gun || y.cikis > durum.gun) hata(`${p}: yürüyüş emri bozuk (${JSON.stringify(y)})`);
+      if (!x.hayatta) hata(`${p}: ölü şehzadenin yürüyüş emri var`);
+    }
     if (x.bezginlik < 0 || x.bezginlik > 20) hata(`${p}: bezginlik sınır dışı`);
     if (x.tedbir < 0 || x.tedbir > 5) hata(`${p}: tedbir sınır dışı`);
     if (x.siyasetler.length > veri.sabit.enCokSiyaset) hata(`${p}: fazla siyaset`);

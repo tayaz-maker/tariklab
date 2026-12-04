@@ -215,8 +215,17 @@ try {
 
   // Tur tur: çarkın ana düğmesi mevsimi bitirir.
   await o.click('[data-is="zaman-carki"] [data-bicim="tur"]');
-  await o.click('[data-is="zaman-carki"] .zc-ana');
-  await o.waitForFunction(() => window.__fetret.durum().tur === 3, null, { timeout: 30000 });
+  // Mevsim ortasında çarpışma ya da sınır haberi çıkarsa o gün durulur; düğmeye yeniden basılır.
+  for (let i = 0; i < 6 && (await oyunDurumu(o)).tur < 3; i++) {
+    await o.click('[data-is="zaman-carki"] .zc-ana');
+    await o.waitForFunction(
+      () => document.querySelector('[data-is="zaman-carki"]').dataset.durum === "duruyor",
+      null,
+      { timeout: 30000 },
+    );
+    if ((await oyunDurumu(o)).tur < 3) await pencereleriKapat(o);
+  }
+  assert.equal((await oyunDurumu(o)).tur, 3);
   assert.equal(await carkTarihi(o), "1 Haziran 1403");
   await pencereleriKapat(o);
 
@@ -232,6 +241,55 @@ try {
   await o.waitForSelector('body[data-ekran="oyun"]');
   assert.equal(await carkTarihi(o), "2 Haziran 1403");
   assert.equal(await o.getAttribute('[data-is="zaman-carki"]', "data-bicim"), "tur");
+
+  // Yürüyüş: sefer emri hemen sonuçlanmaz; ordu yolda görünür, muharebe varış günü olur.
+  const y = await oyunAc({ width: 1366, height: 768 }, "?sehzade=isa&tohum=yol1");
+  await pencereleriKapat(y);
+  const yol = (sayfa) =>
+    sayfa.evaluate(() => {
+      const d = window.__fetret.durum();
+      return { gun: d.gun, konum: d.sehzadeler.isa.konum, yuruyus: d.sehzadeler.isa.yuruyus };
+    });
+  const ilk = await yol(y);
+  await y.locator('[data-tip="sefer"]').first().click();
+  assert.match(await y.textContent(".perde"), /gün sonra varır; muharebe o gün olur/);
+  await y.locator('.perde [data-onay="sefer"]').click();
+  await y.waitForSelector('[data-is="yuruyus"]');
+  const emir = await yol(y);
+  assert.equal(emir.konum, ilk.konum, "emir verilince ordu yerinden oynamaz");
+  assert.equal(emir.yuruyus.tip, "sefer");
+  assert.ok(emir.yuruyus.varis > emir.gun);
+  assert.equal(await y.locator(".yuruyus-oku.yuruyus-benim").count(), 1, "haritada yürüyüş oku");
+  assert.match(await y.textContent('[data-is="yuruyus"]'), /gün sonra, .* günü varır/);
+  assert.equal(
+    await y.locator('[data-tip="sefer"]').count(),
+    0,
+    "yoldaki ordu yeni sefer emri almaz",
+  );
+  await cek(y, "8-oyun-yuruyus");
+  // Tur tur: "Mevsimi bitir" varış günü durur ve cepheden haber penceresi açılır.
+  await y.locator('[data-is="zaman-carki"] [data-bicim="tur"]').click();
+  await y.locator('[data-is="bitir"]').click();
+  await y.waitForSelector(".perde");
+  assert.equal((await yol(y)).gun, emir.yuruyus.varis, "saat varış günü durur");
+  assert.equal((await yol(y)).yuruyus, null);
+  assert.match(await y.textContent(".perde"), /cepheden haber/);
+  assert.equal(await y.locator(".yuruyus-oku").count(), 0);
+  await cek(y, "9-oyun-cepheden-haber");
+  await pencereleriKapat(y);
+  await y.close();
+
+  // Emir yolda geri alınır.
+  const v = await oyunAc({ width: 1366, height: 768 }, "?sehzade=isa&tohum=yol2");
+  await pencereleriKapat(v);
+  await v.locator('[data-tip="sefer"]').first().click();
+  await v.locator('.perde [data-onay="sefer"]').click();
+  await v.waitForSelector('[data-is="yuruyus"]');
+  await v.locator('[data-tip="yuruyusIptal"]').click();
+  await v.waitForFunction(() => window.__fetret.durum().sehzadeler.isa.yuruyus === null);
+  assert.equal(await v.locator('[data-is="yuruyus"]').count(), 0);
+  assert.equal(await v.locator(".yuruyus-oku").count(), 0);
+  await v.close();
 
   // Telefon: çark, harita, panel ve "Mevsimi bitir" birlikte sığar.
   for (const [en, boy] of [

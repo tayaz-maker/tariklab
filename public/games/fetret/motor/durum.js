@@ -88,6 +88,7 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
       ahitBozdu: false,
       sonSefer: null,
       sonBozgun: null,
+      yuruyus: null,
       sonTertip: null,
       sonSiginma: null,
       sonVergi: null,

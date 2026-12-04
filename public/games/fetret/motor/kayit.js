@@ -50,6 +50,16 @@ export function kaydiGuncelle(durum) {
       if (s.ucretli === undefined) s.ucretli = 0;
       if (s.ucretliBitis === undefined) s.ucretliBitis = null;
     }
+    // Yürüyüş emri (gün motoru): eski kayıtta kimse yolda değildir. Alan `sonBozgun`un ardına konur.
+    if (s.yuruyus === undefined) {
+      const kopya = { ...s };
+      for (const k of Object.keys(s)) delete s[k];
+      for (const [k, v] of Object.entries(kopya)) {
+        s[k] = v;
+        if (k === "sonBozgun") s.yuruyus = null;
+      }
+      if (s.yuruyus === undefined) s.yuruyus = null;
+    }
   }
   return durum;
 }
@@ -90,6 +100,11 @@ export function durumSorunlari(durum, veri) {
     if (!Number.isFinite(x.akce) || !Number.isFinite(x.asker) || x.asker < 0) s.push(`${p}: hazine ya da asker geçersiz.`);
     if (!Number.isInteger(x.ucretli) || x.ucretli < 0 || x.ucretli > UCRETLI.enCok) s.push(`${p}: ücretli asker sayısı geçersiz.`);
     if (x.ucretliBitis !== null && !Number.isInteger(x.ucretliBitis)) s.push(`${p}: ücretli asker sözleşmesi geçersiz.`);
+    if (x.yuruyus !== null) {
+      const y = x.yuruyus;
+      const tamam = y && typeof y === "object" && ["sefer", "intikal"].includes(y.tip) && Boolean(veri.bolge[y.hedef]) && (y.nereden === null || Boolean(veri.bolge[y.nereden])) && Number.isInteger(y.cikis) && Number.isInteger(y.varis) && y.varis >= y.cikis && y.varis <= SON_GUN + 60;
+      if (!tamam) s.push(`${p}: yürüyüş emri geçersiz.`);
+    }
     for (const m of MESRUIYET) if (!Number.isFinite(x.mesruiyet?.[m]) || x.mesruiyet[m] < 0 || x.mesruiyet[m] > 100) s.push(`${p}: ${m} meşruiyeti geçersiz.`);
     if (x.konum !== null && !veri.bolge[x.konum]) s.push(`${p}: konum bilinmiyor.`);
     if (x.saray !== null && !veri.saray[x.saray]) s.push(`${p}: saray bilinmiyor.`);

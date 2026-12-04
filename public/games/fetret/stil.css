@@ -985,6 +985,35 @@ a {
   pointer-events: none;
 }
 
+.yuruyus-kilif {
+  stroke: #2a1b10;
+  stroke-width: 6;
+  stroke-linecap: round;
+  fill: none;
+  opacity: 0.85;
+}
+.yuruyus-cizgi {
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-dasharray: 7 5;
+  stroke-linecap: round;
+  fill: none;
+}
+.yuruyus-oku path {
+  fill: currentColor;
+  stroke: #2a1b10;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.yuruyus-dusman .yuruyus-kilif {
+  stroke-width: 7;
+}
+.yol-kutusu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
 .kusatma-halka {
   fill: none;
   stroke: #20170d;

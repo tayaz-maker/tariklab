@@ -615,7 +615,16 @@ function ciz() {
 // ---------------------------------------------------------------------------------------------
 // Akış: eylem, karar, mevsim sonu, sonuç
 // ---------------------------------------------------------------------------------------------
-const SAVAS_TIPLERI = new Set(["sefer", "hucum", "akin"]);
+// Sonucu o an alınan ordu işleri. Sefer ve yürüyüş emirdir: sonuçları varış günü gelir (cephedenHaber).
+const SAVAS_TIPLERI = new Set(["hucum", "akin"]);
+
+/** Gün içinde bir çarpışma olduysa ya da üstümüze ordu yürüdüyse haberi pencereyle verir. */
+function cephedenHaber(nedenler, yeni) {
+  if (!yeni.length || durum.sonuc || durum.bekleyen.length) return false;
+  if (!nedenler.includes("muharebe") && !nedenler.includes("dusman_sinirda")) return false;
+  haberlerPenceresi(P, U, yeni, `${tarihYaz(durum.gun)}: ${nedenler.includes("muharebe") ? "cepheden haber" : "sınırdan haber"}`, sonrakiAdim);
+  return true;
+}
 
 function eylemYap(e, onayli = false) {
   if (e.tip === "sefer" && !onayli) return seferPenceresi(P, U, e, () => eylemYap(e, true));
@@ -630,7 +639,7 @@ function eylemYap(e, onayli = false) {
   const yeni = durum.gunluk.slice(onceki).filter((g) => !g.gizli || g.kim === durum.oyuncu);
   ciz();
   if (SAVAS_TIPLERI.has(e.tip) && yeni.length) {
-    return haberlerPenceresi(P, U, yeni, e.tip === "akin" ? "Akından haber" : "Seferden haber", sonrakiAdim);
+    return haberlerPenceresi(P, U, yeni, e.tip === "akin" ? "Akından haber" : "Hücumdan haber", sonrakiAdim);
   }
   for (const g of yeni.slice(-3)) bildir(g.metin, "notr");
   sonrakiAdim();
@@ -767,7 +776,7 @@ function gunuIsle() {
   if (nedenler.length) {
     otomatikKaydet();
     // Pencere, saat durduktan sonra açılır (bu karede açılırsa saat "pencere açık" diye durmuş görünür).
-    setTimeout(sonrakiAdim, 0);
+    setTimeout(() => cephedenHaber(nedenler, yeni) || sonrakiAdim(), 0);
   }
   return nedenler;
 }
@@ -790,19 +799,26 @@ function mevsimSonrasi(biten, onceki, pencere) {
 
 /** "Mevsimi bitir" düğmesi: kalan günleri hemen işler. Ortada karar çıkarsa o gün durur. */
 function mevsimiBitir() {
+  const once = mevsimIzi(durum);
   const biten = U.ozet().zaman;
   const onceki = durum.gunluk.length;
   const r = M.turuBitir(durum, veri);
   if (!r.sonuc.tamam) return bildir(r.sonuc.hata, "kotu");
   durum = r.durum;
   saat.gun = durum.gun;
-  nedenleDurdur(saat, durum.sonuc ? "oyun_sonu" : durum.bekleyen.length ? "karar_olayi" : "mevsim_ozeti");
+  const nedenler = gunNedenleri(once, mevsimIzi(durum));
+  const ara = nedenler.find((n) => n === "muharebe" || n === "dusman_sinirda");
+  nedenleDurdur(saat, durum.sonuc ? "oyun_sonu" : durum.bekleyen.length ? "karar_olayi" : r.sonuc.mevsimBitti ? "mevsim_ozeti" : (ara ?? "karar_olayi"));
   if (r.sonuc.mevsimBitti) mevsimSonrasi(biten, onceki, true);
   else {
+    // Mevsim ortasında duruldu: karar, çarpışma ya da üstümüze yürüyen ordu.
     otomatikKaydet();
     ciz();
-    for (const g of gorunen(durum.gunluk.slice(onceki)).slice(-2)) bildir(`${tarihYaz(durum.gun)}: ${g.metin}`, "notr");
-    sonrakiAdim();
+    const yeni = gorunen(durum.gunluk.slice(onceki));
+    if (!cephedenHaber(nedenler, yeni)) {
+      for (const g of yeni.slice(-2)) bildir(`${tarihYaz(durum.gun)}: ${g.metin}`, "notr");
+      sonrakiAdim();
+    }
   }
   cark.ciz();
 }
