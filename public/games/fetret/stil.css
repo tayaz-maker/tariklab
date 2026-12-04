@@ -1014,6 +1014,29 @@ a {
   align-items: center;
   gap: 0.4rem 0.6rem;
 }
+.etken {
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--kagit-3);
+}
+.etken:first-of-type {
+  border-top: 0;
+}
+.etken-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+}
+.etken-sure {
+  margin-left: auto;
+  font-size: 0.85em;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+.etken p {
+  margin: 0.15rem 0 0;
+  font-size: 0.9em;
+}
 .kusatma-halka {
   fill: none;
   stroke: #20170d;

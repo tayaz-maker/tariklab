@@ -1,4 +1,4 @@
-import { tohumdan, sinirla } from "./rng.js";
+import { olayTohumu, tohumdan, sinirla } from "./rng.js";
 import { MESRUIYET } from "./veri.js";
 import { turAdi } from "./takvim.js";
 import { turBasiGunu } from "./cekirdek/mevsim-koprusu.js";
@@ -43,6 +43,11 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     gorulenKartlar: [],
     kartTurlari: {},
     planliKartlar: [],
+    // Olay motoru (olay.js): ayrı zar sayacı, süreli etkenler, gecikmeli olaylar, olayların şehzadeye geldiği günler.
+    olayZar: olayTohumu(tohum),
+    etkenler: [],
+    gecikenler: [],
+    olayGunleri: {},
     olaySonucu: {},
     gunluk: [],
     istatistik: { muharebe: 0, kusatma: 0, saf: 0, tertip: 0, isyan: 0 },

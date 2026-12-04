@@ -1,6 +1,72 @@
 {
   "surum": 1,
-  "aciklama": "FETRET olay kartları. Her kartın ve her seçeneğin etiketi vardır: 'tarihte_olan' belgeli bir duruma ya da tarihte gerçekten yapılmış seçime, 'alternatif' kurgusal duruma ya da yapılmamış seçime işaret eder. Kaynak anahtarları tarih_verisi.json içindeki 'kaynaklar' bölümüne bakar.",
+  "aciklama": "FETRET olay kartları. Her kartın ve her seçeneğin etiketi vardır: 'tarihte_olan' belgeli bir duruma ya da tarihte gerçekten yapılmış seçime, 'alternatif' kurgusal duruma ya da yapılmamış seçime işaret eder. Kaynak anahtarları tarih_verisi.json içindeki 'kaynaklar' bölümüne bakar. 'olay: true' kartlar olay motorunundur: mevsim çekilişine girmez, 'mtth' (ortalama gerçekleşme süresi, gün) ile her gün bütün şehzadeler için zar atılır; 'mtth' taşımayanlar yalnız gecikmeli etkiyle gelir. 'etkenler' süreli değiştiricilerdir (gelir, bakim, muharebe oran; divan aylık puan).",
+  "etkenler": [
+    {
+      "id": "dolu_ambarlar",
+      "ad": "Dolu ambarlar",
+      "aciklama": "Ambarlar tahılla dolu; ordunun iaşesi ucuza geliyor.",
+      "etki": {
+        "bakim": -0.1
+      }
+    },
+    {
+      "id": "kitlik",
+      "ad": "Kıtlık",
+      "aciklama": "Ekin yandı; köylerden gelen vergi azaldı.",
+      "etki": {
+        "gelir": -0.1
+      }
+    },
+    {
+      "id": "guvenli_yollar",
+      "ad": "Güvenli yollar",
+      "aciklama": "Kervan yolları temiz; pazarlar canlandı.",
+      "etki": {
+        "gelir": 0.08
+      }
+    },
+    {
+      "id": "kesik_yollar",
+      "ad": "Kesik yollar",
+      "aciklama": "Eşkıya kervan yollarını kesiyor; pazara mal gelmiyor.",
+      "etki": {
+        "gelir": -0.06
+      }
+    },
+    {
+      "id": "ordugah_hastaligi",
+      "ad": "Ordugâh hastalığı",
+      "aciklama": "Hastalık orduyu zayıf düşürdü.",
+      "etki": {
+        "muharebe": -0.1
+      }
+    },
+    {
+      "id": "duzenli_divan",
+      "ad": "Düzenli divan",
+      "aciklama": "Defterler düzende; divanın işi çabuk görülüyor.",
+      "etki": {
+        "divan": 0.25
+      }
+    },
+    {
+      "id": "gaza_coskusu",
+      "ad": "Gaza coşkusu",
+      "aciklama": "Gaziler sancağın altında; ordu istekli.",
+      "etki": {
+        "muharebe": 0.08
+      }
+    },
+    {
+      "id": "divanda_nifak",
+      "ad": "Divanda nifak",
+      "aciklama": "Vezirler birbirine düştü; kararlar gecikiyor.",
+      "etki": {
+        "divan": -0.25
+      }
+    }
+  ],
   "kartlar": [
     {
       "id": "timur_elcisi",
@@ -20326,6 +20392,411 @@
           }
         }
       ]
+    },
+    {
+      "id": "olay_bereketli_hasat",
+      "baslik": "Bereketli hasat",
+      "metin": "Bu yıl yağmur vaktinde yağdı; harmanlar dolup taştı. Kethüdan soruyor: fazla tahıl ambara mı girsin, pazara mı insin?",
+      "etiket": "alternatif",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mevsim": [
+          "Güz"
+        ]
+      },
+      "olay": true,
+      "mtth": 1800,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "ambar",
+          "metin": "Tahılı ordu ambarlarına koydurdun.",
+          "etiket": "alternatif",
+          "etki": {
+            "etken": {
+              "dolu_ambarlar": 360
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "sat",
+          "metin": "Fazlasını pazara indirip akçeye çevirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 6
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "ekonomi"
+    },
+    {
+      "id": "olay_kuraklik",
+      "baslik": "Kurak yaz",
+      "metin": "Aylardır tek damla düşmedi; ekin tarlada yandı. Köylü vergi vaktinden korkuyor, defterdarın ise elindeki deftere bakıyor.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mevsim": [
+          "Yaz"
+        ]
+      },
+      "olay": true,
+      "mtth": 2400,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "hafiflet",
+          "metin": "Bu yılın vergisini hafiflettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "halk": 3
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "topla",
+          "metin": "Vergiyi olduğu gibi toplattın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "etken": {
+              "kitlik": 180
+            },
+            "gecikme": {
+              "gun": 60,
+              "olasilik": 0.5,
+              "kart": "olay_koylu_sikayeti"
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "halk"
+    },
+    {
+      "id": "olay_koylu_sikayeti",
+      "baslik": "Köylüler kapıda",
+      "metin": "Kurak yılın vergisini ödeyemeyen köylerden bir kalabalık divanın kapısına dayandı. Kadı, şikâyetin dinlenmesini istiyor.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "dinle",
+          "metin": "Şikâyeti dinleyip borçların bir kısmını sildirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "halk": 2,
+              "ulema": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "dagit",
+          "metin": "Kalabalığı dağıttırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -3
+            },
+            "huzursuzluk": {
+              "@rastgele": 1
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "halk"
+    },
+    {
+      "id": "olay_kervan_eskiyasi",
+      "baslik": "Kervan yolunda eşkıya",
+      "metin": "Tüccarlar şikâyetçi: kervan yolunu eşkıya kesiyor, mal pazara varmıyor. Yolu temizlemek asker ister.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "asker": 8
+        }
+      },
+      "olay": true,
+      "mtth": 2000,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "temizle",
+          "metin": "Bir bölük ayırıp yolları temizlettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -1,
+            "etken": {
+              "guvenli_yollar": 360
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "birak",
+          "metin": "Askeri ayırmadın; tüccar başının çaresine baksın.",
+          "etiket": "alternatif",
+          "etki": {
+            "etken": {
+              "kesik_yollar": 180
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "ekonomi"
+    },
+    {
+      "id": "olay_ordugahta_hastalik",
+      "baslik": "Ordugâhta hastalık",
+      "metin": "Ordugâhta ateşli bir hastalık baş gösterdi; her gün birkaç çadır boşalıyor. Hekimler orduyu dağıtıp dinlendirmeyi öğütlüyor.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "asker": 14
+        }
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "dinlendir",
+          "metin": "Hasta bölükleri evlerine yolladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -2
+          },
+          "yz": 1
+        },
+        {
+          "id": "surdur",
+          "metin": "Orduyu bir arada tuttun.",
+          "etiket": "alternatif",
+          "etki": {},
+          "zar": {
+            "olasilik": 0.5,
+            "metin": "Hastalık bütün orduya yayıldı.",
+            "etki": {
+              "etken": {
+                "ordugah_hastaligi": 120
+              }
+            },
+            "yoksaMetin": "Hastalık kendiliğinden söndü."
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "savas"
+    },
+    {
+      "id": "olay_usta_katip",
+      "baslik": "Usta bir kâtip",
+      "metin": "Eski divanda yetişmiş bir kâtip kapına geldi; defterleri düzene koymayı öneriyor, karşılığında iyi bir ulufe istiyor.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "akce": 6
+        }
+      },
+      "olay": true,
+      "mtth": 2200,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "al",
+          "metin": "Kâtibi divanına aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -5,
+            "etken": {
+              "duzenli_divan": 360
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "cevir",
+          "metin": "Kâtibi geri çevirdin.",
+          "etiket": "alternatif",
+          "etki": {},
+          "yz": 1
+        }
+      ],
+      "tema": "saray"
+    },
+    {
+      "id": "olay_gazilerin_coskusu",
+      "baslik": "Gazilerin coşkusu",
+      "metin": "Uçlardan gelen gaziler ordugâhı doldurdu; sefer sözü bekliyorlar. Onları doyurmak da, boş çevirmek de bir bedel ister.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mesruiyetEnAz": {
+          "gazi": 55
+        }
+      },
+      "olay": true,
+      "mtth": 2400,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "topla",
+          "metin": "Gazileri sancağının altına topladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -3,
+            "etken": {
+              "gaza_coskusu": 180
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "oyala",
+          "metin": "Gazileri sözle oyaladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "savas"
+    },
+    {
+      "id": "olay_divanda_cekisme",
+      "baslik": "Divanda çekişme",
+      "metin": "Vezirlerin iki ayrı kanadı her işte birbirine düşüyor; kararlar haftalarca bekliyor. Birini susturmak diğerini güçlendirir.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2600,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "uzlastir",
+          "metin": "İki kanadı da hediyelerle yatıştırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -4
+          },
+          "yz": 1
+        },
+        {
+          "id": "birak",
+          "metin": "Çekişmeyi kendi hâline bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "etken": {
+              "divanda_nifak": 150
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "saray"
+    },
+    {
+      "id": "olay_surgunde_dedikodu",
+      "baslik": "Sarayda fısıltılar",
+      "metin": "Sığındığın sarayda hakkında söylentiler dolaşıyor: misafirin fazla uzadığı, hazineye yük olduğu konuşuluyor.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "surgun"
+      },
+      "olay": true,
+      "mtth": 1500,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "hediye",
+          "metin": "Ev sahibine değerli bir hediye sundun.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "sadakat": {
+              "@saray": 5
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "aldirma",
+          "metin": "Söylentilere aldırmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "hafiza": {
+              "@saray": -3
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "diplomasi"
     }
   ]
 }

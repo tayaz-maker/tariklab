@@ -1,3 +1,4 @@
+import { etkenCarpani } from "./olay.js";
 import { sans, sinirla, zarAralik } from "./rng.js";
 import {
   ahitBul, bolgeleri, gunlugeYaz, icerde, kinEkle, kisMi, kusatmasi, makamBecerisi, mesruiyetEkle, ozellikVar, siyasetCarpani, taraftarlar, kinTabanli,
@@ -129,6 +130,7 @@ export function muharebeGucu(durum, veri, p, bolgeId, rol) {
   if (rol === "savunan" && il.arazi === "dag") carp("Dağlık arazi", veri.sabit.araziCarpani);
   if (rol !== "saldiran" && rol !== "kusatan" && tanim.yurt.includes(bolgeId)) carp("Yurt savunması", yurtCarpani(durum, veri));
   carp("Kapıkulu ocağı", siyasetCarpani(durum, veri, p, "muharebe"));
+  carp("Etkenler (süreli olay etkileri)", etkenCarpani(durum, veri, p, "muharebe"));
   let beyler = 0;
   for (const id of veri.aktorSirasi) {
     const k = durum.aktorler[id];

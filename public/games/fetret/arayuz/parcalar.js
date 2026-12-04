@@ -153,6 +153,25 @@ function parca(metin, deger, ters = false) {
   return { metin, ton: deger === 0 ? "notr" : iyi ? "iyi" : "kotu" };
 }
 
+const ETKEN_ALAN_ADI = { gelir: "Gelir", bakim: "Ordu bakımı", muharebe: "Muharebe gücü", divan: "Divan Gücü" };
+
+/** Gün sayısını okunur süreye çevirir: 360 → "1 yıl", 180 → "6 ay", 45 → "45 gün"; null → "kalıcı". */
+export function sureYaz(gun) {
+  if (gun === null || gun === undefined) return "kalıcı";
+  if (gun >= 360 && gun % 360 === 0) return `${gun / 360} yıl`;
+  if (gun >= 30 && gun % 30 === 0) return `${gun / 30} ay`;
+  return `${gun} gün`;
+}
+
+/** Etken tanımının etkilerini [{metin, ton}] olarak yazar: "Gelir +%8", "Ordu bakımı −%10", "Divan Gücü +0,3/ay". */
+export function etkenParcalari(etki) {
+  return Object.entries(etki ?? {}).map(([alan, n]) => {
+    const metin = alan === "divan" ? `${ETKEN_ALAN_ADI[alan]} ${isaretli(Math.round(n * 100) / 100)}/ay` : `${ETKEN_ALAN_ADI[alan] ?? alan} ${n > 0 ? "+" : "−"}%${Math.abs(Math.round(n * 100))}`;
+    // Bakımın artması zarardır; öbür alanlarda artış iyidir.
+    return parca(metin, n, alan === "bakim");
+  });
+}
+
 /** Bir etki nesnesini [{metin, ton}] listesine çevirir. Bayrak ve zincir gibi görünmez etkiler anlatılmaz. */
 export function etkiParcalari(veri, etki) {
   const p = [];
@@ -193,6 +212,15 @@ export function etkiParcalari(veri, etki) {
     for (const [m, n] of Object.entries(alt.mesruiyet ?? {})) p.push(parca(`${kimin}: ${MESRUIYET_ADI[m]} ${isaretli(n)}`, n, true));
   }
   if (etki.kart) p.push({ metin: "Bunun devamı gelecek", ton: "notr" });
+  // Etken: adı, etkileri ve süresi tanımdan okunur (elle ipucu yazılmaz).
+  for (const [id, gun] of Object.entries(etki.etken ?? {})) {
+    const tanim = veri.etken?.[id];
+    if (!tanim) continue;
+    const alt = etkenParcalari(tanim.etki);
+    const iyi = alt.filter((x) => x.ton === "iyi").length;
+    p.push({ metin: `${tanim.ad}: ${alt.map((x) => x.metin).join(", ")} (${sureYaz(gun)})`, ton: iyi === alt.length ? "iyi" : iyi === 0 ? "kotu" : "notr" });
+  }
+  if (etki.gecikme) p.push({ metin: "Karşılığı sonradan gelebilir", ton: "notr" });
   return p;
 }
 

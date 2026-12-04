@@ -1,6 +1,7 @@
 import { agirlikliSec, sans } from "./rng.js";
 import { gunlugeYaz } from "./durum.js";
 import { etkiUygula, kosulSaglar } from "./kosul.js";
+import { gecikenleriIsle, olaylariIsle, yzSecimi } from "./olay.js";
 
 export const KART_OLASILIGI = 0.8;
 /** O mevsim zorunlu ya da zincir kartı geldiyse yanına ikinci (çekiliş) kartının gelme olasılığı. */
@@ -19,6 +20,8 @@ export function uygunKartlar(durum, veri, p) {
   return veri.kartSirasi
     .map((id) => veri.kart[id])
     .filter((k) => {
+      // Olay motorunun kartları (rastgele ve gecikmeli olaylar) mevsim çekilişine girmez: günlük zarla gelir.
+      if (k.olay) return false;
       const son = durum.kartTurlari[k.id];
       const gorulebilir = son === undefined || (k.tekrar && durum.tur - son >= TEKRAR_ARASI);
       // Rehine şehzadeye, onu yola çıkaran ya da kardeşiyle ahit yaptıran kart gelmez (emanet kuralı).
@@ -27,8 +30,8 @@ export function uygunKartlar(durum, veri, p) {
     });
 }
 
-export function kartSecenekleri(durum, veri, kartId) {
-  return veri.kart[kartId].secenekler.filter((sec) => kosulSaglar(durum, veri, durum.oyuncu, sec.kosul)).map((sec) => sec.id);
+export function kartSecenekleri(durum, veri, kartId, p = durum.oyuncu) {
+  return veri.kart[kartId].secenekler.filter((sec) => kosulSaglar(durum, veri, p, sec.kosul)).map((sec) => sec.id);
 }
 
 function kartiSun(durum, veri, kart) {
@@ -68,10 +71,29 @@ export function kartCek(durum, veri) {
   return cekilen.map((k) => k.id);
 }
 
-/** Oyuncunun kart kararını uygular ve vakayiname için günlüğe işler. */
-export function kartSec(durum, veri, kartId, secimId) {
+/** Olay bu şehzadeye gelebilir mi? Koşulu tutmalı, en az bir seçeneği açık olmalı; rehineye yol ve ahit kartı gelmez. */
+export function olayUygun(durum, veri, p, kart) {
+  if (durum.sehzadeler[p].emanet && rehineyeUymaz(kart)) return false;
+  return kosulSaglar(durum, veri, p, kart.kosul) && kartSecenekleri(durum, veri, kart.id, p).length > 0;
+}
+
+/** Olayı sunar: oyuncuya karar olarak, rakibe anında (yapay zekâ `yz` ağırlığıyla seçer). */
+function olaySun(durum, veri, p, kart) {
+  if (p === durum.oyuncu) return kartiSun(durum, veri, kart);
+  const acik = kart.secenekler.filter((sec) => kosulSaglar(durum, veri, p, sec.kosul));
+  const sec = yzSecimi(durum, acik);
+  if (sec) kartSec(durum, veri, kart.id, sec.id, p);
+}
+
+/** Günlük olay işleyişi: vakti gelen gecikmeli olaylar, sonra rastgele olay zarı (bütün şehzadeler için). */
+export function olayGunu(durum, veri) {
+  const kanca = { uygunMu: (p, kart) => olayUygun(durum, veri, p, kart), sun: (p, kart) => olaySun(durum, veri, p, kart) };
+  return [...gecikenleriIsle(durum, veri, kanca), ...olaylariIsle(durum, veri, kanca)];
+}
+
+/** Kart kararını uygular ve vakayiname için günlüğe işler. `p` verilmezse karar oyuncunundur. */
+export function kartSec(durum, veri, kartId, secimId, p = durum.oyuncu) {
   const kart = veri.kart[kartId];
-  const p = durum.oyuncu;
   const sec = kart.secenekler.find((x) => x.id === secimId);
   if (!sec || !kosulSaglar(durum, veri, p, sec.kosul)) return { tamam: false, hata: "Bu seçenek kullanılamaz." };
   etkiUygula(durum, veri, p, sec.etki, kart.baslik);
@@ -86,11 +108,13 @@ export function kartSec(durum, veri, kartId, secimId) {
   gunlugeYaz(durum, {
     tip: "kart",
     kim: p,
+    // Rakibin yaşadığı olay oyuncunun vakayinamesine düşmez (saray içi iştir, duyulmaz).
+    gizli: p !== durum.oyuncu ? true : undefined,
     etiket: kolEtiketi ?? sec.etiket,
     kaynak: kart.kaynak,
     celiski: Boolean(kart.celiski),
     veri: { kart: kartId, secim: secimId, zar: zarSonucu },
-    metin: `${kart.baslik}${/[?!.]$/.test(kart.baslik) ? "" : ":"} ${sec.metin}${ek ? " " + ek : ""}`,
+    metin: `${p === durum.oyuncu ? "" : veri.sehzade[p].ad + ": "}${kart.baslik}${/[?!.]$/.test(kart.baslik) ? "" : ":"} ${sec.metin}${ek ? " " + ek : ""}`,
   });
   return { tamam: true, zar: zarSonucu };
 }
