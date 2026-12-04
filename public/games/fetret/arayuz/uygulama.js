@@ -10,6 +10,7 @@ import { nedenleDurdur, saatKaydet, saatYukle } from "../motor/cekirdek/saat.js"
 import { gunNedenleri, mevsimIzi, turBasiGunu } from "../motor/cekirdek/mevsim-koprusu.js";
 import { gunRitmi } from "../motor/cekirdek/gun.js";
 import { tarihYaz, zamanCarkiKur } from "./zaman-carki.js";
+import { dilYukle } from "./dil.js";
 
 const kok = document.getElementById("uygulama");
 const OTOMATIK_YUVA = 1;
@@ -849,7 +850,12 @@ async function yukle() {
     if (!yanit.ok) throw new Error(`${ad} yüklenemedi (${yanit.status})`);
     return yanit.json();
   };
-  const [tarih, oyun, kartlar, h2] = await Promise.all([oku("tarih_verisi.json"), oku("oyun_verisi.json"), oku("kartlar.json"), oku("harita.json")]);
+  const sozlukOku = async (ad) => {
+    const yanit = await fetch(new URL(`../dil/${ad}`, import.meta.url));
+    if (!yanit.ok) throw new Error(`${ad} sözlüğü yüklenemedi (${yanit.status})`);
+    return yanit.json();
+  };
+  const [tarih, oyun, kartlar, h2] = await Promise.all([oku("tarih_verisi.json"), oku("oyun_verisi.json"), oku("kartlar.json"), oku("harita.json"), dilYukle(sozlukOku, { sorgu: location.search, depo })]);
   veri = M.veriHazirla({ tarih, oyun, kartlar });
   harita = h2;
 }
