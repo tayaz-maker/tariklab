@@ -1,7 +1,7 @@
 // Hedef paneli: her hedefin ilerlemesi ve motorun "en yakın, en değerli" saydığı hedef.
 // Kural yoktur; sayılar M.hedefDurumu çıktısından gelir.
 import { h } from "./parcalar.js";
-import { t } from "./dil.js";
+import { etkinDil, t } from "./dil.js";
 
 if (typeof document !== "undefined" && !document.querySelector('link[data-panel="hedef"]')) {
   const bag = document.createElement("link");
@@ -13,8 +13,18 @@ if (typeof document !== "undefined" && !document.querySelector('link[data-panel=
 
 const DALLAR = ["tarihi", "saglam", "alt"];
 const yuzde = (x) => Math.round(x.ilerleme * 100);
-// "1405-12-31" -> "31.12.1405"
-const gunYaz = (metin) => metin.split("-").reverse().join(".");
+// "1405-12-31" -> "31 Aralık 1405" (etkin dilde, ay adıyla).
+function gunYaz(metin) {
+  const [yil, ay, gun] = metin.split("-").map(Number);
+  const tarih = new Date(Date.UTC(2000, ay - 1, gun));
+  tarih.setUTCFullYear(yil);
+  return new Intl.DateTimeFormat(etkinDil(), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(tarih);
+}
 
 /** Bir hedef satırı: [T] tarihte olan / [A] alternatif işareti, ad, ilerleme, durum ve varsa son gün. */
 function satir(x) {
