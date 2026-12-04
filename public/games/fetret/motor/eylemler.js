@@ -1,4 +1,5 @@
 import { etkenToplami } from "./olay.js";
+import { talepKarsila } from "./hizip.js";
 import { sans, sinirla, zarAralik } from "./rng.js";
 import { MESRUIYET_ADI } from "./veri.js";
 import {
@@ -686,6 +687,8 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
     default:
       return { tamam: false, hata: `Bilinmeyen eylem: ${eylem.tip}` };
   }
+  // Yapılan iş açık bir hizip talebini karşılıyorsa talep kapanır.
+  if (sonuc.tamam && durum.sehzadeler[p].hayatta) talepKarsila(durum, veri, p, eylem);
   return sonuc;
 }
 

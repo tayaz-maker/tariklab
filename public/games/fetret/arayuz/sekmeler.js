@@ -5,6 +5,7 @@ import { aktorPenceresi, gunlukSatiri, yilTablosu, kaynaklarPenceresi, kinMetni 
 import { sozDefteriBolumu, sozSecenekMetni } from "./anlati.js";
 import { tarihYaz } from "./zaman-carki.js";
 import { t } from "./dil.js";
+import { hizipPaneli } from "./panel-hizip.js";
 
 export const SEKMELER = [
   { id: "divan", ad: "Divan", simge: "divan" },
@@ -327,7 +328,8 @@ export function sekmeDivan(U) {
         ),
       )
     : null;
-  return h("div", {}, tehdit, sozUyarisi, rehber, ordu, etkenler, divan, siyasetler);
+  const hizipler = hizipPaneli({ veri, M, hizipler: o.hizipler });
+  return h("div", {}, tehdit, sozUyarisi, rehber, ordu, etkenler, divan, siyasetler, hizipler);
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -88,5 +88,13 @@
   "karar.tertipBirak": "Tertipten vazgeç",
   "karar.yuruyusIptal": "Yürüyüş emrini geri al",
   "karar.durus": "Ordunun duruşunu değiştir",
-  "karar.bekle": "Bekle"
+  "karar.bekle": "Bekle",
+  "motor.hizip.baslik": "Hizipler",
+  "motor.hizip.tavir.sadik": "Sadık",
+  "motor.hizip.tavir.kararsiz": "Kararsız",
+  "motor.hizip.tavir.huzursuz": "Huzursuz",
+  "motor.hizip.uyeler": "Safında: {adlar}.",
+  "motor.hizip.uyeYok": "Safında adı bilinen kimse yok.",
+  "motor.hizip.talep": "Talep: {ad}",
+  "motor.hizip.bedel": "Karşılarsan {alan} +{odul}; süresi dolarsa −{ceza}."
 }

@@ -895,6 +895,122 @@
       "sinif": "serbest"
     }
   ],
+  "hizipler": [
+    {
+      "id": "hanedan",
+      "ad": "Hanedan ve kapı halkı",
+      "aciklama": "Vezirler, saray beyleri ve kapı halkı. Tahtın kimde olduğuna, payitahta ve kardeş kanına bakar.",
+      "uyeTurleri": [
+        "vezir",
+        "bey"
+      ],
+      "talepler": [
+        {
+          "id": "makam",
+          "ad": "Boş makama adam ata",
+          "metin": "Divanda iş sahipsiz kalmasın; makamlardan birine ehlini oturt.",
+          "eylem": {
+            "tip": "ata"
+          }
+        },
+        {
+          "id": "ihsan",
+          "ad": "Kapı halkına ihsanda bulun",
+          "metin": "Vezirlerinden ya da beylerinden birini ihsanla gönülle.",
+          "eylem": {
+            "tip": "lutuf",
+            "aktorTur": [
+              "vezir",
+              "bey"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ulema",
+      "ad": "Ulema",
+      "aciklama": "Kadılar, müderrisler ve şeyhler. Vakfa, adalete ve kimlerle ahit kurduğuna bakar.",
+      "uyeTurleri": [
+        "ulema"
+      ],
+      "talepler": [
+        {
+          "id": "vakif",
+          "ad": "Vakıf kur",
+          "metin": "Bir ilde cami, medrese ve imaret için vakıf kur.",
+          "eylem": {
+            "tip": "imar",
+            "eser": "vakif"
+          }
+        },
+        {
+          "id": "divan",
+          "ad": "Divan topla, adalet dağıt",
+          "metin": "Divanı topla; davalar görülsün, hak yerini bulsun.",
+          "eylem": {
+            "tip": "divan"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gazi",
+      "ad": "Gaziler",
+      "aciklama": "Uç beyleri ve akıncılar. Akına, zafere ve ganimete bakar.",
+      "uyeTurleri": [
+        "ucbeyi"
+      ],
+      "talepler": [
+        {
+          "id": "akin",
+          "ad": "Akına izin ver",
+          "metin": "Akıncılar atlarını eyerledi; sınırın ötesine bir akın çıkar.",
+          "eylem": {
+            "tip": "akin"
+          }
+        },
+        {
+          "id": "ihsan",
+          "ad": "Uç beylerine ihsanda bulun",
+          "metin": "Uç beylerinden birini ihsanla gönülle.",
+          "eylem": {
+            "tip": "lutuf",
+            "aktorTur": [
+              "ucbeyi"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "halk",
+      "ad": "Halk",
+      "aciklama": "Şehirli, köylü ve esnaf. Vergi yüküne, yağmaya ve adalete bakar.",
+      "uyeTurleri": [
+        "tuccar"
+      ],
+      "talepler": [
+        {
+          "id": "divan",
+          "ad": "Divan topla, şikâyetleri dinle",
+          "metin": "Divanı topla; reaya şikâyetini hükümdara söyleyebilsin.",
+          "eylem": {
+            "tip": "divan"
+          }
+        },
+        {
+          "id": "han",
+          "ad": "Han ve bedesten yaptır",
+          "metin": "Bir ilde han ve bedesten yaptır; çarşı canlansın.",
+          "eylem": {
+            "tip": "imar",
+            "eser": "han"
+          }
+        }
+      ]
+    }
+  ],
   "zorluklar": {
     "celebi": {
       "ad": "Çelebi (kolay)",

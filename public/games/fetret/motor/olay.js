@@ -23,7 +23,7 @@ export const OLAY = {
 export { olayTohumu };
 
 /** mulberry32, ayrı sayaçla: [0,1). */
-function olayZari(durum) {
+export function olayZari(durum) {
   durum.olayZar = (durum.olayZar + 0x6d2b79f5) >>> 0;
   let t = durum.olayZar;
   t = Math.imul(t ^ (t >>> 15), t | 1);

@@ -94,5 +94,13 @@
   "karar.tertipBirak": "Abandon the plot",
   "karar.yuruyusIptal": "Recall the marching order",
   "karar.durus": "Change the army's stance",
-  "karar.bekle": "Wait"
+  "karar.bekle": "Wait",
+  "motor.hizip.baslik": "Factions",
+  "motor.hizip.tavir.sadik": "Loyal",
+  "motor.hizip.tavir.kararsiz": "Wavering",
+  "motor.hizip.tavir.huzursuz": "Restless",
+  "motor.hizip.uyeler": "On your side: {adlar}.",
+  "motor.hizip.uyeYok": "No one known by name is on your side.",
+  "motor.hizip.talep": "Demand: {ad}",
+  "motor.hizip.bedel": "Meet it: {alan} +{odul}; let it lapse: −{ceza}."
 }

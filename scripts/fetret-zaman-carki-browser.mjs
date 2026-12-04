@@ -323,6 +323,14 @@ try {
       kart: "olay_kervan_eskiyasi",
       olasilik: 1,
     });
+    // Hizip talebi (aşağıda sınanır): ulema bir vakıf ister.
+    d.talepler.push({
+      hizip: "ulema",
+      kim: "suleyman",
+      talep: "vakif",
+      gun: d.gun,
+      bitis: d.gun + 180,
+    });
   });
   await e.click('[data-is="zaman-carki"] [data-adim="gun"]');
   await e.waitForSelector('.perde [data-secenek="temizle"]');
@@ -346,6 +354,16 @@ try {
   );
   await e.locator('[data-is="etkenler"]').scrollIntoViewIfNeeded();
   await cek(e, "11-oyun-etkenler");
+
+  // Hizipler: dört hizip her zaman görünür; açık talep adı, kalan süresi ve bedeliyle yazılır.
+  assert.equal(await e.locator('[data-is="hizipler"] [data-hizip]').count(), 4);
+  await e.waitForSelector('[data-hizip="ulema"] [data-is="hizip-talep"]');
+  assert.match(
+    await e.textContent('[data-hizip="ulema"] [data-is="hizip-talep"]'),
+    /Talep: Vakıf kur.*179 gün kaldı.*Karşılarsan Ulema \+5; süresi dolarsa −3/s,
+  );
+  await e.locator('[data-is="hizipler"]').scrollIntoViewIfNeeded();
+  await cek(e, "13-oyun-hizipler");
   await e.close();
 
   // Dil altyapısı: sözlüğe taşınmış ipuçları `?dil=` ile İngilizce ve Lehçe yazılır (dil seçici henüz açılmadı).
