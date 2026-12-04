@@ -368,7 +368,7 @@ export function sozOnayPenceresi(P, U, aktorId, secenek, { metin = "", kaynak = 
     govde: [
       metin ? h("blockquote", { class: "soz-yazi" }, metin) : null,
       h("p", { class: "soz-yorum", "data-is": "soz-yorum", "data-tur": secenek.tur }, simge(SOZ_SIMGESI[secenek.tur]), h("span", {}, h("b", {}, `${M.SOZ_TURLERI[secenek.tur].ad}:`), ` ${sozSecenekMetni(U, secenek)}`), metin ? kaynakRozeti(kaynak) : null),
-      h("ul", { class: "notlar" }, h("li", {}, `Vade ${secenek.vade} mevsim. ${SOZ_NASIL_TUTULUR[secenek.tur]}`), h("li", {}, `Söz verildiği an hatırı ${secenek.puan} artar; bir divan eylemi harcar.`), h("li", {}, "Tutmazsan ihanet sayılır: hatırı ve bağlılığı düşer, hafızasına yazılır, haber öbür kapılara da yayılır.")),
+      h("ul", { class: "notlar" }, h("li", {}, `Vade ${secenek.vade} mevsim. ${SOZ_NASIL_TUTULUR[secenek.tur]}`), h("li", {}, `Söz verildiği an hatırı ${secenek.puan} artar; bir eylemlik Divan Gücü harcar.`), h("li", {}, "Tutmazsan ihanet sayılır: hatırı ve bağlılığı düşer, hafızasına yazılır, haber öbür kapılara da yayılır.")),
     ],
     dugmeler: [
       h("button", { class: "dugme dugme-ikincil", type: "button", onclick: () => U.aktorAc(aktorId) }, "Vazgeç"),

@@ -768,3 +768,79 @@ test("yürüyüş: bozuk yürüyüş emri taşıyan kayıt reddedilir", () => {
     assert.deepEqual(M.durumSorunlari(d, veri), ["isa: yürüyüş emri geçersiz."]);
   }
 });
+
+// ---------------------------------------------------------------------------------------------
+// Divan Gücü
+// ---------------------------------------------------------------------------------------------
+test("Divan Gücü: oyun üç eylemlik güçle açılır; her divan eylemi bir puan harcar, bedelsiz işler harcamaz", () => {
+  let d = hazirOyun({ sehzade: "suleyman", mod: "tarihi", tohum: "divan-1" });
+  assert.deepEqual(M.DIVAN, { tavan: 4, baslangic: 3, taban: 1, beceri: 0, bedel: 1 });
+  for (const p of veri.sehzadeSirasi) assert.equal(d.sehzadeler[p].divan, M.DIVAN.baslangic);
+  const o = M.ozet(d, veri);
+  assert.deepEqual([o.ep, o.epToplam, o.divan, o.divanArtisi], [3, 4, 3, 1]);
+  const divanEylemi = () => M.eylemler(d, veri).find((e) => e.sinif === "divan");
+  for (let i = 0; i < 3; i++) d = M.oyna(d, veri, divanEylemi()).durum;
+  assert.equal(d.sehzadeler.suleyman.divan, 0);
+  assert.equal(divanEylemi(), undefined, "güç bitince divan eylemi sunulmaz");
+  const serbest = M.eylemler(d, veri).find((e) => e.tip === "durus");
+  assert.equal(M.oyna(d, veri, serbest).durum.sehzadeler.suleyman.divan, 0);
+});
+
+test("Divan Gücü: her ayın 1'inde birikir, tavanı aşmaz; harcanmayan güç sonraki aya kalır", () => {
+  let d = hazirOyun({ sehzade: "suleyman", mod: "tarihi", tohum: "divan-2" });
+  d = M.oyna(
+    d,
+    veri,
+    M.eylemler(d, veri).find((e) => e.sinif === "divan"),
+  ).durum;
+  assert.equal(d.sehzadeler.suleyman.divan, 2);
+  // 1 Eylül'den 1 Ekim'e: ay başında bir puan birikir; ay içinde değişmez.
+  const izle = [];
+  for (let i = 0; i < 61 && !d.sonuc; i++) {
+    d = kararlariKapat(M.gunuIlerlet(kararlariKapat(d), veri).durum);
+    const t = gundenTarihe(d.gun);
+    if (t.gun === 1 || t.gun === 15) izle.push([t.ay, t.gun, d.sehzadeler.suleyman.divan]);
+  }
+  assert.deepEqual(izle, [
+    [9, 15, 2],
+    [10, 1, 3],
+    [10, 15, 3],
+    [11, 1, 4],
+  ]);
+  // Tavan: dördün üstüne çıkmaz.
+  d = mevsimGecir(d, 2);
+  assert.equal(d.sehzadeler.suleyman.divan, M.DIVAN.tavan);
+  // Mevsim ortasında biriken güç o an harcanabilir (mevsim başını beklemez).
+  let e = hazirOyun({ sehzade: "suleyman", mod: "tarihi", tohum: "divan-3" });
+  for (let i = 0; i < 3; i++)
+    e = M.oyna(
+      e,
+      veri,
+      M.eylemler(e, veri).find((x) => x.sinif === "divan"),
+    ).durum;
+  while (gundenTarihe(e.gun).ay !== 10)
+    e = kararlariKapat(M.gunuIlerlet(kararlariKapat(e), veri).durum);
+  assert.equal(e.tur, 0, "hâlâ aynı mevsim");
+  assert.equal(M.ozet(e, veri).ep, 1);
+  assert.ok(M.eylemler(e, veri).some((x) => x.sinif === "divan"));
+});
+
+test("Divan Gücü: alanı olmayan eski kayıtta mevsimlik üç eylemden kalan kadardır; bozuk değer reddedilir", () => {
+  let d = hazirOyun({ sehzade: "isa", mod: "tarihi", tohum: "divan-kayit" });
+  d = M.oyna(
+    d,
+    veri,
+    M.eylemler(d, veri).find((e) => e.sinif === "divan"),
+  ).durum;
+  const eski = M.klon(d);
+  for (const s of Object.values(eski.sehzadeler)) delete s.divan;
+  kaydiGuncelle(eski);
+  assert.equal(eski.sehzadeler.isa.divan, 2, "bir eylem harcanmıştı");
+  assert.equal(eski.sehzadeler.mehmed.divan, 3);
+  assert.equal(JSON.stringify(eski), JSON.stringify(d), "alan eski yerine konur");
+  for (const bozuk of [-1, 5, Number.NaN, "3"]) {
+    const k = M.klon(d);
+    k.sehzadeler.isa.divan = bozuk;
+    assert.deepEqual(M.durumSorunlari(k, veri), ["isa: Divan Gücü geçersiz."]);
+  }
+});

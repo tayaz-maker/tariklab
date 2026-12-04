@@ -14,7 +14,7 @@ import { AHIT_ADI, ahitKur, ahitleriIsle } from "./ahit.js";
 import { hedefleriDenetle } from "./hedef.js";
 import { kartCek, kartSec, kartSecenekleri } from "./kartlar.js";
 import { dengeDestegi, ekonomiIsle, ucretliSayisi } from "./ekonomi.js";
-import { eylemUygulaIc, kalanEp, orduTavani } from "./eylemler.js";
+import { divanBirikimi, eylemUygulaIc, kalanEp, orduTavani } from "./eylemler.js";
 import { botKarar, yzDivanEylemi, yzOrduHamlesi, yzSerbestEylemler } from "./rakip.js";
 import { inHali } from "./dil.js";
 import { sozleriDenetle } from "./soz.js";
@@ -700,7 +700,7 @@ export const AY_PAYI = 1 / 3;
  * Bir gün ilerletir (durumu DEĞİŞTİRİR). Üç ritim:
  * - her gün: kuşatmalar ilerler, dayanma süresi dolan kale o gün düşer; yürüyen ordular varır (sefer ise
  *   muharebe o gün olur); oynama günü gelen rakip hamlesini yapar;
- * - her ayın 1'i: gelir ve giderin o aya düşen payı işlenir;
+ * - her ayın 1'i: Divan Gücü birikir; gelir ve giderin o aya düşen payı işlenir;
  * - mevsimin ilk günü (1 Mart, 1 Haziran, 1 Eylül, 1 Aralık): mevsim kapanışı (mevsimKapat).
  */
 export function gunIsleIc(durum, veri, ayar = {}) {
@@ -717,6 +717,7 @@ export function gunIsleIc(durum, veri, ayar = {}) {
     if (sonucKontrol(durum, veri)) return;
     bekleyenleriAyikla(durum, veri);
   }
+  if (ritim.ayBasi) divanBirikimi(durum, veri);
   if (ritim.mevsimBasi) mevsimKapat(durum, veri);
   if (durum.sonuc) return;
   rakipleriOynat(durum, veri, ayar);

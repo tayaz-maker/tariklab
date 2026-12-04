@@ -75,6 +75,8 @@ function sahadanCek(durum, p) {
   }
   durum.ahitler = durum.ahitler.filter((x) => x.a !== p && x.b !== p);
   durum.tertipler = durum.tertipler.filter((t) => t.kim !== p && t.hedef !== p);
+  // Ölen ya da esir düşen şehzadenin verdiği yürüyüş emri düşer.
+  durum.sehzadeler[p].yuruyus = null;
 }
 
 /** Bir şehzadenin elindeki tutsakları serbest kalır (tutan esir düşünce, ölünce ya da topraksız kalınca). */
