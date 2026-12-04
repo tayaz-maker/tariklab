@@ -678,5 +678,45 @@
     "arac": "Grok Imagine",
     "istem": "Fictional type bust, older Wallachian boyar variant 2, white moustache, fur hat, navy ground, top-left light, oil-on-parchment, no text, invented face.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.eflakli.3.png",
+    "parti": 18,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2684492,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, young Wallachian rider variant 3, fur cap, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.timurlu.1.png",
+    "parti": 18,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2872786,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, Timurid officer variant 1, Central Asian helmet and lamellar, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.timurlu.2.png",
+    "parti": 18,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2837892,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, older Timurid noble variant 2, embroidered cap, white beard, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.timurlu.3.png",
+    "parti": 18,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2925548,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, young Timurid rider variant 3, Central Asian helmet, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
   }
 ]
