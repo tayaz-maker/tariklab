@@ -82,8 +82,15 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   - Denge (200 oyun): %27,5 · %27 · %11,5 · %4,5. Ücretli askerin 2 eylemlik olduğu deneme Süleyman'ı %24,5'e
     indirip Mehmed'i %36'ya çıkardı; bu yüzden ücretli asker 1 eylemlik kaldı.
   - Anlatı süzgecine takılan bir kart başlığı düzeltildi ("Venedik'in gizli talimatı" → "buyruğu").
-- PR-1c devamı: tarihî olayların tarih aralığıyla tetiklenmesi, mevsim kartlarının güne yayılması, ipucu
-  kalıplarının üç dile açılması. Yeni 25 karar içerik işidir (PR-1f).
+- **Tarih tetiği (PR-1c, 3. parça):** koşul diline `tarih: ["1403-01-05", "1403-02-28"]` eklendi (gün esaslı; `"1403-03"`
+  ya da `"1403"` yazılırsa o ayın ya da yılın tamamı). `olay: true` ve `zorunlu: true` taşıyan kart "tetikli olay"dır:
+  koşulu tuttuğu ilk gün zar atılmadan gelir, oyuncunun önünde karar beklese de sıraya girer, her şehzadeye bir kez
+  gelir; koşul aralık boyunca tutmazsa düşer. Rakip, tarihî kipte tarihte yapılmış seçimi yapar; alternatif kipte
+  `yz` ağırlığıyla seçer. Oyun verisine bu parçada içerik eklenmedi (denge aynı): tarihî olayların günleri
+  `docs/fetret/data/kronoloji.json` kayıtlarından alınarak PR-1f'te girilecek; motor sınama kartlarıyla sınanıyor.
+- PR-1c'de bilerek yapılmayan: mevsim başı kart çekilişinin güne yayılması. "Tur tur" oynayan oyuncuyu her mevsim
+  birkaç kez durduracağı için çekiliş mevsim başında kaldı; yıl içi sürprizi rastgele ve tetikli olaylar sağlıyor.
+- PR-1c'den PR-1a'ya devreden: ipucu kalıplarının üç dile açılması (dil altyapısıyla birlikte).
 - Saatin yalnız tercihleri (hız, biçim, durma ayarları) `tariklab.fetret.saat` anahtarında durur; gün oyun kaydındadır.
 - Saat kuralı: takvim önce bir gün ilerler, sonra varılan gün işlenir; saat bir olayda durduğunda görünen tarih olayın tarihidir.
 - **Denge ölçümü (200 oyun, bot), zafer oranı:** mevsim motoru Süleyman %24,5 · Mehmed %26 · Musa %15 · İsa %4;
