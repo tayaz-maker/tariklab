@@ -254,10 +254,11 @@
     "parti": 7,
     "genislik": 1200,
     "yukseklik": 1600,
-    "bayt": 3030983,
+    "bayt": 2648395,
     "arac": "Grok Imagine",
-    "istem": "Fictional bust, Byzantine co-emperor, smaller gemmed crown, indigo robe, navy ground, top-left light, oil-on-parchment, no text, invented face.",
-    "tarih": "2026-12-04"
+    "istem": "Correction: Byzantine co-emperor, abstract geometric navy ground, no letter-like marks, no frame.",
+    "tarih": "2026-12-04",
+    "duzeltme": 7
   },
   {
     "dosya": "portre/kisi.sigismund.png",
@@ -354,10 +355,11 @@
     "parti": 9,
     "genislik": 1200,
     "yukseklik": 1600,
-    "bayt": 3244259,
+    "bayt": 2478560,
     "arac": "Grok Imagine",
-    "istem": "Fictional type bust, younger frontier bey variant 3, steel cap, navy ground, top-left light, oil-on-parchment, no text, invented face.",
-    "tarih": "2026-12-04"
+    "istem": "Correction: young frontier bey, edge-to-edge navy #16324A, no frame, no parchment margin, no letters.",
+    "tarih": "2026-12-04",
+    "duzeltme": 7
   },
   {
     "dosya": "portre/tip.komutan.1.png",
@@ -444,10 +446,11 @@
     "parti": 12,
     "genislik": 1200,
     "yukseklik": 1600,
-    "bayt": 3700669,
+    "bayt": 2907899,
     "arac": "Grok Imagine",
-    "istem": "Fictional type bust, sufi variant 3, black beard, green-brown robe, navy ground, top-left light, oil-on-parchment, no text, invented face.",
-    "tarih": "2026-12-04"
+    "istem": "Correction: same sufi, navy ground, no gold light blotch, no letters, no frame.",
+    "tarih": "2026-12-04",
+    "duzeltme": 7
   },
   {
     "dosya": "portre/tip.kadi.1.png",
@@ -664,10 +667,11 @@
     "parti": 17,
     "genislik": 1200,
     "yukseklik": 1600,
-    "bayt": 3129340,
+    "bayt": 2437396,
     "arac": "Grok Imagine",
-    "istem": "Fictional type bust, Wallachian boyar variant 1, tall fur hat, navy ground, top-left light, oil-on-parchment, no text, invented face.",
-    "tarih": "2026-12-04"
+    "istem": "Correction: Wallachian boyar, edge-to-edge navy #16324A, no frame, no parchment margin, no letters.",
+    "tarih": "2026-12-04",
+    "duzeltme": 7
   },
   {
     "dosya": "portre/tip.eflakli.2.png",
@@ -894,10 +898,11 @@
     "parti": 24,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 2984799,
+    "bayt": 2760044,
     "arac": "Grok Imagine",
-    "istem": "Rain over a tomb courtyard, distant mourners, no body, no text.",
-    "tarih": "2026-12-04"
+    "istem": "Correction: early Ottoman-Seljuk tomb, octagonal stone, conical roof, cypress, rain, no Gothic.",
+    "tarih": "2026-12-04",
+    "duzeltme": 7
   },
   {
     "dosya": "olay/kr.yenisehir.png",
@@ -1064,10 +1069,11 @@
     "parti": 28,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 2895136,
+    "bayt": 2987000,
     "arac": "Grok Imagine",
-    "istem": "Hungry town, empty sacks, no corpses, no text.",
-    "tarih": "2026-12-04"
+    "istem": "Correction: Anatolian famine, empty market and dry field, tiled roofs, distant minaret.",
+    "tarih": "2026-12-04",
+    "duzeltme": 7
   },
   {
     "dosya": "olay/genel.salgin.png",
@@ -1084,10 +1090,11 @@
     "parti": 29,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 3206654,
+    "bayt": 3028300,
     "arac": "Grok Imagine",
-    "istem": "Night fire at a distance, dark left street, no gore, no text.",
-    "tarih": "2026-12-04"
+    "istem": "Correction: Anatolian night fire, tiled roofs, crowd and smoke, distant minaret.",
+    "tarih": "2026-12-04",
+    "duzeltme": 7
   },
   {
     "dosya": "olay/genel.akin.png",
@@ -1104,10 +1111,11 @@
     "parti": 29,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 2926812,
+    "bayt": 3460199,
     "arac": "Grok Imagine",
-    "istem": "Envoy at a palace gate, empty left courtyard, no text.",
-    "tarih": "2026-12-04"
+    "istem": "Correction: Bursa/Edirne palace court, stone arches, wooden eaves, carpet, Ottoman dress, no Chinese architecture.",
+    "tarih": "2026-12-04",
+    "duzeltme": 7
   },
   {
     "dosya": "olay/genel.dugun.png",
@@ -1194,10 +1202,11 @@
     "parti": 31,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 2915499,
+    "bayt": 3328136,
     "arac": "Grok Imagine",
-    "istem": "Tense square, crowd at a distance, no blood, no text.",
-    "tarih": "2026-12-04"
+    "istem": "Correction: Anatolian square, angry nonviolent crowd, tiled roofs, distant minaret.",
+    "tarih": "2026-12-04",
+    "duzeltme": 7
   },
   {
     "dosya": "olay/genel.casus.png",
@@ -1244,10 +1253,11 @@
     "parti": 33,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 2540692,
+    "bayt": 3187076,
     "arac": "Grok Imagine",
-    "istem": "Cover, four princes around an empty throne, quiet lower ground, no text.",
-    "tarih": "2026-12-04"
+    "istem": "Correction: four princes around a low cushioned Ottoman divan throne, quiet lower third, no text.",
+    "tarih": "2026-12-04",
+    "duzeltme": 7
   },
   {
     "dosya": "kapak/og.png",
