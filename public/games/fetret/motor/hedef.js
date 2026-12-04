@@ -1,4 +1,5 @@
 import { akis, bolgeleri, doluMakamSayisi, gunlugeYaz, ittifakli, yasayanlar } from "./durum.js";
+import { metindenGune } from "./cekirdek/gun.js";
 import { etkiUygula, kosulSaglar } from "./kosul.js";
 
 /**
@@ -13,6 +14,16 @@ export const HEDEF = {
   gucPrimi: 2, // rakibin etkin hedefindeki komşu güçle ahit/evlilik puanına eki
   tabanErisim: 0.25, // hiç ilerlemesi olmayan hedefin ulaşılabilirlik payı
 };
+
+/**
+ * Hedefin süresi geçti mi? Üç kaynak: `sure` (son gün), koşuldaki tur aralığı ve koşuldaki tarih aralığı.
+ * Süresi geçen hedef tamamlanamaz ve etkin hedef seçilmez.
+ */
+export function hedefSuresiGecti(durum, h) {
+  if (h.sure && durum.gun > metindenGune(h.sure, { son: true })) return true;
+  if (h.kosul.tur && durum.tur > h.kosul.tur[1]) return true;
+  return Boolean(h.kosul.tarih && durum.gun > metindenGune(h.kosul.tarih[1], { son: true }));
+}
 
 const oran = (a, b) => (b > 0 ? Math.max(0, Math.min(1, a / b)) : 1);
 
@@ -60,7 +71,7 @@ export function etkinHedef(durum, veri, p) {
   for (const id of veri.hedefSirasi) {
     const h = veri.hedef[id];
     if (h.sehzade !== p || s.hedefler[id] || (h.onkosul ?? []).some((o) => !s.hedefler[o])) continue;
-    if (h.kosul.tur && durum.tur > h.kosul.tur[1]) continue; // süresi geçmiş hedef artık tutmaz
+    if (hedefSuresiGecti(durum, h)) continue; // süresi geçmiş hedef artık tutmaz
     const ilerleme = hedefIlerlemesi(durum, veri, p, h);
     const puan = hedefDegeri(h) * (HEDEF.tabanErisim + (1 - HEDEF.tabanErisim) * ilerleme) * (h.etiket === "tarihte_olan" ? 1 + akis(durum).agirlik : 1);
     if (!en || puan > en.puan) en = { id, ilerleme, puan };
@@ -89,7 +100,7 @@ export function hedefDurumu(durum, veri, p) {
     .map((h) => {
       const tamam = Boolean(s.hedefler[h.id]);
       const kilitli = !tamam && (h.onkosul ?? []).some((o) => !s.hedefler[o]);
-      return { id: h.id, ad: h.ad, aciklama: h.aciklama, etiket: h.etiket, kaynak: h.kaynak, odul: h.odul, onkosul: h.onkosul ?? [], durum: tamam ? "tamam" : kilitli ? "kilitli" : "acik", ilerleme: tamam ? 1 : hedefIlerlemesi(durum, veri, p, h), etkin: etkin?.id === h.id };
+      return { id: h.id, ad: h.ad, aciklama: h.aciklama, etiket: h.etiket, kaynak: h.kaynak, odul: h.odul, onkosul: h.onkosul ?? [], dal: h.dal, sure: h.sure ?? null, suresiGecti: !tamam && hedefSuresiGecti(durum, h), tarihRef: h.tarihRef ?? [], sapma: h.sapma ?? null, durum: tamam ? "tamam" : kilitli ? "kilitli" : "acik", ilerleme: tamam ? 1 : hedefIlerlemesi(durum, veri, p, h), etkin: etkin?.id === h.id };
     });
 }
 
@@ -102,7 +113,7 @@ export function hedefleriDenetle(durum, veri) {
       const h = veri.hedef[id];
       if (h.sehzade !== p || s.hedefler[id]) continue;
       if ((h.onkosul ?? []).some((o) => !s.hedefler[o])) continue;
-      if (!kosulSaglar(durum, veri, p, h.kosul)) continue;
+      if (hedefSuresiGecti(durum, h) || !kosulSaglar(durum, veri, p, h.kosul)) continue;
       s.hedefler[id] = durum.tur + 1;
       etkiUygula(durum, veri, p, h.odul, `Hedef: ${h.ad}`);
       gunlugeYaz(durum, { tip: "hedef", kim: p, etiket: h.etiket, kaynak: h.kaynak, veri: { hedef: id }, metin: `${veri.sehzade[p].ad} bir hedefe ulaştı: ${h.ad}.` });
