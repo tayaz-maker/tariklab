@@ -1033,32 +1033,6 @@ a {
   opacity: 0.8;
   font-variant-numeric: tabular-nums;
 }
-
-.hizip {
-  padding: 8px 0;
-  border-top: 1px solid var(--cizgi, rgba(0, 0, 0, 0.12));
-}
-
-.hizip-ust {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.hizip-talep {
-  margin-top: 6px;
-  padding: 6px 8px;
-  border-left: 3px solid currentColor;
-}
-
-.hizip-talep .etken-sure {
-  margin-left: 8px;
-}
-
-.hizip-talep p {
-  margin: 4px 0 0;
-}
 .etken p {
   margin: 0.15rem 0 0;
   font-size: 0.9em;

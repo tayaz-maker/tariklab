@@ -106,5 +106,13 @@
   "karar.tertipBirak": "Porzuć spisek",
   "karar.yuruyusIptal": "Odwołaj rozkaz wymarszu",
   "karar.durus": "Zmień postawę wojska",
-  "karar.bekle": "Czekaj"
+  "karar.bekle": "Czekaj",
+  "motor.hizip.baslik": "Stronnictwa",
+  "motor.hizip.tavir.sadik": "Wierne",
+  "motor.hizip.tavir.kararsiz": "Niezdecydowane",
+  "motor.hizip.tavir.huzursuz": "Niespokojne",
+  "motor.hizip.uyeler": "Po twojej stronie: {adlar}.",
+  "motor.hizip.uyeYok": "Nikt znany z imienia nie stoi po twojej stronie.",
+  "motor.hizip.talep": "Żądanie: {ad}",
+  "motor.hizip.bedel": "Spełnisz: {alan} +{odul}; jeśli wygaśnie: −{ceza}."
 }

@@ -36,6 +36,11 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   taşır (108 kart). Rastgele olaylar yalnız `["KURGU"]` taşır; çerçevesi belgeli kurgu kartlarda çerçevenin kaynağı
   `KURGU`'dan sonra gelir. `KURGU` kaynakçada sayılmaz, tarih kayıtlarında ve `tarihte_olan` etiketiyle kullanılamaz;
   veri denetimi bunları sınar (`KART_KILAVUZU.md` kural 2).
+- **Çalışma sınırları (4 Aralık 2026):** motor ve içerik kolu (Fable) ile görsel kol (Opus) aynı depoda paralel çalışır.
+  Motor kolunun yeni dalları `fetret/motor-<konu>` adını taşır; yeni mekaniğin arayüzü yalnız yeni dosyalara yazılır
+  (`arayuz/panel-<konu>.js` ve `.css`; panel kendi stil dosyasını kendisi yükler). `stil.css`, harita, ikon ve varlık
+  dosyaları görsel kolundur. Çeviri anahtarları motor kolunda `motor.`, `olay.`, `karar.`, `hedef.`, `aile.`,
+  `diplomasi.` önekiyle eklenir. Bu dosyayı yalnız motor kolu günceller.
 
 ## Sıradaki (onaydan sonra)
 
