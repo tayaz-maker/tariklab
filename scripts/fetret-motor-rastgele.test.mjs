@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { ham, veri } from "./fetret-veri.mjs";
+import { M, ham, veri } from "./fetret-veri.mjs";
 import { OLAY_KUMELERI, OLAY_KUME_HEDEFI, veriDenetle } from "../public/games/fetret/motor/veri.js";
 
 const oku = (yol) => JSON.parse(readFileSync(new URL(`../${yol}`, import.meta.url), "utf8"));
@@ -118,4 +118,19 @@ test("görsel alanı: kimlik katalogdadır; kr.* görseli kartın kendi kaydıd�
       sorunlar.some((x) => x.includes(id) && x.includes(parca)),
       `${id}: ${parca}`,
     );
+});
+
+test("sıklık tavanı: havuz büyüdükçe günün olay olasılığı tavanı aşmaz; küçük havuzda tavan etkisizdir", () => {
+  const tavan = M.OLAY.tavanGun;
+  // Küçük havuz: toplam hız tavanın altında, olasılık değişmez.
+  assert.equal(M.olayOlasiligi([2400, 3000]), M.toplamOlasilik([2400, 3000]));
+  // Bütün rastgele olaylar birden uygunsa bile olasılık, `tavanGun` günde bir olayın olasılığıdır.
+  const hepsi = rastgele.filter((k) => k.mtth).map((k) => k.mtth);
+  assert.ok(
+    M.toplamOlasilik(hepsi) > M.gunlukOlasilik(tavan),
+    "havuz tavanı aşacak kadar büyük olmalı",
+  );
+  assert.equal(M.olayOlasiligi(hepsi), M.gunlukOlasilik(tavan));
+  // Havuz iki katına çıksa da olasılık aynı kalır: hacim sıklığı değil çeşidi artırır.
+  assert.equal(M.olayOlasiligi([...hepsi, ...hepsi]), M.olayOlasiligi(hepsi));
 });

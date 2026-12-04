@@ -218,6 +218,9 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   hedefle birlikte yazar. Kartlara `gorsel` alanı eklendi: 55 kart kendi kronoloji sahnesini (`kr.*`), 206 kart
   genel sahneyi (`genel.*`) taşır; 45 kartın (kişi ve tarih temaları) görseli yoktur. Katalog ve eksik listeleri
   `docs/fetret/data/olay_gorselleri.json` dosyasındadır. Oyun henüz görsel yüklemez.
+  **Sıklık tavanı:** bir şehzadeye rastgele olay ortalama 220 günde birden sık gelmez (`OLAY.tavanGun`,
+  `olayOlasiligi`); havuz büyüdükçe sıklık değil çeşit artar. Tavan olmadan 45 olayla dört şehzadeye yılda 8 olay
+  düşüyordu. Ölçüm (300 oyun, `dogrulama`): Süleyman %28,7, Mehmed %29,3, Musa %14, İsa %5,7; dördü de bantta.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
