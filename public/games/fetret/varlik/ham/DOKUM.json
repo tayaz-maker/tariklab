@@ -878,5 +878,45 @@
     "arac": "Grok Imagine",
     "istem": "Empty bathhouse door at twilight, no body, no text.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.suleyman_bursayi_alir.png",
+    "parti": 24,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3044020,
+    "arac": "Grok Imagine",
+    "istem": "City walls and plain banners, distant horsemen, quiet left ground, no text, no cannon.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.ali_pasa_olumu.png",
+    "parti": 24,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2984799,
+    "arac": "Grok Imagine",
+    "istem": "Rain over a tomb courtyard, distant mourners, no body, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.yenisehir.png",
+    "parti": 24,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2816741,
+    "arac": "Grok Imagine",
+    "istem": "Two camps facing across a plain, no battle, no text, no cannon.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.musa_eflaka_gecer.png",
+    "parti": 24,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2151827,
+    "arac": "Grok Imagine",
+    "istem": "One winter galley on a grey sea, quiet left water, no text.",
+    "tarih": "2026-12-04"
   }
 ]
