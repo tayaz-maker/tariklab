@@ -1,7 +1,7 @@
 import { agirlikliSec, sans } from "./rng.js";
 import { gunlugeYaz } from "./durum.js";
 import { etkiUygula, kosulSaglar } from "./kosul.js";
-import { gecikenleriIsle, olaylariIsle, yzSecimi } from "./olay.js";
+import { gecikenleriIsle, olaylariIsle, tetiklileriIsle, yzSecimi } from "./olay.js";
 
 export const KART_OLASILIGI = 0.8;
 /** O mevsim zorunlu ya da zincir kartı geldiyse yanına ikinci (çekiliş) kartının gelme olasılığı. */
@@ -81,14 +81,16 @@ export function olayUygun(durum, veri, p, kart) {
 function olaySun(durum, veri, p, kart) {
   if (p === durum.oyuncu) return kartiSun(durum, veri, kart);
   const acik = kart.secenekler.filter((sec) => kosulSaglar(durum, veri, p, sec.kosul));
-  const sec = yzSecimi(durum, acik);
+  // Tarihî kipte rakip, tarihte yapılmış seçimi yapar (varsa); öbür durumda `yz` ağırlığıyla seçer.
+  const tarihi = durum.mod === "tarihi" ? acik.find((x) => x.etiket === "tarihte_olan") : null;
+  const sec = tarihi ?? yzSecimi(durum, acik);
   if (sec) kartSec(durum, veri, kart.id, sec.id, p);
 }
 
-/** Günlük olay işleyişi: vakti gelen gecikmeli olaylar, sonra rastgele olay zarı (bütün şehzadeler için). */
+/** Günlük olay işleyişi: tetikli olaylar, vakti gelen gecikmeli olaylar, sonra rastgele olay zarı (bütün şehzadeler için). */
 export function olayGunu(durum, veri) {
   const kanca = { uygunMu: (p, kart) => olayUygun(durum, veri, p, kart), sun: (p, kart) => olaySun(durum, veri, p, kart) };
-  return [...gecikenleriIsle(durum, veri, kanca), ...olaylariIsle(durum, veri, kanca)];
+  return [...tetiklileriIsle(durum, veri, kanca), ...gecikenleriIsle(durum, veri, kanca), ...olaylariIsle(durum, veri, kanca)];
 }
 
 /** Kart kararını uygular ve vakayiname için günlüğe işler. `p` verilmezse karar oyuncunundur. */

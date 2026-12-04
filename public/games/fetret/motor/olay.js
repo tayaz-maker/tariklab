@@ -111,6 +111,27 @@ function tekrarUygun(durum, p, kart) {
 }
 
 /**
+ * Tetikli olaylar (`olay` + `zorunlu`): koşulu (çoğunlukla bir tarih aralığı) tuttuğu ilk gün, zar atılmadan gelir.
+ * Oyuncunun önünde karar beklese de sıraya girer: tarihî bir dönüm noktası kaçmaz. Her şehzadeye bir kez gelir
+ * (kart `tekrar` taşıyorsa tekrar kuralıyla).
+ */
+export function tetiklileriIsle(durum, veri, { uygunMu, sun }) {
+  const cikanlar = [];
+  for (const p of veri.sehzadeSirasi) {
+    if (!durum.sehzadeler[p].hayatta) continue;
+    for (const id of veri.olaySirasi) {
+      if (durum.sonuc || !durum.sehzadeler[p].hayatta) break;
+      const kart = veri.kart[id];
+      if (!kart.zorunlu || !tekrarUygun(durum, p, kart) || !uygunMu(p, kart)) continue;
+      olayKaydet(durum, p, kart.id);
+      sun(p, kart);
+      cikanlar.push({ kim: p, kart: kart.id });
+    }
+  }
+  return cikanlar;
+}
+
+/**
  * Bugün her şehzade için rastgele olay zarı atar. `uygunMu(p, kart)` koşulu, `sun(p, kart)` olayı sunmayı
  * üstlenir (oyuncuya karar penceresi, rakibe anında seçim): bu modül kart kurallarını bilmez.
  * Şehzade başına günde tek zar atılır; olay çıkarsa hangisi olduğu 1/mtth ağırlığıyla seçilir.

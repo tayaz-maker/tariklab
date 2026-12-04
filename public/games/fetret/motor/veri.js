@@ -1,4 +1,5 @@
 import { tarihtenTura, TUR_SAYISI } from "./takvim.js";
+import { SON_GUN, metindenGune } from "./cekirdek/gun.js";
 
 export const MESRUIYET = ["hanedan", "ulema", "gazi", "halk"];
 export const MESRUIYET_ADI = { hanedan: "Hanedan", ulema: "Ulema", gazi: "Gaziler", halk: "Halk" };
@@ -18,7 +19,7 @@ export const KOSUL_ANAHTARLARI = [
   "hayatta", "olu", "rakipEnCok", "rakipEnAz", "aktorHayatta", "aktorOlu", "aktorBende", "aktorSayisi", "aktorKimde",
   "saray", "bayrak", "enAz", "enCok", "mesruiyetEnAz", "mesruiyetEnCok", "siyaset", "siyasetYok", "makam", "makamDolu",
   "ittifakSayisi", "ittifakVar", "ittifakYok", "gemi", "kusatmada", "kusatiliyor", "tutsakVar", "kan", "zafer",
-  "bezginlik", "ahit", "mevsim", "ilSahibi", "rakip",
+  "bezginlik", "ahit", "mevsim", "ilSahibi", "rakip", "tarih",
 ];
 
 /** `rakip` koşulunun bir kardeş için sorabildiği alanlar. */
@@ -292,6 +293,20 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     for (const anahtar of Object.keys(k)) if (!KOSUL_ANAHTARLARI.includes(anahtar)) s.push(`${ad}: bilinmeyen koşul anahtarı '${anahtar}'`);
     if (k.tur && !(Array.isArray(k.tur) && k.tur.length === 2 && k.tur[0] >= 1 && k.tur[1] <= TUR_SAYISI && k.tur[0] <= k.tur[1]))
       s.push(`${ad}: tur [1..44 arası alt, üst] olmalı`);
+    // Tarih aralığı: ["1403-01-01", "1403-02-28"] ya da ay/yıl kısaltmasıyla ["1403-03", "1403-03"]; oyun günleri içinde olmalı.
+    if (k.tarih !== undefined) {
+      let bas = null;
+      let son = null;
+      try {
+        if (Array.isArray(k.tarih) && k.tarih.length === 2) {
+          bas = metindenGune(k.tarih[0]);
+          son = metindenGune(k.tarih[1], { son: true });
+        }
+      } catch {
+        bas = null;
+      }
+      if (bas === null || son === null || bas > son || bas < 0 || son > SON_GUN) s.push(`${ad}: tarih [başlangıç, bitiş] olmalı (YYYY-AA-GG, oyun takvimi içinde)`);
+    }
     listeDenetle(ad, "sehzade", k.sehzade, sehzadeIds);
     if (k.mod && !["tarihi", "alternatif"].includes(k.mod)) s.push(`${ad}: mod hatalı`);
     if (k.durum && !DURUMLAR.includes(k.durum)) s.push(`${ad}: durum hatalı`);
@@ -466,7 +481,12 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
       if (!(Number.isFinite(k.mtth) && k.mtth >= EN_AZ_MTTH)) s.push(`${ad}: mtth en az ${EN_AZ_MTTH} gün olmalı`);
     }
     if (k.tekrarGun !== undefined && !(Number.isInteger(k.tekrarGun) && k.tekrarGun >= 90)) s.push(`${ad}: tekrarGun en az 90 olmalı`);
-    if (k.olay && (k.zorunlu || k.agirlik !== undefined)) s.push(`${ad}: olay kartında zorunlu ve agirlik kullanılmaz`);
+    if (k.olay && k.agirlik !== undefined) s.push(`${ad}: olay kartında agirlik kullanılmaz (sıklığı mtth belirler)`);
+    // Tetikli olay (`olay` + `zorunlu`): koşulu tuttuğu ilk gün kendiliğinden gelir; zar atılmaz, bu yüzden mtth taşımaz ve koşulsuz olamaz.
+    if (k.olay && k.zorunlu) {
+      if (k.mtth !== undefined) s.push(`${ad}: tetikli olay (zorunlu) mtth taşımaz`);
+      if (!k.kosul || !Object.keys(k.kosul).length) s.push(`${ad}: tetikli olay koşulsuz olamaz (tarih aralığı ya da başka koşul gerekli)`);
+    }
     kosulDenetle(ad, k.kosul);
     if (!Array.isArray(k.secenekler) || k.secenekler.length < 2 || k.secenekler.length > 4) s.push(`${ad}: 2-4 seçenek gerekli`);
     const secIds = new Set();

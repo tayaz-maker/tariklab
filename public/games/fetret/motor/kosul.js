@@ -1,5 +1,6 @@
 import { sinirla, zarTam } from "./rng.js";
 import { MEVSIMLER } from "./takvim.js";
+import { metindenGune } from "./cekirdek/gun.js";
 import {
   ahitBul, bolgeleri, doluMakamSayisi, gucPayi, icerde, ittifakli, kinEkle, kusatmasi, makamSahibi, mesruiyetEkle, serbestler, taraftarlar, yasayanlar, sarayaYerles,
 } from "./durum.js";
@@ -21,6 +22,8 @@ export function kosulSaglar(durum, veri, p, kosul) {
   const araliktaMi = (deger, a) => (a.enAz === undefined || deger >= a.enAz) && (a.enCok === undefined || deger <= a.enCok);
 
   if (kosul.tur && (tur < kosul.tur[0] || tur > kosul.tur[1])) return false;
+  // Tarih aralığı gün esaslıdır; ay ya da yıl yazılmışsa aralık o ayın/yılın ilk ve son gününe açılır.
+  if (kosul.tarih && (durum.gun < metindenGune(kosul.tarih[0]) || durum.gun > metindenGune(kosul.tarih[1], { son: true }))) return false;
   if (kosul.sehzade && !kosul.sehzade.includes(p)) return false;
   if (kosul.mod && kosul.mod !== durum.mod) return false;
   if (kosul.durum && kosul.durum !== s.durum) return false;
