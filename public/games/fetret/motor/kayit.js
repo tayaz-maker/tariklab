@@ -50,6 +50,15 @@ export function kaydiGuncelle(durum) {
       }
     }
   }
+  // Haraç alanı: eski kayıtta kimse haraç almaz. Alan `evlilik`in ardına konur (baştan oynanan oyunla aynı sıra).
+  if (durum.harac === undefined) {
+    const kopya = { ...durum };
+    for (const k of Object.keys(durum)) delete durum[k];
+    for (const [k, v] of Object.entries(kopya)) {
+      durum[k] = v;
+      if (k === "evlilik") durum.harac = Object.fromEntries(Object.keys(kopya.sehzadeler ?? {}).map((p) => [p, {}]));
+    }
+  }
   // Hizip alanları: eski kayıtta talep yoktur. Alanlar `olayGunleri`nin ardına konur (baştan oynanan oyunla aynı sıra).
   if (durum.talepler === undefined) {
     const kopya = { ...durum };
@@ -115,7 +124,7 @@ export function durumSorunlari(durum, veri) {
   if (!Number.isInteger(durum.tur) || durum.tur < 0 || durum.tur > veri.sabit.turSayisi) s.push("Tur sayısı geçersiz.");
   if (!Number.isInteger(durum.gun) || durum.gun < 0 || durum.gun > SON_GUN) s.push("Oyun günü geçersiz.");
   if (!Number.isInteger(durum.rng) || durum.rng < 0 || durum.rng > 0xffffffff) s.push("Zar sayacı geçersiz.");
-  for (const alan of ["sehzadeler", "bolgeler", "aktorler", "kusatmalar", "ittifak", "evlilik", "turKaydi", "bayraklar", "dunya", "olaySonucu", "kartTurlari", "istatistik", "olayGunleri", "talepGunleri"]) {
+  for (const alan of ["sehzadeler", "bolgeler", "aktorler", "kusatmalar", "ittifak", "evlilik", "harac", "turKaydi", "bayraklar", "dunya", "olaySonucu", "kartTurlari", "istatistik", "olayGunleri", "talepGunleri"]) {
     if (!durum[alan] || typeof durum[alan] !== "object" || Array.isArray(durum[alan])) s.push(`Alan eksik: ${alan}.`);
   }
   for (const alan of ["tertipler", "ahitler", "bekleyen", "gorulenKartlar", "planliKartlar", "gunluk", "sozler", "etkenler", "gecikenler", "talepler"]) {
@@ -174,6 +183,11 @@ export function durumSorunlari(durum, veri) {
   for (const [bolge, k] of Object.entries(durum.kusatmalar)) if (!veri.bolge[bolge] || !veri.sehzade[k?.kim]) s.push(`Kuşatma kaydı geçersiz: ${bolge}.`);
   for (const e of durum.etkenler) {
     if (!veri.etken[e?.id] || !veri.sehzade[e.kim] || !Number.isInteger(e.baslangic) || !(e.bitis === null || Number.isInteger(e.bitis))) s.push("Etken kaydı geçersiz.");
+  }
+  for (const p of veri.sehzadeSirasi) {
+    for (const [g, gun] of Object.entries(durum.harac[p] ?? { yok: null })) {
+      if (!veri.aktor[g] || veri.aktor[g].tur !== "disguc" || !Number.isInteger(gun)) s.push(`${p}: haraç kaydı geçersiz.`);
+    }
   }
   for (const t of durum.talepler) {
     if (!veri.hizip[t?.hizip]?.talep[t.talep] || !veri.sehzade[t.kim] || !Number.isInteger(t.gun) || !Number.isInteger(t.bitis)) s.push("Hizip talebi kaydı geçersiz.");

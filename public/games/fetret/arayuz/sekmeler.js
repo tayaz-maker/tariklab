@@ -423,12 +423,12 @@ export function sekmeSaray(U) {
     const k = d.aktorler[id];
     const taraf = k.taraf ? veri.sehzade[k.taraf] : null;
     const eylemler = liste.filter((e) => (e.tip === "lutuf" && e.aktor === id) || (e.tip === "elci" && e.guc === id));
-    const baglar = [d.ittifak[p]?.[id] ? "ahitli" : null, d.evlilik[p]?.[id] ? "akraba" : null, s.saray === id ? "ev sahibin" : null, k.makam && k.taraf === p ? veri.makam[k.makam].ad.toLocaleLowerCase("tr") : null].filter(Boolean);
+    const baglar = [d.ittifak[p]?.[id] ? "ahitli" : null, d.harac?.[p]?.[id] !== undefined ? "haraç ödüyor" : null, d.evlilik[p]?.[id] ? "akraba" : null, s.saray === id ? "ev sahibin" : null, k.makam && k.taraf === p ? veri.makam[k.makam].ad.toLocaleLowerCase("tr") : null].filter(Boolean);
     return h(
       "div",
       { class: ["aktor", k.taraf === p ? "aktor-benim" : ""], "data-aktor": id },
       h("button", { class: "aktor-satiri", type: "button", onclick: () => U.aktorAc(id) }, h("span", { class: "aktor-ad" }, taraf ? nokta(taraf.renk) : h("span", { class: "nokta nokta-bos" }), a.ad), h("span", { class: "aktor-alt" }, [a.bolge ? veri.bolge[a.bolge].kisa : null, taraf ? `${taraf.ad} safında` : "tarafsız", ...baglar].filter(Boolean).join(" · ")), h("span", { class: "aktor-sayi" }, Math.round(k.sadakat[p])), cubuk(k.sadakat[p], { renk, isaretler: [M.ESIK.birak, M.ESIK.katil] })),
-      eylemler.length ? h("div", { class: "aktor-eylemler" }, eylemler.map((e) => eylemDugmesi(U, e, { metin: e.tip === "lutuf" ? "İhsan" : { hediye: "Hediye", ittifak: "Ahit", evlilik: "Evlilik" }[e.tur], sinif: "eylem-kucuk" }))) : null,
+      eylemler.length ? h("div", { class: "aktor-eylemler" }, eylemler.map((e) => eylemDugmesi(U, e, { metin: e.tip === "lutuf" ? "İhsan" : M.ELCI_KISA[e.tur], sinif: "eylem-kucuk" }))) : null,
     );
   };
   const gruplar = ["vezir", "bey", "ucbeyi", "ulema", "tuccar", "disguc"].map((tur) => {

@@ -126,6 +126,14 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   Alanlar: `talepler`, `talepGunleri` (eski kayıtlara boş eklenir). Veri: `oyun_verisi.json > hizipler`. Hizipler oyun
   soyutlamasıdır; tarih iddiası değildir. Ölçüm (200 oyun): Süleyman %33,5 · Mehmed %35 · Musa %11,5 · İsa %2
   (örneklem hatası yaklaşık 3 puan; İsa'nın oranı PR-1e'de ele alınacak).
+- **Haraç (PR-1d, 2. parça, diplomasi):** hükümdar şehzade, sınırındaki Hristiyan komşudan (Bizans, Sırbistan, Eflak)
+  haraç isteyebilir: güç payı en az %30, o komşuyla ahit ya da evlilik yok, komşu başkasına ödemiyor. Haraç mevsimlik
+  gelire eklenir (komşunun gücü × 0,3 akçe), Gaziler +3, komşunun hatırı −12 ve bağlılık kalemi −8. Güç payı %20'nin
+  altına inerse, sınır ya da taht yitirilirse, komşuya akın edilirse kesilir. Haracı kaldırmak: Gaziler −3, hatır +12.
+  Dayanak: `kr.gelibolu_hukumleri` (Süleyman haracı kaldırdı) ve `kr.musa_culus` (Musa haraç istedi); tutar ve şartlar
+  oyun soyutlamasıdır, Sırbistan ve Eflak için ayrı kayıt yoktur. Alan: `harac` (eski kayıtlara boş eklenir).
+  Ölçüm (200 oyun): Süleyman %31 · Mehmed %32,5 · Musa %8 · İsa %4,5. **Rehine**, aile üyeleri oyuna girince (aile
+  parçası) eklenecek.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
