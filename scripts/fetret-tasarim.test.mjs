@@ -1,0 +1,422 @@
+// FETRET tasarım sistemi (Aşama 2a) testleri: jetonlar ve kontrast, yazı tipleri ve glifler, simge kümesi,
+// sancak simgeleri, süsler, dokular, lisans kaydı. Oyun kuralına dokunmaz; yalnız dosyaları okur.
+// Dayanak: docs/fetret/BRIEF.md §8, §11.3, §12.4; docs/fetret/05-ui-kilavuzu.md §2-4; docs/fetret/LICENSES.md.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { adKaydi, cmapKodlari, ozellikEtiketleri, woff2Tablolari } from "./fetret-yazi-oku.mjs";
+import { kumeKur } from "./fetret-ikon-derle.mjs";
+
+const KOK = fileURLToPath(new URL("..", import.meta.url));
+const OYUN = join(KOK, "public/games/fetret");
+const VARLIK = join(OYUN, "varlik");
+const oku = (yol) => readFileSync(yol, "utf8");
+
+// ---------------------------------------------------------------------------------------------------------------
+// Jetonlar
+// ---------------------------------------------------------------------------------------------------------------
+const CSS = oku(join(OYUN, "tasarim/jetonlar.css"));
+
+/** İlk :root bloğundaki özel özellikleri okur (medya sorgusu içindekiler hariç). */
+function jetonlar(css) {
+  const bas = css.search(/^:root\s*\{/m);
+  assert.ok(bas >= 0, ":root bloğu yok");
+  let derinlik = 0;
+  let son = bas;
+  for (let i = css.indexOf("{", bas); i < css.length; i++) {
+    if (css[i] === "{") derinlik++;
+    else if (css[i] === "}" && --derinlik === 0) {
+      son = i;
+      break;
+    }
+  }
+  const govde = css.slice(bas, son).replace(/\/\*[\s\S]*?\*\//g, "");
+  const j = {};
+  for (const [, ad, deger] of govde.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) j[ad] = deger.trim();
+  return j;
+}
+const J = jetonlar(CSS);
+
+function coz(ad, gorulen = new Set()) {
+  assert.ok(ad in J, `${ad} tanımlı değil`);
+  assert.ok(!gorulen.has(ad), `${ad} döngüsel`);
+  gorulen.add(ad);
+  const d = J[ad];
+  const v = d.match(/^var\((--[\w-]+)\)$/);
+  return v ? coz(v[1], gorulen) : d;
+}
+
+function renk(ad) {
+  const d = coz(ad);
+  assert.match(d, /^#[0-9a-f]{6}$/, `${ad} = ${d} altı haneli küçük harf hex değil`);
+  return d;
+}
+
+const kanal = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+function parlaklik(hex) {
+  const [r, g, b] = kanal(hex).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+export function oran(a, b) {
+  const [x, y] = [parlaklik(a), parlaklik(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+/** a rengini b üstüne `pay` oranında karıştırır (haritadaki dolgu karışımı). */
+function karistir(a, b, pay) {
+  const [x, y] = [kanal(a), kanal(b)];
+  return "#" + x.map((v, i) => Math.round(v * pay + y[i] * (1 - pay)).toString(16).padStart(2, "0")).join("");
+}
+
+const PARSOMEN_ZEMINLER = ["--zemin-panel", "--zemin-kart", "--zemin-girdi"];
+
+// [yazı, zeminler, en düşük oran, neden]
+const METIN_CIFTLERI = [
+  ["--metin", PARSOMEN_ZEMINLER],
+  ["--metin", ["--zemin-vurgu"]],
+  ["--metin-ikincil", PARSOMEN_ZEMINLER],
+  ["--metin-baslik", PARSOMEN_ZEMINLER],
+  ["--metin-baglanti", PARSOMEN_ZEMINLER],
+  ["--metin-alternatif", PARSOMEN_ZEMINLER],
+  ["--metin-koyu-zemin", ["--zemin-koyu", "--zemin-koyu-2"]],
+  ["--metin-koyu-zemin-ikincil", ["--zemin-koyu"]],
+  ["--metin-baslik-koyu-zemin", ["--zemin-koyu"]],
+  ...["sangar", "zumrut", "cini", "safran", "yaldiz", "turkuaz", "mor"].map((r) => [`--renk-${r}-metin`, PARSOMEN_ZEMINLER]),
+  ...["suleyman", "mehmed", "musa", "isa"].map((s) => [`--sehzade-${s}-metin`, PARSOMEN_ZEMINLER]),
+  ["--etki-arti", PARSOMEN_ZEMINLER],
+  ["--etki-eksi", PARSOMEN_ZEMINLER],
+  ["--etki-olasilik", PARSOMEN_ZEMINLER],
+  ["--etki-arti-koyu-zemin", ["--ipucu-zemin", "--zemin-koyu"]],
+  ["--etki-eksi-koyu-zemin", ["--ipucu-zemin", "--zemin-koyu"]],
+  ["--etki-olasilik-koyu-zemin", ["--ipucu-zemin", "--zemin-koyu"]],
+  ["--ipucu-metin", ["--ipucu-zemin"]],
+  ["--dugme-birincil-metin", ["--dugme-birincil-zemin"]],
+  ["--dugme-tehlike-metin", ["--dugme-tehlike-zemin"]],
+  ["--dugme-koyu-metin", ["--dugme-koyu-zemin"]],
+  ["--uyari-metin", ["--uyari-zemin"]],
+  ["--deniz-yazi", ["--deniz-derin", "--deniz-orta"]],
+  ["--harita-yazi", ["--harita-kara"]],
+  ["--harita-yazi-ikincil", ["--harita-kara"]],
+];
+
+// Metin dışı: arayüz sınırı ve odak halkası (WCAG 1.4.11), ≥ 3:1.
+const SINIR_CIFTLERI = [
+  ["--cizgi", PARSOMEN_ZEMINLER],
+  ["--odak-renk", PARSOMEN_ZEMINLER],
+  ["--odak-renk-koyu-zemin", ["--zemin-koyu", "--zemin-koyu-2"]],
+  ["--dugme-birincil-kenar", PARSOMEN_ZEMINLER],
+  ["--dugme-ikincil-kenar", PARSOMEN_ZEMINLER],
+];
+
+test("jetonlar: palet BRIEF §8.2 ile birebir, her renk geçerli hex", () => {
+  const BRIEF = {
+    "--renk-parsomen-acik": "#ebddba",
+    "--renk-parsomen-orta": "#d8c497",
+    "--renk-parsomen-koyu": "#bfa877",
+    "--renk-murekkep": "#2a1b10",
+    "--renk-sepya": "#5a4129",
+    "--renk-lacivert-derin": "#16324a",
+    "--renk-lacivert-orta": "#24506b",
+    "--renk-turkuaz-sig": "#3f7a89",
+    "--renk-dalga": "#8db3b8",
+    "--renk-yaldiz": "#b8923a",
+    "--renk-yaldiz-acik": "#d9b65e",
+    "--renk-sangar": "#9c3326",
+    "--renk-zumrut": "#2f6b52",
+    "--renk-cini": "#2b5f94",
+    "--renk-safran": "#c98a2b",
+  };
+  for (const [ad, hex] of Object.entries(BRIEF)) assert.equal(renk(ad), hex, ad);
+  assert.equal(renk("--sehzade-suleyman"), BRIEF["--renk-sangar"]);
+  assert.equal(renk("--sehzade-mehmed"), BRIEF["--renk-cini"]);
+  assert.equal(renk("--sehzade-musa"), BRIEF["--renk-zumrut"]);
+  assert.equal(renk("--sehzade-isa"), BRIEF["--renk-safran"]);
+  for (const ad of Object.keys(J)) if (/^--(renk|dis|rampa|arazi)-/.test(ad)) renk(ad);
+});
+
+test("kontrast: her yazı/zemin çifti WCAG AA (≥ 4,5:1)", () => {
+  const dusuk = [];
+  for (const [yazi, zeminler] of METIN_CIFTLERI)
+    for (const zemin of zeminler) {
+      const o = oran(renk(yazi), renk(zemin));
+      if (o < 4.5) dusuk.push(`${yazi} / ${zemin} = ${o.toFixed(2)}`);
+    }
+  assert.deepEqual(dusuk, []);
+});
+
+test("kontrast: arayüz sınırları ve odak halkası ≥ 3:1", () => {
+  const dusuk = [];
+  for (const [cizgi, zeminler] of SINIR_CIFTLERI)
+    for (const zemin of zeminler) {
+      const o = oran(renk(cizgi), renk(zemin));
+      if (o < 3) dusuk.push(`${cizgi} / ${zemin} = ${o.toFixed(2)}`);
+    }
+  assert.deepEqual(dusuk, []);
+});
+
+test("kontrast: yaldız, safran ve turkuaz parşömen üstünde yazı rengi olamaz (05-ui-kilavuzu §2.1)", () => {
+  const yasak = new Set(["#b8923a", "#d9b65e", "#c98a2b", "#3f7a89"]);
+  for (const ad of Object.keys(J)) {
+    if (!/^--(metin|etki|harita-yazi)(-|$)/.test(ad) || /koyu-zemin/.test(ad) || ad === "--harita-yazi-hale") continue;
+    if (/^--harita-yazi-(en-kucuk|il|ulke|deniz)$/.test(ad)) continue;
+    assert.ok(!yasak.has(renk(ad)), `${ad} yaldız/safran/turkuaz`);
+  }
+});
+
+test("kontrast: haritada mürekkep il adı, şehzade ve dış güç dolgusu parşömenle karışınca da okunur", () => {
+  // Harita dolguyu parşömenle karıştırarak boyar (bugün %42-45); adlar mürekkep ve kâğıt halesiyle yazılır.
+  // Hale olmadan da ≥ 4,5 isteyen sınır: karışım payı %40.
+  const zemin = renk("--harita-kara");
+  const yazi = renk("--harita-yazi");
+  const dusuk = [];
+  for (const ad of Object.keys(J).filter((a) => /^--(sehzade-(suleyman|mehmed|musa|isa)|dis-[\w-]+)$/.test(a))) {
+    const o = oran(yazi, karistir(renk(ad), zemin, 0.4));
+    if (o < 4.5) dusuk.push(`${ad} %40 = ${o.toFixed(2)}`);
+  }
+  assert.deepEqual(dusuk, []);
+});
+
+test("jetonlar: ölçek, boşluk, dokunma, hareket ve katman jetonları tanımlı; gövde ≥ 15 px, etiket ≥ 12 px", () => {
+  const GEREKLI = [
+    "--yazi-baslik", "--yazi-govde", "--boy-etiket", "--boy-kucuk", "--boy-govde", "--boy-ara-baslik", "--boy-baslik",
+    "--boy-dev", "--satir-govde", "--bosluk-1", "--bosluk-7", "--yaricap-2", "--golge-pencere", "--dokunma",
+    "--ikon", "--portre-hud", "--sure-kisa", "--egri", "--katman-pencere", "--guvenli-ust", "--odak-halka",
+    "--desen-suleyman", "--desen-mehmed", "--desen-musa", "--desen-isa", "--doku-parsomen-acik", "--doku-deniz",
+    "--deniz-su-cizgisi-1", "--harita-yazi-en-kucuk", "--rampa-sadakat-50",
+  ];
+  for (const ad of GEREKLI) assert.ok(ad in J, `${ad} eksik`);
+  const enKucuk = (ad) => {
+    const m = J[ad].match(/^clamp\(([\d.]+)rem,/);
+    assert.ok(m, `${ad} clamp(rem, …) değil`);
+    return Number(m[1]) * 16;
+  };
+  assert.ok(enKucuk("--boy-govde") >= 15, "gövde < 15 px");
+  assert.ok(enKucuk("--boy-etiket") >= 12, "etiket < 12 px");
+  assert.equal(J["--dokunma"], "44px");
+  assert.ok(Number.parseFloat(J["--harita-yazi-en-kucuk"]) >= 11, "harita yazısı < 11 px");
+  assert.match(J["--yazi-govde"], /^"Spectral",/);
+  assert.match(J["--yazi-baslik"], /^"Cormorant Garamond",/);
+  // Azaltılmış hareket ve yüksek kontrast tercihleri karşılanır.
+  assert.match(CSS, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*:root\s*\{[^}]*--sure-kisa:\s*0ms/);
+  assert.match(CSS, /@media \(prefers-contrast: more\)\s*\{\s*:root\s*\{[^}]*--metin-ikincil:\s*var\(--renk-murekkep\)/);
+  // Saf siyah gölge yok.
+  for (const ad of ["--golge-1", "--golge-2", "--golge-pencere"]) assert.doesNotMatch(J[ad], /rgb\(0 0 0|#000|black/);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Yazı tipleri
+// ---------------------------------------------------------------------------------------------------------------
+const YAZI = join(VARLIK, "yazi");
+const TR = "ğĞıİşŞçÇöÖüÜâÂîÎûÛ";
+const PL = "ąĄćĆęĘłŁńŃóÓśŚźŹżŻ";
+const NOKTALAMA = "–—‘’“”„…·×−←→%«»";
+
+test("yazı tipleri: @font-face yalnız depodaki woff2'leri gösterir, font-display: swap, dış adres yok", () => {
+  const yuzler = [...CSS.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]);
+  assert.equal(yuzler.length, 5);
+  for (const y of yuzler) {
+    assert.match(y, /font-display:\s*swap/);
+    const url = y.match(/url\("([^"]+)"\)\s*format\("woff2"\)/);
+    assert.ok(url, "src woff2 değil");
+    assert.match(url[1], /^\.\.\/varlik\/yazi\/[\w-]+\.woff2$/);
+    assert.ok(existsSync(join(OYUN, "tasarim", url[1])), `${url[1]} yok`);
+  }
+  for (const dosya of ["jetonlar.css", "desen.js", "ikon.js"])
+    assert.doesNotMatch(oku(join(OYUN, "tasarim", dosya)).replace(/http:\/\/www\.w3\.org\/2000\/svg/g, ""), /https?:\/\//);
+});
+
+test("yazı tipleri: Türkçe ve Lehçe harfler, noktalama; tabular rakam, küçük büyük harf ve Türkçe yerel ayar", () => {
+  const dosyalar = readdirSync(YAZI).filter((f) => f.endsWith(".woff2"));
+  assert.deepEqual(dosyalar.sort(), [
+    "cormorant-garamond-600.woff2",
+    "cormorant-garamond-700.woff2",
+    "spectral-400-italik.woff2",
+    "spectral-400.woff2",
+    "spectral-600.woff2",
+  ]);
+  let toplam = 0;
+  for (const f of dosyalar) {
+    const ham = readFileSync(join(YAZI, f));
+    toplam += ham.length;
+    assert.ok(ham.length <= 60 * 1024, `${f} ${ham.length} bayt > 60 KB`);
+    const t = woff2Tablolari(ham);
+    const kodlar = cmapKodlari(t.cmap);
+    const eksik = [...(TR + PL + NOKTALAMA + "0123456789")].filter((c) => !kodlar.has(c.codePointAt(0)));
+    assert.deepEqual(eksik, [], `${f} glif eksik`);
+    const gsub = ozellikEtiketleri(t.GSUB);
+    for (const o of ["tnum", "lnum", "locl", "smcp"]) assert.ok(gsub.includes(o), `${f} GSUB ${o} yok`);
+    assert.ok(ozellikEtiketleri(t.GPOS).includes("kern"), `${f} kern yok`);
+    // OFL: lisans adı yazı tipinin içinde de yazılı, aile adı değiştirilmemiş.
+    assert.match(adKaydi(t.name, 13) ?? "", /SIL Open Font License/);
+    const aile = adKaydi(t.name, 16) ?? adKaydi(t.name, 1);
+    assert.ok(/^(Spectral|Cormorant Garamond)/.test(aile), `${f} aile adı ${aile}`);
+  }
+  assert.ok(toplam <= 200 * 1024, `yazı tipleri toplamı ${toplam} bayt > 200 KB`);
+});
+
+test("yazı tipleri: OFL metni yanında, ayrılmış ad (Reserved Font Name) yok", () => {
+  for (const f of ["OFL-Spectral.txt", "OFL-CormorantGaramond.txt"]) {
+    const metin = oku(join(YAZI, f));
+    assert.match(metin, /SIL OPEN FONT LICENSE Version 1\.1/);
+    // Alt küme alınmış (değiştirilmiş) sürüm ayrılmış adı taşıyamaz; ayrılmış ad olmadığını doğrula.
+    assert.doesNotMatch(metin.split("-----")[0], /Reserved Font Name/i, `${f}: ayrılmış ad var`);
+  }
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// SVG güvenliği ve biçimi (simge, sancak, süs)
+// ---------------------------------------------------------------------------------------------------------------
+const IZINLI_OGE = new Set(["svg", "g", "path", "circle", "ellipse", "line", "polyline", "polygon", "rect"]);
+const IZINLI_OZ = new Set([
+  "xmlns", "viewBox", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit",
+  "fill-rule", "clip-rule", "d", "cx", "cy", "r", "rx", "ry", "x", "y", "x1", "y1", "x2", "y2", "width", "height",
+  "points",
+]);
+
+function svgDenetle(metin, ad) {
+  assert.doesNotMatch(metin, /<\?xml|<!DOCTYPE|<!ENTITY/i, `${ad}: başlık/varlık bildirimi`);
+  const yalin = metin.replace(/<!--[\s\S]*?-->/g, "");
+  for (const [, oge, oz] of yalin.matchAll(/<\s*([\w:-]+)([^>]*)>/g)) {
+    assert.ok(IZINLI_OGE.has(oge), `${ad}: izinsiz öge <${oge}>`);
+    for (const [, a] of oz.matchAll(/([\w:-]+)\s*=/g)) assert.ok(IZINLI_OZ.has(a), `${ad}: izinsiz öznitelik ${a} <${oge}>`);
+  }
+  assert.doesNotMatch(yalin.replace('xmlns="http://www.w3.org/2000/svg"', ""), /https?:|href|javascript:|url\(/i, `${ad}: dış bağlantı`);
+  const renkler = new Set([...yalin.matchAll(/(?:fill|stroke)="([^"]+)"/g)].map((m) => m[1]));
+  for (const r of renkler) assert.ok(["currentColor", "none"].includes(r), `${ad}: tek renk değil (${r})`);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Arayüz simgeleri
+// ---------------------------------------------------------------------------------------------------------------
+const IKON = join(VARLIK, "ikon");
+export const GEREKLI_IKONLAR = {
+  kaynak: "hazine asker erzak moral mesruiyet prestij divan-gucu hanedan ulema gazi halk artis azalis olasilik sure guven-a guven-b guven-c guven-k divan iller saray aile ordu diplomasi entrika hedefler defter gunluk etkenler",
+  arayuz: "menu kapat geri ileri yukari asagi arti eksi tamami ortala oynat duraklat hizli adim ayarlar kaydet yukle dil bilgi yardim uyari kilit kilit-acik onay ara katman lejant ahit hediye evlilik casus rehine",
+  harita: "sehir-1 sehir-2 sehir-3 payitaht kale-1 kale-2 kale-3 kale-4 liman tersane ordu-isareti kusatma yagma salgin kitlik isyan olay gecit bogaz dag orman antlasma esir yarali hasta olu surgun",
+};
+
+test("simgeler: her gerekli simge var; üç dilde adı ve Türkçe açıklaması dolu", () => {
+  const { simgeler } = JSON.parse(oku(join(IKON, "ikonlar.json")));
+  const idler = simgeler.map((s) => s.id);
+  assert.equal(new Set(idler).size, idler.length, "yinelenen simge");
+  for (const [grup, liste] of Object.entries(GEREKLI_IKONLAR))
+    for (const id of liste.split(" ")) {
+      const s = simgeler.find((x) => x.id === id);
+      assert.ok(s, `${id} yok`);
+      assert.equal(s.grup, grup, `${id} grubu`);
+    }
+  for (const s of simgeler) {
+    assert.match(s.id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+    for (const dil of ["tr", "en", "pl"]) {
+      assert.equal(typeof s[dil], "string", `${s.id}.${dil}`);
+      assert.ok(s[dil].trim().length > 0 && s[dil].length <= 24, `${s.id}.${dil} boş ya da 24 karakterden uzun`);
+    }
+    assert.ok(s.aciklama && s.aciklama.length <= 200, `${s.id} açıklama`);
+  }
+});
+
+test("simgeler: 24 px ızgara, tek çizgi kalınlığı (1,5), yuvarlak uç, güvenli SVG; küme güncel", () => {
+  const tek = join(IKON, "tek");
+  for (const f of readdirSync(tek)) {
+    const metin = oku(join(tek, f));
+    svgDenetle(metin, f);
+    assert.match(metin, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 24 24"/, `${f} kök`);
+    assert.match(metin, /^<svg[^>]*stroke-linecap="round"[^>]*stroke-linejoin="round"/, `${f} uç`);
+    const kalinliklar = new Set([...metin.matchAll(/stroke-width="([^"]+)"/g)].map((m) => m[1]));
+    assert.deepEqual([...kalinliklar], ["1.5"], `${f} çizgi kalınlığı`);
+    assert.ok(Buffer.byteLength(metin) <= 2048, `${f} 2 KB'den büyük`);
+  }
+  assert.equal(oku(join(IKON, "ikonlar.svg")), kumeKur(IKON), "ikonlar.svg güncel değil: node scripts/fetret-ikon-derle.mjs");
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Sancak simgeleri ve süsler
+// ---------------------------------------------------------------------------------------------------------------
+export const SANCAKLAR =
+  "suleyman mehmed musa isa bizans venedik ceneviz sirp eflak macar timur karaman germiyan candar aydin saruhan mentese dulkadir memluk trabzon rodos".split(" ");
+
+test("sancaklar: 21 dosya, 64x64, tek renk düz dolgu, ≤ 3 KB, güvenli SVG; adları üç dilde", () => {
+  const klasor = join(VARLIK, "simge");
+  const svgler = readdirSync(klasor).filter((f) => f.endsWith(".svg"));
+  assert.deepEqual(svgler.sort(), SANCAKLAR.map((s) => `sancak.${s}.svg`).sort());
+  for (const f of svgler) {
+    const metin = oku(join(klasor, f));
+    svgDenetle(metin, f);
+    assert.match(metin, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 64 64"[^>]*fill="currentColor"/, `${f} kök`);
+    assert.ok(Buffer.byteLength(metin) <= 3072, `${f} ${Buffer.byteLength(metin)} bayt > 3 KB`);
+  }
+  const { sancaklar } = JSON.parse(oku(join(klasor, "simgeler.json")));
+  assert.deepEqual(sancaklar.map((s) => s.id).sort(), SANCAKLAR.map((s) => `sancak.${s}`).sort());
+  for (const s of sancaklar) for (const dil of ["tr", "en", "pl"]) assert.ok(s[dil]?.trim(), `${s.id}.${dil}`);
+});
+
+test("süsler: dört dosya, bayt sınırları, tek renk, güvenli SVG", () => {
+  const SINIR = { "kose-susu.svg": 4096, "ayrac.svg": 2048, "pusula.svg": 6144, "kartus.svg": 6144 };
+  const VIEWBOX = { "kose-susu.svg": "0 0 64 64", "ayrac.svg": "0 0 240 16", "pusula.svg": "0 0 128 128", "kartus.svg": "0 0 320 120" };
+  const klasor = join(VARLIK, "sus");
+  assert.deepEqual(readdirSync(klasor).filter((f) => f.endsWith(".svg")).sort(), Object.keys(SINIR).sort());
+  for (const [f, sinir] of Object.entries(SINIR)) {
+    const metin = oku(join(klasor, f));
+    svgDenetle(metin, f);
+    assert.ok(metin.includes(`viewBox="${VIEWBOX[f]}"`), `${f} viewBox`);
+    assert.ok(Buffer.byteLength(metin) <= sinir, `${f} ${Buffer.byteLength(metin)} > ${sinir}`);
+  }
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Dokular
+// ---------------------------------------------------------------------------------------------------------------
+/** WebP boyutlarını başlıktan okur (VP8, VP8L, VP8X). */
+export function webpBoyut(b) {
+  assert.equal(b.toString("latin1", 0, 4), "RIFF");
+  assert.equal(b.toString("latin1", 8, 12), "WEBP");
+  const parca = b.toString("latin1", 12, 16);
+  if (parca === "VP8 ") return { en: b.readUInt16LE(26) & 0x3fff, boy: b.readUInt16LE(28) & 0x3fff };
+  if (parca === "VP8L") {
+    const v = b.readUInt32LE(21);
+    return { en: (v & 0x3fff) + 1, boy: ((v >> 14) & 0x3fff) + 1 };
+  }
+  if (parca === "VP8X") return { en: b.readUIntLE(24, 3) + 1, boy: b.readUIntLE(27, 3) + 1 };
+  throw new Error(`bilinmeyen WebP parçası ${parca}`);
+}
+
+test("dokular: dört kusursuz döşenen doku, 512x512 WebP, her biri ≤ 40 KB", () => {
+  const klasor = join(VARLIK, "doku");
+  const beklenen = ["deniz.webp", "parsomen-acik.webp", "parsomen-koyu.webp", "parsomen-orta.webp"];
+  assert.deepEqual(readdirSync(klasor).filter((f) => f.endsWith(".webp")).sort(), beklenen);
+  for (const f of beklenen) {
+    const b = readFileSync(join(klasor, f));
+    assert.ok(b.length <= 40960, `${f} ${b.length} bayt > 40 KB`);
+    assert.deepEqual(webpBoyut(b), { en: 512, boy: 512 }, f);
+  }
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Lisans kaydı
+// ---------------------------------------------------------------------------------------------------------------
+function* dosyalar(klasor) {
+  for (const ad of readdirSync(klasor)) {
+    const yol = join(klasor, ad);
+    if (statSync(yol).isDirectory()) yield* dosyalar(yol);
+    else yield yol;
+  }
+}
+
+test("lisans: varlik/ altındaki her dosya (Grok'un ham/ klasörü hariç) LICENSES.md'de adıyla ya da kalıbıyla kayıtlı", () => {
+  const lisans = oku(join(KOK, "docs/fetret/LICENSES.md"));
+  const kaliplar = [...lisans.matchAll(/`(varlik\/[^`]+|tasarim\/[^`]+)`/g)].map((m) => m[1]);
+  const eslesir = (yol) =>
+    kaliplar.some((k) => k === yol || new RegExp(`^${k.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*")}$`).test(yol));
+  const eksik = [];
+  for (const yol of dosyalar(VARLIK)) {
+    const goreli = relative(OYUN, yol).split("\\").join("/");
+    if (goreli.startsWith("varlik/ham/")) continue;
+    if (!eslesir(goreli)) eksik.push(goreli);
+  }
+  for (const f of readdirSync(join(OYUN, "tasarim"))) if (!eslesir(`tasarim/${f}`)) eksik.push(`tasarim/${f}`);
+  assert.deepEqual(eksik, []);
+  // Yazı tiplerinin kaynağı ve sürümü yazılı; portalın varlık kaydında da yer alıyor.
+  for (const aile of ["Spectral", "Cormorant Garamond"]) assert.match(lisans, new RegExp(`${aile}[^\\n]*SIL Open Font License 1\\.1`));
+  assert.match(oku(join(KOK, "docs/ip/ASSET_REGISTER.csv")), /public\/games\/fetret\/varlik\/yazi\//);
+});
