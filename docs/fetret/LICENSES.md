@@ -12,6 +12,7 @@ Yollar `public/games/fetret/` klasörüne göredir.
 |---|---|---|---|
 | Oyun kodu (`public/games/fetret/motor`, `arayuz`, `stil.css`) | TarikLab, özgün | Depo lisansı (`LICENSE`) | Üçüncü taraf kitaplık yok; derleme adımı yok |
 | Harita geometrisi (`veri/harita.json`) | Özgün; `scripts/fetret-harita-uret.mjs` içinde elle girilmiş noktalardan üretiliyor | Depo lisansı | Dış veri seti kullanılmıyor |
+| Harita sürüm 2 geometrisi (`veri/harita-v2.json`, `?v2=1` bayrağıyla) | Kıyı, ada, göl, nehir ve sıradağ alanları: [Natural Earth](https://www.naturalearthdata.com/) 1:10m fiziksel vektörleri (`nvkelso/natural-earth-vector@ca96624a`); il ve ülke bölüşümü `veri/harita.json`'dan. Üretici: `scripts/fetret-harita-v2-uret.py` | Natural Earth: kamu malı; türetilen dosya depo lisansı | İzdüşürüldü, sadeleştirildi, boğazlar okunurluk için genişletildi; iç sınırlar elle çizim görünümü için hafifçe kıvrıldı. Varlık kaydı A032 (`docs/ip/ASSET_REGISTER.csv`, §5) |
 | Eski arayüz simgeleri (`arayuz/parcalar.js` içinde) | Özgün satır içi SVG | Depo lisansı | Aşama 3a'da yeni simge kümesine geçilir |
 | Olay kartı metinleri, oyun verisi | Özgün | Depo lisansı | |
 
@@ -93,7 +94,6 @@ eklenme anında lisans dosyası depoya kopyalanarak yeniden doğrulanacaktır.
 
 | Varlık | Kullanım | Lisans | Durum |
 |---|---|---|---|
-| Natural Earth 1:10m kıyı çizgisi | Harita kıyı referansı | Kamu malı | Aşama 2b; sınırlar ve iller elle çizilir |
 | Portreler (Yol A) | Kodla çizilmiş özgün SVG | Depo lisansı | Aşama 3c |
 | Portreler, olay resimleri, kapak (Yol B) | Kullanıcının kendi aracıyla (Grok) ürettiği görseller | Kullanıcıya ait; aracın kullanım koşulları kullanıcı tarafından doğrulanır | Ham dosyalar ayrı dalda; denetlenip WebP'ye çevrilenler ayrı PR ile gelir |
 
@@ -117,8 +117,9 @@ Dönem minyatürleri ve sonraki yüzyıllara ait padişah tasvirleri oyunda **ku
 ## 5. Merkezî varlık kaydı
 
 FETRET'in satırları `docs/ip/ASSET_REGISTER.csv` içindedir: A004 (notu FETRET'in kendi
-sunucusundaki yazı tiplerini istisna olarak yazar), A027 (yazı tipleri), A028 (arayüz simgeleri),
-A029 (sancak simgeleri ve süsler), A030 (dokular).
+sunucusundaki yazı tiplerini istisna olarak yazar), A006 (notu harita sürüm 2'nin Natural Earth
+verisinden türediğini istisna olarak yazar), A027 (yazı tipleri), A028 (arayüz simgeleri),
+A029 (sancak simgeleri ve süsler), A030 (dokular), A032 (harita sürüm 2 geometrisi).
 
 Kayıt dosyası IHTILAL arşiv bildiriminde (`docs/ihtilal/ARCHIVE_MANIFEST_2026-10-20.json`) arşiv
 üyesi olarak SHA-256 özetiyle durur ve `scripts/ihtilal-archive.test.mjs` bunu denetler. Bildirim ve
