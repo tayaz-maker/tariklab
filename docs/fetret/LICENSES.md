@@ -80,6 +80,11 @@ değildir. Sancak simgeleri oyuna özgü işaretlerdir; tarihî arma iddiası ta
 | `varlik/doku/parsomen-koyu.webp` | Koyu parşömen dokusu, 512x512 | Özgün, bu proje için üretildi: `scripts/fetret-doku-uret.mjs` ile koddan |
 | `varlik/doku/deniz.webp` | Deniz dokusu, 512x512 | Özgün, bu proje için üretildi: `scripts/fetret-doku-uret.mjs` ile koddan |
 
+Grok'un aynı adlı ham sancak, süs ve doku sürümleri (PR #367, `varlik/ham/simge`, `varlik/ham/doku`) dosya dosya
+karşılaştırıldı ve **hiçbiri kullanılmadı**; gerekçeler `docs/fetret/gorsel/secim.json` dosyasında (K-105).
+Karşılaştırma sayfaları (`docs/fetret/gorsel/kontak/`) Grok'un ham dosyalarının görüntüsünü yalnız inceleme için içerir;
+oyunda servis edilmez.
+
 ## 2. Eklenmesi planlananlar (henüz depoda yok)
 
 Aşağıdakiler karar aşamasındadır; depoya girdiği PR'da sürüm, indirme adresi ve lisans metninin

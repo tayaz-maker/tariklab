@@ -1,12 +1,15 @@
 // FETRET zemin dokuları üreticisi: dört kusursuz döşenen (seamless) 512x512 WebP doku.
 //   parsomen-acik / -orta / -koyu: geniş yumuşak lekelenme + yatay ağırlıklı kısa kâğıt lifleri + ince tanecik,
 //   sarıya ve sepyaya kayan sıcak ton dalgalanması. Leke, delik, yanık, kenar kararması yok.
-//   deniz: lacivert üstüne yatay hizalı, çok hafif dalga/akıntı çizgileri ve yumuşak lekelenme.
+//   deniz: derin lacivert (--deniz-derin; açık deniz zemini) üstüne yatay hizalı, çok hafif dalga/akıntı çizgileri ve yumuşak lekelenme.
 // Kusursuz döşeme: bütün gürültü alanları 512 periyotludur. Alanlar beyaz gürültünün frekans uzayında süzülmesiyle
 // (FFT ile dairesel evrişim) üretilir; dairesel evrişim tanımı gereği periyodiktir. Lifler ve çizgiler kenardan
 // taşınca öbür kenarda sürer (koordinatlar 512 modunda sarılır). Rastgelelik tohumludur (Math.random yok):
-// aynı tohum her makinede aynı pikselleri verir.
+// aynı tohum aynı pikselleri verir.
 // Piksel üretimi saf JS'tir (Float32Array); WebP kodlaması Playwright Chromium'da canvas.toDataURL ile yapılır.
+// WebP kodlayıcı resmin kenarını bir blok sınırı gibi işler; kenarda küçük bir basamak kalmasın diye kalite ve
+// görünüşü değiştirmeyen döngüsel kaydırma, ölçülen dikişe göre seçilir (bkz. uret). Kodlanmış baytlar
+// Chromium'un libwebp sürümüne bağlıdır: başka sürüm biraz farklı (ama yine ölçülüp denetlenen) dosya üretir.
 //
 // Kullanım:
 //   node scripts/fetret-doku-uret.mjs                    dört dokuyu üretir, ölçer; sınırlar tutarsa yazar
@@ -41,12 +44,17 @@ const DIKIS_SINIRI = 1.5; // kenar farkı / iç komşu farkı
  * görünür yoğunlukta olur ve kodlama sonrası oran, sınırın (azamiOran) güvenle altında kalır.
  */
 const PARSOMEN_AGIRLIK = { leke: 1.0, lifDokusu: 0.5, lif: 4.5, lifSayisi: 1400, tane: 1.2, ton: 0.5 };
+const DENIZ_AGIRLIK = { leke: 0.75, cizgi: 3.6, cizgiSayisi: 40, kipir: 0.45, tane: 1.2, ton: 0.7 };
 const DOKULAR = [
-  { ad: "parsomen-acik", tur: "parsomen", hedef: "#EBDDBA", tohum: "fetret-parsomen-acik-1", hedefOran: 1.165, azamiOran: 1.2, agirlik: PARSOMEN_AGIRLIK },
-  { ad: "parsomen-orta", tur: "parsomen", hedef: "#D8C497", tohum: "fetret-parsomen-orta-1", hedefOran: 1.165, azamiOran: 1.2, agirlik: PARSOMEN_AGIRLIK },
-  { ad: "parsomen-koyu", tur: "parsomen", hedef: "#BFA877", tohum: "fetret-parsomen-koyu-1", hedefOran: 1.165, azamiOran: 1.2, agirlik: PARSOMEN_AGIRLIK },
-  { ad: "deniz", tur: "deniz", hedef: "#24506B", tohum: "fetret-deniz-1", hedefOran: 1.22, azamiOran: 1.3, agirlik: { leke: 0.75, cizgi: 3.6, cizgiSayisi: 40, kipir: 0.45, tane: 1.2, ton: 0.7 } },
-];
+  { ad: "parsomen-acik", tur: "parsomen", hedef: "#EBDDBA", tohum: "fetret-parsomen-acik-1", hedefOran: 1.165 },
+  { ad: "parsomen-orta", tur: "parsomen", hedef: "#D8C497", tohum: "fetret-parsomen-orta-1", hedefOran: 1.165 },
+  { ad: "parsomen-koyu", tur: "parsomen", hedef: "#BFA877", tohum: "fetret-parsomen-koyu-1", hedefOran: 1.165 },
+  { ad: "deniz", tur: "deniz", hedef: "#16324A", tohum: "fetret-deniz-1", hedefOran: 1.22 },
+].map((t) =>
+  t.tur === "deniz"
+    ? { ...t, azamiOran: 1.3, agirlik: DENIZ_AGIRLIK }
+    : { ...t, azamiOran: 1.2, agirlik: PARSOMEN_AGIRLIK },
+);
 
 // ---------------------------------------------------------------------------
 // Tohumlu rastgele sayı üreteci (FNV-1a ile tohumlanan mulberry32).
@@ -287,7 +295,8 @@ function parsomen(tarif) {
   // 15-150 px'lik yumuşak bulutlanma; uçları sıkıştırılır: tekrarı ele veren belirgin tek bulut kalmaz.
   const leke = suzulmus(r, lekeSuzgeci(3.5, 36, 0.8)).map((v) => yumusakKirp(v, 1.6));
   const lifDokusu = suzulmus(r, yonluSuzgec(18, 150)); // her yerde, yatayda 5-7 kat uzun ince lif dokusu
-  const lif = lifler(r, a.lifSayisi); // tek tek seçilebilen kısa lifler
+  // Tek tek seçilebilen kısa lifler; üst üste binen liflerin toplamı kırpılır (tekrarda göze batan parlak çizgi olmasın).
+  const lif = lifler(r, a.lifSayisi).map((v) => yumusakKirp(v, 0.9));
   const tane = beyaz(r);
   // Ton: tek alan; artı yönü sarıya, eksi yönü sepyaya kayar. İkisi de sıcaktır: grileşen ya da yeşillenen yer
   // olmaz. Koyu bulutlar biraz daha sepyadır. En iri ölçek (karoda 1-2 dalga) bastırılır: tekrar göze batmasın.

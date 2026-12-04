@@ -83,7 +83,10 @@ p {
   gap: var(--bosluk-2);
 }
 
+/* Dil düğmeleri koyu sayfa zemininde durur: ikincil düğmenin mürekkep metni burada okunmaz. */
 .dil .dgm {
+  border-color: var(--metin-baslik-koyu-zemin);
+  color: var(--metin-koyu-zemin);
   text-decoration: none;
 }
 

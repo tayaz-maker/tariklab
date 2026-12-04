@@ -53,3 +53,16 @@ node scripts/fetret-sema-dogrula.mjs
 
 `derle.py` araştırma kayıtlarını (`arastirma/R*.md`) ve `spec.py` içindeki eşlemeyi okuyup üç JSON
 dosyasını yazar; `belge.py` bunlardan `01-kronoloji.md`, `02-karakterler.md` ve `KAYNAKLAR.md` dosyalarını üretir.
+
+## Kol B: görsel tasarım, harita, arayüz (4 Aralık 2026)
+
+| İş | Dosya | Durum |
+|---|---|---|
+| Tasarım jetonları, temel sınıflar, şehzade desenleri | `public/games/fetret/tasarim/` | PR-2a; oyuna henüz bağlı değil |
+| Yazı tipleri (Spectral, Cormorant Garamond; OFL, kendi sunucumuzda) | `varlik/yazi/` | PR-2a; TR ve PL harf testi geçiyor |
+| Arayüz simgeleri (89), sancaklar (21), süsler (4), dokular (4) | `varlik/ikon/`, `simge/`, `sus/`, `doku/` | PR-2a; Grok sürümleriyle karşılaştırıldı (K-105) |
+| Önizleme sayfası ve testler | `onizleme/tasarim.html`, `scripts/fetret-tasarim*.mjs` | PR-2a; tarayıcı testi CI'a eklenmedi (iş akışı değişikliği proje sahibinde) |
+| Grok görsellerinin denetimi ve WebP dönüşümü | `docs/fetret/gorsel/`, `varlik/portre`, `olay` | Ayrı PR; sorunlu dosyalar Grok'a geri |
+| Harita sürüm 2 (`?v2=1`) | `arayuz/harita-v2.*`, `veri/harita-v2.json` | Ayrı PR (PR-2b) |
+
+Motor yığını (#357 ve sonrası) birleşene dek `arayuz/` ve `stil.css` altındaki var olan dosyalara dokunulmaz.
