@@ -918,5 +918,45 @@
     "arac": "Grok Imagine",
     "istem": "One winter galley on a grey sea, quiet left water, no text.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.kosmidion.png",
+    "parti": 25,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3333930,
+    "arac": "Grok Imagine",
+    "istem": "Distant skirmish by city walls and an inlet, no cannon, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.edirne_1410.png",
+    "parti": 25,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2951630,
+    "arac": "Grok Imagine",
+    "istem": "Distant river battle outside a town, quiet left water, no text, no cannon.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.suleyman_olumu.png",
+    "parti": 25,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2350552,
+    "arac": "Grok Imagine",
+    "istem": "One rider on a night road, no body, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.musa_culus.png",
+    "parti": 25,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3203786,
+    "arac": "Grok Imagine",
+    "istem": "Calm palace accession, plain banners, no text.",
+    "tarih": "2026-12-04"
   }
 ]
