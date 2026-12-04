@@ -8,7 +8,7 @@
 //   karar   oyun ekranı, olay penceresi açık (gövde ve alt gezinti inert); "Tarihte" notu açılır, kaynak bağlantıları da denetlenir
 //   panel   pencere "Önce haritaya bak" ile gizlenmiş; telefonda alt çekmece yarım açık, öbür boylarda Hedefler sekmesi
 //   ipucu   Hazine ipucu açık (telefonda alt sayfa, öbür boylarda yüzen kutu)
-//   yuk     (yalnız 600 px'ten dar yatay telefonda) karar çipi görünür, iki tehdit, dört meşruiyet ondalıklı: üst çubuk en geniş halinde
+//   yuk     (yalnız 600 px'ten dar yatay telefonda) karar çipi görünür, iki tehdit, dört meşruiyet ondalıklı (açılış tarihinde)
 // Şehzade her boyda sırayla değişir (dördü de en az iki boyda denenir); ek boylarda sayıları en geniş şehzadeler sabittir;
 // --sehzade hepsini birine çevirir. Oyun kodu sabittir ("matris").
 //
@@ -469,8 +469,8 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
   await sayfa.keyboard.press("Escape");
   assert.equal(await sayfa.$$eval(".v2-ipucu", (l) => l.length), 0, `${g}x${y}: Escape ipucunu kapatmadı`);
 
-  // 5) yük (yalnız 600 px'ten dar yatay telefonda): karar çipi, iki tehdit, ondalıklı meşruiyet. Üst çubuk en geniş
-  // halindeyken de iki satırda kalmalı, öğeleri üst üste binmemeli.
+  // 5) yük (yalnız 600 px'ten dar yatay telefonda): karar çipi, iki tehdit, ondalıklı meşruiyet. Açılış
+  // tarihinde iki satırda kalmalı, öğeleri üst üste binmemeli.
   if (g < 600 && yatayTelefonMu(g, y)) {
     const yuk = await sayfa.evaluate(() => {
       const { A } = window.__fetretV2;

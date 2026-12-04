@@ -145,10 +145,11 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
 
     const abonelik = A.abone((e) => {
       ust.guncelle();
-      ipucuYenile();
       if (e.sebep !== "saat") sekmeler.guncelle();
       olay.guncelle();
       pencereyiYansit();
+      // Paneller ve karar penceresi yenilendikten sonra: çapası kalkan ya da gizlenen ipucu kapanır.
+      ipucuYenile();
       if (e.sebep === "gun" || e.sebep === "mevsim") for (const g of (e.yeniHaberler ?? []).slice(-2)) bildir(g.metin);
     });
     oyun = { abonelik, boyGozlem, olay, ust, cekmece };

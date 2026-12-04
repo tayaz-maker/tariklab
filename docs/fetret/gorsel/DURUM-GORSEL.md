@@ -36,7 +36,7 @@ Her PR yalnız kendi bölümünü günceller.
 |---|---|---|
 | Arayüz kabuğu (`?v2=1`): üst çubuk ve HUD portresi, şehzade seçimi, olay penceresi, ipucu sistemi, alt çekmece, sekmeler | `arayuz/v2/` (ayrı sayfa) | Kuruldu; eski oyuna bağlı değil. Sözleşme ve sapmalar: `docs/fetret/gorsel/ARAYUZ-V2.md` |
 | Durum bağdaştırıcısı (durumu okuyan tek dosya) | `arayuz/v2/durum-adaptoru.js` | Bugünkü motorla ve motor yığınıyla (`e34b29f2`) çalışıyor; 20 test iki motorda da geçiyor |
-| Mobil test matrisi (9 boy + incelemeden 568x320 ve 480x320, × 4 durum + 2 yük durumu; davranış denetimleri) | `scripts/fetret-mobil-matris.mjs` | İki motorda da 44/44 durum ve 2 yük durumu temiz, davranış denetimleri geçiyor; öz sınama 12/12. Çok ajanlı incelemenin 16 bulgusu ve iki doğrulama turunun 11 + 10 bulgusu düzeltildi. CI'a eklenmedi (iş akışı proje sahibinde) |
+| Mobil test matrisi (9 boy + incelemeden 568x320 ve 480x320, × 4 durum + 2 yük durumu; davranış denetimleri) | `scripts/fetret-mobil-matris.mjs` | İki motorda da 44/44 durum ve 2 yük durumu temiz, davranış denetimleri geçiyor; öz sınama 12/12. Çok ajanlı incelemenin 16 bulgusu ve iki doğrulama turunun 11 + 10 bulgusu ve dördüncü turun 4 ipucu bulgusu (artı dokunmatikte açık kalan ipucu) düzeltildi; açık kalanlar ARAYUZ-V2.md §8.3'te. CI'a eklenmedi (iş akışı proje sahibinde) |
 | Bağlama (eski arayüzün yerine) ve Fable'ın panellerini şıklaştırma | — | Motor yığını main'e birleşince |
 
 ## Kural

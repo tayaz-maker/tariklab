@@ -1,8 +1,10 @@
 // FETRET arayüz v2: ipucu sistemi (05-ui-kilavuzu §6 "İpucu", §1.3 iç içe ipucu, §8.2-5).
 //
 // - Fareyle: üzerine gelince 220 ms sonra açılır; ipucunun içine geçilebilir (iç içe terimler için).
-// - Klavyeyle: odaklanınca açılır, Escape kapatır. Kısa ekranda kutu kırpılıp kaydırılırsa çapa odaktayken oklar,
-//   PageUp/PageDown ve Home/End kutuyu kaydırır (yoksa kırpılan satırlara klavyeyle ulaşılamazdı).
+// - Klavyeyle: odaklanınca açılır, Escape kapatır (odak kutudaysa çapaya döner). Kısa ekranda kutu kırpılıp
+//   kaydırılırsa çapa odaktayken oklar, PageUp/PageDown ve Home/End kutuyu kaydırır (yoksa kırpılan satırlara klavyeyle
+//   ulaşılamazdı); kutu o yönde sona dayanınca tuş tarayıcıya kalır. Odaklanan çapayı görünür kılan kaydırma ipucunu
+//   kapatmaz.
 // - Dokunmatikte: "tık" ipuçları dokununca açılıp kapanır; öbürleri basılı tutunca (480 ms) açılır.
 // - Telefonda (< 600 px, yatay telefon hariç) ipucu ekranın altında bir sayfa olarak açılır ve kapat düğmesi taşır.
 // - İç içe en çok 2 düzey: ipucu içindeki terim kendi ipucunu açar; ikinci düzeydeki terim düz yazıdır.
@@ -26,6 +28,7 @@ let acZamanlayici = 0;
 let kapatZamanlayici = 0;
 let basiliZamanlayici = 0;
 let basiliAcildi = false;
+let odakGeriDonuyor = false;
 
 const fareVar = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 // Telefon düzeni (cekmece.js ve v2.css ile aynı koşul): 600 px'ten dar ama yatay telefon (yükseklik ≤ 480) yüzen kutu kullanır;
@@ -79,14 +82,29 @@ function kapatDuzeyden(duzey) {
   }
 }
 
+/** Çapaya odağı geri verir; odaklanma ipucunu yeniden açmaz. Kaydırma yapılmaz (kaydırma açık ipuçlarını kapatırdı). */
+function odagiGeriVer(capa) {
+  if (!capa.isConnected) return;
+  odakGeriDonuyor = true;
+  try {
+    capa.focus({ preventScroll: true });
+  } finally {
+    odakGeriDonuyor = false;
+  }
+}
+
 /**
  * Açık ipuçlarının içeriğini güncel veriden yeniden üretir (saat akarken sabitlenmiş tarih ipucu eskimesin).
+ * Çapası belgeden çıkmış ya da artık çizilmeyen (gizlenmiş) ipucu kapatılır: yoksa kutu sıfır boyutlu çapaya göre
+ * ekranın köşesine taşınıp portreyi örterdi, ya da seçilip kapanan karar penceresinin eski satırlarını gösterirdi.
  * İçinde odak olan ya da üstünde iç içe ipucu açık olan kutuya dokunulmaz: içerik değişirse odak ve alt düzeyin
  * çapası kopardı. Yazı aynıysa DOM'a dokunulmaz.
  */
 export function ipucuYenile() {
+  const kopuk = acik.findIndex((a) => !a.capa.isConnected || !a.capa.getClientRects().length);
+  if (kopuk >= 0) kapatDuzeyden(kopuk);
   acik.forEach((a, i) => {
-    if (i < acik.length - 1 || !a.capa.isConnected || a.kutu.contains(document.activeElement)) return;
+    if (i < acik.length - 1 || a.kutu.contains(document.activeElement)) return;
     const k = kayit.get(a.capa);
     if (!k || typeof k.icerik !== "function") return;
     const govde = a.kutu.querySelector(".v2-ipucu-icerik");
@@ -138,7 +156,19 @@ function ac(capa, { sabit = false } = {}) {
           "div",
           { class: "v2-ipucu-sayfa-ust" },
           h("span", { class: "v2-ipucu-sayfa-baslik" }, ad),
-          h("button", { type: "button", class: "dgm dgm-koyu dgm-simge v2-ipucu-kapat", "aria-label": m("ipucu.kapat"), onclick: () => kapatDuzeyden(duzey - 1) }, ikon("kapat")),
+          h(
+            "button",
+            {
+              type: "button",
+              class: "dgm dgm-koyu dgm-simge v2-ipucu-kapat",
+              "aria-label": m("ipucu.kapat"),
+              onclick: () => {
+                kapatDuzeyden(duzey - 1);
+                odagiGeriVer(capa);
+              },
+            },
+            ikon("kapat"),
+          ),
         )
       : null,
     h("div", { class: "v2-ipucu-icerik" }, icerikUret(k)),
@@ -205,7 +235,7 @@ export function ipucuKur(kok = document.body) {
 
   document.addEventListener("focusin", (e) => {
     const capa = capaBul(e.target);
-    if (capa && capa.matches(":focus-visible")) ac(capa);
+    if (capa && !odakGeriDonuyor && capa.matches(":focus-visible")) ac(capa);
   });
 
   document.addEventListener("focusout", (e) => {
@@ -264,6 +294,9 @@ export function ipucuKur(kok = document.body) {
       const a = acik.findLast((x) => x.capa.contains(document.activeElement));
       const k = a?.kutu;
       if (!k || k.scrollHeight <= k.clientHeight + 1) return;
+      // Kutu o yönde sona dayandıysa tuş tarayıcıya kalır (ör. karar penceresinin kendisi kaydırılır).
+      const asagi = e.key === "ArrowDown" || e.key === "PageDown" || e.key === "End";
+      if (asagi ? k.scrollTop >= k.scrollHeight - k.clientHeight - 1 : k.scrollTop <= 0) return;
       const sayfaBoyu = Math.max(24, k.clientHeight - 32);
       const adim = { ArrowDown: 40, ArrowUp: -40, PageDown: sayfaBoyu, PageUp: -sayfaBoyu }[e.key];
       e.preventDefault();
@@ -273,8 +306,10 @@ export function ipucuKur(kok = document.body) {
     }
     if (e.key !== "Escape") return;
     const son = acik[acik.length - 1];
+    // Odak kutunun içindeyse kutu kaldırılmadan önce bakılır; sonra odak <body>'ye düşmüş olurdu.
+    const odakIcerde = son.kutu.contains(document.activeElement);
     kapatDuzeyden(acik.length - 1);
-    if (son.kutu.contains(document.activeElement)) son.capa.focus();
+    if (odakIcerde) odagiGeriVer(son.capa);
     e.stopPropagation();
   });
 
@@ -282,7 +317,20 @@ export function ipucuKur(kok = document.body) {
   document.addEventListener(
     "scroll",
     (e) => {
-      if (!acik.some((a) => a.kutu.contains(e.target))) ipucuKapat();
+      if (acik.some((a) => a.kutu.contains(e.target))) return;
+      // Klavyeyle odaklanan çapayı görünür kılmak için tarayıcının yaptığı kaydırma, o çapanın ipucunu kapatmaz:
+      // kutu yeniden konumlanır. Çapa kaydırılan alanın dışına çıktıysa kapanır.
+      const hedef = e.target === document ? document.documentElement : e.target;
+      const odak = document.activeElement;
+      if (odak && hedef.contains?.(odak) && acik.some((a) => a.capa === odak) && odak.matches(":focus-visible")) {
+        const r = odak.getBoundingClientRect();
+        const alan = hedef === document.documentElement ? { top: 0, bottom: window.innerHeight } : hedef.getBoundingClientRect();
+        if (r.bottom > alan.top && r.top < alan.bottom) {
+          acik.forEach((a) => konumla(a.kutu, a.capa));
+          return;
+        }
+      }
+      ipucuKapat();
     },
     true,
   );
