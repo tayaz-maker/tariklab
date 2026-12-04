@@ -48,7 +48,8 @@ const DURUM = {
   gecer: ["geçer", "#2f6b3a"],
   parti7: ["Grok: PARTİ 7", "#9c3326"],
   parti8: ["Grok: PARTİ 8", "#b5651d"],
-  fable: ["Fable'a soru", "#4a3a7a"],
+  fable: ["Fable bekliyor", "#4a3a7a"],
+  kullanilmaz: ["kullanılmaz", "#555"],
 };
 const rozet = (kimlik) => {
   const d = denetim[kimlik];
