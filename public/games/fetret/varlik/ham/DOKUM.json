@@ -1038,5 +1038,45 @@
     "arac": "Grok Imagine",
     "istem": "Quiet palace hall, one seated prince, no text.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.divan.png",
+    "parti": 28,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3490005,
+    "arac": "Grok Imagine",
+    "istem": "Divan hall, quiet left carpet, no readable papers.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.pazar.png",
+    "parti": 28,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3271312,
+    "arac": "Grok Imagine",
+    "istem": "Market stalls, quiet left lane, no signs.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.kitlik.png",
+    "parti": 28,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2895136,
+    "arac": "Grok Imagine",
+    "istem": "Hungry town, empty sacks, no corpses, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.salgin.png",
+    "parti": 28,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2805680,
+    "arac": "Grok Imagine",
+    "istem": "Quiet sick courtyard, cloaked people apart, no bodies, no text.",
+    "tarih": "2026-12-04"
   }
 ]
