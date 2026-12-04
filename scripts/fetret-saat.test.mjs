@@ -2,7 +2,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { kusatmalariIsle } from "../public/games/fetret/motor/savas.js";
 import {
   GUN_SAYISI,
   SON_GUN,
@@ -350,6 +349,8 @@ test("çark: kayıt yalnız kalıcı ayarları taşır; yüklenen oyun duraklam�
 // Gün motoru: mevsim eşlemesi, günlük kuşatma, aylık ekonomi, saatle oynama
 // ---------------------------------------------------------------------------------------------
 const { M, veri } = await import("./fetret-veri.mjs");
+const { seferHedefleri, yuruyusBaslat } = await import("../public/games/fetret/motor/savas.js");
+const { RAKIP_GUNU, rakipGunu } = await import("../public/games/fetret/motor/tur.js");
 const { hazirOyun, kararlariKapat, mevsimGecir, degismezler } =
   await import("./fetret-test-yardimci.mjs");
 const { gundenTura, gunNedenleri, mevsimIzi, turBasiGunu, turSonGunu } =
@@ -515,7 +516,7 @@ test("gün motoru: gelir ve gider her ayın 1'inde, mevsimlik tutarın üçte bi
 
 test("gün motoru: kuşatma gün gün ilerler; kale, dayanma süresi dolduğu gün düşer ve saat bunu bildirir", () => {
   let d = M.klon(hazirOyun({ sehzade: "suleyman", mod: "tarihi", tohum: "gun-kusatma" }));
-  // Süleyman Bursa'yı kuşatıyor: İsa'nın ordusu başka yerde, sur 2 (bir mevsimlik dayanma).
+  // Süleyman Bursa'yı kuşatıyor: İsa'nın ordusu başka yerde, sur 2 (yarım mevsimlik dayanma).
   d.bolgeler.bursa.kale = 2;
   d.sehzadeler.suleyman.konum = "bursa";
   d.sehzadeler.suleyman.asker = 60;
@@ -539,9 +540,9 @@ test("gün motoru: kuşatma gün gün ilerler; kale, dayanma süresi dolduğu g�
     d = kararlariKapat(d);
   }
   assert.equal(d.bolgeler.bursa.sahip, "suleyman", "kale düşmeliydi");
-  // Güçlü kuşatan 1,25 hızla ilerler: 90 / 1,25 = 72 gün; denk güçte 90 gün. Mevsim (91 gün) bitmeden düşer.
-  assert.equal(M.kusatmaSuresi(2) * M.KUSATMA_MEVSIM_GUNU, 90);
-  assert.ok(dustu === 72 || dustu === 90, `kale ${dustu}. günde düştü`);
+  // Sur 2 yarım mevsim (45 gün) dayanır; güçlü kuşatan 1,25 hızla ilerler: 45 / 1,25 = 36 gün.
+  assert.equal(M.kusatmaSuresi(2) * M.KUSATMA_MEVSIM_GUNU, 45);
+  assert.ok(dustu === 36 || dustu === 45, `kale ${dustu}. günde düştü`);
   assert.equal(d.tur, 0, "mevsim kapanmadan düştü");
   assert.ok(neden.includes("kusatma_sonucu"));
   const kayit = d.gunluk.find((g) => g.tip === "il_dustu" && g.veri.bolge === "bursa");
@@ -575,19 +576,195 @@ test("gün motoru: mevsimi bitir, ortada karar çıkarsa o gün durur ve kalan g
   );
 });
 
-test("gün motoru: mevsim kapanışında başlayan kuşatma peşin pay alır ama kale o an düşmez", () => {
-  const d = M.klon(hazirOyun({ sehzade: "suleyman", mod: "tarihi", tohum: "gun-pesin" }));
-  d.bolgeler.bursa.kale = 2;
-  d.sehzadeler.suleyman.konum = "bursa";
-  d.sehzadeler.suleyman.asker = 60;
-  d.sehzadeler.isa.konum = M.bolgeleri(d, "isa").find((b) => b !== "bursa") ?? null;
-  d.kusatmalar.bursa = { kim: "suleyman", baslangic: d.tur, ilerleme: 0, icerde: null };
-  kusatmalariIsle(d, veri, { ilerleme: false });
-  assert.equal(d.bolgeler.bursa.sahip, "isa", "kale kapanış anında düşmez");
-  const kalan = M.kusatmaSuresi(2) - d.kusatmalar.bursa.ilerleme;
-  assert.ok(Math.abs(kalan - M.KUSATMA_EN_AZ) < 1e-9, "savunana on beş günlük pay kalır");
-  // İlerlemiş bir kuşatmaya kapanışta pay eklenmez.
-  d.kusatmalar.bursa.ilerleme = 0.4;
-  kusatmalariIsle(d, veri, { ilerleme: false });
-  assert.equal(d.kusatmalar.bursa.ilerleme, 0.4);
+// ---------------------------------------------------------------------------------------------
+// Yürüyüş ve rakip günleri
+// ---------------------------------------------------------------------------------------------
+const gunGec = (d, n) => {
+  for (let i = 0; i < n && !d.sonuc; i++)
+    d = kararlariKapat(M.gunuIlerlet(kararlariKapat(d), veri).durum);
+  return d;
+};
+
+test("yürüyüş: ordu emri hemen sonuçlanmaz; ordu varış gününe dek yerinde kalır, o gün hedefe geçer", () => {
+  let d = hazirOyun({ sehzade: "suleyman", mod: "tarihi", tohum: "yuruyus-intikal" });
+  const e = M.eylemler(d, veri).find((x) => x.tip === "intikal");
+  assert.ok(e, "Süleyman'ın yürüyebileceği bir ili olmalı");
+  const nereden = d.sehzadeler.suleyman.konum;
+  const sure = M.yuruyusSuresi(d, veri, "suleyman", "intikal", e.hedef);
+  assert.ok([M.YURUYUS.konak, M.YURUYUS.bogaz, M.YURUYUS.konak * 2].includes(sure));
+  const r = M.oyna(d, veri, e);
+  assert.equal(r.sonuc.tamam, true);
+  assert.equal(r.sonuc.yuruyus, true);
+  assert.equal(r.sonuc.varis, d.gun + sure);
+  d = r.durum;
+  assert.equal(d.sehzadeler.suleyman.konum, nereden, "emir verilince ordu yerinden oynamaz");
+  assert.deepEqual(d.sehzadeler.suleyman.yuruyus, {
+    tip: "intikal",
+    hedef: e.hedef,
+    nereden,
+    durum: "hukumdar",
+    cikis: d.gun,
+    varis: d.gun + sure,
+  });
+  assert.equal(M.orduHakki(d, "suleyman"), false, "yoldaki ordu yeni emir almaz");
+  const liste = M.eylemler(d, veri);
+  assert.ok(!liste.some((x) => ["intikal", "sefer", "akin", "hucum"].includes(x.tip)));
+  assert.ok(liste.some((x) => x.tip === "yuruyusIptal"));
+  d = gunGec(d, sure - 1);
+  assert.equal(d.sehzadeler.suleyman.konum, nereden, "varıştan bir gün önce hâlâ yerinde");
+  d = gunGec(d, 1);
+  assert.equal(d.sehzadeler.suleyman.konum, e.hedef);
+  assert.equal(d.sehzadeler.suleyman.yuruyus, null);
+  const kayit = d.gunluk.find((g) => g.tip === "intikal" && g.kim === "suleyman");
+  assert.equal(kayit.g, r.sonuc.varis, "geçiş kaydı varış gününü taşır");
+});
+
+test("yürüyüş: kış yolu yarı yarıya uzatır; geçersiz hedefe emir verilmez", () => {
+  const d = M.klon(hazirOyun({ sehzade: "suleyman", mod: "tarihi", tohum: "yuruyus-kis" }));
+  const e = M.eylemler(d, veri).find((x) => x.tip === "intikal");
+  const guz = M.yuruyusSuresi(d, veri, "suleyman", "intikal", e.hedef);
+  d.tur = 1; // kış
+  d.gun = turBasiGunu(1);
+  assert.equal(
+    M.yuruyusSuresi(d, veri, "suleyman", "intikal", e.hedef),
+    Math.round(guz * M.YURUYUS.kisCarpani),
+  );
+  assert.equal(M.yuruyusSuresi(d, veri, "suleyman", "sefer", d.sehzadeler.suleyman.konum), null);
+  assert.equal(M.oyna(d, veri, { tip: "sefer", hedef: "yok-boyle-il" }).sonuc.tamam, false);
+});
+
+test("yürüyüş: sefer muharebesi varış günü olur; saat ve 'mevsimi bitir' o gün durur", () => {
+  let d = hazirOyun({ sehzade: "isa", mod: "tarihi", tohum: "yuruyus-sefer" });
+  const e = M.eylemler(d, veri).find((x) => x.tip === "sefer");
+  assert.ok(e, "İsa'nın sefer açabileceği bir il olmalı");
+  const r = M.oyna(d, veri, e);
+  assert.equal(r.sonuc.tamam, true);
+  d = r.durum;
+  const varis = r.sonuc.varis;
+  const savas = (x) =>
+    x.gunluk.filter((g) => ["sefer", "kusatma"].includes(g.tip) && g.kim === "isa").length;
+  assert.equal(savas(d), 0, "emir günü çarpışma olmaz");
+  // Mevsimi bitir: varış günü durur, mevsim kapanmaz.
+  const b = M.turuBitir(d, veri);
+  assert.equal(b.sonuc.tamam, true);
+  assert.equal(b.durum.gun, varis, "çarpışma günü durmalı");
+  assert.equal(b.sonuc.mevsimBitti, false);
+  assert.ok(savas(b.durum) >= 1, "varış günü sefer ya da kuşatma kaydı düşer");
+  // Gün gün ilerleyen saat de aynı günü aynı nedenle bildirir.
+  let g = d;
+  let neden = [];
+  while (g.gun < varis) {
+    const once = mevsimIzi(g);
+    g = M.gunuIlerlet(g, veri).durum;
+    neden = gunNedenleri(once, mevsimIzi(g));
+    if (g.gun < varis) g = kararlariKapat(g);
+  }
+  assert.ok(neden.includes("muharebe"));
+  assert.deepEqual(g, b.durum, "gün gün ile 'mevsimi bitir' aynı duruma varır");
+});
+
+test("yürüyüş: emir yolda geri alınır; ordu yerinde kalır, ordu hakkı geri gelmez", () => {
+  let d = hazirOyun({ sehzade: "isa", mod: "tarihi", tohum: "yuruyus-iptal" });
+  const e = M.eylemler(d, veri).find((x) => x.tip === "sefer");
+  const nereden = d.sehzadeler.isa.konum;
+  d = M.oyna(d, veri, e).durum;
+  d = gunGec(d, 3);
+  const r = M.oyna(d, veri, { tip: "yuruyusIptal" });
+  assert.equal(r.sonuc.tamam, true);
+  d = r.durum;
+  assert.equal(d.sehzadeler.isa.yuruyus, null);
+  assert.equal(M.orduHakki(d, "isa"), false, "bu mevsim başka ordu emri verilemez");
+  assert.equal(M.oyna(d, veri, { tip: "yuruyusIptal" }).sonuc.tamam, false);
+  d = gunGec(d, 30);
+  assert.equal(d.sehzadeler.isa.konum, nereden);
+  assert.equal(
+    d.gunluk.some((g) => g.tip === "sefer" && g.kim === "isa"),
+    false,
+    "geri alınan sefer hiç yapılmaz",
+  );
+});
+
+test("yürüyüş: üstüne ordu yürüyen oyuncuya haber gelir; saat 'düşman sınırda' diye durur", () => {
+  // İsa açılışta Kocaeli ve Eskişehir'e sefer açabilir. Eskişehir oyuncunun (Mehmed) ili yapılır.
+  const d = M.klon(hazirOyun({ sehzade: "mehmed", mod: "tarihi", tohum: "yuruyus-haber" }));
+  d.bolgeler.eskisehir.sahip = "mehmed";
+  const hedefler = seferHedefleri(d, veri, "isa").map((h) => h.bolge);
+  assert.ok(hedefler.includes("eskisehir") && hedefler.includes("kocaeli"));
+  const once = mevsimIzi(d);
+  assert.equal(yuruyusBaslat(d, veri, "isa", "sefer", "eskisehir").tamam, true);
+  const kayit = d.gunluk.at(-1);
+  assert.equal(kayit.tip, "yuruyus");
+  assert.equal(kayit.hedef, "mehmed");
+  assert.equal(kayit.gizli, false, "üstüne yürünen oyuncu haberi görür");
+  assert.ok(gunNedenleri(once, mevsimIzi(d)).includes("dusman_sinirda"));
+  // Oyuncuyu ilgilendirmeyen yürüyüş gizlidir ve saati durdurmaz.
+  const e = M.klon(hazirOyun({ sehzade: "mehmed", mod: "tarihi", tohum: "yuruyus-haber" }));
+  const once2 = mevsimIzi(e);
+  assert.equal(yuruyusBaslat(e, veri, "isa", "sefer", "kocaeli").tamam, true);
+  assert.equal(e.gunluk.at(-1).gizli, true);
+  assert.deepEqual(gunNedenleri(once2, mevsimIzi(e)), []);
+});
+
+test("rakip günleri: her rakip mevsimde bir kez, kendi gününde oynar; sıra her mevsim döner", () => {
+  const d = hazirOyun({ sehzade: "mehmed", mod: "tarihi", tohum: "rakip-gunu" });
+  const rakipler = veri.sehzadeSirasi.filter((p) => p !== "mehmed");
+  const yuvalar = new Set();
+  for (let tur = 0; tur < 8; tur++) {
+    const gunler = rakipler.map((p) => rakipGunu({ ...d, tur }, veri, p));
+    const yuva = gunler.map((g) => Math.floor((g - RAKIP_GUNU.ilk) / RAKIP_GUNU.aralik));
+    assert.deepEqual([...yuva].sort(), [0, 1, 2], "üç rakip üç ayrı yuvada oynar");
+    for (const [i, g] of gunler.entries()) {
+      const taban = RAKIP_GUNU.ilk + yuva[i] * RAKIP_GUNU.aralik;
+      assert.ok(g >= taban && g < taban + RAKIP_GUNU.oynama);
+    }
+    yuvalar.add(yuva.join(""));
+  }
+  assert.ok(yuvalar.size >= 3, "sıra mevsimden mevsime döner");
+  assert.equal(rakipGunu(d, veri, "mehmed"), null, "oyuncunun rakip günü yoktur");
+  // En geç oynayan rakibin en uzun yürüyüşü de mevsim içinde biter.
+  const enGec = RAKIP_GUNU.ilk + 2 * RAKIP_GUNU.aralik + RAKIP_GUNU.oynama - 1;
+  assert.ok(enGec + Math.round(M.YURUYUS.bogaz * M.YURUYUS.kisCarpani) < 90);
+  // Oyunda: rakiplerin emirleri yalnız kendi günlerinde verilir.
+  let o = d;
+  for (let i = 0; i < 4 && !o.sonuc; i++) {
+    const tur = o.tur;
+    const bas = turBasiGunu(tur);
+    o = mevsimGecir(o);
+    for (const g of o.gunluk.filter(
+      (x) => x.t === tur && x.tip === "yuruyus" && x.kim !== "mehmed",
+    )) {
+      assert.equal(
+        g.g,
+        bas + rakipGunu({ ...d, tur }, veri, g.kim),
+        `${g.kim} kendi gününde oynamalı`,
+      );
+    }
+  }
+});
+
+test("yürüyüş: alanı olmayan eski kayıt açılır; kimse yolda değildir", () => {
+  const d = hazirOyun({ sehzade: "musa", mod: "tarihi", tohum: "yuruyus-kayit" });
+  const eski = M.klon(d);
+  for (const s of Object.values(eski.sehzadeler)) delete s.yuruyus;
+  kaydiGuncelle(eski);
+  for (const s of Object.values(eski.sehzadeler)) assert.equal(s.yuruyus, null);
+  assert.equal(
+    JSON.stringify(eski),
+    JSON.stringify(d),
+    "alan eski yerine konur: kayıt bayt bayt aynı kalır",
+  );
+  assert.deepEqual(M.kayittanYukle(M.kayitMetni(eski), veri), d);
+});
+
+test("yürüyüş: bozuk yürüyüş emri taşıyan kayıt reddedilir", () => {
+  const d = M.klon(hazirOyun({ sehzade: "isa", mod: "tarihi", tohum: "yuruyus-bozuk" }));
+  for (const bozuk of [
+    { tip: "ucus", hedef: "bursa", nereden: null, durum: "hukumdar", cikis: 31, varis: 41 },
+    { tip: "sefer", hedef: "yok", nereden: null, durum: "hukumdar", cikis: 31, varis: 41 },
+    { tip: "sefer", hedef: "bursa", nereden: null, durum: "hukumdar", cikis: 41, varis: 31 },
+    "yolda",
+  ]) {
+    d.sehzadeler.isa.yuruyus = bozuk;
+    assert.deepEqual(M.durumSorunlari(d, veri), ["isa: yürüyüş emri geçersiz."]);
+  }
 });

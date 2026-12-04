@@ -797,16 +797,91 @@ export function intikalYap(durum, veri, p, bolgeId) {
   return { tamam: true, nereden, nereye: bolgeId };
 }
 
+/** Yürüyüş süreleri (gün): komşu il bir konak; boğaz geçişi iki konak sayılır; kış yolu uzatır. */
+export const YURUYUS = { konak: 10, bogaz: 20, huruc: 1, surgun: 15, kisCarpani: 1.5 };
+
+/**
+ * Bir ordu emrinin (intikal ya da sefer) kaç gün sonra sonuçlanacağı. Emir geçerli değilse null döner.
+ * Ordu varış gününe dek eski yerinde sayılır: orada savunur, orada kuşatılır.
+ */
+export function yuruyusSuresi(durum, veri, p, tip, hedef) {
+  const s = durum.sehzadeler[p];
+  let gun;
+  if (tip === "sefer") {
+    const h = seferHedefleri(durum, veri, p).find((x) => x.bolge === hedef);
+    if (!h) return null;
+    gun = h.tur === "huruc" ? YURUYUS.huruc : s.durum === "surgun" ? YURUYUS.surgun : h.bogaz ? YURUYUS.bogaz : YURUYUS.konak;
+    if (h.tur === "huruc") return gun;
+  } else {
+    if (!intikalHedefleri(durum, veri, p).includes(hedef)) return null;
+    const komsu = veri.komsu[s.konum].find((k) => k.id === hedef && durum.bolgeler[k.id].sahip === p);
+    gun = !komsu ? YURUYUS.konak * 2 : komsu.bogaz ? YURUYUS.bogaz : YURUYUS.konak;
+  }
+  return Math.round(gun * (kisMi(durum) ? YURUYUS.kisCarpani : 1));
+}
+
+/** Ordu emrini verir: ordu `varis` günü hedefe ulaşır. Geçersiz emirde {tamam:false, hata} döner. */
+export function yuruyusBaslat(durum, veri, p, tip, hedef) {
+  const sure = yuruyusSuresi(durum, veri, p, tip, hedef);
+  if (sure === null) return { tamam: false, hata: tip === "sefer" ? "Bu ile sefer açılamaz." : "Ordu oraya yürüyemez." };
+  const s = durum.sehzadeler[p];
+  if (tip === "sefer" && s.asker < EN_AZ_SEFER_ASKERI) return { tamam: false, hata: "Sefer için yeterli asker yok." };
+  s.yuruyus = { tip, hedef, nereden: s.konum, durum: s.durum, cikis: durum.gun, varis: durum.gun + sure };
+  const sahip = durum.bolgeler[hedef].sahip;
+  const ad = veri.sehzade[p].ad;
+  const il = veri.bolge[hedef].kisa;
+  gunlugeYaz(durum, {
+    tip: "yuruyus",
+    kim: p,
+    hedef: tip === "sefer" && sahip !== p ? sahip : null,
+    // Yürüyüş haberi yalnız yürüyene ve üstüne yüründüğü kişiye ulaşır.
+    gizli: p !== durum.oyuncu && sahip !== durum.oyuncu,
+    veri: { tip, bolge: hedef, gun: sure, varis: s.yuruyus.varis },
+    metin: tip === "sefer" ? `${ad} ordusu ${il} üzerine yürüyüşe geçti; ${sure} gün sonra varır.` : `${ad} ordusu ${il} iline doğru yola çıktı; ${sure} gün sonra varır.`,
+  });
+  return { tamam: true, yuruyus: true, tip, bolge: hedef, gun: sure, varis: s.yuruyus.varis };
+}
+
+/** Verilmiş ordu emrinden vazgeçilir; ordu yerinde kalır. */
+export function yuruyusIptal(durum, veri, p) {
+  const s = durum.sehzadeler[p];
+  if (!s.yuruyus) return { tamam: false, hata: "Verilmiş bir yürüyüş emri yok." };
+  const y = s.yuruyus;
+  s.yuruyus = null;
+  gunlugeYaz(durum, { tip: "yuruyus_iptal", kim: p, gizli: p !== durum.oyuncu, veri: { tip: y.tip, bolge: y.hedef }, metin: `${veri.sehzade[p].ad}, ${veri.bolge[y.hedef].kisa} yürüyüşünden vazgeçti; ordu yerinde kaldı.` });
+  return { tamam: true };
+}
+
+/**
+ * Günü gelen yürüyüşleri sonuçlandırır: ordu hedefe varır, sefer ise muharebe o gün olur.
+ * Yolda geçen sürede koşullar değiştiyse (ordu yerinden oldu, hedef artık geçerli değil) emir düşer.
+ * Bir yürüyüş sonuçlandıysa true döner.
+ */
+export function yuruyusleriIsle(durum, veri) {
+  let oldu = false;
+  for (const p of veri.sehzadeSirasi) {
+    const s = durum.sehzadeler[p];
+    const y = s.yuruyus;
+    if (!y || y.varis > durum.gun) continue;
+    s.yuruyus = null;
+    oldu = true;
+    if (!s.hayatta) continue;
+    const gecerli = s.durum === y.durum && s.konum === y.nereden;
+    const r = !gecerli ? { tamam: false } : y.tip === "sefer" ? seferYap(durum, veri, p, y.hedef) : intikalYap(durum, veri, p, y.hedef);
+    if (!r.tamam) {
+      gunlugeYaz(durum, { tip: "yuruyus_iptal", kim: p, gizli: p !== durum.oyuncu, veri: { tip: y.tip, bolge: y.hedef }, metin: `${veri.sehzade[p].ad} ordusunun ${veri.bolge[y.hedef].kisa} yürüyüşü yarıda kaldı: yol kapandı ya da hedef değişti.` });
+    }
+  }
+  return oldu;
+}
+
 /** Mevsim sonu: kuşatmalar ilerler, kuşatan ordu erir, vakti dolan kale düşer. */
 /** Bir mevsimlik kuşatma ilerlemesi kaç günde birikir. En kısa mevsim (kış) 90 gündür. */
 export const KUSATMA_MEVSIM_GUNU = 90;
 const KUSATMA_PAYI = 1e-9;
-/** Mevsim kapanışında başlayan kuşatmanın ilk mevsimden eksik kalan payı: 15 gün. */
-export const KUSATMA_EN_AZ = 1 / 6;
-
-/** Surun dayanma süresi, mevsim cinsinden: sur 2 bir, sur 3 iki, sur 4 üç mevsim. */
+/** Surun dayanma süresi, mevsim cinsinden: sur 2 yarım (45 gün), sur 3 bir buçuk, sur 4 iki buçuk mevsim. */
 export function kusatmaSuresi(kale) {
-  return Math.max(1, kale - 1);
+  return Math.max(0.5, kale - 1.5);
 }
 
 /** Kuşatma sürdürülebiliyor mu? (Kuşatan hayatta, hükümdar, ordusu surların önünde, il hâlâ başkasının.) */
@@ -885,16 +960,6 @@ export function kusatmalariIsle(durum, veri, { ilerleme = true } = {}) {
       continue;
     }
     if (ilerleme) k.ilerleme += (S >= G * 1.5 ? 1.25 : 1) * (kis ? 0.5 : 1);
-    // Mevsim kapanışında (rakiplerin hamlesiyle) yeni başlayan kuşatma, hazırlığı biten mevsimde yapılmış
-    // sayılır ve peşin pay alır. Pay, kalenin mevsimlik motordaki düşüş kapanışından yaklaşık 15 gün sonra
-    // düşeceği kadardır (o motorda ilk ilerleme başladığı kapanışta işlenir, sur 2 kale o an düşerdi; şimdi
-    // savunana en az 15 gün kalır). Rakip hamleleri güne taşınınca bu kural kalkacak.
-    else if (k.ilerleme === 0) {
-      const hiz = kusatmaHizi(durum, veri, bolgeId, k);
-      const gereken = kusatmaSuresi(b.kale);
-      const kalanKapanis = Math.ceil(gereken / hiz - KUSATMA_PAYI) - 1;
-      k.ilerleme = Math.max(0, gereken - kalanKapanis * hiz - KUSATMA_EN_AZ);
-    }
     if (k.icerde && durum.sehzadeler[k.icerde].hayatta) {
       const ic = durum.sehzadeler[k.icerde];
       ic.asker = Math.max(0, ic.asker - Math.ceil(ic.asker * 0.04));

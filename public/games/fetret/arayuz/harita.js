@@ -347,6 +347,29 @@ export function haritaKur(kap, { harita, veri, olaylar }) {
         kat.ordu.append(el);
       });
     }
+    // Yoldaki ordular: oyuncunun kendi yürüyüşü ve oyuncunun iline yürüyen rakipler kesik okla gösterilir.
+    for (const p of veri.sehzadeSirasi) {
+      const y = durum.sehzadeler[p].yuruyus;
+      if (!y || !y.nereden || !harita.iller[y.nereden] || !harita.iller[y.hedef]) continue;
+      if (p !== durum.oyuncu && durum.bolgeler[y.hedef].sahip !== durum.oyuncu) continue;
+      const [x1, y1] = harita.iller[y.nereden].sehir.nokta;
+      const [x2, y2] = harita.iller[y.hedef].sehir.nokta;
+      const boy = Math.hypot(x2 - x1, y2 - y1) || 1;
+      // Ok, hedef şehrin işaretine binmesin diye biraz önce biter.
+      const ux = x2 - ((x2 - x1) / boy) * 16;
+      const uy = y2 - ((y2 - y1) / boy) * 16;
+      const aci = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+      kat.ordu.append(
+        s(
+          "g",
+          { class: ["yuruyus-oku", p === durum.oyuncu ? "yuruyus-benim" : "yuruyus-dusman", y.tip === "sefer" ? "yuruyus-sefer" : ""].join(" "), style: `color:${veri.sehzade[p].renk}` },
+          s("line", { class: "yuruyus-kilif", x1, y1, x2: ux, y2: uy }),
+          s("line", { class: "yuruyus-cizgi", x1, y1, x2: ux, y2: uy }),
+          s("path", { d: "M0 0 L-9 -5 L-9 5 Z", transform: `translate(${ux} ${uy}) rotate(${aci})` }),
+          s("title", {}, `${veri.sehzade[p].ad} ordusu ${veri.bolge[y.hedef].kisa} ${y.tip === "sefer" ? "üzerine yürüyor" : "iline gidiyor"}: ${Math.max(0, y.varis - durum.gun)} gün kaldı`),
+        ),
+      );
+    }
     for (const [il, k] of Object.entries(durum.kusatmalar)) {
       const [x, y] = harita.iller[il].sehir.nokta;
       const gereken = kusatmaSuresi(durum.bolgeler[il].kale);

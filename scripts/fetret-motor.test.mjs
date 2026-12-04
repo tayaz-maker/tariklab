@@ -183,7 +183,7 @@ test("meşruiyet 0-100 arasında kalır, 70'in üstünde kazanç küçülür, ba
   const e = sakin("isa");
   Object.assign(e.sehzadeler.isa.mesruiyet, { hanedan: 90, ulema: 20, gazi: 55, halk: 50 });
   e.sehzadeler.isa.siyasetler = [];
-  const sonra = M.turuBitir(e, veri).durum.sehzadeler.isa.mesruiyet;
+  const sonra = mevsimGecir(e).sehzadeler.isa.mesruiyet;
   assert.equal(AKIS.oran, 0.08);
   assert.equal(sonra.hanedan, 87.6);
   assert.equal(sonra.ulema, 21.6);
@@ -897,7 +897,7 @@ test("kuşatma: surlu il hemen düşmez, mevsim mevsim ilerler; hücum hızland�
   // Sur 3: bir mevsim ve 15 gün dayanır (günlük işleyiş; eski mevsimlik motorda ilk ilerleme başladığı mevsimin
   // kapanışında hemen eklenir, kale ikinci kapanışta düşerdi).
   assert.equal(M.ozet(d, veri).kusatmalar[0].gereken, M.kusatmaSuresi(3));
-  assert.equal(M.kusatmaSuresi(3), 2);
+  assert.equal(M.kusatmaSuresi(3), 1.5);
   const askerOnce = d.sehzadeler.suleyman.asker;
   kusatmalariIsle(d, veri);
   assert.equal(d.bolgeler.bursa.sahip, "isa", "üç surlu kale tek mevsimde düşmez");
@@ -1065,7 +1065,7 @@ test("siyasetler: en çok üç, birbirini dışlayanlar birlikte olmaz, değişt
   assert.ok(M.siyasetCarpani(d, veri, "mehmed", "muharebe") > 1);
   // Mevsimlik etki: vakıf muafiyeti ulemayı besler.
   const once = d.sehzadeler.mehmed.mesruiyet.ulema;
-  const sonra = M.turuBitir(d, veri).durum;
+  const sonra = mevsimGecir(d);
   assert.ok(sonra.sehzadeler.mehmed.mesruiyet.ulema > once);
   assert.ok(sonra.sehzadeler.mehmed.degisim.some((x) => x.neden.startsWith("Siyaset:")));
   // Bekleme süresi dolunca kaldırılabilir.
@@ -1265,13 +1265,24 @@ test("ücretli askerin sonuçları: ulufesi ağırdır, ulufe çıkmazsa hepsi d
     e.sehzadeler.suleyman.akce = 1000; // hazine dolu: firar olmasın
     if (i < U.sure - 2) assert.equal(e.sehzadeler.suleyman.ucretli, U.boluk, `${i + 1}. mevsim sonunda ücretli hâlâ orduda olmalı`);
   }
-  e = mevsimGecir(e, 1);
+  // Son mevsim gün gün işlenir: sözleşmenin bittiği günün öncesi ve sonrası ölçülür (araya başka olay girmesin).
+  const sonMevsim = e.tur + 1;
+  let bitisOncesi = null;
+  let bitisSonrasi = null;
+  for (let i = 0; i < 100 && !e.sonuc && e.tur < sonMevsim; i++) {
+    const onceki = e.sehzadeler.suleyman;
+    e = kararlariKapat(M.gunuIlerlet(kararlariKapat(e), veri).durum);
+    if (bitisOncesi === null && onceki.ucretli > 0 && e.sehzadeler.suleyman.ucretli === 0) {
+      bitisOncesi = onceki.asker;
+      bitisSonrasi = e.sehzadeler.suleyman.asker;
+    }
+  }
   assert.equal(e.sehzadeler.suleyman.ucretli, 0, "sözleşme dolunca ücretli kalmamalı");
   assert.equal(e.sehzadeler.suleyman.ucretliBitis, null);
   const bitis = e.gunluk.find((g) => g.tip === "ucretli_bitti" && g.kim === "suleyman");
   assert.ok(bitis, "sözleşmenin bittiği günlüğe yazılmalı");
   assert.equal(bitis.veri.giden, U.boluk);
-  assert.ok(e.sehzadeler.suleyman.asker <= askerOnce - U.boluk + 0.001 || e.sehzadeler.suleyman.asker < askerOnce, "dağılan bölükler ordudan düşmeli");
+  assert.ok(askerOnce > 0 && bitisOncesi !== null && bitisSonrasi <= bitisOncesi - U.boluk + 0.001, "dağılan bölükler ordudan düşmeli");
   assert.deepEqual(degismezler(e, { turSiniri: true }), []);
 
   // 2) Ulufe çıkmazsa: parayla gelen ilk giden olur, olağan asker yerinde kalır.

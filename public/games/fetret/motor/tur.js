@@ -1,4 +1,4 @@
-import { karistir, sans, sinirla, zarTam } from "./rng.js";
+import { sans, sinirla, tohumdan, zarTam } from "./rng.js";
 import { MESRUIYET } from "./veri.js";
 import { turAdi, turBilgisi } from "./takvim.js";
 import {
@@ -6,7 +6,8 @@ import {
 } from "./durum.js";
 import { erisir, hafizaEkle, lutufEkle, makamdanDusur, sadakatGuncelle } from "./sadakat.js";
 import { esirDus, esirKarariUygula, sonucKontrol, surguneGit, tutsaklariSal } from "./kardes.js";
-import { konumlariDuzelt, kusatmalariGunluk, kusatmalariIsle } from "./savas.js";
+import { konumlariDuzelt, kusatmalariGunluk, kusatmalariIsle, yuruyusleriIsle } from "./savas.js";
+import { gunNedenleri, mevsimIzi, turBasiGunu } from "./cekirdek/mevsim-koprusu.js";
 import { gunRitmi } from "./cekirdek/gun.js";
 import { tertipleriIlerlet } from "./tertip.js";
 import { AHIT_ADI, ahitKur, ahitleriIsle } from "./ahit.js";
@@ -639,16 +640,8 @@ export function turBasi(durum, veri) {
  * yıl sonu kaydı, takvim, sonuç; ardından yeni mevsimin başı (turBasi).
  * Gelir ve gider burada mevsimin son ayı içindir; ilk iki ay kendi ay başında işlenmiştir.
  */
-function mevsimKapat(durum, veri, ayar = {}) {
+function mevsimKapat(durum, veri) {
   if (durum.sonuc) return;
-  const oyuncu = durum.sehzadeler[durum.oyuncu];
-  for (const p of karistir(durum, veri.sehzadeSirasi)) {
-    if (p === durum.oyuncu) continue;
-    yzOyna(durum, veri, p, ayar);
-    konumlariDuzelt(durum, veri);
-    if (!oyuncu.hayatta) break;
-  }
-  if (sonucKontrol(durum, veri)) return;
   timurCapulu(durum, veri);
   kusatmalariIsle(durum, veri, { ilerleme: false });
   tertipleriIlerlet(durum, veri);
@@ -672,12 +665,41 @@ function mevsimKapat(durum, veri, ayar = {}) {
   turBasi(durum, veri);
 }
 
+/** Rakiplerin mevsim içindeki oyun günleri: ilk rakip 5.–14., ikinci 25.–34., üçüncü 45.–54. gün. */
+export const RAKIP_GUNU = { ilk: 5, aralik: 20, oynama: 10 };
+
+/**
+ * Rakip şehzadenin bu mevsim oynayacağı gün (mevsimin ilk gününden sayılır). Sıra her mevsim döner,
+ * gün oyunun tohumuna bağlıdır: aynı oyun hep aynı günleri verir, zar harcanmaz.
+ */
+export function rakipGunu(durum, veri, p) {
+  const rakipler = veri.sehzadeSirasi.filter((q) => q !== durum.oyuncu);
+  const sira = rakipler.indexOf(p);
+  if (sira < 0) return null;
+  const yuva = (sira + durum.tur) % rakipler.length;
+  let h = (tohumdan(durum.tohum) ^ Math.imul(durum.tur + 1, 2654435761) ^ Math.imul(sira + 1, 40503)) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
+  return RAKIP_GUNU.ilk + yuva * RAKIP_GUNU.aralik + ((h >>> 8) % RAKIP_GUNU.oynama);
+}
+
+/** Bugün oynama sırası gelen rakipler hamlelerini yapar. */
+function rakipleriOynat(durum, veri, ayar) {
+  const mevsimGunu = durum.gun - turBasiGunu(durum.tur);
+  for (const p of veri.sehzadeSirasi) {
+    if (p === durum.oyuncu || rakipGunu(durum, veri, p) !== mevsimGunu) continue;
+    yzOyna(durum, veri, p, ayar);
+    konumlariDuzelt(durum, veri);
+    if (sonucKontrol(durum, veri)) return;
+  }
+}
+
 /** Mevsimlik gelir ve giderin bir aya düşen payı. */
 export const AY_PAYI = 1 / 3;
 
 /**
  * Bir gün ilerletir (durumu DEĞİŞTİRİR). Üç ritim:
- * - her gün: kuşatmalar ilerler; dayanma süresi dolan kale o gün düşer;
+ * - her gün: kuşatmalar ilerler, dayanma süresi dolan kale o gün düşer; yürüyen ordular varır (sefer ise
+ *   muharebe o gün olur); oynama günü gelen rakip hamlesini yapar;
  * - her ayın 1'i: gelir ve giderin o aya düşen payı işlenir;
  * - mevsimin ilk günü (1 Mart, 1 Haziran, 1 Eylül, 1 Aralık): mevsim kapanışı (mevsimKapat).
  */
@@ -690,8 +712,17 @@ export function gunIsleIc(durum, veri, ayar = {}) {
     if (sonucKontrol(durum, veri)) return;
     bekleyenleriAyikla(durum, veri);
   }
-  if (ritim.mevsimBasi) mevsimKapat(durum, veri, ayar);
-  else if (ritim.ayBasi) {
+  if (yuruyusleriIsle(durum, veri)) {
+    konumlariDuzelt(durum, veri);
+    if (sonucKontrol(durum, veri)) return;
+    bekleyenleriAyikla(durum, veri);
+  }
+  if (ritim.mevsimBasi) mevsimKapat(durum, veri);
+  if (durum.sonuc) return;
+  rakipleriOynat(durum, veri, ayar);
+  if (durum.sonuc) return;
+  if (ritim.mevsimBasi) return;
+  if (ritim.ayBasi) {
     ekonomiIsle(durum, veri, { pay: AY_PAYI, hesap: false });
     konumlariDuzelt(durum, veri);
     sonucKontrol(durum, veri);
@@ -700,7 +731,8 @@ export function gunIsleIc(durum, veri, ayar = {}) {
 
 /**
  * Mevsimi sonuna dek işler: günler tek tek geçer, mevsim kapanır, yeni mevsim başlar.
- * `kararBekle` doğruysa oyuncunun kararını isteyen bir olay çıktığı gün durur (mevsim kapanmadan dönebilir).
+ * `kararBekle` doğruysa oyuncunun kararını isteyen bir olay çıktığı, bir çarpışmaya girdiği ya da üstüne
+ * ordu yürüdüğü gün durur (mevsim kapanmadan dönebilir).
  */
 export function turSonu(durum, veri, ayar = {}) {
   if (durum.sonuc) return;
@@ -708,6 +740,9 @@ export function turSonu(durum, veri, ayar = {}) {
   let guvenlik = 0;
   while (!durum.sonuc && durum.tur < hedef && guvenlik++ < 120) {
     if (ayar.kararBekle && durum.bekleyen.length) return;
+    const once = ayar.kararBekle ? mevsimIzi(durum) : null;
     gunIsleIc(durum, veri, ayar);
+    // Oyuncunun taraf olduğu bir çarpışma ya da üstüne yürüyen ordu: o gün durulur, oyuncu karşılık verebilsin.
+    if (once && durum.tur < hedef && gunNedenleri(once, mevsimIzi(durum)).some((n) => n === "muharebe" || n === "dusman_sinirda")) return;
   }
 }

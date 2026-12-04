@@ -35,16 +35,24 @@ export function gundenTura(gun) {
   return tur < 0 ? -1 : tur;
 }
 
+/** Çarpışma sayılan günlük kayıtları: sefer (meydan, garnizon, yardım), kuşatma kurma, hücum, karşılama. */
+const MUHAREBE_KAYITLARI = new Set(["sefer", "kusatma", "hucum", "karsilama"]);
+
 /** Oyuncunun durumundan, mevsim kapanışında karşılaştırılacak küçük bir özet çıkarır. */
 export function mevsimIzi(durum) {
   const p = durum.oyuncu;
   const benim = (bolge) => durum.bolgeler[bolge]?.sahip === p;
   const kusatmalar = Object.entries(durum.kusatmalar ?? {});
+  const gunluk = durum.gunluk ?? [];
+  const bana = (g) => g.kim === p || g.hedef === p;
   return {
     tur: durum.tur,
+    // Oyuncunun taraf olduğu çarpışmalar ve üstüne yürüyen ordular (günlükteki sayıları).
+    muharebe: gunluk.reduce((n, g) => n + (MUHAREBE_KAYITLARI.has(g.tip) && bana(g) ? 1 : 0), 0),
+    yuruyen: gunluk.reduce((n, g) => n + (g.tip === "yuruyus" && g.hedef === p ? 1 : 0), 0),
     akce: durum.sehzadeler[p]?.akce ?? 0,
     // Oyuncunun ödeyemediği ulufe sayısı (motor hazineyi sıfırda tutar; eksiye düştüğü günlükten anlaşılır).
-    ulufe: (durum.gunluk ?? []).reduce((n, g) => n + (g.tip === "ulufe" && g.kim === p ? 1 : 0), 0),
+    ulufe: gunluk.reduce((n, g) => n + (g.tip === "ulufe" && g.kim === p ? 1 : 0), 0),
     // Topraklarımdaki kuşatmalar ve benim yürüttüğüm kuşatmalar.
     banaKarsi: kusatmalar.filter(([b]) => benim(b)).map(([b]) => b),
     benim: kusatmalar.filter(([, k]) => k.kim === p).map(([b]) => b),
@@ -61,7 +69,9 @@ export function gunNedenleri(once, sonra) {
   const n = [];
   if (sonra.bitti) n.push("oyun_sonu");
   if (sonra.bekleyen > 0) n.push("karar_olayi");
-  if (sonra.banaKarsi.some((b) => !once.banaKarsi.includes(b))) n.push("dusman_sinirda");
+  if (sonra.muharebe > once.muharebe) n.push("muharebe");
+  if (sonra.banaKarsi.some((b) => !once.banaKarsi.includes(b)) || sonra.yuruyen > once.yuruyen)
+    n.push("dusman_sinirda");
   const biten = (eski, yeni) => eski.some((b) => !yeni.includes(b));
   if (biten(once.benim, sonra.benim) || biten(once.banaKarsi, sonra.banaKarsi))
     n.push("kusatma_sonucu");

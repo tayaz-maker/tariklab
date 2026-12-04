@@ -37,7 +37,7 @@ export { EKONOMI, UCRETLI, gelirDokumu, giderDokumu, dengeDestegi, ucretliSayisi
 export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri } from "./kartlar.js";
 export { hedefDurumu } from "./hedef.js";
 export { DUNYA_OLAYLARI, AHIT_RET_KINI, AY_PAYI } from "./tur.js";
-export { KUSATMA_MEVSIM_GUNU, KUSATMA_EN_AZ, kusatmaSuresi } from "./savas.js";
+export { KUSATMA_MEVSIM_GUNU, YURUYUS, kusatmaSuresi, yuruyusSuresi } from "./savas.js";
 export { kosulSaglar, enGucluRakip } from "./kosul.js";
 export { KIN_ESIGI, divanPuani, siyasetPuanlari } from "./rakip.js";
 export { tarihiAn, tarihtenSapma, tarihiSonuc } from "./tarih.js";

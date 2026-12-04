@@ -4,7 +4,7 @@ import {
   ahitBul, bolgeleri, gucPayi, gunlugeYaz, hamGelir, insanGucu, kinEkle, kusatmasi, makamSahibi, mesruiyetEkle, ozellikVar, serbestler, siyasetVar, taraftarlar, yasayanlar, sarayaYerles,
 } from "./durum.js";
 import { hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat.js";
-import { DURUSLAR, DURUS_ADI, EN_AZ_SEFER_ASKERI, hucumYap, intikalHedefleri, intikalYap, seferHedefleri, seferYap } from "./savas.js";
+import { DURUSLAR, DURUS_ADI, EN_AZ_SEFER_ASKERI, hucumYap, intikalHedefleri, seferHedefleri, yuruyusBaslat, yuruyusIptal } from "./savas.js";
 import { esirDus, kardesKani, saliver, zindandanKac } from "./kardes.js";
 import { TERTIP_TURLERI, tertipBaslat, tertipMetni, tertipSecenekleri, tertipUygula } from "./tertip.js";
 import { AHIT_ADI, ahitDegerlendir, ahitKur, aralarindaKusatma } from "./ahit.js";
@@ -34,7 +34,7 @@ export const SINIF = {
   intikal: "ordu", sefer: "ordu", hucum: "ordu", akin: "ordu",
   vergi: "divan", asker: "divan", ucretli: "divan", taraftar: "divan", lutuf: "divan", elci: "divan", ahit: "divan", imar: "divan", divan: "divan",
   ilan: "divan", tertip: "divan", tertipUygula: "divan", tedbir: "divan", iade: "divan", infaz: "divan", saliver: "divan", siginma: "divan", kacis: "divan",
-  ata: "serbest", siyaset: "serbest", tertipBirak: "serbest", durus: "serbest", bekle: "serbest",
+  ata: "serbest", siyaset: "serbest", tertipBirak: "serbest", yuruyusIptal: "serbest", durus: "serbest", bekle: "serbest",
 };
 
 export const EYLEM_ADI = {
@@ -42,7 +42,7 @@ export const EYLEM_ADI = {
   vergi: "Salma sal", asker: "Asker yaz", ucretli: "Ücretli asker tut", taraftar: "Taraftar topla", lutuf: "İhsanda bulun", elci: "Elçi gönder", ahit: "Kardeşe ahit öner",
   imar: "İmar et", divan: "Divan kur, adalet dağıt", ilan: "Hükümdarlık ilan et", tertip: "Tertip kur", tertipUygula: "Tertibi uygula",
   tedbir: "Tedbir al", iade: "Sığınan kardeşin iadesini iste", infaz: "Tutsak kardeşi idam ettir", saliver: "Tutsak kardeşi salıver",
-  siginma: "Başka saraya sığın", kacis: "Kaçmayı dene", ata: "Makama ata", siyaset: "Siyaset değiştir", tertipBirak: "Tertipten vazgeç",
+  siginma: "Başka saraya sığın", kacis: "Kaçmayı dene", ata: "Makama ata", siyaset: "Siyaset değiştir", tertipBirak: "Tertipten vazgeç", yuruyusIptal: "Yürüyüş emrini geri al",
   durus: "Ordunun duruşunu değiştir", bekle: "Bekle",
 };
 
@@ -77,7 +77,8 @@ export function kalanEp(durum, veri, p) {
 }
 
 export function orduHakki(durum, p) {
-  return !durum.turKaydi[p]?.ordu;
+  // Yoldaki ordu yeni emir almaz (emir mevsimi aşsa bile).
+  return !durum.turKaydi[p]?.ordu && !durum.sehzadeler[p]?.yuruyus;
 }
 
 /**
@@ -235,6 +236,7 @@ export function gecerliEylemler(durum, veri, p) {
   }
   for (const t of durum.tertipler) if (t.kim === p) liste.push({ tip: "tertipBirak", id: t.id });
   if (hukumdar) for (const deger of DURUSLAR) if (deger !== s.durus) liste.push({ tip: "durus", deger });
+  if (s.yuruyus) liste.push({ tip: "yuruyusIptal" });
   liste.push({ tip: "bekle" });
   return liste;
 }
@@ -319,10 +321,12 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
 
   switch (eylem.tip) {
     case "intikal":
-      sonuc = intikalYap(durum, veri, p, eylem.hedef);
-      break;
     case "sefer":
-      sonuc = seferYap(durum, veri, p, eylem.hedef);
+      // Emir verilir; ordu yürüyüş süresi dolunca varır ve sonuç o gün alınır (tur.js: gunIsleIc).
+      sonuc = yuruyusBaslat(durum, veri, p, eylem.tip, eylem.hedef);
+      break;
+    case "yuruyusIptal":
+      sonuc = yuruyusIptal(durum, veri, p);
       break;
     case "hucum":
       sonuc = hucumYap(durum, veri, p);

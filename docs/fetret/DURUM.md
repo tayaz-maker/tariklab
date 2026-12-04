@@ -36,21 +36,30 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   denenebilir önizleme (`/games/fetret/onizleme/zaman-carki.html`) — **PR açık, incelemede**.
 - Çark canlı oyuna bağlı. **Gün motoru (PR-1b, 1. parça)** ile oyun durumu günü kendi taşır (`durum.gun`; sürüm 2
   kayıtlarına mevsim başı günü yazılarak açılır, kayıt sürümü değişmedi). `motor/tur.js` üç ritimle işler:
-  - **her gün:** kuşatmalar ilerler; kale, dayanma süresinin dolduğu gün düşer (sur 2 bir, sur 3 iki, sur 4 üç mevsim;
-    üstün kuşatan 1,25 kat hızlı, kış yarı hız);
+  - **her gün:** kuşatmalar ilerler; kale, dayanma süresinin dolduğu gün düşer (sur 2 yarım mevsim = 45 gün, sur 3 bir
+    buçuk, sur 4 iki buçuk mevsim; üstün kuşatan 1,25 kat hızlı, kış yarı hız). Yürüyen ordular varır; oynama günü gelen
+    rakip hamlesini yapar;
   - **her ayın 1'i:** gelir ve giderin üçte biri hazineye işlenir (hazine mevsim içinde eksiye düşebilir);
-  - **mevsimin ilk günü:** mevsim kapanışı (rakip hamleleri, ulufe hesabı ve firar, sadakat, iller, olaylar).
+  - **mevsimin ilk günü:** mevsim kapanışı (ulufe hesabı ve firar, sadakat, meşruiyet, iller, olaylar).
+- **Yürüyüş (PR-1b, 2. parça):** sefer ve intikal artık emirdir. Komşu ile 10 gün, boğaz geçişi 20 gün, iki konaklık
+  intikal 20 gün, sürgünün seferi 15 gün, huruç 1 gün; kış yolu 1,5 kat uzatır. Ordu varış gününe dek eski yerinde sayılır
+  (orada savunur), muharebe varış günü olur. Emir yolda geri alınabilir; ordu hakkı geri gelmez. Yolda koşullar değişirse
+  (ordu yerinden oldu, hedef geçersizleşti) emir düşer. Alan: `sehzadeler[p].yuruyus` (eski kayıtlara `null` yazılır).
+- **Rakip günleri:** rakipler mevsim kapanışında toplu oynamaz; her biri mevsim içinde kendi gününde oynar (5.–14.,
+  25.–34., 45.–54. gün; sıra her mevsim döner, gün oyunun tohumuna bağlıdır, zar harcanmaz). Bir önceki parçadaki
+  "kapanışta başlayan kuşatmaya peşin pay" geçici kuralı kaldırıldı.
+- **Durma nedenleri:** oyuncunun taraf olduğu çarpışma (`muharebe`) ve üstüne yürüyen ordu (`dusman_sinirda`) saati de
+  "Mevsimi bitir"i de o gün durdurur; haber penceresi açılır, oyuncu karşılık verebilir.
 - Saatin yalnız tercihleri (hız, biçim, durma ayarları) `tariklab.fetret.saat` anahtarında durur; gün oyun kaydındadır.
 - Saat kuralı: takvim önce bir gün ilerler, sonra varılan gün işlenir; saat bir olayda durduğunda görünen tarih olayın tarihidir.
-- **Geçici kural:** rakipler hâlâ mevsim kapanışında oynar. Kapanışta başlayan kuşatma peşin pay alır (eski motordaki ilk
-  mevsim ilerlemesinin karşılığı, 15 gün eksiğiyle); rakip hamleleri güne taşınınca kalkacak.
-- **Denge ölçümü (200 oyun, bot):** zafer oranı mevsim motorunda Süleyman %24,5 · Mehmed %26 · Musa %15 · İsa %4; gün
-  motorunda %28 · %24,5 · %11 · %4,5 (örneklem hatası içinde).
-- Henüz mevsimlik kalanlar: ordu yürüyüşü ve seferler, rakip hamleleri, sadakat, il gelişimi, olay kartları.
+- **Denge ölçümü (200 oyun, bot), zafer oranı:** mevsim motoru Süleyman %24,5 · Mehmed %26 · Musa %15 · İsa %4; yürüyüşlü
+  gün motoru %25,5 · %29 · %13,5 · %4,5 (örneklem hatası içinde). Kuşatma süresi bu ölçümle ayarlandı: rakipler artık
+  mevsim ortasında kuşattığı için süre yarım mevsim kısaltıldı. Fark: Mehmed'in ölüm oranı %39,5'ten %30'a indi.
+- Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
 - PR-1a devamı: veri şemaları, dil altyapısı, kayıt sürüm 3.
-- PR-1b devamı: ordu yürüyüşünün ve rakip hamlelerinin güne taşınması, Divan Gücü.
+- PR-1b devamı: Divan Gücü; sadakat ve il işlerinin aya ya da güne taşınması.
 - Görseller: `GROK-ISTEMLERI.md` İstem 2.
 
 ## Veriyi yeniden üretmek
