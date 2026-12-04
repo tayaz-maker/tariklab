@@ -28,7 +28,8 @@ test("olay verisi: her olayda en az iki seçenek vardır; her etken bir olayda k
   const kullanilan = new Set();
   for (const k of olaylar) {
     assert.ok(k.secenekler.length >= 2, k.id);
-    assert.equal(k.etiket, "alternatif", `${k.id}: rastgele olay tarih iddiası taşımaz`);
+    // Tarih tetikli (zorunlu) olay belgeli olabilir; rastgele ve gecikmeli olaylar tarih iddiası taşımaz.
+    if (!k.zorunlu) assert.equal(k.etiket, "alternatif", `${k.id}: rastgele olay tarih iddiası taşımaz`);
     for (const sec of k.secenekler) {
       for (const e of [sec.etki, sec.zar?.etki, sec.zar?.yoksa])
         for (const id of Object.keys(e?.etken ?? {})) kullanilan.add(id);
@@ -253,7 +254,7 @@ test("kurgu kaynağı: kurgu kartlar KURGU anahtarını taşır; rastgele olayla
   const kurgu = ham.tarih.kaynaklar[M.KURGU_KAYNAK];
   assert.equal(kurgu.tur, "kurgu");
   assert.equal(kurgu.url, undefined, "kurgu kaynağının adresi olmaz");
-  for (const id of veri.olaySirasi) assert.deepEqual(veri.kart[id].kaynak, [M.KURGU_KAYNAK], id);
+  for (const id of veri.olaySirasi) if (!veri.kart[id].zorunlu) assert.deepEqual(veri.kart[id].kaynak, [M.KURGU_KAYNAK], id);
   for (const k of ham.kartlar.kartlar) {
     const kurguKart = k.kaynak.includes(M.KURGU_KAYNAK);
     assert.equal(kurguKart, /^Kurgusal/.test(k.kaynakNotu), `${k.id}: not ile anahtar uyuşmuyor`);

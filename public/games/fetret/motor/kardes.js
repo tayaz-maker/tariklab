@@ -1,3 +1,4 @@
+import { haneDagit } from "./aile.js";
 import { sans } from "./rng.js";
 import { tarihtenTura } from "./takvim.js";
 import { bolgeleri, gunlugeYaz, kinEkle, makamBecerisi, mesruiyetEkle, sarayaYerles, taraftarlar, yasayanlar, kinTabanli } from "./durum.js";
@@ -112,6 +113,7 @@ export function olumIsle(durum, veri, kurban, { sebep, fail = null, mirasci = nu
   topraklariDagit(durum, veri, kurban, mirasci);
   taraftarlariDagit(durum, kurban, fail);
   tutsaklariSal(durum, veri, kurban);
+  haneDagit(durum, veri, kurban, mirasci ?? fail);
   s.asker = 0;
   s.ucretli = 0;
   for (const kayit of Object.values(durum.aktorler)) kayit.sadakat[kurban] = 0;

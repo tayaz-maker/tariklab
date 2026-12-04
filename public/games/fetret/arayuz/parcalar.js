@@ -192,6 +192,10 @@ export function etkiParcalari(veri, etki) {
   for (const [id, n] of Object.entries(etki.kin ?? {})) p.push(parca(t("etki.kin", { kim: ad(veri, id), n: n_(n) }), n, true));
   for (const g of etki.ittifak ?? []) p.push({ metin: t("etki.ittifak", { kim: ad(veri, g) }), ton: "iyi" });
   for (const g of etki.ittifakBoz ?? []) p.push({ metin: t("etki.ittifakBoz", { kim: ad(veri, g) }), ton: "kotu" });
+  for (const g of etki.evlilik ?? []) p.push({ metin: t("aile.etki.evlilik", { kim: ad(veri, g) }), ton: "iyi" });
+  for (const [g, uyeler] of Object.entries(etki.rehine ?? {})) p.push({ metin: t("aile.etki.rehine", { kim: ad(veri, g), uye: uyeler.map((u) => veri.aile[u]?.ad ?? u).join(", ") }), ton: "kotu" });
+  for (const u of etki.aileEkle ?? []) p.push({ metin: u === "@cocuk" ? t("aile.etki.cocuk") : t("aile.etki.ekle", { uye: veri.aile[u]?.ad ?? u }), ton: "iyi" });
+  if (etki.aileOlum) p.push({ metin: t("aile.etki.olum"), ton: "kotu" });
   for (const [b, n] of Object.entries(etki.huzursuzluk ?? {})) p.push(parca(t("etki.huzursuzluk", { il: ad(veri, b), n: n_(n) }), n, true));
   for (const [b, n] of Object.entries(etki.yikim ?? {})) p.push(parca(t("etki.yikim", { il: ad(veri, b), n: n_(n) }), n, true));
   for (const [b, n] of Object.entries(etki.kale ?? {})) p.push(parca(t("etki.kale", { il: ad(veri, b), n: n_(n) }), n));

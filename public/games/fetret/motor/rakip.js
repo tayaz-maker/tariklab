@@ -381,6 +381,9 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
       // Haraç: gazi mizaçlı şehzade ister (tarihte Musa); sulhçu olan istemez. Yapay zekâ haracı kendiliğinden kaldırmaz.
       else if (e.tur === "haracIste") return k.saldirganlik > 0.6 ? 12 * k.saldirganlik : 0;
       else if (e.tur === "haracBirak") return 0;
+      // Rehine: yalnız gemisine muhtaç olduğu denizci güce, başka yol kalmayınca verir; geri alabiliyorsa alır.
+      else if (e.tur === "rehineVer") return a.gemi && sad < 55 && c.karsiYaka ? 9 : 0;
+      else if (e.tur === "rehineGeriAl") return 5;
       else puan = s.akce > c.fiyat.evlilik + 22 ? 9 * k.diplomasi * onem * gaziFren : 0;
       if (s.durum === "surgun" && s.saray === e.guc && sad < 50 && e.tur === "hediye") puan = 18;
       // Karşı yakada rakip var ama gemi yoksa: gemisi olan güçlerin gönlünü yapmak tek yoldur.

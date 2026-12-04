@@ -132,6 +132,15 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   altına inerse, sınır ya da taht yitirilirse, komşuya akın edilirse kesilir. Haracı kaldırmak: Gaziler −3, hatır +12.
   Dayanak: `kr.gelibolu_hukumleri` (Süleyman haracı kaldırdı) ve `kr.musa_culus` (Musa haraç istedi); tutar ve şartlar
   oyun soyutlamasıdır, Sırbistan ve Eflak için ayrı kayıt yoktur. Alan: `harac` (eski kayıtlara boş eklenir).
+- **Aile (PR-1d, 3. parça):** hane üyeleri (`oyun_verisi.json > aile`): Kasım, Fatma, Orhan (Süleyman'ın hanesi) ve
+  Murad (Mehmed'in oğlu; 1403-1404 tetiğiyle doğar, yıl çıkarımdır ve kartta belirtilir). Doğum yılı, anne adı yoktur.
+  Adı kaynaklarda olmayan çocuklar yalnız KURGU olaylarla doğar/ölür ve `kurgu: true` taşır. **Rehine:** elçi eylemi;
+  komşunun hatırı +8, bağlılık kalemi +10, Hanedan −2; ahit eşiği 55 → 45; rehinesini tutandan haraç istenmez; erkek
+  rehineyi tutana akın Hanedan −4 (taht adayı tehdidi); bağlılık 60 olunca geri istenir. Dayanak: `kr.rehineler`,
+  `kr.orhan_meselesi`; sayılar oyun dengesidir. **Evlilik:** Dulkadir ve Eflak kartları artık evlilik bağını kurar.
+  **Veraset:** yaş sırası (Süleyman, İsa, Mehmed, Musa); şehzade ölünce oğulları Bizans'a sığınır, rehineler yerinde
+  kalır, ötekiler mirasçıya geçer. Saray sekmesinde aile paneli, Divan sekmesinde meşruiyet dökümü (çubuk başına
+  tek tek neden). Alan: `aile` (eski kayıtlara başlangıç haneleriyle eklenir; eski rehine bayrakları okunur).
   Ölçüm (200 oyun): Süleyman %31 · Mehmed %32,5 · Musa %8 · İsa %4,5. **Rehine**, aile üyeleri oyuna girince (aile
   parçası) eklenecek.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.

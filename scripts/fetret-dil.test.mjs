@@ -132,6 +132,10 @@ test("ipucu kalıpları: etki dilindeki her anahtarın üç dilde kalıbı vard�
     bolge: "etki.bolge.sana",
     aktorTaraf: "etki.taraf.sana",
     etken: "etken.rozet",
+    evlilik: "aile.etki.evlilik",
+    rehine: "aile.etki.rehine",
+    aileEkle: "aile.etki.ekle",
+    aileOlum: "aile.etki.olum",
   };
   for (const anahtar of M.ETKI_ANAHTARLARI) {
     if (ozel[anahtar] === null) continue;

@@ -1,4 +1,5 @@
 import { HARAC } from "./diplomasi.js";
+import { AILE, rehineleri } from "./aile.js";
 import { kes, sinirla, zarAralik } from "./rng.js";
 import { MESRUIYET, MESRUIYET_ADI } from "./veri.js";
 import {
@@ -79,6 +80,7 @@ export function sadakatDokumu(durum, veri, aktorId, p, on = null) {
   if (durum.ittifak[p]?.[aktorId]) ekle("Ahit", 8);
   if (durum.evlilik[p]?.[aktorId]) ekle("Evlilik bağı", 6);
   if (durum.harac[p]?.[aktorId] !== undefined) ekle("Ona haraç ödüyor", HARAC.sadakat);
+  if (a.tur === "disguc" && rehineleri(durum, p, aktorId).length) ekle("Rehinesi elinde", AILE.rehineSadakat);
   if (s.durum === "surgun" && s.saray === aktorId) ekle("Misafir hakkı", 5);
   if (benim && kayit.makam) ekle("Divanda makamı var", oz("hirsli") ? 16 : 10);
   if (benim && !kayit.makam && oz("hirsli")) ekle("Makam bekliyor", -8);

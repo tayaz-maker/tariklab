@@ -679,7 +679,10 @@
             ],
             "bayrak": {
               "dulkadirDunuru": true
-            }
+            },
+            "evlilik": [
+              "dulkadir"
+            ]
           }
         },
         {
@@ -895,6 +898,9 @@
               "ulema": -3
             },
             "ittifak": [
+              "eflak"
+            ],
+            "evlilik": [
               "eflak"
             ]
           }
@@ -2522,6 +2528,12 @@
             },
             "bayrak": {
               "a_kasimRehin": true
+            },
+            "rehine": {
+              "bizans": [
+                "kasim",
+                "fatma"
+              ]
             }
           }
         },
@@ -2536,6 +2548,11 @@
             },
             "hafiza": {
               "bizans": 12
+            },
+            "rehine": {
+              "bizans": [
+                "orhan"
+              ]
             }
           }
         },
@@ -10370,6 +10387,11 @@
             },
             "bayrak": {
               "c_orhanBizansta": true
+            },
+            "rehine": {
+              "bizans": [
+                "orhan"
+              ]
             }
           }
         },
@@ -20896,6 +20918,150 @@
         }
       ],
       "tema": "diplomasi"
+    },
+    {
+      "id": "aile_murad_dogumu",
+      "baslik": "Bir oğlun oldu: Murad",
+      "metin": "Haremden müjde geldi: bir oğlun dünyaya geldi, adını Murad koydular. Lalalar ve beyler tebrik için kapıda bekliyor; hazinenin ve günün hâli ise ortada.",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "kaynakNotu": "Murad'ın (II. Murad) Mehmed'in oğlu olduğu kaynaklıdır (TDV-FETRET). Doğum yılı çıkarımdır ve kaynaklar çelişir: Uzunçarşılı (Osmanlı Tarihi I, TTK) 1421'de on sekiz yaşında olduğunu söyler, bu 1403'ü verir; aynı eserdeki başka bir yaş kaydı bununla bağdaşmaz (docs/fetret/data/karakterler.json, kisi.murad). Şehzadenin doğumu nasıl karşıladığı kurgudur.",
+      "celiski": true,
+      "kosul": {
+        "sehzade": [
+          "mehmed"
+        ],
+        "tarih": [
+          "1403-06",
+          "1404-05"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "tema": "saray",
+      "secenekler": [
+        {
+          "id": "senlik",
+          "metin": "Şehirde üç gün şenlik yaptırdın, fakire yemek dağıttırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "halk": 2,
+              "hanedan": 1
+            },
+            "aileEkle": [
+              "murad"
+            ]
+          },
+          "yz": 2
+        },
+        {
+          "id": "sade",
+          "metin": "Kurban kestirip şükrettin; hazineye dokunmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 1
+            },
+            "aileEkle": [
+              "murad"
+            ]
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_bir_evlat",
+      "baslik": "Hanede bir doğum",
+      "metin": "Evlilik bağı kurduğun haneden gelen hatun bir çocuk dünyaya getirdi. Saray halkı sevinçli; beyler ise hanedanın yarınını konuşuyor.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir doğuma dayanmaz. Adı kaynaklarda geçmeyen çocuk oyunda 'kurgu' diye işaretlenir.",
+      "kosul": {
+        "durum": "hukumdar",
+        "evli": true
+      },
+      "olay": true,
+      "mtth": 2400,
+      "tekrar": true,
+      "tema": "saray",
+      "secenekler": [
+        {
+          "id": "kutla",
+          "metin": "Doğumu şenlikle kutladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "hanedan": 2,
+              "halk": 1
+            },
+            "aileEkle": [
+              "@cocuk"
+            ]
+          },
+          "yz": 2
+        },
+        {
+          "id": "sessiz",
+          "metin": "Haberi saray içinde tuttun.",
+          "etiket": "alternatif",
+          "etki": {
+            "aileEkle": [
+              "@cocuk"
+            ]
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_cocuk_hastaligi",
+      "baslik": "Çocuk ateşler içinde",
+      "metin": "Hanenin küçüklerinden biri günlerdir ateşler içinde yatıyor. Hekimbaşı pahalı ilaçlardan ve uzak diyardan getirtilecek bir hekimden söz ediyor.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Yalnız adı kaynaklarda geçmeyen (kurgu) çocukları etkiler; kaynaklı hanedan üyeleri bu olayla ölmez.",
+      "kosul": {
+        "durum": "hukumdar",
+        "aileVar": [
+          "@kurguCocuk"
+        ]
+      },
+      "olay": true,
+      "mtth": 1800,
+      "tekrar": true,
+      "tema": "saray",
+      "secenekler": [
+        {
+          "id": "hekim",
+          "metin": "Hekimi getirttin, masraftan kaçınmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -6
+          },
+          "yz": 3
+        },
+        {
+          "id": "bekle",
+          "metin": "Dua ettirdin ve bekledin.",
+          "etiket": "alternatif",
+          "etki": {
+            "aileOlum": [
+              "@kurguCocuk"
+            ]
+          },
+          "yz": 1
+        }
+      ]
     }
   ]
 }

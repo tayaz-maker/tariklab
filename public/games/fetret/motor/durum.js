@@ -1,3 +1,4 @@
+import { aileBaslat } from "./aile.js";
 import { olayTohumu, tohumdan, sinirla } from "./rng.js";
 import { MESRUIYET } from "./veri.js";
 import { turAdi } from "./takvim.js";
@@ -36,6 +37,8 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     ahitler: [],
     ittifak: {},
     evlilik: {},
+    // Aile (aile.js): hanedan üyeleri; aile[üye] = { hane, hayatta, rehine }.
+    aile: aileBaslat(veri),
     // Haraç (diplomasi.js): harac[şehzade][komşu] = haracın bağlandığı gün.
     harac: {},
     turKaydi: {},
@@ -259,7 +262,7 @@ export function servetPayi(durum, p) {
   return toplam > 0 ? Math.max(0, durum.sehzadeler[p].akce) / toplam : 0;
 }
 
-/** Meşruiyeti değiştirir ve nedenini kaydeder (arayüzde "neden değişti" dökümü için son 20 neden tutulur). */
+/** Meşruiyeti değiştirir ve nedenini kaydeder (arayüzde "neden değişti" dökümü için son 40 neden tutulur). */
 export function mesruiyetEkle(durum, p, anahtar, n, neden = null) {
   if (!MESRUIYET.includes(anahtar)) throw new Error(`Bilinmeyen meşruiyet: ${anahtar}`);
   const s = durum.sehzadeler[p];
@@ -273,7 +276,7 @@ export function mesruiyetEkle(durum, p, anahtar, n, neden = null) {
     const sira = s.degisim.findIndex((d) => d.m === anahtar && d.neden === neden);
     const onceki = sira >= 0 ? s.degisim.splice(sira, 1)[0].n : 0;
     s.degisim.push({ t: durum.tur, m: anahtar, n: Math.round((onceki + fark) * 10) / 10 + 0, neden });
-    if (s.degisim.length > 20) s.degisim.shift();
+    if (s.degisim.length > 40) s.degisim.shift();
   }
 }
 
