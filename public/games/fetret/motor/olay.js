@@ -17,6 +17,9 @@ export { ETKEN_ALANLARI };
 export const OLAY = {
   enAzMtth: EN_AZ_MTTH, // veri denetimi: bundan sık olay tanımlanamaz
   tekrarGun: 720, // yinelenebilen olay aynı şehzadeye en erken bu kadar gün sonra yeniden gelir
+  // Sıklık tavanı: havuz ne kadar büyürse büyüsün bir şehzadeye rastgele olay ortalama bu kadar günde birden sık
+  // gelmez. Havuz küçükken (Σ 1/mtth tavanın altında) etkisizdir; olay sayısı arttıkça sıklık değil çeşit artar.
+  tavanGun: 220,
   gecikmeBekleme: 30, // koşulu tutmayan gecikmeli olay bu kadar gün daha bekler, sonra düşer
 };
 
@@ -41,6 +44,16 @@ export function toplamOlasilik(mtthler) {
   let us = 0;
   for (const m of mtthler) us += 1 / m;
   return 1 - Math.pow(2, -us);
+}
+
+/**
+ * Bir şehzadenin bugün rastgele olay görme olasılığı: uygun olayların toplam hızı, sıklık tavanıyla sınırlanır.
+ * Tavan yalnız günün olasılığını kısar; hangi olayın çıkacağı yine 1/mtth ağırlığıyla seçilir.
+ */
+export function olayOlasiligi(mtthler, tavanGun = OLAY.tavanGun) {
+  let us = 0;
+  for (const m of mtthler) us += 1 / m;
+  return 1 - Math.pow(2, -Math.min(us, 1 / tavanGun));
 }
 
 // --- Etkenler ---
@@ -149,7 +162,7 @@ export function olaylariIsle(durum, veri, { uygunMu, sun }) {
       .filter((k) => k.mtth && tekrarUygun(durum, p, k) && uygunMu(p, k));
     if (!uygun.length) continue;
     const z = olayZari(durum);
-    if (z >= toplamOlasilik(uygun.map((k) => k.mtth))) continue;
+    if (z >= olayOlasiligi(uygun.map((k) => k.mtth))) continue;
     // Olay çıktı: hangisi olduğu ikinci bir olay zarıyla, 1/mtth ağırlığıyla seçilir.
     const agirlik = uygun.map((k) => 1 / k.mtth);
     const toplam = agirlik.reduce((a, b) => a + b, 0);

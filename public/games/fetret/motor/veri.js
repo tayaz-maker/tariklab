@@ -24,6 +24,14 @@ export const KOSUL_ANAHTARLARI = [
   "bezginlik", "ahit", "mevsim", "ilSahibi", "rakip", "tarih", "evli", "aileVar",
 ];
 
+/**
+ * Rastgele olay kümeleri (docs/fetret/04-icerik-plani.md §6). Rastgele olay: `olay: true` olup `zorunlu` olmayan kart.
+ * Her rastgele olay bir kümeye aittir; küme sayım ve denge içindir, oyun kuralı değildir.
+ */
+/** İçerik planındaki sayı hedefleri (küme başına en az kaç rastgele olay). Denetim betiği sayımı bununla karşılaştırır. */
+export const OLAY_KUME_HEDEFI = { il_halk: 18, ordu: 14, saray: 14, uc: 10, ulema: 10, ticaret: 10, dis_saray: 8, hazine: 6, kisisel: 40 };
+export const OLAY_KUMELERI = ["il_halk", "ordu", "saray", "uc", "ulema", "ticaret", "dis_saray", "hazine", "kisisel"];
+
 /** Hedef ağacının dalları: tarihî yol, sağlamlaştırma (iç düzen), alt tarih. */
 export const HEDEF_DALLARI = ["tarihi", "saglam", "alt"];
 
@@ -660,6 +668,17 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
       if (kurguAnahtar) s.push(`${ad}: ${KURGU_KAYNAK} anahtarlı kart tarihRef taşıyamaz`);
       if (dizi(k.tarihRef).some((r) => krIds.has(r) && (tarih.kronoloji.find((x) => x.id === r).farkliAnlatim ?? 0) > 0) && k.etiket === "tarihte_olan" && k.celiski !== true)
         s.push(`${ad}: bağlandığı kayıtta kaynaklar farklı anlatıyor; 'celiski: true' olmalı`);
+    }
+    // Rastgele olay (olay, zorunlu değil): kümesi vardır, kurgudur, tarih iddiası taşımaz. Başka kart küme taşımaz.
+    if (k.olay && !k.zorunlu) {
+      if (!OLAY_KUMELERI.includes(k.kume)) s.push(`${ad}: rastgele olay 'kume' taşımalı (${OLAY_KUMELERI.join(", ")})`);
+      if (!kurguAnahtar || k.etiket !== "alternatif") s.push(`${ad}: rastgele olay ${KURGU_KAYNAK} kaynaklı ve 'alternatif' etiketli olmalı`);
+    } else if (k.kume !== undefined) s.push(`${ad}: 'kume' yalnız rastgele olayda olur`);
+    // Görsel: bir kronoloji kaydının sahnesi (kr.*) ya da genel sahne (genel.*). Dosya adı <kimlik>.webp.
+    if (k.gorsel !== undefined) {
+      if (!/^(kr\.[a-z0-9_]+|genel\.[a-z_]+)$/.test(k.gorsel)) s.push(`${ad}: gorsel 'kr.<kayıt>' ya da 'genel.<sahne>' olmalı`);
+      else if (k.gorsel.startsWith("kr.") && !krIds.has(k.gorsel)) s.push(`${ad}: gorsel kronolojide yok (${k.gorsel})`);
+      else if (k.gorsel.startsWith("kr.") && !dizi(k.tarihRef).includes(k.gorsel)) s.push(`${ad}: kr.* görseli kartın tarihRef kayıtlarından biri olmalı`);
     }
     // Olay motoru alanları: `olay` kartı mevsim çekilişinden çıkarır; `mtth` rastgele olayın ortalama süresidir (gün).
     if (k.olay !== undefined && k.olay !== true) s.push(`${ad}: olay yalnız true olabilir`);

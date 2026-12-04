@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { dirname, resolve, basename } from "node:path";
 import { fileURLToPath } from "node:url";
-import { veriDenetle } from "../public/games/fetret/motor/veri.js";
+import { OLAY_KUME_HEDEFI, veriDenetle } from "../public/games/fetret/motor/veri.js";
 
 const KOK = resolve(dirname(fileURLToPath(import.meta.url)), "../public/games/fetret/veri");
 const oku = (yol) => JSON.parse(readFileSync(yol, "utf8"));
@@ -61,6 +61,10 @@ for (const k of kartlar) {
 const say = (f) => kartlar.filter(f).length;
 console.log(`Dosya: ${dosyalar.map((d) => basename(d)).join(", ") || "(yalnız kartlar.json)"}`);
 console.log(`Toplam kart: ${kartlar.length} · tarihte olan: ${say((k) => k.etiket === "tarihte_olan")} · alternatif: ${say((k) => k.etiket === "alternatif")} · zorunlu: ${say((k) => k.zorunlu)} · çelişkili: ${say((k) => k.celiski)}`);
+// Rastgele olay sayımı: küme başına yazılan / içerik planındaki hedef. Hedefin altı hata değildir; kalan iş görünür.
+const kumeSayimi = Object.entries(OLAY_KUME_HEDEFI).map(([kume, hedef]) => `${kume} ${say((k) => k.kume === kume)}/${hedef}`);
+console.log(`Rastgele olay (küme: yazılan/hedef): ${kumeSayimi.join(" · ")}`);
+console.log(`Görseli olan kart: ${say((k) => k.gorsel)}/${kartlar.length}`);
 for (const u of uyarilar) console.log(`uyarı: ${u}`);
 const hepsiHata = [...hatalar, ...sorunlar];
 if (hepsiHata.length) {

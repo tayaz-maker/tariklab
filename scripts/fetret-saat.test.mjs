@@ -496,7 +496,8 @@ test("gün motoru: saatle (akan zaman ve tur tur) oynanan oyun aynı sonuca var�
 });
 
 test("gün motoru: gelir ve gider her ayın 1'inde, mevsimlik tutarın üçte biri olarak işlenir", () => {
-  let d = hazirOyun({ sehzade: "mehmed", mod: "tarihi", tohum: "ay-ekonomi" });
+  // Tohum, ilk mevsimde oyuncuya rastgele olay çıkmayan bir tohumdur (olay hazineyi oynatır, ölçümü bozar).
+  let d = hazirOyun({ sehzade: "mehmed", mod: "tarihi", tohum: "ay-ekonomi-2" });
   const p = d.oyuncu;
   const net = M.gelirDokumu(d, veri, p).toplam - M.giderDokumu(d, veri, p).toplam;
   const bas = d.sehzadeler[p].akce;
