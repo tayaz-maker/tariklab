@@ -147,4 +147,3 @@ içinde kaldı, hatta kolayda Musa ve İsa düştü.
 - **Bilinen eksikler:** İsa'nın zafer oranı kolayda yükselmiyor (ölüm oranı düşüyor, oyun fetretle bitiyor). Süleyman
   Serbest kipte zayıf (%14), Sıkı kipte güçlü (%50): toplam bantta ama kipler arası fark büyük. İsa Sıkı kipte %4.
 - Ölçüm, oyuncu koltuğundaki botu ölçer; gerçek oyuncunun sonucu farklı olabilir.
-
