@@ -187,5 +187,12 @@
   "motor.donem.kesinlik.gun": "{tarih}",
   "motor.donem.kesinlik.ay": "{tarih}",
   "motor.donem.kesinlik.yil": "{tarih}",
-  "motor.donem.kesinlik.aralik": "{tarih} (sources give a range)"
+  "motor.donem.kesinlik.aralik": "{tarih} (sources give a range)",
+  "hedef.panel.baslik": "Goal progress ({tamam}/{toplam})",
+  "hedef.panel.etkin": "Closest and most valuable goal: {ad} ({n}%). Your brothers pick their own goals the same way.",
+  "hedef.panel.etkinYok": "You have no open goal right now.",
+  "hedef.panel.durum.tamam": "completed",
+  "hedef.panel.durum.acik": "{n}%",
+  "hedef.panel.durum.kilitli": "locked, {n}%",
+  "hedef.panel.not": "Progress shows how much of the goal's condition holds; goals are optional."
 }

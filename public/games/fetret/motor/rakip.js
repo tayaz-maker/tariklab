@@ -8,6 +8,7 @@ import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
 import { ahitDegerlendir } from "./ahit.js";
 import { enGucluRakip } from "./kosul.js";
 import { talepPrimi } from "./hizip.js";
+import { HEDEF, etkinHedef, hedefIli } from "./hedef.js";
 import { UCRETLI, gelirDokumu, giderDokumu, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
 
 /**
@@ -77,6 +78,8 @@ export function hedefDegeri(durum, veri, p, bolgeId, ayar) {
   }
   if (veri.sehzade[p].yurt.includes(bolgeId)) deger += 8;
   if (!ayar.oyuncuBotu) deger += tarihiEgilim(durum, veri, p, bolgeId);
+  // Hedef güdümü: rakip, etkin hedefinin gösterdiği ile küçük bir öncelik verir (zorlamaz).
+  if (!ayar.oyuncuBotu && hedefIli(veri, etkinHedef(durum, veri, p), bolgeId)) deger += HEDEF.ilPrimi;
   // Zorluk: rakipler oyuncunun illerini daha çok (zor) ya da daha az (kolay) gözetir.
   if (!ayar.oyuncuBotu && durum.bolgeler[bolgeId].sahip === durum.oyuncu) deger += veri.zorluk[durum.zorluk].oyuncuHedef;
   return deger;
@@ -335,6 +338,7 @@ export function divanBaglami(durum, veri, p) {
     yasayan: yasayanlar(durum).length,
     kinli: yasayanlar(durum).some((q) => q !== p && (s.kin[q] ?? 0) >= KIN_ESIGI),
     kapilar,
+    hedef: etkinHedef(durum, veri, p),
   };
 }
 
@@ -387,14 +391,14 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
       const gaziFren = a.hristiyan && k.saldirganlik > 0.8 ? 0.3 : 1;
       let puan;
       if (e.tur === "hediye") puan = s.akce > c.fiyat.hediye + 18 && sad < 56 ? 7 * k.diplomasi * onem * gaziFren : 0;
-      else if (e.tur === "ittifak") puan = 14 * k.diplomasi * onem * gaziFren;
+      else if (e.tur === "ittifak") puan = 14 * k.diplomasi * onem * gaziFren + (c.hedef?.gucler.has(e.guc) ? HEDEF.gucPrimi : 0);
       // Haraç: gazi mizaçlı şehzade ister (tarihte Musa); sulhçu olan istemez. Yapay zekâ haracı kendiliğinden kaldırmaz.
       else if (e.tur === "haracIste") return k.saldirganlik > 0.6 ? 12 * k.saldirganlik : 0;
       else if (e.tur === "haracBirak") return 0;
       // Rehine: yalnız gemisine muhtaç olduğu denizci güce, başka yol kalmayınca verir; geri alabiliyorsa alır.
       else if (e.tur === "rehineVer") return a.gemi && sad < 55 && c.karsiYaka ? 9 : 0;
       else if (e.tur === "rehineGeriAl") return 5;
-      else puan = s.akce > c.fiyat.evlilik + 22 ? 9 * k.diplomasi * onem * gaziFren : 0;
+      else puan = s.akce > c.fiyat.evlilik + 22 ? 9 * k.diplomasi * onem * gaziFren + (c.hedef?.gucler.has(e.guc) ? HEDEF.gucPrimi : 0) : 0;
       if (s.durum === "surgun" && s.saray === e.guc && sad < 50 && e.tur === "hediye") puan = 18;
       // Karşı yakada rakip var ama gemi yoksa: gemisi olan güçlerin gönlünü yapmak tek yoldur.
       if (a.gemi && sad < 58 && c.karsiYaka && e.tur !== "evlilik") puan = Math.max(puan, 15);
