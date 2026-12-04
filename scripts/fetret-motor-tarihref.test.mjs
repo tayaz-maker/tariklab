@@ -69,6 +69,14 @@ const PLAN_1406_1410 = [
   ...["yanbolu", "suleyman_rumeliye_doner", "kosmidion", "edirne_1410", "sikke_unvanlar"],
 ].map((x) => `kr.${x}`);
 
+// §2: 1411-1413 halkalarının (F zincirinin sonu, G ve H zincirleri) dayandığı kayıtlar.
+const PLAN_1411_1413 = [
+  ...["hasan_aga", "suleyman_olumu", "musa_culus", "musa_siyaseti", "silivri_antlasmasi"],
+  ...["istanbul_kusatmasi_1411", "orhan_meselesi", "sirbistan_seferleri", "fazlullah", "incegiz"],
+  ...["incegiz_sonrasi", "ittifak_1413", "son_gecis", "camurlu", "karaman_bursa", "musa_adamlari"],
+  ...["musa_defni", "mehmed_edirne_culus"],
+].map((x) => `kr.${x}`);
+
 const kartlar = veri.kartSirasi.map((id) => veri.kart[id]);
 
 test("kronoloji dizini araştırma verisiyle aynıdır (üretici betik güncel)", () => {
@@ -91,6 +99,10 @@ test("tarihRef: her bağ kronolojide vardır; plandaki 1402-1405 kayıtlarının
   );
   assert.deepEqual(
     PLAN_1406_1410.filter((r) => !bagli.has(r)),
+    [],
+  );
+  assert.deepEqual(
+    PLAN_1411_1413.filter((r) => !bagli.has(r)),
     [],
   );
   // Kurgu kart tarih kaydına bağlanamaz; bağlandığı kayıtta kaynaklar ayrışan tarihî kart bunu söyler.
@@ -128,13 +140,13 @@ test("yeni zincir halkaları gün esaslıdır: doğru şehzadeye, tarih aralığ
   const yeni = kartlar.filter((k) => /^t\d+_/.test(k.id));
   assert.equal(yeni.filter((k) => k.id.startsWith("t1_")).length, 9);
   assert.equal(yeni.filter((k) => k.id.startsWith("t2_")).length, 1);
+  assert.equal(yeni.filter((k) => k.id.startsWith("t3_")).length, 4);
   for (const k of yeni) {
     assert.equal(k.olay && k.zorunlu, true, k.id);
     assert.ok(k.kosul.tarih && k.kosul.sehzade?.length, k.id);
-    assert.ok(
-      k.kaynak.some((a) => a.startsWith("TTK-")),
-      `${k.id}: TTK kaynağı`,
-    );
+    // TTK kaynağı zorunludur; tek istisna, bağlandığı kaydın TTK kaynağı doğrulanamamış olmasıdır (rivayet).
+    const dogrulanamadi = k.tarihRef.every((r) => veri.kronoloji[r].ttk === "dogrulanamadi");
+    assert.ok(dogrulanamadi || k.kaynak.some((a) => a.startsWith("TTK-")), `${k.id}: TTK kaynağı`);
     assert.ok(
       k.secenekler.some((x) => !x.kosul),
       k.id,

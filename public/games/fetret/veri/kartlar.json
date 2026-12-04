@@ -1024,7 +1024,11 @@
           }
         }
       ],
-      "tema": "din"
+      "tema": "din",
+      "tarihRef": [
+        "kr.musa_culus"
+      ],
+      "celiski": true
     },
     {
       "id": "bati_beyleri",
@@ -10267,7 +10271,7 @@
         "WP-MIHALOGLU"
       ],
       "kaynakNotu": "1411'de Süleyman'ın ordusu Edirne'de Musa'ya geçti; Süleyman yakalanıp Koyun Musası'na teslim edildi ve 17 Şubat 1411'de boğduruldu (WP-INTERREGNUM; Kastritsis s. 155-156). İstanbul yoluna kaçarken yakalandığı tarih_verisi'ndeki kayda dayanır (WP-SULEYMAN). Edirne saldırısına Mihaloğlu Mehmed öncülük etti (WP-MIHALOGLU; Kastritsis s. 153-158). Divan sahnesi kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           33,
@@ -10364,6 +10368,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.suleyman_olumu"
       ]
     },
     {
@@ -10481,6 +10488,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.suleyman_olumu"
       ]
     },
     {
@@ -10661,7 +10671,7 @@
         "TDV-MUSA"
       ],
       "kaynakNotu": "1411'de Süleyman'ın ordusu Edirne'de Musa'ya geçti (WP-INTERREGNUM; Kastritsis s. 155-156). Edirne saldırısına Mihaloğlu Mehmed öncülük etti (WP-MIHALOGLU; Kastritsis s. 153-158). TDV-MUSA'ya göre Musa önce Yanbolu'da Süleyman'a bağlı Rumeli beylerbeyini yendi, sonra Edirne'yi aldı. Sahnenin ayrıntısı kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           33,
@@ -10732,6 +10742,9 @@
             "tedbir": 1
           }
         }
+      ],
+      "tarihRef": [
+        "kr.suleyman_olumu"
       ]
     },
     {
@@ -10820,6 +10833,9 @@
             ]
           }
         }
+      ],
+      "tarihRef": [
+        "kr.suleyman_olumu"
       ]
     },
     {
@@ -10836,7 +10852,7 @@
         "KASTRITSIS"
       ],
       "kaynakNotu": "Musa Edirne'ye girince Mehmed'le yaptığı anlaşmaya uymayarak kendi adına para bastırdı ve 17 Şubat 1411'de hükümdarlığını ilan etti (TDV-FETRET, TDV-MUSA); 813 tarihli bir parası bilinir (TDV-MUSA). Sikkelerinde 'Musa b. Bayezid' yazar; fetret boyunca kendini sultan diye anan sikkeyi yalnız Mehmed bastırdı (WP-INTERREGNUM; Kastritsis s. 198). TDV-MEHMED1 de Musa'nın anlaşmaya uymayıp bağımsız davrandığını yazar. Darphane sahnesi kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           34,
@@ -10902,6 +10918,10 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_culus",
+        "kr.sikke_unvanlar"
       ]
     },
     {
@@ -10917,7 +10937,7 @@
         "TDV-MUSA"
       ],
       "kaynakNotu": "Musa Mihaloğlu Mehmed Bey'i beylerbeyi yaptı (TDV-FETRET, TDV-MUSA). WP-MIHALOGLU, Kastritsis'e (s. 162) dayanarak bunun güçlü uç beyleri Evrenos ve Paşa Yiğit'i dengelemek için yapılmış olabileceğini yazar. Beylerin beklentileri kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           34,
@@ -10999,6 +11019,9 @@
             "tedbir": 1
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_culus"
       ]
     },
     {
@@ -11092,6 +11115,9 @@
             "akce": 2
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_siyaseti"
       ]
     },
     {
@@ -11106,7 +11132,7 @@
         "TDV-FETRET"
       ],
       "kaynakNotu": "Musa 1403 antlaşmasını tanımadı (DP-MUSTAFA). Hristiyan komşularına karşı çok düşmanca bir siyaset izledi; 1403'ten beri duran Bizans ve Sırbistan'a yönelik saldırılar yeniden başladı (WP-SELYMBRIA). TDV-FETRET'e göre Musa Karadeniz kıyısındaki şehirleri ve Tesalya'yı Bizans'tan geri aldı. Elçi sahnesi kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           34,
@@ -11194,6 +11220,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.istanbul_kusatmasi_1411"
       ]
     },
     {
@@ -11208,7 +11237,7 @@
         "WP-SELYMBRIA"
       ],
       "kaynakNotu": "Musa, Manuel'in Süleyman'a verdiği destek yüzünden İstanbul'u 1411'de kuşattı; kuşatma sonuçsuz kaldı (WP-SIEGE1411; TDV-MUSA 1411 sonbaharı der). Bizans donanması Yassıada yakınında Osmanlı filosunu bozguna uğrattı (TDV-MUSA). Musa 12 Ağustos 1411'de İstanbul önündeydi, 3 Eylül'de Silivri'yi kuşatıyordu (WP-SELYMBRIA).",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           35,
@@ -11296,6 +11325,9 @@
             "bezginlik": -2
           }
         }
+      ],
+      "tarihRef": [
+        "kr.istanbul_kusatmasi_1411"
       ]
     },
     {
@@ -11398,6 +11430,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.silivri_antlasmasi"
       ]
     },
     {
@@ -11413,7 +11448,7 @@
         "KASTRITSIS"
       ],
       "kaynakNotu": "Đurađ Branković 1411'de kuvvetleriyle Musa'nın ordusundaydı; Silivri kuşatması sırasında Musa onu öldürtmek istedi, Branković Silivri'ye kaçtı ve Selanik üzerinden Sırbistan'a dönüp dayısı Stefan'la barıştı (WP-STEFAN-LAZAREVIC). Konstantin Filozof'a göre kaçışına Mihaloğlu yardım etti (WP-MIHALOGLU; Kastritsis s. 162, 170-171). TDV-MUSA, Bizans'a geçen Branković'in İstanbul kuşatmasının başarısızlığında payı olduğunu yazar. Fısıltılar kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           35,
@@ -11494,6 +11529,9 @@
             "asker": -3
           }
         }
+      ],
+      "tarihRef": [
+        "kr.sirbistan_seferleri"
       ]
     },
     {
@@ -11600,6 +11638,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_siyaseti"
       ]
     },
     {
@@ -11615,7 +11656,7 @@
         "KASTRITSIS"
       ],
       "kaynakNotu": "Manuel rehin tuttuğu Orhan'ı, Musa'nın İstanbul kuşatmasını kaldırması için Rumeli'ye gönderdi; Orhan Selanik ve Tesalya'da mücadeleye girişince Musa Selanik'e gidip onu yendi ve Selanik kalesine kaçmaya zorladı (TDV-FETRET, DP-MUSTAFA). TDV-MEHMED1 Manuel'in Orhan'ı önce Musa'ya, sonra Mehmed'e karşı kullandığını yazar. Ayı belirsizdir; Kastritsis olayı 1411-1412 Sırbistan seferleriyle birlikte ele alır.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           36,
@@ -11713,6 +11754,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.orhan_meselesi"
       ]
     },
     {
@@ -11726,7 +11770,7 @@
         "TDV-MUSA"
       ],
       "kaynakNotu": "TDV-FETRET'e göre Musa Orhan'ı yendi, Orhan Selanik kalesine kaçtı ve Musa kaleyi kuşattı. TDV-MUSA'ya göre Musa Selanik'teki Orhan'ın üzerine yürüyüp bazı yerleri yağmaladı, sonra Edirne'ye döndü; madde bunun 1413 başında olmuş olabileceğini söyler. İki anlatı birbirini dışlamaz; iki seçenek de bunlara dayanır. Teslim teklifi kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           36,
@@ -11816,6 +11860,9 @@
             "yoksa": {}
           }
         }
+      ],
+      "tarihRef": [
+        "kr.orhan_meselesi"
       ]
     },
     {
@@ -11913,6 +11960,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.sirbistan_seferleri"
       ]
     },
     {
@@ -12009,6 +12059,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_siyaseti"
       ]
     },
     {
@@ -12130,6 +12183,9 @@
             "yoksa": {}
           }
         }
+      ],
+      "tarihRef": [
+        "kr.incegiz"
       ]
     },
     {
@@ -12144,7 +12200,7 @@
         "TDV-MUSA"
       ],
       "kaynakNotu": "Çamurlu'da Mehmed'in yeniçeri ağası Hasan safların önüne çıkıp Musa'nın askerini kendi tarafına çağırdı; Musa üzerine atılıp onu öldürdü, ama Hasan'ın yanındaki bir subay Musa'yı yaraladı (WP-INTERREGNUM; Spuler vd. 1996, s. 14). TDV-FETRET ve TDV-MUSA da Musa'nın yaralı kaçtığını yazar. Hasan'ın sözleri kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           42,
@@ -12228,6 +12284,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.camurlu"
       ]
     },
     {
@@ -12244,7 +12303,7 @@
         "KASTRITSIS"
       ],
       "kaynakNotu": "Son savaştan önce Musa'nın yanında yalnız Mihaloğlu Mehmed ile Timurtaş Paşaoğlu Umur Bey kalmıştı; Musa Zağra ve Filibe yakınındaki Değirmendere'ye, sonra Samakov yakınındaki Çamurlu'ya çekildi (TDV-FETRET). Yenilince yaralı olarak Eflak'a kaçmaya çalışırken yakalandı (TDV-FETRET, TDV-MUSA); WP-MIHALOGLU Kastritsis'e (s. 194) dayanarak atının bir çeltik tarlasına saplandığını yazar. WP-MIRCEA, Mircea'nın kızı Arina'nın Musa'yla 1403'te evlendiğini söyler; tarih_verisi evlilik tarihini belirsiz sayar. Kaçış hazırlığı sahnesi kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           42,
@@ -12326,6 +12385,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.camurlu"
       ]
     },
     {
@@ -12341,7 +12403,7 @@
         "WP-INTERREGNUM"
       ],
       "kaynakNotu": "Musa Edirne'ye girince Mehmed'le yaptığı anlaşmaya uymayarak kendi adına para bastırdı ve 17 Şubat 1411'de hükümdarlığını ilan etti (TDV-FETRET, TDV-MUSA). TDV-MEHMED1 de Musa'nın anlaşmaya uymayıp bağımsız davrandığını yazar. Fetret boyunca sikkelerinde kendini sultan diye anan yalnız Mehmed'dir (WP-INTERREGNUM). Elçi seçeneği kurgudur; Mehmed'in tepkisinin ayrıntısı kaynaklarda yoktur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           34,
@@ -12421,6 +12483,10 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.mehmed_musa_anlasmasi",
+        "kr.musa_culus"
       ]
     },
     {
@@ -12434,7 +12500,7 @@
         "TDV-FETRET"
       ],
       "kaynakNotu": "Manuel Mehmed'e Süleyman'la yaptığı düzenlemenin şartlarıyla ittifak önerdi; elçiler Üsküdar'da buluştu ve Mehmed kazanırsa dostluğu sürdüreceğine, kaybederse İstanbul'a sığınabileceğine yemin edildi (WP-INCEGIZ). TDV-FETRET'e göre Manuel Mehmed'i Bursa'dan İstanbul'a davet etti ve anlaşma Gebze kadısı Fazlullah'ın aracılığıyla sağlandı. Gazilerin tepkisi kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           35,
@@ -12525,6 +12591,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.fazlullah"
       ]
     },
     {
@@ -12658,6 +12727,9 @@
             "bezginlik": -1
           }
         }
+      ],
+      "tarihRef": [
+        "kr.incegiz"
       ]
     },
     {
@@ -12671,7 +12743,7 @@
         "TDV-FETRET"
       ],
       "kaynakNotu": "İnceğiz'de yenilen Mehmed İstanbul'a çekildi ve oradan Anadolu'ya döndü (WP-INCEGIZ, TDV-FETRET); yenilirse İstanbul'a sığınabileceği önceden yeminle kararlaştırılmıştı (WP-INCEGIZ). Şehirde kalma ve borç alma seçenekleri kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           36,
@@ -12741,6 +12813,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.fazlullah"
       ]
     },
     {
@@ -12834,6 +12909,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_adamlari"
       ]
     },
     {
@@ -12847,7 +12925,7 @@
         "TDV-CANDARLI-IBRAHIM"
       ],
       "kaynakNotu": "Musa'nın vergi istemek için İstanbul'a gönderdiği Çandarlı İbrahim orada kalıp İmparator Manuel'le iş birliği yaptı (TDV-FETRET, TDV-CANDARLI-IBRAHIM). İbrahim, Çandarlı Ali Paşa'nın kardeşidir. Mehmed'e haber gönderme sahnesi kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           35,
@@ -12916,6 +12994,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.fazlullah"
       ]
     },
     {
@@ -13022,6 +13103,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.incegiz_sonrasi"
       ]
     },
     {
@@ -13110,6 +13194,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.ittifak_1413"
       ]
     },
     {
@@ -13204,6 +13291,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.ittifak_1413"
       ]
     },
     {
@@ -13216,7 +13306,7 @@
         "WP-CAMURLU"
       ],
       "kaynakNotu": "Çamurlu'da (5 Temmuz 1413, Samakov yakını) Paşa Yiğit ve Tırhala beyi Sinan Mehmed'e geçti; Mehmed olası saf değiştirmeleri Evrenos'tan öğrenmişti. Başta Musa kazanıyor göründü, ama Sırp ve Bizans askerinin yardımıyla savaş Mehmed lehine döndü (WP-CAMURLU). Ulak sahnesi kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           44,
@@ -13322,6 +13412,9 @@
             "tedbir": 1
           }
         }
+      ],
+      "tarihRef": [
+        "kr.camurlu"
       ]
     },
     {
@@ -13408,6 +13501,9 @@
             "tedbir": 1
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_adamlari"
       ]
     },
     {
@@ -13495,6 +13591,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_adamlari"
       ]
     },
     {
@@ -14114,6 +14213,9 @@
             ]
           }
         }
+      ],
+      "tarihRef": [
+        "kr.silivri_antlasmasi"
       ]
     },
     {
@@ -14487,6 +14589,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.karaman_bursa"
       ]
     },
     {
@@ -15253,6 +15358,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.ittifak_1413"
       ]
     },
     {
@@ -21902,6 +22010,264 @@
         }
       ],
       "celiski": false
+    },
+    {
+      "id": "t3_aga_uyariyor",
+      "baslik": "Ağa uyarıyor",
+      "metin": "Yeniçeri ağası Hasan Ağa huzuruna çıktı: Musa yaklaşıyor, ordu huzursuz, tedbir almak gerek diyor. Sofran kurulu, keyfin yerinde; ağanın sözü meclisin tadını kaçırıyor.",
+      "tema": "saray",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "kaynakNotu": "Hasan Ağa'nın 1411'de Edirne'de Süleyman'ı uyardığı, aşağılanınca Musa'ya geçtiği Neşrî ve Uzunçarşılı'ya dayanır; olayın anlatımında kaynaklar ayrışır. Ağayı dinlemek seçeneği kurgudur; meclisin ayrıntısı kurgudur.",
+      "tarihRef": [
+        "kr.hasan_aga"
+      ],
+      "kosul": {
+        "sehzade": [
+          "suleyman"
+        ],
+        "durum": "hukumdar",
+        "aktorBende": [
+          "hasan_aga"
+        ],
+        "rakip": {
+          "musa": {
+            "yaka": "rumeli"
+          }
+        },
+        "tarih": [
+          "1411-01-10",
+          "1411-02-10"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "azarla",
+          "metin": "Ağayı azarlayıp meclisten çıkardın.",
+          "etiket": "tarihte_olan",
+          "etki": {
+            "sadakat": {
+              "hasan_aga": -15
+            },
+            "hafiza": {
+              "hasan_aga": -20
+            },
+            "mesruiyet": {
+              "gazi": -2
+            }
+          },
+          "yz": 3
+        },
+        {
+          "id": "dinle",
+          "metin": "Sofrayı kaldırttın; ağayı dinledin.",
+          "etiket": "alternatif",
+          "etki": {
+            "hafiza": {
+              "hasan_aga": 10
+            },
+            "tedbir": 1,
+            "akce": -4
+          },
+          "yz": 1
+        }
+      ],
+      "celiski": true
+    },
+    {
+      "id": "t3_son_gecis",
+      "baslik": "Son geçiş",
+      "metin": "İki kez denedin, iki kez döndün. Şimdi imparatorun gemileri seni bir kez daha karşıya geçirmeye hazır; Sırp despotu ve batı uçlarının beyleri haber bekliyor. Musa'nın üstüne yürümenin vakti mi?",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "kaynakNotu": "Mehmed'in 1413 yazına doğru Bizans gemileriyle geçtiği, Sırp topraklarında müttefikleriyle birleştiği Belleten (Wittek), Neşrî ve Uzunçarşılı'ya dayanır. Beklemek seçeneği kurgudur.",
+      "tarihRef": [
+        "kr.son_gecis",
+        "kr.ittifak_1413"
+      ],
+      "kosul": {
+        "sehzade": [
+          "mehmed"
+        ],
+        "durum": "hukumdar",
+        "yaka": "anadolu",
+        "rakip": {
+          "musa": {
+            "yaka": "rumeli"
+          }
+        },
+        "tarih": [
+          "1413-05-01",
+          "1413-06-15"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "gec",
+          "metin": "Gemilerin bedelini ödedin; müttefiklerine haber saldın.",
+          "etiket": "tarihte_olan",
+          "etki": {
+            "akce": -5,
+            "hafiza": {
+              "bizans": 8,
+              "sirbistan": 6
+            }
+          },
+          "yz": 3
+        },
+        {
+          "id": "bekle",
+          "metin": "Bu yıl da bekledin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -3
+            },
+            "hafiza": {
+              "bizans": -4
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "celiski": false
+    },
+    {
+      "id": "t3_musanin_naasi",
+      "baslik": "Musa'nın naaşı",
+      "metin": "Kardeşin Musa öldü. Naaşı ordugâhta bekliyor; beyler ne yapılacağını soruyor. Babanız Yıldırım Bayezid Bursa'da yatıyor.",
+      "tema": "kisi",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TDV-MUSA"
+      ],
+      "kaynakNotu": "Musa'nın naaşının Bursa'ya gönderilip babası Yıldırım Bayezid'in türbesine gömüldüğü TDV İslâm Ansiklopedisi'ne (Musa Çelebi maddesi) dayanır; TTK kaynağından doğrulanamadı. Naaşı olduğu yerde gömdürmek seçeneği kurgudur.",
+      "tarihRef": [
+        "kr.musa_defni"
+      ],
+      "celiski": false,
+      "kosul": {
+        "sehzade": [
+          "mehmed"
+        ],
+        "durum": "hukumdar",
+        "olu": [
+          "musa"
+        ],
+        "sahip": [
+          "bursa"
+        ],
+        "tarih": [
+          "1413-07-06",
+          "1413-09-30"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "bursa",
+          "metin": "Naaşı Bursa'ya, babanızın türbesine gönderdin.",
+          "etiket": "tarihte_olan",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": 3,
+              "ulema": 1
+            },
+            "akce": -2
+          },
+          "yz": 3
+        },
+        {
+          "id": "yerinde",
+          "metin": "Naaşı olduğu yerde, törensiz gömdürdün.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": -3
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "t3_tek_taht",
+      "baslik": "Tek taht",
+      "metin": "Edirne'de tahtta tek başınasın. Bizans, Sırbistan, Eflak, Mora ve Atina elçileri kapıda. İmparatorun elçisi, ağabeyin Süleyman'ın 1403'te verdiği, Musa'nın geri aldığı yerleri soruyor: Karadeniz kıyısındaki kaleler, Tesalya'daki yerler, Marmara kıyıları.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-UZUNCARSILI-OT1",
+        "TDV-MEHMED1"
+      ],
+      "kaynakNotu": "Mehmed'in Edirne'de tek hükümdar olarak elçileri kabul ettiği, Musa'nın geri aldığı Karadeniz kıyısı kalelerini, Tesalya'daki yerleri ve Marmara kıyılarını imparatora, Sırp despotuna da toprak verdiği Uzunçarşılı'ya (Osmanlı Tarihi I) dayanır. Geri vermemek seçeneği kurgudur.",
+      "tarihRef": [
+        "kr.mehmed_edirne_culus"
+      ],
+      "celiski": false,
+      "kosul": {
+        "sehzade": [
+          "mehmed"
+        ],
+        "durum": "hukumdar",
+        "olu": [
+          "musa"
+        ],
+        "sahip": [
+          "edirne"
+        ],
+        "tarih": [
+          "1413-07-10",
+          "1413-12-31"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "teyit",
+          "metin": "1403'te verilen yerleri imparatora geri verdin; despota da toprak verdin.",
+          "etiket": "tarihte_olan",
+          "etki": {
+            "hafiza": {
+              "bizans": 12,
+              "sirbistan": 8
+            },
+            "mesruiyet": {
+              "gazi": -3
+            }
+          },
+          "yz": 3
+        },
+        {
+          "id": "verme",
+          "metin": "Kılıçla alınan yeri geri vermedin.",
+          "etiket": "alternatif",
+          "etki": {
+            "hafiza": {
+              "bizans": -12,
+              "sirbistan": -4
+            },
+            "mesruiyet": {
+              "gazi": 3
+            }
+          },
+          "yz": 1
+        }
+      ]
     }
   ]
 }

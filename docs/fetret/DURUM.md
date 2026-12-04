@@ -187,6 +187,12 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
 - **Tarihî zincirler, 1406-1410 (PR-1f-2):** 30 mevcut kart kronolojiye bağlandı; eksik tek halka yazıldı
   (`t2_vezirin_vakfi`: Ali Paşa vakfiyesi, Aralık 1405 - Ocak 1406). Plandaki E zincirinin ve F zincirinin 1410'a
   kadarki halkalarının dayandığı 14 kaydın hepsine en az bir kart bağlı.
+- **Tarihî zincirler, 1411-1413 (PR-1f-3):** 35 mevcut kart kronolojiye bağlandı; dört eksik halka yazıldı
+  (`t3_aga_uyariyor`: Hasan Ağa, Ocak-Şubat 1411; `t3_son_gecis`: Mayıs-Haziran 1413; `t3_musanin_naasi` ve
+  `t3_tek_taht`: Temmuz 1413 sonrası). Plandaki G ve H zincirlerinin 18 kaydının hepsine en az bir kart bağlı. Musa'nın
+  defni kaydının TTK kaynağı doğrulanamadığı için kartı "rivayet" işareti taşır. Oyun kapsamındaki 71 kayıttan kartsız
+  kalanlar arka plan kayıtlarıdır: `kr.bayezid_saltanati`, `kr.sehzade_sancaklari`, `kr.kurumlar`,
+  `kr.timur_sefere_cikar`, `kr.ankara_kuvvetler` (oyun başlamadan önce) ve `kr.suleyman_ikinci_gelis` (güven C).
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
