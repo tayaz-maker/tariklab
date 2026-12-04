@@ -638,5 +638,45 @@
     "arac": "Grok Imagine",
     "istem": "Fictional type bust, Serbian knight variant 1, mail and pointed helmet, navy ground, top-left light, oil-on-parchment, no text, invented face.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.sirp.2.png",
+    "parti": 17,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2730865,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, older Serbian noble variant 2, fur collar, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.sirp.3.png",
+    "parti": 17,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2924252,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, young Serbian squire variant 3, mail, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.eflakli.1.png",
+    "parti": 17,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 3129340,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, Wallachian boyar variant 1, tall fur hat, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.eflakli.2.png",
+    "parti": 17,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 3040227,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, older Wallachian boyar variant 2, white moustache, fur hat, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
   }
 ]
