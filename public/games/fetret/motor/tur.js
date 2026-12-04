@@ -6,7 +6,8 @@ import {
 } from "./durum.js";
 import { erisir, hafizaEkle, lutufEkle, makamdanDusur, sadakatGuncelle } from "./sadakat.js";
 import { esirDus, esirKarariUygula, sonucKontrol, surguneGit, tutsaklariSal } from "./kardes.js";
-import { konumlariDuzelt, kusatmalariIsle } from "./savas.js";
+import { konumlariDuzelt, kusatmalariGunluk, kusatmalariIsle } from "./savas.js";
+import { gunRitmi } from "./cekirdek/gun.js";
 import { tertipleriIlerlet } from "./tertip.js";
 import { AHIT_ADI, ahitKur, ahitleriIsle } from "./ahit.js";
 import { hedefleriDenetle } from "./hedef.js";
@@ -632,12 +633,13 @@ export function turBasi(durum, veri) {
 }
 
 /**
- * Mevsim sonu: rakipler oynar, dünya döner. Sıra sabittir ve hepsi düz koddur:
- * rakip hamleleri, Timur çapulu, kuşatmalar, tertipler, ekonomi, siyasetler, iller, iddiacılar,
- * meşruiyet akışı, sadakat hesabı, sürgünler, ahitler, hedefler, mevsim sonu olayları, yıl sonu kaydı,
- * takvim, sonuç; ardından yeni mevsimin başı (turBasi).
+ * Mevsim kapanışı (yeni mevsimin ilk günü): rakipler oynar, dünya döner. Sıra sabittir ve hepsi düz koddur:
+ * rakip hamleleri, Timur çapulu, kuşatma yıpranması, tertipler, ayın geliri ve gideri, siyasetler, iller,
+ * iddiacılar, meşruiyet akışı, sadakat hesabı, sürgünler, ahitler, hedefler, mevsim sonu olayları,
+ * yıl sonu kaydı, takvim, sonuç; ardından yeni mevsimin başı (turBasi).
+ * Gelir ve gider burada mevsimin son ayı içindir; ilk iki ay kendi ay başında işlenmiştir.
  */
-export function turSonu(durum, veri, ayar = {}) {
+function mevsimKapat(durum, veri, ayar = {}) {
   if (durum.sonuc) return;
   const oyuncu = durum.sehzadeler[durum.oyuncu];
   for (const p of karistir(durum, veri.sehzadeSirasi)) {
@@ -648,9 +650,9 @@ export function turSonu(durum, veri, ayar = {}) {
   }
   if (sonucKontrol(durum, veri)) return;
   timurCapulu(durum, veri);
-  kusatmalariIsle(durum, veri);
+  kusatmalariIsle(durum, veri, { ilerleme: false });
   tertipleriIlerlet(durum, veri);
-  ekonomiIsle(durum, veri);
+  ekonomiIsle(durum, veri, { pay: AY_PAYI });
   siyasetleriIsle(durum, veri);
   dengeYardimi(durum, veri);
   bezginlikIsle(durum);
@@ -668,4 +670,44 @@ export function turSonu(durum, veri, ayar = {}) {
   durum.tur += 1;
   if (sonucKontrol(durum, veri)) return;
   turBasi(durum, veri);
+}
+
+/** Mevsimlik gelir ve giderin bir aya düşen payı. */
+export const AY_PAYI = 1 / 3;
+
+/**
+ * Bir gün ilerletir (durumu DEĞİŞTİRİR). Üç ritim:
+ * - her gün: kuşatmalar ilerler; dayanma süresi dolan kale o gün düşer;
+ * - her ayın 1'i: gelir ve giderin o aya düşen payı işlenir;
+ * - mevsimin ilk günü (1 Mart, 1 Haziran, 1 Eylül, 1 Aralık): mevsim kapanışı (mevsimKapat).
+ */
+export function gunIsleIc(durum, veri, ayar = {}) {
+  if (durum.sonuc) return;
+  durum.gun += 1;
+  const ritim = gunRitmi(durum.gun);
+  if (kusatmalariGunluk(durum, veri)) {
+    konumlariDuzelt(durum, veri);
+    if (sonucKontrol(durum, veri)) return;
+    bekleyenleriAyikla(durum, veri);
+  }
+  if (ritim.mevsimBasi) mevsimKapat(durum, veri, ayar);
+  else if (ritim.ayBasi) {
+    ekonomiIsle(durum, veri, { pay: AY_PAYI, hesap: false });
+    konumlariDuzelt(durum, veri);
+    sonucKontrol(durum, veri);
+  }
+}
+
+/**
+ * Mevsimi sonuna dek işler: günler tek tek geçer, mevsim kapanır, yeni mevsim başlar.
+ * `kararBekle` doğruysa oyuncunun kararını isteyen bir olay çıktığı gün durur (mevsim kapanmadan dönebilir).
+ */
+export function turSonu(durum, veri, ayar = {}) {
+  if (durum.sonuc) return;
+  const hedef = durum.tur + 1;
+  let guvenlik = 0;
+  while (!durum.sonuc && durum.tur < hedef && guvenlik++ < 120) {
+    if (ayar.kararBekle && durum.bekleyen.length) return;
+    gunIsleIc(durum, veri, ayar);
+  }
 }

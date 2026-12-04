@@ -1,6 +1,8 @@
 import { DURUM_SURUMU, MODLAR, OYUN_KIMLIGI } from "./durum.js";
 import { MESRUIYET } from "./veri.js";
 import { UCRETLI } from "./ekonomi.js";
+import { turBasiGunu } from "./cekirdek/mevsim-koprusu.js";
+import { SON_GUN } from "./cekirdek/gun.js";
 
 /**
  * Kaydet / yükle. Oyun durumu düz JSON'dur; kayıt, sürüm ve sağlama (FNV-1a) taşıyan bir zarfa konur.
@@ -21,6 +23,16 @@ function saglama(metin) {
  */
 export function kaydiGuncelle(durum) {
   if (!durum || typeof durum !== "object" || !durum.sehzadeler || typeof durum.sehzadeler !== "object") return durum;
+  // Oyun günü (gün esaslı işleyiş): eski kayıt mevsimin ilk gününde sürer. Alan `tur`un hemen ardına konur ki
+  // eski kayıttan sürdürülen oyun ile baştan oynanan oyun bayt bayt aynı kalsın.
+  if (durum.gun === undefined && Number.isInteger(durum.tur) && durum.tur >= 0) {
+    const kopya = { ...durum };
+    for (const k of Object.keys(durum)) delete durum[k];
+    for (const [k, v] of Object.entries(kopya)) {
+      durum[k] = v;
+      if (k === "tur") durum.gun = turBasiGunu(v);
+    }
+  }
   for (const s of Object.values(durum.sehzadeler)) {
     if (!s || typeof s !== "object") continue;
     // Ücretli asker alanı (Faz 5): eski kayıtta kimsenin ücretlisi yoktur. Alan `asker`in hemen ardına konur ki
@@ -52,6 +64,7 @@ export function durumSorunlari(durum, veri) {
   if (!veri.zorluk[durum.zorluk]) s.push("Zorluk bilinmiyor.");
   if (!veri.sehzade[durum.oyuncu]) s.push("Oyuncu şehzadesi bilinmiyor.");
   if (!Number.isInteger(durum.tur) || durum.tur < 0 || durum.tur > veri.sabit.turSayisi) s.push("Tur sayısı geçersiz.");
+  if (!Number.isInteger(durum.gun) || durum.gun < 0 || durum.gun > SON_GUN) s.push("Oyun günü geçersiz.");
   if (!Number.isInteger(durum.rng) || durum.rng < 0 || durum.rng > 0xffffffff) s.push("Zar sayacı geçersiz.");
   for (const alan of ["sehzadeler", "bolgeler", "aktorler", "kusatmalar", "ittifak", "evlilik", "turKaydi", "bayraklar", "dunya", "olaySonucu", "kartTurlari", "istatistik"]) {
     if (!durum[alan] || typeof durum[alan] !== "object" || Array.isArray(durum[alan])) s.push(`Alan eksik: ${alan}.`);

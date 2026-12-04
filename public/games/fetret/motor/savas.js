@@ -798,13 +798,77 @@ export function intikalYap(durum, veri, p, bolgeId) {
 }
 
 /** Mevsim sonu: kuşatmalar ilerler, kuşatan ordu erir, vakti dolan kale düşer. */
-export function kusatmalariIsle(durum, veri) {
+/** Bir mevsimlik kuşatma ilerlemesi kaç günde birikir. En kısa mevsim (kış) 90 gündür. */
+export const KUSATMA_MEVSIM_GUNU = 90;
+const KUSATMA_PAYI = 1e-9;
+/** Mevsim kapanışında başlayan kuşatmanın ilk mevsimden eksik kalan payı: 15 gün. */
+export const KUSATMA_EN_AZ = 1 / 6;
+
+/** Surun dayanma süresi, mevsim cinsinden: sur 2 bir, sur 3 iki, sur 4 üç mevsim. */
+export function kusatmaSuresi(kale) {
+  return Math.max(1, kale - 1);
+}
+
+/** Kuşatma sürdürülebiliyor mu? (Kuşatan hayatta, hükümdar, ordusu surların önünde, il hâlâ başkasının.) */
+function kusatmaGecerli(durum, bolgeId, k) {
+  const s = durum.sehzadeler[k.kim];
+  const b = durum.bolgeler[bolgeId];
+  return s.hayatta && s.durum === "hukumdar" && s.konum === bolgeId && b.sahip !== k.kim && Boolean(b.sahip) && Boolean(durum.sehzadeler[b.sahip]);
+}
+
+/** Bir mevsimde biriken ilerleme: üstün kuşatan hızlanır, kış yavaşlatır. */
+function kusatmaHizi(durum, veri, bolgeId, k) {
+  const S = muharebeGucu(durum, veri, k.kim, bolgeId, "saldiran").toplam;
+  const G = garnizonGucu(durum, veri, bolgeId).toplam;
+  return (S >= G * 1.5 ? 1.25 : 1) * (kisMi(durum) ? 0.5 : 1);
+}
+
+/** İlerleme surun dayanma süresine ulaştıysa kale düşer. Düştüyse true döner. */
+function kaleDustuMu(durum, veri, bolgeId, k) {
+  const b = durum.bolgeler[bolgeId];
+  if (k.ilerleme < kusatmaSuresi(b.kale) - KUSATMA_PAYI) return false;
+  const eskiSahip = b.sahip;
+  const icerdeki = k.icerde;
+  ilDustu(durum, veri, bolgeId, k.kim);
+  mesruiyetEkle(durum, k.kim, "gazi", 2, "Kale aldı");
+  gunlugeYaz(durum, { tip: "il_dustu", kim: k.kim, hedef: eskiSahip, veri: { bolge: bolgeId, kusatma: true }, metin: `${veri.bolge[bolgeId].kisa} kalesi kuşatmaya dayanamadı; ${veri.sehzade[k.kim].ad} eline geçti.` });
+  if (icerdeki && durum.sehzadeler[icerdeki].hayatta) bozgunAkibeti(durum, veri, k.kim, icerdeki, 0.65, "kale_dustu");
+  return true;
+}
+
+/**
+ * Günlük kuşatma: surlar her gün biraz daha yıpranır; dayanma süresi dolduğu gün kale düşer.
+ * Yıpranma, bezginlik ve "kuşatan eridi" denetimi mevsim kapanışındadır (kusatmalariIsle).
+ * Bir kuşatma bittiyse (kale düştü ya da kuşatma geçersizleşti) true döner.
+ */
+export function kusatmalariGunluk(durum, veri) {
+  let degisti = false;
+  for (const bolgeId of Object.keys(durum.kusatmalar)) {
+    const k = durum.kusatmalar[bolgeId];
+    if (!k) continue;
+    if (!kusatmaGecerli(durum, bolgeId, k)) {
+      delete durum.kusatmalar[bolgeId];
+      konumuDuzelt(durum, veri, k.kim);
+      degisti = true;
+      continue;
+    }
+    k.ilerleme += kusatmaHizi(durum, veri, bolgeId, k) / KUSATMA_MEVSIM_GUNU;
+    if (kaleDustuMu(durum, veri, bolgeId, k)) degisti = true;
+  }
+  return degisti;
+}
+
+/**
+ * Mevsimlik kuşatma işleri: yıpranma, bezginlik, kuşatan eridiyse kuşatmanın kalkması.
+ * `ilerleme: false` verilirse sur ilerlemesi eklenmez (günlük işleyişte ilerleme gün gün birikir).
+ */
+export function kusatmalariIsle(durum, veri, { ilerleme = true } = {}) {
   for (const bolgeId of Object.keys(durum.kusatmalar)) {
     const k = durum.kusatmalar[bolgeId];
     if (!k) continue;
     const s = durum.sehzadeler[k.kim];
     const b = durum.bolgeler[bolgeId];
-    if (!s.hayatta || s.durum !== "hukumdar" || s.konum !== bolgeId || b.sahip === k.kim || !b.sahip || !durum.sehzadeler[b.sahip]) {
+    if (!kusatmaGecerli(durum, bolgeId, k)) {
       delete durum.kusatmalar[bolgeId];
       konumuDuzelt(durum, veri, k.kim);
       continue;
@@ -820,20 +884,23 @@ export function kusatmalariIsle(durum, veri) {
       kusatmayiKaldir(durum, veri, bolgeId, "kuşatan ordu eridi");
       continue;
     }
-    k.ilerleme += (S >= G * 1.5 ? 1.25 : 1) * (kis ? 0.5 : 1);
+    if (ilerleme) k.ilerleme += (S >= G * 1.5 ? 1.25 : 1) * (kis ? 0.5 : 1);
+    // Mevsim kapanışında (rakiplerin hamlesiyle) yeni başlayan kuşatma, hazırlığı biten mevsimde yapılmış
+    // sayılır ve peşin pay alır. Pay, kalenin mevsimlik motordaki düşüş kapanışından yaklaşık 15 gün sonra
+    // düşeceği kadardır (o motorda ilk ilerleme başladığı kapanışta işlenir, sur 2 kale o an düşerdi; şimdi
+    // savunana en az 15 gün kalır). Rakip hamleleri güne taşınınca bu kural kalkacak.
+    else if (k.ilerleme === 0) {
+      const hiz = kusatmaHizi(durum, veri, bolgeId, k);
+      const gereken = kusatmaSuresi(b.kale);
+      const kalanKapanis = Math.ceil(gereken / hiz - KUSATMA_PAYI) - 1;
+      k.ilerleme = Math.max(0, gereken - kalanKapanis * hiz - KUSATMA_EN_AZ);
+    }
     if (k.icerde && durum.sehzadeler[k.icerde].hayatta) {
       const ic = durum.sehzadeler[k.icerde];
       ic.asker = Math.max(0, ic.asker - Math.ceil(ic.asker * 0.04));
       mesruiyetEkle(durum, k.icerde, "hanedan", -1, "Kalesinde kuşatılıyor");
     }
-    if (k.ilerleme >= b.kale - 1) {
-      const eskiSahip = b.sahip;
-      const icerdeki = k.icerde;
-      ilDustu(durum, veri, bolgeId, k.kim);
-      mesruiyetEkle(durum, k.kim, "gazi", 2, "Kale aldı");
-      gunlugeYaz(durum, { tip: "il_dustu", kim: k.kim, hedef: eskiSahip, veri: { bolge: bolgeId, kusatma: true }, metin: `${veri.bolge[bolgeId].kisa} kalesi kuşatmaya dayanamadı; ${veri.sehzade[k.kim].ad} eline geçti.` });
-      if (icerdeki && durum.sehzadeler[icerdeki].hayatta) bozgunAkibeti(durum, veri, k.kim, icerdeki, 0.65, "kale_dustu");
-    }
+    kaleDustuMu(durum, veri, bolgeId, k);
   }
 }
 

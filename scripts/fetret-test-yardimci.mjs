@@ -20,7 +20,9 @@ export function degismezler(durum, { turSiniri = false } = {}) {
     const iller = M.bolgeleri(durum, p);
     for (const m of M.MESRUIYET) if (x.mesruiyet[m] < 0 || x.mesruiyet[m] > 100) hata(`${p}: ${m} meşruiyeti sınır dışı (${x.mesruiyet[m]})`);
     if (x.asker < 0 || x.asker > 200) hata(`${p}: asker sınır dışı (${x.asker})`);
-    if (x.akce < -0.001) hata(`${p}: hazine eksiye düştü (${x.akce})`);
+    // Mevsim içinde hazine eksiye düşebilir (borç); hesap mevsim kapanırken görülür ve hazine sıfırın altında kalmaz.
+    if (turSiniri && x.akce < -0.001) hata(`${p}: hazine mevsim kapanışında ekside (${x.akce})`);
+    if (!Number.isFinite(x.akce)) hata(`${p}: hazine sayı değil`);
     if (x.bezginlik < 0 || x.bezginlik > 20) hata(`${p}: bezginlik sınır dışı`);
     if (x.tedbir < 0 || x.tedbir > 5) hata(`${p}: tedbir sınır dışı`);
     if (x.siyasetler.length > veri.sabit.enCokSiyaset) hata(`${p}: fazla siyaset`);
@@ -169,8 +171,13 @@ export function kararlariKapat(durum, sec = (b) => b.secenekler[0]) {
 export function mevsimGecir(durum, n = 1) {
   let d = kararlariKapat(durum);
   for (let i = 0; i < n && !d.sonuc; i++) {
-    d = M.turuBitir(d, veri).durum;
-    d = kararlariKapat(d);
+    // Mevsimin ortasında karar çıkarsa `turuBitir` o gün durur: karar kapanır, kalan günler işlenir.
+    const hedef = d.tur + 1;
+    let guvenlik = 0;
+    while (!d.sonuc && d.tur < hedef && guvenlik++ < 100) {
+      d = M.turuBitir(d, veri).durum;
+      d = kararlariKapat(d);
+    }
   }
   return d;
 }

@@ -1,6 +1,7 @@
 // FETRET arayüzü: minyatür üsluplu SVG harita. Geometri veri/harita.json'dan gelir; burada yalnız çizim vardır.
 import { s, bosalt, sayi, doldur } from "./parcalar.js";
 import { ilGeliri } from "../motor/durum.js";
+import { kusatmaSuresi } from "../motor/savas.js";
 
 export const HARITA_MODLARI = [
   { id: "siyasi", ad: "Siyasi", aciklama: "İller sahibinin rengiyle boyanır." },
@@ -348,7 +349,7 @@ export function haritaKur(kap, { harita, veri, olaylar }) {
     }
     for (const [il, k] of Object.entries(durum.kusatmalar)) {
       const [x, y] = harita.iller[il].sehir.nokta;
-      const gereken = Math.max(1, durum.bolgeler[il].kale - 1);
+      const gereken = kusatmaSuresi(durum.bolgeler[il].kale);
       kat.ordu.append(
         s("g", { class: "kusatma-isareti", transform: `translate(${x} ${y})` }, s("circle", { r: 13, class: "kusatma-halka" }), s("circle", { r: 13, class: "kusatma-ilerleme", "stroke-dasharray": `${Math.min(1, k.ilerleme / gereken) * 81.7} 81.7`, transform: "rotate(-90)" }), s("title", {}, `Kuşatma: ${veri.sehzade[k.kim].ad}`)),
       );

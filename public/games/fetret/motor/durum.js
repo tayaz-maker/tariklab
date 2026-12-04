@@ -1,6 +1,7 @@
 import { tohumdan, sinirla } from "./rng.js";
 import { MESRUIYET } from "./veri.js";
 import { turAdi } from "./takvim.js";
+import { turBasiGunu } from "./cekirdek/mevsim-koprusu.js";
 
 export const OYUN_KIMLIGI = "fetret";
 export const DURUM_SURUMU = 2;
@@ -24,6 +25,8 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     zorluk,
     oyuncu: sehzade,
     tur: 0,
+    // Oyun günü (cekirdek/gun.js): mevsim 0, 1 Eylül 1402'de başlar. Motor gün gün ilerler; `tur` o günün mevsimidir.
+    gun: turBasiGunu(0),
     sehzadeler: {},
     bolgeler: {},
     aktorler: {},
@@ -273,7 +276,7 @@ export function kinEkle(durum, kimde, kime, n) {
 }
 
 export function gunlugeYaz(durum, kayit) {
-  const satir = { t: durum.tur, zaman: turAdi(Math.min(durum.tur, 43)) };
+  const satir = { t: durum.tur, g: durum.gun, zaman: turAdi(Math.min(durum.tur, 43)) };
   // Tanımsız alan yazılmaz: durum her an düz JSON'dur (kaydet/yükle birebir geri verir).
   for (const [anahtar, deger] of Object.entries(kayit)) if (deger !== undefined) satir[anahtar] = deger;
   durum.gunluk.push(satir);

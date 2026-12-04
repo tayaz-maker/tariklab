@@ -188,8 +188,27 @@ try {
   await cek(o, "6-oyun-masaustu-mevsim-kapandi");
   await pencereleriKapat(o);
 
-  // Eski düğme de çalışır ve saati yeni mevsimin ilk gününe alır.
-  await o.click('[data-is="bitir"]');
+  // Ay sonu adımı mevsimi kapatmaz: 1 Ocak'ta ayın geliri işlenir, oyun aynı mevsimde kalır.
+  await o.click('[data-is="zaman-carki"] [data-adim="ay"]');
+  await o.waitForFunction(
+    () => document.querySelector('[data-is="zaman-carki"] .zc-gun').textContent === "1 Ocak 1403",
+    null,
+    { timeout: 30000 },
+  );
+  assert.equal((await oyunDurumu(o)).tur, 1);
+  assert.equal(
+    await o.evaluate(() => window.__fetret.durum().gun),
+    await o.evaluate(
+      () => window.__fetret.M.ozet(window.__fetret.durum(), window.__fetret.veri).gun,
+    ),
+  );
+  await pencereleriKapat(o);
+
+  // Eski düğme de çalışır: kalan günleri işler ve saati yeni mevsimin ilk gününe alır.
+  for (let i = 0; i < 5 && (await oyunDurumu(o)).tur < 2; i++) {
+    await o.click('[data-is="bitir"]');
+    if ((await oyunDurumu(o)).tur < 2) await pencereleriKapat(o);
+  }
   assert.equal((await oyunDurumu(o)).tur, 2);
   assert.equal(await carkTarihi(o), "1 Mart 1403");
   await pencereleriKapat(o);
