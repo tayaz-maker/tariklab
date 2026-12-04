@@ -1158,5 +1158,45 @@
     "arac": "Grok Imagine",
     "istem": "Harbor with two galleys, quiet left water, no text, no cannon.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.hazine.png",
+    "parti": 31,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2993520,
+    "arac": "Grok Imagine",
+    "istem": "Treasury, chests and a blank ledger, no readable text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.ordugah.png",
+    "parti": 31,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2594376,
+    "arac": "Grok Imagine",
+    "istem": "Dusk army camp, empty left field, no cannon, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.kusatma.png",
+    "parti": 31,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2750459,
+    "arac": "Grok Imagine",
+    "istem": "Distant siege, ladders far, no cannon, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.isyan.png",
+    "parti": 31,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2915499,
+    "arac": "Grok Imagine",
+    "istem": "Tense square, crowd at a distance, no blood, no text.",
+    "tarih": "2026-12-04"
   }
 ]
