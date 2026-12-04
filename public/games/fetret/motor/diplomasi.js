@@ -1,4 +1,5 @@
 import { gucPayi, gunlugeYaz } from "./durum.js";
+import { rehineleri } from "./aile.js";
 
 /**
  * DİPLOMASİ: HARAÇ (oyun soyutlaması; dayanağı aşağıda).
@@ -31,6 +32,8 @@ export const ELCI_KISA = {
   evlilik: "Evlilik",
   haracIste: "Haraç iste",
   haracBirak: "Haracı kaldır",
+  rehineVer: "Rehine ver",
+  rehineGeriAl: "Rehineyi iste",
 };
 
 /** Bu komşudan haraç istenebilir mi (türü gereği)? Yalnız orduya sahip Hristiyan komşular: Bizans, Sırbistan, Eflak. */
@@ -67,6 +70,7 @@ export function haracIstenebilir(durum, veri, p, gucId) {
   if (haracAlan(durum, gucId)) return { olur: false, neden: "zaten_oduyor" };
   if (durum.ittifak[p]?.[gucId] || durum.evlilik[p]?.[gucId])
     return { olur: false, neden: "bagli" };
+  if (rehineleri(durum, p, gucId).length) return { olur: false, neden: "rehine" }; // rehinesini tutandan haraç istenmez
   if (!sinirda(durum, veri, p, gucId)) return { olur: false, neden: "sinir_yok" };
   if (gucPayi(durum, veri, p) < HARAC.enAzGuc) return { olur: false, neden: "zayif" };
   return { olur: true, neden: null };

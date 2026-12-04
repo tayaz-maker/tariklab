@@ -718,6 +718,9 @@ export function gunIsleIc(durum, veri, ayar = {}) {
   if (yuruyusleriIsle(durum, veri)) {
     konumlariDuzelt(durum, veri);
     if (sonucKontrol(durum, veri)) return;
+    // Topraksız şehzade kuşatmasını bırakıp yürüdüyse ve yenildiyse elinde ne il ne kuşatma kalır: o gün sürgüne düşer
+    // (mevsim kapanışını beklemez; yoksa günlerce "topraksız hükümdar" olarak kalırdı).
+    topraksizlar(durum, veri);
     bekleyenleriAyikla(durum, veri);
   }
   etkenleriIsle(durum, veri);

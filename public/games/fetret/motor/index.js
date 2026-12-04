@@ -38,6 +38,9 @@ export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri, olayUygun 
 export { ETKEN_ALANLARI, OLAY, etkenCarpani, etkenEkle, etkenleri, etkenToplami, gunlukOlasilik, toplamOlasilik, olayTohumu } from "./olay.js";
 import { etkenleri as etkenListesi } from "./olay.js";
 export { hedefDurumu } from "./hedef.js";
+export { AILE, YAS_SIRASI, BAG_ADI, haneUyeleri, rehineleri, rehineAdaylari, rehineGeriVerir, uyeTanimi, verasetDurumu, evli } from "./aile.js";
+import { verasetDurumu as verasetOzeti } from "./aile.js";
+import { MESRUIYET as D_MESRUIYET } from "./veri.js";
 export { HARAC, ELCI_KISA, haracVerebilir, haracTutari, haracAlan, haracIstenebilir, haracGeliri, haraclariDenetle } from "./diplomasi.js";
 export { HIZIP, TAVIR_ADI, hizipTavri, hizipDurumu, acikTalepler, talepOlasiligi, talepKarsilar } from "./hizip.js";
 import { hizipDurumu as hizipOzeti } from "./hizip.js";
@@ -231,6 +234,17 @@ export function ozet(durum, veri) {
     bayraklar: { ...durum.bayraklar },
     // Oyuncunun yürürlükteki etkenleri: ad, açıklama, etki alanları ve kalan gün (null: kalıcı).
     hizipler: hizipOzeti(durum, veri, oyuncu),
+    aile: verasetOzeti(durum, veri, oyuncu),
+    // Meşruiyet dökümü: her çubuk için kayıtlı değişimler (en yenisi başta), neden ve mevsimiyle.
+    mesruiyetDokumu: Object.fromEntries(
+      D_MESRUIYET.map((m) => [
+        m,
+        durum.sehzadeler[oyuncu].degisim
+          .filter((x) => x.m === m)
+          .toReversed()
+          .map((x) => ({ neden: x.neden, n: x.n, zaman: turAdi(Math.min(43, x.t)) })),
+      ]),
+    ),
     etkenler: etkenListesi(durum, oyuncu).map((e) => ({ id: e.id, ad: veri.etken[e.id].ad, aciklama: veri.etken[e.id].aciklama, etki: { ...veri.etken[e.id].etki }, kaynak: e.kaynak, kalan: e.bitis === null ? null : Math.max(0, e.bitis - durum.gun) })),
   };
 }

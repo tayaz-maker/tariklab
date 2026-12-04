@@ -1011,6 +1011,48 @@
       ]
     }
   ],
+  "aile": [
+    {
+      "id": "kasim",
+      "ad": "Kasım Çelebi",
+      "bag": "kardes",
+      "erkek": true,
+      "hane": "suleyman",
+      "baslangic": true,
+      "tarihRef": "kisi.kasim",
+      "not": "Bayezid'in küçük oğlu. Süleyman onu kız kardeşi Fatma ile Bizans'a rehin bıraktı; zamanı kaynağa göre değişir (kr.rehineler). Oyun başında Süleyman'ın hanesinde sayılır."
+    },
+    {
+      "id": "fatma",
+      "ad": "Fatma Hatun",
+      "bag": "kizkardes",
+      "erkek": false,
+      "hane": "suleyman",
+      "baslangic": true,
+      "tarihRef": "kisi.fatma",
+      "not": "Bayezid'in kızı; Kasım ile Bizans'a rehin verildi (kr.rehineler)."
+    },
+    {
+      "id": "orhan",
+      "ad": "Orhan Çelebi",
+      "bag": "ogul",
+      "erkek": true,
+      "hane": "suleyman",
+      "baslangic": true,
+      "tarihRef": "kisi.orhan",
+      "not": "Süleyman'ın oğlu; Bizans'ın Musa'ya karşı öne sürdüğü taht adayı (kr.orhan_meselesi). Doğum yılı kaynaklarda yok; oyun başında hanede sayılır."
+    },
+    {
+      "id": "murad",
+      "ad": "Murad",
+      "bag": "ogul",
+      "erkek": true,
+      "hane": "mehmed",
+      "baslangic": false,
+      "tarihRef": "kisi.murad",
+      "not": "Mehmed'in oğlu (II. Murad). Doğum yılı çıkarımdır (1403; Uzunçarşılı'nın verdiği yaştan); oyuna tarih tetiğiyle girer."
+    }
+  ],
   "zorluklar": {
     "celebi": {
       "ad": "Çelebi (kolay)",

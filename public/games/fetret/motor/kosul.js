@@ -1,3 +1,5 @@
+import { AILE, evli, haneUyeleri, rehineVer, uyeEkle, uyeOl } from "./aile.js";
+import { olayZari } from "./olay.js";
 import { sinirla, zarTam } from "./rng.js";
 import { MEVSIMLER } from "./takvim.js";
 import { metindenGune } from "./cekirdek/gun.js";
@@ -88,6 +90,11 @@ export function kosulSaglar(durum, veri, p, kosul) {
   if (kosul.ittifakSayisi && kosul.ittifakSayisi.icinden.filter(bagli).length < kosul.ittifakSayisi.enAz) return false;
   if (kosul.ittifakVar && !kosul.ittifakVar.every(bagli)) return false;
   if (kosul.ittifakYok && kosul.ittifakYok.some(bagli)) return false;
+  if (kosul.evli !== undefined && evli(durum, p) !== kosul.evli) return false;
+  if (kosul.aileVar) {
+    const hane = haneUyeleri(durum, p).filter((id) => durum.aile[id].rehine === null);
+    for (const id of kosul.aileVar) if (id === "@kurguCocuk" ? !hane.some((x) => durum.aile[x].kurgu) : !hane.includes(id)) return false;
+  }
   if (kosul.gemi !== undefined) {
     const gemi = benim.some((b) => veri.bolge[b].donanma) || Boolean(gemiDostu(durum, veri, p));
     if (gemi !== kosul.gemi) return false;
@@ -240,6 +247,17 @@ export function etkiUygula(durum, veri, p, etki, neden = "Olay") {
   }
   for (const g of etki.ittifak ?? []) if (durum.aktorler[g].hayatta) durum.ittifak[p][g] = true;
   for (const g of etki.ittifakBoz ?? []) delete durum.ittifak[p][g];
+  // Aile etkileri: evlilik bağı, rehine, haneye katılan ve hanede ölen üye.
+  for (const g of etki.evlilik ?? []) if (durum.aktorler[g].hayatta) durum.evlilik[p][g] = true;
+  for (const [g, uyeler] of Object.entries(etki.rehine ?? {})) {
+    if (durum.aktorler[g].hayatta) for (const id of uyeler) rehineVer(durum, veri, p, g, id, { sessiz: true });
+  }
+  for (const id of etki.aileEkle ?? []) uyeEkle(durum, veri, p, id);
+  for (const id of etki.aileOlum ?? []) {
+    if (id !== "@kurguCocuk") continue;
+    const hasta = haneUyeleri(durum, p).find((x) => durum.aile[x].kurgu && durum.aile[x].rehine === null);
+    if (hasta && olayZari(durum) < AILE.olumOlasiligi) uyeOl(durum, veri, hasta);
+  }
   for (const [anahtar, n] of Object.entries(etki.huzursuzluk ?? {})) {
     for (const b of bolgeCoz(durum, veri, p, anahtar)) durum.bolgeler[b].huzursuzluk = sinirla(durum.bolgeler[b].huzursuzluk + n, 0, 10);
   }

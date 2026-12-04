@@ -6,6 +6,8 @@ import { sozDefteriBolumu, sozSecenekMetni } from "./anlati.js";
 import { tarihYaz } from "./zaman-carki.js";
 import { t } from "./dil.js";
 import { hizipPaneli } from "./panel-hizip.js";
+import { ailePaneli } from "./panel-aile.js";
+import { mesruiyetPaneli } from "./panel-mesruiyet.js";
 
 export const SEKMELER = [
   { id: "divan", ad: "Divan", simge: "divan" },
@@ -329,7 +331,8 @@ export function sekmeDivan(U) {
       )
     : null;
   const hizipler = hizipPaneli({ veri, M, hizipler: o.hizipler });
-  return h("div", {}, tehdit, sozUyarisi, rehber, ordu, etkenler, divan, siyasetler, hizipler);
+  const mesruiyet = mesruiyetPaneli({ M, degerler: o.sehzadeler[o.oyuncu].mesruiyet, dokum: o.mesruiyetDokumu });
+  return h("div", {}, tehdit, sozUyarisi, rehber, ordu, etkenler, divan, siyasetler, hizipler, mesruiyet);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -438,7 +441,7 @@ export function sekmeSaray(U) {
     return grup(U, `kisi-${tur}`, { vezir: "Vezirler ve kullar", bey: "Beyler", ucbeyi: "Uç beyleri", ulema: "Ulema", tuccar: "Tüccarlar", disguc: "Komşu güçler" }[tur], `${idler.length} ${tur === "disguc" ? "güç" : tur === "tuccar" ? "lonca" : "kişi"} · ${isSayisi(isler)}`, idler.map(satir), ACIK_KISI_GRUPLARI.includes(tur));
   });
   const olenler = veri.aktorSirasi.filter((id) => !d.aktorler[id].hayatta);
-  return h("div", {}, makamlar, h("p", { class: "dipnot" }, `Sayı, o kişinin sana bağlılığıdır (0-100). Çizgiler: ${M.ESIK.birak} altında efendisini bırakır, ${M.ESIK.katil} üstünde saf tutar. Adına tıklarsan hesabın dökümünü görürsün.`), gruplar, olenler.length ? bolum("Ölenler", h("p", { class: "dipnot" }, olenler.map((id) => veri.aktor[id].ad).join(", "))) : null);
+  return h("div", {}, ailePaneli({ veri, aile: U.ozet().aile }), makamlar, h("p", { class: "dipnot" }, `Sayı, o kişinin sana bağlılığıdır (0-100). Çizgiler: ${M.ESIK.birak} altında efendisini bırakır, ${M.ESIK.katil} üstünde saf tutar. Adına tıklarsan hesabın dökümünü görürsün.`), gruplar, olenler.length ? bolum("Ölenler", h("p", { class: "dipnot" }, olenler.map((id) => veri.aktor[id].ad).join(", "))) : null);
 }
 
 /** Aktör penceresini o aktöre ait eylem düğmeleriyle açar. */

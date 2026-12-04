@@ -1,3 +1,4 @@
+import { aileBaslat } from "./aile.js";
 import { DURUM_SURUMU, MODLAR, OYUN_KIMLIGI } from "./durum.js";
 import { olayTohumu } from "./rng.js";
 import { MESRUIYET } from "./veri.js";
@@ -23,7 +24,7 @@ function saglama(metin) {
  * Eski kayıtları bugünkü biçime getirir: sonradan eklenen alanlar varsayılan değerini alır.
  * Kayıt sürümü değişmez; alanı zaten taşıyan kayıt aynen kalır (gidiş dönüş birebirdir).
  */
-export function kaydiGuncelle(durum) {
+export function kaydiGuncelle(durum, veri = null) {
   if (!durum || typeof durum !== "object" || !durum.sehzadeler || typeof durum.sehzadeler !== "object") return durum;
   // Oyun günü (gün esaslı işleyiş): eski kayıt mevsimin ilk gününde sürer. Alan `tur`un hemen ardına konur ki
   // eski kayıttan sürdürülen oyun ile baştan oynanan oyun bayt bayt aynı kalsın.
@@ -50,13 +51,27 @@ export function kaydiGuncelle(durum) {
       }
     }
   }
-  // Haraç alanı: eski kayıtta kimse haraç almaz. Alan `evlilik`in ardına konur (baştan oynanan oyunla aynı sıra).
+  // Aile alanı: eski kayıtta aile kaydı yoktur; başlangıç haneleriyle kurulur. Alan `evlilik`in ardına konur.
+  if (durum.aile === undefined) {
+    const kopya = { ...durum };
+    for (const k of Object.keys(durum)) delete durum[k];
+    for (const [k, v] of Object.entries(kopya)) {
+      durum[k] = v;
+      if (k === "evlilik") {
+        durum.aile = veri ? aileBaslat(veri) : {};
+        // Hanesi ölmüş şehzadeye bağlı üyeler sahipsiz kalır; rehine bayrağı taşıyan eski oyunlarda üye Bizans'tadır.
+        if (kopya.bayraklar?.a_kasimRehin) for (const id of ["kasim", "fatma"]) if (durum.aile[id]) durum.aile[id].rehine = "bizans";
+        if (kopya.bayraklar?.c_orhanBizansta && durum.aile.orhan) durum.aile.orhan.rehine = "bizans";
+      }
+    }
+  }
+  // Haraç alanı: eski kayıtta kimse haraç almaz. Alan `aile`nin ardına konur (baştan oynanan oyunla aynı sıra).
   if (durum.harac === undefined) {
     const kopya = { ...durum };
     for (const k of Object.keys(durum)) delete durum[k];
     for (const [k, v] of Object.entries(kopya)) {
       durum[k] = v;
-      if (k === "evlilik") durum.harac = Object.fromEntries(Object.keys(kopya.sehzadeler ?? {}).map((p) => [p, {}]));
+      if (k === "aile") durum.harac = Object.fromEntries(Object.keys(kopya.sehzadeler ?? {}).map((p) => [p, {}]));
     }
   }
   // Hizip alanları: eski kayıtta talep yoktur. Alanlar `olayGunleri`nin ardına konur (baştan oynanan oyunla aynı sıra).
@@ -124,7 +139,7 @@ export function durumSorunlari(durum, veri) {
   if (!Number.isInteger(durum.tur) || durum.tur < 0 || durum.tur > veri.sabit.turSayisi) s.push("Tur sayısı geçersiz.");
   if (!Number.isInteger(durum.gun) || durum.gun < 0 || durum.gun > SON_GUN) s.push("Oyun günü geçersiz.");
   if (!Number.isInteger(durum.rng) || durum.rng < 0 || durum.rng > 0xffffffff) s.push("Zar sayacı geçersiz.");
-  for (const alan of ["sehzadeler", "bolgeler", "aktorler", "kusatmalar", "ittifak", "evlilik", "harac", "turKaydi", "bayraklar", "dunya", "olaySonucu", "kartTurlari", "istatistik", "olayGunleri", "talepGunleri"]) {
+  for (const alan of ["sehzadeler", "bolgeler", "aktorler", "kusatmalar", "ittifak", "evlilik", "aile", "harac", "turKaydi", "bayraklar", "dunya", "olaySonucu", "kartTurlari", "istatistik", "olayGunleri", "talepGunleri"]) {
     if (!durum[alan] || typeof durum[alan] !== "object" || Array.isArray(durum[alan])) s.push(`Alan eksik: ${alan}.`);
   }
   for (const alan of ["tertipler", "ahitler", "bekleyen", "gorulenKartlar", "planliKartlar", "gunluk", "sozler", "etkenler", "gecikenler", "talepler"]) {
@@ -184,6 +199,10 @@ export function durumSorunlari(durum, veri) {
   for (const e of durum.etkenler) {
     if (!veri.etken[e?.id] || !veri.sehzade[e.kim] || !Number.isInteger(e.baslangic) || !(e.bitis === null || Number.isInteger(e.bitis))) s.push("Etken kaydı geçersiz.");
   }
+  for (const [id, u] of Object.entries(durum.aile ?? {})) {
+    const tanimli = veri.aile[id] || (u?.kurgu === true && typeof u.ad === "string" && ["ogul", "kiz"].includes(u.bag));
+    if (!tanimli || !veri.sehzade[u.hane] || typeof u.hayatta !== "boolean" || !(u.rehine === null || veri.aktor[u.rehine]?.tur === "disguc")) s.push(`Aile kaydı geçersiz: ${id}.`);
+  }
   for (const p of veri.sehzadeSirasi) {
     for (const [g, gun] of Object.entries(durum.harac[p] ?? { yok: null })) {
       if (!veri.aktor[g] || veri.aktor[g].tur !== "disguc" || !Number.isInteger(gun)) s.push(`${p}: haraç kaydı geçersiz.`);
@@ -224,7 +243,7 @@ export function kayittanYukle(metin, veri) {
   } catch {
     throw new Error("Kayıt okunamadı: içerik bozuk.");
   }
-  kaydiGuncelle(durum);
+  kaydiGuncelle(durum, veri);
   const sorun = durumSorunlari(durum, veri);
   if (sorun.length) throw new Error("Kayıt geçersiz: " + sorun.slice(0, 3).join(" "));
   return durum;
