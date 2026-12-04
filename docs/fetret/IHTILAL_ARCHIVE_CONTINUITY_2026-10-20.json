@@ -1,0 +1,8 @@
+{
+  "sourceArchiveRef": "archive/ihtilal-pre-retirement-20261020",
+  "sourceArchiveSha": "a31c85940f1fa5e54b68ca4887dfdc5631a072ff",
+  "path": "docs/ip/ASSET_REGISTER.csv",
+  "originalSha256": "ea0e6e3b6418c076156464458b2102976a0363ae3e32585e5db258413a6f611a",
+  "currentSha256": "c5436adab3b99afae6c7a53d2e2c034a513f4da40e4416b7753ba7ba5b4c6fe8",
+  "change": "FETRET 1402-1413 asset rows: the A004 note adds the FETRET self-hosted font exception and the A006 note the FETRET map v2 exception; A027-A030 and A032 register FETRET fonts, icons, emblems, textures and map v2 geometry. The archived snapshot and its manifest entry are unchanged."
+}
