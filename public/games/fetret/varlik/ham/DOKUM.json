@@ -1118,5 +1118,45 @@
     "arac": "Grok Imagine",
     "istem": "Courtyard wedding, covered hair, quiet left arcade, no text.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.cenaze.png",
+    "parti": 30,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2542160,
+    "arac": "Grok Imagine",
+    "istem": "Distant funeral toward a tomb, empty left road, no body, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.medrese.png",
+    "parti": 30,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2967210,
+    "arac": "Grok Imagine",
+    "istem": "Medrese courtyard, blank books, no readable writing.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.tekke.png",
+    "parti": 30,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2839443,
+    "arac": "Grok Imagine",
+    "istem": "Quiet dervish courtyard and fountain, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.liman.png",
+    "parti": 30,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3355178,
+    "arac": "Grok Imagine",
+    "istem": "Harbor with two galleys, quiet left water, no text, no cannon.",
+    "tarih": "2026-12-04"
   }
 ]
