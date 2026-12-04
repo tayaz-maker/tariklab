@@ -417,6 +417,15 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
       const kinli = kin >= KIN_ESIGI && !durum.tertipler.some((t) => t.kim === p) && !(Number.isInteger(s.sonTertip) && durum.tur - s.sonTertip < KIN_TERTIP_ARASI);
       if (s.akce < (kinli ? 22 : 28)) return 0;
       const hedefGuclu = e.hedef === enGuclu;
+      // Casus yalnız asıl rakibin sarayına, kilit dönemde ya da açık kin varken yerleştirilir.
+      if (e.tur === "casusluk") return hedefGuclu && (kinli || kilit) ? 6 : 0;
+      // Hizip desteği: rakibin en zayıf dayanağı (ulema ya da halk) kışkırtılır.
+      if (e.tur === "hizip") {
+        const r = durum.sehzadeler[e.hedef].mesruiyet;
+        const enZayif = ["ulema", "halk", "gazi", "hanedan"].reduce((a, b) => (r[b] < r[a] ? b : a));
+        if (e.alan !== enZayif || r[e.alan] >= 50) return 0;
+        return kinli ? 6 + kin / 25 : hedefGuclu && kilit ? 6 : 0;
+      }
       // Suikast ancak kan davasına dönmüş kinle kurulur; altı iftira ve isyanla yetinir.
       if (kinli && e.tur === "suikast") return kin >= KAN_DAVASI ? 10 + kin / 10 + sucOrtaklari(durum, veri, p, e.hedef).length * 2 : 0;
       if (kinli && e.tur === "iftira" && e.alan === "hanedan") return 7 + kin / 20;

@@ -141,6 +141,15 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   **Veraset:** yaş sırası (Süleyman, İsa, Mehmed, Musa); şehzade ölünce oğulları Bizans'a sığınır, rehineler yerinde
   kalır, ötekiler mirasçıya geçer. Saray sekmesinde aile paneli, Divan sekmesinde meşruiyet dökümü (çubuk başına
   tek tek neden). Alan: `aile` (eski kayıtlara başlangıç haneleriyle eklenir; eski rehine bayrakları okunur).
+- **Entrika (PR-1d, 4. parça):** tertip türlerinin sayıları koddan veriye taşındı:
+  `oyun_verisi.json > kararlar > tertip > turler` altında her türün akçe bedeli, Divan Gücü bedeli, bekleme süresi
+  (aynı tür aynı kardeşe), başarı tabanı, mevsimlik ifşa tabanı ve ifşa bedeli (meşruiyet kaybı + kin) durur.
+  Türler: casusluk (yeni), suikast, bey ayartma, isyan kışkırtma, hizip desteği (yeni), iftira, tutsak kaçırma.
+  Sonuç gecikmelidir: tertip mevsim mevsim olgunlaşır; casusluk ve hizip desteği olgunlaşınca kendiliğinden
+  sonuçlanır, ötekiler emir bekler. Casus bir yıl çalışır: rakibin hazinesi, ordusu, Divan Gücü ve tertipleri görünür;
+  rakibin sana kurduğu tertibin açığa çıkma olasılığı +%10. Hizip desteği: rakibin o hizbi −5, seninki +2, hizbin
+  talep beklemesi kalkar. Bekleme: suikast 360, isyan/casusluk/hizip 180 gün. Hepsi oyun soyutlamasıdır.
+  Alan: `entrika` (bekleme, casus; eski kayıtlara boş eklenir).
   Ölçüm (200 oyun): Süleyman %31 · Mehmed %32,5 · Musa %8 · İsa %4,5. **Rehine**, aile üyeleri oyuna girince (aile
   parçası) eklenecek.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.

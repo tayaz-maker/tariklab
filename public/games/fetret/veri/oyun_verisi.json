@@ -817,7 +817,162 @@
       "id": "tertip",
       "ad": "Tertip kur",
       "sinif": "divan",
-      "divanGucu": 1
+      "divanGucu": 1,
+      "turler": {
+        "casusluk": {
+          "ad": "Casusluk",
+          "aciklama": "Rakibin sarayına göz kulak yerleştirmek. Tutarsa bir yıl boyunca hazinesini, ordusunu ve kurduğu tertipleri görürsün; sana kurduğu tertipler daha kolay açığa çıkar.",
+          "maliyet": 6,
+          "divanGucu": 1,
+          "beklemeGun": 180,
+          "basari": 0.7,
+          "ifsa": 0.03,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -1
+            },
+            "kin": 8
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -1
+            },
+            "kin": 8
+          },
+          "kendiliginden": true,
+          "sureGun": 360,
+          "kesifPrimi": 0.1
+        },
+        "suikast": {
+          "ad": "Suikast",
+          "aciklama": "Kardeşi ortadan kaldırmak. Tutarsa kardeş kanı; açığa çıkarsa hanedan meşruiyetin sarsılır.",
+          "maliyet": 18,
+          "divanGucu": 1,
+          "beklemeGun": 360,
+          "basari": 0.14,
+          "ifsa": 0.052,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "hanedan": -4
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "hanedan": -6
+            },
+            "kin": 25
+          }
+        },
+        "ayartma": {
+          "ad": "Bey ayartma",
+          "aciklama": "Rakibin bir adamını kendi safına çekmek için gizli vaatler.",
+          "maliyet": 10,
+          "divanGucu": 1,
+          "beklemeGun": 0,
+          "basari": 0.6,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          }
+        },
+        "isyan": {
+          "ad": "İsyan kışkırtma",
+          "aciklama": "Rakibin bir ilinde halkı ve hisar erlerini ayaklandırmak.",
+          "maliyet": 12,
+          "divanGucu": 1,
+          "beklemeGun": 180,
+          "basari": 0.55,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "kin": 12
+          }
+        },
+        "hizip": {
+          "ad": "Hizip desteği",
+          "aciklama": "Rakibin bir hizbini el altından ona karşı desteklemek. Tutarsa o hizip rakipten soğur, sana ısınır ve rakipten hemen yeni bir talepte bulunabilir.",
+          "maliyet": 10,
+          "divanGucu": 1,
+          "beklemeGun": 180,
+          "basari": 0.55,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          },
+          "kendiliginden": true,
+          "hedefKaybi": -5,
+          "kendiKazanci": 2
+        },
+        "iftira": {
+          "ad": "İftira ve sahte ferman",
+          "aciklama": "Rakibin bir meşruiyet dayanağını dedikodu ve sahte belgeyle çürütmek.",
+          "maliyet": 8,
+          "divanGucu": 1,
+          "beklemeGun": 0,
+          "basari": 0.6,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          }
+        },
+        "kacirma": {
+          "ad": "Tutsağı kaçırma",
+          "aciklama": "Rakibin elindeki tutsak kardeşi zindandan kaçırmak.",
+          "maliyet": 12,
+          "divanGucu": 1,
+          "beklemeGun": 0,
+          "basari": 0.4,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          }
+        }
+      }
     },
     {
       "id": "tertipUygula",

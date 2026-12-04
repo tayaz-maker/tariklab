@@ -1019,7 +1019,7 @@ test("tertip: bedeli ödenir, mevsim mevsim olgunlaşır, hazır olunca uygulan�
   let d = sakin("suleyman");
   const akce = d.sehzadeler.suleyman.akce;
   d = yap(d, { tip: "tertip", tur: "iftira", hedef: "mehmed", alan: "hanedan" }).durum;
-  assert.equal(d.sehzadeler.suleyman.akce, akce - M.TERTIP_TURLERI.iftira.maliyet);
+  assert.equal(d.sehzadeler.suleyman.akce, akce - veri.tertipTuru.iftira.maliyet);
   assert.equal(d.tertipler.length, 1);
   const t = d.tertipler[0];
   assert.equal(t.guc, 0);

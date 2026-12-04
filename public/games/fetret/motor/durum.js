@@ -8,6 +8,12 @@ export const OYUN_KIMLIGI = "fetret";
 export const DURUM_SURUMU = 2;
 export const MODLAR = ["tarihi", "alternatif"];
 
+/** Yeni oyunun entrika kaydı (tertip.js okur): bekleme günleri ve casuslar, şehzade başına. */
+export function entrikaBaslat(sehzadeler) {
+  const bos = () => Object.fromEntries(sehzadeler.map((p) => [p, {}]));
+  return { bekleme: bos(), casus: bos() };
+}
+
 export function klon(x) {
   return structuredClone(x);
 }
@@ -34,6 +40,8 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     kusatmalar: {},
     tertipler: [],
     tertipSayaci: 0,
+    // Entrika (tertip.js): bekleme[p]["tür:hedef"] = kurulduğu gün; casus[p][rakip] = casusun çalıştığı son gün.
+    entrika: entrikaBaslat(veri.sehzadeSirasi),
     ahitler: [],
     ittifak: {},
     evlilik: {},

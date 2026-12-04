@@ -148,5 +148,26 @@
     "other": "{n} wpisu"
   },
   "motor.mesruiyet.bos": "Brak zmian.",
-  "motor.mesruiyet.not": "Każdy wiersz pokazuje jedną przyczynę i zmianę z niej narosłą; najnowsze na górze. Część poza przedziałem 40–60 co sezon nieco maleje; powyżej 70 zyski są mniejsze."
+  "motor.mesruiyet.not": "Każdy wiersz pokazuje jedną przyczynę i zmianę z niej narosłą; najnowsze na górze. Część poza przedziałem 40–60 co sezon nieco maleje; powyżej 70 zyski są mniejsze.",
+  "motor.entrika.baslik": "Raport szpiega i liczby intryg",
+  "motor.entrika.rapor": "Twój szpieg na dworze: {kim}",
+  "motor.entrika.raporSatir": "Skarbiec {akce} akcze · wojsko {asker} · Siła Dywanu {divan} · szpieg działa jeszcze {gun} dni",
+  "motor.entrika.tertipYok": "Nie widać żadnego jego spisku.",
+  "motor.entrika.casusYok": "Nie masz szpiega na żadnym dworze. Jeśli spisek szpiegowski się powiedzie, zobaczysz tu skarbiec, wojsko i spiski rywala.",
+  "motor.entrika.sayilar": "Liczby rodzajów spisków",
+  "motor.entrika.sutun.tur": "Rodzaj",
+  "motor.entrika.sutun.akce": "Akcze",
+  "motor.entrika.sutun.divan": "Siła Dywanu",
+  "motor.entrika.sutun.bekleme": "Oczekiwanie",
+  "motor.entrika.sutun.basari": "Powodzenie (baza)",
+  "motor.entrika.sutun.ifsa": "Wykrycie (baza, na sezon)",
+  "motor.entrika.sutun.bedel": "Po wykryciu",
+  "motor.entrika.gun": {
+    "one": "{n} dzień",
+    "few": "{n} dni",
+    "many": "{n} dni",
+    "other": "{n} dnia"
+  },
+  "motor.entrika.bedel": "{kayip}; uraza brata +{kin}",
+  "motor.entrika.not": "Liczby bazowe pochodzą z danych; zmieniają je umiejętności, wspólnicy, ostrożność i prawowitość celu. Oczekiwanie to czas, po którym ten sam rodzaj spisku można ponownie zawiązać przeciw temu samemu bratu. Szpiegostwo i wsparcie stronnictwa rozstrzygają się same, gdy dojrzeją; pozostałe czekają na rozkaz."
 }
