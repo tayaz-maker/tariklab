@@ -1,5 +1,5 @@
 {
- "aciklama": "Grok ham görsel denetimi (PR #367, varlik/ham/). 1. tur (batch 1-34): her görsele bir denetçi ajan baktı; işaretlenen her sorunu ikinci, şüpheci bir ajan yeniden doğruladı. 2. tur (PARTİ 7 ve PARTİ 8'in ilk üç görseli, ce4cc5a3 ve ffc02ebc): her görsele iki ayrı denetçi (teknik ve dönem) tam çözünürlükte baktı; ayrıştıkları yerde kırpımlara bakılarak karar verildi (DENETIM.md). karar: gecer (dönüştürüldü), parti8 (Grok'a PARTİ 8 ile gidecek), fable (tarih denetimini bekliyor; Fable onaylarsa PARTİ 8'e girer), kullanilmaz (dosya kullanılmıyor). not: geçen görseldeki küçük, engel olmayan gözlem. fableSorusu: tarih denetimi gereken soru (karara katılmadı).",
+ "aciklama": "Grok ham görsel denetimi (PR #367, varlik/ham/). 1. tur (batch 1-34): her görsele bir denetçi ajan baktı; işaretlenen her sorunu ikinci, şüpheci bir ajan yeniden doğruladı. 2. tur (PARTİ 7 ve PARTİ 8'in ilk üç görseli, ce4cc5a3 ve ffc02ebc): her görsele iki ayrı denetçi (teknik ve dönem) tam çözünürlükte baktı; ayrıştıkları yerde kırpımlara bakılarak karar verildi (DENETIM.md). karar: gecer (dönüştürüldü), parti8 (Grok'a PARTİ 8 ile gidecek), fable (tarih denetimini bekliyor; Fable onaylarsa PARTİ 8'e girer), kullanilmaz (dosya kullanılmıyor). not: geçen görseldeki küçük, engel olmayan gözlem. fableSorusu: tarih denetimi gereken soru (karara katılmadı). PARTİ 9 (PR #379, varlik/ham2/, 4497f982): tek geçiş, ajan yok; tur menu, sahne, son; karar parti10: Grok'a PARTİ 10 ile gidecek.",
  "tarih": "2026-12-04",
  "gorseller": {
   "genel.akin": {
@@ -621,6 +621,102 @@
    "tur": "portre",
    "karar": "gecer",
    "fableSorusu": "Kenarı kıvrık, tüylü yumuşak beyaz takke 15. yy başı acemi/genç yeniçeri için kabul edilebilir bir börk biçimi mi, yoksa tip tutarlılığı için uzun ak börk mü şart? Börk altından görünen uzun kıvırcık saç dönemin yeniçerisi için uygun mu?"
+  },
+  "menu.arkaplan": {
+   "tur": "menu",
+   "karar": "gecer",
+   "parti": 9,
+   "not": "Parşömen ve haritada yazı yok; mühürde yalnız kabartma desen; kamış kalem."
+  },
+  "sahne.isa_bursa": {
+   "tur": "sahne",
+   "karar": "fable",
+   "parti": 9,
+   "neden": "Şehrin ortasında büyük merkezi kubbeli cami ve ince minare; kr.musa_culus ile aynı soru. Bu bir tarih yargısı: karar Fable'ın.",
+   "fableSorusu": "1402 Bursa'sı için şehrin ortasında büyük merkezi kubbeli cami ve ince tek minare çağ dışı mı? Çağ dışıysa siluet ne olmalı?"
+  },
+  "sahne.mehmed_amasya": {
+   "tur": "sahne",
+   "karar": "parti10",
+   "parti": 9,
+   "neden": "İstemdeki nehir yerine fiyort gibi geniş göl; mavi sancak direğe gerilmiş bez."
+  },
+  "sahne.musa_germiyan": {
+   "tur": "sahne",
+   "karar": "gecer",
+   "parti": 9,
+   "not": "Tepedeki kasabada ince bir minare."
+  },
+  "sahne.suleyman_edirne": {
+   "tur": "sahne",
+   "karar": "parti10",
+   "parti": 9,
+   "neden": "Şehir siluetinde soğan kubbeler ve sivri külahlı kuleler (Rus ya da Kuzey Avrupa manastırı görünümü)."
+  },
+  "son.isa.fetret": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9,
+   "not": "Revakta Korint benzeri sütun başlıkları (genel.medrese ve kr.mehmed_edirne_culus ile aynı)."
+  },
+  "son.isa.taht": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9
+  },
+  "son.isa.yas": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9
+  },
+  "son.mehmed.fetret": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9,
+   "not": "Sancak askısı ip ve kanca (haç değil)."
+  },
+  "son.mehmed.taht": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9,
+   "not": "Dilimli niş (İslam mimarisi, Gotik değil); üst duvarda yalnız büyütmede seçilen çizikler."
+  },
+  "son.mehmed.yas": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9
+  },
+  "son.musa.fetret": {
+   "tur": "son",
+   "karar": "parti10",
+   "parti": 9,
+   "neden": "Sağ üstte Gotik kaburgalı tonoz; kaburgalar konsolda toplanıyor."
+  },
+  "son.musa.taht": {
+   "tur": "son",
+   "karar": "parti10",
+   "parti": 9,
+   "neden": "Kemerlerin üstünde yukarı yayılan kaburgalar (Gotik kaburgalı tonoz)."
+  },
+  "son.musa.yas": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9
+  },
+  "son.suleyman.fetret": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9
+  },
+  "son.suleyman.taht": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9
+  },
+  "son.suleyman.yas": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9
   }
  }
 }

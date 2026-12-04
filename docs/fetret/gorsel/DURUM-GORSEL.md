@@ -20,9 +20,9 @@ Her PR yalnız kendi bölümünü günceller.
 | Grok görsellerinin denetimi ve WebP dönüşümü | `docs/fetret/gorsel/`, `varlik/portre`, `olay` | İki tur denetim (batch 1-34; PARTİ 7 ve `ffc02ebc`). 100 görsel geçti ve dönüştürüldü: 69 portre, 31 olay, 269 dosya |
 | PARTİ 8 (Grok'a gidecek) | `docs/fetret/gorsel/DENETIM.md` | 24 dosya, metin hazır; `kr.musa_culus` Fable'ın tarih denetimini bekliyor; kapak PARTİ 8'de, og kapaktan kırpılacak |
 | Ham klasör ile dönüştürülmüş set | `docs/fetret/gorsel/DENETIM.md` | Fazla dosya 0, eksik boy 0, eski hamdan üretilmiş dosya 0; dönüştürülmeyen 26 boyalı görselin her birinin nedeni yazılı |
-| Kontak sayfaları | `docs/fetret/gorsel/kontak/portreler.png`, `olaylar.png` | Yenilendi; rozetler `denetim.json`'dan |
+| Kontak sayfaları | `docs/fetret/gorsel/kontak/portreler.png`, `olaylar.png`, `parti9.jpg` | Yenilendi; rozetler `denetim.json`'dan |
 | Merkezî varlık kaydı | `docs/ip/ASSET_REGISTER.csv` (A031) | 269 görsel ve kaynak kaydı; süreklilik kaydındaki `currentSha256` güncellendi |
-| İkinci ham parti (PR #379, `varlik/ham2/`) | — | Denetlenmedi |
+| İkinci ham parti (PR #379, `varlik/ham2/`) | `varlik/menu`, `sahne`, `son`; `docs/fetret/gorsel/DENETIM.md` | PARTİ 9 tek geçişte denetlendi: 12 geçti ve dönüştürüldü (24 dosya; A033), 4 PARTİ 10'da (metin hazır), `sahne.isa_bursa` Fable'ı bekliyor |
 
 ## Harita sürüm 2 (#377)
 

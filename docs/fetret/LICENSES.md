@@ -85,10 +85,10 @@ karşılaştırıldı ve **hiçbiri kullanılmadı**; gerekçeler `docs/fetret/g
 Karşılaştırma sayfaları (`docs/fetret/gorsel/kontak/`) Grok'un ham dosyalarının görüntüsünü yalnız inceleme için içerir;
 oyunda servis edilmez.
 
-### 1.3 Boyalı görseller: portre, olay, kapak (Yol B, Grok ile üretildi)
+### 1.3 Boyalı görseller: portre, olay, kapak, menü, sahne, son (Yol B, Grok ile üretildi)
 
-Kullanıcı (TarikLab) bu proje için Grok Imagine ile üretti; ham dosyalar PR #367'de (`assets/fetret-gorseller`) durur
-ve o PR birleşmez. Buradakiler denetimden geçen ham dosyaların kırpılıp WebP'ye çevrilmiş hâlidir
+Kullanıcı (TarikLab) bu proje için Grok Imagine ile üretti; ham dosyalar PR #367'de (`assets/fetret-gorseller`) ve
+ikinci parti PR #379'da (`assets/fetret-gorseller-2`, `varlik/ham2/`) durur; bu iki PR birleşmez. Buradakiler denetimden geçen ham dosyaların kırpılıp WebP'ye çevrilmiş hâlidir
 (`scripts/fetret-gorsel-donustur.py`). Her dosyanın ham kaynağı, SHA-256 özeti, kırpma kutusu ve kalitesi
 `varlik/gorsel-kaynak.json` dosyasındadır. Denetim: `docs/fetret/gorsel/DENETIM.md`.
 
@@ -97,11 +97,14 @@ ve o PR birleşmez. Buradakiler denetimden geçen ham dosyaların kırpılıp We
 | `varlik/portre/*.webp` | 69 portre, her biri üç boyda (768x960, `@sm` 384x480, `@xs` 192x240), 4:5 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/olay/*.webp` | 31 olay resmi, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/kapak/*.webp` | Kapak (1600x900, `@sm` 800x450) ve kapaktan kırpılan og görseli (1200x630) | Henüz yok: kapak PARTİ 8'de yeniden isteniyor. Gelince aynı kayıt: Grok ile üretildi, üretim tarihi, ticari kullanım **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/menu/*.webp` | Menü arka planı, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 (PR #379), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/sahne/*.webp` | 1 başlangıç sahnesi (`sahne.musa_germiyan`), iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 (PR #379), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/son/*.webp` | 10 son sahnesi, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 (PR #379), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/gorsel-kaynak.json` | Dönüştürülen her görselin kaynak kaydı | Özgün, araç çıktısı |
 
 Grok dalındaki not (`varlik/ham/LISANS.md`) "ticari kullanım xAI'nin güncel Grok Imagine koşullarına bağlıdır" der;
 bu depo o koşulları okumadı ve doğrulamadı. Görseller tarihî belge değildir: kişilerin gerçek görünüşünü yansıttığı
-iddia edilmez. Varlık kaydı: A031 (REVIEW; `docs/ip/ASSET_REGISTER.csv`, §5).
+iddia edilmez. Varlık kaydı: A031 (portre ve olay) ve A033 (menü, sahne, son); ikisi de REVIEW (`docs/ip/ASSET_REGISTER.csv`, §5).
 
 ## 2. Eklenmesi planlananlar (henüz depoda yok)
 
@@ -115,6 +118,7 @@ eklenme anında lisans dosyası depoya kopyalanarak yeniden doğrulanacaktır.
 | Portreler (Yol A) | Kodla çizilmiş özgün SVG | Depo lisansı | Aşama 3c |
 | Kapak ve og görseli (Yol B) | Kullanıcının kendi aracıyla (Grok) ürettiği kapak | Aracın kullanım koşulları kullanıcı tarafından doğrulanır | PARTİ 8'den dönünce `varlik/kapak/` altına; portre ve olaylar §1.3'te |
 | Yeniden istenen görseller (PARTİ 8) | Aynı | Aynı | `docs/fetret/gorsel/DENETIM.md` "Dönüştürülmeyenler" tablosundaki 24 PARTİ 8 dosyası ve Fable'ın tarih denetimini bekleyen `kr.musa_culus` |
+| Yeniden istenen görseller (PARTİ 10) | Aynı | Aynı | `docs/fetret/gorsel/DENETIM.md` "PARTİ 9 denetimi": 4 PARTİ 10 dosyası ve Fable'ı bekleyen `sahne.isa_bursa` |
 
 OFL yazı tipleri depoda barındırılırken lisans metni yazı tipinin yanına konur ve
 yazı tipinin adı değiştirilmez.
@@ -138,7 +142,7 @@ Dönem minyatürleri ve sonraki yüzyıllara ait padişah tasvirleri oyunda **ku
 FETRET'in satırları `docs/ip/ASSET_REGISTER.csv` içindedir: A004 (notu FETRET'in kendi
 sunucusundaki yazı tiplerini istisna olarak yazar), A027 (yazı tipleri), A028 (arayüz simgeleri),
 A029 (sancak simgeleri ve süsler), A030 (dokular), A031 (Grok ile üretilen boyalı
-portre ve olay resimleri).
+portre ve olay resimleri), A033 (Grok ile üretilen menü, sahne ve son resimleri).
 
 Kayıt dosyası IHTILAL arşiv bildiriminde (`docs/ihtilal/ARCHIVE_MANIFEST_2026-10-20.json`) arşiv
 üyesi olarak SHA-256 özetiyle durur ve `scripts/ihtilal-archive.test.mjs` bunu denetler. Bildirim ve

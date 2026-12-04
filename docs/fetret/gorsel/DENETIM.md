@@ -1,6 +1,6 @@
 # FETRET · Grok ham görsel denetimi
 
-Kaynak: PR #367 (`assets/fetret-gorseller`, `public/games/fetret/varlik/ham/`), batch 1-34 ve iki düzeltme commit'i: `ce4cc5a3` (PARTİ 7, 10 dosya aynı adla) ve `ffc02ebc` (PARTİ 8'in ilk üç olayı ve `og.png`). Üretim tarihi 2026-12-04. PR #367 birleşmez: `public/` altı canlıda herkese açık servis edilir, ham dosyalar yayına girmez. Bu denetim ham dalı yalnız okudu; o dala commit atılmadı. PR #379'daki ikinci ham parti (`varlik/ham2/`: menü, sahne ve son görselleri) bu denetimin dışında.
+Kaynak: PR #367 (`assets/fetret-gorseller`, `public/games/fetret/varlik/ham/`), batch 1-34 ve iki düzeltme commit'i: `ce4cc5a3` (PARTİ 7, 10 dosya aynı adla) ve `ffc02ebc` (PARTİ 8'in ilk üç olayı ve `og.png`). Üretim tarihi 2026-12-04. PR #367 birleşmez: `public/` altı canlıda herkese açık servis edilir, ham dosyalar yayına girmez. Bu denetim ham dalı yalnız okudu; o dala commit atılmadı. PR #379'daki ikinci ham parti (`varlik/ham2/`: menü, sahne ve son görselleri) ayrı bölümde: "PARTİ 9 denetimi".
 
 Yöntem:
 
@@ -58,6 +58,7 @@ Sayım betikle yapıldı (ham dalın son hâli `ffc02ebc`, `public/games/fetret/
 - Dönüştürülmeyen 26 boyalı görselin her birinin nedeni aşağıdaki tabloda. `doku/` ve `simge/` bilerek dönüştürülmedi: oyun kendi çizdiğimiz açık lisanslı sancak ve dokuları kullanır (karşılaştırma: `kontak/sancaklar.png`, `kontak/doku-sus.png`, `secim.json`).
 - Geçip dönüştürülmeyen: 0. Geçmeyip dönüştürülen: 0. Eksik boy: 0.
 - `gorsel-kaynak.json` 269 dosyayı sayar; her birinin `kaynakSha256` değeri ham dosyanın bugünkü hâliyle aynı (üzerine yazılmış eski bir hamdan üretilmiş dosya yok).
+- Fable'ın #385 eşleme tablosunda "#374'te yok" denen 9 ham dosya (`kisi.evrenos`, `kisi.ioannes7`, `kisi.suleyman.yasli`, `tip.alim.1`, `tip.hatun.2`, `tip.seyh.3`, `tip.sirp.2`, `tip.turkmen_beyi.1`, `tip.yeniceri.2`) yukarıdaki 9 dönüştürülmeyen portredir. Dokuzu da PARTİ 8'de; nedenleri "Dönüştürülmeyenler ve nedenleri" tablosunda. Ham dal `ffc02ebc`'den sonra değişmedi, yani düzeltilmiş sürüm yok: dönüştürülecek dosya yok. Grok düzeltip gönderince yeniden denetlenir.
 - `DOKUM.json`: 156 kayıt, 155 görsel ve `LISANS.md`. Diskte olup dökümde olmayan dosya yok, dökümde olup diskte olmayan dosya yok, tekrarlanan kayıt yok.
 
 ## Portre kırpması (3:4 → 4:5)
@@ -199,6 +200,76 @@ Grok'a gitmeyen iki not:
 | `kapak/kapak` | PARTİ 8 | Dört şehzade hâlâ aynı yüz (yalnız giysi rengi farklı); taht kaidesindeki kakma bantlarda harfe benzeyen işaretler, başlık alanının içinde |
 | `kapak/og` | Kullanılmaz | kapak.png ile bayt bayt aynı dosya; og görseli (1200x630) kapaktan kırpılır |
 
+## PARTİ 9 denetimi (PR #379, `varlik/ham2/`)
+
+Kaynak: `assets/fetret-gorseller-2` dalı, commit `4497f982`, `public/games/fetret/varlik/ham2/`: 17 görsel (1792x1008) ve `DOKUM.json` (17 kayıt, hepsi `parti: 9`, Grok Imagine, 2026-12-04). Ham dal yalnız okundu; o dala commit atılmadı. PR #379 birleşmez (ham dosyalar yayına girmez).
+
+Yöntem: tek geçiş, ajan yok. Her görsele 900 px genel görünümde, dört köşenin ve şüpheli bölgelerin tam çözünürlüklü kırpımında bakıldı. Ölçüt öncekiyle aynı: yazı ve harfe benzeyen işaret, çerçeve, leke, çağ dışı mimari (Çin, Gotik, Kuzey Avrupa). Tarih kuşkusu karara katılmadı, Fable'a soru olarak ayrıldı. Kontak sayfası (kararlar rozetli): `kontak/parti9.jpg`.
+
+| Tür | Geçti (dönüştürüldü) | PARTİ 10 (gidecek) | Fable bekliyor | Toplam |
+|---|---:|---:|---:|---:|
+| menu | 1 | 0 | 0 | 1 |
+| sahne | 1 | 2 | 1 | 4 |
+| son | 10 | 2 | 0 | 12 |
+| **toplam** | **12** | **4** | **1** | **17** |
+
+| Dosya | Karar | Neden ya da not |
+|---|---|---|
+| `menu.arkaplan` | geçti | Parşömen ve haritada yazı yok; mühürde yalnız kabartma desen; kamış kalem |
+| `sahne.isa_bursa` | Fable bekliyor | Şehrin ortasında büyük merkezi kubbeli cami ve ince minare (`kr.musa_culus` ile aynı soru) |
+| `sahne.mehmed_amasya` | PARTİ 10 | İstemdeki nehir yerine fiyort gibi geniş göl; mavi sancak direğe gerilmiş bez olarak çizilmiş |
+| `sahne.musa_germiyan` | geçti | Küçük: tepedeki kasabada ince bir minare |
+| `sahne.suleyman_edirne` | PARTİ 10 | Şehir siluetinde soğan kubbeler ve sivri külahlı kuleler (Rus ya da Kuzey Avrupa manastırı görünümü) |
+| `son.isa.fetret` | geçti | Küçük: revakta Korint benzeri sütun başlıkları (`genel.medrese`, `kr.mehmed_edirne_culus` ile aynı) |
+| `son.isa.taht` | geçti | — |
+| `son.isa.yas` | geçti | — |
+| `son.mehmed.fetret` | geçti | Sancak askısı ip ve kanca (haç değil) |
+| `son.mehmed.taht` | geçti | Küçük: dilimli niş (İslam mimarisi, Gotik değil); üst duvarda yalnız büyütmede seçilen çizikler |
+| `son.mehmed.yas` | geçti | — |
+| `son.musa.fetret` | PARTİ 10 | Sağ üstte Gotik kaburgalı tonoz; kaburgalar konsolda toplanıyor |
+| `son.musa.taht` | PARTİ 10 | Kemerlerin üstünde yukarı yayılan kaburgalar (Gotik kaburgalı tonoz) |
+| `son.musa.yas` | geçti | — |
+| `son.suleyman.fetret` | geçti | — |
+| `son.suleyman.taht` | geçti | — |
+| `son.suleyman.yas` | geçti | — |
+
+Dönüşüm: geçen 12 görsel olay kuralıyla (16:9, 1280x720 ≤ 180 KB ve `@sm` 640x360) `varlik/menu/`, `varlik/sahne/`, `varlik/son/` altına yazıldı: 24 dosya, en büyüğü 179 530 bayt. Kaynak, SHA-256 ve kalite `varlik/gorsel-kaynak.json`'da (`ham2/<dosya>`). Geçip dönüştürülmeyen: 0. Geçmeyip dönüştürülen: 0.
+
+## PARTİ 10 (Grok'a olduğu gibi yapıştırılacak metin)
+
+```text
+PARTİ 10 — 4 görsel yeniden üretilecek. Aynı dosya adıyla ham2/ klasörüne yaz; DOKUM.json'da parti: 10.
+Değişmeyen kurallar: yazı, harf, imza, filigran, çerçeve, yırtık kâğıt kenarı YOK. Boyalı, mat, kâğıt dokulu yarı
+gerçekçi resim, 1792x1008 (16:9). Dünya: 15. yüzyıl başı Anadolu ve Rumeli.
+Hiçbirinde OLMAMALI: Gotik kaburgalı tonoz, sivri kemer dizisi ya da sivri külahlı kule; soğan kubbe; çan kulesi;
+Kuzey Avrupa manzarası (fiyort); cam şişeli lamba; Batı Avrupa giysisi.
+
+1. sahne.suleyman_edirne.png
+   Düzelt: Aynı kompozisyon: sol önde nehir, taş kemerli köprü, ortada surlu şehir, sağda uzakta kırmızı ordugâh,
+   bahar sabahı. Şehir silueti alçak: sur, kare burçlar, kiremit damlı alçak evler, servi ve kavaklar.
+   OLMAMALI: Soğan kubbe; sivri külahlı ya da çan kulesi gibi kule; manastır silueti.
+2. sahne.mehmed_amasya.png
+   Düzelt: Kayalık dağın tepesinde kale; dibinde DAR bir vadide akan nehir; nehir kıyısında taş ve ahşap evler;
+   mavi sancak bir direğin ucunda dalgalanıyor.
+   OLMAMALI: Göl ya da fiyort gibi geniş su; direğe gerilmiş çadır bezi.
+3. son.musa.fetret.png
+   Düzelt: Aynı sahne: boş alçak sedir, duvarda yeşil ve altın sancak, sağda dört sarıklı saray adamı.
+   Tavan düz ahşap kirişli ya da sade, süssüz beşik tonoz.
+   OLMAMALI: Kaburgalı (Gotik) tonoz; köşede kaburgaların toplandığı konsol.
+4. son.musa.taht.png
+   Düzelt: Aynı kişi, yeşil kaftan, sedir, halı ve ışık. Kemerler sade, düz yüzeyli; tavan düz ya da sade kubbe.
+   OLMAMALI: Kemerlerin üstünde yukarı yayılan kaburgalar; kaburgalı tonoz; katedral iç mekânı.
+```
+
+### Fable onaylarsa PARTİ 10'a eklenecek madde
+
+```text
+5. sahne.isa_bursa.png
+   Düzelt: Aynı kompozisyon: Uludağ eteğinde yeşil vadi, çiçekli ağaçlar, surlu şehir. Şehir siluetindeki dinî
+   yapılar Fable'ın tarifine göre; tarif yoksa yalnız sur, burçlar ve alçak kiremit damlı evler.
+   OLMAMALI: Büyük merkezi kubbeli cami; ince kalem minare.
+```
+
 ## Fable'a sorular (tarih denetimi; karara katılmadı)
 
 Denetçiler ölçüt listesi dışında kalan tarihî kuşkuları buraya yazdı. Yanıta göre görsel geçer kalır ya da sonraki partiye girer. Sıra: kişiler, tipler, olaylar, kapak. 2. turdaki 14 dosyanın soruları yeni görsele göre yeniden yazıldı; eski `og` sorusu, o görsel artık olmadığı için kaldırıldı.
@@ -285,3 +356,4 @@ Denetçiler ölçüt listesi dışında kalan tarihî kuşkuları buraya yazdı.
 - **`kr.ulubat`** (geçti): Ulubat'taki iki Osmanlı şehzade ordusu için çanak miğferli, cüppeli, Avrupa armalı sancaklı asker görünümü kabul edilebilir mi?
 - **`kr.yenisehir`** (PARTİ 8): Sancaklardaki zambak (fleur-de-lis) armaları ve uçlu tepelikli Avrupa tipi köşk çadırlar, Yenişehir'deki Osmanlı şehzade ordugâhları için uygun mu, yoksa bu armalar kaldırılmalı mı?
 - **`kapak`** (PARTİ 8): Dört şehzade arasında yaş ve sakal farkı nasıl olmalı (her biri ayrı yüz için)? Olay görsellerinde Musa ve Mehmed sakalsız genç, kapakta dördü de sakallı: hangisi esas? Renkli külah üstüne sarılı büyük yuvarlak beyaz sarık bu dönem için uygun mu? Sedef kakmalı alçak seki ve yığılı minderler taht olarak uygun mu?
+- **`sahne.isa_bursa`** (PARTİ 9, Fable bekliyor): 1402 Bursa'sı için şehrin ortasında büyük merkezi kubbeli cami ve ince tek minare çağ dışı mı? Çağ dışıysa siluet ne olmalı (çok kubbeli cami, yalnız sur ve evler)? (`kr.musa_culus` ve `kr.bursa_yagmasi` ile aynı soru.)

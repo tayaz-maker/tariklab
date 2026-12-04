@@ -7,10 +7,13 @@ Kullanım:
                                               [--kirpma scripts/fetret-portre-kirpma.json]
 
 Ham klasör Grok'un dalındaki public/games/fetret/varlik/ham/ düzenindedir (portre/, olay/, kapak/, DOKUM.json).
+İkinci ham parti (PR #379, varlik/ham2/) düz bir klasördür: tür dosya adının ilk parçasıdır (sahne.*, son.*, menu.*)
+ve DOKUM.json kayıtları yalın dosya adıyla tutulur. Klasörün adı (ham, ham2) kaynak yoluna yazılır.
 Kurallar (docs/fetret/GROK-ISTEMLERI.md, BRIEF.md §10):
   portre  4:5  768x960 (<= 120 KB), 384x480 (@sm), 192x240 (@xs)
   olay    16:9 1280x720 (<= 180 KB), 640x360 (@sm)
   kapak   16:9 1600x900 (<= 220 KB), 800x450 (@sm); og 1200x630 aynı kapaktan ortadan kırpılır
+  sahne, son, menu   olayla aynı: 16:9 1280x720 (<= 180 KB), 640x360 (@sm)
 (KB = 1000 bayt.) Grok'un ayrı og görseli kullanılmaz: og, kapakla aynı kompozisyon olmalıdır.
 Kırpma: portrede (3:4 -> 4:5) üstten kesilecek satır sayısı --kirpma dosyasından okunur (göz çizgisi çıktının üçte
 birinde, baş üstü kesilmeden); dosyada yoksa fazlalığın tamamı ALTTAN kesilir. Yatay görsellerde ortadan kesilir.
@@ -34,6 +37,10 @@ KURAL = {
     "kapak": {"oran": (16, 9), "kirp": "orta", "boylar": [("", (1600, 900), 220_000, None), ("@sm", (800, 450), None, 80)]},
 }
 OG = (1200, 630)
+# Düz klasördeki türler (ham2/): kuralları olayla aynıdır.
+DUZ = ("sahne", "son", "menu")
+for _tur in DUZ:
+    KURAL[_tur] = KURAL["olay"]
 
 
 def kirp(resim, oran, yontem, ust=None):
@@ -83,15 +90,19 @@ def main():
     yalniz = {x for x in a.yalniz.split(",") if x}
     haric = {x for x in a.haric.split(",") if x}
     dokum = {d["dosya"]: d for d in json.load(open(os.path.join(a.ham, "DOKUM.json"), encoding="utf-8"))}
+    ham_ad = os.path.basename(os.path.normpath(a.ham))
     kayit_yolu = os.path.join(a.cikti, "gorsel-kaynak.json")
     kayit = json.load(open(kayit_yolu, encoding="utf-8")) if os.path.exists(kayit_yolu) else {"surum": 1, "dosyalar": {}}
 
     sayi = 0
     for tur, kural in KURAL.items():
-        klasor = os.path.join(a.ham, tur)
+        duz = tur in DUZ
+        klasor = a.ham if duz else os.path.join(a.ham, tur)
         if not os.path.isdir(klasor):
             continue
         for ad in sorted(os.listdir(klasor)):
+            if duz and not ad.startswith(tur + "."):
+                continue
             kimlik, uzanti = os.path.splitext(ad)
             if uzanti.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
                 continue
@@ -128,9 +139,9 @@ def main():
                 if sinir is not None and len(veri) > sinir:
                     raise SystemExit(f"{dosya}: {len(veri)} bayt > {sinir}")
                 open(os.path.join(hedef_klasor, dosya), "wb").write(veri)
-                d = dokum.get(f"{tur}/{ad}", {})
+                d = dokum.get(ad if duz else f"{tur}/{ad}", {})
                 kayit["dosyalar"][f"{tur}/{dosya}"] = {
-                    "kaynak": f"ham/{tur}/{ad}",
+                    "kaynak": f"{ham_ad}/{ad}" if duz else f"{ham_ad}/{tur}/{ad}",
                     "kaynakSha256": hashlib.sha256(ham_bayt).hexdigest(),
                     "kaynakBoyut": list(kaynak.size),
                     "kirpma": list(kutu) if ek != "og" else "orta 1200:630",
