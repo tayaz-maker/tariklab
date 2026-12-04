@@ -416,7 +416,8 @@ test("lisans: varlik/ altındaki her dosya (Grok'un ham/ klasörü hariç) LICEN
   }
   for (const f of readdirSync(join(OYUN, "tasarim"))) if (!eslesir(`tasarim/${f}`)) eksik.push(`tasarim/${f}`);
   assert.deepEqual(eksik, []);
-  // Yazı tiplerinin kaynağı ve sürümü yazılı; portalın varlık kaydında da yer alıyor.
+  // Yazı tiplerinin kaynağı ve sürümü yazılı; varlık kaydı satırı LICENSES.md §5'te merkezî kayda taşınmayı bekler
+  // (docs/ip/ASSET_REGISTER.csv IHTILAL arşiv bildirimiyle bayt bayt sabit, FETRET onu değiştirmez).
   for (const aile of ["Spectral", "Cormorant Garamond"]) assert.match(lisans, new RegExp(`${aile}[^\\n]*SIL Open Font License 1\\.1`));
-  assert.match(oku(join(KOK, "docs/ip/ASSET_REGISTER.csv")), /public\/games\/fetret\/varlik\/yazi\//);
+  assert.match(lisans, /^A027,public\/games\/fetret\/varlik\/yazi\/\*,/m);
 });
