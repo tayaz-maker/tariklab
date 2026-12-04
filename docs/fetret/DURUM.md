@@ -150,6 +150,13 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   rakibin sana kurduğu tertibin açığa çıkma olasılığı +%10. Hizip desteği: rakibin o hizbi −5, seninki +2, hizbin
   talep beklemesi kalkar. Bekleme: suikast 360, isyan/casusluk/hizip 180 gün. Hepsi oyun soyutlamasıdır.
   Alan: `entrika` (bekleme, casus; eski kayıtlara boş eklenir).
+- **Tarihi Akış (PR-1e, 1. parça):** oyun başında üç kip: **Sıkı** (`tarihi`), **Esnek** (`esnek`, yeni ve
+  arayüzde varsayılan), **Serbest** (`alternatif`). Kimlikler eski kayıtlar için korunur. Ayarlar `motor/durum.js >
+  AKIS` içindedir: tarihî önyargı ağırlığı (1 / 0,5 / 0), dünya olaylarının kayması (0 / ±1 mevsim / −2..+3), iptal
+  (yalnız Serbest), rakip Musa'nın adım adım senaryosu (yalnız Sıkı), kurgu dünya olayları (yalnız Serbest).
+  Esnek'te rakip, olaylarda tarihteki seçimi üç kat ağırlıkla ama zorunlu olmadan yapar. **Yapılmadı:** Sıkı kipte
+  "sabit ölüm tarihleri" (kaynaklar aralık verir; rakibi senaryoyla öldürmek ayrı bir karar ister) ve gözlemci
+  kipi (dört taraf da yapay zekâ).
   Ölçüm (200 oyun): Süleyman %31 · Mehmed %32,5 · Musa %8 · İsa %4,5. **Rehine**, aile üyeleri oyuna girince (aile
   parçası) eklenecek.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.

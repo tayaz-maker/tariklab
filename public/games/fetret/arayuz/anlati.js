@@ -327,7 +327,7 @@ export function vakayinamePenceresi(P, U, kapaninca = null) {
       v.bolumler.length ? v.bolumler.map((b) => bolum(b)) : h("p", { class: "dipnot" }, "İlk bölüm 1403 yazı bitince yazılır."),
       v.kapanis ? bolum(v.kapanis, "vakayiname-kapanis") : null,
       v.sapma ? bolum({ ...v.sapma, baslik: "Tarihte öyle olmamıştı" }, "vakayiname-sapma") : null,
-      h("p", { class: "dipnot" }, `Kip: ${d.mod === "tarihi" ? "tarihî" : "alternatif"} · tohum: ${d.tohum}`),
+      h("p", { class: "dipnot" }, `Tarihi Akış: ${M.AKIS[d.mod].ad} · tohum: ${d.tohum}`),
     ],
     dugmeler: [
       h("button", { class: "dugme dugme-ikincil", type: "button", "data-is": "vakayiname-kopyala", onclick: async () => U.bildir((await panoyaYaz(M.vakayinameMetni(U.durum(), veri))) ? "Vakayiname panoya kopyalandı." : "Kopyalanamadı; metin olarak indirebilirsin.", "notr") }, "Kopyala"),

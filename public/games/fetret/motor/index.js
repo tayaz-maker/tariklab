@@ -26,7 +26,7 @@ import { anlatiSayIc, anlatiYazIc } from "./anlati.js";
 
 export { MESRUIYET, MESRUIYET_ADI, SEHZADELER, ETIKETLER, BECERILER, BECERI_ADI, AKTOR_TURLERI, AKTOR_TUR_ADI, TEMALAR, KOSUL_ANAHTARLARI, ETKI_ANAHTARLARI, KARAR_SINIFLARI, KURGU_KAYNAK, veriHazirla, veriDenetle } from "./veri.js";
 export { TUR_SAYISI, MEVSIMLER, BASLANGIC_YILI, turBilgisi, turAdi, tarihtenTura } from "./takvim.js";
-export { OYUN_KIMLIGI, DURUM_SURUMU, MODLAR, klon, yasayanlar, serbestler, bolgeleri, beyPayi, hamGelir, insanGucu, gucPuani, gucPayi, servetPayi, mesruiyetOrtalamasi, taraftarlar, makamSahibi, makamBecerisi, ahitBul, kusatmasi, icerde, ittifakli, siyasetCarpani, musaYolda, ilGeliri, ilVerimi } from "./durum.js";
+export { OYUN_KIMLIGI, DURUM_SURUMU, MODLAR, AKIS, klon, yasayanlar, serbestler, bolgeleri, beyPayi, hamGelir, insanGucu, gucPuani, gucPayi, servetPayi, mesruiyetOrtalamasi, taraftarlar, makamSahibi, makamBecerisi, ahitBul, kusatmasi, icerde, ittifakli, siyasetCarpani, musaYolda, ilGeliri, ilVerimi } from "./durum.js";
 export { ESIK, sadakatDokumu, sadakatHedefi, erisir, bogazAcik, gemiDostu } from "./sadakat.js";
 export { KAN_BEDELI, FETVA_ESIGI, MERHAMET, fetvaEsigi, olumEtiketi, iddiaciSuruyor, esirOngorusu } from "./kardes.js";
 export { EN_AZ_SEFER_ASKERI, DURUSLAR, DURUS_ADI, AHIT_BOZMA, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, seferTahmini, yurtCarpani, tehditler } from "./savas.js";

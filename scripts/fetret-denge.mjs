@@ -1,6 +1,6 @@
 // FETRET bot denge ölçümü: her şehzadeyi oyuncu koltuğunda, kurallarla oynayan botla baştan sona oynatır.
 // Kullanım: node scripts/fetret-denge.mjs [--oyun 1000] [--zorluk sehzade] [--sehzade musa] [--tohum denge] [--cikti rapor.json]
-// Her (şehzade, kip) çifti için --oyun/2 oyun oynanır. Aynı tohum aynı sonucu verir.
+// Oyunlar Tarihi Akış kiplerine (Sıkı, Esnek, Serbest) eşit bölünür: her (şehzade, kip) çifti için --oyun/kip sayısı oyun. Aynı tohum aynı sonucu verir.
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -66,7 +66,7 @@ export function ozetle(r) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const bas = Date.now();
   const satirlar = [];
-  for (const sehzade of sehzadeler) for (const mod of M.MODLAR) satirlar.push(ozetle(olc({ sehzade, mod, adet: Math.ceil(oyunSayisi / 2), zorluk, tohum })));
+  for (const sehzade of sehzadeler) for (const mod of M.MODLAR) satirlar.push(ozetle(olc({ sehzade, mod, adet: Math.ceil(oyunSayisi / M.MODLAR.length), zorluk, tohum })));
   const toplam = {};
   for (const p of sehzadeler) {
     const iki = satirlar.filter((x) => x.sehzade === p);

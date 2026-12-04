@@ -1,5 +1,5 @@
 import { agirlikliSec, sans } from "./rng.js";
-import { gunlugeYaz } from "./durum.js";
+import { gunlugeYaz, akis } from "./durum.js";
 import { etkiUygula, kosulSaglar } from "./kosul.js";
 import { gecikenleriIsle, olaylariIsle, tetiklileriIsle, yzSecimi } from "./olay.js";
 
@@ -64,7 +64,7 @@ export function kartCek(durum, veri) {
   if (cekilen.length < MEVSIMLIK_KART_SINIRI && sans(durum, cekilen.length ? EK_KART_OLASILIGI : KART_OLASILIGI)) {
     const planli = new Set(durum.planliKartlar.map((x) => x.id));
     const secmeli = uygun.filter((k) => !k.zorunlu && !planli.has(k.id));
-    const kart = agirlikliSec(durum, secmeli, (k) => (k.agirlik ?? 1) * (durum.mod === "tarihi" && k.etiket === "tarihte_olan" ? 2 : 1));
+    const kart = agirlikliSec(durum, secmeli, (k) => (k.agirlik ?? 1) * (k.etiket === "tarihte_olan" ? 1 + akis(durum).agirlik : 1));
     if (kart) cekilen.push(kart);
   }
   for (const k of cekilen) kartiSun(durum, veri, k);
@@ -82,8 +82,11 @@ function olaySun(durum, veri, p, kart) {
   if (p === durum.oyuncu) return kartiSun(durum, veri, kart);
   const acik = kart.secenekler.filter((sec) => kosulSaglar(durum, veri, p, sec.kosul));
   // Tarihî kipte rakip, tarihte yapılmış seçimi yapar (varsa); öbür durumda `yz` ağırlığıyla seçer.
-  const tarihi = durum.mod === "tarihi" ? acik.find((x) => x.etiket === "tarihte_olan") : null;
-  const sec = tarihi ?? yzSecimi(durum, acik);
+  // Esnek kipte tarihteki seçim yalnız ağır basar (ağırlığı üçe katlanır); Serbest kipte önyargı yoktur.
+  const a = akis(durum).agirlik;
+  const tarihi = a >= 1 ? acik.find((x) => x.etiket === "tarihte_olan") : null;
+  const egik = a > 0 && a < 1 ? yzSecimi(durum, acik.map((x) => ({ id: x.id, yz: (x.yz ?? 1) * (x.etiket === "tarihte_olan" ? 3 : 1) }))) : null;
+  const sec = tarihi ?? (egik ? acik.find((x) => x.id === egik.id) : yzSecimi(durum, acik));
   if (sec) kartSec(durum, veri, kart.id, sec.id, p);
 }
 
