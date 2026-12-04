@@ -1,0 +1,459 @@
+// FETRET arayüz v2 mobil test matrisi: v2 kabuğu (arayuz/v2/index.html?v2=1) dokuz ekran boyunda, dört durumda açılır.
+// Kullanım: node scripts/fetret-mobil-matris.mjs [--serve public] [--shots <klasör>] [--boy 390x844]
+//
+// Durumlar (her boyda):
+//   secim   şehzade seçim ekranı (sayfa kaydırılır, aşağıdaki öğeler de görünür hale getirilip denetlenir)
+//   karar   oyun ekranı, olay penceresi açık (gövde ve alt gezinti inert)
+//   panel   pencere "Önce haritaya bak" ile gizlenmiş; telefonda alt çekmece yarım açık, öbür boylarda Hedefler sekmesi
+//   ipucu   Hazine ipucu açık (telefonda alt sayfa, öbür boylarda yüzen kutu)
+// Şehzade her boyda sırayla değişir (dördü de en az iki boyda denenir); oyun kodu sabittir ("matris").
+//
+// Denetimler (her durumda):
+//   1) konsol hatası, sayfa hatası, yüklenemeyen istek yok
+//   2) yatay taşma yok; hiçbir yazı ekranın soluna ya da sağına taşmıyor
+//   3) kırpılmış yazı yok (overflow hidden/clip ile kesilen ya da üç noktayla biten yazı); yalnız tam metni ipucunda
+//      okunan öğelerde ([data-ipucu] çapası ya da onun içinde) üç nokta kabul edilir. Kaydırma kapları (auto/scroll) kırpma sayılmaz.
+//   4) üst üste binme yok: her yazının ve her dokunma hedefinin görünen kısmının ortası elementFromPoint ile yoklanır;
+//      üstte kendisi (ya da içindeki bir öğe) olmalı. Katman sırası bilerek örtüşmeye izin verir:
+//      harita her şeyin altında kalabilir; panel ve alt gezinti yalnız pencerenin (inert iken) ve ipucunun altında kalabilir;
+//      üst çubuk, pencere ve seçim ekranı yalnız ipucunun altında kalabilir. inert öğeler yoklanmaz.
+//   5) her dokunma hedefi en az 44x44 px (etiket içindeki radyo/onay kutusunda etiketin kutusu ölçülür)
+//   6) her yazının kendi zeminine karşı kontrastı WCAG AA (normal 4,5; büyük yazı 3); 12 px altı yazı yok.
+//      Devre dışı denetimlerin yazısı WCAG 1.4.3 gereği sayılmaz.
+//   7) oyun durumlarında HUD portresi ekranda, en az 24 px ve üstü örtülmemiş
+//   8) çizilen her arayüz simgesi (<use href="ikonlar.svg#…">) simge kümesinde var (eksik simge sessizce boş çizilirdi)
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { chromium } from "playwright";
+import { createStaticGameServer } from "./static-game-server.mjs";
+
+const arg = (ad, varsayilan) => {
+  const i = process.argv.indexOf(`--${ad}`);
+  return i > 0 ? process.argv[i + 1] : varsayilan;
+};
+const kok = resolve(arg("serve", "public"));
+const cikti = resolve(arg("shots", resolve(process.env.RUNNER_TEMP || "work", "screenshots", "fetret", "v2-matris")));
+mkdirSync(cikti, { recursive: true });
+
+export const BOYLAR = [
+  [320, 568],
+  [360, 640],
+  [390, 844],
+  [412, 915],
+  [768, 1024],
+  [1024, 768],
+  [1280, 800],
+  [1920, 1080],
+  [844, 390],
+];
+const SEHZADELER = ["mehmed", "musa", "isa", "suleyman"];
+const SIMGELER = [...readFileSync(resolve(kok, "games/fetret/varlik/ikon/ikonlar.svg"), "utf8").matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);
+assert.ok(SIMGELER.length >= 89, `simge kümesi okunamadı (${SIMGELER.length})`);
+const TOHUM = "matris";
+const tekBoy = arg("boy", null);
+const boylar = tekBoy ? BOYLAR.filter(([g, y]) => `${g}x${y}` === tekBoy) : BOYLAR;
+assert.ok(boylar.length, `bilinmeyen boy: ${tekBoy}`);
+
+const sunucu = createStaticGameServer(kok);
+await new Promise((tamam) => sunucu.listen(0, "127.0.0.1", tamam));
+const adres = `http://127.0.0.1:${sunucu.address().port}/games/fetret/arayuz/v2/index.html`;
+const tarayici = await chromium.launch({
+  headless: true,
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined,
+  args: ["--no-sandbox"],
+});
+
+/** Yazı tipleri ve görseller yüklenene, düzen oturana kadar bekler. */
+async function otur(sayfa, ms = 350) {
+  await sayfa.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      [...document.images].filter((r) => r.loading !== "lazy" || r.getBoundingClientRect().top < innerHeight).map((r) => (r.complete ? null : new Promise((t) => (r.addEventListener("load", t, { once: true }), r.addEventListener("error", t, { once: true }))))),
+    );
+  });
+  await sayfa.waitForTimeout(ms);
+}
+
+/**
+ * Yerleşim, okunurluk ve dokunma denetimleri. Sayfanın içinde çalışır; sorunları dizi olarak döner.
+ * `oyun` true ise HUD portresi de denetlenir. `simgeler`: simge kümesindeki kimlikler.
+ */
+function matrisDenetle({ oyun, simgeler }) {
+  const sorunlar = [];
+  const W = innerWidth;
+  const H = innerHeight;
+  if (document.documentElement.scrollWidth > W + 0.5) sorunlar.push(`yatay taşma: ${document.documentElement.scrollWidth} > ${W}`);
+  // Oyun ekranında html ve body overflow:hidden: taşma kaydırma çubuğu açmaz, sessizce kesilir. Düzen kökleri tek tek ölçülür.
+  const KOKLER = "html, body, #v2-kok, [data-is=oyun], .v2-govde, [data-is=ust-cubuk], [data-is=panel], [data-is=panel-govde], [data-is=olay-penceresi], [data-is=secim], .v2-kart, [data-is=harita], [data-is=alt-gezinti]";
+  for (const el of document.querySelectorAll(KOKLER)) {
+    if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) sorunlar.push(`yatay taşma (gizli): ${el === document.documentElement ? "html" : el === document.body ? "body" : el.id ? "#" + el.id : el.getAttribute("data-is") ?? el.className} ${el.scrollWidth} > ${el.clientWidth}`);
+  }
+
+  const ad = (el) => {
+    const s = el.getAttribute("data-is") ?? el.getAttribute("data-sekme") ?? el.getAttribute("data-kaynak");
+    const c = typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : "";
+    return `${el.tagName.toLowerCase()}${c}${s ? `[${s}]` : ""}`;
+  };
+  const yazisi = (el) =>
+    [...el.childNodes]
+      .filter((n) => n.nodeType === 3 && n.textContent.trim())
+      .map((n) => n.textContent.trim())
+      .join(" ");
+  const gorunur = (el) => {
+    if (el.checkVisibility && !el.checkVisibility({ checkVisibilityCSS: true })) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  const susMu = (el) => {
+    // Yalnız ekran okuyucuya yönelik (görsel olarak gizli) öğe: 1x1 kutu ve kırpılmış.
+    const r = el.getBoundingClientRect();
+    return r.width <= 1 && r.height <= 1;
+  };
+
+  // ----------------------------------------------------------------- renk ve kontrast
+  const renkCoz = (c) => {
+    let m = c.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?/);
+    if (m) return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : m[4].endsWith("%") ? parseFloat(m[4]) / 100 : +m[4]];
+    m = c.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?/);
+    if (m) return [m[1] * 255, m[2] * 255, m[3] * 255, m[4] === undefined ? 1 : m[4].endsWith("%") ? parseFloat(m[4]) / 100 : +m[4]];
+    return null;
+  };
+  const ust = (alt, ustte) => {
+    const a = ustte[3];
+    return [0, 1, 2].map((i) => ustte[i] * a + alt[i] * (1 - a)).concat(1);
+  };
+  const zemin = (el) => {
+    const zincir = [];
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) zincir.push(e);
+    let renk = [255, 255, 255, 1];
+    for (const e of zincir.reverse()) {
+      const c = renkCoz(getComputedStyle(e).backgroundColor);
+      if (c && c[3] > 0) renk = ust(renk, c);
+    }
+    return renk;
+  };
+  const opaklik = (el) => {
+    let o = 1;
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) o *= +getComputedStyle(e).opacity;
+    return o;
+  };
+  const parlaklik = ([r, g, b]) =>
+    [r, g, b]
+      .map((v) => {
+        const s = v / 255;
+        return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      })
+      .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const oran = (a, b) => {
+    const [x, y] = [parlaklik(a), parlaklik(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  };
+
+  // ----------------------------------------------------------------- katmanlar
+  const katman = (el) => {
+    if (el.closest(".v2-ipucu-katmani")) return "ipucu";
+    if (el.closest(".v2-bildirimler")) return "bildirim";
+    if (el.closest("[data-is=pencere-katmani]")) return "pencere";
+    if (el.closest("[data-is=ust-cubuk]")) return "ust";
+    if (el.closest("[data-is=alt-gezinti]")) return "alt";
+    if (el.closest("[data-is=panel]")) return "panel";
+    if (el.closest("[data-is=harita]")) return "harita";
+    return "sayfa";
+  };
+  const ORTULEBILIR = {
+    harita: ["panel", "ust", "alt", "pencere", "ipucu", "bildirim"],
+    panel: ["pencere", "ipucu", "bildirim"],
+    alt: ["pencere", "ipucu", "bildirim"],
+    ust: ["ipucu"],
+    pencere: ["ipucu"],
+    sayfa: ["ipucu", "bildirim"],
+    ipucu: [],
+    bildirim: ["ipucu"],
+  };
+
+  /** Öğenin görünen dikdörtgeni: ekran ve taşmayı kesen atalarla kesişim (boşsa null). */
+  const gorunenKutu = (el) => {
+    const satirlar = el.getClientRects();
+    const r0 = satirlar.length ? satirlar[0] : el.getBoundingClientRect();
+    let [x0, y0, x1, y1] = [r0.left, r0.top, r0.right, r0.bottom];
+    for (let e = el.parentElement; e && e !== document.documentElement; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
+      const r = e.getBoundingClientRect();
+      x0 = Math.max(x0, r.left);
+      y0 = Math.max(y0, r.top);
+      x1 = Math.min(x1, r.right);
+      y1 = Math.min(y1, r.bottom);
+    }
+    x0 = Math.max(x0, 0);
+    y0 = Math.max(y0, 0);
+    x1 = Math.min(x1, W);
+    y1 = Math.min(y1, H);
+    return x1 - x0 >= 1 && y1 - y0 >= 1 ? { x: (x0 + x1) / 2, y: (y0 + y1) / 2 } : null;
+  };
+
+  // Öğeyi görünür alana getirmek için yalnız gerçek kaydırma kapları (overflow auto/scroll ve sayfa) kaydırılır;
+  // scrollIntoView overflow:hidden kapları da kaydırıp düzeni bozardı. Kaydırılan her kap denetim sonunda geri alınır.
+  const kaydirilan = new Map();
+  const kaydir = (el) => {
+    for (let e = el.parentElement; e; e = e.parentElement) {
+      const sayfaKabi = e === document.scrollingElement;
+      const cs = getComputedStyle(e);
+      if (!sayfaKabi && !/(auto|scroll)/.test(`${cs.overflowX} ${cs.overflowY}`)) continue;
+      if (!kaydirilan.has(e)) kaydirilan.set(e, [e.scrollLeft, e.scrollTop]);
+      const r = el.getBoundingClientRect();
+      const k = sayfaKabi ? { top: 0, bottom: H, left: 0, right: W } : e.getBoundingClientRect();
+      if (r.top < k.top) e.scrollTop -= k.top - r.top;
+      else if (r.bottom > k.bottom) e.scrollTop += Math.min(r.bottom - k.bottom, r.top - k.top);
+      if (r.left < k.left) e.scrollLeft -= k.left - r.left;
+      else if (r.right > k.right) e.scrollLeft += Math.min(r.right - k.right, r.left - k.left);
+    }
+  };
+
+  /** Öğeyi (kendi kaydırma kabında ya da sayfada) görünür alana getirip ortasını yoklar. */
+  const ortuluMu = (el) => {
+    if (el.closest("[inert]")) return null;
+    kaydir(el);
+    const nokta = gorunenKutu(el);
+    if (!nokta) return null; // ekranda değil (kapalı çekmece gibi)
+    const vurulan = document.elementFromPoint(nokta.x, nokta.y);
+    if (!vurulan || el.contains(vurulan)) return null;
+    // Etiket içindeki radyo: tık etikete gider.
+    if (vurulan.contains(el) && (vurulan.tagName === "LABEL" || getComputedStyle(el).pointerEvents === "none")) return null;
+    const k = katman(el);
+    const kv = katman(vurulan);
+    if (ORTULEBILIR[k]?.includes(kv)) return null;
+    return vurulan;
+  };
+
+  // ----------------------------------------------------------------- yazılar
+  const yaziOgeleri = [...document.querySelectorAll("body *")].filter((el) => !el.closest("svg") && yazisi(el));
+  for (const el of yaziOgeleri) {
+    if (!gorunur(el) || susMu(el)) continue;
+    const metin = yazisi(el).slice(0, 40);
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+
+    // ekrandan yana taşan yazı (yatay kaydırma kabı içindekiler hariç)
+    let yatayKap = false;
+    for (let e = el.parentElement; e; e = e.parentElement) {
+      const o = getComputedStyle(e).overflowX;
+      if (o === "auto" || o === "scroll") yatayKap = true;
+    }
+    if (!yatayKap && (r.right > W + 0.5 || r.left < -0.5) && !el.closest("[inert]")) sorunlar.push(`ekrandan taşan yazı: ${ad(el)} "${metin}"`);
+
+    // kırpılan yazı
+    const ipucuVar = !!el.closest("[data-ipucu]");
+    const kirpar = (o) => o === "hidden" || o === "clip";
+    const genis = el.scrollWidth > el.clientWidth + 1 && kirpar(cs.overflowX);
+    const uzun = el.scrollHeight > el.clientHeight + 1 && kirpar(cs.overflowY);
+    if ((genis || uzun) && el.clientWidth > 0 && !ipucuVar) sorunlar.push(`kırpılan yazı: ${ad(el)} "${metin}" (${el.scrollWidth}x${el.scrollHeight} > ${el.clientWidth}x${el.clientHeight})`);
+
+    // kontrast ve boy
+    if (!el.closest(":disabled, [aria-disabled=true]")) {
+      const yazi = renkCoz(cs.color);
+      if (!yazi) sorunlar.push(`yazı rengi çözülemedi: ${ad(el)} ${cs.color}`);
+      else {
+        yazi[3] *= opaklik(el);
+        const z = zemin(el);
+        const k = oran(ust(z, yazi), z);
+        const boy = parseFloat(cs.fontSize);
+        const buyuk = boy >= 24 || (boy >= 18.66 && +cs.fontWeight >= 700);
+        const esik = buyuk ? 3 : 4.5;
+        if (k < esik) sorunlar.push(`düşük kontrast ${k.toFixed(2)} < ${esik}: ${ad(el)} "${metin}"`);
+      }
+    }
+    if (parseFloat(cs.fontSize) < 12) sorunlar.push(`12 px altı yazı (${cs.fontSize}): ${ad(el)} "${metin}"`);
+
+    const o = ortuluMu(el);
+    if (o) sorunlar.push(`üst üste binme: ${ad(el)} "${metin}" üstünde ${ad(o)}`);
+  }
+
+  // ----------------------------------------------------------------- dokunma hedefleri
+  const HEDEF = "button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=radio], [role=checkbox], [role=switch]";
+  for (const el of document.querySelectorAll(HEDEF)) {
+    if (!gorunur(el) || el.closest("[inert]")) continue;
+    // Etiketin içindeki (görsel olarak gizli ya da küçük) radyo ve onay kutusu: dokunma alanı etikettir.
+    const etiket = el.matches("input[type=radio], input[type=checkbox]") ? el.closest("label") : null;
+    const olcu = etiket ?? el;
+    if (susMu(el) && !etiket) {
+      sorunlar.push(`görünmeyen ama odaklanabilen öğe: ${ad(el)}`);
+      continue;
+    }
+    const r = olcu.getBoundingClientRect();
+    if (r.width < 44 - 0.01 || r.height < 44 - 0.01) sorunlar.push(`küçük dokunma hedefi ${r.width.toFixed(0)}x${r.height.toFixed(0)}: ${ad(olcu)}`);
+    if (!etiket) {
+      const o = ortuluMu(el);
+      if (o && !yaziOgeleri.includes(el)) sorunlar.push(`üst üste binme: ${ad(el)} üstünde ${ad(o)}`);
+    }
+  }
+
+  // ----------------------------------------------------------------- HUD portresi
+  if (oyun) {
+    const kimlik = document.querySelector("[data-is=kimlik]");
+    const resim = kimlik?.querySelector("img, .v2-portre");
+    if (!resim || !gorunur(resim)) sorunlar.push("HUD portresi görünmüyor");
+    else {
+      const r = resim.getBoundingClientRect();
+      if (r.left < 0 || r.top < 0 || r.right > W || r.bottom > H) sorunlar.push(`HUD portresi ekrandan taşıyor: ${[r.left, r.top, r.right, r.bottom].map(Math.round)}`);
+      if (Math.min(r.width, r.height) < 24) sorunlar.push(`HUD portresi çok küçük: ${r.width.toFixed(0)}x${r.height.toFixed(0)}`);
+      const v = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!v || !kimlik.contains(v)) sorunlar.push(`HUD portresinin üstünde: ${v ? ad(v) : "hiçbir şey"}`);
+    }
+  }
+
+  // ----------------------------------------------------------------- simgeler
+  for (const u of document.querySelectorAll("svg use")) {
+    const href = u.getAttribute("href") ?? "";
+    if (!href.includes("ikonlar.svg#")) continue;
+    const id = href.split("#")[1];
+    if (!simgeler.includes(id)) sorunlar.push(`eksik simge: ${id}`);
+  }
+
+  // Denetim kaydırmalarını geri al.
+  for (const [e, [x, y]] of kaydirilan) {
+    e.scrollLeft = x;
+    e.scrollTop = y;
+  }
+  return [...new Set(sorunlar)];
+}
+
+const telefonMu = (g, y) => g < 600 && !(y <= 480 && g > y);
+
+async function durumDenetle({ sayfa, hatalar, g, y, durum, oyun, sonuc }) {
+  // Kısa bildirimler geçicidir; denetimi örtmesin diye kaldırılır.
+  await sayfa.evaluate(() => document.querySelectorAll(".v2-bildirim").forEach((b) => b.remove()));
+  await sayfa.screenshot({ path: resolve(cikti, `v2-${durum}-${g}x${y}.png`), fullPage: durum === "secim" });
+  const sorunlar = await sayfa.evaluate(matrisDenetle, { oyun, simgeler: SIMGELER });
+  const anahtar = `${g}x${y} ${durum}`;
+  sonuc.push({ boy: `${g}x${y}`, durum, sorun: sorunlar.length, hata: hatalar.length });
+  return [...hatalar.splice(0).map((h) => `${anahtar}: ${h}`), ...sorunlar.map((s) => `${anahtar}: ${s}`)];
+}
+
+const tumSorunlar = [];
+const sonuc = [];
+for (const [i, [g, y]] of boylar.entries()) {
+  const sehzade = SEHZADELER[BOYLAR.findIndex(([a, b]) => a === g && b === y) % SEHZADELER.length];
+  const baglam = await tarayici.newContext({ viewport: { width: g, height: y }, deviceScaleFactor: 1, hasTouch: g < 1024, isMobile: false });
+  const sayfa = await baglam.newPage();
+  const hatalar = [];
+  sayfa.on("console", (m) => m.type() === "error" && hatalar.push(`konsol: ${m.text()}`));
+  sayfa.on("pageerror", (h) => hatalar.push(`sayfa: ${h.message}`));
+  sayfa.on("requestfailed", (r) => hatalar.push(`istek: ${r.url()} ${r.failure()?.errorText}`));
+  sayfa.on("response", (r) => r.status() >= 400 && hatalar.push(`yanıt ${r.status()}: ${r.url()}`));
+
+  // 1) şehzade seçimi
+  await sayfa.goto(`${adres}?v2=1`, { waitUntil: "load" });
+  await sayfa.waitForSelector("[data-is=secim]", { timeout: 15000 });
+  await otur(sayfa);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "secim", oyun: false, sonuc })));
+  // seçim ekranında başlık seçili şehzadeyi söyler; seçim değişince başlat düğmesi de değişir
+  await sayfa.click(`[data-is=sec-${sehzade}]`);
+  assert.equal(await sayfa.getAttribute(`[data-is=sec-${sehzade}]`, "aria-checked"), "true", `${g}x${y}: ${sehzade} seçilemedi`);
+
+  // 2) oyun: olay penceresi
+  await sayfa.goto(`${adres}?v2=1&sehzade=${sehzade}&tohum=${TOHUM}`, { waitUntil: "load" });
+  await sayfa.waitForSelector("[data-is=oyun]", { timeout: 15000 });
+  await otur(sayfa);
+  const pencere = await sayfa.$("[data-is=olay-penceresi]");
+  if (pencere) {
+    const modal = await sayfa.evaluate(() => ({
+      govde: document.querySelector(".v2-govde").inert,
+      alt: document.querySelector("[data-is=alt-gezinti]").inert,
+      odak: !!document.activeElement?.closest("[data-is=olay-penceresi]"),
+    }));
+    assert.deepEqual(modal, { govde: true, alt: true, odak: true }, `${g}x${y}: pencere açıkken gövde inert ve odak pencerede olmalı`);
+    tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "karar", oyun: true, sonuc })));
+    await sayfa.click("[data-is=karar-sakla]");
+    await sayfa.waitForSelector("[data-is=olay-penceresi]", { state: "detached" });
+  } else sonuc.push({ boy: `${g}x${y}`, durum: "karar", not: `${sehzade} için açılışta bekleyen karar yok` });
+
+  // 3) panel: telefonda alt çekmece, öbür boylarda sağ panel; Hedefler sekmesi
+  if (telefonMu(g, y)) {
+    await sayfa.click('.v2-alt-dugme[data-sekme="hedefler"]');
+    await sayfa.waitForFunction(() => document.querySelector("[data-is=panel]").dataset.cekmece === "yarim");
+  } else await sayfa.click('.v2-sekme[data-sekme="hedefler"]');
+  await otur(sayfa, 450);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "panel", oyun: true, sonuc })));
+
+  // 4) ipucu: Hazine
+  if (telefonMu(g, y)) {
+    await sayfa.click("[data-is=cekmece-kapat]");
+    await sayfa.waitForFunction(() => document.querySelector("[data-is=panel]").dataset.cekmece === "kapali");
+  }
+  await sayfa.click('[data-kaynak="hazine"]');
+  await sayfa.waitForSelector(".v2-ipucu", { timeout: 5000 });
+  await otur(sayfa, 250);
+  const kutu = await sayfa.$eval(".v2-ipucu", (k) => {
+    const r = k.getBoundingClientRect();
+    return { sol: r.left, ust: r.top, sag: r.right, alt: r.bottom, rol: k.getAttribute("role") };
+  });
+  assert.ok(kutu.sol >= 0 && kutu.ust >= 0 && kutu.sag <= g + 0.5 && kutu.alt <= y + 0.5, `${g}x${y}: ipucu ekrandan taşıyor ${JSON.stringify(kutu)}`);
+  assert.equal(kutu.rol, telefonMu(g, y) ? "dialog" : "tooltip", `${g}x${y}: ipucu rolü`);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "ipucu", oyun: true, sonuc })));
+  await sayfa.keyboard.press("Escape");
+  assert.equal(await sayfa.$$eval(".v2-ipucu", (l) => l.length), 0, `${g}x${y}: Escape ipucunu kapatmadı`);
+
+  await baglam.close();
+  if (i === 0 || process.env.FETRET_MATRIS_AYRINTI) console.log(`${g}x${y} (${sehzade}) bitti`);
+}
+
+// Öz sınama: denetçinin kendisi bozuk olursa matris "temiz" der. Bilinen kusurlar enjekte edilir, hepsi yakalanmalı.
+{
+  const baglam = await tarayici.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
+  const sayfa = await baglam.newPage();
+  await sayfa.goto(`${adres}?v2=1&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
+  await sayfa.waitForSelector("[data-is=oyun]", { timeout: 15000 });
+  if (await sayfa.$("[data-is=karar-sakla]")) await sayfa.click("[data-is=karar-sakla]");
+  await otur(sayfa);
+  await sayfa.evaluate(() => {
+    const ust = document.querySelector("[data-is=ust-cubuk]");
+    const kucuk = Object.assign(document.createElement("button"), { type: "button", textContent: "k" });
+    kucuk.dataset.is = "oz-kucuk";
+    kucuk.style.cssText = "width:30px;height:30px;min-height:0;min-width:0;padding:0";
+    ust.querySelector(".v2-ust-satir").append(kucuk);
+    const soluk = document.createElement("p");
+    soluk.dataset.is = "oz-soluk";
+    soluk.textContent = "soluk yazı";
+    soluk.style.cssText = "position:fixed;left:8px;top:50%;margin:0;color:rgb(120,130,150);background:rgb(110,120,140)";
+    document.body.append(soluk);
+    const ortu = document.createElement("div");
+    ortu.dataset.is = "oz-ortu";
+    const kimlik = document.querySelector("[data-is=kimlik]").getBoundingClientRect();
+    ortu.style.cssText = `position:fixed;left:${kimlik.left}px;top:${kimlik.top}px;width:${kimlik.width}px;height:${kimlik.height}px;z-index:9999;background:#123`;
+    document.body.append(ortu);
+    const kirpik = document.createElement("span");
+    kirpik.dataset.is = "oz-kirpik";
+    kirpik.textContent = "uzun uzun kırpılacak bir yazı";
+    kirpik.style.cssText = "position:fixed;left:8px;top:40%;display:block;width:40px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#000;background:#fff";
+    document.body.append(kirpik);
+    const genis = document.createElement("div");
+    genis.style.cssText = "width:2000px;height:1px";
+    document.body.append(genis);
+    const ornek = document.querySelector("svg use[href*='ikonlar.svg#']");
+    const yok = ornek.closest("svg").cloneNode(true);
+    yok.querySelector("use").setAttribute("href", ornek.getAttribute("href").replace(/#.*/, "#ikon-boyle-bir-simge-yok"));
+    document.body.append(yok);
+  });
+  const sorunlar = await sayfa.evaluate(matrisDenetle, { oyun: true, simgeler: SIMGELER });
+  const beklenen = [
+    [/^yatay taşma \(gizli\): body/, "gizli yatay taşma"],
+    [/küçük dokunma hedefi 30x30: button\[oz-kucuk\]/, "küçük hedef"],
+    [/düşük kontrast .*\[oz-soluk\]/, "kontrast"],
+    [/kırpılan yazı: span\[oz-kirpik\]/, "kırpılan yazı"],
+    [/HUD portresinin üstünde: div\[oz-ortu\]/, "örtülen portre"],
+    [/üst üste binme: .*üstünde div\[oz-ortu\]/, "üst üste binme"],
+    [/eksik simge: ikon-boyle-bir-simge-yok/, "eksik simge"],
+  ];
+  for (const [desen, ad] of beklenen) assert.ok(sorunlar.some((s) => desen.test(s)), `öz sınama: "${ad}" yakalanmadı.\n${sorunlar.join("\n")}`);
+  sonuc.push({ ozSinama: beklenen.length });
+  await baglam.close();
+}
+
+await tarayici.close();
+sunucu.close();
+writeFileSync(resolve(cikti, "v2-matris.json"), JSON.stringify({ sonuc, sorunlar: tumSorunlar }, null, 1));
+console.log(JSON.stringify(sonuc));
+assert.deepEqual(tumSorunlar, [], "FETRET arayüz v2 mobil matrisi: sorunlar");
+console.log(`FETRET arayüz v2 mobil matrisi: ${boylar.length} boy × 4 durum, sorun yok. Ekran görüntüleri: ${cikti}`);

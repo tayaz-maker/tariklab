@@ -1,0 +1,117 @@
+// FETRET arayüz v2: panel kabuğu. Telefonda (< 600 px) alt çekmece: kapalı, yarım, tam; tutamakla sürüklenir.
+// Tablet ve masaüstünde aynı öğe sağda sabit paneldir; yatay telefonda sağda dar şerittir (05-ui-kilavuzu §8.1).
+// Çekmece durumu `data-cekmece` özniteliğindedir; boylar v2.css'te. Azaltılmış harekette geçişler kapanır.
+
+import { h } from "./dom.js";
+import { ikon } from "../../tasarim/ikon.js";
+import { DAHA, SEKMELER } from "./sekme.js";
+import { m } from "./metin.js";
+
+const DURUMLAR = ["kapali", "yarim", "tam"];
+const SURUKLEME_ESIGI = 8;
+
+export function cekmeceKur(sekmeler) {
+  let durum = "kapali";
+  const telefon = () => window.matchMedia("(max-width: 599.98px)").matches && !window.matchMedia("(max-height: 480px) and (orientation: landscape)").matches;
+
+  const tutamak = h(
+    "button",
+    { type: "button", class: "v2-tutamak", "aria-label": m("cekmece.tutamak"), "aria-expanded": "false", "aria-controls": sekmeler.govde.id, "data-is": "tutamak" },
+    h("span", { class: "v2-tutamak-cizgi", "aria-hidden": "true" }),
+  );
+  const kapat = h("button", { type: "button", class: "dgm dgm-simge v2-cekmece-kapat", "aria-label": m("cekmece.kapat"), "data-is": "cekmece-kapat", onclick: () => kapatVeDon() }, ikon("asagi"));
+
+  const kok = h(
+    "aside",
+    { class: "v2-panel", "data-cekmece": durum, "aria-label": m("sekme.liste"), "data-is": "panel" },
+    h("div", { class: "v2-panel-ust" }, tutamak, sekmeler.baslik, kapat),
+    sekmeler.sekmeCubugu,
+    sekmeler.govde,
+  );
+
+  function ayarla(yeni) {
+    if (!DURUMLAR.includes(yeni)) return;
+    durum = yeni;
+    kok.dataset.cekmece = yeni;
+    kok.style.removeProperty("--v2-cekmece-surukle");
+    tutamak.setAttribute("aria-expanded", String(yeni !== "kapali"));
+    document.documentElement.dataset.cekmece = yeni;
+    // Kapalı çekmecenin içeriği klavye ve ekran okuyucudan da gizlenir (telefonda).
+    if (telefon() && yeni === "kapali") kok.setAttribute("inert", "");
+    else kok.removeAttribute("inert");
+  }
+
+  tutamak.addEventListener("click", (e) => {
+    if (tutamak.dataset.surukleniyor === "1") {
+      e.preventDefault();
+      return;
+    }
+    ayarla(durum === "tam" ? "yarim" : "tam");
+  });
+
+  // Sürükleme: tutamağı tutup yukarı-aşağı çek; bırakınca en yakın duruma oturur.
+  let basY = 0;
+  let basYukseklik = 0;
+  let suruyor = false;
+  tutamak.addEventListener("pointerdown", (e) => {
+    if (!telefon()) return;
+    basY = e.clientY;
+    basYukseklik = kok.getBoundingClientRect().height;
+    suruyor = false;
+    tutamak.dataset.surukleniyor = "0";
+    tutamak.setPointerCapture(e.pointerId);
+  });
+  tutamak.addEventListener("pointermove", (e) => {
+    if (!tutamak.hasPointerCapture(e.pointerId)) return;
+    const dy = e.clientY - basY;
+    if (!suruyor && Math.abs(dy) < SURUKLEME_ESIGI) return;
+    suruyor = true;
+    tutamak.dataset.surukleniyor = "1";
+    kok.classList.add("v2-suruklenen");
+    kok.style.setProperty("--v2-cekmece-surukle", `${Math.max(0, basYukseklik - dy)}px`);
+  });
+  const birak = (e) => {
+    if (!tutamak.hasPointerCapture(e.pointerId)) return;
+    tutamak.releasePointerCapture(e.pointerId);
+    kok.classList.remove("v2-suruklenen");
+    if (!suruyor) return;
+    const y = kok.getBoundingClientRect().height;
+    const tam = window.innerHeight;
+    ayarla(y < tam * 0.22 ? "kapali" : y < tam * 0.62 ? "yarim" : "tam");
+    // Ardından gelen tık durum değiştirmesin.
+    setTimeout(() => (tutamak.dataset.surukleniyor = "0"), 0);
+  };
+  tutamak.addEventListener("pointerup", birak);
+  tutamak.addEventListener("pointercancel", birak);
+
+  /** Telefonda çekmeceyi kapatır; odak (kapalı çekmece inert olduğundan) çekmeceyi açan alt gezinti düğmesine döner. */
+  function kapatVeDon() {
+    const odakIcerde = kok.contains(document.activeElement);
+    ayarla("kapali");
+    if (!telefon() || !odakIcerde) return;
+    const etkin = sekmeler.etkin();
+    const hedef = SEKMELER.find((s) => s.id === etkin)?.telefon ? etkin : DAHA;
+    document.querySelector(`.v2-alt-dugme[data-sekme="${hedef}"]`)?.focus();
+  }
+
+  kok.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && telefon() && durum !== "kapali") kapatVeDon();
+  });
+
+  // Ekran düzeni değişince (döndürme, pencere boyu) inert durumu yeniden değerlendirilir.
+  for (const sorgu of ["(max-width: 599.98px)", "(max-height: 480px) and (orientation: landscape)"]) {
+    window.matchMedia(sorgu).addEventListener("change", () => ayarla(durum));
+  }
+
+  /** Alt gezintiden seçim: aynı sekmeye yeniden dokunmak çekmeceyi kapatır. */
+  function altSecildi(id) {
+    const ayni = sekmeler.etkin() === id;
+    if (ayni && durum !== "kapali") return ayarla("kapali");
+    if (id === DAHA) sekmeler.sec(null, { daha: true });
+    else sekmeler.sec(id);
+    if (durum === "kapali") ayarla("yarim");
+  }
+
+  ayarla("kapali");
+  return { kok, ayarla, durum: () => durum, altSecildi };
+}

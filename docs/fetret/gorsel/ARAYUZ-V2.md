@@ -1,0 +1,191 @@
+# FETRET · Arayüz sürüm 2 (kabuk)
+
+Kol B'nin arayüz v2 kaydı. Kabuk `?v2=1` bayrağının arkasında, ayrı bir sayfada durur:
+`public/games/fetret/arayuz/v2/index.html?v2=1`. Eski oyun (`index.html`, `arayuz/*.js`, `stil.css`) değişmedi ve
+v2'yi yüklemez. Motor yığını main'e birleşince kabuk eski arayüzün yerine bağlanır (§9); o güne dek bağlama yapılmaz.
+
+Dayanak: `docs/fetret/05-ui-kilavuzu.md` §6 (bileşenler), §8 (mobil ve duyarlı düzen); `docs/fetret/03-sistem-tasarimi.md`;
+motor yığını `fetret/motor-hedef` (`e34b29f2`, salt okundu).
+
+Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve veriden gelir; veride yoksa alan boş kalır.
+
+---
+
+## 1. Dosyalar
+
+| Dosya | Görev |
+|---|---|
+| `index.html` | Bağımsız sayfa: `tasarim/jetonlar.css`, `tasarim/temel.css`, `v2.css`; modül ön bildirimleri; `lang="tr"` |
+| `giris.js` | `?v2=1` yoksa eski oyuna (`../../index.html`, sorgu ve çapa korunur) yönlendirir; varsa kabuğu yükler |
+| `kabuk.js` | Ekranları kurar (seçim, oyun), bağdaştırıcıya abone olur, saati karede yürütür, bildirimleri gösterir |
+| `durum-adaptoru.js` | **Durumu okuyan ve motoru çağıran tek dosya** (§3) |
+| `ust-cubuk.js` | Üst çubuk ve HUD: portre, tarih, oynat/hız/ilerle, kaynaklar, bekleyen karar, dört meşruiyet |
+| `secim.js` | Şehzade seçim ekranı: dört büyük portre kartı, oyun türü, zorluk, oyun kodu |
+| `olay.js` | Olay (karar) penceresi ve oyun sonu görünümü |
+| `ipucu.js` | İpucu sistemi (üzerine gelme, tık, basılı tutma, klavye odağı; telefonda alt sayfa) |
+| `sekme.js` | On sekme, telefonda beş düğmeli alt gezinti ve "Daha fazla" listesi; Divan, Hedefler, Günlük panelleri |
+| `cekmece.js` | Sağ panel / alt çekmece (kapalı, yarım, tam; tutamakla sürükleme) |
+| `portre.js` | Portre resmi ve çerçevesi (renk + desen şeridi + sancak yedeği) |
+| `metin.js` | Kabuğun arayüz etiketleri (TR sözlük); tarih metni içermez |
+| `dom.js` | Küçük DOM ve sayı yardımcıları |
+| `v2.css` | Yalnız jeton kullanır (ham renk ve ham z-index yok; testle denetlenir) |
+
+Sınamalar: `scripts/fetret-arayuz-v2.test.mjs` (node --test) ve `scripts/fetret-mobil-matris.mjs` (Playwright).
+
+---
+
+## 2. Sınır kuralları (testle korunur)
+
+1. Kabuğun öbür dosyaları yalnız `./` ve `../../tasarim/` içinden içe alır. Motora ve eski arayüze yalnız bağdaştırıcı dokunur:
+   `motor/index.js`, `arayuz/parcalar.js` (etki satırı parçalayıcı) ve yığında `motor/cekirdek/{gun,mevsim-koprusu,saat}.js`, `arayuz/dil.js`.
+2. Eski arayüzün `uygulama.js`, `sekmeler.js`, `panel-*`, `pencereler.js`, `harita.js`, `anlati.js`, `zaman-carki*` dosyaları içe alınmaz.
+3. Kabuk ham durumu okumaz (`hamDurum`, `hamVeri`, `hamSaat` yalnız testler ve `window.__fetretV2` içindir).
+4. Bilgi `title` özniteliğine konmaz; ipucu sistemi tek yoldur.
+5. Kabuğun her arayüz etiketi `metin.js`'de; kullanılmayan anahtar kalmaz.
+6. Kabuğun adını yazdığı her simge simge kümesinde (`varlik/ikon/ikonlar.svg`) vardır.
+
+---
+
+## 3. Bağdaştırıcı sözleşmesi
+
+`yukle({ oku, motor, sorgu, depo })` veriyi okur (`veri/tarih_verisi.json`, `oyun_verisi.json`, `kartlar.json`), yığındaysa
+çekirdek modülleri ve sözlüğü yükler, `motor.veriHazirla` ile veriyi hazırlar ve aşağıdaki nesneyi döndürür.
+Yığına özgü modüller yalnız motor `gunuIlerlet` verdiğinde yüklenir; bugünkü motorda 404 üretmez.
+
+### 3.1 Yüz
+
+| Çağrı | Döner | Bugünkü motor | Motor yığını |
+|---|---|---|---|
+| `yigin` | gün saati ve sözlük yüklü mü | `false` | `true` |
+| `abone(fn)` | aboneliği bırakan işlev | | |
+| `sehzadeler()` | `{id, ad, renk, yoluMetni, tanitim, beceri, ozellikler[{id, ad, aciklama}], baslangic{ilSayisi, iller, konum, konumAd, saray, sarayAd, emanet, asker, akce, mesruiyet}}` | | |
+| `akisSecenekleri()` | `{liste[{id, ad, aciklama}], varsayilan}` | `tarihi`, `alternatif`; açıklama yok | `tarihi`, `esnek`, `alternatif` (adları `AKIS`'tan: Sıkı, Esnek, Serbest; açıklamalar sözlükten); varsayılan `esnek` |
+| `zorlukSecenekleri()` | `{liste[{id, ad, oyuncuGelir, rakipGelir, rakipEsik}], varsayilan: "sehzade"}` | | |
+| `urlBaslangici(sorgu)` | `?sehzade=…&mod=…&zorluk=…&tohum=…` → ayar ya da `null` | | |
+| `yeniOyun(ayar)` | `{tamam}` ya da `{tamam: false, hata}`; hatada oyun kurulmaz | | |
+| `ustCubuk()` | `{sehzade{…, durum, konumAd, sarayAd, tutanAd, unvan: null}, tarih, hazine{akce, gelir, gider, net}, ordu{…}, divan{ep, epToplam, divanArtisi}, mesruiyet[4], tehdit{sayi, yuksek, liste}, bekleyen, kararSakli, sonuc, modAd, zorlukAd, erzak: null, prestij: null}` | mevsim tarihi; `divanArtisi: null` | gün tarihi; `divanArtisi` |
+| `hazineDokumu()` | `{gelir{toplam, kalemler}, gider{toplam, kalemler}}` | | |
+| `mesruiyetDokumu(id)` | döküm ya da `null` | `null` | motordan |
+| `tehditler()` | `[{…, duzey}]` | | |
+| `bekleyenKarar()` | kart / esir / ahit görünümü: `tip`, `secenekler[{id, metin, etiket, etkiSatirlari[{metin, ton, yon}], zar}]`, `kapaliSecenekler`, kart için `baslik, metin, tema, gorsel, kurgu, celiski, kaynakNotu, kaynaklar[{anahtar, kunye, url, kurgu}]`; `kuyruk`, `sakli` | | |
+| `kararVer(id)` | `{tamam, yeniHaberler}` ya da `{tamam: false, hata}` | | |
+| `kararSakla()`, `kararGoster()` | "Önce haritaya bak" ve geri | | |
+| `saatDurumu()` | `{gunluk, calisiyor, hiz, enYuksekHiz, gecerliHiz, tehlike, durmaNedeni, engel, ilerlemeBirimi}` | `gunluk: false`, birim mevsim | `gunluk: true`, birim gün |
+| `oynatDuraklat()`, `hizAyarla(h)`, `saatKare(dtMs, {pencereAcik})` | saat | `false`, `null`, `null` | saat çekirdeği; açık pencere saati "oyuncu" nedeniyle durdurur |
+| `ilerle()` | bir adım | bir mevsim (`turuBitir`) | bir gün (`adimAt`) |
+| `sekmeSayaclari()`, `eylemler()`, `hedefler()`, `gunluk({sinir})`, `oyunSonu()`, `dil()` | paneller | | |
+
+### 3.2 Yazma deseni
+
+Her yazma çağrısı (`yeniOyun`, `kararVer`, `mevsimiBitir`, gün işleme) aynı yoldan geçer: motor hata döndürürse **durum
+değişmez ve bildirim gitmez**; başarıda yeni durum yazılır, önbellek silinir, abonelere `{sebep, yeniHaberler}` gider ve
+bekleyen karar ya da oyun sonu saati durdurur. Bildirim sebepleri: `oyun`, `karar`, `saat`, `gun`, `mevsim`, `anlati`.
+Olağan günde bildirim gitmez (ay başı, haber, kuşatmada haftada bir; eski arayüzdeki ritim).
+Hata metinleri: "Oyun başlamadı.", "Önce bekleyen kararı ver.", "Oyun bitti."
+
+### 3.3 Okunan motor alanları
+
+- İşlevler: `veriHazirla`, `yeniOyun`, `ozet`, `kararVer`, `turuBitir`, `gunuIlerlet`, `eylemler`, `hedefDurumu`, `tehditler`,
+  `gelirDokumu`, `giderDokumu`, `esirOngorusu`.
+- Sabitler: `MODLAR`, `AKIS`, `MESRUIYET`, `MESRUIYET_ADI`, `KURGU_KAYNAK`, `AHIT_ADI`, `AHIT_SURESI`.
+- Durum: `bekleyen`, `gun`, `tur`, `gunluk`, `kusatmalar`, `oyuncu`, `sehzadeler`, `sonuc`.
+- Veri: `sehzadeSirasi`, `sehzade`, `ozellik`, `zorluk`, `kart`, `kaynak`, `olay`, `aktor`, `bolge`, `sabit`.
+- Özet: `zaman`, `yil`, `mevsim`, `tur`, `turNo`, `turSayisi`, `ep`, `epToplam`, `divan`, `divanArtisi`, `orduHakki`, `mod`, `zorluk`,
+  `sehzadeler`, `tertipler`, `mesruiyetDokumu`.
+- Yığın çekirdeği: `saat.{saatYukle, saatKaydet, nedenleDurdur, duraklatDegistir, hizAyarla, gecerliHiz, ilerlet, adimAt, EN_YUKSEK_HIZ}`,
+  `gun.{gunBilgisi, gunRitmi}`, `mevsim-koprusu.{mevsimIzi, gunNedenleri, turBasiGunu}`, `dil.{dilYukle, etkinDil, t}`.
+  Saat tercihleri eski arayüzle aynı anahtarda (`tariklab.fetret.saat`) tutulur.
+
+Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
+
+---
+
+## 4. Yedekler (motorun bugün vermediği alanlar)
+
+| Alan | Davranış |
+|---|---|
+| Erzak, Prestij (kılavuz §6) | Motor durumunda yok: `null`, kabuk gizler |
+| Unvan (kılavuz §6) | Veride yok: `null`; HUD'da ad ve durum satırı ("Ordusu … ilinde", "Hükümdar", "Sürgün: …", "Tutsak: …" — eski arayüzün kalıpları) |
+| Gün saati (bugünkü motor) | Oynat ve hız gizli; "ilerle" düğmesi "Mevsimi bitir" olur |
+| Meşruiyet dökümü (bugünkü motor) | İpucu yalnız değeri gösterir; son değişimler listesi yığında gelir (çubuktaki 40/60 işaretleri her iki motorda) |
+| Divan Gücü artışı | Yalnız motor `divanArtisi` verirse "her ay birikir" yazılır |
+| Kart görseli (`gorsel: null`) | Temaya göre genel olay görseli (§5); `kisi` ve `tarih` temalarında süs bandı ve simge |
+| Portre dosyası yüklenemezse | Şehzadenin sancağı |
+| Arayüz dili | Kabuğun etiketleri bugün yalnız TR (`metin.js`); yığında motor metinleri sözlükten gelir. Etiketler bağlama aşamasında `dil/*.json`'a taşınır |
+
+---
+
+## 5. Görsel önerileri (tarih iddiası değil)
+
+1. **Tema → genel olay görseli** (`olay.js`, `TEMA_GORSELI`): savaş → `genel.ordugah`, saray → `genel.divan`, diplomasi → `genel.elci`,
+   din → `genel.medrese`, ekonomi → `genel.hazine`, halk → `genel.pazar`. Yalnız süs bandıdır; karta özgü görsel eklenirse o kullanılır.
+   Kart verisine `gorsel` alanı eklemek Fable'ın kararıdır.
+2. **Güven rozeti** ("Tarihte" notunda): kurgu ya da alternatif → ✦, çelişkili kaynak → ◐, öbürleri → ●; renk + biçim + metin.
+3. **Seçenek etiketleri**: "Tarihte olan" ve "Alternatif" (eski arayüzün sözcükleri).
+
+---
+
+## 6. Kılavuzdan sapmalar ve bağlama aşamasına kalanlar
+
+| Kılavuz | Bugün v2'de | Neden / ne zaman |
+|---|---|---|
+| §6 Üst çubuk: "adı ve unvanı" | Ad ve durum satırı | Unvan veride yok (§4) |
+| §6 Üst çubuk: Erzak, Prestij | Gizli | Motorda yok (§4) |
+| §6 Şehzade seçimi: "unvan" | Yok; yerine "Yolu: …" (verideki zorluk metni) | Unvan veride yok |
+| §8.2-6 `kartlar.json` tembel yüklenir | Seçim ekranı da (eski arayüz gibi) üç veri dosyasını bekler | `motor.veriHazirla` kartları ister; bağlama aşamasında seçim ekranı kartsız kurulur, kartlar arkada yüklenir |
+| Harita | Yer tutucu | Harita v2 (#377) bağlama aşamasında yerleşir |
+| Paneller | Divan (salt okunur eylem listesi), Hedefler, Günlük dolu; öbür yedisi boş durum yazısı | Fable'ın panelleri yığınla gelir; şıklaştırma bağlama aşamasında |
+| Kayıt | v2 otomatik kayıt yapmaz | Eski arayüzün 1. yuvası ezilmesin diye |
+| Anlatıcı (AI) | Bağlı değil | `durumYaz` yolu hazır |
+
+---
+
+## 7. Erişilebilirlik
+
+- Olay penceresi `role="dialog"`, `aria-modal="true"`; açıkken gövde ve alt gezinti `inert`, odak pencerede döner, kapanınca önceki öğeye döner.
+  Üst çubuk görünür kalır (portre ve sayılar karar verirken de okunur).
+- Sekmeler WAI-ARIA sekme deseni (oklar, Home, End). Şehzade kartları `radiogroup` (oklar).
+- Çekmece telefonda kapalıyken `inert`; Escape ya da kapat düğmesi çekmeceyi kapatır ve odağı açan alt gezinti düğmesine verir.
+- İpucu: fareyle 220 ms sonra, dokunmatikte tık ya da 480 ms basılı tutma, klavye odağıyla; Escape kapatır; 600 px altında alt sayfa (`role="dialog"`, kapat düğmeli). En çok iki düzey.
+- Üzerine gelinen ya da ipucu açık düğmede ikincil yazılar asıl kâğıt rengine geçer (lacivert-orta zeminde ikincil renk 4,46'ya iniyordu; matris yakaladı).
+- `prefers-reduced-motion`: geçişler kapanır. `prefers-contrast: more`: desenler kalınlaşır, soluk tonlar koyulaşır.
+- Şehzade renkleri renk + desen şeridi + sancakla ayrışır (portre çerçevesinde ve HUD'da).
+
+---
+
+## 8. Sınama
+
+### 8.1 Bağdaştırıcı ve sınırlar (`scripts/fetret-arayuz-v2.test.mjs`, 16 test)
+
+Sınır kuralları (§2), metin anahtarları, simge adları, `v2.css` jetonları, eski oyunun v2'ye bağlanmamış olması, giriş yönlendirmesi; yükleme ve
+seçim verisi; oyun başlamadan çağrılar; URL başlangıcı; üst çubuk; karar görünümü ve yazma deseni (hata durumu değiştirmez, bildirim
+üretmez); aynı oyun kodu aynı oyunu kurar; ilerleme ve paneller; saat (yığında); dört şehzadeyle sonuna kadar oyun (bugünkü motor).
+
+Yığında çalıştırma: yığın dalının oyun köküne `arayuz/v2`, `tasarim/`, `varlik/` kopyalanır, sonra
+`FETRET_V2_KOK=<kök> node --test scripts/fetret-arayuz-v2.test.mjs`. İki motorda da 16/16.
+
+### 8.2 Mobil matris (`scripts/fetret-mobil-matris.mjs`)
+
+Kılavuz §8.3'teki dokuz boy × dört durum (seçim, olay penceresi, panel/çekmece, ipucu). Her durumda: konsol ve istek hatası,
+yatay taşma (html ve body `overflow: hidden` olduğundan düzen kökleri ayrıca ölçülür), ekrandan taşan yazı, kırpılan yazı (tam
+metni ipucunda olan çapalar hariç), üst üste binme (`elementFromPoint`, katman sırasına göre), 44 px dokunma alanı, WCAG AA kontrast,
+12 px altı yazı, oyun durumlarında HUD portresinin görünür ve örtülmemiş olması, çizilen her simgenin kümede bulunması. Öz sınama:
+yedi bilinen kusur enjekte edilir, yedisi de yakalanmalı. İki motorda da 36/36 durum temiz (yaklaşık 30 sn).
+
+Matrisin bulup düzeltildiği: 320 px'te alt gezintinin `fr` sütunları ekranı 12 px taşırıyordu (oyun ızgarasına `minmax(0, 1fr)`);
+320 px'te kaynak satırı daralamıyordu; yatay telefonda gün saatiyle "Bekleyen karar" meşruiyet halkalarının altında kalıyordu
+(yatayda yalnız simge); üzerine gelinen düğmede kontrast 4,46.
+
+CI'a ekleme (iş akışı dosyası proje sahibinde) PR açıklamasındadır.
+
+---
+
+## 9. Bağlama aşaması (motor yığını main'e birleşince)
+
+1. `index.html` kabuğu yükler; `?v2=0` bir süre eski arayüzü açar (geri dönüş yolu).
+2. Harita v2 (#377) `[data-is=harita]` alanına yerleşir; seçili ile ve ordulara üst çubuktan atlanır.
+3. Fable'ın panelleri sekmelere bağlanır ve v2 jetonlarıyla şıklaştırılır; Divan eylemleri tıklanır olur.
+4. Kayıt yuvaları, anlatıcı, mevsim özeti, muharebe ve antlaşma pencereleri bağlanır.
+5. `metin.js` etiketleri `dil/*.json`'a taşınır (TR, EN, PL).
+6. Seçim ekranı kartsız kurulur, `kartlar.json` arkada yüklenir (§8.2-6).
+7. Eski `arayuz/*.js` ve `stil.css` ancak v2 bütün eski tarayıcı testlerini (dört tam oyun) geçince kaldırılır.

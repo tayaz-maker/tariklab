@@ -1,0 +1,156 @@
+// FETRET arayüz v2: kabuğun kendi düğme ve etiket metinleri (Türkçe).
+// Tarih metni yoktur: olay, şehzade, il ve kaynak metinleri veriden ve motordan gelir. Kabuk bağlanınca bu anahtarlar
+// `dil/tr.json`, `en.json`, `pl.json` sözlüklerine taşınır (05-ui-kilavuzu §1.3); o güne dek yalnız Türkçe vardır.
+// Terimler 05-ui-kilavuzu §1.2'deki tek adları izler (Divan Gücü, Akçe/Hazine, Oyun türü, Oyun kodu…).
+// Şehzade durum satırları ve tutsak seçenek adları bugünkü arayüzden aynen alındı (arayuz/sekmeler.js, pencereler.js).
+
+const TR = {
+  "uygulama.ad": "FETRET 1402–1413",
+  "uygulama.yukleniyor": "Yükleniyor…",
+  "uygulama.hata": "Oyun yüklenemedi: {hata}",
+
+  // Şehzade seçimi
+  "secim.baslik": "Şehzadeni seç",
+  "secim.yolu": "Yolu: {yol}",
+  "secim.baslangic": "Başlangıç",
+  "secim.il": "{n} il",
+  "secim.topraksiz": "Topraksız",
+  "secim.saray": "{saray} sarayında",
+  "secim.asker": "{n} bölük",
+  "secim.akce": "{n} akçe",
+  "secim.ozellikler": "Özellikler",
+  "secim.sec": "Seç",
+  "secim.secili": "Seçildi",
+  "secim.hayali": "Hayalî portre",
+  "secim.hayaliIpucu": "Bu kişilerin güvenilir dönem portresi yoktur; resim hayal ürünüdür.",
+  "secim.ayarlar": "Oyun ayarları",
+  "secim.tur": "Oyun türü",
+  "secim.zorluk": "Zorluk",
+  "secim.kod": "Oyun kodu",
+  "secim.kodIpucu": "Aynı kodla aynı oyun yeniden kurulur.",
+  "secim.kodYenile": "Yeni kod",
+  "secim.basla": "{ad} ile başla",
+  "secim.gelir": "Senin gelirin ×{senin}, rakiplerin ×{rakip}",
+  "secim.rakipAtak": "rakipler daha atak",
+  "secim.rakipCekingen": "rakipler daha çekingen",
+
+  // Üst çubuk
+  "ust.hazine": "Hazine",
+  "ust.asker": "Asker",
+  "ust.divan": "Divan Gücü",
+  "ust.divanIpucu": "Karar vermek için harcadığın güç. Her ay birikir.",
+  "ust.akce": "{n} akçe",
+  "ust.gelir": "Gelir (mevsimde)",
+  "ust.gider": "Gider (mevsimde)",
+  "ust.net": "Kalan",
+  "ust.toplam": "Toplam",
+  "ust.bolukBirim": "{n} bölük",
+  "ust.orduTavani": "Ordu tavanı",
+  "ust.ucretli": "Ücretli bölük",
+  "ust.bezginlik": "Savaş bezginliği",
+  "ust.divanArtisi": "Her ay +{n}",
+  "ust.orduHakkiVar": "Bu mevsim ordu hakkın duruyor",
+  "ust.orduHakkiYok": "Bu mevsim ordu hakkını kullandın",
+  "ust.mesruiyet": "Meşruiyet",
+  "ust.sonDegisim": "Son değişimler",
+  "ust.tehdit": "{n} tehdit",
+  "ust.tehditYok": "Tehdit yok",
+  "ust.tehditSatir": "{kim}: {il}",
+  "ust.karar": "Bekleyen karar",
+  "ust.oynat": "Oynat",
+  "ust.duraklat": "Duraklat",
+  "ust.hiz": "Hız {n}",
+  "ust.hizSec": "Saat hızı",
+  "ust.ilerleGun": "Bir gün ilerle",
+  "ust.ilerleMevsim": "Mevsimi bitir",
+  "ust.mevsimNo": "Mevsim {n}/{toplam}",
+  "ust.kalanGun": "Oyunun bitmesine {n} gün",
+  "ust.kalanMevsim": "Oyunun bitmesine {n} mevsim",
+  "ust.tur": "Oyun türü: {tur} · {zorluk}",
+
+  // Şehzade durumu (arayuz/sekmeler.js sehzadeHali ile aynı)
+  "durum.olu": "Öldü",
+  "durum.ordu": "Ordusu {il} ilinde",
+  "durum.hukumdar": "Hükümdar",
+  "durum.emanet": "Timur'un elinde rehine",
+  "durum.surgun": "Sürgün: {saray}",
+  "durum.tutsak": "Tutsak: {tutan} zindanında",
+
+  // Olay penceresi
+  "olay.tarihte": "Tarihte",
+  "olay.alternatif": "Alternatif tarih",
+  "olay.celiski": "Kaynaklar farklı anlatıyor",
+  "olay.kurgu": "Kurgu",
+  "olay.kaynaklar": "Kaynaklar",
+  "olay.sakla": "Önce haritaya bak",
+  "olay.kuyruk": "{n} karar bekliyor",
+  "olay.olasilik": "%{y} olasılıkla",
+  "olay.olmazsa": "Olmazsa",
+  "olay.kapali": "Şimdi kapalı",
+  "olay.dahaEtki": "+{n} etki daha",
+  "olay.etkiYok": "Görünür etkisi yok",
+  "olay.secenekEtiketi.tarihte_olan": "Tarihte olan",
+  "olay.secenekEtiketi.alternatif": "Alternatif",
+  "olay.esirBaslik": "Tutsak kardeş",
+  "olay.esirMetin": "{ad} senin elinde.",
+  "olay.ahitMetin": "{kimden} sana bir ahit öneriyor: {tur}.",
+  "olay.kin": "Sana kini: {n}",
+  "olay.bilinmeyen": "Karar",
+  "secenek.oldur": "Boğdur",
+  "secenek.hapset": "Zindana kapat",
+  "secenek.saliver": "Salıver",
+  "secenek.kabul": "Kabul et",
+  "secenek.ret": "Reddet",
+  "son.baslik": "Oyun bitti",
+  "son.zafer": "Zafer",
+  "son.olum": "Ölüm",
+  "son.fetret": "Süre doldu",
+  "son.kazanan": "Kazanan: {ad}",
+  "son.yeni": "Yeni oyun",
+
+  // Sekmeler (05-ui-kilavuzu §6)
+  "sekme.divan": "Divan",
+  "sekme.iller": "İller",
+  "sekme.saray": "Saray",
+  "sekme.aile": "Aile",
+  "sekme.ordu": "Ordu",
+  "sekme.diplomasi": "Diplomasi",
+  "sekme.entrika": "Entrika",
+  "sekme.hedefler": "Hedefler",
+  "sekme.defter": "Defter",
+  "sekme.gunluk": "Günlük",
+  "sekme.daha": "Daha fazla",
+  "sekme.liste": "Paneller",
+  "sekme.sayac": "{n} yeni",
+  "panel.bos": "Bu panel motor yığını birleşince bağlanacak.",
+  "panel.divanOzet": "Divan Gücü {ep}/{toplam}",
+  "panel.eylemSayisi": "{n} karar yapılabilir",
+  "panel.sinif.ordu": "Ordu",
+  "panel.sinif.divan": "Divan",
+  "panel.sinif.serbest": "Serbest",
+  "panel.sinif.diger": "Öbür",
+  "panel.eylemNot": "Kararlar bağlanınca buradan verilecek.",
+  "panel.hedef.acik": "Açık",
+  "panel.hedef.tamam": "Tamamlandı",
+  "panel.hedef.kilitli": "Kilitli",
+  "panel.odul": "Ödül",
+  "panel.gunlukBos": "Henüz kayıt yok.",
+
+  // Çekmece, ipucu, harita
+  "cekmece.tutamak": "Paneli büyüt ya da küçült",
+  "cekmece.kapat": "Paneli kapat",
+  "ipucu.kapat": "Kapat",
+  "ipucu.bilgi": "{ad}: ayrıntı",
+  "harita.ad": "Harita",
+  "harita.not": "Harita bu alana bağlanacak.",
+};
+
+/** Kabuk metni: `{ad}` yer tutucuları doldurulur. Anahtar yoksa anahtarın kendisi döner (eksik göze batsın). */
+export function m(anahtar, degiskenler = {}) {
+  const kalip = TR[anahtar];
+  if (kalip === undefined) return anahtar;
+  return kalip.replace(/\{(\w+)\}/g, (_, ad) => (degiskenler[ad] === undefined ? `{${ad}}` : String(degiskenler[ad])));
+}
+
+/** Testler için: bütün anahtarlar. */
+export const ANAHTARLAR = Object.freeze(Object.keys(TR));

@@ -1,0 +1,597 @@
+// FETRET arayüz v2: durum bağdaştırıcısı.
+//
+// Arayüz v2'de oyun durumunu (durum) ve oyun verisini (veri) okuyan, motoru çağıran TEK dosya budur. Kabuğun
+// öbür dosyaları durum ve veri nesnelerine dokunmaz; yalnız buradan dönen düz görünüm nesnelerini kullanır.
+// Motor saftır ve olay yaymaz: bağdaştırıcı durumu tutar, her değişiklikte önbelleği siler ve abonelere bildirir.
+//
+// İki motorla çalışır. Bugünkü motor mevsim mevsim ilerler (turuBitir). Motor yığını (fetret/motor-hedef)
+// gün saati (gunuIlerlet, motor/cekirdek/*) ve sözlük (arayuz/dil.js) getirir. Yığına özgü modüller yalnız
+// motor `gunuIlerlet` verdiğinde yüklenir; yoksa ilgili alan null döner ve kabuk o öğeyi gizler.
+//
+// Bu dosyada oyun kuralı ve tarih metni yoktur. Metinler motordan ve veriden gelir; yoksa alan null döner.
+// Sözleşme: docs/fetret/gorsel/ARAYUZ-V2.md §3.
+
+import * as MOTOR from "../../motor/index.js";
+import { etkiParcalari } from "../parcalar.js";
+
+/** Saat tercihleri eski arayüzle aynı anahtarda durur (gün dışında: gün oyun kaydındadır). */
+const SAAT_ANAHTARI = "tariklab.fetret.saat";
+/** Kart kaynağı kurgu ise bu anahtar ilk sıradadır (yığında motordan gelir). */
+const KURGU_YEDEK = "KURGU";
+
+const KOK = new URL("../../", import.meta.url);
+
+/** Tarayıcıda veri dosyalarını oyunun kökünden okur. Node testleri kendi okuyucusunu verir. */
+async function agOkuyucu(yol) {
+  const yanit = await fetch(new URL(yol, KOK));
+  if (!yanit.ok) throw new Error(`${yol}: ${yanit.status}`);
+  return yanit.json();
+}
+
+/** Yığına özgü modüller: yalnız motor gün saatini destekliyorsa yüklenir (eski motorda 404 üretmesin). */
+export async function cekirdekYukle(motor = MOTOR) {
+  if (typeof motor.gunuIlerlet !== "function") return null;
+  const [gun, kopru, saat, dil] = await Promise.all([
+    import("../../motor/cekirdek/gun.js"),
+    import("../../motor/cekirdek/mevsim-koprusu.js"),
+    import("../../motor/cekirdek/saat.js"),
+    import("../dil.js"),
+  ]);
+  return { gun, kopru, saat, dil };
+}
+
+/**
+ * Veriyi yükler ve bağdaştırıcıyı kurar.
+ * `oku(yol)`: oyun köküne göre yol (ör. "veri/kartlar.json") alır, JSON döndürür.
+ */
+export async function yukle({ oku = agOkuyucu, motor = MOTOR, sorgu = "", depo = null } = {}) {
+  const [tarih, oyun, kartlar, cekirdek] = await Promise.all([
+    oku("veri/tarih_verisi.json"),
+    oku("veri/oyun_verisi.json"),
+    oku("veri/kartlar.json"),
+    cekirdekYukle(motor),
+  ]);
+  if (cekirdek?.dil?.dilYukle) await cekirdek.dil.dilYukle((ad) => oku(`dil/${ad}`), { sorgu, depo });
+  const veri = motor.veriHazirla({ tarih, oyun, kartlar });
+  return adaptorKur({ veri, motor, cekirdek, depo });
+}
+
+const yuvarla = (n) => (Number.isFinite(n) ? Math.round(n * 10) / 10 : null);
+
+/** Etki metnindeki işaretten yön: "+5" artış, "−5" azalış; işaret yoksa yön yok (ör. "Bizans ile ahit"). */
+export function yonBul(metin) {
+  if (/(^|[\s(:])\+\s?\d/.test(metin)) return "artis";
+  if (/(^|[\s(:])[−-]\s?\d/.test(metin)) return "azalis";
+  return "yok";
+}
+
+/**
+ * Bağdaştırıcıyı kurar. `veri` motorun veriHazirla çıktısıdır; `cekirdek` cekirdekYukle çıktısı ya da null.
+ * Dönen nesnenin bütün okuma işlevleri düz nesne döndürür; yazma işlevleri {tamam, hata?, ...} döndürür.
+ */
+export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }) {
+  const C = cekirdek;
+  let durum = null;
+  let saat = null;
+  let kararSakli = false;
+  let nesil = 0;
+  let onbellek = {};
+  const aboneler = new Set();
+
+  // ---------------------------------------------------------------- iç yardımcılar
+  const ad = (id) => (id == null ? null : (veri.sehzade[id]?.ad ?? veri.aktor?.[id]?.ad ?? veri.bolge?.[id]?.kisa ?? id));
+  const ilAdi = (id) => (id == null ? null : (veri.bolge?.[id]?.kisa ?? veri.bolge?.[id]?.ad ?? id));
+  const gorunenler = (liste, oyuncu) => liste.filter((g) => !g.gizli || g.kim === oyuncu);
+
+  /** Sözlükte anahtar varsa çevirisi, yoksa verilen Türkçe yedek. */
+  function ceviri(anahtar, yedek) {
+    const t = C?.dil?.t;
+    if (typeof t !== "function") return yedek;
+    const s = t(anahtar);
+    return s && s !== anahtar ? s : yedek;
+  }
+
+  function satirlar(etki) {
+    if (!etki) return [];
+    return etkiParcalari(veri, etki).map((p) => ({ metin: p.metin, ton: p.ton, yon: yonBul(p.metin) }));
+  }
+
+  function bildir(sebep, ek = {}) {
+    for (const fn of [...aboneler]) {
+      try {
+        fn({ sebep, ...ek });
+      } catch (hata) {
+        // Bir abonenin hatası öbürlerini durdurmaz; konsola düşer.
+        queueMicrotask(() => {
+          throw hata;
+        });
+      }
+    }
+  }
+
+  function durumuDegistir(yeni, sebep, ek) {
+    durum = yeni;
+    onbellek = {};
+    if (saat) saat.gun = durum.gun;
+    bildir(sebep, ek);
+  }
+
+  function oyunVar() {
+    return durum !== null;
+  }
+
+  const ozet = () => (onbellek.ozet ??= motor.ozet(durum, veri));
+
+  /** Saati durduran engel: oyun sonu, bekleyen karar; yoksa false. */
+  function engel() {
+    if (!durum) return "oyuncu";
+    if (durum.sonuc) return "oyun_sonu";
+    if (durum.bekleyen.length) return "karar_olayi";
+    return false;
+  }
+
+  /** Motoru çağıran ortak yazma yolu: hata varsa durum değişmez. */
+  function yaz(sebep, cagri) {
+    if (!durum) return { tamam: false, hata: "Oyun başlamadı." };
+    const onceki = durum.gunluk.length;
+    const r = cagri(durum);
+    if (!r?.sonuc?.tamam) return { ...(r?.sonuc ?? {}), tamam: false, hata: r?.sonuc?.hata ?? "Olmadı." };
+    const yeniHaberler = gorunenler(r.durum.gunluk.slice(onceki), r.durum.oyuncu).map(haberGorunumu);
+    durumuDegistir(r.durum, sebep, { yeniHaberler });
+    if (saat && C) {
+      if (durum.sonuc) C.saat.nedenleDurdur(saat, "oyun_sonu");
+      else if (durum.bekleyen.length) C.saat.nedenleDurdur(saat, "karar_olayi");
+    }
+    return { ...r.sonuc, tamam: true, yeniHaberler };
+  }
+
+  function haberGorunumu(g) {
+    return { zaman: g.zaman ?? null, gun: g.g ?? null, tip: g.tip ?? null, metin: g.metin ?? "", etiket: g.etiket ?? null, kim: g.kim ?? null };
+  }
+
+  // ---------------------------------------------------------------- saat (yalnız motor yığınında)
+  function saatAyariOku() {
+    try {
+      return JSON.parse(depo?.getItem(SAAT_ANAHTARI) ?? "null") ?? {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saatAyariYaz() {
+    if (!saat || !C) return;
+    try {
+      const { gun: _gun, ...ayar } = C.saat.saatKaydet(saat);
+      depo?.setItem(SAAT_ANAHTARI, JSON.stringify(ayar));
+    } catch {
+      /* depo dolu ya da kapalı: ayar yalnız bu oturumda geçerli */
+    }
+  }
+
+  function saatKur() {
+    if (!C) {
+      saat = null;
+      return;
+    }
+    saat = C.saat.saatYukle({ ...saatAyariOku(), gun: durum.gun });
+    const e = engel();
+    if (e) C.saat.nedenleDurdur(saat, e);
+  }
+
+  /** Saatin bir günü: motor bir gün ilerler, durduracak nedenler döner (eski arayüzdeki gunuIsle). */
+  function gunIsle() {
+    const once = C.kopru.mevsimIzi(durum);
+    const onceki = durum.gunluk.length;
+    const r = motor.gunuIlerlet(durum, veri);
+    if (!r.sonuc.tamam) {
+      saat.gun = durum.gun;
+      return [durum.sonuc ? "oyun_sonu" : "karar_olayi"];
+    }
+    const nedenler = C.kopru.gunNedenleri(once, C.kopru.mevsimIzi(r.durum));
+    const yeniHaberler = gorunenler(r.durum.gunluk.slice(onceki), r.durum.oyuncu).map(haberGorunumu);
+    const mevsimBitti = r.durum.tur !== once.tur || Boolean(r.durum.sonuc);
+    const ritim = C.gun.gunRitmi(r.durum.gun);
+    const kusatmaVar = Object.keys(r.durum.kusatmalar ?? {}).length > 0;
+    // Olağan günde abonelere haber verilmez: ay başında, haber gelince ve kuşatmada haftada bir verilir.
+    const ciz = mevsimBitti || yeniHaberler.length || nedenler.length || ritim.ayBasi || (r.durum.gun % 7 === 0 && kusatmaVar);
+    durum = r.durum;
+    onbellek = {};
+    saat.gun = durum.gun;
+    if (ciz) bildir(mevsimBitti ? "mevsim" : "gun", { nedenler, yeniHaberler });
+    return nedenler;
+  }
+
+  // ---------------------------------------------------------------- tarih
+  function tarihBilgisi() {
+    const o = ozet();
+    const temel = { turNo: o.turNo, turSayisi: o.turSayisi, zaman: o.zaman, yil: o.yil, mevsimAd: o.mevsim };
+    if (!C) return { ...temel, gunluk: false, gun: null, gunAd: null, mevsim: null, sonGun: null, kalanGun: null, kalanMevsim: Math.max(0, o.turSayisi - o.tur) };
+    const b = C.gun.gunBilgisi(durum.gun);
+    // Oyun turSayisi'ncı mevsimin ilk gününde biter; gunBilgisi().kalanGun ise takvim sonuna sayar.
+    const sonGun = C.kopru.turBasiGunu(veri.sabit.turSayisi) - 1;
+    return {
+      ...temel,
+      gunluk: true,
+      gun: durum.gun,
+      gunAd: b.ad,
+      ay: b.ay,
+      ayGunu: b.gun,
+      mevsim: b.mevsim,
+      mevsimAd: b.mevsimAdi ?? o.mevsim,
+      sonGun,
+      kalanGun: Math.max(0, sonGun - durum.gun),
+      kalanMevsim: Math.max(0, o.turSayisi - o.tur),
+    };
+  }
+
+  // ---------------------------------------------------------------- kart, esir, ahit
+  function kartGorunumu(b) {
+    const k = veri.kart[b.kart];
+    const acik = new Set(b.secenekler ?? []);
+    const kurguAnahtari = motor.KURGU_KAYNAK ?? KURGU_YEDEK;
+    const secenek = (x) => ({
+      id: x.id,
+      metin: x.metin,
+      etiket: x.etiket ?? null,
+      etkiSatirlari: satirlar(x.etki),
+      zar: x.zar
+        ? {
+            olasilik: x.zar.olasilik,
+            metin: x.zar.metin ?? null,
+            etkiSatirlari: satirlar(x.zar.etki),
+            yoksaMetin: x.zar.yoksaMetin ?? null,
+            yoksaSatirlari: satirlar(x.zar.yoksa),
+          }
+        : null,
+    });
+    return {
+      tip: "kart",
+      id: k.id,
+      baslik: k.baslik,
+      metin: k.metin,
+      tema: k.tema ?? null,
+      gorsel: k.gorsel ?? null,
+      etiket: k.etiket ?? null,
+      celiski: Boolean(k.celiski),
+      kaynakNotu: k.kaynakNotu ?? null,
+      kurgu: (k.kaynak ?? [])[0] === kurguAnahtari,
+      kaynaklar: (k.kaynak ?? []).map((a) => ({ anahtar: a, kunye: veri.kaynak?.[a]?.kunye ?? null, url: veri.kaynak?.[a]?.url ?? null, kurgu: veri.kaynak?.[a]?.tur === "kurgu" })),
+      zaman: ozet().zaman,
+      secenekler: k.secenekler.filter((x) => acik.has(x.id)).map(secenek),
+      // Motor, koşulu tutmayan seçeneğin nedenini vermez; kabuk yalnız "kapalı" der.
+      kapaliSecenekler: k.secenekler.filter((x) => !acik.has(x.id)).map((x) => ({ id: x.id, metin: x.metin })),
+    };
+  }
+
+  function esirGorunumu(b) {
+    const ongoru = typeof motor.esirOngorusu === "function" ? motor.esirOngorusu(durum, veri, durum.oyuncu, b.esir) : null;
+    const etkisi = (o) => (o ? { mesruiyet: o.mesruiyet, asker: o.ganimetAsker, akce: o.ganimetAkce } : null);
+    return {
+      tip: "esir",
+      esir: b.esir,
+      esirAd: ad(b.esir),
+      fetva: ongoru ? { var: Boolean(ongoru.fetva), esik: ongoru.fetvaEsigi ?? null } : null,
+      secenekler: (b.secenekler ?? []).map((id) => ({ id, metin: null, etiket: ongoru?.[id]?.etiket ?? null, etkiSatirlari: satirlar(etkisi(ongoru?.[id])), zar: null })),
+      kapaliSecenekler: [],
+    };
+  }
+
+  function ahitGorunumu(b) {
+    const olay = b.olay ? (veri.olay?.[b.olay] ?? null) : null;
+    return {
+      tip: "ahit",
+      kimden: b.kimden,
+      kimdenAd: ad(b.kimden),
+      tur: b.tur,
+      turAd: motor.AHIT_ADI?.[b.tur] ?? null,
+      sure: motor.AHIT_SURESI ?? null,
+      kin: durum.sehzadeler[b.kimden]?.kin?.[durum.oyuncu] ?? null,
+      etiket: b.etiket ?? null,
+      olay: olay ? { id: b.olay, ad: olay.ad ?? null, ozet: olay.ozet ?? null, not: olay.not ?? null } : null,
+      secenekler: (b.secenekler ?? []).map((id) => ({ id, metin: null, etiket: null, etkiSatirlari: [], zar: null })),
+      kapaliSecenekler: [],
+    };
+  }
+
+  // ---------------------------------------------------------------- dışa açılan yüz
+  const A = {
+    /** Motor yığınının gün saati ve sözlüğü yüklü mü. */
+    yigin: Boolean(C),
+
+    abone(fn) {
+      aboneler.add(fn);
+      return () => aboneler.delete(fn);
+    },
+
+    oyunVar,
+
+    /** Yalnız testler ve window.__fetretV2 içindir; kabuk kullanmaz. */
+    hamDurum: () => durum,
+    hamVeri: () => veri,
+    hamSaat: () => saat,
+
+    /** Anlatıcı gibi durumu kendisi üreten parçalar için yazma yolu. */
+    durumYaz(yeni) {
+      durumuDegistir(yeni, "anlati", {});
+    },
+
+    // ------------------------------------------------ şehzade seçimi ve yeni oyun
+    sehzadeler() {
+      return veri.sehzadeSirasi.map((id) => {
+        const z = veri.sehzade[id];
+        const b = z.baslangic ?? {};
+        return {
+          id,
+          ad: z.ad,
+          renk: z.renk ?? null,
+          yoluMetni: z.zorluk ?? null,
+          tanitim: z.tanitim ?? null,
+          beceri: z.beceri ?? null,
+          ozellikler: (z.ozellikler ?? []).map((o) => ({ id: o, ad: veri.ozellik?.[o]?.ad ?? o, aciklama: veri.ozellik?.[o]?.aciklama ?? null })),
+          baslangic: {
+            ilSayisi: (b.bolgeler ?? []).length,
+            iller: (b.bolgeler ?? []).map(ilAdi),
+            konum: b.konum ?? null,
+            konumAd: b.konum ? (veri.bolge?.[b.konum]?.ad ?? b.konum) : null,
+            saray: b.saray ?? null,
+            sarayAd: b.saray ? ad(b.saray) : null,
+            emanet: Boolean(b.emanet),
+            asker: b.asker ?? null,
+            akce: b.akce ?? null,
+            mesruiyet: b.mesruiyet ?? null,
+          },
+        };
+      });
+    },
+
+    akisSecenekleri() {
+      const liste = (motor.MODLAR ?? ["tarihi"]).map((id) => ({
+        id,
+        ad: motor.AKIS?.[id]?.ad ?? (id === "tarihi" ? "Tarihî" : id === "alternatif" ? "Alternatif" : id),
+        aciklama: motor.AKIS ? ceviri(`motor.akis.${id}`, null) : null,
+      }));
+      // Yeni oyun ekranının varsayılanı yığında "esnek", eski motorda "tarihi".
+      const varsayilan = liste.some((m) => m.id === "esnek") ? "esnek" : liste[0].id;
+      return { liste, varsayilan };
+    },
+
+    zorlukSecenekleri() {
+      const liste = Object.entries(veri.zorluk ?? {}).map(([id, z]) => ({ id, ad: z.ad, oyuncuGelir: z.oyuncuGelir ?? null, rakipGelir: z.rakipGelir ?? null, rakipEsik: z.rakipEsik ?? null }));
+      return { liste, varsayilan: liste.some((z) => z.id === "sehzade") ? "sehzade" : liste[0]?.id };
+    },
+
+    rastgeleTohum() {
+      return Array.from({ length: 10 }, () => Math.floor(Math.random() * 36).toString(36)).join("");
+    },
+
+    /** ?sehzade=…&mod=…&zorluk=…&tohum=… doğrudan oyuna girer (eski arayüzdeki gibi). */
+    urlBaslangici(sorgu) {
+      const q = new URLSearchParams(sorgu);
+      const sehzade = q.get("sehzade");
+      if (!sehzade || !veri.sehzade[sehzade]) return null;
+      const modlar = motor.MODLAR ?? ["tarihi"];
+      return { sehzade, mod: q.get("mod") ?? (modlar.includes("tarihi") ? "tarihi" : modlar[0]), zorluk: q.get("zorluk") ?? "sehzade", tohum: q.get("tohum") ?? A.rastgeleTohum() };
+    },
+
+    yeniOyun(ayar) {
+      let yeni;
+      try {
+        yeni = motor.yeniOyun(veri, ayar);
+      } catch (hata) {
+        return { tamam: false, hata: hata.message };
+      }
+      nesil += 1;
+      kararSakli = false;
+      durum = yeni;
+      onbellek = {};
+      saatKur();
+      bildir("oyun", { nesil });
+      return { tamam: true };
+    },
+
+    // ------------------------------------------------ üst çubuk
+    ustCubuk() {
+      if (!durum) return null;
+      const o = ozet();
+      const p = durum.oyuncu;
+      const s = o.sehzadeler[p];
+      const tehdit = A.tehditler();
+      return {
+        sehzade: {
+          id: p,
+          ad: s.ad,
+          renk: s.renk ?? null,
+          hayatta: s.hayatta,
+          durum: s.durum,
+          konum: s.konum ?? null,
+          konumAd: ilAdi(s.konum),
+          saray: s.saray ?? null,
+          sarayAd: ad(s.saray),
+          tutan: s.tutan ?? null,
+          tutanAd: ad(s.tutan),
+          emanet: Boolean(s.emanet),
+          unvan: null, // veride yok
+          ilSayisi: (s.iller ?? []).length,
+        },
+        tarih: tarihBilgisi(),
+        hazine: { akce: s.akce, gelir: yuvarla(s.gelir), gider: yuvarla(s.gider), net: yuvarla(s.gelir - s.gider) },
+        ordu: { asker: s.asker, orduTavani: s.orduTavani ?? null, ucretli: s.ucretli ?? 0, ucretliBitis: s.ucretliBitis ?? null, bezginlik: s.bezginlik ?? 0 },
+        divan: { ep: o.ep, epToplam: o.epToplam, divan: o.divan ?? null, divanArtisi: o.divanArtisi ?? null, orduHakki: Boolean(o.orduHakki) },
+        mesruiyet: (motor.MESRUIYET ?? Object.keys(s.mesruiyet)).map((id) => ({ id, ad: ceviri(`mesruiyet.${id}`, motor.MESRUIYET_ADI?.[id] ?? id), deger: s.mesruiyet[id] })),
+        tehdit: { sayi: tehdit.filter((t) => t.duzey !== "dusuk").length, yuksek: tehdit.some((t) => t.duzey === "yuksek"), liste: tehdit },
+        bekleyen: durum.bekleyen.length,
+        kararSakli: kararSakli && durum.bekleyen.length > 0,
+        sonuc: durum.sonuc ?? null,
+        mod: o.mod,
+        modAd: motor.AKIS?.[o.mod]?.ad ?? (o.mod === "tarihi" ? "Tarihî" : o.mod === "alternatif" ? "Alternatif" : o.mod),
+        zorluk: o.zorluk,
+        zorlukAd: veri.zorluk?.[o.zorluk]?.ad ?? o.zorluk,
+        // Kılavuzdaki Erzak ve Prestij motor durumunda yok: null döner, kabuk gizler.
+        erzak: null,
+        prestij: null,
+      };
+    },
+
+    hazineDokumu() {
+      if (!durum) return null;
+      return { gelir: motor.gelirDokumu(durum, veri, durum.oyuncu), gider: motor.giderDokumu(durum, veri, durum.oyuncu) };
+    },
+
+    /** Meşruiyetin son değişimleri (yalnız yığında); yoksa null. */
+    mesruiyetDokumu(id) {
+      if (!durum) return null;
+      const d = ozet().mesruiyetDokumu;
+      return d ? (d[id] ?? []).map((x) => ({ neden: x.neden, n: x.n, zaman: x.zaman ?? null })) : null;
+    },
+
+    tehditler() {
+      if (!durum) return [];
+      return (onbellek.tehdit ??= motor.tehditler(durum, veri).map((t) => ({ tur: t.tur, kim: t.kim, kimAd: ad(t.kim), bolge: t.bolge, bolgeAd: ilAdi(t.bolge), duzey: t.duzey, oran: t.oran ?? null })));
+    },
+
+    // ------------------------------------------------ karar penceresi
+    bekleyenKarar() {
+      if (!durum?.bekleyen.length) return null;
+      const b = durum.bekleyen[0];
+      const ortak = { kuyruk: durum.bekleyen.length, sakli: kararSakli };
+      if (b.tip === "kart" && veri.kart[b.kart]) return { ...ortak, ...kartGorunumu(b) };
+      if (b.tip === "esir") return { ...ortak, ...esirGorunumu(b) };
+      if (b.tip === "ahit") return { ...ortak, ...ahitGorunumu(b) };
+      return { ...ortak, tip: b.tip, secenekler: (b.secenekler ?? []).map((id) => ({ id, metin: null, etiket: null, etkiSatirlari: [], zar: null })), kapaliSecenekler: [] };
+    },
+
+    kararVer(secim) {
+      const r = yaz("karar", (d) => motor.kararVer(d, veri, secim));
+      if (r.tamam) kararSakli = false;
+      return r;
+    },
+
+    /** "Önce haritaya bak": karar penceresi kapanır, karar bekler; saat yine akmaz. */
+    kararSakla() {
+      if (!durum?.bekleyen.length) return;
+      kararSakli = true;
+      bildir("karar", {});
+    },
+
+    kararGoster() {
+      kararSakli = false;
+      bildir("karar", {});
+    },
+
+    // ------------------------------------------------ zaman
+    saatDurumu() {
+      if (!durum) return null;
+      const e = engel();
+      if (!saat || !C) return { gunluk: false, calisiyor: false, hiz: null, enYuksekHiz: null, gecerliHiz: 0, durmaNedeni: null, engel: e, ilerlemeBirimi: "mevsim" };
+      return {
+        gunluk: true,
+        calisiyor: saat.calisiyor,
+        hiz: saat.hiz,
+        enYuksekHiz: C.saat.EN_YUKSEK_HIZ,
+        gecerliHiz: C.saat.gecerliHiz(saat),
+        tehlike: saat.tehlike,
+        durmaNedeni: saat.durmaNedeni,
+        engel: e,
+        ilerlemeBirimi: "gun",
+      };
+    },
+
+    /** Oynat / duraklat. Eski motorda saat yoktur: false döner. */
+    oynatDuraklat() {
+      if (!saat || !C) return false;
+      if (!saat.calisiyor && engel()) {
+        C.saat.nedenleDurdur(saat, engel());
+        bildir("saat", {});
+        return false;
+      }
+      C.saat.duraklatDegistir(saat);
+      saatAyariYaz();
+      bildir("saat", {});
+      return saat.calisiyor;
+    },
+
+    hizAyarla(hiz) {
+      if (!saat || !C) return null;
+      const h = C.saat.hizAyarla(saat, hiz);
+      saatAyariYaz();
+      bildir("saat", {});
+      return h;
+    },
+
+    /** Her karede çağrılır (yalnız yığında). `pencereAcik` kabuktan gelir: açık pencere saati durdurur. */
+    saatKare(dtMs, { pencereAcik = false } = {}) {
+      if (!saat || !C || !saat.calisiyor) return null;
+      const e = engel() || (pencereAcik ? "oyuncu" : false);
+      if (e) {
+        C.saat.nedenleDurdur(saat, e);
+        bildir("saat", {});
+        return { islenenGun: 0, durdu: true, neden: e };
+      }
+      saat.tehlike = A.tehditler().some((t) => t.duzey === "yuksek");
+      const r = C.saat.ilerlet(saat, dtMs, gunIsle);
+      if (r.durdu) bildir("saat", { neden: r.neden });
+      return r;
+    },
+
+    /** "İlerle": yığında bir gün, eski motorda bir mevsim. */
+    ilerle() {
+      if (!durum) return { tamam: false, hata: "Oyun başlamadı." };
+      const e = engel();
+      if (e) return { tamam: false, hata: e === "oyun_sonu" ? "Oyun bitti." : "Önce bekleyen kararı ver.", engel: e };
+      if (!saat || !C) return { ...A.mevsimiBitir(), birim: "mevsim" };
+      const r = C.saat.adimAt(saat, "gun", gunIsle);
+      bildir("saat", { neden: r.neden });
+      return { tamam: true, birim: "gun", ...r };
+    },
+
+    mevsimiBitir() {
+      return yaz("mevsim", (d) => motor.turuBitir(d, veri));
+    },
+
+    // ------------------------------------------------ sekmeler ve paneller
+    sekmeSayaclari() {
+      if (!durum) return {};
+      const hazir = (ozet().tertipler ?? []).filter((t) => t.hazir).length;
+      return { divan: A.eylemler().length || null, entrika: hazir || null, hedefler: A.hedefler().filter((h) => h.durum === "acik").length || null };
+    },
+
+    eylemler() {
+      if (!durum) return [];
+      return (onbellek.eylemler ??= motor.eylemler(durum, veri).map((e) => ({ tip: e.tip, ad: e.ad ?? e.tip, sinif: e.sinif ?? null, divanGucu: e.divanGucu ?? null, metin: e.metin ?? null })));
+    },
+
+    hedefler() {
+      if (!durum || typeof motor.hedefDurumu !== "function") return [];
+      return (onbellek.hedefler ??= motor.hedefDurumu(durum, veri, durum.oyuncu).map((h) => ({
+        id: h.id,
+        ad: h.ad,
+        aciklama: h.aciklama ?? null,
+        etiket: h.etiket ?? null,
+        durum: h.durum,
+        ilerleme: h.ilerleme ?? null,
+        odulSatirlari: satirlar(h.odul),
+      })));
+    },
+
+    /** Görünür günlük, yeniden eskiye. */
+    gunluk({ sinir = 80 } = {}) {
+      if (!durum) return [];
+      return gorunenler(durum.gunluk, durum.oyuncu).slice(-sinir).reverse().map(haberGorunumu);
+    },
+
+    oyunSonu() {
+      if (!durum?.sonuc) return null;
+      const s = durum.sonuc;
+      return { durum: s.durum ?? null, tur: s.tur ?? null, kazanan: s.kazanan ?? null, kazananAd: ad(s.kazanan), alt: s.alt ?? null };
+    },
+
+    // ------------------------------------------------ dil
+    dil() {
+      return { etkin: C?.dil?.etkinDil?.() ?? "tr", sozluk: Boolean(C?.dil) };
+    },
+
+    /** Etki nesnesini satırlara çevirir (hedef ödülleri, önizleme). */
+    etkiSatirlari: satirlar,
+  };
+  return A;
+}
