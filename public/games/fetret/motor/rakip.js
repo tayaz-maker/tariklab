@@ -51,7 +51,7 @@ export const BOT_IHTIYAT = { zayif: 0.22, oran: 1.3, esik: 0.3 };
 export const ORDU_AVI = { baslangic: 24, taban: 1.5, ikiKisi: 10 };
 const BOZGUN_HAFIZASI = 6;
 
-function hedefDegeri(durum, veri, p, bolgeId, ayar) {
+export function hedefDegeri(durum, veri, p, bolgeId, ayar) {
   const s = durum.sehzadeler[p];
   const k = veri.sehzade[p].kisilik;
   const il = veri.bolge[bolgeId];
@@ -77,10 +77,12 @@ function hedefDegeri(durum, veri, p, bolgeId, ayar) {
   }
   if (veri.sehzade[p].yurt.includes(bolgeId)) deger += 8;
   if (!ayar.oyuncuBotu) deger += tarihiEgilim(durum, veri, p, bolgeId);
+  // Zorluk: rakipler oyuncunun illerini daha çok (zor) ya da daha az (kolay) gözetir.
+  if (!ayar.oyuncuBotu && durum.bolgeler[bolgeId].sahip === durum.oyuncu) deger += veri.zorluk[durum.zorluk].oyuncuHedef;
   return deger;
 }
 
-function seferEsigi(durum, veri, p, bolgeId, tahmin, ayar) {
+export function seferEsigi(durum, veri, p, bolgeId, tahmin, ayar) {
   const s = durum.sehzadeler[p];
   const k = veri.sehzade[p].kisilik;
   const b = durum.bolgeler[bolgeId];
@@ -102,7 +104,11 @@ function seferEsigi(durum, veri, p, bolgeId, tahmin, ayar) {
     // ...ama aklı başında bir oyuncu gibi: kendisinden belirgin güçlü kardeşe ancak açık bir üstünlükle yürür.
     if (rakip && gucPayi(durum, veri, rakip) > gucPayi(durum, veri, p) * BOT_IHTIYAT.oran) esik += BOT_IHTIYAT.esik;
   }
-  else esik += veri.zorluk[durum.zorluk].rakipEsik;
+  else {
+    // Zorluk: rakiplerin genel sefer eşiği ve (ayrıca) oyuncuya yürümek için aradıkları üstünlük.
+    const z = veri.zorluk[durum.zorluk];
+    esik += z.rakipEsik + (rakip === durum.oyuncu ? z.oyuncuyaEsik : 0);
+  }
   if (rakip && ahitBul(durum, p, rakip)) esik = durum.tur >= 36 ? Math.max(esik, 2) : 99;
   if (durum.bayraklar.kirsehir && rakip && durum.sehzadeler.suleyman.hayatta && [p, rakip].sort().join("-") === "mehmed-musa") esik += 1;
   return esik;

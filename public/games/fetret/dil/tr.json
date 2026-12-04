@@ -148,5 +148,8 @@
   "motor.entrika.not": "Taban sayılar veriden okunur; beceriler, suç ortakları, hedefin tedbiri ve meşruiyeti bunları değiştirir. Bekleme, aynı türün aynı kardeşe yeniden kurulabilmesi için geçmesi gereken süredir. Casusluk ve hizip desteği olgunlaşınca kendiliğinden sonuçlanır; ötekiler emrini bekler.",
   "motor.akis.tarihi": "Dünya olayları tarihteki mevsiminde yaşanır; rakipler tarihteki ana hattı izler ve olaylarda tarihte yapılan seçimi yapar. Tarihten ayrılan her şey senin kararındır.",
   "motor.akis.esnek": "Önerilen. Dünya olayları tarihteki mevsiminden en çok bir mevsim kayar, hiçbiri iptal olmaz. Rakipler tarihe eğilimlidir ama kendi kararlarını verir.",
-  "motor.akis.alternatif": "Tarihî önyargı kapalı. Dünya olayları kayar, bazıları hiç yaşanmaz; tarihte olmamış olaylar (ör. Mustafa'nın dönüşü) açılır. Rakipler yalnız kendi çıkarına bakar."
+  "motor.akis.alternatif": "Tarihî önyargı kapalı. Dünya olayları kayar, bazıları hiç yaşanmaz; tarihte olmamış olaylar (ör. Mustafa'nın dönüşü) açılır. Rakipler yalnız kendi çıkarına bakar.",
+  "motor.zorluk.celebi": "Senin gelirin ×{senin}, rakiplerin geliri ×{rakip}. Kardeşlerin sana yürümek için belirgin bir üstünlük arar ve önce birbirleriyle uğraşır.",
+  "motor.zorluk.sehzade": "Gelirler eşit. Kardeşlerin seni öteki kardeşlerden ayırmaz.",
+  "motor.zorluk.padisah": "Senin gelirin ×{senin}, rakiplerin geliri ×{rakip}. Kardeşlerin sana daha küçük üstünlükle yürür ve önce senin illerine göz diker."
 }

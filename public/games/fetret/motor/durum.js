@@ -10,7 +10,7 @@ export const MODLAR = ["tarihi", "esnek", "alternatif"];
 
 /**
  * TARİHİ AKIŞ: oyun başında seçilen kip. Kimlikler eski kayıtlarla uyum için korunur:
- * "tarihi" = Sıkı, "esnek" = Esnek, "alternatif" = Serbest. `agirlik` tarihî önyargının gücüdür (1, 0.5, 0):
+ * "tarihi" = Sıkı, "esnek" = Esnek, "alternatif" = Serbest. `agirlik` tarihî önyargının gücüdür (1, 0.75, 0):
  * rakiplerin tarihteki yönelimini, tarihte yaşanmış kartların çekiliş ağırlığını ve rakibin kart seçimini eğer.
  * `kayma`: dünya olaylarının tarihteki mevsiminden en çok kaç mevsim erken/geç gelebileceği.
  * `iptal`: bazı dünya olayları hiç yaşanmayabilir mi. `senaryo`: rakip Musa tarihteki yolu (Kırşehir, Candar,
@@ -18,7 +18,7 @@ export const MODLAR = ["tarihi", "esnek", "alternatif"];
  */
 export const AKIS = {
   tarihi: { ad: "Sıkı", kisa: "sıkı", agirlik: 1, kayma: [0, 0], iptal: false, senaryo: true, kurguOlay: false },
-  esnek: { ad: "Esnek", kisa: "esnek", agirlik: 0.5, kayma: [-1, 1], iptal: false, senaryo: false, kurguOlay: false },
+  esnek: { ad: "Esnek", kisa: "esnek", agirlik: 0.75, kayma: [-1, 1], iptal: false, senaryo: false, kurguOlay: false },
   alternatif: { ad: "Serbest", kisa: "serbest", agirlik: 0, kayma: [-2, 3], iptal: true, senaryo: false, kurguOlay: true },
 };
 

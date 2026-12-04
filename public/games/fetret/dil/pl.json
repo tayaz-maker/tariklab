@@ -172,5 +172,8 @@
   "motor.entrika.not": "Liczby bazowe pochodzą z danych; zmieniają je umiejętności, wspólnicy, ostrożność i prawowitość celu. Oczekiwanie to czas, po którym ten sam rodzaj spisku można ponownie zawiązać przeciw temu samemu bratu. Szpiegostwo i wsparcie stronnictwa rozstrzygają się same, gdy dojrzeją; pozostałe czekają na rozkaz.",
   "motor.akis.tarihi": "Wydarzenia światowe następują w swoim historycznym sezonie; rywale trzymają się historycznej linii i w wydarzeniach wybierają tak jak w historii. Każde odejście od historii jest twoją decyzją.",
   "motor.akis.esnek": "Zalecane. Wydarzenia światowe przesuwają się najwyżej o jeden sezon i żadne nie zostaje odwołane. Rywale skłaniają się ku historii, ale decydują sami.",
-  "motor.akis.alternatif": "Historyczne nastawienie jest wyłączone. Wydarzenia światowe się przesuwają, niektóre nie następują wcale; odblokowane są wydarzenia, których w historii nie było (np. powrót Mustafy). Rywale kierują się tylko własnym interesem."
+  "motor.akis.alternatif": "Historyczne nastawienie jest wyłączone. Wydarzenia światowe się przesuwają, niektóre nie następują wcale; odblokowane są wydarzenia, których w historii nie było (np. powrót Mustafy). Rywale kierują się tylko własnym interesem.",
+  "motor.zorluk.celebi": "Twój dochód ×{senin}, dochód rywali ×{rakip}. Bracia ruszają na ciebie dopiero z wyraźną przewagą i najpierw zajmują się sobą nawzajem.",
+  "motor.zorluk.sehzade": "Dochody są równe. Bracia traktują cię jak każdego innego brata.",
+  "motor.zorluk.padisah": "Twój dochód ×{senin}, dochód rywali ×{rakip}. Bracia ruszają na ciebie z mniejszą przewagą i najpierw patrzą na twoje prowincje."
 }
