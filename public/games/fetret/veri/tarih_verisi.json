@@ -536,6 +536,21 @@
     "TTK-UZUNCARSILI-OT1": {
       "kunye": "İsmail Hakkı Uzunçarşılı, Osmanlı Tarihi, c. I, Türk Tarih Kurumu Yayınları, Ankara (ilk baskı 1947; sonraki baskılar).",
       "tur": "monografi"
+    },
+    "TTK-BELLETEN-KILIC-2011": {
+      "kunye": "Ayşegül Kılıç, \"Evrenos Bey'in Kökeni…\", Belleten LXXV/274 (Aralık 2011), s. 745-768.",
+      "url": "https://belleten.gov.tr/tam-metin-pdf/154/tur",
+      "tur": "monografi"
+    },
+    "TTK-BELLETEN-UZUNCARSILI-1957B": {
+      "kunye": "İ. H. Uzunçarşılı, \"Çelebi Sultan Mehmed'in Kızı Selçuk Hatun Kiminle Evlendi\", Belleten XXI/82 (Nisan 1957), s. 253-260.",
+      "url": "https://belleten.gov.tr/tam-metin-pdf/2994/tur",
+      "tur": "monografi"
+    },
+    "TTK-UZUNCARSILI-CVA": {
+      "kunye": "İsmail Hakkı Uzunçarşılı, Çandarlı Vezir Ailesi, Türk Tarih Kurumu Yayınları VII. Dizi, Sayı 663, Ankara (1. baskı 1974; 4. baskı 2021).",
+      "url": "https://www.ttk.gov.tr/karekod/candarlivezirailesi.pdf",
+      "tur": "monografi"
     }
   },
   "kisiler": [
@@ -4299,6 +4314,2165 @@
         }
       ],
       "farkliAnlatim": 4
+    }
+  ],
+  "karakterler": [
+    {
+      "id": "kisi.bayezid_i",
+      "ad": {
+        "tr": "Yıldırım Bayezid",
+        "en": "Bayezid I",
+        "pl": "Bajazyd I Błyskawica"
+      },
+      "grup": "hanedan",
+      "rol": "Osmanlı hükümdarı (1389-1402). Ankara'da Timur'a esir düştü, esarette öldü.",
+      "dogum": "1362",
+      "olum": {
+        "tarih": "1403-03-09",
+        "tip": "esaret",
+        "yer": "Akşehir"
+      },
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-KESKIN-2014",
+          "yer": "Keskin, Belleten LXXVIII/283, s. 894"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 575"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, Belleten V/20, s. 569"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-BASTAV-1957",
+          "yer": "Baştav, Belleten XXI/81, s. 155 → \"1403 baharında Akşehir'de\""
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KOPRULU-1937",
+          "yer": "Köprülü, Belleten I/2, s. 593 → Akşehir"
+        },
+        {
+          "kaynak": "TTK-BELGELER-AKA",
+          "yer": "Aka, Belgeler XI/15, s. 2 → Muhammed Sultan 18 Şaban 805 (13 Mart 1403) Pazartesi, Bayezid'den 4 gün sonra Karahisar'da öldü"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-BASTAV-2004",
+          "yer": "Baştav, Belleten LXVIII/251, s. 73 (1405)"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "OT I (sayfa doğrulanamadı"
+        }
+      ],
+      "oyun": "bayezid1",
+      "portre": "kisi.bayezid_i",
+      "portreYedek": "tip.vezir.1"
+    },
+    {
+      "id": "kisi.suleyman",
+      "ad": {
+        "tr": "Emir Süleyman",
+        "en": "Emir Süleyman",
+        "pl": "Emir Sulejman"
+      },
+      "grup": "hanedan",
+      "rol": "Bayezid'in oğlu; 1402'den 1411'e Edirne merkezli Rumeli hâkimi, 1404'ten sonra Bursa ve Ankara'yı da aldı.",
+      "dogum": null,
+      "olum": {
+        "tarih": "1411-02-17",
+        "tip": "bogdurma",
+        "yer": "Edirne-İstanbul yolu"
+      },
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, Belleten V/20 (1941), s. 568–569"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 572"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1975",
+          "yer": "Uzunçarşılı, Belleten XXXIX/156 (1975), s. 661 (sayfa no sayımla"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KESKIN-2014",
+          "yer": "Keskin, Belleten LXXVIII/283, s. 901 (Yezdî: İsa'ya Bursa için yarlığ)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-DELILBASI-1976",
+          "yer": "Delilbaşı, Belleten XL/160, s. 573, 576"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+          "yer": "Kayapınar, Belleten LXXIII/268, s. 797"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1953",
+          "yer": "Uzunçarşılı, Belleten XVII/68 (1953), s. 519–523 (n. 7)"
+        }
+      ],
+      "oyun": "suleyman",
+      "portre": "kisi.suleyman",
+      "portreYedek": "tip.vezir.2",
+      "portreYasli": "kisi.suleyman.yasli"
+    },
+    {
+      "id": "kisi.isa",
+      "ad": {
+        "tr": "İsa Çelebi",
+        "en": "İsa Çelebi",
+        "pl": "Isa Czelebi"
+      },
+      "grup": "hanedan",
+      "rol": "Bayezid'in oğlu; 1402-1403'te Bursa ve Karesi çevresinde hüküm sürdü, Mehmed'e yenildi.",
+      "dogum": null,
+      "olum": {
+        "tarih": "1405..1406",
+        "tip": "bogdurma",
+        "yer": "Eskişehir"
+      },
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1975",
+          "yer": "Uzunçarşılı, Belleten XXXIX/156 (1975), s. 661 (sayfa no sayımla"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, Belleten V/20, s. 560 (n. 15), 569"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 572 (n. 22: Halil Ethem, Meskûkât-ı Osmaniye no. 88–91)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KESKIN-2014",
+          "yer": "Keskin, Belleten LXXVIII/283, s. 901 (Yezdî: İsa'ya Bursa için yarlığ)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+          "yer": "Kayapınar, Belleten LXXIII/268, s. 797 (\"Ulubad Savaşı (9 Mart–18 Mayıs 1403)\")"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1939",
+          "yer": "Uzunçarşılı, Belleten III/11–12 (1939), s. 390 → \"(1410)\""
+        },
+        {
+          "kaynak": "TTK-BELLETEN-EMECEN-1996",
+          "yer": "Emecen, Belleten LX/227, s. 88 → Mehmed geri aldı, Timurtaşoğlu Ali Bey'i gönderdi"
+        }
+      ],
+      "oyun": "isa",
+      "portre": "kisi.isa",
+      "portreYedek": "tip.vezir.3",
+      "portreYasli": "kisi.isa.yasli"
+    },
+    {
+      "id": "kisi.mehmed",
+      "ad": {
+        "tr": "Çelebi Mehmed",
+        "en": "Mehmed Çelebi",
+        "pl": "Mehmed Czelebi"
+      },
+      "grup": "hanedan",
+      "rol": "Bayezid'in oğlu; Amasya-Tokat'tan başlayıp 1413'te tek hükümdar oldu (I. Mehmed).",
+      "dogum": null,
+      "olum": {
+        "tarih": "1421-05",
+        "tip": "dogal",
+        "yer": "Edirne"
+      },
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1975",
+          "yer": "Uzunçarşılı, Belleten XXXIX/156 (1975), s. 661 (sayfa no sayımla"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, Belleten V/20, s. 560 (n. 15), 569"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 572 (n. 22: Halil Ethem, Meskûkât-ı Osmaniye no. 88–91)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KESKIN-2014",
+          "yer": "Keskin, Belleten LXXVIII/283, s. 901 (Yezdî: İsa'ya Bursa için yarlığ)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+          "yer": "Kayapınar, Belleten LXXIII/268, s. 797 (\"Ulubad Savaşı (9 Mart–18 Mayıs 1403)\")"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1939",
+          "yer": "Uzunçarşılı, Belleten III/11–12 (1939), s. 390 → \"(1410)\""
+        },
+        {
+          "kaynak": "TTK-BELLETEN-EMECEN-1996",
+          "yer": "Emecen, Belleten LX/227, s. 88 → Mehmed geri aldı, Timurtaşoğlu Ali Bey'i gönderdi"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+          "yer": "Uzunçarşılı, Belleten XXI/81, s. 182–183"
+        }
+      ],
+      "oyun": "mehmed",
+      "portre": "kisi.mehmed",
+      "portreYedek": "tip.vezir.1",
+      "portreYasli": "kisi.mehmed.yasli"
+    },
+    {
+      "id": "kisi.musa",
+      "ad": {
+        "tr": "Musa Çelebi",
+        "en": "Musa Çelebi",
+        "pl": "Musa Czelebi"
+      },
+      "grup": "hanedan",
+      "rol": "Bayezid'in oğlu; Ankara'da esir düştü, 1409'da Eflak üzerinden Rumeli'ye geçti, 1411-1413'te Edirne'de hüküm sürdü.",
+      "dogum": null,
+      "olum": {
+        "tarih": "1413-07-05",
+        "tip": "bogdurma",
+        "yer": "Çamurlu (Samokov yöresi)"
+      },
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-KESKIN-2014",
+          "yer": "Keskin, Belleten LXXVIII/283, s. 894"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 575"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, Belleten V/20, s. 569"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1975",
+          "yer": "Uzunçarşılı, Belleten XXXIX/156 (1975), s. 661 (sayfa no sayımla"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+          "yer": "Kayapınar, Belleten LXXIII/268, s. 797 (\"Ulubad Savaşı (9 Mart–18 Mayıs 1403)\")"
+        }
+      ],
+      "oyun": "musa",
+      "portre": "kisi.musa",
+      "portreYedek": "tip.vezir.2",
+      "portreYasli": "kisi.musa.yasli"
+    },
+    {
+      "id": "kisi.mustafa",
+      "ad": {
+        "tr": "Mustafa Çelebi",
+        "en": "Mustafa Çelebi",
+        "pl": "Mustafa Czelebi"
+      },
+      "grup": "hanedan",
+      "rol": "Bayezid'in oğlu; Ankara'da esir düştü. 1415-1416 ve 1421-1422'de taht iddiasıyla ortaya çıktı.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-KESKIN-2014",
+          "yer": "Keskin, Belleten LXXVIII/283, s. 894"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 575"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, Belleten V/20, s. 569"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 366-368 (bölüm: Mustafa Çelebi vak'ası)"
+        }
+      ],
+      "oyun": "mustafa",
+      "portre": "kisi.mustafa",
+      "portreYedek": "tip.vezir.3"
+    },
+    {
+      "id": "kisi.kasim",
+      "ad": {
+        "tr": "Kasım Çelebi",
+        "en": "Kasım Çelebi",
+        "pl": "Kasım Czelebi"
+      },
+      "grup": "hanedan",
+      "rol": "Bayezid'in küçük oğlu; kız kardeşi Fatma ile Bizans'a rehin verildi.",
+      "dogum": null,
+      "olum": {
+        "tarih": "1417",
+        "tip": "dogal",
+        "yer": "İstanbul"
+      },
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1975",
+          "yer": "Uzunçarşılı, Belleten XXXIX/156 (1975), s. 661 (sayfa no sayımla"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 573"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1953",
+          "yer": "Uzunçarşılı, Belleten XVII/68 (1953), s. 519–523 (n. 7)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957B",
+          "yer": "Uzunçarşılı, Belleten XXI/82, s. 253–255"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KILIC-2011",
+          "yer": "Kılıç, Belleten LXXV/274, s. 746, 756, 761 (mezar kitabesi)"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "OT I, s. 301-315 (içerik görülemedi)"
+        }
+      ],
+      "oyun": "kasim",
+      "portre": "tip.sehzade_cocuk.1"
+    },
+    {
+      "id": "kisi.fatma",
+      "ad": {
+        "tr": "Fatma Hatun",
+        "en": "Fatma Hatun",
+        "pl": "Fatma Hatun"
+      },
+      "grup": "hanedan",
+      "rol": "Bayezid'in kızı; kardeşi Kasım ile Bizans'a rehin verildi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 573"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1953",
+          "yer": "Uzunçarşılı, Belleten XVII/68 (1953), s. 519–523 (n. 7)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KESKIN-2014",
+          "yer": "Keskin, Belleten LXXVIII/283, s. 895"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 328-329 (bölüm: Osmanlı Şehzadelerinin Saltanat Mücadeleleri)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.hatun.1"
+    },
+    {
+      "id": "kisi.orhan",
+      "ad": {
+        "tr": "Orhan Çelebi",
+        "en": "Orhan Çelebi",
+        "pl": "Orhan Czelebi"
+      },
+      "grup": "hanedan",
+      "rol": "Süleyman'ın oğlu; Bizans'ın Musa'ya karşı öne sürdüğü taht adayı. 1413'ten sonra gözlerine mil çekilip Bursa'da oturtuldu.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+          "yer": "Kayapınar tanıtımı (Kastritsis s. 184-187: \"Musa'nın 1411-1412 Sırbistan seferleri ve Süleyman'ın oğlu Orhan'ın meydan okuması\")"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345, 347-349 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı, I. Mehmed devri)"
+        }
+      ],
+      "oyun": "orhan",
+      "portre": "kisi.orhan",
+      "portreYedek": "tip.sehzade_cocuk.2"
+    },
+    {
+      "id": "kisi.murad",
+      "ad": {
+        "tr": "Murad (II. Murad)",
+        "en": "Murad (later Murad II)",
+        "pl": "Murad (późniejszy Murad II)"
+      },
+      "grup": "hanedan",
+      "rol": "Mehmed'in oğlu; 1421'de tahta çıktı.",
+      "dogum": "1403",
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 581"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957B",
+          "yer": "Uzunçarşılı, Belleten XXI/82 (1957), s. 253"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 316-319, 325-326 (bölüm: Ankara Muharebesinden Sonraki Durum, İç Durum)"
+        }
+      ],
+      "oyun": null,
+      "portre": "kisi.murad",
+      "portreYedek": "tip.sehzade_cocuk.3"
+    },
+    {
+      "id": "kisi.selcuk_hatun",
+      "ad": {
+        "tr": "Selçuk Hatun",
+        "en": "Selçuk Hatun",
+        "pl": "Selczuk Hatun"
+      },
+      "grup": "hanedan",
+      "rol": "Mehmed'in kızı; evliliği Uzunçarşılı'nın Belleten makalesinin konusudur.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957B",
+          "yer": "Uzunçarşılı, Belleten XXI/82, s. 253–255"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.hatun.3"
+    },
+    {
+      "id": "kisi.devlet_hatun",
+      "ad": {
+        "tr": "Devlet Hatun",
+        "en": "Devlet Hatun",
+        "pl": "Dewlet Hatun"
+      },
+      "grup": "hanedan",
+      "rol": "Çelebi Mehmed'in annesi olarak anılır.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+          "yer": "Uzunçarşılı, Belleten XXI/81, s. 185 vd. (IV. bölüm başlığı"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.hatun.1"
+    },
+    {
+      "id": "kisi.emine_hatun",
+      "ad": {
+        "tr": "Emine Hatun",
+        "en": "Emine Hatun",
+        "pl": "Emine Hatun"
+      },
+      "grup": "hanedan",
+      "rol": "Dulkadırlı hanedan kızı; Mehmed'in eşi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 330-333, 339-345 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri, Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.hatun.3"
+    },
+    {
+      "id": "kisi.olivera",
+      "ad": {
+        "tr": "Olivera Despina",
+        "en": "Olivera Despina",
+        "pl": "Oliwera Despina"
+      },
+      "grup": "hanedan",
+      "rol": "Sırp prensesi; Bayezid'in eşi, Stefan Lazarević'in kız kardeşi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "dogrulanamadi",
+      "atif": [],
+      "oyun": null,
+      "portre": "tip.hatun.1"
+    },
+    {
+      "id": "kisi.devletsah",
+      "ad": {
+        "tr": "Devletşah Hatun",
+        "en": "Devletşah Hatun",
+        "pl": "Dewletszah Hatun"
+      },
+      "grup": "hanedan",
+      "rol": "Germiyanlı; Bayezid'in eşi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 320-323, 325-326, 330-333 (bölüm: Yıldırım Bayezid'in Vefatı, İç Durum, İsa ve Mehmed Çelebiler'in Mücadeleleri (dipnot))"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.hatun.3"
+    },
+    {
+      "id": "kisi.candarli_ali",
+      "ad": {
+        "tr": "Çandarlı Ali Paşa",
+        "en": "Çandarlı Ali Paşa",
+        "pl": "Czandarly Ali Pasza"
+      },
+      "grup": "devlet_adami",
+      "rol": "Bayezid'in ve ardından Süleyman'ın veziri; Süleyman'ı Ankara'dan çıkaranlardan.",
+      "dogum": null,
+      "olum": {
+        "tarih": "1406-12-18",
+        "tip": "dogal",
+        "yer": "İznik (mezarı)"
+      },
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, Belleten V/20 (1941), s. 568–569"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 572"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-CVA",
+          "yer": "Uzunçarşılı, *Çandarlı Vezir Ailesi*, s. 31-45 (içerik görülemedi)"
+        }
+      ],
+      "oyun": "candarli_ali",
+      "portre": "kisi.candarli_ali",
+      "portreYedek": "tip.vezir.1"
+    },
+    {
+      "id": "kisi.candarli_ibrahim",
+      "ad": {
+        "tr": "Çandarlı İbrahim Paşa",
+        "en": "Çandarlı İbrahim Paşa",
+        "pl": "Czandarly Ibrahim Pasza"
+      },
+      "grup": "devlet_adami",
+      "rol": "Ali Paşa'nın kardeşi; Musa'nın elçisi olarak gittiği İstanbul'dan dönmedi, Mehmed'e geçti.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957B",
+          "yer": "Uzunçarşılı, Belleten XXI/82, s. 253–255"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, Belleten 5/20, s. 560"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, Osmanlı Tarihi I, s. 375-388 (serbest bırakılış 375-376"
+        }
+      ],
+      "oyun": "candarli_ibrahim",
+      "portre": "kisi.candarli_ibrahim",
+      "portreYedek": "tip.vezir.2"
+    },
+    {
+      "id": "kisi.bayezid_pasa",
+      "ad": {
+        "tr": "Bayezid Paşa",
+        "en": "Bayezid Paşa",
+        "pl": "Bajazyd Pasza"
+      },
+      "grup": "devlet_adami",
+      "rol": "Mehmed'in lalası ve baş komutanı; sonra veziri.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 581 (n. 36: Halil Ethem no. 92)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1939",
+          "yer": "Uzunçarşılı, Belleten III/11–12, s. 390 (n. 1: Bayezid Paşa, Hacı İvaz Paşa, Sofu Bayezid, Bicaroğlu Hamza Bey Amasya–Tokat çevresinden)"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": "bayezid_pasa",
+      "portre": "kisi.bayezid_pasa",
+      "portreYedek": "tip.vezir.3"
+    },
+    {
+      "id": "kisi.kor_sah_melik",
+      "ad": {
+        "tr": "Kör Şah Melik",
+        "en": "Kör Şah Melik",
+        "pl": "Kör Szah Melik"
+      },
+      "grup": "devlet_adami",
+      "rol": "Musa'nın veziri; sonra Mehmed'e geçti.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-IPSIRLI-1997",
+          "yer": "İpşirli, Belleten 61/232, s. 608-609"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten 7/27, s. 576 (Bedreddin kadıasker)"
+        }
+      ],
+      "oyun": "kor_sah_melik",
+      "portre": "kisi.kor_sah_melik",
+      "portreYedek": "tip.vezir.1"
+    },
+    {
+      "id": "kisi.mihaloglu_mehmed",
+      "ad": {
+        "tr": "Mihaloğlu Mehmed Bey",
+        "en": "Mihaloğlu Mehmed Bey",
+        "pl": "Mihaloğlu Mehmed Bej"
+      },
+      "grup": "uc_beyi",
+      "rol": "Akıncı beyi; Musa'nın beylerbeyi. 1413'ten sonra Tokat'ta hapsedildi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 576–578"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+          "yer": "Uzunçarşılı, Belleten XXI/81, s. 182–183"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-IPSIRLI-1997",
+          "yer": "İpşirli, Belleten 61/232, s. 608-609"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 337-339 (bölüm: Emir Süleyman ve Musa Çelebi Mücadeleleri)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-TRIFONOV-1996",
+          "yer": "Trifonov, Belleten 60/229 (Evliya'ya göre 814/1411'de Provadi vb. Mihalzade Mehmed Bey'in yardımıyla alındı)"
+        },
+        {
+          "kaynak": "TTK-NESRI",
+          "yer": "Neşrî II (Öztürk'ün atıf yaptığı kısım, s. 503-507 arası)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UYANIK-1991",
+          "yer": "Uyanık, Belleten 55/213"
+        }
+      ],
+      "oyun": "mihaloglu_mehmed",
+      "portre": "kisi.mihaloglu_mehmed",
+      "portreYedek": "tip.uc_beyi.1"
+    },
+    {
+      "id": "kisi.mihaloglu_yahsi",
+      "ad": {
+        "tr": "Mihaloğlu Yahşi Bey",
+        "en": "Mihaloğlu Yahşi Bey",
+        "pl": "Mihaloğlu Jahszi Bej"
+      },
+      "grup": "uc_beyi",
+      "rol": "Uç beyi; bir anlatıma göre Çamurlu'da Musa'yı yakalayanlardan.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.uc_beyi.2"
+    },
+    {
+      "id": "kisi.evrenos",
+      "ad": {
+        "tr": "Evrenos Bey",
+        "en": "Evrenos Bey",
+        "pl": "Ewrenos Bej"
+      },
+      "grup": "uc_beyi",
+      "rol": "Rumeli'nin en büyük uç beyi; 1413'te Mehmed'i destekledi.",
+      "dogum": null,
+      "olum": {
+        "tarih": "1417-11-17",
+        "tip": "dogal",
+        "yer": "Yenice-i Vardar"
+      },
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-KILIC-2011",
+          "yer": "Kılıç, Belleten LXXV/274, s. 746, 756, 761 (mezar kitabesi)"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": "evrenos",
+      "portre": "kisi.evrenos",
+      "portreYedek": "tip.uc_beyi.3"
+    },
+    {
+      "id": "kisi.burak_bey",
+      "ad": {
+        "tr": "Burak (Barak) Bey",
+        "en": "Burak (Barak) Bey",
+        "pl": "Burak (Barak) Bej"
+      },
+      "grup": "uc_beyi",
+      "rol": "Evrenos'un oğlu; bir anlatıma göre Çamurlu'da Musa'yı yakalayanlardan.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.uc_beyi.1"
+    },
+    {
+      "id": "kisi.pasa_yigit",
+      "ad": {
+        "tr": "Paşa Yiğit Bey",
+        "en": "Paşa Yiğit Bey",
+        "pl": "Pasza Jigit Bej"
+      },
+      "grup": "uc_beyi",
+      "rol": "Üsküp uç beyi; Musa'dan Mehmed'e geçti.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten 7/27, s. 578 (zaferden sonra beyler Mehmed'in müdahalesini istemeyi sürdürdü)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+          "yer": "Kayapınar tanıtımı (Kastritsis s. 182-184: Mehmed'in ikinci seferi)"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": "pasa_yigit",
+      "portre": "kisi.pasa_yigit",
+      "portreYedek": "tip.uc_beyi.2"
+    },
+    {
+      "id": "kisi.sinan_bey",
+      "ad": {
+        "tr": "Tırhala Beyi Sinan Bey",
+        "en": "Sinan Bey of Trikala",
+        "pl": "Sinan Bej z Trikali"
+      },
+      "grup": "uc_beyi",
+      "rol": "Tırhala (Tesalya) beyi; Musa'dan Mehmed'e geçti.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": "sinan_bey",
+      "portre": "tip.uc_beyi.3"
+    },
+    {
+      "id": "kisi.umur_bey",
+      "ad": {
+        "tr": "Timurtaş Paşaoğlu Umur Bey",
+        "en": "Umur Bey, son of Timurtaş Paşa",
+        "pl": "Umur Bej, syn Timurtasza Paszy"
+      },
+      "grup": "komutan",
+      "rol": "Çamurlu'da Musa'nın yanında kalan beylerden.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-NESRI",
+          "yer": "Neşrî II (Öztürk'ün atıf yaptığı kısım, s. 503-507 arası)"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": "umur_bey",
+      "portre": "tip.komutan.1"
+    },
+    {
+      "id": "kisi.sari_timurtas",
+      "ad": {
+        "tr": "Timurtaş Paşa",
+        "en": "Timurtaş Paşa",
+        "pl": "Timurtasz Pasza"
+      },
+      "grup": "komutan",
+      "rol": "Beylerbeyi; Ankara'da esir düşüp serbest kaldı, İsa'nın yanında yer aldı; Ulubat'tan sonra Mehmed öldürtüp başını Süleyman'a gönderdi.",
+      "dogum": null,
+      "olum": {
+        "tarih": "1403",
+        "tip": "idam",
+        "yer": "Ulubat sonrası"
+      },
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+          "yer": "Uzunçarşılı, Belleten XXI/81 (1957), s. 176"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+          "yer": "Kayapınar, Belleten s. 797 (Kastritsis s. 81-89 \"Ulubad'da Yığınak: Mehmed'in Germiyan ile ittifakı\")"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 309-345 (bölüm: Ankara Meydan Muharebesi'nden Musa Çelebi'nin Rumeli'de Hükümdarlığı'na kadar)"
+        }
+      ],
+      "oyun": "sari_timurtas",
+      "portre": "tip.komutan.2"
+    },
+    {
+      "id": "kisi.koyun_musasi",
+      "ad": {
+        "tr": "Koyun Musası",
+        "en": "Koyun Musası",
+        "pl": "Kojun Musasy"
+      },
+      "grup": "komutan",
+      "rol": "Musa'nın adamı; bir anlatıma göre Süleyman'ı öldüren kişi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten 7/27, s. 576 (Konstantin Kostenečki'ye göre: halk ormanlardan çıkıp peşine düştü, yakalanıp boğazlandı) — köy adı ve Koyun Musası yok"
+        }
+      ],
+      "oyun": "koyun_musasi",
+      "portre": "tip.komutan.3"
+    },
+    {
+      "id": "kisi.derzi_saruca",
+      "ad": {
+        "tr": "Derzi Saruca",
+        "en": "Derzi Saruca",
+        "pl": "Derzi Sarudża"
+      },
+      "grup": "komutan",
+      "rol": "Bir anlatıma göre Musa'yı yakalayan kulu.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "dogrulanamadi",
+      "atif": [],
+      "oyun": null,
+      "portre": "tip.komutan.1"
+    },
+    {
+      "id": "kisi.hasan_aga",
+      "ad": {
+        "tr": "Hasan Ağa",
+        "en": "Hasan Ağa",
+        "pl": "Hasan Aga"
+      },
+      "grup": "komutan",
+      "rol": "Yeniçeri ağası; 1411'de Süleyman'dan Musa'ya geçti.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, Belleten V/20 (1941), s. 568–569"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 572"
+        },
+        {
+          "kaynak": "TTK-NESRI",
+          "yer": "Neşrî II, s. 482 vdd."
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 309-345 (bölüm: Ankara Meydan Muharebesi'nden Musa Çelebi'nin Rumeli'de Hükümdarlığı'na kadar)"
+        }
+      ],
+      "oyun": "hasan_aga",
+      "portre": "tip.yeniceri.1"
+    },
+    {
+      "id": "kisi.eyne_bey",
+      "ad": {
+        "tr": "Eyne Bey",
+        "en": "Eyne Bey",
+        "pl": "Ejne Bej"
+      },
+      "grup": "komutan",
+      "rol": "Balıkesir subaşısı; Ankara'dan Süleyman'la çıktı, sonra Mehmed'in serdarı oldu; Ulubat'ta İsa tarafından öldürüldü.",
+      "dogum": null,
+      "olum": {
+        "tarih": "1403",
+        "tip": "savas",
+        "yer": "Ulubat"
+      },
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 330-333 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri)"
+        }
+      ],
+      "oyun": "eyne_bey",
+      "portre": "tip.komutan.2"
+    },
+    {
+      "id": "kisi.azab_bey",
+      "ad": {
+        "tr": "Azab Bey",
+        "en": "Azab Bey",
+        "pl": "Azab Bej"
+      },
+      "grup": "komutan",
+      "rol": "Musa'nın çevresinde anılan bey.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "dogrulanamadi",
+      "atif": [],
+      "oyun": null,
+      "portre": "tip.komutan.3"
+    },
+    {
+      "id": "kisi.hamza_bey",
+      "ad": {
+        "tr": "Hamza Bey",
+        "en": "Hamza Bey",
+        "pl": "Hamza Bej"
+      },
+      "grup": "komutan",
+      "rol": "Bayezid Paşa'nın kardeşi; Mehmed'in komutanlarından.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 581 (n. 36: Halil Ethem no. 92)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1939",
+          "yer": "Uzunçarşılı, Belleten III/11–12, s. 390 (n. 1: Bayezid Paşa, Hacı İvaz Paşa, Sofu Bayezid, Bicaroğlu Hamza Bey Amasya–Tokat çevresinden)"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 349-350 (bölüm: Anadolu Harekâtı)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.komutan.1"
+    },
+    {
+      "id": "kisi.firuz_bey",
+      "ad": {
+        "tr": "Firuz Bey",
+        "en": "Firuz Bey",
+        "pl": "Firuz Bej"
+      },
+      "grup": "komutan",
+      "rol": "Bayezid döneminden gelen bey; oğlu Yakub Bey Mehmed'in Ankara muhafızıydı. (Timur'un idam ettirdiği Rumeli beylerbeyi Firuz Paşa ile aynı kişi olup olmadığı açık değil.)",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+          "yer": "Uzunçarşılı, Belleten XXI/81 (1957), s. 176"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 309-345 (bölüm: Ankara Meydan Muharebesi'nden Musa Çelebi'nin Rumeli'de Hükümdarlığı'na kadar)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.komutan.2"
+    },
+    {
+      "id": "kisi.haci_ivaz",
+      "ad": {
+        "tr": "Hacı İvaz Paşa",
+        "en": "Hacı İvaz Paşa",
+        "pl": "Hadży Iwaz Pasza"
+      },
+      "grup": "devlet_adami",
+      "rol": "Mehmed'in adamlarından; Karamanoğlu kuşatmasında Bursa'yı savunan subaşı.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-KESKIN-2014",
+          "yer": "Keskin, Belleten LXXVIII/283, s. 901"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 581 (n. 36: Halil Ethem no. 92)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1939",
+          "yer": "Uzunçarşılı, Belleten III/11–12, s. 390 (n. 1: Bayezid Paşa, Hacı İvaz Paşa, Sofu Bayezid, Bicaroğlu Hamza Bey Amasya–Tokat çevresinden)"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 349-350 (bölüm: Anadolu Harekâtı)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.vezir.2"
+    },
+    {
+      "id": "kisi.imamzade_halil",
+      "ad": {
+        "tr": "İmamzade Halil Paşa",
+        "en": "İmamzade Halil Paşa",
+        "pl": "Imamzade Halil Pasza"
+      },
+      "grup": "devlet_adami",
+      "rol": "Mehmed'in vezirlerinden olarak anılır.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "dogrulanamadi",
+      "atif": [],
+      "oyun": "imamzade_halil",
+      "portre": "tip.vezir.3"
+    },
+    {
+      "id": "kisi.baltaoglu",
+      "ad": {
+        "tr": "Baltaoğlu",
+        "en": "Baltaoğlu",
+        "pl": "Baltaoğlu"
+      },
+      "grup": "komutan",
+      "rol": "Uzunçarşılı'ya göre Çamurlu'da Musa'yı boğan kişi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.komutan.3"
+    },
+    {
+      "id": "kisi.sarabdar_ilyas",
+      "ad": {
+        "tr": "Şarabdar İlyas",
+        "en": "Şarabdar İlyas",
+        "pl": "Szarabdar Iljas"
+      },
+      "grup": "komutan",
+      "rol": "Mehmed'in emiri; Yenişehir'de gizlice Süleyman'a geçti.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, Belleten 5/20, s. 569-571 (\"muharebe etmeden çekilip gitti\")"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 333-335 (bölüm: Emir Süleyman ve Çelebi Mehmed Mücadeleleri)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.komutan.1"
+    },
+    {
+      "id": "kisi.sofu_bayezid",
+      "ad": {
+        "tr": "Sofu Bayezid",
+        "en": "Sofu Bayezid",
+        "pl": "Sofu Bajazyd"
+      },
+      "grup": "ulema_edip",
+      "rol": "Mehmed'in hocası; Timur'a gönderdiği elçi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 581 (n. 36: Halil Ethem no. 92)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1939",
+          "yer": "Uzunçarşılı, Belleten III/11–12, s. 390 (n. 1: Bayezid Paşa, Hacı İvaz Paşa, Sofu Bayezid, Bicaroğlu Hamza Bey Amasya–Tokat çevresinden)"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 316-319, 326-328 (bölüm: Ankara Muharebesinden Sonraki Durum, Timur'un Siyaseti)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.alim.2"
+    },
+    {
+      "id": "kisi.kara_halil",
+      "ad": {
+        "tr": "Kara Halil",
+        "en": "Kara Halil",
+        "pl": "Kara Halil"
+      },
+      "grup": "komutan",
+      "rol": "Musa'nın 1413'te Vize tarafında yenilen öncü komutanı.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.komutan.2"
+    },
+    {
+      "id": "kisi.cali_bey",
+      "ad": {
+        "tr": "Çalı Bey",
+        "en": "Çalı Bey",
+        "pl": "Czały Bej"
+      },
+      "grup": "komutan",
+      "rol": "Osmanlı donanma komutanı; 1416 deniz savaşında öldü.",
+      "dogum": null,
+      "olum": {
+        "tarih": "1416-05",
+        "tip": "savas",
+        "yer": "Gelibolu açıkları"
+      },
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 353-355 (bölüm: Venediklilerle İlk Deniz Muharebesi)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.komutan.3"
+    },
+    {
+      "id": "kisi.seyh_ramazan",
+      "ad": {
+        "tr": "Şeyh Ramazan",
+        "en": "Sheikh Ramazan",
+        "pl": "Szejch Ramazan"
+      },
+      "grup": "ulema_edip",
+      "rol": "Süleyman'ın Timur'a gönderdiği elçi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, Belleten V/20, s. 559–560 (Yezdî'ye dayanarak)"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 309-345 (bölüm: Ankara Meydan Muharebesi'nden Musa Çelebi'nin Rumeli'de Hükümdarlığı'na kadar)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.seyh.1"
+    },
+    {
+      "id": "kisi.seyh_bedreddin",
+      "ad": {
+        "tr": "Şeyh Bedreddin",
+        "en": "Sheikh Bedreddin",
+        "pl": "Szejch Bedreddin"
+      },
+      "grup": "ulema_edip",
+      "rol": "Fakih ve mutasavvıf; Musa'nın kazaskeri. 1413'te İznik'e sürüldü.",
+      "dogum": null,
+      "olum": {
+        "tarih": "1416..1420",
+        "tip": "idam",
+        "yer": "Serez"
+      },
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 576–578"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+          "yer": "Uzunçarşılı, Belleten XXI/81, s. 182–183"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UYANIK-1991",
+          "yer": "Uyanık, Belleten LV/213, s. 346 (1416)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-IPSIRLI-1997",
+          "yer": "İpşirli, Belleten 61/232, s. 608-609"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": "seyh_bedreddin",
+      "portre": "kisi.seyh_bedreddin",
+      "portreYedek": "tip.seyh.2"
+    },
+    {
+      "id": "kisi.borkluce_mustafa",
+      "ad": {
+        "tr": "Börklüce Mustafa",
+        "en": "Börklüce Mustafa",
+        "pl": "Börklüdże Mustafa"
+      },
+      "grup": "ulema_edip",
+      "rol": "Bedreddin'e bağlanan Aydın-ili ayaklanmasının önderi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten 7/27, s. 585-586 (Aydın'da isyan patlayınca Bedreddin Mircea ile anlaşıp Eflak'a, oradan Rumeli'ye)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UYANIK-1991",
+          "yer": "Uyanık, Belleten 55/213 (hareket 1416'da)"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 360-366 (bölüm: Şeyh Bedreddin Kimdir, Şeyh Bedreddin'in Yakalanarak İdamı)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.seyh.1"
+    },
+    {
+      "id": "kisi.torlak_kemal",
+      "ad": {
+        "tr": "Torlak Kemal",
+        "en": "Torlak Kemal",
+        "pl": "Torlak Kemal"
+      },
+      "grup": "ulema_edip",
+      "rol": "Bedreddin'e bağlanan Manisa ayaklanmasının önderi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten 7/27, s. 585-586 (Aydın'da isyan patlayınca Bedreddin Mircea ile anlaşıp Eflak'a, oradan Rumeli'ye)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UYANIK-1991",
+          "yer": "Uyanık, Belleten 55/213 (hareket 1416'da)"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 360-366 (bölüm: Şeyh Bedreddin Kimdir, Şeyh Bedreddin'in Yakalanarak İdamı)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.seyh.2"
+    },
+    {
+      "id": "kisi.fazlullah",
+      "ad": {
+        "tr": "Gebze Kadısı Fazlullah",
+        "en": "Fazlullah, kadi of Gebze",
+        "pl": "Fazlullah, kadi Gebze"
+      },
+      "grup": "ulema_edip",
+      "rol": "Mehmed ile İmparator Manuel arasında aracı.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten 7/27, s. 578 (imparator Mehmed'i Avrupa'ya geçirmeyi vaat etti) — Fazlullah adı yok"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": "fazlullah",
+      "portre": "tip.kadi.1"
+    },
+    {
+      "id": "kisi.ahmedi",
+      "ad": {
+        "tr": "Ahmedî",
+        "en": "Ahmedî",
+        "pl": "Ahmedi"
+      },
+      "grup": "ulema_edip",
+      "rol": "Şair; Süleyman'ın çevresinde bulundu.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "dogrulanamadi",
+      "atif": [],
+      "oyun": "ahmedi",
+      "portre": "tip.alim.3"
+    },
+    {
+      "id": "kisi.karamanoglu_mehmed",
+      "ad": {
+        "tr": "Karamanoğlu Mehmed Bey",
+        "en": "Mehmed Bey of Karaman",
+        "pl": "Mehmed Bej Karamanida"
+      },
+      "grup": "anadolu_beyi",
+      "rol": "Karaman beyi; 1413'te Bursa'yı kuşattı.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-KESKIN-2014",
+          "yer": "Keskin, Belleten LXXVIII/283, s. 901"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, Belleten 5/20, s. 571 (Ali Paşa sağken Süleyman Ankara'dan Ege'ye kadar hâkimdi) — Sivrihisar için yok"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten 7/27, s. 575 (Mehmed bağımsız beylerin sempatisini kazandı"
+        },
+        {
+          "kaynak": "TTK-NESRI",
+          "yer": "Neşrî II, s. 519-520 (Bursa kuşatması)"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 330-333 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri)"
+        }
+      ],
+      "oyun": "karamanoglu_mehmed",
+      "portre": "kisi.karamanoglu_mehmed",
+      "portreYedek": "tip.anadolu_beyi.1"
+    },
+    {
+      "id": "kisi.yakub2",
+      "ad": {
+        "tr": "Germiyanoğlu II. Yakub Bey",
+        "en": "Yakub II of Germiyan",
+        "pl": "Jakub II z Germijanu"
+      },
+      "grup": "anadolu_beyi",
+      "rol": "Germiyan beyi; Timur'la beyliğini geri aldı, Musa'nın emanet edildiği bey.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+          "yer": "Uzunçarşılı, Belleten XXI/81, s. 185 vd. (IV. bölüm başlığı"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+          "yer": "Kayapınar, Belleten s. 797 (Kastritsis s. 81-89 \"Ulubad'da Yığınak: Mehmed'in Germiyan ile ittifakı\")"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 333-335 (bölüm: Emir Süleyman ve Çelebi Mehmed Mücadeleleri)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, \"Çandarlı Zâde Ali Paşa Vakfiyesi\", Belleten 5/20, s. 569-570"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten 7/27, s. 575"
+        }
+      ],
+      "oyun": "yakub2",
+      "portre": "kisi.yakub2",
+      "portreYedek": "tip.anadolu_beyi.2"
+    },
+    {
+      "id": "kisi.isfendiyar",
+      "ad": {
+        "tr": "İsfendiyar Bey",
+        "en": "İsfendiyar Bey",
+        "pl": "Isfendijar Bej"
+      },
+      "grup": "anadolu_beyi",
+      "rol": "Candaroğlu beyi (Kastamonu, Sinop); İsa'nın müttefiki, Musa'yı Sinop'tan Eflak'a geçirdi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten 7/27, s. 576 (Osmanlı topraklarında görünüşü \"1409 yılının sonlarında olmalıdır\")"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 335-337 (bölüm: Musa Çelebi'nin Rumeli'ye Geçirilmesi)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UYANIK-1991",
+          "yer": "Uyanık, Belleten 55/213 (hareket 1416'da)"
+        }
+      ],
+      "oyun": "isfendiyar",
+      "portre": "kisi.isfendiyar",
+      "portreYedek": "tip.anadolu_beyi.3"
+    },
+    {
+      "id": "kisi.cuneyd",
+      "ad": {
+        "tr": "İzmiroğlu Cüneyd Bey",
+        "en": "Cüneyd Bey of İzmir",
+        "pl": "Dżunejd Bej z Izmiru"
+      },
+      "grup": "anadolu_beyi",
+      "rol": "İzmir ve Aydın-ili hâkimi; her kardeşle sırayla anlaştı.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-ARIKAN-1990",
+          "yer": "Arıkan, Belleten LIV/209 (Cüneyd İzmir'i, ardından 1404'te Ayasuluğ'u aldı"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-AB",
+          "yer": "AB, s. 115-118"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, Belleten 5/20, s. 571 (Ali Paşa sağken Süleyman Ankara'dan Ege'ye kadar hâkimdi) — Sivrihisar için yok"
+        },
+        {
+          "kaynak": "TTK-NESRI",
+          "yer": "Neşrî II, s. 519-520 (Bursa kuşatması)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten 7/27, s. 585 (Mustafa Rumeli'yi karıştırdı: \"1415 yazı\")"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 330-333 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri)"
+        }
+      ],
+      "oyun": "cuneyd",
+      "portre": "kisi.cuneyd",
+      "portreYedek": "tip.anadolu_beyi.1"
+    },
+    {
+      "id": "kisi.umur2",
+      "ad": {
+        "tr": "Aydınoğlu II. Umur Bey",
+        "en": "Umur II of Aydın",
+        "pl": "Umur II z Ajdynu"
+      },
+      "grup": "anadolu_beyi",
+      "rol": "Timur'un yeniden kurduğu Aydın beyliğinin beyi; Cüneyd'in rakibi.",
+      "dogum": null,
+      "olum": {
+        "tarih": "1405",
+        "tip": "belirsiz",
+        "yer": "Aydın-ili"
+      },
+      "guven": "C",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-ARIKAN-1990",
+          "yer": "Arıkan, Belleten LIV/209 (Cüneyd İzmir'i, ardından 1404'te Ayasuluğ'u aldı"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-AB",
+          "yer": "AB, s. 115-118"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.anadolu_beyi.2"
+    },
+    {
+      "id": "kisi.hizir_sah",
+      "ad": {
+        "tr": "Saruhanoğlu Hızır Şah",
+        "en": "Hızır Şah of Saruhan",
+        "pl": "Hyzyr Szah z Saruhanu"
+      },
+      "grup": "anadolu_beyi",
+      "rol": "Saruhan beyi; Mehmed tarafından Manisa'da yakalatılıp öldürtüldü.",
+      "dogum": null,
+      "olum": {
+        "tarih": "1405..1410",
+        "tip": "idam",
+        "yer": "Manisa"
+      },
+      "guven": "C",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 330-333 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.anadolu_beyi.3"
+    },
+    {
+      "id": "kisi.nasireddin_dulkadir",
+      "ad": {
+        "tr": "Dulkadıroğlu Nâsırüddin Mehmed Bey",
+        "en": "Nâsırüddin Mehmed of Dulkadir",
+        "pl": "Nasreddin Mehmed z Zulkadru"
+      },
+      "grup": "anadolu_beyi",
+      "rol": "Dulkadır beyi; 1413'te Mehmed'i destekledi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957B",
+          "yer": "Uzunçarşılı, Belleten XXI/82, s. 253–255"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten 7/27, s. 578-579 (Bizans, Stefan, \"garp serhadlerindeki büyük gazi reisleri\")"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": "nasireddin_dulkadir",
+      "portre": "tip.turkmen_beyi.2"
+    },
+    {
+      "id": "kisi.mezid_bey",
+      "ad": {
+        "tr": "Mezid Bey",
+        "en": "Mezid Bey",
+        "pl": "Mezid Bej"
+      },
+      "grup": "yerel_rakip",
+      "rol": "Sivas-Tokat yöresinde Türkmen beyi; Mehmed'in ilk rakiplerinden.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 330-333, 347-349 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri, I. Mehmed devri)"
+        }
+      ],
+      "oyun": "mezid_bey",
+      "portre": "tip.turkmen_beyi.3"
+    },
+    {
+      "id": "kisi.kara_devletsah",
+      "ad": {
+        "tr": "Kara Devletşah",
+        "en": "Kara Devletşah",
+        "pl": "Kara Dewletszah"
+      },
+      "grup": "yerel_rakip",
+      "rol": "Mehmed'in 1402-1403'te Amasya çevresinde çarpıştığı Türkmen beyi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 330-333, 347-349 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri, I. Mehmed devri)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.turkmen_beyi.2"
+    },
+    {
+      "id": "kisi.kubadoglu",
+      "ad": {
+        "tr": "Kubadoğlu",
+        "en": "Kubadoğlu",
+        "pl": "Kubadoğlu"
+      },
+      "grup": "yerel_rakip",
+      "rol": "Mehmed'in 1402-1403'te çarpıştığı yerel bey.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 330-333, 347-349 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri, I. Mehmed devri)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.turkmen_beyi.3"
+    },
+    {
+      "id": "kisi.inaloglu",
+      "ad": {
+        "tr": "İnaloğlu",
+        "en": "İnaloğlu",
+        "pl": "Inaloğlu"
+      },
+      "grup": "yerel_rakip",
+      "rol": "Mehmed'in 1402-1403'te çarpıştığı Türkmen beyi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 330-333, 347-349 (bölüm: İsa ve Mehmed Çelebiler'in Mücadeleleri, I. Mehmed devri)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.turkmen_beyi.2"
+    },
+    {
+      "id": "kisi.timur",
+      "ad": {
+        "tr": "Timur",
+        "en": "Timur (Tamerlane)",
+        "pl": "Timur (Tamerlan)"
+      },
+      "grup": "dis_hukumdar",
+      "rol": "Ankara galibi; Anadolu beyliklerini yeniden kurdu, şehzadeleri kendine bağladı.",
+      "dogum": null,
+      "olum": {
+        "tarih": "1405-02-18",
+        "tip": "dogal",
+        "yer": "Otrar"
+      },
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+          "yer": "Uzunçarşılı, Belleten XXI/81 (1957), s. 176"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KESKIN-2014",
+          "yer": "Keskin, Belleten LXXVIII/283, s. 895, 900 (Gerardo Sagredo'ya dayanarak)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 575"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1941",
+          "yer": "Uzunçarşılı, Belleten V/20, s. 569"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1975",
+          "yer": "Belleten XXXIX/156, s. 661"
+        }
+      ],
+      "oyun": "timur",
+      "portre": "kisi.timur",
+      "portreYedek": "tip.timurlu.1"
+    },
+    {
+      "id": "kisi.muhammed_sultan",
+      "ad": {
+        "tr": "Muhammed Sultan Mirza",
+        "en": "Muhammad Sultan Mirza",
+        "pl": "Muhammad Sultan Mirza"
+      },
+      "grup": "dis_hukumdar",
+      "rol": "Timur'un torunu; Bursa'ya gönderilen kuvvetlerin başında.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-KESKIN-2014",
+          "yer": "Keskin, Belleten LXXVIII/283, s. 895, 900 (Gerardo Sagredo'ya dayanarak)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 571 → Mart 1403, savaştan sekiz ay sonra"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-BASTAV-1957",
+          "yer": "Baştav, Belleten XXI/81, s. 155 → \"1403 baharında Akşehir'de\""
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KOPRULU-1937",
+          "yer": "Köprülü, Belleten I/2, s. 593 → Akşehir"
+        },
+        {
+          "kaynak": "TTK-BELGELER-AKA",
+          "yer": "Aka, Belgeler XI/15, s. 2 → Muhammed Sultan 18 Şaban 805 (13 Mart 1403) Pazartesi, Bayezid'den 4 gün sonra Karahisar'da öldü"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.timurlu.2"
+    },
+    {
+      "id": "kisi.manuel2",
+      "ad": {
+        "tr": "II. Manuel Palaiologos",
+        "en": "Manuel II Palaiologos",
+        "pl": "Manuel II Paleolog"
+      },
+      "grup": "dis_hukumdar",
+      "rol": "Bizans imparatoru; 9 Haziran 1403'te Batı yolculuğundan döndü.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": "manuel2",
+      "portre": "kisi.manuel2",
+      "portreYedek": "tip.bizansli.1"
+    },
+    {
+      "id": "kisi.ioannes7",
+      "ad": {
+        "tr": "VII. İoannes Palaiologos",
+        "en": "John VII Palaiologos",
+        "pl": "Jan VII Paleolog"
+      },
+      "grup": "dis_hukumdar",
+      "rol": "Manuel yokken Bizans'ı yöneten naip-imparator; 1403 antlaşmasını Bizans adına o imzaladı.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-DELILBASI-1976",
+          "yer": "Delilbaşı, Belleten XL/160, s. 573, 576"
+        }
+      ],
+      "oyun": "ioannes7",
+      "portre": "kisi.ioannes7",
+      "portreYedek": "tip.bizansli.2"
+    },
+    {
+      "id": "kisi.theodoros",
+      "ad": {
+        "tr": "Theodoros Palaiologos",
+        "en": "Theodore Palaiologos",
+        "pl": "Teodor Paleolog"
+      },
+      "grup": "dis_hukumdar",
+      "rol": "Mora despotu; Süleyman'ın evliliğiyle ilişkilendirilir.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 573 (n. 24)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-BASTAV-1957",
+          "yer": "Baştav, Belleten XXI/81, s. 155"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.bizansli.3"
+    },
+    {
+      "id": "kisi.leontares",
+      "ad": {
+        "tr": "Demetrios Laskaris Leontares",
+        "en": "Demetrios Laskaris Leontares",
+        "pl": "Demetriusz Laskarys Leontares"
+      },
+      "grup": "elci",
+      "rol": "Bizanslı devlet adamı ve elçi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 366-368 (bölüm: Mustafa Çelebi vak'ası)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.bizansli.1"
+    },
+    {
+      "id": "kisi.stefan",
+      "ad": {
+        "tr": "Stefan Lazarević",
+        "en": "Stefan Lazarević",
+        "pl": "Stefan Lazarević"
+      },
+      "grup": "dis_hukumdar",
+      "rol": "Sırp despotu; 1410'da ve 1413'te belirleyici rol oynadı.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 573"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+          "yer": "Kayapınar, Belleten LXXIII/268, s. 798"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+          "yer": "Uzunçarşılı, Belleten XXI/81, s. 181, 183 (816 H./1413)"
+        }
+      ],
+      "oyun": "stefan",
+      "portre": "kisi.stefan",
+      "portreYedek": "tip.sirp.1"
+    },
+    {
+      "id": "kisi.vuk",
+      "ad": {
+        "tr": "Vuk Lazarević",
+        "en": "Vuk Lazarević",
+        "pl": "Vuk Lazarević"
+      },
+      "grup": "dis_hukumdar",
+      "rol": "Stefan'ın kardeşi ve rakibi.",
+      "dogum": null,
+      "olum": {
+        "tarih": "1410",
+        "tip": "idam",
+        "yer": "belirsiz"
+      },
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 573"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 339-345 (bölüm: Musa Çelebi'nin Rumeli'de Hükümdarlığı)"
+        }
+      ],
+      "oyun": "vuk",
+      "portre": "tip.sirp.3"
+    },
+    {
+      "id": "kisi.durad",
+      "ad": {
+        "tr": "Đurađ Branković",
+        "en": "Đurađ Branković",
+        "pl": "Jerzy Branković"
+      },
+      "grup": "dis_hukumdar",
+      "rol": "Sırp soylusu, sonradan despot.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "dogrulanamadi",
+      "atif": [],
+      "oyun": "durad",
+      "portre": "tip.sirp.1"
+    },
+    {
+      "id": "kisi.lazar_brankovic",
+      "ad": {
+        "tr": "Lazar Branković",
+        "en": "Lazar Branković",
+        "pl": "Łazarz Branković"
+      },
+      "grup": "dis_hukumdar",
+      "rol": "Sırp soylusu; Đurađ'ın kardeşi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "dogrulanamadi",
+      "atif": [],
+      "oyun": null,
+      "portre": "tip.sirp.3"
+    },
+    {
+      "id": "kisi.mircea",
+      "ad": {
+        "tr": "Mircea (Yaşlı Mircea)",
+        "en": "Mircea the Elder",
+        "pl": "Mircza Stary"
+      },
+      "grup": "dis_hukumdar",
+      "rol": "Eflak voyvodası; Musa'nın, sonra Mustafa'nın hâmisi.",
+      "dogum": null,
+      "olum": null,
+      "guven": "A",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten VII/27, s. 575–576"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-KAYAPINAR-2009",
+          "yer": "Kayapınar, Belleten LXXIII/268, s. 797–798 (\"1409?\""
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UYANIK-1991",
+          "yer": "Uyanık, Belleten LV/213, s. 346 (1416)"
+        },
+        {
+          "kaynak": "TTK-BELLETEN-UZUNCARSILI-1957A",
+          "yer": "Uzunçarşılı, Belleten XXI/81, s. 184 (idam 823)"
+        },
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 335-337 (bölüm: Musa Çelebi'nin Rumeli'ye Geçirilmesi)"
+        }
+      ],
+      "oyun": "mircea",
+      "portre": "kisi.mircea",
+      "portreYedek": "tip.eflakli.1"
+    },
+    {
+      "id": "kisi.sigismund",
+      "ad": {
+        "tr": "Sigismund",
+        "en": "Sigismund of Luxembourg",
+        "pl": "Zygmunt Luksemburski"
+      },
+      "grup": "dis_hukumdar",
+      "rol": "Macar kralı.",
+      "dogum": null,
+      "olum": null,
+      "guven": "C",
+      "ttk": "dogrulanamadi",
+      "atif": [],
+      "oyun": "sigismund",
+      "portre": "kisi.sigismund",
+      "portreYedek": "tip.latin_elci.1"
+    },
+    {
+      "id": "kisi.pietro_zeno",
+      "ad": {
+        "tr": "Pietro Zeno",
+        "en": "Pietro Zeno",
+        "pl": "Pietro Zeno"
+      },
+      "grup": "elci",
+      "rol": "Andros beyi; 1403 antlaşması görüşmelerinde Venedik elçisi ve görüşmelerin raportörü.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-UZUNCARSILI-OT1",
+          "yer": "Uzunçarşılı, OT I, s. 353-355 (bölüm: Venediklilerle İlk Deniz Muharebesi)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.latin_elci.2"
+    },
+    {
+      "id": "kisi.sagredo",
+      "ad": {
+        "tr": "Gerardo Sagredo",
+        "en": "Gerardo Sagredo",
+        "pl": "Gerardo Sagredo"
+      },
+      "grup": "elci",
+      "rol": "Bursa'nın yağmalanışının çağdaş tanığı; raporu yağmanın tarihini verir.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-KESKIN-2014",
+          "yer": "Keskin, Belleten LXXVIII/283, s. 895, 900 (Gerardo Sagredo'ya dayanarak)"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.latin_elci.3"
+    },
+    {
+      "id": "kisi.clavijo",
+      "ad": {
+        "tr": "Ruy González de Clavijo",
+        "en": "Ruy González de Clavijo",
+        "pl": "Ruy González de Clavijo"
+      },
+      "grup": "elci",
+      "rol": "Kastilya kralının Timur'a gönderdiği elçi; 1403 sonbaharında bölgeden geçti, İsa'nın akıbeti için çağdaş tanık.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "dogrulanamadi",
+      "atif": [],
+      "oyun": null,
+      "portre": "tip.latin_elci.1"
+    },
+    {
+      "id": "kisi.kostenecki",
+      "ad": {
+        "tr": "Konstantin Kostenečki",
+        "en": "Constantine of Kostenets",
+        "pl": "Konstantyn z Kostenca"
+      },
+      "grup": "ulema_edip",
+      "rol": "Stefan Lazarević'in biyografi yazarı; 1410-1411 olaylarının Sırp tanığı.",
+      "dogum": null,
+      "olum": null,
+      "guven": "B",
+      "ttk": "tam_metin",
+      "atif": [
+        {
+          "kaynak": "TTK-BELLETEN-WITTEK-1943",
+          "yer": "Wittek, Belleten 7/27, s. 576 (Konstantin Kostenečki'ye göre: halk ormanlardan çıkıp peşine düştü, yakalanıp boğazlandı) — köy adı ve Koyun Musası yok"
+        }
+      ],
+      "oyun": null,
+      "portre": "tip.sirp.1"
     }
   ]
 }

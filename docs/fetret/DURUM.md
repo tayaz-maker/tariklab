@@ -203,6 +203,13 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   "Mehmed'i durdur" hedefi tarihte olmadığı için alt tarih dalında.
   Ölçüm (300 oyun, `dogrulama`): Süleyman %25,7, Mehmed %26,7, Musa %9,3, İsa %5; Musa bandın 0,7 puan altında
   (örneklem oynaması ±3); ayar PR-1g'de.
+- **Kişiler ve portre eşlemesi (PR-1f-5):** araştırmadaki 74 kişi oyun verisine alındı (`tarih_verisi.json >
+  karakterler`; `scripts/fetret-sema-kronoloji.mjs` üretir, elle yazılmaz): ad (tr/en/pl), grup, rol, doğum, ölüm,
+  güven, TTK atıfları, oyundaki kimliği ve portre kimliği. `M.kisiNotu(veri, kimlik)` kişi ya da oyun kimliğinden
+  kaydı verir; aktör penceresindeki "Tarihte kimdi?" bölümü bunu gösterir (`arayuz/panel-kisi.js`). Portre eşlemesi
+  `docs/fetret/data/portre_esleme.json` dosyasındadır: 26 kişinin kendi portresi (`kisi.*`), 48 kişinin temsilî tip
+  portresi (`tip.<tip>.<1-3>`) var. Dosya adı `<kimlik>.webp`. Oyun henüz görsel yüklemez; panel yalnız kimliği taşır
+  (`data-portre`). Ham sette olup dönüştürülmüş sette olmayan 9 dosya tabloda `donusmeyen` listesindedir.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.

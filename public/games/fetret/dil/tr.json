@@ -203,5 +203,16 @@
   "olay.tarih.farkli": "Kaynaklar farklı anlatıyor",
   "olay.tarih.tamamlayici": "tamamlayıcı kaynak",
   "olay.tarih.tamamlayiciAciklama": "Bu kart Türk Tarih Kurumu kaynaklı bir kronoloji kaydına bağlı değil; aşağıdaki tamamlayıcı kaynaklara dayanır.",
-  "olay.tarih.ttkYok": "Türk Tarih Kurumu kaynağı doğrulanamadı."
+  "olay.tarih.ttkYok": "Türk Tarih Kurumu kaynağı doğrulanamadı.",
+  "motor.kisi.dogum": "Doğum: {tarih}",
+  "motor.kisi.olum": "Ölüm: {tarih}, {yer} ({tip})",
+  "motor.kisi.olumBelirsiz": "Ölüm tarihi belirsiz",
+  "motor.kisi.belirsiz": "yeri belirsiz",
+  "motor.kisi.olumTipi.dogal": "eceliyle",
+  "motor.kisi.olumTipi.bogdurma": "boğduruldu",
+  "motor.kisi.olumTipi.esaret": "esarette",
+  "motor.kisi.olumTipi.idam": "idam",
+  "motor.kisi.olumTipi.savas": "savaşta",
+  "motor.kisi.olumTipi.belirsiz": "sebebi belirsiz",
+  "motor.kisi.temsili": "Bu kişinin kendi portresi yok; temsilî bir tip portresi kullanılır."
 }

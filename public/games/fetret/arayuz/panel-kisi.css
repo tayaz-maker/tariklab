@@ -1,0 +1,17 @@
+/* Kişi notu: düz, işlevsel düzen. Görsel cila tasarım jetonlarıyla sonra gelir. */
+.kisi-notu {
+  margin: 8px 0;
+}
+
+.kisi-notu h4 {
+  margin: 0 0 4px;
+}
+
+.kisi-notu p {
+  margin: 2px 0;
+}
+
+.kisi-notu ul {
+  margin: 2px 0 0;
+  padding-left: 18px;
+}

@@ -109,3 +109,14 @@ export function tarihNotu(veri, kartId) {
     kayitlar: kayitlar.map((k) => ({ id: k.id, baslik: k.baslik, tarih: k.tarih, kesinlik: k.kesinlik, ozet: k.ozet, guven: k.guven, ttk: k.ttk, farkliAnlatim: k.farkliAnlatim, atif: k.atif })),
   };
 }
+
+/**
+ * Bir kişinin "tarihte kimdi" notu. `kimlik` kişi kimliği (kisi.*) ya da oyundaki kimliktir (şehzade, aktör,
+ * hane üyesi). Dönen kayıt: ad, rol, doğum, ölüm, güven, TTK atıfları ve portre kimliği. `rivayet`: güven C ya da
+ * TTK kaynağı doğrulanamadı. Dizinde olmayan kimlik için null (örneğin dış güçler ve tüccarlar kişi değildir).
+ */
+export function kisiNotu(veri, kimlik) {
+  const k = veri.karakter[kimlik] ?? veri.karakter[veri.karakterOyun[kimlik]] ?? veri.karakter[`kisi.${kimlik}`];
+  if (!k) return null;
+  return { ...k, rivayet: k.guven === "C" || k.ttk === "dogrulanamadi", temsili: k.portre.startsWith("tip.") };
+}

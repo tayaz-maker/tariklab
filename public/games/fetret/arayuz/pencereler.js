@@ -1,5 +1,6 @@
 // FETRET arayüzü: pencereler (olay kartı, esir kararı, ahit teklifi, sefer tahmini, haberler, sonuç, yardım, kaynaklar).
 import { tarihNotuPaneli } from "./panel-tarih-notu.js";
+import { kisiPaneli } from "./panel-kisi.js";
 import { donemSonuPaneli } from "./panel-donem-sonu.js";
 import { tarihYaz } from "./zaman-carki.js";
 import { h, bosalt, sayi, isaretli, yuzde, simge, etkiRozetleri, dokumTablosu, tarihRozeti, bezemeSeridi } from "./parcalar.js";
@@ -386,7 +387,7 @@ export function aktorPenceresi(P, U, id, eylemler, { sesKodu = "durum", sozNotu 
       dokumTablosu("Sana bağlılığı neden böyle?", dokum),
       k.hayatta && !d.sonuc ? sozBolumu(P, U, id, { not: sozNotu, taslak: sozTaslagi }) : null,
       h("p", { class: "dipnot" }, `Bağlılık her mevsim hedefe doğru en çok ${M.ESIK.adim} puan kayar. ${M.ESIK.katil} ve üstündeyse saf tutar; başka bir kardeşe bağlıyken sana geçmesi için en az ${M.ESIK.gecis} ve belirgin bir fark gerekir; ${M.ESIK.birak} altına düşerse efendisini bırakır.`),
-      tarih ? h("details", { class: "kaynak-notu" }, h("summary", {}, "Tarihte kimdi?"), h("p", {}, [tarih.rol, tarih.merkez ? `Merkez: ${tarih.merkez}` : null, tarih.not].filter(Boolean).join(" ")), tarih.celiski ? h("p", {}, tarihRozeti(null, true), " ", tarih.celiski.konu) : null, kaynakListesi(veri, tarih.kaynak ?? [])) : null,
+      tarih ? h("details", { class: "kaynak-notu" }, h("summary", {}, "Tarihte kimdi?"), kisiPaneli({ veri, not: M.kisiNotu(veri, id) }), h("p", {}, [tarih.rol, tarih.merkez ? `Merkez: ${tarih.merkez}` : null, tarih.not].filter(Boolean).join(" ")), tarih.celiski ? h("p", {}, tarihRozeti(null, true), " ", tarih.celiski.konu) : null, kaynakListesi(veri, tarih.kaynak ?? [])) : null,
     ],
     dugmeler: [...eylemler, h("button", { class: "dugme dugme-ikincil", type: "button", onclick: () => P.kapat() }, "Kapat")],
   });
