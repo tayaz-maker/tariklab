@@ -10,7 +10,7 @@ import { nedenleDurdur, saatKaydet, saatYukle } from "../motor/cekirdek/saat.js"
 import { gunNedenleri, mevsimIzi, turBasiGunu } from "../motor/cekirdek/mevsim-koprusu.js";
 import { gunRitmi } from "../motor/cekirdek/gun.js";
 import { tarihYaz, zamanCarkiKur } from "./zaman-carki.js";
-import { dilYukle } from "./dil.js";
+import { dilYukle, t } from "./dil.js";
 
 const kok = document.getElementById("uygulama");
 const OTOMATIK_YUVA = 1;
@@ -200,7 +200,7 @@ function yuvaGecerli(bilgi) {
 function yuvaOzeti(bilgi) {
   if (!bilgi) return "boş";
   if (!yuvaGecerli(bilgi)) return "okunamayan kayıt";
-  return `${veri.sehzade[bilgi.oyuncu].ad} · ${M.turAdi(Math.min(veri.sabit.turSayisi - 1, bilgi.tur))} · ${bilgi.mod === "tarihi" ? "tarihî" : "alternatif"}${bilgi.bitti ? " · bitti" : ""}`;
+  return `${veri.sehzade[bilgi.oyuncu].ad} · ${M.turAdi(Math.min(veri.sabit.turSayisi - 1, bilgi.tur))} · ${M.AKIS[bilgi.mod].kisa}${bilgi.bitti ? " · bitti" : ""}`;
 }
 function disaAktar() {
   const metin = M.kayitMetni(durum);
@@ -369,7 +369,7 @@ function rastgeleTohum() {
 
 function yeniOyunEkrani() {
   document.body.dataset.ekran = "yeni";
-  const secili = { sehzade: "mehmed", mod: "tarihi", zorluk: "sehzade", tohum: rastgeleTohum() };
+  const secili = { sehzade: "mehmed", mod: "esnek", zorluk: "sehzade", tohum: rastgeleTohum() };
   const ciz2 = () => {
     const sehzadeKarti = (p) => {
       const t = veri.sehzade[p];
@@ -400,8 +400,8 @@ function yeniOyunEkrani() {
         { class: "yeni" },
         h("header", { class: "yeni-ust" }, h("button", { class: "dugme dugme-ikincil", type: "button", onclick: girisEkrani }, "Geri"), h("h1", {}, "Şehzadeni seç")),
         h("div", { class: "sehzade-kartlari", role: "radiogroup", "aria-label": "Şehzade" }, veri.sehzadeSirasi.map(sehzadeKarti)),
-        h("h2", {}, "Kip"),
-        h("div", { class: "secim-kartlari", role: "radiogroup", "aria-label": "Kip" }, secenek("mod", "tarihi", "Tarihî", "Dünya olayları tarihteki mevsiminde yaşanır; rakipler tarihteki ana hattı izler. Tarihten ayrılan her şey senin kararındır ve “alternatif” diye etiketlenir."), secenek("mod", "alternatif", "Alternatif", "Dünya olayları kayabilir ya da hiç olmayabilir, Düzmece Mustafa erken çıkabilir, rakipler serbesttir. Her sapma etiketlenir ve oyun sonunda dökülür.")),
+        h("h2", {}, "Tarihi Akış"),
+        h("div", { class: "secim-kartlari", role: "radiogroup", "aria-label": "Tarihi Akış" }, M.MODLAR.map((m) => secenek("mod", m, M.AKIS[m].ad, t(`motor.akis.${m}`)))),
         h("h2", {}, "Zorluk"),
         h("div", { class: "secim-kartlari", role: "radiogroup", "aria-label": "Zorluk" }, Object.entries(veri.zorluk).map(([id, z]) => secenek("zorluk", id, z.ad, `Senin gelirin ×${sayi(z.oyuncuGelir)}, rakiplerin geliri ×${sayi(z.rakipGelir)}${z.rakipEsik ? `, rakipler ${z.rakipEsik < 0 ? "daha atak" : "daha çekingen"}` : ""}.`))),
         h("h2", {}, "Tohum"),
@@ -512,7 +512,7 @@ function ustCubuguCiz() {
     h("button", { class: "dugme-simge", type: "button", "aria-label": "Menü", "data-is": "menu", onclick: menuPenceresi }, simge("menu")),
     h(
       "div",
-      { class: "ust-zaman", ipucu: () => h("div", {}, `Mevsim ${o.turNo} / ${o.turSayisi}. Oyun 1413 yazı bitince sona erer.`, h("br"), `Kip: ${o.mod === "tarihi" ? "tarihî" : "alternatif"} · ${veri.zorluk[o.zorluk].ad}`) },
+      { class: "ust-zaman", ipucu: () => h("div", {}, `Mevsim ${o.turNo} / ${o.turSayisi}. Oyun 1413 yazı bitince sona erer.`, h("br"), `Tarihi Akış: ${M.AKIS[o.mod].ad} · ${veri.zorluk[o.zorluk].ad}`) },
       h("b", {}, o.zaman),
       h("span", { class: "tur-cubugu", "aria-hidden": "true" }, h("span", { style: { width: `${(o.turNo / o.turSayisi) * 100}%` } })),
       h("small", {}, `Mevsim ${o.turNo}/${o.turSayisi}`),

@@ -153,5 +153,8 @@
     "other": "{n} days"
   },
   "motor.entrika.bedel": "{kayip}; brother's grudge +{kin}",
-  "motor.entrika.not": "Base numbers come from data; skills, accomplices, the target's precautions and legitimacy change them. Cooldown is the time before the same type can be set against the same brother again. Spying and faction support resolve on their own when ready; the others wait for your order."
+  "motor.entrika.not": "Base numbers come from data; skills, accomplices, the target's precautions and legitimacy change them. Cooldown is the time before the same type can be set against the same brother again. Spying and faction support resolve on their own when ready; the others wait for your order.",
+  "motor.akis.tarihi": "World events happen in their historical season; rivals follow the historical main line and make the historical choice in events. Every departure from history is your own decision.",
+  "motor.akis.esnek": "Recommended. World events shift by at most one season and none is cancelled. Rivals lean towards history but decide for themselves.",
+  "motor.akis.alternatif": "Historical bias is off. World events shift, some never happen; events that did not happen in history (e.g. Mustafa's return) are unlocked. Rivals follow only their own interest."
 }

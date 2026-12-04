@@ -6,7 +6,26 @@ import { turBasiGunu } from "./cekirdek/mevsim-koprusu.js";
 
 export const OYUN_KIMLIGI = "fetret";
 export const DURUM_SURUMU = 2;
-export const MODLAR = ["tarihi", "alternatif"];
+export const MODLAR = ["tarihi", "esnek", "alternatif"];
+
+/**
+ * TARİHİ AKIŞ: oyun başında seçilen kip. Kimlikler eski kayıtlarla uyum için korunur:
+ * "tarihi" = Sıkı, "esnek" = Esnek, "alternatif" = Serbest. `agirlik` tarihî önyargının gücüdür (1, 0.5, 0):
+ * rakiplerin tarihteki yönelimini, tarihte yaşanmış kartların çekiliş ağırlığını ve rakibin kart seçimini eğer.
+ * `kayma`: dünya olaylarının tarihteki mevsiminden en çok kaç mevsim erken/geç gelebileceği.
+ * `iptal`: bazı dünya olayları hiç yaşanmayabilir mi. `senaryo`: rakip Musa tarihteki yolu (Kırşehir, Candar,
+ * Eflak) adım adım izler mi. `kurguOlay`: yalnız Serbest kipe özgü, tarihte olmamış dünya olayları açık mı.
+ */
+export const AKIS = {
+  tarihi: { ad: "Sıkı", kisa: "sıkı", agirlik: 1, kayma: [0, 0], iptal: false, senaryo: true, kurguOlay: false },
+  esnek: { ad: "Esnek", kisa: "esnek", agirlik: 0.5, kayma: [-1, 1], iptal: false, senaryo: false, kurguOlay: false },
+  alternatif: { ad: "Serbest", kisa: "serbest", agirlik: 0, kayma: [-2, 3], iptal: true, senaryo: false, kurguOlay: true },
+};
+
+/** Oyunun Tarihi Akış ayarı. */
+export function akis(durum) {
+  return AKIS[durum.mod];
+}
 
 /** Yeni oyunun entrika kaydı (tertip.js okur): bekleme günleri ve casuslar, şehzade başına. */
 export function entrikaBaslat(sehzadeler) {
@@ -346,7 +365,7 @@ export function kinTabanli(durum, kimde, kime, n) {
 export function musaYolda(durum) {
   const m = durum.sehzadeler.musa;
   return (
-    durum.mod === "tarihi" && durum.oyuncu !== "musa" && Boolean(durum.bayraklar.kirsehir) && !durum.bayraklar.musaGecti &&
+    akis(durum).senaryo && durum.oyuncu !== "musa" && Boolean(durum.bayraklar.kirsehir) && !durum.bayraklar.musaGecti &&
     !durum.olaySonucu.musa_rumeliye_gecer && Number.isInteger(durum.dunya.musa_rumeliye_gecer) && m.hayatta && m.durum === "surgun"
   );
 }

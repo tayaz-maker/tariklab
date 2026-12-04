@@ -2,8 +2,7 @@ import { sans, sinirla, tohumdan, zarTam } from "./rng.js";
 import { MESRUIYET } from "./veri.js";
 import { turAdi, turBilgisi } from "./takvim.js";
 import {
-  ahitBul, bolgeleri, gunlugeYaz, ittifakli, kinEkle, kusatmasi, makamBecerisi, mesruiyetEkle, ozellikVar, sarayaYerles, serbestler, yasayanlar,
-} from "./durum.js";
+  ahitBul, bolgeleri, gunlugeYaz, ittifakli, kinEkle, kusatmasi, makamBecerisi, mesruiyetEkle, ozellikVar, sarayaYerles, serbestler, yasayanlar, akis } from "./durum.js";
 import { erisir, hafizaEkle, lutufEkle, makamdanDusur, sadakatGuncelle } from "./sadakat.js";
 import { esirDus, esirKarariUygula, sonucKontrol, surguneGit, tutsaklariSal } from "./kardes.js";
 import { konumlariDuzelt, kusatmalariGunluk, kusatmalariIsle, yuruyusleriIsle } from "./savas.js";
@@ -46,8 +45,15 @@ const ERTELEME_SINIRI = 1;
 export function dunyaTakvimi(durum, veri) {
   const t = {};
   for (const id of DUNYA_OLAYLARI) t[id] = veri.olay[id].tur;
-  if (durum.mod === "alternatif") {
-    for (const id of DUNYA_OLAYLARI) t[id] = sinirla(t[id] + zarTam(durum, -2, 3), 1, 42);
+  const a = akis(durum);
+  // Esnek: olaylar tarihteki mevsiminden en çok bir mevsim kayar, hiçbiri iptal olmaz. Serbest: geniş kayma ve iptal.
+  if (!a.iptal && a.kayma[1] > 0) {
+    for (const id of DUNYA_OLAYLARI) t[id] = sinirla(t[id] + zarTam(durum, a.kayma[0], a.kayma[1]), 1, 42);
+    t.timur_olumu = Math.max(t.timur_olumu, t.timur_ayrilir + 2);
+    t.musa_rumeliye_gecer = Math.max(t.musa_rumeliye_gecer, t.kirsehir_ittifaki + 1);
+  }
+  if (a.iptal) {
+    for (const id of DUNYA_OLAYLARI) t[id] = sinirla(t[id] + zarTam(durum, a.kayma[0], a.kayma[1]), 1, 42);
     t.gelibolu_antlasmasi = sinirla(t.gelibolu_antlasmasi, 1, 5);
     t.timur_ayrilir = sinirla(t.timur_ayrilir, 1, 6);
     t.timur_olumu = Math.max(t.timur_olumu, t.timur_ayrilir + 2);
@@ -82,7 +88,7 @@ export function kirsehirKur(durum, veri, etiket) {
   dunyaKaydi(durum, veri, "kirsehir_ittifaki", "Mehmed ile Musa, Süleyman'a karşı anlaştı: Musa Rumeli'ye gönderilecek, ağabeyine ikinci bir cephe açacak.", { etiket, kim: "mehmed", hedef: "musa" });
   // Tarihî modda rakip Musa tarihteki yolu izler: Anadolu'da tuttuğu ne varsa Mehmed'e bırakır,
   // önce İsfendiyar Bey'in yanına (Candar) gider; Karadeniz'i ayrı bir olayda (musa_rumeliye_gecer) aşar.
-  if (durum.mod === "tarihi" && durum.oyuncu !== "musa") {
+  if (akis(durum).senaryo && durum.oyuncu !== "musa") {
     const rumelide = bolgeleri(durum, "musa").some((b) => veri.bolge[b].yaka === "rumeli");
     const durak = durum.aktorler.candar.hayatta ? "candar" : durum.aktorler.eflak.hayatta ? "eflak" : null;
     if (!rumelide && durak && m.saray !== "eflak" && m.saray !== durak) {
@@ -241,7 +247,7 @@ const OLAY_ISLEYICI = {
     // Oyuncu Musa yolunu kendi çizer (kart ve sığınma kararı); alternatif modda rakip Musa da kararını kendi verir.
     // İki hâlde de sonuç oyundan okunur: Musa Eflak'a çıktığı an sarayaYerles bunu olay kaydına işler.
     const m = durum.sehzadeler.musa;
-    if (durum.oyuncu === "musa" || durum.mod !== "tarihi") return null;
+    if (durum.oyuncu === "musa" || !akis(durum).senaryo) return null;
     // Tarihî modda rakip Musa: Kırşehir'den sonra İsfendiyar'ın yanından Karadeniz'i aşıp Eflak'a çıkar.
     if (!durum.bayraklar.kirsehir || !m.hayatta || m.durum !== "surgun" || !durum.aktorler.eflak.hayatta) return false;
     // Oyuncunun önünde Musa'nın Anadolu'daki konukluğuna bağlı bir kart sıradaysa geçiş o kartı bekler.
@@ -381,7 +387,7 @@ function illeriIsle(durum, veri) {
  */
 function iddiacilar(durum, veri) {
   orhanDene(durum, veri);
-  if (durum.mod === "alternatif") mustafaDene(durum, veri);
+  if (akis(durum).kurguOlay) mustafaDene(durum, veri);
   // İddiacının gücü, bastırılmadıkça her mevsim biraz artar.
   for (const b of Object.values(durum.bolgeler)) if (b.asi?.iddiaci) b.asi.guc = Math.min(30, b.asi.guc + 1);
 }
@@ -393,7 +399,8 @@ function orhanDene(durum, veri) {
   if (!biz.hayatta || !hedef || !durum.sehzadeler[hedef]) return;
   if (ittifakli(durum, hedef, "bizans") || biz.sadakat[hedef] >= 40) return;
   const olay = veri.olay.orhan_isyani;
-  const olasilik = durum.mod === "tarihi" ? (durum.tur >= olay.tur - 1 ? 0.5 : 0) : 0.12;
+  // Sıkı ve Esnek: Orhan tarihteki mevsiminden önce çıkmaz (Esnek'te daha düşük olasılıkla). Serbest: her an.
+  const olasilik = akis(durum).kurguOlay ? 0.12 : durum.tur >= olay.tur - 1 ? 0.2 + 0.3 * akis(durum).agirlik : 0;
   if (!sans(durum, olasilik)) return;
   const il = ["selanik", "tirhala", "serez", "gelibolu"].find((b) => durum.bolgeler[b].sahip === hedef && durum.sehzadeler[hedef].konum !== b && !durum.kusatmalar[b]);
   if (!il) return;

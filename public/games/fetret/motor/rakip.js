@@ -1,7 +1,6 @@
 import { zarAralik } from "./rng.js";
 import {
-  ahitBul, bolgeleri, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda,
-} from "./durum.js";
+  ahitBul, bolgeleri, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis } from "./durum.js";
 import { askerKotasi, bedel, gecerliEylemler, orduTavani } from "./eylemler.js";
 import { bogazAcik } from "./sadakat.js";
 import { garnizonGucu, intikalHedefleri, muharebeGucu, seferHedefleri, seferTahmini, tahtSehri } from "./savas.js";
@@ -18,8 +17,7 @@ import { UCRETLI, gelirDokumu, giderDokumu, ucretliBedeli, ucretliSayisi } from 
  */
 
 /** Tarihî modda rakiplerin tarihteki yönelimleri: zorlamaz, yalnız hedef değerini eğer. */
-function tarihiEgilim(durum, veri, p, bolgeId) {
-  if (durum.mod !== "tarihi") return 0;
+function tamEgilim(durum, veri, p, bolgeId) {
   const t = durum.tur;
   const yaka = veri.bolge[bolgeId].yaka;
   if (p === "suleyman") {
@@ -32,6 +30,12 @@ function tarihiEgilim(durum, veri, p, bolgeId) {
     if (yaka === "rumeli" && t >= 24) return 18;
   }
   return 0;
+}
+
+/** Tarihî önyargı, Tarihi Akış ayarının ağırlığıyla çarpılır: Sıkı tam, Esnek yarım, Serbest sıfır. */
+function tarihiEgilim(durum, veri, p, bolgeId) {
+  const a = akis(durum).agirlik;
+  return a ? tamEgilim(durum, veri, p, bolgeId) * a : 0;
 }
 
 /** Bu kadar kin biriktiren kardeş karşısındakini öncelikli hedef sayar (ahit de kabul etmez). */
@@ -166,7 +170,7 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   const eylemler = gecerliEylemler(durum, veri, p).filter((e) => veri.karar[e.tip].sinif === "ordu");
   if (!eylemler.length) return null;
   // Tarihî modda rakip Musa tarihteki ana hattı izler: Eflak'a çıkana dek (ya da 1410'a dek) sürgünde bekler.
-  if (p === "musa" && p !== durum.oyuncu && durum.mod === "tarihi" && s.durum === "surgun" && !durum.bayraklar.musaGecti && durum.tur < 30) return null;
+  if (p === "musa" && p !== durum.oyuncu && akis(durum).senaryo && s.durum === "surgun" && !durum.bayraklar.musaGecti && durum.tur < 30) return null;
   const seferler = seferHedefleri(durum, veri, p);
 
   const ice = icerde(durum, p);
@@ -479,7 +483,7 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
       // Kin yolu gösterir: kin bağladığı kardeşin sınırındaki saraya geçer ki dönüşü onun toprağından olsun.
       const hasimSiniri = (saray) => veri.saray[saray].komsu.some((b) => (s.kin[durum.bolgeler[b].sahip] ?? 0) >= KIN_ESIGI);
       if (c.kinli && !hasimSiniri(s.saray) && hasimSiniri(e.saray) && yeni >= 30) puan = Math.max(puan, 22);
-      if (durum.mod === "tarihi" && p === "musa" && p !== durum.oyuncu) {
+      if (akis(durum).senaryo && p === "musa" && p !== durum.oyuncu) {
         // Tarihte Musa Kırşehir anlaşmasına dek Anadolu'da kaldı; anlaşma hiç kurulmazsa 1410'dan sonra kendi yolunu arar.
         // Anlaşmadan sonra Karadeniz'i dünya olayı aştırır: o güne dek konuk olduğu saraydan ayrılmaz.
         if (musaYolda(durum)) return -200;
@@ -641,7 +645,7 @@ export function botKarar(durum, veri) {
       const t = veri.etken[id].etki;
       puan += ((t.gelir ?? 0) - (t.bakim ?? 0) + (t.muharebe ?? 0)) * 40 + (t.divan ?? 0) * 8;
     }
-    if (sec.etiket === "tarihte_olan" && durum.mod === "tarihi") puan += 1;
+    if (sec.etiket === "tarihte_olan") puan += akis(durum).agirlik;
     if (puan > enPuan) {
       enPuan = puan;
       en = id;
