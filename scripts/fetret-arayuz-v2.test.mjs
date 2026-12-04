@@ -28,9 +28,16 @@ const bellekDepo = (ilk = {}) => {
 const jsDosyalari = readdirSync(V2).filter((d) => d.endsWith(".js"));
 const kaynak = Object.fromEntries(jsDosyalari.map((d) => [d, readFileSync(join(V2, d), "utf8")]));
 
+/** Blok yorumları ve satır yorumlarını atar ("https://" gibi : ve tırnak ardındaki // korunur). */
+const yorumsuz = (metin) => metin.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
 /** Statik, yan etkili ve dinamik içe alma yolları (çift, tek ya da ters tırnak). */
 function iceAlmalar(metin) {
-  return [...metin.matchAll(/\b(?:from|import)\s*\(?\s*(["'`])([^"'`$]+)\1/g)].map((m) => m[2]);
+  return [...yorumsuz(metin).matchAll(/\b(?:from|import)\s*\(?\s*(["'`])([^"'`$]+)\1/g)].map((m) => m[2]);
+}
+/** Yolu düz dizgi olmayan dinamik içe almalar (değişken, new URL(...), ${...}): denetlenemez, sayıları 0 olmalı. */
+function okunamayanDinamikler(metin) {
+  const kod = yorumsuz(metin);
+  return [...kod.matchAll(/\bimport\s*\(/g)].length - [...kod.matchAll(/\bimport\s*\(\s*(["'`])[^"'`$]+\1\s*\)/g)].length;
 }
 /** Yolu arayuz/v2'ye göre çözer: "./../../motor/x.js" gibi dolambaçlı yollar da gerçek yerine iner. */
 const coz = (yol) => new URL(yol, "file:///k/arayuz/v2/").pathname;
@@ -49,9 +56,12 @@ test("yalnız bağdaştırıcı motoru ve eski arayüz modüllerini içe alır",
     }
   }
   assert.ok(sayi >= 20, `içe almalar okunamadı (${sayi})`);
-  // Denetçinin kendisi: tek tırnak, yan etkili ve dolambaçlı içe almalar da yakalanır.
-  assert.deepEqual(iceAlmalar(`import './a.js';\nimport { b } from '../../motor/b.js';\nconst c = await import(\`./../../motor/c.js\`);`), ["./a.js", "../../motor/b.js", "./../../motor/c.js"]);
+  for (const [ad, metin] of Object.entries(kaynak)) assert.equal(okunamayanDinamikler(metin), 0, `${ad}: yolu düz dizgi olmayan dinamik içe alma (denetlenemez)`);
+  // Denetçinin kendisi: tek tırnak, yan etkili, yorumlu ve dolambaçlı içe almalar okunur; okunamayanlar sayılır.
+  assert.deepEqual(iceAlmalar(`import './a.js';\nimport { b } from '../../motor/b.js';\nconst c = await import(\`./../../motor/c.js\`);\nimport(/* y */ "../../motor/d.js");`), ["./a.js", "../../motor/b.js", "./../../motor/c.js", "../../motor/d.js"]);
   assert.equal(coz("./../../motor/c.js"), "/k/motor/c.js");
+  for (const x of ['import(new URL("../../motor/index.js", import.meta.url).href)', "import(yol)", "import(`../../motor/${ad}.js`)"]) assert.equal(okunamayanDinamikler(x), 1, x);
+  assert.equal(okunamayanDinamikler('const k = new URL("https://ornek/", import.meta.url); // import(x)\nimport("./a.js");'), 0);
   // Eski arayüzün uygulama, sekme, panel ve pencere dosyaları hiç içe alınmaz.
   for (const [ad, metin] of Object.entries(kaynak)) {
     for (const yol of iceAlmalar(metin)) assert.doesNotMatch(yol, /uygulama\.js|sekmeler\.js|panel-|pencereler\.js|harita\.js|anlati\.js|zaman-carki/, `${ad}: ${yol}`);
@@ -86,20 +96,35 @@ test("arayüz metinleri metin.js sözlüğünde; kullanılmayan anahtar yok", as
     for (const m of metin.matchAll(/\bm\(\s*`([^`$]*)\$\{/g)) onekler.add(m[1]);
   }
   for (const a of duz) assert.ok(anahtarlar.has(a), `metin.js'de yok: ${a}`);
-  for (const o of onekler) assert.ok([...anahtarlar].some((a) => a.startsWith(o)), `metin.js'de "${o}" ile başlayan anahtar yok`);
-  // Koşullu seçilen anahtarlar (m(kosul ? "a" : "b")) dizgi olarak geçer.
-  const tumKod = Object.entries(kaynak)
-    .filter(([ad]) => ad !== "metin.js")
-    .map(([, metin]) => metin)
-    .join("\n");
-  // Önekle (m(`sekme.${id}`)) kurulan anahtar ancak soneki kodda bir değer ya da alan adı olarak geçiyorsa kullanılmış
-  // sayılır ("sekme.sayac" gibi artıklar yakalanır). Soneki motor verisinden gelen öneklerde (karar seçenekleri, oyun
-  // sonu durumu) bu aranamaz.
+  // Koşullu seçilen anahtarlar (m(kosul ? "a" : "b")): ilk bağımsız değişkendeki anahtar biçimli bütün dizgiler var olmalı.
+  const kosullu = new Set();
+  for (const [ad, metin] of Object.entries(kaynak)) {
+    if (ad === "metin.js") continue;
+    for (const x of metin.matchAll(/\bm\(([^,()]*(?:\([^()]*\)[^,()]*)*)/g)) for (const d of x[1].matchAll(/["']([a-z]\w*(?:\.\w+)+)["']/g)) kosullu.add(d[1]);
+  }
+  assert.ok(kosullu.has("olay.ahitSure.saldirmazlik") && kosullu.has("secim.rakipCekingen"), "koşullu anahtarlar okunamadı");
+  for (const a of kosullu) assert.ok(anahtarlar.has(a), `metin.js'de yok: ${a}`);
+  // Önekle kurulan anahtarlar (m(`sekme.${id}`)): değerler bildirilmiş bir kaynaktan gelir ve önekin anahtarları o
+  // kaynağın değerleriyle birebir aynıdır (fazlası artık, eksiği ekranda ham anahtar). Soneki motor verisinden gelen
+  // öneklerde (karar seçeneği kimlikleri, oyun sonu durumu) yalnız en az bir anahtarın varlığı denetlenir.
+  const { SEKMELER, DAHA, PANEL_SINIFLARI, HEDEF_DURUMLARI } = await import(pathToFileURL(join(V2, "sekme.js")).href);
+  const ONEK_KAYNAKLARI = {
+    "sekme.": [...SEKMELER.map((x) => x.id), DAHA],
+    "panel.sinif.": [...PANEL_SINIFLARI],
+    "panel.hedef.": [...HEDEF_DURUMLARI],
+  };
   const MOTOR_ONEKLERI = new Set(["secenek.", "son."]);
-  const kac = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const sonekGecer = (sonek) => new RegExp(`["'\`]${kac(sonek)}["'\`]|(?:^|[\\s{,])${kac(sonek)}\\s*:`, "m").test(tumKod);
-  const onekleKullanilir = (a) => [...onekler].some((o) => a.startsWith(o) && (MOTOR_ONEKLERI.has(o) || sonekGecer(a.slice(o.length))));
-  const kullanilmayan = [...anahtarlar].filter((a) => !duz.has(a) && !onekleKullanilir(a) && !tumKod.includes(`"${a}"`));
+  for (const o of onekler) assert.ok(o in ONEK_KAYNAKLARI || MOTOR_ONEKLERI.has(o), `"${o}" öneki için değer kaynağı bildirilmeli`);
+  for (const o of MOTOR_ONEKLERI) assert.ok([...anahtarlar].some((a) => a.startsWith(o)), `metin.js'de "${o}" ile başlayan anahtar yok`);
+  for (const [o, degerler] of Object.entries(ONEK_KAYNAKLARI)) {
+    assert.ok(onekler.has(o), `"${o}" öneki kodda kullanılmıyor`);
+    const beklenen = degerler.map((d) => o + d);
+    for (const a of beklenen) assert.ok(anahtarlar.has(a), `metin.js'de yok: ${a}`);
+    const fazla = [...anahtarlar].filter((a) => a.startsWith(o) && !duz.has(a) && !kosullu.has(a) && !beklenen.includes(a));
+    assert.deepEqual(fazla, [], `"${o}" önekinde kaynağı olmayan anahtar`);
+  }
+  const onekli = (a) => Object.keys(ONEK_KAYNAKLARI).some((o) => a.startsWith(o)) || [...MOTOR_ONEKLERI].some((o) => a.startsWith(o));
+  const kullanilmayan = [...anahtarlar].filter((a) => !duz.has(a) && !kosullu.has(a) && !onekli(a));
   assert.deepEqual(kullanilmayan, [], "kullanılmayan anahtarlar");
 });
 

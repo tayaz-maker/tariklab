@@ -77,6 +77,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     kare = 0;
     oyun?.abonelik?.();
     oyun?.boyGozlem?.disconnect();
+    oyun?.olay?.birak();
     oyun = null;
     ipucuKapat();
   }

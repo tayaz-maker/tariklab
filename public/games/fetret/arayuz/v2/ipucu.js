@@ -41,13 +41,29 @@ function icerikUret(k) {
   return Array.isArray(c) ? c : [c];
 }
 
+/**
+ * Yüzen kutuyu çapanın altına, sığmazsa üstüne koyar. İkisine de sığmazsa (kısa yatay ekran) daha geniş tarafa konur ve
+ * boyu o tarafa sınırlanır (içi kaydırılır). Eskiden ekranın tepesine iliştirilip çapayı ve portreyi örtüyordu.
+ */
 function konumla(kutu, capa) {
   if (kutu.classList.contains("v2-ipucu-sayfa")) return;
+  kutu.style.maxHeight = "";
   const r = capa.getBoundingClientRect();
   const g = kutu.offsetWidth;
   const y = kutu.offsetHeight;
-  let ust = r.bottom + KENAR;
-  if (ust + y > window.innerHeight - KENAR) ust = Math.max(KENAR, r.top - KENAR - y);
+  const altYer = window.innerHeight - KENAR - (r.bottom + KENAR);
+  const ustYer = r.top - KENAR - KENAR;
+  let ust;
+  if (y <= altYer) ust = r.bottom + KENAR;
+  else if (y <= ustYer) ust = r.top - KENAR - y;
+  else if (altYer >= ustYer) {
+    kutu.style.maxHeight = `${Math.max(0, Math.floor(altYer))}px`;
+    ust = r.bottom + KENAR;
+  } else {
+    const boy = Math.max(0, Math.floor(ustYer));
+    kutu.style.maxHeight = `${boy}px`;
+    ust = r.top - KENAR - boy;
+  }
   const sol = Math.min(Math.max(KENAR, r.left + r.width / 2 - g / 2), Math.max(KENAR, window.innerWidth - g - KENAR));
   kutu.style.top = `${Math.round(ust)}px`;
   kutu.style.left = `${Math.round(sol)}px`;

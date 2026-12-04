@@ -217,6 +217,27 @@ export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () 
     secildi(r);
   }
 
+  // Odak tuzağı, pencere açıkken belge düzeyinde: Tab pencerenin içinde döner; başlıktan (tabindex -1) Shift+Tab sona
+  // gider. Odak pencerenin dışındaysa (üst çubuk inert değildir; portre ve ipuçları fareyle açılabilir) Tab pencerenin
+  // başına, Shift+Tab sonuna döner. Telefondaki ipucu sayfası (kendi kapat düğmesiyle) bu kuralın dışındadır.
+  function tusa(e) {
+    if (e.key !== "Tab" || !pencere?.isConnected) return;
+    const a = document.activeElement;
+    if (a?.closest?.(".v2-ipucu-katmani")) return;
+    const l = odaklanabilirler(pencere);
+    if (!l.length) return;
+    const ilk = l[0];
+    const son_ = l[l.length - 1];
+    let hedef = null;
+    if (!pencere.contains(a)) hedef = e.shiftKey ? son_ : ilk;
+    else if (e.shiftKey && (a === ilk || a === pencere || a?.classList.contains("v2-olay-baslik"))) hedef = son_;
+    else if (!e.shiftKey && a === son_) hedef = ilk;
+    if (!hedef) return;
+    e.preventDefault();
+    hedef.focus();
+  }
+  document.addEventListener("keydown", tusa);
+
   function guncelle() {
     const son = A.oyunSonu();
     const karar = son ? null : A.bekleyenKarar();
@@ -234,23 +255,6 @@ export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () 
       { class: ["v2-olay", son ? "v2-olay-son" : `v2-olay-${goster.tip}`], role: "dialog", "aria-modal": "true", "aria-labelledby": baslikId, "aria-describedby": son ? null : metinId, "data-is": "olay-penceresi" },
       son ? sonIcerigi(son, baslikId, yeniOyun) : kararIcerigi(goster, baslikId, metinId, sec, () => A.kararSakla()),
     );
-    // Odak tuzağı: Tab pencerenin içinde döner.
-    pencere.addEventListener("keydown", (e) => {
-      if (e.key !== "Tab") return;
-      const l = odaklanabilirler(pencere);
-      if (!l.length) return;
-      const ilk = l[0];
-      const son_ = l[l.length - 1];
-      // Başlık (tabindex -1) ya da dışarıdaki bir öğe odaktayken de Shift+Tab pencerenin sonuna döner.
-      const disarida = !l.includes(document.activeElement);
-      if (e.shiftKey && (document.activeElement === ilk || disarida)) {
-        e.preventDefault();
-        son_.focus();
-      } else if (!e.shiftKey && document.activeElement === son_) {
-        e.preventDefault();
-        ilk.focus();
-      }
-    });
     if (!pencere.querySelector(`#${metinId}`)) pencere.removeAttribute("aria-describedby");
     katman.hidden = false;
     katman.append(pencere);
@@ -260,5 +264,8 @@ export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () 
     pencere.querySelector(".v2-olay-baslik")?.focus({ preventScroll: true });
   }
 
-  return { guncelle, kapat, acikMi: () => pencere !== null };
+  /** Oyun ekranı kaldırılınca belge dinleyicisini bırakır. */
+  const birak = () => document.removeEventListener("keydown", tusa);
+
+  return { guncelle, kapat, birak, acikMi: () => pencere !== null };
 }

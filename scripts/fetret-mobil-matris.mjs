@@ -1,13 +1,18 @@
 // FETRET arayüz v2 mobil test matrisi: v2 kabuğu (arayuz/v2/index.html?v2=1) dokuz ekran boyunda (ve incelemeden
-// eklenen 568x320 yatay telefonda), dört durumda açılır.
-// Kullanım: node scripts/fetret-mobil-matris.mjs [--serve public] [--shots <klasör>] [--boy 390x844]
+// eklenen iki dar yatay telefonda: 568x320, 480x320), dört durumda açılır. Sonra davranış denetimleri ve öz sınama.
+// Kullanım: node scripts/fetret-mobil-matris.mjs [--serve public] [--shots <klasör>] [--boy 390x844] [--sehzade musa]
 //
 // Durumlar (her boyda):
 //   secim   şehzade seçim ekranı (sayfa kaydırılır, aşağıdaki öğeler de görünür hale getirilip denetlenir)
 //   karar   oyun ekranı, olay penceresi açık (gövde ve alt gezinti inert); "Tarihte" notu açılır, kaynak bağlantıları da denetlenir
 //   panel   pencere "Önce haritaya bak" ile gizlenmiş; telefonda alt çekmece yarım açık, öbür boylarda Hedefler sekmesi
 //   ipucu   Hazine ipucu açık (telefonda alt sayfa, öbür boylarda yüzen kutu)
-// Şehzade her boyda sırayla değişir (dördü de en az iki boyda denenir); oyun kodu sabittir ("matris").
+// Şehzade her boyda sırayla değişir (dördü de en az iki boyda denenir); ek boylarda sayıları en geniş şehzadeler sabittir;
+// --sehzade hepsini birine çevirir. Oyun kodu sabittir ("matris").
+//
+// Davranış denetimleri (1280x800): olay penceresinde Tab ve Shift+Tab pencerenin içinde döner (başlıktan, "Tarihte"
+// özetinden ve dışarıdan); karar verilince odak boşa düşmez; "Yeni oyun" odağı seçim başlığına verir; motor yığınında
+// saat en yüksek hızda akarken tarih ilerler ve tarih ipucu fareyle açılır.
 //
 // Denetimler (her durumda):
 //   1) konsol hatası, sayfa hatası, yüklenemeyen istek yok
@@ -49,8 +54,14 @@ export const BOYLAR = [
   [1920, 1080],
   [844, 390],
 ];
-/** İncelemeden eklenen boy: 600 px'ten dar yatay telefon (telefon ve yatay düzen kırılımlarının kesiştiği yer). */
-export const EK_BOYLAR = [[568, 320]];
+/**
+ * İncelemeden eklenen boylar: 600 px'ten dar yatay telefonlar (telefon ve yatay düzen kırılımlarının kesiştiği yer).
+ * Üçüncü öğe şehzade: üst çubuğu en geniş olanlar (yığında sayıları uzun) seçildi.
+ */
+export const EK_BOYLAR = [
+  [568, 320, "mehmed"],
+  [480, 320, "suleyman"],
+];
 const TUM_BOYLAR = [...BOYLAR, ...EK_BOYLAR];
 const SEHZADELER = ["mehmed", "musa", "isa", "suleyman"];
 const SIMGELER = [...readFileSync(resolve(kok, "games/fetret/varlik/ikon/ikonlar.svg"), "utf8").matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);
@@ -59,6 +70,8 @@ const TOHUM = "matris";
 const tekBoy = arg("boy", null);
 const boylar = tekBoy ? TUM_BOYLAR.filter(([g, y]) => `${g}x${y}` === tekBoy) : TUM_BOYLAR;
 assert.ok(boylar.length, `bilinmeyen boy: ${tekBoy}`);
+const tekSehzade = arg("sehzade", null);
+assert.ok(!tekSehzade || SEHZADELER.includes(tekSehzade), `bilinmeyen şehzade: ${tekSehzade}`);
 
 const sunucu = createStaticGameServer(kok);
 await new Promise((tamam) => sunucu.listen(0, "127.0.0.1", tamam));
@@ -335,8 +348,8 @@ async function durumDenetle({ sayfa, hatalar, g, y, durum, oyun, sonuc }) {
 
 const tumSorunlar = [];
 const sonuc = [];
-for (const [i, [g, y]] of boylar.entries()) {
-  const sehzade = SEHZADELER[TUM_BOYLAR.findIndex(([a, b]) => a === g && b === y) % SEHZADELER.length];
+for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
+  const sehzade = tekSehzade ?? sabitSehzade ?? SEHZADELER[TUM_BOYLAR.findIndex(([a, b]) => a === g && b === y) % SEHZADELER.length];
   const baglam = await tarayici.newContext({ viewport: { width: g, height: y }, deviceScaleFactor: 1, hasTouch: g < 1024, isMobile: false });
   const sayfa = await baglam.newPage();
   const hatalar = [];
@@ -407,6 +420,100 @@ for (const [i, [g, y]] of boylar.entries()) {
 
   await baglam.close();
   if (i === 0 || process.env.FETRET_MATRIS_AYRINTI) console.log(`${g}x${y} (${sehzade}) bitti`);
+}
+
+// Davranış denetimleri: odak tuzağı ve odak dönüşü, yeni oyunda odak, saat akarken HUD ve tarih ipucu.
+{
+  const baglam = await tarayici.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  const sayfa = await baglam.newPage();
+  const hatalar = [];
+  sayfa.on("pageerror", (h) => hatalar.push(`sayfa: ${h.message}`));
+  sayfa.on("console", (m) => m.type() === "error" && hatalar.push(`konsol: ${m.text()}`));
+  await sayfa.goto(`${adres}?v2=1&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
+  await sayfa.waitForSelector("[data-is=olay-penceresi]", { timeout: 15000 });
+  await otur(sayfa);
+  const odak = () =>
+    sayfa.evaluate(() => {
+      const e = document.activeElement;
+      if (!e || e === document.body) return "body";
+      const p = document.querySelector("[data-is=olay-penceresi]");
+      const yer = p?.contains(e) ? "pencere" : e.closest("[data-is=ust-cubuk]") ? "ust" : "baska";
+      return `${yer}:${e.tagName.toLowerCase()}${e.dataset.secenek ? `[${e.dataset.secenek}]` : e.dataset.is ? `[${e.dataset.is}]` : ""}`;
+    });
+  // Pencerenin sekme sırası: seçenekler, (varsa) "Tarihte" özeti ve bağlantıları, "Önce haritaya bak".
+  const sira = await sayfa.evaluate(() => {
+    const p = document.querySelector("[data-is=olay-penceresi]");
+    return [...p.querySelectorAll("button, details > summary, a[href]")].filter((e) => e.getClientRects().length && e.checkVisibility({ visibilityProperty: true })).map((e) => `pencere:${e.tagName.toLowerCase()}${e.dataset.secenek ? `[${e.dataset.secenek}]` : e.dataset.is ? `[${e.dataset.is}]` : ""}`);
+  });
+  assert.ok(sira.length >= 3 && sira.includes("pencere:summary"), `davranış: pencerede seçenek ve "Tarihte" özeti bekleniyordu: ${sira}`);
+  assert.equal(await odak(), "pencere:h2", "davranış: pencere açılınca odak başlıkta");
+  // Başlıktan Shift+Tab sona, sonra geriye doğru bütün sıra (özet dahil), baştan yine sona.
+  const geri = [];
+  for (let i = 0; i < sira.length + 1; i++) {
+    await sayfa.keyboard.press("Shift+Tab");
+    geri.push(await odak());
+  }
+  assert.deepEqual(geri, [...[...sira].reverse(), sira.at(-1)], "davranış: Shift+Tab pencerenin içinde geriye döner");
+  const ileri = [];
+  for (let i = 0; i < sira.length; i++) {
+    await sayfa.keyboard.press("Tab");
+    ileri.push(await odak());
+  }
+  // Shift+Tab turu son öğede bitti: Tab oradan başa sarar ve sırayı baştan yürür.
+  assert.deepEqual(ileri, sira, "davranış: Tab pencerenin içinde ileri döner");
+  // Odak dışarıdayken (üst çubuk inert değil): Tab pencerenin başına, Shift+Tab sonuna.
+  await sayfa.focus("[data-is=kimlik]");
+  await sayfa.keyboard.press("Tab");
+  assert.equal(await odak(), sira[0], "davranış: dışarıdan Tab pencerenin başına");
+  await sayfa.focus("[data-is=kimlik]");
+  await sayfa.keyboard.press("Shift+Tab");
+  assert.equal(await odak(), sira.at(-1), "davranış: dışarıdan Shift+Tab pencerenin sonuna");
+  // Klavyeyle karar: pencere kapanınca odak boşa düşmez.
+  await sayfa.focus(`[data-is=olay-penceresi] [data-secenek]`);
+  await sayfa.keyboard.press("Enter");
+  await sayfa.waitForTimeout(200);
+  const sonra = await odak();
+  assert.ok(sonra !== "body", `davranış: karardan sonra odak boşa düştü (${sonra})`);
+  // Motor yığını: saat en yüksek hızda akarken tarih her karede ilerler ve tarih ipucu fareyle açılır.
+  const yigin = await sayfa.evaluate(() => window.__fetretV2.A.yigin);
+  if (yigin) {
+    await sayfa.evaluate(() => {
+      const { A } = window.__fetretV2;
+      while (A.bekleyenKarar()) A.kararVer(A.bekleyenKarar().secenekler[0].id);
+      A.hizAyarla(A.saatDurumu().enYuksekHiz);
+    });
+    const t0 = await sayfa.textContent(".v2-tarih-ana");
+    await sayfa.click("[data-is=oynat]");
+    await sayfa.waitForTimeout(400);
+    const t1 = await sayfa.textContent(".v2-tarih-ana");
+    const akiyor = await sayfa.evaluate(() => window.__fetretV2.A.saatDurumu().calisiyor);
+    assert.notEqual(t1, t0, "davranış: saat akarken üst çubuktaki tarih ilerlemeli");
+    if (akiyor) {
+      await sayfa.hover("[data-is=tarih]");
+      const acildi = await sayfa.waitForSelector(".v2-ipucu", { timeout: 1500 }).then(
+        () => true,
+        () => false,
+      );
+      assert.ok(acildi, "davranış: saat en yüksek hızda akarken tarih ipucu fareyle açılmalı");
+    }
+    await sayfa.mouse.move(0, 400);
+    if (await sayfa.evaluate(() => window.__fetretV2.A.saatDurumu().calisiyor)) await sayfa.evaluate(() => window.__fetretV2.A.oynatDuraklat());
+  }
+  // Oyun sonu, "Yeni oyun": odak seçim ekranının başlığına.
+  await sayfa.evaluate(() => {
+    const { A } = window.__fetretV2;
+    const d = structuredClone(A.hamDurum());
+    d.sonuc = { durum: "fetret", tur: d.tur, kazanan: null };
+    A.durumYaz(d);
+  });
+  await sayfa.waitForSelector("[data-is=yeni-oyun]");
+  await sayfa.focus("[data-is=yeni-oyun]");
+  await sayfa.keyboard.press("Enter");
+  await sayfa.waitForSelector("[data-is=secim]");
+  assert.equal(await sayfa.evaluate(() => document.activeElement?.tagName.toLowerCase()), "h1", "davranış: yeni oyunda odak seçim başlığına");
+  assert.deepEqual(hatalar, [], "davranış: sayfa hatası");
+  sonuc.push({ davranis: yigin ? "odak, saat ve ipucu" : "odak (saat yığında)" });
+  await baglam.close();
 }
 
 // Öz sınama: denetçinin kendisi bozuk olursa matris "temiz" der. Bilinen kusurlar enjekte edilir, hepsi yakalanmalı.

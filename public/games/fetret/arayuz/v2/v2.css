@@ -203,6 +203,11 @@ html[data-ekran="secim"] body {
   font-size: var(--boy-dev);
 }
 
+/* Seçim ekranına dönülünce odak başlığa konur (tabindex -1); halka yalnız gerçek denetimlerde görünür. */
+.v2-secim-ust h1:focus {
+  box-shadow: none;
+}
+
 .v2-kartlar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1238,6 +1243,12 @@ button.v2-secenek:hover {
   pointer-events: auto;
 }
 
+/* Yüzen kutu ekrana sığmazsa (kısa yatay ekran) ipucu.js en geniş tarafa koyup boyunu sınırlar; içi kaydırılır. */
+.v2-ipucu:not(.v2-ipucu-sayfa) {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .v2-ipucu .v2-ipucu-icerik {
   display: grid;
   gap: var(--bosluk-1);
@@ -1767,19 +1778,22 @@ button.v2-secenek:hover {
     height: var(--ikon-kucuk);
   }
 
-  /* Meşruiyet aynı satıra: üst çubuk tek satır olur. Sığmazsa (600 px'ten dar yatay telefon, gün saatiyle 640 px) önce
-     meşruiyet halkaları alt satıra iner, daha da darda satırın kendisi kırılır: öğeler hiçbir genişlikte üst üste binmez. */
+  /* Meşruiyet aynı satıra: üst çubuk tek satır olur. Sığmazsa (600 px'ten dar yatay telefon, gün saatiyle 640 px) öğeler
+     kardeş gibi alt satıra kırılır (iç satır düzleştirilir; yoksa halkalar boş yer varken üçüncü satıra inerdi). Halkalar
+     bulundukları satırın sağına yaslanır; öğeler hiçbir genişlikte üst üste binmez. */
   .v2-ust {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
     gap: 0.125rem var(--bosluk-2);
   }
 
   .v2-ust-satir {
-    flex: 1 1 auto;
-    column-gap: var(--bosluk-2);
+    display: contents;
+  }
+
+  .v2-mesruiyet {
+    margin-inline-start: auto;
   }
 
   .v2-govde {
@@ -1835,6 +1849,13 @@ button.v2-secenek:hover {
   .v2-kart {
     display: grid;
     grid-template-columns: 7rem minmax(0, 1fr);
+  }
+}
+
+/* 540 px'ten dar yatay telefon (ör. 480x320): seçim kartları tek sütun, yoksa adlar kartın kenarında kesilir. */
+@media (max-height: 480px) and (orientation: landscape) and (max-width: 539.98px) {
+  .v2-kartlar {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

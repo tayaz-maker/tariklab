@@ -139,7 +139,7 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
   const kok = h(
     "main",
     { class: "v2-secim", "data-is": "secim" },
-    h("header", { class: "v2-secim-ust" }, h("p", { class: "v2-secim-oyun" }, m("uygulama.ad")), h("h1", { id: baslikId }, m("secim.baslik"))),
+    h("header", { class: "v2-secim-ust" }, h("p", { class: "v2-secim-oyun" }, m("uygulama.ad")), h("h1", { id: baslikId, tabindex: "-1" }, m("secim.baslik"))),
     grup,
     h(
       "section",

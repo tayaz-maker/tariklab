@@ -23,6 +23,10 @@ export const SEKMELER = Object.freeze([
 export const DAHA = "daha";
 
 const SINIF_SIRASI = ["divan", "ordu", "serbest"];
+/** Divan panelindeki eylem grupları (sırasıyla; tanınmayan sınıf "diger"e düşer). Metin anahtarları `panel.sinif.<id>`. */
+export const PANEL_SINIFLARI = Object.freeze([...SINIF_SIRASI, "diger"]);
+/** Hedef durumları; metin anahtarları `panel.hedef.<durum>`. Bilinmeyen durum olduğu gibi yazılır. */
+export const HEDEF_DURUMLARI = Object.freeze(["acik", "tamam", "kilitli"]);
 
 function bosDurum() {
   return h("p", { class: "v2-panel-bos" }, ikon("bilgi"), h("span", {}, m("panel.bos")));
@@ -47,7 +51,7 @@ function divanPaneli(A) {
     const g = gruplar.get(s);
     g.set(e.ad, (g.get(e.ad) ?? 0) + 1);
   }
-  const sira = [...SINIF_SIRASI, "diger"].filter((s) => gruplar.has(s));
+  const sira = PANEL_SINIFLARI.filter((s) => gruplar.has(s));
   return [
     h("p", { class: "v2-panel-ozet" }, ikon("divan-gucu"), h("span", { class: "sayi" }, m("panel.divanOzet", { ep: u.divan.ep, toplam: u.divan.epToplam })), h("span", { class: "v2-panel-ozet-alt" }, m("panel.eylemSayisi", { n: eylemler.length }))),
     sira.map((s) =>
@@ -76,7 +80,7 @@ function hedefPaneli(A) {
       h(
         "li",
         { class: ["v2-hedef", `v2-hedef-${x.durum}`] },
-        h("div", { class: "v2-hedef-ust" }, h("strong", {}, x.ad), h("span", { class: "v2-cip" }, ikon(x.durum === "tamam" ? "onay" : x.durum === "kilitli" ? "kilit" : "hedefler", { sinif: "ikon-kucuk" }), ["acik", "tamam", "kilitli"].includes(x.durum) ? m(`panel.hedef.${x.durum}`) : x.durum)),
+        h("div", { class: "v2-hedef-ust" }, h("strong", {}, x.ad), h("span", { class: "v2-cip" }, ikon(x.durum === "tamam" ? "onay" : x.durum === "kilitli" ? "kilit" : "hedefler", { sinif: "ikon-kucuk" }), HEDEF_DURUMLARI.includes(x.durum) ? m(`panel.hedef.${x.durum}`) : x.durum)),
         x.aciklama ? h("p", {}, x.aciklama) : null,
         x.odulSatirlari.length ? h("div", { class: "v2-hedef-odul" }, h("span", { class: "v2-panel-ozet-alt" }, m("panel.odul")), etkiListesi(x.odulSatirlari)) : null,
       ),

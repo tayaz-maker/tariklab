@@ -47,8 +47,8 @@ export function ustCubukKur(A, eylem) {
       "div",
       { class: "v2-ust-satir" },
       (el.kimlik = h("button", { type: "button", class: "v2-kimlik", "data-is": "kimlik" })),
-      (el.zaman = h("div", { class: "v2-zaman", role: "group", "aria-label": m("ust.hizSec") })),
-      (el.kaynak = h("div", { class: "v2-kaynaklar", role: "group", "aria-label": m("ust.hazine") })),
+      (el.zaman = h("div", { class: "v2-zaman", role: "group", "aria-label": m("ust.zaman") })),
+      (el.kaynak = h("div", { class: "v2-kaynaklar", role: "group", "aria-label": m("ust.kaynaklar") })),
     ),
     (el.mesruiyet = h("div", { class: "v2-mesruiyet", role: "group", "aria-label": m("ust.mesruiyet"), "data-is": "mesruiyet" })),
   );
@@ -125,10 +125,14 @@ export function ustCubukKur(A, eylem) {
   }
 
   // ---------------------------------------------------------------- kalıcı düğmeler
-  el.tarih = h("button", { type: "button", class: "v2-tarih", "data-is": "tarih" });
+  // Saat akarken üst çubuk her gün güncellenir: yazılar yerinde değişir, simgeler yalnız durum değişince kurulur.
+  // (İmlecin altındaki öğe her gün değişseydi tarayıcı yeni pointerover verir, ipucunun 220 ms'lik açılışı hiç dolmazdı;
+  // her <use> da simge dosyasını yeniden isterdi.)
+  el.tarih = h("button", { type: "button", class: "v2-tarih", "data-is": "tarih" }, (el.tarihAna = h("span", { class: "v2-tarih-ana" })), (el.tarihAlt = h("span", { class: "v2-tarih-alt" })));
   ipucu(el.tarih, tarihIpucu, { tetik: "tik" });
   el.oynat = h("button", { type: "button", class: "dgm dgm-koyu dgm-simge v2-oynat", "data-is": "oynat", onclick: () => eylem.oynat() });
-  el.hiz = h("button", { type: "button", class: "dgm dgm-koyu dgm-simge v2-hiz", "data-is": "hiz", onclick: () => eylem.hiz() });
+  el.hizSayi = h("span", { class: "v2-hiz-sayi sayi" });
+  el.hiz = h("button", { type: "button", class: "dgm dgm-koyu dgm-simge v2-hiz", "data-is": "hiz", onclick: () => eylem.hiz() }, ikon("hizli"), el.hizSayi);
   el.ilerle = h("button", { type: "button", class: "dgm dgm-birincil v2-ilerle", "data-is": "ilerle", onclick: () => eylem.ilerle() });
   el.zaman.append(el.tarih, el.oynat, el.hiz, el.ilerle);
 
@@ -165,21 +169,28 @@ export function ustCubukKur(A, eylem) {
 
     // Zaman
     const t = u.tarih;
-    doldur(el.tarih, h("span", { class: "v2-tarih-ana" }, t.gunAd ?? t.zaman), h("span", { class: "v2-tarih-alt" }, t.gunluk ? t.zaman : m("ust.mevsimNo", { n: t.turNo, toplam: t.turSayisi })));
+    el.tarihAna.textContent = t.gunAd ?? t.zaman;
+    el.tarihAlt.textContent = t.gunluk ? t.zaman : m("ust.mevsimNo", { n: t.turNo, toplam: t.turSayisi });
     el.tarih.setAttribute("aria-label", `${t.gunAd ?? t.zaman}, ${m("ust.mevsimNo", { n: t.turNo, toplam: t.turSayisi })}`);
     const engelli = Boolean(saat.engel);
     el.oynat.hidden = !saat.gunluk;
     el.hiz.hidden = !saat.gunluk;
     if (saat.gunluk) {
-      doldur(el.oynat, ikon(saat.calisiyor ? "duraklat" : "oynat"));
+      if (el.oynat.dataset.calisiyor !== String(saat.calisiyor)) {
+        el.oynat.dataset.calisiyor = String(saat.calisiyor);
+        doldur(el.oynat, ikon(saat.calisiyor ? "duraklat" : "oynat"));
+      }
       el.oynat.setAttribute("aria-label", saat.calisiyor ? m("ust.duraklat") : m("ust.oynat"));
       el.oynat.setAttribute("aria-pressed", String(saat.calisiyor));
       el.oynat.disabled = engelli && !saat.calisiyor;
-      doldur(el.hiz, ikon("hizli"), h("span", { class: "v2-hiz-sayi sayi" }, String(saat.hiz)));
+      el.hizSayi.textContent = String(saat.hiz);
       el.hiz.setAttribute("aria-label", m("ust.hiz", { n: saat.hiz }));
     }
     const ilerleEtiket = saat.ilerlemeBirimi === "gun" ? m("ust.ilerleGun") : m("ust.ilerleMevsim");
-    doldur(el.ilerle, ikon(saat.ilerlemeBirimi === "gun" ? "adim" : "ileri"), h("span", { class: "v2-ilerle-yazi" }, ilerleEtiket));
+    if (el.ilerle.dataset.birim !== saat.ilerlemeBirimi) {
+      el.ilerle.dataset.birim = saat.ilerlemeBirimi;
+      doldur(el.ilerle, ikon(saat.ilerlemeBirimi === "gun" ? "adim" : "ileri"), h("span", { class: "v2-ilerle-yazi" }, ilerleEtiket));
+    }
     el.ilerle.setAttribute("aria-label", ilerleEtiket);
     el.ilerle.disabled = engelli;
 

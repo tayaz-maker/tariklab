@@ -146,18 +146,23 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
 
 ## 7. Erişilebilirlik
 
-- Olay penceresi `role="dialog"`, `aria-modal="true"`; açıkken gövde ve alt gezinti `inert`, odak pencerede döner (başlıktayken
-  Shift+Tab da sona döner). Kapanınca önce `inert` kalkar, sonra odak açılmadan önceki öğeye döner; o öğe artık odak alamıyorsa
-  (gizlenen "Bekleyen karar" çipi gibi) sırayla çipe, "İlerle"ye, kimlik düğmesine. Üst çubuk görünür kalır (portre ve sayılar
-  karar verirken de okunur).
+- Olay penceresi `role="dialog"`, `aria-modal="true"`; açıkken gövde ve alt gezinti `inert`. Odak tuzağı belge düzeyindedir: Tab
+  ve Shift+Tab pencerenin içinde döner ("Tarihte" özeti dahil; başlıktan Shift+Tab sona gider). Üst çubuk inert değildir (portre ve
+  sayılar karar verirken de okunur, ipuçları fareyle açılır); odak oradayken Tab pencerenin başına, Shift+Tab sonuna döner.
+  Telefondaki ipucu sayfası bu kuralın dışındadır. Kapanınca önce `inert` kalkar, sonra odak açılmadan önceki öğeye döner; o öğe
+  artık odak alamıyorsa (gizlenen "Bekleyen karar" çipi gibi) sırayla çipe, "İlerle"ye, kimlik düğmesine. "Yeni oyun" odağı seçim
+  ekranının başlığına verir.
 - Kaynak künyesi bağlantıları satır boyunca 44 px.
 - Sekmeler WAI-ARIA sekme deseni (oklar, Home, End). Şehzade kartları `radiogroup` (oklar).
 - Çekmece telefonda kapalıyken `inert`; Escape ya da kapat düğmesi çekmeceyi kapatır ve odağı açan alt gezinti düğmesine verir.
-- İpucu: fareyle 220 ms sonra, dokunmatikte tık ya da 480 ms basılı tutma, klavye odağıyla; Escape kapatır; dikey telefon düzeninde (600 px altı, yatay telefon hariç) alt sayfa (`role="dialog"`, kapat düğmeli), öbür düzenlerde yüzen kutu. En çok iki düzey.
+- İpucu: fareyle 220 ms sonra, dokunmatikte tık ya da 480 ms basılı tutma, klavye odağıyla; Escape kapatır; dikey telefon düzeninde (600 px altı, yatay telefon hariç) alt sayfa (`role="dialog"`, kapat düğmeli), öbür düzenlerde yüzen kutu. Yüzen kutu çapanın altına, sığmazsa üstüne konur; ikisine de sığmazsa (kısa yatay ekran) geniş tarafa konup boyu sınırlanır, içi kaydırılır (çapayı ve portreyi örtmez). En çok iki düzey.
+- Saat akarken üst çubuk her gün güncellenir ama yazılar yerinde değişir, simgeler yalnız durum değişince kurulur: imlecin altındaki
+  öğe her gün değişseydi tarih ipucu 4. ve 5. hızda fareyle hiç açılmıyordu (her yeni öğe 220 ms'lik bekleme süresini sıfırlıyordu).
 - Üst çubukta üzerine gelme ve açık ipucu yalnız çerçeveyle gösterilir, zemin değişmez: lacivert-orta zeminde ikincil yazı 4,46'ya,
   tehdit ve eksi hazine kırmızısı 4,32'ye, şehzade adı 4,44'e iniyordu (matris ve inceleme yakaladı).
-- 600 px'ten dar yatay telefon (ör. 568x320) telefon değil yatay düzeni alır (CSS ve `cekmece.js` aynı koşul); yoksa alt gezinti
-  gizlenip yan sekmeler de çıkmıyor, hiçbir panel açılamıyordu.
+- 600 px'ten dar yatay telefon (ör. 568x320) telefon değil yatay düzeni alır (CSS, `cekmece.js` ve `ipucu.js` aynı koşul); yoksa alt
+  gezinti gizlenip yan sekmeler de çıkmıyor, hiçbir panel açılamıyordu. Yatay üst çubuk sığmazsa öğeler kardeş gibi alt satıra kırılır
+  (en çok iki satır); 540 px'ten dar yatayda seçim kartları tek sütundur.
 - `prefers-reduced-motion`: geçişler kapanır. `prefers-contrast: more`: desenler kalınlaşır, soluk tonlar koyulaşır.
 - Şehzade renkleri renk + desen şeridi + sancakla ayrışır (portre çerçevesinde ve HUD'da).
 
@@ -167,8 +172,10 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
 
 ### 8.1 Bağdaştırıcı ve sınırlar (`scripts/fetret-arayuz-v2.test.mjs`, 19 test)
 
-Sınır kuralları (§2; içe almalar tek tırnak, yan etkili ve dinamik biçimleriyle okunur, yollar çözülerek denetlenir), metin
-anahtarları (önekle kurulan anahtar ancak soneki kodda geçiyorsa kullanılmış sayılır), simge adları, `v2.css` jetonları, eski oyunun
+Sınır kuralları (§2; içe almalar tek tırnak, yan etkili, yorumlu ve dinamik biçimleriyle okunur, yollar çözülerek denetlenir; yolu
+düz dizgi olmayan dinamik içe alma denetlenemeyeceği için test düşürür), metin anahtarları (koşullu seçilenler de var olmalı; önekle
+kurulanların değerleri bildirilmiş kaynaktan gelir: sekmeler `SEKMELER` + `DAHA`, `PANEL_SINIFLARI`, `HEDEF_DURUMLARI`, ve önekin
+anahtarları o kaynakla birebir aynıdır), simge adları, `v2.css` jetonları, eski oyunun
 v2'ye bağlanmamış olması, giriş yönlendirmesi; yükleme ve seçim verisi; oyun başlamadan çağrılar; URL başlangıcı; üst çubuk; karar
 görünümü ve yazma deseni (hata durumu değiştirmez, bildirim üretmez); ahit koşulları (motor sabitleri, ret kini, olaya bağlı ahitte
 etiketler); aynı oyun kodu aynı oyunu kurar; ilerleme ve paneller; saat (yığında); eski arayüzün saklı "tur" biçimi; oyun sonunda
@@ -179,18 +186,25 @@ Yığında çalıştırma: yığın dalının oyun köküne `arayuz/v2`, `tasari
 
 ### 8.2 Mobil matris (`scripts/fetret-mobil-matris.mjs`)
 
-Kılavuz §8.3'teki dokuz boy, artı incelemeden eklenen 568x320 yatay telefon (`EK_BOYLAR`) × dört durum (seçim, olay penceresi,
-panel/çekmece, ipucu). Olay penceresinde "Tarihte" notu açılıp kaynak bağlantıları da ölçülür. Her durumda: konsol ve istek hatası,
+Kılavuz §8.3'teki dokuz boy, artı incelemeden eklenen iki dar yatay telefon (`EK_BOYLAR`: 568x320 Mehmed, 480x320 Süleyman; üst
+çubuğu en geniş şehzadeler) × dört durum (seçim, olay penceresi, panel/çekmece, ipucu). `--sehzade` bütün boyları tek şehzadeyle
+koşturur. Olay penceresinde "Tarihte" notu açılıp kaynak bağlantıları da ölçülür. Her durumda: konsol ve istek hatası,
 yatay taşma (html ve body `overflow: hidden` olduğundan düzen kökleri, pencere katmanı ve ipucu kutusu ayrıca ölçülür), ekrandan
 taşan yazı (muafiyet yalnız `[data-yatay-kaydirma]` kapları için; dikey kaydırma kabı muaf değil), kırpılan yazı (tam metni ipucunda
 olan çapalar hariç), üst üste binme (`elementFromPoint`, katman sırasına göre), 44 px dokunma alanı, WCAG AA kontrast, 12 px altı
 yazı, oyun durumlarında HUD portresinin görünür ve örtülmemiş olması, çizilen her simgenin kümede bulunması. Öz sınama: sekiz bilinen
-kusur enjekte edilir, sekizi de yakalanmalı. İki motorda da 40/40 durum temiz.
+kusur enjekte edilir, sekizi de yakalanmalı.
+
+Davranış denetimleri (1280x800): olay penceresinde Tab ve Shift+Tab sırası (başlıktan, "Tarihte" özetinden ve üst çubuktan), klavyeyle
+karardan sonra odağın boşa düşmemesi, "Yeni oyun"da odağın seçim başlığına gitmesi; motor yığınında saat en yüksek hızda akarken
+tarihin ilerlemesi ve tarih ipucunun fareyle açılması. Eski kodla denendi: üçü de düşüyor.
+
+İki motorda da 44/44 durum temiz, davranış denetimleri geçiyor, öz sınama 8/8.
 
 Matrisin bulup düzeltildiği: 320 px'te alt gezintinin `fr` sütunları ekranı 12 px taşırıyordu (oyun ızgarasına `minmax(0, 1fr)`);
 320 px'te kaynak satırı daralamıyordu; yatay telefonda gün saatiyle "Bekleyen karar" meşruiyet halkalarının altında kalıyordu
 (yatayda yalnız simge); üzerine gelinen düğmede kontrast 4,46; 568x320'de üst çubuk sığmıyor, kaynaklar ve çip halkaların altında
-kalıyordu (yatayda sığmayınca halkalar alt satıra iner); 568x320'de ipucu yatay düzende alt sayfa açılıyordu (yüzen kutuya bağlandı).
+kalıyordu (yatayda sığmayınca öğeler alt satıra kırılır); 568x320'de ipucu yatay düzende alt sayfa açılıyordu (yüzen kutuya bağlandı).
 
 ### 8.3 Çok ajanlı inceleme
 
@@ -200,6 +214,18 @@ sayıları donuyordu; eski arayüzde "tur" biçimi saklıysa Oynat ölüydü; ah
 kapanınca odak boşa düşüyordu, başlıktan Shift+Tab tuzaktan kaçıyordu; üst çubukta üzerine gelince kontrast 4,32'ye iniyordu;
 kaynak bağlantıları 20 px yüksekti. Ayrıca: yüzdeli etkilerde yön, oyun sonunda kalan sayılar, yığında zorluk metni (motor sözlüğünden),
 kullanılmayan bir metin anahtarı ve testlerin kendi açıkları (içe alma biçimleri, önekli anahtarlar, matrisin taşma muafiyeti).
+
+Düzeltmeler ikinci bir doğrulama turundan geçti; 11 sorun daha doğrulandı ve düzeltildi. Çoğu ilk düzeltmelerin yan etkisiydi:
+- Her gün yenilenen tarih öğeleri 4. ve 5. hızda tarih ipucunu fareyle açılmaz yapıyordu. Simgeler de her gün yeniden kurulup simge
+  dosyasını yeniden istetiyordu.
+- "Tarihte" özeti odak listesinde yoktu; Shift+Tab özetle "Önce haritaya bak" arasında takılıyordu.
+- Yığında 568x320'de üst çubuk üç satıra çıkıyor, Hazine ipucu portreyi örtüyordu.
+- Kısa yatay ekranda yüzen ipucu ekranın altından taşıyordu.
+- Bozuk bir saat kaydı v2'nin ayar yazmasını sessizce durduruyordu.
+
+Ayrıca eskiden kalan sorunlar da düzeltildi: dışarıdan Tab tuzağa girmiyordu, "Yeni oyun"dan sonra odak boşa düşüyordu, 480x320'de seçim kartları
+taşıyordu. Testlerde de yolu düz dizgi olmayan dinamik içe alma ve kaynağı bağlanmamış önekli anahtarlar sessizce geçiyordu; bunlar
+kapatıldı. Üst çubuk gruplarının ekran okuyucu adları da düzeltildi ("Takvim ve saat", "Kaynaklar").
 
 CI'a ekleme (iş akışı dosyası proje sahibinde) PR açıklamasındadır.
 

@@ -151,9 +151,11 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
   }
 
   // ---------------------------------------------------------------- saat (yalnız motor yığınında)
+  /** Kayıtlı saat ayarı; yoksa, bozuksa ya da düz nesne değilse (ör. "5", "true", []) boş nesne. */
   function saatAyariOku() {
     try {
-      return JSON.parse(depo?.getItem(SAAT_ANAHTARI) ?? "null") ?? {};
+      const v = JSON.parse(depo?.getItem(SAAT_ANAHTARI) ?? "null");
+      return v && typeof v === "object" && !Array.isArray(v) ? v : {};
     } catch {
       return {};
     }

@@ -71,7 +71,9 @@ export function duzen(pencere = window) {
 
 /** Bir kapsayıcıdaki odaklanabilir ögeler (odak tuzağı için). */
 export function odaklanabilirler(kok) {
-  return [...kok.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(
-    (el) => !el.closest("[hidden]") && el.getClientRects().length > 0,
+  // <details> özeti de sekmeyle odak alır ("Tarihte" notu). Kapalı notun içindekiler Chromium'da kutu taşır ama odak
+  // almaz (content-visibility: hidden); checkVisibility onları eler.
+  return [...kok.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), details > summary:first-of-type, [tabindex]:not([tabindex="-1"])')].filter(
+    (el) => !el.closest("[hidden]") && el.getClientRects().length > 0 && (typeof el.checkVisibility !== "function" || el.checkVisibility({ visibilityProperty: true })),
   );
 }
