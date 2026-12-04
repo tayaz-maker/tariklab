@@ -151,3 +151,54 @@ içinde kaldı, hatta kolayda Musa ve İsa düştü.
 **Hedef güdümü eklendikten sonra (aynı gün):** rakipler etkin hedeflerinin gösterdiği ile ve komşu güce küçük bir
 öncelik verir (prim 2). Prim 5 denendi, Mehmed bir tohumda %34'e çıktığı için bırakıldı. `dogrulama` tohumu, 300 oyun:
 Süleyman %26 · Mehmed %28,3 · Musa %14,3 · İsa %5,3 (dördü de bantta; İsa bandın alt kenarında).
+
+## PR-1g sonrası: oyun sonu kuralları (5 Aralık 2026)
+
+Ana hedefle zafer, meşruiyet çöküşü ve Sıkı kipte sabit ölümler eklendi. Komut:
+`node scripts/fetret-denge.mjs --oyun 300 --zorluk <düzey> --tohum dogrulama`. Şehzade başına 300 oyunda ±3 puan
+oynama olağandır.
+
+**Ayar adımları (olağan düzey, toplam zafer)**
+
+| Adım | Süleyman | Mehmed | Musa | İsa |
+|---|---|---|---|---|
+| PR-1f-6 (önce) | %28,7 | %29,3 | %14 | %5,7 |
+| Ana hedef "bir kez tut" + sabit ölüm | %39,7 | %35,3 | %19,7 | %9,7 |
+| Ana hedef bir yıl tutulmalı | %37 | %31,7 | %18 | %7 |
+| Galip illeri ve ordunun tamamını devralır; Süleyman ve Mehmed'e meşruiyet şartı | **%30** | **%29,7** | **%17,3** | **%7** |
+
+**Olağan düzey, zafer oranı (son hâl)**
+
+| Şehzade | Sıkı | Esnek | Serbest | Toplam | Hedef | Sonuç |
+|---|---|---|---|---|---|---|
+| Süleyman | %44 | %20 | %26 | %30,0 | %25-35 | bantta |
+| Mehmed | %40 | %22 | %27 | %29,7 | %20-30 | bantta (üst sınırda) |
+| Musa | %16 | %17 | %19 | %17,3 | %10-18 | bantta (üst sınırda) |
+| İsa | %6 | %7 | %8 | %7,0 | %5-10 | bantta |
+
+Ana hedefle gelen zaferin payı: Süleyman %1-5, Mehmed %2-7, Musa %3-5, İsa %1-3 (kipe göre). Meşruiyet çöküşü
+1.200 bot oyununda hiç görülmedi.
+
+**Zorluk düzeyleri (toplam, 300 oyun): zafer / ölüm**
+
+| Şehzade | Kolay | Olağan | Zor |
+|---|---|---|---|
+| Süleyman | %41 / %21,3 | %30 / %45,3 | %27,3 / %55 |
+| Mehmed | %47 / %14,3 | %29,7 / %38 | %30,3 / %46,3 |
+| Musa | %17,3 / %37 | %17,3 / %57 | %11 / %72,3 |
+| İsa | %6,3 / %54,3 | %7 / %68 | %5 / %79,3 |
+
+Okuma: ölüm oranı üç düzeyde de düzgün ayrışıyor. Zafer oranı Süleyman'da ayrışıyor; Mehmed'de zor ile olağan
+arasında fark yok (%30,3 ve %29,7), Musa ve İsa'da kolay ile olağan arasında fark yok. Bilinen eksik: zayıf
+şehzadelerde kolay düzey yalnız hayatta kalmayı kolaylaştırıyor.
+
+**Gözlemci kipi** (`node scripts/fetret-denge.mjs --gozlemci --oyun 600 --tohum dogrulama`; kip başına 200 oyun)
+
+| Kip | Süleyman | Mehmed | Musa | İsa | Kazanan yok |
+|---|---|---|---|---|---|
+| Sıkı | %15,5 | %55 | %23 | %0 | %6,5 |
+| Esnek | %11 | %31 | %13,5 | %1,5 | %43 |
+| Serbest | %13 | %29 | %9 | %4 | %45 |
+
+Tasarım hedefleri (§15): Sıkı'da Mehmed ≥ %70 tutmadı (%55); Serbest'te "hiçbir şehzade %5'in altında değil" İsa
+için tutmadı (%4). Kilitlenen koşu yok. İkisi de bilinen eksik olarak yazıldı.

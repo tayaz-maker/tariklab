@@ -64,14 +64,35 @@ function satir(x) {
   );
 }
 
-/** `hedefler`: M.hedefDurumu(durum, veri, oyuncu). */
-export function hedefPaneli({ hedefler }) {
+/** `hedefler`: M.hedefDurumu(durum, veri, oyuncu). `ana`: M.anaHedefDurumu(...) (ana hedef: tamamlanırsa zafer). */
+export function hedefPaneli({ hedefler, ana = null }) {
   const etkin = hedefler.find((x) => x.etkin);
   const tamam = hedefler.filter((x) => x.durum === "tamam").length;
   return h(
     "section",
     { class: "bolum hedef-panel", "data-is": "hedef-panel" },
     h("h3", {}, t("hedef.panel.baslik", { tamam, toplam: hedefler.length })),
+    ana
+      ? h(
+          "div",
+          { class: "hedef-ana", "data-hedef-ana": Math.round(ana.ilerleme * 100) },
+          h("h4", {}, t("hedef.panel.ana.baslik", { ad: ana.ad })),
+          h("p", {}, ana.aciklama),
+          h("progress", { max: 100, value: Math.round(ana.ilerleme * 100), "aria-label": ana.ad }),
+          h(
+            "p",
+            { class: "kucuk" },
+            t("hedef.panel.ana.not", {
+              n: Math.round(ana.ilerleme * 100),
+              m: ana.mevsim,
+              toplam: ana.gerekenMevsim,
+            }),
+            ana.cokus.mevsim
+              ? ` ${t("hedef.panel.ana.cokus", { n: ana.cokus.mevsim, toplam: ana.cokus.sinir })}`
+              : "",
+          ),
+        )
+      : null,
     etkin
       ? h(
           "p",

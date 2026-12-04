@@ -14,10 +14,10 @@ export const MODLAR = ["tarihi", "esnek", "alternatif"];
  * rakiplerin tarihteki yönelimini, tarihte yaşanmış kartların çekiliş ağırlığını ve rakibin kart seçimini eğer.
  * `kayma`: dünya olaylarının tarihteki mevsiminden en çok kaç mevsim erken/geç gelebileceği.
  * `iptal`: bazı dünya olayları hiç yaşanmayabilir mi. `senaryo`: rakip Musa tarihteki yolu (Kırşehir, Candar,
- * Eflak) adım adım izler mi. `kurguOlay`: yalnız Serbest kipe özgü, tarihte olmamış dünya olayları açık mı.
+ * Eflak) adım adım izler mi. `sabitOlum`: rakip şehzadeler tarihteki ölüm mevsimini aşamaz mı (oyunsonu.js). `kurguOlay`: yalnız Serbest kipe özgü, tarihte olmamış dünya olayları açık mı.
  */
 export const AKIS = {
-  tarihi: { ad: "Sıkı", kisa: "sıkı", agirlik: 1, kayma: [0, 0], iptal: false, senaryo: true, kurguOlay: false },
+  tarihi: { ad: "Sıkı", kisa: "sıkı", agirlik: 1, kayma: [0, 0], iptal: false, senaryo: true, kurguOlay: false, sabitOlum: true },
   esnek: { ad: "Esnek", kisa: "esnek", agirlik: 0.75, kayma: [-1, 1], iptal: false, senaryo: false, kurguOlay: false },
   alternatif: { ad: "Serbest", kisa: "serbest", agirlik: 0, kayma: [-2, 3], iptal: true, senaryo: false, kurguOlay: true },
 };
@@ -38,7 +38,7 @@ export function klon(x) {
 }
 
 /** Yeni oyun durumu üretir. Aynı (şehzade, mod, zorluk, tohum) her zaman aynı oyunu verir. */
-export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", tohum = "fetret" } = {}) {
+export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", tohum = "fetret", gozlemci = false } = {}) {
   if (!veri.sehzade[sehzade]) throw new Error(`Bilinmeyen şehzade: ${sehzade}`);
   if (!MODLAR.includes(mod)) throw new Error(`Bilinmeyen mod: ${mod}`);
   if (!veri.zorluk[zorluk]) throw new Error(`Bilinmeyen zorluk: ${zorluk}`);
@@ -50,6 +50,8 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     mod,
     zorluk,
     oyuncu: sehzade,
+    // Gözlemci kipi (oyunsonu.js): koltuktaki şehzadeyi de rakip yapay zekâsı oynatır; oyun onun ölümüyle bitmez.
+    gozlemci: Boolean(gozlemci),
     tur: 0,
     // Oyun günü (cekirdek/gun.js): mevsim 0, 1 Eylül 1402'de başlar. Motor gün gün ilerler; `tur` o günün mevsimidir.
     gun: turBasiGunu(0),

@@ -6,8 +6,8 @@ import { lutufEkle, makamdanDusur } from "./sadakat.js";
 import { iHali, inHali } from "./dil.js";
 
 /** Tarihte kimi kimin ortadan kaldırdığı; etiketleme için (kaynak: tarih_verisi olayları). */
-const TARIHI_FAIL = { isa: "mehmed", suleyman: "musa", musa: "mehmed" };
-const TARIHI_OLAY = { isa: "isa_olumu", suleyman: "suleyman_olumu", musa: "camurlu" };
+export const TARIHI_FAIL = { isa: "mehmed", suleyman: "musa", musa: "mehmed" };
+export const TARIHI_OLAY = { isa: "isa_olumu", suleyman: "suleyman_olumu", musa: "camurlu" };
 
 /** Kardeş kanının meşruiyet bedeli. Fetva yalnız halk ve ulema tepkisini yarılar; hanedan bedeli tam ödenir. */
 export const KAN_BEDELI = { hanedan: -14, halk: -9, ulema: -7 };
@@ -303,10 +303,20 @@ export function sonucKontrol(durum, veri) {
   if (durum.sonuc) return durum.sonuc;
   const oyuncu = durum.sehzadeler[durum.oyuncu];
   const yasayan = yasayanlar(durum);
-  if (!oyuncu.hayatta) {
+  if (durum.gozlemci) {
+    // Gözlemci kipi: oyun koltuktaki şehzadenin ölümüyle bitmez; tek kardeş kalınca ya da süre dolunca biter.
+    if (yasayan.length === 1 && !iddiaciSuruyor(durum)) durum.sonuc = { durum: "zafer", tur: durum.tur, kazanan: yasayan[0], gozlemci: true };
+    else if (durum.tur >= veri.sabit.turSayisi) durum.sonuc = { durum: "fetret", tur: durum.tur, kazanan: null, yasayan, alt: "paylasim", gozlemci: true };
+  } else if (!oyuncu.hayatta) {
     durum.sonuc = { durum: "olum", tur: durum.tur, kazanan: yasayan.length === 1 ? yasayan[0] : null, olum: oyuncu.olum };
   } else if (yasayan.length === 1 && !iddiaciSuruyor(durum)) {
     durum.sonuc = { durum: "zafer", tur: durum.tur, kazanan: durum.oyuncu };
+  } else if (durum.bayraklar.anaHedef) {
+    // Ana hedef (oyunsonu.js): kardeşler yaşasa da taht kavgası oyuncunun lehine fiilen bitmiştir (alternatif son).
+    durum.sonuc = { durum: "zafer", tur: durum.tur, kazanan: durum.oyuncu, alt: "hedef", yasayan };
+  } else if (durum.bayraklar.cokus) {
+    // Meşruiyet çöküşü (oyunsonu.js): şehzade yaşar ama taht iddiası biter.
+    durum.sonuc = { durum: "yenilgi", tur: durum.tur, kazanan: null, alt: "cokus", yasayan };
   } else if (durum.tur >= veri.sabit.turSayisi) {
     // Öbür kardeşlerin hepsi oyuncunun zindanındaysa taht fiilen onundur ama tanım gereği zafer sayılmaz (K-05).
     const zindan = yasayan.every((q) => q === durum.oyuncu || (durum.sehzadeler[q].durum === "tutsak" && durum.sehzadeler[q].tutan === durum.oyuncu));
@@ -321,6 +331,13 @@ export function sonucKontrol(durum, veri) {
 
 function sonucMetni(durum, veri) {
   const ad = veri.sehzade[durum.oyuncu].ad;
+  if (durum.sonuc.gozlemci) {
+    return durum.sonuc.kazanan
+      ? `${veri.sehzade[durum.sonuc.kazanan].ad} Bayezid'in hayatta kalan tek oğlu olarak tahta tek başına oturdu. Fetret sona erdi.`
+      : "1413 yazı geldi; taht hâlâ paylaşılmış. Fetret sürüyor.";
+  }
+  if (durum.sonuc.alt === "hedef") return `${ad} ana hedefine ulaştı: ${veri.sehzade[durum.oyuncu].anaHedef.ad}. Kardeşi hayatta ama taht kavgası fiilen bitti. Tarihte böyle olmadı.`;
+  if (durum.sonuc.durum === "yenilgi") return `${ad} hayatta; ama bir yıldır ne hanedan ne ulema ne gaziler ne halk onu tanıyor. Meşruiyeti çöktü, taht iddiası bitti.`;
   if (durum.sonuc.durum === "zafer") return `${ad} Bayezid'in hayatta kalan tek oğlu olarak tahta tek başına oturdu. Fetret sona erdi.`;
   if (durum.sonuc.durum === "olum") return `${ad} taht kavgasında can verdi.`;
   if (durum.sonuc.alt === "zindan") return `1413 yazı geldi. Taht fiilen ${inHali(ad)}; ama zindanında yaşayan kardeşi var. Vakanüvisler buna zafer demedi: fetret bitmedi, ertelendi.`;

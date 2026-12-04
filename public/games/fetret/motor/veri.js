@@ -614,6 +614,18 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     }
   };
 
+  // Ana hedef (oyunsonu.js): şehzade başına bir tane; tamamlanınca oyuncu için zaferdir. Alternatif sondur, kurgu etiketlidir.
+  for (const z of dizi(oyun?.sehzadeler)) {
+    const ad = `şehzade ${z.id} ana hedef`;
+    const a = z.anaHedef;
+    if (!a || !a.ad || !a.aciklama) s.push(`${ad}: ad ve açıklama zorunlu`);
+    else {
+      if (a.etiket !== "alternatif" || !dizi(a.kaynak).includes("KURGU")) s.push(`${ad}: 'alternatif' etiketi ve KURGU kaynağı taşımalı`);
+      kaynakListesi(ad, a.kaynak);
+      kosulDenetle(ad, a.kosul);
+    }
+  }
+
   for (const h of dizi(oyun?.hedefler)) {
     const ad = `hedef ${h.id}`;
     if (!sehzadeIds.has(h.sehzade)) s.push(`${ad}: bilinmeyen şehzade`);
