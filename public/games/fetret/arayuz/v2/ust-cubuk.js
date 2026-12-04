@@ -119,7 +119,7 @@ export function ustCubukKur(A, eylem) {
     return [
       h("strong", { class: "v2-ipucu-baslik" }, t.gunAd ?? t.zaman),
       h("p", {}, m("ust.mevsimNo", { n: t.turNo, toplam: t.turSayisi })),
-      h("p", {}, t.kalanGun !== null ? m("ust.kalanGun", { n: sayi(t.kalanGun) }) : m("ust.kalanMevsim", { n: t.kalanMevsim })),
+      t.bitti ? null : h("p", {}, t.kalanGun !== null ? m("ust.kalanGun", { n: sayi(t.kalanGun) }) : m("ust.kalanMevsim", { n: t.kalanMevsim })),
       h("p", {}, m("ust.tur", { tur: u.modAd, zorluk: u.zorlukAd })),
     ];
   }

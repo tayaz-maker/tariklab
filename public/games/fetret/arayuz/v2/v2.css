@@ -503,14 +503,17 @@ html[data-ekran="oyun"] body {
   min-width: 0;
   min-height: var(--dokunma);
   padding: var(--bosluk-1);
-  border: 0;
+  border: var(--cizgi-ince) solid transparent;
   border-radius: var(--yaricap-2);
   background: transparent;
   text-align: left;
 }
 
-.v2-kimlik:hover {
-  background: var(--zemin-koyu-2);
+/* Üst çubukta üzerine gelme yalnız çerçeveyle gösterilir: lacivert-orta zemin kırmızı ve ikincil yazıları
+   4,5'in altına indiriyordu (WCAG AA). */
+.v2-kimlik:hover,
+.v2-kimlik[aria-expanded="true"] {
+  border-color: var(--metin-koyu-zemin-ikincil);
 }
 
 .v2-kimlik.v2-olu .v2-portre-resim {
@@ -621,17 +624,10 @@ html[data-ekran="oyun"] body {
 .v2-kaynak:hover,
 .v2-kaynak[aria-expanded="true"] {
   border-color: var(--metin-koyu-zemin-ikincil);
-  background: var(--zemin-koyu-2);
 }
 
 .v2-kaynak .ikon {
   color: var(--metin-baslik-koyu-zemin);
-}
-
-/* Üzerine gelinen ya da ipucu açık düğmenin zemini lacivert-orta: ikincil kâğıt rengi orada 4,5'in altına iner,
-   bu yüzden ikincil yazılar asıl kâğıt rengine geçer (WCAG AA). */
-.v2-ust :is(button:hover, [aria-expanded="true"]) :is(.v2-kaynak-ad, .v2-kimlik-durum, .v2-mes-ad, .v2-tarih-alt) {
-  color: var(--metin-koyu-zemin);
 }
 
 .v2-kaynak-ad {
@@ -1211,7 +1207,11 @@ button.v2-secenek:hover {
   letter-spacing: var(--harf-buyuk);
 }
 
+/* Künye bağlantısı satır boyunca 44 px dokunma alanı (WCAG 2.5.5 hedefi, kılavuz §7). */
 .v2-kaynaklar-liste a {
+  display: flex;
+  align-items: center;
+  min-height: var(--dokunma);
   color: var(--metin-baglanti);
   overflow-wrap: anywhere;
 }
@@ -1435,8 +1435,10 @@ button.v2-secenek:hover {
   }
 }
 
-/* ===================================================================== telefon: < 600 px */
-@media (max-width: 599.98px) {
+/* ===================================================================== telefon: < 600 px
+   Yatay telefon (yükseklik ≤ 480 px) bu bloğa girmez, aşağıdaki yatay bloğu kullanır: cekmece.js'teki telefon()
+   ile aynı koşul. Yoksa 568x320'de alt gezinti gizlenir, yan sekmeler de çıkmazdı. */
+@media (max-width: 599.98px) and (min-height: 480.02px), (max-width: 599.98px) and (orientation: portrait) {
   .v2-secim {
     padding-top: max(var(--bosluk-4), var(--guvenli-ust));
   }
@@ -1695,10 +1697,6 @@ button.v2-secenek:hover {
     padding-bottom: 0.125rem;
   }
 
-  .v2-ust-satir {
-    flex-wrap: nowrap;
-  }
-
   /* Yatay telefonda yer dar: kimlikte yalnız portre kalır (ad ve durum aria-label'da ve ipucunda). */
   .v2-kimlik {
     flex: none;
@@ -1769,16 +1767,19 @@ button.v2-secenek:hover {
     height: var(--ikon-kucuk);
   }
 
-  /* meşruiyet aynı satıra: üst çubuk tek satır olur */
+  /* Meşruiyet aynı satıra: üst çubuk tek satır olur. Sığmazsa (600 px'ten dar yatay telefon, gün saatiyle 640 px) önce
+     meşruiyet halkaları alt satıra iner, daha da darda satırın kendisi kırılır: öğeler hiçbir genişlikte üst üste binmez. */
   .v2-ust {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--bosluk-2);
+    justify-content: flex-end;
+    gap: 0.125rem var(--bosluk-2);
   }
 
   .v2-ust-satir {
-    flex: 1;
-    min-width: 0;
+    flex: 1 1 auto;
+    column-gap: var(--bosluk-2);
   }
 
   .v2-govde {

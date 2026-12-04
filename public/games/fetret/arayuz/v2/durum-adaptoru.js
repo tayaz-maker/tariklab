@@ -57,11 +57,12 @@ export async function yukle({ oku = agOkuyucu, motor = MOTOR, sorgu = "", depo =
 }
 
 const yuvarla = (n) => (Number.isFinite(n) ? Math.round(n * 10) / 10 : null);
+const carpanYaz = (n) => (Number.isFinite(n) ? n.toLocaleString("tr-TR", { maximumFractionDigits: 2 }) : "–");
 
-/** Etki metnindeki işaretten yön: "+5" artış, "−5" azalış; işaret yoksa yön yok (ör. "Bizans ile ahit"). */
+/** Etki metnindeki işaretten yön: "+5" ya da "+%5" artış, "−5" azalış; işaret yoksa yön yok (ör. "Bizans ile ahit"). */
 export function yonBul(metin) {
-  if (/(^|[\s(:])\+\s?\d/.test(metin)) return "artis";
-  if (/(^|[\s(:])[−-]\s?\d/.test(metin)) return "azalis";
+  if (/(^|[\s(:])\+\s?%?\d/.test(metin)) return "artis";
+  if (/(^|[\s(:])[−-]\s?%?\d/.test(metin)) return "azalis";
   return "yok";
 }
 
@@ -84,10 +85,10 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
   const gorunenler = (liste, oyuncu) => liste.filter((g) => !g.gizli || g.kim === oyuncu);
 
   /** Sözlükte anahtar varsa çevirisi, yoksa verilen Türkçe yedek. */
-  function ceviri(anahtar, yedek) {
+  function ceviri(anahtar, yedek, degiskenler) {
     const t = C?.dil?.t;
     if (typeof t !== "function") return yedek;
-    const s = t(anahtar);
+    const s = t(anahtar, degiskenler);
     return s && s !== anahtar ? s : yedek;
   }
 
@@ -161,7 +162,10 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
   function saatAyariYaz() {
     if (!saat || !C) return;
     try {
-      const { gun: _gun, ...ayar } = C.saat.saatKaydet(saat);
+      const { gun: _gun, bicim: _bicim, ...ayar } = C.saat.saatKaydet(saat);
+      // Kayıt anahtarı eski arayüzle ortak; v2'nin biçim seçimi yok, eski arayüzün seçtiği biçim olduğu gibi kalır.
+      const onceki = saatAyariOku();
+      if ("bicim" in onceki) ayar.bicim = onceki.bicim;
       depo?.setItem(SAAT_ANAHTARI, JSON.stringify(ayar));
     } catch {
       /* depo dolu ya da kapalı: ayar yalnız bu oturumda geçerli */
@@ -173,7 +177,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
       saat = null;
       return;
     }
-    saat = C.saat.saatYukle({ ...saatAyariOku(), gun: durum.gun });
+    // v2 yalnız akan saati sürer: eski arayüzde "tur" biçimi seçilmişse Oynat ölü kalırdı.
+    saat = C.saat.saatYukle({ ...saatAyariOku(), bicim: "akan", gun: durum.gun });
     const e = engel();
     if (e) C.saat.nedenleDurdur(saat, e);
   }
@@ -204,8 +209,10 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
   // ---------------------------------------------------------------- tarih
   function tarihBilgisi() {
     const o = ozet();
-    const temel = { turNo: o.turNo, turSayisi: o.turSayisi, zaman: o.zaman, yil: o.yil, mevsimAd: o.mevsim };
-    if (!C) return { ...temel, gunluk: false, gun: null, gunAd: null, mevsim: null, sonGun: null, kalanGun: null, kalanMevsim: Math.max(0, o.turSayisi - o.tur) };
+    const bitti = Boolean(durum.sonuc);
+    const kalanMevsim = bitti ? 0 : Math.max(0, o.turSayisi - o.tur);
+    const temel = { turNo: o.turNo, turSayisi: o.turSayisi, zaman: o.zaman, yil: o.yil, mevsimAd: o.mevsim, bitti };
+    if (!C) return { ...temel, gunluk: false, gun: null, gunAd: null, mevsim: null, sonGun: null, kalanGun: null, kalanMevsim };
     const b = C.gun.gunBilgisi(durum.gun);
     // Oyun turSayisi'ncı mevsimin ilk gününde biter; gunBilgisi().kalanGun ise takvim sonuna sayar.
     const sonGun = C.kopru.turBasiGunu(veri.sabit.turSayisi) - 1;
@@ -219,8 +226,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
       mevsim: b.mevsim,
       mevsimAd: b.mevsimAdi ?? o.mevsim,
       sonGun,
-      kalanGun: Math.max(0, sonGun - durum.gun),
-      kalanMevsim: Math.max(0, o.turSayisi - o.tur),
+      kalanGun: bitti ? 0 : Math.max(0, sonGun - durum.gun),
+      kalanMevsim,
     };
   }
 
@@ -288,7 +295,14 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
       kin: durum.sehzadeler[b.kimden]?.kin?.[durum.oyuncu] ?? null,
       etiket: b.etiket ?? null,
       olay: olay ? { id: b.olay, ad: olay.ad ?? null, ozet: olay.ozet ?? null, not: olay.not ?? null } : null,
-      secenekler: (b.secenekler ?? []).map((id) => ({ id, metin: null, etiket: null, etkiSatirlari: [], zar: null })),
+      // Ahdin koşulları motor sabitlerinden; satırları olay penceresi kurar (eski arayüzdeki rozetlerin karşılığı).
+      kosullar: {
+        yil: Number.isFinite(motor.AHIT_SURESI) ? motor.AHIT_SURESI / 4 : null,
+        bozma: motor.AHIT_BOZMA ? { hanedan: motor.AHIT_BOZMA.hanedan ?? null, ulema: motor.AHIT_BOZMA.ulema ?? null } : null,
+        retKini: motor.AHIT_RET_KINI ?? null,
+      },
+      // Olaya bağlı ahitte (Kırşehir) eski arayüz gibi: kabul tarihte olan, ret alternatif.
+      secenekler: (b.secenekler ?? []).map((id) => ({ id, metin: null, etiket: b.olay ? ({ kabul: "tarihte_olan", ret: "alternatif" }[id] ?? null) : null, etkiSatirlari: [], zar: null })),
       kapaliSecenekler: [],
     };
   }
@@ -356,7 +370,15 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
     },
 
     zorlukSecenekleri() {
-      const liste = Object.entries(veri.zorluk ?? {}).map(([id, z]) => ({ id, ad: z.ad, oyuncuGelir: z.oyuncuGelir ?? null, rakipGelir: z.rakipGelir ?? null, rakipEsik: z.rakipEsik ?? null }));
+      const liste = Object.entries(veri.zorluk ?? {}).map(([id, z]) => ({
+        id,
+        ad: z.ad,
+        oyuncuGelir: z.oyuncuGelir ?? null,
+        rakipGelir: z.rakipGelir ?? null,
+        rakipEsik: z.rakipEsik ?? null,
+        // Motor yığınının sözlüğünde zorluğun kendi açıklaması var (rakiplerin tavrı dâhil); bugünkü motorda null.
+        aciklama: ceviri(`motor.zorluk.${id}`, null, { senin: carpanYaz(z.oyuncuGelir), rakip: carpanYaz(z.rakipGelir) }),
+      }));
       return { liste, varsayilan: liste.some((z) => z.id === "sehzade") ? "sehzade" : liste[0]?.id };
     },
 

@@ -128,8 +128,9 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
   const kodAciklama = h("p", { class: "v2-ayar-aciklama", id: kimlik("kod-aciklama") }, m("secim.kodIpucu"));
   kodGirdi.setAttribute("aria-describedby", kodAciklama.id);
 
-  /** Eski arayüzdeki zorluk açıklamasıyla aynı bilgi: gelir çarpanları ve rakiplerin atak ya da çekingen oluşu. */
+  /** Eski arayüzdeki zorluk açıklamasıyla aynı bilgi: motor sözlüğünün metni varsa o; yoksa gelir çarpanları ve rakiplerin atak ya da çekingen oluşu. */
   function zorlukAciklamasi(x) {
+    if (x.aciklama) return x.aciklama;
     if (x.oyuncuGelir === null) return null;
     const gelir = m("secim.gelir", { senin: carpan(x.oyuncuGelir), rakip: carpan(x.rakipGelir) });
     return x.rakipEsik ? `${gelir}, ${m(x.rakipEsik < 0 ? "secim.rakipAtak" : "secim.rakipCekingen")}` : gelir;

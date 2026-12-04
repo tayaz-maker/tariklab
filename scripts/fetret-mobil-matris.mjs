@@ -1,16 +1,18 @@
-// FETRET arayüz v2 mobil test matrisi: v2 kabuğu (arayuz/v2/index.html?v2=1) dokuz ekran boyunda, dört durumda açılır.
+// FETRET arayüz v2 mobil test matrisi: v2 kabuğu (arayuz/v2/index.html?v2=1) dokuz ekran boyunda (ve incelemeden
+// eklenen 568x320 yatay telefonda), dört durumda açılır.
 // Kullanım: node scripts/fetret-mobil-matris.mjs [--serve public] [--shots <klasör>] [--boy 390x844]
 //
 // Durumlar (her boyda):
 //   secim   şehzade seçim ekranı (sayfa kaydırılır, aşağıdaki öğeler de görünür hale getirilip denetlenir)
-//   karar   oyun ekranı, olay penceresi açık (gövde ve alt gezinti inert)
+//   karar   oyun ekranı, olay penceresi açık (gövde ve alt gezinti inert); "Tarihte" notu açılır, kaynak bağlantıları da denetlenir
 //   panel   pencere "Önce haritaya bak" ile gizlenmiş; telefonda alt çekmece yarım açık, öbür boylarda Hedefler sekmesi
 //   ipucu   Hazine ipucu açık (telefonda alt sayfa, öbür boylarda yüzen kutu)
 // Şehzade her boyda sırayla değişir (dördü de en az iki boyda denenir); oyun kodu sabittir ("matris").
 //
 // Denetimler (her durumda):
 //   1) konsol hatası, sayfa hatası, yüklenemeyen istek yok
-//   2) yatay taşma yok; hiçbir yazı ekranın soluna ya da sağına taşmıyor
+//   2) yatay taşma yok (düzen kökleri, pencere katmanı ve ipucu kutusu tek tek ölçülür); hiçbir yazı ekranın soluna ya da
+//      sağına taşmıyor (yalnız bilerek yatay kaydırılan [data-yatay-kaydirma] kaplarının içi hariç; v2'de böyle kap yok)
 //   3) kırpılmış yazı yok (overflow hidden/clip ile kesilen ya da üç noktayla biten yazı); yalnız tam metni ipucunda
 //      okunan öğelerde ([data-ipucu] çapası ya da onun içinde) üç nokta kabul edilir. Kaydırma kapları (auto/scroll) kırpma sayılmaz.
 //   4) üst üste binme yok: her yazının ve her dokunma hedefinin görünen kısmının ortası elementFromPoint ile yoklanır;
@@ -47,12 +49,15 @@ export const BOYLAR = [
   [1920, 1080],
   [844, 390],
 ];
+/** İncelemeden eklenen boy: 600 px'ten dar yatay telefon (telefon ve yatay düzen kırılımlarının kesiştiği yer). */
+export const EK_BOYLAR = [[568, 320]];
+const TUM_BOYLAR = [...BOYLAR, ...EK_BOYLAR];
 const SEHZADELER = ["mehmed", "musa", "isa", "suleyman"];
 const SIMGELER = [...readFileSync(resolve(kok, "games/fetret/varlik/ikon/ikonlar.svg"), "utf8").matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);
 assert.ok(SIMGELER.length >= 89, `simge kümesi okunamadı (${SIMGELER.length})`);
 const TOHUM = "matris";
 const tekBoy = arg("boy", null);
-const boylar = tekBoy ? BOYLAR.filter(([g, y]) => `${g}x${y}` === tekBoy) : BOYLAR;
+const boylar = tekBoy ? TUM_BOYLAR.filter(([g, y]) => `${g}x${y}` === tekBoy) : TUM_BOYLAR;
 assert.ok(boylar.length, `bilinmeyen boy: ${tekBoy}`);
 
 const sunucu = createStaticGameServer(kok);
@@ -85,7 +90,7 @@ function matrisDenetle({ oyun, simgeler }) {
   const H = innerHeight;
   if (document.documentElement.scrollWidth > W + 0.5) sorunlar.push(`yatay taşma: ${document.documentElement.scrollWidth} > ${W}`);
   // Oyun ekranında html ve body overflow:hidden: taşma kaydırma çubuğu açmaz, sessizce kesilir. Düzen kökleri tek tek ölçülür.
-  const KOKLER = "html, body, #v2-kok, [data-is=oyun], .v2-govde, [data-is=ust-cubuk], [data-is=panel], [data-is=panel-govde], [data-is=olay-penceresi], [data-is=secim], .v2-kart, [data-is=harita], [data-is=alt-gezinti]";
+  const KOKLER = "html, body, #v2-kok, [data-is=oyun], .v2-govde, [data-is=ust-cubuk], [data-is=panel], [data-is=panel-govde], [data-is=pencere-katmani], [data-is=olay-penceresi], [data-is=secim], .v2-kart, [data-is=harita], [data-is=alt-gezinti], .v2-ipucu";
   for (const el of document.querySelectorAll(KOKLER)) {
     if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) sorunlar.push(`yatay taşma (gizli): ${el === document.documentElement ? "html" : el === document.body ? "body" : el.id ? "#" + el.id : el.getAttribute("data-is") ?? el.className} ${el.scrollWidth} > ${el.clientWidth}`);
   }
@@ -235,12 +240,9 @@ function matrisDenetle({ oyun, simgeler }) {
     const cs = getComputedStyle(el);
     const r = el.getBoundingClientRect();
 
-    // ekrandan yana taşan yazı (yatay kaydırma kabı içindekiler hariç)
-    let yatayKap = false;
-    for (let e = el.parentElement; e; e = e.parentElement) {
-      const o = getComputedStyle(e).overflowX;
-      if (o === "auto" || o === "scroll") yatayKap = true;
-    }
+    // ekrandan yana taşan yazı. Dikey kaydırma kabında overflow-x de "auto" hesaplanır; bu yüzden muafiyet yalnız
+    // bilerek yatay kaydırılan ([data-yatay-kaydirma]) kapların içindir.
+    const yatayKap = !!el.closest("[data-yatay-kaydirma]");
     if (!yatayKap && (r.right > W + 0.5 || r.left < -0.5) && !el.closest("[inert]")) sorunlar.push(`ekrandan taşan yazı: ${ad(el)} "${metin}"`);
 
     // kırpılan yazı
@@ -334,7 +336,7 @@ async function durumDenetle({ sayfa, hatalar, g, y, durum, oyun, sonuc }) {
 const tumSorunlar = [];
 const sonuc = [];
 for (const [i, [g, y]] of boylar.entries()) {
-  const sehzade = SEHZADELER[BOYLAR.findIndex(([a, b]) => a === g && b === y) % SEHZADELER.length];
+  const sehzade = SEHZADELER[TUM_BOYLAR.findIndex(([a, b]) => a === g && b === y) % SEHZADELER.length];
   const baglam = await tarayici.newContext({ viewport: { width: g, height: y }, deviceScaleFactor: 1, hasTouch: g < 1024, isMobile: false });
   const sayfa = await baglam.newPage();
   const hatalar = [];
@@ -364,7 +366,15 @@ for (const [i, [g, y]] of boylar.entries()) {
       odak: !!document.activeElement?.closest("[data-is=olay-penceresi]"),
     }));
     assert.deepEqual(modal, { govde: true, alt: true, odak: true }, `${g}x${y}: pencere açıkken gövde inert ve odak pencerede olmalı`);
+    // "Tarihte" notu (kaynak künyeleri ve bağlantıları) açık denetlenir: kapalıyken içi hiç ölçülmezdi.
+    const acilanNot = await sayfa.evaluate(() => {
+      const l = [...document.querySelectorAll("[data-is=olay-penceresi] details")];
+      for (const d of l) d.open = true;
+      return l.length;
+    });
+    if (acilanNot) await otur(sayfa, 150);
     tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "karar", oyun: true, sonuc })));
+    sonuc.at(-1).not = acilanNot ? `${acilanNot} not açık, ${await sayfa.$$eval("[data-is=olay-penceresi] .v2-kaynaklar-liste a", (l) => l.length)} kaynak bağlantısı` : "notsuz karar";
     await sayfa.click("[data-is=karar-sakla]");
     await sayfa.waitForSelector("[data-is=olay-penceresi]", { state: "detached" });
   } else sonuc.push({ boy: `${g}x${y}`, durum: "karar", not: `${sehzade} için açılışta bekleyen karar yok` });
@@ -431,6 +441,15 @@ for (const [i, [g, y]] of boylar.entries()) {
     const genis = document.createElement("div");
     genis.style.cssText = "width:2000px;height:1px";
     document.body.append(genis);
+    // Dikey kaydırma kabının içinde ekrandan taşan yazı (overflow-x orada da "auto" hesaplanır; muaf sayılmamalı).
+    const kap = document.createElement("div");
+    kap.style.cssText = "position:fixed;left:0;top:30%;width:120px;height:60px;overflow-y:auto;background:#fff";
+    const tasan = document.createElement("span");
+    tasan.dataset.is = "oz-tasan";
+    tasan.textContent = "ekranın dışına itilmiş yazı";
+    tasan.style.cssText = `position:relative;left:${innerWidth + 20}px;display:block;width:200px;color:#000`;
+    kap.append(tasan);
+    document.body.append(kap);
     const ornek = document.querySelector("svg use[href*='ikonlar.svg#']");
     const yok = ornek.closest("svg").cloneNode(true);
     yok.querySelector("use").setAttribute("href", ornek.getAttribute("href").replace(/#.*/, "#ikon-boyle-bir-simge-yok"));
@@ -445,6 +464,7 @@ for (const [i, [g, y]] of boylar.entries()) {
     [/HUD portresinin üstünde: div\[oz-ortu\]/, "örtülen portre"],
     [/üst üste binme: .*üstünde div\[oz-ortu\]/, "üst üste binme"],
     [/eksik simge: ikon-boyle-bir-simge-yok/, "eksik simge"],
+    [/ekrandan taşan yazı: span\[oz-tasan\]/, "kaydırma kabında ekrandan taşan yazı"],
   ];
   for (const [desen, ad] of beklenen) assert.ok(sorunlar.some((s) => desen.test(s)), `öz sınama: "${ad}" yakalanmadı.\n${sorunlar.join("\n")}`);
   sonuc.push({ ozSinama: beklenen.length });
@@ -456,4 +476,4 @@ sunucu.close();
 writeFileSync(resolve(cikti, "v2-matris.json"), JSON.stringify({ sonuc, sorunlar: tumSorunlar }, null, 1));
 console.log(JSON.stringify(sonuc));
 assert.deepEqual(tumSorunlar, [], "FETRET arayüz v2 mobil matrisi: sorunlar");
-console.log(`FETRET arayüz v2 mobil matrisi: ${boylar.length} boy × 4 durum, sorun yok. Ekran görüntüleri: ${cikti}`);
+console.log(`FETRET arayüz v2 mobil matrisi: ${boylar.length} boy × 4 durum, öz sınama ${sonuc.at(-1).ozSinama}/${sonuc.at(-1).ozSinama}, sorun yok. Ekran görüntüleri: ${cikti}`);

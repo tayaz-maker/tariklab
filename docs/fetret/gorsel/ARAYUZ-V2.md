@@ -60,14 +60,14 @@ Yığına özgü modüller yalnız motor `gunuIlerlet` verdiğinde yüklenir; bu
 | `abone(fn)` | aboneliği bırakan işlev | | |
 | `sehzadeler()` | `{id, ad, renk, yoluMetni, tanitim, beceri, ozellikler[{id, ad, aciklama}], baslangic{ilSayisi, iller, konum, konumAd, saray, sarayAd, emanet, asker, akce, mesruiyet}}` | | |
 | `akisSecenekleri()` | `{liste[{id, ad, aciklama}], varsayilan}` | `tarihi`, `alternatif`; açıklama yok | `tarihi`, `esnek`, `alternatif` (adları `AKIS`'tan: Sıkı, Esnek, Serbest; açıklamalar sözlükten); varsayılan `esnek` |
-| `zorlukSecenekleri()` | `{liste[{id, ad, oyuncuGelir, rakipGelir, rakipEsik}], varsayilan: "sehzade"}` | | |
+| `zorlukSecenekleri()` | `{liste[{id, ad, oyuncuGelir, rakipGelir, rakipEsik, aciklama}], varsayilan: "sehzade"}` | `aciklama: null`; kabuk çarpanlardan yazar | `aciklama` sözlükten (`motor.zorluk.<id>`, çarpanlar `{senin, rakip}`) |
 | `urlBaslangici(sorgu)` | `?sehzade=…&mod=…&zorluk=…&tohum=…` → ayar ya da `null` | | |
 | `yeniOyun(ayar)` | `{tamam}` ya da `{tamam: false, hata}`; hatada oyun kurulmaz | | |
-| `ustCubuk()` | `{sehzade{…, durum, konumAd, sarayAd, tutanAd, unvan: null}, tarih, hazine{akce, gelir, gider, net}, ordu{…}, divan{ep, epToplam, divanArtisi}, mesruiyet[4], tehdit{sayi, yuksek, liste}, bekleyen, kararSakli, sonuc, modAd, zorlukAd, erzak: null, prestij: null}` | mevsim tarihi; `divanArtisi: null` | gün tarihi; `divanArtisi` |
+| `ustCubuk()` | `{sehzade{…, durum, konumAd, sarayAd, tutanAd, unvan: null}, tarih{…, bitti, kalanGun, kalanMevsim}, hazine{akce, gelir, gider, net}, ordu{…}, divan{ep, epToplam, divanArtisi}, mesruiyet[4], tehdit{sayi, yuksek, liste}, bekleyen, kararSakli, sonuc, modAd, zorlukAd, erzak: null, prestij: null}`; oyun bitince kalan sayılar 0 | mevsim tarihi; `kalanGun: null`; `divanArtisi: null` | gün tarihi; `divanArtisi` |
 | `hazineDokumu()` | `{gelir{toplam, kalemler}, gider{toplam, kalemler}}` | | |
 | `mesruiyetDokumu(id)` | döküm ya da `null` | `null` | motordan |
 | `tehditler()` | `[{…, duzey}]` | | |
-| `bekleyenKarar()` | kart / esir / ahit görünümü: `tip`, `secenekler[{id, metin, etiket, etkiSatirlari[{metin, ton, yon}], zar}]`, `kapaliSecenekler`, kart için `baslik, metin, tema, gorsel, kurgu, celiski, kaynakNotu, kaynaklar[{anahtar, kunye, url, kurgu}]`; `kuyruk`, `sakli` | | |
+| `bekleyenKarar()` | kart / esir / ahit görünümü: `tip`, `secenekler[{id, metin, etiket, etkiSatirlari[{metin, ton, yon}], zar}]`, `kapaliSecenekler`, kart için `baslik, metin, tema, gorsel, kurgu, celiski, kaynakNotu, kaynaklar[{anahtar, kunye, url, kurgu}]`; ahit için `kimden, tur, turAd, sure, kin, olay, kosullar{yil, bozma{hanedan, ulema}, retKini}` (satırları olay penceresi kurar; olaya bağlı ahitte kabul "tarihte olan", ret "alternatif", eski arayüz gibi); `kuyruk`, `sakli` | | |
 | `kararVer(id)` | `{tamam, yeniHaberler}` ya da `{tamam: false, hata}` | | |
 | `kararSakla()`, `kararGoster()` | "Önce haritaya bak" ve geri | | |
 | `saatDurumu()` | `{gunluk, calisiyor, hiz, enYuksekHiz, gecerliHiz, tehlike, durmaNedeni, engel, ilerlemeBirimi}` | `gunluk: false`, birim mevsim | `gunluk: true`, birim gün |
@@ -80,21 +80,25 @@ Yığına özgü modüller yalnız motor `gunuIlerlet` verdiğinde yüklenir; bu
 Her yazma çağrısı (`yeniOyun`, `kararVer`, `mevsimiBitir`, gün işleme) aynı yoldan geçer: motor hata döndürürse **durum
 değişmez ve bildirim gitmez**; başarıda yeni durum yazılır, önbellek silinir, abonelere `{sebep, yeniHaberler}` gider ve
 bekleyen karar ya da oyun sonu saati durdurur. Bildirim sebepleri: `oyun`, `karar`, `saat`, `gun`, `mevsim`, `anlati`.
-Olağan günde bildirim gitmez (ay başı, haber, kuşatmada haftada bir; eski arayüzdeki ritim).
+Olağan günde bildirim gitmez (ay başı, haber, kuşatmada haftada bir; eski arayüzdeki ritim). Tarih ve sayılar yine her gün
+akar: kabuk, `saatKare` bir ya da daha çok gün işlediğini döndürünce (`islenenGun > 0`) yalnız üst çubuğu tazeler; paneller ve
+pencere bildirimle yenilenir.
 Hata metinleri: "Oyun başlamadı.", "Önce bekleyen kararı ver.", "Oyun bitti."
 
 ### 3.3 Okunan motor alanları
 
 - İşlevler: `veriHazirla`, `yeniOyun`, `ozet`, `kararVer`, `turuBitir`, `gunuIlerlet`, `eylemler`, `hedefDurumu`, `tehditler`,
   `gelirDokumu`, `giderDokumu`, `esirOngorusu`.
-- Sabitler: `MODLAR`, `AKIS`, `MESRUIYET`, `MESRUIYET_ADI`, `KURGU_KAYNAK`, `AHIT_ADI`, `AHIT_SURESI`.
+- Sabitler: `MODLAR`, `AKIS`, `MESRUIYET`, `MESRUIYET_ADI`, `KURGU_KAYNAK`, `AHIT_ADI`, `AHIT_SURESI`, `AHIT_BOZMA`, `AHIT_RET_KINI`.
 - Durum: `bekleyen`, `gun`, `tur`, `gunluk`, `kusatmalar`, `oyuncu`, `sehzadeler`, `sonuc`.
 - Veri: `sehzadeSirasi`, `sehzade`, `ozellik`, `zorluk`, `kart`, `kaynak`, `olay`, `aktor`, `bolge`, `sabit`.
 - Özet: `zaman`, `yil`, `mevsim`, `tur`, `turNo`, `turSayisi`, `ep`, `epToplam`, `divan`, `divanArtisi`, `orduHakki`, `mod`, `zorluk`,
   `sehzadeler`, `tertipler`, `mesruiyetDokumu`.
 - Yığın çekirdeği: `saat.{saatYukle, saatKaydet, nedenleDurdur, duraklatDegistir, hizAyarla, gecerliHiz, ilerlet, adimAt, EN_YUKSEK_HIZ}`,
   `gun.{gunBilgisi, gunRitmi}`, `mevsim-koprusu.{mevsimIzi, gunNedenleri, turBasiGunu}`, `dil.{dilYukle, etkinDil, t}`.
-  Saat tercihleri eski arayüzle aynı anahtarda (`tariklab.fetret.saat`) tutulur.
+  Saat tercihleri (hız, durmalar, tehlikede yavaşlama) eski arayüzle aynı anahtarda (`tariklab.fetret.saat`) tutulur. v2'nin
+  biçim seçimi yoktur: saati her zaman `akan` biçimde kurar, kayıttaki `bicim` eski arayüzündür ve v2 onu değiştirmez (yoksa
+  eski arayüzde "tur" seçilmişse v2'de Oynat ölü kalırdı).
 
 Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
 
@@ -142,12 +146,18 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
 
 ## 7. Erişilebilirlik
 
-- Olay penceresi `role="dialog"`, `aria-modal="true"`; açıkken gövde ve alt gezinti `inert`, odak pencerede döner, kapanınca önceki öğeye döner.
-  Üst çubuk görünür kalır (portre ve sayılar karar verirken de okunur).
+- Olay penceresi `role="dialog"`, `aria-modal="true"`; açıkken gövde ve alt gezinti `inert`, odak pencerede döner (başlıktayken
+  Shift+Tab da sona döner). Kapanınca önce `inert` kalkar, sonra odak açılmadan önceki öğeye döner; o öğe artık odak alamıyorsa
+  (gizlenen "Bekleyen karar" çipi gibi) sırayla çipe, "İlerle"ye, kimlik düğmesine. Üst çubuk görünür kalır (portre ve sayılar
+  karar verirken de okunur).
+- Kaynak künyesi bağlantıları satır boyunca 44 px.
 - Sekmeler WAI-ARIA sekme deseni (oklar, Home, End). Şehzade kartları `radiogroup` (oklar).
 - Çekmece telefonda kapalıyken `inert`; Escape ya da kapat düğmesi çekmeceyi kapatır ve odağı açan alt gezinti düğmesine verir.
-- İpucu: fareyle 220 ms sonra, dokunmatikte tık ya da 480 ms basılı tutma, klavye odağıyla; Escape kapatır; 600 px altında alt sayfa (`role="dialog"`, kapat düğmeli). En çok iki düzey.
-- Üzerine gelinen ya da ipucu açık düğmede ikincil yazılar asıl kâğıt rengine geçer (lacivert-orta zeminde ikincil renk 4,46'ya iniyordu; matris yakaladı).
+- İpucu: fareyle 220 ms sonra, dokunmatikte tık ya da 480 ms basılı tutma, klavye odağıyla; Escape kapatır; dikey telefon düzeninde (600 px altı, yatay telefon hariç) alt sayfa (`role="dialog"`, kapat düğmeli), öbür düzenlerde yüzen kutu. En çok iki düzey.
+- Üst çubukta üzerine gelme ve açık ipucu yalnız çerçeveyle gösterilir, zemin değişmez: lacivert-orta zeminde ikincil yazı 4,46'ya,
+  tehdit ve eksi hazine kırmızısı 4,32'ye, şehzade adı 4,44'e iniyordu (matris ve inceleme yakaladı).
+- 600 px'ten dar yatay telefon (ör. 568x320) telefon değil yatay düzeni alır (CSS ve `cekmece.js` aynı koşul); yoksa alt gezinti
+  gizlenip yan sekmeler de çıkmıyor, hiçbir panel açılamıyordu.
 - `prefers-reduced-motion`: geçişler kapanır. `prefers-contrast: more`: desenler kalınlaşır, soluk tonlar koyulaşır.
 - Şehzade renkleri renk + desen şeridi + sancakla ayrışır (portre çerçevesinde ve HUD'da).
 
@@ -155,26 +165,41 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
 
 ## 8. Sınama
 
-### 8.1 Bağdaştırıcı ve sınırlar (`scripts/fetret-arayuz-v2.test.mjs`, 16 test)
+### 8.1 Bağdaştırıcı ve sınırlar (`scripts/fetret-arayuz-v2.test.mjs`, 19 test)
 
-Sınır kuralları (§2), metin anahtarları, simge adları, `v2.css` jetonları, eski oyunun v2'ye bağlanmamış olması, giriş yönlendirmesi; yükleme ve
-seçim verisi; oyun başlamadan çağrılar; URL başlangıcı; üst çubuk; karar görünümü ve yazma deseni (hata durumu değiştirmez, bildirim
-üretmez); aynı oyun kodu aynı oyunu kurar; ilerleme ve paneller; saat (yığında); dört şehzadeyle sonuna kadar oyun (bugünkü motor).
+Sınır kuralları (§2; içe almalar tek tırnak, yan etkili ve dinamik biçimleriyle okunur, yollar çözülerek denetlenir), metin
+anahtarları (önekle kurulan anahtar ancak soneki kodda geçiyorsa kullanılmış sayılır), simge adları, `v2.css` jetonları, eski oyunun
+v2'ye bağlanmamış olması, giriş yönlendirmesi; yükleme ve seçim verisi; oyun başlamadan çağrılar; URL başlangıcı; üst çubuk; karar
+görünümü ve yazma deseni (hata durumu değiştirmez, bildirim üretmez); ahit koşulları (motor sabitleri, ret kini, olaya bağlı ahitte
+etiketler); aynı oyun kodu aynı oyunu kurar; ilerleme ve paneller; saat (yığında); eski arayüzün saklı "tur" biçimi; oyun sonunda
+kalan sayılar; dört şehzadeyle sonuna kadar oyun (bugünkü motor).
 
 Yığında çalıştırma: yığın dalının oyun köküne `arayuz/v2`, `tasarim/`, `varlik/` kopyalanır, sonra
-`FETRET_V2_KOK=<kök> node --test scripts/fetret-arayuz-v2.test.mjs`. İki motorda da 16/16.
+`FETRET_V2_KOK=<kök> node --test scripts/fetret-arayuz-v2.test.mjs`. İki motorda da 19/19.
 
 ### 8.2 Mobil matris (`scripts/fetret-mobil-matris.mjs`)
 
-Kılavuz §8.3'teki dokuz boy × dört durum (seçim, olay penceresi, panel/çekmece, ipucu). Her durumda: konsol ve istek hatası,
-yatay taşma (html ve body `overflow: hidden` olduğundan düzen kökleri ayrıca ölçülür), ekrandan taşan yazı, kırpılan yazı (tam
-metni ipucunda olan çapalar hariç), üst üste binme (`elementFromPoint`, katman sırasına göre), 44 px dokunma alanı, WCAG AA kontrast,
-12 px altı yazı, oyun durumlarında HUD portresinin görünür ve örtülmemiş olması, çizilen her simgenin kümede bulunması. Öz sınama:
-yedi bilinen kusur enjekte edilir, yedisi de yakalanmalı. İki motorda da 36/36 durum temiz (yaklaşık 30 sn).
+Kılavuz §8.3'teki dokuz boy, artı incelemeden eklenen 568x320 yatay telefon (`EK_BOYLAR`) × dört durum (seçim, olay penceresi,
+panel/çekmece, ipucu). Olay penceresinde "Tarihte" notu açılıp kaynak bağlantıları da ölçülür. Her durumda: konsol ve istek hatası,
+yatay taşma (html ve body `overflow: hidden` olduğundan düzen kökleri, pencere katmanı ve ipucu kutusu ayrıca ölçülür), ekrandan
+taşan yazı (muafiyet yalnız `[data-yatay-kaydirma]` kapları için; dikey kaydırma kabı muaf değil), kırpılan yazı (tam metni ipucunda
+olan çapalar hariç), üst üste binme (`elementFromPoint`, katman sırasına göre), 44 px dokunma alanı, WCAG AA kontrast, 12 px altı
+yazı, oyun durumlarında HUD portresinin görünür ve örtülmemiş olması, çizilen her simgenin kümede bulunması. Öz sınama: sekiz bilinen
+kusur enjekte edilir, sekizi de yakalanmalı. İki motorda da 40/40 durum temiz.
 
 Matrisin bulup düzeltildiği: 320 px'te alt gezintinin `fr` sütunları ekranı 12 px taşırıyordu (oyun ızgarasına `minmax(0, 1fr)`);
 320 px'te kaynak satırı daralamıyordu; yatay telefonda gün saatiyle "Bekleyen karar" meşruiyet halkalarının altında kalıyordu
-(yatayda yalnız simge); üzerine gelinen düğmede kontrast 4,46.
+(yatayda yalnız simge); üzerine gelinen düğmede kontrast 4,46; 568x320'de üst çubuk sığmıyor, kaynaklar ve çip halkaların altında
+kalıyordu (yatayda sığmayınca halkalar alt satıra iner); 568x320'de ipucu yatay düzende alt sayfa açılıyordu (yüzen kutuya bağlandı).
+
+### 8.3 Çok ajanlı inceleme
+
+Kabuk, bağdaştırıcı ve iki test betiği çok ajanlı bir incelemeden geçti; 16 bulgu doğrulandı ve hepsi düzeltildi. Başlıcaları:
+600 px'ten dar yatay telefonda hiçbir panel açılamıyordu (CSS ile `cekmece.js` kırılımları ayrışıyordu); saat akarken HUD tarihi ve
+sayıları donuyordu; eski arayüzde "tur" biçimi saklıysa Oynat ölüydü; ahit seçenekleri "Görünür etkisi yok" diyordu; pencere
+kapanınca odak boşa düşüyordu, başlıktan Shift+Tab tuzaktan kaçıyordu; üst çubukta üzerine gelince kontrast 4,32'ye iniyordu;
+kaynak bağlantıları 20 px yüksekti. Ayrıca: yüzdeli etkilerde yön, oyun sonunda kalan sayılar, yığında zorluk metni (motor sözlüğünden),
+kullanılmayan bir metin anahtarı ve testlerin kendi açıkları (içe alma biçimleri, önekli anahtarlar, matrisin taşma muafiyeti).
 
 CI'a ekleme (iş akışı dosyası proje sahibinde) PR açıklamasındadır.
 

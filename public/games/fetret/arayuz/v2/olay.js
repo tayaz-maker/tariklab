@@ -3,7 +3,7 @@
 // Masaüstünde ortada pencere; telefonda tam ekran sayfa. Üst çubuk açık kalır: portre ve kaynaklar görünür.
 // Karar penceresi kapatılamaz; "Önce haritaya bak" pencereyi gizler, karar bekler (üst çubukta düğme çıkar).
 
-import { h, kimlik, odaklanabilirler } from "./dom.js";
+import { h, isaretli, kimlik, odaklanabilirler } from "./dom.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { ipucu } from "./ipucu.js";
 import { portreResmi } from "./portre.js";
@@ -116,6 +116,22 @@ function tarihteNotu(karar) {
   );
 }
 
+/**
+ * Ahit seçeneklerinin etki satırları, bağdaştırıcının verdiği motor sabitlerinden (eski arayüzdeki rozetlerin
+ * karşılığı): kabulde süre ve bozmanın bedeli, retde teklif edenin kini. Sabit yoksa satır yok.
+ */
+function ahitSatirlari(karar, id) {
+  const k = karar.kosullar ?? {};
+  const l = [];
+  if (id === "kabul") {
+    if (Number.isFinite(k.yil)) l.push({ metin: m(karar.tur === "ittifak" ? "olay.ahitSure.ittifak" : "olay.ahitSure.saldirmazlik", { yil: k.yil }), ton: "iyi", yon: "yok" });
+    if (k.bozma && Number.isFinite(k.bozma.hanedan) && Number.isFinite(k.bozma.ulema)) l.push({ metin: m("olay.ahitBozma", { hanedan: isaretli(k.bozma.hanedan), ulema: isaretli(k.bozma.ulema) }), ton: "kotu", yon: "azalis" });
+  } else if (id === "ret" && Number.isFinite(k.retKini)) {
+    l.push({ metin: m("olay.ahitRetKini", { ad: karar.kimdenAd ?? "", kin: isaretli(k.retKini) }), ton: "kotu", yon: "artis" });
+  }
+  return l;
+}
+
 function kararIcerigi(karar, baslikId, metinId, sec, sakla) {
   let baslik;
   let metin;
@@ -146,7 +162,7 @@ function kararIcerigi(karar, baslikId, metinId, sec, sakla) {
       h(
         "div",
         { class: "v2-secenekler", role: "group", "aria-labelledby": baslikId },
-        karar.secenekler.map((s) => secenekDugmesi(s, sec)),
+        karar.secenekler.map((s) => secenekDugmesi(karar.tip === "ahit" && !s.etkiSatirlari.length ? { ...s, etkiSatirlari: ahitSatirlari(karar, s.id) } : s, sec)),
         (karar.kapaliSecenekler ?? []).map((s) => h("div", { class: "v2-secenek v2-secenek-kapali", "aria-disabled": "true" }, h("span", { class: "v2-secenek-ust" }, h("span", { class: "v2-secenek-metin" }, s.metin), h("span", { class: "v2-secenek-etiket" }, ikon("kilit", { sinif: "ikon-kucuk" }), m("olay.kapali"))))),
       ),
       tarihteNotu(karar),
@@ -172,20 +188,28 @@ function sonIcerigi(son, baslikId, yeniOyun) {
 /**
  * Olay penceresi yöneticisi. `katman` pencerenin konacağı öğe.
  * `secildi(sonuc)`: karar verildikten sonra kabuğa haber (bildirim için). `yeniOyun()`: oyun sonundan seçime dönüş.
+ * `kapandi()`: pencere kapanınca, odak geri verilmeden önce (kabuk arkadaki `inert`i burada kaldırır).
+ * `yedekOdak()`: pencereden önceki öğe artık odak alamıyorsa (gizlendi, kapandı) odağın gideceği öğe.
  */
-export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () => {} } = {}) {
+export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () => {}, kapandi = () => {}, yedekOdak = () => null } = {}) {
   let acikAnahtar = null;
   let pencere = null;
   let oncekiOdak = null;
 
   function kapat() {
     if (!pencere) return;
+    const odakIcerde = pencere.contains(document.activeElement);
     pencere.remove();
     pencere = null;
     acikAnahtar = null;
     katman.hidden = true;
     document.documentElement.classList.remove("v2-pencere-acik");
+    kapandi();
+    // Odak penceredeydiyse (ya da boşa düştüyse) açılmadan önceki öğeye, o odak alamıyorsa kabuğun yedeğine döner.
+    if (!odakIcerde && document.activeElement && document.activeElement !== document.body) return;
     if (oncekiOdak?.isConnected) oncekiOdak.focus();
+    if (!oncekiOdak || oncekiOdak === document.body || document.activeElement !== oncekiOdak) yedekOdak()?.focus();
+    oncekiOdak = null;
   }
 
   function sec(id) {
@@ -217,7 +241,9 @@ export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () 
       if (!l.length) return;
       const ilk = l[0];
       const son_ = l[l.length - 1];
-      if (e.shiftKey && document.activeElement === ilk) {
+      // Başlık (tabindex -1) ya da dışarıdaki bir öğe odaktayken de Shift+Tab pencerenin sonuna döner.
+      const disarida = !l.includes(document.activeElement);
+      if (e.shiftKey && (document.activeElement === ilk || disarida)) {
         e.preventDefault();
         son_.focus();
       } else if (!e.shiftKey && document.activeElement === son_) {

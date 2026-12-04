@@ -16,30 +16,42 @@ const V2 = join(OYUN, "arayuz/v2");
 const ADAPTOR = "durum-adaptoru.js";
 
 const { yukle } = await import(pathToFileURL(join(V2, ADAPTOR)).href);
+const MOTOR = await import(pathToFileURL(join(OYUN, "motor/index.js")).href);
 const oku = async (yol) => JSON.parse(readFileSync(join(OYUN, yol), "utf8"));
-const kur = () => yukle({ oku });
+const kur = (ek = {}) => yukle({ oku, ...ek });
+/** Bellekte localStorage yerine geçen depo. */
+const bellekDepo = (ilk = {}) => {
+  const d = { ...ilk };
+  return { getItem: (k) => (k in d ? d[k] : null), setItem: (k, v) => void (d[k] = String(v)), icerik: d };
+};
 
 const jsDosyalari = readdirSync(V2).filter((d) => d.endsWith(".js"));
 const kaynak = Object.fromEntries(jsDosyalari.map((d) => [d, readFileSync(join(V2, d), "utf8")]));
 
-/** Statik ve dinamik içe alma yolları. */
+/** Statik, yan etkili ve dinamik içe alma yolları (çift, tek ya da ters tırnak). */
 function iceAlmalar(metin) {
-  const yollar = [];
-  for (const m of metin.matchAll(/\bfrom\s+"([^"]+)"/g)) yollar.push(m[1]);
-  for (const m of metin.matchAll(/\bimport\(\s*"([^"]+)"\s*\)/g)) yollar.push(m[1]);
-  return yollar;
+  return [...metin.matchAll(/\b(?:from|import)\s*\(?\s*(["'`])([^"'`$]+)\1/g)].map((m) => m[2]);
 }
+/** Yolu arayuz/v2'ye göre çözer: "./../../motor/x.js" gibi dolambaçlı yollar da gerçek yerine iner. */
+const coz = (yol) => new URL(yol, "file:///k/arayuz/v2/").pathname;
 
 // ===================================================================== sınır kuralları (statik)
 
 test("yalnız bağdaştırıcı motoru ve eski arayüz modüllerini içe alır", () => {
-  const izinli = new Set(["../../motor/index.js", "../parcalar.js", "../../motor/cekirdek/gun.js", "../../motor/cekirdek/mevsim-koprusu.js", "../../motor/cekirdek/saat.js", "../dil.js"]);
+  const izinli = new Set(["/k/motor/index.js", "/k/arayuz/parcalar.js", "/k/motor/cekirdek/gun.js", "/k/motor/cekirdek/mevsim-koprusu.js", "/k/motor/cekirdek/saat.js", "/k/arayuz/dil.js"]);
+  let sayi = 0;
   for (const [ad, metin] of Object.entries(kaynak)) {
     for (const yol of iceAlmalar(metin)) {
-      if (ad === ADAPTOR) assert.ok(izinli.has(yol) || yol.startsWith("./"), `${ad}: izinsiz içe alma ${yol}`);
-      else assert.ok(yol.startsWith("./") || yol.startsWith("../../tasarim/"), `${ad}: kabuk dosyası yalnız arayuz/v2 ve tasarim/ içinden içe alır (${yol})`);
+      sayi++;
+      const yer = coz(yol);
+      if (ad === ADAPTOR) assert.ok(izinli.has(yer) || yer.startsWith("/k/arayuz/v2/"), `${ad}: izinsiz içe alma ${yol}`);
+      else assert.ok(yer.startsWith("/k/arayuz/v2/") || yer.startsWith("/k/tasarim/"), `${ad}: kabuk dosyası yalnız arayuz/v2 ve tasarim/ içinden içe alır (${yol})`);
     }
   }
+  assert.ok(sayi >= 20, `içe almalar okunamadı (${sayi})`);
+  // Denetçinin kendisi: tek tırnak, yan etkili ve dolambaçlı içe almalar da yakalanır.
+  assert.deepEqual(iceAlmalar(`import './a.js';\nimport { b } from '../../motor/b.js';\nconst c = await import(\`./../../motor/c.js\`);`), ["./a.js", "../../motor/b.js", "./../../motor/c.js"]);
+  assert.equal(coz("./../../motor/c.js"), "/k/motor/c.js");
   // Eski arayüzün uygulama, sekme, panel ve pencere dosyaları hiç içe alınmaz.
   for (const [ad, metin] of Object.entries(kaynak)) {
     for (const yol of iceAlmalar(metin)) assert.doesNotMatch(yol, /uygulama\.js|sekmeler\.js|panel-|pencereler\.js|harita\.js|anlati\.js|zaman-carki/, `${ad}: ${yol}`);
@@ -80,7 +92,14 @@ test("arayüz metinleri metin.js sözlüğünde; kullanılmayan anahtar yok", as
     .filter(([ad]) => ad !== "metin.js")
     .map(([, metin]) => metin)
     .join("\n");
-  const kullanilmayan = [...anahtarlar].filter((a) => !duz.has(a) && ![...onekler].some((o) => a.startsWith(o)) && !tumKod.includes(`"${a}"`));
+  // Önekle (m(`sekme.${id}`)) kurulan anahtar ancak soneki kodda bir değer ya da alan adı olarak geçiyorsa kullanılmış
+  // sayılır ("sekme.sayac" gibi artıklar yakalanır). Soneki motor verisinden gelen öneklerde (karar seçenekleri, oyun
+  // sonu durumu) bu aranamaz.
+  const MOTOR_ONEKLERI = new Set(["secenek.", "son."]);
+  const kac = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const sonekGecer = (sonek) => new RegExp(`["'\`]${kac(sonek)}["'\`]|(?:^|[\\s{,])${kac(sonek)}\\s*:`, "m").test(tumKod);
+  const onekleKullanilir = (a) => [...onekler].some((o) => a.startsWith(o) && (MOTOR_ONEKLERI.has(o) || sonekGecer(a.slice(o.length))));
+  const kullanilmayan = [...anahtarlar].filter((a) => !duz.has(a) && !onekleKullanilir(a) && !tumKod.includes(`"${a}"`));
   assert.deepEqual(kullanilmayan, [], "kullanılmayan anahtarlar");
 });
 
@@ -290,6 +309,50 @@ test("karar görünümü ve yazma deseni: hata durumu değiştirmez", async () =
   assert.equal(olaylar.at(-1), "karar");
 });
 
+test("ahit teklifi: seçenek satırları motor sabitlerinden; ret kini artırır; olaya bağlı ahitte tarih etiketi", async () => {
+  const A = await kur();
+  A.yeniOyun({ sehzade: "mehmed", tohum: "ahit" });
+  const d = structuredClone(A.hamDurum());
+  d.bekleyen = [{ tip: "ahit", kimden: "isa", tur: "saldirmazlik", secenekler: ["kabul", "ret"] }];
+  A.durumYaz(d);
+  const k = A.bekleyenKarar();
+  assert.equal(k.tip, "ahit");
+  assert.equal(k.kimden, "isa");
+  assert.deepEqual(k.kosullar, {
+    yil: MOTOR.AHIT_SURESI / 4,
+    bozma: { hanedan: MOTOR.AHIT_BOZMA.hanedan, ulema: MOTOR.AHIT_BOZMA.ulema },
+    retKini: MOTOR.AHIT_RET_KINI,
+  });
+  assert.ok(k.kosullar.bozma.hanedan < 0 && k.kosullar.retKini > 0);
+  assert.deepEqual(
+    k.secenekler.map((x) => [x.id, x.etiket]),
+    [
+      ["kabul", null],
+      ["ret", null],
+    ],
+    "olaysız ahitte tarih etiketi yok",
+  );
+  const kin0 = A.hamDurum().sehzadeler.isa.kin.mehmed ?? 0;
+  assert.equal(A.kararVer("ret").tamam, true);
+  assert.equal(A.hamDurum().sehzadeler.isa.kin.mehmed, Math.min(100, kin0 + k.kosullar.retKini), "ret, teklif edenin kinini satırda yazan kadar artırır");
+
+  // Olaya bağlı ahit (motorda yalnız Kırşehir): eski arayüz gibi kabul "tarihte olan", ret "alternatif".
+  const olayId = Object.keys(A.hamVeri().olay ?? {}).find((id) => id === "kirsehir_ittifaki");
+  assert.ok(olayId, "Kırşehir olayı veride");
+  const d2 = structuredClone(A.hamDurum());
+  d2.bekleyen = [{ tip: "ahit", kimden: "musa", tur: "ittifak", olay: olayId, secenekler: ["kabul", "ret"] }];
+  A.durumYaz(d2);
+  const k2 = A.bekleyenKarar();
+  assert.equal(k2.olay?.id, olayId);
+  assert.deepEqual(
+    k2.secenekler.map((x) => [x.id, x.etiket]),
+    [
+      ["kabul", "tarihte_olan"],
+      ["ret", "alternatif"],
+    ],
+  );
+});
+
 /** Her kararda ilk açık seçeneği seçerek ilerler; `adim` ilerleme çağrısı sayısıdır. */
 function oyna(A, { adim, sinir = 20000 }) {
   let n = 0;
@@ -371,6 +434,39 @@ test("saat (yalnız motor yığınında): oynat, hız, kare, açık pencere saat
     assert.equal(A.saatDurumu().calisiyor, false);
   }
   assert.ok(A.hamDurum().gun >= gun0);
+});
+
+test("saat: eski arayüzün saklı \"tur\" biçimi v2'de Oynat'ı öldürmez ve ortak kayıtta korunur", async (t) => {
+  const depo = bellekDepo({ "tariklab.fetret.saat": JSON.stringify({ bicim: "tur", hiz: 2 }) });
+  const A = await kur({ depo });
+  A.yeniOyun({ sehzade: "isa", tohum: "bicim" });
+  if (!A.yigin) {
+    assert.equal(A.oynatDuraklat(), false);
+    t.diagnostic("bugünkü motor: saat yok");
+    return;
+  }
+  while (A.bekleyenKarar()) A.kararVer(A.bekleyenKarar().secenekler[0].id);
+  assert.equal(A.hamSaat().bicim, "akan");
+  assert.equal(A.saatDurumu().hiz, 2, "saklı hız okunur");
+  assert.equal(A.oynatDuraklat(), true, "Oynat saati başlatmalı");
+  const kayit = JSON.parse(depo.icerik["tariklab.fetret.saat"]);
+  assert.equal(kayit.bicim, "tur", "eski arayüzün biçim seçimi değişmemeli");
+  assert.equal(kayit.gun, undefined, "gün ayar kaydına yazılmaz");
+});
+
+test("oyun bitince kalan gün ve mevsim sıfırdır", async () => {
+  const A = await kur();
+  A.yeniOyun({ sehzade: "suleyman", tohum: "kalan" });
+  const t0 = A.ustCubuk().tarih;
+  assert.equal(t0.bitti, false);
+  assert.ok(t0.kalanMevsim > 0);
+  const d = structuredClone(A.hamDurum());
+  d.sonuc = { durum: "fetret", kazanan: null };
+  A.durumYaz(d);
+  const t1 = A.ustCubuk().tarih;
+  assert.equal(t1.bitti, true);
+  assert.equal(t1.kalanMevsim, 0);
+  assert.equal(t1.kalanGun, A.yigin ? 0 : null);
 });
 
 test("bütün bir oyun sonuna kadar oynanır (bugünkü motor: dört şehzade)", async (t) => {

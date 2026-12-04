@@ -90,6 +90,12 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
         for (const g of r.yeniHaberler.slice(-2)) bildir(g.metin);
       },
       yeniOyun: () => secimEkrani(),
+      // Kapanınca önce arkadaki inert kalkar, sonra odak geri verilir (inert öğe odak alamaz).
+      kapandi: () => pencereyiYansit(),
+      yedekOdak: () => {
+        const q = (s) => ust.kok.querySelector(s);
+        return q('[data-is="karar-cip"]:not([hidden])') ?? q('[data-is="ilerle"]:not([disabled])') ?? q('[data-is="kimlik"]');
+      },
     });
     let cekmece = null;
     const sekmeler = sekmeleriKur(A, { altSecildi: (id) => cekmece.altSecildi(id) });
@@ -142,7 +148,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       pencereyiYansit();
       if (e.sebep === "gun" || e.sebep === "mevsim") for (const g of (e.yeniHaberler ?? []).slice(-2)) bildir(g.metin);
     });
-    oyun = { abonelik, boyGozlem, olay };
+    oyun = { abonelik, boyGozlem, olay, ust };
     ust.guncelle();
     sekmeler.sec("divan");
     olay.guncelle();
@@ -158,7 +164,10 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       if (!oyun) return;
       const dt = simdi - sonZaman;
       sonZaman = simdi;
-      A.saatKare(dt, { pencereAcik: oyun.olay.acikMi() });
+      const r = A.saatKare(dt, { pencereAcik: oyun.olay.acikMi() });
+      // Bağdaştırıcı olağan günde abonelere haber vermez (ay başı, haber, kuşatma dışında); tarih ve sayılar her
+      // işlenen günde burada tazelenir. Paneller ve pencere yalnız bildirimle yenilenir.
+      if (r?.islenenGun && oyun) oyun.ust.guncelle();
       if (A.saatDurumu()?.calisiyor) kare = requestAnimationFrame(adim);
     };
     kare = requestAnimationFrame(adim);

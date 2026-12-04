@@ -3,7 +3,7 @@
 // - Fareyle: üzerine gelince 220 ms sonra açılır; ipucunun içine geçilebilir (iç içe terimler için).
 // - Klavyeyle: odaklanınca açılır, Escape kapatır.
 // - Dokunmatikte: "tık" ipuçları dokununca açılıp kapanır; öbürleri basılı tutunca (480 ms) açılır.
-// - Telefonda (< 600 px) ipucu ekranın altında bir sayfa olarak açılır ve kapat düğmesi taşır.
+// - Telefonda (< 600 px, yatay telefon hariç) ipucu ekranın altında bir sayfa olarak açılır ve kapat düğmesi taşır.
 // - İç içe en çok 2 düzey: ipucu içindeki terim kendi ipucunu açar; ikinci düzeydeki terim düz yazıdır.
 // - Bilgi asla `title` özniteliğine konmaz.
 
@@ -27,7 +27,9 @@ let basiliZamanlayici = 0;
 let basiliAcildi = false;
 
 const fareVar = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-const sayfaKipi = () => window.innerWidth < 600;
+// Telefon düzeni (cekmece.js ve v2.css ile aynı koşul): 600 px'ten dar ama yatay telefon (yükseklik ≤ 480) yüzen kutu kullanır;
+// 320 px yükseklikte alt sayfa ekranın çoğunu örterdi.
+const sayfaKipi = () => window.innerWidth < 600 && !window.matchMedia("(max-height: 480px) and (orientation: landscape)").matches;
 
 function kutuDuzeyi(el) {
   const kutu = el?.closest?.(".v2-ipucu");
