@@ -63,6 +63,6 @@ dosyasını yazar; `belge.py` bunlardan `01-kronoloji.md`, `02-karakterler.md` v
 | Arayüz simgeleri (89), sancaklar (21), süsler (4), dokular (4) | `varlik/ikon/`, `simge/`, `sus/`, `doku/` | PR-2a; Grok sürümleriyle karşılaştırıldı (K-105) |
 | Önizleme sayfası ve testler | `onizleme/tasarim.html`, `scripts/fetret-tasarim*.mjs` | PR-2a; tarayıcı testi CI'a eklenmedi (iş akışı değişikliği proje sahibinde) |
 | Grok görsellerinin denetimi ve WebP dönüşümü | `docs/fetret/gorsel/`, `varlik/portre`, `olay` | Ayrı PR; sorunlu dosyalar Grok'a geri |
-| Harita sürüm 2 (`?v2=1`) | `arayuz/harita-v2.*`, `veri/harita-v2.json` | Ayrı PR (PR-2b) |
+| Harita sürüm 2 (`?v2=1`) | `arayuz/harita-v2.*`, `veri/harita-v2.json` | PR-2b (K-106); komşuluk ve alan testi, tarayıcı testi (etiket çakışması 0), ölçüm `docs/fetret/gorsel/harita/`; tarih denetimi Fable'da |
 
 Motor yığını (#357 ve sonrası) birleşene dek `arayuz/` ve `stil.css` altındaki var olan dosyalara dokunulmaz.

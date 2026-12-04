@@ -1,0 +1,15 @@
+{
+ "kosul": "390x844 dokunmatik, işlemci 4 kat yavaş, 1,6 Mbps / 150 ms (yavaş 4G), gzip; 3 ölçümün ortancası",
+ "eski": {
+  "ilkAnlamliBoyamaMs": 2920,
+  "kaydirmaFps": 59,
+  "kareP95Ms": 16.8,
+  "aktarimKB": 328
+ },
+ "yeni": {
+  "ilkAnlamliBoyamaMs": 3812,
+  "kaydirmaFps": 59.5,
+  "kareP95Ms": 16.8,
+  "aktarimKB": 649
+ }
+}
