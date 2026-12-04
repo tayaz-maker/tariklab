@@ -278,5 +278,45 @@
     "arac": "Grok Imagine",
     "istem": "Fictional bust, young Ottoman prince about twenty, plain dark kaftan, small turban, navy ground, top-left light, oil-on-parchment, no text, invented face.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/kisi.orhan.png",
+    "parti": 8,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2076408,
+    "arac": "Grok Imagine",
+    "istem": "Fictional bust, teenage Ottoman prince about fourteen, plain dark blue kaftan, small cap, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/kisi.murad.png",
+    "parti": 8,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 3134296,
+    "arac": "Grok Imagine",
+    "istem": "Fictional bust, child Ottoman prince about eight, plain saffron kaftan, small cap, fully clothed, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.vezir.1.png",
+    "parti": 8,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2946910,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, Ottoman vizier variant 1, grey-streaked beard, dark kaftan, small turban, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.vezir.2.png",
+    "parti": 8,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 3116820,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, Ottoman vizier variant 2, black beard, olive kaftan, small turban, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
   }
 ]
