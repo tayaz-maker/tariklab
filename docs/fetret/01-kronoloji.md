@@ -497,7 +497,7 @@ Bayezid'in ölüm sebebi ihtilaflıdır: intihar (zehir) veya hastalık. Köprü
   - Uzunçarşılı, OT I → Yezdî, Şâmî ve Osmanlı tarihlerinin çoğu hastalık der, İbn Arabşah intihardan söz etmez (`TTK-UZUNCARSILI-OT1`)
 - **Oyundaki varsayılan:** Oyun ölüm sebebi için tek anlatım seçmez: olay metni "esarette öldü" der, intihar ve hastalık anlatımlarını ipucunda verir.
 - **Uzunçarşılı'nın anlatımı (Osmanlı Tarihi I):** Bayezid Akşehir'de 14 Şaban 805 / 9 Mart 1403 Perşembe günü öldü. Uzunçarşılı, Semerkand'a götürüleceğini anlayınca yüzüğündeki zehri içtiğini yazar; Yezdî, Şâmî ve Osmanlı tarihlerinin çoğu ise hastalıktan (nefes darlığı, hunnak, humma) öldüğünü söyler. Doğumu için çoğunlukla 763 / 1362 kabul edilir.
-- Not: Oyun metninde kesin sebep verilmemeli. APZ'nin ravisi: Bayezid'in yanında ölümüne kadar bulunan bir solak (Köprülü 1943). Uzunçarşılı okuması: Abdürrezzak Semerkandî 13 Şaban gecesini verir (OT I dipnotu).
+- Not: Oyun metninde kesin sebep verilmemeli. APZ'nin ravisi: Bayezid'in yanında ölümüne kadar bulunan bir solak (Köprülü 1943). Uzunçarşılı okuması: Abdürrezzak Semerkandî 13 Şaban gecesini verir (OT I dipnotu). Dikkat: Jülyen takviminde 9 Mart 1403 Cuma'dır; Uzunçarşılı'nın yazdığı "Perşembe" 8 Mart'a düşer. Eserdeki gün adı ile tarih birbirini tutmaz; 8 Mart anlatımı gün adıyla uyumludur.
 
 #### Mart 1403 – 1406 — Bayezid'in defni ve Bursa'ya nakli
 
@@ -559,10 +559,10 @@ I. Bayezid Mart 1403 başında Akşehir'de esarette öldü. Yıldırım Bayezid,
   - Wittek, Aka → yalnız "Mart 1403" (`TTK-BELLETEN-WITTEK-1943`)
   - Uzunçarşılı, OT I → zehir içerek intihar (Âşıkpaşazâde, Neşrî, Oruç Bey, Lütfî Paşa, Dukas'a dayanarak) (`TTK-UZUNCARSILI-OT1`)
   - Uzunçarşılı, OT I → Yezdî, Şâmî ve Osmanlı tarihlerinin çoğu hastalık der, İbn Arabşah intihardan söz etmez (`TTK-UZUNCARSILI-OT1`)
-- **Oyundaki varsayılan:** 9 Mart 1403 Perşembe, Akşehir (Uzunçarşılı, Osmanlı Tarihi I ve Belleten). TDV'deki 8 Mart farklı anlatım olarak gösterilir.
+- **Oyundaki varsayılan:** 9 Mart 1403, Akşehir (Uzunçarşılı, Osmanlı Tarihi I ve Belleten). Uzunçarşılı günü Perşembe diye yazar; takvim hesabıyla 9 Mart Cuma, 8 Mart Perşembe'dir. Bu yüzden TDV'deki 8 Mart güçlü bir farklı anlatımdır ve ipucunda gösterilir.
 - **Uzunçarşılı'nın anlatımı (Osmanlı Tarihi I):** Bayezid Akşehir'de 14 Şaban 805 / 9 Mart 1403 Perşembe günü öldü. Uzunçarşılı, Semerkand'a götürüleceğini anlayınca yüzüğündeki zehri içtiğini yazar; Yezdî, Şâmî ve Osmanlı tarihlerinin çoğu ise hastalıktan (nefes darlığı, hunnak, humma) öldüğünü söyler. Doğumu için çoğunlukla 763 / 1362 kabul edilir.
 - Kişiler: Yıldırım Bayezid
-- Not: BRIEF: "8 Mart 1403" tek tarih olarak verilmemeli; TTK yayını (Belleten, Keskin) 9 Mart der. Varsayılan (TTK): 9 Mart 1403; alternatif: 8 Mart (İnalcık). Kendi hesabım: 8 Mart 1403 = Perşembe = 13 Şâban 805; 9 Mart = Cuma = 14 Şâban 805 — fark, hicrî günün akşamdan başlamasıyla açıklanabilir (bu benim yorumum, kaynak değil). Uzunçarşılı okuması: Abdürrezzak Semerkandî 13 Şaban gecesini verir (OT I dipnotu).
+- Not: BRIEF: "8 Mart 1403" tek tarih olarak verilmemeli; TTK yayını (Belleten, Keskin) 9 Mart der. Varsayılan (TTK): 9 Mart 1403; alternatif: 8 Mart (İnalcık). Kendi hesabım: 8 Mart 1403 = Perşembe = 13 Şâban 805; 9 Mart = Cuma = 14 Şâban 805 — fark, hicrî günün akşamdan başlamasıyla açıklanabilir (bu benim yorumum, kaynak değil). Uzunçarşılı okuması: Abdürrezzak Semerkandî 13 Şaban gecesini verir (OT I dipnotu). Dikkat: Jülyen takviminde 9 Mart 1403 Cuma'dır; Uzunçarşılı'nın yazdığı "Perşembe" 8 Mart'a düşer. Eserdeki gün adı ile tarih birbirini tutmaz; 8 Mart anlatımı gün adıyla uyumludur.
 
 #### 9 Mart 1403 – 18 Mayıs 1403 — Ulubat Savaşı
 
@@ -1245,7 +1245,7 @@ Oyunun bugünkü `tarih_verisi.json` dosyasında 29 olay var. Her birinin yeni v
 | Süleyman hazineyle Rumeli'ye geçer (`suleyman_rumeliye_gecer`) | 20 Ağustos 1402 | `kr.suleyman_rumeliye_gecer` | Aynı (20 Ağustos 1402). |
 | Timur İzmir önünde; şehzadeler Timur'a tâbi (`timur_izmir`) | Aralık 1402 | `kr.izmirin_alinmasi` | Aralık 1402 → Uzunçarşılı: şehir 2 Aralık 1402'de alındı; İnalcık: kuşatma 2 Aralık 1402 – 5 Ocak 1403. |
 | Gelibolu Antlaşması (`gelibolu_antlasmasi`) | Şubat 1403 | `kr.gelibolu_antlasmasi` | Şubat 1403 → 1403 (ay ihtilaflı). İmzacı ihtilaflı: Uzunçarşılı Manuel, antlaşma metnini inceleyenler VII. İoannes der. |
-| Yıldırım Bayezid'in ölümü (`bayezid_olumu`) | 8 Mart 1403 | `kr.bayezid_olumu` | 8 Mart → **9 Mart 1403 Perşembe** (Uzunçarşılı ve Belleten). 8 Mart farklı anlatım olarak duruyor. |
+| Yıldırım Bayezid'in ölümü (`bayezid_olumu`) | 8 Mart 1403 | `kr.bayezid_olumu` | 8 Mart → **9 Mart 1403** (Uzunçarşılı ve Belleten). 8 Mart farklı anlatım olarak duruyor; Uzunçarşılı'nın yazdığı gün adı (Perşembe) 8 Mart'a düşer. |
 | Timur Anadolu'dan çekilir (`timur_ayrilir`) | Nisan 1403 | `kr.timur_ayrilir` | Nisan 1403 → yalnızca yıl (1403); Uzunçarşılı "sekiz ay kaldı" der, ay vermez. |
 | Ermeni Beli ve Ulubat muharebeleri (`ulubat`) | Nisan 1403 | `kr.ulubat` | Nisan 1403 → 9 Mart – 18 Mayıs 1403 arası; kesin gün yok. |
 | İsa, Süleyman'ın desteğiyle Anadolu'ya döner (`isa_doner`) | 18 Mayıs 1403 | `kr.isa_donusu` | 18 Mayıs 1403 (tek gün) → Mayıs-Eylül 1403 aralığı; 18 Mayıs Ulubat için üst sınırdır. |
@@ -1278,7 +1278,7 @@ Yeni veride olup eski veride **hiç bulunmayan** kayıt sayısı: 51.
 | # | Brief / ön araştırma ne diyordu | Doğrulama sonucu | Kayıt |
 |---|---|---|---|
 | 1 | Ankara Savaşı "20 Temmuz 1402" olabilir | **Kısmen doğru.** Uzunçarşılı iki tarihi de anar: 20 Temmuz (Yezdî) ve 28 Temmuz (İbn Arabşah); 28 Temmuz'u daha yakın bulur. Oyun 28 Temmuz'u esas alır. (Önceki raporumdaki "20 Temmuz hiçbir kaynakta yok" cümlesi yanlıştı.) | `kr.ankara_savasi` |
-| 2 | Bayezid 8 Mart 1403'te öldü | TTK (Uzunçarşılı ve Belleten) **9 Mart 1403 Perşembe** verir. Uzunçarşılı zehir içerek intihar ettiğini yazar; birçok kaynak hastalık der. | `kr.bayezid_olumu`, `kr.bayezid_olum_sebebi` |
+| 2 | Bayezid 8 Mart 1403'te öldü | TTK (Uzunçarşılı ve Belleten) **9 Mart 1403** verir; Uzunçarşılı'nın yazdığı "Perşembe" ise takvim hesabıyla 8 Mart'a düşer, yani 8 Mart da güçlü bir anlatımdır. Uzunçarşılı zehir içerek intihar ettiğini yazar; birçok kaynak hastalık der. | `kr.bayezid_olumu`, `kr.bayezid_olum_sebebi` |
 | 3 | "16 Aralık 1402: İsa Karesi valisi" | **Yanlış tarihleme.** Uzunçarşılı'ya göre İzmir 2 Aralık 1402'de alındı; İsa bu sırada Balıkesir taraflarında gizleniyordu, sonra Bursa'yı işgal etti. | `kr.izmirin_alinmasi` |
 | 4 | 1403 antlaşmasını İmparator Manuel imzaladı | **İhtilaflı.** Uzunçarşılı (TTK) Manuel der; antlaşma metnini inceleyen çalışmalar Manuel dönmeden, Ocak-Şubat 1403'te VII. İoannes ile yapıldığını söyler. | `kr.gelibolu_antlasmasi` |
 | 5 | Antlaşmada rehin maddesi var | Uzunçarşılı Kasım ile Fatma'nın bu antlaşmayla rehin bırakıldığını yazar; antlaşma metninde böyle bir madde bulunmadığı da aktarılır. İhtilaf kayıtlı. | `kr.rehineler` |

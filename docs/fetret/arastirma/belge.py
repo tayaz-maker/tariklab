@@ -88,7 +88,7 @@ ESLE = [
  ('suleyman_rumeliye_gecer', 'kr.suleyman_rumeliye_gecer', 'Aynı (20 Ağustos 1402).'),
  ('timur_izmir', 'kr.izmirin_alinmasi', 'Aralık 1402 → Uzunçarşılı: şehir 2 Aralık 1402\'de alındı; İnalcık: kuşatma 2 Aralık 1402 – 5 Ocak 1403.'),
  ('gelibolu_antlasmasi', 'kr.gelibolu_antlasmasi', 'Şubat 1403 → 1403 (ay ihtilaflı). İmzacı ihtilaflı: Uzunçarşılı Manuel, antlaşma metnini inceleyenler VII. İoannes der.'),
- ('bayezid_olumu', 'kr.bayezid_olumu', '8 Mart → **9 Mart 1403 Perşembe** (Uzunçarşılı ve Belleten). 8 Mart farklı anlatım olarak duruyor.'),
+ ('bayezid_olumu', 'kr.bayezid_olumu', '8 Mart → **9 Mart 1403** (Uzunçarşılı ve Belleten). 8 Mart farklı anlatım olarak duruyor; Uzunçarşılı\'nın yazdığı gün adı (Perşembe) 8 Mart\'a düşer.'),
  ('timur_ayrilir', 'kr.timur_ayrilir', 'Nisan 1403 → yalnızca yıl (1403); Uzunçarşılı "sekiz ay kaldı" der, ay vermez.'),
  ('ulubat', 'kr.ulubat', 'Nisan 1403 → 9 Mart – 18 Mayıs 1403 arası; kesin gün yok.'),
  ('isa_doner', 'kr.isa_donusu', '18 Mayıs 1403 (tek gün) → Mayıs-Eylül 1403 aralığı; 18 Mayıs Ulubat için üst sınırdır.'),
@@ -132,7 +132,7 @@ o.append("""## 6. Brief'teki ve ön araştırmadaki hatalı ya da doğrulanmayan
 | # | Brief / ön araştırma ne diyordu | Doğrulama sonucu | Kayıt |
 |---|---|---|---|
 | 1 | Ankara Savaşı "20 Temmuz 1402" olabilir | **Kısmen doğru.** Uzunçarşılı iki tarihi de anar: 20 Temmuz (Yezdî) ve 28 Temmuz (İbn Arabşah); 28 Temmuz'u daha yakın bulur. Oyun 28 Temmuz'u esas alır. (Önceki raporumdaki "20 Temmuz hiçbir kaynakta yok" cümlesi yanlıştı.) | `kr.ankara_savasi` |
-| 2 | Bayezid 8 Mart 1403'te öldü | TTK (Uzunçarşılı ve Belleten) **9 Mart 1403 Perşembe** verir. Uzunçarşılı zehir içerek intihar ettiğini yazar; birçok kaynak hastalık der. | `kr.bayezid_olumu`, `kr.bayezid_olum_sebebi` |
+| 2 | Bayezid 8 Mart 1403'te öldü | TTK (Uzunçarşılı ve Belleten) **9 Mart 1403** verir; Uzunçarşılı'nın yazdığı \"Perşembe\" ise takvim hesabıyla 8 Mart'a düşer, yani 8 Mart da güçlü bir anlatımdır. Uzunçarşılı zehir içerek intihar ettiğini yazar; birçok kaynak hastalık der. | `kr.bayezid_olumu`, `kr.bayezid_olum_sebebi` |
 | 3 | "16 Aralık 1402: İsa Karesi valisi" | **Yanlış tarihleme.** Uzunçarşılı'ya göre İzmir 2 Aralık 1402'de alındı; İsa bu sırada Balıkesir taraflarında gizleniyordu, sonra Bursa'yı işgal etti. | `kr.izmirin_alinmasi` |
 | 4 | 1403 antlaşmasını İmparator Manuel imzaladı | **İhtilaflı.** Uzunçarşılı (TTK) Manuel der; antlaşma metnini inceleyen çalışmalar Manuel dönmeden, Ocak-Şubat 1403'te VII. İoannes ile yapıldığını söyler. | `kr.gelibolu_antlasmasi` |
 | 5 | Antlaşmada rehin maddesi var | Uzunçarşılı Kasım ile Fatma'nın bu antlaşmayla rehin bırakıldığını yazar; antlaşma metninde böyle bir madde bulunmadığı da aktarılır. İhtilaf kayıtlı. | `kr.rehineler` |
