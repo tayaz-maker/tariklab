@@ -620,6 +620,11 @@ export function botKarar(durum, veri) {
     for (const n of Object.values(e.kin ?? {})) puan -= n * 0.3;
     for (const n of Object.values(e.huzursuzluk ?? {})) puan -= n * 1.5;
     if (e.bolge) puan -= 12;
+    // Etken: oranlar yüzde puanı, Divan Gücü birikimi aylık puan olarak tartılır (bakım artışı zarardır).
+    for (const id of Object.keys(e.etken ?? {})) {
+      const t = veri.etken[id].etki;
+      puan += ((t.gelir ?? 0) - (t.bakim ?? 0) + (t.muharebe ?? 0)) * 40 + (t.divan ?? 0) * 8;
+    }
     if (sec.etiket === "tarihte_olan" && durum.mod === "tarihi") puan += 1;
     if (puan > enPuan) {
       enPuan = puan;

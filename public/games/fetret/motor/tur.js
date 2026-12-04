@@ -12,7 +12,8 @@ import { gunRitmi } from "./cekirdek/gun.js";
 import { tertipleriIlerlet } from "./tertip.js";
 import { AHIT_ADI, ahitKur, ahitleriIsle } from "./ahit.js";
 import { hedefleriDenetle } from "./hedef.js";
-import { kartCek, kartSec, kartSecenekleri } from "./kartlar.js";
+import { kartCek, kartSec, kartSecenekleri, olayGunu } from "./kartlar.js";
+import { etkenleriIsle } from "./olay.js";
 import { dengeDestegi, ekonomiIsle, ucretliSayisi } from "./ekonomi.js";
 import { divanBirikimi, eylemUygulaIc, kalanEp, orduTavani } from "./eylemler.js";
 import { botKarar, yzDivanEylemi, yzOrduHamlesi, yzSerbestEylemler } from "./rakip.js";
@@ -717,14 +718,19 @@ export function gunIsleIc(durum, veri, ayar = {}) {
     if (sonucKontrol(durum, veri)) return;
     bekleyenleriAyikla(durum, veri);
   }
+  etkenleriIsle(durum, veri);
   if (ritim.ayBasi) divanBirikimi(durum, veri);
   if (ritim.mevsimBasi) mevsimKapat(durum, veri);
   if (durum.sonuc) return;
   rakipleriOynat(durum, veri, ayar);
   if (durum.sonuc) return;
-  if (ritim.mevsimBasi) return;
-  if (ritim.ayBasi) {
+  if (!ritim.mevsimBasi && ritim.ayBasi) {
     ekonomiIsle(durum, veri, { pay: AY_PAYI, hesap: false });
+    konumlariDuzelt(durum, veri);
+    if (sonucKontrol(durum, veri)) return;
+  }
+  // Olay motoru: vakti gelen gecikmeli olaylar ve günün rastgele olay zarı (bütün şehzadeler için).
+  if (olayGunu(durum, veri).length) {
     konumlariDuzelt(durum, veri);
     sonucKontrol(durum, veri);
   }

@@ -34,7 +34,9 @@ export { TERTIP_TURLERI, tertipHizi, kesifOlasiligi, tertipBasariOlasiligi, tert
 export { AHIT_SURESI, AHIT_ADI, ahitDegerlendir } from "./ahit.js";
 export { DIVAN, divanArtisi, MALIYET, SINIF, EYLEM_ADI, SALMA_ARASI, SALMA_CARPANI, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi, TARAFTAR_BOLUGU } from "./eylemler.js";
 export { EKONOMI, UCRETLI, gelirDokumu, giderDokumu, dengeDestegi, ucretliSayisi, ucretliBedeli } from "./ekonomi.js";
-export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri } from "./kartlar.js";
+export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri, olayUygun } from "./kartlar.js";
+export { ETKEN_ALANLARI, OLAY, etkenCarpani, etkenEkle, etkenleri, etkenToplami, gunlukOlasilik, toplamOlasilik, olayTohumu } from "./olay.js";
+import { etkenleri as etkenListesi } from "./olay.js";
 export { hedefDurumu } from "./hedef.js";
 export { DUNYA_OLAYLARI, AHIT_RET_KINI, AY_PAYI } from "./tur.js";
 export { KUSATMA_MEVSIM_GUNU, YURUYUS, kusatmaSuresi, yuruyusSuresi } from "./savas.js";
@@ -224,6 +226,8 @@ export function ozet(durum, veri) {
     ahitler: durum.ahitler.map((x) => ({ ...x })),
     tertipler: durum.tertipler.filter((t) => t.kim === oyuncu).map((t) => ({ ...t, metin: tertipMetni(veri, t), hazir: t.guc >= 100 })),
     bayraklar: { ...durum.bayraklar },
+    // Oyuncunun yürürlükteki etkenleri: ad, açıklama, etki alanları ve kalan gün (null: kalıcı).
+    etkenler: etkenListesi(durum, oyuncu).map((e) => ({ id: e.id, ad: veri.etken[e.id].ad, aciklama: veri.etken[e.id].aciklama, etki: { ...veri.etken[e.id].etki }, kaynak: e.kaynak, kalan: e.bitis === null ? null : Math.max(0, e.bitis - durum.gun) })),
   };
 }
 

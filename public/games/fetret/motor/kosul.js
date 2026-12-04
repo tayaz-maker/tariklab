@@ -7,6 +7,7 @@ import { ESIK, gemiDostu, hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat
 import { konumlariDuzelt, tahtSehri } from "./savas.js";
 import { zindandanCik, zindandanKac } from "./kardes.js";
 import { ahitKur } from "./ahit.js";
+import { etkenEkle, gecikmeEkle } from "./olay.js";
 
 /**
  * Ortak koşul değerlendirici. Olay kartları, kart seçenekleri ve hedefler aynı dili kullanır.
@@ -299,7 +300,11 @@ export function etkiUygula(durum, veri, p, etki, neden = "Olay") {
       zindandanCik(durum, veri, q, null);
     }
   }
-  if (etki.kart) durum.planliKartlar.push({ id: etki.kart.id, tur: durum.tur + etki.kart.tur });
+  // Zincir kartı yalnız oyuncunun destesine girer (rakiplerin mevsim çekilişi yoktur).
+  if (etki.kart && p === durum.oyuncu) durum.planliKartlar.push({ id: etki.kart.id, tur: durum.tur + etki.kart.tur });
+  // Etken: süreli değiştirici (gün; null kalıcı). Gecikme: günler sonra, belli olasılıkla gelen olay.
+  for (const [id, gun] of Object.entries(etki.etken ?? {})) etkenEkle(durum, veri, p, id, gun, neden);
+  if (etki.gecikme) gecikmeEkle(durum, p, etki.gecikme);
   for (const [kim, alt] of Object.entries(etki.rakip ?? {})) {
     const q = kim === "@enGuclu" ? enGucluRakip(durum, veri, p) : kim;
     if (!q || q === p || !durum.sehzadeler[q].hayatta) continue;

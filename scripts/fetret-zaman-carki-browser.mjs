@@ -156,6 +156,12 @@ try {
   }
   const carkTarihi = (sayfa) => sayfa.textContent('[data-is="zaman-carki"] .zc-gun');
   const carkHali = (sayfa) => sayfa.getAttribute('[data-is="zaman-carki"]', "data-durum");
+  const duranaDek = (sayfa) =>
+    sayfa.waitForFunction(
+      () => document.querySelector('[data-is="zaman-carki"]').dataset.durum === "duruyor",
+      null,
+      { timeout: 30000 },
+    );
 
   const o = await oyunAc({ width: 1366, height: 768 }, "?sehzade=mehmed&tohum=cark1");
   assert.equal(await carkTarihi(o), "1 Eylül 1402", "oyun güzün ilk gününde açılır");
@@ -182,19 +188,26 @@ try {
   await o.keyboard.press("5");
   await o.click('[data-is="zaman-carki"] .zc-ana');
   assert.equal(await carkHali(o), "akiyor");
-  await o.waitForFunction(() => window.__fetret.durum().tur === 1, null, { timeout: 30000 });
+  // Mevsim içinde bir olay çıkarsa saat o gün durur: karar verilir, saat yeniden başlatılır.
+  for (let i = 0; i < 8; i++) {
+    await duranaDek(o);
+    if ((await oyunDurumu(o)).tur >= 1) break;
+    await pencereleriKapat(o);
+    await o.click('[data-is="zaman-carki"] .zc-ana');
+  }
   assert.equal(await carkHali(o), "duruyor", "mevsim kapanınca saat durur");
   assert.equal(await carkTarihi(o), "1 Aralık 1402");
   await cek(o, "6-oyun-masaustu-mevsim-kapandi");
   await pencereleriKapat(o);
 
   // Ay sonu adımı mevsimi kapatmaz: 1 Ocak'ta ayın geliri işlenir, oyun aynı mevsimde kalır.
-  await o.click('[data-is="zaman-carki"] [data-adim="ay"]');
-  await o.waitForFunction(
-    () => document.querySelector('[data-is="zaman-carki"] .zc-gun').textContent === "1 Ocak 1403",
-    null,
-    { timeout: 30000 },
-  );
+  for (let i = 0; i < 8 && (await carkTarihi(o)) !== "1 Ocak 1403"; i++) {
+    await o.click('[data-is="zaman-carki"] [data-adim="ay"]');
+    await o.waitForTimeout(150);
+    await duranaDek(o);
+    if ((await carkTarihi(o)) !== "1 Ocak 1403") await pencereleriKapat(o);
+  }
+  assert.equal(await carkTarihi(o), "1 Ocak 1403");
   assert.equal((await oyunDurumu(o)).tur, 1);
   assert.equal(
     await o.evaluate(() => window.__fetret.durum().gun),
@@ -290,6 +303,42 @@ try {
   assert.equal(await v.locator('[data-is="yuruyus"]').count(), 0);
   assert.equal(await v.locator(".yuruyus-oku").count(), 0);
   await v.close();
+
+  // Olay motoru: gecikmeli olay vakti gelince karar olarak çıkar; seçim bir etken bırakır, Divan sekmesinde görünür.
+  const e = await oyunAc({ width: 1366, height: 768 }, "?sehzade=suleyman&tohum=olay1");
+  await pencereleriKapat(e);
+  await e.evaluate(() => {
+    const d = window.__fetret.durum();
+    d.gecikenler.push({
+      gun: d.gun + 1,
+      kim: "suleyman",
+      kart: "olay_kervan_eskiyasi",
+      olasilik: 1,
+    });
+  });
+  await e.click('[data-is="zaman-carki"] [data-adim="gun"]');
+  await e.waitForSelector('.perde [data-secenek="temizle"]');
+  assert.match(
+    await e.textContent('.perde [data-secenek="temizle"]'),
+    /Güvenli yollar: Gelir \+%8 \(1 yıl\)/,
+    "etken rozeti tanımdan üretilir",
+  );
+  assert.match(
+    await e.textContent('.perde [data-secenek="birak"]'),
+    /Kesik yollar: Gelir −%6 \(6 ay\)/,
+  );
+  await cek(e, "10-oyun-olay-karti");
+  await e.locator('.perde [data-secenek="temizle"]').click();
+  await e.waitForFunction(() => window.__fetret.durum().etkenler.length === 1);
+  await pencereleriKapat(e);
+  await e.waitForSelector('[data-is="etkenler"] [data-etken="guvenli_yollar"]');
+  assert.match(
+    await e.textContent('[data-is="etkenler"]'),
+    /Güvenli yollar.*Gelir \+%8.*360 gün kaldı/s,
+  );
+  await e.locator('[data-is="etkenler"]').scrollIntoViewIfNeeded();
+  await cek(e, "11-oyun-etkenler");
+  await e.close();
 
   // Telefon: çark, harita, panel ve "Mevsimi bitir" birlikte sığar.
   for (const [en, boy] of [

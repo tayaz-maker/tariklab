@@ -28,8 +28,13 @@ export const RAKIP_KOSUL_ANAHTARLARI = ["durum", "yaka", "saray", "sahip", "sahi
 export const ETKI_ANAHTARLARI = [
   "akce", "asker", "mesruiyet", "sadakat", "hafiza", "bayrak", "bolge", "kin", "ittifak", "ittifakBoz", "huzursuzluk",
   "yikim", "kale", "bezginlik", "tedbir", "aktorOl", "aktorTaraf", "tertip", "kart", "rakip", "saray", "kacis", "tutsakSal",
-  "makam", "ahit",
+  "makam", "ahit", "etken", "gecikme",
 ];
+
+/** Etkenin (süreli değiştirici) dokunabildiği alanlar: gelir, bakim, muharebe oran (0.1 = %10); divan aylık puan. */
+export const ETKEN_ALANLARI = ["gelir", "bakim", "muharebe", "divan"];
+/** Rastgele olayın en kısa ortalama gerçekleşme süresi (gün). */
+export const EN_AZ_MTTH = 30;
 
 export const AKTOR_JOKERLERI = ["@bey", "@vezir", "@ulema", "@saray"];
 export const BOLGE_JOKERLERI = ["@konum", "@hepsi", "@rastgele", "@kusatilan", "@kusatma", "@taht"];
@@ -99,6 +104,10 @@ export function veriHazirla({ tarih, oyun, kartlar }) {
     akis,
     kart,
     kartSirasi: (kartlar?.kartlar ?? []).map((k) => k.id),
+    // Olay motoru: `olay: true` kartlar (rastgele ve gecikmeli olaylar) ve etken tanımları.
+    olaySirasi: (kartlar?.kartlar ?? []).filter((k) => k.olay).map((k) => k.id),
+    etken: Object.fromEntries((kartlar?.etkenler ?? []).map((e) => [e.id, e])),
+    etkenSirasi: (kartlar?.etkenler ?? []).map((e) => e.id),
     kaynak: tarih.kaynaklar,
   });
 }
@@ -333,6 +342,20 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
       else if (Math.abs(n) > sinirDegeri) s.push(`${ad}: ${alan}.${k} = ${n} çok büyük (en çok ±${sinirDegeri})`);
     }
   };
+  const etkenIds = new Set(dizi(kartlar?.etkenler).map((e) => e.id));
+  for (const e of dizi(kartlar?.etkenler)) {
+    const ad = `etken ${e.id ?? "?"}`;
+    if (!/^[a-z0-9_]+$/.test(e.id ?? "")) s.push(`${ad}: id yalnız küçük harf, rakam ve alt çizgi içermeli`);
+    if (typeof e.ad !== "string" || e.ad.length < 3 || e.ad.length > 40) s.push(`${ad}: ad 3-40 karakter olmalı`);
+    if (typeof e.aciklama !== "string" || e.aciklama.length < 10) s.push(`${ad}: açıklama zorunlu`);
+    const alanlar = Object.keys(e.etki ?? {});
+    if (!alanlar.length) s.push(`${ad}: en az bir etki alanı gerekli`);
+    for (const alan of alanlar) {
+      if (!ETKEN_ALANLARI.includes(alan)) s.push(`${ad}: bilinmeyen etken alanı '${alan}'`);
+      else if (!Number.isFinite(e.etki[alan]) || e.etki[alan] === 0 || Math.abs(e.etki[alan]) > (alan === "divan" ? 1 : 0.3)) s.push(`${ad}: ${alan} değeri sınır dışında`);
+    }
+  }
+  if (etkenIds.size !== dizi(kartlar?.etkenler).length) s.push("etkenler: yinelenen id");
   const etkiDenetle = (ad, e, derin = true) => {
     if (e === undefined) return;
     if (!e || typeof e !== "object" || Array.isArray(e)) return void s.push(`${ad}: etki nesne olmalı`);
@@ -372,6 +395,18 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
       if (!aktorIds.has(a)) s.push(`${ad}: aktorTaraf içinde bilinmeyen aktör ${a}`);
       if (kim !== null && kim !== "@oyuncu" && !sehzadeIds.has(kim)) s.push(`${ad}: aktorTaraf değeri hatalı`);
     }
+    for (const [id, gun] of Object.entries(e.etken ?? {})) {
+      if (!etkenIds.has(id)) s.push(`${ad}: bilinmeyen etken ${id}`);
+      if (gun !== null && !(Number.isInteger(gun) && gun >= 10 && gun <= 3650)) s.push(`${ad}: etken süresi 10-3650 gün ya da null olmalı`);
+    }
+    if (e.gecikme) {
+      const g = e.gecikme;
+      const hedef = dizi(kartlar?.kartlar).find((x) => x.id === g.kart);
+      if (!hedef) s.push(`${ad}: gecikmeli olay bulunamadı (${g.kart})`);
+      else if (!hedef.olay) s.push(`${ad}: gecikmeli olay 'olay: true' kart olmalı (${g.kart})`);
+      if (!(Number.isInteger(g.gun) && g.gun >= 1 && g.gun <= 1080)) s.push(`${ad}: gecikme.gun 1-1080 olmalı`);
+      if (g.olasilik !== undefined && !(g.olasilik > 0 && g.olasilik <= 1)) s.push(`${ad}: gecikme.olasilik 0-1 arası olmalı`);
+    }
     if (e.kart) {
       if (!kartIds.has(e.kart.id)) s.push(`${ad}: zincirdeki kart bulunamadı (${e.kart.id})`);
       if (!(Number.isInteger(e.kart.tur) && e.kart.tur >= 1 && e.kart.tur <= 12)) s.push(`${ad}: kart.tur 1-12 olmalı`);
@@ -407,6 +442,14 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     kaynakListesi(ad, k.kaynak);
     if (typeof k.kaynakNotu !== "string" || k.kaynakNotu.trim().length < 15) s.push(`${ad}: kaynak notu yok ya da çok kısa`);
     if (k.celiski !== undefined && typeof k.celiski !== "boolean") s.push(`${ad}: celiski true/false olmalı`);
+    // Olay motoru alanları: `olay` kartı mevsim çekilişinden çıkarır; `mtth` rastgele olayın ortalama süresidir (gün).
+    if (k.olay !== undefined && k.olay !== true) s.push(`${ad}: olay yalnız true olabilir`);
+    if (k.mtth !== undefined) {
+      if (!k.olay) s.push(`${ad}: mtth yalnız 'olay: true' kartta olur`);
+      if (!(Number.isFinite(k.mtth) && k.mtth >= EN_AZ_MTTH)) s.push(`${ad}: mtth en az ${EN_AZ_MTTH} gün olmalı`);
+    }
+    if (k.tekrarGun !== undefined && !(Number.isInteger(k.tekrarGun) && k.tekrarGun >= 90)) s.push(`${ad}: tekrarGun en az 90 olmalı`);
+    if (k.olay && (k.zorunlu || k.agirlik !== undefined)) s.push(`${ad}: olay kartında zorunlu ve agirlik kullanılmaz`);
     kosulDenetle(ad, k.kosul);
     if (!Array.isArray(k.secenekler) || k.secenekler.length < 2 || k.secenekler.length > 4) s.push(`${ad}: 2-4 seçenek gerekli`);
     const secIds = new Set();
@@ -418,6 +461,7 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
       if (secIds.has(sec.id)) s.push(`${sad}: yinelenen seçenek`);
       secIds.add(sec.id);
       if (!ETIKETLER.includes(sec.etiket)) s.push(`${sad}: seçenek etiketi eksik`);
+      if (sec.yz !== undefined && !(Number.isFinite(sec.yz) && sec.yz >= 0)) s.push(`${sad}: yz ağırlığı sıfır ya da artı sayı olmalı`);
       if (!sec.kosul) kosulsuz++;
       kosulDenetle(sad, sec.kosul);
       etkiDenetle(sad, sec.etki);

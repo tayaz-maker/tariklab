@@ -56,6 +56,24 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   Tasarım belgesindeki başlangıç sayıları (tavan 6, beceriye bağlı birikim) ölçümde dengeyi bozdu (tavan 6'da Musa'nın
   zaferi %6'ya indi, beceri payı Mehmed'i %37'ye çıkardı); bu yüzden tavan 4, beceri payı şimdilik 0. Bedelin eyleme
   göre 1–3 olması karar sistemiyle (PR-1c) birlikte ele alınacak.
+- **Olay motoru (PR-1c, 1. parça):** `motor/olay.js`. Üç parça:
+  - *Rastgele olaylar:* `kartlar.json` içinde `olay: true` ve `mtth` (ortalama gerçekleşme süresi, gün) taşıyan kartlar.
+    Mevsim çekilişine girmezler; her gün her şehzade için tek zar atılır (olasılık `1 − 2^(−Σ 1/mtth)`), çıkan olay
+    1/mtth ağırlığıyla seçilir. Oyuncuya karar olarak gelir (saat durur); rakipler de yaşar ve `yz` ağırlığıyla seçer
+    (rakibin olayı oyuncunun günlüğünde görünmez). Olay zarı ayrı sayaçtandır (`durum.olayZar`): olay çıkmayan gün ana
+    zar dizisine dokunmaz. Şimdilik 9 örnek olay var; hepsi kurgudur (`alternatif`), tarih iddiası taşımaz.
+  - *Etkenler:* süreli değiştiriciler (`kartlar.json > etkenler`, 8 tanım). Alanlar: `gelir`, `bakim`, `muharebe` (oran)
+    ve `divan` (aylık puan). Etki dilinde `etken: { id: gün }`; aynı etken yığılmaz, süresi uzar; günü dolunca kalkar.
+    Gelir, gider ve muharebe dökümünde "Etkenler" kalemi olarak, Divan sekmesinde ad, etki ve kalan günle görünür.
+  - *Gecikmeli etkiler:* etki dilinde `gecikme: { gun, olasilik, kart }`; vakti gelince olay olarak çıkar, koşulu
+    tutmuyorsa 30 gün bekleyip düşer.
+  - Seçenek rozetleri (ipuçları) etken tanımından kendiliğinden üretilir: "Güvenli yollar: Gelir +%8 (1 yıl)".
+  - Yeni kayıt alanları: `olayZar`, `etkenler`, `gecikenler`, `olayGunleri` (eski kayıt açılır; kayıt sürümü 2 kalır).
+  - Denge (200 oyun): %30 · %30,5 · %13,5 · %6; öncekiyle örneklem hatası içinde aynı.
+  - Yol üstünde iki eski hata düzeldi: mevsim ortasında geçersizleşen hazır tertip artık listelenmiyor; hazinede
+    yuvarlamadan doğan `-0` kayıt biçimini bozmuyor.
+- PR-1c devamı: divan kararlarının veri biçimine taşınması (bedel 1–3, bekleme süresi), tarihî olayların tarih
+  aralığıyla tetiklenmesi, mevsim kartlarının güne yayılması, ipucu kalıplarının üç dile açılması.
 - Saatin yalnız tercihleri (hız, biçim, durma ayarları) `tariklab.fetret.saat` anahtarında durur; gün oyun kaydındadır.
 - Saat kuralı: takvim önce bir gün ilerler, sonra varılan gün işlenir; saat bir olayda durduğunda görünen tarih olayın tarihidir.
 - **Denge ölçümü (200 oyun, bot), zafer oranı:** mevsim motoru Süleyman %24,5 · Mehmed %26 · Musa %15 · İsa %4;

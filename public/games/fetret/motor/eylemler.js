@@ -1,3 +1,4 @@
+import { etkenToplami } from "./olay.js";
 import { sans, sinirla, zarAralik } from "./rng.js";
 import { MESRUIYET_ADI } from "./veri.js";
 import {
@@ -6,7 +7,7 @@ import {
 import { hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat.js";
 import { DURUSLAR, DURUS_ADI, EN_AZ_SEFER_ASKERI, hucumYap, intikalHedefleri, seferHedefleri, yuruyusBaslat, yuruyusIptal } from "./savas.js";
 import { esirDus, kardesKani, saliver, zindandanKac } from "./kardes.js";
-import { TERTIP_TURLERI, tertipBaslat, tertipMetni, tertipSecenekleri, tertipUygula } from "./tertip.js";
+import { TERTIP_TURLERI, tertipBaslat, tertipGecerli, tertipMetni, tertipSecenekleri, tertipUygula } from "./tertip.js";
 import { AHIT_ADI, ahitDegerlendir, ahitKur, aralarindaKusatma } from "./ahit.js";
 import { eHali, iHali, inHali } from "./dil.js";
 import { UCRETLI, gelirDokumu, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
@@ -81,7 +82,8 @@ export const DIVAN = { tavan: 4, baslangic: 3, taban: 1, beceri: 0, bedel: 1 };
 /** Bir ayda biriken Divan Gücü. */
 export function divanArtisi(durum, veri, p) {
   const yonetim = (veri.sehzade[p].beceri?.yonetim ?? 0) + makamBecerisi(durum, veri, p, "vezir");
-  return Math.round((DIVAN.taban + DIVAN.beceri * yonetim) * 100) / 100;
+  // Etkenler (süreli olay etkileri) aylık birikime eklenir ya da ondan düşer; birikim eksiye inmez.
+  return Math.max(0, Math.round((DIVAN.taban + DIVAN.beceri * yonetim + etkenToplami(durum, veri, p, "divan")) * 100) / 100);
 }
 
 /** Ay başı: yaşayan her şehzadenin Divan Gücü birikir. */
@@ -240,7 +242,7 @@ export function gecerliEylemler(durum, veri, p) {
       }
     }
     for (const t of tertipSecenekleri(durum, veri, p)) liste.push({ tip: "tertip", ...t });
-    for (const t of durum.tertipler) if (t.kim === p && t.guc >= 100) liste.push({ tip: "tertipUygula", id: t.id });
+    for (const t of durum.tertipler) if (t.kim === p && t.guc >= 100 && tertipGecerli(durum, t)) liste.push({ tip: "tertipUygula", id: t.id });
     if (s.akce >= MALIYET.tedbir && s.tedbir < 4) liste.push({ tip: "tedbir" });
     for (const q of rakipler) {
       if (durum.sehzadeler[q].durum === "tutsak" && durum.sehzadeler[q].tutan === p) {

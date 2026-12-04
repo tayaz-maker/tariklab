@@ -1,6 +1,6 @@
 // FETRET arayüzü: yan panelin sekmeleri. Her işlev güncel durumdan bir DOM parçası kurar.
 // Kural yoktur: eylem listesi motordan (M.eylemler) gelir, burada yalnız yerleştirilir.
-import { h, sayi, isaretli, yuzde, simge, etkiRozetleri, dokumTablosu, tarihRozeti } from "./parcalar.js";
+import { h, sayi, isaretli, yuzde, simge, etkiRozetleri, etkenParcalari, dokumTablosu, tarihRozeti } from "./parcalar.js";
 import { aktorPenceresi, gunlukSatiri, yilTablosu, kaynaklarPenceresi, kinMetni } from "./pencereler.js";
 import { sozDefteriBolumu, sozSecenekMetni } from "./anlati.js";
 import { tarihYaz } from "./zaman-carki.js";
@@ -293,7 +293,23 @@ export function sekmeDivan(U) {
   const sozUyarisi = yakinSozler.length
     ? h("section", { class: "bolum soz-uyarisi", "data-is": "soz-uyarisi" }, h("h3", {}, simge("ulema"), `Vadesi yaklaşan söz (${yakinSozler.length})`), yakinSozler.map((x) => h("button", { class: "tehdit tehdit-orta", type: "button", onclick: () => U.aktorAc(x.kime) }, h("span", { class: "tehdit-metin" }, `${x.kimeAd}: ${sozSecenekMetni(U, x)}`), h("span", { class: `rozet rozet-${x.kalan <= 1 ? "kotu" : "notr"}` }, `${x.kalan} mevsim`))))
     : null;
-  return h("div", {}, tehdit, sozUyarisi, rehber, ordu, divan, siyasetler);
+  // Etkenler: olayların bıraktığı süreli etkiler (ad, etki, kalan süre, kaynak olay).
+  const etkenler = o.etkenler.length
+    ? h(
+        "section",
+        { class: "bolum etkenler", "data-is": "etkenler" },
+        h("h3", {}, simge("gunluk"), `Etkenler (${o.etkenler.length})`),
+        o.etkenler.map((e) =>
+          h(
+            "div",
+            { class: "etken", "data-etken": e.id },
+            h("div", { class: "etken-ust" }, h("b", {}, e.ad), h("span", { class: "rozetler" }, etkenParcalari(e.etki).map((x) => h("span", { class: `rozet rozet-${x.ton}` }, x.metin))), h("span", { class: "etken-sure" }, e.kalan === null ? "kalıcı" : `${e.kalan} gün kaldı`)),
+            h("p", {}, e.aciklama, e.kaynak ? ` (${e.kaynak})` : ""),
+          ),
+        ),
+      )
+    : null;
+  return h("div", {}, tehdit, sozUyarisi, rehber, ordu, etkenler, divan, siyasetler);
 }
 
 // ---------------------------------------------------------------------------------------------

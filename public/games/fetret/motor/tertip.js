@@ -121,7 +121,8 @@ export function tertipBaslat(durum, veri, p, secim) {
   return t;
 }
 
-function tertipGecerli(durum, t) {
+/** Tertip hâlâ uygulanabilir mi? Hedef il el değiştirdiyse, hedef ya da kuran sahadan çekildiyse düşer. */
+export function tertipGecerli(durum, t) {
   const kim = durum.sehzadeler[t.kim];
   const hedef = durum.sehzadeler[t.hedef];
   if (!kim.hayatta || kim.durum === "tutsak" || !hedef.hayatta) return false;

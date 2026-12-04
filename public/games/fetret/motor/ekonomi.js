@@ -1,3 +1,4 @@
+import { etkenCarpani } from "./olay.js";
 import { bolgeleri, gucPayi, gunlugeYaz, hamGelir, ittifakli, makamBecerisi, mesruiyetEkle, ozellikVar, siyasetCarpani, yasayanlar } from "./durum.js";
 
 /** Ekonominin sabitleri tek yerde durur; denge ayarı buradan yapılır. */
@@ -66,7 +67,7 @@ export function dengeDestegi(durum, veri, p) {
   return Math.min(destek, EKONOMI.dengeEnCok);
 }
 
-const yuvarla = (x) => Math.round(x * 10) / 10;
+const yuvarla = (x) => Math.round(x * 10) / 10 + 0;
 
 /** Mevsimlik gelirin kalem kalem dökümü. Arayüz bunu aynen gösterir; ekonomi bunu aynen uygular. */
 export function gelirDokumu(durum, veri, p) {
@@ -93,6 +94,7 @@ export function gelirDokumu(durum, veri, p) {
   const vezir = makamBecerisi(durum, veri, p, "vezir");
   carp("Vezirin idaresi", 1 + EKONOMI.vezir * vezir);
   carp("Siyasetler", siyasetCarpani(durum, veri, p, "gelir"));
+  carp("Etkenler (süreli olay etkileri)", etkenCarpani(durum, veri, p, "gelir"));
   if (ozellikVar(veri, p, "zevke_duskun") && vezir < 7) carp("Dirayetli vezir yok; işler savsaklanıyor", 0.9);
   const z = veri.zorluk[durum.zorluk];
   carp("Zorluk ayarı", p === durum.oyuncu ? z.oyuncuGelir : z.rakipGelir);
@@ -128,6 +130,7 @@ export function giderDokumu(durum, veri, p) {
   };
   carp("Geniş ülkenin garnizon yükü", 1 + EKONOMI.yayilma * Math.max(0, bolgeleri(durum, p).length - 4));
   carp("Siyasetler", siyasetCarpani(durum, veri, p, "bakim"));
+  carp("Etkenler (süreli olay etkileri)", etkenCarpani(durum, veri, p, "bakim"));
   return { toplam: yuvarla(gider), kalemler };
 }
 
@@ -147,7 +150,8 @@ export function ekonomiIsle(durum, veri, { pay = 1, hesap = true } = {}) {
     const gelir = gelirDokumu(durum, veri, p).toplam;
     const gider = giderDokumu(durum, veri, p).toplam;
     // Aylık pay küsuratlıdır: onda bire yuvarlamak her ay kayıp biriktirirdi, binde bire yuvarlanır.
-    s.akce = Math.round((s.akce + (gelir - gider) * pay) * 1000) / 1000;
+    // `+ 0`: küçük bir eksi tutar yuvarlanınca -0 çıkabilir; durum düz JSON kalsın diye 0'a çevrilir.
+    s.akce = Math.round((s.akce + (gelir - gider) * pay) * 1000) / 1000 + 0;
     if (hesap) s.akce = yuvarla(s.akce);
     if (hesap && s.akce < 0) {
       // Ulufe çıkmadı: parayla gelen parasız kalınca ilk giden olur. Ücretli yoksa ordunun bir kısmı dağılır.
