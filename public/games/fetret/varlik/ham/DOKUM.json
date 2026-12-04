@@ -1238,5 +1238,25 @@
     "arac": "Grok Imagine",
     "istem": "Harvest fields, open left stubble, no text.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "kapak/kapak.png",
+    "parti": 33,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2540692,
+    "arac": "Grok Imagine",
+    "istem": "Cover, four princes around an empty throne, quiet lower ground, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "kapak/og.png",
+    "parti": 33,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3446691,
+    "arac": "Grok Imagine",
+    "istem": "Social cover, four princes around an empty throne, no text.",
+    "tarih": "2026-12-04"
   }
 ]
