@@ -1293,7 +1293,27 @@
           "esnaf_berati"
         ]
       },
-      "tarihRef": "suleyman"
+      "tarihRef": "suleyman",
+      "anaHedef": {
+        "ad": "Bayezid'in mirası",
+        "aciklama": "On sekiz ilin hepsini tut ve dört meşruiyet çubuğunu da 45'in üstünde tut: kardeşin yaşasa da iki yaka tek elde toplanmış olur.",
+        "kosul": {
+          "durum": "hukumdar",
+          "sahipSayisi": {
+            "enAz": 18
+          },
+          "mesruiyetEnAz": {
+            "hanedan": 45,
+            "ulema": 45,
+            "gazi": 45,
+            "halk": 45
+          }
+        },
+        "etiket": "alternatif",
+        "kaynak": [
+          "KURGU"
+        ]
+      }
     },
     {
       "id": "mehmed",
@@ -1344,7 +1364,27 @@
           "vakif_muafiyeti"
         ]
       },
-      "tarihRef": "mehmed"
+      "tarihRef": "mehmed",
+      "anaHedef": {
+        "ad": "Devleti derle",
+        "aciklama": "On sekiz ilin hepsini tut ve dört meşruiyet çubuğunu da 45'in üstünde tut: kardeşin yaşasa da iki yaka tek elde toplanmış olur.",
+        "kosul": {
+          "durum": "hukumdar",
+          "sahipSayisi": {
+            "enAz": 18
+          },
+          "mesruiyetEnAz": {
+            "hanedan": 45,
+            "ulema": 45,
+            "gazi": 45,
+            "halk": 45
+          }
+        },
+        "etiket": "alternatif",
+        "kaynak": [
+          "KURGU"
+        ]
+      }
     },
     {
       "id": "musa",
@@ -1390,7 +1430,24 @@
           "garibe_arka"
         ]
       },
-      "tarihRef": "musa"
+      "tarihRef": "musa",
+      "anaHedef": {
+        "ad": "İki yakanın tahtı",
+        "aciklama": "Edirne elindeyken on beş ili tut: sürgünden gelen şehzade ülkenin fiilî sahibi olur.",
+        "kosul": {
+          "durum": "hukumdar",
+          "sahip": [
+            "edirne"
+          ],
+          "sahipSayisi": {
+            "enAz": 15
+          }
+        },
+        "etiket": "alternatif",
+        "kaynak": [
+          "KURGU"
+        ]
+      }
     },
     {
       "id": "isa",
@@ -1440,7 +1497,24 @@
           "timar_bollugu"
         ]
       },
-      "tarihRef": "isa"
+      "tarihRef": "isa",
+      "anaHedef": {
+        "ad": "İki yakanın tahtı",
+        "aciklama": "Bursa elindeyken on beş ili tut: en zayıf başlayan şehzade ülkenin fiilî sahibi olur.",
+        "kosul": {
+          "durum": "hukumdar",
+          "sahip": [
+            "bursa"
+          ],
+          "sahipSayisi": {
+            "enAz": 15
+          }
+        },
+        "etiket": "alternatif",
+        "kaynak": [
+          "KURGU"
+        ]
+      }
     }
   ],
   "aktorler": [

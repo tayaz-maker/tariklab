@@ -11,6 +11,7 @@ import { gunRitmi } from "./cekirdek/gun.js";
 import { tertipleriIlerlet } from "./tertip.js";
 import { AHIT_ADI, ahitKur, ahitleriIsle } from "./ahit.js";
 import { hedefleriDenetle } from "./hedef.js";
+import { oyunSonuDenetle } from "./oyunsonu.js";
 import { kartCek, kartSec, kartSecenekleri, olayGunu } from "./kartlar.js";
 import { etkenleriIsle } from "./olay.js";
 import { talepleriIsle } from "./hizip.js";
@@ -668,6 +669,7 @@ function mevsimKapat(durum, veri) {
   surgunler(durum, veri);
   ahitleriIsle(durum, veri);
   hedefleriDenetle(durum, veri);
+  oyunSonuDenetle(durum, veri);
   dunyaOlaylari(durum, veri, "son");
   yilSonuKaydi(durum, veri);
   durum.tur += 1;

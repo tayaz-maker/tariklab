@@ -555,7 +555,7 @@ export function sekmeHedefler(U) {
     "div",
     {},
     h("p", { class: "dipnot" }, "Hedefler şehzadene özgü yol haritasıdır: zorunlu değildir, ama her biri bir ödül verir ve çoğu tarihteki bir dönemece dayanır."),
-    hedefPaneli({ hedefler }),
+    hedefPaneli({ hedefler, ana: M.anaHedefDurumu(d, veri, d.oyuncu) }),
     hedefler.map((x) =>
       h(
         "article",

@@ -33,3 +33,17 @@
 .hedef-ilerleme li.gecti {
   opacity: 0.6;
 }
+
+.hedef-ana {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}
+.hedef-ana h4,
+.hedef-ana p {
+  margin: 0 0 0.25rem;
+}
+.hedef-ana progress {
+  width: 100%;
+}

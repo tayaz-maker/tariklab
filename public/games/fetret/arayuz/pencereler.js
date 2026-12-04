@@ -314,7 +314,7 @@ export function yilTablosu(U, kayit) {
   );
 }
 
-const SONUC_BASLIGI = { zafer: "Taht senin", olum: "Yolun sonu", fetret: "Fetret sürüyor" };
+const SONUC_BASLIGI = { zafer: "Taht senin", olum: "Yolun sonu", yenilgi: "Yolun sonu", fetret: "Fetret sürüyor" };
 
 /** Oyun sonu: sonuç, tarihten sapmalar, istatistikler. */
 /** Oyuncu öldüyse: kim, ne zaman, nasıl; ondan önce nasıl ele geçti. */

@@ -38,6 +38,7 @@ export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri, olayUygun 
 export { ETKEN_ALANLARI, OLAY, etkenCarpani, etkenEkle, etkenleri, etkenToplami, gunlukOlasilik, toplamOlasilik, olayOlasiligi, olayTohumu } from "./olay.js";
 import { etkenleri as etkenListesi } from "./olay.js";
 export { HEDEF, etkinHedef, hedefDurumu, hedefIlerlemesi } from "./hedef.js";
+export { OYUN_SONU, anaHedefDurumu, cokusDurumu, sabitOlumTakvimi } from "./oyunsonu.js";
 export { donemSonu } from "./donem.js";
 export { AILE, YAS_SIRASI, BAG_ADI, haneUyeleri, rehineleri, rehineAdaylari, rehineGeriVerir, uyeTanimi, verasetDurumu, evli } from "./aile.js";
 import { verasetDurumu as verasetOzeti } from "./aile.js";
@@ -168,6 +169,22 @@ export function botOyunu(veri, ayar = {}) {
   const durum = yeniOyun(veri, ayar);
   let guvenlik = 0;
   while (!durum.sonuc && guvenlik++ < veri.sabit.turSayisi + 2) botAdimiIc(durum, veri);
+  return durum;
+}
+
+/**
+ * GÖZLEMCİ KİPİ: dört şehzadeyi de rakip yapay zekâsı oynatır; oyun tek kardeş kalınca ya da süre dolunca biter.
+ * `sehzade` yalnız koltuğu belirler (kartlar ve dünya olaylarındaki oyuncu kuralları o koltuğa işler); zorluk hep olağandır.
+ * Koltuk etkisini ortalamak için ölçüm betiği koltuğu dört şehzade arasında döndürür.
+ */
+export function gozlemciOyunu(veri, ayar = {}) {
+  const durum = yeniOyun(veri, { sehzade: veri.sehzadeSirasi[0], ...ayar, zorluk: "sehzade", gozlemci: true });
+  let guvenlik = 0;
+  while (!durum.sonuc && guvenlik++ < veri.sabit.turSayisi + 2) {
+    yzOyna(durum, veri, durum.oyuncu, {});
+    konumlariDuzelt(durum, veri);
+    if (!sonucKontrol(durum, veri)) turSonu(durum, veri, {});
+  }
   return durum;
 }
 

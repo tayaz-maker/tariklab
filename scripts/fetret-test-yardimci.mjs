@@ -128,7 +128,7 @@ export function degismezler(durum, { turSiniri = false } = {}) {
   }
   if (durum.sonuc) {
     if (durum.bekleyen.length) hata("oyun bitti ama bekleyen karar var");
-    if (durum.sonuc.durum === "zafer" && (yasayan.size !== 1 || !yasayan.has(durum.oyuncu))) hata("zafer yazıldı ama tek yaşayan oyuncu değil");
+    if (durum.sonuc.durum === "zafer" && durum.sonuc.alt !== "hedef" && (yasayan.size !== 1 || !yasayan.has(durum.oyuncu))) hata("zafer yazıldı ama tek yaşayan oyuncu değil");
     if (durum.sonuc.durum === "olum" && yasayan.has(durum.oyuncu)) hata("ölüm yazıldı ama oyuncu yaşıyor");
     if (durum.sonuc.durum === "fetret" && (durum.tur < veri.sabit.turSayisi || !yasayan.has(durum.oyuncu))) hata("fetret sonucu erken ya da oyuncu ölü");
   } else if (!yasayan.has(durum.oyuncu)) hata("oyuncu öldü ama sonuç yazılmadı");
