@@ -209,5 +209,12 @@
   "motor.donem.kesinlik.gun": "{tarih}",
   "motor.donem.kesinlik.ay": "{tarih}",
   "motor.donem.kesinlik.yil": "{tarih}",
-  "motor.donem.kesinlik.aralik": "{tarih} (źródła podają przedział)"
+  "motor.donem.kesinlik.aralik": "{tarih} (źródła podają przedział)",
+  "hedef.panel.baslik": "Postęp celów ({tamam}/{toplam})",
+  "hedef.panel.etkin": "Najbliższy i najcenniejszy cel: {ad} ({n}%). Bracia wybierają swoje cele w ten sam sposób.",
+  "hedef.panel.etkinYok": "Nie masz teraz otwartego celu.",
+  "hedef.panel.durum.tamam": "ukończony",
+  "hedef.panel.durum.acik": "{n}%",
+  "hedef.panel.durum.kilitli": "zablokowany, {n}%",
+  "hedef.panel.not": "Postęp pokazuje, jaka część warunku celu jest spełniona; cele nie są obowiązkowe."
 }

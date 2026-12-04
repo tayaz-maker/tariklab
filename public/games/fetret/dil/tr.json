@@ -179,5 +179,12 @@
   "motor.donem.kesinlik.gun": "{tarih}",
   "motor.donem.kesinlik.ay": "{tarih}",
   "motor.donem.kesinlik.yil": "{tarih}",
-  "motor.donem.kesinlik.aralik": "{tarih} (kaynaklar aralık verir)"
+  "motor.donem.kesinlik.aralik": "{tarih} (kaynaklar aralık verir)",
+  "hedef.panel.baslik": "Hedef ilerlemesi ({tamam}/{toplam})",
+  "hedef.panel.etkin": "En yakın ve en değerli hedef: {ad} (%{n}). Kardeşlerin de kendi hedeflerini böyle seçer.",
+  "hedef.panel.etkinYok": "Şu an açık hedefin yok.",
+  "hedef.panel.durum.tamam": "tamamlandı",
+  "hedef.panel.durum.acik": "%{n}",
+  "hedef.panel.durum.kilitli": "kilitli, %{n}",
+  "hedef.panel.not": "İlerleme, hedef koşulunun ne kadarının tuttuğunu gösterir; hedefler zorunlu değildir."
 }

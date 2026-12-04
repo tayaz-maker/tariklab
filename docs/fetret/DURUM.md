@@ -168,6 +168,12 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   kayıtlarının tarihi, özeti, güven etiketi, "kaynaklar farklı anlatıyor" sayısı ve TTK atıflarıdır; bir test iki
   dosyanın eşleştiğini denetler. Motor: `motor/donem.js > donemSonu`. **Yapılmadı:** ana hedefle zafer ve meşruiyet
   çöküşüyle yenilgi (tasarım 12.3); karar bekliyor.
+- **Hedef motoru (PR-1e, 4. parça):** `motor/hedef.js` her hedefin ilerlemesini (0..1) koşulundan hesaplar ve her
+  şehzadenin "etkin hedefi"ni seçer: `değer × ulaşılabilirlik × tarihî önyargı` en yüksek olan açık hedef (önyargı
+  Tarihi Akış ağırlığından gelir; süresi geçmiş hedef seçilmez). Rakip, etkin hedefinin gösterdiği ile +2 değer,
+  gösterdiği komşu güçle ahit/evlilik puanına +2 verir (`HEDEF.ilPrimi`, `HEDEF.gucPrimi`); oyuncu koltuğundaki bot
+  etkilenmez. Hedefler sekmesinde düz bir ilerleme paneli var (`arayuz/panel-hedef.js`). Ölçüm (300 oyun,
+  `dogrulama`): Süleyman %26, Mehmed %28,3, Musa %14,3, İsa %5,3; dördü de bantta.
   Ölçüm (200 oyun): Süleyman %31 · Mehmed %32,5 · Musa %8 · İsa %4,5. **Rehine**, aile üyeleri oyuna girince (aile
   parçası) eklenecek.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.

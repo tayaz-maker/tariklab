@@ -37,7 +37,7 @@ export { EKONOMI, UCRETLI, gelirDokumu, giderDokumu, dengeDestegi, ucretliSayisi
 export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri, olayUygun } from "./kartlar.js";
 export { ETKEN_ALANLARI, OLAY, etkenCarpani, etkenEkle, etkenleri, etkenToplami, gunlukOlasilik, toplamOlasilik, olayTohumu } from "./olay.js";
 import { etkenleri as etkenListesi } from "./olay.js";
-export { hedefDurumu } from "./hedef.js";
+export { HEDEF, etkinHedef, hedefDurumu, hedefIlerlemesi } from "./hedef.js";
 export { donemSonu } from "./donem.js";
 export { AILE, YAS_SIRASI, BAG_ADI, haneUyeleri, rehineleri, rehineAdaylari, rehineGeriVerir, uyeTanimi, verasetDurumu, evli } from "./aile.js";
 import { verasetDurumu as verasetOzeti } from "./aile.js";

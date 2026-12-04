@@ -1,0 +1,22 @@
+/* Hedef paneli: düz, işlevsel düzen. Görsel cila tasarım jetonlarıyla sonra gelir. */
+.hedef-ilerleme {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hedef-ilerleme li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 3px 0;
+}
+
+.hedef-ilerleme li.etkin {
+  font-weight: 600;
+}
+
+.hedef-ilerleme progress {
+  width: 100%;
+}

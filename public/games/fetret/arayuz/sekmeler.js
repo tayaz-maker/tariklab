@@ -8,6 +8,7 @@ import { t } from "./dil.js";
 import { hizipPaneli } from "./panel-hizip.js";
 import { ailePaneli } from "./panel-aile.js";
 import { entrikaPaneli } from "./panel-entrika.js";
+import { hedefPaneli } from "./panel-hedef.js";
 import { mesruiyetPaneli } from "./panel-mesruiyet.js";
 
 export const SEKMELER = [
@@ -554,6 +555,7 @@ export function sekmeHedefler(U) {
     "div",
     {},
     h("p", { class: "dipnot" }, "Hedefler şehzadene özgü yol haritasıdır: zorunlu değildir, ama her biri bir ödül verir ve çoğu tarihteki bir dönemece dayanır."),
+    hedefPaneli({ hedefler }),
     hedefler.map((x) =>
       h(
         "article",
