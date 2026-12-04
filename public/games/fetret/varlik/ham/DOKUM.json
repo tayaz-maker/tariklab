@@ -558,5 +558,45 @@
     "arac": "Grok Imagine",
     "istem": "Fictional type bust, older noblewoman variant 2, hair covered, emerald kaftan, navy ground, top-left light, oil-on-parchment, no text, invented face.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.hatun.3.png",
+    "parti": 15,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 3164241,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, young noblewoman variant 3, hair covered, saffron veil, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.sehzade_cocuk.1.png",
+    "parti": 15,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2402056,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, child prince variant 1, plain blue kaftan, small cap, fully clothed, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.sehzade_cocuk.2.png",
+    "parti": 15,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2612950,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, child prince variant 2, plain green kaftan, small cap, fully clothed, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.sehzade_cocuk.3.png",
+    "parti": 15,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2356603,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, teenage prince variant 3, plain dark kaftan, small cap, fully clothed, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
   }
 ]
