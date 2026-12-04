@@ -798,5 +798,45 @@
     "arac": "Grok Imagine",
     "istem": "Wide painting, night escape of horsemen, quiet dark left third, no text, no gore.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.bursa_yagmasi.png",
+    "parti": 22,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3436742,
+    "arac": "Grok Imagine",
+    "istem": "Distant walled city with thin smoke, quiet left hillside, no gore, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.suleyman_rumeliye_gecer.png",
+    "parti": 22,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2943009,
+    "arac": "Grok Imagine",
+    "istem": "Galleys crossing a strait at dawn, quiet left water, no text, no cannon.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.timur_yarliklari.png",
+    "parti": 22,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3140198,
+    "arac": "Grok Imagine",
+    "istem": "Tent interior, blank firman handed to beys, no readable writing, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.gelibolu_antlasmasi.png",
+    "parti": 22,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3203406,
+    "arac": "Grok Imagine",
+    "istem": "Harbor quay meeting, galleys, quiet left water, no text.",
+    "tarih": "2026-12-04"
   }
 ]
