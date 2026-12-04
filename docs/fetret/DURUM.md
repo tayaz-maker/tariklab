@@ -210,6 +210,14 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   `docs/fetret/data/portre_esleme.json` dosyasındadır: 26 kişinin kendi portresi (`kisi.*`), 48 kişinin temsilî tip
   portresi (`tip.<tip>.<1-3>`) var. Dosya adı `<kimlik>.webp`. Oyun henüz görsel yüklemez; panel yalnız kimliği taşır
   (`data-portre`). Ham sette olup dönüştürülmüş sette olmayan 9 dosya tabloda `donusmeyen` listesindedir.
+- **Rastgele olay şeması ve görsel alanı (PR-1f-6):** rastgele olay (`olay: true`, `zorunlu` değil) artık bir
+  `kume` taşır (`il_halk`, `ordu`, `saray`, `uc`, `ulema`, `ticaret`, `dis_saray`, `hazine`, `kisisel`); kurgu
+  kaynaklı ve `alternatif` etiketli olmak zorundadır. 34 yeni örnek olay yazıldı: her kümede 5 örnek var (toplam 45
+  rastgele olay; içerik planı hedefi 90 + 40 kişisel, kalan hacmi görsel kol yazacak). Şema, yazım kuralları, küme
+  tablosu ve doğrulama komutu `KART_KILAVUZU.md` §9'dadır; `node scripts/fetret-kart-denetle.mjs` küme sayımını
+  hedefle birlikte yazar. Kartlara `gorsel` alanı eklendi: 55 kart kendi kronoloji sahnesini (`kr.*`), 206 kart
+  genel sahneyi (`genel.*`) taşır; 45 kartın (kişi ve tarih temaları) görseli yoktur. Katalog ve eksik listeleri
+  `docs/fetret/data/olay_gorselleri.json` dosyasındadır. Oyun henüz görsel yüklemez.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.

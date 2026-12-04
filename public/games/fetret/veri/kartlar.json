@@ -139,7 +139,8 @@
       "tema": "diplomasi",
       "tarihRef": [
         "kr.timur_yarliklari"
-      ]
+      ],
+      "gorsel": "kr.timur_yarliklari"
     },
     {
       "id": "gelibolu_masasi",
@@ -236,7 +237,8 @@
       "tarihRef": [
         "kr.gelibolu_antlasmasi",
         "kr.gelibolu_hukumleri"
-      ]
+      ],
+      "gorsel": "kr.gelibolu_antlasmasi"
     },
     {
       "id": "babanin_cenazesi",
@@ -298,7 +300,8 @@
         "kr.bayezid_olumu",
         "kr.bayezid_olum_sebebi",
         "kr.bayezid_defni"
-      ]
+      ],
+      "gorsel": "kr.bayezid_olumu"
     },
     {
       "id": "manuel_dondu",
@@ -352,7 +355,8 @@
       "tema": "diplomasi",
       "tarihRef": [
         "kr.manuel_doner"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "uc_beyleri_homurdaniyor",
@@ -443,7 +447,8 @@
       "tarihRef": [
         "kr.gelibolu_hukumleri"
       ],
-      "celiski": true
+      "celiski": true,
+      "gorsel": "genel.divan"
     },
     {
       "id": "candarli_ogudu",
@@ -580,7 +585,8 @@
       "celiski": true,
       "tarihRef": [
         "kr.ali_pasa_halefi"
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "rum_beyleri",
@@ -651,7 +657,8 @@
       "tema": "savas",
       "tarihRef": [
         "kr.mehmed_ruma_cekilir"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "dulkadir_dunuru",
@@ -725,7 +732,8 @@
       "celiski": true,
       "tarihRef": [
         "kr.mehmed_dulkadir_nisani"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "otagda_rehine",
@@ -957,7 +965,8 @@
       "tarihRef": [
         "kr.musa_eflaka_gecer"
       ],
-      "celiski": true
+      "celiski": true,
+      "gorsel": "kr.musa_eflaka_gecer"
     },
     {
       "id": "bedreddin_kazasker",
@@ -1028,7 +1037,8 @@
       "tarihRef": [
         "kr.musa_culus"
       ],
-      "celiski": true
+      "celiski": true,
+      "gorsel": "kr.musa_culus"
     },
     {
       "id": "bati_beyleri",
@@ -1094,7 +1104,8 @@
       "tema": "diplomasi",
       "tarihRef": [
         "kr.beyliklerin_ihyasi"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "agabeyin_eli",
@@ -1162,7 +1173,8 @@
       "tema": "diplomasi",
       "tarihRef": [
         "kr.isa_donusu"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "timur_oldu",
@@ -1282,7 +1294,8 @@
           }
         }
       ],
-      "tema": "diplomasi"
+      "tema": "diplomasi",
+      "gorsel": "genel.elci"
     },
     {
       "id": "ibrahim_elci",
@@ -1394,7 +1407,8 @@
           }
         }
       ],
-      "tema": "ekonomi"
+      "tema": "ekonomi",
+      "gorsel": "genel.hazine"
     },
     {
       "id": "kadiya_sikayet",
@@ -1460,7 +1474,8 @@
           }
         }
       ],
-      "tema": "halk"
+      "tema": "halk",
+      "gorsel": "genel.pazar"
     },
     {
       "id": "kitlik",
@@ -1511,7 +1526,8 @@
           }
         }
       ],
-      "tema": "halk"
+      "tema": "halk",
+      "gorsel": "genel.pazar"
     },
     {
       "id": "a_dagilan_sipahiler",
@@ -1579,7 +1595,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "a_izmir_dustu",
@@ -1748,7 +1765,8 @@
             "yoksa": {}
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "a_olum_sebebi_soylentisi",
@@ -1830,7 +1848,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.pazar"
     },
     {
       "id": "a_mustafa_semerkantta",
@@ -2054,7 +2073,8 @@
       "tarihRef": [
         "kr.beyliklerin_ihyasi",
         "kr.mehmed_germiyan"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "a_ankara_kapisi",
@@ -2135,7 +2155,8 @@
           "etiket": "alternatif",
           "etki": {}
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "a_bursa_carsisi",
@@ -2207,7 +2228,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "a_ceneviz_anadoluda",
@@ -2286,7 +2308,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "a_s_esirlerin_donusu",
@@ -2379,7 +2402,8 @@
       ],
       "tarihRef": [
         "kr.gelibolu_hukumleri"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "a_s_despotun_yukumlulugu",
@@ -2466,7 +2490,8 @@
       ],
       "tarihRef": [
         "kr.gelibolu_hukumleri"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "a_s_donanmanin_zinciri",
@@ -2547,7 +2572,8 @@
       ],
       "tarihRef": [
         "kr.gelibolu_hukumleri"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "a_s_kasim_ile_fatma",
@@ -2637,7 +2663,8 @@
       ],
       "tarihRef": [
         "kr.rehineler"
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "a_s_haziran_ahdi",
@@ -2720,7 +2747,8 @@
       "tarihRef": [
         "kr.manuel_doner",
         "kr.gelibolu_antlasmasi"
-      ]
+      ],
+      "gorsel": "kr.gelibolu_antlasmasi"
     },
     {
       "id": "a_s_isanin_kefili",
@@ -2913,7 +2941,8 @@
       "tarihRef": [
         "kr.suleyman_bursayi_alir",
         "kr.ankaranin_alinmasi"
-      ]
+      ],
+      "gorsel": "kr.suleyman_bursayi_alir"
     },
     {
       "id": "a_s_kastilyali_elciler",
@@ -2998,7 +3027,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "a_s_izmirden_biat",
@@ -3086,7 +3116,8 @@
       ],
       "tarihRef": [
         "kr.cuneyd_aydin"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "a_m_kutahyaya_cagri",
@@ -3188,7 +3219,8 @@
       ],
       "tarihRef": [
         "kr.timur_yarliklari"
-      ]
+      ],
+      "gorsel": "kr.timur_yarliklari"
     },
     {
       "id": "a_m_tac_kemer_hilat",
@@ -3268,7 +3300,8 @@
       ],
       "tarihRef": [
         "kr.timur_yarliklari"
-      ]
+      ],
+      "gorsel": "kr.timur_yarliklari"
     },
     {
       "id": "a_m_darphanede_iki_ad",
@@ -3347,7 +3380,8 @@
       ],
       "tarihRef": [
         "kr.sikke_unvanlar"
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "a_m_sivasta_mezid",
@@ -3434,7 +3468,8 @@
       ],
       "tarihRef": [
         "kr.mehmed_ruma_cekilir"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "a_m_sultan_mescidi",
@@ -3533,7 +3568,8 @@
       ],
       "tarihRef": [
         "kr.mehmed_ruma_cekilir"
-      ]
+      ],
+      "gorsel": "genel.medrese"
     },
     {
       "id": "a_m_mezidin_akibeti",
@@ -3709,7 +3745,8 @@
       ],
       "tarihRef": [
         "kr.bayezid_olumu"
-      ]
+      ],
+      "gorsel": "kr.bayezid_olumu"
     },
     {
       "id": "a_m_derbent_mi_domanic_mi",
@@ -3797,7 +3834,8 @@
       ],
       "tarihRef": [
         "kr.mehmed_germiyan"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "a_m_timurtasin_basi",
@@ -3977,7 +4015,8 @@
       ],
       "tarihRef": [
         "kr.ulubat"
-      ]
+      ],
+      "gorsel": "kr.ulubat"
     },
     {
       "id": "a_m_beypazari_kislagi",
@@ -4191,7 +4230,8 @@
       ],
       "tarihRef": [
         "kr.isa_donusu"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "a_m_eskisehirde_gizlenen",
@@ -4277,7 +4317,8 @@
       ],
       "tarihRef": [
         "kr.isa_olumu"
-      ]
+      ],
+      "gorsel": "kr.isa_olumu"
     },
     {
       "id": "a_m_agabeyin_elcisi",
@@ -4355,7 +4396,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "a_i_ayasuluka_elci",
@@ -4458,7 +4500,8 @@
       ],
       "tarihRef": [
         "kr.timur_yarliklari"
-      ]
+      ],
+      "gorsel": "kr.timur_yarliklari"
     },
     {
       "id": "a_i_venedik_ve_tonteres",
@@ -4541,7 +4584,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "a_i_muhurlu_kardes",
@@ -4766,7 +4810,8 @@
             "yoksa": {}
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "a_i_ulubat_kiyisinda",
@@ -4881,7 +4926,8 @@
       ],
       "tarihRef": [
         "kr.ulubat"
-      ]
+      ],
+      "gorsel": "kr.ulubat"
     },
     {
       "id": "a_i_yalovadan_kalkan_gemi",
@@ -4971,7 +5017,8 @@
       ],
       "tarihRef": [
         "kr.ulubat"
-      ]
+      ],
+      "gorsel": "kr.ulubat"
     },
     {
       "id": "a_i_imparatorun_misafiri",
@@ -5067,7 +5114,8 @@
       ],
       "tarihRef": [
         "kr.isa_donusu"
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "a_i_bursa_kapilarini_kapatti",
@@ -5156,7 +5204,8 @@
       ],
       "tarihRef": [
         "kr.isa_donusu"
-      ]
+      ],
+      "gorsel": "genel.pazar"
     },
     {
       "id": "a_i_kastamonuda_isfendiyar",
@@ -5266,7 +5315,8 @@
       ],
       "tarihRef": [
         "kr.isa_donusu"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "a_i_karamanin_kapisi",
@@ -5470,7 +5520,8 @@
       ],
       "tarihRef": [
         "kr.isa_olumu"
-      ]
+      ],
+      "gorsel": "kr.isa_olumu"
     },
     {
       "id": "a_u_timurun_armagani",
@@ -5759,7 +5810,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "a_u_karaman_mi_amasya_mi",
@@ -5952,7 +6004,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "b_ayasuluk_yuruyusu",
@@ -6065,7 +6118,8 @@
       ],
       "tarihRef": [
         "kr.suleyman_bati_anadolu"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "b_cuneyd_ipi",
@@ -6337,7 +6391,8 @@
       ],
       "tarihRef": [
         "kr.yenisehir"
-      ]
+      ],
+      "gorsel": "kr.yenisehir"
     },
     {
       "id": "b_ali_pasa_vefat",
@@ -6426,7 +6481,8 @@
       ],
       "tarihRef": [
         "kr.ali_pasa_olumu"
-      ]
+      ],
+      "gorsel": "kr.ali_pasa_olumu"
     },
     {
       "id": "b_ahmedi_iskendername",
@@ -6506,7 +6562,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "b_zevk_u_sefa",
@@ -6619,7 +6676,8 @@
             "yoksa": {}
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "b_yanbolu_haberi",
@@ -6741,7 +6799,8 @@
       ],
       "tarihRef": [
         "kr.yanbolu"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "b_lapseki_kulesi",
@@ -6837,7 +6896,8 @@
       ],
       "tarihRef": [
         "kr.suleyman_rumeliye_doner"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "b_kosmidion_suleyman",
@@ -6957,7 +7017,8 @@
       ],
       "tarihRef": [
         "kr.kosmidion"
-      ]
+      ],
+      "gorsel": "kr.kosmidion"
     },
     {
       "id": "b_vuk_gorevi",
@@ -7055,7 +7116,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "b_edirne_onunde",
@@ -7156,7 +7218,8 @@
       ],
       "tarihRef": [
         "kr.edirne_1410"
-      ]
+      ],
+      "gorsel": "kr.edirne_1410"
     },
     {
       "id": "b_durad_intikami",
@@ -7339,7 +7402,8 @@
       ],
       "tarihRef": [
         "kr.suleyman_bati_anadolu"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "b_musayi_birakmayin",
@@ -7443,7 +7507,8 @@
       "zorunlu": true,
       "tarihRef": [
         "kr.musa_eflaka_gecer"
-      ]
+      ],
+      "gorsel": "kr.musa_eflaka_gecer"
     },
     {
       "id": "b_kirsehir_yemini",
@@ -7547,7 +7612,8 @@
       ],
       "tarihRef": [
         "kr.mehmed_musa_anlasmasi"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "b_kastamonu_kapisi",
@@ -7633,7 +7699,8 @@
       ],
       "tarihRef": [
         "kr.musa_eflaka_gecer"
-      ]
+      ],
+      "gorsel": "kr.musa_eflaka_gecer"
     },
     {
       "id": "b_karaman_sofrasi",
@@ -7712,7 +7779,8 @@
       ],
       "tarihRef": [
         "kr.musa_eflaka_gecer"
-      ]
+      ],
+      "gorsel": "kr.musa_eflaka_gecer"
     },
     {
       "id": "b_sinop_gemisi",
@@ -7789,7 +7857,8 @@
       ],
       "tarihRef": [
         "kr.musa_eflaka_gecer"
-      ]
+      ],
+      "gorsel": "kr.musa_eflaka_gecer"
     },
     {
       "id": "b_tuna_akincilari",
@@ -7875,7 +7944,8 @@
       ],
       "tarihRef": [
         "kr.musa_ilk_destekciler"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "b_misivri_kusatmasi",
@@ -7955,7 +8025,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "b_saruca_pasa",
@@ -8131,7 +8202,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "b_gelibolu_baskini",
@@ -8225,7 +8297,8 @@
       ],
       "tarihRef": [
         "kr.yanbolu"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "b_kosmidion_musa",
@@ -8335,7 +8408,8 @@
       ],
       "tarihRef": [
         "kr.kosmidion"
-      ]
+      ],
+      "gorsel": "kr.kosmidion"
     },
     {
       "id": "b_vuk_hukmu",
@@ -8611,7 +8685,8 @@
       ],
       "tarihRef": [
         "kr.edirne_1410"
-      ]
+      ],
+      "gorsel": "kr.edirne_1410"
     },
     {
       "id": "b_filibe_yagmasi",
@@ -8680,7 +8755,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.pazar"
     },
     {
       "id": "b_yenisehir_ovasi",
@@ -8781,7 +8857,8 @@
       ],
       "tarihRef": [
         "kr.yenisehir"
-      ]
+      ],
+      "gorsel": "kr.yenisehir"
     },
     {
       "id": "b_rum_kaleleri",
@@ -8875,7 +8952,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "b_karaman_ittifaki",
@@ -8960,7 +9038,8 @@
       ],
       "tarihRef": [
         "kr.mehmed_karaman_germiyan"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "b_cuneyd_sikkesi",
@@ -9039,7 +9118,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "b_musayi_salmak",
@@ -9233,7 +9313,8 @@
       ],
       "tarihRef": [
         "kr.musa_eflaka_gecer"
-      ]
+      ],
+      "gorsel": "kr.musa_eflaka_gecer"
     },
     {
       "id": "b_ankara_bursa_geri",
@@ -9330,7 +9411,8 @@
       ],
       "tarihRef": [
         "kr.suleyman_rumeliye_doner"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "b_813_sikkesi",
@@ -9410,7 +9492,8 @@
       ],
       "tarihRef": [
         "kr.sikke_unvanlar"
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "b_venedik_nabzi",
@@ -9486,7 +9569,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "b_suleymanin_ardi",
@@ -9579,7 +9663,8 @@
       ],
       "tarihRef": [
         "kr.suleyman_rumeliye_doner"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "b_mevlid_bursa",
@@ -9642,7 +9727,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.medrese"
     },
     {
       "id": "b_sivrihisar",
@@ -9738,7 +9824,8 @@
       ],
       "tarihRef": [
         "kr.suleyman_bati_anadolu"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "b_turklerin_imparatoru",
@@ -9813,7 +9900,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "b_dobruca_akincilari",
@@ -9893,7 +9981,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "b_vuk_ricasi",
@@ -9964,7 +10053,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "b_kadi_harci",
@@ -10037,7 +10127,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "b_ali_pasa_haberi",
@@ -10114,7 +10205,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "b_sigismund_golgesi",
@@ -10190,7 +10282,8 @@
       ],
       "tarihRef": [
         "kr.stefan_belgrad"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "b_manuel_tarafsiz",
@@ -10256,7 +10349,8 @@
           "etiket": "alternatif",
           "etki": {}
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_sule_musa_kapida",
@@ -10371,7 +10465,8 @@
       ],
       "tarihRef": [
         "kr.suleyman_olumu"
-      ]
+      ],
+      "gorsel": "kr.suleyman_olumu"
     },
     {
       "id": "c_sule_duguncu",
@@ -10491,7 +10586,8 @@
       ],
       "tarihRef": [
         "kr.suleyman_olumu"
-      ]
+      ],
+      "gorsel": "kr.suleyman_olumu"
     },
     {
       "id": "c_sule_uctan_mektup",
@@ -10582,7 +10678,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "c_sule_oglun_orhan",
@@ -10745,7 +10842,8 @@
       ],
       "tarihRef": [
         "kr.suleyman_olumu"
-      ]
+      ],
+      "gorsel": "kr.suleyman_olumu"
     },
     {
       "id": "c_musa_agabeyin_naasi",
@@ -10836,7 +10934,8 @@
       ],
       "tarihRef": [
         "kr.suleyman_olumu"
-      ]
+      ],
+      "gorsel": "kr.suleyman_olumu"
     },
     {
       "id": "c_musa_sikke",
@@ -10922,7 +11021,8 @@
       "tarihRef": [
         "kr.musa_culus",
         "kr.sikke_unvanlar"
-      ]
+      ],
+      "gorsel": "kr.musa_culus"
     },
     {
       "id": "c_musa_beylerbeyi",
@@ -11022,7 +11122,8 @@
       ],
       "tarihRef": [
         "kr.musa_culus"
-      ]
+      ],
+      "gorsel": "kr.musa_culus"
     },
     {
       "id": "c_musa_eski_divan",
@@ -11118,7 +11219,8 @@
       ],
       "tarihRef": [
         "kr.musa_siyaseti"
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "c_musa_1403_ahdi",
@@ -11223,7 +11325,8 @@
       ],
       "tarihRef": [
         "kr.istanbul_kusatmasi_1411"
-      ]
+      ],
+      "gorsel": "kr.istanbul_kusatmasi_1411"
     },
     {
       "id": "c_musa_surlarin_onunde",
@@ -11328,7 +11431,8 @@
       ],
       "tarihRef": [
         "kr.istanbul_kusatmasi_1411"
-      ]
+      ],
+      "gorsel": "kr.istanbul_kusatmasi_1411"
     },
     {
       "id": "c_musa_venedik_keseleri",
@@ -11433,7 +11537,8 @@
       ],
       "tarihRef": [
         "kr.silivri_antlasmasi"
-      ]
+      ],
+      "gorsel": "kr.silivri_antlasmasi"
     },
     {
       "id": "c_musa_ordugahtaki_sirp",
@@ -11641,7 +11746,8 @@
       ],
       "tarihRef": [
         "kr.musa_siyaseti"
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "c_musa_manuelin_sehzadesi",
@@ -11757,7 +11863,8 @@
       ],
       "tarihRef": [
         "kr.orhan_meselesi"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "c_musa_selanik_surlari",
@@ -11863,7 +11970,8 @@
       ],
       "tarihRef": [
         "kr.orhan_meselesi"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "c_musa_morava_yolu",
@@ -11963,7 +12071,8 @@
       ],
       "tarihRef": [
         "kr.sirbistan_seferleri"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "c_musa_koklu_beyler",
@@ -12062,7 +12171,8 @@
       ],
       "tarihRef": [
         "kr.musa_siyaseti"
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "c_musa_mehmed_geldi",
@@ -12186,7 +12296,8 @@
       ],
       "tarihRef": [
         "kr.incegiz"
-      ]
+      ],
+      "gorsel": "kr.incegiz"
     },
     {
       "id": "c_musa_hasan_aga",
@@ -12287,7 +12398,8 @@
       ],
       "tarihRef": [
         "kr.camurlu"
-      ]
+      ],
+      "gorsel": "kr.camurlu"
     },
     {
       "id": "c_musa_tuna_yolu",
@@ -12388,7 +12500,8 @@
       ],
       "tarihRef": [
         "kr.camurlu"
-      ]
+      ],
+      "gorsel": "kr.camurlu"
     },
     {
       "id": "c_meh_musa_ahdini_bozdu",
@@ -12487,7 +12600,8 @@
       "tarihRef": [
         "kr.mehmed_musa_anlasmasi",
         "kr.musa_culus"
-      ]
+      ],
+      "gorsel": "kr.musa_culus"
     },
     {
       "id": "c_meh_uskudar_yemini",
@@ -12594,7 +12708,8 @@
       ],
       "tarihRef": [
         "kr.fazlullah"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_meh_oncu",
@@ -12730,7 +12845,8 @@
       ],
       "tarihRef": [
         "kr.incegiz"
-      ]
+      ],
+      "gorsel": "kr.incegiz"
     },
     {
       "id": "c_meh_imparatorun_kapisi",
@@ -12816,7 +12932,8 @@
       ],
       "tarihRef": [
         "kr.fazlullah"
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_meh_beylerbeyi_kapinda",
@@ -12997,7 +13114,8 @@
       ],
       "tarihRef": [
         "kr.fazlullah"
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "c_meh_tasan_meric",
@@ -13106,7 +13224,8 @@
       ],
       "tarihRef": [
         "kr.incegiz_sonrasi"
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "c_meh_evrenos_ulagi",
@@ -13197,7 +13316,8 @@
       ],
       "tarihRef": [
         "kr.ittifak_1413"
-      ]
+      ],
+      "gorsel": "kr.ittifak_1413"
     },
     {
       "id": "c_meh_sirp_elcisi",
@@ -13294,7 +13414,8 @@
       ],
       "tarihRef": [
         "kr.ittifak_1413"
-      ]
+      ],
+      "gorsel": "kr.ittifak_1413"
     },
     {
       "id": "c_meh_camurlu_saflari",
@@ -13415,7 +13536,8 @@
       ],
       "tarihRef": [
         "kr.camurlu"
-      ]
+      ],
+      "gorsel": "kr.camurlu"
     },
     {
       "id": "c_meh_tokat_zindani",
@@ -13504,7 +13626,8 @@
       ],
       "tarihRef": [
         "kr.musa_adamlari"
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "c_meh_musanin_kazaskeri",
@@ -13594,7 +13717,8 @@
       ],
       "tarihRef": [
         "kr.musa_adamlari"
-      ]
+      ],
+      "gorsel": "genel.medrese"
     },
     {
       "id": "c_dis_bizans_iki_eli",
@@ -13684,7 +13808,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_dis_bizans_rehin_sehzade",
@@ -13792,7 +13917,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_dis_sirp_buda",
@@ -13886,7 +14012,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_dis_sirp_prensleri",
@@ -13959,7 +14086,8 @@
             "tertip": 15
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_dis_eflak_dobruca",
@@ -14046,7 +14174,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_dis_eflak_akrabalik",
@@ -14130,7 +14259,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_dis_venedik_gemileri",
@@ -14216,7 +14346,8 @@
       ],
       "tarihRef": [
         "kr.silivri_antlasmasi"
-      ]
+      ],
+      "gorsel": "kr.silivri_antlasmasi"
     },
     {
       "id": "c_dis_venedik_talimati",
@@ -14312,7 +14443,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_dis_ceneviz_kadirgalari",
@@ -14403,7 +14535,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "c_dis_galata_tarafsizligi",
@@ -14486,7 +14619,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "c_dis_karaman_bursa",
@@ -14592,7 +14726,8 @@
       ],
       "tarihRef": [
         "kr.karaman_bursa"
-      ]
+      ],
+      "gorsel": "kr.karaman_bursa"
     },
     {
       "id": "c_dis_karaman_teklifi",
@@ -14670,7 +14805,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_dis_germiyan_kutahya",
@@ -14747,7 +14883,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_dis_germiyan_safi",
@@ -14838,7 +14975,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_dis_candar_kasim",
@@ -14927,7 +15065,8 @@
             "tertip": 10
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_dis_candar_hesabi",
@@ -15007,7 +15146,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_dis_cuneyd_yemini",
@@ -15098,7 +15238,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "c_dis_cuneyd_donuyor",
@@ -15187,7 +15328,8 @@
             "yoksa": {}
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "c_dis_manisa_hizirsah",
@@ -15282,7 +15424,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "c_dis_dulkadir_atlilari",
@@ -15361,7 +15504,8 @@
       ],
       "tarihRef": [
         "kr.ittifak_1413"
-      ]
+      ],
+      "gorsel": "kr.ittifak_1413"
     },
     {
       "id": "d_vergi_itirazi",
@@ -15425,7 +15569,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "d_timar_kavgasi",
@@ -15484,7 +15629,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "d_vakif_arazisi",
@@ -15559,7 +15705,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.medrese"
     },
     {
       "id": "d_ankara_ahileri",
@@ -15631,7 +15778,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.pazar"
     },
     {
       "id": "d_kervan_soygunu",
@@ -15711,7 +15859,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "d_gocer_turkmenler",
@@ -15784,7 +15933,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.pazar"
     },
     {
       "id": "d_turkmen_beyi",
@@ -15850,7 +16000,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.pazar"
     },
     {
       "id": "d_sikke_ayari",
@@ -15921,7 +16072,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "d_kalp_akce",
@@ -15997,7 +16149,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "d_gelibolu_gumrugu",
@@ -16062,7 +16215,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "d_sel_baskini",
@@ -16131,7 +16285,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.pazar"
     },
     {
       "id": "d_carsi_yangini",
@@ -16203,7 +16358,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.pazar"
     },
     {
       "id": "d_bugday_ihraci",
@@ -16277,7 +16433,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "d_akin_elci",
@@ -16369,7 +16526,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "d_ahde_vefa_sinir",
@@ -16461,7 +16619,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "d_ek_vergi_isyani",
@@ -16528,7 +16687,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.pazar"
     },
     {
       "id": "d_kapikulu_kiskanclik",
@@ -16614,7 +16774,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "d_timar_hazine",
@@ -16689,7 +16850,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "d_borc_vadesi",
@@ -16766,7 +16928,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "d_sahte_vakif",
@@ -16831,7 +16994,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.medrese"
     },
     {
       "id": "d_gocmen_dokumacilar",
@@ -16916,7 +17080,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "d_divan_koylu",
@@ -16984,7 +17149,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "d_bos_vezirlik",
@@ -17048,7 +17214,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "d_beylerbeyi_cekisme",
@@ -17132,7 +17299,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "d_kazasker_hukmu",
@@ -17199,7 +17367,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.medrese"
     },
     {
       "id": "d_subasi_casus",
@@ -17268,7 +17437,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "d_cift_casus",
@@ -17334,7 +17504,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "d_casus_son",
@@ -17411,7 +17582,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "d_divanda_kavga",
@@ -17483,7 +17655,8 @@
             "akce": -2
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "d_bedreddin_medrese",
@@ -17580,7 +17753,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.medrese"
     },
     {
       "id": "d_uc_rekabeti",
@@ -17652,7 +17826,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "d_akinci_tuccar",
@@ -17734,7 +17909,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.hazine"
     },
     {
       "id": "d_ahmedi_kaside",
@@ -17960,7 +18136,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "d_lagim",
@@ -18049,7 +18226,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "d_ordugah_salgini",
@@ -18111,7 +18289,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "d_aman_dileyenler",
@@ -18177,7 +18356,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "d_erzak_azaldi",
@@ -18236,7 +18416,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "d_ganimet_paylasimi",
@@ -18301,7 +18482,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "d_hasat_vakti",
@@ -18370,7 +18552,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "d_ordugah_dervisi",
@@ -18433,7 +18616,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.medrese"
     },
     {
       "id": "d_firari_bolugu",
@@ -18492,7 +18676,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "d_kis_ordugahi",
@@ -18558,7 +18743,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "d_kabus",
@@ -18700,7 +18886,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.medrese"
     },
     {
       "id": "d_pazar_agiti",
@@ -18759,7 +18946,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.pazar"
     },
     {
       "id": "d_beylerin_korkusu",
@@ -18826,7 +19014,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "d_tutsak_mektubu",
@@ -18960,7 +19149,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "d_tuzak_kapandi",
@@ -19040,7 +19230,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "d_ananin_ricasi",
@@ -19193,7 +19384,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "d_karaman_daveti",
@@ -19267,7 +19459,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "d_gizli_taraftar",
@@ -19346,7 +19539,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "d_adam_dondu",
@@ -19413,7 +19607,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "d_surgun_yoksullugu",
@@ -19538,7 +19733,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "d_gardiyan",
@@ -20099,7 +20295,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "d_alt_kasim_koz",
@@ -20179,7 +20376,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "d_alt_sahte_bayezid",
@@ -20329,7 +20527,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "d_alt_hacli_cagrisi",
@@ -20406,7 +20605,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "d_alt_venedik_gelibolu",
@@ -20486,7 +20686,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "d_alt_karakoyunlu",
@@ -20552,7 +20753,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "d_alt_boucicaut",
@@ -20633,7 +20835,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "d_alt_rodos_izmir",
@@ -20705,7 +20908,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "d_alt_sahte_isa",
@@ -20858,7 +21062,8 @@
             }
           }
         }
-      ]
+      ],
+      "gorsel": "genel.elci"
     },
     {
       "id": "olay_bereketli_hasat",
@@ -20900,7 +21105,9 @@
           "yz": 1
         }
       ],
-      "tema": "ekonomi"
+      "tema": "ekonomi",
+      "kume": "il_halk",
+      "gorsel": "genel.hasat"
     },
     {
       "id": "olay_kuraklik",
@@ -20953,7 +21160,9 @@
           "yz": 1
         }
       ],
-      "tema": "halk"
+      "tema": "halk",
+      "kume": "il_halk",
+      "gorsel": "genel.kitlik"
     },
     {
       "id": "olay_koylu_sikayeti",
@@ -20998,7 +21207,9 @@
           "yz": 1
         }
       ],
-      "tema": "halk"
+      "tema": "halk",
+      "kume": "il_halk",
+      "gorsel": "genel.divan"
     },
     {
       "id": "olay_kervan_eskiyasi",
@@ -21043,7 +21254,9 @@
           "yz": 1
         }
       ],
-      "tema": "ekonomi"
+      "tema": "ekonomi",
+      "kume": "ticaret",
+      "gorsel": "genel.pazar"
     },
     {
       "id": "olay_ordugahta_hastalik",
@@ -21091,7 +21304,9 @@
           "yz": 1
         }
       ],
-      "tema": "savas"
+      "tema": "savas",
+      "kume": "ordu",
+      "gorsel": "genel.salgin"
     },
     {
       "id": "olay_usta_katip",
@@ -21132,7 +21347,9 @@
           "yz": 1
         }
       ],
-      "tema": "saray"
+      "tema": "saray",
+      "kume": "saray",
+      "gorsel": "genel.divan"
     },
     {
       "id": "olay_gazilerin_coskusu",
@@ -21177,7 +21394,9 @@
           "yz": 1
         }
       ],
-      "tema": "savas"
+      "tema": "savas",
+      "kume": "ordu",
+      "gorsel": "genel.ordugah"
     },
     {
       "id": "olay_divanda_cekisme",
@@ -21216,7 +21435,9 @@
           "yz": 1
         }
       ],
-      "tema": "saray"
+      "tema": "saray",
+      "kume": "saray",
+      "gorsel": "genel.divan"
     },
     {
       "id": "olay_surgunde_dedikodu",
@@ -21263,7 +21484,9 @@
           "yz": 1
         }
       ],
-      "tema": "diplomasi"
+      "tema": "diplomasi",
+      "kume": "dis_saray",
+      "gorsel": "genel.elci"
     },
     {
       "id": "aile_murad_dogumu",
@@ -21318,7 +21541,8 @@
           },
           "yz": 1
         }
-      ]
+      ],
+      "gorsel": "genel.divan"
     },
     {
       "id": "olay_bir_evlat",
@@ -21365,7 +21589,8 @@
           },
           "yz": 1
         }
-      ]
+      ],
+      "kume": "kisisel"
     },
     {
       "id": "olay_cocuk_hastaligi",
@@ -21407,7 +21632,8 @@
           },
           "yz": 1
         }
-      ]
+      ],
+      "kume": "kisisel"
     },
     {
       "id": "t1_ankaradan_haber",
@@ -21464,7 +21690,8 @@
           "yz": 1
         }
       ],
-      "celiski": true
+      "celiski": true,
+      "gorsel": "kr.ankara_savasi"
     },
     {
       "id": "t1_kacis_yolu",
@@ -21527,7 +21754,8 @@
           }
         }
       ],
-      "celiski": false
+      "celiski": false,
+      "gorsel": "kr.sehzadelerin_kacisi"
     },
     {
       "id": "t1_bursa_hazinesi",
@@ -21580,7 +21808,8 @@
           "yz": 1
         }
       ],
-      "celiski": false
+      "celiski": false,
+      "gorsel": "genel.hazine"
     },
     {
       "id": "t1_bursa_yagmasi",
@@ -21634,7 +21863,8 @@
           "yz": 1
         }
       ],
-      "celiski": true
+      "celiski": true,
+      "gorsel": "kr.bursa_yagmasi"
     },
     {
       "id": "t1_bogazi_gecmek",
@@ -21693,7 +21923,8 @@
           "yz": 1
         }
       ],
-      "celiski": true
+      "celiski": true,
+      "gorsel": "kr.suleyman_rumeliye_gecer"
     },
     {
       "id": "t1_elciler_geliboluda",
@@ -21765,7 +21996,8 @@
           "yz": 1
         }
       ],
-      "celiski": false
+      "celiski": false,
+      "gorsel": "genel.elci"
     },
     {
       "id": "t1_isa_bursada",
@@ -21823,7 +22055,8 @@
           "yz": 1
         }
       ],
-      "celiski": true
+      "celiski": true,
+      "gorsel": "genel.divan"
     },
     {
       "id": "t1_izmir_dustu",
@@ -21947,7 +22180,8 @@
           "yz": 1
         }
       ],
-      "celiski": true
+      "celiski": true,
+      "gorsel": "kr.mehmed_bursaya_girer"
     },
     {
       "id": "t2_vezirin_vakfi",
@@ -22009,7 +22243,8 @@
           "yz": 1
         }
       ],
-      "celiski": false
+      "celiski": false,
+      "gorsel": "genel.medrese"
     },
     {
       "id": "t3_aga_uyariyor",
@@ -22077,7 +22312,8 @@
           "yz": 1
         }
       ],
-      "celiski": true
+      "celiski": true,
+      "gorsel": "genel.divan"
     },
     {
       "id": "t3_son_gecis",
@@ -22142,7 +22378,8 @@
           "yz": 1
         }
       ],
-      "celiski": false
+      "celiski": false,
+      "gorsel": "kr.son_gecis"
     },
     {
       "id": "t3_musanin_naasi",
@@ -22266,6 +22503,1672 @@
             }
           },
           "yz": 1
+        }
+      ],
+      "gorsel": "kr.mehmed_edirne_culus"
+    },
+    {
+      "id": "olay_pazar_yangini",
+      "baslik": "Çarşıda yangın",
+      "metin": "Gece çarşıdan alevler yükseldi; sabaha dükkânların yarısı kül olmuştu. Esnaf kapında: yeniden kurmak için yardım istiyor.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.yangin",
+      "secenekler": [
+        {
+          "id": "onar",
+          "metin": "Hazineden yardım verdin; çarşı yeniden kuruldu.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 5
+            }
+          },
+          "etki": {
+            "akce": -5,
+            "mesruiyet": {
+              "halk": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "birak",
+          "metin": "Esnaf kendi başının çaresine baksın dedin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "huzursuzluk": {
+              "@rastgele": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_sehirde_salgin",
+      "baslik": "Şehirde salgın",
+      "metin": "Mahallelerden kötü haber geliyor: ateşli bir hastalık evden eve yayılıyor. Hekimler kapıların kapatılmasını, imamlar toplu dua edilmesini istiyor.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.salgin",
+      "secenekler": [
+        {
+          "id": "kapat",
+          "metin": "Kapıları kapattırdın; pazar bir süre kurulmadı.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "halk": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "dua",
+          "metin": "Halkı meydanda duaya topladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 1,
+              "halk": -2
+            },
+            "asker": -1
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_firar",
+      "baslik": "Firariler",
+      "metin": "Yoklamada eksik çıktı: bir bölük asker gece ordugâhtan kaçmış. Yakalananlar önüne getirildi; komutanların ibret istiyor.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "asker": 12
+        }
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "ordu",
+      "gorsel": "genel.ordugah",
+      "secenekler": [
+        {
+          "id": "af",
+          "metin": "Kaçanları bağışlayıp saflara geri aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -1,
+            "mesruiyet": {
+              "halk": 1,
+              "gazi": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "ceza",
+          "metin": "Elebaşlarını cezalandırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -2,
+            "mesruiyet": {
+              "gazi": 2
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_erzak_darligi",
+      "baslik": "Erzak darlığı",
+      "metin": "Kış uzadı, ambarlar boşaldı. Ordu yarım tayınla duruyor; çavuşlar ne yapılacağını soruyor.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "asker": 15
+        },
+        "mevsim": [
+          "Kış"
+        ]
+      },
+      "olay": true,
+      "mtth": 2600,
+      "tekrar": true,
+      "kume": "ordu",
+      "gorsel": "genel.kitlik",
+      "secenekler": [
+        {
+          "id": "satin_al",
+          "metin": "Tüccardan pahalıya tahıl aldın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 6
+            }
+          },
+          "etki": {
+            "akce": -6
+          },
+          "yz": 2
+        },
+        {
+          "id": "koylerden",
+          "metin": "Çevre köylerin ambarlarına el koydurdun.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -3
+            },
+            "huzursuzluk": {
+              "@rastgele": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "terhis",
+          "metin": "Askerin bir kısmını evine yolladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -3
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_ganimet_kavgasi",
+      "baslik": "Ganimet kavgası",
+      "metin": "Zaferin ardından ordugâhta kavga çıktı: ganimetin beşte biri hazineye mi girecek, yoksa hepsi savaşana mı kalacak?",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "zafer": {
+          "enAz": 1
+        }
+      },
+      "olay": true,
+      "mtth": 2400,
+      "tekrar": true,
+      "kume": "ordu",
+      "gorsel": "genel.ordugah",
+      "secenekler": [
+        {
+          "id": "paylastir",
+          "metin": "Ganimeti savaşanlara bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "gazi": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "hazineye",
+          "metin": "Hazinenin payını aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 5,
+            "mesruiyet": {
+              "gazi": -4
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_iftira",
+      "baslik": "Divanda söylenti",
+      "metin": "Divan kâtiplerinden birinin rüşvet aldığı konuşuluyor. Kanıt yok, söylenti çok. Soruşturma açarsan divan karışır; açmazsan söz büyür.",
+      "tema": "saray",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "saray",
+      "gorsel": "genel.divan",
+      "secenekler": [
+        {
+          "id": "sorustur",
+          "metin": "Soruşturma açtırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "ulema": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "ortbas",
+          "metin": "Söylentiyi duymazdan geldin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": -2,
+              "hanedan": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_bayram_hediyesi",
+      "baslik": "Bayram ihsanı",
+      "metin": "Bayram yaklaşıyor. Kapı halkı, beyler ve ulema senden ihsan bekliyor; hazinedar elindeki defteri gösteriyor.",
+      "tema": "saray",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2600,
+      "tekrar": true,
+      "kume": "saray",
+      "gorsel": "genel.hazine",
+      "secenekler": [
+        {
+          "id": "comert",
+          "metin": "Herkese bol ihsan dağıttın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 6
+            }
+          },
+          "etki": {
+            "akce": -6,
+            "mesruiyet": {
+              "hanedan": 2,
+              "halk": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "olculu",
+          "metin": "Ölçülü bir ihsanla yetindin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -2
+          },
+          "yz": 2
+        },
+        {
+          "id": "verme",
+          "metin": "Bu yıl ihsan dağıtmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": -3
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_av_meclisi",
+      "baslik": "Av meclisi",
+      "metin": "Beylerin seni ava çağırıyor. Av, bir eğlenceden fazlasıdır: kim yanında at sürerse sözü o geçer.",
+      "tema": "saray",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "saray",
+      "gorsel": "genel.av",
+      "secenekler": [
+        {
+          "id": "cik",
+          "metin": "Beylerle ava çıktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "hanedan": 2,
+              "gazi": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "ertele",
+          "metin": "İşlerin çokluğunu öne sürüp gitmedin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_izinsiz_akin",
+      "baslik": "İzinsiz akın",
+      "metin": "Bir akıncı bölüğü senden buyruk almadan komşu topraklara girip ganimetle döndü. Komşun şikâyetçi, gaziler memnun.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "yaka": "rumeli"
+      },
+      "olay": true,
+      "mtth": 2600,
+      "tekrar": true,
+      "kume": "uc",
+      "gorsel": "genel.akin",
+      "secenekler": [
+        {
+          "id": "goz_yum",
+          "metin": "Akına göz yumdun.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 3
+            },
+            "hafiza": {
+              "sirbistan": -6
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "cezalandir",
+          "metin": "Akıncıların ganimetini geri verdirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -3
+            },
+            "hafiza": {
+              "sirbistan": 4
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_esir_pazarligi",
+      "baslik": "Esir pazarlığı",
+      "metin": "Sınır boyundan bir aracı geldi: son çarpışmada alınan esirler için pazarlık istiyor. Fidye mi alınacak, esirler mi değiştirilecek?",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "yaka": "rumeli"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "uc",
+      "gorsel": "genel.elci",
+      "secenekler": [
+        {
+          "id": "fidye",
+          "metin": "Esirleri fidye karşılığı bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 5,
+            "mesruiyet": {
+              "gazi": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "takas",
+          "metin": "Esirleri karşı taraftaki esirlerle değiştirdin; aracının masrafını sen ödedin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "gazi": 2,
+              "halk": 1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_uc_dugunu",
+      "baslik": "Uçta düğün",
+      "metin": "Uç beylerinden biri oğlunu evlendiriyor; seni düğüne çağırdı. Gitmek yol ve hediye ister, gitmemek bir kırgınlık.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "yaka": "rumeli"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "uc",
+      "gorsel": "genel.dugun",
+      "secenekler": [
+        {
+          "id": "git",
+          "metin": "Düğüne gidip sofraya oturdun.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "gazi": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "hediye",
+          "metin": "Kendin gitmedin, hediye yolladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "gazi": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "gitme",
+          "metin": "Ne gittin ne hediye yolladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_sinirda_casus",
+      "baslik": "Sınırda yakalanan adam",
+      "metin": "Sınır bekçileri tüccar kılığında bir adam yakaladı; üstünden ordugâhın yerini gösteren bir kâğıt çıktı. Kimin adamı olduğunu söylemiyor.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "uc",
+      "gorsel": "genel.casus",
+      "secenekler": [
+        {
+          "id": "sorgula",
+          "metin": "Adamı sorguya çektirdin; nöbetleri sıklaştırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1,
+            "tedbir": 1
+          },
+          "yz": 2
+        },
+        {
+          "id": "sal",
+          "metin": "Adamı sınırın ötesine saldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -1,
+              "halk": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_akinci_yetimleri",
+      "baslik": "Akıncı yetimleri",
+      "metin": "Son akından dönmeyenlerin aileleri kapıda. Uç beyi, dul ve yetimlere bir pay bağlanmasını istiyor.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "yaka": "rumeli"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "uc",
+      "gorsel": "genel.cenaze",
+      "secenekler": [
+        {
+          "id": "bagla",
+          "metin": "Dul ve yetimlere gelir bağladın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "gazi": 3,
+              "halk": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "birak",
+          "metin": "Bu iş uç beyinin işidir dedin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_fetva_istegi",
+      "baslik": "Fetva isteği",
+      "metin": "Yeni bir vergi koymak istiyorsun. Kadılar, önce fetva sorulmasını istiyor; sorarsan vergi küçülür, sormazsan söz çıkar.",
+      "tema": "din",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "ulema",
+      "gorsel": "genel.medrese",
+      "secenekler": [
+        {
+          "id": "sor",
+          "metin": "Fetva sordun; vergiyi ona göre küçülttün.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "ulema": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "sorma",
+          "metin": "Fetva sormadan vergiyi koydun.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 3,
+            "mesruiyet": {
+              "ulema": -3
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_seyhin_unu",
+      "baslik": "Şeyhin ünü",
+      "metin": "Bir şeyhin ünü köyden köye yayılıyor; tekkesine her gün yeni insanlar geliyor. Medrese hocaları tedirgin, halk hayran.",
+      "tema": "din",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "ulema",
+      "gorsel": "genel.tekke",
+      "secenekler": [
+        {
+          "id": "ziyaret",
+          "metin": "Tekkeyi ziyaret edip şeyhin elini öptün.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 2,
+              "ulema": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "vakif",
+          "metin": "Tekkeye bir köyün gelirini vakfettin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 5
+            }
+          },
+          "etki": {
+            "akce": -5,
+            "mesruiyet": {
+              "halk": 3
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "uzak",
+          "metin": "Tekkeden uzak durdun.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -1,
+              "ulema": 1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_medrese_onarimi",
+      "baslik": "Medresenin damı",
+      "metin": "Şehrin eski medresesinin damı çökmek üzere. Müderris onarım için para istiyor; hazinedar seferin de para istediğini hatırlatıyor.",
+      "tema": "din",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "ulema",
+      "gorsel": "genel.medrese",
+      "secenekler": [
+        {
+          "id": "onar",
+          "metin": "Medreseyi onarttın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 5
+            }
+          },
+          "etki": {
+            "akce": -5,
+            "mesruiyet": {
+              "ulema": 4
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "ertele",
+          "metin": "Onarımı sefer sonrasına bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_kadi_sikayeti",
+      "baslik": "Kadıdan şikâyet",
+      "metin": "Bir kasabanın halkı kadısından şikâyetçi: davaları geciktirdiğini, zenginin yanında durduğunu söylüyorlar. Ulema kadıyı savunuyor.",
+      "tema": "din",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "ulema",
+      "gorsel": "genel.divan",
+      "secenekler": [
+        {
+          "id": "azlet",
+          "metin": "Kadıyı görevden aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 3,
+              "ulema": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "koru",
+          "metin": "Kadıyı yerinde bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 2,
+              "halk": -3
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_kis_sadakasi",
+      "baslik": "Kış sadakası",
+      "metin": "Kış sert geçiyor. İmamlar, yoksullara odun ve ekmek dağıtılmasını istiyor; bu senin adına yapılırsa dualarda adın anılacak.",
+      "tema": "din",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mevsim": [
+          "Kış"
+        ]
+      },
+      "olay": true,
+      "mtth": 2600,
+      "tekrar": true,
+      "kume": "ulema",
+      "gorsel": "genel.kis",
+      "secenekler": [
+        {
+          "id": "dagit",
+          "metin": "Yoksullara odun ve ekmek dağıttırdın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "halk": 3,
+              "ulema": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "dagitma",
+          "metin": "Hazineyi sefere sakladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_latin_tuccar",
+      "baslik": "Latin tüccar",
+      "metin": "Bir Venedikli tüccar limanına yerleşmek, depo kurmak istiyor. Gümrüğü ödeyecek; ama yerli tüccar rakip istemiyor.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "ticaret",
+      "gorsel": "genel.liman",
+      "secenekler": [
+        {
+          "id": "izin",
+          "metin": "Tüccara izin verdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 4,
+            "hafiza": {
+              "venedik": 4,
+              "bursa_tuccarlari": -3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "reddet",
+          "metin": "Tüccarı geri çevirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "hafiza": {
+              "venedik": -4,
+              "bursa_tuccarlari": 3
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_korsan",
+      "baslik": "Korsan baskını",
+      "metin": "Kıyıya korsan indi; iki tekne yakıldı, bir ambar boşaltıldı. Tüccarlar koruma için gemi donatılmasını istiyor.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "ticaret",
+      "gorsel": "genel.liman",
+      "secenekler": [
+        {
+          "id": "gemi",
+          "metin": "Kıyıyı beklemek için gemi donattın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 5
+            }
+          },
+          "etki": {
+            "akce": -5,
+            "hafiza": {
+              "rumeli_tuccarlari": 5
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "birak",
+          "metin": "Kıyıyı kendi hâline bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -1
+            },
+            "hafiza": {
+              "rumeli_tuccarlari": -5
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_gumruk_kavgasi",
+      "baslik": "Gümrük kavgası",
+      "metin": "Tüccarlar gümrüğün ağır olduğunu söylüyor; kervanların başka yola saptığından yakınıyorlar. Hazinedar gümrükten vazgeçilmesine karşı.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "ticaret",
+      "gorsel": "genel.pazar",
+      "secenekler": [
+        {
+          "id": "indir",
+          "metin": "Gümrüğü indirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -3,
+            "hafiza": {
+              "bursa_tuccarlari": 6
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "tut",
+          "metin": "Gümrüğü yerinde tuttun.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 3,
+            "hafiza": {
+              "bursa_tuccarlari": -5
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_narh",
+      "baslik": "Ekmeğin fiyatı",
+      "metin": "Ekmek pahalandı. Halk fiyatın sabitlenmesini istiyor; fırıncılar ve tüccarlar bu fiyata un bulunmayacağını söylüyor.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2600,
+      "tekrar": true,
+      "kume": "ticaret",
+      "gorsel": "genel.pazar",
+      "secenekler": [
+        {
+          "id": "narh",
+          "metin": "Ekmeğe narh koydurdun.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 3
+            },
+            "hafiza": {
+              "bursa_tuccarlari": -4
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "serbest",
+          "metin": "Fiyata karışmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 2,
+            "mesruiyet": {
+              "halk": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_elcinin_hediyesi",
+      "baslik": "Elçinin hediyesi",
+      "metin": "Karaman'dan gelen elçi değerli hediyeler getirdi. Töre, aynı değerde karşılık vermeni ister; hediyeyi geri çevirmek ise ağır bir sözdür.",
+      "tema": "diplomasi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "dis_saray",
+      "gorsel": "genel.elci",
+      "secenekler": [
+        {
+          "id": "karsilik",
+          "metin": "Hediyeye dengiyle karşılık verdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "hafiza": {
+              "karaman": 5
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "al",
+          "metin": "Hediyeyi alıp elçiyi sözle uğurladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "hafiza": {
+              "karaman": -3
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_siginan_bey",
+      "baslik": "Sığınan bey",
+      "metin": "Germiyan'dan kaçan bir bey adamlarıyla kapına sığındı. Onu korursan komşun gücenir; geri gönderirsen kapına sığınana sırt çevirmiş olursun.",
+      "tema": "diplomasi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "dis_saray",
+      "gorsel": "genel.elci",
+      "secenekler": [
+        {
+          "id": "kabul",
+          "metin": "Beyi adamlarıyla hizmetine aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": 2,
+            "hafiza": {
+              "germiyan": -5
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "gonder",
+          "metin": "Beyi geldiği yere geri yolladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -1
+            },
+            "hafiza": {
+              "germiyan": 5
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_sinir_pazari",
+      "baslik": "Sınır pazarı",
+      "metin": "Eflak'tan mektup geldi: Tuna boyunda bir sınır pazarı açılmasını öneriyorlar. Tüccar kazanır; gaziler düşmanla alışverişi sevmez.",
+      "tema": "diplomasi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "yaka": "rumeli"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "dis_saray",
+      "gorsel": "genel.elci",
+      "secenekler": [
+        {
+          "id": "ac",
+          "metin": "Pazarın açılmasına izin verdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 3,
+            "mesruiyet": {
+              "gazi": -1
+            },
+            "hafiza": {
+              "eflak": 4
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "kapali",
+          "metin": "Sınırı kapalı tuttun.",
+          "etiket": "alternatif",
+          "etki": {
+            "hafiza": {
+              "eflak": -3
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_bekleyen_elci",
+      "baslik": "Bekleyen elçi",
+      "metin": "Ceneviz elçisi günlerdir kabul bekliyor. Onu hemen huzura almak bir değer göstergesidir; bekletmek de öyle.",
+      "tema": "diplomasi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "dis_saray",
+      "gorsel": "genel.divan",
+      "secenekler": [
+        {
+          "id": "kabul",
+          "metin": "Elçiyi hemen huzura aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1,
+            "hafiza": {
+              "ceneviz": 4
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "beklet",
+          "metin": "Elçiyi bir hafta daha beklettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 1
+            },
+            "hafiza": {
+              "ceneviz": -4
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_sikke_ayari",
+      "baslik": "Sikkenin ayarı",
+      "metin": "Hazinedar bir çare öneriyor: akçeye biraz daha bakır katılırsa aynı gümüşten daha çok sikke çıkar. Pazar bunu çabuk fark eder.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "hazine",
+      "gorsel": "genel.hazine",
+      "secenekler": [
+        {
+          "id": "dusur",
+          "metin": "Sikkenin ayarını düşürdün.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 8,
+            "mesruiyet": {
+              "halk": -3
+            },
+            "hafiza": {
+              "bursa_tuccarlari": -4
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "koru",
+          "metin": "Sikkenin ayarına dokunmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_tuccardan_borc",
+      "baslik": "Tüccardan borç",
+      "metin": "Hazine boş, ordu maaş bekliyor. Şehrin büyük tüccarları borç vermeye hazır; karşılığında gümrükte öncelik istiyorlar.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enCok": {
+          "akce": 5
+        }
+      },
+      "olay": true,
+      "mtth": 2400,
+      "tekrar": true,
+      "kume": "hazine",
+      "gorsel": "genel.hazine",
+      "secenekler": [
+        {
+          "id": "al",
+          "metin": "Borcu alıp tüccara söz verdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 8,
+            "mesruiyet": {
+              "hanedan": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "alma",
+          "metin": "Borç almadın; maaşı geciktirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2,
+              "hanedan": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_kayip_defter",
+      "baslik": "Kayıp defter",
+      "metin": "Bir sancağın vergi defteri bulunamıyor. Kâtipler yangında yandığını söylüyor; hazinedar yeni bir sayım yapılmasını istiyor.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "hazine",
+      "gorsel": "genel.hazine",
+      "secenekler": [
+        {
+          "id": "sayim",
+          "metin": "Sancakta yeni sayım yaptırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "ulema": 1
+            }
+          },
+          "zar": {
+            "olasilik": 0.5,
+            "metin": "Sayım, deftere geçmemiş köyleri ortaya çıkardı.",
+            "etki": {
+              "akce": 6
+            },
+            "yoksaMetin": "Sayım yeni bir şey bulmadı.",
+            "yoksa": {}
+          },
+          "yz": 2
+        },
+        {
+          "id": "gec",
+          "metin": "Eski sayıyla yetindin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_muafiyet_dilekcesi",
+      "baslik": "Muafiyet dilekçesi",
+      "metin": "Sel basan köyler bu yılın vergisinden bağışlanmak istiyor. Bağışlarsan hazine eksilir; bağışlamazsan köy dağılır.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "hazine",
+      "gorsel": "genel.hasat",
+      "secenekler": [
+        {
+          "id": "ver",
+          "metin": "Köyleri bu yıl vergiden bağışladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "halk": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "verme",
+          "metin": "Vergiyi eksiksiz toplattın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "huzursuzluk": {
+              "@rastgele": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_gomu",
+      "baslik": "Gömü",
+      "metin": "Bir kale onarılırken duvarın içinden bir küp eski sikke çıktı. Bulan ustalar pay istiyor; kadı, sahibi bilinmeyen malın yoksula ait olduğunu söylüyor.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "hazine",
+      "gorsel": "genel.hazine",
+      "secenekler": [
+        {
+          "id": "hazineye",
+          "metin": "Sikkeleri hazineye aldırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 6,
+            "mesruiyet": {
+              "ulema": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "vakfa",
+          "metin": "Sikkeleri yoksullar için vakfettin; ustaların payını kendi kesenden verdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1,
+            "mesruiyet": {
+              "ulema": 2,
+              "halk": 1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_ruya",
+      "baslik": "Rüya",
+      "metin": "Gece bir rüya gördün: karanlık bir suyun üstünde tek başına yürüyordun. Sabah uyandığında aklından çıkmıyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.tekke",
+      "secenekler": [
+        {
+          "id": "yorumlat",
+          "metin": "Rüyayı bir âlime yorumlattın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1,
+            "mesruiyet": {
+              "ulema": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "aldirma",
+          "metin": "Rüyaya aldırmayıp işine baktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_eski_hoca",
+      "baslik": "Eski hocan",
+      "metin": "Çocukluğunda sana okuma öğreten hocan huzuruna geldi. Yaşlanmış; senden bir şey istemiyor, yalnız öğüt vermek istiyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.medrese",
+      "secenekler": [
+        {
+          "id": "dinle",
+          "metin": "Hocanı dinledin, yanında alıkoydun.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "ulema": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "ugurla",
+          "metin": "Hocanı hediyelerle uğurladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_uykusuz_gece",
+      "baslik": "Uykusuz gece",
+      "metin": "Uyku tutmuyor. Çadırın dışındaki her ses, her ayak sesi bir kuşku. Nöbetçileri artırmak aklından geçiyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.kis",
+      "secenekler": [
+        {
+          "id": "nobet",
+          "metin": "Nöbetçileri artırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -2,
+            "tedbir": 1
+          },
+          "yz": 1
+        },
+        {
+          "id": "rahat",
+          "metin": "Kuşkuyu kovdun; nöbet olduğu gibi kaldı.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 1
+            }
+          },
+          "yz": 2
         }
       ]
     }

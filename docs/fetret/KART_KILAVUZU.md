@@ -244,3 +244,91 @@ node scripts/fetret-kart-denetle.mjs public/games/fetret/veri/kartlar/<dosyan>.j
 Havuzun tamamı argümansız denetlenir (`node scripts/fetret-kart-denetle.mjs`); aynı denetim `scripts/fetret-tarih-verisi.test.mjs` içinde her test koşusunda çalışır.
 
 Uyarılar (tema yok, aynı başlık, tarihte yapılan seçim işaretlenmemiş) da giderilmelidir; son uyarı yalnız tarihte kimsenin belgeli bir seçimi yoksa kalabilir.
+
+## 9. Rastgele olaylar (hacim yazımı)
+
+Rastgele olay, takvime bağlı olmayan, döneme uygun **genel** bir durumdur (kıtlık, firar, fetva isteği). Tarih
+iddiası taşımaz; bu yüzden her zaman kurgudur. Oyun bu olayı koşulu tuttuğu sürece, ortalama `mtth` günde bir
+getirir.
+
+### Şema
+
+```json
+{
+  "id": "olay_pazar_yangini",
+  "baslik": "Çarşıda yangın",
+  "metin": "Durumu anlatan 2-4 cümle; ikinci tekil kişi, şimdiki zaman.",
+  "tema": "halk",
+  "etiket": "alternatif",
+  "kaynak": ["KURGU"],
+  "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+  "kosul": { "durum": "hukumdar" },
+  "olay": true,
+  "mtth": 3000,
+  "tekrar": true,
+  "kume": "il_halk",
+  "gorsel": "genel.yangin",
+  "secenekler": [
+    { "id": "onar", "metin": "Hazineden yardım verdin.", "etiket": "alternatif", "kosul": { "enAz": { "akce": 5 } }, "etki": { "akce": -5, "mesruiyet": { "halk": 3 } }, "yz": 2 },
+    { "id": "birak", "metin": "Esnaf kendi başının çaresine baksın dedin.", "etiket": "alternatif", "etki": { "mesruiyet": { "halk": -2 } }, "yz": 1 }
+  ]
+}
+```
+
+### Kurallar
+
+1. `olay: true`, `zorunlu` yok. `kume` zorunlu; `kaynak` yalnız `["KURGU"]`; kart ve bütün seçenekler `alternatif`.
+   `tarihRef` ve `celiski` yazılmaz.
+2. **Gerçek kişi adı yok.** Gerçek bir kişiye söz, davranış ya da huy yakıştırılmaz ("Evrenos şunu dedi" olmaz).
+   Makam ve tür adı kullan: "uç beylerinden biri", "kadı", "hazinedar". Komşu güç adı (Venedik, Karaman, Eflak)
+   geçebilir; o güce belgeli olmayan belirli bir olay yakıştırılmaz.
+3. Yer ve yıl verme. Olay her yıl, her ilde olabilecek türden olmalı. Belirli bir savaşa, antlaşmaya, ölüme
+   değinen olay rastgele olay değildir; tarihî kart olarak yazılır (§3, `tarihRef`).
+4. `mtth` 2400-3200 gün arası (yaklaşık 7-9 yılda bir). Daha sık gelmesi gereken olay için gerekçe yaz.
+5. Etkiler küçük ve iki yönlü: bir seçenek bir şey kazandırıyorsa bir şey de götürür. Sınırlar: akçe ±8,
+   asker ±3, tek meşruiyet çubuğu ±4, hatır (`hafiza`) ±6. Bedelsiz kazanç ve "doğru cevap" yok.
+6. Akçe isteyen seçenek `kosul: { "enAz": { "akce": n } }` taşır; en az bir seçenek koşulsuz kalır.
+7. `yz`: yapay zekânın seçme ağırlığı (çoğu zaman temkinli seçenek 2, öteki 1).
+8. Koşul olayı anlamlı kılmalı: kış olayı `mevsim: ["Kış"]`, uç olayı `yaka: "rumeli"`, ordu olayı
+   `enAz: { "asker": n }`, zafer sonrası olay `zafer: { "enAz": 1 }` taşır.
+9. Dil: sade Türkçe, 40-520 karakter, anakronizm yok (top, tüfek, matbaa, kahve, tütün, patates, "sultan"
+   unvanının resmî kullanımı, "İstanbul'un fethi" yok).
+10. Kişisel olaylarda (`kume: "kisisel"`) kaynakla doğrulanmamış kişilik iddiası yapılmaz: olay şehzadenin
+    başına gelen bir durumdur (rüya, uykusuzluk, eski bir hoca), huyu hakkında hüküm değildir.
+
+### Kümeler, hedef sayılar ve örnekler
+
+Hedef sayılar `04-icerik-plani.md` §6'dandır; altında kalınmaz. Her kümede beş örnek olay yazılıdır.
+
+| `kume` | Küme | `tema` | Hedef | Örnek olaylar (`kartlar.json`) |
+|---|---|---|---|---|
+| `il_halk` | İl ve halk | `halk` | 18 | `olay_bereketli_hasat`, `olay_kuraklik`, `olay_koylu_sikayeti`, `olay_pazar_yangini`, `olay_sehirde_salgin` |
+| `ordu` | Ordu ve sefer | `savas` | 14 | `olay_ordugahta_hastalik`, `olay_gazilerin_coskusu`, `olay_firar`, `olay_erzak_darligi`, `olay_ganimet_kavgasi` |
+| `saray` | Saray ve hizip | `saray` | 14 | `olay_usta_katip`, `olay_divanda_cekisme`, `olay_iftira`, `olay_bayram_hediyesi`, `olay_av_meclisi` |
+| `uc` | Uç ve akın | `savas` | 10 | `olay_izinsiz_akin`, `olay_esir_pazarligi`, `olay_uc_dugunu`, `olay_sinirda_casus`, `olay_akinci_yetimleri` |
+| `ulema` | Ulema ve tekke | `din` | 10 | `olay_fetva_istegi`, `olay_seyhin_unu`, `olay_medrese_onarimi`, `olay_kadi_sikayeti`, `olay_kis_sadakasi` |
+| `ticaret` | Ticaret ve deniz | `ekonomi` | 10 | `olay_kervan_eskiyasi`, `olay_latin_tuccar`, `olay_korsan`, `olay_gumruk_kavgasi`, `olay_narh` |
+| `dis_saray` | Dış saraylar | `diplomasi` | 8 | `olay_surgunde_dedikodu`, `olay_elcinin_hediyesi`, `olay_siginan_bey`, `olay_sinir_pazari`, `olay_bekleyen_elci` |
+| `hazine` | Hazine | `ekonomi` | 6 | `olay_sikke_ayari`, `olay_tuccardan_borc`, `olay_kayip_defter`, `olay_muafiyet_dilekcesi`, `olay_gomu` |
+| `kisisel` | Kişisel | `kisi` | 40 | `olay_bir_evlat`, `olay_cocuk_hastaligi`, `olay_ruya`, `olay_eski_hoca`, `olay_uykusuz_gece` |
+
+### Görsel (`gorsel`)
+
+Her kart isteğe bağlı bir `gorsel` kimliği taşır; dosya adı `<kimlik>.webp` (`varlik/olay/`). Kimlikler
+`docs/fetret/data/olay_gorselleri.json` dosyasındadır.
+
+- `kr.<kayıt>`: bir kronoloji kaydının kendi sahnesi. Yalnız kartın `tarihRef` listesindeki bir kayıt olabilir.
+- `genel.<sahne>`: genel sahne. Rastgele olay yalnız bunu kullanır: `genel.akin`, `genel.av`, `genel.casus`,
+  `genel.cenaze`, `genel.divan`, `genel.dugun`, `genel.elci`, `genel.hasat`, `genel.hazine`, `genel.isyan`,
+  `genel.kis`, `genel.kitlik`, `genel.kusatma`, `genel.liman`, `genel.medrese`, `genel.ordugah`, `genel.pazar`,
+  `genel.salgin`, `genel.tekke`, `genel.yangin`.
+- Uygun sahne yoksa alan yazılmaz; yeni kimlik uydurulmaz.
+
+### Doğrulama
+
+```
+node scripts/fetret-kart-denetle.mjs public/games/fetret/veri/kartlar/<dosyan>.json
+```
+
+Komut hatasız bitmeli. Çıktıdaki "Rastgele olay (küme: yazılan/hedef)" satırı kalan işi gösterir. Kimlik öneki
+`olay_` ile başlar; aynı başlık iki kartta kullanılmaz (betik uyarır).
