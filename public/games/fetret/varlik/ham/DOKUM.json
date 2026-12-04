@@ -158,5 +158,45 @@
     "arac": "Grok Imagine",
     "istem": "Fictional bust, austere Anatolian scholar-sufi, plain brown robe and small cap, navy ground, top-left light, oil-on-parchment, no text, no frame, invented face.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/kisi.candarli_ibrahim.png",
+    "parti": 5,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2831461,
+    "arac": "Grok Imagine",
+    "istem": "Fictional bust, middle-aged Ottoman vizier, dark kaftan, small turban, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/kisi.bayezid_pasa.png",
+    "parti": 5,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2740080,
+    "arac": "Grok Imagine",
+    "istem": "Fictional bust, young Ottoman commander, mail under blue kaftan, small turban, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/kisi.kor_sah_melik.png",
+    "parti": 5,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2522195,
+    "arac": "Grok Imagine",
+    "istem": "Fictional bust, one-eyed Ottoman vizier, scar over one eye, charcoal kaftan, small turban, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/kisi.mihaloglu_mehmed.png",
+    "parti": 5,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2933517,
+    "arac": "Grok Imagine",
+    "istem": "Fictional bust, akinci frontier lord, mail and pointed helmet, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
   }
 ]
