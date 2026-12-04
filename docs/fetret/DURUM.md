@@ -132,6 +132,8 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   altına inerse, sınır ya da taht yitirilirse, komşuya akın edilirse kesilir. Haracı kaldırmak: Gaziler −3, hatır +12.
   Dayanak: `kr.gelibolu_hukumleri` (Süleyman haracı kaldırdı) ve `kr.musa_culus` (Musa haraç istedi); tutar ve şartlar
   oyun soyutlamasıdır, Sırbistan ve Eflak için ayrı kayıt yoktur. Alan: `harac` (eski kayıtlara boş eklenir).
+  Ölçüm (200 oyun): Süleyman %31 · Mehmed %32,5 · Musa %8 · İsa %4,5. **Rehine**, aile üyeleri oyuna girince (aile
+  parçası) eklenecek.
 - **Aile (PR-1d, 3. parça):** hane üyeleri (`oyun_verisi.json > aile`): Kasım, Fatma, Orhan (Süleyman'ın hanesi) ve
   Murad (Mehmed'in oğlu; 1403-1404 tetiğiyle doğar, yıl çıkarımdır ve kartta belirtilir). Doğum yılı, anne adı yoktur.
   Adı kaynaklarda olmayan çocuklar yalnız KURGU olaylarla doğar/ölür ve `kurgu: true` taşır. **Rehine:** elçi eylemi;
@@ -182,8 +184,9 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   halka yazıldı (`t1_` önekli; A1-A5, A7, B3, C1, D3). İçerik planındaki A-D zincirlerinin 32 kaydının hepsine en az
   bir kart bağlı. Bağlanamayan tarihî kartlar "tamamlayıcı kaynak" diye gösterilir. Oyun 1 Eylül 1402'de başladığı
   için Ağustos 1402 olayları (kaçış, Bursa yağması, Boğaz geçişi) Eylül-Ekim'de geriye dönük anlatılır.
-  Ölçüm (200 oyun): Süleyman %31 · Mehmed %32,5 · Musa %8 · İsa %4,5. **Rehine**, aile üyeleri oyuna girince (aile
-  parçası) eklenecek.
+- **Tarihî zincirler, 1406-1410 (PR-1f-2):** 30 mevcut kart kronolojiye bağlandı; eksik tek halka yazıldı
+  (`t2_vezirin_vakfi`: Ali Paşa vakfiyesi, Aralık 1405 - Ocak 1406). Plandaki E zincirinin ve F zincirinin 1410'a
+  kadarki halkalarının dayandığı 14 kaydın hepsine en az bir kart bağlı.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.

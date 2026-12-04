@@ -577,7 +577,10 @@
         }
       ],
       "tema": "saray",
-      "celiski": true
+      "celiski": true,
+      "tarihRef": [
+        "kr.ali_pasa_halefi"
+      ]
     },
     {
       "id": "rum_beyleri",
@@ -950,7 +953,11 @@
           }
         }
       ],
-      "tema": "diplomasi"
+      "tema": "diplomasi",
+      "tarihRef": [
+        "kr.musa_eflaka_gecer"
+      ],
+      "celiski": true
     },
     {
       "id": "bedreddin_kazasker",
@@ -6051,6 +6058,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.suleyman_bati_anadolu"
       ]
     },
     {
@@ -6134,6 +6144,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.suleyman_bati_anadolu"
       ]
     },
     {
@@ -6213,6 +6226,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.suleyman_bati_anadolu"
       ]
     },
     {
@@ -6314,6 +6330,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.yenisehir"
       ]
     },
     {
@@ -6400,6 +6419,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.ali_pasa_olumu"
       ]
     },
     {
@@ -6712,6 +6734,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.yanbolu"
       ]
     },
     {
@@ -6805,6 +6830,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.suleyman_rumeliye_doner"
       ]
     },
     {
@@ -6922,6 +6950,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.kosmidion"
       ]
     },
     {
@@ -7118,6 +7149,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.edirne_1410"
       ]
     },
     {
@@ -7216,7 +7250,7 @@
         "KASTRITSIS"
       ],
       "kaynakNotu": "Küre'deki Süleyman maddesine göre Süleyman, Evrenos Bey'e asker verip Karamanoğlu'nun topraklarına gönderdi; Mehmed bundan yararlanıp Musa'nın Rumeli'ye geçmesini sağladı, Karaman da Sivrihisar başta olmak üzere Süleyman'a ait yerleri almaya başladı. Kastritsis'e (s. 120-121) göre Süleyman'ın Karaman seferinde ordusu Aksaray'a kadar ilerledi ve Karaman ardından Mehmed'le ittifak kurdu. Seferin tarihi kesin değildir.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           14,
@@ -7298,6 +7332,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.suleyman_bati_anadolu"
       ]
     },
     {
@@ -7399,7 +7436,10 @@
           }
         }
       ],
-      "zorunlu": true
+      "zorunlu": true,
+      "tarihRef": [
+        "kr.musa_eflaka_gecer"
+      ]
     },
     {
       "id": "b_kirsehir_yemini",
@@ -7500,6 +7540,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.mehmed_musa_anlasmasi"
       ]
     },
     {
@@ -7513,7 +7556,7 @@
         "KASTRITSIS"
       ],
       "kaynakNotu": "Elam'ın (s. 22) aktardığı Neşrî'ye göre Musa önce İsfendiyar'ın yanına gitti; İsfendiyar Rumeli'ye geçişte yardım edemeyeceğini bildirince Musa Karamanoğlu'na gitti. Kastritsis (s. 130-131) de Kastamonu ve Karaman ziyaretlerini anlatır. İsfendiyar'ın gerekçesi kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           26,
@@ -7583,6 +7626,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_eflaka_gecer"
       ]
     },
     {
@@ -7659,6 +7705,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_eflaka_gecer"
       ]
     },
     {
@@ -7733,6 +7782,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_eflaka_gecer"
       ]
     },
     {
@@ -7816,6 +7868,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_ilk_destekciler"
       ]
     },
     {
@@ -7981,6 +8036,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.yanbolu"
       ]
     },
     {
@@ -8160,6 +8218,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.yanbolu"
       ]
     },
     {
@@ -8267,6 +8328,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.kosmidion"
       ]
     },
     {
@@ -8540,6 +8604,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.edirne_1410"
       ]
     },
     {
@@ -8707,6 +8774,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.yenisehir"
       ]
     },
     {
@@ -8883,6 +8953,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.mehmed_karaman_germiyan"
       ]
     },
     {
@@ -9068,6 +9141,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.mehmed_musa_anlasmasi"
       ]
     },
     {
@@ -9150,6 +9226,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_eflaka_gecer"
       ]
     },
     {
@@ -9244,6 +9323,9 @@
             "tertip": 15
           }
         }
+      ],
+      "tarihRef": [
+        "kr.suleyman_rumeliye_doner"
       ]
     },
     {
@@ -9257,7 +9339,7 @@
         "TDV-MEHMED1"
       ],
       "kaynakNotu": "Küre'deki Süleyman maddesine göre Mehmed, Ankara ve Bursa'yı aldıktan sonra tahta geçtiğinin işareti olarak 813 (1410-1411) tarihli para bastırdı. tarih_verisi'ndeki kayda göre Fetret boyunca kendini sultan unvanıyla anan sikkeyi yalnız Mehmed bastırdı (TDV-MEHMED1); 813 tarihli sikkedeki unvan bu çalışmada ayrıca doğrulanmadı. Darphane sahnesi ve Musa'dan hutbe istenmesi kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           31,
@@ -9321,6 +9403,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.sikke_unvanlar"
       ]
     },
     {
@@ -9409,7 +9494,7 @@
         "KASTRITSIS"
       ],
       "kaynakNotu": "Kastritsis'in (s. 146) aktardığı 30 Mayıs 1410 tarihli bir Raguza raporuna göre Süleyman kıyıya gelip karşıya geçirilmek istedi, bu istek kibarca geri çevrildi ve kardeşi Mehmed'in çıkardığı sorunlar yüzünden geri dönmek zorunda kaldı. Raporda bu sorunun ne olduğu yazmaz; saldırının biçimi kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           31,
@@ -9487,6 +9572,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.suleyman_rumeliye_doner"
       ]
     },
     {
@@ -9562,7 +9650,7 @@
         "KURE-SULEYMAN"
       ],
       "kaynakNotu": "Küre'deki Süleyman maddesine göre Süleyman Evrenos'u Karaman'a gönderdiği ve Musa Rumeli'ye geçtiği sırada Karamanoğulları Sivrihisar başta olmak üzere Süleyman'a ait yerleri almaya başladı; Süleyman Rumeli'ye dönmek zorunda kaldı. Süleyman'ın Sivrihisar'ı geri almaya girişmediği bu anlatıdan çıkarılan bir yorumdur. Sahnenin ayrıntısı kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           27,
@@ -9643,6 +9731,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.suleyman_bati_anadolu"
       ]
     },
     {
@@ -21749,6 +21840,68 @@
         }
       ],
       "celiski": true
+    },
+    {
+      "id": "t2_vezirin_vakfi",
+      "baslik": "Vezirin vakfı",
+      "metin": "Çandarlı Ali Paşa bir vakıf kuruyor. Vakfiyenin başına senin tuğranı, \"Emir Süleyman bin Bayezid\" yazısını koymak istiyor; kazasker de tasdik edecek. Tuğra bir imzadan fazlasıdır: bu topraklarda sözün kimin olduğunu söyler.",
+      "tema": "din",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-UZUNCARSILI-1941"
+      ],
+      "kaynakNotu": "Ali Paşa vakfiyesinin Receb 808'de (Aralık 1405 - Ocak 1406) düzenlendiği, Emir Süleyman tuğrasını taşıdığı ve kazaskerce tasdik edildiği Belleten'e (Uzunçarşılı, 1941) dayanır. Tuğrayı vermemek seçeneği kurgudur.",
+      "tarihRef": [
+        "kr.ali_pasa_vakfiyesi"
+      ],
+      "kosul": {
+        "sehzade": [
+          "suleyman"
+        ],
+        "durum": "hukumdar",
+        "aktorBende": [
+          "candarli_ali"
+        ],
+        "tarih": [
+          "1405-12-01",
+          "1406-01-31"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "tugra",
+          "metin": "Vakfiyeye tuğranı çektirdin.",
+          "etiket": "tarihte_olan",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 3,
+              "hanedan": 1
+            },
+            "hafiza": {
+              "candarli_ali": 8
+            },
+            "akce": -3
+          },
+          "yz": 3
+        },
+        {
+          "id": "verme",
+          "metin": "Tuğranı vermedin; vakıf vezirin kendi işiydi.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "hafiza": {
+              "candarli_ali": -8
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "celiski": false
     }
   ]
 }
