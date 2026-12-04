@@ -1,0 +1,340 @@
+/*
+ * FETRET 1402-1413 — tasarım jetonları (tek kaynak).
+ *
+ * Renk, yazı, boşluk, gölge, hareket ve katman değerleri yalnız bu dosyada tanımlanır; oyunun öbür stil
+ * dosyaları bu değişkenleri kullanır. Dayanak: docs/fetret/BRIEF.md §8, docs/fetret/05-ui-kilavuzu.md §2-4.
+ * Kontrast oranları scripts/fetret-tasarim.test.mjs içinde hesaplanır ve sınanır (WCAG AA: metin ≥ 4,5:1,
+ * arayüz sınırı ve odak halkası ≥ 3:1). Bir rengi değiştiren, testi de çalıştırır.
+ *
+ * Kural: --renk-* ham palettir; arayüz anlamlı jetonları (--zemin-*, --metin-*, --dugme-*, --etki-*) kullanır.
+ * Yaldız, safran ve turkuaz parşömen üstünde asla yazı rengi olmaz; yazı için *-metin tonları vardır.
+ *
+ * Kırılım noktaları (CSS değişkeni medya sorgusunda kullanılamadığı için burada yazılıdır):
+ *   telefon < 600 px · tablet 600-1023 px · masaüstü ≥ 1024 px · yatay telefon: (max-height: 480px) and (orientation: landscape)
+ */
+
+/* ---------- Yazı tipleri: kendi sunucumuzda, SIL OFL 1.1 (bkz. varlik/yazi/OFL-*.txt, docs/fetret/LICENSES.md) ---------- */
+@font-face {
+  font-family: "Spectral";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../varlik/yazi/spectral-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Spectral";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../varlik/yazi/spectral-400-italik.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Spectral";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../varlik/yazi/spectral-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../varlik/yazi/cormorant-garamond-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../varlik/yazi/cormorant-garamond-700.woff2") format("woff2");
+}
+
+:root {
+  /* ===== Ham palet (BRIEF §8.2) ===== */
+  /* Zemin ve mürekkep */
+  --renk-parsomen-acik: #ebddba;
+  --renk-parsomen-orta: #d8c497;
+  --renk-parsomen-koyu: #bfa877;
+  --renk-kagit: #f4ead0;
+  --renk-murekkep: #2a1b10;
+  --renk-sepya: #5a4129;
+
+  /* Deniz */
+  --renk-lacivert-derin: #16324a;
+  --renk-lacivert-orta: #24506b;
+  --renk-turkuaz-sig: #3f7a89;
+  --renk-dalga: #8db3b8;
+
+  /* Vurgu (dolgu, çizgi, rozet) */
+  --renk-yaldiz: #b8923a;
+  --renk-yaldiz-acik: #d9b65e;
+  --renk-yaldiz-koyu: #7a5c1e;
+  --renk-sangar: #9c3326;
+  --renk-zumrut: #2f6b52;
+  --renk-cini: #2b5f94;
+  --renk-safran: #c98a2b;
+  --renk-mor: #6b4a7a;
+
+  /* Vurgu renklerinin parşömen (açık ve orta) üstündeki yazı tonları */
+  --renk-sangar-metin: #913023;
+  --renk-zumrut-metin: #285a45;
+  --renk-cini-metin: #265382;
+  --renk-safran-metin: #6d4a17;
+  --renk-yaldiz-metin: #634e1f;
+  --renk-turkuaz-metin: #2d5762;
+  --renk-mor-metin: #5e3f73;
+
+  /* Koyu (lacivert) zemin üstündeki yazı tonları */
+  --renk-kagit-soluk: #c9b994;
+  --renk-zumrut-acik: #9fd2b4;
+  --renk-sangar-acik: #f2a493;
+  --renk-cini-acik: #b4cdef;
+  --renk-deniz-yazi: #dce8e6;
+
+  /* ===== Anlamlı jetonlar: zemin ve metin ===== */
+  --zemin-sayfa: var(--renk-lacivert-derin);
+  --zemin-panel: var(--renk-parsomen-acik);
+  --zemin-kart: var(--renk-parsomen-orta);
+  --zemin-girdi: var(--renk-kagit);
+  --zemin-koyu: var(--renk-lacivert-derin);
+  --zemin-koyu-2: var(--renk-lacivert-orta);
+  --zemin-vurgu: var(--renk-parsomen-koyu);
+
+  /* Dokulu zeminler: düz rengin üstüne döşenen, ortalaması aynı renk olan çok düşük kontrastlı dokular.
+     Değişken içindeki url() kullanıldığı yere göre çözülebildiği için yol köke göre yazılır. */
+  --doku-parsomen-acik: url("/games/fetret/varlik/doku/parsomen-acik.webp");
+  --doku-parsomen-orta: url("/games/fetret/varlik/doku/parsomen-orta.webp");
+  --doku-parsomen-koyu: url("/games/fetret/varlik/doku/parsomen-koyu.webp");
+  --doku-deniz: url("/games/fetret/varlik/doku/deniz.webp");
+  --doku-boyut: 512px;
+
+  --metin: var(--renk-murekkep);
+  --metin-ikincil: var(--renk-sepya); /* yalnız açık ve orta parşömen ile kâğıt üstünde */
+  --metin-koyu-zemin: var(--renk-kagit);
+  --metin-koyu-zemin-ikincil: var(--renk-kagit-soluk);
+  --metin-baslik: var(--renk-murekkep);
+  --metin-baslik-koyu-zemin: var(--renk-yaldiz-acik); /* yalnız lacivert derin üstünde */
+  --metin-baglanti: var(--renk-cini-metin);
+  --metin-alternatif: var(--renk-mor-metin);
+
+  /* Çizgi ve çerçeve */
+  --cizgi: var(--renk-sepya); /* düğme ve girdi sınırı: ≥ 3:1 */
+  --cizgi-soluk: var(--renk-parsomen-koyu); /* yalnız süs ve ayraç; bilgi taşımaz */
+  --cerceve-yaldiz: var(--renk-yaldiz);
+  --cerceve-yaldiz-acik: var(--renk-yaldiz-acik);
+  --cizgi-ince: 1px;
+  --cizgi-kalin: 2px;
+
+  /* Odak halkası: açık zeminde koyu yaldız, koyu zeminde açık yaldız (her ikisi ≥ 3:1) */
+  --odak-renk: var(--renk-yaldiz-koyu);
+  --odak-renk-koyu-zemin: var(--renk-yaldiz-acik);
+  --odak-halka: 0 0 0 2px var(--renk-kagit), 0 0 0 4px var(--odak-renk);
+  --odak-halka-koyu-zemin: 0 0 0 2px var(--renk-lacivert-derin), 0 0 0 4px var(--odak-renk-koyu-zemin);
+
+  /* ===== Düğmeler (en az 44x44 px) ===== */
+  --dugme-birincil-zemin: var(--renk-yaldiz);
+  --dugme-birincil-metin: var(--renk-murekkep);
+  --dugme-birincil-kenar: var(--renk-yaldiz-koyu);
+  --dugme-ikincil-zemin: transparent;
+  --dugme-ikincil-metin: var(--renk-murekkep);
+  --dugme-ikincil-kenar: var(--renk-sepya);
+  --dugme-tehlike-zemin: var(--renk-sangar);
+  --dugme-tehlike-metin: var(--renk-kagit);
+  --dugme-koyu-zemin: var(--renk-lacivert-derin);
+  --dugme-koyu-metin: var(--renk-kagit);
+
+  /* ===== Etki satırları: renk + işaret (▲ artış, ▼ azalış, ◆ olasılık); renk tek başına anlam taşımaz ===== */
+  --etki-arti: var(--renk-zumrut-metin);
+  --etki-eksi: var(--renk-sangar-metin);
+  --etki-olasilik: var(--renk-cini-metin);
+  --etki-arti-koyu-zemin: var(--renk-zumrut-acik);
+  --etki-eksi-koyu-zemin: var(--renk-sangar-acik);
+  --etki-olasilik-koyu-zemin: var(--renk-cini-acik);
+  --uyari-zemin: var(--renk-safran);
+  --uyari-metin: var(--renk-murekkep);
+
+  /* İpucu ve bildirim */
+  --ipucu-zemin: var(--renk-lacivert-derin);
+  --ipucu-metin: var(--renk-kagit);
+  --ipucu-genislik: 20rem;
+
+  /* ===== Şehzadeler: renk + desen + sancak simgesi (renk körlüğü için üçü birlikte) ===== */
+  --sehzade-suleyman: var(--renk-sangar);
+  --sehzade-suleyman-metin: var(--renk-sangar-metin);
+  --sehzade-mehmed: var(--renk-cini);
+  --sehzade-mehmed-metin: var(--renk-cini-metin);
+  --sehzade-musa: var(--renk-zumrut);
+  --sehzade-musa-metin: var(--renk-zumrut-metin);
+  --sehzade-isa: var(--renk-safran);
+  --sehzade-isa-metin: var(--renk-safran-metin);
+
+  /* Desenler `background` değeri olarak kullanılır; çizgi rengi öğenin `color` değeridir (currentColor). */
+  --desen-cizgi: 1.5px;
+  --desen-aralik: 6px;
+  --desen-suleyman: repeating-linear-gradient(0deg, currentColor 0 var(--desen-cizgi), transparent var(--desen-cizgi) var(--desen-aralik)); /* yatay tarama */
+  --desen-mehmed: repeating-linear-gradient(45deg, currentColor 0 var(--desen-cizgi), transparent var(--desen-cizgi) var(--desen-aralik)); /* 45° çapraz tarama */
+  --desen-musa: radial-gradient(circle, currentColor 0 1.3px, transparent 1.7px) 0 0 / var(--desen-aralik) var(--desen-aralik); /* noktalı */
+  --desen-isa: repeating-linear-gradient(90deg, currentColor 0 var(--desen-cizgi), transparent var(--desen-cizgi) var(--desen-aralik)); /* dikey tarama */
+
+  /* ===== Dış güçler: yalnız dolgu (harita parşömenle karıştırır); adlar mürekkeple yazılır ===== */
+  --dis-bizans: var(--renk-mor);
+  --dis-karaman: #a98c5f;
+  --dis-germiyan: #b88a84;
+  --dis-candar: #7d8450;
+  --dis-dulkadir: #b5a06a;
+  --dis-bati-beylikleri: #a6a18e;
+  --dis-sirp: #4f6a8f;
+  --dis-eflak: #b0663f;
+  --dis-macar: #7f8c84;
+  --dis-memluk: #6d6a63;
+  --dis-trabzon: #a5683f;
+  --dis-venedik: #5e7b7a;
+  --dis-ceneviz: #7a7f95;
+  --dis-timur: #8e7356;
+  --dis-rodos: #8d8a7a;
+  --dis-cevre: #c9bc98;
+
+  /* ===== Deniz: bütün denizlerde aynı kural (BRIEF §9.3, 05-ui-kilavuzu §5.3) ===== */
+  --deniz-derin: var(--renk-lacivert-derin);
+  --deniz-orta: var(--renk-lacivert-orta);
+  --deniz-sig: var(--renk-turkuaz-sig);
+  --deniz-su-cizgisi: var(--renk-dalga);
+  --deniz-su-cizgisi-1: 0.35; /* kıyıdan içeri üç eşmerkezli su çizgisinin opaklığı */
+  --deniz-su-cizgisi-2: 0.2;
+  --deniz-su-cizgisi-3: 0.1;
+  --deniz-dalga-opaklik: 0.35;
+  --deniz-yazi: var(--renk-deniz-yazi); /* derin ve orta bantta */
+
+  /* ===== Harita ===== */
+  --harita-kara: var(--renk-parsomen-acik);
+  --harita-kiyi: var(--renk-murekkep);
+  --harita-sinir: var(--renk-sepya);
+  --harita-nehir: var(--renk-turkuaz-sig);
+  --harita-dag: var(--renk-sepya);
+  --harita-yazi: var(--renk-murekkep);
+  --harita-yazi-ikincil: var(--renk-sepya);
+  --harita-yazi-hale: rgb(244 234 208 / 0.85);
+  --harita-secim: var(--renk-yaldiz);
+  --harita-yazi-en-kucuk: 11px; /* ekranda; yakınlaştırmaya ters ölçeklenir */
+  --harita-yazi-il: 13px;
+  --harita-yazi-ulke: 12px;
+  --harita-yazi-deniz: 14px;
+  --harita-harf-araligi: 0.08em;
+
+  /* Harita kipi renk rampaları (parşömenle uyumlu; sadakat kırmızı-yeşil değil, şangar-çini ekseninde) */
+  --rampa-sadakat-0: var(--renk-sangar);
+  --rampa-sadakat-25: #c7826d;
+  --rampa-sadakat-50: #e3d5b1;
+  --rampa-sadakat-75: #7f9dbe;
+  --rampa-sadakat-100: var(--renk-cini);
+  --rampa-gelir-0: #ede3c6;
+  --rampa-gelir-33: var(--renk-yaldiz-acik);
+  --rampa-gelir-66: #a47e2c;
+  --rampa-gelir-100: #6b4e17;
+  --rampa-kale-0: #e6daba;
+  --rampa-kale-33: #bcad8c;
+  --rampa-kale-66: #8f8573;
+  --rampa-kale-100: #5e5750;
+  --arazi-ova: #dccb97;
+  --arazi-bozkir: #cfbe8d;
+  --arazi-orman: #9aa27a;
+  --arazi-dag: #b09a7a;
+  --arazi-bataklik: #a9ae8f;
+
+  /* ===== Yazı ===== */
+  --yazi-baslik: "Cormorant Garamond", "EB Garamond", Georgia, "Times New Roman", serif;
+  --yazi-govde: "Spectral", "EB Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --kalinlik-normal: 400;
+  --kalinlik-yari: 600;
+  --kalinlik-kalin: 700;
+
+  /* Akışkan ölçek: 320 px'te alt, 1920 px'te üst değer. Gövde ≥ 15 px, etiket ≥ 12 px (BRIEF §8.3, §11.3). */
+  --boy-etiket: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem); /* 12-13 px */
+  --boy-kucuk: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem); /* 13-14 px */
+  --boy-govde: clamp(0.9375rem, 0.9rem + 0.25vw, 1.0625rem); /* 15-17 px */
+  --boy-ara-baslik: clamp(1.125rem, 1.08rem + 0.25vw, 1.25rem); /* 18-20 px */
+  --boy-baslik: clamp(1.5rem, 1.3rem + 1vw, 2rem); /* 24-32 px; Cormorant 16 px altında kullanılmaz */
+  --boy-dev: clamp(2.25rem, 1.6rem + 3.2vw, 3.5rem); /* 36-56 px: giriş ekranı */
+  --satir-govde: 1.45;
+  --satir-sik: 1.25;
+  --satir-baslik: 1.15;
+  --harf-buyuk: 0.06em; /* büyük harfli kısa etiketler */
+
+  /* ===== Boşluk (4 px tabanlı), köşe, gölge ===== */
+  --bosluk-1: 0.25rem;
+  --bosluk-2: 0.5rem;
+  --bosluk-3: 0.75rem;
+  --bosluk-4: 1rem;
+  --bosluk-5: 1.5rem;
+  --bosluk-6: 2rem;
+  --bosluk-7: 3rem;
+  --yaricap-1: 3px;
+  --yaricap-2: 6px;
+  --yaricap-tam: 999px;
+  --golge-1: 0 1px 2px rgb(42 27 16 / 0.18); /* saf siyah yok: gölgeler sıcak kahve */
+  --golge-2: 0 3px 10px rgb(42 27 16 / 0.22);
+  --golge-pencere: 0 14px 40px rgb(22 14 6 / 0.38);
+
+  /* ===== Boyutlar ===== */
+  --dokunma: 44px; /* en küçük dokunma alanı */
+  --ikon-kucuk: 16px;
+  --ikon: 20px;
+  --ikon-buyuk: 24px;
+  --portre-hud: 40px; /* genişlik; portre oranı 4:5 */
+  --portre-panel: 96px;
+  --portre-secim: 192px;
+  --portre-oran: 4 / 5;
+  --panel-genislik-tablet: 360px;
+  --panel-genislik: clamp(420px, 30vw, 480px);
+
+  /* Güvenli alan (çentik, yuvarlak köşe) */
+  --guvenli-ust: env(safe-area-inset-top, 0px);
+  --guvenli-sag: env(safe-area-inset-right, 0px);
+  --guvenli-alt: env(safe-area-inset-bottom, 0px);
+  --guvenli-sol: env(safe-area-inset-left, 0px);
+
+  /* ===== Hareket ===== */
+  --sure-kisa: 120ms;
+  --sure-orta: 200ms;
+  --sure-uzun: 320ms;
+  --egri: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* ===== Katmanlar ===== */
+  --katman-harita: 0;
+  --katman-harita-arac: 5;
+  --katman-panel: 10;
+  --katman-cubuk: 20;
+  --katman-cekmece: 30;
+  --katman-ipucu: 60;
+  --katman-pencere: 100;
+  --katman-bildirim: 110;
+
+  color-scheme: light;
+}
+
+/* Azaltılmış hareket: geçişler kapanır (oyun saatinin hızı etkilenmez). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sure-kisa: 0ms;
+    --sure-orta: 0ms;
+    --sure-uzun: 0ms;
+  }
+}
+
+/* Yüksek kontrast isteği: ikincil metin mürekkebe döner, tarama ve çizgiler kalınlaşır, süs çizgisi bilgi çizgisine döner. */
+@media (prefers-contrast: more) {
+  :root {
+    --metin-ikincil: var(--renk-murekkep);
+    --metin-koyu-zemin-ikincil: var(--renk-kagit);
+    --cizgi-soluk: var(--renk-sepya);
+    --desen-cizgi: 2.5px;
+    --cizgi-ince: 1.5px;
+    --cizgi-kalin: 3px;
+    --harita-yazi-hale: rgb(244 234 208 / 1);
+  }
+}
