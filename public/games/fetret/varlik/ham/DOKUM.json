@@ -1198,5 +1198,45 @@
     "arac": "Grok Imagine",
     "istem": "Tense square, crowd at a distance, no blood, no text.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.casus.png",
+    "parti": 32,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2688322,
+    "arac": "Grok Imagine",
+    "istem": "Night alley, cloaked watcher, dark left wall, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.av.png",
+    "parti": 32,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2885953,
+    "arac": "Grok Imagine",
+    "istem": "Distant hunt and hawk, empty left grass, no kill, no firearms.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.kis.png",
+    "parti": 32,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2835939,
+    "arac": "Grok Imagine",
+    "istem": "Snowbound town, empty left field, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.hasat.png",
+    "parti": 32,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3140312,
+    "arac": "Grok Imagine",
+    "istem": "Harvest fields, open left stubble, no text.",
+    "tarih": "2026-12-04"
   }
 ]
