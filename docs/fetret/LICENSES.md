@@ -113,3 +113,21 @@ Dönem minyatürleri ve sonraki yüzyıllara ait padişah tasvirleri oyunda **ku
 - Hearts of Iron, Europa Universalis, Crusader Kings ve başka oyunların görseli, simgesi, yazı tipi, sesi, metni, arayüz parçası.
 - Lisansı belirsiz harita altlıkları, stok görseller, yazı tipleri.
 - Telifli tarih atlaslarından kopyalanmış sınır çizimleri (yalnızca bilgi kaynağı olarak bakılır; çizim özgündür).
+
+## 5. Merkezî varlık kaydına girecek satırlar (bekliyor)
+
+`docs/ip/ASSET_REGISTER.csv` bugün bayt bayt sabittir: IHTILAL arşiv bildirimi
+(`docs/ihtilal/ARCHIVE_MANIFEST_2026-10-20.json`) dosyanın SHA-256 özetini tutar ve
+`scripts/ihtilal-archive.test.mjs` bunu denetler. FETRET bu dosyayı ve başka oyunun testini
+değiştirmez. Aşağıdaki satırlar, proje sahibi kaydın değişmesine izin verince (Racon'daki gibi
+ayrı bir süreklilik kaydıyla) merkezî kayda aynen taşınır. O zamana dek bu dosyadaki kimlikler
+(A0xx) bu bölümdeki satırları gösterir. A004 satırı bugünkü satırın yerine geçecek hâlidir.
+
+```csv
+id,path,title,kind,count,creator,created,source_type,license,commercial_use,modification,evidence,status,note
+A004,(none),All titles,font,0,,,,,,,"grep of public/ and src/ for @font-face, woff, ttf, otf and Google Fonts on 2026-09-23: none",CLEARED,"Only system font stacks are named (Barlow, Georgia, Segoe UI, system-ui…); no font file is shipped or loaded. A named font renders only if the visitor already has it installed. Exception since 2026-12-04: FETRET 1402-1413 ships self-hosted OFL fonts (A027)."
+A027,public/games/fetret/varlik/yazi/*,FETRET 1402-1413 typefaces (Spectral; Cormorant Garamond),font,5,"Production Type (Spectral); Christian Thalmann, Catharsis Fonts (Cormorant Garamond)",upstream 2017 / 2015; subset 2026-12-04,google/fonts @ ea38d571f5afd617cab890d5e86377c75ced3e99; subset to Latin + Latin Extended-A and unhinted by scripts/fetret-yazi-uret.py,SIL Open Font License 1.1,yes (OFL 1.1; license text shipped next to the files),subset (modified version; no Reserved Font Name declared; family names kept),public/games/fetret/varlik/yazi/OFL-Spectral.txt; public/games/fetret/varlik/yazi/OFL-CormorantGaramond.txt; docs/fetret/LICENSES.md §1.1; source SHA-256 values in scripts/fetret-yazi-uret.py,CLEARED,Served from our own origin; no third-party font request. Turkish and Polish glyph coverage is tested in scripts/fetret-tasarim.test.mjs.
+A028,public/games/fetret/varlik/ikon/*,FETRET 1402-1413 interface icons,icon (code-drawn),89,TarikLab (Claude implementation session),2026-12-04,hand-written SVG paths on a 24-unit grid; one stroke width; no icon library opened,All Rights Reserved,owner,original,docs/fetret/LICENSES.md §1.2; scripts/fetret-tasarim.test.mjs; TR/EN/PL names in varlik/ikon/ikonlar.json,CLEARED,"No icon set, icon font or game interface was copied or traced."
+A029,public/games/fetret/varlik/simge/*; public/games/fetret/varlik/sus/*,FETRET 1402-1413 banner emblems and ornaments,icon (code-drawn),25,TarikLab (Claude implementation session),2026-12-04,"hand-written single-colour SVG silhouettes (21 emblems, 4 ornaments)",All Rights Reserved,owner,original,docs/fetret/LICENSES.md §1.2; scripts/fetret-tasarim.test.mjs,CLEARED,"Game-specific marks; no historical coat-of-arms claim and no real heraldry traced (no crosses, eagles, lions or national symbols)."
+A030,public/games/fetret/varlik/doku/*,FETRET 1402-1413 parchment and sea textures,raster image (code-rendered),4,TarikLab (Claude implementation session),2026-12-04,seeded periodic noise rendered by scripts/fetret-doku-uret.mjs; no photo or scanned paper,All Rights Reserved,owner,original,scripts/fetret-doku-uret.mjs (deterministic seeds); docs/fetret/LICENSES.md §1.2,CLEARED,512x512 seamless WebP; mean colour equals the design token.
+```
