@@ -1,5 +1,5 @@
 {
- "aciklama": "Grok ham görsel denetimi (PR #367, varlik/ham/). Her görsele bir denetçi ajan baktı; işaretlenen her sorunu ikinci, şüpheci bir ajan yeniden doğruladı. karar: gecer (dönüştürüldü), parti7 (Grok'a PARTİ 7 ile gitti), parti8 (Grok'a PARTİ 8 ile gidecek). fableSorusu: tarih denetimi gereken soru (karara katılmadı).",
+ "aciklama": "Grok ham görsel denetimi (PR #367, varlik/ham/). 1. tur (batch 1-34): her görsele bir denetçi ajan baktı; işaretlenen her sorunu ikinci, şüpheci bir ajan yeniden doğruladı. 2. tur (PARTİ 7 ve PARTİ 8'in ilk üç görseli, ce4cc5a3 ve ffc02ebc): her görsele iki ayrı denetçi (teknik ve dönem) tam çözünürlükte baktı; ayrıştıkları yerde kırpımlara bakılarak karar verildi (DENETIM.md). karar: gecer (dönüştürüldü), parti8 (Grok'a PARTİ 8 ile gidecek), fable (tarih denetimini bekliyor; Fable onaylarsa PARTİ 8'e girer), kullanilmaz (dosya kullanılmıyor). not: geçen görseldeki küçük, engel olmayan gözlem. fableSorusu: tarih denetimi gereken soru (karara katılmadı).",
  "tarih": "2026-12-04",
  "gorseller": {
   "genel.akin": {
@@ -36,8 +36,9 @@
   },
   "genel.elci": {
    "tur": "olay",
-   "karar": "parti7",
-   "neden": "Kapı ve avlu Çin saray mimarisi"
+   "karar": "gecer",
+   "not": "PARTİ 7 ile Çin mimarisi gitti. Gökyüzü altın benekli koyu lacivert, gün ışığıyla uyumsuz; kirişteki kıvrım şeridi yalnız 4-6 kat büyütmede harfe benziyor; atların bacakları karışık.",
+   "fableSorusu": "Ahşap konsollu revak ve kasnaklı kubbe 1402-1413 Bursa ya da Edirne saray avlusu için uygun mu? Sarığın tepesinden çıkan uzun sivri külahlar ve büyük yuvarlak beyaz sarıklar dönem için doğru mu? Kabul avlusunda, halının yanında atlıların durması olası mı?"
   },
   "genel.hasat": {
    "tur": "olay",
@@ -46,13 +47,15 @@
   },
   "genel.hazine": {
    "tur": "olay",
-   "karar": "parti8",
-   "neden": "Cam şişeli lamba; Gotik tonoz, Rönesans giysili kâtip"
+   "karar": "gecer",
+   "not": "PARTİ 8'in ilk partisiyle (ffc02ebc) cam lamba, Gotik tonoz ve Rönesans giysisi gitti. Kâtip örtülü yüksek masada yazıyor, örtü İtalyan nar desenli damaskaya benziyor; kalem dolma kaleme benziyor; oda tonozlu değil.",
+   "fableSorusu": "Kâtip yüksek masada mı, yoksa rahle ya da diz üstünde mi yazmalı? Defter uzun, dar Osmanlı defteri biçiminde mi olmalı? Lacivert-altın damaska örtü fazla Avrupalı mı?"
   },
   "genel.isyan": {
    "tur": "olay",
-   "karar": "parti7",
-   "neden": "Fachwerk evler ve Gotik kilise"
+   "karar": "gecer",
+   "not": "PARTİ 7 ile fachwerk ve Gotik kilise gitti. Sol üçte birde kalabalığın ilk iki figürü ve uzakta küçük bir kol; bir çatıda anlamsız küçük bir direk.",
+   "fableSorusu": "Kafesli ahşap cumbalar ve tek şerefeli, konik külahlı ince minare 15. yüzyıl başı bir Anadolu kasabası için uygun mu, yoksa daha geç biçimler mi?"
   },
   "genel.kis": {
    "tur": "olay",
@@ -61,8 +64,9 @@
   },
   "genel.kitlik": {
    "tur": "olay",
-   "karar": "parti7",
-   "neden": "Fachwerk evler ve sivri külahlı kilise"
+   "karar": "gecer",
+   "not": "PARTİ 7 ile fachwerk ve kilise gitti. Sol üçte birin sağ kenarında yüzü seçilen küçük bir yolcu (olay penceresinde görsel üst banttır, metin üstüne gelmez); çatıda üç ayaklı anlamsız bir nesne; cumbalarda çok bölmeli camlı pencereler; minare âleminde çok küçük bir çentik.",
+   "fableSorusu": "Sıradan kasaba evlerinde çok bölmeli camlı pencere 1402-1413 Anadolu'su için uygun mu, yoksa ahşap kepenk ya da kafes mi olmalı? Moloz taş evlerde ahşap cumba bu döneme mi, daha geç bir döneme mi ait?"
   },
   "genel.kusatma": {
    "tur": "olay",
@@ -100,14 +104,15 @@
   },
   "genel.yangin": {
    "tur": "olay",
-   "karar": "parti7",
-   "neden": "Fachwerk evler ve Gotik kule"
+   "karar": "parti8",
+   "neden": "Demir kol üstünde camlı fener (yasak), sol üçte birde parlak odak; dumanın içinde sivri kuleli, haçlı bir kilise silueti (eski Gotik kulenin kalıntısı)",
+   "fableSorusu": "Hımış (ahşap iskelet, sıva dolgu) üst kat ve çıkmalar bu dönem için uygun mu? Perçinli, telli madeni kovalar mı, yoksa ahşap ya da deri kova mı olmalı? Tek şerefeli, konik külahlı minare uygun mu?"
   },
   "kapak": {
    "tur": "kapak",
-   "karar": "parti7",
-   "neden": "Dört şehzade aynı yüz; taht kaba ahşap koltuk",
-   "fableSorusu": "1402'de Süleyman, İsa ve Musa yetişkindi, Mehmed 13-16 yaşlarındaydı. Dördünün de sakalsız genç gösterilmesi uygun mu? Yetişkin şehzadeler sakallı mı çizilmeli? Ayrıca sade ahşap bir taht erken Osmanlı (Bursa dönemi) için yerinde bir sadelik mi, yoksa minderli ve sekili bir taht mı beklenmeli?"
+   "karar": "parti8",
+   "neden": "Dört şehzade hâlâ aynı yüz (yalnız giysi rengi farklı); taht kaidesindeki kakma bantlarda harfe benzeyen işaretler, başlık alanının içinde",
+   "fableSorusu": "Dört şehzade arasında yaş ve sakal farkı nasıl olmalı (her biri ayrı yüz için)? Olay görsellerinde Musa ve Mehmed sakalsız genç, kapakta dördü de sakallı: hangisi esas? Renkli külah üstüne sarılı büyük yuvarlak beyaz sarık bu dönem için uygun mu? Sedef kakmalı alçak seki ve yığılı minderler taht olarak uygun mu?"
   },
   "kisi.bayezid_i": {
    "tur": "portre",
@@ -139,9 +144,9 @@
   },
   "kisi.ioannes7": {
    "tur": "portre",
-   "karar": "parti7",
-   "neden": "PARTİ 7'de yeniden isteniyor (denetimde geçmişti)",
-   "fableSorusu": "Taç, açık ve Gotik kemerli silindirik bir bant taç. Geç Paleologos kamelaukion'una (kubbeli, pendilia sarkıtlı) benzemiyor ve loros yok. Bu taç ve giysi, 1402-1408 dönemindeki eş-imparator VII. Ioannes için kabul edilebilir mi?"
+   "karar": "parti8",
+   "neden": "Taç bandında Gotik sivri kemerli nişler ve içlerinde küçük figürler (Batı Gotik kuyumcu işi)",
+   "fableSorusu": "Taç: açık, silindirik bant taç yerine kubbeli ve sarkıtlı (pendilia) bir taç mı olmalı? Altın şeritli koyu lacivert manto yerine loros ya da başka bir imparatorluk giysisi mi gerekir? PARTİ 8 maddesi şimdilik yalnız Gotik kemerleri kaldırıyor; yanıta göre taç tarifi eklenir."
   },
   "kisi.isa": {
    "tur": "portre",
@@ -254,8 +259,9 @@
   },
   "kr.ali_pasa_olumu": {
    "tur": "olay",
-   "karar": "parti7",
-   "neden": "Gotik manastır avlusu ve baldaken; türbe yok"
+   "karar": "gecer",
+   "not": "PARTİ 7 ile Gotik avlu gitti, türbe geldi. Saçak altındaki oyma friz 2-3 kat büyütmede sahte yazıya benziyor, 1:1'de ve oyun boyunda süs bandı; ön plandaki su birikintisi göl gibi; yolda koyu çamur lekesi.",
+   "fableSorusu": "Türbe gerçek Çandarlı türbesine (yeri ve biçimi) benzemeli mi, yoksa genel bir sekizgen kümbet yeterli mi? Kukuletalı koyu pelerinli üç yaslı Hristiyan keşişi gibi mi okunuyor; sarık ya da derviş külahı mı giymeli?"
   },
   "kr.ankara_savasi": {
    "tur": "olay",
@@ -322,14 +328,15 @@
   },
   "kr.mehmed_edirne_culus": {
    "tur": "olay",
-   "karar": "parti8",
-   "neden": "Tahttaki figür Avrupa kralı: taç, kakım kürk, arma"
+   "karar": "gecer",
+   "not": "PARTİ 8'in ilk partisiyle (ffc02ebc) Avrupa kralı gitti. Sol yarıda Korint başlıklı, çapraz tonozlu revak (Bizans ya da Romanesk havası, çoğu sol üçte birde); zeminde küçük koyu leke; salonda başka kimse yok.",
+   "fableSorusu": "Korint başlıklı sütunlu salon 1413 Edirne sarayı için uygun mu (devşirme Bizans yapısı), yoksa kubbeli ya da ahşap tavanlı bir Osmanlı salonu mu olmalı? Mehmed burada sakalsız genç, kapakta sakallı: hangisi esas? Cülus sahnesinde saray adamı olmaması uygun mu?"
   },
   "kr.musa_culus": {
    "tur": "olay",
-   "karar": "parti8",
-   "neden": "Sol üçte birde yüzü görünen saray adamları",
-   "fableSorusu": "Arka plandaki şehir siluetinde büyük merkezi kubbeli cami ve ince kalem minareler var, klasik 16. yy Osmanlı cami silueti gibi. 1411 Edirne'si için uygun mu?"
+   "karar": "fable",
+   "neden": "Arka plandaki siluette büyük merkezi kubbeli cami ve iki şerefeli ince kalem minare; iki denetçi de çağ dışı buldu. Bu bir tarih yargısı: karar Fable'ın.",
+   "fableSorusu": "1411 Edirne'si için büyük merkezi kubbeli cami ve iki şerefeli ince minare çağ dışı mı? Çağ dışıysa siluet ne olmalı (çok kubbeli cami, Bizans surları, yalnız tepeler ve gökyüzü)? Korint başlıklı, sivri kemerli revak uygun mu? Musa burada sakalsız genç, kapakta sakallı: hangisi esas?"
   },
   "kr.musa_eflaka_gecer": {
    "tur": "olay",
@@ -382,9 +389,8 @@
   },
   "og": {
    "tur": "kapak",
-   "karar": "parti7",
-   "neden": "Kapakla ayrı kompozisyon, yaldızlı barok taht (kullanılmıyor: og kapaktan kırpılır)",
-   "fableSorusu": "Taht minderinde ve arkadaki perdede tekrarlanan desen zambak (fleur-de-lis) biçiminde; Avrupa hanedan simgesi gibi okunuyor, Osmanlı bağlamına uygun mu? Sarıklardaki siyah sorguç tüyleri 1402-1413 şehzadeleri için yerinde mi, yoksa daha geç bir döneme mi ait?"
+   "karar": "kullanilmaz",
+   "neden": "kapak.png ile bayt bayt aynı dosya; og görseli (1200x630) kapaktan kırpılır"
   },
   "tip.alim.1": {
    "tur": "portre",
@@ -432,8 +438,9 @@
   },
   "tip.eflakli.1": {
    "tur": "portre",
-   "karar": "parti7",
-   "neden": "Yırtık parşömen kenarı (çerçeve)"
+   "karar": "gecer",
+   "not": "PARTİ 7 ile çerçeve gitti. Göz çizgisi kırpmadan sonra %36,8 (hedef %30-34); zemin lacivert yerine gri-yeşil; üst kenarda çok hafif kararma (çerçeve değil).",
+   "fableSorusu": "Uzun, kıvırcık siyah kürk kalpak ve kıvrık bıyık 1400 dolayı bir Eflak boyarına mı uyuyor, yoksa daha geç bir dönemi mi çağrıştırıyor? Boyar için kürk yakalı kaftan gibi daha zengin bir giysi mi beklenir?"
   },
   "tip.eflakli.2": {
    "tur": "portre",
@@ -523,9 +530,9 @@
   },
   "tip.seyh.3": {
    "tur": "portre",
-   "karar": "parti7",
-   "neden": "Zeminin sol yarısı parşömen renginde",
-   "fableSorusu": "Şeyh cübbesinde altın işlemeli geniş yaka şeridi var. Zahit derviş/şeyh imgesiyle çelişir mi?"
+   "karar": "parti8",
+   "neden": "İki yaka şeridinde sahte Arapça yazıya benzeyen altın işleme (genel görünümde de seçiliyor); zeminde çatlak ağı",
+   "fableSorusu": "Sarığın içinde görünen keçe tac ya da sikke olmalı mı? Çizgili açık renk sarık uygun mu? (1. turdaki soru da açık: geniş altın yaka şeridi zahit şeyh imgesiyle çelişir mi? PARTİ 8 şeridi sade kumaş yapıyor.)"
   },
   "tip.sirp.1": {
    "tur": "portre",
@@ -581,9 +588,9 @@
   },
   "tip.uc_beyi.3": {
    "tur": "portre",
-   "karar": "parti7",
-   "neden": "Yırtık parşömen kenarı (çerçeve)",
-   "fableSorusu": "Yuvarlak madenî kopçalı kukuletalı pelerin Batı Avrupa ortaçağ havası veriyor. 1402-1413 Rumeli uç beyi giyimi için uygun mu?"
+   "karar": "gecer",
+   "not": "PARTİ 7 ile çerçeve gitti. Zemin #16324A'dan koyu; üst kenarda çok hafif kararma (çerçeve değil).",
+   "fableSorusu": "Sarıksız, zincir enseliksiz düz konik demir miğfer ve kukuletalı koyu yün pelerin (kepenek benzeri) 15. yüzyıl başı bir uç beyi için uygun mu? Pelerin Batılı bir keşiş cüppesi gibi mi okunuyor?"
   },
   "tip.vezir.1": {
    "tur": "portre",

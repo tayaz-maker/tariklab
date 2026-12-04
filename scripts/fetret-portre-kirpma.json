@@ -160,8 +160,8 @@
    "gozOrani": 0.333
   },
   "tip.eflakli.1": {
-   "y0": 0,
-   "gozOrani": 0.36
+   "y0": 100,
+   "gozOrani": 0.368
   },
   "tip.eflakli.2": {
    "y0": 85,
@@ -289,8 +289,8 @@
    "gozOrani": 0.304
   },
   "tip.uc_beyi.3": {
-   "y0": 0,
-   "gozOrani": 0.332
+   "y0": 60,
+   "gozOrani": 0.333
   },
   "tip.vezir.1": {
    "y0": 0,
