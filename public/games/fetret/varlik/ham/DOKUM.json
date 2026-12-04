@@ -438,5 +438,45 @@
     "arac": "Grok Imagine",
     "istem": "Fictional type bust, older sufi variant 2, white beard, grey robe, navy ground, top-left light, oil-on-parchment, no text, invented face.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.seyh.3.png",
+    "parti": 12,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 3700669,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, sufi variant 3, black beard, green-brown robe, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.kadi.1.png",
+    "parti": 12,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2806468,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, judge variant 1, modest white turban, dark robe, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.kadi.2.png",
+    "parti": 12,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2960419,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, older judge variant 2, white beard, brown robe, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.kadi.3.png",
+    "parti": 12,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2721547,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, younger judge variant 3, ink-dark robe, modest turban, navy ground, top-left light, oil-on-parchment, no text, invented face.",
+    "tarih": "2026-12-04"
   }
 ]
