@@ -136,7 +136,10 @@
           }
         }
       ],
-      "tema": "diplomasi"
+      "tema": "diplomasi",
+      "tarihRef": [
+        "kr.timur_yarliklari"
+      ]
     },
     {
       "id": "gelibolu_masasi",
@@ -229,7 +232,11 @@
           }
         }
       ],
-      "tema": "diplomasi"
+      "tema": "diplomasi",
+      "tarihRef": [
+        "kr.gelibolu_antlasmasi",
+        "kr.gelibolu_hukumleri"
+      ]
     },
     {
       "id": "babanin_cenazesi",
@@ -286,7 +293,12 @@
           }
         }
       ],
-      "tema": "tarih"
+      "tema": "tarih",
+      "tarihRef": [
+        "kr.bayezid_olumu",
+        "kr.bayezid_olum_sebebi",
+        "kr.bayezid_defni"
+      ]
     },
     {
       "id": "manuel_dondu",
@@ -337,7 +349,10 @@
           "etki": {}
         }
       ],
-      "tema": "diplomasi"
+      "tema": "diplomasi",
+      "tarihRef": [
+        "kr.manuel_doner"
+      ]
     },
     {
       "id": "uc_beyleri_homurdaniyor",
@@ -424,7 +439,11 @@
           }
         }
       ],
-      "tema": "saray"
+      "tema": "saray",
+      "tarihRef": [
+        "kr.gelibolu_hukumleri"
+      ],
+      "celiski": true
     },
     {
       "id": "candarli_ogudu",
@@ -626,7 +645,10 @@
           }
         }
       ],
-      "tema": "savas"
+      "tema": "savas",
+      "tarihRef": [
+        "kr.mehmed_ruma_cekilir"
+      ]
     },
     {
       "id": "dulkadir_dunuru",
@@ -697,7 +719,10 @@
         }
       ],
       "tema": "diplomasi",
-      "celiski": true
+      "celiski": true,
+      "tarihRef": [
+        "kr.mehmed_dulkadir_nisani"
+      ]
     },
     {
       "id": "otagda_rehine",
@@ -776,6 +801,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.ankara_esirler"
       ]
     },
     {
@@ -851,7 +879,10 @@
           }
         }
       ],
-      "tema": "kisi"
+      "tema": "kisi",
+      "tarihRef": [
+        "kr.musa_serbest"
+      ]
     },
     {
       "id": "mircea_teklifi",
@@ -1049,7 +1080,10 @@
           }
         }
       ],
-      "tema": "diplomasi"
+      "tema": "diplomasi",
+      "tarihRef": [
+        "kr.beyliklerin_ihyasi"
+      ]
     },
     {
       "id": "agabeyin_eli",
@@ -1114,7 +1148,10 @@
           }
         }
       ],
-      "tema": "diplomasi"
+      "tema": "diplomasi",
+      "tarihRef": [
+        "kr.isa_donusu"
+      ]
     },
     {
       "id": "timur_oldu",
@@ -1164,7 +1201,11 @@
           }
         }
       ],
-      "tema": "tarih"
+      "tema": "tarih",
+      "tarihRef": [
+        "kr.timur_olumu",
+        "kr.timur_ayrilir"
+      ]
     },
     {
       "id": "venedik_yenileme",
@@ -1998,6 +2039,10 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.beyliklerin_ihyasi",
+        "kr.mehmed_germiyan"
       ]
     },
     {
@@ -2243,7 +2288,7 @@
         "KURE-SULEYMAN"
       ],
       "kaynakNotu": "Esir maddeleri WP-GALLIPOLI'deki antlaşma özetine dayanır (Bizans ve Ceneviz esirlerinin tümü, Sakız'dan 25 esir, Venedik'in 500 esiri, Venedik elindeki bütün Osmanlı esirlerini bırakması şartıyla); esirlerin serbest bırakıldığı KURE-SULEYMAN'da da geçer. Esirlerin uç beylerinin elinde olması ve beylerin itirazı kurgusal ayrıntıdır; uç beylerinin antlaşmaya karşı çıktığı WP-GALLIPOLI'de anılır.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           2,
@@ -2320,6 +2365,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.gelibolu_hukumleri"
       ]
     },
     {
@@ -2334,7 +2382,7 @@
         "KURE-SULEYMAN"
       ],
       "kaynakNotu": "Stefan'ın Bayezid dönemindeki haraç ve asker yükümlülüklerini sürdürmek şartıyla topraklarını koruduğu WP-GALLIPOLI ve KURE-SULEYMAN'da; Ankara'da Bayezid'in vasalı olarak savaştığı, 1402'de Bizans'tan despot unvanı aldığı WP-STEFAN'da geçer; Macar kralı Sigismund'a da bağlandığı bilinir ama bağlanmanın tarihi bu çalışmada doğrulanmadığından metne konmadı. Sahnenin ayrıntısı kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           2,
@@ -2404,6 +2452,9 @@
             "yoksa": {}
           }
         }
+      ],
+      "tarihRef": [
+        "kr.gelibolu_hukumleri"
       ]
     },
     {
@@ -2417,7 +2468,7 @@
         "KURE-SULEYMAN"
       ],
       "kaynakNotu": "Süleyman'ın gemilerinin İmparatorun ve Hristiyan birliğinin izni olmadan Çanakkale Boğazı'ndan çıkmaması ve Timur saldırırsa İstanbul'u kadırgalarıyla savunması maddeleri WP-GALLIPOLI'de; donanma maddesi KURE-SULEYMAN'da da geçer. Süleyman'ın antlaşmaya 1411'e dek bağlı kaldığı WP-GALLIPOLI'de yazılıdır. Kaptanların tepkisi kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           2,
@@ -2482,6 +2533,9 @@
             "yoksa": {}
           }
         }
+      ],
+      "tarihRef": [
+        "kr.gelibolu_hukumleri"
       ]
     },
     {
@@ -2569,6 +2623,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.rehineler"
       ]
     },
     {
@@ -2583,7 +2640,7 @@
         "KURE-SULEYMAN"
       ],
       "kaynakNotu": "TDV-FETRET'e göre Süleyman Haziran 1403'te Venedik ve Cenevizlilere ticari imtiyazlar verdi; onlar da Timur'un Rumeli'ye geçmesine engel olacaklardı. Manuel'in 9 Haziran 1403'te dönüp antlaşmayı onayladığı KURE-SULEYMAN ve WP-GALLIPOLI'de; limanların açılması ve buğday ihracı izni WP-GALLIPOLI'de geçer. Uç beylerinin tepkisi kurgusal ayrıntıdır.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           4,
@@ -2648,6 +2705,10 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.manuel_doner",
+        "kr.gelibolu_antlasmasi"
       ]
     },
     {
@@ -2752,6 +2813,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.isa_donusu"
       ]
     },
     {
@@ -2766,7 +2830,7 @@
         "TDV-FETRET"
       ],
       "kaynakNotu": "Süleyman'ın Mart 1404'te Bursa'yı, aynı yıl Ankara'yı aldığı WP-INTERREGNUM'da (Kastritsis s. 112 atıflı) ve KURE-SULEYMAN'da; Çandarlı Ali Paşa'yla geçtiği ve Mehmed'in Amasya'ya çekildiği TDV-FETRET'te; Mehmed'in bir süre Süleyman'ın üstünlüğünü tanıyıp armağan gönderdiği KURE-SULEYMAN'da geçer. Ali Paşa'nın öğüdü ve elçinin sözleri kurgusal ayrıntıdır.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           6,
@@ -2834,6 +2898,10 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.suleyman_bursayi_alir",
+        "kr.ankaranin_alinmasi"
       ]
     },
     {
@@ -2933,7 +3001,7 @@
         "KURE-SULEYMAN"
       ],
       "kaynakNotu": "Cüneyd'in 1405'te kardeşiyle İzmir ve Ayasuluk'u aldığı, Mehmed'in rakip İlyas ve Umur beyleri, Süleyman'ın ise Cüneyd'i desteklediği TDV-CUNEYD ve WP-JUNAYD'da; KURE-SULEYMAN, Clavijo'nun 1404 tanıklığından Cüneyd'in Aydın'ının da Süleyman'a tâbi olduğu sonucunu çıkarır. Cüneyd'in sonradan defalarca saf değiştirdiği TDV-CUNEYD'de yazılıdır. Elçinin istekleri kurgusal ayrıntıdır.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           11,
@@ -3004,6 +3072,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.cuneyd_aydin"
       ]
     },
     {
@@ -3103,6 +3174,9 @@
             "yoksa": {}
           }
         }
+      ],
+      "tarihRef": [
+        "kr.timur_yarliklari"
       ]
     },
     {
@@ -3180,6 +3254,9 @@
             "yoksa": {}
           }
         }
+      ],
+      "tarihRef": [
+        "kr.timur_yarliklari"
       ]
     },
     {
@@ -3193,7 +3270,7 @@
         "KASTRITSIS"
       ],
       "kaynakNotu": "Mehmed'in sikkelerinde Timur'un adını ('Demur Han Gürgân') kendi adıyla ('Mehmed bin Bayezid Han') birlikte bastırdığı WP-MEHMED1'de Kastritsis (s. 49) ve Nuri Pere atfıyla geçer; Wikipedia bunu muhtemelen Ulubat'tan sonra Bursa'nın alınmasını meşrulaştırmak için yapılmış sayar. Sikkenin kesin tarihi belirsizdir; darphane sahnesi kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           3,
@@ -3256,6 +3333,9 @@
           "etiket": "alternatif",
           "etki": {}
         }
+      ],
+      "tarihRef": [
+        "kr.sikke_unvanlar"
       ]
     },
     {
@@ -3340,6 +3420,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.mehmed_ruma_cekilir"
       ]
     },
     {
@@ -3436,6 +3519,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.mehmed_ruma_cekilir"
       ]
     },
     {
@@ -3522,6 +3608,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.mehmed_ruma_cekilir"
       ]
     },
     {
@@ -3606,6 +3695,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.bayezid_olumu"
       ]
     },
     {
@@ -3691,6 +3783,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.mehmed_germiyan"
       ]
     },
     {
@@ -3786,6 +3881,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.mehmed_germiyan"
       ]
     },
     {
@@ -3800,7 +3898,7 @@
         "WP-ISA"
       ],
       "kaynakNotu": "Mehmed'in Anadolu'yu bölüşmeyi önerdiği ve İsa'nın reddettiği TDV-FETRET ve WP-ISA'da; paylaşımın sınırları ve öneriyi Karesi beyi Eyne Bey'in getirdiği KURE-ISA'da geçer: Mehmed'e Tokat ve Sivas'a kadar kuzey ve doğu, İsa'ya Aydın, Saruhan, Germiyan, Karesi ve Karaman. İsa büyüklüğünü ve payitahtı elinde tutmasını gerekçe gösterdi. Aracı beylerin sözleri kurgusal ayrıntıdır.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           2,
@@ -3865,6 +3963,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.ulubat"
       ]
     },
     {
@@ -3878,7 +3979,7 @@
         "TDV-FETRET"
       ],
       "kaynakNotu": "KURE-ISA'ya göre Süleyman'ın desteğiyle dönen İsa Bursa'yı istedi, halk reddetti; İsa kışlak isteyince Mehmed onun kışlık ihtiyaçlarını karşılayıp Beypazarı ile çevresini ona ve maiyetine ayırdı. TDV-FETRET, Bursa halkının Mehmed'e bağlılığının İsa'yı yenilgiye uğrattığını yazar.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           4,
@@ -3965,6 +4066,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.isa_donusu"
       ]
     },
     {
@@ -3977,7 +4081,7 @@
         "KURE-ISA"
       ],
       "kaynakNotu": "KURE-ISA'ya göre İsa Kastamonu'da İsfendiyar Bey'e sığındı, onunla Ankara'yı kuşattı, Mehmed gelince çekildi ve Gerede'de yenildi; aynı maddede Mehmed'in daha önce Tokat'tan 3.000 kişiyle dönüp İsa'yı geri püskürttüğü de anlatılır. Amasya'nın savunmasız kalması kurgusal ayrıntıdır.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           4,
@@ -4073,6 +4177,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.isa_donusu"
       ]
     },
     {
@@ -4156,6 +4263,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.isa_olumu"
       ]
     },
     {
@@ -4334,6 +4444,9 @@
             "yoksa": {}
           }
         }
+      ],
+      "tarihRef": [
+        "kr.timur_yarliklari"
       ]
     },
     {
@@ -4532,6 +4645,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_serbest"
       ]
     },
     {
@@ -4751,6 +4867,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.ulubat"
       ]
     },
     {
@@ -4765,7 +4884,7 @@
         "WP-INTERREGNUM"
       ],
       "kaynakNotu": "KURE-ISA'ya göre İsa Ulubat'tan sonra Yalakâbâd'dan (Yalova) gemiyle İstanbul'a gidip İmparatora sığındı; WP-ULUBAD ve WP-INTERREGNUM (Kastritsis s. 90-91) da İstanbul'a kaçışını yazar. Karaman ve direniş seçenekleri kurgudur.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           2,
@@ -4838,6 +4957,9 @@
             ]
           }
         }
+      ],
+      "tarihRef": [
+        "kr.ulubat"
       ]
     },
     {
@@ -4851,7 +4973,7 @@
         "KURE-SULEYMAN"
       ],
       "kaynakNotu": "KURE-ISA ve KURE-SULEYMAN'a göre İsa Bizans'a sığındı ve Süleyman'ın aracılığıyla serbest bırakıldı; KURE-ISA'ya göre 1403 yazında Edirne'ye gitti, Süleyman onu para ve askerle Bursa üzerine yolladı. İmparatorla ayrı anlaşma ve kaçış seçenekleri kurgudur. Kart, oyuncu Bizans sarayında sürgündeyken gelir.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           3,
@@ -4931,6 +5053,9 @@
             "saray": "karaman"
           }
         }
+      ],
+      "tarihRef": [
+        "kr.isa_donusu"
       ]
     },
     {
@@ -4944,7 +5069,7 @@
         "TDV-FETRET"
       ],
       "kaynakNotu": "KURE-ISA'ya göre Süleyman'ın desteğiyle dönen İsa Karesi'yi aldı ve Bursa'yı istedi, halk reddetti; İsa kışlak istedi ve Mehmed ona Beypazarı'nı verdi. Aynı maddeye göre daha sonra Bursa halkı kaleye çekilip savunmaya hazırlanınca İsa çevreyi yağmalayıp Bursa'yı yaktı. TDV-FETRET Bursa halkının Mehmed'e bağlılığının İsa'yı yenilgiye uğrattığını yazar. Bu olaylar kartta tek sahnede birleştirilmiştir.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           3,
@@ -5017,6 +5142,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.isa_donusu"
       ]
     },
     {
@@ -5030,7 +5158,7 @@
         "TDV-FETRET"
       ],
       "kaynakNotu": "KURE-ISA'ya göre İsa, Mehmed'e yenilince Kastamonu'da Candaroğlu İsfendiyar Bey'e sığındı, onunla Ankara'yı kuşattı, Mehmed gelince çekildi ve Gerede'de yenildi. TDV-FETRET de İsa'nın Mehmed'e karşı güç birliği için Kastamonu'da İsfendiyar Bey'in yanına gittiğini yazar. İsfendiyar'ın kaygısı ve pazarlık kurgusal ayrıntıdır.",
-      "celiski": false,
+      "celiski": true,
       "kosul": {
         "tur": [
           3,
@@ -5124,6 +5252,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.isa_donusu"
       ]
     },
     {
@@ -5228,6 +5359,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.isa_donusu"
       ]
     },
     {
@@ -5322,6 +5456,9 @@
             "yoksa": {}
           }
         }
+      ],
+      "tarihRef": [
+        "kr.isa_olumu"
       ]
     },
     {
@@ -5422,6 +5559,9 @@
             "yoksa": {}
           }
         }
+      ],
+      "tarihRef": [
+        "kr.musa_serbest"
       ]
     },
     {
@@ -5511,6 +5651,10 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.bayezid_defni",
+        "kr.musa_serbest"
       ]
     },
     {
@@ -9948,6 +10092,9 @@
             }
           }
         }
+      ],
+      "tarihRef": [
+        "kr.stefan_belgrad"
       ]
     },
     {
@@ -21062,6 +21209,546 @@
           "yz": 1
         }
       ]
+    },
+    {
+      "id": "t1_ankaradan_haber",
+      "baslik": "Ankara'dan haber",
+      "metin": "Ankara yakınındaki Çubuk ovasında ordu bir günde dağıldı. Baban Bayezid Timur'un elinde; kardeşlerin Musa ile Mustafa da onunla birlikte esir düştü. Haftalar geçti, tozu dumanı dağıldı: bundan sonra herkes kendi yolunu çizecek.",
+      "tema": "tarih",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-UZUNCARSILI-OT1",
+        "TTK-BELLETEN-WITTEK-1943"
+      ],
+      "kaynakNotu": "Savaşın günü (28 Temmuz 1402), yeri ve esir düşenler Belleten ve Uzunçarşılı'ya dayanır; esirler ve savaşın ayrıntıları konusunda kaynaklar ayrışır. Şehzadenin tepkisi kaynaklarda geçmez; seçenekler kurgudur.",
+      "tarihRef": [
+        "kr.ankara_savasi",
+        "kr.ankara_esirler"
+      ],
+      "kosul": {
+        "sehzade": [
+          "suleyman",
+          "mehmed",
+          "isa"
+        ],
+        "tarih": [
+          "1402-09-01",
+          "1402-09-04"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "topla",
+          "metin": "Dağılan askere haber saldın: sancağın hâlâ dikili.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "gazi": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "koru",
+          "metin": "Önce hazineyi ve yakınlarını güvene aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 2,
+            "mesruiyet": {
+              "gazi": -2
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "celiski": true
+    },
+    {
+      "id": "t1_kacis_yolu",
+      "baslik": "Kaçış yolu",
+      "metin": "Meydandan sağ çıkan her şehzade bir yöne çekildi: Süleyman Bursa yönüne, İsa Karesi tarafına, Mehmed Amasya'ya doğru. Sen de yurduna vardın; ama askerinin bir kısmı hâlâ yollarda, başıboş.",
+      "tema": "savas",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-UZUNCARSILI-OT1",
+        "TTK-BELLETEN-WITTEK-1943"
+      ],
+      "kaynakNotu": "Üç şehzadenin çekildiği yönler Belleten (Keskin, Wittek) ve Uzunçarşılı'ya dayanır. Dağılan askerin toplanması kaynaklarda geçmez; seçenekler kurgudur.",
+      "tarihRef": [
+        "kr.sehzadelerin_kacisi"
+      ],
+      "kosul": {
+        "sehzade": [
+          "suleyman",
+          "mehmed",
+          "isa"
+        ],
+        "tarih": [
+          "1402-09-05",
+          "1402-09-11"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "yurt",
+          "metin": "Yurdunda kaldın; kapıları ve geçitleri tuttun.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 1,
+              "gazi": -1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "bekle",
+          "metin": "Yollara adam salıp dağılan askeri toplattın.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": 1,
+            "akce": -2
+          },
+          "yz": 1,
+          "zar": {
+            "olasilik": 0.35,
+            "metin": "Toplananların bir kısmı yolda yine dağıldı.",
+            "etki": {
+              "asker": -1
+            },
+            "yoksaMetin": "Bölükler sancağının altına döndü.",
+            "yoksa": {}
+          }
+        }
+      ],
+      "celiski": false
+    },
+    {
+      "id": "t1_bursa_hazinesi",
+      "baslik": "Bursa hazinesi",
+      "metin": "Rumeli'ye geçmeden önce Bursa'ya uğramış, taşınabilir hazineyi ve küçük kardeşlerin Kasım ile Fatma'yı yanına almıştın. Timur'un askeri şehre girmeden çıkabildin. Şimdi o hazinenin nereye harcanacağı konuşuluyor.",
+      "tema": "ekonomi",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "kaynakNotu": "Süleyman'ın Bursa'dan hazineyi ve hanedan mensuplarını alarak ayrıldığı Belleten (Keskin) ve Uzunçarşılı'ya dayanır. Hazinenin nasıl harcandığı kaynaklarda geçmez; seçenekler kurgudur.",
+      "tarihRef": [
+        "kr.suleyman_bursada"
+      ],
+      "kosul": {
+        "sehzade": [
+          "suleyman"
+        ],
+        "tarih": [
+          "1402-09-12",
+          "1402-09-19"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "asker",
+          "metin": "Hazinenin bir kısmını asker toplamaya ayırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -6,
+            "asker": 3
+          },
+          "yz": 2
+        },
+        {
+          "id": "sakla",
+          "metin": "Hazineye dokunmadın; önce dost aradın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2
+            },
+            "sadakat": {
+              "@vezir": 4
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "celiski": false
+    },
+    {
+      "id": "t1_bursa_yagmasi",
+      "baslik": "Bursa yağmalandı",
+      "metin": "Kara haber her yere ulaştı: Timur'un torunu Muhammed Sultan'ın askerleri 3 Ağustos'ta Bursa'ya girmiş; saray ve şehir yağmalanmış. Atalarının payitahtı talan edilmişken halk senden bir söz bekliyor.",
+      "tema": "halk",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "kaynakNotu": "Yağmanın günü ve komutanı Belleten (Keskin) ve Uzunçarşılı'ya dayanır; ayrıntılarda kaynaklar ayrışır. Şehzadenin tepkisi kaynaklarda geçmez; seçenekler kurgudur.",
+      "tarihRef": [
+        "kr.bursa_yagmasi"
+      ],
+      "kosul": {
+        "sehzade": [
+          "suleyman",
+          "mehmed",
+          "isa"
+        ],
+        "tarih": [
+          "1402-09-20",
+          "1402-09-30"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "yardim",
+          "metin": "Bursa halkına yardım sözü verdin, sadaka dağıttırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "halk": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "sus",
+          "metin": "Sustun; elinden bir şey gelmezdi.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -1
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "celiski": true
+    },
+    {
+      "id": "t1_bogazi_gecmek",
+      "baslik": "Boğaz'ı geçmek",
+      "metin": "Çandarlı Ali Paşa seni İznik ve Gemlik üzerinden denize, oradan Anadoluhisarı'na ulaştırdı; imparatorla anlaşıp karşıya geçtin ve 20 Ağustos'ta Gelibolu'ya vardın. Geçişin bir bedeli var: İstanbul karşılık bekliyor.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-UZUNCARSILI-OT1",
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-BELLETEN-WITTEK-1943"
+      ],
+      "kaynakNotu": "Geçiş yolu ve imparatorla anlaşma Uzunçarşılı ve Belleten'e dayanır; Gelibolu'ya varış günü (20 Ağustos 1402) için Türk Tarih Kurumu kaynağında sayfa doğrulanamadı ve kaynaklar ayrışır. Süleyman'ın Eylül 1402'de Bizans'a barış teklif ettiği rivayeti seçeneğe dayanak olmuştur.",
+      "tarihRef": [
+        "kr.sehzadelerin_kacisi",
+        "kr.suleyman_rumeliye_gecer"
+      ],
+      "kosul": {
+        "sehzade": [
+          "suleyman"
+        ],
+        "tarih": [
+          "1402-10-01",
+          "1402-10-09"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "dostluk",
+          "metin": "İmparatora dostluk sözü verdin.",
+          "etiket": "tarihte_olan",
+          "etki": {
+            "hafiza": {
+              "bizans": 8
+            },
+            "mesruiyet": {
+              "gazi": -2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "agirdan",
+          "metin": "Söz vermedin; borcu ağırdan aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "hafiza": {
+              "bizans": -6
+            },
+            "mesruiyet": {
+              "gazi": 1
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "celiski": true
+    },
+    {
+      "id": "t1_elciler_geliboluda",
+      "baslik": "Elçiler yolda",
+      "metin": "Rumeli'de ayağını sağlam basmak için komşularla konuşman gerek. İstanbul'a barış teklif edebilir, Tuna boyunda Eflak voyvodası Mircea ile anlaşabilirsin. Uç beyleri ise her elçiyi kuşkuyla izliyor.",
+      "tema": "diplomasi",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "kaynakNotu": "Süleyman'ın Eylül 1402'de Bizans'a barış teklif ettiği ve Ekim 1402'de Niğbolu'da Mircea ile anlaştığı Uzunçarşılı'ya dayanır; tarihler güven düzeyi düşük bir kayıttır (rivayet). Uç beylerinin tepkisi kurgudur.",
+      "tarihRef": [
+        "kr.suleyman_rumeli_diplomasisi"
+      ],
+      "kosul": {
+        "sehzade": [
+          "suleyman"
+        ],
+        "tarih": [
+          "1402-10-10",
+          "1402-10-31"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "ikisi",
+          "metin": "İstanbul'a barış teklif ettin; Mircea'yla da anlaştın.",
+          "etiket": "tarihte_olan",
+          "etki": {
+            "hafiza": {
+              "bizans": 6,
+              "eflak": 6
+            },
+            "mesruiyet": {
+              "gazi": -3
+            }
+          },
+          "yz": 3
+        },
+        {
+          "id": "bizans",
+          "metin": "Yalnız İstanbul'la konuştun.",
+          "etiket": "alternatif",
+          "etki": {
+            "hafiza": {
+              "bizans": 6
+            },
+            "mesruiyet": {
+              "gazi": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "kimse",
+          "metin": "Kimseye el uzatmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "hafiza": {
+              "bizans": -5,
+              "eflak": -4
+            },
+            "mesruiyet": {
+              "gazi": 2
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "celiski": false
+    },
+    {
+      "id": "t1_isa_bursada",
+      "baslik": "Bursa'da İsa",
+      "metin": "Timur hâlâ Anadolu'da, İzmir önünde. Sen ise Bursa'dasın: Timurluların şehre yerleştirdiği Savcı oğlunu çıkarıp yönetimi ele aldın. Yağmadan çıkmış şehir sana bakıyor.",
+      "tema": "saray",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-UZUNCARSILI-OT1",
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-BELLETEN-WITTEK-1943"
+      ],
+      "kaynakNotu": "İsa'nın Timur Anadolu'dayken Bursa'yı ele geçirdiği Uzunçarşılı ve Belleten'e (Keskin, Wittek) dayanır; kimin yerine geçtiği konusunda kaynaklar ayrışır. Şehzadenin tepkisi kaynaklarda geçmez; seçenekler kurgudur.",
+      "tarihRef": [
+        "kr.isa_bursaya_yerlesir"
+      ],
+      "kosul": {
+        "sehzade": [
+          "isa"
+        ],
+        "sahip": [
+          "bursa"
+        ],
+        "tarih": [
+          "1402-11-01",
+          "1403-01-31"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "onar",
+          "metin": "Şehrin yaralarını sarmaya giriştin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -5,
+            "mesruiyet": {
+              "halk": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "duzen",
+          "metin": "Önce divanı ve askeri düzene koydun.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -3,
+            "asker": 1,
+            "mesruiyet": {
+              "halk": -1
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "celiski": true
+    },
+    {
+      "id": "t1_izmir_dustu",
+      "baslik": "Timur İzmir'i aldı",
+      "metin": "Timur, Kütahya'dan Aydın'a, Ayasuluk ve Tire üzerinden denize indi ve Rodos Şövalyelerinin elindeki sahil kalesini, İzmir'i aldı. Babanın alamadığı kaleyi alan adam şimdi beyliklere yurtlarını geri dağıtıyor.",
+      "tema": "tarih",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-UZUNCARSILI-OT1",
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-BELLETEN-ARIKAN-1990"
+      ],
+      "kaynakNotu": "Timur'un güzergâhı Belleten'e (Keskin, Arıkan), İzmir kalesinin alınışı Uzunçarşılı'ya dayanır; kuşatmanın günleri konusunda kaynaklar ayrışır. Şehzadenin tepkisi kaynaklarda geçmez; seçenekler kurgudur.",
+      "tarihRef": [
+        "kr.izmirin_alinmasi",
+        "kr.timur_guzergahi",
+        "kr.beyliklerin_ihyasi"
+      ],
+      "kosul": {
+        "sehzade": [
+          "suleyman",
+          "mehmed",
+          "isa"
+        ],
+        "tarih": [
+          "1403-01-06",
+          "1403-01-25"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "duyur",
+          "metin": "Kalenin düşüşünü camilerde duyurdun.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 2,
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "sus",
+          "metin": "Haberi duyurmadın; Timur'un zaferi senin zaferin değildi.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": 1,
+              "ulema": -1
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "celiski": true
+    },
+    {
+      "id": "t1_bursada_tahta_cikis",
+      "baslik": "Bursa'da tahta çıkış",
+      "metin": "Ulubat'tan sonra Bursa'ya girdin. Atalarının payitahtı elinde; beyler hükümdarlığını burada duyurmanı bekliyor. Ağabeyin Süleyman ise Rumeli'den olup biteni izliyor.",
+      "tema": "saray",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "kaynakNotu": "Mehmed'in Ulubat'tan sonra Bursa'ya girip hükümdarlığını ilan ettiği Belleten (Kayapınar, Wittek, Keskin) ve Uzunçarşılı'ya dayanır; tarih ve tören konusunda kaynaklar ayrışır. Beklemek seçeneği kurgudur.",
+      "tarihRef": [
+        "kr.mehmed_bursaya_girer"
+      ],
+      "kosul": {
+        "sehzade": [
+          "mehmed"
+        ],
+        "sahip": [
+          "bursa"
+        ],
+        "hayatta": [
+          "suleyman"
+        ],
+        "tarih": [
+          "1403-05-01",
+          "1404-02-28"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "secenekler": [
+        {
+          "id": "ilan",
+          "metin": "Bursa'da hükümdarlığını duyurdun.",
+          "etiket": "tarihte_olan",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": 3,
+              "halk": 1
+            },
+            "kin": {
+              "suleyman": 6
+            }
+          },
+          "yz": 3
+        },
+        {
+          "id": "bekle",
+          "metin": "Duyurmadın; ağabeyinin gözüne batmak istemedin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": -2
+            },
+            "kin": {
+              "suleyman": -4
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "celiski": true
     }
   ]
 }

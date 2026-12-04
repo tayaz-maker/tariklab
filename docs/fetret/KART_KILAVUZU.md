@@ -104,6 +104,8 @@ Kendi dosyana yaz (sana söylenen ad, örn. `public/games/fetret/veri/kartlar/a.
 - `id`: yalnız küçük harf, rakam, alt çizgi. **Sana verilen önekle başlat** (örn. `a_`). Aynı önek yeni bayrak adlarında da kullanılır.
 - `baslik`: 3-60 karakter. `metin`: 40-520 karakter.
 - `tema`: `savas`, `saray`, `diplomasi`, `din`, `ekonomi`, `halk`, `kisi`, `tarih` değerlerinden biri (arayüzde simge için).
+- `tarihRef`: kartın dayandığı kronoloji kayıtları, örn. `["kr.gelibolu_antlasmasi"]` (kimlikler `tarih_verisi.json > kronoloji` içindedir; kaynağı `docs/fetret/data/kronoloji.json`). Oyun "Tarihte" notunu, güven etiketini ve TTK atıflarını bu kayıtlardan üretir; karta elle yazılmaz. Bağlanan kayıtta kaynaklar ayrışıyorsa kart `"celiski": true` taşımalıdır. Kurgu kart `tarihRef` taşıyamaz. Bağı olmayan `tarihte_olan` kart oyunda "tamamlayıcı kaynak" diye gösterilir.
+- Tarih tetikli halka: `"olay": true, "zorunlu": true` ve `kosul.tarih: ["1403-05-01", "1403-06-30"]`. Koşul tuttuğu ilk gün gelir (gün esaslı); rakiplere de gelir, Sıkı kipte rakip `tarihte_olan` seçeneği seçer. Oyun 1 Eylül 1402'de başlar: daha erken tarihli olaylar geriye dönük anlatılır.
 - `zorunlu: true`: koşulu sağlandığı ilk turda mutlaka gelir. Yalnız takvime bağlı gerçek dönüm noktaları için; dar bir `tur` aralığı ver.
 - `tekrar: true`: aynı oyunda yeniden gelebilir (en erken 10 tur sonra). Yalnız genel yönetim kartları için.
 - Bir mevsimde oyuncunun önüne en çok iki kart gelir: önce zincirin vakti gelen halkası, sonra zorunlu kartlar; yer kalırsa çekiliş (zorunlu kart gelmediyse %80, geldiyse %35 olasılıkla).

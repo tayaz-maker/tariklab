@@ -132,6 +132,16 @@ try {
     sayfa.on("pageerror", (h) => hatalar.push(String(h)));
     await sayfa.goto(oyunAdresi + sorgu);
     await sayfa.waitForSelector('body[data-ekran="oyun"]');
+    // Bu sınama saati ve yürüyüşü ölçer, içeriği değil: tarih tetikli zincir halkaları (t1_, t2_...) araya girip
+    // saati durdurmasın diye görülmüş sayılır. Zincirin kendisi fetret-motor-tarihref testlerinde sınanır.
+    await sayfa.evaluate(() => {
+      const { veri, durum } = window.__fetret;
+      const d = durum();
+      for (const p of veri.sehzadeSirasi) {
+        d.olayGunleri[p] ??= {};
+        for (const id of veri.olaySirasi) if (/^t\d+_/.test(id)) d.olayGunleri[p][id] = d.gun;
+      }
+    });
     return sayfa;
   }
   const oyunDurumu = (sayfa) =>

@@ -1,4 +1,5 @@
 // FETRET arayüzü: pencereler (olay kartı, esir kararı, ahit teklifi, sefer tahmini, haberler, sonuç, yardım, kaynaklar).
+import { tarihNotuPaneli } from "./panel-tarih-notu.js";
 import { donemSonuPaneli } from "./panel-donem-sonu.js";
 import { tarihYaz } from "./zaman-carki.js";
 import { h, bosalt, sayi, isaretli, yuzde, simge, etkiRozetleri, dokumTablosu, tarihRozeti, bezemeSeridi } from "./parcalar.js";
@@ -114,7 +115,7 @@ export function kartPenceresi(P, U, bekleyen, sec, sakla) {
           ),
         ),
       ),
-      h("details", { class: "kaynak-notu" }, h("summary", {}, "Kaynak ve tarih notu"), h("p", {}, kart.kaynakNotu), kaynakListesi(veri, kart.kaynak)),
+      h("details", { class: "kaynak-notu" }, h("summary", {}, "Kaynak ve tarih notu"), tarihNotuPaneli({ veri, not: U.M.tarihNotu(veri, kart.id) }), h("p", {}, kart.kaynakNotu), kaynakListesi(veri, kart.kaynak)),
     ],
     dugmeler: [yardimDugmesi(U), h("button", { class: "dugme dugme-ikincil", type: "button", onclick: sakla }, simge("harita"), "Önce haritaya bak")],
   });

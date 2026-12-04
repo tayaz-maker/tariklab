@@ -194,5 +194,14 @@
   "hedef.panel.durum.tamam": "completed",
   "hedef.panel.durum.acik": "{n}%",
   "hedef.panel.durum.kilitli": "locked, {n}%",
-  "hedef.panel.not": "Progress shows how much of the goal's condition holds; goals are optional."
+  "hedef.panel.not": "Progress shows how much of the goal's condition holds; goals are optional.",
+  "olay.tarih.baslik": "In history",
+  "olay.tarih.guven.A": "confidence A: sources agree",
+  "olay.tarih.guven.B": "confidence B: outline is solid",
+  "olay.tarih.guven.C": "confidence C: uncertain",
+  "olay.tarih.rivayet": "tradition",
+  "olay.tarih.farkli": "Sources tell it differently",
+  "olay.tarih.tamamlayici": "supplementary source",
+  "olay.tarih.tamamlayiciAciklama": "This card is not tied to a chronology record sourced from the Turkish Historical Society; it rests on the supplementary sources below.",
+  "olay.tarih.ttkYok": "No Turkish Historical Society source could be verified."
 }

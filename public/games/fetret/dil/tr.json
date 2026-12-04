@@ -186,5 +186,14 @@
   "hedef.panel.durum.tamam": "tamamlandı",
   "hedef.panel.durum.acik": "%{n}",
   "hedef.panel.durum.kilitli": "kilitli, %{n}",
-  "hedef.panel.not": "İlerleme, hedef koşulunun ne kadarının tuttuğunu gösterir; hedefler zorunlu değildir."
+  "hedef.panel.not": "İlerleme, hedef koşulunun ne kadarının tuttuğunu gösterir; hedefler zorunlu değildir.",
+  "olay.tarih.baslik": "Tarihte",
+  "olay.tarih.guven.A": "güven A: kaynaklar uyuşuyor",
+  "olay.tarih.guven.B": "güven B: ana hatları sağlam",
+  "olay.tarih.guven.C": "güven C: belirsiz",
+  "olay.tarih.rivayet": "rivayet",
+  "olay.tarih.farkli": "Kaynaklar farklı anlatıyor",
+  "olay.tarih.tamamlayici": "tamamlayıcı kaynak",
+  "olay.tarih.tamamlayiciAciklama": "Bu kart Türk Tarih Kurumu kaynaklı bir kronoloji kaydına bağlı değil; aşağıdaki tamamlayıcı kaynaklara dayanır.",
+  "olay.tarih.ttkYok": "Türk Tarih Kurumu kaynağı doğrulanamadı."
 }
