@@ -15,6 +15,7 @@ import { hedefleriDenetle } from "./hedef.js";
 import { kartCek, kartSec, kartSecenekleri, olayGunu } from "./kartlar.js";
 import { etkenleriIsle } from "./olay.js";
 import { talepleriIsle } from "./hizip.js";
+import { haraclariDenetle } from "./diplomasi.js";
 import { dengeDestegi, ekonomiIsle, ucretliSayisi } from "./ekonomi.js";
 import { divanBirikimi, eylemUygulaIc, gecerliEylemler, kalanEp, orduTavani } from "./eylemler.js";
 import { botKarar, yzDivanEylemi, yzOrduHamlesi, yzSerbestEylemler } from "./rakip.js";
@@ -723,6 +724,7 @@ export function gunIsleIc(durum, veri, ayar = {}) {
   if (ritim.ayBasi) divanBirikimi(durum, veri);
   if (ritim.mevsimBasi) mevsimKapat(durum, veri);
   if (durum.sonuc) return;
+  if (ritim.ayBasi) haraclariDenetle(durum, veri);
   if (ritim.ayBasi) talepleriIsle(durum, veri, { yapilabilir: (p) => gecerliEylemler(durum, veri, p) });
   if (durum.sonuc) return;
   rakipleriOynat(durum, veri, ayar);

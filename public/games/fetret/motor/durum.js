@@ -36,6 +36,8 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     ahitler: [],
     ittifak: {},
     evlilik: {},
+    // Haraç (diplomasi.js): harac[şehzade][komşu] = haracın bağlandığı gün.
+    harac: {},
     turKaydi: {},
     bayraklar: { timurAnadoluda: true, timurHayatta: true },
     dunya: {},
@@ -108,6 +110,7 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     for (const bolgeId of b.bolgeler) durum.bolgeler[bolgeId].sahip = id;
     durum.ittifak[id] = {};
     durum.evlilik[id] = {};
+    durum.harac[id] = {};
     durum.turKaydi[id] = {};
   }
   for (const id of veri.aktorSirasi) {

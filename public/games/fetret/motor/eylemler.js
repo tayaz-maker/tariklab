@@ -1,5 +1,6 @@
 import { etkenToplami } from "./olay.js";
 import { talepKarsila } from "./hizip.js";
+import { ELCI_KISA, HARAC, haracBagla, haracIstenebilir, haracKes, haracTutari } from "./diplomasi.js";
 import { sans, sinirla, zarAralik } from "./rng.js";
 import { MESRUIYET_ADI } from "./veri.js";
 import {
@@ -69,7 +70,7 @@ export function eylemBedeli(durum, veri, p, e) {
     case "lutuf":
       return bedel(durum, veri, p, "lutuf");
     case "elci":
-      return e.tur === "ittifak" ? 0 : bedel(durum, veri, p, e.tur);
+      return e.tur === "hediye" || e.tur === "evlilik" ? bedel(durum, veri, p, e.tur) : 0; // ahit ve haraç işleri akçe istemez
     case "imar":
       return MALIYET[e.eser];
     case "tedbir":
@@ -255,7 +256,9 @@ function hamEylemler(durum, veri, p) {
       if (!k.hayatta) continue;
       if (a.tur === "disguc") {
         if (s.akce >= fiyat.hediye) liste.push({ tip: "elci", guc: id, tur: "hediye" });
-        if (!durum.ittifak[p][id] && k.sadakat[p] >= 55) liste.push({ tip: "elci", guc: id, tur: "ittifak" });
+        if (!durum.ittifak[p][id] && k.sadakat[p] >= 55 && durum.harac[p][id] === undefined) liste.push({ tip: "elci", guc: id, tur: "ittifak" });
+        if (haracIstenebilir(durum, veri, p, id).olur) liste.push({ tip: "elci", guc: id, tur: "haracIste" });
+        if (durum.harac[p][id] !== undefined) liste.push({ tip: "elci", guc: id, tur: "haracBirak" });
         if (a.evlilik && !durum.evlilik[p][id] && s.akce >= fiyat.evlilik && k.sadakat[p] >= 40) liste.push({ tip: "elci", guc: id, tur: "evlilik" });
       } else if (s.akce >= fiyat.lutuf && !kayit.lutuf?.includes(id)) {
         liste.push({ tip: "lutuf", aktor: id });
@@ -327,7 +330,7 @@ export function eylemMetni(durum, veri, e) {
     case "lutuf":
       return `${veri.aktor[e.aktor].ad} için ihsanda bulun`;
     case "elci":
-      return `${veri.aktor[e.guc].ad}: ${{ hediye: "hediyeli elçi gönder", ittifak: "ahit bağla", evlilik: "evlilik bağı kur" }[e.tur]}`;
+      return `${veri.aktor[e.guc].ad}: ${{ hediye: "hediyeli elçi gönder", ittifak: "ahit bağla", evlilik: "evlilik bağı kur", haracIste: `haraç iste (mevsimde +${haracTutari(veri, e.guc)} akçe)`, haracBirak: "haracı kaldır" }[e.tur]}`;
     case "ahit":
       return `${eHali(veri.sehzade[e.kardes].ad)} ${AHIT_ADI[e.tur].toLocaleLowerCase("tr")} öner`;
     case "imar":
@@ -405,6 +408,8 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
         if (veri.aktor[id].hristiyan && id !== hedef) lutufEkle(durum, id, p, -4);
         if (veri.aktor[id].tur === "ucbeyi") lutufEkle(durum, id, p, 4);
       }
+      // Haraç ödeyen komşuya akın: haraç kesilir.
+      if (haracKes(durum, p, hedef)) yaz("harac_kesildi", `${veri.aktor[hedef].ad}, toprağına akın edilince haraç göndermeyi kesti.`, { hedef, veri: { neden: "akin" } });
       let ahit = false;
       if (durum.ittifak[p][hedef]) {
         ahit = true;
@@ -483,6 +488,16 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
         hafizaEkle(durum, g, p, 6);
         if (hristiyan) mesruiyetEkle(durum, p, "gazi", -4, "Kâfirle ahit");
         yaz("ittifak", `${ad} ile ${gAd} arasında ahit bağlandı.`, { hedef: g });
+      } else if (eylem.tur === "haracIste") {
+        haracBagla(durum, p, g);
+        hafizaEkle(durum, g, p, HARAC.hafiza);
+        mesruiyetEkle(durum, p, "gazi", HARAC.gazi, "Kâfiri haraca bağladı");
+        yaz("harac", `${ad}, ${iHali(gAd)} haraca bağladı.`, { hedef: g, veri: { tutar: haracTutari(veri, g) } });
+      } else if (eylem.tur === "haracBirak") {
+        haracKes(durum, p, g);
+        hafizaEkle(durum, g, p, HARAC.birakHafiza);
+        mesruiyetEkle(durum, p, "gazi", HARAC.birakGazi, "Haracı kaldırdı");
+        yaz("harac_kalkti", `${ad}, ${gAd} üzerindeki haracı kaldırdı.`, { hedef: g });
       } else {
         s.akce -= bedel(durum, veri, p, "evlilik");
         durum.evlilik[p][g] = true;
@@ -692,4 +707,4 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
   return sonuc;
 }
 
-export { MESRUIYET_ADI, TERTIP_TURLERI };
+export { MESRUIYET_ADI, TERTIP_TURLERI, ELCI_KISA };

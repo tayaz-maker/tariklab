@@ -38,6 +38,7 @@ export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri, olayUygun 
 export { ETKEN_ALANLARI, OLAY, etkenCarpani, etkenEkle, etkenleri, etkenToplami, gunlukOlasilik, toplamOlasilik, olayTohumu } from "./olay.js";
 import { etkenleri as etkenListesi } from "./olay.js";
 export { hedefDurumu } from "./hedef.js";
+export { HARAC, ELCI_KISA, haracVerebilir, haracTutari, haracAlan, haracIstenebilir, haracGeliri, haraclariDenetle } from "./diplomasi.js";
 export { HIZIP, TAVIR_ADI, hizipTavri, hizipDurumu, acikTalepler, talepOlasiligi, talepKarsilar } from "./hizip.js";
 import { hizipDurumu as hizipOzeti } from "./hizip.js";
 export { DUNYA_OLAYLARI, AHIT_RET_KINI, AY_PAYI } from "./tur.js";

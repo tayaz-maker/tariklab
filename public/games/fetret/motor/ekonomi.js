@@ -1,3 +1,4 @@
+import { haracGeliri } from "./diplomasi.js";
 import { etkenCarpani } from "./olay.js";
 import { bolgeleri, gucPayi, gunlugeYaz, hamGelir, ittifakli, makamBecerisi, mesruiyetEkle, ozellikVar, siyasetCarpani, yasayanlar } from "./durum.js";
 
@@ -106,9 +107,11 @@ export function gelirDokumu(durum, veri, p) {
     if ((a.ticaret && ittifakli(durum, p, id)) || (a.tur === "tuccar" && k.taraf === p)) ticaret += EKONOMI.ticaret;
   }
   if (ticaret) kalemler.push({ ad: "Ticaret (tüccarlar, ahitli denizci cumhuriyetler)", deger: ticaret });
+  const harac = haracGeliri(durum, veri, p);
+  for (const k of harac.kalemler) kalemler.push({ ad: `${veri.aktor[k.guc].ad} haracı`, deger: k.deger });
   const yardim = dengeDestegi(durum, veri, p) * EKONOMI.dengeAkce;
   if (yardim) kalemler.push({ ad: "Zayıfı ayakta tutan dostların yardımı", deger: yardim });
-  return { toplam: yuvarla(gelir + ticaret + yardim), kalemler };
+  return { toplam: yuvarla(gelir + ticaret + harac.toplam + yardim), kalemler };
 }
 
 /** Mevsimlik giderin dökümü. */
