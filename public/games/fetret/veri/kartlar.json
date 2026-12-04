@@ -1,6 +1,72 @@
 {
   "surum": 1,
-  "aciklama": "FETRET olay kartları. Her kartın ve her seçeneğin etiketi vardır: 'tarihte_olan' belgeli bir duruma ya da tarihte gerçekten yapılmış seçime, 'alternatif' kurgusal duruma ya da yapılmamış seçime işaret eder. Kaynak anahtarları tarih_verisi.json içindeki 'kaynaklar' bölümüne bakar.",
+  "aciklama": "FETRET olay kartları. Her kartın ve her seçeneğin etiketi vardır: 'tarihte_olan' belgeli bir duruma ya da tarihte gerçekten yapılmış seçime, 'alternatif' kurgusal duruma ya da yapılmamış seçime işaret eder. Kaynak anahtarları tarih_verisi.json içindeki 'kaynaklar' bölümüne bakar. 'olay: true' kartlar olay motorunundur: mevsim çekilişine girmez, 'mtth' (ortalama gerçekleşme süresi, gün) ile her gün bütün şehzadeler için zar atılır; 'mtth' taşımayanlar yalnız gecikmeli etkiyle gelir. 'etkenler' süreli değiştiricilerdir (gelir, bakim, muharebe oran; divan aylık puan).",
+  "etkenler": [
+    {
+      "id": "dolu_ambarlar",
+      "ad": "Dolu ambarlar",
+      "aciklama": "Ambarlar tahılla dolu; ordunun iaşesi ucuza geliyor.",
+      "etki": {
+        "bakim": -0.1
+      }
+    },
+    {
+      "id": "kitlik",
+      "ad": "Kıtlık",
+      "aciklama": "Ekin yandı; köylerden gelen vergi azaldı.",
+      "etki": {
+        "gelir": -0.1
+      }
+    },
+    {
+      "id": "guvenli_yollar",
+      "ad": "Güvenli yollar",
+      "aciklama": "Kervan yolları temiz; pazarlar canlandı.",
+      "etki": {
+        "gelir": 0.08
+      }
+    },
+    {
+      "id": "kesik_yollar",
+      "ad": "Kesik yollar",
+      "aciklama": "Eşkıya kervan yollarını kesiyor; pazara mal gelmiyor.",
+      "etki": {
+        "gelir": -0.06
+      }
+    },
+    {
+      "id": "ordugah_hastaligi",
+      "ad": "Ordugâh hastalığı",
+      "aciklama": "Hastalık orduyu zayıf düşürdü.",
+      "etki": {
+        "muharebe": -0.1
+      }
+    },
+    {
+      "id": "duzenli_divan",
+      "ad": "Düzenli divan",
+      "aciklama": "Defterler düzende; divanın işi çabuk görülüyor.",
+      "etki": {
+        "divan": 0.25
+      }
+    },
+    {
+      "id": "gaza_coskusu",
+      "ad": "Gaza coşkusu",
+      "aciklama": "Gaziler sancağın altında; ordu istekli.",
+      "etki": {
+        "muharebe": 0.08
+      }
+    },
+    {
+      "id": "divanda_nifak",
+      "ad": "Divanda nifak",
+      "aciklama": "Vezirler birbirine düştü; kararlar gecikiyor.",
+      "etki": {
+        "divan": -0.25
+      }
+    }
+  ],
   "kartlar": [
     {
       "id": "timur_elcisi",
@@ -613,7 +679,10 @@
             ],
             "bayrak": {
               "dulkadirDunuru": true
-            }
+            },
+            "evlilik": [
+              "dulkadir"
+            ]
           }
         },
         {
@@ -829,6 +898,9 @@
               "ulema": -3
             },
             "ittifak": [
+              "eflak"
+            ],
+            "evlilik": [
               "eflak"
             ]
           }
@@ -1228,6 +1300,7 @@
       "metin": "Kapıkulu askeri homurdanıyor: üç aydır ulufe dağıtılmadı. Ağaları kapına dayandı.",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Yeniçeri ağası Hasan Ağa'nın Süleyman'ın maiyetinde olduğu TDV'de geçer.",
@@ -1277,6 +1350,7 @@
       "metin": "Köylüler en güçlü beyinden şikâyetçi: tımarının iki katını topluyor. Kadı hüküm için senin ağzına bakıyor.",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Dönemin genel çerçevesi için TDV maddesine bakılır.",
@@ -1342,6 +1416,7 @@
       "metin": "Ordular tarlayı çiğnedi, hasat yarıda kaldı. Şehirde ekmek fiyatı ikiye katlandı.",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Dönemin genel çerçevesi için TDV maddesine bakılır.",
@@ -1393,6 +1468,7 @@
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-ANKARA"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Ankara Savaşı sırasında Kara Tatarların ve Anadolu beyliklerinden gelen sipahilerin Bayezid'i bırakıp Timur'a geçtiği WP-ANKARA'da aktarılır. Dönenlerin kapıya gelmesi kurgudur.",
@@ -1460,6 +1536,7 @@
       "tema": "tarih",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-SMYRNA",
         "KURE-ISA"
       ],
@@ -1535,6 +1612,7 @@
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-YAKUB2"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Timur'un Germiyan'ı Yakub'a geri verdiği, Kütahya'da bir süre kalıp bir defalık vergi topladığı ve Sarı Timurtaş Paşa'nın hazinesine el koyduğu WP-YAKUB2'de geçer. Tahsildarların öbür şehzadelerin topraklarına gelişi kurgudur.",
@@ -1627,6 +1705,7 @@
       "tema": "halk",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-BAYEZID1",
         "KOPRULU"
       ],
@@ -1708,6 +1787,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-BAYEZID1",
         "TDV-MEHMED1"
       ],
@@ -1780,6 +1860,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-BAYEZID1",
         "HT-TIMUR"
       ],
@@ -1926,6 +2007,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-MEHMED1",
         "KURE-ISA",
         "WP-INTERREGNUM"
@@ -2006,6 +2088,7 @@
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET",
         "KILIC2012",
         "WP-INTERREGNUM"
@@ -2077,6 +2160,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "KURE-SULEYMAN",
         "WP-GALLIPOLI"
       ],
@@ -2444,6 +2528,12 @@
             },
             "bayrak": {
               "a_kasimRehin": true
+            },
+            "rehine": {
+              "bizans": [
+                "kasim",
+                "fatma"
+              ]
             }
           }
         },
@@ -2458,6 +2548,11 @@
             },
             "hafiza": {
               "bizans": 12
+            },
+            "rehine": {
+              "bizans": [
+                "orhan"
+              ]
             }
           }
         },
@@ -2748,6 +2843,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-CLAVIJO"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Kastilya kralı III. Enrique'nin Timur'a gönderdiği Clavijo heyetinin 22 Mayıs 1403'te Cádiz'den yola çıktığı, İstanbul'da II. Manuel tarafından kabul edilip 20 Mart 1404'e kadar kaldığı, Karadeniz yoluyla Trabzon'a geçtiği ve 4 Eylül 1404'te Semerkant'a vardığı WP-CLAVIJO'da geçer. Mektup girişimi ve seçenekler kurgudur.",
@@ -9090,6 +9186,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "KASTRITSIS"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Kastritsis'e (s. 129) göre Venedik Mart 1409'da Süleyman'a karşı Mehmed'le iş birliğini tartışıyordu; bir Venedikli adamın Mehmed'e gittiği bu çalışmada doğrulanmadı.",
@@ -9637,6 +9734,7 @@
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-CANDARLI-ALI"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. TDV'deki Çandarlı Ali Paşa maddesine göre kadıların sicilden 7, hüccetten 25, nikâhtan 12 akçe ve mirastan binde 20 alması, Ali Paşa'nın Yıldırım Bayezid dönemindeki vezirliğinde kanun hâline gelmişti. Tarifenin Fetret yıllarında yeniden ele alındığına dair kayıt bulunmadı.",
@@ -9709,6 +9807,7 @@
       "tema": "saray",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-CANDARLI-ALI",
         "WP-SULEYMAN"
       ],
@@ -9858,6 +9957,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "ELAM2011",
         "KASTRITSIS"
       ],
@@ -10243,6 +10343,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-MEHMED1",
         "TDV-FETRET"
       ],
@@ -10286,6 +10387,11 @@
             },
             "bayrak": {
               "c_orhanBizansta": true
+            },
+            "rehine": {
+              "bizans": [
+                "orhan"
+              ]
             }
           }
         },
@@ -13250,6 +13356,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-MEHMED1",
         "TDV-FETRET",
         "DP-MUSTAFA"
@@ -13611,6 +13718,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-MIRCEA",
         "WP-MUSA"
       ],
@@ -13772,11 +13880,12 @@
     },
     {
       "id": "c_dis_venedik_talimati",
-      "baslik": "Venedik'in gizli talimatı",
+      "baslik": "Venedik'in gizli buyruğu",
       "metin": "İstanbul'daki adamların haber yolladı: Venedik elçisinin cebinde iki talimat varmış. Seninle anlaşamazsa bir yıllık ateşkes isteyecek; o da olmazsa imparatorla bir Hristiyan birliği konuşacakmış. Masaya ne koyacağın artık senin elinde.",
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-SELYMBRIA"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Dönemin çerçevesi: 1411'de Musa'ya giden Venedik elçisi Giacomo Trevisan'a, antlaşma olmazsa bir yıllık ateşkes istemesi, o da olmazsa İstanbul'a gidip Manuel'le bir Hristiyan birliği konuşması talimatı verilmişti; sonunda 3 Eylül 1411'de Silivri antlaşması yapıldı (WP-SELYMBRIA). Talimatın başka bir şehzadeye gelmesi ve sızması kurgudur.",
@@ -13839,7 +13948,7 @@
         },
         {
           "id": "tehdit",
-          "metin": "Talimatı bildiğini söyleyip elçiye Eğriboz'u hatırlattın.",
+          "metin": "Buyruğu bildiğini söyleyip elçiye Eğriboz'u hatırlattın.",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -14149,6 +14258,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-GERMIYAN",
         "TDV-FETRET",
         "KURE-ISA",
@@ -14394,6 +14504,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-ISFENDIYAR",
         "TDV-CANDAROGULLARI"
       ],
@@ -14482,6 +14593,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-ISFENDIYAR",
         "TDV-CANDAROGULLARI",
         "TDV-FETRET",
@@ -14912,6 +15024,7 @@
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET",
         "TDV-TIMAR"
       ],
@@ -14975,6 +15088,7 @@
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-TIMAR"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. TDV'nin Tımar maddesine göre tımarla ilgili belgeye dayalı ilk atıf Orhan Bey dönemine gider; madde, tımara hak iddia edenlerin sabırsız ve kargaşaya yatkın bir zümre olduğunu da anlatır. İki sipahinin aynı köy için çekişmesi kurgudur.",
@@ -15033,6 +15147,7 @@
       "tema": "din",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET",
         "TDV-TIMAR"
       ],
@@ -15107,6 +15222,7 @@
       "tema": "halk",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-AHIS"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Wikipedia'nın Ahis maddesine göre Ankara ahileri 1290 dolaylarında şehirde yarı bağımsız bir yönetim kurdu ve I. Murad 1362'de onların siyasi gücüne son verdi; aynı madde ahilikte yiğit, çırak, kalfa, usta basamaklarını sayar. Ahilerin Fetret yıllarında yeniden sur nöbeti istemesi kurgudur.",
@@ -15178,6 +15294,7 @@
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Fetret yıllarında Anadolu'daki otorite boşluğu TDV'nin Fetret Devri maddesinde anlatılır. Bolu yolundaki soygun ve tüccarların istekleri kurgudur.",
@@ -15257,6 +15374,7 @@
       "tema": "halk",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET",
         "TDV-MEHMED1"
       ],
@@ -15329,6 +15447,7 @@
       "tema": "halk",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. 'Kışlak arayan oba' kartının devamıdır; dönemin çerçevesi için TDV'nin Fetret Devri maddesine bakılabilir. Ekin kavgası ve diyet davası kurgudur.",
@@ -15394,6 +15513,7 @@
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-PARA",
         "KURE-AKCE"
       ],
@@ -15464,6 +15584,7 @@
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-PARA"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. 'Darphanenin teklifi' kartının devamıdır. TDV'nin Para maddesi akçenin gümüşünün azaltılmasını Fatih dönemine bağlar; Fetret yıllarındaki ayar düşürme ve çarşıdaki tepki kurgudur.",
@@ -15539,6 +15660,7 @@
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-GALLIPOLI",
         "WP-GALLIPOLI1416"
       ],
@@ -15603,6 +15725,7 @@
       "tema": "halk",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Kartın dayandığı tek gerçek, şehzadelerin bu yıllarda illerini kendi hazineleriyle yönetmesidir (TDV, Fetret Devri). Sel ve köprü tamamen kurgudur.",
@@ -15671,6 +15794,7 @@
       "tema": "halk",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET",
         "TDV-PARA"
       ],
@@ -15742,6 +15866,7 @@
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-GALLIPOLI",
         "WP-SELYMBRIA"
       ],
@@ -15815,6 +15940,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-GALLIPOLI"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Wikipedia'nın Treaty of Gallipoli maddesine göre 1403 antlaşması Süleyman'ın ve ona bağlı beylerin elindeki Bizanslı esirlerin salıverilmesini öngördü; madde, güçlü Osmanlı uç beylerinin bu barışa karşı olduğunu ve antlaşmanın Osmanlılar arasında sevilmediğini de yazar. Akının kendisi ve elçinin şikâyeti kurgudur.",
@@ -15906,6 +16032,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-STEFAN",
         "WP-GALLIPOLI"
       ],
@@ -15997,6 +16124,7 @@
       "tema": "halk",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Oyundaki 'olağanüstü avarız' siyasetinin bir yan etkisidir; dönemin çerçevesi için TDV'nin Fetret Devri maddesine bakılabilir. Köylülerin direnişi kurgudur.",
@@ -16063,6 +16191,7 @@
       "tema": "saray",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-YENICERI",
         "TDV-FETRET",
         "WP-MIHALOGLU"
@@ -16148,6 +16277,7 @@
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-TIMAR"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. TDV'nin Tımar maddesi tımarın hangi durumlarda geri alınabildiğini anlatır. Hazinenin yarıya inmesi ve tüccar borcu kurgudur.",
@@ -16222,6 +16352,7 @@
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. 'Hazinenin dibi göründü' kartının devamıdır; dönemin çerçevesi için TDV'nin Fetret Devri maddesine bakılabilir. Borç ve 'hediye' pazarlığı kurgudur.",
@@ -16298,6 +16429,7 @@
       "tema": "din",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-TIMAR"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. TDV'nin Tımar maddesi vakıf ve mülk toprakların gelire etkisini anlatır ve Fatih'in toprak reformunda kullanışsız pek çok vakıf ve mülk araziyi tımara çevirdiğini yazar. Bu yıllardaki sahte vakıf hilesi kurgudur.",
@@ -16362,6 +16494,7 @@
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-AHIS",
         "TDV-AHI-BABA",
         "BRITANNICA-TIMUR"
@@ -16446,6 +16579,7 @@
       "tema": "saray",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-TIMAR"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Reaya ile sipahi arasındaki ilişkinin bozulmaya açık olduğu TDV'nin Tımar maddesinde geçer. Divan kapısındaki kalabalık ve beylerin sitemi kurgudur.",
@@ -16513,6 +16647,7 @@
       "tema": "saray",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET",
         "WP-CANDARLI-ALI"
       ],
@@ -16576,6 +16711,7 @@
       "tema": "saray",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET",
         "WP-MIHALOGLU"
       ],
@@ -16659,6 +16795,7 @@
       "tema": "din",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-KAZASKER",
         "TDV-TIMAR"
       ],
@@ -16725,6 +16862,7 @@
       "tema": "saray",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Şehzadelerin birbirinin beylerini kazanmaya çalıştığı dönemin çerçevesi için TDV'nin Fetret Devri maddesine bakılabilir. Yakalanan casus ve mektupları kurgudur.",
@@ -16793,6 +16931,7 @@
       "tema": "saray",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. 'Subaşının yakaladığı adam' kartının devamıdır; çift taraflı casusun hikâyesi kurgudur.",
@@ -16858,6 +16997,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. 'Subaşının yakaladığı adam' zincirinin son halkasıdır; elçinin getirdiği haber kurgudur.",
@@ -16934,6 +17074,7 @@
       "tema": "saray",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-KAZASKER"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. TDV'nin Kazasker maddesine göre kazaskerlik I. Murad döneminde kuruldu, ilk kazasker Çandarlı Kara Halil sonra vezir oldu ve askerîlerin davaları kazasker huzurunda görülürdü. Vezirle kazaskerin bir dava için çekişmesi kurgudur.",
@@ -17005,6 +17146,7 @@
       "tema": "din",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET",
         "WP-MIHALOGLU"
       ],
@@ -17101,6 +17243,7 @@
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-MIHALOGLU",
         "WP-CAMURLU"
       ],
@@ -17172,6 +17315,7 @@
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-MIHALOGLU",
         "WP-SELYMBRIA"
       ],
@@ -17253,6 +17397,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-AHMEDI"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. TDV'nin Ahmedî maddesine göre şair eserlerinin çoğunu Emîr Süleyman'a sundu, Süleyman'ın ölümünden sonra I. Mehmed'in çevresine girmeye çalıştı ve 815 (1412-13) yılında öldü. Boşluklu nüsha bir şakadır; kasidenin kendisi kurgudur.",
@@ -17334,6 +17479,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-AHMEDI"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. TDV'nin Ahmedî maddesine göre şair İskendernâme'nin sonuna Osmanlı hükümdarlarını anlatan manzum bir tarih (Dâstân-ı Tevârîh-i Mülûk-i Âl-i Osmân) ekledi. Destanın senin isteğinle yazılması ve bayramda okunması kurgudur.",
@@ -17404,6 +17550,7 @@
       "tema": "saray",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-INTERREGNUM"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Koyun Musası'nın Musa Çelebi'nin adamı olduğu Wikipedia'nın Ottoman Interregnum maddesinde geçer. Vezir hakkındaki dedikodu kurgudur.",
@@ -17476,6 +17623,7 @@
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-SMYRNA"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Lağımla sur yıkmanın dönemde bilindiğine örnek: Wikipedia'nın Siege of Smyrna maddesine göre Timur'un askerleri Aralık 1402'de İzmir'in dış surunu iki günlük lağım çalışmasıyla yıktı. Bu kuşatmadaki lağım önerisi kurgudur.",
@@ -17564,6 +17712,7 @@
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Fetret'in kuşatmaları için TDV'nin Fetret Devri maddesine bakılabilir. Ordugâhtaki salgın kurgudur.",
@@ -17625,6 +17774,7 @@
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Fetret'in kuşatmaları için TDV'nin Fetret Devri maddesine bakılabilir. Şehrin ileri gelenlerinin isteği kurgudur.",
@@ -17690,6 +17840,7 @@
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Fetret'in kuşatmaları için TDV'nin Fetret Devri maddesine bakılabilir. Ambarların boşalması kurgudur.",
@@ -17748,6 +17899,7 @@
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-PENCIK"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. TDV'nin Pençik maddesine göre savaş esirlerinin beşte birinin devlete ayrılması en yaygın rivayete göre 1361'de I. Murad döneminde başladı; madde Müslüman Tatarlardan pençik alınmaması istendiğini de aktarır. Bu zaferden sonraki tartışma kurgudur.",
@@ -17812,6 +17964,7 @@
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-TIMAR"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Tımarlı sipahinin sefere katılma yükümlülüğü ve sefere gitmeyenin tımarını kaybedebilmesi TDV'nin Tımar maddesinde geçer. Hasat vaktindeki bu kaçışlar kurgudur.",
@@ -17880,6 +18033,7 @@
       "tema": "din",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Fetret'in kardeşler arası savaş niteliği TDV'nin Fetret Devri maddesinde anlatılır. Derviş ve sözleri kurgudur; dervişin görüşü bir karakterin görüşüdür.",
@@ -17942,6 +18096,7 @@
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Fetret'te askerin ve beylerin taraf değiştirmesi TDV'nin Fetret Devri maddesinde anlatılır. Yakalanan bölük kurgudur.",
@@ -18000,6 +18155,7 @@
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-TIMAR"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Tımarlı sipahinin seferden sonra tımarına dönmesi ve sefere çağrılması TDV'nin Tımar maddesinde anlatılır. Bu kışın kararı kurgudur.",
@@ -18065,6 +18221,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Fetret'te kardeşlerin birbirini öldürmesi TDV'nin Fetret Devri maddesinde anlatılır. Rüya ve sonrası kurgudur.",
@@ -18141,6 +18298,7 @@
       "tema": "din",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Fetret'te kardeşlerin birbirini öldürmesi TDV'nin Fetret Devri maddesinde anlatılır. 'Fitne öldürmekten beterdir' ifadesi Bakara suresinin 191. ayetindendir. Bu yıllarda böyle bir fetva istendiği kurgudur.",
@@ -18205,6 +18363,7 @@
       "tema": "halk",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Fetret'te kardeşlerin birbirini öldürmesi TDV'nin Fetret Devri maddesinde anlatılır. Ozan ve ağıt kurgudur.",
@@ -18263,6 +18422,7 @@
       "tema": "saray",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Fetret'te beylerin şehzadeler arasında saf değiştirmesi TDV'nin Fetret Devri maddesinde anlatılır. Beylerin bu korkusu kurgudur.",
@@ -18329,6 +18489,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Fetret'te şehzadelerin birbirini yakalayıp tuttuğu dönemin çerçevesi için TDV'nin Fetret Devri maddesine bakılabilir. Mektup ve hac isteği kurgudur.",
@@ -18401,6 +18562,7 @@
       "tema": "saray",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Şehzadelerin birbirini yakalayıp tuttuğu dönemin çerçevesi için TDV'nin Fetret Devri maddesine bakılabilir. Kaçırma söylentisi kurgudur.",
@@ -18461,6 +18623,7 @@
       "tema": "saray",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. 'Kaçırma söylentisi' kartının devamıdır; yakalanan adam ve suçlanan bey kurgudur.",
@@ -18540,6 +18703,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Bayezid'in ailesinin Ankara'dan sonra dağılması TDV'nin Fetret Devri maddesinde anlatılır. Şehzadelerin annelerinin bu yıllarda hayatta olup olmadığı her biri için kesin olmadığından kart bir sütanneyi anlatır; sütanne ve ricası kurgudur.",
@@ -18622,6 +18786,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-INTERREGNUM",
         "TDV-FETRET"
       ],
@@ -18691,6 +18856,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET",
         "KURE-ISA"
       ],
@@ -18764,6 +18930,7 @@
       "tema": "saray",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET",
         "ELAM2011"
       ],
@@ -18842,6 +19009,7 @@
       "tema": "saray",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. 'Kılık değiştiren adam' kartının devamıdır; beylerin istekleri kurgudur.",
@@ -18908,6 +19076,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Şehzadelerin beylik saraylarına sığındığı dönemin çerçevesi için TDV'nin Fetret Devri maddesine bakılabilir. Sürgündeki yoksulluk sahnesi kurgudur.",
@@ -18967,6 +19136,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-GALLIPOLI",
         "TDV-FETRET"
       ],
@@ -19031,6 +19201,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Fetret'te şehzadelerin birbirini yakalayıp tuttuğu dönemin çerçevesi için TDV'nin Fetret Devri maddesine bakılabilir. Gardiyan ve pazarlığı kurgudur.",
@@ -19106,6 +19277,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Şehzadelerin birbirini yakalayıp tuttuğu dönemin çerçevesi için TDV'nin Fetret Devri maddesine bakılabilir. Çamaşırcı kadın ve mektuplar kurgudur.",
@@ -19185,6 +19357,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Şehzadelerin birbirini yakalayıp tuttuğu dönemin çerçevesi için TDV'nin Fetret Devri maddesine bakılabilir. Feragat kâğıdı kurgudur.",
@@ -19254,6 +19427,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-BAYEZID1",
         "WP-MUSTAFA-CELEBI"
       ],
@@ -19339,6 +19513,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-MUSTAFA-CELEBI"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Dayandığı gerçek: Mustafa Çelebi'nin sonraki taht iddiasında kimliği tartışıldı; çağdaş Osmanlı tarihçileri onu 'düzme' (sahte) saydı (WP-MUSTAFA-CELEBI). Kurgu şurada başlar: 'Semerkant'tan mektup' kartının devamı olarak Mustafa'nın Fetret yıllarında bir kardeşinin yanına dönmesi.",
@@ -19420,6 +19595,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-MUSTAFA-CELEBI"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Dayandığı gerçek: Mustafa Çelebi'nin kimliği tartışılmış, 'düzme' diye anılmıştır (WP-MUSTAFA-CELEBI). Kurgu şurada başlar: Mustafa'nın Fetret yıllarında bir kardeşinin yanına gelmesi; zincirin son halkasıdır. Mustafa'yı kabul eden ya da zindana atan seçenekler oyunun motoruna 'Mustafa çıktı' bilgisini verir; böylece aynı oyunda ikinci bir Mustafa ortaya çıkmaz.",
@@ -19503,6 +19679,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "BRITANNICA-TIMUR"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Dayandığı gerçek: Timur Ankara'dan sonra İzmir'i aldı, 1404'te Semerkant'a döndü, aynı yılın sonunda Çin seferine çıktı ve Şubat 1405'te Otrar'da öldü (BRITANNICA-TIMUR). Anadolu'ya geri dönmedi. Kurgu şurada başlar: dönüş söylentisinin ciddi bir sefer hazırlığı gibi yayılması.",
@@ -19585,6 +19762,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "TDV-FETRET",
         "DP-MUSTAFA"
       ],
@@ -19664,6 +19842,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-BAYEZID1",
         "KOPRULU"
       ],
@@ -19739,6 +19918,7 @@
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-DRAGON",
         "BRITANNICA-NICOPOLIS"
       ],
@@ -19812,6 +19992,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "BRITANNICA-NICOPOLIS",
         "BRITANNICA-SCHISM"
       ],
@@ -19888,6 +20069,7 @@
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-GALLIPOLI1416"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Dayandığı gerçek: Gelibolu Osmanlıların Çanakkale Boğazı'ndaki ana deniz üssüydü; 29 Mayıs 1416'da Pietro Loredan komutasındaki Venedik donanması burada Osmanlı donanmasını yendi, barış ancak 1419'da yapıldı (WP-GALLIPOLI1416). Kurgu şurada başlar: Venedik'in daha Fetret yıllarında limanı almayı tasarlaması.",
@@ -19967,6 +20149,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-QARAYUSUF"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Dayandığı gerçek: Kara Yusuf Timur'dan kaçıp önce Memlüklere, sonra Bayezid'e sığındı; 14 Ekim 1406'da Nahçıvan'da Timurlu Ebubekir'i yenip Tebriz'i yeniden aldı, 20 Nisan 1408'de Serdrud'da Ebubekir ile Miranşah'ı yendi, Miranşah öldü (WP-QARAYUSUF). Kurgu şurada başlar: Kara Yusuf'un bir Osmanlı şehzadesinden ortak sefer istemesi.",
@@ -20032,6 +20215,7 @@
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-BOUCICAUT"
       ],
       "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Dayandığı gerçek: Boucicaut 1399'da altı gemi ve 1.200 adamla II. Manuel'e yardıma gönderildi; 1401'de Fransa adına Ceneviz valisi oldu; 1403'te Levant kıyılarına sefer yaptı ve dönüşte 7 Ekim 1403'te Modon'da Venediklilere yenildi; Cenevizliler 1409'a dek Fransız yönetiminden kurtuldu (WP-BOUCICAUT). Kurgu şurada başlar: Boucicaut'un Osmanlı kıyılarına yönelmesi.",
@@ -20112,6 +20296,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-SMYRNA",
         "TDV-CUNEYD"
       ],
@@ -20183,6 +20368,7 @@
       "tema": "kisi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-ISA",
         "KASTRITSIS",
         "TDV-FETRET"
@@ -20261,6 +20447,7 @@
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
+        "KURGU",
         "WP-TIMURID-SUCCESSION",
         "TDV-FETRET"
       ],
@@ -20324,6 +20511,555 @@
               "gazi": -1
             }
           }
+        }
+      ]
+    },
+    {
+      "id": "olay_bereketli_hasat",
+      "baslik": "Bereketli hasat",
+      "metin": "Bu yıl yağmur vaktinde yağdı; harmanlar dolup taştı. Kethüdan soruyor: fazla tahıl ambara mı girsin, pazara mı insin?",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mevsim": [
+          "Güz"
+        ]
+      },
+      "olay": true,
+      "mtth": 1800,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "ambar",
+          "metin": "Tahılı ordu ambarlarına koydurdun.",
+          "etiket": "alternatif",
+          "etki": {
+            "etken": {
+              "dolu_ambarlar": 360
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "sat",
+          "metin": "Fazlasını pazara indirip akçeye çevirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 6
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "ekonomi"
+    },
+    {
+      "id": "olay_kuraklik",
+      "baslik": "Kurak yaz",
+      "metin": "Aylardır tek damla düşmedi; ekin tarlada yandı. Köylü vergi vaktinden korkuyor, defterdarın ise elindeki deftere bakıyor.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mevsim": [
+          "Yaz"
+        ]
+      },
+      "olay": true,
+      "mtth": 2400,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "hafiflet",
+          "metin": "Bu yılın vergisini hafiflettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "halk": 3
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "topla",
+          "metin": "Vergiyi olduğu gibi toplattın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "etken": {
+              "kitlik": 180
+            },
+            "gecikme": {
+              "gun": 60,
+              "olasilik": 0.5,
+              "kart": "olay_koylu_sikayeti"
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "halk"
+    },
+    {
+      "id": "olay_koylu_sikayeti",
+      "baslik": "Köylüler kapıda",
+      "metin": "Kurak yılın vergisini ödeyemeyen köylerden bir kalabalık divanın kapısına dayandı. Kadı, şikâyetin dinlenmesini istiyor.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "dinle",
+          "metin": "Şikâyeti dinleyip borçların bir kısmını sildirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "halk": 2,
+              "ulema": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "dagit",
+          "metin": "Kalabalığı dağıttırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -3
+            },
+            "huzursuzluk": {
+              "@rastgele": 1
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "halk"
+    },
+    {
+      "id": "olay_kervan_eskiyasi",
+      "baslik": "Kervan yolunda eşkıya",
+      "metin": "Tüccarlar şikâyetçi: kervan yolunu eşkıya kesiyor, mal pazara varmıyor. Yolu temizlemek asker ister.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "asker": 8
+        }
+      },
+      "olay": true,
+      "mtth": 2000,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "temizle",
+          "metin": "Bir bölük ayırıp yolları temizlettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -1,
+            "etken": {
+              "guvenli_yollar": 360
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "birak",
+          "metin": "Askeri ayırmadın; tüccar başının çaresine baksın.",
+          "etiket": "alternatif",
+          "etki": {
+            "etken": {
+              "kesik_yollar": 180
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "ekonomi"
+    },
+    {
+      "id": "olay_ordugahta_hastalik",
+      "baslik": "Ordugâhta hastalık",
+      "metin": "Ordugâhta ateşli bir hastalık baş gösterdi; her gün birkaç çadır boşalıyor. Hekimler orduyu dağıtıp dinlendirmeyi öğütlüyor.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "asker": 14
+        }
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "dinlendir",
+          "metin": "Hasta bölükleri evlerine yolladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -2
+          },
+          "yz": 1
+        },
+        {
+          "id": "surdur",
+          "metin": "Orduyu bir arada tuttun.",
+          "etiket": "alternatif",
+          "etki": {},
+          "zar": {
+            "olasilik": 0.5,
+            "metin": "Hastalık bütün orduya yayıldı.",
+            "etki": {
+              "etken": {
+                "ordugah_hastaligi": 120
+              }
+            },
+            "yoksaMetin": "Hastalık kendiliğinden söndü."
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "savas"
+    },
+    {
+      "id": "olay_usta_katip",
+      "baslik": "Usta bir kâtip",
+      "metin": "Eski divanda yetişmiş bir kâtip kapına geldi; defterleri düzene koymayı öneriyor, karşılığında iyi bir ulufe istiyor.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "akce": 6
+        }
+      },
+      "olay": true,
+      "mtth": 2200,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "al",
+          "metin": "Kâtibi divanına aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -5,
+            "etken": {
+              "duzenli_divan": 360
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "cevir",
+          "metin": "Kâtibi geri çevirdin.",
+          "etiket": "alternatif",
+          "etki": {},
+          "yz": 1
+        }
+      ],
+      "tema": "saray"
+    },
+    {
+      "id": "olay_gazilerin_coskusu",
+      "baslik": "Gazilerin coşkusu",
+      "metin": "Uçlardan gelen gaziler ordugâhı doldurdu; sefer sözü bekliyorlar. Onları doyurmak da, boş çevirmek de bir bedel ister.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mesruiyetEnAz": {
+          "gazi": 55
+        }
+      },
+      "olay": true,
+      "mtth": 2400,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "topla",
+          "metin": "Gazileri sancağının altına topladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -3,
+            "etken": {
+              "gaza_coskusu": 180
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "oyala",
+          "metin": "Gazileri sözle oyaladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "savas"
+    },
+    {
+      "id": "olay_divanda_cekisme",
+      "baslik": "Divanda çekişme",
+      "metin": "Vezirlerin iki ayrı kanadı her işte birbirine düşüyor; kararlar haftalarca bekliyor. Birini susturmak diğerini güçlendirir.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2600,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "uzlastir",
+          "metin": "İki kanadı da hediyelerle yatıştırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -4
+          },
+          "yz": 1
+        },
+        {
+          "id": "birak",
+          "metin": "Çekişmeyi kendi hâline bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "etken": {
+              "divanda_nifak": 150
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "saray"
+    },
+    {
+      "id": "olay_surgunde_dedikodu",
+      "baslik": "Sarayda fısıltılar",
+      "metin": "Sığındığın sarayda hakkında söylentiler dolaşıyor: misafirin fazla uzadığı, hazineye yük olduğu konuşuluyor.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Rastgele olay motorunun örnek içeriğidir.",
+      "kosul": {
+        "durum": "surgun"
+      },
+      "olay": true,
+      "mtth": 1500,
+      "tekrar": true,
+      "secenekler": [
+        {
+          "id": "hediye",
+          "metin": "Ev sahibine değerli bir hediye sundun.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "sadakat": {
+              "@saray": 5
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "aldirma",
+          "metin": "Söylentilere aldırmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "hafiza": {
+              "@saray": -3
+            }
+          },
+          "yz": 1
+        }
+      ],
+      "tema": "diplomasi"
+    },
+    {
+      "id": "aile_murad_dogumu",
+      "baslik": "Bir oğlun oldu: Murad",
+      "metin": "Haremden müjde geldi: bir oğlun dünyaya geldi, adını Murad koydular. Lalalar ve beyler tebrik için kapıda bekliyor; hazinenin ve günün hâli ise ortada.",
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "kaynakNotu": "Murad'ın (II. Murad) Mehmed'in oğlu olduğu kaynaklıdır (TDV-FETRET). Doğum yılı çıkarımdır ve kaynaklar çelişir: Uzunçarşılı (Osmanlı Tarihi I, TTK) 1421'de on sekiz yaşında olduğunu söyler, bu 1403'ü verir; aynı eserdeki başka bir yaş kaydı bununla bağdaşmaz (docs/fetret/data/karakterler.json, kisi.murad). Şehzadenin doğumu nasıl karşıladığı kurgudur.",
+      "celiski": true,
+      "kosul": {
+        "sehzade": [
+          "mehmed"
+        ],
+        "tarih": [
+          "1403-06",
+          "1404-05"
+        ]
+      },
+      "olay": true,
+      "zorunlu": true,
+      "tema": "saray",
+      "secenekler": [
+        {
+          "id": "senlik",
+          "metin": "Şehirde üç gün şenlik yaptırdın, fakire yemek dağıttırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "halk": 2,
+              "hanedan": 1
+            },
+            "aileEkle": [
+              "murad"
+            ]
+          },
+          "yz": 2
+        },
+        {
+          "id": "sade",
+          "metin": "Kurban kestirip şükrettin; hazineye dokunmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 1
+            },
+            "aileEkle": [
+              "murad"
+            ]
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_bir_evlat",
+      "baslik": "Hanede bir doğum",
+      "metin": "Evlilik bağı kurduğun haneden gelen hatun bir çocuk dünyaya getirdi. Saray halkı sevinçli; beyler ise hanedanın yarınını konuşuyor.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir doğuma dayanmaz. Adı kaynaklarda geçmeyen çocuk oyunda 'kurgu' diye işaretlenir.",
+      "kosul": {
+        "durum": "hukumdar",
+        "evli": true
+      },
+      "olay": true,
+      "mtth": 2400,
+      "tekrar": true,
+      "tema": "saray",
+      "secenekler": [
+        {
+          "id": "kutla",
+          "metin": "Doğumu şenlikle kutladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "hanedan": 2,
+              "halk": 1
+            },
+            "aileEkle": [
+              "@cocuk"
+            ]
+          },
+          "yz": 2
+        },
+        {
+          "id": "sessiz",
+          "metin": "Haberi saray içinde tuttun.",
+          "etiket": "alternatif",
+          "etki": {
+            "aileEkle": [
+              "@cocuk"
+            ]
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_cocuk_hastaligi",
+      "baslik": "Çocuk ateşler içinde",
+      "metin": "Hanenin küçüklerinden biri günlerdir ateşler içinde yatıyor. Hekimbaşı pahalı ilaçlardan ve uzak diyardan getirtilecek bir hekimden söz ediyor.",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Yalnız adı kaynaklarda geçmeyen (kurgu) çocukları etkiler; kaynaklı hanedan üyeleri bu olayla ölmez.",
+      "kosul": {
+        "durum": "hukumdar",
+        "aileVar": [
+          "@kurguCocuk"
+        ]
+      },
+      "olay": true,
+      "mtth": 1800,
+      "tekrar": true,
+      "tema": "saray",
+      "secenekler": [
+        {
+          "id": "hekim",
+          "metin": "Hekimi getirttin, masraftan kaçınmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -6
+          },
+          "yz": 3
+        },
+        {
+          "id": "bekle",
+          "metin": "Dua ettirdin ve bekledin.",
+          "etiket": "alternatif",
+          "etki": {
+            "aileOlum": [
+              "@kurguCocuk"
+            ]
+          },
+          "yz": 1
         }
       ]
     }

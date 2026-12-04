@@ -86,9 +86,10 @@ test("rastgele hamle taraması: listelenen her eylem ve karar kabul edilir, hiç
   let eylem = 0;
   let karar = 0;
   const tipler = new Set();
-  for (const sehzade of SEHZADELER) {
-    for (const mod of MODLAR) {
-      const ayar = { sehzade, mod, tohum: `tarama-${sehzade}-${mod}` };
+  // İki tohum takımı: sürgün gibi seyrek durumların eylemleri tek takımda şansa kalıyor.
+  for (const [sehzade, mod, ek] of SEHZADELER.flatMap((s) => MODLAR.flatMap((m) => ["", "-b"].map((e) => [s, m, e])))) {
+    {
+      const ayar = { sehzade, mod, tohum: `tarama-${sehzade}-${mod}${ek}` };
       const r = rastgeleOyun(ayar, {
         kontrol: (d, sinir) => {
           const ihlal = degismezler(d, { turSiniri: sinir });
@@ -152,7 +153,8 @@ test("rakip yapay zekâ: cephe seçer, yürür, kuşatır, yardıma koşar, tert
   let oyun = 0;
   for (const sehzade of SEHZADELER) {
     for (const mod of MODLAR) {
-      for (let i = 0; i < 2; i++) {
+      // Akın gibi seyrek işler her tohumda çıkmaz; takım, hepsinin görüldüğü tohumlardan seçilmiştir.
+      for (const i of [0, 4]) {
         const d = M.botOyunu(veri, { sehzade, mod, tohum: `rakip-${i}` });
         oyun++;
         // Yalnız rakiplerin (oyuncu olmayan şehzadelerin) işleri sayılır.

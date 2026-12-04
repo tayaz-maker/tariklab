@@ -16,27 +16,37 @@ import * as D from "./durum.js";
 import { turAdi, turBilgisi } from "./takvim.js";
 import { sadakatBaslat } from "./sadakat.js";
 import { sonucKontrol } from "./kardes.js";
-import { konumlariDuzelt } from "./savas.js";
-import { EYLEM_ADI, SINIF, eylemAyni, eylemMetni, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduTavani } from "./eylemler.js";
-import { bekleyenleriAyikla, dunyaTakvimi, kararUygulaIc, turBasi, turSonu, yzOyna } from "./tur.js";
+import { konumlariDuzelt, kusatmaSuresi } from "./savas.js";
+import { DIVAN, divanArtisi, kararBedeli, eylemAyni, eylemMetni, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduTavani } from "./eylemler.js";
+import { bekleyenleriAyikla, dunyaTakvimi, gunIsleIc, kararUygulaIc, turBasi, turSonu, yzOyna } from "./tur.js";
 import { gelirDokumu, giderDokumu, ucretliSayisi } from "./ekonomi.js";
-import { tertipMetni } from "./tertip.js";
+import { tertipMetni, casusRaporu as casusOzeti } from "./tertip.js";
 import { sozTutIc, sozVerIc } from "./soz.js";
 import { anlatiSayIc, anlatiYazIc } from "./anlati.js";
 
-export { MESRUIYET, MESRUIYET_ADI, SEHZADELER, ETIKETLER, BECERILER, BECERI_ADI, AKTOR_TURLERI, AKTOR_TUR_ADI, TEMALAR, KOSUL_ANAHTARLARI, ETKI_ANAHTARLARI, veriHazirla, veriDenetle } from "./veri.js";
+export { MESRUIYET, MESRUIYET_ADI, SEHZADELER, ETIKETLER, BECERILER, BECERI_ADI, AKTOR_TURLERI, AKTOR_TUR_ADI, TEMALAR, KOSUL_ANAHTARLARI, ETKI_ANAHTARLARI, KARAR_SINIFLARI, KURGU_KAYNAK, veriHazirla, veriDenetle } from "./veri.js";
 export { TUR_SAYISI, MEVSIMLER, BASLANGIC_YILI, turBilgisi, turAdi, tarihtenTura } from "./takvim.js";
-export { OYUN_KIMLIGI, DURUM_SURUMU, MODLAR, klon, yasayanlar, serbestler, bolgeleri, beyPayi, hamGelir, insanGucu, gucPuani, gucPayi, servetPayi, mesruiyetOrtalamasi, taraftarlar, makamSahibi, makamBecerisi, ahitBul, kusatmasi, icerde, ittifakli, siyasetCarpani, musaYolda, ilGeliri, ilVerimi } from "./durum.js";
+export { OYUN_KIMLIGI, DURUM_SURUMU, MODLAR, AKIS, klon, yasayanlar, serbestler, bolgeleri, beyPayi, hamGelir, insanGucu, gucPuani, gucPayi, servetPayi, mesruiyetOrtalamasi, taraftarlar, makamSahibi, makamBecerisi, ahitBul, kusatmasi, icerde, ittifakli, siyasetCarpani, musaYolda, ilGeliri, ilVerimi } from "./durum.js";
 export { ESIK, sadakatDokumu, sadakatHedefi, erisir, bogazAcik, gemiDostu } from "./sadakat.js";
 export { KAN_BEDELI, FETVA_ESIGI, MERHAMET, fetvaEsigi, olumEtiketi, iddiaciSuruyor, esirOngorusu } from "./kardes.js";
 export { EN_AZ_SEFER_ASKERI, DURUSLAR, DURUS_ADI, AHIT_BOZMA, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, seferTahmini, yurtCarpani, tehditler } from "./savas.js";
-export { TERTIP_TURLERI, tertipHizi, kesifOlasiligi, tertipBasariOlasiligi, tertipSecenekleri, tertipMetni, sucOrtaklari } from "./tertip.js";
+export { tertipTanimi, tertipBeklemesi, casusVar, casusRaporu, tertipHizi, kesifOlasiligi, tertipBasariOlasiligi, tertipSecenekleri, tertipMetni, sucOrtaklari } from "./tertip.js";
 export { AHIT_SURESI, AHIT_ADI, ahitDegerlendir } from "./ahit.js";
-export { MALIYET, SINIF, EYLEM_ADI, SALMA_ARASI, SALMA_CARPANI, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi, TARAFTAR_BOLUGU } from "./eylemler.js";
+export { DIVAN, divanArtisi, MALIYET, SALMA_CARPANI, kararBedeli, beklemeKalan, divanYeter, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi, TARAFTAR_BOLUGU } from "./eylemler.js";
 export { EKONOMI, UCRETLI, gelirDokumu, giderDokumu, dengeDestegi, ucretliSayisi, ucretliBedeli } from "./ekonomi.js";
-export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri } from "./kartlar.js";
-export { hedefDurumu } from "./hedef.js";
-export { DUNYA_OLAYLARI, AHIT_RET_KINI } from "./tur.js";
+export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri, olayUygun } from "./kartlar.js";
+export { ETKEN_ALANLARI, OLAY, etkenCarpani, etkenEkle, etkenleri, etkenToplami, gunlukOlasilik, toplamOlasilik, olayTohumu } from "./olay.js";
+import { etkenleri as etkenListesi } from "./olay.js";
+export { HEDEF, etkinHedef, hedefDurumu, hedefIlerlemesi } from "./hedef.js";
+export { donemSonu } from "./donem.js";
+export { AILE, YAS_SIRASI, BAG_ADI, haneUyeleri, rehineleri, rehineAdaylari, rehineGeriVerir, uyeTanimi, verasetDurumu, evli } from "./aile.js";
+import { verasetDurumu as verasetOzeti } from "./aile.js";
+import { MESRUIYET as D_MESRUIYET } from "./veri.js";
+export { HARAC, ELCI_KISA, haracVerebilir, haracTutari, haracAlan, haracIstenebilir, haracGeliri, haraclariDenetle } from "./diplomasi.js";
+export { HIZIP, TAVIR_ADI, hizipTavri, hizipDurumu, acikTalepler, talepOlasiligi, talepKarsilar } from "./hizip.js";
+import { hizipDurumu as hizipOzeti } from "./hizip.js";
+export { DUNYA_OLAYLARI, AHIT_RET_KINI, AY_PAYI } from "./tur.js";
+export { KUSATMA_MEVSIM_GUNU, YURUYUS, kusatmaSuresi, yuruyusSuresi } from "./savas.js";
 export { kosulSaglar, enGucluRakip } from "./kosul.js";
 export { KIN_ESIGI, divanPuani, siyasetPuanlari } from "./rakip.js";
 export { tarihiAn, tarihtenSapma, tarihiSonuc } from "./tarih.js";
@@ -61,11 +71,11 @@ export function yeniOyun(veri, ayar = {}) {
 /** Oyuncunun o an yapabileceği eylemler; her biri okunur metni ve sınıfıyla (ordu / divan / serbest). */
 export function eylemler(durum, veri) {
   if (durum.sonuc || durum.bekleyen.length) return [];
-  return gecerliEylemler(durum, veri, durum.oyuncu).map((e) => ({ ...e, sinif: SINIF[e.tip], ad: EYLEM_ADI[e.tip], metin: eylemMetni(durum, veri, e) }));
+  return gecerliEylemler(durum, veri, durum.oyuncu).map((e) => ({ ...e, sinif: veri.karar[e.tip].sinif, ad: veri.karar[e.tip].ad, divanGucu: kararBedeli(veri, e.tip, e), metin: eylemMetni(durum, veri, e) }));
 }
 
 function eylemiAyikla(eylem) {
-  const { sinif: _s, ad: _a, metin: _m, ...cekirdek } = eylem ?? {};
+  const { sinif: _s, ad: _a, metin: _m, divanGucu: _d, ...cekirdek } = eylem ?? {};
   return cekirdek;
 }
 
@@ -117,13 +127,26 @@ export function sozTut(durum, veri, id) {
   return sonuc.tamam ? { durum: yeni, sonuc } : { durum, sonuc };
 }
 
-/** Mevsimi kapatır: rakipler oynar, dünya döner, yeni mevsim başlar. */
+/**
+ * Mevsimi bitirir: kalan günler tek tek işlenir, mevsim kapanır (rakipler oynar, dünya döner), yeni mevsim başlar.
+ * Mevsimin ortasında oyuncunun kararını isteyen bir olay çıkarsa (ör. kuşattığı kale düştü, kardeşi esir alındı)
+ * o gün durur: `sonuc.mevsimBitti` false döner, karar verilince yeniden çağrılır.
+ */
 export function turuBitir(durum, veri) {
   if (durum.sonuc) return { durum, sonuc: { tamam: false, hata: "Oyun bitti." } };
   if (durum.bekleyen.length) return { durum, sonuc: { tamam: false, hata: "Önce bekleyen kararı ver." } };
   const yeni = D.klon(durum);
-  turSonu(yeni, veri);
-  return { durum: yeni, sonuc: { tamam: true } };
+  turSonu(yeni, veri, { kararBekle: true });
+  return { durum: yeni, sonuc: { tamam: true, mevsimBitti: yeni.tur !== durum.tur || Boolean(yeni.sonuc) } };
+}
+
+/** Tek bir gün ilerletir (Zaman Çarkı bunu çağırır). Günün ritmine göre kuşatma, ay başı ya da mevsim kapanışı işlenir. */
+export function gunuIlerlet(durum, veri) {
+  if (durum.sonuc) return { durum, sonuc: { tamam: false, hata: "Oyun bitti." } };
+  if (durum.bekleyen.length) return { durum, sonuc: { tamam: false, hata: "Önce bekleyen kararı ver." } };
+  const yeni = D.klon(durum);
+  gunIsleIc(yeni, veri);
+  return { durum: yeni, sonuc: { tamam: true, mevsimBitti: yeni.tur !== durum.tur || Boolean(yeni.sonuc) } };
 }
 
 /** Oyuncunun şehzadesini de kurallarla oynatıp bir mevsim ilerletir (durumu DEĞİŞTİRİR; iç kullanım ve hız için). */
@@ -189,6 +212,7 @@ export function ozet(durum, veri) {
   const oyuncu = durum.oyuncu;
   return {
     tur: durum.tur,
+    gun: durum.gun,
     turNo: sira + 1,
     turSayisi: veri.sabit.turSayisi,
     zaman: turAdi(sira),
@@ -198,15 +222,32 @@ export function ozet(durum, veri) {
     zorluk: durum.zorluk,
     oyuncu,
     ep: durum.sonuc ? 0 : kalanEp(durum, veri, oyuncu),
-    epToplam: veri.sabit.eylemPuani,
+    epToplam: DIVAN.tavan,
+    divan: durum.sehzadeler[oyuncu].divan,
+    divanArtisi: divanArtisi(durum, veri, oyuncu),
     orduHakki: !durum.sonuc && orduHakki(durum, oyuncu),
     bekleyen: durum.bekleyen.length,
     sonuc: durum.sonuc,
     sehzadeler,
-    kusatmalar: Object.entries(durum.kusatmalar).map(([bolge, k]) => ({ bolge, kim: k.kim, ilerleme: k.ilerleme, gereken: Math.max(1, durum.bolgeler[bolge].kale - 1), icerde: k.icerde })),
+    kusatmalar: Object.entries(durum.kusatmalar).map(([bolge, k]) => ({ bolge, kim: k.kim, ilerleme: k.ilerleme, gereken: kusatmaSuresi(durum.bolgeler[bolge].kale), icerde: k.icerde })),
     ahitler: durum.ahitler.map((x) => ({ ...x })),
     tertipler: durum.tertipler.filter((t) => t.kim === oyuncu).map((t) => ({ ...t, metin: tertipMetni(veri, t), hazir: t.guc >= 100 })),
     bayraklar: { ...durum.bayraklar },
+    // Oyuncunun yürürlükteki etkenleri: ad, açıklama, etki alanları ve kalan gün (null: kalıcı).
+    hizipler: hizipOzeti(durum, veri, oyuncu),
+    aile: verasetOzeti(durum, veri, oyuncu),
+    casusRaporu: casusOzeti(durum, veri, oyuncu),
+    // Meşruiyet dökümü: her çubuk için kayıtlı değişimler (en yenisi başta), neden ve mevsimiyle.
+    mesruiyetDokumu: Object.fromEntries(
+      D_MESRUIYET.map((m) => [
+        m,
+        durum.sehzadeler[oyuncu].degisim
+          .filter((x) => x.m === m)
+          .toReversed()
+          .map((x) => ({ neden: x.neden, n: x.n, zaman: turAdi(Math.min(43, x.t)) })),
+      ]),
+    ),
+    etkenler: etkenListesi(durum, oyuncu).map((e) => ({ id: e.id, ad: veri.etken[e.id].ad, aciklama: veri.etken[e.id].aciklama, etki: { ...veri.etken[e.id].etki }, kaynak: e.kaynak, kalan: e.bitis === null ? null : Math.max(0, e.bitis - durum.gun) })),
   };
 }
 

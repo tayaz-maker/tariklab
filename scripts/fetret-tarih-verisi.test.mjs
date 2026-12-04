@@ -27,7 +27,9 @@ test("her tarih kaydının kaynağı, kaynak notu ve güven düzeyi var; kaynak 
   for (const k of kayitlar) assert.ok(["yuksek", "orta", "dusuk"].includes(k.guven), `${k.id}: güven düzeyi yok`);
   for (const [anahtar, k] of Object.entries(tarih.kaynaklar)) {
     assert.ok(k.kunye && k.tur, `${anahtar}: künye ya da tür yok`);
-    assert.match(k.url, /^https:\/\//, `${anahtar}: url https ile başlamalı`);
+    // KURGU gerçek bir kaynak değildir; adresi olmaz. Gerisi https adresi taşır.
+    if (anahtar === M.KURGU_KAYNAK) assert.equal(k.url, undefined, `${anahtar}: kurgu kaynağının adresi olmaz`);
+    else assert.match(k.url, /^https:\/\//, `${anahtar}: url https ile başlamalı`);
   }
 });
 
@@ -86,10 +88,10 @@ test("takvim: Güz 1402'den Yaz 1413'e 44 mevsim; olaylar doğru tura düşüyor
   }
 });
 
-test("alt sınırlar: 4 şehzade, 4 meşruiyet çubuğu, 2 mod, 20'den çok adlandırılmış karakter ve güç", () => {
+test("alt sınırlar: 4 şehzade, 4 meşruiyet çubuğu, 3 kip, 20'den çok adlandırılmış karakter ve güç", () => {
   assert.deepEqual([...veri.sehzadeSirasi].sort(), ["isa", "mehmed", "musa", "suleyman"]);
   assert.deepEqual(M.MESRUIYET, ["hanedan", "ulema", "gazi", "halk"]);
-  assert.deepEqual(M.MODLAR, ["tarihi", "alternatif"]);
+  assert.deepEqual(M.MODLAR, ["tarihi", "esnek", "alternatif"]);
   assert.ok(oyun.aktorler.length >= 20, `aktör sayısı ${oyun.aktorler.length}`);
   const turler = new Set(oyun.aktorler.map((a) => a.tur));
   for (const t of ["vezir", "bey", "ucbeyi", "ulema", "tuccar", "disguc"]) assert.ok(turler.has(t), `${t} türünde aktör yok`);

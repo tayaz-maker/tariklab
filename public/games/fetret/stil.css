@@ -401,7 +401,7 @@ a {
 /* ---------- Oyun yerleşimi ---------- */
 .oyun {
   display: grid;
-  grid-template: "ust ust" auto "harita panel" minmax(0, 1fr) "alt alt" auto / minmax(0, 1fr) clamp(340px, 31vw, 440px);
+  grid-template: "ust ust" auto "harita panel" minmax(0, 1fr) "cark cark" auto "alt alt" auto / minmax(0, 1fr) clamp(340px, 31vw, 440px);
   height: 100dvh;
   background: var(--kagit);
 }
@@ -985,6 +985,58 @@ a {
   pointer-events: none;
 }
 
+.yuruyus-kilif {
+  stroke: #2a1b10;
+  stroke-width: 6;
+  stroke-linecap: round;
+  fill: none;
+  opacity: 0.85;
+}
+.yuruyus-cizgi {
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-dasharray: 7 5;
+  stroke-linecap: round;
+  fill: none;
+}
+.yuruyus-oku path {
+  fill: currentColor;
+  stroke: #2a1b10;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.yuruyus-dusman .yuruyus-kilif {
+  stroke-width: 7;
+}
+.yol-kutusu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+.etken {
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--kagit-3);
+}
+.etken:first-of-type {
+  border-top: 0;
+}
+.etken-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+}
+.etken-sure {
+  margin-left: auto;
+  font-size: 0.85em;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+.etken p {
+  margin: 0.15rem 0 0;
+  font-size: 0.9em;
+}
 .kusatma-halka {
   fill: none;
   stroke: #20170d;
@@ -1226,6 +1278,13 @@ a {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: #6e531a;
+  white-space: nowrap;
+}
+
+.eylem-divan {
+  color: var(--altin);
+  font-size: 0.8em;
+  letter-spacing: 0.1em;
   white-space: nowrap;
 }
 
@@ -2269,7 +2328,7 @@ details > summary {
   }
 
   .oyun {
-    grid-template: "ust" auto "harita" minmax(200px, 40dvh) "panel" minmax(0, 1fr) "alt" auto / minmax(0, 1fr);
+    grid-template: "ust" auto "harita" minmax(190px, 32dvh) "panel" minmax(0, 1fr) "cark" auto "alt" auto / minmax(0, 1fr);
   }
 
   .harita-bolmesi {
@@ -2383,7 +2442,7 @@ details > summary {
 /* Yan tutulan telefon: harita ile panel üst üste sığmaz (panele 35px kalıyordu); yan yana dizilir. */
 @media (max-width: 899px) and (orientation: landscape) and (max-height: 520px) {
   .oyun {
-    grid-template: "ust ust" auto "harita panel" minmax(0, 1fr) "alt alt" auto / minmax(0, 42fr) minmax(0, 58fr);
+    grid-template: "ust ust" auto "harita panel" minmax(0, 1fr) "cark cark" auto "alt alt" auto / minmax(0, 42fr) minmax(0, 58fr);
   }
 
   .harita-bolmesi {
@@ -2436,7 +2495,13 @@ details > summary {
 
 @media (max-width: 899px) and (orientation: portrait) and (max-height: 660px) {
   .oyun {
-    grid-template: "ust" auto "harita" minmax(150px, 30dvh) "panel" minmax(0, 1fr) "alt" auto / minmax(0, 1fr);
+    grid-template: "ust" auto "harita" minmax(150px, 30dvh) "panel" minmax(0, 1fr) "cark" auto "alt" auto / minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 899px) and (orientation: portrait) and (max-height: 600px) {
+  .oyun {
+    grid-template: "ust" auto "harita" 150px "panel" minmax(0, 1fr) "cark" auto "alt" auto / minmax(0, 1fr);
   }
 }
 

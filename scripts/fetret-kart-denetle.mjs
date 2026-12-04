@@ -47,7 +47,7 @@ export function dosyalariBirlestir(yollar) {
 }
 
 const { hatalar, kaynaklar, kartlar } = dosyalariBirlestir(dosyalar);
-const sorunlar = veriDenetle({ tarih: { ...tarih, kaynaklar }, oyun, kartlar: { kartlar } });
+const sorunlar = veriDenetle({ tarih: { ...tarih, kaynaklar }, oyun, kartlar: { kartlar, etkenler: taban.etkenler ?? [] } });
 const basliklar = new Map();
 const uyarilar = [];
 for (const k of kartlar) {

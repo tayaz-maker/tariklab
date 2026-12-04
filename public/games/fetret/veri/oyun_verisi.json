@@ -728,24 +728,510 @@
       "dislar": []
     }
   ],
+  "kararlar": [
+    {
+      "id": "intikal",
+      "ad": "Orduyu yürüt",
+      "sinif": "ordu"
+    },
+    {
+      "id": "sefer",
+      "ad": "Sefere çık",
+      "sinif": "ordu"
+    },
+    {
+      "id": "hucum",
+      "ad": "Kaleye hücum et",
+      "sinif": "ordu"
+    },
+    {
+      "id": "akin",
+      "ad": "Akın düzenle",
+      "sinif": "ordu"
+    },
+    {
+      "id": "vergi",
+      "ad": "Salma sal",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "beklemeGun": 360
+    },
+    {
+      "id": "asker",
+      "ad": "Asker yaz",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "ucretli",
+      "ad": "Ücretli asker tut",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "mevsimdeBir": true
+    },
+    {
+      "id": "taraftar",
+      "ad": "Taraftar topla",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "lutuf",
+      "ad": "İhsanda bulun",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "elci",
+      "ad": "Elçi gönder",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "ahit",
+      "ad": "Kardeşe ahit öner",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "beklemeGun": 360
+    },
+    {
+      "id": "imar",
+      "ad": "İmar et",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "divan",
+      "ad": "Divan kur, adalet dağıt",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "mevsimdeBir": true
+    },
+    {
+      "id": "ilan",
+      "ad": "Hükümdarlık ilan et",
+      "sinif": "divan",
+      "divanGucu": 2
+    },
+    {
+      "id": "tertip",
+      "ad": "Tertip kur",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "turler": {
+        "casusluk": {
+          "ad": "Casusluk",
+          "aciklama": "Rakibin sarayına göz kulak yerleştirmek. Tutarsa bir yıl boyunca hazinesini, ordusunu ve kurduğu tertipleri görürsün; sana kurduğu tertipler daha kolay açığa çıkar.",
+          "maliyet": 6,
+          "divanGucu": 1,
+          "beklemeGun": 180,
+          "basari": 0.7,
+          "ifsa": 0.03,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -1
+            },
+            "kin": 8
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -1
+            },
+            "kin": 8
+          },
+          "kendiliginden": true,
+          "sureGun": 360,
+          "kesifPrimi": 0.1
+        },
+        "suikast": {
+          "ad": "Suikast",
+          "aciklama": "Kardeşi ortadan kaldırmak. Tutarsa kardeş kanı; açığa çıkarsa hanedan meşruiyetin sarsılır.",
+          "maliyet": 18,
+          "divanGucu": 1,
+          "beklemeGun": 360,
+          "basari": 0.14,
+          "ifsa": 0.052,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "hanedan": -4
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "hanedan": -6
+            },
+            "kin": 25
+          }
+        },
+        "ayartma": {
+          "ad": "Bey ayartma",
+          "aciklama": "Rakibin bir adamını kendi safına çekmek için gizli vaatler.",
+          "maliyet": 10,
+          "divanGucu": 1,
+          "beklemeGun": 0,
+          "basari": 0.6,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          }
+        },
+        "isyan": {
+          "ad": "İsyan kışkırtma",
+          "aciklama": "Rakibin bir ilinde halkı ve hisar erlerini ayaklandırmak.",
+          "maliyet": 12,
+          "divanGucu": 1,
+          "beklemeGun": 180,
+          "basari": 0.55,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "kin": 12
+          }
+        },
+        "hizip": {
+          "ad": "Hizip desteği",
+          "aciklama": "Rakibin bir hizbini el altından ona karşı desteklemek. Tutarsa o hizip rakipten soğur, sana ısınır ve rakipten hemen yeni bir talepte bulunabilir.",
+          "maliyet": 10,
+          "divanGucu": 1,
+          "beklemeGun": 180,
+          "basari": 0.55,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          },
+          "kendiliginden": true,
+          "hedefKaybi": -5,
+          "kendiKazanci": 2
+        },
+        "iftira": {
+          "ad": "İftira ve sahte ferman",
+          "aciklama": "Rakibin bir meşruiyet dayanağını dedikodu ve sahte belgeyle çürütmek.",
+          "maliyet": 8,
+          "divanGucu": 1,
+          "beklemeGun": 0,
+          "basari": 0.6,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          }
+        },
+        "kacirma": {
+          "ad": "Tutsağı kaçırma",
+          "aciklama": "Rakibin elindeki tutsak kardeşi zindandan kaçırmak.",
+          "maliyet": 12,
+          "divanGucu": 1,
+          "beklemeGun": 0,
+          "basari": 0.4,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          }
+        }
+      }
+    },
+    {
+      "id": "tertipUygula",
+      "ad": "Tertibi uygula",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "tedbir",
+      "ad": "Tedbir al",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "iade",
+      "ad": "Sığınan kardeşin iadesini iste",
+      "sinif": "divan",
+      "divanGucu": 2,
+      "mevsimdeBir": true
+    },
+    {
+      "id": "infaz",
+      "ad": "Tutsak kardeşi idam ettir",
+      "sinif": "divan",
+      "divanGucu": 2
+    },
+    {
+      "id": "saliver",
+      "ad": "Tutsak kardeşi salıver",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "siginma",
+      "ad": "Başka saraya sığın",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "beklemeGun": 360
+    },
+    {
+      "id": "kacis",
+      "ad": "Kaçmayı dene",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "mevsimdeBir": true
+    },
+    {
+      "id": "ata",
+      "ad": "Makama ata",
+      "sinif": "serbest"
+    },
+    {
+      "id": "siyaset",
+      "ad": "Siyaset değiştir",
+      "sinif": "serbest"
+    },
+    {
+      "id": "tertipBirak",
+      "ad": "Tertipten vazgeç",
+      "sinif": "serbest"
+    },
+    {
+      "id": "yuruyusIptal",
+      "ad": "Yürüyüş emrini geri al",
+      "sinif": "serbest"
+    },
+    {
+      "id": "durus",
+      "ad": "Ordunun duruşunu değiştir",
+      "sinif": "serbest"
+    },
+    {
+      "id": "bekle",
+      "ad": "Bekle",
+      "sinif": "serbest"
+    }
+  ],
+  "hizipler": [
+    {
+      "id": "hanedan",
+      "ad": "Hanedan ve kapı halkı",
+      "aciklama": "Vezirler, saray beyleri ve kapı halkı. Tahtın kimde olduğuna, payitahta ve kardeş kanına bakar.",
+      "uyeTurleri": [
+        "vezir",
+        "bey"
+      ],
+      "talepler": [
+        {
+          "id": "makam",
+          "ad": "Boş makama adam ata",
+          "metin": "Divanda iş sahipsiz kalmasın; makamlardan birine ehlini oturt.",
+          "eylem": {
+            "tip": "ata"
+          }
+        },
+        {
+          "id": "ihsan",
+          "ad": "Kapı halkına ihsanda bulun",
+          "metin": "Vezirlerinden ya da beylerinden birini ihsanla gönülle.",
+          "eylem": {
+            "tip": "lutuf",
+            "aktorTur": [
+              "vezir",
+              "bey"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ulema",
+      "ad": "Ulema",
+      "aciklama": "Kadılar, müderrisler ve şeyhler. Vakfa, adalete ve kimlerle ahit kurduğuna bakar.",
+      "uyeTurleri": [
+        "ulema"
+      ],
+      "talepler": [
+        {
+          "id": "vakif",
+          "ad": "Vakıf kur",
+          "metin": "Bir ilde cami, medrese ve imaret için vakıf kur.",
+          "eylem": {
+            "tip": "imar",
+            "eser": "vakif"
+          }
+        },
+        {
+          "id": "divan",
+          "ad": "Divan topla, adalet dağıt",
+          "metin": "Divanı topla; davalar görülsün, hak yerini bulsun.",
+          "eylem": {
+            "tip": "divan"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gazi",
+      "ad": "Gaziler",
+      "aciklama": "Uç beyleri ve akıncılar. Akına, zafere ve ganimete bakar.",
+      "uyeTurleri": [
+        "ucbeyi"
+      ],
+      "talepler": [
+        {
+          "id": "akin",
+          "ad": "Akına izin ver",
+          "metin": "Akıncılar atlarını eyerledi; sınırın ötesine bir akın çıkar.",
+          "eylem": {
+            "tip": "akin"
+          }
+        },
+        {
+          "id": "ihsan",
+          "ad": "Uç beylerine ihsanda bulun",
+          "metin": "Uç beylerinden birini ihsanla gönülle.",
+          "eylem": {
+            "tip": "lutuf",
+            "aktorTur": [
+              "ucbeyi"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "halk",
+      "ad": "Halk",
+      "aciklama": "Şehirli, köylü ve esnaf. Vergi yüküne, yağmaya ve adalete bakar.",
+      "uyeTurleri": [
+        "tuccar"
+      ],
+      "talepler": [
+        {
+          "id": "divan",
+          "ad": "Divan topla, şikâyetleri dinle",
+          "metin": "Divanı topla; reaya şikâyetini hükümdara söyleyebilsin.",
+          "eylem": {
+            "tip": "divan"
+          }
+        },
+        {
+          "id": "han",
+          "ad": "Han ve bedesten yaptır",
+          "metin": "Bir ilde han ve bedesten yaptır; çarşı canlansın.",
+          "eylem": {
+            "tip": "imar",
+            "eser": "han"
+          }
+        }
+      ]
+    }
+  ],
+  "aile": [
+    {
+      "id": "kasim",
+      "ad": "Kasım Çelebi",
+      "bag": "kardes",
+      "erkek": true,
+      "hane": "suleyman",
+      "baslangic": true,
+      "tarihRef": "kisi.kasim",
+      "not": "Bayezid'in küçük oğlu. Süleyman onu kız kardeşi Fatma ile Bizans'a rehin bıraktı; zamanı kaynağa göre değişir (kr.rehineler). Oyun başında Süleyman'ın hanesinde sayılır."
+    },
+    {
+      "id": "fatma",
+      "ad": "Fatma Hatun",
+      "bag": "kizkardes",
+      "erkek": false,
+      "hane": "suleyman",
+      "baslangic": true,
+      "tarihRef": "kisi.fatma",
+      "not": "Bayezid'in kızı; Kasım ile Bizans'a rehin verildi (kr.rehineler)."
+    },
+    {
+      "id": "orhan",
+      "ad": "Orhan Çelebi",
+      "bag": "ogul",
+      "erkek": true,
+      "hane": "suleyman",
+      "baslangic": true,
+      "tarihRef": "kisi.orhan",
+      "not": "Süleyman'ın oğlu; Bizans'ın Musa'ya karşı öne sürdüğü taht adayı (kr.orhan_meselesi). Doğum yılı kaynaklarda yok; oyun başında hanede sayılır."
+    },
+    {
+      "id": "murad",
+      "ad": "Murad",
+      "bag": "ogul",
+      "erkek": true,
+      "hane": "mehmed",
+      "baslangic": false,
+      "tarihRef": "kisi.murad",
+      "not": "Mehmed'in oğlu (II. Murad). Doğum yılı çıkarımdır (1403; Uzunçarşılı'nın verdiği yaştan); oyuna tarih tetiğiyle girer."
+    }
+  ],
   "zorluklar": {
     "celebi": {
       "ad": "Çelebi (kolay)",
       "oyuncuGelir": 1.15,
       "rakipGelir": 0.9,
-      "rakipEsik": 0.1
+      "rakipEsik": 0,
+      "oyuncuyaEsik": 0.5,
+      "oyuncuHedef": -10
     },
     "sehzade": {
       "ad": "Şehzade (olağan)",
       "oyuncuGelir": 1.0,
       "rakipGelir": 1.0,
-      "rakipEsik": 0.0
+      "rakipEsik": 0,
+      "oyuncuyaEsik": 0,
+      "oyuncuHedef": 0
     },
     "padisah": {
       "ad": "Padişah (zor)",
       "oyuncuGelir": 0.9,
       "rakipGelir": 1.12,
-      "rakipEsik": -0.1
+      "rakipEsik": 0,
+      "oyuncuyaEsik": -0.25,
+      "oyuncuHedef": 15
     }
   },
   "sehzadeler": [

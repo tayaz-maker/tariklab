@@ -1,3 +1,4 @@
+import { haneDagit } from "./aile.js";
 import { sans } from "./rng.js";
 import { tarihtenTura } from "./takvim.js";
 import { bolgeleri, gunlugeYaz, kinEkle, makamBecerisi, mesruiyetEkle, sarayaYerles, taraftarlar, yasayanlar, kinTabanli } from "./durum.js";
@@ -75,6 +76,8 @@ function sahadanCek(durum, p) {
   }
   durum.ahitler = durum.ahitler.filter((x) => x.a !== p && x.b !== p);
   durum.tertipler = durum.tertipler.filter((t) => t.kim !== p && t.hedef !== p);
+  // Ölen ya da esir düşen şehzadenin verdiği yürüyüş emri düşer.
+  durum.sehzadeler[p].yuruyus = null;
 }
 
 /** Bir şehzadenin elindeki tutsakları serbest kalır (tutan esir düşünce, ölünce ya da topraksız kalınca). */
@@ -110,6 +113,7 @@ export function olumIsle(durum, veri, kurban, { sebep, fail = null, mirasci = nu
   topraklariDagit(durum, veri, kurban, mirasci);
   taraftarlariDagit(durum, kurban, fail);
   tutsaklariSal(durum, veri, kurban);
+  haneDagit(durum, veri, kurban, mirasci ?? fail);
   s.asker = 0;
   s.ucretli = 0;
   for (const kayit of Object.values(durum.aktorler)) kayit.sadakat[kurban] = 0;

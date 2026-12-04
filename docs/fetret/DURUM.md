@@ -1,0 +1,200 @@
+# FETRET — Durum
+
+Son güncelleme: 4 Aralık 2026 · Aşama: **0 tamam (PR-0 incelemede) · Aşama 1 sürüyor (1a–1c açık PR; sıradaki 1d)**
+
+## Aşama 0'da yapılan
+
+| İş | Dosya | Durum |
+|---|---|---|
+| Kod denetimi | `00-denetim.md`, `denetim/` | Tamam |
+| Kronoloji (78 kayıt) | `01-kronoloji.md`, `data/kronoloji.json` | Tamam; 3 kayıtta TTK kaynağı doğrulanamadı |
+| Kişiler ve aile (74 kişi) | `02-karakterler.md`, `data/karakterler.json` | Tamam; 9 kişide TTK kaynağı doğrulanamadı (C güvenle devralındı); şehzadelerin doğum yılı kaynakta yok, yalnız yaş sırası var |
+| Sistem tasarımı | `03-sistem-tasarimi.md` | Tamam; zaman modeli onaylandı (Zaman Çarkı, §2.5) |
+| İçerik planı | `04-icerik-plani.md` | Tamam |
+| Arayüz kılavuzu | `05-ui-kilavuzu.md` | Tamam |
+| Kaynaklar, lisanslar, sözlük | `KAYNAKLAR.md`, `LICENSES.md`, `SOZLUK.md` | Tamam |
+| Şema doğrulayıcı ve testi | `scripts/fetret-sema-dogrula.mjs`, `scripts/fetret-sema.test.mjs` | Tamam; 9 test geçiyor |
+| Grok istemleri | `GROK-ISTEMLERI.md` | Tamam |
+
+Oyun koduna (`public/games/fetret/`) dokunulmadı.
+
+## Bilinen eksikler
+
+1. Uzunçarşılı, *Osmanlı Tarihi* I'in ilgili bölümleri (I 309-375) dijital nüshadan okundu; sayfa numaraları **bölüm aralığıdır**, basılı nüsha görülmedi.
+2. TTK yayınları üç tarihte kendi içinde ayrışıyor (Süleyman'ın ölümü, İnceğiz, Çamurlu); seçim ve gerekçe ilgili kayıtlarda yazılı.
+3. Kişi kayıtlarındaki kaynaklar kayıt eşleşmesiyle toplandı; kişi başına sayfa eşlemesi yapılmadı.
+4. Şehzadelerin doğum yılı, annelerin adları ve devşirme için kaynak bulunamadı; uydurulmadı.
+
+## Kararlar
+
+- **Kaynak araması kapandı (3 Aralık 2026):** proje sahibi Uzunçarşılı ve İnalcık nüshalarını verdi; başka kaynak aranmayacak.
+- **Zaman modeli (3 Aralık 2026):** gün tabanlı motor + Zaman Çarkı; oyuncu "Akan zaman" ile "Tur tur" arasında seçer (`03-sistem-tasarimi.md` §2.5). Bedeli: sürüm 2 kayıtları yeni oyuna taşınmaz.
+- **Onaylanan oyun sayıları (4 Aralık 2026):** Divan Gücü başlangıç 3, tavan 4, ayda +1; ilan, iade ve infaz 2 puan,
+  ötekiler 1; salma, sığınma ve ahit teklifi 360 gün bekler; kin sınamasının eşiği 1,5 kat ve en az 10 düşmanca iş;
+  mevsim başı kart çekilişi mevsim başında kalır.
+- **KURGU kaynak anahtarı (4 Aralık 2026):** sahnesi oyun için yazılmış kartlar `kaynak` listesinin başında `KURGU`
+  taşır (108 kart). Rastgele olaylar yalnız `["KURGU"]` taşır; çerçevesi belgeli kurgu kartlarda çerçevenin kaynağı
+  `KURGU`'dan sonra gelir. `KURGU` kaynakçada sayılmaz, tarih kayıtlarında ve `tarihte_olan` etiketiyle kullanılamaz;
+  veri denetimi bunları sınar (`KART_KILAVUZU.md` kural 2).
+- **Çalışma sınırları (4 Aralık 2026):** motor ve içerik kolu (Fable) ile görsel kol (Opus) aynı depoda paralel çalışır.
+  Motor kolunun yeni dalları `fetret/motor-<konu>` adını taşır; yeni mekaniğin arayüzü yalnız yeni dosyalara yazılır
+  (`arayuz/panel-<konu>.js` ve `.css`; panel kendi stil dosyasını kendisi yükler). `stil.css`, harita, ikon ve varlık
+  dosyaları görsel kolundur. Çeviri anahtarları motor kolunda `motor.`, `olay.`, `karar.`, `hedef.`, `aile.`,
+  `diplomasi.` önekiyle eklenir. Bu dosyayı yalnız motor kolu günceller.
+
+## Sıradaki (onaydan sonra)
+
+- PR-1a: zaman çekirdeği (`motor/cekirdek/gun.js`, `saat.js`), Zaman Çarkı arayüzü (`arayuz/zaman-carki.js`, `.css`) ve
+  denenebilir önizleme (`/games/fetret/onizleme/zaman-carki.html`) — **PR açık, incelemede**.
+- Çark canlı oyuna bağlı. **Gün motoru (PR-1b, 1. parça)** ile oyun durumu günü kendi taşır (`durum.gun`; sürüm 2
+  kayıtlarına mevsim başı günü yazılarak açılır, kayıt sürümü değişmedi). `motor/tur.js` üç ritimle işler:
+  - **her gün:** kuşatmalar ilerler; kale, dayanma süresinin dolduğu gün düşer (sur 2 yarım mevsim = 45 gün, sur 3 bir
+    buçuk, sur 4 iki buçuk mevsim; üstün kuşatan 1,25 kat hızlı, kış yarı hız). Yürüyen ordular varır; oynama günü gelen
+    rakip hamlesini yapar;
+  - **her ayın 1'i:** gelir ve giderin üçte biri hazineye işlenir (hazine mevsim içinde eksiye düşebilir);
+  - **mevsimin ilk günü:** mevsim kapanışı (ulufe hesabı ve firar, sadakat, meşruiyet, iller, olaylar).
+- **Yürüyüş (PR-1b, 2. parça):** sefer ve intikal artık emirdir. Komşu ile 10 gün, boğaz geçişi 20 gün, iki konaklık
+  intikal 20 gün, sürgünün seferi 15 gün, huruç 1 gün; kış yolu 1,5 kat uzatır. Ordu varış gününe dek eski yerinde sayılır
+  (orada savunur), muharebe varış günü olur. Emir yolda geri alınabilir; ordu hakkı geri gelmez. Yolda koşullar değişirse
+  (ordu yerinden oldu, hedef geçersizleşti) emir düşer. Alan: `sehzadeler[p].yuruyus` (eski kayıtlara `null` yazılır).
+- **Rakip günleri:** rakipler mevsim kapanışında toplu oynamaz; her biri mevsim içinde kendi gününde oynar (5.–14.,
+  25.–34., 45.–54. gün; sıra her mevsim döner, gün oyunun tohumuna bağlıdır, zar harcanmaz). Bir önceki parçadaki
+  "kapanışta başlayan kuşatmaya peşin pay" geçici kuralı kaldırıldı.
+- **Durma nedenleri:** oyuncunun taraf olduğu çarpışma (`muharebe`) ve üstüne yürüyen ordu (`dusman_sinirda`) saati de
+  "Mevsimi bitir"i de o gün durdurur; haber penceresi açılır, oyuncu karşılık verebilir.
+- **Divan Gücü (PR-1b, 3. parça):** "mevsimde üç divan eylemi" kuralı ayda biriken kaynağa döndü. Oyun 3 eylemlik
+  güçle açılır; her ayın 1'inde 1 eylemlik birikir, en çok 4 birikir, harcanmayan güç sonraki aya kalır; her divan
+  eylemi (ve verilen her söz) 1 harcar. Alan: `sehzadeler[p].divan` (eski kayıtta 3 eksi o mevsim harcanan).
+  Tasarım belgesindeki başlangıç sayıları (tavan 6, beceriye bağlı birikim) ölçümde dengeyi bozdu (tavan 6'da Musa'nın
+  zaferi %6'ya indi, beceri payı Mehmed'i %37'ye çıkardı); bu yüzden tavan 4, beceri payı şimdilik 0. Bedelin eyleme
+  göre 1–3 olması karar sistemiyle (PR-1c) birlikte ele alınacak.
+- **Olay motoru (PR-1c, 1. parça):** `motor/olay.js`. Üç parça:
+  - *Rastgele olaylar:* `kartlar.json` içinde `olay: true` ve `mtth` (ortalama gerçekleşme süresi, gün) taşıyan kartlar.
+    Mevsim çekilişine girmezler; her gün her şehzade için tek zar atılır (olasılık `1 − 2^(−Σ 1/mtth)`), çıkan olay
+    1/mtth ağırlığıyla seçilir. Oyuncuya karar olarak gelir (saat durur); rakipler de yaşar ve `yz` ağırlığıyla seçer
+    (rakibin olayı oyuncunun günlüğünde görünmez). Olay zarı ayrı sayaçtandır (`durum.olayZar`): olay çıkmayan gün ana
+    zar dizisine dokunmaz. Şimdilik 9 örnek olay var; hepsi kurgudur (`alternatif`), tarih iddiası taşımaz.
+  - *Etkenler:* süreli değiştiriciler (`kartlar.json > etkenler`, 8 tanım). Alanlar: `gelir`, `bakim`, `muharebe` (oran)
+    ve `divan` (aylık puan). Etki dilinde `etken: { id: gün }`; aynı etken yığılmaz, süresi uzar; günü dolunca kalkar.
+    Gelir, gider ve muharebe dökümünde "Etkenler" kalemi olarak, Divan sekmesinde ad, etki ve kalan günle görünür.
+  - *Gecikmeli etkiler:* etki dilinde `gecikme: { gun, olasilik, kart }`; vakti gelince olay olarak çıkar, koşulu
+    tutmuyorsa 30 gün bekleyip düşer.
+  - Seçenek rozetleri (ipuçları) etken tanımından kendiliğinden üretilir: "Güvenli yollar: Gelir +%8 (1 yıl)".
+  - Yeni kayıt alanları: `olayZar`, `etkenler`, `gecikenler`, `olayGunleri` (eski kayıt açılır; kayıt sürümü 2 kalır).
+  - Denge (200 oyun): %30 · %30,5 · %13,5 · %6; öncekiyle örneklem hatası içinde aynı.
+  - Yol üstünde iki eski hata düzeldi: mevsim ortasında geçersizleşen hazır tertip artık listelenmiyor; hazinede
+    yuvarlamadan doğan `-0` kayıt biçimini bozmuyor.
+- **Karar sistemi (PR-1c, 2. parça):** eylem türleri artık veridir (`oyun_verisi.json > kararlar`, 28 kayıt): ad,
+  sınıf (`ordu`, `divan`, `serbest`), Divan Gücü bedeli (`divanGucu`, 1–3), bekleme süresi (`beklemeGun`) ve
+  `mevsimdeBir` kuralı. Koddaki `SINIF`, `EYLEM_ADI`, `SALMA_ARASI`, `SIGINMA_ARASI` sabitleri kalktı.
+  - Bedeller: hükümdarlık ilanı, iade isteği ve tutsak kardeşi idam 2 eylemlik; ötekiler 1. Gücü yetmeyen karar
+    listelenmez; düğmede iki baklava görünür.
+  - Bekleme: salma, saray değiştirme ve kardeşe ahit teklifi 360 gün bekler. Süre, kararın verildiği mevsimin ilk
+    gününden sayılır (eski "dört mevsim" kuralıyla birebir aynı); Divan sekmesi kalan günü yazar.
+  - Denge (200 oyun): %27,5 · %27 · %11,5 · %4,5. Ücretli askerin 2 eylemlik olduğu deneme Süleyman'ı %24,5'e
+    indirip Mehmed'i %36'ya çıkardı; bu yüzden ücretli asker 1 eylemlik kaldı.
+  - Anlatı süzgecine takılan bir kart başlığı düzeltildi ("Venedik'in gizli talimatı" → "buyruğu").
+- **Tarih tetiği (PR-1c, 3. parça):** koşul diline `tarih: ["1403-01-05", "1403-02-28"]` eklendi (gün esaslı; `"1403-03"`
+  ya da `"1403"` yazılırsa o ayın ya da yılın tamamı). `olay: true` ve `zorunlu: true` taşıyan kart "tetikli olay"dır:
+  koşulu tuttuğu ilk gün zar atılmadan gelir, oyuncunun önünde karar beklese de sıraya girer, her şehzadeye bir kez
+  gelir; koşul aralık boyunca tutmazsa düşer. Rakip, tarihî kipte tarihte yapılmış seçimi yapar; alternatif kipte
+  `yz` ağırlığıyla seçer. Oyun verisine bu parçada içerik eklenmedi (denge aynı): tarihî olayların günleri
+  `docs/fetret/data/kronoloji.json` kayıtlarından alınarak PR-1f'te girilecek; motor sınama kartlarıyla sınanıyor.
+- PR-1c'de bilerek yapılmayan: mevsim başı kart çekilişinin güne yayılması. "Tur tur" oynayan oyuncuyu her mevsim
+  birkaç kez durduracağı için çekiliş mevsim başında kaldı; yıl içi sürprizi rastgele ve tetikli olaylar sağlıyor.
+- **Dil altyapısı (PR-1a devamı):** `motor/cekirdek/ceviri.js` (saf çekirdek) ve `arayuz/dil.js`. Sözlükler
+  `public/games/fetret/dil/tr.json`, `en.json`, `pl.json` (78 anahtar): düz anahtar → metin ya da çoğul biçimleri
+  (`Intl.PluralRules` kategorileri; Lehçe one/few/many/other). Türkçe kaynak dildir; eksik anahtar Türkçeye düşer.
+  - `sozlukSorunlari` üç sözlüğü denetler: eksik ya da fazla anahtar, boş metin, uyuşmayan yer tutucu, eksik çoğul
+    biçimi. Test bunu boş ister (eksik anahtar testi).
+  - Sözlüğe taşınanlar: etki dilinin bütün ipucu kalıpları, etken alanları, süreler, meşruiyet adları, 28 karar adı.
+  - Etkin dil `?dil=en|pl` ile ya da kayıtlı tercihle (`tariklab.fetret.dil`) seçilir. **Dil seçici henüz açılmadı:**
+    arayüz metinlerinin, kartların ve veri adlarının çevirisi içerik işidir (PR-1f); o güne dek yalnız sözlüğe
+    taşınmış parçalar çevrilir.
+- PR-1a'da kalan: kayıt sürüm 3 (alan adlarının toplu değişimi gerektiğinde), veri şemalarının JSON Schema dökümü.
+- Saatin yalnız tercihleri (hız, biçim, durma ayarları) `tariklab.fetret.saat` anahtarında durur; gün oyun kaydındadır.
+- Saat kuralı: takvim önce bir gün ilerler, sonra varılan gün işlenir; saat bir olayda durduğunda görünen tarih olayın tarihidir.
+- **Denge ölçümü (200 oyun, bot), zafer oranı:** mevsim motoru Süleyman %24,5 · Mehmed %26 · Musa %15 · İsa %4;
+  yürüyüşlü gün motoru %25,5 · %29 · %13,5 · %4,5; Divan Gücü ile %29,5 · %31 · %15 · %4 (örneklem hatası yaklaşık 3
+  puan). Kuşatma süresi bu ölçümle ayarlandı: rakipler artık mevsim ortasında kuşattığı için süre yarım mevsim kısaltıldı.
+  Mevsim motoruna göre Süleyman ve Mehmed yaklaşık 5 puan yukarıda; izlenecek.
+- **Hizipler (PR-1d, 1. parça):** dört meşruiyet çubuğunun her biri bir hizbin memnuniyetidir (hanedan ve kapı halkı,
+  ulema, gaziler, halk). Tavır: 60 ve üstü sadık, 35 altı huzursuz. Her ayın 1'inde hükümdar şehzadeler için talep zarı
+  atılır (çubuk 50 iken %10; hoşnutsuz hizip daha sık ister; ayda en çok bir, aynı anda en çok iki talep; aynı hizip
+  240 günde bir). Talep var olan bir iştir (makam atama, ihsan, vakıf, divan, akın, han) ve 180 gün açık kalır:
+  karşılanırsa çubuk +5, süresi dolarsa −3. Rakipler de talep alır ve karşılamaya meyleder. Zar olay sayacından atılır.
+  Alanlar: `talepler`, `talepGunleri` (eski kayıtlara boş eklenir). Veri: `oyun_verisi.json > hizipler`. Hizipler oyun
+  soyutlamasıdır; tarih iddiası değildir. Ölçüm (200 oyun): Süleyman %33,5 · Mehmed %35 · Musa %11,5 · İsa %2
+  (örneklem hatası yaklaşık 3 puan; İsa'nın oranı PR-1e'de ele alınacak).
+- **Haraç (PR-1d, 2. parça, diplomasi):** hükümdar şehzade, sınırındaki Hristiyan komşudan (Bizans, Sırbistan, Eflak)
+  haraç isteyebilir: güç payı en az %30, o komşuyla ahit ya da evlilik yok, komşu başkasına ödemiyor. Haraç mevsimlik
+  gelire eklenir (komşunun gücü × 0,3 akçe), Gaziler +3, komşunun hatırı −12 ve bağlılık kalemi −8. Güç payı %20'nin
+  altına inerse, sınır ya da taht yitirilirse, komşuya akın edilirse kesilir. Haracı kaldırmak: Gaziler −3, hatır +12.
+  Dayanak: `kr.gelibolu_hukumleri` (Süleyman haracı kaldırdı) ve `kr.musa_culus` (Musa haraç istedi); tutar ve şartlar
+  oyun soyutlamasıdır, Sırbistan ve Eflak için ayrı kayıt yoktur. Alan: `harac` (eski kayıtlara boş eklenir).
+- **Aile (PR-1d, 3. parça):** hane üyeleri (`oyun_verisi.json > aile`): Kasım, Fatma, Orhan (Süleyman'ın hanesi) ve
+  Murad (Mehmed'in oğlu; 1403-1404 tetiğiyle doğar, yıl çıkarımdır ve kartta belirtilir). Doğum yılı, anne adı yoktur.
+  Adı kaynaklarda olmayan çocuklar yalnız KURGU olaylarla doğar/ölür ve `kurgu: true` taşır. **Rehine:** elçi eylemi;
+  komşunun hatırı +8, bağlılık kalemi +10, Hanedan −2; ahit eşiği 55 → 45; rehinesini tutandan haraç istenmez; erkek
+  rehineyi tutana akın Hanedan −4 (taht adayı tehdidi); bağlılık 60 olunca geri istenir. Dayanak: `kr.rehineler`,
+  `kr.orhan_meselesi`; sayılar oyun dengesidir. **Evlilik:** Dulkadir ve Eflak kartları artık evlilik bağını kurar.
+  **Veraset:** yaş sırası (Süleyman, İsa, Mehmed, Musa); şehzade ölünce oğulları Bizans'a sığınır, rehineler yerinde
+  kalır, ötekiler mirasçıya geçer. Saray sekmesinde aile paneli, Divan sekmesinde meşruiyet dökümü (çubuk başına
+  tek tek neden). Alan: `aile` (eski kayıtlara başlangıç haneleriyle eklenir; eski rehine bayrakları okunur).
+- **Entrika (PR-1d, 4. parça):** tertip türlerinin sayıları koddan veriye taşındı:
+  `oyun_verisi.json > kararlar > tertip > turler` altında her türün akçe bedeli, Divan Gücü bedeli, bekleme süresi
+  (aynı tür aynı kardeşe), başarı tabanı, mevsimlik ifşa tabanı ve ifşa bedeli (meşruiyet kaybı + kin) durur.
+  Türler: casusluk (yeni), suikast, bey ayartma, isyan kışkırtma, hizip desteği (yeni), iftira, tutsak kaçırma.
+  Sonuç gecikmelidir: tertip mevsim mevsim olgunlaşır; casusluk ve hizip desteği olgunlaşınca kendiliğinden
+  sonuçlanır, ötekiler emir bekler. Casus bir yıl çalışır: rakibin hazinesi, ordusu, Divan Gücü ve tertipleri görünür;
+  rakibin sana kurduğu tertibin açığa çıkma olasılığı +%10. Hizip desteği: rakibin o hizbi −5, seninki +2, hizbin
+  talep beklemesi kalkar. Bekleme: suikast 360, isyan/casusluk/hizip 180 gün. Hepsi oyun soyutlamasıdır.
+  Alan: `entrika` (bekleme, casus; eski kayıtlara boş eklenir).
+- **Tarihi Akış (PR-1e, 1. parça):** oyun başında üç kip: **Sıkı** (`tarihi`), **Esnek** (`esnek`, yeni ve
+  arayüzde varsayılan), **Serbest** (`alternatif`). Kimlikler eski kayıtlar için korunur. Ayarlar `motor/durum.js >
+  AKIS` içindedir: tarihî önyargı ağırlığı (1 / 0,5 / 0), dünya olaylarının kayması (0 / ±1 mevsim / −2..+3), iptal
+  (yalnız Serbest), rakip Musa'nın adım adım senaryosu (yalnız Sıkı), kurgu dünya olayları (yalnız Serbest).
+  Esnek'te rakip, olaylarda tarihteki seçimi üç kat ağırlıkla ama zorunlu olmadan yapar. **Yapılmadı:** Sıkı kipte
+  "sabit ölüm tarihleri" (kaynaklar aralık verir; rakibi senaryoyla öldürmek ayrı bir karar ister) ve gözlemci
+  kipi (dört taraf da yapay zekâ).
+- **Zorluk ve denge (PR-1e, 2. parça):** zorluk düzeyleri iki yeni ayar taşır (`oyun_verisi.json > zorluklar`):
+  `oyuncuyaEsik` (rakibin oyuncuya yürümek için aradığı üstünlük: kolay +0,5, zor −0,25) ve `oyuncuHedef` (rakibin
+  oyuncunun illerine verdiği değer: kolay −10, zor +15). Gelir çarpanları aynı kaldı; genel `rakipEsik` 0 oldu. Hile
+  yok: rakibin gücü değişmez, yalnız kime yürüdüğü değişir. Esnek kipin tarihî önyargısı 0,5'ten 0,75'e çıktı
+  (Süleyman Esnek'te çok erken düşüyordu). Ölçüm DENGE_RAPORU.md'nin son bölümündedir.
+- **Dönem sonu özeti ve epilog (PR-1e, 3. parça):** oyun sonu ekranında "tarihe uygunluk" yüzdesi (kim hayatta,
+  hangi il kimde, hangi dünya olayı yaşandı: tutan ölçüt / toplam ölçüt), sapmaların türüne göre sayımı ve epilog.
+  Epilog yedi kayıttır (`tarih_verisi.json > epilog`): `docs/fetret/data/kronoloji.json` içindeki `kapsam: epilog`
+  kayıtlarının tarihi, özeti, güven etiketi, "kaynaklar farklı anlatıyor" sayısı ve TTK atıflarıdır; bir test iki
+  dosyanın eşleştiğini denetler. Motor: `motor/donem.js > donemSonu`. **Yapılmadı:** ana hedefle zafer ve meşruiyet
+  çöküşüyle yenilgi (tasarım 12.3); karar bekliyor.
+- **Hedef motoru (PR-1e, 4. parça):** `motor/hedef.js` her hedefin ilerlemesini (0..1) koşulundan hesaplar ve her
+  şehzadenin "etkin hedefi"ni seçer: `değer × ulaşılabilirlik × tarihî önyargı` en yüksek olan açık hedef (önyargı
+  Tarihi Akış ağırlığından gelir; süresi geçmiş hedef seçilmez). Rakip, etkin hedefinin gösterdiği ile +2 değer,
+  gösterdiği komşu güçle ahit/evlilik puanına +2 verir (`HEDEF.ilPrimi`, `HEDEF.gucPrimi`); oyuncu koltuğundaki bot
+  etkilenmez. Hedefler sekmesinde düz bir ilerleme paneli var (`arayuz/panel-hedef.js`). Ölçüm (300 oyun,
+  `dogrulama`): Süleyman %26, Mehmed %28,3, Musa %14,3, İsa %5,3; dördü de bantta.
+  Ölçüm (200 oyun): Süleyman %31 · Mehmed %32,5 · Musa %8 · İsa %4,5. **Rehine**, aile üyeleri oyuna girince (aile
+  parçası) eklenecek.
+- Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
+- CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
+  yetki gerekiyor); yerelde çalıştırılıyor.
+- PR-1b devamı: sadakat ve il işlerinin aya ya da güne taşınması.
+- Görseller: `GROK-ISTEMLERI.md` İstem 2.
+
+## Veriyi yeniden üretmek
+
+```bash
+python3 docs/fetret/arastirma/derle.py "$PWD"
+```
+
+```bash
+python3 docs/fetret/arastirma/belge.py "$PWD"
+```
+
+```bash
+node scripts/fetret-sema-dogrula.mjs
+```
+
+`derle.py` araştırma kayıtlarını (`arastirma/R*.md`) ve `spec.py` içindeki eşlemeyi okuyup üç JSON
+dosyasını yazar; `belge.py` bunlardan `01-kronoloji.md`, `02-karakterler.md` ve `KAYNAKLAR.md` dosyalarını üretir.
