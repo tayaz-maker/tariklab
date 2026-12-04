@@ -1,7 +1,7 @@
 import { sans, sinirla, zarAralik } from "./rng.js";
 import { MESRUIYET_ADI } from "./veri.js";
 import {
-  ahitBul, bolgeleri, gucPayi, gunlugeYaz, hamGelir, insanGucu, kinEkle, kusatmasi, makamSahibi, mesruiyetEkle, ozellikVar, serbestler, siyasetVar, taraftarlar, yasayanlar, sarayaYerles,
+  ahitBul, bolgeleri, gucPayi, gunlugeYaz, hamGelir, insanGucu, kinEkle, kusatmasi, makamBecerisi, makamSahibi, mesruiyetEkle, ozellikVar, serbestler, siyasetVar, taraftarlar, yasayanlar, sarayaYerles,
 } from "./durum.js";
 import { hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat.js";
 import { DURUSLAR, DURUS_ADI, EN_AZ_SEFER_ASKERI, hucumYap, intikalHedefleri, seferHedefleri, yuruyusBaslat, yuruyusIptal } from "./savas.js";
@@ -72,8 +72,36 @@ export function eylemBedeli(durum, veri, p, e) {
   }
 }
 
+/**
+ * Divan Gücü: divan eylemlerinin harcadığı kaynak. Her ayın 1'inde birikir, tavanı aşmaz; harcanmayan güç
+ * sonraki aylara kalır. Birikim hükümdarın ve vezirinin yönetim becerisine bağlıdır.
+ */
+export const DIVAN = { tavan: 4, baslangic: 3, taban: 1, beceri: 0, bedel: 1 };
+
+/** Bir ayda biriken Divan Gücü. */
+export function divanArtisi(durum, veri, p) {
+  const yonetim = (veri.sehzade[p].beceri?.yonetim ?? 0) + makamBecerisi(durum, veri, p, "vezir");
+  return Math.round((DIVAN.taban + DIVAN.beceri * yonetim) * 100) / 100;
+}
+
+/** Ay başı: yaşayan her şehzadenin Divan Gücü birikir. */
+export function divanBirikimi(durum, veri) {
+  for (const p of veri.sehzadeSirasi) {
+    const s = durum.sehzadeler[p];
+    if (!s.hayatta) continue;
+    s.divan = Math.min(DIVAN.tavan, Math.round((s.divan + divanArtisi(durum, veri, p)) * 100) / 100);
+  }
+}
+
+/** Harcanabilir Divan Gücü (tam puan). Ad eski "eylem puanı"ndan kalmadır. */
 export function kalanEp(durum, veri, p) {
-  return veri.sabit.eylemPuani - (durum.turKaydi[p]?.ep ?? 0);
+  return Math.floor(durum.sehzadeler[p].divan / DIVAN.bedel + 1e-9);
+}
+
+/** Bir divan eyleminin bedelini düşer. */
+export function divanHarca(durum, p) {
+  const s = durum.sehzadeler[p];
+  s.divan = Math.max(0, Math.round((s.divan - DIVAN.bedel) * 100) / 100);
 }
 
 export function orduHakki(durum, p) {
@@ -313,7 +341,10 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
   const s = durum.sehzadeler[p];
   const kayit = (durum.turKaydi[p] ||= {});
   const sinif = SINIF[eylem.tip];
-  if (sinif === "divan") kayit.ep = (kayit.ep ?? 0) + 1;
+  if (sinif === "divan") {
+    kayit.ep = (kayit.ep ?? 0) + 1;
+    divanHarca(durum, p);
+  }
   else if (sinif === "ordu") kayit.ordu = true;
   const ad = veri.sehzade[p].ad;
   const yaz = (tip, metin, ek = {}) => gunlugeYaz(durum, { tip, kim: p, metin, ...ek });

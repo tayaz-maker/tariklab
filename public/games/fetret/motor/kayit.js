@@ -1,6 +1,7 @@
 import { DURUM_SURUMU, MODLAR, OYUN_KIMLIGI } from "./durum.js";
 import { MESRUIYET } from "./veri.js";
 import { UCRETLI } from "./ekonomi.js";
+import { DIVAN } from "./eylemler.js";
 import { turBasiGunu } from "./cekirdek/mevsim-koprusu.js";
 import { SON_GUN } from "./cekirdek/gun.js";
 
@@ -33,7 +34,7 @@ export function kaydiGuncelle(durum) {
       if (k === "tur") durum.gun = turBasiGunu(v);
     }
   }
-  for (const s of Object.values(durum.sehzadeler)) {
+  for (const [p, s] of Object.entries(durum.sehzadeler)) {
     if (!s || typeof s !== "object") continue;
     // Ücretli asker alanı (Faz 5): eski kayıtta kimsenin ücretlisi yoktur. Alan `asker`in hemen ardına konur ki
     // eski kayıttan sürdürülen oyun ile baştan oynanan oyun bayt bayt aynı kalsın.
@@ -59,6 +60,16 @@ export function kaydiGuncelle(durum) {
         if (k === "sonBozgun") s.yuruyus = null;
       }
       if (s.yuruyus === undefined) s.yuruyus = null;
+    }
+    // Divan Gücü: eski kayıtta mevsimlik üç eylemden kalanı kadardır. Alan `yuruyus`un ardına konur.
+    if (s.divan === undefined) {
+      const kalan = Math.max(0, DIVAN.baslangic - (durum.turKaydi?.[p]?.ep ?? 0));
+      const kopya = { ...s };
+      for (const k of Object.keys(s)) delete s[k];
+      for (const [k, v] of Object.entries(kopya)) {
+        s[k] = v;
+        if (k === "yuruyus") s.divan = kalan;
+      }
     }
   }
   return durum;
@@ -100,6 +111,7 @@ export function durumSorunlari(durum, veri) {
     if (!Number.isFinite(x.akce) || !Number.isFinite(x.asker) || x.asker < 0) s.push(`${p}: hazine ya da asker geçersiz.`);
     if (!Number.isInteger(x.ucretli) || x.ucretli < 0 || x.ucretli > UCRETLI.enCok) s.push(`${p}: ücretli asker sayısı geçersiz.`);
     if (x.ucretliBitis !== null && !Number.isInteger(x.ucretliBitis)) s.push(`${p}: ücretli asker sözleşmesi geçersiz.`);
+    if (!Number.isFinite(x.divan) || x.divan < 0 || x.divan > DIVAN.tavan) s.push(`${p}: Divan Gücü geçersiz.`);
     if (x.yuruyus !== null) {
       const y = x.yuruyus;
       const tamam = y && typeof y === "object" && ["sefer", "intikal"].includes(y.tip) && Boolean(veri.bolge[y.hedef]) && (y.nereden === null || Boolean(veri.bolge[y.nereden])) && Number.isInteger(y.cikis) && Number.isInteger(y.varis) && y.varis >= y.cikis && y.varis <= SON_GUN + 60;

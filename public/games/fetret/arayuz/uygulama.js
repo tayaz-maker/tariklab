@@ -545,13 +545,13 @@ function altCubuguCiz() {
       ? h("button", { class: "dugme dugme-ana dugme-uyari", type: "button", "data-is": "karar", onclick: () => kararlariAc(true) }, simge("gunluk"), `Bekleyen karar (${durum.bekleyen.length})`)
       : h(
           "button",
-          { class: "dugme dugme-ana", type: "button", "data-is": "bitir", ipucu: () => h("div", {}, o.ep ? `${o.ep} divan eylemin duruyor.` : "Divan eylemlerin bitti.", o.orduHakki ? " Ordu bu mevsim yürümedi." : "") , onclick: mevsimiBitir },
+          { class: "dugme dugme-ana", type: "button", "data-is": "bitir", ipucu: () => h("div", {}, o.ep ? `Divan Gücün ${o.ep} eyleme yetiyor.` : "Divan Gücün bitti; ayın 1'inde yenilenir.", o.orduHakki ? " Ordu bu mevsim yürümedi." : "") , onclick: mevsimiBitir },
           "Mevsimi bitir",
           simge("ileri"),
         );
   doldur(el.alt,
     h("div", { class: "alt-haber", onclick: () => U.secimDegistir({ sekme: "gunluk" }), role: "button", tabindex: "0", title: "Günlüğü aç" }, simge("gunluk"), h("span", {}, son ? `${son.zaman}: ${son.metin}` : "")),
-    h("div", { class: "alt-sayaclar" }, h("span", { class: "pipler", title: `${o.ep} divan eylemi kaldı` }, Array.from({ length: o.epToplam }, (_, i) => h("span", { class: ["pip", i < o.ep ? "dolu" : ""] }))), h("span", { class: ["ordu-hakki", o.orduHakki ? "var" : ""], title: o.orduHakki ? "Ordu bu mevsim yürüyebilir" : "Ordu bu mevsim hareket etti" }, simge("ordu"))),
+    h("div", { class: "alt-sayaclar" }, h("span", { class: "pipler", title: `Divan Gücü: ${o.ep} eylemlik. Her ayın 1'inde +${o.divanArtisi} birikir, en çok ${o.epToplam}; harcamadığın güç sonraki aya kalır.` }, Array.from({ length: o.epToplam }, (_, i) => h("span", { class: ["pip", i < o.ep ? "dolu" : ""] }))), h("span", { class: ["ordu-hakki", o.orduHakki ? "var" : ""], title: o.orduHakki ? "Ordu bu mevsim yürüyebilir" : "Ordu bu mevsim hareket etti" }, simge("ordu"))),
     bitir,
   );
 }

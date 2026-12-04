@@ -89,6 +89,7 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
       sonSefer: null,
       sonBozgun: null,
       yuruyus: null,
+      divan: 3, // Divan Gücü (eylemler.js: DIVAN.baslangic)
       sonTertip: null,
       sonSiginma: null,
       sonVergi: null,

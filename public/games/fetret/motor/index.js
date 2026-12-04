@@ -17,7 +17,7 @@ import { turAdi, turBilgisi } from "./takvim.js";
 import { sadakatBaslat } from "./sadakat.js";
 import { sonucKontrol } from "./kardes.js";
 import { konumlariDuzelt, kusatmaSuresi } from "./savas.js";
-import { EYLEM_ADI, SINIF, eylemAyni, eylemMetni, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduTavani } from "./eylemler.js";
+import { DIVAN, EYLEM_ADI, SINIF, divanArtisi, eylemAyni, eylemMetni, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduTavani } from "./eylemler.js";
 import { bekleyenleriAyikla, dunyaTakvimi, gunIsleIc, kararUygulaIc, turBasi, turSonu, yzOyna } from "./tur.js";
 import { gelirDokumu, giderDokumu, ucretliSayisi } from "./ekonomi.js";
 import { tertipMetni } from "./tertip.js";
@@ -32,7 +32,7 @@ export { KAN_BEDELI, FETVA_ESIGI, MERHAMET, fetvaEsigi, olumEtiketi, iddiaciSuru
 export { EN_AZ_SEFER_ASKERI, DURUSLAR, DURUS_ADI, AHIT_BOZMA, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, seferTahmini, yurtCarpani, tehditler } from "./savas.js";
 export { TERTIP_TURLERI, tertipHizi, kesifOlasiligi, tertipBasariOlasiligi, tertipSecenekleri, tertipMetni, sucOrtaklari } from "./tertip.js";
 export { AHIT_SURESI, AHIT_ADI, ahitDegerlendir } from "./ahit.js";
-export { MALIYET, SINIF, EYLEM_ADI, SALMA_ARASI, SALMA_CARPANI, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi, TARAFTAR_BOLUGU } from "./eylemler.js";
+export { DIVAN, divanArtisi, MALIYET, SINIF, EYLEM_ADI, SALMA_ARASI, SALMA_CARPANI, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi, TARAFTAR_BOLUGU } from "./eylemler.js";
 export { EKONOMI, UCRETLI, gelirDokumu, giderDokumu, dengeDestegi, ucretliSayisi, ucretliBedeli } from "./ekonomi.js";
 export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri } from "./kartlar.js";
 export { hedefDurumu } from "./hedef.js";
@@ -213,7 +213,9 @@ export function ozet(durum, veri) {
     zorluk: durum.zorluk,
     oyuncu,
     ep: durum.sonuc ? 0 : kalanEp(durum, veri, oyuncu),
-    epToplam: veri.sabit.eylemPuani,
+    epToplam: DIVAN.tavan,
+    divan: durum.sehzadeler[oyuncu].divan,
+    divanArtisi: divanArtisi(durum, veri, oyuncu),
     orduHakki: !durum.sonuc && orduHakki(durum, oyuncu),
     bekleyen: durum.bekleyen.length,
     sonuc: durum.sonuc,

@@ -199,7 +199,7 @@ export function sekmeDivan(U) {
       : s.durum === "hukumdar" && ep
         ? h("p", { class: "dipnot" }, tip("ucretli").length ? "Biriken akçeyle ücretli asker tutabilirsin: ordu tavanının üstünde durur ama pahalıdır ve geçicidir." : "Ücretli asker için hazinede yeterli akçe olmalı (bedel gelirinle ve elindeki ücretli sayısıyla artar).")
         : null;
-  const hazine = grup(U, "hazine", GRUPLAR.hazine.ad, ep ? isSayisi(hazineEylemleri.length) : "divan eylemin bitti", [hazineEylemleri, ucretliNotu], GRUPLAR.hazine.acik);
+  const hazine = grup(U, "hazine", GRUPLAR.hazine.ad, ep ? isSayisi(hazineEylemleri.length) : "Divan Gücün bitti", [hazineEylemleri, ucretliNotu], GRUPLAR.hazine.acik);
   const siginma = tip("siginma");
   const tahtEylemleri = [
     ...tip("divan").map((e) => eylemDugmesi(U, e, { simgeAdi: "divan", ipucu: () => h("div", {}, "Halk ve ulema hoşnut olur; en güçlü beyin gücenir.") })),
@@ -218,7 +218,7 @@ export function sekmeDivan(U) {
     "section",
     { class: "bolum bolum-divan" },
     h("h3", {}, "Divan"),
-    h("p", { class: "satir" }, h("span", { class: "pipler", "aria-label": `${ep} divan eylemi kaldı` }, Array.from({ length: o.epToplam }, (_, i) => h("span", { class: ["pip", i < ep ? "dolu" : ""] }))), ep ? ` ${ep} eylem hakkın var` : " Bu mevsimin divan eylemleri bitti"),
+    h("p", { class: "satir" }, h("span", { class: "pipler", "aria-label": `Divan Gücü: ${ep} eylemlik` }, Array.from({ length: o.epToplam }, (_, i) => h("span", { class: ["pip", i < ep ? "dolu" : ""] }))), ep ? ` Divan Gücü: ${ep} eylemlik` : " Divan Gücün bitti", h("span", { class: "dipnot" }, ` · her ayın 1'inde +${sayi(o.divanArtisi)} birikir, en çok ${o.epToplam}`)),
     hazine,
     taht,
     ep ? h("p", { class: "dipnot" }, "İmar için İller, ihsan ve elçi için Saray, ahit için Kardeşler, gizli işler için Tertip sekmesine bak.") : null,
@@ -281,7 +281,7 @@ export function sekmeDivan(U) {
               ? [h("li", {}, "Rehinesin: yürüyemezsin. Aşağıdan gizlice taraftar topla ya da Saray sekmesinden maiyetine ihsanda bulun."), h("li", {}, "Timur Anadolu'dan çekilince (1403 baharı) serbest kalırsın; o güne akçe ve adam biriktir."), h("li", {}, "Hazır olunca alttaki “Mevsimi bitir”e bas.")]
               : [
                   h("li", {}, s.durum === "hukumdar" ? "Ordun için bir hamle seç: aşağıda sefer açabileceğin iller ve güç oranları yazar (1'in üstü senden yana)." : "Topraksızsın: taraftar topla, ev sahibinin gönlünü al; sınırındaki bir il zayıfsa sefere çık."),
-                  h("li", {}, `Üç divan eylemin var: asker yaz, salma sal, divan kur; ya da Saray sekmesinden bir beye ihsanda bulun, Kardeşler sekmesinden ahit öner.`),
+                  h("li", {}, `Üç eylemlik Divan Gücün var (her ay bir eylemlik birikir): asker yaz, salma sal, divan kur; ya da Saray sekmesinden bir beye ihsanda bulun, Kardeşler sekmesinden ahit öner.`),
                   h("li", {}, "Üstteki dört çubuk meşruiyetindir; üstüne gelirsen ya da dokunursan neden değiştiğini görürsün. Hazır olunca “Mevsimi bitir”e bas."),
                 ],
           ),

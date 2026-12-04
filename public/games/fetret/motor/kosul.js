@@ -211,7 +211,8 @@ export function etkiUygula(durum, veri, p, etki, neden = "Olay") {
   if (!etki) return;
   const s = durum.sehzadeler[p];
   if (etki.akce) s.akce = Math.max(0, s.akce + etki.akce);
-  if (etki.asker) s.asker = Math.max(0, s.asker + etki.asker);
+  // Tutsağın ordusu olmaz: zindandaki şehzadeye kartla asker gelmez.
+  if (etki.asker && s.durum !== "tutsak") s.asker = Math.max(0, s.asker + etki.asker);
   for (const [m, n] of Object.entries(etki.mesruiyet ?? {})) mesruiyetEkle(durum, p, m, n, neden);
   for (const [id, n] of Object.entries(etki.sadakat ?? {})) {
     const a = aktorCoz(durum, veri, p, id);

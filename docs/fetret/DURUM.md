@@ -50,16 +50,23 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   "kapanışta başlayan kuşatmaya peşin pay" geçici kuralı kaldırıldı.
 - **Durma nedenleri:** oyuncunun taraf olduğu çarpışma (`muharebe`) ve üstüne yürüyen ordu (`dusman_sinirda`) saati de
   "Mevsimi bitir"i de o gün durdurur; haber penceresi açılır, oyuncu karşılık verebilir.
+- **Divan Gücü (PR-1b, 3. parça):** "mevsimde üç divan eylemi" kuralı ayda biriken kaynağa döndü. Oyun 3 eylemlik
+  güçle açılır; her ayın 1'inde 1 eylemlik birikir, en çok 4 birikir, harcanmayan güç sonraki aya kalır; her divan
+  eylemi (ve verilen her söz) 1 harcar. Alan: `sehzadeler[p].divan` (eski kayıtta 3 eksi o mevsim harcanan).
+  Tasarım belgesindeki başlangıç sayıları (tavan 6, beceriye bağlı birikim) ölçümde dengeyi bozdu (tavan 6'da Musa'nın
+  zaferi %6'ya indi, beceri payı Mehmed'i %37'ye çıkardı); bu yüzden tavan 4, beceri payı şimdilik 0. Bedelin eyleme
+  göre 1–3 olması karar sistemiyle (PR-1c) birlikte ele alınacak.
 - Saatin yalnız tercihleri (hız, biçim, durma ayarları) `tariklab.fetret.saat` anahtarında durur; gün oyun kaydındadır.
 - Saat kuralı: takvim önce bir gün ilerler, sonra varılan gün işlenir; saat bir olayda durduğunda görünen tarih olayın tarihidir.
-- **Denge ölçümü (200 oyun, bot), zafer oranı:** mevsim motoru Süleyman %24,5 · Mehmed %26 · Musa %15 · İsa %4; yürüyüşlü
-  gün motoru %25,5 · %29 · %13,5 · %4,5 (örneklem hatası içinde). Kuşatma süresi bu ölçümle ayarlandı: rakipler artık
-  mevsim ortasında kuşattığı için süre yarım mevsim kısaltıldı. Fark: Mehmed'in ölüm oranı %39,5'ten %30'a indi.
+- **Denge ölçümü (200 oyun, bot), zafer oranı:** mevsim motoru Süleyman %24,5 · Mehmed %26 · Musa %15 · İsa %4;
+  yürüyüşlü gün motoru %25,5 · %29 · %13,5 · %4,5; Divan Gücü ile %29,5 · %31 · %15 · %4 (örneklem hatası yaklaşık 3
+  puan). Kuşatma süresi bu ölçümle ayarlandı: rakipler artık mevsim ortasında kuşattığı için süre yarım mevsim kısaltıldı.
+  Mevsim motoruna göre Süleyman ve Mehmed yaklaşık 5 puan yukarıda; izlenecek.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
 - PR-1a devamı: veri şemaları, dil altyapısı, kayıt sürüm 3.
-- PR-1b devamı: Divan Gücü; sadakat ve il işlerinin aya ya da güne taşınması.
+- PR-1b devamı: sadakat ve il işlerinin aya ya da güne taşınması.
 - Görseller: `GROK-ISTEMLERI.md` İstem 2.
 
 ## Veriyi yeniden üretmek
