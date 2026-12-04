@@ -72,8 +72,18 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   - Denge (200 oyun): %30 · %30,5 · %13,5 · %6; öncekiyle örneklem hatası içinde aynı.
   - Yol üstünde iki eski hata düzeldi: mevsim ortasında geçersizleşen hazır tertip artık listelenmiyor; hazinede
     yuvarlamadan doğan `-0` kayıt biçimini bozmuyor.
-- PR-1c devamı: divan kararlarının veri biçimine taşınması (bedel 1–3, bekleme süresi), tarihî olayların tarih
-  aralığıyla tetiklenmesi, mevsim kartlarının güne yayılması, ipucu kalıplarının üç dile açılması.
+- **Karar sistemi (PR-1c, 2. parça):** eylem türleri artık veridir (`oyun_verisi.json > kararlar`, 28 kayıt): ad,
+  sınıf (`ordu`, `divan`, `serbest`), Divan Gücü bedeli (`divanGucu`, 1–3), bekleme süresi (`beklemeGun`) ve
+  `mevsimdeBir` kuralı. Koddaki `SINIF`, `EYLEM_ADI`, `SALMA_ARASI`, `SIGINMA_ARASI` sabitleri kalktı.
+  - Bedeller: hükümdarlık ilanı, iade isteği ve tutsak kardeşi idam 2 eylemlik; ötekiler 1. Gücü yetmeyen karar
+    listelenmez; düğmede iki baklava görünür.
+  - Bekleme: salma, saray değiştirme ve kardeşe ahit teklifi 360 gün bekler. Süre, kararın verildiği mevsimin ilk
+    gününden sayılır (eski "dört mevsim" kuralıyla birebir aynı); Divan sekmesi kalan günü yazar.
+  - Denge (200 oyun): %27,5 · %27 · %11,5 · %4,5. Ücretli askerin 2 eylemlik olduğu deneme Süleyman'ı %24,5'e
+    indirip Mehmed'i %36'ya çıkardı; bu yüzden ücretli asker 1 eylemlik kaldı.
+  - Anlatı süzgecine takılan bir kart başlığı düzeltildi ("Venedik'in gizli talimatı" → "buyruğu").
+- PR-1c devamı: tarihî olayların tarih aralığıyla tetiklenmesi, mevsim kartlarının güne yayılması, ipucu
+  kalıplarının üç dile açılması. Yeni 25 karar içerik işidir (PR-1f).
 - Saatin yalnız tercihleri (hız, biçim, durma ayarları) `tariklab.fetret.saat` anahtarında durur; gün oyun kaydındadır.
 - Saat kuralı: takvim önce bir gün ilerler, sonra varılan gün işlenir; saat bir olayda durduğunda görünen tarih olayın tarihidir.
 - **Denge ölçümü (200 oyun, bot), zafer oranı:** mevsim motoru Süleyman %24,5 · Mehmed %26 · Musa %15 · İsa %4;

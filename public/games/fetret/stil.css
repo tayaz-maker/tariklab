@@ -1281,6 +1281,13 @@ a {
   white-space: nowrap;
 }
 
+.eylem-divan {
+  color: var(--altin);
+  font-size: 0.8em;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
 .eylem-kucuk {
   width: auto;
   min-height: 40px;

@@ -10,6 +10,7 @@ import { esirDus, kardesKani, saliver, zindandanKac } from "./kardes.js";
 import { TERTIP_TURLERI, tertipBaslat, tertipGecerli, tertipMetni, tertipSecenekleri, tertipUygula } from "./tertip.js";
 import { AHIT_ADI, ahitDegerlendir, ahitKur, aralarindaKusatma } from "./ahit.js";
 import { eHali, iHali, inHali } from "./dil.js";
+import { turBasiGunu } from "./cekirdek/mevsim-koprusu.js";
 import { UCRETLI, gelirDokumu, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
 
 export const MALIYET = { askerBirim: 1.5, taraftar: 6, lutuf: 6, hediye: 8, evlilik: 12, vakif: 14, han: 12, kale: 10, tedbir: 8, iade: 25 };
@@ -22,30 +23,38 @@ export function bedel(durum, veri, p, tur) {
   const pay = GELIR_PAYI[tur];
   return pay ? taban + Math.round(pay * gelirDokumu(durum, veri, p).toplam) : taban;
 }
-/** Sürgün şehzade saray değiştirdikten sonra bu kadar mevsim yerinde kalır. */
-export const SIGINMA_ARASI = 4;
-/** Salma (olağanüstü vergi) yılda bir salınabilir: iki salma arasında en az bu kadar mevsim geçmelidir. */
-export const SALMA_ARASI = 4;
 /** Sürgünün bir divan eylemiyle topladığı taraftar (bölük). */
 export const TARAFTAR_BOLUGU = 4;
 export const SALMA_CARPANI = { olagan: 1.2, agir: 2.0 };
 
-/** Eylem sınıfları: "ordu" mevsimde bir kez yapılır, "divan" eylem puanı harcar, "serbest" bedelsizdir. */
-export const SINIF = {
-  intikal: "ordu", sefer: "ordu", hucum: "ordu", akin: "ordu",
-  vergi: "divan", asker: "divan", ucretli: "divan", taraftar: "divan", lutuf: "divan", elci: "divan", ahit: "divan", imar: "divan", divan: "divan",
-  ilan: "divan", tertip: "divan", tertipUygula: "divan", tedbir: "divan", iade: "divan", infaz: "divan", saliver: "divan", siginma: "divan", kacis: "divan",
-  ata: "serbest", siyaset: "serbest", tertipBirak: "serbest", yuruyusIptal: "serbest", durus: "serbest", bekle: "serbest",
-};
+/**
+ * KARARLAR veridir (oyun_verisi.json > kararlar): her eylem türünün adı, sınıfı ("ordu" mevsimde bir kez emir
+ * alır, "divan" Divan Gücü harcar, "serbest" bedelsizdir), Divan Gücü bedeli (1-3), bekleme süresi (gün) ve
+ * "mevsimde bir" kuralı oradan okunur.
+ */
+export function kararBedeli(veri, tip) {
+  return veri.karar[tip]?.divanGucu ?? 0;
+}
 
-export const EYLEM_ADI = {
-  intikal: "Orduyu yürüt", sefer: "Sefere çık", hucum: "Kaleye hücum et", akin: "Akın düzenle",
-  vergi: "Salma sal", asker: "Asker yaz", ucretli: "Ücretli asker tut", taraftar: "Taraftar topla", lutuf: "İhsanda bulun", elci: "Elçi gönder", ahit: "Kardeşe ahit öner",
-  imar: "İmar et", divan: "Divan kur, adalet dağıt", ilan: "Hükümdarlık ilan et", tertip: "Tertip kur", tertipUygula: "Tertibi uygula",
-  tedbir: "Tedbir al", iade: "Sığınan kardeşin iadesini iste", infaz: "Tutsak kardeşi idam ettir", saliver: "Tutsak kardeşi salıver",
-  siginma: "Başka saraya sığın", kacis: "Kaçmayı dene", ata: "Makama ata", siyaset: "Siyaset değiştir", tertipBirak: "Tertipten vazgeç", yuruyusIptal: "Yürüyüş emrini geri al",
-  durus: "Ordunun duruşunu değiştir", bekle: "Bekle",
-};
+/** Bekleme süresi olan kararın en son verildiği mevsim (yoksa null). Ahit teklifi kardeşe göre tutulur. */
+function sonKarar(durum, p, eylem) {
+  const s = durum.sehzadeler[p];
+  if (eylem.tip === "vergi") return s.sonVergi;
+  if (eylem.tip === "siginma") return s.sonSiginma;
+  if (eylem.tip === "ahit") return s.ahitTeklif?.[eylem.kardes] ?? null;
+  return null;
+}
+
+/**
+ * Kararın yeniden verilebilmesine kalan gün (0: beklemiyor). Süre, kararın verildiği mevsimin ilk gününden
+ * sayılır: 360 günlük bekleme tam dört mevsimdir, karar mevsimin hangi günü verilmiş olursa olsun.
+ */
+export function beklemeKalan(durum, veri, p, eylem) {
+  const sure = veri.karar[eylem.tip]?.beklemeGun;
+  const son = sonKarar(durum, p, eylem);
+  if (!sure || !Number.isInteger(son)) return 0;
+  return Math.max(0, turBasiGunu(son) + sure - Math.max(durum.gun, turBasiGunu(durum.tur)));
+}
 
 /** Bir eylemin hazineden götüreceği akçe (arayüzde düğmenin yanında gösterilir). Bedelsizse 0. */
 export function eylemBedeli(durum, veri, p, e) {
@@ -100,10 +109,15 @@ export function kalanEp(durum, veri, p) {
   return Math.floor(durum.sehzadeler[p].divan / DIVAN.bedel + 1e-9);
 }
 
+/** Şehzadenin Divan Gücü bu kararın bedeline yetiyor mu? */
+export function divanYeter(durum, veri, p, tip) {
+  return durum.sehzadeler[p].divan + 1e-9 >= kararBedeli(veri, tip) * DIVAN.bedel;
+}
+
 /** Bir divan eyleminin bedelini düşer. */
-export function divanHarca(durum, p) {
+export function divanHarca(durum, p, puan = 1) {
   const s = durum.sehzadeler[p];
-  s.divan = Math.max(0, Math.round((s.divan - DIVAN.bedel) * 100) / 100);
+  s.divan = Math.max(0, Math.round((s.divan - DIVAN.bedel * puan) * 100) / 100);
 }
 
 export function orduHakki(durum, p) {
@@ -150,8 +164,22 @@ function siyasetDegisebilir(durum, veri, p, id, ac) {
   return !veri.siyaset[id].dislar.some((d) => s.siyasetler.includes(d));
 }
 
-/** Şehzadenin o an yapabileceği bütün eylemlerin somut listesi. Arayüz, terminal ve botlar bunu kullanır. */
+/**
+ * Şehzadenin o an yapabileceği bütün eylemlerin somut listesi. Arayüz, terminal ve botlar bunu kullanır.
+ * Karar tablosunun genel kuralları burada uygulanır: Divan Gücü bedeli yetmeyen ve "mevsimde bir" hakkı
+ * kullanılmış divan kararları listeden düşer.
+ */
 export function gecerliEylemler(durum, veri, p) {
+  const kayit = durum.turKaydi[p] ?? {};
+  return hamEylemler(durum, veri, p).filter((e) => {
+    const karar = veri.karar[e.tip];
+    if (karar.sinif !== "divan") return true;
+    if (karar.mevsimdeBir && kayit[e.tip] === true) return false;
+    return divanYeter(durum, veri, p, e.tip);
+  });
+}
+
+function hamEylemler(durum, veri, p) {
   const s = durum.sehzadeler[p];
   if (!s.hayatta || durum.sonuc) return [];
   const kayit = durum.turKaydi[p] ?? {};
@@ -187,7 +215,7 @@ export function gecerliEylemler(durum, veri, p) {
 
   if (epVar) {
     if (hukumdar) {
-      if (benim.length && (s.sonVergi === null || durum.tur - s.sonVergi >= SALMA_ARASI)) {
+      if (benim.length && !beklemeKalan(durum, veri, p, { tip: "vergi" })) {
         liste.push({ tip: "vergi", agir: false });
         liste.push({ tip: "vergi", agir: true });
       }
@@ -209,7 +237,7 @@ export function gecerliEylemler(durum, veri, p) {
       if (s.akce >= fiyat.iade && !kayit.iade) for (const q of rakipler) if (durum.sehzadeler[q].durum === "surgun") liste.push({ tip: "iade", hedef: q });
     } else {
       if (s.akce >= MALIYET.taraftar && s.asker + 4 <= orduTavani(durum, veri, p)) liste.push({ tip: "taraftar" });
-      const beklemede = Number.isInteger(s.sonSiginma) && durum.tur - s.sonSiginma < SIGINMA_ARASI;
+      const beklemede = beklemeKalan(durum, veri, p, { tip: "siginma" }) > 0;
       // Kırşehir anlaşmasıyla Musa'ya Sinop üzerinden Eflak yolu açılır: bekleme ve komşuluk aranmaz.
       const eflakYolu = p === "musa" && durum.bayraklar.kirsehir && s.saray !== "eflak" && durum.aktorler.eflak.hayatta && durum.aktorler.eflak.sadakat[p] >= 35;
       if (eflakYolu && !s.emanet) liste.push({ tip: "siginma", saray: "eflak" });
@@ -236,7 +264,7 @@ export function gecerliEylemler(durum, veri, p) {
       const r = durum.sehzadeler[q];
       if (r.durum === "tutsak" || r.emanet) continue; // tutsakla da rehineyle de ahit olmaz
       if (aralarindaKusatma(durum, p, q).length) continue; // kuşatma sürerken ahit konuşulmaz
-      if (!ahitBul(durum, p, q) && !(Number.isInteger(s.ahitTeklif?.[q]) && durum.tur - s.ahitTeklif[q] < 4)) {
+      if (!ahitBul(durum, p, q) && !beklemeKalan(durum, veri, p, { tip: "ahit", kardes: q })) {
         liste.push({ tip: "ahit", kardes: q, tur: "saldirmazlik" });
         liste.push({ tip: "ahit", kardes: q, tur: "ittifak" });
       }
@@ -332,7 +360,7 @@ export function eylemMetni(durum, veri, e) {
     case "durus":
       return `Ordu duruşu: ${DURUS_ADI[e.deger]}`;
     default:
-      return EYLEM_ADI[e.tip] ?? e.tip;
+      return veri.karar[e.tip]?.ad ?? e.tip;
   }
 }
 
@@ -342,10 +370,10 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
   if (!gecerli) return { tamam: false, hata: "Bu eylem şu an yapılamaz." };
   const s = durum.sehzadeler[p];
   const kayit = (durum.turKaydi[p] ||= {});
-  const sinif = SINIF[eylem.tip];
+  const sinif = veri.karar[eylem.tip].sinif;
   if (sinif === "divan") {
     kayit.ep = (kayit.ep ?? 0) + 1;
-    divanHarca(durum, p);
+    divanHarca(durum, p, kararBedeli(veri, eylem.tip));
   }
   else if (sinif === "ordu") kayit.ordu = true;
   const ad = veri.sehzade[p].ad;

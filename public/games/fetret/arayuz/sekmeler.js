@@ -60,6 +60,17 @@ const ESER_ADI = { vakif: "Vakıf", han: "Han" };
 
 const anahtar = (e) => JSON.stringify(Object.fromEntries(Object.entries(e).filter(([k]) => !["sinif", "ad", "metin"].includes(k)).sort()));
 
+/** Bir puandan pahalı kararların dökümü: "hükümdarlık ilanı, ücretli asker 2 eylemlik ister". */
+function pahaliKararlar(veri) {
+  const gruplar = new Map();
+  for (const id of veri.kararSirasi) {
+    const k = veri.karar[id];
+    if (k.divanGucu > 1) gruplar.set(k.divanGucu, [...(gruplar.get(k.divanGucu) ?? []), k.ad.toLocaleLowerCase("tr")]);
+  }
+  if (!gruplar.size) return "hepsi aynı bedeldedir";
+  return [...gruplar.entries()].map(([n, adlar]) => `${adlar.join(", ")} ${n} eylemlik ister`).join("; ");
+}
+
 /** Bir motor eylemi için düğme. Bedel ve sınıf rozetiyle. */
 export function eylemDugmesi(U, e, { metin = e.metin, sinif = "", ipucu = null, simgeAdi = null } = {}) {
   const bedel = U.M.eylemBedeli(U.durum(), U.veri, U.durum().oyuncu, e);
@@ -68,6 +79,8 @@ export function eylemDugmesi(U, e, { metin = e.metin, sinif = "", ipucu = null, 
     { class: `eylem eylem-${e.sinif} ${sinif}`, type: "button", "data-eylem": anahtar(e), "data-tip": e.tip, ipucu, onclick: () => U.yap(e) },
     simgeAdi ? simge(simgeAdi) : null,
     h("span", { class: "eylem-metin" }, metin),
+    // Bir puandan pahalı karar: Divan Gücü bedeli düğmede baklava olarak görünür.
+    e.divanGucu > 1 ? h("span", { class: "eylem-divan", "data-divan": e.divanGucu, title: `Divan Gücü bedeli: ${e.divanGucu} eylemlik`, "aria-label": `Divan Gücü bedeli: ${e.divanGucu} eylemlik` }, "◆".repeat(e.divanGucu)) : null,
     bedel ? h("span", { class: "eylem-bedel" }, simge("akce"), sayi(bedel)) : null,
   );
 }
@@ -214,11 +227,15 @@ export function sekmeDivan(U) {
     [tahtEylemleri, siginma.length ? h("div", { class: "yonca" }, h("span", { class: "yonca-baslik" }, "Saray değiştir:"), siginma.map((e) => eylemDugmesi(U, e, { metin: veri.aktor[e.saray].ad.split(" (")[0], sinif: "eylem-kucuk" }))) : null],
     GRUPLAR.taht.acik,
   );
+  const salmaBekleme = s.durum === "hukumdar" ? M.beklemeKalan(d, veri, p, { tip: "vergi" }) : 0;
   const divan = h(
     "section",
     { class: "bolum bolum-divan" },
     h("h3", {}, "Divan"),
     h("p", { class: "satir" }, h("span", { class: "pipler", "aria-label": `Divan Gücü: ${ep} eylemlik` }, Array.from({ length: o.epToplam }, (_, i) => h("span", { class: ["pip", i < ep ? "dolu" : ""] }))), ep ? ` Divan Gücü: ${ep} eylemlik` : " Divan Gücün bitti", h("span", { class: "dipnot" }, ` · her ayın 1'inde +${sayi(o.divanArtisi)} birikir, en çok ${o.epToplam}`)),
+    // Karar tablosundan üretilen notlar: bir puandan pahalı kararlar ve bekleme süresi dolmamış salma.
+    h("p", { class: "dipnot", "data-is": "karar-notu" }, `Çoğu karar 1 eylemlik güç ister; ${pahaliKararlar(veri)}.`),
+    salmaBekleme > 0 ? h("p", { class: "dipnot", "data-is": "salma-bekleme" }, `Salma yılda bir salınır: yeniden salmak için ${salmaBekleme} gün beklemelisin.`) : null,
     hazine,
     taht,
     ep ? h("p", { class: "dipnot" }, "İmar için İller, ihsan ve elçi için Saray, ahit için Kardeşler, gizli işler için Tertip sekmesine bak.") : null,

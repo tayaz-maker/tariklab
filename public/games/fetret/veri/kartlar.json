@@ -13838,7 +13838,7 @@
     },
     {
       "id": "c_dis_venedik_talimati",
-      "baslik": "Venedik'in gizli talimatı",
+      "baslik": "Venedik'in gizli buyruğu",
       "metin": "İstanbul'daki adamların haber yolladı: Venedik elçisinin cebinde iki talimat varmış. Seninle anlaşamazsa bir yıllık ateşkes isteyecek; o da olmazsa imparatorla bir Hristiyan birliği konuşacakmış. Masaya ne koyacağın artık senin elinde.",
       "tema": "diplomasi",
       "etiket": "alternatif",
@@ -13905,7 +13905,7 @@
         },
         {
           "id": "tehdit",
-          "metin": "Talimatı bildiğini söyleyip elçiye Eğriboz'u hatırlattın.",
+          "metin": "Buyruğu bildiğini söyleyip elçiye Eğriboz'u hatırlattın.",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {

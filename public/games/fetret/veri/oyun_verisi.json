@@ -728,6 +728,173 @@
       "dislar": []
     }
   ],
+  "kararlar": [
+    {
+      "id": "intikal",
+      "ad": "Orduyu yürüt",
+      "sinif": "ordu"
+    },
+    {
+      "id": "sefer",
+      "ad": "Sefere çık",
+      "sinif": "ordu"
+    },
+    {
+      "id": "hucum",
+      "ad": "Kaleye hücum et",
+      "sinif": "ordu"
+    },
+    {
+      "id": "akin",
+      "ad": "Akın düzenle",
+      "sinif": "ordu"
+    },
+    {
+      "id": "vergi",
+      "ad": "Salma sal",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "beklemeGun": 360
+    },
+    {
+      "id": "asker",
+      "ad": "Asker yaz",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "ucretli",
+      "ad": "Ücretli asker tut",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "mevsimdeBir": true
+    },
+    {
+      "id": "taraftar",
+      "ad": "Taraftar topla",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "lutuf",
+      "ad": "İhsanda bulun",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "elci",
+      "ad": "Elçi gönder",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "ahit",
+      "ad": "Kardeşe ahit öner",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "beklemeGun": 360
+    },
+    {
+      "id": "imar",
+      "ad": "İmar et",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "divan",
+      "ad": "Divan kur, adalet dağıt",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "mevsimdeBir": true
+    },
+    {
+      "id": "ilan",
+      "ad": "Hükümdarlık ilan et",
+      "sinif": "divan",
+      "divanGucu": 2
+    },
+    {
+      "id": "tertip",
+      "ad": "Tertip kur",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "tertipUygula",
+      "ad": "Tertibi uygula",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "tedbir",
+      "ad": "Tedbir al",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "iade",
+      "ad": "Sığınan kardeşin iadesini iste",
+      "sinif": "divan",
+      "divanGucu": 2,
+      "mevsimdeBir": true
+    },
+    {
+      "id": "infaz",
+      "ad": "Tutsak kardeşi idam ettir",
+      "sinif": "divan",
+      "divanGucu": 2
+    },
+    {
+      "id": "saliver",
+      "ad": "Tutsak kardeşi salıver",
+      "sinif": "divan",
+      "divanGucu": 1
+    },
+    {
+      "id": "siginma",
+      "ad": "Başka saraya sığın",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "beklemeGun": 360
+    },
+    {
+      "id": "kacis",
+      "ad": "Kaçmayı dene",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "mevsimdeBir": true
+    },
+    {
+      "id": "ata",
+      "ad": "Makama ata",
+      "sinif": "serbest"
+    },
+    {
+      "id": "siyaset",
+      "ad": "Siyaset değiştir",
+      "sinif": "serbest"
+    },
+    {
+      "id": "tertipBirak",
+      "ad": "Tertipten vazgeç",
+      "sinif": "serbest"
+    },
+    {
+      "id": "yuruyusIptal",
+      "ad": "Yürüyüş emrini geri al",
+      "sinif": "serbest"
+    },
+    {
+      "id": "durus",
+      "ad": "Ordunun duruşunu değiştir",
+      "sinif": "serbest"
+    },
+    {
+      "id": "bekle",
+      "ad": "Bekle",
+      "sinif": "serbest"
+    }
+  ],
   "zorluklar": {
     "celebi": {
       "ad": "Çelebi (kolay)",

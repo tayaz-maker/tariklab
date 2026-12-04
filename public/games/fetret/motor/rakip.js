@@ -2,7 +2,7 @@ import { zarAralik } from "./rng.js";
 import {
   ahitBul, bolgeleri, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda,
 } from "./durum.js";
-import { askerKotasi, bedel, gecerliEylemler, orduTavani, SINIF } from "./eylemler.js";
+import { askerKotasi, bedel, gecerliEylemler, orduTavani } from "./eylemler.js";
 import { bogazAcik } from "./sadakat.js";
 import { garnizonGucu, intikalHedefleri, muharebeGucu, seferHedefleri, seferTahmini, tahtSehri } from "./savas.js";
 import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
@@ -162,7 +162,7 @@ function merkezTehditleri(durum, veri, p, merkez) {
 export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   const s = durum.sehzadeler[p];
   const k = veri.sehzade[p].kisilik;
-  const eylemler = gecerliEylemler(durum, veri, p).filter((e) => SINIF[e.tip] === "ordu");
+  const eylemler = gecerliEylemler(durum, veri, p).filter((e) => veri.karar[e.tip].sinif === "ordu");
   if (!eylemler.length) return null;
   // Tarihî modda rakip Musa tarihteki ana hattı izler: Eflak'a çıkana dek (ya da 1410'a dek) sürgünde bekler.
   if (p === "musa" && p !== durum.oyuncu && durum.mod === "tarihi" && s.durum === "surgun" && !durum.bayraklar.musaGecti && durum.tur < 30) return null;
@@ -482,7 +482,7 @@ export function yzDivanEylemi(durum, veri, p) {
   let enPuan = 4;
   const baglam = divanBaglami(durum, veri, p);
   for (const e of gecerliEylemler(durum, veri, p)) {
-    if (SINIF[e.tip] !== "divan") continue;
+    if (veri.karar[e.tip].sinif !== "divan") continue;
     const puan = divanPuani(durum, veri, p, e, baglam) + zarAralik(durum, 0, 4);
     if (puan > enPuan) {
       enPuan = puan;

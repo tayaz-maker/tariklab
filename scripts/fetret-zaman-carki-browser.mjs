@@ -307,6 +307,14 @@ try {
   // Olay motoru: gecikmeli olay vakti gelince karar olarak çıkar; seçim bir etken bırakır, Divan sekmesinde görünür.
   const e = await oyunAc({ width: 1366, height: 768 }, "?sehzade=suleyman&tohum=olay1");
   await pencereleriKapat(e);
+  // Karar tablosu: iki eylemlik kararlar notta sayılır; düğmesinde iki baklava durur.
+  assert.match(
+    await e.textContent('[data-is="karar-notu"]'),
+    /hükümdarlık ilan et.*2 eylemlik ister/,
+  );
+  const ilanDugmesi = e.locator('[data-tip="ilan"]').first();
+  if (await ilanDugmesi.count())
+    assert.equal(await ilanDugmesi.locator('.eylem-divan[data-divan="2"]').count(), 1);
   await e.evaluate(() => {
     const d = window.__fetret.durum();
     d.gecikenler.push({
