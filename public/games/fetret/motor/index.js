@@ -17,14 +17,14 @@ import { turAdi, turBilgisi } from "./takvim.js";
 import { sadakatBaslat } from "./sadakat.js";
 import { sonucKontrol } from "./kardes.js";
 import { konumlariDuzelt, kusatmaSuresi } from "./savas.js";
-import { DIVAN, EYLEM_ADI, SINIF, divanArtisi, eylemAyni, eylemMetni, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduTavani } from "./eylemler.js";
+import { DIVAN, divanArtisi, kararBedeli, eylemAyni, eylemMetni, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduTavani } from "./eylemler.js";
 import { bekleyenleriAyikla, dunyaTakvimi, gunIsleIc, kararUygulaIc, turBasi, turSonu, yzOyna } from "./tur.js";
 import { gelirDokumu, giderDokumu, ucretliSayisi } from "./ekonomi.js";
 import { tertipMetni } from "./tertip.js";
 import { sozTutIc, sozVerIc } from "./soz.js";
 import { anlatiSayIc, anlatiYazIc } from "./anlati.js";
 
-export { MESRUIYET, MESRUIYET_ADI, SEHZADELER, ETIKETLER, BECERILER, BECERI_ADI, AKTOR_TURLERI, AKTOR_TUR_ADI, TEMALAR, KOSUL_ANAHTARLARI, ETKI_ANAHTARLARI, veriHazirla, veriDenetle } from "./veri.js";
+export { MESRUIYET, MESRUIYET_ADI, SEHZADELER, ETIKETLER, BECERILER, BECERI_ADI, AKTOR_TURLERI, AKTOR_TUR_ADI, TEMALAR, KOSUL_ANAHTARLARI, ETKI_ANAHTARLARI, KARAR_SINIFLARI, veriHazirla, veriDenetle } from "./veri.js";
 export { TUR_SAYISI, MEVSIMLER, BASLANGIC_YILI, turBilgisi, turAdi, tarihtenTura } from "./takvim.js";
 export { OYUN_KIMLIGI, DURUM_SURUMU, MODLAR, klon, yasayanlar, serbestler, bolgeleri, beyPayi, hamGelir, insanGucu, gucPuani, gucPayi, servetPayi, mesruiyetOrtalamasi, taraftarlar, makamSahibi, makamBecerisi, ahitBul, kusatmasi, icerde, ittifakli, siyasetCarpani, musaYolda, ilGeliri, ilVerimi } from "./durum.js";
 export { ESIK, sadakatDokumu, sadakatHedefi, erisir, bogazAcik, gemiDostu } from "./sadakat.js";
@@ -32,7 +32,7 @@ export { KAN_BEDELI, FETVA_ESIGI, MERHAMET, fetvaEsigi, olumEtiketi, iddiaciSuru
 export { EN_AZ_SEFER_ASKERI, DURUSLAR, DURUS_ADI, AHIT_BOZMA, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, seferTahmini, yurtCarpani, tehditler } from "./savas.js";
 export { TERTIP_TURLERI, tertipHizi, kesifOlasiligi, tertipBasariOlasiligi, tertipSecenekleri, tertipMetni, sucOrtaklari } from "./tertip.js";
 export { AHIT_SURESI, AHIT_ADI, ahitDegerlendir } from "./ahit.js";
-export { DIVAN, divanArtisi, MALIYET, SINIF, EYLEM_ADI, SALMA_ARASI, SALMA_CARPANI, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi, TARAFTAR_BOLUGU } from "./eylemler.js";
+export { DIVAN, divanArtisi, MALIYET, SALMA_CARPANI, kararBedeli, beklemeKalan, divanYeter, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi, TARAFTAR_BOLUGU } from "./eylemler.js";
 export { EKONOMI, UCRETLI, gelirDokumu, giderDokumu, dengeDestegi, ucretliSayisi, ucretliBedeli } from "./ekonomi.js";
 export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri, olayUygun } from "./kartlar.js";
 export { ETKEN_ALANLARI, OLAY, etkenCarpani, etkenEkle, etkenleri, etkenToplami, gunlukOlasilik, toplamOlasilik, olayTohumu } from "./olay.js";
@@ -64,11 +64,11 @@ export function yeniOyun(veri, ayar = {}) {
 /** Oyuncunun o an yapabileceği eylemler; her biri okunur metni ve sınıfıyla (ordu / divan / serbest). */
 export function eylemler(durum, veri) {
   if (durum.sonuc || durum.bekleyen.length) return [];
-  return gecerliEylemler(durum, veri, durum.oyuncu).map((e) => ({ ...e, sinif: SINIF[e.tip], ad: EYLEM_ADI[e.tip], metin: eylemMetni(durum, veri, e) }));
+  return gecerliEylemler(durum, veri, durum.oyuncu).map((e) => ({ ...e, sinif: veri.karar[e.tip].sinif, ad: veri.karar[e.tip].ad, divanGucu: kararBedeli(veri, e.tip), metin: eylemMetni(durum, veri, e) }));
 }
 
 function eylemiAyikla(eylem) {
-  const { sinif: _s, ad: _a, metin: _m, ...cekirdek } = eylem ?? {};
+  const { sinif: _s, ad: _a, metin: _m, divanGucu: _d, ...cekirdek } = eylem ?? {};
   return cekirdek;
 }
 

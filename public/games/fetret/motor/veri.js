@@ -31,6 +31,9 @@ export const ETKI_ANAHTARLARI = [
   "makam", "ahit", "etken", "gecikme",
 ];
 
+/** Karar (eylem) sınıfları: "ordu" mevsimde bir kez emir alır, "divan" Divan Gücü harcar, "serbest" bedelsizdir. */
+export const KARAR_SINIFLARI = ["ordu", "divan", "serbest"];
+
 /** Etkenin (süreli değiştirici) dokunabildiği alanlar: gelir, bakim, muharebe oran (0.1 = %10); divan aylık puan. */
 export const ETKEN_ALANLARI = ["gelir", "bakim", "muharebe", "divan"];
 /** Rastgele olayın en kısa ortalama gerçekleşme süresi (gün). */
@@ -94,6 +97,9 @@ export function veriHazirla({ tarih, oyun, kartlar }) {
     makamSirasi: oyun.makamlar.map((m) => m.id),
     siyaset: Object.fromEntries(oyun.siyasetler.map((s) => [s.id, s])),
     siyasetSirasi: oyun.siyasetler.map((s) => s.id),
+    // Kararlar: her eylem türünün adı, sınıfı, Divan Gücü bedeli ve bekleme kuralı (eylemler.js bunu okur).
+    karar: Object.fromEntries(oyun.kararlar.map((k) => [k.id, k])),
+    kararSirasi: oyun.kararlar.map((k) => k.id),
     ozellik: oyun.ozellikler,
     zorluk: oyun.zorluklar,
     hedef: Object.fromEntries(oyun.hedefler.map((h) => [h.id, h])),
@@ -189,6 +195,17 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
   benzersiz("aktör", dizi(oyun?.aktorler));
   benzersiz("hedef", dizi(oyun?.hedefler));
   benzersiz("siyaset", dizi(oyun?.siyasetler));
+  benzersiz("karar", dizi(oyun?.kararlar));
+  if (!dizi(oyun?.kararlar).length) s.push("kararlar: liste yok ya da boş");
+  for (const k of dizi(oyun?.kararlar)) {
+    const ad = `karar ${k.id ?? "?"}`;
+    if (!/^[a-zA-Z]+$/.test(k.id ?? "")) s.push(`${ad}: id yalnız harf içermeli`);
+    if (typeof k.ad !== "string" || k.ad.length < 3) s.push(`${ad}: ad zorunlu`);
+    if (!KARAR_SINIFLARI.includes(k.sinif)) s.push(`${ad}: sınıf 'ordu', 'divan' ya da 'serbest' olmalı`);
+    if (k.sinif === "divan" ? !(Number.isInteger(k.divanGucu) && k.divanGucu >= 1 && k.divanGucu <= 3) : k.divanGucu !== undefined) s.push(`${ad}: Divan Gücü bedeli yalnız divan kararında olur ve 1-3 olmalı`);
+    if (k.beklemeGun !== undefined && !(Number.isInteger(k.beklemeGun) && k.beklemeGun >= 30 && k.beklemeGun <= 3600)) s.push(`${ad}: beklemeGun 30-3600 olmalı`);
+    if (k.mevsimdeBir !== undefined && k.mevsimdeBir !== true) s.push(`${ad}: mevsimdeBir yalnız true olabilir`);
+  }
 
   for (const b of dizi(oyun?.bolgeler)) {
     if (!["rumeli", "anadolu"].includes(b.yaka)) s.push(`il ${b.id}: yaka hatalı`);
