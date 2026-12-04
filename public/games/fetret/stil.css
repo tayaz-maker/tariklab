@@ -1942,10 +1942,6 @@ details > summary {
   overflow-wrap: anywhere;
 }
 
-.kaynaklar li.kaynak-kurgu {
-  font-style: italic;
-}
-
 .kaynak-tur {
   color: var(--soluk);
 }

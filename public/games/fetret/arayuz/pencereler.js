@@ -72,7 +72,7 @@ function kaynakListesi(veri, anahtarlar) {
     anahtarlar.map((k) => {
       const kay = veri.kaynak[k];
       if (!kay) return null;
-      if (kay.tur === "kurgu") return h("li", { class: "kaynak-kurgu", "data-is": "kurgu-kaynak" }, kay.kunye);
+      if (kay.tur === "kurgu") return h("li", { "data-is": "kurgu-kaynak", style: { fontStyle: "italic" } }, kay.kunye);
       return h("li", {}, kay.url ? h("a", { href: kay.url, target: "_blank", rel: "noopener noreferrer" }, kay.kunye) : kay.kunye);
     }),
   );
