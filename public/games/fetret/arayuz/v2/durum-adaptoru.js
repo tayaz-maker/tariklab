@@ -16,6 +16,16 @@ import { etkiParcalari } from "../parcalar.js";
 
 /** Saat tercihleri eski arayüzle aynı anahtarda durur (gün dışında: gün oyun kaydındadır). */
 const SAAT_ANAHTARI = "tariklab.fetret.saat";
+
+/**
+ * Motorun yazısız gönderdiği karar seçenekleri (tutsak ve ahit kararları): yazıları kabukta "secenek." önekiyle
+ * metin.js'de. Kart seçeneklerinin yazısı kart verisinden gelir. Liste testte iki motorun kaynağıyla karşılaştırılır.
+ */
+export const METINSIZ_SECENEKLER = Object.freeze(["oldur", "hapset", "saliver", "kabul", "ret"]);
+/** Oyun sonu durumları (motor/kardes.js): kabukta "son." önekiyle. Liste testte iki motorun kaynağıyla karşılaştırılır. */
+export const SONUC_DURUMLARI = Object.freeze(["zafer", "olum", "fetret"]);
+/** Yazısız seçenek: bilinmeyen bir kimlik ham "secenek.x" anahtarı yerine kimliğin kendisiyle gösterilir. */
+const metinsiz = (id) => (METINSIZ_SECENEKLER.includes(id) ? null : String(id));
 /** Kart kaynağı kurgu ise bu anahtar ilk sıradadır (yığında motordan gelir). */
 const KURGU_YEDEK = "KURGU";
 
@@ -280,7 +290,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
       esir: b.esir,
       esirAd: ad(b.esir),
       fetva: ongoru ? { var: Boolean(ongoru.fetva), esik: ongoru.fetvaEsigi ?? null } : null,
-      secenekler: (b.secenekler ?? []).map((id) => ({ id, metin: null, etiket: ongoru?.[id]?.etiket ?? null, etkiSatirlari: satirlar(etkisi(ongoru?.[id])), zar: null })),
+      secenekler: (b.secenekler ?? []).map((id) => ({ id, metin: metinsiz(id), etiket: ongoru?.[id]?.etiket ?? null, etkiSatirlari: satirlar(etkisi(ongoru?.[id])), zar: null })),
       kapaliSecenekler: [],
     };
   }
@@ -304,7 +314,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
         retKini: motor.AHIT_RET_KINI ?? null,
       },
       // Olaya bağlı ahitte (Kırşehir) eski arayüz gibi: kabul tarihte olan, ret alternatif.
-      secenekler: (b.secenekler ?? []).map((id) => ({ id, metin: null, etiket: b.olay ? ({ kabul: "tarihte_olan", ret: "alternatif" }[id] ?? null) : null, etkiSatirlari: [], zar: null })),
+      secenekler: (b.secenekler ?? []).map((id) => ({ id, metin: metinsiz(id), etiket: b.olay ? ({ kabul: "tarihte_olan", ret: "alternatif" }[id] ?? null) : null, etkiSatirlari: [], zar: null })),
       kapaliSecenekler: [],
     };
   }
@@ -481,7 +491,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
       if (b.tip === "kart" && veri.kart[b.kart]) return { ...ortak, ...kartGorunumu(b) };
       if (b.tip === "esir") return { ...ortak, ...esirGorunumu(b) };
       if (b.tip === "ahit") return { ...ortak, ...ahitGorunumu(b) };
-      return { ...ortak, tip: b.tip, secenekler: (b.secenekler ?? []).map((id) => ({ id, metin: null, etiket: null, etkiSatirlari: [], zar: null })), kapaliSecenekler: [] };
+      return { ...ortak, tip: b.tip, secenekler: (b.secenekler ?? []).map((id) => ({ id, metin: metinsiz(id), etiket: null, etkiSatirlari: [], zar: null })), kapaliSecenekler: [] };
     },
 
     kararVer(secim) {
@@ -606,7 +616,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
     oyunSonu() {
       if (!durum?.sonuc) return null;
       const s = durum.sonuc;
-      return { durum: s.durum ?? null, tur: s.tur ?? null, kazanan: s.kazanan ?? null, kazananAd: ad(s.kazanan), alt: s.alt ?? null };
+      // Bilinmeyen durum adı gösterilmez (ekranda ham "son.x" anahtarı çıkardı).
+      return { durum: SONUC_DURUMLARI.includes(s.durum) ? s.durum : null, tur: s.tur ?? null, kazanan: s.kazanan ?? null, kazananAd: ad(s.kazanan), alt: s.alt ?? null };
     },
 
     // ------------------------------------------------ dil

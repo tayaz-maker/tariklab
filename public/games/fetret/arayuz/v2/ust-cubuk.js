@@ -67,7 +67,8 @@ export function ustCubukKur(A, eylem) {
         h("p", { class: "v2-ipucu-not" }, `${m("secim.hayali")}: ${m("secim.hayaliIpucu")}`),
       ];
     },
-    { tetik: "tik" },
+    // Telefonda ipucu adlı bir sayfa (dialog) olarak açılır; şehzade oyun boyunca değişmez.
+    { tetik: "tik", etiket: A.ustCubuk().sehzade.ad },
   );
 
   function hazineIpucu() {
@@ -129,7 +130,7 @@ export function ustCubukKur(A, eylem) {
   // (İmlecin altındaki öğe her gün değişseydi tarayıcı yeni pointerover verir, ipucunun 220 ms'lik açılışı hiç dolmazdı;
   // her <use> da simge dosyasını yeniden isterdi.)
   el.tarih = h("button", { type: "button", class: "v2-tarih", "data-is": "tarih" }, (el.tarihAna = h("span", { class: "v2-tarih-ana" })), (el.tarihAlt = h("span", { class: "v2-tarih-alt" })));
-  ipucu(el.tarih, tarihIpucu, { tetik: "tik" });
+  ipucu(el.tarih, tarihIpucu, { tetik: "tik", etiket: m("ust.zaman") });
   el.oynat = h("button", { type: "button", class: "dgm dgm-koyu dgm-simge v2-oynat", "data-is": "oynat", onclick: () => eylem.oynat() });
   el.hizSayi = h("span", { class: "v2-hiz-sayi sayi" });
   el.hiz = h("button", { type: "button", class: "dgm dgm-koyu dgm-simge v2-hiz", "data-is": "hiz", onclick: () => eylem.hiz() }, ikon("hizli"), el.hizSayi);

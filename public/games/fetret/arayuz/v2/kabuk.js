@@ -3,7 +3,7 @@
 
 import { yukle } from "./durum-adaptoru.js";
 import { doldur, h } from "./dom.js";
-import { ipucuKapat, ipucuKur } from "./ipucu.js";
+import { ipucuKapat, ipucuKur, ipucuYenile } from "./ipucu.js";
 import { ustCubukKur } from "./ust-cubuk.js";
 import { secimEkraniKur } from "./secim.js";
 import { olayPenceresiKur } from "./olay.js";
@@ -78,6 +78,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     oyun?.abonelik?.();
     oyun?.boyGozlem?.disconnect();
     oyun?.olay?.birak();
+    oyun?.cekmece?.birak();
     oyun = null;
     ipucuKapat();
   }
@@ -144,12 +145,13 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
 
     const abonelik = A.abone((e) => {
       ust.guncelle();
+      ipucuYenile();
       if (e.sebep !== "saat") sekmeler.guncelle();
       olay.guncelle();
       pencereyiYansit();
       if (e.sebep === "gun" || e.sebep === "mevsim") for (const g of (e.yeniHaberler ?? []).slice(-2)) bildir(g.metin);
     });
-    oyun = { abonelik, boyGozlem, olay, ust };
+    oyun = { abonelik, boyGozlem, olay, ust, cekmece };
     ust.guncelle();
     sekmeler.sec("divan");
     olay.guncelle();
@@ -167,8 +169,11 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       sonZaman = simdi;
       const r = A.saatKare(dt, { pencereAcik: oyun.olay.acikMi() });
       // Bağdaştırıcı olağan günde abonelere haber vermez (ay başı, haber, kuşatma dışında); tarih ve sayılar her
-      // işlenen günde burada tazelenir. Paneller ve pencere yalnız bildirimle yenilenir.
-      if (r?.islenenGun && oyun) oyun.ust.guncelle();
+      // işlenen günde burada tazelenir (açık ipucu da). Paneller ve pencere yalnız bildirimle yenilenir.
+      if (r?.islenenGun && oyun) {
+        oyun.ust.guncelle();
+        ipucuYenile();
+      }
       if (A.saatDurumu()?.calisiyor) kare = requestAnimationFrame(adim);
     };
     kare = requestAnimationFrame(adim);

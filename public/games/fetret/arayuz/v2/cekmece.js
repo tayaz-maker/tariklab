@@ -98,10 +98,14 @@ export function cekmeceKur(sekmeler) {
     if (e.key === "Escape" && telefon() && durum !== "kapali") kapatVeDon();
   });
 
-  // Ekran düzeni değişince (döndürme, pencere boyu) inert durumu yeniden değerlendirilir.
-  for (const sorgu of ["(max-width: 599.98px)", "(max-height: 480px) and (orientation: landscape)"]) {
-    window.matchMedia(sorgu).addEventListener("change", () => ayarla(durum));
-  }
+  // Ekran düzeni değişince (döndürme, pencere boyu) inert durumu yeniden değerlendirilir. Dinleyiciler pencereye
+  // bağlıdır: oyun kaldırılınca `sorgulariBirak` ile çözülür, yoksa her yeni oyun eskisinin panelini bellekte tutar.
+  const duzenDegisti = () => ayarla(durum);
+  const sorgular = ["(max-width: 599.98px)", "(max-height: 480px) and (orientation: landscape)"].map((s) => window.matchMedia(s));
+  for (const q of sorgular) q.addEventListener("change", duzenDegisti);
+  const sorgulariBirak = () => {
+    for (const q of sorgular) q.removeEventListener("change", duzenDegisti);
+  };
 
   /** Alt gezintiden seçim: aynı sekmeye yeniden dokunmak çekmeceyi kapatır. */
   function altSecildi(id) {
@@ -113,5 +117,5 @@ export function cekmeceKur(sekmeler) {
   }
 
   ayarla("kapali");
-  return { kok, ayarla, durum: () => durum, altSecildi };
+  return { kok, ayarla, durum: () => durum, altSecildi, birak: sorgulariBirak };
 }

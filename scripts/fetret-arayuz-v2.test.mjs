@@ -7,8 +7,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+// Kaynaklar düzenli ifadeyle değil, ESLint'in ayrıştırıcısıyla (espree) okunur: yorum, dizgi ve ters tırnak biçimleri
+// yanıltamaz. espree, package.json'daki eslint'in kendi bağımlılığıdır; onun yanından çözülür.
+const espree = createRequire(createRequire(import.meta.url).resolve("eslint/package.json"))("espree");
 
 const KOK = fileURLToPath(new URL("..", import.meta.url));
 const OYUN = process.env.FETRET_V2_KOK || join(KOK, "public/games/fetret");
@@ -28,17 +33,41 @@ const bellekDepo = (ilk = {}) => {
 const jsDosyalari = readdirSync(V2).filter((d) => d.endsWith(".js"));
 const kaynak = Object.fromEntries(jsDosyalari.map((d) => [d, readFileSync(join(V2, d), "utf8")]));
 
-/** Blok yorumları ve satır yorumlarını atar ("https://" gibi : ve tırnak ardındaki // korunur). */
-const yorumsuz = (metin) => metin.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
-/** Statik, yan etkili ve dinamik içe alma yolları (çift, tek ya da ters tırnak). */
-function iceAlmalar(metin) {
-  return [...yorumsuz(metin).matchAll(/\b(?:from|import)\s*\(?\s*(["'`])([^"'`$]+)\1/g)].map((m) => m[2]);
+/** Modül olarak ayrıştırır. */
+const agac = (metin) => espree.parse(metin, { ecmaVersion: "latest", sourceType: "module", range: true });
+/** Ağaçtaki bütün düğümler (derinlemesine). */
+function* dugumler(n) {
+  if (!n || typeof n.type !== "string") return;
+  yield n;
+  for (const v of Object.values(n)) {
+    if (Array.isArray(v)) {
+      for (const x of v) if (x && typeof x.type === "string") yield* dugumler(x);
+    } else if (v && typeof v.type === "string") yield* dugumler(v);
+  }
 }
+/** Düz dizgi değeri: "a", 'a' ya da `a` (${...} içermeyen); değilse null. */
+const dizgi = (n) => (n?.type === "Literal" && typeof n.value === "string" ? n.value : n?.type === "TemplateLiteral" && !n.expressions.length ? n.quasis[0].value.cooked : null);
+/** Koşullu ve mantıksal ifadelerin yaprakları: m(k ? "a" : "b"), ikon(x ?? "y"). */
+const yapraklar = (n) => (n?.type === "ConditionalExpression" ? [...yapraklar(n.consequent), ...yapraklar(n.alternate)] : n?.type === "LogicalExpression" ? [...yapraklar(n.left), ...yapraklar(n.right)] : [n]);
+/** Adı verilen işleve yapılan çağrılar: [{ dugum, kaynak }]. */
+const cagrilar = (metin, ad) => [...dugumler(agac(metin))].filter((n) => n.type === "CallExpression" && n.callee.type === "Identifier" && n.callee.name === ad);
+/** Statik, yeniden dışa veren ve dinamik içe alma yolları; yolu düz dizgi olmayan dinamik içe almalar ayrıca sayılır. */
+function iceAlmaOku(metin) {
+  const yollar = [];
+  let okunamayan = 0;
+  for (const n of dugumler(agac(metin))) {
+    if ((n.type === "ImportDeclaration" || n.type === "ExportAllDeclaration" || n.type === "ExportNamedDeclaration") && n.source) yollar.push(n.source.value);
+    else if (n.type === "ImportExpression") {
+      const d = dizgi(n.source);
+      if (d === null) okunamayan++;
+      else yollar.push(d);
+    }
+  }
+  return { yollar, okunamayan };
+}
+const iceAlmalar = (metin) => iceAlmaOku(metin).yollar;
 /** Yolu düz dizgi olmayan dinamik içe almalar (değişken, new URL(...), ${...}): denetlenemez, sayıları 0 olmalı. */
-function okunamayanDinamikler(metin) {
-  const kod = yorumsuz(metin);
-  return [...kod.matchAll(/\bimport\s*\(/g)].length - [...kod.matchAll(/\bimport\s*\(\s*(["'`])[^"'`$]+\1\s*\)/g)].length;
-}
+const okunamayanDinamikler = (metin) => iceAlmaOku(metin).okunamayan;
 /** Yolu arayuz/v2'ye göre çözer: "./../../motor/x.js" gibi dolambaçlı yollar da gerçek yerine iner. */
 const coz = (yol) => new URL(yol, "file:///k/arayuz/v2/").pathname;
 
@@ -62,6 +91,9 @@ test("yalnız bağdaştırıcı motoru ve eski arayüz modüllerini içe alır",
   assert.equal(coz("./../../motor/c.js"), "/k/motor/c.js");
   for (const x of ['import(new URL("../../motor/index.js", import.meta.url).href)', "import(yol)", "import(`../../motor/${ad}.js`)"]) assert.equal(okunamayanDinamikler(x), 1, x);
   assert.equal(okunamayanDinamikler('const k = new URL("https://ornek/", import.meta.url); // import(x)\nimport("./a.js");'), 0);
+  // Satır yorumundaki "/*" sonraki içe almayı gizleyemez; yeniden dışa vermeler de içe almadır.
+  assert.deepEqual(iceAlmalar('// a/*.js\nimport "../../motor/e.js";\n/* */'), ["../../motor/e.js"]);
+  assert.deepEqual(iceAlmalar('export { f } from "../../motor/f.js";\nexport * from "./g.js";\nconst s = "import \'../../motor/h.js\'";'), ["../../motor/f.js", "./g.js"]);
   // Eski arayüzün uygulama, sekme, panel ve pencere dosyaları hiç içe alınmaz.
   for (const [ad, metin] of Object.entries(kaynak)) {
     for (const yol of iceAlmalar(metin)) assert.doesNotMatch(yol, /uygulama\.js|sekmeler\.js|panel-|pencereler\.js|harita\.js|anlati\.js|zaman-carki/, `${ad}: ${yol}`);
@@ -76,11 +108,18 @@ test("kabuk ham durumu okumaz, yalnız bağdaştırıcının görünüm nesneler
   }
 });
 
+/** title'a yazan her biçim: { title }, { "title": x }, el.title, el["title"], setAttribute("title", …). */
+function titleKullanimi(metin) {
+  const ad = (k) => (k?.type === "Identifier" ? k.name : dizgi(k));
+  return [...dugumler(agac(metin))].filter(
+    (n) => (n.type === "Property" && !n.computed && ad(n.key) === "title") || (n.type === "MemberExpression" && (n.computed ? dizgi(n.property) : n.property.name) === "title") || dizgi(n) === "title",
+  ).length;
+}
+
 test("bilgi title özniteliğine konmaz (ipucu sistemi tek yol)", () => {
-  for (const [ad, metin] of Object.entries(kaynak)) {
-    const kod = metin.replace(/^\s*\/\/.*$/gm, "");
-    assert.doesNotMatch(kod, /\btitle\s*:|["']title["']/, `${ad}: title kullanılmış`);
-  }
+  for (const [ad, metin] of Object.entries(kaynak)) assert.equal(titleKullanimi(metin), 0, `${ad}: title kullanılmış`);
+  for (const x of ["h('p', { title: 'x' })", "const title = 1; h('p', { title })", "el.title = 'x'", "el['title'] = 'x'", "el.setAttribute(`title`, 'x')"]) assert.ok(titleKullanimi(x) > 0, `denetçi kaçırdı: ${x}`);
+  assert.equal(titleKullanimi("const baslik = 'x'; // title\n/* el.title */"), 0);
   const sayfa = readFileSync(join(V2, "index.html"), "utf8");
   assert.doesNotMatch(sayfa.replace(/<title>[^<]*<\/title>/, ""), /\btitle=/, "index.html: title özniteliği");
 });
@@ -88,63 +127,135 @@ test("bilgi title özniteliğine konmaz (ipucu sistemi tek yol)", () => {
 test("arayüz metinleri metin.js sözlüğünde; kullanılmayan anahtar yok", async () => {
   const { ANAHTARLAR } = await import(pathToFileURL(join(V2, "metin.js")).href);
   const anahtarlar = new Set(ANAHTARLAR);
+  // m(...) çağrısının ilk bağımsız değişkeni: düz anahtar ("a", 'a', `a`), koşullu düz anahtarlar (k ? "a" : "b") ya da
+  // tek değişkenli önek (`sekme.${id}`). Başka biçim (değişken, iki parçalı şablon) denetlenemez: test düşer.
+  const okuAnahtarlar = (metin) => {
+    const duz = new Set();
+    const onekler = new Set();
+    const okunamayan = [];
+    for (const n of cagrilar(metin, "m")) {
+      for (const y of yapraklar(n.arguments[0])) {
+        const d = dizgi(y);
+        if (d !== null) duz.add(d);
+        else if (y?.type === "TemplateLiteral" && y.expressions.length === 1 && y.quasis[1].value.cooked === "" && /^[a-z][\w.]*\.$/i.test(y.quasis[0].value.cooked)) onekler.add(y.quasis[0].value.cooked);
+        else okunamayan.push(y ? metin.slice(...y.range) : "(boş)");
+      }
+    }
+    return { duz, onekler, okunamayan };
+  };
+  // Denetçinin kendisi: tırnağın türü ve yorum yanıltmaz.
+  const oz = okuAnahtarlar("m(`a.b`); m('c.d'); m(k ? \"e.f\" : `g.h`); m(`p.${x}`); // m(\"y.z\")\nm(anahtar);");
+  assert.deepEqual([[...oz.duz], [...oz.onekler], oz.okunamayan], [["a.b", "c.d", "e.f", "g.h"], ["p."], ["anahtar"]]);
+
   const duz = new Set();
   const onekler = new Set();
   for (const [ad, metin] of Object.entries(kaynak)) {
     if (ad === "metin.js") continue;
-    for (const m of metin.matchAll(/\bm\(\s*"([^"]+)"/g)) duz.add(m[1]);
-    for (const m of metin.matchAll(/\bm\(\s*`([^`$]*)\$\{/g)) onekler.add(m[1]);
+    const o = okuAnahtarlar(metin);
+    assert.deepEqual(o.okunamayan, [], `${ad}: anahtarı okunamayan m() çağrısı`);
+    for (const a of o.duz) duz.add(a);
+    for (const a of o.onekler) onekler.add(a);
   }
+  assert.ok(duz.has("olay.ahitSure.saldirmazlik") && duz.has("secim.rakipCekingen"), "koşullu anahtarlar okunamadı");
   for (const a of duz) assert.ok(anahtarlar.has(a), `metin.js'de yok: ${a}`);
-  // Koşullu seçilen anahtarlar (m(kosul ? "a" : "b")): ilk bağımsız değişkendeki anahtar biçimli bütün dizgiler var olmalı.
-  const kosullu = new Set();
-  for (const [ad, metin] of Object.entries(kaynak)) {
-    if (ad === "metin.js") continue;
-    for (const x of metin.matchAll(/\bm\(([^,()]*(?:\([^()]*\)[^,()]*)*)/g)) for (const d of x[1].matchAll(/["']([a-z]\w*(?:\.\w+)+)["']/g)) kosullu.add(d[1]);
-  }
-  assert.ok(kosullu.has("olay.ahitSure.saldirmazlik") && kosullu.has("secim.rakipCekingen"), "koşullu anahtarlar okunamadı");
-  for (const a of kosullu) assert.ok(anahtarlar.has(a), `metin.js'de yok: ${a}`);
   // Önekle kurulan anahtarlar (m(`sekme.${id}`)): değerler bildirilmiş bir kaynaktan gelir ve önekin anahtarları o
-  // kaynağın değerleriyle birebir aynıdır (fazlası artık, eksiği ekranda ham anahtar). Soneki motor verisinden gelen
-  // öneklerde (karar seçeneği kimlikleri, oyun sonu durumu) yalnız en az bir anahtarın varlığı denetlenir.
+  // kaynağın değerleriyle birebir aynıdır (fazlası artık, eksiği ekranda ham anahtar). Motordan gelen değerlerin
+  // listeleri bağdaştırıcıdadır; motor kaynağıyla ayrı testte karşılaştırılır.
   const { SEKMELER, DAHA, PANEL_SINIFLARI, HEDEF_DURUMLARI } = await import(pathToFileURL(join(V2, "sekme.js")).href);
+  const { METINSIZ_SECENEKLER, SONUC_DURUMLARI } = await import(pathToFileURL(join(V2, ADAPTOR)).href);
   const ONEK_KAYNAKLARI = {
     "sekme.": [...SEKMELER.map((x) => x.id), DAHA],
     "panel.sinif.": [...PANEL_SINIFLARI],
     "panel.hedef.": [...HEDEF_DURUMLARI],
+    "secenek.": [...METINSIZ_SECENEKLER],
+    "son.": [...SONUC_DURUMLARI],
   };
-  const MOTOR_ONEKLERI = new Set(["secenek.", "son."]);
-  for (const o of onekler) assert.ok(o in ONEK_KAYNAKLARI || MOTOR_ONEKLERI.has(o), `"${o}" öneki için değer kaynağı bildirilmeli`);
-  for (const o of MOTOR_ONEKLERI) assert.ok([...anahtarlar].some((a) => a.startsWith(o)), `metin.js'de "${o}" ile başlayan anahtar yok`);
+  for (const o of onekler) assert.ok(o in ONEK_KAYNAKLARI, `"${o}" öneki için değer kaynağı bildirilmeli`);
   for (const [o, degerler] of Object.entries(ONEK_KAYNAKLARI)) {
     assert.ok(onekler.has(o), `"${o}" öneki kodda kullanılmıyor`);
     const beklenen = degerler.map((d) => o + d);
     for (const a of beklenen) assert.ok(anahtarlar.has(a), `metin.js'de yok: ${a}`);
-    const fazla = [...anahtarlar].filter((a) => a.startsWith(o) && !duz.has(a) && !kosullu.has(a) && !beklenen.includes(a));
+    const fazla = [...anahtarlar].filter((a) => a.startsWith(o) && !duz.has(a) && !beklenen.includes(a));
     assert.deepEqual(fazla, [], `"${o}" önekinde kaynağı olmayan anahtar`);
   }
-  const onekli = (a) => Object.keys(ONEK_KAYNAKLARI).some((o) => a.startsWith(o)) || [...MOTOR_ONEKLERI].some((o) => a.startsWith(o));
-  const kullanilmayan = [...anahtarlar].filter((a) => !duz.has(a) && !kosullu.has(a) && !onekli(a));
+  const onekli = (a) => Object.keys(ONEK_KAYNAKLARI).some((o) => a.startsWith(o));
+  const kullanilmayan = [...anahtarlar].filter((a) => !duz.has(a) && !onekli(a));
   assert.deepEqual(kullanilmayan, [], "kullanılmayan anahtarlar");
 });
 
-test("kabuğun adını yazdığı her simge simge kümesinde var", () => {
+test("kabuğun adını yazdığı her simge simge kümesinde var", async () => {
   const kume = readFileSync(join(OYUN, "varlik/ikon/ikonlar.svg"), "utf8");
   const var_ = new Set([...kume.matchAll(/<symbol id="ikon-([^"]+)"/g)].map((m) => m[1]));
   assert.ok(var_.size >= 89);
+  // ikon(...) çağrısının ilk bağımsız değişkeni düz ad ya da koşullu düz adlar olmalı; değilse değerlerinin kaynağı
+  // aşağıda bildirilir ve o kaynağın bütün değerleri denetlenir. Bildirilmemiş biçim test düşürür.
+  const { SEKMELER } = await import(pathToFileURL(join(V2, "sekme.js")).href);
+  const nesneDegerleri = (metin, ad) => {
+    const d = [...dugumler(agac(metin))].find((n) => n.type === "VariableDeclarator" && n.id.name === ad && n.init?.type === "ObjectExpression");
+    return d ? d.init.properties.map((p) => dizgi(p.value)) : [];
+  };
+  const A = await kur();
+  A.yeniOyun({ sehzade: "mehmed", tohum: "simge" });
+  const KAYNAKLAR = {
+    "sekme.js s.simge": SEKMELER.map((s) => s.simge),
+    "olay.js TEMA_SIMGESI[karar.tema]": nesneDegerleri(kaynak["olay.js"], "TEMA_SIMGESI"),
+    "ust-cubuk.js simge": cagrilar(kaynak["ust-cubuk.js"], "kaynakDugmesi").map((n) => dizgi(n.arguments[1])),
+    // Meşruiyet halkalarının simgeleri meşruiyet kimlikleridir (motor verisinden).
+    "ust-cubuk.js x.id": A.ustCubuk().mesruiyet.map((x) => x.id),
+  };
   const adlar = new Set();
-  for (const metin of Object.values(kaynak)) {
-    // ikon("ad") ve ikon(kosul ? "a" : "b"): ilk bağımsız değişkenin başındaki ya da ? ve : ardındaki dizgiler
-    // (=== "x" karşılaştırmaları simge adı değildir)
-    for (const m of metin.matchAll(/\bikon\(([^,)]*)/g)) for (const d of m[1].matchAll(/(?:^\s*|[?:]\s*)"([a-z0-9-]+)"/g)) adlar.add(d[1]);
-    // sekme tablosu ve tema → simge eşlemesi
-    for (const m of metin.matchAll(/\bsimge:\s*"([a-z0-9-]+)"/g)) adlar.add(m[1]);
-    const tema = metin.match(/TEMA_SIMGESI = (\{[^}]*\})/);
-    if (tema) for (const d of tema[1].matchAll(/:\s*"([a-z0-9-]+)"/g)) adlar.add(d[1]);
+  const kullanilan = new Set();
+  for (const [ad, metin] of Object.entries(kaynak)) {
+    for (const n of cagrilar(metin, "ikon")) {
+      for (const y of yapraklar(n.arguments[0])) {
+        const d = dizgi(y);
+        if (d !== null) {
+          adlar.add(d);
+          continue;
+        }
+        const anahtar = `${ad} ${y ? metin.slice(...y.range) : "(boş)"}`;
+        assert.ok(anahtar in KAYNAKLAR, `simge adının kaynağı bildirilmemiş: ${anahtar}`);
+        kullanilan.add(anahtar);
+      }
+    }
+  }
+  assert.deepEqual([...kullanilan].sort(), Object.keys(KAYNAKLAR).sort(), "bildirilen simge kaynaklarından biri artık kullanılmıyor");
+  for (const [anahtar, degerler] of Object.entries(KAYNAKLAR)) {
+    assert.ok(degerler.length && degerler.every((x) => typeof x === "string"), `${anahtar}: değerler okunamadı`);
+    for (const x of degerler) adlar.add(x);
   }
   assert.ok(adlar.size >= 25, `bulunan simge adı az: ${adlar.size}`);
   const eksik = [...adlar].filter((a) => !var_.has(a));
   assert.deepEqual(eksik, [], "simge kümesinde olmayan adlar");
+});
+
+test("motorun yazısız karar seçenekleri ve oyun sonu durumları bağdaştırıcının listesiyle aynı", async () => {
+  const { METINSIZ_SECENEKLER, SONUC_DURUMLARI } = await import(pathToFileURL(join(V2, ADAPTOR)).href);
+  const motorDosyalari = readdirSync(join(OYUN, "motor"), { recursive: true }).filter((d) => d.endsWith(".js"));
+  const secenekler = new Set();
+  const sonuclar = new Set();
+  let diziSayisi = 0;
+  for (const d of motorDosyalari) {
+    for (const n of dugumler(agac(readFileSync(join(OYUN, "motor", d), "utf8")))) {
+      // bekleyen karar: { secenekler: ["a", "b"] } (kart seçenekleri işlevle gelir, yazıları kart verisinde)
+      if (n.type === "Property" && n.key.name === "secenekler" && n.value.type === "ArrayExpression") {
+        diziSayisi++;
+        for (const e of n.value.elements) {
+          assert.ok(dizgi(e) !== null, `motor/${d}: seçenek kimliği düz dizgi değil`);
+          secenekler.add(dizgi(e));
+        }
+      }
+      // oyun sonu: durum.sonuc = { durum: "x", ... }
+      if (n.type === "AssignmentExpression" && n.left.type === "MemberExpression" && n.left.property.name === "sonuc" && n.right.type === "ObjectExpression") {
+        const p = n.right.properties.find((q) => q.key?.name === "durum");
+        assert.ok(p && dizgi(p.value) !== null, `motor/${d}: oyun sonu durumu düz dizgi değil`);
+        sonuclar.add(dizgi(p.value));
+      }
+    }
+  }
+  assert.ok(diziSayisi >= 3, `motorda seçenek dizisi az bulundu (${diziSayisi})`);
+  assert.deepEqual([...secenekler].sort(), [...METINSIZ_SECENEKLER].sort(), "motorun yazısız seçenekleri");
+  assert.deepEqual([...sonuclar].sort(), [...SONUC_DURUMLARI].sort(), "motorun oyun sonu durumları");
 });
 
 test("v2.css yalnız jeton kullanır: ham renk ve ham z-index yok", () => {

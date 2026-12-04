@@ -1,7 +1,8 @@
 // FETRET arayüz v2: ipucu sistemi (05-ui-kilavuzu §6 "İpucu", §1.3 iç içe ipucu, §8.2-5).
 //
 // - Fareyle: üzerine gelince 220 ms sonra açılır; ipucunun içine geçilebilir (iç içe terimler için).
-// - Klavyeyle: odaklanınca açılır, Escape kapatır.
+// - Klavyeyle: odaklanınca açılır, Escape kapatır. Kısa ekranda kutu kırpılıp kaydırılırsa çapa odaktayken oklar,
+//   PageUp/PageDown ve Home/End kutuyu kaydırır (yoksa kırpılan satırlara klavyeyle ulaşılamazdı).
 // - Dokunmatikte: "tık" ipuçları dokununca açılıp kapanır; öbürleri basılı tutunca (480 ms) açılır.
 // - Telefonda (< 600 px, yatay telefon hariç) ipucu ekranın altında bir sayfa olarak açılır ve kapat düğmesi taşır.
 // - İç içe en çok 2 düzey: ipucu içindeki terim kendi ipucunu açar; ikinci düzeydeki terim düz yazıdır.
@@ -78,6 +79,28 @@ function kapatDuzeyden(duzey) {
   }
 }
 
+/**
+ * Açık ipuçlarının içeriğini güncel veriden yeniden üretir (saat akarken sabitlenmiş tarih ipucu eskimesin).
+ * İçinde odak olan ya da üstünde iç içe ipucu açık olan kutuya dokunulmaz: içerik değişirse odak ve alt düzeyin
+ * çapası kopardı. Yazı aynıysa DOM'a dokunulmaz.
+ */
+export function ipucuYenile() {
+  acik.forEach((a, i) => {
+    if (i < acik.length - 1 || !a.capa.isConnected || a.kutu.contains(document.activeElement)) return;
+    const k = kayit.get(a.capa);
+    if (!k || typeof k.icerik !== "function") return;
+    const govde = a.kutu.querySelector(".v2-ipucu-icerik");
+    const yeni = h("div", { class: "v2-ipucu-icerik" }, icerikUret(k));
+    if (!govde || govde.textContent === yeni.textContent) return;
+    const kaydirma = a.kutu.scrollTop;
+    govde.replaceWith(yeni);
+    konumla(a.kutu, a.capa);
+    a.kutu.scrollTop = kaydirma;
+  });
+}
+
+const KAYDIRMA_TUSLARI = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"]);
+
 /** Bütün ipuçlarını kapatır. */
 export function ipucuKapat() {
   clearTimeout(acZamanlayici);
@@ -99,20 +122,22 @@ function ac(capa, { sabit = false } = {}) {
   kapatDuzeyden(duzey - 1);
   const id = kimlik("ipucu");
   const sayfa = sayfaKipi();
+  // Sayfa bir iletişim kutusudur: adı yoksa (etiket verilmemişse) çapanın adı kullanılır, başlık boş kalmaz.
+  const ad = k.etiket ?? (capa.getAttribute("aria-label") || capa.textContent.trim());
   const kutu = h(
     "div",
     {
       class: ["ipucu-kutu", "v2-ipucu", sayfa && "v2-ipucu-sayfa"],
       id,
       role: sayfa ? "dialog" : "tooltip",
-      "aria-label": sayfa ? (k.etiket ?? null) : null,
+      "aria-label": sayfa ? ad : null,
       "data-duzey": duzey,
     },
     sayfa
       ? h(
           "div",
           { class: "v2-ipucu-sayfa-ust" },
-          h("span", { class: "v2-ipucu-sayfa-baslik" }, k.etiket ?? ""),
+          h("span", { class: "v2-ipucu-sayfa-baslik" }, ad),
           h("button", { type: "button", class: "dgm dgm-koyu dgm-simge v2-ipucu-kapat", "aria-label": m("ipucu.kapat"), onclick: () => kapatDuzeyden(duzey - 1) }, ikon("kapat")),
         )
       : null,
@@ -233,7 +258,20 @@ export function ipucuKur(kok = document.body) {
   );
 
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || !acik.length) return;
+    if (!acik.length) return;
+    if (KAYDIRMA_TUSLARI.has(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      // Kırpılmış kutu, çapası odaktayken klavyeyle kaydırılır (kutunun içindeki öğe odaktaysa tarayıcı kendisi kaydırır).
+      const a = acik.findLast((x) => x.capa.contains(document.activeElement));
+      const k = a?.kutu;
+      if (!k || k.scrollHeight <= k.clientHeight + 1) return;
+      const sayfaBoyu = Math.max(24, k.clientHeight - 32);
+      const adim = { ArrowDown: 40, ArrowUp: -40, PageDown: sayfaBoyu, PageUp: -sayfaBoyu }[e.key];
+      e.preventDefault();
+      if (adim === undefined) k.scrollTop = e.key === "Home" ? 0 : k.scrollHeight;
+      else k.scrollTop += adim;
+      return;
+    }
+    if (e.key !== "Escape") return;
     const son = acik[acik.length - 1];
     kapatDuzeyden(acik.length - 1);
     if (son.kutu.contains(document.activeElement)) son.capa.focus();

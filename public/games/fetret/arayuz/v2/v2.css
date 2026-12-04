@@ -1717,8 +1717,10 @@ button.v2-secenek:hover {
     display: none;
   }
 
+  /* Kaynaklar da kardeş gibi kırılır (aşağıdaki düzleştirme): bütün grup tek parça alt satıra inerse, karar çipi ya da
+     tehdit sayacı varken halkalar 480 px'te üçüncü satıra düşüyordu. */
   .v2-kaynaklar {
-    flex: none;
+    display: contents;
   }
 
   .v2-kaynak-ad,
@@ -1856,6 +1858,16 @@ button.v2-secenek:hover {
 @media (max-height: 480px) and (orientation: landscape) and (max-width: 539.98px) {
   .v2-kartlar {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Dar yatay telefonda üst çubuğun aralıkları daralır: karar çipi, tehdit sayacı ve uzun sayılarla da iki satır kalır.
+     Dokunma alanları (en az 44 px) değişmez. */
+  .v2-ust {
+    column-gap: var(--bosluk-1);
+  }
+
+  .v2-kaynak {
+    padding-inline: var(--bosluk-1);
   }
 }
 
