@@ -998,5 +998,45 @@
     "arac": "Grok Imagine",
     "istem": "Lords under plain banners, quiet left pavement, no text.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.son_gecis.png",
+    "parti": 27,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2958745,
+    "arac": "Grok Imagine",
+    "istem": "Byzantine galleys crossing a strait, quiet left water, no text, no cannon.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.camurlu.png",
+    "parti": 27,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2981326,
+    "arac": "Grok Imagine",
+    "istem": "Distant muddy battle at a mountain foot, no close blood, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.karaman_bursa.png",
+    "parti": 27,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2959050,
+    "arac": "Grok Imagine",
+    "istem": "Far siege of a hill fortress, no cannon, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.mehmed_edirne_culus.png",
+    "parti": 27,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2799344,
+    "arac": "Grok Imagine",
+    "istem": "Quiet palace hall, one seated prince, no text.",
+    "tarih": "2026-12-04"
   }
 ]
