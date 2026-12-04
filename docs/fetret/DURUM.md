@@ -193,6 +193,16 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   defni kaydının TTK kaynağı doğrulanamadığı için kartı "rivayet" işareti taşır. Oyun kapsamındaki 71 kayıttan kartsız
   kalanlar arka plan kayıtlarıdır: `kr.bayezid_saltanati`, `kr.sehzade_sancaklari`, `kr.kurumlar`,
   `kr.timur_sefere_cikar`, `kr.ankara_kuvvetler` (oyun başlamadan önce) ve `kr.suleyman_ikinci_gelis` (güven C).
+- **Hedef ağaçları (PR-1f-4):** her şehzadenin 12 hedefi var (toplam 48): 5 **tarihî yol** (`dal: tarihi`; kronoloji
+  kaydına `tarihRef` ile bağlı, TTK kaynaklı), 4 **sağlamlaştırma** (`saglam`), 3 **alt tarih** (`alt`; etiketi
+  `alternatif`, varsa saptığı kayıt `sapma`). 16 yeni hedef eklendi; yeni alt tarih ve hazine hedefleri `KURGU`
+  kaynaklıdır. Yeni alan `sure` (son gün): süresi geçen hedef tamamlanmaz, etkin seçilmez, panelde "süresi doldu"
+  görünür (`hedefSuresiGecti`). Panel hedefleri dala göre gruplar, [T] / [A] işareti ve son günü gösterir.
+  İçerik planından bilinçli sapmalar: Süleyman'ın "Rumeli'ye geç" hedefi yok (oyun başında zaten Rumeli'de), yerine
+  "Musa'yı püskürt" (`kr.kosmidion`); Mehmed'in tarihî yolunda Çamurlu yerine "Rumeli'ye ayak bas" duruyor; İsa'nın
+  "Mehmed'i durdur" hedefi tarihte olmadığı için alt tarih dalında.
+  Ölçüm (300 oyun, `dogrulama`): Süleyman %25,7, Mehmed %26,7, Musa %9,3, İsa %5; Musa bandın 0,7 puan altında
+  (örneklem oynaması ±3); ayar PR-1g'de.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.

@@ -422,7 +422,9 @@ async function oyunuOyna(oyun) {
     await s.locator("[data-suzgec]").first().click();
     // Hedefler ve defter.
     await s.locator('button[data-sekme="hedefler"]').click();
-    assert.equal(await s.locator("[data-hedef]").count(), 8, "şehzadenin sekiz hedefi görünmeli");
+    assert.equal(await s.locator("[data-hedef]").count(), 12, "şehzadenin on iki hedefi görünmeli");
+    assert.equal(await s.locator("[data-hedef-dal]").count(), 3, "hedef paneli üç dalı göstermeli");
+    assert.equal(await s.locator("[data-hedef-ilerleme]").count(), 12, "her hedefin ilerleme satırı olmalı");
     await s.locator('button[data-sekme="defter"]').click();
     assert.ok(await s.locator(".panel-govde .dokum").count() >= 2, "defterde gelir ve gider dökümü olmalı");
     // Yardım ve kaynakça.

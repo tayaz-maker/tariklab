@@ -183,6 +183,8 @@ test("meşruiyet 0-100 arasında kalır, 70'in üstünde kazanç küçülür, ba
   const e = sakin("isa");
   Object.assign(e.sehzadeler.isa.mesruiyet, { hanedan: 90, ulema: 20, gazi: 55, halk: 50 });
   e.sehzadeler.isa.siyasetler = [];
+  // Hedef ödülü ölçüme karışmasın: İsa'nın hedefleri tamamlanmış sayılır.
+  for (const id of veri.hedefSirasi) if (veri.hedef[id].sehzade === "isa") e.sehzadeler.isa.hedefler[id] = 1;
   // Akış mevsim kapanışında işler: kapanış gününün öncesi ve sonrası ölçülür (rakipler o gün oynamaz).
   let g = e;
   let once = null;
@@ -1428,7 +1430,7 @@ test("huzursuzluk taşan il ayaklanır; ayaklanan il sahipsiz kalır ve bastır�
 test("hedef ağacı: koşul sağlanınca ödül bir kez verilir; ön koşulsuz hedef kilitlidir", () => {
   const d = sakin("mehmed");
   const liste = M.hedefDurumu(d, veri, "mehmed");
-  assert.equal(liste.length, 8);
+  assert.equal(liste.length, 12);
   assert.ok(liste.some((h) => h.durum === "acik") && liste.some((h) => h.durum === "kilitli"));
   const acik = liste.find((h) => h.durum === "acik");
   // İlk açık hedefin koşulunu elle sağla: tanıma bakıp gerekeni ver.

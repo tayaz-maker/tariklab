@@ -2608,7 +2608,8 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "TDV-FETRET"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "s2",
@@ -2637,7 +2638,15 @@
       },
       "etiket": "tarihte_olan",
       "kaynak": [
-        "WP-GALLIPOLI"
+        "WP-GALLIPOLI",
+        "TTK-BELLETEN-DELILBASI-1976",
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.gelibolu_antlasmasi"
       ]
     },
     {
@@ -2664,7 +2673,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "WP-MIHALOGLU"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "s4",
@@ -2687,7 +2697,17 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-INTERREGNUM",
-        "KASTRITSIS"
+        "KASTRITSIS",
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-UNVER-1947",
+        "TTK-BELLETEN-UZUNCARSILI-1941",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.suleyman_bursayi_alir"
       ]
     },
     {
@@ -2709,7 +2729,13 @@
       ],
       "etiket": "tarihte_olan",
       "kaynak": [
-        "TDV-FETRET"
+        "TDV-FETRET",
+        "TTK-BELLETEN-UZUNCARSILI-1941",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.suleyman_bati_anadolu"
       ]
     },
     {
@@ -2734,7 +2760,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "WP-GALLIPOLI"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "s7",
@@ -2750,7 +2777,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "WP-SULEYMAN"
-      ]
+      ],
+      "dal": "alt"
     },
     {
       "id": "s8",
@@ -2774,7 +2802,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "TDV-FETRET"
-      ]
+      ],
+      "dal": "alt"
     },
     {
       "id": "m1",
@@ -2799,7 +2828,14 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "TDV-MEHMED1",
-        "BIYOGRAFYA-MEHMED"
+        "BIYOGRAFYA-MEHMED",
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.mehmed_ruma_cekilir"
       ]
     },
     {
@@ -2818,7 +2854,8 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "TDV-MEHMED1"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "m3",
@@ -2841,7 +2878,12 @@
       },
       "etiket": "tarihte_olan",
       "kaynak": [
-        "WP-MEHMED1"
+        "WP-MEHMED1",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "saglam",
+      "tarihRef": [
+        "kr.mehmed_dulkadir_nisani"
       ]
     },
     {
@@ -2867,7 +2909,15 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "KASTRITSIS",
-        "WP-ULUBAD"
+        "WP-ULUBAD",
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.mehmed_bursaya_girer"
       ]
     },
     {
@@ -2892,7 +2942,13 @@
       ],
       "etiket": "tarihte_olan",
       "kaynak": [
-        "TDV-FETRET"
+        "TDV-FETRET",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.suleyman_rumeliye_doner"
       ]
     },
     {
@@ -2918,7 +2974,13 @@
       },
       "etiket": "tarihte_olan",
       "kaynak": [
-        "TDV-FETRET"
+        "TDV-FETRET",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "saglam",
+      "tarihRef": [
+        "kr.mehmed_karaman_germiyan"
       ]
     },
     {
@@ -2935,7 +2997,13 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "TDV-FETRET",
-        "WP-INCEGIZ"
+        "WP-INCEGIZ",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "saglam",
+      "tarihRef": [
+        "kr.fazlullah"
       ]
     },
     {
@@ -2960,7 +3028,17 @@
       ],
       "etiket": "tarihte_olan",
       "kaynak": [
-        "WP-CAMURLU"
+        "WP-CAMURLU",
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-UZUNCARSILI-1957A",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.incegiz",
+        "kr.son_gecis"
       ]
     },
     {
@@ -2978,7 +3056,14 @@
       },
       "etiket": "tarihte_olan",
       "kaynak": [
-        "TDV-FETRET"
+        "TDV-FETRET",
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.musa_serbest"
       ]
     },
     {
@@ -3003,7 +3088,14 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-MUSA",
-        "ELAM2011"
+        "ELAM2011",
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.musa_eflaka_gecer"
       ]
     },
     {
@@ -3024,7 +3116,12 @@
       },
       "etiket": "tarihte_olan",
       "kaynak": [
-        "WP-MIHALOGLU"
+        "WP-MIHALOGLU",
+        "TTK-BELLETEN-WITTEK-1943"
+      ],
+      "dal": "saglam",
+      "tarihRef": [
+        "kr.musa_ilk_destekciler"
       ]
     },
     {
@@ -3052,7 +3149,12 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-KOSMIDION",
-        "WP-MIHALOGLU"
+        "WP-MIHALOGLU",
+        "TTK-BELLETEN-WITTEK-1943"
+      ],
+      "dal": "saglam",
+      "tarihRef": [
+        "kr.musa_ilk_destekciler"
       ]
     },
     {
@@ -3076,7 +3178,15 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-SULEYMAN",
-        "TDV-FETRET"
+        "TDV-FETRET",
+        "TTK-BELLETEN-IPSIRLI-1997",
+        "TTK-BELLETEN-UZUNCARSILI-1957A",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.musa_culus"
       ]
     },
     {
@@ -3097,7 +3207,15 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "TDV-FETRET",
-        "WP-MUSA"
+        "WP-MUSA",
+        "TTK-BELLETEN-IPSIRLI-1997",
+        "TTK-BELLETEN-UZUNCARSILI-1957A",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "saglam",
+      "tarihRef": [
+        "kr.musa_culus"
       ]
     },
     {
@@ -3125,7 +3243,13 @@
       ],
       "etiket": "tarihte_olan",
       "kaynak": [
-        "WP-SIEGE1411"
+        "WP-SIEGE1411",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.istanbul_kusatmasi_1411"
       ]
     },
     {
@@ -3152,7 +3276,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "TDV-FETRET"
-      ]
+      ],
+      "dal": "alt"
     },
     {
       "id": "i1",
@@ -3177,7 +3302,8 @@
       "kaynak": [
         "WP-ISA",
         "KASTRITSIS"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "i2",
@@ -3201,7 +3327,15 @@
       },
       "etiket": "tarihte_olan",
       "kaynak": [
-        "TDV-FETRET"
+        "TDV-FETRET",
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.isa_donusu"
       ]
     },
     {
@@ -3221,7 +3355,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "WP-INTERREGNUM"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "i4",
@@ -3240,7 +3375,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "TDV-FETRET"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "i5",
@@ -3262,7 +3398,9 @@
       "etiket": "alternatif",
       "kaynak": [
         "WP-ULUBAD"
-      ]
+      ],
+      "dal": "alt",
+      "sapma": "kr.ulubat"
     },
     {
       "id": "i6",
@@ -3290,7 +3428,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "TDV-FETRET"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "i7",
@@ -3313,7 +3452,9 @@
       "kaynak": [
         "WP-ISA",
         "TDV-FETRET"
-      ]
+      ],
+      "dal": "alt",
+      "sapma": "kr.isa_olumu"
     },
     {
       "id": "i8",
@@ -3338,6 +3479,443 @@
       "etiket": "alternatif",
       "kaynak": [
         "TDV-FETRET"
+      ],
+      "dal": "alt"
+    },
+    {
+      "id": "s9",
+      "sehzade": "suleyman",
+      "ad": "Ankara kalesi",
+      "aciklama": "Ankara'yı ele geçir.",
+      "kosul": {
+        "sahip": [
+          "ankara"
+        ]
+      },
+      "odul": {
+        "akce": 8,
+        "mesruiyet": {
+          "hanedan": 3
+        }
+      },
+      "onkosul": [
+        "s4"
+      ],
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.ankaranin_alinmasi"
+      ]
+    },
+    {
+      "id": "s10",
+      "sehzade": "suleyman",
+      "ad": "Musa'yı püskürt",
+      "aciklama": "Musa'ya karşı bir meydan savaşı kazan.",
+      "kosul": {
+        "zafer": {
+          "rakip": "musa",
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "asker": 4,
+        "mesruiyet": {
+          "gazi": 4
+        }
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.kosmidion"
+      ]
+    },
+    {
+      "id": "s11",
+      "sehzade": "suleyman",
+      "ad": "Dolu hazine",
+      "aciklama": "Hazinende en az 40 akçe biriktir.",
+      "kosul": {
+        "enAz": {
+          "akce": 40
+        }
+      },
+      "odul": {
+        "mesruiyet": {
+          "halk": 3
+        },
+        "hafiza": {
+          "rumeli_tuccarlari": 6
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "dal": "saglam"
+    },
+    {
+      "id": "s12",
+      "sehzade": "suleyman",
+      "ad": "1411'i atlat",
+      "aciklama": "Mart 1411'den sonra hâlâ hükümdar ol. Tarihte Süleyman Şubat 1411'de öldü.",
+      "kosul": {
+        "durum": "hukumdar",
+        "tarih": [
+          "1411-03-01",
+          "1413-12-31"
+        ]
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 5,
+          "halk": 3
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "dal": "alt",
+      "sapma": "kr.suleyman_olumu"
+    },
+    {
+      "id": "m9",
+      "sehzade": "mehmed",
+      "ad": "Ulubat",
+      "aciklama": "1405 sonuna kadar İsa'ya karşı bir meydan savaşı kazan.",
+      "kosul": {
+        "zafer": {
+          "rakip": "isa",
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "mesruiyet": {
+          "gazi": 4,
+          "hanedan": 2
+        }
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.ulubat"
+      ],
+      "sure": "1405-12-31"
+    },
+    {
+      "id": "m10",
+      "sehzade": "mehmed",
+      "ad": "Yenişehir'de savaş",
+      "aciklama": "Süleyman'a karşı bir meydan savaşı kazan. Tarihte Mehmed Yenişehir'den savaşmadan çekildi.",
+      "kosul": {
+        "zafer": {
+          "rakip": "suleyman",
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "asker": 4,
+        "mesruiyet": {
+          "gazi": 5
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "dal": "alt",
+      "sapma": "kr.yenisehir"
+    },
+    {
+      "id": "m11",
+      "sehzade": "mehmed",
+      "ad": "Süleyman'la bölüş",
+      "aciklama": "Ağabeyin Süleyman'la ahit yap.",
+      "kosul": {
+        "ahit": {
+          "kardes": "suleyman"
+        }
+      },
+      "odul": {
+        "akce": 8,
+        "mesruiyet": {
+          "halk": 3
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "dal": "alt"
+    },
+    {
+      "id": "m12",
+      "sehzade": "mehmed",
+      "ad": "Edirne'ye erken gir",
+      "aciklama": "1410 sonuna kadar Edirne'yi ele geçir. Tarihte Mehmed Edirne'ye 1413'te girdi.",
+      "kosul": {
+        "sahip": [
+          "edirne"
+        ]
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 6
+        }
+      },
+      "onkosul": [
+        "m8"
+      ],
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "dal": "alt",
+      "sapma": "kr.mehmed_edirne_culus",
+      "sure": "1410-12-31"
+    },
+    {
+      "id": "u9",
+      "sehzade": "musa",
+      "ad": "İlk zafer",
+      "aciklama": "Süleyman'a karşı bir meydan savaşı kazan.",
+      "kosul": {
+        "zafer": {
+          "rakip": "suleyman",
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "asker": 4,
+        "mesruiyet": {
+          "gazi": 4
+        }
+      },
+      "onkosul": [
+        "u1"
+      ],
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-WITTEK-1943"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.yanbolu"
+      ]
+    },
+    {
+      "id": "u10",
+      "sehzade": "musa",
+      "ad": "Venedik'le ahit",
+      "aciklama": "Venedik'le ahit ya da evlilik bağı kur.",
+      "kosul": {
+        "ittifakSayisi": {
+          "icinden": [
+            "venedik"
+          ],
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "akce": 10
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009"
+      ],
+      "dal": "saglam",
+      "tarihRef": [
+        "kr.silivri_antlasmasi"
+      ]
+    },
+    {
+      "id": "u11",
+      "sehzade": "musa",
+      "ad": "Çamurlu'yu kazan",
+      "aciklama": "Mehmed'e karşı bir meydan savaşı kazan. Tarihte Musa Çamurlu'da yenildi.",
+      "kosul": {
+        "zafer": {
+          "rakip": "mehmed",
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 5,
+          "gazi": 3
+        }
+      },
+      "onkosul": [
+        "u5"
+      ],
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "dal": "alt",
+      "sapma": "kr.camurlu"
+    },
+    {
+      "id": "u12",
+      "sehzade": "musa",
+      "ad": "Beylerle barış",
+      "aciklama": "1412'den sonra dört uç beyinden en az üçü hâlâ senin safında olsun. Tarihte beyler Musa'yı bıraktı.",
+      "kosul": {
+        "aktorSayisi": {
+          "icinden": [
+            "evrenos",
+            "pasa_yigit",
+            "mihaloglu_mehmed",
+            "sinan_bey"
+          ],
+          "enAz": 3
+        },
+        "tarih": [
+          "1412-01-01",
+          "1413-12-31"
+        ]
+      },
+      "odul": {
+        "mesruiyet": {
+          "halk": 4,
+          "hanedan": 3
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "dal": "alt",
+      "sapma": "kr.musa_siyaseti"
+    },
+    {
+      "id": "i9",
+      "sehzade": "isa",
+      "ad": "Bursa'ya yerleş",
+      "aciklama": "Mart 1403 sonuna kadar Bursa'yı ele geçir.",
+      "kosul": {
+        "sahip": [
+          "bursa"
+        ]
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 4
+        }
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.isa_bursaya_yerlesir"
+      ],
+      "sure": "1403-03-31"
+    },
+    {
+      "id": "i10",
+      "sehzade": "isa",
+      "ad": "Karesi",
+      "aciklama": "Karesi'yi ele geçir.",
+      "kosul": {
+        "sahip": [
+          "karesi"
+        ]
+      },
+      "odul": {
+        "asker": 4
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.isa_donusu"
+      ]
+    },
+    {
+      "id": "i11",
+      "sehzade": "isa",
+      "ad": "Yarlığın toprakları",
+      "aciklama": "Bursa ve Karesi aynı anda elinde olsun.",
+      "kosul": {
+        "sahip": [
+          "bursa",
+          "karesi"
+        ]
+      },
+      "odul": {
+        "akce": 8,
+        "mesruiyet": {
+          "hanedan": 3
+        }
+      },
+      "onkosul": [
+        "i9",
+        "i10"
+      ],
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-BELLETEN-UZUNCARSILI-1941",
+        "TTK-BELLETEN-UZUNCARSILI-1975",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.timur_yarliklari"
+      ]
+    },
+    {
+      "id": "i12",
+      "sehzade": "isa",
+      "ad": "Ağabeyin desteği",
+      "aciklama": "Ağabeyin Süleyman'la ahit yap.",
+      "kosul": {
+        "ahit": {
+          "kardes": "suleyman"
+        }
+      },
+      "odul": {
+        "asker": 5
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.isa_donusu"
       ]
     }
   ]

@@ -24,6 +24,9 @@ export const KOSUL_ANAHTARLARI = [
   "bezginlik", "ahit", "mevsim", "ilSahibi", "rakip", "tarih", "evli", "aileVar",
 ];
 
+/** Hedef ağacının dalları: tarihî yol, sağlamlaştırma (iç düzen), alt tarih. */
+export const HEDEF_DALLARI = ["tarihi", "saglam", "alt"];
+
 /** `rakip` koşulunun bir kardeş için sorabildiği alanlar. */
 export const RAKIP_KOSUL_ANAHTARLARI = ["durum", "yaka", "saray", "sahip", "sahipHerhangi", "konum", "ilan", "il", "tutan"];
 
@@ -592,6 +595,20 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     kosulDenetle(ad, h.kosul);
     etkiDenetle(ad, h.odul);
     for (const o of dizi(h.onkosul)) if (!dizi(oyun.hedefler).some((x) => x.id === o && x.sehzade === h.sehzade)) s.push(`${ad}: ön koşul hedef bulunamadı (${o})`);
+    // Ağaç: her hedef bir daldadır. Tarihî yol kronoloji kaydına dayanır; alt tarih "tarihte olan" diye etiketlenemez.
+    if (!HEDEF_DALLARI.includes(h.dal)) s.push(`${ad}: dal ${HEDEF_DALLARI.join(", ")} değerlerinden biri olmalı`);
+    if (h.dal === "tarihi" && (h.etiket !== "tarihte_olan" || !dizi(h.tarihRef).length)) s.push(`${ad}: tarihî yol hedefi 'tarihte_olan' etiketi ve tarihRef taşımalı`);
+    if (h.dal === "alt" && h.etiket !== "alternatif") s.push(`${ad}: alt tarih hedefi 'alternatif' etiketi taşımalı`);
+    const kayitlar = new Set(dizi(tarih?.kronoloji).map((x) => x.id));
+    for (const r of [...dizi(h.tarihRef), ...(h.sapma ? [h.sapma] : [])]) if (!kayitlar.has(r)) s.push(`${ad}: kronoloji kaydı bulunamadı (${r})`);
+    if (dizi(h.tarihRef).length && dizi(h.kaynak).includes("KURGU")) s.push(`${ad}: kurgu hedef tarih kaydına bağlanamaz (tarihRef); sapma noktası için 'sapma' kullanılır`);
+    if (h.sure !== undefined) {
+      try {
+        metindenGune(h.sure, { son: true });
+      } catch {
+        s.push(`${ad}: süre tarih olmalı (${h.sure})`);
+      }
+    }
   }
 
   benzersiz("kart", dizi(kartlar?.kartlar));

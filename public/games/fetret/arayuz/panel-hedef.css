@@ -20,3 +20,16 @@
 .hedef-ilerleme progress {
   width: 100%;
 }
+
+.hedef-dal h4 {
+  margin: 10px 0 2px;
+}
+
+.hedef-isaret {
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.hedef-ilerleme li.gecti {
+  opacity: 0.6;
+}

@@ -167,7 +167,7 @@ test("oyun verisi: 18 il, iki yaka, boğazlar, saraylar, hedef ağaçları ve si
   }
   for (const [a, b] of oyun.komsuluk) assert.equal(veri.bolge[a].yaka, veri.bolge[b].yaka, `${a}-${b}: kara komşuluğu yaka atlıyor`);
   assert.equal(Object.keys(oyun.saraylar).length, 9);
-  for (const p of veri.sehzadeSirasi) assert.equal(oyun.hedefler.filter((h) => h.sehzade === p).length, 8, `${p}: hedef sayısı`);
+  for (const p of veri.sehzadeSirasi) assert.equal(oyun.hedefler.filter((h) => h.sehzade === p).length, 12, `${p}: hedef sayısı`);
   assert.ok(oyun.siyasetler.length >= 8);
   assert.equal(oyun.makamlar.length, 4);
   // Başlangıç: Musa topraksız ve sürgün; öbürleri kendi yurdunda.
