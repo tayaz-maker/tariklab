@@ -1,0 +1,599 @@
+/*
+ * Tasarım sistemi önizleme sayfası. Yalnız jetonları kullanır; oyunun parçası değildir.
+ * Düzen: koyu sayfa zemini üstünde parşömen bölümler (oyunun panel düzeniyle aynı).
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--zemin-sayfa);
+  color: var(--metin);
+  font: var(--kalinlik-normal) var(--boy-govde) / var(--satir-govde) var(--yazi-govde);
+}
+
+button,
+[role="button"] {
+  cursor: pointer;
+}
+
+.sayfa {
+  display: grid;
+  gap: var(--bosluk-5);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: max(var(--bosluk-4), var(--guvenli-ust)) max(var(--bosluk-3), var(--guvenli-sag)) max(var(--bosluk-6), var(--guvenli-alt))
+    max(var(--bosluk-3), var(--guvenli-sol));
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--yazi-baslik);
+  font-weight: var(--kalinlik-kalin);
+  line-height: var(--satir-baslik);
+  font-variant-numeric: lining-nums;
+  color: var(--metin-baslik);
+}
+
+h1 {
+  font-size: var(--boy-dev);
+  color: var(--metin-baslik-koyu-zemin);
+}
+
+h2 {
+  font-size: var(--boy-baslik);
+}
+
+h3 {
+  font-size: var(--boy-ara-baslik);
+}
+
+p {
+  margin: 0;
+}
+
+.ust {
+  display: grid;
+  gap: var(--bosluk-2);
+  color: var(--metin-koyu-zemin);
+}
+
+.ust .not {
+  color: var(--metin-koyu-zemin-ikincil);
+}
+
+.ust-ek {
+  color: var(--metin-baslik-koyu-zemin);
+  font-size: var(--boy-kucuk);
+}
+
+.dil {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-2);
+}
+
+.dil .dgm {
+  text-decoration: none;
+}
+
+.dil .dgm[aria-current="true"] {
+  background: var(--dugme-birincil-zemin);
+  border-color: var(--dugme-birincil-kenar);
+  color: var(--dugme-birincil-metin);
+}
+
+section {
+  display: grid;
+  gap: var(--bosluk-3);
+  min-width: 0;
+  padding: var(--bosluk-4);
+  border: var(--cizgi-ince) solid var(--cerceve-yaldiz);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-panel) var(--doku-parsomen-acik);
+  background-size: var(--doku-boyut);
+  box-shadow: var(--golge-2);
+}
+
+.not {
+  max-width: 68ch;
+  color: var(--metin-ikincil);
+  font-size: var(--boy-kucuk);
+}
+
+.kart {
+  display: grid;
+  gap: var(--bosluk-3);
+  min-width: 0;
+  padding: var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--cizgi-soluk);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-kart) var(--doku-parsomen-orta);
+  background-size: var(--doku-boyut);
+}
+
+.izgara-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--bosluk-3);
+}
+
+/* ---------- Palet ---------- */
+.palet-grup {
+  display: grid;
+  gap: var(--bosluk-2);
+}
+
+.palet-grup + .palet-grup {
+  margin-top: var(--bosluk-4);
+}
+
+.renkler {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: var(--bosluk-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.renk {
+  display: grid;
+  grid-template-rows: 3.5rem auto;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--cizgi-ince) solid var(--cizgi-soluk);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-girdi);
+}
+
+.renk-ornek {
+  display: flex;
+  align-items: flex-end;
+  padding: var(--bosluk-1) var(--bosluk-2);
+  font-size: var(--boy-etiket);
+  font-weight: var(--kalinlik-yari);
+}
+
+.renk-bilgi {
+  display: grid;
+  gap: 2px;
+  padding: var(--bosluk-2);
+  font-size: var(--boy-etiket);
+  line-height: var(--satir-sik);
+  overflow-wrap: anywhere;
+}
+
+.renk-bilgi code {
+  font-family: var(--yazi-govde);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--metin-ikincil);
+}
+
+.kontrast {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ---------- Şehzadeler ---------- */
+.sehzade {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--bosluk-2) var(--bosluk-3);
+  align-items: center;
+  min-width: 0;
+  padding: var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--cizgi-soluk);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-girdi);
+}
+
+.sehzade h3 {
+  overflow-wrap: anywhere;
+}
+
+.sehzade .sancak-simge {
+  width: 48px;
+  height: 48px;
+}
+
+.sehzade-harita {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: auto;
+  border: var(--cizgi-ince) solid var(--harita-kiyi);
+  border-radius: var(--yaricap-1);
+}
+
+.sehzade-desen {
+  grid-column: 1 / -1;
+  height: 1.75rem;
+  border-radius: var(--yaricap-1);
+}
+
+.sehzade-alt {
+  grid-column: 1 / -1;
+  font-size: var(--boy-kucuk);
+  color: var(--metin-ikincil);
+}
+
+/* ---------- Yazı örnekleri ---------- */
+.ornek-dev {
+  font: var(--kalinlik-kalin) var(--boy-dev) / var(--satir-baslik) var(--yazi-baslik);
+}
+
+.ornek-baslik {
+  font: var(--kalinlik-kalin) var(--boy-baslik) / var(--satir-baslik) var(--yazi-baslik);
+  font-variant-numeric: lining-nums;
+}
+
+.ornek-ara {
+  font: var(--kalinlik-yari) var(--boy-ara-baslik) / var(--satir-baslik) var(--yazi-govde);
+}
+
+.ornek-govde {
+  max-width: 68ch;
+}
+
+.ornek-kucuk {
+  font-size: var(--boy-kucuk);
+}
+
+.ornek-etiket {
+  font-size: var(--boy-etiket);
+}
+
+.sayi-tablo {
+  justify-self: start;
+  border-collapse: collapse;
+  font-size: var(--boy-kucuk);
+}
+
+.sayi-tablo caption {
+  padding-bottom: var(--bosluk-1);
+  text-align: start;
+  color: var(--metin-ikincil);
+}
+
+.sayi-tablo th,
+.sayi-tablo td {
+  padding: var(--bosluk-1) var(--bosluk-3);
+  border-bottom: var(--cizgi-ince) solid var(--cizgi-soluk);
+  text-align: start;
+}
+
+.sayi-tablo td.sayi {
+  text-align: end;
+}
+
+/* ---------- Simgeler ---------- */
+.ikon-grup + .ikon-grup {
+  margin-top: var(--bosluk-4);
+}
+
+.ikonlar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr));
+  gap: var(--bosluk-2);
+  margin: var(--bosluk-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ikonlar li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--bosluk-1);
+  min-width: 0;
+  padding: var(--bosluk-2) var(--bosluk-1);
+  border: var(--cizgi-ince) solid var(--cizgi-soluk);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-girdi);
+  text-align: center;
+}
+
+.ikon-boylar {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+}
+
+.ikon-48 {
+  width: 48px;
+  height: 48px;
+}
+
+.ikon-etiket {
+  max-width: 100%;
+  font-size: var(--boy-etiket);
+  line-height: var(--satir-sik);
+  overflow-wrap: anywhere;
+}
+
+.ikon-kimlik {
+  max-width: 100%;
+  font-size: var(--boy-etiket);
+  color: var(--metin-ikincil);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Sancaklar ---------- */
+.sancak-izgara {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--bosluk-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sancak-kutu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--cizgi-ince) solid var(--cizgi-soluk);
+  border-radius: var(--yaricap-2);
+}
+
+.sancak-kutu .acik,
+.sancak-kutu .koyu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bosluk-2);
+  min-height: 4.5rem;
+  padding: var(--bosluk-2);
+}
+
+.sancak-kutu .acik {
+  background: var(--zemin-girdi);
+  color: var(--metin);
+}
+
+.sancak-kutu .koyu {
+  background: var(--zemin-koyu);
+  color: var(--metin-baslik-koyu-zemin);
+}
+
+.sancak-kutu .sancak-simge.s48 {
+  width: 48px;
+  height: 48px;
+}
+
+.sancak-kutu .sancak-simge.s24 {
+  width: 24px;
+  height: 24px;
+}
+
+.sancak-kutu p {
+  grid-column: 1 / -1;
+  padding: var(--bosluk-1) var(--bosluk-2);
+  background: var(--zemin-girdi);
+  font-size: var(--boy-etiket);
+  line-height: var(--satir-sik);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Süsler ---------- */
+.sus-kutu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--bosluk-4);
+  align-items: start;
+}
+
+.panel-ornek {
+  position: relative;
+  display: grid;
+  gap: var(--bosluk-2);
+  padding: var(--bosluk-6) var(--bosluk-5);
+  border: var(--cizgi-ince) solid var(--cerceve-yaldiz);
+  border-radius: var(--yaricap-1);
+  background: var(--zemin-girdi);
+  color: var(--metin);
+}
+
+.panel-ornek .kose {
+  position: absolute;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--renk-yaldiz-koyu);
+  background-color: currentColor;
+  -webkit-mask: var(--maske-kose) center / contain no-repeat;
+  mask: var(--maske-kose) center / contain no-repeat;
+}
+
+.panel-ornek .sol-ust {
+  top: var(--bosluk-1);
+  left: var(--bosluk-1);
+}
+
+.panel-ornek .sag-ust {
+  top: var(--bosluk-1);
+  right: var(--bosluk-1);
+  transform: scaleX(-1);
+}
+
+.panel-ornek .sol-alt {
+  bottom: var(--bosluk-1);
+  left: var(--bosluk-1);
+  transform: scaleY(-1);
+}
+
+.panel-ornek .sag-alt {
+  right: var(--bosluk-1);
+  bottom: var(--bosluk-1);
+  transform: scale(-1, -1);
+}
+
+.ayrac-ornek {
+  height: 1rem;
+  color: var(--renk-yaldiz-koyu);
+  background-color: currentColor;
+  -webkit-mask: var(--maske-ayrac) center / contain no-repeat;
+  mask: var(--maske-ayrac) center / contain no-repeat;
+}
+
+.kartus-ornek {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 320 / 120;
+  color: var(--metin);
+}
+
+.kartus-cerceve {
+  position: absolute;
+  inset: 0;
+  color: var(--renk-sepya);
+  background-color: currentColor;
+  -webkit-mask: var(--maske-kartus) center / contain no-repeat;
+  mask: var(--maske-kartus) center / contain no-repeat;
+}
+
+.kartus-yazi {
+  position: relative;
+  max-width: 70%;
+  font: var(--kalinlik-yari) var(--boy-ara-baslik) / var(--satir-sik) var(--yazi-baslik);
+  letter-spacing: var(--harita-harf-araligi);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.pusula-ornek {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-3);
+}
+
+.pusula {
+  width: 7rem;
+  height: 7rem;
+  border-radius: var(--yaricap-2);
+  background-color: currentColor;
+  -webkit-mask: var(--maske-pusula) center / contain no-repeat;
+  mask: var(--maske-pusula) center / contain no-repeat;
+}
+
+.pusula.acik {
+  color: var(--renk-sepya);
+}
+
+.pusula.koyu {
+  color: var(--renk-dalga);
+}
+
+.pusula-cerceve {
+  display: inline-grid;
+  place-items: center;
+  padding: var(--bosluk-2);
+  border-radius: var(--yaricap-2);
+}
+
+.pusula-cerceve.acik {
+  background: var(--zemin-girdi);
+}
+
+.pusula-cerceve.koyu {
+  background: var(--deniz-derin);
+}
+
+/* ---------- Dokular ---------- */
+.doku {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--cizgi-ince) solid var(--cizgi-soluk);
+  border-radius: var(--yaricap-2);
+}
+
+.doku-yuzey {
+  height: 10rem;
+  background-size: 256px;
+}
+
+.doku p {
+  padding: var(--bosluk-2);
+  background: var(--zemin-girdi);
+  font-size: var(--boy-etiket);
+  line-height: var(--satir-sik);
+  overflow-wrap: anywhere;
+}
+
+.doku-yuzey.koyu-yazi {
+  display: grid;
+  place-items: center;
+  color: var(--metin);
+  font-size: var(--boy-govde);
+}
+
+.doku-yuzey.deniz-yazi {
+  display: grid;
+  place-items: center;
+  color: var(--deniz-yazi);
+  font-style: italic;
+  letter-spacing: var(--harita-harf-araligi);
+}
+
+/* ---------- Deniz ---------- */
+.deniz-ornek {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--cizgi-ince) solid var(--harita-kiyi);
+  border-radius: var(--yaricap-1);
+}
+
+.deniz-adi {
+  fill: var(--deniz-yazi);
+  font-family: var(--yazi-baslik);
+  font-size: 22px;
+  font-style: italic;
+  font-weight: var(--kalinlik-yari);
+  letter-spacing: 0.3em;
+}
+
+/* ---------- Bileşenler ---------- */
+.bilesenler .satir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-2);
+}
+
+.etkiler,
+.guvenler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-2) var(--bosluk-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bilesenler .ipucu-kutu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-1) var(--bosluk-3);
+  align-items: center;
+  background: var(--zemin-koyu);
+  color: var(--metin-koyu-zemin);
+}
+
+@media (max-width: 599px) {
+  section {
+    padding: var(--bosluk-3);
+  }
+}
