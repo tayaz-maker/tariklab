@@ -103,3 +103,48 @@ Denetimin ölçüm aracına dair uyarıları (sayıları okurken bilinmeli):
 - Mehmed ve Musa bantta. Süleyman ayarlanmamış tohumda bantta; `denge` tohumunda sınırın 0,1 puan altında (1000 oyunda ±1,4 puanlık oynama olağandır).
 - **İsa hâlâ bandın altında** (%4,1): bilinen eksik. Denenip bırakılanlar: yenilgide dost kapıya kaçış (İsa %3,0-3,3; Süleyman ve Mehmed düştü), daha büyük başlangıç ordusu ve hazinesi (İsa %3,6; Musa %8,8), Süleyman'ın İsa'yı kollaması (İsa %3,0-3,2). İsa'yı %5'e ancak savaş becerisini artırmak gibi tarihle savunulması güç bir ayar çıkardı; yapılmadı.
 - Süleyman alternatif kipte zayıf kalıyor (%17-19; tarihî kipte %33-38).
+
+## PR-1d ve PR-1e sonrası (4 Aralık 2026)
+
+Bu ölçüm hizip, haraç, aile, entrika ve Tarihi Akış (Sıkı / Esnek / Serbest) eklendikten sonra yapıldı. Komut:
+`node scripts/fetret-denge.mjs --oyun 300 --zorluk <düzey> --tohum dogrulama` (her şehzade ve kip için 100 oyun;
+`dogrulama` tohumu ayar sırasında hiç kullanılmadı). Şehzade başına 300 oyunda ±3 puanlık oynama olağandır.
+
+**Yapılan ayarlar**
+
+| Ayar | Önce | Sonra | Neden |
+|---|---|---|---|
+| Esnek kipin tarihî önyargısı (`AKIS.esnek.agirlik`) | 0,5 | 0,75 | Esnek'te Mehmed Rumeli'ye erken geçiyor, Süleyman %13'e düşüyordu |
+| Kolay: `oyuncuyaEsik` / `oyuncuHedef` | yok | +0,5 / −10 | Gelir çarpanı botun sonucunu oynatmıyordu; düzeyler ayrışmıyordu |
+| Zor: `oyuncuyaEsik` / `oyuncuHedef` | yok | −0,25 / +15 | Aynı |
+| Genel `rakipEsik` (kolay / zor) | +0,1 / −0,1 | 0 / 0 | Etkisi ölçülemedi; yerini oyuncuya özel eşik aldı |
+
+Denenip bırakılanlar: gelir çarpanını büyütmek (kolay ×1,3-1,5, zor ×0,75-0,85): sonuçlar örneklem oynamasının
+içinde kaldı, hatta kolayda Musa ve İsa düştü.
+
+**Olağan düzey (Şehzade), zafer oranı**
+
+| Şehzade | Sıkı | Esnek | Serbest | Toplam | Hedef | Sonuç |
+|---|---|---|---|---|---|---|
+| Süleyman | %50 | %22 | %14 | %28,7 | %25-35 | bantta |
+| Mehmed | %22 | %33 | %33 | %29,3 | %20-30 | bantta |
+| Musa | %10 | %16 | %16 | %14,0 | %10-18 | bantta |
+| İsa | %4 | %7 | %10 | %7,0 | %5-10 | bantta |
+
+**Zorluk düzeyleri (toplam, 300 oyun)**
+
+| Şehzade | Kolay: zafer / ölüm | Olağan: zafer / ölüm | Zor: zafer / ölüm |
+|---|---|---|---|
+| Süleyman | %44 / %22 | %28,7 / %52,7 | %25 / %61,3 |
+| Mehmed | %40 / %19 | %29,3 / %31,7 | %23,7 / %48 |
+| Musa | %15,7 / %41,3 | %14 / %59 | %6,7 / %74,7 |
+| İsa | %5,3 / %48,7 | %7 / %65,3 | %5,3 / %80,3 |
+
+**Okuma**
+
+- Dört şehzade de olağan düzeyde hedef bandında. İsa ilk kez bantta (%7); bu sonuç ayar tohumunda da (%7) aynıdır.
+- Zorluk düzeyleri artık belirgin ayrışıyor: ölüm oranı her şehzadede kolaydan zora 26-34 puan artıyor.
+- **Bilinen eksikler:** İsa'nın zafer oranı kolayda yükselmiyor (ölüm oranı düşüyor, oyun fetretle bitiyor). Süleyman
+  Serbest kipte zayıf (%14), Sıkı kipte güçlü (%50): toplam bantta ama kipler arası fark büyük. İsa Sıkı kipte %4.
+- Ölçüm, oyuncu koltuğundaki botu ölçer; gerçek oyuncunun sonucu farklı olabilir.
+

@@ -223,6 +223,18 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
   benzersiz("aktör", dizi(oyun?.aktorler));
   benzersiz("hedef", dizi(oyun?.hedefler));
   benzersiz("siyaset", dizi(oyun?.siyasetler));
+  // Zorluk düzeyleri: hile yok; yalnız gelir çarpanları, rakiplerin sefer eşiği ve oyuncuyu hedef alma eğilimi.
+  for (const id of ["celebi", "sehzade", "padisah"]) {
+    const z = oyun?.zorluklar?.[id];
+    const zad = `zorluk ${id}`;
+    if (!z || typeof z.ad !== "string") {
+      s.push(`${zad}: tanım yok`);
+      continue;
+    }
+    for (const alan of ["oyuncuGelir", "rakipGelir"]) if (!(z[alan] >= 0.5 && z[alan] <= 1.5)) s.push(`${zad}: ${alan} 0.5-1.5 olmalı`);
+    for (const alan of ["rakipEsik", "oyuncuyaEsik"]) if (!(Number.isFinite(z[alan]) && Math.abs(z[alan]) <= 1)) s.push(`${zad}: ${alan} −1..1 olmalı`);
+    if (!(Number.isFinite(z.oyuncuHedef) && Math.abs(z.oyuncuHedef) <= 40)) s.push(`${zad}: oyuncuHedef −40..40 olmalı`);
+  }
   benzersiz("karar", dizi(oyun?.kararlar));
   if (!dizi(oyun?.kararlar).length) s.push("kararlar: liste yok ya da boş");
   for (const k of dizi(oyun?.kararlar)) {

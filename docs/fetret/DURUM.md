@@ -157,6 +157,11 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   Esnek'te rakip, olaylarda tarihteki seçimi üç kat ağırlıkla ama zorunlu olmadan yapar. **Yapılmadı:** Sıkı kipte
   "sabit ölüm tarihleri" (kaynaklar aralık verir; rakibi senaryoyla öldürmek ayrı bir karar ister) ve gözlemci
   kipi (dört taraf da yapay zekâ).
+- **Zorluk ve denge (PR-1e, 2. parça):** zorluk düzeyleri iki yeni ayar taşır (`oyun_verisi.json > zorluklar`):
+  `oyuncuyaEsik` (rakibin oyuncuya yürümek için aradığı üstünlük: kolay +0,5, zor −0,25) ve `oyuncuHedef` (rakibin
+  oyuncunun illerine verdiği değer: kolay −10, zor +15). Gelir çarpanları aynı kaldı; genel `rakipEsik` 0 oldu. Hile
+  yok: rakibin gücü değişmez, yalnız kime yürüdüğü değişir. Esnek kipin tarihî önyargısı 0,5'ten 0,75'e çıktı
+  (Süleyman Esnek'te çok erken düşüyordu). Ölçüm DENGE_RAPORU.md'nin son bölümündedir.
   Ölçüm (200 oyun): Süleyman %31 · Mehmed %32,5 · Musa %8 · İsa %4,5. **Rehine**, aile üyeleri oyuna girince (aile
   parçası) eklenecek.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
