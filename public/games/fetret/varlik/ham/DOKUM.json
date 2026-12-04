@@ -758,5 +758,45 @@
     "arac": "Grok Imagine",
     "istem": "Fictional type bust, early janissary variant 1, plain white felt cap, mail, no firearm, navy ground, top-left light, oil-on-parchment, no text, invented face.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.yeniceri.2.png",
+    "parti": 20,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2687898,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, janissary variant 2, plain white felt cap, mail, no firearm, navy ground, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "portre/tip.yeniceri.3.png",
+    "parti": 20,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 3271195,
+    "arac": "Grok Imagine",
+    "istem": "Fictional type bust, young janissary variant 3, plain felt cap, mail, no firearm, navy ground, no text, invented face.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.ankara_savasi.png",
+    "parti": 21,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2733933,
+    "arac": "Grok Imagine",
+    "istem": "Wide painting, distant dusty steppe defeat, far elephant silhouettes, quiet left third, no text, no gore.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/kr.sehzadelerin_kacisi.png",
+    "parti": 21,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2673238,
+    "arac": "Grok Imagine",
+    "istem": "Wide painting, night escape of horsemen, quiet dark left third, no text, no gore.",
+    "tarih": "2026-12-04"
   }
 ]
