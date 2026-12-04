@@ -401,7 +401,7 @@ a {
 /* ---------- Oyun yerleşimi ---------- */
 .oyun {
   display: grid;
-  grid-template: "ust ust" auto "harita panel" minmax(0, 1fr) "alt alt" auto / minmax(0, 1fr) clamp(340px, 31vw, 440px);
+  grid-template: "ust ust" auto "harita panel" minmax(0, 1fr) "cark cark" auto "alt alt" auto / minmax(0, 1fr) clamp(340px, 31vw, 440px);
   height: 100dvh;
   background: var(--kagit);
 }
@@ -2269,7 +2269,7 @@ details > summary {
   }
 
   .oyun {
-    grid-template: "ust" auto "harita" minmax(200px, 40dvh) "panel" minmax(0, 1fr) "alt" auto / minmax(0, 1fr);
+    grid-template: "ust" auto "harita" minmax(190px, 32dvh) "panel" minmax(0, 1fr) "cark" auto "alt" auto / minmax(0, 1fr);
   }
 
   .harita-bolmesi {
@@ -2383,7 +2383,7 @@ details > summary {
 /* Yan tutulan telefon: harita ile panel üst üste sığmaz (panele 35px kalıyordu); yan yana dizilir. */
 @media (max-width: 899px) and (orientation: landscape) and (max-height: 520px) {
   .oyun {
-    grid-template: "ust ust" auto "harita panel" minmax(0, 1fr) "alt alt" auto / minmax(0, 42fr) minmax(0, 58fr);
+    grid-template: "ust ust" auto "harita panel" minmax(0, 1fr) "cark cark" auto "alt alt" auto / minmax(0, 42fr) minmax(0, 58fr);
   }
 
   .harita-bolmesi {
@@ -2436,7 +2436,13 @@ details > summary {
 
 @media (max-width: 899px) and (orientation: portrait) and (max-height: 660px) {
   .oyun {
-    grid-template: "ust" auto "harita" minmax(150px, 30dvh) "panel" minmax(0, 1fr) "alt" auto / minmax(0, 1fr);
+    grid-template: "ust" auto "harita" minmax(150px, 30dvh) "panel" minmax(0, 1fr) "cark" auto "alt" auto / minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 899px) and (orientation: portrait) and (max-height: 600px) {
+  .oyun {
+    grid-template: "ust" auto "harita" 150px "panel" minmax(0, 1fr) "cark" auto "alt" auto / minmax(0, 1fr);
   }
 }
 

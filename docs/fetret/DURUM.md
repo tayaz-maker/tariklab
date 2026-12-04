@@ -33,11 +33,13 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
 ## Sıradaki (onaydan sonra)
 
 - PR-1a: zaman çekirdeği (`motor/cekirdek/gun.js`, `saat.js`), Zaman Çarkı arayüzü (`arayuz/zaman-carki.js`, `.css`) ve
-  denenebilir önizleme (`/games/fetret/onizleme/zaman-carki.html`) — **PR açık, incelemede**. Çark henüz oyuna bağlı değil;
-  canlı oyun eski mevsim motoruyla çalışmayı sürdürüyor.
+  denenebilir önizleme (`/games/fetret/onizleme/zaman-carki.html`) — **PR açık, incelemede**.
+- Çark canlı oyuna **mevsim köprüsüyle** bağlandı (`motor/cekirdek/mevsim-koprusu.js`): saat günü gösterir, yeni mevsimin ilk
+  gününe varınca mevsimi kapatır. Kurallar hâlâ mevsimliktir (`motor/tur.js` değişmedi); kayıt biçimi ve eski kayıtlar aynen
+  çalışır. Saatin ayarı ve mevsim içindeki gün `tariklab.fetret.saat` anahtarında, oyun kaydından ayrı tutulur.
 - Saat kuralı: takvim önce bir gün ilerler, sonra varılan gün işlenir; saat bir olayda durduğunda görünen tarih olayın tarihidir.
 - PR-1a devamı: veri şemaları, dil altyapısı, kayıt sürüm 3.
-- PR-1b: ekonomi, il, ordu ve savaş çekirdeğinin güne taşınması; Zaman Çarkı'nın oyuna bağlanması.
+- PR-1b: ekonomi, il, ordu ve savaş çekirdeğinin güne taşınması (o zaman köprü kalkar, olaylar kendi gününde yaşanır).
 - Görseller: `GROK-ISTEMLERI.md` İstem 2.
 
 ## Veriyi yeniden üretmek

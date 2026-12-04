@@ -113,6 +113,15 @@ function durdur(saat, neden) {
   saat.durmaNedeni = neden;
 }
 
+/**
+ * Çağıran taraf saati bir nedenle durdurur (ör. karar penceresi açıldı). Neden, tanımlı bir durma
+ * nedeni ya da "oyuncu" olmalıdır; saat zaten duruyorsa yalnız neden güncellenir.
+ */
+export function nedenleDurdur(saat, neden) {
+  durdur(saat, DURMA_NEDENLERI[neden] ? neden : "oyuncu");
+  return saat;
+}
+
 /** Oyuncu duraklatır. */
 export function duraklat(saat) {
   if (saat.calisiyor) durdur(saat, "oyuncu");

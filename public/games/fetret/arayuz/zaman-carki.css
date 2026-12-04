@@ -276,3 +276,164 @@
       filter 0.12s;
   }
 }
+
+/* ---------- Oyun ekranı: tek satırlık şerit (harita ile alt çubuk arasında) ---------- */
+.zc.zc-oyun {
+  grid-area: cark;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+  min-width: 0;
+  padding: 0.3rem 0.6rem;
+  border-width: 3px 0 0;
+  border-style: double;
+  border-radius: 0;
+  box-shadow: none;
+}
+.zc-oyun .zc-tarih {
+  flex: none;
+}
+.zc-oyun .zc-gun {
+  font-size: 1.05rem;
+}
+.zc-oyun .zc-mevsim {
+  font-size: 0.74rem;
+}
+.zc-oyun .zc-ana {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.zc-oyun .zc-ana svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.zc-oyun .zc-hizlar {
+  height: 2.5rem;
+}
+.zc-oyun .zc-durum {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zc-oyun .zc-uyari {
+  flex: none;
+  white-space: nowrap;
+}
+.zc-oyun .zc-adimlar {
+  flex: none;
+  flex-wrap: nowrap;
+  order: 5;
+}
+.zc-oyun .zc-bicimler {
+  flex: none;
+  order: 6;
+}
+.zc-oyun .zc-adim,
+.zc-oyun .zc-bicim {
+  min-height: 2.25rem;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 1250px) {
+  .zc-oyun .zc-uyari {
+    display: none;
+  }
+  .zc-oyun .zc-adim[data-adim="hafta"],
+  .zc-oyun .zc-adim[data-adim="ay"] {
+    display: none;
+  }
+}
+
+/* Telefon: tarih, ana düğme, hızlar ve biçim tek satırda; durum tarihin altında. Adımlar gizlenir
+   (mevsim alt çubuktaki "Mevsimi bitir" ile, gün "." tuşuyla ilerler). */
+@media (max-width: 899px) {
+  .zc.zc-oyun {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "tarih kadran bicimler"
+      "durum kadran bicimler";
+    gap: 0 0.5rem;
+    padding: 0.25rem 0.45rem;
+  }
+  .zc-oyun .zc-gun {
+    font-size: 0.98rem;
+  }
+  .zc-oyun .zc-mevsim,
+  .zc-oyun .zc-adimlar,
+  .zc-oyun .zc-uyari {
+    display: none;
+  }
+  .zc-oyun .zc-durum {
+    font-size: 0.74rem;
+  }
+  .zc-oyun .zc-ana,
+  .zc-oyun .zc-hizlar {
+    height: 2.75rem;
+  }
+  .zc-oyun .zc-ana {
+    width: 2.75rem;
+  }
+  .zc-oyun .zc-hiz {
+    width: 1.05rem;
+    min-width: 17px;
+  }
+  .zc-oyun .zc-bicimler {
+    flex-direction: column;
+    justify-content: center;
+  }
+  .zc-oyun .zc-bicim {
+    flex: none;
+    min-height: 1.4rem;
+    padding: 0.1rem 0.45rem;
+    font-size: 0.7rem;
+  }
+  .zc-oyun .zc-bicim:first-child {
+    border-radius: 4px 4px 0 0;
+  }
+  .zc-oyun .zc-bicim:last-child {
+    border-left: 1px solid rgb(217 182 94 / 0.55);
+    border-top: 0;
+    border-radius: 0 0 4px 4px;
+  }
+}
+
+/* Çok kısa dik ekran (ör. 320x568): şerit tek satıra iner ki eylem paneline yer kalsın. */
+@media (max-width: 899px) and (orientation: portrait) and (max-height: 600px) {
+  .zc.zc-oyun {
+    grid-template-areas: "tarih kadran bicimler";
+    height: 40px;
+    padding: 0 0.4rem;
+    border: 0;
+    box-shadow: inset 0 1px 0 var(--zc-yaldiz-koyu);
+    overflow: hidden;
+  }
+  .zc-oyun .zc-durum {
+    display: none;
+  }
+  .zc-oyun .zc-ana,
+  .zc-oyun .zc-hizlar {
+    height: 36px;
+  }
+  .zc-oyun .zc-ana {
+    width: 36px;
+    box-shadow: none;
+  }
+  .zc-oyun .zc-gun {
+    font-size: 0.84rem;
+  }
+  .zc-oyun .zc-hiz {
+    width: 0.95rem;
+    min-width: 14px;
+  }
+  .zc-oyun .zc-bicim {
+    min-height: 18px;
+    padding: 0 0.35rem;
+    font-size: 0.62rem;
+    line-height: 1.1;
+  }
+}

@@ -1,9 +1,9 @@
 /**
  * Zaman Çarkı arayüzü: tarih, duraklat/sürdür, beş hız, adım düğmeleri, oynama biçimi ve
  * saatin neden durduğu. Mantık `motor/cekirdek/saat.js` içindedir; bu dosya yalnızca gösterir ve
- * oyuncunun isteğini iletir. Henüz oyuna bağlı değildir; `onizleme/zaman-carki.html` ile denenir.
+ * oyuncunun isteğini iletir. Oyunda `uygulama.js` kurar; tek başına `onizleme/zaman-carki.html` ile denenir.
  */
-import { gunBilgisi } from "../motor/cekirdek/gun.js";
+import { SON_GUN, gunBilgisi } from "../motor/cekirdek/gun.js";
 import {
   EN_YUKSEK_HIZ,
   TEHLIKE_HIZ_SINIRI,
@@ -15,6 +15,7 @@ import {
   hizAyarla,
   hizDegistir,
   ilerlet,
+  nedenleDurdur,
   oyunBitti,
 } from "../motor/cekirdek/saat.js";
 
@@ -220,6 +221,11 @@ function oge(etiket, sinif, metin) {
   return e;
 }
 
+/** Odak, boşluk ya da Enter'ı kendisi kullanan bir ögede mi? (Düğme, bağlantı, sekme, harita ili.) */
+function etkilesimli(hedef) {
+  return Boolean(hedef?.closest?.("button, a, summary, [role], [tabindex]"));
+}
+
 function yazmaAlani(hedef) {
   const ad = hedef?.tagName;
   return (
@@ -234,11 +240,16 @@ function yazmaAlani(hedef) {
  *   saat: object,                                   // saat.js durumu
  *   gunIsle?: (gun: number, ritim: object) => (string[]|null|void),
  *   degisti?: (saat: object, sonuc?: object) => void, // her çizimden önce çağrılır
+ *   engel?: () => (string|boolean|null|void),       // saat şu an akamıyorsa: durma nedeni ya da true
+ *   sonGun?: number,                                // "kalan gün" hangi güne göre sayılır
  *   dil?: "tr"|"en"|"pl",
  *   klavye?: boolean,
  * }} secenek
  */
-export function zamanCarkiKur(kok, { saat, gunIsle, degisti, dil = "tr", klavye = true } = {}) {
+export function zamanCarkiKur(
+  kok,
+  { saat, gunIsle, degisti, engel, sonGun = SON_GUN, dil = "tr", klavye = true } = {},
+) {
   let m = METIN[dil] ?? METIN.tr;
   let etkinDil = METIN[dil] ? dil : "tr";
   let kare = 0;
@@ -308,8 +319,17 @@ export function zamanCarkiKur(kok, { saat, gunIsle, degisti, dil = "tr", klavye 
 
   kok.append(tarihKutu, kadran, adimlar, bicimler, durum, uyari);
 
+  /** Saat akamıyorsa true döner; neden verilmişse durma nedeni olarak yazar ve saati durdurur. */
+  function engelle() {
+    const e = engel?.();
+    if (!e) return false;
+    if (typeof e === "string") nedenleDurdur(saat, e);
+    else if (saat.calisiyor) duraklat(saat);
+    return true;
+  }
+
   function adimIste(tur) {
-    if (adimBaslat(saat, tur)) dongu();
+    if (!engelle() && adimBaslat(saat, tur)) dongu();
     ciz();
   }
 
@@ -317,7 +337,7 @@ export function zamanCarkiKur(kok, { saat, gunIsle, degisti, dil = "tr", klavye 
     // "Tur tur" biçiminde ana düğme mevsimi bitirir; süren adımı keser.
     if (saat.bicim === "tur" && !saat.calisiyor) adimIste("mevsim");
     else {
-      duraklatDegistir(saat);
+      if (saat.calisiyor || !engelle()) duraklatDegistir(saat);
       if (saat.calisiyor) dongu();
       ciz();
     }
@@ -355,7 +375,7 @@ export function zamanCarkiKur(kok, { saat, gunIsle, degisti, dil = "tr", klavye 
     kok.dataset.mevsim = b.mevsim;
     kok.dataset.tehlike = saat.tehlike && saat.tehlikeYavaslatma ? "evet" : "hayir";
     tarih.textContent = tarihYaz(saat.gun, etkinDil);
-    alt.textContent = `${m.mevsim[b.mevsim]} · ${m.kalan(b.kalanGun)}`;
+    alt.textContent = `${m.mevsim[b.mevsim]} · ${m.kalan(Math.max(0, sonGun - saat.gun))}`;
 
     dugme.innerHTML = saat.calisiyor ? SIMGE.duraklat : turBicimi ? SIMGE.ileri : SIMGE.oynat;
     dugme.setAttribute("aria-label", anaEtiket);
@@ -394,7 +414,10 @@ export function zamanCarkiKur(kok, { saat, gunIsle, degisti, dil = "tr", klavye 
     kare = 0;
     const dt = oncekiAn ? an - oncekiAn : 0;
     oncekiAn = an;
-    const sonuc = ilerlet(saat, dt, gunIsle);
+    // Saat akarken bir engel doğduysa (karar penceresi açıldı, oyun bitti) o karede durur.
+    const sonuc = engelle()
+      ? { islenenGun: 0, durdu: true, neden: saat.durmaNedeni }
+      : ilerlet(saat, dt, gunIsle);
     ciz(sonuc);
     if (saat.calisiyor) dongu();
     else oncekiAn = 0;
@@ -425,15 +448,14 @@ export function zamanCarkiKur(kok, { saat, gunIsle, degisti, dil = "tr", klavye 
     const k = olay.key;
     if (k === " " || k === "Spacebar") {
       // Odak bir düğmedeyse boşluk o düğmeyi çalıştırır; çift tetiklemeyi önle.
-      if (olay.target?.tagName === "BUTTON") return;
-      duraklatDegistir(saat);
+      if (etkilesimli(olay.target)) return;
+      if (saat.calisiyor || !engelle()) duraklatDegistir(saat);
       if (saat.calisiyor) dongu();
     } else if (k >= "1" && k <= String(EN_YUKSEK_HIZ)) hizAyarla(saat, Number(k));
     else if (k === "+" || k === "=") hizDegistir(saat, +1);
     else if (k === "-" || k === "_") hizDegistir(saat, -1);
     else if (k === ".") adimIste("gun");
-    else if (k === "Enter" && saat.bicim === "tur" && olay.target?.tagName !== "BUTTON")
-      adimIste("mevsim");
+    else if (k === "Enter" && saat.bicim === "tur" && !etkilesimli(olay.target)) adimIste("mevsim");
     else return;
     olay.preventDefault();
     ciz();

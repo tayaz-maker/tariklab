@@ -120,8 +120,133 @@ try {
   assert.deepEqual(olcu, { alt: 812, genislik: 375, tasma: false, kucuk: 0 });
   await cek(m, "4-telefon-acilis");
 
-  assert.deepEqual(hatalar, [], "konsol hatası olmamalı");
-  console.log("Zaman Çarkı tarayıcı sınaması geçti.");
+  assert.deepEqual(hatalar, [], "önizleme: konsol hatası olmamalı");
+
+  // ------------------------------------------------------------------------------------------
+  // Canlı oyun: çark mevsim motoruna bağlı.
+  // ------------------------------------------------------------------------------------------
+  const oyunAdresi = adres.replace("onizleme/zaman-carki.html", "index.html");
+  async function oyunAc(gorunum, sorgu) {
+    const baglam = await tarayici.newContext({ viewport: gorunum });
+    const sayfa = await baglam.newPage();
+    sayfa.on("pageerror", (h) => hatalar.push(String(h)));
+    await sayfa.goto(oyunAdresi + sorgu);
+    await sayfa.waitForSelector('body[data-ekran="oyun"]');
+    return sayfa;
+  }
+  const oyunDurumu = (sayfa) =>
+    sayfa.evaluate(() => {
+      const d = window.__fetret.durum();
+      return { tur: d.tur, bekleyen: d.bekleyen.length, sonuc: Boolean(d.sonuc) };
+    });
+  /** Açık pencereleri (haberler, kararlar) kapatır; bekleyen karar kalmayana dek sürer. */
+  async function pencereleriKapat(sayfa) {
+    for (let i = 0; i < 40; i++) {
+      if (await sayfa.locator(".perde").count()) {
+        await sayfa
+          .locator('.perde [data-secenek], .perde [data-onay], .perde [aria-label="Kapat"]')
+          .first()
+          .click();
+        await sayfa.waitForTimeout(120);
+      } else if ((await oyunDurumu(sayfa)).bekleyen)
+        await sayfa.locator('[data-is="karar"]').click();
+      else return;
+    }
+    assert.fail("pencereler kapanmadı");
+  }
+  const carkTarihi = (sayfa) => sayfa.textContent('[data-is="zaman-carki"] .zc-gun');
+  const carkHali = (sayfa) => sayfa.getAttribute('[data-is="zaman-carki"]', "data-durum");
+
+  const o = await oyunAc({ width: 1366, height: 768 }, "?sehzade=mehmed&tohum=cark1");
+  assert.equal(await carkTarihi(o), "1 Eylül 1402", "oyun güzün ilk gününde açılır");
+  assert.equal(await carkHali(o), "duruyor");
+  // Karar beklerken saat akmaz.
+  if ((await oyunDurumu(o)).bekleyen) {
+    await o.keyboard.press("Escape");
+    await o.waitForTimeout(100);
+    if (!(await o.locator(".perde").count())) {
+      await o.click('[data-is="zaman-carki"] .zc-ana');
+      assert.equal(await carkHali(o), "duruyor", "karar beklerken saat başlamaz");
+      assert.match(await o.textContent('[data-is="zaman-carki"] .zc-durum'), /Kararını bekleyen/);
+    }
+  }
+  await pencereleriKapat(o);
+  assert.match(
+    await o.textContent('[data-is="zaman-carki"] .zc-durum'),
+    /Zaman duruyor/,
+    "karar verilince bekleyen olay yazısı kalkar",
+  );
+  await cek(o, "5-oyun-masaustu-acilis");
+
+  // Akan zaman: en yüksek hızda güz akar, kışın ilk gününde mevsim kendiliğinden kapanır.
+  await o.keyboard.press("5");
+  await o.click('[data-is="zaman-carki"] .zc-ana');
+  assert.equal(await carkHali(o), "akiyor");
+  await o.waitForFunction(() => window.__fetret.durum().tur === 1, null, { timeout: 30000 });
+  assert.equal(await carkHali(o), "duruyor", "mevsim kapanınca saat durur");
+  assert.equal(await carkTarihi(o), "1 Aralık 1402");
+  await cek(o, "6-oyun-masaustu-mevsim-kapandi");
+  await pencereleriKapat(o);
+
+  // Eski düğme de çalışır ve saati yeni mevsimin ilk gününe alır.
+  await o.click('[data-is="bitir"]');
+  assert.equal((await oyunDurumu(o)).tur, 2);
+  assert.equal(await carkTarihi(o), "1 Mart 1403");
+  await pencereleriKapat(o);
+
+  // Tur tur: çarkın ana düğmesi mevsimi bitirir.
+  await o.click('[data-is="zaman-carki"] [data-bicim="tur"]');
+  await o.click('[data-is="zaman-carki"] .zc-ana');
+  await o.waitForFunction(() => window.__fetret.durum().tur === 3, null, { timeout: 30000 });
+  assert.equal(await carkTarihi(o), "1 Haziran 1403");
+  await pencereleriKapat(o);
+
+  // Gün adımı mevsimi kapatmaz; yenileyince kalınan gün ve biçim korunur.
+  await o.click('[data-is="zaman-carki"] [data-adim="gun"]');
+  await o.waitForFunction(
+    () =>
+      document.querySelector('[data-is="zaman-carki"] .zc-gun').textContent === "2 Haziran 1403",
+  );
+  assert.equal((await oyunDurumu(o)).tur, 3);
+  await o.goto(oyunAdresi, { waitUntil: "networkidle" });
+  await o.locator('[data-is="devam"]').click();
+  await o.waitForSelector('body[data-ekran="oyun"]');
+  assert.equal(await carkTarihi(o), "2 Haziran 1403");
+  assert.equal(await o.getAttribute('[data-is="zaman-carki"]', "data-bicim"), "tur");
+
+  // Telefon: çark, harita, panel ve "Mevsimi bitir" birlikte sığar.
+  for (const [en, boy] of [
+    [375, 667],
+    [360, 640],
+    [320, 568],
+  ]) {
+    const t = await oyunAc({ width: en, height: boy }, "?sehzade=musa&tohum=cark2");
+    await pencereleriKapat(t);
+    const yer = await t.evaluate(() => {
+      const kutu = (q) => document.querySelector(q).getBoundingClientRect();
+      const icinde = (r) =>
+        r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;
+      return {
+        cark: icinde(kutu('[data-is="zaman-carki"]')),
+        anaDugme: Math.round(kutu('[data-is="zaman-carki"] .zc-ana').height),
+        bitir: icinde(kutu('[data-is="bitir"]')),
+        panel: Math.round(kutu(".panel-govde").height),
+        harita: Math.round(kutu(".harita-bolmesi").height),
+        tasma: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    await cek(t, `7-oyun-telefon-${en}x${boy}`);
+    assert.equal(yer.cark, true, `${en}x${boy}: çark ekranda değil`);
+    assert.equal(yer.bitir, true, `${en}x${boy}: "Mevsimi bitir" ekranda değil`);
+    // En kısa ekranda şerit tek satıra iner; ana düğme 36 pikseldir.
+    assert.ok(yer.anaDugme >= (boy <= 600 ? 36 : 40), `${en}x${boy}: ana düğme ${yer.anaDugme}px`);
+    assert.ok(yer.panel >= 150, `${en}x${boy}: panele ${yer.panel}px kalıyor`);
+    assert.ok(yer.harita >= 150, `${en}x${boy}: haritaya ${yer.harita}px kalıyor`);
+    assert.ok(yer.tasma <= 1, `${en}x${boy}: yatay taşma ${yer.tasma}px`);
+  }
+
+  assert.deepEqual(hatalar, [], "oyun: tarayıcı hatası olmamalı");
+  console.log("Zaman Çarkı tarayıcı sınaması geçti (önizleme ve canlı oyun).");
 } finally {
   await tarayici.close();
   sunucu.close();

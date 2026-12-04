@@ -344,3 +344,149 @@ test("çark: kayıt yalnız kalıcı ayarları taşır; yüklenen oyun duraklam�
   );
   assert.equal(saatYukle(null).gun, 0);
 });
+
+// ---------------------------------------------------------------------------------------------
+// Mevsim köprüsü: gün saati ile mevsimlik oyun motoru
+// ---------------------------------------------------------------------------------------------
+const { M, veri } = await import("./fetret-veri.mjs");
+const { gundenTura, kopruGunIsle, mevsimIzi, mevsimNedenleri, saatGunu, turBasiGunu, turSonGunu } =
+  await import("../public/games/fetret/motor/cekirdek/mevsim-koprusu.js");
+const { nedenleDurdur } = await import("../public/games/fetret/motor/cekirdek/saat.js");
+
+test("köprü: her mevsim oyun takvimindeki ayın ilk gününde başlar", () => {
+  const AY = { Güz: 9, Kış: 12, İlkbahar: 3, Yaz: 6 };
+  for (let tur = 0; tur < M.TUR_SAYISI; tur++) {
+    const b = M.turBilgisi(tur);
+    const t = gundenTarihe(turBasiGunu(tur));
+    // Kış, Aralık'ta başlar ve ertesi yılın adıyla anılır.
+    assert.deepEqual(t, { yil: b.mevsim === "Kış" ? b.yil - 1 : b.yil, ay: AY[b.mevsim], gun: 1 });
+    assert.equal(gundenTura(turBasiGunu(tur)), tur);
+    assert.equal(gundenTura(turSonGunu(tur)), tur);
+    assert.equal(M.tarihtenTura({ yil: t.yil, ay: t.ay }), tur, "motorun kendi eşlemesiyle aynı");
+  }
+  assert.equal(gundenTura(0), -1, "Ağustos 1402 oyunun mevsimlerinden önce");
+  assert.deepEqual(gundenTarihe(turSonGunu(M.TUR_SAYISI - 1)), { yil: 1413, ay: 8, gun: 31 });
+  assert.throws(() => turBasiGunu(-1), RangeError);
+});
+
+test("köprü: kayıtlı gün yalnız aynı mevsimin içindeyse kullanılır", () => {
+  assert.equal(saatGunu(3, turBasiGunu(3) + 40), turBasiGunu(3) + 40);
+  assert.equal(saatGunu(3, turBasiGunu(4)), turBasiGunu(3));
+  assert.equal(saatGunu(3, turBasiGunu(3) - 1), turBasiGunu(3));
+  assert.equal(saatGunu(3, null), turBasiGunu(3));
+  assert.equal(saatGunu(3, "12"), turBasiGunu(3));
+});
+
+test("köprü: mevsim kapanışının durma nedenleri öncelik sırasıyla çıkar", () => {
+  const iz = (ek) => ({
+    tur: 1,
+    akce: 10,
+    banaKarsi: [],
+    benim: [],
+    bekleyen: 0,
+    bitti: false,
+    ...ek,
+  });
+  assert.deepEqual(mevsimNedenleri(iz(), iz()), ["mevsim_ozeti"]);
+  assert.deepEqual(mevsimNedenleri(iz(), iz({ bitti: true, bekleyen: 2 })).slice(0, 2), [
+    "oyun_sonu",
+    "karar_olayi",
+  ]);
+  assert.deepEqual(mevsimNedenleri(iz(), iz({ banaKarsi: ["bursa"] })), [
+    "dusman_sinirda",
+    "mevsim_ozeti",
+  ]);
+  assert.deepEqual(mevsimNedenleri(iz({ benim: ["ankara"] }), iz()), [
+    "kusatma_sonucu",
+    "mevsim_ozeti",
+  ]);
+  assert.deepEqual(mevsimNedenleri(iz(), iz({ akce: -3 })), ["hazine_ekside", "mevsim_ozeti"]);
+  assert.deepEqual(
+    mevsimNedenleri(iz({ akce: -1 }), iz({ akce: -3 })),
+    ["mevsim_ozeti"],
+    "zaten eksideyse yeniden durmaz",
+  );
+  const d = M.yeniOyun(veri, { sehzade: "mehmed", mod: "tarihi", tohum: "kopru" });
+  const i = mevsimIzi(d);
+  assert.equal(i.tur, 0);
+  assert.equal(i.bitti, false);
+  assert.equal(JSON.stringify(mevsimIzi(d)), JSON.stringify(i), "iz durumu değiştirmez");
+});
+
+/** Saatle baştan sona oyun: her mevsimi bot oynar, mevsimi köprü kapatır. */
+function saatleOyna(ayar, bicim) {
+  let durum = M.yeniOyun(veri, ayar);
+  const s = saatOlustur({
+    gun: turBasiGunu(0),
+    bicim,
+    hiz: 5,
+    durmalar: { mevsim_ozeti: bicim === "tur" },
+  });
+  let kapanis = 0;
+  const gunIsle = kopruGunIsle({
+    durumAl: () => durum,
+    // Kararları da bot verir: bekleyen karar mevsimin kapanmasını engellemez.
+    kararBekler: () => false,
+    mevsimiKapat: () => {
+      durum = M.botAdimi(durum, veri);
+      kapanis++;
+      return true;
+    },
+  });
+  let guvenlik = 0;
+  while (!durum.sonuc && guvenlik++ < 100000) {
+    if (bicim === "tur") adimAt(s, "mevsim", gunIsle);
+    else {
+      if (!s.calisiyor) surdur(s);
+      ilerlet(s, 400, gunIsle);
+    }
+    // Köprünün değişmezi: saat hiçbir an oyunun mevsiminin dışında bir günü göstermez.
+    if (!durum.sonuc) assert.equal(gundenTura(s.gun), durum.tur);
+  }
+  return { durum, saat: s, kapanis };
+}
+
+test("köprü: saatle oynanan oyun, mevsim mevsim oynanan oyunla birebir aynıdır (iki biçimde de)", () => {
+  const ayar = { sehzade: "mehmed", mod: "tarihi", zorluk: "sehzade", tohum: "kopru-tam" };
+  let beklenen = M.yeniOyun(veri, ayar);
+  let mevsim = 0;
+  while (!beklenen.sonuc && mevsim < 60) {
+    beklenen = M.botAdimi(beklenen, veri);
+    mevsim++;
+  }
+  for (const bicim of ["tur", "akan"]) {
+    const { durum, saat, kapanis } = saatleOyna(ayar, bicim);
+    assert.ok(durum.sonuc, `${bicim}: oyun sonuca varmalı`);
+    assert.equal(M.kayitMetni(durum), M.kayitMetni(beklenen), `${bicim}: son durum birebir aynı`);
+    assert.equal(kapanis, mevsim, `${bicim}: her mevsim tam bir kez kapanır`);
+    assert.equal(saat.calisiyor, false);
+    assert.equal(saat.durmaNedeni, "oyun_sonu");
+  }
+});
+
+test("köprü: karar beklerken mevsim kapanmaz; saat 'karar_olayi' ile durur", () => {
+  let durum = M.klon(M.yeniOyun(veri, { sehzade: "isa", mod: "tarihi", tohum: "kopru-karar" }));
+  durum.bekleyen = [{ tip: "kart", kart: "sinama" }];
+  let cagri = 0;
+  const gunIsle = kopruGunIsle({ durumAl: () => durum, mevsimiKapat: () => (cagri++, true) });
+  const s = saatOlustur({ gun: turSonGunu(0) });
+  assert.equal(adimAt(s, "gun", gunIsle).neden, "karar_olayi");
+  assert.equal(cagri, 0);
+  // Karar verilince saat kaldığı yerden sürer ve gecikmiş mevsimi kapatır.
+  durum.bekleyen = [];
+  const kapat = kopruGunIsle({
+    durumAl: () => durum,
+    mevsimiKapat: () => {
+      durum = M.botAdimi(durum, veri);
+      return true;
+    },
+  });
+  adimAt(s, "gun", kapat);
+  assert.ok(durum.tur >= 1 || durum.sonuc);
+  assert.equal(
+    nedenleDurdur(s, "uydurma").durmaNedeni,
+    "oyuncu",
+    "tanımsız neden 'oyuncu' sayılır",
+  );
+  assert.equal(nedenleDurdur(s, "karar_olayi").durmaNedeni, "karar_olayi");
+});
