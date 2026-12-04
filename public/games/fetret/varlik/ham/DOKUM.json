@@ -1078,5 +1078,45 @@
     "arac": "Grok Imagine",
     "istem": "Quiet sick courtyard, cloaked people apart, no bodies, no text.",
     "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.yangin.png",
+    "parti": 29,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3206654,
+    "arac": "Grok Imagine",
+    "istem": "Night fire at a distance, dark left street, no gore, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.akin.png",
+    "parti": 29,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2807901,
+    "arac": "Grok Imagine",
+    "istem": "Distant riders on a ridge, quiet village left, no blood, no firearms.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.elci.png",
+    "parti": 29,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2926812,
+    "arac": "Grok Imagine",
+    "istem": "Envoy at a palace gate, empty left courtyard, no text.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "olay/genel.dugun.png",
+    "parti": 29,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3132152,
+    "arac": "Grok Imagine",
+    "istem": "Courtyard wedding, covered hair, quiet left arcade, no text.",
+    "tarih": "2026-12-04"
   }
 ]
