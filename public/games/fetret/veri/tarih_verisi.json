@@ -416,6 +416,10 @@
       "kunye": "\"Mehmed I\", Küre Ansiklopedi.",
       "url": "https://kureansiklopedi.com/tr/detay/mehmed-i",
       "tur": "ansiklopedi-ikincil"
+    },
+    "KURGU": {
+      "kunye": "Kurgu: oyun için yazılmış sahne. Belgeli bir olaya dayanmaz; tarih iddiası taşımaz.",
+      "tur": "kurgu"
     }
   },
   "kisiler": [

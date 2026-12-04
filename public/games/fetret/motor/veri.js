@@ -35,6 +35,12 @@ export const ETKI_ANAHTARLARI = [
 /** Karar (eylem) sınıfları: "ordu" mevsimde bir kez emir alır, "divan" Divan Gücü harcar, "serbest" bedelsizdir. */
 export const KARAR_SINIFLARI = ["ordu", "divan", "serbest"];
 
+/**
+ * Kurgu içeriğin kaynak anahtarı. Gerçek bir kaynak değildir: sahnesi oyun için yazılmış kartlar bunu taşır,
+ * böylece kurgu bir ansiklopedi maddesine dayanıyormuş gibi görünmez.
+ */
+export const KURGU_KAYNAK = "KURGU";
+
 /** Etkenin (süreli değiştirici) dokunabildiği alanlar: gelir, bakim, muharebe oran (0.1 = %10); divan aylık puan. */
 export const ETKEN_ALANLARI = ["gelir", "bakim", "muharebe", "divan"];
 /** Rastgele olayın en kısa ortalama gerçekleşme süresi (gün). */
@@ -135,9 +141,16 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
   const dizi = (x) => (Array.isArray(x) ? x : []);
 
   for (const [anahtar, k] of Object.entries(kaynaklar)) {
+    // KURGU gerçek bir kaynak değildir: adresi olmaz, türü "kurgu"dur ve başka hiçbir kayıt bu türü taşıyamaz.
+    if (anahtar === KURGU_KAYNAK) {
+      if (!k.kunye || k.tur !== "kurgu" || k.url) s.push(`kaynak ${anahtar}: künye zorunlu, tür "kurgu" olmalı, url olmamalı`);
+      continue;
+    }
+    if (k.tur === "kurgu") s.push(`kaynak ${anahtar}: "kurgu" türü yalnız ${KURGU_KAYNAK} anahtarına aittir`);
     if (!k.kunye || !k.url || !k.tur) s.push(`kaynak ${anahtar}: künye, url ve tür zorunlu`);
     if (k.url && !/^https?:\/\//.test(k.url)) s.push(`kaynak ${anahtar}: url http(s) ile başlamalı`);
   }
+  if (dizi(kartlar?.kartlar).some((k) => dizi(k.kaynak).includes(KURGU_KAYNAK)) && !kaynakVar(KURGU_KAYNAK)) s.push(`kaynak ${KURGU_KAYNAK}: tanımlı değil`);
   const kaynakListesi = (ad, liste) => {
     if (!Array.isArray(liste) || liste.length === 0) s.push(`${ad}: kaynak yok`);
     for (const anahtar of dizi(liste)) if (!kaynakVar(anahtar)) s.push(`${ad}: bilinmeyen kaynak ${anahtar}`);
@@ -146,6 +159,7 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     const ad = `${tur} ${k.id ?? "?"}`;
     if (!k.id) s.push(`${tur}: id yok`);
     kaynakListesi(ad, k.kaynak);
+    if (dizi(k.kaynak).includes(KURGU_KAYNAK)) s.push(`${ad}: tarih kaydı ${KURGU_KAYNAK} anahtarı taşıyamaz`);
     if (typeof k.not !== "string" || k.not.trim().length < 5) s.push(`${ad}: kaynak notu yok`);
     if (tur !== "akış" && !["yuksek", "orta", "dusuk"].includes(k.guven)) s.push(`${ad}: güven düzeyi yok`);
     if (k.celiski) {
@@ -155,6 +169,7 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
       for (const x of v) {
         if (!x.iddia) s.push(`${ad}: çelişki versiyonunda iddia yok`);
         kaynakListesi(`${ad} çelişki`, x.kaynak);
+        if (dizi(x.kaynak).includes(KURGU_KAYNAK)) s.push(`${ad}: çelişki versiyonu ${KURGU_KAYNAK} anahtarı taşıyamaz`);
       }
     }
   };
@@ -473,6 +488,17 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     if (k.tema !== undefined && !TEMALAR.includes(k.tema)) s.push(`${ad}: bilinmeyen tema ${k.tema}`);
     kaynakListesi(ad, k.kaynak);
     if (typeof k.kaynakNotu !== "string" || k.kaynakNotu.trim().length < 15) s.push(`${ad}: kaynak notu yok ya da çok kısa`);
+    // Kurgu kuralı: sahnesi uydurma olan kart KURGU anahtarını taşır (ilk sırada). Yanındaki anahtarlar yalnız
+    // dönemin çerçevesini gösterir; tek başına bir çerçeve kaynağı kurguyu belgeli gibi gösteremez.
+    const kurguNot = /^Kurgusal/.test(k.kaynakNotu ?? "");
+    const kurguAnahtar = dizi(k.kaynak).includes(KURGU_KAYNAK);
+    if (kurguNot && !kurguAnahtar) s.push(`${ad}: kurgu kart ${KURGU_KAYNAK} kaynak anahtarı taşımalı`);
+    if (kurguAnahtar) {
+      if (k.kaynak[0] !== KURGU_KAYNAK) s.push(`${ad}: ${KURGU_KAYNAK} anahtarı ilk sırada olmalı`);
+      if (!/kurgu/i.test(k.kaynakNotu ?? "")) s.push(`${ad}: ${KURGU_KAYNAK} anahtarlı kartın notu kurgu olduğunu söylemeli`);
+      if (k.etiket !== "alternatif") s.push(`${ad}: ${KURGU_KAYNAK} anahtarlı kart 'tarihte_olan' olamaz`);
+      if (dizi(k.secenekler).some((x) => x.etiket === "tarihte_olan")) s.push(`${ad}: ${KURGU_KAYNAK} anahtarlı kartta 'tarihte_olan' seçenek olamaz`);
+    }
     if (k.celiski !== undefined && typeof k.celiski !== "boolean") s.push(`${ad}: celiski true/false olmalı`);
     // Olay motoru alanları: `olay` kartı mevsim çekilişinden çıkarır; `mtth` rastgele olayın ortalama süresidir (gün).
     if (k.olay !== undefined && k.olay !== true) s.push(`${ad}: olay yalnız true olabilir`);

@@ -1,6 +1,6 @@
 # FETRET — Durum
 
-Son güncelleme: 3 Aralık 2026 · Aşama: **0 tamam (PR-0 incelemede) · Aşama 1 başladı (zaman çekirdeği)**
+Son güncelleme: 4 Aralık 2026 · Aşama: **0 tamam (PR-0 incelemede) · Aşama 1 sürüyor (1a–1c açık PR; sıradaki 1d)**
 
 ## Aşama 0'da yapılan
 
@@ -29,6 +29,13 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
 
 - **Kaynak araması kapandı (3 Aralık 2026):** proje sahibi Uzunçarşılı ve İnalcık nüshalarını verdi; başka kaynak aranmayacak.
 - **Zaman modeli (3 Aralık 2026):** gün tabanlı motor + Zaman Çarkı; oyuncu "Akan zaman" ile "Tur tur" arasında seçer (`03-sistem-tasarimi.md` §2.5). Bedeli: sürüm 2 kayıtları yeni oyuna taşınmaz.
+- **Onaylanan oyun sayıları (4 Aralık 2026):** Divan Gücü başlangıç 3, tavan 4, ayda +1; ilan, iade ve infaz 2 puan,
+  ötekiler 1; salma, sığınma ve ahit teklifi 360 gün bekler; kin sınamasının eşiği 1,5 kat ve en az 10 düşmanca iş;
+  mevsim başı kart çekilişi mevsim başında kalır.
+- **KURGU kaynak anahtarı (4 Aralık 2026):** sahnesi oyun için yazılmış kartlar `kaynak` listesinin başında `KURGU`
+  taşır (108 kart). Rastgele olaylar yalnız `["KURGU"]` taşır; çerçevesi belgeli kurgu kartlarda çerçevenin kaynağı
+  `KURGU`'dan sonra gelir. `KURGU` kaynakçada sayılmaz, tarih kayıtlarında ve `tarihte_olan` etiketiyle kullanılamaz;
+  veri denetimi bunları sınar (`KART_KILAVUZU.md` kural 2).
 
 ## Sıradaki (onaydan sonra)
 
