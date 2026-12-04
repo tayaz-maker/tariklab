@@ -221,6 +221,23 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   **Sıklık tavanı:** bir şehzadeye rastgele olay ortalama 220 günde birden sık gelmez (`OLAY.tavanGun`,
   `olayOlasiligi`); havuz büyüdükçe sıklık değil çeşit artar. Tavan olmadan 45 olayla dört şehzadeye yılda 8 olay
   düşüyordu. Ölçüm (300 oyun, `dogrulama`): Süleyman %28,7, Mehmed %29,3, Musa %14, İsa %5,7; dördü de bantta.
+- **Oyun sonu kuralları (PR-1g, `motor/oyunsonu.js`):**
+  **Ana hedef:** her şehzadenin bir ana hedefi var (`oyun_verisi.json > sehzadeler[].anaHedef`; `alternatif` etiketli,
+  `KURGU` kaynaklı). Oyuncu koşulu dört mevsim üst üste tutarsa oyun zaferle biter (`sonuc.alt: "hedef"`); rakipler ana
+  hedefle oyunu bitirmez. Süleyman ve Mehmed: 18 ilin hepsi ve dört meşruiyet çubuğu 45 üstü; Musa: Edirne dahil 15 il;
+  İsa: Bursa dahil 15 il. Hedef paneli ana hedefi ve sayacı gösterir.
+  **Meşruiyet çöküşü:** dört çubuğun ortalaması dört mevsim üst üste 10'un altındaysa yenilgi (`sonuc.durum:
+  "yenilgi"`); panel sayaç başlayınca uyarır. Bot oyunlarında hiç görülmedi (1.200 oyunda %0).
+  **Sabit ölüm (yalnız Sıkı kip):** rakip şehzade tarihteki ölüm mevsimini aşamaz (İsa 1403 güzü, Süleyman 1411 kışı,
+  Musa 1413 yazı; `tarih_verisi.json` olaylarından). Tarihteki galip hayatta ve hükümdarsa kurban o mevsimin
+  kapanışında ölür; galip onun bütün illerini ve ordusunu devralır. Oyuncunun şehzadesi ve oyuncunun tarihteki
+  kurbanı (Mehmed için İsa ve Musa, Musa için Süleyman) kapsam dışıdır. İsa'nın ölüm tarihi kaynaklarda çelişkilidir
+  (1403 ya da 1405-1406); oyun eski kararıyla 1403'ü esas alır.
+  **Gözlemci kipi:** `M.gozlemciOyunu` dört şehzadeyi de rakip yapay zekâsıyla oynatır; oyun koltuğun ölümüyle
+  bitmez. Ölçüm: `node scripts/fetret-denge.mjs --gozlemci`. Arayüzde izleme ekranı yok (yalnız motor ve ölçüm).
+  Bilinen eksik: kartlar ve bazı dünya olayları hâlâ koltuğa göre işler; ölçüm koltuğu döndürerek ortalar.
+  Ölçüm (300 oyun, `dogrulama`, olağan): Süleyman %30, Mehmed %29,7, Musa %17,3, İsa %7; dördü de bantta.
+  Gözlemci, Sıkı kip (200 oyun): Mehmed %55 (tasarım hedefi %70'in altında; bilinen eksik).
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
