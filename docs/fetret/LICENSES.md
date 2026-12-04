@@ -85,6 +85,24 @@ karşılaştırıldı ve **hiçbiri kullanılmadı**; gerekçeler `docs/fetret/g
 Karşılaştırma sayfaları (`docs/fetret/gorsel/kontak/`) Grok'un ham dosyalarının görüntüsünü yalnız inceleme için içerir;
 oyunda servis edilmez.
 
+### 1.3 Boyalı görseller: portre, olay, kapak (Yol B, Grok ile üretildi)
+
+Kullanıcı (TarikLab) bu proje için Grok Imagine ile üretti; ham dosyalar PR #367'de (`assets/fetret-gorseller`) durur
+ve o PR birleşmez. Buradakiler denetimden geçen ham dosyaların kırpılıp WebP'ye çevrilmiş hâlidir
+(`scripts/fetret-gorsel-donustur.py`). Her dosyanın ham kaynağı, SHA-256 özeti, kırpma kutusu ve kalitesi
+`varlik/gorsel-kaynak.json` dosyasındadır. Denetim: `docs/fetret/gorsel/DENETIM.md`.
+
+| Dosya | İçerik | Kaynak ve kullanım koşulu |
+|---|---|---|
+| `varlik/portre/*.webp` | 67 portre, her biri üç boyda (768x960, `@sm` 384x480, `@xs` 192x240), 4:5 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/olay/*.webp` | 25 olay resmi, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/kapak/*.webp` | Kapak (1600x900, `@sm` 800x450) ve kapaktan kırpılan og görseli (1200x630) | Henüz yok: kapak PARTİ 7'de yeniden isteniyor. Gelince aynı kayıt: Grok ile üretildi, üretim tarihi, ticari kullanım **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/gorsel-kaynak.json` | Dönüştürülen her görselin kaynak kaydı | Özgün, araç çıktısı |
+
+Grok dalındaki not (`varlik/ham/LISANS.md`) "ticari kullanım xAI'nin güncel Grok Imagine koşullarına bağlıdır" der;
+bu depo o koşulları okumadı ve doğrulamadı. Görseller tarihî belge değildir: kişilerin gerçek görünüşünü yansıttığı
+iddia edilmez. Varlık kaydı: A031 (REVIEW).
+
 ## 2. Eklenmesi planlananlar (henüz depoda yok)
 
 Aşağıdakiler karar aşamasındadır; depoya girdiği PR'da sürüm, indirme adresi ve lisans metninin
@@ -95,7 +113,8 @@ eklenme anında lisans dosyası depoya kopyalanarak yeniden doğrulanacaktır.
 |---|---|---|---|
 | Natural Earth 1:10m kıyı çizgisi | Harita kıyı referansı | Kamu malı | Aşama 2b; sınırlar ve iller elle çizilir |
 | Portreler (Yol A) | Kodla çizilmiş özgün SVG | Depo lisansı | Aşama 3c |
-| Portreler, olay resimleri, kapak (Yol B) | Kullanıcının kendi aracıyla (Grok) ürettiği görseller | Kullanıcıya ait; aracın kullanım koşulları kullanıcı tarafından doğrulanır | Ham dosyalar ayrı dalda; denetlenip WebP'ye çevrilenler ayrı PR ile gelir |
+| Kapak ve og görseli (Yol B) | Kullanıcının kendi aracıyla (Grok) ürettiği kapak | Aracın kullanım koşulları kullanıcı tarafından doğrulanır | PARTİ 7'den dönünce `varlik/kapak/` altına; portre ve olaylar §1.3'te |
+| Yeniden istenen görseller (PARTİ 7, PARTİ 8) | Aynı | Aynı | `docs/fetret/gorsel/DENETIM.md` "Dönüştürülmeyenler" tablosundaki 34 dosya |
 
 OFL yazı tipleri depoda barındırılırken lisans metni yazı tipinin yanına konur ve
 yazı tipinin adı değiştirilmez.
