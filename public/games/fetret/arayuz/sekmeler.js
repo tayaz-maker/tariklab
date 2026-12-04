@@ -4,6 +4,7 @@ import { h, sayi, isaretli, yuzde, simge, etkiRozetleri, etkenParcalari, dokumTa
 import { aktorPenceresi, gunlukSatiri, yilTablosu, kaynaklarPenceresi, kinMetni } from "./pencereler.js";
 import { sozDefteriBolumu, sozSecenekMetni } from "./anlati.js";
 import { tarihYaz } from "./zaman-carki.js";
+import { t } from "./dil.js";
 
 export const SEKMELER = [
   { id: "divan", ad: "Divan", simge: "divan" },
@@ -320,7 +321,7 @@ export function sekmeDivan(U) {
           h(
             "div",
             { class: "etken", "data-etken": e.id },
-            h("div", { class: "etken-ust" }, h("b", {}, e.ad), h("span", { class: "rozetler" }, etkenParcalari(e.etki).map((x) => h("span", { class: `rozet rozet-${x.ton}` }, x.metin))), h("span", { class: "etken-sure" }, e.kalan === null ? "kalıcı" : `${e.kalan} gün kaldı`)),
+            h("div", { class: "etken-ust" }, h("b", {}, e.ad), h("span", { class: "rozetler" }, etkenParcalari(e.etki).map((x) => h("span", { class: `rozet rozet-${x.ton}` }, x.metin))), h("span", { class: "etken-sure" }, e.kalan === null ? t("sure.kalici") : t("etken.kalan", { n: e.kalan, adet: e.kalan }))),
             h("p", {}, e.aciklama, e.kaynak ? ` (${e.kaynak})` : ""),
           ),
         ),

@@ -348,6 +348,33 @@ try {
   await cek(e, "11-oyun-etkenler");
   await e.close();
 
+  // Dil altyapısı: sözlüğe taşınmış ipuçları `?dil=` ile İngilizce ve Lehçe yazılır (dil seçici henüz açılmadı).
+  for (const [dil, temizle, birak] of [
+    ["en", /Güvenli yollar: Income \+8% \(1 year\)/, /Kesik yollar: Income −6% \(6 months\)/],
+    ["pl", /Güvenli yollar: Dochód \+8% \(1 rok\)/, /Kesik yollar: Dochód −6% \(6 miesięcy\)/],
+  ]) {
+    const c = await oyunAc(
+      { width: 1366, height: 768 },
+      `?sehzade=suleyman&tohum=olay1&dil=${dil}`,
+    );
+    await pencereleriKapat(c);
+    await c.evaluate(() => {
+      const d = window.__fetret.durum();
+      d.gecikenler.push({
+        gun: d.gun + 1,
+        kim: "suleyman",
+        kart: "olay_kervan_eskiyasi",
+        olasilik: 1,
+      });
+    });
+    await c.click('[data-is="zaman-carki"] [data-adim="gun"]');
+    await c.waitForSelector('.perde [data-secenek="temizle"]');
+    assert.match(await c.textContent('.perde [data-secenek="temizle"]'), temizle);
+    assert.match(await c.textContent('.perde [data-secenek="birak"]'), birak);
+    if (dil === "pl") await cek(c, "12-oyun-olay-karti-pl");
+    await c.close();
+  }
+
   // Telefon: çark, harita, panel ve "Mevsimi bitir" birlikte sığar.
   for (const [en, boy] of [
     [375, 667],

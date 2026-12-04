@@ -90,7 +90,16 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   `docs/fetret/data/kronoloji.json` kayıtlarından alınarak PR-1f'te girilecek; motor sınama kartlarıyla sınanıyor.
 - PR-1c'de bilerek yapılmayan: mevsim başı kart çekilişinin güne yayılması. "Tur tur" oynayan oyuncuyu her mevsim
   birkaç kez durduracağı için çekiliş mevsim başında kaldı; yıl içi sürprizi rastgele ve tetikli olaylar sağlıyor.
-- PR-1c'den PR-1a'ya devreden: ipucu kalıplarının üç dile açılması (dil altyapısıyla birlikte).
+- **Dil altyapısı (PR-1a devamı):** `motor/cekirdek/ceviri.js` (saf çekirdek) ve `arayuz/dil.js`. Sözlükler
+  `public/games/fetret/dil/tr.json`, `en.json`, `pl.json` (78 anahtar): düz anahtar → metin ya da çoğul biçimleri
+  (`Intl.PluralRules` kategorileri; Lehçe one/few/many/other). Türkçe kaynak dildir; eksik anahtar Türkçeye düşer.
+  - `sozlukSorunlari` üç sözlüğü denetler: eksik ya da fazla anahtar, boş metin, uyuşmayan yer tutucu, eksik çoğul
+    biçimi. Test bunu boş ister (eksik anahtar testi).
+  - Sözlüğe taşınanlar: etki dilinin bütün ipucu kalıpları, etken alanları, süreler, meşruiyet adları, 28 karar adı.
+  - Etkin dil `?dil=en|pl` ile ya da kayıtlı tercihle (`tariklab.fetret.dil`) seçilir. **Dil seçici henüz açılmadı:**
+    arayüz metinlerinin, kartların ve veri adlarının çevirisi içerik işidir (PR-1f); o güne dek yalnız sözlüğe
+    taşınmış parçalar çevrilir.
+- PR-1a'da kalan: kayıt sürüm 3 (alan adlarının toplu değişimi gerektiğinde), veri şemalarının JSON Schema dökümü.
 - Saatin yalnız tercihleri (hız, biçim, durma ayarları) `tariklab.fetret.saat` anahtarında durur; gün oyun kaydındadır.
 - Saat kuralı: takvim önce bir gün ilerler, sonra varılan gün işlenir; saat bir olayda durduğunda görünen tarih olayın tarihidir.
 - **Denge ölçümü (200 oyun, bot), zafer oranı:** mevsim motoru Süleyman %24,5 · Mehmed %26 · Musa %15 · İsa %4;
@@ -100,7 +109,6 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
-- PR-1a devamı: veri şemaları, dil altyapısı, kayıt sürüm 3.
 - PR-1b devamı: sadakat ve il işlerinin aya ya da güne taşınması.
 - Görseller: `GROK-ISTEMLERI.md` İstem 2.
 
