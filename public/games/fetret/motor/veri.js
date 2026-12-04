@@ -122,6 +122,8 @@ export function veriHazirla({ tarih, oyun, kartlar }) {
     zorluk: oyun.zorluklar,
     // Epilog: 1413'ten sonra gerçekte olanlar (docs/fetret/data/kronoloji.json, kapsam: epilog).
     epilog: tarih.epilog ?? [],
+    // Kronoloji dizini: kartların `tarihRef` ile bağlandığı araştırma kayıtları (scripts/fetret-sema-kronoloji.mjs üretir).
+    kronoloji: Object.fromEntries((tarih.kronoloji ?? []).map((k) => [k.id, k])),
     hedef: Object.fromEntries(oyun.hedefler.map((h) => [h.id, h])),
     hedefSirasi: oyun.hedefler.map((h) => h.id),
     kisi,
@@ -160,7 +162,9 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
       continue;
     }
     if (k.tur === "kurgu") s.push(`kaynak ${anahtar}: "kurgu" türü yalnız ${KURGU_KAYNAK} anahtarına aittir`);
-    if (!k.kunye || !k.url || !k.tur) s.push(`kaynak ${anahtar}: künye, url ve tür zorunlu`);
+    // Basılı kitap ve kronik (monografi, kronik) çevrimiçi adres taşımayabilir; ötekilerde url zorunludur.
+    const basili = k.tur === "monografi" || k.tur === "kronik";
+    if (!k.kunye || !k.tur || (!k.url && !basili)) s.push(`kaynak ${anahtar}: künye, url ve tür zorunlu`);
     if (k.url && !/^https?:\/\//.test(k.url)) s.push(`kaynak ${anahtar}: url http(s) ile başlamalı`);
   }
   if (dizi(kartlar?.kartlar).some((k) => dizi(k.kaynak).includes(KURGU_KAYNAK)) && !kaynakVar(KURGU_KAYNAK)) s.push(`kaynak ${KURGU_KAYNAK}: tanımlı değil`);
@@ -219,6 +223,21 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     if (!dizi(e.atif).length || dizi(e.atif).some((x) => typeof x !== "string" || x.length < 8)) s.push(`${ead}: en az bir atıf zorunlu`);
   }
   benzersiz("epilog", dizi(tarih?.epilog));
+  // Kronoloji dizini: oyun içi ve oyun öncesi kayıtlar. Güven etiketi zorunlu; TTK atfı yoksa durum bunu söylemeli.
+  const krIds = new Set(dizi(tarih?.kronoloji).map((k) => k.id));
+  for (const k of dizi(tarih?.kronoloji)) {
+    const kad = `kronoloji ${k.id ?? "?"}`;
+    if (!/^kr\.[a-z0-9_]+$/.test(k.id ?? "")) s.push(`${kad}: id 'kr.' ile başlamalı`);
+    if (!/^1[34]\d\d/.test(k.tarih ?? "") || !["gun", "ay", "yil", "aralik"].includes(k.kesinlik)) s.push(`${kad}: tarih ya da kesinlik hatalı`);
+    if (!["oyun", "oyun_oncesi"].includes(k.kapsam)) s.push(`${kad}: kapsam 'oyun' ya da 'oyun_oncesi' olmalı`);
+    if (typeof k.baslik?.tr !== "string" || typeof k.ozet !== "string" || k.ozet.length < 20) s.push(`${kad}: başlık ve özet zorunlu`);
+    if (!["A", "B", "C"].includes(k.guven)) s.push(`${kad}: güven A, B ya da C olmalı`);
+    if (!["tam_metin", "kismi", "aktarim", "dogrulanamadi"].includes(k.ttk)) s.push(`${kad}: ttk durumu bilinmiyor (${k.ttk})`);
+    if (k.ttk !== "dogrulanamadi" && !dizi(k.atif).length) s.push(`${kad}: TTK durumu '${k.ttk}' ama atıf yok`);
+    for (const a of dizi(k.atif)) if (!tarih.kaynaklar?.[a.kaynak] || typeof a.yer !== "string") s.push(`${kad}: atıf kaynağı tanımsız (${a.kaynak})`);
+    if (!Number.isInteger(k.farkliAnlatim) || k.farkliAnlatim < 0) s.push(`${kad}: farkliAnlatim sayı olmalı`);
+  }
+  benzersiz("kronoloji", dizi(tarih?.kronoloji));
   benzersiz("kişi", dizi(tarih?.kisiler));
   benzersiz("güç", dizi(tarih?.gucler));
   benzersiz("olay", dizi(tarih?.olaylar));
@@ -597,6 +616,14 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
       if (dizi(k.secenekler).some((x) => x.etiket === "tarihte_olan")) s.push(`${ad}: ${KURGU_KAYNAK} anahtarlı kartta 'tarihte_olan' seçenek olamaz`);
     }
     if (k.celiski !== undefined && typeof k.celiski !== "boolean") s.push(`${ad}: celiski true/false olmalı`);
+    // tarihRef: kartın dayandığı kronoloji kayıtları. Kurgu kart tarih kaydına bağlanamaz.
+    if (k.tarihRef !== undefined) {
+      if (!Array.isArray(k.tarihRef) || !k.tarihRef.length || new Set(k.tarihRef).size !== k.tarihRef.length) s.push(`${ad}: tarihRef boş olmayan, yinelenmeyen bir liste olmalı`);
+      for (const r of dizi(k.tarihRef)) if (!krIds.has(r)) s.push(`${ad}: tarihRef kronolojide yok (${r})`);
+      if (kurguAnahtar) s.push(`${ad}: ${KURGU_KAYNAK} anahtarlı kart tarihRef taşıyamaz`);
+      if (dizi(k.tarihRef).some((r) => krIds.has(r) && (tarih.kronoloji.find((x) => x.id === r).farkliAnlatim ?? 0) > 0) && k.etiket === "tarihte_olan" && k.celiski !== true)
+        s.push(`${ad}: bağlandığı kayıtta kaynaklar farklı anlatıyor; 'celiski: true' olmalı`);
+    }
     // Olay motoru alanları: `olay` kartı mevsim çekilişinden çıkarır; `mtth` rastgele olayın ortalama süresidir (gün).
     if (k.olay !== undefined && k.olay !== true) s.push(`${ad}: olay yalnız true olabilir`);
     if (k.mtth !== undefined) {

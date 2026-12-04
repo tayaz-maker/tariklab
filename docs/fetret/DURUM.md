@@ -174,6 +174,14 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   gösterdiği komşu güçle ahit/evlilik puanına +2 verir (`HEDEF.ilPrimi`, `HEDEF.gucPrimi`); oyuncu koltuğundaki bot
   etkilenmez. Hedefler sekmesinde düz bir ilerleme paneli var (`arayuz/panel-hedef.js`). Ölçüm (300 oyun,
   `dogrulama`): Süleyman %26, Mehmed %28,3, Musa %14,3, İsa %5,3; dördü de bantta.
+- **Tarihî zincirler, 1402-1405 (PR-1f-1):** oyunun tarih verisi artık araştırma kronolojisinin dizinini taşır
+  (`tarih_verisi.json > kronoloji`, 71 kayıt; `node scripts/fetret-sema-kronoloji.mjs` üretir, elle yazılmaz). Kartlar
+  `tarihRef` ile bu kayıtlara bağlanır; kart penceresindeki "Tarihte" notu kaydın özetini, güven etiketini (A/B/C),
+  TTK atıflarını, "rivayet" (güven C ya da TTK kaynağı doğrulanamadı) ve "Kaynaklar farklı anlatıyor" işaretini
+  gösterir (`M.tarihNotu`, `arayuz/panel-tarih-notu.js`). 1402-1405 için 46 mevcut kart bağlandı, 9 yeni gün esaslı
+  halka yazıldı (`t1_` önekli; A1-A5, A7, B3, C1, D3). İçerik planındaki A-D zincirlerinin 32 kaydının hepsine en az
+  bir kart bağlı. Bağlanamayan tarihî kartlar "tamamlayıcı kaynak" diye gösterilir. Oyun 1 Eylül 1402'de başladığı
+  için Ağustos 1402 olayları (kaçış, Bursa yağması, Boğaz geçişi) Eylül-Ekim'de geriye dönük anlatılır.
   Ölçüm (200 oyun): Süleyman %31 · Mehmed %32,5 · Musa %8 · İsa %4,5. **Rehine**, aile üyeleri oyuna girince (aile
   parçası) eklenecek.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.

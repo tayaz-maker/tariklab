@@ -189,8 +189,25 @@ export function mevsimGecir(durum, n = 1) {
 }
 
 /** Yeni oyun açar ve açılış kartlarını kapatır. */
-export function hazirOyun(ayar) {
-  return kararlariKapat(M.yeniOyun(veri, ayar));
+/**
+ * Tarih tetikli zincir halkalarını (kimliği `t1_`, `t2_`... ile başlayan olaylar) görülmüş sayar.
+ * Birim testleri denetimli bir sahne kurar; oyunun ilk aylarında araya giren tarihî kararlar o sahneyi bozmasın diye
+ * `hazirOyun` bunu varsayılan olarak uygular. Zincirin kendisi fetret-motor-tarihref testlerinde, bot oyunlarında,
+ * rastgele oyunlarda ve tarayıcı testlerinde sınanır.
+ */
+export function zincirsiz(durum) {
+  for (const p of veri.sehzadeSirasi) {
+    durum.olayGunleri[p] ??= {};
+    for (const id of veri.olaySirasi) if (/^t\d+_/.test(id)) durum.olayGunleri[p][id] = durum.gun;
+  }
+  durum.bekleyen = durum.bekleyen.filter((b) => !(b.tip === "kart" && /^t\d+_/.test(b.kart)));
+  return durum;
+}
+
+/** Açılış kararları kapatılmış oyun. `zincir: true` verilirse tarih tetikli zincir halkaları da gelir. */
+export function hazirOyun({ zincir = false, ...ayar }) {
+  const d = M.yeniOyun(veri, ayar);
+  return kararlariKapat(zincir ? d : zincirsiz(d));
 }
 
 /**
@@ -198,8 +215,9 @@ export function hazirOyun(ayar) {
  * `kurali`: true ise hamleleri motorun botu yapar, yalnız kart/esir/ahit kararları rastgele verilir
  * (oyun uzar, geç dönem kartları da görülür). Her adımdan sonra `kontrol(durum, turSiniri)` çağrılır.
  * Listelenen bir eylem ya da karar reddedilirse `reddedilen` listesine yazılır (boş kalmalıdır).
+ * `denenecek` (Set): bu türlerden biri sunulunca rastgele seçim yerine o seçilir (her tür bir kez).
  */
-export function rastgeleOyun(ayar, { tohum, kurali = false, eylemSiniri = 7, kontrol = () => {} } = {}) {
+export function rastgeleOyun(ayar, { tohum, kurali = false, eylemSiniri = 7, kontrol = () => {}, denenecek = null } = {}) {
   const zar = rastgele(tohum ?? `${ayar.sehzade}-${ayar.mod}-${ayar.tohum}`);
   const sec = (liste) => liste[Math.floor(zar() * liste.length)];
   const sayac = { eylem: 0, karar: 0, mevsim: 0, tipler: {} };
@@ -228,7 +246,9 @@ export function rastgeleOyun(ayar, { tohum, kurali = false, eylemSiniri = 7, kon
         kararlar();
         const liste = M.eylemler(d, veri).filter((e) => e.tip !== "bekle");
         if (!liste.length) break;
-        const e = sec(liste);
+        // `denenecek`: seyrek sunulan eylem türleri. Sunulduğu ilk anda seçilir ve kümeden düşer; tarama şansa kalmaz.
+        const e = (denenecek && liste.find((x) => denenecek.has(x.tip))) ?? sec(liste);
+        denenecek?.delete(e.tip);
         const r = M.oyna(d, veri, e);
         if (!r.sonuc.tamam) reddedilen.push({ eylem: e, hata: r.sonuc.hata });
         d = r.durum;

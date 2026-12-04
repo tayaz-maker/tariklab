@@ -29,7 +29,8 @@ test("her tarih kaydının kaynağı, kaynak notu ve güven düzeyi var; kaynak 
     assert.ok(k.kunye && k.tur, `${anahtar}: künye ya da tür yok`);
     // KURGU gerçek bir kaynak değildir; adresi olmaz. Gerisi https adresi taşır.
     if (anahtar === M.KURGU_KAYNAK) assert.equal(k.url, undefined, `${anahtar}: kurgu kaynağının adresi olmaz`);
-    else assert.match(k.url, /^https:\/\//, `${anahtar}: url https ile başlamalı`);
+    // Basılı kitap ve kronik (TTK yayınları dahil) çevrimiçi adres taşımayabilir; adresi varsa https olmalı.
+    else if (k.url || !["monografi", "kronik"].includes(k.tur)) assert.match(k.url, /^https:\/\//, `${anahtar}: url https ile başlamalı`);
   }
 });
 

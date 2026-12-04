@@ -224,7 +224,7 @@ test("olay akışı: bot oyunlarında olaylar oyuncuya da rakiplere de gelir; s�
 });
 
 test("kayıt: olay alanları olmayan eski kayıt açılır; bozuk etken ve gecikme kaydı reddedilir", () => {
-  const d = hazirOyun({ sehzade: "isa", mod: "tarihi", tohum: "olay-kayit" });
+  const d = hazirOyun({ sehzade: "isa", mod: "tarihi", tohum: "olay-kayit", zincir: true });
   const eski = M.klon(d);
   for (const alan of ["olayZar", "etkenler", "gecikenler", "olayGunleri"]) delete eski[alan];
   kaydiGuncelle(eski);
