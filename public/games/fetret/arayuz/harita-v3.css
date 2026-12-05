@@ -127,7 +127,7 @@
 
 /* Siyasi boya parşömenle çarpılır: doku, kabartma ve kıyı mürekkebi rengin altından görünür. Elle boyanmış atlas
    gibi: il içi açık yıkama, sınır boyunca iki adımda koyulaşan bant (dar şerit geniş şeridin üstüne biner). */
-.h3-kat-boya {
+.h3-carpim {
   mix-blend-mode: multiply;
 }
 
@@ -210,7 +210,6 @@
    parşömenle çarpılır; renk tek başına da yeter, desen ikinci ipucudur. */
 .h3-kat-desen {
   pointer-events: none;
-  mix-blend-mode: multiply;
 }
 
 .h3-il-desen {
@@ -303,11 +302,7 @@
 }
 
 /* ---------- Sınırlar: devlet sınırı çift çizgi, iç sınır ince noktalı, iddia kesikli ----------
-   Katman çarpılır: çift çizginin ortası beyazdır, yani altındaki boya ve parşömen arada görünür (gerçek çift çizgi). */
-.h3-kat-sinir {
-  mix-blend-mode: multiply;
-}
-
+   Katman boyayla aynı çarpım grubundadır: çift çizginin ortası beyazdır, yani arada parşömen görünür. */
 .h3-sinir path {
   fill: none;
   stroke-linejoin: round;

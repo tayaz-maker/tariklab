@@ -8,6 +8,7 @@
 // SVG süzgeci yok). Dinamik katmanlar ayrı: siyasi boya (multiply), sınır, şehir, yazı, ordu, seçim.
 // Katmanlar alttan üste: sayfa (raster) → deniz çizimi → kabartma → su → kıyı → siyasi boya → desen → sınır → yol →
 // şehir → yazı → süs → ordu → seçim. Boya kabartma ve kıyının ÜSTÜNDE çarpılır: önce oyma, sonra elle boyama.
+// Boya, desen ve sınır tek çarpım grubudur (.h3-carpim).
 // Kaydırma ve yakınlaştırma hareket boyunca yalnız CSS dönüşümüyle yapılır (çizim yinelenmez); hareket bitince
 // viewBox bir kez güncellenir, yazılar o ölçeğe göre yeniden boyutlanır ve çakışan yazılar gizlenir.
 import { s, bosalt, sayi, doldur } from "./parcalar.js";
@@ -228,9 +229,15 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
 
   const govde = s("g", { class: "h3-govde", "clip-path": "url(#h3-cerceve)" });
   const kat = {};
+  // Boya, desen ve sınır tek bir çarpım (multiply) grubundadır: üçü ayrı ayrı çarpılsa üç karışım katmanı olurdu
+  // (mobilde her yeniden boyamada pahalı). Grup içinde normal üst üste biner, sonra bütünü parşömenle çarpılır.
+  const carpim = s("g", { class: "h3-carpim" });
   for (const ad of ["deniz", "dag", "su", "kiyi", "boya", "desen", "sinir", "yol", "sehir", "yazi", "sus", "ordu", "secim"]) {
     kat[ad] = s("g", { class: `h3-kat h3-kat-${ad}` });
-    govde.append(kat[ad]);
+    if (ad === "boya" || ad === "desen" || ad === "sinir") {
+      if (!carpim.parentNode) govde.append(carpim);
+      carpim.append(kat[ad]);
+    } else govde.append(kat[ad]);
   }
   // --- Sayfa: parşömen + suluboya deniz + dağ gölgesi (tek raster); çerçevenin dışı sayfanın kenar boşluğudur ---
   const A = H.sanat;
