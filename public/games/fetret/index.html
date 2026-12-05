@@ -8,22 +8,29 @@
     <title>FETRET 1402-1413 · TarikLab</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./stil.css" />
-    <!-- Harita sürüm 2 bayrağı (?v2=1): oyun modülleri yüklenmeden önce harita.js isteği harita-v2.js'e yönlenir. -->
+    <!-- Harita bayrakları: ?v2=1 sürüm 2, ?harita=v3 sürüm 3 (el çizimi atlas). Oyun modülleri yüklenmeden önce
+         harita.js isteği seçilen sürüme yönlenir; ikisi birden verilirse v3 geçerlidir. -->
     <script>
-      if (new URLSearchParams(location.search).get("v2") === "1") {
+      {
+      const haritaSorgu = new URLSearchParams(location.search);
+      const haritaSurum = haritaSorgu.get("harita") === "v3" ? "v3" : haritaSorgu.get("v2") === "1" ? "v2" : null;
+      if (haritaSurum) {
         const harita = (ad) => new URL(`./arayuz/${ad}`, location.href).href;
         const esleme = document.createElement("script");
         esleme.type = "importmap";
-        esleme.textContent = JSON.stringify({ imports: { [harita("harita.js")]: harita("harita-v2.js") } });
-        // Haritanın modülü, biçemi ve harita-v2.js'in açılışta istediği dosyalar oyun modüllerini beklemeden iner.
+        esleme.textContent = JSON.stringify({ imports: { [harita("harita.js")]: harita(`harita-${haritaSurum}.js`) } });
+        // Haritanın modülü, biçemi ve modülün açılışta istediği dosyalar oyun modüllerini beklemeden iner.
         const bag = (rel, href, ek) => Object.assign(document.createElement("link"), { rel, href }, ek);
-        const stil = bag("stylesheet", harita("harita-v2.css"));
-        stil.dataset.haritaV2 = "";
+        const stil = bag("stylesheet", harita(`harita-${haritaSurum}.css`));
+        stil.dataset[haritaSurum === "v3" ? "haritaV3" : "haritaV2"] = "";
         stil.onload = stil.onerror = () => (stil.dataset.hazir = "1");
-        const dosyalar = ["veri/harita-v2.json", "varlik/ikon/ikonlar.svg", "varlik/sus/kartus.svg", "varlik/sus/pusula.svg"];
+        const dosyalar = [`veri/harita-${haritaSurum}.json`, "varlik/ikon/ikonlar.svg", "varlik/sus/kartus.svg", "varlik/sus/pusula.svg"];
         for (const p of ["suleyman", "mehmed", "musa", "isa"]) dosyalar.push(`varlik/simge/sancak.${p}.svg`);
         const onYukle = dosyalar.map((d) => bag("preload", new URL(`./${d}`, location.href).href, { as: "fetch", crossOrigin: "anonymous" }));
-        document.currentScript.after(esleme, bag("modulepreload", harita("harita-v2.js")), ...onYukle, stil);
+        // v3 zemini (parşömen + suluboya deniz): küçük ekranda yarım çözünürlük (harita-v3.js ile aynı kural).
+        if (haritaSurum === "v3") onYukle.push(bag("preload", new URL(`./varlik/harita/zemin${innerWidth * (devicePixelRatio || 1) < 900 ? "@sm" : ""}.webp`, location.href).href, { as: "image" }));
+        document.currentScript.after(esleme, bag("modulepreload", harita(`harita-${haritaSurum}.js`)), ...onYukle, stil);
+      }
       }
     </script>
   </head>
