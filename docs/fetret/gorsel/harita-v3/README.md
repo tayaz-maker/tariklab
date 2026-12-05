@@ -80,7 +80,12 @@ Grok dosyalarının tek tek kararı ve yeniden çizim istemleri: `HAM4-DENETIM.m
 - **Sancak.** Her gücün başkentinde sancak durur. Sancak çizimi olmayan güçlerde düz renkli bayrak durur (#367'ye kadar).
 - **Güçler listesi.** Siyasi kipte sol altta her zaman görünür; mobilde katlanır. Şehzadeler il sayısıyla en üsttedir.
   Bir güce dokununca o güç vurgulanır, ötekiler solar; yeniden dokununca vurgu kalkar.
-- **İl kartı.** Bir ile dokununca kartta "İl adı, Sahip, Kontrol eden, Hak iddia eden" yazar.
+- **İl kartı.** Bir ile dokununca kartta "İl adı, Sahip, Kontrol eden, Hak iddia eden" yazar. Kuşatma varsa "Kuşatan",
+  şehzadenin sarayı oradaysa "Sarayı burada" satırı eklenir; payitahtın adının yanında "payitaht" yazar.
+- **Motorun il durumu.** Motor `ilDurumu(durum, veri)` veriyorsa (motor/il.js, PR #393) harita onu okur: sahip,
+  kontrol `{tur, kim}`, kuşatan, hak iddia edenler, hükümdar, payitaht, saray. Kuşatma kontrolü değiştirmez (kuşatan ayrı
+  yazılır). Şehzadenin sancağı ve madalyonu sarayının olduğu ilde durur (kendi iliyse; değilse elindeki payitaht, sonra
+  Amasya, sonra en zengin ili: oyun kuralı). Motorda bu işlev yoksa eski kurallar geçerlidir.
 
 ### Oyun kuralı yedekleri
 

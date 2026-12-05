@@ -16,6 +16,7 @@
 // viewBox bir kez güncellenir, yazılar o ölçeğe göre yeniden boyutlanır ve çakışan yazılar gizlenir.
 import { s, bosalt, sayi, doldur } from "./parcalar.js";
 import { ilGeliri } from "../motor/durum.js";
+import * as motor from "../motor/index.js";
 import * as savas from "../motor/savas.js";
 import { vinyetSembolleri, pusulaCiz, gemiCiz, kartusCiz, cerceveCiz } from "./harita-v3-sus.js";
 import { sembolleriAl, gucYardimcilari, gucOrnegi, el as hEl, yikama, koyuTon, YIKAMA } from "./harita-v3-guc.js";
@@ -195,7 +196,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     s("clipPath", { id: "h3-cerceve" }, s("rect", { x: gx, y: gy, width: gw, height: gh })),
   );
   // Güçler: renk + desen (renk körlüğü için ikinci kanal); desenler ilk kullanımda <defs>'e eklenir.
-  const G = gucYardimcilari(H, veri, tanim);
+  const G = gucYardimcilari(H, veri, tanim, motor.ilDurumu);
   const { renkOf } = G;
   tanim.append(...sembolleriAl(IKON_KUMESI, "h3-", HARITA_IKONLARI), ...vinyetSembolleri());
   SEHZADE_SANCAKLARI.forEach((p, i) => tanim.append(...sembolleriAl(SANCAK_METNI[i], `h3-sancak-${p}`)));
@@ -1272,26 +1273,39 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     for (const [id, d] of Object.entries(listeDugmeleri)) d.setAttribute("aria-pressed", String(id === vurgu));
   }
 
-  // --- İl kartı: seçili ilin adı, sahibi, fiilen kontrol edeni ve hak iddia edenler ---
+  // --- İl kartı: seçili ilin adı (payitahtsa işaretli), sahibi, fiilen kontrol edeni, kuşatanı, hak iddia edenler ve
+  // sarayı orada olan şehzade (motorun il durumundan; yoksa eski kurallar) ---
   function ilKartiniGuncelle(durum, id) {
     if (!id || !H.iller[id]) {
       ilKarti.hidden = true;
       return;
     }
     const b = durum.bolgeler[id];
+    const d = G.ilDurumu(id);
     const k = G.kontrolEden(durum, id);
+    const kus = G.kusatan(durum, id);
     const iddia = G.iddiaEdenler(durum, id);
-    const adi = (x) => (x === "asi" ? (b.asi?.ad ?? "İsyancılar") : x ? G.gucAdi(x) : "Yok");
+    const saray = G.sarayi(id);
+    const adi = (x) => (x === "asi" ? (b.asi?.ad ?? d?.kontrol.kim ?? "İsyancılar") : x ? G.gucAdi(x) : "Yok");
     const satir = (et, guc, metin) => hEl("div", { className: "h3-il-kart-satir" }, hEl("dt", { textContent: et }), hEl("dd", {}, guc && guc !== "asi" ? gucOrnegi(G, guc) : null, hEl("span", { textContent: metin })));
     ilKarti.replaceChildren(
-      hEl("strong", { className: "h3-il-kart-ad", textContent: veri.bolge[id].ad }),
-      hEl("dl", {}, satir("Sahip", b.sahip, b.sahip ? G.gucAdi(b.sahip) : "Sahipsiz"), satir("Kontrol eden", k, adi(k)), satir("Hak iddia eden", null, iddia.length ? iddia.join(", ") : "Yok")),
+      hEl("strong", { className: "h3-il-kart-ad", textContent: d?.payitaht ? `${veri.bolge[id].ad} · payitaht` : veri.bolge[id].ad }),
+      hEl(
+        "dl",
+        {},
+        satir("Sahip", b.sahip, b.sahip ? (d?.hukumdar ?? G.gucAdi(b.sahip)) : "Sahipsiz"),
+        satir("Kontrol eden", k, adi(k)),
+        kus ? satir("Kuşatan", kus, G.gucAdi(kus)) : null,
+        satir("Hak iddia eden", null, iddia.length ? iddia.join(", ") : "Yok"),
+        saray.length ? satir("Sarayı burada", saray.length === 1 ? saray[0] : null, saray.map(G.gucAdi).join(", ")) : null,
+      ),
     );
     ilKarti.hidden = false;
   }
 
   function guncelle(durum, { mod = "siyasi", seciliIl = null, hedefler = {}, tehdit = {} } = {}) {
     kok.setAttribute("data-mod", mod);
+    G.ilDurumuYenile(durum);
     // Güç adı alan topraklar (aynı şehzadenin en az üç bitişik ili): bu illerde sahibin adı il adının altına ayrıca
     // yazılmaz. Küçük toprakta (iki il) güç adı sığmaz; sahibin adı il adının altındadır. Güç adı bir yerleşimde
     // sığmazsa yine il adlarının altına döner (cakismaCoz sonu, ekleriDoldur).

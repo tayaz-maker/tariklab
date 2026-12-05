@@ -53,8 +53,15 @@ export function sembolleriAl(metin, onEk, secilecek = null) {
  * Alan adları Fable'ın motorundan gelince (bolgeler[id].kontrol, .iddia, sehzadeler[p].baskent) onlar kullanılır;
  * yoksa şimdiki alanlardan türetilir (oyun kuralı, aşağıda).
  */
-export function gucYardimcilari(H, veri, tanim) {
+export function gucYardimcilari(H, veri, tanim, motorIlDurumu = null) {
   const GUC = H.sanat?.gucler ?? {};
+  // Motorun il durumu (motor/il.js ilDurumu: sahip, kontrol {tur, kim}, kusatan, hakIddia, hukumdar, payitaht, saray).
+  // Her güncellemenin başında bir kez okunur; motorda yoksa aşağıdaki yardımcılar eski oyun kurallarına döner.
+  let ilDurum = null;
+  const ilDurumuYenile = (durum) => {
+    ilDurum = typeof motorIlDurumu === "function" ? new Map(motorIlDurumu(durum, veri).map((x) => [x.id, x])) : null;
+  };
+  const ilDurumu = (id) => ilDurum?.get(id) ?? null;
   const renkOf = (id) => (veri.sehzade[id] ? `var(--sehzade-${id}, ${veri.sehzade[id].renk})` : (GUC[id]?.renk ?? "#8a8070"));
   const desenler = {};
   const gucDeseni = (id) => {
@@ -90,8 +97,12 @@ export function gucYardimcilari(H, veri, tanim) {
   const gucAdi = (id) => veri.sehzade[id]?.ad ?? GUC[id]?.ad ?? veri.aktor[id]?.ad ?? id;
   /** Kısa ad: "Emir Süleyman" → "Süleyman"; "Karamanoğulları (Mehmed Bey)" → "Karaman". */
   const kisaAd = (id) => (veri.sehzade[id] ? veri.sehzade[id].ad.replace(/Çelebi|Emir/g, "").trim() : (GUC[id]?.kisa ?? veri.aktor[id]?.ad.split(" ")[0] ?? id));
-  /** Fiilî kontrol. Motorda alan yoksa oyun kuralı: isyandaki il isyancıların, kuşatılan ilin kırsalı kuşatanın elinde. */
+  /** Fiilî kontrol. Motorun il durumunda: isyandaki il isyancıların ("asi"), yoksa sahibin (kuşatma kontrolü
+   *  değiştirmez; kuşatan ayrıca yazılır). Motorda alan yoksa oyun kuralı: isyandaki il isyancıların, kuşatılan ilin
+   *  kırsalı kuşatanın elinde. */
   const kontrolEden = (durum, id) => {
+    const d = ilDurumu(id);
+    if (d) return d.kontrol.tur === "asi" ? "asi" : d.kontrol.kim;
     const b = durum.bolgeler[id];
     if (b.kontrol !== undefined) return b.kontrol;
     if (b.asi) return "asi";
@@ -99,19 +110,33 @@ export function gucYardimcilari(H, veri, tanim) {
     if (k && k.kim && k.kim !== b.sahip) return k.kim;
     return b.sahip ?? null;
   };
-  /** Hak iddia edenler (adlarıyla). Motorda alan yoksa: isyandaki ilde isyanın önderi. */
+  /** İli kuşatan (güç kimliği) ya da null. */
+  const kusatan = (durum, id) => {
+    const d = ilDurumu(id);
+    return d ? d.kusatan : (durum.kusatmalar?.[id]?.kim ?? null);
+  };
+  /** O anda sarayı bu ilde olan şehzadeler (motorda alan yoksa boş). */
+  const sarayi = (id) => ilDurumu(id)?.saray ?? [];
+  /** Hak iddia edenler (adlarıyla). Motorun il durumunda: ili yurdu sayan ya da ana hedefinde anan şehzadeler. Motorda
+   *  alan yoksa: isyandaki ilde isyanın önderi. */
   const iddiaEdenler = (durum, id) => {
+    const d = ilDurumu(id);
+    if (d) return d.hakIddia.map(gucAdi);
     const b = durum.bolgeler[id];
     if (b.iddia !== undefined) return [].concat(b.iddia ?? []).map((x) => (typeof x === "string" ? gucAdi(x) : (x.ad ?? String(x))));
     return b.asi ? [b.asi.ad ?? "İsyancılar"] : [];
   };
-  /** Şehzadenin başkenti. Motorda alan yoksa: elindeyse Edirne, sonra Bursa (payitaht), sonra Amasya, sonra en zengin ili. */
+  /** Şehzadenin başkenti (sancak ve hükümdar madalyonu). Oyun kuralı: sarayı kendi ilindeyse orası (motorun il
+   *  durumundaki saray); değilse elindeki payitaht (Edirne, Bursa), sonra Amasya, sonra en zengin ili. */
   const sehzadeBaskenti = (durum, p, gelir) => {
     const x = durum.sehzadeler[p];
     if (x?.baskent !== undefined) return x.baskent;
     const iller = veri.bolgeSirasi.filter((id) => durum.bolgeler[id].sahip === p);
     if (!iller.length) return null;
-    for (const id of ["edirne", "bursa", "amasya"]) if (iller.includes(id)) return id;
+    const saray = iller.find((id) => sarayi(id).includes(p));
+    if (saray) return saray;
+    const payitaht = ilDurum ? iller.filter((id) => ilDurumu(id)?.payitaht) : iller.filter((id) => id === "edirne" || id === "bursa");
+    for (const id of [...payitaht, "amasya"]) if (iller.includes(id)) return id;
     return iller.reduce((en, id) => (gelir(id) > gelir(en) ? id : en));
   };
   /**
@@ -165,7 +190,7 @@ export function gucYardimcilari(H, veri, tanim) {
     }
     return sonuc;
   };
-  return { GUC, renkOf, gucDeseni, seritDeseni, gucAdi, kisaAd, kontrolEden, iddiaEdenler, sehzadeBaskenti, bolgeAdlari };
+  return { GUC, renkOf, gucDeseni, seritDeseni, gucAdi, kisaAd, ilDurumuYenile, ilDurumu, kontrolEden, kusatan, sarayi, iddiaEdenler, sehzadeBaskenti, bolgeAdlari };
 }
 
 /** HTML yardımcısı. */
