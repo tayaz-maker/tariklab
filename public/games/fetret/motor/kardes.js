@@ -7,6 +7,8 @@ import { iHali, inHali } from "./dil.js";
 
 /** Tarihte kimi kimin ortadan kaldırdığı; etiketleme için (kaynak: tarih_verisi olayları). */
 export const TARIHI_FAIL = { isa: "mehmed", suleyman: "musa", musa: "mehmed" };
+/** İsa'nın ölümü: oyun 1405-06 kışını esas alır; 1403'e kadar geri giden versiyonlar da "tarihte olan" sayılır (mevsim). */
+const ISA_ARALIGI = 12;
 export const TARIHI_OLAY = { isa: "isa_olumu", suleyman: "suleyman_olumu", musa: "camurlu" };
 
 /** Kardeş kanının meşruiyet bedeli. Fetva yalnız halk ve ulema tepkisini yarılar; hanedan bedeli tam ödenir. */
@@ -29,7 +31,9 @@ export function olumEtiketi(veri, kurban, tur, fail) {
   const olay = veri.olay[TARIHI_OLAY[kurban]];
   if (!olay) return "alternatif";
   const tarihiTur = tarihtenTura(olay.tarih);
-  return TARIHI_FAIL[kurban] === fail && Math.abs(tarihiTur - tur) <= 2 ? "tarihte_olan" : "alternatif";
+  // İsa'nın sonu için kaynaklar farklı anlatıyor (1403 ile 1406 arası): o aralığın tamamı tarihe uygun sayılır.
+  const erken = kurban === "isa" ? ISA_ARALIGI : 2;
+  return TARIHI_FAIL[kurban] === fail && tur <= tarihiTur + 2 && tur >= tarihiTur - erken ? "tarihte_olan" : "alternatif";
 }
 
 /** Fetva eşiği: ilmi yüksek bir kazasker fetvayı kolaylaştırır. */

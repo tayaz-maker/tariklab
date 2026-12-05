@@ -71,6 +71,7 @@ function sabitOlumler(durum, veri) {
     if (durum.tur < tur || !k.hayatta || !f.hayatta || f.durum !== "hukumdar") continue;
     // Tarihte galip, yenilenin ülkesini ve ordusunu devraldı (Süleyman'ın askeri Musa'ya geçti): iller bitişik olmasa da ona geçer.
     for (const b of bolgeleri(durum, kurban)) {
+      delete durum.kusatmalar[b];
       durum.bolgeler[b].sahip = fail;
       durum.bolgeler[b].sonEl = durum.tur;
     }

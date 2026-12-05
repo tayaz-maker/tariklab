@@ -539,6 +539,41 @@ Mevcut oyunun "kip" seçimi bu üç kipe eşlenir.
 - **Süre sonu:** 31 Aralık 1413; "Dönem Sonu" özeti.
 - **Dönem sonu ekranı:** sonucun tarihe uygunluğu, ayrılınan sapma noktaları, **epilog** (gerçekte olanlar; `data/kronoloji.json` içindeki `kapsam: epilog` kayıtlarından, güven etiketleriyle).
 
+### 12.4 İki senaryo ve yeni oyun akışı
+
+Oyun tarihe esinlidir; oynanabilirlik önce gelir. İki senaryo vardır (`oyun_verisi.json > senaryolar`):
+
+| | Tarihî Senaryo (`tarihi`) | Alternatif Tarih (`alternatif`) |
+|---|---|---|
+| Başlangıç | Her şehzade tarihteki yerinden ve gücüyle (`sehzadeler[].baslangic`) | Eşit başlangıç paketi (`senaryolar[].sehzadeler[].baslangic`); oyun kuralı, KURGU |
+| Tarihi Akış | Sıkı ya da Esnek | Serbest |
+| Zorluk | Seçilmez; şehzadeden gelir, rozetle gösterilir | Kolay / Olağan / Zor seçilir |
+| Denge hedefi | Yok; gerçekçilik dengeye feda edilmez. İsa en az %5 | Dört şehzade olağan düzeyde birbirine ±3 puan (hedef ≈ %25) |
+
+**Rozet** bot zafer oranından türetilir (`rozetHesapla`): %30 ve üstü Kolay, %20-30 Orta, %10-20 Zor, %10 altı
+Çok zor. Ölçüm sayıları veride durur (`senaryolar[].olcum`); test rozetin ölçümle tuttuğunu denetler.
+
+**Eşit paket:** her şehzadeye dört il, benzer gelir ve insan gücü; kimlik meşruiyet dağılımında ve beylerin
+bağlılığında kalır (Süleyman saray ve hanedan, Mehmed halk ve Türkmenler, Musa gaziler, İsa ata tahtı). Asker ve
+akçe ölçümle ayarlanır; kalan fark buradan kapatılır. Musa bu senaryoda sürgün değil, Batı Rumeli'nin hükümdarıdır.
+
+**Yeni oyun akışı:** 1) senaryo seç, 2) şehzade seç, 3) başla. Motor çağrısı:
+`M.yeniOyun(veri, { senaryo, sehzade, mod, zorluk, tohum })`. Senaryo izin vermeyen kip hata verir; zorluk seçici
+olmayan senaryoda zorluk hep olağandır.
+
+**Ekranın ihtiyaç duyduğu alanlar** (hepsi `veri.senaryo[id]` altında; ekran kural yazmaz):
+
+| Alan | Yer | Not |
+|---|---|---|
+| Senaryo adı, açıklaması | `ad`, `aciklama` | Kısa; kartta gösterilir |
+| İzinli kipler, varsayılan kip | `akislar`, `varsayilanAkis` | Kip adları `M.AKIS[kip].ad` |
+| Zorluk seçici var mı | `zorlukSecici` | Varsa düzeyler `veri.zorluk` |
+| Şehzade başına kısa özet | `sehzadeler[p].ozet` | Tarihîde tarihî özet, alternatifte paket özeti |
+| Şehzade başına rozet | `sehzadeler[p].rozet` | Yalnız Tarihî Senaryo: `kolay`, `orta`, `zor`, `cok_zor` |
+| Rozetin dayandığı oran | `olcum.zafer[p]`, `olcum.oyun` | İpucunda "bot zafer oranı %N" yazılabilir |
+| Başlangıç paketi | `sehzadeler[p].baslangic` (yoksa `veri.sehzade[p].baslangic`) | İller, asker, akçe, meşruiyet |
+| Kurgu işareti | `kaynak` (`KURGU`) | Alternatif Tarih'te "Tarihte böyle olmadı" notu |
+
 ---
 
 ## 13. Veri dosyaları ve klasör düzeni

@@ -199,7 +199,7 @@
       "insan": 7,
       "kale": 2,
       "arazi": "dag",
-      "kisa": "Sivas"
+      "kisa": "Tokat"
     }
   ],
   "komsuluk": [
@@ -3991,6 +3991,136 @@
       "tarihRef": [
         "kr.isa_donusu"
       ]
+    }
+  ],
+  "senaryolar": [
+    {
+      "id": "tarihi",
+      "ad": "Tarihî Senaryo",
+      "aciklama": "Ankara bozgununun ertesi: her şehzade tarihteki yerinden, tarihteki gücüyle başlar. Zorluk şehzadeden gelir.",
+      "akislar": [
+        "tarihi",
+        "esnek"
+      ],
+      "varsayilanAkis": "esnek",
+      "zorlukSecici": false,
+      "sehzadeler": {
+        "suleyman": {
+          "rozet": "kolay",
+          "ozet": "Rumeli'nin ve devlet erkânının sahibi; Edirne'de. En güçlü başlar, en çok düşmanı o toplar."
+        },
+        "mehmed": {
+          "rozet": "orta",
+          "ozet": "Amasya-Tokat'ta, Rum vilayetinin Türkmen beyleri arasında. Küçük başlar, sağlam büyür."
+        },
+        "musa": {
+          "rozet": "zor",
+          "ozet": "Timur'un bıraktığı emanet şehzade; ne ili ne ordusu var. Yolu Germiyan, Candar ve Eflak'tan geçer."
+        },
+        "isa": {
+          "rozet": "cok_zor",
+          "ozet": "Bursa ve Karesi'de; iki ağabeyin arasında sıkışmış. Tarihte ilk elenen kardeş."
+        }
+      }
+    },
+    {
+      "id": "alternatif",
+      "ad": "Alternatif Tarih",
+      "aciklama": "Oyun kuralı: dört şehzade eşit güçle başlar. Kimlikleri aynı kalır, ama hiçbirinin net üstünlüğü yoktur. Tarihte böyle olmadı.",
+      "akislar": [
+        "alternatif"
+      ],
+      "varsayilanAkis": "alternatif",
+      "zorlukSecici": true,
+      "kaynak": [
+        "KURGU"
+      ],
+      "sehzadeler": {
+        "suleyman": {
+          "ozet": "Trakya ve Boğaz'ın sahibi: zengin iller, kalabalık saray; gazilerle arası soğuk.",
+          "baslangic": {
+            "akce": 30,
+            "asker": 30,
+            "konum": "edirne",
+            "saray": null,
+            "bolgeler": [
+              "edirne",
+              "gelibolu",
+              "filibe",
+              "silistre"
+            ],
+            "mesruiyet": {
+              "hanedan": 60,
+              "ulema": 54,
+              "gazi": 36,
+              "halk": 50
+            }
+          }
+        },
+        "mehmed": {
+          "ozet": "Rum vilayetinin beyi: sağlam kaleler, sadık Türkmenler; payitahta uzak.",
+          "baslangic": {
+            "akce": 30,
+            "asker": 30,
+            "konum": "amasya",
+            "saray": null,
+            "bolgeler": [
+              "amasya",
+              "sivas",
+              "ankara",
+              "bolu"
+            ],
+            "mesruiyet": {
+              "hanedan": 46,
+              "ulema": 48,
+              "gazi": 52,
+              "halk": 54
+            }
+          }
+        },
+        "musa": {
+          "ozet": "Batı Rumeli'nin ve uç beylerinin şehzadesi: akıncı çok, hazine dar.",
+          "baslangic": {
+            "akce": 30,
+            "asker": 30,
+            "konum": "sofya",
+            "saray": null,
+            "bolgeler": [
+              "sofya",
+              "nigbolu",
+              "uskup",
+              "serez"
+            ],
+            "mesruiyet": {
+              "hanedan": 40,
+              "ulema": 40,
+              "gazi": 66,
+              "halk": 54
+            }
+          }
+        },
+        "isa": {
+          "ozet": "Bursa'nın ve Batı Anadolu'nun sahibi: ata tahtı elinde, dört yanı komşu.",
+          "baslangic": {
+            "akce": 30,
+            "asker": 30,
+            "konum": "bursa",
+            "saray": null,
+            "bolgeler": [
+              "bursa",
+              "karesi",
+              "kocaeli",
+              "eskisehir"
+            ],
+            "mesruiyet": {
+              "hanedan": 56,
+              "ulema": 50,
+              "gazi": 44,
+              "halk": 50
+            }
+          }
+        }
+      }
     }
   ]
 }
