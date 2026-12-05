@@ -341,10 +341,14 @@ Oyunun biçimi değişmez (JSON veri ve `dil/*.json` anahtarları); yalnız üsl
   kısa bir eylemdir ("Vergiyi hafiflet"). Etki özeti satırını oyun kendisi üretir; elle yazılmaz.
 - **Üslup:** kısa cümleler; hitap "Şehzadem"; imalı bitiş ("Söylenmedi ama anlaşıldı ki..."). Bir metinde en çok
   2-3 eski kelime, hepsi bağlamdan anlaşılır. Ağdalı, anlaşılmaz cümle yok.
+- **Seçeneğin iki metni:** `metin` düğmede görünen kısa eylem adıdır (en çok 60 karakter); `sonuc` seçimden sonra
+  vakayinameye yazılan geçmiş zamanlı cümledir ("Kadıyı azlettin."). `sonuc` yoksa `metin` kullanılır.
 - **Sade kalanlar:** etki satırları, düğme adları, ipuçları ve "Tarihte" notları. Açıklamasız terim kalmaz: ya
   kısa açıklamayla ya sade adla yazılır ("Olağanüstü vergi topla (salma)", "ulufe (maaş)").
 - **Kararlar:** düğme adı sade kalır (`kararlar[].ad`); saray dili cümlesi ayrı alandadır (`kararlar[].soz`, en
   çok 140 karakter).
 - Uydurma kaynak ve çağ dışı öge yasağı aynen geçerlidir.
 
-Bu üslupla yazılanlar: 34 örnek rastgele olay ve 28 kararın `soz` cümlesi. Kalan kartlar eski sade üsluptadır.
+Bu üslupla yazılanlar: 306 kartın tümü (başlık, anlatı, seçenek adı), 28 kararın `soz` cümlesi ve 74 kişinin
+tanıtım satırı (`oyun_verisi.json > kisiSozleri`, motor: `veri.kisiSozu[kisi.*]`, en çok 140 karakter). Kişilerin
+`rol` alanı ve aktörlerin `profil` alanı sade "Tarihte" dilinde kalır.

@@ -147,6 +147,8 @@ export function veriHazirla({ tarih, oyun, kartlar }) {
     // Kişi dizini: araştırmadaki 74 kişi (kisi.*); `karakterOyun` oyundaki kimlikten kişiye götürür.
     karakter: Object.fromEntries((tarih.karakterler ?? []).map((k) => [k.id, k])),
     karakterOyun: Object.fromEntries((tarih.karakterler ?? []).filter((k) => k.oyun).map((k) => [k.oyun, k.id])),
+    // Kişilerin saray dili tanıtım satırı (kisi.* -> tek cümle; arayüz kişi penceresinde gösterir). "Tarihte" notu değildir.
+    kisiSozu: oyun.kisiSozleri ?? {},
     hedef: Object.fromEntries(oyun.hedefler.map((h) => [h.id, h])),
     hedefSirasi: oyun.hedefler.map((h) => h.id),
     kisi,
@@ -263,6 +265,13 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     if (k.oyun && !oyunKimlikleri.has(k.oyun)) s.push(`${kad}: oyun kimliği bulunamadı (${k.oyun})`);
   }
   benzersiz("karakter", dizi(tarih?.karakterler));
+  // Saray dili tanıtım satırları: her kişi için bir tane, en çok 140 karakter; bilinmeyen kimlik olmaz.
+  const sozKisileri = new Set(dizi(tarih?.karakterler).map((k) => k.id));
+  for (const [id, soz] of Object.entries(oyun?.kisiSozleri ?? {})) {
+    if (!sozKisileri.has(id)) s.push(`kisiSozleri: bilinmeyen kişi (${id})`);
+    if (typeof soz !== "string" || !soz.length || soz.length > 140) s.push(`kisiSozleri ${id}: 1-140 karakter olmalı`);
+  }
+  if (oyun?.kisiSozleri) for (const id of sozKisileri) if (!oyun.kisiSozleri[id]) s.push(`kisiSozleri: ${id} için satır yok`);
   // Kronoloji dizini: oyun içi ve oyun öncesi kayıtlar. Güven etiketi zorunlu; TTK atfı yoksa durum bunu söylemeli.
   const krIds = new Set(dizi(tarih?.kronoloji).map((k) => k.id));
   for (const k of dizi(tarih?.kronoloji)) {

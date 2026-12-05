@@ -248,3 +248,24 @@ Süleyman'ın arasında kalıyor ve bot onu ayakta tutamıyor. Kural gereği yen
 **Gözlemci, Alternatif (400 oyun):** Süleyman %17, Mehmed %12,3, Musa %20,3, İsa %8,8, kazanan yok %41,8. "Her biri
 yaklaşık %25" hedefi tutmadı: oyunların beşte ikisi 1413'e kadar tek hükümdar çıkmadan bitiyor. Denenen: yalnız paket
 değişiklikleri; rakip yapay zekâsına dokunulmadı. Bilinen eksik.
+
+## Alternatif Tarih: rakip yapay zekâ denemesi (5 Aralık 2026, benimsenmedi)
+
+Ölçülen yüzdeler oyunların tümüne göredir (zafer + ölüm + fetret = %100); yalnız kazananı çıkan oyunlara göre
+değildir. Koltuklu ölçümde oyunların %26-32'si, gözlemci ölçümünde %42'si 1413 sonundaki süre sınırında birden çok
+şehzade hayattayken biter (bitişte ortalama 1,8-2 şehzade sağ). Rakipler pasif değil: ölümler her yıla yayılıyor.
+Kilit, son iki şehzadenin birbirine yürümek için aradığı üstünlükten doğuyor (koddan çıkarım; ayrıca ölçülmedi).
+
+Paket (D) değiştirilmeden, yalnız Alternatif'te çalışan iki ayar denendi (şehzade başına 1000 oyun, `--tohum bin`):
+
+| Tur | Ayar | Süleyman | Mehmed | Musa | İsa | Fetret |
+|---|---|---|---|---|---|---|
+| Taban | ayar yok | %28 | %20,5 | %24,5 | %17,3 | %26-32 |
+| A | İlk 6 mevsim rakipler kardeşe yürümek için 0,6 daha fazla üstünlük arar; 28. mevsimden sonra 0,15 daha az | %20,7 | %31 | %22,1 | %12,2 | %23-30 |
+| B | A + güçlüyü hedef alma ağırlığı 40 yerine 80 | %21,2 | %31,9 | %21,3 | %12,2 | %23-31 |
+
+Erken koruma Mehmed'i kurtardı (1404 ölümleri azaldı, zafer %31), ama büyüyen Mehmed İsa'yı daha çok ezdi ve
+Süleyman'ı da düşürdü; kazanansız bitişler ancak 2-3 puan azaldı. İki tur da tabandan kötü: hiçbiri dört şehzadeyi
+%20-30'a sokmadı. Kural gereği en iyi tur (taban, ayarsız D) veride kaldı ve yeni tur açılmadı. Deneme kodu ana
+dallara alınmadı. Bilinen eksik: İsa %17,3 (hedefin 4,7 puan altında), Mehmed %20,5.
+

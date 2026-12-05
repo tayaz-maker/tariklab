@@ -260,8 +260,8 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   için şehzadeler %9-20 arasında (hedef her biri %25). Bilinen eksik.
 - **Saray dili (ilk parti):** 34 örnek olayın başlığı, anlatısı ve seçenek adları ile 28 kararın `soz` satırı saray
   diliyle yeniden yazıldı (kural: `KART_KILAVUZU.md` §10). Etki satırları, düğme adları, ipuçları ve "Tarihte" notları
-  sade kaldı; altı kararın adı açıklamalı oldu ("Olağanüstü vergi topla (salma)" gibi). Kalan: öbür kartlar ve kişi
-  metinleri.
+  sade kaldı; altı kararın adı açıklamalı oldu ("Olağanüstü vergi topla (salma)" gibi). **İkinci parti:** kalan 272 kart ve 74 kişinin tanıtım satırı da
+  yazıldı (`kisiSozleri`, `veri.kisiSozu`); 306 kartın tümü artık bu üslupta. EN/PL çevirisi sonraya kaldı.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
