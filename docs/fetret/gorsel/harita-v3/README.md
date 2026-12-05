@@ -86,6 +86,10 @@ Grok dosyalarının tek tek kararı ve yeniden çizim istemleri: `HAM4-DENETIM.m
   kontrol `{tur, kim}`, kuşatan, hak iddia edenler, hükümdar, payitaht, saray. Kuşatma kontrolü değiştirmez (kuşatan ayrı
   yazılır). Şehzadenin sancağı ve madalyonu sarayının olduğu ilde durur (kendi iliyse; değilse elindeki payitaht, sonra
   Amasya, sonra en zengin ili: oyun kuralı). Motorda bu işlev yoksa eski kurallar geçerlidir.
+- **Dar ekranda açılış.** Telefonda harita 1,5 kat yakın, iki payitahtın (Edirne, Bursa) ve oyuncunun ilinin ortasına
+  açılır: üçünün sancağı, madalyonu ve ordusu ilk ekranda birlikte görünür. Eski haritalar oyuncunun yöresine 2 kat yakın
+  açılır (uygulama.js). Bu ölçekte Trakya kalabalıktır; "Edirne" ve "Bursa" adları bir kez yakınlaşınca okunur.
+- **Durum görüntüleri.** `DURUM-1440x900.jpg` (Edirne'nin il kartı açık), `DURUM-390x844.jpg` (telefonda açılış).
 
 ### Oyun kuralı yedekleri
 

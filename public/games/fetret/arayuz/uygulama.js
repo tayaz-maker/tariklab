@@ -423,11 +423,13 @@ function oyunuAc(yeniDurum) {
     veri,
     olaylar: { ilSec: (id) => U.ilSec(id), ulkeSec: (id) => veri.aktor[id] && U.aktorAc(id), ilIpucu, ulkeIpucu },
   });
-  // Dar ekranda harita bütünüyle sığınca yazılar okunmaz: oyuncunun bulunduğu yöreye yakınlaşılır.
+  // Dar ekranda harita bütünüyle sığınca yazılar okunmaz: oyuncunun bulunduğu yöreye yakınlaşılır. Kendi açılış görünümü
+  // olan harita (v3: iki payitaht ve oyuncunun yöresi birlikte) onu kullanır.
   if (window.innerWidth < 900) {
     const ben = durum.sehzadeler[durum.oyuncu];
     const il = ben.konum ?? M.bolgeleri(durum, durum.oyuncu)[0] ?? veri.saray[ben.saray]?.komsu[0] ?? veri.sehzade[durum.oyuncu].yurt[0];
-    if (il) {
+    if (il && haritaNesnesi.darEkranAcilisi) haritaNesnesi.darEkranAcilisi(il);
+    else if (il) {
       haritaNesnesi.yakinlas(2);
       haritaNesnesi.odakla(il);
     }

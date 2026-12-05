@@ -1474,6 +1474,17 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   document.fonts?.ready.then(olcekIste);
   document.fonts?.addEventListener?.("loadingdone", olcekIste);
   return {
+    /**
+     * Dar ekranda açılış görünümü: 1,5 kat yakın, iki payitahtın (Edirne, Bursa) ve oyuncunun ilinin ortasına. Üçünün
+     * sancağı ve ordusu birlikte görünür ("Edirne kimin, Bursa kimin" ilk bakışta), oyuncu kendi yöresini de görür.
+     */
+    darEkranAcilisi: (il) => {
+      const noktalar = [...Object.keys(H.iller).filter((id) => veri.bolge[id]?.payitaht), il].filter((id) => H.iller[id]).map((id) => H.iller[id].etiket);
+      const xs = noktalar.map((p) => p[0]);
+      const ys = noktalar.map((p) => p[1]);
+      yakinlas(1.5);
+      ortala((Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2);
+    },
     guncelle,
     yakinlas: (c) => yakinlas(c),
     sifirla,
