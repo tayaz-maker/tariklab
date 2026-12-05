@@ -407,12 +407,27 @@
   stroke-width: 1;
 }
 
-/* ---------- İşaretler (ekranda sabit boy) ---------- */
+/* ---------- İşaretler (ekranda sabit boy) ----------
+   Şehirler atlas vinyetidir (renkleri çizimde); altında yumuşak kâğıt halesi boyalı zeminde okunurluğu sağlar.
+   Kale kipinde vinyet yerine yuvarlak rozet ve sur simgesi gösterilir. */
+.h3-vinyet-hale {
+  fill: rgb(244 234 208 / 0.72);
+}
+
 .h3-isaret-zemin {
+  display: none;
   fill: var(--renk-kagit);
-  stroke: var(--harita-kiyi);
+  stroke: var(--h3-murekkep);
   stroke-width: 0.8;
-  opacity: 0.9;
+  opacity: 0.92;
+}
+
+.harita-v3[data-mod="kale"] .h3-sehir .h3-isaret-zemin {
+  display: inline;
+}
+
+.harita-v3[data-mod="kale"] .h3-sehir .h3-vinyet-hale {
+  display: none;
 }
 
 .h3-isaret {
@@ -487,14 +502,18 @@
   fill: var(--harita-yazi);
 }
 
+/* Şehir, kasaba ve ada adları küçük italik (atlas geleneği); İstanbul daha büyük ve kalın. */
 .h3-yazi-sehir,
 .h3-yazi-ada {
   font-family: var(--yazi-govde);
   font-size: calc(var(--harita-yazi-en-kucuk) / var(--h3-olcek));
+  font-style: italic;
 }
 
-.h3-yazi-ada {
-  font-style: italic;
+.h3-yazi-istanbul {
+  font-size: calc(var(--harita-yazi-il) / var(--h3-olcek));
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 /* Belirsiz ad (tarih denetimi): soru işareti, ada ilişkin olmayan italik değil düz ve kalın. */
@@ -532,65 +551,118 @@
   letter-spacing: 0.12em;
 }
 
-/* ---------- Kartuş, pusula, ölçek, kenar cetveli ---------- */
-.h3-kartus {
-  color: var(--renk-parsomen-acik);
-  stroke: var(--renk-sepya);
-}
-
+/* ---------- Süsler: kartuş, rüzgâr gülü, gemiler, ölçek, çerçeve (harita-v3-sus.js; renkler çizimin içinde) ---------- */
 .h3-kartus-baslik {
   font-family: var(--yazi-baslik);
   font-weight: 700;
-  font-size: 19px;
+  font-size: 21px;
   text-anchor: middle;
-  fill: var(--renk-murekkep);
+  fill: var(--h3-murekkep);
 }
 
-.h3-pusula {
-  color: var(--renk-dalga);
-  opacity: 0.85;
+.h3-kartus-alt {
+  font-family: var(--yazi-govde);
+  font-style: italic;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+  fill: var(--h3-murekkep);
+}
+
+/* Kartuş haritayla büyür; yakında (LOD 2) denizi kapatmasın diye söner. */
+.harita-v3[data-lod="2"] .h3-kartus-grup {
+  display: none;
 }
 
 .h3-pusula-k {
   font-family: var(--yazi-govde);
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: 700;
+  font-size: 13px;
   text-anchor: middle;
-  fill: var(--deniz-yazi);
+  dominant-baseline: middle;
+  fill: var(--h3-murekkep);
 }
 
-.h3-olcek rect {
-  stroke: var(--deniz-yazi);
-  stroke-width: 0.6;
+.h3-pusula-yalin {
+  opacity: 0.8;
 }
 
 .h3-olcek-dolu {
-  fill: var(--deniz-yazi);
+  fill: var(--h3-murekkep);
 }
 
 .h3-olcek-bos {
-  fill: var(--deniz-derin);
+  fill: var(--renk-kagit);
+}
+
+.h3-olcek-kenar {
+  fill: none;
+  stroke: var(--h3-murekkep);
+  stroke-width: max(0.6px, calc(0.6px / var(--h3-olcek)));
 }
 
 .h3-olcek text {
   font-family: var(--yazi-govde);
   font-size: 9px;
   text-anchor: middle;
-  fill: var(--deniz-yazi);
+  fill: var(--h3-murekkep);
 }
 
-.h3-cetvel {
-  fill: none;
+.h3-sus-resmi {
+  mix-blend-mode: multiply;
+}
+
+/* Çift çerçeve: dış kalın, iç ince çizgi; arada derece cetveli (dolu ve boş dilimler); köşelerde gül. */
+.h3-cerceve {
   pointer-events: none;
-  stroke: var(--renk-yaldiz);
 }
 
-.h3-cetvel-dis {
-  stroke-width: 3;
+.h3-cerceve-zemin,
+.h3-cerceve-kose {
+  fill: #eadcb6;
 }
 
-.h3-cetvel-ic {
-  stroke-width: 0.8;
+.h3-cerceve-dilim {
+  fill: var(--h3-murekkep);
+}
+
+.h3-cerceve-cetvel,
+.h3-cerceve-dis,
+.h3-cerceve-ic,
+.h3-cerceve-kose {
+  fill: none;
+  stroke: var(--h3-murekkep);
+}
+
+.h3-cerceve-kose {
+  fill: #eadcb6;
+  stroke-width: max(0.6px, calc(0.6px / var(--h3-olcek)));
+}
+
+.h3-cerceve-cetvel {
+  stroke-width: max(0.4px, calc(0.5px / var(--h3-olcek)));
+}
+
+.h3-cerceve-dis {
+  stroke-width: max(1.6px, calc(1.4px / var(--h3-olcek)));
+}
+
+.h3-cerceve-ic {
+  stroke-width: max(0.8px, calc(0.8px / var(--h3-olcek)));
+}
+
+.h3-cerceve-gul {
+  fill: #a4553a;
+  stroke: var(--h3-murekkep);
+  stroke-width: 0.3;
+}
+
+/* Kılavuz: uzağa kayan yer adını yerine bağlayan ince mürekkep çizgisi. */
+.h3-kilavuz {
+  stroke: var(--h3-murekkep);
+  stroke-width: calc(0.7px / var(--h3-olcek));
+  stroke-linecap: round;
+  opacity: 0.7;
 }
 
 /* Köşe notu: kapalıyken eskisi gibi tek satır; açılınca lejant ve tarih notları (kaynak, güven). */
@@ -777,10 +849,6 @@
   .h3-ulke {
     transition: none;
   }
-}
-
-.h3-kartus-ic {
-  fill: var(--renk-parsomen-acik);
 }
 
 /* Harita kendi katmanında durur: kaydırma ve yakınlaştırma önizlemesinde katman taşınır (her karede yeniden

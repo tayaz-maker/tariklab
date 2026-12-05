@@ -24,12 +24,15 @@
         const stil = bag("stylesheet", harita(`harita-${haritaSurum}.css`));
         stil.dataset[haritaSurum === "v3" ? "haritaV3" : "haritaV2"] = "";
         stil.onload = stil.onerror = () => (stil.dataset.hazir = "1");
-        const dosyalar = [`veri/harita-${haritaSurum}.json`, "varlik/ikon/ikonlar.svg", "varlik/sus/kartus.svg", "varlik/sus/pusula.svg"];
+        // v3 kartuşu ve rüzgâr gülünü kodla çizer (harita-v3-sus.js); eski süs dosyalarını istemez.
+        const dosyalar = [`veri/harita-${haritaSurum}.json`, "varlik/ikon/ikonlar.svg", ...(haritaSurum === "v3" ? [] : ["varlik/sus/kartus.svg", "varlik/sus/pusula.svg"])];
         for (const p of ["suleyman", "mehmed", "musa", "isa"]) dosyalar.push(`varlik/simge/sancak.${p}.svg`);
         const onYukle = dosyalar.map((d) => bag("preload", new URL(`./${d}`, location.href).href, { as: "fetch", crossOrigin: "anonymous" }));
         // v3 zemini (parşömen + suluboya deniz): küçük ekranda yarım çözünürlük (harita-v3.js ile aynı kural).
         if (haritaSurum === "v3") onYukle.push(bag("preload", new URL(`./varlik/harita/zemin${innerWidth * (devicePixelRatio || 1) < 900 ? "@sm" : ""}.webp`, location.href).href, { as: "image" }));
-        document.currentScript.after(esleme, bag("modulepreload", harita(`harita-${haritaSurum}.js`)), ...onYukle, stil);
+        const moduller = [bag("modulepreload", harita(`harita-${haritaSurum}.js`))];
+        if (haritaSurum === "v3") moduller.push(bag("modulepreload", harita("harita-v3-sus.js")));
+        document.currentScript.after(esleme, ...moduller, ...onYukle, stil);
       }
       }
     </script>

@@ -177,8 +177,7 @@ BOGAZ_GENISLIK = {"İstanbul Boğazı": 4.5, "Çanakkale Boğazı": 5.5}
 SUS = {
     "pusula": {"x": 104, "y": 790, "r": 58},
     "pusula2": {"x": 1046, "y": 236, "r": 30},
-    "kartus": {"x": 700, "y": 286, "w": 236, "h": 92},
-    "olcek": {"x": 186, "y": 862, "w": 150, "h": 22},
+    "kartus": {"x": 700, "y": 284, "w": 236, "h": 96},  # ölçek çubuğu kartuşun içinde
     "gemiler": [
         {"x": 46, "y": 600, "tur": "kadirga", "yon": 1, "boy": 34},
         {"x": 676, "y": 858, "tur": "yelkenli", "yon": -1, "boy": 30},
@@ -191,7 +190,7 @@ for g_ in SUS["gemiler"]:
         raise SystemExit(f"gemi karada ya da kıyıya çok yakın: {g_}")
 SUS_ALANI = shapely.union_all(
     [Point(SUS["pusula"]["x"], SUS["pusula"]["y"]).buffer(SUS["pusula"]["r"] + 6), Point(SUS["pusula2"]["x"], SUS["pusula2"]["y"]).buffer(SUS["pusula2"]["r"] + 5)]
-    + [box(v["x"] - 6, v["y"] - 6, v["x"] + v["w"] + 6, v["y"] + v["h"] + 6) for v in (SUS["kartus"], SUS["olcek"])]
+    + [box(v["x"] - 6, v["y"] - 6, v["x"] + v["w"] + 6, v["y"] + v["h"] + 6) for v in (SUS["kartus"],)]
     + [box(g_["x"] - g_["boy"] * 0.75, g_["y"] - g_["boy"] * 1.1, g_["x"] + g_["boy"] * 0.75, g_["y"] + g_["boy"] * 0.35) for g_ in SUS["gemiler"]]
 )
 
@@ -829,6 +828,46 @@ def renk_bantlari():
     return sonuc
 
 
+# ---------------------------------------------------------------- 9) bölge adları için eğri yazı yolları
+YAZI_YARICAP = 620  # yayın yarıçapı; yazı yayın ortasında durur, uzaklaşınca (yazı küçülünce) daha düz görünür
+YAZI_KIRIS = 460    # yay uzunluğu: en uzak görünümde (mobil) en uzun bölge adı da sığsın
+YAZI_EGIM = 14      # derece; dik ülkelerde bile yazı bundan fazla eğilmez
+
+
+def bolge_yazi_yollari():
+    """Her ülke etiketi için yazı noktasından geçen hafif bir yay (gökkuşağı yönü). Eğim, ülkenin yazı çevresindeki
+    sınırının ana ekseninden (temel bileşen) alınır ve ±YAZI_EGIM ile sınırlanır. Çıktı: ülke → [yol, ...] (etiket
+    sırasıyla)."""
+    sonuc = {}
+    for k, u in H["ulkeler"].items():
+        g = yol_poligon(u["yol"])
+        etiketler = u.get("etiketler") or [{"nokta": u["etiket"]}]
+        yollar = []
+        for e in etiketler:
+            px, py = e["nokta"]
+            yakin = g.intersection(Point(px, py).buffer(130))
+            noktalar = np.array([c for parca in getattr(yakin, "geoms", [yakin]) if not parca.is_empty for c in parca.exterior.coords]) if not yakin.is_empty else np.zeros((0, 2))
+            aci = 0.0
+            if len(noktalar) > 8:
+                m = noktalar - noktalar.mean(axis=0)
+                _, vek = np.linalg.eigh(m.T @ m)
+                ux, uy = vek[:, -1]
+                if ux < 0:
+                    ux, uy = -ux, -uy
+                aci = math.degrees(math.atan2(uy, ux))
+            aci = max(-YAZI_EGIM, min(YAZI_EGIM, aci))
+            t = math.radians(aci)
+            u_ = np.array([math.cos(t), math.sin(t)])
+            n_ = np.array([-math.sin(t), math.cos(t)])  # aşağı bakan normal: yayın merkezi yazının altında
+            c = np.array([px, py]) + n_ * YAZI_YARICAP
+            fi = math.asin((YAZI_KIRIS / 2) / YAZI_YARICAP)
+            bas = c + YAZI_YARICAP * (math.sin(-fi) * u_ - math.cos(-fi) * n_)
+            son = c + YAZI_YARICAP * (math.sin(fi) * u_ - math.cos(fi) * n_)
+            yollar.append(f"M{bas[0]:.1f} {bas[1]:.1f}A{YAZI_YARICAP} {YAZI_YARICAP} 0 0 1 {son[0]:.1f} {son[1]:.1f}")
+        sonuc[k] = yollar
+    return sonuc
+
+
 # ---------------------------------------------------------------- çalıştır
 GOL, gol_yolu, gol_ic = goller()
 nehir_kayit, akarsu_yolu, agizlar = nehirler(GOL)
@@ -881,6 +920,7 @@ cikti["sanat"] = {
     "sus": SUS,
     "bantlar": renk_bantlari(),
     "bantUzaklik": list(BANT),
+    "bolgeYazilari": bolge_yazi_yollari(),
 }
 yol_ = f"{KOK}/veri/harita-v3.json"
 json.dump(cikti, open(yol_, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
