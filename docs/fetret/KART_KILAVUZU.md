@@ -347,4 +347,6 @@ Oyunun biçimi değişmez (JSON veri ve `dil/*.json` anahtarları); yalnız üsl
   çok 140 karakter).
 - Uydurma kaynak ve çağ dışı öge yasağı aynen geçerlidir.
 
-Bu üslupla yazılanlar: 34 örnek rastgele olay ve 28 kararın `soz` cümlesi. Kalan kartlar eski sade üsluptadır.
+Bu üslupla yazılanlar: 306 kartın tümü (başlık, anlatı, seçenek adı), 28 kararın `soz` cümlesi ve 74 kişinin
+tanıtım satırı (`oyun_verisi.json > kisiSozleri`, motor: `veri.kisiSozu[kisi.*]`, en çok 140 karakter). Kişilerin
+`rol` alanı ve aktörlerin `profil` alanı sade "Tarihte" dilinde kalır.
