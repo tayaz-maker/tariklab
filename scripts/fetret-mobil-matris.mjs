@@ -6,7 +6,8 @@
 // Durumlar (her boyda):
 //   senaryo başlangıç akışının 1. adımı: iki senaryo kartı
 //   secim   2. adım, şehzade seçimi (sayfa kaydırılır, aşağıdaki öğeler de görünür hale getirilip denetlenir); senaryo
-//           boydan boya değişir: çift sıradaki boylarda Tarihî (zorluk rozeti, tarih özeti), tekte Alternatif (zorluk seçimi)
+//           boydan boya değişir: çift sıradaki boylarda Tarihî (zorluk rozeti ve zafer oranı motor ölçtüyse, tarih özeti,
+//           motorda varsa Sıkı/Esnek akış seçimi), tekte Alternatif (zorluk seçimi)
 //   karar   oyun ekranı, olay penceresi açık (gövde ve alt gezinti inert); "Tarihte" notu açılır, kaynak bağlantıları da denetlenir
 //   panel   pencere "Önce haritaya bak" ile gizlenmiş; telefonda alt çekmece yarım açık, öbür boylarda Hedefler sekmesi
 //   ipucu   Hazine ipucu açık (telefonda alt sayfa, öbür boylarda yüzen kutu)
@@ -428,7 +429,10 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
   await sayfa.click(`[data-is=sec-${sehzade}]`);
   assert.equal(await sayfa.getAttribute(`[data-is=sec-${sehzade}]`, "aria-checked"), "true", `${g}x${y}: ${sehzade} seçilemedi`);
   assert.equal(await sayfa.isVisible("[data-is=zorluk-secimi]"), senaryo === "alternatif", `${g}x${y}: zorluk seçimi yalnız Alternatif tarihte görünür`);
-  assert.equal(await sayfa.isVisible(`[data-sehzade=${sehzade}] .v2-kart-zorluk`), senaryo === "tarihi", `${g}x${y}: zorluk rozeti yalnız Tarihî senaryoda görünür`);
+  // Rozet motorun ölçümünden gelir (veri.senaryo, PR #393); ölçüm yoksa Tarihî senaryoda da rozet çizilmez (yer tutucu yok).
+  const rozetVar = await sayfa.evaluate((s) => Boolean(window.__fetretV2.A.hamVeri().senaryo?.tarihi?.sehzadeler?.[s]?.rozet), sehzade);
+  assert.equal(await sayfa.isVisible(`[data-sehzade=${sehzade}] .v2-kart-zorluk`), senaryo === "tarihi" && rozetVar, `${g}x${y}: zorluk rozeti yalnız Tarihî senaryoda ve ölçüm varsa görünür`);
+  assert.equal(await sayfa.isVisible(`[data-sehzade=${sehzade}] .v2-yer-tutucu`), false, `${g}x${y}: yer tutucu yok`);
 
   // 2) oyun: olay penceresi
   await sayfa.goto(`${adres}?v2=1&sehzade=${sehzade}&tohum=${TOHUM}`, { waitUntil: "load" });

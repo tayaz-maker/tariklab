@@ -58,8 +58,12 @@ function aralik(degerler) {
 function eylemKartiKur(tip, liste) {
   const ilk = liste[0];
   const k = eylemKarti(tip);
-  const baslik = k?.ad ?? ilk.ad;
-  const eskiAd = k && ilk.ad && ilk.ad.toLocaleLowerCase("tr") !== baslik.toLocaleLowerCase("tr") ? ilk.ad : null;
+  // Motor kararın sözünü veriyorsa (veri.karar[tip].soz, PR #394) başlık motorun karar adı, imalı cümle o sözdür; kabuğun
+  // kendi adı ve cümlesi yalnız söz yokken kullanılır. Sade etki satırı her iki durumda kabuktan gelir.
+  const motorSozu = Boolean(ilk.soz);
+  const baslik = motorSozu ? (ilk.kararAd ?? ilk.ad) : (k?.ad ?? ilk.ad);
+  const ima = motorSozu ? ilk.soz : (k?.ima ?? null);
+  const eskiAd = !motorSozu && k && ilk.ad && ilk.ad.toLocaleLowerCase("tr") !== baslik.toLocaleLowerCase("tr") ? ilk.ad : null;
   const akce = aralik(liste.map((e) => e.akce));
   const divanGucu = aralik(liste.map((e) => e.divanGucu));
   const b = ilk.bekleme;
@@ -80,7 +84,7 @@ function eylemKartiKur(tip, liste) {
         ? ipucu(h("button", { type: "button", class: "v2-eylem-secenek" }, m("panel.secenekSayisi", { n: secenekler.length })), () => h("ul", { class: "v2-eylem-secenekler" }, secenekler.map((x) => h("li", {}, x))), { tetik: "tik", etiket: baslik })
         : null,
     ),
-    k?.ima ? h("p", { class: "v2-eylem-ima" }, k.ima) : null,
+    ima ? h("p", { class: "v2-eylem-ima" }, ima) : null,
     k?.etki ? h("p", { class: "v2-eylem-etki" }, k.etki) : null,
     bedeller.length ? h("ul", { class: "v2-eylem-bedel" }, bedeller) : null,
     eskiAd ? h("p", { class: "v2-eylem-eski" }, m("panel.eskiAd", { ad: eskiAd })) : null,

@@ -449,7 +449,7 @@ html[data-ekran="secim"] body {
   line-height: var(--satir-govde);
 }
 
-/* Tarihî senaryoda zorluk rozeti: yükselen dört çubuk (biçim) + yazı; boşsa kesik çizgili yer tutucu */
+/* Tarihî senaryoda zorluk rozeti: yükselen dört çubuk (biçim) + yazı; altında ölçülen zafer oranı. Rozet yoksa hiçbir şey çizilmez */
 .v2-kart-zorluk {
   display: inline-flex;
   align-self: flex-start;
@@ -463,9 +463,16 @@ html[data-ekran="secim"] body {
   font-weight: var(--kalinlik-yari);
 }
 
-.v2-kart-zorluk.v2-yer-tutucu {
-  border-style: dashed;
-  font-weight: var(--kalinlik-normal);
+.v2-kart-rozet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bosluk-1);
+}
+
+.v2-kart-oran {
+  font-size: var(--boy-kucuk);
+  color: var(--metin-ikincil);
 }
 
 .v2-pipler {
@@ -513,11 +520,6 @@ html[data-ekran="secim"] body {
   font-weight: var(--kalinlik-yari);
   font-variant-caps: all-small-caps;
   letter-spacing: var(--harf-buyuk);
-  color: var(--metin-ikincil);
-}
-
-.v2-yer-tutucu {
-  font-style: italic;
   color: var(--metin-ikincil);
 }
 

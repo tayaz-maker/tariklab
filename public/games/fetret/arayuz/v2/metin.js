@@ -17,12 +17,13 @@ const TR = {
   "secim.geri": "Senaryoya dön",
   "secim.senaryo": "Senaryo: {ad}",
   "secim.zorlukRozet": "Zorluk: {ad}",
-  "secim.zorlukYok": "Zorluk: —",
+  "secim.zaferOrani": "Deneme oyunlarında zafer: {oran} ({oyun} oyun)",
+  "secim.zaferOraniSayisiz": "Deneme oyunlarında zafer: {oran}",
   "secim.ozet": "Tarih özeti",
+  "secim.akis": "Tarihi Akış",
 
   // Şehzade seçimi
   "secim.baslik": "Şehzadeni seç",
-  "secim.yolu": "Bu şehzadeyle: {yol}",
   "secim.baslangic": "Başlangıç",
   "secim.il": "{n} il",
   "secim.topraksiz": "Topraksız",
@@ -120,6 +121,7 @@ const TR = {
   "son.zafer": "Zafer",
   "son.olum": "Ölüm",
   "son.fetret": "Süre doldu",
+  "son.yenilgi": "Meşruiyet çöktü",
   "son.kazanan": "Kazanan: {ad}",
   "son.yeni": "Yeni oyun",
 

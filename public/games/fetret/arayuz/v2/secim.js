@@ -1,13 +1,15 @@
 // FETRET arayüz v2: başlangıç akışı (05-ui-kilavuzu §6 "Şehzade seçim ekranı"): Senaryo seç → Şehzade seç → Başla.
-// 1. adım: iki büyük senaryo kartı (Tarihî Senaryo, Alternatif Tarih). Adı, saray dilinde imalı cümlesi ve sade açıklaması
-//    senaryo.json'dan gelir.
-// 2. adım: dört büyük portre kartı: portre, ad, yol (zorluk metni), başlangıç yeri, özellikler, kısa tanıtım, "Seç".
-//    Tarihî senaryoda her kartta zorluk rozeti (senaryo.json; yoksa oyun verisinin yol metninden) ve tarih özeti (yazılmışsa); Alternatif tarihte rozet
-//    yoktur, başlat düğmesinin üstünde zorluk seçimi (Kolay / Orta / Zor) çıkar. Geri düğmesi 1. adıma döner.
+// 1. adım: iki büyük senaryo kartı (Tarihî Senaryo, Alternatif Tarih). Adı ve sade açıklaması motorun senaryosundan
+//    (veri.senaryo), saray dilindeki imalı cümlesi senaryo.json'dan gelir.
+// 2. adım: dört büyük portre kartı: portre, ad, zorluk rozeti, senaryodaki kısa özet, başlangıç yeri, özellikler, saray
+//    dilinde tanıtım, tarih özeti, "Seç". Tarihî senaryoda rozet motorun ölçtüğü zafer oranından gelir ve tarih özeti
+//    gösterilir; Alternatif tarihte rozet yoktur, başlat düğmesinin üstünde zorluk seçimi (Kolay / Orta / Zor) çıkar.
+//    Senaryonun birden çok Tarihi Akış'ı varsa (Sıkı / Esnek) ayarlarda akış seçimi çıkar. Geri düğmesi 1. adıma döner.
+//    Boş metin çizilmez: yer tutucu yoktur.
 // Kart düzeni özgündür: üstte boyalı portre ve şehzadenin renk + desen şeridi, köşede sancağı, altında künye.
-// Bütün metinler veriden gelir (veri.sehzade, veri.ozellik, veri.bolge, veri.zorluk, senaryo.json); kabuk yalnız etiket yazar.
+// Bütün metinler veriden gelir (veri.senaryo, veri.sehzade, veri.ozellik, veri.bolge, veri.zorluk, senaryo.json); kabuk yalnız etiket yazar.
 
-import { carpan, h, kimlik, sayi } from "./dom.js";
+import { carpan, h, kimlik, sayi, yuzde } from "./dom.js";
 import { ikon, sancak } from "../../tasarim/ikon.js";
 import { ipucu } from "./ipucu.js";
 import { portreCercevesi } from "./portre.js";
@@ -22,6 +24,7 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
     senaryo: S.liste.some((x) => x.id === once.senaryo) ? once.senaryo : null,
     sehzade: onceki?.sehzade ?? (sehzadeler.some((s) => s.id === "mehmed") ? "mehmed" : sehzadeler[0].id),
     seviye: S.zorluklar.some((z) => z.id === once.seviye) ? once.seviye : S.varsayilanZorluk,
+    akis: once.akis,
     tohum: onceki?.tohum ?? A.rastgeleTohum(),
   };
 
@@ -58,24 +61,30 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
   const senaryoAdimi = h("section", { class: "v2-secim-adimi", "data-is": "senaryo-adim", "aria-label": m("secim.senaryolar") }, h("div", { class: "v2-senaryolar" }, S.liste.map(senaryoKarti)));
 
   // ------------------------------------------------------------------ 2. adım: şehzade
-  /** Tarihî senaryodaki zorluk rozeti: dört basamaklı gösterge (biçim) + yazı; boşsa yer tutucu. */
+  /**
+   * Tarihî senaryodaki zorluk rozeti: dört basamaklı gösterge (biçim) + yazı, altında motorun ölçtüğü zafer oranı
+   * (bot oyunları). Rozet yoksa hiçbir şey çizilmez.
+   */
   function zorlukRozeti(z) {
-    if (!z) return h("p", { class: "v2-kart-zorluk v2-yer-tutucu" }, m("secim.zorlukYok"));
-    return h(
-      "p",
-      { class: "v2-kart-zorluk", "data-seviye": z.id },
+    if (!z) return [];
+    return [
       h(
-        "span",
-        { class: "v2-pipler", "aria-hidden": "true" },
-        Array.from({ length: z.enCok }, (_, i) => h("span", { class: ["v2-pip", i < z.sira ? "v2-pip-dolu" : null] })),
+        "p",
+        { class: "v2-kart-zorluk", "data-seviye": z.id },
+        h(
+          "span",
+          { class: "v2-pipler", "aria-hidden": "true" },
+          Array.from({ length: z.enCok }, (_, i) => h("span", { class: ["v2-pip", i < z.sira ? "v2-pip-dolu" : null] })),
+        ),
+        h("span", {}, m("secim.zorlukRozet", { ad: z.ad })),
       ),
-      h("span", {}, m("secim.zorlukRozet", { ad: z.ad })),
-    );
+      z.oran !== null ? h("p", { class: "v2-kart-oran" }, z.oyun ? m("secim.zaferOrani", { oran: yuzde(z.oran), oyun: sayi(z.oyun) }) : m("secim.zaferOraniSayisiz", { oran: yuzde(z.oran) })) : null,
+    ].filter(Boolean);
   }
 
   function kart(s) {
     const b = s.baslangic;
-    const t = S.sehzade[s.id] ?? { zorluk: null, ozet: null };
+    const t = S.sehzade[s.id] ?? { tarihOzeti: null, senaryo: {} };
     const yer = b.ilSayisi > 0 ? (b.konumAd ?? b.iller[0]) : b.sarayAd ? m("secim.saray", { saray: b.sarayAd }) : m("secim.topraksiz");
     const secDugmesi = h(
       "button",
@@ -83,9 +92,10 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
       h("span", { class: "v2-kart-sec-yazi" }, m("secim.sec")),
     );
     const ad = kimlik("kart-ad");
-    const rozet = zorlukRozeti(t.zorluk);
-    // Tarih özeti yalnız yazılmışsa çizilir (oyuncuya yer tutucu gösterilmez); rozet yol metninden türetildiyse yol satırı tekrar etmez.
-    const ozet = t.ozet ? h("div", { class: "v2-kart-ozet" }, h("p", { class: "v2-kart-ozet-baslik" }, m("secim.ozet")), h("p", {}, t.ozet)) : h("div", { class: "v2-kart-ozet", hidden: true });
+    // Rozet ve senaryodaki kısa özet seçilen senaryoya göre doldurulur (senaryoyuYansit). Tarih özeti yalnız yazılmışsa çizilir.
+    const rozet = h("div", { class: "v2-kart-rozet", "data-is": `rozet-${s.id}` });
+    const senaryoOzeti = h("p", { class: "v2-kart-yol", "data-is": `senaryo-ozet-${s.id}`, hidden: true });
+    const ozet = t.tarihOzeti ? h("div", { class: "v2-kart-ozet" }, h("p", { class: "v2-kart-ozet-baslik" }, m("secim.ozet")), h("p", {}, t.tarihOzeti)) : h("div", { class: "v2-kart-ozet", hidden: true });
     const el = h(
       "article",
       { class: "v2-kart", "data-sehzade": s.id, "aria-labelledby": ad, style: { "--sehzade": `var(--sehzade-${s.id})`, "--sehzade-metin": `var(--sehzade-${s.id}-metin)` } },
@@ -101,7 +111,7 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
         { class: "v2-kart-kunye" },
         h("h2", { class: "v2-kart-ad", id: ad }, s.ad),
         rozet,
-        s.yoluMetni && !t.zorluk?.turetilmis ? h("p", { class: "v2-kart-yol" }, m("secim.yolu", { yol: s.yoluMetni })) : null,
+        senaryoOzeti,
         h(
           "ul",
           { class: "v2-kart-baslangic", "aria-label": m("secim.baslangic") },
@@ -125,7 +135,7 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
       // Kartın boş yerine tıklamak da seçer (düğmeler kendi işini yapar).
       if (!e.target.closest("button")) sec(s.id, false);
     });
-    kartlar[s.id] = { el, secDugmesi, ad: s.ad, rozet, ozet, seviye: t.zorluk?.id ?? null };
+    kartlar[s.id] = { el, secDugmesi, ad: s.ad, rozet, senaryoOzeti, ozet, senaryo: t.senaryo ?? {}, seviye: null };
     return el;
   }
 
@@ -191,6 +201,32 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
   );
   seviyeSec(secili.seviye);
 
+  // Tarihi Akış seçimi (Sıkı / Esnek): senaryonun birden çok akışı varsa çıkar; seçenekler senaryoya göre kurulur.
+  const akisAdi = kimlik("akis");
+  const akisAciklama = h("p", { class: "v2-ayar-aciklama", id: kimlik("akis-aciklama"), "aria-live": "polite" });
+  const akisSecenekleri = h("div", { class: "v2-segment" });
+  const akisSecimi = h("fieldset", { class: "v2-ayar v2-akis-secimi", "data-is": "akis-secimi", hidden: true }, h("legend", {}, m("secim.akis")), akisSecenekleri, akisAciklama);
+  function akisSec(x, id) {
+    secili.akis = id;
+    const a = x.akislar.find((y) => y.id === id);
+    akisAciklama.textContent = a?.aciklama ?? "";
+  }
+  function akisSeceneginiKur(x) {
+    if (!x?.akislar.some((a) => a.id === secili.akis)) secili.akis = x?.varsayilanAkis ?? null;
+    akisSecimi.hidden = !x || x.akislar.length < 2;
+    akisSecenekleri.replaceChildren(
+      ...(x?.akislar ?? []).map((a) =>
+        h(
+          "label",
+          { class: "v2-segment-secenek" },
+          h("input", { type: "radio", name: akisAdi, value: a.id, checked: a.id === secili.akis, "aria-describedby": akisAciklama.id, "data-is": `akis-${a.id}`, onchange: () => akisSec(x, a.id) }),
+          h("span", {}, a.ad),
+        ),
+      ),
+    );
+    if (x) akisSec(x, secili.akis);
+  }
+
   const kodGirdi = h("input", { type: "text", id: kimlik("kod"), class: "v2-kod", value: secili.tohum, maxlength: 24, spellcheck: "false", autocomplete: "off", "aria-describedby": null, oninput: (e) => (secili.tohum = e.target.value.trim()) });
   const kodAciklama = h("p", { class: "v2-ayar-aciklama", id: kimlik("kod-aciklama") }, m("secim.kodIpucu"));
   kodGirdi.setAttribute("aria-describedby", kodAciklama.id);
@@ -205,6 +241,7 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
     h(
       "section",
       { class: "v2-secim-ayarlar", "aria-label": m("secim.ayarlar") },
+      akisSecimi,
       zorlukSecimi,
       h(
         "div",
@@ -231,15 +268,21 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
     sehzadeAdimi,
   );
 
-  /** Seçilen senaryoyu 2. adıma yansıtır: Tarihî'de rozet ve özet, Alternatif'te zorluk seçimi. */
+  /** Seçilen senaryoyu 2. adıma yansıtır: Tarihî'de rozet ve tarih özeti, Alternatif'te zorluk seçimi; kısa özet ve akış seçimi senaryodan. */
   function senaryoyuYansit() {
     const x = S.liste.find((s) => s.id === secili.senaryo);
     const tarihi = !x?.zorlukSecilir;
     senaryoCipi.textContent = x ? m("secim.senaryo", { ad: x.ad }) : "";
     for (const v of Object.values(kartlar)) {
-      v.rozet.hidden = !tarihi;
+      const t = x ? v.senaryo[x.id] : null;
+      v.seviye = tarihi ? (t?.zorluk?.id ?? null) : null;
+      v.rozet.replaceChildren(...(tarihi ? zorlukRozeti(t?.zorluk ?? null) : []));
+      v.rozet.hidden = !v.rozet.childElementCount;
+      v.senaryoOzeti.textContent = t?.ozet ?? "";
+      v.senaryoOzeti.hidden = !t?.ozet;
       v.ozet.hidden = !tarihi || !v.ozet.childElementCount;
     }
+    akisSeceneginiKur(x);
     zorlukSecimi.hidden = tarihi || !S.zorluklar.length;
     kok.dataset.senaryo = secili.senaryo ?? "";
     for (const [id, el] of Object.entries(senaryoKartlari)) el.classList.toggle("v2-secili", id === secili.senaryo);
@@ -268,7 +311,7 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
 
   function baslat() {
     const seviye = S.liste.find((s) => s.id === secili.senaryo)?.zorlukSecilir ? secili.seviye : kartlar[secili.sehzade].seviye;
-    const r = basla({ senaryo: secili.senaryo, seviye, sehzade: secili.sehzade, tohum: secili.tohum || A.rastgeleTohum() });
+    const r = basla({ senaryo: secili.senaryo, akis: secili.akis, seviye, sehzade: secili.sehzade, tohum: secili.tohum || A.rastgeleTohum() });
     if (r && !r.tamam) {
       hataEl.textContent = r.hata;
       hataEl.hidden = false;

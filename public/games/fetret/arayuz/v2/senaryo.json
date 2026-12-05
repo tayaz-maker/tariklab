@@ -1,7 +1,6 @@
 {
   "surum": 1,
-  "durum": "yer-tutucu",
-  "not": "Arayüz v2 başlangıç akışı (Senaryo seç → Şehzade seç → Başla). Yalnız arayüz metinleri dolu (ad, saray dilinde imalı tek cümle, sade açıklama). Şehzade özetleri ve şehzade zorlukları Fable'ın işidir; zorluk null ise oyun verisinin yol metninden türetilir, özet null ise kutu çizilmez. Şema: docs/fetret/gorsel/ARAYUZ-V2.md §10.",
+  "not": "Arayüz v2 başlangıç akışı (Senaryo seç → Şehzade seç → Başla). Senaryonun adı, açıklaması, akışları, zorluk seçicisi, şehzade rozetleri (ölçülen zafer oranıyla) ve kısa özetleri motorun verisinden gelir (veri.senaryo, PR #393). Bu dosya yalnız saray dilindeki imalı cümleyi, zorluk adlarını ve motor senaryo vermezse kullanılacak ad ile açıklamayı taşır. Şema: docs/fetret/gorsel/ARAYUZ-V2.md §10.",
   "senaryolar": {
     "tarihi": {
       "ad": "Tarihî Senaryo",
@@ -19,11 +18,5 @@
     { "id": "orta", "ad": "Orta" },
     { "id": "zor", "ad": "Zor" },
     { "id": "cok_zor", "ad": "Çok zor" }
-  ],
-  "sehzadeler": {
-    "suleyman": { "zorluk": null, "ozet": null },
-    "mehmed": { "zorluk": null, "ozet": null },
-    "musa": { "zorluk": null, "ozet": null },
-    "isa": { "zorluk": null, "ozet": null }
-  }
+  ]
 }

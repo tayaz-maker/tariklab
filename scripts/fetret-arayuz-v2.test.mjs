@@ -255,7 +255,9 @@ test("motorun yazısız karar seçenekleri ve oyun sonu durumları bağdaştır�
   }
   assert.ok(diziSayisi >= 3, `motorda seçenek dizisi az bulundu (${diziSayisi})`);
   assert.deepEqual([...secenekler].sort(), [...METINSIZ_SECENEKLER].sort(), "motorun yazısız seçenekleri");
-  assert.deepEqual([...sonuclar].sort(), [...SONUC_DURUMLARI].sort(), "motorun oyun sonu durumları");
+  // Bağdaştırıcı iki motorun durumlarını da tanır: bu motorda olmayan tek durum, öbür motorun "yenilgi"sidir (PR #394).
+  const yalnizObur = ["yenilgi"].filter((x) => !sonuclar.has(x));
+  assert.deepEqual([...sonuclar, ...yalnizObur].sort(), [...SONUC_DURUMLARI].sort(), "motorun oyun sonu durumları");
 });
 
 test("v2.css yalnız jeton kullanır: ham renk ve ham z-index yok", () => {
@@ -311,7 +313,7 @@ test("yükleme ve şehzade seçimi verisi", async () => {
     assert.equal(b.ilSayisi, b.iller.length);
     assert.equal(typeof b.emanet, "boolean");
   }
-  // Musa açılışta topraksız, bir sarayda emanettir (veri öyle der; kabuk bunu "Yolu"nun yanında gösterir).
+  // Musa açılışta topraksız, bir sarayda emanettir (veri öyle der; kart başlangıç yerinde sarayını gösterir).
   const musa = s.find((x) => x.id === "musa");
   assert.equal(musa.baslangic.ilSayisi, 0);
   assert.equal(musa.baslangic.emanet, true);
@@ -328,6 +330,57 @@ test("yükleme ve şehzade seçimi verisi", async () => {
   assert.equal(carpan(1.15), "1,15");
   assert.equal(carpan(0.9), "0,9");
   assert.equal(carpan(1), "1");
+});
+
+test("senaryo ekranı: motorun senaryosu (varsa) ya da yedek; rozet ölçümden, yer tutucu yok", async () => {
+  const A = await kur();
+  const veri = A.hamVeri();
+  const S = A.senaryolar();
+  assert.deepEqual(
+    S.liste.map((x) => x.id),
+    veri.senaryoSirasi ?? ["tarihi", "alternatif"],
+  );
+  assert.equal("yerTutucu" in S, false);
+  const tarihi = S.liste.find((x) => x.id === "tarihi");
+  const alternatif = S.liste.find((x) => x.id === "alternatif");
+  assert.equal(tarihi.zorlukSecilir, false);
+  assert.equal(alternatif.zorlukSecilir, true);
+  for (const x of S.liste) {
+    assert.ok(x.ad && x.ima, `${x.id}: ad ve imalı cümle`);
+    assert.ok(x.akislar.length >= 1 && x.akislar.some((a) => a.id === x.varsayilanAkis), `${x.id}: varsayılan akış listede`);
+    assert.ok(x.akislar.every((a) => a.ad), `${x.id}: akış adları`);
+  }
+  for (const p of veri.sehzadeSirasi) {
+    const t = S.sehzade[p];
+    assert.equal(t.tarihOzeti, veri.sehzade[p].tarihOzeti?.trim() || null, `${p}: tarih özeti veriden`);
+    assert.equal(t.senaryo.alternatif.zorluk, null, `${p}: Alternatif tarihte rozet yok`);
+    const r = t.senaryo.tarihi.zorluk;
+    const ms = veri.senaryo?.tarihi;
+    if (!ms) {
+      assert.equal(r, null, `${p}: motor ölçmediyse rozet yok (yol metninden türetilmez)`);
+      continue;
+    }
+    assert.equal(r.id, ms.sehzadeler[p].rozet, `${p}: rozet motordan`);
+    assert.equal(r.oran, ms.olcum.zafer[p], `${p}: zafer oranı motordan`);
+    assert.equal(r.oyun, ms.olcum.oyun);
+    assert.equal(t.senaryo.tarihi.ozet, ms.sehzadeler[p].ozet);
+  }
+  // Tanıtım saray dilinde (varsa); Divan kartı motorun karar sözünü taşır (varsa).
+  for (const x of A.sehzadeler()) assert.equal(x.tanitim, veri.sehzade[x.id].sarayTanitimi ?? veri.sehzade[x.id].tanitim ?? null);
+  // Seçilen akış motora gider; senaryo motordansa adı da gider.
+  const akis = tarihi.akislar.at(-1).id;
+  assert.equal(A.yeniOyun({ senaryo: "tarihi", akis, seviye: "zor", sehzade: "musa", tohum: "senaryo" }).tamam, true);
+  assert.equal(A.hamDurum().mod, akis);
+  assert.equal(A.hamDurum().zorluk, "sehzade", "Tarihî senaryoda zorluk olağandır");
+  if (veri.senaryo) assert.equal(A.hamDurum().senaryo, "tarihi");
+  assert.deepEqual(A.senaryoSecimi({ senaryo: "tarihi", akis, seviye: "zor" }), { senaryo: "tarihi", akis, seviye: "zor" });
+  for (const e of A.eylemler()) {
+    const k = veri.karar?.[e.tip];
+    assert.equal(e.soz, k?.soz ?? null, `${e.tip}: söz`);
+  }
+  const { yuzde } = await import(pathToFileURL(join(V2, "dom.js")).href);
+  assert.equal(yuzde(30.7), "%30,7");
+  assert.equal(yuzde(33), "%33");
 });
 
 test("oyun başlamadan yazma çağrıları reddedilir, okuma çağrıları boş döner", async () => {
