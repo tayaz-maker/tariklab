@@ -18,6 +18,7 @@ Her PR yalnız kendi bölümünü günceller.
 | İş | Dosya | Durum |
 |---|---|---|
 | Grok görsellerinin denetimi ve WebP dönüşümü | `docs/fetret/gorsel/`, `varlik/portre`, `olay` | İki tur denetim (batch 1-34; PARTİ 7 ve `ffc02ebc`). 100 görsel geçti ve dönüştürüldü: 69 portre, 31 olay, 269 dosya |
+| PARTİ 8 portreleri (`06a7785f`) | `docs/fetret/gorsel/DENETIM.md`, `varlik/portre` | 9 portre denetlendi: 6 geçti ve dönüştürüldü (18 dosya; portre toplamı 75), 3 portre sonraki partiye (tek satırlık düzeltmeler yazılı) |
 | PARTİ 8 (Grok'a gidecek) | `docs/fetret/gorsel/DENETIM.md` | 24 dosya, metin hazır; `kr.musa_culus` Fable'ın tarih denetimini bekliyor; kapak PARTİ 8'de, og kapaktan kırpılacak |
 | Ham klasör ile dönüştürülmüş set | `docs/fetret/gorsel/DENETIM.md` | Fazla dosya 0, eksik boy 0, eski hamdan üretilmiş dosya 0; dönüştürülmeyen 26 boyalı görselin her birinin nedeni yazılı |
 | Kontak sayfaları | `docs/fetret/gorsel/kontak/portreler.png`, `olaylar.png`, `parti9.jpg` | Yenilendi; rozetler `denetim.json`'dan |

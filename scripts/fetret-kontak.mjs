@@ -48,6 +48,8 @@ const DURUM = {
   gecer: ["geçer", "#2f6b3a"],
   parti7: ["Grok: PARTİ 7", "#9c3326"],
   parti8: ["Grok: PARTİ 8", "#b5651d"],
+  parti10: ["Grok: PARTİ 10", "#b5651d"],
+  yeniden: ["Grok: sonraki parti", "#9c3326"],
   fable: ["Fable bekliyor", "#4a3a7a"],
   kullanilmaz: ["kullanılmaz", "#555"],
 };

@@ -94,7 +94,7 @@ ikinci parti PR #379'da (`assets/fetret-gorseller-2`, `varlik/ham2/`) durur; bu 
 
 | Dosya | İçerik | Kaynak ve kullanım koşulu |
 |---|---|---|
-| `varlik/portre/*.webp` | 69 portre, her biri üç boyda (768x960, `@sm` 384x480, `@xs` 192x240), 4:5 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/portre/*.webp` | 75 portre, her biri üç boyda (768x960, `@sm` 384x480, `@xs` 192x240), 4:5 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/olay/*.webp` | 31 olay resmi, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/kapak/*.webp` | Kapak (1600x900, `@sm` 800x450) ve kapaktan kırpılan og görseli (1200x630) | Henüz yok: kapak PARTİ 8'de yeniden isteniyor. Gelince aynı kayıt: Grok ile üretildi, üretim tarihi, ticari kullanım **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/menu/*.webp` | Menü arka planı, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 (PR #379), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |

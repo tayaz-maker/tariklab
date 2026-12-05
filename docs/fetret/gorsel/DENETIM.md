@@ -11,10 +11,12 @@ Tarihî doğruluk kuşkuları karara katılmadı, Fable'a soru olarak ayrıldı 
 
 | Tür | Geçti (dönüştürüldü) | PARTİ 8 (gidecek) | Fable bekliyor | Kullanılmaz | Toplam |
 |---|---:|---:|---:|---:|---:|
-| portre | 69 | 9 | 0 | 0 | 78 |
+| portre | 75 | 3 | 0 | 0 | 78 |
 | olay | 31 | 14 | 1 | 0 | 46 |
 | kapak | 0 | 1 | 0 | 1 | 2 |
-| **toplam** | **100** | **24** | **1** | **1** | **126** |
+| **toplam** | **106** | **18** | **1** | **1** | **126** |
+
+Portre satırı PARTİ 8 portre denetiminden sonradır (aşağıda): 6 portre geçti, 3 portre sonraki partiye gidiyor.
 
 ## 2. tur: PARTİ 7 ve ffc02ebc sonuçları
 
@@ -45,20 +47,20 @@ Denetçilerin ayrıştığı üç dosya:
 
 ## Ham klasör ile dönüştürülmüş set
 
-Sayım betikle yapıldı (ham dalın son hâli `ffc02ebc`, `public/games/fetret/varlik/ham/`).
+Sayım betikle yapıldı (ham dalın son hâli `06a7785f`, `public/games/fetret/varlik/ham/`; PARTİ 8 portreleri dahil).
 
 | | portre | olay | kapak | doku | simge | toplam |
 |---|---:|---:|---:|---:|---:|---:|
 | Ham dosya | 78 | 46 | 2 | 8 | 21 | 155 |
-| Dönüştürülen kimlik | 69 | 31 | 0 | — | — | 100 |
-| Dönüştürülen dosya | 207 (×3 boy) | 62 (×2 boy) | 0 | — | — | 269 |
-| Hamda olup dönüştürülmeyen | 9 | 15 | 2 | 8 | 21 | 55 |
+| Dönüştürülen kimlik | 75 | 31 | 0 | — | — | 106 |
+| Dönüştürülen dosya | 225 (×3 boy) | 62 (×2 boy) | 0 | — | — | 287 |
+| Hamda olup dönüştürülmeyen | 3 | 15 | 2 | 8 | 21 | 49 |
 | Dönüştürülüp hamda olmayan (fazla) | 0 | 0 | 0 | — | — | 0 |
 
-- Dönüştürülmeyen 26 boyalı görselin her birinin nedeni aşağıdaki tabloda. `doku/` ve `simge/` bilerek dönüştürülmedi: oyun kendi çizdiğimiz açık lisanslı sancak ve dokuları kullanır (karşılaştırma: `kontak/sancaklar.png`, `kontak/doku-sus.png`, `secim.json`).
+- Dönüştürülmeyen 20 boyalı görselin her birinin nedeni aşağıdaki tabloda. `doku/` ve `simge/` bilerek dönüştürülmedi: oyun kendi çizdiğimiz açık lisanslı sancak ve dokuları kullanır (karşılaştırma: `kontak/sancaklar.png`, `kontak/doku-sus.png`, `secim.json`).
 - Geçip dönüştürülmeyen: 0. Geçmeyip dönüştürülen: 0. Eksik boy: 0.
-- `gorsel-kaynak.json` 269 dosyayı sayar; her birinin `kaynakSha256` değeri ham dosyanın bugünkü hâliyle aynı (üzerine yazılmış eski bir hamdan üretilmiş dosya yok).
-- Fable'ın #385 eşleme tablosunda "#374'te yok" denen 9 ham dosya (`kisi.evrenos`, `kisi.ioannes7`, `kisi.suleyman.yasli`, `tip.alim.1`, `tip.hatun.2`, `tip.seyh.3`, `tip.sirp.2`, `tip.turkmen_beyi.1`, `tip.yeniceri.2`) yukarıdaki 9 dönüştürülmeyen portredir. Dokuzu da PARTİ 8'de; nedenleri "Dönüştürülmeyenler ve nedenleri" tablosunda. Ham dal `ffc02ebc`'den sonra değişmedi, yani düzeltilmiş sürüm yok: dönüştürülecek dosya yok. Grok düzeltip gönderince yeniden denetlenir.
+- `gorsel-kaynak.json` 287 dosyayı sayar; her birinin `kaynakSha256` değeri ham dosyanın bugünkü hâliyle aynı (üzerine yazılmış eski bir hamdan üretilmiş dosya yok).
+- Fable'ın #385 eşleme tablosunda "#374'te yok" denen 9 ham dosya (`kisi.evrenos`, `kisi.ioannes7`, `kisi.suleyman.yasli`, `tip.alim.1`, `tip.hatun.2`, `tip.seyh.3`, `tip.sirp.2`, `tip.turkmen_beyi.1`, `tip.yeniceri.2`) yukarıdaki 9 dönüştürülmeyen portredir. Dokuzu da PARTİ 8'de; nedenleri "Dönüştürülmeyenler ve nedenleri" tablosunda. Grok dokuzunu `06a7785f`'te yeniledi: 6'sı geçti ve dönüştürüldü; `tip.alim.1`, `tip.sirp.2` ve `tip.yeniceri.2` sonraki partiye gidiyor ("PARTİ 8 portre denetimi").
 - `DOKUM.json`: 156 kayıt, 155 görsel ve `LISANS.md`. Diskte olup dökümde olmayan dosya yok, dökümde olup diskte olmayan dosya yok, tekrarlanan kayıt yok.
 
 ## Portre kırpması (3:4 → 4:5)
@@ -173,15 +175,9 @@ Grok'a gitmeyen iki not:
 
 | Dosya | Durum | Neden |
 |---|---|---|
-| `portre/kisi.evrenos` | PARTİ 8 | Zemin açık gri-yeşil, üst köşelerde okra leke, çatlak deseni çok belirgin |
-| `portre/kisi.ioannes7` | PARTİ 8 | Taç bandında Gotik sivri kemerli nişler ve içlerinde küçük figürler (Batı Gotik kuyumcu işi) |
-| `portre/kisi.suleyman.yasli` | PARTİ 8 | Genç hâliyle neredeyse aynı; 10 yaş büyük görünmüyor |
-| `portre/tip.alim.1` | PARTİ 8 | Yüz çok aşağıda (göz %41); kırpma düzeltemiyor |
-| `portre/tip.hatun.2` | PARTİ 8 | Peçe geride, saç açıkta (tarif: saç örtülü) |
-| `portre/tip.seyh.3` | PARTİ 8 | İki yaka şeridinde sahte Arapça yazıya benzeyen altın işleme (genel görünümde de seçiliyor); zeminde çatlak ağı |
-| `portre/tip.sirp.2` | PARTİ 8 | Zeminde büyük açık renkli düğüm motifi ve kafes şeridi |
-| `portre/tip.turkmen_beyi.1` | PARTİ 8 | Zeminde sahte kufi yazı blokları; ışık sağdan |
-| `portre/tip.yeniceri.2` | PARTİ 8 | Uzun börk yüzü aşağı itiyor (göz %43); kırpma düzeltemiyor |
+| `portre/tip.alim.1` | Sonraki parti | PARTİ 8'den sonra da göz çok aşağıda (%45); zeminde belirgin çatlak ağı |
+| `portre/tip.sirp.2` | Sonraki parti | PARTİ 8'de zemin düzeldi ama istenmeyen bir miğfer eklendi (tarif: başı açık yaşlı soylu) |
+| `portre/tip.yeniceri.2` | Sonraki parti | PARTİ 8'den sonra da göz çok aşağıda (%46); uzun börk yüzü aşağı itiyor |
 | `olay/genel.akin` | PARTİ 8 | Köy Orta Avrupa köyü: sivri çan kulesi |
 | `olay/genel.av` | PARTİ 8 | Avcılar Batı Avrupa giysili (geniş şapka, düğmeli ceket) |
 | `olay/genel.casus` | PARTİ 8 | Camlı sokak feneri; Gotik Avrupa sokağı |
@@ -268,6 +264,32 @@ Kuzey Avrupa manzarası (fiyort); cam şişeli lamba; Batı Avrupa giysisi.
    Düzelt: Aynı kompozisyon: Uludağ eteğinde yeşil vadi, çiçekli ağaçlar, surlu şehir. Şehir siluetindeki dinî
    yapılar Fable'ın tarifine göre; tarif yoksa yalnız sur, burçlar ve alçak kiremit damlı evler.
    OLMAMALI: Büyük merkezi kubbeli cami; ince kalem minare.
+```
+
+## PARTİ 8 portre denetimi (PR #367, `06a7785f`)
+
+Grok 9 portreyi aynı adla yeniledi. Tek geçiş, ajan yok: her görsel tam boyda, kırpımlarıyla ve önceki sürümüyle yan
+yana bakıldı; göz çizgisi OpenCV Haar ile ölçüldü. Geçenler aynı portre kurallarıyla dönüştürüldü (4:5, üç boy; kırpma
+ofsetleri `scripts/fetret-portre-kirpma.json`). Dönüştürülenler entegrasyon PR'ına girer.
+
+| Portre | İstenen | Karar | Not |
+|---|---|---|---|
+| `kisi.evrenos` | Lacivert zemin, soluk geometri, çatlak yok | geçti | Çatlak ağı soluk, yalnız tam boyda seçiliyor |
+| `kisi.ioannes7` | Taç düz altın bant, taş ve inci | geçti | Gotik kemer yok. Taç biçimi sorusu Fable'da açık |
+| `kisi.suleyman.yasli` | On yaş büyük, kır şakak, dolgun sakal | geçti | Aynı yüz, belirgin yaşlı. Sakal sorusu Fable'da açık |
+| `tip.hatun.2` | Saç alın ve şakaklar dahil örtülü | geçti | Zeminde soluk geometrik ağ |
+| `tip.seyh.3` | Sade yaka şeridi, düz lacivert | geçti | Şerit geometrik örgü, harfe benzemiyor |
+| `tip.turkmen_beyi.1` | Soluk geometri, ışık sol üstten | geçti | — |
+| `tip.alim.1` | Gözler daha yukarıda | kaldı | Göz %45 (önceki %41); zeminde belirgin çatlak ağı |
+| `tip.sirp.2` | Düz lacivert, düğüm ve kafes yok | kaldı | Zemin düzeldi ama istenmeyen miğfer eklendi |
+| `tip.yeniceri.2` | Gözler daha yukarıda, börk sığsın | kaldı | Göz %46 (önceki %43); börk yüzü aşağı itiyor |
+
+Sonraki portre partisine yapıştırılacak satırlar (aynı dosya adıyla `ham/portre/`):
+
+```text
+tip.alim.1.png: Aynı âlim, kadrajda daha küçük: gözler üstten üçte birde, sarığın üstünde az boşluk; zemin düz lacivert, çatlak ağı yok.
+tip.sirp.2.png: Aynı yaşlı Sırp soylusu, başı açık ve kır saçlı (miğfer yok), kürk yaka; bu sürümdeki düz lacivert zemin kalsın.
+tip.yeniceri.2.png: Aynı yeniçeri, kadrajda daha küçük (göğsü daha çok görünsün): gözler üstten üçte birde, beyaz börkün tamamı çerçevenin içinde.
 ```
 
 ## Fable'a sorular (tarih denetimi; karara katılmadı)

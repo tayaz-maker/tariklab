@@ -22,12 +22,12 @@
    "gozOrani": 0.333
   },
   "kisi.evrenos": {
-   "y0": 92,
+   "y0": 90,
    "gozOrani": 0.333
   },
   "kisi.ioannes7": {
    "y0": 0,
-   "gozOrani": 0.311
+   "gozOrani": 0.333
   },
   "kisi.isa": {
    "y0": 42,
@@ -112,8 +112,8 @@
    "gozOrani": 0.333
   },
   "kisi.suleyman.yasli": {
-   "y0": 6,
-   "gozOrani": 0.333
+   "y0": 0,
+   "gozOrani": 0.317
   },
   "kisi.timur": {
    "y0": 0,
@@ -177,7 +177,7 @@
   },
   "tip.hatun.2": {
    "y0": 0,
-   "gozOrani": 0.303
+   "gozOrani": 0.306
   },
   "tip.hatun.3": {
    "y0": 0,
@@ -241,7 +241,7 @@
   },
   "tip.seyh.3": {
    "y0": 0,
-   "gozOrani": 0.339
+   "gozOrani": 0.33
   },
   "tip.sirp.1": {
    "y0": 6,
@@ -268,7 +268,7 @@
    "gozOrani": 0.333
   },
   "tip.turkmen_beyi.1": {
-   "y0": 41,
+   "y0": 53,
    "gozOrani": 0.333
   },
   "tip.turkmen_beyi.2": {
