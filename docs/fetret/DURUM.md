@@ -1,6 +1,6 @@
 # FETRET — Durum
 
-Son güncelleme: 4 Aralık 2026 · Aşama: **0 tamam (PR-0 incelemede) · Aşama 1 sürüyor (1a–1c açık PR; sıradaki 1d)**
+Son güncelleme: 5 Aralık 2026 · Aşama: **0 tamam (PR-0 incelemede) · Aşama 1 sürüyor (1a–1c açık PR; sıradaki 1d)**
 
 ## Aşama 0'da yapılan
 
@@ -238,6 +238,26 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   Bilinen eksik: kartlar ve bazı dünya olayları hâlâ koltuğa göre işler; ölçüm koltuğu döndürerek ortalar.
   Ölçüm (300 oyun, `dogrulama`, olağan): Süleyman %30, Mehmed %29,7, Musa %17,3, İsa %7; dördü de bantta.
   Gözlemci, Sıkı kip (200 oyun): Mehmed %55 (tasarım hedefi %70'in altında; bilinen eksik).
+- **İki senaryo (`motor/durum.js`, `motor/veri.js`, `oyun_verisi.json > senaryolar`):**
+  **Tarihî Senaryo:** başlangıçlar gerçeğe yakın; zorluk şehzadeden gelir, zorluk seçici yok (motor `sehzade` düzeyini
+  kullanır). Tarihi Akış yalnız Sıkı ya da Esnek. Rozet ölçümden gelir (`rozetHesapla`: %30 ve üstü Kolay, %20-30 Orta,
+  %10-20 Zor, altı Çok zor): Süleyman Kolay (%30,7), Mehmed Kolay (%33), Musa Zor (%15,4), İsa Çok zor (%6,4).
+  **Alternatif Tarih:** dört şehzade eşit başlangıç paketiyle başlar (her birine 30 bölük, 30 akçe; Süleyman Edirne
+  çevresinde 5 il, Musa Sofya çevresinde 5 il ve baştan hükümdar, İsa Bursa çevresinde 6 il, Mehmed Amasya ve Tokat).
+  Kimlikler, özellikler ve hedefler aynı kalır. Tarihi Akış yalnız Serbest; zorluk seçici yalnız burada. Paket KURGU'dur
+  (oyun kuralı). Ölçüm: 1000 oyunluk doğrulamada (`--tohum bin`) Süleyman %28, Mehmed %20,5,
+  Musa %24,5, İsa %17,3. Hedef (dördü de %22-29) Mehmed ve İsa için tutmadı; bilinen eksik, veri `hedefTuttu: false` der.
+  Yeni oyun sırası: senaryo -> şehzade -> başla. Alan listesi `03-sistem-tasarimi.md` §12.4'te.
+  **Şehzade metinleri:** `sehzadeler[].tarihOzeti` (2-3 cümle, sade "Tarihte" dili) ve `sarayTanitimi` (tek satır,
+  saray dili). **Harita için il durumu:** `M.ilDurumu(durum, veri)` her il için sahip, fiilî denetim (şehzade, asi,
+  sahipsiz), kuşatan, hak iddia edenler, hükümdar adı, payitaht ve saray bilgisini verir.
+  **Tarih kararları (tek satır):** İsa'nın ölümü 1406 kışı alındı (`tarih_verisi.json > isa_olumu`; kaynaklar farklı
+  anlatıyor, 1403 diyen de var). "Sivas" ili haritada "Tokat" kısa adıyla görünür (Mehmed'in elindeki yer Tokat-Amasya
+  kesimidir; Sivas şehri Timur'un yıkımından sonra tartışmalı). Selanik 1403'te Bizans'a geri verildi; oyunda Süleyman'ın
+  başlangıç illerinde kalır (oyun kuralı). Ankara oyun başında sahipsizdir (oyun kuralı; Mehmed'e verilince hedefler ve
+  denge bozuldu).
+  Gözlemci hedefleri tutmadı: Tarihî Sıkı'da Mehmed %56,5 (hedef %70), Alternatif'te kazanan çıkmayan oyun %42 olduğu
+  için şehzadeler %9-20 arasında (hedef her biri %25). Bilinen eksik.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.

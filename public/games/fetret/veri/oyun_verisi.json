@@ -4143,15 +4143,16 @@
         }
       },
       "olcum": {
-        "oyun": 300,
-        "tohum": "dogrulama",
+        "oyun": 1000,
+        "tohum": "bin",
         "hedef": 25,
-        "komut": "node scripts/fetret-denge.mjs --senaryo alternatif --oyun 300 --tohum dogrulama",
+        "hedefTuttu": false,
+        "komut": "node scripts/fetret-denge.mjs --senaryo alternatif --oyun 1000 --tohum bin",
         "zafer": {
-          "suleyman": 28.3,
-          "mehmed": 27.7,
-          "musa": 25.3,
-          "isa": 21
+          "suleyman": 28,
+          "mehmed": 20.5,
+          "musa": 24.5,
+          "isa": 17.3
         }
       }
     }
