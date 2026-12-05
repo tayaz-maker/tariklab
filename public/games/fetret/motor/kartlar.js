@@ -119,7 +119,7 @@ export function kartSec(durum, veri, kartId, secimId, p = durum.oyuncu) {
     kaynak: kart.kaynak,
     celiski: Boolean(kart.celiski),
     veri: { kart: kartId, secim: secimId, zar: zarSonucu },
-    metin: `${p === durum.oyuncu ? "" : veri.sehzade[p].ad + ": "}${kart.baslik}${/[?!.]$/.test(kart.baslik) ? "" : ":"} ${sec.metin}${ek ? " " + ek : ""}`,
+    metin: `${p === durum.oyuncu ? "" : veri.sehzade[p].ad + ": "}${kart.baslik}${/[?!.]$/.test(kart.baslik) ? "" : ":"} ${sec.sonuc ?? sec.metin}${ek ? " " + ek : ""}`,
   });
   return { tamam: true, zar: zarSonucu };
 }

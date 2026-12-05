@@ -341,6 +341,8 @@ Oyunun biçimi değişmez (JSON veri ve `dil/*.json` anahtarları); yalnız üsl
   kısa bir eylemdir ("Vergiyi hafiflet"). Etki özeti satırını oyun kendisi üretir; elle yazılmaz.
 - **Üslup:** kısa cümleler; hitap "Şehzadem"; imalı bitiş ("Söylenmedi ama anlaşıldı ki..."). Bir metinde en çok
   2-3 eski kelime, hepsi bağlamdan anlaşılır. Ağdalı, anlaşılmaz cümle yok.
+- **Seçeneğin iki metni:** `metin` düğmede görünen kısa eylem adıdır (en çok 60 karakter); `sonuc` seçimden sonra
+  vakayinameye yazılan geçmiş zamanlı cümledir ("Kadıyı azlettin."). `sonuc` yoksa `metin` kullanılır.
 - **Sade kalanlar:** etki satırları, düğme adları, ipuçları ve "Tarihte" notları. Açıklamasız terim kalmaz: ya
   kısa açıklamayla ya sade adla yazılır ("Olağanüstü vergi topla (salma)", "ulufe (maaş)").
 - **Kararlar:** düğme adı sade kalır (`kararlar[].ad`); saray dili cümlesi ayrı alandadır (`kararlar[].soz`, en
