@@ -11975,8 +11975,8 @@
     },
     {
       "id": "c_musa_morava_yolu",
-      "baslik": "Morava yolu",
-      "metin": "Sırp despotu Stefan kâğıt üstünde sana haraç ve asker borçlu, ama yüzü Macar kralına dönük. Akıncıların Vranje'den Novo Brdo'nun gümüş madenlerine kadar yolu biliyor. Sefer ganimet getirir, ama Stefan'ı Mehmed'in kollarına iter.",
+      "baslik": "Morava Yolu",
+      "metin": "Sırp despotu Stefan kâğıt üstünde size haraç ve asker borçlu Şehzadem; yüzü ise Macar kralına dönük. Akıncılar Novo Brdo'nun gümüşüne giden yolu bilir. Sefer ganimet getirir, Stefan'ı da Mehmed'e iter.",
       "tema": "savas",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -12011,7 +12011,7 @@
       "secenekler": [
         {
           "id": "kusat",
-          "metin": "Novo Brdo'yu kuşattın.",
+          "metin": "Novo Brdo'yu kuşat",
           "etiket": "tarihte_olan",
           "etki": {
             "asker": -4,
@@ -12039,7 +12039,7 @@
         },
         {
           "id": "akin",
-          "metin": "Vranje ve Toplica'yı yağmalatıp geri döndün.",
+          "metin": "Vranje ve Toplica'yı yağmalat, dön",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": 8,
@@ -12056,7 +12056,7 @@
         },
         {
           "id": "baris",
-          "metin": "Stefan'a eski haraç ve asker şartlarıyla barış önerdin.",
+          "metin": "Eski şartlarla barış öner",
           "etiket": "alternatif",
           "etki": {
             "akce": 4,
@@ -12176,8 +12176,8 @@
     },
     {
       "id": "c_musa_mehmed_geldi",
-      "baslik": "Mehmed karşı yakadan geldi",
-      "metin": "Mehmed boğazı geçip Rumeli yakasına çıktı; ordusunda Rum ilinden gelen atlılar var. Elindeki kapıkulu ise savaşın kaderini değiştirecek güçte. Açık alanda çarpışmak her şeyi bir güne bağlar; beklemek ise beylerine düşünecek zaman verir.",
+      "baslik": "Mehmed Karşı Yakada",
+      "metin": "Mehmed boğazı geçti, Rumeli'ye çıktı Şehzadem; ordusunda Rum ilinin atlıları var. Kapıkulunuz günün kaderini değiştirecek güçte. Savaş her şeyi bir güne bağlar; beklemek beylere düşünme vakti verir.",
       "tema": "savas",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -12222,7 +12222,7 @@
       "secenekler": [
         {
           "id": "carpis",
-          "metin": "Kapıkulunu öne sürüp meydan savaşına girdin.",
+          "metin": "Kapıkulunu öne sür, meydana çık",
           "etiket": "tarihte_olan",
           "etki": {
             "asker": -4,
@@ -12256,7 +12256,7 @@
         },
         {
           "id": "bekle",
-          "metin": "Edirne'ye çekilip Mehmed'in Bizans gölgesinde yıpranmasını bekledin.",
+          "metin": "Edirne'ye çekil, yıpranmasını bekle",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -12270,7 +12270,7 @@
         },
         {
           "id": "elci",
-          "metin": "Mehmed'e elçi gönderip iki yakayı paylaşmayı önerdin.",
+          "metin": "İki yakayı paylaşmayı öner",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -12301,8 +12301,8 @@
     },
     {
       "id": "c_musa_hasan_aga",
-      "baslik": "Karşı saftan bir ağa sesleniyor",
-      "metin": "Saflar karşı karşıya. Ağabeyinin yeniçeri ağası Hasan atını öne sürdü ve senin askerine sesleniyor: kardeş kanı dökmeyin, bu yana gelin. Bölüklerinde kıpırdanma var; ağa birkaç adım ötede duruyor.",
+      "baslik": "Karşı Saftan Bir Ses",
+      "metin": "Saflar karşı karşıya Şehzadem. Ağabeyinizin yeniçeri ağası Hasan atını öne sürdü, askerinize sesleniyor: kardeş kanı dökmeyin, bu yana gelin. Bölüklerde kıpırtı var. Ağa birkaç adım ötede.",
       "tema": "savas",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -12346,7 +12346,7 @@
       "secenekler": [
         {
           "id": "vur",
-          "metin": "Atını sürüp Hasan Ağa'yı kendi elinle yere serdin.",
+          "metin": "Atını sür, ağayı kendi elinle devir",
           "etiket": "tarihte_olan",
           "etki": {
             "aktorOl": [
@@ -12374,7 +12374,7 @@
         },
         {
           "id": "konus",
-          "metin": "Ağayı dinledin, sonra kendi askerine sen seslendin.",
+          "metin": "Dinle, sonra askere sen seslen",
           "etiket": "alternatif",
           "etki": {},
           "zar": {
@@ -12403,8 +12403,8 @@
     },
     {
       "id": "c_musa_tuna_yolu",
-      "baslik": "Tuna'ya giden yol",
-      "metin": "Mehmed son hesabı görmek için büyük bir ordu topluyor; Evrenos da Paşa Yiğit de seni bırakmış, yanında bir avuç emir kaldı. Kayınpederin Mircea Tuna'nın ötesinde. Yenilirsen oraya ulaşmak için at ve güvenilir adam şimdiden hazır olmalı; ama askerin bunu görürse savaşmadan dağılır.",
+      "baslik": "Tuna'ya Giden Yol",
+      "metin": "Mehmed son hesap için büyük ordu topluyor Şehzadem. Evrenos da Paşa Yiğit de gitti; yanınızda bir avuç bey kaldı. Kayınpederiniz Mircea Tuna'nın ötesinde. Asker kaçış hazırlığı görürse savaşmadan dağılır.",
       "tema": "savas",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -12446,7 +12446,7 @@
       "secenekler": [
         {
           "id": "cekil",
-          "metin": "Zağra ve Değirmendere üzerinden batıya, Sofya yönüne çekildin.",
+          "metin": "Batıya, Sofya yönüne çekil",
           "etiket": "tarihte_olan",
           "etki": {
             "asker": -3,
@@ -12459,7 +12459,7 @@
         },
         {
           "id": "hazirla",
-          "metin": "Yedek atları ve hazinenin bir kısmını Tuna yoluna gizlice gönderdin.",
+          "metin": "Tuna yoluna gizlice at ve hazine yolla",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -12485,7 +12485,7 @@
         },
         {
           "id": "kefen",
-          "metin": "Kaçış yolu düşünmedin: ya taht ya kefen, dedin.",
+          "metin": "Kaçışı düşünme: ya taht ya kefen",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -12713,8 +12713,8 @@
     },
     {
       "id": "c_meh_oncu",
-      "baslik": "Öncüde kim yürüyecek?",
-      "metin": "Bizans gemileri seni Rumeli yakasına çıkardı; Musa kapıkuluyla bekliyor. Rum ilinden gelen Türkmen ve Tatar atlıları ilk hücumu istiyor. Hızlıdırlar ama kapıkulunun duvarına çarpınca dağılabilirler; Anadolu'dan getirdiğin ağır bölükler daha yavaş ama daha sağlam.",
+      "baslik": "Öncüde Kim Yürüsün?",
+      "metin": "Bizans gemileri sizi Rumeli'ye çıkardı Şehzadem; Musa kapıkuluyla bekliyor. Türkmen ve Tatar atlıları ilk hücumu ister: hızlıdırlar, ama duvara çarpınca dağılırlar. Ağır bölükler yavaş, lakin sağlamdır.",
       "tema": "savas",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -12764,7 +12764,7 @@
       "secenekler": [
         {
           "id": "turkmen",
-          "metin": "Türkmen ve Tatar atlılarını öne sürdün.",
+          "metin": "Türkmen ve Tatar atlılarını öne sür",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -12803,7 +12803,7 @@
         },
         {
           "id": "agir",
-          "metin": "Ağır bölükleri önde tuttun, atlıları kanatlara verdin.",
+          "metin": "Ağır bölükleri önde tut",
           "etiket": "alternatif",
           "etki": {
             "bezginlik": 1
@@ -12829,7 +12829,7 @@
         },
         {
           "id": "geri",
-          "metin": "Savaşa girmeden İstanbul'a çekilip daha çok asker bekledin.",
+          "metin": "İstanbul'a çekil, asker bekle",
           "etiket": "alternatif",
           "etki": {
             "akce": -4,
@@ -13120,7 +13120,7 @@
     {
       "id": "c_meh_tasan_meric",
       "baslik": "Taşkın Meriç",
-      "metin": "Sırp despotu Stefan ile Musa'ya küsen bazı uç beyleri onun topraklarına saldırdı; seninle birleşmeyi umuyorlar. Ama kış erken bastırdı; yollar çamur, Meriç taşkın. Bu mevsimde yürüyüp onlarla birleşmek ordunu tüketebilir; beklemek ise onları Musa'nın önünde yalnız bırakır.",
+      "metin": "Stefan ile Musa'ya küsen uç beyleri onun toprağına girdi; sizinle birleşmeyi umuyorlar Şehzadem. Lakin kış erken bastırdı: yollar çamur, Meriç taşkın. Yürümek orduyu tüketir; beklemek onları yalnız bırakır.",
       "tema": "savas",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -13160,7 +13160,7 @@
       "secenekler": [
         {
           "id": "don",
-          "metin": "Havaya boyun eğip ordunu geri çektin.",
+          "metin": "Havaya boyun eğ, orduyu geri çek",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -13174,7 +13174,7 @@
         },
         {
           "id": "zorla",
-          "metin": "Kışa rağmen yürüdün.",
+          "metin": "Kışa rağmen yürü",
           "etiket": "alternatif",
           "etki": {
             "bezginlik": 2
@@ -13206,7 +13206,7 @@
         },
         {
           "id": "para",
-          "metin": "Yürümedin ama müttefiklerine para gönderdin.",
+          "metin": "Yürüme, müttefiklere para yolla",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -13419,8 +13419,8 @@
     },
     {
       "id": "c_meh_camurlu_saflari",
-      "baslik": "Çamurlu ovasında saflar",
-      "metin": "Musa'nın ordusu karşında. Onun safından gelen bir ulak kulağına fısıldıyor: Paşa Yiğit ile Tırhala beyi Sinan savaş başlar başlamaz sana geçecek. Onları saflarına mı alacaksın, yoksa arkaya mı koyacaksın? Yanılırsan merkezin çöker.",
+      "baslik": "Çamurlu'da Saflar",
+      "metin": "Musa'nın ordusu karşınızda Şehzadem. Onun safından gelen bir ulak fısıldıyor: Paşa Yiğit ile Tırhala beyi Sinan, savaş başlar başlamaz size geçecek. Yanılırsanız merkez çöker.",
       "tema": "savas",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -13475,7 +13475,7 @@
       "secenekler": [
         {
           "id": "kabul",
-          "metin": "Geçenleri doğrudan saflarına aldın.",
+          "metin": "Geçenleri doğrudan safa al",
           "etiket": "tarihte_olan",
           "etki": {
             "aktorTaraf": {
@@ -13499,7 +13499,7 @@
         },
         {
           "id": "arka",
-          "metin": "Geçenleri kabul ettin ama arkaya, gözcülerin yanına koydun.",
+          "metin": "Kabul et, ama arkaya koy",
           "etiket": "alternatif",
           "etki": {
             "aktorTaraf": {
@@ -13520,7 +13520,7 @@
         },
         {
           "id": "tuzak",
-          "metin": "Tuzak olabilir, dedin; ulaklarına kapıyı kapattın.",
+          "metin": "Tuzaktır de, ulağı geri çevir",
           "etiket": "alternatif",
           "etki": {
             "hafiza": {
@@ -14624,8 +14624,8 @@
     },
     {
       "id": "c_dis_karaman_bursa",
-      "baslik": "Karaman Bursa önünde",
-      "metin": "Ordun Rumeli'deyken Karamanoğlu Mehmed Bey sınırı geçti, Bursa'yı kuşattı ve varoşları ateşe verdi. Kale dayanıyor ama halk sana bakıyor. Seferi yarıda bırakırsan Rumeli'deki kazancın gider; bırakmazsan Bursa yanar.",
+      "baslik": "Karaman Bursa Önünde",
+      "metin": "Ordunuz Rumeli'deyken Karamanoğlu sınırı geçti, Bursa'yı kuşattı, varoşları yaktı Şehzadem. Kale dayanıyor; halk size bakıyor. Dönerseniz Rumeli'deki kazanç gider. Dönmezseniz Bursa yanar.",
       "tema": "savas",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -14665,7 +14665,7 @@
       "secenekler": [
         {
           "id": "surdur",
-          "metin": "Seferi sürdürdün; Bursa kendi surlarına güvensin.",
+          "metin": "Seferi sürdür, Bursa dayansın",
           "etiket": "tarihte_olan",
           "etki": {
             "yikim": {
@@ -14687,7 +14687,7 @@
         },
         {
           "id": "don",
-          "metin": "Ordunun yarısını alıp Bursa'ya döndün.",
+          "metin": "Ordunun yarısıyla Bursa'ya dön",
           "etiket": "alternatif",
           "etki": {
             "asker": -4,
@@ -14705,7 +14705,7 @@
         },
         {
           "id": "kese",
-          "metin": "Karamanoğlu'na kese gönderip geri çekilmesini sağladın.",
+          "metin": "Kese yolla, geri çekilsin",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -15243,8 +15243,8 @@
     },
     {
       "id": "c_dis_cuneyd_donuyor",
-      "baslik": "Cüneyd yine saf değiştiriyor",
-      "metin": "Müttefikin Cüneyd'in adamlarının kardeşinin ordugâhına gidip geldiği haber verildi. İzmir'in kapısı yarın kime açılacak, kimse bilmiyor. Şimdi davranırsan kıyıyı sağlama alırsın; ama ordun başka cephede gerekiyor.",
+      "baslik": "Cüneyd Yine Dönüyor",
+      "metin": "Müttefikiniz Cüneyd'in adamları kardeşinizin ordugâhına gidip geliyormuş Şehzadem. İzmir'in kapısı yarın kime açılır, bilen yok. Davranırsanız kıyı sağlama alınır; lakin ordu başka cephede lazım.",
       "tema": "savas",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -15272,7 +15272,7 @@
       "secenekler": [
         {
           "id": "yuru",
-          "metin": "İzmir'e yürüyüp Cüneyd'i yola getirdin.",
+          "metin": "İzmir'e yürü, Cüneyd'i yola getir",
           "etiket": "tarihte_olan",
           "etki": {
             "asker": -4,
@@ -15292,7 +15292,7 @@
         },
         {
           "id": "kese",
-          "metin": "Cüneyd'e yeni bir kese gönderdin.",
+          "metin": "Cüneyd'e yeni bir kese yolla",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -15308,7 +15308,7 @@
         },
         {
           "id": "aldirma",
-          "metin": "Aldırmadın; önce asıl rakip.",
+          "metin": "Aldırma, önce asıl rakip",
           "etiket": "alternatif",
           "etki": {},
           "zar": {
@@ -15334,7 +15334,7 @@
     {
       "id": "c_dis_manisa_hizirsah",
       "baslik": "Manisa'daki Hızır Şah",
-      "metin": "Saruhanoğlu Hızır Şah, İzmir'deki Cüneyd ile el ele verip ağabeyin Süleyman'ı destekliyor. Manisa ile İzmir birlikte durdukça batı kıyısı sana kapalı. Önce Manisa'ya yürümek bu zinciri kırar; ama beylik kavgası seni asıl hedefinden uzaklaştırır.",
+      "metin": "Saruhanoğlu Hızır Şah, İzmir'deki Cüneyd'le el ele vermiş, Süleyman'ı tutuyor Şehzadem. İkisi birlikte durdukça batı kıyısı size kapalı. Manisa zinciri kırar; ama asıl hedeften uzaklaştırır.",
       "tema": "savas",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -15371,7 +15371,7 @@
       "secenekler": [
         {
           "id": "yuru",
-          "metin": "Manisa'ya yürüyüp Hızır Şah'ı devirdin.",
+          "metin": "Manisa'ya yürü, Hızır Şah'ı devir",
           "etiket": "tarihte_olan",
           "etki": {
             "asker": -4,
@@ -15389,7 +15389,7 @@
         },
         {
           "id": "ahit",
-          "metin": "Hızır Şah'a sınır güvencesi verip onu kardeşinin safından koparmaya çalıştın.",
+          "metin": "Sınır güvencesiyle safından kopar",
           "etiket": "alternatif",
           "etki": {},
           "zar": {
@@ -15413,7 +15413,7 @@
         },
         {
           "id": "birak",
-          "metin": "Beylikleri kendi hâllerine bıraktın.",
+          "metin": "Beylikleri kendi hâline bırak",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -17758,8 +17758,8 @@
     },
     {
       "id": "d_uc_rekabeti",
-      "baslik": "Akın yolunda iki bey",
-      "metin": "Evrenos Bey ile Paşa Yiğit Bey'in akıncıları aynı vadiye girmiş, ganimet yüzünden birbirine kılıç çekmiş. İki bey de öbürünün adamlarının kendi akın yoluna saldırdığını söylüyor.",
+      "baslik": "Bir Vadi, İki Bey",
+      "metin": "Evrenos Bey ile Paşa Yiğit Bey'in akıncıları aynı vadiye girmiş, ganimet yüzünden kılıç çekmiş Şehzadem. İkisi de öbürünü suçluyor. İkisi de sizden kendine hak verilmesini bekliyor.",
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
@@ -17785,7 +17785,7 @@
       "secenekler": [
         {
           "id": "evrenos",
-          "metin": "Vadiyi Evrenos'un akın yolu saydın.",
+          "metin": "Vadiyi Evrenos'un yolu say",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -17799,7 +17799,7 @@
         },
         {
           "id": "pasa_yigit",
-          "metin": "Vadiyi Paşa Yiğit'e verdin.",
+          "metin": "Vadiyi Paşa Yiğit'e ver",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -17813,7 +17813,7 @@
         },
         {
           "id": "sinir_tasi",
-          "metin": "Vadiyi ikiye bölüp sınır taşları diktirdin; ganimeti de sen paylaştırdın.",
+          "metin": "Vadiyi böl, ganimeti sen paylaştır",
           "etiket": "alternatif",
           "etki": {
             "akce": -4,
@@ -18141,8 +18141,8 @@
     },
     {
       "id": "d_lagim",
-      "baslik": "Surun altına lağım",
-      "metin": "Ustaların başı, surun en zayıf burcunun altına lağım kazmayı öneriyor. Toprak yumuşak, iş bir ayda biter, diyor. Ama kale halkı karşı lağım açarsa emek de para da toprağa gömülür.",
+      "baslik": "Surun Altı",
+      "metin": "Ustabaşı, surun en zayıf burcunun altına lağım (tünel) kazmayı önerir Şehzadem. Toprak yumuşak, iş bir ayda biter der. Kale halkı karşı lağım açarsa emek de akçe de toprağa gömülür.",
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
@@ -18158,7 +18158,7 @@
       "secenekler": [
         {
           "id": "kaz",
-          "metin": "Lağım kazdırdın.",
+          "metin": "Lağım kazdır",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -18188,7 +18188,7 @@
         },
         {
           "id": "ac_birak",
-          "metin": "Kaleyi açlıkla düşürmeye karar verdin.",
+          "metin": "Kaleyi açlıkla düşür",
           "etiket": "alternatif",
           "etki": {
             "akce": -3,
@@ -18208,7 +18208,7 @@
         },
         {
           "id": "aman",
-          "metin": "Kaleye aman teklif ettin: kapıyı açan dokunulmaz.",
+          "metin": "Kapıyı açana aman öner",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -18231,8 +18231,8 @@
     },
     {
       "id": "d_ordugah_salgini",
-      "baslik": "Ordugâhta salgın",
-      "metin": "Kuşatma uzadıkça ordugâhta ishal ve sıtma başladı. Hekimler askerin bataklık kenarından uzaklaştırılmasını istiyor; ama ordugâhı taşımak kaleye nefes aldırmak demek.",
+      "baslik": "Bataklığın Nefesi",
+      "metin": "Kuşatma uzadı, ordugâhta sıtma ve ishal baş gösterdi Şehzadem. Hekimler askeri bataklıktan uzaklaştırın der. Ordugâhı taşımak ise kaleye nefes aldırmaktır.",
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
@@ -18252,7 +18252,7 @@
       "secenekler": [
         {
           "id": "tasi",
-          "metin": "Ordugâhı yüksek bir yere taşıdın.",
+          "metin": "Ordugâhı yükseğe taşı",
           "etiket": "alternatif",
           "etki": {
             "akce": -3,
@@ -18265,7 +18265,7 @@
         },
         {
           "id": "gevseme",
-          "metin": "Kuşatmayı gevşetmedin.",
+          "metin": "Kuşatmayı gevşetme",
           "etiket": "alternatif",
           "etki": {
             "asker": -5,
@@ -18274,7 +18274,7 @@
         },
         {
           "id": "hekim",
-          "metin": "Şehirlerden hekim ve ilaç getirttin.",
+          "metin": "Şehirlerden hekim ve ilaç getirt",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -18294,8 +18294,8 @@
     },
     {
       "id": "d_aman_dileyenler",
-      "baslik": "Şehrin ileri gelenleri",
-      "metin": "Kuşatılan şehrinin ileri gelenlerinden bir heyet sana ulaştı. Kapıyı açmayı düşünmüyorlar ama kuşatma uzarsa halkın dayanamayacağını söylüyorlar. Kendi aileleri ve malları için gizlice şehirden çıkma izni istiyorlar.",
+      "baslik": "Surdan Gelen Heyet",
+      "metin": "Kuşattığınız şehrin ileri gelenleri gizlice ulaştı Şehzadem. Kapıyı açmayı düşünmüyorlar; yalnız kendi aileleri ve malları için çıkış izni diliyorlar. Halktan söz eden olmadı.",
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
@@ -18312,7 +18312,7 @@
       "secenekler": [
         {
           "id": "izin",
-          "metin": "Ailelerini çıkarmalarına izin verdin; karşılığında para aldın.",
+          "metin": "Akçe karşılığı çıkmalarına izin ver",
           "etiket": "alternatif",
           "etki": {
             "akce": 4,
@@ -18327,7 +18327,7 @@
         },
         {
           "id": "yasak",
-          "metin": "Kimse çıkmayacak dedin; zengin de fakir de aynı surun ardında.",
+          "metin": "Kimse çıkmayacak de",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -18344,7 +18344,7 @@
         },
         {
           "id": "bagis",
-          "metin": "Çıkış iznini sur onarımı için büyük bir bağışa bağladın.",
+          "metin": "İzni büyük bir bağışa bağla",
           "etiket": "alternatif",
           "etki": {
             "akce": 6,
@@ -18361,8 +18361,8 @@
     },
     {
       "id": "d_erzak_azaldi",
-      "baslik": "Ambarın dibi",
-      "metin": "Kuşatma altındaki şehirde ambarların dibi göründü. Erzağı önce askere verirsen halk aç kalacak; halka dağıtırsan surdaki asker zayıflayacak.",
+      "baslik": "Ambarın Dibi",
+      "metin": "Kuşatma altındaki şehrinizde ambarın dibi göründü Şehzadem. Erzak askere verilirse halk aç kalır. Halka dağıtılırsa surdaki asker zayıflar. Ambar ikisine yetmiyor.",
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
@@ -18379,7 +18379,7 @@
       "secenekler": [
         {
           "id": "askere",
-          "metin": "Erzağı önce askere verdin.",
+          "metin": "Erzağı önce askere ver",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -18392,7 +18392,7 @@
         },
         {
           "id": "esit",
-          "metin": "Erzağı halkla asker arasında eşit paylaştırdın.",
+          "metin": "Halkla asker arasında eşit böl",
           "etiket": "alternatif",
           "etki": {
             "asker": -3,
@@ -18406,7 +18406,7 @@
         },
         {
           "id": "atlar",
-          "metin": "Atların bir kısmını kestirip ete çevirdin.",
+          "metin": "Atların bir kısmını kestir",
           "etiket": "alternatif",
           "etki": {
             "asker": -2,
@@ -18421,8 +18421,8 @@
     },
     {
       "id": "d_ganimet_paylasimi",
-      "baslik": "Ganimetin payı",
-      "metin": "Son zaferin ardından ordugâhta ganimet yığıldı, esirler toplandı. Askerler payını bekliyor. Ulema ise kardeşinin askerinin de Müslüman olduğunu, onların esir diye satılamayacağını hatırlatıyor.",
+      "baslik": "Ganimetin Payı",
+      "metin": "Zaferin ardından ganimet yığıldı, esirler toplandı Şehzadem. Asker payını bekliyor. Ulema ise hatırlatıyor: kardeşinizin askeri de Müslümandır, esir diye satılamaz.",
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
@@ -18441,7 +18441,7 @@
       "secenekler": [
         {
           "id": "saliver",
-          "metin": "Esirleri salıverdin; yalnız mal paylaşılacak.",
+          "metin": "Esirleri salıver, yalnız malı paylaştır",
           "etiket": "alternatif",
           "etki": {
             "akce": 3,
@@ -18454,7 +18454,7 @@
         },
         {
           "id": "pencik",
-          "metin": "Esirlerin beşte birini hazineye ayırdın, kalanını askere bıraktın.",
+          "metin": "Beşte biri hazineye, kalanı askere",
           "etiket": "alternatif",
           "etki": {
             "akce": 8,
@@ -18467,7 +18467,7 @@
         },
         {
           "id": "askere",
-          "metin": "Hazinenin payından vazgeçtin; esirler fidyeyle kurtulsun, fidye askerin olsun.",
+          "metin": "Payından vazgeç, fidye askerin olsun",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -18487,8 +18487,8 @@
     },
     {
       "id": "d_hasat_vakti",
-      "baslik": "Hasat vakti geldi",
-      "metin": "Tımarlı sipahiler ve yayalar köylerinde hasadın başladığını duydu. Kimi açıkça izin istiyor, kimi gece sessizce atını eğerliyor. Bezgin bir orduyla sefer uzamaz.",
+      "baslik": "Hasat Vakti",
+      "metin": "Sipahiler ve yayalar köylerinde hasadın başladığını duydu Şehzadem. Kimi açıkça izin ister, kimi gece sessizce atını eğerler. Aklı tarlada olan askerle sefer uzamaz.",
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
@@ -18510,7 +18510,7 @@
       "secenekler": [
         {
           "id": "izin",
-          "metin": "Askerin yarısına hasat izni verdin.",
+          "metin": "Askerin yarısına hasat izni ver",
           "etiket": "alternatif",
           "etki": {
             "asker": -6,
@@ -18522,7 +18522,7 @@
         },
         {
           "id": "bahsis",
-          "metin": "Kalanlara bahşiş dağıtıp seferi sürdürdün.",
+          "metin": "Kalanlara bahşiş dağıt, sürdür",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -18536,7 +18536,7 @@
         },
         {
           "id": "zor",
-          "metin": "Kimse ayrılmayacak dedin.",
+          "metin": "Kimse ayrılmayacak de",
           "etiket": "alternatif",
           "etki": {
             "bezginlik": 1,
@@ -18621,8 +18621,8 @@
     },
     {
       "id": "d_firari_bolugu",
-      "baslik": "Yakalanan firariler",
-      "metin": "Gece kaçan bir bölüğün yarısı dere boyunda yakalandı. Ağalar ibret için cezalandırılmalarını istiyor. Askerin çoğu ise firarilerin akrabası ya da köylüsü.",
+      "baslik": "Dere Boyunda Yakalananlar",
+      "metin": "Gece kaçan bölüğün yarısı dere boyunda yakalandı Şehzadem. Ağalar ibret ister. Askerin çoğu ise kaçanların akrabası ya da köylüsü; hepsi elinize bakıyor.",
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
@@ -18641,7 +18641,7 @@
       "secenekler": [
         {
           "id": "ceza",
-          "metin": "Elebaşları ibret olsun diye cezalandırdın.",
+          "metin": "Elebaşlarını cezalandır",
           "etiket": "alternatif",
           "etki": {
             "asker": -1,
@@ -18654,7 +18654,7 @@
         },
         {
           "id": "af",
-          "metin": "Hepsini affettin; saflarına dönsünler.",
+          "metin": "Hepsini bağışla, safa dönsünler",
           "etiket": "alternatif",
           "etki": {
             "asker": 2,
@@ -18666,7 +18666,7 @@
         },
         {
           "id": "uca",
-          "metin": "Firarileri uç kalelerine nöbete gönderdin.",
+          "metin": "Uç kalelerine nöbete yolla",
           "etiket": "alternatif",
           "etki": {
             "asker": -3,
@@ -18681,8 +18681,8 @@
     },
     {
       "id": "d_kis_ordugahi",
-      "baslik": "Kış ordugâhı",
-      "metin": "Kar yolları kapattı. Ordunu kışın nerede tutacağına karar vermelisin: köylerde konaklatırsan halk ağırlamaktan bezer, dağıtırsan baharda yeniden toplamak zor olur.",
+      "baslik": "Kış Ordugâhı",
+      "metin": "Kar yolları kapattı Şehzadem. Ordu kışı nerede geçirecek? Köylerde konaklarsa halk ağırlamaktan bezer. Dağıtılırsa baharda toplamak güç olur.",
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
@@ -18704,7 +18704,7 @@
       "secenekler": [
         {
           "id": "konak",
-          "metin": "Askeri köylerde konaklattın.",
+          "metin": "Askeri köylerde konaklat",
           "etiket": "alternatif",
           "etki": {
             "bezginlik": -1,
@@ -18718,7 +18718,7 @@
         },
         {
           "id": "dagit",
-          "metin": "Tımarlıları evlerine, kapıkulunu şehre gönderdin.",
+          "metin": "Tımarlıyı evine, kapıkulunu şehre yolla",
           "etiket": "alternatif",
           "etki": {
             "asker": -5,
@@ -18728,7 +18728,7 @@
         },
         {
           "id": "satin_al",
-          "metin": "Tüccarlardan erzak satın alıp ordugâhta kışladın.",
+          "metin": "Erzak satın al, ordugâhta kışla",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -20458,7 +20458,7 @@
     {
       "id": "d_alt_ejderha",
       "baslik": "Ejderha Tarikatı",
-      "metin": "Tuna'nın ötesinden haber var: Macar kralı Sigismund, Osmanlılarla savaşmaya yeminli şövalyelerden bir tarikat kurdu ve şimdi nehir kıyısında gemi topluyor. Niğbolu'daki bozgunun öcünü almak istediği söyleniyor.",
+      "metin": "Tuna'nın ötesinden haber var Şehzadem: Macar kralı Sigismund, Osmanlı'yla savaşmaya yeminli şövalyelerden bir tarikat kurmuş, kıyıda gemi topluyormuş. Niğbolu'nun öcü hâlâ unutulmamış.",
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
@@ -20482,7 +20482,7 @@
       "secenekler": [
         {
           "id": "tahkim",
-          "metin": "Tuna kalelerini onarttın, akıncıları kıyıya yığdın.",
+          "metin": "Tuna kalelerini onart, kıyıyı tut",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -20499,7 +20499,7 @@
         },
         {
           "id": "once_vur",
-          "metin": "Önce davranıp akıncıları nehrin ötesine saldın.",
+          "metin": "Önce davran, akıncı sal",
           "etiket": "alternatif",
           "etki": {
             "asker": -3,
@@ -20514,7 +20514,7 @@
         },
         {
           "id": "elci",
-          "metin": "Sigismund'a barış elçisi yolladın; Sırp despotu aracılık etti.",
+          "metin": "Sigismund'a barış elçisi yolla",
           "etiket": "alternatif",
           "etki": {
             "akce": -6,
@@ -20610,8 +20610,8 @@
     },
     {
       "id": "d_alt_venedik_gelibolu",
-      "baslik": "Venedik'in gözü Gelibolu'da",
-      "metin": "Venedik kadırgaları Gelibolu önünde her zamankinden sık dolaşıyor. Bir Rum kaptan, Venedik'in boğazın anahtarı olan bu limanı almayı tartıştığını anlattı. Gelibolu düşerse iki yaka arasındaki en sağlam geçit de gider.",
+      "baslik": "Venedik'in Gözü Gelibolu'da",
+      "metin": "Venedik kadırgaları Gelibolu önünde her zamankinden sık dolaşıyor Şehzadem. Bir Rum kaptan, boğazın anahtarı olan bu limanı almayı konuştuklarını anlattı. Gelibolu giderse geçit de gider.",
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
@@ -20636,7 +20636,7 @@
       "secenekler": [
         {
           "id": "kadirga",
-          "metin": "Gelibolu'da yeni kadırgalar yaptırdın, surları güçlendirdin.",
+          "metin": "Yeni kadırga yaptır, suru güçlendir",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -20658,7 +20658,7 @@
         },
         {
           "id": "ceneviz",
-          "metin": "Venedik'e karşı Ceneviz'le anlaştın.",
+          "metin": "Venedik'e karşı Ceneviz'le anlaş",
           "etiket": "alternatif",
           "etki": {
             "akce": -6,
@@ -20673,7 +20673,7 @@
         },
         {
           "id": "ayricalik",
-          "metin": "Venedik'e Gelibolu'da ticaret ayrıcalığı verip gözünü doyurdun.",
+          "metin": "Ticaret ayrıcalığıyla gözünü doyur",
           "etiket": "alternatif",
           "etki": {
             "akce": -4,
@@ -20758,8 +20758,8 @@
     },
     {
       "id": "d_alt_boucicaut",
-      "baslik": "Mareşalin donanması",
-      "metin": "Bir zamanlar İstanbul'u korumaya gelen Fransız mareşali Boucicaut, şimdi Ceneviz'in valisi. Cenevizliler onun yeni bir donanmayla Ege'ye çıkacağını, bu kez hedefin senin kıyıların olabileceğini fısıldıyor.",
+      "baslik": "Mareşalin Donanması",
+      "metin": "Bir vakit İstanbul'u korumaya gelen Fransız mareşali Boucicaut şimdi Ceneviz valisi Şehzadem. Yeni bir donanmayla Ege'ye çıkacağı, bu kez hedefin sizin kıyılarınız olacağı fısıldanıyor.",
       "tema": "savas",
       "etiket": "alternatif",
       "kaynak": [
@@ -20785,7 +20785,7 @@
       "secenekler": [
         {
           "id": "pera",
-          "metin": "Pera'daki Cenevizlilere elçi yollayıp mareşalle aranı bulmalarını istedin.",
+          "metin": "Pera Cenevizlilerinden aracılık iste",
           "etiket": "alternatif",
           "etki": {
             "akce": -6,
@@ -20799,7 +20799,7 @@
         },
         {
           "id": "kiyi",
-          "metin": "Kıyı kalelerine asker ve erzak yığdın.",
+          "metin": "Kıyı kalelerine asker ve erzak yığ",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -20816,7 +20816,7 @@
         },
         {
           "id": "venedik",
-          "metin": "Mareşalin eski düşmanı Venedik'e haber yollayıp onu Venedik'le uğraştırdın.",
+          "metin": "Venedik'e haber yolla, onu oyalasın",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -21260,8 +21260,8 @@
     },
     {
       "id": "olay_ordugahta_hastalik",
-      "baslik": "Ordugâhta hastalık",
-      "metin": "Ordugâhta ateşli bir hastalık baş gösterdi; her gün birkaç çadır boşalıyor. Hekimler orduyu dağıtıp dinlendirmeyi öğütlüyor.",
+      "baslik": "Boşalan Çadırlar",
+      "metin": "Ordugâhta ateşli bir illet baş gösterdi Şehzadem; her gün birkaç çadır boşalıyor. Hekimler orduyu dağıtıp dinlendirin der. Düşman ise dinlenmeyi beklemez.",
       "etiket": "alternatif",
       "kaynak": [
         "KURGU"
@@ -21279,7 +21279,7 @@
       "secenekler": [
         {
           "id": "dinlendir",
-          "metin": "Hasta bölükleri evlerine yolladın.",
+          "metin": "Hasta bölükleri evine yolla",
           "etiket": "alternatif",
           "etki": {
             "asker": -2
@@ -21288,7 +21288,7 @@
         },
         {
           "id": "surdur",
-          "metin": "Orduyu bir arada tuttun.",
+          "metin": "Orduyu bir arada tut",
           "etiket": "alternatif",
           "etki": {},
           "zar": {
@@ -21353,8 +21353,8 @@
     },
     {
       "id": "olay_gazilerin_coskusu",
-      "baslik": "Gazilerin coşkusu",
-      "metin": "Uçlardan gelen gaziler ordugâhı doldurdu; sefer sözü bekliyorlar. Onları doyurmak da, boş çevirmek de bir bedel ister.",
+      "baslik": "Gazilerin Coşkusu",
+      "metin": "Uçlardan gelen gaziler ordugâhı doldurdu Şehzadem; sefer sözü bekliyorlar. Onları doyurmak akçe ister. Boş çevirmek de bedelsiz değildir; gazi küserse uzun küser.",
       "etiket": "alternatif",
       "kaynak": [
         "KURGU"
@@ -21372,7 +21372,7 @@
       "secenekler": [
         {
           "id": "topla",
-          "metin": "Gazileri sancağının altına topladın.",
+          "metin": "Gazileri sancağın altına topla",
           "etiket": "alternatif",
           "etki": {
             "akce": -3,
@@ -21384,7 +21384,7 @@
         },
         {
           "id": "oyala",
-          "metin": "Gazileri sözle oyaladın.",
+          "metin": "Sözle oyala",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -21695,8 +21695,8 @@
     },
     {
       "id": "t1_kacis_yolu",
-      "baslik": "Kaçış yolu",
-      "metin": "Meydandan sağ çıkan her şehzade bir yöne çekildi: Süleyman Bursa yönüne, İsa Karesi tarafına, Mehmed Amasya'ya doğru. Sen de yurduna vardın; ama askerinin bir kısmı hâlâ yollarda, başıboş.",
+      "baslik": "Kaçış Yolu",
+      "metin": "Meydandan sağ çıkan her şehzade bir yana çekildi: Süleyman Bursa'ya, İsa Karesi'ye, Mehmed Amasya'ya. Siz de yurdunuza vardınız Şehzadem. Askerin bir kısmı ise hâlâ yollarda, başıboş.",
       "tema": "savas",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -21724,7 +21724,7 @@
       "secenekler": [
         {
           "id": "yurt",
-          "metin": "Yurdunda kaldın; kapıları ve geçitleri tuttun.",
+          "metin": "Yurdunda kal, kapıları ve geçitleri tut",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -21736,7 +21736,7 @@
         },
         {
           "id": "bekle",
-          "metin": "Yollara adam salıp dağılan askeri toplattın.",
+          "metin": "Yollara adam sal, askeri toplat",
           "etiket": "alternatif",
           "etki": {
             "asker": 1,
@@ -22317,8 +22317,8 @@
     },
     {
       "id": "t3_son_gecis",
-      "baslik": "Son geçiş",
-      "metin": "İki kez denedin, iki kez döndün. Şimdi imparatorun gemileri seni bir kez daha karşıya geçirmeye hazır; Sırp despotu ve batı uçlarının beyleri haber bekliyor. Musa'nın üstüne yürümenin vakti mi?",
+      "baslik": "Son Geçiş",
+      "metin": "İki kez denediniz, iki kez döndünüz Şehzadem. İmparatorun gemileri sizi bir kez daha geçirmeye hazır; Sırp despotu ve batı uçlarının beyleri haber bekliyor. Üçüncüsünün dönüşü olmaz.",
       "tema": "savas",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -22352,7 +22352,7 @@
       "secenekler": [
         {
           "id": "gec",
-          "metin": "Gemilerin bedelini ödedin; müttefiklerine haber saldın.",
+          "metin": "Gemilerin bedelini öde, haber sal",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": -5,
@@ -22365,7 +22365,7 @@
         },
         {
           "id": "bekle",
-          "metin": "Bu yıl da bekledin.",
+          "metin": "Bu yıl da bekle",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
