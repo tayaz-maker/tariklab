@@ -41,13 +41,14 @@
   },
   {
     "dosya": "portre/kisi.suleyman.yasli.png",
-    "parti": 2,
+    "parti": 8,
     "genislik": 1200,
     "yukseklik": 1600,
-    "bayt": 2828708,
+    "bayt": 2809113,
     "arac": "Grok Imagine",
-    "istem": "Same fictional prince aged about ten years, late thirties, madder-red kaftan, small turban, navy ground, top-left light, oil-on-parchment, no text, no frame.",
-    "tarih": "2026-12-04"
+    "istem": "Parti 8: same man ten years older, grey temples, fuller beard.",
+    "tarih": "2026-12-05",
+    "duzeltme": 8
   },
   {
     "dosya": "portre/kisi.mehmed.yasli.png",
@@ -111,13 +112,14 @@
   },
   {
     "dosya": "portre/kisi.evrenos.png",
-    "parti": 3,
+    "parti": 8,
     "genislik": 1200,
     "yukseklik": 1600,
-    "bayt": 3249435,
+    "bayt": 2419385,
     "arac": "Grok Imagine",
-    "istem": "Fictional bust, very old marcher bey, white beard, fur-trimmed cap, wool kaftan, navy ground, top-left light, oil-on-parchment, no text, no frame, invented face.",
-    "tarih": "2026-12-04"
+    "istem": "Parti 8: same Evrenos, navy ground, faint geometry, no crackle.",
+    "tarih": "2026-12-05",
+    "duzeltme": 8
   },
   {
     "dosya": "portre/kisi.manuel2.png",
@@ -251,14 +253,14 @@
   },
   {
     "dosya": "portre/kisi.ioannes7.png",
-    "parti": 7,
+    "parti": 8,
     "genislik": 1200,
     "yukseklik": 1600,
-    "bayt": 2648395,
+    "bayt": 2592626,
     "arac": "Grok Imagine",
-    "istem": "Correction: Byzantine co-emperor, abstract geometric navy ground, no letter-like marks, no frame.",
-    "tarih": "2026-12-04",
-    "duzeltme": 7
+    "istem": "Parti 8: same face, crown is a plain gold band with gems and pearls.",
+    "tarih": "2026-12-05",
+    "duzeltme": 8
   },
   {
     "dosya": "portre/kisi.sigismund.png",
@@ -393,13 +395,14 @@
   },
   {
     "dosya": "portre/tip.alim.1.png",
-    "parti": 10,
+    "parti": 8,
     "genislik": 1200,
     "yukseklik": 1600,
-    "bayt": 2447433,
+    "bayt": 2408967,
     "arac": "Grok Imagine",
-    "istem": "Fictional type bust, scholar variant 1, brown robe, small turban, navy ground, top-left light, oil-on-parchment, no text, invented face.",
-    "tarih": "2026-12-04"
+    "istem": "Parti 8: same scholar, eyes higher, space above the turban.",
+    "tarih": "2026-12-05",
+    "duzeltme": 8
   },
   {
     "dosya": "portre/tip.alim.2.png",
@@ -443,14 +446,14 @@
   },
   {
     "dosya": "portre/tip.seyh.3.png",
-    "parti": 12,
+    "parti": 8,
     "genislik": 1200,
     "yukseklik": 1600,
-    "bayt": 2907899,
+    "bayt": 2719193,
     "arac": "Grok Imagine",
-    "istem": "Correction: same sufi, navy ground, no gold light blotch, no letters, no frame.",
-    "tarih": "2026-12-04",
-    "duzeltme": 7
+    "istem": "Parti 8: plain collar braid, smooth navy, no letter-like embroidery.",
+    "tarih": "2026-12-05",
+    "duzeltme": 8
   },
   {
     "dosya": "portre/tip.kadi.1.png",
@@ -514,13 +517,14 @@
   },
   {
     "dosya": "portre/tip.turkmen_beyi.1.png",
-    "parti": 13,
+    "parti": 8,
     "genislik": 1200,
     "yukseklik": 1600,
-    "bayt": 3141231,
+    "bayt": 2487504,
     "arac": "Grok Imagine",
-    "istem": "Fictional type bust, Turkmen bey variant 1, sheepskin cloak, felt cap, navy ground, top-left light, oil-on-parchment, no text, invented face.",
-    "tarih": "2026-12-04"
+    "istem": "Parti 8: faint geometry, light from the upper left.",
+    "tarih": "2026-12-05",
+    "duzeltme": 8
   },
   {
     "dosya": "portre/tip.turkmen_beyi.2.png",
@@ -554,13 +558,14 @@
   },
   {
     "dosya": "portre/tip.hatun.2.png",
-    "parti": 14,
+    "parti": 8,
     "genislik": 1200,
     "yukseklik": 1600,
-    "bayt": 3032447,
+    "bayt": 2929545,
     "arac": "Grok Imagine",
-    "istem": "Fictional type bust, older noblewoman variant 2, hair covered, emerald kaftan, navy ground, top-left light, oil-on-parchment, no text, invented face.",
-    "tarih": "2026-12-04"
+    "istem": "Parti 8: hair fully covered, including forehead and temples.",
+    "tarih": "2026-12-05",
+    "duzeltme": 8
   },
   {
     "dosya": "portre/tip.hatun.3.png",
@@ -644,13 +649,14 @@
   },
   {
     "dosya": "portre/tip.sirp.2.png",
-    "parti": 17,
+    "parti": 8,
     "genislik": 1200,
     "yukseklik": 1600,
-    "bayt": 2730865,
+    "bayt": 2153516,
     "arac": "Grok Imagine",
-    "istem": "Fictional type bust, older Serbian noble variant 2, fur collar, navy ground, top-left light, oil-on-parchment, no text, invented face.",
-    "tarih": "2026-12-04"
+    "istem": "Parti 8: smooth navy, no large knots or lattice strip.",
+    "tarih": "2026-12-05",
+    "duzeltme": 8
   },
   {
     "dosya": "portre/tip.sirp.3.png",
@@ -765,13 +771,14 @@
   },
   {
     "dosya": "portre/tip.yeniceri.2.png",
-    "parti": 20,
+    "parti": 8,
     "genislik": 1200,
     "yukseklik": 1600,
-    "bayt": 2687898,
+    "bayt": 2537430,
     "arac": "Grok Imagine",
-    "istem": "Fictional type bust, janissary variant 2, plain white felt cap, mail, no firearm, navy ground, no text, invented face.",
-    "tarih": "2026-12-04"
+    "istem": "Parti 8: eyes higher, the white cap fits with space above.",
+    "tarih": "2026-12-05",
+    "duzeltme": 8
   },
   {
     "dosya": "portre/tip.yeniceri.3.png",
