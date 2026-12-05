@@ -1,12 +1,13 @@
 // FETRET arayüz v2: sekme gezinmesi ve panel içerikleri. 05-ui-kilavuzu §6 "Sağ panel / alt çekmece".
 // On sekme: Divan, İller, Saray, Aile, Ordu, Diplomasi, Entrika, Hedefler, Defter, Günlük.
 // Telefonda alt gezinti: Divan, İller, Aile, Hedefler, Daha fazla (öbür altısı "Daha fazla" listesinde).
-// Panellerin asıl içeriği motor yığını birleşince bağlanır (Fable'ın panelleri); bugün Divan, Hedefler ve Günlük
-// bağdaştırıcıdan okunan sade listelerdir, öbürleri boş durum yazısı gösterir.
+// Panellerin asıl içeriği motor yığını birleşince bağlanır (Fable'ın panelleri); bugün Divan (salt okunur karar kartları),
+// Hedefler ve Günlük bağdaştırıcıdan okunur, öbürleri boş durum yazısı gösterir.
 
 import { doldur, h, kimlik, sayi } from "./dom.js";
 import { ikon } from "../../tasarim/ikon.js";
-import { m } from "./metin.js";
+import { ipucu } from "./ipucu.js";
+import { eylemKarti, m } from "./metin.js";
 
 export const SEKMELER = Object.freeze([
   { id: "divan", simge: "divan", telefon: true },
@@ -40,7 +41,51 @@ function etkiListesi(satirlar) {
   );
 }
 
-/** Divan: Divan Gücü özeti ve yapılabilecek kararlar (türüne göre, salt okunur). */
+/** Sayı aralığı: "6" ya da "6–14" (yalnız pozitif değerler; yoksa null). */
+function aralik(degerler) {
+  const l = degerler.filter((n) => Number.isFinite(n) && n > 0);
+  if (!l.length) return null;
+  const [a, b] = [Math.min(...l), Math.max(...l)];
+  return a === b ? sayi(a) : `${sayi(a)}–${sayi(b)}`;
+}
+
+/**
+ * Divan karar kartı (Paradox benzeri sade dil): fiil başlığı, oyun içindeki etkisi (tek satır), bedeli ve bekleme süresi
+ * (bağdaştırıcı verirse), motorun kendi adı küçük "Eski adı" etiketi olarak. Aynı kararın birden çok biçimi (ör. her il
+ * için ayrı) tek kartta toplanır; biçimleri "n seçenek" ipucunda motorun yazısıyla okunur. Kartlar salt okunurdur.
+ */
+function eylemKartiKur(tip, liste) {
+  const ilk = liste[0];
+  const k = eylemKarti(tip);
+  const baslik = k?.baslik ?? ilk.ad;
+  const eskiAd = k && ilk.ad && ilk.ad.toLocaleLowerCase("tr") !== baslik.toLocaleLowerCase("tr") ? ilk.ad : null;
+  const akce = aralik(liste.map((e) => e.akce));
+  const divanGucu = aralik(liste.map((e) => e.divanGucu));
+  const b = ilk.bekleme;
+  const secenekler = [...new Set(liste.map((e) => e.metin).filter(Boolean))];
+  const bedeller = [
+    akce ? h("li", { class: "v2-cip" }, ikon("hazine", { sinif: "ikon-kucuk" }), h("span", { class: "sayi" }, m("panel.bedelAkce", { n: akce }))) : null,
+    divanGucu ? h("li", { class: "v2-cip" }, ikon("divan-gucu", { sinif: "ikon-kucuk" }), h("span", { class: "sayi" }, m("panel.bedelDivan", { n: divanGucu }))) : null,
+    b ? h("li", { class: "v2-cip" }, ikon("sure", { sinif: "ikon-kucuk" }), h("span", { class: "sayi" }, m(b.birim === "gun" ? "panel.beklemeGun" : "panel.beklemeMevsim", { n: sayi(b.n) }))) : null,
+  ].filter(Boolean);
+  return h(
+    "li",
+    { class: "v2-eylem", "data-eylem": tip },
+    h(
+      "div",
+      { class: "v2-eylem-ust" },
+      h("strong", { class: "v2-eylem-baslik" }, baslik),
+      secenekler.length > 1
+        ? ipucu(h("button", { type: "button", class: "v2-eylem-secenek" }, m("panel.secenekSayisi", { n: secenekler.length })), () => h("ul", { class: "v2-eylem-secenekler" }, secenekler.map((x) => h("li", {}, x))), { tetik: "tik", etiket: baslik })
+        : null,
+    ),
+    k ? h("p", { class: "v2-eylem-aciklama" }, k.aciklama) : null,
+    bedeller.length ? h("ul", { class: "v2-eylem-bedel" }, bedeller) : null,
+    eskiAd ? h("p", { class: "v2-eylem-eski" }, m("panel.eskiAd", { ad: eskiAd })) : null,
+  );
+}
+
+/** Divan: Divan Gücü özeti ve yapılabilecek kararlar (sınıfına göre, salt okunur karar kartları). */
 function divanPaneli(A) {
   const u = A.ustCubuk();
   const eylemler = A.eylemler();
@@ -49,9 +94,11 @@ function divanPaneli(A) {
     const s = SINIF_SIRASI.includes(e.sinif) ? e.sinif : "diger";
     if (!gruplar.has(s)) gruplar.set(s, new Map());
     const g = gruplar.get(s);
-    g.set(e.ad, (g.get(e.ad) ?? 0) + 1);
+    if (!g.has(e.tip)) g.set(e.tip, []);
+    g.get(e.tip).push(e);
   }
   const sira = PANEL_SINIFLARI.filter((s) => gruplar.has(s));
+  const sinifNotu = { divan: m("panel.sinifNot.divan"), ordu: m("panel.sinifNot.ordu"), serbest: m("panel.sinifNot.serbest") };
   return [
     h("p", { class: "v2-panel-ozet" }, ikon("divan-gucu"), h("span", { class: "sayi" }, m("panel.divanOzet", { ep: u.divan.ep, toplam: u.divan.epToplam })), h("span", { class: "v2-panel-ozet-alt" }, m("panel.eylemSayisi", { n: eylemler.length }))),
     sira.map((s) =>
@@ -59,10 +106,11 @@ function divanPaneli(A) {
         "section",
         { class: "v2-panel-bolum" },
         h("h3", {}, m(`panel.sinif.${s}`)),
+        sinifNotu[s] ? h("p", { class: "v2-panel-ozet-alt v2-sinif-not" }, sinifNotu[s]) : null,
         h(
           "ul",
-          { class: "v2-satirlar" },
-          [...gruplar.get(s)].map(([ad, n]) => h("li", { class: "v2-satir" }, h("span", {}, ad), n > 1 ? h("span", { class: "v2-cip sayi" }, `×${n}`) : null)),
+          { class: "v2-eylemler" },
+          [...gruplar.get(s)].map(([tip, liste]) => eylemKartiKur(tip, liste)),
         ),
       ),
     ),

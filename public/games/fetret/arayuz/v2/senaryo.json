@@ -1,0 +1,27 @@
+{
+  "surum": 1,
+  "durum": "yer-tutucu",
+  "not": "Arayüz v2 başlangıç akışı (Senaryo seç → Şehzade seç → Başla). Yalnız arayüz etiketleri dolu. Şehzade özetleri ve şehzade zorlukları Fable'ın işidir; null kalan alan ekranda yer tutucu olarak görünür. Şema: docs/fetret/gorsel/ARAYUZ-V2.md §10.",
+  "senaryolar": {
+    "tarihi": {
+      "ad": "Tarihî Senaryo",
+      "aciklama": "Olaylar tarihteki sırasıyla gelir; zorluk seçtiğin şehzadeye göre belirlenir."
+    },
+    "alternatif": {
+      "ad": "Alternatif Tarih",
+      "aciklama": "Tarih senin kararlarınla değişir; zorluğu sen seçersin."
+    }
+  },
+  "zorluklar": [
+    { "id": "kolay", "ad": "Kolay" },
+    { "id": "orta", "ad": "Orta" },
+    { "id": "zor", "ad": "Zor" },
+    { "id": "cok_zor", "ad": "Çok zor" }
+  ],
+  "sehzadeler": {
+    "suleyman": { "zorluk": null, "ozet": null },
+    "mehmed": { "zorluk": null, "ozet": null },
+    "musa": { "zorluk": null, "ozet": null },
+    "isa": { "zorluk": null, "ozet": null }
+  }
+}

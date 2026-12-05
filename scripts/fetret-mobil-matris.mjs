@@ -1,19 +1,23 @@
 // FETRET arayüz v2 mobil test matrisi: v2 kabuğu (arayuz/v2/index.html?v2=1) dokuz ekran boyunda (ve incelemeden
-// eklenen iki dar yatay telefonda: 568x320, 480x320), dört durumda açılır; bu iki dar yatay telefonda bir de yük
+// eklenen iki dar yatay telefonda: 568x320, 480x320), altı durumda açılır; bu iki dar yatay telefonda bir de yük
 // durumu denetlenir. Sonra davranış denetimleri ve öz sınama.
 // Kullanım: node scripts/fetret-mobil-matris.mjs [--serve public] [--shots <klasör>] [--boy 390x844] [--sehzade musa]
 //
 // Durumlar (her boyda):
-//   secim   şehzade seçim ekranı (sayfa kaydırılır, aşağıdaki öğeler de görünür hale getirilip denetlenir)
+//   senaryo başlangıç akışının 1. adımı: iki senaryo kartı
+//   secim   2. adım, şehzade seçimi (sayfa kaydırılır, aşağıdaki öğeler de görünür hale getirilip denetlenir); senaryo
+//           boydan boya değişir: çift sıradaki boylarda Tarihî (zorluk rozeti, tarih özeti), tekte Alternatif (zorluk seçimi)
 //   karar   oyun ekranı, olay penceresi açık (gövde ve alt gezinti inert); "Tarihte" notu açılır, kaynak bağlantıları da denetlenir
 //   panel   pencere "Önce haritaya bak" ile gizlenmiş; telefonda alt çekmece yarım açık, öbür boylarda Hedefler sekmesi
 //   ipucu   Hazine ipucu açık (telefonda alt sayfa, öbür boylarda yüzen kutu)
 //   yuk     (yalnız 600 px'ten dar yatay telefonda) karar çipi görünür, iki tehdit, dört meşruiyet ondalıklı (açılış tarihinde)
+//   divan   bekleyen kararlar verilmiş; telefonda alt çekmece yarım açık, öbür boylarda Divan sekmesi: karar kartları
 // Şehzade her boyda sırayla değişir (dördü de en az iki boyda denenir); ek boylarda sayıları en geniş şehzadeler sabittir;
 // --sehzade hepsini birine çevirir. Oyun kodu sabittir ("matris").
 //
 // Davranış denetimleri. 1280x800: olay penceresinde Tab ve Shift+Tab pencerenin içinde döner (başlıktan, "Tarihte"
-// özetinden ve dışarıdan); karar verilince odak boşa düşmez; "Yeni oyun" odağı seçim başlığına verir; motor yığınında
+// özetinden ve dışarıdan); karar verilince odak boşa düşmez; "Yeni oyun" odağı seçim başlığına verir; seçim ekranında
+// "Senaryoya dön" odağı seçilen senaryo kartına verir; motor yığınında
 // saat en yüksek hızda akarken tarih ilerler, tarih ipucu fareyle açılır ve açıkken güncellenir; üç yeni oyundan sonra
 // pencereye, belgeye ve medya sorgularına bağlı canlı dinleyici sayısı artmaz. 480x320: klavyeyle açılıp kırpılan ipucu
 // oklar, Home ve End ile kayar. 390x844: üst çubuktaki her ipucu sayfasının adı ve görünür başlığı var.
@@ -409,14 +413,22 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
   sayfa.on("requestfailed", (r) => hatalar.push(`istek: ${r.url()} ${r.failure()?.errorText}`));
   sayfa.on("response", (r) => r.status() >= 400 && hatalar.push(`yanıt ${r.status()}: ${r.url()}`));
 
-  // 1) şehzade seçimi
+  // 1) başlangıç akışı: senaryo seçimi, sonra şehzade seçimi
   await sayfa.goto(`${adres}?v2=1`, { waitUntil: "load" });
-  await sayfa.waitForSelector("[data-is=secim]", { timeout: 15000 });
+  await sayfa.waitForSelector("[data-is=senaryo-tarihi]", { timeout: 15000 });
   await otur(sayfa);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "senaryo", oyun: false, sonuc })));
+  const senaryo = i % 2 ? "alternatif" : "tarihi";
+  await sayfa.click(`[data-is=senaryo-${senaryo}]`);
+  await sayfa.waitForSelector(`[data-is=sec-${sehzade}]`, { state: "visible" });
+  await otur(sayfa, 150);
   tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "secim", oyun: false, sonuc })));
+  sonuc.at(-1).not = senaryo;
   // seçim ekranında başlık seçili şehzadeyi söyler; seçim değişince başlat düğmesi de değişir
   await sayfa.click(`[data-is=sec-${sehzade}]`);
   assert.equal(await sayfa.getAttribute(`[data-is=sec-${sehzade}]`, "aria-checked"), "true", `${g}x${y}: ${sehzade} seçilemedi`);
+  assert.equal(await sayfa.isVisible("[data-is=zorluk-secimi]"), senaryo === "alternatif", `${g}x${y}: zorluk seçimi yalnız Alternatif tarihte görünür`);
+  assert.equal(await sayfa.isVisible(`[data-sehzade=${sehzade}] .v2-kart-zorluk`), senaryo === "tarihi", `${g}x${y}: zorluk rozeti yalnız Tarihî senaryoda görünür`);
 
   // 2) oyun: olay penceresi
   await sayfa.goto(`${adres}?v2=1&sehzade=${sehzade}&tohum=${TOHUM}`, { waitUntil: "load" });
@@ -489,6 +501,21 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
     tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "yuk", oyun: true, sonuc })));
     sonuc.at(-1).not = `karar çipi, ${yuk.tehdit} tehdit, meşruiyet 66,6`;
   }
+
+  // 6) Divan karar kartları: bekleyen kararlar verilir (karar beklerken motor karar listesi vermez), Divan sekmesi açılır.
+  const eylemSayisi = await sayfa.evaluate(() => {
+    const { A } = window.__fetretV2;
+    for (let n = 0; A.bekleyenKarar() && n < 10; n++) A.kararVer(A.bekleyenKarar().secenekler[0].id);
+    return A.eylemler().length;
+  });
+  if (telefonMu(g, y)) {
+    if ((await sayfa.getAttribute("[data-is=panel]", "data-cekmece")) === "kapali") await sayfa.click('.v2-alt-dugme[data-sekme="divan"]');
+    await sayfa.waitForFunction(() => document.querySelector("[data-is=panel]").dataset.cekmece === "yarim");
+  } else await sayfa.click('.v2-sekme[data-sekme="divan"]');
+  await sayfa.waitForSelector(".v2-eylem", { timeout: 5000 });
+  await otur(sayfa, 450);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "divan", oyun: true, sonuc })));
+  sonuc.at(-1).not = `${await sayfa.$$eval(".v2-eylem", (l) => l.length)} kart, ${eylemSayisi} karar`;
 
   await baglam.close();
   if (i === 0 || process.env.FETRET_MATRIS_AYRINTI) console.log(`${g}x${y} (${sehzade}) bitti`);
@@ -615,6 +642,15 @@ const davranis = [];
   await sayfa.keyboard.press("Enter");
   await sayfa.waitForSelector("[data-is=secim]");
   assert.equal(await sayfa.evaluate(() => document.activeElement?.tagName.toLowerCase()), "h1", "davranış: yeni oyunda odak seçim başlığına");
+  // Senaryo seçilince odak 2. adımın başlığına, "Senaryoya dön" ile seçilen senaryo kartına gider.
+  await sayfa.focus("[data-is=senaryo-alternatif]");
+  await sayfa.keyboard.press("Enter");
+  await sayfa.waitForSelector("[data-is=sehzade-adim]", { state: "visible" });
+  assert.equal(await sayfa.evaluate(() => document.activeElement?.tagName.toLowerCase()), "h1", "davranış: senaryo seçilince odak şehzade adımının başlığına");
+  await sayfa.focus("[data-is=secim-geri]");
+  await sayfa.keyboard.press("Enter");
+  await sayfa.waitForSelector("[data-is=senaryo-adim]", { state: "visible" });
+  assert.equal(await sayfa.evaluate(() => document.activeElement?.dataset.is), "senaryo-alternatif", "davranış: geri dönünce odak seçilen senaryoya");
   davranis.push(yigin ? "odak, saat ve ipucu" : "odak");
   // Üç kez yeni oyun: canlı dinleyici sayısı ilk oyundakiyle aynı kalmalı.
   for (let i = 0; i < 3; i++) {
@@ -628,6 +664,7 @@ const davranis = [];
       await sayfa.click("[data-is=yeni-oyun]");
       await sayfa.waitForSelector("[data-is=secim]");
     }
+    await sayfa.click("[data-is=senaryo-tarihi]");
     await sayfa.click("[data-is=basla]");
     await sayfa.waitForSelector("[data-is=oyun]");
     await otur(sayfa, 150);
@@ -806,4 +843,4 @@ writeFileSync(resolve(cikti, "v2-matris.json"), JSON.stringify({ sonuc, sorunlar
 console.log(JSON.stringify(sonuc));
 assert.deepEqual(tumSorunlar, [], "FETRET arayüz v2 mobil matrisi: sorunlar");
 const yukSayisi = sonuc.filter((x) => x.durum === "yuk").length;
-console.log(`FETRET arayüz v2 mobil matrisi: ${boylar.length} boy × 4 durum${yukSayisi ? ` + ${yukSayisi} yük durumu` : ""}, davranış denetimleri, öz sınama ${sonuc.at(-1).ozSinama}/${sonuc.at(-1).ozSinama}, sorun yok. Ekran görüntüleri: ${cikti}`);
+console.log(`FETRET arayüz v2 mobil matrisi: ${boylar.length} boy × 6 durum${yukSayisi ? ` + ${yukSayisi} yük durumu` : ""}, davranış denetimleri, öz sınama ${sonuc.at(-1).ozSinama}/${sonuc.at(-1).ozSinama}, sorun yok. Ekran görüntüleri: ${cikti}`);

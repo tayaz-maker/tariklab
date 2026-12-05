@@ -9,6 +9,17 @@ const TR = {
   "uygulama.yukleniyor": "Yükleniyor…",
   "uygulama.hata": "Oyun yüklenemedi: {hata}",
 
+  // Başlangıç akışı: Senaryo seç → Şehzade seç → Başla. Senaryo adları ve açıklamaları senaryo.json'dadır.
+  "secim.adim": "Adım {n}/{toplam}",
+  "secim.senaryoBaslik": "Senaryo seç",
+  "secim.senaryolar": "Senaryolar",
+  "secim.geri": "Senaryoya dön",
+  "secim.senaryo": "Senaryo: {ad}",
+  "secim.zorlukRozet": "Zorluk: {ad}",
+  "secim.zorlukYok": "Zorluk: —",
+  "secim.ozet": "Tarih özeti",
+  "secim.ozetYok": "Fable yazacak.",
+
   // Şehzade seçimi
   "secim.baslik": "Şehzadeni seç",
   "secim.yolu": "Yolu: {yol}",
@@ -24,7 +35,6 @@ const TR = {
   "secim.hayali": "Hayalî portre",
   "secim.hayaliIpucu": "Bu kişilerin güvenilir dönem portresi yoktur; resim hayal ürünüdür.",
   "secim.ayarlar": "Oyun ayarları",
-  "secim.tur": "Oyun türü",
   "secim.zorluk": "Zorluk",
   "secim.kod": "Oyun kodu",
   "secim.kodIpucu": "Aynı kodla aynı oyun yeniden kurulur.",
@@ -134,6 +144,15 @@ const TR = {
   "panel.sinif.serbest": "Serbest",
   "panel.sinif.diger": "Öbür",
   "panel.eylemNot": "Kararlar bağlanınca buradan verilecek.",
+  "panel.sinifNot.divan": "Her biri Divan Gücü harcar.",
+  "panel.sinifNot.ordu": "Mevsimde bir ordu emri verilir.",
+  "panel.sinifNot.serbest": "Bedelsiz.",
+  "panel.eskiAd": "Eski adı: {ad}",
+  "panel.secenekSayisi": "{n} seçenek",
+  "panel.bedelAkce": "{n} akçe",
+  "panel.bedelDivan": "{n} Divan Gücü",
+  "panel.beklemeGun": "Yeniden: {n} gün sonra",
+  "panel.beklemeMevsim": "Yeniden: {n} mevsim sonra",
   "panel.hedef.acik": "Açık",
   "panel.hedef.tamam": "Tamamlandı",
   "panel.hedef.kilitli": "Kilitli",
@@ -148,6 +167,48 @@ const TR = {
   "harita.ad": "Harita",
   "harita.not": "Harita bu alana bağlanacak.",
 };
+
+/**
+ * Divan paneli karar kartları: motorun karar kimliğine (tip) göre sade bir fiil başlığı ve oyun içindeki etkisini anlatan
+ * tek satır. Motorun kendi adı ("Salma sal") kartta küçük "Eski adı" etiketi olarak kalır. Açıklamalar motordaki
+ * etkilerin özetidir (motor/eylemler.js), tarih iddiası değildir. Listede olmayan kimlikte kart motorun adını gösterir.
+ */
+const EYLEM_KARTLARI = {
+  intikal: ["Orduyu taşı", "Ordunu kendi ilin ya da dost bir il arasında yürütürsün."],
+  sefer: ["Bir ile saldır", "Ordunla bir ile girer, onu sahibinden almaya çalışırsın."],
+  hucum: ["Surlara saldır", "Kuşattığın kaleye hücum edersin; kayıp verebilirsin."],
+  akin: ["Akın yap", "Komşu Hristiyan topraklarından ganimet alırsın; gazi desteğin artar."],
+  vergi: ["Vergi topla", "Hazineye hemen akçe girer; halk hoşnutsuz olur."],
+  asker: ["Asker topla", "Akçe karşılığı ordana bölük eklersin; halk biraz hoşnutsuz olur."],
+  ucretli: ["Paralı asker tut", "Bir yıllığına bölük kiralarsın; bedeli ağırdır."],
+  taraftar: ["Destekçi topla", "Topraksızken akçeyle birkaç bölük adam toplarsın."],
+  lutuf: ["Bağış yap", "Bir beye ya da kişiye akçe verirsin; sana bağlılığı artar."],
+  elci: ["Elçi gönder", "Yabancı bir güçle hediye, ittifak ya da evlilikle bağ kurarsın."],
+  ahit: ["Ant teklif et", "Bir kardeşine saldırmazlık ya da ittifak önerirsin; kabul edip etmemek onda."],
+  imar: ["Bina yaptır", "Bir ilinde vakıf, han ya da sur yaptırırsın."],
+  divan: ["Şikâyetleri dinle", "Halk ve ulema memnun olur, huzursuzluk azalır; bir bey küsebilir."],
+  ilan: ["Hükümdarlığını duyur", "Hanedan desteğin artar; öbür kardeşlerin sana kin duyar."],
+  tertip: ["Gizli plan kur", "Bir rakibe karşı zamanla olgunlaşan gizli bir iş başlatırsın."],
+  tertipUygula: ["Planı uygula", "Hazır olan gizli planını harekete geçirirsin."],
+  tertipBirak: ["Plandan vazgeç", "Süren gizli planını bırakırsın."],
+  tedbir: ["Korumayı artır", "Muhafızların artar; sana karşı kurulan planlar açığa çıkabilir."],
+  iade: ["Kardeşini geri iste", "Sığındığı saraydan akçe karşılığı teslimini istersin; reddedilebilir."],
+  infaz: ["Tutsağı idam ettir", "Rakip ortadan kalkar, ordusunun bir kısmı sana geçer; desteğin ağır düşer."],
+  saliver: ["Tutsağı serbest bırak", "Hanedan ve halk desteğin artar; kardeşin kurtulur ama sana kin tutar."],
+  siginma: ["Başka saraya geç", "Topraksızken başka bir hükümdarın yanına sığınırsın."],
+  kacis: ["Kaçmayı dene", "Zindandan kaçmayı denersin; şansın düşüktür."],
+  ata: ["Göreve ata", "Bir taraftarını makama getirir ya da makamı boşaltırsın."],
+  siyaset: ["Politika değiştir", "Ülkende bir siyaseti yürürlüğe koyar ya da kaldırırsın."],
+  durus: ["Ordu tavrını seç", "Bir iline saldırı olunca ordunun yardıma koşup koşmayacağını seçersin."],
+  yuruyusIptal: ["Yürüyüşü durdur", "Verdiğin yürüyüş emrini geri alırsın."],
+  bekle: ["Bekle", "Bir şey yapmadan zamanı geçirirsin."],
+};
+
+/** Karar kartının başlığı ve açıklaması; kimlik listede yoksa null (kart motorun adını gösterir). */
+export function eylemKarti(tip) {
+  const k = EYLEM_KARTLARI[tip];
+  return k ? { baslik: k[0], aciklama: k[1] } : null;
+}
 
 /** Kabuk metni: `{ad}` yer tutucuları doldurulur. Anahtar yoksa anahtarın kendisi döner (eksik göze batsın). */
 export function m(anahtar, degiskenler = {}) {
