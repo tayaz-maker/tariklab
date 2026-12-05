@@ -1,7 +1,7 @@
 // FETRET arayüz v2: başlangıç akışı (05-ui-kilavuzu §6 "Şehzade seçim ekranı"): Senaryo seç → Şehzade seç → Başla.
 // 1. adım: iki büyük senaryo kartı (Tarihî Senaryo, Alternatif Tarih). Adları ve açıklamaları senaryo.json'dan gelir.
 // 2. adım: dört büyük portre kartı: portre, ad, yol (zorluk metni), başlangıç yeri, özellikler, kısa tanıtım, "Seç".
-//    Tarihî senaryoda her kartta zorluk rozeti ve tarih özeti (senaryo.json; boşsa yer tutucu); Alternatif tarihte rozet
+//    Tarihî senaryoda her kartta zorluk rozeti (senaryo.json; yoksa oyun verisinin yol metninden) ve tarih özeti (yazılmışsa); Alternatif tarihte rozet
 //    yoktur, başlat düğmesinin üstünde zorluk seçimi (Kolay / Orta / Zor) çıkar. Geri düğmesi 1. adıma döner.
 // Kart düzeni özgündür: üstte boyalı portre ve şehzadenin renk + desen şeridi, köşede sancağı, altında künye.
 // Bütün metinler veriden gelir (veri.sehzade, veri.ozellik, veri.bolge, veri.zorluk, senaryo.json); kabuk yalnız etiket yazar.
@@ -75,12 +75,8 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
     );
     const ad = kimlik("kart-ad");
     const rozet = zorlukRozeti(t.zorluk);
-    const ozet = h(
-      "div",
-      { class: "v2-kart-ozet" },
-      h("p", { class: "v2-kart-ozet-baslik" }, m("secim.ozet")),
-      t.ozet ? h("p", {}, t.ozet) : h("p", { class: "v2-yer-tutucu" }, m("secim.ozetYok")),
-    );
+    // Tarih özeti yalnız yazılmışsa çizilir (oyuncuya yer tutucu gösterilmez); rozet yol metninden türetildiyse yol satırı tekrar etmez.
+    const ozet = t.ozet ? h("div", { class: "v2-kart-ozet" }, h("p", { class: "v2-kart-ozet-baslik" }, m("secim.ozet")), h("p", {}, t.ozet)) : h("div", { class: "v2-kart-ozet", hidden: true });
     const el = h(
       "article",
       { class: "v2-kart", "data-sehzade": s.id, "aria-labelledby": ad, style: { "--sehzade": `var(--sehzade-${s.id})`, "--sehzade-metin": `var(--sehzade-${s.id}-metin)` } },
@@ -96,7 +92,7 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
         { class: "v2-kart-kunye" },
         h("h2", { class: "v2-kart-ad", id: ad }, s.ad),
         rozet,
-        s.yoluMetni ? h("p", { class: "v2-kart-yol" }, m("secim.yolu", { yol: s.yoluMetni })) : null,
+        s.yoluMetni && !t.zorluk?.turetilmis ? h("p", { class: "v2-kart-yol" }, m("secim.yolu", { yol: s.yoluMetni })) : null,
         h(
           "ul",
           { class: "v2-kart-baslangic", "aria-label": m("secim.baslangic") },
@@ -233,7 +229,7 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
     senaryoCipi.textContent = x ? m("secim.senaryo", { ad: x.ad }) : "";
     for (const v of Object.values(kartlar)) {
       v.rozet.hidden = !tarihi;
-      v.ozet.hidden = !tarihi;
+      v.ozet.hidden = !tarihi || !v.ozet.childElementCount;
     }
     zorlukSecimi.hidden = tarihi || !S.zorluklar.length;
     kok.dataset.senaryo = secili.senaryo ?? "";

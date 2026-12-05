@@ -18,7 +18,6 @@ const TR = {
   "secim.zorlukRozet": "Zorluk: {ad}",
   "secim.zorlukYok": "Zorluk: —",
   "secim.ozet": "Tarih özeti",
-  "secim.ozetYok": "Fable yazacak.",
 
   // Şehzade seçimi
   "secim.baslik": "Şehzadeni seç",

@@ -1,7 +1,7 @@
 {
   "surum": 1,
   "durum": "yer-tutucu",
-  "not": "Arayüz v2 başlangıç akışı (Senaryo seç → Şehzade seç → Başla). Yalnız arayüz etiketleri dolu. Şehzade özetleri ve şehzade zorlukları Fable'ın işidir; null kalan alan ekranda yer tutucu olarak görünür. Şema: docs/fetret/gorsel/ARAYUZ-V2.md §10.",
+  "not": "Arayüz v2 başlangıç akışı (Senaryo seç → Şehzade seç → Başla). Yalnız arayüz etiketleri dolu. Şehzade özetleri ve şehzade zorlukları Fable'ın işidir; zorluk null ise oyun verisinin yol metninden türetilir, özet null ise kutu çizilmez. Şema: docs/fetret/gorsel/ARAYUZ-V2.md §10.",
   "senaryolar": {
     "tarihi": {
       "ad": "Tarihî Senaryo",

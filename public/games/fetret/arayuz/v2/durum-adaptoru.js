@@ -341,6 +341,12 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
   const S = senaryo ?? {};
   const seviyeler = Array.isArray(S.zorluklar) ? S.zorluklar.filter((z) => z && typeof z.id === "string") : [];
   const doluMetin = (x) => (typeof x === "string" && x.trim() ? x.trim() : null);
+  /** Oyun verisindeki yol metninden zorluk kimliği ("zor (yüksek risk)" → zor); tanınmazsa null. */
+  const yolSeviyesi = (metin) => {
+    const t = doluMetin(metin)?.toLocaleLowerCase("tr");
+    if (!t) return null;
+    return t.startsWith("çok zor") ? "cok_zor" : t.startsWith("zor") ? "zor" : t.startsWith("orta") ? "orta" : t.startsWith("kolay") ? "kolay" : null;
+  };
   const modVar = (mod) => (motor.MODLAR ?? ["tarihi"]).includes(mod);
 
   /** Arayüz seçimini motor ayarına çevirir. Senaryosuz ayar (URL, testler) olduğu gibi geçer. */
@@ -439,7 +445,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
 
     /**
      * Başlangıç akışı: senaryolar, seçilebilir zorluklar (motor çarpanlarıyla) ve şehzade başına rozet ve özet.
-     * senaryo.json'da null kalan özet ve zorluk null döner; kabuk yer tutucu gösterir.
+     * senaryo.json'da zorluk null ise oyun verisinin yol metninden türetilir; özet null kalırsa kabuk kutuyu hiç çizmez.
      */
     senaryolar() {
       const motorZorluk = Object.fromEntries(A.zorlukSecenekleri().liste.map((z) => [z.id, z]));
@@ -455,8 +461,10 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       const sehzade = {};
       for (const id of veri.sehzadeSirasi) {
         const x = S.sehzadeler?.[id] ?? {};
-        const i = seviyeler.findIndex((z) => z.id === x.zorluk);
-        sehzade[id] = { zorluk: i < 0 ? null : { id: seviyeler[i].id, ad: seviyeler[i].ad ?? seviyeler[i].id, sira: i + 1, enCok: seviyeler.length }, ozet: doluMetin(x.ozet) };
+        // senaryo.json'da zorluk yoksa oyun verisindeki "Yolu" metninden türetilir (kolay, orta, zor..., çok zor).
+        const turetilen = x.zorluk ? null : yolSeviyesi(veri.sehzade[id]?.zorluk);
+        const i = seviyeler.findIndex((z) => z.id === (x.zorluk ?? turetilen));
+        sehzade[id] = { zorluk: i < 0 ? null : { id: seviyeler[i].id, ad: seviyeler[i].ad ?? seviyeler[i].id, sira: i + 1, enCok: seviyeler.length, turetilmis: Boolean(turetilen) }, ozet: doluMetin(x.ozet) };
       }
       return {
         yerTutucu: S.durum === "yer-tutucu",

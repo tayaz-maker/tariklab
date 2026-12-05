@@ -21,7 +21,7 @@ Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve
 | `durum-adaptoru.js` | **Durumu okuyan ve motoru çağıran tek dosya** (§3) |
 | `ust-cubuk.js` | Üst çubuk ve HUD: portre, tarih, oynat/hız/ilerle, kaynaklar, bekleyen karar, dört meşruiyet |
 | `secim.js` | Başlangıç akışı (Senaryo seç → Şehzade seç → Başla): iki senaryo kartı; dört büyük portre kartı (Tarihî'de zorluk rozeti ve tarih özeti), Alternatif'te zorluk seçimi, oyun kodu (§10) |
-| `senaryo.json` | Başlangıç akışının verisi: senaryo adları ve açıklamaları, zorluk adları, şehzade başına zorluk ve özet (bugün yer tutucu; şema §10) |
+| `senaryo.json` | Başlangıç akışının verisi: senaryo adları ve açıklamaları, zorluk adları, şehzade başına zorluk ve özet (Fable doldurur; şema §10) |
 | `olay.js` | Olay (karar) penceresi ve oyun sonu görünümü |
 | `ipucu.js` | İpucu sistemi (üzerine gelme, tık, basılı tutma, klavye odağı; telefonda alt sayfa) |
 | `sekme.js` | On sekme, telefonda beş düğmeli alt gezinti ve "Daha fazla" listesi; Divan (karar kartları, §11), Hedefler, Günlük panelleri |
@@ -165,7 +165,8 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
   "Adım 1/2"). Senaryo kartı düğmedir (adı `aria-labelledby`, açıklaması `aria-describedby`); seçilince odak başlığa,
   "Senaryoya dön" ile seçilen senaryo kartına gider. Zorluk seçimi yerli radyo grubudur (oklar), bölümlü düğme görünümünde;
   her bölüm en az 44 px, seçilenin açıklaması (gelir çarpanları) kibarca okunur (`aria-live`). Zorluk rozeti renksizdir:
-  yükselen dört çubuk (biçim) + yazı; boşsa kesik çizgili yer tutucu.
+  yükselen dört çubuk (biçim) + yazı; `senaryo.json` boşsa oyun verisinin yol metninden türetilir (o zaman "Yolu" satırı
+  tekrar edilmez), o da tanınmazsa kesik çizgili "Zorluk: —".
 - Çekmece telefonda kapalıyken `inert`; Escape ya da kapat düğmesi çekmeceyi kapatır ve odağı açan alt gezinti düğmesine verir.
 - İpucu: fareyle 220 ms sonra, dokunmatikte tık ya da 480 ms basılı tutma, klavye odağıyla; Escape ve sayfanın kapat düğmesi kapatır, odak kutudaysa çapaya döner; dikey telefon düzeninde (600 px altı, yatay telefon hariç) alt sayfa (`role="dialog"`, kapat düğmeli), öbür düzenlerde yüzen kutu. Yüzen kutu çapanın altına, sığmazsa üstüne konur; ikisine de sığmazsa (kısa yatay ekran) geniş tarafa konup boyu sınırlanır, içi kaydırılır (çapayı ve portreyi örtmez); çapa klavye odağındayken oklar, PageUp/PageDown, Home ve End kutuyu kaydırır, kırpılan satırlara klavyeyle de ulaşılır; kutu o yönde sona dayanınca tuş tarayıcıya kalır (olay penceresi kayar). Klavyeyle odaklanan çapayı görünür kılan kaydırma ipucunu kapatmaz, kutu yeniden konumlanır. Telefondaki her ipucu sayfasının adı ve görünür başlığı vardır (etiket verilmemişse çapanın adı). Açık ipucu saat akarken her işlenen günde güncel veriden yenilenir (içinde odak ya da üstünde iç içe ipucu varsa dokunulmaz); çapası kalkan ya da gizlenen ipucu (seçilip kapanan karar penceresi, biten tehdit) kapanır. En çok iki düzey.
 - Saat akarken üst çubuk her gün güncellenir ama yazılar yerinde değişir, simgeler yalnız durum değişince kurulur: imlecin altındaki
@@ -347,8 +348,8 @@ akışı 1. adımdan başlatır (son seçilen senaryo işaretli). URL başlangı
 | `durum` | `"yer-tutucu"` \| `"dolu"` | Fable | Özetler ve zorluklar yazılınca `"dolu"` |
 | `senaryolar.<id>.ad`, `.aciklama` | metin | Kol B (arayüz dili) | Kartın adı ve tek satırlık açıklaması; tarih iddiası değil. Kimlikler sabit: `tarihi`, `alternatif` |
 | `zorluklar[]` | `{id, ad}` | Kol B | Rozet ve seçim basamakları, kolaydan zora; rozetteki çubuk sayısı sıradan gelir |
-| `sehzadeler.<id>.zorluk` | `zorluklar[].id` ya da `null` | **Fable** | Tarihî senaryoda şehzadenin rozeti. `null` → "Zorluk: —" |
-| `sehzadeler.<id>.ozet` | metin ya da `null` | **Fable** | Tarihî senaryoda kartın "Tarih özeti". `null` ya da boş → "Fable yazacak." |
+| `sehzadeler.<id>.zorluk` | `zorluklar[].id` ya da `null` | **Fable** | Tarihî senaryoda şehzadenin rozeti. `null` → oyun verisindeki yol metninden (kolay / orta / zor… / çok zor); tanınmazsa "Zorluk: —" (oyun kuralı: varsayılan) |
+| `sehzadeler.<id>.ozet` | metin ya da `null` | **Fable** | Tarihî senaryoda kartın "Tarih özeti". `null` ya da boş → kutu çizilmez (oyuncuya yer tutucu gösterilmez) |
 
 Şehzade kimlikleri `oyun_verisi.json`'daki sırayla aynıdır. Bilinmeyen zorluk kimliği `null` sayılır. Kabuk bu dosyayı yalnız
 bağdaştırıcı üzerinden okur (`senaryolar()`). Not: `oyun_verisi.json`'da şehzadenin `zorluk` metni ("Yolu: kolay" diye gösterilen)
