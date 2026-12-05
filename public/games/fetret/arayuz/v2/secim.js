@@ -1,5 +1,6 @@
 // FETRET arayüz v2: başlangıç akışı (05-ui-kilavuzu §6 "Şehzade seçim ekranı"): Senaryo seç → Şehzade seç → Başla.
-// 1. adım: iki büyük senaryo kartı (Tarihî Senaryo, Alternatif Tarih). Adları ve açıklamaları senaryo.json'dan gelir.
+// 1. adım: iki büyük senaryo kartı (Tarihî Senaryo, Alternatif Tarih). Adı, saray dilinde imalı cümlesi ve sade açıklaması
+//    senaryo.json'dan gelir.
 // 2. adım: dört büyük portre kartı: portre, ad, yol (zorluk metni), başlangıç yeri, özellikler, kısa tanıtım, "Seç".
 //    Tarihî senaryoda her kartta zorluk rozeti (senaryo.json; yoksa oyun verisinin yol metninden) ve tarih özeti (yazılmışsa); Alternatif tarihte rozet
 //    yoktur, başlat düğmesinin üstünde zorluk seçimi (Kolay / Orta / Zor) çıkar. Geri düğmesi 1. adıma döner.
@@ -35,12 +36,20 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
   const senaryoKartlari = {};
   function senaryoKarti(x) {
     const adId = kimlik("senaryo-ad");
+    const imaId = kimlik("senaryo-ima");
     const aciklamaId = kimlik("senaryo-aciklama");
+    const tanim = [x.ima ? imaId : null, x.aciklama ? aciklamaId : null].filter(Boolean).join(" ") || null;
     const el = h(
       "button",
-      { type: "button", class: "v2-senaryo", "data-is": `senaryo-${x.id}`, "data-senaryo": x.id, "aria-labelledby": adId, "aria-describedby": x.aciklama ? aciklamaId : null, onclick: () => senaryoSec(x.id) },
+      { type: "button", class: "v2-senaryo", "data-is": `senaryo-${x.id}`, "data-senaryo": x.id, "aria-labelledby": adId, "aria-describedby": tanim, onclick: () => senaryoSec(x.id) },
       h("span", { class: "v2-senaryo-simge", "aria-hidden": "true" }, ikon(x.id === "tarihi" ? "defter" : "olasilik", { sinif: "ikon-buyuk" })),
-      h("span", { class: "v2-senaryo-metin" }, h("span", { class: "v2-senaryo-ad", id: adId }, x.ad), x.aciklama ? h("span", { class: "v2-senaryo-aciklama", id: aciklamaId }, x.aciklama) : null),
+      h(
+        "span",
+        { class: "v2-senaryo-metin" },
+        h("span", { class: "v2-senaryo-ad", id: adId }, x.ad),
+        x.ima ? h("span", { class: "v2-senaryo-ima", id: imaId }, x.ima) : null,
+        x.aciklama ? h("span", { class: "v2-senaryo-aciklama", id: aciklamaId }, x.aciklama) : null,
+      ),
       ikon("ileri", { sinif: "v2-senaryo-ok" }),
     );
     senaryoKartlari[x.id] = el;

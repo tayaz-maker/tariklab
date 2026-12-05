@@ -285,6 +285,13 @@ html[data-ekran="secim"] body {
   color: var(--metin-baslik);
 }
 
+/* İmalı cümle saray dilindedir (italik, ikincil); açıklama sade satırdır. */
+.v2-senaryo-ima {
+  font-style: italic;
+  line-height: var(--satir-govde);
+  color: var(--metin-ikincil);
+}
+
 .v2-senaryo-aciklama {
   line-height: var(--satir-govde);
 }
@@ -1133,7 +1140,7 @@ html[data-ekran="oyun"] body {
   font-size: var(--boy-etiket);
 }
 
-/* Divan karar kartları: fiil başlığı, tek satır etki, bedel çipleri, küçük "Eski adı" */
+/* Divan karar kartları: saray dilinde ad, italik imalı cümle, sade etki satırı, bedel çipleri, küçük "Eski adı" */
 .v2-sinif-not {
   margin: calc(-1 * var(--bosluk-1)) 0 var(--bosluk-2);
 }
@@ -1180,8 +1187,16 @@ html[data-ekran="oyun"] body {
   text-underline-offset: 0.2em;
 }
 
-.v2-eylem-aciklama {
+.v2-eylem-ima {
   font-size: var(--boy-kucuk);
+  font-style: italic;
+  line-height: var(--satir-govde);
+  color: var(--metin-ikincil);
+}
+
+.v2-eylem-etki {
+  font-size: var(--boy-kucuk);
+  line-height: var(--satir-govde);
 }
 
 .v2-eylem-bedel {

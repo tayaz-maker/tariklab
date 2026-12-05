@@ -9,7 +9,8 @@ const TR = {
   "uygulama.yukleniyor": "Yükleniyor…",
   "uygulama.hata": "Oyun yüklenemedi: {hata}",
 
-  // Başlangıç akışı: Senaryo seç → Şehzade seç → Başla. Senaryo adları ve açıklamaları senaryo.json'dadır.
+  // Başlangıç akışı: Senaryo seç → Şehzade seç → Başla. Senaryo adları, imalı cümleleri ve açıklamaları senaryo.json'dadır.
+  // Düğme, adım, rozet ve ipucu yazıları sade Türkçedir (dil rehberi, Blok A).
   "secim.adim": "Adım {n}/{toplam}",
   "secim.senaryoBaslik": "Senaryo seç",
   "secim.senaryolar": "Senaryolar",
@@ -21,7 +22,7 @@ const TR = {
 
   // Şehzade seçimi
   "secim.baslik": "Şehzadeni seç",
-  "secim.yolu": "Yolu: {yol}",
+  "secim.yolu": "Bu şehzadeyle: {yol}",
   "secim.baslangic": "Başlangıç",
   "secim.il": "{n} il",
   "secim.topraksiz": "Topraksız",
@@ -135,17 +136,17 @@ const TR = {
   "sekme.gunluk": "Günlük",
   "sekme.daha": "Daha fazla",
   "sekme.liste": "Paneller",
-  "panel.bos": "Bu panel motor yığını birleşince bağlanacak.",
+  "panel.bos": "Bu bölüm henüz hazır değil.",
   "panel.divanOzet": "Divan Gücü {ep}/{toplam}",
-  "panel.eylemSayisi": "{n} karar yapılabilir",
+  "panel.eylemSayisi": "{n} karar verilebilir",
   "panel.sinif.ordu": "Ordu",
   "panel.sinif.divan": "Divan",
   "panel.sinif.serbest": "Serbest",
-  "panel.sinif.diger": "Öbür",
-  "panel.eylemNot": "Kararlar bağlanınca buradan verilecek.",
+  "panel.sinif.diger": "Diğer",
+  "panel.eylemNot": "Bu kararlar yakında buradan verilebilecek.",
   "panel.sinifNot.divan": "Her biri Divan Gücü harcar.",
   "panel.sinifNot.ordu": "Mevsimde bir ordu emri verilir.",
-  "panel.sinifNot.serbest": "Bedelsiz.",
+  "panel.sinifNot.serbest": "Bedelsizdir; Divan Gücü harcamaz.",
   "panel.eskiAd": "Eski adı: {ad}",
   "panel.secenekSayisi": "{n} seçenek",
   "panel.bedelAkce": "{n} akçe",
@@ -168,45 +169,164 @@ const TR = {
 };
 
 /**
- * Divan paneli karar kartları: motorun karar kimliğine (tip) göre sade bir fiil başlığı ve oyun içindeki etkisini anlatan
- * tek satır. Motorun kendi adı ("Salma sal") kartta küçük "Eski adı" etiketi olarak kalır. Açıklamalar motordaki
- * etkilerin özetidir (motor/eylemler.js), tarih iddiası değildir. Listede olmayan kimlikte kart motorun adını gösterir.
+ * Divan paneli karar kartları (dil rehberi, Blok A). Her kart üç parçadır:
+ * - `ad`: saray dilinde kısa karar adı (2-4 sözcük).
+ * - `ima`: saray dilinde tek, imalı cümle (en çok ~110 karakter).
+ * - `etki`: SADE etki satırı. Sayılar motordaki sabitlerdir (motor/eylemler.js, savas.js, kardes.js, ahit.js, tertip.js,
+ *   ekonomi.js); motorda sabit değişirse satır da değişmeli. Duruma göre değişen miktar sözle anlatılır. Bedel çipleri
+ *   (akçe, Divan Gücü, bekleme) ayrıca çizildiği için burada tekrarlanmaz. Terimler sade adla ya da ayraç içinde açıklanır.
+ * Motorun kendi adı ("Salma sal") kartta küçük "Eski adı" etiketi olarak kalır. Metinler tarih iddiası değildir.
+ * Listede olmayan kimlikte kart motorun adını gösterir.
  */
 const EYLEM_KARTLARI = {
-  intikal: ["Orduyu taşı", "Ordunu kendi ilin ya da dost bir il arasında yürütürsün."],
-  sefer: ["Bir ile saldır", "Ordunla bir ile girer, onu sahibinden almaya çalışırsın."],
-  hucum: ["Surlara saldır", "Kuşattığın kaleye hücum edersin; kayıp verebilirsin."],
-  akin: ["Akın yap", "Komşu Hristiyan topraklarından ganimet alırsın; gazi desteğin artar."],
-  vergi: ["Vergi topla", "Hazineye hemen akçe girer; halk hoşnutsuz olur."],
-  asker: ["Asker topla", "Akçe karşılığı ordana bölük eklersin; halk biraz hoşnutsuz olur."],
-  ucretli: ["Paralı asker tut", "Bir yıllığına bölük kiralarsın; bedeli ağırdır."],
-  taraftar: ["Destekçi topla", "Topraksızken akçeyle birkaç bölük adam toplarsın."],
-  lutuf: ["Bağış yap", "Bir beye ya da kişiye akçe verirsin; sana bağlılığı artar."],
-  elci: ["Elçi gönder", "Yabancı bir güçle hediye, ittifak ya da evlilikle bağ kurarsın."],
-  ahit: ["Ant teklif et", "Bir kardeşine saldırmazlık ya da ittifak önerirsin; kabul edip etmemek onda."],
-  imar: ["Bina yaptır", "Bir ilinde vakıf, han ya da sur yaptırırsın."],
-  divan: ["Şikâyetleri dinle", "Halk ve ulema memnun olur, huzursuzluk azalır; bir bey küsebilir."],
-  ilan: ["Hükümdarlığını duyur", "Hanedan desteğin artar; öbür kardeşlerin sana kin duyar."],
-  tertip: ["Gizli plan kur", "Bir rakibe karşı zamanla olgunlaşan gizli bir iş başlatırsın."],
-  tertipUygula: ["Planı uygula", "Hazır olan gizli planını harekete geçirirsin."],
-  tertipBirak: ["Plandan vazgeç", "Süren gizli planını bırakırsın."],
-  tedbir: ["Korumayı artır", "Muhafızların artar; sana karşı kurulan planlar açığa çıkabilir."],
-  iade: ["Kardeşini geri iste", "Sığındığı saraydan akçe karşılığı teslimini istersin; reddedilebilir."],
-  infaz: ["Tutsağı idam ettir", "Rakip ortadan kalkar, ordusunun bir kısmı sana geçer; desteğin ağır düşer."],
-  saliver: ["Tutsağı serbest bırak", "Hanedan ve halk desteğin artar; kardeşin kurtulur ama sana kin tutar."],
-  siginma: ["Başka saraya geç", "Topraksızken başka bir hükümdarın yanına sığınırsın."],
-  kacis: ["Kaçmayı dene", "Zindandan kaçmayı denersin; şansın düşüktür."],
-  ata: ["Göreve ata", "Bir taraftarını makama getirir ya da makamı boşaltırsın."],
-  siyaset: ["Politika değiştir", "Ülkende bir siyaseti yürürlüğe koyar ya da kaldırırsın."],
-  durus: ["Ordu tavrını seç", "Bir iline saldırı olunca ordunun yardıma koşup koşmayacağını seçersin."],
-  yuruyusIptal: ["Yürüyüşü durdur", "Verdiğin yürüyüş emrini geri alırsın."],
-  bekle: ["Bekle", "Bir şey yapmadan zamanı geçirirsin."],
+  // Ordu
+  intikal: {
+    ad: "Ordugâhı taşı",
+    ima: "Ordu kendi toprağında yol alır Şehzadem; ne kılıç çekilir ne kale dövülür.",
+    etki: "Ordu kendi illerinde en çok iki il öteye geçer, savaş olmaz · Kuşatman sürüyorsa kalkar",
+  },
+  sefer: {
+    ad: "Sefer fermanı ver",
+    ima: "Kılıç kınından çıkınca söz biter Şehzadem; gerisini talih ile ordunun bileği yazar.",
+    etki: "Sonuç ordu gücüne ve şansa bağlı · Kazanırsan il ya da kuşatma · Yenilirsen asker ve Hanedan kaybı",
+  },
+  hucum: {
+    ad: "Surlara merdiven daya",
+    ima: "Kuşatma sabır ister, hücum kan; kale bugün düşer ya da yiğitler sur dibinde kalır.",
+    etki: "Alırsan il hemen senin, Gaziler +3, asker −%20 · Kırılırsan asker −%30, Hanedan −2",
+  },
+  akin: {
+    ad: "Akıncıları sal",
+    ima: "Uç beyleri ganimet kokusu aldı; komşu kapının bunu unutmayacağı ise belli.",
+    etki: "Hazine +6 ve üstü (ganimet) · Gaziler +5 · Halk +1 · Hedefin Görüşü düşer · %20 ihtimalle 3 bölük kayıp",
+  },
+  // Divan
+  vergi: {
+    ad: "Salma tahsil ettir",
+    ima: "Hazine dolar Şehzadem; reayanın kesesiyle birlikte sabrı da incelir.",
+    etki: "Olağanüstü vergi (salma): Hazineye il gelirlerinin 1,2 katı, Halk −5 · Ağırı: 2 katı, Halk −10, Ulema −2, her ilde Huzursuzluk +1",
+  },
+  asker: {
+    ad: "Sancağa er çağır",
+    ima: "Köyden gelen her yiğit orduya güç katar; tarlada kalan boşluğu ise halk sessizce sayar.",
+    etki: "Ordu büyür: bölük sayısı illerinin insan gücüne, Halk desteğine ve ordu tavanına bağlı · Halk −1",
+  },
+  ucretli: {
+    ad: "Paralı kılıç tut",
+    ima: "Akçeyle gelen kılıç akçeyle gider; kese boşaldığı gün çadırlar da boşalır.",
+    etki: "Ordu +4 bölük, 4 mevsimliğine · Ordu tavanına sayılmaz · Mevsimlik maaşı olağan askerin 3 katı · Gaziler −1",
+  },
+  taraftar: {
+    ad: "Adam devşir",
+    ima: "Sürgünde bile kılıç kuşanacak birkaç sadık el bulunur, yeter ki kese açılsın.",
+    etki: "Ordu +4 bölük (topraksızken ya da rehineyken)",
+  },
+  lutuf: {
+    ad: "Kese bağışla",
+    ima: "Cömert el dost kazandırır; bedelini ise çoğu zaman halkın kesesi öder.",
+    etki: "Hediye (ihsan): kişinin Sadakati artar, zamanla söner · Halk −1 (ulemaya verilirse düşmez)",
+  },
+  elci: {
+    ad: "Elçiyi yola çıkar",
+    ima: "Elçinin dili tatlı, heybesi dolu gerek; gerisini karşı sarayın terazisi tartar.",
+    etki: "Hediye: Görüşü artar · İttifak: dost olur · Evlilik: Hanedan +2 · Hristiyan sarayla bağ Gaziler ya da Ulema'yı düşürür",
+  },
+  ahit: {
+    ad: "Kardeşe el uzat",
+    ima: "El sıkışılır ki kılıç kınında kalsın; o elin ne zaman çekileceğini ise kimse bilmez.",
+    etki: "Ahit (yeminli anlaşma): 2 yıl saldırmazlık ya da ittifak · Kabul ederse karşılıklı kin −10 · Kardeşin reddedebilir",
+  },
+  imar: {
+    ad: "Eser bina ettir",
+    ima: "Taşa yazılan ad kolay silinmez; lakin harcın akçesi hazineden akar.",
+    etki: "Vakıf (cami, medrese): Ulema +5, Halk +2, Gaziler −2, Huzursuzluk −1 · Han: Halk +1, il geliri artar · Sur: kale +1",
+  },
+  divan: {
+    ad: "Arzuhalleri dinle",
+    ima: "Reayanın sesi Divan'da duyulur; her hükmün ise hoşnut kalmayan bir beyi vardır.",
+    etki: "Halk +4 · Ulema +2 · Huzursuzluk −2 bulunduğun ilde, −1 en huzursuz ilde · En güçlü beyinin Sadakati düşer",
+  },
+  ilan: {
+    ad: "Adına hutbe okut",
+    ima: "Cuma hutbesinde adın okunur, sikkede adın parlar; kardeşlerin ise bu sesi uzaktan da işitir.",
+    etki: "Hanedan +10 · Öbür kardeşlerinin kini +10 · Timur'a bağlı ilanda Hanedan +5, Gaziler −4 · Timur Anadolu'dayken bağımsız ilan: %50 ihtimalle asker −%30, Halk −6",
+  },
+  tertip: {
+    ad: "Perde ardında iş çevir",
+    ima: "Sarayda duvarların kulağı vardır Şehzadem; fısıltı ya olgunlaşır ya sahibini ele verir.",
+    etki: "Entrika (gizli plan): zamanla olgunlaşır, hazır olunca uygulanır · Bu arada açığa çıkabilir · Aynı anda en çok 2",
+  },
+  tertipUygula: {
+    ad: "Vakti gelen işi gör",
+    ima: "Olgunlaşan meyve dalda bekletilmez; ama her meyvenin tatlı çıkacağı da yazılı değildir.",
+    etki: "Tutma şansı entrikanın türüne göre · Tutmazsa yarı yarıya açığa çıkar",
+  },
+  tedbir: {
+    ad: "Muhafızları çoğalt",
+    ima: "Yabancı yüz azaldıkça uyku rahatlar; belki bir hançer de gün yüzüne çıkar.",
+    etki: "Koruma +1 · Sana kurulan her entrika %35 ihtimalle hemen açığa çıkar",
+  },
+  iade: {
+    ad: "Sığınan kardeşi talep et",
+    ima: "Misafir teslim edilmez derler; lakin altın, en mert ev sahibini de düşündürür.",
+    etki: "Kabul edilirse kardeşin tutsağın olur · Reddedilirse kardeşinin kini +10, ev sahibinin Görüşü düşer",
+  },
+  infaz: {
+    ad: "Kardeş kanına gir",
+    ima: "Taht iki kişiyi taşımaz Şehzadem; ama dökülen kan, hanedanın hafızasından kolay silinmez.",
+    etki: "Kardeşin ölür, akçesinin yarısı senin · Hanedan −14, Halk −9, Ulema −7 (Ulema desteğin yüksekse Halk ve Ulema kaybı yarıya iner) · Öbür kardeşlerinin kini +10",
+  },
+  saliver: {
+    ad: "Kardeşe aman ver",
+    ima: "Merhamet halkın dilinde dua olur; salınan kardeşin yüreğinde ise kin.",
+    etki: "Hanedan +6 · Halk +5 · Ulema +2 · Kardeşin 3 bölükle bir saraya sığınır, sana kini en az 40",
+  },
+  siginma: {
+    ad: "Yeni bir kapı çal",
+    ima: "Sofra değişince ekmeğin tadı da değişir; yeni kapının da kendi hesabı vardır.",
+    etki: "Başka bir sarayın konuğu olursun · Eski ev sahibinin Görüşü düşer · Harçlığın yeni ev sahibinin Görüşüne bağlı",
+  },
+  kacis: {
+    ad: "Zindandan firar et",
+    ima: "Nöbetçi uyur, kilit paslanır; talih bir gece kapıyı aralayabilir.",
+    etki: "Şans %15'ten başlar (tutanın Halk desteği 40'ın altındaysa %10 artar) · Kaçarsan 4 bölükle bir saraya sığınırsın",
+  },
+  // Serbest
+  ata: {
+    ad: "Makam ver, makam al",
+    ima: "Makam verilen dost kazanılır; makamdan inen ise küskünlüğünü kapıda bırakmaz.",
+    etki: "Atananın Sadakati artar, azledilenin düşer · Makamın işini atananın becerisi belirler",
+  },
+  siyaset: {
+    ad: "Devlet yolunu seç",
+    ima: "Her yol bir kapıyı açar, bir başkasını kapar; hangisinin açık kalacağı senin hükmündür.",
+    etki: "Etkisi seçtiğin siyasete göre · Aynı anda en çok 3 siyaset · Yürürlüğe koymak için toprak sahibi olmalısın",
+  },
+  tertipBirak: {
+    ad: "Gizli işten el çek",
+    ima: "Vaktinde bırakılan iş iz bırakmaz; harcanan akçe ise geri dönmez.",
+    etki: "Süren entrika silinir · Başta ödenen akçe geri gelmez",
+  },
+  durus: {
+    ad: "Sınır nöbetini düzenle",
+    ima: "Komşu il yanarken ordu ya koşar ya bekler; ikisinin de bir bedeli vardır.",
+    etki: "Ordunun yanı başındaki bir iline saldırı olunca: hep koşar, ezilmeyecekse koşar ya da yerinde kalır",
+  },
+  yuruyusIptal: {
+    ad: "Orduyu yoldan çevir",
+    ima: "Yolda dönmek ayıp sayılmaz; ayıp olan, yanlış kapıya varmaktır.",
+    etki: "Verilen yürüyüş emri iptal olur; ordu yerinde kalır",
+  },
+  bekle: {
+    ad: "Vakti kolla",
+    ima: "Acele işe şeytan karışır; bazen en doğru hüküm, hiç hüküm vermemektir.",
+    etki: "Hiçbir şey değişmez",
+  },
 };
 
-/** Karar kartının başlığı ve açıklaması; kimlik listede yoksa null (kart motorun adını gösterir). */
+/** Karar kartının adı, imalı cümlesi ve etki satırı ({ ad, ima, etki }); kimlik listede yoksa null (kart motorun adını gösterir). */
 export function eylemKarti(tip) {
-  const k = EYLEM_KARTLARI[tip];
-  return k ? { baslik: k[0], aciklama: k[1] } : null;
+  return Object.hasOwn(EYLEM_KARTLARI, tip) ? EYLEM_KARTLARI[tip] : null;
 }
 
 /** Kabuk metni: `{ad}` yer tutucuları doldurulur. Anahtar yoksa anahtarın kendisi döner (eksik göze batsın). */

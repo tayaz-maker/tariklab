@@ -451,7 +451,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       const motorZorluk = Object.fromEntries(A.zorlukSecenekleri().liste.map((z) => [z.id, z]));
       const liste = Object.entries(SENARYOLAR)
         .filter(([id, x]) => S.senaryolar?.[id] && modVar(x.mod))
-        .map(([id, x]) => ({ id, ad: S.senaryolar[id].ad ?? id, aciklama: doluMetin(S.senaryolar[id].aciklama), zorlukSecilir: x.zorlukSecilir }));
+        .map(([id, x]) => ({ id, ad: S.senaryolar[id].ad ?? id, ima: doluMetin(S.senaryolar[id].ima), aciklama: doluMetin(S.senaryolar[id].aciklama), zorlukSecilir: x.zorlukSecilir }));
       const zorluklar = seviyeler
         .filter((z) => motorZorluk[ZORLUK_MOTORU[z.id]])
         .map((z) => {

@@ -1,14 +1,16 @@
 {
   "surum": 1,
   "durum": "yer-tutucu",
-  "not": "Arayüz v2 başlangıç akışı (Senaryo seç → Şehzade seç → Başla). Yalnız arayüz etiketleri dolu. Şehzade özetleri ve şehzade zorlukları Fable'ın işidir; zorluk null ise oyun verisinin yol metninden türetilir, özet null ise kutu çizilmez. Şema: docs/fetret/gorsel/ARAYUZ-V2.md §10.",
+  "not": "Arayüz v2 başlangıç akışı (Senaryo seç → Şehzade seç → Başla). Yalnız arayüz metinleri dolu (ad, saray dilinde imalı tek cümle, sade açıklama). Şehzade özetleri ve şehzade zorlukları Fable'ın işidir; zorluk null ise oyun verisinin yol metninden türetilir, özet null ise kutu çizilmez. Şema: docs/fetret/gorsel/ARAYUZ-V2.md §10.",
   "senaryolar": {
     "tarihi": {
       "ad": "Tarihî Senaryo",
+      "ima": "Kader defteri çoktan yazıldı Şehzadem; sana düşen, satır aralarında kendi yolunu bulmak.",
       "aciklama": "Olaylar tarihteki sırasıyla gelir; zorluk seçtiğin şehzadeye göre belirlenir."
     },
     "alternatif": {
       "ad": "Alternatif Tarih",
+      "ima": "Kalem bu kez senin elinde; Fetret'in sonunu tarih değil, senin hükmün yazacak.",
       "aciklama": "Tarih senin kararlarınla değişir; zorluğu sen seçersin."
     }
   },

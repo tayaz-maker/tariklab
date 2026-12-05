@@ -50,14 +50,15 @@ function aralik(degerler) {
 }
 
 /**
- * Divan karar kartı (Paradox benzeri sade dil): fiil başlığı, oyun içindeki etkisi (tek satır), bedeli ve bekleme süresi
- * (bağdaştırıcı verirse), motorun kendi adı küçük "Eski adı" etiketi olarak. Aynı kararın birden çok biçimi (ör. her il
- * için ayrı) tek kartta toplanır; biçimleri "n seçenek" ipucunda motorun yazısıyla okunur. Kartlar salt okunurdur.
+ * Divan karar kartı (dil rehberi, Blok A): saray dilinde kısa ad, altında imalı tek cümle, sonra sade etki satırı;
+ * ardından bedel ve bekleme çipleri (bağdaştırıcı verirse) ve motorun kendi adı küçük "Eski adı" etiketi olarak. Aynı
+ * kararın birden çok biçimi (ör. her il için ayrı) tek kartta toplanır; biçimleri "n seçenek" ipucunda motorun yazısıyla
+ * okunur. Kartlar salt okunurdur.
  */
 function eylemKartiKur(tip, liste) {
   const ilk = liste[0];
   const k = eylemKarti(tip);
-  const baslik = k?.baslik ?? ilk.ad;
+  const baslik = k?.ad ?? ilk.ad;
   const eskiAd = k && ilk.ad && ilk.ad.toLocaleLowerCase("tr") !== baslik.toLocaleLowerCase("tr") ? ilk.ad : null;
   const akce = aralik(liste.map((e) => e.akce));
   const divanGucu = aralik(liste.map((e) => e.divanGucu));
@@ -79,7 +80,8 @@ function eylemKartiKur(tip, liste) {
         ? ipucu(h("button", { type: "button", class: "v2-eylem-secenek" }, m("panel.secenekSayisi", { n: secenekler.length })), () => h("ul", { class: "v2-eylem-secenekler" }, secenekler.map((x) => h("li", {}, x))), { tetik: "tik", etiket: baslik })
         : null,
     ),
-    k ? h("p", { class: "v2-eylem-aciklama" }, k.aciklama) : null,
+    k?.ima ? h("p", { class: "v2-eylem-ima" }, k.ima) : null,
+    k?.etki ? h("p", { class: "v2-eylem-etki" }, k.etki) : null,
     bedeller.length ? h("ul", { class: "v2-eylem-bedel" }, bedeller) : null,
     eskiAd ? h("p", { class: "v2-eylem-eski" }, m("panel.eskiAd", { ad: eskiAd })) : null,
   );
