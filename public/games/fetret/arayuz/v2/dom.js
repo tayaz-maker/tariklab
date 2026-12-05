@@ -48,6 +48,11 @@ export function sayi(n) {
 }
 
 /** Çarpan (zorluk gibi): iki ondalığa kadar, yuvarlamadan ("×1,15", "×0,9"). */
+/** Yüzde, Türkçe biçimde: işaret önde, ondalık virgülle, en çok bir basamak (30.7 → "%30,7"). */
+export function yuzde(n) {
+  return `%${Number(n).toLocaleString("tr-TR", { maximumFractionDigits: 1 })}`;
+}
+
 export function carpan(n) {
   if (n === null || n === undefined || !Number.isFinite(n)) return "–";
   return n.toLocaleString("tr-TR", { maximumFractionDigits: 2 });

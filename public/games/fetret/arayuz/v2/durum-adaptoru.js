@@ -22,12 +22,33 @@ const SAAT_ANAHTARI = "tariklab.fetret.saat";
  * metin.js'de. Kart seçeneklerinin yazısı kart verisinden gelir. Liste testte iki motorun kaynağıyla karşılaştırılır.
  */
 export const METINSIZ_SECENEKLER = Object.freeze(["oldur", "hapset", "saliver", "kabul", "ret"]);
-/** Oyun sonu durumları (motor/kardes.js): kabukta "son." önekiyle. Liste testte iki motorun kaynağıyla karşılaştırılır. */
-export const SONUC_DURUMLARI = Object.freeze(["zafer", "olum", "fetret"]);
+/**
+ * Oyun sonu durumları (motor/kardes.js): kabukta "son." önekiyle. Liste testte iki motorun kaynağıyla karşılaştırılır.
+ * "yenilgi" (meşruiyet çöküşü) yalnız saray dili motorunda (PR #394) vardır.
+ */
+export const SONUC_DURUMLARI = Object.freeze(["zafer", "olum", "fetret", "yenilgi"]);
 /** Yazısız seçenek: bilinmeyen bir kimlik ham "secenek.x" anahtarı yerine kimliğin kendisiyle gösterilir. */
 const metinsiz = (id) => (METINSIZ_SECENEKLER.includes(id) ? null : String(id));
 /** Kart kaynağı kurgu ise bu anahtar ilk sıradadır (yığında motordan gelir). */
 const KURGU_YEDEK = "KURGU";
+
+/**
+ * Başlangıç akışının senaryoları. Motor senaryo veriyorsa (veri.senaryo ve veri.senaryoSirasi, PR #393) adı, açıklaması,
+ * akışları, varsayılan akışı ve zorluk seçicisi oradan gelir; arayüz yalnız imalı cümleyi ekler (senaryo.json). Motorda
+ * senaryo yoksa bu yedek kullanılır: Tarihî → "tarihi" akışı, Alternatif → "alternatif" akışı (ARAYUZ-V2.md §10).
+ * `zorlukSecilir`: oyuncu zorluğu kendisi seçer mi.
+ */
+const SENARYO_YEDEK = Object.freeze({
+  tarihi: { mod: "tarihi", akislar: ["tarihi"], zorlukSecilir: false, motordan: false },
+  alternatif: { mod: "alternatif", akislar: ["alternatif"], zorlukSecilir: true, motordan: false },
+});
+/** Alternatif tarihte seçilen zorluk → motor zorluğu (veri.zorluk: gelir çarpanları, rakip tavrı). "Çok zor"un karşılığı yok. */
+const ZORLUK_MOTORU = Object.freeze({ kolay: "celebi", orta: "sehzade", zor: "padisah" });
+/**
+ * Tarihî senaryoda motor zorluğu olağandır (orta → "sehzade"; motor senaryosunda zorluk seçici kapalıysa motor da bunu
+ * zorlar). Şehzade kartındaki zorluk rozeti bilgidir: ölçülen zafer oranından gelir, motora gitmez.
+ */
+const TARIHI_SEVIYE = "orta";
 
 const KOK = new URL("../../", import.meta.url);
 
@@ -55,15 +76,19 @@ export async function cekirdekYukle(motor = MOTOR) {
  * `oku(yol)`: oyun köküne göre yol (ör. "veri/kartlar.json") alır, JSON döndürür.
  */
 export async function yukle({ oku = agOkuyucu, motor = MOTOR, sorgu = "", depo = null } = {}) {
-  const [tarih, oyun, kartlar, cekirdek] = await Promise.all([
+  const [tarih, oyun, kartlar, senaryo, cekirdek, gorselKaynak] = await Promise.all([
     oku("veri/tarih_verisi.json"),
     oku("veri/oyun_verisi.json"),
     oku("veri/kartlar.json"),
+    oku("arayuz/v2/senaryo.json"),
     cekirdekYukle(motor),
+    // Çevrilmiş görsellerin listesi: kartın adını verdiği olay görseli henüz çizilmemişse tema görseline düşülür (404 yok).
+    oku("varlik/gorsel-kaynak.json").catch(() => null),
   ]);
   if (cekirdek?.dil?.dilYukle) await cekirdek.dil.dilYukle((ad) => oku(`dil/${ad}`), { sorgu, depo });
   const veri = motor.veriHazirla({ tarih, oyun, kartlar });
-  return adaptorKur({ veri, motor, cekirdek, depo });
+  const olayGorselleri = gorselKaynak?.dosyalar ? new Set(Object.keys(gorselKaynak.dosyalar).filter((d) => d.startsWith("olay/") && !d.includes("@")).map((d) => d.slice(5, -5))) : null;
+  return adaptorKur({ veri, motor, cekirdek, depo, senaryo, olayGorselleri });
 }
 
 const yuvarla = (n) => (Number.isFinite(n) ? Math.round(n * 10) / 10 : null);
@@ -80,7 +105,7 @@ export function yonBul(metin) {
  * Bağdaştırıcıyı kurar. `veri` motorun veriHazirla çıktısıdır; `cekirdek` cekirdekYukle çıktısı ya da null.
  * Dönen nesnenin bütün okuma işlevleri düz nesne döndürür; yazma işlevleri {tamam, hata?, ...} döndürür.
  */
-export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }) {
+export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, senaryo = null, olayGorselleri = null }) {
   const C = cekirdek;
   let durum = null;
   let saat = null;
@@ -269,7 +294,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
       baslik: k.baslik,
       metin: k.metin,
       tema: k.tema ?? null,
-      gorsel: k.gorsel ?? null,
+      // Kartın kendi görseli yalnız çevrilmiş görseller listesinde varsa (liste okunamadıysa hiç kullanılmaz; tema görseli kalır).
+      gorsel: k.gorsel && olayGorselleri?.has(k.gorsel) ? k.gorsel : null,
       etiket: k.etiket ?? null,
       celiski: Boolean(k.celiski),
       kaynakNotu: k.kaynakNotu ?? null,
@@ -319,6 +345,45 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
     };
   }
 
+  // ---------------------------------------------------------------- senaryo (başlangıç akışı)
+  const S = senaryo ?? {};
+  const seviyeler = Array.isArray(S.zorluklar) ? S.zorluklar.filter((z) => z && typeof z.id === "string") : [];
+  const doluMetin = (x) => (typeof x === "string" && x.trim() ? x.trim() : null);
+  const modVar = (mod) => (motor.MODLAR ?? ["tarihi"]).includes(mod);
+  /** Senaryolar: motordan (veri.senaryo) ya da yedekten; motorun tanımadığı akışlar düşer, akışı kalmayan senaryo düşer. */
+  const SENARYOLAR = Object.fromEntries(
+    (veri.senaryo && Array.isArray(veri.senaryoSirasi)
+      ? veri.senaryoSirasi
+          .filter((id) => veri.senaryo[id])
+          .map((id) => {
+            const x = veri.senaryo[id];
+            const akislar = (x.akislar ?? []).filter(modVar);
+            return [id, { mod: akislar.includes(x.varsayilanAkis) ? x.varsayilanAkis : akislar[0], akislar, zorlukSecilir: Boolean(x.zorlukSecici), motordan: true }];
+          })
+      : Object.entries(SENARYO_YEDEK).map(([id, x]) => [id, { ...x, akislar: x.akislar.filter(modVar) }])
+    ).filter(([, x]) => x.mod && modVar(x.mod)),
+  );
+
+  /** Arayüz seçimini motor ayarına çevirir. Senaryosuz ayar (URL, testler) olduğu gibi geçer. */
+  function motorAyari(ayar) {
+    if (!ayar?.senaryo) return ayar;
+    const sen = SENARYOLAR[ayar.senaryo];
+    if (!sen) throw new Error(`Bilinmeyen senaryo: ${ayar.senaryo}`);
+    const mod = sen.akislar.includes(ayar.akis) ? ayar.akis : sen.mod;
+    const seviye = sen.zorlukSecilir ? ayar.seviye : TARIHI_SEVIYE;
+    const zorluk = ZORLUK_MOTORU[seviye];
+    if (!zorluk) throw new Error(`Bilinmeyen zorluk: ${seviye}`);
+    return { sehzade: ayar.sehzade, mod, zorluk, tohum: ayar.tohum, ...(sen.motordan ? { senaryo: ayar.senaryo } : {}) };
+  }
+
+  /** Divan kartının bekleme süresi: yığında karar verisinden (gün), bugünkü motorda yalnız salma (mevsim). */
+  function bekleme(tip) {
+    const gun = veri.karar?.[tip]?.beklemeGun;
+    if (Number.isFinite(gun) && gun > 0) return { n: gun, birim: "gun" };
+    if (tip === "vergi" && Number.isFinite(motor.SALMA_ARASI) && motor.SALMA_ARASI > 0) return { n: motor.SALMA_ARASI, birim: "mevsim" };
+    return null;
+  }
+
   // ---------------------------------------------------------------- dışa açılan yüz
   const A = {
     /** Motor yığınının gün saati ve sözlüğü yüklü mü. */
@@ -350,8 +415,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
           id,
           ad: z.ad,
           renk: z.renk ?? null,
-          yoluMetni: z.zorluk ?? null,
-          tanitim: z.tanitim ?? null,
+          // Kartın kısa tanıtımı: motorun saray dilindeki tanıtımı (PR #394); yoksa eski tanıtım.
+          tanitim: z.sarayTanitimi ?? z.tanitim ?? null,
           beceri: z.beceri ?? null,
           ozellikler: (z.ozellikler ?? []).map((o) => ({ id: o, ad: veri.ozellik?.[o]?.ad ?? o, aciklama: veri.ozellik?.[o]?.aciklama ?? null })),
           baslangic: {
@@ -394,6 +459,70 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
       return { liste, varsayilan: liste.some((z) => z.id === "sehzade") ? "sehzade" : liste[0]?.id };
     },
 
+    /**
+     * Başlangıç akışı: senaryolar (akışlarıyla), seçilebilir zorluklar (motor çarpanlarıyla) ve şehzade başına tarih
+     * özeti, saray dilinde tanıtım ve senaryo başına zorluk rozeti ve kısa özet. Rozet motorun ölçümünden gelir
+     * (veri.senaryo[s].sehzadeler[p].rozet, zafer oranı olcum.zafer[p]); yoksa rozet çizilmez. Boş metin null kalır,
+     * kabuk onu hiç çizmez (yer tutucu yok).
+     */
+    senaryolar() {
+      const motorZorluk = Object.fromEntries(A.zorlukSecenekleri().liste.map((z) => [z.id, z]));
+      const akisAdi = (id) => motor.AKIS?.[id]?.ad ?? (id === "tarihi" ? "Tarihî" : id === "alternatif" ? "Alternatif" : id);
+      const liste = Object.entries(SENARYOLAR)
+        .filter(([id, x]) => x.motordan || S.senaryolar?.[id])
+        .map(([id, x]) => {
+          const ms = x.motordan ? veri.senaryo[id] : null;
+          const js = S.senaryolar?.[id] ?? {};
+          return {
+            id,
+            ad: doluMetin(ms?.ad) ?? js.ad ?? id,
+            ima: doluMetin(js.ima),
+            aciklama: doluMetin(ms?.aciklama) ?? doluMetin(js.aciklama),
+            zorlukSecilir: x.zorlukSecilir,
+            akislar: x.akislar.map((a) => ({ id: a, ad: akisAdi(a), aciklama: motor.AKIS ? ceviri(`motor.akis.${a}`, null) : null })),
+            varsayilanAkis: x.mod,
+          };
+        });
+      const zorluklar = seviyeler
+        .filter((z) => motorZorluk[ZORLUK_MOTORU[z.id]])
+        .map((z) => {
+          const { id: _motorId, ad: _motorAd, ...carpanlar } = motorZorluk[ZORLUK_MOTORU[z.id]];
+          return { id: z.id, ad: z.ad ?? z.id, ...carpanlar };
+        });
+      const rozetSirasi = Array.isArray(motor.ROZETLER) ? motor.ROZETLER : seviyeler.map((z) => z.id);
+      const sehzade = {};
+      for (const p of veri.sehzadeSirasi) {
+        const senaryo = {};
+        for (const { id } of liste) {
+          const ms = SENARYOLAR[id].motordan ? veri.senaryo[id] : null;
+          const x = ms?.sehzadeler?.[p] ?? {};
+          const i = rozetSirasi.indexOf(x.rozet);
+          const seviye = seviyeler.find((z) => z.id === x.rozet);
+          const oran = ms?.olcum?.zafer?.[p];
+          senaryo[id] = {
+            zorluk: i < 0 ? null : { id: x.rozet, ad: seviye?.ad ?? x.rozet, sira: i + 1, enCok: rozetSirasi.length, oran: Number.isFinite(oran) ? oran : null, oyun: ms?.olcum?.oyun ?? null },
+            ozet: doluMetin(x.ozet),
+          };
+        }
+        sehzade[p] = { tarihOzeti: doluMetin(veri.sehzade[p]?.tarihOzeti), senaryo };
+      }
+      return {
+        liste,
+        zorluklar,
+        varsayilanZorluk: zorluklar.some((z) => z.id === TARIHI_SEVIYE) ? TARIHI_SEVIYE : (zorluklar[0]?.id ?? null),
+        sehzade,
+      };
+    },
+
+    /** Önceki ayardan (seçim ekranı ya da URL) senaryo, akış ve zorluk seçimi; karşılığı yoksa null. */
+    senaryoSecimi(ayar) {
+      if (!ayar) return { senaryo: null, akis: null, seviye: null };
+      const senaryo = SENARYOLAR[ayar.senaryo] ? ayar.senaryo : (Object.keys(SENARYOLAR).find((id) => SENARYOLAR[id].akislar.includes(ayar.akis ?? ayar.mod)) ?? null);
+      const akis = senaryo && SENARYOLAR[senaryo].akislar.includes(ayar.akis ?? ayar.mod) ? (ayar.akis ?? ayar.mod) : null;
+      const seviye = ZORLUK_MOTORU[ayar.seviye] ? ayar.seviye : (Object.keys(ZORLUK_MOTORU).find((id) => ZORLUK_MOTORU[id] === ayar.zorluk) ?? null);
+      return { senaryo, akis, seviye };
+    },
+
     rastgeleTohum() {
       return Array.from({ length: 10 }, () => Math.floor(Math.random() * 36).toString(36)).join("");
     },
@@ -407,10 +536,14 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
       return { sehzade, mod: q.get("mod") ?? (modlar.includes("tarihi") ? "tarihi" : modlar[0]), zorluk: q.get("zorluk") ?? "sehzade", tohum: q.get("tohum") ?? A.rastgeleTohum() };
     },
 
+    /**
+     * Yeni oyun. Ayar ya seçim ekranından `{senaryo, seviye, sehzade, tohum}` (senaryo → mod, seviye → zorluk; Tarihî
+     * senaryoda zorluk olağandır) ya da motorun kendi biçimi `{sehzade, mod, zorluk, tohum}` (URL başlangıcı) olur.
+     */
     yeniOyun(ayar) {
       let yeni;
       try {
-        yeni = motor.yeniOyun(veri, ayar);
+        yeni = motor.yeniOyun(veri, motorAyari(ayar));
       } catch (hata) {
         return { tamam: false, hata: hata.message };
       }
@@ -591,7 +724,12 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null }
 
     eylemler() {
       if (!durum) return [];
-      return (onbellek.eylemler ??= motor.eylemler(durum, veri).map((e) => ({ tip: e.tip, ad: e.ad ?? e.tip, sinif: e.sinif ?? null, divanGucu: e.divanGucu ?? null, metin: e.metin ?? null })));
+      // akce: hazineden gidecek bedel (motorun eylemBedeli; bedelsizse null). bekleme: aynı karar yeniden ne zaman verilir.
+      const akce = (e) => {
+        const n = typeof motor.eylemBedeli === "function" ? motor.eylemBedeli(durum, veri, durum.oyuncu, e) : null;
+        return Number.isFinite(n) && n > 0 ? yuvarla(n) : null;
+      };
+      return (onbellek.eylemler ??= motor.eylemler(durum, veri).map((e) => ({ tip: e.tip, ad: e.ad ?? e.tip, kararAd: veri.karar?.[e.tip]?.ad ?? null, soz: veri.karar?.[e.tip]?.soz ?? null, sinif: e.sinif ?? null, divanGucu: e.divanGucu ?? null, metin: e.metin ?? null, akce: akce(e), bekleme: bekleme(e.tip) })));
     },
 
     hedefler() {

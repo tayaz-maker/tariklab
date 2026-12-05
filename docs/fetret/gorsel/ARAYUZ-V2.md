@@ -20,13 +20,14 @@ Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve
 | `kabuk.js` | Ekranları kurar (seçim, oyun), bağdaştırıcıya abone olur, saati karede yürütür, bildirimleri gösterir |
 | `durum-adaptoru.js` | **Durumu okuyan ve motoru çağıran tek dosya** (§3) |
 | `ust-cubuk.js` | Üst çubuk ve HUD: portre, tarih, oynat/hız/ilerle, kaynaklar, bekleyen karar, dört meşruiyet |
-| `secim.js` | Şehzade seçim ekranı: dört büyük portre kartı, oyun türü, zorluk, oyun kodu |
+| `secim.js` | Başlangıç akışı (Senaryo seç → Şehzade seç → Başla): iki senaryo kartı; dört büyük portre kartı (Tarihî'de zorluk rozeti, zafer oranı ve tarih özeti), Alternatif'te zorluk seçimi, motorda varsa Sıkı/Esnek akış seçimi, oyun kodu (§10) |
+| `senaryo.json` | Başlangıç akışının verisi: senaryo adları, imalı cümleleri ve açıklamaları, zorluk adları, şehzade başına zorluk ve özet (Fable doldurur; şema §10) |
 | `olay.js` | Olay (karar) penceresi ve oyun sonu görünümü |
 | `ipucu.js` | İpucu sistemi (üzerine gelme, tık, basılı tutma, klavye odağı; telefonda alt sayfa) |
-| `sekme.js` | On sekme, telefonda beş düğmeli alt gezinti ve "Daha fazla" listesi; Divan, Hedefler, Günlük panelleri |
+| `sekme.js` | On sekme, telefonda beş düğmeli alt gezinti ve "Daha fazla" listesi; Divan (karar kartları, §11), Hedefler, Günlük panelleri |
 | `cekmece.js` | Sağ panel / alt çekmece (kapalı, yarım, tam; tutamakla sürükleme) |
 | `portre.js` | Portre resmi ve çerçevesi (renk + desen şeridi + sancak yedeği) |
-| `metin.js` | Kabuğun arayüz etiketleri (TR sözlük); tarih metni içermez |
+| `metin.js` | Kabuğun arayüz etiketleri (TR sözlük) ve Divan karar kartlarının adı, imalı cümlesi ve etki satırı (`eylemKarti`, §11); tarih metni içermez |
 | `dom.js` | Küçük DOM ve sayı yardımcıları |
 | `v2.css` | Yalnız jeton kullanır (ham renk ve ham z-index yok; testle denetlenir) |
 
@@ -48,7 +49,7 @@ Sınamalar: `scripts/fetret-arayuz-v2.test.mjs` (node --test) ve `scripts/fetret
 
 ## 3. Bağdaştırıcı sözleşmesi
 
-`yukle({ oku, motor, sorgu, depo })` veriyi okur (`veri/tarih_verisi.json`, `oyun_verisi.json`, `kartlar.json`), yığındaysa
+`yukle({ oku, motor, sorgu, depo })` veriyi okur (`veri/tarih_verisi.json`, `oyun_verisi.json`, `kartlar.json`, `arayuz/v2/senaryo.json`), yığındaysa
 çekirdek modülleri ve sözlüğü yükler, `motor.veriHazirla` ile veriyi hazırlar ve aşağıdaki nesneyi döndürür.
 Yığına özgü modüller yalnız motor `gunuIlerlet` verdiğinde yüklenir; bugünkü motorda 404 üretmez.
 
@@ -58,11 +59,13 @@ Yığına özgü modüller yalnız motor `gunuIlerlet` verdiğinde yüklenir; bu
 |---|---|---|---|
 | `yigin` | gün saati ve sözlük yüklü mü | `false` | `true` |
 | `abone(fn)` | aboneliği bırakan işlev | | |
-| `sehzadeler()` | `{id, ad, renk, yoluMetni, tanitim, beceri, ozellikler[{id, ad, aciklama}], baslangic{ilSayisi, iller, konum, konumAd, saray, sarayAd, emanet, asker, akce, mesruiyet}}` | | |
+| `sehzadeler()` | `{id, ad, renk, tanitim, beceri, ozellikler[{id, ad, aciklama}], baslangic{ilSayisi, iller, konum, konumAd, saray, sarayAd, emanet, asker, akce, mesruiyet}}` | | |
 | `akisSecenekleri()` | `{liste[{id, ad, aciklama}], varsayilan}` | `tarihi`, `alternatif`; açıklama yok | `tarihi`, `esnek`, `alternatif` (adları `AKIS`'tan: Sıkı, Esnek, Serbest; açıklamalar sözlükten); varsayılan `esnek` |
 | `zorlukSecenekleri()` | `{liste[{id, ad, oyuncuGelir, rakipGelir, rakipEsik, aciklama}], varsayilan: "sehzade"}` | `aciklama: null`; kabuk çarpanlardan yazar | `aciklama` sözlükten (`motor.zorluk.<id>`, çarpanlar `{senin, rakip}`) |
+| `senaryolar()` | `{liste[{id, ad, ima, aciklama, zorlukSecilir, akislar[{id, ad, aciklama}], varsayilanAkis}], zorluklar[{id, ad, oyuncuGelir, rakipGelir, rakipEsik, aciklama}], varsayilanZorluk, sehzade{<id>: {tarihOzeti, senaryo{<senaryo>: {zorluk{id, ad, sira, enCok, oran, oyun} \| null, ozet}}}}}` (§10); `zorluklar` yalnız motorda karşılığı olanlar (Kolay, Orta, Zor); boş metin `null` | senaryo `senaryo.json`'dan (Tarihî → `tarihi`, Alternatif → `alternatif`); rozet, özet, tarih özeti yok | senaryo `veri.senaryo`'dan; rozet ve oran `olcum`'dan; tarih özeti `veri.sehzade[p].tarihOzeti` |
+| `senaryoSecimi(ayar)` | önceki ayardan `{senaryo, akis, seviye}` (seçim ekranının ayarı ya da URL'nin `mod`/`zorluk`'u); karşılığı yoksa `null` | | |
 | `urlBaslangici(sorgu)` | `?sehzade=…&mod=…&zorluk=…&tohum=…` → ayar ya da `null` | | |
-| `yeniOyun(ayar)` | `{tamam}` ya da `{tamam: false, hata}`; hatada oyun kurulmaz | | |
+| `yeniOyun(ayar)` | `{tamam}` ya da `{tamam: false, hata}`; hatada oyun kurulmaz. Ayar iki biçimde: seçim ekranından `{senaryo, akis, seviye, sehzade, tohum}` (§10.4) ya da motorun kendi biçimi `{sehzade, mod, zorluk, tohum}` (URL, testler) | | |
 | `ustCubuk()` | `{sehzade{…, durum, konumAd, sarayAd, tutanAd, unvan: null}, tarih{…, bitti, kalanGun, kalanMevsim}, hazine{akce, gelir, gider, net}, ordu{…}, divan{ep, epToplam, divanArtisi}, mesruiyet[4], tehdit{sayi, yuksek, liste}, bekleyen, kararSakli, sonuc, modAd, zorlukAd, erzak: null, prestij: null}`; oyun bitince kalan sayılar 0 | mevsim tarihi; `kalanGun: null`; `divanArtisi: null` | gün tarihi; `divanArtisi` |
 | `hazineDokumu()` | `{gelir{toplam, kalemler}, gider{toplam, kalemler}}` | | |
 | `mesruiyetDokumu(id)` | döküm ya da `null` | `null` | motordan |
@@ -73,7 +76,8 @@ Yığına özgü modüller yalnız motor `gunuIlerlet` verdiğinde yüklenir; bu
 | `saatDurumu()` | `{gunluk, calisiyor, hiz, enYuksekHiz, gecerliHiz, tehlike, durmaNedeni, engel, ilerlemeBirimi}` | `gunluk: false`, birim mevsim | `gunluk: true`, birim gün |
 | `oynatDuraklat()`, `hizAyarla(h)`, `saatKare(dtMs, {pencereAcik})` | saat | `false`, `null`, `null` | saat çekirdeği; açık pencere saati "oyuncu" nedeniyle durdurur |
 | `ilerle()` | bir adım | bir mevsim (`turuBitir`) | bir gün (`adimAt`) |
-| `sekmeSayaclari()`, `eylemler()`, `hedefler()`, `gunluk({sinir})`, `oyunSonu()`, `dil()` | paneller | | |
+| `eylemler()` | `[{tip, ad, kararAd, soz, sinif, divanGucu, metin, akce, bekleme{n, birim} \| null}]`; `kararAd` ve `soz` `veri.karar[tip]`'ten (yoksa `null`); `akce` motorun `eylemBedeli`'nden (bedelsizse `null`) | `divanGucu: null`; `bekleme` yalnız salmada (`SALMA_ARASI` mevsim) | `divanGucu` motordan; `bekleme` karar verisinden (`beklemeGun`, gün) |
+| `sekmeSayaclari()`, `hedefler()`, `gunluk({sinir})`, `oyunSonu()`, `dil()` | paneller | | |
 
 ### 3.2 Yazma deseni
 
@@ -87,11 +91,11 @@ Hata metinleri: "Oyun başlamadı.", "Önce bekleyen kararı ver.", "Oyun bitti.
 
 ### 3.3 Okunan motor alanları
 
-- İşlevler: `veriHazirla`, `yeniOyun`, `ozet`, `kararVer`, `turuBitir`, `gunuIlerlet`, `eylemler`, `hedefDurumu`, `tehditler`,
+- İşlevler: `veriHazirla`, `yeniOyun`, `ozet`, `kararVer`, `turuBitir`, `gunuIlerlet`, `eylemler`, `eylemBedeli`, `hedefDurumu`, `tehditler`,
   `gelirDokumu`, `giderDokumu`, `esirOngorusu`.
-- Sabitler: `MODLAR`, `AKIS`, `MESRUIYET`, `MESRUIYET_ADI`, `KURGU_KAYNAK`, `AHIT_ADI`, `AHIT_SURESI`, `AHIT_BOZMA`, `AHIT_RET_KINI`.
+- Sabitler: `MODLAR`, `AKIS`, `MESRUIYET`, `MESRUIYET_ADI`, `KURGU_KAYNAK`, `AHIT_ADI`, `AHIT_SURESI`, `AHIT_BOZMA`, `AHIT_RET_KINI`, `SALMA_ARASI`.
 - Durum: `bekleyen`, `gun`, `tur`, `gunluk`, `kusatmalar`, `oyuncu`, `sehzadeler`, `sonuc`.
-- Veri: `sehzadeSirasi`, `sehzade`, `ozellik`, `zorluk`, `kart`, `kaynak`, `olay`, `aktor`, `bolge`, `sabit`.
+- Veri: `sehzadeSirasi`, `sehzade`, `ozellik`, `zorluk`, `kart`, `kaynak`, `olay`, `aktor`, `bolge`, `sabit`, yığında `karar` (`beklemeGun`).
 - Özet: `zaman`, `yil`, `mevsim`, `tur`, `turNo`, `turSayisi`, `ep`, `epToplam`, `divan`, `divanArtisi`, `orduHakki`, `mod`, `zorluk`,
   `sehzadeler`, `tertipler`, `mesruiyetDokumu`.
 - Yığın çekirdeği: `saat.{saatYukle, saatKaydet, nedenleDurdur, duraklatDegistir, hizAyarla, gecerliHiz, ilerlet, adimAt, EN_YUKSEK_HIZ}`,
@@ -113,7 +117,9 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
 | Gün saati (bugünkü motor) | Oynat ve hız gizli; "ilerle" düğmesi "Mevsimi bitir" olur |
 | Meşruiyet dökümü (bugünkü motor) | İpucu yalnız değeri gösterir; son değişimler listesi yığında gelir (çubuktaki 40/60 işaretleri her iki motorda) |
 | Divan Gücü artışı | Yalnız motor `divanArtisi` verirse "her ay birikir" yazılır |
-| Kart görseli (`gorsel: null`) | Temaya göre genel olay görseli (§5); `kisi` ve `tarih` temalarında süs bandı ve simge |
+| Karar kartının Divan Gücü bedeli ve bekleme süresi (§11) | Motor verirse gösterilir: bedel yalnız yığında; bekleme bugünkü motorda yalnız salmada (`SALMA_ARASI`), yığında karar verisinden |
+| Tarihî senaryoda şehzadenin zorluğu (§10) | Rozet bilgidir (motorun ölçtüğü zafer oranından), motora gitmez; motor zorluğu olağandır (`sehzade`), yığın motoru senaryoda bunu kendisi de zorlar |
+| Kart görseli (`gorsel: null` ya da dosyası henüz çevrilmemiş) | Temaya göre genel olay görseli (§5); `kisi` ve `tarih` temalarında süs bandı ve simge |
 | Portre dosyası yüklenemezse | Şehzadenin sancağı |
 | Arayüz dili | Kabuğun etiketleri bugün yalnız TR (`metin.js`); yığında motor metinleri sözlükten gelir. Etiketler bağlama aşamasında `dil/*.json`'a taşınır |
 
@@ -122,8 +128,9 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
 ## 5. Görsel önerileri (tarih iddiası değil)
 
 1. **Tema → genel olay görseli** (`olay.js`, `TEMA_GORSELI`): savaş → `genel.ordugah`, saray → `genel.divan`, diplomasi → `genel.elci`,
-   din → `genel.medrese`, ekonomi → `genel.hazine`, halk → `genel.pazar`. Yalnız süs bandıdır; karta özgü görsel eklenirse o kullanılır.
-   Kart verisine `gorsel` alanı eklemek Fable'ın kararıdır.
+   din → `genel.medrese`, ekonomi → `genel.hazine`, halk → `genel.pazar`. Yalnız süs bandıdır. Kart verisinin `gorsel` alanı (Fable,
+   PR #394) yalnız o dosya çevrilmişse (`varlik/gorsel-kaynak.json`'da `olay/<ad>.webp` varsa) kullanılır; çizilmemiş görsel için istek
+   gitmez, tema görseli kalır.
 2. **Güven rozeti** ("Tarihte" notunda): kurgu ya da alternatif → ✦, çelişkili kaynak → ◐, öbürleri → ●; renk + biçim + metin.
 3. **Seçenek etiketleri**: "Tarihte olan" ve "Alternatif" (eski arayüzün sözcükleri).
 
@@ -135,10 +142,11 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
 |---|---|---|
 | §6 Üst çubuk: "adı ve unvanı" | Ad ve durum satırı | Unvan veride yok (§4) |
 | §6 Üst çubuk: Erzak, Prestij | Gizli | Motorda yok (§4) |
-| §6 Şehzade seçimi: "unvan" | Yok; yerine "Yolu: …" (verideki zorluk metni) | Unvan veride yok |
+| §6 Şehzade seçimi: "unvan" | Yok; yerine "Bu şehzadeyle: …" (verideki zorluk metni) | Unvan veride yok |
+| §6 Şehzade seçimi: oyun türü ve zorluk aynı ekranda | Önce senaryo (1. adım), sonra şehzade; zorluk yalnız Alternatif tarihte seçilir (§10) | Başlangıç akışı |
 | §8.2-6 `kartlar.json` tembel yüklenir | Seçim ekranı da (eski arayüz gibi) üç veri dosyasını bekler | `motor.veriHazirla` kartları ister; bağlama aşamasında seçim ekranı kartsız kurulur, kartlar arkada yüklenir |
 | Harita | Yer tutucu | Harita v2 (#377) bağlama aşamasında yerleşir |
-| Paneller | Divan (salt okunur eylem listesi), Hedefler, Günlük dolu; öbür yedisi boş durum yazısı | Fable'ın panelleri yığınla gelir; şıklaştırma bağlama aşamasında |
+| Paneller | Divan (salt okunur karar kartları, §11), Hedefler, Günlük dolu; öbür yedisi boş durum yazısı | Fable'ın panelleri yığınla gelir; şıklaştırma bağlama aşamasında |
 | Kayıt | v2 otomatik kayıt yapmaz | Eski arayüzün 1. yuvası ezilmesin diye |
 | Anlatıcı (AI) | Bağlı değil | `durumYaz` yolu hazır |
 
@@ -154,6 +162,12 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
   ekranının başlığına verir.
 - Kaynak künyesi bağlantıları satır boyunca 44 px.
 - Sekmeler WAI-ARIA sekme deseni (oklar, Home, End). Şehzade kartları `radiogroup` (oklar).
+- Başlangıç akışı: iki adımın tek başlığı (`h1`) vardır, metni adıma göre değişir ("Senaryo seç", "Şehzadeni seç"; altında
+  "Adım 1/2"). Senaryo kartı düğmedir (adı `aria-labelledby`, imalı cümlesi ve açıklaması `aria-describedby`); seçilince odak başlığa,
+  "Senaryoya dön" ile seçilen senaryo kartına gider. Zorluk seçimi yerli radyo grubudur (oklar), bölümlü düğme görünümünde;
+  her bölüm en az 44 px, seçilenin açıklaması (gelir çarpanları) kibarca okunur (`aria-live`). Tarihi Akış seçimi (Sıkı / Esnek)
+  aynı biçimdedir; seçilenin açıklaması motorun sözlüğünden okunur. Zorluk rozeti renksizdir: yükselen dört çubuk (biçim) + yazı,
+  altında düz yazıyla ölçülen zafer oranı. Rozet motorun ölçümünden gelir; yoksa hiç çizilmez (yer tutucu yok).
 - Çekmece telefonda kapalıyken `inert`; Escape ya da kapat düğmesi çekmeceyi kapatır ve odağı açan alt gezinti düğmesine verir.
 - İpucu: fareyle 220 ms sonra, dokunmatikte tık ya da 480 ms basılı tutma, klavye odağıyla; Escape ve sayfanın kapat düğmesi kapatır, odak kutudaysa çapaya döner; dikey telefon düzeninde (600 px altı, yatay telefon hariç) alt sayfa (`role="dialog"`, kapat düğmeli), öbür düzenlerde yüzen kutu. Yüzen kutu çapanın altına, sığmazsa üstüne konur; ikisine de sığmazsa (kısa yatay ekran) geniş tarafa konup boyu sınırlanır, içi kaydırılır (çapayı ve portreyi örtmez); çapa klavye odağındayken oklar, PageUp/PageDown, Home ve End kutuyu kaydırır, kırpılan satırlara klavyeyle de ulaşılır; kutu o yönde sona dayanınca tuş tarayıcıya kalır (olay penceresi kayar). Klavyeyle odaklanan çapayı görünür kılan kaydırma ipucunu kapatmaz, kutu yeniden konumlanır. Telefondaki her ipucu sayfasının adı ve görünür başlığı vardır (etiket verilmemişse çapanın adı). Açık ipucu saat akarken her işlenen günde güncel veriden yenilenir (içinde odak ya da üstünde iç içe ipucu varsa dokunulmaz); çapası kalkan ya da gizlenen ipucu (seçilip kapanan karar penceresi, biten tehdit) kapanır. En çok iki düzey.
 - Saat akarken üst çubuk her gün güncellenir ama yazılar yerinde değişir, simgeler yalnız durum değişince kurulur: imlecin altındaki
@@ -204,7 +218,9 @@ motora eklenen yeni seçenek, kaynağı bildirilmemiş simge, değişkenle anaht
 ### 8.2 Mobil matris (`scripts/fetret-mobil-matris.mjs`)
 
 Kılavuz §8.3'teki dokuz boy, artı incelemeden eklenen iki dar yatay telefon (`EK_BOYLAR`: 568x320 Mehmed, 480x320 Süleyman; üst
-çubuğu en geniş şehzadeler) × dört durum (seçim, olay penceresi, panel/çekmece, ipucu); bu iki boyda bir de yük durumu (karar
+çubuğu en geniş şehzadeler) × altı durum (senaryo, seçim, olay penceresi, panel/çekmece, ipucu, Divan; seçim adımında senaryo boydan
+boya değişir: çift sırada Tarihî, tekte Alternatif; Divan durumunda bekleyen kararlar verilir, yoksa motor karar listesi
+vermez); bu iki boyda bir de yük durumu (karar
 çipi, iki tehdit, ondalıklı meşruiyet; açılış tarihinde). `--sehzade` bütün boyları tek şehzadeyle koşturur. Olay penceresinde "Tarihte" notu açılıp kaynak bağlantıları da ölçülür. Her durumda: konsol ve istek hatası,
 yatay taşma (html ve body `overflow: hidden` olduğundan düzen kökleri, pencere katmanı ve ipucu kutusu ayrıca ölçülür), ekrandan
 taşan yazı (muafiyet yalnız `[data-yatay-kaydirma]` kapları için; dikey kaydırma kabı muaf değil), kırpılan yazı (muafiyet yalnız
@@ -215,7 +231,8 @@ hiçbir öğede `title` olmaması, görünen her iletişim kutusunun adı ve ipu
 enjekte edilir, hepsi yakalanmalı.
 
 Davranış denetimleri. 1280x800: olay penceresinde Tab ve Shift+Tab sırası (başlıktan, "Tarihte" özetinden ve üst çubuktan), klavyeyle
-karardan sonra odağın boşa düşmemesi, "Yeni oyun"da odağın seçim başlığına gitmesi; motor yığınında saat en yüksek hızda akarken
+karardan sonra odağın boşa düşmemesi, "Yeni oyun"da odağın seçim başlığına gitmesi, senaryo seçilince odağın 2. adımın başlığına,
+"Senaryoya dön" ile seçilen senaryo kartına gitmesi; motor yığınında saat en yüksek hızda akarken
 tarihin ilerlemesi, tarih ipucunun fareyle açılması ve açıkken güncellenmesi; üç yeni oyundan sonra pencereye, belgeye ve medya
 sorgularına `addEventListener` ile bağlı canlı dinleyici sayısının artmaması (`on…` özellikleri, `addListener` ve bağdaştırıcı aboneliği
 sayılmaz). 480x320: klavyeyle açılıp kırpılan Hazine ipucunun End, Home ve aşağı okla
@@ -223,7 +240,8 @@ kayması (odak çapada kalır). 390x844: üst çubuktaki dokuz ipucu sayfasını
 düzeltme geri alınarak denendi ve düşüyor (odak, saat ve ipucu denetimleri ikinci turda; sızıntı, klavyeyle kaydırma, sayfa adları,
 açık ipucunun yenilenmesi ve yük durumundaki üç satır üçüncü turda).
 
-İki motorda da 44/44 durum ve 2 yük durumu temiz, davranış denetimleri geçiyor, öz sınama 12/12.
+İki motorda da 66/66 durum ve 2 yük durumu temiz, davranış denetimleri geçiyor, öz sınama 12/12 (başlangıç akışı ve Divan kartları
+eklendikten sonra; önceki ölçüm 44/44).
 
 Matrisin bulup düzeltildiği: 320 px'te alt gezintinin `fr` sütunları ekranı 12 px taşırıyordu (oyun ızgarasına `minmax(0, 1fr)`);
 320 px'te kaynak satırı daralamıyordu; yatay telefonda gün saatiyle "Bekleyen karar" meşruiyet halkalarının altında kalıyordu
@@ -291,3 +309,103 @@ CI'a ekleme (iş akışı dosyası proje sahibinde) PR açıklamasındadır.
 5. `metin.js` etiketleri `dil/*.json`'a taşınır (TR, EN, PL).
 6. Seçim ekranı kartsız kurulur, `kartlar.json` arkada yüklenir (§8.2-6).
 7. Eski `arayuz/*.js` ve `stil.css` ancak v2 bütün eski tarayıcı testlerini (dört tam oyun) geçince kaldırılır.
+
+---
+
+## 10. Başlangıç akışı: motorun senaryosu ve `senaryo.json`
+
+Akış: **Senaryo seç → Şehzade seç → Başla.** 1. adımda iki büyük kart (Tarihî Senaryo, Alternatif Tarih); 2. adımda şehzade
+kartları. Her kartta senaryodaki kısa özet ve saray dilinde tanıtım; Tarihî senaryoda ayrıca zorluk rozeti (Kolay / Orta / Zor /
+Çok zor, altında ölçülen zafer oranı) ve "Tarih özeti" kutusu. Alternatif tarihte rozet ve tarih özeti yoktur, başlat düğmesinin
+üstünde zorluk seçimi (Kolay / Orta / Zor) çıkar. Senaryonun birden çok Tarihi Akış'ı varsa (Tarihî: Sıkı, Esnek) ayarlarda akış
+seçimi çıkar; varsayılan senaryonun önerdiğidir. "Senaryoya dön" 1. adıma döner; "Yeni oyun" akışı 1. adımdan başlatır (son
+seçilen senaryo ve akış işaretli). URL başlangıcı (`?sehzade=…&mod=…&zorluk=…&tohum=…`) değişmedi.
+
+**Boş metin çizilmez.** Yer tutucu yoktur ("Zorluk: —" ve yol metninden türetilen rozet kaldırıldı): rozeti olmayan kartta rozet,
+özeti olmayan kartta özet satırı hiç yoktur.
+
+### 10.1 Kaynaklar
+
+| Kartta | Kaynak (motor yığını, PR #393/#394) | Motor senaryo vermezse |
+|---|---|---|
+| Senaryo adı, sade açıklaması | `veri.senaryo[s].ad`, `.aciklama` (sıra `veri.senaryoSirasi`) | `senaryo.json` `senaryolar.<id>.ad`, `.aciklama` |
+| Senaryonun imalı cümlesi | `senaryo.json` `senaryolar.<id>.ima` (arayüz dili, Kol B) | aynı |
+| Akışlar, varsayılan akış | `veri.senaryo[s].akislar`, `.varsayilanAkis`; adları `AKIS[a].ad`, açıklamaları sözlükte `motor.akis.<a>` | Tarihî → `tarihi`, Alternatif → `alternatif` (tek akış, seçim çıkmaz) |
+| Zorluk seçici | `veri.senaryo[s].zorlukSecici` | Alternatif'te var, Tarihî'de yok |
+| Şehzade rozeti | `veri.senaryo[s].sehzadeler[p].rozet` (`ROZETLER` sırası) | yok |
+| Rozetin altındaki zafer oranı | `veri.senaryo[s].olcum.zafer[p]` (yüzde, "%30,7"), oyun sayısı `olcum.oyun` | yok |
+| Senaryodaki kısa özet | `veri.senaryo[s].sehzadeler[p].ozet` | yok |
+| Tarih özeti (Tarihî) | `veri.sehzade[p].tarihOzeti` | yok |
+| Kartın tanıtımı | `veri.sehzade[p].sarayTanitimi` | `veri.sehzade[p].tanitim` |
+
+### 10.2 Dosya: `public/games/fetret/arayuz/v2/senaryo.json`
+
+```json
+{
+  "surum": 1,
+  "not": "…",
+  "senaryolar": {
+    "tarihi":     { "ad": "Tarihî Senaryo",   "ima": "…", "aciklama": "…" },
+    "alternatif": { "ad": "Alternatif Tarih", "ima": "…", "aciklama": "…" }
+  },
+  "zorluklar": [
+    { "id": "kolay", "ad": "Kolay" }, { "id": "orta", "ad": "Orta" },
+    { "id": "zor", "ad": "Zor" }, { "id": "cok_zor", "ad": "Çok zor" }
+  ]
+}
+```
+
+| Alan | Tür | Kimin | Anlamı |
+|---|---|---|---|
+| `surum` | sayı | Kol B | Şema sürümü (1) |
+| `senaryolar.<id>.ad` | metin | Kol B | Motor senaryo vermezse kartın adı |
+| `senaryolar.<id>.ima` | metin ya da yok | Kol B | Adın altında saray dilinde tek, imalı cümle (italik). Boşsa çizilmez |
+| `senaryolar.<id>.aciklama` | metin ya da yok | Kol B | Motor senaryo vermezse sade açıklama |
+| `zorluklar[]` | `{id, ad}` | Kol B | Rozet ve seçim basamaklarının adları, kolaydan zora |
+
+Eski `durum` ("yer-tutucu") ve `sehzadeler.<id>.{zorluk, ozet}` alanları kaldırıldı: bunlar artık motorun verisindedir.
+
+### 10.3 Motora geçen ayar
+
+| Seçim | Motor `mod` | Motor `zorluk` | `senaryo` |
+|---|---|---|---|
+| Tarihî Senaryo | seçilen akış (`tarihi` = Sıkı ya da `esnek` = Esnek; varsayılan `esnek`) | `sehzade` (olağan; motor da zorlar) | `tarihi` (motor senaryo veriyorsa) |
+| Alternatif Tarih + Kolay / Orta / Zor | `alternatif` (adı Serbest) | `celebi` / `sehzade` / `padisah` | `alternatif` (motor senaryo veriyorsa) |
+
+Eşleme bağdaştırıcıdadır (`SENARYO_YEDEK`, `ZORLUK_MOTORU`, `TARIHI_SEVIYE`). "Çok zor"un motorda karşılığı yoktur; yalnız rozettir.
+Motorun tanımadığı akış listeden düşer.
+
+### 10.4 Ayar nesnesi
+
+Seçim ekranı `yeniOyun({ senaryo, akis, seviye, sehzade, tohum })` çağırır. `seviye`: Alternatif'te seçilen zorluk, Tarihî'de
+şehzadenin rozeti (`null` olabilir; motora gitmez). Kabuk son ayarı "Yeni oyun" için saklar; `senaryoSecimi(ayar)` onu (ya da URL'nin
+`mod`/`zorluk`'unu) seçim ekranının başlangıç seçimine çevirir.
+
+---
+
+## 11. Divan karar kartları
+
+Divan paneli kararları sınıfına göre (Divan, Ordu, Serbest) kart olarak gösterir. Dil rehberi (Blok A): saray dili yalnız ad ve
+imalı cümlede; etki satırı, düğmeler ve ipuçları sade Türkçe.
+
+- **Ad**: saray dilinde kısa karar adı, 2-4 sözcük ("Salma tahsil ettir", "Kardeşe el uzat", "Arzuhalleri dinle").
+- **İmalı cümle**: adın altında tek cümle, italik ve ikincil renkte (en çok ~110 karakter; hitap "Şehzadem").
+- **Etki satırı**: sade, rakamlı özet ("Halk +4 · Ulema +2 · …"). Sayılar motordaki sabitlerdir (`motor/eylemler.js`, `savas.js`,
+  `kardes.js`, `ahit.js`, `tertip.js`, `ekonomi.js`); duruma göre değişen miktar sözle yazılır ("il gelirlerinin 1,2 katı").
+  Terim ya sade adla ya ayraçla açıklanır ("Olağanüstü vergi (salma)", "Ahit (yeminli anlaşma)"). Motorda sabit değişirse satır
+  da elle güncellenir.
+- Üçü `metin.js`'deki `EYLEM_KARTLARI` tablosundadır (`{ ad, ima, etki }`), motorun karar kimliğine (`tip`) bağlıdır.
+- **Motorun sözü önce gelir.** Motor kararın sözünü veriyorsa (`veri.karar[tip].soz`, saray dili, PR #394) başlık motorun karar adı
+  (`veri.karar[tip].ad`), imalı cümle o sözdür; "Eski adı" satırı yazılmaz. Etki satırı yine tablodan gelir. Söz yoksa kabuğun
+  adı ve cümlesi kullanılır.
+- **Bedel**: akçe (motorun `eylemBedeli`), Divan Gücü (yığında), bekleme ("Yeniden: 4 mevsim sonra"; yığında gün). Biçimlere göre
+  değişen bedel aralık olarak yazılır ("10–14 akçe"). Bedeller çipte durur, etki satırında tekrarlanmaz.
+- **Eski adı**: motorun kendi adı ("Salma sal", "Kardeşe ahit öner", "İhsanda bulun") küçük ikincil satırda kalır; adı bilen oyuncu
+  kararı yine bulur. Adla aynıysa yazılmaz.
+- Aynı kararın birden çok biçimi (her il, her kişi için) tek kartta toplanır; "n seçenek" düğmesi biçimleri motorun yazısıyla ipucunda
+  listeler.
+- Sınıf başlıklarının altında tek satır: Divan "Her biri Divan Gücü harcar.", Ordu "Mevsimde bir ordu emri verilir.", Serbest
+  "Bedelsizdir; Divan Gücü harcamaz."
+- Tabloda olmayan karar kimliği (motora yeni eklenen) kartta motorun adıyla görünür; imalı cümle ve etki satırı çizilmez.
+
+Kartlar salt okunurdur; karar kimlikleri ve davranış değişmedi. Kararlar bağlama aşamasında (§9-3) tıklanır olur.

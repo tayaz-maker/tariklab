@@ -208,6 +208,116 @@ html[data-ekran="secim"] body {
   box-shadow: none;
 }
 
+.v2-secim-adim {
+  margin-top: var(--bosluk-1);
+  font-size: var(--boy-kucuk);
+  color: var(--metin-ikincil);
+}
+
+/* 1. adım: iki büyük senaryo kartı (renk + simge ile ayrışır; renk tek başına bilgi taşımaz) */
+.v2-senaryolar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--bosluk-4);
+  width: min(100%, 64rem);
+  margin: 0 auto;
+}
+
+.v2-senaryo {
+  --senaryo-renk: var(--renk-yaldiz-koyu);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--bosluk-3) var(--bosluk-4);
+  min-height: 10rem;
+  padding: var(--bosluk-5);
+  border: var(--cizgi-ince) solid var(--cizgi-soluk);
+  border-top: 0.375rem solid var(--senaryo-renk);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-kart) var(--doku-parsomen-orta);
+  background-size: var(--doku-boyut);
+  box-shadow: var(--golge-1);
+  color: var(--metin);
+  text-align: left;
+  transition: box-shadow var(--sure-orta) var(--egri);
+}
+
+.v2-senaryo[data-senaryo="alternatif"] {
+  --senaryo-renk: var(--renk-cini);
+}
+
+.v2-senaryo:hover {
+  border-color: var(--cizgi);
+  box-shadow: var(--golge-2);
+}
+
+.v2-senaryo.v2-secili {
+  border-color: var(--renk-yaldiz-koyu);
+  box-shadow: 0 0 0 var(--cizgi-kalin) var(--renk-yaldiz-koyu), var(--golge-2);
+}
+
+.v2-senaryo.v2-senaryo:focus-visible {
+  box-shadow: var(--odak-halka), var(--golge-2);
+}
+
+.v2-senaryo-simge {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: var(--cizgi-kalin) solid var(--senaryo-renk);
+  border-radius: var(--yaricap-tam);
+  background: var(--zemin-girdi);
+  color: var(--metin-baslik);
+}
+
+.v2-senaryo-metin {
+  display: grid;
+  gap: var(--bosluk-2);
+  min-width: 0;
+}
+
+.v2-senaryo-ad {
+  font-family: var(--yazi-baslik);
+  font-size: var(--boy-baslik);
+  font-weight: var(--kalinlik-kalin);
+  line-height: var(--satir-baslik);
+  color: var(--metin-baslik);
+}
+
+/* İmalı cümle saray dilindedir (italik, ikincil); açıklama sade satırdır. */
+.v2-senaryo-ima {
+  font-style: italic;
+  line-height: var(--satir-govde);
+  color: var(--metin-ikincil);
+}
+
+.v2-senaryo-aciklama {
+  line-height: var(--satir-govde);
+}
+
+.v2-senaryo-ok {
+  color: var(--metin-ikincil);
+}
+
+/* 2. adım: geri düğmesi ve seçilen senaryo */
+.v2-secim-gezinti {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-2) var(--bosluk-3);
+  margin-bottom: var(--bosluk-4);
+}
+
+.v2-secim-senaryo {
+  padding: var(--bosluk-1) var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--cizgi);
+  border-radius: var(--yaricap-tam);
+  background: var(--zemin-girdi);
+  font-size: var(--boy-kucuk);
+  font-weight: var(--kalinlik-yari);
+}
+
 .v2-kartlar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -339,6 +449,80 @@ html[data-ekran="secim"] body {
   line-height: var(--satir-govde);
 }
 
+/* Tarihî senaryoda zorluk rozeti: yükselen dört çubuk (biçim) + yazı; altında ölçülen zafer oranı. Rozet yoksa hiçbir şey çizilmez */
+.v2-kart-zorluk {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--bosluk-2);
+  padding: var(--bosluk-1) var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--cizgi);
+  border-radius: var(--yaricap-tam);
+  background: var(--zemin-girdi);
+  font-size: var(--boy-kucuk);
+  font-weight: var(--kalinlik-yari);
+}
+
+.v2-kart-rozet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bosluk-1);
+}
+
+.v2-kart-oran {
+  font-size: var(--boy-kucuk);
+  color: var(--metin-ikincil);
+}
+
+.v2-pipler {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.1875rem;
+  height: 1rem;
+}
+
+.v2-pip {
+  width: 0.375rem;
+  height: 40%;
+  border: var(--cizgi-ince) solid var(--metin);
+  border-radius: 0.0625rem;
+}
+
+.v2-pip:nth-child(2) {
+  height: 60%;
+}
+
+.v2-pip:nth-child(3) {
+  height: 80%;
+}
+
+.v2-pip:nth-child(n + 4) {
+  height: 100%;
+}
+
+.v2-pip-dolu {
+  background: var(--metin);
+}
+
+.v2-kart-ozet {
+  display: grid;
+  gap: var(--bosluk-1);
+  padding: var(--bosluk-2) var(--bosluk-3);
+  border-left: var(--cizgi-kalin) solid var(--sehzade);
+  border-radius: var(--yaricap-1);
+  background: var(--zemin-girdi);
+  font-size: var(--boy-kucuk);
+}
+
+.v2-kart-ozet-baslik {
+  font-size: var(--boy-etiket);
+  font-weight: var(--kalinlik-yari);
+  font-variant-caps: all-small-caps;
+  letter-spacing: var(--harf-buyuk);
+  color: var(--metin-ikincil);
+}
+
 .v2-kart-sec {
   width: 100%;
   margin-top: var(--bosluk-1);
@@ -351,7 +535,7 @@ html[data-ekran="secim"] body {
 
 .v2-secim-ayarlar {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--bosluk-4) var(--bosluk-5);
   margin-top: var(--bosluk-6);
   padding: var(--bosluk-4) var(--bosluk-5) var(--bosluk-5);
@@ -454,6 +638,66 @@ html[data-ekran="secim"] body {
   justify-self: end;
   min-width: min(100%, 18rem);
   font-size: var(--boy-ara-baslik);
+}
+
+/* Tarihî senaryoda zorluk seçimi yok: oyun kodu ve başlat düğmesi aynı satırda */
+.v2-secim[data-senaryo="tarihi"] .v2-basla {
+  grid-column: auto;
+  align-self: end;
+}
+
+/* Alternatif tarihte zorluk: bölümlü düğme görünümünde radyo grubu (dokunma alanı etiketin kendisi) */
+.v2-segment {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  border: var(--cizgi-ince) solid var(--cizgi);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-panel);
+}
+
+.v2-segment-secenek {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--dokunma);
+  padding: var(--bosluk-1) var(--bosluk-2);
+  font-weight: var(--kalinlik-yari);
+  text-align: center;
+  cursor: pointer;
+}
+
+.v2-segment-secenek:first-child {
+  border-radius: var(--yaricap-2) 0 0 var(--yaricap-2);
+}
+
+.v2-segment-secenek:last-child {
+  border-radius: 0 var(--yaricap-2) var(--yaricap-2) 0;
+}
+
+.v2-segment-secenek + .v2-segment-secenek {
+  border-left: var(--cizgi-ince) solid var(--cizgi);
+}
+
+.v2-segment-secenek input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.v2-segment-secenek:has(input:checked) {
+  background: var(--dugme-birincil-zemin);
+  color: var(--dugme-birincil-metin);
+  box-shadow: inset 0 0 0 var(--cizgi-ince) var(--dugme-birincil-kenar);
+}
+
+/* Odak halkası içeri çizilir: komşu bölüm örtmesin */
+.v2-segment-secenek:has(input:focus-visible) {
+  outline: var(--cizgi-kalin) solid var(--odak-renk);
+  outline-offset: calc(-2 * var(--cizgi-kalin));
 }
 
 /* ===================================================================== oyun ekranı */
@@ -887,13 +1131,6 @@ html[data-ekran="oyun"] body {
   list-style: none;
 }
 
-.v2-satir {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--bosluk-2);
-}
-
 .v2-cip {
   display: inline-flex;
   flex: none;
@@ -903,6 +1140,87 @@ html[data-ekran="oyun"] body {
   border: var(--cizgi-ince) solid var(--cizgi);
   border-radius: var(--yaricap-tam);
   font-size: var(--boy-etiket);
+}
+
+/* Divan karar kartları: saray dilinde ad, italik imalı cümle, sade etki satırı, bedel çipleri, küçük "Eski adı" */
+.v2-sinif-not {
+  margin: calc(-1 * var(--bosluk-1)) 0 var(--bosluk-2);
+}
+
+.v2-eylemler {
+  display: grid;
+  gap: var(--bosluk-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-eylem {
+  display: grid;
+  gap: var(--bosluk-1);
+  padding: var(--bosluk-2) var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--cizgi-soluk);
+  border-left: var(--cizgi-kalin) solid var(--renk-yaldiz-koyu);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-girdi);
+}
+
+.v2-eylem-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bosluk-1) var(--bosluk-2);
+}
+
+.v2-eylem-baslik {
+  color: var(--metin-baslik);
+}
+
+.v2-eylem-secenek {
+  min-width: var(--dokunma);
+  min-height: var(--dokunma);
+  padding: 0 var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--cizgi);
+  border-radius: var(--yaricap-tam);
+  background: var(--zemin-panel);
+  font-size: var(--boy-kucuk);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.v2-eylem-ima {
+  font-size: var(--boy-kucuk);
+  font-style: italic;
+  line-height: var(--satir-govde);
+  color: var(--metin-ikincil);
+}
+
+.v2-eylem-etki {
+  font-size: var(--boy-kucuk);
+  line-height: var(--satir-govde);
+}
+
+.v2-eylem-bedel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-eylem-eski {
+  font-size: var(--boy-etiket);
+  font-style: italic;
+  color: var(--metin-ikincil);
+}
+
+.v2-eylem-secenekler {
+  display: grid;
+  gap: var(--bosluk-1);
+  margin: 0;
+  padding-left: var(--bosluk-4);
 }
 
 .v2-hedef {
@@ -1430,13 +1748,6 @@ button.v2-secenek:hover {
     text-align: center;
   }
 
-  .v2-secim-ayarlar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .v2-secim-ayarlar > .v2-ayar:first-child {
-    grid-column: 1 / -1;
-  }
 }
 
 /* masaüstünde kaynak adı görünür; çok geniş olmayan masaüstünde kimlik daralır */
@@ -1484,8 +1795,26 @@ button.v2-secenek:hover {
     padding: var(--bosluk-3) var(--bosluk-3) var(--bosluk-4);
   }
 
-  .v2-basla {
+  .v2-basla,
+  .v2-secim[data-senaryo="tarihi"] .v2-basla {
+    grid-column: 1 / -1;
     justify-self: stretch;
+  }
+
+  .v2-senaryolar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--bosluk-3);
+  }
+
+  .v2-senaryo {
+    min-height: 0;
+    padding: var(--bosluk-4);
+    gap: var(--bosluk-2) var(--bosluk-3);
+  }
+
+  .v2-senaryo-simge {
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
   /* oyun ekranı: harita tam, panel alt çekmece, altta gezinti */
@@ -1856,7 +2185,8 @@ button.v2-secenek:hover {
 
 /* 540 px'ten dar yatay telefon (ör. 480x320): seçim kartları tek sütun, yoksa adlar kartın kenarında kesilir. */
 @media (max-height: 480px) and (orientation: landscape) and (max-width: 539.98px) {
-  .v2-kartlar {
+  .v2-kartlar,
+  .v2-senaryolar {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1874,6 +2204,7 @@ button.v2-secenek:hover {
 /* ===================================================================== tercih sorguları */
 @media (prefers-reduced-motion: reduce) {
   .v2-kart,
+  .v2-senaryo,
   .v2-panel,
   .v2-mes-dolgu,
   .v2-secenek {
@@ -1883,6 +2214,8 @@ button.v2-secenek:hover {
 
 @media (prefers-contrast: more) {
   .v2-kart,
+  .v2-senaryo,
+  .v2-eylem,
   .v2-secenek,
   .v2-hedef {
     border-color: var(--cizgi);

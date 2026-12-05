@@ -12,9 +12,9 @@ import { m } from "./metin.js";
 const OLAY_KOK = new URL("../../varlik/olay/", import.meta.url).href;
 
 /**
- * Kartın teması → genel olay görseli. Kartların kendi görsel alanı yok (motor `gorsel: null` döndürür);
- * bu eşleme yalnız süs bandı içindir, tarih iddiası taşımaz. "kisi" ve "tarih" temaları görselsiz kalır.
- * Kart verisine `gorsel` eklenirse o kullanılır. Bkz. docs/fetret/gorsel/ARAYUZ-V2.md §5.
+ * Kartın teması → genel olay görseli. Kartın kendi görseli (kart verisinin `gorsel` alanı) yalnız o dosya çevrilmişse
+ * (varlik/gorsel-kaynak.json) kullanılır; yoksa bu eşleme süs bandına konur, tarih iddiası taşımaz. "kisi" ve "tarih"
+ * temaları görselsiz kalır. Bkz. docs/fetret/gorsel/ARAYUZ-V2.md §5.
  */
 export const TEMA_GORSELI = Object.freeze({
   savas: "genel.ordugah",
