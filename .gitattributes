@@ -11,3 +11,7 @@ docs/tc-sim-boardworld/recovery/concurrent-save/typecheck.log -whitespace
 # their upstream spacing); scripts/three-vendor.test.mjs verifies it against a fresh
 # build, so only the whitespace formatting check is skipped for this one file.
 public/vendor/three/three-*-apartman.min.mjs -whitespace
+# Upstream OFL licence text of the FETRET map font, kept byte-exact (its upstream lines end in spaces);
+# scripts/fetret-harita-v3.test.mjs and scripts/fetret-harita-yazi-uret.py verify its SHA-256, so only the
+# whitespace formatting check is skipped for this one file.
+public/games/fetret/varlik/yazi/harita/OFL.txt -whitespace
