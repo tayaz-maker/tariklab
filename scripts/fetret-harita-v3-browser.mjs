@@ -12,6 +12,8 @@
 //   4) etkileşim: fareyle sürükleme, tekerlek, çift tıklama, kıskaç, çift dokunma, klavye (ok, +, -, 0; Sekme ve
 //      Enter ile il seçimi), tıklayarak il seçimi, dokunmatikte basılı tutunca ipucu
 //   5) ordu işaretleri birbirine binmez; "Sınırlar yaklaşıktır" notu görünür; Arazi kipi ilin arazisine göre boyar
+//   6) sahiplik (M6): seçili ilin kartı (il, sahip, kontrol eden, hak iddia eden); Güçler listesinde bir güce dokununca
+//      onun toprakları vurgulanır, ötekiler solar; ikinci dokunuş vurguyu kaldırır
 // --olc: eski ve yeni haritanın ilk anlamlı boyaması, kaydırma, çimdik ve teker akıcılığı ölçülür (orta düzey telefon: işlemci 4 kat
 //   yavaş, yavaş 4G, sıkıştırmalı sunucu; üçer ölçümün ortancası) ve eski / yeni ekran görüntüleri yan yana kaydedilir.
 import assert from "node:assert/strict";
@@ -121,7 +123,7 @@ function cakismaOlc() {
   const engeller = [];
   for (const el of kok.querySelectorAll(".h3-isaret, .h3-ordu, .h3-kusatma, .h3-kartus-grup, .h3-pusula, .h3-gemi"))
     if (gorunur(el)) engeller.push({ ad: el.getAttribute("class"), kutu: rect(el) });
-  for (const el of kok.parentElement.parentElement.querySelectorAll(".h3-not, .harita-modlari, .harita-yakinlik, .lejant"))
+  for (const el of kok.parentElement.parentElement.querySelectorAll(".h3-not, .harita-modlari, .harita-yakinlik, .lejant, .h3-gucler, .h3-il-kart, .h3-kip-notu"))
     if (el.getClientRects().length) engeller.push({ ad: el.className, kutu: rect(el) });
   const sorunlar = [];
   for (let i = 0; i < yazilar.length; i++) {
@@ -257,6 +259,21 @@ for (const [en, boy, dokunmatik] of BOYLAR) {
   await sayfa.locator('svg.harita-v3 .h3-il[data-il="bursa"]').dispatchEvent("click");
   await sayfa.waitForSelector('svg.harita-v3 .h3-il.secili[data-il="bursa"]');
   assert.equal(await sayfa.locator("svg.harita-v3 .h3-secim-dis").count(), 1, `${ad}: seçim çerçevesi çizilmeli`);
+  // 6) Sahiplik: il kartı ve Güçler listesi.
+  const kart = sayfa.locator(".harita-bolmesi .h3-il-kart");
+  await kart.waitFor({ state: "visible" });
+  const kartMetni = await kart.innerText();
+  for (const parca of ["Bursa", "Sahip", "Kontrol eden", "Hak iddia eden", "İsa Çelebi"]) assert.ok(kartMetni.includes(parca), `${ad}: il kartında "${parca}" yok: ${kartMetni}`);
+  const liste = sayfa.locator(".harita-bolmesi .h3-gucler");
+  const acikti = await liste.evaluate((d) => d.open);
+  if (!acikti) await liste.locator(":scope > summary").click();
+  const soluk = (il) => sayfa.evaluate((il) => document.querySelector(`svg.harita-v3 .h3-il[data-il="${il}"]`).classList.contains("h3-soluk"), il);
+  await liste.locator('button.h3-guc-dugme[data-guc="isa"]').click();
+  assert.ok(!(await soluk("bursa")) && (await soluk("edirne")), `${ad}: İsa vurgulanınca Bursa parlak, Edirne soluk olmalı`);
+  assert.equal(await liste.locator('button[data-guc="isa"]').getAttribute("aria-pressed"), "true");
+  await liste.locator('button.h3-guc-dugme[data-guc="isa"]').click();
+  assert.ok(!(await soluk("edirne")), `${ad}: ikinci dokunuş vurguyu kaldırmalı`);
+  if (!acikti) await liste.locator(":scope > summary").click();
   await sayfa.locator('svg.harita-v3 .h3-il[data-il="ankara"]').focus();
   await sayfa.keyboard.press("Enter");
   await sayfa.waitForSelector('svg.harita-v3 .h3-il.secili[data-il="ankara"]');

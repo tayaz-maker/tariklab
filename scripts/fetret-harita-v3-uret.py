@@ -177,7 +177,7 @@ BOGAZ_GENISLIK = {"İstanbul Boğazı": 4.5, "Çanakkale Boğazı": 5.5}
 SUS = {
     "pusula": {"x": 104, "y": 790, "r": 58},
     "pusula2": {"x": 1046, "y": 236, "r": 30},
-    "kartus": {"x": 700, "y": 284, "w": 236, "h": 96},  # ölçek çubuğu kartuşun içinde
+    "kartus": {"x": 700, "y": 222, "w": 236, "h": 132},  # ölçek çubuğu kartuşun içinde; Grok kartuşunun oranı (1,78:1)
     "gemiler": [
         {"x": 46, "y": 600, "tur": "kadirga", "yon": 1, "boy": 34},
         {"x": 676, "y": 858, "tur": "yelkenli", "yon": -1, "boy": 30},
@@ -540,7 +540,7 @@ def kabartma():
     return tepeler
 
 
-ORMAN = [  # (ad, boylam, enlem, yarıçap km, ağaç sayısı): tarihî ormanlık yerler, elle ve yaklaşık
+ORMAN = [  # (ad, boylam, enlem, yarıçap km, eski ağaç sayısı): tarihî ormanlık yerler, elle ve yaklaşık; Grok damgası konur
     ("Deliorman", 26.7, 43.62, 45, 26), ("Istranca", 27.55, 41.86, 30, 16), ("Belgrad ormanı", 28.95, 41.2, 10, 6),
     ("Ağaç Denizi", 30.65, 40.82, 30, 16), ("Bolu ormanları", 31.7, 40.85, 32, 16), ("Küre ormanları", 33.4, 41.6, 35, 16),
     ("Canik ormanları", 36.2, 41.05, 30, 14), ("Rodop ormanları", 24.6, 41.75, 38, 18), ("Balkan ormanları", 25.0, 42.95, 34, 14),
@@ -548,57 +548,6 @@ ORMAN = [  # (ad, boylam, enlem, yarıçap km, ağaç sayısı): tarihî ormanl�
     ("Uludağ ormanı", 29.15, 40.15, 14, 8), ("Toros sedirleri", 32.3, 37.08, 30, 12), ("Bosna ormanları", 18.95, 44.3, 38, 18),
     ("Pindus ormanları", 21.15, 39.75, 26, 10), ("Samanlı ormanı", 29.9, 40.66, 14, 7), ("Karpat ormanları", 25.0, 45.75, 38, 16),
 ]
-
-
-def agac(x, y, r):
-    t = np.linspace(0, 2 * np.pi, 9, endpoint=False)
-    rr = r * (1 + rng.normal(0, 0.07, len(t)))
-    tac = np.column_stack([x + rr * np.cos(t) * 0.92, y - r * 1.05 + rr * np.sin(t)])
-    return tac, [(x + 0.1, y - r * 0.15), (x + 0.1, y + r * 0.45)]
-
-
-def ormanlar(tepe_siluet):
-    km = 1 / H["izdusum"].get("kmBirim", 1.47)
-    agaclar = []
-    karada = KARA.buffer(-1.5).difference(SEHIR_ALANI).difference(tepe_siluet.buffer(0.8))
-    for ad, lon, lat, r_km, n in ORMAN:
-        cx, cy = izdus(lon, lat)
-        R = r_km * km
-        konan = []
-        deneme = 0
-        while len(konan) < n and deneme < n * 40:
-            deneme += 1
-            a, d = rng.uniform(0, 2 * np.pi), R * math.sqrt(rng.random())
-            x, y = cx + d * math.cos(a) * 1.25, cy + d * math.sin(a) * 0.8
-            if any(math.hypot(x - u, y - v) < 5.0 for u, v in konan):
-                continue
-            if not karada.contains(Point(x, y - 1.5)):
-                continue
-            konan.append((x, y))
-        for x, y in konan:
-            r = rng.uniform(2.3, 3.1)
-            tac, govde = agac(x, y, r)
-            agaclar.append((y, Polygon(tac).buffer(0), LineString(np.vstack([tac, tac[:1]])), [govde], (x, y, r, r)))
-    return agaclar
-
-
-def ortme(ogeler):
-    """Öndeki (tabanı aşağıda) öğe arkadakinin çizgisini örter: çizgiler önceden kırpılır, dolgu gerekmez."""
-    ogeler = sorted(ogeler, key=lambda o: -o[0])
-    onde, agac_, n_agac = [], None, 0
-    hatlar, taramalar = [], []
-    for _, sil, cizgi_, tar, _ in ogeler:
-        yakin = [onde[i] for i in agac_.query(sil)] if agac_ is not None else []
-        yakin = [x for x in yakin if x.intersects(sil)] + [x for x in onde[n_agac:] if x.intersects(sil)]
-        ortu = shapely.union_all(yakin) if yakin else None
-        hatlar.extend(cizgiler(cizgi_ if ortu is None else cizgi_.difference(ortu)))
-        for a, b in tar:
-            t = LineString([a, b])
-            taramalar.extend(cizgiler(t if ortu is None else t.difference(ortu)))
-        onde.append(sil)
-        if len(onde) - n_agac >= 64:
-            agac_, n_agac = shapely.STRtree(onde), len(onde)
-    return hatlar, taramalar
 
 
 # ---------------------------------------------------------------- 6) deniz: dalga kümeleri, rumbalar, sığlık noktaları
@@ -637,16 +586,21 @@ def dalgalar():
 
 
 def rumbalar():
+    """Portolan rumbaları, üç renk: 8 ana rüzgâr mürekkep, 8 yarım rüzgâr yeşil, 16 çeyrek rüzgâr kızıl. Seyrek kalsın diye
+    çeyrek rüzgârlar yalnız büyük gülden çıkar."""
     merkezler = [(SUS["pusula"]["x"], SUS["pusula"]["y"], SUS["pusula"]["r"] + 2), (SUS["pusula2"]["x"], SUS["pusula2"]["y"], SUS["pusula2"]["r"] + 2), (*izdus(24.6, 36.15), 0)]
     su = CERCEVE.buffer(-3).difference(KARA.buffer(1.8)).difference(DAR.buffer(3)).difference(SUS_ALANI)
-    ana, yarim = [], []
-    for cx, cy, r0 in merkezler:
-        for k in range(16):
-            a = math.radians(k * 22.5)
+    ana, yarim, ceyrek = [], [], []
+    for m, (cx, cy, r0) in enumerate(merkezler):
+        for k in range(32 if m == 0 else 16):
+            a = math.radians(k * (11.25 if m == 0 else 22.5))
             u = (math.sin(a), -math.cos(a))
             c = LineString([(cx + u[0] * r0, cy + u[1] * r0), (cx + u[0] * 2200, cy + u[1] * 2200)]).intersection(su)
-            (ana if k % 2 == 0 else yarim).extend(x for x in cizgiler(c) if x.length > 8)
-    return cizgi_yolu(shapely.MultiLineString(ana)), cizgi_yolu(shapely.MultiLineString(yarim)), [[round(x, 1), round(y, 1)] for x, y, _ in merkezler]
+            adim = k if m else k / 2  # 22,5 derecelik adım cinsinden
+            hedef = ceyrek if adim != int(adim) else ana if int(adim) % 2 == 0 else yarim
+            hedef.extend(x for x in cizgiler(c) if x.length > 8)
+    yol = lambda l: cizgi_yolu(shapely.MultiLineString(l))
+    return yol(ana), yol(yarim), yol(ceyrek), [[round(x, 1), round(y, 1)] for x, y, _ in merkezler]
 
 
 # ---------------------------------------------------------------- 7) raster zemin: parşömen + suluboya deniz + dağ gölgesi
@@ -868,19 +822,240 @@ def bolge_yazi_yollari():
     return sonuc
 
 
+# ---------------------------------------------------------------- 10) ortaçağ biçimi (M5): Grok süsleri, damga, liman
+# Süs çizimleri scripts/fetret-ham4-donustur.py ile varlik/harita/sus/ altına çevrilir (renk-alfa: kâğıt saydam).
+SUS_DOSYA = f"{KOK}/varlik/harita/sus"
+
+
+def oran(ad):
+    with Image.open(f"{SUS_DOSYA}/{ad}.webp") as im:
+        return im.height / im.width
+
+
+def sus_kaydi(ad, kucuk=False):
+    k = {"dosya": f"varlik/harita/sus/{ad}.webp", "oran": round(oran(ad), 4)}
+    if kucuk:
+        k["kucuk"] = f"varlik/harita/sus/{ad}@sm.webp"
+    return k
+
+
+DAG_GEN = {"B": 52, "O": 42, "K": 30}  # damga genişliği (birim); sıradağ sınıfı
+
+
+def dag_damgalari():
+    """Kodla çizilen tepelerin yerine Grok dağ kümeleri: yatay sırtlarda geniş şerit (dag-2, dag-4), dik ya da kısa
+    sırtlarda üç tepeli küme (dag-1). Damga dik kalır (dağ eğilmez); şehir ve yer noktalarının üstüne konmaz."""
+    karada = KARA.buffer(-1.0)
+    yasak = SEHIR_ALANI.buffer(1.5)
+    out = []
+    for ad, boy, sira, nokta in SIRADAG:
+        pts = hat(*nokta)
+        W = DAG_GEN[boy]
+        aday = []
+        if len(pts) == 1:
+            aday.append(("dag-1", *pts[0], W * 1.1))
+        else:
+            ln = LineString(pts)
+            dx, dy = pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1]
+            if abs(dx) >= 1.3 * abs(dy) and ln.length >= 1.6 * W:
+                n = max(1, round(ln.length / (W * 1.5)))
+                adim = ln.length / n
+                tur = "dag-4" if adim >= 64 else "dag-2"
+                for i in range(n):
+                    q = ln.interpolate((i + 0.5) / n, normalized=True)
+                    aday.append((tur, q.x, q.y, adim * 1.06))
+            else:
+                n = max(1, round(ln.length / (W * 0.7)))
+                for i in range(n):
+                    q = ln.interpolate((i + 0.5) / n, normalized=True)
+                    aday.append(("dag-1", q.x, q.y, W * (0.88 if i % 2 else 1.0)))
+        for j, (tur, x, y, w) in enumerate(aday):
+            h = w * oran(tur)
+            taban = y + h * 0.3
+            for kay in (0, -w / 3, w / 3):
+                ic = box(x + kay - w * 0.4, taban - h * 0.85, x + kay + w * 0.4, taban - h * 0.05)
+                if karada.contains(Point(x + kay, taban - h * 0.35)) and not ic.intersects(yasak):
+                    out.append({"r": tur, "x": round(x + kay - w / 2, 1), "y": round(taban - h, 1), "w": round(w, 1), "h": round(h, 1), "ayna": j % 2 == 1, "ad": ad})
+                    break
+    out.sort(key=lambda d: d["y"] + d["h"])  # arkadaki önce: öndeki dağ üstte
+    return out
+
+
+def orman_damgalari(daglar_):
+    """Grok ağaç kümesi (orman-1) tarihî ormanlık yerlerde: yarıçapa göre 1-4 damga; dağ damgası ve şehirle çakışmaz."""
+    km = 1 / H["izdusum"].get("kmBirim", 1.47)
+    dolu = shapely.union_all([box(d["x"] + d["w"] * 0.1, d["y"] + d["h"] * 0.15, d["x"] + d["w"] * 0.9, d["y"] + d["h"]) for d in daglar_])
+    karada = KARA.buffer(-1.0)
+    yasak = SEHIR_ALANI.buffer(1.5)
+    W = 22
+    h = W * oran("orman-1")
+    out = []
+    for ad, lon, lat, r_km, _ in ORMAN:
+        cx, cy = izdus(lon, lat)
+        R = r_km * km
+        k = max(1, min(4, round(R / 13)))
+        yerler = [(cx, cy)] if k == 1 else [(cx + 0.5 * R * math.cos(2 * math.pi * i / k + 0.4) * 1.2, cy + 0.5 * R * math.sin(2 * math.pi * i / k + 0.4) * 0.8) for i in range(k)]
+        for i, (x, y) in enumerate(yerler):
+            kutu = box(x - W * 0.4, y - h * 0.9, x + W * 0.4, y)
+            if not karada.contains(Point(x, y - h * 0.3)) or kutu.intersects(yasak) or kutu.intersects(dolu):
+                continue
+            out.append({"r": "orman-1", "x": round(x - W / 2, 1), "y": round(y - h, 1), "w": W, "h": round(h, 1), "ayna": i % 2 == 1, "ad": ad})
+    out.sort(key=lambda d: d["y"] + d["h"])
+    return out
+
+
+# Liman adları (portolan usulü kıyıya dik yazılır; okunurluk önce: açı ±50° ile sınırlı). Önemli limanlar kızıl mürekkep.
+# Adlar dönemin Türkçe kullanımıdır; yerler yaklaşık. (ad, boylam, enlem, önem 1/0)
+LIMANLAR = [
+    ("Varna", 27.92, 43.21, 1), ("Kefe", 35.38, 45.03, 1), ("Sinop", 35.15, 42.03, 1), ("Kandiye", 25.13, 35.34, 1),
+    ("Modon", 21.7, 36.81, 1), ("Draç", 19.45, 41.32, 1), ("Magosa", 33.94, 35.12, 1), ("Antalya", 30.7, 36.89, 1),
+    ("Kili", 29.27, 45.43, 0), ("Akkerman", 30.35, 46.2, 0), ("Samsun", 36.33, 41.29, 0), ("Amasra", 32.39, 41.75, 0),
+    ("Ereğli", 31.45, 41.28, 0), ("Şile", 29.61, 41.18, 0), ("Mudanya", 28.88, 40.37, 0), ("Enez", 26.08, 40.72, 0),
+    ("Foça", 26.75, 38.67, 0), ("Ayasluğ", 27.37, 37.95, 0), ("Koron", 21.96, 36.8, 0), ("Avlonya", 19.49, 40.47, 0),
+    ("Alaiye", 32.0, 36.54, 0), ("Anabolu", 22.8, 37.57, 0),
+]
+LIMAN_ACI = 50
+
+
+def limanlar():
+    sinir = shapely.boundary(KARA)
+    out = []
+    for ad, lon, lat, onem in LIMANLAR:
+        p = Point(izdus(lon, lat))
+        if not CERCEVE.buffer(-12).contains(p):
+            continue
+        d = sinir.project(p)
+        q = sinir.interpolate(d)
+        a, b = sinir.interpolate(d - 3), sinir.interpolate(d + 3)
+        tx, ty = b.x - a.x, b.y - a.y
+        boy = math.hypot(tx, ty) or 1
+        nx, ny = -ty / boy, tx / boy
+        if not KARA.contains(Point(q.x + nx * 4, q.y + ny * 4)):
+            nx, ny = -nx, -ny  # normal karaya baksın
+        aci = math.degrees(math.atan2(ny, nx))
+        son = abs(aci) > 90  # yazı sola gidiyorsa çevrilir; sonu kıyıda biter
+        if son:
+            aci = aci - 180 if aci > 0 else aci + 180
+        aci = max(-LIMAN_ACI, min(LIMAN_ACI, aci))
+        out.append({"ad": ad, "nokta": [round(q.x + nx * 1.5, 1), round(q.y + ny * 1.5, 1)], "aci": round(aci, 1), "son": son, "onem": onem})
+    return out
+
+
+# Büyük şehir çizimleri (Grok): İstanbul kodla çizilen büyük vinyet kalır (sehir.buyuk.* yeniden çizime gitti).
+SEHIR_RESIMLERI = {"edirne": "sehir-nehir", "bursa": "sehir-sur", "amasya": "sehir-hisar"}
+
+
+# ---------------------------------------------------------------- 11) sahiplik netliği (M6): güç paleti, desen, başkent
+# Renkler pigment paletinden; komşu iki gücün yıkaması (parşömenle çarpılmış) CIEDE2000 ile ayrılır, renk körlüğü
+# simülasyonunda (Machado 2009) da ayrılsın diye ikinci kanal desen (komşular farklı desen). Bizans moru sabit.
+# Şehzade renkleri oyun verisindedir (sehzadeler[].renk); desenleri tasarim/desen.js ile aynı dört tür.
+YABANCI_RENK = {
+    "bizans": "#6e3f7c", "sirbistan": "#d39aa6", "eflak": "#6f8f72", "germiyan": "#b4566f", "candar": "#3c8a84",
+    "karaman": "#4fa3a0", "aydin": "#cf7b2c", "saruhan_mentese": "#6c8fb8", "dulkadir": "#2f3550", "macaristan": "#57514a",
+    "bosna": "#78803a", "arnavutluk": "#6e6e74", "atina": "#9a86b5", "bogdan": "#94507f", "altinordu": "#a86f2e",
+    "trabzon": "#3f4f78", "dogu": "#c77c8e", "memluk": "#7a5433", "hamid_teke": "#a4512a", "mora": "#556b3e",
+    "venedik": "#a08a62", "ceneviz": "#9c4b33", "rodos": "#8f4a2c",
+}
+SEHZADE_DESEN = {"suleyman": "yatay", "mehmed": "capraz", "musa": "nokta", "isa": "dikey"}
+YABANCI_DESENLER = ["izgara", "kafes", "dalga", "halka", "arti", "zikzak"]
+ADA_KOMSU = [("venedik", "atina"), ("venedik", "mora"), ("ceneviz", "aydin"), ("ceneviz", "saruhan_mentese"), ("rodos", "saruhan_mentese")]
+SANCAK = {"sirbistan": "sirp", "macaristan": "macar", "saruhan_mentese": "saruhan"}
+MADALYON = {"bizans": "manuel2", "sirbistan": "stefan", "eflak": "mircea", "germiyan": "yakub2", "candar": "isfendiyar",
+            "karaman": "karamanoglu_mehmed", "aydin": "cuneyd"}
+# Başkent (ad, boylam, enlem, not). Haritanın dışında kalanlar (Buda, Suçava, Kahire, Trabzon...) yazılmaz.
+BASKENT = {
+    "bizans": ("İstanbul", None, None, ""),
+    "sirbistan": ("Kruşevaç", 21.33, 43.58, "1403'ten sonra Belgrad; kaynaklar farklı anlatıyor"),
+    "eflak": ("Tırgovişte", 25.46, 44.93, ""),
+    "germiyan": ("Kütahya", 29.98, 39.42, ""),
+    "candar": ("Kastamonu", 33.78, 41.38, ""),
+    "karaman": ("Konya", 32.48, 37.87, ""),
+    "aydin": ("İzmir", None, None, "Cüneyd'in merkezi; Aydınoğulları'nın eski merkezi Birgi"),
+    "saruhan_mentese": ("Manisa", 27.43, 38.61, "Saruhan merkezi; Menteşe'nin merkezi Milas ve Peçin"),
+    "dulkadir": ("Elbistan", 37.2, 38.2, ""),
+    "atina": ("Atina", 23.73, 37.98, ""),
+    "mora": ("Mistra", 22.37, 37.07, ""),
+    "rodos": ("Rodos", 28.23, 36.44, ""),
+}
+ADLAR = {"venedik": ("Venedik", "Venedik"), "ceneviz": ("Ceneviz", "Ceneviz"), "rodos": ("Rodos Şövalyeleri", "Rodos")}
+
+
+def gucler():
+    ul = H["ulkeler"]
+    adj = {}
+    for b in H["sinirlar"]:
+        adj.setdefault(b["a"], set()).add(b["b"])
+        adj.setdefault(b["b"], set()).add(b["a"])
+    kenar = set()
+    for u in ul:
+        for v in adj.get(u, ()):
+            if v in ul:
+                kenar.add(tuple(sorted((u, v))))
+    kenar |= {tuple(sorted(k)) for k in ADA_KOMSU}
+    # Desen: en çok komşusu olandan başlayarak, komşusunda olmayan ilk desen (açgözlü boyama; sırası sabit).
+    desen = {}
+    for g in sorted(YABANCI_RENK, key=lambda g: (-sum(g in k for k in kenar), g)):
+        komsu = {desen.get(b if a == g else a) for a, b in kenar if g in (a, b)}
+        desen[g] = next(d for d in YABANCI_DESENLER if d not in komsu)
+    out = {}
+    for g, renk in YABANCI_RENK.items():
+        ad, kisa = ADLAR[g] if g in ADLAR else (ul[g].get("gorunenAd") or ul[g]["ad"], ul[g]["ad"])
+        k = {"ad": ad, "kisa": kisa, "renk": renk, "desen": desen[g]}
+        # Sancak işareti yalnız çizimi varsa (varlik/simge); yoksa başkent bayrağı düz renktir (PR #367'ye kadar).
+        sancak = SANCAK.get(g, g)
+        if os.path.exists(os.path.join(KOK, "varlik", "simge", f"sancak.{sancak}.svg")):
+            k["sancak"] = sancak
+        if g in MADALYON:
+            k["madalyon"] = f"varlik/harita/madalyon/{g}.webp"
+        if g in BASKENT:
+            bad, lon, lat, not_ = BASKENT[g]
+            if lon is None:
+                nokta = ul["bizans"]["sehir"]["nokta"] if g == "bizans" else next(y["nokta"] for y in H["yerler"] if y["ad"] == bad)
+            else:
+                nokta = [round(v, 1) for v in izdus(lon, lat)]
+            if not CERCEVE.buffer(-10).contains(Point(nokta)):
+                raise SystemExit(f"başkent çerçevenin dışında: {g} {bad}")
+            k["baskent"] = {"ad": bad, "nokta": nokta, **({"not": not_} if not_ else {}), **({"yeni": True} if lon is not None else {})}
+            if g == "karaman":
+                k["baskent"]["resim"] = "sehir-sur"
+        out[g] = k
+    for p, d in SEHZADE_DESEN.items():
+        out[p] = {"desen": d, "sancak": p, "madalyon": f"varlik/harita/madalyon/{p}.webp"}
+    return out, sorted(list(k) for k in kenar)
+
+
+def il_momentleri():
+    """Her ilin alan momentleri [A, ∫x, ∫y, ∫x², ∫y², ∫xy] (birim): oyun sırasında aynı sahibin illeri toplanıp güç adının
+    yeri (ağırlık merkezi) ve doğrultusu (asal eksen) bulunur."""
+    out = {}
+    for k, v in H["iller"].items():
+        g = shapely.geometry.polygon.orient(yol_poligon(v["yol"]).buffer(0)) if yol_poligon(v["yol"]).geom_type == "Polygon" else yol_poligon(v["yol"]).buffer(0)
+        parcalar = list(g.geoms) if hasattr(g, "geoms") else [g]
+        m = np.zeros(6)
+        for pg in parcalar:
+            pg = shapely.geometry.polygon.orient(pg)
+            for i, halka in enumerate([pg.exterior, *pg.interiors]):
+                c = np.asarray(halka.coords)
+                x, y = c[:-1, 0], c[:-1, 1]
+                x2, y2 = c[1:, 0], c[1:, 1]
+                cr = x * y2 - x2 * y
+                m += [cr.sum() / 2, ((x + x2) * cr).sum() / 6, ((y + y2) * cr).sum() / 6, ((x * x + x * x2 + x2 * x2) * cr).sum() / 12,
+                      ((y * y + y * y2 + y2 * y2) * cr).sum() / 12, ((x * y2 + 2 * x * y + 2 * x2 * y2 + x2 * y) * cr).sum() / 24]
+        out[k] = [round(float(v_), 1) for v_ in m]
+    return out
+
+
 # ---------------------------------------------------------------- çalıştır
 GOL, gol_yolu, gol_ic = goller()
 nehir_kayit, akarsu_yolu, agizlar = nehirler(GOL)
 tepeler = kabartma()
-tepe_siluet = shapely.union_all([t[1] for t in tepeler])
-agaclar = ormanlar(tepe_siluet)
-dag_hat, dag_tarama = ortme(tepeler)
-orman_hat, orman_govde = ortme(agaclar)
-orman_boya = shapely.union_all([a[1].buffer(0.5) for a in agaclar]).simplify(0.3)
+dag_damga = dag_damgalari()
+orman_damga = orman_damgalari(dag_damga)
+guc_kayit, guc_komsu = gucler()
 img, d_kara, kara_r, cer_r = zemin(tepeler, GOL, agizlar)
 nokta_yolu, nokta_sayi = noktalar(d_kara, kara_r, cer_r, agizlar)
 dalga_yolu, dalga_sayi = dalgalar()
-rumba_ana, rumba_yarim, rumba_merkez = rumbalar()
+rumba_ana, rumba_yarim, rumba_ceyrek, rumba_merkez = rumbalar()
 bogaz_acik = []
 for ad, nokta in BOGAZ_ORTA.items():
     # Yalnız dar kısım (iki kıyının arası): açık suda mürekkep kenarı çizilmez. Renk: zeminin boğazdaki ortalaması.
@@ -908,25 +1083,37 @@ cikti["sanat"] = {
     "kiyi": kiyi_seridi(),
     "suCizgileri": su_cizgileri(),
     "dalgalar": dalga_yolu,
-    "rumbalar": {"ana": rumba_ana, "yarim": rumba_yarim, "merkezler": rumba_merkez},
+    "rumbalar": {"ana": rumba_ana, "yarim": rumba_yarim, "ceyrek": rumba_ceyrek, "merkezler": rumba_merkez},
     "noktalar": nokta_yolu,
     "bogazlar": bogaz_acik,
     "goller": gol_yolu,
     "golIc": gol_ic,
     "nehirler": nehir_kayit,
     "akarsular": akarsu_yolu,
-    "daglar": {"hat": cizgi_yolu(shapely.MultiLineString([shapely.simplify(c, 0.12) for c in dag_hat])), "tarama": cizgi_yolu(shapely.MultiLineString(dag_tarama))},
-    "ormanlar": {"hat": cizgi_yolu(shapely.MultiLineString([shapely.simplify(c, 0.1) for c in orman_hat])), "govde": cizgi_yolu(shapely.MultiLineString(orman_govde)), "boya": poli_yolu(orman_boya)},
+    "damgalar": {"dag": dag_damga, "orman": orman_damga},
     "sus": SUS,
     "bantlar": renk_bantlari(),
     "bantUzaklik": list(BANT),
     "bolgeYazilari": bolge_yazi_yollari(),
+    "susResimleri": {
+        "kose": {**sus_kaydi("kose"), "boy": 46},
+        "kartus": {**sus_kaydi("kartus", True)},
+        "pusula": {**sus_kaydi("pusula", True), "merkez": [0.5, 0.5868], "yaricap": 0.4524},
+        "yelkenli": sus_kaydi("yelkenli"),
+        "damga": {ad: sus_kaydi(ad) for ad in ("dag-1", "dag-2", "dag-4", "orman-1")},
+        "sehir": {ad: sus_kaydi(ad) for ad in ("sehir-nehir", "sehir-sur", "sehir-hisar")},
+    },
+    "sehirResimleri": SEHIR_RESIMLERI,
+    "limanlar": limanlar(),
+    "gucler": guc_kayit,
+    "gucKomsu": guc_komsu,
+    "ilMoment": il_momentleri(),
 }
 yol_ = f"{KOK}/veri/harita-v3.json"
 json.dump(cikti, open(yol_, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 ham = open(yol_, "rb").read()
 print(f"harita-v3.json {len(ham)} bayt, gzip {len(gzip.compress(ham, 9))}")
 print({k: len(json.dumps(v, ensure_ascii=False)) for k, v in cikti["sanat"].items()})
-print(f"{len(tepeler)} dağ, {len(agaclar)} ağaç, {dalga_sayi} dalga, {nokta_sayi} nokta, {len(nehir_kayit)} nehir")
+print(f"{len(dag_damga)} dağ damgası, {len(orman_damga)} orman damgası, {len(tepeler)} gölge tepesi, {dalga_sayi} dalga, {nokta_sayi} nokta, {len(nehir_kayit)} nehir")
 for ad in ("zemin.webp", "zemin@sm.webp"):
     print(ad, os.path.getsize(f"{KOK}/varlik/harita/{ad}"), "bayt")

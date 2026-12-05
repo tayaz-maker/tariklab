@@ -13,7 +13,7 @@ Yollar `public/games/fetret/` klasörüne göredir.
 | Oyun kodu (`public/games/fetret/motor`, `arayuz`, `stil.css`) | TarikLab, özgün | Depo lisansı (`LICENSE`) | Üçüncü taraf kitaplık yok; derleme adımı yok |
 | Harita geometrisi (`veri/harita.json`) | Özgün; `scripts/fetret-harita-uret.mjs` içinde elle girilmiş noktalardan üretiliyor | Depo lisansı | Dış veri seti kullanılmıyor |
 | Harita sürüm 2 geometrisi (`veri/harita-v2.json`, `?v2=1` bayrağıyla) | Kıyı, ada, göl, nehir ve sıradağ alanları: [Natural Earth](https://www.naturalearthdata.com/) 1:10m fiziksel vektörleri (`nvkelso/natural-earth-vector@ca96624a`); il ve ülke bölüşümü `veri/harita.json`'dan. Üretici: `scripts/fetret-harita-v2-uret.py` | Natural Earth: kamu malı; türetilen dosya depo lisansı | İzdüşürüldü, sadeleştirildi, boğazlar okunurluk için genişletildi; iç sınırlar elle çizim görünümü için hafifçe kıvrıldı. Varlık kaydı A032 (`docs/ip/ASSET_REGISTER.csv`, §5) |
-| Harita sürüm 3 atlas katmanı (`veri/harita-v3.json`, `varlik/harita/zemin*.webp`, `arayuz/harita-v3-sus.js`; `?harita=v3` bayrağıyla) | Kıyı, göl ve nehirler: Natural Earth 1:10m (A032 ile aynı kopya) ve `veri/harita-v2.json`'un oyun alanları; sıradağ, orman, ek göl ve nehir yatakları üreticide elle yerleştirildi; parşömen ve suluboya deniz tohumlu gürültüden; rüzgâr gülü, gemiler, kartuş, çerçeve ve şehir vinyetleri kodla çizildi. Üretici: `scripts/fetret-harita-v3-uret.py` | Natural Earth: kamu malı; çizim ve raster depo lisansı | Portolan geleneğinden esinli özgün çizim; hiçbir tarihî harita, oyun görseli ya da yazı tipi kopyalanmadı veya izlenmedi. Parşömen geçicidir (Grok raster'ı gelince değişir). Varlık kaydı A033 (§5) |
+| Harita sürüm 3 atlas katmanı (`veri/harita-v3.json`, `varlik/harita/zemin*.webp`, `arayuz/harita-v3*.js`; `?harita=v3` bayrağıyla) | Kıyı, göl ve nehirler: Natural Earth 1:10m (A032 ile aynı kopya) ve `veri/harita-v2.json`'un oyun alanları; sıradağ, orman, ek göl, nehir yatakları, limanlar, rumbalar ve güç renkleri üreticide elle yerleştirildi. Parşömen Grok'un `harita.zemin.2` sayfasıdır (§1.4); deniz yıkaması, dağ gölgesi ve kenar kararması onun üstüne koddan basılır. Çerçeve, bayraklar, sancak direkleri ve İstanbul vinyeti kodla çizildi. Üretici: `scripts/fetret-harita-v3-uret.py` | Natural Earth: kamu malı; çizim depo lisansı; Grok parçaları §1.4 | Portolan ve minyatür geleneğinden esinli özgün çizim; hiçbir tarihî harita, oyun görseli ya da yazı tipi kopyalanmadı veya izlenmedi. Varlık kaydı A034 (§5; #374 A033'ü kullandığı için yeniden numaralandı) |
 | Eski arayüz simgeleri (`arayuz/parcalar.js` içinde) | Özgün satır içi SVG | Depo lisansı | Aşama 3a'da yeni simge kümesine geçilir |
 | Olay kartı metinleri, oyun verisi | Özgün | Depo lisansı | |
 
@@ -87,6 +87,51 @@ karşılaştırıldı ve **hiçbiri kullanılmadı**; gerekçeler `docs/fetret/g
 Karşılaştırma sayfaları (`docs/fetret/gorsel/kontak/`) Grok'un ham dosyalarının görüntüsünü yalnız inceleme için içerir;
 oyunda servis edilmez.
 
+### 1.4 Harita sürüm 3: Grok süsleri, madalyonlar ve harita yazısı
+
+**Grok süsleri.** Kullanıcı (TarikLab) bu proje için Grok Imagine ile üretti (PARTİ 12, üretim tarihi 2026-12-05). Ham
+dosyalar PR #389'da (`assets/fetret-gorseller-4`, `varlik/ham4/`) durur ve birleştirilmez. 36 dosyanın 12'si denetimden
+geçti ya da küçük notla geçti. Bunlar `scripts/fetret-ham4-donustur.py` ile çevrildi: kâğıt saydam yapıldı, harfe benzeyen
+izler ve lekeler silindi, kırpıldı, küçültüldü, WebP yapıldı. Dosya başına kaynak SHA-256 ve yapılan rötuş
+`varlik/harita/sus/DONUSUM.json` içindedir. Dosya dosya karar ve yeniden çizim istemleri:
+`docs/fetret/gorsel/harita-v3/HAM4-DENETIM.md`. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı,
+kullanıcı kontrol edecek**. Varlık kaydı A035.
+
+| Dosya | Ne | Kaynak (PR #389) |
+|---|---|---|
+| `varlik/harita/sus/kose.webp` | Çerçeve köşe süsü | `sus.kose.2` |
+| `varlik/harita/sus/kartus.webp`, `varlik/harita/sus/kartus@sm.webp` | Başlık kartuşu | `kartus.cerceve.2` |
+| `varlik/harita/sus/pusula.webp`, `varlik/harita/sus/pusula@sm.webp` | Rüzgâr gülü | `gul.pusula.2` |
+| `varlik/harita/sus/yelkenli.webp` | Koka (yelkenli) | `gemi.yelkenli.2` |
+| `varlik/harita/sus/sehir-nehir.webp` | Nehir kıyısı şehri (Edirne) | `sehir.kale.3` |
+| `varlik/harita/sus/sehir-sur.webp` | Surlu şehir (Bursa, Konya) | `sehir.kale.1` |
+| `varlik/harita/sus/sehir-hisar.webp` | Tepe kalesi (Amasya) | `sehir.hisar.1` |
+| `varlik/harita/sus/dag-1.webp`, `varlik/harita/sus/dag-2.webp`, `varlik/harita/sus/dag-4.webp` | Dağ damgaları | `dag.kume.1`, `dag.kume.2`, `dag.kume.4` |
+| `varlik/harita/sus/orman-1.webp` | Ağaç kümesi | `orman.kume.1` |
+| `varlik/harita/zemin*.webp` (içinde) | Parşömen sayfası | `harita.zemin.2` |
+
+**Madalyonlar (geçici).** `varlik/harita/madalyon/*.webp`: haritada başkentin yanında duran 11 yuvarlak hükümdar
+madalyonu. #374'teki kurgusal portrelerin (`varlik/portre/kisi.*.webp`, kayıt A031) yüz bölgesinden
+`scripts/fetret-madalyon.py` ile kesildi; kaynak SHA-256 `varlik/harita/madalyon/DONUSUM.json` içinde. A031 ile aynı
+koşullar geçerlidir (ticari kullanım **doğrulanmadı, kullanıcı kontrol edecek**). PARTİ 13'ün (PR #392) oturan
+hükümdar minyatürleri denetlenince değişecek. Varlık kaydı A037.
+
+**Harita yazısı.** Kendi sunucumuzda barındırılır; dışarıdan yazı tipi isteği yapılmaz. Yalnız harita yazıları kullanır.
+
+| Dosya | Yazı tipi | Kaynak dosya, sürüm | Lisans |
+|---|---|---|---|
+| `varlik/yazi/harita/fetret-harita.woff2` | Fetret Harita: Fondamento'nun (Brian J. Bonislawsky, Astigmatic; © 2011) değiştirilmiş sürümü | google/fonts `ea38d571f5afd617cab890d5e86377c75ced3e99`, `ofl/fondamento/Fondamento-Regular.ttf`, 1.000; kaynak SHA-256 `ee03a7ccb3b7cdf3cd095d0cc34f9e70c16b1779cbc7c466bf9077323a6ea764`; çıktı SHA-256 `adad3228d4dc9d4cc4f72f5c84a5938114963a9603937657f1b9a1e0734cd786` | SIL Open Font License 1.1 (`varlik/yazi/harita/OFL.txt`) |
+| `varlik/yazi/harita/OFL.txt` | Lisans metni | `ofl/fondamento/OFL.txt` (bayt bayt kopya) | — |
+
+Lisans metni "Fondamento" adını Ayrılmış Yazı Tipi Adı (Reserved Font Name) olarak bildirir. OFL 1.1'e göre biçim
+değiştirmek de "Modified Version" sayılır ve değiştirilmiş sürüm bu adı kullanıcıya gösterilen birincil ad olarak
+taşıyamaz (koşul 3). Bu yüzden TTF, WOFF2'ye çevrilirken aile adı **"Fetret Harita"** yapıldı (ad kayıtları 1, 3, 4, 6,
+16, 17, 18). Glifler, çizimler ve OpenType özellikleri değişmedi (alt küme yok); yalnız FFTM (FontForge zaman damgası) ve
+DSIG (dosya değişince geçersizleşen imza) tabloları düştü. Telif bildirimi (ad kaydı 0, ayrılmış ad bildirimiyle),
+tasarımcı ve lisans kayıtları olduğu gibi kaldı; OFL.txt bayt bayt kopyadır. Dosya 33,6 KB'tır (TTF 87 KB idi).
+Üretici: `scripts/fetret-harita-yazi-uret.py` (fontTools 4.69.1, brotli 1.2.1; aynı sürümlerle aynı baytlar). Türkçe ve
+Lehçe harf denetimi, ad kayıtları ve SHA-256: `scripts/fetret-harita-v3.test.mjs`. Varlık kaydı A036.
+
 ## 2. Eklenmesi planlananlar (henüz depoda yok)
 
 Aşağıdakiler karar aşamasındadır; depoya girdiği PR'da sürüm, indirme adresi ve lisans metninin
@@ -120,8 +165,8 @@ Dönem minyatürleri ve sonraki yüzyıllara ait padişah tasvirleri oyunda **ku
 FETRET'in satırları `docs/ip/ASSET_REGISTER.csv` içindedir: A004 (notu FETRET'in kendi
 sunucusundaki yazı tiplerini istisna olarak yazar), A006 (notu harita sürüm 2'nin Natural Earth
 verisinden türediğini istisna olarak yazar), A027 (yazı tipleri), A028 (arayüz simgeleri),
-A029 (sancak simgeleri ve süsler), A030 (dokular), A032 (harita sürüm 2 geometrisi), A033 (harita sürüm 3
-atlas katmanı).
+A029 (sancak simgeleri ve süsler), A030 (dokular), A032 (harita sürüm 2 geometrisi), A034 (harita sürüm 3
+atlas katmanı), A035 (harita sürüm 3 Grok süsleri), A036 (harita yazısı), A037 (hükümdar madalyonları).
 
 Kayıt dosyası IHTILAL arşiv bildiriminde (`docs/ihtilal/ARCHIVE_MANIFEST_2026-10-20.json`) arşiv
 üyesi olarak SHA-256 özetiyle durur ve `scripts/ihtilal-archive.test.mjs` bunu denetler. Bildirim ve

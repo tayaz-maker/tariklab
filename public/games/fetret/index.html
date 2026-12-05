@@ -31,7 +31,11 @@
         // v3 zemini (parşömen + suluboya deniz): küçük ekranda yarım çözünürlük (harita-v3.js ile aynı kural).
         if (haritaSurum === "v3") onYukle.push(bag("preload", new URL(`./varlik/harita/zemin${innerWidth * (devicePixelRatio || 1) < 900 ? "@sm" : ""}.webp`, location.href).href, { as: "image" }));
         const moduller = [bag("modulepreload", harita(`harita-${haritaSurum}.js`))];
-        if (haritaSurum === "v3") moduller.push(bag("modulepreload", harita("harita-v3-sus.js")));
+        if (haritaSurum === "v3") {
+          moduller.push(bag("modulepreload", harita("harita-v3-sus.js")), bag("modulepreload", harita("harita-v3-guc.js")));
+          // Harita yazısı (Fetret Harita, Fondamento'dan): yazılar ilk ölçümde doğru boyla yerleşsin.
+          onYukle.push(bag("preload", new URL("./varlik/yazi/harita/fetret-harita.woff2", location.href).href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" }));
+        }
         document.currentScript.after(esleme, ...moduller, ...onYukle, stil);
       }
       }

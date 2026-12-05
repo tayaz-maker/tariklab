@@ -1,17 +1,23 @@
-// FETRET harita sürüm 3: atlas süsleri ve şehir vinyetleri. Hepsi kodla çizilir (özgün; hiçbir haritadan, oyundan
-// ya da yazı tipinden kopya değildir): şehir vinyetleri (önem sırasıyla), İstanbul'un surlu vinyeti, portolan rüzgâr
-// gülü, kadırga ve yelkenli, kartuş, derece cetvelli çift çerçeve ve köşe süsleri, ölçek. Çizgiler mürekkep tonunda;
-// renkler harita-v3.css'teki mürekkep ve boya tonlarıyla uyumlu. Grok'un PARTİ 12 süs çizimleri gelince sanat.susResmi
-// ile bunların üstüne çarpılarak (multiply) bindirilir.
+// FETRET harita sürüm 3: atlas süsleri ve şehir vinyetleri (14.-15. yüzyıl portolan ve minyatür geleneğinden esinli,
+// özgün; hiçbir haritadan, oyundan ya da yazı tipinden kopya değildir). Kodla çizilenler: şehir vinyetleri (önem
+// sırasıyla, bayraklı), İstanbul'un surlu vinyeti, portolan rüzgâr gülü, kadırga ve yelkenli, kartuş, tezhipli çift
+// çerçeve, noktalı mil ölçeği. Grok'un PARTİ 12 çizimleri (gemi, gül, kartuş, köşe) varsa onların yerine konur;
+// kodla çizilenler yedektir. Çizgiler elle çekilmiş gibi hafif titrek; renkler pigment paletinden.
 import { s } from "./parcalar.js";
 
-const MUREKKEP = "#3b2817";
+// Pigment paleti (ortaçağ elyazması): sepya-kahve mürekkep, zinober, azurit, malakit, yaldız. harita-v3.css ile aynı.
+export const MUREKKEP = "#2a1b10";
+export const MUREKKEP_2 = "#5a4129";
+export const ZINOBER = "#b23a22";
+export const AZURIT = "#2f5d8c";
+export const MALAKIT = "#3d7a55";
+export const YALDIZ = "#b8913a";
 const KAGIT = "#f2e6c6";
 const KAGIT_KOYU = "#dcc896";
-const KIREMIT = "#a4553a"; // kubbe ve kule külahı
-const DENIZ = "#39636f";
-const OKRA = "#a4773a";
-const GOVDE = "#5a3d25"; // gemi teknesi
+const KIREMIT = ZINOBER; // kubbe ve kule külahı
+const DENIZ = AZURIT;
+const OKRA = YALDIZ;
+const GOVDE = MUREKKEP_2; // gemi teknesi
 
 const yol = (d, ek = {}) => s("path", { d, ...ek });
 const duvar = (d) => yol(d, { fill: KAGIT, stroke: MUREKKEP, "stroke-width": 1.1, "stroke-linejoin": "round" });
@@ -30,23 +36,17 @@ function mazgalli(x0, x1, yUst, yAlt, m = 2) {
   }
   return `${d}H${x1}V${yAlt}Z`;
 }
-const kule = (x, yUst, yAlt, w, kulah = true) => [duvar(`M${x - w / 2} ${yAlt}V${yUst}H${x + w / 2}V${yAlt}Z`), kulah ? dam(`M${x - w / 2 - 0.8} ${yUst}L${x} ${yUst - w * 1.3}L${x + w / 2 + 0.8} ${yUst}Z`) : duvar(mazgalli(x - w / 2 - 0.6, x + w / 2 + 0.6, yUst, yUst + 2, 1.2))];
+const kule = (x, yUst, yAlt, w, kulah = true) => [
+  duvar(`M${x - w / 2} ${yAlt}V${yUst}H${x + w / 2}V${yAlt}Z`),
+  kulah ? dam(`M${x - w / 2 - 0.8} ${yUst}L${x} ${yUst - w * 1.3}L${x + w / 2 + 0.8} ${yUst}Z`) : duvar(mazgalli(x - w / 2 - 0.6, x + w / 2 + 0.6, yUst, yUst + 2, 1.2)),
+];
 const kubbe = (x, y, r, govde = 3) => [duvar(`M${x - r} ${y}V${y + govde}H${x + r}V${y}Z`), dam(`M${x - r} ${y}A${r} ${r} 0 0 1 ${x + r} ${y}Z`)];
 const kapi = (x, yAlt, w = 3.2) => kara(`M${x - w / 2} ${yAlt}V${yAlt - w}A${w / 2} ${w / 2} 0 0 1 ${x + w / 2} ${yAlt - w}V${yAlt}Z`);
 const zemin = (x0, x1, y) => yol(`M${x0} ${y}Q${(x0 + x1) / 2} ${y + 3} ${x1} ${y}`, { fill: "none", stroke: MUREKKEP, "stroke-width": 1, "stroke-linecap": "round" });
 
 /** Şehir vinyetleri (<symbol>): sehir (il merkezi), payitaht (şehzade ya da devlet merkezi), istanbul (surlu). */
 export function vinyetSembolleri() {
-  const sehir = s(
-    "symbol",
-    { id: "h3-v-sehir", viewBox: "-16 -16 32 32" },
-    zemin(-14, 14, 9.5),
-    ...kubbe(0, -1, 4.5, 4),
-    ...kule(-8.5, -4, 9, 4.2),
-    ...kule(8.5, -2, 9, 4),
-    duvar(mazgalli(-12, 12, 3, 9.5)),
-    kapi(0, 9.5),
-  );
+  const sehir = s("symbol", { id: "h3-v-sehir", viewBox: "-16 -16 32 32" }, zemin(-14, 14, 9.5), ...kubbe(0, -1, 4.5, 4), ...kule(-8.5, -4, 9, 4.2), ...kule(8.5, -2, 9, 4), duvar(mazgalli(-12, 12, 3, 9.5)), kapi(0, 9.5));
   const payitaht = s(
     "symbol",
     { id: "h3-v-payitaht", viewBox: "-20 -20 40 40" },
@@ -63,7 +63,21 @@ export function vinyetSembolleri() {
   );
   // İstanbul: üçgen yarımada, kara surları batıda, deniz surları iki yanda; ortada büyük kubbe ve yarım kubbeler.
   const surIzi = "M-22 9L-21 -7L4 -12L23 -2L9 11Z";
-  const kuleler = [[-22, 9], [-21.6, 3.7], [-21.3, -1.7], [-21, -7], [-12.7, -8.7], [-4.3, -10.3], [4, -12], [13.5, -7], [23, -2], [16, 4.5], [9, 11], [-0.3, 10.3], [-10.7, 9.7]];
+  const kuleler = [
+    [-22, 9],
+    [-21.6, 3.7],
+    [-21.3, -1.7],
+    [-21, -7],
+    [-12.7, -8.7],
+    [-4.3, -10.3],
+    [4, -12],
+    [13.5, -7],
+    [23, -2],
+    [16, 4.5],
+    [9, 11],
+    [-0.3, 10.3],
+    [-10.7, 9.7],
+  ];
   const istanbul = s(
     "symbol",
     { id: "h3-v-istanbul", viewBox: "-26 -20 52 40" },
@@ -101,10 +115,7 @@ export function pusulaCiz({ x, y, r }, { yalin = false } = {}) {
       yol(`M0 0L${mx + sx} ${my + sy}L${tx} ${ty}Z`, { fill: acik, stroke: MUREKKEP, "stroke-width": 0.5, "stroke-linejoin": "round" }),
     ];
   };
-  g.append(
-    s("circle", { r: r * 1.02, fill: "none", stroke: MUREKKEP, "stroke-width": 0.9 }),
-    s("circle", { r: r * 0.93, fill: "none", stroke: MUREKKEP, "stroke-width": 0.45 }),
-  );
+  g.append(s("circle", { r: r * 1.02, fill: "none", stroke: MUREKKEP, "stroke-width": 0.9 }), s("circle", { r: r * 0.93, fill: "none", stroke: MUREKKEP, "stroke-width": 0.45 }));
   if (!yalin) {
     // 32 kerte çentiği iki çember arasında.
     let d = "";
@@ -120,11 +131,8 @@ export function pusulaCiz({ x, y, r }, { yalin = false } = {}) {
   for (let i = 0; i < 4; i++) g.append(...uc(i * 90, r * (yalin ? 0.95 : 1.0), r * 0.13, MUREKKEP, KAGIT));
   g.append(s("circle", { r: r * 0.08, fill: KAGIT, stroke: MUREKKEP, "stroke-width": 0.6 }), s("circle", { r: r * 0.025, fill: MUREKKEP }));
   if (!yalin) {
-    // Kuzey: uçta küçük bir mızrak başı ve K harfi.
-    g.append(
-      yol(`M0 ${-r * 1.02}l${-r * 0.06} ${-r * 0.09}l${r * 0.06} ${-r * 0.13}l${r * 0.06} ${r * 0.13}Z`, { fill: KIREMIT, stroke: MUREKKEP, "stroke-width": 0.5 }),
-      s("text", { x: 0, y: -r * 1.3, class: "h3-pusula-k" }, "K"),
-    );
+    // Kuzey: uçta zinober bir mızrak başı (portolan güllerinde harf yoktur).
+    g.append(yol(`M0 ${-r * 1.02}l${-r * 0.07} ${-r * 0.1}l${r * 0.07} ${-r * 0.16}l${r * 0.07} ${r * 0.16}Z`, { fill: ZINOBER, stroke: MUREKKEP, "stroke-width": 0.5 }));
   }
   return g;
 }
@@ -173,7 +181,7 @@ export function gemiCiz({ x, y, tur, yon = 1, boy = 30 }) {
 
 /** Kartuş: iki ucu kıvrılmış tomar; çift çizgili kenar, üstte ve altta küçük yaprak süsü. İçinde başlık, alt yazı ve
  *  ölçek çubuğu (harita birimiyle çizildiği için her yakınlıkta doğrudur). */
-export function kartusCiz({ x, y, w, h }, baslik, alt, kmBirim = 1.47) {
+export function kartusCiz({ x, y, w, h }, baslik, alt, kmBirim = 1.47, { resim = null, adres = (x) => x } = {}) {
   const g = s("g", { class: "h3-kartus-grup" });
   const bx = x + 20;
   const bw = w - 40;
@@ -188,7 +196,13 @@ export function kartusCiz({ x, y, w, h }, baslik, alt, kmBirim = 1.47) {
       yol(`M${ux - yon * 7} ${cy}m${yon * 0} -6c${-yon * 5} 0 ${-yon * 6} 9 ${-yon * 0.5} 10c${yon * 4} 0.6 ${yon * 4.5} -5 ${yon * 1} -5.6`, { fill: "none", stroke: MUREKKEP, "stroke-width": 0.7, "stroke-linecap": "round" }),
     ];
   };
-  const yaprak = (px, py, yon) => yol(`M${px - 22} ${py}Q${px - 11} ${py - yon * 9} ${px} ${py - yon * 2}Q${px + 11} ${py - yon * 9} ${px + 22} ${py}M${px - 6} ${py - yon * 1}Q${px} ${py - yon * 9} ${px + 6} ${py - yon * 1}`, { fill: "none", stroke: MUREKKEP, "stroke-width": 0.8, "stroke-linecap": "round" });
+  const yaprak = (px, py, yon) =>
+    yol(`M${px - 22} ${py}Q${px - 11} ${py - yon * 9} ${px} ${py - yon * 2}Q${px + 11} ${py - yon * 9} ${px + 22} ${py}M${px - 6} ${py - yon * 1}Q${px} ${py - yon * 9} ${px + 6} ${py - yon * 1}`, {
+      fill: "none",
+      stroke: MUREKKEP,
+      "stroke-width": 0.8,
+      "stroke-linecap": "round",
+    });
   g.append(
     ...tomar(bx, 1),
     ...tomar(bx + bw, -1),
@@ -199,75 +213,117 @@ export function kartusCiz({ x, y, w, h }, baslik, alt, kmBirim = 1.47) {
     s("circle", { cx: x + w / 2, cy: by - 5, r: 1.8, fill: KIREMIT, stroke: MUREKKEP, "stroke-width": 0.5 }),
     s("text", { x: x + w / 2, y: by + 27, class: "h3-kartus-baslik" }, baslik),
     s("text", { x: x + w / 2, y: by + 42, class: "h3-kartus-alt" }, alt),
-    olcekCiz({ x: x + w / 2 - 100 / kmBirim, y: by + 61 }, kmBirim),
+    olcekCiz({ x: x + w / 2 - (75 * MIL_KM) / kmBirim, y: by + 61 }, kmBirim),
   );
-  return g;
-}
-
-/** Çift çerçeve: dış ve iç çizgi arasında derece cetveli (eşit aralıklı izdüşümde her derece bir dilim), köşelerde
- *  dörtgen süs. Çerçeve harita birimiyle çizilir; gezinti katmanının dışında, haritanın üstünde durur. */
-export function cerceveCiz([gx, gy, gw, gh], izdusum) {
-  const g = s("g", { class: "h3-cerceve" });
-  const D = 2;
-  const I = 13;
-  const [b0, b1] = izdusum?.boylam ?? [18.5, 39.5];
-  const [e0, e1] = izdusum?.enlem ?? [34.8, 46.8];
-  const bx = (lon) => gx + ((lon - b0) / (b1 - b0)) * gw;
-  const ey = (lat) => gy + ((e1 - lat) / (e1 - e0)) * gh;
-  const dis = `M${gx + D} ${gy + D}H${gx + gw - D}V${gy + gh - D}H${gx + D}Z`;
-  const ic = `M${gx + I} ${gy + I}H${gx + gw - I}V${gy + gh - I}H${gx + I}Z`;
-  g.append(yol(`${dis}${ic}`, { "fill-rule": "evenodd", class: "h3-cerceve-zemin" }));
-  // Cetvel şeridi: iki ince çizgi arası; dilimler sırayla dolu.
-  const c0 = 5.5;
-  const c1 = 9.5;
-  let dolu = "";
-  const yatay = (yU, yA) => {
-    let i = 0;
-    for (let lon = Math.floor(b0); lon < b1; lon++, i++) {
-      const xa = Math.max(gx + I, bx(lon));
-      const xb = Math.min(gx + gw - I, bx(lon + 1));
-      if (xb > xa && i % 2 === 0) dolu += `M${xa} ${yU}H${xb}V${yA}H${xa}Z`;
-    }
-  };
-  const dikey = (xU, xA) => {
-    let i = 0;
-    for (let lat = Math.floor(e1); lat > e0 - 1; lat--, i++) {
-      const ya = Math.max(gy + I, ey(lat + 1));
-      const yb = Math.min(gy + gh - I, ey(lat));
-      if (yb > ya && i % 2 === 0) dolu += `M${xU} ${ya}V${yb}H${xA}V${ya}Z`;
-    }
-  };
-  yatay(gy + c0, gy + c1);
-  yatay(gy + gh - c1, gy + gh - c0);
-  dikey(gx + c0, gx + c1);
-  dikey(gx + gw - c1, gx + gw - c0);
-  g.append(
-    yol(dolu, { class: "h3-cerceve-dilim" }),
-    yol(`M${gx + c0} ${gy + c0}H${gx + gw - c0}V${gy + gh - c0}H${gx + c0}ZM${gx + c1} ${gy + c1}H${gx + gw - c1}V${gy + gh - c1}H${gx + c1}Z`, { class: "h3-cerceve-cetvel" }),
-    yol(dis, { class: "h3-cerceve-dis" }),
-    yol(ic, { class: "h3-cerceve-ic" }),
-  );
-  // Köşe süsleri: kare kutu, içinde dört yapraklı gül.
-  for (const [cx, cy] of [[gx + I / 2, gy + I / 2], [gx + gw - I / 2, gy + I / 2], [gx + I / 2, gy + gh - I / 2], [gx + gw - I / 2, gy + gh - I / 2]]) {
-    const r = I / 2 - D / 2;
-    g.append(
-      yol(`M${cx - r} ${cy - r}h${2 * r}v${2 * r}h${-2 * r}Z`, { class: "h3-cerceve-kose" }),
-      yol(`M${cx} ${cy - r * 0.8}Q${cx + r * 0.35} ${cy - r * 0.35} ${cx} ${cy}Q${cx - r * 0.35} ${cy - r * 0.35} ${cx} ${cy - r * 0.8}ZM${cx} ${cy + r * 0.8}Q${cx + r * 0.35} ${cy + r * 0.35} ${cx} ${cy}Q${cx - r * 0.35} ${cy + r * 0.35} ${cx} ${cy + r * 0.8}ZM${cx - r * 0.8} ${cy}Q${cx - r * 0.35} ${cy - r * 0.35} ${cx} ${cy}Q${cx - r * 0.35} ${cy + r * 0.35} ${cx - r * 0.8} ${cy}ZM${cx + r * 0.8} ${cy}Q${cx + r * 0.35} ${cy - r * 0.35} ${cx} ${cy}Q${cx + r * 0.35} ${cy + r * 0.35} ${cx + r * 0.8} ${cy}Z`, { class: "h3-cerceve-gul" }),
-    );
+  // Grok kartuş çizimi (rengi beyaza ayrılmış) verilirse kodla çizilen tomarın yerine o konur; yazı ve ölçek aynı.
+  if (resim) {
+    for (const el of [...g.children].filter((c) => c.localName === "path" || c.localName === "circle")) el.remove();
+    g.prepend(s("image", { href: adres(resim.dosya), x: x + (resim.dx ?? 0), y: y + (resim.dy ?? 0), width: resim.w ?? w, height: resim.h ?? h, class: "h3-kartus-resmi", preserveAspectRatio: "none" }));
   }
   return g;
 }
 
-/** Ölçek çubuğu: 0-200 km, 50 km'lik dilimler sırayla dolu; üstte sayılar. y: çubuğun alt kenarı. */
-export function olcekCiz({ x, y }, kmBirim) {
-  const yuz = 100 / kmBirim;
+/** Elle çekilmiş düz çizgi: iki uç arası hafif titrek (kusursuz geometri yok). Titreme tohumludur, her çizimde aynı. */
+function elCizgi(x0, y0, x1, y1, genlik, tohum) {
+  const boy = Math.hypot(x1 - x0, y1 - y0);
+  const n = Math.max(2, Math.round(boy / 9));
+  const nx = -(y1 - y0) / boy;
+  const ny = (x1 - x0) / boy;
+  let d = "";
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const u = t * boy;
+    const sap = i === 0 || i === n ? 0 : genlik * (0.6 * Math.sin(u / 41 + tohum) + 0.3 * Math.sin(u / 13 + tohum * 2.3) + 0.1 * Math.sin(u / 4.7 + tohum * 5.1));
+    d += `${i ? "L" : "M"}${(x0 + (x1 - x0) * t + nx * sap).toFixed(2)} ${(y0 + (y1 - y0) * t + ny * sap).toFixed(2)}`;
+  }
+  return d;
+}
+const elDortgen = (x0, y0, x1, y1, genlik, tohum) =>
+  elCizgi(x0, y0, x1, y0, genlik, tohum) + elCizgi(x1, y0, x1, y1, genlik, tohum + 1).replace(/^M/, "L") + elCizgi(x1, y1, x0, y1, genlik, tohum + 2).replace(/^M/, "L") + elCizgi(x0, y1, x0, y0, genlik, tohum + 3).replace(/^M/, "L") + "Z";
+
+/** Tezhipli çift çerçeve (derece cetveli yok: çağ dışı). Dışta kalın, içte ince mürekkep çizgisi; aradaki şeridin
+ *  ortasında yaldız çizgi, üstünde sırayla lacivert (azurit) ve zinober küçük baklava nakışları; köşelerde süs.
+ *  koseResmi verilirse (Grok PARTİ 12 köşe çizimi, rengi beyaza ayrılmış) dört köşeye aynalanarak konur. */
+export function cerceveCiz([gx, gy, gw, gh], { koseResmi = null, adres = (x) => x } = {}) {
+  const g = s("g", { class: "h3-cerceve" });
+  const D = 2;
+  const I = 13;
+  const M = (D + I) / 2;
+  const dis = elDortgen(gx + D, gy + D, gx + gw - D, gy + gh - D, 0.35, 1.7);
+  const ic = elDortgen(gx + I, gy + I, gx + gw - I, gy + gh - I, 0.3, 4.1);
+  g.append(yol(`M${gx + D} ${gy + D}H${gx + gw - D}V${gy + gh - D}H${gx + D}ZM${gx + I} ${gy + I}H${gx + gw - I}V${gy + gh - I}H${gx + I}Z`, { "fill-rule": "evenodd", class: "h3-cerceve-zemin" }));
+  g.append(yol(elDortgen(gx + M, gy + M, gx + gw - M, gy + gh - M, 0.25, 7.3), { class: "h3-cerceve-yaldiz" }));
+  // Nakış: şeridin ortasında, köşelerden uzakta, eşit aralıklı baklavalar (rengi sırayla değişir).
+  let mavi = "";
+  let kizil = "";
+  const baklava = (x, y, r) => `M${x} ${y - r}L${x + r * 0.62} ${y}L${x} ${y + r}L${x - r * 0.62} ${y}Z`;
+  const ARALIK = 24;
+  let sira = 0;
+  const kenar = (x0, y0, x1, y1) => {
+    const boy = Math.hypot(x1 - x0, y1 - y0);
+    const n = Math.floor((boy - 2 * 28) / ARALIK);
+    const bos = (boy - n * ARALIK) / 2;
+    for (let i = 0; i <= n; i++) {
+      const t = (bos + i * ARALIK) / boy;
+      const d = baklava(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 2.6);
+      if (sira++ % 2) kizil += d;
+      else mavi += d;
+    }
+  };
+  kenar(gx + M, gy + M, gx + gw - M, gy + M);
+  kenar(gx + gw - M, gy + M, gx + gw - M, gy + gh - M);
+  kenar(gx + gw - M, gy + gh - M, gx + M, gy + gh - M);
+  kenar(gx + M, gy + gh - M, gx + M, gy + M);
+  g.append(yol(mavi, { class: "h3-cerceve-nakis h3-cerceve-nakis-mavi" }), yol(kizil, { class: "h3-cerceve-nakis h3-cerceve-nakis-kizil" }));
+  g.append(yol(dis, { class: "h3-cerceve-dis" }), yol(ic, { class: "h3-cerceve-ic" }));
+  // Köşeler: Grok köşe süsü (aynalanır) ya da kodla çizilmiş dört yapraklı gül.
+  const koseler = [
+    [gx, gy, 1, 1],
+    [gx + gw, gy, -1, 1],
+    [gx, gy + gh, 1, -1],
+    [gx + gw, gy + gh, -1, -1],
+  ];
+  if (koseResmi) {
+    const B = koseResmi.boy ?? 44;
+    for (const [x, y, sx, sy] of koseler)
+      g.append(s("image", { href: adres(koseResmi.dosya), x: 0, y: 0, width: B, height: B, class: "h3-cerceve-kose-resmi", preserveAspectRatio: "xMinYMin meet", transform: `translate(${x} ${y}) scale(${sx} ${sy})` }));
+  } else {
+    for (const [x, y, sx, sy] of koseler) {
+      const cx = x + (sx * I) / 2;
+      const cy = y + (sy * I) / 2;
+      const r = I / 2 - D / 2;
+      g.append(
+        yol(`M${cx - r} ${cy - r}h${2 * r}v${2 * r}h${-2 * r}Z`, { class: "h3-cerceve-kose" }),
+        yol(
+          `M${cx} ${cy - r * 0.8}Q${cx + r * 0.35} ${cy - r * 0.35} ${cx} ${cy}Q${cx - r * 0.35} ${cy - r * 0.35} ${cx} ${cy - r * 0.8}ZM${cx} ${cy + r * 0.8}Q${cx + r * 0.35} ${cy + r * 0.35} ${cx} ${cy}Q${cx - r * 0.35} ${cy + r * 0.35} ${cx} ${cy + r * 0.8}ZM${cx - r * 0.8} ${cy}Q${cx - r * 0.35} ${cy - r * 0.35} ${cx} ${cy}Q${cx - r * 0.35} ${cy + r * 0.35} ${cx - r * 0.8} ${cy}ZM${cx + r * 0.8} ${cy}Q${cx + r * 0.35} ${cy - r * 0.35} ${cx} ${cy}Q${cx + r * 0.35} ${cy + r * 0.35} ${cx + r * 0.8} ${cy}Z`,
+          { class: "h3-cerceve-gul" },
+        ),
+      );
+    }
+  }
+  return g;
+}
+
+/** Noktalı mil ölçeği (portolan usulü): iki ince çizgi arası şerit, her 50 milde çentik ve küçük daire, aralarda 10
+ *  milde bir nokta. Mil: portolan mili, yaklaşık 1,25 km (tahminen; kaynaklar 1,2-1,3 km arası veriyor). y: şeridin
+ *  alt kenarı. Harita birimiyle çizilir: her yakınlıkta doğrudur. */
+export const MIL_KM = 1.25;
+export function olcekCiz({ x, y }, kmBirim, { mil = 150 } = {}) {
+  const birim = MIL_KM / kmBirim; // bir milin harita birimi
+  const boy = mil * birim;
   const g = s("g", { class: "h3-olcek" });
-  for (let i = 0; i < 4; i++) g.append(s("rect", { x: x + (i * yuz) / 2, y: y - 3.2, width: yuz / 2, height: 3.2, class: i % 2 ? "h3-olcek-bos" : "h3-olcek-dolu" }));
-  g.append(
-    s("rect", { x, y: y - 3.2, width: 2 * yuz, height: 3.2, class: "h3-olcek-kenar" }),
-    s("text", { x, y: y - 6 }, "0"),
-    s("text", { x: x + yuz, y: y - 6 }, "100"),
-    s("text", { x: x + 2 * yuz, y: y - 6 }, "200 km"),
-  );
+  const h = 2.6;
+  g.append(yol(elCizgi(x, y - h, x + boy, y - h, 0.12, 2.2) + elCizgi(x, y, x + boy, y, 0.12, 3.4), { class: "h3-olcek-kenar" }));
+  let centik = "";
+  let nokta = "";
+  for (let m = 0; m <= mil; m += 10) {
+    const px = x + m * birim;
+    if (m % 50 === 0) centik += `M${px.toFixed(2)} ${y - h - 1.4}V${y + 1.4}`;
+    else nokta += `M${px.toFixed(2)} ${y - h / 2}h0.01`;
+  }
+  g.append(yol(centik, { class: "h3-olcek-centik" }), yol(nokta, { class: "h3-olcek-nokta" }));
+  for (let m = 0; m <= mil; m += 50) g.append(s("circle", { cx: x + m * birim, cy: y - h - 2.6, r: 0.95, class: "h3-olcek-daire" }));
+  g.append(s("text", { x: x + boy, y: y + 7.5, class: "h3-olcek-yazi" }, `${mil} mil`));
+  g.append(s("title", {}, `${mil} mil ≈ ${Math.round(mil * MIL_KM)} km (portolan mili yaklaşık 1,25 km; tahminen)`));
   return g;
 }

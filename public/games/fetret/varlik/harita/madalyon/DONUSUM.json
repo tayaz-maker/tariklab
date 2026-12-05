@@ -1,0 +1,64 @@
+{
+ "kutu": {
+  "x": 0.2,
+  "y": 0.06,
+  "kenar": 0.6
+ },
+ "madalyonlar": {
+  "suleyman": {
+   "kaynak": "varlik/portre/kisi.suleyman.webp",
+   "sha256": "e740dea1c936422805562a4b32ad1e7145ccd3099cdcd23393bd04e667e1af30",
+   "bayt": 2844
+  },
+  "mehmed": {
+   "kaynak": "varlik/portre/kisi.mehmed.webp",
+   "sha256": "04758f3157b585123e30ae0f776d00256d1263bd7ad9c35fb50e707be329a6a3",
+   "bayt": 2910
+  },
+  "musa": {
+   "kaynak": "varlik/portre/kisi.musa.webp",
+   "sha256": "848341ba2b8e6219fe96a1960e1f1cad1f2b9e54f0c335c12e60092270746499",
+   "bayt": 3322
+  },
+  "isa": {
+   "kaynak": "varlik/portre/kisi.isa.webp",
+   "sha256": "8b79ca546088d5818b452109fde7b65dc866099de9e141ff81d2140182f3e341",
+   "bayt": 3226
+  },
+  "bizans": {
+   "kaynak": "varlik/portre/kisi.manuel2.webp",
+   "sha256": "1c35277636dfe7f89c68b3aa27c0f8ed74861a0d27689d371aa63ddba3c4c7c9",
+   "bayt": 3448
+  },
+  "sirbistan": {
+   "kaynak": "varlik/portre/kisi.stefan.webp",
+   "sha256": "3e49491ab00cb80f1baaa95afa0bdfa101264d0979a33ee718bbc5462eb18d6c",
+   "bayt": 2992
+  },
+  "eflak": {
+   "kaynak": "varlik/portre/kisi.mircea.webp",
+   "sha256": "02f614cb96bd30d30f4a06262017fa020c59dfadae7c57012b920280137d8c38",
+   "bayt": 3186
+  },
+  "germiyan": {
+   "kaynak": "varlik/portre/kisi.yakub2.webp",
+   "sha256": "d531a51869d7f5b3a94b3e926fdd64d2237f7c8ff0b6175247576317c2a8446c",
+   "bayt": 3820
+  },
+  "candar": {
+   "kaynak": "varlik/portre/kisi.isfendiyar.webp",
+   "sha256": "ebc3d637247258fcc8831e80910b37478acce069b46ebcb4969e3cf7e0747b35",
+   "bayt": 3400
+  },
+  "karaman": {
+   "kaynak": "varlik/portre/kisi.karamanoglu_mehmed.webp",
+   "sha256": "a8977785711e6fb96f22b2922bad3513048d2e22e72dd97d9a543082db3139ec",
+   "bayt": 2872
+  },
+  "aydin": {
+   "kaynak": "varlik/portre/kisi.cuneyd.webp",
+   "sha256": "d15b7433c1cc85cee672522c967d5ad877fa560303bce83598698fc7c919a0be",
+   "bayt": 3336
+  }
+ }
+}
