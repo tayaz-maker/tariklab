@@ -70,8 +70,8 @@
   "kartlar": [
     {
       "id": "timur_elcisi",
-      "baslik": "Timur'un elçisi",
-      "metin": "Timur'un ordusu batı Anadolu'da kışlıyor. Elçisi çadırına girdi: Bayezid'in oğulları ancak Emir'in gölgesinde hüküm sürebilir. Tâbiiyet bildirirsen rahat edersin; etmezsen çapulcuları yolunu bilir.",
+      "baslik": "Timur'un Elçisi",
+      "metin": "Timur'un ordusu batı Anadolu'da kışlıyor Şehzadem. Elçisi çadırınıza girdi: Bayezid'in oğulları ancak Emir'in gölgesinde hüküm sürermiş. Baş eğen rahat edermiş. Eğmeyeni çapulcular bulurmuş.",
       "etiket": "tarihte_olan",
       "kaynak": [
         "TDV-FETRET",
@@ -94,7 +94,7 @@
       "secenekler": [
         {
           "id": "tabi_ol",
-          "metin": "Tâbiiyet bildirdin, hediyeler gönderdin.",
+          "metin": "Bağlılık bildir, hediye yolla",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": -5,
@@ -109,7 +109,7 @@
         },
         {
           "id": "oyala",
-          "metin": "Elçiyi tatlı sözle oyaladın.",
+          "metin": "Elçiyi tatlı sözle oyala",
           "etiket": "alternatif",
           "zar": {
             "olasilik": 0.35,
@@ -124,7 +124,7 @@
         },
         {
           "id": "reddet",
-          "metin": "Elçiyi eli boş çevirdin: Osmanoğlu kimseye kul olmaz.",
+          "metin": "Elçiyi eli boş çevir",
           "etiket": "alternatif",
           "etki": {
             "asker": -7,
@@ -144,8 +144,8 @@
     },
     {
       "id": "gelibolu_masasi",
-      "baslik": "Gelibolu'da antlaşma masası",
-      "metin": "Bizans naibi İoannes, Venedik ve Ceneviz elçileri karşında. İstedikleri ağır: Selanik ve kıyılar, haracın kaldırılması, esirlerin iadesi. Karşılığında arkan sağlama alınacak: Rumeli'de barış, boğazlarda dost gemiler.",
+      "baslik": "Gelibolu'da Masa",
+      "metin": "Bizans naibi İoannes, Venedik ve Ceneviz elçileri karşınızda Şehzadem. İstedikleri ağır: Selanik, kıyılar, haracın kalkması, esirler. Verdikleri ise tek şey: arkanızda barış, boğazlarda dost gemi.",
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-GALLIPOLI",
@@ -171,7 +171,7 @@
       "secenekler": [
         {
           "id": "imzala",
-          "metin": "Antlaşmayı imzaladın; Selanik Bizans'a bırakıldı.",
+          "metin": "İmzala, Selanik'i Bizans'a bırak",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": 10,
@@ -200,7 +200,7 @@
         },
         {
           "id": "pazarlik",
-          "metin": "Toprak vermedin; yalnız haraçtan vazgeçtin ve esirleri saldın.",
+          "metin": "Toprak verme, haraçtan vazgeç",
           "etiket": "alternatif",
           "etki": {
             "akce": -5,
@@ -217,7 +217,7 @@
         },
         {
           "id": "reddet",
-          "metin": "Masayı dağıttın: kılıçla alınan kalemle verilmez.",
+          "metin": "Masayı dağıt",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -305,8 +305,8 @@
     },
     {
       "id": "manuel_dondu",
-      "baslik": "İmparator döndü",
-      "metin": "İmparator Manuel yıllar süren Frengistan yolculuğundan döndü. Naibin yaptığı antlaşmayı onaylayacak mı, yoksa şehzadeler arasında yeni bir oyun mu kuracak?",
+      "baslik": "İmparator Döndü",
+      "metin": "İmparator Manuel yıllar süren Frengistan yolculuğundan döndü Şehzadem. Naibinin imzaladığını onaylar mı, yoksa şehzadeler arasında yeni bir oyun mu kurar? Yüzünden okunmuyor.",
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-GALLIPOLI",
@@ -328,7 +328,7 @@
       "secenekler": [
         {
           "id": "hediye",
-          "metin": "Hoş geldin elçisi ve hediyeler gönderdin.",
+          "metin": "Hoş geldin elçisi ve hediye yolla",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -347,7 +347,7 @@
         },
         {
           "id": "umursama",
-          "metin": "İmparatorun dönüşünü görmezden geldin.",
+          "metin": "Dönüşünü görmezden gel",
           "etiket": "alternatif",
           "etki": {}
         }
@@ -662,8 +662,8 @@
     },
     {
       "id": "dulkadir_dunuru",
-      "baslik": "Dulkadır'dan dünür",
-      "metin": "Elbistan'dan haber var: Dulkadır beyi Nasıreddin Mehmed, hanedanından Emine Hatun'u sana vermeye razı. Güney sınırın sağlama bağlanır.",
+      "baslik": "Dulkadır'dan Dünür",
+      "metin": "Elbistan'dan haber var Şehzadem: Dulkadır beyi Nasıreddin Mehmed, hanedanından Emine Hatun'u size vermeye razı. Güney sınırı bir düğünle bağlanır. Düğünler de sefer kadar hesap ister.",
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-MEHMED1",
@@ -691,7 +691,7 @@
       "secenekler": [
         {
           "id": "evlen",
-          "metin": "Düğün kuruldu.",
+          "metin": "Düğünü kur",
           "etiket": "tarihte_olan",
           "kosul": {
             "enAz": {
@@ -719,7 +719,7 @@
         },
         {
           "id": "geri_cevir",
-          "metin": "Kibarca geri çevirdin.",
+          "metin": "Kibarca geri çevir",
           "etiket": "alternatif",
           "etki": {
             "hafiza": {
@@ -897,8 +897,8 @@
     },
     {
       "id": "mircea_teklifi",
-      "baslik": "Tuna'nın ötesinden haber",
-      "metin": "Eflak voyvodası Mircea adam gönderdi: Rumeli'de Süleyman'dan bezenler çok. Tuna'yı geçersen yanında olurum, diyor; kızını da verebilirim.",
+      "baslik": "Tuna'nın Ötesinden",
+      "metin": "Eflak voyvodası Mircea adam yolladı Şehzadem: Rumeli'de Süleyman'dan bezenler çokmuş. Tuna'yı geçerseniz yanınızda olurmuş. Kızını da verebilirmiş; voyvoda işini sağlam tutmayı sever.",
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-MUSA",
@@ -930,7 +930,7 @@
       "secenekler": [
         {
           "id": "nisan",
-          "metin": "Kızıyla nişanlandın; ahit bağlandı.",
+          "metin": "Kızıyla nişanlan, ahit bağla",
           "etiket": "tarihte_olan",
           "etki": {
             "hafiza": {
@@ -949,7 +949,7 @@
         },
         {
           "id": "yalniz_ahit",
-          "metin": "Yalnızca ahit bağladın.",
+          "metin": "Yalnız ahit bağla",
           "etiket": "alternatif",
           "etki": {
             "hafiza": {
@@ -1042,8 +1042,8 @@
     },
     {
       "id": "bati_beyleri",
-      "baslik": "Batı Anadolu beyleri",
-      "metin": "İzmir'de Cüneyd, Manisa'da Saruhanoğlu, Menteşeoğlu: üçü de Mehmed'in büyümesinden ürküyor. El uzatırsan tutarlar; ama Bursa tahtı beylik beyleriyle aynı safa düşer.",
+      "baslik": "Batı Anadolu Beyleri",
+      "metin": "İzmir'de Cüneyd, Manisa'da Saruhanoğlu, bir de Menteşeoğlu: üçü de Mehmed'in büyümesinden ürküyor Şehzadem. El uzatırsanız tutarlar. Yalnız Bursa tahtı o gün beylerle aynı safa düşer.",
       "etiket": "tarihte_olan",
       "kaynak": [
         "TDV-FETRET",
@@ -1072,7 +1072,7 @@
       "secenekler": [
         {
           "id": "birles",
-          "metin": "Beylerle birleştin.",
+          "metin": "Beylerle birleş",
           "etiket": "tarihte_olan",
           "etki": {
             "asker": 6,
@@ -1092,7 +1092,7 @@
         },
         {
           "id": "tek_basina",
-          "metin": "Osmanoğlu'nun işine beylik karışmaz, dedin.",
+          "metin": "Beyleri bu işe karıştırma",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -1109,8 +1109,8 @@
     },
     {
       "id": "agabeyin_eli",
-      "baslik": "Ağabeyin eli",
-      "metin": "Süleyman'dan mektup var: asker ve para gönderebilirim; yeter ki Mehmed Bursa'ya oturmasın. Karşılığını söylemiyor ama herkes biliyor: Edirne'nin gölgesinde yaşayacaksın.",
+      "baslik": "Ağabeyin Eli",
+      "metin": "Süleyman'dan mektup var Şehzadem: asker de akçe de yollarmış, yeter ki Mehmed Bursa'ya oturmasın. Karşılığını yazmamış. Yazmasına gerek de yok: Edirne'nin gölgesi uzundur.",
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-ULUBAD",
@@ -1140,7 +1140,7 @@
       "secenekler": [
         {
           "id": "kabul",
-          "metin": "Yardımı kabul ettin.",
+          "metin": "Yardımı kabul et",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": 10,
@@ -1161,7 +1161,7 @@
         },
         {
           "id": "reddet",
-          "metin": "Mektubu cevapsız bıraktın.",
+          "metin": "Mektubu cevapsız bırak",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -1232,8 +1232,8 @@
     },
     {
       "id": "venedik_yenileme",
-      "baslik": "Venedik ahdi yenilemek istiyor",
-      "metin": "Venedik elçisi geldi: Gelibolu'da yapılan ahdin yenilenmesini, karşılığında yıllık ödemeyi sürdürmeyi teklif ediyor.",
+      "baslik": "Venedik Ahdi",
+      "metin": "Venedik elçisi huzurunuzda Şehzadem: Gelibolu'da yapılan ahit yenilensin ister, yıllık ödemeyi de sürdürecekmiş. Venedikli, kârı olmayan kapıyı iki kez çalmaz.",
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-SELYMBRIA",
@@ -1260,7 +1260,7 @@
       "secenekler": [
         {
           "id": "yenile",
-          "metin": "Ahdi yeniledin.",
+          "metin": "Ahdi yenile",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": 10,
@@ -1277,7 +1277,7 @@
         },
         {
           "id": "artir",
-          "metin": "Ödemeyi iki katına çıkarmalarını istedin.",
+          "metin": "Ödemenin iki katını iste",
           "etiket": "alternatif",
           "zar": {
             "olasilik": 0.5,
@@ -1995,8 +1995,8 @@
     },
     {
       "id": "a_germiyan_yakub",
-      "baslik": "Germiyan'ın yeniden beyi",
-      "metin": "Babanın zindanından kaçıp Timur'a sığınan Germiyanoğlu Yakub, Ankara'dan sonra Kütahya'ya bey olarak döndü. Elçisi dostluk teklif ediyor, ama şartı açık: Germiyan'ın eski sınırlarını tanıyacak, babanın aldığı yerleri bir daha anmayacaksın.",
+      "baslik": "Germiyan'ın Dönen Beyi",
+      "metin": "Babanızın zindanından kaçıp Timur'a sığınan Germiyanoğlu Yakub, Kütahya'ya bey olarak döndü Şehzadem. Dostluk önerir; şartı da açık: eski sınırları tanınacak, babanızın aldığı yerler anılmayacak.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -2030,7 +2030,7 @@
       "secenekler": [
         {
           "id": "dostluk",
-          "metin": "Sınırları tanıdın, Yakub'la dostluk ahdi yaptın.",
+          "metin": "Sınırları tanı, dostluk ahdi yap",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -2047,7 +2047,7 @@
         },
         {
           "id": "soguk",
-          "metin": "Elçiyi ağırladın ama söz vermedin.",
+          "metin": "Elçiyi ağırla, söz verme",
           "etiket": "alternatif",
           "etki": {
             "hafiza": {
@@ -2057,7 +2057,7 @@
         },
         {
           "id": "tehdit",
-          "metin": "Babamın mirası pazarlık konusu olmaz, dedin.",
+          "metin": "Babamın mirası pazarlık olmaz de",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -2078,8 +2078,8 @@
     },
     {
       "id": "a_ankara_kapisi",
-      "baslik": "Ankara kalesinin anahtarı",
-      "metin": "Ankara'nın ileri gelenleri, kapıyı kime açacaklarını tartışıyor. Kale, Rum ile Bursa arasındaki yolun düğümü: kim tutarsa doğuya giden kervanı da, batıya yürüyen orduyu da o denetler. İleri gelenler, kimin kendilerini daha iyi koruyacağına bakıyor.",
+      "baslik": "Ankara'nın Anahtarı",
+      "metin": "Ankara'nın ileri gelenleri kapıyı kime açacaklarını tartışıyor Şehzadem. Kale, Rum ile Bursa arasındaki yolun düğümüdür. Onlar da kimin kendilerini daha iyi koruyacağına bakıyor.",
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
@@ -2106,7 +2106,7 @@
       "secenekler": [
         {
           "id": "berat",
-          "metin": "İleri gelenlere armağan ve muafiyet beratı yolladın.",
+          "metin": "Armağan ve muafiyet beratı yolla",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -2137,7 +2137,7 @@
         },
         {
           "id": "tehdit",
-          "metin": "Kapıyı açmazlarsa ordunun geleceğini bildirdin.",
+          "metin": "Açmazlarsa ordu gelir de",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -2151,7 +2151,7 @@
         },
         {
           "id": "bekle",
-          "metin": "Ankara'yı kendi hâline bıraktın.",
+          "metin": "Ankara'yı kendi hâline bırak",
           "etiket": "alternatif",
           "etki": {}
         }
@@ -2233,8 +2233,8 @@
     },
     {
       "id": "a_ceneviz_anadoluda",
-      "baslik": "Ceneviz elçileri Anadolu'da",
-      "metin": "Cenevizliler yalnız Rumeli'deki ağabeyinle yetinmiyor; elçileri Anadolu yakasındaki şehzadelerin kapısını da çalıyor. İstedikleri, limanlarda serbest alışveriş ve Foça ile Sakız'ın eski haracının unutulması. Karşılığında Pera'nın gemileri sana da hizmet edebilir.",
+      "baslik": "Ceneviz Elçileri",
+      "metin": "Cenevizliler Rumeli'deki ağabeyinizle yetinmiyor Şehzadem; sizin kapınızı da çaldılar. İstedikleri serbest alışveriş ve eski haracın unutulması. Karşılığında Pera'nın gemileri size de çalışırmış.",
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
@@ -2269,7 +2269,7 @@
       "secenekler": [
         {
           "id": "kabul",
-          "metin": "Limanları açtın, eski haraç defterini kapattın.",
+          "metin": "Limanları aç, haraç defterini kapat",
           "etiket": "alternatif",
           "etki": {
             "akce": -6,
@@ -2286,7 +2286,7 @@
         },
         {
           "id": "pazarlik",
-          "metin": "Haraçtan vazgeçtin ama gümrüğü artırdın.",
+          "metin": "Haraçtan vazgeç, gümrüğü artır",
           "etiket": "alternatif",
           "etki": {
             "akce": 6,
@@ -2297,7 +2297,7 @@
         },
         {
           "id": "reddet",
-          "metin": "Ağabeyimden aldığınız yetmedi mi, diye elçileri geri çevirdin.",
+          "metin": "Elçileri geri çevir",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -2313,8 +2313,8 @@
     },
     {
       "id": "a_s_esirlerin_donusu",
-      "baslik": "Esirlerin dönüşü",
-      "metin": "Antlaşmaya göre elindeki bütün Bizans ve Ceneviz esirleri, Sakız'dan alınmış yirmi beş kişi serbest kalacak; Venedik'in beş yüz esiri de Venedik elindeki Osmanlı esirlerini bırakırsa dönecek. Esirlerin bir kısmı ise senin değil, uç beylerinin elinde ve onlar için para demek.",
+      "baslik": "Esirlerin Dönüşü",
+      "metin": "Antlaşma gereği Bizans ve Ceneviz esirleri salınacak Şehzadem; Venedik'inkiler de karşılıklı. Yalnız esirlerin bir kısmı sizin değil, uç beylerinin elinde. Onlar için esir, akçe demektir.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -2341,7 +2341,7 @@
       "secenekler": [
         {
           "id": "birak",
-          "metin": "Esirleri maddeye uygun olarak salıverdin; beylere de buyruk gönderdin.",
+          "metin": "Hepsini salıver, beylere buyruk yolla",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": -6,
@@ -2361,7 +2361,7 @@
         },
         {
           "id": "kendi",
-          "metin": "Yalnız kendi elindekileri saldın; beylerinkine dokunmadın.",
+          "metin": "Yalnız kendi elindekileri sal",
           "etiket": "alternatif",
           "etki": {
             "hafiza": {
@@ -2376,7 +2376,7 @@
         },
         {
           "id": "satin_al",
-          "metin": "Beylerin esirlerini hazineden satın alıp saldın.",
+          "metin": "Beylerin esirlerini satın al, sal",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -2407,8 +2407,8 @@
     },
     {
       "id": "a_s_despotun_yukumlulugu",
-      "baslik": "Despotun yükümlülüğü",
-      "metin": "Stefan Lazarević Ankara'da babanın safında dövüşmüştü; şimdi Bizans'tan despot unvanını almış ve kendi yolunu çizmeye çalışıyor. Antlaşma ona topraklarını bırakıyor, ama bir şartla: Bayezid'e ne borçluysa sana da onu ödeyecek, haraç ve asker.",
+      "baslik": "Despotun Borcu",
+      "metin": "Stefan Lazarević Ankara'da babanızın safında dövüşmüştü Şehzadem; şimdi despot unvanıyla kendi yolunu arıyor. Antlaşma toprağını ona bırakır, bir şartla: Bayezid'e ne borçluysa size de odur.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -2439,7 +2439,7 @@
       "secenekler": [
         {
           "id": "eski_sart",
-          "metin": "Bayezid dönemindeki haraç ve asker şartında ısrar ettin.",
+          "metin": "Eski haraç ve askerde ısrar et",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": 6,
@@ -2453,7 +2453,7 @@
         },
         {
           "id": "hafiflet",
-          "metin": "Haracı bağışladın, yalnız asker istedin.",
+          "metin": "Haracı bağışla, yalnız asker iste",
           "etiket": "alternatif",
           "etki": {
             "asker": 4,
@@ -2467,7 +2467,7 @@
         },
         {
           "id": "agirlastir",
-          "metin": "Haracı artırdın, rehin olarak bir Sırp soylusu istedin.",
+          "metin": "Haracı artır, rehin iste",
           "etiket": "alternatif",
           "etki": {
             "akce": 10,
@@ -2946,8 +2946,8 @@
     },
     {
       "id": "a_s_kastilyali_elciler",
-      "baslik": "Kastilyalı elçiler",
-      "metin": "Kastilya kralının Timur'a gönderdiği elçiler İstanbul'da kışlıyor; başlarındaki Clavijo, baharda Karadeniz yoluyla Timur'un peşinden doğuya gidecek. Pera'daki adamın, elçilerin heybesine bir mektup sıkıştırmanın mümkün olduğunu söylüyor. Ama Timur'a ne yazarsan, yolda Hristiyanlar da okuyabilir.",
+      "baslik": "Kastilyalı Elçiler",
+      "metin": "Kastilya kralının Timur'a yolladığı elçiler İstanbul'da kışlıyor Şehzadem; baharda doğuya gidecekler. Heybelerine bir mektup sıkıştırmak mümkünmüş. Lakin Timur'a yazılanı yolda başkaları da okur.",
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
@@ -2974,7 +2974,7 @@
       "secenekler": [
         {
           "id": "baglilik",
-          "metin": "Timur'a bağlılığını tazeleyen bir mektup verdin.",
+          "metin": "Timur'a bağlılık mektubu ver",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -2992,7 +2992,7 @@
         },
         {
           "id": "sikayet",
-          "metin": "Mektupta kardeşlerini şikâyet ettin, Rum'un sana verilmesini istedin.",
+          "metin": "Kardeşlerini şikâyet et, Rum'u iste",
           "etiket": "alternatif",
           "etki": {
             "kin": {
@@ -3013,7 +3013,7 @@
         },
         {
           "id": "yazma",
-          "metin": "Elçileri yalnız ağırladın, mektup yazmadın.",
+          "metin": "Elçileri ağırla, mektup yazma",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -3032,8 +3032,8 @@
     },
     {
       "id": "a_s_izmirden_biat",
-      "baslik": "İzmir'den gelen biat",
-      "metin": "Cüneyd adında bir bey, kardeşiyle birlikte İzmir'i ve Ayasuluk'u ele geçirdi; Timur'un eski sahiplerine geri verdiği yerler bir kez daha el değiştirdi. Elçisi sana biat getiriyor, karşılığında Mehmed'in arka çıktığı eski beylere karşı koruma istiyor. Cüneyd'in sözü ise rüzgâr kadar sağlam.",
+      "baslik": "İzmir'den Gelen Biat",
+      "metin": "Cüneyd adında bir bey İzmir ile Ayasuluk'u ele geçirdi Şehzadem. Elçisi biat (bağlılık sözü) getirdi; karşılığında eski beylere karşı koruma ister. Cüneyd'in sözü ise rüzgâr kadar sağlamdır.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -3069,7 +3069,7 @@
       "secenekler": [
         {
           "id": "kabul",
-          "metin": "Biatı kabul ettin, Cüneyd'i korumana aldın.",
+          "metin": "Biatı kabul et, korumana al",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -3088,7 +3088,7 @@
         },
         {
           "id": "rehin",
-          "metin": "Biatı kabul ettin ama rehin olarak kardeşini istedin.",
+          "metin": "Kabul et, kardeşini rehin iste",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -3101,7 +3101,7 @@
         },
         {
           "id": "reddet",
-          "metin": "Babamın sancağını zorla alanla ahit olmaz, dedin.",
+          "metin": "Sancağı zorla alanla ahit olmaz de",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -3121,8 +3121,8 @@
     },
     {
       "id": "a_m_kutahyaya_cagri",
-      "baslik": "Kütahya'ya çağrı",
-      "metin": "Timur İzmir önünde ve seni Kütahya'daki ordugâhına çağırıyor. Gidersen ya hil'at giyip dönersin ya da babanın yanına esir düşersin. Gitmezsen, Rum'un yarısı zaten onun adını hutbede okutan beylerle dolu.",
+      "baslik": "Kütahya'ya Çağrı",
+      "metin": "Timur sizi Kütahya'daki ordugâhına çağırıyor Şehzadem. Giden ya hil'at giyip döner ya babanızın yanına esir düşer. Gitmezseniz de Rum'un yarısı hutbede onun adını okutan beylerle dolu.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -3150,7 +3150,7 @@
       "secenekler": [
         {
           "id": "elci",
-          "metin": "Gitmedin; yerine armağanlarla bir elçi yolladın.",
+          "metin": "Gitme, armağanla elçi yolla",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": -6,
@@ -3169,7 +3169,7 @@
         },
         {
           "id": "yola_cik",
-          "metin": "Yola çıktın; Çorum yakınında yolunu kestiler, sonunda elçi yolladın.",
+          "metin": "Yola çık",
           "etiket": "tarihte_olan",
           "etki": {
             "asker": -4,
@@ -3190,7 +3190,7 @@
         },
         {
           "id": "duymazdan",
-          "metin": "Çağrıyı duymazdan geldin; elçi de yollamadın.",
+          "metin": "Çağrıyı duymazdan gel",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -3937,8 +3937,8 @@
     },
     {
       "id": "a_m_anadoluyu_bolmek",
-      "baslik": "Anadolu'yu bölmek",
-      "metin": "İsa, büyük kardeş olduğu için Bursa'nın da Anadolu'nun da kendi hakkı olduğunu söylüyor. Aracı beyler bir yol öneriyor: Tokat ile Sivas'a kadar kuzey ve doğu senin, Karesi ile batının beylikleri onun olsun. Teklifi götürürsen kan dökülmeden bir sınır çizilir; ama ata tahtı Bursa'yı ona bırakmış olursun.",
+      "baslik": "Anadolu'yu Bölmek",
+      "metin": "İsa büyük kardeş olduğunu, Bursa'nın da Anadolu'nun da hakkı olduğunu söyler Şehzadem. Aracı beyler bir yol bulmuş: kuzey ve doğu sizin, batı onun. Kan dökülmez; ama ata tahtı ona kalır.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -3969,7 +3969,7 @@
       "secenekler": [
         {
           "id": "teklif",
-          "metin": "Paylaşım teklifini İsa'ya götürdün.",
+          "metin": "Paylaşım teklifini İsa'ya götür",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -3999,7 +3999,7 @@
         },
         {
           "id": "savas",
-          "metin": "Elçi yollamadan Bursa üzerine yürümeye hazırlandın.",
+          "metin": "Elçi yollama, Bursa'ya hazırlan",
           "etiket": "alternatif",
           "etki": {
             "asker": 3,
@@ -4322,8 +4322,8 @@
     },
     {
       "id": "a_m_agabeyin_elcisi",
-      "baslik": "Ağabeyin büyüklük istiyor",
-      "metin": "Süleyman'ın elçisi geldi: ağabeyin, Anadolu yakasında da kendi sözünün geçmesini, büyüklüğünün armağanla tanınmasını istiyor. Kabul edersen Rum'da rahat nefes alırsın; etmezsen onun ordusu boğazın bu yakasına daha hevesle geçer.",
+      "baslik": "Ağabeyin Büyüklüğü",
+      "metin": "Süleyman'ın elçisi geldi Şehzadem: ağabeyiniz Anadolu yakasında da sözünün geçmesini, büyüklüğünün armağanla tanınmasını ister. Tanırsanız Rum'da rahat edersiniz. Tanımazsanız ordusu daha hevesli geçer.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -4360,7 +4360,7 @@
       "secenekler": [
         {
           "id": "armagan",
-          "metin": "Armağan gönderip ağabeyinin büyüklüğünü tanıdın.",
+          "metin": "Armağan yolla, büyüklüğünü tanı",
           "etiket": "tarihte_olan",
           "kosul": {
             "enAz": {
@@ -4384,7 +4384,7 @@
         },
         {
           "id": "reddet",
-          "metin": "Taht sırayla değil, Tanrı'nın takdiriyle gelir, dedin.",
+          "metin": "Taht sırayla değil takdirle gelir de",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -4401,8 +4401,8 @@
     },
     {
       "id": "a_i_ayasuluka_elci",
-      "baslik": "Ayasuluk'a giden elçi",
-      "metin": "Timur İzmir'i aldı ve Ayasuluk'ta konaklıyor. Elindeki yerleri tutabilmek için onun menşuruna ihtiyacın var. Kutbüddin İznikî'yi atlar ve armağanlarla yollarsan Karesi'yi sana bırakabilir; yollamazsan menşuru Bursa'ya göz diken bir başkası alır.",
+      "baslik": "Ayasuluk'a Giden Elçi",
+      "metin": "Timur Ayasuluk'ta konaklıyor Şehzadem. Elinizdeki yerleri tutmak için onun menşuru (fermanı) gerek. Kutbüddin İznikî armağanlarla giderse Karesi size kalabilir. Gitmezse menşuru başkası alır.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -4434,7 +4434,7 @@
       "secenekler": [
         {
           "id": "yolla",
-          "metin": "Kutbüddin İznikî'yi atlar ve armağanlarla yolladın.",
+          "metin": "İznikî'yi atlar ve armağanla yolla",
           "etiket": "tarihte_olan",
           "kosul": {
             "enAz": {
@@ -4454,7 +4454,7 @@
         },
         {
           "id": "az",
-          "metin": "Yalnız bir mektup ve birkaç at gönderdin.",
+          "metin": "Bir mektup ve birkaç at gönder",
           "etiket": "alternatif",
           "etki": {
             "akce": -3
@@ -4474,7 +4474,7 @@
         },
         {
           "id": "yollama",
-          "metin": "Elçi yollamadın; Bursa'yı kendi kılıcınla tutacaksın.",
+          "metin": "Elçi yollama, kılıcına güven",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -4505,8 +4505,8 @@
     },
     {
       "id": "a_i_venedik_ve_tonteres",
-      "baslik": "Venedik'le ahit, Rum soylusuyla evlilik",
-      "metin": "Venedik elçileri seninle de bir ahit istiyor. Ağabeyin Süleyman ise İmparatorla dostluk kurmanı öğütlüyor; bir Bizans soylusunun, İoannes Tonteres'in kızıyla evlilik bile konuşuluyor. Bunlar Bursa'nın arkasını denizden korur; ama halk seni Rumların adamı sanabilir.",
+      "baslik": "Ahit ve Düğün",
+      "metin": "Venedik sizinle de ahit ister Şehzadem. Ağabeyiniz Süleyman ise İmparatorla dostluk öğütlüyor; bir Bizans soylusunun kızıyla evlilik bile konuşuluyor. Deniz korunur; halk ne der, o ayrı.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -4536,7 +4536,7 @@
       "secenekler": [
         {
           "id": "ikisi",
-          "metin": "Venedik'le ahit yaptın, Tonteres'in kızıyla evlendin.",
+          "metin": "Ahdi yap, Tonteres'in kızıyla evlen",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -4557,7 +4557,7 @@
         },
         {
           "id": "yalniz_ahit",
-          "metin": "Yalnız Venedik'le ticaret ahdi yaptın; evlilikten söz ettirmedin.",
+          "metin": "Yalnız Venedik'le ticaret ahdi yap",
           "etiket": "alternatif",
           "etki": {
             "akce": 4,
@@ -4568,7 +4568,7 @@
         },
         {
           "id": "reddet",
-          "metin": "İki teklifi de geri çevirdin.",
+          "metin": "İkisini de geri çevir",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -4707,8 +4707,8 @@
     },
     {
       "id": "a_i_buyuk_kardesin_hakki",
-      "baslik": "Büyük kardeşin hakkı",
-      "metin": "Aracı bir bey Mehmed'in teklifini getirdi: Tokat ve Sivas'a kadar kuzey ve doğu onun; Karesi ile batının beylikleri, Germiyan'dan Karaman'a kadar, senin olsun. Kâğıt üstünde geniş bir pay, ama o beyliklerin hepsinin bugün kendi beyi var. Bursa'yı elinde tutan büyük kardeş ise sensin.",
+      "baslik": "Büyük Kardeşin Hakkı",
+      "metin": "Aracı bir bey Mehmed'in teklifini getirdi Şehzadem: kuzey ve doğu onun, batının beylikleri sizin olsun. Kâğıtta geniş bir pay; yalnız o beyliklerin hepsinin bugün bir beyi var. Bursa ise elinizde.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -4747,7 +4747,7 @@
       "secenekler": [
         {
           "id": "reddet",
-          "metin": "Teklifi reddettin: büyük kardeş benim, taht benim.",
+          "metin": "Reddet: büyük kardeş benim de",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -4768,7 +4768,7 @@
         },
         {
           "id": "kabul",
-          "metin": "Teklifi kabul ettin; Mehmed'le sınır çizdin.",
+          "metin": "Kabul et, Mehmed'le sınır çiz",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -4786,7 +4786,7 @@
         },
         {
           "id": "oyala",
-          "metin": "Cevabı geciktirip Süleyman'a haber yolladın.",
+          "metin": "Cevabı geciktir, Süleyman'a haber sal",
           "etiket": "alternatif",
           "etki": {
             "kin": {
@@ -5209,8 +5209,8 @@
     },
     {
       "id": "a_i_kastamonuda_isfendiyar",
-      "baslik": "Kastamonu'da İsfendiyar",
-      "metin": "Candaroğlu İsfendiyar seni Kastamonu'da ağırlıyor. Mehmed'in büyümesinden o da ürküyor ve birlikte Ankara'yı kuşatmayı teklif ediyor. Yalnız ordunun yarısı onun; zafer gelirse Ankara'da kimin sözü geçeceği şimdiden belli.",
+      "baslik": "Kastamonu'da Misafir",
+      "metin": "Candaroğlu İsfendiyar sizi Kastamonu'da ağırlıyor Şehzadem; Mehmed'den o da ürker, Ankara'yı birlikte kuşatmayı önerir. Yalnız ordunun yarısı onundur. Zaferde kimin sözü geçer, şimdiden belli.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -5250,7 +5250,7 @@
       "secenekler": [
         {
           "id": "kusat",
-          "metin": "İsfendiyar'la birlikte Ankara'yı kuşattın.",
+          "metin": "İsfendiyar'la Ankara'yı kuşat",
           "etiket": "tarihte_olan",
           "etki": {
             "asker": 4,
@@ -5284,7 +5284,7 @@
         },
         {
           "id": "kis",
-          "metin": "İsfendiyar'ın yanında kışı geçirip asker topladın.",
+          "metin": "Kışı yanında geçir, asker topla",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -5301,7 +5301,7 @@
         },
         {
           "id": "ayril",
-          "metin": "Bir beyin ordusuyla Osmanlı şehrine yürümeyi reddettin.",
+          "metin": "Bir beyin ordusuyla yürümeyi reddet",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -6804,8 +6804,8 @@
     },
     {
       "id": "b_lapseki_kulesi",
-      "baslik": "Lapseki'de bir kule",
-      "metin": "Lapseki'ye vardın ama karşı yakada Gelibolu artık senin değil; geçit kapalı. Bir kule yaptırıp beklemek de mümkün, İmparator'un gemileriyle Kadıköy'den boğazı geçmek de. Manuel'in gemisine binmek, bütün Rumeli'ye ona borçlu olduğunu ilan etmek demek.",
+      "baslik": "Lapseki'de Bir Kule",
+      "metin": "Lapseki'ye vardınız Şehzadem; karşıda Gelibolu artık sizin değil, geçit kapalı. Kule yaptırıp beklemek de var, İmparator'un gemisine binmek de. O gemiye binen, Rumeli'ye borçlu çıkar.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -6846,7 +6846,7 @@
       "secenekler": [
         {
           "id": "bizans_gemisi",
-          "metin": "Manuel'in gemileriyle Kadıköy'den karşıya geçtin.",
+          "metin": "Manuel'in gemileriyle karşıya geç",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -6862,7 +6862,7 @@
         },
         {
           "id": "kule",
-          "metin": "Lapseki'ye kule yaptırdın ve Gelibolu'yu kendi gücünle almak için gemi topladın.",
+          "metin": "Kule yaptır, kendi gemini topla",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -6879,7 +6879,7 @@
         },
         {
           "id": "bekle",
-          "metin": "Kıyıda bekleyip Musa'nın Rumeli beylerini kendi safına çekmesini seyrettin.",
+          "metin": "Kıyıda bekle, seyret",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -7022,8 +7022,8 @@
     },
     {
       "id": "b_vuk_gorevi",
-      "baslik": "Vuk'a Sırbistan vaadi",
-      "metin": "Kosmidion'da sana geçen Vuk Lazarević şimdi ödülünü istiyor: ağabeyi Stefan'ın topraklarını. Yeğeni Lazar Branković de yanında. Onlara asker verip Filibe yoluyla Sırbistan'a yollarsan Stefan'ı Musa'dan koparabilirsin; ama yol Musa'nın adamlarıyla dolu.",
+      "baslik": "Vuk'un Ödülü",
+      "metin": "Kosmidion'da size geçen Vuk Lazarević ödülünü ister Şehzadem: ağabeyi Stefan'ın topraklarını. Asker verip yollarsanız Stefan'ı Musa'dan koparabilirsiniz. Yol ise Musa'nın adamlarıyla dolu.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -7054,7 +7054,7 @@
       "secenekler": [
         {
           "id": "gonder",
-          "metin": "Vuk'a ve Lazar'a asker verip Filibe yoluyla Sırbistan'a gönderdin.",
+          "metin": "Asker ver, Sırbistan'a gönder",
           "etiket": "tarihte_olan",
           "etki": {
             "asker": -4,
@@ -7092,7 +7092,7 @@
         },
         {
           "id": "yaninda",
-          "metin": "Vuk'u yanında tuttun; Sırbistan işini sonraya bıraktın.",
+          "metin": "Vuk'u yanında tut",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -7105,7 +7105,7 @@
         },
         {
           "id": "stefana",
-          "metin": "Vuk'u bir kenara bırakıp Stefan'a elçi gönderdin: kardeşini değil, seni istiyorum.",
+          "metin": "Vuk'u bırak, Stefan'a elçi yolla",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -7407,8 +7407,8 @@
     },
     {
       "id": "b_musayi_birakmayin",
-      "baslik": "Musa'yı tutun",
-      "metin": "Haber geldi: Mehmed, Musa'yla anlaşıp onu salıvermiş; Musa beylik beylik dolaşıp asker ve gemi arıyor. Karaman'a, Germiyan'a, Kastamonu'ya mektup yazıp onu tutmalarını isteyebilirsin. Ya da sürgün bir şehzadenin gezisini ciddiye almayıp kendi işine bakarsın.",
+      "baslik": "Gezgin Şehzade",
+      "metin": "Haber geldi Şehzadem: Mehmed, Musa'yla anlaşıp onu salmış. Musa beylik beylik dolaşıp asker ve gemi arıyor. Beylere yazıp onu tutturmak mümkün. Sürgünün gezisini hafife almak da mümkün.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -7447,7 +7447,7 @@
       "secenekler": [
         {
           "id": "mektup",
-          "metin": "Karaman'a, Germiyan'a ve İsfendiyar'a hediyeli mektuplar gönderdin.",
+          "metin": "Beylere hediyeli mektup yolla",
           "etiket": "tarihte_olan",
           "kosul": {
             "enAz": {
@@ -7474,7 +7474,7 @@
         },
         {
           "id": "onemseme",
-          "metin": "Sürgün bir şehzadeyi ciddiye almadın.",
+          "metin": "Sürgünü ciddiye alma",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -7491,7 +7491,7 @@
         },
         {
           "id": "adam_sal",
-          "metin": "Musa'nın peşine gizlice adam saldın.",
+          "metin": "Peşine gizlice adam sal",
           "etiket": "alternatif",
           "etki": {
             "tertip": 15,
@@ -7512,8 +7512,8 @@
     },
     {
       "id": "b_kirsehir_yemini",
-      "baslik": "Kırşehir'de yemin",
-      "metin": "Ağabeyin Mehmed'le Süleyman'a karşı anlaştın; şimdi o, anlaşmanın bedelini konuşuyor. Şartı ağır: sikke onun adına kesilecek, hutbe onun adına okunacak, sen de yemin edeceksin. Yemin dilde bir bağ, Rumeli ise uzak.",
+      "baslik": "Kırşehir'de Yemin",
+      "metin": "Ağabeyiniz Mehmed'le Süleyman'a karşı anlaştınız Şehzadem; şimdi bedel konuşuluyor. Şartı ağır: sikke ve hutbe onun adına, üstüne de yemin. Yemin dilde bir bağdır. Rumeli ise uzak.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -7549,7 +7549,7 @@
       "secenekler": [
         {
           "id": "yemin",
-          "metin": "Yemin ettin; sikke de hutbe de Mehmed'in olacak.",
+          "metin": "Yemin et; sikke ve hutbe onun olsun",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": 6,
@@ -7568,7 +7568,7 @@
         },
         {
           "id": "pazarlik",
-          "metin": "Yemin ettin ama sikke şartını kabul etmedin.",
+          "metin": "Yemin et, sikke şartını reddet",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -7596,7 +7596,7 @@
         },
         {
           "id": "tek",
-          "metin": "Mehmed'in şartlarını reddettin; anlaşma kâğıtta kalsın, yolunu kendin bulacaksın.",
+          "metin": "Şartları reddet, yolunu kendin bul",
           "etiket": "alternatif",
           "etki": {
             "asker": -3,
@@ -7617,8 +7617,8 @@
     },
     {
       "id": "b_kastamonu_kapisi",
-      "baslik": "İsfendiyar'ın kapısı",
-      "metin": "Kastamonu'da İsfendiyar Bey seni iyi ağırladı ama Rumeli'ye geçmek için gemi istediğinde yüzü asıldı: Süleyman'la arasını bozamazmış. Ya başka bir kapı çalacaksın ya da burada sabırla bekleyeceksin.",
+      "baslik": "İsfendiyar'ın Kapısı",
+      "metin": "İsfendiyar Bey sizi iyi ağırladı Şehzadem; ama Rumeli için gemi isteyince yüzü asıldı: Süleyman'la arasını bozamazmış. Ya başka kapı çalınacak ya burada sabredilecek.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -7650,7 +7650,7 @@
       "secenekler": [
         {
           "id": "karaman",
-          "metin": "Karamanoğlu'nun kapısını çalmaya gittin.",
+          "metin": "Karamanoğlu'nun kapısını çal",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -7672,7 +7672,7 @@
         },
         {
           "id": "bekle",
-          "metin": "Kastamonu'da kalıp İsfendiyar'ın gönlünü yapmaya çalıştın.",
+          "metin": "Kal, İsfendiyar'ın gönlünü yap",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -7685,7 +7685,7 @@
         },
         {
           "id": "tehdit",
-          "metin": "İsfendiyar'a, taht senin olunca bunu unutmayacağını söyledin.",
+          "metin": "\"Bunu unutmam\" de",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -7704,8 +7704,8 @@
     },
     {
       "id": "b_karaman_sofrasi",
-      "baslik": "Larende'de misafir",
-      "metin": "Karamanoğlu Mehmed Bey, Süleyman'ın mektuplarına rağmen seni sofrasına oturttu. Osmanoğullarının birbirini yemesi onun işine geliyor; bunu saklamıyor da. Karaman'ın dostları İstanbul'a kadar uzanır, diyor; kim bilir kimlere haber götürür.",
+      "baslik": "Larende'de Sofra",
+      "metin": "Karamanoğlu, Süleyman'ın mektuplarına rağmen sizi sofrasına oturttu Şehzadem. Osmanoğullarının birbirini yemesi işine gelir; saklamıyor da. Dostlarının İstanbul'a dek uzandığını söyledi.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -7735,7 +7735,7 @@
       "secenekler": [
         {
           "id": "kal",
-          "metin": "Bir süre Karaman'da kalıp beyin desteğini kazandın.",
+          "metin": "Karaman'da kal, desteğini kazan",
           "etiket": "tarihte_olan",
           "etki": {
             "asker": 2,
@@ -7750,7 +7750,7 @@
         },
         {
           "id": "bizans",
-          "metin": "Karamanoğlu'nun aracılığıyla İmparator'a gizli haber gönderdin.",
+          "metin": "Onun eliyle İmparator'a haber yolla",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -7765,7 +7765,7 @@
         },
         {
           "id": "ayril",
-          "metin": "Karaman'ın oyununa alet olmayacağını söyleyip ayrıldın.",
+          "metin": "Oyununa alet olma, ayrıl",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -8118,8 +8118,8 @@
     },
     {
       "id": "b_vitko_sozu",
-      "baslik": "Herkese aynı söz",
-      "metin": "Sırp despotu Stefan'ın voyvodası Vitko elinde senin mektubunla geldi; Sırp topraklarını kime bıraktığını soruyor. Aynı toprakları Stefan'a da, kardeşi Vuk'a da, yeğenlerine de vaat ettin. Vitko, senin ağzından yemin duymadan ve kendi adamı Türkçe metni okumadan ikna olmayacak.",
+      "baslik": "Herkese Aynı Söz",
+      "metin": "Stefan'ın voyvodası Vitko elinde mektubunuzla geldi Şehzadem: Sırp toprağı kime kalacak? Aynı yeri Stefan'a da, Vuk'a da, yeğenlerine de vaat etmiştiniz. Vitko yemin duymadan gitmeyecek.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -8148,7 +8148,7 @@
       "secenekler": [
         {
           "id": "yemin",
-          "metin": "Vitko'yu kabul edip adamına Türkçe metni okuttun ve yemin ettin.",
+          "metin": "Metni okut, yemin et",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -8170,7 +8170,7 @@
         },
         {
           "id": "dogru",
-          "metin": "Vitko'ya açık konuştun: toprak yalnız Stefan'ın olacak.",
+          "metin": "Açık konuş: toprak Stefan'ın",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -8188,7 +8188,7 @@
         },
         {
           "id": "gecistir",
-          "metin": "Vitko'yu hediyelerle oyalayıp cevabı savaş sonrasına bıraktın.",
+          "metin": "Hediyeyle oyala, sonraya bırak",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -8957,8 +8957,8 @@
     },
     {
       "id": "b_karaman_ittifaki",
-      "baslik": "Karamanoğlu'ndan ahit",
-      "metin": "Süleyman Anadolu'da büyüdükçe Karamanoğlu Mehmed Bey'in de canı sıkılıyor; ağabeyinin askerleri onun topraklarına da uzanmaya başladı. Karamanoğlu, dünkü kırgınlıkları unutup sana ahit teklif ediyor. Karaman'la el sıkışmak Süleyman'ı iki ateş arasına alır; ama Karaman'ın Osmanoğlu'na dostluğu hiç uzun sürmedi.",
+      "baslik": "Karamanoğlu'ndan Ahit",
+      "metin": "Süleyman Anadolu'da büyüdükçe Karamanoğlu'nun canı sıkılıyor Şehzadem; dünkü kırgınlığı unutup ahit önerdi. El sıkışmak Süleyman'ı iki ateş arasına alır. Karaman dostluğu ise hiç uzun sürmemiştir.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -8992,7 +8992,7 @@
       "secenekler": [
         {
           "id": "ahit",
-          "metin": "Karamanoğlu'yla ahitleştin.",
+          "metin": "Karamanoğlu'yla ahitleş",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -9008,7 +9008,7 @@
         },
         {
           "id": "sart",
-          "metin": "Ahdi kabul ettin ama Ankara'ya göz dikmemesini şart koştun.",
+          "metin": "Kabul et, Ankara'yı şart koş",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -9024,7 +9024,7 @@
         },
         {
           "id": "red",
-          "metin": "Karaman'a güvenmediğini söyleyip teklifi geri çevirdin.",
+          "metin": "Güvenmediğini söyle, geri çevir",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -9043,8 +9043,8 @@
     },
     {
       "id": "b_cuneyd_sikkesi",
-      "baslik": "İzmir'den gelen sikke",
-      "metin": "İzmir'in Cüneyd'i yine yön değiştirdi: Süleyman'a verdiği sözü unutup sana bağlılık bildiriyor, sikkesinde de seni efendisi olarak anmış. Karşılığında Süleyman'ın donanmasına karşı arka istiyor. Cüneyd'in yemini, rüzgârlı bir günde yakılmış mum gibidir.",
+      "baslik": "İzmir'den Gelen Sikke",
+      "metin": "İzmir'in Cüneyd'i yine yön değiştirdi Şehzadem: sikkesinde sizi efendisi diye anmış, Süleyman'ın donanmasına karşı arka ister. Onun yemini, rüzgârlı günde yakılmış muma benzer.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -9077,7 +9077,7 @@
       "secenekler": [
         {
           "id": "kabul",
-          "metin": "Cüneyd'in bağlılığını kabul ettin.",
+          "metin": "Bağlılığını kabul et",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -9093,7 +9093,7 @@
         },
         {
           "id": "rehine",
-          "metin": "Bağlılığını kabul ettin ama yanına rehine göndermesini şart koştun.",
+          "metin": "Kabul et, rehine iste",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -9106,7 +9106,7 @@
         },
         {
           "id": "red",
-          "metin": "Dönekle iş tutmadın.",
+          "metin": "Dönekle iş tutma",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -9232,8 +9232,8 @@
     },
     {
       "id": "b_isfendiyar_araciligi",
-      "baslik": "İsfendiyar'a mektup",
-      "metin": "Musa Kastamonu'da ama İsfendiyar onu Rumeli'ye geçirmek için gemi vermekte ağır davranıyor; Süleyman'dan çekiniyor. Eflak voyvodası Mircea'nın adamları da Sinop'a gelmek üzere. İsfendiyar'ı ikna etmek için elini kesene atman gerekebilir.",
+      "baslik": "İsfendiyar'a Mektup",
+      "metin": "Musa Kastamonu'da Şehzadem; İsfendiyar onu Rumeli'ye geçirecek gemiyi vermekte ağır davranıyor, Süleyman'dan çekiniyor. Mircea'nın adamları Sinop'a varmak üzere. Bey'i kese ikna eder gibi.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -9268,7 +9268,7 @@
       "secenekler": [
         {
           "id": "hediye",
-          "metin": "İsfendiyar'a hediyeler ve dostluk sözüyle mektup yazdın.",
+          "metin": "Hediye ve dostluk sözüyle yaz",
           "etiket": "tarihte_olan",
           "kosul": {
             "enAz": {
@@ -9289,7 +9289,7 @@
         },
         {
           "id": "tehdit",
-          "metin": "İsfendiyar'a, Musa'yı geçirmezse Kastamonu'nun yolunu bildiğini yazdın.",
+          "metin": "\"Kastamonu yolunu bilirim\" diye yaz",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -9302,7 +9302,7 @@
         },
         {
           "id": "birak",
-          "metin": "İşi Musa'ya ve Mircea'ya bıraktın.",
+          "metin": "İşi Musa'ya ve Mircea'ya bırak",
           "etiket": "alternatif",
           "etki": {
             "kin": {
@@ -9497,8 +9497,8 @@
     },
     {
       "id": "b_venedik_nabzi",
-      "baslik": "Venedik'ten gizli nabız",
-      "metin": "Bir Venedik tüccarı sarayına gelip lafı dolandırarak soruyor: Süleyman'a karşı Venedik'le iş birliğine ne dersin? Senin donanman yok, onların var. Ama Venedik'e söz vermek, Süleyman'ın da duyması demek.",
+      "baslik": "Venedik'ten Gizli Nabız",
+      "metin": "Bir Venedik tüccarı lafı dolandırıp sordu Şehzadem: Süleyman'a karşı Venedik'le iş tutar mıydınız? Sizin donanmanız yok, onların var. Yalnız Venedik'e verilen sözü Süleyman da duyar.",
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
@@ -9526,7 +9526,7 @@
       "secenekler": [
         {
           "id": "soz",
-          "metin": "Venedik'e, Süleyman yenilirse ticaret ayrıcalığı vereceğini söyledin.",
+          "metin": "Zaferde ticaret ayrıcalığı vaat et",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -9548,7 +9548,7 @@
         },
         {
           "id": "red",
-          "metin": "Frenk'le iş tutmayacağını söyledin.",
+          "metin": "Frenk'le iş tutmam de",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -9561,7 +9561,7 @@
         },
         {
           "id": "oyala",
-          "metin": "Tüccarı ağırladın, cevap vermedin.",
+          "metin": "Tüccarı ağırla, cevap verme",
           "etiket": "alternatif",
           "etki": {
             "hafiza": {
@@ -9905,8 +9905,8 @@
     },
     {
       "id": "b_dobruca_akincilari",
-      "baslik": "Mircea'nın şikâyeti",
-      "metin": "Eflak voyvodası Mircea'dan elçi geldi: Dobruca'daki akıncıların Tuna'yı geçip köylerini yağmaladığını söylüyor. Akıncılar ise Hristiyanlarla yaptığın barış yüzünden başka geçim yolu kalmadığını. Mircea'yı kızdırmak, ona Tuna'nın güneyine karışma bahanesi vermek demek.",
+      "baslik": "Mircea'nın Şikâyeti",
+      "metin": "Mircea'dan elçi geldi Şehzadem: Dobruca akıncıları Tuna'yı geçip köylerini yağmalıyormuş. Akıncılar da barış yüzünden başka geçim kalmadı der. Mircea'yı kızdırmak ona bahane vermektir.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -9937,7 +9937,7 @@
       "secenekler": [
         {
           "id": "oyala",
-          "metin": "Elçiyi tatlı sözle gönderdin; akıncılara karışmadın.",
+          "metin": "Elçiyi tatlı sözle yolla",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -9950,7 +9950,7 @@
         },
         {
           "id": "durdur",
-          "metin": "Akıncı beylerine Tuna'yı geçmeyi yasakladın.",
+          "metin": "Akıncılara Tuna'yı yasakla",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -9966,7 +9966,7 @@
         },
         {
           "id": "tazmin",
-          "metin": "Mircea'ya tazminat ödeyip akıncıları Sırp sınırına yönelttin.",
+          "metin": "Tazminat öde, akını Sırp sınırına çevir",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -9986,8 +9986,8 @@
     },
     {
       "id": "b_vuk_ricasi",
-      "baslik": "Vuk'un ricası",
-      "metin": "Sırp prensi Vuk Lazarević kapına geldi: ağabeyi Stefan ona toprak vermiyormuş. Sana şimdiden tâbi olmaya razı; karşılığında asker istiyor. Stefan ise Macar kralı Sigismund'un vasalı, Belgrad'da oturuyor.",
+      "baslik": "Vuk'un Ricası",
+      "metin": "Sırp prensi Vuk Lazarević kapınıza geldi Şehzadem: ağabeyi Stefan ona toprak vermiyormuş. Size bağlanmaya razı, karşılığında asker ister. Stefan ise Macar kralının adamı, Belgrad'da oturuyor.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -10015,7 +10015,7 @@
       "secenekler": [
         {
           "id": "asker",
-          "metin": "Vuk'a asker verdin; Sırp topraklarının bir parçası sana tâbi olarak ona kaldı.",
+          "metin": "Vuk'a asker ver",
           "etiket": "tarihte_olan",
           "etki": {
             "asker": -4,
@@ -10029,7 +10029,7 @@
         },
         {
           "id": "arabulucu",
-          "metin": "İki kardeşin arasını bulmak için elçi gönderdin.",
+          "metin": "İki kardeşin arasını bul",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -10042,7 +10042,7 @@
         },
         {
           "id": "red",
-          "metin": "Vuk'u geri çevirdin; Stefan'la ahde dokunmadın.",
+          "metin": "Vuk'u geri çevir",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -10210,8 +10210,8 @@
     },
     {
       "id": "b_sigismund_golgesi",
-      "baslik": "Belgrad'da yeni efendi",
-      "metin": "Sırp despotu Stefan, Macar kralı Sigismund'a bağlandı; karşılığında Belgrad'ı ve Maçva'yı aldı, şimdi Belgrad'ı başkent yapıyor. Kâğıt üzerinde sana da haraç ve asker borçlu. İki efendisi olan bir vasal, hangisi güçlüyse ona döner.",
+      "baslik": "Belgrad'ın Yeni Efendisi",
+      "metin": "Sırp despotu Stefan Macar kralına bağlandı, Belgrad'ı aldı, başkent yapıyor Şehzadem. Kâğıtta size de haraç ve asker borçlu. İki efendili adam, hangisi güçlüyse ona döner.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -10243,7 +10243,7 @@
       "secenekler": [
         {
           "id": "yetin",
-          "metin": "1403 ahdine göre haracını ve askerini istemekle yetindin.",
+          "metin": "Ahitteki haraç ve askerle yetin",
           "etiket": "tarihte_olan",
           "etki": {
             "mesruiyet": {
@@ -10256,7 +10256,7 @@
         },
         {
           "id": "tehdit",
-          "metin": "Stefan'a Belgrad'ın sahibinin Macar değil sen olduğunu bildirip haracını iki katına çıkardın.",
+          "metin": "Haracı iki katına çıkar",
           "etiket": "alternatif",
           "etki": {
             "akce": 8,
@@ -10270,7 +10270,7 @@
         },
         {
           "id": "vuk",
-          "metin": "Stefan'ın kardeşi Vuk'la gizli yazışmaya başladın.",
+          "metin": "Kardeşi Vuk'la gizlice yazış",
           "etiket": "alternatif",
           "etki": {
             "tertip": 15,
@@ -10287,8 +10287,8 @@
     },
     {
       "id": "b_manuel_tarafsiz",
-      "baslik": "İmparatorun sessizliği",
-      "metin": "İstanbul'daki İmparator Manuel, 1403'ten beri Osmanoğullarının kavgasına karışmıyor, kapısını hepinize aralık tutuyor. Onu kendi safına çekmek için bir elçi gönderebilirsin. Ama İmparator'un dostluğu, gazilerin gözünde senin ağır bir borcun olur.",
+      "baslik": "İmparatorun Sessizliği",
+      "metin": "İmparator Manuel kavgaya karışmıyor, kapısını hepinize aralık tutuyor Şehzadem. Onu safınıza çekmek için elçi yollanabilir. Lakin İmparator'un dostluğu, gazilerin gözünde ağır bir borçtur.",
       "tema": "diplomasi",
       "etiket": "alternatif",
       "kaynak": [
@@ -10313,7 +10313,7 @@
       "secenekler": [
         {
           "id": "elci",
-          "metin": "İmparator'a hediyeli bir elçi gönderdin.",
+          "metin": "Hediyeli bir elçi yolla",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -10332,7 +10332,7 @@
         },
         {
           "id": "tehdit",
-          "metin": "İmparator'a, tarafsızlığının da bir bedeli olacağını hatırlattın.",
+          "metin": "Tarafsızlığın da bedeli var de",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -10345,7 +10345,7 @@
         },
         {
           "id": "bekle",
-          "metin": "İmparator'u kendi hâline bıraktın.",
+          "metin": "İmparator'u kendi hâline bırak",
           "etiket": "alternatif",
           "etki": {}
         }
@@ -11224,8 +11224,8 @@
     },
     {
       "id": "c_musa_1403_ahdi",
-      "baslik": "Gelibolu ahdi kimin ahdi?",
-      "metin": "Süleyman'ın Bizans ve Venedik'le yaptığı ahit hâlâ yürürlükte sayılıyor: Selanik, kıyı kaleleri ve haraç elden gitti. Akıncıların sorusu basit: ahdi imzalayan öldü, sen de mi tanıyacaksın? İmparatorun elçisi ise eski şartların sürmesini istiyor.",
+      "baslik": "Ahit Kimin Ahdi?",
+      "metin": "Süleyman'ın Bizans ve Venedik'le yaptığı ahit hâlâ yürürlükte sayılıyor Şehzadem. Akıncılar sorar: imzalayan öldü, siz de mi tanıyacaksınız? İmparatorun elçisi ise eski şartları ister.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -11265,7 +11265,7 @@
       "secenekler": [
         {
           "id": "tanima",
-          "metin": "Ahdi tanımadığını ilan ettin; akıncılar sınırı geçti.",
+          "metin": "Ahdi tanıma, akıncıları sal",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": 6,
@@ -11288,7 +11288,7 @@
         },
         {
           "id": "tani",
-          "metin": "Ahdi tanıdın, karşılığında haracın yeniden başlamasını istedin.",
+          "metin": "Tanı, haracın yeniden başlamasını iste",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -11311,7 +11311,7 @@
         },
         {
           "id": "oyala",
-          "metin": "Ne tanıdın ne reddettin; elçiyi oyaladın.",
+          "metin": "Ne tanı ne reddet, elçiyi oyala",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -11436,8 +11436,8 @@
     },
     {
       "id": "c_musa_venedik_keseleri",
-      "baslik": "Venedik elçisinin keseleri",
-      "metin": "Venedik elçisi ordugâhına geldi: barış ve Çanakkale'den serbest geçiş istiyor, karşılığında Arnavutluk'taki yerleri için her yıl ödeme yapmayı öneriyor. Bu arada beylerinin çadırlarına da kese taşıdığı konuşuluyor. Ağabeyinden kalma bir alacak da masada.",
+      "baslik": "Venedik Elçisinin Keseleri",
+      "metin": "Venedik elçisi barış ve Çanakkale'den serbest geçiş ister Şehzadem; Arnavutluk'taki yerleri için yıllık ödeme önerir. Beylerinizin çadırına da kese taşıdığı söyleniyor. Eski bir alacak da masada.",
       "tema": "diplomasi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -11473,7 +11473,7 @@
       "secenekler": [
         {
           "id": "imzala",
-          "metin": "Antlaşmayı imzaladın; beylerin keselerine dokunmadın.",
+          "metin": "İmzala, keselere dokunma",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": 8,
@@ -11495,7 +11495,7 @@
         },
         {
           "id": "kese",
-          "metin": "İmzaladın ama beylere verilen keseleri hazineye aldırdın.",
+          "metin": "İmzala, keseleri hazineye aldır",
           "etiket": "alternatif",
           "etki": {
             "akce": 14,
@@ -11514,7 +11514,7 @@
         },
         {
           "id": "alacak",
-          "metin": "Önce ağabeyinden kalan alacağın ödenmesini istedin.",
+          "metin": "Önce eski alacağın ödenmesini iste",
           "etiket": "alternatif",
           "etki": {},
           "zar": {
