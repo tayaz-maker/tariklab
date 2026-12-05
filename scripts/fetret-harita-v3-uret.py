@@ -750,14 +750,14 @@ def zemin(tepeler, GOL, agizlar):
     lekeli = 0.045 * alan_gurultu(70) + 0.022 * alan_gurultu(16)
     tane = alan_gurultu(0.6, 1)
     # Suluboya deniz: kıyıda koyu (pigment birikir), açığa doğru söner; kıyıda turkuaz, açıkta soluk lacivert.
-    s = 0.2 + 0.36 * np.exp(-d_kara / 9) + 0.18 * np.exp(-d_kara / 28) + 0.2 * np.exp(-d_kara / 1.0) + lekeli
+    s = 0.34 + 0.3 * np.exp(-d_kara / 9) + 0.18 * np.exp(-d_kara / 28) + 0.2 * np.exp(-d_kara / 1.0) + lekeli
     s = np.clip(s * (1 + 0.12 * tane), 0, 1) * (1 - kara) * cer
     sg = np.clip(0.55 + 0.25 * np.exp(-d_gol / 1.0) + lekeli, 0, 1) * gol
     s = np.maximum(s, sg)
     karisim = (1 - np.exp(-d_kara / 30))[..., None]
-    P = np.array([0.42, 0.62, 0.7], np.float32) * (1 - karisim) + np.array([0.56, 0.66, 0.84], np.float32) * karisim
+    P = np.array([0.42, 0.62, 0.7], np.float32) * (1 - karisim) + np.array([0.47, 0.63, 0.8], np.float32) * karisim
     gri = img.mean(axis=2, keepdims=True) * 0.98
-    img = img + (gri - img) * (0.5 * s[..., None])  # yıkamanın altında kâğıdın sarısı söner
+    img = img + (gri - img) * (0.8 * s[..., None])  # yıkamanın altında kâğıdın sarısı söner
     img = img * (1 - s[..., None] + s[..., None] * P)
     # dağ gölgesi: dağların gölge (sağ) yanında yumuşak kahve
     golge = np.zeros((RH // 2, RW // 2), np.float32)
@@ -795,6 +795,38 @@ def noktalar(d_kara, kara, cer, agizlar):
     p *= ~sus[pi, pj]
     sec = rng.random(p.shape) < p
     return "".join(f"M{x:.1f} {y:.1f}h.1" for x, y in zip(X[sec], Y[sec])), int(sec.sum())
+
+
+# ---------------------------------------------------------------- 8) siyasi renk bandı: her sınır parçasının iki iç yanı
+# Elle boyanmış atlaslarda renk sınır boyunca koyulaşır, içe doğru açılır. İki şerit: dar ve koyu (sınırdan BANT[0]·2
+# içeri), geniş ve soluk (BANT[1]·2 içeri). Oyun her şeridi yolun ortasından, genişliği 2 × uzaklık olacak biçimde çizer.
+BANT = (2.0, 4.6)
+
+
+def renk_bantlari():
+    """H.sinirlar ile aynı sırada [[a_dar, a_genis], [b_dar, b_genis]]: a ilinin ve b ilinin içindeki ofset çizgileri.
+    Oyun, sahiplik değişince bandın rengini değiştirir ya da bandı gizler (iç sınırda band yok)."""
+    bolge = {k: yol_poligon(v["yol"]) for grup in ("iller", "ulkeler") for k, v in H[grup].items()}
+    # Şerit kıyıda biter (denize taşmasın): il içi ve kara içi kesişimi.
+    kara_ic = KARA.buffer(-0.4)
+    ic = {k: g.buffer(-0.25).intersection(kara_ic) for k, g in bolge.items()}
+    sonuc = []
+    for sn in H["sinirlar"]:
+        parcalar = [LineString(p) for p in alt_yollar(sn["yol"]) if len(p) > 1]
+        yan = {(k, i): [] for k in (sn["a"], sn["b"]) for i in range(len(BANT))}
+        for c in parcalar:
+            if c.length < 1:
+                continue
+            for i, uz in enumerate(BANT):
+                for d in (uz, -uz):
+                    for oc in cizgiler(c.offset_curve(d, quad_segs=2, join_style="round")):
+                        if oc.length < 0.8:
+                            continue
+                        orta = oc.interpolate(0.5, normalized=True)
+                        hedef = sn["a"] if bolge[sn["a"]].distance(orta) < bolge[sn["b"]].distance(orta) else sn["b"]
+                        yan[(hedef, i)].extend(cizgiler(oc.intersection(ic[hedef])))
+        sonuc.append([[cizgi_yolu(shapely.MultiLineString([shapely.simplify(x, 0.35) for x in yan[(k, i)] if x.length > 0.8])) for i in range(len(BANT))] for k in (sn["a"], sn["b"])])
+    return sonuc
 
 
 # ---------------------------------------------------------------- çalıştır
@@ -847,6 +879,8 @@ cikti["sanat"] = {
     "daglar": {"hat": cizgi_yolu(shapely.MultiLineString([shapely.simplify(c, 0.12) for c in dag_hat])), "tarama": cizgi_yolu(shapely.MultiLineString(dag_tarama))},
     "ormanlar": {"hat": cizgi_yolu(shapely.MultiLineString([shapely.simplify(c, 0.1) for c in orman_hat])), "govde": cizgi_yolu(shapely.MultiLineString(orman_govde)), "boya": poli_yolu(orman_boya)},
     "sus": SUS,
+    "bantlar": renk_bantlari(),
+    "bantUzaklik": list(BANT),
 }
 yol_ = f"{KOK}/veri/harita-v3.json"
 json.dump(cikti, open(yol_, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

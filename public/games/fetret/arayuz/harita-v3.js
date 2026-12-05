@@ -107,8 +107,10 @@ const DIS_JETON = {
   ceneviz: "--dis-ceneviz",
   rodos: "--h3-dis-rodos",
 };
-const disBoya = (id, oran = 55) => `color-mix(in srgb, var(${DIS_JETON[id] ?? "--dis-cevre"}) ${oran}%, #fff)`;
-const sehzadeBoya = (p, renk) => `color-mix(in srgb, var(--sehzade-${p}, ${renk}) 50%, #fff)`;
+// Atlas boyası: il içi açık bir yıkama (parşömenle çarpılır), sınır boyunca iki adımda koyulaşan bant (BANT_ORAN).
+const disBoya = (id, oran = 40) => `color-mix(in srgb, var(${DIS_JETON[id] ?? "--dis-cevre"}) ${oran}%, #fff)`;
+const sehzadeBoya = (p, renk, oran = 36) => `color-mix(in srgb, var(--sehzade-${p}, ${renk}) ${oran}%, #fff)`;
+const BANT_ORAN = [78, 54]; // dar (sınıra yapışık) ve geniş şeridin renk oranı; il içi yıkamadan (36) koyu, dar şerit genişin üstüne biner
 
 // Ekranda yazı ve işaret büyüklüğü sabit kalsın diye ölçek (ekran pikseli / harita birimi) eşikleri.
 const LOD_ESIK = [0.9, 1.9]; // altı: uzak (0); arası: orta (1); üstü: yakın (2)
@@ -275,7 +277,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   for (const [id, u] of Object.entries(H.ulkeler)) {
     const saray = u.tur === "saray";
     const el = s("path", { d: u.yol, class: saray ? "h3-ulke h3-ulke-saray" : "h3-ulke h3-ulke-cevre", "data-ulke": id });
-    el.style.fill = disBoya(id, saray ? 55 : 35);
+    el.style.fill = disBoya(id, saray ? 40 : 26);
     if (saray) {
       el.setAttribute("tabindex", "0");
       el.setAttribute("role", "button");
@@ -290,15 +292,26 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   }
   for (const a of H.adalar) {
     const el = s("path", { d: a.yol, class: "h3-ada", "data-ada": a.ad }, s("title", {}, a.belirsiz ? `${a.ad} (belirsiz)` : a.ad));
-    if (a.sahip) el.style.fill = disBoya(a.sahip, 35);
+    if (a.sahip) el.style.fill = disBoya(a.sahip, 26);
     kat.boya.append(el);
   }
 
   // --- Sınırlar: her komşu çift için ortak kenar; türü (devlet / iç / iddia) her güncellemede seçilir ---
-  const sinirEl = H.sinirlar.map((b) => {
+  // Renk bandı (üreticide hazır ofset çizgileri): her yan için dar ve geniş şerit; çizgi kalınlığı 2 × uzaklık, yani
+  // şerit sınırdan başlar. Bant boya katmanında, illerin üstünde çarpılır; rengi ve görünürlüğü guncelle() verir.
+  const bantKat = s("g", { class: "h3-bantlar" });
+  const [bantDar, bantGenis] = A.bantUzaklik;
+  const bantYolu = (d, i) => (d ? s("path", { d, class: i ? "h3-bant h3-bant-genis" : "h3-bant h3-bant-dar", style: `stroke-width:${2 * (i ? bantGenis : bantDar)}px` }) : null);
+  const sinirEl = H.sinirlar.map((b, i) => {
     const g = s("g", { class: b.yaklasik ? "h3-sinir h3-sinir-yaklasik" : "h3-sinir", "data-a": b.a, "data-b": b.b }, s("path", { d: b.yol, class: "h3-sinir-alt" }), s("path", { d: b.yol, class: "h3-sinir-ust" }));
     kat.sinir.append(g);
-    return { ...b, g };
+    const bant = (A.bantlar[i] ?? [[], []]).map((yan) => {
+      const ogeler = yan.map(bantYolu).filter(Boolean);
+      const yg = s("g", { class: "h3-bant-yan" }, ...ogeler.reverse());
+      bantKat.append(yg);
+      return yg;
+    });
+    return { ...b, g, bant };
   });
 
   // --- Boğaz geçişleri ve deniz yolları ---
@@ -397,6 +410,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     ad.append(ilEk[id]);
     if (merkez.ad && merkez.ad !== tanimIl.kisa) yazi("h3-yazi-sehir", merkez.nokta[0], merkez.nokta[1] + 16, merkez.ad, { oncelik: 5, lod: 1 });
   }
+  kat.boya.append(bantKat);
 
   // --- Yer adları (tarih denetimi): küçük nokta ve ad; uzakta gizli ---
   for (const y of H.yerler ?? []) {
@@ -710,9 +724,16 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     if (mod === "kale") return rampa(b.kale, RAMPA_KALE);
     if (mod === "arazi") return `var(${ARAZI[veri.bolge[id].arazi] ?? "--arazi-ova"})`;
     if (b.asi) return "url(#h3-asi)";
-    if (!b.sahip) return "var(--dis-cevre)";
+    if (!b.sahip) return "none"; // sahipsiz il boyasız parşömendir; sınırı kesiklidir
     if (veri.sehzade[b.sahip]) return sehzadeBoya(b.sahip, veri.sehzade[b.sahip].renk);
     return disBoya(b.sahip);
+  };
+  /** Bandın rengi: sahibi olan (isyanda olmayan) il ya da ülke; yoksa bant yok. */
+  const bantRengi = (durum, id, oran) => {
+    if (!H.iller[id]) return disBoya(id, oran);
+    const b = durum.bolgeler[id];
+    if (b.asi || !b.sahip) return null;
+    return veri.sehzade[b.sahip] ? sehzadeBoya(b.sahip, veri.sehzade[b.sahip].renk, oran) : disBoya(b.sahip, oran);
   };
   const sahibi = (durum, id) => {
     if (H.iller[id]) {
@@ -788,6 +809,12 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       const tur = iddiali(durum, b.a) || iddiali(durum, b.b) ? "iddia" : sa === sb ? "ic" : "devlet";
       b.g.setAttribute("data-tur", tur);
       b.g.classList.toggle("h3-sinir-benim", tur === "devlet" && (sa === durum.oyuncu || sb === durum.oyuncu));
+      [b.a, b.b].forEach((id, k) => {
+        const yan = b.bant[k];
+        const boyali = tur !== "ic" && bantRengi(durum, id, 0) !== null;
+        yan.style.display = boyali ? "" : "none";
+        if (boyali) for (const el of yan.children) el.style.stroke = bantRengi(durum, id, BANT_ORAN[el.classList.contains("h3-bant-genis") ? 1 : 0]);
+      });
     }
     bosalt(kat.secim);
     if (seciliIl) kat.secim.append(s("path", { d: H.iller[seciliIl].yol, class: "h3-secim-dis" }), s("path", { d: H.iller[seciliIl].yol, class: "h3-secim-ic" }));
