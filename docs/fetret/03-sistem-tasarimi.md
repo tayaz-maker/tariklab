@@ -553,9 +553,10 @@ Oyun tarihe esinlidir; oynanabilirlik önce gelir. İki senaryo vardır (`oyun_v
 **Rozet** bot zafer oranından türetilir (`rozetHesapla`): %30 ve üstü Kolay, %20-30 Orta, %10-20 Zor, %10 altı
 Çok zor. Ölçüm sayıları veride durur (`senaryolar[].olcum`); test rozetin ölçümle tuttuğunu denetler.
 
-**Eşit paket:** her şehzadeye dört il, benzer gelir ve insan gücü; kimlik meşruiyet dağılımında ve beylerin
-bağlılığında kalır (Süleyman saray ve hanedan, Mehmed halk ve Türkmenler, Musa gaziler, İsa ata tahtı). Asker ve
-akçe ölçümle ayarlanır; kalan fark buradan kapatılır. Musa bu senaryoda sürgün değil, Batı Rumeli'nin hükümdarıdır.
+**Eşit paket:** dört şehzade aynı askerle (30) ve aynı hazineyle (30) başlar; 18 ilin hepsi dağıtılır. Fark il
+dağılımındadır: becerisi yüksek olan küçük, düşük olan geniş ülke alır (Mehmed 2, Süleyman 5, Musa 5, İsa 6 il).
+Kimlik beceride, meşruiyet dağılımında ve beylerin bağlılığında kalır. Ölçümde asker ve akçe etkili bir ayar kolu
+çıkmadı; il dağılımı çıktı. Musa bu senaryoda sürgün değil, Batı Rumeli'nin hükümdarıdır.
 
 **Yeni oyun akışı:** 1) senaryo seç, 2) şehzade seç, 3) başla. Motor çağrısı:
 `M.yeniOyun(veri, { senaryo, sehzade, mod, zorluk, tohum })`. Senaryo izin vermeyen kip hata verir; zorluk seçici
@@ -573,6 +574,13 @@ olmayan senaryoda zorluk hep olağandır.
 | Rozetin dayandığı oran | `olcum.zafer[p]`, `olcum.oyun` | İpucunda "bot zafer oranı %N" yazılabilir |
 | Başlangıç paketi | `sehzadeler[p].baslangic` (yoksa `veri.sehzade[p].baslangic`) | İller, asker, akçe, meşruiyet |
 | Kurgu işareti | `kaynak` (`KURGU`) | Alternatif Tarih'te "Tarihte böyle olmadı" notu |
+| Tarih özeti (2-3 cümle, sade) | `veri.sehzade[p].tarihOzeti` | "Tarihte" üslubu; iki senaryoda da aynı |
+| Saray dili tanıtımı (tek satır) | `veri.sehzade[p].sarayTanitimi` | En çok 140 karakter |
+
+**Harita için il verisi:** `M.ilDurumu(durum, veri)` her il için şunu verir: `sahip` (şehzade ya da null), `kontrol`
+(`{ tur: sehzade / asi / sahipsiz, kim }`: fiilen kimin elinde), `kusatan` ve `kusatmaIlerlemesi` (0..1), `hakIddia`
+(ili yurdu sayan ya da ana hedefinde adı geçen öbür şehzadeler; oyun kuralı), `hukumdar` (sahibin adı), `payitaht`
+(Edirne, Bursa), `saray` (o an o ilde bulunan şehzadeler), ayrıca `ad`, `kisa`, `yaka`.
 
 ---
 

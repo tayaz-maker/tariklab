@@ -1313,7 +1313,9 @@
         "kaynak": [
           "KURGU"
         ]
-      }
+      },
+      "tarihOzeti": "Bayezid'in büyük oğullarındandır. Ankara bozgunundan sonra devlet erkânıyla Rumeli'ye geçti ve Edirne'de hüküm sürdü; 1403'te Bizans ve Latinlerle antlaşma yaptı. 1411'de kardeşi Musa karşısında yenildi ve kaçarken öldürüldü; nasıl öldürüldüğünü kaynaklar farklı anlatıyor.",
+      "sarayTanitimi": "Edirne'nin tahtı, hazinesi ve vezirleri emrinizde Şehzadem; lâkin uç beyleri sofranıza değil, kılıcınıza bakar."
     },
     {
       "id": "mehmed",
@@ -1384,7 +1386,9 @@
         "kaynak": [
           "KURGU"
         ]
-      }
+      },
+      "tarihOzeti": "Savaştan sonra Amasya-Tokat bölgesine çekildi ve Anadolu'daki mücadeleyi oradan yürüttü. Kardeşleri İsa'yı ve Musa'yı yendi; 1413'te Çamurlu'dan sonra tek hükümdar kaldı ve devleti yeniden topladı.",
+      "sarayTanitimi": "Amasya kalesi küçük, sabrınız büyük Şehzadem; Rum'un beyleri bugün komşunuz, yarın kapı kulunuz olur."
     },
     {
       "id": "musa",
@@ -1447,7 +1451,9 @@
         "kaynak": [
           "KURGU"
         ]
-      }
+      },
+      "tarihOzeti": "Ankara'da babasıyla birlikte esir düştüğü aktarılır; Timur çekilirken onu Germiyanoğlu'na bıraktı. 1409'da Eflak üzerinden Rumeli'ye geçti, 1411'de Süleyman'ı devirip Edirne'de hüküm sürdü. 1413'te Mehmed'e yenildi ve öldürüldü.",
+      "sarayTanitimi": "Ne iliniz var ne ordunuz Şehzadem; ama Tuna boyunda adınızı anan akıncılar az değil."
     },
     {
       "id": "isa",
@@ -1514,7 +1520,9 @@
         "kaynak": [
           "KURGU"
         ]
-      }
+      },
+      "tarihOzeti": "Timur henüz Anadolu'dayken Bursa'yı ele geçirdi. Kardeşi Mehmed'e yenildi, Süleyman'ın desteğiyle bir kez daha denedi ve yine yenildi. Ölüm tarihi için kaynaklar farklı anlatıyor (1403 ile 1406 arası).",
+      "sarayTanitimi": "Ata tahtı Bursa sizde Şehzadem; iki ağabeyin gölgesi de üstünüzde. Dost kapısını erken çalan kazanır."
     }
   ],
   "aktorler": [
@@ -4010,7 +4018,7 @@
           "ozet": "Rumeli'nin ve devlet erkânının sahibi; Edirne'de. En güçlü başlar, en çok düşmanı o toplar."
         },
         "mehmed": {
-          "rozet": "orta",
+          "rozet": "kolay",
           "ozet": "Amasya-Tokat'ta, Rum vilayetinin Türkmen beyleri arasında. Küçük başlar, sağlam büyür."
         },
         "musa": {
@@ -4021,12 +4029,23 @@
           "rozet": "cok_zor",
           "ozet": "Bursa ve Karesi'de; iki ağabeyin arasında sıkışmış. Tarihte ilk elenen kardeş."
         }
+      },
+      "olcum": {
+        "oyun": 300,
+        "tohum": "dogrulama",
+        "komut": "node scripts/fetret-denge.mjs --senaryo tarihi --oyun 300 --tohum dogrulama",
+        "zafer": {
+          "suleyman": 30.7,
+          "mehmed": 33,
+          "musa": 15.4,
+          "isa": 6.4
+        }
       }
     },
     {
       "id": "alternatif",
       "ad": "Alternatif Tarih",
-      "aciklama": "Oyun kuralı: dört şehzade eşit güçle başlar. Kimlikleri aynı kalır, ama hiçbirinin net üstünlüğü yoktur. Tarihte böyle olmadı.",
+      "aciklama": "Oyun kuralı: dört şehzadenin şansı eşittir. Zayıf yönü olan daha geniş ülkeyle, güçlü yönü olan daha küçüğüyle başlar. Tarihte böyle olmadı.",
       "akislar": [
         "alternatif"
       ],
@@ -4037,7 +4056,7 @@
       ],
       "sehzadeler": {
         "suleyman": {
-          "ozet": "Trakya ve Boğaz'ın sahibi: zengin iller, kalabalık saray; gazilerle arası soğuk.",
+          "ozet": "Trakya, Boğaz ve Selanik'in sahibi: zengin iller, kalabalık saray; gazilerle arası soğuk.",
           "baslangic": {
             "akce": 30,
             "asker": 30,
@@ -4047,7 +4066,8 @@
               "edirne",
               "gelibolu",
               "filibe",
-              "silistre"
+              "silistre",
+              "selanik"
             ],
             "mesruiyet": {
               "hanedan": 60,
@@ -4058,7 +4078,7 @@
           }
         },
         "mehmed": {
-          "ozet": "Rum vilayetinin beyi: sağlam kaleler, sadık Türkmenler; payitahta uzak.",
+          "ozet": "Amasya ve Tokat'ın beyi: iki sağlam kale, usta bir komutan, sadık Türkmenler; ülkesi küçük.",
           "baslangic": {
             "akce": 30,
             "asker": 30,
@@ -4066,9 +4086,7 @@
             "saray": null,
             "bolgeler": [
               "amasya",
-              "sivas",
-              "ankara",
-              "bolu"
+              "sivas"
             ],
             "mesruiyet": {
               "hanedan": 46,
@@ -4079,7 +4097,7 @@
           }
         },
         "musa": {
-          "ozet": "Batı Rumeli'nin ve uç beylerinin şehzadesi: akıncı çok, hazine dar.",
+          "ozet": "Batı Rumeli'nin ve uç beylerinin şehzadesi: akıncı çok, düzen az.",
           "baslangic": {
             "akce": 30,
             "asker": 30,
@@ -4089,7 +4107,8 @@
               "sofya",
               "nigbolu",
               "uskup",
-              "serez"
+              "serez",
+              "tirhala"
             ],
             "mesruiyet": {
               "hanedan": 40,
@@ -4100,7 +4119,7 @@
           }
         },
         "isa": {
-          "ozet": "Bursa'nın ve Batı Anadolu'nun sahibi: ata tahtı elinde, dört yanı komşu.",
+          "ozet": "Bursa'dan Ankara'ya Batı Anadolu'nun sahibi: en geniş ülke, en az savaş tecrübesi; dört yanı komşu.",
           "baslangic": {
             "akce": 30,
             "asker": 30,
@@ -4110,7 +4129,9 @@
               "bursa",
               "karesi",
               "kocaeli",
-              "eskisehir"
+              "eskisehir",
+              "ankara",
+              "bolu"
             ],
             "mesruiyet": {
               "hanedan": 56,
@@ -4119,6 +4140,18 @@
               "halk": 50
             }
           }
+        }
+      },
+      "olcum": {
+        "oyun": 300,
+        "tohum": "dogrulama",
+        "hedef": 25,
+        "komut": "node scripts/fetret-denge.mjs --senaryo alternatif --oyun 300 --tohum dogrulama",
+        "zafer": {
+          "suleyman": 28.3,
+          "mehmed": 27.7,
+          "musa": 25.3,
+          "isa": 21
         }
       }
     }

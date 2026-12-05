@@ -407,6 +407,9 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
   for (const x of dizi(oyun?.sehzadeler)) {
     const ad = `şehzade ${x.id}`;
     if (!kisiIds.has(x.tarihRef)) s.push(`${ad}: tarih kaydı yok`);
+    // Seçim ekranı metinleri: sade tarih özeti (2-3 cümle) ve tek satırlık saray dili tanıtımı.
+    if (!x.tarihOzeti || !x.sarayTanitimi) s.push(`${ad}: tarihOzeti ve sarayTanitimi zorunlu`);
+    else if (x.sarayTanitimi.length > 140) s.push(`${ad}: sarayTanitimi 140 karakteri aşmamalı`);
     beceriDenetle(ad, x.beceri);
     ozellikDenetle(ad, x.ozellikler);
     for (const b of x.baslangic.bolgeler) if (!bolgeIds.has(b)) s.push(`${ad}: bilinmeyen il ${b}`);
