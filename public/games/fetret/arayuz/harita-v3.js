@@ -155,7 +155,9 @@ function notKur(H) {
   };
   const ornek = (sinif) => {
     const svg = s("svg", { class: `h3-lejant-ornek ${sinif}`, viewBox: "0 0 28 8", width: 28, height: 8, "aria-hidden": "true" });
-    svg.append(sinif === "h3-lejant-belirsiz" ? s("text", { x: 14, y: 7, "text-anchor": "middle" }, "?") : s("path", { d: "M1 4H27" }));
+    if (sinif === "h3-lejant-belirsiz") svg.append(s("text", { x: 14, y: 7, "text-anchor": "middle" }, "?"));
+    else if (sinif === "h3-lejant-bos") svg.append(s("rect", { x: 1, y: 0.5, width: 26, height: 7 }));
+    else svg.append(s("path", { d: "M1 4H27" }), sinif === "h3-lejant-devlet" ? s("path", { d: "M1 4H27", class: "h3-lejant-ara" }) : null);
     return svg;
   };
   const satir = (sinif, metin) => el("li", {}, ornek(sinif), el("span", { textContent: metin }));
@@ -170,6 +172,10 @@ function notKur(H) {
       el(
         "ul",
         { className: "h3-lejant" },
+        satir("h3-lejant-devlet", "Devlet sınırı: çift çizgi; boya sınır boyunca koyulaşır"),
+        satir("h3-lejant-ic", "İç sınır: aynı sahibin illeri arasında"),
+        satir("h3-lejant-iddia", "İddia sınırı: isyanda ya da sahipsiz ilin sınırı"),
+        satir("h3-lejant-bos", "Sahipsiz il: boyanmamış parşömen"),
         satir("h3-lejant-yaklasik", "Yaklaşık sınır: kaynak kesin çizgi vermiyor"),
         satir("h3-lejant-belirsiz", "Belirsiz: kayıt yok ya da doğrulanamadı"),
         satir("h3-lejant-yol", "Tarihî geçiş: güzergâh yaklaşık"),
