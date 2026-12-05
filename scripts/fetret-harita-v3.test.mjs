@@ -117,7 +117,11 @@ test("sanat: her çizim katmanı dolu; bant ve bölge yazısı oyun verisiyle hi
   for (const k of ["dalgalar"]) assert.ok(A[k].length > 0, k);
   // Dağ ve orman: Grok damgaları (vektör tarama yerine); her damganın çizimi tanımlı.
   assert.ok(A.damgalar.dag.length >= 50 && A.damgalar.orman.length >= 8, "damga sayısı");
-  for (const d of [...A.damgalar.dag, ...A.damgalar.orman]) assert.ok(A.susResimleri.damga[d.r] && d.w > 0 && d.h > 0, JSON.stringify(d));
+  for (const d of [...A.damgalar.dag, ...A.damgalar.orman, ...A.damgalar.kara]) assert.ok(A.susResimleri.damga[d.r] && d.w > 0 && d.h > 0, JSON.stringify(d));
+  // Kara süsleri (PARTİ 13): az ve dağınık; birbirinden en az 120 birim uzak.
+  const kara = A.damgalar.kara;
+  assert.ok(kara.length >= 2 && kara.length <= 5, `kara süsü sayısı ${kara.length}`);
+  for (const a of kara) for (const b of kara) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 120, `${a.ad} ~ ${b.ad}`);
   const nehir = A.nehirler.map((n) => n.ad);
   for (const ad of ["Tuna", "Meriç", "Vardar", "Sakarya", "Kızılırmak", "Yeşilırmak", "Gediz", "Büyük Menderes"]) assert.ok(nehir.includes(ad), `ana nehir eksik: ${ad}`);
   assert.deepEqual(
@@ -138,6 +142,7 @@ test("sanat: süs yerleri çerçevenin içinde; zemin raster dosyaları var ve b
   assert.ok(icinde(S.pusula.x, S.pusula.y) && icinde(S.pusula2.x, S.pusula2.y));
   assert.ok(icinde(S.kartus.x, S.kartus.y) && icinde(S.kartus.x + S.kartus.w, S.kartus.y + S.kartus.h));
   for (const g of S.gemiler) assert.ok(icinde(g.x, g.y) && ["kadirga", "yelkenli"].includes(g.tur), JSON.stringify(g));
+  for (const h of S.hayvanlar) assert.ok(icinde(h.x - h.w / 2, h.y - h.h / 2) && icinde(h.x + h.w / 2, h.y + h.h / 2), JSON.stringify(h));
   const z = V3.sanat.zemin;
   assert.ok(z.x <= gx && z.y <= gy && z.x + z.w >= gx + gw && z.y + z.h >= gy + gh, "zemin çerçeveyi örtmeli");
   const boyut = (d) => statSync(join(OYUN_KOK, d)).size;
@@ -145,16 +150,21 @@ test("sanat: süs yerleri çerçevenin içinde; zemin raster dosyaları var ve b
   assert.ok(boyut(z.kucuk) < 120_000, `${z.kucuk}: ${boyut(z.kucuk)} bayt`);
 });
 
-test("sanat (M5): Grok süs çizimleri var, WebP, bütçede ve dönüşüm kaydında (PR #389 kaynağı ve SHA-256)", () => {
+test("sanat (M5, PARTİ 13): Grok süs çizimleri var, WebP, bütçede ve dönüşüm kaydında (PR #389 ve #392, SHA-256)", () => {
   const R = V3.sanat.susResimleri;
-  const dosyalar = [R.kose.dosya, R.kartus.dosya, R.kartus.kucuk, R.pusula.dosya, R.pusula.kucuk, R.yelkenli.dosya, ...Object.values(R.damga).map((d) => d.dosya), ...Object.values(R.sehir).map((d) => d.dosya)];
+  const dosyalar = [R.kose.dosya, R.kartus.dosya, R.kartus.kucuk, R.pusula.dosya, R.pusula.kucuk, R.yelkenli.dosya, R.hayvan.dosya, R.serit.dosya, R.serit.kucuk, ...Object.values(R.damga).map((d) => d.dosya), ...Object.values(R.sehir).map((d) => d.dosya)];
   const kayit = JSON.parse(readFileSync(join(OYUN_KOK, "varlik/harita/sus/DONUSUM.json"), "utf8"));
+  const kayit5 = JSON.parse(readFileSync(join(OYUN_KOK, "varlik/harita/sus/DONUSUM-ham5.json"), "utf8"));
   assert.match(kayit.kaynak, /PR #389/);
-  const cikti = new Map(kayit.susler.flatMap((x) => x.cikti.map((c) => [c.dosya, { ...c, kaynak: x.kaynak, sha256: x.sha256 }])));
+  assert.match(kayit5.kaynak, /PR #392/);
+  const cikti = new Map([...kayit.susler, ...kayit5.susler, kayit5.serit].flatMap((x) => x.cikti.map((c) => [c.dosya, { ...c, kaynak: x.kaynak, sha256: x.sha256 }])));
+  // Şerit: yatay tekrar birimi; dikey kenar aynı resmin döndürülmüşü (Grok'un dikey şeridi piksel piksel aynı).
+  assert.deepEqual(kayit5.serit.tekrar, [340, 490, 2902, 695]);
+  assert.match(kayit5.serit.dikey.sha256, /^[0-9a-f]{64}$/);
   for (const d of dosyalar) {
     const ham = readFileSync(join(OYUN_KOK, d));
     assert.equal(ham.toString("latin1", 8, 12), "WEBP", d);
-    assert.ok(ham.length < 60_000, `${d}: ${ham.length} bayt`);
+    assert.ok(ham.length < (d === R.serit.dosya ? 80_000 : 60_000), `${d}: ${ham.length} bayt`);
     const c = cikti.get(d);
     assert.ok(c, `${d}: dönüşüm kaydında yok`);
     assert.equal(c.bayt, ham.length, `${d}: kayıttaki boyut`);
@@ -254,12 +264,21 @@ test("güçler (M6): her güç ayrı renk; komşu iki güç normal görüşte ay
 test("güçler (M6): sancak ve madalyon dosyaları var; başkentler çerçevede; il momentleri her il için", () => {
   const G = V3.sanat.gucler;
   const [gx, gy, gw, gh] = V3.gorunum;
-  const madalyon = JSON.parse(readFileSync(join(OYUN_KOK, "varlik/harita/madalyon/DONUSUM.json"), "utf8")).madalyonlar;
+  const md = JSON.parse(readFileSync(join(OYUN_KOK, "varlik/harita/madalyon/DONUSUM.json"), "utf8"));
+  assert.match(md.kaynak, /PR #392/);
+  const madalyon = md.madalyonlar;
+  // Sarıklı: şehzadeler ve Müslüman beylikler; taçlı: Hristiyan hükümdarlar.
+  for (const id of ["bizans", "sirbistan", "eflak"]) assert.match(G[id].madalyon, /tahtta-2\.webp$/, id);
+  for (const id of ["suleyman", "mehmed", "musa", "isa", "germiyan", "candar", "karaman", "aydin"]) assert.match(G[id].madalyon, /tahtta-1\.webp$/, id);
   for (const [id, g] of Object.entries(G)) {
     if (g.sancak) assert.ok(existsSync(join(OYUN_KOK, `varlik/simge/sancak.${g.sancak}.svg`)), `${id}: sancak`);
     if (g.madalyon) {
       assert.ok(existsSync(join(OYUN_KOK, g.madalyon)), `${id}: madalyon`);
-      assert.ok(madalyon[id]?.kaynak.startsWith("varlik/portre/kisi."), `${id}: madalyon kaynağı`);
+      // PARTİ 13 tahttaki hükümdar minyatürü (PR #392): sarıklı ya da taçlı.
+      const ad = g.madalyon.split("/").pop().replace(".webp", "");
+      assert.ok(/^minyatur\.tahtta\.[12]\.png$/.test(madalyon[ad]?.kaynak ?? ""), `${id}: madalyon kaynağı`);
+      assert.equal(madalyon[ad].cikti.dosya, g.madalyon);
+      assert.equal(statSync(join(OYUN_KOK, g.madalyon)).size, madalyon[ad].cikti.bayt);
     }
     if (g.baskent) assert.ok(g.baskent.nokta[0] > gx && g.baskent.nokta[0] < gx + gw && g.baskent.nokta[1] > gy && g.baskent.nokta[1] < gy + gh, `${id}: başkent`);
   }

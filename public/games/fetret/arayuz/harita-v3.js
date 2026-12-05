@@ -243,8 +243,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     s("path", { d: A.noktalar, class: "h3-siglik" }),
     s("path", { d: A.dalgalar, class: "h3-dalga" }),
   );
-  // --- Kabartma: Grok dağ ve ağaç kümeleri (damga; sıradağ ve tarihî orman yerlerinde). Arkadaki önce çizilir. ---
-  const damgalar = [...(A.damgalar?.dag ?? []), ...(A.damgalar?.orman ?? [])].sort((a, b) => a.y + a.h - (b.y + b.h));
+  // --- Kabartma: Grok dağ ve ağaç kümeleri (damga; sıradağ ve tarihî orman yerlerinde), kervan ve ordugâh (PARTİ 13;
+  // az ve dağınık, yerleri üreticide). Arkadaki önce çizilir. ---
+  const damgalar = [...(A.damgalar?.dag ?? []), ...(A.damgalar?.orman ?? []), ...(A.damgalar?.kara ?? [])].sort((a, b) => a.y + a.h - (b.y + b.h));
   for (const d of damgalar) {
     const r = R.damga?.[d.r];
     if (!r) continue;
@@ -490,7 +491,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   }
   kat.boya.append(bantKat);
 
-  // --- Başkentler: güç renginde sancak (sancak işaretiyle) ve hükümdar madalyonu (PARTİ 13'e kadar portreden kesit).
+  // --- Başkentler: güç renginde sancak (sancak işaretiyle) ve hükümdar madalyonu (PARTİ 13 tahttaki hükümdar minyatürü:
+  // sarıklı ya da taçlı).
   // Sancak şehrin sağında, madalyon solunda; madalyon uzakta (LOD 0) gizli. Şehzade başkenti oyunda değişir (guncelle).
   const sancakCiz = (id) => {
     const sancak = G.GUC[id]?.sancak;
@@ -505,7 +507,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     );
   };
   const madalyonCiz = (id) =>
-    G.GUC[id]?.madalyon ? s("g", { class: "h3-isaret h3-madalyon", "data-guc": id }, s("circle", { r: 10.8, class: "h3-madalyon-halka" }), s("image", { href: adres(G.GUC[id].madalyon), x: -9, y: -9, width: 18, height: 18 })) : null;
+    G.GUC[id]?.madalyon ? s("g", { class: "h3-isaret h3-madalyon", "data-guc": id }, s("circle", { r: 12, class: "h3-madalyon-halka" }), s("image", { href: adres(G.GUC[id].madalyon), x: -10.5, y: -10.5, width: 21, height: 21 })) : null;
   const baskentKaydi = {};
   /** Sancağı şehir işaretinin sağına, madalyonu soluna koyar (yari: şehir işaretinin yarı genişliği). */
   const baskentKonumla = (k, yari) => {
@@ -513,11 +515,11 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     for (const c of k.sancak.el.children) if (c.localName !== "title") c.setAttribute("transform", `translate(${yari + 1} 0)`);
     if (!k.madalyon) return;
     const md = k.madalyon.el;
-    k.madalyon.kutu = [-yari - 23, -26, -yari - 1, -4];
-    md.firstChild.setAttribute("cx", String(-yari - 12));
-    md.firstChild.setAttribute("cy", "-15");
-    md.lastChild.setAttribute("x", String(-yari - 21));
-    md.lastChild.setAttribute("y", "-24");
+    k.madalyon.kutu = [-yari - 26, -29, -yari - 1, -4];
+    md.firstChild.setAttribute("cx", String(-yari - 13.5));
+    md.firstChild.setAttribute("cy", "-16.5");
+    md.lastChild.setAttribute("x", String(-yari - 24));
+    md.lastChild.setAttribute("y", "-27");
   };
   const baskentKur = (id, x, y, yari) => {
     const sn = sancakCiz(id);
@@ -589,6 +591,11 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   // --- Süsler (harita-v3-sus.js): kadırga ve yelkenliler, rüzgâr gülleri, kartuş, ölçek; yerleri üreticideki
   // sanat.sus alanları (dalga, nokta ve rumba bu alanlara girmez). Kartuş yakında (LOD 2) söner: haritayla büyür.
   const SUS = A.sus;
+  // Deniz süsü: Grok deniz yılanı (PARTİ 13), açık denizde; kâğıdı saydam, deniz boyası altından görünür.
+  for (const v of R.hayvan ? (SUS.hayvanlar ?? []) : []) {
+    const x = v.x - v.w / 2;
+    kat.sus.append(s("image", { href: adres(R.hayvan.dosya), x, y: v.y - v.h / 2, width: v.w, height: v.h, preserveAspectRatio: "none", class: "h3-deniz-hayvani", ...(v.yon < 0 ? { transform: `matrix(-1 0 0 1 ${2 * x + v.w} 0)` } : {}) }));
+  }
   // Gemiler: yelkenli Grok çizimi (PARTİ 12); kadırga yeniden çizime gitti, şimdilik kodla çizilir.
   for (const gemi of SUS.gemiler ?? []) {
     if (gemi.tur === "yelkenli" && R.yelkenli) {
@@ -619,7 +626,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   ertele(kat.sus);
   ertele(kat.sehir);
   // Tezhipli çift çerçeve ve köşe süsleri (derece cetveli yok: çağ dışı): gövdenin kırpmasının dışında, en üstte.
-  kok.append(ertele(cerceveCiz([gx, gy, gw, gh], { koseResmi: R.kose ? { dosya: R.kose.dosya, boy: R.kose.boy } : null, adres })));
+  // Şerit: Grok tezhip şeridi (PARTİ 13); yoksa kodla yaldız çizgi ve baklava nakış.
+  const serit = R.serit ? { dosya: resimSec(R.serit), oran: R.serit.oran } : null;
+  kok.append(ertele(cerceveCiz([gx, gy, gw, gh], { koseResmi: R.kose ? { dosya: R.kose.dosya, boy: R.kose.boy } : null, serit, adres })));
 
   const not = notKur(H);
   // Güçler listesi ve il kartı: sol altta, uygulamanın eski lejantının yerinde (v3'te o gizlenir).
@@ -838,7 +847,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     const k = 1 / Math.max(0.35, Math.min(olc, 3));
     for (const i of isaretler) {
       i.el.setAttribute("transform", `translate(${i.x} ${i.y}) scale(${k})`);
-      if (i.lod || i.enAz) i.el.classList.toggle("h3-gizli", i.lod > lod || (i.enAz && olc < i.enAz));
+      // Kuvvet değeri her zaman mantıksal olmalı: undefined verilirse toggle sınıfı tersine çevirir (her ölçekte yanıp söner).
+      if (i.lod || i.enAz) i.el.classList.toggle("h3-gizli", i.lod > lod || Boolean(i.enAz && olc < i.enAz));
     }
     for (const o of orduIsaretleri) o.el.setAttribute("transform", `translate(${o.x} ${o.y}) scale(${k})`);
     cakismaCoz();
@@ -912,9 +922,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       const [a, b, c, d] = i.kutu;
       engeller.push({ x: i.x + a * k, y: i.y + b * k, x2: i.x + c * k, y2: i.y + d * k });
     }
-    // Süsler (kartuş, pusula, ölçek) ve haritanın üstünde duran kutular (kip düğmeleri, yakınlık düğmeleri, lejant,
+    // Süsler (kartuş, pusula, ölçek, gemi, deniz yılanı) ve haritanın üstünde duran kutular (kip düğmeleri, yakınlık düğmeleri, lejant,
     // sınır notu) da engeldir: yazı onların altında kalmasın. Kutular ekran pikselinden harita birimine çevrilir.
-    for (const el of kat.sus.querySelectorAll(".h3-kartus-grup, .h3-pusula, .h3-gemi")) {
+    for (const el of kat.sus.querySelectorAll(".h3-kartus-grup, .h3-pusula, .h3-gemi, .h3-deniz-hayvani")) {
       if (el.classList.contains("h3-kartus-grup") && lod === 2) continue; // yakında kartuş gizlidir
       const b = el.getBBox();
       const m = el.transform.baseVal.consolidate()?.matrix;

@@ -188,10 +188,41 @@ SUS = {
 for g_ in SUS["gemiler"]:
     if not DENIZ.buffer(-12).contains(Point(g_["x"], g_["y"])):
         raise SystemExit(f"gemi karada ya da kıyıya çok yakın: {g_}")
+
+
+def hayvan_kutusu(v):
+    return box(v["x"] - v["w"] / 2, v["y"] - v["h"] / 2, v["x"] + v["w"] / 2, v["y"] + v["h"] / 2)
+
+
+# Deniz süsü (PARTİ 13 deniz yılanı, scripts/fetret-ham5-donustur.py): açık denizde; gemi, pusula ve kartuştan, deniz
+# adlarından ve tarihî deniz yollarından uzakta. Her biri için adaylar sırayla denenir; ilk uyan alınır.
+with Image.open(f"{KOK}/varlik/harita/sus/deniz-yilani.webp") as im_:
+    YILAN_ORAN = im_.height / im_.width
+_dolu_deniz = shapely.union_all(
+    [Point(SUS["pusula"]["x"], SUS["pusula"]["y"]).buffer(SUS["pusula"]["r"] + 10), Point(SUS["pusula2"]["x"], SUS["pusula2"]["y"]).buffer(SUS["pusula2"]["r"] + 10)]
+    + [box(SUS["kartus"]["x"] - 10, SUS["kartus"]["y"] - 10, SUS["kartus"]["x"] + SUS["kartus"]["w"] + 10, SUS["kartus"]["y"] + SUS["kartus"]["h"] + 10)]
+    + [Point(g_["x"], g_["y"]).buffer(g_["boy"] * 1.3) for g_ in SUS["gemiler"]]
+    + [LineString(d["cizgi"]).buffer(8) for d in H.get("denizYollari", []) + H.get("tarihiYollar", []) if len(d["cizgi"]) > 1]
+    + [Point(d["etiket"]).buffer(14).union(box(d["etiket"][0] - 70, d["etiket"][1] - 14, d["etiket"][0] + 70, d["etiket"][1] + 14)) for d in H["denizler"]]
+)
+SUS["hayvanlar"] = []
+for ad_, w_, yon_, adaylar_ in [
+    ("Karadeniz'in doğusu", 62, -1, [(1120, 335), (1110, 360), (1130, 305)]),
+    ("Akdeniz, Kıbrıs'ın kuzeyi", 54, 1, [(790, 840), (770, 835), (810, 845)]),
+]:
+    for x_, y_ in adaylar_:
+        v_ = {"ad": ad_, "x": x_, "y": y_, "w": w_, "h": round(w_ * YILAN_ORAN, 1), "yon": yon_}
+        k_ = hayvan_kutusu(v_)
+        if DENIZ.buffer(-3).contains(k_) and not k_.intersects(_dolu_deniz):
+            SUS["hayvanlar"].append(v_)
+            break
+    else:
+        raise SystemExit(f"deniz süsüne yer yok: {ad_}")
 SUS_ALANI = shapely.union_all(
     [Point(SUS["pusula"]["x"], SUS["pusula"]["y"]).buffer(SUS["pusula"]["r"] + 6), Point(SUS["pusula2"]["x"], SUS["pusula2"]["y"]).buffer(SUS["pusula2"]["r"] + 5)]
     + [box(v["x"] - 6, v["y"] - 6, v["x"] + v["w"] + 6, v["y"] + v["h"] + 6) for v in (SUS["kartus"],)]
     + [box(g_["x"] - g_["boy"] * 0.75, g_["y"] - g_["boy"] * 1.1, g_["x"] + g_["boy"] * 0.75, g_["y"] + g_["boy"] * 0.35) for g_ in SUS["gemiler"]]
+    + [hayvan_kutusu(v).buffer(2) for v in SUS["hayvanlar"]]
 )
 
 # Şehir ve yer noktaları: dağ ve ağaç bunların üstüne çizilmez (işaret okunur kalsın).
@@ -904,6 +935,37 @@ def orman_damgalari(daglar_):
     return out
 
 
+# Kara süsleri (PARTİ 13): az ve dağınık. (ad, resim, boylam, enlem, genişlik birim, ayna). Yerler yaklaşıktır.
+KARA_SUS = [
+    ("Konya-Aksaray kervan yolu (Sultan Hanı)", "kervan", 33.55, 38.2, 46, False),
+    ("Bozok yaylası: Türkmen obaları", "ordugah-2", 35.3, 39.55, 32, False),
+    ("Meriç ovası: Rumeli ordugâhı", "ordugah-1", 25.3, 42.05, 32, True),
+]
+
+
+def kara_damgalari(daglar_, ormanlar_, gol):
+    """Kervan ve ordugâh çizimleri: karada, göl, şehir, il adı, dağ ve ağaç damgasıyla çakışmadan. Verilen yer uymazsa
+    çevresinde 6 birimlik adımlarla aranır (en çok 30 birim); yine uymazsa üretim durur."""
+    dolu = shapely.union_all([box(d["x"] + d["w"] * 0.1, d["y"] + d["h"] * 0.15, d["x"] + d["w"] * 0.9, d["y"] + d["h"]) for d in daglar_ + ormanlar_])
+    karada = KARA.buffer(-2.0).difference(gol.buffer(3.0))
+    etiket = shapely.union_all([box(v["etiket"][0] - 26, v["etiket"][1] - 9, v["etiket"][0] + 26, v["etiket"][1] + 18) for v in H["iller"].values()])
+    yasak = shapely.union_all([SEHIR_ALANI.buffer(4.0), etiket, dolu])
+    kaymalar = sorted({(dx, dy) for dx in range(-30, 31, 6) for dy in range(-30, 31, 6)}, key=lambda k: (math.hypot(*k), k))
+    out = []
+    for ad, r, lon, lat, W, ayna in KARA_SUS:
+        h = W * oran(r)
+        cx, cy = izdus(lon, lat)
+        for dx, dy in kaymalar:
+            x, y = cx + dx, cy + dy
+            kutu = box(x - W / 2, y - h / 2, x + W / 2, y + h / 2)
+            if karada.contains(kutu) and not kutu.intersects(yasak):
+                out.append({"r": r, "x": round(x - W / 2, 1), "y": round(y - h / 2, 1), "w": W, "h": round(h, 1), "ayna": ayna, "ad": ad})
+                break
+        else:
+            raise SystemExit(f"kara süsüne yer yok: {ad}")
+    return out
+
+
 # Liman adları (portolan usulü kıyıya dik yazılır; okunurluk önce: açı ±50° ile sınırlı). Önemli limanlar kızıl mürekkep.
 # Adlar dönemin Türkçe kullanımıdır; yerler yaklaşık. (ad, boylam, enlem, önem 1/0)
 LIMANLAR = [
@@ -960,8 +1022,10 @@ SEHZADE_DESEN = {"suleyman": "yatay", "mehmed": "capraz", "musa": "nokta", "isa"
 YABANCI_DESENLER = ["izgara", "kafes", "dalga", "halka", "arti", "zikzak"]
 ADA_KOMSU = [("venedik", "atina"), ("venedik", "mora"), ("ceneviz", "aydin"), ("ceneviz", "saruhan_mentese"), ("rodos", "saruhan_mentese")]
 SANCAK = {"sirbistan": "sirp", "macaristan": "macar", "saruhan_mentese": "saruhan"}
-MADALYON = {"bizans": "manuel2", "sirbistan": "stefan", "eflak": "mircea", "germiyan": "yakub2", "candar": "isfendiyar",
-            "karaman": "karamanoglu_mehmed", "aydin": "cuneyd"}
+# Hükümdar madalyonu (PARTİ 13 tahttaki hükümdar minyatürü): sarıklı (tahtta-1) şehzadeler ve beylikler, taçlı (tahtta-2)
+# Hristiyan hükümdarlar.
+MADALYON = {"bizans": "tahtta-2", "sirbistan": "tahtta-2", "eflak": "tahtta-2", "germiyan": "tahtta-1", "candar": "tahtta-1",
+            "karaman": "tahtta-1", "aydin": "tahtta-1"}
 # Başkent (ad, boylam, enlem, not). Haritanın dışında kalanlar (Buda, Suçava, Kahire, Trabzon...) yazılmaz.
 BASKENT = {
     "bizans": ("İstanbul", None, None, ""),
@@ -1006,7 +1070,7 @@ def gucler():
         if os.path.exists(os.path.join(KOK, "varlik", "simge", f"sancak.{sancak}.svg")):
             k["sancak"] = sancak
         if g in MADALYON:
-            k["madalyon"] = f"varlik/harita/madalyon/{g}.webp"
+            k["madalyon"] = f"varlik/harita/madalyon/{MADALYON[g]}.webp"
         if g in BASKENT:
             bad, lon, lat, not_ = BASKENT[g]
             if lon is None:
@@ -1020,7 +1084,7 @@ def gucler():
                 k["baskent"]["resim"] = "sehir-sur"
         out[g] = k
     for p, d in SEHZADE_DESEN.items():
-        out[p] = {"desen": d, "sancak": p, "madalyon": f"varlik/harita/madalyon/{p}.webp"}
+        out[p] = {"desen": d, "sancak": p, "madalyon": "varlik/harita/madalyon/tahtta-1.webp"}
     return out, sorted(list(k) for k in kenar)
 
 
@@ -1051,6 +1115,7 @@ nehir_kayit, akarsu_yolu, agizlar = nehirler(GOL)
 tepeler = kabartma()
 dag_damga = dag_damgalari()
 orman_damga = orman_damgalari(dag_damga)
+kara_damga = kara_damgalari(dag_damga, orman_damga, GOL)
 guc_kayit, guc_komsu = gucler()
 img, d_kara, kara_r, cer_r = zemin(tepeler, GOL, agizlar)
 nokta_yolu, nokta_sayi = noktalar(d_kara, kara_r, cer_r, agizlar)
@@ -1090,7 +1155,7 @@ cikti["sanat"] = {
     "golIc": gol_ic,
     "nehirler": nehir_kayit,
     "akarsular": akarsu_yolu,
-    "damgalar": {"dag": dag_damga, "orman": orman_damga},
+    "damgalar": {"dag": dag_damga, "orman": orman_damga, "kara": kara_damga},
     "sus": SUS,
     "bantlar": renk_bantlari(),
     "bantUzaklik": list(BANT),
@@ -1100,7 +1165,9 @@ cikti["sanat"] = {
         "kartus": {**sus_kaydi("kartus", True)},
         "pusula": {**sus_kaydi("pusula", True), "merkez": [0.5, 0.5868], "yaricap": 0.4524},
         "yelkenli": sus_kaydi("yelkenli"),
-        "damga": {ad: sus_kaydi(ad) for ad in ("dag-1", "dag-2", "dag-4", "orman-1")},
+        "damga": {ad: sus_kaydi(ad) for ad in ("dag-1", "dag-2", "dag-4", "orman-1", "kervan", "ordugah-1", "ordugah-2")},
+        "hayvan": sus_kaydi("deniz-yilani"),
+        "serit": {**sus_kaydi("serit", True), "tekrar": "yatay; dikey kenarda saat yönünün tersine 90° döndürülür"},
         "sehir": {ad: sus_kaydi(ad) for ad in ("sehir-nehir", "sehir-sur", "sehir-hisar")},
     },
     "sehirResimleri": SEHIR_RESIMLERI,

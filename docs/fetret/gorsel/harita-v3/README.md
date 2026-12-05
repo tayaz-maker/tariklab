@@ -15,25 +15,25 @@ geometrik çizgi.
 | Dosya | Ne |
 |---|---|
 | `scripts/fetret-ham4-donustur.py` | Grok PARTİ 12 çizimlerini (PR #389) süs katmanına çevirir |
-| `scripts/fetret-madalyon.py` | Portrelerden (#374) yuvarlak hükümdar madalyonu keser |
+| `scripts/fetret-ham5-donustur.py` | Grok PARTİ 13 çizimlerini (PR #392) süs katmanına ve madalyona çevirir |
 | `scripts/fetret-harita-v3-uret.py` | Üretici: statik vektör katmanları, zemin raster'ı, güç paleti |
 | `scripts/fetret-harita-yazi-uret.py` | Harita yazısını Fondamento'dan WOFF2 olarak, "Fetret Harita" adıyla üretir |
 | `public/games/fetret/veri/harita-v3.json` | Sürüm 2'nin oyun alanları ve `sanat` (statik katmanlar) |
 | `public/games/fetret/varlik/harita/zemin.webp`, `zemin@sm.webp` | Grok parşömeni, üstünde suluboya deniz ve dağ gölgesi |
-| `public/games/fetret/varlik/harita/sus/` | Çevrilmiş Grok süsleri ve `DONUSUM.json` |
-| `public/games/fetret/varlik/harita/madalyon/` | Geçici hükümdar madalyonları ve `DONUSUM.json` |
+| `public/games/fetret/varlik/harita/sus/` | Çevrilmiş Grok süsleri, `DONUSUM.json` (PARTİ 12) ve `DONUSUM-ham5.json` (PARTİ 13) |
+| `public/games/fetret/varlik/harita/madalyon/` | Hükümdar madalyonları (PARTİ 13 minyatürleri) ve `DONUSUM.json` |
 | `public/games/fetret/varlik/yazi/harita/` | `fetret-harita.woff2` (Fondamento'dan) ve lisansı (OFL) |
 | `public/games/fetret/arayuz/harita-v3.js` | Çizim ve etkileşim (sürüm 2 mantığı) |
 | `public/games/fetret/arayuz/harita-v3-guc.js` | Güç rengi, desen, sahip ve kontrol bilgisi, güç adı yerleri |
 | `public/games/fetret/arayuz/harita-v3-sus.js` | Çerçeve, kartuş, gül, gemiler, mil ölçeği, şehir çizimleri |
 | `public/games/fetret/arayuz/harita-v3.css` | Biçim |
 
-Betik sırası: önce `fetret-ham4-donustur.py`, sonra `fetret-madalyon.py`, en son `fetret-harita-v3-uret.py`. Yazı
+Betik sırası: önce `fetret-ham4-donustur.py`, sonra `fetret-ham5-donustur.py`, en son `fetret-harita-v3-uret.py`. Yazı
 betiği bağımsızdır (fontTools ve brotli ister).
 
 ```
 python3 -I scripts/fetret-ham4-donustur.py <ham4-klasörü> public/games/fetret <kagit.png>
-python3 -I scripts/fetret-madalyon.py public/games/fetret/varlik/portre public/games/fetret
+python3 -I scripts/fetret-ham5-donustur.py <ham5-klasörü> public/games/fetret
 python3 -I scripts/fetret-harita-v3-uret.py public/games/fetret <ne-klasörü> --kagit <kagit.png>
 <venv>/bin/python -I scripts/fetret-harita-yazi-uret.py
 ```
@@ -43,22 +43,27 @@ python3 -I scripts/fetret-harita-v3-uret.py public/games/fetret <ne-klasörü> -
 - **Renkler.** Pigment paleti: sepya mürekkep (`#2a1b10`, `#5a4129`), zinober, azurit, malakit, yaldız. Neon ya da düz
   dijital renk yoktur.
 - **Rumbalar.** İnce ve seyrek. 8 ana rüzgâr siyah mürekkep, 8 yarım rüzgâr yeşil, 16 çeyrek rüzgâr kızıl.
-- **Çerçeve.** Çift çizgi arasında yaldız şerit, iç yanda mavi ve kızıl nakış, köşelerde Grok köşe süsü.
+- **Çerçeve.** Çift çizgi arasında Grok tezhip şeridi (PARTİ 13; dikey kenarda aynı resim döner, desen haritanın
+  ortasından başlar), köşelerde Grok köşe süsü. Şerit resmi yoksa kod yaldız çizgi ve mavi-kızıl nakış çizer.
 - **Ölçek.** Kartuşun içinde noktalı mil ölçeği: 150 mil, her 50 milde küçük daire. Portolan mili yaklaşık 1,25 km
   (tahminen); km değeri yalnız ipucunda yazar.
 - **Yazı.** "Fetret Harita": Fondamento'nun (OFL) WOFF2'ye çevrilmiş hali. Lisans "Fondamento" adını ayırdığı için
   çevrilen dosya yeni adla taşınır; glifler değişmedi. Bölge ve güç adları aralıklı büyük harfle, şehir adları küçük.
 - **Limanlar.** Kıyıya dik yazılır, en fazla ±50° eğilir. Önemli limanlar kızıl, ötekiler siyahtır. Kuzey hep yukarıdır.
 - **Süsler.** Kartuş, rüzgâr gülü, koka ve köşe süsü Grok çizimidir. Kadırgalar ve dalgalar Grok yeniden çizene kadar
-  kodla çizilir.
+  kodla çizilir. Açık denizde iki deniz yılanı (PARTİ 13): Karadeniz'in doğusu ve Kıbrıs'ın kuzeyi. Gemi, pusula,
+  kartuş, deniz adı ve tarihî deniz yolundan uzaktır; dalga ve sığlık noktaları altına girmez.
 - **Kabartma.** Dağ ve orman Grok damgalarıdır. Damga dik durur, şehir ve yer adının üstüne konmaz.
+- **Kara süsleri (PARTİ 13).** Az ve dağınık: Konya-Aksaray kervan yolunda kervan, Bozok yaylasında Türkmen obası,
+  Meriç ovasında otağ. Yerler yaklaşıktır; şehir, il adı, göl, dağ ve ağaçla çakışmaz.
 - **Şehirler.** Küçük şehirler sur ve kuleli küçük çizim, bayraklıdır. Büyük çizimler: Edirne (nehir kıyısı şehri),
   Bursa ve Konya (surlu şehir), Amasya (tepe kalesi). İstanbul kodla çizilen büyük vinyettir; Grok'un iki çizimi de
   minareli olduğu için 1402 Konstantinopolis'ine uymaz ve yeniden çizime gitti.
-- **Hükümdar.** Başkentte sancak ve yuvarlak madalyon durur. Madalyon geçicidir; PARTİ 13'ün oturan hükümdar
-  minyatürleri (PR #392) denetlenince değişir.
+- **Hükümdar.** Başkentte sancak ve yuvarlak madalyon durur. Madalyon PARTİ 13'ün tahttaki hükümdar minyatürüdür:
+  şehzadeler ve Müslüman beylikler için sarıklı hükümdar minderde, Bizans, Sırbistan ve Eflak için taçlı hükümdar
+  tahtta. Uzakta gizlidir, orta ve yakın ölçekte görünür.
 
-Grok dosyalarının tek tek kararı ve yeniden çizim istemleri: `HAM4-DENETIM.md`.
+Grok dosyalarının tek tek kararı ve yeniden çizim istemleri: `HAM4-DENETIM.md` (PARTİ 12), `HAM5-DENETIM.md` (PARTİ 13).
 
 ## Sahiplik netliği (M6)
 

@@ -313,6 +313,11 @@
   opacity: 0.92;
 }
 
+/* Deniz süsü: Grok deniz yılanı (renk-alfa), açık denizde; tıklamayı geçirir. */
+.h3-deniz-hayvani {
+  pointer-events: none;
+}
+
 /* ---------- Sınırlar: devlet sınırı kalın koyu çift çizgi, iç sınır ince noktalı, iddia kesikli ----------
    Katman boyayla aynı çarpım grubundadır: çift çizginin ortası beyazdır, yani arada boya görünür. */
 .h3-sinir path {
@@ -735,8 +740,8 @@
   fill: var(--h3-koyu);
 }
 
-/* Tezhipli çift çerçeve: dış kalın, iç ince çizgi; aradaki şeritte yaldız çizgi ve azurit/zinober baklava nakışı;
-   köşelerde Grok köşe süsü (yoksa kodla gül). Derece cetveli yok (çağ dışı). */
+/* Tezhipli çift çerçeve: dış kalın, iç ince çizgi; aradaki şeritte Grok tezhip şeridi (yoksa yaldız çizgi ve
+   azurit/zinober baklava nakışı); köşelerde Grok köşe süsü (yoksa kodla gül). Derece cetveli yok (çağ dışı). */
 .h3-cerceve {
   pointer-events: none;
 }

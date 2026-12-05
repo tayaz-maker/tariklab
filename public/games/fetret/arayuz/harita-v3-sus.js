@@ -244,7 +244,7 @@ const elDortgen = (x0, y0, x1, y1, genlik, tohum) =>
 /** Tezhipli çift çerçeve (derece cetveli yok: çağ dışı). Dışta kalın, içte ince mürekkep çizgisi; aradaki şeridin
  *  ortasında yaldız çizgi, üstünde sırayla lacivert (azurit) ve zinober küçük baklava nakışları; köşelerde süs.
  *  koseResmi verilirse (Grok PARTİ 12 köşe çizimi, rengi beyaza ayrılmış) dört köşeye aynalanarak konur. */
-export function cerceveCiz([gx, gy, gw, gh], { koseResmi = null, adres = (x) => x } = {}) {
+export function cerceveCiz([gx, gy, gw, gh], { koseResmi = null, serit = null, adres = (x) => x } = {}) {
   const g = s("g", { class: "h3-cerceve" });
   const D = 2;
   const I = 13;
@@ -252,29 +252,8 @@ export function cerceveCiz([gx, gy, gw, gh], { koseResmi = null, adres = (x) => 
   const dis = elDortgen(gx + D, gy + D, gx + gw - D, gy + gh - D, 0.35, 1.7);
   const ic = elDortgen(gx + I, gy + I, gx + gw - I, gy + gh - I, 0.3, 4.1);
   g.append(yol(`M${gx + D} ${gy + D}H${gx + gw - D}V${gy + gh - D}H${gx + D}ZM${gx + I} ${gy + I}H${gx + gw - I}V${gy + gh - I}H${gx + I}Z`, { "fill-rule": "evenodd", class: "h3-cerceve-zemin" }));
-  g.append(yol(elDortgen(gx + M, gy + M, gx + gw - M, gy + gh - M, 0.25, 7.3), { class: "h3-cerceve-yaldiz" }));
-  // Nakış: şeridin ortasında, köşelerden uzakta, eşit aralıklı baklavalar (rengi sırayla değişir).
-  let mavi = "";
-  let kizil = "";
-  const baklava = (x, y, r) => `M${x} ${y - r}L${x + r * 0.62} ${y}L${x} ${y + r}L${x - r * 0.62} ${y}Z`;
-  const ARALIK = 24;
-  let sira = 0;
-  const kenar = (x0, y0, x1, y1) => {
-    const boy = Math.hypot(x1 - x0, y1 - y0);
-    const n = Math.floor((boy - 2 * 28) / ARALIK);
-    const bos = (boy - n * ARALIK) / 2;
-    for (let i = 0; i <= n; i++) {
-      const t = (bos + i * ARALIK) / boy;
-      const d = baklava(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 2.6);
-      if (sira++ % 2) kizil += d;
-      else mavi += d;
-    }
-  };
-  kenar(gx + M, gy + M, gx + gw - M, gy + M);
-  kenar(gx + gw - M, gy + M, gx + gw - M, gy + gh - M);
-  kenar(gx + gw - M, gy + gh - M, gx + M, gy + gh - M);
-  kenar(gx + M, gy + gh - M, gx + M, gy + M);
-  g.append(yol(mavi, { class: "h3-cerceve-nakis h3-cerceve-nakis-mavi" }), yol(kizil, { class: "h3-cerceve-nakis h3-cerceve-nakis-kizil" }));
+  if (serit) seritCiz(g, [gx, gy, gw, gh], D, I, serit, adres);
+  else nakisCiz(g, [gx, gy, gw, gh], M);
   g.append(yol(dis, { class: "h3-cerceve-dis" }), yol(ic, { class: "h3-cerceve-ic" }));
   // Köşeler: Grok köşe süsü (aynalanır) ya da kodla çizilmiş dört yapraklı gül.
   const koseler = [
@@ -302,6 +281,57 @@ export function cerceveCiz([gx, gy, gw, gh], { koseResmi = null, adres = (x) => 
     }
   }
   return g;
+}
+
+/** Tezhip şeridi (Grok, PARTİ 13): dış ve iç çizgi arasındaki banda yatay resim desen olarak döşenir; sol ve sağ kenarda
+ *  aynı resim saat yönünün tersine 90° döner (Grok'un dikey şeridiyle piksel piksel aynı). Desen haritanın ortasından
+ *  başlar: iki yan simetrik kalır. Köşe kareleri boş kalır, üstüne köşe süsü gelir. */
+function seritCiz(g, [gx, gy, gw, gh], D, I, serit, adres) {
+  const B = I - D - 1; // bant yüksekliği: iki çizginin yarım birim içinde
+  const P = B / serit.oran; // tekrar boyu
+  const ust = gy + D + 0.5;
+  const sol = gx + D + 0.5;
+  const ox = gx + gw / 2 - P / 2;
+  const oy = gy + gh / 2 - P / 2;
+  // Desen karesinin yüksekliği iki karşı bandın arası: üst ve alt (sol ve sağ) bant aynı satıra denk gelir.
+  const desen = (id, donus, ara) =>
+    s(
+      "pattern",
+      { id, patternUnits: "userSpaceOnUse", width: P, height: ara, patternTransform: donus },
+      s("image", { href: adres(serit.dosya), x: 0, y: 0, width: P, height: B, preserveAspectRatio: "none" }),
+    );
+  g.append(
+    s("defs", {}, desen("h3-serit-yatay", `translate(${ox} ${ust})`, gh - 2 * D - 1 - B), desen("h3-serit-dikey", `translate(${sol} ${oy + P}) rotate(-90)`, gw - 2 * D - 1 - B)),
+    yol(`M${gx + I} ${ust}H${gx + gw - I}v${B}H${gx + I}ZM${gx + I} ${gy + gh - D - 0.5 - B}H${gx + gw - I}v${B}H${gx + I}Z`, { class: "h3-cerceve-serit", fill: "url(#h3-serit-yatay)" }),
+    yol(`M${sol} ${gy + I}v${gh - 2 * I}h${B}V${gy + I}ZM${gx + gw - D - 0.5 - B} ${gy + I}v${gh - 2 * I}h${B}V${gy + I}Z`, { class: "h3-cerceve-serit", fill: "url(#h3-serit-dikey)" }),
+  );
+}
+
+/** Kodla nakış (şerit resmi yoksa): şeridin ortasında yaldız çizgi ve eşit aralıklı baklavalar (rengi sırayla değişir). */
+function nakisCiz(g, [gx, gy, gw, gh], M) {
+  g.append(yol(elDortgen(gx + M, gy + M, gx + gw - M, gy + gh - M, 0.25, 7.3), { class: "h3-cerceve-yaldiz" }));
+  // Nakış: şeridin ortasında, köşelerden uzakta, eşit aralıklı baklavalar (rengi sırayla değişir).
+  let mavi = "";
+  let kizil = "";
+  const baklava = (x, y, r) => `M${x} ${y - r}L${x + r * 0.62} ${y}L${x} ${y + r}L${x - r * 0.62} ${y}Z`;
+  const ARALIK = 24;
+  let sira = 0;
+  const kenar = (x0, y0, x1, y1) => {
+    const boy = Math.hypot(x1 - x0, y1 - y0);
+    const n = Math.floor((boy - 2 * 28) / ARALIK);
+    const bos = (boy - n * ARALIK) / 2;
+    for (let i = 0; i <= n; i++) {
+      const t = (bos + i * ARALIK) / boy;
+      const d = baklava(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 2.6);
+      if (sira++ % 2) kizil += d;
+      else mavi += d;
+    }
+  };
+  kenar(gx + M, gy + M, gx + gw - M, gy + M);
+  kenar(gx + gw - M, gy + M, gx + gw - M, gy + gh - M);
+  kenar(gx + gw - M, gy + gh - M, gx + M, gy + gh - M);
+  kenar(gx + M, gy + gh - M, gx + M, gy + M);
+  g.append(yol(mavi, { class: "h3-cerceve-nakis h3-cerceve-nakis-mavi" }), yol(kizil, { class: "h3-cerceve-nakis h3-cerceve-nakis-kizil" }));
 }
 
 /** Noktalı mil ölçeği (portolan usulü): iki ince çizgi arası şerit, her 50 milde çentik ve küçük daire, aralarda 10

@@ -110,11 +110,29 @@ kullanıcı kontrol edecek**. Varlık kaydı A035.
 | `varlik/harita/sus/orman-1.webp` | Ağaç kümesi | `orman.kume.1` |
 | `varlik/harita/zemin*.webp` (içinde) | Parşömen sayfası | `harita.zemin.2` |
 
-**Madalyonlar (geçici).** `varlik/harita/madalyon/*.webp`: haritada başkentin yanında duran 11 yuvarlak hükümdar
-madalyonu. #374'teki kurgusal portrelerin (`varlik/portre/kisi.*.webp`, kayıt A031) yüz bölgesinden
-`scripts/fetret-madalyon.py` ile kesildi; kaynak SHA-256 `varlik/harita/madalyon/DONUSUM.json` içinde. A031 ile aynı
-koşullar geçerlidir (ticari kullanım **doğrulanmadı, kullanıcı kontrol edecek**). PARTİ 13'ün (PR #392) oturan
-hükümdar minyatürleri denetlenince değişecek. Varlık kaydı A037.
+**Grok çizimleri, PARTİ 13.** Kullanıcı (TarikLab) bu proje için Grok Imagine ile üretti (PARTİ 13, üretim tarihi
+2026-12-05). Ham dosyalar PR #392'de (`assets/fetret-gorseller-5`, `varlik/ham5/`) durur ve birleştirilmez. 10 dosyanın
+8'i denetimden geçti (biri küçük notla). Bunlar `scripts/fetret-ham5-donustur.py` ile çevrildi: kâğıt saydam yapıldı,
+kırpıldı, küçültüldü, WebP yapıldı; hükümdar minyatürleri yuvarlak kesildi ve içi opak kâğıt tonuyla dolduruldu. Dosya
+başına kaynak SHA-256 `varlik/harita/sus/DONUSUM-ham5.json` ve `varlik/harita/madalyon/DONUSUM.json` içindedir. Dosya
+dosya karar ve yeniden çizim cümleleri: `docs/fetret/gorsel/harita-v3/HAM5-DENETIM.md`. Kullanım koşulları ticari
+kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek**. Varlık kayıtları A035 (süsler) ve A037
+(madalyonlar).
+
+| Dosya | Ne | Kaynak (PR #392) |
+|---|---|---|
+| `varlik/harita/madalyon/tahtta-1.webp` | Hükümdar madalyonu: sarıklı hükümdar minderde (şehzadeler ve Müslüman beylikler) | `minyatur.tahtta.1` |
+| `varlik/harita/madalyon/tahtta-2.webp` | Hükümdar madalyonu: taçlı hükümdar tahtta (Bizans, Sırbistan, Eflak) | `minyatur.tahtta.2` |
+| `varlik/harita/sus/deniz-yilani.webp` | Deniz süsü | `hayvan.deniz.2` |
+| `varlik/harita/sus/kervan.webp` | Kara süsü: kervan | `kervan.deve.1` |
+| `varlik/harita/sus/ordugah-1.webp` | Kara süsü: otağ ve çadırlar | `ordugah.cadir.1` |
+| `varlik/harita/sus/ordugah-2.webp` | Kara süsü: Türkmen obası | `ordugah.cadir.2` |
+| `varlik/harita/sus/serit.webp`, `varlik/harita/sus/serit@sm.webp` | Çerçeve tezhip şeridi (dikey kenarda aynı resim döner) | `cerceve.serit.yatay.1` (`cerceve.serit.dikey.1` onun döndürülmüşü) |
+
+**Madalyonlar.** `varlik/harita/madalyon/*.webp`: haritada başkentin yanında duran yuvarlak hükümdar madalyonu. PARTİ 13
+minyatürlerinden yukarıdaki tabloda yazıldığı gibi çevrildi; kaynak SHA-256 `varlik/harita/madalyon/DONUSUM.json`
+içinde. Portrelerden kesilen geçici madalyonlar ve onları kesen `scripts/fetret-madalyon.py` kaldırıldı. Varlık kaydı
+A037.
 
 **Harita yazısı.** Kendi sunucumuzda barındırılır; dışarıdan yazı tipi isteği yapılmaz. Yalnız harita yazıları kullanır.
 
