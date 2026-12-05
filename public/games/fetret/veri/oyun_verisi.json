@@ -732,90 +732,104 @@
     {
       "id": "intikal",
       "ad": "Orduyu yürüt",
-      "sinif": "ordu"
+      "sinif": "ordu",
+      "soz": "Ordu yerinde durdukça paslanır Şehzadem; yürüsün, yol görsün."
     },
     {
       "id": "sefer",
       "ad": "Sefere çık",
-      "sinif": "ordu"
+      "sinif": "ordu",
+      "soz": "Kılıç kınında çok bekledi Şehzadem. Sancak açılsın mı?"
     },
     {
       "id": "hucum",
       "ad": "Kaleye hücum et",
-      "sinif": "ordu"
+      "sinif": "ordu",
+      "soz": "Surlar yüksek, sabır kısa Şehzadem. Merdivenler hazır bekliyor."
     },
     {
       "id": "akin",
       "ad": "Akın düzenle",
-      "sinif": "ordu"
+      "sinif": "ordu",
+      "soz": "Akıncı durursa dağılır Şehzadem; sınırın ötesinde ganimet de var, düşman da."
     },
     {
       "id": "vergi",
-      "ad": "Salma sal",
+      "ad": "Olağanüstü vergi topla (salma)",
       "sinif": "divan",
       "divanGucu": 1,
-      "beklemeGun": 360
+      "beklemeGun": 360,
+      "soz": "Hazine boş keseyle sefere çıkmaz Şehzadem. Halk verir; ama unutmaz."
     },
     {
       "id": "asker",
       "ad": "Asker yaz",
       "sinif": "divan",
-      "divanGucu": 1
+      "divanGucu": 1,
+      "soz": "Deftere yeni adlar yazılsın mı Şehzadem? Her ad bir kılıç, bir de maaş demektir."
     },
     {
       "id": "ucretli",
       "ad": "Ücretli asker tut",
       "sinif": "divan",
       "divanGucu": 1,
-      "mevsimdeBir": true
+      "mevsimdeBir": true,
+      "soz": "Akçeyle gelen akçe bitince gider Şehzadem. Yine de bugün işe yarar."
     },
     {
       "id": "taraftar",
       "ad": "Taraftar topla",
       "sinif": "divan",
-      "divanGucu": 1
+      "divanGucu": 1,
+      "soz": "Kapınızda bekleyen çok Şehzadem; hepsi bir söz, bir makam umar."
     },
     {
       "id": "lutuf",
-      "ad": "İhsanda bulun",
+      "ad": "Armağan ver (ihsan)",
       "sinif": "divan",
-      "divanGucu": 1
+      "divanGucu": 1,
+      "soz": "Verilen armağan unutulmaz Şehzadem; verilmeyen ise hiç unutulmaz."
     },
     {
       "id": "elci",
       "ad": "Elçi gönder",
       "sinif": "divan",
-      "divanGucu": 1
+      "divanGucu": 1,
+      "soz": "Kılıçtan önce söz gitsin Şehzadem. Elçiye zeval olmaz derler."
     },
     {
       "id": "ahit",
-      "ad": "Kardeşe ahit öner",
+      "ad": "Kardeşe antlaşma öner (ahit)",
       "sinif": "divan",
       "divanGucu": 1,
-      "beklemeGun": 360
+      "beklemeGun": 360,
+      "soz": "Kardeş kardeşe söz verir Şehzadem. Tutulur mu, onu zaman gösterir."
     },
     {
       "id": "imar",
       "ad": "İmar et",
       "sinif": "divan",
-      "divanGucu": 1
+      "divanGucu": 1,
+      "soz": "Taş üstüne taş koyan anılır Şehzadem; han da cami de adınızı taşır."
     },
     {
       "id": "divan",
       "ad": "Divan kur, adalet dağıt",
       "sinif": "divan",
       "divanGucu": 1,
-      "mevsimdeBir": true
+      "mevsimdeBir": true,
+      "soz": "Divan kurulsun, davalar dinlensin Şehzadem. Adalet mülkün temelidir."
     },
     {
       "id": "ilan",
       "ad": "Hükümdarlık ilan et",
       "sinif": "divan",
-      "divanGucu": 2
+      "divanGucu": 2,
+      "soz": "Hutbe adınıza okunsun, sikke adınıza kesilsin mi Şehzadem? Dönüşü olmayan bir kapıdır."
     },
     {
       "id": "tertip",
-      "ad": "Tertip kur",
+      "ad": "Gizli plan kur (tertip)",
       "sinif": "divan",
       "divanGucu": 1,
       "turler": {
@@ -972,82 +986,96 @@
             "kin": 12
           }
         }
-      }
+      },
+      "soz": "Bazı işler Divan'da konuşulmaz Şehzadem. Kapıyı kapatayım mı?"
     },
     {
       "id": "tertipUygula",
-      "ad": "Tertibi uygula",
+      "ad": "Gizli planı uygula",
       "sinif": "divan",
-      "divanGucu": 1
+      "divanGucu": 1,
+      "soz": "Her şey hazır Şehzadem. Bir baş işaretiniz yeter."
     },
     {
       "id": "tedbir",
       "ad": "Tedbir al",
       "sinif": "divan",
-      "divanGucu": 1
+      "divanGucu": 1,
+      "soz": "Duvarın da kulağı vardır Şehzadem; nöbetçiler artsın, kapılar tutulsun."
     },
     {
       "id": "iade",
       "ad": "Sığınan kardeşin iadesini iste",
       "sinif": "divan",
       "divanGucu": 2,
-      "mevsimdeBir": true
+      "mevsimdeBir": true,
+      "soz": "Kardeşiniz yabancı sarayda misafir Şehzadem. Misafirliğin de bir bedeli olur."
     },
     {
       "id": "infaz",
       "ad": "Tutsak kardeşi idam ettir",
       "sinif": "divan",
-      "divanGucu": 2
+      "divanGucu": 2,
+      "soz": "Bu fermanın geri dönüşü yoktur Şehzadem. Hanedan görür, halk duyar."
     },
     {
       "id": "saliver",
       "ad": "Tutsak kardeşi salıver",
       "sinif": "divan",
-      "divanGucu": 1
+      "divanGucu": 1,
+      "soz": "Zincir çözülürse dua da gelir, dert de Şehzadem."
     },
     {
       "id": "siginma",
       "ad": "Başka saraya sığın",
       "sinif": "divan",
       "divanGucu": 1,
-      "beklemeGun": 360
+      "beklemeGun": 360,
+      "soz": "Bu kapı artık güvenli değil Şehzadem. Başka bir sarayın eşiği denenebilir."
     },
     {
       "id": "kacis",
       "ad": "Kaçmayı dene",
       "sinif": "divan",
       "divanGucu": 1,
-      "mevsimdeBir": true
+      "mevsimdeBir": true,
+      "soz": "Nöbetçi uyudu, at hazır Şehzadem. Talih ikinci kez gülmeyebilir."
     },
     {
       "id": "ata",
       "ad": "Makama ata",
-      "sinif": "serbest"
+      "sinif": "serbest",
+      "soz": "Makam boş kalmaz Şehzadem; ya siz doldurursunuz ya fısıltılar."
     },
     {
       "id": "siyaset",
       "ad": "Siyaset değiştir",
-      "sinif": "serbest"
+      "sinif": "serbest",
+      "soz": "Devletin yolu değişsin mi Şehzadem? Her yol birini sevindirir, birini küstürür."
     },
     {
       "id": "tertipBirak",
-      "ad": "Tertipten vazgeç",
-      "sinif": "serbest"
+      "ad": "Gizli plandan vazgeç",
+      "sinif": "serbest",
+      "soz": "Vazgeçmek de bir karardır Şehzadem. Bilen az; öyle kalsın."
     },
     {
       "id": "yuruyusIptal",
       "ad": "Yürüyüş emrini geri al",
-      "sinif": "serbest"
+      "sinif": "serbest",
+      "soz": "Ordu yoldan dönsün mü Şehzadem? Asker yürümeyi sever, dönmeyi sevmez."
     },
     {
       "id": "durus",
       "ad": "Ordunun duruşunu değiştir",
-      "sinif": "serbest"
+      "sinif": "serbest",
+      "soz": "Ordu kılıca mı sarılsın, hendeğe mi çekilsin Şehzadem?"
     },
     {
       "id": "bekle",
       "ad": "Bekle",
-      "sinif": "serbest"
+      "sinif": "serbest",
+      "soz": "Bazen en iyi hamle beklemektir Şehzadem. Vakit de bir askerdir."
     }
   ],
   "hizipler": [
