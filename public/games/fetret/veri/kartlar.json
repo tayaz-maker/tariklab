@@ -1361,8 +1361,8 @@
     },
     {
       "id": "ulufe_gecikti",
-      "baslik": "Ulufe gecikti",
-      "metin": "Kapıkulu askeri homurdanıyor: üç aydır ulufe dağıtılmadı. Ağaları kapına dayandı.",
+      "baslik": "Geciken Ulufe",
+      "metin": "Kapıkulu homurdanıyor Şehzadem: üç aydır ulufe (maaş) dağıtılmadı. Ağaları kapıya dayandı. Henüz rica ediyorlar; ricanın sonu her zaman rica olmaz.",
       "etiket": "alternatif",
       "kaynak": [
         "KURGU",
@@ -1381,7 +1381,7 @@
       "secenekler": [
         {
           "id": "ode",
-          "metin": "Hazineyi açıp ulufeyi dağıttın.",
+          "metin": "Hazineyi aç, ulufeyi dağıt",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -1397,7 +1397,7 @@
         },
         {
           "id": "ertele",
-          "metin": "Ödemeyi erteledin; bazı bölükler dağıldı.",
+          "metin": "Ödemeyi ertele",
           "etiket": "alternatif",
           "etki": {
             "asker": -4,
@@ -1676,8 +1676,8 @@
     },
     {
       "id": "a_timurun_tahsildarlari",
-      "baslik": "Timur'un tahsildarları",
-      "metin": "Timur bir süre Kütahya'da kaldı: Germiyan'ı eski beyi Yakub'a geri verdi, Sarı Timurtaş Paşa'nın hazinesine el koydu, şehre bir defalık vergi saldı. Şimdi tahsildarları senin topraklarına da uğramak istiyor; ellerindeki beratta kimin mührü olduğu pek belli değil.",
+      "baslik": "Timur'un Tahsildarları",
+      "metin": "Timur Kütahya'da bir defalık vergi saldı Şehzadem. Şimdi tahsildarları sizin topraklarınıza da uğramak ister. Ellerindeki beratta kimin mührü olduğu ise pek belli değil.",
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
@@ -1702,7 +1702,7 @@
       "secenekler": [
         {
           "id": "ode",
-          "metin": "İstenen vergiyi ödedin; tahsildarlar memnun döndü.",
+          "metin": "İstenen vergiyi öde",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -1719,7 +1719,7 @@
         },
         {
           "id": "pazarlik",
-          "metin": "Mührü sorgulattın, istenenin yarısını ödedin.",
+          "metin": "Mührü sorgulat, yarısını öde",
           "etiket": "alternatif",
           "etki": {
             "akce": -5
@@ -1741,7 +1741,7 @@
         },
         {
           "id": "reddet",
-          "metin": "Tahsildarları şehre sokmadın.",
+          "metin": "Tahsildarları şehre sokma",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -2160,8 +2160,8 @@
     },
     {
       "id": "a_bursa_carsisi",
-      "baslik": "Bursa çarşısının teminat isteği",
-      "metin": "Taht kavgasında Bursa'nın yarın kimin elinde olacağını tüccar kestiremiyor. Çarşının ileri gelenleri senden yazılı teminat istiyor: kervanlara dokunulmayacak, gümrük artmayacak. Karşılığında hazineye borç vermeye hazırlar.",
+      "baslik": "Çarşının Şartı",
+      "metin": "Bursa yarın kimin elinde olur, tüccar kestiremiyor Şehzadem. Çarşının ileri gelenleri yazılı güvence ister: kervana dokunulmayacak, gümrük artmayacak. Karşılığında hazineye borç vermeye hazırlar.",
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
@@ -2187,7 +2187,7 @@
       "secenekler": [
         {
           "id": "teminat",
-          "metin": "Beratı verdin, gümrüğü olduğu yerde dondurdun.",
+          "metin": "Güvence beratını ver, gümrüğü dondur",
           "etiket": "alternatif",
           "etki": {
             "akce": 6,
@@ -2203,7 +2203,7 @@
         },
         {
           "id": "borc",
-          "metin": "Teminat vermeden borç istedin.",
+          "metin": "Güvence vermeden borç iste",
           "etiket": "alternatif",
           "etki": {
             "akce": 12,
@@ -2217,7 +2217,7 @@
         },
         {
           "id": "reddet",
-          "metin": "Kimseye yazılı söz vermedin.",
+          "metin": "Kimseye yazılı söz verme",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -2668,8 +2668,8 @@
     },
     {
       "id": "a_s_haziran_ahdi",
-      "baslik": "Haziran'da ticaret ahdi",
-      "metin": "İmparator Manuel döndü ve antlaşmayı onayladı. Venedik ile Ceneviz şimdi ticaret imtiyazlarının yazıya geçirilmesini istiyor; karşılığında gemileriyle Timur'un Rumeli'ye geçmesine engel olacaklar. Rumeli'nin tüccarı sevinçli; uç beyleri ise limanların yabancıya açılmasından hiç hoşnut değil.",
+      "baslik": "Ticaret Ahdi",
+      "metin": "İmparator antlaşmayı onayladı Şehzadem. Venedik ve Ceneviz ticaret ayrıcalıkları yazıya geçsin ister; karşılığında Timur'un Rumeli'ye geçişini gemileriyle keserler. Uç beyleri ise yabancıya açılan limanı sevmez.",
       "tema": "ekonomi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -2697,7 +2697,7 @@
       "secenekler": [
         {
           "id": "imtiyaz",
-          "metin": "İmtiyazları yazıya geçirdin, buğday ihracını serbest bıraktın.",
+          "metin": "Yazıya geçir, buğday satışını serbest bırak",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": 8,
@@ -2716,7 +2716,7 @@
         },
         {
           "id": "sinirla",
-          "metin": "İmtiyaz verdin ama buğdayın dışarı çıkmasını yasakladın.",
+          "metin": "Ayrıcalık ver, buğdayı yasakla",
           "etiket": "alternatif",
           "etki": {
             "akce": 3,
@@ -2731,7 +2731,7 @@
         },
         {
           "id": "ertele",
-          "metin": "Ahdi yazıya geçirmeyi erteledin.",
+          "metin": "Yazıya geçirmeyi ertele",
           "etiket": "alternatif",
           "etki": {
             "hafiza": {
@@ -3305,8 +3305,8 @@
     },
     {
       "id": "a_m_darphanede_iki_ad",
-      "baslik": "Darphanede iki ad",
-      "metin": "Darphane ustası kalıbı hazırladı ve soruyor: sikkede senin adının yanına kimin adı yazılacak? Timur'un adını kazdırmak, Rum'daki beylere onun gölgesinde hüküm sürdüğünü hatırlatır. Yazdırmamak ise, Timur uzakta olsa da, o gölgeyi hiçe saymak demek.",
+      "baslik": "Darphanede İki Ad",
+      "metin": "Darphane ustası kalıbı hazırladı, soruyor Şehzadem: sikkede adınızın yanına kimin adı yazılacak? Timur'un adı, beylere kimin gölgesinde hüküm sürdüğünüzü hatırlatır. Yazmamak o gölgeyi hiçe saymaktır.",
       "tema": "ekonomi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -3334,7 +3334,7 @@
       "secenekler": [
         {
           "id": "iki_ad",
-          "metin": "Timur'un adını kendi adının yanına kazdırdın.",
+          "metin": "Timur'un adını da kazdır",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": 4,
@@ -3347,7 +3347,7 @@
         },
         {
           "id": "tek_ad",
-          "metin": "Sikkeye yalnız kendi adını yazdırdın.",
+          "metin": "Yalnız kendi adını yazdır",
           "etiket": "alternatif",
           "etki": {
             "akce": 4,
@@ -3373,7 +3373,7 @@
         },
         {
           "id": "ertele",
-          "metin": "Sikke bastırmayı şimdilik erteledin; çarşıda babanın akçesi dolaşmaya devam etti.",
+          "metin": "Sikke bastırmayı ertele",
           "etiket": "alternatif",
           "etki": {}
         }
@@ -10058,8 +10058,8 @@
     },
     {
       "id": "b_kadi_harci",
-      "baslik": "Kadıların harcı",
-      "metin": "Babanın zamanında Ali Paşa'nın koydurduğu kadı harçları savaş yıllarında unutuldu; kadılar yine davacıdan gizlice para alıyor. Vezirin Ali Paşa eski tarifenin yeniden ilan edilmesini istiyor. Ulema bölük bölük: kimine göre düzen, kimine göre rüşvete berat.",
+      "baslik": "Kadıların Harcı",
+      "metin": "Babanızın zamanında konan kadı harçları savaşta unutuldu Şehzadem; kadılar davacıdan gizlice akçe alıyor. Ali Paşa eski tarifeyi ister. Ulema ikiye bölünmüş: kimine düzen, kimine rüşvete berat.",
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
@@ -10083,7 +10083,7 @@
       "secenekler": [
         {
           "id": "harc",
-          "metin": "Eski harç tarifesini yeniden ilan ettirdin.",
+          "metin": "Eski harç tarifesini yeniden ilan et",
           "etiket": "alternatif",
           "etki": {
             "akce": 4,
@@ -10098,7 +10098,7 @@
         },
         {
           "id": "maas",
-          "metin": "Kadıların ücretini hazineden artırdın.",
+          "metin": "Kadıların ücretini hazineden artır",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -10115,7 +10115,7 @@
         },
         {
           "id": "sus",
-          "metin": "Konuyu kapattın; kadıları kendi vicdanlarına bıraktın.",
+          "metin": "Konuyu kapat",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -14264,8 +14264,8 @@
     },
     {
       "id": "c_dis_venedik_gemileri",
-      "baslik": "El konan Venedik gemileri",
-      "metin": "Kıyıdaki beylerin Venedik bayraklı birkaç gemiye tayfasıyla birlikte el koydu. Venedik gemilerin, tayfanın ve malların iadesini istiyor; yoksa barış tehlikeye girermiş. Ambarlardaki mal ise hazineyi epey rahatlatır.",
+      "baslik": "El Konan Gemiler",
+      "metin": "Kıyıdaki beyleriniz Venedik bayraklı birkaç gemiye tayfasıyla el koydu Şehzadem. Venedik gemiyi, tayfayı, malı geri ister; yoksa barış tehlikedeymiş. Ambardaki mal ise hazineyi epey rahatlatır.",
       "tema": "ekonomi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -14297,7 +14297,7 @@
       "secenekler": [
         {
           "id": "yarim",
-          "metin": "Gemileri ve tayfayı iade ettin, malları alıkoydun.",
+          "metin": "Gemiyi ve tayfayı ver, malı alıkoy",
           "etiket": "tarihte_olan",
           "etki": {
             "akce": 8,
@@ -14311,7 +14311,7 @@
         },
         {
           "id": "hepsi",
-          "metin": "Gemileri, tayfayı ve malları geri verdin.",
+          "metin": "Hepsini geri ver",
           "etiket": "alternatif",
           "etki": {
             "hafiza": {
@@ -14327,7 +14327,7 @@
         },
         {
           "id": "hic",
-          "metin": "Hiçbirini vermedin; ganimet ganimettir.",
+          "metin": "Hiçbirini verme",
           "etiket": "alternatif",
           "etki": {
             "akce": 14,
@@ -14448,8 +14448,8 @@
     },
     {
       "id": "c_dis_ceneviz_kadirgalari",
-      "baslik": "Ceneviz kadırgalarının kirası",
-      "metin": "Boğazı geçmen gerek ama gemin yok. Ceneviz kaptanları kadırgalarını kiralamaya hazır; istedikleri bedel ise fahiş. Üstelik aynı gemilerin dün kardeşinin askerini taşıdığı biliniyor.",
+      "baslik": "Kadırgaların Kirası",
+      "metin": "Boğazı geçmek gerek, gemi yok Şehzadem. Ceneviz kaptanları kadırgalarını kiralar; istedikleri bedel ise fahiş. Aynı gemiler dün kardeşinizin askerini taşıyordu.",
       "tema": "ekonomi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -14479,7 +14479,7 @@
       "secenekler": [
         {
           "id": "kirala",
-          "metin": "Fahiş bedeli ödeyip kadırgaları kiraladın.",
+          "metin": "Bedeli öde, kadırgaları kirala",
           "etiket": "tarihte_olan",
           "kosul": {
             "enAz": {
@@ -14498,7 +14498,7 @@
         },
         {
           "id": "pazarlik",
-          "metin": "Bedeli yarıya indirmek için pazarlığa oturdun.",
+          "metin": "Bedeli yarıya indirmeye çalış",
           "etiket": "alternatif",
           "etki": {},
           "zar": {
@@ -14523,7 +14523,7 @@
         },
         {
           "id": "tekne",
-          "metin": "Kıyı köylerinin teknelerini toplattın.",
+          "metin": "Kıyı köylerinin teknelerini toplat",
           "etiket": "alternatif",
           "etki": {
             "akce": -3,
@@ -14540,8 +14540,8 @@
     },
     {
       "id": "c_dis_galata_tarafsizligi",
-      "baslik": "Galata'nın tarafsızlığı",
-      "metin": "Galata'nın podestası adam yolladı: Ceneviz kolonileri kavganıza karışmayacak, yeter ki boğaz ticareti açık kalsın ve gemileri vergi görmesin. Aynı teklifin kardeşine de gittiğinden şüphen yok.",
+      "baslik": "Galata'nın Tarafsızlığı",
+      "metin": "Galata'nın podestası (Ceneviz valisi) adam yolladı Şehzadem: kavgaya karışmayacaklar, yeter ki boğaz ticareti açık kalsın. Aynı teklifin kardeşinize de gittiğinden kuşku yok.",
       "tema": "ekonomi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -14573,7 +14573,7 @@
       "secenekler": [
         {
           "id": "anlas",
-          "metin": "Anlaşmayı kabul ettin.",
+          "metin": "Anlaşmayı kabul et",
           "etiket": "tarihte_olan",
           "etki": {
             "ittifak": [
@@ -14593,7 +14593,7 @@
         },
         {
           "id": "vergi",
-          "metin": "Kabul ettin ama gemilerden geçiş akçesi şart koştun.",
+          "metin": "Kabul et, geçiş akçesi şart koş",
           "etiket": "alternatif",
           "etki": {
             "akce": 8,
@@ -14604,7 +14604,7 @@
         },
         {
           "id": "reddet",
-          "metin": "Boğaz Osmanoğlu'nundur, dedin.",
+          "metin": "Boğaz Osmanoğlu'nundur de",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -15509,8 +15509,8 @@
     },
     {
       "id": "d_vergi_itirazi",
-      "baslik": "Defterdeki fazla haneler",
-      "metin": "Birkaç köyün ihtiyarları divana geldi. Vergi kâtibinin köylerini olduğundan kalabalık yazdığını, ölüleri ve kaçanları bile deftere geçirdiğini söylüyorlar. Kâtip ise köylülerin hanelerini sakladığına yemin ediyor.",
+      "baslik": "Defterdeki Fazla Haneler",
+      "metin": "Birkaç köyün ihtiyarı Divan'a geldi Şehzadem: vergi kâtibi köyü kalabalık yazmış, ölüleri bile deftere geçirmiş. Kâtip de köylünün hane sakladığına yemin ediyor. İkisi de gözünüzün içine bakıyor.",
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
@@ -15531,7 +15531,7 @@
       "secenekler": [
         {
           "id": "yeniden_say",
-          "metin": "Köyleri yeniden saydırdın; fazla yazılanları defterden sildin.",
+          "metin": "Köyleri yeniden saydır",
           "etiket": "alternatif",
           "etki": {
             "akce": -5,
@@ -15543,7 +15543,7 @@
         },
         {
           "id": "deftere_uy",
-          "metin": "Defter ne diyorsa o dedin; vergi eksiksiz toplanacak.",
+          "metin": "Defter ne diyorsa o de",
           "etiket": "alternatif",
           "etki": {
             "akce": 6,
@@ -15557,7 +15557,7 @@
         },
         {
           "id": "katibi_azlet",
-          "metin": "Kâtibi azlettin ama vergiyi indirmedin.",
+          "metin": "Kâtibi azlet, vergiyi indirme",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -15574,8 +15574,8 @@
     },
     {
       "id": "d_timar_kavgasi",
-      "baslik": "Bir köye iki sipahi",
-      "metin": "İki sipahi aynı köyün tımarı için kapında. Birinin elinde babanın zamanından kalma bir berat var. Öbürü son savaşta yanından ayrılmamış ve köyü kendi kılıcıyla koruduğunu söylüyor.",
+      "baslik": "Bir Köye İki Sipahi",
+      "metin": "İki sipahi aynı köyün tımarı için kapınızda Şehzadem. Birinin elinde babanızdan kalma berat var. Öbürü son savaşta yanınızdan ayrılmamış; köyü kılıcıyla koruduğunu söylüyor.",
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
@@ -15595,7 +15595,7 @@
       "secenekler": [
         {
           "id": "berat",
-          "metin": "Eski berata itibar ettin; köy beratlı sipahide kaldı.",
+          "metin": "Eski berata itibar et",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -15607,7 +15607,7 @@
         },
         {
           "id": "kilic",
-          "metin": "Köyü yanında savaşan yiğide verdin.",
+          "metin": "Köyü yanında savaşana ver",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -15619,7 +15619,7 @@
         },
         {
           "id": "ihsan",
-          "metin": "Köyü eski sahibine bıraktın, öbürüne hazineden ihsan verdin.",
+          "metin": "Köy eskisine, öbürüne ihsan",
           "etiket": "alternatif",
           "etki": {
             "akce": -6,
@@ -15783,8 +15783,8 @@
     },
     {
       "id": "d_kervan_soygunu",
-      "baslik": "Bolu yolunda kervan",
-      "metin": "Bursa tüccarlarının kumaş ve baharat taşıyan kervanı Bolu yolunda soyuldu. Tüccarlar zararlarının ödenmesini istiyor, yoksa yolu bir daha kullanmayacaklar. Eşkıyanın yakındaki köylerde yataklık gördüğü konuşuluyor.",
+      "baslik": "Bolu Yolunda Kervan",
+      "metin": "Bursa tüccarlarının kumaş ve baharat kervanı Bolu yolunda soyuldu Şehzadem. Zarar ödenmezse yolu bir daha kullanmayacaklar. Eşkıyanın yakın köylerde yataklık gördüğü de konuşuluyor.",
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
@@ -15807,7 +15807,7 @@
       "secenekler": [
         {
           "id": "ode",
-          "metin": "Zararı hazineden ödedin.",
+          "metin": "Zararı hazineden öde",
           "etiket": "alternatif",
           "etki": {
             "akce": -8,
@@ -15821,7 +15821,7 @@
         },
         {
           "id": "takip",
-          "metin": "Bir bölük gönderip eşkıyayı dağda kovalattın.",
+          "metin": "Bir bölük yolla, eşkıyayı kovalat",
           "etiket": "alternatif",
           "etki": {
             "asker": -2,
@@ -15844,7 +15844,7 @@
         },
         {
           "id": "koylere_odet",
-          "metin": "Yataklık eden köylere ceza kestin; zararı onlar ödeyecek.",
+          "metin": "Zararı yataklık eden köylere ödet",
           "etiket": "alternatif",
           "etki": {
             "akce": 2,
@@ -16005,8 +16005,8 @@
     },
     {
       "id": "d_sikke_ayari",
-      "baslik": "Darphanenin teklifi",
-      "metin": "Darphanenin başındaki adam bir yol buldu: akçeye biraz daha az gümüş koyarsa hazine bu yıl rahat eder. Kimsenin anlamayacağına yemin ediyor. Ama senin adınla basılan sikke senin sözündür.",
+      "baslik": "Darphanenin Teklifi",
+      "metin": "Darphane emini bir yol bulmuş Şehzadem: akçeye biraz az gümüş konsa hazine bu yıl rahat edermiş. Kimse anlamaz diye yemin ediyor. Lakin adınızla basılan sikke, sizin sözünüzdür.",
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
@@ -16027,7 +16027,7 @@
       "secenekler": [
         {
           "id": "dusur",
-          "metin": "Ayarı düşürdün; hazineye gümüş kaldı.",
+          "metin": "Ayarı düşür",
           "etiket": "alternatif",
           "etki": {
             "akce": 8,
@@ -16042,7 +16042,7 @@
         },
         {
           "id": "koru",
-          "metin": "Teklifi geri çevirdin; akçe tam ayarında kalacak.",
+          "metin": "Teklifi geri çevir",
           "etiket": "alternatif",
           "etki": {
             "akce": -2,
@@ -16057,7 +16057,7 @@
         },
         {
           "id": "yeni_sikke",
-          "metin": "Tam ayarlı ve adını taşıyan yeni bir sikke kestirdin; masrafı ağır oldu.",
+          "metin": "Tam ayarlı yeni bir sikke kestir",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -16077,8 +16077,8 @@
     },
     {
       "id": "d_kalp_akce",
-      "baslik": "Çarşıda hafif akçe",
-      "metin": "Sarraflar oyunu anladı. Yeni akçe çarşıda eskisinden az geçiyor, tüccarlar fiyatları artırdı, askerler de ulufelerinin eridiğini söylüyor.",
+      "baslik": "Çarşıda Hafif Akçe",
+      "metin": "Sarraflar oyunu anladı Şehzadem. Yeni akçe çarşıda eskisinden az geçiyor, tüccar fiyatı artırdı. Asker de ulufesinin (maaşının) eridiğini söylüyor. Henüz alçak sesle.",
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
@@ -16094,7 +16094,7 @@
       "secenekler": [
         {
           "id": "toplat",
-          "metin": "Hafif akçeyi toplatıp eski ayarla yeniden bastırdın.",
+          "metin": "Hafif akçeyi toplat, yeniden bastır",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -16114,7 +16114,7 @@
         },
         {
           "id": "inkar",
-          "metin": "Akçenin tam olduğunu ilan edip sarrafları cezalandırdın.",
+          "metin": "Akçe tamdır de, sarrafı cezalandır",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -16134,7 +16134,7 @@
         },
         {
           "id": "ulufe_ekle",
-          "metin": "Askerin ulufesini artırdın; çarşı kendi başının çaresine baksın.",
+          "metin": "Askerin ulufesini artır",
           "etiket": "alternatif",
           "etki": {
             "akce": -6,
@@ -16154,8 +16154,8 @@
     },
     {
       "id": "d_gelibolu_gumrugu",
-      "baslik": "Gelibolu iskelesinde gümrük",
-      "metin": "Gelibolu'ya uğrayan Venedik ve Ceneviz gemilerinin kaptanları gümrüğün ağırlığından yakınıyor; indirirsen daha çok gemi uğrar, diyorlar. Gümrükçü ise hazinenin en sağlam gelirinin bu iskele olduğunu hatırlatıyor.",
+      "baslik": "Gelibolu İskelesi",
+      "metin": "Gelibolu'ya uğrayan Venedik ve Ceneviz kaptanları gümrükten yakınıyor Şehzadem: inerse daha çok gemi gelirmiş. Gümrükçü ise hazinenin en sağlam gelirinin bu iskele olduğunu hatırlatıyor.",
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
@@ -16179,7 +16179,7 @@
       "secenekler": [
         {
           "id": "indir",
-          "metin": "Gümrüğü indirdin.",
+          "metin": "Gümrüğü indir",
           "etiket": "alternatif",
           "etki": {
             "akce": -6,
@@ -16192,7 +16192,7 @@
         },
         {
           "id": "artir",
-          "metin": "Gümrüğü artırdın; savaş pahalıdır.",
+          "metin": "Gümrüğü artır",
           "etiket": "alternatif",
           "etki": {
             "akce": 8,
@@ -16205,7 +16205,7 @@
         },
         {
           "id": "cenevize",
-          "metin": "Ceneviz gemilerine indirim yaptın, Venedik'inkilere yapmadın.",
+          "metin": "Yalnız Ceneviz'e indirim yap",
           "etiket": "alternatif",
           "etki": {
             "akce": -2,
@@ -16363,8 +16363,8 @@
     },
     {
       "id": "d_bugday_ihraci",
-      "baslik": "Venedik buğday istiyor",
-      "metin": "Bu yıl hasat bereketli. Venedikli tüccarlar ambarlardaki fazla buğdayı iyi fiyata almak istiyor. Kadılar ise kış uzun geçerse şehirde ekmeğin pahalanacağını söylüyor.",
+      "baslik": "Venedik Buğday İster",
+      "metin": "Bu yıl hasat bereketli Şehzadem. Venedikli tüccarlar fazla buğdayı iyi fiyata almak ister. Kadılar ise uyarıyor: kış uzarsa şehirde ekmek pahalanır. Kışın ne yapacağını bilen yok.",
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
@@ -16393,7 +16393,7 @@
       "secenekler": [
         {
           "id": "sat",
-          "metin": "Buğdayı Venediklilere sattın.",
+          "metin": "Buğdayı Venediklilere sat",
           "etiket": "alternatif",
           "etki": {
             "akce": 8,
@@ -16407,7 +16407,7 @@
         },
         {
           "id": "yasak",
-          "metin": "Buğday dışarı çıkmayacak dedin.",
+          "metin": "Buğday dışarı çıkmasın de",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -16421,7 +16421,7 @@
         },
         {
           "id": "yarisi",
-          "metin": "Yarısını sattın, yarısını ambara koydun.",
+          "metin": "Yarısını sat, yarısını ambara koy",
           "etiket": "alternatif",
           "etki": {
             "akce": 4,
@@ -16779,8 +16779,8 @@
     },
     {
       "id": "d_timar_hazine",
-      "baslik": "Hazinenin dibi göründü",
-      "metin": "Hazinedar defteri önüne koydu: beylere dağıtılan tımarlar yüzünden hazineye giren gelir yarıya inmiş. Ya bazı tımarlar geri alınacak ya da birilerinden borç bulunacak.",
+      "baslik": "Hazinenin Dibi",
+      "metin": "Hazinedar defteri önünüze koydu Şehzadem: beylere dağıtılan tımarlar yüzünden hazineye giren gelir yarıya inmiş. Ya tımar geri alınacak ya borç bulunacak. Defter üçüncü bir yol yazmıyor.",
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
@@ -16806,7 +16806,7 @@
       "secenekler": [
         {
           "id": "geri_al",
-          "metin": "Boş duran birkaç tımarı geri aldın.",
+          "metin": "Boş duran birkaç tımarı geri al",
           "etiket": "alternatif",
           "etki": {
             "akce": 6,
@@ -16820,7 +16820,7 @@
         },
         {
           "id": "borc",
-          "metin": "Bursa tüccarlarından borç aldın; vadesi bir yıl.",
+          "metin": "Bursa tüccarından borç al",
           "etiket": "alternatif",
           "etki": {
             "akce": 8,
@@ -16838,7 +16838,7 @@
         },
         {
           "id": "kis",
-          "metin": "Saray masraflarını kıstın; sofralar sadeleşti.",
+          "metin": "Saray masrafını kıs",
           "etiket": "alternatif",
           "etki": {
             "akce": 4,
@@ -16855,8 +16855,8 @@
     },
     {
       "id": "d_borc_vadesi",
-      "baslik": "Borcun vadesi",
-      "metin": "Bursa tüccarlarının sözcüsü, bir yıl önce verdikleri borcun vadesinin geldiğini hatırlatmaya geldi. Faiz demiyor, hediye diyor; ama hediye de borcun yarısı kadar tutuyor.",
+      "baslik": "Borcun Vadesi",
+      "metin": "Bursa tüccarlarının sözcüsü geldi Şehzadem: bir yıl önceki borcun vadesi dolmuş. Faiz demiyor, hediye diyor. Hediye de borcun yarısı kadar tutuyor.",
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
@@ -16872,7 +16872,7 @@
       "secenekler": [
         {
           "id": "ode",
-          "metin": "Borcu hediyesiyle birlikte ödedin.",
+          "metin": "Borcu hediyesiyle öde",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -16891,7 +16891,7 @@
         },
         {
           "id": "ertele",
-          "metin": "Borcun karşılığında tüccarlara bir süreliğine gümrük indirimi verdin.",
+          "metin": "Karşılığında gümrük indirimi ver",
           "etiket": "alternatif",
           "etki": {
             "akce": -6,
@@ -16908,7 +16908,7 @@
         },
         {
           "id": "kadi",
-          "metin": "Kadıya gidip hediyenin faiz olduğunu söyledin; yalnız anaparayı ödedin.",
+          "metin": "Kadıya götür, yalnız anaparayı öde",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -16999,8 +16999,8 @@
     },
     {
       "id": "d_gocmen_dokumacilar",
-      "baslik": "Göçmen dokumacılar",
-      "metin": "Timur'un ordularından kaçıp gelen usta dokumacılar şehirde tezgâh kurmak istiyor. Beratlı esnaf ise ahi şeyhinin izni olmadan kimsenin dükkân açamayacağını söylüyor. Ustalar ucuz ve iyi dokuyor; esnafın asıl derdi de bu.",
+      "baslik": "Göçmen Dokumacılar",
+      "metin": "Timur'un ordularından kaçan usta dokumacılar şehirde tezgâh kurmak ister Şehzadem. Beratlı esnaf, ahi şeyhinin izni olmadan dükkân açılmaz der. Ustalar ucuz ve iyi dokuyor; asıl dert de bu.",
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
@@ -17031,7 +17031,7 @@
       "secenekler": [
         {
           "id": "esnaf",
-          "metin": "Beratı tanıdın; ustalar ahi şeyhine çırak yazılacak.",
+          "metin": "Beratı tanı, ustalar çırak yazılsın",
           "etiket": "alternatif",
           "etki": {
             "akce": -3,
@@ -17045,7 +17045,7 @@
         },
         {
           "id": "usta",
-          "metin": "Ustalara kendi tezgâhlarını açma izni verdin.",
+          "metin": "Ustalara tezgâh izni ver",
           "etiket": "alternatif",
           "etki": {
             "akce": 6,
@@ -17059,7 +17059,7 @@
         },
         {
           "id": "ortak_carsi",
-          "metin": "İki tarafı ortak bir çarşıya koydun, vergiyi de bölüştürdün.",
+          "metin": "Ortak çarşı kur, vergiyi bölüştür",
           "etiket": "alternatif",
           "etki": {
             "akce": -2,
@@ -17831,8 +17831,8 @@
     },
     {
       "id": "d_akinci_tuccar",
-      "baslik": "Akıncı ile tüccar",
-      "metin": "Mihaloğlu'nun akıncıları Edirne yolunda bir Venedik tüccarının yükünü düşman malı sayıp ganimet etti. Rumeli tüccarları, böyle giderse limanlara gemi uğramayacağını söylüyor. Akıncılar ise kâfirin malını kimin taşıdığına bakmadıklarını söylüyor.",
+      "baslik": "Akıncı ile Tüccar",
+      "metin": "Mihaloğlu'nun akıncıları Edirne yolunda bir Venedik tüccarının yükünü ganimet etti Şehzadem. Tüccarlar böyle giderse limana gemi uğramaz der. Akıncı da malı kimin taşıdığına bakmam der.",
       "tema": "ekonomi",
       "etiket": "alternatif",
       "kaynak": [
@@ -17860,7 +17860,7 @@
       "secenekler": [
         {
           "id": "iade",
-          "metin": "Malı geri aldırıp tüccara teslim ettin.",
+          "metin": "Malı geri aldır, tüccara ver",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -17877,7 +17877,7 @@
         },
         {
           "id": "ganimet",
-          "metin": "Ganimet ganimettir dedin.",
+          "metin": "Ganimet ganimettir de",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
@@ -17894,7 +17894,7 @@
         },
         {
           "id": "tazmin",
-          "metin": "Tüccarın zararını hazineden ödedin; akıncıya dokunmadın.",
+          "metin": "Zararı hazineden öde, akıncıya dokunma",
           "etiket": "alternatif",
           "kosul": {
             "enAz": {
@@ -21067,8 +21067,8 @@
     },
     {
       "id": "olay_bereketli_hasat",
-      "baslik": "Bereketli hasat",
-      "metin": "Bu yıl yağmur vaktinde yağdı; harmanlar dolup taştı. Kethüdan soruyor: fazla tahıl ambara mı girsin, pazara mı insin?",
+      "baslik": "Bereketli Hasat",
+      "metin": "Bu yıl yağmur vaktinde yağdı Şehzadem; harmanlar dolup taştı. Kethüdanız soruyor: fazla tahıl ambara mı girsin, pazara mı insin? Her yıl böyle sorulmaz.",
       "etiket": "alternatif",
       "kaynak": [
         "KURGU"
@@ -21086,7 +21086,7 @@
       "secenekler": [
         {
           "id": "ambar",
-          "metin": "Tahılı ordu ambarlarına koydurdun.",
+          "metin": "Tahılı ordu ambarına koydur",
           "etiket": "alternatif",
           "etki": {
             "etken": {
@@ -21097,7 +21097,7 @@
         },
         {
           "id": "sat",
-          "metin": "Fazlasını pazara indirip akçeye çevirdin.",
+          "metin": "Fazlasını pazarda akçeye çevir",
           "etiket": "alternatif",
           "etki": {
             "akce": 6
@@ -21213,8 +21213,8 @@
     },
     {
       "id": "olay_kervan_eskiyasi",
-      "baslik": "Kervan yolunda eşkıya",
-      "metin": "Tüccarlar şikâyetçi: kervan yolunu eşkıya kesiyor, mal pazara varmıyor. Yolu temizlemek asker ister.",
+      "baslik": "Kervan Yolunda Eşkıya",
+      "metin": "Tüccarlar şikâyetçi Şehzadem: kervan yolunu eşkıya kesiyor, mal pazara varmıyor. Yolu temizlemek asker ister. Asker ise başka yerde de lazım.",
       "etiket": "alternatif",
       "kaynak": [
         "KURGU"
@@ -21232,7 +21232,7 @@
       "secenekler": [
         {
           "id": "temizle",
-          "metin": "Bir bölük ayırıp yolları temizlettin.",
+          "metin": "Bir bölük ayır, yolları temizlet",
           "etiket": "alternatif",
           "etki": {
             "asker": -1,
@@ -21244,7 +21244,7 @@
         },
         {
           "id": "birak",
-          "metin": "Askeri ayırmadın; tüccar başının çaresine baksın.",
+          "metin": "Asker ayırma",
           "etiket": "alternatif",
           "etki": {
             "etken": {
@@ -21759,8 +21759,8 @@
     },
     {
       "id": "t1_bursa_hazinesi",
-      "baslik": "Bursa hazinesi",
-      "metin": "Rumeli'ye geçmeden önce Bursa'ya uğramış, taşınabilir hazineyi ve küçük kardeşlerin Kasım ile Fatma'yı yanına almıştın. Timur'un askeri şehre girmeden çıkabildin. Şimdi o hazinenin nereye harcanacağı konuşuluyor.",
+      "baslik": "Bursa Hazinesi",
+      "metin": "Rumeli'ye geçmeden Bursa'ya uğradınız Şehzadem; taşınabilir hazineyi ve küçük kardeşleriniz Kasım ile Fatma'yı aldınız. Timur'un askeri girmeden çıkabildiniz. Şimdi o hazinenin nereye gideceği konuşuluyor.",
       "tema": "ekonomi",
       "etiket": "tarihte_olan",
       "kaynak": [
@@ -21785,7 +21785,7 @@
       "secenekler": [
         {
           "id": "asker",
-          "metin": "Hazinenin bir kısmını asker toplamaya ayırdın.",
+          "metin": "Bir kısmını asker toplamaya ayır",
           "etiket": "alternatif",
           "etki": {
             "akce": -6,
@@ -21795,7 +21795,7 @@
         },
         {
           "id": "sakla",
-          "metin": "Hazineye dokunmadın; önce dost aradın.",
+          "metin": "Hazineye dokunma, önce dost ara",
           "etiket": "alternatif",
           "etki": {
             "mesruiyet": {
