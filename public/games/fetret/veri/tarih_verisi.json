@@ -1614,16 +1614,16 @@
       "id": "isa_olumu",
       "ad": "İsa Çelebi'nin sonu",
       "tarih": {
-        "yil": 1403,
-        "ay": 9
+        "yil": 1406,
+        "ay": 1
       },
-      "ozet": "İsa'nın Eskişehir'de bir hamamda yakalanıp boğdurulduğu aktarılır.",
+      "ozet": "İsa'nın Eskişehir'de bir hamamda yakalanıp boğdurulduğu aktarılır; tarih için kaynaklar farklı anlatıyor.",
       "kaynak": [
         "WP-ISA",
         "TDV-FETRET",
         "KASTRITSIS"
       ],
-      "not": "Oyunda 1403 tarihlemesi esas alındı; öbür versiyonlar kart üzerinde gösterilir.",
+      "not": "Oyun kuralı: kronoloji kaydındaki 1405-1406 aralığı esas alınır (kr.isa_olumu); Sıkı kipte 1405-06 kışı. Kaynaklar farklı anlatıyor.",
       "guven": "dusuk",
       "celiski": {
         "konu": "Ölüm tarihi ve akıbeti",
@@ -2123,6 +2123,7 @@
       },
       "hayatta": [
         "suleyman",
+        "isa",
         "mehmed",
         "musa"
       ],
@@ -2132,10 +2133,9 @@
         "amasya": "mehmed"
       },
       "kaynak": [
-        "WP-ISA",
-        "KASTRITSIS"
+        "TDV-FETRET"
       ],
-      "not": "İsa'nın 1403'te öldüğü versiyon esas alındı; çelişki kişi kaydındadır."
+      "not": "İsa yenildi ama hayatta; ölümü 1405-1406 aralığına konur (kaynaklar farklı anlatıyor)."
     },
     {
       "tarih": {
@@ -2144,6 +2144,7 @@
       },
       "hayatta": [
         "suleyman",
+        "isa",
         "mehmed",
         "musa"
       ],
@@ -2157,6 +2158,26 @@
         "KASTRITSIS"
       ],
       "not": "Süleyman Bursa'yı aldı; yıl içinde Ankara da ona geçti."
+    },
+    {
+      "tarih": {
+        "yil": 1406,
+        "ay": 1
+      },
+      "hayatta": [
+        "suleyman",
+        "mehmed",
+        "musa"
+      ],
+      "sahip": {
+        "edirne": "suleyman",
+        "bursa": "suleyman",
+        "amasya": "mehmed"
+      },
+      "kaynak": [
+        "TDV-FETRET"
+      ],
+      "not": "İsa ortadan kalktı (1405-1406; kaynaklar farklı anlatıyor)."
     },
     {
       "tarih": {

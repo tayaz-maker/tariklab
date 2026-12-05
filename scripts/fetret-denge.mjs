@@ -15,15 +15,18 @@ const oyunSayisi = Number(arg("oyun", "1000"));
 const zorluk = arg("zorluk", "sehzade");
 const tohum = arg("tohum", "denge");
 const yalniz = arg("sehzade", null);
+// --senaryo tarihi | alternatif: o senaryonun başlangıcı ve izinli kipleriyle ölçer (verilmezse eski düzen: üç kip).
+const senaryo = arg("senaryo", null);
+const kipler = senaryo ? veri.senaryo[senaryo].akislar : M.MODLAR;
 const sehzadeler = veri.sehzadeSirasi.filter((p) => !yalniz || p === yalniz);
 
 const yuzde = (n, t) => (t ? Math.round((1000 * n) / t) / 10 : 0);
 const medyan = (liste) => (liste.length ? [...liste].sort((a, b) => a - b)[liste.length >> 1] : null);
 
-export function olc({ sehzade, mod, adet, zorluk: z = "sehzade", tohum: t = "denge" }) {
+export function olc({ sehzade, mod, adet, zorluk: z = "sehzade", tohum: t = "denge", senaryo = null, veri: v = veri }) {
   const r = { sehzade, mod, oyun: 0, zafer: 0, olum: 0, fetret: 0, yenilgi: 0, hedefZaferi: 0, bitis: [], olumYili: {}, katil: {}, olumSebebi: {}, topraksizOlum: 0, enCokIl: [], sonIl: [], hayattaKalan: [], zaferMevsimi: [] };
   for (let i = 0; i < adet; i++) {
-    const d = M.botOyunu(veri, { sehzade, mod, zorluk: z, tohum: `${t}-${i}` });
+    const d = M.botOyunu(v, { sehzade, mod, zorluk: z, tohum: `${t}-${i}`, senaryo });
     const s = d.sehzadeler[sehzade];
     r.oyun += 1;
     r[d.sonuc.durum] += 1;
@@ -71,10 +74,10 @@ export function ozetle(r) {
  * Gözlemci kipi ölçümü: her kipte `adet` oyun; koltuk dört şehzade arasında döner (koltuk etkisi ortalanır).
  * Dönen: kip başına kazanan dağılımı (yüzde) ve kimsenin kazanmadığı oyunların payı.
  */
-export function gozlemciOlc({ mod, adet, tohum: t = "gozlemci" }) {
+export function gozlemciOlc({ mod, adet, tohum: t = "gozlemci", senaryo = null }) {
   const r = { mod, oyun: 0, fetret: 0, kazanan: Object.fromEntries(veri.sehzadeSirasi.map((p) => [p, 0])), bitis: [] };
   for (let i = 0; i < adet; i++) {
-    const d = M.gozlemciOyunu(veri, { sehzade: veri.sehzadeSirasi[i % veri.sehzadeSirasi.length], mod, tohum: `${t}-${i}` });
+    const d = M.gozlemciOyunu(veri, { sehzade: veri.sehzadeSirasi[i % veri.sehzadeSirasi.length], mod, tohum: `${t}-${i}`, senaryo });
     r.oyun += 1;
     if (d.sonuc.kazanan) r.kazanan[d.sonuc.kazanan] += 1;
     else r.fetret += 1;
@@ -85,14 +88,14 @@ export function gozlemciOlc({ mod, adet, tohum: t = "gozlemci" }) {
 
 const calisan = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
 if (calisan && process.argv.includes("--gozlemci")) {
-  const satirlar = M.MODLAR.map((mod) => gozlemciOlc({ mod, adet: Math.ceil(oyunSayisi / M.MODLAR.length), tohum }));
+  const satirlar = kipler.map((mod) => gozlemciOlc({ mod, adet: Math.ceil(oyunSayisi / kipler.length), tohum, senaryo }));
   console.log(`FETRET gözlemci ölçümü · tohum ${tohum} · ${satirlar.reduce((a, x) => a + x.oyun, 0)} oyun`);
   for (const x of satirlar) console.log(`${M.AKIS[x.mod].ad.padEnd(8)} ${x.oyun} oyun: ${veri.sehzadeSirasi.map((p) => `${p} %${x.kazanan[p]}`).join(" · ")} · fetret %${x.fetret} · medyan bitiş ${x.medyanBitis}`);
   if (arg("cikti", null)) writeFileSync(arg("cikti"), JSON.stringify({ tohum, gozlemci: satirlar }, null, 2));
 } else if (calisan) {
   const bas = Date.now();
   const satirlar = [];
-  for (const sehzade of sehzadeler) for (const mod of M.MODLAR) satirlar.push(ozetle(olc({ sehzade, mod, adet: Math.ceil(oyunSayisi / M.MODLAR.length), zorluk, tohum })));
+  for (const sehzade of sehzadeler) for (const mod of kipler) satirlar.push(ozetle(olc({ sehzade, mod, adet: Math.ceil(oyunSayisi / kipler.length), zorluk, tohum, senaryo })));
   const toplam = {};
   for (const p of sehzadeler) {
     const iki = satirlar.filter((x) => x.sehzade === p);

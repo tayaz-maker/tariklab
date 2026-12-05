@@ -202,3 +202,49 @@ arasında fark yok (%30,3 ve %29,7), Musa ve İsa'da kolay ile olağan arasında
 
 Tasarım hedefleri (§15): Sıkı'da Mehmed ≥ %70 tutmadı (%55); Serbest'te "hiçbir şehzade %5'in altında değil" İsa
 için tutmadı (%4). Kilitlenen koşu yok. İkisi de bilinen eksik olarak yazıldı.
+
+## İki senaryo (5 Aralık 2026)
+
+Komut: `node scripts/fetret-denge.mjs --senaryo <tarihi|alternatif> --oyun 300 --tohum dogrulama`. Şehzade başına 300
+oyunda oynama ±2,5 puandır.
+
+**Tarihî Senaryo (olağan düzey; zorluk seçici yok)**
+
+| Şehzade | Sıkı | Esnek | Toplam | Rozet |
+|---|---|---|---|---|
+| Süleyman | %42 | %19,3 | %30,7 | Kolay |
+| Mehmed | %38 | %28 | %33 | Kolay |
+| Musa | %14,7 | %16 | %15,4 | Zor |
+| İsa | %6 | %6,7 | %6,4 | Çok zor |
+
+İsa en az %5 şartını tutuyor. Gözlemci (200 oyun, kip başına): Sıkı'da Mehmed %56,5, Süleyman %18, Musa %14,5, İsa
+%0,5, kazanan yok %6,5; Esnek'te Mehmed %31. Sıkı hedefi (Mehmed %70) tutmadı.
+
+**Alternatif Tarih: denenen paketler (olağan düzey, zafer)**
+
+| Paket | Oyun | Süleyman | Mehmed | Musa | İsa |
+|---|---|---|---|---|---|
+| Taban: herkese 4 il | 100 | %18 | %28 | %22 | %17 |
+| B | 100 | %28 | %23 | %26 | %16 |
+| C | 100 | %19 | %30 | %28 | %19 |
+| **D (seçilen)** | 300 | %28,3 | %27,7 | %25,3 | %21 |
+| E | 300 | %27,7 | %21,7 | %21 | %20 |
+| F | 300 | %32,3 | %14 | %23,7 | %26,3 |
+
+**1000 oyunluk tek doğrulama (D paketi, `--oyun 1000 --tohum bin`):** Süleyman %28, Mehmed %20,5, Musa %24,5, İsa
+%17,3. Hedef dördünün de %22-29 arasında olmasıydı; Süleyman ve Musa tuttu, Mehmed ve İsa altta kaldı. 300 oyunluk
+ölçüm (Mehmed %27,7, İsa %21) iyimser çıkmış: o tohumda Mehmed şanslıydı. Neden: Mehmed iki ille (Amasya, Tokat)
+başlıyor ve kuşatılınca erken ölüyor (ölümlerinin çoğu İsa eliyle, 1403-1404); İsa altı ille başlasa da Musa ve
+Süleyman'ın arasında kalıyor ve bot onu ayakta tutamıyor. Kural gereği yeni paket denenmedi; D veride kaldı ve
+`olcum.hedefTuttu: false` yazıldı.
+
+**Zorluk düzeyleri (D paketi, 200 oyun)**
+
+| Düzey | Süleyman | Mehmed | Musa | İsa |
+|---|---|---|---|---|
+| Kolay (Çelebi) | %38,5 | %33,5 | %44,5 | %18 |
+| Zor (Padişah) | %26 | %16 | %20,5 | %14,5 |
+
+**Gözlemci, Alternatif (400 oyun):** Süleyman %17, Mehmed %12,3, Musa %20,3, İsa %8,8, kazanan yok %41,8. "Her biri
+yaklaşık %25" hedefi tutmadı: oyunların beşte ikisi 1413'e kadar tek hükümdar çıkmadan bitiyor. Denenen: yalnız paket
+değişiklikleri; rakip yapay zekâsına dokunulmadı. Bilinen eksik.

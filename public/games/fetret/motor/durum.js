@@ -38,10 +38,17 @@ export function klon(x) {
 }
 
 /** Yeni oyun durumu üretir. Aynı (şehzade, mod, zorluk, tohum) her zaman aynı oyunu verir. */
-export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", tohum = "fetret", gozlemci = false } = {}) {
+export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", tohum = "fetret", gozlemci = false, senaryo = null } = {}) {
   if (!veri.sehzade[sehzade]) throw new Error(`Bilinmeyen şehzade: ${sehzade}`);
   if (!MODLAR.includes(mod)) throw new Error(`Bilinmeyen mod: ${mod}`);
   if (!veri.zorluk[zorluk]) throw new Error(`Bilinmeyen zorluk: ${zorluk}`);
+  // SENARYO: verilmişse kuralları uygulanır (izinli Tarihi Akış kipleri; zorluk seçici yoksa zorluk hep olağandır).
+  // Verilmemişse (eski çağrılar) Tarihî Senaryo'nun başlangıcı kullanılır, kip ve zorluk serbesttir.
+  const sen = senaryo ? veri.senaryo[senaryo] : null;
+  if (senaryo && !sen) throw new Error(`Bilinmeyen senaryo: ${senaryo}`);
+  if (sen && !sen.akislar.includes(mod)) throw new Error(`${sen.ad}: Tarihi Akış ${sen.akislar.join(", ")} olabilir`);
+  if (sen && !sen.zorlukSecici) zorluk = "sehzade";
+  const baslangic = (id) => sen?.sehzadeler[id].baslangic ?? veri.sehzade[id].baslangic;
   const durum = {
     oyun: OYUN_KIMLIGI,
     surum: DURUM_SURUMU,
@@ -50,6 +57,7 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     mod,
     zorluk,
     oyuncu: sehzade,
+    senaryo: sen?.id ?? "tarihi",
     // Gözlemci kipi (oyunsonu.js): koltuktaki şehzadeyi de rakip yapay zekâsı oynatır; oyun onun ölümüyle bitmez.
     gozlemci: Boolean(gozlemci),
     tur: 0,
@@ -99,7 +107,7 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     durum.bolgeler[id] = { sahip: null, kale: veri.bolge[id].kale, huzursuzluk: 0, yikim: 0, asi: null, sonEl: null, eser: { vakif: 0, han: 0 } };
   }
   for (const id of veri.sehzadeSirasi) {
-    const b = veri.sehzade[id].baslangic;
+    const b = baslangic(id);
     durum.sehzadeler[id] = {
       id,
       hayatta: true,

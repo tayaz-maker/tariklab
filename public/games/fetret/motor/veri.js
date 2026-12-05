@@ -34,6 +34,12 @@ export const OLAY_KUMELERI = ["il_halk", "ordu", "saray", "uc", "ulema", "ticare
 
 /** Hedef ağacının dalları: tarihî yol, sağlamlaştırma (iç düzen), alt tarih. */
 export const HEDEF_DALLARI = ["tarihi", "saglam", "alt"];
+/** Tarihî Senaryo'da şehzadenin zorluk rozeti; bot zafer oranından türetilir (rozetHesapla). */
+export const ROZETLER = ["kolay", "orta", "zor", "cok_zor"];
+/** Bot zafer oranı (yüzde) -> rozet: %30 ve üstü kolay, %20-30 orta, %10-20 zor, altı çok zor. */
+export function rozetHesapla(zaferYuzdesi) {
+  return zaferYuzdesi >= 30 ? "kolay" : zaferYuzdesi >= 20 ? "orta" : zaferYuzdesi >= 10 ? "zor" : "cok_zor";
+}
 
 /** `rakip` koşulunun bir kardeş için sorabildiği alanlar. */
 export const RAKIP_KOSUL_ANAHTARLARI = ["durum", "yaka", "saray", "sahip", "sahipHerhangi", "konum", "ilan", "il", "tutan"];
@@ -131,6 +137,9 @@ export function veriHazirla({ tarih, oyun, kartlar }) {
     aileSirasi: (oyun.aile ?? []).map((u) => u.id),
     ozellik: oyun.ozellikler,
     zorluk: oyun.zorluklar,
+    // Senaryolar (durum.js yeniOyun): Tarihî Senaryo ve Alternatif Tarih; başlangıç paketi, kip ve zorluk kuralı.
+    senaryo: Object.fromEntries((oyun.senaryolar ?? []).map((x) => [x.id, x])),
+    senaryoSirasi: (oyun.senaryolar ?? []).map((x) => x.id),
     // Epilog: 1413'ten sonra gerçekte olanlar (docs/fetret/data/kronoloji.json, kapsam: epilog).
     epilog: tarih.epilog ?? [],
     // Kronoloji dizini: kartların `tarihRef` ile bağlandığı araştırma kayıtları (scripts/fetret-sema-kronoloji.mjs üretir).
@@ -398,6 +407,9 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
   for (const x of dizi(oyun?.sehzadeler)) {
     const ad = `şehzade ${x.id}`;
     if (!kisiIds.has(x.tarihRef)) s.push(`${ad}: tarih kaydı yok`);
+    // Seçim ekranı metinleri: sade tarih özeti (2-3 cümle) ve tek satırlık saray dili tanıtımı.
+    if (!x.tarihOzeti || !x.sarayTanitimi) s.push(`${ad}: tarihOzeti ve sarayTanitimi zorunlu`);
+    else if (x.sarayTanitimi.length > 140) s.push(`${ad}: sarayTanitimi 140 karakteri aşmamalı`);
     beceriDenetle(ad, x.beceri);
     ozellikDenetle(ad, x.ozellikler);
     for (const b of x.baslangic.bolgeler) if (!bolgeIds.has(b)) s.push(`${ad}: bilinmeyen il ${b}`);
@@ -613,6 +625,26 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
       }
     }
   };
+
+  // Senaryolar: her şehzadenin kısa özeti; Tarihî Senaryo'da zorluk rozeti, Alternatif Tarih'te eşit başlangıç paketi.
+  for (const x of dizi(oyun?.senaryolar)) {
+    const ad = `senaryo ${x.id}`;
+    if (!x.ad || !x.aciklama) s.push(`${ad}: ad ve açıklama zorunlu`);
+    if (!dizi(x.akislar).length || !dizi(x.akislar).includes(x.varsayilanAkis)) s.push(`${ad}: akislar ve varsayilanAkis uyuşmuyor`);
+    if (typeof x.zorlukSecici !== "boolean") s.push(`${ad}: zorlukSecici true/false olmalı`);
+    for (const z of dizi(oyun?.sehzadeler)) {
+      const k = x.sehzadeler?.[z.id];
+      if (!k?.ozet) s.push(`${ad}: ${z.id} için özet yok`);
+      if (!x.zorlukSecici && !ROZETLER.includes(k?.rozet)) s.push(`${ad}: ${z.id} için rozet ${ROZETLER.join(", ")} değerlerinden biri olmalı`);
+      const b = k?.baslangic;
+      if (!b) continue;
+      for (const il of dizi(b.bolgeler)) if (!bolgeIds.has(il)) s.push(`${ad}: ${z.id} bilinmeyen il ${il}`);
+      if (!dizi(b.bolgeler).includes(b.konum)) s.push(`${ad}: ${z.id} konumu kendi ili değil`);
+      for (const m of MESRUIYET) if (!(b.mesruiyet?.[m] >= 0 && b.mesruiyet?.[m] <= 100)) s.push(`${ad}: ${z.id} ${m} meşruiyeti 0-100 dışında`);
+    }
+    const iller = dizi(oyun?.sehzadeler).flatMap((z) => dizi(x.sehzadeler?.[z.id]?.baslangic?.bolgeler));
+    if (new Set(iller).size !== iller.length) s.push(`${ad}: bir il iki şehzadeye verilmiş`);
+  }
 
   // Ana hedef (oyunsonu.js): şehzade başına bir tane; tamamlanınca oyuncu için zaferdir. Alternatif sondur, kurgu etiketlidir.
   for (const z of dizi(oyun?.sehzadeler)) {

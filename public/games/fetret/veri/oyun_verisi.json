@@ -199,7 +199,7 @@
       "insan": 7,
       "kale": 2,
       "arazi": "dag",
-      "kisa": "Sivas"
+      "kisa": "Tokat"
     }
   ],
   "komsuluk": [
@@ -1313,7 +1313,9 @@
         "kaynak": [
           "KURGU"
         ]
-      }
+      },
+      "tarihOzeti": "Bayezid'in büyük oğullarındandır. Ankara bozgunundan sonra devlet erkânıyla Rumeli'ye geçti ve Edirne'de hüküm sürdü; 1403'te Bizans ve Latinlerle antlaşma yaptı. 1411'de kardeşi Musa karşısında yenildi ve kaçarken öldürüldü; nasıl öldürüldüğünü kaynaklar farklı anlatıyor.",
+      "sarayTanitimi": "Edirne'nin tahtı, hazinesi ve vezirleri emrinizde Şehzadem; lâkin uç beyleri sofranıza değil, kılıcınıza bakar."
     },
     {
       "id": "mehmed",
@@ -1384,7 +1386,9 @@
         "kaynak": [
           "KURGU"
         ]
-      }
+      },
+      "tarihOzeti": "Savaştan sonra Amasya-Tokat bölgesine çekildi ve Anadolu'daki mücadeleyi oradan yürüttü. Kardeşleri İsa'yı ve Musa'yı yendi; 1413'te Çamurlu'dan sonra tek hükümdar kaldı ve devleti yeniden topladı.",
+      "sarayTanitimi": "Amasya kalesi küçük, sabrınız büyük Şehzadem; Rum'un beyleri bugün komşunuz, yarın kapı kulunuz olur."
     },
     {
       "id": "musa",
@@ -1447,7 +1451,9 @@
         "kaynak": [
           "KURGU"
         ]
-      }
+      },
+      "tarihOzeti": "Ankara'da babasıyla birlikte esir düştüğü aktarılır; Timur çekilirken onu Germiyanoğlu'na bıraktı. 1409'da Eflak üzerinden Rumeli'ye geçti, 1411'de Süleyman'ı devirip Edirne'de hüküm sürdü. 1413'te Mehmed'e yenildi ve öldürüldü.",
+      "sarayTanitimi": "Ne iliniz var ne ordunuz Şehzadem; ama Tuna boyunda adınızı anan akıncılar az değil."
     },
     {
       "id": "isa",
@@ -1514,7 +1520,9 @@
         "kaynak": [
           "KURGU"
         ]
-      }
+      },
+      "tarihOzeti": "Timur henüz Anadolu'dayken Bursa'yı ele geçirdi. Kardeşi Mehmed'e yenildi, Süleyman'ın desteğiyle bir kez daha denedi ve yine yenildi. Ölüm tarihi için kaynaklar farklı anlatıyor (1403 ile 1406 arası).",
+      "sarayTanitimi": "Ata tahtı Bursa sizde Şehzadem; iki ağabeyin gölgesi de üstünüzde. Dost kapısını erken çalan kazanır."
     }
   ],
   "aktorler": [
@@ -3991,6 +3999,162 @@
       "tarihRef": [
         "kr.isa_donusu"
       ]
+    }
+  ],
+  "senaryolar": [
+    {
+      "id": "tarihi",
+      "ad": "Tarihî Senaryo",
+      "aciklama": "Ankara bozgununun ertesi: her şehzade tarihteki yerinden, tarihteki gücüyle başlar. Zorluk şehzadeden gelir.",
+      "akislar": [
+        "tarihi",
+        "esnek"
+      ],
+      "varsayilanAkis": "esnek",
+      "zorlukSecici": false,
+      "sehzadeler": {
+        "suleyman": {
+          "rozet": "kolay",
+          "ozet": "Rumeli'nin ve devlet erkânının sahibi; Edirne'de. En güçlü başlar, en çok düşmanı o toplar."
+        },
+        "mehmed": {
+          "rozet": "kolay",
+          "ozet": "Amasya-Tokat'ta, Rum vilayetinin Türkmen beyleri arasında. Küçük başlar, sağlam büyür."
+        },
+        "musa": {
+          "rozet": "zor",
+          "ozet": "Timur'un bıraktığı emanet şehzade; ne ili ne ordusu var. Yolu Germiyan, Candar ve Eflak'tan geçer."
+        },
+        "isa": {
+          "rozet": "cok_zor",
+          "ozet": "Bursa ve Karesi'de; iki ağabeyin arasında sıkışmış. Tarihte ilk elenen kardeş."
+        }
+      },
+      "olcum": {
+        "oyun": 300,
+        "tohum": "dogrulama",
+        "komut": "node scripts/fetret-denge.mjs --senaryo tarihi --oyun 300 --tohum dogrulama",
+        "zafer": {
+          "suleyman": 30.7,
+          "mehmed": 33,
+          "musa": 15.4,
+          "isa": 6.4
+        }
+      }
+    },
+    {
+      "id": "alternatif",
+      "ad": "Alternatif Tarih",
+      "aciklama": "Oyun kuralı: dört şehzadenin şansı eşittir. Zayıf yönü olan daha geniş ülkeyle, güçlü yönü olan daha küçüğüyle başlar. Tarihte böyle olmadı.",
+      "akislar": [
+        "alternatif"
+      ],
+      "varsayilanAkis": "alternatif",
+      "zorlukSecici": true,
+      "kaynak": [
+        "KURGU"
+      ],
+      "sehzadeler": {
+        "suleyman": {
+          "ozet": "Trakya, Boğaz ve Selanik'in sahibi: zengin iller, kalabalık saray; gazilerle arası soğuk.",
+          "baslangic": {
+            "akce": 30,
+            "asker": 30,
+            "konum": "edirne",
+            "saray": null,
+            "bolgeler": [
+              "edirne",
+              "gelibolu",
+              "filibe",
+              "silistre",
+              "selanik"
+            ],
+            "mesruiyet": {
+              "hanedan": 60,
+              "ulema": 54,
+              "gazi": 36,
+              "halk": 50
+            }
+          }
+        },
+        "mehmed": {
+          "ozet": "Amasya ve Tokat'ın beyi: iki sağlam kale, usta bir komutan, sadık Türkmenler; ülkesi küçük.",
+          "baslangic": {
+            "akce": 30,
+            "asker": 30,
+            "konum": "amasya",
+            "saray": null,
+            "bolgeler": [
+              "amasya",
+              "sivas"
+            ],
+            "mesruiyet": {
+              "hanedan": 46,
+              "ulema": 48,
+              "gazi": 52,
+              "halk": 54
+            }
+          }
+        },
+        "musa": {
+          "ozet": "Batı Rumeli'nin ve uç beylerinin şehzadesi: akıncı çok, düzen az.",
+          "baslangic": {
+            "akce": 30,
+            "asker": 30,
+            "konum": "sofya",
+            "saray": null,
+            "bolgeler": [
+              "sofya",
+              "nigbolu",
+              "uskup",
+              "serez",
+              "tirhala"
+            ],
+            "mesruiyet": {
+              "hanedan": 40,
+              "ulema": 40,
+              "gazi": 66,
+              "halk": 54
+            }
+          }
+        },
+        "isa": {
+          "ozet": "Bursa'dan Ankara'ya Batı Anadolu'nun sahibi: en geniş ülke, en az savaş tecrübesi; dört yanı komşu.",
+          "baslangic": {
+            "akce": 30,
+            "asker": 30,
+            "konum": "bursa",
+            "saray": null,
+            "bolgeler": [
+              "bursa",
+              "karesi",
+              "kocaeli",
+              "eskisehir",
+              "ankara",
+              "bolu"
+            ],
+            "mesruiyet": {
+              "hanedan": 56,
+              "ulema": 50,
+              "gazi": 44,
+              "halk": 50
+            }
+          }
+        }
+      },
+      "olcum": {
+        "oyun": 1000,
+        "tohum": "bin",
+        "hedef": 25,
+        "hedefTuttu": false,
+        "komut": "node scripts/fetret-denge.mjs --senaryo alternatif --oyun 1000 --tohum bin",
+        "zafer": {
+          "suleyman": 28,
+          "mehmed": 20.5,
+          "musa": 24.5,
+          "isa": 17.3
+        }
+      }
     }
   ]
 }
