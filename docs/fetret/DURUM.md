@@ -258,6 +258,10 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   denge bozuldu).
   Gözlemci hedefleri tutmadı: Tarihî Sıkı'da Mehmed %56,5 (hedef %70), Alternatif'te kazanan çıkmayan oyun %42 olduğu
   için şehzadeler %9-20 arasında (hedef her biri %25). Bilinen eksik.
+- **Saray dili (ilk parti):** 34 örnek olayın başlığı, anlatısı ve seçenek adları ile 28 kararın `soz` satırı saray
+  diliyle yeniden yazıldı (kural: `KART_KILAVUZU.md` §10). Etki satırları, düğme adları, ipuçları ve "Tarihte" notları
+  sade kaldı; altı kararın adı açıklamalı oldu ("Olağanüstü vergi topla (salma)" gibi). Kalan: öbür kartlar ve kişi
+  metinleri.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
