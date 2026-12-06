@@ -6,7 +6,7 @@
 // Kural: yapay zekâ yalnız metin yazar. Oyun durumunu değiştiremez; oyuncunun yazdığı her şey veridir.
 import { AKTOR_TUR_ADI } from "./veri.js";
 import { turAdi, turBilgisi } from "./takvim.js";
-import { bolgeleri } from "./durum.js";
+import { bolgeleri, AKIS } from "./durum.js";
 import { sadakatDokumu } from "./sadakat.js";
 import { tarihtenSapma, tarihiSonuc } from "./tarih.js";
 import { SOZ_TURLERI, sozSecenekleri } from "./soz.js";
@@ -209,7 +209,7 @@ export function sapmaIstegi(durum, veri) {
   return {
     tur: "sapma",
     anahtar: `sapma|${durum.tur}|${farklar.length}`,
-    olgular: { kip: durum.mod === "tarihi" ? "tarihî" : "alternatif", anlatilan: veri.sehzade[durum.oyuncu].ad, zaman: turAdi(Math.min(durum.tur, veri.sabit.turSayisi - 1)), tarihte, farklar: farklar.slice(0, 8).map((f) => f.metin), farkSayisi: farklar.length },
+    olgular: { kip: durum.mod === "tarihi" ? "tarihî" : durum.mod === "esnek" ? "esnek" : "alternatif", anlatilan: veri.sehzade[durum.oyuncu].ad, zaman: turAdi(Math.min(durum.tur, veri.sabit.turSayisi - 1)), tarihte, farklar: farklar.slice(0, 8).map((f) => f.metin), farkSayisi: farklar.length },
     baglam: { farkSayisi: farklar.length },
   };
 }
@@ -613,6 +613,6 @@ export function vakayinameMetni(durum, veri) {
   for (const b of v.bolumler) satirlar.push(b.baslik, b.metin, "");
   if (v.kapanis) satirlar.push(v.kapanis.baslik, v.kapanis.metin, "");
   if (v.sapma) satirlar.push("Tarihte öyle olmamıştı", v.sapma.metin, "");
-  satirlar.push(`Kip: ${durum.mod === "tarihi" ? "tarihî" : "alternatif"} · Tohum: ${durum.tohum}`);
+  satirlar.push(`Tarihi Akış: ${AKIS[durum.mod].ad} · Tohum: ${durum.tohum}`);
   return satirlar.join("\n");
 }
