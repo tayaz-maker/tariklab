@@ -635,7 +635,7 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     }
   };
 
-  // Senaryolar: her şehzadenin kısa özeti; Tarihî Senaryo'da zorluk rozeti, Alternatif Tarih'te eşit başlangıç paketi.
+  // Senaryolar: her şehzadenin kısa özeti; Tarihî Senaryo'da zorluk rozeti, Alternatif Tarih'te benzer güçte başlangıç paketi.
   for (const x of dizi(oyun?.senaryolar)) {
     const ad = `senaryo ${x.id}`;
     if (!x.ad || !x.aciklama) s.push(`${ad}: ad ve açıklama zorunlu`);

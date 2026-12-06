@@ -269,3 +269,7 @@ Süleyman'ı da düşürdü; kazanansız bitişler ancak 2-3 puan azaldı. İki 
 %20-30'a sokmadı. Kural gereği en iyi tur (taban, ayarsız D) veride kaldı ve yeni tur açılmadı. Deneme kodu ana
 dallara alınmadı. Bilinen eksik: İsa %17,3 (hedefin 4,7 puan altında), Mehmed %20,5.
 
+**Kapanış (6 Aralık 2026, K-114):** Alternatif Tarih dengesi kapandı; ayarsız D paketi kalıcıdır, yeni tur
+açılmayacak. Bilinen eksik olarak kalan son ölçüm (şehzade başına 1000 oyun, `--tohum bin`): Süleyman %28,
+Mehmed %20,5, Musa %24,5, İsa %17,3. Şans eşit olmadığından senaryo açıklaması "eşit şans" demez: "Dört şehzade
+benzer güçle, farklı dağılımla başlar."

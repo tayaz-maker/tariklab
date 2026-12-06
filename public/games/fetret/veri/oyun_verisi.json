@@ -4073,7 +4073,7 @@
     {
       "id": "alternatif",
       "ad": "Alternatif Tarih",
-      "aciklama": "Oyun kuralı: dört şehzadenin şansı eşittir. Zayıf yönü olan daha geniş ülkeyle, güçlü yönü olan daha küçüğüyle başlar. Tarihte böyle olmadı.",
+      "aciklama": "Dört şehzade benzer güçle, farklı dağılımla başlar. Zayıf yönü olan daha geniş ülkeyle, güçlü yönü olan daha küçüğüyle başlar. Oyun kuralıdır; tarihte böyle olmadı.",
       "akislar": [
         "alternatif"
       ],

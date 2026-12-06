@@ -43,7 +43,7 @@ test("rozet: bot zafer oranından türetilir ve verideki ölçümle tutar; İsa 
   assert.ok(t.olcum.oyun >= 300);
 });
 
-test("Alternatif Tarih: eşit paket; 18 il dağıtılır, ölçülen zafer oranları %25 çevresinde toplanır", () => {
+test("Alternatif Tarih: benzer güçte paket; 18 il dağıtılır, ölçülen zafer oranları %25 çevresinde toplanır", () => {
   const a = veri.senaryo.alternatif;
   const iller = veri.sehzadeSirasi.flatMap((p) => a.sehzadeler[p].baslangic.bolgeler);
   assert.equal(new Set(iller).size, veri.bolgeSirasi.length);
@@ -53,6 +53,8 @@ test("Alternatif Tarih: eşit paket; 18 il dağıtılır, ölçülen zafer oranl
   }
   // Hedef dört şehzadenin de %22-29 arasında olmasıdır. 1000 oyunluk doğrulamada Mehmed ve İsa altta kaldı
   // (DENGE_RAPORU.md); veri bunu `hedefTuttu` ile açıkça söyler. Fark 12 puanı aşarsa paket bozulmuş demektir.
+  // Şans eşit olmadığı için açıklama "eşit" demez (K-114).
+  assert.ok(!/eşit/i.test(a.aciklama), a.aciklama);
   const oran = Object.values(a.olcum.zafer);
   assert.equal(
     a.olcum.hedefTuttu,

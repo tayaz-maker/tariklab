@@ -545,18 +545,22 @@ Oyun tarihe esinlidir; oynanabilirlik önce gelir. İki senaryo vardır (`oyun_v
 
 | | Tarihî Senaryo (`tarihi`) | Alternatif Tarih (`alternatif`) |
 |---|---|---|
-| Başlangıç | Her şehzade tarihteki yerinden ve gücüyle (`sehzadeler[].baslangic`) | Eşit başlangıç paketi (`senaryolar[].sehzadeler[].baslangic`); oyun kuralı, KURGU |
+| Başlangıç | Her şehzade tarihteki yerinden ve gücüyle (`sehzadeler[].baslangic`) | Benzer güçte, farklı dağılımlı başlangıç paketi (`senaryolar[].sehzadeler[].baslangic`); oyun kuralı, KURGU |
 | Tarihi Akış | Sıkı ya da Esnek | Serbest |
 | Zorluk | Seçilmez; şehzadeden gelir, rozetle gösterilir | Kolay / Olağan / Zor seçilir |
-| Denge hedefi | Yok; gerçekçilik dengeye feda edilmez. İsa en az %5 | Dört şehzade olağan düzeyde birbirine ±3 puan (hedef ≈ %25) |
+| Denge hedefi | Yok; gerçekçilik dengeye feda edilmez. İsa en az %5 | Hedef dördü de %22-29 idi; tutmadı (aşağıda "Bilinen eksik") |
 
 **Rozet** bot zafer oranından türetilir (`rozetHesapla`): %30 ve üstü Kolay, %20-30 Orta, %10-20 Zor, %10 altı
 Çok zor. Ölçüm sayıları veride durur (`senaryolar[].olcum`); test rozetin ölçümle tuttuğunu denetler.
 
-**Eşit paket:** dört şehzade aynı askerle (30) ve aynı hazineyle (30) başlar; 18 ilin hepsi dağıtılır. Fark il
+**Başlangıç paketi:** dört şehzade benzer güçle, farklı dağılımla başlar: aynı askerle (30) ve aynı hazineyle (30) başlar; 18 ilin hepsi dağıtılır. Fark il
 dağılımındadır: becerisi yüksek olan küçük, düşük olan geniş ülke alır (Mehmed 2, Süleyman 5, Musa 5, İsa 6 il).
 Kimlik beceride, meşruiyet dağılımında ve beylerin bağlılığında kalır. Ölçümde asker ve akçe etkili bir ayar kolu
 çıkmadı; il dağılımı çıktı. Musa bu senaryoda sürgün değil, Batı Rumeli'nin hükümdarıdır.
+
+**Bilinen eksik (denge kapandı, K-114):** şans eşit değildir. Son ölçüm (şehzade başına 1000 oyun, `--tohum bin`):
+Süleyman %28, Mehmed %20,5, Musa %24,5, İsa %17,3. Bu yüzden ekranda ve metinlerde "eşit şans" denmez; senaryo
+açıklaması "Dört şehzade benzer güçle, farklı dağılımla başlar" der. Yeni denge turu açılmayacak.
 
 **Yeni oyun akışı:** 1) senaryo seç, 2) şehzade seç, 3) başla. Motor çağrısı:
 `M.yeniOyun(veri, { senaryo, sehzade, mod, zorluk, tohum })`. Senaryo izin vermeyen kip hata verir; zorluk seçici
