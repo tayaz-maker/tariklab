@@ -1,8 +1,10 @@
 # FETRET · Arayüz sürüm 2 (kabuk)
 
-Kol B'nin arayüz v2 kaydı. Kabuk `?v2=1` bayrağının arkasında, ayrı bir sayfada durur:
-`public/games/fetret/arayuz/v2/index.html?v2=1`. Eski oyun (`index.html`, `arayuz/*.js`, `stil.css`) değişmedi ve
-v2'yi yüklemez. Motor yığını main'e birleşince kabuk eski arayüzün yerine bağlanır (§9); o güne dek bağlama yapılmaz.
+Kol B'nin arayüz v2 kaydı. Sürüm 1'den (`fetret/surum-1`, K-120) beri oyunun varsayılan arayüzüdür ve ayrı bir sayfada
+durur: `public/games/fetret/arayuz/v2/index.html`. Eski sayfa (`index.html`) bayraksız ziyareti buraya yönlendirir
+(sorgu ve çapa korunur); eski arayüz (`index.html`, `arayuz/*.js`, `stil.css`) yalnız `?v2=0` ile açılır. Harita v3
+varsayılandır; `?harita=v2` eski v2 haritasını açar. Kullanıcı kararıyla v2 yarım hâliyle varsayılan yapıldı: Divan
+kararları salt okunur, yedi panel boş, kayıt ve anlatıcı yok (§6); bunlar eski arayüzde `?v2=0` ile duruyor.
 
 Dayanak: `docs/fetret/05-ui-kilavuzu.md` §6 (bileşenler), §8 (mobil ve duyarlı düzen); `docs/fetret/03-sistem-tasarimi.md`;
 motor yığını `fetret/motor-hedef` (`e34b29f2`, salt okundu).
@@ -16,7 +18,7 @@ Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve
 | Dosya | Görev |
 |---|---|
 | `index.html` | Bağımsız sayfa: `tasarim/jetonlar.css`, `tasarim/temel.css`, `v2.css`; modül ön bildirimleri; `lang="tr"` |
-| `giris.js` | `?v2=1` yoksa eski oyuna (`../../index.html`, sorgu ve çapa korunur) yönlendirir; varsa kabuğu yükler |
+| `giris.js` | `?v2=0` ise eski oyuna (`../../index.html`, sorgu ve çapa korunur) yönlendirir; değilse kabuğu yükler (sürüm 1'e dek tersiydi: yalnız `?v2=1` ile açılırdı) |
 | `kabuk.js` | Ekranları kurar (seçim, oyun), bağdaştırıcıya abone olur, saati karede yürütür, bildirimleri gösterir |
 | `durum-adaptoru.js` | **Durumu okuyan ve motoru çağıran tek dosya** (§3) |
 | `ust-cubuk.js` | Üst çubuk ve HUD: portre, tarih, oynat/hız/ilerle, kaynaklar, bekleyen karar, dört meşruiyet |

@@ -1,4 +1,4 @@
-/* FETRET harita sürüm 2 (?v2=1): tarih atlası / portolan üslubu. Yalnız .harita-v2 altındaki ögeleri biçimler;
+/* FETRET harita sürüm 2 (?harita=v2; sürüm 1'e dek ?v2=1): tarih atlası / portolan üslubu. Yalnız .harita-v2 altındaki ögeleri biçimler;
    eski harita.js ve stil.css'e dokunmaz. Renkler tasarım jetonlarından gelir (tasarim/jetonlar.css).
    SVG süzgeci yok (mobilde ağır); doku hazır WebP döşemesidir. Yazı ve işaret boyları --h2-olcek
    (ekran pikseli / harita birimi) ile bölünür: yakınlaştırma ne olursa olsun ekranda aynı boyda kalırlar. */

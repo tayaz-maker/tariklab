@@ -1,5 +1,6 @@
-// FETRET arayüzü, harita sürüm 2: tarih atlası / portolan üslubu. Yalnız ?v2=1 ile açılır: index.html'deki küçük
-// betik bir import map kurar ve "./harita.js" isteğini bu dosyaya yönlendirir. Dışa açılan arayüz harita.js ile
+// FETRET arayüzü, harita sürüm 2: tarih atlası / portolan üslubu. Yalnız ?harita=v2 ile açılır (sürüm 1'e dek ?v2=1):
+// eski arayüzde index.html'deki küçük betik bir import map kurar ve "./harita.js" isteğini bu dosyaya yönlendirir;
+// yeni arayüzde (arayuz/v2) bağdaştırıcı bu dosyayı doğrudan yükler. Dışa açılan arayüz harita.js ile
 // aynıdır (HARITA_MODLARI, karistir, haritaKur); uygulama.js değişmez.
 // Geometri veri/harita-v2.json'dan gelir (üretici: scripts/fetret-harita-v2-uret.py). İl kimlikleri, komşuluk ve
 // oyunun bağlı olduğu bütün alanlar veri/harita.json ile aynıdır; uygulamanın verdiği `harita` yalnız yedek olarak

@@ -29,13 +29,13 @@ Her PR yalnız kendi bölümünü günceller.
 
 | İş | Dosya | Durum |
 |---|---|---|
-| Harita sürüm 2 (`?v2=1`) | `arayuz/harita-v2.*`, `veri/harita-v2.json` | PR-2b (K-118); komşuluk ve alan testi, tarayıcı testi (etiket çakışması 0), ölçüm `docs/fetret/gorsel/harita/` (kaydırma, çimdik, teker 60 fps; 4 kat yavaş işlemci); Fable'ın tarih denetimi (14 madde) uygulandı (K-119): yaklaşık sınırlar kesik-noktalı, kaydı olmayan yerler "?", notlar ve kaynaklar `veri/harita-v2-tarih.json` ve açılır lejantta; ekran görüntüleri `docs/fetret/gorsel/harita/tarih-*.jpg`. Varlık kaydı A006 notu ve A032 |
+| Harita sürüm 2 (`?harita=v2`; sürüm 1'e dek `?v2=1`) | `arayuz/harita-v2.*`, `veri/harita-v2.json` | PR-2b (K-118); komşuluk ve alan testi, tarayıcı testi (etiket çakışması 0), ölçüm `docs/fetret/gorsel/harita/` (kaydırma, çimdik, teker 60 fps; 4 kat yavaş işlemci); Fable'ın tarih denetimi (14 madde) uygulandı (K-119): yaklaşık sınırlar kesik-noktalı, kaydı olmayan yerler "?", notlar ve kaynaklar `veri/harita-v2-tarih.json` ve açılır lejantta; ekran görüntüleri `docs/fetret/gorsel/harita/tarih-*.jpg`. Varlık kaydı A006 notu ve A032 |
 
 ## Arayüz sürüm 2
 
 | İş | Dosya | Durum |
 |---|---|---|
-| Arayüz kabuğu (`?v2=1`): üst çubuk ve HUD portresi, şehzade seçimi, olay penceresi, ipucu sistemi, alt çekmece, sekmeler | `arayuz/v2/` (ayrı sayfa) | Kuruldu; eski oyuna bağlı değil. Sözleşme ve sapmalar: `docs/fetret/gorsel/ARAYUZ-V2.md` |
+| Arayüz kabuğu: üst çubuk ve HUD portresi, senaryo ve şehzade seçimi, olay penceresi, ipucu sistemi, alt çekmece, sekmeler, v3 harita | `arayuz/v2/` (ayrı sayfa) | Sürüm 1'den beri varsayılan (K-120): eski sayfa bayraksız ziyareti buraya yollar, eski arayüz `?v2=0` ile. Divan kararları salt okunur, yedi panel boş, kayıt ve anlatıcı yok. Sözleşme ve sapmalar: `docs/fetret/gorsel/ARAYUZ-V2.md` |
 | Durum bağdaştırıcısı (durumu okuyan tek dosya) | `arayuz/v2/durum-adaptoru.js` | Bugünkü motorla ve motor yığınıyla (`e34b29f2`) çalışıyor; 20 test iki motorda da geçiyor |
 | Başlangıç akışı (Senaryo seç → Şehzade seç → Başla) ve `senaryo.json` | `arayuz/v2/secim.js`, `arayuz/v2/senaryo.json` | Motorun senaryosuna bağlandı (PR #393/#394): ad, açıklama, Sıkı/Esnek akış seçimi, rozet ve zafer oranı, kısa özet, tarih özeti, saray dilinde tanıtım; Divan kartında motorun karar sözü. Motor senaryo vermezse senaryo.json'daki ad ve açıklama; yer tutucu yok (ARAYUZ-V2.md §10) |
 | Divan karar kartları (sade başlık, tek satır etki, bedel, "Eski adı") | `arayuz/v2/sekme.js`, `arayuz/v2/metin.js` | Kuruldu; salt okunur (ARAYUZ-V2.md §11) |

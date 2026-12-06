@@ -125,12 +125,13 @@ try {
   // ------------------------------------------------------------------------------------------
   // Canlı oyun: çark mevsim motoruna bağlı.
   // ------------------------------------------------------------------------------------------
-  const oyunAdresi = adres.replace("onizleme/zaman-carki.html", "index.html");
+  // Zaman Çarkı eski arayüzdedir: bu sürümden beri yalnız ?v2=0 ile açılır (bayraksız adres yeni arayüze yönlenir).
+  const oyunAdresi = `${adres.replace("onizleme/zaman-carki.html", "index.html")}?v2=0`;
   async function oyunAc(gorunum, sorgu) {
     const baglam = await tarayici.newContext({ viewport: gorunum });
     const sayfa = await baglam.newPage();
     sayfa.on("pageerror", (h) => hatalar.push(String(h)));
-    await sayfa.goto(oyunAdresi + sorgu);
+    await sayfa.goto(oyunAdresi + sorgu.replace(/^\?/, "&"));
     await sayfa.waitForSelector('body[data-ekran="oyun"]');
     // Bu sınama saati ve yürüyüşü ölçer, içeriği değil: tarih tetikli zincir halkaları (t1_, t2_...) araya girip
     // saati durdurmasın diye görülmüş sayılır. Zincirin kendisi fetret-motor-tarihref testlerinde sınanır.

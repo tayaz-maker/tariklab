@@ -27,7 +27,8 @@ mkdirSync(cikti, { recursive: true });
 
 const sunucu = createStaticGameServer(kok);
 await new Promise((tamam) => sunucu.listen(0, "127.0.0.1", tamam));
-const adres = `http://127.0.0.1:${sunucu.address().port}/games/fetret/`;
+// Eski arayüz bu sürümden beri yalnız ?v2=0 ile açılır; bayraksız adres yeni arayüze yönlenir.
+const adres = `http://127.0.0.1:${sunucu.address().port}/games/fetret/?v2=0`;
 const tarayici = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, args: ["--no-sandbox"] });
 
 /** Yaz 1403'ün başında, önünde karar bekleyen bir şey olmayan gerçek bir oyun (mevsim bitince ilk yıl sonu gelir). */
@@ -96,7 +97,7 @@ async function oturumAc(durum, ayar, { en = 1366, boy = 768, beklenenHata = null
     for (const [k, v] of liste) window.localStorage.setItem(k, v);
     window.localStorage.setItem("tariklab.fetret.sinama-kuruldu", "1");
   }, depoGirdileri(durum));
-  await s.goto(`${adres}${sorgu}`, { waitUntil: "load" });
+  await s.goto(`${adres}${sorgu.replace(/^\?/, "&")}`, { waitUntil: "load" });
   await s.locator('[data-is="devam"]').click();
   await s.waitForSelector('body[data-ekran="oyun"]');
   const oyun = () => s.evaluate(() => {

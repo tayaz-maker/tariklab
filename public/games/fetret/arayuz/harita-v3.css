@@ -1,4 +1,4 @@
-/* FETRET harita sürüm 3 (?harita=v3): el çizimi tarih atlası. Yalnız .harita-v3 altındaki ögeleri biçimler; eski
+/* FETRET harita sürüm 3 (sürüm 1'den beri varsayılan; eski arayüzde ?harita=v3): el çizimi tarih atlası. Yalnız .harita-v3 altındaki ögeleri biçimler; eski
    harita.js, harita-v2 ve stil.css'e dokunmaz. Renkler tasarım jetonlarından ve aşağıdaki mürekkep tonlarından gelir.
    SVG süzgeci yok (mobilde ağır): titreme ve kalınlık değişimi üreticide yola gömülüdür; parşömen ve suluboya deniz
    tek raster. Çizgi ve yazı boyları --h3-olcek (ekran pikseli / harita birimi) ile bölünür: uzakta ekranda sabit

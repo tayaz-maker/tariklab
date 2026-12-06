@@ -1,7 +1,7 @@
 # FETRET harita sürüm 3: ortaçağ atlası (`?harita=v3`)
 
-Oyun `?harita=v3` ile açılınca bu harita yüklenir. Bayrak yoksa eski harita açılır, `?v2=1` ile sürüm 2 açılır.
-Entegrasyon PR'ında bu harita varsayılan olacak, eskisi `?harita=v2` ile kalacak.
+Sürüm 1'den (K-120) beri varsayılan haritadır: yeni arayüz (v2) bayraksız açılınca bu harita yüklenir, `?harita=v2`
+sürüm 2'yi açar. Eski arayüzde (`?v2=0`) ilk harita bayraksız, bu harita `?harita=v3`, sürüm 2 `?harita=v2` ile açılır.
 
 Görünüm özgün bir ortaçağ portolan haritasıdır; minyatür geleneğinden de esinlenir. Hiçbir eseri, oyun görselini ya da
 yazı tipini kopyalamaz. Çağa uymayan şeyler yoktur: derece cetveli, enlem-boylam ağı, ince modern yazı, kusursuz

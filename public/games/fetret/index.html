@@ -6,15 +6,20 @@
     <meta name="theme-color" content="#1e3350" />
     <meta name="description" content="FETRET: Fetret Devri'nde (1402-1413) dört şehzadeden biriyle taht kavgası. Sıra tabanlı strateji ve saray entrikası." />
     <title>FETRET 1402-1413 · TarikLab</title>
+    <!-- Sürüm 1'den beri oyun yeni arayüzde (arayuz/v2/) açılır; bu eski arayüz yalnız ?v2=0 ile kalır. Yönlendirme
+         biçem ve modüller istenmeden önce yapılır; sorgu (sehzade, tohum, harita…) ve çapa korunur. -->
+    <script>
+      if (new URLSearchParams(location.search).get("v2") !== "0") location.replace(new URL(`./arayuz/v2/index.html${location.search}${location.hash}`, location.href));
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./stil.css" />
     <link rel="stylesheet" href="./arayuz/zaman-carki.css" />
-    <!-- Harita bayrakları: ?v2=1 sürüm 2, ?harita=v3 sürüm 3 (el çizimi atlas). Oyun modülleri yüklenmeden önce
-         harita.js isteği seçilen sürüme yönlenir; ikisi birden verilirse v3 geçerlidir. -->
+    <!-- Eski arayüzün harita bayrakları: ?harita=v2 sürüm 2, ?harita=v3 sürüm 3 (el çizimi atlas); bayraksız ilk harita.
+         Oyun modülleri yüklenmeden önce harita.js isteği seçilen sürüme yönlenir. -->
     <script>
       {
       const haritaSorgu = new URLSearchParams(location.search);
-      const haritaSurum = haritaSorgu.get("harita") === "v3" ? "v3" : haritaSorgu.get("v2") === "1" ? "v2" : null;
+      const haritaSurum = ["v2", "v3"].includes(haritaSorgu.get("harita")) ? haritaSorgu.get("harita") : null;
       if (haritaSurum) {
         const harita = (ad) => new URL(`./arayuz/${ad}`, location.href).href;
         const esleme = document.createElement("script");

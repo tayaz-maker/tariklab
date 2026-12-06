@@ -1,5 +1,6 @@
 // FETRET arayüzü, harita sürüm 3: el çizimi tarih atlası (parşömen, suluboya deniz, mürekkep kıyı, kabartma).
-// Yalnız ?harita=v3 ile açılır: index.html'deki küçük betik bir import map kurar ve "./harita.js" isteğini bu dosyaya
+// Sürüm 1'den beri varsayılan harita: yeni arayüzde (arayuz/v2) bağdaştırıcı bu dosyayı doğrudan yükler; eski arayüzde
+// (?v2=0) ?harita=v3 ile index.html'deki küçük betik bir import map kurar ve "./harita.js" isteğini bu dosyaya
 // yönlendirir. Dışa açılan arayüz harita.js ile aynıdır (HARITA_MODLARI, karistir, haritaKur); uygulama.js değişmez.
 // Veri veri/harita-v3.json'dan gelir (üretici: scripts/fetret-harita-v3-uret.py). İl kimlikleri, il çokgenleri, komşuluk
 // ve sınır parçaları sürüm 2 ile birebir aynıdır; yalnız görünüm değişir.

@@ -42,7 +42,9 @@ const BOYLAR = [
   [844, 390, true],
   [1024, 768, false],
 ];
-const SORGU = "sehzade=mehmed&tohum=x";
+// Eski arayüz bu sürümden beri yalnız ?v2=0 ile açılır (bayraksız adres yeni arayüze, v3 haritayla yönlenir); orada
+// ilk harita bayraksız, v3 ?harita=v3 ile açılır.
+const SORGU = "v2=0&sehzade=mehmed&tohum=x";
 
 const sunucu = createStaticGameServer(kok);
 await new Promise((tamam) => sunucu.listen(0, "127.0.0.1", tamam));

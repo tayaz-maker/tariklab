@@ -44,7 +44,8 @@ function uretec(metin) {
 
 const sunucu = createStaticGameServer(kok);
 await new Promise((tamam) => sunucu.listen(0, "127.0.0.1", tamam));
-const adres = `http://127.0.0.1:${sunucu.address().port}/games/fetret/`;
+// Eski arayüz (ve ilk harita) bu sürümden beri yalnız ?v2=0 ile açılır; bayraksız adres yeni arayüze yönlenir.
+const adres = `http://127.0.0.1:${sunucu.address().port}/games/fetret/?v2=0`;
 const tarayici = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, args: ["--no-sandbox"] });
 const rapor = [];
 const tiklananTipler = {};

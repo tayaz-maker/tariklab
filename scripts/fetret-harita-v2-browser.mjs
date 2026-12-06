@@ -1,7 +1,7 @@
-// FETRET harita sürüm 2 tarayıcı testi (Aşama 2b): oyun ?v2=1 bayrağıyla açılır.
+// FETRET harita sürüm 2 tarayıcı testi (Aşama 2b): eski arayüzde (?v2=0) ?harita=v2 bayrağıyla açılır (sürüm 1'den önce ?v2=1).
 // Kullanım: node scripts/fetret-harita-v2-browser.mjs [--serve public] [--shots <klasör>] [--olc]
 // Denetlenenler (her ekran boyunda):
-//   1) bayrak: ?v2=1 ile yeni harita, bayraksız eski harita yüklenir; konsol hatası, sayfa hatası, başarısız istek yok
+//   1) bayrak: ?harita=v2 ile yeni harita, bayraksız eski harita yüklenir; konsol hatası, sayfa hatası, başarısız istek yok
 //   2) etiket çakışması sıfır: görünen her yazının harf kutuları başka bir yazıya, şehir / ordu / kuşatma işaretine,
 //      kartuşa, pusulaya, ölçeğe ve haritanın üstündeki kutulara (kip ve yakınlık düğmeleri, lejant, sınır notu)
 //      değmez. Üç ayrıntı düzeyinde, kaydırınca ve beş kipte ölçülür. Ölçüm bileşenden bağımsızdır: harf kutuları
@@ -38,7 +38,8 @@ const BOYLAR = [
   [844, 390, true],
   [1024, 768, false],
 ];
-const SORGU = "sehzade=mehmed&tohum=x";
+// Eski arayüz bu sürümden beri yalnız ?v2=0 ile açılır; bayraksız adres yeni arayüze (v3 haritayla) yönlenir.
+const SORGU = "v2=0&sehzade=mehmed&tohum=x";
 
 const sunucu = createStaticGameServer(kok);
 await new Promise((tamam) => sunucu.listen(0, "127.0.0.1", tamam));
@@ -65,7 +66,7 @@ async function oyunuAc(genislik, yukseklik, dokunmatik, { v2 = true, olcek = 1, 
   sayfa.on("pageerror", (h) => hatalar.push(`sayfa: ${h.message}`));
   sayfa.on("requestfailed", (i) => hatalar.push(`istek: ${i.url()} ${i.failure()?.errorText}`));
   sayfa.on("response", (y) => y.status() >= 400 && hatalar.push(`yanıt ${y.status()}: ${y.url()}`));
-  await sayfa.goto(ad(v2 ? `v2=1&${SORGU}` : SORGU), { waitUntil: "load" });
+  await sayfa.goto(ad(v2 ? `harita=v2&${SORGU}` : SORGU), { waitUntil: "load" });
   await sayfa.waitForSelector("svg.harita [data-il]", { timeout: 20000 });
   const kapat = sayfa.getByRole("button", { name: /haritaya bak/i });
   if (await kapat.count()) await kapat.first().click();
@@ -214,7 +215,7 @@ for (const [en, boy, dokunmatik] of BOYLAR) {
   });
   assert.ok(onYukleme.length >= 10, `${ad}: ön yüklemeler eksik ${JSON.stringify(onYukleme)}`);
   assert.deepEqual(onYukleme.filter(([, n]) => n !== 1), [], `${ad}: ön yüklenen dosya bir kez inmeli`);
-  assert.equal(await sayfa.locator("svg.harita-v2").count(), 1, `${ad}: ?v2=1 yeni haritayı yüklemeli`);
+  assert.equal(await sayfa.locator("svg.harita-v2").count(), 1, `${ad}: ?harita=v2 yeni haritayı yüklemeli`);
   assert.equal(await sayfa.locator(".harita-bolmesi .h2-not").innerText(), "Sınırlar yaklaşıktır");
   assert.ok(await sayfa.locator(".harita-bolmesi .h2-not").isVisible(), `${ad}: sınır notu görünmeli`);
   await sayfa.screenshot({ path: join(cikti, `v2-${ad}.png`) });
@@ -383,7 +384,7 @@ if (OLC) {
         };
         requestAnimationFrame(bak);
       });
-      await sayfa.goto(adres2(surum === "yeni" ? `v2=1&${SORGU}` : SORGU), { waitUntil: "load", timeout: 60000 });
+      await sayfa.goto(adres2(surum === "yeni" ? `harita=v2&${SORGU}` : SORGU), { waitUntil: "load", timeout: 60000 });
       await sayfa.waitForFunction(() => window.__haritaBoyandi, null, { timeout: 60000 });
       fmp.push(await sayfa.evaluate(() => window.__haritaBoyandi));
       await sayfa.waitForLoadState("networkidle");
@@ -487,7 +488,7 @@ if (OLC) {
     const p = await b.newPage();
     await p.setContent(
       `<body style="margin:0;background:#16324a;display:flex;gap:24px;font:600 16px system-ui;color:#ebddba">${["eski", "yeni"]
-        .map((s) => `<figure style="margin:0"><figcaption style="height:40px;line-height:40px;padding-left:8px">${s === "eski" ? "Eski harita" : "Yeni harita (?v2=1)"}</figcaption><img style="display:block;width:${en}px;height:${boy}px" src="data:image/png;base64,${resim[s]}"></figure>`)
+        .map((s) => `<figure style="margin:0"><figcaption style="height:40px;line-height:40px;padding-left:8px">${s === "eski" ? "Eski harita" : "Yeni harita (?harita=v2)"}</figcaption><img style="display:block;width:${en}px;height:${boy}px" src="data:image/png;base64,${resim[s]}"></figure>`)
         .join("")}</body>`,
     );
     await p.screenshot({ path: join(cikti, `eski-yeni-${en}x${boy}.jpg`), type: "jpeg", quality: 82 });

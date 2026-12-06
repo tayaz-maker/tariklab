@@ -270,9 +270,24 @@ test("v2.css yalnız jeton kullanır: ham renk ve ham z-index yok", () => {
   for (const m of css.matchAll(/z-index:\s*([^;]+);/g)) assert.match(m[1], /var\(--katman-/, `z-index jetonsuz: ${m[1]}`);
 });
 
-test("eski oyun v2'ye bağlanmamış; giriş bayraksız ziyareti eski oyuna yollar", async () => {
+test("v2 varsayılan: eski sayfa bayraksız ziyareti v2'ye yollar, ?v2=0 eski arayüzde kalır; giriş ?v2=0'ı eski oyuna yollar", async () => {
   const eski = readFileSync(join(OYUN, "index.html"), "utf8");
-  assert.doesNotMatch(eski, /arayuz\/v2/, "eski index.html v2'yi yüklememeli (motor yığını birleşene kadar)");
+  // Eski sayfanın ilk betiği yönlendirmedir: biçem ve modüllerden önce çalışır (head içinde ilk betik).
+  const ilkBetik = eski.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? "";
+  assert.match(ilkBetik, /location\.replace/, "eski index.html'in ilk betiği yönlendirme olmalı");
+  assert.ok(eski.indexOf(ilkBetik) < eski.indexOf("stil.css") && eski.indexOf(ilkBetik) < eski.indexOf("uygulama.js"), "yönlendirme biçem ve modüllerden önce gelmeli");
+  const yonlen = (search) => {
+    let gidilen = null;
+    new Function("location", "URLSearchParams", "URL", ilkBetik)({ search, hash: "#c", href: `http://x.test/games/fetret/index.html${search}#c`, replace: (u) => (gidilen = String(u)) }, URLSearchParams, URL);
+    return gidilen;
+  };
+  assert.equal(yonlen(""), "http://x.test/games/fetret/arayuz/v2/index.html#c");
+  assert.equal(yonlen("?sehzade=musa&tohum=t&harita=v2"), "http://x.test/games/fetret/arayuz/v2/index.html?sehzade=musa&tohum=t&harita=v2#c");
+  assert.equal(yonlen("?v2=1"), "http://x.test/games/fetret/arayuz/v2/index.html?v2=1#c", "eski ?v2=1 bağlantıları da v2'de açılır");
+  assert.equal(yonlen("?v2=0&sehzade=isa"), null, "?v2=0 eski arayüzde kalır");
+  // Eski arayüzün harita bayrakları: yalnız ?harita=v2 ve ?harita=v3; ?v2=1 artık harita seçmez.
+  assert.match(eski, /\["v2", "v3"\]\.includes\(haritaSorgu\.get\("harita"\)\)/);
+  assert.doesNotMatch(eski, /get\("v2"\) === "1"/);
   const sayfa = readFileSync(join(V2, "index.html"), "utf8");
   assert.match(sayfa, /<html lang="tr"/);
   for (const dosya of ["../../tasarim/jetonlar.css", "../../tasarim/temel.css", "./v2.css", "./giris.js"]) assert.ok(sayfa.includes(dosya), `index.html ${dosya} yüklemiyor`);
