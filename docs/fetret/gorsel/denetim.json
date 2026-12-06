@@ -1,5 +1,5 @@
 {
- "aciklama": "Grok ham görsel denetimi (PR #367, varlik/ham/). 1. tur (batch 1-34): her görsele bir denetçi ajan baktı; işaretlenen her sorunu ikinci, şüpheci bir ajan yeniden doğruladı. 2. tur (PARTİ 7 ve PARTİ 8'in ilk üç görseli, ce4cc5a3 ve ffc02ebc): her görsele iki ayrı denetçi (teknik ve dönem) tam çözünürlükte baktı; ayrıştıkları yerde kırpımlara bakılarak karar verildi (DENETIM.md). karar: gecer (dönüştürüldü), parti8 (Grok'a PARTİ 8 ile gidecek), fable (tarih denetimini bekliyor; Fable onaylarsa PARTİ 8'e girer), kullanilmaz (dosya kullanılmıyor). not: geçen görseldeki küçük, engel olmayan gözlem. fableSorusu: tarih denetimi gereken soru (karara katılmadı). PARTİ 9 (PR #379, varlik/ham2/, 4497f982): tek geçiş, ajan yok; tur menu, sahne, son; karar parti10: Grok'a PARTİ 10 ile gidecek. PARTİ 8 portreleri (PR #367, 06a7785f, 9 dosya): tek geçiş, ajan yok; 6 geçti ve dönüştürüldü; karar yeniden: Grok'a sonraki portre partisiyle gidecek, tek satırlık düzeltme `duzeltme` alanında.",
+ "aciklama": "Grok ham görsel denetimi (PR #367, varlik/ham/). 1. tur (batch 1-34): her görsele bir denetçi ajan baktı; işaretlenen her sorunu ikinci, şüpheci bir ajan yeniden doğruladı. 2. tur (PARTİ 7 ve PARTİ 8'in ilk üç görseli, ce4cc5a3 ve ffc02ebc): her görsele iki ayrı denetçi (teknik ve dönem) tam çözünürlükte baktı; ayrıştıkları yerde kırpımlara bakılarak karar verildi (DENETIM.md). karar: gecer (dönüştürüldü), parti8 (Grok'a PARTİ 8 ile gidecek), fable (tarih denetimini bekliyor; Fable onaylarsa PARTİ 8'e girer), kullanilmaz (dosya kullanılmıyor). not: geçen görseldeki küçük, engel olmayan gözlem. fableSorusu: tarih denetimi gereken soru (karara katılmadı). PARTİ 9 (PR #379, varlik/ham2/, 4497f982): tek geçiş, ajan yok; tur menu, sahne, son; karar parti10: Grok'a PARTİ 10 ile gidecek. PARTİ 8 portreleri (PR #367, 06a7785f, 9 dosya): tek geçiş, ajan yok; 6 geçti ve dönüştürüldü; karar yeniden: Grok'a sonraki portre partisiyle gidecek, tek satırlık düzeltme `duzeltme` alanında. PARTİ 10 (PR #379, varlik/ham2/, 836ef7d6, 5 dosya aynı adla): tek geçiş, ajan yok; 3 geçti ve dönüştürüldü; karar yeniden: Grok'a sonraki partiyle gidecek, düzeltme `duzeltme` alanında.",
  "tarih": "2026-12-04",
  "gorseller": {
   "genel.akin": {
@@ -633,16 +633,16 @@
   },
   "sahne.isa_bursa": {
    "tur": "sahne",
-   "karar": "fable",
-   "parti": 9,
-   "neden": "Şehrin ortasında büyük merkezi kubbeli cami ve ince minare; kr.musa_culus ile aynı soru. Bu bir tarih yargısı: karar Fable'ın.",
-   "fableSorusu": "1402 Bursa'sı için şehrin ortasında büyük merkezi kubbeli cami ve ince tek minare çağ dışı mı? Çağ dışıysa siluet ne olmalı?"
+   "karar": "gecer",
+   "parti": 10,
+   "not": "Çok kubbeli ulu cami silueti (merkezi kubbe yok) ve tepede kale; Bursa Ulu Cami 1399-1400'de bitti. Fable'ın PARTİ 9 sorusu bu sürümde konu dışı kaldı."
   },
   "sahne.mehmed_amasya": {
    "tur": "sahne",
-   "karar": "parti10",
-   "parti": 9,
-   "neden": "İstemdeki nehir yerine fiyort gibi geniş göl; mavi sancak direğe gerilmiş bez."
+   "karar": "yeniden",
+   "parti": 10,
+   "neden": "PARTİ 10 (836ef7d6): dar vadi, nehir ve köprü doğru; ama mavi sancak yok, sol altta yere serili mavi bir bez ve direkte asılı bez parçası var (sol üçte bir sakin değil); kale yıkık görünüyor.",
+   "duzeltme": "Aynı kompozisyon (dar vadide nehir, taş köprü, kayalık tepede kale, kıyıda evler). Sol alttaki yere serili mavi bezi ve direği kaldır; kalenin burcunda bir direğin ucunda dalgalanan mavi sancak olsun. Kale sağlam, yıkık değil. OLMAMALI: yerde bez, çadır bezi, yıkık burçlar."
   },
   "sahne.musa_germiyan": {
    "tur": "sahne",
@@ -652,9 +652,10 @@
   },
   "sahne.suleyman_edirne": {
    "tur": "sahne",
-   "karar": "parti10",
-   "parti": 9,
-   "neden": "Şehir siluetinde soğan kubbeler ve sivri külahlı kuleler (Rus ya da Kuzey Avrupa manastırı görünümü)."
+   "karar": "yeniden",
+   "parti": 10,
+   "neden": "PARTİ 10 (836ef7d6): soğan kubbe gitti ama surların içinde beş ince kalem minareli, kubbe kümeli büyük cami külliyesi var (sonraki yüzyılların silueti); istenen kiremit damlı alçak evler yok.",
+   "duzeltme": "Aynı kompozisyon: sol önde nehir ve taş kemerli köprü, sağda uzakta kırmızı ordugâh. Surların içinde kiremit damlı alçak evler, kare burçlar, servi ve kavaklar; en çok bir kısa, tek şerefeli minare. OLMAMALI: kalem minare dizisi, kubbe kümesi, büyük cami külliyesi."
   },
   "son.isa.fetret": {
    "tur": "son",
@@ -691,15 +692,15 @@
   },
   "son.musa.fetret": {
    "tur": "son",
-   "karar": "parti10",
-   "parti": 9,
-   "neden": "Sağ üstte Gotik kaburgalı tonoz; kaburgalar konsolda toplanıyor."
+   "karar": "gecer",
+   "parti": 10,
+   "not": "Yuvarlak kemerler, sade yarım kubbe; Gotik tonoz yok."
   },
   "son.musa.taht": {
    "tur": "son",
-   "karar": "parti10",
-   "parti": 9,
-   "neden": "Kemerlerin üstünde yukarı yayılan kaburgalar (Gotik kaburgalı tonoz)."
+   "karar": "gecer",
+   "parti": 10,
+   "not": "Yuvarlak kemerli, kubbeli köşk; kaburga yok. Küçük: sarıkta sorguç."
   },
   "son.musa.yas": {
    "tur": "son",

@@ -266,6 +266,38 @@ Kuzey Avrupa manzarası (fiyort); cam şişeli lamba; Batı Avrupa giysisi.
    OLMAMALI: Büyük merkezi kubbeli cami; ince kalem minare.
 ```
 
+## PARTİ 10 denetimi (PR #379, `836ef7d6`)
+
+Kaynak: `assets/fetret-gorseller-2` dalı, commit `836ef7d6`: PARTİ 9'da kalan dört görsel ve Fable sorusundaki
+`sahne.isa_bursa`, aynı adla `varlik/ham2/` içinde (1792x1008, `DOKUM.json`'da `parti: 10`, 2026-12-06). Ham dal yalnız
+okundu. Yöntem PARTİ 9'la aynı: tek geçiş, ajan yok; 1344 px genel görünüm, dört köşe ve şüpheli bölgeler tam çözünürlükte.
+
+| Dosya | Karar | Neden ya da not |
+|---|---|---|
+| `sahne.isa_bursa` | geçti | Çok kubbeli ulu cami silueti (merkezi kubbe yok) ve tepede kale; Bursa Ulu Cami 1399-1400'de bitti. Fable'ın PARTİ 9 sorusu bu sürümde konu dışı kaldı |
+| `sahne.mehmed_amasya` | yeniden | Dar vadi, nehir ve köprü doğru; ama mavi sancak yok, sol altta yere serili mavi bez ve direkte asılı bez parçası var (sol üçte bir sakin değil); kale yıkık görünüyor |
+| `sahne.suleyman_edirne` | yeniden | Soğan kubbe gitti; ama surların içinde beş ince kalem minareli, kubbe kümeli büyük cami külliyesi var (sonraki yüzyılların silueti); istenen kiremit damlı alçak evler yok |
+| `son.musa.fetret` | geçti | Yuvarlak kemerler, sade yarım kubbe; Gotik tonoz yok |
+| `son.musa.taht` | geçti | Yuvarlak kemerli, kubbeli köşk; kaburga yok. Küçük: sarıkta sorguç |
+
+Dönüşüm: geçen 3 görsel PARTİ 9'la aynı kuralla `varlik/sahne/` ve `varlik/son/` altına yazıldı (6 dosya, en büyüğü
+176 530 bayt); kaynak ve SHA-256 `varlik/gorsel-kaynak.json`'da. Son görselleri arayüz v2'nin oyun sonu penceresine
+bağlandı (zaferde kazananın `taht`, ölümde oyuncunun `yas`, süre dolunca ve meşruiyet çökünce oyuncunun `fetret`
+sahnesi; çevrilmemişse portre ya da süs bandı). Başlangıç sahneleri ve menü arka planı henüz ekranda kullanılmıyor.
+
+Yeniden çizim cümleleri (sonraki partiye, aynı adla `ham2/`):
+
+```text
+sahne.suleyman_edirne.png
+   Düzelt: Aynı kompozisyon: sol önde nehir ve taş kemerli köprü, sağda uzakta kırmızı ordugâh. Surların içinde kiremit
+   damlı alçak evler, kare burçlar, servi ve kavaklar; en çok bir kısa, tek şerefeli minare.
+   OLMAMALI: Kalem minare dizisi; kubbe kümesi; büyük cami külliyesi.
+sahne.mehmed_amasya.png
+   Düzelt: Aynı kompozisyon (dar vadide nehir, taş köprü, kayalık tepede kale, kıyıda evler). Sol alttaki yere serili
+   mavi bezi ve direği kaldır; kalenin burcunda bir direğin ucunda dalgalanan mavi sancak olsun. Kale sağlam, yıkık değil.
+   OLMAMALI: Yerde bez; çadır bezi; yıkık burçlar.
+```
+
 ## PARTİ 8 portre denetimi (PR #367, `06a7785f`)
 
 Grok 9 portreyi aynı adla yeniledi. Tek geçiş, ajan yok: her görsel tam boyda, kırpımlarıyla ve önceki sürümüyle yan

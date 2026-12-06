@@ -24,6 +24,8 @@ const { yukle } = await import(pathToFileURL(join(V2, ADAPTOR)).href);
 const MOTOR = await import(pathToFileURL(join(OYUN, "motor/index.js")).href);
 const oku = async (yol) => JSON.parse(readFileSync(join(OYUN, yol), "utf8"));
 const kur = (ek = {}) => yukle({ oku, ...ek });
+/** Çevrilmiş son görselleri (varlik/gorsel-kaynak.json). */
+const cevrilmisSon = new Set(Object.keys(JSON.parse(readFileSync(join(OYUN, "varlik/gorsel-kaynak.json"), "utf8")).dosyalar ?? {}).filter((d) => d.startsWith("son/") && !d.includes("@")).map((d) => d.slice(4, -5)));
 /** Bellekte localStorage yerine geçen depo. */
 const bellekDepo = (ilk = {}) => {
   const d = { ...ilk };
@@ -662,6 +664,24 @@ test("oyun bitince kalan gün ve mevsim sıfırdır", async () => {
   assert.equal(t1.bitti, true);
   assert.equal(t1.kalanMevsim, 0);
   assert.equal(t1.kalanGun, A.yigin ? 0 : null);
+});
+
+test("oyun sonu görseli: zaferde kazananın tahtı, ölümde oyuncunun yası, öteki sonlarda fetret; yalnız çevrilmiş dosya", async () => {
+  const A = await kur();
+  const TUR = { zafer: "taht", olum: "yas", fetret: "fetret", yenilgi: "fetret" };
+  let goruldu = 0;
+  for (const oyuncu of ["suleyman", "mehmed", "musa", "isa"]) {
+    A.yeniOyun({ sehzade: oyuncu, tohum: `son-gorsel-${oyuncu}` });
+    for (const durum of Object.keys(TUR)) {
+      A.hamDurum().sonuc = { durum, tur: 1, kazanan: durum === "zafer" ? "mehmed" : null };
+      const kim = durum === "zafer" ? "mehmed" : oyuncu;
+      const beklenen = `son.${kim}.${TUR[durum]}`;
+      const gorsel = A.oyunSonu().gorsel;
+      assert.equal(gorsel, cevrilmisSon.has(beklenen) ? beklenen : null, `${oyuncu} ${durum}`);
+      if (gorsel) goruldu++;
+    }
+  }
+  assert.ok(goruldu > 0, "çevrilmiş son görseli hiç seçilmedi");
 });
 
 test("bütün bir oyun sonuna kadar oynanır (bugünkü motor: dört şehzade)", async (t) => {

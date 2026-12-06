@@ -10,6 +10,7 @@ import { portreResmi } from "./portre.js";
 import { m } from "./metin.js";
 
 const OLAY_KOK = new URL("../../varlik/olay/", import.meta.url).href;
+const SON_KOK = new URL("../../varlik/son/", import.meta.url).href;
 
 /**
  * Kartın teması → genel olay görseli. Kartın kendi görseli (kart verisinin `gorsel` alanı) yalnız o dosya çevrilmişse
@@ -34,19 +35,22 @@ function bant(karar) {
     return h("div", { class: "v2-olay-bant v2-olay-bant-portre", style: { "--sehzade": `var(--sehzade-${id})` } }, h("span", { class: ["v2-desen-serit", `desen-${id}`], "aria-hidden": "true" }), portreResmi(id, { boy: "bant", ad: karar.esirAd ?? karar.kimdenAd ?? "" }));
   }
   const gorsel = karar.gorsel ?? TEMA_GORSELI[karar.tema];
-  if (gorsel) {
-    return h(
-      "div",
-      { class: "v2-olay-bant" },
-      h(
-        "picture",
-        {},
-        h("source", { media: "(max-width: 700px)", srcset: `${OLAY_KOK}${gorsel}@sm.webp` }),
-        h("img", { src: `${OLAY_KOK}${gorsel}.webp`, alt: "", width: 1280, height: 720, decoding: "async" }),
-      ),
-    );
-  }
+  if (gorsel) return resimBandi(OLAY_KOK, gorsel);
   return h("div", { class: "v2-olay-bant v2-olay-bant-sus", "aria-hidden": "true" }, ikon(TEMA_SIMGESI[karar.tema] ?? "olay", { sinif: "v2-olay-bant-simge" }));
+}
+
+/** 16:9 resim bandı (olay ya da son görseli); dar ekranda @sm boyu. Süs: alt metni boş. */
+function resimBandi(kok, ad) {
+  return h(
+    "div",
+    { class: "v2-olay-bant" },
+    h(
+      "picture",
+      {},
+      h("source", { media: "(max-width: 700px)", srcset: `${kok}${ad}@sm.webp` }),
+      h("img", { src: `${kok}${ad}.webp`, alt: "", width: 1280, height: 720, decoding: "async" }),
+    ),
+  );
 }
 
 function satirOgesi(s, { olasilik = false } = {}) {
@@ -173,7 +177,7 @@ function kararIcerigi(karar, baslikId, metinId, sec, sakla) {
 
 function sonIcerigi(son, baslikId, yeniOyun) {
   return [
-    son.kazanan ? h("div", { class: "v2-olay-bant v2-olay-bant-portre", style: { "--sehzade": `var(--sehzade-${son.kazanan})` } }, h("span", { class: ["v2-desen-serit", `desen-${son.kazanan}`], "aria-hidden": "true" }), portreResmi(son.kazanan, { boy: "bant", ad: son.kazananAd ?? "" })) : h("div", { class: "v2-olay-bant v2-olay-bant-sus", "aria-hidden": "true" }, ikon("sure", { sinif: "v2-olay-bant-simge" })),
+    son.gorsel ? resimBandi(SON_KOK, son.gorsel) : son.kazanan ? h("div", { class: "v2-olay-bant v2-olay-bant-portre", style: { "--sehzade": `var(--sehzade-${son.kazanan})` } }, h("span", { class: ["v2-desen-serit", `desen-${son.kazanan}`], "aria-hidden": "true" }), portreResmi(son.kazanan, { boy: "bant", ad: son.kazananAd ?? "" })) : h("div", { class: "v2-olay-bant v2-olay-bant-sus", "aria-hidden": "true" }, ikon("sure", { sinif: "v2-olay-bant-simge" })),
     h(
       "div",
       { class: "v2-olay-govde" },

@@ -22,6 +22,8 @@ const SAAT_ANAHTARI = "tariklab.fetret.saat";
  * metin.js'de. Kart seçeneklerinin yazısı kart verisinden gelir. Liste testte iki motorun kaynağıyla karşılaştırılır.
  */
 export const METINSIZ_SECENEKLER = Object.freeze(["oldur", "hapset", "saliver", "kabul", "ret"]);
+/** Oyun sonu durumu → son görselinin türü (varlik/son/son.<şehzade>.<tür>.webp). */
+export const SON_SAHNESI = Object.freeze({ zafer: "taht", olum: "yas", fetret: "fetret", yenilgi: "fetret" });
 /**
  * Oyun sonu durumları (motor/kardes.js): kabukta "son." önekiyle. Liste testte iki motorun kaynağıyla karşılaştırılır.
  * "yenilgi" (meşruiyet çöküşü) yalnız saray dili motorunda (PR #394) vardır.
@@ -87,8 +89,9 @@ export async function yukle({ oku = agOkuyucu, motor = MOTOR, sorgu = "", depo =
   ]);
   if (cekirdek?.dil?.dilYukle) await cekirdek.dil.dilYukle((ad) => oku(`dil/${ad}`), { sorgu, depo });
   const veri = motor.veriHazirla({ tarih, oyun, kartlar });
-  const olayGorselleri = gorselKaynak?.dosyalar ? new Set(Object.keys(gorselKaynak.dosyalar).filter((d) => d.startsWith("olay/") && !d.includes("@")).map((d) => d.slice(5, -5))) : null;
-  return adaptorKur({ veri, motor, cekirdek, depo, senaryo, olayGorselleri });
+  // Çevrilmiş görseller (kök klasöre göre ad, uzantısız, yalnız büyük boy): yalnız bunlar istenir, gelmeyen dosya 404 vermez.
+  const cevrilmis = (kok) => (gorselKaynak?.dosyalar ? new Set(Object.keys(gorselKaynak.dosyalar).filter((d) => d.startsWith(`${kok}/`) && !d.includes("@")).map((d) => d.slice(kok.length + 1, -5))) : null);
+  return adaptorKur({ veri, motor, cekirdek, depo, senaryo, olayGorselleri: cevrilmis("olay"), sonGorselleri: cevrilmis("son") });
 }
 
 const yuvarla = (n) => (Number.isFinite(n) ? Math.round(n * 10) / 10 : null);
@@ -105,7 +108,7 @@ export function yonBul(metin) {
  * Bağdaştırıcıyı kurar. `veri` motorun veriHazirla çıktısıdır; `cekirdek` cekirdekYukle çıktısı ya da null.
  * Dönen nesnenin bütün okuma işlevleri düz nesne döndürür; yazma işlevleri {tamam, hata?, ...} döndürür.
  */
-export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, senaryo = null, olayGorselleri = null }) {
+export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, senaryo = null, olayGorselleri = null, sonGorselleri = null }) {
   const C = cekirdek;
   let durum = null;
   let saat = null;
@@ -755,7 +758,13 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       if (!durum?.sonuc) return null;
       const s = durum.sonuc;
       // Bilinmeyen durum adı gösterilmez (ekranda ham "son.x" anahtarı çıkardı).
-      return { durum: SONUC_DURUMLARI.includes(s.durum) ? s.durum : null, tur: s.tur ?? null, kazanan: s.kazanan ?? null, kazananAd: ad(s.kazanan), alt: s.alt ?? null };
+      const sonDurum = SONUC_DURUMLARI.includes(s.durum) ? s.durum : null;
+      // Son görseli (varlik/son/son.<şehzade>.<tür>): zaferde kazananın tahtı, ölümde oyuncunun yası; süre dolunca ve
+      // meşruiyet çökünce oyuncunun boş kalan divanı (fetret). Çevrilmemişse yok (pencere portre ya da süs bandına düşer).
+      const sahne = sonDurum && SON_SAHNESI[sonDurum];
+      const kim = sonDurum === "zafer" ? s.kazanan : durum.oyuncu;
+      const gorsel = sahne && kim ? `son.${kim}.${sahne}` : null;
+      return { durum: sonDurum, tur: s.tur ?? null, kazanan: s.kazanan ?? null, kazananAd: ad(s.kazanan), alt: s.alt ?? null, gorsel: gorsel && sonGorselleri?.has(gorsel) ? gorsel : null };
     },
 
     // ------------------------------------------------ dil

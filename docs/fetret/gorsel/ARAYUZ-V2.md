@@ -133,6 +133,10 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
    gitmez, tema görseli kalır.
 2. **Güven rozeti** ("Tarihte" notunda): kurgu ya da alternatif → ✦, çelişkili kaynak → ◐, öbürleri → ●; renk + biçim + metin.
 3. **Seçenek etiketleri**: "Tarihte olan" ve "Alternatif" (eski arayüzün sözcükleri).
+4. **Oyun sonu görseli** (`durum-adaptoru.js` `SON_SAHNESI`, `olay.js`): zaferde kazananın `son.<şehzade>.taht`, ölümde
+   oyuncunun `son.<şehzade>.yas`, süre dolunca ve meşruiyet çökünce oyuncunun `son.<şehzade>.fetret` sahnesi
+   (`varlik/son/`). Yalnız çevrilmiş dosya (`gorsel-kaynak.json`'da `son/<ad>.webp`) istenir; yoksa pencere kazananın
+   portresine ya da süs bandına düşer.
 
 ---
 

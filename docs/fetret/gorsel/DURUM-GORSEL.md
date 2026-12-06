@@ -23,7 +23,7 @@ Her PR yalnız kendi bölümünü günceller.
 | Ham klasör ile dönüştürülmüş set | `docs/fetret/gorsel/DENETIM.md` | Fazla dosya 0, eksik boy 0, eski hamdan üretilmiş dosya 0; dönüştürülmeyen 26 boyalı görselin her birinin nedeni yazılı |
 | Kontak sayfaları | `docs/fetret/gorsel/kontak/portreler.png`, `olaylar.png`, `parti9.jpg` | Yenilendi; rozetler `denetim.json`'dan |
 | Merkezî varlık kaydı | `docs/ip/ASSET_REGISTER.csv` (A031) | 269 görsel ve kaynak kaydı; süreklilik kaydındaki `currentSha256` güncellendi |
-| İkinci ham parti (PR #379, `varlik/ham2/`) | `varlik/menu`, `sahne`, `son`; `docs/fetret/gorsel/DENETIM.md` | PARTİ 9 tek geçişte denetlendi: 12 geçti ve dönüştürüldü (24 dosya; A033), 4 PARTİ 10'da (metin hazır), `sahne.isa_bursa` Fable'ı bekliyor |
+| İkinci ham parti (PR #379, `varlik/ham2/`) | `varlik/menu`, `sahne`, `son`; `docs/fetret/gorsel/DENETIM.md` | PARTİ 9 tek geçişte denetlendi: 12 geçti ve dönüştürüldü (24 dosya; A033). PARTİ 10 (5 dosya): 3 geçti ve dönüştürüldü (6 dosya), `sahne.suleyman_edirne` ve `sahne.mehmed_amasya` yeniden çizime (cümleler DENETIM.md'de). Son görselleri arayüz v2'nin oyun sonu penceresinde |
 
 ## Harita sürüm 2 (#377)
 
