@@ -349,6 +349,12 @@ test("senaryo ekranı: motorun senaryosu (varsa) ya da yedek; rozet ölçümden,
     assert.ok(x.ad && x.ima, `${x.id}: ad ve imalı cümle`);
     assert.ok(x.akislar.length >= 1 && x.akislar.some((a) => a.id === x.varsayilanAkis), `${x.id}: varsayılan akış listede`);
     assert.ok(x.akislar.every((a) => a.ad), `${x.id}: akış adları`);
+    // Açıklama motordan okunur (varsa); "eşit şans" iddiası hiçbir senaryo metninde kalmaz.
+    const motorAciklama = veri.senaryo?.[x.id]?.aciklama?.trim();
+    if (motorAciklama) assert.equal(x.aciklama, motorAciklama, `${x.id}: açıklama motordan`);
+    for (const metin of [x.ad, x.ima, x.aciklama, ...x.akislar.map((a) => a.aciklama)]) {
+      assert.doesNotMatch(metin ?? "", /eşit\s+şans|şansı\s+eşit/i, `${x.id}: "eşit şans" ifadesi kalmamalı`);
+    }
   }
   for (const p of veri.sehzadeSirasi) {
     const t = S.sehzade[p];
