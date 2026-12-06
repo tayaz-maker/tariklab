@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { M, MODLAR, SEHZADELER, veri } from "./fetret-veri.mjs";
-import { degismezler, hazirOyun, kararlariKapat, rastgeleOyun, tekrarSorunlari } from "./fetret-test-yardimci.mjs";
+import { degismezler, kararlariKapat, rastgeleOyun, tekrarSorunlari } from "./fetret-test-yardimci.mjs";
 import { turBasi } from "../public/games/fetret/motor/tur.js";
 
 const KOK = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -86,14 +86,10 @@ test("rastgele hamle taraması: listelenen her eylem ve karar kabul edilir, hiç
   let eylem = 0;
   let karar = 0;
   const tipler = new Set();
-  // İki tohum takımı: sürgün gibi seyrek durumların eylemleri tek takımda şansa kalıyor.
-  // Sürgünde seyrek sunulan eylemler (taraftar, sığınma) sunuldukları ilk anda bir kez denenir.
-  const denenecek = new Set(["taraftar", "siginma"]);
-  for (const [sehzade, mod, ek] of SEHZADELER.flatMap((s) => MODLAR.flatMap((m) => ["", "-b"].map((e) => [s, m, e])))) {
-    {
-      const ayar = { sehzade, mod, tohum: `tarama-${sehzade}-${mod}${ek}` };
+  for (const sehzade of SEHZADELER) {
+    for (const mod of MODLAR) {
+      const ayar = { sehzade, mod, tohum: `tarama-${sehzade}-${mod}` };
       const r = rastgeleOyun(ayar, {
-        denenecek,
         kontrol: (d, sinir) => {
           const ihlal = degismezler(d, { turSiniri: sinir });
           if (ihlal.length) assert.fail(`${sehzade}/${mod} ${M.turAdi(Math.min(d.tur, 43))}: ${ihlal.slice(0, 3).join("; ")}`);
@@ -126,8 +122,7 @@ test("kart akışı: kararlar rastgele verilince kart havuzunun geniş kesimi g�
           tohum: `kart-${sehzade}-${mod}-${i}`,
           kontrol: (d) => {
             for (const b of d.bekleyen) if (b.tip === "kart") assert.ok(b.secenekler.length >= 1, `${b.kart}: seçeneksiz kart sunuldu`);
-            // Sınır mevsim çekilişi içindir; tarih tetikli olaylar (gün esaslı) ayrıca sıraya girer.
-            assert.ok(d.bekleyen.filter((b) => b.tip === "kart" && !veri.kart[b.kart].olay).length <= 3, "bir mevsimde çok fazla kart");
+            assert.ok(d.bekleyen.filter((b) => b.tip === "kart").length <= 3, "bir mevsimde çok fazla kart");
           },
         });
         assert.deepEqual(r.reddedilen, []);
@@ -157,8 +152,7 @@ test("rakip yapay zekâ: cephe seçer, yürür, kuşatır, yardıma koşar, tert
   let oyun = 0;
   for (const sehzade of SEHZADELER) {
     for (const mod of MODLAR) {
-      // Akın gibi seyrek işler her tohumda çıkmaz; takım, hepsinin görüldüğü tohumlardan seçilmiştir.
-      for (const i of [0, 4]) {
+      for (let i = 0; i < 2; i++) {
         const d = M.botOyunu(veri, { sehzade, mod, tohum: `rakip-${i}` });
         oyun++;
         // Yalnız rakiplerin (oyuncu olmayan şehzadelerin) işleri sayılır.
@@ -221,7 +215,7 @@ test("zorluk düzeyleri: üçü de baştan sona oynanır; gelir çarpanları oyu
 
 test("Kırşehir zinciri (oyuncu Mehmed, tarihî mod): anlaşma, Musa'yı salıverme, İsfendiyar'a mektup, sonra geçiş", () => {
   // 1409 ilkbaharına atlanmış sınama durumu: kardeşler hayatta, Musa Germiyan'da konuk.
-  let d = M.klon(hazirOyun({ sehzade: "mehmed", mod: "tarihi", tohum: "zincir" }));
+  let d = M.klon(kararlariKapat(M.yeniOyun(veri, { sehzade: "mehmed", mod: "tarihi", tohum: "zincir" })));
   d.bayraklar.timurAnadoluda = false;
   d.bayraklar.timurHayatta = false;
   d.bayraklar.bayezidOldu = true;

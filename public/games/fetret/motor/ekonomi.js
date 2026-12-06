@@ -1,5 +1,3 @@
-import { haracGeliri } from "./diplomasi.js";
-import { etkenCarpani } from "./olay.js";
 import { bolgeleri, gucPayi, gunlugeYaz, hamGelir, ittifakli, makamBecerisi, mesruiyetEkle, ozellikVar, siyasetCarpani, yasayanlar } from "./durum.js";
 
 /** Ekonominin sabitleri tek yerde durur; denge ayarı buradan yapılır. */
@@ -68,7 +66,7 @@ export function dengeDestegi(durum, veri, p) {
   return Math.min(destek, EKONOMI.dengeEnCok);
 }
 
-const yuvarla = (x) => Math.round(x * 10) / 10 + 0;
+const yuvarla = (x) => Math.round(x * 10) / 10;
 
 /** Mevsimlik gelirin kalem kalem dökümü. Arayüz bunu aynen gösterir; ekonomi bunu aynen uygular. */
 export function gelirDokumu(durum, veri, p) {
@@ -95,7 +93,6 @@ export function gelirDokumu(durum, veri, p) {
   const vezir = makamBecerisi(durum, veri, p, "vezir");
   carp("Vezirin idaresi", 1 + EKONOMI.vezir * vezir);
   carp("Siyasetler", siyasetCarpani(durum, veri, p, "gelir"));
-  carp("Etkenler (süreli olay etkileri)", etkenCarpani(durum, veri, p, "gelir"));
   if (ozellikVar(veri, p, "zevke_duskun") && vezir < 7) carp("Dirayetli vezir yok; işler savsaklanıyor", 0.9);
   const z = veri.zorluk[durum.zorluk];
   carp("Zorluk ayarı", p === durum.oyuncu ? z.oyuncuGelir : z.rakipGelir);
@@ -107,11 +104,9 @@ export function gelirDokumu(durum, veri, p) {
     if ((a.ticaret && ittifakli(durum, p, id)) || (a.tur === "tuccar" && k.taraf === p)) ticaret += EKONOMI.ticaret;
   }
   if (ticaret) kalemler.push({ ad: "Ticaret (tüccarlar, ahitli denizci cumhuriyetler)", deger: ticaret });
-  const harac = haracGeliri(durum, veri, p);
-  for (const k of harac.kalemler) kalemler.push({ ad: `${veri.aktor[k.guc].ad} haracı`, deger: k.deger });
   const yardim = dengeDestegi(durum, veri, p) * EKONOMI.dengeAkce;
   if (yardim) kalemler.push({ ad: "Zayıfı ayakta tutan dostların yardımı", deger: yardim });
-  return { toplam: yuvarla(gelir + ticaret + harac.toplam + yardim), kalemler };
+  return { toplam: yuvarla(gelir + ticaret + yardim), kalemler };
 }
 
 /** Mevsimlik giderin dökümü. */
@@ -133,17 +128,11 @@ export function giderDokumu(durum, veri, p) {
   };
   carp("Geniş ülkenin garnizon yükü", 1 + EKONOMI.yayilma * Math.max(0, bolgeleri(durum, p).length - 4));
   carp("Siyasetler", siyasetCarpani(durum, veri, p, "bakim"));
-  carp("Etkenler (süreli olay etkileri)", etkenCarpani(durum, veri, p, "bakim"));
   return { toplam: yuvarla(gider), kalemler };
 }
 
 /** Mevsim sonu: gelir girer, ulufe çıkar. Ulufe ödenemezse ordunun bir kısmı dağılır. */
-/**
- * Gelir ve gideri işler. `pay` mevsimlik tutarın ne kadarının işleneceğidir: günlük işleyişte her ay başında
- * üçte biri (1/3) işlenir. `hesap` yalnız mevsim kapanışında doğrudur: hazine mevsim içinde eksiye düşebilir
- * (borç), hesap mevsim kapanırken görülür: ulufe çıkmadıysa asker dağılır, ücretli sözleşmeleri dolar.
- */
-export function ekonomiIsle(durum, veri, { pay = 1, hesap = true } = {}) {
+export function ekonomiIsle(durum, veri) {
   for (const p of Object.keys(durum.sehzadeler)) {
     const s = durum.sehzadeler[p];
     // Ücretli bölük sayısı ordudan büyük olamaz; toprağını yitiren (sürgün, tutsak, ölü) şehzadenin ücretlisi kalmaz.
@@ -152,11 +141,8 @@ export function ekonomiIsle(durum, veri, { pay = 1, hesap = true } = {}) {
     if (!s.hayatta || s.durum === "tutsak") continue;
     const gelir = gelirDokumu(durum, veri, p).toplam;
     const gider = giderDokumu(durum, veri, p).toplam;
-    // Aylık pay küsuratlıdır: onda bire yuvarlamak her ay kayıp biriktirirdi, binde bire yuvarlanır.
-    // `+ 0`: küçük bir eksi tutar yuvarlanınca -0 çıkabilir; durum düz JSON kalsın diye 0'a çevrilir.
-    s.akce = Math.round((s.akce + (gelir - gider) * pay) * 1000) / 1000 + 0;
-    if (hesap) s.akce = yuvarla(s.akce);
-    if (hesap && s.akce < 0) {
+    s.akce = yuvarla(s.akce + gelir - gider);
+    if (s.akce < 0) {
       // Ulufe çıkmadı: parayla gelen parasız kalınca ilk giden olur. Ücretli yoksa ordunun bir kısmı dağılır.
       const ucretli = s.ucretli;
       const kacan = ucretli > 0 ? ucretli : Math.max(1, Math.round(s.asker * EKONOMI.firar));
@@ -173,7 +159,7 @@ export function ekonomiIsle(durum, veri, { pay = 1, hesap = true } = {}) {
       });
     }
     // Sözleşme: ücretliler bir yıllığına tutulur; süre dolunca hepsi dağılır (yeniden tutmak yeni bedel ister).
-    if (hesap && s.ucretli > 0 && Number.isInteger(s.ucretliBitis) && durum.tur + 1 >= s.ucretliBitis) {
+    if (s.ucretli > 0 && Number.isInteger(s.ucretliBitis) && durum.tur + 1 >= s.ucretliBitis) {
       const giden = s.ucretli;
       s.asker = Math.max(0, s.asker - giden);
       s.ucretli = 0;

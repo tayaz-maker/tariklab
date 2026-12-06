@@ -1,8 +1,6 @@
 // FETRET arayüzü: küçük DOM yardımcıları, özgün simgeler, sayı ve etki metinleri.
 // Bu dosyada oyun kuralı yoktur; yalnız gösterim vardır.
 
-import { dilIsaretli, etkinDil, t } from "./dil.js";
-
 const SVG_AD = "http://www.w3.org/2000/svg";
 
 function ozellikleriUygula(el, oz) {
@@ -128,6 +126,7 @@ export function bezemeSeridi() {
 // Etki metinleri: kart seçeneklerinin ve hedef ödüllerinin sonuçlarını okunur parçalara çevirir.
 // Motorun etki dilini (kosul.js / etkiUygula) birebir izler; kural koymaz, yalnız anlatır.
 // ---------------------------------------------------------------------------------------------
+const MESRUIYET_ADI = { hanedan: "Hanedan", ulema: "Ulema", gazi: "Gaziler", halk: "Halk" };
 const JOKER_ADI = {
   "@bey": "en güçlü beyin",
   "@vezir": "vezirin",
@@ -154,84 +153,46 @@ function parca(metin, deger, ters = false) {
   return { metin, ton: deger === 0 ? "notr" : iyi ? "iyi" : "kotu" };
 }
 
-/** Gün sayısını okunur süreye çevirir: 360 → "1 yıl", 180 → "6 ay", 45 → "45 gün"; null → "kalıcı". */
-export function sureYaz(gun) {
-  if (gun === null || gun === undefined) return t("sure.kalici");
-  if (gun >= 360 && gun % 360 === 0) return t("sure.yil", { n: gun / 360, adet: gun / 360 });
-  if (gun >= 30 && gun % 30 === 0) return t("sure.ay", { n: gun / 30, adet: gun / 30 });
-  return t("sure.gun", { n: gun, adet: gun });
-}
-
-/** Etken tanımının etkilerini [{metin, ton}] olarak yazar: "Gelir +%8", "Ordu bakımı −%10", "Divan Gücü +0,25/ay". */
-export function etkenParcalari(etki) {
-  return Object.entries(etki ?? {}).map(([alan, n]) => {
-    const ad = t(`etken.alan.${alan}`);
-    const metin = alan === "divan" ? t("etken.aylik", { alan: ad, n: dilIsaretli(Math.round(n * 100) / 100) }) : t("etken.oran", { alan: ad, isaret: n > 0 ? "+" : "−", n: Math.abs(Math.round(n * 100)) });
-    // Bakımın artması zarardır; öbür alanlarda artış iyidir.
-    return parca(metin, n, alan === "bakim");
-  });
-}
-
-/**
- * Bir etki nesnesini [{metin, ton}] listesine çevirir. Bayrak gibi görünmez etkiler anlatılmaz.
- * Metinler elle yazılmaz: her etki türünün üç dilde bir kalıbı vardır (dil/tr.json, en.json, pl.json).
- */
+/** Bir etki nesnesini [{metin, ton}] listesine çevirir. Bayrak ve zincir gibi görünmez etkiler anlatılmaz. */
 export function etkiParcalari(veri, etki) {
   const p = [];
   if (!etki) return p;
-  const n_ = dilIsaretli;
-  if (etki.akce) p.push(parca(t("etki.akce", { n: n_(etki.akce) }), etki.akce));
-  if (etki.asker) p.push(parca(t("etki.asker", { n: n_(etki.asker), adet: etki.asker }), etki.asker));
-  for (const [m, n] of Object.entries(etki.mesruiyet ?? {})) p.push(parca(t("etki.mesruiyet", { alan: t(`mesruiyet.${m}`), n: n_(n) }), n));
-  for (const [id, n] of Object.entries(etki.sadakat ?? {})) p.push(parca(t("etki.sadakat", { kim: ad(veri, id), n: n_(n) }), n));
-  for (const [id, n] of Object.entries(etki.hafiza ?? {})) p.push(parca(t(n > 0 ? "etki.hatir" : "etki.kirginlik", { kim: ad(veri, id), n: n_(n) }), n));
+  if (etki.akce) p.push(parca(`${isaretli(etki.akce)} akçe`, etki.akce));
+  if (etki.asker) p.push(parca(`${isaretli(etki.asker)} bölük asker`, etki.asker));
+  for (const [m, n] of Object.entries(etki.mesruiyet ?? {})) p.push(parca(`${MESRUIYET_ADI[m]} ${isaretli(n)}`, n));
+  for (const [id, n] of Object.entries(etki.sadakat ?? {})) p.push(parca(`${ad(veri, id)}: gönül ${isaretli(n)}`, n));
+  for (const [id, n] of Object.entries(etki.hafiza ?? {})) p.push(parca(`${ad(veri, id)}: ${n > 0 ? "hatır" : "kırgınlık"} ${isaretli(n)}`, n));
   for (const [b, sahip] of Object.entries(etki.bolge ?? {})) {
-    const metin = sahip === "@oyuncu" ? t("etki.bolge.sana", { il: ad(veri, b) }) : sahip === null ? t("etki.bolge.sahipsiz", { il: ad(veri, b) }) : t("etki.bolge.baskasi", { il: ad(veri, b), kim: ad(veri, sahip) });
-    p.push({ metin, ton: sahip === "@oyuncu" ? "iyi" : "kotu" });
+    const kime = sahip === "@oyuncu" ? "sana geçer" : sahip === null ? "sahipsiz kalır" : `${ad(veri, sahip)} eline geçer`;
+    p.push({ metin: `${ad(veri, b)} ${kime}`, ton: sahip === "@oyuncu" ? "iyi" : "kotu" });
   }
-  for (const [id, n] of Object.entries(etki.kin ?? {})) p.push(parca(t("etki.kin", { kim: ad(veri, id), n: n_(n) }), n, true));
-  for (const g of etki.ittifak ?? []) p.push({ metin: t("etki.ittifak", { kim: ad(veri, g) }), ton: "iyi" });
-  for (const g of etki.ittifakBoz ?? []) p.push({ metin: t("etki.ittifakBoz", { kim: ad(veri, g) }), ton: "kotu" });
-  for (const g of etki.evlilik ?? []) p.push({ metin: t("aile.etki.evlilik", { kim: ad(veri, g) }), ton: "iyi" });
-  for (const [g, uyeler] of Object.entries(etki.rehine ?? {})) p.push({ metin: t("aile.etki.rehine", { kim: ad(veri, g), uye: uyeler.map((u) => veri.aile[u]?.ad ?? u).join(", ") }), ton: "kotu" });
-  for (const u of etki.aileEkle ?? []) p.push({ metin: u === "@cocuk" ? t("aile.etki.cocuk") : t("aile.etki.ekle", { uye: veri.aile[u]?.ad ?? u }), ton: "iyi" });
-  if (etki.aileOlum) p.push({ metin: t("aile.etki.olum"), ton: "kotu" });
-  for (const [b, n] of Object.entries(etki.huzursuzluk ?? {})) p.push(parca(t("etki.huzursuzluk", { il: ad(veri, b), n: n_(n) }), n, true));
-  for (const [b, n] of Object.entries(etki.yikim ?? {})) p.push(parca(t("etki.yikim", { il: ad(veri, b), n: n_(n) }), n, true));
-  for (const [b, n] of Object.entries(etki.kale ?? {})) p.push(parca(t("etki.kale", { il: ad(veri, b), n: n_(n) }), n));
-  if (etki.bezginlik) p.push(parca(t("etki.bezginlik", { n: n_(etki.bezginlik) }), etki.bezginlik, true));
-  if (etki.tedbir) p.push(parca(t("etki.tedbir", { n: n_(etki.tedbir) }), etki.tedbir));
-  for (const a of etki.aktorOl ?? []) p.push({ metin: t("etki.aktorOl", { kim: ad(veri, a) }), ton: "kotu" });
+  for (const [id, n] of Object.entries(etki.kin ?? {})) p.push(parca(`${ad(veri, id)}: sana kin ${isaretli(n)}`, n, true));
+  for (const g of etki.ittifak ?? []) p.push({ metin: `${ad(veri, g)} ile ahit`, ton: "iyi" });
+  for (const g of etki.ittifakBoz ?? []) p.push({ metin: `${ad(veri, g)} ile ahit bozulur`, ton: "kotu" });
+  for (const [b, n] of Object.entries(etki.huzursuzluk ?? {})) p.push(parca(`${ad(veri, b)}: huzursuzluk ${isaretli(n)}`, n, true));
+  for (const [b, n] of Object.entries(etki.yikim ?? {})) p.push(parca(`${ad(veri, b)}: yıkım ${isaretli(n)}`, n, true));
+  for (const [b, n] of Object.entries(etki.kale ?? {})) p.push(parca(`${ad(veri, b)}: sur ${isaretli(n)}`, n));
+  if (etki.bezginlik) p.push(parca(`Savaş bezginliği ${isaretli(etki.bezginlik)}`, etki.bezginlik, true));
+  if (etki.tedbir) p.push(parca(`Tedbir ${isaretli(etki.tedbir)}`, etki.tedbir));
+  for (const a of etki.aktorOl ?? []) p.push({ metin: `${ad(veri, a)} ölür`, ton: "kotu" });
   for (const [a, kim] of Object.entries(etki.aktorTaraf ?? {})) {
-    const metin = kim === "@oyuncu" ? t("etki.taraf.sana", { kim: ad(veri, a) }) : kim === null ? t("etki.taraf.ayrilir", { kim: ad(veri, a) }) : t("etki.taraf.baskasi", { kim: ad(veri, a), kime: ad(veri, kim) });
-    p.push({ metin, ton: kim === "@oyuncu" ? "iyi" : "kotu" });
+    p.push({ metin: kim === "@oyuncu" ? `${ad(veri, a)} safına geçer` : kim === null ? `${ad(veri, a)} safından ayrılır` : `${ad(veri, a)}, ${ad(veri, kim)} safına geçer`, ton: kim === "@oyuncu" ? "iyi" : "kotu" });
   }
-  if (etki.tertip) p.push(parca(t("etki.tertip", { n: n_(etki.tertip) }), etki.tertip));
-  if (etki.saray) p.push({ metin: t("etki.saray", { kim: ad(veri, etki.saray) }), ton: "notr" });
+  if (etki.tertip) p.push(parca(`Tertiplerin ${isaretli(etki.tertip)} ilerler`, etki.tertip));
+  if (etki.saray) p.push({ metin: `${ad(veri, etki.saray)} sarayına geçersin`, ton: "notr" });
   for (const [m, a] of Object.entries(etki.makam ?? {})) {
-    // Türkçe cümlede makam adı küçük harfle geçer ("... vezir olur"); öbür dillerde olduğu gibi kalır.
-    const makam = a === null || etkinDil() !== "tr" ? veri.makam[m].ad : veri.makam[m].ad.toLocaleLowerCase("tr");
-    p.push({ metin: a === null ? t("etki.makam.bos", { makam }) : t("etki.makam.ata", { kim: ad(veri, a), makam }), ton: a === null ? "kotu" : "iyi" });
+    p.push({ metin: a === null ? `${veri.makam[m].ad} makamı boşalır` : `${ad(veri, a)} ${veri.makam[m].ad.toLocaleLowerCase("tr")} olur`, ton: a === null ? "kotu" : "iyi" });
   }
-  for (const [q, tur] of Object.entries(etki.ahit ?? {})) p.push({ metin: t(tur === "ittifak" ? "etki.ahit.ittifak" : "etki.ahit.saldirmazlik", { kim: ad(veri, q) }), ton: "iyi" });
-  if (etki.kacis) p.push({ metin: t("etki.kacis"), ton: "iyi" });
-  if (etki.tutsakSal) p.push({ metin: t("etki.tutsakSal"), ton: "notr" });
+  for (const [q, tur] of Object.entries(etki.ahit ?? {})) p.push({ metin: `${ad(veri, q)} ile ${tur === "ittifak" ? "ittifak" : "saldırmazlık"} ahdi`, ton: "iyi" });
+  if (etki.kacis) p.push({ metin: "Zindandan kaçarsın", ton: "iyi" });
+  if (etki.tutsakSal) p.push({ metin: "Tutsak kardeş serbest kalır", ton: "notr" });
   for (const [kim, alt] of Object.entries(etki.rakip ?? {})) {
     const kimin = ad(veri, kim);
-    if (alt.akce) p.push(parca(t("etki.rakip.akce", { kim: kimin, n: n_(alt.akce) }), alt.akce, true));
-    if (alt.asker) p.push(parca(t("etki.rakip.asker", { kim: kimin, n: n_(alt.asker), adet: alt.asker }), alt.asker, true));
-    for (const [m, n] of Object.entries(alt.mesruiyet ?? {})) p.push(parca(t("etki.rakip.mesruiyet", { kim: kimin, alan: t(`mesruiyet.${m}`), n: n_(n) }), n, true));
+    if (alt.akce) p.push(parca(`${kimin}: ${isaretli(alt.akce)} akçe`, alt.akce, true));
+    if (alt.asker) p.push(parca(`${kimin}: ${isaretli(alt.asker)} bölük`, alt.asker, true));
+    for (const [m, n] of Object.entries(alt.mesruiyet ?? {})) p.push(parca(`${kimin}: ${MESRUIYET_ADI[m]} ${isaretli(n)}`, n, true));
   }
-  if (etki.kart) p.push({ metin: t("etki.kart"), ton: "notr" });
-  // Etken: adı, etkileri ve süresi tanımdan okunur (elle ipucu yazılmaz).
-  for (const [id, gun] of Object.entries(etki.etken ?? {})) {
-    const tanim = veri.etken?.[id];
-    if (!tanim) continue;
-    const alt = etkenParcalari(tanim.etki);
-    const iyi = alt.filter((x) => x.ton === "iyi").length;
-    p.push({ metin: t("etken.rozet", { ad: tanim.ad, etkiler: alt.map((x) => x.metin).join(", "), sure: sureYaz(gun) }), ton: iyi === alt.length ? "iyi" : iyi === 0 ? "kotu" : "notr" });
-  }
-  if (etki.gecikme) p.push({ metin: t("etki.gecikme"), ton: "notr" });
+  if (etki.kart) p.push({ metin: "Bunun devamı gelecek", ton: "notr" });
   return p;
 }
 
