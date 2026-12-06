@@ -26,7 +26,7 @@
 // Denetimler (her durumda):
 //   1) konsol hatası, sayfa hatası, yüklenemeyen istek yok
 //   2) yatay taşma yok (düzen kökleri, pencere katmanı ve ipucu kutusu tek tek ölçülür); hiçbir yazı ekranın soluna ya da
-//      sağına taşmıyor (yalnız bilerek yatay kaydırılan [data-yatay-kaydirma] kaplarının içi hariç; v2'de böyle kap yok)
+//      sağına taşmıyor (yalnız bilerek yatay kaydırılan [data-yatay-kaydirma] kaplarının içi hariç; v2'de yalnız harita kip düğmeleri)
 //   3) kırpılmış yazı yok (overflow hidden/clip ile kesilen ya da üç noktayla biten yazı); yalnız tam metni ipucunda
 //      okunan öğelerde ([data-ipucu] çapası ya da onun içinde) yatayda üç nokta kabul edilir; üç noktasız kesme ve dikey
 //      kırpma orada da sorundur. Kaydırma kapları (auto/scroll) kırpma sayılmaz.
@@ -34,7 +34,10 @@
 //      üstte kendisi (ya da içindeki bir öğe) olmalı. Katman sırası bilerek örtüşmeye izin verir:
 //      harita her şeyin altında kalabilir; panel ve alt gezinti yalnız pencerenin (inert iken) ve ipucunun altında kalabilir;
 //      üst çubuk, pencere ve seçim ekranı yalnız ipucunun altında kalabilir. inert öğeler yoklanmaz.
-//   5) her dokunma hedefi en az 44x44 px (etiket içindeki radyo/onay kutusunda etiketin kutusu ölçülür)
+//   5) her dokunma hedefi en az 44x44 px (etiket içindeki radyo/onay kutusunda etiketin kutusu ölçülür). SVG haritanın
+//      kendi bölgeleri (il, ülke, şehir) bu denetimin ve 4'ün dışındadır: boyları coğrafyadan gelir (WCAG 2.5.8'in
+//      "zorunlu sunum" istisnası), yakınlaştırınca büyür ve üstlerinde yazı, simge, harita araçları bilerek durur.
+//      Haritanın üstündeki HTML denetimleri (kip düğmeleri, Güçler listesi, notlar) bu kurallara tam uyar.
 //   6) her yazının kendi zeminine karşı kontrastı WCAG AA (normal 4,5; büyük yazı 3); 12 px altı yazı yok.
 //      Devre dışı denetimlerin yazısı WCAG 1.4.3 gereği sayılmaz.
 //   7) oyun durumlarında HUD portresi ekranda, en az 24 px ve üstü örtülmemiş
@@ -234,7 +237,9 @@ function matrisDenetle({ oyun, simgeler, ustSatir = null }) {
       if (!sayfaKabi && !/(auto|scroll)/.test(`${cs.overflowX} ${cs.overflowY}`)) continue;
       if (!kaydirilan.has(e)) kaydirilan.set(e, [e.scrollLeft, e.scrollTop]);
       const r = el.getBoundingClientRect();
-      const k = sayfaKabi ? { top: 0, bottom: H, left: 0, right: W } : e.getBoundingClientRect();
+      const k0 = sayfaKabi ? { top: 0, bottom: H, left: 0, right: W } : e.getBoundingClientRect();
+      // scroll-padding tarayıcının kaydırmasındaki gibi sayılır (kabın yapışık başlığı satırı örtmesin diye bildirilir).
+      const k = { ...k0.toJSON?.() ?? k0, top: k0.top + (parseFloat(cs.scrollPaddingTop) || 0) };
       if (r.top < k.top) e.scrollTop -= k.top - r.top;
       else if (r.bottom > k.bottom) e.scrollTop += Math.min(r.bottom - k.bottom, r.top - k.top);
       if (r.left < k.left) e.scrollLeft -= k.left - r.left;
@@ -303,6 +308,7 @@ function matrisDenetle({ oyun, simgeler, ustSatir = null }) {
   const HEDEF = "button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=radio], [role=checkbox], [role=switch]";
   for (const el of document.querySelectorAll(HEDEF)) {
     if (!gorunur(el) || el.closest("[inert]")) continue;
+    if (el.closest("[data-is=harita] svg")) continue; // haritanın bölgeleri: yukarıda 5. madde
     // Etiketin içindeki (görsel olarak gizli ya da küçük) radyo ve onay kutusu: dokunma alanı etikettir.
     const etiket = el.matches("input[type=radio], input[type=checkbox]") ? el.closest("label") : null;
     const olcu = etiket ?? el;

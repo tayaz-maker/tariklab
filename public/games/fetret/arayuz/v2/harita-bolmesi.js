@@ -23,7 +23,8 @@ const kisaAd = (ad) => ad.replace("Çelebi", "").replace("Emir", "").trim();
  */
 export function haritaBolumuKur(A) {
   const kap = h("div", { class: "v2-harita-kap", "data-is": "harita-kap" }, h("p", { class: "v2-harita-yer", role: "status" }, m("harita.yukleniyor")));
-  const kipler = h("div", { class: "v2-harita-kipler", role: "group", "aria-label": m("harita.kipler") });
+  // Dar bölmede kip düğmeleri alt alta kırılıp haritayı örtmesin: tek satır, yatay kaydırılır.
+  const kipler = h("div", { class: "v2-harita-kipler", role: "group", "aria-label": m("harita.kipler"), "data-yatay-kaydirma": "" });
   const lejant = h("p", { class: "v2-harita-lejant", "data-is": "harita-lejant" });
   const yakinlik = h("div", { class: "v2-harita-yakinlik", hidden: true });
   const arac = h("div", { class: "v2-harita-arac", hidden: true }, h("div", { class: "v2-harita-sol" }, kipler, lejant), yakinlik);
@@ -47,7 +48,7 @@ export function haritaBolumuKur(A) {
     return h(
       "div",
       { class: "v2-harita-ipucu" },
-      h("b", {}, b.ad),
+      h("b", { class: "v2-harita-ipucu-ad" }, b.ad),
       h("p", {}, sahip),
       h("p", {}, sayilar.join(" · ")),
       b.bey ? h("p", {}, m("harita.il.bey", { ad: b.bey.ad, n: b.bey.sadakat })) : null,
@@ -63,7 +64,7 @@ export function haritaBolumuKur(A) {
     return h(
       "div",
       { class: "v2-harita-ipucu" },
-      h("b", {}, u.ad),
+      h("b", { class: "v2-harita-ipucu-ad" }, u.ad),
       h("p", {}, u.sadakat === null ? taraf : `${taraf} · ${m("harita.ulke.bag", { n: u.sadakat })}`),
       u.ahit ? h("p", {}, m("harita.ulke.ahit")) : null,
       u.konuklar.length ? h("p", {}, m("harita.ulke.konuk", { adlar: u.konuklar.join(", ") })) : null,

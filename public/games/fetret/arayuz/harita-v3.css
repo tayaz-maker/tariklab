@@ -987,6 +987,14 @@
   pointer-events: none;
 }
 
+/* Dar ekranda açık Güçler listesi il kartıyla aynı sütuna sığmaz (360x640'ta bölme 192 piksel). Orada liste kapalı
+   başlar (harita-v3.js, 700 piksel); kullanıcı açınca il kartı çekilir, liste kapanınca geri gelir. */
+@media (max-width: 699.98px) {
+  .h3-sol-alt:has(> .h3-gucler[open]) > .h3-il-kart {
+    display: none;
+  }
+}
+
 .h3-gucler,
 .h3-il-kart,
 .h3-kip-notu {

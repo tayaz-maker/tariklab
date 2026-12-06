@@ -28,7 +28,7 @@ Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve
 | `ipucu.js` | İpucu sistemi (üzerine gelme, tık, basılı tutma, klavye odağı; telefonda alt sayfa) |
 | `sekme.js` | On sekme, telefonda beş düğmeli alt gezinti ve "Daha fazla" listesi; Divan (karar kartları, §11), Hedefler, Günlük panelleri |
 | `cekmece.js` | Sağ panel / alt çekmece (kapalı, yarım, tam; tutamakla sürükleme) |
-| `harita-bolmesi.js` | Harita alanı: parşömen harita (v3; `?harita=v2` ile eski v2 haritası), kip ve yakınlık düğmeleri, il ve saray ipuçları (il seçilince ipucu sabit açılır), dar ekranda iki payitaht ve oyuncunun yöresine açılış |
+| `harita-bolmesi.js` | Harita alanı: parşömen harita (v3; `?harita=v2` ile eski v2 haritası), kip ve yakınlık düğmeleri (kipler tek satır, dar bölmede yatay kaydırılır), il ve saray ipuçları (il seçilince ipucu sabit açılır), dar ekranda iki payitaht ve oyuncunun yöresine açılış. Haritanın HTML katmanları (Güçler listesi, "Sınırlar yaklaşıktır" notu, il kartı) v2'de en az 12 px yazı ve 44 px dokunma hedefiyle çizilir (v2.css) |
 | `portre.js` | Portre resmi ve çerçevesi (renk + desen şeridi + sancak yedeği) |
 | `metin.js` | Kabuğun arayüz etiketleri (TR sözlük) ve Divan karar kartlarının adı, imalı cümlesi ve etki satırı (`eylemKarti`, §11); tarih metni içermez |
 | `dom.js` | Küçük DOM ve sayı yardımcıları |

@@ -1041,7 +1041,10 @@ html[data-ekran="oyun"] body {
 
 .v2-harita-kipler {
   display: inline-flex;
-  flex-wrap: wrap;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
   gap: 2px;
   padding: 2px;
   border: var(--cizgi-ince) solid var(--cerceve-yaldiz);
@@ -1051,7 +1054,8 @@ html[data-ekran="oyun"] body {
 }
 
 .v2-harita-kip {
-  min-height: 2.25rem;
+  flex: none;
+  min-height: 2.75rem;
   padding: 0 var(--bosluk-3);
   border: 0;
   border-radius: var(--yaricap-1);
@@ -1118,9 +1122,36 @@ html[data-ekran="oyun"] body {
   box-shadow: var(--golge-1);
 }
 
+/* Harita v3'ün kendi HTML katmanları (Güçler listesi, "Sınırlar yaklaşıktır" notu, il kartı) v2 kurallarına uyar:
+   yazı en az 12 px, her dokunma hedefinin görünen kutusu 44 px. Eski arayüzde harita küçük kutu ve ::before ile
+   büyütülmüş dokunma alanı kullanır; bu kurallar yalnız v2'nin harita bölmesinde geçerlidir. */
+.v2-harita :is(.h3-not, .h3-gucler, .h3-il-kart, .h3-kip-notu) {
+  font-size: 0.75rem;
+}
+
+.v2-harita :is(.h3-gucler > summary, .h3-guc-oteki > summary, .h3-not summary) {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding-block: 0.85rem;
+}
+
+.v2-harita .h3-guc-dugme {
+  min-height: 2.75rem;
+}
+
+/* Yapışık başlık kaydırılan satırı örtmesin (odakla ya da klavyeyle kaydırınca). */
+.v2-harita .h3-gucler {
+  scroll-padding-top: 2.875rem;
+}
+
 .v2-harita-ipucu {
   display: grid;
   gap: 0.15rem;
+}
+
+/* Telefondaki ipucu sayfasının başlığı zaten il ya da ülke adıdır: içerikte ikinci kez yazılmaz. */
+.v2-ipucu-sayfa .v2-harita-ipucu-ad {
+  display: none;
 }
 
 .v2-harita-ipucu p {

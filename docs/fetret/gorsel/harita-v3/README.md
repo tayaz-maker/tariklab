@@ -78,7 +78,7 @@ Grok dosyalarının tek tek kararı ve yeniden çizim istemleri: `HAM4-DENETIM.m
 - **Güç adları.** En az üç ilden oluşan toprak parçasının üstüne gücün adı aralıklı büyük harfle yazılır; renk, gücün
   renginin koyu tonudur (kontrast en az 4,5). Ad sığmazsa il adının altına sahibin kısa adı yazılır ("Bursa / İsa").
 - **Sancak.** Her gücün başkentinde sancak durur. Sancak çizimi olmayan güçlerde düz renkli bayrak durur (#367'ye kadar).
-- **Güçler listesi.** Siyasi kipte sol altta her zaman görünür; mobilde katlanır. Şehzadeler il sayısıyla en üsttedir.
+- **Güçler listesi.** Siyasi kipte sol altta her zaman görünür; mobilde katlanır. Şehzadeler il sayısıyla en üsttedir. 700 pikselden dar ekranda liste açıkken il kartı çekilir (360x640'ta ikisi aynı sütuna sığmaz), liste kapanınca geri gelir.
   Bir güce dokununca o güç vurgulanır, ötekiler solar; yeniden dokununca vurgu kalkar.
 - **İl kartı.** Bir ile dokununca kartta "İl adı, Sahip, Kontrol eden, Hak iddia eden" yazar. Kuşatma varsa "Kuşatan",
   şehzadenin sarayı oradaysa "Sarayı burada" satırı eklenir; payitahtın adının yanında "payitaht" yazar.
