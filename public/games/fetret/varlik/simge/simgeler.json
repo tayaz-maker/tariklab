@@ -1,0 +1,152 @@
+{
+  "aciklama": "FETRET sancak simgeleri: oyuna özgü işaretler, tarihî arma iddiası taşımaz. Kimlik, TR/EN/PL ad ve motif.",
+  "sancaklar": [
+    {
+      "id": "sancak.suleyman",
+      "tr": "Süleyman",
+      "en": "Süleyman",
+      "pl": "Sulejman",
+      "motif": "hilal"
+    },
+    {
+      "id": "sancak.mehmed",
+      "tr": "Mehmed",
+      "en": "Mehmed",
+      "pl": "Mehmed",
+      "motif": "sekiz köşeli yıldız"
+    },
+    {
+      "id": "sancak.musa",
+      "tr": "Musa",
+      "en": "Musa",
+      "pl": "Musa",
+      "motif": "kabzalı, hafif kavisli kılıç"
+    },
+    {
+      "id": "sancak.isa",
+      "tr": "İsa",
+      "en": "İsa",
+      "pl": "Isa",
+      "motif": "zincirli asma kandil ve alevi"
+    },
+    {
+      "id": "sancak.bizans",
+      "tr": "Bizans",
+      "en": "Byzantium",
+      "pl": "Bizancjum",
+      "motif": "kubbeli yapı: kasnak, yan kubbeler, kemerli kapılar"
+    },
+    {
+      "id": "sancak.venedik",
+      "tr": "Venedik",
+      "en": "Venice",
+      "pl": "Wenecja",
+      "motif": "arkası boynuz gibi geriye kalkık doç başlığı, taşlı bant"
+    },
+    {
+      "id": "sancak.ceneviz",
+      "tr": "Ceneviz",
+      "en": "Genoa",
+      "pl": "Genua",
+      "motif": "fener kulesi, tepede ışık ve kısa ışınlar"
+    },
+    {
+      "id": "sancak.sirp",
+      "tr": "Sırbistan",
+      "en": "Serbia",
+      "pl": "Serbia",
+      "motif": "silindirik kapalı miğfer, göz yarığı ve sorguç"
+    },
+    {
+      "id": "sancak.eflak",
+      "tr": "Eflak",
+      "en": "Wallachia",
+      "pl": "Wołoszczyzna",
+      "motif": "karlı dağ önünde iki çam ağacı"
+    },
+    {
+      "id": "sancak.macar",
+      "tr": "Macaristan",
+      "en": "Hungary",
+      "pl": "Węgry",
+      "motif": "üç sivri uçlu sade taç"
+    },
+    {
+      "id": "sancak.timur",
+      "tr": "Timur",
+      "en": "Timur",
+      "pl": "Timur",
+      "motif": "yandan fil: hortum ve fildişi"
+    },
+    {
+      "id": "sancak.karaman",
+      "tr": "Karaman",
+      "en": "Karaman",
+      "pl": "Karaman",
+      "motif": "koç başı ve iki yana kıvrılan sarmal boynuzlar"
+    },
+    {
+      "id": "sancak.germiyan",
+      "tr": "Germiyan",
+      "en": "Germiyan",
+      "pl": "Germijan",
+      "motif": "uçları öne kıvrık gerili kompozit yay, çekili kiriş ve ok"
+    },
+    {
+      "id": "sancak.candar",
+      "tr": "Candar",
+      "en": "Candar",
+      "pl": "Dżandar",
+      "motif": "halkalı, çubuklu gemi çapası"
+    },
+    {
+      "id": "sancak.aydin",
+      "tr": "Aydın",
+      "en": "Aydın",
+      "pl": "Ajdyn",
+      "motif": "kürekli, tek direkli, üçgen (latin) yelkenli kadırga"
+    },
+    {
+      "id": "sancak.saruhan",
+      "tr": "Saruhan",
+      "en": "Saruhan",
+      "pl": "Saruhan",
+      "motif": "yandan at başı ve yeleli boyun"
+    },
+    {
+      "id": "sancak.mentese",
+      "tr": "Menteşe",
+      "en": "Menteşe",
+      "pl": "Mentesze",
+      "motif": "yüzgeçli, çatal kuyruklu balık"
+    },
+    {
+      "id": "sancak.dulkadir",
+      "tr": "Dulkadir",
+      "en": "Dulkadir",
+      "pl": "Dulkadyr",
+      "motif": "yuvarlak göçebe çadırı (otağ): koni çatı, kuşaklı duvar, açık kapı, tepede flama"
+    },
+    {
+      "id": "sancak.memluk",
+      "tr": "Memlük",
+      "en": "Mamluks",
+      "pl": "Mamelucy",
+      "motif": "salkımlı hurma ağacı"
+    },
+    {
+      "id": "sancak.trabzon",
+      "tr": "Trabzon",
+      "en": "Trebizond",
+      "pl": "Trapezunt",
+      "motif": "iki burçlu dişli sur, kemerli kapı, altında dalga"
+    },
+    {
+      "id": "sancak.rodos",
+      "tr": "Rodos",
+      "en": "Rhodes",
+      "pl": "Rodos",
+      "motif": "üstten beş yapraklı yabani gül ve iki yaprak"
+    }
+  ]
+}

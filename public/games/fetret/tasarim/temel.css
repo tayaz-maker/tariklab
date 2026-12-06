@@ -1,0 +1,162 @@
+/*
+ * FETRET tasarım sistemi — temel bileşenler. Yalnız tasarim/jetonlar.css değişkenlerini kullanır; renk ya da ölçü
+ * sabiti yazılmaz. Oyuna Aşama 3a'da bağlanır; bugün tasarım önizlemesi (onizleme/tasarim.html) kullanır.
+ */
+
+/* ---------- Simgeler ---------- */
+.ikon {
+  display: inline-block;
+  flex: none;
+  width: var(--ikon);
+  height: var(--ikon);
+  vertical-align: -0.2em;
+  overflow: visible;
+}
+.ikon-kucuk {
+  width: var(--ikon-kucuk);
+  height: var(--ikon-kucuk);
+}
+.ikon-buyuk {
+  width: var(--ikon-buyuk);
+  height: var(--ikon-buyuk);
+}
+
+/* Tek renkli ayrı SVG dosyaları (sancak, süs) maskeyle boyanır: renk = color. */
+.sancak-simge,
+.sus {
+  display: inline-block;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask: var(--maske) center / contain no-repeat;
+  mask: var(--maske) center / contain no-repeat;
+}
+.sancak-simge {
+  width: var(--ikon-buyuk);
+  height: var(--ikon-buyuk);
+}
+
+/* ---------- Şehzade desenleri (renk körlüğü: renk + desen + sancak) ---------- */
+.desen-suleyman {
+  background: var(--desen-suleyman);
+}
+.desen-mehmed {
+  background: var(--desen-mehmed);
+}
+.desen-musa {
+  background: var(--desen-musa);
+}
+.desen-isa {
+  background: var(--desen-isa);
+}
+
+/* ---------- Düğmeler: en az 44x44 px ---------- */
+.dgm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bosluk-2);
+  min-width: var(--dokunma);
+  min-height: var(--dokunma);
+  padding: var(--bosluk-2) var(--bosluk-4);
+  border: var(--cizgi-ince) solid var(--dugme-ikincil-kenar);
+  border-radius: var(--yaricap-2);
+  background: var(--dugme-ikincil-zemin);
+  color: var(--dugme-ikincil-metin);
+  font: var(--kalinlik-yari) var(--boy-govde) / var(--satir-sik) var(--yazi-govde);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--sure-kisa) var(--egri), box-shadow var(--sure-kisa) var(--egri);
+}
+.dgm:focus-visible {
+  outline: none;
+  box-shadow: var(--odak-halka);
+}
+.dgm-birincil {
+  background: var(--dugme-birincil-zemin);
+  border-color: var(--dugme-birincil-kenar);
+  color: var(--dugme-birincil-metin);
+}
+.dgm-tehlike {
+  background: var(--dugme-tehlike-zemin);
+  border-color: var(--dugme-tehlike-zemin);
+  color: var(--dugme-tehlike-metin);
+}
+.dgm-koyu {
+  background: var(--dugme-koyu-zemin);
+  border-color: var(--dugme-koyu-zemin);
+  color: var(--dugme-koyu-metin);
+}
+.dgm-koyu:focus-visible {
+  box-shadow: var(--odak-halka-koyu-zemin);
+}
+.dgm-simge {
+  padding: 0;
+  width: var(--dokunma);
+}
+
+/* ---------- Etki satırları: işaret + sayı + renk ---------- */
+.etki {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bosluk-1);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: var(--kalinlik-yari);
+}
+.etki-arti {
+  color: var(--etki-arti);
+}
+.etki-eksi {
+  color: var(--etki-eksi);
+}
+.etki-olasilik {
+  color: var(--etki-olasilik);
+}
+.koyu-zemin .etki-arti {
+  color: var(--etki-arti-koyu-zemin);
+}
+.koyu-zemin .etki-eksi {
+  color: var(--etki-eksi-koyu-zemin);
+}
+.koyu-zemin .etki-olasilik {
+  color: var(--etki-olasilik-koyu-zemin);
+}
+
+/* ---------- Güven rozeti: simge + metin (05-ui-kilavuzu §1.4) ---------- */
+.guven {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bosluk-1);
+  font-size: var(--boy-etiket);
+  font-style: italic;
+  color: var(--metin-ikincil);
+}
+.guven-k {
+  color: var(--metin-alternatif);
+}
+
+/* ---------- Koyu zemin, ipucu ---------- */
+.koyu-zemin {
+  background: var(--zemin-koyu);
+  color: var(--metin-koyu-zemin);
+}
+.ipucu-kutu {
+  max-width: min(var(--ipucu-genislik), calc(100vw - 2 * var(--bosluk-4)));
+  padding: var(--bosluk-2) var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--cerceve-yaldiz);
+  border-radius: var(--yaricap-2);
+  background: var(--ipucu-zemin);
+  color: var(--ipucu-metin);
+  box-shadow: var(--golge-2);
+  font-size: var(--boy-kucuk);
+  line-height: var(--satir-sik);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Sayılar ve küçük büyük harf ---------- */
+.sayi {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.kucuk-buyuk {
+  font-variant-caps: all-small-caps;
+  letter-spacing: var(--harf-buyuk);
+}

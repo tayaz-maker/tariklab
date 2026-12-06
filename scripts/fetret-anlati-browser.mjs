@@ -27,7 +27,8 @@ mkdirSync(cikti, { recursive: true });
 
 const sunucu = createStaticGameServer(kok);
 await new Promise((tamam) => sunucu.listen(0, "127.0.0.1", tamam));
-const adres = `http://127.0.0.1:${sunucu.address().port}/games/fetret/`;
+// Eski arayüz bu sürümden beri yalnız ?v2=0 ile açılır; bayraksız adres yeni arayüze yönlenir.
+const adres = `http://127.0.0.1:${sunucu.address().port}/games/fetret/?v2=0`;
 const tarayici = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, args: ["--no-sandbox"] });
 
 /** Yaz 1403'ün başında, önünde karar bekleyen bir şey olmayan gerçek bir oyun (mevsim bitince ilk yıl sonu gelir). */
@@ -59,6 +60,29 @@ function depoGirdileri(durum) {
 }
 
 /** Hazır kayıtla oyunu açar. `beklenenHata`: bu senaryoda olağan sayılan konsol satırı kalıbı (çökük uç gibi). */
+/**
+ * "Mevsimi bitir"e basar. Mevsim ortasında duruş çıkarsa (cepheden ya da sınırdan haber, karar) pencereyi
+ * kapatıp yeniden basar; mevsim kapanınca (haberler penceresi açıkken) döner.
+ */
+async function mevsimiBitir(s) {
+  const hal = () =>
+    s.evaluate(() => {
+      const d = window.__fetret.durum();
+      return { tur: d.tur, bitti: Boolean(d.sonuc) };
+    });
+  const once = await hal();
+  for (let i = 0; i < 10; i++) {
+    await s.locator('[data-is="bitir"]').click();
+    const simdi = await hal();
+    if (simdi.tur !== once.tur || simdi.bitti) return;
+    for (let k = 0; k < 10 && (await s.locator(".perde").count()); k++) {
+      await s.locator('.perde [data-secenek], .perde [aria-label="Kapat"]').first().click();
+      await s.waitForTimeout(100);
+    }
+  }
+  throw new Error("mevsim kapanmadı");
+}
+
 async function oturumAc(durum, ayar, { en = 1366, boy = 768, beklenenHata = null, sorgu = "" } = {}) {
   const telefon = en < 600;
   const baglam = await tarayici.newContext({ viewport: { width: en, height: boy }, hasTouch: telefon, isMobile: telefon, locale: "tr-TR", acceptDownloads: true });
@@ -73,7 +97,7 @@ async function oturumAc(durum, ayar, { en = 1366, boy = 768, beklenenHata = null
     for (const [k, v] of liste) window.localStorage.setItem(k, v);
     window.localStorage.setItem("tariklab.fetret.sinama-kuruldu", "1");
   }, depoGirdileri(durum));
-  await s.goto(`${adres}${sorgu}`, { waitUntil: "load" });
+  await s.goto(`${adres}${sorgu.replace(/^\?/, "&")}`, { waitUntil: "load" });
   await s.locator('[data-is="devam"]').click();
   await s.waitForSelector('body[data-ekran="oyun"]');
   const oyun = () => s.evaluate(() => {
@@ -188,7 +212,7 @@ async function gecerliYazi() {
   await s.locator('.perde [aria-label="Kapat"]').first().click();
 
   // Mevsim biter: yıl sonu haberlerinde o yılın vakayiname bölümü yapay zekâ kalemiyle gelir ve kayda yazılır.
-  await s.locator('[data-is="bitir"]').click();
+  await mevsimiBitir(s);
   await s.waitForSelector('.pencere-haber [data-is="yil-bolumu"] [data-anlati="yil"][data-kaynak="yz"]');
   assert.equal(await s.locator('.pencere-haber [data-is="yil-bolumu"] .anlati-metin').innerText(), SAHTE_YAZI.yil.metin);
   simdi = await o.oyun();
@@ -240,9 +264,11 @@ async function bozukYazi() {
   assert.equal(o.anlati.cagrilar.length, 3, "hak bitince yeni istek gitmemeli");
   // Oyun sürer: mevsim biter, yıl bölümü hazır metinle gelir.
   await s.locator('.perde [aria-label="Kapat"]').first().click();
-  await s.locator('[data-is="bitir"]').click();
+  await mevsimiBitir(s);
   await s.waitForSelector('.pencere-haber [data-is="yil-bolumu"] [data-anlati="yil"][data-bekliyor="0"]');
-  await s.waitForFunction(() => window.__fetret.anlati.hal().sayac.cagri === 5);
+  // Yıl bölümü bozuk yazıda bir kez yeniden denenir (2 çağrı). O mevsimin haberlerinde bir kişi sesi de
+  // çıkabilir (saf değişimi gibi); o da bir çağrı harcar. Sayı bu yüzden en az 5'tir.
+  await s.waitForFunction(() => window.__fetret.anlati.hal().sayac.cagri >= 5);
   await s.waitForSelector('.pencere-haber [data-is="yil-bolumu"] [data-anlati="yil"][data-bekliyor="0"][data-kaynak="sablon"]');
   const son = await o.oyun();
   assert.equal(son.tur, 4);
@@ -319,9 +345,9 @@ async function dusmanYazi() {
 
   // e) Yıl sonu: düşman yıl bölümü atılır, hazır bölüm yazılır.
   await s.locator('.perde [aria-label="Kapat"]').first().click();
-  await s.locator('[data-is="bitir"]').click();
+  await mevsimiBitir(s);
   await s.waitForSelector('.pencere-haber [data-is="yil-bolumu"]');
-  await s.waitForFunction(() => window.__fetret.anlati.hal().sayac.cagri === 5);
+  await s.waitForFunction(() => window.__fetret.anlati.hal().sayac.cagri >= 5);
   await s.waitForSelector('.pencere-haber [data-is="yil-bolumu"] [data-anlati="yil"][data-bekliyor="0"]');
   simdi = await o.oyun();
   assert.equal(simdi.anlati.metinler["yil-1403"].kaynak, "sablon");
@@ -363,7 +389,7 @@ async function cokukUc() {
   await s.locator('.perde [aria-label="Kapat"]').first().click();
   // Mevsim biter; yıl bölümü hazır metinle yazılır. Üç ardışık hatadan sonra uç bir süre hiç denenmez.
   ayar.kip = "cokuk";
-  await s.locator('[data-is="bitir"]').click();
+  await mevsimiBitir(s);
   await s.waitForSelector('.pencere-haber [data-is="yil-bolumu"] [data-anlati="yil"][data-bekliyor="0"]');
   await s.waitForFunction(() => window.__fetret.anlati.hal().ara === true);
   const istekSayisi = o.anlati.cagrilar.length;
@@ -395,7 +421,7 @@ async function cokukUc() {
 
   // Yoklama da düşerse (uç hiç yok): tek bir yazı isteği bile gitmez, oyun hazır metinle açılır ve sürer.
   const o2 = await oturumAc(hazirDurum("musa"), { kip: "erisilmez" }, { beklenenHata: /Failed to load resource|net::ERR_/ });
-  await o2.s.locator('[data-is="bitir"]').click();
+  await mevsimiBitir(o2.s);
   await o2.s.waitForSelector('.pencere-haber [data-is="yil-bolumu"] [data-anlati="yil"][data-kaynak="sablon"]');
   assert.equal(o2.anlati.cagrilar.length, 0);
   assert.equal((await o2.oyun()).anlati.metinler["yil-1403"].kaynak, "sablon");
@@ -421,7 +447,7 @@ async function cokukUc() {
     if (kip === "asili") assert.equal(o3.anlati.cagrilar.length, 0, "yoklama asılıyken yazı isteği gitmemeli");
     else assert.ok(o3.anlati.cagrilar.length >= 1 && o3.anlati.cagrilar.length <= 2, `yazı isteği sayısı: ${o3.anlati.cagrilar.length}`);
     await o3.s.locator('.perde [aria-label="Kapat"]').first().click();
-    await o3.s.locator('[data-is="bitir"]').click();
+    await mevsimiBitir(o3.s);
     await o3.s.waitForSelector('.pencere-haber [data-is="yil-bolumu"] [data-anlati="yil"][data-bekliyor="0"][data-kaynak="sablon"]', { timeout: 9000 });
     assert.equal((await o3.oyun()).tur, 4, `${kip}: asılı uçla oyun durmamalı`);
     assert.deepEqual(o3.hatalar, []);

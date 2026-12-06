@@ -199,7 +199,7 @@
       "insan": 7,
       "kale": 2,
       "arazi": "dag",
-      "kisa": "Sivas"
+      "kisa": "Tokat"
     }
   ],
   "komsuluk": [
@@ -728,24 +728,538 @@
       "dislar": []
     }
   ],
+  "kararlar": [
+    {
+      "id": "intikal",
+      "ad": "Orduyu yürüt",
+      "sinif": "ordu",
+      "soz": "Ordu yerinde durdukça paslanır Şehzadem; yürüsün, yol görsün."
+    },
+    {
+      "id": "sefer",
+      "ad": "Sefere çık",
+      "sinif": "ordu",
+      "soz": "Kılıç kınında çok bekledi Şehzadem. Sancak açılsın mı?"
+    },
+    {
+      "id": "hucum",
+      "ad": "Kaleye hücum et",
+      "sinif": "ordu",
+      "soz": "Surlar yüksek, sabır kısa Şehzadem. Merdivenler hazır bekliyor."
+    },
+    {
+      "id": "akin",
+      "ad": "Akın düzenle",
+      "sinif": "ordu",
+      "soz": "Akıncı durursa dağılır Şehzadem; sınırın ötesinde ganimet de var, düşman da."
+    },
+    {
+      "id": "vergi",
+      "ad": "Olağanüstü vergi topla (salma)",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "beklemeGun": 360,
+      "soz": "Hazine boş keseyle sefere çıkmaz Şehzadem. Halk verir; ama unutmaz."
+    },
+    {
+      "id": "asker",
+      "ad": "Asker yaz",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "soz": "Deftere yeni adlar yazılsın mı Şehzadem? Her ad bir kılıç, bir de maaş demektir."
+    },
+    {
+      "id": "ucretli",
+      "ad": "Ücretli asker tut",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "mevsimdeBir": true,
+      "soz": "Akçeyle gelen akçe bitince gider Şehzadem. Yine de bugün işe yarar."
+    },
+    {
+      "id": "taraftar",
+      "ad": "Taraftar topla",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "soz": "Kapınızda bekleyen çok Şehzadem; hepsi bir söz, bir makam umar."
+    },
+    {
+      "id": "lutuf",
+      "ad": "Armağan ver (ihsan)",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "soz": "Verilen armağan unutulmaz Şehzadem; verilmeyen ise hiç unutulmaz."
+    },
+    {
+      "id": "elci",
+      "ad": "Elçi gönder",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "soz": "Kılıçtan önce söz gitsin Şehzadem. Elçiye zeval olmaz derler."
+    },
+    {
+      "id": "ahit",
+      "ad": "Kardeşe antlaşma öner (ahit)",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "beklemeGun": 360,
+      "soz": "Kardeş kardeşe söz verir Şehzadem. Tutulur mu, onu zaman gösterir."
+    },
+    {
+      "id": "imar",
+      "ad": "İmar et",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "soz": "Taş üstüne taş koyan anılır Şehzadem; han da cami de adınızı taşır."
+    },
+    {
+      "id": "divan",
+      "ad": "Divan kur, adalet dağıt",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "mevsimdeBir": true,
+      "soz": "Divan kurulsun, davalar dinlensin Şehzadem. Adalet mülkün temelidir."
+    },
+    {
+      "id": "ilan",
+      "ad": "Hükümdarlık ilan et",
+      "sinif": "divan",
+      "divanGucu": 2,
+      "soz": "Hutbe adınıza okunsun, sikke adınıza kesilsin mi Şehzadem? Dönüşü olmayan bir kapıdır."
+    },
+    {
+      "id": "tertip",
+      "ad": "Gizli plan kur (tertip)",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "turler": {
+        "casusluk": {
+          "ad": "Casusluk",
+          "aciklama": "Rakibin sarayına göz kulak yerleştirmek. Tutarsa bir yıl boyunca hazinesini, ordusunu ve kurduğu tertipleri görürsün; sana kurduğu tertipler daha kolay açığa çıkar.",
+          "maliyet": 6,
+          "divanGucu": 1,
+          "beklemeGun": 180,
+          "basari": 0.7,
+          "ifsa": 0.03,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -1
+            },
+            "kin": 8
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -1
+            },
+            "kin": 8
+          },
+          "kendiliginden": true,
+          "sureGun": 360,
+          "kesifPrimi": 0.1
+        },
+        "suikast": {
+          "ad": "Suikast",
+          "aciklama": "Kardeşi ortadan kaldırmak. Tutarsa kardeş kanı; açığa çıkarsa hanedan meşruiyetin sarsılır.",
+          "maliyet": 18,
+          "divanGucu": 1,
+          "beklemeGun": 360,
+          "basari": 0.14,
+          "ifsa": 0.052,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "hanedan": -4
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "hanedan": -6
+            },
+            "kin": 25
+          }
+        },
+        "ayartma": {
+          "ad": "Bey ayartma",
+          "aciklama": "Rakibin bir adamını kendi safına çekmek için gizli vaatler.",
+          "maliyet": 10,
+          "divanGucu": 1,
+          "beklemeGun": 0,
+          "basari": 0.6,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          }
+        },
+        "isyan": {
+          "ad": "İsyan kışkırtma",
+          "aciklama": "Rakibin bir ilinde halkı ve hisar erlerini ayaklandırmak.",
+          "maliyet": 12,
+          "divanGucu": 1,
+          "beklemeGun": 180,
+          "basari": 0.55,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "kin": 12
+          }
+        },
+        "hizip": {
+          "ad": "Hizip desteği",
+          "aciklama": "Rakibin bir hizbini el altından ona karşı desteklemek. Tutarsa o hizip rakipten soğur, sana ısınır ve rakipten hemen yeni bir talepte bulunabilir.",
+          "maliyet": 10,
+          "divanGucu": 1,
+          "beklemeGun": 180,
+          "basari": 0.55,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          },
+          "kendiliginden": true,
+          "hedefKaybi": -5,
+          "kendiKazanci": 2
+        },
+        "iftira": {
+          "ad": "İftira ve sahte ferman",
+          "aciklama": "Rakibin bir meşruiyet dayanağını dedikodu ve sahte belgeyle çürütmek.",
+          "maliyet": 8,
+          "divanGucu": 1,
+          "beklemeGun": 0,
+          "basari": 0.6,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          }
+        },
+        "kacirma": {
+          "ad": "Tutsağı kaçırma",
+          "aciklama": "Rakibin elindeki tutsak kardeşi zindandan kaçırmak.",
+          "maliyet": 12,
+          "divanGucu": 1,
+          "beklemeGun": 0,
+          "basari": 0.4,
+          "ifsa": 0.04,
+          "ifsaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 15
+          },
+          "bosaBedeli": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "kin": 12
+          }
+        }
+      },
+      "soz": "Bazı işler Divan'da konuşulmaz Şehzadem. Kapıyı kapatayım mı?"
+    },
+    {
+      "id": "tertipUygula",
+      "ad": "Gizli planı uygula",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "soz": "Her şey hazır Şehzadem. Bir baş işaretiniz yeter."
+    },
+    {
+      "id": "tedbir",
+      "ad": "Tedbir al",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "soz": "Duvarın da kulağı vardır Şehzadem; nöbetçiler artsın, kapılar tutulsun."
+    },
+    {
+      "id": "iade",
+      "ad": "Sığınan kardeşin iadesini iste",
+      "sinif": "divan",
+      "divanGucu": 2,
+      "mevsimdeBir": true,
+      "soz": "Kardeşiniz yabancı sarayda misafir Şehzadem. Misafirliğin de bir bedeli olur."
+    },
+    {
+      "id": "infaz",
+      "ad": "Tutsak kardeşi idam ettir",
+      "sinif": "divan",
+      "divanGucu": 2,
+      "soz": "Bu fermanın geri dönüşü yoktur Şehzadem. Hanedan görür, halk duyar."
+    },
+    {
+      "id": "saliver",
+      "ad": "Tutsak kardeşi salıver",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "soz": "Zincir çözülürse dua da gelir, dert de Şehzadem."
+    },
+    {
+      "id": "siginma",
+      "ad": "Başka saraya sığın",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "beklemeGun": 360,
+      "soz": "Bu kapı artık güvenli değil Şehzadem. Başka bir sarayın eşiği denenebilir."
+    },
+    {
+      "id": "kacis",
+      "ad": "Kaçmayı dene",
+      "sinif": "divan",
+      "divanGucu": 1,
+      "mevsimdeBir": true,
+      "soz": "Nöbetçi uyudu, at hazır Şehzadem. Talih ikinci kez gülmeyebilir."
+    },
+    {
+      "id": "ata",
+      "ad": "Makama ata",
+      "sinif": "serbest",
+      "soz": "Makam boş kalmaz Şehzadem; ya siz doldurursunuz ya fısıltılar."
+    },
+    {
+      "id": "siyaset",
+      "ad": "Siyaset değiştir",
+      "sinif": "serbest",
+      "soz": "Devletin yolu değişsin mi Şehzadem? Her yol birini sevindirir, birini küstürür."
+    },
+    {
+      "id": "tertipBirak",
+      "ad": "Gizli plandan vazgeç",
+      "sinif": "serbest",
+      "soz": "Vazgeçmek de bir karardır Şehzadem. Bilen az; öyle kalsın."
+    },
+    {
+      "id": "yuruyusIptal",
+      "ad": "Yürüyüş emrini geri al",
+      "sinif": "serbest",
+      "soz": "Ordu yoldan dönsün mü Şehzadem? Asker yürümeyi sever, dönmeyi sevmez."
+    },
+    {
+      "id": "durus",
+      "ad": "Ordunun duruşunu değiştir",
+      "sinif": "serbest",
+      "soz": "Ordu kılıca mı sarılsın, hendeğe mi çekilsin Şehzadem?"
+    },
+    {
+      "id": "bekle",
+      "ad": "Bekle",
+      "sinif": "serbest",
+      "soz": "Bazen en iyi hamle beklemektir Şehzadem. Vakit de bir askerdir."
+    }
+  ],
+  "hizipler": [
+    {
+      "id": "hanedan",
+      "ad": "Hanedan ve kapı halkı",
+      "aciklama": "Vezirler, saray beyleri ve kapı halkı. Tahtın kimde olduğuna, payitahta ve kardeş kanına bakar.",
+      "uyeTurleri": [
+        "vezir",
+        "bey"
+      ],
+      "talepler": [
+        {
+          "id": "makam",
+          "ad": "Boş makama adam ata",
+          "metin": "Divanda iş sahipsiz kalmasın; makamlardan birine ehlini oturt.",
+          "eylem": {
+            "tip": "ata"
+          }
+        },
+        {
+          "id": "ihsan",
+          "ad": "Kapı halkına ihsanda bulun",
+          "metin": "Vezirlerinden ya da beylerinden birini ihsanla gönülle.",
+          "eylem": {
+            "tip": "lutuf",
+            "aktorTur": [
+              "vezir",
+              "bey"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ulema",
+      "ad": "Ulema",
+      "aciklama": "Kadılar, müderrisler ve şeyhler. Vakfa, adalete ve kimlerle ahit kurduğuna bakar.",
+      "uyeTurleri": [
+        "ulema"
+      ],
+      "talepler": [
+        {
+          "id": "vakif",
+          "ad": "Vakıf kur",
+          "metin": "Bir ilde cami, medrese ve imaret için vakıf kur.",
+          "eylem": {
+            "tip": "imar",
+            "eser": "vakif"
+          }
+        },
+        {
+          "id": "divan",
+          "ad": "Divan topla, adalet dağıt",
+          "metin": "Divanı topla; davalar görülsün, hak yerini bulsun.",
+          "eylem": {
+            "tip": "divan"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gazi",
+      "ad": "Gaziler",
+      "aciklama": "Uç beyleri ve akıncılar. Akına, zafere ve ganimete bakar.",
+      "uyeTurleri": [
+        "ucbeyi"
+      ],
+      "talepler": [
+        {
+          "id": "akin",
+          "ad": "Akına izin ver",
+          "metin": "Akıncılar atlarını eyerledi; sınırın ötesine bir akın çıkar.",
+          "eylem": {
+            "tip": "akin"
+          }
+        },
+        {
+          "id": "ihsan",
+          "ad": "Uç beylerine ihsanda bulun",
+          "metin": "Uç beylerinden birini ihsanla gönülle.",
+          "eylem": {
+            "tip": "lutuf",
+            "aktorTur": [
+              "ucbeyi"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "halk",
+      "ad": "Halk",
+      "aciklama": "Şehirli, köylü ve esnaf. Vergi yüküne, yağmaya ve adalete bakar.",
+      "uyeTurleri": [
+        "tuccar"
+      ],
+      "talepler": [
+        {
+          "id": "divan",
+          "ad": "Divan topla, şikâyetleri dinle",
+          "metin": "Divanı topla; reaya şikâyetini hükümdara söyleyebilsin.",
+          "eylem": {
+            "tip": "divan"
+          }
+        },
+        {
+          "id": "han",
+          "ad": "Han ve bedesten yaptır",
+          "metin": "Bir ilde han ve bedesten yaptır; çarşı canlansın.",
+          "eylem": {
+            "tip": "imar",
+            "eser": "han"
+          }
+        }
+      ]
+    }
+  ],
+  "aile": [
+    {
+      "id": "kasim",
+      "ad": "Kasım Çelebi",
+      "bag": "kardes",
+      "erkek": true,
+      "hane": "suleyman",
+      "baslangic": true,
+      "tarihRef": "kisi.kasim",
+      "not": "Bayezid'in küçük oğlu. Süleyman onu kız kardeşi Fatma ile Bizans'a rehin bıraktı; zamanı kaynağa göre değişir (kr.rehineler). Oyun başında Süleyman'ın hanesinde sayılır."
+    },
+    {
+      "id": "fatma",
+      "ad": "Fatma Hatun",
+      "bag": "kizkardes",
+      "erkek": false,
+      "hane": "suleyman",
+      "baslangic": true,
+      "tarihRef": "kisi.fatma",
+      "not": "Bayezid'in kızı; Kasım ile Bizans'a rehin verildi (kr.rehineler)."
+    },
+    {
+      "id": "orhan",
+      "ad": "Orhan Çelebi",
+      "bag": "ogul",
+      "erkek": true,
+      "hane": "suleyman",
+      "baslangic": true,
+      "tarihRef": "kisi.orhan",
+      "not": "Süleyman'ın oğlu; Bizans'ın Musa'ya karşı öne sürdüğü taht adayı (kr.orhan_meselesi). Doğum yılı kaynaklarda yok; oyun başında hanede sayılır."
+    },
+    {
+      "id": "murad",
+      "ad": "Murad",
+      "bag": "ogul",
+      "erkek": true,
+      "hane": "mehmed",
+      "baslangic": false,
+      "tarihRef": "kisi.murad",
+      "not": "Mehmed'in oğlu (II. Murad). Doğum yılı çıkarımdır (1403; Uzunçarşılı'nın verdiği yaştan); oyuna tarih tetiğiyle girer."
+    }
+  ],
   "zorluklar": {
     "celebi": {
       "ad": "Çelebi (kolay)",
       "oyuncuGelir": 1.15,
       "rakipGelir": 0.9,
-      "rakipEsik": 0.1
+      "rakipEsik": 0,
+      "oyuncuyaEsik": 0.5,
+      "oyuncuHedef": -10
     },
     "sehzade": {
       "ad": "Şehzade (olağan)",
       "oyuncuGelir": 1.0,
       "rakipGelir": 1.0,
-      "rakipEsik": 0.0
+      "rakipEsik": 0,
+      "oyuncuyaEsik": 0,
+      "oyuncuHedef": 0
     },
     "padisah": {
       "ad": "Padişah (zor)",
       "oyuncuGelir": 0.9,
       "rakipGelir": 1.12,
-      "rakipEsik": -0.1
+      "rakipEsik": 0,
+      "oyuncuyaEsik": -0.25,
+      "oyuncuHedef": 15
     }
   },
   "sehzadeler": [
@@ -807,7 +1321,29 @@
           "esnaf_berati"
         ]
       },
-      "tarihRef": "suleyman"
+      "tarihRef": "suleyman",
+      "anaHedef": {
+        "ad": "Bayezid'in mirası",
+        "aciklama": "On sekiz ilin hepsini tut ve dört meşruiyet çubuğunu da 45'in üstünde tut: kardeşin yaşasa da iki yaka tek elde toplanmış olur.",
+        "kosul": {
+          "durum": "hukumdar",
+          "sahipSayisi": {
+            "enAz": 18
+          },
+          "mesruiyetEnAz": {
+            "hanedan": 45,
+            "ulema": 45,
+            "gazi": 45,
+            "halk": 45
+          }
+        },
+        "etiket": "alternatif",
+        "kaynak": [
+          "KURGU"
+        ]
+      },
+      "tarihOzeti": "Bayezid'in büyük oğullarındandır. Ankara bozgunundan sonra devlet erkânıyla Rumeli'ye geçti ve Edirne'de hüküm sürdü; 1403'te Bizans ve Latinlerle antlaşma yaptı. 1411'de kardeşi Musa karşısında yenildi ve kaçarken öldürüldü; nasıl öldürüldüğünü kaynaklar farklı anlatıyor.",
+      "sarayTanitimi": "Edirne'nin tahtı, hazinesi ve vezirleri emrinizde Şehzadem; lâkin uç beyleri sofranıza değil, kılıcınıza bakar."
     },
     {
       "id": "mehmed",
@@ -858,7 +1394,29 @@
           "vakif_muafiyeti"
         ]
       },
-      "tarihRef": "mehmed"
+      "tarihRef": "mehmed",
+      "anaHedef": {
+        "ad": "Devleti derle",
+        "aciklama": "On sekiz ilin hepsini tut ve dört meşruiyet çubuğunu da 45'in üstünde tut: kardeşin yaşasa da iki yaka tek elde toplanmış olur.",
+        "kosul": {
+          "durum": "hukumdar",
+          "sahipSayisi": {
+            "enAz": 18
+          },
+          "mesruiyetEnAz": {
+            "hanedan": 45,
+            "ulema": 45,
+            "gazi": 45,
+            "halk": 45
+          }
+        },
+        "etiket": "alternatif",
+        "kaynak": [
+          "KURGU"
+        ]
+      },
+      "tarihOzeti": "Savaştan sonra Amasya-Tokat bölgesine çekildi ve Anadolu'daki mücadeleyi oradan yürüttü. Kardeşleri İsa'yı ve Musa'yı yendi; 1413'te Çamurlu'dan sonra tek hükümdar kaldı ve devleti yeniden topladı.",
+      "sarayTanitimi": "Amasya kalesi küçük, sabrınız büyük Şehzadem; Rum'un beyleri bugün komşunuz, yarın kapı kulunuz olur."
     },
     {
       "id": "musa",
@@ -904,7 +1462,26 @@
           "garibe_arka"
         ]
       },
-      "tarihRef": "musa"
+      "tarihRef": "musa",
+      "anaHedef": {
+        "ad": "İki yakanın tahtı",
+        "aciklama": "Edirne elindeyken on beş ili tut: sürgünden gelen şehzade ülkenin fiilî sahibi olur.",
+        "kosul": {
+          "durum": "hukumdar",
+          "sahip": [
+            "edirne"
+          ],
+          "sahipSayisi": {
+            "enAz": 15
+          }
+        },
+        "etiket": "alternatif",
+        "kaynak": [
+          "KURGU"
+        ]
+      },
+      "tarihOzeti": "Ankara'da babasıyla birlikte esir düştüğü aktarılır; Timur çekilirken onu Germiyanoğlu'na bıraktı. 1409'da Eflak üzerinden Rumeli'ye geçti, 1411'de Süleyman'ı devirip Edirne'de hüküm sürdü. 1413'te Mehmed'e yenildi ve öldürüldü.",
+      "sarayTanitimi": "Ne iliniz var ne ordunuz Şehzadem; ama Tuna boyunda adınızı anan akıncılar az değil."
     },
     {
       "id": "isa",
@@ -954,7 +1531,26 @@
           "timar_bollugu"
         ]
       },
-      "tarihRef": "isa"
+      "tarihRef": "isa",
+      "anaHedef": {
+        "ad": "İki yakanın tahtı",
+        "aciklama": "Bursa elindeyken on beş ili tut: en zayıf başlayan şehzade ülkenin fiilî sahibi olur.",
+        "kosul": {
+          "durum": "hukumdar",
+          "sahip": [
+            "bursa"
+          ],
+          "sahipSayisi": {
+            "enAz": 15
+          }
+        },
+        "etiket": "alternatif",
+        "kaynak": [
+          "KURGU"
+        ]
+      },
+      "tarihOzeti": "Timur henüz Anadolu'dayken Bursa'yı ele geçirdi. Kardeşi Mehmed'e yenildi, Süleyman'ın desteğiyle bir kez daha denedi ve yine yenildi. Ölüm tarihi için kaynaklar farklı anlatıyor (1403 ile 1406 arası).",
+      "sarayTanitimi": "Ata tahtı Bursa sizde Şehzadem; iki ağabeyin gölgesi de üstünüzde. Dost kapısını erken çalan kazanır."
     }
   ],
   "aktorler": [
@@ -2122,7 +2718,8 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "TDV-FETRET"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "s2",
@@ -2151,7 +2748,15 @@
       },
       "etiket": "tarihte_olan",
       "kaynak": [
-        "WP-GALLIPOLI"
+        "WP-GALLIPOLI",
+        "TTK-BELLETEN-DELILBASI-1976",
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.gelibolu_antlasmasi"
       ]
     },
     {
@@ -2178,7 +2783,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "WP-MIHALOGLU"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "s4",
@@ -2201,7 +2807,17 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-INTERREGNUM",
-        "KASTRITSIS"
+        "KASTRITSIS",
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-UNVER-1947",
+        "TTK-BELLETEN-UZUNCARSILI-1941",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.suleyman_bursayi_alir"
       ]
     },
     {
@@ -2223,7 +2839,13 @@
       ],
       "etiket": "tarihte_olan",
       "kaynak": [
-        "TDV-FETRET"
+        "TDV-FETRET",
+        "TTK-BELLETEN-UZUNCARSILI-1941",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.suleyman_bati_anadolu"
       ]
     },
     {
@@ -2248,7 +2870,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "WP-GALLIPOLI"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "s7",
@@ -2264,7 +2887,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "WP-SULEYMAN"
-      ]
+      ],
+      "dal": "alt"
     },
     {
       "id": "s8",
@@ -2288,7 +2912,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "TDV-FETRET"
-      ]
+      ],
+      "dal": "alt"
     },
     {
       "id": "m1",
@@ -2313,7 +2938,14 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "TDV-MEHMED1",
-        "BIYOGRAFYA-MEHMED"
+        "BIYOGRAFYA-MEHMED",
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.mehmed_ruma_cekilir"
       ]
     },
     {
@@ -2332,7 +2964,8 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "TDV-MEHMED1"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "m3",
@@ -2355,7 +2988,12 @@
       },
       "etiket": "tarihte_olan",
       "kaynak": [
-        "WP-MEHMED1"
+        "WP-MEHMED1",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "saglam",
+      "tarihRef": [
+        "kr.mehmed_dulkadir_nisani"
       ]
     },
     {
@@ -2381,7 +3019,15 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "KASTRITSIS",
-        "WP-ULUBAD"
+        "WP-ULUBAD",
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.mehmed_bursaya_girer"
       ]
     },
     {
@@ -2406,7 +3052,13 @@
       ],
       "etiket": "tarihte_olan",
       "kaynak": [
-        "TDV-FETRET"
+        "TDV-FETRET",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.suleyman_rumeliye_doner"
       ]
     },
     {
@@ -2432,7 +3084,13 @@
       },
       "etiket": "tarihte_olan",
       "kaynak": [
-        "TDV-FETRET"
+        "TDV-FETRET",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "saglam",
+      "tarihRef": [
+        "kr.mehmed_karaman_germiyan"
       ]
     },
     {
@@ -2449,7 +3107,13 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "TDV-FETRET",
-        "WP-INCEGIZ"
+        "WP-INCEGIZ",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "saglam",
+      "tarihRef": [
+        "kr.fazlullah"
       ]
     },
     {
@@ -2474,7 +3138,17 @@
       ],
       "etiket": "tarihte_olan",
       "kaynak": [
-        "WP-CAMURLU"
+        "WP-CAMURLU",
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-UZUNCARSILI-1957A",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.incegiz",
+        "kr.son_gecis"
       ]
     },
     {
@@ -2492,7 +3166,14 @@
       },
       "etiket": "tarihte_olan",
       "kaynak": [
-        "TDV-FETRET"
+        "TDV-FETRET",
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.musa_serbest"
       ]
     },
     {
@@ -2517,7 +3198,14 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-MUSA",
-        "ELAM2011"
+        "ELAM2011",
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.musa_eflaka_gecer"
       ]
     },
     {
@@ -2538,7 +3226,12 @@
       },
       "etiket": "tarihte_olan",
       "kaynak": [
-        "WP-MIHALOGLU"
+        "WP-MIHALOGLU",
+        "TTK-BELLETEN-WITTEK-1943"
+      ],
+      "dal": "saglam",
+      "tarihRef": [
+        "kr.musa_ilk_destekciler"
       ]
     },
     {
@@ -2566,7 +3259,12 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-KOSMIDION",
-        "WP-MIHALOGLU"
+        "WP-MIHALOGLU",
+        "TTK-BELLETEN-WITTEK-1943"
+      ],
+      "dal": "saglam",
+      "tarihRef": [
+        "kr.musa_ilk_destekciler"
       ]
     },
     {
@@ -2590,7 +3288,15 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "WP-SULEYMAN",
-        "TDV-FETRET"
+        "TDV-FETRET",
+        "TTK-BELLETEN-IPSIRLI-1997",
+        "TTK-BELLETEN-UZUNCARSILI-1957A",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.musa_culus"
       ]
     },
     {
@@ -2611,7 +3317,15 @@
       "etiket": "tarihte_olan",
       "kaynak": [
         "TDV-FETRET",
-        "WP-MUSA"
+        "WP-MUSA",
+        "TTK-BELLETEN-IPSIRLI-1997",
+        "TTK-BELLETEN-UZUNCARSILI-1957A",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "saglam",
+      "tarihRef": [
+        "kr.musa_culus"
       ]
     },
     {
@@ -2639,7 +3353,13 @@
       ],
       "etiket": "tarihte_olan",
       "kaynak": [
-        "WP-SIEGE1411"
+        "WP-SIEGE1411",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.istanbul_kusatmasi_1411"
       ]
     },
     {
@@ -2666,7 +3386,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "TDV-FETRET"
-      ]
+      ],
+      "dal": "alt"
     },
     {
       "id": "i1",
@@ -2691,7 +3412,8 @@
       "kaynak": [
         "WP-ISA",
         "KASTRITSIS"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "i2",
@@ -2715,7 +3437,15 @@
       },
       "etiket": "tarihte_olan",
       "kaynak": [
-        "TDV-FETRET"
+        "TDV-FETRET",
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.isa_donusu"
       ]
     },
     {
@@ -2735,7 +3465,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "WP-INTERREGNUM"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "i4",
@@ -2754,7 +3485,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "TDV-FETRET"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "i5",
@@ -2776,7 +3508,9 @@
       "etiket": "alternatif",
       "kaynak": [
         "WP-ULUBAD"
-      ]
+      ],
+      "dal": "alt",
+      "sapma": "kr.ulubat"
     },
     {
       "id": "i6",
@@ -2804,7 +3538,8 @@
       "etiket": "alternatif",
       "kaynak": [
         "TDV-FETRET"
-      ]
+      ],
+      "dal": "saglam"
     },
     {
       "id": "i7",
@@ -2827,7 +3562,9 @@
       "kaynak": [
         "WP-ISA",
         "TDV-FETRET"
-      ]
+      ],
+      "dal": "alt",
+      "sapma": "kr.isa_olumu"
     },
     {
       "id": "i8",
@@ -2852,7 +3589,676 @@
       "etiket": "alternatif",
       "kaynak": [
         "TDV-FETRET"
+      ],
+      "dal": "alt"
+    },
+    {
+      "id": "s9",
+      "sehzade": "suleyman",
+      "ad": "Ankara kalesi",
+      "aciklama": "Ankara'yı ele geçir.",
+      "kosul": {
+        "sahip": [
+          "ankara"
+        ]
+      },
+      "odul": {
+        "akce": 8,
+        "mesruiyet": {
+          "hanedan": 3
+        }
+      },
+      "onkosul": [
+        "s4"
+      ],
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.ankaranin_alinmasi"
+      ]
+    },
+    {
+      "id": "s10",
+      "sehzade": "suleyman",
+      "ad": "Musa'yı püskürt",
+      "aciklama": "Musa'ya karşı bir meydan savaşı kazan.",
+      "kosul": {
+        "zafer": {
+          "rakip": "musa",
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "asker": 4,
+        "mesruiyet": {
+          "gazi": 4
+        }
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.kosmidion"
+      ]
+    },
+    {
+      "id": "s11",
+      "sehzade": "suleyman",
+      "ad": "Dolu hazine",
+      "aciklama": "Hazinende en az 40 akçe biriktir.",
+      "kosul": {
+        "enAz": {
+          "akce": 40
+        }
+      },
+      "odul": {
+        "mesruiyet": {
+          "halk": 3
+        },
+        "hafiza": {
+          "rumeli_tuccarlari": 6
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "dal": "saglam"
+    },
+    {
+      "id": "s12",
+      "sehzade": "suleyman",
+      "ad": "1411'i atlat",
+      "aciklama": "Mart 1411'den sonra hâlâ hükümdar ol. Tarihte Süleyman Şubat 1411'de öldü.",
+      "kosul": {
+        "durum": "hukumdar",
+        "tarih": [
+          "1411-03-01",
+          "1413-12-31"
+        ]
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 5,
+          "halk": 3
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "dal": "alt",
+      "sapma": "kr.suleyman_olumu"
+    },
+    {
+      "id": "m9",
+      "sehzade": "mehmed",
+      "ad": "Ulubat",
+      "aciklama": "1405 sonuna kadar İsa'ya karşı bir meydan savaşı kazan.",
+      "kosul": {
+        "zafer": {
+          "rakip": "isa",
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "mesruiyet": {
+          "gazi": 4,
+          "hanedan": 2
+        }
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.ulubat"
+      ],
+      "sure": "1405-12-31"
+    },
+    {
+      "id": "m10",
+      "sehzade": "mehmed",
+      "ad": "Yenişehir'de savaş",
+      "aciklama": "Süleyman'a karşı bir meydan savaşı kazan. Tarihte Mehmed Yenişehir'den savaşmadan çekildi.",
+      "kosul": {
+        "zafer": {
+          "rakip": "suleyman",
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "asker": 4,
+        "mesruiyet": {
+          "gazi": 5
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "dal": "alt",
+      "sapma": "kr.yenisehir"
+    },
+    {
+      "id": "m11",
+      "sehzade": "mehmed",
+      "ad": "Süleyman'la bölüş",
+      "aciklama": "Ağabeyin Süleyman'la ahit yap.",
+      "kosul": {
+        "ahit": {
+          "kardes": "suleyman"
+        }
+      },
+      "odul": {
+        "akce": 8,
+        "mesruiyet": {
+          "halk": 3
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "dal": "alt"
+    },
+    {
+      "id": "m12",
+      "sehzade": "mehmed",
+      "ad": "Edirne'ye erken gir",
+      "aciklama": "1410 sonuna kadar Edirne'yi ele geçir. Tarihte Mehmed Edirne'ye 1413'te girdi.",
+      "kosul": {
+        "sahip": [
+          "edirne"
+        ]
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 6
+        }
+      },
+      "onkosul": [
+        "m8"
+      ],
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "dal": "alt",
+      "sapma": "kr.mehmed_edirne_culus",
+      "sure": "1410-12-31"
+    },
+    {
+      "id": "u9",
+      "sehzade": "musa",
+      "ad": "İlk zafer",
+      "aciklama": "Süleyman'a karşı bir meydan savaşı kazan.",
+      "kosul": {
+        "zafer": {
+          "rakip": "suleyman",
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "asker": 4,
+        "mesruiyet": {
+          "gazi": 4
+        }
+      },
+      "onkosul": [
+        "u1"
+      ],
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-WITTEK-1943"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.yanbolu"
+      ]
+    },
+    {
+      "id": "u10",
+      "sehzade": "musa",
+      "ad": "Venedik'le ahit",
+      "aciklama": "Venedik'le ahit ya da evlilik bağı kur.",
+      "kosul": {
+        "ittifakSayisi": {
+          "icinden": [
+            "venedik"
+          ],
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "akce": 10
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009"
+      ],
+      "dal": "saglam",
+      "tarihRef": [
+        "kr.silivri_antlasmasi"
+      ]
+    },
+    {
+      "id": "u11",
+      "sehzade": "musa",
+      "ad": "Çamurlu'yu kazan",
+      "aciklama": "Mehmed'e karşı bir meydan savaşı kazan. Tarihte Musa Çamurlu'da yenildi.",
+      "kosul": {
+        "zafer": {
+          "rakip": "mehmed",
+          "enAz": 1
+        }
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 5,
+          "gazi": 3
+        }
+      },
+      "onkosul": [
+        "u5"
+      ],
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "dal": "alt",
+      "sapma": "kr.camurlu"
+    },
+    {
+      "id": "u12",
+      "sehzade": "musa",
+      "ad": "Beylerle barış",
+      "aciklama": "1412'den sonra dört uç beyinden en az üçü hâlâ senin safında olsun. Tarihte beyler Musa'yı bıraktı.",
+      "kosul": {
+        "aktorSayisi": {
+          "icinden": [
+            "evrenos",
+            "pasa_yigit",
+            "mihaloglu_mehmed",
+            "sinan_bey"
+          ],
+          "enAz": 3
+        },
+        "tarih": [
+          "1412-01-01",
+          "1413-12-31"
+        ]
+      },
+      "odul": {
+        "mesruiyet": {
+          "halk": 4,
+          "hanedan": 3
+        }
+      },
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "dal": "alt",
+      "sapma": "kr.musa_siyaseti"
+    },
+    {
+      "id": "i9",
+      "sehzade": "isa",
+      "ad": "Bursa'ya yerleş",
+      "aciklama": "Mart 1403 sonuna kadar Bursa'yı ele geçir.",
+      "kosul": {
+        "sahip": [
+          "bursa"
+        ]
+      },
+      "odul": {
+        "mesruiyet": {
+          "hanedan": 4
+        }
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.isa_bursaya_yerlesir"
+      ],
+      "sure": "1403-03-31"
+    },
+    {
+      "id": "i10",
+      "sehzade": "isa",
+      "ad": "Karesi",
+      "aciklama": "Karesi'yi ele geçir.",
+      "kosul": {
+        "sahip": [
+          "karesi"
+        ]
+      },
+      "odul": {
+        "asker": 4
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.isa_donusu"
+      ]
+    },
+    {
+      "id": "i11",
+      "sehzade": "isa",
+      "ad": "Yarlığın toprakları",
+      "aciklama": "Bursa ve Karesi aynı anda elinde olsun.",
+      "kosul": {
+        "sahip": [
+          "bursa",
+          "karesi"
+        ]
+      },
+      "odul": {
+        "akce": 8,
+        "mesruiyet": {
+          "hanedan": 3
+        }
+      },
+      "onkosul": [
+        "i9",
+        "i10"
+      ],
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-KESKIN-2014",
+        "TTK-BELLETEN-UZUNCARSILI-1941",
+        "TTK-BELLETEN-UZUNCARSILI-1975",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.timur_yarliklari"
+      ]
+    },
+    {
+      "id": "i12",
+      "sehzade": "isa",
+      "ad": "Ağabeyin desteği",
+      "aciklama": "Ağabeyin Süleyman'la ahit yap.",
+      "kosul": {
+        "ahit": {
+          "kardes": "suleyman"
+        }
+      },
+      "odul": {
+        "asker": 5
+      },
+      "etiket": "tarihte_olan",
+      "kaynak": [
+        "TTK-BELLETEN-KAYAPINAR-2009",
+        "TTK-BELLETEN-WITTEK-1943",
+        "TTK-NESRI",
+        "TTK-UZUNCARSILI-OT1"
+      ],
+      "dal": "tarihi",
+      "tarihRef": [
+        "kr.isa_donusu"
       ]
     }
-  ]
+  ],
+  "senaryolar": [
+    {
+      "id": "tarihi",
+      "ad": "Tarihî Senaryo",
+      "aciklama": "Ankara bozgununun ertesi: her şehzade tarihteki yerinden, tarihteki gücüyle başlar. Zorluk şehzadeden gelir.",
+      "akislar": [
+        "tarihi",
+        "esnek"
+      ],
+      "varsayilanAkis": "esnek",
+      "zorlukSecici": false,
+      "sehzadeler": {
+        "suleyman": {
+          "rozet": "kolay",
+          "ozet": "Rumeli'nin ve devlet erkânının sahibi; Edirne'de. En güçlü başlar, en çok düşmanı o toplar."
+        },
+        "mehmed": {
+          "rozet": "kolay",
+          "ozet": "Amasya-Tokat'ta, Rum vilayetinin Türkmen beyleri arasında. Küçük başlar, sağlam büyür."
+        },
+        "musa": {
+          "rozet": "zor",
+          "ozet": "Timur'un bıraktığı emanet şehzade; ne ili ne ordusu var. Yolu Germiyan, Candar ve Eflak'tan geçer."
+        },
+        "isa": {
+          "rozet": "cok_zor",
+          "ozet": "Bursa ve Karesi'de; iki ağabeyin arasında sıkışmış. Tarihte ilk elenen kardeş."
+        }
+      },
+      "olcum": {
+        "oyun": 300,
+        "tohum": "dogrulama",
+        "komut": "node scripts/fetret-denge.mjs --senaryo tarihi --oyun 300 --tohum dogrulama",
+        "zafer": {
+          "suleyman": 30.7,
+          "mehmed": 33,
+          "musa": 15.4,
+          "isa": 6.4
+        }
+      }
+    },
+    {
+      "id": "alternatif",
+      "ad": "Alternatif Tarih",
+      "aciklama": "Dört şehzade benzer güçle, farklı dağılımla başlar. Zayıf yönü olan daha geniş ülkeyle, güçlü yönü olan daha küçüğüyle başlar. Oyun kuralıdır; tarihte böyle olmadı.",
+      "akislar": [
+        "alternatif"
+      ],
+      "varsayilanAkis": "alternatif",
+      "zorlukSecici": true,
+      "kaynak": [
+        "KURGU"
+      ],
+      "sehzadeler": {
+        "suleyman": {
+          "ozet": "Trakya, Boğaz ve Selanik'in sahibi: zengin iller, kalabalık saray; gazilerle arası soğuk.",
+          "baslangic": {
+            "akce": 30,
+            "asker": 30,
+            "konum": "edirne",
+            "saray": null,
+            "bolgeler": [
+              "edirne",
+              "gelibolu",
+              "filibe",
+              "silistre",
+              "selanik"
+            ],
+            "mesruiyet": {
+              "hanedan": 60,
+              "ulema": 54,
+              "gazi": 36,
+              "halk": 50
+            }
+          }
+        },
+        "mehmed": {
+          "ozet": "Amasya ve Tokat'ın beyi: iki sağlam kale, usta bir komutan, sadık Türkmenler; ülkesi küçük.",
+          "baslangic": {
+            "akce": 30,
+            "asker": 30,
+            "konum": "amasya",
+            "saray": null,
+            "bolgeler": [
+              "amasya",
+              "sivas"
+            ],
+            "mesruiyet": {
+              "hanedan": 46,
+              "ulema": 48,
+              "gazi": 52,
+              "halk": 54
+            }
+          }
+        },
+        "musa": {
+          "ozet": "Batı Rumeli'nin ve uç beylerinin şehzadesi: akıncı çok, düzen az.",
+          "baslangic": {
+            "akce": 30,
+            "asker": 30,
+            "konum": "sofya",
+            "saray": null,
+            "bolgeler": [
+              "sofya",
+              "nigbolu",
+              "uskup",
+              "serez",
+              "tirhala"
+            ],
+            "mesruiyet": {
+              "hanedan": 40,
+              "ulema": 40,
+              "gazi": 66,
+              "halk": 54
+            }
+          }
+        },
+        "isa": {
+          "ozet": "Bursa'dan Ankara'ya Batı Anadolu'nun sahibi: en geniş ülke, en az savaş tecrübesi; dört yanı komşu.",
+          "baslangic": {
+            "akce": 30,
+            "asker": 30,
+            "konum": "bursa",
+            "saray": null,
+            "bolgeler": [
+              "bursa",
+              "karesi",
+              "kocaeli",
+              "eskisehir",
+              "ankara",
+              "bolu"
+            ],
+            "mesruiyet": {
+              "hanedan": 56,
+              "ulema": 50,
+              "gazi": 44,
+              "halk": 50
+            }
+          }
+        }
+      },
+      "olcum": {
+        "oyun": 1000,
+        "tohum": "bin",
+        "hedef": 25,
+        "hedefTuttu": false,
+        "komut": "node scripts/fetret-denge.mjs --senaryo alternatif --oyun 1000 --tohum bin",
+        "zafer": {
+          "suleyman": 28,
+          "mehmed": 20.5,
+          "musa": 24.5,
+          "isa": 17.3
+        }
+      }
+    }
+  ],
+  "kisiSozleri": {
+    "kisi.bayezid_i": "Yıldırım derlerdi; Ankara'da durdu. Adı hâlâ kapıları açar, oğulları o adın altında birbirine bakar.",
+    "kisi.suleyman": "Edirne'nin sofrası da ordusu da onundur. Büyük kardeş olmak yeter sanır; yetmediği gün kimseye söylenmedi.",
+    "kisi.isa": "Bursa'ya en yakın duran odur; elinin en çabuk boşaldığı da. Hakkı çoktur derler, askeri azdır demezler.",
+    "kisi.mehmed": "Amasya'da büyüdü, lalası elinden tuttu. Az konuşur, çok bekler. Bekleyenin sırası geç gelir, ama gelir.",
+    "kisi.musa": "Babasının tutsaklığını gözüyle gördü. Uçların sevdiği, beylerin çekindiği şehzade. Affetmeyi pek bilmez.",
+    "kisi.mustafa": "Ankara'dan sonra izi kayboldu. Kimi Semerkant'ta der, kimi hiç demez. Kayıp şehzadeler bir gün çıkagelir.",
+    "kisi.kasim": "Küçüktür, kimseye zararı yoktur. Bizans sarayında büyüyen bir Osmanoğlu ise günü gelince hatırlanır.",
+    "kisi.fatma": "Kardeşi Kasım'la aynı yolun yolcusu. Hanedan kızları söz söylemez; ama evlendikleri kapılar söyler.",
+    "kisi.orhan": "Süleyman'ın oğlu. Yaşı küçük, adı büyük. İmparator böyle çocukları el altında tutmayı sever.",
+    "kisi.murad": "Mehmed'in oğlu, daha çocuk. Lalalar şimdiden yüzüne dikkatle bakıyor; beşikten tahta yol uzun değildir.",
+    "kisi.selcuk_hatun": "Mehmed'in kızı. Kime verileceği henüz konuşulmuyor. Konuşulduğu gün bir sınır daha bağlanır.",
+    "kisi.devlet_hatun": "Mehmed'in annesi diye anılır. Sarayda sesi çıkmaz; oğlunun kulağına ise herkesten yakındır.",
+    "kisi.emine_hatun": "Dulkadır kızı. Onunla gelen yalnız çeyiz değildir; Elbistan'ın atlıları da o düğünün konuğudur.",
+    "kisi.olivera": "Sırp prensesi, babanızın eşi, despot Stefan'ın kız kardeşi. İki saray arasında gidip gelen sözün yoludur.",
+    "kisi.devletsah": "Germiyan'dan gelin gelmişti. Kütahya ile Osmanoğlu arasındaki bağ onun adıyla anılır, kopunca da.",
+    "kisi.candarli_ali": "Babanızın veziriydi, şimdi Süleyman'ın aklı. Divan'ın düğümünü o çözer; kimi zaman o bağlar.",
+    "kisi.candarli_ibrahim": "Ali Paşa'nın kardeşi. Kadılıktan gelir, işini bilir. Hangi kapıda kalacağını rüzgâra göre seçer derler.",
+    "kisi.bayezid_pasa": "Mehmed'in lalası ve kılıcı. Genç şehzadenin önünde yürür; arkasını da kimseye bırakmaz.",
+    "kisi.kor_sah_melik": "Musa'nın veziri. Mührü sıkı tutar. Mühür tutan elin, günü gelince başka kapıya da uzandığı görülmüştür.",
+    "kisi.mihaloglu_mehmed": "Akıncıların babası sayılır. Sancağı kime çevirirse uçlar oraya akar; bunu kendisi de iyi bilir.",
+    "kisi.mihaloglu_yahsi": "Mihaloğullarından bir uç beyi. Az anılır. Az anılan beyler, son gün meydanda görülür.",
+    "kisi.evrenos": "Rumeli uçlarının en yaşlı kurdu. Kimseye açıkça hayır demez; kime evet dediği ise savaştan sonra anlaşılır.",
+    "kisi.burak_bey": "Evrenos'un oğlu. Babasının gölgesinde at sürer; gölgeden çıkacağı günü bekler.",
+    "kisi.pasa_yigit": "Üsküp ucunun beyi. Kılıcı keskin, sabrı kısadır. Kırıldığı efendiyi unutmaz.",
+    "kisi.sinan_bey": "Tırhala beyi. Tesalya'yı sessizce tutar. Sessiz beylerin hangi safta olduğu son anda öğrenilir.",
+    "kisi.umur_bey": "Timurtaş Paşa'nın oğlu. Babasının adını taşır, yükünü de. Kaldığı safta sonuna dek kalanlardandır.",
+    "kisi.sari_timurtas": "Eski beylerbeyi. Ankara'yı da esareti de gördü. Tecrübesi çoktur; talihi için aynı şey söylenmez.",
+    "kisi.koyun_musasi": "Musa'nın adamı. Efendisinin söylemediğini anlar, sormadığını yapar. Adı fısıltıyla anılır.",
+    "kisi.derzi_saruca": "Bir kuldur, adı az bilinir. Büyük işlerin sonunda bazen böyle adlar kalır.",
+    "kisi.hasan_aga": "Yeniçeri ağası. Ocağın nabzını tutar. Ağa hangi yana seslenirse bölükler o yana kulak verir.",
+    "kisi.eyne_bey": "Balıkesir subaşısı. Ankara'dan Süleyman'la çıktı. Serdarlığı bilir; hangi sancağın altında, o değişir.",
+    "kisi.azab_bey": "Musa'nın çevresinde görülen beylerden. Hakkında az şey söylenir; söyleyenler de alçak sesle söyler.",
+    "kisi.hamza_bey": "Bayezid Paşa'nın kardeşi, Mehmed'in komutanlarından. Ağabeyinin yürüdüğü yoldan şaşmaz.",
+    "kisi.firuz_bey": "Babanızın devrinden kalma bir bey. Eski beyler eski defterleri de bilir; oğlu Ankara'yı bekler.",
+    "kisi.haci_ivaz": "Mehmed'in adamı. Kale tutmasını bilir. Sur üstünde sabreden, Divan'da da yer bulur.",
+    "kisi.imamzade_halil": "Mehmed'in vezirlerinden diye anılır. Kalemi kılıcından uzundur; ikisi de aynı kapıya çalışır.",
+    "kisi.baltaoglu": "Adı son günlerde geçer. Kimi işleri görenlerin adını soran olmaz; yalnız yapılan iş hatırlanır.",
+    "kisi.sarabdar_ilyas": "Mehmed'in emirlerinden. Sofrada yakın durur. Yakın duranın ne zaman uzaklaştığı geç fark edilir.",
+    "kisi.sofu_bayezid": "Mehmed'in hocası. Şehzadeye okumayı öğretti; sonra onun sözünü Timur'un otağına taşıdı.",
+    "kisi.kara_halil": "Musa'nın öncü komutanlarından. Öncü ilk vuran, ilk vurulandır; bunu bilerek at sürer.",
+    "kisi.cali_bey": "Denizi bilen az beyden biri. Gelibolu'nun kadırgaları onun sözünü dinler.",
+    "kisi.seyh_ramazan": "Süleyman'ın Timur'a yolladığı elçi. Şeyhlerin sözü yumuşaktır; taşıdıkları haber her zaman öyle olmaz.",
+    "kisi.seyh_bedreddin": "Fakih ve derviş. Halk ve gaziler sever, medrese çekinir. Kitabı kadar müritleri de konuşulur.",
+    "kisi.borkluce_mustafa": "Şeyh Bedreddin'e bağlı bir derviş. Aydın ilinde sözü dinlenir. Köylü onu dinlerken beyler tedirgin olur.",
+    "kisi.torlak_kemal": "Bedreddin çevresinden bir derviş. Manisa yöresinde dolaşır. Ardındaki kalabalık her yıl biraz büyür.",
+    "kisi.fazlullah": "Gebze kadısı. Mehmed ile İmparator arasında mekik dokur. İki tarafın da güvendiği adam az bulunur.",
+    "kisi.ahmedi": "Yaşlı şair. İskender'i Türkçe söyledi. Kasidesini kime sunacağını, şiirden iyi bilir.",
+    "kisi.karamanoglu_mehmed": "Karaman beyi. Osmanoğulları birbirini yedikçe sofrası şenlenir. Dostluğu kısa, hafızası uzundur.",
+    "kisi.yakub2": "Germiyan beyi. Yurdunu Timur'un eliyle geri aldı. Misafir ettiği şehzadelerin hesabını iyi tutar.",
+    "kisi.isfendiyar": "Candaroğlu; Kastamonu ile Sinop onundur. Gemisi vardır, acelesi yoktur. Yardımı hep bir hesaba bağlıdır.",
+    "kisi.cuneyd": "İzmir'in efendisi. Her kardeşe yemin etmiş, hepsini bozmuştur. Yine de kapısı çalınmadan olmaz.",
+    "kisi.umur2": "Aydınoğlu. Beyliğini Timur geri verdi; Cüneyd ise gözünü ondan ayırmıyor. İkisi aynı ile sığmaz.",
+    "kisi.hizir_sah": "Saruhan beyi, Manisa'da oturur. Hangi şehzadeye yaslandığına göre kıyının rengi değişir.",
+    "kisi.nasireddin_dulkadir": "Dulkadır beyi. Elbistan'ın atlıları onun sözüyle eğerlenir. Kız veren bey, asker de verir.",
+    "kisi.mezid_bey": "Sivas yöresinin Türkmen beyi. Genç bir şehzadenin önünde diz çökmeyi kendine yakıştırmaz.",
+    "kisi.kara_devletsah": "Amasya çevresinin Türkmen beyi. Yol keser, baş eğmez. Mehmed'in ilk sınavlarından biridir.",
+    "kisi.kubadoglu": "Tokat yöresinde bir bey. Kargaşayı fırsat bildi. Fırsat bilenlerin hesabı kargaşa bitince görülür.",
+    "kisi.inaloglu": "Rum ilinin Türkmen beylerinden. Kalabalık gelir, çabuk dağılır; yine de hafife alınmaz.",
+    "kisi.timur": "Ankara'nın galibi. Beylere yurtlarını, şehzadelere hil'at dağıttı. Gölgesi kendisinden uzun sürer.",
+    "kisi.muhammed_sultan": "Timur'un torunu. Bursa'ya giren askerin başındaydı. O günü Bursa unutmadı.",
+    "kisi.manuel2": "Bizans imparatoru. Kılıcı zayıf, sabrı uzundur. Şehzadeleri birbirine tarttırır, terazi hep kendi elindedir.",
+    "kisi.ioannes7": "Manuel yokken şehri o yönetti. Gelibolu'daki antlaşmanın altında onun imzası var.",
+    "kisi.theodoros": "Mora despotu. Uzakta oturur; adı ise evlilik pazarlıklarında geçer. Uzak akraba, yakın koz olabilir.",
+    "kisi.leontares": "Bizanslı elçi. Güler yüzle gelir, kâğıtla gider. Götürdüğü kâğıtta ne yazdığı sonradan anlaşılır.",
+    "kisi.stefan": "Sırp despotu. Ankara'da babanızın safında dövüştü. Şimdi iki efendiye borçlu; kime ödeyeceğini kendi seçer.",
+    "kisi.vuk": "Stefan'ın kardeşi ve rakibi. Ağabeyinin toprağını ister. İsteyen, kapı kapı dolaşmaktan yorulmaz.",
+    "kisi.durad": "Sırp soylusu. Atlıları ağırdır, kini daha ağır. Dayısıyla barıştığı gün başka, küstüğü gün başkadır.",
+    "kisi.lazar_brankovic": "Đurađ'ın kardeşi. Genç ve talihsiz. Büyüklerin kavgasında rehin kalan hep küçükler olur.",
+    "kisi.mircea": "Eflak voyvodası. Tuna'nın ötesinden herkese el uzatır. Kızını da askerini de boşuna vermez.",
+    "kisi.sigismund": "Macar kralı. Niğbolu'yu unutmadı. Tuna boyunda ne kıpırdasa önce onun adı anılır.",
+    "kisi.pietro_zeno": "Venedik'in elçisi. Pazarlığı da yazmayı da bilir. Masada söylenen her söz onun defterine geçer.",
+    "kisi.sagredo": "Venedikli bir tanık. Bursa'nın kara gününü gördü, yazdı. Yazılan söz, söyleyenden uzun yaşar.",
+    "kisi.clavijo": "Kastilya kralının Timur'a yolladığı elçi. Geçtiği her yerde sorar, dinler, yazar.",
+    "kisi.kostenecki": "Despot Stefan'ın kâtibi. Efendisinin günlerini kaleme alır. Sırp tarafında olup biteni en iyi o bilir."
+  }
 }
