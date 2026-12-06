@@ -1,8 +1,5 @@
-import { AILE, evli, haneUyeleri, rehineVer, uyeEkle, uyeOl } from "./aile.js";
-import { olayZari } from "./olay.js";
 import { sinirla, zarTam } from "./rng.js";
 import { MEVSIMLER } from "./takvim.js";
-import { metindenGune } from "./cekirdek/gun.js";
 import {
   ahitBul, bolgeleri, doluMakamSayisi, gucPayi, icerde, ittifakli, kinEkle, kusatmasi, makamSahibi, mesruiyetEkle, serbestler, taraftarlar, yasayanlar, sarayaYerles,
 } from "./durum.js";
@@ -10,7 +7,6 @@ import { ESIK, gemiDostu, hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat
 import { konumlariDuzelt, tahtSehri } from "./savas.js";
 import { zindandanCik, zindandanKac } from "./kardes.js";
 import { ahitKur } from "./ahit.js";
-import { etkenEkle, gecikmeEkle } from "./olay.js";
 
 /**
  * Ortak koşul değerlendirici. Olay kartları, kart seçenekleri ve hedefler aynı dili kullanır.
@@ -24,8 +20,6 @@ export function kosulSaglar(durum, veri, p, kosul) {
   const araliktaMi = (deger, a) => (a.enAz === undefined || deger >= a.enAz) && (a.enCok === undefined || deger <= a.enCok);
 
   if (kosul.tur && (tur < kosul.tur[0] || tur > kosul.tur[1])) return false;
-  // Tarih aralığı gün esaslıdır; ay ya da yıl yazılmışsa aralık o ayın/yılın ilk ve son gününe açılır.
-  if (kosul.tarih && (durum.gun < metindenGune(kosul.tarih[0]) || durum.gun > metindenGune(kosul.tarih[1], { son: true }))) return false;
   if (kosul.sehzade && !kosul.sehzade.includes(p)) return false;
   if (kosul.mod && kosul.mod !== durum.mod) return false;
   if (kosul.durum && kosul.durum !== s.durum) return false;
@@ -90,11 +84,6 @@ export function kosulSaglar(durum, veri, p, kosul) {
   if (kosul.ittifakSayisi && kosul.ittifakSayisi.icinden.filter(bagli).length < kosul.ittifakSayisi.enAz) return false;
   if (kosul.ittifakVar && !kosul.ittifakVar.every(bagli)) return false;
   if (kosul.ittifakYok && kosul.ittifakYok.some(bagli)) return false;
-  if (kosul.evli !== undefined && evli(durum, p) !== kosul.evli) return false;
-  if (kosul.aileVar) {
-    const hane = haneUyeleri(durum, p).filter((id) => durum.aile[id].rehine === null);
-    for (const id of kosul.aileVar) if (id === "@kurguCocuk" ? !hane.some((x) => durum.aile[x].kurgu) : !hane.includes(id)) return false;
-  }
   if (kosul.gemi !== undefined) {
     const gemi = benim.some((b) => veri.bolge[b].donanma) || Boolean(gemiDostu(durum, veri, p));
     if (gemi !== kosul.gemi) return false;
@@ -222,8 +211,7 @@ export function etkiUygula(durum, veri, p, etki, neden = "Olay") {
   if (!etki) return;
   const s = durum.sehzadeler[p];
   if (etki.akce) s.akce = Math.max(0, s.akce + etki.akce);
-  // Tutsağın ordusu olmaz: zindandaki şehzadeye kartla asker gelmez.
-  if (etki.asker && s.durum !== "tutsak") s.asker = Math.max(0, s.asker + etki.asker);
+  if (etki.asker) s.asker = Math.max(0, s.asker + etki.asker);
   for (const [m, n] of Object.entries(etki.mesruiyet ?? {})) mesruiyetEkle(durum, p, m, n, neden);
   for (const [id, n] of Object.entries(etki.sadakat ?? {})) {
     const a = aktorCoz(durum, veri, p, id);
@@ -247,17 +235,6 @@ export function etkiUygula(durum, veri, p, etki, neden = "Olay") {
   }
   for (const g of etki.ittifak ?? []) if (durum.aktorler[g].hayatta) durum.ittifak[p][g] = true;
   for (const g of etki.ittifakBoz ?? []) delete durum.ittifak[p][g];
-  // Aile etkileri: evlilik bağı, rehine, haneye katılan ve hanede ölen üye.
-  for (const g of etki.evlilik ?? []) if (durum.aktorler[g].hayatta) durum.evlilik[p][g] = true;
-  for (const [g, uyeler] of Object.entries(etki.rehine ?? {})) {
-    if (durum.aktorler[g].hayatta) for (const id of uyeler) rehineVer(durum, veri, p, g, id, { sessiz: true });
-  }
-  for (const id of etki.aileEkle ?? []) uyeEkle(durum, veri, p, id);
-  for (const id of etki.aileOlum ?? []) {
-    if (id !== "@kurguCocuk") continue;
-    const hasta = haneUyeleri(durum, p).find((x) => durum.aile[x].kurgu && durum.aile[x].rehine === null);
-    if (hasta && olayZari(durum) < AILE.olumOlasiligi) uyeOl(durum, veri, hasta);
-  }
   for (const [anahtar, n] of Object.entries(etki.huzursuzluk ?? {})) {
     for (const b of bolgeCoz(durum, veri, p, anahtar)) durum.bolgeler[b].huzursuzluk = sinirla(durum.bolgeler[b].huzursuzluk + n, 0, 10);
   }
@@ -321,11 +298,7 @@ export function etkiUygula(durum, veri, p, etki, neden = "Olay") {
       zindandanCik(durum, veri, q, null);
     }
   }
-  // Zincir kartı yalnız oyuncunun destesine girer (rakiplerin mevsim çekilişi yoktur).
-  if (etki.kart && p === durum.oyuncu) durum.planliKartlar.push({ id: etki.kart.id, tur: durum.tur + etki.kart.tur });
-  // Etken: süreli değiştirici (gün; null kalıcı). Gecikme: günler sonra, belli olasılıkla gelen olay.
-  for (const [id, gun] of Object.entries(etki.etken ?? {})) etkenEkle(durum, veri, p, id, gun, neden);
-  if (etki.gecikme) gecikmeEkle(durum, p, etki.gecikme);
+  if (etki.kart) durum.planliKartlar.push({ id: etki.kart.id, tur: durum.tur + etki.kart.tur });
   for (const [kim, alt] of Object.entries(etki.rakip ?? {})) {
     const q = kim === "@enGuclu" ? enGucluRakip(durum, veri, p) : kim;
     if (!q || q === p || !durum.sehzadeler[q].hayatta) continue;

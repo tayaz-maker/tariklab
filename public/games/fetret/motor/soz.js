@@ -5,7 +5,7 @@
 import { sinirla } from "./rng.js";
 import { bolgeleri, gunlugeYaz, hamGelir, makamSahibi, mesruiyetEkle, yasayanlar } from "./durum.js";
 import { erisir, hafizaEkle, lutufEkle } from "./sadakat.js";
-import { divanHarca, kalanEp, makamaUygun } from "./eylemler.js";
+import { kalanEp, makamaUygun } from "./eylemler.js";
 import { iHali, eHali } from "./dil.js";
 
 export const SOZ = {
@@ -61,7 +61,7 @@ export function sozEngeli(durum, veri, aktorId) {
   if (s.durum === "tutsak") return "Zindandan söz verilmez.";
   if (s.emanet) return "Rehineyken kimseye söz gönderemezsin.";
   if (!erisir(durum, veri, aktorId, p)) return "Ona ulaşamıyorsun.";
-  if (kalanEp(durum, veri, p) < 1) return "Divan Gücün yetmiyor.";
+  if (kalanEp(durum, veri, p) < 1) return "Bu mevsim divan eylemin kalmadı.";
   const kz = durum.sozKaydi ?? { tutulan: 0, bozulan: 0 };
   if (kz.bozulan >= SOZ.itibarsizlik && kz.bozulan > kz.tutulan) return "Sözünü çok çiğnedin; artık kimse vaadine kulak asmıyor.";
   const aciklar = acikSozler(durum);
@@ -128,7 +128,6 @@ export function sozVerIc(durum, veri, aktorId, soz) {
   kayit(durum);
   const tk = (durum.turKaydi[p] ||= {});
   tk.ep = (tk.ep ?? 0) + 1;
-  divanHarca(durum, p);
   const yeni = { id: ++durum.sozSayaci, kime: aktorId, tur: secenek.tur, hedef: secenek.hedef, deger: secenek.deger, verildi: durum.tur, sira: durum.gunluk.length, vade: durum.tur + secenek.vade, puan: secenek.puan, durum: "acik" };
   durum.sozler.push(yeni);
   lutufEkle(durum, aktorId, p, secenek.puan);

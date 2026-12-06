@@ -327,7 +327,7 @@ export function vakayinamePenceresi(P, U, kapaninca = null) {
       v.bolumler.length ? v.bolumler.map((b) => bolum(b)) : h("p", { class: "dipnot" }, "İlk bölüm 1403 yazı bitince yazılır."),
       v.kapanis ? bolum(v.kapanis, "vakayiname-kapanis") : null,
       v.sapma ? bolum({ ...v.sapma, baslik: "Tarihte öyle olmamıştı" }, "vakayiname-sapma") : null,
-      h("p", { class: "dipnot" }, `Tarihi Akış: ${M.AKIS[d.mod].ad} · tohum: ${d.tohum}`),
+      h("p", { class: "dipnot" }, `Kip: ${d.mod === "tarihi" ? "tarihî" : "alternatif"} · tohum: ${d.tohum}`),
     ],
     dugmeler: [
       h("button", { class: "dugme dugme-ikincil", type: "button", "data-is": "vakayiname-kopyala", onclick: async () => U.bildir((await panoyaYaz(M.vakayinameMetni(U.durum(), veri))) ? "Vakayiname panoya kopyalandı." : "Kopyalanamadı; metin olarak indirebilirsin.", "notr") }, "Kopyala"),
@@ -368,7 +368,7 @@ export function sozOnayPenceresi(P, U, aktorId, secenek, { metin = "", kaynak = 
     govde: [
       metin ? h("blockquote", { class: "soz-yazi" }, metin) : null,
       h("p", { class: "soz-yorum", "data-is": "soz-yorum", "data-tur": secenek.tur }, simge(SOZ_SIMGESI[secenek.tur]), h("span", {}, h("b", {}, `${M.SOZ_TURLERI[secenek.tur].ad}:`), ` ${sozSecenekMetni(U, secenek)}`), metin ? kaynakRozeti(kaynak) : null),
-      h("ul", { class: "notlar" }, h("li", {}, `Vade ${secenek.vade} mevsim. ${SOZ_NASIL_TUTULUR[secenek.tur]}`), h("li", {}, `Söz verildiği an hatırı ${secenek.puan} artar; bir eylemlik Divan Gücü harcar.`), h("li", {}, "Tutmazsan ihanet sayılır: hatırı ve bağlılığı düşer, hafızasına yazılır, haber öbür kapılara da yayılır.")),
+      h("ul", { class: "notlar" }, h("li", {}, `Vade ${secenek.vade} mevsim. ${SOZ_NASIL_TUTULUR[secenek.tur]}`), h("li", {}, `Söz verildiği an hatırı ${secenek.puan} artar; bir divan eylemi harcar.`), h("li", {}, "Tutmazsan ihanet sayılır: hatırı ve bağlılığı düşer, hafızasına yazılır, haber öbür kapılara da yayılır.")),
     ],
     dugmeler: [
       h("button", { class: "dugme dugme-ikincil", type: "button", onclick: () => U.aktorAc(aktorId) }, "Vazgeç"),

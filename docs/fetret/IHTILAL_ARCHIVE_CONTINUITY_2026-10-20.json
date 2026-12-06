@@ -1,8 +1,0 @@
-{
-  "sourceArchiveRef": "archive/ihtilal-pre-retirement-20261020",
-  "sourceArchiveSha": "a31c85940f1fa5e54b68ca4887dfdc5631a072ff",
-  "path": "docs/ip/ASSET_REGISTER.csv",
-  "originalSha256": "ea0e6e3b6418c076156464458b2102976a0363ae3e32585e5db258413a6f611a",
-  "currentSha256": "30a53dcd67bdec31ac66084662be96d6315c98aef95269d4e80bac25d6813f6d",
-  "change": "FETRET 1402-1413 asset rows: the A004 note adds the FETRET self-hosted font exception and the A006 note the FETRET map v2 exception; A027-A037 register FETRET fonts, icons, emblems, textures, the Grok-generated portraits and event scenes, map v2 geometry, the Grok-generated menu, starting and ending scenes, the map v3 atlas layer, its converted Grok ornaments, its lettering typeface and its ruler medallions. The archived snapshot and its manifest entry are unchanged."
-}

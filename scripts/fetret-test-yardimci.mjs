@@ -20,15 +20,7 @@ export function degismezler(durum, { turSiniri = false } = {}) {
     const iller = M.bolgeleri(durum, p);
     for (const m of M.MESRUIYET) if (x.mesruiyet[m] < 0 || x.mesruiyet[m] > 100) hata(`${p}: ${m} meşruiyeti sınır dışı (${x.mesruiyet[m]})`);
     if (x.asker < 0 || x.asker > 200) hata(`${p}: asker sınır dışı (${x.asker})`);
-    // Mevsim içinde hazine eksiye düşebilir (borç); hesap mevsim kapanırken görülür ve hazine sıfırın altında kalmaz.
-    if (turSiniri && x.akce < -0.001) hata(`${p}: hazine mevsim kapanışında ekside (${x.akce})`);
-    if (!Number.isFinite(x.akce)) hata(`${p}: hazine sayı değil`);
-    // Yürüyüş emri: biçimi tam, varışı gelecekte (günü gelen emir o gün sonuçlanır) ve bir ile dönük.
-    if (x.yuruyus !== null) {
-      const y = x.yuruyus;
-      if (!["sefer", "intikal"].includes(y?.tip) || !veri.bolge[y.hedef] || !Number.isInteger(y.varis) || y.varis <= durum.gun || y.cikis > durum.gun) hata(`${p}: yürüyüş emri bozuk (${JSON.stringify(y)})`);
-      if (!x.hayatta) hata(`${p}: ölü şehzadenin yürüyüş emri var`);
-    }
+    if (x.akce < -0.001) hata(`${p}: hazine eksiye düştü (${x.akce})`);
     if (x.bezginlik < 0 || x.bezginlik > 20) hata(`${p}: bezginlik sınır dışı`);
     if (x.tedbir < 0 || x.tedbir > 5) hata(`${p}: tedbir sınır dışı`);
     if (x.siyasetler.length > veri.sabit.enCokSiyaset) hata(`${p}: fazla siyaset`);
@@ -128,7 +120,7 @@ export function degismezler(durum, { turSiniri = false } = {}) {
   }
   if (durum.sonuc) {
     if (durum.bekleyen.length) hata("oyun bitti ama bekleyen karar var");
-    if (durum.sonuc.durum === "zafer" && durum.sonuc.alt !== "hedef" && (yasayan.size !== 1 || !yasayan.has(durum.oyuncu))) hata("zafer yazıldı ama tek yaşayan oyuncu değil");
+    if (durum.sonuc.durum === "zafer" && (yasayan.size !== 1 || !yasayan.has(durum.oyuncu))) hata("zafer yazıldı ama tek yaşayan oyuncu değil");
     if (durum.sonuc.durum === "olum" && yasayan.has(durum.oyuncu)) hata("ölüm yazıldı ama oyuncu yaşıyor");
     if (durum.sonuc.durum === "fetret" && (durum.tur < veri.sabit.turSayisi || !yasayan.has(durum.oyuncu))) hata("fetret sonucu erken ya da oyuncu ölü");
   } else if (!yasayan.has(durum.oyuncu)) hata("oyuncu öldü ama sonuç yazılmadı");
@@ -177,37 +169,15 @@ export function kararlariKapat(durum, sec = (b) => b.secenekler[0]) {
 export function mevsimGecir(durum, n = 1) {
   let d = kararlariKapat(durum);
   for (let i = 0; i < n && !d.sonuc; i++) {
-    // Mevsimin ortasında karar çıkarsa `turuBitir` o gün durur: karar kapanır, kalan günler işlenir.
-    const hedef = d.tur + 1;
-    let guvenlik = 0;
-    while (!d.sonuc && d.tur < hedef && guvenlik++ < 100) {
-      d = M.turuBitir(d, veri).durum;
-      d = kararlariKapat(d);
-    }
+    d = M.turuBitir(d, veri).durum;
+    d = kararlariKapat(d);
   }
   return d;
 }
 
 /** Yeni oyun açar ve açılış kartlarını kapatır. */
-/**
- * Tarih tetikli zincir halkalarını (kimliği `t1_`, `t2_`... ile başlayan olaylar) görülmüş sayar.
- * Birim testleri denetimli bir sahne kurar; oyunun ilk aylarında araya giren tarihî kararlar o sahneyi bozmasın diye
- * `hazirOyun` bunu varsayılan olarak uygular. Zincirin kendisi fetret-motor-tarihref testlerinde, bot oyunlarında,
- * rastgele oyunlarda ve tarayıcı testlerinde sınanır.
- */
-export function zincirsiz(durum) {
-  for (const p of veri.sehzadeSirasi) {
-    durum.olayGunleri[p] ??= {};
-    for (const id of veri.olaySirasi) if (/^t\d+_/.test(id)) durum.olayGunleri[p][id] = durum.gun;
-  }
-  durum.bekleyen = durum.bekleyen.filter((b) => !(b.tip === "kart" && /^t\d+_/.test(b.kart)));
-  return durum;
-}
-
-/** Açılış kararları kapatılmış oyun. `zincir: true` verilirse tarih tetikli zincir halkaları da gelir. */
-export function hazirOyun({ zincir = false, ...ayar }) {
-  const d = M.yeniOyun(veri, ayar);
-  return kararlariKapat(zincir ? d : zincirsiz(d));
+export function hazirOyun(ayar) {
+  return kararlariKapat(M.yeniOyun(veri, ayar));
 }
 
 /**
@@ -215,9 +185,8 @@ export function hazirOyun({ zincir = false, ...ayar }) {
  * `kurali`: true ise hamleleri motorun botu yapar, yalnız kart/esir/ahit kararları rastgele verilir
  * (oyun uzar, geç dönem kartları da görülür). Her adımdan sonra `kontrol(durum, turSiniri)` çağrılır.
  * Listelenen bir eylem ya da karar reddedilirse `reddedilen` listesine yazılır (boş kalmalıdır).
- * `denenecek` (Set): bu türlerden biri sunulunca rastgele seçim yerine o seçilir (her tür bir kez).
  */
-export function rastgeleOyun(ayar, { tohum, kurali = false, eylemSiniri = 7, kontrol = () => {}, denenecek = null } = {}) {
+export function rastgeleOyun(ayar, { tohum, kurali = false, eylemSiniri = 7, kontrol = () => {} } = {}) {
   const zar = rastgele(tohum ?? `${ayar.sehzade}-${ayar.mod}-${ayar.tohum}`);
   const sec = (liste) => liste[Math.floor(zar() * liste.length)];
   const sayac = { eylem: 0, karar: 0, mevsim: 0, tipler: {} };
@@ -246,9 +215,7 @@ export function rastgeleOyun(ayar, { tohum, kurali = false, eylemSiniri = 7, kon
         kararlar();
         const liste = M.eylemler(d, veri).filter((e) => e.tip !== "bekle");
         if (!liste.length) break;
-        // `denenecek`: seyrek sunulan eylem türleri. Sunulduğu ilk anda seçilir ve kümeden düşer; tarama şansa kalmaz.
-        const e = (denenecek && liste.find((x) => denenecek.has(x.tip))) ?? sec(liste);
-        denenecek?.delete(e.tip);
+        const e = sec(liste);
         const r = M.oyna(d, veri, e);
         if (!r.sonuc.tamam) reddedilen.push({ eylem: e, hata: r.sonuc.hata });
         d = r.durum;

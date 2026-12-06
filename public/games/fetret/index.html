@@ -6,46 +6,8 @@
     <meta name="theme-color" content="#1e3350" />
     <meta name="description" content="FETRET: Fetret Devri'nde (1402-1413) dört şehzadeden biriyle taht kavgası. Sıra tabanlı strateji ve saray entrikası." />
     <title>FETRET 1402-1413 · TarikLab</title>
-    <!-- Sürüm 1'den beri oyun yeni arayüzde (arayuz/v2/) açılır; bu eski arayüz yalnız ?v2=0 ile kalır. Yönlendirme
-         biçem ve modüller istenmeden önce yapılır; sorgu (sehzade, tohum, harita…) ve çapa korunur. -->
-    <script>
-      if (new URLSearchParams(location.search).get("v2") !== "0") location.replace(new URL(`./arayuz/v2/index.html${location.search}${location.hash}`, location.href));
-    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./stil.css" />
-    <link rel="stylesheet" href="./arayuz/zaman-carki.css" />
-    <!-- Eski arayüzün harita bayrakları: ?harita=v2 sürüm 2, ?harita=v3 sürüm 3 (el çizimi atlas); bayraksız ilk harita.
-         Oyun modülleri yüklenmeden önce harita.js isteği seçilen sürüme yönlenir. -->
-    <script>
-      {
-      const haritaSorgu = new URLSearchParams(location.search);
-      const haritaSurum = ["v2", "v3"].includes(haritaSorgu.get("harita")) ? haritaSorgu.get("harita") : null;
-      if (haritaSurum) {
-        const harita = (ad) => new URL(`./arayuz/${ad}`, location.href).href;
-        const esleme = document.createElement("script");
-        esleme.type = "importmap";
-        esleme.textContent = JSON.stringify({ imports: { [harita("harita.js")]: harita(`harita-${haritaSurum}.js`) } });
-        // Haritanın modülü, biçemi ve modülün açılışta istediği dosyalar oyun modüllerini beklemeden iner.
-        const bag = (rel, href, ek) => Object.assign(document.createElement("link"), { rel, href }, ek);
-        const stil = bag("stylesheet", harita(`harita-${haritaSurum}.css`));
-        stil.dataset[haritaSurum === "v3" ? "haritaV3" : "haritaV2"] = "";
-        stil.onload = stil.onerror = () => (stil.dataset.hazir = "1");
-        // v3 kartuşu ve rüzgâr gülünü kodla çizer (harita-v3-sus.js); eski süs dosyalarını istemez.
-        const dosyalar = [`veri/harita-${haritaSurum}.json`, "varlik/ikon/ikonlar.svg", ...(haritaSurum === "v3" ? [] : ["varlik/sus/kartus.svg", "varlik/sus/pusula.svg"])];
-        for (const p of ["suleyman", "mehmed", "musa", "isa"]) dosyalar.push(`varlik/simge/sancak.${p}.svg`);
-        const onYukle = dosyalar.map((d) => bag("preload", new URL(`./${d}`, location.href).href, { as: "fetch", crossOrigin: "anonymous" }));
-        // v3 zemini (parşömen + suluboya deniz): küçük ekranda yarım çözünürlük (harita-v3.js ile aynı kural).
-        if (haritaSurum === "v3") onYukle.push(bag("preload", new URL(`./varlik/harita/zemin${innerWidth * (devicePixelRatio || 1) < 900 ? "@sm" : ""}.webp`, location.href).href, { as: "image" }));
-        const moduller = [bag("modulepreload", harita(`harita-${haritaSurum}.js`))];
-        if (haritaSurum === "v3") {
-          moduller.push(bag("modulepreload", harita("harita-v3-sus.js")), bag("modulepreload", harita("harita-v3-guc.js")));
-          // Harita yazısı (Fetret Harita, Fondamento'dan): yazılar ilk ölçümde doğru boyla yerleşsin.
-          onYukle.push(bag("preload", new URL("./varlik/yazi/harita/fetret-harita.woff2", location.href).href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" }));
-        }
-        document.currentScript.after(esleme, ...moduller, ...onYukle, stil);
-      }
-      }
-    </script>
   </head>
   <body data-game="fetret" data-ekran="yukleniyor">
     <div id="uygulama">

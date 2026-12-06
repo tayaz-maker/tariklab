@@ -183,25 +183,11 @@ test("meşruiyet 0-100 arasında kalır, 70'in üstünde kazanç küçülür, ba
   const e = sakin("isa");
   Object.assign(e.sehzadeler.isa.mesruiyet, { hanedan: 90, ulema: 20, gazi: 55, halk: 50 });
   e.sehzadeler.isa.siyasetler = [];
-  // Hedef ödülü ölçüme karışmasın: İsa'nın hedefleri tamamlanmış sayılır.
-  for (const id of veri.hedefSirasi) if (veri.hedef[id].sehzade === "isa") e.sehzadeler.isa.hedefler[id] = 1;
-  // Akış mevsim kapanışında işler: kapanış gününün öncesi ve sonrası ölçülür (rakipler o gün oynamaz).
-  let g = e;
-  let once = null;
-  for (let i = 0; i < 100 && g.tur === e.tur && !g.sonuc; i++) {
-    g = kararlariKapat(g);
-    once = { ...g.sehzadeler.isa.mesruiyet };
-    g = M.gunuIlerlet(g, veri).durum;
-  }
-  const sonra = g.sehzadeler.isa.mesruiyet;
-  const akan = (v) => Math.round((v - Math.sign(v - 50) * Math.max(0, Math.abs(v - 50) - AKIS.olu) * AKIS.oran) * 10) / 10;
+  const sonra = M.turuBitir(e, veri).durum.sehzadeler.isa.mesruiyet;
   assert.equal(AKIS.oran, 0.08);
-  assert.equal(akan(90), 87.6);
-  assert.equal(akan(20), 21.6);
-  assert.equal(akan(55), 55);
-  assert.equal(sonra.hanedan, akan(once.hanedan));
-  assert.equal(sonra.ulema, akan(once.ulema));
-  assert.equal(sonra.gazi, akan(once.gazi));
+  assert.equal(sonra.hanedan, 87.6);
+  assert.equal(sonra.ulema, 21.6);
+  assert.equal(sonra.gazi, 55);
 });
 
 test("ödünleşim: bir çubuğu dolduran her eylem bir başkasını ya da bir dostluğu yakar", () => {
@@ -228,8 +214,8 @@ test("ödünleşim: bir çubuğu dolduran her eylem bir başkasını ya da bir d
   assert.ok(r.sehzadeler.mehmed.akce > d.sehzadeler.mehmed.akce);
   assert.equal(r.sehzadeler.mehmed.mesruiyet.halk, d.sehzadeler.mehmed.mesruiyet.halk - 5);
   assert.equal(eylem(r, { tip: "vergi" }), undefined, "aynı yıl ikinci salma olmamalı");
-  assert.equal(eylem(mevsimGecir(r, veri.karar.vergi.beklemeGun / 90 - 1), { tip: "vergi" }), undefined);
-  assert.ok(eylem(mevsimGecir(r, veri.karar.vergi.beklemeGun / 90), { tip: "vergi", agir: true }));
+  assert.equal(eylem(mevsimGecir(r, M.SALMA_ARASI - 1), { tip: "vergi" }), undefined);
+  assert.ok(eylem(mevsimGecir(r, M.SALMA_ARASI), { tip: "vergi", agir: true }));
   // Divan: halk ve ulema kazanır, en güçlü bey darılır.
   d = sakin("suleyman");
   r = yap(d, { tip: "divan" }).durum;
@@ -430,20 +416,10 @@ test("merhametin bedeli: hapsedilen kaçabilir, salıverilen kin bağlayıp bir 
   assert.ok(d.sehzadeler.mehmed.mesruiyet.hanedan > once.hanedan && d.sehzadeler.mehmed.mesruiyet.halk > once.halk);
   assert.equal(d.sehzadeler.isa.durum, "tutsak");
   assert.ok(eylem(d, { tip: "infaz", hedef: "isa" }) && eylem(d, { tip: "saliver", hedef: "isa" }));
-  // Kaçış şansa bağlıdır ve tutsak zindanda ölebilir: birkaç oyunda denenir, birinde kaçması beklenir.
   let kacti = false;
-  for (const tohum of ["test", "kacis-b", "kacis-c", "kacis-d"]) {
-    if (tohum !== "test") {
-      d = sakin("mehmed", { tohum });
-      esirDus(d, veri, "mehmed", "isa", "sınama");
-      d = M.kararVer(d, veri, "hapset").durum;
-    }
-    for (let i = 0; i < 40 && !kacti && !d.sonuc && d.sehzadeler.isa.hayatta; i++) {
-      d = mevsimGecir(d, 1);
-      // Kaçan tutsak sürgüne düşer; aynı mevsimde toprak da tutabilir (rakipler mevsim içinde oynar).
-      kacti = d.sehzadeler.isa.hayatta && d.sehzadeler.isa.durum !== "tutsak";
-    }
-    if (kacti) break;
+  for (let i = 0; i < 40 && !kacti && !d.sonuc; i++) {
+    d = mevsimGecir(d, 1);
+    kacti = d.sehzadeler.isa.hayatta && d.sehzadeler.isa.durum === "surgun";
   }
   assert.ok(kacti, "40 mevsimde tutsak hiç kaçamadı");
   assert.ok(d.sehzadeler.isa.kin.mehmed >= KIN_ESIGI, "kaçan kardeş hedef alacak kadar kin bağlamalı");
@@ -554,13 +530,12 @@ test("öldürmezsen o seni hedef alır: kin rakibin sefer hedefini, tertibini, s
   assert.ok(sarayPuani(kinsiz) < sarayPuani(kinli));
 
   // 3) Davranış: aynı oyunun iki kopyası, yalnız salıverilen İsa'nın kini farklı. Kinli İsa Mehmed'e daha çok yönelir.
-  // Kin tazeyken (ilk 6 mevsim) ve 48 oyunda ölçülür: uzun ufukta oyunun kendi gidişatı farkı gürültüye boğar.
   let kinliIs = 0;
   let kinsizIs = 0;
   let oyun = 0;
   const dusmanca = (d, bas) => d.gunluk.filter((g) => g.t >= bas && g.kim === "isa" && g.hedef === "mehmed" && ["sefer", "kusatma", "akin", "hucum", "tertip"].includes(g.tip)).length;
-  for (let i = 0; i < 48; i++) {
-    let d = mevsimGecir(hazirOyun({ sehzade: "mehmed", mod: "alternatif", tohum: `kinb-${i}` }), 6);
+  for (let i = 0; i < 24; i++) {
+    let d = mevsimGecir(hazirOyun({ sehzade: "mehmed", mod: "alternatif", tohum: `kin-${i}` }), 6);
     if (d.sonuc || !d.sehzadeler.isa.hayatta || d.sehzadeler.isa.durum === "tutsak" || d.sehzadeler.mehmed.durum !== "hukumdar") continue;
     d = M.klon(d);
     d.bekleyen = [];
@@ -569,14 +544,13 @@ test("öldürmezsen o seni hedef alır: kin rakibin sefer hedefini, tertibini, s
     saliver(d, veri, "mehmed", "isa");
     const kinsizKopya = M.klon(d);
     kinsizKopya.sehzadeler.isa.kin.mehmed = 0;
-    kinliIs += dusmanca(mevsimGecir(M.klon(d), 6), d.tur);
-    kinsizIs += dusmanca(mevsimGecir(kinsizKopya, 6), d.tur);
+    kinliIs += dusmanca(mevsimGecir(M.klon(d), 24), d.tur);
+    kinsizIs += dusmanca(mevsimGecir(kinsizKopya, 24), d.tur);
     oyun++;
   }
   t.diagnostic(`${oyun} oyunda salıverilen İsa'nın Mehmed'e yönelik işleri: kinli ${kinliIs}, kinsiz ${kinsizIs}`);
   assert.ok(oyun >= 12, "karşılaştırma için yeterli oyun yok");
-  // Eşik 1,5 kat: Divan Gücü bedelleri (iade 2 puan) düşmanca iş sayısını azalttı, oran aynı yönde kaldı.
-  assert.ok(kinliIs >= kinsizIs * 1.5 && kinliIs >= 10, `kin davranışı değiştirmiyor (kinli ${kinliIs}, kinsiz ${kinsizIs})`);
+  assert.ok(kinliIs >= kinsizIs * 2 && kinliIs >= 10, `kin davranışı değiştirmiyor (kinli ${kinliIs}, kinsiz ${kinsizIs})`);
 });
 
 test("ahit ile kuşatma bir arada olmaz: kuşatma sürerken ahit konuşulmaz; kartla ya da anlaşmayla gelen ahit kuşatmayı kaldırır", () => {
@@ -755,8 +729,7 @@ test("emanet: Timur Anadolu'dayken rehine Musa ne saray değiştirebilir ne sefe
   assert.equal(kayit.etiket, "tarihte_olan");
   assert.equal(kayit.celiski, true, "Musa'nın 1402-1403'te nerede olduğu kaynaklarda çelişkili");
   assert.ok(kayit.kaynak.length > 0);
-  // Saray yeni değiştiyse (kartla ya da kendi kararıyla) bekleme süresi işler; o durumda yeniden sığınma sunulmaz.
-  if (d.sehzadeler.musa.durum === "surgun" && d.sehzadeler.musa.sonSiginma === null) assert.ok(M.eylemler(kararlariKapat(d), veri).some((e) => e.tip === "siginma"), "serbest kalan Musa saray değiştirebilmeli");
+  if (d.sehzadeler.musa.durum === "surgun") assert.ok(M.eylemler(kararlariKapat(d), veri).some((e) => e.tip === "siginma"), "serbest kalan Musa saray değiştirebilmeli");
   // Tarihî modda rakip Musa, Eflak'a çıkana dek (ya da 1410'a dek) sürgünde bekler: sefere çıkmaz.
   let r = oyun("mehmed");
   for (let i = 0; i < 12 && !r.sonuc; i++) r = mevsimGecir(r, 1);
@@ -921,10 +894,7 @@ test("kuşatma: surlu il hemen düşmez, mevsim mevsim ilerler; hücum hızland�
   assert.equal(kusatma.kim, "suleyman");
   assert.equal(d.bolgeler.bursa.sahip, "isa", "kale hemen düşmez");
   assert.equal(d.sehzadeler.suleyman.konum, "bursa");
-  // Sur 3: bir mevsim ve 15 gün dayanır (günlük işleyiş; eski mevsimlik motorda ilk ilerleme başladığı mevsimin
-  // kapanışında hemen eklenir, kale ikinci kapanışta düşerdi).
-  assert.equal(M.ozet(d, veri).kusatmalar[0].gereken, M.kusatmaSuresi(3));
-  assert.equal(M.kusatmaSuresi(3), 1.5);
+  assert.equal(M.ozet(d, veri).kusatmalar[0].gereken, 2);
   const askerOnce = d.sehzadeler.suleyman.asker;
   kusatmalariIsle(d, veri);
   assert.equal(d.bolgeler.bursa.sahip, "isa", "üç surlu kale tek mevsimde düşmez");
@@ -1021,7 +991,7 @@ test("tertip: bedeli ödenir, mevsim mevsim olgunlaşır, hazır olunca uygulan�
   let d = sakin("suleyman");
   const akce = d.sehzadeler.suleyman.akce;
   d = yap(d, { tip: "tertip", tur: "iftira", hedef: "mehmed", alan: "hanedan" }).durum;
-  assert.equal(d.sehzadeler.suleyman.akce, akce - veri.tertipTuru.iftira.maliyet);
+  assert.equal(d.sehzadeler.suleyman.akce, akce - M.TERTIP_TURLERI.iftira.maliyet);
   assert.equal(d.tertipler.length, 1);
   const t = d.tertipler[0];
   assert.equal(t.guc, 0);
@@ -1092,7 +1062,7 @@ test("siyasetler: en çok üç, birbirini dışlayanlar birlikte olmaz, değişt
   assert.ok(M.siyasetCarpani(d, veri, "mehmed", "muharebe") > 1);
   // Mevsimlik etki: vakıf muafiyeti ulemayı besler.
   const once = d.sehzadeler.mehmed.mesruiyet.ulema;
-  const sonra = mevsimGecir(d);
+  const sonra = M.turuBitir(d, veri).durum;
   assert.ok(sonra.sehzadeler.mehmed.mesruiyet.ulema > once);
   assert.ok(sonra.sehzadeler.mehmed.degisim.some((x) => x.neden.startsWith("Siyaset:")));
   // Bekleme süresi dolunca kaldırılabilir.
@@ -1292,26 +1262,13 @@ test("ücretli askerin sonuçları: ulufesi ağırdır, ulufe çıkmazsa hepsi d
     e.sehzadeler.suleyman.akce = 1000; // hazine dolu: firar olmasın
     if (i < U.sure - 2) assert.equal(e.sehzadeler.suleyman.ucretli, U.boluk, `${i + 1}. mevsim sonunda ücretli hâlâ orduda olmalı`);
   }
-  // Son mevsim gün gün işlenir: sözleşmenin bittiği günün öncesi ve sonrası ölçülür (araya başka olay girmesin).
-  const sonMevsim = e.tur + 1;
-  let bitisOncesi = null;
-  let bitisSonrasi = null;
-  for (let i = 0; i < 100 && !e.sonuc && e.tur < sonMevsim; i++) {
-    // Ölçüm yalnız günün işleyişini kapsar: kart ve olay kararları (asker getirip götürebilir) ölçümün dışında kalır.
-    const onceki = kararlariKapat(e);
-    const sonraki = M.gunuIlerlet(onceki, veri).durum;
-    if (bitisOncesi === null && onceki.sehzadeler.suleyman.ucretli > 0 && sonraki.sehzadeler.suleyman.ucretli === 0) {
-      bitisOncesi = onceki.sehzadeler.suleyman.asker;
-      bitisSonrasi = sonraki.sehzadeler.suleyman.asker;
-    }
-    e = kararlariKapat(sonraki);
-  }
+  e = mevsimGecir(e, 1);
   assert.equal(e.sehzadeler.suleyman.ucretli, 0, "sözleşme dolunca ücretli kalmamalı");
   assert.equal(e.sehzadeler.suleyman.ucretliBitis, null);
   const bitis = e.gunluk.find((g) => g.tip === "ucretli_bitti" && g.kim === "suleyman");
   assert.ok(bitis, "sözleşmenin bittiği günlüğe yazılmalı");
   assert.equal(bitis.veri.giden, U.boluk);
-  assert.ok(askerOnce > 0 && bitisOncesi !== null && bitisSonrasi <= bitisOncesi - U.boluk + 0.001, "dağılan bölükler ordudan düşmeli");
+  assert.ok(e.sehzadeler.suleyman.asker <= askerOnce - U.boluk + 0.001 || e.sehzadeler.suleyman.asker < askerOnce, "dağılan bölükler ordudan düşmeli");
   assert.deepEqual(degismezler(e, { turSiniri: true }), []);
 
   // 2) Ulufe çıkmazsa: parayla gelen ilk giden olur, olağan asker yerinde kalır.
@@ -1392,7 +1349,7 @@ test("eski kayıt: ücretli asker alanı olmayan (Faz 5 öncesi) kayıt yükleni
 
 test("eylem grupları: motorun tanıdığı her eylem türü tam bir başlıklı gruba ve o grubun sekmesine aittir", async () => {
   const { GRUPLAR, EYLEM_GRUBU, EYLEM_SEKMESI, SEKMELER } = await import("../public/games/fetret/arayuz/sekmeler.js");
-  const turler = veri.kararSirasi.filter((t) => t !== "bekle");
+  const turler = Object.keys(M.SINIF).filter((t) => t !== "bekle");
   assert.ok(turler.includes("ucretli"));
   const sekmeler = new Set(SEKMELER.map((x) => x.id));
   for (const t of turler) {
@@ -1400,7 +1357,7 @@ test("eylem grupları: motorun tanıdığı her eylem türü tam bir başlıklı
     assert.equal(sahipler.length, 1, `${t} eylemi ${sahipler.length} gruba ait (${sahipler})`);
     assert.equal(EYLEM_GRUBU[t], sahipler[0]);
     assert.equal(EYLEM_SEKMESI[t], GRUPLAR[sahipler[0]].sekme);
-    assert.ok(veri.karar[t].ad, `${t} eyleminin Türkçe adı yok`);
+    assert.ok(M.EYLEM_ADI[t], `${t} eyleminin Türkçe adı yok`);
   }
   for (const [id, g] of Object.entries(GRUPLAR)) {
     assert.ok(sekmeler.has(g.sekme), `${id} grubunun sekmesi yok`);
@@ -1430,7 +1387,7 @@ test("huzursuzluk taşan il ayaklanır; ayaklanan il sahipsiz kalır ve bastır�
 test("hedef ağacı: koşul sağlanınca ödül bir kez verilir; ön koşulsuz hedef kilitlidir", () => {
   const d = sakin("mehmed");
   const liste = M.hedefDurumu(d, veri, "mehmed");
-  assert.equal(liste.length, 12);
+  assert.equal(liste.length, 8);
   assert.ok(liste.some((h) => h.durum === "acik") && liste.some((h) => h.durum === "kilitli"));
   const acik = liste.find((h) => h.durum === "acik");
   // İlk açık hedefin koşulunu elle sağla: tanıma bakıp gerekeni ver.

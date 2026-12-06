@@ -9,11 +9,7 @@ Rollup bundle) and lazily loaded only by the games that use them. pixi.js draws 
 renderers (see docs/TARIKLAB_PIXIJS_MAP_STATUS.md for the vendored file's exact path, version and
 hash); three.js draws Apartman's 3D estate map from a reproducible tree-shaken build
 (`scripts/three-vendor-build.mjs`, checked byte-for-byte by `scripts/three-vendor.test.mjs`).
-TarikLab ships no third-party fonts except two SIL Open Font License 1.1 families self-hosted by FETRET
-(Spectral and Cormorant Garamond, subset WOFF2 files with their OFL texts under `public/games/fetret/varlik/yazi/`;
-see docs/fetret/LICENSES.md); every other title uses system font stacks. No audio. The only third-party map data is
-public-domain Natural Earth 1:10m physical vectors, from which FETRET's map v2 geometry
-(`public/games/fetret/veri/harita-v2.json`) is derived (see docs/fetret/LICENSES.md). Made with Natural Earth.
+TarikLab uses no third-party fonts (system font stacks only), no audio, and no third-party map data.
 
 | Package | Version | License |
 |---|---|---|

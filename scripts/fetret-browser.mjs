@@ -44,8 +44,7 @@ function uretec(metin) {
 
 const sunucu = createStaticGameServer(kok);
 await new Promise((tamam) => sunucu.listen(0, "127.0.0.1", tamam));
-// Eski arayüz (ve ilk harita) bu sürümden beri yalnız ?v2=0 ile açılır; bayraksız adres yeni arayüze yönlenir.
-const adres = `http://127.0.0.1:${sunucu.address().port}/games/fetret/?v2=0`;
+const adres = `http://127.0.0.1:${sunucu.address().port}/games/fetret/`;
 const tarayici = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, args: ["--no-sandbox"] });
 const rapor = [];
 const tiklananTipler = {};
@@ -423,9 +422,7 @@ async function oyunuOyna(oyun) {
     await s.locator("[data-suzgec]").first().click();
     // Hedefler ve defter.
     await s.locator('button[data-sekme="hedefler"]').click();
-    assert.equal(await s.locator("[data-hedef]").count(), 12, "şehzadenin on iki hedefi görünmeli");
-    assert.equal(await s.locator("[data-hedef-dal]").count(), 3, "hedef paneli üç dalı göstermeli");
-    assert.equal(await s.locator("[data-hedef-ilerleme]").count(), 12, "her hedefin ilerleme satırı olmalı");
+    assert.equal(await s.locator("[data-hedef]").count(), 8, "şehzadenin sekiz hedefi görünmeli");
     await s.locator('button[data-sekme="defter"]').click();
     assert.ok(await s.locator(".panel-govde .dokum").count() >= 2, "defterde gelir ve gider dökümü olmalı");
     // Yardım ve kaynakça.
