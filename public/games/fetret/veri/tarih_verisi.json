@@ -561,14 +561,14 @@
       "olum": {
         "yil": 1403,
         "ay": 3,
-        "gun": 8,
+        "gun": 9,
         "yer": "Akşehir"
       },
       "kaynak": [
         "WP-BAYEZID1",
         "KOPRULU"
       ],
-      "not": "Ankara Savaşı'nda Timur'a esir düştü, esarette öldü.",
+      "not": "Ankara Savaşı'nda Timur'a esir düştü, esarette öldü. Ölüm günü kaynaklarda 8 ya da 9 Mart diye geçer.",
       "guven": "yuksek",
       "celiski": {
         "konu": "Ölüm sebebi",
@@ -644,7 +644,7 @@
       "ad": "İsa Çelebi",
       "rol": "Bayezid'in oğlu; Bursa ve Karesi (Balıkesir) hâkimi",
       "olum": {
-        "yil": 1403,
+        "yil": 1406,
         "yer": "Eskişehir"
       },
       "kaynak": [
@@ -653,7 +653,7 @@
         "KURE-ISA",
         "KASTRITSIS"
       ],
-      "not": "Günümüze ulaşan sikkesi yoktur. Eskişehir'de bir hamamda yakalanıp boğdurulduğu aktarılır.",
+      "not": "Günümüze ulaşan sikkesi yoktur. Eskişehir'de bir hamamda yakalanıp boğdurulduğu aktarılır. Kaynaklar farklı anlatıyor: ölümü 1403 ile 1406 arasına konur; oyun kronoloji kaydındaki 1406 kışını esas alır.",
       "guven": "orta",
       "celiski": {
         "konu": "Ölüm tarihi ve akıbeti",
@@ -1513,14 +1513,14 @@
       "tarih": {
         "yil": 1403,
         "ay": 3,
-        "gun": 8
+        "gun": 9
       },
       "ozet": "Bayezid Akşehir'de esarette öldü. Taht kavgası açığa çıktı.",
       "kaynak": [
         "WP-BAYEZID1",
         "KOPRULU"
       ],
-      "not": "Ölüm sebebi tartışmalıdır (bkz. kişi kaydı).",
+      "not": "Gün kaynaklarda 8 ya da 9 Mart diye geçer; oyun kronoloji kaydındaki 9 Mart'ı esas alır. Ölüm sebebi tartışmalıdır (bkz. kişi kaydı).",
       "guven": "yuksek",
       "celiski": {
         "konu": "Ölüm sebebi",
@@ -1606,9 +1606,25 @@
         "TDV-FETRET",
         "KURE-ISA"
       ],
-      "not": "Süleyman ile İsa'nın gerçekten müttefik olup olmadığı Kastritsis'te ayrı bir tartışma başlığıdır.",
+      "not": "Gün tek kaynaktandır; kronoloji kaydı dönüşü Mayıs-Eylül 1403 arasına koyar. Süleyman ile İsa'nın gerçekten müttefik olup olmadığı Kastritsis'te ayrı bir tartışma başlığıdır.",
       "guven": "orta",
-      "celiski": null
+      "celiski": {
+        "konu": "Dönüşün tarihi",
+        "versiyonlar": [
+          {
+            "iddia": "18 Mayıs 1403'te Anadolu'ya döndü.",
+            "kaynak": [
+              "DP-BIZANS1403"
+            ]
+          },
+          {
+            "iddia": "1403 yazında Edirne'ye geldi; Süleyman onu oradan Bursa üzerine yolladı.",
+            "kaynak": [
+              "KURE-ISA"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "isa_olumu",
@@ -2000,7 +2016,7 @@
       "ad": "İnceğiz Muharebesi",
       "tarih": {
         "yil": 1412,
-        "ay": 3
+        "ay": 7
       },
       "ozet": "Mehmed Bizans gemileriyle Rumeli'ye geçti ama İstanbul yakınında Musa'ya yenildi; İstanbul üzerinden Anadolu'ya döndü.",
       "kaynak": [
@@ -2008,11 +2024,17 @@
         "KASTRITSIS",
         "TDV-FETRET"
       ],
-      "not": "Muharebenin yeri ve tarihi kesin değildir.",
+      "not": "Muharebenin yeri ve tarihi kesin değildir. Kaynaklar farklı anlatıyor; oyun kronoloji kaydındaki Temmuz 1412'yi esas alır.",
       "guven": "dusuk",
       "celiski": {
         "konu": "Muharebenin tarihi",
         "versiyonlar": [
+          {
+            "iddia": "Temmuz 1412.",
+            "kaynak": [
+              "TTK-BELLETEN-WITTEK-1943"
+            ]
+          },
           {
             "iddia": "1411 güzü ya da 1412 baharı.",
             "kaynak": [

@@ -242,7 +242,7 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   **Tarihî Senaryo:** başlangıçlar gerçeğe yakın; zorluk şehzadeden gelir, zorluk seçici yok (motor `sehzade` düzeyini
   kullanır). Tarihi Akış yalnız Sıkı ya da Esnek. Rozet ölçümden gelir (`rozetHesapla`: %30 ve üstü Kolay, %20-30 Orta,
   %10-20 Zor, altı Çok zor): Süleyman Kolay (%30,7), Mehmed Kolay (%33), Musa Zor (%15,4), İsa Çok zor (%6,4).
-  **Alternatif Tarih:** dört şehzade eşit başlangıç paketiyle başlar (her birine 30 bölük, 30 akçe; Süleyman Edirne
+  **Alternatif Tarih:** dört şehzade benzer güçle, farklı dağılımla başlar (her birine 30 bölük, 30 akçe; Süleyman Edirne
   çevresinde 5 il, Musa Sofya çevresinde 5 il ve baştan hükümdar, İsa Bursa çevresinde 6 il, Mehmed Amasya ve Tokat).
   Kimlikler, özellikler ve hedefler aynı kalır. Tarihi Akış yalnız Serbest; zorluk seçici yalnız burada. Paket KURGU'dur
   (oyun kuralı). Ölçüm: 1000 oyunluk doğrulamada (`--tohum bin`) Süleyman %28, Mehmed %20,5,
@@ -262,6 +262,13 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   diliyle yeniden yazıldı (kural: `KART_KILAVUZU.md` §10). Etki satırları, düğme adları, ipuçları ve "Tarihte" notları
   sade kaldı; altı kararın adı açıklamalı oldu ("Olağanüstü vergi topla (salma)" gibi). **İkinci parti:** kalan 272 kart ve 74 kişinin tanıtım satırı da
   yazıldı (`kisiSozleri`, `veri.kisiSozu`); 306 kartın tümü artık bu üslupta. EN/PL çevirisi sonraya kaldı.
+- **Alternatif Tarih dengesi kapandı (K-114):** ayarsız D paketi kalıcı, yeni tur yok. Bilinen eksik: Süleyman %28,
+  Mehmed %20,5, Musa %24,5, İsa %17,3 (1000'er oyun). Metinlerde "eşit şans" denmez; senaryo açıklaması
+  (`veri.senaryo.alternatif.aciklama`) "Dört şehzade benzer güçle, farklı dağılımla başlar" der. Alan adları değişmedi.
+- **Tarihî Senaryo hızlı tarih denetimi (K-115):** 29 olay, 8 tarihî akış adımı ve kişi kayıtlarının ölüm bilgileri
+  `data/kronoloji.json` ile karşılaştırıldı. Düzeltilen: Bayezid'in ölümü 9 Mart 1403, İnceğiz Temmuz 1412, İsa'nın
+  kişi kaydındaki ölüm yılı 1406. İşaretlenen ("Kaynaklar farklı anlatıyor"): İsa'nın dönüş günü. Kart metinleri tek
+  tek okunmadı; yalnız tarih geçen kaynak notları tarandı.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
