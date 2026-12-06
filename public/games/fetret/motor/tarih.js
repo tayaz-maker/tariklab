@@ -86,3 +86,37 @@ export function tarihiSonuc(durum, veri) {
   for (const p of veri.sehzadeSirasi) iller[p] = bolgeleri(durum, p).length;
   return { tarihiKazanan, kaynak: son.kaynak, oyundaKazanan: durum.sonuc?.kazanan ?? null, ayni: Boolean(durum.sonuc && durum.sonuc.kazanan === tarihiKazanan), iller };
 }
+
+const GUVEN_SIRASI = ["A", "B", "C"];
+
+/**
+ * Bir kartın "Tarihte" notu. Kart `tarihRef` ile kronoloji kayıtlarına bağlıysa o kayıtların özeti, güveni ve
+ * TTK atıfları döner. Güven, bağlanan kayıtların en zayıfıdır. `rivayet`: güven C ya da TTK kaynağı
+ * doğrulanamamış bir kayda dayanıyor. `farkli`: bağlanan kayıtlardan en az birinde kaynaklar farklı anlatıyor.
+ * Bağı olmayan `tarihte_olan` kart "tamamlayıcı kaynak" durumundadır (TTK kaydı yok); kurgu kartta not yoktur.
+ */
+export function tarihNotu(veri, kartId) {
+  const kart = veri.kart[kartId];
+  if (!kart) return null;
+  const kayitlar = (kart.tarihRef ?? []).map((id) => veri.kronoloji[id]).filter(Boolean);
+  if (!kayitlar.length) return kart.etiket === "tarihte_olan" ? { durum: "tamamlayici", guven: null, rivayet: false, farkli: Boolean(kart.celiski), kayitlar: [] } : null;
+  const guven = GUVEN_SIRASI[Math.max(...kayitlar.map((k) => GUVEN_SIRASI.indexOf(k.guven)))];
+  return {
+    durum: "kayitli",
+    guven,
+    rivayet: guven === "C" || kayitlar.some((k) => k.ttk === "dogrulanamadi"),
+    farkli: kayitlar.some((k) => k.farkliAnlatim > 0),
+    kayitlar: kayitlar.map((k) => ({ id: k.id, baslik: k.baslik, tarih: k.tarih, kesinlik: k.kesinlik, ozet: k.ozet, guven: k.guven, ttk: k.ttk, farkliAnlatim: k.farkliAnlatim, atif: k.atif })),
+  };
+}
+
+/**
+ * Bir kişinin "tarihte kimdi" notu. `kimlik` kişi kimliği (kisi.*) ya da oyundaki kimliktir (şehzade, aktör,
+ * hane üyesi). Dönen kayıt: ad, rol, doğum, ölüm, güven, TTK atıfları ve portre kimliği. `rivayet`: güven C ya da
+ * TTK kaynağı doğrulanamadı. Dizinde olmayan kimlik için null (örneğin dış güçler ve tüccarlar kişi değildir).
+ */
+export function kisiNotu(veri, kimlik) {
+  const k = veri.karakter[kimlik] ?? veri.karakter[veri.karakterOyun[kimlik]] ?? veri.karakter[`kisi.${kimlik}`];
+  if (!k) return null;
+  return { ...k, rivayet: k.guven === "C" || k.ttk === "dogrulanamadi", temsili: k.portre.startsWith("tip.") };
+}

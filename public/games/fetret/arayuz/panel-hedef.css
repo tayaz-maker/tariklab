@@ -1,0 +1,49 @@
+/* Hedef paneli: düz, işlevsel düzen. Görsel cila tasarım jetonlarıyla sonra gelir. */
+.hedef-ilerleme {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hedef-ilerleme li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 3px 0;
+}
+
+.hedef-ilerleme li.etkin {
+  font-weight: 600;
+}
+
+.hedef-ilerleme progress {
+  width: 100%;
+}
+
+.hedef-dal h4 {
+  margin: 10px 0 2px;
+}
+
+.hedef-isaret {
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.hedef-ilerleme li.gecti {
+  opacity: 0.6;
+}
+
+.hedef-ana {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}
+.hedef-ana h4,
+.hedef-ana p {
+  margin: 0 0 0.25rem;
+}
+.hedef-ana progress {
+  width: 100%;
+}

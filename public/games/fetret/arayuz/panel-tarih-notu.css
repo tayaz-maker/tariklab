@@ -1,0 +1,21 @@
+/* "Tarihte" notu: düz, işlevsel düzen. Görsel cila tasarım jetonlarıyla sonra gelir. */
+.tarih-notu {
+  margin: 8px 0;
+}
+
+.tarih-notu h4 {
+  margin: 0 0 4px;
+}
+
+.tarih-kayit {
+  padding: 4px 0;
+}
+
+.tarih-kayit p {
+  margin: 2px 0;
+}
+
+.tarih-kayit ul {
+  margin: 2px 0 0;
+  padding-left: 18px;
+}

@@ -1,20 +1,54 @@
-import { tohumdan, sinirla } from "./rng.js";
+import { aileBaslat } from "./aile.js";
+import { olayTohumu, tohumdan, sinirla } from "./rng.js";
 import { MESRUIYET } from "./veri.js";
 import { turAdi } from "./takvim.js";
+import { turBasiGunu } from "./cekirdek/mevsim-koprusu.js";
 
 export const OYUN_KIMLIGI = "fetret";
 export const DURUM_SURUMU = 2;
-export const MODLAR = ["tarihi", "alternatif"];
+export const MODLAR = ["tarihi", "esnek", "alternatif"];
+
+/**
+ * TARİHİ AKIŞ: oyun başında seçilen kip. Kimlikler eski kayıtlarla uyum için korunur:
+ * "tarihi" = Sıkı, "esnek" = Esnek, "alternatif" = Serbest. `agirlik` tarihî önyargının gücüdür (1, 0.75, 0):
+ * rakiplerin tarihteki yönelimini, tarihte yaşanmış kartların çekiliş ağırlığını ve rakibin kart seçimini eğer.
+ * `kayma`: dünya olaylarının tarihteki mevsiminden en çok kaç mevsim erken/geç gelebileceği.
+ * `iptal`: bazı dünya olayları hiç yaşanmayabilir mi. `senaryo`: rakip Musa tarihteki yolu (Kırşehir, Candar,
+ * Eflak) adım adım izler mi. `sabitOlum`: rakip şehzadeler tarihteki ölüm mevsimini aşamaz mı (oyunsonu.js). `kurguOlay`: yalnız Serbest kipe özgü, tarihte olmamış dünya olayları açık mı.
+ */
+export const AKIS = {
+  tarihi: { ad: "Sıkı", kisa: "sıkı", agirlik: 1, kayma: [0, 0], iptal: false, senaryo: true, kurguOlay: false, sabitOlum: true },
+  esnek: { ad: "Esnek", kisa: "esnek", agirlik: 0.75, kayma: [-1, 1], iptal: false, senaryo: false, kurguOlay: false },
+  alternatif: { ad: "Serbest", kisa: "serbest", agirlik: 0, kayma: [-2, 3], iptal: true, senaryo: false, kurguOlay: true },
+};
+
+/** Oyunun Tarihi Akış ayarı. */
+export function akis(durum) {
+  return AKIS[durum.mod];
+}
+
+/** Yeni oyunun entrika kaydı (tertip.js okur): bekleme günleri ve casuslar, şehzade başına. */
+export function entrikaBaslat(sehzadeler) {
+  const bos = () => Object.fromEntries(sehzadeler.map((p) => [p, {}]));
+  return { bekleme: bos(), casus: bos() };
+}
 
 export function klon(x) {
   return structuredClone(x);
 }
 
 /** Yeni oyun durumu üretir. Aynı (şehzade, mod, zorluk, tohum) her zaman aynı oyunu verir. */
-export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", tohum = "fetret" } = {}) {
+export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", tohum = "fetret", gozlemci = false, senaryo = null } = {}) {
   if (!veri.sehzade[sehzade]) throw new Error(`Bilinmeyen şehzade: ${sehzade}`);
   if (!MODLAR.includes(mod)) throw new Error(`Bilinmeyen mod: ${mod}`);
   if (!veri.zorluk[zorluk]) throw new Error(`Bilinmeyen zorluk: ${zorluk}`);
+  // SENARYO: verilmişse kuralları uygulanır (izinli Tarihi Akış kipleri; zorluk seçici yoksa zorluk hep olağandır).
+  // Verilmemişse (eski çağrılar) Tarihî Senaryo'nun başlangıcı kullanılır, kip ve zorluk serbesttir.
+  const sen = senaryo ? veri.senaryo[senaryo] : null;
+  if (senaryo && !sen) throw new Error(`Bilinmeyen senaryo: ${senaryo}`);
+  if (sen && !sen.akislar.includes(mod)) throw new Error(`${sen.ad}: Tarihi Akış ${sen.akislar.join(", ")} olabilir`);
+  if (sen && !sen.zorlukSecici) zorluk = "sehzade";
+  const baslangic = (id) => sen?.sehzadeler[id].baslangic ?? veri.sehzade[id].baslangic;
   const durum = {
     oyun: OYUN_KIMLIGI,
     surum: DURUM_SURUMU,
@@ -23,16 +57,27 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     mod,
     zorluk,
     oyuncu: sehzade,
+    senaryo: sen?.id ?? "tarihi",
+    // Gözlemci kipi (oyunsonu.js): koltuktaki şehzadeyi de rakip yapay zekâsı oynatır; oyun onun ölümüyle bitmez.
+    gozlemci: Boolean(gozlemci),
     tur: 0,
+    // Oyun günü (cekirdek/gun.js): mevsim 0, 1 Eylül 1402'de başlar. Motor gün gün ilerler; `tur` o günün mevsimidir.
+    gun: turBasiGunu(0),
     sehzadeler: {},
     bolgeler: {},
     aktorler: {},
     kusatmalar: {},
     tertipler: [],
     tertipSayaci: 0,
+    // Entrika (tertip.js): bekleme[p]["tür:hedef"] = kurulduğu gün; casus[p][rakip] = casusun çalıştığı son gün.
+    entrika: entrikaBaslat(veri.sehzadeSirasi),
     ahitler: [],
     ittifak: {},
     evlilik: {},
+    // Aile (aile.js): hanedan üyeleri; aile[üye] = { hane, hayatta, rehine }.
+    aile: aileBaslat(veri),
+    // Haraç (diplomasi.js): harac[şehzade][komşu] = haracın bağlandığı gün.
+    harac: {},
     turKaydi: {},
     bayraklar: { timurAnadoluda: true, timurHayatta: true },
     dunya: {},
@@ -40,6 +85,14 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     gorulenKartlar: [],
     kartTurlari: {},
     planliKartlar: [],
+    // Olay motoru (olay.js): ayrı zar sayacı, süreli etkenler, gecikmeli olaylar, olayların şehzadeye geldiği günler.
+    olayZar: olayTohumu(tohum),
+    etkenler: [],
+    gecikenler: [],
+    olayGunleri: {},
+    // Hizipler (hizip.js): açık talepler ve her hizbin son talebini açtığı gün.
+    talepler: [],
+    talepGunleri: {},
     olaySonucu: {},
     gunluk: [],
     istatistik: { muharebe: 0, kusatma: 0, saf: 0, tertip: 0, isyan: 0 },
@@ -54,7 +107,7 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     durum.bolgeler[id] = { sahip: null, kale: veri.bolge[id].kale, huzursuzluk: 0, yikim: 0, asi: null, sonEl: null, eser: { vakif: 0, han: 0 } };
   }
   for (const id of veri.sehzadeSirasi) {
-    const b = veri.sehzade[id].baslangic;
+    const b = baslangic(id);
     durum.sehzadeler[id] = {
       id,
       hayatta: true,
@@ -85,6 +138,8 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
       ahitBozdu: false,
       sonSefer: null,
       sonBozgun: null,
+      yuruyus: null,
+      divan: 3, // Divan Gücü (eylemler.js: DIVAN.baslangic)
       sonTertip: null,
       sonSiginma: null,
       sonVergi: null,
@@ -95,6 +150,7 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     for (const bolgeId of b.bolgeler) durum.bolgeler[bolgeId].sahip = id;
     durum.ittifak[id] = {};
     durum.evlilik[id] = {};
+    durum.harac[id] = {};
     durum.turKaydi[id] = {};
   }
   for (const id of veri.aktorSirasi) {
@@ -243,7 +299,7 @@ export function servetPayi(durum, p) {
   return toplam > 0 ? Math.max(0, durum.sehzadeler[p].akce) / toplam : 0;
 }
 
-/** Meşruiyeti değiştirir ve nedenini kaydeder (arayüzde "neden değişti" dökümü için son 20 neden tutulur). */
+/** Meşruiyeti değiştirir ve nedenini kaydeder (arayüzde "neden değişti" dökümü için son 40 neden tutulur). */
 export function mesruiyetEkle(durum, p, anahtar, n, neden = null) {
   if (!MESRUIYET.includes(anahtar)) throw new Error(`Bilinmeyen meşruiyet: ${anahtar}`);
   const s = durum.sehzadeler[p];
@@ -257,7 +313,7 @@ export function mesruiyetEkle(durum, p, anahtar, n, neden = null) {
     const sira = s.degisim.findIndex((d) => d.m === anahtar && d.neden === neden);
     const onceki = sira >= 0 ? s.degisim.splice(sira, 1)[0].n : 0;
     s.degisim.push({ t: durum.tur, m: anahtar, n: Math.round((onceki + fark) * 10) / 10 + 0, neden });
-    if (s.degisim.length > 20) s.degisim.shift();
+    if (s.degisim.length > 40) s.degisim.shift();
   }
 }
 
@@ -273,7 +329,7 @@ export function kinEkle(durum, kimde, kime, n) {
 }
 
 export function gunlugeYaz(durum, kayit) {
-  const satir = { t: durum.tur, zaman: turAdi(Math.min(durum.tur, 43)) };
+  const satir = { t: durum.tur, g: durum.gun, zaman: turAdi(Math.min(durum.tur, 43)) };
   // Tanımsız alan yazılmaz: durum her an düz JSON'dur (kaydet/yükle birebir geri verir).
   for (const [anahtar, deger] of Object.entries(kayit)) if (deger !== undefined) satir[anahtar] = deger;
   durum.gunluk.push(satir);
@@ -319,7 +375,7 @@ export function kinTabanli(durum, kimde, kime, n) {
 export function musaYolda(durum) {
   const m = durum.sehzadeler.musa;
   return (
-    durum.mod === "tarihi" && durum.oyuncu !== "musa" && Boolean(durum.bayraklar.kirsehir) && !durum.bayraklar.musaGecti &&
+    akis(durum).senaryo && durum.oyuncu !== "musa" && Boolean(durum.bayraklar.kirsehir) && !durum.bayraklar.musaGecti &&
     !durum.olaySonucu.musa_rumeliye_gecer && Number.isInteger(durum.dunya.musa_rumeliye_gecer) && m.hayatta && m.durum === "surgun"
   );
 }

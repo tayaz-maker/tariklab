@@ -1,0 +1,269 @@
+{
+ "kaynak": "PR #389 (assets/fetret-gorseller-4) varlik/ham4/",
+ "susler": [
+  {
+   "kaynak": "sus.kose.2.png",
+   "sha256": "141626b80c6be6e36a533fd71f49ca25132ee3cc7e66a68a9f945e4f4237dea3",
+   "kutu": [
+    33,
+    30,
+    650,
+    663
+   ],
+   "ad": "kose",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/kose.webp",
+     "boyut": [
+      200,
+      205
+     ],
+     "bayt": 18356
+    }
+   ],
+   "not": "Köşedeki 'j' biçimli iki ince çizgi uzantısı silindi (harf benzeri; kodla çizilen çift çizgiyle de çakışır)."
+  },
+  {
+   "kaynak": "kartus.cerceve.2.png",
+   "sha256": "57e042742ca45300eb23b95f4c198b7b1104e0eb2979540849a02336f19f68ba",
+   "kutu": [
+    146,
+    406,
+    1390,
+    1112
+   ],
+   "ad": "kartus",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/kartus.webp",
+     "boyut": [
+      600,
+      341
+     ],
+     "bayt": 24238
+    },
+    {
+     "dosya": "varlik/harita/sus/kartus@sm.webp",
+     "boyut": [
+      320,
+      182
+     ],
+     "bayt": 10750
+    }
+   ],
+   "not": "İç alan opak kâğıt tonuyla doldurulur: başlık ve ölçek rumba ve dalgaların üstünde okunur."
+  },
+  {
+   "kaynak": "gul.pusula.2.png",
+   "sha256": "d653c3cbdb4552b58c6bbabf4ee1dff3c874026af3c9c8692032a5068d8e7724",
+   "kutu": [
+    354,
+    215,
+    1181,
+    1110
+   ],
+   "ad": "pusula",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/pusula.webp",
+     "boyut": [
+      420,
+      455
+     ],
+     "bayt": 38174
+    },
+    {
+     "dosya": "varlik/harita/sus/pusula@sm.webp",
+     "boyut": [
+      210,
+      228
+     ],
+     "bayt": 14356
+    }
+   ],
+   "not": "Güney ucundaki ikinci zambak kırpıldı (y > 1110): kuzey tek kalsın. Gül opak kâğıt tonuyla doldurulur."
+  },
+  {
+   "kaynak": "gemi.yelkenli.2.png",
+   "sha256": "61ac6192eaf2fafe7ee2c5c2cf3781445f8e242533ad75138b0bc39421b4c066",
+   "kutu": [
+    339,
+    282,
+    1194,
+    1196
+   ],
+   "ad": "yelkenli",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/yelkenli.webp",
+     "boyut": [
+      220,
+      235
+     ],
+     "bayt": 16114
+    }
+   ],
+   "not": "Yelkenlerdeki iki küçük kızıl iz yelken rengine döndürüldü (başıboş, bayrağa benzer işaret)."
+  },
+  {
+   "kaynak": "sehir.kale.3.png",
+   "sha256": "be15aed73bb04ef463a9ce95510bc4dca5ea416d6240814cf70fe29979490ec5",
+   "kutu": [
+    53,
+    407,
+    1492,
+    1010
+   ],
+   "ad": "sehir-nehir",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/sehir-nehir.webp",
+     "boyut": [
+      220,
+      92
+     ],
+     "bayt": 5982
+    }
+   ],
+   "not": "Su yansımasının alt bölümü (y > 1010) kırpıldı. Edirne için."
+  },
+  {
+   "kaynak": "sehir.kale.1.png",
+   "sha256": "6cd920ca68763d5218b0c3592890ef688bf9ff45dc914a1767975031e43ebfbd",
+   "kutu": [
+    138,
+    540,
+    1408,
+    1107
+   ],
+   "ad": "sehir-sur",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/sehir-sur.webp",
+     "boyut": [
+      220,
+      98
+     ],
+     "bayt": 9148
+    }
+   ],
+   "not": "Bursa ve Konya için."
+  },
+  {
+   "kaynak": "sehir.hisar.1.png",
+   "sha256": "d2c33247e91aee5681b23c86e40e78693a5fb2f3123660d35bbc2d5ec825cb1c",
+   "kutu": [
+    27,
+    406,
+    1492,
+    1146
+   ],
+   "ad": "sehir-hisar",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/sehir-hisar.webp",
+     "boyut": [
+      200,
+      101
+     ],
+     "bayt": 7908
+    }
+   ],
+   "not": "Amasya için (tepe kalesi)."
+  },
+  {
+   "kaynak": "dag.kume.1.png",
+   "sha256": "20c673bf058d391c28b022e3cf549762d7291972aacf0c897b8bf17867f7f828",
+   "kutu": [
+    81,
+    483,
+    1469,
+    1031
+   ],
+   "ad": "dag-1",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/dag-1.webp",
+     "boyut": [
+      220,
+      87
+     ],
+     "bayt": 11766
+    }
+   ],
+   "not": ""
+  },
+  {
+   "kaynak": "dag.kume.2.png",
+   "sha256": "a25273ec84a56281aebe0434d1bb22d9a37b7ec1bb93de43a2aa64c9194fcd4f",
+   "kutu": [
+    26,
+    564,
+    1513,
+    976
+   ],
+   "ad": "dag-2",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/dag-2.webp",
+     "boyut": [
+      260,
+      72
+     ],
+     "bayt": 10204
+    }
+   ],
+   "not": ""
+  },
+  {
+   "kaynak": "dag.kume.4.png",
+   "sha256": "0bb317f1b8d1f6502a8ab3c174fa815a9724691d76f15f370ecf3804f64ef1f1",
+   "kutu": [
+    1,
+    870,
+    1532,
+    1214
+   ],
+   "ad": "dag-4",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/dag-4.webp",
+     "boyut": [
+      280,
+      63
+     ],
+     "bayt": 10838
+    }
+   ],
+   "not": "Çok yassı (5,2:1): yalnız uzun sıradağlarda, en az 60 birim genişlikte."
+  },
+  {
+   "kaynak": "orman.kume.1.png",
+   "sha256": "a0ce597205500965c150878fec55b42e36eb684277b10cf4bc509b57c4910eee",
+   "kutu": [
+    324,
+    317,
+    1203,
+    1222
+   ],
+   "ad": "orman-1",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/orman-1.webp",
+     "boyut": [
+      140,
+      144
+     ],
+     "bayt": 11960
+    }
+   ],
+   "not": "Ağaçların altındaki yeşil yıkama y 1060-1150 arasında yumuşakça silindi."
+  }
+ ],
+ "kagit": {
+  "kaynak": "harita.zemin.2.png",
+  "sha256": "a6430e30b5b14492897e4de36b48439cb52ff620b573dccd0682149716c3f983",
+  "cikti": "üreticiye --kagit ile verilir; zemin.webp içinde",
+  "not": "Kat izi (y 830-910) satır oranıyla, leke (340-385, 1395-1450) ve iki nokta komşu kâğıtla giderildi; ton kodla üretilen kâğıdın tabanına çekildi."
+ }
+}
