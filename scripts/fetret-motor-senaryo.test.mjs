@@ -169,4 +169,28 @@ test("il durumu (harita): sahip, fiilî kontrol, kuşatan, hak iddia eden, hük�
   assert.ok(sonra.bursa.kusatmaIlerlemesi > 0 && sonra.bursa.kusatmaIlerlemesi <= 1);
   assert.deepEqual(sonra.sivas.kontrol, { tur: "asi", kim: "Türkmen beyleri" });
   assert.equal(sonra.sivas.sahip, "mehmed");
+  // Sahibi şehzade olmayan il (Gelibolu Antlaşması'yla Bizans'a geçen Selanik): çökmez, "devlet" olarak döner.
+  // Sürüm 1'in ilk yayınında burada okunan şehzade adı yoktu; harita her güncellemede çöktü, oyun durdu (K-121).
+  d.bolgeler.selanik.sahip = "bizans";
+  const bizans = Object.fromEntries(M.ilDurumu(d, veri).map((x) => [x.id, x])).selanik;
+  assert.deepEqual(bizans.kontrol, { tur: "devlet", kim: "bizans" });
+  assert.equal(bizans.hukumdar, veri.aktor.bizans.ad);
+});
+
+test("il durumu her mevsim çizilebilir: dört şehzade, üç akış, gözlemci bot oyunu sonuna kadar", () => {
+  for (const mod of ["tarihi", "esnek", "alternatif"])
+    for (const sehzade of veri.sehzadeSirasi) {
+      let d = M.yeniOyun(veri, { sehzade, mod, zorluk: "sehzade", tohum: `il-durumu-${sehzade}-${mod}` });
+      let adim = 0;
+      for (; !d.sonuc && adim < 200; adim++) {
+        const il = M.ilDurumu(d, veri);
+        for (const x of il) {
+          assert.ok(x.sahip === null || typeof x.hukumdar === "string", `${mod}/${sehzade} adım ${adim}: ${x.id} hükümdarsız`);
+          assert.ok(["sehzade", "devlet", "asi", "sahipsiz"].includes(x.kontrol.tur), `${mod}/${sehzade}: ${x.id} ${x.kontrol.tur}`);
+        }
+        d = M.botAdimi(d, veri);
+      }
+      assert.ok(d.sonuc, `${mod}/${sehzade}: oyun ${adim} adımda bitmedi`);
+      M.ilDurumu(d, veri);
+    }
 });

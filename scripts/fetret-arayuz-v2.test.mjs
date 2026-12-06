@@ -730,6 +730,35 @@ test("harita girdisi ve ipuçları: ham durum haritaya geçer, il ve saray bilgi
   assert.equal(A.ulkeBilgisi("yok-boyle-ulke"), null);
 });
 
+// Sürüm 1'in ilk yayını (K-121): Selanik Bizans'a geçince harita her güncellemede çöktü, oyun 1 Aralık 1402'de durdu.
+// Açılış durumuyla sınanan harita bunu görmedi; burada bütün bir oyunun her mevsiminde haritanın okuduğu her şey okunur.
+test("harita girdisi bütün bir oyun boyunca okunur: her mevsimde il durumu, il ve saray bilgisi, oyun sonu", async () => {
+  const A = await kur();
+  const veri = A.hamVeri();
+  for (const sehzade of ["mehmed", "musa", "isa", "suleyman"]) {
+    A.yeniOyun({ sehzade, tohum: `harita-oyun-${sehzade}` });
+    let d = A.hamDurum();
+    let adim = 0;
+    let devlet = 0;
+    for (; !d.sonuc && adim < 200; adim++) {
+      d = MOTOR.botAdimi(d, veri);
+      A.durumYaz(d);
+      const g = A.haritaGirdisi();
+      assert.ok(g && g.durum === A.hamDurum(), `${sehzade} adım ${adim}: harita girdisi`);
+      const il = MOTOR.ilDurumu(g.durum, veri);
+      devlet += il.filter((x) => x.kontrol.tur === "devlet").length;
+      for (const id of veri.bolgeSirasi) {
+        const b = A.ilBilgisi(id);
+        assert.ok(b.asi || b.sahipAd === null || typeof b.sahipAd === "string", `${sehzade} adım ${adim}: ${id} sahibi`);
+      }
+      for (const id of Object.keys(veri.aktor)) assert.ok(A.ulkeBilgisi(id), `${sehzade} adım ${adim}: ${id}`);
+    }
+    assert.ok(d.sonuc, `${sehzade}: oyun ${adim} adımda bitmeli`);
+    assert.ok(A.oyunSonu()?.durum, `${sehzade}: oyun sonu okunur`);
+    if (sehzade !== "suleyman") assert.ok(devlet > 0, `${sehzade}: oyunda şehzade olmayan sahipli il (Bizans'ın Selanik'i) görülmeli`);
+  }
+});
+
 test("bütün bir oyun sonuna kadar oynanır (bugünkü motor: dört şehzade)", async (t) => {
   const A = await kur();
   if (A.yigin) {

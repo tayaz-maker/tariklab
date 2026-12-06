@@ -34,7 +34,7 @@ Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve
 | `dom.js` | Küçük DOM ve sayı yardımcıları |
 | `v2.css` | Yalnız jeton kullanır (ham renk ve ham z-index yok; testle denetlenir) |
 
-Sınamalar: `scripts/fetret-arayuz-v2.test.mjs` (node --test) ve `scripts/fetret-mobil-matris.mjs` (Playwright).
+Sınamalar: `scripts/fetret-arayuz-v2.test.mjs` (node --test), `scripts/fetret-mobil-matris.mjs` (Playwright) ve `scripts/fetret-arayuz-v2-browser.mjs` (Playwright: görünür düğmelerle ilk mevsimin ötesi; dört bot oyunu her mevsim arayüze yazılarak sonuna kadar, K-121).
 
 ---
 
