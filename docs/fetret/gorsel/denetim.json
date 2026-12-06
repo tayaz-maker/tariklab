@@ -1,0 +1,626 @@
+{
+ "aciklama": "Grok ham görsel denetimi (PR #367, varlik/ham/). 1. tur (batch 1-34): her görsele bir denetçi ajan baktı; işaretlenen her sorunu ikinci, şüpheci bir ajan yeniden doğruladı. 2. tur (PARTİ 7 ve PARTİ 8'in ilk üç görseli, ce4cc5a3 ve ffc02ebc): her görsele iki ayrı denetçi (teknik ve dönem) tam çözünürlükte baktı; ayrıştıkları yerde kırpımlara bakılarak karar verildi (DENETIM.md). karar: gecer (dönüştürüldü), parti8 (Grok'a PARTİ 8 ile gidecek), fable (tarih denetimini bekliyor; Fable onaylarsa PARTİ 8'e girer), kullanilmaz (dosya kullanılmıyor). not: geçen görseldeki küçük, engel olmayan gözlem. fableSorusu: tarih denetimi gereken soru (karara katılmadı).",
+ "tarih": "2026-12-04",
+ "gorseller": {
+  "genel.akin": {
+   "tur": "olay",
+   "karar": "parti8",
+   "neden": "Köy Orta Avrupa köyü: sivri çan kulesi",
+   "fableSorusu": "Akın sahnesinde hedef köyün Macaristan/Hırvatistan gibi bir Latin Hristiyan bölgesi olması (sivri kuleli kilise) 1402-1413 akınları için kabul edilebilir mi, yoksa köy Balkan/Rum tipi (kubbeli kilise, düz damlı evler) mi olmalı?"
+  },
+  "genel.av": {
+   "tur": "olay",
+   "karar": "parti8",
+   "neden": "Avcılar Batı Avrupa giysili (geniş şapka, düğmeli ceket)",
+   "fableSorusu": "Avcıların giysisi (geniş kenarlı şapka, beyaz gömlek yakası, Batı tarzı ceket) 'modern giysi' sayılıp çağ dışı (REDDET) mı işlenmeli?"
+  },
+  "genel.casus": {
+   "tur": "olay",
+   "karar": "parti8",
+   "neden": "Camlı sokak feneri; Gotik Avrupa sokağı"
+  },
+  "genel.cenaze": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "15. yy başı Anadolu Müslüman cenazesinde siyah başlıklı uzun cüppeli tek sıra yas alayı uygun mu, yoksa gündelik giysili erkeklerin tabutu omuzlayarak taşıması mı gösterilmeli?"
+  },
+  "genel.divan": {
+   "tur": "olay",
+   "karar": "gecer"
+  },
+  "genel.dugun": {
+   "tur": "olay",
+   "karar": "parti8",
+   "neden": "Sol üçte birde yüzler (metin kutusu üstüne gelir)",
+   "fableSorusu": "1402-1413 Osmanlı/Anadolu Müslüman düğününde kadın-erkek karışık avlu töreni ve gelinin krem-beyaz elbise ile tül duvağı uygun mu? Gelin kırmızı duvak/renkli giysiyle, kadınlar ayrı mı gösterilmeli; yoksa sahne Balkan Hristiyan düğünü olarak mı okunmalı?"
+  },
+  "genel.elci": {
+   "tur": "olay",
+   "karar": "gecer",
+   "not": "PARTİ 7 ile Çin mimarisi gitti. Gökyüzü altın benekli koyu lacivert, gün ışığıyla uyumsuz; kirişteki kıvrım şeridi yalnız 4-6 kat büyütmede harfe benziyor; atların bacakları karışık.",
+   "fableSorusu": "Ahşap konsollu revak ve kasnaklı kubbe 1402-1413 Bursa ya da Edirne saray avlusu için uygun mu? Sarığın tepesinden çıkan uzun sivri külahlar ve büyük yuvarlak beyaz sarıklar dönem için doğru mu? Kabul avlusunda, halının yanında atlıların durması olası mı?"
+  },
+  "genel.hasat": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "Arka plandaki köy (dik beşik çatılar, piramit külahlı kare taş kule) 15. yüzyıl başı Rumeli/Balkan köyü olarak kabul edilebilir mi, yoksa Orta Avrupa köyü mü sayılır? Orakçıların başlık ve kapüşonları Batı Avrupa köylüsü tipinde; bölge için sorun olur mu?"
+  },
+  "genel.hazine": {
+   "tur": "olay",
+   "karar": "gecer",
+   "not": "PARTİ 8'in ilk partisiyle (ffc02ebc) cam lamba, Gotik tonoz ve Rönesans giysisi gitti. Kâtip örtülü yüksek masada yazıyor, örtü İtalyan nar desenli damaskaya benziyor; kalem dolma kaleme benziyor; oda tonozlu değil.",
+   "fableSorusu": "Kâtip yüksek masada mı, yoksa rahle ya da diz üstünde mi yazmalı? Defter uzun, dar Osmanlı defteri biçiminde mi olmalı? Lacivert-altın damaska örtü fazla Avrupalı mı?"
+  },
+  "genel.isyan": {
+   "tur": "olay",
+   "karar": "gecer",
+   "not": "PARTİ 7 ile fachwerk ve Gotik kilise gitti. Sol üçte birde kalabalığın ilk iki figürü ve uzakta küçük bir kol; bir çatıda anlamsız küçük bir direk.",
+   "fableSorusu": "Kafesli ahşap cumbalar ve tek şerefeli, konik külahlı ince minare 15. yüzyıl başı bir Anadolu kasabası için uygun mu, yoksa daha geç biçimler mi?"
+  },
+  "genel.kis": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "Köy evleri çok pencereli, iki katlı, düzenli Osmanlı-Balkan konak tipinde (Safranbolu benzeri). Bu ev tipi 1402-1413 için fazla geç mi (18-19. yy) görünüyor?"
+  },
+  "genel.kitlik": {
+   "tur": "olay",
+   "karar": "gecer",
+   "not": "PARTİ 7 ile fachwerk ve kilise gitti. Sol üçte birin sağ kenarında yüzü seçilen küçük bir yolcu (olay penceresinde görsel üst banttır, metin üstüne gelmez); çatıda üç ayaklı anlamsız bir nesne; cumbalarda çok bölmeli camlı pencereler; minare âleminde çok küçük bir çentik.",
+   "fableSorusu": "Sıradan kasaba evlerinde çok bölmeli camlı pencere 1402-1413 Anadolu'su için uygun mu, yoksa ahşap kepenk ya da kafes mi olmalı? Moloz taş evlerde ahşap cumba bu döneme mi, daha geç bir döneme mi ait?"
+  },
+  "genel.kusatma": {
+   "tur": "olay",
+   "karar": "parti8",
+   "neden": "Sol üçte birde komuta grubu; Batı Avrupa kalesi",
+   "fableSorusu": "Ön plandaki atlılar Batı tipi tam plaka zırh ve bascinet/sallet benzeri miğferlerle çizilmiş, sancaklar kırmızı/koyu. Bunlar Osmanlı kuşatma ordusu olarak kabul edilebilir mi? Konik külahlı kuleleri olan bir sur 1402-1413 Rumeli/Bizans kuşatması için savunulabilir mi?"
+  },
+  "genel.liman": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "Gemiler kadırgadan çok Viking tipi bindirme gövdeli, kıvrık ve yüksek pruvalı teknelere benziyor (latin yelkenli ve kürekli). 15. yy başı Ege/Karadeniz kadırgası olarak kabul edilebilir mi? Büyük gemi direğindeki mavi zemin üstündeki sarı haç/yıldız benzeri bayrak simgesi kimin bayrağı sayılır?"
+  },
+  "genel.medrese": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "Revak sütunlarında klasik (Korint benzeri) başlıklar var. 15. yy başı Anadolu medresesinde devşirme malzeme olarak kabul edilebilir mi?"
+  },
+  "genel.ordugah": {
+   "tur": "olay",
+   "karar": "gecer"
+  },
+  "genel.pazar": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "Bazı figürlerde fese benzeyen kırmızı başlıklar var (sağ ön planda ve sırada). Bunlar dönem için kırmızı börk/külah sayılabilir mi? Arka plandaki ince kalem tipi minare 1402-1413 için uygun mu?"
+  },
+  "genel.salgin": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "Avlu kare çan kulesi (kampanil), sivri kemerli revak ve servilerle İtalyan/Latin manastırı görünümünde. Salgın sahnesi için Bizans ya da Latin Ege bağlamında kabul edilebilir mi, yoksa Anadolu-Osmanlı mimarisi mi istenmeli?"
+  },
+  "genel.tekke": {
+   "tur": "olay",
+   "karar": "gecer"
+  },
+  "genel.yangin": {
+   "tur": "olay",
+   "karar": "parti8",
+   "neden": "Demir kol üstünde camlı fener (yasak), sol üçte birde parlak odak; dumanın içinde sivri kuleli, haçlı bir kilise silueti (eski Gotik kulenin kalıntısı)",
+   "fableSorusu": "Hımış (ahşap iskelet, sıva dolgu) üst kat ve çıkmalar bu dönem için uygun mu? Perçinli, telli madeni kovalar mı, yoksa ahşap ya da deri kova mı olmalı? Tek şerefeli, konik külahlı minare uygun mu?"
+  },
+  "kapak": {
+   "tur": "kapak",
+   "karar": "parti8",
+   "neden": "Dört şehzade hâlâ aynı yüz (yalnız giysi rengi farklı); taht kaidesindeki kakma bantlarda harfe benzeyen işaretler, başlık alanının içinde",
+   "fableSorusu": "Dört şehzade arasında yaş ve sakal farkı nasıl olmalı (her biri ayrı yüz için)? Olay görsellerinde Musa ve Mehmed sakalsız genç, kapakta dördü de sakallı: hangisi esas? Renkli külah üstüne sarılı büyük yuvarlak beyaz sarık bu dönem için uygun mu? Sedef kakmalı alçak seki ve yığılı minderler taht olarak uygun mu?"
+  },
+  "kisi.bayezid_i": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "I. Bayezid 1402'de esir düştüğünde yaklaşık 42-48 yaşındaydı (doğumu 1354-1360). Portre 60'larında birini gösteriyor; tarif 'yaşlı' diyor. Yıpranmış ama 40'larında bir yüz mü olmalı?"
+  },
+  "kisi.bayezid_pasa": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "kisi.candarli_ali": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "15. yüzyıl başında bir vezir/âlim için bu hacimde geniş, yuvarlak beyaz sarık uygun mu?"
+  },
+  "kisi.candarli_ibrahim": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "kisi.cuneyd": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Kırmızı külahlı sarık ve omuza uzun sarkan sarık ucu (taylasan benzeri) 1400'lerde bir Aydın/Batı Anadolu beyi için uygun mu?"
+  },
+  "kisi.evrenos": {
+   "tur": "portre",
+   "karar": "parti8",
+   "neden": "Zemin açık gri-yeşil, üst köşelerde okra leke, çatlak deseni çok belirgin"
+  },
+  "kisi.ioannes7": {
+   "tur": "portre",
+   "karar": "parti8",
+   "neden": "Taç bandında Gotik sivri kemerli nişler ve içlerinde küçük figürler (Batı Gotik kuyumcu işi)",
+   "fableSorusu": "Taç: açık, silindirik bant taç yerine kubbeli ve sarkıtlı (pendilia) bir taç mı olmalı? Altın şeritli koyu lacivert manto yerine loros ya da başka bir imparatorluk giysisi mi gerekir? PARTİ 8 maddesi şimdilik yalnız Gotik kemerleri kaldırıyor; yanıta göre taç tarifi eklenir."
+  },
+  "kisi.isa": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "kisi.isa.yasli": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "kisi.isfendiyar": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "İsfendiyar Bey 1439-40'a kadar hüküm sürdü. Oyun 1402-1413 yıllarını kapsıyor. Onu yaklaşık 70 yaşında, 'çok yaşlı' göstermek dönemle tutarlı mı?"
+  },
+  "kisi.karamanoglu_mehmed": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Kenarı işlemeli, sarıksız silindirik keçe börk (yaklaşık baş yüksekliğinde). Bu başlık 15. yüzyıl başında bir Karamanoğlu beyi için uygun mu, yoksa börk üstüne sarık mı beklenir?"
+  },
+  "kisi.kor_sah_melik": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "kisi.manuel2": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Taç kubbe biçimli ve üstünde haç var, ama geç Paleologos taçlarındaki yanlardan sarkan inci pandantifler (pendilia/prependulia) yok. Örneğin Louvre'daki 1403-05 tarihli Manuel II minyatüründe bunlar var. Bu eksiklik kabul edilebilir mi?"
+  },
+  "kisi.mehmed": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Sarığın altından omuza dökülen gür, kıvırcık, açıkta saç 15. yüzyıl başı Osmanlı şehzadesi için uygun mu? Sarık yuvarlak, yumuşak, keçe külah gibi bir biçimde; bu da uygun mu?"
+  },
+  "kisi.mehmed.yasli": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Genç hâldeki soru burada da geçerli: sarık altından açıkta kalan gür, kıvırcık saç dönem için uygun mu?"
+  },
+  "kisi.mihaloglu_mehmed": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Bir akıncı beyi için sivri tolga ile örme zırh, altın şeritli lacivert kaftan uygun mu, yoksa börk ya da kalpak daha mı yerinde?"
+  },
+  "kisi.mircea": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Cozia freskinde Mircea taçlı, uzun saçlı ve Batı tarzı giysili gösteriliyor. Altın şeritli kürk kalpak 1400 dolayı Eflak voyvodası için uygun mu, yoksa taç mı tercih edilmeli?"
+  },
+  "kisi.murad": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Bir şehzadenin işlemeli takkenin altından açıkta kalan kıvırcık saçı ve dik yakalı, işlemeli safran kaftanı 1410'lar için uygun mu?"
+  },
+  "kisi.musa": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "kisi.musa.yasli": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "kisi.mustafa": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Sarığın tepesinden görünen kırmızı külah/börk 1400'ler Osmanlı şehzadesi için uygun mu, yoksa izleyiciye sonraki dönemin Kızılbaş tacını mı çağrıştırır?"
+  },
+  "kisi.orhan": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Sarıksız, altın işlemeli küçük takke (sarıksız başlık) 15. yy başında 14 yaşlarında bir şehzade için olası mı?"
+  },
+  "kisi.pasa_yigit": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "kisi.seyh_bedreddin": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "kisi.sigismund": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Kırmızı cübbenin dik, boynu saran yakası 1400'ler Macar kraliyet giysisine uygun mu? Kahverengi saç ve kısa sakal, Sigismund'un bilinen sarışın ve çatal sakallı ikonografisinden uzak; bu bilinçli bir uzaklaşma olarak kabul edilebilir mi?"
+  },
+  "kisi.stefan": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Sivri konik miğfer ile tam zincir başlık ve pelerin birleşimi daha çok 11-13. yüzyıl görünümü veriyor. 1400 dolayında bir Sırp despotu için bascinet ve plaka öğeler mi, yoksa despot tacı ve kaftanı mı daha doğru olur? 'Geç ortaçağ Balkan şövalye zırhı' tarifi bu hâliyle karşılanmış sayılır mı?"
+  },
+  "kisi.suleyman": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Ortadan kapanan dik yakalı ve altın şeritli kaftan, 15. yüzyıl başı Osmanlı kesiminden çok 19. yüzyıl oryantalist ya da şervani görünümünde; çapraz kapanan kaftan daha mı doğru olur? Sarığın altından omza dökülen uzun kıvırcık saç ile sakalsız, yalnız bıyıklı şehzade görünümü dönem için uygun mu?"
+  },
+  "kisi.suleyman.yasli": {
+   "tur": "portre",
+   "karar": "parti8",
+   "neden": "Genç hâliyle neredeyse aynı; 10 yaş büyük görünmüyor",
+   "fableSorusu": "Şehzadenin hükümdarlık iddiası döneminde (yaklaşık 1402-1411) tam sakal bırakması beklenir mi? Yaşlı hâlde sakalın uzunluğu ve biçimi buna göre mi belirlenmeli?"
+  },
+  "kisi.timur": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Lameller omuzluk yalnızca bir omuzda, öbür omuzda yalnızca kaftan ve kayış var; bu asimetrik zırh Timurlu dönem için olası mı? Ayrıca yüz tipi, Barlas Türk-Moğol kökenli Timur için uygun bir 'Orta Asyalı' tasvir sayılır mı?"
+  },
+  "kisi.yakub2": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Portre 60 yaş civarında bir bey gösteriyor. II. Yakub'un 1402-1413 arasındaki tahmini yaşı bu görünüme uyuyor mu? Sarık orta büyüklükte ve yuvarlak; dev kavuk değil, ama 'küçük sarık' tarifinden biraz büyük. Germiyan beyi için uygun mu?"
+  },
+  "kr.ali_pasa_olumu": {
+   "tur": "olay",
+   "karar": "gecer",
+   "not": "PARTİ 7 ile Gotik avlu gitti, türbe geldi. Saçak altındaki oyma friz 2-3 kat büyütmede sahte yazıya benziyor, 1:1'de ve oyun boyunda süs bandı; ön plandaki su birikintisi göl gibi; yolda koyu çamur lekesi.",
+   "fableSorusu": "Türbe gerçek Çandarlı türbesine (yeri ve biçimi) benzemeli mi, yoksa genel bir sekizgen kümbet yeterli mi? Kukuletalı koyu pelerinli üç yaslı Hristiyan keşişi gibi mi okunuyor; sarık ya da derviş külahı mı giymeli?"
+  },
+  "kr.ankara_savasi": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "Sancaklar lacivert zemin üzerinde altın, zambak ya da arma benzeri amblemler taşıyor; bu Osmanlı veya Timurlu ordusu için uygun mu? Filler üzerindeki taçlı biniciler Timurlu fil birliği için kabul edilebilir mi?"
+  },
+  "kr.bayezid_olumu": {
+   "tur": "olay",
+   "karar": "gecer"
+  },
+  "kr.bursa_yagmasi": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "Şehirde çok sayıda ince kalem minare ve büyük merkezi kubbeler var; görüntü 16. yüzyıl sonrası klasik Osmanlı ya da Kudüs/Levant siluetini andırıyor (düz damlı taş evler, kurak zeytinlik tepeler). 1402 Bursası (Uludağ eteğinde, yeşil çevreli) için kabul edilebilir mi?"
+  },
+  "kr.camurlu": {
+   "tur": "olay",
+   "karar": "gecer"
+  },
+  "kr.edirne_1410": {
+   "tur": "olay",
+   "karar": "parti8",
+   "neden": "Kasaba Orta Avrupa Gotik kasabası"
+  },
+  "kr.gelibolu_antlasmasi": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "Gemi yelkenindeki hilal (Osmanlı gemisi için hilal simgesi 1403 Gelibolu Antlaşması döneminde uygun mu?) ve elçilerin Rönesans tipi siyah bere/cübbeleri dönem için doğru mu? Ayrıca gemi tipi (karaka benzeri) kadırga yerine kabul edilebilir mi?"
+  },
+  "kr.incegiz": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "Önde atlının başındaki geniş kenarlı demir başlık (Batı tipi 'chapel de fer') Osmanlı/Anadolu kuvvetleri için uygun mu, yoksa Bizans/Batı birliği gibi mi okunur?"
+  },
+  "kr.isa_olumu": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "Kapı solundaki asılı fener metal kafesli, cam panelli bir fener (Mağrip tipi). Cam şişeli gaz lambası değil, mum/kandil feneri gibi; 15. yy başı Anadolu için bu tip camlı duvar feneri uygun mu?"
+  },
+  "kr.istanbul_kusatmasi_1411": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "Surlar tek sıra, kare burçlu düz bir duvar olarak çizilmiş; İstanbul kara surlarının çift sur + hendek yapısı yok. Bu sadeleştirme kabul edilebilir mi?"
+  },
+  "kr.ittifak_1413": {
+   "tur": "olay",
+   "karar": "parti8",
+   "neden": "Beyler İtalyan tüccar gibi giyinmiş; sarık/börk yok"
+  },
+  "kr.karaman_bursa": {
+   "tur": "olay",
+   "karar": "gecer"
+  },
+  "kr.kosmidion": {
+   "tur": "olay",
+   "karar": "parti8",
+   "neden": "Şehir siluetinde Gotik sivri kuleler",
+   "fableSorusu": "Süvariler Batı tipi plaka zırh ve şapkamsı miğferlerle, mavi flamalı mızraklarla çizilmiş. 1410 Kosmidion çarpışmasındaki Osmanlı süvarileri için bu görünüm kabul edilebilir mi?"
+  },
+  "kr.mehmed_bursaya_girer": {
+   "tur": "olay",
+   "karar": "parti8",
+   "neden": "Ana konu (atlı şehzade, sancaklar) sol üçte birde"
+  },
+  "kr.mehmed_edirne_culus": {
+   "tur": "olay",
+   "karar": "gecer",
+   "not": "PARTİ 8'in ilk partisiyle (ffc02ebc) Avrupa kralı gitti. Sol yarıda Korint başlıklı, çapraz tonozlu revak (Bizans ya da Romanesk havası, çoğu sol üçte birde); zeminde küçük koyu leke; salonda başka kimse yok.",
+   "fableSorusu": "Korint başlıklı sütunlu salon 1413 Edirne sarayı için uygun mu (devşirme Bizans yapısı), yoksa kubbeli ya da ahşap tavanlı bir Osmanlı salonu mu olmalı? Mehmed burada sakalsız genç, kapakta sakallı: hangisi esas? Cülus sahnesinde saray adamı olmaması uygun mu?"
+  },
+  "kr.musa_culus": {
+   "tur": "olay",
+   "karar": "fable",
+   "neden": "Arka plandaki siluette büyük merkezi kubbeli cami ve iki şerefeli ince kalem minare; iki denetçi de çağ dışı buldu. Bu bir tarih yargısı: karar Fable'ın.",
+   "fableSorusu": "1411 Edirne'si için büyük merkezi kubbeli cami ve iki şerefeli ince minare çağ dışı mı? Çağ dışıysa siluet ne olmalı (çok kubbeli cami, Bizans surları, yalnız tepeler ve gökyüzü)? Korint başlıklı, sivri kemerli revak uygun mu? Musa burada sakalsız genç, kapakta sakallı: hangisi esas?"
+  },
+  "kr.musa_eflaka_gecer": {
+   "tur": "olay",
+   "karar": "gecer"
+  },
+  "kr.sehzadelerin_kacisi": {
+   "tur": "olay",
+   "karar": "gecer"
+  },
+  "kr.silivri_antlasmasi": {
+   "tur": "olay",
+   "karar": "gecer"
+  },
+  "kr.son_gecis": {
+   "tur": "olay",
+   "karar": "parti8",
+   "neden": "Gemiler Kuzey Avrupa uzun gemisi; kadırga olmalı",
+   "fableSorusu": "1400'lerin başında Bizans kadırgası nasıl görünmeli (latin yelken mi, kare yelken mi)? Yelkendeki altın uçları genişleyen haç (cross pattée) Bizans gemisi için uygun bir simge mi?"
+  },
+  "kr.suleyman_bursayi_alir": {
+   "tur": "olay",
+   "karar": "gecer"
+  },
+  "kr.suleyman_olumu": {
+   "tur": "olay",
+   "karar": "parti8",
+   "neden": "Arkada fachwerk evli Kuzey Avrupa kasabası"
+  },
+  "kr.suleyman_rumeliye_gecer": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "Gemi flamasındaki hilal ve sağdaki büyük lacivert sancaktaki altın arma benzeri simge, 1400'lerin başındaki Osmanlı (Süleyman Çelebi) donanması ve sancağı için uygun mu?"
+  },
+  "kr.timur_yarliklari": {
+   "tur": "olay",
+   "karar": "parti8",
+   "neden": "Cam şişeli lambalar ve fener; sol üçte bir dolu",
+   "fableSorusu": "Hükümdarın sarığındaki siyah tüylü sorguç Timur dönemi (1402) için uygun mu?"
+  },
+  "kr.ulubat": {
+   "tur": "olay",
+   "karar": "gecer",
+   "fableSorusu": "Ulubat'taki iki Osmanlı şehzade ordusu için çanak miğferli, cüppeli, Avrupa armalı sancaklı asker görünümü kabul edilebilir mi?"
+  },
+  "kr.yenisehir": {
+   "tur": "olay",
+   "karar": "parti8",
+   "neden": "Tek ordugâh var; karşı karşıya iki ordugâh olmalı",
+   "fableSorusu": "Sancaklardaki zambak (fleur-de-lis) armaları ve uçlu tepelikli Avrupa tipi köşk çadırlar, Yenişehir'deki Osmanlı şehzade ordugâhları için uygun mu, yoksa bu armalar kaldırılmalı mı?"
+  },
+  "og": {
+   "tur": "kapak",
+   "karar": "kullanilmaz",
+   "neden": "kapak.png ile bayt bayt aynı dosya; og görseli (1200x630) kapaktan kırpılır"
+  },
+  "tip.alim.1": {
+   "tur": "portre",
+   "karar": "parti8",
+   "neden": "Yüz çok aşağıda (göz %41); kırpma düzeltemiyor",
+   "fableSorusu": "Dik yakalı, önü gizli patlı kahverengi cüppe kesimi 15. yüzyıl başı bir Anadolu âlimi için uygun mu?"
+  },
+  "tip.alim.2": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.alim.3": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Dışa kıvrık açık yakalı iç gömlek 15. yüzyıl başı için uygun mu?"
+  },
+  "tip.anadolu_beyi.1": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Sarıksız keçe börk/başlık 15. yüzyıl başı bir Anadolu beyi için uygun mu?"
+  },
+  "tip.anadolu_beyi.2": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.anadolu_beyi.3": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Sarıksız, nakışlı küçük takke 15. yüzyıl başı bir Anadolu beyi için uygun mu?"
+  },
+  "tip.bizansli.1": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Başı açık, işlemeli yakalı lacivert cübbeli saray adamı: geç Paleologos saray giyimi için başlık (skiadion vb.) gerekli mi, yoksa başı açık hali kabul edilebilir mi?"
+  },
+  "tip.bizansli.2": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "İnci dizili beyaz takke Bizanslı yaşlı memur için uygun mu (geç Bizans skiadion/kalyptra yerine başka bir kültürün takkesi gibi okunabilir mi)?"
+  },
+  "tip.bizansli.3": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Kubbe biçimli, ortası haç madalyonlu miğfer ve zincir zırh 1400'ler Bizans askeri için uygun mu? Miğferdeki haçlı yuvarlak madalyon kabul edilebilir mi?"
+  },
+  "tip.eflakli.1": {
+   "tur": "portre",
+   "karar": "gecer",
+   "not": "PARTİ 7 ile çerçeve gitti. Göz çizgisi kırpmadan sonra %36,8 (hedef %30-34); zemin lacivert yerine gri-yeşil; üst kenarda çok hafif kararma (çerçeve değil).",
+   "fableSorusu": "Uzun, kıvırcık siyah kürk kalpak ve kıvrık bıyık 1400 dolayı bir Eflak boyarına mı uyuyor, yoksa daha geç bir dönemi mi çağrıştırıyor? Boyar için kürk yakalı kaftan gibi daha zengin bir giysi mi beklenir?"
+  },
+  "tip.eflakli.2": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Geniş yuvarlak kürk kalpak, içte açık renkli devrik yakalı gömlek/atkı ve Orta Asyalı izlenimi veren yüz hatları Eflaklı yaşlı boyar olarak okunuyor mu, yoksa Timurlu/bozkır tipine mi benziyor?"
+  },
+  "tip.eflakli.3": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.hatun.1": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Kadının başında kırmızı taşlı, yüksek, altın bir taç var; altında kırmızı ve lacivert bantlı bir başlık. Bu biçim Bizans ya da Doğu Avrupa tacını andırıyor. 15. yüzyıl başında Türk-Anadolu soylu bir hatun için uygun bir başlık mı?"
+  },
+  "tip.hatun.2": {
+   "tur": "portre",
+   "karar": "parti8",
+   "neden": "Peçe geride, saç açıkta (tarif: saç örtülü)",
+   "fableSorusu": "Peçe altında saçın önden açık görünmesi dönem için uygunsa karar 'gecer'e çevrilebilir. 15. yüzyıl başı Anadolu soylu kadını için kabul edilebilir mi?"
+  },
+  "tip.hatun.3": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.kadi.1": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.kadi.2": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.kadi.3": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.komutan.1": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Sivri miğferin altına sarılmış mavi-altın sarık bandı ve şerit şerit sarkan zincir perde, 1402-1413 arasının bir Osmanlı ya da beylik komutanı için uygun mu?"
+  },
+  "tip.komutan.2": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Komutanın başı açık ve saçı kısa, kıvırcık, oldukça modern bir kesim. Grok isteminde miğfer yok. 1402-1413 arasında başı açık bir Müslüman komutan portresi kabul edilebilir mi, yoksa börk, sarık ya da miğfer mi eklenmeli?"
+  },
+  "tip.komutan.3": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Kaftanın dik (mandarin) yakası, yakadaki kordon ilikli kapama ve kıvrık uçlu bıyık 19. yüzyıl askerî üniformasını andırıyor. 1402-1413 arasının bir komutanı için bu kesim kabul edilebilir mi?"
+  },
+  "tip.latin_elci.1": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.latin_elci.2": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.latin_elci.3": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.sehzade_cocuk.1": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Sarıksız, işlemeli mavi takke ve dik yakalı dar kaftan 15. yy başında bir Osmanlı çocuk şehzade için uygun mu?"
+  },
+  "tip.sehzade_cocuk.2": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.sehzade_cocuk.3": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Dik kenarlı, düz tepeli, silindir biçimli koyu işlemeli başlık (fes ya da kalpak benzeri) 15. yy başı Osmanlı şehzadesi için uygun mu, yoksa sonraki dönemi mi çağrıştırıyor?"
+  },
+  "tip.seyh.1": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Başlık sarık gibi sarılmış kalın yün/keçe bir sargı (istemde 'small cap'). 1400'lerde Anadolu'daki bir tarikat şeyhi için uygun mu, yoksa keçe külah/tac mı beklenir?"
+  },
+  "tip.seyh.2": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.seyh.3": {
+   "tur": "portre",
+   "karar": "parti8",
+   "neden": "İki yaka şeridinde sahte Arapça yazıya benzeyen altın işleme (genel görünümde de seçiliyor); zeminde çatlak ağı",
+   "fableSorusu": "Sarığın içinde görünen keçe tac ya da sikke olmalı mı? Çizgili açık renk sarık uygun mu? (1. turdaki soru da açık: geniş altın yaka şeridi zahit şeyh imgesiyle çelişir mi? PARTİ 8 şeridi sade kumaş yapıyor.)"
+  },
+  "tip.sirp.1": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Tek parça, sivri tepeli, burunluğu olmayan miğfer ile zincir enselik ve yuvarlak tokalı pelerin 1400'lerin Sırp şövalyesi için uygun mu? Bu miğfer Rus/Kiev tipini, daha erken bir dönemi çağrıştırıyor; dönemin Balkan şövalyesinde basinet beklenebilir."
+  },
+  "tip.sirp.2": {
+   "tur": "portre",
+   "karar": "parti8",
+   "neden": "Zeminde büyük açık renkli düğüm motifi ve kafes şeridi"
+  },
+  "tip.sirp.3": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Zincir zırh üstüne giyilen, sırma şeritli kısa kollu tabard (Batı tarzı surcoat) 15. yy başı Sırp silahtarı için uygun mu?"
+  },
+  "tip.timurlu.1": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Miğferin alnından yüzün önüne ve yanlarına sarkan metal plaka saçağı 15. yüzyıl başı Timurlu miğferine uyuyor mu?"
+  },
+  "tip.timurlu.2": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Altın sırmalı, düz tepeli silindirik takke (bugünkü Özbek doppasına benziyor), 15. yüzyıl başı Timurlu soylusu için uygun mu, yoksa sarık veya kürk kenarlı başlık mı olmalı? Ayrıca 'zırh/başlık' tarifinde zırh yok; soylu varyantı için yalnız başlık yeterli mi?"
+  },
+  "tip.timurlu.3": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Avrupalı görünümlü yüz, Timurlu genç süvari tipi olarak kabul edilebilir mi (ordudaki Fars/Tacik unsuru), yoksa Orta Asyalı yüzle yeniden mi üretilmeli?"
+  },
+  "tip.turkmen_beyi.1": {
+   "tur": "portre",
+   "karar": "parti8",
+   "neden": "Zeminde sahte kufi yazı blokları; ışık sağdan"
+  },
+  "tip.turkmen_beyi.2": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.turkmen_beyi.3": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.uc_beyi.1": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.uc_beyi.2": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Başı açık; uzun, geriye taranmış saç, kalın pala bıyık ve kürk yakalı brokar kaftanla bir 17-19. yüzyıl Macar/Leh soylusunu andırıyor. 1400'lerde başı açık Müslüman bir uç beyi ne kadar olası; başlık (börk/sarık) eklenmeli mi?"
+  },
+  "tip.uc_beyi.3": {
+   "tur": "portre",
+   "karar": "gecer",
+   "not": "PARTİ 7 ile çerçeve gitti. Zemin #16324A'dan koyu; üst kenarda çok hafif kararma (çerçeve değil).",
+   "fableSorusu": "Sarıksız, zincir enseliksiz düz konik demir miğfer ve kukuletalı koyu yün pelerin (kepenek benzeri) 15. yüzyıl başı bir uç beyi için uygun mu? Pelerin Batılı bir keşiş cüppesi gibi mi okunuyor?"
+  },
+  "tip.vezir.1": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Sarık geniş ve yuvarlak, yaklaşık baş boyunda (dev kavuk değil). Fetret dönemi bir vezir için bu hacimde bir sarık uygun mu?"
+  },
+  "tip.vezir.2": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Sarık geniş ve yuvarlak, yaklaşık baş boyunda. Fetret dönemi vezir sarığı için bu hacim uygun mu?"
+  },
+  "tip.vezir.3": {
+   "tur": "portre",
+   "karar": "gecer"
+  },
+  "tip.yeniceri.1": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Haç biçimli düz balçaklı, topuzlu, Avrupa tipi bir kılıç kabzası var; erken yeniçeri için uygun mu, yoksa kılıç mı olmalı? Ayrıca börk arka sarkıtması (yatırtma) olmayan düz silindir; erken ak börk için bu biçim yeterli mi?"
+  },
+  "tip.yeniceri.2": {
+   "tur": "portre",
+   "karar": "parti8",
+   "neden": "Uzun börk yüzü aşağı itiyor (göz %43); kırpma düzeltemiyor",
+   "fableSorusu": "1402-1413 döneminde yeniçeri börkü arkaya sarkan yatırtmasız, ön kaşıklıksız düz uzun külah olarak çizilebilir mi? Bu biçim Mevlevi sikkesini andırıyor; tip için yatırtma eklenmeli mi?"
+  },
+  "tip.yeniceri.3": {
+   "tur": "portre",
+   "karar": "gecer",
+   "fableSorusu": "Kenarı kıvrık, tüylü yumuşak beyaz takke 15. yy başı acemi/genç yeniçeri için kabul edilebilir bir börk biçimi mi, yoksa tip tutarlılığı için uzun ak börk mü şart? Börk altından görünen uzun kıvırcık saç dönemin yeniçerisi için uygun mu?"
+  }
+ }
+}

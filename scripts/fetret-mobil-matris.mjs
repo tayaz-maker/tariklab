@@ -1,0 +1,850 @@
+// FETRET arayüz v2 mobil test matrisi: v2 kabuğu (arayuz/v2/index.html?v2=1) dokuz ekran boyunda (ve incelemeden
+// eklenen iki dar yatay telefonda: 568x320, 480x320), altı durumda açılır; bu iki dar yatay telefonda bir de yük
+// durumu denetlenir. Sonra davranış denetimleri ve öz sınama.
+// Kullanım: node scripts/fetret-mobil-matris.mjs [--serve public] [--shots <klasör>] [--boy 390x844] [--sehzade musa]
+//
+// Durumlar (her boyda):
+//   senaryo başlangıç akışının 1. adımı: iki senaryo kartı
+//   secim   2. adım, şehzade seçimi (sayfa kaydırılır, aşağıdaki öğeler de görünür hale getirilip denetlenir); senaryo
+//           boydan boya değişir: çift sıradaki boylarda Tarihî (zorluk rozeti ve zafer oranı motor ölçtüyse, tarih özeti,
+//           motorda varsa Sıkı/Esnek akış seçimi), tekte Alternatif (zorluk seçimi)
+//   karar   oyun ekranı, olay penceresi açık (gövde ve alt gezinti inert); "Tarihte" notu açılır, kaynak bağlantıları da denetlenir
+//   panel   pencere "Önce haritaya bak" ile gizlenmiş; telefonda alt çekmece yarım açık, öbür boylarda Hedefler sekmesi
+//   ipucu   Hazine ipucu açık (telefonda alt sayfa, öbür boylarda yüzen kutu)
+//   yuk     (yalnız 600 px'ten dar yatay telefonda) karar çipi görünür, iki tehdit, dört meşruiyet ondalıklı (açılış tarihinde)
+//   divan   bekleyen kararlar verilmiş; telefonda alt çekmece yarım açık, öbür boylarda Divan sekmesi: karar kartları
+// Şehzade her boyda sırayla değişir (dördü de en az iki boyda denenir); ek boylarda sayıları en geniş şehzadeler sabittir;
+// --sehzade hepsini birine çevirir. Oyun kodu sabittir ("matris").
+//
+// Davranış denetimleri. 1280x800: olay penceresinde Tab ve Shift+Tab pencerenin içinde döner (başlıktan, "Tarihte"
+// özetinden ve dışarıdan); karar verilince odak boşa düşmez; "Yeni oyun" odağı seçim başlığına verir; seçim ekranında
+// "Senaryoya dön" odağı seçilen senaryo kartına verir; motor yığınında
+// saat en yüksek hızda akarken tarih ilerler, tarih ipucu fareyle açılır ve açıkken güncellenir; üç yeni oyundan sonra
+// pencereye, belgeye ve medya sorgularına bağlı canlı dinleyici sayısı artmaz. 480x320: klavyeyle açılıp kırpılan ipucu
+// oklar, Home ve End ile kayar. 390x844: üst çubuktaki her ipucu sayfasının adı ve görünür başlığı var.
+//
+// Denetimler (her durumda):
+//   1) konsol hatası, sayfa hatası, yüklenemeyen istek yok
+//   2) yatay taşma yok (düzen kökleri, pencere katmanı ve ipucu kutusu tek tek ölçülür); hiçbir yazı ekranın soluna ya da
+//      sağına taşmıyor (yalnız bilerek yatay kaydırılan [data-yatay-kaydirma] kaplarının içi hariç; v2'de böyle kap yok)
+//   3) kırpılmış yazı yok (overflow hidden/clip ile kesilen ya da üç noktayla biten yazı); yalnız tam metni ipucunda
+//      okunan öğelerde ([data-ipucu] çapası ya da onun içinde) yatayda üç nokta kabul edilir; üç noktasız kesme ve dikey
+//      kırpma orada da sorundur. Kaydırma kapları (auto/scroll) kırpma sayılmaz.
+//   4) üst üste binme yok: her yazının ve her dokunma hedefinin görünen kısmının ortası elementFromPoint ile yoklanır;
+//      üstte kendisi (ya da içindeki bir öğe) olmalı. Katman sırası bilerek örtüşmeye izin verir:
+//      harita her şeyin altında kalabilir; panel ve alt gezinti yalnız pencerenin (inert iken) ve ipucunun altında kalabilir;
+//      üst çubuk, pencere ve seçim ekranı yalnız ipucunun altında kalabilir. inert öğeler yoklanmaz.
+//   5) her dokunma hedefi en az 44x44 px (etiket içindeki radyo/onay kutusunda etiketin kutusu ölçülür)
+//   6) her yazının kendi zeminine karşı kontrastı WCAG AA (normal 4,5; büyük yazı 3); 12 px altı yazı yok.
+//      Devre dışı denetimlerin yazısı WCAG 1.4.3 gereği sayılmaz.
+//   7) oyun durumlarında HUD portresi ekranda, en az 24 px ve üstü örtülmemiş
+//   8) çizilen her arayüz simgesi (<use href="ikonlar.svg#…">) simge kümesinde var (eksik simge sessizce boş çizilirdi)
+//   9) yatay telefonda üst çubuk en çok iki satır
+//  10) hiçbir öğede title özniteliği yok; görünen her iletişim kutusunun (dialog) adı, ipucu sayfasının başlığı var
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { chromium } from "playwright";
+import { createStaticGameServer } from "./static-game-server.mjs";
+
+const arg = (ad, varsayilan) => {
+  const i = process.argv.indexOf(`--${ad}`);
+  return i > 0 ? process.argv[i + 1] : varsayilan;
+};
+const kok = resolve(arg("serve", "public"));
+const cikti = resolve(arg("shots", resolve(process.env.RUNNER_TEMP || "work", "screenshots", "fetret", "v2-matris")));
+mkdirSync(cikti, { recursive: true });
+
+export const BOYLAR = [
+  [320, 568],
+  [360, 640],
+  [390, 844],
+  [412, 915],
+  [768, 1024],
+  [1024, 768],
+  [1280, 800],
+  [1920, 1080],
+  [844, 390],
+];
+/**
+ * İncelemeden eklenen boylar: 600 px'ten dar yatay telefonlar (telefon ve yatay düzen kırılımlarının kesiştiği yer).
+ * Üçüncü öğe şehzade: üst çubuğu en geniş olanlar (yığında sayıları uzun) seçildi.
+ */
+export const EK_BOYLAR = [
+  [568, 320, "mehmed"],
+  [480, 320, "suleyman"],
+];
+const TUM_BOYLAR = [...BOYLAR, ...EK_BOYLAR];
+const SEHZADELER = ["mehmed", "musa", "isa", "suleyman"];
+const SIMGELER = [...readFileSync(resolve(kok, "games/fetret/varlik/ikon/ikonlar.svg"), "utf8").matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);
+assert.ok(SIMGELER.length >= 89, `simge kümesi okunamadı (${SIMGELER.length})`);
+const TOHUM = "matris";
+const tekBoy = arg("boy", null);
+const boylar = tekBoy ? TUM_BOYLAR.filter(([g, y]) => `${g}x${y}` === tekBoy) : TUM_BOYLAR;
+assert.ok(boylar.length, `bilinmeyen boy: ${tekBoy}`);
+const tekSehzade = arg("sehzade", null);
+assert.ok(!tekSehzade || SEHZADELER.includes(tekSehzade), `bilinmeyen şehzade: ${tekSehzade}`);
+
+const sunucu = createStaticGameServer(kok);
+await new Promise((tamam) => sunucu.listen(0, "127.0.0.1", tamam));
+const adres = `http://127.0.0.1:${sunucu.address().port}/games/fetret/arayuz/v2/index.html`;
+const tarayici = await chromium.launch({
+  headless: true,
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined,
+  args: ["--no-sandbox"],
+});
+
+/** Yazı tipleri ve görseller yüklenene, düzen oturana kadar bekler. */
+async function otur(sayfa, ms = 350) {
+  await sayfa.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      [...document.images].filter((r) => r.loading !== "lazy" || r.getBoundingClientRect().top < innerHeight).map((r) => (r.complete ? null : new Promise((t) => (r.addEventListener("load", t, { once: true }), r.addEventListener("error", t, { once: true }))))),
+    );
+  });
+  await sayfa.waitForTimeout(ms);
+}
+
+/**
+ * Yerleşim, okunurluk ve dokunma denetimleri. Sayfanın içinde çalışır; sorunları dizi olarak döner.
+ * `oyun` true ise HUD portresi de denetlenir. `simgeler`: simge kümesindeki kimlikler. `ustSatir`: üst çubuğun en çok
+ * satır sayısı (yalnız yatay telefonda verilir; öbür düzenlerde üst çubuk kendi satırlarına ayrılır).
+ */
+function matrisDenetle({ oyun, simgeler, ustSatir = null }) {
+  const sorunlar = [];
+  const W = innerWidth;
+  const H = innerHeight;
+  if (document.documentElement.scrollWidth > W + 0.5) sorunlar.push(`yatay taşma: ${document.documentElement.scrollWidth} > ${W}`);
+  // Oyun ekranında html ve body overflow:hidden: taşma kaydırma çubuğu açmaz, sessizce kesilir. Düzen kökleri tek tek ölçülür.
+  const KOKLER = "html, body, #v2-kok, [data-is=oyun], .v2-govde, [data-is=ust-cubuk], [data-is=panel], [data-is=panel-govde], [data-is=pencere-katmani], [data-is=olay-penceresi], [data-is=secim], .v2-kart, [data-is=harita], [data-is=alt-gezinti], .v2-ipucu";
+  for (const el of document.querySelectorAll(KOKLER)) {
+    if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) sorunlar.push(`yatay taşma (gizli): ${el === document.documentElement ? "html" : el === document.body ? "body" : el.id ? "#" + el.id : el.getAttribute("data-is") ?? el.className} ${el.scrollWidth} > ${el.clientWidth}`);
+  }
+
+  const ad = (el) => {
+    const s = el.getAttribute("data-is") ?? el.getAttribute("data-sekme") ?? el.getAttribute("data-kaynak");
+    const c = typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : "";
+    return `${el.tagName.toLowerCase()}${c}${s ? `[${s}]` : ""}`;
+  };
+  const yazisi = (el) =>
+    [...el.childNodes]
+      .filter((n) => n.nodeType === 3 && n.textContent.trim())
+      .map((n) => n.textContent.trim())
+      .join(" ");
+  const gorunur = (el) => {
+    if (el.checkVisibility && !el.checkVisibility({ checkVisibilityCSS: true })) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  const susMu = (el) => {
+    // Yalnız ekran okuyucuya yönelik (görsel olarak gizli) öğe: 1x1 kutu ve kırpılmış.
+    const r = el.getBoundingClientRect();
+    return r.width <= 1 && r.height <= 1;
+  };
+
+  // ----------------------------------------------------------------- renk ve kontrast
+  const renkCoz = (c) => {
+    let m = c.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?/);
+    if (m) return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : m[4].endsWith("%") ? parseFloat(m[4]) / 100 : +m[4]];
+    m = c.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?/);
+    if (m) return [m[1] * 255, m[2] * 255, m[3] * 255, m[4] === undefined ? 1 : m[4].endsWith("%") ? parseFloat(m[4]) / 100 : +m[4]];
+    return null;
+  };
+  const ust = (alt, ustte) => {
+    const a = ustte[3];
+    return [0, 1, 2].map((i) => ustte[i] * a + alt[i] * (1 - a)).concat(1);
+  };
+  const zemin = (el) => {
+    const zincir = [];
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) zincir.push(e);
+    let renk = [255, 255, 255, 1];
+    for (const e of zincir.reverse()) {
+      const c = renkCoz(getComputedStyle(e).backgroundColor);
+      if (c && c[3] > 0) renk = ust(renk, c);
+    }
+    return renk;
+  };
+  const opaklik = (el) => {
+    let o = 1;
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) o *= +getComputedStyle(e).opacity;
+    return o;
+  };
+  const parlaklik = ([r, g, b]) =>
+    [r, g, b]
+      .map((v) => {
+        const s = v / 255;
+        return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      })
+      .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const oran = (a, b) => {
+    const [x, y] = [parlaklik(a), parlaklik(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  };
+
+  // ----------------------------------------------------------------- katmanlar
+  const katman = (el) => {
+    if (el.closest(".v2-ipucu-katmani")) return "ipucu";
+    if (el.closest(".v2-bildirimler")) return "bildirim";
+    if (el.closest("[data-is=pencere-katmani]")) return "pencere";
+    if (el.closest("[data-is=ust-cubuk]")) return "ust";
+    if (el.closest("[data-is=alt-gezinti]")) return "alt";
+    if (el.closest("[data-is=panel]")) return "panel";
+    if (el.closest("[data-is=harita]")) return "harita";
+    return "sayfa";
+  };
+  const ORTULEBILIR = {
+    harita: ["panel", "ust", "alt", "pencere", "ipucu", "bildirim"],
+    panel: ["pencere", "ipucu", "bildirim"],
+    alt: ["pencere", "ipucu", "bildirim"],
+    ust: ["ipucu"],
+    pencere: ["ipucu"],
+    sayfa: ["ipucu", "bildirim"],
+    ipucu: [],
+    bildirim: ["ipucu"],
+  };
+
+  /** Öğenin görünen dikdörtgeni: ekran ve taşmayı kesen atalarla kesişim (boşsa null). */
+  const gorunenKutu = (el) => {
+    const satirlar = el.getClientRects();
+    const r0 = satirlar.length ? satirlar[0] : el.getBoundingClientRect();
+    let [x0, y0, x1, y1] = [r0.left, r0.top, r0.right, r0.bottom];
+    for (let e = el.parentElement; e && e !== document.documentElement; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
+      const r = e.getBoundingClientRect();
+      x0 = Math.max(x0, r.left);
+      y0 = Math.max(y0, r.top);
+      x1 = Math.min(x1, r.right);
+      y1 = Math.min(y1, r.bottom);
+    }
+    x0 = Math.max(x0, 0);
+    y0 = Math.max(y0, 0);
+    x1 = Math.min(x1, W);
+    y1 = Math.min(y1, H);
+    return x1 - x0 >= 1 && y1 - y0 >= 1 ? { x: (x0 + x1) / 2, y: (y0 + y1) / 2 } : null;
+  };
+
+  // Öğeyi görünür alana getirmek için yalnız gerçek kaydırma kapları (overflow auto/scroll ve sayfa) kaydırılır;
+  // scrollIntoView overflow:hidden kapları da kaydırıp düzeni bozardı. Kaydırılan her kap denetim sonunda geri alınır.
+  const kaydirilan = new Map();
+  const kaydir = (el) => {
+    for (let e = el.parentElement; e; e = e.parentElement) {
+      const sayfaKabi = e === document.scrollingElement;
+      const cs = getComputedStyle(e);
+      if (!sayfaKabi && !/(auto|scroll)/.test(`${cs.overflowX} ${cs.overflowY}`)) continue;
+      if (!kaydirilan.has(e)) kaydirilan.set(e, [e.scrollLeft, e.scrollTop]);
+      const r = el.getBoundingClientRect();
+      const k = sayfaKabi ? { top: 0, bottom: H, left: 0, right: W } : e.getBoundingClientRect();
+      if (r.top < k.top) e.scrollTop -= k.top - r.top;
+      else if (r.bottom > k.bottom) e.scrollTop += Math.min(r.bottom - k.bottom, r.top - k.top);
+      if (r.left < k.left) e.scrollLeft -= k.left - r.left;
+      else if (r.right > k.right) e.scrollLeft += Math.min(r.right - k.right, r.left - k.left);
+    }
+  };
+
+  /** Öğeyi (kendi kaydırma kabında ya da sayfada) görünür alana getirip ortasını yoklar. */
+  const ortuluMu = (el) => {
+    if (el.closest("[inert]")) return null;
+    kaydir(el);
+    const nokta = gorunenKutu(el);
+    if (!nokta) return null; // ekranda değil (kapalı çekmece gibi)
+    const vurulan = document.elementFromPoint(nokta.x, nokta.y);
+    if (!vurulan || el.contains(vurulan)) return null;
+    // Etiket içindeki radyo: tık etikete gider.
+    if (vurulan.contains(el) && (vurulan.tagName === "LABEL" || getComputedStyle(el).pointerEvents === "none")) return null;
+    const k = katman(el);
+    const kv = katman(vurulan);
+    if (ORTULEBILIR[k]?.includes(kv)) return null;
+    return vurulan;
+  };
+
+  // ----------------------------------------------------------------- yazılar
+  const yaziOgeleri = [...document.querySelectorAll("body *")].filter((el) => !el.closest("svg") && yazisi(el));
+  for (const el of yaziOgeleri) {
+    if (!gorunur(el) || susMu(el)) continue;
+    const metin = yazisi(el).slice(0, 40);
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+
+    // ekrandan yana taşan yazı. Dikey kaydırma kabında overflow-x de "auto" hesaplanır; bu yüzden muafiyet yalnız
+    // bilerek yatay kaydırılan ([data-yatay-kaydirma]) kapların içindir.
+    const yatayKap = !!el.closest("[data-yatay-kaydirma]");
+    if (!yatayKap && (r.right > W + 0.5 || r.left < -0.5) && !el.closest("[inert]")) sorunlar.push(`ekrandan taşan yazı: ${ad(el)} "${metin}"`);
+
+    // kırpılan yazı. Muafiyet yalnız ipucu çapasının içinde, yatayda üç noktayla kısaltılan yazı içindir (tam yazı
+    // ipucunda); üç noktasız ya da dikey kırpma her yerde sorundur.
+    const kirpar = (o) => o === "hidden" || o === "clip";
+    const genis = el.scrollWidth > el.clientWidth + 1 && kirpar(cs.overflowX);
+    const uzun = el.scrollHeight > el.clientHeight + 1 && kirpar(cs.overflowY);
+    const ipucuVar = !!el.closest("[data-ipucu]") && genis && !uzun && cs.textOverflow === "ellipsis";
+    if ((genis || uzun) && el.clientWidth > 0 && !ipucuVar) sorunlar.push(`kırpılan yazı: ${ad(el)} "${metin}" (${el.scrollWidth}x${el.scrollHeight} > ${el.clientWidth}x${el.clientHeight})`);
+
+    // kontrast ve boy
+    if (!el.closest(":disabled, [aria-disabled=true]")) {
+      const yazi = renkCoz(cs.color);
+      if (!yazi) sorunlar.push(`yazı rengi çözülemedi: ${ad(el)} ${cs.color}`);
+      else {
+        yazi[3] *= opaklik(el);
+        const z = zemin(el);
+        const k = oran(ust(z, yazi), z);
+        const boy = parseFloat(cs.fontSize);
+        const buyuk = boy >= 24 || (boy >= 18.66 && +cs.fontWeight >= 700);
+        const esik = buyuk ? 3 : 4.5;
+        if (k < esik) sorunlar.push(`düşük kontrast ${k.toFixed(2)} < ${esik}: ${ad(el)} "${metin}"`);
+      }
+    }
+    if (parseFloat(cs.fontSize) < 12) sorunlar.push(`12 px altı yazı (${cs.fontSize}): ${ad(el)} "${metin}"`);
+
+    const o = ortuluMu(el);
+    if (o) sorunlar.push(`üst üste binme: ${ad(el)} "${metin}" üstünde ${ad(o)}`);
+  }
+
+  // ----------------------------------------------------------------- dokunma hedefleri
+  const HEDEF = "button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=radio], [role=checkbox], [role=switch]";
+  for (const el of document.querySelectorAll(HEDEF)) {
+    if (!gorunur(el) || el.closest("[inert]")) continue;
+    // Etiketin içindeki (görsel olarak gizli ya da küçük) radyo ve onay kutusu: dokunma alanı etikettir.
+    const etiket = el.matches("input[type=radio], input[type=checkbox]") ? el.closest("label") : null;
+    const olcu = etiket ?? el;
+    if (susMu(el) && !etiket) {
+      sorunlar.push(`görünmeyen ama odaklanabilen öğe: ${ad(el)}`);
+      continue;
+    }
+    const r = olcu.getBoundingClientRect();
+    if (r.width < 44 - 0.01 || r.height < 44 - 0.01) sorunlar.push(`küçük dokunma hedefi ${r.width.toFixed(0)}x${r.height.toFixed(0)}: ${ad(olcu)}`);
+    if (!etiket) {
+      const o = ortuluMu(el);
+      if (o && !yaziOgeleri.includes(el)) sorunlar.push(`üst üste binme: ${ad(el)} üstünde ${ad(o)}`);
+    }
+  }
+
+  // ----------------------------------------------------------------- HUD portresi
+  if (oyun) {
+    const kimlik = document.querySelector("[data-is=kimlik]");
+    const resim = kimlik?.querySelector("img, .v2-portre");
+    if (!resim || !gorunur(resim)) sorunlar.push("HUD portresi görünmüyor");
+    else {
+      const r = resim.getBoundingClientRect();
+      if (r.left < 0 || r.top < 0 || r.right > W || r.bottom > H) sorunlar.push(`HUD portresi ekrandan taşıyor: ${[r.left, r.top, r.right, r.bottom].map(Math.round)}`);
+      if (Math.min(r.width, r.height) < 24) sorunlar.push(`HUD portresi çok küçük: ${r.width.toFixed(0)}x${r.height.toFixed(0)}`);
+      const v = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!v || !kimlik.contains(v)) sorunlar.push(`HUD portresinin üstünde: ${v ? ad(v) : "hiçbir şey"}`);
+    }
+  }
+
+  // ----------------------------------------------------------------- üst çubuk satırları (yatay telefon)
+  if (oyun && ustSatir) {
+    const ogeler = [];
+    const gez = (el) => {
+      for (const c of el.children) {
+        const cs = getComputedStyle(c);
+        if (cs.display === "contents") gez(c);
+        else if (cs.display !== "none" && !c.hidden && c.getClientRects().length) ogeler.push(c.getBoundingClientRect());
+      }
+    };
+    const ustCubuk = document.querySelector("[data-is=ust-cubuk]");
+    if (ustCubuk) gez(ustCubuk);
+    ogeler.sort((a, b) => a.top - b.top);
+    let satir = 0;
+    let alt = -Infinity;
+    for (const r of ogeler) {
+      if (r.top >= alt - 1) {
+        satir++;
+        alt = r.bottom;
+      } else alt = Math.max(alt, r.bottom);
+    }
+    if (satir > ustSatir) sorunlar.push(`üst çubuk ${satir} satır (en çok ${ustSatir})`);
+  }
+
+  // ----------------------------------------------------------------- title ve iletişim kutusu adları
+  for (const el of document.querySelectorAll("[title]")) sorunlar.push(`title özniteliği: ${ad(el)}`);
+  for (const el of document.querySelectorAll("[role=dialog], [role=alertdialog], dialog")) {
+    if (!gorunur(el)) continue;
+    const etiket = (el.getAttribute("aria-label") ?? "").trim();
+    const bagli = (el.getAttribute("aria-labelledby") ?? "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((id) => document.getElementById(id)?.textContent.trim() ?? "")
+      .join("");
+    if (!etiket && !bagli) sorunlar.push(`adsız iletişim kutusu: ${ad(el)}`);
+    const baslik = el.querySelector(".v2-ipucu-sayfa-baslik");
+    if (baslik && !baslik.textContent.trim()) sorunlar.push(`başlığı boş ipucu sayfası: ${ad(el)}`);
+  }
+
+  // ----------------------------------------------------------------- simgeler
+  for (const u of document.querySelectorAll("svg use")) {
+    const href = u.getAttribute("href") ?? "";
+    if (!href.includes("ikonlar.svg#")) continue;
+    const id = href.split("#")[1];
+    if (!simgeler.includes(id)) sorunlar.push(`eksik simge: ${id}`);
+  }
+
+  // Denetim kaydırmalarını geri al.
+  for (const [e, [x, y]] of kaydirilan) {
+    e.scrollLeft = x;
+    e.scrollTop = y;
+  }
+  return [...new Set(sorunlar)];
+}
+
+const yatayTelefonMu = (g, y) => y <= 480 && g > y;
+const telefonMu = (g, y) => g < 600 && !yatayTelefonMu(g, y);
+/** Yatay telefonda üst çubuk en çok iki satır olmalı (ARAYUZ-V2.md §7). */
+const ustSatirSiniri = (g, y) => (yatayTelefonMu(g, y) ? 2 : null);
+
+async function durumDenetle({ sayfa, hatalar, g, y, durum, oyun, sonuc }) {
+  // Kısa bildirimler geçicidir; denetimi örtmesin diye kaldırılır.
+  await sayfa.evaluate(() => document.querySelectorAll(".v2-bildirim").forEach((b) => b.remove()));
+  await sayfa.screenshot({ path: resolve(cikti, `v2-${durum}-${g}x${y}.png`), fullPage: durum === "secim" });
+  const sorunlar = await sayfa.evaluate(matrisDenetle, { oyun, simgeler: SIMGELER, ustSatir: ustSatirSiniri(g, y) });
+  const anahtar = `${g}x${y} ${durum}`;
+  sonuc.push({ boy: `${g}x${y}`, durum, sorun: sorunlar.length, hata: hatalar.length });
+  return [...hatalar.splice(0).map((h) => `${anahtar}: ${h}`), ...sorunlar.map((s) => `${anahtar}: ${s}`)];
+}
+
+const tumSorunlar = [];
+const sonuc = [];
+for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
+  const sehzade = tekSehzade ?? sabitSehzade ?? SEHZADELER[TUM_BOYLAR.findIndex(([a, b]) => a === g && b === y) % SEHZADELER.length];
+  const baglam = await tarayici.newContext({ viewport: { width: g, height: y }, deviceScaleFactor: 1, hasTouch: g < 1024, isMobile: false });
+  const sayfa = await baglam.newPage();
+  const hatalar = [];
+  sayfa.on("console", (m) => m.type() === "error" && hatalar.push(`konsol: ${m.text()}`));
+  sayfa.on("pageerror", (h) => hatalar.push(`sayfa: ${h.message}`));
+  sayfa.on("requestfailed", (r) => hatalar.push(`istek: ${r.url()} ${r.failure()?.errorText}`));
+  sayfa.on("response", (r) => r.status() >= 400 && hatalar.push(`yanıt ${r.status()}: ${r.url()}`));
+
+  // 1) başlangıç akışı: senaryo seçimi, sonra şehzade seçimi
+  await sayfa.goto(`${adres}?v2=1`, { waitUntil: "load" });
+  await sayfa.waitForSelector("[data-is=senaryo-tarihi]", { timeout: 15000 });
+  await otur(sayfa);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "senaryo", oyun: false, sonuc })));
+  const senaryo = i % 2 ? "alternatif" : "tarihi";
+  await sayfa.click(`[data-is=senaryo-${senaryo}]`);
+  await sayfa.waitForSelector(`[data-is=sec-${sehzade}]`, { state: "visible" });
+  await otur(sayfa, 150);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "secim", oyun: false, sonuc })));
+  sonuc.at(-1).not = senaryo;
+  // seçim ekranında başlık seçili şehzadeyi söyler; seçim değişince başlat düğmesi de değişir
+  await sayfa.click(`[data-is=sec-${sehzade}]`);
+  assert.equal(await sayfa.getAttribute(`[data-is=sec-${sehzade}]`, "aria-checked"), "true", `${g}x${y}: ${sehzade} seçilemedi`);
+  assert.equal(await sayfa.isVisible("[data-is=zorluk-secimi]"), senaryo === "alternatif", `${g}x${y}: zorluk seçimi yalnız Alternatif tarihte görünür`);
+  // Rozet motorun ölçümünden gelir (veri.senaryo, PR #393); ölçüm yoksa Tarihî senaryoda da rozet çizilmez (yer tutucu yok).
+  const rozetVar = await sayfa.evaluate((s) => Boolean(window.__fetretV2.A.hamVeri().senaryo?.tarihi?.sehzadeler?.[s]?.rozet), sehzade);
+  assert.equal(await sayfa.isVisible(`[data-sehzade=${sehzade}] .v2-kart-zorluk`), senaryo === "tarihi" && rozetVar, `${g}x${y}: zorluk rozeti yalnız Tarihî senaryoda ve ölçüm varsa görünür`);
+  assert.equal(await sayfa.isVisible(`[data-sehzade=${sehzade}] .v2-yer-tutucu`), false, `${g}x${y}: yer tutucu yok`);
+
+  // 2) oyun: olay penceresi
+  await sayfa.goto(`${adres}?v2=1&sehzade=${sehzade}&tohum=${TOHUM}`, { waitUntil: "load" });
+  await sayfa.waitForSelector("[data-is=oyun]", { timeout: 15000 });
+  await otur(sayfa);
+  const pencere = await sayfa.$("[data-is=olay-penceresi]");
+  if (pencere) {
+    const modal = await sayfa.evaluate(() => ({
+      govde: document.querySelector(".v2-govde").inert,
+      alt: document.querySelector("[data-is=alt-gezinti]").inert,
+      odak: !!document.activeElement?.closest("[data-is=olay-penceresi]"),
+    }));
+    assert.deepEqual(modal, { govde: true, alt: true, odak: true }, `${g}x${y}: pencere açıkken gövde inert ve odak pencerede olmalı`);
+    // "Tarihte" notu (kaynak künyeleri ve bağlantıları) açık denetlenir: kapalıyken içi hiç ölçülmezdi.
+    const acilanNot = await sayfa.evaluate(() => {
+      const l = [...document.querySelectorAll("[data-is=olay-penceresi] details")];
+      for (const d of l) d.open = true;
+      return l.length;
+    });
+    if (acilanNot) await otur(sayfa, 150);
+    tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "karar", oyun: true, sonuc })));
+    sonuc.at(-1).not = acilanNot ? `${acilanNot} not açık, ${await sayfa.$$eval("[data-is=olay-penceresi] .v2-kaynaklar-liste a", (l) => l.length)} kaynak bağlantısı` : "notsuz karar";
+    await sayfa.click("[data-is=karar-sakla]");
+    await sayfa.waitForSelector("[data-is=olay-penceresi]", { state: "detached" });
+  } else sonuc.push({ boy: `${g}x${y}`, durum: "karar", not: `${sehzade} için açılışta bekleyen karar yok` });
+
+  // 3) panel: telefonda alt çekmece, öbür boylarda sağ panel; Hedefler sekmesi
+  if (telefonMu(g, y)) {
+    await sayfa.click('.v2-alt-dugme[data-sekme="hedefler"]');
+    await sayfa.waitForFunction(() => document.querySelector("[data-is=panel]").dataset.cekmece === "yarim");
+  } else await sayfa.click('.v2-sekme[data-sekme="hedefler"]');
+  await otur(sayfa, 450);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "panel", oyun: true, sonuc })));
+
+  // 4) ipucu: Hazine
+  if (telefonMu(g, y)) {
+    await sayfa.click("[data-is=cekmece-kapat]");
+    await sayfa.waitForFunction(() => document.querySelector("[data-is=panel]").dataset.cekmece === "kapali");
+  }
+  await sayfa.click('[data-kaynak="hazine"]');
+  await sayfa.waitForSelector(".v2-ipucu", { timeout: 5000 });
+  await otur(sayfa, 250);
+  const kutu = await sayfa.$eval(".v2-ipucu", (k) => {
+    const r = k.getBoundingClientRect();
+    return { sol: r.left, ust: r.top, sag: r.right, alt: r.bottom, rol: k.getAttribute("role") };
+  });
+  assert.ok(kutu.sol >= 0 && kutu.ust >= 0 && kutu.sag <= g + 0.5 && kutu.alt <= y + 0.5, `${g}x${y}: ipucu ekrandan taşıyor ${JSON.stringify(kutu)}`);
+  assert.equal(kutu.rol, telefonMu(g, y) ? "dialog" : "tooltip", `${g}x${y}: ipucu rolü`);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "ipucu", oyun: true, sonuc })));
+  await sayfa.keyboard.press("Escape");
+  assert.equal(await sayfa.$$eval(".v2-ipucu", (l) => l.length), 0, `${g}x${y}: Escape ipucunu kapatmadı`);
+
+  // 5) yük (yalnız 600 px'ten dar yatay telefonda): karar çipi, iki tehdit, ondalıklı meşruiyet. Açılış
+  // tarihinde iki satırda kalmalı, öğeleri üst üste binmemeli.
+  if (g < 600 && yatayTelefonMu(g, y)) {
+    const yuk = await sayfa.evaluate(() => {
+      const { A } = window.__fetretV2;
+      const d = structuredClone(A.hamDurum());
+      const p = d.oyuncu;
+      const benim = Object.keys(d.bolgeler).filter((b) => d.bolgeler[b].sahip === p);
+      const rakip = Object.keys(d.sehzadeler).find((q) => q !== p && d.sehzadeler[q].hayatta);
+      for (const b of benim.slice(0, 2)) d.kusatmalar[b] = { kim: rakip, ilerleme: 1, icerde: null };
+      for (const k of Object.keys(d.sehzadeler[p].mesruiyet)) d.sehzadeler[p].mesruiyet[k] = 66.6;
+      A.durumYaz(d);
+      return { tehdit: A.ustCubuk().tehdit.sayi, cip: !document.querySelector("[data-is=karar-cip]")?.hidden };
+    });
+    assert.ok(yuk.cip, `${g}x${y}: yük durumunda karar çipi görünmeli`);
+    assert.ok(yuk.tehdit >= 2 || sehzade === "musa", `${g}x${y}: yük durumunda iki tehdit bekleniyordu (${yuk.tehdit})`);
+    await otur(sayfa, 250);
+    tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "yuk", oyun: true, sonuc })));
+    sonuc.at(-1).not = `karar çipi, ${yuk.tehdit} tehdit, meşruiyet 66,6`;
+  }
+
+  // 6) Divan karar kartları: bekleyen kararlar verilir (karar beklerken motor karar listesi vermez), Divan sekmesi açılır.
+  const eylemSayisi = await sayfa.evaluate(() => {
+    const { A } = window.__fetretV2;
+    for (let n = 0; A.bekleyenKarar() && n < 10; n++) A.kararVer(A.bekleyenKarar().secenekler[0].id);
+    return A.eylemler().length;
+  });
+  if (telefonMu(g, y)) {
+    if ((await sayfa.getAttribute("[data-is=panel]", "data-cekmece")) === "kapali") await sayfa.click('.v2-alt-dugme[data-sekme="divan"]');
+    await sayfa.waitForFunction(() => document.querySelector("[data-is=panel]").dataset.cekmece === "yarim");
+  } else await sayfa.click('.v2-sekme[data-sekme="divan"]');
+  await sayfa.waitForSelector(".v2-eylem", { timeout: 5000 });
+  await otur(sayfa, 450);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "divan", oyun: true, sonuc })));
+  sonuc.at(-1).not = `${await sayfa.$$eval(".v2-eylem", (l) => l.length)} kart, ${eylemSayisi} karar`;
+
+  await baglam.close();
+  if (i === 0 || process.env.FETRET_MATRIS_AYRINTI) console.log(`${g}x${y} (${sehzade}) bitti`);
+}
+
+/**
+ * Pencereye, belgeye ve medya sorgularına bağlı canlı dinleyicileri sayar (sayfa yüklenmeden kurulur). Oyun her
+ * kaldırıldığında kendi dinleyicilerini çözmeli; yoksa her yeni oyun eskisinin DOM'unu bellekte tutar.
+ */
+function dinleyiciSayaci() {
+  const kayitlar = [];
+  const izle = (t) => t === window || t === document || (typeof MediaQueryList !== "undefined" && t instanceof MediaQueryList);
+  const yakala = (o) => (typeof o === "boolean" ? o : Boolean(o?.capture));
+  const bul = (t, tur, fn, o) => kayitlar.findIndex((k) => k.t === t && k.tur === tur && k.fn === fn && k.c === yakala(o));
+  const ekle = EventTarget.prototype.addEventListener;
+  const cikar = EventTarget.prototype.removeEventListener;
+  EventTarget.prototype.addEventListener = function (tur, fn, o) {
+    if (izle(this) && fn && bul(this, tur, fn, o) < 0) kayitlar.push({ t: this, tur, fn, c: yakala(o) });
+    return ekle.call(this, tur, fn, o);
+  };
+  EventTarget.prototype.removeEventListener = function (tur, fn, o) {
+    const i = bul(this, tur, fn, o);
+    if (i >= 0) kayitlar.splice(i, 1);
+    return cikar.call(this, tur, fn, o);
+  };
+  window.__matrisDinleyici = () => kayitlar.length;
+}
+
+// Davranış denetimleri: odak tuzağı ve odak dönüşü, yeni oyunda odak, saat akarken HUD ve tarih ipucu, oyunlar arası
+// dinleyici sızıntısı; kısa yatay ekranda klavyeyle ipucu kaydırma; telefonda ipucu sayfalarının adı.
+const davranis = [];
+{
+  const baglam = await tarayici.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  await baglam.addInitScript(dinleyiciSayaci);
+  const sayfa = await baglam.newPage();
+  const hatalar = [];
+  sayfa.on("pageerror", (h) => hatalar.push(`sayfa: ${h.message}`));
+  sayfa.on("console", (m) => m.type() === "error" && hatalar.push(`konsol: ${m.text()}`));
+  await sayfa.goto(`${adres}?v2=1&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
+  await sayfa.waitForSelector("[data-is=olay-penceresi]", { timeout: 15000 });
+  await otur(sayfa);
+  const dinleyici0 = await sayfa.evaluate(() => window.__matrisDinleyici());
+  const odak = () =>
+    sayfa.evaluate(() => {
+      const e = document.activeElement;
+      if (!e || e === document.body) return "body";
+      const p = document.querySelector("[data-is=olay-penceresi]");
+      const yer = p?.contains(e) ? "pencere" : e.closest("[data-is=ust-cubuk]") ? "ust" : "baska";
+      return `${yer}:${e.tagName.toLowerCase()}${e.dataset.secenek ? `[${e.dataset.secenek}]` : e.dataset.is ? `[${e.dataset.is}]` : ""}`;
+    });
+  // Pencerenin sekme sırası: seçenekler, (varsa) "Tarihte" özeti ve bağlantıları, "Önce haritaya bak".
+  const sira = await sayfa.evaluate(() => {
+    const p = document.querySelector("[data-is=olay-penceresi]");
+    return [...p.querySelectorAll("button, details > summary, a[href]")].filter((e) => e.getClientRects().length && e.checkVisibility({ visibilityProperty: true })).map((e) => `pencere:${e.tagName.toLowerCase()}${e.dataset.secenek ? `[${e.dataset.secenek}]` : e.dataset.is ? `[${e.dataset.is}]` : ""}`);
+  });
+  assert.ok(sira.length >= 3 && sira.includes("pencere:summary"), `davranış: pencerede seçenek ve "Tarihte" özeti bekleniyordu: ${sira}`);
+  assert.equal(await odak(), "pencere:h2", "davranış: pencere açılınca odak başlıkta");
+  // Başlıktan Shift+Tab sona, sonra geriye doğru bütün sıra (özet dahil), baştan yine sona.
+  const geri = [];
+  for (let i = 0; i < sira.length + 1; i++) {
+    await sayfa.keyboard.press("Shift+Tab");
+    geri.push(await odak());
+  }
+  assert.deepEqual(geri, [...[...sira].reverse(), sira.at(-1)], "davranış: Shift+Tab pencerenin içinde geriye döner");
+  const ileri = [];
+  for (let i = 0; i < sira.length; i++) {
+    await sayfa.keyboard.press("Tab");
+    ileri.push(await odak());
+  }
+  // Shift+Tab turu son öğede bitti: Tab oradan başa sarar ve sırayı baştan yürür.
+  assert.deepEqual(ileri, sira, "davranış: Tab pencerenin içinde ileri döner");
+  // Odak dışarıdayken (üst çubuk inert değil): Tab pencerenin başına, Shift+Tab sonuna.
+  await sayfa.focus("[data-is=kimlik]");
+  await sayfa.keyboard.press("Tab");
+  assert.equal(await odak(), sira[0], "davranış: dışarıdan Tab pencerenin başına");
+  await sayfa.focus("[data-is=kimlik]");
+  await sayfa.keyboard.press("Shift+Tab");
+  assert.equal(await odak(), sira.at(-1), "davranış: dışarıdan Shift+Tab pencerenin sonuna");
+  // Klavyeyle karar: pencere kapanınca odak boşa düşmez.
+  await sayfa.focus(`[data-is=olay-penceresi] [data-secenek]`);
+  await sayfa.keyboard.press("Enter");
+  await sayfa.waitForTimeout(200);
+  const sonra = await odak();
+  assert.ok(sonra !== "body", `davranış: karardan sonra odak boşa düştü (${sonra})`);
+  // Motor yığını: saat en yüksek hızda akarken tarih her karede ilerler ve tarih ipucu fareyle açılır.
+  const yigin = await sayfa.evaluate(() => window.__fetretV2.A.yigin);
+  if (yigin) {
+    await sayfa.evaluate(() => {
+      const { A } = window.__fetretV2;
+      while (A.bekleyenKarar()) A.kararVer(A.bekleyenKarar().secenekler[0].id);
+      A.hizAyarla(A.saatDurumu().enYuksekHiz);
+    });
+    const t0 = await sayfa.textContent(".v2-tarih-ana");
+    await sayfa.click("[data-is=oynat]");
+    await sayfa.waitForTimeout(400);
+    const t1 = await sayfa.textContent(".v2-tarih-ana");
+    const akiyor = await sayfa.evaluate(() => window.__fetretV2.A.saatDurumu().calisiyor);
+    assert.notEqual(t1, t0, "davranış: saat akarken üst çubuktaki tarih ilerlemeli");
+    if (akiyor) {
+      await sayfa.hover("[data-is=tarih]");
+      const acildi = await sayfa.waitForSelector(".v2-ipucu", { timeout: 1500 }).then(
+        () => true,
+        () => false,
+      );
+      assert.ok(acildi, "davranış: saat en yüksek hızda akarken tarih ipucu fareyle açılmalı");
+      // Açık ipucu saatle birlikte güncellenir (eskiden açıldığı günde kalıyordu).
+      const ipucuOnce = await sayfa.textContent(".v2-ipucu .v2-ipucu-baslik");
+      await sayfa.waitForTimeout(400);
+      const ipucuSonra = await sayfa.textContent(".v2-ipucu .v2-ipucu-baslik");
+      if (await sayfa.evaluate(() => window.__fetretV2.A.saatDurumu().calisiyor)) assert.notEqual(ipucuSonra, ipucuOnce, "davranış: açık tarih ipucu saat akarken güncellenmeli");
+    }
+    await sayfa.mouse.move(0, 400);
+    if (await sayfa.evaluate(() => window.__fetretV2.A.saatDurumu().calisiyor)) await sayfa.evaluate(() => window.__fetretV2.A.oynatDuraklat());
+  }
+  // Oyun sonu, "Yeni oyun": odak seçim ekranının başlığına.
+  await sayfa.evaluate(() => {
+    const { A } = window.__fetretV2;
+    const d = structuredClone(A.hamDurum());
+    d.sonuc = { durum: "fetret", tur: d.tur, kazanan: null };
+    A.durumYaz(d);
+  });
+  await sayfa.waitForSelector("[data-is=yeni-oyun]");
+  await sayfa.focus("[data-is=yeni-oyun]");
+  await sayfa.keyboard.press("Enter");
+  await sayfa.waitForSelector("[data-is=secim]");
+  assert.equal(await sayfa.evaluate(() => document.activeElement?.tagName.toLowerCase()), "h1", "davranış: yeni oyunda odak seçim başlığına");
+  // Senaryo seçilince odak 2. adımın başlığına, "Senaryoya dön" ile seçilen senaryo kartına gider.
+  await sayfa.focus("[data-is=senaryo-alternatif]");
+  await sayfa.keyboard.press("Enter");
+  await sayfa.waitForSelector("[data-is=sehzade-adim]", { state: "visible" });
+  assert.equal(await sayfa.evaluate(() => document.activeElement?.tagName.toLowerCase()), "h1", "davranış: senaryo seçilince odak şehzade adımının başlığına");
+  await sayfa.focus("[data-is=secim-geri]");
+  await sayfa.keyboard.press("Enter");
+  await sayfa.waitForSelector("[data-is=senaryo-adim]", { state: "visible" });
+  assert.equal(await sayfa.evaluate(() => document.activeElement?.dataset.is), "senaryo-alternatif", "davranış: geri dönünce odak seçilen senaryoya");
+  davranis.push(yigin ? "odak, saat ve ipucu" : "odak");
+  // Üç kez yeni oyun: canlı dinleyici sayısı ilk oyundakiyle aynı kalmalı.
+  for (let i = 0; i < 3; i++) {
+    if (i > 0) {
+      await sayfa.evaluate(() => {
+        const { A } = window.__fetretV2;
+        const d = structuredClone(A.hamDurum());
+        d.sonuc = { durum: "fetret", tur: d.tur, kazanan: null };
+        A.durumYaz(d);
+      });
+      await sayfa.click("[data-is=yeni-oyun]");
+      await sayfa.waitForSelector("[data-is=secim]");
+    }
+    await sayfa.click("[data-is=senaryo-tarihi]");
+    await sayfa.click("[data-is=basla]");
+    await sayfa.waitForSelector("[data-is=oyun]");
+    await otur(sayfa, 150);
+  }
+  const dinleyici3 = await sayfa.evaluate(() => window.__matrisDinleyici());
+  assert.equal(dinleyici3, dinleyici0, `davranış: üç yeni oyundan sonra canlı dinleyici ${dinleyici0} → ${dinleyici3} (sızıntı)`);
+  davranis.push("sızıntı");
+  assert.deepEqual(hatalar, [], "davranış: sayfa hatası");
+  await baglam.close();
+}
+// Kısa yatay ekran: klavyeyle açılan ipucu sığmayıp kırpılırsa çapa odaktayken oklar, Home ve End kutuyu kaydırır.
+{
+  const baglam = await tarayici.newContext({ viewport: { width: 480, height: 320 }, deviceScaleFactor: 1 });
+  const sayfa = await baglam.newPage();
+  await sayfa.goto(`${adres}?v2=1&sehzade=suleyman&tohum=${TOHUM}`, { waitUntil: "load" });
+  await sayfa.waitForSelector("[data-is=oyun]", { timeout: 15000 });
+  if (await sayfa.$("[data-is=karar-sakla]")) await sayfa.click("[data-is=karar-sakla]");
+  await otur(sayfa);
+  await sayfa.focus("[data-is=kimlik]");
+  for (let i = 0; i < 12 && !(await sayfa.evaluate(() => document.activeElement?.dataset.kaynak === "hazine")); i++) await sayfa.keyboard.press("Tab");
+  const kutu = () =>
+    sayfa.evaluate(() => {
+      const a = document.activeElement;
+      const k = document.getElementById(a?.getAttribute("aria-describedby") ?? "");
+      return k ? { capa: a.dataset.kaynak ?? null, ust: k.scrollTop, enCok: k.scrollHeight - k.clientHeight } : null;
+    });
+  const k0 = await kutu();
+  assert.ok(k0?.capa === "hazine", `davranış: Hazine klavyeyle odaklanınca ipucu açılmalı (${JSON.stringify(k0)})`);
+  if (k0.enCok > 1) {
+    await sayfa.keyboard.press("End");
+    const k1 = await kutu();
+    assert.ok(k1 && Math.abs(k1.ust - k1.enCok) <= 1, `davranış: End kırpılmış ipucunu sona kaydırmalı (${JSON.stringify(k1)})`);
+    await sayfa.keyboard.press("Home");
+    assert.equal((await kutu())?.ust, 0, "davranış: Home ipucunu başa kaydırmalı");
+    await sayfa.keyboard.press("ArrowDown");
+    const k2 = await kutu();
+    assert.ok(k2?.capa === "hazine" && k2.ust > 0, `davranış: aşağı ok ipucunu kaydırmalı, odak çapada kalmalı (${JSON.stringify(k2)})`);
+    davranis.push("kırpık ipucu klavyeyle kayar");
+  } else davranis.push("ipucu sığdı (kaydırma denenmedi)");
+  await baglam.close();
+}
+// Telefonda üst çubuktaki her ipucu bir sayfa (dialog) olarak açılır: adı ve görünür başlığı olmalı.
+{
+  const baglam = await tarayici.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
+  const sayfa = await baglam.newPage();
+  await sayfa.goto(`${adres}?v2=1&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
+  await sayfa.waitForSelector("[data-is=oyun]", { timeout: 15000 });
+  if (await sayfa.$("[data-is=karar-sakla]")) await sayfa.click("[data-is=karar-sakla]");
+  await otur(sayfa);
+  const capalar = await sayfa.$$eval("[data-is=ust-cubuk] [data-ipucu]", (l) => l.filter((e) => e.getClientRects().length && !e.closest("[hidden]")).map((e, i) => ((e.dataset.matrisCapa = String(i)), i)));
+  assert.ok(capalar.length >= 9, `davranış: üst çubukta ipucu çapası az (${capalar.length})`);
+  for (const i of capalar) {
+    await sayfa.click(`[data-matris-capa="${i}"]`);
+    await sayfa.waitForSelector(".v2-ipucu-sayfa", { timeout: 3000 });
+    const s = await sayfa.$eval(".v2-ipucu-sayfa", (k) => ({ rol: k.getAttribute("role"), ad: (k.getAttribute("aria-label") ?? "").trim(), baslik: k.querySelector(".v2-ipucu-sayfa-baslik")?.textContent.trim() ?? "" }));
+    assert.ok(s.rol === "dialog" && s.ad && s.baslik, `davranış: ${i}. çapanın ipucu sayfası adsız ya da başlıksız ${JSON.stringify(s)}`);
+    await sayfa.keyboard.press("Escape");
+    await sayfa.waitForSelector(".v2-ipucu-sayfa", { state: "detached", timeout: 3000 });
+  }
+  davranis.push(`${capalar.length} ipucu sayfası adlı`);
+  await baglam.close();
+}
+sonuc.push({ davranis: davranis.join("; ") });
+
+// Öz sınama: denetçinin kendisi bozuk olursa matris "temiz" der. Bilinen kusurlar enjekte edilir, hepsi yakalanmalı.
+{
+  const baglam = await tarayici.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
+  const sayfa = await baglam.newPage();
+  await sayfa.goto(`${adres}?v2=1&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
+  await sayfa.waitForSelector("[data-is=oyun]", { timeout: 15000 });
+  if (await sayfa.$("[data-is=karar-sakla]")) await sayfa.click("[data-is=karar-sakla]");
+  await otur(sayfa);
+  await sayfa.evaluate(() => {
+    const ust = document.querySelector("[data-is=ust-cubuk]");
+    const kucuk = Object.assign(document.createElement("button"), { type: "button", textContent: "k" });
+    kucuk.dataset.is = "oz-kucuk";
+    kucuk.style.cssText = "width:30px;height:30px;min-height:0;min-width:0;padding:0";
+    ust.querySelector(".v2-ust-satir").append(kucuk);
+    const soluk = document.createElement("p");
+    soluk.dataset.is = "oz-soluk";
+    soluk.textContent = "soluk yazı";
+    soluk.style.cssText = "position:fixed;left:8px;top:50%;margin:0;color:rgb(120,130,150);background:rgb(110,120,140)";
+    document.body.append(soluk);
+    const ortu = document.createElement("div");
+    ortu.dataset.is = "oz-ortu";
+    const kimlik = document.querySelector("[data-is=kimlik]").getBoundingClientRect();
+    ortu.style.cssText = `position:fixed;left:${kimlik.left}px;top:${kimlik.top}px;width:${kimlik.width}px;height:${kimlik.height}px;z-index:9999;background:#123`;
+    document.body.append(ortu);
+    const kirpik = document.createElement("span");
+    kirpik.dataset.is = "oz-kirpik";
+    kirpik.textContent = "uzun uzun kırpılacak bir yazı";
+    kirpik.style.cssText = "position:fixed;left:8px;top:40%;display:block;width:40px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#000;background:#fff";
+    document.body.append(kirpik);
+    const genis = document.createElement("div");
+    genis.style.cssText = "width:2000px;height:1px";
+    document.body.append(genis);
+    // Dikey kaydırma kabının içinde ekrandan taşan yazı (overflow-x orada da "auto" hesaplanır; muaf sayılmamalı).
+    const kap = document.createElement("div");
+    kap.style.cssText = "position:fixed;left:0;top:30%;width:120px;height:60px;overflow-y:auto;background:#fff";
+    const tasan = document.createElement("span");
+    tasan.dataset.is = "oz-tasan";
+    tasan.textContent = "ekranın dışına itilmiş yazı";
+    tasan.style.cssText = `position:relative;left:${innerWidth + 20}px;display:block;width:200px;color:#000`;
+    kap.append(tasan);
+    document.body.append(kap);
+    const ornek = document.querySelector("svg use[href*='ikonlar.svg#']");
+    const yok = ornek.closest("svg").cloneNode(true);
+    yok.querySelector("use").setAttribute("href", ornek.getAttribute("href").replace(/#.*/, "#ikon-boyle-bir-simge-yok"));
+    document.body.append(yok);
+    // İpucu çapasının içinde üç noktasız (sert) kırpma: muafiyet yalnız üç noktalı kısaltma içindir.
+    const capa = document.createElement("div");
+    capa.dataset.ipucu = "tik";
+    capa.style.cssText = "position:fixed;left:8px;top:20%;background:#fff";
+    const sert = document.createElement("span");
+    sert.dataset.is = "oz-sert";
+    sert.textContent = "30000 akçe";
+    sert.style.cssText = "display:block;width:12px;overflow:hidden;white-space:nowrap;text-overflow:clip;color:#000";
+    capa.append(sert);
+    document.body.append(capa);
+    const baslikli = document.createElement("p");
+    baslikli.dataset.is = "oz-title";
+    baslikli.title = "bilgi";
+    baslikli.textContent = "t";
+    baslikli.style.cssText = "position:fixed;left:8px;top:15%;margin:0;color:#000;background:#fff";
+    document.body.append(baslikli);
+    const adsiz = document.createElement("div");
+    adsiz.dataset.is = "oz-adsiz";
+    adsiz.setAttribute("role", "dialog");
+    adsiz.textContent = "d";
+    adsiz.style.cssText = "position:fixed;left:8px;top:10%;color:#000;background:#fff";
+    document.body.append(adsiz);
+  });
+  const sorunlar = await sayfa.evaluate(matrisDenetle, { oyun: true, simgeler: SIMGELER });
+  const beklenen = [
+    [/^yatay taşma \(gizli\): body/, "gizli yatay taşma"],
+    [/küçük dokunma hedefi 30x30: button\[oz-kucuk\]/, "küçük hedef"],
+    [/düşük kontrast .*\[oz-soluk\]/, "kontrast"],
+    [/kırpılan yazı: span\[oz-kirpik\]/, "kırpılan yazı"],
+    [/HUD portresinin üstünde: div\[oz-ortu\]/, "örtülen portre"],
+    [/üst üste binme: .*üstünde div\[oz-ortu\]/, "üst üste binme"],
+    [/eksik simge: ikon-boyle-bir-simge-yok/, "eksik simge"],
+    [/ekrandan taşan yazı: span\[oz-tasan\]/, "kaydırma kabında ekrandan taşan yazı"],
+    [/kırpılan yazı: span\[oz-sert\]/, "ipucu çapasında üç noktasız kırpma"],
+    [/title özniteliği: p\[oz-title\]/, "title özniteliği"],
+    [/adsız iletişim kutusu: div\[oz-adsiz\]/, "adsız iletişim kutusu"],
+  ];
+  for (const [desen, ad] of beklenen) assert.ok(sorunlar.some((s) => desen.test(s)), `öz sınama: "${ad}" yakalanmadı.\n${sorunlar.join("\n")}`);
+  await baglam.close();
+
+  // Yatay telefonda üç satıra inen üst çubuk (üst çubuğa iki tam satırlık öğe eklenir: bugünkü motorda çubuk tek satırdır).
+  const yatay = await tarayici.newContext({ viewport: { width: 568, height: 320 }, deviceScaleFactor: 1 });
+  const s2 = await yatay.newPage();
+  await s2.goto(`${adres}?v2=1&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
+  await s2.waitForSelector("[data-is=oyun]", { timeout: 15000 });
+  if (await s2.$("[data-is=karar-sakla]")) await s2.click("[data-is=karar-sakla]");
+  await otur(s2);
+  const once = await s2.evaluate(matrisDenetle, { oyun: true, simgeler: SIMGELER, ustSatir: 2 });
+  assert.ok(!once.some((s) => /^üst çubuk/.test(s)), `öz sınama: temiz üst çubuk üç satır sayıldı.\n${once.join("\n")}`);
+  await s2.evaluate(() => {
+    for (let i = 0; i < 2; i++) {
+      const genis = document.createElement("div");
+      genis.style.cssText = "flex:0 0 100%;height:44px";
+      document.querySelector("[data-is=ust-cubuk]").append(genis);
+    }
+  });
+  const sonra = await s2.evaluate(matrisDenetle, { oyun: true, simgeler: SIMGELER, ustSatir: 2 });
+  beklenen.push([/^üst çubuk [3-9] satır/, "üç satıra inen üst çubuk"]);
+  assert.ok(sonra.some((s) => /^üst çubuk [3-9] satır/.test(s)), `öz sınama: "üç satıra inen üst çubuk" yakalanmadı.\n${sonra.join("\n")}`);
+  await yatay.close();
+  sonuc.push({ ozSinama: beklenen.length });
+}
+
+await tarayici.close();
+sunucu.close();
+writeFileSync(resolve(cikti, "v2-matris.json"), JSON.stringify({ sonuc, sorunlar: tumSorunlar }, null, 1));
+console.log(JSON.stringify(sonuc));
+assert.deepEqual(tumSorunlar, [], "FETRET arayüz v2 mobil matrisi: sorunlar");
+const yukSayisi = sonuc.filter((x) => x.durum === "yuk").length;
+console.log(`FETRET arayüz v2 mobil matrisi: ${boylar.length} boy × 6 durum${yukSayisi ? ` + ${yukSayisi} yük durumu` : ""}, davranış denetimleri, öz sınama ${sonuc.at(-1).ozSinama}/${sonuc.at(-1).ozSinama}, sorun yok. Ekran görüntüleri: ${cikti}`);
