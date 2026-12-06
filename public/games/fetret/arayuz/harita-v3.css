@@ -1198,6 +1198,24 @@
   opacity: 0.85;
 }
 
+/* Dar ekranda payitaht şeridi: payitahtın sahibi gücün kısa adı (kâğıt zemin, mürekkep yazı, kenarı gücün rengi). */
+.h3-payitaht-serit {
+  pointer-events: none;
+}
+
+.h3-payitaht-serit-zemin {
+  fill: var(--renk-kagit);
+  stroke: var(--renk-murekkep);
+  stroke-width: 1.6;
+}
+
+.h3-payitaht-serit-yazi {
+  font: 700 8.5px var(--yazi-govde);
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+  fill: var(--renk-murekkep);
+}
+
 .h3-ordu-kutu {
   fill: var(--renk-kagit);
   stroke: var(--renk-murekkep);

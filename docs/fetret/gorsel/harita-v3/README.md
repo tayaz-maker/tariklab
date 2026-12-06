@@ -88,8 +88,13 @@ Grok dosyalarının tek tek kararı ve yeniden çizim istemleri: `HAM4-DENETIM.m
   Amasya, sonra en zengin ili: oyun kuralı). Motorda bu işlev yoksa eski kurallar geçerlidir.
 - **Dar ekranda açılış.** Telefonda harita 1,5 kat yakın, iki payitahtın (Edirne, Bursa) ve oyuncunun ilinin ortasına
   açılır: üçünün sancağı, madalyonu ve ordusu ilk ekranda birlikte görünür. Eski haritalar oyuncunun yöresine 2 kat yakın
-  açılır (uygulama.js). Bu ölçekte Trakya kalabalıktır; "Edirne" ve "Bursa" adları bir kez yakınlaşınca okunur.
-- **Durum görüntüleri.** `DURUM-1440x900.jpg` (Edirne'nin il kartı açık), `DURUM-390x844.jpg` (telefonda açılış).
+  açılır (uygulama.js).
+- **Payitaht şeridi (dar ekran).** Telefonun uzak görünümünde (LOD 0) Trakya kalabalıktır, "Edirne" ve "Bursa" adları
+  sığmaz. Bu yüzden payitaht il adının yerine şehir işaretinin altında payitahtın sahibinin kısa adı küçük bir şerit
+  olarak yazılır (SÜLEYMAN, İSA). Şerit kâğıt zeminli, mürekkep yazılı, kenarı gücün renginde; sahip değişince yazısı da
+  değişir. Sahipsiz ya da isyandaki payitahtta şerit çıkmaz, il adı kalır. Yakınlaşınca (LOD ≥ 1) şerit söner, il adı
+  döner. Geniş ekranda şerit yoktur.
+- **Durum görüntüleri.** `DURUM-1440x900.jpg` (Edirne'nin il kartı açık), `DURUM-390x844.jpg` (telefonda açılış, payitaht şeritleriyle).
 
 ### Oyun kuralı yedekleri
 

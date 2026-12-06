@@ -346,7 +346,13 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   }
 
   // --- İşaretler: ekranda sabit boyda kalır (ölçeğe ters ölçeklenir) ---
-  const isaretler = []; // { el, x, y, kutu, lod? }
+  const isaretler = []; // { el, x, y, kutu, lod?, enAz?, enCokLod?, darEkran?, bos? }
+  // Dar ekran (telefon): uygulama.js'deki dar ekran açılışıyla aynı eşik.
+  const darEkran = () => innerWidth < 900;
+  /** İşaret görünürlüğü: en az ayrıntı düzeyi (lod), en az ölçek (enAz), en çok ayrıntı düzeyi (enCokLod), yalnız dar
+   *  ekranda (darEkran) ve içeriği yoksa (bos). */
+  const isaretGizli = (i, lod, olc) =>
+    i.lod > lod || Boolean(i.enAz && olc < i.enAz) || (i.enCokLod !== undefined && lod > i.enCokLod) || Boolean(i.darEkran && !darEkran()) || Boolean(i.bos);
   // Şehir işareti atlas vinyetidir (önem sırasıyla İstanbul > payitaht > il merkezi); altında kâğıt halesi. Kale
   // kipinde yerine yuvarlak rozet ve sur simgesi gelir (bilgi taşır). Kutu, çakışma hesabı içindir.
   // resim: Grok şehir çizimi (büyük şehirler; kale kipinde yine sur rozeti görünür). bayrak: sahibin renginde flama.
@@ -849,9 +855,10 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     for (const i of isaretler) {
       i.el.setAttribute("transform", `translate(${i.x} ${i.y}) scale(${k})`);
       // Kuvvet değeri her zaman mantıksal olmalı: undefined verilirse toggle sınıfı tersine çevirir (her ölçekte yanıp söner).
-      if (i.lod || i.enAz) i.el.classList.toggle("h3-gizli", i.lod > lod || Boolean(i.enAz && olc < i.enAz));
+      if (i.lod || i.enAz || i.enCokLod !== undefined || i.darEkran) i.el.classList.toggle("h3-gizli", isaretGizli(i, lod, olc));
     }
     for (const o of orduIsaretleri) o.el.setAttribute("transform", `translate(${o.x} ${o.y}) scale(${k})`);
+    payitahtSeritleriniOlc();
     cakismaCoz();
   }
 
@@ -919,7 +926,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     const carpar = (a) => engeller.some((b) => a.x < b.x2 && a.x2 > b.x && a.y < b.y2 && a.y2 > b.y && (!(a.obb || b.obb) || !ayrik(obbAl(a), obbAl(b))));
     // İşaretler (şehir, ordu) yazılardan önce yerleşir; yazı onların üstüne binmez.
     for (const i of [...isaretler, ...orduIsaretleri]) {
-      if (i.lod > lod || (i.enAz && olcek < i.enAz)) continue;
+      if (isaretGizli(i, lod, olcek)) continue;
       const [a, b, c, d] = i.kutu;
       engeller.push({ x: i.x + a * k, y: i.y + b * k, x2: i.x + c * k, y2: i.y + d * k });
     }
@@ -1117,6 +1124,63 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
         kayit.el.querySelector("title")?.remove();
         if (yer) kayit.el.append(s("title", {}, `${veri.sehzade[p].ad}: başkent ${veri.bolge[il].kisa}`));
       }
+    }
+  }
+
+  // --- Dar ekranda payitaht şeridi: telefonda uzak görünümde (LOD 0) kalabalık Trakya'da payitaht il adı (Edirne,
+  // Bursa) sığmıyor. Yerine payitahtın sahibi gücün kısa adı (SÜLEYMAN, İSA) şehir işaretinin altında küçük bir şerit
+  // olarak yazılır; yakınlaşınca (LOD ≥ 1) şerit söner, il adı döner. Geniş ekranda şerit yok. Sahipsiz ya da isyandaki
+  // payitahtta da şerit yok, il adı kalır. Şerit işarettir: yazılardan önce yerleşir, yazı onun üstüne binmez.
+  const SERIT_YUKSEKLIK = 12;
+  const payitahtSeritleri = Object.keys(H.iller)
+    .filter((id) => veri.bolge[id]?.payitaht)
+    .map((id) => {
+      const [x, y] = merkezNoktasi(id);
+      const ust = (sehirKaydi(id)?.kutu[3] ?? 12) + 2;
+      const zemin = s("rect", { x: -20, y: ust, width: 40, height: SERIT_YUKSEKLIK, rx: 2, class: "h3-payitaht-serit-zemin" });
+      const yazi = s("text", { x: 0, y: ust + 8.8, class: "h3-payitaht-serit-yazi" });
+      const el = s("g", { class: "h3-isaret h3-payitaht-serit h3-gizli", "data-payitaht-serit": id }, zemin, yazi);
+      const kayit = { el, x, y, kutu: [-20, ust, 20, ust + SERIT_YUKSEKLIK], lod: 0, enCokLod: 0, darEkran: true, bos: true };
+      isaretler.push(kayit);
+      kat.sehir.append(el);
+      return { id, kayit, zemin, yazi, ust, ad: etiketler.find((e) => e.el.getAttribute("data-il-yazi") === id) ?? null, olculen: false };
+    });
+  /** Şeridin yazısı payitahtın sahibidir (isyanda ya da sahipsizse şerit yok); kenar çizgisi sahibin rengi. */
+  function payitahtSeritleriniYaz(durum) {
+    for (const p of payitahtSeritleri) {
+      const b = durum.bolgeler[p.id];
+      const sahip = b && !b.asi ? b.sahip : null;
+      p.kayit.bos = !sahip;
+      p.kayit.el.querySelector("title")?.remove();
+      if (!sahip) continue;
+      const ad = G.kisaAd(sahip).toLocaleUpperCase("tr");
+      if (p.yazi.textContent !== ad) {
+        p.yazi.textContent = ad;
+        p.olculen = false;
+        seritBoyu(p, ad.length * 6.4);
+      }
+      p.zemin.style.stroke = renkOf(sahip);
+      p.kayit.el.append(s("title", {}, `${G.gucAdi(sahip)}: payitaht ${veri.bolge[p.id].kisa}`));
+    }
+  }
+  function seritBoyu(p, yaziBoyu) {
+    const w = Math.ceil(yaziBoyu) + 8;
+    p.zemin.setAttribute("x", String(-w / 2));
+    p.zemin.setAttribute("width", String(w));
+    p.kayit.kutu = [-w / 2, p.ust, w / 2, p.ust + SERIT_YUKSEKLIK];
+  }
+  /** Görünür şerit bir kez gerçek yazı boyuyla ölçülür; payitaht il adı, şerit göründükçe yalnız yakında (LOD ≥ 1) çıkar. */
+  function payitahtSeritleriniOlc() {
+    for (const p of payitahtSeritleri) {
+      const gorunur = !p.kayit.el.classList.contains("h3-gizli");
+      if (gorunur && !p.olculen) {
+        const boy = p.yazi.getComputedTextLength();
+        if (boy > 0) {
+          seritBoyu(p, boy);
+          p.olculen = true;
+        }
+      }
+      if (p.ad) p.ad.lod = !p.kayit.bos && darEkran() ? 1 : 0;
     }
   }
 
@@ -1379,6 +1443,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     bosalt(kat.secim);
     if (seciliIl) kat.secim.append(s("path", { d: H.iller[seciliIl].yol, class: "h3-secim-dis" }), s("path", { d: H.iller[seciliIl].yol, class: "h3-secim-ic" }));
     baskentleriYerlestir(durum);
+    payitahtSeritleriniYaz(durum);
     gucAdlariniKur(bolgeler);
     listeyiGuncelle(durum);
     ilKartiniGuncelle(durum, seciliIl);
