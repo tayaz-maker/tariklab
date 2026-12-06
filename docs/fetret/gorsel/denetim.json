@@ -1,5 +1,5 @@
 {
- "aciklama": "Grok ham görsel denetimi (PR #367, varlik/ham/). 1. tur (batch 1-34): her görsele bir denetçi ajan baktı; işaretlenen her sorunu ikinci, şüpheci bir ajan yeniden doğruladı. 2. tur (PARTİ 7 ve PARTİ 8'in ilk üç görseli, ce4cc5a3 ve ffc02ebc): her görsele iki ayrı denetçi (teknik ve dönem) tam çözünürlükte baktı; ayrıştıkları yerde kırpımlara bakılarak karar verildi (DENETIM.md). karar: gecer (dönüştürüldü), parti8 (Grok'a PARTİ 8 ile gidecek), fable (tarih denetimini bekliyor; Fable onaylarsa PARTİ 8'e girer), kullanilmaz (dosya kullanılmıyor). not: geçen görseldeki küçük, engel olmayan gözlem. fableSorusu: tarih denetimi gereken soru (karara katılmadı).",
+ "aciklama": "Grok ham görsel denetimi (PR #367, varlik/ham/). 1. tur (batch 1-34): her görsele bir denetçi ajan baktı; işaretlenen her sorunu ikinci, şüpheci bir ajan yeniden doğruladı. 2. tur (PARTİ 7 ve PARTİ 8'in ilk üç görseli, ce4cc5a3 ve ffc02ebc): her görsele iki ayrı denetçi (teknik ve dönem) tam çözünürlükte baktı; ayrıştıkları yerde kırpımlara bakılarak karar verildi (DENETIM.md). karar: gecer (dönüştürüldü), parti8 (Grok'a PARTİ 8 ile gidecek), fable (tarih denetimini bekliyor; Fable onaylarsa PARTİ 8'e girer), kullanilmaz (dosya kullanılmıyor). not: geçen görseldeki küçük, engel olmayan gözlem. fableSorusu: tarih denetimi gereken soru (karara katılmadı). PARTİ 9 (PR #379, varlik/ham2/, 4497f982): tek geçiş, ajan yok; tur menu, sahne, son; karar parti10: Grok'a PARTİ 10 ile gidecek. PARTİ 8 portreleri (PR #367, 06a7785f, 9 dosya): tek geçiş, ajan yok; 6 geçti ve dönüştürüldü; karar yeniden: Grok'a sonraki portre partisiyle gidecek, tek satırlık düzeltme `duzeltme` alanında.",
  "tarih": "2026-12-04",
  "gorseller": {
   "genel.akin": {
@@ -139,14 +139,14 @@
   },
   "kisi.evrenos": {
    "tur": "portre",
-   "karar": "parti8",
-   "neden": "Zemin açık gri-yeşil, üst köşelerde okra leke, çatlak deseni çok belirgin"
+   "karar": "gecer",
+   "not": "PARTİ 8 (06a7785f): zemin lacivert; çatlak ağı soluk, yalnız tam boyda seçiliyor"
   },
   "kisi.ioannes7": {
    "tur": "portre",
-   "karar": "parti8",
-   "neden": "Taç bandında Gotik sivri kemerli nişler ve içlerinde küçük figürler (Batı Gotik kuyumcu işi)",
-   "fableSorusu": "Taç: açık, silindirik bant taç yerine kubbeli ve sarkıtlı (pendilia) bir taç mı olmalı? Altın şeritli koyu lacivert manto yerine loros ya da başka bir imparatorluk giysisi mi gerekir? PARTİ 8 maddesi şimdilik yalnız Gotik kemerleri kaldırıyor; yanıta göre taç tarifi eklenir."
+   "karar": "gecer",
+   "fableSorusu": "Taç: açık, silindirik bant taç yerine kubbeli ve sarkıtlı (pendilia) bir taç mı olmalı? Altın şeritli koyu lacivert manto yerine loros ya da başka bir imparatorluk giysisi mi gerekir? PARTİ 8 maddesi şimdilik yalnız Gotik kemerleri kaldırıyor; yanıta göre taç tarifi eklenir.",
+   "not": "PARTİ 8 (06a7785f): taç düz altın bant, taş ve inci; Gotik kemer yok"
   },
   "kisi.isa": {
    "tur": "portre",
@@ -243,9 +243,9 @@
   },
   "kisi.suleyman.yasli": {
    "tur": "portre",
-   "karar": "parti8",
-   "neden": "Genç hâliyle neredeyse aynı; 10 yaş büyük görünmüyor",
-   "fableSorusu": "Şehzadenin hükümdarlık iddiası döneminde (yaklaşık 1402-1411) tam sakal bırakması beklenir mi? Yaşlı hâlde sakalın uzunluğu ve biçimi buna göre mi belirlenmeli?"
+   "karar": "gecer",
+   "fableSorusu": "Şehzadenin hükümdarlık iddiası döneminde (yaklaşık 1402-1411) tam sakal bırakması beklenir mi? Yaşlı hâlde sakalın uzunluğu ve biçimi buna göre mi belirlenmeli?",
+   "not": "PARTİ 8 (06a7785f): kır şakak, dolgun kır sakal; genç hâlinden belirgin yaşlı, aynı yüz"
   },
   "kisi.timur": {
    "tur": "portre",
@@ -394,9 +394,10 @@
   },
   "tip.alim.1": {
    "tur": "portre",
-   "karar": "parti8",
-   "neden": "Yüz çok aşağıda (göz %41); kırpma düzeltemiyor",
-   "fableSorusu": "Dik yakalı, önü gizli patlı kahverengi cüppe kesimi 15. yüzyıl başı bir Anadolu âlimi için uygun mu?"
+   "karar": "yeniden",
+   "neden": "PARTİ 8 (06a7785f): göz hâlâ çok aşağıda (ham %49, kırpınca %45; önceki %41); zeminde belirgin çatlak ağı",
+   "fableSorusu": "Dik yakalı, önü gizli patlı kahverengi cüppe kesimi 15. yüzyıl başı bir Anadolu âlimi için uygun mu?",
+   "duzeltme": "Aynı âlim, kadrajda daha küçük: gözler üstten üçte birde, sarığın üstünde az boşluk; zemin düz lacivert, çatlak ağı yok."
   },
   "tip.alim.2": {
    "tur": "portre",
@@ -458,9 +459,9 @@
   },
   "tip.hatun.2": {
    "tur": "portre",
-   "karar": "parti8",
-   "neden": "Peçe geride, saç açıkta (tarif: saç örtülü)",
-   "fableSorusu": "Peçe altında saçın önden açık görünmesi dönem için uygunsa karar 'gecer'e çevrilebilir. 15. yüzyıl başı Anadolu soylu kadını için kabul edilebilir mi?"
+   "karar": "gecer",
+   "fableSorusu": "Peçe altında saçın önden açık görünmesi dönem için uygunsa karar 'gecer'e çevrilebilir. 15. yüzyıl başı Anadolu soylu kadını için kabul edilebilir mi?",
+   "not": "PARTİ 8 (06a7785f): saç alın ve şakaklar dahil örtülü; zeminde soluk geometrik ağ"
   },
   "tip.hatun.3": {
    "tur": "portre",
@@ -530,9 +531,9 @@
   },
   "tip.seyh.3": {
    "tur": "portre",
-   "karar": "parti8",
-   "neden": "İki yaka şeridinde sahte Arapça yazıya benzeyen altın işleme (genel görünümde de seçiliyor); zeminde çatlak ağı",
-   "fableSorusu": "Sarığın içinde görünen keçe tac ya da sikke olmalı mı? Çizgili açık renk sarık uygun mu? (1. turdaki soru da açık: geniş altın yaka şeridi zahit şeyh imgesiyle çelişir mi? PARTİ 8 şeridi sade kumaş yapıyor.)"
+   "karar": "gecer",
+   "fableSorusu": "Sarığın içinde görünen keçe tac ya da sikke olmalı mı? Çizgili açık renk sarık uygun mu? (1. turdaki soru da açık: geniş altın yaka şeridi zahit şeyh imgesiyle çelişir mi? PARTİ 8 şeridi sade kumaş yapıyor.)",
+   "not": "PARTİ 8 (06a7785f): yaka şeridi geometrik örgü, harfe benzer işleme yok; zemin düz"
   },
   "tip.sirp.1": {
    "tur": "portre",
@@ -541,8 +542,9 @@
   },
   "tip.sirp.2": {
    "tur": "portre",
-   "karar": "parti8",
-   "neden": "Zeminde büyük açık renkli düğüm motifi ve kafes şeridi"
+   "karar": "yeniden",
+   "neden": "PARTİ 8 (06a7785f): zemin düzeldi ama istenmeyen bir miğfer eklendi; tarif başı açık yaşlı soylu",
+   "duzeltme": "Aynı yaşlı Sırp soylusu, başı açık ve kır saçlı (miğfer yok), kürk yaka; bu sürümdeki düz lacivert zemin kalsın."
   },
   "tip.sirp.3": {
    "tur": "portre",
@@ -566,8 +568,8 @@
   },
   "tip.turkmen_beyi.1": {
    "tur": "portre",
-   "karar": "parti8",
-   "neden": "Zeminde sahte kufi yazı blokları; ışık sağdan"
+   "karar": "gecer",
+   "not": "PARTİ 8 (06a7785f): zemin düz lacivert, yazı bloğu yok; ışık sol üstten"
   },
   "tip.turkmen_beyi.2": {
    "tur": "portre",
@@ -613,14 +615,111 @@
   },
   "tip.yeniceri.2": {
    "tur": "portre",
-   "karar": "parti8",
-   "neden": "Uzun börk yüzü aşağı itiyor (göz %43); kırpma düzeltemiyor",
-   "fableSorusu": "1402-1413 döneminde yeniçeri börkü arkaya sarkan yatırtmasız, ön kaşıklıksız düz uzun külah olarak çizilebilir mi? Bu biçim Mevlevi sikkesini andırıyor; tip için yatırtma eklenmeli mi?"
+   "karar": "yeniden",
+   "neden": "PARTİ 8 (06a7785f): göz hâlâ çok aşağıda (ham %49, kırpınca %46; önceki %43); uzun börk yüzü aşağı itiyor",
+   "fableSorusu": "1402-1413 döneminde yeniçeri börkü arkaya sarkan yatırtmasız, ön kaşıklıksız düz uzun külah olarak çizilebilir mi? Bu biçim Mevlevi sikkesini andırıyor; tip için yatırtma eklenmeli mi?",
+   "duzeltme": "Aynı yeniçeri, kadrajda daha küçük (göğsü daha çok görünsün): gözler üstten üçte birde, beyaz börkün tamamı çerçevenin içinde."
   },
   "tip.yeniceri.3": {
    "tur": "portre",
    "karar": "gecer",
    "fableSorusu": "Kenarı kıvrık, tüylü yumuşak beyaz takke 15. yy başı acemi/genç yeniçeri için kabul edilebilir bir börk biçimi mi, yoksa tip tutarlılığı için uzun ak börk mü şart? Börk altından görünen uzun kıvırcık saç dönemin yeniçerisi için uygun mu?"
+  },
+  "menu.arkaplan": {
+   "tur": "menu",
+   "karar": "gecer",
+   "parti": 9,
+   "not": "Parşömen ve haritada yazı yok; mühürde yalnız kabartma desen; kamış kalem."
+  },
+  "sahne.isa_bursa": {
+   "tur": "sahne",
+   "karar": "fable",
+   "parti": 9,
+   "neden": "Şehrin ortasında büyük merkezi kubbeli cami ve ince minare; kr.musa_culus ile aynı soru. Bu bir tarih yargısı: karar Fable'ın.",
+   "fableSorusu": "1402 Bursa'sı için şehrin ortasında büyük merkezi kubbeli cami ve ince tek minare çağ dışı mı? Çağ dışıysa siluet ne olmalı?"
+  },
+  "sahne.mehmed_amasya": {
+   "tur": "sahne",
+   "karar": "parti10",
+   "parti": 9,
+   "neden": "İstemdeki nehir yerine fiyort gibi geniş göl; mavi sancak direğe gerilmiş bez."
+  },
+  "sahne.musa_germiyan": {
+   "tur": "sahne",
+   "karar": "gecer",
+   "parti": 9,
+   "not": "Tepedeki kasabada ince bir minare."
+  },
+  "sahne.suleyman_edirne": {
+   "tur": "sahne",
+   "karar": "parti10",
+   "parti": 9,
+   "neden": "Şehir siluetinde soğan kubbeler ve sivri külahlı kuleler (Rus ya da Kuzey Avrupa manastırı görünümü)."
+  },
+  "son.isa.fetret": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9,
+   "not": "Revakta Korint benzeri sütun başlıkları (genel.medrese ve kr.mehmed_edirne_culus ile aynı)."
+  },
+  "son.isa.taht": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9
+  },
+  "son.isa.yas": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9
+  },
+  "son.mehmed.fetret": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9,
+   "not": "Sancak askısı ip ve kanca (haç değil)."
+  },
+  "son.mehmed.taht": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9,
+   "not": "Dilimli niş (İslam mimarisi, Gotik değil); üst duvarda yalnız büyütmede seçilen çizikler."
+  },
+  "son.mehmed.yas": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9
+  },
+  "son.musa.fetret": {
+   "tur": "son",
+   "karar": "parti10",
+   "parti": 9,
+   "neden": "Sağ üstte Gotik kaburgalı tonoz; kaburgalar konsolda toplanıyor."
+  },
+  "son.musa.taht": {
+   "tur": "son",
+   "karar": "parti10",
+   "parti": 9,
+   "neden": "Kemerlerin üstünde yukarı yayılan kaburgalar (Gotik kaburgalı tonoz)."
+  },
+  "son.musa.yas": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9
+  },
+  "son.suleyman.fetret": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9
+  },
+  "son.suleyman.taht": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9
+  },
+  "son.suleyman.yas": {
+   "tur": "son",
+   "karar": "gecer",
+   "parti": 9
   }
  }
 }
