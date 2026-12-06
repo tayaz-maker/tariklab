@@ -9,7 +9,7 @@ import { secimEkraniKur } from "./secim.js";
 import { olayPenceresiKur } from "./olay.js";
 import { sekmeleriKur } from "./sekme.js";
 import { cekmeceKur } from "./cekmece.js";
-import { ikon } from "../../tasarim/ikon.js";
+import { haritaBolumuKur, haritaModuluYukle } from "./harita-bolmesi.js";
 import { m } from "./metin.js";
 
 const BILDIRIM_SURESI = 5200;
@@ -39,6 +39,8 @@ function bildirimAlaniKur(kok) {
 
 export async function baslat(kok = document.getElementById("v2-kok")) {
   doldur(kok, h("p", { class: "v2-yukleniyor", role: "status" }, m("uygulama.yukleniyor")));
+  // Harita modülü (veri ve biçemiyle) seçim ekranı açıkken iner; yüklenemezse harita bölmesi hatayı kendisi gösterir.
+  haritaModuluYukle(location.search).catch(() => {});
   const depo = guvenliDepo();
   let A;
   try {
@@ -79,6 +81,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     oyun?.boyGozlem?.disconnect();
     oyun?.olay?.birak();
     oyun?.cekmece?.birak();
+    oyun?.harita?.birak();
     oyun = null;
     ipucuKapat();
   }
@@ -117,12 +120,8 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       },
       kararGoster: () => A.kararGoster(),
     });
-    const harita = h(
-      "section",
-      { class: "v2-harita", "aria-label": m("harita.ad"), "data-is": "harita" },
-      h("div", { class: "v2-harita-yer" }, ikon("iller", { sinif: "ikon-buyuk" }), h("p", {}, m("harita.not"))),
-    );
-    const govde = h("div", { class: "v2-govde" }, harita, cekmece.kok);
+    const harita = haritaBolumuKur(A);
+    const govde = h("div", { class: "v2-govde" }, harita.kok, cekmece.kok);
     const ekran = h("div", { class: "v2-oyun", "data-is": "oyun" }, ust.kok, govde, sekmeler.altGezinti, pencereKatmani);
     // Pencere açıkken (aria-modal) arkadaki gövde ve alt gezinti tıklanamaz ve odak alamaz. Üst çubuk görünür kalır:
     // portre ve sayılar karar verirken de okunur, ipuçları fareyle açılabilir.
@@ -145,14 +144,18 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
 
     const abonelik = A.abone((e) => {
       ust.guncelle();
-      if (e.sebep !== "saat") sekmeler.guncelle();
+      if (e.sebep !== "saat") {
+        sekmeler.guncelle();
+        harita.guncelle();
+      }
       olay.guncelle();
       pencereyiYansit();
       // Paneller ve karar penceresi yenilendikten sonra: çapası kalkan ya da gizlenen ipucu kapanır.
       ipucuYenile();
       if (e.sebep === "gun" || e.sebep === "mevsim") for (const g of (e.yeniHaberler ?? []).slice(-2)) bildir(g.metin);
     });
-    oyun = { abonelik, boyGozlem, olay, ust, cekmece };
+    oyun = { abonelik, boyGozlem, olay, ust, cekmece, harita };
+    harita.kur();
     ust.guncelle();
     sekmeler.sec("divan");
     olay.guncelle();

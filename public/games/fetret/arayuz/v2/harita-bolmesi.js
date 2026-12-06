@@ -1,0 +1,180 @@
+// FETRET arayüz v2: harita bölmesi. Gövdenin harita alanına parşömen haritayı kurar (harita-v3.js; ?harita=v2 ile
+// eski v2 haritası harita-v2.js; modülü bağdaştırıcı yükler): kip ve yakınlık düğmeleri, lejant, il ve saray ipuçları.
+// Harita modülü motorun yapılarını kendisi okur; ona verilen ham durum ve veri yalnız bağdaştırıcının haritaGirdisi()
+// yüzünden gelir ve olduğu gibi haritaya geçer: bu dosya içlerini okumaz.
+
+import { doldur, h, sayi } from "./dom.js";
+import { haritaModuluYukle } from "./durum-adaptoru.js";
+import { ipucu, ipucuAc } from "./ipucu.js";
+import { ikon } from "../../tasarim/ikon.js";
+import { m } from "./metin.js";
+
+export { haritaModuluYukle };
+
+/** Eski arayüzle aynı eşik: bundan dar ekranda açılışta iki payitahta ve oyuncunun yöresine yakınlaşılır. */
+const DAR_EKRAN = 900;
+
+/** Lejantta şehzadenin kısa adı (eski arayüzdeki gibi unvansız). */
+const kisaAd = (ad) => ad.replace("Çelebi", "").replace("Emir", "").trim();
+
+/**
+ * Harita bölmesini kurar. Dönen: { kok, kur(), guncelle(), birak() }. `kur()` bölme sayfaya eklendikten sonra çağrılır:
+ * harita yazıları ölçülerek yerleştirilir, ölçüm için öğe belgede olmalıdır.
+ */
+export function haritaBolumuKur(A) {
+  const kap = h("div", { class: "v2-harita-kap", "data-is": "harita-kap" }, h("p", { class: "v2-harita-yer", role: "status" }, m("harita.yukleniyor")));
+  const kipler = h("div", { class: "v2-harita-kipler", role: "group", "aria-label": m("harita.kipler") });
+  const lejant = h("p", { class: "v2-harita-lejant", "data-is": "harita-lejant" });
+  const yakinlik = h("div", { class: "v2-harita-yakinlik", hidden: true });
+  const arac = h("div", { class: "v2-harita-arac", hidden: true }, h("div", { class: "v2-harita-sol" }, kipler, lejant), yakinlik);
+  const kok = h("section", { class: "v2-harita", "aria-label": m("harita.ad"), "data-is": "harita" }, kap, arac);
+
+  let HM = null;
+  let nesne = null;
+  let kip = "siyasi";
+  let seciliIl = null;
+  let birakildi = false;
+
+  const capaBul = (secici) => kap.querySelector(secici);
+
+  function ilIpucu(id) {
+    const b = A.ilBilgisi(id);
+    if (!b) return null;
+    const sahip = b.asi ? (b.asiAd ? m("harita.il.asi", { ad: b.asiAd }) : m("harita.il.asiAdsiz")) : (b.sahipAd ?? m("harita.il.sahipsiz"));
+    const sayilar = [m("harita.il.sayilar", { gelir: sayi(b.gelir), insan: sayi(b.insan), kale: sayi(b.kale) })];
+    if (b.huzursuzluk) sayilar.push(m("harita.il.huzursuzluk", { n: sayi(b.huzursuzluk) }));
+    if (b.yikim) sayilar.push(m("harita.il.yikim", { n: sayi(b.yikim) }));
+    return h(
+      "div",
+      { class: "v2-harita-ipucu" },
+      h("b", {}, b.ad),
+      h("p", {}, sahip),
+      h("p", {}, sayilar.join(" · ")),
+      b.bey ? h("p", {}, m("harita.il.bey", { ad: b.bey.ad, n: b.bey.sadakat })) : null,
+      b.ordular.length ? h("p", {}, b.ordular.map((o) => m("harita.il.ordu", { ad: o.ad, n: sayi(o.asker) })).join(" · ")) : null,
+      b.kusatanAd ? h("p", { class: "v2-harita-ipucu-kotu" }, m("harita.il.kusatan", { ad: b.kusatanAd })) : null,
+    );
+  }
+
+  function ulkeIpucu(id) {
+    const u = A.ulkeBilgisi(id);
+    if (!u) return null;
+    const taraf = u.tarafAd ? m("harita.ulke.taraf", { ad: u.tarafAd }) : m("harita.ulke.tarafsiz");
+    return h(
+      "div",
+      { class: "v2-harita-ipucu" },
+      h("b", {}, u.ad),
+      h("p", {}, u.sadakat === null ? taraf : `${taraf} · ${m("harita.ulke.bag", { n: u.sadakat })}`),
+      u.ahit ? h("p", {}, m("harita.ulke.ahit")) : null,
+      u.konuklar.length ? h("p", {}, m("harita.ulke.konuk", { adlar: u.konuklar.join(", ") })) : null,
+    );
+  }
+
+  const olaylar = {
+    ilSec(id) {
+      seciliIl = id;
+      guncelle();
+      ipucuAc(capaBul(`[data-il="${CSS.escape(id)}"]`));
+    },
+    ulkeSec(id) {
+      ipucuAc(capaBul(`[data-ulke="${CSS.escape(id)}"][role="button"]`) ?? (id === "bizans" ? capaBul('[data-sehir="istanbul"]') : null));
+    },
+    ilIpucu,
+    ulkeIpucu,
+  };
+
+  function kipleriKur() {
+    doldur(
+      kipler,
+      HM.HARITA_MODLARI.map((md) =>
+        ipucu(
+          h(
+            "button",
+            {
+              type: "button",
+              class: "v2-harita-kip",
+              "data-mod": md.id,
+              "aria-pressed": "false",
+              onclick: () => {
+                kip = md.id;
+                guncelle();
+              },
+            },
+            md.ad,
+          ),
+          md.aciklama,
+          { etiket: md.ad },
+        ),
+      ),
+    );
+  }
+
+  /** Kip düğmeleri yerinde güncellenir (yeniden kurulsa basılan düğme odağı yitirirdi); lejant yeniden yazılır. */
+  function araclariCiz() {
+    for (const d of kipler.children) d.setAttribute("aria-pressed", String(d.dataset.mod === kip));
+    const g = A.haritaGirdisi();
+    // v3 haritası güçleri kendi lejantında (adı, rengi, deseni, il sayısıyla) gösterir: şehzade listesi yinelenmez.
+    if (kip === "siyasi" && kap.querySelector(".h3-lejant")) doldur(lejant);
+    else if (kip === "siyasi" && g) {
+      doldur(
+        lejant,
+        g.sehzadeler.map((z) =>
+          h("span", { class: ["v2-harita-lejant-kalem", z.hayatta ? "" : "v2-harita-lejant-olu"] }, h("span", { class: "v2-harita-nokta", style: { "--renk": z.renk ?? "currentColor" }, "aria-hidden": "true" }), kisaAd(z.ad)),
+        ),
+      );
+    } else doldur(lejant, HM.HARITA_MODLARI.find((md) => md.id === kip)?.aciklama ?? "");
+  }
+
+  function guncelle() {
+    if (!nesne) return;
+    const g = A.haritaGirdisi();
+    if (!g) return;
+    nesne.guncelle(g.durum, { mod: kip, seciliIl, hedefler: g.hedefler, tehdit: g.tehdit });
+    araclariCiz();
+  }
+
+  async function kur() {
+    try {
+      HM = await haritaModuluYukle();
+    } catch (hata) {
+      if (!birakildi) doldur(kap, h("p", { class: "v2-harita-yer", role: "alert" }, m("harita.hata", { hata: hata.message })));
+      return;
+    }
+    const g = A.haritaGirdisi();
+    if (birakildi || !g) return;
+    doldur(kap);
+    nesne = HM.haritaKur(kap, { harita: null, veri: g.veri, olaylar });
+    kipleriKur();
+    // Haritanın ipucu taşıyan öğeleri (iller, saraylar, İstanbul) v2 ipucu sistemine bağlanır.
+    for (const el of kap.querySelectorAll(".ipuclu")) {
+      if (typeof el.__ipucu === "function") ipucu(el, () => el.__ipucu() ?? el.getAttribute("aria-label"), { etiket: el.getAttribute("aria-label") });
+    }
+    doldur(
+      yakinlik,
+      h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("harita.yakinlas"), "data-is": "yakinlas", onclick: () => nesne.yakinlas(1.4) }, ikon("arti")),
+      h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("harita.uzaklas"), "data-is": "uzaklas", onclick: () => nesne.yakinlas(1 / 1.4) }, ikon("eksi")),
+      h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("harita.tamami"), "data-is": "tamami", onclick: () => nesne.sifirla() }, ikon("tamami")),
+    );
+    arac.hidden = false;
+    yakinlik.hidden = false;
+    guncelle();
+    if (window.innerWidth < DAR_EKRAN && g.acilisIli) {
+      if (nesne.darEkranAcilisi) nesne.darEkranAcilisi(g.acilisIli);
+      else {
+        nesne.yakinlas(2);
+        nesne.odakla(g.acilisIli);
+      }
+    }
+    kok.dataset.hazir = "1";
+  }
+
+  return {
+    kok,
+    kur,
+    guncelle,
+    birak() {
+      birakildi = true;
+      nesne = null;
+    },
+  };
+}

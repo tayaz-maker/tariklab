@@ -26,6 +26,7 @@ Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve
 | `ipucu.js` | İpucu sistemi (üzerine gelme, tık, basılı tutma, klavye odağı; telefonda alt sayfa) |
 | `sekme.js` | On sekme, telefonda beş düğmeli alt gezinti ve "Daha fazla" listesi; Divan (karar kartları, §11), Hedefler, Günlük panelleri |
 | `cekmece.js` | Sağ panel / alt çekmece (kapalı, yarım, tam; tutamakla sürükleme) |
+| `harita-bolmesi.js` | Harita alanı: parşömen harita (v3; `?harita=v2` ile eski v2 haritası), kip ve yakınlık düğmeleri, il ve saray ipuçları (il seçilince ipucu sabit açılır), dar ekranda iki payitaht ve oyuncunun yöresine açılış |
 | `portre.js` | Portre resmi ve çerçevesi (renk + desen şeridi + sancak yedeği) |
 | `metin.js` | Kabuğun arayüz etiketleri (TR sözlük) ve Divan karar kartlarının adı, imalı cümlesi ve etki satırı (`eylemKarti`, §11); tarih metni içermez |
 | `dom.js` | Küçük DOM ve sayı yardımcıları |
@@ -78,6 +79,9 @@ Yığına özgü modüller yalnız motor `gunuIlerlet` verdiğinde yüklenir; bu
 | `ilerle()` | bir adım | bir mevsim (`turuBitir`) | bir gün (`adimAt`) |
 | `eylemler()` | `[{tip, ad, kararAd, soz, sinif, divanGucu, metin, akce, bekleme{n, birim} \| null}]`; `kararAd` ve `soz` `veri.karar[tip]`'ten (yoksa `null`); `akce` motorun `eylemBedeli`'nden (bedelsizse `null`) | `divanGucu: null`; `bekleme` yalnız salmada (`SALMA_ARASI` mevsim) | `divanGucu` motordan; `bekleme` karar verisinden (`beklemeGun`, gün) |
 | `sekmeSayaclari()`, `hedefler()`, `gunluk({sinir})`, `oyunSonu()`, `dil()` | paneller | | |
+| `haritaGirdisi()` | `{durum, veri, hedefler{il: "intikal" \| "sefer"}, tehdit{il: düzey}, acilisIli, sehzadeler[{id, ad, renk, hayatta}]}`; oyun yoksa `null`. `durum` ve `veri` motorun kendisidir, kabuk içlerini okumaz, olduğu gibi harita modülüne verir (harita motorun yapılarını okuyan bir görünüm modülüdür) | | |
+| `ilBilgisi(id)`, `ulkeBilgisi(id)` | il: `{ad, sahipAd, asi, asiAd, gelir, insan, kale, huzursuzluk, yikim, bey{ad, sadakat} \| null, ordular[{ad, asker}], kusatanAd}`; saray: `{ad, tarafAd, sadakat, ahit, konuklar[]}`; bilinmeyen id `null` | | |
+| `haritaModuluYukle(sorgu)` (dışa açılan işlev) | harita modülü (bir kez yüklenir): `harita-v3.js`, `?harita=v2` ile `harita-v2.js`. Kabuk dosyaları arayuz/v2 dışından içe almaz; harita modülü yalnız buradan gelir | | |
 
 ### 3.2 Yazma deseni
 
@@ -149,7 +153,7 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
 | §6 Şehzade seçimi: "unvan" | Yok; yerine "Bu şehzadeyle: …" (verideki zorluk metni) | Unvan veride yok |
 | §6 Şehzade seçimi: oyun türü ve zorluk aynı ekranda | Önce senaryo (1. adım), sonra şehzade; zorluk yalnız Alternatif tarihte seçilir (§10) | Başlangıç akışı |
 | §8.2-6 `kartlar.json` tembel yüklenir | Seçim ekranı da (eski arayüz gibi) üç veri dosyasını bekler | `motor.veriHazirla` kartları ister; bağlama aşamasında seçim ekranı kartsız kurulur, kartlar arkada yüklenir |
-| Harita | Yer tutucu | Harita v2 (#377) bağlama aşamasında yerleşir |
+| Harita | v3 parşömen harita bağlı (kipler, yakınlık, il ve saray ipuçları); il paneli yok, il seçimi ipucunu sabit açar | İl paneli öbür panellerle gelir |
 | Paneller | Divan (salt okunur karar kartları, §11), Hedefler, Günlük dolu; öbür yedisi boş durum yazısı | Fable'ın panelleri yığınla gelir; şıklaştırma bağlama aşamasında |
 | Kayıt | v2 otomatik kayıt yapmaz | Eski arayüzün 1. yuvası ezilmesin diye |
 | Anlatıcı (AI) | Bağlı değil | `durumYaz` yolu hazır |

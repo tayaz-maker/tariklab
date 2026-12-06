@@ -350,6 +350,11 @@ export function ipucu(capa, icerik, { tetik = "uzerine", etiket = null } = {}) {
   return capa;
 }
 
+/** Bir çapanın ipucunu elle açar, sabit olarak (dışarı dokununca ya da Escape ile kapanır). Haritada il seçilince. */
+export function ipucuAc(capa) {
+  if (capa && kayit.has(capa)) ac(capa, { sabit: true });
+}
+
 /** İç içe ipucu için altı çizili terim (ipucu içinde kullanılır). */
 export function terim(metin, icerik) {
   return ipucu(h("button", { type: "button", class: "v2-terim" }, metin), icerik, { tetik: "tik", etiket: metin });

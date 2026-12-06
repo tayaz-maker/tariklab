@@ -76,7 +76,8 @@ const coz = (yol) => new URL(yol, "file:///k/arayuz/v2/").pathname;
 // ===================================================================== sınır kuralları (statik)
 
 test("yalnız bağdaştırıcı motoru ve eski arayüz modüllerini içe alır", () => {
-  const izinli = new Set(["/k/motor/index.js", "/k/arayuz/parcalar.js", "/k/motor/cekirdek/gun.js", "/k/motor/cekirdek/mevsim-koprusu.js", "/k/motor/cekirdek/saat.js", "/k/arayuz/dil.js"]);
+  // Harita modülleri (v3 varsayılan, ?harita=v2 eski) yalnız bağdaştırıcıdan yüklenir: motorun yapılarını okurlar.
+  const izinli = new Set(["/k/motor/index.js", "/k/arayuz/parcalar.js", "/k/motor/cekirdek/gun.js", "/k/motor/cekirdek/mevsim-koprusu.js", "/k/motor/cekirdek/saat.js", "/k/arayuz/dil.js", "/k/arayuz/harita-v3.js", "/k/arayuz/harita-v2.js"]);
   let sayi = 0;
   for (const [ad, metin] of Object.entries(kaynak)) {
     for (const yol of iceAlmalar(metin)) {
@@ -682,6 +683,36 @@ test("oyun sonu görseli: zaferde kazananın tahtı, ölümde oyuncunun yası, �
     }
   }
   assert.ok(goruldu > 0, "çevrilmiş son görseli hiç seçilmedi");
+});
+
+test("harita girdisi ve ipuçları: ham durum haritaya geçer, il ve saray bilgisi düz nesnedir", async () => {
+  const A = await kur();
+  assert.equal(A.haritaGirdisi(), null, "oyun yokken harita girdisi yok");
+  for (const oyuncu of ["suleyman", "mehmed", "musa", "isa"]) {
+    A.yeniOyun({ sehzade: oyuncu, tohum: `harita-${oyuncu}` });
+    const g = A.haritaGirdisi();
+    const veri = A.hamVeri();
+    assert.equal(g.durum, A.hamDurum(), "harita motorun durumunu olduğu gibi alır");
+    assert.equal(g.veri, veri);
+    assert.ok(g.acilisIli && veri.bolge[g.acilisIli], `${oyuncu}: açılış ili (${g.acilisIli})`);
+    assert.deepEqual(g.sehzadeler.map((z) => z.id), veri.sehzadeSirasi);
+    assert.ok(g.sehzadeler.every((z) => typeof z.ad === "string" && typeof z.hayatta === "boolean"));
+    for (const [il, tur] of Object.entries(g.hedefler)) assert.ok(veri.bolge[il] && (tur === "intikal" || tur === "sefer"), `${il}: ${tur}`);
+    for (const [il, duzey] of Object.entries(g.tehdit)) assert.ok(veri.bolge[il] && duzey !== "dusuk", `${il}: ${duzey}`);
+    for (const il of veri.bolgeSirasi) {
+      const b = A.ilBilgisi(il);
+      assert.equal(b.ad, veri.bolge[il].ad);
+      assert.ok(b.asi || b.sahipAd === null || typeof b.sahipAd === "string");
+      assert.ok(Array.isArray(b.ordular));
+    }
+    assert.ok(veri.bolgeSirasi.some((il) => A.ilBilgisi(il).ordular.length), `${oyuncu}: haritada en az bir ordu`);
+    const aktor = Object.keys(veri.aktor)[0];
+    const u = A.ulkeBilgisi(aktor);
+    assert.equal(u.ad, veri.aktor[aktor].ad);
+    assert.ok(Number.isFinite(u.sadakat) && Array.isArray(u.konuklar));
+  }
+  assert.equal(A.ilBilgisi("yok-boyle-il"), null);
+  assert.equal(A.ulkeBilgisi("yok-boyle-ulke"), null);
 });
 
 test("bütün bir oyun sonuna kadar oynanır (bugünkü motor: dört şehzade)", async (t) => {

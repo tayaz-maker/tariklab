@@ -104,6 +104,17 @@ export function yonBul(metin) {
   return "yok";
 }
 
+let haritaModulu = null;
+
+/**
+ * Harita modülünü (harita-v3.js, sorguda harita=v2 ise harita-v2.js) bir kez yükler. Harita bir görünüm modülüdür ama
+ * motorun yapılarını okur; v2 kabuğu onu yalnız buradan alır (kabuk dosyaları arayuz/v2 dışından içe almaz).
+ */
+export function haritaModuluYukle(sorgu = globalThis.location?.search ?? "") {
+  haritaModulu ??= new URLSearchParams(sorgu).get("harita") === "v2" ? import("../harita-v2.js") : import("../harita-v3.js");
+  return haritaModulu;
+}
+
 /**
  * Bağdaştırıcıyı kurar. `veri` motorun veriHazirla çıktısıdır; `cekirdek` cekirdekYukle çıktısı ya da null.
  * Dönen nesnenin bütün okuma işlevleri düz nesne döndürür; yazma işlevleri {tamam, hata?, ...} döndürür.
@@ -379,6 +390,9 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     return { sehzade: ayar.sehzade, mod, zorluk, tohum: ayar.tohum, ...(sen.motordan ? { senaryo: ayar.senaryo } : {}) };
   }
 
+  /** Motorun ham eylem listesi (intikal ve seferin hedef iliyle); bir durum için bir kez hesaplanır. */
+  const hamEylemler = () => (onbellek.hamEylem ??= motor.eylemler(durum, veri));
+
   /** Divan kartının bekleme süresi: yığında karar verisinden (gün), bugünkü motorda yalnız salma (mevsim). */
   function bekleme(tip) {
     const gun = veri.karar?.[tip]?.beklemeGun;
@@ -619,6 +633,67 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       return (onbellek.tehdit ??= motor.tehditler(durum, veri).map((t) => ({ tur: t.tur, kim: t.kim, kimAd: ad(t.kim), bolge: t.bolge, bolgeAd: ilAdi(t.bolge), duzey: t.duzey, oran: t.oran ?? null })));
     },
 
+    // ------------------------------------------------ harita
+    /**
+     * Haritanın girdisi. Harita modülü (harita-v3.js) motorun yapılarını kendisi okur: ona ham durum ve veri verilir.
+     * hedefler: ordunun yürüyebileceği iller (il → "intikal" | "sefer"); tehdit: tehdit altındaki iller (düşük olmayan);
+     * acilisIli: dar ekranda açılış görünümünün ortalanacağı il; sehzadeler: lejant için ad, renk ve hayatta mı.
+     */
+    haritaGirdisi() {
+      if (!durum) return null;
+      const hedefler = {};
+      for (const e of hamEylemler()) if ((e.tip === "intikal" || e.tip === "sefer") && e.hedef) hedefler[e.hedef] = e.tip;
+      const tehdit = {};
+      for (const t of A.tehditler()) if (t.bolge && t.duzey !== "dusuk") tehdit[t.bolge] = t.duzey;
+      // Dar ekranda açılış görünümünün ortası: oyuncunun ordusu, yoksa ilk ili, yoksa sığındığı sarayın komşusu ya da yurdu.
+      const ben = durum.sehzadeler[durum.oyuncu];
+      const acilisIli = ben ? (ben.konum ?? motor.bolgeleri?.(durum, durum.oyuncu)?.[0] ?? veri.saray?.[ben.saray]?.komsu?.[0] ?? veri.sehzade[durum.oyuncu]?.yurt?.[0] ?? null) : null;
+      const sehzadeler = veri.sehzadeSirasi.map((q) => ({ id: q, ad: ad(q), renk: veri.sehzade[q].renk ?? null, hayatta: Boolean(durum.sehzadeler[q]?.hayatta) }));
+      return { durum, veri, hedefler, tehdit, acilisIli, sehzadeler };
+    },
+
+    /** Haritada bir ilin ipucu: sahibi, sayıları, beyi, içindeki ordular, kuşatan. */
+    ilBilgisi(id) {
+      const b = durum?.bolgeler[id];
+      const t = veri.bolge[id];
+      if (!b || !t) return null;
+      const p = durum.oyuncu;
+      const bey = veri.beyBolgesi?.[id];
+      const beyD = bey ? durum.aktorler[bey] : null;
+      const kusatma = durum.kusatmalar?.[id];
+      return {
+        id,
+        ad: t.ad,
+        sahipAd: b.asi ? null : ad(b.sahip),
+        asiAd: b.asi ? (b.asi.ad ?? null) : null,
+        asi: Boolean(b.asi),
+        gelir: t.gelir,
+        insan: t.insan,
+        kale: b.kale,
+        huzursuzluk: b.huzursuzluk ? yuvarla(b.huzursuzluk) : 0,
+        yikim: b.yikim ? yuvarla(b.yikim) : 0,
+        bey: beyD?.hayatta && p ? { ad: ad(bey), sadakat: Math.round(beyD.sadakat[p]) } : null,
+        ordular: veri.sehzadeSirasi.filter((q) => durum.sehzadeler[q].hayatta && durum.sehzadeler[q].konum === id).map((q) => ({ ad: ad(q), asker: Math.round(durum.sehzadeler[q].asker) })),
+        kusatanAd: kusatma ? ad(kusatma.kim) : null,
+      };
+    },
+
+    /** Haritada bir sarayın (komşu devlet, beylik) ipucu. Aktör değilse null. */
+    ulkeBilgisi(id) {
+      const a = veri.aktor?.[id];
+      const k = durum?.aktorler[id];
+      if (!a || !k) return null;
+      const p = durum.oyuncu;
+      return {
+        id,
+        ad: a.ad,
+        tarafAd: k.taraf ? ad(k.taraf) : null,
+        sadakat: p ? Math.round(k.sadakat[p]) : null,
+        ahit: Boolean(p && durum.ittifak?.[p]?.[id]),
+        konuklar: veri.sehzadeSirasi.filter((q) => durum.sehzadeler[q].hayatta && durum.sehzadeler[q].saray === id).map(ad),
+      };
+    },
+
     // ------------------------------------------------ karar penceresi
     bekleyenKarar() {
       if (!durum?.bekleyen.length) return null;
@@ -732,7 +807,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         const n = typeof motor.eylemBedeli === "function" ? motor.eylemBedeli(durum, veri, durum.oyuncu, e) : null;
         return Number.isFinite(n) && n > 0 ? yuvarla(n) : null;
       };
-      return (onbellek.eylemler ??= motor.eylemler(durum, veri).map((e) => ({ tip: e.tip, ad: e.ad ?? e.tip, kararAd: veri.karar?.[e.tip]?.ad ?? null, soz: veri.karar?.[e.tip]?.soz ?? null, sinif: e.sinif ?? null, divanGucu: e.divanGucu ?? null, metin: e.metin ?? null, akce: akce(e), bekleme: bekleme(e.tip) })));
+      return (onbellek.eylemler ??= hamEylemler().map((e) => ({ tip: e.tip, ad: e.ad ?? e.tip, kararAd: veri.karar?.[e.tip]?.ad ?? null, soz: veri.karar?.[e.tip]?.soz ?? null, sinif: e.sinif ?? null, divanGucu: e.divanGucu ?? null, metin: e.metin ?? null, akce: akce(e), bekleme: bekleme(e.tip) })));
     },
 
     hedefler() {

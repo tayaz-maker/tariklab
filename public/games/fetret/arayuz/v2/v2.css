@@ -994,10 +994,142 @@ html[data-ekran="oyun"] body {
   justify-items: center;
   gap: var(--bosluk-2);
   max-width: 18rem;
+  margin: auto;
   padding: var(--bosluk-4);
   text-align: center;
   font-style: italic;
   font-size: var(--boy-kucuk);
+}
+
+.v2-harita-kap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+}
+
+.v2-harita-kap > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Kip ve yakınlık düğmeleri haritanın üst kenarında: telefonda alt yarıyı çekmece ve alt gezinti örter. */
+.v2-harita-arac {
+  position: absolute;
+  inset: var(--bosluk-2) max(var(--bosluk-2), var(--guvenli-sag)) auto max(var(--bosluk-2), var(--guvenli-sol));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--bosluk-2);
+  pointer-events: none;
+  color: var(--metin);
+}
+
+.v2-harita-arac > * {
+  pointer-events: auto;
+}
+
+.v2-harita-sol {
+  display: grid;
+  justify-items: start;
+  gap: var(--bosluk-1);
+  min-width: 0;
+}
+
+.v2-harita-kipler {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border: var(--cizgi-ince) solid var(--cerceve-yaldiz);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-panel);
+  box-shadow: var(--golge-1);
+}
+
+.v2-harita-kip {
+  min-height: 2.25rem;
+  padding: 0 var(--bosluk-3);
+  border: 0;
+  border-radius: var(--yaricap-1);
+  background: transparent;
+  color: var(--metin);
+  font: inherit;
+  font-size: var(--boy-kucuk);
+  font-weight: var(--kalinlik-yari);
+}
+
+.v2-harita-kip[aria-pressed="true"] {
+  background: var(--dugme-birincil-zemin);
+  color: var(--dugme-birincil-metin);
+}
+
+.v2-harita-kip:focus-visible {
+  outline: none;
+  box-shadow: var(--odak-halka);
+}
+
+.v2-harita-lejant {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem var(--bosluk-3);
+  max-width: 30rem;
+  margin: 0;
+  padding: 0.15rem var(--bosluk-2);
+  border-radius: var(--yaricap-1);
+  background: color-mix(in srgb, var(--zemin-panel) 88%, transparent);
+  font-size: var(--boy-etiket);
+  line-height: var(--satir-sik);
+}
+
+.v2-harita-lejant:empty {
+  display: none;
+}
+
+.v2-harita-lejant-kalem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.v2-harita-lejant-olu {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.v2-harita-nokta {
+  width: 0.7em;
+  height: 0.7em;
+  border: 1px solid var(--renk-murekkep);
+  border-radius: 50%;
+  background: var(--renk);
+}
+
+.v2-harita-yakinlik {
+  display: grid;
+  gap: var(--bosluk-1);
+}
+
+.v2-harita-yakinlik .dgm {
+  background: var(--zemin-panel);
+  box-shadow: var(--golge-1);
+}
+
+.v2-harita-ipucu {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.v2-harita-ipucu p {
+  margin: 0;
+}
+
+.v2-harita-ipucu-kotu {
+  color: var(--etki-eksi);
+  font-weight: var(--kalinlik-yari);
 }
 
 /* ---------- panel ve sekmeler ---------- */
