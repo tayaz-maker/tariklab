@@ -1,23 +1,23 @@
 [
   {
     "dosya": "sahne.suleyman_edirne.png",
-    "parti": 9,
+    "parti": 10,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 2995842,
+    "bayt": 2883638,
     "arac": "Grok Imagine",
-    "istem": "Edirne, river and bridge, walls, spring morning, distant red camp.",
-    "tarih": "2026-12-04"
+    "istem": "Parti 10: Edirne 1402, low stone-brick walls, low lead domes, plain minarets, no onion dome.",
+    "tarih": "2026-12-06"
   },
   {
     "dosya": "sahne.mehmed_amasya.png",
-    "parti": 9,
+    "parti": 10,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 3220871,
+    "bayt": 3497406,
     "arac": "Grok Imagine",
-    "istem": "Amasya, cliff fortress and river, blue banner.",
-    "tarih": "2026-12-04"
+    "istem": "Parti 10: Amasya gorge, cliffs both sides, timber houses, stone bridge, no lake or fjord.",
+    "tarih": "2026-12-06"
   },
   {
     "dosya": "sahne.musa_germiyan.png",
@@ -31,13 +31,13 @@
   },
   {
     "dosya": "sahne.isa_bursa.png",
-    "parti": 9,
+    "parti": 10,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 3325193,
+    "bayt": 3106213,
     "arac": "Grok Imagine",
-    "istem": "Bursa under Uludağ, green valley, saffron banner.",
-    "tarih": "2026-12-04"
+    "istem": "Parti 10: Bursa 1402, hill citadel, many small lead domes, two plain minarets, Uludağ.",
+    "tarih": "2026-12-06"
   },
   {
     "dosya": "son.suleyman.taht.png",
@@ -61,13 +61,13 @@
   },
   {
     "dosya": "son.musa.taht.png",
-    "parti": 9,
+    "parti": 10,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 2686199,
+    "bayt": 2996186,
     "arac": "Grok Imagine",
-    "istem": "Sole ruler, emerald kaftan, low divan, no crown.",
-    "tarih": "2026-12-04"
+    "istem": "Parti 10: early divanhane, wooden posts, low dome, no ribbed Gothic vault.",
+    "tarih": "2026-12-06"
   },
   {
     "dosya": "son.isa.taht.png",
@@ -141,13 +141,13 @@
   },
   {
     "dosya": "son.musa.fetret.png",
-    "parti": 9,
+    "parti": 10,
     "genislik": 1792,
     "yukseklik": 1008,
-    "bayt": 3113901,
+    "bayt": 2990123,
     "arac": "Grok Imagine",
-    "istem": "Shared hall, emerald and saffron banners, empty divan.",
-    "tarih": "2026-12-04"
+    "istem": "Parti 10: round arches and a low dome, emerald and saffron banners, no Gothic vault.",
+    "tarih": "2026-12-06"
   },
   {
     "dosya": "son.isa.fetret.png",
