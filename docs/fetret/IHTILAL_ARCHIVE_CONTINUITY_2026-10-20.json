@@ -3,6 +3,6 @@
   "sourceArchiveSha": "a31c85940f1fa5e54b68ca4887dfdc5631a072ff",
   "path": "docs/ip/ASSET_REGISTER.csv",
   "originalSha256": "ea0e6e3b6418c076156464458b2102976a0363ae3e32585e5db258413a6f611a",
-  "currentSha256": "965d42c88bb7a8d44ea795b7abd0db5c569d52f05e9ec634d8f1b85692c7415d",
-  "change": "FETRET 1402-1413 asset rows: the A004 note adds the FETRET self-hosted font exception; A027-A031 register FETRET fonts, icons, emblems, textures and the Grok-generated portraits and event scenes. The archived snapshot and its manifest entry are unchanged."
+  "currentSha256": "17cef42f8969de1c2a713598173c1384b3a57aba597cb13178c2d5576725d074",
+  "change": "FETRET 1402-1413 asset rows: the A004 note adds the FETRET self-hosted font exception and the A006 note the FETRET map v2 exception; A027-A032 and A034-A037 register FETRET fonts, icons, emblems, textures, the Grok-generated portraits and event scenes, map v2 geometry, the map v3 atlas layer, its converted Grok ornaments, its lettering typeface and its ruler medallions. The archived snapshot and its manifest entry are unchanged."
 }

@@ -1,0 +1,711 @@
+/* FETRET harita sürüm 2 (?v2=1): tarih atlası / portolan üslubu. Yalnız .harita-v2 altındaki ögeleri biçimler;
+   eski harita.js ve stil.css'e dokunmaz. Renkler tasarım jetonlarından gelir (tasarim/jetonlar.css).
+   SVG süzgeci yok (mobilde ağır); doku hazır WebP döşemesidir. Yazı ve işaret boyları --h2-olcek
+   (ekran pikseli / harita birimi) ile bölünür: yakınlaştırma ne olursa olsun ekranda aynı boyda kalırlar. */
+@import url("../tasarim/jetonlar.css");
+
+.harita-bolmesi:has(.harita-v2) {
+  background: var(--deniz-derin) var(--doku-deniz) 0 0 / 256px 256px;
+}
+
+.harita-v2 {
+  --h2-olcek: 1;
+  /* Rodos şövalyeleri (tarih denetimi): jetonlarda dış güç rengi yok; Ceneviz ve Venedik'ten ayrışan toprak tonu. */
+  --h2-dis-rodos: #8b6b4e;
+  --h2-arazi-kiyi: color-mix(in srgb, var(--deniz-sig) 28%, var(--arazi-ova));
+  transform-origin: 0 0;
+  font-family: var(--yazi-govde);
+  color: var(--harita-yazi);
+  outline: none;
+}
+
+.harita-v2:focus-visible {
+  outline: 3px solid var(--harita-secim);
+  outline-offset: -3px;
+}
+
+/* ---------- Deniz: her denizde aynı kural ---------- */
+.h2-deniz-derin {
+  fill: url(#h2-deniz) var(--deniz-derin);
+}
+
+.h2-deniz-orta {
+  fill: var(--deniz-orta);
+  opacity: 0.55;
+}
+
+.h2-deniz-sig {
+  fill: var(--deniz-sig);
+  opacity: 0.5;
+}
+
+.h2-su-cizgisi {
+  fill: none;
+  stroke: var(--deniz-su-cizgisi);
+  stroke-width: calc(0.9px / var(--h2-olcek));
+  stroke-linejoin: round;
+}
+
+.h2-su-cizgisi-1 {
+  opacity: var(--deniz-su-cizgisi-1);
+}
+
+.h2-su-cizgisi-2 {
+  opacity: var(--deniz-su-cizgisi-2);
+}
+
+.h2-su-cizgisi-3 {
+  opacity: var(--deniz-su-cizgisi-3);
+}
+
+.h2-dalga-cizgi {
+  fill: none;
+  stroke: var(--deniz-su-cizgisi);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.h2-dalga {
+  opacity: var(--deniz-dalga-opaklik);
+}
+
+/* ---------- Kara ---------- */
+.h2-kara {
+  fill: url(#h2-parsomen) var(--harita-kara);
+}
+
+.h2-kiyi-cizgisi {
+  fill: none;
+  stroke: var(--harita-kiyi);
+  stroke-width: calc(1px / var(--h2-olcek));
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+
+/* Siyasi boya parşömenle çarpılır: doku ve tarama renk altından görünür. */
+.h2-kat-boya {
+  mix-blend-mode: multiply;
+}
+
+.h2-il,
+.h2-ulke,
+.h2-ada {
+  stroke: none;
+  transition: fill var(--sure-orta) ease;
+}
+
+.h2-ada {
+  fill: var(--dis-cevre);
+}
+
+.h2-ulke-saray,
+.h2-il {
+  cursor: pointer;
+}
+
+.h2-il:focus-visible,
+.h2-ulke-saray:focus-visible {
+  outline: none;
+  stroke: var(--harita-secim);
+  stroke-width: calc(3px / var(--h2-olcek));
+}
+
+.h2-il.hedef-intikal {
+  stroke: var(--renk-cini);
+  stroke-width: calc(2px / var(--h2-olcek));
+  stroke-dasharray: calc(5px / var(--h2-olcek)) calc(3px / var(--h2-olcek));
+}
+
+.h2-il.hedef-sefer {
+  stroke: var(--renk-sangar);
+  stroke-width: calc(2.4px / var(--h2-olcek));
+  stroke-dasharray: calc(6px / var(--h2-olcek)) calc(3px / var(--h2-olcek));
+}
+
+.h2-il.tehdit-altinda {
+  stroke: var(--renk-sangar);
+  stroke-width: calc(2px / var(--h2-olcek));
+}
+
+.h2-ulke.ulke-konuk {
+  stroke: var(--harita-secim);
+  stroke-width: calc(1.5px / var(--h2-olcek));
+}
+
+.h2-asi-zemin {
+  fill: #e6d6ae;
+}
+
+.h2-asi-cizgi {
+  fill: var(--renk-sangar);
+  opacity: 0.7;
+}
+
+/* Şehzade deseni: renk + desen (renk körlüğü). Çizgi rengi öğenin color değeridir. */
+.h2-kat-desen {
+  pointer-events: none;
+}
+
+.h2-il-desen {
+  opacity: 0.55;
+}
+
+.h2-desen path {
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+.h2-desen circle {
+  fill: currentColor;
+}
+
+.h2-tarama {
+  fill: url(#h2-tarama);
+}
+
+.h2-tarama-cizgi {
+  stroke: var(--harita-sinir);
+  stroke-width: 0.35;
+  opacity: 0.22;
+}
+
+/* ---------- Su ---------- */
+.h2-gol {
+  fill: var(--deniz-sig);
+  stroke: var(--harita-kiyi);
+  stroke-width: calc(0.6px / var(--h2-olcek));
+}
+
+.h2-nehir,
+.h2-akarsu {
+  fill: none;
+  stroke: var(--harita-nehir);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.h2-nehir {
+  stroke-width: calc(1.6px / var(--h2-olcek));
+}
+
+.h2-nehir-buyuk {
+  stroke-width: calc(2.2px / var(--h2-olcek));
+}
+
+.h2-akarsu {
+  stroke-width: calc(0.8px / var(--h2-olcek));
+  opacity: 0.7;
+}
+
+.harita-v2[data-lod="0"] .h2-akarsu {
+  display: none;
+}
+
+/* ---------- Dağ ---------- */
+.h2-dag-govde {
+  fill: none;
+  stroke: var(--harita-dag);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.h2-dag-golge {
+  fill: none;
+  stroke: var(--harita-dag);
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.h2-dag {
+  opacity: 0.8;
+}
+
+/* ---------- Sınırlar: devlet sınırı çift çizgi, iç sınır ince noktalı, iddia kesikli ---------- */
+.h2-sinir path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.h2-sinir[data-tur="devlet"] .h2-sinir-alt {
+  stroke: var(--harita-sinir);
+  stroke-width: calc(3.4px / var(--h2-olcek));
+}
+
+.h2-sinir[data-tur="devlet"] .h2-sinir-ust {
+  stroke: var(--renk-kagit);
+  stroke-width: calc(1.3px / var(--h2-olcek));
+}
+
+.h2-sinir.h2-sinir-benim .h2-sinir-alt {
+  stroke: var(--renk-yaldiz-koyu);
+}
+
+.h2-sinir[data-tur="ic"] .h2-sinir-alt {
+  stroke: var(--harita-sinir);
+  stroke-width: calc(1px / var(--h2-olcek));
+  stroke-dasharray: calc(1px / var(--h2-olcek)) calc(2.6px / var(--h2-olcek));
+  opacity: 0.8;
+}
+
+.h2-sinir[data-tur="iddia"] .h2-sinir-alt {
+  stroke: var(--harita-sinir);
+  stroke-width: calc(1.6px / var(--h2-olcek));
+  stroke-dasharray: calc(6px / var(--h2-olcek)) calc(4px / var(--h2-olcek));
+}
+
+.h2-sinir[data-tur="ic"] .h2-sinir-ust,
+.h2-sinir[data-tur="iddia"] .h2-sinir-ust {
+  display: none;
+}
+
+/* Yaklaşık devlet sınırı (tarih denetimi: kaynak kesin çizgi vermiyor): tek, kesik-noktalı çizgi. İddia (kesikli) ve
+   iç sınırdan (noktalı) ayrışır. */
+.h2-sinir-yaklasik[data-tur="devlet"] .h2-sinir-alt {
+  stroke-width: calc(2px / var(--h2-olcek));
+  stroke-dasharray: calc(7px / var(--h2-olcek)) calc(3px / var(--h2-olcek)) calc(1px / var(--h2-olcek)) calc(3px / var(--h2-olcek));
+}
+
+.h2-sinir-yaklasik[data-tur="devlet"] .h2-sinir-ust {
+  display: none;
+}
+
+/* ---------- Yollar ---------- */
+.h2-deniz-yolu {
+  fill: none;
+  stroke: var(--renk-kagit);
+  stroke-width: calc(1.2px / var(--h2-olcek));
+  stroke-dasharray: calc(5px / var(--h2-olcek)) calc(4px / var(--h2-olcek));
+  opacity: 0.7;
+}
+
+/* Tarihî geçişler: güzergâh yaklaşık (noktalı, yaldız). */
+.h2-tarihi-yol {
+  fill: none;
+  stroke: var(--renk-yaldiz-koyu);
+  stroke-width: calc(2px / var(--h2-olcek));
+  stroke-dasharray: calc(0.1px / var(--h2-olcek)) calc(4px / var(--h2-olcek));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.h2-tarihi-ok {
+  fill: var(--renk-yaldiz-koyu);
+}
+
+.h2-gecit {
+  fill: none;
+  stroke: var(--renk-yaldiz-acik);
+  stroke-width: calc(3px / var(--h2-olcek));
+  stroke-linecap: round;
+}
+
+.h2-yuruyus {
+  pointer-events: none;
+}
+
+.h2-yuruyus line {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.h2-yuruyus-kilif {
+  stroke: var(--renk-kagit);
+  stroke-width: calc(5px / var(--h2-olcek));
+}
+
+.h2-yuruyus-cizgi {
+  stroke: currentColor;
+  stroke-width: calc(2.4px / var(--h2-olcek));
+  stroke-dasharray: calc(7px / var(--h2-olcek)) calc(4px / var(--h2-olcek));
+}
+
+.h2-yuruyus path {
+  fill: currentColor;
+  stroke: var(--renk-kagit);
+  stroke-width: 1;
+}
+
+/* ---------- İşaretler (ekranda sabit boy) ---------- */
+.h2-isaret-zemin {
+  fill: var(--renk-kagit);
+  stroke: var(--harita-kiyi);
+  stroke-width: 0.8;
+  opacity: 0.9;
+}
+
+.h2-isaret {
+  color: var(--renk-murekkep);
+  pointer-events: none;
+}
+
+.h2-istanbul {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.h2-yer-nokta {
+  fill: var(--renk-murekkep);
+  stroke: var(--renk-kagit);
+  stroke-width: 1.2;
+}
+
+/* ---------- Etiketler ---------- */
+.h2-kat-yazi,
+.h2-kat-sus,
+.h2-kat-deniz,
+.h2-kat-kara,
+.h2-kat-tarama,
+.h2-kat-su,
+.h2-kat-dag,
+.h2-kat-sinir,
+.h2-kat-yol,
+.h2-kat-secim {
+  pointer-events: none;
+}
+
+.h2-etiket {
+  fill: var(--harita-yazi);
+  stroke: var(--harita-yazi-hale);
+  stroke-width: calc(3px / var(--h2-olcek));
+  stroke-linejoin: round;
+  paint-order: stroke;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.h2-gizli {
+  display: none;
+}
+
+/* Etiketler Spectral ile yazılır: Cormorant Garamond 16 px altında kullanılmaz (05-ui-kilavuzu §3); haritada
+   yalnız kartuş başlığında durur. */
+.h2-yazi-il {
+  font-family: var(--yazi-govde);
+  font-weight: 600;
+  font-size: calc(var(--harita-yazi-il) / var(--h2-olcek));
+  letter-spacing: 0.02em;
+}
+
+.h2-yazi-il-ek {
+  font-family: var(--yazi-govde);
+  font-weight: 400;
+  font-size: calc(var(--harita-yazi-en-kucuk) / var(--h2-olcek));
+  fill: var(--harita-yazi-ikincil);
+}
+
+.h2-yazi-ulke {
+  font-family: var(--yazi-govde);
+  font-weight: 400;
+  font-size: calc(var(--harita-yazi-ulke) / var(--h2-olcek));
+  letter-spacing: var(--harita-harf-araligi);
+  text-transform: uppercase;
+  fill: var(--harita-yazi-ikincil);
+}
+
+.h2-yazi-saray {
+  fill: var(--harita-yazi);
+}
+
+.h2-yazi-sehir,
+.h2-yazi-ada {
+  font-family: var(--yazi-govde);
+  font-size: calc(var(--harita-yazi-en-kucuk) / var(--h2-olcek));
+}
+
+.h2-yazi-ada {
+  font-style: italic;
+}
+
+/* Belirsiz ad (tarih denetimi): soru işareti, ada ilişkin olmayan italik değil düz ve kalın. */
+.h2-belirsiz {
+  font-style: normal;
+  font-weight: 700;
+}
+
+.h2-yazi-yol {
+  font-family: var(--yazi-govde);
+  font-size: calc(var(--harita-yazi-en-kucuk) / var(--h2-olcek));
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* Deniz adları: italik, harf aralıklı, denizin ekseni boyunca eğri; derin denizde açık yazı. */
+.h2-yazi-deniz,
+.h2-yazi-bogaz {
+  font-family: var(--yazi-govde);
+  font-style: italic;
+  fill: var(--deniz-yazi);
+  stroke: var(--deniz-derin);
+  stroke-width: calc(2.5px / var(--h2-olcek));
+  dominant-baseline: auto;
+}
+
+.h2-yazi-deniz {
+  font-size: calc(var(--harita-yazi-deniz) / var(--h2-olcek));
+  letter-spacing: 0.32em;
+}
+
+.h2-yazi-bogaz {
+  font-size: calc(var(--harita-yazi-en-kucuk) / var(--h2-olcek));
+  letter-spacing: 0.12em;
+}
+
+/* ---------- Kartuş, pusula, ölçek, kenar cetveli ---------- */
+.h2-kartus {
+  color: var(--renk-parsomen-acik);
+  stroke: var(--renk-sepya);
+}
+
+.h2-kartus-baslik {
+  font-family: var(--yazi-baslik);
+  font-weight: 700;
+  font-size: 19px;
+  text-anchor: middle;
+  fill: var(--renk-murekkep);
+}
+
+.h2-pusula {
+  color: var(--renk-dalga);
+  opacity: 0.85;
+}
+
+.h2-pusula-k {
+  font-family: var(--yazi-govde);
+  font-weight: 600;
+  font-size: 14px;
+  text-anchor: middle;
+  fill: var(--deniz-yazi);
+}
+
+.h2-olcek rect {
+  stroke: var(--deniz-yazi);
+  stroke-width: 0.6;
+}
+
+.h2-olcek-dolu {
+  fill: var(--deniz-yazi);
+}
+
+.h2-olcek-bos {
+  fill: var(--deniz-derin);
+}
+
+.h2-olcek text {
+  font-family: var(--yazi-govde);
+  font-size: 9px;
+  text-anchor: middle;
+  fill: var(--deniz-yazi);
+}
+
+.h2-cetvel {
+  fill: none;
+  pointer-events: none;
+  stroke: var(--renk-yaldiz);
+}
+
+.h2-cetvel-dis {
+  stroke-width: 3;
+}
+
+.h2-cetvel-ic {
+  stroke-width: 0.8;
+}
+
+/* Köşe notu: kapalıyken eskisi gibi tek satır; açılınca lejant ve tarih notları (kaynak, güven). */
+.h2-not {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  margin: 0;
+  max-width: min(24rem, calc(100% - 16px));
+  /* Açıkken haritanın içinde kalır (kısa telefon haritasında üst çubuğa taşmasın); başlık yapışık kalır. */
+  max-height: calc(100% - 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font: italic 400 var(--harita-yazi-en-kucuk) / 1.3 var(--yazi-govde);
+  color: var(--renk-murekkep);
+  background: rgb(244 234 208 / 0.94);
+  border-radius: 3px;
+}
+
+/* Açıkken harita araçlarının (mod çubuğu, yakınlık, şehzade lejantı) üstüne çıkar; bildirimlerin (5) altında kalır. */
+.h2-not[open] {
+  z-index: 4;
+}
+
+.h2-not summary {
+  position: sticky;
+  top: 0;
+  padding: 1px 6px;
+  background: inherit;
+  cursor: pointer;
+  list-style: none;
+}
+
+.h2-not summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Dokunma alanı 44 px; görünen kutu küçük kalır (yazı yerleşimi onu engel sayar). */
+.h2-not summary::before {
+  content: "";
+  position: absolute;
+  inset: -14px -8px -10px;
+}
+
+.h2-not summary:focus-visible {
+  outline: 2px solid var(--harita-secim);
+  outline-offset: 1px;
+}
+
+.h2-not-govde {
+  padding: 4px 8px 8px;
+  font-style: normal;
+  border-top: 1px solid rgb(58 42 26 / 0.25);
+}
+
+.h2-lejant {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.h2-lejant li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.h2-lejant-ornek {
+  flex: none;
+  overflow: visible;
+}
+
+.h2-lejant-ornek path {
+  fill: none;
+  stroke: var(--renk-murekkep);
+  stroke-width: 2;
+}
+
+.h2-lejant-yaklasik path {
+  stroke-dasharray: 7 3 1 3;
+}
+
+.h2-lejant-yol path {
+  stroke: var(--renk-yaldiz-koyu);
+  stroke-dasharray: 0.1 4;
+  stroke-linecap: round;
+}
+
+.h2-lejant-belirsiz text {
+  font-weight: 700;
+  font-size: 9px;
+  fill: var(--renk-murekkep);
+}
+
+.h2-tarih-notlari {
+  margin: 0;
+}
+
+.h2-tarih-notlari dt {
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.h2-tarih-notlari dd {
+  margin: 0;
+}
+
+.h2-tarih-notlari small {
+  display: block;
+  font-style: italic;
+}
+
+/* ---------- Ordular (ekranda sabit boy; aynı ilde yan yana) ---------- */
+.h2-ordu {
+  pointer-events: none;
+}
+
+.h2-ordu-kalkan {
+  fill: var(--h2-ordu);
+  stroke: var(--renk-kagit);
+  stroke-width: 1.4;
+}
+
+.h2-ordu-sancak {
+  color: var(--renk-kagit);
+}
+
+.h2-ordu-surgun .h2-ordu-kalkan {
+  stroke-dasharray: 3 2;
+  opacity: 0.85;
+}
+
+.h2-ordu-kutu {
+  fill: var(--renk-kagit);
+  stroke: var(--renk-murekkep);
+  stroke-width: 0.8;
+}
+
+.h2-ordu-oyuncu .h2-ordu-kutu {
+  stroke: var(--renk-yaldiz-koyu);
+  stroke-width: 1.6;
+}
+
+.h2-ordu-yazi {
+  font: 600 9.5px var(--yazi-govde);
+  text-anchor: middle;
+  fill: var(--renk-murekkep);
+}
+
+.h2-kusatma {
+  pointer-events: none;
+}
+
+.h2-kusatma-halka {
+  fill: none;
+  stroke: var(--renk-kagit);
+  stroke-width: 4;
+  opacity: 0.85;
+}
+
+.h2-kusatma-ilerleme {
+  fill: none;
+  stroke: var(--renk-sangar);
+  stroke-width: 3;
+}
+
+/* ---------- Seçim ---------- */
+.h2-secim-dis {
+  fill: none;
+  stroke: var(--renk-murekkep);
+  stroke-width: calc(5px / var(--h2-olcek));
+  stroke-linejoin: round;
+}
+
+.h2-secim-ic {
+  fill: none;
+  stroke: var(--harita-secim);
+  stroke-width: calc(2.6px / var(--h2-olcek));
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h2-il,
+  .h2-ulke {
+    transition: none;
+  }
+}
+
+.h2-kartus-ic {
+  fill: var(--renk-parsomen-acik);
+}
+
+/* Harita kendi katmanında durur: kaydırma ve yakınlaştırma önizlemesinde katman taşınır (her karede yeniden
+   boyanmaz). Katman hareketin başında değil baştan kurulur; yoksa ilk 2-3 kare katman çizimine gider. */
+.harita-v2 {
+  will-change: transform;
+}
