@@ -6,10 +6,16 @@ import { haritaKur, HARITA_MODLARI } from "./harita.js";
 import { pencereKatmani, kartPenceresi, esirPenceresi, ahitPenceresi, seferPenceresi, haberlerPenceresi, sonucPenceresi, yardimPenceresi, kaynaklarPenceresi } from "./pencereler.js";
 import { SEKMELER, SEKME_CIZICI, EYLEM_SEKMESI, GRUPLAR, EYLEM_GRUBU, aktorAc, anahtar, cubuk, nokta, sehzadeHali } from "./sekmeler.js";
 import { anlatiKur, mevsimSesi, yilBolumu, kapanisBolumu, sapmaBolumu, vakayinamePenceresi } from "./anlati.js";
+import { nedenleDurdur, saatKaydet, saatYukle } from "../motor/cekirdek/saat.js";
+import { gunNedenleri, mevsimIzi, turBasiGunu } from "../motor/cekirdek/mevsim-koprusu.js";
+import { gunRitmi } from "../motor/cekirdek/gun.js";
+import { tarihYaz, zamanCarkiKur } from "./zaman-carki.js";
+import { dilYukle, t } from "./dil.js";
 
 const kok = document.getElementById("uygulama");
 const OTOMATIK_YUVA = 1;
 const AYAR_ANAHTARI = "tariklab.fetret.ayar";
+const SAAT_ANAHTARI = "tariklab.fetret.saat";
 
 // Depo: localStorage kapalıysa (gizli sekme, gömülü çerçeve) bellek içi depoya düşer; oyun yine oynanır.
 const depo = (() => {
@@ -50,6 +56,9 @@ let haritaNesnesi = null;
 let P = null;
 // Oyun nesli: yeni oyun ya da kayıt yüklenince artar; geç gelen anlatı yanıtları eski oyuna yazılmaz.
 let nesil = 0;
+// Zaman Çarkı: gün esaslı saat ve arayüzü. Saat her gün motoru bir gün ilerletir (M.gunuIlerlet).
+let saat = null;
+let cark = null;
 const el = {};
 
 // Anlatı katmanı (yapay zekâ): yalnız yazı getirir; kural da karar da motorda kalır.
@@ -177,6 +186,7 @@ function bildir(metin, ton = "notr") {
 // ---------------------------------------------------------------------------------------------
 function otomatikKaydet() {
   if (!durum) return;
+  saatYaz();
   const r = M.yuvayaKaydet(depo, OTOMATIK_YUVA, durum, "Otomatik kayıt");
   if (!r.tamam) bildir(r.hata, "kotu");
 }
@@ -190,7 +200,7 @@ function yuvaGecerli(bilgi) {
 function yuvaOzeti(bilgi) {
   if (!bilgi) return "boş";
   if (!yuvaGecerli(bilgi)) return "okunamayan kayıt";
-  return `${veri.sehzade[bilgi.oyuncu].ad} · ${M.turAdi(Math.min(veri.sabit.turSayisi - 1, bilgi.tur))} · ${bilgi.mod === "tarihi" ? "tarihî" : "alternatif"}${bilgi.bitti ? " · bitti" : ""}`;
+  return `${veri.sehzade[bilgi.oyuncu].ad} · ${M.turAdi(Math.min(veri.sabit.turSayisi - 1, bilgi.tur))} · ${M.AKIS[bilgi.mod].kisa}${bilgi.bitti ? " · bitti" : ""}`;
 }
 function disaAktar() {
   const metin = M.kayitMetni(durum);
@@ -309,6 +319,9 @@ function amblem() {
 }
 
 function girisEkrani() {
+  saatYaz();
+  cark?.kaldir();
+  cark = saat = null;
   durum = null;
   document.body.dataset.ekran = "giris";
   const yuvalar = M.yuvaBilgileri(depo).filter((y) => y.bilgi);
@@ -356,7 +369,7 @@ function rastgeleTohum() {
 
 function yeniOyunEkrani() {
   document.body.dataset.ekran = "yeni";
-  const secili = { sehzade: "mehmed", mod: "tarihi", zorluk: "sehzade", tohum: rastgeleTohum() };
+  const secili = { sehzade: "mehmed", mod: "esnek", zorluk: "sehzade", tohum: rastgeleTohum() };
   const ciz2 = () => {
     const sehzadeKarti = (p) => {
       const t = veri.sehzade[p];
@@ -387,10 +400,10 @@ function yeniOyunEkrani() {
         { class: "yeni" },
         h("header", { class: "yeni-ust" }, h("button", { class: "dugme dugme-ikincil", type: "button", onclick: girisEkrani }, "Geri"), h("h1", {}, "Şehzadeni seç")),
         h("div", { class: "sehzade-kartlari", role: "radiogroup", "aria-label": "Şehzade" }, veri.sehzadeSirasi.map(sehzadeKarti)),
-        h("h2", {}, "Kip"),
-        h("div", { class: "secim-kartlari", role: "radiogroup", "aria-label": "Kip" }, secenek("mod", "tarihi", "Tarihî", "Dünya olayları tarihteki mevsiminde yaşanır; rakipler tarihteki ana hattı izler. Tarihten ayrılan her şey senin kararındır ve “alternatif” diye etiketlenir."), secenek("mod", "alternatif", "Alternatif", "Dünya olayları kayabilir ya da hiç olmayabilir, Düzmece Mustafa erken çıkabilir, rakipler serbesttir. Her sapma etiketlenir ve oyun sonunda dökülür.")),
+        h("h2", {}, "Tarihi Akış"),
+        h("div", { class: "secim-kartlari", role: "radiogroup", "aria-label": "Tarihi Akış" }, M.MODLAR.map((m) => secenek("mod", m, M.AKIS[m].ad, t(`motor.akis.${m}`)))),
         h("h2", {}, "Zorluk"),
-        h("div", { class: "secim-kartlari", role: "radiogroup", "aria-label": "Zorluk" }, Object.entries(veri.zorluk).map(([id, z]) => secenek("zorluk", id, z.ad, `Senin gelirin ×${sayi(z.oyuncuGelir)}, rakiplerin geliri ×${sayi(z.rakipGelir)}${z.rakipEsik ? `, rakipler ${z.rakipEsik < 0 ? "daha atak" : "daha çekingen"}` : ""}.`))),
+        h("div", { class: "secim-kartlari", role: "radiogroup", "aria-label": "Zorluk" }, Object.entries(veri.zorluk).map(([id, z]) => secenek("zorluk", id, z.ad, t(`motor.zorluk.${id}`, { senin: sayi(z.oyuncuGelir), rakip: sayi(z.rakipGelir) })))),
         h("h2", {}, "Tohum"),
         h("p", { class: "dipnot" }, "Aynı şehzade, kip, zorluk ve tohum her zaman aynı oyunu başlatır. Boş bırakma; değiştirmek istersen yaz."),
         h("input", { class: "tohum", type: "text", value: secili.tohum, maxlength: "24", "aria-label": "Tohum", oninput: (e) => (secili.tohum = e.target.value.trim() || secili.tohum) }),
@@ -417,7 +430,9 @@ function oyunuAc(yeniDurum) {
   el.sekmeler = h("nav", { class: "sekmeler", role: "tablist", "aria-label": "Paneller" });
   el.panel = h("div", { class: "panel-govde", role: "tabpanel", tabindex: "0" });
   el.alt = h("footer", { class: "alt-cubuk" });
-  doldur(kok, h("div", { class: "oyun" }, el.ust, h("div", { class: "harita-bolmesi" }, el.haritaKap, el.haritaArac, bildirimKutusu), h("aside", { class: "panel" }, el.sekmeler, el.panel), el.alt));
+  el.cark = h("div", { class: "zc-oyun", "data-is": "zaman-carki" });
+  doldur(kok, h("div", { class: "oyun" }, el.ust, h("div", { class: "harita-bolmesi" }, el.haritaKap, el.haritaArac, bildirimKutusu), h("aside", { class: "panel" }, el.sekmeler, el.panel), el.cark, el.alt));
+  saatKur();
   haritaNesnesi = haritaKur(el.haritaKap, {
     harita,
     veri,
@@ -497,7 +512,7 @@ function ustCubuguCiz() {
     h("button", { class: "dugme-simge", type: "button", "aria-label": "Menü", "data-is": "menu", onclick: menuPenceresi }, simge("menu")),
     h(
       "div",
-      { class: "ust-zaman", ipucu: () => h("div", {}, `Mevsim ${o.turNo} / ${o.turSayisi}. Oyun 1413 yazı bitince sona erer.`, h("br"), `Kip: ${o.mod === "tarihi" ? "tarihî" : "alternatif"} · ${veri.zorluk[o.zorluk].ad}`) },
+      { class: "ust-zaman", ipucu: () => h("div", {}, `Mevsim ${o.turNo} / ${o.turSayisi}. Oyun 1413 yazı bitince sona erer.`, h("br"), `Tarihi Akış: ${M.AKIS[o.mod].ad} · ${veri.zorluk[o.zorluk].ad}`) },
       h("b", {}, o.zaman),
       h("span", { class: "tur-cubugu", "aria-hidden": "true" }, h("span", { style: { width: `${(o.turNo / o.turSayisi) * 100}%` } })),
       h("small", {}, `Mevsim ${o.turNo}/${o.turSayisi}`),
@@ -505,7 +520,7 @@ function ustCubuguCiz() {
     h("div", { class: "ust-sehzade", style: { "--renk": tanim.renk } }, nokta(tanim.renk), h("span", {}, h("b", {}, tanim.ad), h("small", {}, sehzadeHali(U, p)))),
     h(
       "div",
-      { class: "ust-deger", ipucu: () => h("div", {}, dokumTablosu("Mevsimlik gelir", M.gelirDokumu(durum, veri, p)), dokumTablosu("Mevsimlik gider", M.giderDokumu(durum, veri, p), "", "kotu")) },
+      { class: "ust-deger", ipucu: () => h("div", {}, dokumTablosu("Mevsimlik gelir", M.gelirDokumu(durum, veri, p)), dokumTablosu("Mevsimlik gider", M.giderDokumu(durum, veri, p), "", "kotu"), h("div", { class: "kucuk" }, "Her ayın 1'inde bu tutarların üçte biri işlenir.")) },
       simge("akce"),
       h("b", { "data-deger": "akce" }, ben.akce),
       h("small", { class: net >= 0 ? "iyi" : "kotu" }, isaretli(net)),
@@ -531,13 +546,13 @@ function altCubuguCiz() {
       ? h("button", { class: "dugme dugme-ana dugme-uyari", type: "button", "data-is": "karar", onclick: () => kararlariAc(true) }, simge("gunluk"), `Bekleyen karar (${durum.bekleyen.length})`)
       : h(
           "button",
-          { class: "dugme dugme-ana", type: "button", "data-is": "bitir", ipucu: () => h("div", {}, o.ep ? `${o.ep} divan eylemin duruyor.` : "Divan eylemlerin bitti.", o.orduHakki ? " Ordu bu mevsim yürümedi." : "") , onclick: mevsimiBitir },
+          { class: "dugme dugme-ana", type: "button", "data-is": "bitir", ipucu: () => h("div", {}, o.ep ? `Divan Gücün ${o.ep} eyleme yetiyor.` : "Divan Gücün bitti; ayın 1'inde yenilenir.", o.orduHakki ? " Ordu bu mevsim yürümedi." : "") , onclick: mevsimiBitir },
           "Mevsimi bitir",
           simge("ileri"),
         );
   doldur(el.alt,
     h("div", { class: "alt-haber", onclick: () => U.secimDegistir({ sekme: "gunluk" }), role: "button", tabindex: "0", title: "Günlüğü aç" }, simge("gunluk"), h("span", {}, son ? `${son.zaman}: ${son.metin}` : "")),
-    h("div", { class: "alt-sayaclar" }, h("span", { class: "pipler", title: `${o.ep} divan eylemi kaldı` }, Array.from({ length: o.epToplam }, (_, i) => h("span", { class: ["pip", i < o.ep ? "dolu" : ""] }))), h("span", { class: ["ordu-hakki", o.orduHakki ? "var" : ""], title: o.orduHakki ? "Ordu bu mevsim yürüyebilir" : "Ordu bu mevsim hareket etti" }, simge("ordu"))),
+    h("div", { class: "alt-sayaclar" }, h("span", { class: "pipler", title: `Divan Gücü: ${o.ep} eylemlik. Her ayın 1'inde +${o.divanArtisi} birikir, en çok ${o.epToplam}; harcamadığın güç sonraki aya kalır.` }, Array.from({ length: o.epToplam }, (_, i) => h("span", { class: ["pip", i < o.ep ? "dolu" : ""] }))), h("span", { class: ["ordu-hakki", o.orduHakki ? "var" : ""], title: o.orduHakki ? "Ordu bu mevsim yürüyebilir" : "Ordu bu mevsim hareket etti" }, simge("ordu"))),
     bitir,
   );
 }
@@ -559,6 +574,13 @@ function haritaAraclariniCiz() {
 function ciz() {
   if (!durum) return;
   ozetOnbellek = eylemOnbellek = null;
+  if (saat) {
+    // Topraklarından biri kuşatılıyorsa tehlike yakındır: akan zaman en çok 2. hızda akar.
+    saat.tehlike = M.tehditler(durum, veri).some((t) => t.duzey === "yuksek");
+    // Karar verildiyse "kararını bekleyen olay" yazısı kalkar.
+    if (!saat.calisiyor && saat.durmaNedeni === "karar_olayi" && !durum.bekleyen.length) saat.durmaNedeni = null;
+    cark?.ciz();
+  }
   ustCubuguCiz();
   altCubuguCiz();
   haritaAraclariniCiz();
@@ -594,7 +616,16 @@ function ciz() {
 // ---------------------------------------------------------------------------------------------
 // Akış: eylem, karar, mevsim sonu, sonuç
 // ---------------------------------------------------------------------------------------------
-const SAVAS_TIPLERI = new Set(["sefer", "hucum", "akin"]);
+// Sonucu o an alınan ordu işleri. Sefer ve yürüyüş emirdir: sonuçları varış günü gelir (cephedenHaber).
+const SAVAS_TIPLERI = new Set(["hucum", "akin"]);
+
+/** Gün içinde bir çarpışma olduysa ya da üstümüze ordu yürüdüyse haberi pencereyle verir. */
+function cephedenHaber(nedenler, yeni) {
+  if (!yeni.length || durum.sonuc || durum.bekleyen.length) return false;
+  if (!nedenler.includes("muharebe") && !nedenler.includes("dusman_sinirda")) return false;
+  haberlerPenceresi(P, U, yeni, `${tarihYaz(durum.gun)}: ${nedenler.includes("muharebe") ? "cepheden haber" : "sınırdan haber"}`, sonrakiAdim);
+  return true;
+}
 
 function eylemYap(e, onayli = false) {
   if (e.tip === "sefer" && !onayli) return seferPenceresi(P, U, e, () => eylemYap(e, true));
@@ -609,7 +640,7 @@ function eylemYap(e, onayli = false) {
   const yeni = durum.gunluk.slice(onceki).filter((g) => !g.gizli || g.kim === durum.oyuncu);
   ciz();
   if (SAVAS_TIPLERI.has(e.tip) && yeni.length) {
-    return haberlerPenceresi(P, U, yeni, e.tip === "akin" ? "Akından haber" : "Seferden haber", sonrakiAdim);
+    return haberlerPenceresi(P, U, yeni, e.tip === "akin" ? "Akından haber" : "Hücumdan haber", sonrakiAdim);
   }
   for (const g of yeni.slice(-3)) bildir(g.metin, "notr");
   sonrakiAdim();
@@ -669,12 +700,90 @@ function kararlariAc(zorla) {
   else ahitPenceresi(P, U, b, sec, sakla);
 }
 
-function mevsimiBitir() {
+// ---------------------------------------------------------------------------------------------
+// Zaman Çarkı: saat her gün motoru bir gün ilerletir. Kuşatmalar gün gün, gelir gider ay başında,
+// kalan kurallar mevsim kapanışında işler; mevsimin günü oyun kaydındadır (durum.gun).
+// ---------------------------------------------------------------------------------------------
+function saatOku() {
+  try {
+    return JSON.parse(depo.getItem(SAAT_ANAHTARI) ?? "null") ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** Saatin ayarları (biçim, hız, durma nedenleri). Gün oyun kaydındadır, burada tutulmaz. */
+function saatYaz() {
+  if (!saat || !durum) return;
+  try {
+    const { gun: _gun, ...ayar } = saatKaydet(saat);
+    depo.setItem(SAAT_ANAHTARI, JSON.stringify(ayar));
+  } catch {
+    /* depo dolu ya da kapalı: saat ayarı yalnız bu oturumda geçerli */
+  }
+}
+
+/** Saat şu an akabilir mi? Akamıyorsa nedenini (ya da yalnız "hayır"ı) verir. */
+function saatEngeli() {
+  if (!durum) return true;
+  if (durum.sonuc) return "oyun_sonu";
+  if (durum.bekleyen.length) {
+    if (!P.acikMi()) kararlariAc(true);
+    return "karar_olayi";
+  }
+  return P.acikMi();
+}
+
+function saatKur() {
+  cark?.kaldir();
+  saat = saatYukle({ ...saatOku(), gun: durum.gun });
+  if (durum.sonuc) nedenleDurdur(saat, "oyun_sonu");
+  else if (durum.bekleyen.length) nedenleDurdur(saat, "karar_olayi");
+  cark = zamanCarkiKur(el.cark, {
+    saat,
+    engel: saatEngeli,
+    sonGun: turBasiGunu(veri.sabit.turSayisi) - 1,
+    gunIsle: gunuIsle,
+    // Saat durduğu an oyun kaydedilir (gün kayıttadır); ayar değişiklikleri de yazılır.
+    degisti: (s2, sonuc) => (sonuc?.durdu ? otomatikKaydet() : !s2.calisiyor && saatYaz()),
+  });
+}
+
+const gorunen = (kayitlar) => kayitlar.filter((g) => !g.gizli || g.kim === durum.oyuncu);
+
+/** Saatin bir günü: motor bir gün ilerler; olan biten ekrana yansır; saati durduracak nedenler döner. */
+function gunuIsle() {
+  const once = mevsimIzi(durum);
   const biten = U.ozet().zaman;
   const onceki = durum.gunluk.length;
-  const r = M.turuBitir(durum, veri);
-  if (!r.sonuc.tamam) return bildir(r.sonuc.hata, "kotu");
+  const r = M.gunuIlerlet(durum, veri);
+  if (!r.sonuc.tamam) {
+    saat.gun = durum.gun;
+    return [durum.sonuc ? "oyun_sonu" : "karar_olayi"];
+  }
   durum = r.durum;
+  saat.gun = durum.gun;
+  const nedenler = gunNedenleri(once, mevsimIzi(durum));
+  if (durum.tur !== once.tur || durum.sonuc) {
+    // Mevsim özeti için durulmuyorsa haberler penceresi açılmaz; son haberler kısa bildirim olur.
+    mevsimSonrasi(biten, onceki, saat.durmalar.mevsim_ozeti && saat.adim?.tur !== "olay");
+    return nedenler;
+  }
+  const yeni = gorunen(durum.gunluk.slice(onceki));
+  const ritim = gunRitmi(durum.gun);
+  // Olağan günde ekran yeniden çizilmez: ay başında (hazine), haber gelince ve kuşatma sürerken haftada bir çizilir.
+  if (yeni.length || nedenler.length || ritim.ayBasi || (durum.gun % 7 === 0 && Object.keys(durum.kusatmalar).length)) ciz();
+  for (const g of yeni.slice(-2)) bildir(`${tarihYaz(durum.gun)}: ${g.metin}`, "notr");
+  if (nedenler.length) {
+    otomatikKaydet();
+    // Pencere, saat durduktan sonra açılır (bu karede açılırsa saat "pencere açık" diye durmuş görünür).
+    setTimeout(() => cephedenHaber(nedenler, yeni) || sonrakiAdim(), 0);
+  }
+  return nedenler;
+}
+
+/** Mevsim kapandıktan (ya da oyun bittikten) sonra: kayıt, çizim, haberler. */
+function mevsimSonrasi(biten, onceki, pencere) {
   kararSakli = false;
   otomatikKaydet();
   ciz();
@@ -682,8 +791,37 @@ function mevsimiBitir() {
   const yilSonu = yeni.find((g) => g.tip === "yil_sonu");
   // Yıl bölümü pencere kapalı olsa da yazılır: vakayiname eksik kalmaz.
   const yilYazisi = yilSonu ? yilBolumu(U, yilSonu.veri.yil) : null;
-  if (ayarlar.haberler || durum.sonuc) haberlerPenceresi(P, U, yeni, `${biten} haberleri`, sonrakiAdim, [mevsimSesi(U, yeni), yilYazisi ? h("section", { class: "anlati-yil", "data-is": "yil-bolumu" }, yilYazisi) : null]);
-  else sonrakiAdim();
+  if ((pencere && ayarlar.haberler) || durum.sonuc) haberlerPenceresi(P, U, yeni, `${biten} haberleri`, sonrakiAdim, [mevsimSesi(U, yeni), yilYazisi ? h("section", { class: "anlati-yil", "data-is": "yil-bolumu" }, yilYazisi) : null]);
+  else {
+    if (!pencere) for (const g of gorunen(yeni).slice(-2)) bildir(g.metin, "notr");
+    sonrakiAdim();
+  }
+}
+
+/** "Mevsimi bitir" düğmesi: kalan günleri hemen işler. Ortada karar çıkarsa o gün durur. */
+function mevsimiBitir() {
+  const once = mevsimIzi(durum);
+  const biten = U.ozet().zaman;
+  const onceki = durum.gunluk.length;
+  const r = M.turuBitir(durum, veri);
+  if (!r.sonuc.tamam) return bildir(r.sonuc.hata, "kotu");
+  durum = r.durum;
+  saat.gun = durum.gun;
+  const nedenler = gunNedenleri(once, mevsimIzi(durum));
+  const ara = nedenler.find((n) => n === "muharebe" || n === "dusman_sinirda");
+  nedenleDurdur(saat, durum.sonuc ? "oyun_sonu" : durum.bekleyen.length ? "karar_olayi" : r.sonuc.mevsimBitti ? "mevsim_ozeti" : (ara ?? "karar_olayi"));
+  if (r.sonuc.mevsimBitti) mevsimSonrasi(biten, onceki, true);
+  else {
+    // Mevsim ortasında duruldu: karar, çarpışma ya da üstümüze yürüyen ordu.
+    otomatikKaydet();
+    ciz();
+    const yeni = gorunen(durum.gunluk.slice(onceki));
+    if (!cephedenHaber(nedenler, yeni)) {
+      for (const g of yeni.slice(-2)) bildir(`${tarihYaz(durum.gun)}: ${g.metin}`, "notr");
+      sonrakiAdim();
+    }
+  }
+  cark.ciz();
 }
 
 function sonucuGoster() {
@@ -712,7 +850,12 @@ async function yukle() {
     if (!yanit.ok) throw new Error(`${ad} yüklenemedi (${yanit.status})`);
     return yanit.json();
   };
-  const [tarih, oyun, kartlar, h2] = await Promise.all([oku("tarih_verisi.json"), oku("oyun_verisi.json"), oku("kartlar.json"), oku("harita.json")]);
+  const sozlukOku = async (ad) => {
+    const yanit = await fetch(new URL(`../dil/${ad}`, import.meta.url));
+    if (!yanit.ok) throw new Error(`${ad} sözlüğü yüklenemedi (${yanit.status})`);
+    return yanit.json();
+  };
+  const [tarih, oyun, kartlar, h2] = await Promise.all([oku("tarih_verisi.json"), oku("oyun_verisi.json"), oku("kartlar.json"), oku("harita.json"), dilYukle(sozlukOku, { sorgu: location.search, depo })]);
   veri = M.veriHazirla({ tarih, oyun, kartlar });
   harita = h2;
 }

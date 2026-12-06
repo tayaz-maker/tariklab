@@ -1,4 +1,8 @@
 // FETRET arayüzü: pencereler (olay kartı, esir kararı, ahit teklifi, sefer tahmini, haberler, sonuç, yardım, kaynaklar).
+import { tarihNotuPaneli } from "./panel-tarih-notu.js";
+import { kisiPaneli } from "./panel-kisi.js";
+import { donemSonuPaneli } from "./panel-donem-sonu.js";
+import { tarihYaz } from "./zaman-carki.js";
 import { h, bosalt, sayi, isaretli, yuzde, simge, etkiRozetleri, dokumTablosu, tarihRozeti, bezemeSeridi } from "./parcalar.js";
 import { canliMetin, sozBolumu } from "./anlati.js";
 
@@ -71,6 +75,7 @@ function kaynakListesi(veri, anahtarlar) {
     anahtarlar.map((k) => {
       const kay = veri.kaynak[k];
       if (!kay) return null;
+      if (kay.tur === "kurgu") return h("li", { "data-is": "kurgu-kaynak", style: { fontStyle: "italic" } }, kay.kunye);
       return h("li", {}, kay.url ? h("a", { href: kay.url, target: "_blank", rel: "noopener noreferrer" }, kay.kunye) : kay.kunye);
     }),
   );
@@ -111,7 +116,7 @@ export function kartPenceresi(P, U, bekleyen, sec, sakla) {
           ),
         ),
       ),
-      h("details", { class: "kaynak-notu" }, h("summary", {}, "Kaynak ve tarih notu"), h("p", {}, kart.kaynakNotu), kaynakListesi(veri, kart.kaynak)),
+      h("details", { class: "kaynak-notu" }, h("summary", {}, "Kaynak ve tarih notu"), tarihNotuPaneli({ veri, not: U.M.tarihNotu(veri, kart.id) }), h("p", {}, kart.kaynakNotu), kaynakListesi(veri, kart.kaynak)),
     ],
     dugmeler: [yardimDugmesi(U), h("button", { class: "dugme dugme-ikincil", type: "button", onclick: sakla }, simge("harita"), "Önce haritaya bak")],
   });
@@ -228,7 +233,7 @@ export function seferPenceresi(P, U, eylem, onayla) {
       h("div", { class: `hukum hukum-${hukum[1]}` }, h("b", {}, hukum[0]), ` · güç oranı ${sayi(Math.round(oran * 100) / 100)}`),
       h("div", { class: "iki-sutun" }, dokumTablosu("Senin gücün", { kalemler: t.kalemler.saldiri, toplam: t.saldiri }), dokumTablosu("Karşı güç", { kalemler: t.kalemler.savunma, toplam: t.savunma }, "", "kotu")),
       notlar.length ? h("ul", { class: "notlar" }, notlar) : null,
-      h("p", { class: "dipnot" }, "Tahmin kesin sonuç değildir: muharebede küçük bir talih payı vardır. Ordu mevsimde bir kez hareket eder."),
+      h("p", { class: "dipnot" }, `Ordu ${U.M.yuruyusSuresi(U.durum(), U.veri, U.durum().oyuncu, "sefer", eylem.hedef)} gün sonra varır; muharebe o gün olur. Tahmin bugünün gücüne göredir: o güne dek değişebilir, muharebede küçük bir talih payı da vardır. Emri yolda geri alabilirsin; ordu mevsimde bir kez emir alır.`),
     ],
     dugmeler: [h("button", { class: "dugme dugme-ikincil", type: "button", onclick: () => P.kapat() }, "Vazgeç"), h("button", { class: "dugme dugme-ana", type: "button", "data-odak": "", "data-onay": "sefer", onclick: onayla }, simge("gazi"), eylem.metin)],
   });
@@ -251,7 +256,7 @@ export function gunlukSatiri(U, g) {
   const renk = g.kim && veri.sehzade[g.kim] ? veri.sehzade[g.kim].renk : null;
   return h(
     "li",
-    { class: ["haber", `haber-${g.tip}`, g.kim === U.durum().oyuncu ? "haber-benim" : ""], "data-tip": g.tip },
+    { class: ["haber", `haber-${g.tip}`, g.kim === U.durum().oyuncu ? "haber-benim" : ""], "data-tip": g.tip, title: Number.isInteger(g.g) ? tarihYaz(g.g) : null },
     h("span", { class: "haber-simge", style: renk ? { color: renk } : null }, simge(HABER_SIMGESI[g.tip] ?? "gunluk")),
     h("span", { class: "haber-metin" }, g.metin, " ", tarihRozeti(g.etiket, g.celiski)),
   );
@@ -309,7 +314,7 @@ export function yilTablosu(U, kayit) {
   );
 }
 
-const SONUC_BASLIGI = { zafer: "Taht senin", olum: "Yolun sonu", fetret: "Fetret sürüyor" };
+const SONUC_BASLIGI = { zafer: "Taht senin", olum: "Yolun sonu", yenilgi: "Yolun sonu", fetret: "Fetret sürüyor" };
 
 /** Oyun sonu: sonuç, tarihten sapmalar, istatistikler. */
 /** Oyuncu öldüyse: kim, ne zaman, nasıl; ondan önce nasıl ele geçti. */
@@ -347,6 +352,7 @@ export function sonucPenceresi(P, U, { yeniOyun, gunlugeBak, ekGovde = null, sap
         ? h("ul", { class: "sapmalar" }, sapmalar.map((x) => h("li", {}, x.metin)))
         : h("p", { class: "dipnot" }, "Bu oyun, ana hatlarıyla tarihin izinden gitti."),
       h("p", { class: "dipnot" }, `Tarihte 1413 yazında hayatta kalan tek kardeş ${veri.sehzade[M.tarihiSonuc(d, veri).tarihiKazanan].ad} oldu (Çamurlu, 5 Temmuz 1413).`),
+      donemSonuPaneli({ veri, ozet: M.donemSonu(d, veri) }),
     ],
     dugmeler: [...ekDugmeler, h("button", { class: "dugme dugme-ikincil", type: "button", onclick: gunlugeBak }, simge("gunluk"), "Günlüğü oku"), h("button", { class: "dugme dugme-ana", type: "button", "data-odak": "", onclick: yeniOyun }, "Yeni oyun")],
   });
@@ -381,7 +387,7 @@ export function aktorPenceresi(P, U, id, eylemler, { sesKodu = "durum", sozNotu 
       dokumTablosu("Sana bağlılığı neden böyle?", dokum),
       k.hayatta && !d.sonuc ? sozBolumu(P, U, id, { not: sozNotu, taslak: sozTaslagi }) : null,
       h("p", { class: "dipnot" }, `Bağlılık her mevsim hedefe doğru en çok ${M.ESIK.adim} puan kayar. ${M.ESIK.katil} ve üstündeyse saf tutar; başka bir kardeşe bağlıyken sana geçmesi için en az ${M.ESIK.gecis} ve belirgin bir fark gerekir; ${M.ESIK.birak} altına düşerse efendisini bırakır.`),
-      tarih ? h("details", { class: "kaynak-notu" }, h("summary", {}, "Tarihte kimdi?"), h("p", {}, [tarih.rol, tarih.merkez ? `Merkez: ${tarih.merkez}` : null, tarih.not].filter(Boolean).join(" ")), tarih.celiski ? h("p", {}, tarihRozeti(null, true), " ", tarih.celiski.konu) : null, kaynakListesi(veri, tarih.kaynak ?? [])) : null,
+      tarih ? h("details", { class: "kaynak-notu" }, h("summary", {}, "Tarihte kimdi?"), kisiPaneli({ veri, not: M.kisiNotu(veri, id) }), h("p", {}, [tarih.rol, tarih.merkez ? `Merkez: ${tarih.merkez}` : null, tarih.not].filter(Boolean).join(" ")), tarih.celiski ? h("p", {}, tarihRozeti(null, true), " ", tarih.celiski.konu) : null, kaynakListesi(veri, tarih.kaynak ?? [])) : null,
     ],
     dugmeler: [...eylemler, h("button", { class: "dugme dugme-ikincil", type: "button", onclick: () => P.kapat() }, "Kapat")],
   });
@@ -397,7 +403,13 @@ export function yardimPenceresi(P, kapaninca = null) {
     baslik: "Nasıl oynanır",
     govde: [
       ...b("Amaç", "Yıl 1402. Yıldırım Bayezid Ankara'da Timur'a yenildi; dört oğlu taht için karşı karşıya. Birini seç. 1413 yazı bittiğinde hayatta kalan tek şehzade sen olursan kazanırsın. Ölürsen kaybedersin. Kardeşlerinden biri bile hayattaysa (zindanda ya da sürgünde olsa da) fetret sürer: bu zafer sayılmaz."),
-      ...b("Mevsim", "Oyun 44 mevsimdir (11 yıl). Her mevsim üç divan eylemin ve bir ordu hamlen vardır. Atama, siyaset ve ordu duruşu bedelsizdir. İşin bitince “Mevsimi bitir”e bas: kardeşlerin oynar, dünya döner, haberler gelir."),
+      ...b("Mevsim", "Oyun 44 mevsimdir (11 yıl). Divan eylemleri Divan Gücü harcar: her ayın 1'inde bir eylemlik güç birikir, en çok dört eylemlik birikir ve harcamadığın sonraki aya kalır. Çoğu karar bir eylemlik güç ister; hükümdarlık ilanı, iade isteği ve idam gibi ağır kararlar iki eylemlik ister (düğmede iki baklava görünür). Ordu mevsimde bir kez emir alır. Atama, siyaset ve ordu duruşu bedelsizdir. İşin bitince “Mevsimi bitir”e bas: kardeşlerin oynar, dünya döner, haberler gelir."),
+      ...b("Haraç", "Hükümdarsan, sınırındaki Hristiyan komşudan (Bizans, Sırbistan, Eflak) haraç isteyebilirsin. Komşu ancak güçlüye boyun eğer: güç payın en az %30 olmalı, o komşuyla ahdin ya da evlilik bağın olmamalı. Haraç her mevsim hazinene girer ve gazileri sevindirir; komşu ise sana küser. Zayıflarsan, sınırını yitirirsen ya da toprağına akın edersen haraç kesilir. Haracı kendin de kaldırabilirsin: komşunun gönlü olur, gaziler gücenir. Tarihte Süleyman 1403'te Bizans'ın haracını kaldırdı; Musa 1411'de yeniden haraç istedi. Haracın tutarı ve şartları oyun soyutlamasıdır."),
+      ...b("Aile ve rehine", "Saray sekmesinde hanen görünür: kaynaklarda adı geçen üyeler ve (rastgele olaylarla gelen) kurgu çocuklar. Doğum yılları ve annelerin adları kaynaklarda yoktur; oyunda da yoktur. Hükümdarsan bir hane üyesini komşuya rehin bırakabilirsin: komşunun gönlü olur, ahit daha kolay bağlanır; hanedan ise gücenir. Rehinesini tutan komşudan haraç isteyemezsin; ona akın edersen, elindeki erkek rehineyi taht adayı diye öne sürmekle tehdit eder. Komşunun bağlılığı 60'ı bulunca rehineyi geri isteyebilirsin. Ölürsen oğulların Bizans'a sığınır, rehineler oldukları yerde kalır. Tarihte Süleyman, kardeşleri Kasım ile Fatma'yı Bizans'a rehin bıraktı; Bizans 1411-1412'de Süleyman'ın oğlu Orhan'ı taht adayı olarak öne sürdü. Rehinenin sayıları oyun soyutlamasıdır."),
+      ...b("Entrika", "Tertip sekmesinde yedi tür iş kurabilirsin: casusluk, suikast, bey ayartma, isyan kışkırtma, hizip desteği, iftira ve tutsak kaçırma. Her birinin akçe ve Divan Gücü bedeli, bekleme süresi, başarı ve ifşa olasılığı aynı sekmedeki çizelgede yazar. Tertip hemen sonuç vermez: mevsim mevsim olgunlaşır, o sırada açığa çıkabilir. Açığa çıkarsa meşruiyetin düşer, kardeşin sana kin bağlar. Casusluk ve hizip desteği olgunlaşınca kendiliğinden sonuçlanır. Casus tutarsa bir yıl boyunca rakibin hazinesini, ordusunu ve tertiplerini görürsün. Hizip desteği tutarsa rakibin o hizbi ondan soğur ve hemen yeni bir talepte bulunabilir. Bu mekanikler oyun soyutlamasıdır; belirli bir tarih kaydına dayanmaz."),
+      ...b("Hizipler", "Dört meşruiyet çubuğunun her biri bir hizbin memnuniyetidir: hanedan ve kapı halkı, ulema, gaziler, halk. Çubuk 60 ve üstündeyse hizip sadık, 35'in altındaysa huzursuzdur. Hizipler zaman zaman bir talepte bulunur: boş makama adam atamanı, vakıf kurmanı, akına çıkmanı, divan toplamanı ister. Talep altı ay açık kalır; o işi yaparsan hizbin çubuğu yükselir, süre dolarsa düşer. Hoşnutsuz hizip daha sık ister. Hizipler ve talepler oyun soyutlamasıdır; tarih iddiası değildir."),
+      ...b("Olaylar ve etkenler", "Mevsim başındaki kartların yanında, yıl içinde beklenmedik günlerde olaylar çıkar: bereketli hasat, kurak yaz, yol kesen eşkıya gibi. Bunlar tarih iddiası değil, oyunun kurgusudur ve kardeşlerinin başına da gelir. Bazı seçimler bir etken bırakır: geliri, ordunun bakımını, muharebe gücünü ya da Divan Gücü birikimini belli bir süre değiştirir. Yürürlükteki etkenleri ve kalan günlerini Divan sekmesinde görürsün."),
+      ...b("Zaman Çarkı", "Haritanın altındaki şerit günü gösterir. “Akan zaman”da saati başlatırsın (Boşluk), 1-5 ile hızını seçersin; mevsimin son günü geçince mevsim kendiliğinden kapanır. Karar isteyen bir olay çıkınca saat durur. “Tur tur”da saat kendiliğinden akmaz: mevsimi sen bitirirsin. İki biçim arasında istediğin an geçebilirsin; kurallar aynıdır. Kuşatmalar gün gün ilerler ve kale, surları tükendiği gün düşer; gelir ve gider her ayın 1'inde, mevsimlik tutarın üçte biri olarak işlenir. Ordu emri hemen sonuçlanmaz: komşu ile yürüyüş 10, boğaz geçişi 20 gün sürer, kış yolu yarı yarıya uzatır; ordu varış gününe dek eski yerinde sayılır ve emri yolda geri alabilirsin. Kardeşlerin her biri mevsim içinde kendi gününde oynar; üstüne ordu yürürse haberi gelir ve saat durur, karşılık verecek vaktin olur. Sadakat, meşruiyet ve il işleri mevsim kapanırken görülür."),
       ...b("Dört meşruiyet", "Hanedan (saray ve kullar), ulema, gaziler ve halk. Her biri ayrı bir çubuktur ve neredeyse her karar birini doldururken ötekini yakar: vakıf ulemayı ve halkı sevindirir, gaziyi soğutur; akın gaziyi coşturur, komşuyu düşman eder; Hristiyan güçle ahit hazineyi ve sınırı rahatlatır, gaziyi küstürür. Çubukların üstüne gelirsen son değişimlerin nedenini görürsün."),
       ...b("Sadakat", "Beyler, vezirler, ulema, tüccarlar ve komşu güçler her mevsim sana ve kardeşlerine bağlılığını yeniden tartar: meşruiyetine, gücüne, hazinene, ihsanına, hatıra ve kine bakar. Bağlılığı düşen bey safını değiştirir; uç beyi ilini de götürür. Komşu güçler zayıfı kollar, beyler güçlüye yanaşır. “Saray” sekmesinde herkesin hesabını kalem kalem görebilirsin."),
       ...b("Savaş", "Ordun tek parçadır ve mevsimde bir kez yürür. Sefere çıkmadan önce tahmin penceresi iki tarafın gücünü kalem kalem gösterir. Surlu iller kuşatma ister. İki kardeş meydanda karşılaşınca itibarı düşük olanın askeri çözülüp karşıya geçebilir: savaşı çoğu zaman kılıç değil meşruiyet kazanır. Boğazları geçmek için Gelibolu ya da gemili bir dost gerekir."),
@@ -417,7 +429,7 @@ export function yardimPenceresi(P, kapaninca = null) {
 export function kaynaklarPenceresi(P, U) {
   const { veri } = U;
   const TUR = { ansiklopedi: "Ansiklopedi", "ansiklopedi-ikincil": "Ansiklopedi (ikincil)", makale: "Akademik makale", monografi: "Monografi" };
-  const liste = Object.entries(veri.kaynak).sort((x, y) => x[1].kunye.localeCompare(y[1].kunye, "tr"));
+  const liste = Object.entries(veri.kaynak).filter(([, k]) => k.tur !== "kurgu").sort((x, y) => x[1].kunye.localeCompare(y[1].kunye, "tr"));
   P.ac({
     sinif: "pencere-yardim",
     ustBilgi: h("div", { class: "kart-tema" }, simge("ulema"), `${liste.length} kaynak`),

@@ -62,3 +62,8 @@ export function kes(n, basamak = 1) {
   const c = 10 ** basamak;
   return Math.trunc(n * c) / c + 0;
 }
+
+/** Olay motorunun ayrı zar sayacı (olay.js): oyunun tohumundan türer, ana zar dizisinden bağımsızdır. */
+export function olayTohumu(tohum) {
+  return (tohumdan(tohum) ^ 0x9e3779b9) >>> 0 || 1;
+}

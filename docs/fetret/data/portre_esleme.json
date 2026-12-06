@@ -1,0 +1,512 @@
+{
+  "surum": 1,
+  "aciklama": "Kişi → portre kimliği eşlemesi. 'portre' oyunun kullandığı kimliktir; dosya adı <kimlik>.webp, küçük boyları <kimlik>@sm.webp ve <kimlik>@xs.webp (varlik/portre/). Kendi portresi olan kişide 'yedek', dosya yoksa kullanılacak tip portresidir. Tip portresi bir kişinin gerçek yüzü değildir; temsilîdir.",
+  "kaynakDosyalar": "Ham görseller: PR #367 (varlik/ham/portre/*.png). Dönüştürülmüş set: PR #374 (varlik/portre/*.webp).",
+  "tipler": [
+    "alim",
+    "anadolu_beyi",
+    "bizansli",
+    "eflakli",
+    "hatun",
+    "kadi",
+    "komutan",
+    "latin_elci",
+    "sehzade_cocuk",
+    "seyh",
+    "sirp",
+    "timurlu",
+    "turkmen_beyi",
+    "uc_beyi",
+    "vezir",
+    "yeniceri"
+  ],
+  "tipCesitSayisi": 3,
+  "donusmeyen": [
+    "kisi.evrenos",
+    "kisi.ioannes7",
+    "kisi.suleyman.yasli",
+    "tip.alim.1",
+    "tip.hatun.2",
+    "tip.seyh.3",
+    "tip.sirp.2",
+    "tip.turkmen_beyi.1",
+    "tip.yeniceri.2"
+  ],
+  "kullanilmayanTipler": [],
+  "esleme": [
+    {
+      "kisi": "kisi.bayezid_i",
+      "ad": "Yıldırım Bayezid",
+      "grup": "hanedan",
+      "portre": "kisi.bayezid_i",
+      "yedek": "tip.vezir.1"
+    },
+    {
+      "kisi": "kisi.suleyman",
+      "ad": "Emir Süleyman",
+      "grup": "hanedan",
+      "portre": "kisi.suleyman",
+      "yedek": "tip.vezir.2",
+      "yasli": "kisi.suleyman.yasli"
+    },
+    {
+      "kisi": "kisi.isa",
+      "ad": "İsa Çelebi",
+      "grup": "hanedan",
+      "portre": "kisi.isa",
+      "yedek": "tip.vezir.3",
+      "yasli": "kisi.isa.yasli"
+    },
+    {
+      "kisi": "kisi.mehmed",
+      "ad": "Çelebi Mehmed",
+      "grup": "hanedan",
+      "portre": "kisi.mehmed",
+      "yedek": "tip.vezir.1",
+      "yasli": "kisi.mehmed.yasli"
+    },
+    {
+      "kisi": "kisi.musa",
+      "ad": "Musa Çelebi",
+      "grup": "hanedan",
+      "portre": "kisi.musa",
+      "yedek": "tip.vezir.2",
+      "yasli": "kisi.musa.yasli"
+    },
+    {
+      "kisi": "kisi.mustafa",
+      "ad": "Mustafa Çelebi",
+      "grup": "hanedan",
+      "portre": "kisi.mustafa",
+      "yedek": "tip.vezir.3"
+    },
+    {
+      "kisi": "kisi.kasim",
+      "ad": "Kasım Çelebi",
+      "grup": "hanedan",
+      "portre": "tip.sehzade_cocuk.1"
+    },
+    {
+      "kisi": "kisi.fatma",
+      "ad": "Fatma Hatun",
+      "grup": "hanedan",
+      "portre": "tip.hatun.1"
+    },
+    {
+      "kisi": "kisi.orhan",
+      "ad": "Orhan Çelebi",
+      "grup": "hanedan",
+      "portre": "kisi.orhan",
+      "yedek": "tip.sehzade_cocuk.2"
+    },
+    {
+      "kisi": "kisi.murad",
+      "ad": "Murad (II. Murad)",
+      "grup": "hanedan",
+      "portre": "kisi.murad",
+      "yedek": "tip.sehzade_cocuk.3"
+    },
+    {
+      "kisi": "kisi.selcuk_hatun",
+      "ad": "Selçuk Hatun",
+      "grup": "hanedan",
+      "portre": "tip.hatun.3"
+    },
+    {
+      "kisi": "kisi.devlet_hatun",
+      "ad": "Devlet Hatun",
+      "grup": "hanedan",
+      "portre": "tip.hatun.1"
+    },
+    {
+      "kisi": "kisi.emine_hatun",
+      "ad": "Emine Hatun",
+      "grup": "hanedan",
+      "portre": "tip.hatun.3"
+    },
+    {
+      "kisi": "kisi.olivera",
+      "ad": "Olivera Despina",
+      "grup": "hanedan",
+      "portre": "tip.hatun.1"
+    },
+    {
+      "kisi": "kisi.devletsah",
+      "ad": "Devletşah Hatun",
+      "grup": "hanedan",
+      "portre": "tip.hatun.3"
+    },
+    {
+      "kisi": "kisi.candarli_ali",
+      "ad": "Çandarlı Ali Paşa",
+      "grup": "devlet_adami",
+      "portre": "kisi.candarli_ali",
+      "yedek": "tip.vezir.1"
+    },
+    {
+      "kisi": "kisi.candarli_ibrahim",
+      "ad": "Çandarlı İbrahim Paşa",
+      "grup": "devlet_adami",
+      "portre": "kisi.candarli_ibrahim",
+      "yedek": "tip.vezir.2"
+    },
+    {
+      "kisi": "kisi.bayezid_pasa",
+      "ad": "Bayezid Paşa",
+      "grup": "devlet_adami",
+      "portre": "kisi.bayezid_pasa",
+      "yedek": "tip.vezir.3"
+    },
+    {
+      "kisi": "kisi.kor_sah_melik",
+      "ad": "Kör Şah Melik",
+      "grup": "devlet_adami",
+      "portre": "kisi.kor_sah_melik",
+      "yedek": "tip.vezir.1"
+    },
+    {
+      "kisi": "kisi.mihaloglu_mehmed",
+      "ad": "Mihaloğlu Mehmed Bey",
+      "grup": "uc_beyi",
+      "portre": "kisi.mihaloglu_mehmed",
+      "yedek": "tip.uc_beyi.1"
+    },
+    {
+      "kisi": "kisi.mihaloglu_yahsi",
+      "ad": "Mihaloğlu Yahşi Bey",
+      "grup": "uc_beyi",
+      "portre": "tip.uc_beyi.2"
+    },
+    {
+      "kisi": "kisi.evrenos",
+      "ad": "Evrenos Bey",
+      "grup": "uc_beyi",
+      "portre": "kisi.evrenos",
+      "yedek": "tip.uc_beyi.3"
+    },
+    {
+      "kisi": "kisi.burak_bey",
+      "ad": "Burak (Barak) Bey",
+      "grup": "uc_beyi",
+      "portre": "tip.uc_beyi.1"
+    },
+    {
+      "kisi": "kisi.pasa_yigit",
+      "ad": "Paşa Yiğit Bey",
+      "grup": "uc_beyi",
+      "portre": "kisi.pasa_yigit",
+      "yedek": "tip.uc_beyi.2"
+    },
+    {
+      "kisi": "kisi.sinan_bey",
+      "ad": "Tırhala Beyi Sinan Bey",
+      "grup": "uc_beyi",
+      "portre": "tip.uc_beyi.3"
+    },
+    {
+      "kisi": "kisi.umur_bey",
+      "ad": "Timurtaş Paşaoğlu Umur Bey",
+      "grup": "komutan",
+      "portre": "tip.komutan.1"
+    },
+    {
+      "kisi": "kisi.sari_timurtas",
+      "ad": "Timurtaş Paşa",
+      "grup": "komutan",
+      "portre": "tip.komutan.2"
+    },
+    {
+      "kisi": "kisi.koyun_musasi",
+      "ad": "Koyun Musası",
+      "grup": "komutan",
+      "portre": "tip.komutan.3"
+    },
+    {
+      "kisi": "kisi.derzi_saruca",
+      "ad": "Derzi Saruca",
+      "grup": "komutan",
+      "portre": "tip.komutan.1"
+    },
+    {
+      "kisi": "kisi.hasan_aga",
+      "ad": "Hasan Ağa",
+      "grup": "komutan",
+      "portre": "tip.yeniceri.1"
+    },
+    {
+      "kisi": "kisi.eyne_bey",
+      "ad": "Eyne Bey",
+      "grup": "komutan",
+      "portre": "tip.komutan.2"
+    },
+    {
+      "kisi": "kisi.azab_bey",
+      "ad": "Azab Bey",
+      "grup": "komutan",
+      "portre": "tip.komutan.3"
+    },
+    {
+      "kisi": "kisi.hamza_bey",
+      "ad": "Hamza Bey",
+      "grup": "komutan",
+      "portre": "tip.komutan.1"
+    },
+    {
+      "kisi": "kisi.firuz_bey",
+      "ad": "Firuz Bey",
+      "grup": "komutan",
+      "portre": "tip.komutan.2"
+    },
+    {
+      "kisi": "kisi.haci_ivaz",
+      "ad": "Hacı İvaz Paşa",
+      "grup": "devlet_adami",
+      "portre": "tip.vezir.2"
+    },
+    {
+      "kisi": "kisi.imamzade_halil",
+      "ad": "İmamzade Halil Paşa",
+      "grup": "devlet_adami",
+      "portre": "tip.vezir.3"
+    },
+    {
+      "kisi": "kisi.baltaoglu",
+      "ad": "Baltaoğlu",
+      "grup": "komutan",
+      "portre": "tip.komutan.3"
+    },
+    {
+      "kisi": "kisi.sarabdar_ilyas",
+      "ad": "Şarabdar İlyas",
+      "grup": "komutan",
+      "portre": "tip.komutan.1"
+    },
+    {
+      "kisi": "kisi.sofu_bayezid",
+      "ad": "Sofu Bayezid",
+      "grup": "ulema_edip",
+      "portre": "tip.alim.2"
+    },
+    {
+      "kisi": "kisi.kara_halil",
+      "ad": "Kara Halil",
+      "grup": "komutan",
+      "portre": "tip.komutan.2"
+    },
+    {
+      "kisi": "kisi.cali_bey",
+      "ad": "Çalı Bey",
+      "grup": "komutan",
+      "portre": "tip.komutan.3"
+    },
+    {
+      "kisi": "kisi.seyh_ramazan",
+      "ad": "Şeyh Ramazan",
+      "grup": "ulema_edip",
+      "portre": "tip.seyh.1"
+    },
+    {
+      "kisi": "kisi.seyh_bedreddin",
+      "ad": "Şeyh Bedreddin",
+      "grup": "ulema_edip",
+      "portre": "kisi.seyh_bedreddin",
+      "yedek": "tip.seyh.2"
+    },
+    {
+      "kisi": "kisi.borkluce_mustafa",
+      "ad": "Börklüce Mustafa",
+      "grup": "ulema_edip",
+      "portre": "tip.seyh.1"
+    },
+    {
+      "kisi": "kisi.torlak_kemal",
+      "ad": "Torlak Kemal",
+      "grup": "ulema_edip",
+      "portre": "tip.seyh.2"
+    },
+    {
+      "kisi": "kisi.fazlullah",
+      "ad": "Gebze Kadısı Fazlullah",
+      "grup": "ulema_edip",
+      "portre": "tip.kadi.1"
+    },
+    {
+      "kisi": "kisi.ahmedi",
+      "ad": "Ahmedî",
+      "grup": "ulema_edip",
+      "portre": "tip.alim.3"
+    },
+    {
+      "kisi": "kisi.karamanoglu_mehmed",
+      "ad": "Karamanoğlu Mehmed Bey",
+      "grup": "anadolu_beyi",
+      "portre": "kisi.karamanoglu_mehmed",
+      "yedek": "tip.anadolu_beyi.1"
+    },
+    {
+      "kisi": "kisi.yakub2",
+      "ad": "Germiyanoğlu II. Yakub Bey",
+      "grup": "anadolu_beyi",
+      "portre": "kisi.yakub2",
+      "yedek": "tip.anadolu_beyi.2"
+    },
+    {
+      "kisi": "kisi.isfendiyar",
+      "ad": "İsfendiyar Bey",
+      "grup": "anadolu_beyi",
+      "portre": "kisi.isfendiyar",
+      "yedek": "tip.anadolu_beyi.3"
+    },
+    {
+      "kisi": "kisi.cuneyd",
+      "ad": "İzmiroğlu Cüneyd Bey",
+      "grup": "anadolu_beyi",
+      "portre": "kisi.cuneyd",
+      "yedek": "tip.anadolu_beyi.1"
+    },
+    {
+      "kisi": "kisi.umur2",
+      "ad": "Aydınoğlu II. Umur Bey",
+      "grup": "anadolu_beyi",
+      "portre": "tip.anadolu_beyi.2"
+    },
+    {
+      "kisi": "kisi.hizir_sah",
+      "ad": "Saruhanoğlu Hızır Şah",
+      "grup": "anadolu_beyi",
+      "portre": "tip.anadolu_beyi.3"
+    },
+    {
+      "kisi": "kisi.nasireddin_dulkadir",
+      "ad": "Dulkadıroğlu Nâsırüddin Mehmed Bey",
+      "grup": "anadolu_beyi",
+      "portre": "tip.turkmen_beyi.2"
+    },
+    {
+      "kisi": "kisi.mezid_bey",
+      "ad": "Mezid Bey",
+      "grup": "yerel_rakip",
+      "portre": "tip.turkmen_beyi.3"
+    },
+    {
+      "kisi": "kisi.kara_devletsah",
+      "ad": "Kara Devletşah",
+      "grup": "yerel_rakip",
+      "portre": "tip.turkmen_beyi.2"
+    },
+    {
+      "kisi": "kisi.kubadoglu",
+      "ad": "Kubadoğlu",
+      "grup": "yerel_rakip",
+      "portre": "tip.turkmen_beyi.3"
+    },
+    {
+      "kisi": "kisi.inaloglu",
+      "ad": "İnaloğlu",
+      "grup": "yerel_rakip",
+      "portre": "tip.turkmen_beyi.2"
+    },
+    {
+      "kisi": "kisi.timur",
+      "ad": "Timur",
+      "grup": "dis_hukumdar",
+      "portre": "kisi.timur",
+      "yedek": "tip.timurlu.1"
+    },
+    {
+      "kisi": "kisi.muhammed_sultan",
+      "ad": "Muhammed Sultan Mirza",
+      "grup": "dis_hukumdar",
+      "portre": "tip.timurlu.2"
+    },
+    {
+      "kisi": "kisi.manuel2",
+      "ad": "II. Manuel Palaiologos",
+      "grup": "dis_hukumdar",
+      "portre": "kisi.manuel2",
+      "yedek": "tip.bizansli.1"
+    },
+    {
+      "kisi": "kisi.ioannes7",
+      "ad": "VII. İoannes Palaiologos",
+      "grup": "dis_hukumdar",
+      "portre": "kisi.ioannes7",
+      "yedek": "tip.bizansli.2"
+    },
+    {
+      "kisi": "kisi.theodoros",
+      "ad": "Theodoros Palaiologos",
+      "grup": "dis_hukumdar",
+      "portre": "tip.bizansli.3"
+    },
+    {
+      "kisi": "kisi.leontares",
+      "ad": "Demetrios Laskaris Leontares",
+      "grup": "elci",
+      "portre": "tip.bizansli.1"
+    },
+    {
+      "kisi": "kisi.stefan",
+      "ad": "Stefan Lazarević",
+      "grup": "dis_hukumdar",
+      "portre": "kisi.stefan",
+      "yedek": "tip.sirp.1"
+    },
+    {
+      "kisi": "kisi.vuk",
+      "ad": "Vuk Lazarević",
+      "grup": "dis_hukumdar",
+      "portre": "tip.sirp.3"
+    },
+    {
+      "kisi": "kisi.durad",
+      "ad": "Đurađ Branković",
+      "grup": "dis_hukumdar",
+      "portre": "tip.sirp.1"
+    },
+    {
+      "kisi": "kisi.lazar_brankovic",
+      "ad": "Lazar Branković",
+      "grup": "dis_hukumdar",
+      "portre": "tip.sirp.3"
+    },
+    {
+      "kisi": "kisi.mircea",
+      "ad": "Mircea (Yaşlı Mircea)",
+      "grup": "dis_hukumdar",
+      "portre": "kisi.mircea",
+      "yedek": "tip.eflakli.1"
+    },
+    {
+      "kisi": "kisi.sigismund",
+      "ad": "Sigismund",
+      "grup": "dis_hukumdar",
+      "portre": "kisi.sigismund",
+      "yedek": "tip.latin_elci.1"
+    },
+    {
+      "kisi": "kisi.pietro_zeno",
+      "ad": "Pietro Zeno",
+      "grup": "elci",
+      "portre": "tip.latin_elci.2"
+    },
+    {
+      "kisi": "kisi.sagredo",
+      "ad": "Gerardo Sagredo",
+      "grup": "elci",
+      "portre": "tip.latin_elci.3"
+    },
+    {
+      "kisi": "kisi.clavijo",
+      "ad": "Ruy González de Clavijo",
+      "grup": "elci",
+      "portre": "tip.latin_elci.1"
+    },
+    {
+      "kisi": "kisi.kostenecki",
+      "ad": "Konstantin Kostenečki",
+      "grup": "ulema_edip",
+      "portre": "tip.sirp.1"
+    }
+  ]
+}

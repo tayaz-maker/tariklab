@@ -1,13 +1,14 @@
 import { zarAralik } from "./rng.js";
 import {
-  ahitBul, bolgeleri, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda,
-} from "./durum.js";
-import { askerKotasi, bedel, gecerliEylemler, orduTavani, SINIF } from "./eylemler.js";
+  ahitBul, bolgeleri, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis } from "./durum.js";
+import { askerKotasi, bedel, gecerliEylemler, orduTavani } from "./eylemler.js";
 import { bogazAcik } from "./sadakat.js";
 import { garnizonGucu, intikalHedefleri, muharebeGucu, seferHedefleri, seferTahmini, tahtSehri } from "./savas.js";
 import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
 import { ahitDegerlendir } from "./ahit.js";
 import { enGucluRakip } from "./kosul.js";
+import { talepPrimi } from "./hizip.js";
+import { HEDEF, etkinHedef, hedefIli } from "./hedef.js";
 import { UCRETLI, gelirDokumu, giderDokumu, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
 
 /**
@@ -17,8 +18,7 @@ import { UCRETLI, gelirDokumu, giderDokumu, ucretliBedeli, ucretliSayisi } from 
  */
 
 /** Tarihî modda rakiplerin tarihteki yönelimleri: zorlamaz, yalnız hedef değerini eğer. */
-function tarihiEgilim(durum, veri, p, bolgeId) {
-  if (durum.mod !== "tarihi") return 0;
+function tamEgilim(durum, veri, p, bolgeId) {
   const t = durum.tur;
   const yaka = veri.bolge[bolgeId].yaka;
   if (p === "suleyman") {
@@ -31,6 +31,12 @@ function tarihiEgilim(durum, veri, p, bolgeId) {
     if (yaka === "rumeli" && t >= 24) return 18;
   }
   return 0;
+}
+
+/** Tarihî önyargı, Tarihi Akış ayarının ağırlığıyla çarpılır: Sıkı tam, Esnek yarım, Serbest sıfır. */
+function tarihiEgilim(durum, veri, p, bolgeId) {
+  const a = akis(durum).agirlik;
+  return a ? tamEgilim(durum, veri, p, bolgeId) * a : 0;
 }
 
 /** Bu kadar kin biriktiren kardeş karşısındakini öncelikli hedef sayar (ahit de kabul etmez). */
@@ -46,7 +52,7 @@ export const BOT_IHTIYAT = { zayif: 0.22, oran: 1.3, esik: 0.3 };
 export const ORDU_AVI = { baslangic: 24, taban: 1.5, ikiKisi: 10 };
 const BOZGUN_HAFIZASI = 6;
 
-function hedefDegeri(durum, veri, p, bolgeId, ayar) {
+export function hedefDegeri(durum, veri, p, bolgeId, ayar) {
   const s = durum.sehzadeler[p];
   const k = veri.sehzade[p].kisilik;
   const il = veri.bolge[bolgeId];
@@ -72,10 +78,14 @@ function hedefDegeri(durum, veri, p, bolgeId, ayar) {
   }
   if (veri.sehzade[p].yurt.includes(bolgeId)) deger += 8;
   if (!ayar.oyuncuBotu) deger += tarihiEgilim(durum, veri, p, bolgeId);
+  // Hedef güdümü: rakip, etkin hedefinin gösterdiği ile küçük bir öncelik verir (zorlamaz).
+  if (!ayar.oyuncuBotu && hedefIli(veri, etkinHedef(durum, veri, p), bolgeId)) deger += HEDEF.ilPrimi;
+  // Zorluk: rakipler oyuncunun illerini daha çok (zor) ya da daha az (kolay) gözetir.
+  if (!ayar.oyuncuBotu && durum.bolgeler[bolgeId].sahip === durum.oyuncu) deger += veri.zorluk[durum.zorluk].oyuncuHedef;
   return deger;
 }
 
-function seferEsigi(durum, veri, p, bolgeId, tahmin, ayar) {
+export function seferEsigi(durum, veri, p, bolgeId, tahmin, ayar) {
   const s = durum.sehzadeler[p];
   const k = veri.sehzade[p].kisilik;
   const b = durum.bolgeler[bolgeId];
@@ -97,7 +107,11 @@ function seferEsigi(durum, veri, p, bolgeId, tahmin, ayar) {
     // ...ama aklı başında bir oyuncu gibi: kendisinden belirgin güçlü kardeşe ancak açık bir üstünlükle yürür.
     if (rakip && gucPayi(durum, veri, rakip) > gucPayi(durum, veri, p) * BOT_IHTIYAT.oran) esik += BOT_IHTIYAT.esik;
   }
-  else esik += veri.zorluk[durum.zorluk].rakipEsik;
+  else {
+    // Zorluk: rakiplerin genel sefer eşiği ve (ayrıca) oyuncuya yürümek için aradıkları üstünlük.
+    const z = veri.zorluk[durum.zorluk];
+    esik += z.rakipEsik + (rakip === durum.oyuncu ? z.oyuncuyaEsik : 0);
+  }
   if (rakip && ahitBul(durum, p, rakip)) esik = durum.tur >= 36 ? Math.max(esik, 2) : 99;
   if (durum.bayraklar.kirsehir && rakip && durum.sehzadeler.suleyman.hayatta && [p, rakip].sort().join("-") === "mehmed-musa") esik += 1;
   return esik;
@@ -162,10 +176,10 @@ function merkezTehditleri(durum, veri, p, merkez) {
 export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   const s = durum.sehzadeler[p];
   const k = veri.sehzade[p].kisilik;
-  const eylemler = gecerliEylemler(durum, veri, p).filter((e) => SINIF[e.tip] === "ordu");
+  const eylemler = gecerliEylemler(durum, veri, p).filter((e) => veri.karar[e.tip].sinif === "ordu");
   if (!eylemler.length) return null;
   // Tarihî modda rakip Musa tarihteki ana hattı izler: Eflak'a çıkana dek (ya da 1410'a dek) sürgünde bekler.
-  if (p === "musa" && p !== durum.oyuncu && durum.mod === "tarihi" && s.durum === "surgun" && !durum.bayraklar.musaGecti && durum.tur < 30) return null;
+  if (p === "musa" && p !== durum.oyuncu && akis(durum).senaryo && s.durum === "surgun" && !durum.bayraklar.musaGecti && durum.tur < 30) return null;
   const seferler = seferHedefleri(durum, veri, p);
 
   const ice = icerde(durum, p);
@@ -324,6 +338,7 @@ export function divanBaglami(durum, veri, p) {
     yasayan: yasayanlar(durum).length,
     kinli: yasayanlar(durum).some((q) => q !== p && (s.kin[q] ?? 0) >= KIN_ESIGI),
     kapilar,
+    hedef: etkinHedef(durum, veri, p),
   };
 }
 
@@ -376,8 +391,14 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
       const gaziFren = a.hristiyan && k.saldirganlik > 0.8 ? 0.3 : 1;
       let puan;
       if (e.tur === "hediye") puan = s.akce > c.fiyat.hediye + 18 && sad < 56 ? 7 * k.diplomasi * onem * gaziFren : 0;
-      else if (e.tur === "ittifak") puan = 14 * k.diplomasi * onem * gaziFren;
-      else puan = s.akce > c.fiyat.evlilik + 22 ? 9 * k.diplomasi * onem * gaziFren : 0;
+      else if (e.tur === "ittifak") puan = 14 * k.diplomasi * onem * gaziFren + (c.hedef?.gucler.has(e.guc) ? HEDEF.gucPrimi : 0);
+      // Haraç: gazi mizaçlı şehzade ister (tarihte Musa); sulhçu olan istemez. Yapay zekâ haracı kendiliğinden kaldırmaz.
+      else if (e.tur === "haracIste") return k.saldirganlik > 0.6 ? 12 * k.saldirganlik : 0;
+      else if (e.tur === "haracBirak") return 0;
+      // Rehine: yalnız gemisine muhtaç olduğu denizci güce, başka yol kalmayınca verir; geri alabiliyorsa alır.
+      else if (e.tur === "rehineVer") return a.gemi && sad < 55 && c.karsiYaka ? 9 : 0;
+      else if (e.tur === "rehineGeriAl") return 5;
+      else puan = s.akce > c.fiyat.evlilik + 22 ? 9 * k.diplomasi * onem * gaziFren + (c.hedef?.gucler.has(e.guc) ? HEDEF.gucPrimi : 0) : 0;
       if (s.durum === "surgun" && s.saray === e.guc && sad < 50 && e.tur === "hediye") puan = 18;
       // Karşı yakada rakip var ama gemi yoksa: gemisi olan güçlerin gönlünü yapmak tek yoldur.
       if (a.gemi && sad < 58 && c.karsiYaka && e.tur !== "evlilik") puan = Math.max(puan, 15);
@@ -410,6 +431,15 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
       const kinli = kin >= KIN_ESIGI && !durum.tertipler.some((t) => t.kim === p) && !(Number.isInteger(s.sonTertip) && durum.tur - s.sonTertip < KIN_TERTIP_ARASI);
       if (s.akce < (kinli ? 22 : 28)) return 0;
       const hedefGuclu = e.hedef === enGuclu;
+      // Casus yalnız asıl rakibin sarayına, kilit dönemde ya da açık kin varken yerleştirilir.
+      if (e.tur === "casusluk") return hedefGuclu && (kinli || kilit) ? 6 : 0;
+      // Hizip desteği: rakibin en zayıf dayanağı (ulema ya da halk) kışkırtılır.
+      if (e.tur === "hizip") {
+        const r = durum.sehzadeler[e.hedef].mesruiyet;
+        const enZayif = ["ulema", "halk", "gazi", "hanedan"].reduce((a, b) => (r[b] < r[a] ? b : a));
+        if (e.alan !== enZayif || r[e.alan] >= 50) return 0;
+        return kinli ? 6 + kin / 25 : hedefGuclu && kilit ? 6 : 0;
+      }
       // Suikast ancak kan davasına dönmüş kinle kurulur; altı iftira ve isyanla yetinir.
       if (kinli && e.tur === "suikast") return kin >= KAN_DAVASI ? 10 + kin / 10 + sucOrtaklari(durum, veri, p, e.hedef).length * 2 : 0;
       if (kinli && e.tur === "iftira" && e.alan === "hanedan") return 7 + kin / 20;
@@ -463,7 +493,7 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
       // Kin yolu gösterir: kin bağladığı kardeşin sınırındaki saraya geçer ki dönüşü onun toprağından olsun.
       const hasimSiniri = (saray) => veri.saray[saray].komsu.some((b) => (s.kin[durum.bolgeler[b].sahip] ?? 0) >= KIN_ESIGI);
       if (c.kinli && !hasimSiniri(s.saray) && hasimSiniri(e.saray) && yeni >= 30) puan = Math.max(puan, 22);
-      if (durum.mod === "tarihi" && p === "musa" && p !== durum.oyuncu) {
+      if (akis(durum).senaryo && p === "musa" && p !== durum.oyuncu) {
         // Tarihte Musa Kırşehir anlaşmasına dek Anadolu'da kaldı; anlaşma hiç kurulmazsa 1410'dan sonra kendi yolunu arar.
         // Anlaşmadan sonra Karadeniz'i dünya olayı aştırır: o güne dek konuk olduğu saraydan ayrılmaz.
         if (musaYolda(durum)) return -200;
@@ -482,8 +512,8 @@ export function yzDivanEylemi(durum, veri, p) {
   let enPuan = 4;
   const baglam = divanBaglami(durum, veri, p);
   for (const e of gecerliEylemler(durum, veri, p)) {
-    if (SINIF[e.tip] !== "divan") continue;
-    const puan = divanPuani(durum, veri, p, e, baglam) + zarAralik(durum, 0, 4);
+    if (veri.karar[e.tip].sinif !== "divan") continue;
+    const puan = divanPuani(durum, veri, p, e, baglam) + talepPrimi(durum, veri, p, e) + zarAralik(durum, 0, 4);
     if (puan > enPuan) {
       enPuan = puan;
       en = e;
@@ -620,7 +650,12 @@ export function botKarar(durum, veri) {
     for (const n of Object.values(e.kin ?? {})) puan -= n * 0.3;
     for (const n of Object.values(e.huzursuzluk ?? {})) puan -= n * 1.5;
     if (e.bolge) puan -= 12;
-    if (sec.etiket === "tarihte_olan" && durum.mod === "tarihi") puan += 1;
+    // Etken: oranlar yüzde puanı, Divan Gücü birikimi aylık puan olarak tartılır (bakım artışı zarardır).
+    for (const id of Object.keys(e.etken ?? {})) {
+      const t = veri.etken[id].etki;
+      puan += ((t.gelir ?? 0) - (t.bakim ?? 0) + (t.muharebe ?? 0)) * 40 + (t.divan ?? 0) * 8;
+    }
+    if (sec.etiket === "tarihte_olan") puan += akis(durum).agirlik;
     if (puan > enPuan) {
       enPuan = puan;
       en = id;
