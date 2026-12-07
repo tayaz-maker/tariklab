@@ -1,0 +1,117 @@
+{
+ "kosul": "390x844 dokunmatik, DPR 2, işlemci 4 kat yavaş; ilk boyama yavaş 4G (1,6 Mbps, 150 ms) ve gzip ile",
+ "adres": "/games/fetret/arayuz/v2/index.html?sehzade=mehmed&mod=esnek&zorluk=sehzade&tohum=perf",
+ "hedef": {
+  "kareP95Ms": 20,
+  "uzunGorev": 0,
+  "ilkBoyamaMs": 2000
+ },
+ "ilkBoyamaMs": 2416,
+ "haritaHazirMs": 6277,
+ "bellekMB": 10,
+ "domOgesi": 2329,
+ "teker": {
+  "kareP50Ms": 16.7,
+  "kareP95Ms": 17.6,
+  "enUzunKareMs": 100,
+  "uzunGorevSayisi": 1,
+  "enUzunGorevMs": 112
+ },
+ "cimdik": {
+  "kareP50Ms": 16.7,
+  "kareP95Ms": 18.6,
+  "enUzunKareMs": 116.7,
+  "uzunGorevSayisi": 2,
+  "enUzunGorevMs": 124
+ },
+ "kaydirma": {
+  "kareP50Ms": 16.7,
+  "kareP95Ms": 18.5,
+  "enUzunKareMs": 34.2,
+  "uzunGorevSayisi": 0,
+  "enUzunGorevMs": 0
+ },
+ "iz": {
+  "RasterTask": {
+   "ms": 800,
+   "adet": 85,
+   "enUzunMs": 36
+  },
+  "Layout": {
+   "ms": 130,
+   "adet": 24,
+   "enUzunMs": 9
+  },
+  "FunctionCall": {
+   "ms": 108,
+   "adet": 51,
+   "enUzunMs": 99
+  },
+  "FireAnimationFrame": {
+   "ms": 103,
+   "adet": 25,
+   "enUzunMs": 99
+  },
+  "Paint": {
+   "ms": 68,
+   "adet": 38,
+   "enUzunMs": 3
+  },
+  "Layerize": {
+   "ms": 67,
+   "adet": 61,
+   "enUzunMs": 4
+  },
+  "UpdateLayoutTree": {
+   "ms": 38,
+   "adet": 24,
+   "enUzunMs": 27
+  },
+  "PrePaint": {
+   "ms": 38,
+   "adet": 116,
+   "enUzunMs": 3
+  },
+  "Commit": {
+   "ms": 9,
+   "adet": 73,
+   "enUzunMs": 1
+  },
+  "HitTest": {
+   "ms": 8,
+   "adet": 47,
+   "enUzunMs": 1
+  },
+  "EventDispatch": {
+   "ms": 7,
+   "adet": 24,
+   "enUzunMs": 4
+  },
+  "ImageDecodeTask": {
+   "ms": 5,
+   "adet": 284,
+   "enUzunMs": 2
+  },
+  "MinorGC": {
+   "ms": 2,
+   "adet": 1,
+   "enUzunMs": 2
+  },
+  "Decode Image": {
+   "ms": 1,
+   "adet": 1,
+   "enUzunMs": 1
+  },
+  "TimerFire": {
+   "ms": 0,
+   "adet": 1,
+   "enUzunMs": 0
+  }
+ },
+ "hatalar": [],
+ "kusurlar": [
+  "teker: 1 uzun görev (en uzun 112 ms)",
+  "cimdik: 2 uzun görev (en uzun 124 ms)",
+  "ilk boyama 2416 ms > 2000"
+ ]
+}
