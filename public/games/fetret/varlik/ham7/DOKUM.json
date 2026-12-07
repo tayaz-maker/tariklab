@@ -1,0 +1,102 @@
+[
+  {
+    "dosya": "ikon.hazine.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1486000,
+    "arac": "Grok Imagine",
+    "istem": "Coin purse.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.ordu.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1541305,
+    "arac": "Grok Imagine",
+    "istem": "Helmet and spears.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.meshruiyet.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1976189,
+    "arac": "Grok Imagine",
+    "istem": "Horse-tail standard.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.halk.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1577127,
+    "arac": "Grok Imagine",
+    "istem": "Ear of wheat.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.divan_gucu.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1809384,
+    "arac": "Grok Imagine",
+    "istem": "Domed table between columns.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.ilim.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1101098,
+    "arac": "Grok Imagine",
+    "istem": "Closed book, no writing.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.din.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2083627,
+    "arac": "Grok Imagine",
+    "istem": "Hanging oil lamp.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.diplomasi.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1494610,
+    "arac": "Grok Imagine",
+    "istem": "Sealed scroll, no writing.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.entrika.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2725752,
+    "arac": "Grok Imagine",
+    "istem": "Dagger and mask.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.ittifak.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1587095,
+    "arac": "Grok Imagine",
+    "istem": "Clasped hands.",
+    "tarih": "2026-12-07"
+  }
+]
