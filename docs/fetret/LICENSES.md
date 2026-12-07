@@ -14,7 +14,7 @@ Yollar `public/games/fetret/` klasörüne göredir.
 | Harita geometrisi (`veri/harita.json`) | Özgün; `scripts/fetret-harita-uret.mjs` içinde elle girilmiş noktalardan üretiliyor | Depo lisansı | Dış veri seti kullanılmıyor |
 | Harita sürüm 2 geometrisi (`veri/harita-v2.json`, `?harita=v2` bayrağıyla; sürüm 1'e dek `?v2=1`) | Kıyı, ada, göl, nehir ve sıradağ alanları: [Natural Earth](https://www.naturalearthdata.com/) 1:10m fiziksel vektörleri (`nvkelso/natural-earth-vector@ca96624a`); il ve ülke bölüşümü `veri/harita.json`'dan. Üretici: `scripts/fetret-harita-v2-uret.py` | Natural Earth: kamu malı; türetilen dosya depo lisansı | İzdüşürüldü, sadeleştirildi, boğazlar okunurluk için genişletildi; iç sınırlar elle çizim görünümü için hafifçe kıvrıldı. Varlık kaydı A032 (`docs/ip/ASSET_REGISTER.csv`, §5) |
 | Harita sürüm 3 atlas katmanı (`veri/harita-v3.json`, `varlik/harita/zemin*.webp`, `arayuz/harita-v3*.js`; sürüm 1'den beri varsayılan harita) | Kıyı, göl ve nehirler: Natural Earth 1:10m (A032 ile aynı kopya) ve `veri/harita-v2.json`'un oyun alanları; sıradağ, orman, ek göl, nehir yatakları, limanlar, rumbalar ve güç renkleri üreticide elle yerleştirildi. Parşömen Grok'un `harita.zemin.2` sayfasıdır (§1.4); deniz yıkaması, dağ gölgesi ve kenar kararması onun üstüne koddan basılır. Çerçeve, bayraklar, sancak direkleri ve İstanbul vinyeti kodla çizildi. Üretici: `scripts/fetret-harita-v3-uret.py` | Natural Earth: kamu malı; çizim depo lisansı; Grok parçaları §1.4 | Portolan ve minyatür geleneğinden esinli özgün çizim; hiçbir tarihî harita, oyun görseli ya da yazı tipi kopyalanmadı veya izlenmedi. Varlık kaydı A034 (§5; #374 A033'ü kullandığı için yeniden numaralandı) |
-| Tuval haritası döşemeleri (`varlik/harita/doseme/*/*.webp`, `varlik/harita/onizleme.webp`, `varlik/harita/isaret.webp`, `veri/harita-tuval.json`; sürüm 2, tuval çizici yazılırken henüz oyuna bağlı değil) | Harita sürüm 3'ün statik katmanları (üstteki satır) başsız tarayıcıda üç yakınlık düzeyinde çizdirilip 512 px döşemelere kesildi. Yeni kaynak yok. Üretici: `scripts/fetret-harita-pisir.mjs` | Kaynaklarıyla aynı: çizim depo lisansı; içindeki Grok parçaları §1.4 | Yalnız rasterleştirildi, kesildi, WebP'ye çevrildi. Varlık kaydı A038 (§5) |
+| Tuval haritası döşemeleri (`varlik/harita/doseme/*/*.webp`, `varlik/harita/onizleme.webp`, `varlik/harita/isaret.webp`, `veri/harita-tuval.json`; sürüm 2'den beri varsayılan harita olan tuval çizicisi `arayuz/harita-tuval.js` bunları yükler) | Harita sürüm 3'ün statik katmanları (üstteki satır) başsız tarayıcıda üç yakınlık düzeyinde çizdirilip 512 px döşemelere kesildi. Yeni kaynak yok. Üretici: `scripts/fetret-harita-pisir.mjs` | Kaynaklarıyla aynı: çizim depo lisansı; içindeki Grok parçaları §1.4 | Yalnız rasterleştirildi, kesildi, WebP'ye çevrildi. Varlık kaydı A038 (§5) |
 | Eski arayüz simgeleri (`arayuz/parcalar.js` içinde) | Özgün satır içi SVG | Depo lisansı | Aşama 3a'da yeni simge kümesine geçilir |
 | Olay kartı metinleri, oyun verisi | Özgün | Depo lisansı | |
 
@@ -153,6 +153,28 @@ kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek**. Varl
 | `varlik/harita/sus/ordugah-1.webp` | Kara süsü: otağ ve çadırlar | `ordugah.cadir.1` |
 | `varlik/harita/sus/ordugah-2.webp` | Kara süsü: Türkmen obası | `ordugah.cadir.2` |
 | `varlik/harita/sus/serit.webp`, `varlik/harita/sus/serit@sm.webp` | Çerçeve tezhip şeridi (dikey kenarda aynı resim döner) | `cerceve.serit.yatay.1` (`cerceve.serit.dikey.1` onun döndürülmüşü) |
+
+**Grok çizimleri, PARTİ 16.** Kullanıcı (TarikLab) bu proje için Grok Imagine ile üretti (PARTİ 16, üretim tarihi
+2026-12-07). Ham dosyalar PR #403'te (`assets/fetret-gorseller-8`, `varlik/ham8/`) durur ve birleştirilmez. 36 dosyanın
+14'ü kullanıldı, 9'u geçti ama yedekte kaldı, 13'ü kullanılmaz (4'ü kullanıcı kararı, 9'u denetim). Kullanılanlar
+`scripts/fetret-ham8-donustur.py` ile çevrildi: kâğıt saydam yapıldı, kırpıldı, küçültüldü, WebP yapıldı; gemi ve şehir
+çizimlerinin içi opak bırakıldı. Dosya başına kaynak SHA-256 ve kesim kutusu `varlik/harita/sus/DONUSUM-ham8.json`
+içindedir. Dosya dosya karar: `docs/fetret/gorsel/harita-v3/HAM8-DENETIM.md`. Kullanım koşulları ticari kullanıma izin
+veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek**. Varlık kaydı A035.
+
+| Dosya | Ne | Kaynak (PR #403) |
+|---|---|---|
+| `varlik/harita/sus/kadirga.webp` | Kadırga (iki yerde) | `gemi.kadirga.4` |
+| `varlik/harita/sus/yelkenli-2.webp` | Koka (Karadeniz) | `gemi.yelkenli.4` |
+| `varlik/harita/sus/dag-6.webp` | Dağ damgası (geniş sıradağ) | `dag.kume.6` |
+| `varlik/harita/sus/orman-3.webp`, `varlik/harita/sus/orman-4.webp` | Ağaç kümeleri: köknar, yapraklı | `orman.kume.3`, `orman.kume.4` |
+| `varlik/harita/sus/kervan-2.webp` | Kara süsü: kervan | `kervan.deve.2` |
+| `varlik/harita/sus/ordugah-3.webp`, `varlik/harita/sus/ordugah-4.webp` | Kara süsü: oba, ordugâh | `ordugah.cadir.3`, `ordugah.cadir.4` |
+| `varlik/harita/sus/han.webp` | Kara süsü: kervansaray (Sultan Hanı) | `sehir.han.1` |
+| `varlik/harita/sus/koy-1.webp`, `varlik/harita/sus/koy-3.webp` | Kara süsü: köy | `sehir.koy.1`, `sehir.koy.3` |
+| `varlik/harita/sus/sehir-hisar-3.webp` | Şehir çizimi: Ankara | `sehir.hisar.3` |
+| `varlik/harita/sus/sehir-liman-3.webp` | Şehir çizimi: Gelibolu | `sehir.liman.3` |
+| `varlik/harita/sus/sehir-kale-6.webp` | Şehir çizimi: Selanik | `sehir.kale.6` |
 
 **Madalyonlar.** `varlik/harita/madalyon/*.webp`: haritada başkentin yanında duran yuvarlak hükümdar madalyonu. PARTİ 13
 minyatürlerinden yukarıdaki tabloda yazıldığı gibi çevrildi; kaynak SHA-256 `varlik/harita/madalyon/DONUSUM.json`

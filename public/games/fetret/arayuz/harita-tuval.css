@@ -1,0 +1,494 @@
+/* FETRET tuval haritası (sürüm 2, Faz 1; arayuz/harita-tuval.js). Harita <img> döşemeleri ve iki tuval katmanıdır;
+   burada yalnız yerleşim, karışım ve haritanın üstünde duran kutular (not, Güçler listesi, il kartı, kip notu)
+   biçimlenir. Çizimin renkleri ve çizgi kalınlıkları harita-tuval.js'tedir (jetonlardan okunur). Kutuların
+   kuralları harita-v3.css ile aynıdır (SVG harita ?harita=v3 ile dönüş yolu olarak kalır). */
+
+/* Harita yazısı: "Fetret Harita", Fondamento'nun (SIL OFL 1.1, Astigmatic) WOFF2'ye çevrilmiş hali; yalnız düz biçim. */
+@font-face {
+  font-family: "Fetret Harita";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../varlik/yazi/harita/fetret-harita.woff2") format("woff2");
+}
+
+.harita-tuval,
+.harita-tuval ~ .h3-not,
+.harita-tuval ~ .h3-sol-alt {
+  --h3-yazi-harita: "Fetret Harita", "Spectral", Georgia, serif;
+  --h3-murekkep: #3b2817;
+  --h3-koyu: #2a1b10;
+  --h3-yaldiz: #b8913a;
+}
+
+/* Kök: boyutu kabından gelir; içi ayrı bir düzen ve boyama adasıdır (contain), dışarıyı etkilemez. Sayfanın dışı
+   koyu ceviz masa. Dokunma hareketlerini harita kendisi işler. */
+.harita-tuval {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  contain: strict;
+  background: #4b3826;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.harita-tuval:focus-visible {
+  outline: 2px solid var(--harita-secim, #b8923a);
+  outline-offset: -2px;
+}
+
+.harita-tuval.suruklenir {
+  cursor: grabbing;
+}
+
+/* Fare ve dokunma köke gelir; seçim yol içi sınamasıyla bulunur. */
+.harita-tuval > * {
+  pointer-events: none;
+}
+
+/* Döşemeler: harita birimi = CSS pikseli; kap tek bir dönüşümle taşınır ve ölçeklenir. */
+.ht-doseme {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+.ht-doseme img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  max-width: none;
+  -webkit-user-drag: none;
+}
+
+/* Önizleme ve her döşeme düzeyi kendi pikselinde dizilir; yakınlık dönüşümle verilir (katman bir kez boyanır). */
+.ht-onizleme,
+.ht-duzey {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* Tuval katmanları: görünen tuval hareket boyunca yalnız dönüşümle taşınır; yenisi gizli tuvalde çizilir. */
+/* Tuval katmanları: her katmanın kabı sıfır boyutlu bir çapa; içindeki tuval(ler) dönüşümle taşınır. */
+.ht-kap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+.ht-katman {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* Siyasi boya döşemelerle çarpılır: kabartma, deniz ve kıyı mürekkebi rengin altından görünür. Çarpım sarmalayıcıda
+   durur; içindeki tuvaller kendi aralarında olağan karışır (keskin tuval mattır, bulanık kaba katmanı örter). */
+.ht-siyasi-kap {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+}
+
+/* Erişilebilirlik çapaları: görünmez düğmeler (klavye odağı, ekran okuyucu adı, ipucunun bağlandığı kutu). Odak
+   çerçevesi haritada çizilir. */
+.ht-capalar {
+  position: absolute;
+  inset: 0;
+}
+
+.ht-capa {
+  position: absolute;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  appearance: none;
+  pointer-events: none;
+}
+
+.ht-capa:focus,
+.ht-capa:focus-visible {
+  outline: none;
+}
+
+.ht-sonda {
+  display: none;
+}
+
+/* Köşe notu: kapalıyken eskisi gibi tek satır; açılınca lejant ve tarih notları (kaynak, güven). */
+.h3-not {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  margin: 0;
+  max-width: min(24rem, calc(100% - 16px));
+  /* Açıkken haritanın içinde kalır (kısa telefon haritasında üst çubuğa taşmasın); başlık yapışık kalır. */
+  max-height: calc(100% - 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font: italic 400 var(--harita-yazi-en-kucuk) / 1.3 var(--yazi-govde);
+  color: var(--renk-murekkep);
+  background: rgb(244 234 208 / 0.94);
+  border-radius: 3px;
+}
+
+/* Açıkken harita araçlarının (mod çubuğu, yakınlık, şehzade lejantı) üstüne çıkar; bildirimlerin (5) altında kalır. */
+.h3-not[open] {
+  z-index: 4;
+}
+
+.h3-not summary {
+  position: sticky;
+  top: 0;
+  padding: 1px 6px;
+  background: inherit;
+  cursor: pointer;
+  list-style: none;
+}
+
+.h3-not summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Dokunma alanı 44 px; görünen kutu küçük kalır (yazı yerleşimi onu engel sayar). */
+.h3-not summary::before {
+  content: "";
+  position: absolute;
+  inset: -14px -8px -10px;
+}
+
+.h3-not summary:focus-visible {
+  outline: 2px solid var(--harita-secim);
+  outline-offset: 1px;
+}
+
+.h3-not-govde {
+  padding: 4px 8px 8px;
+  font-style: normal;
+  border-top: 1px solid rgb(58 42 26 / 0.25);
+}
+
+.h3-lejant {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.h3-lejant li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.h3-tarih-notlari {
+  margin: 0;
+}
+
+.h3-tarih-notlari dt {
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.h3-tarih-notlari dd {
+  margin: 0;
+}
+
+.h3-tarih-notlari small {
+  display: block;
+  font-style: italic;
+}
+
+/* Lejant örnekleri: tek <span>, çizgi türü kenarlıkla gösterilir. */
+.ht-lejant-ornek {
+  flex: none;
+  display: inline-block;
+  width: 30px;
+  height: 0;
+  border-top: 2px solid var(--renk-murekkep);
+}
+
+.ht-lejant-devlet {
+  height: 5px;
+  border-top: 2px solid var(--h3-murekkep);
+  border-bottom: 2px solid var(--h3-murekkep);
+  background: var(--renk-parsomen-acik, #f4ead0);
+}
+
+.ht-lejant-ic {
+  border-top: 2px dotted var(--renk-murekkep);
+}
+
+.ht-lejant-altin {
+  border-top-color: var(--h3-yaldiz);
+}
+
+.ht-lejant-serit {
+  height: 10px;
+  border: 1px solid var(--renk-murekkep);
+  background: repeating-linear-gradient(-35deg, #e3b9ad 0 6px, #a9bcd6 6px 10px);
+}
+
+.ht-lejant-iddia {
+  border-top-style: dashed;
+}
+
+.ht-lejant-bos {
+  height: 10px;
+  border: 1px dashed var(--renk-murekkep);
+  background: #ead9b2;
+}
+
+.ht-lejant-yaklasik {
+  height: 2px;
+  border-top: 0;
+  background: repeating-linear-gradient(90deg, var(--renk-murekkep) 0 7px, transparent 7px 10px, var(--renk-murekkep) 10px 11px, transparent 11px 14px);
+}
+
+.ht-lejant-belirsiz {
+  width: 30px;
+  height: auto;
+  border-top: 0;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+  color: var(--renk-murekkep);
+}
+
+.ht-lejant-yol {
+  border-top: 2px dotted var(--renk-yaldiz-koyu);
+}
+
+/* Güç örneği: yıkama, desen ve sancak işareti küçük bir tuvalde çizilip zemine konur. */
+.ht-guc-ornek {
+  flex: none;
+  display: inline-block;
+  width: 30px;
+  height: 18px;
+  background: center / 100% 100% no-repeat;
+}
+
+.h3-il-kart .ht-guc-ornek {
+  width: 18px;
+  height: 11px;
+}
+
+/* ---------- Güçler listesi, il kartı, kip notu (sol alt) ---------- */
+.h3-sol-alt {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: min(16rem, calc(100% - 16px));
+  max-height: calc(100% - 64px);
+  pointer-events: none;
+}
+
+.h3-sol-alt > * {
+  pointer-events: auto;
+}
+
+/* İl kartı ve kip notu yalnız bilgi verir: dokunuş altlarındaki haritaya geçer (küçük ekranda ili örtse de seçilir). */
+.h3-sol-alt > .h3-il-kart,
+.h3-sol-alt > .h3-kip-notu {
+  pointer-events: none;
+}
+
+/* Dar ekranda açık Güçler listesi il kartıyla aynı sütuna sığmaz (360x640'ta bölme 192 piksel). Orada liste kapalı
+   başlar (harita-v3.js, 700 piksel); kullanıcı açınca il kartı çekilir, liste kapanınca geri gelir. */
+@media (max-width: 699.98px) {
+  .h3-sol-alt:has(> .h3-gucler[open]) > .h3-il-kart {
+    display: none;
+  }
+}
+
+.h3-gucler,
+.h3-il-kart,
+.h3-kip-notu {
+  margin: 0;
+  font: 400 var(--harita-yazi-en-kucuk) / 1.3 var(--yazi-govde);
+  color: var(--renk-murekkep);
+  background: rgb(244 234 208 / 0.95);
+  border: 1px solid rgb(58 42 26 / 0.3);
+  border-radius: 3px;
+}
+
+.h3-gucler {
+  min-height: 0;
+  max-height: min(48vh, 27rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Yapışık başlık kaydırılan satırı örtmesin (odakla ya da klavyeyle kaydırınca). */
+  scroll-padding-top: 34px;
+}
+
+.h3-gucler[hidden],
+.h3-kip-notu[hidden],
+.h3-il-kart[hidden] {
+  display: none;
+}
+
+.h3-gucler > summary,
+.h3-guc-oteki > summary {
+  padding: 3px 8px;
+  cursor: pointer;
+  font-family: var(--h3-yazi-harita);
+  letter-spacing: 0.08em;
+}
+
+.h3-gucler > summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-height: 24px;
+  background: inherit;
+}
+
+/* Dokunma alanı büyür (yukarı ve yanlara; aşağıda listenin ilk satırı var); görünen kutu küçük kalır. */
+.h3-gucler > summary::before {
+  content: "";
+  position: absolute;
+  inset: -12px -6px 0;
+}
+
+.h3-gucler > summary:focus-visible,
+.h3-guc-oteki > summary:focus-visible {
+  outline: 2px solid var(--harita-secim);
+  outline-offset: 1px;
+}
+
+.h3-guc-liste {
+  margin: 0;
+  padding: 0 4px 4px;
+  list-style: none;
+}
+
+.h3-guc-grup {
+  padding: 5px 4px 1px;
+  font-style: italic;
+  color: var(--metin-ikincil, #5a4129);
+}
+
+.h3-guc-oteki > summary {
+  padding: 5px 4px 1px;
+  font-family: inherit;
+  letter-spacing: 0;
+  font-style: italic;
+  color: var(--metin-ikincil, #5a4129);
+}
+
+.h3-guc-oteki .h3-guc-liste {
+  padding: 0;
+}
+
+.h3-guc-dugme {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 26px;
+  padding: 1px 4px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 2px;
+}
+
+.h3-guc-dugme:hover {
+  background: rgb(58 42 26 / 0.08);
+}
+
+.h3-guc-dugme[aria-pressed="true"] {
+  background: rgb(58 42 26 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(58 42 26 / 0.5);
+}
+
+.h3-guc-dugme:focus-visible {
+  outline: 2px solid var(--harita-secim);
+  outline-offset: -2px;
+}
+
+.h3-guc-ad {
+  flex: 1;
+}
+
+.h3-guc-sayi {
+  font-variant-numeric: tabular-nums;
+  color: var(--metin-ikincil, #5a4129);
+}
+
+.h3-il-kart {
+  padding: 5px 8px 6px;
+  font-style: normal;
+}
+
+.h3-il-kart-ad {
+  display: block;
+  font-family: var(--h3-yazi-harita);
+  font-weight: 400;
+  font-size: 1.2em;
+  letter-spacing: 0.04em;
+}
+
+.h3-il-kart dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 8px;
+  margin: 2px 0 0;
+}
+
+.h3-il-kart-satir {
+  display: contents;
+}
+
+.h3-il-kart dt {
+  color: var(--metin-ikincil, #5a4129);
+}
+
+.h3-il-kart dd {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+.h3-kip-notu {
+  padding: 3px 8px;
+  font-style: italic;
+}
+
+@media (pointer: coarse) {
+  .h3-guc-dugme {
+    min-height: 40px;
+  }
+
+  .h3-guc-oteki > summary,
+  .h3-gucler > summary {
+    min-height: 32px;
+  }
+}

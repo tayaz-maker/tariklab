@@ -218,6 +218,8 @@ function kapatmayiPlanla() {
       const a = acik[i];
       if (a.sabit) break;
       if (son && (a.capa.contains(son) || a.kutu.contains(son) || acik.slice(i + 1).some((b) => b.kutu.contains(son)))) break;
+      // Tuval haritasında il çapası haritanın altında kalır (fare ona değmez): üzerinde olma bilgisini harita işaretler.
+      if (a.capa.hasAttribute("data-ipucu-ustunde")) break;
       if (a.capa.contains(document.activeElement) && a.capa.matches(":focus-visible")) break;
       kapatDuzeyden(i);
     }
@@ -372,6 +374,21 @@ export function ipucu(capa, icerik, { tetik = "uzerine", etiket = null } = {}) {
 /** Bir çapanın ipucunu elle açar, sabit olarak (dışarı dokununca ya da Escape ile kapanır). Haritada il seçilince. */
 export function ipucuAc(capa) {
   if (capa && kayit.has(capa)) ac(capa, { sabit: true });
+}
+
+/**
+ * Tuval haritası için: fare bir ilin üstünde durunca harita ipucunu kendisi açtırır (sabit değil) ve ilden çıkınca
+ * kapanmasını ister. Çapa görünmez bir düğmedir; fare olayları ona değil haritaya gelir.
+ */
+export function ipucuGoster(capa) {
+  if (!capa || !kayit.has(capa) || !fareVar()) return;
+  clearTimeout(kapatZamanlayici);
+  ac(capa);
+}
+
+export function ipucuBirak() {
+  clearTimeout(acZamanlayici);
+  if (acik.length) kapatmayiPlanla();
 }
 
 /** İç içe ipucu için altı çizili terim (ipucu içinde kullanılır). */

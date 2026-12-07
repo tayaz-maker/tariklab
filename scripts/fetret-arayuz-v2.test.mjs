@@ -76,8 +76,8 @@ const coz = (yol) => new URL(yol, "file:///k/arayuz/v2/").pathname;
 // ===================================================================== sınır kuralları (statik)
 
 test("yalnız bağdaştırıcı motoru ve eski arayüz modüllerini içe alır", () => {
-  // Harita modülleri (v3 varsayılan, ?harita=v2 eski) yalnız bağdaştırıcıdan yüklenir: motorun yapılarını okurlar.
-  const izinli = new Set(["/k/motor/index.js", "/k/arayuz/parcalar.js", "/k/motor/cekirdek/gun.js", "/k/motor/cekirdek/mevsim-koprusu.js", "/k/motor/cekirdek/saat.js", "/k/arayuz/dil.js", "/k/arayuz/harita-v3.js", "/k/arayuz/harita-v2.js"]);
+  // Harita modülleri (tuval varsayılan, ?harita=v3 SVG, ?harita=v2 eski) yalnız bağdaştırıcıdan yüklenir: motorun yapılarını okurlar.
+  const izinli = new Set(["/k/motor/index.js", "/k/arayuz/parcalar.js", "/k/motor/cekirdek/gun.js", "/k/motor/cekirdek/mevsim-koprusu.js", "/k/motor/cekirdek/saat.js", "/k/arayuz/dil.js", "/k/arayuz/harita-tuval.js", "/k/arayuz/harita-v3.js", "/k/arayuz/harita-v2.js"]);
   let sayi = 0;
   for (const [ad, metin] of Object.entries(kaynak)) {
     for (const yol of iceAlmalar(metin)) {

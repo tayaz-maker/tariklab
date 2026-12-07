@@ -1,7 +1,10 @@
 # FETRET harita sürüm 3: ortaçağ atlası (`?harita=v3`)
 
-Sürüm 1'den (K-120) beri varsayılan haritadır: yeni arayüz (v2) bayraksız açılınca bu harita yüklenir, `?harita=v2`
-sürüm 2'yi açar. Eski arayüzde (`?v2=0`) ilk harita bayraksız, bu harita `?harita=v3`, sürüm 2 `?harita=v2` ile açılır.
+Sürüm 1'de (K-120) varsayılan haritaydı. Oyunun 2. sürümünden (Faz 1) beri yeni arayüz (v2) bayraksız açılınca aynı
+atlasın **tuval çizicisi** yüklenir (`arayuz/harita-tuval.js`; aşağıda "Tuval haritası"); bu SVG harita `?harita=v3`
+ile dönüş yolu olarak kalır, `?harita=v2` harita sürüm 2'yi açar. Eski arayüzde (`?v2=0`) ilk harita bayraksız, bu
+harita `?harita=v3`, sürüm 2 `?harita=v2` ile açılır. İki çizici aynı veriden (`veri/harita-v3.json`) beslenir: çizim,
+renk, desen, sınır, yazı ve işaret kuralları bu belgede anlatıldığı gibidir.
 
 Görünüm özgün bir ortaçağ portolan haritasıdır; minyatür geleneğinden de esinlenir. Hiçbir eseri, oyun görselini ya da
 yazı tipini kopyalamaz. Çağa uymayan şeyler yoktur: derece cetveli, enlem-boylam ağı, ince modern yazı, kusursuz
@@ -16,11 +19,16 @@ geometrik çizgi.
 |---|---|
 | `scripts/fetret-ham4-donustur.py` | Grok PARTİ 12 çizimlerini (PR #389) süs katmanına çevirir |
 | `scripts/fetret-ham5-donustur.py` | Grok PARTİ 13 çizimlerini (PR #392) süs katmanına ve madalyona çevirir |
+| `scripts/fetret-ham8-donustur.py` | Grok PARTİ 16 çizimlerini (PR #403) süs katmanına çevirir |
 | `scripts/fetret-harita-v3-uret.py` | Üretici: statik vektör katmanları, zemin raster'ı, güç paleti |
+| `scripts/fetret-harita-pisir.mjs` | Tuval haritası için pişirme: statik katmanları üç düzeyde 512 px döşemeye keser, önizlemeyi, işaret atlasını ve `veri/harita-tuval.json` dosyasını yazar |
 | `scripts/fetret-harita-yazi-uret.py` | Harita yazısını Fondamento'dan WOFF2 olarak, "Fetret Harita" adıyla üretir |
 | `public/games/fetret/veri/harita-v3.json` | Sürüm 2'nin oyun alanları ve `sanat` (statik katmanlar) |
 | `public/games/fetret/varlik/harita/zemin.webp`, `zemin@sm.webp` | Grok parşömeni, üstünde suluboya deniz ve dağ gölgesi |
-| `public/games/fetret/varlik/harita/sus/` | Çevrilmiş Grok süsleri, `DONUSUM.json` (PARTİ 12) ve `DONUSUM-ham5.json` (PARTİ 13) |
+| `public/games/fetret/varlik/harita/sus/` | Çevrilmiş Grok süsleri, `DONUSUM.json` (PARTİ 12), `DONUSUM-ham5.json` (PARTİ 13) ve `DONUSUM-ham8.json` (PARTİ 16) |
+| `public/games/fetret/veri/harita-tuval.json` | Tuval haritasının verisi: oyun alanları, dinamik katmanların sanatı, döşeme dizini, yazı ölçüleri, sancak yolları, süs engelleri |
+| `public/games/fetret/varlik/harita/doseme/`, `onizleme.webp`, `isaret.webp` | Pişirilmiş döşemeler (164 dosya, üç düzey), bütün sayfanın yarı ölçekli önizlemesi, şehir ve kale işareti atlası |
+| `public/games/fetret/arayuz/harita-tuval.js`, `harita-tuval.css` | Tuval çizicisi (varsayılan harita) |
 | `public/games/fetret/varlik/harita/madalyon/` | Hükümdar madalyonları (PARTİ 13 minyatürleri) ve `DONUSUM.json` |
 | `public/games/fetret/varlik/yazi/harita/` | `fetret-harita.woff2` (Fondamento'dan) ve lisansı (OFL) |
 | `public/games/fetret/arayuz/harita-v3.js` | Çizim ve etkileşim (sürüm 2 mantığı) |
@@ -28,15 +36,21 @@ geometrik çizgi.
 | `public/games/fetret/arayuz/harita-v3-sus.js` | Çerçeve, kartuş, gül, gemiler, mil ölçeği, şehir çizimleri |
 | `public/games/fetret/arayuz/harita-v3.css` | Biçim |
 
-Betik sırası: önce `fetret-ham4-donustur.py`, sonra `fetret-ham5-donustur.py`, en son `fetret-harita-v3-uret.py`. Yazı
-betiği bağımsızdır (fontTools ve brotli ister).
+Betik sırası: `fetret-ham4-donustur.py`, `fetret-ham5-donustur.py`, `fetret-ham8-donustur.py`, sonra
+`fetret-harita-v3-uret.py`, en son `fetret-harita-pisir.mjs`. Yazı betiği bağımsızdır (fontTools ve brotli ister).
 
 ```
 python3 -I scripts/fetret-ham4-donustur.py <ham4-klasörü> public/games/fetret <kagit.png>
 python3 -I scripts/fetret-ham5-donustur.py <ham5-klasörü> public/games/fetret
+python3 -I scripts/fetret-ham8-donustur.py <ham8-klasörü> public/games/fetret
 python3 -I scripts/fetret-harita-v3-uret.py public/games/fetret <ne-klasörü> --kagit <kagit.png>
+node scripts/fetret-harita-pisir.mjs
 <venv>/bin/python -I scripts/fetret-harita-yazi-uret.py
 ```
+
+Üretici `--kagit` ile çalıştırılınca `harita-v3.json` ve `zemin*.webp` bayt bayt aynı çıkar (belirlenimci). `--kagit`
+verilmezse geçici bir kâğıt üretir ve zemin değişir: öyle çalıştırılmaz. `harita-v3.json` her değiştiğinde pişirme
+yeniden çalıştırılır; `harita-tuval.json` içindeki `tuval.pisirme.harita` (kaynağın SHA-256'sı) bunu sınar.
 
 ## Ortaçağ biçimi (M5)
 
@@ -50,20 +64,28 @@ python3 -I scripts/fetret-harita-v3-uret.py public/games/fetret <ne-klasörü> -
 - **Yazı.** "Fetret Harita": Fondamento'nun (OFL) WOFF2'ye çevrilmiş hali. Lisans "Fondamento" adını ayırdığı için
   çevrilen dosya yeni adla taşınır; glifler değişmedi. Bölge ve güç adları aralıklı büyük harfle, şehir adları küçük.
 - **Limanlar.** Kıyıya dik yazılır, en fazla ±50° eğilir. Önemli limanlar kızıl, ötekiler siyahtır. Kuzey hep yukarıdır.
-- **Süsler.** Kartuş, rüzgâr gülü, koka ve köşe süsü Grok çizimidir. Kadırgalar ve dalgalar Grok yeniden çizene kadar
-  kodla çizilir. Açık denizde iki deniz yılanı (PARTİ 13): Karadeniz'in doğusu ve Kıbrıs'ın kuzeyi. Gemi, pusula,
-  kartuş, deniz adı ve tarihî deniz yolundan uzaktır; dalga ve sığlık noktaları altına girmez.
-- **Kabartma.** Dağ ve orman Grok damgalarıdır. Damga dik durur, şehir ve yer adının üstüne konmaz.
-- **Kara süsleri (PARTİ 13).** Az ve dağınık: Konya-Aksaray kervan yolunda kervan, Bozok yaylasında Türkmen obası,
-  Meriç ovasında otağ. Yerler yaklaşıktır; şehir, il adı, göl, dağ ve ağaçla çakışmaz.
+- **Süsler.** Kartuş, rüzgâr gülü, kokalar, kadırgalar (PARTİ 16) ve köşe süsü Grok çizimidir. Dalgalar kodla
+  çizilir. Açık denizde iki deniz yılanı (PARTİ 13): Karadeniz'in doğusu ve Kıbrıs'ın kuzeyi. Gemi, pusula,
+  kartuş, deniz adı ve tarihî deniz yolundan uzaktır; dalga ve sığlık noktaları altına girmez. Kartuşun alt kenarı
+  Kastamonu'nun 78 birim kuzeyindedir: Candar sancağı en uzak görünümde de kartuşa değmez.
+- **Kabartma.** Dağ ve orman Grok damgalarıdır (PARTİ 12 ve 16: uzun sırtlarda iki sıradağ damgası dönüşümlü; kuzey
+  ormanlarında köknar, ova ve yaylada yapraklı ağaç). Damga dik durur, şehir ve yer adının üstüne konmaz.
+- **Kara süsleri (PARTİ 13 ve 16).** Dokuz tane, dağınık: Konya-Aksaray yolunda Sultan Hanı ve kervan, Bozok
+  yaylasında Türkmen obası, Aşağı Meriç ovasında otağ, Sivas-Erzincan yolunda kervan, Bucak bozkırında Tatar obası,
+  Çubuk ovasında boşalmış ordugâh (1402), Menteşe ve Germiyan'da köy. Yerler yaklaşıktır. Sınır çizgisinden en az 2,5
+  birim, nehirden 1,5 birim uzakta durur; şehir, il adının yeri, göl, dağ, ağaç ve öteki süslerle çakışmaz. Tuval
+  haritasında yazıya, sancağa ve işarete değen süs o görünümde çizilmez (aşağıda "Tuval haritası"); bu SVG haritada
+  süsler statiktir.
 - **Şehirler.** Küçük şehirler sur ve kuleli küçük çizim, bayraklıdır. Büyük çizimler: Edirne (nehir kıyısı şehri),
-  Bursa ve Konya (surlu şehir), Amasya (tepe kalesi). İstanbul kodla çizilen büyük vinyettir; Grok'un iki çizimi de
-  minareli olduğu için 1402 Konstantinopolis'ine uymaz ve yeniden çizime gitti.
+  Bursa ve Konya (surlu şehir), Amasya ve Ankara (tepe kalesi), Gelibolu (surlu liman), Selanik (yamaçta surlu şehir).
+  İstanbul kodla çizilen büyük vinyettir; Grok'un büyük şehir çizimleri minareli olduğu için 1402 Konstantinopolis'ine
+  uymaz.
 - **Hükümdar.** Başkentte sancak ve yuvarlak madalyon durur. Madalyon PARTİ 13'ün tahttaki hükümdar minyatürüdür:
   şehzadeler ve Müslüman beylikler için sarıklı hükümdar minderde, Bizans, Sırbistan ve Eflak için taçlı hükümdar
   tahtta. Uzakta gizlidir, orta ve yakın ölçekte görünür.
 
-Grok dosyalarının tek tek kararı ve yeniden çizim istemleri: `HAM4-DENETIM.md` (PARTİ 12), `HAM5-DENETIM.md` (PARTİ 13).
+Grok dosyalarının tek tek kararı ve yeniden çizim istemleri: `HAM4-DENETIM.md` (PARTİ 12), `HAM5-DENETIM.md` (PARTİ 13),
+`HAM8-DENETIM.md` (PARTİ 16).
 
 ## Sahiplik netliği (M6)
 
@@ -139,6 +161,82 @@ sınır türü, güç adları, işaretler ve yazılar.
 - "Sınırlar yaklaşıktır" notu açılınca lejant görünür: devlet ve iç sınır, altın hanedan çizgisi, şeritli il, kesikli
   sınır, sahipsiz il, belirsiz ad, tarihî geçiş.
 
+## Tuval haritası (sürüm 2, Faz 1)
+
+Yeni arayüzün varsayılan haritası `arayuz/harita-tuval.js` (stil: `arayuz/harita-tuval.css`). Aynı atlası çizer, aynı
+arayüzü sunar (`HARITA_MODLARI`, `karistir`, `haritaKur(kap, { harita, veri, olaylar })`); bu belgedeki SVG harita
+`?harita=v3` ile açılır ve dönüş yolu olarak kalır. Bağdaştırıcı (`arayuz/v2/durum-adaptoru.js`) hangisini
+yükleyeceğini sorgudan seçer.
+
+**Neden.** SVG haritada yakınlaştırma ya da çimdik bitince yazılar yeniden ölçülüyor ve bütün SVG yeni ölçekte baştan
+boyanıyordu: 4 kat yavaşlatılmış telefonda 112-124 ms donma, 2329 DOM öğesi, ilk boyama 2,4 sn
+(`docs/fetret/gorsel/surum-2/faz0-olcum-svg.json`).
+
+**Nasıl çizer.**
+
+- **Statik sanat pişmiştir.** Parşömen, deniz, kıyı, kabartma, dağ ve orman damgaları, gemiler, deniz yaratıkları,
+  pusula, kartuş ve çerçeve `scripts/fetret-harita-pisir.mjs` ile üç yakınlık düzeyinde (1, 2 ve 4 piksel / harita
+  birimi) 512 px WebP döşemelere kesilir. Döşemeler `<img>` öğeleridir: çözme ve boyama tarayıcının arka iş
+  parçacıklarında yapılır. Yalnız görünümün çevresindeki döşemeler yüklenir, uzaklaşanlar ve öteki düzeyinkiler
+  kaldırılır (tarayıcı testi sayfada en çok 48 döşeme olduğunu denetler); açılışta 37 KB'lık önizleme
+  (`varlik/harita/onizleme.webp`) görünür, döşemeler üstüne gelir.
+- **Siyasi katman ayrı bir tuvaldir** ve döşemelerle çarpılır (`mix-blend-mode: multiply`): yıkama, güç deseni, sınır
+  bandı, il ve devlet sınırı. Altında bütün haritayı kaplayan kaba bir kopya durur (0,5 piksel / birim): kaydırırken
+  keskin tuvalin kenarından boş kâğıt görünmez. Keskin tuval en çok 0,9 Mpx'lik yatay parçalara bölünür; tuval belleği
+  ayırmak ve aktarmak piksel sayısıyla orantılıdır, parça parça yapılınca hiçbiri bir kareyi aşmaz.
+- **Üst tuval:** yazılar, şehir ve liman işaretleri, sancaklar, madalyonlar, ordular, kuşatma ve hak iddiası
+  işaretleri, kara süsleri, seçim ve vurgu.
+- **Hareket yalnız CSS dönüşümüdür.** Kaydırma ve yakınlaştırma boyunca hiçbir şey boyanmaz. Görünüm durulunca
+  (130 ms) tuvaller ekran dışındaki çalışma tuvalinde kare başına birkaç milisaniyelik dilimlerle yeniden çizilir ve
+  bitince tek adımda öne alınır: uzun görev oluşmaz, yarım çizim görünmez.
+- **Sunum `bitmaprenderer` ile yapılır** (`OffscreenCanvas` + `transferToImageBitmap`). Görünen bir 2D tuval,
+  yazılımla derleyen tarayıcıda her karede baştan kopyalanıyordu (ölçümde kare başına ~10 ms); `bitmaprenderer`
+  içeriği değişmedikçe yük bindirmez. `OffscreenCanvas` yoksa (eski Safari) görünen tuval 2D'dir; `?tuval=2d` bu yolu
+  zorlar ve test bu yolda pikselleri de okur.
+- **Hiçbir şey ölçülmez.** Yazı kutuları pişirilmiş harf genişliklerinden hesaplanır (`tuval.yazi`; `getBBox` ve
+  `measureText` yok, test dosyada aratır). Çakışma çözümü salt aritmetiktir; eğik yazılar (güç adları, limanlar)
+  ayırıcı eksen sınamasıyla denetlenir.
+- **İl seçimi** yol içi sınamasıyladır (`isPointInPath`); düzen okunmaz.
+- **Erişilebilirlik.** Her il, her komşu saray ve İstanbul görünmez bir düğmedir (`.ht-capa`; `[data-il]`,
+  `[data-ulke]`, `[data-sehir]`): Tab ile gezilir, Enter seçer, ipuçları bu düğmelere bağlanır. Düğmeler fareyi
+  yutmaz (`pointer-events: none`); fare ve dokunma kökte dinlenir.
+
+**Yerleşim kuralı (her görünümde yeniden hesaplanır).** Önce işaretler yerleşir; pişmiş süslerin kutuları
+(`tuval.engeller`: gemiler, deniz yaratıkları, pusula, kartuş, ölçek) ve sayfadaki kutular (il kartı, güç listesi,
+not, kip seçici) engeldir. Yazılar öncelik sırasıyla, aday kaymalar denenerek yerleşir; sığmayan yazı o görünümde
+çizilmez. Kara süsleri (kervan, ordugâh, han, köy; `sanat.damgalar.kara`) döşemelere **pişirilmez**: en son yerleşir,
+ekranda 16 pikselden dar kalan ya da bir yazıya, işarete, sancağa, orduya değen süs o görünümde çizilmez. Süslerin il
+sınırlarından, nehirlerden ve şehir noktalarından uzak durması üreticinin işidir (birim testi denetler).
+
+**SVG haritadan ayrıldığı yerler.**
+
+- Kara süsleri dinamiktir (SVG'de sabit damgadır).
+- En çok yakınlaşma 6 kattır; 380 pikselden dar telefonda altı kat en yakın ayrıntı düzeyine (LOD 2: boğaz ve küçük
+  liman adları) yetmediği için sınır LOD 2 eşiğinin hemen üstüne dek açılır.
+- Komşu sancakları ekranda sabit boydadır ve ölçek 0,4'ün altındayken gizlenir.
+- Kartuş, Candar sancağına değmesin diye 26 birim kuzeye alındı (iki haritada da).
+- `veri/harita-tuval.json` (gzip ≤ 100 KB) `veri/harita-v3.json` dosyasının yarısından küçüktür: statik sanat yolları
+  döşemelerdedir. `tuval.pisirme.harita`, döşemelerin piştiği `harita-v3.json` dosyasının SHA-256'sıdır: veri yeniden
+  üretilip pişirme unutulursa birim testi kırılır.
+
+**Ölçüm kapısı** (`node scripts/fetret-harita-perf.mjs --kapi`; 390x844, DPR 2, dokunmatik, işlemci 4 kat yavaş; üç
+tekrar; sonuç `docs/fetret/gorsel/surum-2/faz1-olcum.json`):
+
+| Ölçü | Hedef | SVG harita (Faz 0) | Tuval haritası (Faz 1) |
+|---|---|---|---|
+| İlk boyama (yavaş 4G, gzip) | ≤ 2000 ms | 2416 ms | 680 ms |
+| Harita DOM öğesi | ≤ 232 (2329'un onda biri) | 2329 | 82 |
+| Teker | kare p95 ≤ 20 ms; uzun görev 0 | p95 17,6 ms; 1 uzun görev (en uzun 112 ms) | p95 16,7 ms (en kötü tekrar 16,8 ms); 3 tekrarda 0 uzun görev |
+| Çimdik | kare p95 ≤ 20 ms; uzun görev 0 | p95 18,6 ms; 2 uzun görev (en uzun 124 ms) | p95 16,7 ms (en kötü tekrar 16,8 ms); 3 tekrarda 0 uzun görev |
+| Kaydırma | kare p95 ≤ 20 ms; uzun görev 0 | p95 18,5 ms; 0 uzun görev | p95 16,7 ms (en kötü tekrar 16,8 ms); 3 tekrarda 0 uzun görev |
+| Harita hazır (yavaş 4G; döşemeler dahil) | ölçülür, hedef yok | 6277 ms | 4939 ms |
+
+Hareket ölçümlerinde raporlanan değer üç tekrarın ortancasıdır; kapı en kötü tekrara bakar (tek bir uzun görev kapıyı
+kırar). Uzun görev: hareket boyunca ve bırakıştan sonraki 800 ms içinde 50 ms'yi aşan ana iş parçacığı görevi.
+
+Ekran görüntüleri (tuval haritası, tarayıcı testinin çekimleri): `docs/fetret/gorsel/surum-2/faz1-390x844.jpg`,
+`faz1-yakin-390x844.jpg`, `faz1-1440x900.jpg`, `faz1-kusatma-1440x900.jpg` (Bursa kuşatması ve Kocaeli isyanı).
+
 ## Testler
 
 - `node --test scripts/fetret-harita-v3.test.mjs` denetler:
@@ -155,6 +253,22 @@ sınır türü, güç adları, işaretler ve yazılar.
   - il kartı ve güç listesi (Bursa seçilince kartta sahip yazar; İsa vurgulanınca Edirne solar).
 
   `--olc` 390x844 ölçümünü ekler.
+- `node --test scripts/fetret-harita-tuval.test.mjs` tuval haritasının verisini denetler:
+  - `veri/harita-tuval.json` ile `veri/harita-v3.json` aynı oyun alanlarını taşır; pişirme özeti güncel;
+  - döşeme dizini, dosya listesi ve boyut bütçeleri (döşeme ≤ 60 KB, toplam ≤ 3 MB), önizleme, işaret atlası;
+  - yazı ölçüleri haritadaki her harfi kapsar; sancak yolları SVG dosyalarıyla aynı;
+  - kara süsleri çerçevenin içinde, sınırlardan, nehirlerden, şehir noktalarından ve pişmiş süslerden uzak;
+  - modül ölçüm çağrısı içermez; bağdaştırıcı varsayılan olarak tuvali, `harita=v3` ile SVG'yi yükler.
+- `node scripts/fetret-harita-tuval-browser.mjs --serve public [--shots <klasör>] [--topla]` altı ekran boyunda
+  (390x844, 1440x900, 360x640, 844x390, 1024x768, 320x568) denetler:
+  - `?harita=v3` SVG'yi açar; `?tuval=2d` yolunda yazıların ve süslerin gerçekten boyandığı pikselden okunur;
+  - açılış, "tamamı" ve yakınlaşma merdiveninde sıfır çakışma (yazı, işaret, sancak, ordu, süs, pişmiş süs, sayfa
+    kutuları); ayrıntı düzeyi kuralları; beş kip; dört şehzade;
+  - sahiplik, sınır türleri (iç, devlet, iddia), kuşatma ve isyan işaretleri, il kartı;
+  - fare, klavye ve dokunma (dokun-seç, basılı tut, çift dokun, sürükle, çimdik);
+  - katman yapısı ve DOM bütçesi (≤ 232 öğe).
+
+  `--topla` ilk hatada durmaz, bütün sorunları sayar.
 
 ## Ekran görüntüleri
 

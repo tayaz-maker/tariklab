@@ -107,11 +107,13 @@ export function yonBul(metin) {
 let haritaModulu = null;
 
 /**
- * Harita modülünü (harita-v3.js, sorguda harita=v2 ise harita-v2.js) bir kez yükler. Harita bir görünüm modülüdür ama
+ * Harita modülünü bir kez yükler: varsayılan tuval haritası (harita-tuval.js, sürüm 2); sorguda harita=v3 ise SVG
+ * harita (harita-v3.js, dönüş yolu), harita=v2 ise eski harita (harita-v2.js). Harita bir görünüm modülüdür ama
  * motorun yapılarını okur; v2 kabuğu onu yalnız buradan alır (kabuk dosyaları arayuz/v2 dışından içe almaz).
  */
 export function haritaModuluYukle(sorgu = globalThis.location?.search ?? "") {
-  haritaModulu ??= new URLSearchParams(sorgu).get("harita") === "v2" ? import("../harita-v2.js") : import("../harita-v3.js");
+  const secim = new URLSearchParams(sorgu).get("harita");
+  haritaModulu ??= secim === "v2" ? import("../harita-v2.js") : secim === "v3" ? import("../harita-v3.js") : import("../harita-tuval.js");
   return haritaModulu;
 }
 
@@ -635,7 +637,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
 
     // ------------------------------------------------ harita
     /**
-     * Haritanın girdisi. Harita modülü (harita-v3.js) motorun yapılarını kendisi okur: ona ham durum ve veri verilir.
+     * Haritanın girdisi. Harita modülü (harita-tuval.js) motorun yapılarını kendisi okur: ona ham durum ve veri verilir.
      * hedefler: ordunun yürüyebileceği iller (il → "intikal" | "sefer"); tehdit: tehdit altındaki iller (düşük olmayan);
      * acilisIli: dar ekranda açılış görünümünün ortalanacağı il; sehzadeler: lejant için ad, renk ve hayatta mı.
      */

@@ -34,8 +34,9 @@
 //      üstte kendisi (ya da içindeki bir öğe) olmalı. Katman sırası bilerek örtüşmeye izin verir:
 //      harita her şeyin altında kalabilir; panel ve alt gezinti yalnız pencerenin (inert iken) ve ipucunun altında kalabilir;
 //      üst çubuk, pencere ve seçim ekranı yalnız ipucunun altında kalabilir. inert öğeler yoklanmaz.
-//   5) her dokunma hedefi en az 44x44 px (etiket içindeki radyo/onay kutusunda etiketin kutusu ölçülür). SVG haritanın
-//      kendi bölgeleri (il, ülke, şehir) bu denetimin ve 4'ün dışındadır: boyları coğrafyadan gelir (WCAG 2.5.8'in
+//   5) her dokunma hedefi en az 44x44 px (etiket içindeki radyo/onay kutusunda etiketin kutusu ölçülür). Haritanın
+//      kendi bölgeleri (il, ülke, şehir; SVG haritada <svg> içi, tuval haritasında .ht-capalar altındaki görünmez il
+//      çapaları) bu denetimin ve 4'ün dışındadır: boyları coğrafyadan gelir (WCAG 2.5.8'in
 //      "zorunlu sunum" istisnası), yakınlaştırınca büyür ve üstlerinde yazı, simge, harita araçları bilerek durur.
 //      Haritanın üstündeki HTML denetimleri (kip düğmeleri, Güçler listesi, notlar) bu kurallara tam uyar.
 //   6) her yazının kendi zeminine karşı kontrastı WCAG AA (normal 4,5; büyük yazı 3); 12 px altı yazı yok.
@@ -308,7 +309,9 @@ function matrisDenetle({ oyun, simgeler, ustSatir = null }) {
   const HEDEF = "button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=radio], [role=checkbox], [role=switch]";
   for (const el of document.querySelectorAll(HEDEF)) {
     if (!gorunur(el) || el.closest("[inert]")) continue;
-    if (el.closest("[data-is=harita] svg")) continue; // haritanın bölgeleri: yukarıda 5. madde
+    // Haritanın bölgeleri (yukarıda 5. madde): SVG haritada <svg> içindeki bölgeler, tuval haritasında il başına bir
+    // görünmez erişilebilirlik çapası (.ht-capalar; işaretçi olaylarını almaz, dokunma tuvalin kendisine gider).
+    if (el.closest("[data-is=harita] svg, [data-is=harita] .ht-capalar")) continue;
     // Etiketin içindeki (görsel olarak gizli ya da küçük) radyo ve onay kutusu: dokunma alanı etikettir.
     const etiket = el.matches("input[type=radio], input[type=checkbox]") ? el.closest("label") : null;
     const olcu = etiket ?? el;

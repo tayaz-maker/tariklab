@@ -3,8 +3,10 @@
 // Ölçülenler: teker, çimdik ve kaydırma boyunca kare süresi (p50, p95, en uzun), hareket ve bırakıştan sonraki 800 ms
 // içindeki 50 ms üstü uzun görevler, ilk boyama (yavaş 4G, gzip) ve JS yığını. --iz verilirse hareket penceresinin
 // Chrome izi alınır ve ana iş parçacığı süreleri olay adına göre toplanır (gerçek nedeni görmek için).
-// Kullanım: node scripts/fetret-harita-perf.mjs [--serve public] [--cikti <dosya.json>] [--iz] [--kapi] [--sorgu "harita=v2"]
-// --kapi: hedefler tutmazsa çıkış kodu 1 (kare p95 ≤ 20 ms, uzun görev 0, ilk boyama ≤ 2000 ms).
+// Kullanım: node scripts/fetret-harita-perf.mjs [--serve public] [--cikti <dosya.json>] [--iz] [--kapi] [--tani] [--sorgu "harita=v2"]
+// --kapi: hedefler tutmazsa çıkış kodu 1 (kare p95 ≤ 20 ms, uzun görev 0, ilk boyama ≤ 2000 ms, harita DOM öğesi ≤ 232).
+// Hareket ölçümleri --tekrar (3) kez yapılır; raporda ortanca, kapıda en kötü tekrar: tek bir uzun görev kapıyı kırar.
+// Geliştirme: --yalniz teker,cimdik (alt küme), --tani / --tani-hepsi (tuval haritasının kare tanısı), --profil [hareket].
 import { mkdirSync, readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, extname, join, normalize, resolve } from "node:path";
@@ -19,9 +21,13 @@ const kok = resolve(arg("serve", "public"));
 const cikti = arg("cikti", null);
 const IZ = process.argv.includes("--iz");
 const KAPI = process.argv.includes("--kapi");
+const PROFIL = process.argv.includes("--profil") ? (/^(teker|cimdik|kaydirma)$/.test(arg("profil", "")) ? arg("profil", "") : true) : null; // JS işlev profili
+const TANI = process.argv.includes("--tani"); // tuval haritasının kare tanısı: uzun görevlerin hangi işten geldiği
 const EK_SORGU = arg("sorgu", "");
 const TEKRAR = Number(arg("tekrar", "3"));
-export const HEDEF = { kareP95Ms: 20, uzunGorev: 0, ilkBoyamaMs: 2000 };
+const YALNIZ = arg("yalniz", "") ? arg("yalniz", "").split(",") : null; // geliştirme: yalnız bu ölçümler (ilk,teker,cimdik,kaydirma)
+// DOM: sürüm 1'in SVG haritası 2329 öğeydi; hedef en az 10 kat azı.
+export const HEDEF = { kareP95Ms: 20, uzunGorev: 0, ilkBoyamaMs: 2000, domOgesi: 232 };
 
 const TUR = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".bin": "application/octet-stream" };
 const SIKISIR = new Set([".html", ".js", ".css", ".json", ".svg", ".bin"]);
@@ -68,6 +74,7 @@ async function ac({ yavasAg = false } = {}) {
     // Yavaş 4G: 1,6 Mbps iniş, 750 kbps çıkış, 150 ms gecikme.
     await cdp.send("Network.emulateNetworkConditions", { offline: false, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8, latency: 150 });
   }
+  if (TANI) await sayfa.addInitScript((hepsi) => ((window.__htTani = []), (window.__htTaniHepsi = hepsi)), process.argv.includes("--tani-hepsi"));
   await sayfa.addInitScript(() => {
     window.__uzun = [];
     try {
@@ -101,6 +108,7 @@ async function olc(sayfa, hareket) {
   await sayfa.evaluate(() => {
     window.__kare = [];
     window.__uzun.length = 0;
+    if (window.__htTani) window.__htTani.length = 0;
     window.__olc = true;
     let son = performance.now();
     const dongu = (t) => {
@@ -114,7 +122,17 @@ async function olc(sayfa, hareket) {
   await sayfa.waitForTimeout(800);
   return sayfa.evaluate(() => {
     window.__olc = false;
-    return { kareler: window.__kare.slice(2), uzun: window.__uzun.filter((g) => g.sure > 50).map((g) => Math.round(g.sure)) };
+    const uzunlar = window.__uzun.filter((g) => g.sure > 50);
+    // Tanı: her uzun görevin içine düşen harita karesi (varsa) ve en pahalı 6 kare.
+    const tani = window.__htTani
+      ? {
+          uzunGorevler: uzunlar.map((g) => ({ t: Math.round(g.t), sure: Math.round(g.sure), kareler: window.__htTani.filter((k) => k.t >= g.t - 20 && k.t <= g.t + g.sure + 5) })),
+          enPahali: [...window.__htTani].sort((a, b) => b.kareMs - a.kareMs).slice(0, 6),
+          kareSayisi: window.__htTani.length,
+          hepsi: window.__htTaniHepsi ? window.__htTani.map((k) => [k.t, k.kareMs, k.birim, k.hareketli ? 1 : 0, k.isler.map((i) => `${i[0]} ${i[1].slice(0, 28)}`).join(" | ")]) : undefined,
+        }
+      : null;
+    return { kareler: window.__kare.slice(2), uzun: uzunlar.map((g) => Math.round(g.sure)), tani };
   });
 }
 
@@ -168,11 +186,11 @@ const hareketler = {
   },
 };
 
-const sonuc = { kosul: "390x844 dokunmatik, DPR 2, işlemci 4 kat yavaş; ilk boyama yavaş 4G (1,6 Mbps, 150 ms) ve gzip ile", adres: adres.replace(/^http:\/\/[^/]+/, ""), hedef: HEDEF };
+const sonuc = { kosul: "390x844 dokunmatik, DPR 2, işlemci 4 kat yavaş; ilk boyama yavaş 4G (1,6 Mbps, 150 ms) ve gzip ile", adres: adres.replace(/^http:\/\/[^/]+/, ""), hedef: HEDEF, tekrar: TEKRAR };
 const hatalar = [];
 
 // --- İlk boyama (yavaş ağ) ---
-{
+if (!YALNIZ || YALNIZ.includes("ilk")) {
   const olcumler = [];
   for (let i = 0; i < TEKRAR; i++) {
     const o = await ac({ yavasAg: true });
@@ -186,6 +204,7 @@ const hatalar = [];
 
 // --- Hareket ---
 for (const [ad, hareket] of Object.entries(hareketler)) {
+  if (YALNIZ && !YALNIZ.includes(ad)) continue;
   const l = [];
   for (let i = 0; i < TEKRAR; i++) {
     const o = await ac();
@@ -197,6 +216,7 @@ for (const [ad, hareket] of Object.entries(hareketler)) {
     }
     const r = await olc(o.sayfa, () => hareket(o.sayfa, o.cdp));
     l.push({ p50: yuzdelik(r.kareler, 50), p95: yuzdelik(r.kareler, 95), enUzun: Math.max(0, ...r.kareler), uzun: r.uzun });
+    if (r.tani && i === 0) (sonuc.tani ??= {})[ad] = r.tani;
     if (i === 0 && ad === "teker") {
       sonuc.bellekMB = yuvarla((await o.sayfa.evaluate(() => performance.memory?.usedJSHeapSize ?? 0)) / 1048576);
       sonuc.domOgesi = await o.sayfa.evaluate(() => document.querySelectorAll('[data-is="harita"] *').length);
@@ -210,6 +230,12 @@ for (const [ad, hareket] of Object.entries(hareketler)) {
     enUzunKareMs: yuvarla(ortanca(l.map((x) => x.enUzun))),
     uzunGorevSayisi: Math.round(ortanca(l.map((x) => x.uzun.length))),
     enUzunGorevMs: Math.round(ortanca(l.map((x) => Math.max(0, ...x.uzun)))),
+    // Kapı ortancaya değil en kötü tekrara bakar: "uzun görev yok" üç koşunun üçünde de tutmalı.
+    enKotu: {
+      kareP95Ms: yuvarla(Math.max(...l.map((x) => x.p95))),
+      uzunGorevSayisi: l.reduce((t, x) => t + x.uzun.length, 0),
+      enUzunGorevMs: Math.round(Math.max(0, ...l.flatMap((x) => x.uzun))),
+    },
   };
 }
 
@@ -242,13 +268,39 @@ if (IZ) {
   await o.baglam.close();
 }
 
+// --- Profil: hareket boyunca JS işlev süreleri (kendi süresi; yerel tuval çağrıları çağıran işleve yazılır) ---
+if (PROFIL) {
+  const o = await ac();
+  await pencereyiKapat(o.sayfa);
+  await o.cdp.send("Profiler.enable");
+  await o.cdp.send("Profiler.setSamplingInterval", { interval: 200 });
+  await o.cdp.send("Profiler.start");
+  await hareketler[PROFIL === true ? "teker" : PROFIL](o.sayfa, o.cdp);
+  await o.sayfa.waitForTimeout(800);
+  const { profile } = await o.cdp.send("Profiler.stop");
+  const kendi = new Map();
+  const dt = profile.timeDeltas;
+  const dugum = new Map(profile.nodes.map((n) => [n.id, n]));
+  profile.samples.forEach((id, i) => {
+    const n = dugum.get(id);
+    const ad = `${n.callFrame.functionName || "(adsız)"} ${n.callFrame.url.split("/").pop()}:${n.callFrame.lineNumber + 1}`;
+    kendi.set(ad, (kendi.get(ad) ?? 0) + (dt[i] ?? 0) / 1000);
+  });
+  sonuc.profil = [...kendi].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([ad, ms]) => `${Math.round(ms)} ms  ${ad}`);
+  await o.baglam.close();
+}
+
 sonuc.hatalar = [...new Set(hatalar)];
 const kusur = [];
 for (const ad of Object.keys(hareketler)) {
-  if (sonuc[ad].kareP95Ms > HEDEF.kareP95Ms) kusur.push(`${ad}: kare p95 ${sonuc[ad].kareP95Ms} ms > ${HEDEF.kareP95Ms}`);
-  if (sonuc[ad].uzunGorevSayisi > HEDEF.uzunGorev) kusur.push(`${ad}: ${sonuc[ad].uzunGorevSayisi} uzun görev (en uzun ${sonuc[ad].enUzunGorevMs} ms)`);
+  if (!sonuc[ad]) continue;
+  const k = sonuc[ad].enKotu;
+  if (k.kareP95Ms > HEDEF.kareP95Ms) kusur.push(`${ad}: kare p95 ${k.kareP95Ms} ms > ${HEDEF.kareP95Ms} (en kötü tekrar)`);
+  if (k.uzunGorevSayisi > HEDEF.uzunGorev) kusur.push(`${ad}: ${TEKRAR} tekrarda ${k.uzunGorevSayisi} uzun görev (en uzun ${k.enUzunGorevMs} ms)`);
 }
 if (sonuc.ilkBoyamaMs > HEDEF.ilkBoyamaMs) kusur.push(`ilk boyama ${sonuc.ilkBoyamaMs} ms > ${HEDEF.ilkBoyamaMs}`);
+if (sonuc.domOgesi > HEDEF.domOgesi) kusur.push(`harita DOM öğesi ${sonuc.domOgesi} > ${HEDEF.domOgesi}`);
+if (YALNIZ && KAPI) kusur.push("--yalniz ile kapı ölçülmez (eksik ölçüm)");
 if (sonuc.hatalar.length) kusur.push(`konsol hatası: ${sonuc.hatalar.length}`);
 sonuc.kusurlar = kusur;
 console.log(JSON.stringify(sonuc, null, 1));

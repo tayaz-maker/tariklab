@@ -49,17 +49,26 @@ Son güncelleme: 7 Aralık 2026. Yeni oturum buradan devam eder.
 | Faz | Durum |
 |---|---|
 | Faz 0 ölçüm | Tamam. `scripts/fetret-harita-perf.mjs`, sonuç `docs/fetret/gorsel/surum-2/faz0-olcum-svg.json`. SVG haritada hareket sırasında kare p95 17,6-18,6 ms (hedefte); donma teker/çimdik BİTİNCE: 112-124 ms uzun görev (yazı ölçümü, zorunlu yerleşim) ve yeniden rasterleme; ilk boyama 2416 ms; 2329 DOM öğesi |
-| Faz 1 harita motoru | Sürüyor. Pişirme betiği hazır (`scripts/fetret-harita-pisir.mjs`): statik katmanlar 3 düzeyde 512 px WebP döşeme (`varlik/harita/doseme/`, 164 dosya, 2,7 MB), `onizleme.webp`, işaret atlası `isaret.webp`, `veri/harita-tuval.json` (244 KB; yazı ölçüleri, sancak yolları, süs engelleri içinde). SIRADAKİ: `arayuz/harita-tuval.js` (Canvas 2D çizici; tasarım aşağıda), bağdaştırıcıda varsayılan yapma (`?harita=v3` SVG'ye geri dönüş yolu olarak kalır), testler, perf kapısı |
-| Faz 2 arayüz | Başladı: yalnız telefon hatası düzeltildi (bildirim balonu il kartını örtmüyor; aşağıda). Kalan kapsam "Faz 2 kapsamı" başlığında |
+| Faz 1 harita motoru | **Tamam (7 Aralık).** Tuval çizicisi `arayuz/harita-tuval.js` yeni arayüzün varsayılan haritası; SVG harita `?harita=v3` ile dönüş yolu. Ölçüm kapısı geçti (`surum-2/faz1-olcum.json`; 390x844, işlemci 4 kat yavaş, üç tekrar): teker, çimdik ve kaydırmada kare p95 en kötü 16,8 ms, 50 ms üstü uzun görev 0 (bırakıştan sonraki 800 ms dahil), ilk boyama 680 ms, harita DOM öğesi 82 (SVG'de 2329). ham8 denetlendi: 14 süs kullanıldı (`harita-v3/HAM8-DENETIM.md`). Testler: `scripts/fetret-harita-tuval.test.mjs` (8 birim testi), `scripts/fetret-harita-tuval-browser.mjs` (altı ekran boyu, dört şehzade, fare, klavye, dokunma; her görünümde sıfır çakışma). Mimari ve SVG'den ayrıldığı yerler: `harita-v3/README.md` "Tuval haritası" |
+| Faz 2 arayüz | **SIRADAKİ.** Yalnız telefon hatası düzeltildi (bildirim balonu il kartını örtmüyor; aşağıda). Kapsam "Faz 2 kapsamı" başlığında |
 | Faz 3-4 | Başlamadı. Alt ajanlar kota sınırına takıldı (7 Aralık), hiçbir dosya değişmedi |
 | Olay sahneleri | Tamam (7 Aralık): ham3, ham6, ham9, ham10 denetlendi; 79 yeni sahne çevrildi (toplam 110), 306 kartın hepsi bir sahneye bağlandı. Denetim: `surum-2/SAHNE-DENETIM.md`; eşleşme: `KART-GORSEL-ESLESME.md` |
 | Faz 5 | Başlamadı |
 
-Tuval çizici tasarımı (kararlar): her karede yeniden çizim (CSS dönüşümü yok); döşemeler `createImageBitmap` ile, en çok
-~48 döşeme bellekte; siyasi katman (boya, desen, bant, sınır) ayrı tuvale çizilip `multiply` ile basılır, görünüm
-değişmedikçe önbellekten; yazılar ekranda sabit boyda, kutuları pişirilmiş harf genişliklerinden hesaplanır (ölçüm yok),
-çakışma çözümü salt aritmetik; il seçimi 0,5 px/birim gizli kimlik ızgarasından; klavye ve ipucu için görünmez
-`[data-il]` düğmeleri (erişilebilirlik çapaları). Mantık yardımcıları `harita-v3-guc.js`'ten aynen kullanılır.
+Tuval çizicisi, başlangıçtaki tasarım kararlarından üç yerde ayrıldı (nedenleri ölçümden):
+
+- **Her karede yeniden çizim yok.** Hareket boyunca yalnız CSS dönüşümü uygulanır; tuvaller görünüm durulunca ekran
+  dışında dilim dilim çizilip tek adımda öne alınır: hareket sırasında ana iş parçacığında çizim yapılmaz, kare
+  süresi aygıtın çizim hızına bağlı kalmaz.
+- **Döşemeler `<img>` öğeleridir** (`createImageBitmap` ve tuvale basma yok): çözme ve boyama tarayıcının arka iş
+  parçacıklarında kalır. Görünen tuvaller `bitmaprenderer` bağlamıdır; görünen bir 2D tuval yazılımla derleyen
+  tarayıcıda her karede baştan kopyalanıyordu (kare başına ~10 ms).
+- **İl seçimi gizli kimlik ızgarasından değil** yol içi sınamasından (`isPointInPath`) yapılır: tıklama başına
+  yalnız il yolları sınanır, ızgara belleği ve piksel okuma gerekmez.
+
+Aynı kalanlar: siyasi katman ayrı tuvalde ve `multiply` ile; yazı kutuları pişirilmiş harf genişliklerinden (ölçüm
+yok), çakışma çözümü salt aritmetik; klavye ve ipucu için görünmez `[data-il]` düğmeleri; mantık yardımcıları
+`harita-v3-guc.js`'ten.
 
 ### Grok teslimleri (7 Aralık)
 
@@ -68,7 +77,7 @@ değişmedikçe önbellekten; yazılar ekranda sabit boyda, kutuları pişirilmi
 | ham3 | #402 | PARTİ 11, 50 olay sahnesi | Denetlendi: 43 çevrildi, 4'ü ham9'daki düzeltmeyle değişti, 3 yeniden çizim |
 | ham6 | #401 | PARTİ 14, 14 olay sahnesi; `yeniden/` 8 dosya | Sahneler denetlendi: 10 çevrildi. `yeniden/` (3 kapak, 3 tip portresi, deniz hayvanı, minyatür) çevrilmedi |
 | ham7 | #400 | Arayüz takımı, 73 dosya | Denetlenmedi (Faz 2 ile). İkonların zemini hafif degrade: anahtarlamada hesaba kat |
-| ham8 | #403 | PARTİ 16, 36 harita süsü | Denetlenmedi (Faz 1 ile). **Kullanılmayacak (kullanıcı talimatı): `dag.kume.5`, `dag.kume.7`, `dalga.kume.8`, `sehir.han.2`** |
+| ham8 | #403 | PARTİ 16, 36 harita süsü | Denetlendi (Faz 1): 14 kullanıldı, 9 geçti ama yedekte, 9 denetimden geçmedi; **kullanılmayan 4 (kullanıcı talimatı): `dag.kume.5`, `dag.kume.7`, `dalga.kume.8`, `sehir.han.2`**. Dosya dosya: `harita-v3/HAM8-DENETIM.md` |
 | ham9 | #404 | PARTİ 17, 15 düzeltme (7 sahne, 6 arayüz parçası, `yeniden/` 2) | Sahneler denetlendi: 3 çevrildi, 3 yeniden çizim, `genel.yangin` yerine ham10'daki kullanıldı |
 | ham10 | #405 | PARTİ 18, 24 genel sahne | Denetlendi: 23 çevrildi; `genel.liman_yukleme` kullanılmadı (gemi Viking tarzı, bir hamal Batı kıyafetli) |
 
