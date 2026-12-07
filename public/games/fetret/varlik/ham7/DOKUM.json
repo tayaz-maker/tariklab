@@ -198,5 +198,105 @@
     "arac": "Grok Imagine",
     "istem": "Empty sack.",
     "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.olum.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2159177,
+    "arac": "Grok Imagine",
+    "istem": "Black horse-tail standard.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.dogum.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2174350,
+    "arac": "Grok Imagine",
+    "istem": "Wooden cradle.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.evlilik.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2630732,
+    "arac": "Grok Imagine",
+    "istem": "Plain ring.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.esir.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2244331,
+    "arac": "Grok Imagine",
+    "istem": "Bound wrists.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.ulak.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1629819,
+    "arac": "Grok Imagine",
+    "istem": "Mounted courier.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.casus.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2739997,
+    "arac": "Grok Imagine",
+    "istem": "Hooded figure.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.sair.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1142412,
+    "arac": "Grok Imagine",
+    "istem": "Pen and blank scroll.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.hekim.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2357477,
+    "arac": "Grok Imagine",
+    "istem": "Bottle and herbs.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.vergi.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1741685,
+    "arac": "Grok Imagine",
+    "istem": "Balance scale.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.arazi.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2980109,
+    "arac": "Grok Imagine",
+    "istem": "Ploughed field.",
+    "tarih": "2026-12-07"
   }
 ]
