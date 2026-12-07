@@ -558,5 +558,175 @@
     "arac": "Grok Imagine",
     "istem": "Empty gold-framed navy button.",
     "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "kose.panel.2.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1237530,
+    "arac": "Grok Imagine",
+    "istem": "Second corner ornament.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "doku.ipek_lacivert.png",
+    "parti": 15,
+    "genislik": 1024,
+    "yukseklik": 1024,
+    "bayt": 1436156,
+    "arac": "Grok Imagine",
+    "istem": "Tileable texture, edges offset.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "doku.kagit_parsomen.png",
+    "parti": 15,
+    "genislik": 1024,
+    "yukseklik": 1024,
+    "bayt": 1694371,
+    "arac": "Grok Imagine",
+    "istem": "Tileable texture, edges offset.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "doku.deri_kahve.png",
+    "parti": 15,
+    "genislik": 1024,
+    "yukseklik": 1024,
+    "bayt": 1954010,
+    "arac": "Grok Imagine",
+    "istem": "Tileable texture, edges offset.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "doku.ceviz.png",
+    "parti": 15,
+    "genislik": 1024,
+    "yukseklik": 1024,
+    "bayt": 1706746,
+    "arac": "Grok Imagine",
+    "istem": "Tileable texture, edges offset.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "doku.kadife_bordo.png",
+    "parti": 15,
+    "genislik": 1024,
+    "yukseklik": 1024,
+    "bayt": 2029623,
+    "arac": "Grok Imagine",
+    "istem": "Tileable texture, edges offset.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "doku.mermer_krem.png",
+    "parti": 15,
+    "genislik": 1024,
+    "yukseklik": 1024,
+    "bayt": 1204353,
+    "arac": "Grok Imagine",
+    "istem": "Tileable texture, edges offset.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "doku.hali_geometrik.png",
+    "parti": 15,
+    "genislik": 1024,
+    "yukseklik": 1024,
+    "bayt": 2233655,
+    "arac": "Grok Imagine",
+    "istem": "Tileable texture, edges offset.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "doku.kumas_yesil.png",
+    "parti": 15,
+    "genislik": 1024,
+    "yukseklik": 1024,
+    "bayt": 2188092,
+    "arac": "Grok Imagine",
+    "istem": "Tileable texture, edges offset.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "banner.divan.png",
+    "parti": 15,
+    "genislik": 3072,
+    "yukseklik": 1024,
+    "bayt": 5627851,
+    "arac": "Grok Imagine",
+    "istem": "Wide header scene, no readable text.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "banner.hazine.png",
+    "parti": 15,
+    "genislik": 3072,
+    "yukseklik": 1024,
+    "bayt": 5132520,
+    "arac": "Grok Imagine",
+    "istem": "Wide header scene, no readable text.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "banner.ordu.png",
+    "parti": 15,
+    "genislik": 3072,
+    "yukseklik": 1024,
+    "bayt": 4288529,
+    "arac": "Grok Imagine",
+    "istem": "Wide header scene, no readable text.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "banner.diplomasi.png",
+    "parti": 15,
+    "genislik": 3072,
+    "yukseklik": 1024,
+    "bayt": 4189029,
+    "arac": "Grok Imagine",
+    "istem": "Wide header scene, no readable text.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "banner.aile.png",
+    "parti": 15,
+    "genislik": 3072,
+    "yukseklik": 1024,
+    "bayt": 4545672,
+    "arac": "Grok Imagine",
+    "istem": "Wide header scene, no readable text.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "banner.kronik.png",
+    "parti": 15,
+    "genislik": 3072,
+    "yukseklik": 1024,
+    "bayt": 3548320,
+    "arac": "Grok Imagine",
+    "istem": "Wide header scene, no readable text.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "banner.harita.png",
+    "parti": 15,
+    "genislik": 3072,
+    "yukseklik": 1024,
+    "bayt": 4344672,
+    "arac": "Grok Imagine",
+    "istem": "Wide header scene, no readable text.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "banner.ayarlar.png",
+    "parti": 15,
+    "genislik": 3072,
+    "yukseklik": 1024,
+    "bayt": 4246897,
+    "arac": "Grok Imagine",
+    "istem": "Wide header scene, no readable text.",
+    "tarih": "2026-12-07"
   }
 ]
