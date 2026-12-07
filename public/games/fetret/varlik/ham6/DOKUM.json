@@ -98,5 +98,125 @@
     "arac": "Grok Imagine",
     "istem": "Simple court accession.",
     "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "kr.son_gecis.png",
+    "parti": 14,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3392406,
+    "arac": "Grok Imagine",
+    "istem": "Bosphorus crossing in galleys.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "kr.suleyman_olumu.png",
+    "parti": 14,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 2874557,
+    "arac": "Grok Imagine",
+    "istem": "One rider at night, no corpse.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "kr.timur_yarliklari.png",
+    "parti": 14,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3763421,
+    "arac": "Grok Imagine",
+    "istem": "Blank scroll in a Timurid tent.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "kr.yenisehir.png",
+    "parti": 14,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3273127,
+    "arac": "Grok Imagine",
+    "istem": "Two camps, no battle.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "yeniden/tip.alim.1.png",
+    "parti": 14,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2471835,
+    "arac": "Grok Imagine",
+    "istem": "Scholar higher in the frame.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "yeniden/tip.sirp.2.png",
+    "parti": 14,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2836890,
+    "arac": "Grok Imagine",
+    "istem": "Bare-headed Serbian noble.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "yeniden/tip.yeniceri.2.png",
+    "parti": 14,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2363580,
+    "arac": "Grok Imagine",
+    "istem": "Janissary, full cap in frame.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "yeniden/minyatur.tahtta.3.png",
+    "parti": 14,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 3015127,
+    "arac": "Grok Imagine",
+    "istem": "Full-length seated ruler.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "yeniden/hayvan.deniz.1.png",
+    "parti": 14,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1911996,
+    "arac": "Grok Imagine",
+    "istem": "Scaled sea-monster whale.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "yeniden/kapak.1.png",
+    "parti": 14,
+    "genislik": 2400,
+    "yukseklik": 1350,
+    "bayt": 4807582,
+    "arac": "Grok Imagine",
+    "istem": "Cover, four roads at dawn.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "yeniden/kapak.2.png",
+    "parti": 14,
+    "genislik": 2400,
+    "yukseklik": 1350,
+    "bayt": 5011762,
+    "arac": "Grok Imagine",
+    "istem": "Cover, galleys at sunset.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "yeniden/kapak.3.png",
+    "parti": 14,
+    "genislik": 2400,
+    "yukseklik": 1350,
+    "bayt": 4872986,
+    "arac": "Grok Imagine",
+    "istem": "Cover, tent and four ridges.",
+    "tarih": "2026-12-07"
   }
 ]
