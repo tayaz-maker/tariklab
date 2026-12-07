@@ -428,5 +428,75 @@
     "arac": "Grok Imagine",
     "istem": "genel.sair.png",
     "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.ogut.png",
+    "parti": 11,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 2755934,
+    "arac": "Grok Imagine",
+    "istem": "genel.ogut.png",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.ruya.png",
+    "parti": 11,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 2739492,
+    "arac": "Grok Imagine",
+    "istem": "genel.ruya.png",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.surgun.png",
+    "parti": 11,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3574279,
+    "arac": "Grok Imagine",
+    "istem": "genel.surgun.png",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.iddiaci.png",
+    "parti": 11,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3517283,
+    "arac": "Grok Imagine",
+    "istem": "genel.iddiaci.png",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.armagan.png",
+    "parti": 11,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3926447,
+    "arac": "Grok Imagine",
+    "istem": "genel.armagan.png",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.dogum.png",
+    "parti": 11,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3222840,
+    "arac": "Grok Imagine",
+    "istem": "genel.dogum.png",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.hasta_cocuk.png",
+    "parti": 11,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3080758,
+    "arac": "Grok Imagine",
+    "istem": "genel.hasta_cocuk.png",
+    "tarih": "2026-12-07"
   }
 ]
