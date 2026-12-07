@@ -28,11 +28,19 @@ function guvenliDepo() {
 function bildirimAlaniKur(kok) {
   const alan = h("div", { class: "v2-bildirimler", role: "status", "aria-live": "polite", "data-is": "bildirimler" });
   kok.append(alan);
+  // Yer daralınca (telefonda ipucu sayfası açılınca alan kısalır, v2.css) sığmayan en eski balonlar kalkar; yarım
+  // kırpılmış balon kalmaz. En yeni balon hep kalır.
+  const sigdir = () => {
+    const boy = () => alan.lastElementChild.getBoundingClientRect().bottom - alan.firstElementChild.getBoundingClientRect().top;
+    while (alan.children.length > 1 && boy() > alan.clientHeight + 1) alan.firstElementChild.remove();
+  };
+  if (typeof ResizeObserver === "function") new ResizeObserver(sigdir).observe(alan);
   return (metin, tur = "notr") => {
     if (!metin) return;
     const el = h("p", { class: ["v2-bildirim", `v2-bildirim-${tur}`] }, metin);
     alan.append(el);
     while (alan.children.length > 3) alan.firstElementChild.remove();
+    sigdir();
     setTimeout(() => el.remove(), BILDIRIM_SURESI);
   };
 }

@@ -73,13 +73,28 @@ function konumla(kutu, capa) {
   kutu.style.left = `${Math.round(sol)}px`;
 }
 
+/**
+ * Telefonda açık alt sayfanın boyunu CSS'e yazar (--v2-sayfa-yukseklik). Bildirim balonları buna göre sayfanın üst
+ * kenarının üstünde durur: balon sayfanın (örneğin il kartının) başlık satırını örtmez, sayfa da balonu örtmez.
+ */
+function sayfaBoyuYaz() {
+  const boylar = acik.filter((a) => a.kutu.classList.contains("v2-ipucu-sayfa")).map((a) => Math.ceil(a.kutu.getBoundingClientRect().height));
+  const stil = document.documentElement.style;
+  if (boylar.length) stil.setProperty("--v2-sayfa-yukseklik", `${Math.max(...boylar)}px`);
+  else stil.removeProperty("--v2-sayfa-yukseklik");
+}
+// İçerik yenilenince (saat akarken) ya da ekran dönünce sayfanın boyu değişir.
+const sayfaGozlem = typeof ResizeObserver === "function" ? new ResizeObserver(sayfaBoyuYaz) : null;
+
 function kapatDuzeyden(duzey) {
   while (acik.length > duzey) {
     const { capa, kutu } = acik.pop();
+    sayfaGozlem?.unobserve(kutu);
     kutu.remove();
     capa.removeAttribute("aria-describedby");
     if (capa.hasAttribute("aria-expanded")) capa.setAttribute("aria-expanded", "false");
   }
+  sayfaBoyuYaz();
 }
 
 /** Çapaya odağı geri verir; odaklanma ipucunu yeniden açmaz. Kaydırma yapılmaz (kaydırma açık ipuçlarını kapatırdı). */
@@ -178,6 +193,10 @@ function ac(capa, { sabit = false } = {}) {
   capa.setAttribute("aria-describedby", id);
   if (capa.hasAttribute("aria-expanded")) capa.setAttribute("aria-expanded", "true");
   acik.push({ capa, kutu, sabit: sabit || sayfa });
+  if (sayfa) {
+    sayfaGozlem?.observe(kutu);
+    sayfaBoyuYaz();
+  }
 }
 
 function capaBul(hedef) {

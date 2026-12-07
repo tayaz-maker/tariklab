@@ -735,6 +735,67 @@ const davranis = [];
     await sayfa.waitForSelector(".v2-ipucu-sayfa", { state: "detached", timeout: 3000 });
   }
   davranis.push(`${capalar.length} ipucu sayfası adlı`);
+
+  // Bildirim balonu ile ipucu sayfası (il kartı) birbirini örtmez: balonlar sayfanın üst kenarının üstünde durur,
+  // üst çubuğun üstüne de taşmaz. Canlıda görülen hata: balon il kartının başlık satırını örtüyordu.
+  const balonEkle = (n) =>
+    sayfa.evaluate((adet) => {
+      const alan = document.querySelector("[data-is=bildirimler]");
+      alan.replaceChildren();
+      for (let i = 0; i < adet; i++) {
+        const p = Object.assign(document.createElement("p"), { className: "v2-bildirim v2-bildirim-notr" });
+        p.textContent = `Deneme bildirimi ${i + 1}: Edirne'den gelen ulak, uç beylerinin sancak açtığını haber verdi.`;
+        alan.append(p);
+      }
+    }, n);
+  const kutular = () =>
+    sayfa.evaluate(() => {
+      const kutu = (el) => {
+        const r = el.getBoundingClientRect();
+        return { ust: r.top, alt: r.bottom, boy: r.height };
+      };
+      const alan = document.querySelector("[data-is=bildirimler]");
+      return {
+        sayfa: [...document.querySelectorAll(".v2-ipucu-sayfa")].map(kutu),
+        balonlar: [...alan.children].map(kutu),
+        alan: kutu(alan),
+        ustCubukAlt: document.querySelector("[data-is=ust-cubuk]").getBoundingClientRect().bottom,
+        altGezintiUst: document.querySelector("[data-is=alt-gezinti]").getBoundingClientRect().top,
+      };
+    });
+  await balonEkle(3);
+  const kapali = await kutular();
+  assert.ok(kapali.balonlar.every((b) => b.alt <= kapali.altGezintiUst + 0.5), "davranış: sayfa kapalıyken balon alt gezintiyi örtüyor");
+  const ilCapasi = sayfa.locator("[data-is=harita] [data-il]").first();
+  await ilCapasi.dispatchEvent("click");
+  await sayfa.waitForSelector(".v2-ipucu-sayfa", { timeout: 3000 });
+  const denetle = async (ne, ustCubukSerbest) => {
+    await otur(sayfa);
+    const k = await kutular();
+    const ust = Math.min(...k.sayfa.map((s) => s.ust));
+    assert.ok(k.balonlar.length && k.alan.boy > 0, `davranış: ${ne}: balon yok`);
+    // Balonlar sayfanın üstünde biter; hiçbiri yarım kırpılmaz (sığmayan en eski balonlar kaldırılır).
+    assert.ok(k.alan.alt <= ust + 0.5, `davranış: ${ne}: balon sayfayı örtüyor (balon altı ${k.alan.alt}, sayfa üstü ${ust})`);
+    for (const b of k.balonlar) assert.ok(b.ust >= k.alan.ust - 0.5 && b.alt <= k.alan.alt + 0.5, `davranış: ${ne}: balon kırpılıyor ${JSON.stringify(b)}`);
+    if (!ustCubukSerbest) assert.ok(k.alan.ust >= k.ustCubukAlt - 0.5, `davranış: ${ne}: balon üst çubuğu örtüyor (balon üstü ${k.alan.ust}, çubuk altı ${k.ustCubukAlt})`);
+    return k;
+  };
+  const kart = await denetle("il kartı açık");
+  assert.equal(kart.balonlar.length, 3, "davranış: il kartı açıkken üç balon da sığmalı");
+  await sayfa.screenshot({ path: resolve(cikti, "390x844-il-karti-bildirim.png") });
+  // Sayfa uzarsa balonlar onunla birlikte yükselir; üst çubukla arada yer kalmayınca (70dvh) yalnız en yeni balon
+  // kalır ve üst çubuğun alt kenarına biner, sayfaya değil.
+  await sayfa.$eval(".v2-ipucu-sayfa .v2-ipucu-icerik", (el) => el.append(Object.assign(document.createElement("div"), { style: "height:900px" })));
+  const uzun = await denetle("uzun sayfa", true);
+  assert.ok(uzun.sayfa[0].boy >= 844 * 0.69, `davranış: uzun sayfa 70dvh'ye ulaşmadı (${uzun.sayfa[0].boy})`);
+  assert.equal(uzun.balonlar.length, 1, "davranış: uzun sayfada yalnız en yeni balon kalmalı");
+  await sayfa.keyboard.press("Escape");
+  await sayfa.waitForSelector(".v2-ipucu-sayfa", { state: "detached", timeout: 3000 });
+  await otur(sayfa);
+  const sonra = await kutular();
+  assert.ok(Math.abs(sonra.alan.alt - kapali.alan.alt) < 1, `davranış: sayfa kapanınca balon yerine dönmedi (${sonra.alan.alt}, önce ${kapali.alan.alt})`);
+  assert.equal(await sayfa.evaluate(() => document.documentElement.style.getPropertyValue("--v2-sayfa-yukseklik")), "", "davranış: sayfa kapanınca boy değişkeni kalktı mı");
+  davranis.push("bildirim balonu il kartını örtmüyor");
   await baglam.close();
 }
 sonuc.push({ davranis: davranis.join("; ") });

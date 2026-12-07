@@ -1,6 +1,6 @@
 // FETRET rastgele olay şeması: küme, kurgu kuralı, yazım sınırları ve kartların görsel alanı.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { M, ham, veri } from "./fetret-veri.mjs";
 import { OLAY_KUMELERI, OLAY_KUME_HEDEFI, veriDenetle } from "../public/games/fetret/motor/veri.js";
@@ -84,12 +84,20 @@ test("görsel alanı: kimlik katalogdadır; kr.* görseli kartın kendi kaydıd�
     if (k.gorsel.startsWith("kr.")) assert.ok(k.tarihRef.includes(k.gorsel), k.id);
   }
   for (const id of katalog.donusmeyen) assert.ok(bilinen.has(id), id);
-  // Her kronoloji sahnesi en az bir kartta kullanılır.
+  // Her kronoloji sahnesi ya bir kartta kullanılır ya da "kartBekleyen" listesindedir (ikisi birden olmaz).
   for (const id of katalog.kr)
-    assert.ok(
+    assert.equal(
       kartlar.some((k) => k.gorsel === id),
+      !katalog.kartBekleyen.kr.includes(id),
       id,
     );
+  for (const id of katalog.kartBekleyen.kr) assert.ok(katalog.kr.includes(id), id);
+  // Katalogdaki her sahnenin dosyası vardır; yeniden çizim bekleyenler katalogda değildir.
+  for (const id of [...bilinen])
+    for (const ek of ["", "@sm"])
+      assert.ok(existsSync(`public/games/fetret/varlik/olay/${id}${ek}.webp`), `${id}${ek}`);
+  for (const id of [...katalog.istenen.kr, ...katalog.istenen.genel])
+    assert.ok(!bilinen.has(id), id);
   assert.deepEqual(
     katalog.gorselsizKartlar,
     kartlar.filter((k) => !k.gorsel).map((k) => k.id),

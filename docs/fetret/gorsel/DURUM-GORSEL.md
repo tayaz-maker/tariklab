@@ -50,7 +50,9 @@ Son güncelleme: 7 Aralık 2026. Yeni oturum buradan devam eder.
 |---|---|
 | Faz 0 ölçüm | Tamam. `scripts/fetret-harita-perf.mjs`, sonuç `docs/fetret/gorsel/surum-2/faz0-olcum-svg.json`. SVG haritada hareket sırasında kare p95 17,6-18,6 ms (hedefte); donma teker/çimdik BİTİNCE: 112-124 ms uzun görev (yazı ölçümü, zorunlu yerleşim) ve yeniden rasterleme; ilk boyama 2416 ms; 2329 DOM öğesi |
 | Faz 1 harita motoru | Sürüyor. Pişirme betiği hazır (`scripts/fetret-harita-pisir.mjs`): statik katmanlar 3 düzeyde 512 px WebP döşeme (`varlik/harita/doseme/`, 164 dosya, 2,7 MB), `onizleme.webp`, işaret atlası `isaret.webp`, `veri/harita-tuval.json` (244 KB; yazı ölçüleri, sancak yolları, süs engelleri içinde). SIRADAKİ: `arayuz/harita-tuval.js` (Canvas 2D çizici; tasarım aşağıda), bağdaştırıcıda varsayılan yapma (`?harita=v3` SVG'ye geri dönüş yolu olarak kalır), testler, perf kapısı |
-| Faz 2-4 | Başlamadı. Alt ajanlar kota sınırına takıldı (7 Aralık), hiçbir dosya değişmedi |
+| Faz 2 arayüz | Başladı: yalnız telefon hatası düzeltildi (bildirim balonu il kartını örtmüyor; aşağıda). Kalan kapsam "Faz 2 kapsamı" başlığında |
+| Faz 3-4 | Başlamadı. Alt ajanlar kota sınırına takıldı (7 Aralık), hiçbir dosya değişmedi |
+| Olay sahneleri | Tamam (7 Aralık): ham3, ham6, ham9, ham10 denetlendi; 79 yeni sahne çevrildi (toplam 110), 306 kartın hepsi bir sahneye bağlandı. Denetim: `surum-2/SAHNE-DENETIM.md`; eşleşme: `KART-GORSEL-ESLESME.md` |
 | Faz 5 | Başlamadı |
 
 Tuval çizici tasarımı (kararlar): her karede yeniden çizim (CSS dönüşümü yok); döşemeler `createImageBitmap` ile, en çok
@@ -59,13 +61,49 @@ değişmedikçe önbellekten; yazılar ekranda sabit boyda, kutuları pişirilmi
 çakışma çözümü salt aritmetik; il seçimi 0,5 px/birim gizli kimlik ızgarasından; klavye ve ipucu için görünmez
 `[data-il]` düğmeleri (erişilebilirlik çapaları). Mantık yardımcıları `harita-v3-guc.js`'ten aynen kullanılır.
 
-Grok teslimleri (7 Aralık): `assets/fetret-gorseller-3` (ham3, PARTİ 11, 50), `-6` (ham6, 22; yeniden çizimler
-`ham6/yeniden/`), `-7` (ham7, 73), `-8` (ham8, PARTİ 16). `-9` (ham9, PARTİ 17 düzeltmeleri) bekleniyor. Gelene kadar
-KULLANILMAYACAKLAR: ham3 `kr.manuel_doner`, `kr.rehineler`, `kr.suleyman_rumeliye_doner`, `kr.isa_donusu`; ham6
-`kr.son_gecis`, `yeniden/kapak.2` (Viking görünümlü gemi); `genel.yangin`; `minyatur.tahtta.3`; `kr.musa_culus`;
-`panel.cerceve.1`; `dugme.1/.2`; `doku.ipek_lacivert`, `doku.ceviz`; `muhur.2`. Ayrıca denetlenecek: ham3
-`kr.stefan_belgrad`, ham6 `genel.iddiaci`. ham7 ikonlarının zemini hafif degrade (anahtarlamada hesaba kat).
+### Grok teslimleri (7 Aralık)
+
+| Ham | Çekme isteği | İçerik | Durum |
+|---|---|---|---|
+| ham3 | #402 | PARTİ 11, 50 olay sahnesi | Denetlendi: 43 çevrildi, 4'ü ham9'daki düzeltmeyle değişti, 3 yeniden çizim |
+| ham6 | #401 | PARTİ 14, 14 olay sahnesi; `yeniden/` 8 dosya | Sahneler denetlendi: 10 çevrildi. `yeniden/` (3 kapak, 3 tip portresi, deniz hayvanı, minyatür) çevrilmedi |
+| ham7 | #400 | Arayüz takımı, 73 dosya | Denetlenmedi (Faz 2 ile). İkonların zemini hafif degrade: anahtarlamada hesaba kat |
+| ham8 | #403 | PARTİ 16, 36 harita süsü | Denetlenmedi (Faz 1 ile). **Kullanılmayacak (kullanıcı talimatı): `dag.kume.5`, `dag.kume.7`, `dalga.kume.8`, `sehir.han.2`** |
+| ham9 | #404 | PARTİ 17, 15 düzeltme (7 sahne, 6 arayüz parçası, `yeniden/` 2) | Sahneler denetlendi: 3 çevrildi, 3 yeniden çizim, `genel.yangin` yerine ham10'daki kullanıldı |
+| ham10 | #405 | PARTİ 18, 24 genel sahne | Denetlendi: 23 çevrildi; `genel.liman_yukleme` kullanılmadı (gemi Viking tarzı, bir hamal Batı kıyafetli) |
+
+Ham dallar ve bu çekme istekleri birleştirilmez; yalnız çevrilmiş dosyalar `varlik/` altına girer.
+
+Yeniden çizim bekleyen 8 sahne (Grok'a verilecek birer cümlelik düzeltmeler `surum-2/SAHNE-DENETIM.md` §3'te):
+`kr.ali_pasa_halefi`, `kr.izmirin_alinmasi`, `kr.mehmed_musa_anlasmasi`, `kr.mehmed_bursaya_girer`, `kr.rehineler`,
+`kr.son_gecis`, `kr.suleyman_rumeliye_doner`, `genel.liman_yukleme`. Sürüm 1'den bekleyen: `genel.kusatma`.
+
+Kullanıcının seçmesi gereken: kapak (ham6 `yeniden/kapak.1`, `kapak.3`; ham9 `yeniden/kapak.2`).
+
+### Faz 2 kapsamı (kullanıcının ek notu, 7 Aralık)
+
+Canlı sürümde (sürüm 1) bilinen eksikler; hepsi Faz 2'ye girer:
+
+1. **Bildirim ile il kartı (telefon, 390x844).** Bildirim balonu il kartının üst satırını örtüyordu. **Düzeltildi:**
+   ipucu sayfası açıkken balonlar sayfanın üst kenarının üstüne çıkar (`ipucu.js` `--v2-sayfa-yukseklik`, `v2.css`
+   `.v2-bildirimler`); mobil matriste davranış denetimi var. Yeni arayüz parçalarında da kural: bildirim ile alttan açılan
+   sayfa birbirini kapatmaz.
+2. **Divan kartları salt okunur.** Kararlar karttan verilebilmeli (`sekme.js`, bugün "Bu kararlar yakında buradan
+   verilebilecek." yazıyor).
+3. **On panelden yedisi hazır değil.** Hazır: Divan, Hedefler, Günlük. Boş durum yazısı gösterenler: İller, Saray, Aile,
+   Ordu, Diplomasi, Entrika, Defter.
+4. **Kayıt yok.**
+5. **Anlatıcı yok.**
+6. **"Nasıl oynanır" penceresi yok.**
+7. **Bildirim balonu karar penceresinin altını örtüyor** (7 Aralık doğrulamasında görüldü, düzeltilmedi). Bir karar
+   verilince çıkan balon, hemen ardından açılan yeni karar penceresinin alt kenarına biniyor (1440x900'de "Haritaya bak"
+   düğmesinin bir kısmı birkaç saniye örtülü kalıyor). Mobil matris balonları ölçümden önce kaldırdığı için yakalamıyor.
+   Karar: pencere açıkken balon nerede dursun (üstte mi, pencere kapanınca mı)?
+
 Faz 5'ten önce: `data/kronoloji.json` ile Tarihî Senaryo olay/karar tarihlerinin hafif denetimi.
+
+Sürüm 2'nin ana plan metni (Faz 0-5 tanımları) bu notu yazan oturuma ulaşmadı; Faz 3 ve Faz 4'ün kapsamı burada yazılı
+değil. Yeni oturum önce kullanıcıdan plan metnini ister.
 
 ## Kural
 

@@ -14,6 +14,7 @@ Yollar `public/games/fetret/` klasörüne göredir.
 | Harita geometrisi (`veri/harita.json`) | Özgün; `scripts/fetret-harita-uret.mjs` içinde elle girilmiş noktalardan üretiliyor | Depo lisansı | Dış veri seti kullanılmıyor |
 | Harita sürüm 2 geometrisi (`veri/harita-v2.json`, `?harita=v2` bayrağıyla; sürüm 1'e dek `?v2=1`) | Kıyı, ada, göl, nehir ve sıradağ alanları: [Natural Earth](https://www.naturalearthdata.com/) 1:10m fiziksel vektörleri (`nvkelso/natural-earth-vector@ca96624a`); il ve ülke bölüşümü `veri/harita.json`'dan. Üretici: `scripts/fetret-harita-v2-uret.py` | Natural Earth: kamu malı; türetilen dosya depo lisansı | İzdüşürüldü, sadeleştirildi, boğazlar okunurluk için genişletildi; iç sınırlar elle çizim görünümü için hafifçe kıvrıldı. Varlık kaydı A032 (`docs/ip/ASSET_REGISTER.csv`, §5) |
 | Harita sürüm 3 atlas katmanı (`veri/harita-v3.json`, `varlik/harita/zemin*.webp`, `arayuz/harita-v3*.js`; sürüm 1'den beri varsayılan harita) | Kıyı, göl ve nehirler: Natural Earth 1:10m (A032 ile aynı kopya) ve `veri/harita-v2.json`'un oyun alanları; sıradağ, orman, ek göl, nehir yatakları, limanlar, rumbalar ve güç renkleri üreticide elle yerleştirildi. Parşömen Grok'un `harita.zemin.2` sayfasıdır (§1.4); deniz yıkaması, dağ gölgesi ve kenar kararması onun üstüne koddan basılır. Çerçeve, bayraklar, sancak direkleri ve İstanbul vinyeti kodla çizildi. Üretici: `scripts/fetret-harita-v3-uret.py` | Natural Earth: kamu malı; çizim depo lisansı; Grok parçaları §1.4 | Portolan ve minyatür geleneğinden esinli özgün çizim; hiçbir tarihî harita, oyun görseli ya da yazı tipi kopyalanmadı veya izlenmedi. Varlık kaydı A034 (§5; #374 A033'ü kullandığı için yeniden numaralandı) |
+| Tuval haritası döşemeleri (`varlik/harita/doseme/*/*.webp`, `varlik/harita/onizleme.webp`, `varlik/harita/isaret.webp`, `veri/harita-tuval.json`; sürüm 2, tuval çizici yazılırken henüz oyuna bağlı değil) | Harita sürüm 3'ün statik katmanları (üstteki satır) başsız tarayıcıda üç yakınlık düzeyinde çizdirilip 512 px döşemelere kesildi. Yeni kaynak yok. Üretici: `scripts/fetret-harita-pisir.mjs` | Kaynaklarıyla aynı: çizim depo lisansı; içindeki Grok parçaları §1.4 | Yalnız rasterleştirildi, kesildi, WebP'ye çevrildi. Varlık kaydı A038 (§5) |
 | Eski arayüz simgeleri (`arayuz/parcalar.js` içinde) | Özgün satır içi SVG | Depo lisansı | Aşama 3a'da yeni simge kümesine geçilir |
 | Olay kartı metinleri, oyun verisi | Özgün | Depo lisansı | |
 
@@ -90,14 +91,17 @@ oyunda servis edilmez.
 ### 1.3 Boyalı görseller: portre, olay, kapak, menü, sahne, son (Yol B, Grok ile üretildi)
 
 Kullanıcı (TarikLab) bu proje için Grok Imagine ile üretti; ham dosyalar PR #367'de (`assets/fetret-gorseller`) ve
-ikinci parti PR #379'da (`assets/fetret-gorseller-2`, `varlik/ham2/`) durur; bu iki PR birleşmez. Buradakiler denetimden geçen ham dosyaların kırpılıp WebP'ye çevrilmiş hâlidir
+ikinci parti PR #379'da (`assets/fetret-gorseller-2`, `varlik/ham2/`) durur; bu iki PR birleşmez. Sürüm 2'nin olay
+sahneleri PR #402 (`ham3/`, PARTİ 11), #401 (`ham6/`, PARTİ 14), #404 (`ham9/`, PARTİ 17 düzeltmeleri) ve #405
+(`ham10/`, PARTİ 18) dallarında durur; onlar da birleşmez. Buradakiler denetimden geçen ham dosyaların kırpılıp WebP'ye çevrilmiş hâlidir
 (`scripts/fetret-gorsel-donustur.py`). Her dosyanın ham kaynağı, SHA-256 özeti, kırpma kutusu ve kalitesi
-`varlik/gorsel-kaynak.json` dosyasındadır. Denetim: `docs/fetret/gorsel/DENETIM.md`.
+`varlik/gorsel-kaynak.json` dosyasındadır. Denetim: `docs/fetret/gorsel/DENETIM.md`. Sürüm 2 sahnelerinin denetimi:
+`docs/fetret/gorsel/surum-2/SAHNE-DENETIM.md`.
 
 | Dosya | İçerik | Kaynak ve kullanım koşulu |
 |---|---|---|
 | `varlik/portre/*.webp` | 75 portre, her biri üç boyda (768x960, `@sm` 384x480, `@xs` 192x240), 4:5 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
-| `varlik/olay/*.webp` | 31 olay resmi, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/olay/*.webp` | 110 olay resmi (31'i sürüm 1'den, 79'u sürüm 2'de eklendi), iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04 (sürüm 1) ve 2026-12-07 (sürüm 2: PR #401, #402, #404, #405). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/kapak/*.webp` | Kapak (1600x900, `@sm` 800x450) ve kapaktan kırpılan og görseli (1200x630) | Henüz yok: kapak PARTİ 8'de yeniden isteniyor. Gelince aynı kayıt: Grok ile üretildi, üretim tarihi, ticari kullanım **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/menu/*.webp` | Menü arka planı, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 (PR #379), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/sahne/*.webp` | 2 başlangıç sahnesi (`sahne.musa_germiyan`, `sahne.isa_bursa`), iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 ve 10 (PR #379), üretim tarihi 2026-12-04 ve 2026-12-06. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
@@ -209,7 +213,8 @@ verisinden türediğini istisna olarak yazar), A027 (yazı tipleri), A028 (aray�
 A029 (sancak simgeleri ve süsler), A030 (dokular), A031 (Grok ile üretilen boyalı portre ve olay
 resimleri), A032 (harita sürüm 2 geometrisi), A033 (Grok ile üretilen menü, sahne ve son
 resimleri), A034 (harita sürüm 3 atlas katmanı), A035 (harita sürüm 3
-Grok süsleri), A036 (harita yazısı), A037 (hükümdar madalyonları).
+Grok süsleri), A036 (harita yazısı), A037 (hükümdar madalyonları), A038 (tuval haritası için pişirilmiş
+döşemeler, önizleme ve işaret atlası).
 
 Kayıt dosyası IHTILAL arşiv bildiriminde (`docs/ihtilal/ARCHIVE_MANIFEST_2026-10-20.json`) arşiv
 üyesi olarak SHA-256 özetiyle durur ve `scripts/ihtilal-archive.test.mjs` bunu denetler. Bildirim ve

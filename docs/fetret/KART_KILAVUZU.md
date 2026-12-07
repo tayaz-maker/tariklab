@@ -318,10 +318,16 @@ Her kart isteğe bağlı bir `gorsel` kimliği taşır; dosya adı `<kimlik>.web
 `docs/fetret/data/olay_gorselleri.json` dosyasındadır.
 
 - `kr.<kayıt>`: bir kronoloji kaydının kendi sahnesi. Yalnız kartın `tarihRef` listesindeki bir kayıt olabilir.
-- `genel.<sahne>`: genel sahne. Rastgele olay yalnız bunu kullanır: `genel.akin`, `genel.av`, `genel.casus`,
-  `genel.cenaze`, `genel.divan`, `genel.dugun`, `genel.elci`, `genel.hasat`, `genel.hazine`, `genel.isyan`,
-  `genel.kis`, `genel.kitlik`, `genel.kusatma`, `genel.liman`, `genel.medrese`, `genel.ordugah`, `genel.pazar`,
-  `genel.salgin`, `genel.tekke`, `genel.yangin`.
+- `genel.<sahne>`: genel sahne. Rastgele olay yalnız bunu kullanır. Dosyası olan 52 sahne (güncel liste katalogdadır):
+  `genel.akin`, `genel.armagan`, `genel.asik`, `genel.av`, `genel.bayram`, `genel.casus`, `genel.cenaze`,
+  `genel.cirit`, `genel.demirci`, `genel.deprem`, `genel.dervis`, `genel.divan`, `genel.dogum`, `genel.dugun`,
+  `genel.elci`, `genel.esir`, `genel.esnaf`, `genel.gece_nobet`, `genel.gocmen`, `genel.hac`, `genel.hamam`,
+  `genel.hasat`, `genel.hasta_cocuk`, `genel.hazine`, `genel.iddiaci`, `genel.isyan`, `genel.kadi`,
+  `genel.kis`, `genel.kitlik`, `genel.kopru`, `genel.kuraklik`, `genel.liman`, `genel.manastir`,
+  `genel.medrese`, `genel.ogut`, `genel.ordugah`, `genel.panayir`, `genel.pazar`, `genel.ruya`, `genel.sair`,
+  `genel.salgin`, `genel.sel`, `genel.sinir`, `genel.surgun`, `genel.tahta_cikis_hazirlik`, `genel.talim`,
+  `genel.tekke`, `genel.ulak`, `genel.vergi`, `genel.yangin`, `genel.yayla`, `genel.zindan`.
+- Hangi karta hangi sahnenin, neden bağlandığı: `docs/fetret/gorsel/KART-GORSEL-ESLESME.md`.
 - Uygun sahne yoksa alan yazılmaz; yeni kimlik uydurulmaz.
 
 ### Doğrulama

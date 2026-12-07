@@ -1847,13 +1847,23 @@ button.v2-secenek:hover {
   border-color: var(--metin-koyu-zemin-ikincil);
 }
 
+/* Balonlar alt gezintinin üstünde durur. Telefonda bir ipucu sayfası (il kartı gibi) açıkken onun üst kenarının
+   üstüne çıkar (--v2-sayfa-yukseklik, ipucu.js): balon sayfayı, sayfa balonu örtmez. Balonların yeri üst çubuk ile
+   sayfa arasıdır; sığmayan en eski balonları kabuk.js kaldırır. Sayfa çok uzunsa (en çok 70dvh) arada yer kalmaz:
+   o zaman yalnız en yeni balon kalır ve üst çubuğun alt kenarına biner, sayfaya değil. */
 .v2-bildirimler {
+  --v2-bildirim-alt: calc(max(var(--v2-alt-yukseklik, 0px), var(--v2-sayfa-yukseklik, 0px)) + var(--bosluk-4));
+
   position: fixed;
   left: 50%;
-  bottom: calc(var(--v2-alt-yukseklik, 0px) + var(--bosluk-4));
+  bottom: var(--v2-bildirim-alt);
   z-index: var(--katman-bildirim);
   display: grid;
+  align-content: end;
   gap: var(--bosluk-2);
+  max-height: max(6rem, calc(100dvh - var(--v2-bildirim-alt) - var(--v2-ust-yukseklik, 0px) - var(--bosluk-2)));
+  /* Yalnız üst kenar kırpılır; balonların gölgesi yanlara ve alta taşabilir. */
+  clip-path: inset(0 -2rem -2rem);
   width: min(28rem, calc(100vw - 2 * var(--bosluk-4)));
   transform: translateX(-50%);
   pointer-events: none;

@@ -136,7 +136,8 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
 1. **Tema → genel olay görseli** (`olay.js`, `TEMA_GORSELI`): savaş → `genel.ordugah`, saray → `genel.divan`, diplomasi → `genel.elci`,
    din → `genel.medrese`, ekonomi → `genel.hazine`, halk → `genel.pazar`. Yalnız süs bandıdır. Kart verisinin `gorsel` alanı (Fable,
    PR #394) yalnız o dosya çevrilmişse (`varlik/gorsel-kaynak.json`'da `olay/<ad>.webp` varsa) kullanılır; çizilmemiş görsel için istek
-   gitmez, tema görseli kalır.
+   gitmez, tema görseli kalır. Sürüm 2'de 306 kartın hepsi çevrilmiş bir sahne taşır (110 sahne; eşleşme ve gerekçesi
+   `KART-GORSEL-ESLESME.md`), tema görseli yalnız yedektir.
 2. **Güven rozeti** ("Tarihte" notunda): kurgu ya da alternatif → ✦, çelişkili kaynak → ◐, öbürleri → ●; renk + biçim + metin.
 3. **Seçenek etiketleri**: "Tarihte olan" ve "Alternatif" (eski arayüzün sözcükleri).
 4. **Oyun sonu görseli** (`durum-adaptoru.js` `SON_SAHNESI`, `olay.js`): zaferde kazananın `son.<şehzade>.taht`, ölümde
@@ -246,7 +247,10 @@ karardan sonra odağın boşa düşmemesi, "Yeni oyun"da odağın seçim başlı
 tarihin ilerlemesi, tarih ipucunun fareyle açılması ve açıkken güncellenmesi; üç yeni oyundan sonra pencereye, belgeye ve medya
 sorgularına `addEventListener` ile bağlı canlı dinleyici sayısının artmaması (`on…` özellikleri, `addListener` ve bağdaştırıcı aboneliği
 sayılmaz). 480x320: klavyeyle açılıp kırpılan Hazine ipucunun End, Home ve aşağı okla
-kayması (odak çapada kalır). 390x844: üst çubuktaki dokuz ipucu sayfasının her birinin adı ve görünür başlığı. Her denetim, ilgili
+kayması (odak çapada kalır). 390x844: üst çubuktaki dokuz ipucu sayfasının her birinin adı ve görünür başlığı. 390x844: bildirim
+balonları ile ipucu sayfası (il kartı) birbirini örtmez: il kartı açıkken üç balon da kartın üstünde, üst çubuğun altında
+durur ve hiçbiri kırpılmaz; sayfa 70dvh'ye uzayınca yalnız en yeni balon kalır (üst çubuğun alt kenarına biner, sayfaya
+değil); sayfa kapanınca balonlar yerine döner (canlıda balon il kartının başlık satırını örtüyordu). Her denetim, ilgili
 düzeltme geri alınarak denendi ve düşüyor (odak, saat ve ipucu denetimleri ikinci turda; sızıntı, klavyeyle kaydırma, sayfa adları,
 açık ipucunun yenilenmesi ve yük durumundaki üç satır üçüncü turda).
 

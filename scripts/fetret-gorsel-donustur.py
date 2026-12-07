@@ -9,6 +9,8 @@ Kullanım:
 Ham klasör Grok'un dalındaki public/games/fetret/varlik/ham/ düzenindedir (portre/, olay/, kapak/, DOKUM.json).
 İkinci ham parti (PR #379, varlik/ham2/) düz bir klasördür: tür dosya adının ilk parçasıdır (sahne.*, son.*, menu.*)
 ve DOKUM.json kayıtları yalın dosya adıyla tutulur. Klasörün adı (ham, ham2) kaynak yoluna yazılır.
+Sürüm 2 partileri (ham3, ham6, ham9, ham10) de düzdür ve olay görsellerini genel.* ve kr.* adıyla taşır: klasörde
+olay/ alt klasörü yoksa bu iki ön ekli dosyalar olay sayılır.
 Kurallar (docs/fetret/GROK-ISTEMLERI.md, BRIEF.md §10):
   portre  4:5  768x960 (<= 120 KB), 384x480 (@sm), 192x240 (@xs)
   olay    16:9 1280x720 (<= 180 KB), 640x360 (@sm)
@@ -41,6 +43,8 @@ OG = (1200, 630)
 DUZ = ("sahne", "son", "menu")
 for _tur in DUZ:
     KURAL[_tur] = KURAL["olay"]
+# Düz klasörde olay görsellerinin ön ekleri (sürüm 2 partileri).
+DUZ_OLAY = ("genel.", "kr.")
 
 
 def kirp(resim, oran, yontem, ust=None):
@@ -97,11 +101,14 @@ def main():
     sayi = 0
     for tur, kural in KURAL.items():
         duz = tur in DUZ
+        on_ekler = (tur + ".",)
+        if tur == "olay" and not os.path.isdir(os.path.join(a.ham, "olay")):
+            duz, on_ekler = True, DUZ_OLAY
         klasor = a.ham if duz else os.path.join(a.ham, tur)
         if not os.path.isdir(klasor):
             continue
         for ad in sorted(os.listdir(klasor)):
-            if duz and not ad.startswith(tur + "."):
+            if duz and not ad.startswith(on_ekler):
                 continue
             kimlik, uzanti = os.path.splitext(ad)
             if uzanti.lower() not in (".png", ".jpg", ".jpeg", ".webp"):

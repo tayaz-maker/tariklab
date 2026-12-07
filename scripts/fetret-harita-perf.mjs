@@ -74,7 +74,9 @@ async function ac({ yavasAg = false } = {}) {
       new PerformanceObserver((l) => {
         for (const g of l.getEntries()) window.__uzun.push({ t: g.startTime, sure: g.duration });
       }).observe({ entryTypes: ["longtask"] });
-    } catch {}
+    } catch {
+      // longtask gözlemi desteklenmiyorsa ölçüm onsuz sürer.
+    }
   });
   const t0 = Date.now();
   await sayfa.goto(adres, { waitUntil: "commit" });
