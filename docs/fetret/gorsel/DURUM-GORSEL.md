@@ -42,6 +42,31 @@ Her PR yalnız kendi bölümünü günceller.
 | Mobil test matrisi (9 boy + incelemeden 568x320 ve 480x320, × 6 durum + 2 yük durumu; davranış denetimleri) | `scripts/fetret-mobil-matris.mjs` | İki motorda da 66/66 durum ve 2 yük durumu temiz, davranış denetimleri geçiyor; öz sınama 12/12. Çok ajanlı incelemenin 16 bulgusu ve iki doğrulama turunun 11 + 10 bulgusu ve dördüncü turun 4 ipucu bulgusu (artı dokunmatikte açık kalan ipucu) düzeltildi; açık kalanlar ARAYUZ-V2.md §8.3'te. CI'a eklenmedi (iş akışı proje sahibinde) |
 | Bağlama (eski arayüzün yerine) ve Fable'ın panellerini şıklaştırma | — | Motor yığını main'e birleşince |
 
+## Sürüm 2 (dal `fetret/surum-2`): nerede kaldım
+
+Son güncelleme: 7 Aralık 2026. Yeni oturum buradan devam eder.
+
+| Faz | Durum |
+|---|---|
+| Faz 0 ölçüm | Tamam. `scripts/fetret-harita-perf.mjs`, sonuç `docs/fetret/gorsel/surum-2/faz0-olcum-svg.json`. SVG haritada hareket sırasında kare p95 17,6-18,6 ms (hedefte); donma teker/çimdik BİTİNCE: 112-124 ms uzun görev (yazı ölçümü, zorunlu yerleşim) ve yeniden rasterleme; ilk boyama 2416 ms; 2329 DOM öğesi |
+| Faz 1 harita motoru | Sürüyor. Pişirme betiği hazır (`scripts/fetret-harita-pisir.mjs`): statik katmanlar 3 düzeyde 512 px WebP döşeme (`varlik/harita/doseme/`, 164 dosya, 2,7 MB), `onizleme.webp`, işaret atlası `isaret.webp`, `veri/harita-tuval.json` (244 KB; yazı ölçüleri, sancak yolları, süs engelleri içinde). SIRADAKİ: `arayuz/harita-tuval.js` (Canvas 2D çizici; tasarım aşağıda), bağdaştırıcıda varsayılan yapma (`?harita=v3` SVG'ye geri dönüş yolu olarak kalır), testler, perf kapısı |
+| Faz 2-4 | Başlamadı. Alt ajanlar kota sınırına takıldı (7 Aralık), hiçbir dosya değişmedi |
+| Faz 5 | Başlamadı |
+
+Tuval çizici tasarımı (kararlar): her karede yeniden çizim (CSS dönüşümü yok); döşemeler `createImageBitmap` ile, en çok
+~48 döşeme bellekte; siyasi katman (boya, desen, bant, sınır) ayrı tuvale çizilip `multiply` ile basılır, görünüm
+değişmedikçe önbellekten; yazılar ekranda sabit boyda, kutuları pişirilmiş harf genişliklerinden hesaplanır (ölçüm yok),
+çakışma çözümü salt aritmetik; il seçimi 0,5 px/birim gizli kimlik ızgarasından; klavye ve ipucu için görünmez
+`[data-il]` düğmeleri (erişilebilirlik çapaları). Mantık yardımcıları `harita-v3-guc.js`'ten aynen kullanılır.
+
+Grok teslimleri (7 Aralık): `assets/fetret-gorseller-3` (ham3, PARTİ 11, 50), `-6` (ham6, 22; yeniden çizimler
+`ham6/yeniden/`), `-7` (ham7, 73), `-8` (ham8, PARTİ 16). `-9` (ham9, PARTİ 17 düzeltmeleri) bekleniyor. Gelene kadar
+KULLANILMAYACAKLAR: ham3 `kr.manuel_doner`, `kr.rehineler`, `kr.suleyman_rumeliye_doner`, `kr.isa_donusu`; ham6
+`kr.son_gecis`, `yeniden/kapak.2` (Viking görünümlü gemi); `genel.yangin`; `minyatur.tahtta.3`; `kr.musa_culus`;
+`panel.cerceve.1`; `dugme.1/.2`; `doku.ipek_lacivert`, `doku.ceviz`; `muhur.2`. Ayrıca denetlenecek: ham3
+`kr.stefan_belgrad`, ham6 `genel.iddiaci`. ham7 ikonlarının zemini hafif degrade (anahtarlamada hesaba kat).
+Faz 5'ten önce: `data/kronoloji.json` ile Tarihî Senaryo olay/karar tarihlerinin hafif denetimi.
+
 ## Kural
 
 Motor yığını (#357 ve sonrası) birleşene dek `arayuz/` ve `stil.css` altındaki var olan dosyalara dokunulmaz.
