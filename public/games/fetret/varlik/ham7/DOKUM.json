@@ -298,5 +298,265 @@
     "arac": "Grok Imagine",
     "istem": "Ploughed field.",
     "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.suvari.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1458577,
+    "arac": "Grok Imagine",
+    "istem": "Horseman.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.piyade.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1854246,
+    "arac": "Grok Imagine",
+    "istem": "Foot soldier.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.okcu.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1965362,
+    "arac": "Grok Imagine",
+    "istem": "Archer.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.gemi.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1976778,
+    "arac": "Grok Imagine",
+    "istem": "Galley.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.sadakat.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1100433,
+    "arac": "Grok Imagine",
+    "istem": "Knot.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.isyan.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2825425,
+    "arac": "Grok Imagine",
+    "istem": "Fist and standard.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.miras.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1885639,
+    "arac": "Grok Imagine",
+    "istem": "Empty cushioned seat.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.hanedan.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1783518,
+    "arac": "Grok Imagine",
+    "istem": "Family tree, no names.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.zaman.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1496587,
+    "arac": "Grok Imagine",
+    "istem": "Sun and moon.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.harita.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2501609,
+    "arac": "Grok Imagine",
+    "istem": "Blank map.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ikon.ayar.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1258367,
+    "arac": "Grok Imagine",
+    "istem": "Compass, no letters.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "muhur.1.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 583987,
+    "arac": "Grok Imagine",
+    "istem": "Round red seal, no letters.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "muhur.2.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1027538,
+    "arac": "Grok Imagine",
+    "istem": "Oval red seal, no letters.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "kose.panel.1.png",
+    "parti": 15,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2103516,
+    "arac": "Grok Imagine",
+    "istem": "Corner ornament.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "panel.cerceve.1.png",
+    "parti": 15,
+    "genislik": 2048,
+    "yukseklik": 1536,
+    "bayt": 2158115,
+    "arac": "Grok Imagine",
+    "istem": "Illuminated panel, empty navy center.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "panel.cerceve.2.png",
+    "parti": 15,
+    "genislik": 2048,
+    "yukseklik": 1536,
+    "bayt": 3040867,
+    "arac": "Grok Imagine",
+    "istem": "Illuminated panel, empty navy center.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "panel.cerceve.3.png",
+    "parti": 15,
+    "genislik": 2048,
+    "yukseklik": 1536,
+    "bayt": 3870016,
+    "arac": "Grok Imagine",
+    "istem": "Illuminated panel, empty navy center.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "baslik.serit.1.png",
+    "parti": 15,
+    "genislik": 3072,
+    "yukseklik": 1024,
+    "bayt": 4087054,
+    "arac": "Grok Imagine",
+    "istem": "Empty title cartouche.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "baslik.serit.2.png",
+    "parti": 15,
+    "genislik": 3072,
+    "yukseklik": 1024,
+    "bayt": 3683517,
+    "arac": "Grok Imagine",
+    "istem": "Empty title cartouche.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "baslik.serit.3.png",
+    "parti": 15,
+    "genislik": 3072,
+    "yukseklik": 1024,
+    "bayt": 1950702,
+    "arac": "Grok Imagine",
+    "istem": "Empty title cartouche.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ayrac.1.png",
+    "parti": 15,
+    "genislik": 3072,
+    "yukseklik": 512,
+    "bayt": 1325583,
+    "arac": "Grok Imagine",
+    "istem": "Horizontal divider.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ayrac.2.png",
+    "parti": 15,
+    "genislik": 3072,
+    "yukseklik": 512,
+    "bayt": 963940,
+    "arac": "Grok Imagine",
+    "istem": "Horizontal divider.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "ayrac.3.png",
+    "parti": 15,
+    "genislik": 3072,
+    "yukseklik": 512,
+    "bayt": 849448,
+    "arac": "Grok Imagine",
+    "istem": "Horizontal divider.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "dugme.1.png",
+    "parti": 15,
+    "genislik": 2048,
+    "yukseklik": 512,
+    "bayt": 386711,
+    "arac": "Grok Imagine",
+    "istem": "Empty gold-framed navy button.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "dugme.2.png",
+    "parti": 15,
+    "genislik": 2048,
+    "yukseklik": 512,
+    "bayt": 346883,
+    "arac": "Grok Imagine",
+    "istem": "Empty gold-framed navy button.",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "dugme.3.png",
+    "parti": 15,
+    "genislik": 2048,
+    "yukseklik": 512,
+    "bayt": 507406,
+    "arac": "Grok Imagine",
+    "istem": "Empty gold-framed navy button.",
+    "tarih": "2026-12-07"
   }
 ]
