@@ -74,7 +74,29 @@ async function ac({ yavasAg = false } = {}) {
     // Yavaş 4G: 1,6 Mbps iniş, 750 kbps çıkış, 150 ms gecikme.
     await cdp.send("Network.emulateNetworkConditions", { offline: false, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8, latency: 150 });
   }
-  if (TANI) await sayfa.addInitScript((hepsi) => ((window.__htTani = []), (window.__htTaniHepsi = hepsi)), process.argv.includes("--tani-hepsi"));
+  if (TANI) {
+    await sayfa.addInitScript((hepsi) => {
+      window.__htTani = [];
+      window.__htTaniHepsi = hepsi;
+      // Uzun kareler (long-animation-frame): hangi betik, hangi işlev, ne kadar biçem ve yerleşim. Harita dışı işleri de gösterir.
+      window.__uzunKare = [];
+      try {
+        new PerformanceObserver((l) => {
+          for (const g of l.getEntries())
+            window.__uzunKare.push({
+              t: Math.round(g.startTime),
+              sure: Math.round(g.duration),
+              engel: Math.round(g.blockingDuration),
+              cizim: g.renderStart ? Math.round(g.startTime + g.duration - g.renderStart) : 0,
+              bicem: g.styleAndLayoutStart ? Math.round(g.startTime + g.duration - g.styleAndLayoutStart) : 0,
+              betikler: g.scripts.map((b) => `${Math.round(b.duration)} ms ${b.invokerType} ${b.invoker} ${b.sourceFunctionName || ""} ${(b.sourceURL || "").split("/").pop()}${b.forcedStyleAndLayoutDuration ? ` (zorunlu yerleşim ${Math.round(b.forcedStyleAndLayoutDuration)} ms)` : ""}`),
+            });
+        }).observe({ type: "long-animation-frame", buffered: true });
+      } catch {
+        // long-animation-frame desteklenmiyorsa tanı onsuz sürer.
+      }
+    }, process.argv.includes("--tani-hepsi"));
+  }
   await sayfa.addInitScript(() => {
     window.__uzun = [];
     try {
@@ -109,6 +131,7 @@ async function olc(sayfa, hareket) {
     window.__kare = [];
     window.__uzun.length = 0;
     if (window.__htTani) window.__htTani.length = 0;
+    if (window.__uzunKare) window.__uzunKare.length = 0;
     window.__olc = true;
     let son = performance.now();
     const dongu = (t) => {
@@ -126,7 +149,7 @@ async function olc(sayfa, hareket) {
     // Tanı: her uzun görevin içine düşen harita karesi (varsa) ve en pahalı 6 kare.
     const tani = window.__htTani
       ? {
-          uzunGorevler: uzunlar.map((g) => ({ t: Math.round(g.t), sure: Math.round(g.sure), kareler: window.__htTani.filter((k) => k.t >= g.t - 20 && k.t <= g.t + g.sure + 5) })),
+          uzunGorevler: uzunlar.map((g) => ({ t: Math.round(g.t), sure: Math.round(g.sure), kareler: window.__htTani.filter((k) => k.t >= g.t - 20 && k.t <= g.t + g.sure + 5), uzunKareler: (window.__uzunKare ?? []).filter((k) => k.t <= g.t + g.sure && k.t + k.sure >= g.t) })),
           enPahali: [...window.__htTani].sort((a, b) => b.kareMs - a.kareMs).slice(0, 6),
           kareSayisi: window.__htTani.length,
           hepsi: window.__htTaniHepsi ? window.__htTani.map((k) => [k.t, k.kareMs, k.birim, k.hareketli ? 1 : 0, k.isler.map((i) => `${i[0]} ${i[1].slice(0, 28)}`).join(" | ")]) : undefined,
@@ -216,7 +239,8 @@ for (const [ad, hareket] of Object.entries(hareketler)) {
     }
     const r = await olc(o.sayfa, () => hareket(o.sayfa, o.cdp));
     l.push({ p50: yuzdelik(r.kareler, 50), p95: yuzdelik(r.kareler, 95), enUzun: Math.max(0, ...r.kareler), uzun: r.uzun });
-    if (r.tani && i === 0) (sonuc.tani ??= {})[ad] = r.tani;
+    // Tanı ilk tekrardan ve uzun görev çıkan her tekrardan saklanır (seyrek çıkan uzun görev kaçmasın).
+    if (r.tani && (i === 0 || r.uzun.length)) ((sonuc.tani ??= {})[ad] ??= []).push({ tekrar: i + 1, ...r.tani });
     if (i === 0 && ad === "teker") {
       sonuc.bellekMB = yuvarla((await o.sayfa.evaluate(() => performance.memory?.usedJSHeapSize ?? 0)) / 1048576);
       sonuc.domOgesi = await o.sayfa.evaluate(() => document.querySelectorAll('[data-is="harita"] *').length);

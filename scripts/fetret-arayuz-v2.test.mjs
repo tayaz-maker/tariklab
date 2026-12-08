@@ -29,7 +29,7 @@ const cevrilmisSon = new Set(Object.keys(JSON.parse(readFileSync(join(OYUN, "var
 /** Bellekte localStorage yerine geçen depo. */
 const bellekDepo = (ilk = {}) => {
   const d = { ...ilk };
-  return { getItem: (k) => (k in d ? d[k] : null), setItem: (k, v) => void (d[k] = String(v)), icerik: d };
+  return { getItem: (k) => (k in d ? d[k] : null), setItem: (k, v) => void (d[k] = String(v)), removeItem: (k) => void delete d[k], icerik: d };
 };
 
 const jsDosyalari = readdirSync(V2).filter((d) => d.endsWith(".js"));
@@ -666,6 +666,40 @@ test("saat: eski arayüzün saklı \"tur\" biçimi v2'de Oynat'ı öldürmez ve 
   const kayit = JSON.parse(depo.icerik["tariklab.fetret.saat"]);
   assert.equal(kayit.bicim, "tur", "eski arayüzün biçim seçimi değişmemeli");
   assert.equal(kayit.gun, undefined, "gün ayar kaydına yazılmaz");
+});
+
+test("otomatik kayıt: karardan sonra yazılır, yeniden açılışta sürdürülür, oyun bitince silinir; yuvalara dokunmaz", async () => {
+  const depo = bellekDepo();
+  const A = await kur({ depo });
+  assert.equal(A.otomatikKayit(), null, "oyun başlamadan otomatik kayıt yok");
+  assert.equal(A.otomatikYukle().tamam, false, "kayıt yokken yükleme reddedilir");
+  A.yeniOyun({ sehzade: "mehmed", tohum: "otomatik" });
+  assert.equal(A.otomatikKayit(), null, "yeni oyun tek başına kayıt yazmaz: önceki oyunun kaydı ilk karara dek durur");
+  const kararlar = oyna(A, { adim: A.yigin ? 120 : 6 });
+  assert.ok(kararlar.length > 0, "sınama en az bir karar içermeli");
+  const o = A.otomatikKayit();
+  assert.ok(o && o.sehzade === "mehmed" && o.sehzadeAd && o.zaman, `otomatik kaydın özeti: ${JSON.stringify(o)}`);
+  assert.ok(A.kayitlar().every((y) => !y.dolu), "otomatik kayıt oyuncunun yuvalarını doldurmaz");
+  // Karar ya da mevsim sonu olmadan geçen günler kayda girmez; son karardan ya da mevsim sonundan beri durum aynıysa
+  // kayıt bugünkü durumdur. Sayfa yeniden açılır (yeni bağdaştırıcı, aynı depo): kayıttan sürdürülür.
+  const B = await kur({ depo });
+  assert.deepEqual(B.otomatikKayit(), o, "yeni oturum aynı otomatik kaydı görür");
+  assert.equal(B.oyunSonu(), null);
+  assert.deepEqual(B.otomatikYukle(), { tamam: true });
+  const kayittaki = JSON.parse(JSON.parse(depo.icerik["tariklab.fetret.v1.otomatik"]).yuk);
+  assert.deepEqual(B.hamDurum(), kayittaki, "yüklenen durum kayıttaki durumdur");
+  assert.equal(B.ustCubuk().sehzade.id, "mehmed");
+  // Bozuk kayıt oyunu açmaz, hata döner.
+  const bozuk = bellekDepo({ ...depo.icerik, "tariklab.fetret.v1.otomatik": "bozuk" });
+  const C = await kur({ depo: bozuk });
+  const r = C.otomatikYukle();
+  assert.equal(r.tamam, false);
+  assert.ok(r.hata, "bozuk kayıt açıklamalı hata döner");
+  // Oyun bitince otomatik kayıt silinir ("sürdür" bitmiş oyunu önermez).
+  oyna(B, { adim: 1e6, sinir: 1e6 });
+  assert.ok(B.oyunSonu(), "oyun sonuna dek oynandı");
+  assert.equal(B.otomatikKayit(), null, "biten oyunun otomatik kaydı kalmaz");
+  assert.equal("tariklab.fetret.v1.otomatik" in depo.icerik, false);
 });
 
 test("oyun bitince kalan gün ve mevsim sıfırdır", async () => {

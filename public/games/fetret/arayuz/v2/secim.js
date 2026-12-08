@@ -11,12 +11,20 @@
 
 import { carpan, h, kimlik, sayi, yuzde } from "./dom.js";
 import { ikon, sancak } from "../../tasarim/ikon.js";
+import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { ipucu } from "./ipucu.js";
 import { portreCercevesi } from "./portre.js";
 import { m } from "./metin.js";
 
-/** Seçim ekranını kurar. `basla(ayar)` oyunu başlatır; hata dönerse ekranda gösterilir. */
-export function secimEkraniKur(A, { basla, onceki = null } = {}) {
+const KAPAK_KOK = new URL("../../varlik/kapak/", import.meta.url).href;
+/** Şehzade kartındaki başlangıç satırının boyalı simgeleri (rem; küçük boy takımdan çizilir). */
+const BASLANGIC_SIMGE_BOYU = 1.25;
+
+/**
+ * Seçim ekranını kurar. `basla(ayar)` oyunu başlatır; hata dönerse ekranda gösterilir. `yukle(yuva)` kayıtlı oyunu
+ * açar ("otomatik" ya da yuva numarası): verilirse ve kayıt varsa 1. adımın üstünde "Kayıtlı oyunlar" çıkar.
+ */
+export function secimEkraniKur(A, { basla, yukle = null, onceki = null } = {}) {
   const sehzadeler = A.sehzadeler();
   const S = A.senaryolar();
   const once = A.senaryoSecimi(onceki);
@@ -58,7 +66,51 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
     senaryoKartlari[x.id] = el;
     return el;
   }
-  const senaryoAdimi = h("section", { class: "v2-secim-adimi", "data-is": "senaryo-adim", "aria-label": m("secim.senaryolar") }, h("div", { class: "v2-senaryolar" }, S.liste.map(senaryoKarti)));
+  // Kayıtlı oyunlar: otomatik kayıt ("kaldığın yerden sürdür") ve dolu yuvalar. Kayıt yoksa bölüm çizilmez.
+  function kayitBolumu() {
+    if (!yukle || !A.kayitVar) return null;
+    const otomatik = A.otomatikKayit();
+    const yuvalar = A.kayitlar().filter((y) => y.dolu);
+    if (!otomatik && !yuvalar.length) return null;
+    const kayitBaslikId = kimlik("secim-kayit");
+    const kayitHata = h("p", { class: "v2-hata", role: "alert", hidden: true });
+    const satir = (anahtar, ad, y, birincil) =>
+      h(
+        "li",
+        { class: "v2-kayit", "data-yuva": anahtar },
+        y.sehzade ? portreCercevesi(y.sehzade, { boy: "hud", ad: y.sehzadeAd ?? "" }) : h("span", { class: "v2-portre v2-portre-hud v2-portre-simge", "aria-hidden": "true" }, ikon("defter")),
+        h("div", { class: "v2-kayit-yazi" }, h("strong", {}, ad), h("span", { class: "v2-secim-kayit-ozet" }, [y.sehzadeAd, y.zaman, y.bitti ? m("secim.kayitBitti") : null].filter(Boolean).join(" · "))),
+        h(
+          "div",
+          { class: "v2-kayit-dugmeler" },
+          h(
+            "button",
+            {
+              type: "button",
+              class: birincil ? "dgm dgm-birincil" : "dgm",
+              "data-is": "kayit-yukle",
+              onclick: () => {
+                const r = yukle(anahtar);
+                if (r && !r.tamam) {
+                  kayitHata.textContent = r.hata;
+                  kayitHata.hidden = false;
+                }
+              },
+            },
+            m(birincil ? "secim.surdur" : "secim.yukle"),
+          ),
+        ),
+      );
+    return h(
+      "section",
+      { class: "v2-secim-kayitlar", "data-is": "secim-kayitlar", "aria-labelledby": kayitBaslikId },
+      h("h2", { id: kayitBaslikId, class: "v2-secim-kayit-baslik" }, m("secim.kayitlar")),
+      h("ul", { class: "v2-kayitlar" }, otomatik ? satir("otomatik", m("secim.otomatik"), otomatik, true) : null, yuvalar.map((y) => satir(y.yuva, m("secim.yuva", { n: y.yuva }), y, false))),
+      kayitHata,
+    );
+  }
+
+  const senaryoAdimi = h("section", { class: "v2-secim-adimi", "data-is": "senaryo-adim", "aria-label": m("secim.senaryolar") }, kayitBolumu(), h("div", { class: "v2-senaryolar" }, S.liste.map(senaryoKarti)));
 
   // ------------------------------------------------------------------ 2. adım: şehzade
   /**
@@ -105,6 +157,7 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
         portreCercevesi(s.id, { boy: "kart", ad: s.ad }),
         h("span", { class: "v2-kart-sancak", "aria-hidden": "true" }, sancak(s.id)),
         h("span", { class: "v2-kart-hayali" }, m("secim.hayali")),
+        h("span", { class: "v2-kart-flama", "aria-hidden": "true" }, sancak(s.id)),
       ),
       h(
         "div",
@@ -115,9 +168,11 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
         h(
           "ul",
           { class: "v2-kart-baslangic", "aria-label": m("secim.baslangic") },
-          h("li", {}, ikon(b.ilSayisi > 0 ? "iller" : "surgun"), h("span", {}, yer), b.ilSayisi > 0 ? h("span", { class: "v2-kart-sayi" }, m("secim.il", { n: b.ilSayisi })) : null),
-          b.asker !== null ? h("li", {}, ikon("asker"), h("span", {}, m("secim.asker", { n: sayi(b.asker) }))) : null,
-          b.akce !== null ? h("li", {}, ikon("hazine"), h("span", {}, m("secim.akce", { n: sayi(b.akce) }))) : null,
+          // Oyun ekranındaki boyalı simgelerle aynı: kale (il), tuğlu miğfer (asker), kese (akçe). Sürgünün boyalı
+          // simgesi yok; o çizgi simgeyle kalır.
+          h("li", {}, b.ilSayisi > 0 ? boyaliIkon("kale", { boy: BASLANGIC_SIMGE_BOYU }) : ikon("surgun"), h("span", {}, yer), b.ilSayisi > 0 ? h("span", { class: "v2-kart-sayi" }, m("secim.il", { n: b.ilSayisi })) : null),
+          b.asker !== null ? h("li", {}, boyaliIkon("ordu", { boy: BASLANGIC_SIMGE_BOYU }), h("span", {}, m("secim.asker", { n: sayi(b.asker) }))) : null,
+          b.akce !== null ? h("li", {}, boyaliIkon("hazine", { boy: BASLANGIC_SIMGE_BOYU }), h("span", {}, m("secim.akce", { n: sayi(b.akce) }))) : null,
         ),
         s.ozellikler.length
           ? h(
@@ -260,10 +315,27 @@ export function secimEkraniKur(A, { basla, onceki = null } = {}) {
     ),
   );
 
+  // Kapak (PARTİ 14, kapak.3): oyunun adı resmin ÜST gökyüzünde canlı metindir. Alt solda otağ vardır, oraya yazı
+  // konmaz. Resim süstür (alt boş); gelmeden ve gelmezse gün batımı tonlarında yer tutucu görünür, ad yine okunur.
+  const kapakResim = h("img", {
+    class: "v2-secim-kapak-resim",
+    src: `${KAPAK_KOK}kapak@sm.webp`,
+    srcset: `${KAPAK_KOK}kapak@sm.webp 800w, ${KAPAK_KOK}kapak.webp 1600w`,
+    sizes: "(min-width: 90rem) 90rem, 100vw",
+    width: 1600,
+    height: 900,
+    alt: "",
+    decoding: "async",
+    loading: "lazy", // yatay telefonda şerit gizlidir: resim hiç istenmez
+    draggable: "false",
+  });
+  const kapak = h("div", { class: "v2-secim-kapak", "data-is": "kapak" }, kapakResim, h("p", { class: "v2-secim-oyun" }, m("uygulama.ad")));
+  kapakResim.addEventListener("error", () => kapak.classList.add("v2-secim-kapak-yok"), { once: true });
+
   const kok = h(
     "main",
     { class: "v2-secim", "data-is": "secim" },
-    h("header", { class: "v2-secim-ust" }, h("p", { class: "v2-secim-oyun" }, m("uygulama.ad")), baslik, adimYazi),
+    h("header", { class: "v2-secim-ust" }, kapak, baslik, adimYazi),
     senaryoAdimi,
     sehzadeAdimi,
   );

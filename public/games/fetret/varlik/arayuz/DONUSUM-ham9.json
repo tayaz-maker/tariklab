@@ -1,0 +1,45 @@
+{
+ "surum": 1,
+ "aciklama": "FETRET arayüz takımına PARTİ 17 düzeltmelerinden eklenen parçalar: çevrilmiş dosyaların ham kaynakları (ham dosyalar depoda değildir; PR #404).",
+ "dosyalar": {
+  "cerceve.webp": {
+   "kaynak": [
+    "ham9/doku.ceviz.png"
+   ],
+   "kaynakSha256": [
+    "7b01d4170aa4a1ac8c2c292400943a4d150d81b06acaf8be1a03e21079b324c5"
+   ],
+   "bayt": 6332,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    256,
+    256
+   ],
+   "dilim": 64,
+   "not": "Yatay damarlı ceviz dokudan koddan kurulan gönyeli çerçeve; yaldız çizgiler ve kabartma koddan eklendi."
+  },
+  "muhur.webp": {
+   "kaynak": [
+    "ham9/muhur.2.png"
+   ],
+   "kaynakSha256": [
+    "e58c7d45fcea913eba1677d12c79f319de3b186ce56cba015f9465511b194d00"
+   ],
+   "bayt": 7938,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    192,
+    192
+   ],
+   "kutu": [
+    457,
+    369,
+    1080,
+    1150
+   ],
+   "not": "Kırmızı mum mühür, sekiz kollu geometrik rozet; yazı ve arma yok. Zemin kenardan dolguyla saydamlaştırıldı."
+  }
+ }
+}

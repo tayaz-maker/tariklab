@@ -100,7 +100,7 @@ test("kaynak kaydı (gorsel-kaynak.json) her dosyayı ve ham kaynağını doğru
   assert.deepEqual(Object.keys(kayit).sort(), diskte.sort(), "kayıt ile klasörler aynı dosyaları saymalı");
   for (const [yol, k] of Object.entries(kayit)) {
     assert.equal(statSync(join(VARLIK, yol)).size, k.bayt, `${yol}: kayıttaki bayt`);
-    assert.match(k.kaynak, /^(ham\/(portre|olay|kapak)\/|ham2\/(sahne|son|menu)\.|ham(3|6|9|10|11)\/(genel|kr)\.)[a-z0-9._]+\.png$/, `${yol}: kaynak yolu`);
+    assert.match(k.kaynak, /^(ham\/(portre|olay|kapak)\/|ham2\/(sahne|son|menu)\.|ham(3|6|9|10|11)\/(genel|kr)\.|ham6\/yeniden\/(kapak|tip)\.)[a-z0-9._]+\.png$/, `${yol}: kaynak yolu`);
     assert.match(k.kaynakSha256, /^[0-9a-f]{64}$/, `${yol}: kaynak sha256`);
     assert.equal(k.arac, "Grok Imagine", `${yol}: üretim aracı`);
     assert.match(k.uretimTarihi, /^\d{4}-\d{2}-\d{2}$/, `${yol}: üretim tarihi`);

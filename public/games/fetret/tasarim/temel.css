@@ -176,13 +176,32 @@
   vertical-align: middle;
 }
 
-/* Koyu zeminde: krem yuvarlak, yaldız halka. Simge yuvarlağın içinde %78 boyda durur. */
+/* Küçük boy (simgenin kendisi 26 px'in altında): çizgileri kalın ve koyu ikinci takım; sıra ve sütun sayısı aynı. */
+.pikon-kucuk {
+  background-image: url("../varlik/arayuz/ikonlar@kucuk.webp");
+}
+
+/* Koyu zeminde: krem yuvarlak, yaldız halka. Simge yuvarlağın içinde %78 boyda durur.
+   İki katman: üstte takım (yalnız iç kutuda boyanır, komşu simgeler yuvarlağın kenarından görünmez), altta krem
+   zemin (yuvarlağın tamamı). Dolgu iç kutuyu ortalar. */
 .pikon-madalyon {
   --pikon-ic: calc(var(--pikon-boy) * 0.78);
 
+  box-sizing: border-box;
+  padding: calc((var(--pikon-boy) - var(--pikon-ic)) / 2);
   border-radius: 50%;
-  background-color: var(--renk-kagit);
-  background-position: calc(var(--sx) * -1 * var(--pikon-ic) + (var(--pikon-boy) - var(--pikon-ic)) / 2) calc(var(--sy) * -1 * var(--pikon-ic) + (var(--pikon-boy) - var(--pikon-ic)) / 2);
-  background-size: calc(7 * var(--pikon-ic)) auto;
+  background-image: url("../varlik/arayuz/ikonlar.webp"), linear-gradient(var(--renk-kagit), var(--renk-kagit));
+  background-clip: content-box, border-box;
+  background-origin: content-box, border-box;
+  background-position:
+    calc(var(--sx) * -1 * var(--pikon-ic)) calc(var(--sy) * -1 * var(--pikon-ic)),
+    0 0;
+  background-size:
+    calc(7 * var(--pikon-ic)) auto,
+    auto;
   box-shadow: 0 0 0 1.5px var(--renk-yaldiz), 0 1px 2px rgb(0 0 0 / 35%);
+}
+
+.pikon-madalyon.pikon-kucuk {
+  background-image: url("../varlik/arayuz/ikonlar@kucuk.webp"), linear-gradient(var(--renk-kagit), var(--renk-kagit));
 }

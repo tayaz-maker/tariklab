@@ -28,25 +28,135 @@ function guvenliDepo() {
   }
 }
 
-/** Kısa bildirimler (karar sonrası haberler, uyarılar). Ekran okuyucuya kibarca okunur. */
+const BILDIRIM_EN_COK = 3; // aynı anda görünen balon
+const BILDIRIM_KUYRUK = 6; // bekleyen balon; fazlası gelirse en eskisi düşer
+const BILDIRIM_KENAR = 12; // balon ile pencere ve ekran kenarı arasındaki boşluk (CSS pikseli)
+const BILDIRIM_EN_AZ_EN = 224; // pencerenin yanında balona yetecek en dar yer
+const BILDIRIM_EN_COK_EN = 448; // balon alanının en çok eni (v2.css: 28rem)
+
+/**
+ * Kısa bildirimler (karar sonrası haberler, uyarılar). Ekran okuyucuya kibarca okunur.
+ *
+ * Pencere açıkken (karar penceresi ya da oyuncunun açtığı pencere) balonlar pencereyi örtmez: pencerenin dışındaki boş
+ * yerde durur (geniş ekranda yanında, dar ekranda altında ya da üstünde). Yer yoksa (telefonda pencere tam ekrandır)
+ * kuyruğa girer ve pencere kapanınca gösterilir; kararın sonucu zaten pencerenin içinde yazar.
+ * Dönen işlev balon ekler; `yerlestir()` pencere açılıp kapandıkça çağrılır, `temizle()` oyun ekranı kalkınca.
+ */
 function bildirimAlaniKur(kok) {
-  const alan = h("div", { class: "v2-bildirimler", role: "status", "aria-live": "polite", "data-is": "bildirimler" });
+  const alan = h("div", { class: "v2-bildirimler", role: "status", "aria-live": "polite", "data-is": "bildirimler", "data-yer": "olagan" });
   kok.append(alan);
+  const kuyruk = []; // { metin, tur }
+  const sureler = new Map(); // balon öğesi → { b, zaman }
+  const icerikBoyu = () => (alan.children.length ? alan.lastElementChild.getBoundingClientRect().bottom - alan.firstElementChild.getBoundingClientRect().top : 0);
   // Yer daralınca (telefonda ipucu sayfası açılınca alan kısalır, v2.css) sığmayan en eski balonlar kalkar; yarım
   // kırpılmış balon kalmaz. En yeni balon hep kalır.
   const sigdir = () => {
-    const boy = () => alan.lastElementChild.getBoundingClientRect().bottom - alan.firstElementChild.getBoundingClientRect().top;
-    while (alan.children.length > 1 && boy() > alan.clientHeight + 1) alan.firstElementChild.remove();
+    while (alan.children.length > 1 && icerikBoyu() > alan.clientHeight + 1) kaldir(alan.firstElementChild, false);
   };
-  if (typeof ResizeObserver === "function") new ResizeObserver(sigdir).observe(alan);
-  return (metin, tur = "notr") => {
-    if (!metin) return;
-    const el = h("p", { class: ["v2-bildirim", `v2-bildirim-${tur}`] }, metin);
+  const pencereAcik = () => document.documentElement.dataset.pencere === "1";
+  const pencereler = () => [...document.querySelectorAll('.v2-pencere-katmani [role="dialog"]')].filter((p) => p.getClientRects().length);
+
+  /** Açık pencerelerin dışında balona kalan yer: { yer, sol, ust, en, boy } (CSS pikseli) ya da null. */
+  function bosYer() {
+    const kutular = pencereler().map((p) => p.getBoundingClientRect());
+    if (!kutular.length) return null;
+    const [W, Y] = [document.documentElement.clientWidth, window.innerHeight];
+    const p = { sol: Math.min(...kutular.map((r) => r.left)), sag: Math.max(...kutular.map((r) => r.right)), ust: Math.min(...kutular.map((r) => r.top)), alt: Math.max(...kutular.map((r) => r.bottom)) };
+    const olcu = (ad) => parseFloat(document.documentElement.style.getPropertyValue(ad)) || 0;
+    const [ustCubuk, altSerit] = [olcu("--v2-ust-yukseklik"), olcu("--v2-alt-yukseklik")];
+    const K = BILDIRIM_KENAR;
+    const enCok = Math.min(BILDIRIM_EN_COK_EN, W - 2 * K);
+    // Yanında: pencerenin sağı, olmazsa solu; balonlar alt şeridin üstünden yukarı dizilir.
+    const yan = (bos) => Math.min(enCok, bos - 2 * K);
+    const yanBoy = Y - ustCubuk - altSerit - 2 * K;
+    if (yan(W - p.sag) >= BILDIRIM_EN_AZ_EN && yanBoy > 0) return { yer: "yan", sol: p.sag + K, ust: ustCubuk + K, en: yan(W - p.sag), boy: yanBoy };
+    if (yan(p.sol) >= BILDIRIM_EN_AZ_EN && yanBoy > 0) return { yer: "yan", sol: p.sol - K - yan(p.sol), ust: ustCubuk + K, en: yan(p.sol), boy: yanBoy };
+    // Altında ya da üstünde (hangisi genişse): balon sığacak kadar yer varsa gösterilir, yoksa kuyrukta bekler.
+    const sol = (W - enCok) / 2;
+    const [altBoy, ustBoy] = [Y - p.alt - 2 * K, p.ust - ustCubuk - 2 * K];
+    if (altBoy >= ustBoy && altBoy > 0) return { yer: "alt", sol, ust: p.alt + K, en: enCok, boy: altBoy };
+    if (ustBoy > 0) return { yer: "ust", sol, ust: ustCubuk + K, en: enCok, boy: ustBoy };
+    return null;
+  }
+
+  function kaldir(el, sonraki = true) {
+    clearTimeout(sureler.get(el)?.zaman);
+    sureler.delete(el);
+    el.remove();
+    if (sonraki) bosalt();
+  }
+  /**
+   * Balonu gösterir. Pencere açıkken pencerenin dışındaki yere, görünen balonlarla birlikte sığmazsa göstermez (false):
+   * çağıran kuyruğa koyar, görünenin süresi dolunca ya da pencere kapanınca sırası gelir; görünen balon okunmadan
+   * silinmez. Pencere yokken sığmayan en eski balonlar kalkar.
+   */
+  function goster(b) {
+    const el = h("p", { class: ["v2-bildirim", `v2-bildirim-${b.tur}`] }, b.metin);
     alan.append(el);
-    while (alan.children.length > 3) alan.firstElementChild.remove();
-    sigdir();
-    setTimeout(() => el.remove(), BILDIRIM_SURESI);
+    if (!pencereAcik()) sigdir();
+    else if (icerikBoyu() > alan.clientHeight + 1) {
+      el.remove();
+      return false;
+    }
+    sureler.set(el, { b, zaman: setTimeout(() => kaldir(el), BILDIRIM_SURESI) });
+    return true;
+  }
+  /** Bekleyen balonları, yer oldukça ve en çok üçü görünecek biçimde gösterir. */
+  function bosalt() {
+    while (kuyruk.length && alan.dataset.yer !== "yok" && alan.children.length < BILDIRIM_EN_COK) {
+      if (!goster(kuyruk[0])) break;
+      kuyruk.shift();
+    }
+  }
+  function beklet(b) {
+    kuyruk.push(b);
+    while (kuyruk.length > BILDIRIM_KUYRUK) kuyruk.shift();
+  }
+
+  // Açık pencerenin boyu değişince (karar → sonuç, başka pencere türü) yer yeniden ölçülür.
+  let izlenen = [];
+  const gozlem = typeof ResizeObserver === "function" ? new ResizeObserver(() => yerlestir()) : null;
+  function yerlestir() {
+    const acik = pencereAcik();
+    const yer = acik ? bosYer() : null;
+    const stil = alan.style;
+    for (const [ad, deger] of [["sol", yer?.sol], ["ust", yer?.ust], ["en", yer?.en], ["boy", yer?.boy]]) {
+      if (yer) stil.setProperty(`--v2-bildirim-${ad}`, `${Math.round(deger)}px`);
+      else stil.removeProperty(`--v2-bildirim-${ad}`);
+    }
+    alan.dataset.yer = !acik ? "olagan" : (yer?.yer ?? "yok");
+    const simdi = acik ? pencereler() : [];
+    if (gozlem && (simdi.length !== izlenen.length || simdi.some((p, i) => p !== izlenen[i]))) {
+      gozlem.disconnect();
+      for (const p of simdi) gozlem.observe(p);
+      izlenen = simdi;
+    }
+    // Yer kalmadıysa ya da daraldıysa görünen balonlar kuyruğun başına döner; yer açılınca tam süreleriyle gösterilir.
+    if (acik && (!yer || icerikBoyu() > alan.clientHeight + 1)) {
+      const geri = [...alan.children].map((el) => sureler.get(el)?.b).filter(Boolean);
+      for (const el of [...alan.children]) kaldir(el, false);
+      kuyruk.unshift(...geri);
+      while (kuyruk.length > BILDIRIM_KUYRUK) kuyruk.shift();
+    }
+    bosalt();
+  }
+  if (typeof ResizeObserver === "function") new ResizeObserver(sigdir).observe(alan);
+  window.addEventListener("resize", yerlestir);
+
+  const bildir = (metin, tur = "notr") => {
+    if (!metin) return;
+    const b = { metin, tur };
+    if (alan.dataset.yer === "yok") return beklet(b);
+    // Yer var: yeni balon hemen görünür, üçten fazlaysa en eskisi kalkar.
+    while (alan.children.length >= BILDIRIM_EN_COK) kaldir(alan.firstElementChild, false);
+    if (!goster(b)) beklet(b);
   };
+  bildir.yerlestir = yerlestir;
+  bildir.temizle = () => {
+    kuyruk.length = 0;
+    for (const el of [...alan.children]) kaldir(el, false);
+  };
+  return bildir;
 }
 
 export async function baslat(kok = document.getElementById("v2-kok")) {
@@ -84,6 +194,15 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
         if (r.tamam) oyunEkrani();
         return r;
       },
+      // Kayıtlı oyun açılış ekranından da açılır: otomatik kayıt ("otomatik") ya da dolu bir yuva.
+      yukle: (yuva) => {
+        const r = yuva === "otomatik" ? A.otomatikYukle() : A.kayitYukle(yuva);
+        if (r.tamam) {
+          sonAyar = null;
+          oyunEkrani();
+        }
+        return r;
+      },
     });
     document.documentElement.dataset.ekran = "secim";
     doldur(kok, s.kok);
@@ -102,6 +221,10 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     oyun?.harita?.birak();
     oyun = null;
     ipucuKapat();
+    // Oyun ekranı kalkınca açık pencere de kalkar: bekleyen balonlar öbür oyuna taşınmaz.
+    document.documentElement.dataset.pencere = "0";
+    bildir.temizle();
+    bildir.yerlestir();
   }
 
   function oyunEkrani() {
@@ -182,8 +305,9 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       const acik = olay.acikMi() || pencere.acikMi();
       govde.inert = acik;
       alt.inert = acik;
-      // Karar penceresi açıkken bildirimler üste çıkar (pencerenin alt kenarındaki düğmeleri örtmesin).
+      // Pencere açıkken bildirimler pencerenin dışındaki boş yerde durur; yer yoksa pencere kapanınca gösterilir.
       document.documentElement.dataset.pencere = acik ? "1" : "0";
+      bildir.yerlestir();
       // Oyuncunun açtığı pencere karar penceresinin önündedir; açıkken karar penceresi de tıklanamaz.
       pencereKatmani.inert = pencere.acikMi();
     };
@@ -195,6 +319,9 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       const kokStil = document.documentElement.style;
       kokStil.setProperty("--v2-ust-yukseklik", `${Math.ceil(ust.kok.getBoundingClientRect().height)}px`);
       kokStil.setProperty("--v2-alt-yukseklik", `${Math.ceil(alt.getBoundingClientRect().height)}px`);
+      // Çubukların boyu değişince pencere katmanı, onunla da açık pencere yer değiştirir (boyu değişmeden): balon
+      // alanı eski yerinde kalıp pencereyi örtmesin diye yeniden ölçülür.
+      bildir.yerlestir();
     });
     boyGozlem.observe(ust.kok);
     boyGozlem.observe(alt);
@@ -252,6 +379,6 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
   } else secimEkrani();
 
   // Tarayıcı sınamaları için (eski arayüzdeki window.__fetret gibi).
-  window.__fetretV2 = { A, secimEkrani, oyunEkrani };
+  window.__fetretV2 = { A, secimEkrani, oyunEkrani, bildir };
   return A;
 }

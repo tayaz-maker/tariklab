@@ -1,0 +1,27 @@
+{
+ "kaynak": "PR #401 (assets/fetret-gorseller-6) varlik/ham6/yeniden/",
+ "susler": [
+  {
+   "kaynak": "hayvan.deniz.1.png",
+   "sha256": "bcfc9dd41d3ddf503737c3c01dbae160f7ebdc8975bdb05d67d1a13de0c81283",
+   "kutu": [
+    124,
+    461,
+    1442,
+    1051
+   ],
+   "ad": "deniz-canavari",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/deniz-canavari.webp",
+     "boyut": [
+      240,
+      107
+     ],
+     "bayt": 15972
+    }
+   ],
+   "not": "Deniz süsü: Akdeniz'de (Kıbrıs'ın kuzeyi); Karadeniz'deki deniz yılanıyla (PARTİ 13) çeşit olsun diye."
+  }
+ ]
+}

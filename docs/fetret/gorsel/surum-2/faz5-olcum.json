@@ -8,42 +8,42 @@
   "domOgesi": 232
  },
  "tekrar": 3,
- "ilkBoyamaMs": 648,
- "haritaHazirMs": 4571,
- "bellekMB": 10.6,
+ "ilkBoyamaMs": 696,
+ "haritaHazirMs": 5329,
+ "bellekMB": 12.9,
  "domOgesi": 82,
  "teker": {
   "kareP50Ms": 16.7,
-  "kareP95Ms": 18.6,
-  "enUzunKareMs": 49.9,
+  "kareP95Ms": 16.8,
+  "enUzunKareMs": 16.8,
   "uzunGorevSayisi": 0,
   "enUzunGorevMs": 0,
   "enKotu": {
-   "kareP95Ms": 18.6,
+   "kareP95Ms": 16.8,
    "uzunGorevSayisi": 0,
    "enUzunGorevMs": 0
   }
  },
  "cimdik": {
   "kareP50Ms": 16.7,
-  "kareP95Ms": 18.5,
-  "enUzunKareMs": 51.3,
+  "kareP95Ms": 16.7,
+  "enUzunKareMs": 16.8,
   "uzunGorevSayisi": 0,
   "enUzunGorevMs": 0,
   "enKotu": {
-   "kareP95Ms": 18.6,
+   "kareP95Ms": 16.8,
    "uzunGorevSayisi": 0,
    "enUzunGorevMs": 0
   }
  },
  "kaydirma": {
   "kareP50Ms": 16.7,
-  "kareP95Ms": 18.4,
-  "enUzunKareMs": 50,
+  "kareP95Ms": 16.7,
+  "enUzunKareMs": 16.8,
   "uzunGorevSayisi": 0,
   "enUzunGorevMs": 0,
   "enKotu": {
-   "kareP95Ms": 18.4,
+   "kareP95Ms": 16.8,
    "uzunGorevSayisi": 0,
    "enUzunGorevMs": 0
   }

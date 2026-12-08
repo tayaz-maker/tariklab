@@ -49,7 +49,7 @@ değildir. Sancak simgeleri oyuna özgü işaretlerdir; tarihî arma iddiası ta
 | `tasarim/temel.css` | Jetonlarla yazılmış temel bileşen sınıfları | Özgün, bu proje için üretildi (elle yazıldı) |
 | `tasarim/desen.js` | Şehzade desenleri (renk körlüğü için tarama) | Özgün, bu proje için üretildi (elle yazıldı) |
 | `tasarim/ikon.js` | Simge, sancak ve süs yardımcıları | Özgün, bu proje için üretildi (elle yazıldı) |
-| `tasarim/boyali-ikon.js` | Boyalı simge takımının (`varlik/arayuz/ikonlar.webp`) yardımcı işlevi ve simge sırası | Özgün, bu proje için üretildi (elle yazıldı) |
+| `tasarim/boyali-ikon.js` | Boyalı simge takımının (`varlik/arayuz/ikonlar.webp`, küçük boyda `ikonlar@kucuk.webp`) yardımcı işlevi ve simge sırası | Özgün, bu proje için üretildi (elle yazıldı) |
 | `varlik/ikon/tek/*.svg` | Arayüz simgeleri, her biri ayrı dosya; tam liste ve üç dildeki adları `varlik/ikon/ikonlar.json` | Özgün, bu proje için üretildi: 24 birim ızgarada elle yazılmış SVG yolları |
 | `varlik/ikon/ikonlar.json` | Simge kimlikleri, TR/EN/PL adları ve açıklamaları | Özgün, bu proje için üretildi |
 | `varlik/ikon/ikonlar.svg` | Tek dosyalık simge kümesi (`<symbol>`) | `scripts/fetret-ikon-derle.mjs` ile `tek/` klasöründen üretilir |
@@ -101,9 +101,9 @@ sahneleri PR #402 (`ham3/`, PARTİ 11), #401 (`ham6/`, PARTİ 14), #404 (`ham9/`
 
 | Dosya | İçerik | Kaynak ve kullanım koşulu |
 |---|---|---|
-| `varlik/portre/*.webp` | 75 portre, her biri üç boyda (768x960, `@sm` 384x480, `@xs` 192x240), 4:5 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/portre/*.webp` | 77 portre, her biri üç boyda (768x960, `@sm` 384x480, `@xs` 192x240), 4:5 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04 (ikisi, `tip.alim.1` ve `tip.sirp.2`, PARTİ 14 yeniden çizimi: PR #401 `ham6/yeniden/`, 2026-12-07; `scripts/fetret-yeniden-donustur.py`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/olay/*.webp` | 119 olay resmi (31'i sürüm 1'den, 88'i sürüm 2'de eklendi; üçü ham11'deki yeni çizimle değişti), iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04 (sürüm 1) ve 2026-12-07 (sürüm 2: PR #401, #402, #404, #405, #406). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
-| `varlik/kapak/*.webp` | Kapak (1600x900, `@sm` 800x450) ve kapaktan kırpılan og görseli (1200x630) | Henüz yok: kapak PARTİ 8'de yeniden isteniyor. Gelince aynı kayıt: Grok ile üretildi, üretim tarihi, ticari kullanım **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/kapak/*.webp` | Kapak (`kapak.webp` 1600x900, `kapak@sm.webp` 800x450) ve kapaktan ortadan kırpılan og görseli (`og.webp` 1200x630; üst gökyüzünde oyunun adı ve yılı, `varlik/yazi/` altındaki Cormorant Garamond ile, OFL) | Grok ile üretildi (Grok Imagine), PARTİ 14 yeniden çizimi `kapak.3` (PR #401, `ham6/yeniden/`), üretim tarihi 2026-12-07; kullanıcı üç kapak arasından bunu seçti. `scripts/fetret-yeniden-donustur.py` ile çevrildi (denetim: `docs/fetret/gorsel/surum-2/YENIDEN-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/menu/*.webp` | Menü arka planı, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 (PR #379), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/sahne/*.webp` | 2 başlangıç sahnesi (`sahne.musa_germiyan`, `sahne.isa_bursa`), iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 ve 10 (PR #379), üretim tarihi 2026-12-04 ve 2026-12-06. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/son/*.webp` | 12 son sahnesi, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 ve 10 (PR #379), üretim tarihi 2026-12-04 ve 2026-12-06. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
@@ -113,6 +113,11 @@ sahneleri PR #402 (`ham3/`, PARTİ 11), #401 (`ham6/`, PARTİ 14), #404 (`ham9/`
 | `varlik/arayuz/ayrac.1.webp` | Ayraç süsü (zemin saydam) | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/arayuz/kose.webp` | Pencere başlığındaki köşe süsü (zemin saydam) | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/arayuz/DONUSUM.json` | Arayüz takımının dönüşüm kaydı (ham dosya, SHA-256, ölçü) | Özgün, araç çıktısı |
+| `varlik/arayuz/cerceve.webp` | Pencerelerin gönyeli ceviz çerçevesi (256x256, ortası boş; CSS `border-image`, dilim 64). Ceviz dokudan koddan kuruldu: gönye birleşimi, kabartma ve yaldız çizgiler koddan eklendi | Doku Grok ile üretildi (Grok Imagine), PARTİ 17 düzeltmesi (`ham9/doku.ceviz.png`, PR #404), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-ek-donustur.py` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md` §5). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/muhur.webp` | Karar ve oyun sonu penceresinin künyesindeki kırmızı mum mühür (192x192, zemin saydam): sekiz kollu geometrik rozet, yazı ve arma yok | Grok ile üretildi (Grok Imagine), PARTİ 17 düzeltmesi (`ham9/muhur.2.png`, PR #404), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-ek-donustur.py` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md` §5). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/DONUSUM-ham9.json` | PARTİ 17'den eklenen iki arayüz parçasının dönüşüm kaydı (ham dosya, SHA-256, ölçü) | Özgün, araç çıktısı |
+| `varlik/arayuz/ikonlar@kucuk.webp` | Boyalı simge takımının küçük boy (optik) sürümü (7 sütun, 64 px kare, aynı sıra): simgenin kendisi 26 px'in altında gösterilirken kullanılır. `ikonlar.webp`'ten koddan türetildi (her simge kutusuna yayıldı, ince çizimler kalınlaştırıldı, soluklar koyulaştırıldı); yeni çizim ve yeni ham kaynak yok | `varlik/arayuz/ikonlar.webp` ile aynı kaynak: Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-simge-kucuk.py` ile türetildi (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md` §6). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/DONUSUM-kucuk.json` | Küçük boy simge takımının dönüşüm kaydı (ham dosyalar, SHA-256, türetildiği dosyanın özeti, ölçü) | Özgün, araç çıktısı |
 | `varlik/gorsel-kaynak.json` | Dönüştürülen her görselin kaynak kaydı | Özgün, araç çıktısı |
 
 Grok dalındaki not (`varlik/ham/LISANS.md`) "ticari kullanım xAI'nin güncel Grok Imagine koşullarına bağlıdır" der;
@@ -154,8 +159,8 @@ kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek**. Varl
 | Dosya | Ne | Kaynak (PR #392) |
 |---|---|---|
 | `varlik/harita/madalyon/tahtta-1.webp` | Hükümdar madalyonu: sarıklı hükümdar minderde (şehzadeler ve Müslüman beylikler) | `minyatur.tahtta.1` |
-| `varlik/harita/madalyon/tahtta-2.webp` | Hükümdar madalyonu: taçlı hükümdar tahtta (Bizans, Sırbistan, Eflak) | `minyatur.tahtta.2` |
-| `varlik/harita/sus/deniz-yilani.webp` | Deniz süsü | `hayvan.deniz.2` |
+| `varlik/harita/madalyon/tahtta-2.webp` | Hükümdar madalyonu: taçlı hükümdar tahtta (Bizans; Sırbistan ve Eflak sürüm 2'de `tahtta-3`'e geçti) | `minyatur.tahtta.2` |
+| `varlik/harita/sus/deniz-yilani.webp` | Deniz süsü: deniz yılanı (Karadeniz) | `hayvan.deniz.2` |
 | `varlik/harita/sus/kervan.webp` | Kara süsü: kervan | `kervan.deve.1` |
 | `varlik/harita/sus/ordugah-1.webp` | Kara süsü: otağ ve çadırlar | `ordugah.cadir.1` |
 | `varlik/harita/sus/ordugah-2.webp` | Kara süsü: Türkmen obası | `ordugah.cadir.2` |
@@ -183,10 +188,23 @@ veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek**. Varlık kaydı A035.
 | `varlik/harita/sus/sehir-liman-3.webp` | Şehir çizimi: Gelibolu | `sehir.liman.3` |
 | `varlik/harita/sus/sehir-kale-6.webp` | Şehir çizimi: Selanik | `sehir.kale.6` |
 
+**Grok çizimleri, PARTİ 14 ve 17 yeniden çizimleri.** Kullanıcı (TarikLab) bu proje için Grok Imagine ile üretti (üretim
+tarihi 2026-12-07). Ham dosyalar PR #401'de (`assets/fetret-gorseller-6`, `varlik/ham6/yeniden/`) ve PR #404'te
+(`assets/fetret-gorseller-9`, `varlik/ham9/yeniden/`) durur ve birleştirilmez. `scripts/fetret-yeniden-donustur.py` ile,
+PARTİ 13 ile aynı yöntemle çevrildi; kaynak SHA-256 `varlik/harita/sus/DONUSUM-yeniden.json` ve
+`varlik/harita/madalyon/DONUSUM-yeniden.json` içindedir. Dosya dosya karar:
+`docs/fetret/gorsel/surum-2/YENIDEN-DENETIM.md`. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı,
+kullanıcı kontrol edecek**. Varlık kayıtları A035 (süs) ve A037 (madalyon).
+
+| Dosya | Ne | Kaynak |
+|---|---|---|
+| `varlik/harita/sus/deniz-canavari.webp` | Deniz süsü: pullu deniz canavarı (Akdeniz) | `hayvan.deniz.1` (PR #401, `ham6/yeniden/`) |
+| `varlik/harita/madalyon/tahtta-3.webp` | Hükümdar madalyonu: sedirde inci çemberli hükümdar (Sırbistan, Eflak) | `minyatur.tahtta.3` (PR #404, `ham9/yeniden/`) |
+
 **Madalyonlar.** `varlik/harita/madalyon/*.webp`: haritada başkentin yanında duran yuvarlak hükümdar madalyonu. PARTİ 13
 minyatürlerinden yukarıdaki tabloda yazıldığı gibi çevrildi; kaynak SHA-256 `varlik/harita/madalyon/DONUSUM.json`
-içinde. Portrelerden kesilen geçici madalyonlar ve onları kesen `scripts/fetret-madalyon.py` kaldırıldı. Varlık kaydı
-A037.
+içinde. Üçüncü madalyon PARTİ 17 yeniden çizimindendir (`DONUSUM-yeniden.json`). Portrelerden kesilen geçici madalyonlar
+ve onları kesen `scripts/fetret-madalyon.py` kaldırıldı. Varlık kaydı A037.
 
 **Harita yazısı.** Kendi sunucumuzda barındırılır; dışarıdan yazı tipi isteği yapılmaz. Yalnız harita yazıları kullanır.
 
@@ -213,7 +231,7 @@ eklenme anında lisans dosyası depoya kopyalanarak yeniden doğrulanacaktır.
 | Varlık | Kullanım | Lisans | Durum |
 |---|---|---|---|
 | Portreler (Yol A) | Kodla çizilmiş özgün SVG | Depo lisansı | Aşama 3c |
-| Kapak ve og görseli (Yol B) | Kullanıcının kendi aracıyla (Grok) ürettiği kapak | Aracın kullanım koşulları kullanıcı tarafından doğrulanır | PARTİ 8'den dönünce `varlik/kapak/` altına; portre ve olaylar §1.3'te |
+| Kapak ve og görseli (Yol B) | Kullanıcının kendi aracıyla (Grok) ürettiği kapak | Aracın kullanım koşulları kullanıcı tarafından doğrulanır | Yerinde: `varlik/kapak/` (PARTİ 14 `kapak.3`); kayıt §1.3'te |
 | Yeniden istenen görseller (PARTİ 8) | Aynı | Aynı | `docs/fetret/gorsel/DENETIM.md` "Dönüştürülmeyenler" tablosundaki 24 PARTİ 8 dosyası ve Fable'ın tarih denetimini bekleyen `kr.musa_culus` |
 | Yeniden istenen görseller (PARTİ 10) | Aynı | Aynı | `docs/fetret/gorsel/DENETIM.md` "PARTİ 9 denetimi": 4 PARTİ 10 dosyası ve Fable'ı bekleyen `sahne.isa_bursa` |
 

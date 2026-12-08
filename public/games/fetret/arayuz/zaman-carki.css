@@ -201,8 +201,10 @@
   color: var(--zc-metin);
   font-weight: 700;
 }
+/* U+FE0E: üçgen yazı biçiminde kalsın (iOS aksi halde renkli emoji çizebilir). Kaçışı bitiren boşluktan sonraki
+   boşluk yazının kendi boşluğudur. */
 .zc-durum::before {
-  content: "▶ ";
+  content: "▶\fe0e  ";
 }
 .zc[data-durum="duruyor"] .zc-durum::before {
   content: "❚❚ ";

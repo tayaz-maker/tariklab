@@ -58,9 +58,166 @@ Kullanılanlar: `banner.aile`, `banner.diplomasi`, `banner.divan`, `banner.hazin
 | `baslik.serit.3` | Reddedildi | Art deco geometri; aynı düzeltme cümlesi |
 | `baslik.serit.2`, `dugme.3`, `panel.cerceve.2`, `panel.cerceve.3`, `muhur.1` | Kullanılmadı | Düğme ve çerçeveler jetonlarla (CSS) çiziliyor; resim gerekmedi |
 | `doku.*` (8 dosya) | Kullanılmadı | Dokular sürüm 1'deki parşömen takımıyla sürüyor |
-| `panel.cerceve.1`, `dugme.1`, `dugme.2`, `doku.ipek_lacivert`, `doku.ceviz`, `muhur.2` | Kullanılmaz | Kullanıcının "kullanma" listesi |
+| `panel.cerceve.1`, `dugme.1`, `dugme.2`, `doku.ipek_lacivert`, `doku.ceviz`, `muhur.2` | Kullanılmaz | Kullanıcının "kullanma" listesi: ham7'deki asıllar (beyaz zeminli düğme, dikişli doku). Düzeltilmiş hâlleri PARTİ 17'de (ham9) geldi; onların denetimi §5'te |
 
 ## 4. Bütçe
 
-`varlik/arayuz/` toplamı yaklaşık 530 KB; ilk açılışta yalnız simge takımı (124 KB) iner. Başlık resimleri tembel
+`varlik/arayuz/` toplamı 582 KB (çerçeve 6 KB, mühür 8 KB ve küçük boy simge takımı 66 KB dahil; test sınırı 600 KB).
+Seçim ekranında yalnız küçük boy takım (66 KB) iner; oyun ekranında ana takım (121 KB) da iner. Başlık resimleri tembel
 yüklenir (`loading="lazy"`), telefonda 480 px'lik `@sm` sürümü seçilir (her biri 5-13 KB).
+
+## 5. PARTİ 17 düzeltmeleri (ham9, PR #404): 6 arayüz parçası
+
+Tarih: 8 Aralık 2026. Denetleyen: görsel oturumu (Kol B). Bu altı dosya, ham7'deki aynı adlı parçaların yeniden
+çizimidir (ham9 `DOKUM.json` istemleri: "dikişsiz ceviz", "sekiz kollu geometrik rozet" vb.). Kullanıcının "kullanma"
+listesi ham7'deki asılları kasteder; plan da ham9'daki arayüz parçalarının kullanılmasını ister (Faz 2 d, Faz 3).
+Ham dosyalar `assets/fetret-gorseller-9` dalında durur ve birleşmez; çevirici `scripts/fetret-arayuz-ek-donustur.py`,
+kayıt `varlik/arayuz/DONUSUM-ham9.json`.
+
+Ölçümler: doku dikişi için komşu sütun ve satır farkı (ortadaki 511. çizgide sıçrama var mı); düğme ve çerçevede dört
+kenarın resim içinde kalıp kalmadığı; mühürde yazı ve arma olup olmadığı (4 kat büyütmeyle gözle).
+
+| Dosya | Karar | Ölçüm ve not |
+|---|---|---|
+| `doku.ceviz` | **Geçti, kullanıldı** (`cerceve.webp`) | Dikişsiz: en büyük sütun farkı 4,91, ortada sıçrama yok. Doku olduğu gibi zemine serilmedi; ondan gönyeli pencere çerçevesi kuruldu (üst ve alt kayıtta damar yatay, yanlarda dikey; kabartma ve yaldız çizgiler koddan). 256x256, 6 KB |
+| `muhur.2` | **Geçti, kullanıldı** (`muhur.webp`) | Kırmızı mum mühür, sekiz kollu geometrik rozet; yazı, tuğra ve arma yok. Zemin kenardan dolguyla ayrıldı (mühürün içindeki krem desen yerinde kaldı). 192x192, 8 KB; 40-48 px'te okunuyor |
+| `panel.cerceve.1` | Geçti, kullanılmadı | Dört kenar tam. Pencere çerçevesi ceviz kayıttan kurulduğu için gerek kalmadı |
+| `dugme.1`, `dugme.2` | **Reddedildi** | Zemin artık koyu (beyaz zemin düzelmiş) ama düğmenin çerçevesi resmin kenarında kesiliyor; dokuz dilime bölünemez. Düğmeler jetonlarla (CSS) çizilmeye devam ediyor. Grok'a: "Düğmenin dört kenarı ve dört köşesi resmin içinde kalsın, çevresinde en az yüzde 8 boşluk; zemin düz ve tek renk." |
+| `doku.ipek_lacivert` | **Reddedildi** | Ortada hâlâ dikiş var (x=511 ve y=511'de komşu fark 4,75; ortalama 3,56). Lacivert zeminler düz jeton rengi ve deniz dokusuyla sürüyor. Grok'a: "Kenarları karşı kenarla kusursuz birleşen, ortasında birleşme çizgisi olmayan lacivert ipek doku." |
+
+Yerleşim:
+
+- **Çerçeve:** ortada duran pencerelerde (karar, oyun sonu, menü, kayıt, nasıl oynanır, ayarlar) 10 px'lik ceviz kayıt,
+  CSS `border-image` (dilim 64, kenarlar damar boyunca esner). Telefon kiplerinde pencere tam ekran sayfadır, çerçeve
+  yoktur. Resim inmezse kenarlık düz sepya kalır.
+- **Mühür:** karar ve oyun sonu penceresinde künyenin (zaman satırı ve başlık) sağ üstünde, 48 px (telefonda 40 px).
+  Süstür (`aria-hidden`); künye ona sağda yer ayırır, başlık altına girmez; sahnenin üstüne binmez.
+- Sınama: `scripts/fetret-tasarim.test.mjs` ("pencere çerçevesi ve mühür"), `scripts/fetret-arayuz-v2-browser.mjs`
+  (bölüm 6) ve mobil matris.
+
+## 6. Faz 3 denetimi: emoji, simge boyları, erişilebilir ad, küçük boy takım
+
+Tarih: 8 Aralık 2026. Denetleyen: görsel oturumu (Kol B). Kapsam: yeni arayüzün bütün durumları (açılış, şehzade
+seçimi, karar penceresi, oyun ekranı, on panel, altı pencere) 1440x900, 390x844 ve 844x390'da.
+
+**Sistem emojisi.** `public/games/fetret/` altındaki bütün metin dosyaları (js, css, html, json, svg) tarandı: emoji
+olarak çizilebilecek tek karakter eski arayüzün zaman çarkındaki `▶` (U+25B6) idi. Ardına yazı biçimi seçici (U+FE0E)
+eklendi; artık iOS'ta da yazı olarak çizilir. Yeni arayüzde hiç yok: oyun kavramları boyalı simgeyle (kese, tuğlu
+miğfer, kale, mühürlü ferman...), denetimler çizgi simgeyle (kapat, menü, oklar) gösterilir. Yapay zekâ anlatıcısının
+metni de denetlenir: resim karakteri içeren çıktı atılır, yerine şablon metin gelir (`motor/anlati.js`
+`metinSorunlari`). Kalıcı sınama: `scripts/fetret-tasarim.test.mjs` ("sistem emojisi yok") ve
+`scripts/fetret-anlati.test.mjs`.
+
+**Reddedilen altı simge** (gemi, entrika, miras, piyade, süvari, ulak; §1). Arayüz bunlardan yalnız `entrika`yı ister
+(Entrika sekmesi); o da koddan çizilmiş çizgi simgedir (`varlik/ikon/ikonlar.svg`). Öbür beşi hiçbir ekranda
+istenmiyor; boş kalan yer yok. Sürgündeki şehzadenin "sürgün" simgesi de çizgi simgedir (boyalı karşılığı yok).
+
+**Boylar** (CSS px). Çizgi simgeler 16, 20, 24 ve 48 px. Boyalı simgeler düz zeminde 1,1-2,5 rem (17,6, 20, 24, 28,
+32, 36 ve 40 px); madalyonda (koyu zeminde krem yuvarlak) 1,75-2,5 rem (28, 32, 36 ve 40 px), simgenin kendisi
+yuvarlağın %78'i (22-31 px). 14 px'ten küçük simge yok.
+
+**Küçük boy takım** (`varlik/arayuz/ikonlar@kucuk.webp`, 448x320, 64 px hücre, 66 KB). Boyalı takım 96 px'lik ince
+kalem çizimlerinden oluşur; 26 px'in altında çizgiler silikleşiyordu (soy ağacı, başak, tuğ, kandil neredeyse
+görünmüyordu). Yeni çizim istenmedi: aynı takımdan koddan ikinci bir dosya türetildi
+(`scripts/fetret-simge-kucuk.py`). Her simge kendi kutusuna yayılır (kenar boşluğu atılır); ince çizimler
+kalınlaştırılır, soluk çizimler koyulaştırılır; zaten dolgun ve koyu olanlara (kese, beşik, karga) neredeyse
+dokunulmaz, yoksa küçük boyda kara lekeye dönerlerdi. Kayıt: `varlik/arayuz/DONUSUM-kucuk.json` (ham kaynaklar ana
+takımınkilerle aynı, türetildiği dosyanın özeti yazılı).
+
+- Kural: simgenin kendisi (madalyonda iç boy) 1,6 rem'in (25,6 px) altındaysa küçük boy takım, değilse ana takım
+  (`tasarim/boyali-ikon.js` `BOYALI_KUCUK_ESIK`). Boyu koddan verilen simgede takım kendiliğinden seçilir; boyu
+  stilden gelen üst çubuk madalyonlarında çağıran söyler. Mevsim madalyonu yalnız yatay telefonda (2 rem) küçük boy
+  takıma geçer.
+- Madalyon: takım artık yalnız iç kutuda boyanır (`background-clip: content-box`). Önceden yuvarlağın kenar payında
+  komşu simgelerin ucu görünebiliyordu; simgeler kutularını doldurunca bu belirginleşti ve giderildi.
+- Şehzade kartındaki başlangıç satırı (il, asker, akçe) oyun ekranındaki boyalı simgelerle aynı oldu: kale, tuğlu
+  miğfer, kese (önce çizgi simgeydi).
+
+**Erişilebilir ad.** Her simge ya adlıdır (`role="img"` ve `aria-label`) ya da süstür (`aria-hidden`) ve adı
+yanındadır: içinde durduğu düğmenin, sekmenin ya da göstergenin adı ya da yazısı; denetimin dışındaysa aynı satırın
+yazısı. Üç boyda, bütün durumlarda adsız simge çıkmadı.
+
+**Kalıcı sınama.** Mobil matris (`scripts/fetret-mobil-matris.mjs`, 11 boy x 15 durum) artık her durumda şunları da
+denetler: görünen her simgenin adı var (madde 11), 14 px'ten küçük simge yok, boyalı simge boyuna uyan takımdan
+çizilmiş (madde 12). Denetçinin öz sınamasına yedi düzenek eklendi (ana takımdan çizilen küçük simge, küçük boy
+takımdan çizilen büyük simge, etiketsiz simge, ne adlı ne süs simge, yanında adı olmayan süs simge, 14 px altı simge;
+doğru kullanılan simgede yanlış alarm yok). Birim testi (`scripts/fetret-tasarim.test.mjs` "küçük boy simge takımı")
+iki takımın sırasını, türetme özetini, eşik ile madalyon oranının kodda ve stilde aynı olduğunu sınar.
+
+**Harita işaret atlasıyla üslup** (`varlik/harita/isaret.webp`: şehir ve kale işaretleri). Atlas kalın mürekkep
+çizgili, düz boyalı işaretlerden oluşur ve koddan çizilmiş çizgi simge takımıyla (`varlik/ikon/ikonlar.svg`; aynı
+`sehir-1..3`, `kale-1..4` biçimleri) tek çizim dilindedir. Boyalı takım (ham7) kalem ve sulu boya üslubundadır;
+haritada karşılığı boyalı süsler ve hükümdar madalyonlarıdır. İkisinin ortak yanı mürekkep rengi, krem kâğıt ve kiremit
+kırmızısıdır. Küçük boy takım boyalı simgeleri küçük boyda koyu ve kalın çizgiye yaklaştırdığı için, işaret atlasının
+ağırlığına en çok orada yaklaşır. Tam aynı üslup değildir: boyalı takım Grok çizimi, işaret atlası bizim çizimimizdir.
+İkisini tek üsluba indirmek isteyen karar (bütün oyun kavramlarını çizgi simgeye çevirmek ya da işaretleri boyalı
+çizdirmek) kullanıcınındır; bu sürümde ikisi de yerinde bırakıldı.
+
+## 7. Faz 2 kapanışı: kayıt görüntüleri ve metin dondurma
+
+Tarih: 8 Aralık 2026. Görüntüler oyunun kendisinden alındı (Çelebi Mehmed, Tarihî senaryo, esnek akış; 1440x900 tek
+kat, 390x844 iki kat çözünürlük). Dosyalar bu klasörde, `faz2-<durum>-<boy>.webp`:
+
+| Durum | 1440x900 | 390x844 | Ne gösterir |
+|---|---|---|---|
+| `acilis` | var | var | Açılış: kapak (ad üst gökyüzünde), kayıtlı oyunlar (otomatik kayıt ve dolu yuva), senaryo kartları |
+| `karar` | var | var | Karar penceresi: 16:9 sahne kırpılmadan, künyede mühür, seçenekler; geniş ekranda ceviz çerçeve. Bildirim balonları pencerenin dışında (geniş ekranda altındaki boşlukta; telefonda kuyrukta, görünmez) |
+| `bildirim` | | var | Telefonda pencere kapanınca kuyruktaki balonlar sırayla görünür; üst çubukta "Bekleyen karar" çipi |
+| `oyun` | var | var | Oyun ekranı: her zaman görünen portre, boyalı madalyonlu kaynak çubuğu, harita, Zaman Çarkı; geniş ekranda Divan paneli |
+| `panel` | var (İller) | var (Divan, alt çekmece) | Panel: başlık resmi, iş düğmeleri, bedel çipleri |
+| `kayit` | var | var | Kaydet ve yükle penceresi (üç yuva) |
+
+Plandaki Faz 2 maddelerinin sınaması: (a) sekiz panel ve (b) etkileşimli Divan kartları
+`scripts/fetret-arayuz-v2-browser.mjs` bölüm 3; (c) kayıt/yükleme ve menü pencereleri bölüm 3 ve 5, anlatıcı
+`scripts/fetret-anlati-browser.mjs`, "nasıl oynanır" mobil matrisin `nasil` durumu; (d) görsel dil bölüm 6 ve §5;
+(e) bildirim kuralı bölüm 4 (1920, 1440, 1024, 768 ve 390 px); mobil matris 11 boy x 15 durum yeşil.
+
+### Metin dondurma
+
+Yeni arayüzün Türkçe metinleri bu sürümle donduruldu; çeviri (İngilizce, Lehçe) bu hâl üzerinden yapılır. Metnin
+durduğu yerler:
+
+| Yer | Ne | Sayı |
+|---|---|---|
+| `arayuz/v2/metin.js` | Kabuğun anahtarlı metinleri (`m("anahtar")`): seçim ekranı, üst çubuk, karar penceresi, harita, sekmeler | 173 anahtar |
+| `arayuz/v2/paneller.js` | Sekiz panelin metinleri, **satır içinde** (anahtarsız) | yaklaşık 145 |
+| `arayuz/v2/pencere.js` | Menü, kaydet-yükle, nasıl oynanır, ayarlar, vakayiname, kişi pencereleri, **satır içinde** | yaklaşık 70 |
+| `arayuz/v2/durum-adaptoru.js`, `ust-cubuk.js` ve öbür modüller | Durum cümleleri, ipucu başlıkları, birkaç etiket, **satır içinde** | yaklaşık 55 |
+| `veri/*.json` | Olay kartları, seçenekler, "Tarihte" notları, senaryo ve kişi metinleri | içerik; bu dondurmanın dışında |
+| `dil/tr.json`, `en.json`, `pl.json` | Eski arayüzün (`?v2=0`) sözlükleri | değişmedi |
+
+Satır içi sayılar yaklaşık değerdir (kaynak koddaki Türkçe dizgiler sayıldı). **Çeviriye başlamadan önce** satır içi
+metinler `metin.js` anahtarlarına taşınmalıdır (yaklaşık 270 dizgi); bu taşıma metni değiştirmez, yalnız yerini
+değiştirir. Çeviri oturumunun ilk işi budur; bu sürümde yapılmadı, çünkü yayından hemen önce yüzlerce satıra dokunan
+bir düzenleme oyuncuya bir şey kazandırmaz, yalnız risk getirir.
+
+## 8. Faz 5 öncesi son düzeltme: Güçler listesi haritayı örtmesin
+
+**Bulgu.** Haritanın sol altındaki `Güçler` listesi pencere 700 pikselden genişse açık başlıyordu. Ölçü pencerenin
+ölçüsüydü, harita bölmesinin değil; panelin yanında dar kalan bölmede açık liste (167 piksel en, 432 piksele dek boy)
+haritanın büyük bir parçasını, Ege kıyısındaki illeri (Aydın, Saruhan, Karesi) örtüyordu.
+
+**Düzeltme.** Liste artık harita bölmesi en az 640x480 piksel ise açık başlar (`arayuz/harita-tuval.js`
+`GUCLER_ACIK_EN_AZ`); daha dar ya da basık bölmede kapalı başlar, başlığına dokununca açılır. Basık ekranda (yüksekliği
+480 pikselden az) liste açılınca il kartı, dar ekranda olduğu gibi, çekilir (`arayuz/harita-tuval.css`).
+
+| Ekran | Harita bölmesi | Önce | Sonra |
+|---|---|---|---|
+| 768x1024 (dikey tablet) | 408x855 | açık, bölmenin eninin %41'i | kapalı |
+| 1024x768 | 604x599 | açık, %28 | kapalı |
+| 844x390 (yatay telefon) | 556x273 | açık, enin %30'u ve boyun üçte ikisi | kapalı |
+| 1280x800 | 860x631 | açık, %19 | değişmedi |
+| 1440x900 | 1008x731 | açık, %17 | değişmedi |
+| 1920x1080 | 1440x911 | açık, %12 | değişmedi |
+| Telefonlar (600 pikselden dar) | 192-412 piksel | kapalı | değişmedi |
+
+**Kalıcı denetim.** Mobil matris her boyda oyun açılınca ölçer: liste eşiğe göre açık ya da kapalı başlamalı, açık
+başladığı yerde bölmenin eninin en çok dörtte birini tutmalı (`scripts/fetret-mobil-matris.mjs`, "Harita açılışı").
+Eşik düşürülürse 1024x768'de (%28) denetim kırmızıya döner.
+
+**Dikey tablette haritanın üstündeki ve altındaki ceviz zemin.** İlk yayının (PR #407) "bilinen eksik" diye yazdığı
+bu görüntü incelendi; kusur değil, tasarım: parşömen harita ceviz bir masada durur (`veri/harita-tuval.json`
+`tuval.masa`), bölme haritadan uzunsa masanın kalanı görünür. Açılış görünümü dar ekranda iki payitahtı (Edirne,
+Bursa) ve oyuncunun ilini birlikte gösterecek yakınlıkta (1,5 kat) durur. Bölmeyi boydan boya dolduracak yakınlık
+(yaklaşık 2,2 kat) haritanın eninin yarısından azını gösterir, rakip payitahtı ekranın dışına iterdi; "ilk bakışta
+kim nerede" bilgisi boş zeminden değerlidir. Olduğu gibi bırakıldı; oyuncu çimdikle dilediği kadar yakınlaşır.

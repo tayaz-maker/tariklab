@@ -1,0 +1,29 @@
+{
+ "kaynak": "PR #404 (assets/fetret-gorseller-9) varlik/ham9/yeniden/",
+ "madalyonlar": {
+  "tahtta-3": {
+   "kaynak": "minyatur.tahtta.3.png",
+   "sha256": "b2b71350ad60b66e306f95b1b28b227d61231f503c747cca296654a77746745c",
+   "daire": [
+    782,
+    780,
+    1376
+   ],
+   "kutu": [
+    275,
+    106,
+    1288,
+    1455
+   ],
+   "cikti": {
+    "dosya": "varlik/harita/madalyon/tahtta-3.webp",
+    "boyut": [
+     128,
+     128
+    ],
+    "bayt": 5538
+   },
+   "not": "Taçlı (inci dizili çember) hükümdar sedirde: Sırbistan ve Eflak. Bizans tahtta-2'de kalır."
+  }
+ }
+}

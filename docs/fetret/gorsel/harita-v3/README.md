@@ -43,6 +43,7 @@ Betik sırası: `fetret-ham4-donustur.py`, `fetret-ham5-donustur.py`, `fetret-ha
 python3 -I scripts/fetret-ham4-donustur.py <ham4-klasörü> public/games/fetret <kagit.png>
 python3 -I scripts/fetret-ham5-donustur.py <ham5-klasörü> public/games/fetret
 python3 -I scripts/fetret-ham8-donustur.py <ham8-klasörü> public/games/fetret
+python3 -I scripts/fetret-yeniden-donustur.py <ham6/yeniden> <ham9/yeniden> public/games/fetret
 python3 -I scripts/fetret-harita-v3-uret.py public/games/fetret <ne-klasörü> --kagit <kagit.png>
 node scripts/fetret-harita-pisir.mjs
 <venv>/bin/python -I scripts/fetret-harita-yazi-uret.py
@@ -51,6 +52,9 @@ node scripts/fetret-harita-pisir.mjs
 Üretici `--kagit` ile çalıştırılınca `harita-v3.json` ve `zemin*.webp` bayt bayt aynı çıkar (belirlenimci). `--kagit`
 verilmezse geçici bir kâğıt üretir ve zemin değişir: öyle çalıştırılmaz. `harita-v3.json` her değiştiğinde pişirme
 yeniden çalıştırılır; `harita-tuval.json` içindeki `tuval.pisirme.harita` (kaynağın SHA-256'sı) bunu sınar.
+Pişirme de pratikte belirlenimcidir: değişmeyen yerin döşemeleri bayt bayt aynı çıkar (8 Aralık'ta değişikliksiz
+kaynakla denendi: 164 döşemenin 160'ı aynı, dördü ve önizleme birkaç bayt oynadı). Küçük bir değişiklikten sonra yalnız
+gerçekten değişen döşemeler işlenir; yalnız gürültüden oynayanlar `git checkout` ile geri alınır.
 
 ## Ortaçağ biçimi (M5)
 
@@ -65,7 +69,7 @@ yeniden çalıştırılır; `harita-tuval.json` içindeki `tuval.pisirme.harita`
   çevrilen dosya yeni adla taşınır; glifler değişmedi. Bölge ve güç adları aralıklı büyük harfle, şehir adları küçük.
 - **Limanlar.** Kıyıya dik yazılır, en fazla ±50° eğilir. Önemli limanlar kızıl, ötekiler siyahtır. Kuzey hep yukarıdır.
 - **Süsler.** Kartuş, rüzgâr gülü, kokalar, kadırgalar (PARTİ 16) ve köşe süsü Grok çizimidir. Dalgalar kodla
-  çizilir. Açık denizde iki deniz yılanı (PARTİ 13): Karadeniz'in doğusu ve Kıbrıs'ın kuzeyi. Gemi, pusula,
+  çizilir. Açık denizde iki deniz süsü: Karadeniz'in doğusunda deniz yılanı (PARTİ 13), Kıbrıs'ın kuzeyinde deniz canavarı (PARTİ 14 yeniden çizimi; sürüm 2'de ikinci deniz yılanının yerine geçti, ayrılmış alanı aynı kaldı). Gemi, pusula,
   kartuş, deniz adı ve tarihî deniz yolundan uzaktır; dalga ve sığlık noktaları altına girmez. Kartuşun alt kenarı
   Kastamonu'nun 78 birim kuzeyindedir: Candar sancağı en uzak görünümde de kartuşa değmez.
 - **Kabartma.** Dağ ve orman Grok damgalarıdır (PARTİ 12 ve 16: uzun sırtlarda iki sıradağ damgası dönüşümlü; kuzey
@@ -224,15 +228,39 @@ tekrar; sonuç `docs/fetret/gorsel/surum-2/faz1-olcum.json`):
 
 | Ölçü | Hedef | SVG harita (Faz 0) | Tuval haritası (Faz 1) |
 |---|---|---|---|
-| İlk boyama (yavaş 4G, gzip) | ≤ 2000 ms | 2416 ms | 680 ms |
+| İlk boyama (yavaş 4G, gzip) | ≤ 2000 ms | 2416 ms | 696 ms |
 | Harita DOM öğesi | ≤ 232 (2329'un onda biri) | 2329 | 82 |
 | Teker | kare p95 ≤ 20 ms; uzun görev 0 | p95 17,6 ms; 1 uzun görev (en uzun 112 ms) | p95 16,7 ms (en kötü tekrar 16,8 ms); 3 tekrarda 0 uzun görev |
 | Çimdik | kare p95 ≤ 20 ms; uzun görev 0 | p95 18,6 ms; 2 uzun görev (en uzun 124 ms) | p95 16,7 ms (en kötü tekrar 16,8 ms); 3 tekrarda 0 uzun görev |
 | Kaydırma | kare p95 ≤ 20 ms; uzun görev 0 | p95 18,5 ms; 0 uzun görev | p95 16,7 ms (en kötü tekrar 16,8 ms); 3 tekrarda 0 uzun görev |
-| Harita hazır (yavaş 4G; döşemeler dahil) | ölçülür, hedef yok | 6277 ms | 4939 ms |
+| Harita hazır (yavaş 4G; döşemeler dahil) | ölçülür, hedef yok | 6277 ms | 5307 ms (oyun ekranı sürüm 2 ile; Faz 1 sonunda 4939 ms) |
 
 Hareket ölçümlerinde raporlanan değer üç tekrarın ortancasıdır; kapı en kötü tekrara bakar (tek bir uzun görev kapıyı
 kırar). Uzun görev: hareket boyunca ve bırakıştan sonraki 800 ms içinde 50 ms'yi aşan ana iş parçacığı görevi.
+
+**Seyrek uzun görevlerin kökü (8 Aralık).** Kapı aynı commit'te ara sıra kırılıyordu (150 teker tekrarının 5'inde
+50-124 ms'lik tek bir görev). Kare kare tanıyla (`--tani`: her karenin işleri ve uzun animasyon kareleri; uzun görev
+çıkan her tekrar saklanır) üç neden bulundu ve kapatıldı:
+
+- **Resim çözme ana iş parçacığındaydı.** Parşömen dokusu ilk siyasi şerit çizilirken isteniyor,
+  `createImageBitmap(<img>)` ile çözülüyordu (55-75 ms). Resimler artık `fetch` + `createImageBitmap(Blob)` ile arka
+  planda çözülür (olmazsa eski yola düşer); parşömen harita kurulurken istenir.
+- **Tek başına adımlar görünümün değiştiği kareye biniyordu.** Tuval belleği ayırma ve aktarım, olay işleme +
+  dönüşümler + döşeme güncellemesiyle aynı karede 62-69 ms tutuyordu. Bu adımlar görünümün değişmediği kareye
+  ertelenir (sürekli harekette iş aç kalmasın diye en çok iki kare).
+- **Döşeme düzeyi değişince eksik döşemelerin hepsi tek karede isteniyordu** (84 ms'ye dek). Kare başına en çok dört
+  yeni döşeme istenir, görünümün ortasından başlayarak; kalanı sonraki karelerde.
+
+Düzeltmelerden sonra: tekerde 80 tekrarın 2'sinde (52 ve 76 ms), kaydırmada 60 tekrarın 2'sinde (58 ve 98 ms) tek bir
+uzun görev kaldı; çimdikte 49 tekrarda hiç yok (40'ı üçüncü düzeltmeden önce ölçüldü). Kalan sıçramalar her seferinde başka bir işe denk geliyor (tek bir
+yazının çizimi 92 ms, 0,9 megapiksellik tuvalin belleği 48 ms, hiçbir işin uzamadığı bir kare) ve **harita hiç
+çizmeyen taban ölçümünde de görülüyor** (aynı sayfada kare başına 10 ms'lik boş döngü: 80 tekrarın 1'inde 94 ms). İz
+kaydında hareket boyunca büyük çöp toplama yok (yalnız 7,5 ms'yi geçmeyen küçük toplamalar). Haritaya özgü dördüncü
+bir neden bulunamadı: kalanın en azından bir bölümü ölçüm makinesinin gürültüsüdür (4 çekirdekli sanal makine, yazılımla
+derleme). Bu makinede kapı bu yüzden kabaca beş-altı koşuda bir kırılabilir (düzeltmelerden sonraki üç koşunun
+ikisi temiz, birinde kaydırmada tek 81 ms); kırılırsa `--tani` ile hangi karenin uzadığına bakılır. Üst katmanı
+parçalara bölmek denenmedi: 0,9 megapiksellik siyasi parça da aynı sıçramayı gösterdiği için kazandırmaz, yazıların
+ek yerinde iz bırakma riski vardır.
 
 Ekran görüntüleri (tuval haritası, tarayıcı testinin çekimleri): `docs/fetret/gorsel/surum-2/faz1-390x844.jpg`,
 `faz1-yakin-390x844.jpg`, `faz1-1440x900.jpg`, `faz1-kusatma-1440x900.jpg` (Bursa kuşatması ve Kocaeli isyanı).

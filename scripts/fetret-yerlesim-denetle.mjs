@@ -15,7 +15,12 @@ const KOK = fileURLToPath(new URL("..", import.meta.url));
 const OYUN = join(KOK, "public/games/fetret");
 const oku = (yol) => readFileSync(join(OYUN, yol), "utf8");
 
-/** Kullanıcının "kullanma" listesi: ham adlarıyla. Yayındaki dosya adlarında bu kökler aranır. */
+/**
+ * Kullanıcının "kullanma" listesi: ham adlarıyla. Yayındaki dosya adlarında bu kökler aranır.
+ * Liste ilk partilerdeki asılları kasteder (ham5 madalyonu, ham7 arayüz parçaları). PARTİ 17'de (ham9) gelen yeniden
+ * çizimlerden denetimi geçenler başka adla yayındadır ve kaynakları dönüşüm kayıtlarında yazılıdır: madalyon
+ * `tahtta-3.webp` (YENIDEN-DENETIM.md), ceviz çerçeve `cerceve.webp` ve mühür `muhur.webp` (ARAYUZ-DENETIM.md §5).
+ */
 export const KULLANMA = ["minyatur.tahtta.3", "panel.cerceve.1", "dugme.1", "dugme.2", "doku.ipek_lacivert", "doku.ceviz", "muhur.2"];
 
 export function yerlesimDenetle() {

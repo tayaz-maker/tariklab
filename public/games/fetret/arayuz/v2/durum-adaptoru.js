@@ -149,7 +149,28 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     return etkiParcalari(veri, etki).map((p) => ({ metin: p.metin, ton: p.ton, yon: yonBul(p.metin) }));
   }
 
+  // Otomatik kayıt (sürüm 2): oyuncunun her kararından, her işinden ve her mevsim sonundan sonra ayrı bir anahtara
+  // yazılır; açılış ekranı "kaldığın yerden sürdür" der. Motorun üç yuvasına dokunmaz, onun kayıt metnini ve
+  // doğrulamasını kullanır. Oyun bitince silinir. Gün gün yazılmaz (hızlı saatte her gün kayıt, kareyi uzatır).
+  const OTOMATIK = `${motor.KAYIT_ANAHTARI ?? "tariklab.fetret"}.otomatik`;
+  const OTOMATIK_SEBEP = new Set(["karar", "eylem", "mevsim"]);
+  function otomatikKaydet() {
+    if (!depo || !durum || typeof motor.kayitMetni !== "function") return;
+    try {
+      if (durum.sonuc) {
+        depo.removeItem(OTOMATIK);
+        depo.removeItem(`${OTOMATIK}.bilgi`);
+        return;
+      }
+      depo.setItem(OTOMATIK, motor.kayitMetni(durum));
+      depo.setItem(`${OTOMATIK}.bilgi`, JSON.stringify({ etiket: ozet().zaman, oyuncu: durum.oyuncu }));
+    } catch {
+      /* depo dolu ya da kapalı: otomatik kayıt atlanır, oyun sürer */
+    }
+  }
+
   function bildir(sebep, ek = {}) {
+    if (OTOMATIK_SEBEP.has(sebep)) otomatikKaydet();
     for (const fn of [...aboneler]) {
       try {
         fn({ sebep, ...ek });
@@ -171,6 +192,15 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
 
   function oyunVar() {
     return durum !== null;
+  }
+
+  /** Kayıttan okunan durumu oyuna koyar (yuva ya da otomatik kayıt). */
+  function yukleneniAc(yeni) {
+    kararSakli = false;
+    durumuDegistir(yeni, "yukle", {});
+    saatKur();
+    bildir("saat", {});
+    return { tamam: true };
   }
 
   const ozet = () => (onbellek.ozet ??= motor.ozet(durum, veri));
@@ -1114,11 +1144,31 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       if (!depo) return { tamam: false, hata: "Kayıt okunamıyor." };
       const r = motor.yuvadanYukle(depo, n, veri);
       if (!r.tamam) return r;
-      kararSakli = false;
-      durumuDegistir(r.durum, "yukle", {});
-      saatKur();
-      bildir("saat", {});
-      return { tamam: true };
+      return yukleneniAc(r.durum);
+    },
+
+    /** Otomatik kaydın özeti (açılış ekranı için): { zaman, sehzade, sehzadeAd } ya da null. */
+    otomatikKayit() {
+      if (!depo) return null;
+      try {
+        const ham = depo.getItem(`${OTOMATIK}.bilgi`);
+        if (!ham || !depo.getItem(OTOMATIK)) return null;
+        const b = JSON.parse(ham);
+        return veri.sehzade[b?.oyuncu] ? { zaman: b.etiket ?? null, sehzade: b.oyuncu, sehzadeAd: ad(b.oyuncu) } : null;
+      } catch {
+        return null;
+      }
+    },
+
+    otomatikYukle() {
+      if (!depo || typeof motor.kayittanYukle !== "function") return { tamam: false, hata: "Kayıt okunamıyor." };
+      try {
+        const metin = depo.getItem(OTOMATIK);
+        if (!metin) return { tamam: false, hata: "Otomatik kayıt yok." };
+        return yukleneniAc(motor.kayittanYukle(metin, veri));
+      } catch (e) {
+        return { tamam: false, hata: e?.message ?? "Kayıt okunamadı." };
+      }
     },
 
     kayitSil(n) {
