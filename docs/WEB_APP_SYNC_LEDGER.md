@@ -1944,3 +1944,12 @@ On the owner's instruction, `public/credits.html` and `CREDITS_EN` / `CREDITS_PL
 ## 2026-12-03 — Portal: FETRET listed with the live games
 
 FETRET 1402-1413 joins the home page under Strategy (`src/lib/games.ts`: live entry, strategy shelf, HTML5 list), plays at `/oyna/fetret`, and is listed on `public/credits.html`, in the EN/PL catalogue and credits copies (`src/lib/i18n.ts`, `public/i18n/tlab-i18n.js`), in `public/sitemap.xml` and in `docs/README.md`. New icon in `src/components/portal/game-icons.tsx`. The game's entry screen links back to `/`. Pinned catalogue tests now expect 9 live games, 19 HTML5 games and 21 catalogue entries.
+
+## 2026-12-08 — FETRET release 2: map engine, game screen, painted icons
+
+FETRET 1402-1413 (`public/games/fetret/`, played at `/oyna/fetret`) gets its second release from the `fetret/surum-2` branch. Web only; no app-side change is needed.
+
+- **Map:** the canvas renderer (`arayuz/harita-tuval.js`, baked WebP tiles under `varlik/harita/doseme/`) is the default map; the SVG map stays reachable with `?harita=v3`. Zoom no longer freezes: no long task after wheel or pinch, frame p95 18.5 ms on a 4x-slowed CPU at 390x844.
+- **Game screen:** time controls moved to a bottom "Zaman Çarkı" bar; the top bar shows painted medallion icons; eight panels (Divan, İller, Saray, Aile, Ordu, Diplomasi, Entrika, Defter) are filled and every engine action is a button; new windows for menu, save and load (three slots, browser storage), how to play, settings, chronicle with the AI narrator (`/api/ai/fetret`, falls back to the built-in text), and person details.
+- **Art:** 88 more event scenes (119 in total, every one of the 306 cards mapped), a 35-icon painted atlas and six panel banners under `varlik/arayuz/`. Raw Grok files are not shipped; audits are in `docs/fetret/gorsel/surum-2/`. Commercial-use terms of the Grok images remain unverified (owner to check), as recorded in `docs/fetret/LICENSES.md` and `docs/ip/ASSET_REGISTER.csv` (A031, A038, A039).
+- **Engine:** untouched apart from earlier bug fixes; saves from release 1 still load.
