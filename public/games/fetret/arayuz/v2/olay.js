@@ -35,22 +35,25 @@ function bant(karar) {
     return h("div", { class: "v2-olay-bant v2-olay-bant-portre", style: { "--sehzade": `var(--sehzade-${id})` } }, h("span", { class: ["v2-desen-serit", `desen-${id}`], "aria-hidden": "true" }), portreResmi(id, { boy: "bant", ad: karar.esirAd ?? karar.kimdenAd ?? "" }));
   }
   const gorsel = karar.gorsel ?? TEMA_GORSELI[karar.tema];
-  if (gorsel) return resimBandi(OLAY_KOK, gorsel);
+  if (gorsel) return resimBandi(OLAY_KOK, gorsel, ikon(TEMA_SIMGESI[karar.tema] ?? "olay", { sinif: "v2-olay-bant-simge" }));
   return h("div", { class: "v2-olay-bant v2-olay-bant-sus", "aria-hidden": "true" }, ikon(TEMA_SIMGESI[karar.tema] ?? "olay", { sinif: "v2-olay-bant-simge" }));
 }
 
-/** 16:9 resim bandı (olay ya da son görseli); dar ekranda @sm boyu. Süs: alt metni boş. */
-function resimBandi(kok, ad) {
-  return h(
+/**
+ * 16:9 sahne bandı (olay ya da son görseli). Sahne KIRPILMAZ: bant her ekranda 16:9'dur (v2-ek.css); dar ekranda @sm
+ * boyu iner. Süs: alt metni boş. Resim gelene dek ve gelmezse (`v2-olay-bant-yok`) lacivert zeminde `simge` (tema
+ * simgesi öğesi) görünür; pencerenin boyu resim gelince değişmez.
+ */
+function resimBandi(kok, ad, simge) {
+  const resim = h("img", { src: `${kok}${ad}.webp`, alt: "", width: 1280, height: 720, decoding: "async" });
+  const serit = h(
     "div",
-    { class: "v2-olay-bant" },
-    h(
-      "picture",
-      {},
-      h("source", { media: "(max-width: 700px)", srcset: `${kok}${ad}@sm.webp` }),
-      h("img", { src: `${kok}${ad}.webp`, alt: "", width: 1280, height: 720, decoding: "async" }),
-    ),
+    { class: "v2-olay-bant v2-olay-bant-sahne" },
+    h("span", { class: "v2-olay-bant-bekle", "aria-hidden": "true" }, simge),
+    h("picture", {}, h("source", { media: "(max-width: 700px)", srcset: `${kok}${ad}@sm.webp` }), resim),
   );
+  resim.addEventListener("error", () => serit.classList.add("v2-olay-bant-yok"), { once: true });
+  return serit;
 }
 
 function satirOgesi(s, { olasilik = false } = {}) {
@@ -159,25 +162,35 @@ function kararIcerigi(karar, baslikId, metinId, sec, sakla) {
     h(
       "div",
       { class: "v2-olay-govde" },
-      h("p", { class: "v2-olay-ust" }, karar.zaman ? h("span", {}, karar.zaman) : null, karar.kuyruk > 1 ? h("span", { class: "v2-olay-kuyruk" }, m("olay.kuyruk", { n: karar.kuyruk })) : null),
-      h("h2", { class: "v2-olay-baslik", id: baslikId, tabindex: "-1" }, baslik),
-      metin ? h("p", { class: "v2-olay-metin", id: metinId }, metin) : null,
-      ek,
+      // İki bölüm: anlatı (zaman, başlık, metin) ve karar (seçenekler, "Tarihte" notu, haritaya bak). Dar ekranda alt
+      // alta dururlar; geniş ya da alçak ekranda sahneli pencerede anlatı sahnenin altına, karar sağ sütuna geçer.
       h(
         "div",
-        { class: "v2-secenekler", role: "group", "aria-labelledby": baslikId },
-        karar.secenekler.map((s) => secenekDugmesi(karar.tip === "ahit" && !s.etkiSatirlari.length ? { ...s, etkiSatirlari: ahitSatirlari(karar, s.id) } : s, sec)),
-        (karar.kapaliSecenekler ?? []).map((s) => h("div", { class: "v2-secenek v2-secenek-kapali", "aria-disabled": "true" }, h("span", { class: "v2-secenek-ust" }, h("span", { class: "v2-secenek-metin" }, s.metin), h("span", { class: "v2-secenek-etiket" }, ikon("kilit", { sinif: "ikon-kucuk" }), m("olay.kapali"))))),
+        { class: "v2-olay-anlati" },
+        h("p", { class: "v2-olay-ust" }, karar.zaman ? h("span", {}, karar.zaman) : null, karar.kuyruk > 1 ? h("span", { class: "v2-olay-kuyruk" }, m("olay.kuyruk", { n: karar.kuyruk })) : null),
+        h("h2", { class: "v2-olay-baslik", id: baslikId, tabindex: "-1" }, baslik),
+        metin ? h("p", { class: "v2-olay-metin", id: metinId }, metin) : null,
+        ek,
       ),
-      tarihteNotu(karar),
-      h("div", { class: "v2-olay-alt" }, h("button", { type: "button", class: "dgm", "data-is": "karar-sakla", onclick: sakla }, ikon("katman"), m("olay.sakla"))),
+      h(
+        "div",
+        { class: "v2-olay-karar" },
+        h(
+          "div",
+          { class: "v2-secenekler", role: "group", "aria-labelledby": baslikId },
+          karar.secenekler.map((s) => secenekDugmesi(karar.tip === "ahit" && !s.etkiSatirlari.length ? { ...s, etkiSatirlari: ahitSatirlari(karar, s.id) } : s, sec)),
+          (karar.kapaliSecenekler ?? []).map((s) => h("div", { class: "v2-secenek v2-secenek-kapali", "aria-disabled": "true" }, h("span", { class: "v2-secenek-ust" }, h("span", { class: "v2-secenek-metin" }, s.metin), h("span", { class: "v2-secenek-etiket" }, ikon("kilit", { sinif: "ikon-kucuk" }), m("olay.kapali"))))),
+        ),
+        tarihteNotu(karar),
+        h("div", { class: "v2-olay-alt" }, h("button", { type: "button", class: "dgm", "data-is": "karar-sakla", onclick: sakla }, ikon("katman"), m("olay.sakla"))),
+      ),
     ),
   ];
 }
 
 function sonIcerigi(son, baslikId, yeniOyun) {
   return [
-    son.gorsel ? resimBandi(SON_KOK, son.gorsel) : son.kazanan ? h("div", { class: "v2-olay-bant v2-olay-bant-portre", style: { "--sehzade": `var(--sehzade-${son.kazanan})` } }, h("span", { class: ["v2-desen-serit", `desen-${son.kazanan}`], "aria-hidden": "true" }), portreResmi(son.kazanan, { boy: "bant", ad: son.kazananAd ?? "" })) : h("div", { class: "v2-olay-bant v2-olay-bant-sus", "aria-hidden": "true" }, ikon("sure", { sinif: "v2-olay-bant-simge" })),
+    son.gorsel ? resimBandi(SON_KOK, son.gorsel, ikon("defter", { sinif: "v2-olay-bant-simge" })) : son.kazanan ? h("div", { class: "v2-olay-bant v2-olay-bant-portre", style: { "--sehzade": `var(--sehzade-${son.kazanan})` } }, h("span", { class: ["v2-desen-serit", `desen-${son.kazanan}`], "aria-hidden": "true" }), portreResmi(son.kazanan, { boy: "bant", ad: son.kazananAd ?? "" })) : h("div", { class: "v2-olay-bant v2-olay-bant-sus", "aria-hidden": "true" }, ikon("sure", { sinif: "v2-olay-bant-simge" })),
     h(
       "div",
       { class: "v2-olay-govde" },
@@ -254,10 +267,12 @@ export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () 
     pencere?.remove();
     const baslikId = kimlik("olay-baslik");
     const metinId = kimlik("olay-metin");
+    const icerik = son ? sonIcerigi(son, baslikId, yeniOyun) : kararIcerigi(goster, baslikId, metinId, sec, () => A.kararSakla());
+    const sahneli = icerik[0].classList.contains("v2-olay-bant-sahne");
     pencere = h(
       "section",
-      { class: ["v2-olay", son ? "v2-olay-son" : `v2-olay-${goster.tip}`], role: "dialog", "aria-modal": "true", "aria-labelledby": baslikId, "aria-describedby": son ? null : metinId, "data-is": "olay-penceresi" },
-      son ? sonIcerigi(son, baslikId, yeniOyun) : kararIcerigi(goster, baslikId, metinId, sec, () => A.kararSakla()),
+      { class: ["v2-olay", son ? "v2-olay-son" : `v2-olay-${goster.tip}`, sahneli ? "v2-olay-sahneli" : null], role: "dialog", "aria-modal": "true", "aria-labelledby": baslikId, "aria-describedby": son ? null : metinId, "data-is": "olay-penceresi" },
+      icerik,
     );
     if (!pencere.querySelector(`#${metinId}`)) pencere.removeAttribute("aria-describedby");
     katman.hidden = false;

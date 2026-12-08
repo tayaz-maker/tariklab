@@ -1392,3 +1392,106 @@ html[data-hareket="az"] *::after {
     height: 3rem;
   }
 }
+
+/* ===================================================================== karar penceresi: sahne kırpılmadan
+   Olay sahneleri 16:9 çizilir ve öyle gösterilir (ana plan Faz 4b): bant her ekranda 16:9'dur, resim kırpılmaz.
+   Dar ve yüksek ekranda (dik telefon, dik tablet) sahne üstte, anlatı ve seçenekler altında tek sütundur. Geniş ya da
+   alçak ekranda (masaüstü, yatay telefon) iki sütun: solda sahne ve anlatı, sağda seçenekler. Böylece sahne tam
+   görünürken ilk seçenek kaydırmadan ekrandadır. */
+.v2-olay-bant.v2-olay-bant-sahne {
+  box-sizing: content-box; /* oran resmin kutusuna uygulanır; alttaki yaldız çizgi resimden yemez */
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.v2-olay-bant-sahne picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.v2-olay-bant-sahne picture img {
+  display: block;
+}
+
+/* Yer tutucu: resim gelene dek resmin arkasında, gelmezse tek başına görünür. Bant boyunu korur: pencere zıplamaz. */
+.v2-olay-bant-bekle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--zemin-koyu) var(--doku-deniz);
+  background-size: var(--doku-boyut);
+  color: var(--metin-baslik-koyu-zemin);
+}
+
+.v2-olay-bant-yok picture {
+  display: none;
+}
+
+.v2-olay-anlati,
+.v2-olay-karar {
+  display: grid;
+  align-content: start;
+  gap: var(--bosluk-3);
+  min-width: 0;
+}
+
+@media (min-width: 1024px), (max-height: 480px) and (orientation: landscape), (min-width: 700px) and (max-height: 700px) {
+  .v2-olay-sahneli:not(.v2-olay-son) {
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+    /* "auto" değil: bant taşmayı gizlediği için en küçük boyu sıfır sayılır ve boyu belli pencerede (telefon) satır
+       anlatıya yer açmak için sahnenin altına kadar daralırdı. */
+    grid-template-rows: min-content 1fr;
+    width: min(70rem, 100%);
+  }
+
+  .v2-olay-sahneli:not(.v2-olay-son) > .v2-olay-bant {
+    grid-area: 1 / 1;
+  }
+
+  /* Gövde kutusu aradan çekilir: anlatı sahnenin altına, karar sağ sütuna (iki satır boyunca) oturur. */
+  .v2-olay-sahneli:not(.v2-olay-son) > .v2-olay-govde {
+    display: contents;
+  }
+
+  .v2-olay-sahneli:not(.v2-olay-son) .v2-olay-anlati {
+    grid-area: 2 / 1;
+    padding: var(--bosluk-4) var(--bosluk-5) var(--bosluk-5);
+  }
+
+  .v2-olay-sahneli:not(.v2-olay-son) .v2-olay-karar {
+    grid-area: 1 / 2 / span 2;
+    padding: var(--bosluk-4) var(--bosluk-5) var(--bosluk-5) var(--bosluk-4);
+    border-left: var(--cizgi-ince) solid var(--cerceve-yaldiz);
+  }
+}
+
+/* Alçak ekranda oyun sonu da yan yana: sahne solda tam, yazı ve "yeni oyun" sağda. Yüksek ekranda tek sütun kalır. */
+@media (max-height: 480px) and (orientation: landscape), (min-width: 700px) and (max-height: 700px) {
+  .v2-olay-son.v2-olay-sahneli {
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+    align-items: center;
+    width: min(70rem, 100%);
+  }
+
+  .v2-olay-son.v2-olay-sahneli > .v2-olay-bant {
+    border-bottom: 0;
+    border-right: var(--cizgi-kalin) solid var(--cerceve-yaldiz);
+  }
+}
+
+/* Yatay telefon: sahne sütunu daralır, dolgu küçülür; seçenekler sağda geniş kalır. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .v2-olay-sahneli:not(.v2-olay-son),
+  .v2-olay-son.v2-olay-sahneli {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .v2-olay-sahneli:not(.v2-olay-son) .v2-olay-anlati,
+  .v2-olay-sahneli:not(.v2-olay-son) .v2-olay-karar {
+    padding: var(--bosluk-3);
+  }
+}

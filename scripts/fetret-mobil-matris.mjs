@@ -401,6 +401,35 @@ const telefonMu = (g, y) => g < 600 && !yatayTelefonMu(g, y);
 /** Yatay telefonda üst çubuk en çok iki satır olmalı (ARAYUZ-V2.md §7). */
 const ustSatirSiniri = (g, y) => (yatayTelefonMu(g, y) ? 2 : null);
 
+/**
+ * Karar penceresindeki olay sahnesi (sayfada çalışır). Sahne 16:9 çizilir ve KIRPILMADAN gösterilir (ana plan Faz 4b):
+ * resim kutusu 16:9 olmalı, başlığın üstüne binmemeli, pencereden taşmamalı. Geniş ya da alçak ekranda pencere iki
+ * sütundur: seçenekler sahnenin yanında durur ve ilki kaydırmadan görünür. Sahne yoksa null döner.
+ */
+function sahneDenetle() {
+  const pencere = document.querySelector("[data-is=olay-penceresi]");
+  const bant = pencere?.querySelector(".v2-olay-bant-sahne");
+  if (!bant) return null;
+  const kutu = (e) => e.getBoundingClientRect();
+  const resim = bant.querySelector("img");
+  const [r, p, baslik] = [kutu(resim), kutu(pencere), kutu(pencere.querySelector(".v2-olay-baslik"))];
+  const sorunlar = [];
+  const oran = r.width / r.height;
+  if (!(Math.abs(oran - 16 / 9) <= 0.01)) sorunlar.push(`sahne kırpılıyor: resim kutusu ${Math.round(r.width)}x${Math.round(r.height)} (oran ${oran.toFixed(3)}, 16:9 olmalı)`);
+  if (!resim.naturalWidth) sorunlar.push("sahne resmi yüklenmedi");
+  else if (Math.abs(resim.naturalWidth / resim.naturalHeight - 16 / 9) > 0.01) sorunlar.push(`sahne dosyası 16:9 değil: ${resim.naturalWidth}x${resim.naturalHeight}`);
+  if (baslik.top < r.bottom - 1 && baslik.left < r.right - 1 && baslik.right > r.left + 1) sorunlar.push(`sahne başlığın üstüne biniyor (sahne altı ${Math.round(r.bottom)}, başlık üstü ${Math.round(baslik.top)})`);
+  if (r.left < p.left - 1 || r.right > p.right + 1) sorunlar.push(`sahne pencereden taşıyor (${Math.round(r.left)}..${Math.round(r.right)}, pencere ${Math.round(p.left)}..${Math.round(p.right)})`);
+  const ilk = pencere.querySelector(".v2-secenek");
+  const ikiSutun = innerWidth >= 1024 || (innerHeight <= 480 && innerWidth > innerHeight) || (innerWidth >= 700 && innerHeight <= 700);
+  if (ilk && ikiSutun) {
+    const s = kutu(ilk);
+    if (s.left < r.right - 1) sorunlar.push(`geniş ya da alçak ekranda seçenekler sahnenin yanında değil (seçenek solu ${Math.round(s.left)}, sahne sağı ${Math.round(r.right)})`);
+    if (s.top > innerHeight - 24) sorunlar.push(`ilk seçenek kaydırmadan görünmüyor (üstü ${Math.round(s.top)}, ekran ${innerHeight})`);
+  } else if (ilk && Math.abs(r.width - pencere.clientWidth) > 2) sorunlar.push(`tek sütunda sahne pencere genişliğinde değil (${Math.round(r.width)}, pencere ${pencere.clientWidth})`);
+  return sorunlar;
+}
+
 async function durumDenetle({ sayfa, hatalar, g, y, durum, oyun, sonuc }) {
   // Kısa bildirimler geçicidir; denetimi örtmesin diye kaldırılır.
   await sayfa.evaluate(() => document.querySelectorAll(".v2-bildirim").forEach((b) => b.remove()));
@@ -455,6 +484,11 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
       odak: !!document.activeElement?.closest("[data-is=olay-penceresi]"),
     }));
     assert.deepEqual(modal, { govde: true, alt: true, odak: true }, `${g}x${y}: pencere açıkken gövde inert ve odak pencerede olmalı`);
+    // Olay sahnesi kırpılmadan (16:9) görünür; "Tarihte" notu açılmadan, pencerenin ilk hâlinde ölçülür.
+    await sayfa.waitForFunction(() => document.querySelector("[data-is=olay-penceresi] .v2-olay-bant-sahne img")?.complete !== false, null, { timeout: 15000 });
+    const sahne = await sayfa.evaluate(sahneDenetle);
+    assert.ok(sahne, `${g}x${y}: açılış kararında olay sahnesi olmalı (her kartın görseli var)`);
+    tumSorunlar.push(...sahne.map((x) => `${g}x${y} karar: ${x}`));
     // "Tarihte" notu (kaynak künyeleri ve bağlantıları) açık denetlenir: kapalıyken içi hiç ölçülmezdi.
     const acilanNot = await sayfa.evaluate(() => {
       const l = [...document.querySelectorAll("[data-is=olay-penceresi] details")];
@@ -932,6 +966,23 @@ sonuc.push({ davranis: davranis.join("; ") });
   beklenen.push([/^üst çubuk [3-9] satır/, "üç satıra inen üst çubuk"]);
   assert.ok(sonra.some((s) => /^üst çubuk [3-9] satır/.test(s)), `öz sınama: "üç satıra inen üst çubuk" yakalanmadı.\n${sonra.join("\n")}`);
   await yatay.close();
+
+  // Olay sahnesi: eski şerit görünümü (kırpılan sahne) ve başlığın üstüne binen sahne yakalanmalı.
+  const genis = await tarayici.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  const s3 = await genis.newPage();
+  await s3.goto(`${adres}?v2=1&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
+  await s3.waitForSelector("[data-is=olay-penceresi] .v2-olay-bant-sahne img", { timeout: 15000 });
+  await s3.waitForFunction(() => document.querySelector("[data-is=olay-penceresi] .v2-olay-bant-sahne img").complete, null, { timeout: 15000 });
+  assert.deepEqual(await s3.evaluate(sahneDenetle), [], "öz sınama: temiz sahne kusurlu sayıldı");
+  await s3.evaluate(() => (document.querySelector(".v2-olay-bant-sahne").style.cssText = "aspect-ratio:auto;height:6rem"));
+  const serit = await s3.evaluate(sahneDenetle);
+  beklenen.push([/^sahne kırpılıyor/, "kırpılan sahne"]);
+  assert.ok(serit.some((x) => /^sahne kırpılıyor/.test(x)), `öz sınama: "kırpılan sahne" yakalanmadı.\n${serit.join("\n")}`);
+  await s3.evaluate(() => (document.querySelector(".v2-olay-bant-sahne").style.cssText = "margin-bottom:-6rem"));
+  const binen = await s3.evaluate(sahneDenetle);
+  beklenen.push([/^sahne başlığın üstüne biniyor/, "başlığa binen sahne"]);
+  assert.ok(binen.some((x) => /^sahne başlığın üstüne biniyor/.test(x)), `öz sınama: "başlığa binen sahne" yakalanmadı.\n${binen.join("\n")}`);
+  await genis.close();
   sonuc.push({ ozSinama: beklenen.length });
 }
 

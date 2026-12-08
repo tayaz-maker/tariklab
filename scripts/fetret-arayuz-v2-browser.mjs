@@ -248,7 +248,7 @@ try {
   //    kapanınca gösterilir (telefonda pencere tam ekrandır).
   const BALONLAR = ["Deneme 1: Edirne'den gelen ulak, uç beylerinin sancak açtığını haber verdi.", "Deneme 2: hazine sayımı bitti."];
   const yerler = [];
-  for (const gorunum of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 768, height: 1024 }, { width: 390, height: 844 }]) {
+  for (const gorunum of [{ width: 1920, height: 1080 }, { width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 768, height: 1024 }, { width: 390, height: 844 }]) {
     const { baglam, sayfa, hatalar } = await oyunAc("sehzade=mehmed&mod=esnek&tohum=v2-bildirim", gorunum);
     const ad = `${gorunum.width}x${gorunum.height}`;
     assert.ok(await pencereAcik(sayfa), `${ad}: oyun karar penceresiyle açılır`);
@@ -280,11 +280,16 @@ try {
     const acik = await durum();
     assert.equal(acik.pencereler.length, 1, `${ad}: karar penceresi açık`);
     serbest(acik, "karar penceresi açık");
-    if (gorunum.width >= 1200) {
-      assert.equal(acik.yer, "yan", `${ad}: geniş ekranda balonlar pencerenin yanında durur`);
+    // Sahneli karar penceresi geniştir (iki sütun, 70rem): yanında balona yer ancak çok geniş ekranda kalır. 1440 px'te
+    // balon pencerenin altındaki ya da üstündeki boşluğa sığdığı kadar görünür, sığmayan kuyrukta bekler.
+    if (gorunum.width >= 1900) {
+      assert.equal(acik.yer, "yan", `${ad}: çok geniş ekranda balonlar pencerenin yanında durur`);
       assert.equal(acik.balonlar.length, 2, `${ad}: pencerenin yanında iki balon da görünür`);
-      if (cikti) await sayfa.screenshot({ path: resolve(cikti, `4-bildirim-${gorunum.width}-pencere.png`) });
+    } else if (gorunum.width >= 1200) {
+      assert.notEqual(acik.yer, "yan", `${ad}: pencerenin yanında balona yer yok`);
+      assert.ok(acik.balonlar.length < 2, `${ad}: sığmayan balon kuyrukta bekler`);
     }
+    if (cikti && gorunum.width >= 1200) await sayfa.screenshot({ path: resolve(cikti, `4-bildirim-${gorunum.width}-pencere.png`) });
     if (gorunum.width < 600) {
       assert.equal(acik.yer, "yok", `${ad}: telefonda pencerenin dışında yer yok`);
       assert.equal(acik.balonlar.length, 0, `${ad}: telefonda pencere açıkken balon görünmez (kuyrukta bekler)`);
@@ -401,6 +406,48 @@ try {
   }
   console.log("Açılış ekranı: kapak yükleniyor, ad üst gökyüzünde; otomatik kayıt ve dolu yuva listeleniyor, ikisi de yükleniyor (1440 ve 390 px).");
   console.log(`Kapak adının gerçek piksellere karşı en düşük kontrastı (eşik 3): ${kapakOlcumleri.join("; ")}.`);
+
+  // 6) Olay sahnesi: karar penceresinde 16:9 ve kırpılmadan; sahne gelmezse aynı boyda yer tutucu (tema simgesi)
+  //    görünür, pencere zıplamaz ve karar yine verilebilir.
+  const sahneOlcumleri = [];
+  for (const gorunum of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const ad = `${gorunum.width}px`;
+    const baglam = await tarayici.newContext({ viewport: gorunum, deviceScaleFactor: 1, hasTouch: gorunum.width < 900 });
+    const olc = (sayfa) =>
+      sayfa.evaluate(() => {
+        const pencere = document.querySelector('[data-is="olay-penceresi"]');
+        const bant = pencere.querySelector(".v2-olay-bant-sahne");
+        const kutu = (e) => e.getBoundingClientRect();
+        const [b, bekle, simge, ilk] = [kutu(bant.querySelector("picture")), kutu(bant.querySelector(".v2-olay-bant-bekle")), kutu(bant.querySelector(".v2-olay-bant-bekle svg")), kutu(pencere.querySelector(".v2-secenek"))];
+        const resim = bant.querySelector("img");
+        return { yok: bant.classList.contains("v2-olay-bant-yok"), resimGorunur: getComputedStyle(bant.querySelector("picture")).display !== "none", dogal: resim.naturalWidth, resimOran: b.width ? b.width / b.height : 0, bekleOran: bekle.width / bekle.height, bantBoy: Math.round(bekle.height), simge: Math.round(simge.width), ilkUst: Math.round(ilk.top) };
+      });
+    const sahneli = await baglam.newPage();
+    await sahneli.goto(`${adres}?sehzade=isa&mod=tarihi&tohum=v2-sahne`, { waitUntil: "load" });
+    await sahneli.waitForSelector('[data-is="olay-penceresi"] .v2-olay-bant-sahne img', { timeout: 30000 });
+    await sahneli.waitForFunction(() => document.querySelector('[data-is="olay-penceresi"] .v2-olay-bant-sahne img').naturalWidth > 0, null, { timeout: 15000 });
+    const tam = await olc(sahneli);
+    assert.ok(!tam.yok && tam.resimGorunur && tam.dogal > 0, `${ad}: sahne yüklenir (${JSON.stringify(tam)})`);
+    assert.ok(Math.abs(tam.resimOran - 16 / 9) <= 0.01, `${ad}: sahne 16:9, kırpılmaz (${JSON.stringify(tam)})`);
+    if (cikti) await sahneli.screenshot({ path: resolve(cikti, `6-karar-sahne-${gorunum.width}.png`) });
+    await sahneli.close();
+
+    const sahnesiz = await baglam.newPage();
+    await sahnesiz.route("**/varlik/olay/**", (istek) => istek.abort());
+    await sahnesiz.goto(`${adres}?sehzade=isa&mod=tarihi&tohum=v2-sahne`, { waitUntil: "load" });
+    await sahnesiz.waitForSelector('[data-is="olay-penceresi"] .v2-olay-bant-yok', { timeout: 30000 });
+    const bos = await olc(sahnesiz);
+    assert.ok(bos.yok && !bos.resimGorunur, `${ad}: sahne gelmeyince resim gizlenir (${JSON.stringify(bos)})`);
+    assert.ok(Math.abs(bos.bekleOran - 16 / 9) <= 0.01 && bos.bantBoy === tam.bantBoy, `${ad}: yer tutucu sahneyle aynı boyda, pencere zıplamaz (${JSON.stringify({ bos, tam })})`);
+    assert.ok(bos.simge >= 24, `${ad}: yer tutucuda tema simgesi görünür (${JSON.stringify(bos)})`);
+    assert.equal(bos.ilkUst, tam.ilkUst, `${ad}: seçenekler sahne gelmese de aynı yerde`);
+    if (cikti) await sahnesiz.screenshot({ path: resolve(cikti, `6-karar-yer-tutucu-${gorunum.width}.png`) });
+    await sahnesiz.locator('[data-is="olay-penceresi"] .v2-secenek:not([disabled])').first().click();
+    await sahnesiz.waitForFunction(() => !document.querySelector('[data-is="olay-penceresi"] .v2-olay-bant-yok') || document.querySelector('[data-is="olay-penceresi"]') === null, null, { timeout: 10000 }).catch(() => {});
+    sahneOlcumleri.push(`${ad} sahne ${tam.bantBoy} px (oran ${tam.resimOran.toFixed(3)})`);
+    await baglam.close();
+  }
+  console.log(`Olay sahnesi kırpılmıyor (16:9), gelmezse aynı boyda yer tutucu: ${sahneOlcumleri.join("; ")}.`);
   console.log("FETRET arayüz v2 tarayıcı testi geçti.");
 } finally {
   await tarayici.close();

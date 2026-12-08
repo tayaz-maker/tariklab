@@ -85,12 +85,16 @@ function bildirimAlaniKur(kok) {
     el.remove();
     if (sonraki) bosalt();
   }
-  /** Balonu gösterir; pencerenin dışındaki yere sığmazsa göstermez (false). Sığmayan eski balonlar kalkar. */
+  /**
+   * Balonu gösterir. Pencere açıkken pencerenin dışındaki yere, görünen balonlarla birlikte sığmazsa göstermez (false):
+   * çağıran kuyruğa koyar, görünenin süresi dolunca ya da pencere kapanınca sırası gelir; görünen balon okunmadan
+   * silinmez. Pencere yokken sığmayan en eski balonlar kalkar.
+   */
   function goster(b) {
     const el = h("p", { class: ["v2-bildirim", `v2-bildirim-${b.tur}`] }, b.metin);
     alan.append(el);
-    sigdir();
-    if (pencereAcik() && icerikBoyu() > alan.clientHeight + 1) {
+    if (!pencereAcik()) sigdir();
+    else if (icerikBoyu() > alan.clientHeight + 1) {
       el.remove();
       return false;
     }
@@ -315,6 +319,9 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       const kokStil = document.documentElement.style;
       kokStil.setProperty("--v2-ust-yukseklik", `${Math.ceil(ust.kok.getBoundingClientRect().height)}px`);
       kokStil.setProperty("--v2-alt-yukseklik", `${Math.ceil(alt.getBoundingClientRect().height)}px`);
+      // Çubukların boyu değişince pencere katmanı, onunla da açık pencere yer değiştirir (boyu değişmeden): balon
+      // alanı eski yerinde kalıp pencereyi örtmesin diye yeniden ölçülür.
+      bildir.yerlestir();
     });
     boyGozlem.observe(ust.kok);
     boyGozlem.observe(alt);
