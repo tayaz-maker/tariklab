@@ -1495,3 +1495,52 @@ html[data-hareket="az"] *::after {
     padding: var(--bosluk-3);
   }
 }
+
+/* ------------------------------------------------------------------ künye, mühür ve ceviz çerçeve
+   Görsel dilin iki eksik öğesi (Faz 2 d): pencere künyesinin sağ üstünde mum mühür ve masaüstü pencerelerinde
+   gönyeli ceviz çerçeve. İkisi de PARTİ 17 (ham9) yeniden çizimlerinden çevrildi (varlik/arayuz/DONUSUM-ham9.json).
+   Mühür süstür (aria-hidden); künye ona sağda yer ayırır, yazı altına girmez. */
+.v2-olay-kunye {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--bosluk-3);
+  min-width: 0;
+  min-height: 3rem;
+  padding-inline-end: 3.75rem;
+}
+
+.v2-olay-muhur {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: 3rem;
+  aspect-ratio: 1;
+  background: url("../../varlik/arayuz/muhur.webp") center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--renk-murekkep) 40%, transparent));
+  pointer-events: none;
+}
+
+/* Telefon kiplerinde pencere tam ekran sayfadır, çerçevesi yoktur; çerçeve yalnız ortada duran pencerede. */
+@media (min-width: 600px) and (min-height: 480.02px) {
+  .v2-olay,
+  .v2-pencere {
+    border: 0.625rem solid var(--renk-sepya);
+    border-image: url("../../varlik/arayuz/cerceve.webp") 64 / 0.625rem stretch;
+    border-radius: 0;
+    box-shadow:
+      0 0 0 var(--cizgi-ince) var(--renk-yaldiz-koyu),
+      var(--golge-pencere);
+  }
+}
+
+@media (max-width: 599.98px), (max-height: 480px) and (orientation: landscape) {
+  .v2-olay-kunye {
+    min-height: 2.5rem;
+    padding-inline-end: 3.125rem;
+  }
+
+  .v2-olay-muhur {
+    width: 2.5rem;
+  }
+}

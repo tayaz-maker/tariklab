@@ -456,9 +456,15 @@ test("boyalı simge: arayüzün istediği her simge takımda var", async () => {
 
 test("arayüz resimleri: başlık resimleri 3:1, iki boyda ve bütçe içinde; kayıtta ham kaynağı var", () => {
   const klasor = join(VARLIK, "arayuz");
-  const donusum = JSON.parse(oku(join(klasor, "DONUSUM.json")));
+  // İki kayıt: ham7 takımı (DONUSUM.json) ve PARTİ 17 düzeltmelerinden eklenenler (DONUSUM-ham9.json).
+  const donusum = { dosyalar: { ...JSON.parse(oku(join(klasor, "DONUSUM.json"))).dosyalar, ...JSON.parse(oku(join(klasor, "DONUSUM-ham9.json"))).dosyalar } };
   const dosyalar = readdirSync(klasor).filter((f) => f.endsWith(".webp"));
-  for (const f of dosyalar) assert.ok(donusum.dosyalar[f], `${f}: DONUSUM.json kaydı yok`);
+  for (const f of dosyalar) {
+    const kayit = donusum.dosyalar[f];
+    assert.ok(kayit, `${f}: dönüşüm kaydı yok`);
+    assert.equal(kayit.bayt, statSync(join(klasor, f)).size, `${f}: kayıttaki boyut dosyayı tutmuyor`);
+    assert.ok(kayit.kaynak.length && kayit.kaynak.length === kayit.kaynakSha256.length && kayit.kaynakSha256.every((h) => /^[0-9a-f]{64}$/.test(h)), `${f}: ham kaynak özeti eksik`);
+  }
   const bannerlar = dosyalar.filter((f) => f.startsWith("banner.") && !f.includes("@sm"));
   assert.deepEqual(bannerlar.map((f) => f.slice(7, -5)).sort(), ["aile", "diplomasi", "divan", "hazine", "kronik", "ordu"]);
   for (const f of bannerlar) {
@@ -472,4 +478,39 @@ test("arayüz resimleri: başlık resimleri 3:1, iki boyda ve bütçe içinde; k
   // Klasörün tamamı 600 KB'ı geçmez.
   const toplam = readdirSync(klasor).reduce((t, f) => t + statSync(join(klasor, f)).size, 0);
   assert.ok(toplam <= 600 * 1024, `varlik/arayuz ${toplam} bayt > 600 KB`);
+});
+
+test("pencere çerçevesi ve mühür: resimler ölçüsünde, stil dilimi kayıtla aynı, mühür süs olarak bağlı", () => {
+  const klasor = join(VARLIK, "arayuz");
+  const kayit = JSON.parse(oku(join(klasor, "DONUSUM-ham9.json"))).dosyalar;
+  assert.deepEqual(Object.keys(kayit).sort(), ["cerceve.webp", "muhur.webp"]);
+  // Kaynaklar PARTİ 17 yeniden çizimleri (ham9); "kullanma" listesindeki ham7 asılları değil.
+  assert.deepEqual(kayit["cerceve.webp"].kaynak, ["ham9/doku.ceviz.png"]);
+  assert.deepEqual(kayit["muhur.webp"].kaynak, ["ham9/muhur.2.png"]);
+  for (const [f, en] of [
+    ["cerceve.webp", 256],
+    ["muhur.webp", 192],
+  ]) {
+    const b = readFileSync(join(klasor, f));
+    assert.deepEqual(webpBoyut(b), { en, boy: en }, f);
+    assert.deepEqual(kayit[f].boyut, [en, en], f);
+    assert.ok(b.length <= 12 * 1024, `${f} ${b.length} bayt > 12 KB`);
+  }
+  const stil = oku(join(OYUN, "arayuz/v2/v2-ek.css"));
+  // Çerçeve: border-image dilimi kayıttaki kayıt eniyle aynı; yalnız ortada duran pencerede (telefon kipleri dışında).
+  const cerceve = stil.match(/@media \(min-width: 600px\) and \(min-height: 480\.02px\) \{\s*\.v2-olay,\s*\.v2-pencere \{([^}]*)\}/);
+  assert.ok(cerceve, "çerçeve kuralı bulunamadı");
+  assert.match(cerceve[1], new RegExp(`border-image: url\\("\\.\\./\\.\\./varlik/arayuz/cerceve\\.webp"\\) ${kayit["cerceve.webp"].dilim} / [0-9.]+rem stretch;`));
+  // Resim inmezse çerçeve düz renkle kalır (border rengi jetondan).
+  assert.match(cerceve[1], /border: [0-9.]+rem solid var\(--renk-sepya\);/);
+  // Mühür: süs, yardımcı teknolojiye okunmaz; künye ona yer ayırır (yazı altına girmez).
+  assert.match(stil, /\.v2-olay-muhur \{[^}]*background: url\("\.\.\/\.\.\/varlik\/arayuz\/muhur\.webp"\) center \/ contain no-repeat;/);
+  const kunye = stil.match(/\.v2-olay-kunye \{([^}]*)\}/)[1];
+  const muhur = stil.match(/\.v2-olay-muhur \{([^}]*)\}/)[1];
+  const rem = (metin, ad) => Number(metin.match(new RegExp(`${ad}: ([0-9.]+)rem;`))[1]);
+  assert.ok(rem(kunye, "padding-inline-end") > rem(muhur, "width"), "künye mühüre yer ayırmıyor");
+  assert.ok(rem(kunye, "min-height") >= rem(muhur, "width"), "künye mühürden alçak kalabilir");
+  const olay = oku(join(OYUN, "arayuz/v2/olay.js"));
+  assert.match(olay, /h\("span", \{ class: "v2-olay-muhur", "aria-hidden": "true" \}\)/);
+  assert.equal([...olay.matchAll(/\bkunye\(h\("p", \{ class: "v2-olay-ust" \}/g)].length, 2, "künye karar ve oyun sonu penceresinde kullanılmalı");
 });

@@ -430,6 +430,49 @@ try {
     assert.ok(!tam.yok && tam.resimGorunur && tam.dogal > 0, `${ad}: sahne yüklenir (${JSON.stringify(tam)})`);
     assert.ok(Math.abs(tam.resimOran - 16 / 9) <= 0.01, `${ad}: sahne 16:9, kırpılmaz (${JSON.stringify(tam)})`);
     if (cikti) await sahneli.screenshot({ path: resolve(cikti, `6-karar-sahne-${gorunum.width}.png`) });
+    // Mühür ve çerçeve: mühür resmi iner, künyede durur, yazının ve sahnenin üstüne binmez (başlık çok uzun olsa da);
+    // ceviz çerçeve yalnız ortada duran pencerede vardır, telefonda pencere tam ekran sayfadır.
+    const susler = await sahneli.evaluate(async () => {
+      const pencere = document.querySelector('[data-is="olay-penceresi"]');
+      const muhur = pencere.querySelector(".v2-olay-muhur");
+      const baslik = pencere.querySelector(".v2-olay-baslik");
+      const kesisir = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+      const yaziKutulari = (oge) => {
+        const aralik = document.createRange();
+        aralik.selectNodeContents(oge);
+        return [...aralik.getClientRects()];
+      };
+      const olc = () => {
+        const m = muhur.getBoundingClientRect();
+        const p = pencere.getBoundingClientRect();
+        return {
+          boy: Math.round(m.width),
+          kare: Math.abs(m.width - m.height) < 0.5,
+          icinde: m.left >= p.left && m.right <= p.right && m.top >= p.top,
+          yaziyaBiner: [baslik, pencere.querySelector(".v2-olay-ust")].some((o) => yaziKutulari(o).some((k) => kesisir(m, k))),
+          sahneyeBiner: kesisir(m, pencere.querySelector(".v2-olay-bant").getBoundingClientRect()),
+        };
+      };
+      const kisa = olc();
+      const asil = baslik.textContent;
+      baslik.textContent = "Rumeli beylerinin Edirne'de toplanan divanına gönderilen uzun ahitnamenin okunması ve mühürlenmesi";
+      const uzun = olc();
+      baslik.textContent = asil;
+      const resim = new Image();
+      resim.src = getComputedStyle(muhur).backgroundImage.replace(/^url\("?|"?\)$/g, "");
+      await resim.decode().catch(() => {});
+      const stil = getComputedStyle(pencere);
+      return { kisa, uzun, muhurResmi: resim.naturalWidth, gizli: muhur.getAttribute("aria-hidden"), cerceveResmi: stil.borderImageSource, kenar: parseFloat(stil.borderTopWidth) };
+    });
+    assert.equal(susler.muhurResmi, 192, `${ad}: mühür resmi iner (${JSON.stringify(susler)})`);
+    assert.equal(susler.gizli, "true", `${ad}: mühür süstür, yardımcı teknolojiye okunmaz`);
+    for (const [durum, o] of [["kısa başlık", susler.kisa], ["uzun başlık", susler.uzun]]) {
+      assert.ok(o.kare && o.boy >= 36 && o.icinde, `${ad}, ${durum}: mühür en az 36 px, kare ve pencerenin içinde (${JSON.stringify(o)})`);
+      assert.ok(!o.yaziyaBiner && !o.sahneyeBiner, `${ad}, ${durum}: mühür yazının ve sahnenin üstüne binmez (${JSON.stringify(o)})`);
+    }
+    if (gorunum.width >= 600) assert.ok(/cerceve\.webp/.test(susler.cerceveResmi) && susler.kenar >= 8, `${ad}: ortadaki pencerede ceviz çerçeve var (${JSON.stringify(susler)})`);
+    else assert.ok(susler.kenar === 0, `${ad}: telefonda pencere tam ekran sayfa, çerçeve yok (${JSON.stringify(susler)})`);
+    sahneOlcumleri.push(`${ad} mühür ${susler.kisa.boy} px, çerçeve ${susler.kenar} px`);
     await sahneli.close();
 
     const sahnesiz = await baglam.newPage();
@@ -447,7 +490,7 @@ try {
     sahneOlcumleri.push(`${ad} sahne ${tam.bantBoy} px (oran ${tam.resimOran.toFixed(3)})`);
     await baglam.close();
   }
-  console.log(`Olay sahnesi kırpılmıyor (16:9), gelmezse aynı boyda yer tutucu: ${sahneOlcumleri.join("; ")}.`);
+  console.log(`Olay sahnesi kırpılmıyor (16:9), gelmezse aynı boyda yer tutucu; mühür yazıya ve sahneye binmiyor: ${sahneOlcumleri.join("; ")}.`);
   console.log("FETRET arayüz v2 tarayıcı testi geçti.");
 } finally {
   await tarayici.close();

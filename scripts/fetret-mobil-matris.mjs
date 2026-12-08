@@ -207,25 +207,54 @@ function matrisDenetle({ oyun, simgeler, ustSatir = null }) {
     bildirim: ["ipucu"],
   };
 
-  /** Öğenin görünen dikdörtgeni: ekran ve taşmayı kesen atalarla kesişim (boşsa null). */
+  /**
+   * Taşmayı kesen kabın iç kutusu (dolgu kutusu). İçerik kenarlığın iç kenarında kesilir; kenarlık kutusuyla ölçmek
+   * ince çizgide fark etmez ama kalın çerçevede (ceviz pencere çerçevesi) kabın dibindeki satırı kenarlığın altında
+   * bırakır ve "üst üste binme" diye yanlış alarm verir. Kutusu olmayan (satır içi) kapta kenarlık kutusuna düşülür.
+   */
+  const icKutu = (e) => {
+    const r = e.getBoundingClientRect();
+    if (!e.clientWidth && !e.clientHeight) return r;
+    const [left, top] = [r.left + e.clientLeft, r.top + e.clientTop];
+    return { left, top, right: left + e.clientWidth, bottom: top + e.clientHeight };
+  };
+
+  /**
+   * Öğenin görünen dikdörtgeni: ekran ve taşmayı kesen atalarla kesişim (boşsa null). Yoklanacak nokta hep kabın iç
+   * kutusundadır: kenarlık şeridinde elementFromPoint güvenilmezdir (Chromium kesilmiş torunu da döndürebilir).
+   * Öğe bir kabın kenarlık şeridinde kalmış ve iç kutusuna hiç girmiyorsa `{ kenarlik: kap }` döner: çerçevenin altında
+   * kalan yazı görünmez ama "ekranda değil" de değildir; sessizce geçilmez.
+   */
   const gorunenKutu = (el) => {
     const satirlar = el.getClientRects();
     const r0 = satirlar.length ? satirlar[0] : el.getBoundingClientRect();
     let [x0, y0, x1, y1] = [r0.left, r0.top, r0.right, r0.bottom];
+    let kenarlik = null;
     for (let e = el.parentElement; e && e !== document.documentElement; e = e.parentElement) {
       const cs = getComputedStyle(e);
       if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
-      const r = e.getBoundingClientRect();
-      x0 = Math.max(x0, r.left);
-      y0 = Math.max(y0, r.top);
-      x1 = Math.min(x1, r.right);
-      y1 = Math.min(y1, r.bottom);
+      const r = icKutu(e);
+      const dolu = x1 - x0 >= 1 && y1 - y0 >= 1;
+      const [a0, b0, a1, b1] = [Math.max(x0, r.left), Math.max(y0, r.top), Math.min(x1, r.right), Math.min(y1, r.bottom)];
+      if (dolu && !kenarlik && (a1 - a0 < 1 || b1 - b0 < 1)) {
+        // İç kutuyla kesişim boşaldı. Öğenin o ana dek görünen kısmı kabın kenarlık kutusunun içindeyse kenarlığın
+        // altındadır; dışına taşıyorsa kaydırılıp gitmiş ya da kapalı çekmecede kalmıştır (kusur değil).
+        const d = e.getBoundingClientRect();
+        if (x0 >= d.left - 0.5 && y0 >= d.top - 0.5 && x1 <= d.right + 0.5 && y1 <= d.bottom + 0.5) kenarlik = e;
+      }
+      [x0, y0, x1, y1] = [a0, b0, a1, b1];
     }
     x0 = Math.max(x0, 0);
     y0 = Math.max(y0, 0);
     x1 = Math.min(x1, W);
     y1 = Math.min(y1, H);
-    return x1 - x0 >= 1 && y1 - y0 >= 1 ? { x: (x0 + x1) / 2, y: (y0 + y1) / 2 } : null;
+    if (x1 - x0 >= 1 && y1 - y0 >= 1) return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+    if (kenarlik) {
+      // Kap ekranda mı? Ekran dışındaki (ya da kendisi de kesilmiş) kabın kenarlığı kimseyi örtmez.
+      const d = kenarlik.getBoundingClientRect();
+      if (d.right > 0 && d.bottom > 0 && d.left < W && d.top < H && gorunur(kenarlik)) return { kenarlik };
+    }
+    return null;
   };
 
   // Öğeyi görünür alana getirmek için yalnız gerçek kaydırma kapları (overflow auto/scroll ve sayfa) kaydırılır;
@@ -238,9 +267,9 @@ function matrisDenetle({ oyun, simgeler, ustSatir = null }) {
       if (!sayfaKabi && !/(auto|scroll)/.test(`${cs.overflowX} ${cs.overflowY}`)) continue;
       if (!kaydirilan.has(e)) kaydirilan.set(e, [e.scrollLeft, e.scrollTop]);
       const r = el.getBoundingClientRect();
-      const k0 = sayfaKabi ? { top: 0, bottom: H, left: 0, right: W } : e.getBoundingClientRect();
+      const k0 = sayfaKabi ? { top: 0, bottom: H, left: 0, right: W } : icKutu(e);
       // scroll-padding tarayıcının kaydırmasındaki gibi sayılır (kabın yapışık başlığı satırı örtmesin diye bildirilir).
-      const k = { ...k0.toJSON?.() ?? k0, top: k0.top + (parseFloat(cs.scrollPaddingTop) || 0) };
+      const k = { left: k0.left, right: k0.right, bottom: k0.bottom, top: k0.top + (parseFloat(cs.scrollPaddingTop) || 0) };
       if (r.top < k.top) e.scrollTop -= k.top - r.top;
       else if (r.bottom > k.bottom) e.scrollTop += Math.min(r.bottom - k.bottom, r.top - k.top);
       if (r.left < k.left) e.scrollLeft -= k.left - r.left;
@@ -254,6 +283,7 @@ function matrisDenetle({ oyun, simgeler, ustSatir = null }) {
     kaydir(el);
     const nokta = gorunenKutu(el);
     if (!nokta) return null; // ekranda değil (kapalı çekmece gibi)
+    if (nokta.kenarlik) return nokta.kenarlik; // kabın kenarlığının (çerçevesinin) altında kalmış
     const vurulan = document.elementFromPoint(nokta.x, nokta.y);
     if (!vurulan || el.contains(vurulan)) return null;
     // Etiket içindeki radyo: tık etikete gider.
@@ -902,6 +932,30 @@ sonuc.push({ davranis: davranis.join("; ") });
     tasan.style.cssText = `position:relative;left:${innerWidth + 20}px;display:block;width:200px;color:#000`;
     kap.append(tasan);
     document.body.append(kap);
+    // Kalın kenarlıklı kaydırma kabı (ceviz çerçeveli pencere gibi; kenarlık satırdan kalın): satırlar kaydırılınca
+    // iç kutuya gelir, hiçbiri kenarlığın altında sayılmamalı. Denetçi kabı kenarlık kutusuyla ölçerse dördüncü satır
+    // kenarlığın altında kalır ve aşağıdaki "yanlış alarm yok" denetimi bunu yakalar.
+    const kalin = document.createElement("div");
+    kalin.dataset.is = "oz-kalin";
+    kalin.style.cssText = "position:fixed;left:8px;top:60%;box-sizing:border-box;width:150px;height:100px;overflow-y:auto;border:20px solid #642;background:#fff;color:#000";
+    for (let i = 0; i < 6; i++) {
+      const satir = document.createElement("span");
+      satir.dataset.is = "oz-satir";
+      satir.textContent = `satır ${i}`;
+      satir.style.cssText = "display:block;line-height:16px;font-size:14px";
+      kalin.append(satir);
+    }
+    document.body.append(kalin);
+    // Kaydırılamayan kapta kenarlığın altında kalan yazı: görünmez, yakalanmalı.
+    const cerceve = document.createElement("div");
+    cerceve.dataset.is = "oz-cerceve";
+    cerceve.style.cssText = "position:fixed;left:180px;top:60%;box-sizing:border-box;width:150px;height:70px;overflow:hidden;border:20px solid #642;background:#fff;color:#000";
+    const alti = document.createElement("span");
+    alti.dataset.is = "oz-kenar-alti";
+    alti.textContent = "çerçevenin altı";
+    alti.style.cssText = "display:block;margin-top:34px;line-height:16px;font-size:14px";
+    cerceve.append(alti);
+    document.body.append(cerceve);
     const ornek = document.querySelector("svg use[href*='ikonlar.svg#']");
     const yok = ornek.closest("svg").cloneNode(true);
     yok.querySelector("use").setAttribute("href", ornek.getAttribute("href").replace(/#.*/, "#ikon-boyle-bir-simge-yok"));
@@ -942,8 +996,12 @@ sonuc.push({ davranis: davranis.join("; ") });
     [/kırpılan yazı: span\[oz-sert\]/, "ipucu çapasında üç noktasız kırpma"],
     [/title özniteliği: p\[oz-title\]/, "title özniteliği"],
     [/adsız iletişim kutusu: div\[oz-adsiz\]/, "adsız iletişim kutusu"],
+    [/üst üste binme: span\[oz-kenar-alti\] .*üstünde div\[oz-cerceve\]/, "çerçevenin altında kalan yazı"],
   ];
   for (const [desen, ad] of beklenen) assert.ok(sorunlar.some((s) => desen.test(s)), `öz sınama: "${ad}" yakalanmadı.\n${sorunlar.join("\n")}`);
+  // Yanlış alarm olmamalı: kalın kenarlıklı kaydırma kabının satırları kaydırılınca görünür, kusur sayılmaz.
+  assert.deepEqual(sorunlar.filter((s) => /span\[oz-satir\]/.test(s)), [], "öz sınama: kalın kenarlıklı kaydırma kabının satırı kusurlu sayıldı");
+  beklenen.push([/kalın kenarlık/, "kalın kenarlıklı kaydırma kabında yanlış alarm yok"]);
   await baglam.close();
 
   // Yatay telefonda üç satıra inen üst çubuk (üst çubuğa iki tam satırlık öğe eklenir: bugünkü motorda çubuk tek satırdır).

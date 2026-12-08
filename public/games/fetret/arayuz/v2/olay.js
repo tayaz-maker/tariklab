@@ -139,6 +139,14 @@ function ahitSatirlari(karar, id) {
   return l;
 }
 
+/**
+ * Pencerenin künyesi: zaman satırı, başlık ve sağ üstte mum mühür. Mühür süs: yardımcı teknolojiye okunmaz, yazı
+ * altına girmesin diye künye ona sağda yer ayırır (bkz. v2-ek.css `.v2-olay-kunye`).
+ */
+function kunye(ust, baslik) {
+  return h("div", { class: "v2-olay-kunye" }, ust, baslik, h("span", { class: "v2-olay-muhur", "aria-hidden": "true" }));
+}
+
 function kararIcerigi(karar, baslikId, metinId, sec, sakla) {
   let baslik;
   let metin;
@@ -167,8 +175,7 @@ function kararIcerigi(karar, baslikId, metinId, sec, sakla) {
       h(
         "div",
         { class: "v2-olay-anlati" },
-        h("p", { class: "v2-olay-ust" }, karar.zaman ? h("span", {}, karar.zaman) : null, karar.kuyruk > 1 ? h("span", { class: "v2-olay-kuyruk" }, m("olay.kuyruk", { n: karar.kuyruk })) : null),
-        h("h2", { class: "v2-olay-baslik", id: baslikId, tabindex: "-1" }, baslik),
+        kunye(h("p", { class: "v2-olay-ust" }, karar.zaman ? h("span", {}, karar.zaman) : null, karar.kuyruk > 1 ? h("span", { class: "v2-olay-kuyruk" }, m("olay.kuyruk", { n: karar.kuyruk })) : null), h("h2", { class: "v2-olay-baslik", id: baslikId, tabindex: "-1" }, baslik)),
         metin ? h("p", { class: "v2-olay-metin", id: metinId }, metin) : null,
         ek,
       ),
@@ -194,8 +201,7 @@ function sonIcerigi(son, baslikId, yeniOyun) {
     h(
       "div",
       { class: "v2-olay-govde" },
-      h("p", { class: "v2-olay-ust" }, son.durum ? m(`son.${son.durum}`) : null),
-      h("h2", { class: "v2-olay-baslik", id: baslikId, tabindex: "-1" }, m("son.baslik")),
+      kunye(h("p", { class: "v2-olay-ust" }, son.durum ? m(`son.${son.durum}`) : null), h("h2", { class: "v2-olay-baslik", id: baslikId, tabindex: "-1" }, m("son.baslik"))),
       son.kazananAd ? h("p", { class: "v2-olay-metin" }, m("son.kazanan", { ad: son.kazananAd })) : null,
       h("div", { class: "v2-olay-alt" }, h("button", { type: "button", class: "dgm dgm-birincil", "data-is": "yeni-oyun", onclick: yeniOyun }, m("son.yeni"))),
     ),

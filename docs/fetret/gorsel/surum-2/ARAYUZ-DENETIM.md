@@ -58,9 +58,38 @@ Kullanılanlar: `banner.aile`, `banner.diplomasi`, `banner.divan`, `banner.hazin
 | `baslik.serit.3` | Reddedildi | Art deco geometri; aynı düzeltme cümlesi |
 | `baslik.serit.2`, `dugme.3`, `panel.cerceve.2`, `panel.cerceve.3`, `muhur.1` | Kullanılmadı | Düğme ve çerçeveler jetonlarla (CSS) çiziliyor; resim gerekmedi |
 | `doku.*` (8 dosya) | Kullanılmadı | Dokular sürüm 1'deki parşömen takımıyla sürüyor |
-| `panel.cerceve.1`, `dugme.1`, `dugme.2`, `doku.ipek_lacivert`, `doku.ceviz`, `muhur.2` | Kullanılmaz | Kullanıcının "kullanma" listesi |
+| `panel.cerceve.1`, `dugme.1`, `dugme.2`, `doku.ipek_lacivert`, `doku.ceviz`, `muhur.2` | Kullanılmaz | Kullanıcının "kullanma" listesi: ham7'deki asıllar (beyaz zeminli düğme, dikişli doku). Düzeltilmiş hâlleri PARTİ 17'de (ham9) geldi; onların denetimi §5'te |
 
 ## 4. Bütçe
 
-`varlik/arayuz/` toplamı yaklaşık 530 KB; ilk açılışta yalnız simge takımı (124 KB) iner. Başlık resimleri tembel
+`varlik/arayuz/` toplamı yaklaşık 500 KB (çerçeve 6 KB ve mühür 8 KB dahil); ilk açılışta yalnız simge takımı (124 KB) iner. Başlık resimleri tembel
 yüklenir (`loading="lazy"`), telefonda 480 px'lik `@sm` sürümü seçilir (her biri 5-13 KB).
+
+## 5. PARTİ 17 düzeltmeleri (ham9, PR #404): 6 arayüz parçası
+
+Tarih: 8 Aralık 2026. Denetleyen: görsel oturumu (Kol B). Bu altı dosya, ham7'deki aynı adlı parçaların yeniden
+çizimidir (ham9 `DOKUM.json` istemleri: "dikişsiz ceviz", "sekiz kollu geometrik rozet" vb.). Kullanıcının "kullanma"
+listesi ham7'deki asılları kasteder; plan da ham9'daki arayüz parçalarının kullanılmasını ister (Faz 2 d, Faz 3).
+Ham dosyalar `assets/fetret-gorseller-9` dalında durur ve birleşmez; çevirici `scripts/fetret-arayuz-ek-donustur.py`,
+kayıt `varlik/arayuz/DONUSUM-ham9.json`.
+
+Ölçümler: doku dikişi için komşu sütun ve satır farkı (ortadaki 511. çizgide sıçrama var mı); düğme ve çerçevede dört
+kenarın resim içinde kalıp kalmadığı; mühürde yazı ve arma olup olmadığı (4 kat büyütmeyle gözle).
+
+| Dosya | Karar | Ölçüm ve not |
+|---|---|---|
+| `doku.ceviz` | **Geçti, kullanıldı** (`cerceve.webp`) | Dikişsiz: en büyük sütun farkı 4,91, ortada sıçrama yok. Doku olduğu gibi zemine serilmedi; ondan gönyeli pencere çerçevesi kuruldu (üst ve alt kayıtta damar yatay, yanlarda dikey; kabartma ve yaldız çizgiler koddan). 256x256, 6 KB |
+| `muhur.2` | **Geçti, kullanıldı** (`muhur.webp`) | Kırmızı mum mühür, sekiz kollu geometrik rozet; yazı, tuğra ve arma yok. Zemin kenardan dolguyla ayrıldı (mühürün içindeki krem desen yerinde kaldı). 192x192, 8 KB; 40-48 px'te okunuyor |
+| `panel.cerceve.1` | Geçti, kullanılmadı | Dört kenar tam. Pencere çerçevesi ceviz kayıttan kurulduğu için gerek kalmadı |
+| `dugme.1`, `dugme.2` | **Reddedildi** | Zemin artık koyu (beyaz zemin düzelmiş) ama düğmenin çerçevesi resmin kenarında kesiliyor; dokuz dilime bölünemez. Düğmeler jetonlarla (CSS) çizilmeye devam ediyor. Grok'a: "Düğmenin dört kenarı ve dört köşesi resmin içinde kalsın, çevresinde en az yüzde 8 boşluk; zemin düz ve tek renk." |
+| `doku.ipek_lacivert` | **Reddedildi** | Ortada hâlâ dikiş var (x=511 ve y=511'de komşu fark 4,75; ortalama 3,56). Lacivert zeminler düz jeton rengi ve deniz dokusuyla sürüyor. Grok'a: "Kenarları karşı kenarla kusursuz birleşen, ortasında birleşme çizgisi olmayan lacivert ipek doku." |
+
+Yerleşim:
+
+- **Çerçeve:** ortada duran pencerelerde (karar, oyun sonu, menü, kayıt, nasıl oynanır, ayarlar) 10 px'lik ceviz kayıt,
+  CSS `border-image` (dilim 64, kenarlar damar boyunca esner). Telefon kiplerinde pencere tam ekran sayfadır, çerçeve
+  yoktur. Resim inmezse kenarlık düz sepya kalır.
+- **Mühür:** karar ve oyun sonu penceresinde künyenin (zaman satırı ve başlık) sağ üstünde, 48 px (telefonda 40 px).
+  Süstür (`aria-hidden`); künye ona sağda yer ayırır, başlık altına girmez; sahnenin üstüne binmez.
+- Sınama: `scripts/fetret-tasarim.test.mjs` ("pencere çerçevesi ve mühür"), `scripts/fetret-arayuz-v2-browser.mjs`
+  (bölüm 6) ve mobil matris.
