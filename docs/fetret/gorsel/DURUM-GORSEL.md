@@ -52,7 +52,7 @@ Son güncelleme: 7 Aralık 2026. Yeni oturum buradan devam eder.
 | Faz 1 harita motoru | **Tamam (7 Aralık).** Tuval çizicisi `arayuz/harita-tuval.js` yeni arayüzün varsayılan haritası; SVG harita `?harita=v3` ile dönüş yolu. Ölçüm kapısı geçti (`surum-2/faz1-olcum.json`; 390x844, işlemci 4 kat yavaş, üç tekrar): teker, çimdik ve kaydırmada kare p95 en kötü 16,8 ms, 50 ms üstü uzun görev 0 (bırakıştan sonraki 800 ms dahil), ilk boyama 680 ms, harita DOM öğesi 82 (SVG'de 2329). ham8 denetlendi: 14 süs kullanıldı (`harita-v3/HAM8-DENETIM.md`). Testler: `scripts/fetret-harita-tuval.test.mjs` (8 birim testi), `scripts/fetret-harita-tuval-browser.mjs` (altı ekran boyu, dört şehzade, fare, klavye, dokunma; her görünümde sıfır çakışma). Mimari ve SVG'den ayrıldığı yerler: `harita-v3/README.md` "Tuval haritası" |
 | Faz 2 arayüz | **SIRADAKİ.** Yalnız telefon hatası düzeltildi (bildirim balonu il kartını örtmüyor; aşağıda). Kapsam "Faz 2 kapsamı" başlığında |
 | Faz 3-4 | Başlamadı. Alt ajanlar kota sınırına takıldı (7 Aralık), hiçbir dosya değişmedi |
-| Olay sahneleri | Tamam (7 Aralık): ham3, ham6, ham9, ham10 denetlendi; 79 yeni sahne çevrildi (toplam 110), 306 kartın hepsi bir sahneye bağlandı. Denetim: `surum-2/SAHNE-DENETIM.md`; eşleşme: `KART-GORSEL-ESLESME.md` |
+| Olay sahneleri | Tamam (8 Aralık): ham3, ham6, ham9, ham10, ham11 denetlendi; 88 yeni sahne çevrildi (toplam 119), 306 kartın hepsi bir sahneye bağlandı, yeniden çizim bekleyen sahne kalmadı. Denetim: `surum-2/SAHNE-DENETIM.md`; eşleşme: `KART-GORSEL-ESLESME.md` |
 | Faz 5 | Başlamadı |
 
 Tuval çizicisi, başlangıçtaki tasarım kararlarından üç yerde ayrıldı (nedenleri ölçümden):
@@ -80,12 +80,12 @@ yok), çakışma çözümü salt aritmetik; klavye ve ipucu için görünmez `[d
 | ham8 | #403 | PARTİ 16, 36 harita süsü | Denetlendi (Faz 1): 14 kullanıldı, 9 geçti ama yedekte, 9 denetimden geçmedi; **kullanılmayan 4 (kullanıcı talimatı): `dag.kume.5`, `dag.kume.7`, `dalga.kume.8`, `sehir.han.2`**. Dosya dosya: `harita-v3/HAM8-DENETIM.md` |
 | ham9 | #404 | PARTİ 17, 15 düzeltme (7 sahne, 6 arayüz parçası, `yeniden/` 2) | Sahneler denetlendi: 3 çevrildi, 3 yeniden çizim, `genel.yangin` yerine ham10'daki kullanıldı |
 | ham10 | #405 | PARTİ 18, 24 genel sahne | Denetlendi: 23 çevrildi; `genel.liman_yukleme` kullanılmadı (gemi Viking tarzı, bir hamal Batı kıyafetli) |
+| ham11 | #406 | PARTİ 19, 12 düzeltilmiş sahne | Denetlendi (8 Aralık): 12'si de çevrildi (9 yeni sahne, 3 yerine geçen çizim); 16 kartın eşleşmesi düzeltildi. Çevirici: `scripts/fetret-sahne-donustur.mjs` |
 
 Ham dallar ve bu çekme istekleri birleştirilmez; yalnız çevrilmiş dosyalar `varlik/` altına girer.
 
-Yeniden çizim bekleyen 8 sahne (Grok'a verilecek birer cümlelik düzeltmeler `surum-2/SAHNE-DENETIM.md` §3'te):
-`kr.ali_pasa_halefi`, `kr.izmirin_alinmasi`, `kr.mehmed_musa_anlasmasi`, `kr.mehmed_bursaya_girer`, `kr.rehineler`,
-`kr.son_gecis`, `kr.suleyman_rumeliye_doner`, `genel.liman_yukleme`. Sürüm 1'den bekleyen: `genel.kusatma`.
+Yeniden çizim bekleyen olay sahnesi kalmadı: sekiz sahne ve `genel.kusatma` ham11'de geldi, geçti
+(`surum-2/SAHNE-DENETIM.md` §6).
 
 Kullanıcının seçmesi gereken: kapak (ham6 `yeniden/kapak.1`, `kapak.3`; ham9 `yeniden/kapak.2`).
 

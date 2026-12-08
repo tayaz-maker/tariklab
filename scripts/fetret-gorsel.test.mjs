@@ -36,7 +36,7 @@ const KURAL = {
   kapak: { "": [1600, 900, 220_000], "@sm": [800, 450], og: [1200, 630] },
 };
 // İkinci ham partinin türleri (ham2/: sahne, son, menu) olayla aynı kuraldadır.
-// Sürüm 2 partileri (ham3, ham6, ham9, ham10) düz klasördür; genel.* ve kr.* dosyaları olay görselidir.
+// Sürüm 2 partileri (ham3, ham6, ham9, ham10, ham11) düz klasördür; genel.* ve kr.* dosyaları olay görselidir.
 for (const tur of ["sahne", "son", "menu"]) KURAL[tur] = KURAL.olay;
 const PORTRE_BUTCESI = 400_000; // BRIEF §11.4 ve 05-ui-kilavuzu §8.5: portre toplamı ≤ 400 KB (@xs takımı)
 
@@ -100,7 +100,7 @@ test("kaynak kaydı (gorsel-kaynak.json) her dosyayı ve ham kaynağını doğru
   assert.deepEqual(Object.keys(kayit).sort(), diskte.sort(), "kayıt ile klasörler aynı dosyaları saymalı");
   for (const [yol, k] of Object.entries(kayit)) {
     assert.equal(statSync(join(VARLIK, yol)).size, k.bayt, `${yol}: kayıttaki bayt`);
-    assert.match(k.kaynak, /^(ham\/(portre|olay|kapak)\/|ham2\/(sahne|son|menu)\.|ham(3|6|9|10)\/(genel|kr)\.)[a-z0-9._]+\.png$/, `${yol}: kaynak yolu`);
+    assert.match(k.kaynak, /^(ham\/(portre|olay|kapak)\/|ham2\/(sahne|son|menu)\.|ham(3|6|9|10|11)\/(genel|kr)\.)[a-z0-9._]+\.png$/, `${yol}: kaynak yolu`);
     assert.match(k.kaynakSha256, /^[0-9a-f]{64}$/, `${yol}: kaynak sha256`);
     assert.equal(k.arac, "Grok Imagine", `${yol}: üretim aracı`);
     assert.match(k.uretimTarihi, /^\d{4}-\d{2}-\d{2}$/, `${yol}: üretim tarihi`);

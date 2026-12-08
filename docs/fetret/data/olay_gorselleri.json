@@ -1,8 +1,9 @@
 {
   "surum": 1,
   "aciklama": "Olay kartı görselleri. Kartın 'gorsel' alanı bu kimliklerden birini taşır; dosya adı <kimlik>.webp, küçük boyu <kimlik>@sm.webp (varlik/olay/). 'kr.*' bir kronoloji kaydının kendi sahnesidir; 'genel.*' döneme uygun genel sahnedir. 'kr' ve 'genel' listeleri yalnız dönüştürülmüş (dosyası olan) sahneleri taşır. Kart–sahne eşleşmesinin tablosu ve gerekçesi: docs/fetret/gorsel/KART-GORSEL-ESLESME.md.",
-  "kaynakDosyalar": "Ham görseller: PR #367 (sürüm 1), PR #402, #401, #404, #405 (sürüm 2; ham3, ham6, ham9, ham10). Dönüştürülmüş set: varlik/olay/*.webp; kaynak kaydı varlik/gorsel-kaynak.json; denetim kararları docs/fetret/gorsel/surum-2/SAHNE-DENETIM.md.",
+  "kaynakDosyalar": "Ham görseller: PR #367 (sürüm 1), PR #402, #401, #404, #405, #406 (sürüm 2; ham3, ham6, ham9, ham10, ham11). Dönüştürülmüş set: varlik/olay/*.webp; kaynak kaydı varlik/gorsel-kaynak.json; denetim kararları docs/fetret/gorsel/surum-2/SAHNE-DENETIM.md.",
   "kr": [
+    "kr.ali_pasa_halefi",
     "kr.ali_pasa_olumu",
     "kr.ali_pasa_vakfiyesi",
     "kr.ankara_esirler",
@@ -27,13 +28,16 @@
     "kr.isa_olumu",
     "kr.istanbul_kusatmasi_1411",
     "kr.ittifak_1413",
+    "kr.izmirin_alinmasi",
     "kr.karaman_bursa",
     "kr.kosmidion",
     "kr.manuel_doner",
+    "kr.mehmed_bursaya_girer",
     "kr.mehmed_dulkadir_nisani",
     "kr.mehmed_edirne_culus",
     "kr.mehmed_germiyan",
     "kr.mehmed_karaman_germiyan",
+    "kr.mehmed_musa_anlasmasi",
     "kr.mehmed_ruma_cekilir",
     "kr.musa_adamlari",
     "kr.musa_culus",
@@ -43,16 +47,19 @@
     "kr.musa_serbest",
     "kr.musa_siyaseti",
     "kr.orhan_meselesi",
+    "kr.rehineler",
     "kr.sehzadelerin_kacisi",
     "kr.sikke_unvanlar",
     "kr.silivri_antlasmasi",
     "kr.sirbistan_seferleri",
+    "kr.son_gecis",
     "kr.stefan_belgrad",
     "kr.suleyman_bati_anadolu",
     "kr.suleyman_bursada",
     "kr.suleyman_bursayi_alir",
     "kr.suleyman_olumu",
     "kr.suleyman_rumeli_diplomasisi",
+    "kr.suleyman_rumeliye_doner",
     "kr.suleyman_rumeliye_gecer",
     "kr.timur_ayrilir",
     "kr.timur_guzergahi",
@@ -94,7 +101,9 @@
     "genel.kitlik",
     "genel.kopru",
     "genel.kuraklik",
+    "genel.kusatma",
     "genel.liman",
+    "genel.liman_yukleme",
     "genel.manastir",
     "genel.medrese",
     "genel.ogut",
@@ -125,70 +134,27 @@
     "ekonomi": "genel.hazine",
     "halk": "genel.pazar"
   },
-  "sahnesiOlmayanKayitlar": [
-    "kr.ali_pasa_halefi",
-    "kr.izmirin_alinmasi",
-    "kr.mehmed_bursaya_girer",
-    "kr.mehmed_musa_anlasmasi",
-    "kr.rehineler",
-    "kr.son_gecis",
-    "kr.suleyman_rumeliye_doner"
-  ],
+  "sahnesiOlmayanKayitlar": [],
   "gorselsizKartlar": [],
   "kartBekleyen": {
     "aciklama": "Dosyası olan ama şimdilik hiçbir karta bağlanamayan kronoloji sahneleri: kr.* görseli yalnız kartın kendi tarihRef kaydı olabilir ve bu kayıtları taşıyan tek kart daha uygun bir sahne aldı. tarihRef listesi içerik kolunundur; uygun karta eklenirse sahne bağlanır.",
     "kr": [
       "kr.ankaranin_alinmasi",
       "kr.bayezid_olum_sebebi",
-      "kr.timur_ayrilir"
+      "kr.timur_ayrilir",
+      "kr.timur_guzergahi"
     ],
     "oneri": {
       "kr.ankaranin_alinmasi": "a_ankara_kapisi (Ankara'nın Anahtarı): sahnede kale önünde uzatılan anahtar var; kartın tarihRef listesinde bu kayıt yok.",
       "kr.bayezid_olum_sebebi": "a_olum_sebebi_soylentisi (Akşehir'den Gelen Söz): kartın tarihRef listesinde bu kayıt yok.",
-      "kr.timur_ayrilir": "Timur'un Anadolu'dan çekilişini anlatan bir kart yok; timur_oldu kartı kr.timur_olumu sahnesini aldı."
+      "kr.timur_ayrilir": "Timur'un Anadolu'dan çekilişini anlatan bir kart yok; timur_oldu kartı kr.timur_olumu sahnesini aldı.",
+      "kr.timur_guzergahi": "t1_izmir_dustu (Timur İzmir'i Aldı) kendi sahnesini (kr.izmirin_alinmasi) aldı; bu kaydı tarihRef listesinde taşıyan başka kart yok."
     }
   },
   "istenen": {
-    "aciklama": "Yeniden çizim bekleyen görseller: denetimden geçmedi, dönüştürülmedi (gerekçe ve yeniden çizim cümlesi: docs/fetret/gorsel/surum-2/SAHNE-DENETIM.md). Dosya adı <kimlik>.png. 'kartEslemesi' görsel gelince hangi kartın 'gorsel' alanına yazılacağını gösterir; o kartlar şimdilik başka bir sahne taşır.",
-    "kr": [
-      "kr.ali_pasa_halefi",
-      "kr.izmirin_alinmasi",
-      "kr.mehmed_bursaya_girer",
-      "kr.mehmed_musa_anlasmasi",
-      "kr.rehineler",
-      "kr.son_gecis",
-      "kr.suleyman_rumeliye_doner"
-    ],
-    "genel": [
-      "genel.kusatma",
-      "genel.liman_yukleme"
-    ],
-    "kartEslemesi": {
-      "kr.ali_pasa_halefi": [
-        "vezirsiz_divan"
-      ],
-      "kr.izmirin_alinmasi": [
-        "t1_izmir_dustu"
-      ],
-      "kr.mehmed_bursaya_girer": [
-        "t1_bursada_tahta_cikis"
-      ],
-      "kr.mehmed_musa_anlasmasi": [
-        "b_kirsehir_yemini",
-        "b_musayi_salmak",
-        "c_meh_musa_ahdini_bozdu"
-      ],
-      "kr.rehineler": [
-        "a_s_kasim_ile_fatma"
-      ],
-      "kr.son_gecis": [
-        "t3_son_gecis"
-      ],
-      "kr.suleyman_rumeliye_doner": [
-        "b_lapseki_kulesi",
-        "b_ankara_bursa_geri",
-        "b_suleymanin_ardi"
-      ]
-    }
+    "aciklama": "Yeniden çizim bekleyen görsel kalmadı: PARTİ 19 (ham11, PR #406) bekleyen dokuz sahnenin hepsini getirdi, hepsi denetimden geçti (docs/fetret/gorsel/surum-2/SAHNE-DENETIM.md §6) ve 'kartEslemesi' uygulandı.",
+    "kr": [],
+    "genel": [],
+    "kartEslemesi": {}
   }
 }

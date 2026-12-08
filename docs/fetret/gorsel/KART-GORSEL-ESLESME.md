@@ -1,18 +1,18 @@
 # FETRET: kart–sahne eşleşmesi (sürüm 2)
 
-Tarih: 7 Aralık 2026 · Dal: `fetret/surum-2` · Kapsam: `veri/kartlar.json` içindeki 306 kartın `gorsel` alanı.
+Tarih: 7 Aralık 2026 (son güncelleme 8 Aralık: PARTİ 19) · Dal: `fetret/surum-2` · Kapsam: `veri/kartlar.json` içindeki 306 kartın `gorsel` alanı.
 Kartlarda yalnız `gorsel` alanı değişti; metin, seçenek, etki ve `tarihRef` alanlarına dokunulmadı.
 
 ## 1. Ne değişti
 
 | | Sürüm 1 (canlı) | Sürüm 2 |
 |---|---|---|
-| Dönüştürülmüş olay sahnesi (`varlik/olay/`) | 31 | 110 |
-| Kartlarda görünen farklı sahne | 30 | 106 |
+| Dönüştürülmüş olay sahnesi (`varlik/olay/`) | 31 | 119 |
+| Kartlarda görünen farklı sahne | 30 | 114 |
 | Görseli olmayan kart | 45 | 0 |
 | Dosyası olmayan sahneyi gösteren kart (tema sahnesine düşüyordu) | 28 | 0 |
-| En çok yinelenen sahne | `genel.elci`, 60 kart | `genel.elci`, 20 kart |
-| İkinci ve üçüncü | `genel.divan` 38, `genel.ordugah` 38 | `genel.divan` 11, `genel.ordugah` 10 |
+| En çok yinelenen sahne | `genel.elci`, 60 kart | `genel.elci`, 19 kart |
+| İkinci ve üçüncü | `genel.divan` 38, `genel.ordugah` 38 | `genel.ulak` 10, `genel.divan` 9 |
 
 Sürüm 1 sütunundaki yineleme sayıları kartın `gorsel` alanına göredir; görseli ya da dosyası olmayan 73 kart ekranda
 temasının genel sahnesine düştüğü için oyuncunun gördüğü yineleme daha da fazlaydı.
@@ -40,19 +40,20 @@ Yeni sahnelerin kaynağı ve denetim kararları: `docs/fetret/gorsel/surum-2/SAH
 
 ## 3. Açık kalanlar
 
-- **Yeniden çizim bekleyen sahnelerin kartları** şimdilik başka sahne taşıyor; sahne gelince geri bağlanır
-  (liste katalogda: `istenen.kartEslemesi`):
-  `t1_bursada_tahta_cikis` (`kr.mehmed_bursaya_girer` yerine `genel.tahta_cikis_hazirlik`), `t3_son_gecis`
-  (`kr.son_gecis` yerine `kr.ittifak_1413`), `a_s_kasim_ile_fatma`, `vezirsiz_divan`, `t1_izmir_dustu`,
-  `b_lapseki_kulesi`, `b_ankara_bursa_geri`, `b_suleymanin_ardi`, `b_kirsehir_yemini`, `b_musayi_salmak`,
-  `c_meh_musa_ahdini_bozdu`.
-- **Karta bağlanamayan üç tarih sahnesi** (`kartBekleyen`): `kr.ankaranin_alinmasi`, `kr.bayezid_olum_sebebi`,
-  `kr.timur_ayrilir`. Dosyaları var; ama bu kayıtları `tarihRef` listesinde taşıyan tek kart daha uygun bir sahne
+- **Yeniden çizim bekleyen sahne kalmadı (8 Aralık, PARTİ 19 / ham11).** Geçici eşleşmeler kaldırıldı; kartlar
+  kendi sahnesini aldı: `vezirsiz_divan` → `kr.ali_pasa_halefi`, `t1_izmir_dustu` → `kr.izmirin_alinmasi`,
+  `t1_bursada_tahta_cikis` → `kr.mehmed_bursaya_girer`, `b_kirsehir_yemini`, `b_musayi_salmak`,
+  `c_meh_musa_ahdini_bozdu` → `kr.mehmed_musa_anlasmasi`, `a_s_kasim_ile_fatma` → `kr.rehineler`,
+  `t3_son_gecis` → `kr.son_gecis`, `b_lapseki_kulesi`, `b_ankara_bursa_geri`, `b_suleymanin_ardi` →
+  `kr.suleyman_rumeliye_doner`. İki yeni genel sahne konuya göre bağlandı: `genel.kusatma`
+  (`a_m_ankara_onunde_isfendiyar`, `b_misivri_kusatmasi`, `d_aman_dileyenler`; üçü de `genel.ordugah` taşıyordu),
+  `genel.liman_yukleme` (`d_gelibolu_gumrugu`, `olay_latin_tuccar`; ikisi de `genel.liman` taşıyordu).
+- **Karta bağlanamayan dört tarih sahnesi** (`kartBekleyen`): `kr.ankaranin_alinmasi`, `kr.bayezid_olum_sebebi`,
+  `kr.timur_ayrilir`, `kr.timur_guzergahi` (tek kartı `t1_izmir_dustu` kendi sahnesini aldı). Dosyaları var; ama bu kayıtları `tarihRef` listesinde taşıyan tek kart daha uygun bir sahne
   aldı. İçerik kolu `a_ankara_kapisi` kartına `kr.ankaranin_alinmasi`, `a_olum_sebebi_soylentisi` kartına
   `kr.bayezid_olum_sebebi` kaydını eklerse ikisi hemen bağlanır.
 - **`genel.deprem`** boşta: deprem anlatan kart yok. Yıkık köy sahnesi başka bir karta yakıştırılmadı.
-- **`genel.liman_yukleme`** dönüştürülmedi (gemi Viking tarzı, bir hamal Batı kıyafetli); hiçbir karta bağlı değil.
-- Hâlâ 20 kartta `genel.elci` var: diplomasi teması 78 kart ve çoğu doğrudan bir elçi kabulü anlatıyor.
+- Hâlâ 19 kartta `genel.elci` var: diplomasi teması 78 kart ve çoğu doğrudan bir elçi kabulü anlatıyor.
   Yeni elçi sahneleri (farklı saraylar: Bizans, Sırp, Venedik, Karaman) gelirse bu sayı düşer.
 
 ## 4. Tablo
@@ -63,9 +64,9 @@ sahne), **tema** (temanın genel sahnesi).
 
 <!-- tablo:bas (elle düzenlemeyin; scripts/fetret-kart-gorsel-tablo.mjs --yaz) -->
 
-Kart: 306 · sahne: 110 (kr 58, genel 52) · kullanılan sahne: 106 · boşta: 4 (`kr.ankaranin_alinmasi`, `kr.bayezid_olum_sebebi`, `kr.timur_ayrilir`, `genel.deprem`)
+Kart: 306 · sahne: 119 (kr 65, genel 54) · kullanılan sahne: 114 · boşta: 5 (`kr.ankaranin_alinmasi`, `kr.bayezid_olum_sebebi`, `kr.timur_ayrilir`, `kr.timur_guzergahi`, `genel.deprem`)
 
-Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kartta görünen sahne: 37. En çok yinelenen: `genel.elci` 20, `genel.divan` 11, `genel.ordugah` 10, `genel.ulak` 10, `genel.casus` 8.
+Dayanak: tarih kaydı 109 kart · konu 153 kart · tema 44 kart. Yalnız bir kartta görünen sahne: 41. En çok yinelenen: `genel.elci` 19, `genel.ulak` 10, `genel.divan` 9, `genel.casus` 8, `genel.esir` 8.
 
 ### Karta göre
 
@@ -77,7 +78,7 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `manuel_dondu` | İmparator Döndü | diplomasi | `kr.manuel_doner` | tarih kaydı |
 | `uc_beyleri_homurdaniyor` | Uçlarda Homurtu | saray | `kr.gelibolu_hukumleri` | tarih kaydı |
 | `candarli_ogudu` | Çandarlı'nın Öğüdü | kişi | `genel.ogut` | konu |
-| `vezirsiz_divan` | Vezirsiz Divan | saray | `genel.divan` | tema |
+| `vezirsiz_divan` | Vezirsiz Divan | saray | `kr.ali_pasa_halefi` | tarih kaydı |
 | `rum_beyleri` | Rum'un Türkmen Beyleri | savaş | `kr.mehmed_ruma_cekilir` | tarih kaydı |
 | `dulkadir_dunuru` | Dulkadır'dan Dünür | diplomasi | `kr.mehmed_dulkadir_nisani` | tarih kaydı |
 | `otagda_rehine` | Otağda Rehine | kişi | `kr.ankara_esirler` | tarih kaydı |
@@ -105,7 +106,7 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `a_s_esirlerin_donusu` | Esirlerin Dönüşü | diplomasi | `kr.gelibolu_hukumleri` | tarih kaydı |
 | `a_s_despotun_yukumlulugu` | Despotun Borcu | diplomasi | `kr.gelibolu_hukumleri` | tarih kaydı |
 | `a_s_donanmanin_zinciri` | Donanmanın Zinciri | savaş | `kr.gelibolu_hukumleri` | tarih kaydı |
-| `a_s_kasim_ile_fatma` | Kasım ile Fatma | saray | `genel.divan` | tema |
+| `a_s_kasim_ile_fatma` | Kasım ile Fatma | saray | `kr.rehineler` | tarih kaydı |
 | `a_s_haziran_ahdi` | Ticaret Ahdi | ekonomi | `kr.gelibolu_antlasmasi` | tarih kaydı |
 | `a_s_isanin_kefili` | İsa'nın Kefili | kişi | `genel.ulak` | konu |
 | `a_s_bursadan_sonra_ankara` | Bursa'dan Sonra | savaş | `kr.suleyman_bursayi_alir` | tarih kaydı |
@@ -122,7 +123,7 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `a_m_timurtasin_basi` | Timurtaş Paşa | kişi | `genel.esir` | konu |
 | `a_m_anadoluyu_bolmek` | Anadolu'yu Bölmek | diplomasi | `kr.ulubat` | tarih kaydı |
 | `a_m_beypazari_kislagi` | Beypazarı'nda Kışlak | kişi | `kr.isa_donusu` | tarih kaydı |
-| `a_m_ankara_onunde_isfendiyar` | Ankara Önünde İsfendiyar | savaş | `genel.ordugah` | tema |
+| `a_m_ankara_onunde_isfendiyar` | Ankara Önünde İsfendiyar | savaş | `genel.kusatma` | konu |
 | `a_m_eskisehirde_gizlenen` | Eskişehir'de Gizlenen | kişi | `kr.isa_olumu` | tarih kaydı |
 | `a_m_agabeyin_elcisi` | Ağabeyin Büyüklüğü | diplomasi | `genel.armagan` | konu |
 | `a_i_ayasuluka_elci` | Ayasuluk'a Giden Elçi | diplomasi | `genel.armagan` | konu |
@@ -149,19 +150,19 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `b_ahmedi_iskendername` | Şairin Armağanı | saray | `genel.sair` | konu |
 | `b_zevk_u_sefa` | Edirne'de Zafer Şöleni | saray | `genel.bayram` | konu |
 | `b_yanbolu_haberi` | Yanbolu'dan Kara Haber | savaş | `kr.yanbolu` | tarih kaydı |
-| `b_lapseki_kulesi` | Lapseki'de Bir Kule | diplomasi | `genel.liman` | konu |
+| `b_lapseki_kulesi` | Lapseki'de Bir Kule | diplomasi | `kr.suleyman_rumeliye_doner` | tarih kaydı |
 | `b_kosmidion_suleyman` | Kosmidion Önünde | savaş | `kr.kosmidion` | tarih kaydı |
 | `b_vuk_gorevi` | Vuk'un Ödülü | diplomasi | `genel.elci` | tema |
 | `b_edirne_onunde` | Edirne Önünde İkinci Savaş | savaş | `kr.edirne_1410` | tarih kaydı |
 | `b_durad_intikami` | Đurađ'ın Öcü | kişi | `genel.ogut` | konu |
 | `b_evrenos_karaman` | Evrenos'u Karaman'a | savaş | `genel.sinir` | konu |
 | `b_musayi_birakmayin` | Gezgin Şehzade | diplomasi | `kr.musa_eflaka_gecer` | tarih kaydı |
-| `b_kirsehir_yemini` | Kırşehir'de Yemin | diplomasi | `genel.elci` | tema |
+| `b_kirsehir_yemini` | Kırşehir'de Yemin | diplomasi | `kr.mehmed_musa_anlasmasi` | tarih kaydı |
 | `b_kastamonu_kapisi` | İsfendiyar'ın Kapısı | diplomasi | `kr.musa_eflaka_gecer` | tarih kaydı |
 | `b_karaman_sofrasi` | Larende'de Sofra | diplomasi | `genel.bayram` | konu |
 | `b_sinop_gemisi` | Sinop'ta Bekleyen Gemi | tarih | `kr.musa_eflaka_gecer` | tarih kaydı |
 | `b_tuna_akincilari` | Tuna Boyunun Akıncıları | savaş | `kr.musa_ilk_destekciler` | tarih kaydı |
-| `b_misivri_kusatmasi` | Misivri Surları | savaş | `genel.ordugah` | tema |
+| `b_misivri_kusatmasi` | Misivri Surları | savaş | `genel.kusatma` | konu |
 | `b_saruca_pasa` | Yanbolu'da Bir Esir | kişi | `kr.yanbolu` | tarih kaydı |
 | `b_vitko_sozu` | Herkese Aynı Söz | diplomasi | `genel.elci` | tema |
 | `b_gelibolu_baskini` | Gelibolu Yakınında | savaş | `genel.akin` | konu |
@@ -174,12 +175,12 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `b_rum_kaleleri` | Rum'un Kaleleri | savaş | `genel.sinir` | konu |
 | `b_karaman_ittifaki` | Karamanoğlu'ndan Ahit | diplomasi | `kr.mehmed_karaman_germiyan` | tarih kaydı |
 | `b_cuneyd_sikkesi` | İzmir'den Gelen Sikke | diplomasi | `genel.elci` | tema |
-| `b_musayi_salmak` | Musa'nın Yolu | tarih | `genel.ogut` | konu |
+| `b_musayi_salmak` | Musa'nın Yolu | tarih | `kr.mehmed_musa_anlasmasi` | tarih kaydı |
 | `b_isfendiyar_araciligi` | İsfendiyar'a Mektup | diplomasi | `genel.ulak` | konu |
-| `b_ankara_bursa_geri` | Süleyman Gitti | savaş | `genel.ordugah` | tema |
+| `b_ankara_bursa_geri` | Süleyman Gitti | savaş | `kr.suleyman_rumeliye_doner` | tarih kaydı |
 | `b_813_sikkesi` | Bursa'da Sikke | saray | `kr.sikke_unvanlar` | tarih kaydı |
 | `b_venedik_nabzi` | Venedik'ten Gizli Nabız | diplomasi | `genel.casus` | konu |
-| `b_suleymanin_ardi` | Kıyıda Bekleyen Ağabey | savaş | `genel.liman` | konu |
+| `b_suleymanin_ardi` | Kıyıda Bekleyen Ağabey | savaş | `kr.suleyman_rumeliye_doner` | tarih kaydı |
 | `b_mevlid_bursa` | Ulucami'de Bir Mevlid | din | `genel.medrese` | tema |
 | `b_sivrihisar` | Sivrihisar'da Karaman Sancağı | savaş | `kr.suleyman_bati_anadolu` | tarih kaydı |
 | `b_turklerin_imparatoru` | Türklerin İmparatoru | saray | `genel.divan` | tema |
@@ -210,7 +211,7 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `c_musa_mehmed_geldi` | Mehmed Karşı Yakada | savaş | `kr.incegiz` | tarih kaydı |
 | `c_musa_hasan_aga` | Karşı Saftan Bir Ses | savaş | `kr.camurlu` | tarih kaydı |
 | `c_musa_tuna_yolu` | Tuna'ya Giden Yol | savaş | `kr.camurlu` | tarih kaydı |
-| `c_meh_musa_ahdini_bozdu` | Musa Ahdini Unuttu | diplomasi | `kr.musa_culus` | tarih kaydı |
+| `c_meh_musa_ahdini_bozdu` | Musa Ahdini Unuttu | diplomasi | `kr.mehmed_musa_anlasmasi` | tarih kaydı |
 | `c_meh_uskudar_yemini` | Üsküdar'da Yemin | diplomasi | `kr.fazlullah` | tarih kaydı |
 | `c_meh_oncu` | Öncüde Kim Yürüsün? | savaş | `kr.incegiz` | tarih kaydı |
 | `c_meh_imparatorun_kapisi` | İmparatorun Kapısı | diplomasi | `kr.fazlullah` | tarih kaydı |
@@ -251,7 +252,7 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `d_turkmen_beyi` | Obanın Beyi Yine Kapıda | halk | `genel.yayla` | konu |
 | `d_sikke_ayari` | Darphanenin Teklifi | ekonomi | `genel.demirci` | konu |
 | `d_kalp_akce` | Çarşıda Hafif Akçe | ekonomi | `genel.pazar` | konu |
-| `d_gelibolu_gumrugu` | Gelibolu İskelesi | ekonomi | `genel.liman` | konu |
+| `d_gelibolu_gumrugu` | Gelibolu İskelesi | ekonomi | `genel.liman_yukleme` | konu |
 | `d_sel_baskini` | Sel Köprüyü Aldı | halk | `genel.sel` | konu |
 | `d_carsi_yangini` | Çarşı Yandı | halk | `genel.yangin` | konu |
 | `d_bugday_ihraci` | Venedik Buğday İster | ekonomi | `genel.hasat` | konu |
@@ -279,7 +280,7 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `d_nedim_laf` | Laf Taşıyan Nedim | saray | `genel.divan` | tema |
 | `d_lagim` | Surun Altı | savaş | `genel.ordugah` | tema |
 | `d_ordugah_salgini` | Bataklığın Nefesi | savaş | `genel.salgin` | konu |
-| `d_aman_dileyenler` | Surdan Gelen Heyet | savaş | `genel.ordugah` | tema |
+| `d_aman_dileyenler` | Surdan Gelen Heyet | savaş | `genel.kusatma` | konu |
 | `d_erzak_azaldi` | Ambarın Dibi | savaş | `genel.kitlik` | konu |
 | `d_ganimet_paylasimi` | Ganimetin Payı | savaş | `genel.esir` | konu |
 | `d_hasat_vakti` | Hasat Vakti | savaş | `genel.hasat` | konu |
@@ -336,11 +337,11 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `t1_bogazi_gecmek` | Boğaz'ı Geçmek | diplomasi | `kr.suleyman_rumeliye_gecer` | tarih kaydı |
 | `t1_elciler_geliboluda` | Elçiler Yolda | diplomasi | `kr.suleyman_rumeli_diplomasisi` | tarih kaydı |
 | `t1_isa_bursada` | Bursa'da İsa | saray | `kr.isa_bursaya_yerlesir` | tarih kaydı |
-| `t1_izmir_dustu` | Timur İzmir'i Aldı | tarih | `kr.timur_guzergahi` | tarih kaydı |
-| `t1_bursada_tahta_cikis` | Bursa'da Tahta Çıkış | saray | `genel.tahta_cikis_hazirlik` | konu |
+| `t1_izmir_dustu` | Timur İzmir'i Aldı | tarih | `kr.izmirin_alinmasi` | tarih kaydı |
+| `t1_bursada_tahta_cikis` | Bursa'da Tahta Çıkış | saray | `kr.mehmed_bursaya_girer` | tarih kaydı |
 | `t2_vezirin_vakfi` | Vezirin Vakfı | din | `kr.ali_pasa_vakfiyesi` | tarih kaydı |
 | `t3_aga_uyariyor` | Ağa Uyarıyor | saray | `kr.hasan_aga` | tarih kaydı |
-| `t3_son_gecis` | Son Geçiş | savaş | `kr.ittifak_1413` | tarih kaydı |
+| `t3_son_gecis` | Son Geçiş | savaş | `kr.son_gecis` | tarih kaydı |
 | `t3_musanin_naasi` | Musa'nın Naaşı | kişi | `kr.musa_defni` | tarih kaydı |
 | `t3_tek_taht` | Tek Taht | diplomasi | `kr.mehmed_edirne_culus` | tarih kaydı |
 | `olay_pazar_yangini` | Çarşının Külü | halk | `genel.yangin` | konu |
@@ -361,7 +362,7 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `olay_medrese_onarimi` | Medresenin Damı | din | `genel.medrese` | tema |
 | `olay_kadi_sikayeti` | Kadıdan Şikâyet | din | `genel.kadi` | konu |
 | `olay_kis_sadakasi` | Kışın Sadakası | din | `genel.kis` | konu |
-| `olay_latin_tuccar` | Venedikli Misafir | ekonomi | `genel.liman` | konu |
+| `olay_latin_tuccar` | Venedikli Misafir | ekonomi | `genel.liman_yukleme` | konu |
 | `olay_korsan` | Kıyıda Korsan | ekonomi | `genel.liman` | konu |
 | `olay_gumruk_kavgasi` | Gümrük Kapısında | ekonomi | `genel.kopru` | konu |
 | `olay_narh` | Ekmeğin Fiyatı | ekonomi | `genel.pazar` | konu |
@@ -382,24 +383,24 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 
 | Sahne | Kart sayısı | Kartlar |
 |---|---|---|
-| `genel.elci` | 20 | `venedik_yenileme`, `a_ankara_kapisi`, `a_ceneviz_anadoluda`, `a_s_kastilyali_elciler`, `a_i_buyuk_kardesin_hakki`, `b_vuk_gorevi`, `b_kirsehir_yemini`, `b_vitko_sozu`, `b_cuneyd_sikkesi`, `b_vuk_ricasi`, `b_manuel_tarafsiz`, `c_dis_bizans_rehin_sehzade`, `c_dis_sirp_buda`, `c_dis_sirp_prensleri`, `c_dis_cuneyd_yemini`, `d_alt_kasim_koz`, `d_alt_hacli_cagrisi`, `d_alt_karakoyunlu`, `d_alt_rodos_izmir`, `olay_bekleyen_elci` |
-| `genel.divan` | 11 | `vezirsiz_divan`, `a_s_kasim_ile_fatma`, `b_turklerin_imparatoru`, `d_divan_koylu`, `d_bos_vezirlik`, `d_beylerbeyi_cekisme`, `d_divanda_kavga`, `d_nedim_laf`, `d_beylerin_korkusu`, `olay_usta_katip`, `olay_iftira` |
-| `genel.ordugah` | 10 | `a_dagilan_sipahiler`, `a_m_ankara_onunde_isfendiyar`, `b_misivri_kusatmasi`, `b_ankara_bursa_geri`, `c_dis_candar_hesabi`, `c_dis_cuneyd_donuyor`, `c_dis_manisa_hizirsah`, `d_lagim`, `d_aman_dileyenler`, `olay_ganimet_kavgasi` |
+| `genel.elci` | 19 | `venedik_yenileme`, `a_ankara_kapisi`, `a_ceneviz_anadoluda`, `a_s_kastilyali_elciler`, `a_i_buyuk_kardesin_hakki`, `b_vuk_gorevi`, `b_vitko_sozu`, `b_cuneyd_sikkesi`, `b_vuk_ricasi`, `b_manuel_tarafsiz`, `c_dis_bizans_rehin_sehzade`, `c_dis_sirp_buda`, `c_dis_sirp_prensleri`, `c_dis_cuneyd_yemini`, `d_alt_kasim_koz`, `d_alt_hacli_cagrisi`, `d_alt_karakoyunlu`, `d_alt_rodos_izmir`, `olay_bekleyen_elci` |
 | `genel.ulak` | 10 | `a_izmir_dustu`, `a_mustafa_haberi`, `a_s_isanin_kefili`, `a_i_karamanin_kapisi`, `b_lazar_rehine`, `b_isfendiyar_araciligi`, `b_ali_pasa_haberi`, `c_sule_uctan_mektup`, `d_adam_dondu`, `d_alt_mustafa_mektup` |
+| `genel.divan` | 9 | `b_turklerin_imparatoru`, `d_divan_koylu`, `d_bos_vezirlik`, `d_beylerbeyi_cekisme`, `d_divanda_kavga`, `d_nedim_laf`, `d_beylerin_korkusu`, `olay_usta_katip`, `olay_iftira` |
 | `genel.casus` | 8 | `b_venedik_nabzi`, `c_dis_bizans_iki_eli`, `c_dis_venedik_talimati`, `d_subasi_casus`, `d_cift_casus`, `d_casus_son`, `d_karaman_daveti`, `d_gizli_taraftar` |
 | `genel.esir` | 8 | `a_m_mezidin_akibeti`, `a_m_timurtasin_basi`, `b_cuneyd_ipi`, `b_vuk_hukmu`, `d_ganimet_paylasimi`, `d_firari_bolugu`, `d_tuzak_kapandi`, `olay_esir_pazarligi` |
-| `genel.liman` | 8 | `b_lapseki_kulesi`, `b_suleymanin_ardi`, `c_dis_ceneviz_kadirgalari`, `d_gelibolu_gumrugu`, `d_alt_venedik_gelibolu`, `d_alt_boucicaut`, `olay_latin_tuccar`, `olay_korsan` |
-| `genel.ogut` | 8 | `candarli_ogudu`, `ibrahim_elci`, `a_u_karaman_mi_amasya_mi`, `b_ohri_sancagi`, `b_durad_intikami`, `b_musayi_salmak`, `c_sule_oglun_orhan`, `olay_eski_hoca` |
 | `genel.hazine` | 7 | `ulufe_gecikti`, `c_dis_galata_tarafsizligi`, `d_timar_hazine`, `d_borc_vadesi`, `olay_sikke_ayari`, `olay_tuccardan_borc`, `olay_gomu` |
+| `genel.ogut` | 7 | `candarli_ogudu`, `ibrahim_elci`, `a_u_karaman_mi_amasya_mi`, `b_ohri_sancagi`, `b_durad_intikami`, `c_sule_oglun_orhan`, `olay_eski_hoca` |
 | `genel.sinir` | 7 | `b_evrenos_karaman`, `b_rum_kaleleri`, `c_dis_eflak_dobruca`, `c_dis_germiyan_safi`, `d_ahde_vefa_sinir`, `d_alt_ejderha`, `olay_sinirda_casus` |
 | `genel.surgun` | 7 | `a_i_imparatorun_misafiri`, `a_i_kastamonuda_isfendiyar`, `a_u_agabeyin_sofrasinda`, `c_dis_candar_kasim`, `d_surgun_yoksullugu`, `d_bizans_misafirligi`, `olay_surgunde_dedikodu` |
 | `genel.akin` | 6 | `a_u_karesi_kovalamacasi`, `b_gelibolu_baskini`, `b_dobruca_akincilari`, `d_akin_elci`, `d_uc_rekabeti`, `olay_izinsiz_akin` |
 | `genel.armagan` | 6 | `a_m_agabeyin_elcisi`, `a_i_ayasuluka_elci`, `a_u_timurun_armagani`, `c_dis_karaman_teklifi`, `d_alt_timurlu_elci`, `olay_elcinin_hediyesi` |
 | `genel.kadi` | 6 | `kadiya_sikayet`, `b_kadi_harci`, `d_timar_kavgasi`, `d_kazasker_hukmu`, `olay_fetva_istegi`, `olay_kadi_sikayeti` |
+| `genel.ordugah` | 6 | `a_dagilan_sipahiler`, `c_dis_candar_hesabi`, `c_dis_cuneyd_donuyor`, `c_dis_manisa_hizirsah`, `d_lagim`, `olay_ganimet_kavgasi` |
 | `genel.zindan` | 6 | `d_tutsak_mektubu`, `d_kacirma_soylentisi`, `d_ananin_ricasi`, `d_gardiyan`, `d_zindandan_haber`, `d_feragatname` |
 | `genel.vergi` | 5 | `a_timurun_tahsildarlari`, `d_vergi_itirazi`, `d_sahte_vakif`, `olay_koylu_sikayeti`, `olay_kayip_defter` |
 | `genel.dugun` | 4 | `a_i_venedik_ve_tonteres`, `c_dis_eflak_akrabalik`, `d_germiyan_kizi`, `olay_uc_dugunu` |
 | `genel.kopru` | 4 | `d_kervan_soygunu`, `d_akinci_tuccar`, `olay_kervan_eskiyasi`, `olay_gumruk_kavgasi` |
+| `genel.liman` | 4 | `c_dis_ceneviz_kadirgalari`, `d_alt_venedik_gelibolu`, `d_alt_boucicaut`, `olay_korsan` |
 | `genel.pazar` | 4 | `a_olum_sebebi_soylentisi`, `a_bursa_carsisi`, `d_kalp_akce`, `olay_narh` |
 | `kr.gelibolu_hukumleri` | 4 | `uc_beyleri_homurdaniyor`, `a_s_esirlerin_donusu`, `a_s_despotun_yukumlulugu`, `a_s_donanmanin_zinciri` |
 | `kr.musa_eflaka_gecer` | 4 | `mircea_teklifi`, `b_musayi_birakmayin`, `b_kastamonu_kapisi`, `b_sinop_gemisi` |
@@ -407,19 +408,19 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `genel.hasat` | 3 | `d_bugday_ihraci`, `d_hasat_vakti`, `olay_bereketli_hasat` |
 | `genel.iddiaci` | 3 | `d_alt_mustafa_geliyor`, `d_alt_mustafa_sinirda`, `d_alt_sahte_bayezid` |
 | `genel.kitlik` | 3 | `kitlik`, `d_erzak_azaldi`, `olay_erzak_darligi` |
+| `genel.kusatma` | 3 | `a_m_ankara_onunde_isfendiyar`, `b_misivri_kusatmasi`, `d_aman_dileyenler` |
 | `genel.medrese` | 3 | `b_mevlid_bursa`, `d_fetva_arayisi`, `olay_medrese_onarimi` |
 | `genel.sair` | 3 | `b_ahmedi_iskendername`, `d_ahmedi_kaside`, `d_ahmedi_destan` |
 | `genel.salgin` | 3 | `d_ordugah_salgini`, `olay_ordugahta_hastalik`, `olay_sehirde_salgin` |
-| `genel.tahta_cikis_hazirlik` | 3 | `olay_divanda_cekisme`, `t1_bursada_tahta_cikis`, `olay_bayram_hediyesi` |
 | `kr.camurlu` | 3 | `c_musa_hasan_aga`, `c_musa_tuna_yolu`, `c_meh_camurlu_saflari` |
 | `kr.fazlullah` | 3 | `c_meh_uskudar_yemini`, `c_meh_imparatorun_kapisi`, `c_meh_istanbulda_kalan_kadi` |
 | `kr.isa_donusu` | 3 | `agabeyin_eli`, `a_m_beypazari_kislagi`, `a_i_bursa_kapilarini_kapatti` |
-| `kr.ittifak_1413` | 3 | `c_meh_evrenos_ulagi`, `c_meh_sirp_elcisi`, `t3_son_gecis` |
+| `kr.mehmed_musa_anlasmasi` | 3 | `b_kirsehir_yemini`, `b_musayi_salmak`, `c_meh_musa_ahdini_bozdu` |
 | `kr.mehmed_ruma_cekilir` | 3 | `rum_beyleri`, `a_m_sivasta_mezid`, `a_m_sultan_mescidi` |
 | `kr.musa_adamlari` | 3 | `c_meh_beylerbeyi_kapinda`, `c_meh_tokat_zindani`, `c_meh_musanin_kazaskeri` |
-| `kr.musa_culus` | 3 | `bedreddin_kazasker`, `c_musa_beylerbeyi`, `c_meh_musa_ahdini_bozdu` |
 | `kr.musa_siyaseti` | 3 | `c_musa_eski_divan`, `c_musa_secme_bolukler`, `c_musa_koklu_beyler` |
 | `kr.sikke_unvanlar` | 3 | `a_m_darphanede_iki_ad`, `b_813_sikkesi`, `c_musa_sikke` |
+| `kr.suleyman_rumeliye_doner` | 3 | `b_lapseki_kulesi`, `b_ankara_bursa_geri`, `b_suleymanin_ardi` |
 | `kr.timur_yarliklari` | 3 | `timur_elcisi`, `a_m_kutahyaya_cagri`, `a_m_tac_kemer_hilat` |
 | `kr.ulubat` | 3 | `a_m_anadoluyu_bolmek`, `a_i_ulubat_kiyisinda`, `a_i_yalovadan_kalkan_gemi` |
 | `genel.bayram` | 2 | `b_zevk_u_sefa`, `b_karaman_sofrasi` |
@@ -430,8 +431,10 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `genel.gocmen` | 2 | `c_dis_germiyan_kutahya`, `olay_siginan_bey` |
 | `genel.hac` | 2 | `a_mustafa_semerkantta`, `d_alt_timur_donecek` |
 | `genel.kis` | 2 | `d_kis_ordugahi`, `olay_kis_sadakasi` |
+| `genel.liman_yukleme` | 2 | `d_gelibolu_gumrugu`, `olay_latin_tuccar` |
 | `genel.ruya` | 2 | `d_kabus`, `olay_ruya` |
 | `genel.sel` | 2 | `d_sel_baskini`, `olay_muafiyet_dilekcesi` |
+| `genel.tahta_cikis_hazirlik` | 2 | `olay_divanda_cekisme`, `olay_bayram_hediyesi` |
 | `genel.talim` | 2 | `c_dis_dulkadir_atlilari`, `d_kapikulu_kiskanclik` |
 | `genel.tekke` | 2 | `d_vakif_arazisi`, `olay_seyhin_unu` |
 | `genel.yangin` | 2 | `d_carsi_yangini`, `olay_pazar_yangini` |
@@ -443,7 +446,9 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `kr.incegiz` | 2 | `c_musa_mehmed_geldi`, `c_meh_oncu` |
 | `kr.isa_olumu` | 2 | `a_m_eskisehirde_gizlenen`, `a_i_eskisehir_hamami` |
 | `kr.istanbul_kusatmasi_1411` | 2 | `c_musa_1403_ahdi`, `c_musa_surlarin_onunde` |
+| `kr.ittifak_1413` | 2 | `c_meh_evrenos_ulagi`, `c_meh_sirp_elcisi` |
 | `kr.kosmidion` | 2 | `b_kosmidion_suleyman`, `b_kosmidion_musa` |
+| `kr.musa_culus` | 2 | `bedreddin_kazasker`, `c_musa_beylerbeyi` |
 | `kr.musa_serbest` | 2 | `emanet_sehzade`, `a_i_muhurlu_kardes` |
 | `kr.orhan_meselesi` | 2 | `c_musa_manuelin_sehzadesi`, `c_musa_selanik_surlari` |
 | `kr.silivri_antlasmasi` | 2 | `c_musa_venedik_keseleri`, `c_dis_venedik_gemileri` |
@@ -462,6 +467,7 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `genel.kuraklik` | 1 | `olay_kuraklik` |
 | `genel.manastir` | 1 | `b_filibe_yagmasi` |
 | `genel.panayir` | 1 | `olay_sinir_pazari` |
+| `kr.ali_pasa_halefi` | 1 | `vezirsiz_divan` |
 | `kr.ali_pasa_olumu` | 1 | `b_ali_pasa_vefat` |
 | `kr.ali_pasa_vakfiyesi` | 1 | `t2_vezirin_vakfi` |
 | `kr.ankara_esirler` | 1 | `otagda_rehine` |
@@ -472,21 +478,24 @@ Dayanak: tarih kaydı 101 kart · konu 154 kart · tema 51 kart. Yalnız bir kar
 | `kr.hasan_aga` | 1 | `t3_aga_uyariyor` |
 | `kr.incegiz_sonrasi` | 1 | `c_meh_tasan_meric` |
 | `kr.isa_bursaya_yerlesir` | 1 | `t1_isa_bursada` |
+| `kr.izmirin_alinmasi` | 1 | `t1_izmir_dustu` |
 | `kr.karaman_bursa` | 1 | `c_dis_karaman_bursa` |
 | `kr.manuel_doner` | 1 | `manuel_dondu` |
+| `kr.mehmed_bursaya_girer` | 1 | `t1_bursada_tahta_cikis` |
 | `kr.mehmed_dulkadir_nisani` | 1 | `dulkadir_dunuru` |
 | `kr.mehmed_edirne_culus` | 1 | `t3_tek_taht` |
 | `kr.mehmed_germiyan` | 1 | `a_m_derbent_mi_domanic_mi` |
 | `kr.mehmed_karaman_germiyan` | 1 | `b_karaman_ittifaki` |
 | `kr.musa_defni` | 1 | `t3_musanin_naasi` |
 | `kr.musa_ilk_destekciler` | 1 | `b_tuna_akincilari` |
+| `kr.rehineler` | 1 | `a_s_kasim_ile_fatma` |
 | `kr.sehzadelerin_kacisi` | 1 | `t1_kacis_yolu` |
+| `kr.son_gecis` | 1 | `t3_son_gecis` |
 | `kr.stefan_belgrad` | 1 | `b_sigismund_golgesi` |
 | `kr.suleyman_bursada` | 1 | `t1_bursa_hazinesi` |
 | `kr.suleyman_bursayi_alir` | 1 | `a_s_bursadan_sonra_ankara` |
 | `kr.suleyman_rumeli_diplomasisi` | 1 | `t1_elciler_geliboluda` |
 | `kr.suleyman_rumeliye_gecer` | 1 | `t1_bogazi_gecmek` |
-| `kr.timur_guzergahi` | 1 | `t1_izmir_dustu` |
 | `kr.timur_olumu` | 1 | `timur_oldu` |
 
 <!-- tablo:son -->

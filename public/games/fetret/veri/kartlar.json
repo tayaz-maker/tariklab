@@ -604,7 +604,7 @@
       "tarihRef": [
         "kr.ali_pasa_halefi"
       ],
-      "gorsel": "genel.divan"
+      "gorsel": "kr.ali_pasa_halefi"
     },
     {
       "id": "rum_beyleri",
@@ -2758,7 +2758,7 @@
       "tarihRef": [
         "kr.rehineler"
       ],
-      "gorsel": "genel.divan"
+      "gorsel": "kr.rehineler"
     },
     {
       "id": "a_s_haziran_ahdi",
@@ -4376,7 +4376,7 @@
       "tarihRef": [
         "kr.isa_donusu"
       ],
-      "gorsel": "genel.ordugah"
+      "gorsel": "genel.kusatma"
     },
     {
       "id": "a_m_eskisehirde_gizlenen",
@@ -7127,7 +7127,7 @@
       "tarihRef": [
         "kr.suleyman_rumeliye_doner"
       ],
-      "gorsel": "genel.liman"
+      "gorsel": "kr.suleyman_rumeliye_doner"
     },
     {
       "id": "b_kosmidion_suleyman",
@@ -7865,7 +7865,7 @@
       "tarihRef": [
         "kr.mehmed_musa_anlasmasi"
       ],
-      "gorsel": "genel.elci"
+      "gorsel": "kr.mehmed_musa_anlasmasi"
     },
     {
       "id": "b_kastamonu_kapisi",
@@ -8292,7 +8292,7 @@
           }
         }
       ],
-      "gorsel": "genel.ordugah"
+      "gorsel": "genel.kusatma"
     },
     {
       "id": "b_saruca_pasa",
@@ -9461,7 +9461,7 @@
         }
       },
       "zorunlu": true,
-      "gorsel": "genel.ogut",
+      "gorsel": "kr.mehmed_musa_anlasmasi",
       "secenekler": [
         {
           "id": "sal",
@@ -9727,7 +9727,7 @@
       "tarihRef": [
         "kr.suleyman_rumeliye_doner"
       ],
-      "gorsel": "genel.ordugah"
+      "gorsel": "kr.suleyman_rumeliye_doner"
     },
     {
       "id": "b_813_sikkesi",
@@ -9988,7 +9988,7 @@
       "tarihRef": [
         "kr.suleyman_rumeliye_doner"
       ],
-      "gorsel": "genel.liman"
+      "gorsel": "kr.suleyman_rumeliye_doner"
     },
     {
       "id": "b_mevlid_bursa",
@@ -13018,7 +13018,7 @@
         "kr.mehmed_musa_anlasmasi",
         "kr.musa_culus"
       ],
-      "gorsel": "kr.musa_culus"
+      "gorsel": "kr.mehmed_musa_anlasmasi"
     },
     {
       "id": "c_meh_uskudar_yemini",
@@ -16756,7 +16756,7 @@
           }
         }
       ],
-      "gorsel": "genel.liman"
+      "gorsel": "genel.liman_yukleme"
     },
     {
       "id": "d_sel_baskini",
@@ -18983,7 +18983,7 @@
           }
         }
       ],
-      "gorsel": "genel.ordugah"
+      "gorsel": "genel.kusatma"
     },
     {
       "id": "d_erzak_azaldi",
@@ -22878,7 +22878,7 @@
       },
       "olay": true,
       "zorunlu": true,
-      "gorsel": "kr.timur_guzergahi",
+      "gorsel": "kr.izmirin_alinmasi",
       "secenekler": [
         {
           "id": "duyur",
@@ -22976,7 +22976,7 @@
         }
       ],
       "celiski": true,
-      "gorsel": "genel.tahta_cikis_hazirlik"
+      "gorsel": "kr.mehmed_bursaya_girer"
     },
     {
       "id": "t2_vezirin_vakfi",
@@ -23180,7 +23180,7 @@
         }
       ],
       "celiski": false,
-      "gorsel": "kr.ittifak_1413"
+      "gorsel": "kr.son_gecis"
     },
     {
       "id": "t3_musanin_naasi",
@@ -24285,7 +24285,7 @@
       "mtth": 2800,
       "tekrar": true,
       "kume": "ticaret",
-      "gorsel": "genel.liman",
+      "gorsel": "genel.liman_yukleme",
       "secenekler": [
         {
           "id": "izin",
