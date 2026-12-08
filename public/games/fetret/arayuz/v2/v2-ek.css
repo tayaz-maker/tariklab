@@ -976,13 +976,32 @@ p.v2-cip {
   background: var(--zemin-kart);
 }
 
-/* Genel pencere açıkken balonlar pencerenin üstünde, ekranın tepesinde durur (alttaki düğmeleri örtmez). */
-html[data-pencere="1"] .v2-bildirimler {
-  top: calc(var(--v2-ust-yukseklik, 0px) + var(--bosluk-2));
+/* Pencere açıkken balonlar pencereyi örtmez: pencerenin dışındaki boş yerde durur. Yeri kabuk.js ölçer
+   (--v2-bildirim-sol, -ust, -en, -boy): geniş ekranda pencerenin yanı, dar ekranda altı ya da üstü. Yer yoksa
+   (telefonda pencere tam ekrandır) balonlar kuyrukta bekler ve pencere kapanınca gösterilir. */
+.v2-bildirimler[data-yer="yan"],
+.v2-bildirimler[data-yer="alt"],
+.v2-bildirimler[data-yer="ust"] {
+  top: var(--v2-bildirim-ust);
   bottom: auto;
-  z-index: calc(var(--katman-pencere) + 3);
-  align-content: start;
+  left: var(--v2-bildirim-sol);
+  width: var(--v2-bildirim-en);
+  max-height: var(--v2-bildirim-boy);
+  transform: none;
   clip-path: none;
+}
+
+.v2-bildirimler[data-yer="yan"] {
+  height: var(--v2-bildirim-boy);
+}
+
+.v2-bildirimler[data-yer="alt"],
+.v2-bildirimler[data-yer="ust"] {
+  align-content: start;
+}
+
+.v2-bildirimler[data-yer="yok"] {
+  display: none;
 }
 
 /* ===================================================================== tablet ve dar ekran */
