@@ -50,6 +50,10 @@
 //      dışındaysa en yakın üç atasından birinin yazısı). 14 px'ten küçük simge yok.
 //  12) boyalı simge boyuna uyan takımdan çizilir: simgenin kendisi (madalyonda iç boy) eşiğin (tasarim/boyali-ikon.js
 //      BOYALI_KUCUK_ESIK) altındaysa küçük boy takım (ikonlar@kucuk.webp), değilse ana takım (ikonlar.webp)
+//
+// Harita açılışı (her boyda, oyun açılınca): Güçler listesi haritayı örtmez. Harita bölmesi eşikten (arayuz/
+// harita-tuval.js GUCLER_ACIK_EN_AZ) dar ya da basıksa liste kapalı başlar (dikey tablet, 1024 piksellik pencere, yatay
+// telefon); açık başladığı yerde bölmenin eninin dörtte birinden azını tutar.
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -92,6 +96,12 @@ assert.ok(SIMGELER.length >= 89, `simge kümesi okunamadı (${SIMGELER.length})`
 const { BOYALI_KUCUK_ESIK, BOYALI_MADALYON_ORAN } = await import(pathToFileURL(resolve(kok, "games/fetret/tasarim/boyali-ikon.js")).href);
 const PIKON = { esik: BOYALI_KUCUK_ESIK * 16, oran: BOYALI_MADALYON_ORAN };
 assert.ok(PIKON.esik >= 20 && PIKON.esik <= 32 && PIKON.oran > 0.5 && PIKON.oran < 1, `boyalı simge sabitleri okunamadı: ${JSON.stringify(PIKON)}`);
+// Güçler listesinin açık başlaması için harita bölmesinin en az ölçüsü (px): haritanın kendi sabiti. Modül açılırken
+// veri çektiği için Node'da içe aktarılamaz; sabit kaynaktan okunur.
+const GUCLER_ACIK = /const GUCLER_ACIK_EN_AZ = \{ en: (\d+), boy: (\d+) \};/.exec(readFileSync(resolve(kok, "games/fetret/arayuz/harita-tuval.js"), "utf8"))?.slice(1).map(Number);
+assert.ok(GUCLER_ACIK?.length === 2 && GUCLER_ACIK.every((n) => n >= 320 && n <= 1200), `Güçler listesi eşiği okunamadı: ${GUCLER_ACIK}`);
+/** Açık başlayan Güçler listesi harita bölmesinin eninin en çok bu kadarını tutar. */
+const GUCLER_EN_COK = 0.25;
 const TOHUM = "matris";
 const tekBoy = arg("boy", null);
 const boylar = tekBoy ? TUM_BOYLAR.filter(([g, y]) => `${g}x${y}` === tekBoy) : TUM_BOYLAR;
@@ -558,6 +568,18 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
   await sayfa.goto(`${adres}?v2=1&sehzade=${sehzade}&tohum=${TOHUM}`, { waitUntil: "load" });
   await sayfa.waitForSelector("[data-is=oyun]", { timeout: 15000 });
   await otur(sayfa);
+  // Harita açılışı: Güçler listesi dar ya da basık bölmede kapalı başlar; açık başladığı yerde haritayı örtmez.
+  await sayfa.waitForSelector("[data-is=harita][data-hazir]", { timeout: 20000 });
+  const lejant = await sayfa.evaluate(() => {
+    const kap = document.querySelector("[data-is=harita-kap]");
+    const liste = kap?.querySelector(".h3-gucler");
+    if (!liste) return null;
+    const [b, l] = [kap.getBoundingClientRect(), liste.getBoundingClientRect()];
+    return { acik: liste.open, en: l.width / b.width, bolme: [Math.round(b.width), Math.round(b.height)] };
+  });
+  assert.ok(lejant, `${g}x${y}: haritada Güçler listesi yok`);
+  assert.equal(lejant.acik, lejant.bolme[0] >= GUCLER_ACIK[0] && lejant.bolme[1] >= GUCLER_ACIK[1], `${g}x${y}: Güçler listesi ${lejant.bolme.join("x")} bölmede ${lejant.acik ? "açık" : "kapalı"} başladı (eşik ${GUCLER_ACIK.join("x")})`);
+  assert.ok(!lejant.acik || lejant.en <= GUCLER_EN_COK, `${g}x${y}: açık Güçler listesi harita bölmesinin eninin %${Math.round(lejant.en * 100)}'ini örtüyor (en çok %${GUCLER_EN_COK * 100})`);
   const pencere = await sayfa.$("[data-is=olay-penceresi]");
   if (pencere) {
     const modal = await sayfa.evaluate(() => ({

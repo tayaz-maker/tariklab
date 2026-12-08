@@ -317,9 +317,10 @@
   pointer-events: none;
 }
 
-/* Dar ekranda açık Güçler listesi il kartıyla aynı sütuna sığmaz (360x640'ta bölme 192 piksel). Orada liste kapalı
-   başlar (harita-v3.js, 700 piksel); kullanıcı açınca il kartı çekilir, liste kapanınca geri gelir. */
-@media (max-width: 699.98px) {
+/* Dar ya da basık ekranda açık Güçler listesi il kartıyla aynı sütuna sığmaz (360x640'ta bölme 192 piksel, yatay
+   telefonda 273 piksel yüksek). Orada liste kapalı başlar (harita-tuval.js, GUCLER_ACIK_EN_AZ); kullanıcı açınca il
+   kartı çekilir, liste kapanınca geri gelir. */
+@media (max-width: 699.98px), (max-height: 480px) {
   .h3-sol-alt:has(> .h3-gucler[open]) > .h3-il-kart {
     display: none;
   }

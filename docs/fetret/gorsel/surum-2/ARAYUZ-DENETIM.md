@@ -190,3 +190,34 @@ Satır içi sayılar yaklaşık değerdir (kaynak koddaki Türkçe dizgiler say�
 metinler `metin.js` anahtarlarına taşınmalıdır (yaklaşık 270 dizgi); bu taşıma metni değiştirmez, yalnız yerini
 değiştirir. Çeviri oturumunun ilk işi budur; bu sürümde yapılmadı, çünkü yayından hemen önce yüzlerce satıra dokunan
 bir düzenleme oyuncuya bir şey kazandırmaz, yalnız risk getirir.
+
+## 8. Faz 5 öncesi son düzeltme: Güçler listesi haritayı örtmesin
+
+**Bulgu.** Haritanın sol altındaki `Güçler` listesi pencere 700 pikselden genişse açık başlıyordu. Ölçü pencerenin
+ölçüsüydü, harita bölmesinin değil; panelin yanında dar kalan bölmede açık liste (167 piksel en, 432 piksele dek boy)
+haritanın büyük bir parçasını, Ege kıyısındaki illeri (Aydın, Saruhan, Karesi) örtüyordu.
+
+**Düzeltme.** Liste artık harita bölmesi en az 640x480 piksel ise açık başlar (`arayuz/harita-tuval.js`
+`GUCLER_ACIK_EN_AZ`); daha dar ya da basık bölmede kapalı başlar, başlığına dokununca açılır. Basık ekranda (yüksekliği
+480 pikselden az) liste açılınca il kartı, dar ekranda olduğu gibi, çekilir (`arayuz/harita-tuval.css`).
+
+| Ekran | Harita bölmesi | Önce | Sonra |
+|---|---|---|---|
+| 768x1024 (dikey tablet) | 408x855 | açık, bölmenin eninin %41'i | kapalı |
+| 1024x768 | 604x599 | açık, %28 | kapalı |
+| 844x390 (yatay telefon) | 556x273 | açık, enin %30'u ve boyun üçte ikisi | kapalı |
+| 1280x800 | 860x631 | açık, %19 | değişmedi |
+| 1440x900 | 1008x731 | açık, %17 | değişmedi |
+| 1920x1080 | 1440x911 | açık, %12 | değişmedi |
+| Telefonlar (600 pikselden dar) | 192-412 piksel | kapalı | değişmedi |
+
+**Kalıcı denetim.** Mobil matris her boyda oyun açılınca ölçer: liste eşiğe göre açık ya da kapalı başlamalı, açık
+başladığı yerde bölmenin eninin en çok dörtte birini tutmalı (`scripts/fetret-mobil-matris.mjs`, "Harita açılışı").
+Eşik düşürülürse 1024x768'de (%28) denetim kırmızıya döner.
+
+**Dikey tablette haritanın üstündeki ve altındaki ceviz zemin.** İlk yayının (PR #407) "bilinen eksik" diye yazdığı
+bu görüntü incelendi; kusur değil, tasarım: parşömen harita ceviz bir masada durur (`veri/harita-tuval.json`
+`tuval.masa`), bölme haritadan uzunsa masanın kalanı görünür. Açılış görünümü dar ekranda iki payitahtı (Edirne,
+Bursa) ve oyuncunun ilini birlikte gösterecek yakınlıkta (1,5 kat) durur. Bölmeyi boydan boya dolduracak yakınlık
+(yaklaşık 2,2 kat) haritanın eninin yarısından azını gösterir, rakip payitahtı ekranın dışına iterdi; "ilk bakışta
+kim nerede" bilgisi boş zeminden değerlidir. Olduğu gibi bırakıldı; oyuncu çimdikle dilediği kadar yakınlaşır.

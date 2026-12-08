@@ -228,6 +228,12 @@ const AKTARIM =
   typeof ImageBitmapRenderingContext === "function" &&
   !/[?&]tuval=2d\b/.test(globalThis.location?.search ?? "");
 const DAR_EKRAN = 900;
+/**
+ * Güçler listesi, harita bölmesi bu ölçülerden küçükse kapalı başlar (başlığına dokununca açılır). Ölçü pencerenin
+ * değil bölmenin ölçüsüdür: dikey tablette (bölme 408 piksel), 1024 piksellik pencerede (604 piksel) ve yatay telefonda
+ * (bölme 273 piksel yüksek) açık liste haritanın dörtte birinden çoğunu, Ege kıyısındaki illeri örtüyordu.
+ */
+const GUCLER_ACIK_EN_AZ = { en: 640, boy: 480 };
 
 const ADAYLAR = [
   [0, 0],
@@ -1094,7 +1100,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
 
   // Güçler listesi: renk örneği, ad, il sayısı. Dokununca güç vurgulanır. Satırlar liste ilk açılınca kurulur.
   const gucListe = hEl("ul", { className: "h3-guc-liste" });
-  const gucler = hEl("details", { className: "h3-gucler", open: innerWidth >= 700 }, hEl("summary", { textContent: "Güçler" }), gucListe);
+  const bolme = kap.getBoundingClientRect();
+  const guclerAcik = (bolme.width || innerWidth) >= GUCLER_ACIK_EN_AZ.en && (bolme.height || innerHeight) >= GUCLER_ACIK_EN_AZ.boy;
+  const gucler = hEl("details", { className: "h3-gucler", open: guclerAcik }, hEl("summary", { textContent: "Güçler" }), gucListe);
   const ilKarti = hEl("div", { className: "h3-il-kart", hidden: true, role: "status" });
   // Isı kiplerinde Güçler listesinin yerinde kipin açıklaması durur.
   const kipNotu = hEl("p", { className: "h3-kip-notu", hidden: true });
