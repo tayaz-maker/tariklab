@@ -245,13 +245,15 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     s("path", { d: A.noktalar, class: "h3-siglik" }),
     s("path", { d: A.dalgalar, class: "h3-dalga" }),
   );
-  // --- Kabartma: Grok dağ ve ağaç kümeleri (damga; sıradağ ve tarihî orman yerlerinde), kervan ve ordugâh (PARTİ 13;
-  // az ve dağınık, yerleri üreticide). Arkadaki önce çizilir. ---
-  const damgalar = [...(A.damgalar?.dag ?? []), ...(A.damgalar?.orman ?? []), ...(A.damgalar?.kara ?? [])].sort((a, b) => a.y + a.h - (b.y + b.h));
+  // --- Kabartma: Grok dağ ve ağaç kümeleri (damga; sıradağ ve tarihî orman yerlerinde), kara süsleri (kervan, ordugâh,
+  // han, köy; PARTİ 13 ve 16; az ve dağınık, yerleri üreticide; h3-damga-sus: tuval haritasında döşemeye pişmez, yazıya
+  // ve işarete değmeyeceği yakınlıkta ayrıca çizilir). Arkadaki önce çizilir. ---
+  const karaSusleri = new Set(A.damgalar?.kara ?? []);
+  const damgalar = [...(A.damgalar?.dag ?? []), ...(A.damgalar?.orman ?? []), ...karaSusleri].sort((a, b) => a.y + a.h - (b.y + b.h));
   for (const d of damgalar) {
     const r = R.damga?.[d.r];
     if (!r) continue;
-    const im = s("image", { href: adres(r.dosya), x: d.x, y: d.y, width: d.w, height: d.h, preserveAspectRatio: "none", class: `h3-damga h3-damga-${d.r.split("-")[0]}` });
+    const im = s("image", { href: adres(r.dosya), x: d.x, y: d.y, width: d.w, height: d.h, preserveAspectRatio: "none", class: `h3-damga h3-damga-${d.r.split("-")[0]}${karaSusleri.has(d) ? " h3-damga-sus" : ""}` });
     if (d.ayna) im.setAttribute("transform", `matrix(-1 0 0 1 ${2 * d.x + d.w} 0)`);
     kat.dag.append(im);
   }
@@ -489,7 +491,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     kat.desen.append(ilDesen[id]);
     const merkez = il.merkez ?? il.sehir;
     const resim = R.sehir?.[A.sehirResimleri?.[id]] ?? null;
-    sehirEl[id] = isaret("h3-sehir", tanimIl.payitaht ? "payitaht" : "sehir", merkez.nokta[0], merkez.nokta[1], resim ? 26 : tanimIl.payitaht ? 28 : 22, { resim, bayrak: true });
+    sehirEl[id] = isaret("h3-sehir", tanimIl.payitaht ? "payitaht" : "sehir", merkez.nokta[0], merkez.nokta[1], resim ? (resim.boy ?? 26) : tanimIl.payitaht ? 28 : 22, { resim, bayrak: true });
     kat.sehir.append(sehirEl[id]);
     const ad = yazi("h3-yazi-il", il.etiket[0], il.etiket[1], tanimIl.kisa, { oncelik: 2, veri: { "data-il-yazi": id } });
     ilEk[id] = s("tspan", { x: il.etiket[0], dy: "1.15em", class: "h3-yazi-il-ek" });
@@ -604,17 +606,19 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     const x = v.x - v.w / 2;
     kat.sus.append(s("image", { href: adres(R.hayvan.dosya), x, y: v.y - v.h / 2, width: v.w, height: v.h, preserveAspectRatio: "none", class: "h3-deniz-hayvani", ...(v.yon < 0 ? { transform: `matrix(-1 0 0 1 ${2 * x + v.w} 0)` } : {}) }));
   }
-  // Gemiler: yelkenli Grok çizimi (PARTİ 12); kadırga yeniden çizime gitti, şimdilik kodla çizilir.
+  // Gemiler: Grok çizimleri (yelkenli PARTİ 12; kadırga ve ikinci yelkenli PARTİ 16, gemi.resim ile seçilir). Çizimi
+  // olmayan gemi kodla çizilir (yedek).
   for (const gemi of SUS.gemiler ?? []) {
-    if (gemi.tur === "yelkenli" && R.yelkenli) {
-      const w = gemi.boy * 1.25;
-      const h = w * R.yelkenli.oran;
+    const cizim = R.gemi?.[gemi.resim ?? gemi.tur] ?? (gemi.tur === "yelkenli" ? R.yelkenli : null);
+    if (cizim) {
+      const w = gemi.boy * (gemi.tur === "kadirga" ? 1.5 : 1.25);
+      const h = w * cizim.oran;
       const x = gemi.x - w / 2;
       kat.sus.append(
         s(
           "g",
           { class: `h3-gemi h3-gemi-resim` },
-          s("image", { href: adres(R.yelkenli.dosya), x, y: gemi.y + gemi.boy * 0.32 - h, width: w, height: h, preserveAspectRatio: "none", ...(gemi.yon < 0 ? { transform: `matrix(-1 0 0 1 ${2 * x + w} 0)` } : {}) }),
+          s("image", { href: adres(cizim.dosya), x, y: gemi.y + gemi.boy * 0.32 - h, width: w, height: h, preserveAspectRatio: "none", ...(gemi.yon < 0 ? { transform: `matrix(-1 0 0 1 ${2 * x + w} 0)` } : {}) }),
         ),
       );
     } else kat.sus.append(gemiCiz(gemi));

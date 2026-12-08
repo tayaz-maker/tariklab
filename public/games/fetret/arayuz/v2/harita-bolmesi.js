@@ -1,11 +1,12 @@
-// FETRET arayüz v2: harita bölmesi. Gövdenin harita alanına parşömen haritayı kurar (harita-v3.js; ?harita=v2 ile
-// eski v2 haritası harita-v2.js; modülü bağdaştırıcı yükler): kip ve yakınlık düğmeleri, lejant, il ve saray ipuçları.
+// FETRET arayüz v2: harita bölmesi. Gövdenin harita alanına parşömen haritayı kurar (tuval haritası harita-tuval.js;
+// ?harita=v3 ile SVG harita, ?harita=v2 ile eski harita; modülü bağdaştırıcı yükler): kip ve yakınlık düğmeleri,
+// lejant, il ve saray ipuçları.
 // Harita modülü motorun yapılarını kendisi okur; ona verilen ham durum ve veri yalnız bağdaştırıcının haritaGirdisi()
 // yüzünden gelir ve olduğu gibi haritaya geçer: bu dosya içlerini okumaz.
 
 import { doldur, h, sayi } from "./dom.js";
 import { haritaModuluYukle } from "./durum-adaptoru.js";
-import { ipucu, ipucuAc } from "./ipucu.js";
+import { ipucu, ipucuAc, ipucuBirak, ipucuGoster } from "./ipucu.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { m } from "./metin.js";
 
@@ -82,6 +83,10 @@ export function haritaBolumuKur(A) {
     },
     ilIpucu,
     ulkeIpucu,
+    // Tuval haritası: il çapaları görünmez düğmelerdir; üzerine gelme ve basılı tutma haritada sınanır.
+    ipucuGoster,
+    ipucuBirak,
+    ipucuSabitle: ipucuAc,
   };
 
   function kipleriKur() {
@@ -173,6 +178,15 @@ export function haritaBolumuKur(A) {
     kok,
     kur,
     guncelle,
+    /** Panelden il seçimi (sürüm 2): il haritada seçilir, görünüm ona kayar, il kartı açılır. */
+    ilSec(id) {
+      if (!nesne || !A.ilBilgisi(id)) return;
+      seciliIl = id;
+      guncelle();
+      nesne.odakla?.(id);
+      const capa = capaBul(`[data-il="${CSS.escape(id)}"]`);
+      if (capa) ipucuAc(capa);
+    },
     birak() {
       birakildi = true;
       nesne = null;

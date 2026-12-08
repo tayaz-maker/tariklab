@@ -6,9 +6,14 @@
 
 import { doldur, h, isaretli, sayi } from "./dom.js";
 import { ikon } from "../../tasarim/ikon.js";
+import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { ipucu } from "./ipucu.js";
 import { desenAdi, portreCercevesi } from "./portre.js";
 import { m } from "./metin.js";
+
+/** Meşruiyet dayanağı ve mevsim → boyalı simge. */
+const MESRUIYET_SIMGESI = { hanedan: "hanedan", ulema: "din", gazi: "meshruiyet", halk: "halk" };
+const MEVSIM_SIMGESI = { ilkbahar: "ilkbahar", bahar: "ilkbahar", yaz: "yaz", güz: "sonbahar", sonbahar: "sonbahar", kış: "kis" };
 
 function durumSatiri(s) {
   if (!s.hayatta) return m("durum.olu");
@@ -47,8 +52,8 @@ export function ustCubukKur(A, eylem) {
       "div",
       { class: "v2-ust-satir" },
       (el.kimlik = h("button", { type: "button", class: "v2-kimlik", "data-is": "kimlik" })),
-      (el.zaman = h("div", { class: "v2-zaman", role: "group", "aria-label": m("ust.zaman") })),
       (el.kaynak = h("div", { class: "v2-kaynaklar", role: "group", "aria-label": m("ust.kaynaklar") })),
+      (el.menu = h("button", { type: "button", class: "dgm dgm-koyu dgm-simge v2-menu-ac", "aria-label": "Menü", "aria-haspopup": "dialog", "data-is": "menu", onclick: () => eylem.menu?.() }, ikon("menu"))),
     ),
     (el.mesruiyet = h("div", { class: "v2-mesruiyet", role: "group", "aria-label": m("ust.mesruiyet"), "data-is": "mesruiyet" })),
   );
@@ -135,12 +140,17 @@ export function ustCubukKur(A, eylem) {
   el.hizSayi = h("span", { class: "v2-hiz-sayi sayi" });
   el.hiz = h("button", { type: "button", class: "dgm dgm-koyu dgm-simge v2-hiz", "data-is": "hiz", onclick: () => eylem.hiz() }, ikon("hizli"), el.hizSayi);
   el.ilerle = h("button", { type: "button", class: "dgm dgm-birincil v2-ilerle", "data-is": "ilerle", onclick: () => eylem.ilerle() });
-  el.zaman.append(el.tarih, el.oynat, el.hiz, el.ilerle);
+  // Zaman Çarkı (sürüm 2): tarih ve saat düğmeleri ekranın altındaki çarkta durur; kabuk `zaman` öğesini oraya koyar.
+  // Solda mevsimin boyalı simgesi, altta oyunun ne kadarının geçtiğini gösteren ince şerit.
+  el.mevsim = h("span", { class: "v2-cark-mevsim", "aria-hidden": "true" });
+  el.zaman = h("div", { class: "v2-zaman", role: "group", "aria-label": m("ust.zaman") }, el.tarih, el.oynat, el.hiz, el.ilerle);
+  el.cark = h("div", { class: "v2-cark", "data-is": "zaman-carki" }, h("div", { class: "v2-cark-govde" }, el.mevsim, el.zaman), (el.carkSerit = h("span", { class: "v2-cark-serit", "aria-hidden": "true" }, h("span", { class: "v2-cark-serit-dolgu" }))));
 
-  const kaynakDugmesi = (ad, simge, icerik, etiket) => ipucu(h("button", { type: "button", class: "v2-kaynak", "data-kaynak": ad }, ikon(simge), h("span", { class: "v2-kaynak-ad" }, etiket), h("span", { class: "v2-kaynak-deger sayi" })), icerik, { tetik: "tik", etiket });
-  el.hazine = kaynakDugmesi("hazine", "hazine", hazineIpucu, m("ust.hazine"));
-  el.asker = kaynakDugmesi("asker", "asker", askerIpucu, m("ust.asker"));
-  el.divan = kaynakDugmesi("divan", "divan-gucu", divanIpucu, m("ust.divan"));
+  // Kaynak simgeleri boyalıdır (koyu zeminde krem madalyon); takımda yoksa çizgi simgeye düşer.
+  const kaynakDugmesi = (ad, simge, boyali, icerik, etiket) => ipucu(h("button", { type: "button", class: "v2-kaynak", "data-kaynak": ad }, boyaliIkon(boyali, { madalyon: true }) ?? ikon(simge), h("span", { class: "v2-kaynak-ad" }, etiket), h("span", { class: "v2-kaynak-deger sayi" })), icerik, { tetik: "tik", etiket });
+  el.hazine = kaynakDugmesi("hazine", "hazine", "hazine", hazineIpucu, m("ust.hazine"));
+  el.asker = kaynakDugmesi("asker", "asker", "ordu", askerIpucu, m("ust.asker"));
+  el.divan = kaynakDugmesi("divan", "divan-gucu", "divan_gucu", divanIpucu, m("ust.divan"));
   el.tehdit = ipucu(h("button", { type: "button", class: "v2-kaynak v2-tehdit", "data-kaynak": "tehdit" }, ikon("uyari"), h("span", { class: "v2-kaynak-deger sayi" })), tehditIpucu, { tetik: "tik", etiket: m("ust.tehdit", { n: "" }).trim() });
   el.karar = h("button", { type: "button", class: "dgm dgm-birincil v2-karar-cip", "data-is": "karar-cip", onclick: () => eylem.kararGoster() }, ikon("olay"), h("span", { class: "v2-karar-cip-yazi" }, m("ust.karar")));
   el.kaynak.append(el.hazine, el.asker, el.divan, el.tehdit, el.karar);
@@ -174,6 +184,14 @@ export function ustCubukKur(A, eylem) {
     el.tarihAlt.textContent = t.gunluk ? t.zaman : m("ust.mevsimNo", { n: t.turNo, toplam: t.turSayisi });
     el.tarih.setAttribute("aria-label", `${t.gunAd ?? t.zaman}, ${m("ust.mevsimNo", { n: t.turNo, toplam: t.turSayisi })}`);
     const engelli = Boolean(saat.engel);
+    // Çark: mevsimin simgesi yalnız mevsim değişince kurulur; şerit oyunun geçen payını gösterir.
+    const mevsimKodu = MEVSIM_SIMGESI[(t.mevsimAd ?? "").toLocaleLowerCase("tr")] ?? "zaman";
+    if (el.mevsim.dataset.mevsim !== mevsimKodu) {
+      el.mevsim.dataset.mevsim = mevsimKodu;
+      doldur(el.mevsim, boyaliIkon(mevsimKodu, { madalyon: true }));
+    }
+    el.carkSerit.style.setProperty("--ilerleme", String(Math.max(0, Math.min(1, t.gunluk && t.sonGun ? t.gun / t.sonGun : (t.turNo - 1) / Math.max(1, t.turSayisi)))));
+    el.cark.dataset.calisiyor = String(Boolean(saat.calisiyor));
     el.oynat.hidden = !saat.gunluk;
     el.hiz.hidden = !saat.gunluk;
     if (saat.gunluk) {
@@ -216,7 +234,7 @@ export function ustCubukKur(A, eylem) {
         d = h(
           "button",
           { type: "button", class: "v2-mes", "data-mesruiyet": x.id },
-          h("span", { class: "v2-mes-halka", "aria-hidden": "true" }, ikon(x.id)),
+          h("span", { class: "v2-mes-halka", "aria-hidden": "true" }, boyaliIkon(MESRUIYET_SIMGESI[x.id], { madalyon: true }) ?? ikon(x.id)),
           h("span", { class: "v2-mes-ad" }, x.ad),
           h("span", { class: "v2-mes-cubuk", "aria-hidden": "true" }, h("span", { class: "v2-mes-dolgu" })),
           h("span", { class: "v2-mes-deger sayi" }),
@@ -232,5 +250,5 @@ export function ustCubukKur(A, eylem) {
     }
   }
 
-  return { kok, guncelle };
+  return { kok, guncelle, cark: el.cark };
 }

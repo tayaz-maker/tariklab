@@ -73,13 +73,28 @@ function konumla(kutu, capa) {
   kutu.style.left = `${Math.round(sol)}px`;
 }
 
+/**
+ * Telefonda açık alt sayfanın boyunu CSS'e yazar (--v2-sayfa-yukseklik). Bildirim balonları buna göre sayfanın üst
+ * kenarının üstünde durur: balon sayfanın (örneğin il kartının) başlık satırını örtmez, sayfa da balonu örtmez.
+ */
+function sayfaBoyuYaz() {
+  const boylar = acik.filter((a) => a.kutu.classList.contains("v2-ipucu-sayfa")).map((a) => Math.ceil(a.kutu.getBoundingClientRect().height));
+  const stil = document.documentElement.style;
+  if (boylar.length) stil.setProperty("--v2-sayfa-yukseklik", `${Math.max(...boylar)}px`);
+  else stil.removeProperty("--v2-sayfa-yukseklik");
+}
+// İçerik yenilenince (saat akarken) ya da ekran dönünce sayfanın boyu değişir.
+const sayfaGozlem = typeof ResizeObserver === "function" ? new ResizeObserver(sayfaBoyuYaz) : null;
+
 function kapatDuzeyden(duzey) {
   while (acik.length > duzey) {
     const { capa, kutu } = acik.pop();
+    sayfaGozlem?.unobserve(kutu);
     kutu.remove();
     capa.removeAttribute("aria-describedby");
     if (capa.hasAttribute("aria-expanded")) capa.setAttribute("aria-expanded", "false");
   }
+  sayfaBoyuYaz();
 }
 
 /** Çapaya odağı geri verir; odaklanma ipucunu yeniden açmaz. Kaydırma yapılmaz (kaydırma açık ipuçlarını kapatırdı). */
@@ -178,6 +193,10 @@ function ac(capa, { sabit = false } = {}) {
   capa.setAttribute("aria-describedby", id);
   if (capa.hasAttribute("aria-expanded")) capa.setAttribute("aria-expanded", "true");
   acik.push({ capa, kutu, sabit: sabit || sayfa });
+  if (sayfa) {
+    sayfaGozlem?.observe(kutu);
+    sayfaBoyuYaz();
+  }
 }
 
 function capaBul(hedef) {
@@ -199,6 +218,8 @@ function kapatmayiPlanla() {
       const a = acik[i];
       if (a.sabit) break;
       if (son && (a.capa.contains(son) || a.kutu.contains(son) || acik.slice(i + 1).some((b) => b.kutu.contains(son)))) break;
+      // Tuval haritasında il çapası haritanın altında kalır (fare ona değmez): üzerinde olma bilgisini harita işaretler.
+      if (a.capa.hasAttribute("data-ipucu-ustunde")) break;
       if (a.capa.contains(document.activeElement) && a.capa.matches(":focus-visible")) break;
       kapatDuzeyden(i);
     }
@@ -353,6 +374,21 @@ export function ipucu(capa, icerik, { tetik = "uzerine", etiket = null } = {}) {
 /** Bir çapanın ipucunu elle açar, sabit olarak (dışarı dokununca ya da Escape ile kapanır). Haritada il seçilince. */
 export function ipucuAc(capa) {
   if (capa && kayit.has(capa)) ac(capa, { sabit: true });
+}
+
+/**
+ * Tuval haritası için: fare bir ilin üstünde durunca harita ipucunu kendisi açtırır (sabit değil) ve ilden çıkınca
+ * kapanmasını ister. Çapa görünmez bir düğmedir; fare olayları ona değil haritaya gelir.
+ */
+export function ipucuGoster(capa) {
+  if (!capa || !kayit.has(capa) || !fareVar()) return;
+  clearTimeout(kapatZamanlayici);
+  ac(capa);
+}
+
+export function ipucuBirak() {
+  clearTimeout(acZamanlayici);
+  if (acik.length) kapatmayiPlanla();
 }
 
 /** İç içe ipucu için altı çizili terim (ipucu içinde kullanılır). */

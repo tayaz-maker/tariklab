@@ -34,8 +34,9 @@
 //      üstte kendisi (ya da içindeki bir öğe) olmalı. Katman sırası bilerek örtüşmeye izin verir:
 //      harita her şeyin altında kalabilir; panel ve alt gezinti yalnız pencerenin (inert iken) ve ipucunun altında kalabilir;
 //      üst çubuk, pencere ve seçim ekranı yalnız ipucunun altında kalabilir. inert öğeler yoklanmaz.
-//   5) her dokunma hedefi en az 44x44 px (etiket içindeki radyo/onay kutusunda etiketin kutusu ölçülür). SVG haritanın
-//      kendi bölgeleri (il, ülke, şehir) bu denetimin ve 4'ün dışındadır: boyları coğrafyadan gelir (WCAG 2.5.8'in
+//   5) her dokunma hedefi en az 44x44 px (etiket içindeki radyo/onay kutusunda etiketin kutusu ölçülür). Haritanın
+//      kendi bölgeleri (il, ülke, şehir; SVG haritada <svg> içi, tuval haritasında .ht-capalar altındaki görünmez il
+//      çapaları) bu denetimin ve 4'ün dışındadır: boyları coğrafyadan gelir (WCAG 2.5.8'in
 //      "zorunlu sunum" istisnası), yakınlaştırınca büyür ve üstlerinde yazı, simge, harita araçları bilerek durur.
 //      Haritanın üstündeki HTML denetimleri (kip düğmeleri, Güçler listesi, notlar) bu kurallara tam uyar.
 //   6) her yazının kendi zeminine karşı kontrastı WCAG AA (normal 4,5; büyük yazı 3); 12 px altı yazı yok.
@@ -102,7 +103,7 @@ async function otur(sayfa, ms = 350) {
   await sayfa.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
-      [...document.images].filter((r) => r.loading !== "lazy" || r.getBoundingClientRect().top < innerHeight).map((r) => (r.complete ? null : new Promise((t) => (r.addEventListener("load", t, { once: true }), r.addEventListener("error", t, { once: true }))))),
+      [...document.images].filter((r) => r.getClientRects().length && (r.loading !== "lazy" || r.getBoundingClientRect().top < innerHeight)).map((r) => (r.complete ? null : new Promise((t) => (r.addEventListener("load", t, { once: true }), r.addEventListener("error", t, { once: true }))))),
     );
   });
   await sayfa.waitForTimeout(ms);
@@ -308,7 +309,9 @@ function matrisDenetle({ oyun, simgeler, ustSatir = null }) {
   const HEDEF = "button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=radio], [role=checkbox], [role=switch]";
   for (const el of document.querySelectorAll(HEDEF)) {
     if (!gorunur(el) || el.closest("[inert]")) continue;
-    if (el.closest("[data-is=harita] svg")) continue; // haritanın bölgeleri: yukarıda 5. madde
+    // Haritanın bölgeleri (yukarıda 5. madde): SVG haritada <svg> içindeki bölgeler, tuval haritasında il başına bir
+    // görünmez erişilebilirlik çapası (.ht-capalar; işaretçi olaylarını almaz, dokunma tuvalin kendisine gider).
+    if (el.closest("[data-is=harita] svg, [data-is=harita] .ht-capalar")) continue;
     // Etiketin içindeki (görsel olarak gizli ya da küçük) radyo ve onay kutusu: dokunma alanı etikettir.
     const etiket = el.matches("input[type=radio], input[type=checkbox]") ? el.closest("label") : null;
     const olcu = etiket ?? el;
@@ -448,7 +451,7 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
   if (pencere) {
     const modal = await sayfa.evaluate(() => ({
       govde: document.querySelector(".v2-govde").inert,
-      alt: document.querySelector("[data-is=alt-gezinti]").inert,
+      alt: document.querySelector("[data-is=alt]").inert,
       odak: !!document.activeElement?.closest("[data-is=olay-penceresi]"),
     }));
     assert.deepEqual(modal, { govde: true, alt: true, odak: true }, `${g}x${y}: pencere açıkken gövde inert ve odak pencerede olmalı`);
@@ -522,10 +525,34 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
     if ((await sayfa.getAttribute("[data-is=panel]", "data-cekmece")) === "kapali") await sayfa.click('.v2-alt-dugme[data-sekme="divan"]');
     await sayfa.waitForFunction(() => document.querySelector("[data-is=panel]").dataset.cekmece === "yarim");
   } else await sayfa.click('.v2-sekme[data-sekme="divan"]');
-  await sayfa.waitForSelector(".v2-eylem", { timeout: 5000 });
+  await sayfa.waitForSelector('.v2-is[data-is="eylem"]', { timeout: 5000 });
   await otur(sayfa, 450);
   tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "divan", oyun: true, sonuc })));
-  sonuc.at(-1).not = `${await sayfa.$$eval(".v2-eylem", (l) => l.length)} kart, ${eylemSayisi} karar`;
+  sonuc.at(-1).not = `${await sayfa.$$eval('.v2-is[data-is="eylem"]', (l) => l.length)} iş düğmesi, ${eylemSayisi} karar`;
+
+  // 7) Sürüm 2 panelleri: her panel açılır, grupları da açık ölçülür (taşma, dokunma alanı, karşıtlık).
+  for (const id of ["iller", "saray", "aile", "ordu", "diplomasi", "entrika", "defter"]) {
+    await sayfa.evaluate((id) => {
+      const l = [...document.querySelectorAll(`[data-sekme="${id}"]`)];
+      (l.find((x) => x.getClientRects().length) ?? l[0]).click();
+    }, id);
+    await sayfa.waitForFunction((id) => document.querySelector("[data-is=panel-govde]").dataset.panel === id, id, { timeout: 5000 });
+    await sayfa.evaluate(() => document.querySelectorAll("[data-is=panel-govde] details").forEach((d) => (d.open = true)));
+    await otur(sayfa, 250);
+    tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: `panel-${id}`, oyun: true, sonuc })));
+  }
+  // 8) Menü ve kayıt penceresi: açıkken arkası inert, odak pencerede; Escape kapatır ve odak menü düğmesine döner.
+  await sayfa.click("[data-is=menu]");
+  await sayfa.waitForSelector("[data-is=pencere]", { timeout: 5000 });
+  const menuHali = await sayfa.evaluate(() => ({ govde: document.querySelector(".v2-govde").inert, alt: document.querySelector("[data-is=alt]").inert, odak: !!document.activeElement?.closest("[data-is=pencere]") }));
+  assert.deepEqual(menuHali, { govde: true, alt: true, odak: true }, `${g}x${y}: menü açıkken arkası inert ve odak pencerede olmalı`);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "menu", oyun: true, sonuc })));
+  await sayfa.click('[data-menu="nasil"]');
+  await otur(sayfa, 250);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "nasil", oyun: true, sonuc })));
+  await sayfa.keyboard.press("Escape");
+  await sayfa.waitForFunction(() => document.querySelector("[data-is=ek-katman]").hidden);
+  assert.equal(await sayfa.evaluate(() => document.activeElement?.dataset.is), "menu", `${g}x${y}: pencere kapanınca odak menü düğmesine dönmeli`);
 
   await baglam.close();
   if (i === 0 || process.env.FETRET_MATRIS_AYRINTI) console.log(`${g}x${y} (${sehzade}) bitti`);
@@ -724,7 +751,7 @@ const davranis = [];
   await sayfa.waitForSelector("[data-is=oyun]", { timeout: 15000 });
   if (await sayfa.$("[data-is=karar-sakla]")) await sayfa.click("[data-is=karar-sakla]");
   await otur(sayfa);
-  const capalar = await sayfa.$$eval("[data-is=ust-cubuk] [data-ipucu]", (l) => l.filter((e) => e.getClientRects().length && !e.closest("[hidden]")).map((e, i) => ((e.dataset.matrisCapa = String(i)), i)));
+  const capalar = await sayfa.$$eval("[data-is=ust-cubuk] [data-ipucu], [data-is=zaman-carki] [data-ipucu]", (l) => l.filter((e) => e.getClientRects().length && !e.closest("[hidden]")).map((e, i) => ((e.dataset.matrisCapa = String(i)), i)));
   assert.ok(capalar.length >= 9, `davranış: üst çubukta ipucu çapası az (${capalar.length})`);
   for (const i of capalar) {
     await sayfa.click(`[data-matris-capa="${i}"]`);
@@ -735,6 +762,67 @@ const davranis = [];
     await sayfa.waitForSelector(".v2-ipucu-sayfa", { state: "detached", timeout: 3000 });
   }
   davranis.push(`${capalar.length} ipucu sayfası adlı`);
+
+  // Bildirim balonu ile ipucu sayfası (il kartı) birbirini örtmez: balonlar sayfanın üst kenarının üstünde durur,
+  // üst çubuğun üstüne de taşmaz. Canlıda görülen hata: balon il kartının başlık satırını örtüyordu.
+  const balonEkle = (n) =>
+    sayfa.evaluate((adet) => {
+      const alan = document.querySelector("[data-is=bildirimler]");
+      alan.replaceChildren();
+      for (let i = 0; i < adet; i++) {
+        const p = Object.assign(document.createElement("p"), { className: "v2-bildirim v2-bildirim-notr" });
+        p.textContent = `Deneme bildirimi ${i + 1}: Edirne'den gelen ulak, uç beylerinin sancak açtığını haber verdi.`;
+        alan.append(p);
+      }
+    }, n);
+  const kutular = () =>
+    sayfa.evaluate(() => {
+      const kutu = (el) => {
+        const r = el.getBoundingClientRect();
+        return { ust: r.top, alt: r.bottom, boy: r.height };
+      };
+      const alan = document.querySelector("[data-is=bildirimler]");
+      return {
+        sayfa: [...document.querySelectorAll(".v2-ipucu-sayfa")].map(kutu),
+        balonlar: [...alan.children].map(kutu),
+        alan: kutu(alan),
+        ustCubukAlt: document.querySelector("[data-is=ust-cubuk]").getBoundingClientRect().bottom,
+        altGezintiUst: document.querySelector("[data-is=alt-gezinti]").getBoundingClientRect().top,
+      };
+    });
+  await balonEkle(3);
+  const kapali = await kutular();
+  assert.ok(kapali.balonlar.every((b) => b.alt <= kapali.altGezintiUst + 0.5), "davranış: sayfa kapalıyken balon alt gezintiyi örtüyor");
+  const ilCapasi = sayfa.locator("[data-is=harita] [data-il]").first();
+  await ilCapasi.dispatchEvent("click");
+  await sayfa.waitForSelector(".v2-ipucu-sayfa", { timeout: 3000 });
+  const denetle = async (ne, ustCubukSerbest) => {
+    await otur(sayfa);
+    const k = await kutular();
+    const ust = Math.min(...k.sayfa.map((s) => s.ust));
+    assert.ok(k.balonlar.length && k.alan.boy > 0, `davranış: ${ne}: balon yok`);
+    // Balonlar sayfanın üstünde biter; hiçbiri yarım kırpılmaz (sığmayan en eski balonlar kaldırılır).
+    assert.ok(k.alan.alt <= ust + 0.5, `davranış: ${ne}: balon sayfayı örtüyor (balon altı ${k.alan.alt}, sayfa üstü ${ust})`);
+    for (const b of k.balonlar) assert.ok(b.ust >= k.alan.ust - 0.5 && b.alt <= k.alan.alt + 0.5, `davranış: ${ne}: balon kırpılıyor ${JSON.stringify(b)}`);
+    if (!ustCubukSerbest) assert.ok(k.alan.ust >= k.ustCubukAlt - 0.5, `davranış: ${ne}: balon üst çubuğu örtüyor (balon üstü ${k.alan.ust}, çubuk altı ${k.ustCubukAlt})`);
+    return k;
+  };
+  const kart = await denetle("il kartı açık");
+  assert.equal(kart.balonlar.length, 3, "davranış: il kartı açıkken üç balon da sığmalı");
+  await sayfa.screenshot({ path: resolve(cikti, "390x844-il-karti-bildirim.png") });
+  // Sayfa uzarsa balonlar onunla birlikte yükselir; üst çubukla arada yer kalmayınca (70dvh) yalnız en yeni balon
+  // kalır ve üst çubuğun alt kenarına biner, sayfaya değil.
+  await sayfa.$eval(".v2-ipucu-sayfa .v2-ipucu-icerik", (el) => el.append(Object.assign(document.createElement("div"), { style: "height:900px" })));
+  const uzun = await denetle("uzun sayfa", true);
+  assert.ok(uzun.sayfa[0].boy >= 844 * 0.69, `davranış: uzun sayfa 70dvh'ye ulaşmadı (${uzun.sayfa[0].boy})`);
+  assert.equal(uzun.balonlar.length, 1, "davranış: uzun sayfada yalnız en yeni balon kalmalı");
+  await sayfa.keyboard.press("Escape");
+  await sayfa.waitForSelector(".v2-ipucu-sayfa", { state: "detached", timeout: 3000 });
+  await otur(sayfa);
+  const sonra = await kutular();
+  assert.ok(Math.abs(sonra.alan.alt - kapali.alan.alt) < 1, `davranış: sayfa kapanınca balon yerine dönmedi (${sonra.alan.alt}, önce ${kapali.alan.alt})`);
+  assert.equal(await sayfa.evaluate(() => document.documentElement.style.getPropertyValue("--v2-sayfa-yukseklik")), "", "davranış: sayfa kapanınca boy değişkeni kalktı mı");
+  davranis.push("bildirim balonu il kartını örtmüyor");
   await baglam.close();
 }
 sonuc.push({ davranis: davranis.join("; ") });
@@ -853,4 +941,4 @@ writeFileSync(resolve(cikti, "v2-matris.json"), JSON.stringify({ sonuc, sorunlar
 console.log(JSON.stringify(sonuc));
 assert.deepEqual(tumSorunlar, [], "FETRET arayüz v2 mobil matrisi: sorunlar");
 const yukSayisi = sonuc.filter((x) => x.durum === "yuk").length;
-console.log(`FETRET arayüz v2 mobil matrisi: ${boylar.length} boy × 6 durum${yukSayisi ? ` + ${yukSayisi} yük durumu` : ""}, davranış denetimleri, öz sınama ${sonuc.at(-1).ozSinama}/${sonuc.at(-1).ozSinama}, sorun yok. Ekran görüntüleri: ${cikti}`);
+console.log(`FETRET arayüz v2 mobil matrisi: ${boylar.length} boy × 15 durum (6 temel + 7 panel + menü ve nasıl oynanır)${yukSayisi ? ` + ${yukSayisi} yük durumu` : ""}, davranış denetimleri, öz sınama ${sonuc.at(-1).ozSinama}/${sonuc.at(-1).ozSinama}, sorun yok. Ekran görüntüleri: ${cikti}`);

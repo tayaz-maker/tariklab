@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="../../tasarim/jetonlar.css" />
     <link rel="stylesheet" href="../../tasarim/temel.css" />
     <link rel="stylesheet" href="./v2.css" />
+    <link rel="stylesheet" href="./v2-ek.css" />
     <link rel="modulepreload" href="./kabuk.js" />
     <link rel="modulepreload" href="./durum-adaptoru.js" />
     <link rel="modulepreload" href="../../motor/index.js" />
@@ -17,7 +18,8 @@
     <script type="module" src="./giris.js"></script>
   </head>
   <body>
-    <div id="v2-kok" class="v2-kok"></div>
+    <!-- İlk boyama: betikler inmeden görünen yükleniyor satırı (kabuk.js aynı satırı kurar, sonra ekranı yerleştirir). -->
+    <div id="v2-kok" class="v2-kok"><p class="v2-yukleniyor" role="status">Yükleniyor…</p></div>
     <noscript><p class="v2-hata">FETRET JavaScript ister.</p></noscript>
   </body>
 </html>

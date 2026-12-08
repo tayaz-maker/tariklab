@@ -1,0 +1,346 @@
+{
+ "surum": 1,
+ "aciklama": "FETRET arayüz takımı: çevrilmiş dosyaların ham kaynakları (ham dosyalar depoda değildir; PR #400).",
+ "dosyalar": {
+  "ayrac.1.webp": {
+   "kaynak": [
+    "ham7/ayrac.1.png"
+   ],
+   "kaynakSha256": [
+    "e5c429340eef85f1bd056eae645a2d0ed7066634b925aa65bdd89b449b95de90"
+   ],
+   "bayt": 24666,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    720,
+    104
+   ]
+  },
+  "banner.aile.webp": {
+   "kaynak": [
+    "ham7/banner.aile.png"
+   ],
+   "kaynakSha256": [
+    "b86d6ffdd4f78953b1fc3d6228e41edb0ffa5bc5939b70a1d498bee1c238f02d"
+   ],
+   "bayt": 48386,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    960,
+    320
+   ],
+   "kalite": 78
+  },
+  "banner.aile@sm.webp": {
+   "kaynak": [
+    "ham7/banner.aile.png"
+   ],
+   "kaynakSha256": [
+    "b86d6ffdd4f78953b1fc3d6228e41edb0ffa5bc5939b70a1d498bee1c238f02d"
+   ],
+   "bayt": 11758,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    480,
+    160
+   ],
+   "kalite": 74
+  },
+  "banner.diplomasi.webp": {
+   "kaynak": [
+    "ham7/banner.diplomasi.png"
+   ],
+   "kaynakSha256": [
+    "e3322832368ff4ff5331e92091aab8fcdbb2c248aec86d2682253872f328350d"
+   ],
+   "bayt": 38468,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    960,
+    320
+   ],
+   "kalite": 78
+  },
+  "banner.diplomasi@sm.webp": {
+   "kaynak": [
+    "ham7/banner.diplomasi.png"
+   ],
+   "kaynakSha256": [
+    "e3322832368ff4ff5331e92091aab8fcdbb2c248aec86d2682253872f328350d"
+   ],
+   "bayt": 9028,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    480,
+    160
+   ],
+   "kalite": 74
+  },
+  "banner.divan.webp": {
+   "kaynak": [
+    "ham7/banner.divan.png"
+   ],
+   "kaynakSha256": [
+    "716bddcb471f4574ec32e254af0a56907393cfa90e07fdad1ec08bf4829182ef"
+   ],
+   "bayt": 63666,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    960,
+    320
+   ],
+   "kalite": 78
+  },
+  "banner.divan@sm.webp": {
+   "kaynak": [
+    "ham7/banner.divan.png"
+   ],
+   "kaynakSha256": [
+    "716bddcb471f4574ec32e254af0a56907393cfa90e07fdad1ec08bf4829182ef"
+   ],
+   "bayt": 12808,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    480,
+    160
+   ],
+   "kalite": 74
+  },
+  "banner.hazine.webp": {
+   "kaynak": [
+    "ham7/banner.hazine.png"
+   ],
+   "kaynakSha256": [
+    "1c22b9ff8b1bb523164c00eb3793c21a15dd21bea4fead1efeff99053d24478e"
+   ],
+   "bayt": 61490,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    960,
+    320
+   ],
+   "kalite": 78
+  },
+  "banner.hazine@sm.webp": {
+   "kaynak": [
+    "ham7/banner.hazine.png"
+   ],
+   "kaynakSha256": [
+    "1c22b9ff8b1bb523164c00eb3793c21a15dd21bea4fead1efeff99053d24478e"
+   ],
+   "bayt": 13244,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    480,
+    160
+   ],
+   "kalite": 74
+  },
+  "banner.kronik.webp": {
+   "kaynak": [
+    "ham7/banner.kronik.png"
+   ],
+   "kaynakSha256": [
+    "5411307dfd7a3223b5b14108c3754dbd34bd662c191ca4c63a58818470073b46"
+   ],
+   "bayt": 17592,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    960,
+    320
+   ],
+   "kalite": 78
+  },
+  "banner.kronik@sm.webp": {
+   "kaynak": [
+    "ham7/banner.kronik.png"
+   ],
+   "kaynakSha256": [
+    "5411307dfd7a3223b5b14108c3754dbd34bd662c191ca4c63a58818470073b46"
+   ],
+   "bayt": 4700,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    480,
+    160
+   ],
+   "kalite": 74
+  },
+  "banner.ordu.webp": {
+   "kaynak": [
+    "ham7/banner.ordu.png"
+   ],
+   "kaynakSha256": [
+    "e480d215dc2075312f439668e9e8f4bfd94d9fc752c86e425f0abdb867b3451e"
+   ],
+   "bayt": 29450,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    960,
+    320
+   ],
+   "kalite": 78
+  },
+  "banner.ordu@sm.webp": {
+   "kaynak": [
+    "ham7/banner.ordu.png"
+   ],
+   "kaynakSha256": [
+    "e480d215dc2075312f439668e9e8f4bfd94d9fc752c86e425f0abdb867b3451e"
+   ],
+   "bayt": 7078,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    480,
+    160
+   ],
+   "kalite": 74
+  },
+  "ikonlar.webp": {
+   "kaynak": [
+    "ham7/ikon.hazine.png",
+    "ham7/ikon.ordu.png",
+    "ham7/ikon.meshruiyet.png",
+    "ham7/ikon.halk.png",
+    "ham7/ikon.divan_gucu.png",
+    "ham7/ikon.hanedan.png",
+    "ham7/ikon.din.png",
+    "ham7/ikon.diplomasi.png",
+    "ham7/ikon.casus.png",
+    "ham7/ikon.kale.png",
+    "ham7/ikon.payitaht.png",
+    "ham7/ikon.arazi.png",
+    "ham7/ikon.ticaret.png",
+    "ham7/ikon.vergi.png",
+    "ham7/ikon.kusatma.png",
+    "ham7/ikon.isyan.png",
+    "ham7/ikon.ittifak.png",
+    "ham7/ikon.sadakat.png",
+    "ham7/ikon.esir.png",
+    "ham7/ikon.evlilik.png",
+    "ham7/ikon.dogum.png",
+    "ham7/ikon.olum.png",
+    "ham7/ikon.hastalik.png",
+    "ham7/ikon.hekim.png",
+    "ham7/ikon.kitlik.png",
+    "ham7/ikon.ilim.png",
+    "ham7/ikon.sair.png",
+    "ham7/ikon.harita.png",
+    "ham7/ikon.okcu.png",
+    "ham7/ikon.ayar.png",
+    "ham7/ikon.zaman.png",
+    "ham7/ikon.ilkbahar.png",
+    "ham7/ikon.yaz.png",
+    "ham7/ikon.sonbahar.png",
+    "ham7/ikon.kis.png"
+   ],
+   "kaynakSha256": [
+    "be17deb3b663b7294e39cd8c81d43eeda6bbe80c83efaab497d329d4b7ebb481",
+    "7742c9dd736fd5f3eec6f07492f16741227d976693c39779cb521672a9ffb627",
+    "44483bc62d04aa18ebb957bcca7dcb71cf77ea96abaa2c027e2c55814cd81b67",
+    "0da8decb92aac84908a9630a439b4c2a4bb07d0c7cc7aabfbd9291c9ec524258",
+    "c1d34913cc4f3474f5c92353a4ddb4bc0f821fdf26eae23f5429a3ebcc1d7cf3",
+    "b109101595a54f88ba6b13650d349a541b28e45e1ffa3efacfa552338b653ee0",
+    "ccea429bc42256fb750a50afce230629a50bd547e14a7444d00909fba0d9eba8",
+    "4d5cb1c6e5420b5e8c2d7e82bfb07dbebe45807fa18799ffa7140232a30ec4db",
+    "c48c3b6f805f76d27fa14ef000f430fcfe35ace0d5b0b23d4c0d1d0a1b0a48e8",
+    "f0feb7eda5669599aae29b45f67dc70e0f65e5ae57d4e692720764c489feedc4",
+    "44df390b76fab4e63c4879f52f17b2b99f1df33b05a3e761ce013c0cea7ac368",
+    "d15b797db943196992aa2000f3b062899d5fe015580eb2f5bf5b0aa72370c244",
+    "73a53116ab0b9c538c47ec7e470b2641db3fbac9319e525d3c50aeef2519cdb8",
+    "aff8ec655efa14fe556454b237e62002083f61ac11f2364da33231270515ccf4",
+    "992e809af34a80b8a46a24bf7faa46b800401fb6b2e97b3930dfec354c5aa62f",
+    "eb8019c42b4de22a4f5cc367151f359e070a38009b408a89555fa0e204aa19a1",
+    "096595090e3f457f5a801535667562de98f7cd53f6a13b956f4db076442da5b8",
+    "9420dc6155b3eb3cbda507aaa10cd74661521d46ab5a1e0f9e833e7ef8c2ceeb",
+    "de5afc5eb336cc520a3e4400fdcd7249d0385d98a093fc35b929974f5924e19e",
+    "df4f8d55e21d09c215fe9907e42cd8e5f74def6edb0b539be80e68a6c0d708b0",
+    "994ce190826200c28c23b215bc5cc59a195004c8a7cb864cb19de966274b4960",
+    "4dba1859aba8f4c39a5335db846690853936ae7d02f988c5c1c2f105f4363dbb",
+    "83a0652197856da0905ef3d36a25836945e4ad406bba6fb5a1d7ae6842344182",
+    "f22626030da2da21acb19f9448f2e6f8654be03dfd8ad8519d976072de07d092",
+    "738f216f489a9af13ec9874f6084ea3924c5920d8380948afb6666e091f00921",
+    "398c1d316250b8311d4d79437c77154f1b75ec435a3317cee7a552517667362a",
+    "9351ba61f50293e15db17ec178885783e08c7f8c1ee34f4ae1dfe74d14eb324a",
+    "caf2b4932a0a38e6019a0d8de7f91a5283d8e26a2865ab6d17d153bee5d4de67",
+    "5c799afbf8d4b4a5da370418ef772c6f903d24e51321634b6ab1a0524aee7dba",
+    "d57b948c54bfd68bdd990b140d2776e8602f3a8d2a6b865b0521ed5debeb12a1",
+    "f848d294ba8bea282acad58ff5f13d146d71d0655b91d193680d2c59645004bc",
+    "e089a652c9659f73995852c8e13e6d5cb2d93b398c4309aaa8e91bbd0cf760c2",
+    "30d29e08fa3ead423aecac80b434b9f4f062491fcb74c9de9da5cf66946953fd",
+    "f06230187cd5755e24087ebdc98451aab838f8b8b71dbb4c2b4994f455a086a5",
+    "fef0e85c2aa54abd890446f0c05b2c1eef5ab5bef2424177e58ab3703424b8c2"
+   ],
+   "bayt": 123894,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boy": 96,
+   "sutun": 7,
+   "sira": [
+    "hazine",
+    "ordu",
+    "meshruiyet",
+    "halk",
+    "divan_gucu",
+    "hanedan",
+    "din",
+    "diplomasi",
+    "casus",
+    "kale",
+    "payitaht",
+    "arazi",
+    "ticaret",
+    "vergi",
+    "kusatma",
+    "isyan",
+    "ittifak",
+    "sadakat",
+    "esir",
+    "evlilik",
+    "dogum",
+    "olum",
+    "hastalik",
+    "hekim",
+    "kitlik",
+    "ilim",
+    "sair",
+    "harita",
+    "okcu",
+    "ayar",
+    "zaman",
+    "ilkbahar",
+    "yaz",
+    "sonbahar",
+    "kis"
+   ]
+  },
+  "kose.webp": {
+   "kaynak": [
+    "ham7/kose.panel.1.png"
+   ],
+   "kaynakSha256": [
+    "84f4ea2b1d62e2c7831fd51e347dc7f60a8918d1b32fc026ba853e1d1349c568"
+   ],
+   "bayt": 19932,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "boyut": [
+    200,
+    223
+   ]
+  }
+ }
+}

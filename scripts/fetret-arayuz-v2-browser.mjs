@@ -112,6 +112,96 @@ try {
     await baglam.close();
   }
   console.log(`Bot oyunları: ${sonuclar.join("; ")}.`);
+
+  // 3) Sürüm 2 oyun ekranı: işler görünür düğmelerle yapılır, kişi penceresi açılır, oyun kaydedilip yüklenir.
+  for (const gorunum of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { baglam, sayfa, hatalar } = await oyunAc("sehzade=mehmed&mod=esnek&tohum=v2-isler", gorunum);
+    const ad = `${gorunum.width}px`;
+    const kapat = sayfa.getByRole("button", { name: /haritaya bak/i });
+    if (await kapat.count()) await kapat.first().click();
+    const sekme = async (id) => {
+      // Oyuncunun yolu: masaüstünde yan sekme; telefonda alt gezinti, orada yoksa "Daha fazla" listesi.
+      // Telefonda açık panelin düğmesine yeniden basmak çekmeceyi kapatır: panel zaten açıksa dokunulmaz.
+      const acik = await sayfa.evaluate((id) => document.querySelector('[data-is="panel-govde"]').dataset.panel === id && (!document.querySelector('[data-is="alt-gezinti"]').getClientRects().length || document.querySelector('[data-is="panel"]').dataset.cekmece !== "kapali"), id);
+      if (!acik) {
+        if (!(await sayfa.locator('[data-is="alt-gezinti"]').isVisible())) await sayfa.locator(`.v2-sekme[data-sekme="${id}"]`).click();
+        else if (await sayfa.locator(`.v2-alt-dugme[data-sekme="${id}"]`).count()) await sayfa.locator(`.v2-alt-dugme[data-sekme="${id}"]`).click();
+        else {
+          if (!(await sayfa.locator(`.v2-daha-dugme[data-sekme="${id}"]`).isVisible().catch(() => false))) await sayfa.locator('.v2-alt-dugme[data-sekme="daha"]').click();
+          await sayfa.locator(`.v2-daha-dugme[data-sekme="${id}"]`).click();
+        }
+      }
+      await sayfa.waitForFunction((id) => document.querySelector('[data-is="panel-govde"]').dataset.panel === id && (!document.querySelector('[data-is="alt-gezinti"]').getClientRects().length || document.querySelector('[data-is="panel"]').dataset.cekmece !== "kapali"), id, { timeout: 5000 });
+      await sayfa.waitForTimeout(350);
+    };
+    // Bekleyen karar varken işler kapalıdır: panel bunu söyler ve "Kararı aç" düğmesi pencereyi açar.
+    if (await sayfa.evaluate(() => !!window.__fetretV2.A.bekleyenKarar())) {
+      await sekme("divan");
+      await sayfa.locator('[data-is="panel-govde"] .v2-uyari-kutu .dgm').click();
+      await sayfa.locator('[data-is="olay-penceresi"]').waitFor({ state: "visible" });
+      for (let n = 0; n < 10 && (await sayfa.evaluate(() => !!window.__fetretV2.A.bekleyenKarar())); n++) {
+        await kararlariVer(sayfa);
+        if (await sayfa.evaluate(() => !!window.__fetretV2.A.bekleyenKarar()) && !(await pencereAcik(sayfa))) await sayfa.locator('[data-is="karar-cip"]').click();
+      }
+    }
+    const ozet = () => sayfa.evaluate(() => { const u = window.__fetretV2.A.ustCubuk(); return { asker: u.ordu.asker, ep: u.divan.ep, akce: u.hazine.akce }; });
+    // Zaman Çarkı ekranın altında, üst çubuk üstünde; menü düğmesi görünür.
+    const yer = await sayfa.evaluate(() => { const c = document.querySelector('[data-is="zaman-carki"]').getBoundingClientRect(); const u = document.querySelector('[data-is="ust-cubuk"]').getBoundingClientRect(); return { cark: c.top, ust: u.bottom, boy: innerHeight, alt: c.bottom }; });
+    assert.ok(yer.cark > yer.ust && yer.cark > yer.boy / 2 && yer.alt <= yer.boy + 1, `${ad}: Zaman Çarkı altta olmalı (${JSON.stringify(yer)})`);
+    // Divan: "Asker yaz" bir Divan Gücü harcar, asker artar.
+    await sekme("divan");
+    const once = await ozet();
+    const askerYaz = sayfa.locator('[data-is="panel-govde"] [data-is="eylem"][data-tip="asker"]').first();
+    await askerYaz.scrollIntoViewIfNeeded();
+    await askerYaz.click();
+    const sonra = await ozet();
+    assert.ok(sonra.asker > once.asker && sonra.ep === once.ep - 1, `${ad}: asker yazılınca asker artar, Divan Gücü düşer (${JSON.stringify([once, sonra])})`);
+    assert.match(await sayfa.locator('[data-is="divan-gucu"]').innerText(), new RegExp(`Divan Gücü ${sonra.ep}/`), `${ad}: Divan Gücü kutusu güncel`);
+    // Her panel açılır ve içi doludur; yatay taşma yoktur.
+    for (const id of ["iller", "saray", "aile", "ordu", "diplomasi", "entrika", "defter"]) {
+      await sekme(id);
+      const g = await sayfa.evaluate(() => { const g = document.querySelector('[data-is="panel-govde"]'); return { cocuk: g.children.length, yazi: g.innerText.trim().length, tasma: g.scrollWidth - g.clientWidth }; });
+      assert.ok(g.cocuk > 0 && g.yazi > 40, `${ad}: ${id} paneli boş (${JSON.stringify(g)})`);
+      assert.ok(g.tasma <= 1, `${ad}: ${id} paneli yatay taşıyor (${g.tasma})`);
+    }
+    // Saray: kişiye dokununca kişi penceresi sadakat dökümüyle açılır; Escape kapatır.
+    await sekme("saray");
+    const kisi = sayfa.locator('[data-is="panel-govde"] [data-kisi]').first();
+    await kisi.scrollIntoViewIfNeeded();
+    await kisi.click();
+    await sayfa.locator('[data-is="pencere"][data-tur="kisi"]').waitFor({ state: "visible" });
+    assert.match(await sayfa.locator('[data-is="pencere"]').innerText(), /Sadakat \d+\/100[\s\S]*Neden böyle\?/, `${ad}: kişi penceresinde sadakat ve dökümü`);
+    await sayfa.keyboard.press("Escape");
+    await sayfa.locator('[data-is="pencere"]').waitFor({ state: "hidden" });
+    // Menü → kaydet; sonra durum değişir; yükleyince kaydedilen duruma dönülür.
+    await sayfa.locator('[data-is="menu"]').click();
+    await sayfa.locator('[data-menu="kayit"]').click();
+    await sayfa.locator('[data-yuva="1"] [data-is="kaydet"]').click();
+    await sayfa.locator('[data-yuva="1"] [data-is="yukle"]').waitFor({ state: "visible" });
+    await sayfa.keyboard.press("Escape");
+    const kayitli = { ...(await ozet()), gun: await gunSayisi(sayfa) };
+    await sayfa.locator('[data-is="ilerle"]:not([disabled])').click();
+    await sayfa.waitForFunction((g) => window.__fetretV2.A.hamSaat().gun > g, kayitli.gun, { timeout: 5000 });
+    await sayfa.locator('[data-is="menu"]').click();
+    await sayfa.locator('[data-menu="kayit"]').click();
+    await sayfa.locator('[data-yuva="1"] [data-is="yukle"]').click();
+    await sayfa.locator('[data-is="pencere"]').waitFor({ state: "hidden" });
+    assert.deepEqual({ ...(await ozet()), gun: await gunSayisi(sayfa) }, kayitli, `${ad}: yükleyince kaydedilen duruma dönülür`);
+    assert.equal(await sayfa.locator('[data-is="harita"][data-hazir]').count(), 1, `${ad}: yüklemeden sonra harita yerinde`);
+    // Nasıl oynanır ve vakayiname pencereleri açılır.
+    for (const tur of ["nasil", "vakayiname", "ayarlar"]) {
+      await sayfa.locator('[data-is="menu"]').click();
+      await sayfa.locator(`[data-menu="${tur}"]`).click();
+      await sayfa.locator(`[data-is="pencere"][data-tur="${tur}"]`).waitFor({ state: "visible" });
+      assert.ok((await sayfa.locator('[data-is="pencere"] .v2-pencere-govde').innerText()).trim().length > 30, `${ad}: ${tur} penceresi boş`);
+      await sayfa.locator('[data-is="pencere-kapat"]').click();
+    }
+    assert.equal(await sayfa.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${ad}: yatay taşma`);
+    assert.deepEqual(hatalar, [], `${ad}: sürüm 2 oyun ekranı, sayfa hatası olmamalı`);
+    if (cikti) await sayfa.screenshot({ path: resolve(cikti, `3-isler-${gorunum.width}.png`) });
+    await baglam.close();
+  }
+  console.log("Sürüm 2 oyun ekranı: iş düğmesi, sekiz panel, kişi penceresi, kaydet-yükle, menü pencereleri (1440 ve 390 px) geçti.");
   console.log("FETRET arayüz v2 tarayıcı testi geçti.");
 } finally {
   await tarayici.close();

@@ -14,6 +14,7 @@ Yollar `public/games/fetret/` klasörüne göredir.
 | Harita geometrisi (`veri/harita.json`) | Özgün; `scripts/fetret-harita-uret.mjs` içinde elle girilmiş noktalardan üretiliyor | Depo lisansı | Dış veri seti kullanılmıyor |
 | Harita sürüm 2 geometrisi (`veri/harita-v2.json`, `?harita=v2` bayrağıyla; sürüm 1'e dek `?v2=1`) | Kıyı, ada, göl, nehir ve sıradağ alanları: [Natural Earth](https://www.naturalearthdata.com/) 1:10m fiziksel vektörleri (`nvkelso/natural-earth-vector@ca96624a`); il ve ülke bölüşümü `veri/harita.json`'dan. Üretici: `scripts/fetret-harita-v2-uret.py` | Natural Earth: kamu malı; türetilen dosya depo lisansı | İzdüşürüldü, sadeleştirildi, boğazlar okunurluk için genişletildi; iç sınırlar elle çizim görünümü için hafifçe kıvrıldı. Varlık kaydı A032 (`docs/ip/ASSET_REGISTER.csv`, §5) |
 | Harita sürüm 3 atlas katmanı (`veri/harita-v3.json`, `varlik/harita/zemin*.webp`, `arayuz/harita-v3*.js`; sürüm 1'den beri varsayılan harita) | Kıyı, göl ve nehirler: Natural Earth 1:10m (A032 ile aynı kopya) ve `veri/harita-v2.json`'un oyun alanları; sıradağ, orman, ek göl, nehir yatakları, limanlar, rumbalar ve güç renkleri üreticide elle yerleştirildi. Parşömen Grok'un `harita.zemin.2` sayfasıdır (§1.4); deniz yıkaması, dağ gölgesi ve kenar kararması onun üstüne koddan basılır. Çerçeve, bayraklar, sancak direkleri ve İstanbul vinyeti kodla çizildi. Üretici: `scripts/fetret-harita-v3-uret.py` | Natural Earth: kamu malı; çizim depo lisansı; Grok parçaları §1.4 | Portolan ve minyatür geleneğinden esinli özgün çizim; hiçbir tarihî harita, oyun görseli ya da yazı tipi kopyalanmadı veya izlenmedi. Varlık kaydı A034 (§5; #374 A033'ü kullandığı için yeniden numaralandı) |
+| Tuval haritası döşemeleri (`varlik/harita/doseme/*/*.webp`, `varlik/harita/onizleme.webp`, `varlik/harita/isaret.webp`, `veri/harita-tuval.json`; sürüm 2'den beri varsayılan harita olan tuval çizicisi `arayuz/harita-tuval.js` bunları yükler) | Harita sürüm 3'ün statik katmanları (üstteki satır) başsız tarayıcıda üç yakınlık düzeyinde çizdirilip 512 px döşemelere kesildi. Yeni kaynak yok. Üretici: `scripts/fetret-harita-pisir.mjs` | Kaynaklarıyla aynı: çizim depo lisansı; içindeki Grok parçaları §1.4 | Yalnız rasterleştirildi, kesildi, WebP'ye çevrildi. Varlık kaydı A038 (§5) |
 | Eski arayüz simgeleri (`arayuz/parcalar.js` içinde) | Özgün satır içi SVG | Depo lisansı | Aşama 3a'da yeni simge kümesine geçilir |
 | Olay kartı metinleri, oyun verisi | Özgün | Depo lisansı | |
 
@@ -48,6 +49,7 @@ değildir. Sancak simgeleri oyuna özgü işaretlerdir; tarihî arma iddiası ta
 | `tasarim/temel.css` | Jetonlarla yazılmış temel bileşen sınıfları | Özgün, bu proje için üretildi (elle yazıldı) |
 | `tasarim/desen.js` | Şehzade desenleri (renk körlüğü için tarama) | Özgün, bu proje için üretildi (elle yazıldı) |
 | `tasarim/ikon.js` | Simge, sancak ve süs yardımcıları | Özgün, bu proje için üretildi (elle yazıldı) |
+| `tasarim/boyali-ikon.js` | Boyalı simge takımının (`varlik/arayuz/ikonlar.webp`) yardımcı işlevi ve simge sırası | Özgün, bu proje için üretildi (elle yazıldı) |
 | `varlik/ikon/tek/*.svg` | Arayüz simgeleri, her biri ayrı dosya; tam liste ve üç dildeki adları `varlik/ikon/ikonlar.json` | Özgün, bu proje için üretildi: 24 birim ızgarada elle yazılmış SVG yolları |
 | `varlik/ikon/ikonlar.json` | Simge kimlikleri, TR/EN/PL adları ve açıklamaları | Özgün, bu proje için üretildi |
 | `varlik/ikon/ikonlar.svg` | Tek dosyalık simge kümesi (`<symbol>`) | `scripts/fetret-ikon-derle.mjs` ile `tek/` klasöründen üretilir |
@@ -90,18 +92,27 @@ oyunda servis edilmez.
 ### 1.3 Boyalı görseller: portre, olay, kapak, menü, sahne, son (Yol B, Grok ile üretildi)
 
 Kullanıcı (TarikLab) bu proje için Grok Imagine ile üretti; ham dosyalar PR #367'de (`assets/fetret-gorseller`) ve
-ikinci parti PR #379'da (`assets/fetret-gorseller-2`, `varlik/ham2/`) durur; bu iki PR birleşmez. Buradakiler denetimden geçen ham dosyaların kırpılıp WebP'ye çevrilmiş hâlidir
-(`scripts/fetret-gorsel-donustur.py`). Her dosyanın ham kaynağı, SHA-256 özeti, kırpma kutusu ve kalitesi
-`varlik/gorsel-kaynak.json` dosyasındadır. Denetim: `docs/fetret/gorsel/DENETIM.md`.
+ikinci parti PR #379'da (`assets/fetret-gorseller-2`, `varlik/ham2/`) durur; bu iki PR birleşmez. Sürüm 2'nin olay
+sahneleri PR #402 (`ham3/`, PARTİ 11), #401 (`ham6/`, PARTİ 14), #404 (`ham9/`, PARTİ 17 düzeltmeleri), #405
+(`ham10/`, PARTİ 18) ve #406 (`ham11/`, PARTİ 19 düzeltmeleri) dallarında durur; onlar da birleşmez. Buradakiler denetimden geçen ham dosyaların kırpılıp WebP'ye çevrilmiş hâlidir
+(`scripts/fetret-gorsel-donustur.py`; ham11 için aynı kurallarla `scripts/fetret-sahne-donustur.mjs`). Her dosyanın ham kaynağı, SHA-256 özeti, kırpma kutusu ve kalitesi
+`varlik/gorsel-kaynak.json` dosyasındadır. Denetim: `docs/fetret/gorsel/DENETIM.md`. Sürüm 2 sahnelerinin denetimi:
+`docs/fetret/gorsel/surum-2/SAHNE-DENETIM.md`.
 
 | Dosya | İçerik | Kaynak ve kullanım koşulu |
 |---|---|---|
 | `varlik/portre/*.webp` | 75 portre, her biri üç boyda (768x960, `@sm` 384x480, `@xs` 192x240), 4:5 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
-| `varlik/olay/*.webp` | 31 olay resmi, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/olay/*.webp` | 119 olay resmi (31'i sürüm 1'den, 88'i sürüm 2'de eklendi; üçü ham11'deki yeni çizimle değişti), iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04 (sürüm 1) ve 2026-12-07 (sürüm 2: PR #401, #402, #404, #405, #406). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/kapak/*.webp` | Kapak (1600x900, `@sm` 800x450) ve kapaktan kırpılan og görseli (1200x630) | Henüz yok: kapak PARTİ 8'de yeniden isteniyor. Gelince aynı kayıt: Grok ile üretildi, üretim tarihi, ticari kullanım **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/menu/*.webp` | Menü arka planı, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 (PR #379), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/sahne/*.webp` | 2 başlangıç sahnesi (`sahne.musa_germiyan`, `sahne.isa_bursa`), iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 ve 10 (PR #379), üretim tarihi 2026-12-04 ve 2026-12-06. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/son/*.webp` | 12 son sahnesi, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 ve 10 (PR #379), üretim tarihi 2026-12-04 ve 2026-12-06. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/ikonlar.webp` | 35 boyalı simgelik takım (7 sütun, 96 px kare; zemin saydamlaştırıldı, çizgiler koyulaştırıldı) | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/ikonlar.json` | Takımdaki simgelerin sırası ve ölçüsü | Özgün, araç çıktısı |
+| `varlik/arayuz/banner.*.webp` | 6 panel başlık resmi (aile, diplomasi, divan, hazine, kronik, ordu), iki boyda (960x320, `@sm` 480x160), 3:1 | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/ayrac.1.webp` | Ayraç süsü (zemin saydam) | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/kose.webp` | Pencere başlığındaki köşe süsü (zemin saydam) | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/DONUSUM.json` | Arayüz takımının dönüşüm kaydı (ham dosya, SHA-256, ölçü) | Özgün, araç çıktısı |
 | `varlik/gorsel-kaynak.json` | Dönüştürülen her görselin kaynak kaydı | Özgün, araç çıktısı |
 
 Grok dalındaki not (`varlik/ham/LISANS.md`) "ticari kullanım xAI'nin güncel Grok Imagine koşullarına bağlıdır" der;
@@ -149,6 +160,28 @@ kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek**. Varl
 | `varlik/harita/sus/ordugah-1.webp` | Kara süsü: otağ ve çadırlar | `ordugah.cadir.1` |
 | `varlik/harita/sus/ordugah-2.webp` | Kara süsü: Türkmen obası | `ordugah.cadir.2` |
 | `varlik/harita/sus/serit.webp`, `varlik/harita/sus/serit@sm.webp` | Çerçeve tezhip şeridi (dikey kenarda aynı resim döner) | `cerceve.serit.yatay.1` (`cerceve.serit.dikey.1` onun döndürülmüşü) |
+
+**Grok çizimleri, PARTİ 16.** Kullanıcı (TarikLab) bu proje için Grok Imagine ile üretti (PARTİ 16, üretim tarihi
+2026-12-07). Ham dosyalar PR #403'te (`assets/fetret-gorseller-8`, `varlik/ham8/`) durur ve birleştirilmez. 36 dosyanın
+14'ü kullanıldı, 9'u geçti ama yedekte kaldı, 13'ü kullanılmaz (4'ü kullanıcı kararı, 9'u denetim). Kullanılanlar
+`scripts/fetret-ham8-donustur.py` ile çevrildi: kâğıt saydam yapıldı, kırpıldı, küçültüldü, WebP yapıldı; gemi ve şehir
+çizimlerinin içi opak bırakıldı. Dosya başına kaynak SHA-256 ve kesim kutusu `varlik/harita/sus/DONUSUM-ham8.json`
+içindedir. Dosya dosya karar: `docs/fetret/gorsel/harita-v3/HAM8-DENETIM.md`. Kullanım koşulları ticari kullanıma izin
+veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek**. Varlık kaydı A035.
+
+| Dosya | Ne | Kaynak (PR #403) |
+|---|---|---|
+| `varlik/harita/sus/kadirga.webp` | Kadırga (iki yerde) | `gemi.kadirga.4` |
+| `varlik/harita/sus/yelkenli-2.webp` | Koka (Karadeniz) | `gemi.yelkenli.4` |
+| `varlik/harita/sus/dag-6.webp` | Dağ damgası (geniş sıradağ) | `dag.kume.6` |
+| `varlik/harita/sus/orman-3.webp`, `varlik/harita/sus/orman-4.webp` | Ağaç kümeleri: köknar, yapraklı | `orman.kume.3`, `orman.kume.4` |
+| `varlik/harita/sus/kervan-2.webp` | Kara süsü: kervan | `kervan.deve.2` |
+| `varlik/harita/sus/ordugah-3.webp`, `varlik/harita/sus/ordugah-4.webp` | Kara süsü: oba, ordugâh | `ordugah.cadir.3`, `ordugah.cadir.4` |
+| `varlik/harita/sus/han.webp` | Kara süsü: kervansaray (Sultan Hanı) | `sehir.han.1` |
+| `varlik/harita/sus/koy-1.webp`, `varlik/harita/sus/koy-3.webp` | Kara süsü: köy | `sehir.koy.1`, `sehir.koy.3` |
+| `varlik/harita/sus/sehir-hisar-3.webp` | Şehir çizimi: Ankara | `sehir.hisar.3` |
+| `varlik/harita/sus/sehir-liman-3.webp` | Şehir çizimi: Gelibolu | `sehir.liman.3` |
+| `varlik/harita/sus/sehir-kale-6.webp` | Şehir çizimi: Selanik | `sehir.kale.6` |
 
 **Madalyonlar.** `varlik/harita/madalyon/*.webp`: haritada başkentin yanında duran yuvarlak hükümdar madalyonu. PARTİ 13
 minyatürlerinden yukarıdaki tabloda yazıldığı gibi çevrildi; kaynak SHA-256 `varlik/harita/madalyon/DONUSUM.json`
@@ -209,7 +242,8 @@ verisinden türediğini istisna olarak yazar), A027 (yazı tipleri), A028 (aray�
 A029 (sancak simgeleri ve süsler), A030 (dokular), A031 (Grok ile üretilen boyalı portre ve olay
 resimleri), A032 (harita sürüm 2 geometrisi), A033 (Grok ile üretilen menü, sahne ve son
 resimleri), A034 (harita sürüm 3 atlas katmanı), A035 (harita sürüm 3
-Grok süsleri), A036 (harita yazısı), A037 (hükümdar madalyonları).
+Grok süsleri), A036 (harita yazısı), A037 (hükümdar madalyonları), A038 (tuval haritası için pişirilmiş
+döşemeler, önizleme ve işaret atlası).
 
 Kayıt dosyası IHTILAL arşiv bildiriminde (`docs/ihtilal/ARCHIVE_MANIFEST_2026-10-20.json`) arşiv
 üyesi olarak SHA-256 özetiyle durur ve `scripts/ihtilal-archive.test.mjs` bunu denetler. Bildirim ve

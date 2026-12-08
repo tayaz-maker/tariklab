@@ -1,0 +1,319 @@
+{
+ "kaynak": "PR #403 (assets/fetret-gorseller-8) varlik/ham8/",
+ "kullanilmaz": [
+  "dag.kume.5.png",
+  "dag.kume.7.png",
+  "dalga.kume.8.png",
+  "sehir.han.2.png"
+ ],
+ "susler": [
+  {
+   "kaynak": "gemi.kadirga.4.png",
+   "sha256": "448331c322e9bacc692bb4c299a187235a7c061f41b2717be2940e36d4060101",
+   "kutu": [
+    315,
+    389,
+    1226,
+    1068
+   ],
+   "ad": "kadirga",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/kadirga.webp",
+     "boyut": [
+      240,
+      179
+     ],
+     "bayt": 19138
+    }
+   ],
+   "not": "Kürekli, tek direkli, Latin yelkenli kadırga; kızıl flama. Tekne ve yelken opak, halat araları saydam."
+  },
+  {
+   "kaynak": "gemi.yelkenli.4.png",
+   "sha256": "0af3f8eaac1def0bce278e18070ecc46248c97b79b51c2e2fee71308acb4a969",
+   "kutu": [
+    325,
+    269,
+    1234,
+    1165
+   ],
+   "ad": "yelkenli-2",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/yelkenli-2.webp",
+     "boyut": [
+      220,
+      217
+     ],
+     "bayt": 21840
+    }
+   ],
+   "not": "Tek direkli, kare yelkenli yuvarlak tekne (koka): Karadeniz ticaret yolu."
+  },
+  {
+   "kaynak": "dag.kume.6.png",
+   "sha256": "54eadf714e121ecba55edfa667042159c106f6c2c4e64fe2614483fe31214fa0",
+   "kutu": [
+    16,
+    535,
+    1525,
+    1032
+   ],
+   "ad": "dag-6",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/dag-6.webp",
+     "boyut": [
+      280,
+      92
+     ],
+     "bayt": 21346
+    }
+   ],
+   "not": "Etekleri taramalı geniş sıradağ (3:1): uzun, yatay sırtlarda dag-4 ile dönüşümlü."
+  },
+  {
+   "kaynak": "orman.kume.3.png",
+   "sha256": "6f957507aa6f786a3a2d3b2ff78579b4cf7fffddde8ae60dbe14db74d92ae3be",
+   "kutu": [
+    406,
+    396,
+    1131,
+    1059
+   ],
+   "ad": "orman-3",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/orman-3.webp",
+     "boyut": [
+      120,
+      110
+     ],
+     "bayt": 8950
+    }
+   ],
+   "not": "Köknar kümesi: yüksek ve kuzey ormanları."
+  },
+  {
+   "kaynak": "orman.kume.4.png",
+   "sha256": "2e786a9173b82fc849d88e5f968da22b563800bda97505b4bb06b85d43303e8b",
+   "kutu": [
+    172,
+    260,
+    1370,
+    1270
+   ],
+   "ad": "orman-4",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/orman-4.webp",
+     "boyut": [
+      150,
+      126
+     ],
+     "bayt": 17212
+    }
+   ],
+   "not": "Yapraklı ağaç kümesi: ova ve yayla ormanları. Ağaçların altındaki zemin lekesi alt kenarda yumuşakça silindi."
+  },
+  {
+   "kaynak": "kervan.deve.2.png",
+   "sha256": "619f4a94cbb9523ff3dde186a873e743873ffba76d009a7d4dc818cecc764503",
+   "kutu": [
+    130,
+    447,
+    1416,
+    1007
+   ],
+   "ad": "kervan-2",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/kervan-2.webp",
+     "boyut": [
+      220,
+      96
+     ],
+     "bayt": 15542
+    }
+   ],
+   "not": "Üç develi kervan, iki binici."
+  },
+  {
+   "kaynak": "ordugah.cadir.3.png",
+   "sha256": "b079d0ff5519f4df5dd853eb7996576b470f711bfc56a81d957c9cab79ec8b21",
+   "kutu": [
+    184,
+    417,
+    1350,
+    1141
+   ],
+   "ad": "ordugah-3",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/ordugah-3.webp",
+     "boyut": [
+      200,
+      124
+     ],
+     "bayt": 23598
+    }
+   ],
+   "not": "Topak evler, tuğ ve otlayan atlar: Türkmen obası."
+  },
+  {
+   "kaynak": "ordugah.cadir.4.png",
+   "sha256": "fd6126a3032cb3977f612fb60113f25d6a6224b1691e1a05bc294f5703fd7b97",
+   "kutu": [
+    170,
+    286,
+    1357,
+    1254
+   ],
+   "ad": "ordugah-4",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/ordugah-4.webp",
+     "boyut": [
+      190,
+      155
+     ],
+     "bayt": 27116
+    }
+   ],
+   "not": "Dört çadır ve ocak: sefer ordugâhı."
+  },
+  {
+   "kaynak": "sehir.han.1.png",
+   "sha256": "3254063e6df4b418c69d4a06ed02f53d72b15c8399dad1db8df9ee68266cac0f",
+   "kutu": [
+    73,
+    339,
+    1484,
+    1206
+   ],
+   "ad": "han",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/han.webp",
+     "boyut": [
+      200,
+      123
+     ],
+     "bayt": 18422
+    }
+   ],
+   "not": "Avlulu, burçlu kervansaray: Konya-Aksaray yolu (Sultan Hanı)."
+  },
+  {
+   "kaynak": "sehir.koy.1.png",
+   "sha256": "bd3d23e00f487a086580b6a88a8786d683537ffa4c7e14359cdd9113f14b1434",
+   "kutu": [
+    118,
+    356,
+    1420,
+    1280
+   ],
+   "ad": "koy-1",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/koy-1.webp",
+     "boyut": [
+      190,
+      135
+     ],
+     "bayt": 25792
+    }
+   ],
+   "not": "Kiremit damlı, servili köy; küçük minare."
+  },
+  {
+   "kaynak": "sehir.koy.3.png",
+   "sha256": "a537411064c488b25a3bf054918e80e6161fdd68be206868e4a297f8662e0b9b",
+   "kutu": [
+    28,
+    272,
+    1517,
+    1259
+   ],
+   "ad": "koy-3",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/koy-3.webp",
+     "boyut": [
+      200,
+      133
+     ],
+     "bayt": 17036
+    }
+   ],
+   "not": "Yamaç köyü, taş minare, bağlar."
+  },
+  {
+   "kaynak": "sehir.hisar.3.png",
+   "sha256": "d4b1c5dcb59077499effb507b5fba8bc88c6ae8e18a2ab1d407feb3614f73bb0",
+   "kutu": [
+    196,
+    323,
+    1361,
+    1237
+   ],
+   "ad": "sehir-hisar-3",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/sehir-hisar-3.webp",
+     "boyut": [
+      200,
+      157
+     ],
+     "bayt": 12034
+    }
+   ],
+   "not": "Kayalık tepede iç kale ve sur: Ankara için."
+  },
+  {
+   "kaynak": "sehir.liman.3.png",
+   "sha256": "9e2e6fdc89425af75653e07326ccd5a49bdae66973e03deb51847f3b0a5706bd",
+   "kutu": [
+    262,
+    407,
+    1284,
+    1127
+   ],
+   "ad": "sehir-liman-3",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/sehir-liman-3.webp",
+     "boyut": [
+      200,
+      141
+     ],
+     "bayt": 11656
+    }
+   ],
+   "not": "Surlu liman şehri, mendirek ve kadırgalar: Gelibolu için (donanma üssü)."
+  },
+  {
+   "kaynak": "sehir.kale.6.png",
+   "sha256": "304ac28389f3d1451b5029bc30c59c871fc419fd7440ab03386c15af01fba29a",
+   "kutu": [
+    218,
+    326,
+    1328,
+    1307
+   ],
+   "ad": "sehir-kale-6",
+   "cikti": [
+    {
+     "dosya": "varlik/harita/sus/sehir-kale-6.webp",
+     "boyut": [
+      190,
+      168
+     ],
+     "bayt": 13252
+    }
+   ],
+   "not": "Yamaca tırmanan surlar, kubbeli kilise: Selanik için."
+  }
+ ]
+}

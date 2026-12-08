@@ -1,0 +1,53 @@
+{
+ "kosul": "390x844 dokunmatik, DPR 2, işlemci 4 kat yavaş; ilk boyama yavaş 4G (1,6 Mbps, 150 ms) ve gzip ile",
+ "adres": "/games/fetret/arayuz/v2/index.html?sehzade=mehmed&mod=esnek&zorluk=sehzade&tohum=perf",
+ "hedef": {
+  "kareP95Ms": 20,
+  "uzunGorev": 0,
+  "ilkBoyamaMs": 2000,
+  "domOgesi": 232
+ },
+ "tekrar": 3,
+ "ilkBoyamaMs": 648,
+ "haritaHazirMs": 4571,
+ "bellekMB": 10.6,
+ "domOgesi": 82,
+ "teker": {
+  "kareP50Ms": 16.7,
+  "kareP95Ms": 18.6,
+  "enUzunKareMs": 49.9,
+  "uzunGorevSayisi": 0,
+  "enUzunGorevMs": 0,
+  "enKotu": {
+   "kareP95Ms": 18.6,
+   "uzunGorevSayisi": 0,
+   "enUzunGorevMs": 0
+  }
+ },
+ "cimdik": {
+  "kareP50Ms": 16.7,
+  "kareP95Ms": 18.5,
+  "enUzunKareMs": 51.3,
+  "uzunGorevSayisi": 0,
+  "enUzunGorevMs": 0,
+  "enKotu": {
+   "kareP95Ms": 18.6,
+   "uzunGorevSayisi": 0,
+   "enUzunGorevMs": 0
+  }
+ },
+ "kaydirma": {
+  "kareP50Ms": 16.7,
+  "kareP95Ms": 18.4,
+  "enUzunKareMs": 50,
+  "uzunGorevSayisi": 0,
+  "enUzunGorevMs": 0,
+  "enKotu": {
+   "kareP95Ms": 18.4,
+   "uzunGorevSayisi": 0,
+   "enUzunGorevMs": 0
+  }
+ },
+ "hatalar": [],
+ "kusurlar": []
+}
