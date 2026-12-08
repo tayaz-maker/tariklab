@@ -152,3 +152,41 @@ kırmızısıdır. Küçük boy takım boyalı simgeleri küçük boyda koyu ve 
 ağırlığına en çok orada yaklaşır. Tam aynı üslup değildir: boyalı takım Grok çizimi, işaret atlası bizim çizimimizdir.
 İkisini tek üsluba indirmek isteyen karar (bütün oyun kavramlarını çizgi simgeye çevirmek ya da işaretleri boyalı
 çizdirmek) kullanıcınındır; bu sürümde ikisi de yerinde bırakıldı.
+
+## 7. Faz 2 kapanışı: kayıt görüntüleri ve metin dondurma
+
+Tarih: 8 Aralık 2026. Görüntüler oyunun kendisinden alındı (Çelebi Mehmed, Tarihî senaryo, esnek akış; 1440x900 tek
+kat, 390x844 iki kat çözünürlük). Dosyalar bu klasörde, `faz2-<durum>-<boy>.webp`:
+
+| Durum | 1440x900 | 390x844 | Ne gösterir |
+|---|---|---|---|
+| `acilis` | var | var | Açılış: kapak (ad üst gökyüzünde), kayıtlı oyunlar (otomatik kayıt ve dolu yuva), senaryo kartları |
+| `karar` | var | var | Karar penceresi: 16:9 sahne kırpılmadan, künyede mühür, seçenekler; geniş ekranda ceviz çerçeve. Bildirim balonları pencerenin dışında (geniş ekranda altındaki boşlukta; telefonda kuyrukta, görünmez) |
+| `bildirim` | | var | Telefonda pencere kapanınca kuyruktaki balonlar sırayla görünür; üst çubukta "Bekleyen karar" çipi |
+| `oyun` | var | var | Oyun ekranı: her zaman görünen portre, boyalı madalyonlu kaynak çubuğu, harita, Zaman Çarkı; geniş ekranda Divan paneli |
+| `panel` | var (İller) | var (Divan, alt çekmece) | Panel: başlık resmi, iş düğmeleri, bedel çipleri |
+| `kayit` | var | var | Kaydet ve yükle penceresi (üç yuva) |
+
+Plandaki Faz 2 maddelerinin sınaması: (a) sekiz panel ve (b) etkileşimli Divan kartları
+`scripts/fetret-arayuz-v2-browser.mjs` bölüm 3; (c) kayıt/yükleme ve menü pencereleri bölüm 3 ve 5, anlatıcı
+`scripts/fetret-anlati-browser.mjs`, "nasıl oynanır" mobil matrisin `nasil` durumu; (d) görsel dil bölüm 6 ve §5;
+(e) bildirim kuralı bölüm 4 (1920, 1440, 1024, 768 ve 390 px); mobil matris 11 boy x 15 durum yeşil.
+
+### Metin dondurma
+
+Yeni arayüzün Türkçe metinleri bu sürümle donduruldu; çeviri (İngilizce, Lehçe) bu hâl üzerinden yapılır. Metnin
+durduğu yerler:
+
+| Yer | Ne | Sayı |
+|---|---|---|
+| `arayuz/v2/metin.js` | Kabuğun anahtarlı metinleri (`m("anahtar")`): seçim ekranı, üst çubuk, karar penceresi, harita, sekmeler | 173 anahtar |
+| `arayuz/v2/paneller.js` | Sekiz panelin metinleri, **satır içinde** (anahtarsız) | yaklaşık 145 |
+| `arayuz/v2/pencere.js` | Menü, kaydet-yükle, nasıl oynanır, ayarlar, vakayiname, kişi pencereleri, **satır içinde** | yaklaşık 70 |
+| `arayuz/v2/durum-adaptoru.js`, `ust-cubuk.js` ve öbür modüller | Durum cümleleri, ipucu başlıkları, birkaç etiket, **satır içinde** | yaklaşık 55 |
+| `veri/*.json` | Olay kartları, seçenekler, "Tarihte" notları, senaryo ve kişi metinleri | içerik; bu dondurmanın dışında |
+| `dil/tr.json`, `en.json`, `pl.json` | Eski arayüzün (`?v2=0`) sözlükleri | değişmedi |
+
+Satır içi sayılar yaklaşık değerdir (kaynak koddaki Türkçe dizgiler sayıldı). **Çeviriye başlamadan önce** satır içi
+metinler `metin.js` anahtarlarına taşınmalıdır (yaklaşık 270 dizgi); bu taşıma metni değiştirmez, yalnız yerini
+değiştirir. Çeviri oturumunun ilk işi budur; bu sürümde yapılmadı, çünkü yayından hemen önce yüzlerce satıra dokunan
+bir düzenleme oyuncuya bir şey kazandırmaz, yalnız risk getirir.
