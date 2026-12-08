@@ -117,3 +117,19 @@ değil. Yeni oturum önce kullanıcıdan plan metnini ister.
 ## Kural
 
 Motor yığını (#357 ve sonrası) birleşene dek `arayuz/` ve `stil.css` altındaki var olan dosyalara dokunulmaz.
+
+### Ek not (8 Aralık 2026): iki oturum, tek dal
+
+- Faz 1'i iki oturum ayrı ayrı yazdı (yerel masaüstü oturumu ve bulut oturumu). Dalda bulut oturumunun sürümü durur
+  (daha ileride: kara süsleri, 6 boy testi, 79 sahne). Yerel sürüm itilmedi; yalnız yerel `yedek/tuval-yerel`
+  dalında duruyor ve gerek kalmadı.
+- Yerel oturumdan eklenenler: `HEDEF_KARE_MS` 11 → 8 (macOS + SwiftShader'da en kötü tekrar kare p95 33 ms çıkıyordu;
+  8 ile 18,7 ms, uzun görev 0) ve `scripts/fetret-harita-sahip-browser.mjs` (yayın kapısı: 16 sahip türü × 5 kip × 18
+  il kartı, sonra her akış × her şehzade 12 bot oyunu haritayla sonuna kadar).
+- PARTİ 19 geldi: `ham11/`, PR #406, dal `assets/fetret-gorseller-11`, 12 sahne (genel.iddiaci, genel.kusatma,
+  genel.liman_yukleme, kr.ali_pasa_halefi, kr.izmirin_alinmasi, kr.mehmed_bursaya_girer, kr.mehmed_musa_anlasmasi,
+  kr.musa_ilk_destekciler, kr.rehineler, kr.son_gecis, kr.suleyman_bursada, kr.suleyman_rumeliye_doner). Eski
+  karşılıklarının yerine çevrilecek; geçici eşleşmeler, KART-GORSEL-ESLESME.md ve SAHNE-DENETIM.md güncellenecek. Ham PR
+  birleşmez.
+- Dala itmeden önce her seferinde `git fetch` ve yeniden tabanlama: iki oturum aynı dala yazabiliyor.
+
