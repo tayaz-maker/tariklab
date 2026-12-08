@@ -219,6 +219,7 @@ const SUS_EN_AZ_PX = 16; // kara süsü (kervan, ordugâh, han, köy) ekranda bu
 const KABA_OLC = 0.5; // kaba siyasi katmanın pikseli / harita birimi
 const HEDEF_KARE_MS = 8; // karenin ana iş parçacığı süresi (çizim + boyama + işleme) bunu aşmasın: 60 kare/sn'de pay kalır
 const EN_AZ_BUTCE_MS = 2; // aygıt ne kadar yavaş olursa olsun kare başına ayrılan çizim dilimi
+const EN_COK_YENI_DOSEME = 4; // bir karede en çok bu kadar yeni döşeme istenir
 const EN_COK_DPR = 2;
 // Katman sunumu: ekran dışı tuval + bitmaprenderer (varsa). "?tuval=2d" eski yolu zorlar (sınamak için).
 const AKTARIM =
@@ -442,17 +443,29 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
 
   // ---------------------------------------------------------------- resimler (ilk çizimden sonra gelir)
   const resimler = new Map();
+  /** Resmi <img> ile indirip çözer (eski yol): createImageBitmap(Blob) olmayan ya da reddeden tarayıcı için. */
+  const imgIleCoz = (dosya) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = adres(dosya);
+    return img.decode().then(() => img);
+  };
   const resim = (dosya, kirlet = ustKirlet) => {
     let r = resimler.get(dosya);
     if (!r) {
-      r = { img: new Image(), kaynak: null, hazir: false };
-      r.img.decoding = "async";
-      r.img.src = adres(dosya);
+      r = { kaynak: null, hazir: false };
       // Çözülmüş hali (ImageBitmap) tutulur: tarayıcının çözme önbelleği döşemelerle dolunca resim çizim sırasında
-      // yeniden çözülmesin (ölçümde karenin ortasında 40 ms).
-      r.soz = r.img
-        .decode()
-        .then(() => (typeof createImageBitmap === "function" ? createImageBitmap(r.img).catch(() => r.img) : r.img))
+      // yeniden çözülmesin (ölçümde karenin ortasında 40 ms). Çözme ana iş parçacığının dışında kalsın diye resim
+      // Blob olarak indirilir: createImageBitmap(<img>) resmi ana iş parçacığında çözer (yavaş telefonda zemin için
+      // 55-75 ms'lik uzun görev), createImageBitmap(Blob) arka planda.
+      const blobIle =
+        typeof createImageBitmap === "function" && typeof fetch === "function"
+          ? fetch(adres(dosya))
+              .then((y) => (y.ok ? y.blob() : Promise.reject(new Error(String(y.status)))))
+              .then((b) => createImageBitmap(b))
+          : Promise.reject(new Error("createImageBitmap yok"));
+      r.soz = blobIle
+        .catch(() => imgIleCoz(dosya))
         .then((kaynak) => {
           r.kaynak = kaynak;
           r.hazir = true;
@@ -523,6 +536,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     kaba.surum++;
     iste();
   };
+  // Parşömen baştan istenir: ilk siyasi çizime yetişirse katman bir kez çizilir (yetişmezse düz kâğıt rengiyle çizilir,
+  // resim gelince yenilenir).
+  resim(zeminDosya, siyasiKirlet);
   function ustKirlet() {
     ust.surum++;
     iste();
@@ -613,6 +629,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     const i = sv.findIndex((d) => s <= d.olc);
     return i < 0 ? sv.length - 1 : i;
   };
+  let dosemeKirli = false; // görünümde henüz istenmemiş döşeme var: sonraki karede sürer
   function dosemeleriGuncelle() {
     if (!W || !Y) return;
     const { olc, bx, by } = yerlesim();
@@ -624,38 +641,51 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     const [i0, i1] = [Math.max(0, Math.floor((x0 - SAYFA[0]) / B)), Math.min(sv.sutun - 1, Math.floor((x1 - SAYFA[0]) / B))];
     const [j0, j1] = [Math.max(0, Math.floor((y0 - SAYFA[1]) / B)), Math.min(sv.satir - 1, Math.floor((y1 - SAYFA[1]) / B))];
     let eksik = 0;
+    let yok = null; // henüz istenmemiş döşemeler
     for (let j = j0; j <= j1; j++)
       for (let i = i0; i <= i1; i++) {
-        const anahtar = `${L}/${i}-${j}`;
-        let d = dosemeler.get(anahtar);
-        if (!d) {
-          const img = hEl("img", { alt: "", decoding: "async", draggable: false });
-          // Kendi pikselinde: döşemeler aygıt pikseli sınırında yan yana gelir (arada kıl payı aralık kalmaz).
-          const P = DB / gdpr;
-          img.style.cssText = `left:${i * P}px;top:${j * P}px;width:${P}px;height:${P}px`;
-          d = { img, duzey: L, i, j, hazir: false };
-          img.addEventListener("load", () => {
-            d.hazir = true;
-            dosemeleriTemizle();
-          });
-          img.addEventListener("error", () => (d.bozuk = true));
-          img.src = adres(`${T.doseme.klasor}/${anahtar}.webp`);
-          duzeyKap[L].append(img);
-          duzeySayi[L]++;
-          dosemeler.set(anahtar, d);
-        }
-        if (!d.hazir && !d.bozuk) eksik++;
+        const d = dosemeler.get(`${L}/${i}-${j}`);
+        if (!d) (yok ??= []).push([i, j]);
+        else if (!d.hazir && !d.bozuk) eksik++;
       }
-    dosemeGorunum = { L, i0, i1, j0, j1, B, eksik };
+    // Yeni döşemeler kare başına sınırlı sayıda istenir, görünümün ortasına yakın olanlar önce: düzey değişince 12-20
+    // döşemenin hepsi tek karede istenirse (her biri yavaş telefonda ~2 ms, üstüne yerleşim ve işleme) kare 50 ms'yi
+    // aşabiliyor (ölçümde 84 ms). Kalanlar sonraki karelerde istenir.
+    if (yok) {
+      const [ci, cj] = [(i0 + i1) / 2, (j0 + j1) / 2];
+      if (yok.length > EN_COK_YENI_DOSEME) yok.sort((a, b) => (a[0] - ci) ** 2 + (a[1] - cj) ** 2 - (b[0] - ci) ** 2 - (b[1] - cj) ** 2);
+      for (const [i, j] of yok.slice(0, EN_COK_YENI_DOSEME)) {
+        const anahtar = `${L}/${i}-${j}`;
+        const img = hEl("img", { alt: "", decoding: "async", draggable: false });
+        // Kendi pikselinde: döşemeler aygıt pikseli sınırında yan yana gelir (arada kıl payı aralık kalmaz).
+        const P = DB / gdpr;
+        img.style.cssText = `left:${i * P}px;top:${j * P}px;width:${P}px;height:${P}px`;
+        const d = { img, duzey: L, i, j, hazir: false };
+        img.addEventListener("load", () => {
+          d.hazir = true;
+          dosemeleriTemizle();
+        });
+        img.addEventListener("error", () => (d.bozuk = true));
+        img.src = adres(`${T.doseme.klasor}/${anahtar}.webp`);
+        duzeyKap[L].append(img);
+        duzeySayi[L]++;
+        dosemeler.set(anahtar, d);
+        eksik++;
+      }
+    }
+    const istenmeyen = yok ? Math.max(0, yok.length - EN_COK_YENI_DOSEME) : 0;
+    dosemeKirli = istenmeyen > 0;
+    dosemeGorunum = { L, i0, i1, j0, j1, B, eksik: eksik + istenmeyen, istenmeyen };
     dosemeleriTemizle();
     donusumleriUygula();
+    if (dosemeKirli) iste();
   }
   let dosemeGorunum = null;
   /** Gereksiz döşemeleri kaldırır: etkin düzeyde görünümün uzağındakiler; etkin düzey tamamsa öteki düzeylerin hepsi. */
   function dosemeleriTemizle() {
     const q = dosemeGorunum;
     if (!q) return;
-    let eksik = 0;
+    let eksik = q.istenmeyen; // henüz istenmemiş döşemeler de eksiktir (önizleme ve öbür düzey erken kalkmasın)
     for (const d of dosemeler.values()) if (d.duzey === q.L && !d.hazir && !d.bozuk && d.i >= q.i0 && d.i <= q.i1 && d.j >= q.j0 && d.j <= q.j1) eksik++;
     for (const [anahtar, d] of dosemeler) {
       const uzak = d.duzey === q.L ? d.i < q.i0 - 1 || d.i > q.i1 + 1 || d.j < q.j0 - 1 || d.j > q.j1 + 1 : eksik === 0;
@@ -2362,16 +2392,23 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     gorunumVer({ x: bas.x + (son.x - bas.x) * u, y: bas.y + (son.y - bas.y) * u, w, h: (w * gh) / gw });
   }
 
+  // Tek başına adımlar (tuval belleği ayırma, aktarım) görünümün değiştiği karede yapılmaz: o karede olay işleme,
+  // dönüşümler ve döşeme güncellemesi de vardır; üst üste binince kare 50 ms'yi aşabiliyor (ölçümde: ilk teker
+  // olayıyla aynı karede bellek ayırma, 62 ms). Sürekli harekette iş aç kalmasın diye en çok bu kadar kare ertelenir.
+  const EN_COK_ERTELEME = 2;
+  let ertelenen = 0;
   function kare() {
     kareId = 0;
     if (!W || !Y) return;
     const t0 = performance.now();
     animasyonAdimi(t0);
+    const agirErtele = (gorunumKirli || dosemeKirli) && ertelenen < EN_COK_ERTELEME;
+    let ertelendi = false;
     if (gorunumKirli) {
       gorunumKirli = false;
       donusumleriUygula();
       dosemeleriGuncelle();
-    }
+    } else if (dosemeKirli) dosemeleriGuncelle();
     const hareketli = Boolean(animasyon) || t0 - sonHareket < DURULMA_MS;
     const butceMs = Math.max(EN_AZ_BUTCE_MS, HEDEF_KARE_MS - tabanMs);
     const kalan = butceMs / birimMs;
@@ -2406,6 +2443,10 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
         if (yalniz) {
           // Tek başına adım: karede başka çizim yoksa yapılır ve kare kapanır.
           if (yapilan > 0) break;
+          if (agirErtele) {
+            ertelendi = true;
+            break;
+          }
           ciz();
           if (tani) not_(`${kt.ad}#${is.i}: tuval aç`);
           is.i++;
@@ -2419,7 +2460,10 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
         yapilan += agirlik;
       }
       if (is.i < is.adimlar.length || yapilan > 0) bekleyen = true; // aktarım, çizim yapılmayan bir sonraki karede
-      else if (!doldu) {
+      else if (agirErtele) {
+        ertelendi = true;
+        bekleyen = true;
+      } else if (!doldu) {
         // Aktarım kendi karesinde, parça parça (çizimin boyaması aktarıma binmesin).
         const bitti = parcaAktar(kt);
         doldu = true;
@@ -2427,9 +2471,10 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
         if (tani) not_(`${kt.ad}: aktar${bitti ? " (bitir)" : ""}`);
       }
     }
+    ertelenen = ertelendi ? ertelenen + 1 : 0;
     olcum = { t0, birim: yapilan, tani, olcme: doldu };
     kanal.port2.postMessage(0);
-    if (bekleyen || animasyon) return iste();
+    if (bekleyen || animasyon || dosemeKirli) return iste();
     if (hareketli) return; // durulma zamanlayıcısı yeniden çağırır
     if (katmanlar.some((kt) => gerekli(kt, false))) return iste();
     if (!ustHazir) return; // yazı tipi ve atlas bekleniyor
@@ -2712,7 +2757,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       secili: sonSecenek.seciliIl,
       vurgu,
       katmanlar: Object.fromEntries(katmanlar.map((kt) => [kt.ad, { cizim: kt.cizimSayisi, olc: kt.ev?.olc ?? null, parca: kt.parcalar.length, piksel: kt.parcalar.reduce((t, p) => t + p.goster.width * p.goster.height, 0) }])),
-      doseme: { duzey: dosemeGorunum?.L ?? null, sayi: dosemeler.size, eksik: [...dosemeler.values()].filter((d) => !d.hazir && !d.bozuk).length },
+      doseme: { duzey: dosemeGorunum?.L ?? null, sayi: dosemeler.size, eksik: [...dosemeler.values()].filter((d) => !d.hazir && !d.bozuk).length + (dosemeGorunum?.istenmeyen ?? 0) },
       yerlesim: sonYerlesim,
       yazilar: [...etiketler, ...gucYazilari].map((e) => ({
         tur: e.tur,
