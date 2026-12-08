@@ -55,7 +55,7 @@ Son güncelleme: 8 Aralık 2026. Yeni oturum buradan devam eder.
 | Faz 4 görsel | Olay sahneleri ve arayüz takımı tamam. **Kalan:** ham2 (PARTİ 10) yeniden denetimi, ham6/ham9 `yeniden/` klasörleri (kapak seçimi kullanıcıda: kapak.1/.2/.3), yerleşim denetim betiği |
 | Tarih denetimi | Tamam (8 Aralık): pencereli 124 tarihî kartta tarih hatası yok; 11 fark açıklamalı (`docs/fetret/TARIH-DENETIM-SURUM-2.md`, `scripts/fetret-tarih-pencere-denetle.mjs`) |
 | Olay sahneleri | Tamam (8 Aralık): ham3, ham6, ham9, ham10, ham11 denetlendi; 88 yeni sahne çevrildi (toplam 119), 306 kartın hepsi bir sahneye bağlandı, yeniden çizim bekleyen sahne kalmadı. Denetim: `surum-2/SAHNE-DENETIM.md`; eşleşme: `KART-GORSEL-ESLESME.md` |
-| Faz 5 | Başlamadı |
+| Faz 5 kapı | Yerelde geçti (8 Aralık): 336 birim testi, lint, kart denetimi, `fetret-browser`, `fetret-anlati-browser`, `fetret-arayuz-v2-browser`, `fetret-harita-tuval-browser`, `fetret-harita-sahip-browser` (16 sahip türü; 3 akış × 4 şehzade = 12 gözlemci oyunu haritayla sonuna dek, hatasız konsol), mobil matris (11 boy × 15 durum, sorun yok), performans kapısı (`surum-2/faz5-olcum.json`: ilk boyama 648 ms, harita hazır 4,6 s yavaş 4G'de, kare p95 18,5 ms, 50 ms üstü uzun görev 0, harita DOM 82). Aynı makinede önceki commit de aynı kare sürelerini verdi: arayüz haritayı yavaşlatmadı |
 
 Tuval çizicisi, başlangıçtaki tasarım kararlarından üç yerde ayrıldı (nedenleri ölçümden):
 
