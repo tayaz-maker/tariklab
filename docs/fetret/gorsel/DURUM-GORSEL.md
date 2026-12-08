@@ -137,4 +137,3 @@ Motor yığını (#357 ve sonrası) birleşene dek `arayuz/` ve `stil.css` altı
   karşılıklarının yerine çevrilecek; geçici eşleşmeler, KART-GORSEL-ESLESME.md ve SAHNE-DENETIM.md güncellenecek. Ham PR
   birleşmez.
 - Dala itmeden önce her seferinde `git fetch` ve yeniden tabanlama: iki oturum aynı dala yazabiliyor.
-
