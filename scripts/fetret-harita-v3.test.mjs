@@ -158,10 +158,16 @@ test("sanat: süs yerleri çerçevenin içinde; zemin raster dosyaları var ve b
 
 test("sanat (M5, PARTİ 13 ve 16): Grok süs çizimleri var, WebP, bütçede ve dönüşüm kaydında (PR #389, #392 ve #403, SHA-256)", () => {
   const R = V3.sanat.susResimleri;
-  const dosyalar = [R.kose.dosya, R.kartus.dosya, R.kartus.kucuk, R.pusula.dosya, R.pusula.kucuk, R.yelkenli.dosya, R.hayvan.dosya, R.serit.dosya, R.serit.kucuk, ...Object.values(R.gemi).map((d) => d.dosya), ...Object.values(R.damga).map((d) => d.dosya), ...Object.values(R.sehir).map((d) => d.dosya)];
+  const dosyalar = [R.kose.dosya, R.kartus.dosya, R.kartus.kucuk, R.pusula.dosya, R.pusula.kucuk, R.yelkenli.dosya, R.hayvan.dosya, ...Object.values(R.hayvanlar ?? {}).map((d) => d.dosya), R.serit.dosya, R.serit.kucuk, ...Object.values(R.gemi).map((d) => d.dosya), ...Object.values(R.damga).map((d) => d.dosya), ...Object.values(R.sehir).map((d) => d.dosya)];
   const kayit = JSON.parse(readFileSync(join(OYUN_KOK, "varlik/harita/sus/DONUSUM.json"), "utf8"));
   const kayit5 = JSON.parse(readFileSync(join(OYUN_KOK, "varlik/harita/sus/DONUSUM-ham5.json"), "utf8"));
   const kayit8 = JSON.parse(readFileSync(join(OYUN_KOK, "varlik/harita/sus/DONUSUM-ham8.json"), "utf8"));
+  // PARTİ 14 yeniden çizimi (PR #401, ham6/yeniden): deniz canavarı; ikinci deniz süsünde deniz yılanının yerine geçti.
+  const kayitY = JSON.parse(readFileSync(join(OYUN_KOK, "varlik/harita/sus/DONUSUM-yeniden.json"), "utf8"));
+  assert.match(kayitY.kaynak, /PR #401/);
+  assert.deepEqual(kayitY.susler.map((x) => x.kaynak), ["hayvan.deniz.1.png"]);
+  assert.deepEqual(V3.sanat.sus.hayvanlar.map((v) => v.resim ?? null), [null, "deniz-canavari"]);
+  for (const v of V3.sanat.sus.hayvanlar) if (v.resim) assert.ok(R.hayvanlar[v.resim] && v.alan[0] >= v.w && v.alan[1] >= v.h, `${v.ad}: resim ve ayrılmış alan`);
   assert.match(kayit.kaynak, /PR #389/);
   assert.match(kayit5.kaynak, /PR #392/);
   assert.match(kayit8.kaynak, /PR #403/);
@@ -172,7 +178,8 @@ test("sanat (M5, PARTİ 13 ve 16): Grok süs çizimleri var, WebP, bütçede ve 
     assert.ok(!YASAK.includes(x.kaynak), `${x.kaynak}: yasak çizim çevrilmiş`);
     for (const c of x.cikti) assert.ok(dosyalar.includes(c.dosya), `${c.dosya}: çevrilmiş ama haritada kullanılmıyor`);
   }
-  const cikti = new Map([...kayit.susler, ...kayit5.susler, kayit5.serit, ...kayit8.susler].flatMap((x) => x.cikti.map((c) => [c.dosya, { ...c, kaynak: x.kaynak, sha256: x.sha256 }])));
+  for (const x of kayitY.susler) for (const c of x.cikti) assert.ok(dosyalar.includes(c.dosya), `${c.dosya}: çevrilmiş ama haritada kullanılmıyor`);
+  const cikti = new Map([...kayit.susler, ...kayit5.susler, kayit5.serit, ...kayit8.susler, ...kayitY.susler].flatMap((x) => x.cikti.map((c) => [c.dosya, { ...c, kaynak: x.kaynak, sha256: x.sha256 }])));
   // Şerit: yatay tekrar birimi; dikey kenar aynı resmin döndürülmüşü (Grok'un dikey şeridi piksel piksel aynı).
   assert.deepEqual(kayit5.serit.tekrar, [340, 490, 2902, 695]);
   assert.match(kayit5.serit.dikey.sha256, /^[0-9a-f]{64}$/);
@@ -281,17 +288,21 @@ test("güçler (M6): sancak ve madalyon dosyaları var; başkentler çerçevede;
   const [gx, gy, gw, gh] = V3.gorunum;
   const md = JSON.parse(readFileSync(join(OYUN_KOK, "varlik/harita/madalyon/DONUSUM.json"), "utf8"));
   assert.match(md.kaynak, /PR #392/);
-  const madalyon = md.madalyonlar;
-  // Sarıklı: şehzadeler ve Müslüman beylikler; taçlı: Hristiyan hükümdarlar.
-  for (const id of ["bizans", "sirbistan", "eflak"]) assert.match(G[id].madalyon, /tahtta-2\.webp$/, id);
+  // PARTİ 17 yeniden çizimi (PR #404, ham9/yeniden): üçüncü madalyon.
+  const mdY = JSON.parse(readFileSync(join(OYUN_KOK, "varlik/harita/madalyon/DONUSUM-yeniden.json"), "utf8"));
+  assert.match(mdY.kaynak, /PR #404/);
+  const madalyon = { ...md.madalyonlar, ...mdY.madalyonlar };
+  // Sarıklı: şehzadeler ve Müslüman beylikler; tahtta taçlı: Bizans; sedirde inci çemberli: Sırbistan ve Eflak.
+  assert.match(G.bizans.madalyon, /tahtta-2\.webp$/);
+  for (const id of ["sirbistan", "eflak"]) assert.match(G[id].madalyon, /tahtta-3\.webp$/, id);
   for (const id of ["suleyman", "mehmed", "musa", "isa", "germiyan", "candar", "karaman", "aydin"]) assert.match(G[id].madalyon, /tahtta-1\.webp$/, id);
   for (const [id, g] of Object.entries(G)) {
     if (g.sancak) assert.ok(existsSync(join(OYUN_KOK, `varlik/simge/sancak.${g.sancak}.svg`)), `${id}: sancak`);
     if (g.madalyon) {
       assert.ok(existsSync(join(OYUN_KOK, g.madalyon)), `${id}: madalyon`);
-      // PARTİ 13 tahttaki hükümdar minyatürü (PR #392): sarıklı ya da taçlı.
+      // PARTİ 13 ve 17 tahttaki hükümdar minyatürü (PR #392, #404): sarıklı, taçlı ya da inci çemberli.
       const ad = g.madalyon.split("/").pop().replace(".webp", "");
-      assert.ok(/^minyatur\.tahtta\.[12]\.png$/.test(madalyon[ad]?.kaynak ?? ""), `${id}: madalyon kaynağı`);
+      assert.ok(/^minyatur\.tahtta\.[123]\.png$/.test(madalyon[ad]?.kaynak ?? ""), `${id}: madalyon kaynağı`);
       assert.equal(madalyon[ad].cikti.dosya, g.madalyon);
       assert.equal(statSync(join(OYUN_KOK, g.madalyon)).size, madalyon[ad].cikti.bayt);
     }

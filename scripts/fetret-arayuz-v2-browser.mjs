@@ -290,6 +290,22 @@ try {
     // Karar verilmeden otomatik kayıt yazılmaz: açılış ekranında kayıt bölümü çıkmaz.
     await acilisaDon();
     assert.equal(await sayfa.locator('[data-is="secim-kayitlar"]').count(), 0, `${ad}: kayıt yokken açılışta kayıt bölümü olmamalı`);
+    // Kapak: resim yüklenir (telefonda küçük boy), oyunun adı şeridin ÜST yarısındadır (alt solda otağ var, yazı oraya
+    // konmaz), şerit ekranın yarısını geçmez ve senaryo kartları ilk ekranda görünür.
+    await sayfa.waitForFunction(() => document.querySelector(".v2-secim-kapak-resim")?.naturalWidth > 0, null, { timeout: 15000 });
+    const kapak = await sayfa.evaluate(() => {
+      const kutu = (s) => document.querySelector(s).getBoundingClientRect();
+      const [k, a, s] = [kutu('[data-is="kapak"]'), kutu(".v2-secim-kapak .v2-secim-oyun"), kutu(".v2-senaryo")];
+      const r = document.querySelector(".v2-secim-kapak-resim");
+      return { ust: k.top, alt: k.bottom, boy: k.height, adAlt: a.bottom, adUst: a.top, adSol: a.left, adSag: a.right, sol: k.left, sag: k.right, senaryoUst: s.top, kaynak: r.currentSrc.split("/").pop(), alternatif: r.alt, ad: document.querySelector(".v2-secim-kapak .v2-secim-oyun").textContent };
+    });
+    assert.equal(kapak.kaynak, gorunum.width < 600 ? "kapak@sm.webp" : "kapak.webp", `${ad}: kapak boyu ekrana göre seçilir`);
+    assert.equal(kapak.alternatif, "", `${ad}: kapak resmi süstür, ad canlı metindir`);
+    assert.match(kapak.ad, /FETRET/, `${ad}: kapakta oyunun adı`);
+    assert.ok(kapak.adUst >= kapak.ust && kapak.adAlt <= kapak.ust + kapak.boy / 2, `${ad}: ad kapağın üst yarısında (${JSON.stringify(kapak)})`);
+    assert.ok(kapak.adSol >= kapak.sol && kapak.adSag <= kapak.sag, `${ad}: ad kapaktan taşmaz`);
+    assert.ok(kapak.boy <= gorunum.height / 2 && kapak.senaryoUst < gorunum.height, `${ad}: kapak senaryo kartlarını ekranın dışına itmez (${JSON.stringify(kapak)})`);
+    if (cikti) await sayfa.screenshot({ path: resolve(cikti, `5-acilis-kapak-${gorunum.width}.png`) });
     // Oyun: iki karar (otomatik kayıt), sonra 2. yuvaya kayıt, sonra bir karar daha (otomatik kayıt ilerler).
     await sayfa.goto(`${adres}?sehzade=musa&mod=esnek&tohum=v2-acilis`, { waitUntil: "load" });
     await sayfa.waitForSelector('[data-is="harita"][data-hazir]', { timeout: 30000 });
@@ -322,7 +338,7 @@ try {
     assert.deepEqual(hatalar, [], `${ad}: açılıştan yükleme, sayfa hatası olmamalı`);
     await baglam.close();
   }
-  console.log("Açılış ekranı: otomatik kayıt ve dolu yuva listeleniyor, ikisi de yükleniyor (1440 ve 390 px).");
+  console.log("Açılış ekranı: kapak yükleniyor, ad üst gökyüzünde; otomatik kayıt ve dolu yuva listeleniyor, ikisi de yükleniyor (1440 ve 390 px).");
   console.log("FETRET arayüz v2 tarayıcı testi geçti.");
 } finally {
   await tarayici.close();

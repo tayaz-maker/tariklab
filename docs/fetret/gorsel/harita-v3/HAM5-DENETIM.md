@@ -46,6 +46,11 @@ yoksa kod yine çizer). Madalyonlar, portrelerden kesilen geçici madalyonların
 
 ## Yeniden çizilecekler (Grok'a tek satır)
 
+**Sonuç (8 Aralık 2026):** ikisi de geldi ve denetlendi (`../surum-2/YENIDEN-DENETIM.md`). `hayvan.deniz.1` (ham6
+`yeniden/`) geçti: haritada Akdeniz'deki deniz süsü oldu (`sus/deniz-canavari.webp`). `minyatur.tahtta.3`'ün ham6'daki
+çizimi zambak deseni ve haçlı asa yüzünden reddedildi; ham9'daki çizim geçti ve üçüncü madalyon oldu
+(`madalyon/tahtta-3.webp`: Sırbistan ve Eflak).
+
 | Dosya | Neden |
 |---|---|
 | `minyatur.tahtta.3` | Oturan hükümdar değil, göğüs portresi; gravür taraması (çapraz çizgi) minyatür üslubuna uymuyor |

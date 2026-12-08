@@ -15,6 +15,8 @@ import { ipucu } from "./ipucu.js";
 import { portreCercevesi } from "./portre.js";
 import { m } from "./metin.js";
 
+const KAPAK_KOK = new URL("../../varlik/kapak/", import.meta.url).href;
+
 /**
  * Seçim ekranını kurar. `basla(ayar)` oyunu başlatır; hata dönerse ekranda gösterilir. `yukle(yuva)` kayıtlı oyunu
  * açar ("otomatik" ya da yuva numarası): verilirse ve kayıt varsa 1. adımın üstünde "Kayıtlı oyunlar" çıkar.
@@ -152,6 +154,7 @@ export function secimEkraniKur(A, { basla, yukle = null, onceki = null } = {}) {
         portreCercevesi(s.id, { boy: "kart", ad: s.ad }),
         h("span", { class: "v2-kart-sancak", "aria-hidden": "true" }, sancak(s.id)),
         h("span", { class: "v2-kart-hayali" }, m("secim.hayali")),
+        h("span", { class: "v2-kart-flama", "aria-hidden": "true" }, sancak(s.id)),
       ),
       h(
         "div",
@@ -307,10 +310,27 @@ export function secimEkraniKur(A, { basla, yukle = null, onceki = null } = {}) {
     ),
   );
 
+  // Kapak (PARTİ 14, kapak.3): oyunun adı resmin ÜST gökyüzünde canlı metindir. Alt solda otağ vardır, oraya yazı
+  // konmaz. Resim süstür (alt boş); gelmeden ve gelmezse gün batımı tonlarında yer tutucu görünür, ad yine okunur.
+  const kapakResim = h("img", {
+    class: "v2-secim-kapak-resim",
+    src: `${KAPAK_KOK}kapak@sm.webp`,
+    srcset: `${KAPAK_KOK}kapak@sm.webp 800w, ${KAPAK_KOK}kapak.webp 1600w`,
+    sizes: "(min-width: 90rem) 90rem, 100vw",
+    width: 1600,
+    height: 900,
+    alt: "",
+    decoding: "async",
+    loading: "lazy", // yatay telefonda şerit gizlidir: resim hiç istenmez
+    draggable: "false",
+  });
+  const kapak = h("div", { class: "v2-secim-kapak", "data-is": "kapak" }, kapakResim, h("p", { class: "v2-secim-oyun" }, m("uygulama.ad")));
+  kapakResim.addEventListener("error", () => kapak.classList.add("v2-secim-kapak-yok"), { once: true });
+
   const kok = h(
     "main",
     { class: "v2-secim", "data-is": "secim" },
-    h("header", { class: "v2-secim-ust" }, h("p", { class: "v2-secim-oyun" }, m("uygulama.ad")), baslik, adimYazi),
+    h("header", { class: "v2-secim-ust" }, kapak, baslik, adimYazi),
     senaryoAdimi,
     sehzadeAdimi,
   );

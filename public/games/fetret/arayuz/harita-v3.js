@@ -601,10 +601,11 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   // --- Süsler (harita-v3-sus.js): kadırga ve yelkenliler, rüzgâr gülleri, kartuş, ölçek; yerleri üreticideki
   // sanat.sus alanları (dalga, nokta ve rumba bu alanlara girmez). Kartuş yakında (LOD 2) söner: haritayla büyür.
   const SUS = A.sus;
-  // Deniz süsü: Grok deniz yılanı (PARTİ 13), açık denizde; kâğıdı saydam, deniz boyası altından görünür.
+  // Deniz süsü: Grok deniz yılanı (PARTİ 13) ve deniz canavarı (PARTİ 14, hayvan.resim ile seçilir), açık denizde;
+  // kâğıdı saydam, deniz boyası altından görünür.
   for (const v of R.hayvan ? (SUS.hayvanlar ?? []) : []) {
     const x = v.x - v.w / 2;
-    kat.sus.append(s("image", { href: adres(R.hayvan.dosya), x, y: v.y - v.h / 2, width: v.w, height: v.h, preserveAspectRatio: "none", class: "h3-deniz-hayvani", ...(v.yon < 0 ? { transform: `matrix(-1 0 0 1 ${2 * x + v.w} 0)` } : {}) }));
+    kat.sus.append(s("image", { href: adres((R.hayvanlar?.[v.resim] ?? R.hayvan).dosya), x, y: v.y - v.h / 2, width: v.w, height: v.h, preserveAspectRatio: "none", class: "h3-deniz-hayvani", ...(v.yon < 0 ? { transform: `matrix(-1 0 0 1 ${2 * x + v.w} 0)` } : {}) }));
   }
   // Gemiler: Grok çizimleri (yelkenli PARTİ 12; kadırga ve ikinci yelkenli PARTİ 16, gemi.resim ile seçilir). Çizimi
   // olmayan gemi kodla çizilir (yedek).

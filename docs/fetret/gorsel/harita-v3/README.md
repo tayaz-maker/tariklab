@@ -43,6 +43,7 @@ Betik sırası: `fetret-ham4-donustur.py`, `fetret-ham5-donustur.py`, `fetret-ha
 python3 -I scripts/fetret-ham4-donustur.py <ham4-klasörü> public/games/fetret <kagit.png>
 python3 -I scripts/fetret-ham5-donustur.py <ham5-klasörü> public/games/fetret
 python3 -I scripts/fetret-ham8-donustur.py <ham8-klasörü> public/games/fetret
+python3 -I scripts/fetret-yeniden-donustur.py <ham6/yeniden> <ham9/yeniden> public/games/fetret
 python3 -I scripts/fetret-harita-v3-uret.py public/games/fetret <ne-klasörü> --kagit <kagit.png>
 node scripts/fetret-harita-pisir.mjs
 <venv>/bin/python -I scripts/fetret-harita-yazi-uret.py
@@ -51,6 +52,9 @@ node scripts/fetret-harita-pisir.mjs
 Üretici `--kagit` ile çalıştırılınca `harita-v3.json` ve `zemin*.webp` bayt bayt aynı çıkar (belirlenimci). `--kagit`
 verilmezse geçici bir kâğıt üretir ve zemin değişir: öyle çalıştırılmaz. `harita-v3.json` her değiştiğinde pişirme
 yeniden çalıştırılır; `harita-tuval.json` içindeki `tuval.pisirme.harita` (kaynağın SHA-256'sı) bunu sınar.
+Pişirme de pratikte belirlenimcidir: değişmeyen yerin döşemeleri bayt bayt aynı çıkar (8 Aralık'ta değişikliksiz
+kaynakla denendi: 164 döşemenin 160'ı aynı, dördü ve önizleme birkaç bayt oynadı). Küçük bir değişiklikten sonra yalnız
+gerçekten değişen döşemeler işlenir; yalnız gürültüden oynayanlar `git checkout` ile geri alınır.
 
 ## Ortaçağ biçimi (M5)
 
@@ -65,7 +69,7 @@ yeniden çalıştırılır; `harita-tuval.json` içindeki `tuval.pisirme.harita`
   çevrilen dosya yeni adla taşınır; glifler değişmedi. Bölge ve güç adları aralıklı büyük harfle, şehir adları küçük.
 - **Limanlar.** Kıyıya dik yazılır, en fazla ±50° eğilir. Önemli limanlar kızıl, ötekiler siyahtır. Kuzey hep yukarıdır.
 - **Süsler.** Kartuş, rüzgâr gülü, kokalar, kadırgalar (PARTİ 16) ve köşe süsü Grok çizimidir. Dalgalar kodla
-  çizilir. Açık denizde iki deniz yılanı (PARTİ 13): Karadeniz'in doğusu ve Kıbrıs'ın kuzeyi. Gemi, pusula,
+  çizilir. Açık denizde iki deniz süsü: Karadeniz'in doğusunda deniz yılanı (PARTİ 13), Kıbrıs'ın kuzeyinde deniz canavarı (PARTİ 14 yeniden çizimi; sürüm 2'de ikinci deniz yılanının yerine geçti, ayrılmış alanı aynı kaldı). Gemi, pusula,
   kartuş, deniz adı ve tarihî deniz yolundan uzaktır; dalga ve sığlık noktaları altına girmez. Kartuşun alt kenarı
   Kastamonu'nun 78 birim kuzeyindedir: Candar sancağı en uzak görünümde de kartuşa değmez.
 - **Kabartma.** Dağ ve orman Grok damgalarıdır (PARTİ 12 ve 16: uzun sırtlarda iki sıradağ damgası dönüşümlü; kuzey

@@ -35,7 +35,7 @@ Her PR yalnız kendi bölümünü günceller.
 
 | İş | Dosya | Durum |
 |---|---|---|
-| Arayüz kabuğu: üst çubuk ve HUD portresi, senaryo ve şehzade seçimi, olay penceresi, ipucu sistemi, alt çekmece, sekmeler, v3 harita | `arayuz/v2/` (ayrı sayfa) | Sürüm 1'den beri varsayılan (K-120): eski sayfa bayraksız ziyareti buraya yollar, eski arayüz `?v2=0` ile. Sürüm 2'de (8 Aralık) işler düğmeyle yapılıyor, bütün paneller dolu, kayıt ve anlatıcı yok. Sözleşme ve sapmalar: `docs/fetret/gorsel/ARAYUZ-V2.md` |
+| Arayüz kabuğu: üst çubuk ve HUD portresi, senaryo ve şehzade seçimi, olay penceresi, ipucu sistemi, alt çekmece, sekmeler, v3 harita | `arayuz/v2/` (ayrı sayfa) | Sürüm 1'den beri varsayılan (K-120): eski sayfa bayraksız ziyareti buraya yollar, eski arayüz `?v2=0` ile. Sürüm 2'de (8 Aralık) işler düğmeyle yapılıyor, bütün paneller dolu; kayıt (üç yuva, otomatik kayıt, açılış ekranından yükleme) ve anlatıcı var. Sözleşme ve sapmalar: `docs/fetret/gorsel/ARAYUZ-V2.md` |
 | Durum bağdaştırıcısı (durumu okuyan tek dosya) | `arayuz/v2/durum-adaptoru.js` | Bugünkü motorla ve motor yığınıyla (`e34b29f2`) çalışıyor; 20 test iki motorda da geçiyor |
 | Başlangıç akışı (Senaryo seç → Şehzade seç → Başla) ve `senaryo.json` | `arayuz/v2/secim.js`, `arayuz/v2/senaryo.json` | Motorun senaryosuna bağlandı (PR #393/#394): ad, açıklama, Sıkı/Esnek akış seçimi, rozet ve zafer oranı, kısa özet, tarih özeti, saray dilinde tanıtım; Divan kartında motorun karar sözü. Motor senaryo vermezse senaryo.json'daki ad ve açıklama; yer tutucu yok (ARAYUZ-V2.md §10) |
 | Divan karar kartları (sade başlık, tek satır etki, bedel, "Eski adı") | `arayuz/v2/sekme.js`, `arayuz/v2/metin.js` | Kuruldu; salt okunur (ARAYUZ-V2.md §11) |
@@ -50,9 +50,9 @@ Son güncelleme: 8 Aralık 2026. Yeni oturum buradan devam eder.
 |---|---|
 | Faz 0 ölçüm | Tamam. `scripts/fetret-harita-perf.mjs`, sonuç `docs/fetret/gorsel/surum-2/faz0-olcum-svg.json`. SVG haritada hareket sırasında kare p95 17,6-18,6 ms (hedefte); donma teker/çimdik BİTİNCE: 112-124 ms uzun görev (yazı ölçümü, zorunlu yerleşim) ve yeniden rasterleme; ilk boyama 2416 ms; 2329 DOM öğesi |
 | Faz 1 harita motoru | **Tamam (7 Aralık).** Tuval çizicisi `arayuz/harita-tuval.js` yeni arayüzün varsayılan haritası; SVG harita `?harita=v3` ile dönüş yolu. Ölçüm kapısı geçti (`surum-2/faz1-olcum.json`; 390x844, işlemci 4 kat yavaş, üç tekrar): teker, çimdik ve kaydırmada kare p95 en kötü 16,8 ms, 50 ms üstü uzun görev 0 (bırakıştan sonraki 800 ms dahil), ilk boyama 680 ms, harita DOM öğesi 82 (SVG'de 2329). ham8 denetlendi: 14 süs kullanıldı (`harita-v3/HAM8-DENETIM.md`). Testler: `scripts/fetret-harita-tuval.test.mjs` (8 birim testi), `scripts/fetret-harita-tuval-browser.mjs` (altı ekran boyu, dört şehzade, fare, klavye, dokunma; her görünümde sıfır çakışma). Mimari ve SVG'den ayrıldığı yerler: `harita-v3/README.md` "Tuval haritası" **8 Aralık (kapının sağlamlığı):** ara sıra çıkan 50 ms üstü görevin üç nedeni kapatıldı (resim çözme arka plana alındı; bellek ayırma ve aktarım görünümün değiştiği kareye binmiyor; kare başına en çok dört yeni döşeme). Yeni ölçüm: ilk boyama 696 ms, kare p95 en kötü 16,8 ms, uzun görev 0. Kalan seyrek sıçrama harita çizmeyen taban ölçümünde de var (ölçüm makinesinin gürültüsü); ayrıntı `harita-v3/README.md`, "Seyrek uzun görevlerin kökü" |
-| Faz 2 arayüz | **Tamam (8 Aralık).** Oyun ekranı baştan kuruldu: üstte boyalı madalyonlu kaynak çubuğu ve her zaman görünen portre, altta Zaman Çarkı (mevsim madalyonu, tarih, oynat, hız, ilerle, yıl şeridi), sağda sekiz panel (Divan, İller, Saray, Aile, Ordu, Diplomasi, Entrika, Defter; `arayuz/v2/paneller.js`) ve genel pencereler (menü, kaydet-yükle, nasıl oynanır, ayarlar, vakayiname ve anlatıcı, kişi, yeni oyun; `arayuz/v2/pencere.js`). Motorun bütün işleri artık düğmeyle yapılıyor (`A.eylemListesi`, `A.oyna`); bedel düğmenin üstünde. Stil `arayuz/v2/v2-ek.css`. Testler: `fetret-arayuz-v2-browser.mjs` bölüm 3 (iş, paneller, kişi, kaydet-yükle; 1440 ve 390 px), mobil matris 7-8. adımlar |
+| Faz 2 arayüz | **Tamam (8 Aralık).** Oyun ekranı baştan kuruldu: üstte boyalı madalyonlu kaynak çubuğu ve her zaman görünen portre, altta Zaman Çarkı (mevsim madalyonu, tarih, oynat, hız, ilerle, yıl şeridi), sağda sekiz panel (Divan, İller, Saray, Aile, Ordu, Diplomasi, Entrika, Defter; `arayuz/v2/paneller.js`) ve genel pencereler (menü, kaydet-yükle, nasıl oynanır, ayarlar, vakayiname ve anlatıcı, kişi, yeni oyun; `arayuz/v2/pencere.js`). Motorun bütün işleri artık düğmeyle yapılıyor (`A.eylemListesi`, `A.oyna`); bedel düğmenin üstünde. Stil `arayuz/v2/v2-ek.css`. Testler: `fetret-arayuz-v2-browser.mjs` bölüm 3 (iş, paneller, kişi, kaydet-yükle; 1440 ve 390 px), mobil matris 7-8. adımlar. **Sonradan (8 Aralık, öbür oturum):** bildirim kuralı (pencere açıkken balon pencerenin dışındaki boş yerde durur, yer yoksa kuyruğa girer; `kabuk.js` `bildirimAlaniKur`, tarayıcı testi bölüm 4), otomatik kayıt ve açılış ekranından yükleme (`durum-adaptoru.js`, `secim.js`; bölüm 5), açılış kapağı ve dar düzende 4:5 portre (bkz. Faz 4) |
 | Faz 3 simge | **Tamam (8 Aralık).** ham7 denetlendi (`surum-2/ARAYUZ-DENETIM.md`): 41 simgeden 35'i tek dosyalık takıma çevrildi (`varlik/arayuz/ikonlar.webp`, `tasarim/boyali-ikon.js`), 6'sı reddedildi (düzeltme cümleleri yazılı); 8 başlık resminden 6'sı kullanıldı. Çevirici: `scripts/fetret-arayuz-donustur.mjs`. Sistem emojisi yok |
-| Faz 4 görsel | Olay sahneleri ve arayüz takımı tamam. **Kalan:** ham2 (PARTİ 10) yeniden denetimi, ham6/ham9 `yeniden/` klasörleri (kapak seçimi kullanıcıda: kapak.1/.2/.3), yerleşim denetim betiği |
+| Faz 4 görsel | Olay sahneleri ve arayüz takımı tamam. **8 Aralık:** ham6/ham9 `yeniden/` denetlendi (`surum-2/YENIDEN-DENETIM.md`): kullanıcının seçtiği `kapak.3` açılış ekranında (ad üst gökyüzünde, alt soldaki otağın üstünde yazı yok) ve `og.webp` olarak yerinde; `tip.alim.1` ve `tip.sirp.2` portre takımına girdi; deniz canavarı Akdeniz'deki ikinci deniz yılanının yerine geçti (yalnız üç döşeme yeniden pişti); `tahtta-3` madalyonu Sırbistan ve Eflak'ta. Ret: `tip.yeniceri.2` (çağ dışı kıyafet), ham6 `minyatur.tahtta.3` (zambak ve haçlı asa). Dar düzende (telefon, tablet) şehzade kartının portresi artık 4:5 küçük resim (yüz kırpılmıyor). Çevirici: `scripts/fetret-yeniden-donustur.py` |
 | Tarih denetimi | Tamam (8 Aralık): pencereli 124 tarihî kartta tarih hatası yok; 11 fark açıklamalı (`docs/fetret/TARIH-DENETIM-SURUM-2.md`, `scripts/fetret-tarih-pencere-denetle.mjs`) |
 | Olay sahneleri | Tamam (8 Aralık): ham3, ham6, ham9, ham10, ham11 denetlendi; 88 yeni sahne çevrildi (toplam 119), 306 kartın hepsi bir sahneye bağlandı, yeniden çizim bekleyen sahne kalmadı. Denetim: `surum-2/SAHNE-DENETIM.md`; eşleşme: `KART-GORSEL-ESLESME.md` |
 | Faz 5 kapı | Yerelde geçti (8 Aralık): 336 birim testi, lint, kart denetimi, `fetret-browser`, `fetret-anlati-browser`, `fetret-arayuz-v2-browser`, `fetret-harita-tuval-browser`, `fetret-harita-sahip-browser` (16 sahip türü; 3 akış × 4 şehzade = 12 gözlemci oyunu haritayla sonuna dek, hatasız konsol), mobil matris (11 boy × 15 durum, sorun yok), performans kapısı (`surum-2/faz5-olcum.json`: ilk boyama 648 ms, harita hazır 4,6 s yavaş 4G'de, kare p95 18,5 ms, 50 ms üstü uzun görev 0, harita DOM 82). Aynı makinede önceki commit de aynı kare sürelerini verdi: arayüz haritayı yavaşlatmadı |
@@ -77,10 +77,10 @@ yok), çakışma çözümü salt aritmetik; klavye ve ipucu için görünmez `[d
 | Ham | Çekme isteği | İçerik | Durum |
 |---|---|---|---|
 | ham3 | #402 | PARTİ 11, 50 olay sahnesi | Denetlendi: 43 çevrildi, 4'ü ham9'daki düzeltmeyle değişti, 3 yeniden çizim |
-| ham6 | #401 | PARTİ 14, 14 olay sahnesi; `yeniden/` 8 dosya | Sahneler denetlendi: 10 çevrildi. `yeniden/` (3 kapak, 3 tip portresi, deniz hayvanı, minyatür) çevrilmedi |
+| ham6 | #401 | PARTİ 14, 14 olay sahnesi; `yeniden/` 8 dosya | Sahneler denetlendi: 10 çevrildi. `yeniden/` denetlendi (8 Aralık): `kapak.3`, `tip.alim.1`, `tip.sirp.2`, `hayvan.deniz.1` çevrildi; `tip.yeniceri.2` ve `minyatur.tahtta.3` ret; `kapak.1`, `kapak.2` kullanılmadı (`surum-2/YENIDEN-DENETIM.md`) |
 | ham7 | #400 | Arayüz takımı, 73 dosya | Denetlendi (8 Aralık): 35 simge, 6 başlık resmi, 1 ayraç ve 1 köşe süsü çevrildi; 6 simge ve 2 başlık resmi reddedildi. Dosya dosya: `surum-2/ARAYUZ-DENETIM.md` |
 | ham8 | #403 | PARTİ 16, 36 harita süsü | Denetlendi (Faz 1): 14 kullanıldı, 9 geçti ama yedekte, 9 denetimden geçmedi; **kullanılmayan 4 (kullanıcı talimatı): `dag.kume.5`, `dag.kume.7`, `dalga.kume.8`, `sehir.han.2`**. Dosya dosya: `harita-v3/HAM8-DENETIM.md` |
-| ham9 | #404 | PARTİ 17, 15 düzeltme (7 sahne, 6 arayüz parçası, `yeniden/` 2) | Sahneler denetlendi: 3 çevrildi, 3 yeniden çizim, `genel.yangin` yerine ham10'daki kullanıldı |
+| ham9 | #404 | PARTİ 17, 15 düzeltme (7 sahne, 6 arayüz parçası, `yeniden/` 2) | Sahneler denetlendi: 3 çevrildi, 3 yeniden çizim, `genel.yangin` yerine ham10'daki kullanıldı. `yeniden/`: `minyatur.tahtta.3` madalyon oldu (`tahtta-3`), `kapak.2` kullanılmadı |
 | ham10 | #405 | PARTİ 18, 24 genel sahne | Denetlendi: 23 çevrildi; `genel.liman_yukleme` kullanılmadı (gemi Viking tarzı, bir hamal Batı kıyafetli) |
 | ham11 | #406 | PARTİ 19, 12 düzeltilmiş sahne | Denetlendi (8 Aralık): 12'si de çevrildi (9 yeni sahne, 3 yerine geçen çizim); 16 kartın eşleşmesi düzeltildi. Çevirici: `scripts/fetret-sahne-donustur.mjs` |
 
@@ -89,7 +89,7 @@ Ham dallar ve bu çekme istekleri birleştirilmez; yalnız çevrilmiş dosyalar 
 Yeniden çizim bekleyen olay sahnesi kalmadı: sekiz sahne ve `genel.kusatma` ham11'de geldi, geçti
 (`surum-2/SAHNE-DENETIM.md` §6).
 
-Kullanıcının seçmesi gereken: kapak (ham6 `yeniden/kapak.1`, `kapak.3`; ham9 `yeniden/kapak.2`).
+Kapak: kullanıcı ham6 `yeniden/kapak.3`'ü seçti (sürüm 2 ana planı); `varlik/kapak/` altında yerinde.
 
 ### Faz 2 kapsamı (kullanıcının ek notu, 7 Aralık)
 
@@ -106,8 +106,13 @@ Canlı sürümde (sürüm 1) bilinen eksikler; hepsi Faz 2'ye girer:
 5. **Anlatıcı yoktu.** **Düzeltildi:** Menü → Vakayiname; her yıl bölümünde "Anlatıcıya yazdır" (`/api/ai/fetret`;
    kapalıysa vakanüvisin hazır metni kalır ve neden söylenir).
 6. **"Nasıl oynanır" penceresi yoktu.** **Düzeltildi:** Menü → Nasıl oynanır (yedi kısa madde).
-7. **Bildirim balonu karar penceresinin altını örtüyordu.** **Düzeltildi:** bir pencere açıkken balonlar ekranın
-   tepesinde, üst çubuğun hemen altında durur (`v2-ek.css`, `html[data-pencere="1"] .v2-bildirimler`).
+7. **Bildirim balonu karar penceresinin altını örtüyordu.** **Düzeltildi (plandaki (e) kuralı):** bir pencere açıkken
+   balonlar pencerenin DIŞINDAKİ boş yerde durur (yanında; yer yoksa altında ya da üstünde); hiç yer yoksa kuyruğa
+   girer ve pencere kapanınca gösterilir (`kabuk.js` `bildirimAlaniKur`, `v2-ek.css` `.v2-bildirimler[data-yer]`).
+   Tarayıcı testi 1440x900, 1024x768, 768x1024 ve 390x844'te balonun pencereyle kesişmediğini ölçer.
+8. **Kayıt elle yapılıyordu, sayfa kapanınca oyun gidiyordu.** **Düzeltildi:** her karar, iş ve mevsim sonunda otomatik
+   kayıt yazılır (yuvalara dokunmaz, oyun bitince silinir); açılış ekranında "Kayıtlı oyunlar" bölümü otomatik kaydı
+   ("Kaldığın yerden sürdür") ve dolu yuvaları listeler.
 
 Sürüm 2'de bilinen sınırlar (hata değil, sonraki iş):
 
@@ -115,7 +120,9 @@ Sürüm 2'de bilinen sınırlar (hata değil, sonraki iş):
   en-boy oranını korur). Çözümü çizicide "kabı doldur" görünümü; Faz 1 ölçüm kapısı yeniden koşulmalı.
 - Reddedilen altı simgenin (gemi, entrika, miras, piyade, suvari, ulak) yerinde yakın anlamlı boyalı simge ya da çizgi
   simge duruyor; Grok'tan yeniden çizim gelince takıma eklenir (`ARAYUZ-DENETIM.md`).
-- Kapak görseli seçilmedi (kapak.1/.2/.3; karar kullanıcıda).
+- `tip.yeniceri.2` yeniden çizimi çağ dışı kıyafet yüzünden reddedildi; yeniçeri tipi iki çeşitle kalır (düzeltme cümlesi `surum-2/YENIDEN-DENETIM.md` içinde).
+- Veri koluna not: `docs/fetret/data/portre_esleme.json` içindeki `donusmeyen` listesi eski; dokuz dosyadan sekizi artık `varlik/portre/` altında, yalnız `tip.yeniceri.2` yok. Liste bu kolda değiştirilmedi.
+- Paylaşım kartı `og.webp` WebP'dir (plandaki biçim); WebP göstermeyen bir önizleyici çıkarsa aynı kırpımdan JPEG üretmek tek satırlık iştir (`scripts/fetret-yeniden-donustur.py`).
 
 Faz 5'ten önce: `data/kronoloji.json` ile Tarihî Senaryo olay/karar tarihlerinin hafif denetimi.
 

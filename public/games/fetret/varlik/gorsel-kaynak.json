@@ -1,6 +1,68 @@
 {
  "surum": 1,
  "dosyalar": {
+  "kapak/kapak.webp": {
+   "kaynak": "ham6/yeniden/kapak.3.png",
+   "kaynakSha256": "1dbb09b4eea0a643172e8ba81b65161f820f5d60b5a25f28feaad7163c1f55fd",
+   "kaynakBoyut": [
+    2400,
+    1350
+   ],
+   "kirpma": [
+    0,
+    0,
+    2400,
+    1350
+   ],
+   "boyut": [
+    1600,
+    900
+   ],
+   "bayt": 219442,
+   "kalite": 84,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07"
+  },
+  "kapak/kapak@sm.webp": {
+   "kaynak": "ham6/yeniden/kapak.3.png",
+   "kaynakSha256": "1dbb09b4eea0a643172e8ba81b65161f820f5d60b5a25f28feaad7163c1f55fd",
+   "kaynakBoyut": [
+    2400,
+    1350
+   ],
+   "kirpma": [
+    0,
+    0,
+    2400,
+    1350
+   ],
+   "boyut": [
+    800,
+    450
+   ],
+   "bayt": 47454,
+   "kalite": 80,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07"
+  },
+  "kapak/og.webp": {
+   "kaynak": "ham6/yeniden/kapak.3.png",
+   "kaynakSha256": "1dbb09b4eea0a643172e8ba81b65161f820f5d60b5a25f28feaad7163c1f55fd",
+   "kaynakBoyut": [
+    2400,
+    1350
+   ],
+   "kirpma": "orta 1200:630",
+   "boyut": [
+    1200,
+    630
+   ],
+   "bayt": 117566,
+   "kalite": 82,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07",
+   "yazi": "FETRET 1402-1413: üst gökyüzünde, Cormorant Garamond (OFL, varlik/yazi/)"
+  },
   "menu/menu.arkaplan.webp": {
    "kaynak": "ham2/menu.arkaplan.png",
    "kaynakSha256": "9ba5ab33cc4f87ae4e9fe31dc51739b3b528bcfe7ce3830d72e34389160b6e21",
@@ -7261,6 +7323,72 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
+  "portre/tip.alim.1.webp": {
+   "kaynak": "ham6/yeniden/tip.alim.1.png",
+   "kaynakSha256": "0da22480b89197176fb8515dde6866d2e3d7f945b9c1fd347dbb7ded17100feb",
+   "kaynakBoyut": [
+    1200,
+    1600
+   ],
+   "kirpma": [
+    0,
+    100,
+    1200,
+    1600
+   ],
+   "boyut": [
+    768,
+    960
+   ],
+   "bayt": 103788,
+   "kalite": 88,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07"
+  },
+  "portre/tip.alim.1@sm.webp": {
+   "kaynak": "ham6/yeniden/tip.alim.1.png",
+   "kaynakSha256": "0da22480b89197176fb8515dde6866d2e3d7f945b9c1fd347dbb7ded17100feb",
+   "kaynakBoyut": [
+    1200,
+    1600
+   ],
+   "kirpma": [
+    0,
+    100,
+    1200,
+    1600
+   ],
+   "boyut": [
+    384,
+    480
+   ],
+   "bayt": 12742,
+   "kalite": 80,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07"
+  },
+  "portre/tip.alim.1@xs.webp": {
+   "kaynak": "ham6/yeniden/tip.alim.1.png",
+   "kaynakSha256": "0da22480b89197176fb8515dde6866d2e3d7f945b9c1fd347dbb7ded17100feb",
+   "kaynakBoyut": [
+    1200,
+    1600
+   ],
+   "kirpma": [
+    0,
+    100,
+    1200,
+    1600
+   ],
+   "boyut": [
+    192,
+    240
+   ],
+   "bayt": 3250,
+   "kalite": 72,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07"
+  },
   "portre/tip.alim.2.webp": {
    "kaynak": "ham/portre/tip.alim.2.png",
    "kaynakSha256": "46cca96a11809e873a8b870001eff3650d7d86f6583665eb721487116636fdd6",
@@ -9240,6 +9368,72 @@
    "kalite": 72,
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
+  },
+  "portre/tip.sirp.2.webp": {
+   "kaynak": "ham6/yeniden/tip.sirp.2.png",
+   "kaynakSha256": "62cc728c3655bd7f90b93ded91a8e08a8fc68d7aa78aa542c61a5c105257267b",
+   "kaynakBoyut": [
+    1200,
+    1600
+   ],
+   "kirpma": [
+    0,
+    0,
+    1200,
+    1500
+   ],
+   "boyut": [
+    768,
+    960
+   ],
+   "bayt": 106878,
+   "kalite": 84,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07"
+  },
+  "portre/tip.sirp.2@sm.webp": {
+   "kaynak": "ham6/yeniden/tip.sirp.2.png",
+   "kaynakSha256": "62cc728c3655bd7f90b93ded91a8e08a8fc68d7aa78aa542c61a5c105257267b",
+   "kaynakBoyut": [
+    1200,
+    1600
+   ],
+   "kirpma": [
+    0,
+    0,
+    1200,
+    1500
+   ],
+   "boyut": [
+    384,
+    480
+   ],
+   "bayt": 17696,
+   "kalite": 80,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07"
+  },
+  "portre/tip.sirp.2@xs.webp": {
+   "kaynak": "ham6/yeniden/tip.sirp.2.png",
+   "kaynakSha256": "62cc728c3655bd7f90b93ded91a8e08a8fc68d7aa78aa542c61a5c105257267b",
+   "kaynakBoyut": [
+    1200,
+    1600
+   ],
+   "kirpma": [
+    0,
+    0,
+    1200,
+    1500
+   ],
+   "boyut": [
+    192,
+    240
+   ],
+   "bayt": 3598,
+   "kalite": 72,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-07"
   },
   "portre/tip.sirp.3.webp": {
    "kaynak": "ham/portre/tip.sirp.3.png",

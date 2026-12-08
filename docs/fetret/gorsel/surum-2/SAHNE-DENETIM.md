@@ -122,7 +122,7 @@ yeniden çizildi ve oyundaki dosyaları değişti, §6):
 
 | Parti | İçerik | Durum |
 |---|---|---|
-| ham6 `yeniden/` (8) | `hayvan.deniz.1`, `kapak.1`, `kapak.2`, `kapak.3`, `minyatur.tahtta.3`, `tip.alim.1`, `tip.sirp.2`, `tip.yeniceri.2` | İlk bakışta sorun görülmedi; dönüştürülmedi. `kapak.2` ve `minyatur.tahtta.3` için ham9 `yeniden/` içinde yeni çizim var. Kapak seçimi (1, 2, 3) kullanıcının kararı. |
+| ham6 `yeniden/` (8) ve ham9 `yeniden/` (2) | `hayvan.deniz.1`, `kapak.1`, `kapak.2`, `kapak.3`, `minyatur.tahtta.3`, `tip.alim.1`, `tip.sirp.2`, `tip.yeniceri.2`; ham9: `kapak.2`, `minyatur.tahtta.3` | **Karara bağlandı (8 Aralık):** `YENIDEN-DENETIM.md`. Kullanıcı `kapak.3`'ü seçti; 5 dosya çevrildi, 2'si ret, 3 kapak kullanılmadı. |
 | ham7 (73) | Arayüz takımı | Denetlenmedi. Simgelerin zemini hafif geçişli; saydamlaştırırken hesaba katılacak. Arayüz işiyle (Faz 2) birlikte ele alınır. |
 | ham8 (36) | Harita süsleri | Denetlenmedi. **Kullanılmayacak (kullanıcı talimatı):** `dag.kume.5`, `dag.kume.7`, `dalga.kume.8`, `sehir.han.2`. Harita motoru işiyle (Faz 1) birlikte ele alınır. |
 | ham9 arayüz parçaları (6) | `panel.cerceve.1`, `dugme.1`, `dugme.2`, `doku.ipek_lacivert`, `doku.ceviz`, `muhur.2` | Denetlenmedi; ham7 ile birlikte. |

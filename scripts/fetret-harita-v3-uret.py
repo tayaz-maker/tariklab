@@ -193,13 +193,22 @@ for g_ in SUS["gemiler"]:
 
 
 def hayvan_kutusu(v):
-    return box(v["x"] - v["w"] / 2, v["y"] - v["h"] / 2, v["x"] + v["w"] / 2, v["y"] + v["h"] / 2)
+    """Süsün ayrılmış alanı ("alan" verilmişse o: dalga, nokta ve rumba bu kutuya girmez)."""
+    w, h = v.get("alan", (v["w"], v["h"]))
+    return box(v["x"] - w / 2, v["y"] - h / 2, v["x"] + w / 2, v["y"] + h / 2)
 
 
-# Deniz süsü (PARTİ 13 deniz yılanı, scripts/fetret-ham5-donustur.py): açık denizde; gemi, pusula ve kartuştan, deniz
-# adlarından ve tarihî deniz yollarından uzakta. Her biri için adaylar sırayla denenir; ilk uyan alınır.
-with Image.open(f"{KOK}/varlik/harita/sus/deniz-yilani.webp") as im_:
-    YILAN_ORAN = im_.height / im_.width
+# Deniz süsü (PARTİ 13 deniz yılanı, scripts/fetret-ham5-donustur.py; PARTİ 14 deniz canavarı,
+# scripts/fetret-yeniden-donustur.py): açık denizde; gemi, pusula ve kartuştan, deniz adlarından ve tarihî deniz
+# yollarından uzakta. Her biri için adaylar sırayla denenir; ilk uyan alınır. "resim" verilmeyen deniz yılanıdır.
+# Deniz canavarı, yerine geçtiği ikinci deniz yılanının ayrılmış alanını ("alan") korur: dalgalar ve rumbalar yerinden
+# oynamaz, yalnız o süsün bulunduğu döşemeler yeniden pişer.
+def _hayvan_orani(ad):
+    with Image.open(f"{KOK}/varlik/harita/sus/{ad}.webp") as im_:
+        return im_.height / im_.width
+
+
+HAYVAN_ORAN = {None: _hayvan_orani("deniz-yilani"), "deniz-canavari": _hayvan_orani("deniz-canavari")}
 _dolu_deniz = shapely.union_all(
     [Point(SUS["pusula"]["x"], SUS["pusula"]["y"]).buffer(SUS["pusula"]["r"] + 10), Point(SUS["pusula2"]["x"], SUS["pusula2"]["y"]).buffer(SUS["pusula2"]["r"] + 10)]
     + [box(SUS["kartus"]["x"] - 10, SUS["kartus"]["y"] - 10, SUS["kartus"]["x"] + SUS["kartus"]["w"] + 10, SUS["kartus"]["y"] + SUS["kartus"]["h"] + 10)]
@@ -208,12 +217,14 @@ _dolu_deniz = shapely.union_all(
     + [Point(d["etiket"]).buffer(14).union(box(d["etiket"][0] - 70, d["etiket"][1] - 14, d["etiket"][0] + 70, d["etiket"][1] + 14)) for d in H["denizler"]]
 )
 SUS["hayvanlar"] = []
-for ad_, w_, yon_, adaylar_ in [
-    ("Karadeniz'in doğusu", 62, -1, [(1120, 335), (1110, 360), (1130, 305)]),
-    ("Akdeniz, Kıbrıs'ın kuzeyi", 54, 1, [(790, 840), (770, 835), (810, 845)]),
+for ad_, w_, yon_, resim_, adaylar_ in [
+    ("Karadeniz'in doğusu", 62, -1, None, [(1120, 335), (1110, 360), (1130, 305)]),
+    ("Akdeniz, Kıbrıs'ın kuzeyi", 54, 1, "deniz-canavari", [(790, 840), (770, 835), (810, 845)]),
 ]:
     for x_, y_ in adaylar_:
-        v_ = {"ad": ad_, "x": x_, "y": y_, "w": w_, "h": round(w_ * YILAN_ORAN, 1), "yon": yon_}
+        v_ = {"ad": ad_, "x": x_, "y": y_, "w": w_, "h": round(w_ * HAYVAN_ORAN[resim_], 1), "yon": yon_}
+        if resim_:
+            v_ |= {"resim": resim_, "alan": [w_, round(w_ * HAYVAN_ORAN[None], 1)]}
         k_ = hayvan_kutusu(v_)
         if DENIZ.buffer(-3).contains(k_) and not k_.intersects(_dolu_deniz):
             SUS["hayvanlar"].append(v_)
@@ -1065,9 +1076,9 @@ SEHZADE_DESEN = {"suleyman": "yatay", "mehmed": "capraz", "musa": "nokta", "isa"
 YABANCI_DESENLER = ["izgara", "kafes", "dalga", "halka", "arti", "zikzak"]
 ADA_KOMSU = [("venedik", "atina"), ("venedik", "mora"), ("ceneviz", "aydin"), ("ceneviz", "saruhan_mentese"), ("rodos", "saruhan_mentese")]
 SANCAK = {"sirbistan": "sirp", "macaristan": "macar", "saruhan_mentese": "saruhan"}
-# Hükümdar madalyonu (PARTİ 13 tahttaki hükümdar minyatürü): sarıklı (tahtta-1) şehzadeler ve beylikler, taçlı (tahtta-2)
-# Hristiyan hükümdarlar.
-MADALYON = {"bizans": "tahtta-2", "sirbistan": "tahtta-2", "eflak": "tahtta-2", "germiyan": "tahtta-1", "candar": "tahtta-1",
+# Hükümdar madalyonu (PARTİ 13 tahttaki hükümdar minyatürü): sarıklı (tahtta-1) şehzadeler ve beylikler, tahtta taçlı
+# (tahtta-2) Bizans imparatoru, sedirde inci çemberli (tahtta-3, PARTİ 17 yeniden çizimi) Sırp despotu ve Eflak voyvodası.
+MADALYON = {"bizans": "tahtta-2", "sirbistan": "tahtta-3", "eflak": "tahtta-3", "germiyan": "tahtta-1", "candar": "tahtta-1",
             "karaman": "tahtta-1", "aydin": "tahtta-1"}
 # Başkent (ad, boylam, enlem, not). Haritanın dışında kalanlar (Buda, Suçava, Kahire, Trabzon...) yazılmaz.
 BASKENT = {
@@ -1211,6 +1222,7 @@ cikti["sanat"] = {
         "gemi": {ad: sus_kaydi(ad) for ad in ("kadirga", "yelkenli-2")},
         "damga": {ad: sus_kaydi(ad) for ad in sorted({d["r"] for d in dag_damga + orman_damga + kara_damga})},
         "hayvan": sus_kaydi("deniz-yilani"),
+        "hayvanlar": {ad: sus_kaydi(ad) for ad in sorted({v["resim"] for v in SUS["hayvanlar"] if v.get("resim")})},
         "serit": {**sus_kaydi("serit", True), "tekrar": "yatay; dikey kenarda saat yönünün tersine 90° döndürülür"},
         "sehir": {ad: {**sus_kaydi(ad), **({"boy": SEHIR_BOY[ad]} if ad in SEHIR_BOY else {})} for ad in sorted({*SEHIR_RESIMLERI.values(), "sehir-sur"})},
     },

@@ -883,6 +883,99 @@ p.v2-cip {
   flex: 1;
 }
 
+/* Açılış kapağı (PARTİ 14, kapak.3): geniş bir şerit. Oyunun adı ÜST gökyüzünde durur; alt solda otağ var, oraya yazı
+   konmaz (kullanıcı kararı). Resim gelmeden ve gelmezse (.v2-secim-kapak-yok) gün batımı tonlarında yer tutucu görünür;
+   üstteki koyu geçiş adın her iki durumda da okunmasını sağlar. İkinci adımda (şehzade seçimi) şerit alçalır. */
+.v2-secim-kapak {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 64rem);
+  aspect-ratio: 16 / 5;
+  margin: 0 auto var(--bosluk-4);
+  border: var(--cizgi-ince) solid var(--renk-yaldiz-koyu);
+  border-radius: var(--yaricap-2);
+  background: linear-gradient(180deg, #4b3550 0%, #b9763f 44%, #4a4630 62%, #2c2a1f 100%);
+  box-shadow: var(--golge-2);
+}
+
+.v2-secim-kapak-resim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.v2-secim-kapak-yok .v2-secim-kapak-resim {
+  display: none;
+}
+
+.v2-secim-kapak::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 45% 0;
+  background: linear-gradient(180deg, rgb(24 14 22 / 0.62), rgb(24 14 22 / 0));
+  pointer-events: none;
+}
+
+.v2-secim-kapak .v2-secim-oyun {
+  position: absolute;
+  inset: var(--bosluk-3) var(--bosluk-3) auto var(--bosluk-3);
+  z-index: 1;
+  margin: 0;
+  font-family: var(--yazi-baslik);
+  font-size: clamp(1.5rem, 1rem + 3.4vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  color: var(--renk-kagit);
+  text-shadow:
+    0 0.05em 0.12em rgb(24 14 22 / 0.9),
+    0 0 0.6em rgb(24 14 22 / 0.7);
+}
+
+.v2-secim[data-adim="sehzade"] .v2-secim-kapak {
+  aspect-ratio: 16 / 3;
+}
+
+@media (max-width: 599.98px) {
+  .v2-secim-kapak {
+    aspect-ratio: 16 / 7;
+    margin-bottom: var(--bosluk-3);
+  }
+
+  .v2-secim-kapak-resim {
+    object-position: 42% 30%;
+  }
+
+  .v2-secim[data-adim="sehzade"] .v2-secim-kapak {
+    aspect-ratio: 16 / 4;
+  }
+}
+
+/* Yatay telefon ve çok alçak pencere: kapak yer kaplamasın, ad düz yazı olarak kalır. */
+@media (max-height: 480px) {
+  .v2-secim-kapak {
+    aspect-ratio: auto;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .v2-secim-kapak-resim,
+  .v2-secim-kapak::after {
+    display: none;
+  }
+
+  .v2-secim-kapak .v2-secim-oyun {
+    position: static;
+    font-size: var(--boy-ara-baslik);
+    color: var(--metin-ikincil);
+    text-shadow: none;
+  }
+}
+
 /* Açılış ekranında kayıtlı oyunlar (otomatik kayıt ve dolu yuvalar): senaryo kartlarının üstünde, aynı ende. */
 .v2-secim-kayitlar {
   width: min(100%, 64rem);
@@ -1236,5 +1329,53 @@ html[data-hareket="az"] *::after {
   .v2-kisi,
   .v2-is {
     border-color: var(--cizgi);
+  }
+}
+
+/* Dar düzende (telefon, tablet) şehzade kartının portresi 4:5 küçük resimdir: yüz kırpılmaz (eskiden sütun boyunca
+   uzayıp 104x686'lık bir şeride kırpılıyordu). "Hayalî portre" notu resmin hemen altına iner; sütunun kalanı şehzadenin
+   renginde, soluk sancak simgeli, kırlangıç kuyruklu bir flamadır (süs: bilgi taşımaz, kimlik portre altındaki renk +
+   desen şeridinde ve köşedeki sancak rozetindedir). Geniş düzende flama yoktur. */
+.v2-kart-flama {
+  display: none;
+}
+
+@media (max-width: 1023.98px) {
+  .v2-kart-gorsel {
+    display: flex;
+    flex-direction: column;
+    background: none;
+  }
+
+  .v2-kart-gorsel .v2-portre-kart {
+    flex: none;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    background: var(--zemin-koyu);
+  }
+
+  .v2-kart-hayali {
+    position: static;
+    flex: none;
+    padding: var(--bosluk-1);
+  }
+
+  .v2-kart-flama {
+    display: grid;
+    flex: 1;
+    place-items: start center;
+    min-height: 4.5rem;
+    padding-top: var(--bosluk-4);
+    background: color-mix(in srgb, var(--sehzade) 20%, var(--renk-parsomen-orta));
+    box-shadow:
+      inset var(--cizgi-ince) 0 0 color-mix(in srgb, var(--sehzade) 40%, transparent),
+      inset calc(-1 * var(--cizgi-ince)) 0 0 color-mix(in srgb, var(--sehzade) 40%, transparent);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 1.5rem), 0 100%);
+    color: color-mix(in srgb, var(--sehzade) 50%, transparent);
+  }
+
+  .v2-kart-flama .sancak-simge {
+    width: 3rem;
+    height: 3rem;
   }
 }
