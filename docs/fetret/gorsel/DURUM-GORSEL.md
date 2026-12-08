@@ -35,7 +35,7 @@ Her PR yalnız kendi bölümünü günceller.
 
 | İş | Dosya | Durum |
 |---|---|---|
-| Arayüz kabuğu: üst çubuk ve HUD portresi, senaryo ve şehzade seçimi, olay penceresi, ipucu sistemi, alt çekmece, sekmeler, v3 harita | `arayuz/v2/` (ayrı sayfa) | Sürüm 1'den beri varsayılan (K-120): eski sayfa bayraksız ziyareti buraya yollar, eski arayüz `?v2=0` ile. Divan kararları salt okunur, yedi panel boş, kayıt ve anlatıcı yok. Sözleşme ve sapmalar: `docs/fetret/gorsel/ARAYUZ-V2.md` |
+| Arayüz kabuğu: üst çubuk ve HUD portresi, senaryo ve şehzade seçimi, olay penceresi, ipucu sistemi, alt çekmece, sekmeler, v3 harita | `arayuz/v2/` (ayrı sayfa) | Sürüm 1'den beri varsayılan (K-120): eski sayfa bayraksız ziyareti buraya yollar, eski arayüz `?v2=0` ile. Sürüm 2'de (8 Aralık) işler düğmeyle yapılıyor, bütün paneller dolu, kayıt ve anlatıcı yok. Sözleşme ve sapmalar: `docs/fetret/gorsel/ARAYUZ-V2.md` |
 | Durum bağdaştırıcısı (durumu okuyan tek dosya) | `arayuz/v2/durum-adaptoru.js` | Bugünkü motorla ve motor yığınıyla (`e34b29f2`) çalışıyor; 20 test iki motorda da geçiyor |
 | Başlangıç akışı (Senaryo seç → Şehzade seç → Başla) ve `senaryo.json` | `arayuz/v2/secim.js`, `arayuz/v2/senaryo.json` | Motorun senaryosuna bağlandı (PR #393/#394): ad, açıklama, Sıkı/Esnek akış seçimi, rozet ve zafer oranı, kısa özet, tarih özeti, saray dilinde tanıtım; Divan kartında motorun karar sözü. Motor senaryo vermezse senaryo.json'daki ad ve açıklama; yer tutucu yok (ARAYUZ-V2.md §10) |
 | Divan karar kartları (sade başlık, tek satır etki, bedel, "Eski adı") | `arayuz/v2/sekme.js`, `arayuz/v2/metin.js` | Kuruldu; salt okunur (ARAYUZ-V2.md §11) |
@@ -44,14 +44,16 @@ Her PR yalnız kendi bölümünü günceller.
 
 ## Sürüm 2 (dal `fetret/surum-2`): nerede kaldım
 
-Son güncelleme: 7 Aralık 2026. Yeni oturum buradan devam eder.
+Son güncelleme: 8 Aralık 2026. Yeni oturum buradan devam eder.
 
 | Faz | Durum |
 |---|---|
 | Faz 0 ölçüm | Tamam. `scripts/fetret-harita-perf.mjs`, sonuç `docs/fetret/gorsel/surum-2/faz0-olcum-svg.json`. SVG haritada hareket sırasında kare p95 17,6-18,6 ms (hedefte); donma teker/çimdik BİTİNCE: 112-124 ms uzun görev (yazı ölçümü, zorunlu yerleşim) ve yeniden rasterleme; ilk boyama 2416 ms; 2329 DOM öğesi |
 | Faz 1 harita motoru | **Tamam (7 Aralık).** Tuval çizicisi `arayuz/harita-tuval.js` yeni arayüzün varsayılan haritası; SVG harita `?harita=v3` ile dönüş yolu. Ölçüm kapısı geçti (`surum-2/faz1-olcum.json`; 390x844, işlemci 4 kat yavaş, üç tekrar): teker, çimdik ve kaydırmada kare p95 en kötü 16,8 ms, 50 ms üstü uzun görev 0 (bırakıştan sonraki 800 ms dahil), ilk boyama 680 ms, harita DOM öğesi 82 (SVG'de 2329). ham8 denetlendi: 14 süs kullanıldı (`harita-v3/HAM8-DENETIM.md`). Testler: `scripts/fetret-harita-tuval.test.mjs` (8 birim testi), `scripts/fetret-harita-tuval-browser.mjs` (altı ekran boyu, dört şehzade, fare, klavye, dokunma; her görünümde sıfır çakışma). Mimari ve SVG'den ayrıldığı yerler: `harita-v3/README.md` "Tuval haritası" |
-| Faz 2 arayüz | **SIRADAKİ.** Yalnız telefon hatası düzeltildi (bildirim balonu il kartını örtmüyor; aşağıda). Kapsam "Faz 2 kapsamı" başlığında |
-| Faz 3-4 | Başlamadı. Alt ajanlar kota sınırına takıldı (7 Aralık), hiçbir dosya değişmedi |
+| Faz 2 arayüz | **Tamam (8 Aralık).** Oyun ekranı baştan kuruldu: üstte boyalı madalyonlu kaynak çubuğu ve her zaman görünen portre, altta Zaman Çarkı (mevsim madalyonu, tarih, oynat, hız, ilerle, yıl şeridi), sağda sekiz panel (Divan, İller, Saray, Aile, Ordu, Diplomasi, Entrika, Defter; `arayuz/v2/paneller.js`) ve genel pencereler (menü, kaydet-yükle, nasıl oynanır, ayarlar, vakayiname ve anlatıcı, kişi, yeni oyun; `arayuz/v2/pencere.js`). Motorun bütün işleri artık düğmeyle yapılıyor (`A.eylemListesi`, `A.oyna`); bedel düğmenin üstünde. Stil `arayuz/v2/v2-ek.css`. Testler: `fetret-arayuz-v2-browser.mjs` bölüm 3 (iş, paneller, kişi, kaydet-yükle; 1440 ve 390 px), mobil matris 7-8. adımlar |
+| Faz 3 simge | **Tamam (8 Aralık).** ham7 denetlendi (`surum-2/ARAYUZ-DENETIM.md`): 41 simgeden 35'i tek dosyalık takıma çevrildi (`varlik/arayuz/ikonlar.webp`, `tasarim/boyali-ikon.js`), 6'sı reddedildi (düzeltme cümleleri yazılı); 8 başlık resminden 6'sı kullanıldı. Çevirici: `scripts/fetret-arayuz-donustur.mjs`. Sistem emojisi yok |
+| Faz 4 görsel | Olay sahneleri ve arayüz takımı tamam. **Kalan:** ham2 (PARTİ 10) yeniden denetimi, ham6/ham9 `yeniden/` klasörleri (kapak seçimi kullanıcıda: kapak.1/.2/.3), yerleşim denetim betiği |
+| Tarih denetimi | Tamam (8 Aralık): pencereli 124 tarihî kartta tarih hatası yok; 11 fark açıklamalı (`docs/fetret/TARIH-DENETIM-SURUM-2.md`, `scripts/fetret-tarih-pencere-denetle.mjs`) |
 | Olay sahneleri | Tamam (8 Aralık): ham3, ham6, ham9, ham10, ham11 denetlendi; 88 yeni sahne çevrildi (toplam 119), 306 kartın hepsi bir sahneye bağlandı, yeniden çizim bekleyen sahne kalmadı. Denetim: `surum-2/SAHNE-DENETIM.md`; eşleşme: `KART-GORSEL-ESLESME.md` |
 | Faz 5 | Başlamadı |
 
@@ -76,7 +78,7 @@ yok), çakışma çözümü salt aritmetik; klavye ve ipucu için görünmez `[d
 |---|---|---|---|
 | ham3 | #402 | PARTİ 11, 50 olay sahnesi | Denetlendi: 43 çevrildi, 4'ü ham9'daki düzeltmeyle değişti, 3 yeniden çizim |
 | ham6 | #401 | PARTİ 14, 14 olay sahnesi; `yeniden/` 8 dosya | Sahneler denetlendi: 10 çevrildi. `yeniden/` (3 kapak, 3 tip portresi, deniz hayvanı, minyatür) çevrilmedi |
-| ham7 | #400 | Arayüz takımı, 73 dosya | Denetlenmedi (Faz 2 ile). İkonların zemini hafif degrade: anahtarlamada hesaba kat |
+| ham7 | #400 | Arayüz takımı, 73 dosya | Denetlendi (8 Aralık): 35 simge, 6 başlık resmi, 1 ayraç ve 1 köşe süsü çevrildi; 6 simge ve 2 başlık resmi reddedildi. Dosya dosya: `surum-2/ARAYUZ-DENETIM.md` |
 | ham8 | #403 | PARTİ 16, 36 harita süsü | Denetlendi (Faz 1): 14 kullanıldı, 9 geçti ama yedekte, 9 denetimden geçmedi; **kullanılmayan 4 (kullanıcı talimatı): `dag.kume.5`, `dag.kume.7`, `dalga.kume.8`, `sehir.han.2`**. Dosya dosya: `harita-v3/HAM8-DENETIM.md` |
 | ham9 | #404 | PARTİ 17, 15 düzeltme (7 sahne, 6 arayüz parçası, `yeniden/` 2) | Sahneler denetlendi: 3 çevrildi, 3 yeniden çizim, `genel.yangin` yerine ham10'daki kullanıldı |
 | ham10 | #405 | PARTİ 18, 24 genel sahne | Denetlendi: 23 çevrildi; `genel.liman_yukleme` kullanılmadı (gemi Viking tarzı, bir hamal Batı kıyafetli) |
@@ -97,22 +99,25 @@ Canlı sürümde (sürüm 1) bilinen eksikler; hepsi Faz 2'ye girer:
    ipucu sayfası açıkken balonlar sayfanın üst kenarının üstüne çıkar (`ipucu.js` `--v2-sayfa-yukseklik`, `v2.css`
    `.v2-bildirimler`); mobil matriste davranış denetimi var. Yeni arayüz parçalarında da kural: bildirim ile alttan açılan
    sayfa birbirini kapatmaz.
-2. **Divan kartları salt okunur.** Kararlar karttan verilebilmeli (`sekme.js`, bugün "Bu kararlar yakında buradan
-   verilebilecek." yazıyor).
-3. **On panelden yedisi hazır değil.** Hazır: Divan, Hedefler, Günlük. Boş durum yazısı gösterenler: İller, Saray, Aile,
-   Ordu, Diplomasi, Entrika, Defter.
-4. **Kayıt yok.**
-5. **Anlatıcı yok.**
-6. **"Nasıl oynanır" penceresi yok.**
-7. **Bildirim balonu karar penceresinin altını örtüyor** (7 Aralık doğrulamasında görüldü, düzeltilmedi). Bir karar
-   verilince çıkan balon, hemen ardından açılan yeni karar penceresinin alt kenarına biniyor (1440x900'de "Haritaya bak"
-   düğmesinin bir kısmı birkaç saniye örtülü kalıyor). Mobil matris balonları ölçümden önce kaldırdığı için yakalamıyor.
-   Karar: pencere açıkken balon nerede dursun (üstte mi, pencere kapanınca mı)?
+2. **Divan kartları salt okunurdu.** **Düzeltildi (8 Aralık):** her iş bir düğme (`paneller.js`, `A.oyna`); bedeli
+   (Divan Gücü, akçe) düğmenin üstünde, açıklaması ipucunda.
+3. **On panelden yedisi boştu.** **Düzeltildi:** İller, Saray, Aile, Ordu, Diplomasi, Entrika, Defter dolu.
+4. **Kayıt yoktu.** **Düzeltildi:** Menü → Kaydet ve yükle (üç yuva; motorun `yuvayaKaydet`/`yuvadanYukle`).
+5. **Anlatıcı yoktu.** **Düzeltildi:** Menü → Vakayiname; her yıl bölümünde "Anlatıcıya yazdır" (`/api/ai/fetret`;
+   kapalıysa vakanüvisin hazır metni kalır ve neden söylenir).
+6. **"Nasıl oynanır" penceresi yoktu.** **Düzeltildi:** Menü → Nasıl oynanır (yedi kısa madde).
+7. **Bildirim balonu karar penceresinin altını örtüyordu.** **Düzeltildi:** bir pencere açıkken balonlar ekranın
+   tepesinde, üst çubuğun hemen altında durur (`v2-ek.css`, `html[data-pencere="1"] .v2-bildirimler`).
+
+Sürüm 2'de bilinen sınırlar (hata değil, sonraki iş):
+
+- Dik tablette (768x1024) harita kabın tamamını doldurmaz; üstte ve altta ceviz masa görünür (tuval çizicisi haritanın
+  en-boy oranını korur). Çözümü çizicide "kabı doldur" görünümü; Faz 1 ölçüm kapısı yeniden koşulmalı.
+- Reddedilen altı simgenin (gemi, entrika, miras, piyade, suvari, ulak) yerinde yakın anlamlı boyalı simge ya da çizgi
+  simge duruyor; Grok'tan yeniden çizim gelince takıma eklenir (`ARAYUZ-DENETIM.md`).
+- Kapak görseli seçilmedi (kapak.1/.2/.3; karar kullanıcıda).
 
 Faz 5'ten önce: `data/kronoloji.json` ile Tarihî Senaryo olay/karar tarihlerinin hafif denetimi.
-
-Sürüm 2'nin ana plan metni (Faz 0-5 tanımları) bu notu yazan oturuma ulaşmadı; Faz 3 ve Faz 4'ün kapsamı burada yazılı
-değil. Yeni oturum önce kullanıcıdan plan metnini ister.
 
 ## Kural
 

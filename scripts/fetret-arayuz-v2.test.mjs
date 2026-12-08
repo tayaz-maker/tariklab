@@ -77,7 +77,7 @@ const coz = (yol) => new URL(yol, "file:///k/arayuz/v2/").pathname;
 
 test("yalnız bağdaştırıcı motoru ve eski arayüz modüllerini içe alır", () => {
   // Harita modülleri (tuval varsayılan, ?harita=v3 SVG, ?harita=v2 eski) yalnız bağdaştırıcıdan yüklenir: motorun yapılarını okurlar.
-  const izinli = new Set(["/k/motor/index.js", "/k/arayuz/parcalar.js", "/k/motor/cekirdek/gun.js", "/k/motor/cekirdek/mevsim-koprusu.js", "/k/motor/cekirdek/saat.js", "/k/arayuz/dil.js", "/k/arayuz/harita-tuval.js", "/k/arayuz/harita-v3.js", "/k/arayuz/harita-v2.js"]);
+  const izinli = new Set(["/k/arayuz/anlati.js", "/k/motor/index.js", "/k/arayuz/parcalar.js", "/k/motor/cekirdek/gun.js", "/k/motor/cekirdek/mevsim-koprusu.js", "/k/motor/cekirdek/saat.js", "/k/arayuz/dil.js", "/k/arayuz/harita-tuval.js", "/k/arayuz/harita-v3.js", "/k/arayuz/harita-v2.js"]);
   let sayi = 0;
   for (const [ad, metin] of Object.entries(kaynak)) {
     for (const yol of iceAlmalar(metin)) {
@@ -99,7 +99,8 @@ test("yalnız bağdaştırıcı motoru ve eski arayüz modüllerini içe alır",
   assert.deepEqual(iceAlmalar('export { f } from "../../motor/f.js";\nexport * from "./g.js";\nconst s = "import \'../../motor/h.js\'";'), ["../../motor/f.js", "./g.js"]);
   // Eski arayüzün uygulama, sekme, panel ve pencere dosyaları hiç içe alınmaz.
   for (const [ad, metin] of Object.entries(kaynak)) {
-    for (const yol of iceAlmalar(metin)) assert.doesNotMatch(yol, /uygulama\.js|sekmeler\.js|panel-|pencereler\.js|harita\.js|anlati\.js|zaman-carki/, `${ad}: ${yol}`);
+    // Anlatıcı hizmeti (anlati.js: anlatiKur) arayüz değildir; yalnız bağdaştırıcı, vakayiname istenince tembel yükler.
+    for (const yol of iceAlmalar(metin)) assert.doesNotMatch(yol, ad === ADAPTOR ? /uygulama\.js|sekmeler\.js|panel-|pencereler\.js|harita\.js|zaman-carki/ : /uygulama\.js|sekmeler\.js|panel-|pencereler\.js|harita\.js|anlati\.js|zaman-carki/, `${ad}: ${yol}`);
   }
 });
 

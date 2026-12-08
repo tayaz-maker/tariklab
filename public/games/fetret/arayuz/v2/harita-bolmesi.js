@@ -178,6 +178,15 @@ export function haritaBolumuKur(A) {
     kok,
     kur,
     guncelle,
+    /** Panelden il seçimi (sürüm 2): il haritada seçilir, görünüm ona kayar, il kartı açılır. */
+    ilSec(id) {
+      if (!nesne || !A.ilBilgisi(id)) return;
+      seciliIl = id;
+      guncelle();
+      nesne.odakla?.(id);
+      const capa = capaBul(`[data-il="${CSS.escape(id)}"]`);
+      if (capa) ipucuAc(capa);
+    },
     birak() {
       birakildi = true;
       nesne = null;

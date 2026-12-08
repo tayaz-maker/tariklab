@@ -160,3 +160,29 @@
   font-variant-caps: all-small-caps;
   letter-spacing: var(--harf-buyuk);
 }
+
+/* ---------- boyalı simge takımı (tasarim/boyali-ikon.js) ---------- */
+.pikon {
+  --pikon-boy: 1.75rem;
+
+  display: inline-block;
+  flex: none;
+  width: var(--pikon-boy);
+  height: var(--pikon-boy);
+  background-image: url("../varlik/arayuz/ikonlar.webp");
+  background-repeat: no-repeat;
+  background-position: calc(var(--sx) * -1 * var(--pikon-boy)) calc(var(--sy) * -1 * var(--pikon-boy));
+  background-size: calc(7 * var(--pikon-boy)) auto;
+  vertical-align: middle;
+}
+
+/* Koyu zeminde: krem yuvarlak, yaldız halka. Simge yuvarlağın içinde %78 boyda durur. */
+.pikon-madalyon {
+  --pikon-ic: calc(var(--pikon-boy) * 0.78);
+
+  border-radius: 50%;
+  background-color: var(--renk-kagit);
+  background-position: calc(var(--sx) * -1 * var(--pikon-ic) + (var(--pikon-boy) - var(--pikon-ic)) / 2) calc(var(--sy) * -1 * var(--pikon-ic) + (var(--pikon-boy) - var(--pikon-ic)) / 2);
+  background-size: calc(7 * var(--pikon-ic)) auto;
+  box-shadow: 0 0 0 1.5px var(--renk-yaldiz), 0 1px 2px rgb(0 0 0 / 35%);
+}

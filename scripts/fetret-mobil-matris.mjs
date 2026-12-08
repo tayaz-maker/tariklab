@@ -103,7 +103,7 @@ async function otur(sayfa, ms = 350) {
   await sayfa.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
-      [...document.images].filter((r) => r.loading !== "lazy" || r.getBoundingClientRect().top < innerHeight).map((r) => (r.complete ? null : new Promise((t) => (r.addEventListener("load", t, { once: true }), r.addEventListener("error", t, { once: true }))))),
+      [...document.images].filter((r) => r.getClientRects().length && (r.loading !== "lazy" || r.getBoundingClientRect().top < innerHeight)).map((r) => (r.complete ? null : new Promise((t) => (r.addEventListener("load", t, { once: true }), r.addEventListener("error", t, { once: true }))))),
     );
   });
   await sayfa.waitForTimeout(ms);
@@ -451,7 +451,7 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
   if (pencere) {
     const modal = await sayfa.evaluate(() => ({
       govde: document.querySelector(".v2-govde").inert,
-      alt: document.querySelector("[data-is=alt-gezinti]").inert,
+      alt: document.querySelector("[data-is=alt]").inert,
       odak: !!document.activeElement?.closest("[data-is=olay-penceresi]"),
     }));
     assert.deepEqual(modal, { govde: true, alt: true, odak: true }, `${g}x${y}: pencere açıkken gövde inert ve odak pencerede olmalı`);
@@ -525,10 +525,34 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
     if ((await sayfa.getAttribute("[data-is=panel]", "data-cekmece")) === "kapali") await sayfa.click('.v2-alt-dugme[data-sekme="divan"]');
     await sayfa.waitForFunction(() => document.querySelector("[data-is=panel]").dataset.cekmece === "yarim");
   } else await sayfa.click('.v2-sekme[data-sekme="divan"]');
-  await sayfa.waitForSelector(".v2-eylem", { timeout: 5000 });
+  await sayfa.waitForSelector('.v2-is[data-is="eylem"]', { timeout: 5000 });
   await otur(sayfa, 450);
   tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "divan", oyun: true, sonuc })));
-  sonuc.at(-1).not = `${await sayfa.$$eval(".v2-eylem", (l) => l.length)} kart, ${eylemSayisi} karar`;
+  sonuc.at(-1).not = `${await sayfa.$$eval('.v2-is[data-is="eylem"]', (l) => l.length)} iş düğmesi, ${eylemSayisi} karar`;
+
+  // 7) Sürüm 2 panelleri: her panel açılır, grupları da açık ölçülür (taşma, dokunma alanı, karşıtlık).
+  for (const id of ["iller", "saray", "aile", "ordu", "diplomasi", "entrika", "defter"]) {
+    await sayfa.evaluate((id) => {
+      const l = [...document.querySelectorAll(`[data-sekme="${id}"]`)];
+      (l.find((x) => x.getClientRects().length) ?? l[0]).click();
+    }, id);
+    await sayfa.waitForFunction((id) => document.querySelector("[data-is=panel-govde]").dataset.panel === id, id, { timeout: 5000 });
+    await sayfa.evaluate(() => document.querySelectorAll("[data-is=panel-govde] details").forEach((d) => (d.open = true)));
+    await otur(sayfa, 250);
+    tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: `panel-${id}`, oyun: true, sonuc })));
+  }
+  // 8) Menü ve kayıt penceresi: açıkken arkası inert, odak pencerede; Escape kapatır ve odak menü düğmesine döner.
+  await sayfa.click("[data-is=menu]");
+  await sayfa.waitForSelector("[data-is=pencere]", { timeout: 5000 });
+  const menuHali = await sayfa.evaluate(() => ({ govde: document.querySelector(".v2-govde").inert, alt: document.querySelector("[data-is=alt]").inert, odak: !!document.activeElement?.closest("[data-is=pencere]") }));
+  assert.deepEqual(menuHali, { govde: true, alt: true, odak: true }, `${g}x${y}: menü açıkken arkası inert ve odak pencerede olmalı`);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "menu", oyun: true, sonuc })));
+  await sayfa.click('[data-menu="nasil"]');
+  await otur(sayfa, 250);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "nasil", oyun: true, sonuc })));
+  await sayfa.keyboard.press("Escape");
+  await sayfa.waitForFunction(() => document.querySelector("[data-is=ek-katman]").hidden);
+  assert.equal(await sayfa.evaluate(() => document.activeElement?.dataset.is), "menu", `${g}x${y}: pencere kapanınca odak menü düğmesine dönmeli`);
 
   await baglam.close();
   if (i === 0 || process.env.FETRET_MATRIS_AYRINTI) console.log(`${g}x${y} (${sehzade}) bitti`);
@@ -727,7 +751,7 @@ const davranis = [];
   await sayfa.waitForSelector("[data-is=oyun]", { timeout: 15000 });
   if (await sayfa.$("[data-is=karar-sakla]")) await sayfa.click("[data-is=karar-sakla]");
   await otur(sayfa);
-  const capalar = await sayfa.$$eval("[data-is=ust-cubuk] [data-ipucu]", (l) => l.filter((e) => e.getClientRects().length && !e.closest("[hidden]")).map((e, i) => ((e.dataset.matrisCapa = String(i)), i)));
+  const capalar = await sayfa.$$eval("[data-is=ust-cubuk] [data-ipucu], [data-is=zaman-carki] [data-ipucu]", (l) => l.filter((e) => e.getClientRects().length && !e.closest("[hidden]")).map((e, i) => ((e.dataset.matrisCapa = String(i)), i)));
   assert.ok(capalar.length >= 9, `davranış: üst çubukta ipucu çapası az (${capalar.length})`);
   for (const i of capalar) {
     await sayfa.click(`[data-matris-capa="${i}"]`);
@@ -917,4 +941,4 @@ writeFileSync(resolve(cikti, "v2-matris.json"), JSON.stringify({ sonuc, sorunlar
 console.log(JSON.stringify(sonuc));
 assert.deepEqual(tumSorunlar, [], "FETRET arayüz v2 mobil matrisi: sorunlar");
 const yukSayisi = sonuc.filter((x) => x.durum === "yuk").length;
-console.log(`FETRET arayüz v2 mobil matrisi: ${boylar.length} boy × 6 durum${yukSayisi ? ` + ${yukSayisi} yük durumu` : ""}, davranış denetimleri, öz sınama ${sonuc.at(-1).ozSinama}/${sonuc.at(-1).ozSinama}, sorun yok. Ekran görüntüleri: ${cikti}`);
+console.log(`FETRET arayüz v2 mobil matrisi: ${boylar.length} boy × 15 durum (6 temel + 7 panel + menü ve nasıl oynanır)${yukSayisi ? ` + ${yukSayisi} yük durumu` : ""}, davranış denetimleri, öz sınama ${sonuc.at(-1).ozSinama}/${sonuc.at(-1).ozSinama}, sorun yok. Ekran görüntüleri: ${cikti}`);

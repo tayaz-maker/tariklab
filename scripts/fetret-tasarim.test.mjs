@@ -420,3 +420,56 @@ test("lisans: varlik/ altındaki her dosya (Grok'un ham/ klasörü hariç) LICEN
   for (const aile of ["Spectral", "Cormorant Garamond"]) assert.match(lisans, new RegExp(`${aile}[^\\n]*SIL Open Font License 1\\.1`));
   assert.match(oku(join(KOK, "docs/ip/ASSET_REGISTER.csv")), /^A027,public\/games\/fetret\/varlik\/yazi\/\*,[^\n]*SIL Open Font License 1\.1/m);
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// Boyalı simge takımı ve arayüz resimleri (sürüm 2; varlik/arayuz/)
+// ---------------------------------------------------------------------------------------------------------------
+test("boyalı simge takımı: kaynak koddaki sıra, takım kaydı ve resmin ölçüsü birbirini tutar", async () => {
+  const { BOYALI_IKONLAR, BOYALI_SUTUN } = await import("../public/games/fetret/tasarim/boyali-ikon.js");
+  const kayit = JSON.parse(oku(join(VARLIK, "arayuz/ikonlar.json")));
+  assert.deepEqual(BOYALI_IKONLAR, kayit.sira);
+  assert.equal(BOYALI_SUTUN, kayit.sutun);
+  assert.equal(new Set(BOYALI_IKONLAR).size, BOYALI_IKONLAR.length, "simge adı yineleniyor");
+  const b = readFileSync(join(VARLIK, "arayuz/ikonlar.webp"));
+  assert.deepEqual(webpBoyut(b), { en: kayit.sutun * kayit.boy, boy: Math.ceil(kayit.sira.length / kayit.sutun) * kayit.boy });
+  assert.ok(b.length <= 160 * 1024, `ikonlar.webp ${b.length} bayt > 160 KB`);
+  // temel.css takımın sütun sayısını bilir (background-size).
+  assert.match(oku(join(OYUN, "tasarim/temel.css")), new RegExp(`background-size: calc\\(${kayit.sutun} \\* var\\(--pikon-boy\\)\\)`));
+  // Reddedilen simgeler (çağ dışı ya da yabancı biçim) takıma girmez.
+  for (const ad of ["gemi", "entrika", "miras", "piyade", "suvari", "ulak"]) assert.ok(!BOYALI_IKONLAR.includes(ad), ad);
+});
+
+test("boyalı simge: arayüzün istediği her simge takımda var", async () => {
+  const { BOYALI_IKONLAR } = await import("../public/games/fetret/tasarim/boyali-ikon.js");
+  const istenen = new Set();
+  for (const f of ["paneller.js", "pencere.js", "ust-cubuk.js"]) {
+    const metin = oku(join(OYUN, "arayuz/v2", f));
+    for (const m of metin.matchAll(/boyaliIkon\("([a-z_]+)"/g)) istenen.add(m[1]);
+    for (const m of metin.matchAll(/\bcip\("([a-z_]+)"/g)) istenen.add(m[1]);
+    // Sözlükler: EYLEM_SIMGESI, MESRUIYET_SIMGESI, MEVSIM_SIMGESI, NASIL (ilk öge simge adıdır).
+    for (const s of metin.matchAll(/const (?:EYLEM_SIMGESI|MESRUIYET_SIMGESI|MEVSIM_SIMGESI) = \{([\s\S]*?)\};/g)) for (const m of s[1].matchAll(/: "([a-z_]+)"/g)) istenen.add(m[1]);
+    for (const m of metin.matchAll(/^\s*\["([a-z_]+)", "[^"]+", "/gm)) istenen.add(m[1]);
+  }
+  assert.ok(istenen.size >= 25, `simge adları okunamadı (${istenen.size})`);
+  assert.deepEqual([...istenen].filter((ad) => !BOYALI_IKONLAR.includes(ad)), []);
+});
+
+test("arayüz resimleri: başlık resimleri 3:1, iki boyda ve bütçe içinde; kayıtta ham kaynağı var", () => {
+  const klasor = join(VARLIK, "arayuz");
+  const donusum = JSON.parse(oku(join(klasor, "DONUSUM.json")));
+  const dosyalar = readdirSync(klasor).filter((f) => f.endsWith(".webp"));
+  for (const f of dosyalar) assert.ok(donusum.dosyalar[f], `${f}: DONUSUM.json kaydı yok`);
+  const bannerlar = dosyalar.filter((f) => f.startsWith("banner.") && !f.includes("@sm"));
+  assert.deepEqual(bannerlar.map((f) => f.slice(7, -5)).sort(), ["aile", "diplomasi", "divan", "hazine", "kronik", "ordu"]);
+  for (const f of bannerlar) {
+    const buyuk = readFileSync(join(klasor, f));
+    const kucuk = readFileSync(join(klasor, f.replace(".webp", "@sm.webp")));
+    assert.deepEqual(webpBoyut(buyuk), { en: 960, boy: 320 }, f);
+    assert.deepEqual(webpBoyut(kucuk), { en: 480, boy: 160 }, f);
+    assert.ok(buyuk.length <= 80 * 1024, `${f} ${buyuk.length} bayt > 80 KB`);
+    assert.ok(kucuk.length <= 20 * 1024, `${f} @sm ${kucuk.length} bayt > 20 KB`);
+  }
+  // Klasörün tamamı 600 KB'ı geçmez.
+  const toplam = readdirSync(klasor).reduce((t, f) => t + statSync(join(klasor, f)).size, 0);
+  assert.ok(toplam <= 600 * 1024, `varlik/arayuz ${toplam} bayt > 600 KB`);
+});

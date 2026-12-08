@@ -49,6 +49,7 @@ değildir. Sancak simgeleri oyuna özgü işaretlerdir; tarihî arma iddiası ta
 | `tasarim/temel.css` | Jetonlarla yazılmış temel bileşen sınıfları | Özgün, bu proje için üretildi (elle yazıldı) |
 | `tasarim/desen.js` | Şehzade desenleri (renk körlüğü için tarama) | Özgün, bu proje için üretildi (elle yazıldı) |
 | `tasarim/ikon.js` | Simge, sancak ve süs yardımcıları | Özgün, bu proje için üretildi (elle yazıldı) |
+| `tasarim/boyali-ikon.js` | Boyalı simge takımının (`varlik/arayuz/ikonlar.webp`) yardımcı işlevi ve simge sırası | Özgün, bu proje için üretildi (elle yazıldı) |
 | `varlik/ikon/tek/*.svg` | Arayüz simgeleri, her biri ayrı dosya; tam liste ve üç dildeki adları `varlik/ikon/ikonlar.json` | Özgün, bu proje için üretildi: 24 birim ızgarada elle yazılmış SVG yolları |
 | `varlik/ikon/ikonlar.json` | Simge kimlikleri, TR/EN/PL adları ve açıklamaları | Özgün, bu proje için üretildi |
 | `varlik/ikon/ikonlar.svg` | Tek dosyalık simge kümesi (`<symbol>`) | `scripts/fetret-ikon-derle.mjs` ile `tek/` klasöründen üretilir |
@@ -106,6 +107,12 @@ sahneleri PR #402 (`ham3/`, PARTİ 11), #401 (`ham6/`, PARTİ 14), #404 (`ham9/`
 | `varlik/menu/*.webp` | Menü arka planı, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 (PR #379), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/sahne/*.webp` | 2 başlangıç sahnesi (`sahne.musa_germiyan`, `sahne.isa_bursa`), iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 ve 10 (PR #379), üretim tarihi 2026-12-04 ve 2026-12-06. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
 | `varlik/son/*.webp` | 12 son sahnesi, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 ve 10 (PR #379), üretim tarihi 2026-12-04 ve 2026-12-06. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/ikonlar.webp` | 35 boyalı simgelik takım (7 sütun, 96 px kare; zemin saydamlaştırıldı, çizgiler koyulaştırıldı) | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/ikonlar.json` | Takımdaki simgelerin sırası ve ölçüsü | Özgün, araç çıktısı |
+| `varlik/arayuz/banner.*.webp` | 6 panel başlık resmi (aile, diplomasi, divan, hazine, kronik, ordu), iki boyda (960x320, `@sm` 480x160), 3:1 | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/ayrac.1.webp` | Ayraç süsü (zemin saydam) | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/kose.webp` | Pencere başlığındaki köşe süsü (zemin saydam) | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/DONUSUM.json` | Arayüz takımının dönüşüm kaydı (ham dosya, SHA-256, ölçü) | Özgün, araç çıktısı |
 | `varlik/gorsel-kaynak.json` | Dönüştürülen her görselin kaynak kaydı | Özgün, araç çıktısı |
 
 Grok dalındaki not (`varlik/ham/LISANS.md`) "ticari kullanım xAI'nin güncel Grok Imagine koşullarına bağlıdır" der;

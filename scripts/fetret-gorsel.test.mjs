@@ -121,3 +121,12 @@ test("LICENSES.md boyalı görselleri ve doğrulanmamış kullanım koşulunu ka
   assert.match(lisans, /Grok Imagine/);
   assert.match(lisans, /doğrulanmadı/);
 });
+
+test("yerleşim: her kartın sahnesi, her kişinin portresi yerinde; kullanma listesindeki dosyalar yayında yok", async () => {
+  const { yerlesimDenetle } = await import("./fetret-yerlesim-denetle.mjs");
+  const { sorunlar, bilgi } = yerlesimDenetle();
+  assert.deepEqual(sorunlar, []);
+  assert.ok(bilgi.kart >= 300 && bilgi.kullanilanSahne >= 100, JSON.stringify({ kart: bilgi.kart, sahne: bilgi.kullanilanSahne }));
+  // Portresi olmayanlar yalnız tüccar loncalarıdır (kişi değil; simgeyle gösterilir).
+  assert.deepEqual(bilgi.portresizAktor.sort(), ["bursa_tuccarlari", "rumeli_tuccarlari"]);
+});

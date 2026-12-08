@@ -129,6 +129,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
   let nesil = 0;
   let onbellek = {};
   const aboneler = new Set();
+  let anlatiHizmeti = null;
 
   // ---------------------------------------------------------------- iç yardımcılar
   const ad = (id) => (id == null ? null : (veri.sehzade[id]?.ad ?? veri.aktor?.[id]?.ad ?? veri.bolge?.[id]?.kisa ?? id));
@@ -799,7 +800,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     sekmeSayaclari() {
       if (!durum) return {};
       const hazir = (ozet().tertipler ?? []).filter((t) => t.hazir).length;
-      return { divan: A.eylemler().length || null, entrika: hazir || null, hedefler: A.hedefler().filter((h) => h.durum === "acik").length || null };
+      return { entrika: hazir || null, hedefler: A.hedefler().filter((h) => h.durum === "acik").length || null };
     },
 
     eylemler() {
@@ -843,6 +844,288 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       const gorsel = sahne && kim ? `son.${kim}.${sahne}` : null;
       return { durum: sonDurum, tur: s.tur ?? null, kazanan: s.kazanan ?? null, kazananAd: ad(s.kazanan), alt: s.alt ?? null, gorsel: gorsel && sonGorselleri?.has(gorsel) ? gorsel : null };
     },
+
+    // ------------------------------------------------ eylemler (sürüm 2: kararlar panelden verilir)
+    /**
+     * Oyuncunun o an yapabileceği bütün işler, motorun verdiği hâliyle ve gösterim için gerekenlerle.
+     * `ham` motorun eylem nesnesidir; `oyna(ham)` ile geri verilir. Liste bir durum için bir kez kurulur.
+     */
+    eylemListesi() {
+      if (!durum) return [];
+      return (onbellek.eylemListesi ??= hamEylemler()
+        .filter((e) => e.tip !== "bekle")
+        .map((e) => {
+          const n = typeof motor.eylemBedeli === "function" ? motor.eylemBedeli(durum, veri, durum.oyuncu, e) : null;
+          return { ham: e, tip: e.tip, sinif: e.sinif ?? null, ad: e.ad ?? e.tip, metin: e.metin ?? e.ad ?? e.tip, divanGucu: e.divanGucu ?? 0, akce: Number.isFinite(n) && n > 0 ? yuvarla(n) : null };
+        }));
+    },
+
+    /** Bir eylemi uygular (motor.oyna). Dönen: { tamam, hata?, yeniHaberler }. */
+    oyna(ham) {
+      return yaz("eylem", (d) => motor.oyna(d, veri, ham));
+    },
+
+    /** Kararın sözü ve bekleme süresi (kart başlığı için); yoksa null alanlar. */
+    kararBilgisi(tip) {
+      const k = veri.karar?.[tip];
+      return { ad: k?.ad ?? tip, soz: k?.soz ?? null, sinif: k?.sinif ?? null, divanGucu: k?.divanGucu ?? 0, bekleme: bekleme(tip), kalanGun: durum && typeof motor.beklemeKalan === "function" ? motor.beklemeKalan(durum, veri, durum.oyuncu, { tip }) : 0 };
+    },
+
+    // ------------------------------------------------ paneller (sürüm 2)
+    /** Bütün iller: sahibi, sayıları, eserleri; oyuncunun illeri başta. */
+    iller() {
+      if (!durum) return [];
+      const p = durum.oyuncu;
+      return (onbellek.iller ??= veri.bolgeSirasi
+        .map((id) => {
+          const b = durum.bolgeler[id];
+          const t = veri.bolge[id];
+          const temel = A.ilBilgisi(id);
+          return { ...temel, kisa: t.kisa ?? t.ad, yaka: t.yaka ?? null, arazi: t.arazi ?? null, payitaht: Boolean(t.payitaht), sahip: b.asi ? null : b.sahip, benim: !b.asi && b.sahip === p, sehzadeIli: !b.asi && veri.sehzadeSirasi.includes(b.sahip), vakif: b.eser?.vakif ?? 0, han: b.eser?.han ?? 0, ordum: durum.sehzadeler[p].konum === id };
+        })
+        .sort((a, b) => Number(b.benim) - Number(a.benim)));
+    },
+
+    /** Saray ve taşra kişileri (dış güçler hariç): tür, taraf, oyuncuya sadakat, makam, beceriler. */
+    kisiler() {
+      if (!durum) return [];
+      return (onbellek.kisiler ??= veri.aktorSirasi
+        .filter((id) => veri.aktor[id].tur !== "disguc")
+        .map((id) => A.kisi(id))
+        .filter(Boolean));
+    },
+
+    /** Dış güçler (komşu devletler ve beylikler). */
+    disGucler() {
+      if (!durum) return [];
+      return (onbellek.disGucler ??= veri.aktorSirasi.filter((id) => veri.aktor[id].tur === "disguc").map((id) => A.kisi(id)).filter(Boolean));
+    },
+
+    /** Tek kişi ya da güç: kişi penceresi ve listeler aynı görünümü kullanır. */
+    kisi(id) {
+      const t = veri.aktor?.[id];
+      const k = durum?.aktorler?.[id];
+      if (!t || !k) return null;
+      const p = durum.oyuncu;
+      const makam = k.makam ? (veri.makam?.[k.makam]?.ad ?? k.makam) : null;
+      const bolge = Object.entries(veri.beyBolgesi ?? {}).find(([, a]) => a === id)?.[0] ?? null;
+      return {
+        id,
+        ad: t.ad,
+        tur: t.tur,
+        turAd: motor.AKTOR_TUR_ADI?.[t.tur] ?? t.tur,
+        hayatta: Boolean(k.hayatta),
+        taraf: k.taraf ?? null,
+        tarafAd: k.taraf ? ad(k.taraf) : null,
+        benden: k.taraf === p,
+        sadakat: Math.round(k.sadakat?.[p] ?? 0),
+        makam,
+        makamBende: Boolean(k.makam) && k.taraf === p,
+        beceri: t.beceri ? Object.entries(t.beceri).map(([b, n]) => ({ id: b, ad: motor.BECERI_ADI?.[b] ?? b, n })) : [],
+        ozellikler: (t.ozellikler ?? []).map((o) => ({ id: o, ad: veri.ozellik?.[o]?.ad ?? o, aciklama: veri.ozellik?.[o]?.aciklama ?? null })),
+        profil: t.profil ? { cikar: t.profil.cikar ?? null, korku: t.profil.korku ?? null, hirs: t.profil.hirs ?? null } : null,
+        guc: t.guc ?? 0,
+        bolgeAd: ilAdi(bolge),
+        ahit: Boolean(durum.ittifak?.[p]?.[id]),
+        konuklar: t.tur === "disguc" ? veri.sehzadeSirasi.filter((q) => durum.sehzadeler[q].hayatta && durum.sehzadeler[q].saray === id).map(ad) : [],
+        hristiyan: Boolean(t.hristiyan),
+      };
+    },
+
+    /** Kişinin oyuncuya sadakatinin dökümü (kalemler ve toplam). */
+    sadakatDokumu(id) {
+      if (!durum || typeof motor.sadakatDokumu !== "function" || !veri.aktor?.[id]) return null;
+      const d = motor.sadakatDokumu(durum, veri, id, durum.oyuncu);
+      return d ? { toplam: yuvarla(d.toplam), kalemler: (d.kalemler ?? []).map((x) => ({ ad: x.ad, deger: x.deger !== undefined ? yuvarla(x.deger) : undefined, carpan: x.carpan })) } : null;
+    },
+
+    /** Divan makamları: kimde, ne işe yarar. */
+    makamlar() {
+      if (!durum) return [];
+      const s = durum.sehzadeler[durum.oyuncu];
+      return veri.makamSirasi.map((id) => ({ id, ad: veri.makam[id].ad, etki: veri.makam[id].etki ?? null, sahip: s.makamlar?.[id] ?? null, sahipAd: ad(s.makamlar?.[id] ?? null) }));
+    },
+
+    /** Dört zümre (hizip): hoşnutluk, tavır, açık talep. */
+    hizipler() {
+      if (!durum) return [];
+      return (ozet().hizipler ?? []).map((x) => ({ id: x.id, ad: x.ad, memnuniyet: Math.round(x.memnuniyet), tavir: x.tavir, tavirAd: motor.TAVIR_ADI?.[x.tavir] ?? x.tavir, talep: x.talep ? (x.talep.metin ?? x.talep.ad ?? null) : null, uyeler: (x.uyeler ?? []).map(ad) }));
+    },
+
+    /** Kardeşler: öbür şehzadelerin görünen hâli, oyuncuyla ahdi ve kini. */
+    kardesler() {
+      if (!durum) return [];
+      const o = ozet();
+      const p = durum.oyuncu;
+      return veri.sehzadeSirasi
+        .filter((q) => q !== p)
+        .map((q) => {
+          const s = o.sehzadeler[q];
+          const ahit = typeof motor.ahitBul === "function" ? motor.ahitBul(durum, p, q) : null;
+          const ort = Object.values(s.mesruiyet);
+          return {
+            id: q,
+            ad: s.ad,
+            hayatta: s.hayatta,
+            durum: s.durum,
+            konumAd: ilAdi(s.konum),
+            sarayAd: ad(s.saray),
+            tutanAd: ad(s.tutan),
+            emanet: Boolean(s.emanet),
+            ilSayisi: (s.iller ?? []).length,
+            asker: s.asker,
+            gucPayi: s.gucPayi,
+            mesruiyet: Math.round(ort.reduce((a, b) => a + b, 0) / Math.max(1, ort.length)),
+            ilan: Boolean(s.ilan),
+            kin: Math.round(durum.sehzadeler[q].kin?.[p] ?? 0),
+            ahit: ahit ? { turAd: motor.AHIT_ADI?.[ahit.tur] ?? ahit.tur, bitis: ahit.bitis ?? null } : null,
+            olum: s.olum ? (s.olum.metin ?? s.olum.neden ?? null) : null,
+          };
+        });
+    },
+
+    /** Hane: oğullar, kardeşler, evlilikler, rehineler (motorun veraset özeti, adlarıyla). */
+    hane() {
+      if (!durum) return null;
+      const a = ozet().aile ?? {};
+      const uye = (id) => {
+        const t = typeof motor.uyeTanimi === "function" ? motor.uyeTanimi(durum, veri, id) : null;
+        return { id, ad: t?.ad ?? ad(id) ?? id, bag: t?.bag ? (motor.BAG_ADI?.[t.bag] ?? t.bag) : null, not: t?.not ?? null };
+      };
+      return {
+        yasSirasi: a.yasSirasi ?? null,
+        buyukler: (a.buyukler ?? []).map(ad),
+        ogullar: (a.ogullar ?? []).map((x) => (typeof x === "string" ? uye(x) : { id: x.id, ad: x.ad ?? x.id, bag: null, not: null })),
+        uyeler: (a.uyeler ?? []).filter((x) => !(a.ogullar ?? []).some((o) => (o.id ?? o) === (x.id ?? x))).map((x) => (typeof x === "string" ? uye(x) : { id: x.id, ad: x.ad ?? x.id, bag: x.bag ? (motor.BAG_ADI?.[x.bag] ?? x.bag) : null, not: x.not ?? null, rehine: x.rehine ? ad(x.rehine) : null })),
+        evlilikler: (a.evlilikler ?? []).map((x) => ({ kimle: ad(x.guc ?? x.kimle ?? null), es: x.es ?? x.ad ?? null })),
+      };
+    },
+
+    /** Ordu: sayı, tavan, duruş, yoldaki emir, kuşatmalar, sefer tahminleri. */
+    orduBilgisi() {
+      if (!durum) return null;
+      const p = durum.oyuncu;
+      const s = durum.sehzadeler[p];
+      const o = ozet();
+      const tahmin = (hedef) => {
+        if (typeof motor.seferTahmini !== "function") return null;
+        const t = motor.seferTahmini(durum, veri, p, hedef);
+        return t ? { oran: Math.round(t.oran * 100) / 100, kusatma: Boolean(t.kusatmaGerekir), saldiri: yuvarla(t.saldiri), savunma: yuvarla(t.savunma), kalemler: t.kalemler ?? null } : null;
+      };
+      const gun = (tip, hedef) => (typeof motor.yuruyusSuresi === "function" ? motor.yuruyusSuresi(durum, veri, p, tip, hedef) : null);
+      return {
+        asker: o.sehzadeler[p].asker,
+        tavan: o.sehzadeler[p].orduTavani,
+        ucretli: o.sehzadeler[p].ucretli,
+        bezginlik: yuvarla(s.bezginlik ?? 0),
+        konumAd: ilAdi(s.konum),
+        hukumdar: s.durum === "hukumdar",
+        durus: s.durus ?? null,
+        duruslar: (motor.DURUSLAR ?? []).map((id) => ({ id, ad: (motor.DURUS_ADI?.[id] ?? id).split(" (")[0], aciklama: motor.DURUS_ADI?.[id] ?? id })),
+        orduHakki: Boolean(o.orduHakki),
+        yuruyus: s.yuruyus ? { hedefAd: ilAdi(s.yuruyus.hedef), tip: s.yuruyus.tip, kalanGun: Math.max(0, s.yuruyus.varis - durum.gun) } : null,
+        kusatmalar: (o.kusatmalar ?? []).map((k) => ({ bolgeAd: ilAdi(k.bolge), kimAd: ad(k.kim), benim: k.kim === p, yuzde: Math.min(100, Math.round((k.ilerleme / Math.max(1, k.gereken)) * 100)) })),
+        tahmin,
+        gun,
+        askerKotasi: typeof motor.askerKotasi === "function" ? motor.askerKotasi(durum, veri, p) : null,
+      };
+    },
+
+    /** Gizli işler: kurulan tertipler ve casus raporları. */
+    entrika() {
+      if (!durum) return null;
+      const o = ozet();
+      return {
+        tertipler: (o.tertipler ?? []).map((t) => ({ metin: t.metin, guc: Math.min(100, Math.round(t.guc ?? 0)), hazir: Boolean(t.hazir) })),
+        raporlar: (o.casusRaporu ?? []).map((r) => (typeof r === "string" ? { metin: r } : { metin: r.metin ?? r.ad ?? "", kim: ad(r.kim ?? r.hedef ?? null) })),
+        tedbir: Boolean(durum.sehzadeler[durum.oyuncu].tedbir),
+      };
+    },
+
+    /** Defter: yürürlükteki etkenler, siyasetler, verilen sözler. */
+    defter() {
+      if (!durum) return null;
+      const o = ozet();
+      const s = durum.sehzadeler[durum.oyuncu];
+      const sozler = typeof motor.sozDefteri === "function" ? motor.sozDefteri(durum, veri) : null;
+      return {
+        etkenler: (o.etkenler ?? []).map((e) => ({ ad: e.ad, aciklama: e.aciklama ?? null, kalan: e.kalan })),
+        siyasetler: veri.siyasetSirasi.map((id) => ({ id, ad: veri.siyaset[id].ad, aciklama: veri.siyaset[id].aciklama ?? null, acik: s.siyasetler.includes(id) })),
+        enCokSiyaset: veri.sabit?.enCokSiyaset ?? null,
+        sozler: sozler ? { guven: sozler.guven, tutulan: sozler.tutulan, bozulan: sozler.bozulan, aciklar: (sozler.aciklar ?? []).map((x) => ({ kimeAd: x.kimeAd ?? ad(x.kime), metin: typeof motor.sozMetni === "function" ? motor.sozMetni(veri, x) : "", kalan: x.kalan ?? null })) } : null,
+      };
+    },
+
+    /** Vakayiname (motorun şablonla yazdığı yıl yıl özet); yoksa null. */
+    vakayiname() {
+      if (!durum || typeof motor.vakayiname !== "function") return null;
+      const v = motor.vakayiname(durum, veri);
+      return v ? { baslik: v.baslik, altBaslik: v.altBaslik ?? null, bolumler: (v.bolumler ?? []).map((b) => ({ yil: b.yil ?? null, baslik: b.baslik ?? String(b.yil ?? ""), metin: b.metin ?? "", kaynak: b.kaynak ?? "sablon" })), kapanis: v.kapanis ? { baslik: v.kapanis.baslik ?? null, metin: v.kapanis.metin ?? "" } : null } : null;
+    },
+
+    // ------------------------------------------------ anlatıcı (isteğe bağlı; sunucu kapalıysa hazır metin kalır)
+    /**
+     * Vakayinamenin bir yılını anlatıcıdan ister. Anlatı hizmeti (arayuz/anlati.js) ilk istekte yüklenir; sunucu kapalı,
+     * erişilemez ya da hak bitmişse `{ kaynak: "sablon", neden }` döner ve motorun hazır metni yerinde kalır.
+     */
+    async anlatiYil(yil) {
+      if (!durum || typeof motor.yilIstegi !== "function") return { kaynak: "sablon", neden: "yok" };
+      try {
+        if (!anlatiHizmeti) {
+          const { anlatiKur } = await import("../anlati.js");
+          anlatiHizmeti = anlatiKur({
+            M: motor,
+            veriAl: () => veri,
+            durumAl: () => durum,
+            durumYaz: (yeni) => {
+              durum = yeni;
+              onbellek = {};
+            },
+            nesilAl: () => nesil,
+            ayarlar: { anlati: true },
+          });
+        }
+        await anlatiHizmeti.yokla();
+        if (!anlatiHizmeti.kullanilabilir()) return { kaynak: "sablon", neden: anlatiHizmeti.nedenMetni(anlatiHizmeti.engel()) || "Anlatıcı şu an kapalı." };
+        const benimNesil = nesil;
+        const r = await anlatiHizmeti.iste(motor.yilIstegi(durum, veri, yil));
+        if (r.kaynak === "yz" && nesil === benimNesil && durum) durumuDegistir(motor.anlatiYaz(durum, `yil-${yil}`, r.deger, "yz"), "anlati", {});
+        return { kaynak: r.kaynak, neden: r.neden ? anlatiHizmeti.nedenMetni(r.neden) : null };
+      } catch {
+        return { kaynak: "sablon", neden: "Anlatıcıya ulaşılamadı." };
+      }
+    },
+
+
+    // ------------------------------------------------ kayıt (tarayıcı deposu)
+    kayitVar: Boolean(depo) && typeof motor.yuvayaKaydet === "function",
+
+    kayitlar() {
+      if (!depo || typeof motor.yuvaBilgileri !== "function") return [];
+      return motor.yuvaBilgileri(depo).map((y) => ({ yuva: y.yuva, dolu: Boolean(y.bilgi), zaman: y.bilgi?.etiket ?? null, sehzade: y.bilgi?.oyuncu ?? null, sehzadeAd: ad(y.bilgi?.oyuncu ?? null), bitti: Boolean(y.bilgi?.bitti) }));
+    },
+
+    kaydet(n) {
+      if (!durum || !depo) return { tamam: false, hata: "Kayıt yapılamıyor." };
+      return motor.yuvayaKaydet(depo, n, durum, ozet().zaman);
+    },
+
+    kayitYukle(n) {
+      if (!depo) return { tamam: false, hata: "Kayıt okunamıyor." };
+      const r = motor.yuvadanYukle(depo, n, veri);
+      if (!r.tamam) return r;
+      kararSakli = false;
+      durumuDegistir(r.durum, "yukle", {});
+      saatKur();
+      bildir("saat", {});
+      return { tamam: true };
+    },
+
+    kayitSil(n) {
+      if (!depo) return { tamam: false };
+      return motor.yuvayiSil(depo, n);
+    },
+
 
     // ------------------------------------------------ dil
     dil() {

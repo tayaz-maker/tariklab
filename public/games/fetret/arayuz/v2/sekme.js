@@ -155,12 +155,14 @@ function gunlukPaneli(A) {
 }
 
 const PANELLER = { divan: divanPaneli, hedefler: hedefPaneli, gunluk: gunlukPaneli };
+// Sürüm 2: kabuk `paneller` verirse (paneller.js) o paneller buradakilerin önüne geçer; Hedefler ve Günlük burada kalır.
 
 /**
  * Sekme çubuğu ve panel gövdesi. `degisti(id)` sekme değişince çağrılır (çekmece için).
  * Dönen: { sekmeCubugu, altGezinti, govde, baslik, sec(id), etkin(), guncelle() }.
  */
-export function sekmeleriKur(A, { degisti = () => {}, altSecildi = () => {} } = {}) {
+export function sekmeleriKur(A, { degisti = () => {}, altSecildi = () => {}, paneller = {} } = {}) {
+  const P = { ...PANELLER, ...paneller };
   let etkin = "divan";
   const govdeId = kimlik("panel");
   const sekmeDugmeleri = {};
@@ -232,12 +234,25 @@ export function sekmeleriKur(A, { degisti = () => {}, altSecildi = () => {} } = 
       baslik.textContent = m("sekme.daha");
       govde.removeAttribute("aria-labelledby");
       govde.setAttribute("aria-label", m("sekme.daha"));
+      govde.dataset.panel = DAHA;
       doldur(govde, dahaListesi());
     } else {
       baslik.textContent = m(`sekme.${sekme.id}`);
       govde.removeAttribute("aria-label");
       govde.setAttribute("aria-labelledby", sekmeDugmeleri[etkin].id);
-      doldur(govde, A.oyunVar() ? (PANELLER[etkin]?.(A) ?? bosDurum()) : null);
+      // Yeniden çizimde kaydırma konumu ve odaktaki iş düğmesi korunur (bir karar verince panel baştan kurulur).
+      const ayniPanel = govde.dataset.panel === etkin;
+      const kaydirma = ayniPanel ? govde.scrollTop : 0;
+      const odak = ayniPanel && govde.contains(document.activeElement) ? document.activeElement : null;
+      const odakAnahtari = odak?.dataset?.anahtar ?? null;
+      const odakTipi = odak?.dataset?.tip ?? null;
+      govde.dataset.panel = etkin;
+      doldur(govde, A.oyunVar() ? (P[etkin]?.(A) ?? bosDurum()) : null);
+      govde.scrollTop = kaydirma;
+      if (odak && !odak.isConnected) {
+        const ayni = odakAnahtari ? [...govde.querySelectorAll("[data-anahtar]")].find((d) => d.dataset.anahtar === odakAnahtari) : null;
+        (ayni ?? (odakTipi ? govde.querySelector(`[data-tip="${odakTipi}"]`) : null) ?? govde).focus({ preventScroll: true });
+      }
     }
     for (const [id, d] of Object.entries(sekmeDugmeleri)) {
       d.setAttribute("aria-selected", String(id === etkin));
