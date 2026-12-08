@@ -894,7 +894,8 @@ p.v2-cip {
   margin: 0 auto var(--bosluk-4);
   border: var(--cizgi-ince) solid var(--renk-yaldiz-koyu);
   border-radius: var(--yaricap-2);
-  background: linear-gradient(180deg, #4b3550 0%, #b9763f 44%, #4a4630 62%, #2c2a1f 100%);
+  /* Zemin rengi koyu: resim de yer tutucu geçişi de boyanmasa bile açık renkli ad okunur. */
+  background: var(--zemin-koyu) linear-gradient(180deg, #4b3550 0%, #b9763f 44%, #4a4630 62%, #2c2a1f 100%);
   box-shadow: var(--golge-2);
 }
 
@@ -914,8 +915,9 @@ p.v2-cip {
 .v2-secim-kapak::after {
   content: "";
   position: absolute;
-  inset: 0 0 45% 0;
-  background: linear-gradient(180deg, rgb(24 14 22 / 0.62), rgb(24 14 22 / 0));
+  inset: 0 0 30% 0;
+  /* Ad satırının tamamı koyu kısımda kalır (gökyüzünün açık bulutları üstünde de kontrast ≥ 3); ufka doğru açılır. */
+  background: linear-gradient(180deg, rgb(24 14 22 / 0.68) 0%, rgb(24 14 22 / 0.54) 55%, rgb(24 14 22 / 0) 100%);
   pointer-events: none;
 }
 
@@ -939,6 +941,11 @@ p.v2-cip {
   aspect-ratio: 16 / 3;
 }
 
+/* Alçalan şeritte ad şeridin büyük kısmını kaplar: karartma neredeyse tabana kadar iner. */
+.v2-secim[data-adim="sehzade"] .v2-secim-kapak::after {
+  inset: 0 0 12% 0;
+}
+
 @media (max-width: 599.98px) {
   .v2-secim-kapak {
     aspect-ratio: 16 / 7;
@@ -947,6 +954,12 @@ p.v2-cip {
 
   .v2-secim-kapak-resim {
     object-position: 42% 30%;
+  }
+
+  /* Alçak şeritte karartma ufuktaki şehre inmesin: ad satırı bittikten hemen sonra açılır. */
+  .v2-secim-kapak::after {
+    inset: 0 0 40% 0;
+    background: linear-gradient(180deg, rgb(24 14 22 / 0.68) 0%, rgb(24 14 22 / 0.56) 62%, rgb(24 14 22 / 0) 100%);
   }
 
   .v2-secim[data-adim="sehzade"] .v2-secim-kapak {

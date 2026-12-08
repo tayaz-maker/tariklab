@@ -43,6 +43,47 @@ async function oyunAc(sorgu, gorunum = { width: 1440, height: 900 }) {
 }
 
 const pencereAcik = (sayfa) => sayfa.locator('[data-is="olay-penceresi"]').isVisible().catch(() => false);
+/**
+ * Açılış kapağındaki adın, arkasındaki GERÇEK piksellere karşı kontrastı (WCAG oranı). Ad gizlenip yalnız yazının
+ * kapladığı kutu görüntülenir; "enKotu" kutudaki en açık piksele, "orta" ortanca piksele karşı orandır.
+ */
+async function kapakAdKontrasti(sayfa) {
+  await sayfa.evaluate(() => document.fonts.ready);
+  const { kutu, renk } = await sayfa.evaluate(() => {
+    const ad = document.querySelector(".v2-secim-kapak .v2-secim-oyun");
+    const aralik = document.createRange();
+    aralik.selectNodeContents(ad);
+    const k = aralik.getBoundingClientRect();
+    const renk = getComputedStyle(ad).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+    ad.style.visibility = "hidden";
+    return { kutu: { x: k.left, y: k.top, width: k.width, height: k.height }, renk };
+  });
+  const png = (await sayfa.screenshot({ clip: kutu })).toString("base64");
+  return sayfa.evaluate(async ({ png, renk }) => {
+    document.querySelector(".v2-secim-kapak .v2-secim-oyun").style.visibility = "";
+    const resim = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+    const tuval = new OffscreenCanvas(resim.width, resim.height);
+    const cizim = tuval.getContext("2d");
+    cizim.drawImage(resim, 0, 0);
+    const veri = cizim.getImageData(0, 0, resim.width, resim.height).data;
+    const parlaklik = (r, g, b) =>
+      [r, g, b]
+        .map((v) => {
+          const s = v / 255;
+          return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        })
+        .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const yazi = parlaklik(...renk);
+    const oranlar = [];
+    for (let i = 0; i < veri.length; i += 4) {
+      const zemin = parlaklik(veri[i], veri[i + 1], veri[i + 2]);
+      oranlar.push((Math.max(yazi, zemin) + 0.05) / (Math.min(yazi, zemin) + 0.05));
+    }
+    oranlar.sort((a, b) => a - b);
+    return { enKotu: +oranlar[0].toFixed(2), orta: +oranlar[oranlar.length >> 1].toFixed(2) };
+  }, { png, renk });
+}
+
 async function kararlariVer(sayfa, sinir = 8) {
   for (let i = 0; i < sinir && (await pencereAcik(sayfa)); i++) {
     await sayfa.locator('[data-is="olay-penceresi"] .v2-secenek:not([disabled])').first().click();
@@ -279,6 +320,7 @@ try {
   console.log(`Bildirim balonları pencereyi örtmüyor; yer yoksa kuyrukta bekleyip pencere kapanınca görünüyor. ${yerler.join("; ")}.`);
 
   // 5) Kayıtlı oyun açılış ekranından açılır: otomatik kayıt ("kaldığın yerden sürdür") ve oyuncunun doldurduğu yuva.
+  const kapakOlcumleri = [];
   for (const gorunum of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     const { baglam, sayfa, hatalar } = await oyunAc("sehzade=musa&mod=esnek&tohum=v2-acilis", gorunum);
     const ad = `${gorunum.width}px`;
@@ -305,7 +347,26 @@ try {
     assert.ok(kapak.adUst >= kapak.ust && kapak.adAlt <= kapak.ust + kapak.boy / 2, `${ad}: ad kapağın üst yarısında (${JSON.stringify(kapak)})`);
     assert.ok(kapak.adSol >= kapak.sol && kapak.adSag <= kapak.sag, `${ad}: ad kapaktan taşmaz`);
     assert.ok(kapak.boy <= gorunum.height / 2 && kapak.senaryoUst < gorunum.height, `${ad}: kapak senaryo kartlarını ekranın dışına itmez (${JSON.stringify(kapak)})`);
+    // Ad resmin üstünde durur: zemin rengi hesabı burada bir şey söylemez, gerçek pikseller ölçülür. Adın arkasındaki
+    // EN AÇIK piksele karşı bile kontrast 3'ün (büyük yazı eşiği) üstünde olmalı; iki adımda da.
+    await sayfa.evaluate(() => document.querySelector(".v2-secim-kapak-resim").decode());
+    const resimde = await kapakAdKontrasti(sayfa);
+    assert.ok(resimde.enKotu >= 3, `${ad}: kapak adı resmin en açık yerinde de okunur (${JSON.stringify(resimde)})`);
     if (cikti) await sayfa.screenshot({ path: resolve(cikti, `5-acilis-kapak-${gorunum.width}.png`) });
+    await sayfa.locator(".v2-senaryo").first().click();
+    await sayfa.waitForSelector('.v2-secim[data-adim="sehzade"]', { timeout: 10000 });
+    const ikinciAdimda = await kapakAdKontrasti(sayfa);
+    assert.ok(ikinciAdimda.enKotu >= 3, `${ad}: şehzade adımında alçalan şeritte de ad okunur (${JSON.stringify(ikinciAdimda)})`);
+    // Resim hiç gelmezse yer tutucu görünür ve ad yine okunur. Ayrı sayfada: yarıda kesilen istek konsola hata yazar,
+    // asıl sayfanın hata listesine karışmasın.
+    const resimsiz = await baglam.newPage();
+    await resimsiz.route("**/varlik/kapak/**", (istek) => istek.abort());
+    await resimsiz.goto(adres, { waitUntil: "load" });
+    await resimsiz.waitForSelector(".v2-secim-kapak-yok", { timeout: 15000 });
+    const yerTutucuda = await kapakAdKontrasti(resimsiz);
+    assert.ok(yerTutucuda.enKotu >= 3, `${ad}: resim yokken yer tutucuda ad okunur (${JSON.stringify(yerTutucuda)})`);
+    await resimsiz.close();
+    kapakOlcumleri.push(`${ad} resim ${resimde.enKotu}, şehzade adımı ${ikinciAdimda.enKotu}, yer tutucu ${yerTutucuda.enKotu}`);
     // Oyun: iki karar (otomatik kayıt), sonra 2. yuvaya kayıt, sonra bir karar daha (otomatik kayıt ilerler).
     await sayfa.goto(`${adres}?sehzade=musa&mod=esnek&tohum=v2-acilis`, { waitUntil: "load" });
     await sayfa.waitForSelector('[data-is="harita"][data-hazir]', { timeout: 30000 });
@@ -339,6 +400,7 @@ try {
     await baglam.close();
   }
   console.log("Açılış ekranı: kapak yükleniyor, ad üst gökyüzünde; otomatik kayıt ve dolu yuva listeleniyor, ikisi de yükleniyor (1440 ve 390 px).");
+  console.log(`Kapak adının gerçek piksellere karşı en düşük kontrastı (eşik 3): ${kapakOlcumleri.join("; ")}.`);
   console.log("FETRET arayüz v2 tarayıcı testi geçti.");
 } finally {
   await tarayici.close();
