@@ -190,6 +190,15 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
         if (r.tamam) oyunEkrani();
         return r;
       },
+      // Kayıtlı oyun açılış ekranından da açılır: otomatik kayıt ("otomatik") ya da dolu bir yuva.
+      yukle: (yuva) => {
+        const r = yuva === "otomatik" ? A.otomatikYukle() : A.kayitYukle(yuva);
+        if (r.tamam) {
+          sonAyar = null;
+          oyunEkrani();
+        }
+        return r;
+      },
     });
     document.documentElement.dataset.ekran = "secim";
     doldur(kok, s.kok);

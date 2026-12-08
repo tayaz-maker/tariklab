@@ -883,6 +883,26 @@ p.v2-cip {
   flex: 1;
 }
 
+/* Açılış ekranında kayıtlı oyunlar (otomatik kayıt ve dolu yuvalar): senaryo kartlarının üstünde, aynı ende. */
+.v2-secim-kayitlar {
+  width: min(100%, 64rem);
+  margin: 0 auto var(--bosluk-5);
+}
+
+.v2-secim-kayit-baslik {
+  margin-bottom: var(--bosluk-2);
+  font-size: var(--boy-ara-baslik);
+}
+
+.v2-secim-kayitlar .v2-kayitlar {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.v2-secim-kayit-ozet {
+  font-size: var(--boy-kucuk);
+  color: var(--metin-ikincil);
+}
+
 .v2-nasil li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

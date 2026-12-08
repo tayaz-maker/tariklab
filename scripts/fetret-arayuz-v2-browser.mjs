@@ -277,6 +277,52 @@ try {
     await baglam.close();
   }
   console.log(`Bildirim balonları pencereyi örtmüyor; yer yoksa kuyrukta bekleyip pencere kapanınca görünüyor. ${yerler.join("; ")}.`);
+
+  // 5) Kayıtlı oyun açılış ekranından açılır: otomatik kayıt ("kaldığın yerden sürdür") ve oyuncunun doldurduğu yuva.
+  for (const gorunum of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { baglam, sayfa, hatalar } = await oyunAc("sehzade=musa&mod=esnek&tohum=v2-acilis", gorunum);
+    const ad = `${gorunum.width}px`;
+    const ozet = () => sayfa.evaluate(() => ({ gun: window.__fetretV2.A.hamSaat()?.gun ?? null, sehzade: window.__fetretV2.A.ustCubuk().sehzade.id, akce: window.__fetretV2.A.ustCubuk().hazine.akce }));
+    const acilisaDon = async () => {
+      await sayfa.goto(adres, { waitUntil: "load" });
+      await sayfa.waitForSelector('[data-is="secim"]', { timeout: 30000 });
+    };
+    // Karar verilmeden otomatik kayıt yazılmaz: açılış ekranında kayıt bölümü çıkmaz.
+    await acilisaDon();
+    assert.equal(await sayfa.locator('[data-is="secim-kayitlar"]').count(), 0, `${ad}: kayıt yokken açılışta kayıt bölümü olmamalı`);
+    // Oyun: iki karar (otomatik kayıt), sonra 2. yuvaya kayıt, sonra bir karar daha (otomatik kayıt ilerler).
+    await sayfa.goto(`${adres}?sehzade=musa&mod=esnek&tohum=v2-acilis`, { waitUntil: "load" });
+    await sayfa.waitForSelector('[data-is="harita"][data-hazir]', { timeout: 30000 });
+    await kararlariVer(sayfa, 1);
+    const yuvadaki = await ozet();
+    if (await pencereAcik(sayfa)) await sayfa.getByRole("button", { name: /haritaya bak/i }).first().click();
+    await sayfa.locator('[data-is="menu"]').click();
+    await sayfa.locator('[data-menu="kayit"]').click();
+    await sayfa.locator('[data-yuva="2"] [data-is="kaydet"]').click();
+    await sayfa.locator('[data-is="pencere-kapat"]').click();
+    if (!(await pencereAcik(sayfa)) && (await sayfa.locator('[data-is="karar-cip"]:not([hidden])').count())) await sayfa.locator('[data-is="karar-cip"]').click();
+    await kararlariVer(sayfa, 1);
+    const otomatikteki = await ozet();
+    // Sayfa yeniden açılır: açılış ekranında iki kayıt da durur.
+    await acilisaDon();
+    const bolum = sayfa.locator('[data-is="secim-kayitlar"]');
+    await bolum.waitFor({ state: "visible" });
+    assert.deepEqual(await bolum.locator("[data-yuva]").evaluateAll((l) => l.map((x) => x.dataset.yuva)), ["otomatik", "2"], `${ad}: açılışta otomatik kayıt ve dolu yuva listelenir`);
+    assert.match(await bolum.locator('[data-yuva="otomatik"]').innerText(), /Musa/, `${ad}: otomatik kaydın satırında şehzade adı yazar`);
+    assert.equal(await sayfa.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${ad}: açılış ekranında yatay taşma`);
+    if (cikti) await sayfa.screenshot({ path: resolve(cikti, `5-acilis-kayit-${gorunum.width}.png`) });
+    await bolum.locator('[data-yuva="otomatik"] [data-is="kayit-yukle"]').click();
+    await sayfa.waitForSelector('[data-is="harita"][data-hazir]', { timeout: 30000 });
+    assert.deepEqual(await ozet(), otomatikteki, `${ad}: "kaldığın yerden sürdür" son karardan sonraki duruma döner`);
+    // Yuvadan yükleme (açılış ekranından).
+    await acilisaDon();
+    await sayfa.locator('[data-is="secim-kayitlar"] [data-yuva="2"] [data-is="kayit-yukle"]').click();
+    await sayfa.waitForSelector('[data-is="harita"][data-hazir]', { timeout: 30000 });
+    assert.deepEqual(await ozet(), yuvadaki, `${ad}: açılıştan yuva yüklenince kaydedilen duruma dönülür`);
+    assert.deepEqual(hatalar, [], `${ad}: açılıştan yükleme, sayfa hatası olmamalı`);
+    await baglam.close();
+  }
+  console.log("Açılış ekranı: otomatik kayıt ve dolu yuva listeleniyor, ikisi de yükleniyor (1440 ve 390 px).");
   console.log("FETRET arayüz v2 tarayıcı testi geçti.");
 } finally {
   await tarayici.close();
