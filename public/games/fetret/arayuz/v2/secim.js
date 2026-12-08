@@ -11,11 +11,14 @@
 
 import { carpan, h, kimlik, sayi, yuzde } from "./dom.js";
 import { ikon, sancak } from "../../tasarim/ikon.js";
+import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { ipucu } from "./ipucu.js";
 import { portreCercevesi } from "./portre.js";
 import { m } from "./metin.js";
 
 const KAPAK_KOK = new URL("../../varlik/kapak/", import.meta.url).href;
+/** Şehzade kartındaki başlangıç satırının boyalı simgeleri (rem; küçük boy takımdan çizilir). */
+const BASLANGIC_SIMGE_BOYU = 1.25;
 
 /**
  * Seçim ekranını kurar. `basla(ayar)` oyunu başlatır; hata dönerse ekranda gösterilir. `yukle(yuva)` kayıtlı oyunu
@@ -165,9 +168,11 @@ export function secimEkraniKur(A, { basla, yukle = null, onceki = null } = {}) {
         h(
           "ul",
           { class: "v2-kart-baslangic", "aria-label": m("secim.baslangic") },
-          h("li", {}, ikon(b.ilSayisi > 0 ? "iller" : "surgun"), h("span", {}, yer), b.ilSayisi > 0 ? h("span", { class: "v2-kart-sayi" }, m("secim.il", { n: b.ilSayisi })) : null),
-          b.asker !== null ? h("li", {}, ikon("asker"), h("span", {}, m("secim.asker", { n: sayi(b.asker) }))) : null,
-          b.akce !== null ? h("li", {}, ikon("hazine"), h("span", {}, m("secim.akce", { n: sayi(b.akce) }))) : null,
+          // Oyun ekranındaki boyalı simgelerle aynı: kale (il), tuğlu miğfer (asker), kese (akçe). Sürgünün boyalı
+          // simgesi yok; o çizgi simgeyle kalır.
+          h("li", {}, b.ilSayisi > 0 ? boyaliIkon("kale", { boy: BASLANGIC_SIMGE_BOYU }) : ikon("surgun"), h("span", {}, yer), b.ilSayisi > 0 ? h("span", { class: "v2-kart-sayi" }, m("secim.il", { n: b.ilSayisi })) : null),
+          b.asker !== null ? h("li", {}, boyaliIkon("ordu", { boy: BASLANGIC_SIMGE_BOYU }), h("span", {}, m("secim.asker", { n: sayi(b.asker) }))) : null,
+          b.akce !== null ? h("li", {}, boyaliIkon("hazine", { boy: BASLANGIC_SIMGE_BOYU }), h("span", {}, m("secim.akce", { n: sayi(b.akce) }))) : null,
         ),
         s.ozellikler.length
           ? h(

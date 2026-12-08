@@ -62,7 +62,8 @@ Kullanılanlar: `banner.aile`, `banner.diplomasi`, `banner.divan`, `banner.hazin
 
 ## 4. Bütçe
 
-`varlik/arayuz/` toplamı yaklaşık 500 KB (çerçeve 6 KB ve mühür 8 KB dahil); ilk açılışta yalnız simge takımı (124 KB) iner. Başlık resimleri tembel
+`varlik/arayuz/` toplamı 582 KB (çerçeve 6 KB, mühür 8 KB ve küçük boy simge takımı 66 KB dahil; test sınırı 600 KB).
+Seçim ekranında yalnız küçük boy takım (66 KB) iner; oyun ekranında ana takım (121 KB) da iner. Başlık resimleri tembel
 yüklenir (`loading="lazy"`), telefonda 480 px'lik `@sm` sürümü seçilir (her biri 5-13 KB).
 
 ## 5. PARTİ 17 düzeltmeleri (ham9, PR #404): 6 arayüz parçası
@@ -93,3 +94,61 @@ Yerleşim:
   Süstür (`aria-hidden`); künye ona sağda yer ayırır, başlık altına girmez; sahnenin üstüne binmez.
 - Sınama: `scripts/fetret-tasarim.test.mjs` ("pencere çerçevesi ve mühür"), `scripts/fetret-arayuz-v2-browser.mjs`
   (bölüm 6) ve mobil matris.
+
+## 6. Faz 3 denetimi: emoji, simge boyları, erişilebilir ad, küçük boy takım
+
+Tarih: 8 Aralık 2026. Denetleyen: görsel oturumu (Kol B). Kapsam: yeni arayüzün bütün durumları (açılış, şehzade
+seçimi, karar penceresi, oyun ekranı, on panel, altı pencere) 1440x900, 390x844 ve 844x390'da.
+
+**Sistem emojisi.** `public/games/fetret/` altındaki bütün metin dosyaları (js, css, html, json, svg) tarandı: emoji
+olarak çizilebilecek tek karakter eski arayüzün zaman çarkındaki `▶` (U+25B6) idi. Ardına yazı biçimi seçici (U+FE0E)
+eklendi; artık iOS'ta da yazı olarak çizilir. Yeni arayüzde hiç yok: oyun kavramları boyalı simgeyle (kese, tuğlu
+miğfer, kale, mühürlü ferman...), denetimler çizgi simgeyle (kapat, menü, oklar) gösterilir. Yapay zekâ anlatıcısının
+metni de denetlenir: resim karakteri içeren çıktı atılır, yerine şablon metin gelir (`motor/anlati.js`
+`metinSorunlari`). Kalıcı sınama: `scripts/fetret-tasarim.test.mjs` ("sistem emojisi yok") ve
+`scripts/fetret-anlati.test.mjs`.
+
+**Reddedilen altı simge** (gemi, entrika, miras, piyade, süvari, ulak; §1). Arayüz bunlardan yalnız `entrika`yı ister
+(Entrika sekmesi); o da koddan çizilmiş çizgi simgedir (`varlik/ikon/ikonlar.svg`). Öbür beşi hiçbir ekranda
+istenmiyor; boş kalan yer yok. Sürgündeki şehzadenin "sürgün" simgesi de çizgi simgedir (boyalı karşılığı yok).
+
+**Boylar** (CSS px). Çizgi simgeler 16, 20, 24 ve 48 px. Boyalı simgeler düz zeminde 1,1-2,5 rem (17,6, 20, 24, 28,
+32, 36 ve 40 px); madalyonda (koyu zeminde krem yuvarlak) 1,75-2,5 rem (28, 32, 36 ve 40 px), simgenin kendisi
+yuvarlağın %78'i (22-31 px). 14 px'ten küçük simge yok.
+
+**Küçük boy takım** (`varlik/arayuz/ikonlar@kucuk.webp`, 448x320, 64 px hücre, 66 KB). Boyalı takım 96 px'lik ince
+kalem çizimlerinden oluşur; 26 px'in altında çizgiler silikleşiyordu (soy ağacı, başak, tuğ, kandil neredeyse
+görünmüyordu). Yeni çizim istenmedi: aynı takımdan koddan ikinci bir dosya türetildi
+(`scripts/fetret-simge-kucuk.py`). Her simge kendi kutusuna yayılır (kenar boşluğu atılır); ince çizimler
+kalınlaştırılır, soluk çizimler koyulaştırılır; zaten dolgun ve koyu olanlara (kese, beşik, karga) neredeyse
+dokunulmaz, yoksa küçük boyda kara lekeye dönerlerdi. Kayıt: `varlik/arayuz/DONUSUM-kucuk.json` (ham kaynaklar ana
+takımınkilerle aynı, türetildiği dosyanın özeti yazılı).
+
+- Kural: simgenin kendisi (madalyonda iç boy) 1,6 rem'in (25,6 px) altındaysa küçük boy takım, değilse ana takım
+  (`tasarim/boyali-ikon.js` `BOYALI_KUCUK_ESIK`). Boyu koddan verilen simgede takım kendiliğinden seçilir; boyu
+  stilden gelen üst çubuk madalyonlarında çağıran söyler. Mevsim madalyonu yalnız yatay telefonda (2 rem) küçük boy
+  takıma geçer.
+- Madalyon: takım artık yalnız iç kutuda boyanır (`background-clip: content-box`). Önceden yuvarlağın kenar payında
+  komşu simgelerin ucu görünebiliyordu; simgeler kutularını doldurunca bu belirginleşti ve giderildi.
+- Şehzade kartındaki başlangıç satırı (il, asker, akçe) oyun ekranındaki boyalı simgelerle aynı oldu: kale, tuğlu
+  miğfer, kese (önce çizgi simgeydi).
+
+**Erişilebilir ad.** Her simge ya adlıdır (`role="img"` ve `aria-label`) ya da süstür (`aria-hidden`) ve adı
+yanındadır: içinde durduğu düğmenin, sekmenin ya da göstergenin adı ya da yazısı; denetimin dışındaysa aynı satırın
+yazısı. Üç boyda, bütün durumlarda adsız simge çıkmadı.
+
+**Kalıcı sınama.** Mobil matris (`scripts/fetret-mobil-matris.mjs`, 11 boy x 15 durum) artık her durumda şunları da
+denetler: görünen her simgenin adı var (madde 11), 14 px'ten küçük simge yok, boyalı simge boyuna uyan takımdan
+çizilmiş (madde 12). Denetçinin öz sınamasına yedi düzenek eklendi (ana takımdan çizilen küçük simge, küçük boy
+takımdan çizilen büyük simge, etiketsiz simge, ne adlı ne süs simge, yanında adı olmayan süs simge, 14 px altı simge;
+doğru kullanılan simgede yanlış alarm yok). Birim testi (`scripts/fetret-tasarim.test.mjs` "küçük boy simge takımı")
+iki takımın sırasını, türetme özetini, eşik ile madalyon oranının kodda ve stilde aynı olduğunu sınar.
+
+**Harita işaret atlasıyla üslup** (`varlik/harita/isaret.webp`: şehir ve kale işaretleri). Atlas kalın mürekkep
+çizgili, düz boyalı işaretlerden oluşur ve koddan çizilmiş çizgi simge takımıyla (`varlik/ikon/ikonlar.svg`; aynı
+`sehir-1..3`, `kale-1..4` biçimleri) tek çizim dilindedir. Boyalı takım (ham7) kalem ve sulu boya üslubundadır;
+haritada karşılığı boyalı süsler ve hükümdar madalyonlarıdır. İkisinin ortak yanı mürekkep rengi, krem kâğıt ve kiremit
+kırmızısıdır. Küçük boy takım boyalı simgeleri küçük boyda koyu ve kalın çizgiye yaklaştırdığı için, işaret atlasının
+ağırlığına en çok orada yaklaşır. Tam aynı üslup değildir: boyalı takım Grok çizimi, işaret atlası bizim çizimimizdir.
+İkisini tek üsluba indirmek isteyen karar (bütün oyun kavramlarını çizgi simgeye çevirmek ya da işaretleri boyalı
+çizdirmek) kullanıcınındır; bu sürümde ikisi de yerinde bırakıldı.

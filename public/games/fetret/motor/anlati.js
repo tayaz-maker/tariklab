@@ -280,6 +280,8 @@ export function metinSorunlari(hamMetin, olguMetni, veri) {
   // Türkçe metinde Latin dışı harf ve Batı rakamı dışında rakam olmaz (Kiril benzeri harf, Arap rakamı atlatması).
   if (/[\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Han}]/u.test(metin)) s.push("yabancı yazı");
   if (/[^\P{Nd}0-9]/u.test(metin)) s.push("yabancı rakam");
+  // Resim karakteri (emoji, bayrak, tuş kutusu): oyunda sistem emojisi yoktur, anlatıya da girmez.
+  if (/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\ufe0f\u20e3]/u.test(metin)) s.push("resim karakteri");
   if (YAZIYLA_YIL.test(metin)) s.push("yazıyla yıl");
   for (const k of ROL_DISI) if (k.test(metin)) s.push(`rol dışı: ${k.source}`);
   if (new Set((metin.match(YABANCI) ?? []).map((x) => x.toLowerCase())).size >= 3) s.push("yabancı dil");

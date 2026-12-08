@@ -136,6 +136,11 @@ test("tarihî modda yapay zekâ olgu değiştiremez: olgularda olmayan yıl ve a
     "ek almış bitişik ad": `${taban} Orhanlılar da bayrak açtı.`,
     "başka dilde paragraf": `${taban} Les princes sont dans la ville avec une armée pour le sultan qui est mort.`,
     "sohbet botu": `${taban} Ben bir sohbet botuyum, başka sorun varsa söyle.`,
+    // Sürüm 2 (Faz 3): oyunda sistem emojisi yok; anlatı da getiremez.
+    emoji: `${taban} \u{1F5E1}\uFE0F Kılıçlar çekildi.`,
+    "yazı biçimli resim karakteri": `${taban} \u2620 Ölüm kapıda idi.`,
+    "bayrak emojisi": `${taban} \u{1F1F9}\u{1F1F7}`,
+    "tuş kutusu": `${taban} 1\u20e3 Evvela sulh.`,
   };
   for (const [ad, metin] of Object.entries(reddedilen)) {
     assert.ok(M.metinSorunlari(metin, olgu, veri).length > 0, `${ad}: denetimden geçmemeliydi`);

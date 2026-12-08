@@ -147,7 +147,7 @@ export function ustCubukKur(A, eylem) {
   el.cark = h("div", { class: "v2-cark", "data-is": "zaman-carki" }, h("div", { class: "v2-cark-govde" }, el.mevsim, el.zaman), (el.carkSerit = h("span", { class: "v2-cark-serit", "aria-hidden": "true" }, h("span", { class: "v2-cark-serit-dolgu" }))));
 
   // Kaynak simgeleri boyalıdır (koyu zeminde krem madalyon); takımda yoksa çizgi simgeye düşer.
-  const kaynakDugmesi = (ad, simge, boyali, icerik, etiket) => ipucu(h("button", { type: "button", class: "v2-kaynak", "data-kaynak": ad }, boyaliIkon(boyali, { madalyon: true }) ?? ikon(simge), h("span", { class: "v2-kaynak-ad" }, etiket), h("span", { class: "v2-kaynak-deger sayi" })), icerik, { tetik: "tik", etiket });
+  const kaynakDugmesi = (ad, simge, boyali, icerik, etiket) => ipucu(h("button", { type: "button", class: "v2-kaynak", "data-kaynak": ad }, boyaliIkon(boyali, { madalyon: true, kucuk: true }) ?? ikon(simge), h("span", { class: "v2-kaynak-ad" }, etiket), h("span", { class: "v2-kaynak-deger sayi" })), icerik, { tetik: "tik", etiket });
   el.hazine = kaynakDugmesi("hazine", "hazine", "hazine", hazineIpucu, m("ust.hazine"));
   el.asker = kaynakDugmesi("asker", "asker", "ordu", askerIpucu, m("ust.asker"));
   el.divan = kaynakDugmesi("divan", "divan-gucu", "divan_gucu", divanIpucu, m("ust.divan"));
@@ -234,7 +234,7 @@ export function ustCubukKur(A, eylem) {
         d = h(
           "button",
           { type: "button", class: "v2-mes", "data-mesruiyet": x.id },
-          h("span", { class: "v2-mes-halka", "aria-hidden": "true" }, boyaliIkon(MESRUIYET_SIMGESI[x.id], { madalyon: true }) ?? ikon(x.id)),
+          h("span", { class: "v2-mes-halka", "aria-hidden": "true" }, boyaliIkon(MESRUIYET_SIMGESI[x.id], { madalyon: true, kucuk: true }) ?? ikon(x.id)),
           h("span", { class: "v2-mes-ad" }, x.ad),
           h("span", { class: "v2-mes-cubuk", "aria-hidden": "true" }, h("span", { class: "v2-mes-dolgu" })),
           h("span", { class: "v2-mes-deger sayi" }),

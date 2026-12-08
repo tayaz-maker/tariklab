@@ -3,6 +3,7 @@
 // Dayanak: docs/fetret/BRIEF.md §8, §11.3, §12.4; docs/fetret/05-ui-kilavuzu.md §2-4; docs/fetret/LICENSES.md.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -442,7 +443,7 @@ test("boyalı simge takımı: kaynak koddaki sıra, takım kaydı ve resmin öl�
 test("boyalı simge: arayüzün istediği her simge takımda var", async () => {
   const { BOYALI_IKONLAR } = await import("../public/games/fetret/tasarim/boyali-ikon.js");
   const istenen = new Set();
-  for (const f of ["paneller.js", "pencere.js", "ust-cubuk.js"]) {
+  for (const f of ["paneller.js", "pencere.js", "ust-cubuk.js", "secim.js"]) {
     const metin = oku(join(OYUN, "arayuz/v2", f));
     for (const m of metin.matchAll(/boyaliIkon\("([a-z_]+)"/g)) istenen.add(m[1]);
     for (const m of metin.matchAll(/\bcip\("([a-z_]+)"/g)) istenen.add(m[1]);
@@ -456,8 +457,11 @@ test("boyalı simge: arayüzün istediği her simge takımda var", async () => {
 
 test("arayüz resimleri: başlık resimleri 3:1, iki boyda ve bütçe içinde; kayıtta ham kaynağı var", () => {
   const klasor = join(VARLIK, "arayuz");
-  // İki kayıt: ham7 takımı (DONUSUM.json) ve PARTİ 17 düzeltmelerinden eklenenler (DONUSUM-ham9.json).
-  const donusum = { dosyalar: { ...JSON.parse(oku(join(klasor, "DONUSUM.json"))).dosyalar, ...JSON.parse(oku(join(klasor, "DONUSUM-ham9.json"))).dosyalar } };
+  // Üç kayıt: ham7 takımı (DONUSUM.json), PARTİ 17 düzeltmelerinden eklenenler (DONUSUM-ham9.json) ve simge takımının
+  // küçük boy sürümü (DONUSUM-kucuk.json).
+  const kayitlar = readdirSync(klasor).filter((f) => /^DONUSUM.*\.json$/.test(f));
+  assert.deepEqual(kayitlar.sort(), ["DONUSUM-ham9.json", "DONUSUM-kucuk.json", "DONUSUM.json"]);
+  const donusum = { dosyalar: Object.assign({}, ...kayitlar.map((f) => JSON.parse(oku(join(klasor, f))).dosyalar)) };
   const dosyalar = readdirSync(klasor).filter((f) => f.endsWith(".webp"));
   for (const f of dosyalar) {
     const kayit = donusum.dosyalar[f];
@@ -478,6 +482,98 @@ test("arayüz resimleri: başlık resimleri 3:1, iki boyda ve bütçe içinde; k
   // Klasörün tamamı 600 KB'ı geçmez.
   const toplam = readdirSync(klasor).reduce((t, f) => t + statSync(join(klasor, f)).size, 0);
   assert.ok(toplam <= 600 * 1024, `varlik/arayuz ${toplam} bayt > 600 KB`);
+});
+
+test("küçük boy simge takımı: ana takımdan türetilmiş, aynı sırada; eşik ve madalyon oranı kod ile stilde aynı", async () => {
+  const { BOYALI_IKONLAR, BOYALI_SUTUN, BOYALI_KUCUK_ESIK, BOYALI_MADALYON_ORAN, boyaliIkon } = await import("../public/games/fetret/tasarim/boyali-ikon.js");
+  const klasor = join(VARLIK, "arayuz");
+  const kayit = JSON.parse(oku(join(klasor, "DONUSUM-kucuk.json"))).dosyalar["ikonlar@kucuk.webp"];
+  const ana = JSON.parse(oku(join(klasor, "DONUSUM.json"))).dosyalar["ikonlar.webp"];
+  // Yeni ham kaynak yok: ham kaynaklar ana takımınkilerle aynı; türetildiği dosya bugünkü ikonlar.webp.
+  assert.deepEqual(kayit.kaynak, ana.kaynak);
+  assert.deepEqual(kayit.kaynakSha256, ana.kaynakSha256);
+  assert.equal(kayit.turetildi.dosya, "ikonlar.webp");
+  assert.equal(kayit.turetildi.sha256, createHash("sha256").update(readFileSync(join(klasor, "ikonlar.webp"))).digest("hex"), "ikonlar.webp değişti: python3 -I scripts/fetret-simge-kucuk.py public/games/fetret");
+  // Aynı sıra ve sütun: hücre boyu küçük, satır ve sütun sayısı ana takımla aynı.
+  const b = readFileSync(join(klasor, "ikonlar@kucuk.webp"));
+  const satir = Math.ceil(BOYALI_IKONLAR.length / BOYALI_SUTUN);
+  assert.deepEqual(webpBoyut(b), { en: BOYALI_SUTUN * kayit.hucre, boy: satir * kayit.hucre });
+  assert.deepEqual(kayit.boyut, [BOYALI_SUTUN * kayit.hucre, satir * kayit.hucre]);
+  assert.ok(b.length <= 80 * 1024, `ikonlar@kucuk.webp ${b.length} bayt > 80 KB`);
+  // Hücre, eşiğin altındaki en büyük gösterimi 2x ekranda büyütmeden karşılar (eşik 1,6 rem = 25,6 px; 2x = 51 px).
+  assert.ok(kayit.hucre >= BOYALI_KUCUK_ESIK * 16 * 2, `küçük boy hücresi ${kayit.hucre} px, 2x ekranda bulanır`);
+  // Stil: küçük boy sınıfı ikinci dosyayı gösterir; madalyonda takım yalnız iç kutuda boyanır (komşu hücre taşmaz).
+  const stil = oku(join(OYUN, "tasarim/temel.css"));
+  assert.match(stil, /\.pikon-kucuk \{\s*background-image: url\("\.\.\/varlik\/arayuz\/ikonlar@kucuk\.webp"\);\s*\}/);
+  const madalyon = stil.match(/\.pikon-madalyon \{([^}]*)\}/)[1];
+  assert.equal(Number(madalyon.match(/--pikon-ic: calc\(var\(--pikon-boy\) \* ([0-9.]+)\);/)[1]), BOYALI_MADALYON_ORAN);
+  assert.match(madalyon, /background-clip: content-box, border-box;/);
+  assert.match(madalyon, /background-origin: content-box, border-box;/);
+  assert.match(madalyon, /padding: calc\(\(var\(--pikon-boy\) - var\(--pikon-ic\)\) \/ 2\);/);
+  assert.match(madalyon, new RegExp(`calc\\(${BOYALI_SUTUN} \\* var\\(--pikon-ic\\)\\) auto`));
+  assert.match(stil, /\.pikon-madalyon\.pikon-kucuk \{\s*background-image: url\("\.\.\/varlik\/arayuz\/ikonlar@kucuk\.webp"\), linear-gradient\(var\(--renk-kagit\), var\(--renk-kagit\)\);\s*\}/);
+  // Kod: boy verilirse takım eşiğe göre seçilir (madalyonda iç boy sayılır); `kucuk` açıkça verilirse o geçerlidir.
+  const onceki = globalThis.document;
+  globalThis.document = { createElement: () => ({ className: "", style: { setProperty() {} }, dataset: {}, setAttribute() {} }) };
+  try {
+    const kucukMu = (secenek) => boyaliIkon("hazine", secenek).className.split(" ").includes("pikon-kucuk");
+    assert.equal(kucukMu({ boy: 1.5 }), true);
+    assert.equal(kucukMu({ boy: BOYALI_KUCUK_ESIK }), false);
+    assert.equal(kucukMu({ boy: 1.75 }), false);
+    assert.equal(kucukMu({ boy: 2, madalyon: true }), true, "2 rem madalyonun içi 25 px");
+    assert.equal(kucukMu({ boy: 2.25, madalyon: true }), false);
+    assert.equal(kucukMu({}), false, "boy CSS'ten geliyorsa çağıran söyler");
+    assert.equal(kucukMu({ madalyon: true, kucuk: true }), true);
+    assert.equal(kucukMu({ boy: 1.25, kucuk: false }), false);
+    assert.equal(boyaliIkon("boyle-bir-simge-yok", { boy: 1.5 }), null);
+  } finally {
+    globalThis.document = onceki;
+  }
+  // Üst çubuk: kaynak ve meşruiyet madalyonları (içi 26 px altı) küçük boy takımı açıkça ister; mevsim madalyonu ana
+  // takımda kalır, yalnız yatay telefonda (2 rem) stil küçük boy takıma çevirir.
+  const ust = oku(join(OYUN, "arayuz/v2/ust-cubuk.js"));
+  assert.equal([...ust.matchAll(/boyaliIkon\([^)]*\{ madalyon: true, kucuk: true \}\)/g)].length, 2);
+  assert.match(ust, /boyaliIkon\(mevsimKodu, \{ madalyon: true \}\)/);
+  const ek = oku(join(OYUN, "arayuz/v2/v2-ek.css"));
+  const mevsim = [...ek.matchAll(/\.v2-cark-mevsim \.pikon \{([^}]*)\}/g)].map((m) => m[1]);
+  assert.equal(mevsim.length, 3);
+  for (const kural of mevsim) {
+    const rem = Number(kural.match(/--pikon-boy: ([0-9.]+)rem;/)[1]);
+    const kucuk = /ikonlar@kucuk\.webp/.test(kural);
+    assert.equal(kucuk, rem * BOYALI_MADALYON_ORAN < BOYALI_KUCUK_ESIK, `mevsim madalyonu ${rem} rem: takım boya uymuyor`);
+  }
+});
+
+test("sistem emojisi yok: oyunun hiçbir dosyasında emoji olarak çizilebilecek karakter kalmadı", () => {
+  // Faz 3: arayüzde resim karakteri yerine boyalı simge (tasarim/boyali-ikon.js) ve çizgi simge (tasarim/ikon.js)
+  // kullanılır. Emoji çizimi olan her karakter (Extended_Pictographic), bayrak harfi, ten rengi, emoji seçici (U+FE0F)
+  // ve tuş kutusu (U+20E3) yasaktır. Tek istisna: hemen ardından yazı biçimi seçici (U+FE0E; CSS'te \fe0e) gelen
+  // karakter, çünkü o her yerde yazı olarak çizilir (eski arayüzün zaman çarkındaki üçgen).
+  const UZANTI = /\.(?:js|mjs|css|html|json|svg|txt|md|webmanifest)$/;
+  const RESIM = /[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\ufe0f\u20e3]/gu;
+  const bulunan = [];
+  let dosyaSayisi = 0;
+  const gez = (klasor) => {
+    for (const f of readdirSync(klasor, { withFileTypes: true })) {
+      const yol = join(klasor, f.name);
+      if (f.isDirectory()) gez(yol);
+      else if (UZANTI.test(f.name)) {
+        dosyaSayisi++;
+        const metin = oku(yol);
+        for (const m of metin.matchAll(RESIM)) {
+          const ardi = metin.slice(m.index + m[0].length, m.index + m[0].length + 6);
+          if (ardi.startsWith("\ufe0e") || /^\\fe0e\b/i.test(ardi)) continue;
+          bulunan.push(`${relative(OYUN, yol)}:${metin.slice(0, m.index).split("\n").length} U+${m[0].codePointAt(0).toString(16).toUpperCase()}`);
+        }
+      }
+    }
+  };
+  gez(OYUN);
+  assert.ok(dosyaSayisi > 150, `oyun dosyaları okunamadı (${dosyaSayisi})`);
+  assert.deepEqual(bulunan, []);
+  // Tarama kendisi çalışıyor mu: bilinen örnekler yakalanır, yazı işaretleri yakalanmaz.
+  for (const x of ["\u{1F4B0}", "\u2694\uFE0F", "\u2620", "\u{1F1F9}\u{1F1F7}", "1\uFE0F\u20E3", "\u25B6"]) assert.ok(x.match(RESIM), x);
+  for (const x of ["\u25B2 \u25BC \u25C6 \u2022 \u2192 \u2190 \u2191 \u2193 \u2713 \u00D7 \u2026 \u2013 \u275A", "Çelebi Mehmed 1402-1413"]) assert.equal(x.match(RESIM), null, x);
 });
 
 test("pencere çerçevesi ve mühür: resimler ölçüsünde, stil dilimi kayıtla aynı, mühür süs olarak bağlı", () => {

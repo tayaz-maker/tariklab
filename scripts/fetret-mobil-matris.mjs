@@ -45,9 +45,15 @@
 //   8) çizilen her arayüz simgesi (<use href="ikonlar.svg#…">) simge kümesinde var (eksik simge sessizce boş çizilirdi)
 //   9) yatay telefonda üst çubuk en çok iki satır
 //  10) hiçbir öğede title özniteliği yok; görünen her iletişim kutusunun (dialog) adı, ipucu sayfasının başlığı var
+//  11) görünen her simgenin (boyalı .pikon, çizgi svg.ikon) erişilebilir adı var: ya kendisi adlıdır (role="img" ve
+//      aria-label) ya da süstür (aria-hidden) ve adı yanındadır (içinde durduğu denetimin adı ya da yazısı; denetimin
+//      dışındaysa en yakın üç atasından birinin yazısı). 14 px'ten küçük simge yok.
+//  12) boyalı simge boyuna uyan takımdan çizilir: simgenin kendisi (madalyonda iç boy) eşiğin (tasarim/boyali-ikon.js
+//      BOYALI_KUCUK_ESIK) altındaysa küçük boy takım (ikonlar@kucuk.webp), değilse ana takım (ikonlar.webp)
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
 
@@ -82,6 +88,10 @@ const TUM_BOYLAR = [...BOYLAR, ...EK_BOYLAR];
 const SEHZADELER = ["mehmed", "musa", "isa", "suleyman"];
 const SIMGELER = [...readFileSync(resolve(kok, "games/fetret/varlik/ikon/ikonlar.svg"), "utf8").matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);
 assert.ok(SIMGELER.length >= 89, `simge kümesi okunamadı (${SIMGELER.length})`);
+// Boyalı simgede küçük boy takımın eşiği (px) ve madalyonun iç oranı: oyunun kendi sabitleri.
+const { BOYALI_KUCUK_ESIK, BOYALI_MADALYON_ORAN } = await import(pathToFileURL(resolve(kok, "games/fetret/tasarim/boyali-ikon.js")).href);
+const PIKON = { esik: BOYALI_KUCUK_ESIK * 16, oran: BOYALI_MADALYON_ORAN };
+assert.ok(PIKON.esik >= 20 && PIKON.esik <= 32 && PIKON.oran > 0.5 && PIKON.oran < 1, `boyalı simge sabitleri okunamadı: ${JSON.stringify(PIKON)}`);
 const TOHUM = "matris";
 const tekBoy = arg("boy", null);
 const boylar = tekBoy ? TUM_BOYLAR.filter(([g, y]) => `${g}x${y}` === tekBoy) : TUM_BOYLAR;
@@ -112,9 +122,10 @@ async function otur(sayfa, ms = 350) {
 /**
  * Yerleşim, okunurluk ve dokunma denetimleri. Sayfanın içinde çalışır; sorunları dizi olarak döner.
  * `oyun` true ise HUD portresi de denetlenir. `simgeler`: simge kümesindeki kimlikler. `ustSatir`: üst çubuğun en çok
- * satır sayısı (yalnız yatay telefonda verilir; öbür düzenlerde üst çubuk kendi satırlarına ayrılır).
+ * satır sayısı (yalnız yatay telefonda verilir; öbür düzenlerde üst çubuk kendi satırlarına ayrılır). `pikon`: boyalı
+ * simgede küçük boy takımın eşiği (px) ve madalyonun iç oranı.
  */
-function matrisDenetle({ oyun, simgeler, ustSatir = null }) {
+function matrisDenetle({ oyun, simgeler, pikon, ustSatir = null }) {
   const sorunlar = [];
   const W = innerWidth;
   const H = innerHeight;
@@ -417,6 +428,47 @@ function matrisDenetle({ oyun, simgeler, ustSatir = null }) {
     const id = href.split("#")[1];
     if (!simgeler.includes(id)) sorunlar.push(`eksik simge: ${id}`);
   }
+  // Ad ve boy (yukarıda 11 ve 12). inert öğeler yardımcı teknolojiye kapalıdır; yoklanmaz.
+  const tumYazi = (e) => (e.innerText ?? e.textContent ?? "").replace(/\s+/g, " ").trim();
+  const etiketi = (e) =>
+    (e.getAttribute("aria-label") ?? "").trim() ||
+    (e.getAttribute("aria-labelledby") ?? "")
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ")
+      .trim();
+  for (const x of document.querySelectorAll(".pikon, svg.ikon")) {
+    if (!gorunur(x) || x.closest("[inert]")) continue;
+    const boyali = x.classList.contains("pikon");
+    const r = x.getBoundingClientRect();
+    const boy = Math.min(r.width, r.height);
+    const simge = x.dataset.pikon ?? x.querySelector("use")?.getAttribute("href")?.split("#ikon-")[1] ?? "?";
+    const yer = `${boyali ? "boyalı" : "çizgi"} simge ${simge} (${ad(x.parentElement)})`;
+    if (boy < 14 - 0.01) sorunlar.push(`14 px altı simge ${boy.toFixed(1)} px: ${yer}`);
+    if (boyali) {
+      const ic = r.width * (x.classList.contains("pikon-madalyon") ? pikon.oran : 1);
+      const kucukTakim = getComputedStyle(x).backgroundImage.includes("ikonlar@kucuk");
+      if (ic < pikon.esik - 0.5 && !kucukTakim) sorunlar.push(`küçük simge ana takımdan (${ic.toFixed(1)} px < ${pikon.esik}): ${yer}`);
+      if (ic >= pikon.esik + 0.5 && kucukTakim) sorunlar.push(`büyük simge küçük boy takımdan (${ic.toFixed(1)} px >= ${pikon.esik}): ${yer}`);
+    }
+    if (x.getAttribute("role") === "img") {
+      if (!etiketi(x)) sorunlar.push(`adsız simge (role=img, etiket yok): ${yer}`);
+      continue;
+    }
+    if (x.getAttribute("aria-hidden") !== "true") {
+      sorunlar.push(`simge ne adlı ne süs (role=img ya da aria-hidden yok): ${yer}`);
+      continue;
+    }
+    const kap = x.closest('button, a[href], summary, label, [role="button"], [role="tab"], [role="menuitem"], [role="radio"], [role="img"], [role="progressbar"], [role="meter"], [aria-label]');
+    if (kap) {
+      if (!etiketi(kap) && !tumYazi(kap)) sorunlar.push(`simgenin denetimi adsız: ${yer}`);
+      continue;
+    }
+    let ata = x.parentElement;
+    let adli = false;
+    for (let i = 0; i < 3 && ata && !adli; i++, ata = ata.parentElement) adli = !!tumYazi(ata);
+    if (!adli) sorunlar.push(`simgenin yanında adı yok: ${yer}`);
+  }
 
   // Denetim kaydırmalarını geri al.
   for (const [e, [x, y]] of kaydirilan) {
@@ -464,7 +516,7 @@ async function durumDenetle({ sayfa, hatalar, g, y, durum, oyun, sonuc }) {
   // Kısa bildirimler geçicidir; denetimi örtmesin diye kaldırılır.
   await sayfa.evaluate(() => document.querySelectorAll(".v2-bildirim").forEach((b) => b.remove()));
   await sayfa.screenshot({ path: resolve(cikti, `v2-${durum}-${g}x${y}.png`), fullPage: durum === "secim" });
-  const sorunlar = await sayfa.evaluate(matrisDenetle, { oyun, simgeler: SIMGELER, ustSatir: ustSatirSiniri(g, y) });
+  const sorunlar = await sayfa.evaluate(matrisDenetle, { oyun, simgeler: SIMGELER, pikon: PIKON, ustSatir: ustSatirSiniri(g, y) });
   const anahtar = `${g}x${y} ${durum}`;
   sonuc.push({ boy: `${g}x${y}`, durum, sorun: sorunlar.length, hata: hatalar.length });
   return [...hatalar.splice(0).map((h) => `${anahtar}: ${h}`), ...sorunlar.map((s) => `${anahtar}: ${s}`)];
@@ -982,8 +1034,35 @@ sonuc.push({ davranis: davranis.join("; ") });
     adsiz.textContent = "d";
     adsiz.style.cssText = "position:fixed;left:8px;top:10%;color:#000;background:#fff";
     document.body.append(adsiz);
+    // Simgeler: yazısız üç kat kabın içinde (yakında ad yok). Sırayla: ana takımdan çizilen küçük simge (adı var),
+    // küçük boy takımdan çizilen büyük simge (adı var), etiketsiz role=img, ne adlı ne süs, süs ama yanında adı yok,
+    // 14 px altı (adı var).
+    const simgeKabi = document.createElement("div");
+    simgeKabi.dataset.is = "oz-simgeler";
+    simgeKabi.style.cssText = "position:fixed;left:250px;top:30%;display:grid;gap:4px;background:#fff";
+    const ic = simgeKabi.appendChild(document.createElement("div")).appendChild(document.createElement("div"));
+    ic.style.cssText = "display:grid;gap:4px";
+    const simge = (kod, { boy, sinif = "", rol = null, etiket = null, gizli = false }) => {
+      const x = document.createElement("span");
+      x.className = `pikon ${sinif}`.trim();
+      x.dataset.pikon = kod;
+      x.style.cssText = `--pikon-boy:${boy}px;--sx:0;--sy:0`;
+      if (rol) x.setAttribute("role", rol);
+      if (etiket) x.setAttribute("aria-label", etiket);
+      if (gizli) x.setAttribute("aria-hidden", "true");
+      ic.append(x);
+    };
+    simge("oz-ana-kucuk", { boy: 18, rol: "img", etiket: "Hazine" });
+    simge("oz-kucuk-buyuk", { boy: 32, sinif: "pikon-kucuk", rol: "img", etiket: "Hazine" });
+    simge("oz-etiketsiz", { boy: 18, sinif: "pikon-kucuk", rol: "img" });
+    simge("oz-belirsiz", { boy: 18, sinif: "pikon-kucuk" });
+    simge("oz-yalniz", { boy: 18, sinif: "pikon-kucuk", gizli: true });
+    simge("oz-minik", { boy: 12, sinif: "pikon-kucuk", rol: "img", etiket: "Hazine" });
+    // Doğru kullanım: küçük boy takımdan 18 px, adı var. Kusur sayılmamalı.
+    simge("oz-dogru", { boy: 18, sinif: "pikon-kucuk", rol: "img", etiket: "Hazine" });
+    document.body.append(simgeKabi);
   });
-  const sorunlar = await sayfa.evaluate(matrisDenetle, { oyun: true, simgeler: SIMGELER });
+  const sorunlar = await sayfa.evaluate(matrisDenetle, { oyun: true, simgeler: SIMGELER, pikon: PIKON });
   const beklenen = [
     [/^yatay taşma \(gizli\): body/, "gizli yatay taşma"],
     [/küçük dokunma hedefi 30x30: button\[oz-kucuk\]/, "küçük hedef"],
@@ -997,11 +1076,21 @@ sonuc.push({ davranis: davranis.join("; ") });
     [/title özniteliği: p\[oz-title\]/, "title özniteliği"],
     [/adsız iletişim kutusu: div\[oz-adsiz\]/, "adsız iletişim kutusu"],
     [/üst üste binme: span\[oz-kenar-alti\] .*üstünde div\[oz-cerceve\]/, "çerçevenin altında kalan yazı"],
+    [/^küçük simge ana takımdan \(18\.0 px < [0-9.]+\): boyalı simge oz-ana-kucuk/, "ana takımdan çizilen küçük simge"],
+    [/^büyük simge küçük boy takımdan \(32\.0 px >= [0-9.]+\): boyalı simge oz-kucuk-buyuk/, "küçük boy takımdan çizilen büyük simge"],
+    [/^adsız simge \(role=img, etiket yok\): boyalı simge oz-etiketsiz/, "etiketsiz simge"],
+    [/^simge ne adlı ne süs .*: boyalı simge oz-belirsiz/, "ne adlı ne süs simge"],
+    [/^simgenin yanında adı yok: boyalı simge oz-yalniz/, "yanında adı olmayan süs simge"],
+    [/^14 px altı simge 12\.0 px: boyalı simge oz-minik/, "14 px altı simge"],
   ];
   for (const [desen, ad] of beklenen) assert.ok(sorunlar.some((s) => desen.test(s)), `öz sınama: "${ad}" yakalanmadı.\n${sorunlar.join("\n")}`);
   // Yanlış alarm olmamalı: kalın kenarlıklı kaydırma kabının satırları kaydırılınca görünür, kusur sayılmaz.
   assert.deepEqual(sorunlar.filter((s) => /span\[oz-satir\]/.test(s)), [], "öz sınama: kalın kenarlıklı kaydırma kabının satırı kusurlu sayıldı");
   beklenen.push([/kalın kenarlık/, "kalın kenarlıklı kaydırma kabında yanlış alarm yok"]);
+  // Simge denetimleri yalnız kendi kusurunu söyler: doğru kullanılan simge ve her düzeneğin öbür ölçütleri temiz.
+  const simgeSorun = sorunlar.filter((x) => /simge oz-/.test(x)).map((x) => x.replace(/ \(div\)$/, ""));
+  assert.equal(simgeSorun.length, 6, `öz sınama: simge düzenekleri altı kusur vermeliydi.\n${simgeSorun.join("\n")}`);
+  beklenen.push([/doğru simge/, "doğru kullanılan simgede yanlış alarm yok"]);
   await baglam.close();
 
   // Yatay telefonda üç satıra inen üst çubuk (üst çubuğa iki tam satırlık öğe eklenir: bugünkü motorda çubuk tek satırdır).
@@ -1011,7 +1100,7 @@ sonuc.push({ davranis: davranis.join("; ") });
   await s2.waitForSelector("[data-is=oyun]", { timeout: 15000 });
   if (await s2.$("[data-is=karar-sakla]")) await s2.click("[data-is=karar-sakla]");
   await otur(s2);
-  const once = await s2.evaluate(matrisDenetle, { oyun: true, simgeler: SIMGELER, ustSatir: 2 });
+  const once = await s2.evaluate(matrisDenetle, { oyun: true, simgeler: SIMGELER, pikon: PIKON, ustSatir: 2 });
   assert.ok(!once.some((s) => /^üst çubuk/.test(s)), `öz sınama: temiz üst çubuk üç satır sayıldı.\n${once.join("\n")}`);
   await s2.evaluate(() => {
     for (let i = 0; i < 2; i++) {
@@ -1020,7 +1109,7 @@ sonuc.push({ davranis: davranis.join("; ") });
       document.querySelector("[data-is=ust-cubuk]").append(genis);
     }
   });
-  const sonra = await s2.evaluate(matrisDenetle, { oyun: true, simgeler: SIMGELER, ustSatir: 2 });
+  const sonra = await s2.evaluate(matrisDenetle, { oyun: true, simgeler: SIMGELER, pikon: PIKON, ustSatir: 2 });
   beklenen.push([/^üst çubuk [3-9] satır/, "üç satıra inen üst çubuk"]);
   assert.ok(sonra.some((s) => /^üst çubuk [3-9] satır/.test(s)), `öz sınama: "üç satıra inen üst çubuk" yakalanmadı.\n${sonra.join("\n")}`);
   await yatay.close();

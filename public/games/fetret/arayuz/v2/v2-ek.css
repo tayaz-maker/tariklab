@@ -1259,8 +1259,12 @@ p.v2-cip {
     font-size: var(--boy-govde);
   }
 
+  /* Mevsim madalyonu burada 2 rem: simgenin kendisi 25 px, küçük boy takımın eşiğinin (1,6 rem) altında. Öbür
+     düzenlerde (2,25 ve 2,5 rem) ana takım kalır. Katmanlar temel.css `.pikon-madalyon.pikon-kucuk` ile aynıdır. */
   .v2-cark-mevsim .pikon {
     --pikon-boy: 2rem;
+
+    background-image: url("../../varlik/arayuz/ikonlar@kucuk.webp"), linear-gradient(var(--renk-kagit), var(--renk-kagit));
   }
 
   .v2-cark .v2-tarih-alt {
