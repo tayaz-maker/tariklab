@@ -152,9 +152,17 @@
     }
   },
   "istenen": {
-    "aciklama": "Yeniden çizim bekleyen görsel kalmadı: PARTİ 19 (ham11, PR #406) bekleyen dokuz sahnenin hepsini getirdi, hepsi denetimden geçti (docs/fetret/gorsel/surum-2/SAHNE-DENETIM.md §6) ve 'kartEslemesi' uygulandı.",
+    "aciklama": "Çizilmesi istenen sahneler. Sürüm 2'nin bekleyenleri PARTİ 19 (ham11, PR #406) ile geldi ve uygulandı. Sürüm 3 (faz B): hekim sahnesi istendi (hasta başında bir hekim, nabız tutar ya da ilaç verir; dönem giysisi). Gelene dek 'kartEslemesi' altındaki üç kart en yakın sahneyi taşır: iki hastalık kartı genel.hasta_cocuk (yatakta yatan hasta), yabancı hekim genel.elci. Sahne gelince bu kartların 'gorsel' alanı genel.hekim olur.",
     "kr": [],
-    "genel": [],
-    "kartEslemesi": {}
+    "genel": [
+      "genel.hekim"
+    ],
+    "kartEslemesi": {
+      "genel.hekim": [
+        "olay_atesli_hastalik",
+        "olay_hatunun_rahatsizligi",
+        "olay_yabanci_hekim"
+      ]
+    }
   }
 }

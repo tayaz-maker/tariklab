@@ -224,6 +224,15 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   **Sıklık tavanı:** bir şehzadeye rastgele olay ortalama 220 günde birden sık gelmez (`OLAY.tavanGun`,
   `olayOlasiligi`); havuz büyüdükçe sıklık değil çeşit artar. Tavan olmadan 45 olayla dört şehzadeye yılda 8 olay
   düşüyordu. Ölçüm (300 oyun, `dogrulama`): Süleyman %28,7, Mehmed %29,3, Musa %14, İsa %5,7; dördü de bantta.
+- **Rastgele olay havuzu tamam (sürüm 3 Faz B):** 85 yeni olay yazıldı; havuz 90 rastgele olay (il_halk 18, ordu
+  14, saray 14, uc 10, ulema 10, ticaret 10, dis_saray 8, hazine 6) ve 40 kişisel olay (`kume: "kisisel"`); kart
+  sayısı 391. Hepsi `KURGU` kaynaklı, `alternatif` etiketli, saray dilinde; kaynak notu "Kurgusal oyun olayı; belgeli
+  bir olaya dayanmaz" der, kişisel olaylarda şehzadenin huyu hakkında hüküm verilmez. Her olay bir `genel.*` sahnesi
+  taşır; hekim sahnesi olmadığı için üç olay yakın sahneyi kullanır ve `genel.hekim` `olay_gorselleri.json > istenen`
+  listesindedir. `OLAY.tavanGun` (220) değişmedi. Ölçüm (300 oyun, `dogrulama`): Süleyman %30, Mehmed %29,3, Musa
+  %13,7, İsa %6; dördü de bantta. Havuz üç katına çıkınca bot ölçümü yaklaşık iki kat yavaşladı (her gün her olayın
+  koşuluna bakılıyor); `kosulSaglar` sahip olunan illeri ve rakip sayısını artık yalnız gerektiğinde hesaplar (aynı
+  tohumla sonuç aynı, yaklaşık %30 daha hızlı).
 - **Oyun sonu kuralları (PR-1g, `motor/oyunsonu.js`):**
   **Ana hedef:** her şehzadenin bir ana hedefi var (`oyun_verisi.json > sehzadeler[].anaHedef`; `alternatif` etiketli,
   `KURGU` kaynaklı). Oyuncu koşulu dört mevsim üst üste tutarsa oyun zaferle biter (`sonuc.alt: "hedef"`); rakipler ana
@@ -264,7 +273,9 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
 - **Saray dili (ilk parti):** 34 örnek olayın başlığı, anlatısı ve seçenek adları ile 28 kararın `soz` satırı saray
   diliyle yeniden yazıldı (kural: `KART_KILAVUZU.md` §10). Etki satırları, düğme adları, ipuçları ve "Tarihte" notları
   sade kaldı; altı kararın adı açıklamalı oldu ("Olağanüstü vergi topla (salma)" gibi). **İkinci parti:** kalan 272 kart ve 74 kişinin tanıtım satırı da
-  yazıldı (`kisiSozleri`, `veri.kisiSozu`); 306 kartın tümü artık bu üslupta. EN/PL çevirisi sonraya kaldı.
+  yazıldı (`kisiSozleri`, `veri.kisiSozu`); 306 kartın tümü artık bu üslupta (sürüm 3'te eklenen 85 olay da). EN/PL çevirisi sürüm 3 Faz C'de: ilk parçada
+  28 karar sözü, 74 kişi sözü ve rolü, şehzade tanıtımları, tarih özetleri, saray tanıtımları, epilog, 29 tarihî
+  olayın adı, özeti ve notu ile 71 kronoloji özeti `veri/ceviri/en|pl.json`'a girdi; kartlar sonraki parçalarda.
 - **Alternatif Tarih dengesi kapandı (K-114):** ayarsız D paketi kalıcı, yeni tur yok. Bilinen eksik: Süleyman %28,
   Mehmed %20,5, Musa %24,5, İsa %17,3 (1000'er oyun). Metinlerde "eşit şans" denmez; senaryo açıklaması
   (`veri.senaryo.alternatif.aciklama`) "Dört şehzade benzer güçle, farklı dağılımla başlar" der. Alan adları değişmedi.

@@ -43,10 +43,16 @@ test("rastgele olay: her biri bir kümededir, kurgudur ve tarih iddiası taşım
 
 test("rastgele olay yazım sınırları: yeni örnekler kılavuzdaki sınırların içindedir", () => {
   const yeni = rastgele.filter((k) => k.kaynakNotu.includes("Döneme uygun genel bir durumu"));
-  assert.equal(yeni.length, 34);
+  // 34 örnek (sürüm 2) + 85 olay (sürüm 3, faz B: 50 rastgele, 35 kişisel).
+  assert.equal(yeni.length, 119);
+  // Kılavuzdaki hedef sayılar tutar.
+  for (const [kume, hedef] of Object.entries(OLAY_KUME_HEDEFI)) assert.ok(rastgele.filter((k) => k.kume === kume).length >= hedef, kume);
   for (const k of yeni) {
     assert.ok(k.mtth >= 2400 && k.mtth <= 3200, `${k.id}: mtth`);
     assert.ok(k.gorsel?.startsWith("genel."), `${k.id}: genel görsel`);
+    // Saray dili (kılavuz §10): anlatı en çok 280 karakter, düğme adı en çok 60.
+    assert.ok(k.metin.length <= 280, `${k.id}: metin ${k.metin.length}`);
+    for (const s of k.secenekler) assert.ok(s.metin.length <= 60, `${k.id}/${s.id}: düğme`);
     for (const s of k.secenekler) {
       const e = s.etki;
       assert.ok(Math.abs(e.akce ?? 0) <= 8 && Math.abs(e.asker ?? 0) <= 3, `${k.id}/${s.id}`);

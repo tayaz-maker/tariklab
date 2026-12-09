@@ -25049,6 +25049,5274 @@
           "yz": 2
         }
       ]
+    },
+    {
+      "id": "olay_kopru_yikildi",
+      "baslik": "Yıkılan köprü",
+      "metin": "Bahar selleri ırmak üstündeki eski köprüyü götürdü Şehzadem. Kervanlar yarım gün dolanıyor, köylüler kayıkçıya muhtaç. Kethüdanız soruyor: onarım hazineden mi çıksın, köylerden imece mi istensin?",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mevsim": [
+          "İlkbahar"
+        ]
+      },
+      "olay": true,
+      "mtth": 2600,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.kopru",
+      "secenekler": [
+        {
+          "id": "hazine",
+          "metin": "Köprüyü hazineden onart",
+          "sonuc": "Köprüyü hazineden onarttın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 5
+            }
+          },
+          "etki": {
+            "akce": -5,
+            "mesruiyet": {
+              "halk": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "imece",
+          "metin": "Köylerden imece iste",
+          "sonuc": "Köprüyü köylülere imeceyle onarttın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "etken": {
+              "guvenli_yollar": 120
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "bekle",
+          "metin": "Sular çekilince bakılsın",
+          "sonuc": "Onarımı sular çekilene dek erteledin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -1
+            },
+            "etken": {
+              "kesik_yollar": 90
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_ahi_toreni",
+      "baslik": "Ahilerin şed kuşanması",
+      "metin": "Şehrin ahileri yeni yetişen çıraklara şed kuşatacak Şehzadem. Ahi babası sizi de törene davet ediyor. Gitmek esnafın gönlünü kazanır; divanda bekleyen işler ise sizi bekler.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.esnaf",
+      "secenekler": [
+        {
+          "id": "katil",
+          "metin": "Törene katıl",
+          "sonuc": "Ahilerin törenine katıldın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "halk": 3,
+              "hanedan": -1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "armagan",
+          "metin": "Yerine armağan gönder",
+          "sonuc": "Törene kendin gitmeyip armağan gönderdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "halk": 1,
+              "hanedan": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "divan",
+          "metin": "Divan işini öne al",
+          "sonuc": "Töreni bırakıp divan işine baktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "etken": {
+              "duzenli_divan": 90
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_kurt_baskini",
+      "baslik": "Ağıla dadanan kurtlar",
+      "metin": "Karlı dağ köylerinde kurtlar ağıllara dadandı Şehzadem. Çobanlar sürek avı istiyor; avcılarınız hazır. Ama kışlık atları yormak doğru mu, ağalar kestiremiyor.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mevsim": [
+          "Kış"
+        ]
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.av",
+      "secenekler": [
+        {
+          "id": "surek",
+          "metin": "Sürek avı düzenle",
+          "sonuc": "Kurtlara karşı sürek avı düzenledin.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -1,
+            "mesruiyet": {
+              "halk": 3,
+              "gazi": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "odul",
+          "metin": "Her kurt postuna ödül koy",
+          "sonuc": "Kurt postu getirene ödül koydun.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "halk": 2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "birak",
+          "metin": "Çobanlar kendini korusun",
+          "sonuc": "Çobanları kendi başlarının çaresine bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_cesme_kavgasi",
+      "baslik": "Çeşme başında kavga",
+      "metin": "İki mahalle aynı çeşmenin suyu için birbirine girdi Şehzadem. Biri vakıf suyu der, öteki eski hakkı. Kadı iki tarafı dinledi; şimdi son sözü sizden bekliyor.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.kadi",
+      "secenekler": [
+        {
+          "id": "paylas",
+          "metin": "Suyu gün gün paylaştır",
+          "sonuc": "Çeşmenin suyunu iki mahalleye gün gün paylaştırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 1,
+              "ulema": -1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "yeni",
+          "metin": "Yeni bir çeşme yaptır",
+          "sonuc": "İkinci mahalleye yeni bir çeşme yaptırdın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 6
+            }
+          },
+          "etki": {
+            "akce": -6,
+            "mesruiyet": {
+              "halk": 4
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "kadi",
+          "metin": "Kadının hükmü geçerli olsun",
+          "sonuc": "Hükmü kadıya bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 2,
+              "halk": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_goc_kafilesi",
+      "baslik": "Göçmen kafilesi",
+      "metin": "Savaştan kaçan bir köylü kafilesi topraklarınıza dayandı Şehzadem. Boş yerlere yerleşmek istiyorlar. Yerleşirlerse yıllar sonra öşür verirler; şimdilik ise ekmek isterler.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.gocmen",
+      "secenekler": [
+        {
+          "id": "yerlestir",
+          "metin": "Boş köylere yerleştir",
+          "sonuc": "Göçmenleri boş köylere yerleştirdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "halk": 2,
+              "hanedan": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "kislat",
+          "metin": "Bir kış besle, sonra yolla",
+          "sonuc": "Göçmenleri bir kış besleyip yollarına gönderdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "halk": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "kapa",
+          "metin": "Kapıları kapat",
+          "sonuc": "Göçmenleri sınırdan geri çevirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2,
+              "ulema": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_hamam_kubbesi",
+      "baslik": "Çöken hamam kubbesi",
+      "metin": "Vakıf hamamının kubbesi bir gece çöktü Şehzadem. Kimse ölmedi, ama mahalle yıkanacak yer arıyor. Mütevelli vakıf gelirinin yetmediğini söylüyor; kimi de gelirin nereye gittiğini soruyor.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.hamam",
+      "secenekler": [
+        {
+          "id": "yardim",
+          "metin": "Hazineden yardım et",
+          "sonuc": "Hamamın onarımına hazineden yardım ettin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "halk": 2,
+              "ulema": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "hesap",
+          "metin": "Mütevelliyi hesaba çek",
+          "sonuc": "Mütevelliden vakfın hesabını istedin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 1,
+            "mesruiyet": {
+              "halk": 2,
+              "ulema": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "karisma",
+          "metin": "Vakıf işine karışma",
+          "sonuc": "Vakfın işine karışmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_bayram_sofrasi",
+      "baslik": "Bayram sofrası",
+      "metin": "Bayram yaklaşıyor Şehzadem. Halk, eski adet üzere saray kapısında kurulacak sofrayı bekliyor. Hazinedar ise kesenin hafiflediğini hatırlatıyor.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2600,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.bayram",
+      "secenekler": [
+        {
+          "id": "genis",
+          "metin": "Geniş sofra kur",
+          "sonuc": "Bayramda saray kapısına geniş sofra kurdurdun.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 5
+            }
+          },
+          "etki": {
+            "akce": -5,
+            "mesruiyet": {
+              "halk": 3,
+              "hanedan": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "fakir",
+          "metin": "Yalnız yoksullara aş dağıt",
+          "sonuc": "Bayramda yalnız yoksullara aş dağıttırdın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "halk": 1,
+              "ulema": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "yok",
+          "metin": "Bu yıl sofra kurulmasın",
+          "sonuc": "Bu bayram sofra kurdurmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2,
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_cekirge",
+      "baslik": "Çekirge bulutu",
+      "metin": "Gökyüzünü karartan bir çekirge bulutu ekinlere kondu Şehzadem. Köylüler tarlalarda sopalarla, dualarla uğraşıyor. Harman az olacak; vergi tahsildarı ise talimat bekliyor.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mevsim": [
+          "Yaz"
+        ]
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.kitlik",
+      "secenekler": [
+        {
+          "id": "indir",
+          "metin": "Bu yılın vergisini indir",
+          "sonuc": "Çekirgeden zarar gören köylerin vergisini indirdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "halk": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "tohum",
+          "metin": "Ambardan tohumluk ver",
+          "sonuc": "Köylülere ambardan tohumluk verdirdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "halk": 2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "tam",
+          "metin": "Vergiyi tam topla",
+          "sonuc": "Vergiyi tam topladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 3,
+            "mesruiyet": {
+              "halk": -3
+            },
+            "etken": {
+              "kitlik": 120
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_dag_eskiyasi",
+      "baslik": "Dağdaki eşkıya",
+      "metin": "Dağ yolunda bir eşkıya takımı köylerden haraç topluyor Şehzadem. Subaşı askersiz kovalayamıyor. Söylenmedi ama anlaşıldı ki bazı köyler eşkıyaya ekmek veriyor, kimi de akrabasıdır.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.isyan",
+      "secenekler": [
+        {
+          "id": "bolu",
+          "metin": "Bir bölük gönder",
+          "sonuc": "Eşkıyanın üstüne bir bölük gönderdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "asker": 6
+            }
+          },
+          "etki": {
+            "asker": -2,
+            "mesruiyet": {
+              "halk": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "aman",
+          "metin": "Aman ver, askere yaz",
+          "sonuc": "Eşkıyaya aman verip askere yazdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": 2,
+            "mesruiyet": {
+              "halk": -2,
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "kefil",
+          "metin": "Köylerden kefil iste",
+          "sonuc": "Köylerden eşkıyaya karşı kefil istedin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -1
+            },
+            "huzursuzluk": {
+              "@rastgele": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_gece_seli",
+      "baslik": "Gece gelen sel",
+      "metin": "Gece yağan yağmur dereyi taşırdı Şehzadem; aşağı mahalle çamura gömüldü. Ölü az, ama ambarlar ıslak, değirmenler durdu. Halk kapınızda, ne yapılacağını bekliyor.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mevsim": [
+          "İlkbahar",
+          "Güz"
+        ]
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.sel",
+      "secenekler": [
+        {
+          "id": "yardim",
+          "metin": "Hazineden yardım dağıt",
+          "sonuc": "Sel bölgesine hazineden yardım dağıttın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 5
+            }
+          },
+          "etki": {
+            "akce": -5,
+            "mesruiyet": {
+              "halk": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "sipahi",
+          "metin": "Sipahiler el versin",
+          "sonuc": "Sipahileri sel bölgesinde çalıştırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -1,
+            "mesruiyet": {
+              "halk": 2,
+              "gazi": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "kendi",
+          "metin": "Halk kendi toparlansın",
+          "sonuc": "Halkı kendi başına toparlanmaya bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -3
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_yayla_kavgasi",
+      "baslik": "Yayla kavgası",
+      "metin": "Yörükler sürülerini köylülerin biçilmemiş tarlasından geçirdi Şehzadem. Köylüler sopa, yörükler kılıç çekmiş. İki taraf da eski haktan söz ediyor.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mevsim": [
+          "Yaz"
+        ]
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.yayla",
+      "secenekler": [
+        {
+          "id": "yoruk",
+          "metin": "Otlağı yörüklere ver",
+          "sonuc": "Otlağı yörüklere bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 2,
+              "halk": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "koylu",
+          "metin": "Köylünün tarlasını koru",
+          "sonuc": "Köylülerin tarlasını korudun.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 2,
+              "gazi": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "tas",
+          "metin": "Sınır taşı diktir, ikisine böl",
+          "sonuc": "Otlağa sınır taşı diktirip ikiye böldün.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "halk": 1,
+              "gazi": 1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_degirmen_hakki",
+      "baslik": "Değirmen hakkı",
+      "metin": "Ovanın tek değirmeni bir beyin elinde Şehzadem; değirmen hakkını iki katına çıkardı. Köylüler buğdaylarını eşek sırtında başka ile taşıyor. Bey, değirmen benimdir, diyor.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.hasat",
+      "secenekler": [
+        {
+          "id": "narh",
+          "metin": "Değirmen hakkını narhla bağla",
+          "sonuc": "Değirmen hakkını narhla bağladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 2
+            },
+            "hafiza": {
+              "@bey": -3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "dokunma",
+          "metin": "Beyin hakkına dokunma",
+          "sonuc": "Beyin değirmen hakkına dokunmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "hafiza": {
+              "@bey": 2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "yeni",
+          "metin": "Yeni bir değirmen kurdur",
+          "sonuc": "Köylüler için yeni bir değirmen kurdurdun.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 6
+            }
+          },
+          "etki": {
+            "akce": -6,
+            "mesruiyet": {
+              "halk": 3
+            },
+            "hafiza": {
+              "@bey": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_yer_sarsintisi",
+      "baslik": "Yer sarsıntısı",
+      "metin": "Gece yer sarsıldı Şehzadem. Birkaç ev çöktü, mescidin minaresi çatladı. Halk bunu bir işaret sayıyor; vaizler tövbeye çağırıyor, kimi de hükümdarın günahından söz ediyor.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "il_halk",
+      "gorsel": "genel.deprem",
+      "secenekler": [
+        {
+          "id": "yaptir",
+          "metin": "Evleri yeniden yaptır",
+          "sonuc": "Yıkılan evleri hazineden yeniden yaptırdın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 6
+            }
+          },
+          "etki": {
+            "akce": -6,
+            "mesruiyet": {
+              "halk": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "dua",
+          "metin": "Dua meclisi topla",
+          "sonuc": "Şehirde dua meclisi toplattın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1,
+            "mesruiyet": {
+              "ulema": 2,
+              "halk": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "bastir",
+          "metin": "Söylentiyi bastır",
+          "sonuc": "Günah söylentisini bastırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "tedbir": 1,
+            "mesruiyet": {
+              "halk": -2,
+              "ulema": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_ulufe_gecikti",
+      "baslik": "Ulufe gecikti",
+      "metin": "Ordugâhta ulufe (maaş) üç aydır gecikiyor Şehzadem. Bölük ağaları sabırlı, ama askerin sesi yükseliyor. Söylenmedi ama anlaşıldı ki bazıları başka bir şehzadenin akçesini konuşuyor.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "asker": 8
+        }
+      },
+      "olay": true,
+      "mtth": 2600,
+      "tekrar": true,
+      "kume": "ordu",
+      "gorsel": "genel.ordugah",
+      "secenekler": [
+        {
+          "id": "ode",
+          "metin": "Ulufeyi hemen öde",
+          "sonuc": "Geciken ulufeyi hemen ödedin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 6
+            }
+          },
+          "etki": {
+            "akce": -6,
+            "mesruiyet": {
+              "gazi": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "vaat",
+          "metin": "Ganimet vaat et",
+          "sonuc": "Askere sonraki seferin ganimetini vaat ettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -2,
+            "mesruiyet": {
+              "gazi": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "ceza",
+          "metin": "Söylenenleri cezalandır",
+          "sonuc": "Ulufe için söylenenleri cezalandırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -1,
+            "tedbir": 1,
+            "mesruiyet": {
+              "gazi": -3
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_talim_kazasi",
+      "baslik": "Talimde kaza",
+      "metin": "Cirit talimi sırasında bir sipahi atından düşüp ağır yaralandı Şehzadem. Ailesi diyet istiyor. Bölük ağaları ise talim sert olmazsa savaşta daha çok can gideceğini söylüyor.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "asker": 6
+        }
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "ordu",
+      "gorsel": "genel.talim",
+      "secenekler": [
+        {
+          "id": "diyet",
+          "metin": "Ailesine diyet öde",
+          "sonuc": "Yaralı sipahinin ailesine diyet ödedin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "gazi": 1,
+              "halk": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "hafif",
+          "metin": "Talimi hafiflet",
+          "sonuc": "Talimi hafiflettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2,
+              "halk": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "surdur",
+          "metin": "Talim olduğu gibi sürsün",
+          "sonuc": "Talimin olduğu gibi sürmesini emrettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 2,
+              "halk": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_at_salgini",
+      "baslik": "Atlarda salgın",
+      "metin": "Ordunun atlarına burunlarından akıntıyla gelen bir illet düştü Şehzadem. Seyisler hasta atların kesilmesini istiyor; sipahiler atlarına kıyamıyor. Yeni at bulmak ise pahalı.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "asker": 10
+        }
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "ordu",
+      "gorsel": "genel.ordugah",
+      "secenekler": [
+        {
+          "id": "kes",
+          "metin": "Hasta atları kestir",
+          "sonuc": "Hasta atları kestirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -2,
+            "mesruiyet": {
+              "gazi": -1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "satin",
+          "metin": "Yeni at satın al",
+          "sonuc": "Ordu için yeni at satın aldın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 5
+            }
+          },
+          "etki": {
+            "akce": -5,
+            "asker": 1
+          },
+          "yz": 1
+        },
+        {
+          "id": "ayir",
+          "metin": "Hasta atları ayrı tut",
+          "sonuc": "Hasta atları sürüden ayırtıp bekledin.",
+          "etiket": "alternatif",
+          "etki": {
+            "etken": {
+              "ordugah_hastaligi": 90
+            },
+            "mesruiyet": {
+              "gazi": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_kislak_meselesi",
+      "baslik": "Kışlak meselesi",
+      "metin": "Kış kapıda Şehzadem. Ordu kışı köylerde geçirirse köylünün ambarı boşalır; sipahiler dirliklerine dağılırsa baharda hepsi dönmeyebilir. Ağalar sizden karar bekliyor.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "asker": 10
+        },
+        "mevsim": [
+          "Güz",
+          "Kış"
+        ]
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "ordu",
+      "gorsel": "genel.kis",
+      "secenekler": [
+        {
+          "id": "koy",
+          "metin": "Askeri köylere kışlat",
+          "sonuc": "Askeri köylere kışlattın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -3,
+              "gazi": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "dagit",
+          "metin": "Sipahileri dirliklerine dağıt",
+          "sonuc": "Sipahileri kış için dirliklerine dağıttın.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -2,
+            "mesruiyet": {
+              "halk": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "erzak",
+          "metin": "Ordugâhta kışlat, erzak al",
+          "sonuc": "Ordunun kışı ordugâhta geçirmesi için erzak aldın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 5
+            }
+          },
+          "etki": {
+            "akce": -5,
+            "mesruiyet": {
+              "gazi": 1,
+              "halk": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_nalbant_demirci",
+      "baslik": "Nalbant ve demirci",
+      "metin": "Ordunun nalları ve kılıçları elden geçmeli Şehzadem; şehrin demircileri yetişemiyor. Ustalar ücret artışı istiyor, yoksa işin ağır yürüyeceğini ima ediyorlar.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "asker": 8
+        }
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "ordu",
+      "gorsel": "genel.demirci",
+      "secenekler": [
+        {
+          "id": "artir",
+          "metin": "Ücretleri artır",
+          "sonuc": "Demircilerin ücretini artırdın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "gazi": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "yaz",
+          "metin": "Demircileri ordu hizmetine yaz",
+          "sonuc": "Demircileri ordu hizmetine yazdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2,
+              "gazi": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "yavas",
+          "metin": "İş ağır yürüsün",
+          "sonuc": "Demircilerin işini kendi hızına bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_yasli_gazi",
+      "baslik": "Yaşlı gazi",
+      "metin": "Bedeni yara izleriyle dolu yaşlı bir gazi huzurunuza geldi Şehzadem. Kendisi için bir şey istemiyor; oğluna küçük bir dirlik istiyor. Divan, dirliklerin zaten az olduğunu fısıldıyor.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "ordu",
+      "gorsel": "genel.ogut",
+      "secenekler": [
+        {
+          "id": "dirlik",
+          "metin": "Oğluna dirlik ver",
+          "sonuc": "Yaşlı gazinin oğluna dirlik verdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "gazi": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "kese",
+          "metin": "Bir kese akçe ver",
+          "sonuc": "Yaşlı gaziye bir kese akçe verdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "gazi": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "divan",
+          "metin": "Divan karar versin",
+          "sonuc": "Gazinin dileğini divana havale ettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2,
+              "hanedan": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_yakalanan_kacaklar",
+      "baslik": "Yakalanan kaçaklar",
+      "metin": "Geçen sefer ordudan kaçan bir avuç asker yakalandı Şehzadem. Kimi aç kaldığını, kimi anasının öldüğünü söylüyor. Bölük ağaları ibret istiyor; halk ise acıyor.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "asker": 8
+        }
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "ordu",
+      "gorsel": "genel.zindan",
+      "secenekler": [
+        {
+          "id": "ceza",
+          "metin": "Ağır cezalandır",
+          "sonuc": "Kaçakları ağır cezalandırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "tedbir": 1,
+            "mesruiyet": {
+              "gazi": 2,
+              "halk": -2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "af",
+          "metin": "Affet, bölüklerine dönsünler",
+          "sonuc": "Kaçakları affedip bölüklerine geri gönderdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": 2,
+            "mesruiyet": {
+              "gazi": -2,
+              "halk": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_zafer_soleni",
+      "baslik": "Zafer şöleni",
+      "metin": "Son zaferin haberi her köye yayıldı Şehzadem. Gaziler şölen bekliyor, şairler kaside hazırlıyor. Hazinedar ise yüzünü ekşitiyor.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "zafer": {
+          "enAz": 1
+        }
+      },
+      "olay": true,
+      "mtth": 2600,
+      "tekrar": true,
+      "kume": "ordu",
+      "gorsel": "genel.cirit",
+      "secenekler": [
+        {
+          "id": "solen",
+          "metin": "Büyük şölen ver",
+          "sonuc": "Zafer için büyük şölen verdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 6
+            }
+          },
+          "etki": {
+            "akce": -6,
+            "mesruiyet": {
+              "gazi": 3,
+              "halk": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "pay",
+          "metin": "Gazilere pay dağıt",
+          "sonuc": "Gazilere zaferin payını dağıttın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "gazi": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "sukur",
+          "metin": "Şölensiz şükret",
+          "sonuc": "Zaferi şölensiz, şükürle karşıladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2,
+              "ulema": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_uyuyan_nobetci",
+      "baslik": "Uyuyan nöbetçi",
+      "metin": "Ordugâhta gece nöbetçileri iki kez uyurken yakalandı Şehzadem. Ağalar, düşman yakında değilken sıkı nöbetin askeri yorduğunu söylüyor. Yine de bir gece kimse uyanık kalmazsa ne olur?",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "enAz": {
+          "asker": 6
+        }
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "ordu",
+      "gorsel": "genel.gece_nobet",
+      "secenekler": [
+        {
+          "id": "siki",
+          "metin": "Nöbeti sıkılaştır",
+          "sonuc": "Ordugâhta nöbeti sıkılaştırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "tedbir": 1,
+            "mesruiyet": {
+              "gazi": -2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "agalar",
+          "metin": "Ağaların sözünü dinle",
+          "sonuc": "Nöbet işini ağaların sözüne bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 2,
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_kayip_muhur",
+      "baslik": "Kayıp mühür",
+      "metin": "Divan kâtiplerinden birinin elindeki mühür bir gece kayboldu Şehzadem. Ertesi sabah bulundu, ama yerinden oynamıştı. Kimse bir şey demiyor; herkes birbirine bakıyor.",
+      "tema": "saray",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "saray",
+      "gorsel": "genel.divan",
+      "secenekler": [
+        {
+          "id": "sorus",
+          "metin": "Soruşturma aç",
+          "sonuc": "Mühür için soruşturma açtırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "tedbir": 1,
+            "hafiza": {
+              "@vezir": -3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "degis",
+          "metin": "Sessizce mührü değiştir",
+          "sonuc": "Mührü sessizce değiştirttin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "tedbir": 1
+          },
+          "yz": 1
+        },
+        {
+          "id": "unut",
+          "metin": "Üstüne gitme",
+          "sonuc": "Mühür meselesinin üstüne gitmedin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": -1
+            },
+            "hafiza": {
+              "@vezir": 2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_sofrada_suphe",
+      "baslik": "Sofrada şüphe",
+      "metin": "Sofranızdan önce yemeği tadan çeşnigir bir gece ağır hastalandı Şehzadem. Hekim bozuk yemek diyor; saray halkı zehir diye fısıldıyor. Aşçıbaşı korkudan kapıya çıkmıyor.",
+      "tema": "saray",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "saray",
+      "gorsel": "genel.zindan",
+      "secenekler": [
+        {
+          "id": "asci",
+          "metin": "Aşçıbaşını zindana at",
+          "sonuc": "Aşçıbaşını zindana attırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "tedbir": 1,
+            "hafiza": {
+              "@saray": -4
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "cesnigir",
+          "metin": "Çeşnigirleri artır",
+          "sonuc": "Sofrana bir çeşnigir daha koydurdun.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "tedbir": 1
+          },
+          "yz": 1
+        },
+        {
+          "id": "hekim",
+          "metin": "Hekimin sözüne güven",
+          "sonuc": "Hekimin bozuk yemek sözüne güvendin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": 1,
+              "halk": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_sairin_hicvi",
+      "baslik": "Şairin hicvi",
+      "metin": "Saray şairlerinden biri bir vezirinizi ince bir hicivle alaya aldı Şehzadem. Beyit bütün şehirde dilden dile dolaşıyor. Vezir şairin cezalandırılmasını istiyor.",
+      "tema": "saray",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "saray",
+      "gorsel": "genel.sair",
+      "secenekler": [
+        {
+          "id": "koru",
+          "metin": "Şairi koru",
+          "sonuc": "Şairi vezirine karşı korudun.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 2
+            },
+            "hafiza": {
+              "@vezir": -4
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "surgun",
+          "metin": "Şairi sürgüne gönder",
+          "sonuc": "Şairi sürgüne gönderdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "hafiza": {
+              "@vezir": 4
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "baris",
+          "metin": "İkisini barıştır, şaire kese ver",
+          "sonuc": "Şairle veziri barıştırıp şaire kese verdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "halk": 1
+            },
+            "hafiza": {
+              "@vezir": -1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_yeni_nedim",
+      "baslik": "Yeni nedim",
+      "metin": "Sohbeti tatlı, dili keskin bir nedim kısa sürede yakınınıza girdi Şehzadem. Eski saray adamları kıskanıyor; kimi onun her duyduğunu size taşıdığını, kimi de dışarı taşıdığını söylüyor.",
+      "tema": "saray",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "saray",
+      "gorsel": "genel.asik",
+      "secenekler": [
+        {
+          "id": "tut",
+          "metin": "Nedimi yanında tut",
+          "sonuc": "Nedimi yanında tuttun.",
+          "etiket": "alternatif",
+          "etki": {
+            "tedbir": 1,
+            "hafiza": {
+              "@saray": -4
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "uzaklastir",
+          "metin": "Kese verip uzaklaştır",
+          "sonuc": "Nedime kese verip saraydan uzaklaştırdın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "hafiza": {
+              "@saray": 3
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_kapidaki_fisilti",
+      "baslik": "Kapıdaki fısıltı",
+      "metin": "Kapıcılar, vezirlerinizden birinin geceleri dışarıdan gelenlerle görüştüğünü söylüyor Şehzadem. Kim oldukları bilinmiyor. Belki bir iş görüşmesi, belki daha fazlası.",
+      "tema": "saray",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "saray",
+      "gorsel": "genel.casus",
+      "secenekler": [
+        {
+          "id": "izlet",
+          "metin": "Vezirin peşine adam koy",
+          "sonuc": "Vezirin peşine adam koydun.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "tedbir": 1
+          },
+          "yz": 2
+        },
+        {
+          "id": "sor",
+          "metin": "Vezire doğrudan sor",
+          "sonuc": "Vezire gece görüşmelerini doğrudan sordun.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": 1
+            },
+            "hafiza": {
+              "@vezir": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "susturt",
+          "metin": "Fısıltıyı yayanı cezalandır",
+          "sonuc": "Fısıltıyı yayan kapıcıyı cezalandırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": -1
+            },
+            "hafiza": {
+              "@vezir": 3
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_biriken_dilekceler",
+      "baslik": "Biriken dilekçeler",
+      "metin": "Divana gelen dilekçeler sandıklara sığmıyor Şehzadem. Kimi aylardır cevap bekliyor. Kâtipler fazladan divan kurulmasını öneriyor; vezirler ise kadıların bu işe yeteceğini söylüyor.",
+      "tema": "saray",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "saray",
+      "gorsel": "genel.divan",
+      "secenekler": [
+        {
+          "id": "fazla",
+          "metin": "Fazladan divan kur",
+          "sonuc": "Dilekçeler için fazladan divan kurdurdun.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "halk": 2
+            },
+            "etken": {
+              "duzenli_divan": 120
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "kadi",
+          "metin": "Dilekçeleri kadılara dağıt",
+          "sonuc": "Dilekçeleri kadılara dağıttın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 2,
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "sira",
+          "metin": "Sırası gelen bakılsın",
+          "sonuc": "Dilekçelerin sırayla beklemesine razı oldun.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_mutfak_yangini",
+      "baslik": "Saray mutfağında yangın",
+      "metin": "Saray mutfağında çıkan yangın kilere sıçradı Şehzadem. Can kaybı yok, ama erzak ve kapkacak yandı. Kimi bunun bir kaza, kimi bir kin işi olduğunu söylüyor.",
+      "tema": "saray",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "saray",
+      "gorsel": "genel.yangin",
+      "secenekler": [
+        {
+          "id": "yeniden",
+          "metin": "Mutfağı yeniden yaptır",
+          "sonuc": "Saray mutfağını yeniden yaptırdın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 5
+            }
+          },
+          "etki": {
+            "akce": -5,
+            "mesruiyet": {
+              "hanedan": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "bul",
+          "metin": "Sorumluyu bul",
+          "sonuc": "Yangının sorumlusunu aratın.",
+          "etiket": "alternatif",
+          "etki": {
+            "tedbir": 1,
+            "hafiza": {
+              "@saray": -3
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "sade",
+          "metin": "Sade onarımla yetin",
+          "sonuc": "Mutfağı sade bir onarımla kullanır hâle getirttin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_beyin_mirasi",
+      "baslik": "Ölen beyin mirası",
+      "metin": "Sarayınızın eski beylerinden biri öldü Şehzadem. İki oğlu babalarının dirliği için birbirine düştü. İkisinin de arkasında akrabalar ve kılıçlar var.",
+      "tema": "saray",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "saray",
+      "gorsel": "genel.cenaze",
+      "secenekler": [
+        {
+          "id": "buyuk",
+          "metin": "Dirliği büyük oğula ver",
+          "sonuc": "Ölen beyin dirliğini büyük oğluna verdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": 2
+            },
+            "hafiza": {
+              "@bey": -3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "bol",
+          "metin": "Dirliği ikiye böl",
+          "sonuc": "Ölen beyin dirliğini iki oğlu arasında böldün.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -1,
+            "mesruiyet": {
+              "gazi": 1
+            },
+            "hafiza": {
+              "@bey": 2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "hazine",
+          "metin": "Dirliği hazineye al",
+          "sonuc": "Ölen beyin dirliğini hazineye aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 4,
+            "mesruiyet": {
+              "gazi": -2
+            },
+            "hafiza": {
+              "@bey": -4
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_vezirin_dugunu",
+      "baslik": "Vezirin düğünü",
+      "metin": "Vezirlerinizden biri kızını evlendiriyor Şehzadem. Düğüne sizi de çağırdı; gözü, saraydan ne geleceğinde. Öteki vezirler de bu düğüne bakıp kendi yerlerini ölçecek.",
+      "tema": "saray",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "saray",
+      "gorsel": "genel.dugun",
+      "secenekler": [
+        {
+          "id": "saray",
+          "metin": "Düğünü saraydan kaldır",
+          "sonuc": "Vezirin düğününü saraydan kaldırdın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 5
+            }
+          },
+          "etki": {
+            "akce": -5,
+            "mesruiyet": {
+              "hanedan": 1
+            },
+            "hafiza": {
+              "@vezir": 5
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "armagan",
+          "metin": "Armağan gönder",
+          "sonuc": "Vezirin düğününe armağan gönderdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "hafiza": {
+              "@vezir": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "gitme",
+          "metin": "Davete icabet etme",
+          "sonuc": "Vezirin düğün davetine icabet etmedin.",
+          "etiket": "alternatif",
+          "etki": {
+            "hafiza": {
+              "@vezir": -4
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_yipranmis_uc_kalesi",
+      "baslik": "Yıpranmış uç kalesi",
+      "metin": "Uçtaki kalelerden birinin burçları çatladı, kapısı çürüdü Şehzadem. Kale ağası, karşı yakanın bunu görmeden onarılmasını istiyor. Uç beyi ise kendi adamlarıyla idare ederiz, diyor.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "yaka": "rumeli"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "uc",
+      "gorsel": "genel.sinir",
+      "secenekler": [
+        {
+          "id": "onart",
+          "metin": "Kaleyi onart",
+          "sonuc": "Uç kalesini hazineden onarttın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 5
+            }
+          },
+          "etki": {
+            "akce": -5,
+            "mesruiyet": {
+              "gazi": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "bekci",
+          "metin": "Bekçileri artır",
+          "sonuc": "Uç kalesine fazladan bekçi gönderdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -1,
+            "mesruiyet": {
+              "gazi": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "uc_beyi",
+          "metin": "Uç beyi kendi baksın",
+          "sonuc": "Kalenin onarımını uç beyine bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_hukumdar_payi",
+      "baslik": "Ganimette hükümdar payı",
+      "metin": "Akıncılar dolu heybelerle döndü Şehzadem. Eski adet üzere ganimetin beşte biri sizindir; ama akıncı ağaları bu yıl atların kırıldığını, payın bağışlanmasını istiyor.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "yaka": "rumeli"
+      },
+      "olay": true,
+      "mtth": 2600,
+      "tekrar": true,
+      "kume": "uc",
+      "gorsel": "genel.akin",
+      "secenekler": [
+        {
+          "id": "tam",
+          "metin": "Payını tam al",
+          "sonuc": "Ganimetten payını tam aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 5,
+            "mesruiyet": {
+              "gazi": -3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "yarim",
+          "metin": "Payın yarısını al",
+          "sonuc": "Ganimetten payının yarısını aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 2,
+            "mesruiyet": {
+              "gazi": -1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "bagisla",
+          "metin": "Payını bağışla",
+          "sonuc": "Ganimetteki payını akıncılara bağışladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 3,
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_kacip_gelenler",
+      "baslik": "Karşı yakadan kaçıp gelenler",
+      "metin": "Sırp topraklarından kaçan birkaç köy halkı uç kalenize sığındı Şehzadem. Toprak ve aman istiyorlar. Karşı yakanın beyi ise köylülerini geri istiyor.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "yaka": "rumeli"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "uc",
+      "gorsel": "genel.gocmen",
+      "secenekler": [
+        {
+          "id": "yerlestir",
+          "metin": "Toprak ver, yerleştir",
+          "sonuc": "Kaçıp gelenlere toprak verip yerleştirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 2
+            },
+            "hafiza": {
+              "sirbistan": -4
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "gonder",
+          "metin": "Geri gönder",
+          "sonuc": "Kaçıp gelenleri geri gönderdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2
+            },
+            "hafiza": {
+              "sirbistan": 4
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_donmeyen_devriye",
+      "baslik": "Dönmeyen devriye",
+      "metin": "Uçtan çıkan bir devriye üç gündür dönmedi Şehzadem. Kimi baskına uğradıklarını, kimi kendi başlarına akına gittiklerini söylüyor. Uç halkı tedirgin.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "uc",
+      "gorsel": "genel.sinir",
+      "secenekler": [
+        {
+          "id": "ara",
+          "metin": "Arama bölüğü yolla",
+          "sonuc": "Kayıp devriyeyi aratmak için bir bölük yolladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -1,
+            "mesruiyet": {
+              "gazi": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "misilleme",
+          "metin": "Karşı yakaya akın et",
+          "sonuc": "Karşı yakaya misilleme akını yaptırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -2,
+            "mesruiyet": {
+              "gazi": 3,
+              "halk": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "bekle",
+          "metin": "Uç beyine bırak",
+          "sonuc": "Kayıp devriye işini uç beyine bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_uc_at_pazari",
+      "baslik": "Uçta at pazarı",
+      "metin": "Bozkırdan gelen tüccarlar uçta bir at pazarı kurdu Şehzadem. Atlar sağlam, uzun yola dayanıklı; ama fiyatları yüksek. Uç beyleri en iyilerini kendileri kapmak istiyor.",
+      "tema": "savas",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "uc",
+      "gorsel": "genel.pazar",
+      "secenekler": [
+        {
+          "id": "al",
+          "metin": "Atları satın al",
+          "sonuc": "Uç pazarından ordu için at satın aldın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 6
+            }
+          },
+          "etki": {
+            "akce": -6,
+            "asker": 2
+          },
+          "yz": 1
+        },
+        {
+          "id": "beyler",
+          "metin": "Uç beylerine bırak",
+          "sonuc": "At pazarını uç beylerine bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 1,
+              "hanedan": -1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "vergi",
+          "metin": "Pazardan vergi al",
+          "sonuc": "At pazarından vergi aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 3,
+            "mesruiyet": {
+              "gazi": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_vakif_davasi",
+      "baslik": "Vakıf davası",
+      "metin": "Bir vakfın mütevellisinin vakıf gelirini kendi bağına harcadığı ortaya çıktı Şehzadem. Mütevelli bir beyin akrabası. Kadı, sizin ne diyeceğinizi bekliyor.",
+      "tema": "din",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "ulema",
+      "gorsel": "genel.kadi",
+      "secenekler": [
+        {
+          "id": "azlet",
+          "metin": "Mütevelliyi azlet",
+          "sonuc": "Vakfın mütevellisini azlettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 2,
+              "halk": 1
+            },
+            "hafiza": {
+              "@bey": -3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "uyar",
+          "metin": "Gizlice uyar",
+          "sonuc": "Mütevelliyi gizlice uyardın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "hafiza": {
+              "@bey": 2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_mescit_istegi",
+      "baslik": "Mescit isteği",
+      "metin": "Yeni kurulan bir mahallenin halkı mescit istiyor Şehzadem. Namazı uzak bir camide kılıyorlar; kışın yollar çamur. İmamları hazır, duvarları yok.",
+      "tema": "din",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "ulema",
+      "gorsel": "genel.medrese",
+      "secenekler": [
+        {
+          "id": "yaptir",
+          "metin": "Mescidi yaptır",
+          "sonuc": "Mahalleye mescit yaptırdın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 5
+            }
+          },
+          "etki": {
+            "akce": -5,
+            "mesruiyet": {
+              "ulema": 2,
+              "halk": 2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "arsa",
+          "metin": "Arsa ver, yapımı halka bırak",
+          "sonuc": "Mescit için arsa verip yapımını halka bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 1,
+              "halk": -1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "sonra",
+          "metin": "Sonraya bırak",
+          "sonuc": "Mescit işini sonraya bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_alimler_tartisiyor",
+      "baslik": "Âlimler tartışıyor",
+      "metin": "Huzurunuzda iki âlim bir mesele üstüne tartıştı Şehzadem. Biri medresenin, öteki uç tekkelerinin sesi. Söz uzadı, sesler yükseldi; ikisi de sizin kime hak vereceğinize bakıyor.",
+      "tema": "din",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "ulema",
+      "gorsel": "genel.medrese",
+      "secenekler": [
+        {
+          "id": "medrese",
+          "metin": "Medresenin âlimini tut",
+          "sonuc": "Tartışmada medresenin âlimine hak verdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 3,
+              "gazi": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "tekke",
+          "metin": "Tekkenin âlimini tut",
+          "sonuc": "Tartışmada tekkenin âlimine hak verdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 3,
+              "ulema": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "kapat",
+          "metin": "Tartışmayı kapat",
+          "sonuc": "Tartışmayı kapattın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": -1,
+              "gazi": -1,
+              "hanedan": 1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_zikir_sikayeti",
+      "baslik": "Zikir şikâyeti",
+      "metin": "Mahallenin kadısı, bir tekkenin gece boyu süren zikrinden şikâyetçi Şehzadem. Tekkenin şeyhi ise kapısının yoksullara açık olduğunu, kimsenin uykusunu çalmadığını söylüyor.",
+      "tema": "din",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "ulema",
+      "gorsel": "genel.tekke",
+      "secenekler": [
+        {
+          "id": "koru",
+          "metin": "Tekkeyi koru",
+          "sonuc": "Tekkeyi kadıya karşı korudun.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 2,
+              "ulema": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "sinirla",
+          "metin": "Ayinleri sınırla",
+          "sonuc": "Tekkenin ayinlerini sınırladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 2,
+              "halk": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "vakif",
+          "metin": "Tekkeye vakıf bağla, şart koy",
+          "sonuc": "Tekkeye şartlı bir vakıf bağladın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "ulema": 1,
+              "halk": 1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_hac_kafilesi",
+      "baslik": "Hac kafilesi",
+      "metin": "Bu yıl hacca gidecek kafile toplandı Şehzadem. Yol uzun, eşkıya çok. Kafilenin büyükleri muhafız ve azık istiyor; ulema da sizin adınızın kafileyle anılmasını öneriyor.",
+      "tema": "din",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "ulema",
+      "gorsel": "genel.hac",
+      "secenekler": [
+        {
+          "id": "muhafiz",
+          "metin": "Muhafız ve azık ver",
+          "sonuc": "Hac kafilesine muhafız ve azık verdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "asker": -1,
+            "mesruiyet": {
+              "ulema": 3,
+              "halk": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "armagan",
+          "metin": "Kutsal şehirlere armağan gönder",
+          "sonuc": "Kafileyle kutsal şehirlere armağan gönderdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "ulema": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "karisma",
+          "metin": "Kafileye karışma",
+          "sonuc": "Hac kafilesine karışmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_ipek_kervani",
+      "baslik": "İpek kervanı",
+      "metin": "Doğudan gelen büyük bir ipek kervanı topraklarınızdan geçecek Şehzadem. Tüccarlar gümrükte kolaylık istiyor. Şehrin büyük tüccarları kervanın kendi çarşılarına uğramasını umuyor.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "ticaret",
+      "gorsel": "genel.pazar",
+      "secenekler": [
+        {
+          "id": "gumruk",
+          "metin": "Kervandan gümrük al",
+          "sonuc": "İpek kervanından tam gümrük aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 5,
+            "hafiza": {
+              "bursa_tuccarlari": -4
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "muhafiz",
+          "metin": "Kervana muhafız ver",
+          "sonuc": "İpek kervanına muhafız verdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -1,
+            "akce": 1,
+            "hafiza": {
+              "bursa_tuccarlari": 5
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_tuz_tekeli",
+      "baslik": "Tuz tekeli",
+      "metin": "Bir tüccar bölgenin bütün tuzunu kapattı Şehzadem; fiyat iki katına çıktı. Ev kadınları turşuyu, çobanlar sürüyü düşünüyor. Tüccar, malım benimdir, diyor.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "ticaret",
+      "gorsel": "genel.pazar",
+      "secenekler": [
+        {
+          "id": "narh",
+          "metin": "Tuza narh koy",
+          "sonuc": "Tuz fiyatına narh koydun.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 3
+            },
+            "hafiza": {
+              "rumeli_tuccarlari": -4
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "hazine",
+          "metin": "Tuzlayı hazineye bağla",
+          "sonuc": "Tuzlayı hazineye bağladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 4,
+            "mesruiyet": {
+              "halk": -2
+            },
+            "hafiza": {
+              "rumeli_tuccarlari": -3
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "dokunma",
+          "metin": "Tüccara dokunma",
+          "sonuc": "Tuz tüccarına dokunmadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "hafiza": {
+              "rumeli_tuccarlari": 3
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_kiyiya_vuran_gemi",
+      "baslik": "Kıyıya vuran gemi",
+      "metin": "Fırtına, Venedik bayraklı bir tüccar gemisini kıyınıza attı Şehzadem. Köylüler sandıkların yarısını çoktan evlerine taşıdı. Geminin kaptanı malların iadesini istiyor.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "sahipHerhangi": [
+          "gelibolu",
+          "selanik",
+          "karesi",
+          "kocaeli",
+          "silistre"
+        ]
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "ticaret",
+      "gorsel": "genel.liman",
+      "secenekler": [
+        {
+          "id": "iade",
+          "metin": "Malları sahibine iade et",
+          "sonuc": "Batık geminin mallarını sahibine iade ettirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -2
+            },
+            "hafiza": {
+              "venedik": 5
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "hazine",
+          "metin": "Kıyı hakkı say, hazineye al",
+          "sonuc": "Batık geminin mallarını kıyı hakkı sayıp hazineye aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 5,
+            "hafiza": {
+              "venedik": -5
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "koylu",
+          "metin": "Köylülerde kalsın",
+          "sonuc": "Batık geminin mallarını köylülere bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 2
+            },
+            "hafiza": {
+              "venedik": -4
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_panayir_hakki",
+      "baslik": "Panayır hakkı",
+      "metin": "Yazın ovada kurulan panayır bu yıl her zamankinden kalabalık Şehzadem. Tüccarlar vergiden muafiyet istiyor; muhtesip ise ölçü ve tartının denetlenmesini öneriyor.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mevsim": [
+          "Yaz"
+        ]
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "ticaret",
+      "gorsel": "genel.panayir",
+      "secenekler": [
+        {
+          "id": "vergi",
+          "metin": "Panayırdan vergi al",
+          "sonuc": "Panayırdan vergi aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 4,
+            "mesruiyet": {
+              "halk": -1
+            },
+            "hafiza": {
+              "bursa_tuccarlari": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "muaf",
+          "metin": "Panayırı muaf tut",
+          "sonuc": "Panayırı vergiden muaf tuttun.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "halk": 1
+            },
+            "hafiza": {
+              "bursa_tuccarlari": 3
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "muhtesip",
+          "metin": "Muhtesibi denetime gönder",
+          "sonuc": "Panayıra muhtesibi denetime gönderdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 2,
+            "mesruiyet": {
+              "halk": 1
+            },
+            "hafiza": {
+              "rumeli_tuccarlari": -2
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_maden_kirasi",
+      "baslik": "Maden kirası",
+      "metin": "Cenevizli tüccarlar topraklarınızdaki bir maden ocağını kiralamak istiyor Şehzadem. Kira iyi; ama uç beyleri Latinlere toprak verildiğini söyleyecek, köylüler de işçi olarak sömürüleceklerinden korkuyor.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "ticaret",
+      "gorsel": "genel.liman_yukleme",
+      "secenekler": [
+        {
+          "id": "kirala",
+          "metin": "Madeni kirala",
+          "sonuc": "Maden ocağını Cenevizlilere kiraladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 5,
+            "mesruiyet": {
+              "gazi": -2,
+              "halk": -1
+            },
+            "hafiza": {
+              "ceneviz": 3
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "reddet",
+          "metin": "Teklifi reddet",
+          "sonuc": "Cenevizlilerin maden teklifini reddettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 1
+            },
+            "hafiza": {
+              "ceneviz": -4
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_yabanci_hekim",
+      "baslik": "Yabancı hekim",
+      "metin": "Bizans sarayı, size iyi niyet nişanesi olarak ünlü bir hekim gönderdi Şehzadem. Hekim usta görünüyor. Ulema ise bir Rum hekimin sarayınızda her şeyi görüp duyacağından kaygılı.",
+      "tema": "diplomasi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "dis_saray",
+      "gorsel": "genel.elci",
+      "secenekler": [
+        {
+          "id": "kabul",
+          "metin": "Hekimi kabul et",
+          "sonuc": "Bizans'ın gönderdiği hekimi sarayına kabul ettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": -2
+            },
+            "hafiza": {
+              "bizans": 4
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "geri",
+          "metin": "Nazikçe geri çevir",
+          "sonuc": "Bizans'ın gönderdiği hekimi nazikçe geri çevirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 1
+            },
+            "hafiza": {
+              "bizans": -3
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_esir_mubadelesi",
+      "baslik": "Esir mübadelesi",
+      "metin": "Karaman elçisi, iki taraftaki esirlerin değiş tokuş edilmesini öneriyor Şehzadem. Sizin elinizdekiler arasında fidyesi yüklü birkaç bey oğlu da var.",
+      "tema": "diplomasi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "dis_saray",
+      "gorsel": "genel.esir",
+      "secenekler": [
+        {
+          "id": "kabul",
+          "metin": "Mübadeleyi kabul et",
+          "sonuc": "Karaman'la esir mübadelesini kabul ettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": 1,
+            "mesruiyet": {
+              "gazi": -1
+            },
+            "hafiza": {
+              "karaman": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "fidye",
+          "metin": "Fidye iste",
+          "sonuc": "Esirler için Karaman'dan fidye istedin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 4,
+            "hafiza": {
+              "karaman": -3
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_muhursuz_mektup",
+      "baslik": "Sahibi belirsiz mektup",
+      "metin": "Eflak'tan geldiği söylenen mühürsüz bir mektup elinize ulaştı Şehzadem. Dostluk teklif ediyor, ama kimin yazdığı belli değil. Ulak, cevabı kendisinin götüreceğini söylüyor.",
+      "tema": "diplomasi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "dis_saray",
+      "gorsel": "genel.ulak",
+      "secenekler": [
+        {
+          "id": "cevap",
+          "metin": "Cevap yaz",
+          "sonuc": "Mühürsüz mektuba cevap yazdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": -1
+            },
+            "hafiza": {
+              "eflak": 3
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "yak",
+          "metin": "Mektubu yak, ulağı tut",
+          "sonuc": "Mühürsüz mektubu yakıp ulağı alıkoydun.",
+          "etiket": "alternatif",
+          "etki": {
+            "tedbir": 1,
+            "hafiza": {
+              "eflak": -2
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_kalp_akce",
+      "baslik": "Kalp akçe",
+      "metin": "Çarşıda ayarı düşük, kalp akçe dolaşıyor Şehzadem. Tüccarlar akçeyi dişleyip tartmadan almıyor; alışveriş yavaşladı. Kimi darphaneden, kimi dışarıdan geldiğini söylüyor.",
+      "tema": "ekonomi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "hazine",
+      "gorsel": "genel.hazine",
+      "secenekler": [
+        {
+          "id": "denetle",
+          "metin": "Darphaneyi denetlet",
+          "sonuc": "Darphaneyi denetlettin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "halk": 2
+            },
+            "hafiza": {
+              "bursa_tuccarlari": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "ceza",
+          "metin": "Kalp akçeyle ödeyeni cezalandır",
+          "sonuc": "Kalp akçeyle ödeyenleri cezalandırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 2,
+            "tedbir": 1,
+            "mesruiyet": {
+              "halk": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "gormezden",
+          "metin": "Görmezden gel",
+          "sonuc": "Kalp akçe meselesini görmezden geldin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 2,
+            "mesruiyet": {
+              "halk": -1
+            },
+            "hafiza": {
+              "bursa_tuccarlari": -4
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_atesli_hastalik",
+      "baslik": "Ateşli hastalık",
+      "metin": "Üç gündür ateşler içindesiniz Şehzadem. Hekim yatağı bırakmamanızı söylüyor; divan ise kapınızda. Bir vezir, işleri birkaç gün kendisinin yürütebileceğini söylüyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.hasta_cocuk",
+      "secenekler": [
+        {
+          "id": "dinlen",
+          "metin": "Dinlen, işleri vezire bırak",
+          "sonuc": "Hastalığında işleri birkaç günlüğüne vezire bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": -2
+            },
+            "hafiza": {
+              "@vezir": 3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "divan",
+          "metin": "Ateşle divana çık",
+          "sonuc": "Ateşler içinde divana çıktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": 2
+            },
+            "hafiza": {
+              "@vezir": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_cocukluk_arkadasi",
+      "baslik": "Çocukluk arkadaşı",
+      "metin": "Çocukluğunuzda birlikte at koşturduğunuz bir arkadaşınız kapınıza geldi Şehzadem. Yoksul düşmüş; size güveniyor. Saray adamları onu tanımıyor ve sevmiyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.ulak",
+      "secenekler": [
+        {
+          "id": "yanina",
+          "metin": "Yanına al, sırdaşın olsun",
+          "sonuc": "Çocukluk arkadaşını yanına aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "tedbir": 1,
+            "hafiza": {
+              "@saray": -3
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "kese",
+          "metin": "Kese verip uğurla",
+          "sonuc": "Çocukluk arkadaşına kese verip uğurladın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "halk": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "cevir",
+          "metin": "Kapıdan çevir",
+          "sonuc": "Çocukluk arkadaşını kapıdan çevirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -1,
+              "hanedan": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_hattat_hoca",
+      "baslik": "Hattat hoca",
+      "metin": "Şehrin en usta hattatı, size yazı dersi vermeyi teklif etti Şehzadem. Uzun dersler değil, her gün yalnız bir sayfa istiyor. Beyler bu vakti atta, okta geçirmenizi isterdi.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.medrese",
+      "secenekler": [
+        {
+          "id": "ders",
+          "metin": "Derslere başla",
+          "sonuc": "Hattattan yazı dersi almaya başladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 2,
+              "gazi": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "ata",
+          "metin": "Hattatı medreseye ata",
+          "sonuc": "Hattatı medreseye hoca olarak atadın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "ulema": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "vakit",
+          "metin": "Vaktin olmadığını söyle",
+          "sonuc": "Hattatın teklifini vaktin olmadığı için geri çevirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": -1,
+              "gazi": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_muneccimin_uyarisi",
+      "baslik": "Müneccimin uyarısı",
+      "metin": "Saray müneccimi, yıldızların bu mevsim sefere uğursuz düştüğünü söylüyor Şehzadem. Ağalar güldü, ama askerler arasında söz yayıldı bile.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.ruya",
+      "secenekler": [
+        {
+          "id": "ertele",
+          "metin": "Uyarıya kulak ver",
+          "sonuc": "Müneccimin uyarısına kulak verdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2,
+              "hanedan": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "kov",
+          "metin": "Müneccimi saraydan uzaklaştır",
+          "sonuc": "Müneccimi saraydan uzaklaştırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 2
+            },
+            "hafiza": {
+              "@saray": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "gizle",
+          "metin": "Sözün yayılmasını önle",
+          "sonuc": "Müneccimin sözünün yayılmasını önledin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1,
+            "tedbir": 1
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_av_kazasi",
+      "baslik": "Av kazası",
+      "metin": "Avda atınız bir köke takıldı, siz de yere düştünüz Şehzadem. Kolunuz incindi; ama asıl yara, olanı gören beylerin bakışlarında. Söylenmedi ama anlaşıldı ki herkes ne yapacağınızı izliyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.av",
+      "secenekler": [
+        {
+          "id": "ara",
+          "metin": "Bir süre ava ara ver",
+          "sonuc": "Bir süre ava ara verdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -2,
+              "hanedan": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "bin",
+          "metin": "Hemen ata yeniden bin",
+          "sonuc": "Kolun sargılıyken hemen ata yeniden bindin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 2,
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_sut_kardes",
+      "baslik": "Süt kardeş",
+      "metin": "Sütanneniz, sizinle aynı memeden süt emmiş oğlunu saraya gönderdi Şehzadem. Delikanlı çalışkan, ama elinde ne toprak ne zanaat var.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.ulak",
+      "secenekler": [
+        {
+          "id": "saray",
+          "metin": "Sarayına al",
+          "sonuc": "Süt kardeşini sarayına aldın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "halk": 1
+            },
+            "hafiza": {
+              "@saray": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "toprak",
+          "metin": "Ona bir köy bağışla",
+          "sonuc": "Süt kardeşine bir köy bağışladın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "halk": 2,
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "kese",
+          "metin": "Bir kese gönder",
+          "sonuc": "Süt kardeşine bir kese gönderdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1,
+            "mesruiyet": {
+              "halk": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_kiliccinin_armagani",
+      "baslik": "Kılıççının armağanı",
+      "metin": "Usta bir kılıççı, aylarca dövdüğü bir kılıcı size sunmak istiyor Şehzadem. Bedeli yüksek; ustanın gözü ise saraya bağlanmakta. Beyler kılıcı bir görmek için sıraya girdi.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.demirci",
+      "secenekler": [
+        {
+          "id": "al",
+          "metin": "Kılıcı al ve kuşan",
+          "sonuc": "Kılıççının dövdüğü kılıcı alıp kuşandın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "gazi": 3
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "bagla",
+          "metin": "Ustayı saraya bağla",
+          "sonuc": "Kılıççıyı saraya bağladın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "gazi": 1,
+              "halk": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "geri",
+          "metin": "Teşekkür edip geri çevir",
+          "sonuc": "Kılıççının armağanını teşekkür edip geri çevirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_ilk_adimlar",
+      "baslik": "Çocuğun ilk adımları",
+      "metin": "Çocuğunuz bugün ilk adımlarını attı Şehzadem. Dadılar sevinçten ağlıyor; saray halkı müjdeyi şehre yaymak istiyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar",
+        "aileVar": [
+          "@kurguCocuk"
+        ]
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.dogum",
+      "secenekler": [
+        {
+          "id": "paylas",
+          "metin": "Sevinci halkla paylaş",
+          "sonuc": "Çocuğunun ilk adımlarını şehirle kutladın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "halk": 2,
+              "hanedan": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "saray",
+          "metin": "Sarayda sade kutla",
+          "sonuc": "Çocuğunun ilk adımlarını sarayda sade bir sofrayla kutladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1,
+            "mesruiyet": {
+              "hanedan": 1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_saraya_mujde",
+      "baslik": "Saraya müjde",
+      "metin": "Hatununuz yeniden yüklü, doğum yaklaştı Şehzadem. Ebe kadın her şeyin yolunda olduğunu söylüyor. Saray halkı müjdeciye verilecek ödülü şimdiden konuşuyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar",
+        "evli": true
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.dogum",
+      "secenekler": [
+        {
+          "id": "kurban",
+          "metin": "Kurban kestir, müjdeciyi ödüllendir",
+          "sonuc": "Doğumda kurban kestirip müjdeciyi ödüllendirdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "halk": 2
+            },
+            "aileEkle": [
+              "@cocuk"
+            ]
+          },
+          "yz": 1
+        },
+        {
+          "id": "dua",
+          "metin": "Sade bir dua ile karşıla",
+          "sonuc": "Doğumu sade bir dua ile karşıladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 1
+            },
+            "aileEkle": [
+              "@cocuk"
+            ]
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_hatunun_rahatsizligi",
+      "baslik": "Hatunun rahatsızlığı",
+      "metin": "Hatununuz günlerdir yataktan kalkamıyor Şehzadem. Saray hekimi çaresiz. Uzak bir şehirde adı duyulmuş bir hekim var, ama getirmesi pahalı ve uzun sürer.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar",
+        "evli": true
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.hasta_cocuk",
+      "secenekler": [
+        {
+          "id": "hekim",
+          "metin": "Uzaktaki hekimi getirt",
+          "sonuc": "Hatunun için uzaktaki hekimi getirttin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "hanedan": 2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "dua",
+          "metin": "Tekkede dua ettir",
+          "sonuc": "Hatunun için tekkede dua ettirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1,
+            "mesruiyet": {
+              "ulema": 1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_lala_secimi",
+      "baslik": "Lala seçimi",
+      "metin": "Çocuğunuz büyüyor Şehzadem; ona bir lala seçme vakti geldi. Medresenin bir hocası da, uçtan yaşlı bir bey de bu işe talip. Seçiminiz, çocuğun nasıl yetişeceğini de söyleyecek.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar",
+        "aileVar": [
+          "@kurguCocuk"
+        ]
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.ogut",
+      "secenekler": [
+        {
+          "id": "hoca",
+          "metin": "Medrese hocasını seç",
+          "sonuc": "Çocuğuna medreseden bir hoca lala seçtin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 3,
+              "gazi": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "bey",
+          "metin": "Uçtan beyi seç",
+          "sonuc": "Çocuğuna uçtan yaşlı bir beyi lala seçtin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 3,
+              "ulema": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_gece_ziyaretcisi",
+      "baslik": "Gece gelen ziyaretçi",
+      "metin": "Gece yarısı, yüzü örtülü bir adam kapıya gelip size bir uyarı getirdiğini söyledi Şehzadem. Adını vermiyor; karşılığında yalnız kese istiyor. Nöbetçiler ne yapacaklarını soruyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.gece_nobet",
+      "secenekler": [
+        {
+          "id": "dinle",
+          "metin": "Dinle, kese ver",
+          "sonuc": "Gece gelen ziyaretçiyi dinleyip kese verdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "tedbir": 1
+          },
+          "yz": 1
+        },
+        {
+          "id": "zindan",
+          "metin": "Zindana attır",
+          "sonuc": "Gece gelen ziyaretçiyi zindana attırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "tedbir": 1,
+            "mesruiyet": {
+              "halk": -1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "cevir",
+          "metin": "Kapıdan çevir",
+          "sonuc": "Gece gelen ziyaretçiyi kapıdan çevirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_kaside_sunan_sair",
+      "baslik": "Kaside sunan şair",
+      "metin": "Genç bir şair, sizi öven uzun bir kaside yazıp huzura getirdi Şehzadem. Beyitler güzel; şairin gözü ise ödülde. Saray şairleri dudak büküyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.sair",
+      "secenekler": [
+        {
+          "id": "odul",
+          "metin": "Cömertçe ödüllendir",
+          "sonuc": "Kaside sunan şairi cömertçe ödüllendirdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "hanedan": 2,
+              "halk": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "al",
+          "metin": "Şairi saraya al",
+          "sonuc": "Kaside sunan şairi saraya aldın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "hanedan": 1
+            },
+            "hafiza": {
+              "@saray": -1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "dinle",
+          "metin": "Övgüyü sessizce dinle",
+          "sonuc": "Kasideyi sessizce dinleyip şairi uğurladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_asigin_turkusu",
+      "baslik": "Âşığın türküsü",
+      "metin": "Pazarda bir âşık, kardeşin kardeşe kılıç çektiği bir zamanı anlatan bir türkü söylüyor Şehzadem. Adınız geçmiyor; ama dinleyenler sizin yüzünüze bakıyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.asik",
+      "secenekler": [
+        {
+          "id": "odul",
+          "metin": "Âşığı ödüllendir",
+          "sonuc": "Türküyü söyleyen âşığı ödüllendirdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "halk": 2,
+              "hanedan": -1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "yasak",
+          "metin": "Türküyü yasakla",
+          "sonuc": "Türküyü yasakladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": 1,
+              "halk": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_hamamda_bir_soz",
+      "baslik": "Hamamda bir söz",
+      "metin": "Hamamda yaşlı bir tellak, halkın sizin hakkınızda ne konuştuğunu fısıldadı Şehzadem. Söyledikleri her zaman hoş değil. Hizmetkârlarınız adamın haddini aştığını düşünüyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.hamam",
+      "secenekler": [
+        {
+          "id": "dinle",
+          "metin": "Dinle, kese ver",
+          "sonuc": "Tellağı dinleyip kese verdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1,
+            "mesruiyet": {
+              "halk": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "kes",
+          "metin": "Sözünü kes",
+          "sonuc": "Tellağın sözünü kestin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": 1,
+              "halk": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_gezgin_dervis",
+      "baslik": "Gezgin derviş",
+      "metin": "Yolda bir gezgin derviş atınızın önüne çıkıp size dua etti Şehzadem. Hiçbir şey istemiyor. Çevrede toplananlar sizin ne yapacağınıza bakıyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.dervis",
+      "secenekler": [
+        {
+          "id": "elini",
+          "metin": "Duasını al",
+          "sonuc": "Gezgin dervişin duasını aldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 2,
+              "ulema": -1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "bagis",
+          "metin": "Tekkesine bağış yap",
+          "sonuc": "Gezgin dervişin tekkesine bağış yaptın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "halk": 1,
+              "ulema": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "gec",
+          "metin": "Yoluna devam et",
+          "sonuc": "Dervişi selamlayıp yoluna devam ettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_satranc_daveti",
+      "baslik": "Satranç daveti",
+      "metin": "Bir veziriniz akşam sizi satranca davet etti Şehzadem. Oyunun ustası olduğu bilinir. Söylenmedi ama anlaşıldı ki saray, kimin kime yenileceğini merak ediyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.divan",
+      "secenekler": [
+        {
+          "id": "oyna",
+          "metin": "Bütün gücünle oyna",
+          "sonuc": "Vezirle satrançta bütün gücünle oynadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": 1
+            },
+            "hafiza": {
+              "@vezir": -2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "yenil",
+          "metin": "Vezirin kazanmasına göz yum",
+          "sonuc": "Satrançta vezirin kazanmasına göz yumdun.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": -1
+            },
+            "hafiza": {
+              "@vezir": 3
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_lalanin_vedasi",
+      "baslik": "Lalanın vedası",
+      "metin": "Çocukluğunuzdan beri yanınızda olan yaşlı lalanız, son yıllarını köyünde geçirmek istiyor Şehzadem. Sizi büyüten eller titriyor; ama sesi hâlâ öğüt verir gibi.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.ogut",
+      "secenekler": [
+        {
+          "id": "koy",
+          "metin": "Ona bir köy bağışla",
+          "sonuc": "Yaşlı lalana bir köy bağışladın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "hanedan": 1,
+              "halk": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "kal",
+          "metin": "Kalması için ısrar et",
+          "sonuc": "Yaşlı lalanın kalması için ısrar ettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "tedbir": 1,
+            "hafiza": {
+              "@saray": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "ugurla",
+          "metin": "Hayır duasıyla uğurla",
+          "sonuc": "Yaşlı lalanı hayır duasıyla uğurladın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 1,
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_hizmetkarin_olumu",
+      "baslik": "Eski hizmetkârın ölümü",
+      "metin": "Yıllardır kapınızda bekleyen eski bir hizmetkâr öldü Şehzadem. Ailesi yoksul. Cenaze yarın; divan da yarın toplanacak.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.cenaze",
+      "secenekler": [
+        {
+          "id": "katil",
+          "metin": "Cenazeye katıl, ailesine bak",
+          "sonuc": "Eski hizmetkârının cenazesine katılıp ailesine baktın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "halk": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "divan",
+          "metin": "Divan işinden ayrılma",
+          "sonuc": "Cenazeye gitmeyip divanda kaldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -1,
+              "hanedan": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_hacca_vekil",
+      "baslik": "Hacca vekil",
+      "metin": "Ulema, karışık zamanlarda hacca gidemeyen hükümdarların yerlerine vekil gönderdiğini hatırlatıyor Şehzadem. Vekilin azığı ve armağanları sizden çıkar.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.hac",
+      "secenekler": [
+        {
+          "id": "vekil",
+          "metin": "Yerine vekil gönder",
+          "sonuc": "Hacca yerine bir vekil gönderdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "ulema": 3
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "ertele",
+          "metin": "Niyetini sonraya bırak",
+          "sonuc": "Hac niyetini sonraya bıraktın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": -1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_kitap_armagani",
+      "baslik": "Bir kitap armağanı",
+      "metin": "Bir âlim, yıllardır yazdığı kitabı size ithaf etti Şehzadem. Kitabın ilk sayfasında adınız yazıyor. Âlim bir şey istemiyor; ama saray, sizin ne vereceğinizi bekliyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.medrese",
+      "secenekler": [
+        {
+          "id": "odul",
+          "metin": "Müellifi ödüllendir",
+          "sonuc": "Kitabı ithaf eden âlimi ödüllendirdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "ulema": 2,
+              "hanedan": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "cogalt",
+          "metin": "Kitabı çoğalttır",
+          "sonuc": "Kitabı kâtiplere çoğalttırdın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "ulema": 1,
+              "halk": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "tesekkur",
+          "metin": "Teşekkürle yetin",
+          "sonuc": "Âlime teşekkür etmekle yetindin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_koy_dugunu_daveti",
+      "baslik": "Köy düğününe davet",
+      "metin": "Yolunuzun geçtiği bir köyde düğün var Şehzadem. Köylüler sizi sofraya çağırıyor. Muhafızlar oyalanmamayı öneriyor; akşam olmadan konağa varmak gerek.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.dugun",
+      "secenekler": [
+        {
+          "id": "katil",
+          "metin": "Düğüne katıl",
+          "sonuc": "Köy düğününe katıldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1,
+            "mesruiyet": {
+              "halk": 3,
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "armagan",
+          "metin": "Armağan bırakıp geç",
+          "sonuc": "Köy düğününe armağan bırakıp yoluna devam ettin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "halk": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "gec",
+          "metin": "Yoluna devam et",
+          "sonuc": "Köy düğününe uğramadan yoluna devam ettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_cirit_meydaninda",
+      "baslik": "Cirit meydanında",
+      "metin": "Bölüğün yiğitleri sizi cirit oynamaya çağırıyor Şehzadem. Saray adamları bunun bir hükümdara yakışmayacağını söylüyor; yiğitler ise sizi aralarında görmek istiyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.cirit",
+      "secenekler": [
+        {
+          "id": "in",
+          "metin": "Meydana in",
+          "sonuc": "Cirit meydanına inip yiğitlerle oynadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 3,
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "odul",
+          "metin": "Seyret, ödül koy",
+          "sonuc": "Cirit oyununu seyredip ödül koydun.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "gazi": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "uyma",
+          "metin": "Davete uyma",
+          "sonuc": "Cirit davetine uymadın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_gurbet_aksami",
+      "baslik": "Gurbet akşamı",
+      "metin": "Sürgünde bir akşam daha Şehzadem. Yanınızdaki adamlar ateşin başında memleketi anıyor. Bazıları dönmek için sizden bir işaret bekliyor; bazıları dönmek için başka yollar düşünüyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "surgun"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.surgun",
+      "secenekler": [
+        {
+          "id": "umut",
+          "metin": "Adamlarına umut ver",
+          "sonuc": "Sürgündeki adamlarına kese dağıtıp umut verdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "gazi": 2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "sabir",
+          "metin": "Sabır öğüdü ver",
+          "sonuc": "Sürgündeki adamlarına sabır öğüdü verdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -1,
+              "ulema": 1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_surgunde_darlik",
+      "baslik": "Sürgünde darlık",
+      "metin": "Kese incelmiş Şehzadem. Sürgünde yanınızda kalanların yiyeceği azaldı. Hatırladığınız birkaç mücevher ve yanınızdaki adamlardan başka bir şeyiniz yok.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "surgun"
+      },
+      "olay": true,
+      "mtth": 2800,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.surgun",
+      "secenekler": [
+        {
+          "id": "mucevher",
+          "metin": "Mücevherlerini sat",
+          "sonuc": "Sürgünde mücevherlerini sattın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 4,
+            "mesruiyet": {
+              "hanedan": -2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "sal",
+          "metin": "Adamlarının bir kısmını sal",
+          "sonuc": "Sürgünde adamlarının bir kısmını saldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "asker": -2,
+            "akce": 2
+          },
+          "yz": 2
+        },
+        {
+          "id": "dis",
+          "metin": "Dişini sık",
+          "sonuc": "Sürgünde darlığa dişini sıkıp katlandın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_dogan_armagani",
+      "baslik": "Doğan armağanı",
+      "metin": "Bir doğancı, dağlarda yakaladığı bembeyaz bir doğanı size getirdi Şehzadem. Böylesi az görülür. Doğancı, ödülünü sizin cömertliğinize bırakıyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.armagan",
+      "secenekler": [
+        {
+          "id": "odul",
+          "metin": "Doğancıyı ödüllendir",
+          "sonuc": "Beyaz doğanı alıp doğancıyı ödüllendirdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 3
+            }
+          },
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "hanedan": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "bey",
+          "metin": "Doğanı bir uç beyine armağan et",
+          "sonuc": "Beyaz doğanı bir uç beyine armağan ettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 2,
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_bahar_gezintisi",
+      "baslik": "Bahar gezintisi",
+      "metin": "Bahar geldi Şehzadem; çarşılar canlandı, bahçeler çiçeğe durdu. Halkın arasında dolaşmak istiyorsunuz. Muhafız başı bunun tehlikeli olduğunu söylüyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mevsim": [
+          "İlkbahar"
+        ]
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.pazar",
+      "secenekler": [
+        {
+          "id": "gez",
+          "metin": "Halkın arasında gez",
+          "sonuc": "Baharda halkın arasında dolaştın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 2,
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "kal",
+          "metin": "Sarayda kal",
+          "sonuc": "Baharda sarayda kaldın.",
+          "etiket": "alternatif",
+          "etki": {
+            "tedbir": 1,
+            "mesruiyet": {
+              "halk": -1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_kis_gecesi_meclisi",
+      "baslik": "Kış gecesi meclisi",
+      "metin": "Kış geceleri uzun Şehzadem. Beyler sohbet meclisi kurulmasını, hikâyeler anlatılmasını, şiirler okunmasını istiyor. Hocanız ise uzun geceleri kitapla geçirmenizi öğütlüyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar",
+        "mevsim": [
+          "Kış"
+        ]
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.asik",
+      "secenekler": [
+        {
+          "id": "meclis",
+          "metin": "Meclis kur, beyleri çağır",
+          "sonuc": "Kış geceleri beylerle sohbet meclisi kurdun.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "hafiza": {
+              "@bey": 3
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "kitap",
+          "metin": "Yalnız kitap oku",
+          "sonuc": "Kış gecelerini kitap okuyarak geçirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 1
+            },
+            "hafiza": {
+              "@bey": -2
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_kapidaki_yetim",
+      "baslik": "Kapıdaki yetim",
+      "metin": "Saray kapısına babası seferde ölmüş bir çocuk getirildi Şehzadem. Anası da yok. Muhafızlar onu bir vakfa götürmeyi öneriyor; çocuk ise elinizi bırakmıyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.ogut",
+      "secenekler": [
+        {
+          "id": "saray",
+          "metin": "Sarayda yetiştir",
+          "sonuc": "Yetim çocuğu sarayda yetiştirmeye aldın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 2
+            }
+          },
+          "etki": {
+            "akce": -2,
+            "mesruiyet": {
+              "halk": 2,
+              "gazi": 1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "vakif",
+          "metin": "Bir vakfa teslim et",
+          "sonuc": "Yetim çocuğu bir vakfa teslim ettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1,
+            "mesruiyet": {
+              "ulema": 1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_kendi_gazelin",
+      "baslik": "Kendi gazelin",
+      "metin": "Yazdığınız bir gazeli mecliste okudunuz Şehzadem. Herkes övdü; yalnız yaşlı bir şair bir beytin aksadığını söyledi. Meclis bir anda sustu.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.sair",
+      "secenekler": [
+        {
+          "id": "odul",
+          "metin": "Eleştireni ödüllendir",
+          "sonuc": "Gazelini eleştiren yaşlı şairi ödüllendirdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 2
+            },
+            "hafiza": {
+              "@saray": -2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "ovgu",
+          "metin": "Övgüleri kabul et",
+          "sonuc": "Gazeline yapılan övgüleri kabul ettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": -1
+            },
+            "hafiza": {
+              "@saray": 2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_yolda_dilekce",
+      "baslik": "Yolda bir dilekçe",
+      "metin": "Yolda yaşlı bir kadın atınızın dizginine yapışıp bir dilekçe uzattı Şehzadem. Muhafızlar onu çekmek istiyor; çevredekiler sizin ne yapacağınıza bakıyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3000,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.ulak",
+      "secenekler": [
+        {
+          "id": "in",
+          "metin": "Atından in, dinle",
+          "sonuc": "Atından inip yaşlı kadının dilekçesini dinledin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 3,
+              "hanedan": -1
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "kadi",
+          "metin": "Kadıya havale et",
+          "sonuc": "Yaşlı kadının dilekçesini kadıya havale ettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 1,
+              "halk": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "muhafiz",
+          "metin": "Muhafızlar uzaklaştırsın",
+          "sonuc": "Muhafızların yaşlı kadını uzaklaştırmasına izin verdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "tedbir": 1,
+            "mesruiyet": {
+              "halk": -2
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_vasiyetname",
+      "baslik": "Vasiyetname",
+      "metin": "Divan, bu karışık zamanda vasiyetinizi yazdırmanızı öneriyor Şehzadem. Ardınızda kimin ne alacağı yazılırsa kavga azalır, diyorlar. Kimi vezir ise adının nerede geçeceğine bakıyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.divan",
+      "secenekler": [
+        {
+          "id": "yaz",
+          "metin": "Vasiyet yazdır",
+          "sonuc": "Vasiyetnameni yazdırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": 2
+            },
+            "hafiza": {
+              "@vezir": -2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "ertele",
+          "metin": "Erken olduğunu söyle",
+          "sonuc": "Vasiyet işini erken bulup erteledin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
+    },
+    {
+      "id": "olay_besmele_toreni",
+      "baslik": "Besmele töreni",
+      "metin": "Çocuğunuz okumaya başlayacak yaşa geldi Şehzadem. Saray halkı besmele töreni bekliyor. Hoca, mahalle çocuklarının da törene çağrılmasını öneriyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar",
+        "aileVar": [
+          "@kurguCocuk"
+        ]
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.medrese",
+      "secenekler": [
+        {
+          "id": "buyuk",
+          "metin": "Mahalle çocuklarıyla büyük tören",
+          "sonuc": "Çocuğun için mahalle çocuklarıyla büyük bir besmele töreni yaptırdın.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "halk": 2,
+              "ulema": 1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "sade",
+          "metin": "Sarayda sade tören",
+          "sonuc": "Çocuğun için sarayda sade bir besmele töreni yaptırdın.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1,
+            "mesruiyet": {
+              "ulema": 1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_kaftan_provasi",
+      "baslik": "Kaftan provası",
+      "metin": "Terziler bayram için yeni bir kaftan diktirmenizi öneriyor Şehzadem. Kumaşı ağır, işlemesi altın. Hazinedar ise eski kaftanınızın da hâlâ parladığını hatırlatıyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.tahta_cikis_hazirlik",
+      "secenekler": [
+        {
+          "id": "diktir",
+          "metin": "Görkemli kaftan diktir",
+          "sonuc": "Bayram için görkemli bir kaftan diktirdin.",
+          "etiket": "alternatif",
+          "kosul": {
+            "enAz": {
+              "akce": 4
+            }
+          },
+          "etki": {
+            "akce": -4,
+            "mesruiyet": {
+              "hanedan": 2
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "eski",
+          "metin": "Eski kaftanını giy",
+          "sonuc": "Bayramda eski kaftanını giydin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": -1,
+              "halk": 1
+            }
+          },
+          "yz": 2
+        }
+      ]
+    },
+    {
+      "id": "olay_zindandan_bir_ses",
+      "baslik": "Zindandan bir ses",
+      "metin": "Zindanda yıllardır yatan yaşlı bir mahkûm, suçsuz olduğunu söyleyerek size ulaşmayı başardı Şehzadem. Kadı davanın çoktan kapandığını söylüyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal oyun olayı; belgeli bir olaya dayanmaz. Döneme uygun genel bir durumu anlatır. Şehzadenin başına gelen bir durumdur; huyu hakkında hüküm vermez.",
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "olay": true,
+      "mtth": 3200,
+      "tekrar": true,
+      "kume": "kisisel",
+      "gorsel": "genel.zindan",
+      "secenekler": [
+        {
+          "id": "af",
+          "metin": "Affet",
+          "sonuc": "Yaşlı mahkûmu affettin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 2,
+              "hanedan": -1
+            }
+          },
+          "yz": 1
+        },
+        {
+          "id": "yeniden",
+          "metin": "Dava yeniden görülsün",
+          "sonuc": "Yaşlı mahkûmun davasının yeniden görülmesini istedin.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -1,
+            "mesruiyet": {
+              "ulema": 2
+            }
+          },
+          "yz": 2
+        },
+        {
+          "id": "surer",
+          "metin": "Ceza sürsün",
+          "sonuc": "Yaşlı mahkûmun cezasının sürmesine karar verdin.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": 1,
+              "halk": -1
+            }
+          },
+          "yz": 1
+        }
+      ]
     }
   ]
 }

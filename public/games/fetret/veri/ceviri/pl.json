@@ -438,16 +438,28 @@
   },
   "sehzadeler": {
    "suleyman": {
-    "ad": "Emir Sulejman"
+    "ad": "Emir Sulejman",
+    "tanitim": "W Edirne ma skarbiec, archiwum i wezyrów. Może zasiąść do stołu z Bizancjum i Wenecją; ale w oczach gazich jest ugodowym panem, a połowa Rumelii w istocie należy do bejów pogranicza.",
+    "tarihOzeti": "Jeden ze starszych synów Bajazyda. Po klęsce pod Ankarą przeszedł z dostojnikami państwa do Rumelii i panował w Edirne; w 1403 zawarł układ z Bizancjum i łacinnikami. W 1411 pokonał go brat Musa, a Sulejman zginął w ucieczce; źródła różnie opisują, jak go zabito.",
+    "sarayTanitimi": "Tron, skarbiec i wezyrowie Edirne są na twoje rozkazy, mój Książę; lecz bejowie pogranicza patrzą nie na twój stół, a na twój miecz."
    },
    "mehmed": {
-    "ad": "Mehmed Czelebi"
+    "ad": "Mehmed Czelebi",
+    "tanitim": "Zaczyna skromnie wśród turkmeńskich bejów Amasyi i Tokatu i rośnie powoli. Jego największym kapitałem są cierpliwość, wychowawca Bajazyd Pasza i pewni sojusznicy.",
+    "tarihOzeti": "Po bitwie wycofał się w region Amasyi i Tokatu i stamtąd prowadził walkę w Anatolii. Pokonał braci Isę i Musę; po Çamurlu w 1413 został jedynym władcą i na nowo zjednoczył państwo.",
+    "sarayTanitimi": "Zamek w Amasyi jest mały, twoja cierpliwość wielka, mój Książę; bejowie Rumu są dziś twoimi sąsiadami, jutro sługami twojej Porty."
    },
    "musa": {
-    "ad": "Musa Czelebi"
+    "ad": "Musa Czelebi",
+    "tanitim": "Bezziemny książę w cudzej pieczy, wzięty do niewoli wraz z ojcem pod Ankarą. Jego atuty to bejowie pogranicza Rumelii, Wołoszczyzna i szejch Bedreddin; wszystko albo nic.",
+    "tarihOzeti": "Według przekazów dostał się do niewoli wraz z ojcem pod Ankarą; Timur, wycofując się, zostawił go u władcy Germijanu. W 1409 przez Wołoszczyznę przeszedł do Rumelii, w 1411 obalił Sulejmana i panował w Edirne. W 1413 pokonał go Mehmed i Musa zginął.",
+    "sarayTanitimi": "Nie masz ani prowincji, ani wojska, mój Książę; ale nad Dunajem niemało jest zagończyków, którzy wymawiają twoje imię."
    },
    "isa": {
-    "ad": "Isa Czelebi"
+    "ad": "Isa Czelebi",
+    "tanitim": "Bursa należy do niego, ale ze wszystkich stron otaczają go rywale. W historii upadł pierwszy; by odwrócić los, musi pukać do drzwi bejlików i starszego brata.",
+    "tarihOzeti": "Zajął Bursę, gdy Timur był jeszcze w Anatolii. Pokonał go brat Mehmed; z pomocą Sulejmana spróbował raz jeszcze i znów przegrał. Źródła różnie podają datę jego śmierci (między 1403 a 1406).",
+    "sarayTanitimi": "Bursa, tron przodków, jest twoja, mój Książę; podobnie cień dwóch starszych braci. Wygrywa, kto wcześnie zapuka do drzwi przyjaciela."
    }
   },
   "aile": {
@@ -616,6 +628,779 @@
    {
     "ad": "Bosfor"
    }
-  ]
+  ],
+  "kararlar": {
+   "intikal": {
+    "soz": "Wojsko, które stoi w miejscu, rdzewieje, mój Książę; niech wyruszy i pozna drogę."
+   },
+   "sefer": {
+    "soz": "Miecz długo czekał w pochwie, mój Książę. Czy rozwinąć sztandar?"
+   },
+   "hucum": {
+    "soz": "Mury wysokie, cierpliwość krótka, mój Książę. Drabiny czekają w gotowości."
+   },
+   "akin": {
+    "soz": "Zagończycy, którzy stoją w miejscu, rozpraszają się, mój Książę; za granicą czeka łup, ale i wróg."
+   },
+   "vergi": {
+    "soz": "Skarbiec z pustą sakwą nie rusza na wojnę, mój Książę. Lud da; ale nie zapomni."
+   },
+   "asker": {
+    "soz": "Czy wpisać nowe imiona do rejestru, mój Książę? Każde imię to miecz, a także żołd."
+   },
+   "ucretli": {
+    "soz": "Kto przychodzi dla srebra, odchodzi, gdy srebro się skończy, mój Książę. Dziś jednak się przyda."
+   },
+   "taraftar": {
+    "soz": "Wielu czeka u twoich drzwi, mój Książę; każdy liczy na słowo, na urząd."
+   },
+   "lutuf": {
+    "soz": "Danego daru się nie zapomina, mój Książę; odmówionego nie zapomina się nigdy."
+   },
+   "elci": {
+    "soz": "Niech słowo pójdzie przed mieczem, mój Książę. Mówią, że posła się nie krzywdzi."
+   },
+   "ahit": {
+    "soz": "Brat daje słowo bratu, mój Książę. Czy go dotrzyma, czas pokaże."
+   },
+   "imar": {
+    "soz": "Kto kładzie kamień na kamieniu, tego się pamięta, mój Książę; i zajazd, i meczet poniosą twoje imię."
+   },
+   "divan": {
+    "soz": "Niech zbierze się Dywan i wysłucha spraw, mój Książę. Sprawiedliwość jest fundamentem państwa."
+   },
+   "ilan": {
+    "soz": "Czy w twoim imieniu ma być odmawiane kazanie piątkowe i bita moneta, mój Książę? To drzwi bez powrotu."
+   },
+   "tertip": {
+    "soz": "Niektórych spraw nie omawia się w Dywanie, mój Książę. Czy mam zamknąć drzwi?"
+   },
+   "tertipUygula": {
+    "soz": "Wszystko gotowe, mój Książę. Wystarczy skinienie twojej głowy."
+   },
+   "tedbir": {
+    "soz": "Ściany mają uszy, mój Książę; niech przybędzie straży, a bramy będą strzeżone."
+   },
+   "iade": {
+    "soz": "Twój brat gości na obcym dworze, mój Książę. Gościna też ma swoją cenę."
+   },
+   "infaz": {
+    "soz": "Od tego rozkazu nie ma odwrotu, mój Książę. Dynastia to zobaczy, lud o tym usłyszy."
+   },
+   "saliver": {
+    "soz": "Gdy kajdany opadną, przyjdą i modlitwy, i kłopoty, mój Książę."
+   },
+   "siginma": {
+    "soz": "Te drzwi nie są już bezpieczne, mój Książę. Można spróbować progu innego dworu."
+   },
+   "kacis": {
+    "soz": "Strażnik śpi, koń osiodłany, mój Książę. Szczęście może nie uśmiechnąć się drugi raz."
+   },
+   "ata": {
+    "soz": "Żaden urząd nie stoi pusty, mój Książę; albo ty go obsadzisz, albo szepty."
+   },
+   "siyaset": {
+    "soz": "Czy państwo ma obrać nową drogę, mój Książę? Każda droga jednych cieszy, innych zraża."
+   },
+   "tertipBirak": {
+    "soz": "Odstąpienie to też decyzja, mój Książę. Wie o tym niewielu; niech tak zostanie."
+   },
+   "yuruyusIptal": {
+    "soz": "Czy wojsko ma zawrócić z drogi, mój Książę? Żołnierz lubi maszerować, nie zawracać."
+   },
+   "durus": {
+    "soz": "Czy wojsko ma chwycić za miecz, czy cofnąć się za rów, mój Książę?"
+   },
+   "bekle": {
+    "soz": "Czasem najlepszym ruchem jest czekanie, mój Książę. Czas też jest żołnierzem."
+   }
+  },
+  "kisiSozleri": {
+   "kisi.bayezid_i": "Zwali go Błyskawicą; pod Ankarą go zatrzymano. Jego imię wciąż otwiera drzwi, a synowie spoglądają na siebie w jego cieniu.",
+   "kisi.suleyman": "Stół Edirne i wojsko są jego. Sądzi, że wystarczy być najstarszym bratem; gdy przestało wystarczać, nikt mu tego nie powiedział.",
+   "kisi.isa": "Stoi najbliżej Bursy i najszybciej pustoszeją mu ręce. Mówią, że ma wiele praw; nie mówią, że ma mało wojska.",
+   "kisi.mehmed": "Dorastał w Amasyi, prowadzony za rękę przez wychowawcę. Mówi mało, czeka długo. Na czekającego kolej przychodzi późno, ale przychodzi.",
+   "kisi.musa": "Na własne oczy widział niewolę ojca. Książę, którego kocha pogranicze, a bejowie się obawiają. Przebaczać umie niewiele.",
+   "kisi.mustafa": "Po Ankarze ślad po nim zaginął. Jedni mówią: Samarkanda, inni nie mówią nic. Zaginieni książęta pewnego dnia się zjawiają.",
+   "kisi.kasim": "Jest mały i nikomu nie szkodzi. Ale osmański książę wychowany na dworze bizantyńskim zostaje przypomniany, gdy nadejdzie jego dzień.",
+   "kisi.fatma": "Dzieli drogę z bratem Kasımem. Córki dynastii nie zabierają głosu; ale domy, do których wychodzą za mąż, mówią za nie.",
+   "kisi.orhan": "Syn Sulejmana. Mały wiekiem, wielki imieniem. Cesarz lubi trzymać takie dzieci pod ręką.",
+   "kisi.murad": "Syn Mehmeda, jeszcze dziecko. Wychowawcy już uważnie przyglądają się jego twarzy; droga od kołyski do tronu nie jest długa.",
+   "kisi.selcuk_hatun": "Córka Mehmeda. Komu zostanie oddana, jeszcze się nie mówi. Gdy zacznie się mówić, zwiąże się kolejną granicę.",
+   "kisi.devlet_hatun": "Wspominana jako matka Mehmeda. Na dworze jej nie słychać; ale do ucha syna jest bliżej niż ktokolwiek.",
+   "kisi.emine_hatun": "Córka Dulkadyrydów. Przybywa z nią nie tylko wiano; jeźdźcy z Elbistanu też są gośćmi na tym weselu.",
+   "kisi.olivera": "Serbska księżniczka, żona twojego ojca, siostra despoty Stefana. Jest drogą, którą słowa wędrują między dwoma dworami.",
+   "kisi.devletsah": "Przybyła jako panna młoda z Germijanu. Więź między Kütahyą a Osmanami nosi jej imię, a gdy pęka, też się je wspomina.",
+   "kisi.candarli_ali": "Był wezyrem twojego ojca, teraz jest rozumem Sulejmana. Rozwiązuje węzły Dywanu; czasem je zawiązuje.",
+   "kisi.candarli_ibrahim": "Brat Alego Paszy. Wywodzi się z urzędu kadiego i zna swoje rzemiosło. Mówią, że drzwi, przy których zostaje, wybiera według wiatru.",
+   "kisi.bayezid_pasa": "Wychowawca i miecz Mehmeda. Idzie przed młodym księciem, a jego pleców nikomu nie zostawia.",
+   "kisi.kor_sah_melik": "Wezyr Musy. Mocno trzyma pieczęć. Widywano już, jak ręka trzymająca pieczęć z czasem sięga do innych drzwi.",
+   "kisi.mihaloglu_mehmed": "Uchodzi za ojca zagończyków. Dokąd zwróci sztandar, tam płynie pogranicze; dobrze o tym wie.",
+   "kisi.mihaloglu_yahsi": "Bej pogranicza z rodu Mihaloğlu. Rzadko wspominany. Rzadko wspominanych bejów widać na polu w ostatnim dniu.",
+   "kisi.evrenos": "Najstarszy wilk rumelijskiego pogranicza. Nikomu otwarcie nie mówi nie; komu powiedział tak, okazuje się po bitwie.",
+   "kisi.burak_bey": "Syn Ewrenosa. Jeździ w cieniu ojca i czeka na dzień, w którym z niego wyjdzie.",
+   "kisi.pasa_yigit": "Bej pogranicza Skopje. Miecz ma ostry, cierpliwość krótką. Nie zapomina pana, który go skrzywdził.",
+   "kisi.sinan_bey": "Bej Trikali. Po cichu trzyma Tesalię. Po której stronie stoją cisi bejowie, wychodzi na jaw w ostatniej chwili.",
+   "kisi.umur_bey": "Syn Timurtasza Paszy. Nosi imię ojca i jego brzemię. Jeden z tych, którzy trwają do końca po wybranej stronie.",
+   "kisi.sari_timurtas": "Dawny bejlerbej. Widział Ankarę i niewolę. Doświadczenia ma wiele; o jego szczęściu tego powiedzieć nie można.",
+   "kisi.koyun_musasi": "Człowiek Musy. Rozumie to, czego pan nie mówi, i robi to, o co nie pyta. Jego imię wymawia się szeptem.",
+   "kisi.derzi_saruca": "Sługa, którego imię mało kto zna. Na końcu wielkich spraw czasem zostają takie imiona.",
+   "kisi.hasan_aga": "Aga janczarów. Trzyma rękę na pulsie korpusu. W którą stronę aga zawoła, tam nadstawiają uszu oddziały.",
+   "kisi.eyne_bey": "Subasza Balıkesir. Wyszedł spod Ankary z Sulejmanem. Dowodzić umie; zmienia się tylko, pod czyim sztandarem.",
+   "kisi.azab_bey": "Jeden z bejów widywanych przy Musie. Mało się o nim mówi; a kto mówi, mówi cicho.",
+   "kisi.hamza_bey": "Brat Bajazyda Paszy, jeden z dowódców Mehmeda. Nie zbacza z drogi, którą idzie starszy brat.",
+   "kisi.firuz_bey": "Bej pozostały z czasów twojego ojca. Starzy bejowie znają też stare rejestry; jego syn strzeże Ankary.",
+   "kisi.haci_ivaz": "Człowiek Mehmeda. Umie utrzymać twierdzę. Kto jest cierpliwy na murach, znajdzie miejsce i w Dywanie.",
+   "kisi.imamzade_halil": "Wspominany jako jeden z wezyrów Mehmeda. Jego pióro jest dłuższe niż miecz; oba służą tym samym drzwiom.",
+   "kisi.baltaoglu": "Jego imię pada w ostatnich dniach. Nikt nie pyta o imiona tych, którzy wykonują pewne zadania; pamięta się tylko to, co zrobiono.",
+   "kisi.sarabdar_ilyas": "Jeden z emirów Mehmeda. Przy stole siedzi blisko. Kiedy siedzący blisko się oddala, zauważa się późno.",
+   "kisi.sofu_bayezid": "Nauczyciel Mehmeda. Nauczył księcia czytać, a potem zaniósł jego słowo do namiotu Timura.",
+   "kisi.kara_halil": "Jeden z dowódców straży przedniej Musy. Straż przednia uderza pierwsza i pierwsza obrywa; on jedzie, wiedząc o tym.",
+   "kisi.cali_bey": "Jeden z nielicznych bejów, którzy znają morze. Galery Gallipoli słuchają jego słowa.",
+   "kisi.seyh_ramazan": "Poseł, którego Sulejman wysłał do Timura. Szejchowie mówią łagodnie; wieści, które niosą, nie zawsze są łagodne.",
+   "kisi.seyh_bedreddin": "Prawnik i derwisz. Kochają go lud i gazi, medresa się go obawia. O jego uczniach mówi się tyle, co o jego księdze.",
+   "kisi.borkluce_mustafa": "Derwisz oddany szejchowi Bedreddinowi. W krainie Aydın słucha się jego słowa. Gdy chłopi go słuchają, bejowie się niepokoją.",
+   "kisi.torlak_kemal": "Derwisz z otoczenia Bedreddina. Wędruje po okolicach Manisy. Tłum za nim co roku trochę rośnie.",
+   "kisi.fazlullah": "Kadi Gebze. Krąży między Mehmedem a cesarzem. O człowieka, któremu ufają obie strony, trudno.",
+   "kisi.ahmedi": "Stary poeta. Opowiedział po turecku o Aleksandrze. Komu ofiarować kasydę, wie lepiej niż samą poezję.",
+   "kisi.karamanoglu_mehmed": "Bej Karamanu. Im bardziej Osmanowie się pożerają, tym weselej przy jego stole. Przyjaźń ma krótką, pamięć długą.",
+   "kisi.yakub2": "Bej Germijanu. Odzyskał swoją ziemię z ręki Timura. Dokładnie liczy, co mu dają książęta, których gości.",
+   "kisi.isfendiyar": "Candarydzki bej; Kastamonu i Synopa należą do niego. Ma okręty i nie ma pośpiechu. Jego pomoc zawsze wiąże się z rachunkiem.",
+   "kisi.cuneyd": "Pan Izmiru. Przysięgał każdemu z braci i każdą przysięgę złamał. Mimo to nikt się nie obejdzie bez pukania do jego drzwi.",
+   "kisi.umur2": "Ajdynida. Timur zwrócił mu bejlik; Cüneyd nie spuszcza go z oka. Obaj nie zmieszczą się w jednej prowincji.",
+   "kisi.hizir_sah": "Bej Saruchanu, rezyduje w Manisie. Barwa wybrzeża zmienia się zależnie od tego, na którym księciu się opiera.",
+   "kisi.nasireddin_dulkadir": "Bej Dulkadyru. Jeźdźcy z Elbistanu siodłają konie na jego słowo. Bej, który daje córkę, daje też żołnierzy.",
+   "kisi.mezid_bey": "Turkmeński bej z okolic Sivas. Nie uważa za stosowne klękać przed młodym księciem.",
+   "kisi.kara_devletsah": "Turkmeński bej z okolic Amasyi. Zastępuje drogi, nie chyli głowy. Jedna z pierwszych prób Mehmeda.",
+   "kisi.kubadoglu": "Bej z okolic Tokatu. Zamęt uznał za okazję. Rachunki tych, którzy łapią okazje, wyrównuje się, gdy zamęt mija.",
+   "kisi.inaloglu": "Jeden z turkmeńskich bejów krainy Rum. Przychodzi tłumnie i szybko się rozprasza; mimo to nie należy go lekceważyć.",
+   "kisi.timur": "Zwycięzca spod Ankary. Bejom rozdał ziemie, książętom szaty honorowe. Jego cień trwa dłużej niż on sam.",
+   "kisi.muhammed_sultan": "Wnuk Timura. Stał na czele żołnierzy, którzy weszli do Bursy. Bursa nie zapomniała tego dnia.",
+   "kisi.manuel2": "Cesarz bizantyński. Miecz ma słaby, cierpliwość długą. Waży książąt jednego przeciw drugiemu, a waga zawsze jest w jego ręku.",
+   "kisi.ioannes7": "Rządził miastem pod nieobecność Manuela. Pod układem z Gallipoli widnieje jego podpis.",
+   "kisi.theodoros": "Despota Morei. Siedzi daleko; jego imię pada jednak w targach o małżeństwa. Daleki krewny może być bliskim atutem.",
+   "kisi.leontares": "Bizantyński poseł. Przychodzi z uśmiechem, odchodzi z pismem. Co w tym piśmie stoi, okazuje się później.",
+   "kisi.stefan": "Despota serbski. Pod Ankarą walczył po stronie twojego ojca. Teraz jest winien dwóm panom; komu zapłaci, wybiera sam.",
+   "kisi.vuk": "Brat i rywal Stefana. Chce ziemi starszego brata. Kto chce, nie męczy się chodzeniem od drzwi do drzwi.",
+   "kisi.durad": "Serbski możny. Jeźdźców ma ciężkich, urazę cięższą. Inny jest w dniu, gdy godzi się z wujem, a inny, gdy się z nim kłóci.",
+   "kisi.lazar_brankovic": "Brat Đurađa. Młody i nieszczęśliwy. W kłótniach wielkich zakładnikami zawsze zostają mali.",
+   "kisi.mircea": "Hospodar wołoski. Zza Dunaju wyciąga rękę do każdego. Ani córki, ani żołnierzy nie daje za darmo.",
+   "kisi.sigismund": "Król Węgier. Nie zapomniał Nikopola. Gdy cokolwiek drgnie nad Dunajem, najpierw pada jego imię.",
+   "kisi.pietro_zeno": "Poseł Wenecji. Umie się targować i umie pisać. Każde słowo wypowiedziane przy stole trafia do jego notatek.",
+   "kisi.sagredo": "Wenecki świadek. Widział czarny dzień Bursy i spisał go. Słowo zapisane żyje dłużej niż ten, kto je wypowiedział.",
+   "kisi.clavijo": "Poseł, którego król Kastylii wysłał do Timura. Wszędzie, gdzie przejeżdża, pyta, słucha i pisze.",
+   "kisi.kostenecki": "Pisarz despoty Stefana. Spisuje dni swego pana. Najlepiej wie, co działo się po stronie serbskiej."
+  }
+ },
+ "tarih": {
+  "epilog": {
+   "kr.mustafa_ilk_hareket": {
+    "ozet": "Mustafa Czelebi przeszedł przez Wołoszczyznę do Rumelii, połączył się z Cüneydem, został pokonany i schronił się w Salonikach; Bizancjum za 300 000 akcze rocznie trzymało go pod strażą na Lemnos, a Cüneyda w klasztorze w Konstantynopolu."
+   },
+   "kr.gelibolu_deniz_1416": {
+    "ozet": "Flota wenecka (Pietro Loredan) zniszczyła flotę osmańską pod Gallipoli; Czały Bej zginął."
+   },
+   "kr.bedreddin_isyani": {
+    "ozet": "Börklüce Mustafa powstał w Karaburun, a Torlak Kemal w Manisie; oba powstania stłumiono. Bedreddin, który zbiegł z Izniku, przez ziemie Isfendijara i Wołoszczyznę przedostał się do Rumelii (Deliorman), został schwytany, osądzony w Seres i stracony."
+   },
+   "kr.evrenos_olumu": {
+    "ozet": "Ewrenos Bej w 1413 wciąż był aktywny i zmarł 17 listopada 1417."
+   },
+   "kr.mehmed_olumu": {
+    "ozet": "Czelebi Mehmed zmarł w Edirne; z powodu zagrożenia ze strony Mustafy wezyrowie ukrywali jego śmierć przez około 40 dni. Czelebi Mehmed zmarł w 824 r. H./1421; jego śmierć ukrywano, dopóki Murad nie przybył z Amasyi do Bursy."
+   },
+   "kr.murad_culus": {
+    "ozet": "Murad II wstąpił na tron w Bursie."
+   },
+   "kr.mustafa_1421": {
+    "ozet": "Uwolnieni przez Bizancjum Mustafa i Cüneyd wylądowali w Gallipoli; pod Sazlıdere zginął Bajazyd Pasza; Mustafa ogłosił się władcą w Edirne; gdy przeprawił się do Anatolii, jego wojsko rozpierzchło się pod Ulubat; schwytany w Kızılağaç Yenicesi, został powieszony w Edirne."
+   }
+  },
+  "karakterler": {
+   "kisi.bayezid_i": {
+    "rol": "Władca osmański (1389-1402). Pod Ankarą dostał się do niewoli Timura i zmarł w niewoli."
+   },
+   "kisi.suleyman": {
+    "rol": "Syn Bajazyda; w latach 1402-1411 władca Rumelii z siedzibą w Edirne, po 1404 zajął także Bursę i Ankarę."
+   },
+   "kisi.isa": {
+    "rol": "Syn Bajazyda; w latach 1402-1403 panował w okolicach Bursy i Karesi, pokonany przez Mehmeda."
+   },
+   "kisi.mehmed": {
+    "rol": "Syn Bajazyda; zaczynając od Amasyi i Tokatu, w 1413 został jedynym władcą (Mehmed I)."
+   },
+   "kisi.musa": {
+    "rol": "Syn Bajazyda; wzięty do niewoli pod Ankarą, w 1409 przez Wołoszczyznę przeszedł do Rumelii, w latach 1411-1413 panował w Edirne."
+   },
+   "kisi.mustafa": {
+    "rol": "Syn Bajazyda; wzięty do niewoli pod Ankarą. W latach 1415-1416 i 1421-1422 wystąpił z roszczeniem do tronu."
+   },
+   "kisi.kasim": {
+    "rol": "Młodszy syn Bajazyda; wraz z siostrą Fatmą oddany Bizancjum jako zakładnik."
+   },
+   "kisi.fatma": {
+    "rol": "Córka Bajazyda; wraz z bratem Kasımem oddana Bizancjum jako zakładniczka."
+   },
+   "kisi.orhan": {
+    "rol": "Syn Sulejmana; pretendent, którego Bizancjum wysunęło przeciw Musie. Po 1413 oślepiony i osadzony w Bursie."
+   },
+   "kisi.murad": {
+    "rol": "Syn Mehmeda; wstąpił na tron w 1421."
+   },
+   "kisi.selcuk_hatun": {
+    "rol": "Córka Mehmeda; jej małżeństwo jest tematem artykułu Uzunçarşılı w „Belleten”."
+   },
+   "kisi.devlet_hatun": {
+    "rol": "Wspominana jako matka Czelebiego Mehmeda."
+   },
+   "kisi.emine_hatun": {
+    "rol": "Córka rodu Dulkadyrydów; żona Mehmeda."
+   },
+   "kisi.olivera": {
+    "rol": "Serbska księżniczka; żona Bajazyda, siostra Stefana Lazarevicia."
+   },
+   "kisi.devletsah": {
+    "rol": "Z Germijanu; żona Bajazyda."
+   },
+   "kisi.candarli_ali": {
+    "rol": "Wezyr Bajazyda, a potem Sulejmana; jeden z tych, którzy wyprowadzili Sulejmana spod Ankary."
+   },
+   "kisi.candarli_ibrahim": {
+    "rol": "Brat Alego Paszy; wysłany przez Musę jako poseł do Konstantynopola, nie wrócił i przeszedł do Mehmeda."
+   },
+   "kisi.bayezid_pasa": {
+    "rol": "Wychowawca i główny dowódca Mehmeda; później jego wezyr."
+   },
+   "kisi.kor_sah_melik": {
+    "rol": "Wezyr Musy; później przeszedł do Mehmeda."
+   },
+   "kisi.mihaloglu_mehmed": {
+    "rol": "Bej zagończyków; bejlerbej Musy. Po 1413 uwięziony w Tokacie."
+   },
+   "kisi.mihaloglu_yahsi": {
+    "rol": "Bej pogranicza; według jednej relacji jeden z tych, którzy pojmali Musę pod Çamurlu."
+   },
+   "kisi.evrenos": {
+    "rol": "Największy bej pogranicza Rumelii; w 1413 poparł Mehmeda."
+   },
+   "kisi.burak_bey": {
+    "rol": "Syn Ewrenosa; według jednej relacji jeden z tych, którzy pojmali Musę pod Çamurlu."
+   },
+   "kisi.pasa_yigit": {
+    "rol": "Bej pogranicza Skopje; przeszedł od Musy do Mehmeda."
+   },
+   "kisi.sinan_bey": {
+    "rol": "Bej Trikali (Tesalia); przeszedł od Musy do Mehmeda."
+   },
+   "kisi.umur_bey": {
+    "rol": "Jeden z bejów, którzy pod Çamurlu zostali przy Musie."
+   },
+   "kisi.sari_timurtas": {
+    "rol": "Bejlerbej; pojmany pod Ankarą i uwolniony, stanął po stronie Isy; po Ulubat Mehmed kazał go zabić i posłał jego głowę Sulejmanowi."
+   },
+   "kisi.koyun_musasi": {
+    "rol": "Człowiek Musy; według jednej relacji zabójca Sulejmana."
+   },
+   "kisi.derzi_saruca": {
+    "rol": "Według jednej relacji sługa, który pojmał Musę."
+   },
+   "kisi.hasan_aga": {
+    "rol": "Aga janczarów; w 1411 przeszedł od Sulejmana do Musy."
+   },
+   "kisi.eyne_bey": {
+    "rol": "Subasza Balıkesir; wyszedł spod Ankary z Sulejmanem, potem był dowódcą Mehmeda; zabity przez Isę pod Ulubat."
+   },
+   "kisi.azab_bey": {
+    "rol": "Bej wspominany w otoczeniu Musy."
+   },
+   "kisi.hamza_bey": {
+    "rol": "Brat Bajazyda Paszy; jeden z dowódców Mehmeda."
+   },
+   "kisi.firuz_bey": {
+    "rol": "Bej z czasów Bajazyda; jego syn Jakub Bej był strażnikiem Ankary z ramienia Mehmeda. (Nie jest jasne, czy to ta sama osoba co Firuz Pasza, bejlerbej Rumelii stracony przez Timura.)"
+   },
+   "kisi.haci_ivaz": {
+    "rol": "Jeden z ludzi Mehmeda; subasza, który bronił Bursy podczas oblężenia przez Karamanidów."
+   },
+   "kisi.imamzade_halil": {
+    "rol": "Wspominany jako jeden z wezyrów Mehmeda."
+   },
+   "kisi.baltaoglu": {
+    "rol": "Według Uzunçarşılı człowiek, który udusił Musę pod Çamurlu."
+   },
+   "kisi.sarabdar_ilyas": {
+    "rol": "Emir Mehmeda; pod Yenişehir potajemnie przeszedł do Sulejmana."
+   },
+   "kisi.sofu_bayezid": {
+    "rol": "Nauczyciel Mehmeda; poseł, którego Mehmed wysłał do Timura."
+   },
+   "kisi.kara_halil": {
+    "rol": "Dowódca straży przedniej Musy, pokonany w 1413 w okolicach Vize."
+   },
+   "kisi.cali_bey": {
+    "rol": "Dowódca floty osmańskiej; zginął w bitwie morskiej w 1416."
+   },
+   "kisi.seyh_ramazan": {
+    "rol": "Poseł, którego Sulejman wysłał do Timura."
+   },
+   "kisi.seyh_bedreddin": {
+    "rol": "Prawnik i mistyk; kadiasker Musy. W 1413 zesłany do Izniku."
+   },
+   "kisi.borkluce_mustafa": {
+    "rol": "Przywódca powstania w krainie Aydın, związanego z Bedreddinem."
+   },
+   "kisi.torlak_kemal": {
+    "rol": "Przywódca powstania w Manisie, związanego z Bedreddinem."
+   },
+   "kisi.fazlullah": {
+    "rol": "Pośrednik między Mehmedem a cesarzem Manuelem."
+   },
+   "kisi.ahmedi": {
+    "rol": "Poeta; przebywał w otoczeniu Sulejmana."
+   },
+   "kisi.karamanoglu_mehmed": {
+    "rol": "Bej Karamanu; w 1413 oblegał Bursę."
+   },
+   "kisi.yakub2": {
+    "rol": "Bej Germijanu; odzyskał bejlik dzięki Timurowi, to jemu powierzono Musę."
+   },
+   "kisi.isfendiyar": {
+    "rol": "Bej Candarydów (Kastamonu, Synopa); sojusznik Isy, przewiózł Musę z Synopy na Wołoszczyznę."
+   },
+   "kisi.cuneyd": {
+    "rol": "Władca Izmiru i krainy Aydın; po kolei układał się z każdym z braci."
+   },
+   "kisi.umur2": {
+    "rol": "Bej bejliku Aydın odnowionego przez Timura; rywal Cüneyda."
+   },
+   "kisi.hizir_sah": {
+    "rol": "Bej Saruchanu; Mehmed kazał go pojmać w Manisie i zabić."
+   },
+   "kisi.nasireddin_dulkadir": {
+    "rol": "Bej Dulkadyru; w 1413 poparł Mehmeda."
+   },
+   "kisi.mezid_bey": {
+    "rol": "Turkmeński bej z okolic Sivas i Tokatu; jeden z pierwszych rywali Mehmeda."
+   },
+   "kisi.kara_devletsah": {
+    "rol": "Turkmeński bej, z którym Mehmed walczył w okolicach Amasyi w latach 1402-1403."
+   },
+   "kisi.kubadoglu": {
+    "rol": "Miejscowy bej, z którym Mehmed walczył w latach 1402-1403."
+   },
+   "kisi.inaloglu": {
+    "rol": "Turkmeński bej, z którym Mehmed walczył w latach 1402-1403."
+   },
+   "kisi.timur": {
+    "rol": "Zwycięzca spod Ankary; odnowił bejliki anatolijskie i związał ze sobą książąt."
+   },
+   "kisi.muhammed_sultan": {
+    "rol": "Wnuk Timura; na czele oddziałów wysłanych do Bursy."
+   },
+   "kisi.manuel2": {
+    "rol": "Cesarz bizantyński; 9 czerwca 1403 wrócił z podróży na Zachód."
+   },
+   "kisi.ioannes7": {
+    "rol": "Cesarz-regent, który rządził Bizancjum pod nieobecność Manuela; w imieniu Bizancjum podpisał układ z 1403."
+   },
+   "kisi.theodoros": {
+    "rol": "Despota Morei; łączony z małżeństwem Sulejmana."
+   },
+   "kisi.leontares": {
+    "rol": "Bizantyński mąż stanu i poseł."
+   },
+   "kisi.stefan": {
+    "rol": "Despota serbski; odegrał rozstrzygającą rolę w 1410 i 1413."
+   },
+   "kisi.vuk": {
+    "rol": "Brat i rywal Stefana."
+   },
+   "kisi.durad": {
+    "rol": "Serbski możny, później despota."
+   },
+   "kisi.lazar_brankovic": {
+    "rol": "Serbski możny; brat Đurađa."
+   },
+   "kisi.mircea": {
+    "rol": "Hospodar wołoski; opiekun Musy, a potem Mustafy."
+   },
+   "kisi.sigismund": {
+    "rol": "Król Węgier."
+   },
+   "kisi.pietro_zeno": {
+    "rol": "Pan Andros; poseł wenecki w rokowaniach o układ z 1403 i sprawozdawca tych rokowań."
+   },
+   "kisi.sagredo": {
+    "rol": "Współczesny świadek złupienia Bursy; jego raport podaje datę grabieży."
+   },
+   "kisi.clavijo": {
+    "rol": "Poseł króla Kastylii do Timura; jesienią 1403 przejeżdżał przez region, współczesny świadek losu Isy."
+   },
+   "kisi.kostenecki": {
+    "rol": "Biograf Stefana Lazarevicia; serbski świadek wydarzeń z lat 1410-1411."
+   }
+  },
+  "olaylar": {
+   "ankara_savasi": {
+    "ad": "Bitwa pod Ankarą",
+    "ozet": "Timur pokonał Bajazyda Błyskawicę i wziął go do niewoli. Gra zaczyna się tuż po tej klęsce, jesienią 1402.",
+    "not": "TDV i ramka informacyjna Wikipedii podają 28 lipca."
+   },
+   "suleyman_rumeliye_gecer": {
+    "ad": "Sulejman przechodzi ze skarbcem do Rumelii",
+    "ozet": "Sulejman zabrał z Bursy skarbiec, archiwum, rodzinę, brata Kasıma i Fatmę Sułtan; z Czandarly Alim Paszą, Ejne Bejem i Hasanem Agą dotarł do Gallipoli.",
+    "not": "Data przybycia do Gallipoli z Wikipedii (20 sierpnia); trasa według TDV."
+   },
+   "timur_izmir": {
+    "ad": "Timur pod Izmirem; książęta podporządkowują się Timurowi",
+    "ozet": "Gdy Timur oblegał Izmir, książęta rządzili, uznając jego zwierzchnictwo; przekazy mówią, że Sulejman otrzymał jarłyk (nadanie) na ziemie za cieśninami, a Isa był wasalem Timura w Karesi.",
+    "not": "Oblężenie: grudzień 1402 - styczeń 1403."
+   },
+   "gelibolu_antlasmasi": {
+    "ad": "Układ z Gallipoli",
+    "ozet": "Sulejman zawarł układ z Bizancjum, Wenecją, Genuą, joannitami z Rodos i Naksos. Saloniki i pas wybrzeża pozostawiono Bizancjum, a Bizancjum zwolniono z trybutu.",
+    "not": "Podpisany w styczniu lub na początku lutego 1403; pisarzom z Pery zapłacono 20 lutego. Zachował się jedynie słaby wenecki przekład tekstu. Układ był wśród Osmanów bardzo niepopularny; pominięcie Gallipoli wiąże się (jako możliwość) ze sprzeciwem bejów pogranicza."
+   },
+   "bayezid_olumu": {
+    "ad": "Śmierć Bajazyda Błyskawicy",
+    "ozet": "Bajazyd zmarł w niewoli w Akşehirze. Walka o tron wyszła na jaw.",
+    "not": "Źródła podają dzień jako 8 lub 9 marca; gra przyjmuje 9 marca z zapisu kronologii. Przyczyna śmierci jest sporna (zob. zapis osoby)."
+   },
+   "timur_ayrilir": {
+    "ad": "Timur wycofuje się z Anatolii",
+    "ozet": "Wojsko Timura wróciło na wschód, nie ustanawiając trwałej administracji; pozostały odnowione bejliki.",
+    "not": "Miesiąc odwrotu nie jest w źródłach jasny; umieszczono go wiosną 1403."
+   },
+   "ulubat": {
+    "ad": "Bitwy pod Ermeni Beli i Ulubat",
+    "ozet": "Mehmed pokonał Isę pod Ulubat. Isa uciekł statkiem z Yalovy do Konstantynopola; Mehmed wkroczył do Bursy i kazał pochować ciało Bajazyda.",
+    "not": "Datowanie według Kastritsisa: między 9 marca a początkiem maja 1403."
+   },
+   "isa_doner": {
+    "ad": "Isa wraca do Anatolii z poparciem Sulejmana",
+    "ozet": "Isa wrócił z Konstantynopola do Anatolii; połączył się z bejami Isfendijara, Cüneyda, Saruchanu i Menteşe, ale znów został pokonany i schronił się w Karamanie.",
+    "not": "Dzień pochodzi z jednego źródła; zapis kronologii umieszcza powrót między majem a wrześniem 1403. Czy Sulejman i Isa byli naprawdę sojusznikami, to u Kastritsisa osobny przedmiot dyskusji."
+   },
+   "isa_olumu": {
+    "ad": "Koniec Isy Czelebiego",
+    "ozet": "Według przekazów Isę pojmano w łaźni w Eskişehirze i uduszono; źródła różnie podają datę.",
+    "not": "Zasada gry: przyjmuje się zakres 1405-1406 z zapisu kronologii (kr.isa_olumu); w trybie ścisłym zima 1405-06. Źródła podają różnie."
+   },
+   "mehmed_dulkadir_evliligi": {
+    "ad": "Małżeństwo Mehmeda z Dulkadyrydką",
+    "ozet": "Według przekazów Mehmed poślubił Emine Hatun, córkę Nasireddina Mehmeda Beja z Dulkadyru.",
+    "not": "Rok z Wikipedii; pora roku nieznana, w grze umieszczono je latem 1403."
+   },
+   "suleyman_bursa": {
+    "ad": "Sulejman przechodzi do Anatolii i zajmuje Bursę",
+    "ozet": "Sulejman przeprawił się przez cieśninę z wielkim wojskiem; zajął Bursę, a w tym samym roku Ankarę. Mehmed wycofał się do Rumu.",
+    "not": "Datę marca 1404 dla Bursy podaje się za Kastritsisem."
+   },
+   "mircea_silistre": {
+    "ad": "Mircza odzyskuje Sylistrę i Dobrudżę",
+    "ozet": "Hospodar wołoski Mircza w zamęcie po klęsce pod Ankarą odzyskał Sylistrę i trzymał ją aż do śmierci w 1418; ponownie wkroczył też do Dobrudży. Osmanowie odzyskali Sylistrę i Dobrudżę dopiero wiosną 1419, za Czelebiego Mehmeda.",
+    "not": "TDV mówi tylko „po bitwie pod Ankarą”; rok 1404 podaje WP-MIRCEA. Miesiąc niezweryfikowany; w kalendarzu gry przyjęto połowę roku."
+   },
+   "timur_olumu": {
+    "ad": "Śmierć Timura",
+    "ozet": "Timur zmarł; jego imperium szybko osłabło. Cień Timura nad książętami zniknął.",
+    "not": "Rok zweryfikowany; miesiąca nie weryfikowano w tej pracy osobno."
+   },
+   "cuneyd_izmir": {
+    "ad": "Cüneyd opanowuje Izmir i Ayasuluk",
+    "ozet": "Cüneyd wraz z bratem zajął Izmir i Ayasuluk. Mehmed poparł jego rywali, bejów Iljasa i Umura, a Sulejman poparł Cüneyda.",
+    "not": "Według przekazów Sulejman latem 1405 szykował wyprawę przeciw Ayasuluk."
+   },
+   "candarli_ali_olumu": {
+    "ad": "Śmierć Czandarly Alego Paszy",
+    "ozet": "Zdolny wezyr Sulejmana zmarł w Ankarze.",
+    "not": "Grudzień 1406 przypada w grze na turę zimy 1407."
+   },
+   "kirsehir_ittifaki": {
+    "ad": "Sojusz Mehmeda i Musy w Kırşehirze",
+    "ozet": "Mehmed i Musa porozumieli się przeciw Sulejmanowi; ustalono, że Musa zostanie wysłany do Rumelii.",
+    "not": "Szczegóły sojuszu nie są jasne; źródła nie podają pory roku (kalendarz gry przyjmuje wiosnę; przesunięcie o jedną porę roku nie jest liczone jako odstępstwo). To, że spotkali się Mehmed i Musa, opiera się na haśle Wikipedii o Musie; Kastritsis opisuje spotkanie w tej samej okolicy (s. 120) jako spotkanie Mehmeda z Karamanidą. Druga weryfikacja odnotowała tę różnicę; szczegółu nie udało się zweryfikować."
+   },
+   "musa_rumeliye_gecer": {
+    "ad": "Musa przechodzi przez Wołoszczyznę do Rumelii",
+    "ozet": "Musa przepłynął Morze Czarne i wylądował na Wołoszczyźnie; dzięki poparciu Mirczy i przyłączeniu się zagończyków pojawił się w Rumelii. Według Neşrîego Isfendijar Bej wysłał go statkiem z Synopy na Wołoszczyznę.",
+    "not": "Przeprawa statkiem z Synopy: Neşrî (ELAM2011 s. 22; KASTRITSIS s. 130-131) i hasło o Musie w Küre. Kastritsis podaje rok ze znakiem zapytania (1409?) i umieszcza pierwsze działania Musy w Rumelii po wrześniu 1409; hasło TDV o Mehmedzie I podaje 1406. Kalendarz gry przyjmuje lato 1409; ponieważ źródła nie podają pory roku, przesunięcie o jedną porę roku nie jest liczone jako odstępstwo."
+   },
+   "mehmed_bursayi_geri_alir": {
+    "ad": "Mehmed odzyskuje Ankarę i Bursę",
+    "ozet": "Gdy Sulejman z powodu zagrożenia ze strony Musy wrócił do Rumelii, Mehmed ponownie zajął Ankarę i Bursę.",
+    "not": "Rok według TDV; pora roku nieznana."
+   },
+   "kosmidion": {
+    "ad": "Bitwa pod Kosmidion (Eyüp)",
+    "ozet": "Sulejman pokonał Musę pod murami Konstantynopola. Wasale Musy, którzy dawniej służyli Sulejmanowi, zmienili w czasie bitwy stronę; wśród nich był Vuk Lazarević.",
+    "not": "Manuel przygotował dla Sulejmana statki do ewakuacji; Musa kazał je spalić przed bitwą."
+   },
+   "vuk_idami": {
+    "ad": "Stracenie Vuka Lazarevicia",
+    "ozet": "Pojmany w Filibe Vuk został stracony przez Musę za zdradę pod Kosmidion.",
+    "not": "Vuka pojmał Aliaz, jeden z ludzi Musy."
+   },
+   "edirne_1410": {
+    "ad": "Bitwa pod Edirne",
+    "ozet": "Sulejman jeszcze raz pokonał Musę pod Edirne; Musa wycofał się w stronę Jamboła.",
+    "not": "Kronikarze przedstawiają Sulejmana po tym wydarzeniu jako oddanego w Edirne uciechom i hulankom."
+   },
+   "suleyman_olumu": {
+    "ad": "Śmierć Sulejmana Czelebiego",
+    "ozet": "Gdy Musa ruszył na Edirne, żołnierze Sulejmana przeszli na jego stronę. Sulejman został schwytany i zabity w ucieczce do Konstantynopola; Rumelia przypadła Musie.",
+    "not": "Data 17 lutego 1411 widnieje także w tytule rozdziału u Kastritsisa."
+   },
+   "musa_hukumdar": {
+    "ad": "Musa ogłasza swoje panowanie w Edirne",
+    "ozet": "Musa kazał bić monetę w swoim imieniu; Kör Szaha Melika uczynił wezyrem, Mihaloğlu Mehmeda bejlerbejem, a szejcha Bedreddina kadiaskerem. Jego porozumienie z Mehmedem się rozpadło.",
+    "not": "Opierając się na zagończykach, Musa prowadził twardą politykę wobec chrześcijańskich sąsiadów."
+   },
+   "istanbul_kusatmasi_1411": {
+    "ad": "Musa oblega Konstantynopol",
+    "ozet": "Z powodu poparcia, jakiego Bizancjum udzieliło Sulejmanowi, Musa zablokował Konstantynopol; ogłosił, że nie uznaje układu z 1403.",
+    "not": "Według przekazów blokada trwała jeszcze w sierpniu 1411. Oblężenie nie przyniosło rezultatu."
+   },
+   "silivri_antlasmasi": {
+    "ad": "Układ z Silivri (Selymbrii)",
+    "ozet": "Wenecja zawarła z Musą nowy układ.",
+    "not": "Po śmierci Sulejmana weneckie płatności zaczęły zalegać."
+   },
+   "orhan_isyani": {
+    "ad": "Bunt Orhana",
+    "ozet": "Manuel wysłał syna Sulejmana, Orhana, w okolice Salonik; Orhan został pokonany, a Musa obległ Saloniki.",
+    "not": "Kastritsis omawia to wydarzenie razem z serbskimi wyprawami Musy z lat 1411-1412; miesiąc niepewny."
+   },
+   "incegiz": {
+    "ad": "Bitwa pod İnceğiz",
+    "ozet": "Mehmed przeprawił się do Rumelii na bizantyńskich statkach, ale został pokonany przez Musę pod Konstantynopolem; przez Konstantynopol wrócił do Anatolii.",
+    "not": "Miejsce i data bitwy nie są pewne. Źródła podają różnie; gra przyjmuje lipiec 1412 z zapisu kronologii."
+   },
+   "ibrahim_istanbulda_kalir": {
+    "ad": "Czandarly Ibrahim zostaje w Konstantynopolu",
+    "ozet": "Czandarly Ibrahim, którego Musa wysłał do Konstantynopola po trybut, nie wrócił; współpracował z cesarzem.",
+    "not": "Data niepewna; w czasie panowania Musy."
+   },
+   "camurlu": {
+    "ad": "Bitwa pod Çamurlu",
+    "ozet": "Z poparciem serbskim, bizantyńskim i Dulkadyrydów Mehmed pokonał Musę w pobliżu Samokowa. Pasza Jigit i Sinan, bej Trikali, zmienili stronę. Musa został schwytany w ucieczce i uduszony; Mehmed pozostał jedynym władcą.",
+    "not": "Według przekazów Musę pojmali Bajazyd Pasza, Mihaloğlu Jahszi Bej i Burak Bej. Ostatnia tura gry (lato 1413) przypada na tę datę."
+   }
+  },
+  "kronoloji": {
+   "kr.bayezid_saltanati": {
+    "ozet": "Bajazyd I wstąpił na tron w 1389; zwycięstwo pod Nikopolem podaje się na 25 września 1396, wyprawę na Karaman na jesień 1397, a zdobycie Sivas przez Timura na sierpień 1400."
+   },
+   "kr.sehzade_sancaklari": {
+    "ozet": "Przed bitwą Sulejman był sandżakbejem po stronie Aydın-Saruchan-Karesi, Mehmed w prowincji Rum (Amasya-Tokat-Sivas-Ankara), a Isa w Hamîd-ili. Sulejman był w sandżaku Saruchan–Karesi, Ertuğrul w Aydın, Mustafa w Hamid, Isa w Antalyi, Mehmed w Amasyi, a Musa w Kütahyi; Kasım był mały i przebywał w pałacu w Bursie."
+   },
+   "kr.kurumlar": {
+    "ozet": "Uzunçarşılı używa dla tego okresu następujących nazw: wielki wezyr (Czandarly Ali Pasza), wezyr, kadiasker (szejch Ramazan; szejch Bedreddin), bejlerbej (Firuz Pasza, Sary Timurtasz Pasza, Mihaloğlu Mehmed Bej), sandżakbej, subasza, aga janczarów (Hasan Aga), wychowawca (lala). Według przytaczanej kroniki Bajazyd miał pod Ankarą dziesięć tysięcy janczarów; pod İnceğiz wspomina się siedem tysięcy janczarów przy Musie. O oblężeniu Konstantynopola przez Bajazyda mówi się, że „w tamtym czasie nie było dział dość potężnych, by skruszyć mury”; działa więc były, ale słabe."
+   },
+   "kr.timur_sefere_cikar": {
+    "ozet": "Timur wyruszył przeciw Anatolii 7 szawwala 804 (10 maja 1402); wcześniej, 13 marca 1402, wysłał posła z Tebryzu."
+   },
+   "kr.ankara_savasi": {
+    "ozet": "Bitwę pod Ankarą (na równinie Çubuk) stoczono w piątek 28 lipca 1402 (27 zu al-hidżdża 804). Bitwę pod Ankarą stoczono w pobliżu Ankary 28 lipca 1402 i trwała jeden dzień."
+   },
+   "kr.ankara_kuvvetler": {
+    "ozet": "Bitwę stoczono na równinie Çubuk na północny wschód od Ankary; Czarni Tatarzy i żołnierze dawnych bejlików przeszli na stronę Timura. W czasie bitwy anatolijscy sipahowie przeszli na stronę swoich dawnych bejów; wytrwali tylko janczarzy i serbskie posiłki. Pod Ankarą bejlerbejem Rumelii był Firuz Pasza, a bejlerbejem Anatolii Sary Timurtasz Pasza; Firuz Pasza dostał się do niewoli i później został zabity; Kara Timurtasza Paszy nie było w bitwie."
+   },
+   "kr.ankara_esirler": {
+    "ozet": "W bitwie do niewoli dostali się Bajazyd I i jego synowie Musa i Mustafa. Musa i Mustafa Czelebi zostali wzięci do niewoli przez Timura razem z Bajazydem; Musa przez całą niewolę był przy ojcu."
+   },
+   "kr.sehzadelerin_kacisi": {
+    "ozet": "Sulejman wycofał się w stronę Bursy, Isa w stronę Balıkesir (Karesi), a Mehmed w stronę Amasyi. Czandarly Ali Pasza zabrał Emira Sulejmana, agę janczarów Hasana i subaszę İnebeja i po porozumieniu z cesarzem przeprawił ich do Rumelii/Edirne drogą Bursa → Iznik → Gemlik (morzem) → Anadoluhisarı."
+   },
+   "kr.suleyman_bursada": {
+    "ozet": "Sulejman zatrzymał się w Bursie i opuścił miasto, zabierając ruchomy skarbiec i członków dynastii (w tym Kasıma i Fatmę)."
+   },
+   "kr.mehmed_ruma_cekilir": {
+    "ozet": "Po bitwie Mehmed wycofał się w region Amasyi i Tokatu i po drodze oraz na miejscu starł się z miejscowymi bejami turkmeńskimi."
+   },
+   "kr.timur_guzergahi": {
+    "ozet": "Z Ankary Timur pomaszerował przez Sivrihisar i Seyitgazi do Kütahyi, a stamtąd przez Denizli, Aydın, Ayasuluk i Tire do Izmiru."
+   },
+   "kr.beyliklerin_ihyasi": {
+    "ozet": "Timur oddał anatolijskie bejliki przyłączone przez Bajazyda ich dawnym dynastiom. Od Erzincanu po Menteşe Timur zwrócił bejliki dawnym właścicielom; Karaman powiększył o Sivrihisar i Beypazarı."
+   },
+   "kr.bursa_yagmasi": {
+    "ozet": "Oddziały pod wodzą wnuka Timura, Muhammada Sułtana, weszły do Bursy 3 sierpnia 1402 i złupiły pałac i miasto. Timurydzki oddział pod wodzą Muhammada Sułtana (30 000) dotarł do Bursy pięć dni po bitwie, 3 sierpnia 1402, i pałac został złupiony."
+   },
+   "kr.suleyman_rumeliye_gecer": {
+    "ozet": "Sulejman dotarł do Gallipoli 20 sierpnia 1402. Jedna bizantyńska krótka kronika pisze, że Sulejman przeprawił się do Gallipoli razem z bratem Isą („Esebeis”)."
+   },
+   "kr.suleyman_rumeli_diplomasisi": {
+    "ozet": "Sulejman zaproponował Bizancjum pokój przed 4 września 1402, ponowił propozycję 20 września 1402, a w październiku 1402 porozumiał się z Mirczą w Nikopolu."
+   },
+   "kr.isa_bursaya_yerlesir": {
+    "ozet": "Isa zajął Bursę, gdy Timur był jeszcze w Anatolii (mniej więcej w czasie oblężenia Izmiru). Gdy Timur był jeszcze w Anatolii, Isa zajął Bursę, usuwając syna Savcıego, którego osadzili tam Timurydzi."
+   },
+   "kr.izmirin_alinmasi": {
+    "ozet": "W grudniu 1402 Timur zdobył (dolny/nadbrzeżny) zamek w Izmirze, należący do joannitów z Rodos."
+   },
+   "kr.timur_yarliklari": {
+    "ozet": "Timur zażądał od książąt podporządkowania i dał Sulejmanowi jarłyk na Rumelię, a Isie na Karesi/Bursę; musiał też uznać Mehmeda w Amasyi. Timur uznał Sulejmana, Isę i Mehmeda jarłykiem za władców tam, gdzie się znajdowali; Sulejman i Isa otrzymali jarłyki z czerwoną pieczęcią, a Mehmed kazał bić monetę w imieniu Timura."
+   },
+   "kr.gelibolu_antlasmasi": {
+    "ozet": "Układ między Sulejmanem a ligą chrześcijańską zawarto w Gallipoli w styczniu lub lutym 1403. Stronami układu byli Sulejman i Bizancjum (współcesarz Jan VII), Wenecja, Genua (wraz z Chios), joannici z Rodos i książę Naksos. W 1403 Emir Sulejman pozostawił Bizancjum Saloniki, Tesalię, okolice Konstantynopola, wybrzeża Morza Czarnego i niektóre wyspy; Wenecja także uzyskała korzyści."
+   },
+   "kr.gelibolu_hukumleri": {
+    "ozet": "Sulejman pozostawił Bizancjum Saloniki z okolicami, pas wybrzeża Marmary i Morza Czarnego oraz niektóre wyspy, zniósł trybuty i przyjął, że jego okręty nie będą wypływać z cieśnin bez zgody. W tekście układu Sulejman zwraca się do cesarza bizantyńskiego „mój ojcze”, a sam jest nazywany „sułtanem”. Saloniki były pod władzą turecką w latach 1387–1389 i 1394–1402; w 1403 Sulejman Czelebi zwrócił je Bizancjum; w latach 1403–1408 rządził nimi Jan VII."
+   },
+   "kr.rehineler": {
+    "ozet": "Sulejman zostawił brata Kasıma i siostrę Fatmę jako zakładników Bizancjum; kiedy to nastąpiło, zależy jednak od źródła. Sulejman oddał Bizancjum jako zakładników brata i siostrę (według Uzunçarşılı Kasıma i Fatmę)."
+   },
+   "kr.stefan_belgrad": {
+    "ozet": "W 1403 Stefan Lazarević odebrał Belgrad Węgrom i przeniósł tam swoją siedzibę. Po Ankarze Vuk z żołnierzami Sulejmana powstał przeciw Stefanowi Lazareviciowi; Stefan wrócił do kraju przez Ragusę."
+   },
+   "kr.timur_ayrilir": {
+    "ozet": "Timur wycofał się z Anatolii wkrótce po śmierci Bajazyda i zmarł w lutym 1405."
+   },
+   "kr.cuneyd_aydin": {
+    "ozet": "Izmiroğlu Cüneyd odebrał Izmir i Ayasuluk Ajdynidom, którym Timur oddał krainę Aydın; związał się z Sulejmanem, a w 1405 odwrócił się od niego."
+   },
+   "kr.sikke_unvanlar": {
+    "ozet": "Pierwsze monety Emira Sulejmana noszą datę 806, a jego tugra brzmi „Emîr Süleyman b. Bâyezîd”; w 806 Mehmed kazał wybić w Bursie monety z własnym imieniem obok imienia Timura; monety Musy noszą datę 813 i napis „Mûsâ b. Bâyezîd”. Spośród braci tylko Mehmed używał tytułu sułtana (na monecie z najpóźniej 1407); jego atabegiem był Bajazyd Pasza, z pochodzenia Albańczyk."
+   },
+   "kr.mehmed_dulkadir_nisani": {
+    "ozet": "Po bitwie pod Gerede Mehmed wrócił do Tokatu i zaręczył się z córką Nâsırüddina Mehmeda Beja z Dulkadyru. W 1413 otrzymał żołnierzy od teścia, Nâsırüddina Beja."
+   },
+   "kr.bayezid_olum_sebebi": {
+    "ozet": "Przyczyna śmierci Bajazyda jest sporna: samobójstwo (trucizna) lub choroba. Według Köprülü żelazna klatka jest faktem historycznym, a Bajazyd odebrał sobie życie trucizną ze swojego pierścienia."
+   },
+   "kr.bayezid_defni": {
+    "ozet": "Bajazyda najpierw pochowano tymczasowo w grobowcu Mahmuda Hayrânîego w Akşehirze; jego ciało przewieziono później do Bursy."
+   },
+   "kr.musa_serbest": {
+    "ozet": "Istnieją dwie różne relacje o tym, jak Musa wydostał się z niewoli i czy panował w Bursie."
+   },
+   "kr.mehmed_germiyan": {
+    "ozet": "Wiosną 1403 Mehmed porozumiał się z Jakubem z Germijanu, ruszył na Bursę i pokonał oddział Isy (Sary Timurtasz Pasza) na przełęczy Domaniç/Ermeni Beli."
+   },
+   "kr.bayezid_olumu": {
+    "ozet": "Bajazyd I zmarł w niewoli w Akşehirze na początku marca 1403. Bajazyd Błyskawica zmarł w niewoli w Akşehirze 14 szabana 805 / 9 marca 1403."
+   },
+   "kr.ulubat": {
+    "ozet": "Mehmed pokonał Isę pod Ulubat; Isa uciekł przez Yalovę do Konstantynopola. Pokonawszy Isę, Mehmed zajął Bursę; kazał sprowadzić do Bursy ciało ojca i Musę."
+   },
+   "kr.mehmed_bursaya_girer": {
+    "ozet": "Po Ulubat Mehmed wkroczył do Bursy i ogłosił swoje panowanie."
+   },
+   "kr.isa_donusu": {
+    "ozet": "Z poparciem Sulejmana Isa wrócił z Rumelii do Anatolii i zajął Karesi; nie zdołał wejść do Bursy i w sojuszu z bejami anatolijskimi jeszcze kilka razy przegrał z Mehmedem."
+   },
+   "kr.manuel_doner": {
+    "ozet": "Manuel II wrócił z podróży na Zachód do Konstantynopola 9 czerwca 1403 i zatwierdził układ."
+   },
+   "kr.ankaranin_alinmasi": {
+    "ozet": "Po Bursie Sulejman zajął także Ankarę; Mehmed wycofał się do Tokatu i Amasyi."
+   },
+   "kr.suleyman_bursayi_alir": {
+    "ozet": "Po usunięciu Isy Sulejman przeprawił się do Anatolii i odebrał Bursę Mehmedowi; najpowszechniej przyjmowana data to ramadan 806 / marzec 1404. Emir Sulejman przeprawił się do Anatolii z Czandarly Alim Paszą i zajął Bursę, a potem Ankarę; Jakub Bej, który trzymał zamek w Ankarze, poddał się na podstawie sfałszowanego listu przygotowanego przez Alego Paszę."
+   },
+   "kr.suleyman_ikinci_gelis": {
+    "ozet": "Sulejman wrócił do Rumelii między drugą połową 1404 a latem 1405, a latem 808 (1405) ponownie przeprawił się do Anatolii i pozostał tam około pięciu lat."
+   },
+   "kr.isa_olumu": {
+    "ozet": "Isa Czelebi został zabity; data (1403, 1403-04, 1405-06), miejsce i sprawca jego śmierci różnią się w zależności od źródła. Isa schronił się w Konstantynopolu, wrócił za namową Sulejmana, połączył się z bejami anatolijskimi, został pokonany i usunięty."
+   },
+   "kr.suleyman_bati_anadolu": {
+    "ozet": "Sulejman ruszył na krainę Aydın; Cüneyd połączył się z Germijanem i Karamanem, a potem, pozostawiony sam, podporządkował się i został sandżakbejem Ochrydy; Sulejman prowadził działania przeciw Karamanidzie w kierunku Sivrihisaru."
+   },
+   "kr.timur_olumu": {
+    "ozet": "Timur opuścił Anatolię w 1403, w lipcu 1404 wrócił do Samarkandy i zmarł w Otrarze 18 lutego 1405. Timur wycofał się z Anatolii wkrótce po śmierci Bajazyda i zmarł w lutym 1405."
+   },
+   "kr.ali_pasa_vakfiyesi": {
+    "ozet": "Akt fundacji (wakfu) Alego Paszy sporządzono w radżabie 808; nosi tugrę „Emir Süleyman ibni Bayezid” i został poświadczony przez kadiaskera Ramazana ibn Bayezida."
+   },
+   "kr.mehmed_karaman_germiyan": {
+    "ozet": "Mehmed zawarł sojusz z Karamanidą przeciw Sulejmanowi; w tych ramach uzgodniono przeprawę Musy do Rumelii pod warunkiem lojalności."
+   },
+   "kr.mehmed_musa_anlasmasi": {
+    "ozet": "Musę wysłano po tym, jak przysiągł pozostać wiernym Mehmedowi; obiecał bić w Rumelii monetę i odmawiać kazanie piątkowe w imieniu Mehmeda."
+   },
+   "kr.ali_pasa_halefi": {
+    "ozet": "Zapisy, według których po Alim Paszy wielkim wezyrem został jego brat Ibrahim Pasza, są błędne; Ibrahim był w 1406 kadim Bursy, w muharramie 818 / marcu 1415 kadiaskerem, a wezyrem dopiero po 820/1417."
+   },
+   "kr.ali_pasa_olumu": {
+    "ozet": "Czandarly Ali Pasza zmarł 7 radżaba 809 i został pochowany obok ojca w Izniku. Ali Pasza zmarł w nocy z soboty, 7 radżaba 809 / 18 grudnia 1406, i został pochowany obok ojca w Izniku."
+   },
+   "kr.yenisehir": {
+    "ozet": "Mehmed ruszył na Bursę; Sulejman chciał wycofać się do Rumelii, ale Ali Pasza przekonał go, by stawił opór pod Yenişehir; po podstępnym liście Alego Paszy i przejściu Szarabdara Iljasa na drugą stronę Mehmed wycofał się bez walki."
+   },
+   "kr.musa_eflaka_gecer": {
+    "ozet": "Po rozmowach z bejami Karamanu i Candaru (Isfendijar) Musa przeprawił się morzem z Synopy na Wołoszczyznę. Mehmed wysłał Musę na Wołoszczyznę (w porozumieniu z Mirczą); Musa pojawił się w Rumelii pod koniec 1409, a 13 lutego 1410 odniósł pełne zwycięstwo nad bejlerbejem Rumelii. Hospodar wołoski Mircza poparł Musę i dał mu córkę."
+   },
+   "kr.musa_ilk_destekciler": {
+    "ozet": "Do Musy przyłączyli się zagończycy z Rumelii, tovice i posiadacze timarów; serbski despota Stefan Lazarević także pomógł mu wojskiem."
+   },
+   "kr.suleyman_rumeliye_doner": {
+    "ozet": "Sulejman opuścił Anatolię i przeprawił się przez cieśninę na bizantyńskich statkach."
+   },
+   "kr.yanbolu": {
+    "ozet": "Musa pokonał rumelijskiego bejlerbeja Sulejmana pod Jamboł; następnie wkroczył do Edirne i dotarł aż do Gallipoli."
+   },
+   "kr.kosmidion": {
+    "ozet": "Sulejman pokonał pod Kosmidion (Hasköy) Musę, który czekał pod murami Konstantynopola. Stefan Lazarević był pod Kosmidion osobiście przy Musie; w czasie bitwy siły serbskie przeszły na stronę Sulejmana. Przeprawiwszy się do Rumelii na bizantyńskich statkach, Sulejman pokonał Musę pod Kosmidion 15 czerwca 1410; Stefan Lazarević walczył po stronie Musy."
+   },
+   "kr.edirne_1410": {
+    "ozet": "Musa po raz drugi przegrał z Sulejmanem niedaleko Edirne i na jakiś czas zniknął. Sulejman po raz drugi pokonał Musę w pobliżu Edirne. Pokonany Musa wycofał się na północ i kontynuował walkę."
+   },
+   "kr.musa_siyaseti": {
+    "ozet": "Musa wznowił świętą wojnę, surowo traktował wielkich bejów i ulemów, a sandżaki rozdał własnym sługom; bejowie zaczęli uciekać do Konstantynopola, do Serbów i do Mehmeda. Siły Musy odzyskały w Tracji, Tesalii i Serbii miejsca oddane przez Sulejmana; zagony sięgały aż do Karyntii."
+   },
+   "kr.istanbul_kusatmasi_1411": {
+    "ozet": "Musa zażądał od Bizancjum trybutu i obległ Konstantynopol; oblężenie nie przyniosło rezultatu."
+   },
+   "kr.orhan_meselesi": {
+    "ozet": "Bizancjum wypuściło do Rumelii syna Sulejmana, Orhana, przeciw Musie; Musa pokonał Orhana pod Salonikami, a Orhan schronił się w cytadeli Salonik."
+   },
+   "kr.sirbistan_seferleri": {
+    "ozet": "Musa prowadził wyprawy do Serbii, obległ Novo Brdo (Novoberda) i zdobył wiele serbskich twierdz."
+   },
+   "kr.fazlullah": {
+    "ozet": "Wysyłając jako posła kadiego Gebze Fazlullaha, Mehmed porozumiał się z cesarzem: przejście przez Konstantynopol, schronienie w razie porażki i zwrot miejsc zajętych przez Musę."
+   },
+   "kr.hasan_aga": {
+    "ozet": "Aga janczarów Hasan Aga przeszedł do Musy, gdy w 1411 w Edirne upokorzono go za to, że ostrzegł Sulejmana."
+   },
+   "kr.musa_culus": {
+    "ozet": "Musa ogłosił swoje panowanie w Edirne i kazał bić akcze z datą 813; panował około dwóch i pół roku. Musa uczynił Kör Szaha Melika wezyrem, Mihaloğlu Mehmeda Beja bejlerbejem, a szejcha Bedreddina, syna kadiego Simavny, kadiaskerem. Musa uczynił szejcha Bedreddina kadiaskerem, a Mihaloğlu Mehmeda Beja bejlerbejem Rumelii; wznowił zagony, zażądał od Bizancjum trybutu i zaatakował Konstantynopol."
+   },
+   "kr.suleyman_olumu": {
+    "ozet": "Rok później Musa ruszył z siłą na Edirne; wojsko Sulejmana przeszło do Musy; Sulejman uciekł nocą w stronę Konstantynopola. W ucieczce Sulejman został schwytany we wsi Düğüncü i uduszony. Gdy Musa najechał Edirne, a wojsko Sulejmana przeszło na jego stronę, Sulejman zginął z rąk wieśniaków, uciekając w stronę Konstantynopola; data to 17 lutego 1411. Ciało Sulejmana wysłano do Bursy i pochowano obok grobowca Murada I."
+   },
+   "kr.silivri_antlasmasi": {
+    "ozet": "Między Musą a Wenecją zawarto układ w Silivri 3 września 1411."
+   },
+   "kr.incegiz_sonrasi": {
+    "ozet": "Po İnceğiz Musa uwięził Paszę Jigita i Jusufa, beja Trikali, w Didymotejchonie; uciekli i schronili się u Stefana Lazarevicia; druga przeprawa Mehmeda nie powiodła się z powodu pogody/powodzi."
+   },
+   "kr.incegiz": {
+    "ozet": "Mehmed z pomocą Bizancjum przeprawił się do Rumelii; Musa zwyciężył pod İnceğiz w pobliżu Çatalcy; Mehmed wycofał się do Konstantynopola i na bizantyńskich statkach wrócił do Anatolii. Pierwsza przeprawa Mehmeda do Rumelii na bizantyńskich statkach zakończyła się zwycięstwem Musy pod İnceğiz w pobliżu Çatalcy."
+   },
+   "kr.ittifak_1413": {
+    "ozet": "Przed ostatnią wyprawą Mehmed porozumiał się z cesarzem bizantyńskim, Stefanem Lazareviciem i bejami gazich z zachodniego pogranicza; Nâsırüddin Mehmed Bej z Dulkadyru przysłał oddział posiłkowy."
+   },
+   "kr.son_gecis": {
+    "ozet": "Ku latu 1413 Mehmed przeprawił się na bizantyńskich statkach; przez Edirne ruszył na zachód, połączył się z sojusznikami na ziemiach serbskich i skręcił na południe od Sofii."
+   },
+   "kr.musa_defni": {
+    "ozet": "Ciało Musy wysłano do Bursy i pochowano w grobowcu jego ojca, Bajazyda Błyskawicy."
+   },
+   "kr.karaman_bursa": {
+    "ozet": "Gdy Mehmed był w Rumelii, Mehmed Bej z Karamanu oblegał Bursę przez 31 dni i ją spalił; w 1414 Mehmed pokonał Cüneyda i zajął Izmir, a w 1415 obległ Konyę. Mehmed Bej z Karamanu oblegał Bursę przez 31 dni; bronił jej Hadży Iwaz Pasza; oblężenie zdjęto, gdy przybyło ciało Musy."
+   },
+   "kr.mehmed_edirne_culus": {
+    "ozet": "Mehmed zasiadł na tronie w Edirne jako jedyny władca; przyjął posłów z Bizancjum, Serbii, Wołoszczyzny, Morei i Aten; zwrócił lub potwierdził Bizancjum twierdze na wybrzeżu Morza Czarnego, miejsca w Tesalii i wybrzeża Marmary; nadał ziemię Stefanowi Lazareviciowi."
+   },
+   "kr.musa_adamlari": {
+    "ozet": "Mihaloğlu Mehmed Bej został uwięziony w Tokacie; szejcha Bedreddina zobowiązano do zamieszkania w Izniku z pensją 1000 akcze. Po upadku Musy Bedreddina zesłano do Izniku; przez Mirczę przedostał się na Wołoszczyznę, a potem do Rumelii; ruch przeszedł do działania w 1416; Bedreddina stracono w 823 r. H."
+   },
+   "kr.camurlu": {
+    "ozet": "Mehmed pokonał Musę na południe od Sofii, na równinie Çamurlu w pobliżu Samokowa. Uciekając z pola bitwy (w stronę Wołoszczyzny), Musa został ranny, schwytany i uduszony. Spośród wielkich bejów pod Çamurlu przy Musie zostali tylko bejlerbej Mihaloğlu Mehmed i Umur Bej, syn Timurtasza Paszy. Połączywszy się z Bizancjum, Stefanem Lazareviciem i bejami pogranicza, Mehmed pokonał Musę w górach Sofii 5 lipca 1413; Musę schwytano i uduszono."
+   }
+  }
  }
 }

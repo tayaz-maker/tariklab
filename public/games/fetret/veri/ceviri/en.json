@@ -438,16 +438,28 @@
   },
   "sehzadeler": {
    "suleyman": {
-    "ad": "Emir Süleyman"
+    "ad": "Emir Süleyman",
+    "tanitim": "He holds the treasury, the archives and the viziers in Edirne. He can sit at the table with Byzantium and Venice; but to the gazis he is a compromising gentleman, and half of Rumelia really belongs to the march lords.",
+    "tarihOzeti": "One of Bayezid's elder sons. After the defeat at Ankara he crossed into Rumelia with the officers of state and ruled from Edirne; in 1403 he made a treaty with Byzantium and the Latins. In 1411 he was defeated by his brother Musa and killed while fleeing; the sources differ on how he was killed.",
+    "sarayTanitimi": "The throne, treasury and viziers of Edirne are at your command, my Prince; yet the march lords look not to your table but to your sword."
    },
    "mehmed": {
-    "ad": "Mehmed Çelebi"
+    "ad": "Mehmed Çelebi",
+    "tanitim": "Starts small among the Turkmen beys of Amasya-Tokat and grows slowly. His patience, his tutor Bayezid Paşa and his steady allies are his greatest capital.",
+    "tarihOzeti": "After the battle he withdrew to the Amasya-Tokat region and waged the struggle in Anatolia from there. He defeated his brothers İsa and Musa; after Çamurlu in 1413 he remained the sole ruler and gathered the state together again.",
+    "sarayTanitimi": "The castle of Amasya is small, your patience great, my Prince; the beys of Rum are your neighbours today, your servants tomorrow."
    },
    "musa": {
-    "ad": "Musa Çelebi"
+    "ad": "Musa Çelebi",
+    "tanitim": "A landless prince held in another's keeping, captured with his father at Ankara. His cards are the march lords of Rumelia, Wallachia and Sheikh Bedreddin; all or nothing.",
+    "tarihOzeti": "He is reported to have been captured with his father at Ankara; as Timur withdrew, he left him with the lord of Germiyan. In 1409 he crossed into Rumelia by way of Wallachia, overthrew Süleyman in 1411 and ruled from Edirne. In 1413 he was defeated by Mehmed and killed.",
+    "sarayTanitimi": "You have neither province nor army, my Prince; but the raiders along the Danube who speak your name are not few."
    },
    "isa": {
-    "ad": "İsa Çelebi"
+    "ad": "İsa Çelebi",
+    "tanitim": "Bursa is his, but rivals surround him on every side. In history he was the first to fall; to reverse his fate he must knock on the doors of the beyliks and of his elder brother.",
+    "tarihOzeti": "He seized Bursa while Timur was still in Anatolia. He was defeated by his brother Mehmed, tried once more with Süleyman's support and was defeated again. The sources differ on the date of his death (between 1403 and 1406).",
+    "sarayTanitimi": "Bursa, your forefathers' throne, is yours, my Prince; so is the shadow of two elder brothers. Who knocks early at a friend's door wins."
    }
   },
   "aile": {
@@ -616,6 +628,779 @@
    {
     "ad": "Bosporus"
    }
-  ]
+  ],
+  "kararlar": {
+   "intikal": {
+    "soz": "An army that stands still rusts, my Prince; let it march and see the road."
+   },
+   "sefer": {
+    "soz": "The sword has waited long in its scabbard, my Prince. Shall the banner be unfurled?"
+   },
+   "hucum": {
+    "soz": "The walls are high and patience short, my Prince. The ladders stand ready."
+   },
+   "akin": {
+    "soz": "Raiders who sit idle scatter, my Prince; beyond the border lie both plunder and the enemy."
+   },
+   "vergi": {
+    "soz": "A treasury does not go to war with an empty purse, my Prince. The people will give; but they will not forget."
+   },
+   "asker": {
+    "soz": "Shall new names be written in the register, my Prince? Each name is a sword, and a wage as well."
+   },
+   "ucretli": {
+    "soz": "Those who come for silver leave when the silver runs out, my Prince. Still, they serve today."
+   },
+   "taraftar": {
+    "soz": "Many wait at your door, my Prince; each hopes for a word, a post."
+   },
+   "lutuf": {
+    "soz": "A gift given is not forgotten, my Prince; a gift withheld is never forgotten."
+   },
+   "elci": {
+    "soz": "Let words go before the sword, my Prince. They say no harm comes to an envoy."
+   },
+   "ahit": {
+    "soz": "Brother gives his word to brother, my Prince. Whether it is kept, time will tell."
+   },
+   "imar": {
+    "soz": "He who lays stone upon stone is remembered, my Prince; inn and mosque alike will bear your name."
+   },
+   "divan": {
+    "soz": "Let the Divan sit and the suits be heard, my Prince. Justice is the foundation of the realm."
+   },
+   "ilan": {
+    "soz": "Shall the Friday sermon be read and coins struck in your name, my Prince? It is a door with no way back."
+   },
+   "tertip": {
+    "soz": "Some matters are not spoken of in the Divan, my Prince. Shall I close the door?"
+   },
+   "tertipUygula": {
+    "soz": "All is ready, my Prince. A nod from you is enough."
+   },
+   "tedbir": {
+    "soz": "Walls have ears, my Prince; let the guards be doubled and the gates held."
+   },
+   "iade": {
+    "soz": "Your brother is a guest at a foreign court, my Prince. Hospitality, too, has its price."
+   },
+   "infaz": {
+    "soz": "There is no turning back from this decree, my Prince. The dynasty will see it, the people will hear of it."
+   },
+   "saliver": {
+    "soz": "Loosen the chain, and prayers will come, and trouble too, my Prince."
+   },
+   "siginma": {
+    "soz": "This door is no longer safe, my Prince. Another court's threshold may be tried."
+   },
+   "kacis": {
+    "soz": "The guard sleeps, the horse is saddled, my Prince. Fortune may not smile twice."
+   },
+   "ata": {
+    "soz": "No post stays empty, my Prince; either you fill it, or whispers will."
+   },
+   "siyaset": {
+    "soz": "Shall the state take a new path, my Prince? Every path pleases one and offends another."
+   },
+   "tertipBirak": {
+    "soz": "Turning back is a decision too, my Prince. Few know of it; let it stay so."
+   },
+   "yuruyusIptal": {
+    "soz": "Shall the army turn back from the road, my Prince? Soldiers like to march, not to turn back."
+   },
+   "durus": {
+    "soz": "Shall the army take up the sword, or fall back behind the ditch, my Prince?"
+   },
+   "bekle": {
+    "soz": "Sometimes the best move is to wait, my Prince. Time, too, is a soldier."
+   }
+  },
+  "kisiSozleri": {
+   "kisi.bayezid_i": "They called him the Thunderbolt; at Ankara he was stopped. His name still opens doors, and his sons eye one another beneath it.",
+   "kisi.suleyman": "Edirne's table and army are both his. He thinks being the eldest brother is enough; the day it was not, no one told him.",
+   "kisi.isa": "He stands closest to Bursa, and his hands empty fastest. They say he has many rights; they do not say he has few soldiers.",
+   "kisi.mehmed": "He grew up in Amasya, his tutor holding his hand. He speaks little and waits long. The one who waits gets his turn late, but he gets it.",
+   "kisi.musa": "He saw his father's captivity with his own eyes. The prince the marches love and the beys fear. He knows little of forgiveness.",
+   "kisi.mustafa": "After Ankara his trail was lost. Some say Samarkand, some say nothing. Lost princes turn up one day.",
+   "kisi.kasim": "He is young and harms no one. But an Ottoman prince raised at the Byzantine court is remembered when his day comes.",
+   "kisi.fatma": "She travels the same road as her brother Kasım. Daughters of the dynasty do not speak; but the houses they marry into do.",
+   "kisi.orhan": "Süleyman's son. Young in years, great in name. The Emperor likes to keep such children close at hand.",
+   "kisi.murad": "Mehmed's son, still a child. The tutors already study his face; the road from cradle to throne is not long.",
+   "kisi.selcuk_hatun": "Mehmed's daughter. Whom she will be given to is not yet discussed. The day it is, another border will be tied.",
+   "kisi.devlet_hatun": "Remembered as Mehmed's mother. She is silent at court; yet she is closer to her son's ear than anyone.",
+   "kisi.emine_hatun": "A Dulkadirid daughter. It is not only her dowry that comes with her; the horsemen of Elbistan are guests at that wedding too.",
+   "kisi.olivera": "Serbian princess, your father's wife, Despot Stefan's sister. She is the road that words travel between two courts.",
+   "kisi.devletsah": "She came as a bride from Germiyan. The bond between Kütahya and the Ottomans bears her name, and so does its breaking.",
+   "kisi.candarli_ali": "He was your father's vizier, and now he is Süleyman's mind. He unties the Divan's knots; sometimes he ties them.",
+   "kisi.candarli_ibrahim": "Ali Paşa's brother. He comes from the office of kadi and knows his work. They say he chooses which door to stay at by the wind.",
+   "kisi.bayezid_pasa": "Mehmed's tutor and sword. He walks ahead of the young prince, and leaves his back to no one.",
+   "kisi.kor_sah_melik": "Musa's vizier. He holds the seal tightly. A hand that holds a seal has been seen, in time, reaching for another door.",
+   "kisi.mihaloglu_mehmed": "He is counted the father of the raiders. Wherever he turns his banner, the marches flow; he knows this well.",
+   "kisi.mihaloglu_yahsi": "A march lord of the Mihaloğlu house. Seldom mentioned. Seldom-mentioned beys are seen on the field on the last day.",
+   "kisi.evrenos": "The oldest wolf of the Rumelian marches. He says no openly to no one; to whom he said yes becomes clear after the battle.",
+   "kisi.burak_bey": "Son of Evrenos. He rides in his father's shadow and waits for the day he steps out of it.",
+   "kisi.pasa_yigit": "Lord of the Skopje march. His sword is sharp, his patience short. He does not forget the master who wronged him.",
+   "kisi.sinan_bey": "Bey of Trikala. He holds Thessaly quietly. Which side the quiet beys are on is learned at the last moment.",
+   "kisi.umur_bey": "Son of Timurtaş Paşa. He bears his father's name, and its burden. One of those who stay to the end on the side they chose.",
+   "kisi.sari_timurtas": "A former beylerbey. He saw Ankara and captivity. His experience is great; the same cannot be said of his luck.",
+   "kisi.koyun_musasi": "Musa's man. He understands what his master does not say and does what he does not ask. His name is spoken in whispers.",
+   "kisi.derzi_saruca": "A servant, his name little known. At the end of great deeds such names sometimes remain.",
+   "kisi.hasan_aga": "Agha of the Janissaries. He keeps his finger on the corps' pulse. Whichever way the agha calls, the companies listen.",
+   "kisi.eyne_bey": "Subaşı of Balıkesir. He left Ankara with Süleyman. He knows how to command; under whose banner is what changes.",
+   "kisi.azab_bey": "One of the beys seen around Musa. Little is said of him; those who say it say it quietly.",
+   "kisi.hamza_bey": "Bayezid Paşa's brother, one of Mehmed's commanders. He does not stray from the road his elder brother walks.",
+   "kisi.firuz_bey": "A bey left over from your father's time. Old beys know the old registers too; his son guards Ankara.",
+   "kisi.haci_ivaz": "Mehmed's man. He knows how to hold a castle. One who is patient on the walls finds a place in the Divan too.",
+   "kisi.imamzade_halil": "Remembered as one of Mehmed's viziers. His pen is longer than his sword; both work for the same door.",
+   "kisi.baltaoglu": "His name comes up in the last days. No one asks the names of those who do certain deeds; only the deed is remembered.",
+   "kisi.sarabdar_ilyas": "One of Mehmed's emirs. He sits close at table. When one who sits close moves away is noticed late.",
+   "kisi.sofu_bayezid": "Mehmed's teacher. He taught the prince to read, then carried his word to Timur's tent.",
+   "kisi.kara_halil": "One of Musa's vanguard commanders. The vanguard strikes first and is struck first; he rides knowing it.",
+   "kisi.cali_bey": "One of the few beys who know the sea. The galleys of Gallipoli heed his word.",
+   "kisi.seyh_ramazan": "The envoy Süleyman sent to Timur. Sheikhs speak softly; the news they carry is not always soft.",
+   "kisi.seyh_bedreddin": "Jurist and dervish. The people and the gazis love him; the medrese is wary of him. His disciples are talked of as much as his book.",
+   "kisi.borkluce_mustafa": "A dervish bound to Sheikh Bedreddin. His word is heeded in the Aydın lands. When the peasants listen to him, the beys grow uneasy.",
+   "kisi.torlak_kemal": "A dervish of Bedreddin's circle. He wanders around Manisa. The crowd behind him grows a little each year.",
+   "kisi.fazlullah": "Kadi of Gebze. He shuttles between Mehmed and the Emperor. A man both sides trust is hard to find.",
+   "kisi.ahmedi": "An old poet. He told of Alexander in Turkish. To whom to present his ode, he knows better than poetry.",
+   "kisi.karamanoglu_mehmed": "Bey of Karaman. The more the Ottomans devour one another, the merrier his table. His friendship is short, his memory long.",
+   "kisi.yakub2": "Bey of Germiyan. He got his land back by Timur's hand. He keeps careful account of the princes he hosts.",
+   "kisi.isfendiyar": "The Candarid; Kastamonu and Sinop are his. He has ships, and no hurry. His help is always tied to a reckoning.",
+   "kisi.cuneyd": "Master of İzmir. He has sworn to every brother and broken every oath. Still, no one gets by without knocking at his door.",
+   "kisi.umur2": "The Aydınid. Timur gave him back his beylik; Cüneyd never takes his eyes off him. The two will not fit in one province.",
+   "kisi.hizir_sah": "Bey of Saruhan, seated at Manisa. The colour of the coast changes with the prince he leans on.",
+   "kisi.nasireddin_dulkadir": "Bey of Dulkadir. The horsemen of Elbistan saddle up at his word. The bey who gives a daughter gives soldiers too.",
+   "kisi.mezid_bey": "Turkmen bey of the Sivas region. He does not think it fitting to kneel before a young prince.",
+   "kisi.kara_devletsah": "Turkmen bey of the Amasya region. He cuts roads and bows to no one. One of Mehmed's first trials.",
+   "kisi.kubadoglu": "A bey of the Tokat region. He saw the turmoil as an opportunity. The accounts of opportunists are settled when the turmoil ends.",
+   "kisi.inaloglu": "One of the Turkmen beys of the land of Rum. He comes in numbers and scatters quickly; still, he is not to be taken lightly.",
+   "kisi.timur": "The victor of Ankara. He handed out lands to the beys and robes of honour to the princes. His shadow outlasts him.",
+   "kisi.muhammed_sultan": "Timur's grandson. He led the soldiers who entered Bursa. Bursa has not forgotten that day.",
+   "kisi.manuel2": "The Byzantine emperor. His sword is weak, his patience long. He weighs the princes against each other; the scales stay in his hand.",
+   "kisi.ioannes7": "He governed the city while Manuel was away. His signature is under the treaty of Gallipoli.",
+   "kisi.theodoros": "Despot of the Morea. He sits far away; yet his name comes up in marriage bargains. A distant relative can be a close trump.",
+   "kisi.leontares": "A Byzantine envoy. He comes with a smile and leaves with a paper. What the paper says is understood later.",
+   "kisi.stefan": "Despot of Serbia. He fought on your father's side at Ankara. Now he owes two masters; whom he pays, he chooses himself.",
+   "kisi.vuk": "Stefan's brother and rival. He wants his elder brother's land. One who wants does not tire of going from door to door.",
+   "kisi.durad": "A Serbian nobleman. His horsemen are heavy, his grudge heavier. At peace with his uncle he is one man, at odds with him another.",
+   "kisi.lazar_brankovic": "Đurađ's brother. Young and unlucky. In the quarrels of the great, it is always the young who are left as hostages.",
+   "kisi.mircea": "Voivode of Wallachia. From beyond the Danube he holds out a hand to everyone. He gives neither his daughter nor his soldiers for nothing.",
+   "kisi.sigismund": "King of Hungary. He has not forgotten Nicopolis. Whenever anything stirs along the Danube, his name is spoken first.",
+   "kisi.pietro_zeno": "Venice's envoy. He knows how to bargain and how to write. Every word spoken at the table goes into his notebook.",
+   "kisi.sagredo": "A Venetian witness. He saw Bursa's black day and wrote it down. The written word outlives the speaker.",
+   "kisi.clavijo": "The envoy the King of Castile sent to Timur. Everywhere he passes, he asks, listens and writes.",
+   "kisi.kostenecki": "Despot Stefan's scribe. He writes down his master's days. He knows best what happened on the Serbian side."
+  }
+ },
+ "tarih": {
+  "epilog": {
+   "kr.mustafa_ilk_hareket": {
+    "ozet": "Mustafa Çelebi crossed into Rumelia by way of Wallachia, joined Cüneyd, was defeated and took refuge in Thessaloniki; for 300,000 akçe a year Byzantium kept him under watch on Lemnos, and Cüneyd in a monastery in Constantinople."
+   },
+   "kr.gelibolu_deniz_1416": {
+    "ozet": "The Venetian fleet (Pietro Loredan) destroyed the Ottoman fleet off Gallipoli; Çalı Bey was killed."
+   },
+   "kr.bedreddin_isyani": {
+    "ozet": "Börklüce Mustafa rose at Karaburun and Torlak Kemal at Manisa, and both risings were put down; Bedreddin, who had fled from İznik, crossed into Rumelia (Deliorman) by way of İsfendiyar's land and Wallachia, was captured, tried at Serres and executed."
+   },
+   "kr.evrenos_olumu": {
+    "ozet": "Evrenos Bey was still active in 1413 and died on 17 November 1417."
+   },
+   "kr.mehmed_olumu": {
+    "ozet": "Çelebi Mehmed died in Edirne; because of the danger from Mustafa, the viziers kept his death secret for about 40 days. Çelebi Mehmed died in 824 AH/1421; his death was kept secret until Murad came from Amasya to Bursa."
+   },
+   "kr.murad_culus": {
+    "ozet": "Murad II ascended the throne in Bursa."
+   },
+   "kr.mustafa_1421": {
+    "ozet": "Released by Byzantium, Mustafa and Cüneyd landed at Gallipoli; Bayezid Paşa was killed at Sazlıdere; Mustafa proclaimed himself ruler in Edirne; when he crossed into Anatolia, his army melted away at Ulubat; he was captured at Kızılağaç Yenicesi and hanged in Edirne."
+   }
+  },
+  "karakterler": {
+   "kisi.bayezid_i": {
+    "rol": "Ottoman ruler (1389-1402). Captured by Timur at Ankara, he died in captivity."
+   },
+   "kisi.suleyman": {
+    "rol": "Son of Bayezid; from 1402 to 1411 ruler of Rumelia from Edirne, and after 1404 he also took Bursa and Ankara."
+   },
+   "kisi.isa": {
+    "rol": "Son of Bayezid; in 1402-1403 he ruled around Bursa and Karesi and was defeated by Mehmed."
+   },
+   "kisi.mehmed": {
+    "rol": "Son of Bayezid; starting from Amasya-Tokat, he became sole ruler in 1413 (Mehmed I)."
+   },
+   "kisi.musa": {
+    "rol": "Son of Bayezid; captured at Ankara, he crossed into Rumelia by way of Wallachia in 1409 and ruled from Edirne in 1411-1413."
+   },
+   "kisi.mustafa": {
+    "rol": "Son of Bayezid; captured at Ankara. He appeared with a claim to the throne in 1415-1416 and 1421-1422."
+   },
+   "kisi.kasim": {
+    "rol": "Bayezid's young son; given as a hostage to Byzantium with his sister Fatma."
+   },
+   "kisi.fatma": {
+    "rol": "Bayezid's daughter; given as a hostage to Byzantium with her brother Kasım."
+   },
+   "kisi.orhan": {
+    "rol": "Süleyman's son; the claimant Byzantium put forward against Musa. After 1413 he was blinded and kept in Bursa."
+   },
+   "kisi.murad": {
+    "rol": "Mehmed's son; he came to the throne in 1421."
+   },
+   "kisi.selcuk_hatun": {
+    "rol": "Mehmed's daughter; her marriage is the subject of Uzunçarşılı's article in Belleten."
+   },
+   "kisi.devlet_hatun": {
+    "rol": "Remembered as the mother of Çelebi Mehmed."
+   },
+   "kisi.emine_hatun": {
+    "rol": "A daughter of the Dulkadirid house; Mehmed's wife."
+   },
+   "kisi.olivera": {
+    "rol": "Serbian princess; Bayezid's wife and Stefan Lazarević's sister."
+   },
+   "kisi.devletsah": {
+    "rol": "From Germiyan; Bayezid's wife."
+   },
+   "kisi.candarli_ali": {
+    "rol": "Vizier of Bayezid and then of Süleyman; among those who brought Süleyman out of Ankara."
+   },
+   "kisi.candarli_ibrahim": {
+    "rol": "Ali Paşa's brother; he went to Constantinople as Musa's envoy, did not return, and went over to Mehmed."
+   },
+   "kisi.bayezid_pasa": {
+    "rol": "Mehmed's tutor and chief commander; later his vizier."
+   },
+   "kisi.kor_sah_melik": {
+    "rol": "Musa's vizier; he later went over to Mehmed."
+   },
+   "kisi.mihaloglu_mehmed": {
+    "rol": "Raider lord; Musa's beylerbey. After 1413 he was imprisoned in Tokat."
+   },
+   "kisi.mihaloglu_yahsi": {
+    "rol": "March lord; by one account, among those who captured Musa at Çamurlu."
+   },
+   "kisi.evrenos": {
+    "rol": "The greatest march lord of Rumelia; he supported Mehmed in 1413."
+   },
+   "kisi.burak_bey": {
+    "rol": "Son of Evrenos; by one account, among those who captured Musa at Çamurlu."
+   },
+   "kisi.pasa_yigit": {
+    "rol": "March lord of Skopje; he went over from Musa to Mehmed."
+   },
+   "kisi.sinan_bey": {
+    "rol": "Bey of Trikala (Thessaly); he went over from Musa to Mehmed."
+   },
+   "kisi.umur_bey": {
+    "rol": "Among the beys who stayed with Musa at Çamurlu."
+   },
+   "kisi.sari_timurtas": {
+    "rol": "Beylerbey; captured at Ankara and released, he sided with İsa; after Ulubat Mehmed had him killed and sent his head to Süleyman."
+   },
+   "kisi.koyun_musasi": {
+    "rol": "Musa's man; by one account, the man who killed Süleyman."
+   },
+   "kisi.derzi_saruca": {
+    "rol": "By one account, the servant who captured Musa."
+   },
+   "kisi.hasan_aga": {
+    "rol": "Agha of the Janissaries; in 1411 he went over from Süleyman to Musa."
+   },
+   "kisi.eyne_bey": {
+    "rol": "Subaşı of Balıkesir; he left Ankara with Süleyman, later became Mehmed's commander, and was killed by İsa at Ulubat."
+   },
+   "kisi.azab_bey": {
+    "rol": "A bey mentioned in Musa's circle."
+   },
+   "kisi.hamza_bey": {
+    "rol": "Bayezid Paşa's brother; one of Mehmed's commanders."
+   },
+   "kisi.firuz_bey": {
+    "rol": "A bey from Bayezid's time; his son Yakub Bey was Mehmed's guardian of Ankara. (Whether he is the same person as Firuz Paşa, the beylerbey of Rumelia executed by Timur, is not clear.)"
+   },
+   "kisi.haci_ivaz": {
+    "rol": "One of Mehmed's men; the subaşı who defended Bursa during the Karamanid siege."
+   },
+   "kisi.imamzade_halil": {
+    "rol": "Remembered as one of Mehmed's viziers."
+   },
+   "kisi.baltaoglu": {
+    "rol": "According to Uzunçarşılı, the man who strangled Musa at Çamurlu."
+   },
+   "kisi.sarabdar_ilyas": {
+    "rol": "Mehmed's emir; at Yenişehir he secretly went over to Süleyman."
+   },
+   "kisi.sofu_bayezid": {
+    "rol": "Mehmed's teacher; the envoy he sent to Timur."
+   },
+   "kisi.kara_halil": {
+    "rol": "Musa's vanguard commander, defeated near Vize in 1413."
+   },
+   "kisi.cali_bey": {
+    "rol": "Ottoman fleet commander; he died in the naval battle of 1416."
+   },
+   "kisi.seyh_ramazan": {
+    "rol": "The envoy Süleyman sent to Timur."
+   },
+   "kisi.seyh_bedreddin": {
+    "rol": "Jurist and mystic; Musa's kadiasker. In 1413 he was exiled to İznik."
+   },
+   "kisi.borkluce_mustafa": {
+    "rol": "Leader of the rising in the Aydın lands, linked to Bedreddin."
+   },
+   "kisi.torlak_kemal": {
+    "rol": "Leader of the Manisa rising, linked to Bedreddin."
+   },
+   "kisi.fazlullah": {
+    "rol": "Go-between for Mehmed and Emperor Manuel."
+   },
+   "kisi.ahmedi": {
+    "rol": "Poet; he was in Süleyman's circle."
+   },
+   "kisi.karamanoglu_mehmed": {
+    "rol": "Bey of Karaman; he besieged Bursa in 1413."
+   },
+   "kisi.yakub2": {
+    "rol": "Bey of Germiyan; he regained his beylik through Timur, and Musa was entrusted to him."
+   },
+   "kisi.isfendiyar": {
+    "rol": "Candarid bey (Kastamonu, Sinop); İsa's ally, he carried Musa from Sinop to Wallachia."
+   },
+   "kisi.cuneyd": {
+    "rol": "Ruler of İzmir and the Aydın lands; he came to terms with each brother in turn."
+   },
+   "kisi.umur2": {
+    "rol": "Bey of the Aydın beylik restored by Timur; Cüneyd's rival."
+   },
+   "kisi.hizir_sah": {
+    "rol": "Bey of Saruhan; Mehmed had him seized at Manisa and killed."
+   },
+   "kisi.nasireddin_dulkadir": {
+    "rol": "Bey of Dulkadir; he supported Mehmed in 1413."
+   },
+   "kisi.mezid_bey": {
+    "rol": "Turkmen bey of the Sivas-Tokat region; one of Mehmed's first rivals."
+   },
+   "kisi.kara_devletsah": {
+    "rol": "Turkmen bey whom Mehmed fought around Amasya in 1402-1403."
+   },
+   "kisi.kubadoglu": {
+    "rol": "Local bey whom Mehmed fought in 1402-1403."
+   },
+   "kisi.inaloglu": {
+    "rol": "Turkmen bey whom Mehmed fought in 1402-1403."
+   },
+   "kisi.timur": {
+    "rol": "Victor of Ankara; he restored the Anatolian beyliks and bound the princes to himself."
+   },
+   "kisi.muhammed_sultan": {
+    "rol": "Timur's grandson; at the head of the forces sent to Bursa."
+   },
+   "kisi.manuel2": {
+    "rol": "Byzantine emperor; he returned from his journey to the West on 9 June 1403."
+   },
+   "kisi.ioannes7": {
+    "rol": "Regent-emperor who governed Byzantium while Manuel was away; he signed the 1403 treaty on behalf of Byzantium."
+   },
+   "kisi.theodoros": {
+    "rol": "Despot of the Morea; linked with Süleyman's marriage."
+   },
+   "kisi.leontares": {
+    "rol": "Byzantine statesman and envoy."
+   },
+   "kisi.stefan": {
+    "rol": "Despot of Serbia; he played a decisive role in 1410 and 1413."
+   },
+   "kisi.vuk": {
+    "rol": "Stefan's brother and rival."
+   },
+   "kisi.durad": {
+    "rol": "Serbian nobleman, later despot."
+   },
+   "kisi.lazar_brankovic": {
+    "rol": "Serbian nobleman; Đurađ's brother."
+   },
+   "kisi.mircea": {
+    "rol": "Voivode of Wallachia; patron of Musa, and later of Mustafa."
+   },
+   "kisi.sigismund": {
+    "rol": "King of Hungary."
+   },
+   "kisi.pietro_zeno": {
+    "rol": "Lord of Andros; Venetian envoy at the talks for the 1403 treaty and the reporter of the talks."
+   },
+   "kisi.sagredo": {
+    "rol": "Contemporary witness of the sack of Bursa; his report gives the date of the sack."
+   },
+   "kisi.clavijo": {
+    "rol": "Envoy of the King of Castile to Timur; he passed through the region in autumn 1403, a contemporary witness to İsa's fate."
+   },
+   "kisi.kostenecki": {
+    "rol": "Biographer of Stefan Lazarević; the Serbian witness to the events of 1410-1411."
+   }
+  },
+  "olaylar": {
+   "ankara_savasi": {
+    "ad": "Battle of Ankara",
+    "ozet": "Timur defeated Bayezid the Thunderbolt and took him prisoner. The game begins just after this rout, in autumn 1402.",
+    "not": "TDV and the Wikipedia infobox give 28 July."
+   },
+   "suleyman_rumeliye_gecer": {
+    "ad": "Süleyman crosses into Rumelia with the treasury",
+    "ozet": "From Bursa, Süleyman took the treasury, the archives, his family, his brother Kasım and Fatma Sultan; with Çandarlı Ali Paşa, Eyne Bey and Hasan Ağa he reached Gallipoli.",
+    "not": "Arrival date at Gallipoli from Wikipedia (20 August); the route from TDV."
+   },
+   "timur_izmir": {
+    "ad": "Timur before İzmir; the princes submit to Timur",
+    "ozet": "While Timur besieged İzmir, the princes ruled by acknowledging his supremacy; Süleyman is reported to have received a yarlık (patent) for the lands beyond the Straits, and İsa to have been Timur's vassal in Karesi.",
+    "not": "Siege: December 1402 - January 1403."
+   },
+   "gelibolu_antlasmasi": {
+    "ad": "Treaty of Gallipoli",
+    "ozet": "Süleyman made a treaty with Byzantium, Venice, Genoa, the Knights of Rhodes and Naxos. Thessaloniki and the coastal strip were left to Byzantium, and Byzantium was freed from tribute.",
+    "not": "Signed in January or early February 1403; the scribes of Pera were paid on 20 February. Only a poor Venetian translation of the text survives. The treaty was much disliked among the Ottomans; the exclusion of Gallipoli is linked (as a possibility) to the opposition of the march lords."
+   },
+   "bayezid_olumu": {
+    "ad": "Death of Bayezid the Thunderbolt",
+    "ozet": "Bayezid died in captivity at Akşehir. The struggle for the throne came into the open.",
+    "not": "The sources give the day as 8 or 9 March; the game follows 9 March from the chronology record. The cause of death is disputed (see the person record)."
+   },
+   "timur_ayrilir": {
+    "ad": "Timur withdraws from Anatolia",
+    "ozet": "Timur's army returned east without setting up a lasting administration; restored beyliks were left behind.",
+    "not": "The month of the withdrawal is not clear in the sources; it is placed in spring 1403."
+   },
+   "ulubat": {
+    "ad": "Battles of Ermeni Beli and Ulubat",
+    "ozet": "Mehmed defeated İsa at Ulubat. İsa fled by ship from Yalova to Constantinople; Mehmed entered Bursa and had Bayezid's body buried.",
+    "not": "Dating based on Kastritsis: between 9 March and early May 1403."
+   },
+   "isa_doner": {
+    "ad": "İsa returns to Anatolia with Süleyman's support",
+    "ozet": "İsa returned from Constantinople to Anatolia; he joined the beys of İsfendiyar, Cüneyd, Saruhan and Menteşe but was defeated again and took refuge in Karaman.",
+    "not": "The day comes from a single source; the chronology record places the return between May and September 1403. Whether Süleyman and İsa were really allies is a separate topic of discussion in Kastritsis."
+   },
+   "isa_olumu": {
+    "ad": "The end of İsa Çelebi",
+    "ozet": "İsa is reported to have been seized in a bathhouse in Eskişehir and strangled; the sources differ on the date.",
+    "not": "Game rule: the 1405-1406 range of the chronology record is used (kr.isa_olumu); in Strict mode, winter 1405-06. The sources differ."
+   },
+   "mehmed_dulkadir_evliligi": {
+    "ad": "Mehmed's Dulkadirid marriage",
+    "ozet": "Mehmed is reported to have married Emine Hatun, daughter of Nasireddin Mehmed Bey of Dulkadir.",
+    "not": "Year from Wikipedia; the season is unknown, placed in summer 1403 in the game."
+   },
+   "suleyman_bursa": {
+    "ad": "Süleyman crosses into Anatolia and takes Bursa",
+    "ozet": "Süleyman crossed the strait with a large army; he took Bursa, and Ankara within the same year. Mehmed withdrew to Rum.",
+    "not": "The March 1404 date for Bursa is cited from Kastritsis."
+   },
+   "mircea_silistre": {
+    "ad": "Mircea retakes Silistra and Dobruja",
+    "ozet": "Mircea, voivode of Wallachia, retook Silistra in the confusion after the defeat at Ankara and held it until his death in 1418; he also re-entered Dobruja. The Ottomans recovered Silistra and Dobruja only in spring 1419, under Çelebi Mehmed.",
+    "not": "TDV says only 'after the Battle of Ankara'; WP-MIRCEA gives the year as 1404. The month is not verified; mid-year is used for the game calendar."
+   },
+   "timur_olumu": {
+    "ad": "Death of Timur",
+    "ozet": "Timur died; his empire weakened quickly. Timur's shadow over the princes lifted.",
+    "not": "The year is verified; the month was not separately verified in this work."
+   },
+   "cuneyd_izmir": {
+    "ad": "Cüneyd takes İzmir and Ayasuluk",
+    "ozet": "Cüneyd and his brother seized İzmir and Ayasuluk. Mehmed backed his rivals, the beys İlyas and Umur, while Süleyman backed Cüneyd.",
+    "not": "Süleyman is reported to have prepared a move against Ayasuluk in summer 1405."
+   },
+   "candarli_ali_olumu": {
+    "ad": "Death of Çandarlı Ali Paşa",
+    "ozet": "Süleyman's able vizier died in Ankara.",
+    "not": "December 1406 falls on the winter 1407 turn in the game."
+   },
+   "kirsehir_ittifaki": {
+    "ad": "The Kırşehir alliance of Mehmed and Musa",
+    "ozet": "Mehmed and Musa came to terms against Süleyman; it was agreed that Musa would be sent to Rumelia.",
+    "not": "The details of the alliance are not clear; the sources do not give the season (the game calendar uses spring; a one-season shift is not counted as a deviation). That the meeting was between Mehmed and Musa rests on the Wikipedia article on Musa; Kastritsis describes a meeting in the same area (p. 120) as one between Mehmed and the Karamanid. The second review noted this difference; the detail could not be verified."
+   },
+   "musa_rumeliye_gecer": {
+    "ad": "Musa crosses into Rumelia by way of Wallachia",
+    "ozet": "Musa crossed the Black Sea and landed in Wallachia; with Mircea's support and the raiders joining him, he appeared in Rumelia. According to Neşrî, İsfendiyar Bey sent him by ship from Sinop to Wallachia.",
+    "not": "Crossing by ship from Sinop: Neşrî (ELAM2011 p. 22; KASTRITSIS pp. 130-131) and the Küre article on Musa. Kastritsis gives the year with a question mark (1409?) and places Musa's first actions in Rumelia after September 1409; the TDV article on Mehmed I says 1406. The game calendar uses summer 1409; since the sources do not give the season, a one-season shift is not counted as a deviation."
+   },
+   "mehmed_bursayi_geri_alir": {
+    "ad": "Mehmed retakes Ankara and Bursa",
+    "ozet": "When Süleyman returned to Rumelia because of the threat from Musa, Mehmed took Ankara and Bursa again.",
+    "not": "Year from TDV; the season is unknown."
+   },
+   "kosmidion": {
+    "ad": "Battle of Kosmidion (Eyüp)",
+    "ozet": "Süleyman defeated Musa before the walls of Constantinople. Vassals of Musa who had once served Süleyman changed sides during the battle; among them was Vuk Lazarević.",
+    "not": "Manuel prepared evacuation ships for Süleyman; Musa had them burned before the battle."
+   },
+   "vuk_idami": {
+    "ad": "Execution of Vuk Lazarević",
+    "ozet": "Captured at Filibe, Vuk was executed by Musa for his betrayal at Kosmidion.",
+    "not": "Vuk was captured by Aliaz, one of Musa's men."
+   },
+   "edirne_1410": {
+    "ad": "Battle of Edirne",
+    "ozet": "Süleyman defeated Musa once more before Edirne; Musa withdrew towards Yanbolu.",
+    "not": "The chroniclers show Süleyman sunk in pleasure and revelry in Edirne after this."
+   },
+   "suleyman_olumu": {
+    "ad": "Death of Süleyman Çelebi",
+    "ozet": "When Musa marched on Edirne, Süleyman's soldiers went over to him. Süleyman was caught and killed while fleeing to Constantinople; Rumelia became Musa's.",
+    "not": "The date is 17 February 1411 in Kastritsis's chapter heading as well."
+   },
+   "musa_hukumdar": {
+    "ad": "Musa proclaims his rule in Edirne",
+    "ozet": "Musa had coins struck in his name; he made Kör Şah Melik vizier, Mihaloğlu Mehmed beylerbey and Sheikh Bedreddin kadiasker. His agreement with Mehmed broke down.",
+    "not": "Relying on the raiders, Musa pursued a harsh policy towards his Christian neighbours."
+   },
+   "istanbul_kusatmasi_1411": {
+    "ad": "Musa besieges Constantinople",
+    "ozet": "Because of the support Byzantium had given Süleyman, Musa blockaded Constantinople; he declared that he did not recognise the 1403 treaty.",
+    "not": "The blockade is reported to have continued in August 1411. The siege came to nothing."
+   },
+   "silivri_antlasmasi": {
+    "ad": "Treaty of Silivri (Selymbria)",
+    "ozet": "Venice made a new treaty with Musa.",
+    "not": "Venice's payments had fallen behind after Süleyman's death."
+   },
+   "orhan_isyani": {
+    "ad": "Orhan's revolt",
+    "ozet": "Manuel sent Süleyman's son Orhan to the Thessaloniki area; Orhan was defeated, and Musa besieged Thessaloniki.",
+    "not": "Kastritsis treats the event together with Musa's Serbian campaigns of 1411-1412; the month is uncertain."
+   },
+   "incegiz": {
+    "ad": "Battle of İnceğiz",
+    "ozet": "Mehmed crossed into Rumelia on Byzantine ships but was defeated by Musa near Constantinople; he returned to Anatolia by way of Constantinople.",
+    "not": "The place and date of the battle are not certain. The sources differ; the game follows July 1412 from the chronology record."
+   },
+   "ibrahim_istanbulda_kalir": {
+    "ad": "Çandarlı İbrahim stays in Constantinople",
+    "ozet": "Çandarlı İbrahim, whom Musa had sent to Constantinople to demand tribute, did not return; he worked with the emperor.",
+    "not": "The date is not certain; within Musa's reign."
+   },
+   "camurlu": {
+    "ad": "Battle of Çamurlu",
+    "ozet": "With Serbian, Byzantine and Dulkadirid support, Mehmed defeated Musa near Samakov. Paşa Yiğit and Sinan, bey of Trikala, changed sides. Musa was caught while fleeing and strangled; Mehmed remained sole ruler.",
+    "not": "Musa is reported to have been captured by Bayezid Paşa, Mihaloğlu Yahşi Bey and Burak Bey. The game's last turn (summer 1413) falls on this date."
+   }
+  },
+  "kronoloji": {
+   "kr.bayezid_saltanati": {
+    "ozet": "Bayezid I came to the throne in 1389; the victory at Nicopolis is given as 25 September 1396, the Karaman campaign as autumn 1397, and Timur's capture of Sivas as August 1400."
+   },
+   "kr.sehzade_sancaklari": {
+    "ozet": "Before the battle, Süleyman was sancakbey on the Aydın-Saruhan-Karesi side, Mehmed in the province of Rum (Amasya-Tokat-Sivas-Ankara), and İsa in Hamîd-ili. Süleyman was in the sancak of Saruhan–Karesi, Ertuğrul in Aydın, Mustafa in Hamid, İsa in Antalya, Mehmed in Amasya and Musa in Kütahya; Kasım was young and at the palace in Bursa."
+   },
+   "kr.kurumlar": {
+    "ozet": "Uzunçarşılı uses these titles for the period: grand vizier (Çandarlı Ali Paşa), vizier, kadiasker (Sheikh Ramazan; Sheikh Bedreddin), beylerbey (Firuz Paşa, Sarı Timurtaş Paşa, Mihaloğlu Mehmed Bey), sancakbey, subaşı, agha of the Janissaries (Hasan Ağa), tutor (lala). A chronicle is cited as saying Bayezid had ten thousand Janissaries at Ankara; seven thousand Janissaries are mentioned with Musa at İnceğiz. Of Bayezid's siege of Constantinople it is said that \"at that time there were no cannon powerful enough to batter down the walls\"; that is, there were cannon, but they were weak."
+   },
+   "kr.timur_sefere_cikar": {
+    "ozet": "Timur set out against Anatolia on 7 Shawwal 804 (10 May 1402); before that, on 13 March 1402, he had sent an envoy from Tabriz."
+   },
+   "kr.ankara_savasi": {
+    "ozet": "The Battle of Ankara (Çubuk plain) was fought on Friday, 28 July 1402 (27 Dhu al-Hijjah 804). The Battle of Ankara was fought near Ankara on 28 July 1402 and lasted one day."
+   },
+   "kr.ankara_kuvvetler": {
+    "ozet": "The battle was fought on the Çubuk plain north-east of Ankara; the Black Tatars and the soldiers of the former beyliks went over to Timur. During the battle the Anatolian sipahis went over to their former beys; only the Janissaries and the Serbian auxiliaries held out. At Ankara the beylerbey of Rumelia was Firuz Paşa and the beylerbey of Anatolia Sarı Timurtaş Paşa; Firuz Paşa was captured and later killed; Kara Timurtaş Paşa was not at the battle."
+   },
+   "kr.ankara_esirler": {
+    "ozet": "Bayezid I and his sons Musa and Mustafa were captured in the battle. Musa and Mustafa Çelebi were taken prisoner by Timur together with Bayezid; Musa stayed at his father's side throughout the captivity."
+   },
+   "kr.sehzadelerin_kacisi": {
+    "ozet": "Süleyman withdrew towards Bursa, İsa towards Balıkesir (Karesi), and Mehmed towards Amasya. Çandarlı Ali Paşa took Emir Süleyman, the agha of the Janissaries Hasan and the subaşı İnebey and, after an agreement with the emperor, brought them over to Rumelia/Edirne by way of Bursa → İznik → Gemlik (by sea) → Anadoluhisarı."
+   },
+   "kr.suleyman_bursada": {
+    "ozet": "Süleyman stopped at Bursa and left the city taking the portable treasury and members of the dynasty (including Kasım and Fatma)."
+   },
+   "kr.mehmed_ruma_cekilir": {
+    "ozet": "After the battle Mehmed withdrew to the Amasya-Tokat region and clashed with local Turkmen beys on the way and in the region."
+   },
+   "kr.timur_guzergahi": {
+    "ozet": "From Ankara, Timur marched by way of Sivrihisar and Seyitgazi to Kütahya, and from there by way of Denizli, Aydın, Ayasuluk and Tire to İzmir."
+   },
+   "kr.beyliklerin_ihyasi": {
+    "ozet": "Timur gave the Anatolian beyliks annexed by Bayezid back to their old dynasties. From Erzincan to Menteşe, Timur returned the beyliks to their former owners; he enlarged Karaman to include Sivrihisar and Beypazarı."
+   },
+   "kr.bursa_yagmasi": {
+    "ozet": "Forces under Timur's grandson Muhammad Sultan entered Bursa on 3 August 1402 and plundered the palace and the city. The Timurid force under Muhammad Sultan (30,000) reached Bursa five days after the battle, on 3 August 1402, and the palace was plundered."
+   },
+   "kr.suleyman_rumeliye_gecer": {
+    "ozet": "Süleyman reached Gallipoli on 20 August 1402. A single Byzantine short chronicle writes that Süleyman crossed to Gallipoli together with his brother İsa (\"Esebeis\")."
+   },
+   "kr.suleyman_rumeli_diplomasisi": {
+    "ozet": "Süleyman offered peace to Byzantium before 4 September 1402, repeated his offer on 20 September 1402, and came to terms with Mircea at Nicopolis in October 1402."
+   },
+   "kr.isa_bursaya_yerlesir": {
+    "ozet": "İsa seized Bursa while Timur was still in Anatolia (around the time of the siege of İzmir). While Timur was still in Anatolia, İsa seized Bursa by driving out the son of Savcı whom the Timurids had installed."
+   },
+   "kr.izmirin_alinmasi": {
+    "ozet": "In December 1402 Timur took the (lower/coastal) castle of İzmir, held by the Knights of Rhodes."
+   },
+   "kr.timur_yarliklari": {
+    "ozet": "Timur asked the princes to submit to him and gave Süleyman a yarlık for Rumelia and İsa one for Karesi/Bursa; he also had to recognise Mehmed in Amasya. Timur recognised Süleyman, İsa and Mehmed as rulers where they stood by yarlık; Süleyman and İsa received yarlıks with the red seal, and Mehmed had coins struck in Timur's name."
+   },
+   "kr.gelibolu_antlasmasi": {
+    "ozet": "The treaty between Süleyman and the Christian league was concluded at Gallipoli in January or February 1403. The parties to the treaty were Süleyman and Byzantium (co-emperor John VII), Venice, Genoa (including Chios), the Knights of Rhodes and the Duke of Naxos. In 1403 Emir Süleyman left Thessaloniki, Thessaly, the surroundings of Constantinople, the Black Sea coasts and some islands to Byzantium; Venice also made gains."
+   },
+   "kr.gelibolu_hukumleri": {
+    "ozet": "Süleyman left Thessaloniki and its surroundings, the Marmara-Black Sea coastal strip and some islands to Byzantium, abolished the tributes and accepted that his ships would not leave the Straits without permission. In the text of the treaty Süleyman addresses the Byzantine emperor as \"my father\" and is himself called \"sultan\". Thessaloniki was under Turkish rule in 1387–1389 and 1394–1402; in 1403 Süleyman Çelebi returned it to Byzantium; John VII governed it in 1403–1408."
+   },
+   "kr.rehineler": {
+    "ozet": "Süleyman left his brother Kasım and his sister Fatma as hostages with Byzantium; but when this happened varies by source. Süleyman gave a brother and a sister (according to Uzunçarşılı, Kasım and Fatma) as hostages to Byzantium."
+   },
+   "kr.stefan_belgrad": {
+    "ozet": "In 1403 Stefan Lazarević took Belgrade from the Hungarians and moved his seat there. After Ankara, Vuk rose against Stefan Lazarević with Süleyman's soldiers; Stefan returned to his country by way of Ragusa."
+   },
+   "kr.timur_ayrilir": {
+    "ozet": "Timur withdrew from Anatolia shortly after Bayezid's death and died in February 1405."
+   },
+   "kr.cuneyd_aydin": {
+    "ozet": "İzmiroğlu Cüneyd took İzmir and Ayasuluk from the Aydınids, to whom Timur had given the Aydın lands; he bound himself to Süleyman, and in 1405 turned away from him."
+   },
+   "kr.sikke_unvanlar": {
+    "ozet": "Emîr Süleyman's first coins are dated 806 and his tughra reads \"Emîr Süleyman b. Bâyezîd\"; in 806 Mehmed had coins struck in Bursa bearing his own name together with Timur's; Musa's coins are dated 813 and read \"Mûsâ b. Bâyezîd\". Of the brothers, only Mehmed used the title Sultan (on a coin dated 1407 at the latest); his atabeg was Bayezid Paşa, of Albanian origin."
+   },
+   "kr.mehmed_dulkadir_nisani": {
+    "ozet": "After the battle of Gerede, Mehmed returned to Tokat and was betrothed to the daughter of Nâsırüddin Mehmed Bey of Dulkadir. In 1413 he received soldiers from his father-in-law Nâsırüddin Bey."
+   },
+   "kr.bayezid_olum_sebebi": {
+    "ozet": "The cause of Bayezid's death is disputed: suicide (poison) or illness. According to Köprülü, the iron cage is historical and Bayezid killed himself with the poison in his ring."
+   },
+   "kr.bayezid_defni": {
+    "ozet": "Bayezid was first buried temporarily in the tomb of Mahmud Hayrânî at Akşehir; his body was later taken to Bursa."
+   },
+   "kr.musa_serbest": {
+    "ozet": "There are two separate accounts of how Musa was freed from captivity and of whether he ruled in Bursa."
+   },
+   "kr.mehmed_germiyan": {
+    "ozet": "In spring 1403 Mehmed came to terms with Yâkub of Germiyan, marched on Bursa and defeated İsa's force (Sarı Timurtaş Paşa) at the Domaniç/Ermeni Beli pass."
+   },
+   "kr.bayezid_olumu": {
+    "ozet": "Bayezid I died in captivity at Akşehir in early March 1403. Bayezid the Thunderbolt died in captivity at Akşehir on 14 Sha'ban 805 / 9 March 1403."
+   },
+   "kr.ulubat": {
+    "ozet": "Mehmed defeated İsa at Ulubat; İsa fled by way of Yalova to Constantinople. Having defeated İsa, Mehmed took Bursa; he had his father's body and Musa brought to Bursa."
+   },
+   "kr.mehmed_bursaya_girer": {
+    "ozet": "After Ulubat, Mehmed entered Bursa and proclaimed his rule."
+   },
+   "kr.isa_donusu": {
+    "ozet": "With Süleyman's support İsa returned from Rumelia to Anatolia and took Karesi; he could not enter Bursa and, allied with the Anatolian beys, was defeated by Mehmed several more times."
+   },
+   "kr.manuel_doner": {
+    "ozet": "Manuel II returned to Constantinople from his journey to the West on 9 June 1403 and ratified the treaty."
+   },
+   "kr.ankaranin_alinmasi": {
+    "ozet": "After Bursa, Süleyman also took Ankara; Mehmed withdrew to Tokat-Amasya."
+   },
+   "kr.suleyman_bursayi_alir": {
+    "ozet": "After İsa's removal, Süleyman crossed into Anatolia and took Bursa from Mehmed; the most widely accepted date is Ramadan 806 / March 1404. Emîr Süleyman crossed into Anatolia with Çandarlı Ali Paşa and took Bursa, then Ankara; Yakub Bey, who held Ankara castle, surrendered on the strength of a forged letter arranged by Ali Paşa."
+   },
+   "kr.suleyman_ikinci_gelis": {
+    "ozet": "Süleyman returned to Rumelia between the second half of 1404 and summer 1405, and in summer 808 (1405) crossed into Anatolia again, staying about five years."
+   },
+   "kr.isa_olumu": {
+    "ozet": "İsa Çelebi was killed; the date (1403, 1403-04, 1405-06), place and perpetrator of his death vary by source. İsa took refuge in Constantinople, returned at Süleyman's urging, joined the Anatolian beys, and was defeated and removed."
+   },
+   "kr.suleyman_bati_anadolu": {
+    "ozet": "Süleyman marched on the Aydın lands; Cüneyd joined Germiyan and Karaman, then, left alone, submitted and was made sancakbey of Ohrid; Süleyman campaigned against the Karamanid in the direction of Sivrihisar."
+   },
+   "kr.timur_olumu": {
+    "ozet": "Timur left Anatolia during 1403, returned to Samarkand in July 1404 and died at Otrar on 18 February 1405. Timur withdrew from Anatolia shortly after Bayezid's death and died in February 1405."
+   },
+   "kr.ali_pasa_vakfiyesi": {
+    "ozet": "Ali Paşa's endowment deed was drawn up in Rajab 808; it bears the tughra \"Emir Süleyman ibni Bayezid\" and was certified by the kadiasker Ramazan ibn Bayezid."
+   },
+   "kr.mehmed_karaman_germiyan": {
+    "ozet": "Mehmed allied with the Karamanid against Süleyman; Musa's crossing into Rumelia on condition of loyalty was agreed within this framework."
+   },
+   "kr.mehmed_musa_anlasmasi": {
+    "ozet": "Musa was sent after swearing to remain loyal to Mehmed; he promised to have coins struck and the Friday sermon read in Mehmed's name in Rumelia."
+   },
+   "kr.ali_pasa_halefi": {
+    "ozet": "Records saying that Ali Paşa's brother İbrahim Paşa became grand vizier after him are not correct; İbrahim was kadi of Bursa in 1406, kadiasker in Muharram 818 / March 1415, and vizier only after 820/1417."
+   },
+   "kr.ali_pasa_olumu": {
+    "ozet": "Çandarlı Ali Paşa died on 7 Rajab 809 and was buried beside his father in İznik. Ali Paşa died on the night of Saturday, 7 Rajab 809 / 18 December 1406, and was buried beside his father in İznik."
+   },
+   "kr.yenisehir": {
+    "ozet": "Mehmed marched on Bursa; Süleyman wanted to withdraw to Rumelia, but Ali Paşa persuaded him to hold out at Yenişehir; after Ali Paşa's deceptive letter and Şarabdar İlyas's change of sides, Mehmed withdrew without fighting."
+   },
+   "kr.musa_eflaka_gecer": {
+    "ozet": "After talks with the beys of Karaman and Candar (İsfendiyar), Musa crossed by sea from Sinop to Wallachia. Mehmed sent Musa to Wallachia (by agreement with Mircea); Musa appeared in Rumelia at the end of 1409 and on 13 February 1410 won a complete victory over the beylerbey of Rumelia. Mircea, voivode of Wallachia, supported Musa and gave him his daughter."
+   },
+   "kr.musa_ilk_destekciler": {
+    "ozet": "The raiders of Rumelia, the tovicas and the timar holders joined Musa; the Serbian despot Stefan Lazarević also helped with soldiers."
+   },
+   "kr.suleyman_rumeliye_doner": {
+    "ozet": "Süleyman left Anatolia and crossed the strait on Byzantine ships."
+   },
+   "kr.yanbolu": {
+    "ozet": "Musa defeated Süleyman's beylerbey of Rumelia at Yanbolu; he then entered Edirne and advanced as far as Gallipoli."
+   },
+   "kr.kosmidion": {
+    "ozet": "Süleyman defeated Musa, who was waiting before the walls of Constantinople, at Kosmidion (Hasköy). Stefan Lazarević was at Musa's side in person at Kosmidion; during the battle the Serbian forces went over to Süleyman. Having crossed into Rumelia on Byzantine ships, Süleyman defeated Musa at Kosmidion on 15 June 1410; Stefan Lazarević fought on Musa's side."
+   },
+   "kr.edirne_1410": {
+    "ozet": "Musa was defeated by Süleyman a second time not far from Edirne and vanished for a while. Süleyman defeated Musa a second time near Edirne. The defeated Musa withdrew north and carried on the struggle."
+   },
+   "kr.musa_siyaseti": {
+    "ozet": "Musa restarted the holy war, dealt harshly with the great beys and the ulema, and gave the sancaks to his own servants; the beys began to flee to Constantinople, to the Serbs and to Mehmed. Musa's forces retook the places Süleyman had given up in Thrace, Thessaly and Serbia; the raids reached as far as Carinthia."
+   },
+   "kr.istanbul_kusatmasi_1411": {
+    "ozet": "Musa demanded tribute from Byzantium and besieged Constantinople; the siege came to nothing."
+   },
+   "kr.orhan_meselesi": {
+    "ozet": "Byzantium set Süleyman's son Orhan loose in Rumelia against Musa; Musa defeated Orhan near Thessaloniki, and Orhan took refuge in the citadel of Thessaloniki."
+   },
+   "kr.sirbistan_seferleri": {
+    "ozet": "Musa campaigned in Serbia, besieged Novo Brdo (Novoberda) and took many Serbian fortresses."
+   },
+   "kr.fazlullah": {
+    "ozet": "By sending Fazlullah, kadi of Gebze, as envoy, Mehmed came to terms with the emperor: passage by way of Constantinople, refuge if defeated, and the return of the places Musa had taken."
+   },
+   "kr.hasan_aga": {
+    "ozet": "Hasan Ağa, agha of the Janissaries, went over to Musa after being humiliated in Edirne in 1411 for warning Süleyman."
+   },
+   "kr.musa_culus": {
+    "ozet": "Musa proclaimed his rule in Edirne and had akçe struck dated 813; he ruled for about two and a half years. Musa made Kör Şah Melik vizier, Mihaloğlu Mehmed Bey beylerbey, and Sheikh Bedreddin, son of the kadi of Simavna, kadiasker. Musa made Sheikh Bedreddin kadiasker and Mihaloğlu Mehmed Bey beylerbey of Rumelia; he restarted the raids, demanded tribute from Byzantium and attacked Constantinople."
+   },
+   "kr.suleyman_olumu": {
+    "ozet": "The following year Musa marched on Edirne in force; Süleyman's army went over to Musa; Süleyman fled by night towards Constantinople. While fleeing, Süleyman was caught in the village of Düğüncü and strangled. When Musa raided Edirne and his army went over to Musa, Süleyman was killed by villagers while fleeing towards Constantinople; the date is 17 February 1411. Süleyman's body was sent to Bursa and buried beside the tomb of Murad I."
+   },
+   "kr.silivri_antlasmasi": {
+    "ozet": "A treaty was made between Musa and Venice at Silivri on 3 September 1411."
+   },
+   "kr.incegiz_sonrasi": {
+    "ozet": "After İnceğiz, Musa imprisoned Paşa Yiğit and Yusuf, bey of Trikala, at Didymoteicho; they escaped and took refuge with Stefan Lazarević; Mehmed's second crossing came to nothing because of the weather/floods."
+   },
+   "kr.incegiz": {
+    "ozet": "Mehmed crossed into Rumelia with Byzantine help; Musa won at İnceğiz near Çatalca; Mehmed withdrew to Constantinople and returned to Anatolia on Byzantine ships. Mehmed's first crossing into Rumelia on Byzantine ships ended with Musa's victory at İnceğiz near Çatalca."
+   },
+   "kr.ittifak_1413": {
+    "ozet": "Before the last campaign, Mehmed came to terms with the Byzantine emperor, Stefan Lazarević and the gazi beys of the western marches; Nâsırüddin Mehmed Bey of Dulkadir sent an auxiliary force."
+   },
+   "kr.son_gecis": {
+    "ozet": "Towards summer 1413 Mehmed crossed on Byzantine ships; he marched west by way of Edirne, joined his allies in Serbian lands and turned south of Sofia."
+   },
+   "kr.musa_defni": {
+    "ozet": "Musa's body was sent to Bursa and buried in the tomb of his father, Bayezid the Thunderbolt."
+   },
+   "kr.karaman_bursa": {
+    "ozet": "While Mehmed was in Rumelia, Mehmed Bey of Karaman besieged Bursa for 31 days and burned it; in 1414 Mehmed defeated Cüneyd and took İzmir, and in 1415 he besieged Konya. Mehmed Bey of Karaman besieged Bursa for 31 days; Hacı İvaz Paşa defended it; the siege was lifted when Musa's body arrived."
+   },
+   "kr.mehmed_edirne_culus": {
+    "ozet": "Mehmed took the throne in Edirne as sole ruler; he received envoys from Byzantium, Serbia, Wallachia, the Morea and Athens; he returned or confirmed to Byzantium the Black Sea coastal fortresses, places in Thessaly and the Marmara coasts; he gave land to Stefan Lazarević."
+   },
+   "kr.musa_adamlari": {
+    "ozet": "Mihaloğlu Mehmed Bey was imprisoned in Tokat; Sheikh Bedreddin was obliged to reside in İznik on a stipend of 1,000 akçe. After Musa's fall Bedreddin was exiled to İznik, crossed by way of Mircea to Wallachia and then to Rumelia; the movement turned to action in 1416; Bedreddin was executed in 823 AH."
+   },
+   "kr.camurlu": {
+    "ozet": "Mehmed defeated Musa south of Sofia, on the Çamurlu plain near Samakov. Fleeing the battle (towards Wallachia), Musa was wounded, captured and strangled. Of the great beys, only the beylerbey Mihaloğlu Mehmed and Umur Bey, son of Timurtaş Paşa, stayed with Musa at Çamurlu. Joining Byzantium, Stefan Lazarević and the march lords, Mehmed defeated Musa in the mountains of Sofia on 5 July 1413; Musa was captured and strangled."
+   }
+  }
  }
 }

@@ -898,13 +898,20 @@ test("içerik çevirisi (veri/ceviri/en|pl.json): her metin verideki bir metin a
   for (const dil of ["en", "pl"]) {
     const cv = await oku(`veri/ceviri/${dil}.json`);
     const hedef = { oyun: await oku("veri/oyun_verisi.json"), tarih: await oku("veri/tarih_verisi.json"), kartlar: await oku("veri/kartlar.json") };
-    const once = JSON.stringify(hedef.oyun.kararlar);
+    // Kararlarda yalnız `soz` çevrilir: kimlik, düğme adı (sözlükte) ve sayılar dokunulmadan kalır.
+    const kararIskeleti = (k) => JSON.stringify(k.map(({ soz, ...geri }) => geri));
+    const once = kararIskeleti(hedef.oyun.kararlar);
+    const sozOnce = hedef.oyun.kararlar.map((k) => k.soz);
     assert.equal(icerikCevirisiUygula(hedef, cv), yapraklar(cv), `${dil}: çevirideki her metin verideki bir metin alanına yazılmalı (yanlış kimlik ya da alan yok)`);
-    assert.equal(JSON.stringify(hedef.oyun.kararlar), once, "çevrilmeyen bölüm değişmez");
+    assert.equal(kararIskeleti(hedef.oyun.kararlar), once, "çevrilmeyen alanlar değişmez");
+    hedef.oyun.kararlar.forEach((k, i) => assert.notEqual(k.soz, sozOnce[i], `${dil}: ${k.id} karar sözü çevrilmeli`));
     assert.deepEqual(hedef.oyun.sehzadeler.map((s) => s.id), ["suleyman", "mehmed", "musa", "isa"], "kimlikler ve sıra değişmez");
     // Adlar kayıttaki (tarih_verisi karakterler) ad.<dil> biçimiyle aynı: kendi adıyla kayıtlı şehzadeler ve hane üyeleri.
     const kayit = Object.fromEntries((await oku("veri/tarih_verisi.json")).karakterler.map((k) => [k.id, k.ad]));
     for (const s of hedef.oyun.sehzadeler) assert.equal(s.ad, kayit[`kisi.${s.tarihRef}`][dil], `${dil}: ${s.id} adı`);
+    // Çevrilmiş veri motorun bütün sınırlarından geçmeli (ör. saray dili satırları en çok 140 karakter): yoksa oyun o dilde açılmaz.
+    const { veriHazirla } = await import(pathToFileURL(join(OYUN, "motor/veri.js")).href);
+    assert.doesNotThrow(() => veriHazirla(hedef), `${dil}: çevrilmiş veri doğrulanmalı`);
   }
   try {
     const A = await kur({ sorgu: "?dil=pl" });
