@@ -1,4 +1,5 @@
 import { agirlikliSec, sans } from "./rng.js";
+import { ileti, red } from "./ileti.js";
 import { gunlugeYaz, akis } from "./durum.js";
 import { etkiUygula, kosulSaglar } from "./kosul.js";
 import { gecikenleriIsle, olaylariIsle, tetiklileriIsle, yzSecimi } from "./olay.js";
@@ -97,10 +98,17 @@ export function olayGunu(durum, veri) {
 }
 
 /** Kart kararını uygular ve vakayiname için günlüğe işler. `p` verilmezse karar oyuncunundur. */
+/** Kart günlük satırı: başlık, seçimin sonucu, zarın eki; rakibin kartında başa adı gelir. Metinler veriden (çevrilmiş) gelir. */
+function kartIletisi(veri, kimAdi, baslik, sonuc, ek) {
+  let yazi = ileti(/[?!.]$/.test(baslik) ? "g.kart.soru" : "g.kart", { baslik, sonuc });
+  if (ek) yazi = ileti("cift", { a: yazi, b: ek });
+  return kimAdi ? ileti("g.kart.kimin", { kim: kimAdi, yazi }) : yazi;
+}
+
 export function kartSec(durum, veri, kartId, secimId, p = durum.oyuncu) {
   const kart = veri.kart[kartId];
   const sec = kart.secenekler.find((x) => x.id === secimId);
-  if (!sec || !kosulSaglar(durum, veri, p, sec.kosul)) return { tamam: false, hata: "Bu seçenek kullanılamaz." };
+  if (!sec || !kosulSaglar(durum, veri, p, sec.kosul)) return red("h.secenekYok");
   etkiUygula(durum, veri, p, sec.etki, kart.baslik);
   let zarSonucu = null;
   if (sec.zar) {
@@ -119,7 +127,7 @@ export function kartSec(durum, veri, kartId, secimId, p = durum.oyuncu) {
     kaynak: kart.kaynak,
     celiski: Boolean(kart.celiski),
     veri: { kart: kartId, secim: secimId, zar: zarSonucu },
-    metin: `${p === durum.oyuncu ? "" : veri.sehzade[p].ad + ": "}${kart.baslik}${/[?!.]$/.test(kart.baslik) ? "" : ":"} ${sec.sonuc ?? sec.metin}${ek ? " " + ek : ""}`,
+    ...kartIletisi(veri, p === durum.oyuncu ? null : veri.sehzade[p].ad, kart.baslik, sec.sonuc ?? sec.metin, ek),
   });
   return { tamam: true, zar: zarSonucu };
 }

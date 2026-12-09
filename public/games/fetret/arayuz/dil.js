@@ -1,4 +1,5 @@
 import { DILLER, KAYNAK_DIL, YEREL, ceviriciOlustur, dilGecerli } from "../motor/cekirdek/ceviri.js";
+import { ILETI_ONEK, iletiDegiskenleri } from "../motor/ileti.js";
 
 export { DILLER, KAYNAK_DIL, YEREL, dilGecerli };
 
@@ -52,3 +53,22 @@ export const t = (anahtar, degiskenler) => cevirici.t(anahtar, degiskenler);
 export const dilSayi = (n) => cevirici.sayi(n);
 export const dilIsaretli = (n) => cevirici.isaretli(n);
 export const eksikCeviriler = () => [...cevirici.eksikler];
+
+/**
+ * Motor iletisi (motor/ileti.js): `{ k, p }` kaydını etkin dilde kurar. Kayıt yoksa (eski kayıt dosyası) ya da
+ * anahtar sözlükte bulunmazsa motorun Türkçe metni (`yedek`) kalır.
+ */
+export function iletiCevir(ileti, yedek = "", bicimler = {}) {
+  if (!ileti || typeof ileti !== "object" || typeof ileti.k !== "string") return yedek ?? "";
+  const tam = ILETI_ONEK + ileti.k;
+  // İç içe ileti önce kendi diline kurulur; `bicimler` adı geçen değeri biçimler (ör. zaman: "Güz 1402" → dilde).
+  const p = {};
+  for (const [ad, v] of Object.entries(ileti.p ?? {})) {
+    if (v && typeof v === "object" && typeof v.k === "string") {
+      p[ad] = iletiCevir(v, "", bicimler);
+      if (!p[ad]) return yedek ?? "";
+    } else p[ad] = bicimler[ad] ? bicimler[ad](v) : v;
+  }
+  const s = cevirici.t(tam, iletiDegiskenleri(p, cevirici.dil === "tr"));
+  return s === tam || /\{[a-zA-Z_][a-zA-Z0-9_]*\}/.test(s) ? (yedek ?? "") : s;
+}

@@ -112,8 +112,17 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
     ekranı ve Menü > Ayarlar). Arayüz v2'nin bütün metinleri ve harita yazıları sözlükte; oyun verisinin metinleri
     `veri/ceviri/<dil>.json` katmanıyla çevrilir (sürüm 3 Faz A: mekanik metinler ve adlar; kartlar ve sözler Faz C).
     Ayrıntı: `gorsel/ARAYUZ-V2.md` §12.
-  - Motorun ürettiği günlük, vakayiname, döküm nedenleri ve haber cümleleri Türkçe kalır (bilinen eksik: cümleler
-    motorda Türkçe eklerle kuruluyor). Anlatıcı (`/api/ai/fetret`) arayüzün dilinde yazar.
+  - **Motor cümleleri (sürüm 3 Faz D):** motor günlük, haber, meşruiyet nedeni, hata, oyun sonu ve döküm (sadakat,
+    gelir, gider, sefer tahmini) cümlelerini `ileti(k, p)` (`motor/ileti.js`) ile yazar: Türkçe `metin` aynı kalır,
+    yanına `m: {k, p}` eklenir. Şablonlar sözlükte `ileti.*` (349 anahtar, tr/en/pl); motorun Türkçe aynası
+    `motor/ileti-sozluk.js`, `node scripts/fetret-ileti-uret.mjs` ile üretilir (`--denetle` CI testinde). Türkçe ek
+    yer tutucuları `{x__i|e|in|da|k}`; iç içe ileti değerleri; Lehçe çoğullar one/few/many/other. Arayüz `iletiCevir`
+    (`arayuz/dil.js`) ile etkin dilde gösterir, eksik anahtar ya da yer tutucuda Türkçe metne düşer. Test:
+    `scripts/fetret-ileti.test.mjs` (EN/PL bot oyunlarının bütün günlük, neden ve döküm satırlarında Türkçe artığı
+    taraması). Kalan Türkçe: `tarih.js` sapma metinleri (yalnız eski arayüz), `kayit.js` hataları (v2 kendi
+    anahtarlarını kullanır), tertip hızı dökümü (v2'de gösterilmez), vakayiname şablonu (`anlati.js`), harita
+    döşemelerine gömülü yer yazıları ve Güçler listesindeki ülke kısa adları (harita verisi; Fable işi, ertelendi).
+    Anlatıcı (`/api/ai/fetret`) arayüzün dilinde yazar.
 - PR-1a'da kalan: kayıt sürüm 3 (alan adlarının toplu değişimi gerektiğinde), veri şemalarının JSON Schema dökümü.
 - Saatin yalnız tercihleri (hız, biçim, durma ayarları) `tariklab.fetret.saat` anahtarında durur; gün oyun kaydındadır.
 - Saat kuralı: takvim önce bir gün ilerler, sonra varılan gün işlenir; saat bir olayda durduğunda görünen tarih olayın tarihidir.

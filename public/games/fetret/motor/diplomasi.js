@@ -1,4 +1,5 @@
 import { gucPayi, gunlugeYaz } from "./durum.js";
+import { ileti } from "./ileti.js";
 import { rehineleri } from "./aile.js";
 
 /**
@@ -124,7 +125,7 @@ export function haraclariDenetle(durum, veri) {
           kim: p,
           hedef: g,
           veri: { neden },
-          metin: `${veri.aktor[g].ad}, ${veri.sehzade[p].ad} katına haraç göndermeyi kesti.`,
+          ...ileti("g.haracKesildi", { guc: veri.aktor[g].ad, kim: veri.sehzade[p].ad }),
         });
     }
   }

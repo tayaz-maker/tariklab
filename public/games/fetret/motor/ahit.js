@@ -1,4 +1,5 @@
 import { gucPayi, gunlugeYaz, kinEkle, ozellikVar, serbestler, yasayanlar, ahitBul } from "./durum.js";
+import { ileti } from "./ileti.js";
 import { kusatmayiKaldir } from "./savas.js";
 
 /** İki kardeşten biri öbürünün ilini kuşatıyor mu? (Kuşatma sürerken ahit konuşulmaz.) */
@@ -52,7 +53,7 @@ export function ahitKur(durum, veri, a, b, tur) {
     kim: a,
     hedef: b,
     veri: { tur },
-    metin: `${veri.sehzade[a].ad} ile ${veri.sehzade[b].ad} arasında ${AHIT_ADI[tur].toLocaleLowerCase("tr")} bağlandı (iki yıl).`,
+    ...ileti(`g.ahit.${tur}`, { a: veri.sehzade[a].ad, b: veri.sehzade[b].ad }),
   });
 }
 
@@ -62,7 +63,7 @@ export function ahitleriIsle(durum, veri) {
   for (const x of durum.ahitler) {
     if (durum.tur >= x.bitis || !durum.sehzadeler[x.a].hayatta || !durum.sehzadeler[x.b].hayatta) {
       if (durum.sehzadeler[x.a].hayatta && durum.sehzadeler[x.b].hayatta) {
-        gunlugeYaz(durum, { tip: "ahit_bitti", kim: x.a, hedef: x.b, metin: `${veri.sehzade[x.a].ad} ile ${veri.sehzade[x.b].ad} arasındaki ahdin süresi doldu.` });
+        gunlugeYaz(durum, { tip: "ahit_bitti", kim: x.a, hedef: x.b, ...ileti("g.ahit.bitti", { a: veri.sehzade[x.a].ad, b: veri.sehzade[x.b].ad }) });
       }
       continue;
     }

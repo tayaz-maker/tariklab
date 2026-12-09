@@ -1,4 +1,5 @@
 import { akis, bolgeleri, gunlugeYaz, mesruiyetOrtalamasi } from "./durum.js";
+import { ileti } from "./ileti.js";
 import { tarihtenTura } from "./takvim.js";
 import { kosulSaglar } from "./kosul.js";
 import { hedefIlerlemesi } from "./hedef.js";
@@ -84,7 +85,7 @@ function sabitOlumler(durum, veri) {
       etiket: "tarihte_olan",
       kaynak: veri.olay[olay].kaynak,
       veri: { olay, sabit: true },
-      metin: `${veri.sehzade[kurban].ad} tarihteki yazgısından kaçamadı: ${veri.sehzade[fail].ad} karşısında yenildi ve öldürüldü (${veri.olay[olay].ad}).`,
+      ...ileti("g.yazgi", { kurban: veri.sehzade[kurban].ad, fail: veri.sehzade[fail].ad, olay: veri.olay[olay].ad }),
     });
   }
 }

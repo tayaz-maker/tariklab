@@ -1,4 +1,5 @@
 import { gunlugeYaz, mesruiyetEkle, taraftarlar } from "./durum.js";
+import { ileti } from "./ileti.js";
 import { MESRUIYET } from "./veri.js";
 import { olayZari } from "./olay.js";
 
@@ -92,13 +93,13 @@ export function talepleriIsle(durum, veri, { yapilabilir }) {
       continue;
     }
     const h = veri.hizip[t.hizip];
-    mesruiyetEkle(durum, t.kim, t.hizip, HIZIP.ceza, "Hizbin talebi karşılıksız kaldı");
+    mesruiyetEkle(durum, t.kim, t.hizip, HIZIP.ceza, ileti("n.hizipKarsiliksiz"));
     gunlugeYaz(durum, {
       tip: "talep_dustu",
       kim: t.kim,
       gizli: t.kim !== durum.oyuncu,
       veri: { hizip: t.hizip, talep: t.talep },
-      metin: `${h.ad}: "${h.talep[t.talep].ad}" talebi karşılıksız kaldı.`,
+      ...ileti("g.hizip.karsiliksiz", { hizip: h.ad, talep: h.talep[t.talep].ad }),
     });
   }
   durum.talepler = kalan;
@@ -133,7 +134,7 @@ export function talepleriIsle(durum, veri, { yapilabilir }) {
         kim: p,
         gizli: p !== durum.oyuncu,
         veri: { hizip: id, talep: secilen },
-        metin: `${h.ad} bir talepte bulundu: ${h.talep[secilen].ad}.`,
+        ...ileti("g.hizip.talep", { hizip: h.ad, talep: h.talep[secilen].ad }),
       });
       break; // ayda en çok bir yeni talep
     }
@@ -148,13 +149,13 @@ export function talepKarsila(durum, veri, p, eylem) {
     if (t.kim !== p) return true;
     const h = veri.hizip[t.hizip];
     if (!talepKarsilar(veri, h.talep[t.talep], eylem)) return true;
-    mesruiyetEkle(durum, p, t.hizip, HIZIP.odul, "Hizbin talebi karşılandı");
+    mesruiyetEkle(durum, p, t.hizip, HIZIP.odul, ileti("n.hizipKarsilandi"));
     gunlugeYaz(durum, {
       tip: "talep_karsilandi",
       kim: p,
       gizli: p !== durum.oyuncu,
       veri: { hizip: t.hizip, talep: t.talep },
-      metin: `${h.ad}: "${h.talep[t.talep].ad}" talebi karşılandı.`,
+      ...ileti("g.hizip.karsilandi", { hizip: h.ad, talep: h.talep[t.talep].ad }),
     });
     karsilanan.push(t);
     return false;

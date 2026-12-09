@@ -1,4 +1,5 @@
 import { akis, bolgeleri, doluMakamSayisi, gunlugeYaz, ittifakli, yasayanlar } from "./durum.js";
+import { ileti } from "./ileti.js";
 import { metindenGune } from "./cekirdek/gun.js";
 import { etkiUygula, kosulSaglar } from "./kosul.js";
 
@@ -115,8 +116,8 @@ export function hedefleriDenetle(durum, veri) {
       if ((h.onkosul ?? []).some((o) => !s.hedefler[o])) continue;
       if (hedefSuresiGecti(durum, h) || !kosulSaglar(durum, veri, p, h.kosul)) continue;
       s.hedefler[id] = durum.tur + 1;
-      etkiUygula(durum, veri, p, h.odul, `Hedef: ${h.ad}`);
-      gunlugeYaz(durum, { tip: "hedef", kim: p, etiket: h.etiket, kaynak: h.kaynak, veri: { hedef: id }, metin: `${veri.sehzade[p].ad} bir hedefe ulaştı: ${h.ad}.` });
+      etkiUygula(durum, veri, p, h.odul, ileti("n.hedef", { hedef: h.ad }));
+      gunlugeYaz(durum, { tip: "hedef", kim: p, etiket: h.etiket, kaynak: h.kaynak, veri: { hedef: id }, ...ileti("g.hedef", { kim: veri.sehzade[p].ad, hedef: h.ad }) });
     }
   }
 }

@@ -20,10 +20,15 @@ export function dilGecerli(dil) {
   return DILLER.includes(dil);
 }
 
-/** Metindeki yer tutucuların adları (sıralı, yinelenmesiz). */
+/**
+ * Metindeki yer tutucuların adları (sıralı, yinelenmesiz). Türkçe kalıptaki hâl eki (`{kim__in}`, motor/ileti.js)
+ * adın parçası sayılmaz: `{kim__in}` ile `{kim}` aynı yer tutucudur.
+ */
 export function yerTutucular(metin) {
   return [
-    ...new Set([...String(metin).matchAll(/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g)].map((m) => m[1])),
+    ...new Set(
+      [...String(metin).matchAll(/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g)].map((m) => m[1].replace(/__[a-z]+$/, "")),
+    ),
   ].sort();
 }
 

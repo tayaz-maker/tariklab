@@ -7,7 +7,7 @@
 
 import { YEREL, dilSayi, etkinDil, t } from "../dil.js";
 
-export { DIL_ANAHTARI } from "../dil.js";
+export { DIL_ANAHTARI, iletiCevir } from "../dil.js";
 
 export const ONEK = "v2.";
 
@@ -60,3 +60,4 @@ export const kucukHarf = (s) => String(s ?? "").toLocaleLowerCase(yerel());
 export const buyukHarf = (s) => String(s ?? "").toLocaleUpperCase(yerel());
 /** Sözlüğün sayı biçimi (tipografik eksi). */
 export const msayi = (n) => dilSayi(n);
+

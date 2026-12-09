@@ -1,4 +1,5 @@
 import { aileBaslat } from "./aile.js";
+import { ileti } from "./ileti.js";
 import { olayTohumu, tohumdan, sinirla } from "./rng.js";
 import { MESRUIYET } from "./veri.js";
 import { turAdi } from "./takvim.js";
@@ -177,7 +178,7 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     kim: sehzade,
     etiket: "tarihte_olan",
     kaynak: ["TDV-FETRET"],
-    metin: `Ankara bozgununun ardından ${veri.sehzade[sehzade].ad} taht davasına girişti.`,
+    ...ileti("g.baslangic", { kim: veri.sehzade[sehzade].ad }),
   });
   return durum;
 }
@@ -300,8 +301,11 @@ export function servetPayi(durum, p) {
 }
 
 /** Meşruiyeti değiştirir ve nedenini kaydeder (arayüzde "neden değişti" dökümü için son 40 neden tutulur). */
-export function mesruiyetEkle(durum, p, anahtar, n, neden = null) {
+export function mesruiyetEkle(durum, p, anahtar, n, nedenIletisi = null) {
   if (!MESRUIYET.includes(anahtar)) throw new Error(`Bilinmeyen meşruiyet: ${anahtar}`);
+  // Neden bir iletidir (motor/ileti.js): Türkçe metni birikme anahtarıdır, `nm` arayüzün çevirdiği sözlük kaydıdır.
+  const neden = nedenIletisi && typeof nedenIletisi === "object" ? nedenIletisi.metin : nedenIletisi;
+  const nm = nedenIletisi && typeof nedenIletisi === "object" ? nedenIletisi.m : undefined;
   const s = durum.sehzadeler[p];
   const once = s.mesruiyet[anahtar];
   // Azalan getiri: 70'in üstünde her kazanç küçülür (100'e yaklaşırken yarıya iner). Dolu çubuğu doldurmak pahalıdır.
@@ -312,7 +316,9 @@ export function mesruiyetEkle(durum, p, anahtar, n, neden = null) {
     // Aynı nedenle yinelenen değişim (mevsimlik siyaset etkisi gibi) tek satırda birikir; defter kısa ve okunur kalır.
     const sira = s.degisim.findIndex((d) => d.m === anahtar && d.neden === neden);
     const onceki = sira >= 0 ? s.degisim.splice(sira, 1)[0].n : 0;
-    s.degisim.push({ t: durum.tur, m: anahtar, n: Math.round((onceki + fark) * 10) / 10 + 0, neden });
+    const kayit = { t: durum.tur, m: anahtar, n: Math.round((onceki + fark) * 10) / 10 + 0, neden };
+    if (nm) kayit.nm = nm;
+    s.degisim.push(kayit);
     if (s.degisim.length > 40) s.degisim.shift();
   }
 }

@@ -1,4 +1,5 @@
 import { etkenToplami } from "./olay.js";
+import { ileti, red } from "./ileti.js";
 import { talepKarsila } from "./hizip.js";
 import { AILE, rehineAdaylari, rehineGeriAl, rehineGeriVerir, rehineleri, rehineVer, rehineyeDusmanlik, uyeTanimi } from "./aile.js";
 import { ELCI_KISA, HARAC, haracBagla, haracIstenebilir, haracKes, haracTutari } from "./diplomasi.js";
@@ -10,7 +11,7 @@ import {
 import { hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat.js";
 import { DURUSLAR, DURUS_ADI, EN_AZ_SEFER_ASKERI, hucumYap, intikalHedefleri, seferHedefleri, yuruyusBaslat, yuruyusIptal } from "./savas.js";
 import { esirDus, kardesKani, saliver, zindandanKac } from "./kardes.js";
-import { tertipBaslat, tertipGecerli, tertipMetni, tertipSecenekleri, tertipUygula } from "./tertip.js";
+import { tertipBaslat, tertipGecerli, tertipIletisi, tertipMetni, tertipSecenekleri, tertipUygula } from "./tertip.js";
 import { AHIT_ADI, ahitDegerlendir, ahitKur, aralarindaKusatma } from "./ahit.js";
 import { eHali, iHali, inHali } from "./dil.js";
 import { turBasiGunu } from "./cekirdek/mevsim-koprusu.js";
@@ -378,7 +379,7 @@ export function eylemMetni(durum, veri, e) {
 /** Eylemi uygular (durumu değiştirir). Geçersiz eylemde {tamam:false, hata} döner ve durum değişmez. */
 export function eylemUygulaIc(durum, veri, p, eylem) {
   const gecerli = gecerliEylemler(durum, veri, p).find((e) => eylemAyni(e, eylem));
-  if (!gecerli) return { tamam: false, hata: "Bu eylem şu an yapılamaz." };
+  if (!gecerli) return red("h.eylemYapilamaz");
   const s = durum.sehzadeler[p];
   const kayit = (durum.turKaydi[p] ||= {});
   const sinif = veri.karar[eylem.tip].sinif;
@@ -388,7 +389,7 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
   }
   else if (sinif === "ordu") kayit.ordu = true;
   const ad = veri.sehzade[p].ad;
-  const yaz = (tip, metin, ek = {}) => gunlugeYaz(durum, { tip, kim: p, metin, ...ek });
+  const yaz = (tip, yazi, ek = {}) => gunlugeYaz(durum, { tip, kim: p, ...yazi, ...ek });
   let sonuc = { tamam: true };
 
   switch (eylem.tip) {
@@ -407,8 +408,8 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       const hedef = eylem.hedef;
       const ganimet = Math.round(6 + zarAralik(durum, 0, 8) + s.mesruiyet.gazi / 20 + (ozellikVar(veri, p, "gazi_sehzade") ? 3 : 0) + (siyasetVar(durum, p, "akin_serbest") ? 2 : 0));
       s.akce += ganimet;
-      mesruiyetEkle(durum, p, "gazi", 5, "Akın");
-      mesruiyetEkle(durum, p, "halk", 1, "Akın ganimeti");
+      mesruiyetEkle(durum, p, "gazi", 5, ileti("n.akin"));
+      mesruiyetEkle(durum, p, "halk", 1, ileti("n.akinGanimeti"));
       hafizaEkle(durum, hedef, p, -15);
       lutufEkle(durum, hedef, p, -10);
       for (const id of veri.aktorSirasi) {
@@ -416,20 +417,20 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
         if (veri.aktor[id].tur === "ucbeyi") lutufEkle(durum, id, p, 4);
       }
       // Haraç ödeyen komşuya akın: haraç kesilir.
-      if (haracKes(durum, p, hedef)) yaz("harac_kesildi", `${veri.aktor[hedef].ad}, toprağına akın edilince haraç göndermeyi kesti.`, { hedef, veri: { neden: "akin" } });
+      if (haracKes(durum, p, hedef)) yaz("harac_kesildi", ileti("g.haracKesildi.akin", { kim: veri.aktor[hedef].ad }), { hedef, veri: { neden: "akin" } });
       rehineyeDusmanlik(durum, veri, p, hedef);
       let ahit = false;
       if (durum.ittifak[p][hedef]) {
         ahit = true;
         delete durum.ittifak[p][hedef];
-        mesruiyetEkle(durum, p, "hanedan", -3, "Ahitli komşuya akın");
+        mesruiyetEkle(durum, p, "hanedan", -3, ileti("n.ahitliAkin"));
         hafizaEkle(durum, hedef, p, -15);
       }
       const kayip = sans(durum, 0.2) ? 3 : 0;
       s.asker = Math.max(0, s.asker - kayip);
       yaz(
         "akin",
-        `${ad} akıncıları ${veri.aktor[hedef].ad} topraklarını vurdu; ${ganimet} kese ganimet geldi.` + (ahit ? " Ahit bozuldu." : "") + (kayip ? " Dönüşte pusuya düşen bölükler kırıldı." : ""),
+        [ahit && ileti("g.akin.ahitBozuldu"), kayip && ileti("g.akin.pusu")].reduce((a, b) => (b ? ileti("cift", { a, b }) : a), ileti("g.akin", { kim: ad, hedef: veri.aktor[hedef].ad, n: ganimet })),
         { hedef, veri: { ganimet, kayip, ahit } },
       );
       sonuc.ganimet = ganimet;
@@ -439,12 +440,12 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       const kazanc = Math.round(hamGelir(durum, veri, p) * (eylem.agir ? SALMA_CARPANI.agir : SALMA_CARPANI.olagan));
       s.akce += kazanc;
       s.sonVergi = durum.tur;
-      mesruiyetEkle(durum, p, "halk", eylem.agir ? -10 : -5, eylem.agir ? "Ağır salma" : "Salma");
+      mesruiyetEkle(durum, p, "halk", eylem.agir ? -10 : -5, ileti(eylem.agir ? "n.agirSalma" : "n.salma"));
       if (eylem.agir) {
-        mesruiyetEkle(durum, p, "ulema", -2, "Ağır salma");
+        mesruiyetEkle(durum, p, "ulema", -2, ileti("n.agirSalma"));
         for (const b of bolgeleri(durum, p)) durum.bolgeler[b].huzursuzluk = sinirla(durum.bolgeler[b].huzursuzluk + 1, 0, 10);
       }
-      yaz("vergi", `${ad} ${eylem.agir ? "ağır bir " : ""}salma saldı; hazineye ${kazanc} kese akçe girdi.`, { veri: { kazanc, agir: eylem.agir } });
+      yaz("vergi", ileti(eylem.agir ? "g.vergi.agir" : "g.vergi", { kim: ad, n: kazanc }), { veri: { kazanc, agir: eylem.agir } });
       sonuc.kazanc = kazanc;
       break;
     }
@@ -452,8 +453,8 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       const n = askerKotasi(durum, veri, p);
       s.akce -= n * MALIYET.askerBirim;
       s.asker += n;
-      mesruiyetEkle(durum, p, "halk", -1, "Asker yazımı");
-      yaz("asker", `${ad} ${n} bölük asker yazdı.`, { veri: { n } });
+      mesruiyetEkle(durum, p, "halk", -1, ileti("n.askerYazimi"));
+      yaz("asker", ileti("g.asker", { kim: ad, n }), { veri: { n } });
       sonuc.n = n;
       break;
     }
@@ -464,22 +465,22 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       s.ucretli = ucretliSayisi(s) + UCRETLI.boluk;
       s.asker += UCRETLI.boluk;
       kayit.ucretli = true;
-      mesruiyetEkle(durum, p, "gazi", UCRETLI.gazi, "Ücretli asker");
-      yaz("ucretli", `${ad} akçeyle ${UCRETLI.boluk} bölük ücretli asker tuttu.`, { veri: { n: UCRETLI.boluk, bedel: fiyat } });
+      mesruiyetEkle(durum, p, "gazi", UCRETLI.gazi, ileti("n.ucretli"));
+      yaz("ucretli", ileti("g.ucretli", { kim: ad, n: UCRETLI.boluk }), { veri: { n: UCRETLI.boluk, bedel: fiyat } });
       sonuc.n = UCRETLI.boluk;
       break;
     }
     case "taraftar":
       s.akce -= MALIYET.taraftar;
       s.asker += TARAFTAR_BOLUGU;
-      yaz("asker", `${ad} ${s.emanet ? "gözetim altında, gizlice" : "sürgünde"} ${TARAFTAR_BOLUGU} bölük taraftar topladı.`, { veri: { n: TARAFTAR_BOLUGU } });
+      yaz("asker", ileti(s.emanet ? "g.taraftar.emanet" : "g.taraftar.surgun", { kim: ad, n: TARAFTAR_BOLUGU }), { veri: { n: TARAFTAR_BOLUGU } });
       break;
     case "lutuf": {
       s.akce -= bedel(durum, veri, p, "lutuf");
       (kayit.lutuf ||= []).push(eylem.aktor);
       lutufEkle(durum, eylem.aktor, p, 14);
-      if (veri.aktor[eylem.aktor].tur !== "ulema") mesruiyetEkle(durum, p, "halk", -1, "Tımar ve ihsan yükü");
-      yaz("lutuf", `${ad}, ${veri.aktor[eylem.aktor].ad} için hil'at ve ihsan çıkardı.`, { hedef: eylem.aktor });
+      if (veri.aktor[eylem.aktor].tur !== "ulema") mesruiyetEkle(durum, p, "halk", -1, ileti("n.ihsanYuku"));
+      yaz("lutuf", ileti("g.lutuf", { kim: ad, aktor: veri.aktor[eylem.aktor].ad }), { hedef: eylem.aktor });
       break;
     }
     case "elci": {
@@ -489,13 +490,13 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       if (eylem.tur === "hediye") {
         s.akce -= bedel(durum, veri, p, "hediye");
         lutufEkle(durum, g, p, 12 + (hristiyan && ozellikVar(veri, p, "sulhsever") ? 3 : 0));
-        if (hristiyan) mesruiyetEkle(durum, p, "gazi", -1, "Kâfire hediye");
-        yaz("elci", `${ad}, ${gAd} katına hediyeli elçi gönderdi.`, { hedef: g });
+        if (hristiyan) mesruiyetEkle(durum, p, "gazi", -1, ileti("n.kafireHediye"));
+        yaz("elci", ileti("g.elci.hediye", { kim: ad, guc: gAd }), { hedef: g });
       } else if (eylem.tur === "ittifak") {
         durum.ittifak[p][g] = true;
         hafizaEkle(durum, g, p, 6);
-        if (hristiyan) mesruiyetEkle(durum, p, "gazi", -4, "Kâfirle ahit");
-        yaz("ittifak", `${ad} ile ${gAd} arasında ahit bağlandı.`, { hedef: g });
+        if (hristiyan) mesruiyetEkle(durum, p, "gazi", -4, ileti("n.kafirleAhit"));
+        yaz("ittifak", ileti("g.elci.ittifak", { kim: ad, guc: gAd }), { hedef: g });
       } else if (eylem.tur === "rehineVer") {
         rehineVer(durum, veri, p, g, eylem.uye);
       } else if (eylem.tur === "rehineGeriAl") {
@@ -503,20 +504,20 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       } else if (eylem.tur === "haracIste") {
         haracBagla(durum, p, g);
         hafizaEkle(durum, g, p, HARAC.hafiza);
-        mesruiyetEkle(durum, p, "gazi", HARAC.gazi, "Kâfiri haraca bağladı");
-        yaz("harac", `${ad}, ${iHali(gAd)} haraca bağladı.`, { hedef: g, veri: { tutar: haracTutari(veri, g) } });
+        mesruiyetEkle(durum, p, "gazi", HARAC.gazi, ileti("n.haracaBagladi"));
+        yaz("harac", ileti("g.harac", { kim: ad, guc: gAd }), { hedef: g, veri: { tutar: haracTutari(veri, g) } });
       } else if (eylem.tur === "haracBirak") {
         haracKes(durum, p, g);
         hafizaEkle(durum, g, p, HARAC.birakHafiza);
-        mesruiyetEkle(durum, p, "gazi", HARAC.birakGazi, "Haracı kaldırdı");
-        yaz("harac_kalkti", `${ad}, ${gAd} üzerindeki haracı kaldırdı.`, { hedef: g });
+        mesruiyetEkle(durum, p, "gazi", HARAC.birakGazi, ileti("n.haraciKaldirdi"));
+        yaz("harac_kalkti", ileti("g.haracKalkti", { kim: ad, guc: gAd }), { hedef: g });
       } else {
         s.akce -= bedel(durum, veri, p, "evlilik");
         durum.evlilik[p][g] = true;
         hafizaEkle(durum, g, p, 10);
-        mesruiyetEkle(durum, p, "hanedan", 2, "Evlilik bağı");
-        if (hristiyan) mesruiyetEkle(durum, p, "ulema", -2, "Kâfirle evlilik bağı");
-        yaz("evlilik", `${ad}, ${gAd} hanesiyle evlilik bağı kurdu.`, { hedef: g });
+        mesruiyetEkle(durum, p, "hanedan", 2, ileti("n.evlilik"));
+        if (hristiyan) mesruiyetEkle(durum, p, "ulema", -2, ileti("n.kafirleEvlilik"));
+        yaz("evlilik", ileti("g.evlilik", { kim: ad, guc: gAd }), { hedef: g });
       }
       break;
     }
@@ -530,7 +531,7 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
         const yanit = ahitDegerlendir(durum, veri, q, p, eylem.tur);
         sonuc.kabul = yanit.kabul;
         if (yanit.kabul) ahitKur(durum, veri, p, q, eylem.tur);
-        else yaz("ahit_ret", `${veri.sehzade[q].ad}, ${inHali(ad)} ${AHIT_ADI[eylem.tur].toLocaleLowerCase("tr")} teklifini geri çevirdi.`, { hedef: q, veri: { tur: eylem.tur, neden: yanit.neden } });
+        else yaz("ahit_ret", ileti(`g.ahitRet.${eylem.tur}`, { kim: veri.sehzade[q].ad, kimden: ad }), { hedef: q, veri: { tur: eylem.tur, neden: yanit.neden } });
       }
       break;
     }
@@ -540,28 +541,28 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       if (eylem.eser === "vakif") {
         s.akce -= MALIYET.vakif;
         b.eser.vakif += 1;
-        mesruiyetEkle(durum, p, "ulema", 5, "Vakıf");
-        mesruiyetEkle(durum, p, "halk", 2, "Vakıf");
-        mesruiyetEkle(durum, p, "gazi", -2, "Para gazaya değil taşa gitti");
+        mesruiyetEkle(durum, p, "ulema", 5, ileti("n.vakif"));
+        mesruiyetEkle(durum, p, "halk", 2, ileti("n.vakif"));
+        mesruiyetEkle(durum, p, "gazi", -2, ileti("n.tasaGitti"));
         b.huzursuzluk = sinirla(b.huzursuzluk - 1, 0, 10);
-        yaz("imar", `${ad}, ${ilAdi} ilinde cami, medrese ve imaret için vakıf kurdu.`, { veri: { bolge: eylem.bolge, eser: "vakif" } });
+        yaz("imar", ileti("g.imar.vakif", { kim: ad, il: ilAdi }), { veri: { bolge: eylem.bolge, eser: "vakif" } });
       } else if (eylem.eser === "han") {
         s.akce -= MALIYET.han;
         b.eser.han += 1;
-        mesruiyetEkle(durum, p, "halk", 1, "Han ve bedesten");
+        mesruiyetEkle(durum, p, "halk", 1, ileti("n.hanBedesten"));
         for (const id of veri.aktorSirasi) if (veri.aktor[id].tur === "tuccar" && veri.aktor[id].yaka === veri.bolge[eylem.bolge].yaka) lutufEkle(durum, id, p, 6);
-        yaz("imar", `${ad}, ${ilAdi} ilinde han ve bedesten yaptırdı.`, { veri: { bolge: eylem.bolge, eser: "han" } });
+        yaz("imar", ileti("g.imar.han", { kim: ad, il: ilAdi }), { veri: { bolge: eylem.bolge, eser: "han" } });
       } else {
         s.akce -= MALIYET.kale;
         b.kale += 1;
-        yaz("imar", `${ad}, ${ilAdi} surlarını onarttı.`, { veri: { bolge: eylem.bolge, eser: "kale" } });
+        yaz("imar", ileti("g.imar.kale", { kim: ad, il: ilAdi }), { veri: { bolge: eylem.bolge, eser: "kale" } });
       }
       break;
     }
     case "divan": {
       kayit.divan = true;
-      mesruiyetEkle(durum, p, "halk", ozellikVar(veri, p, "adil") ? 5 : 4, "Divanda adalet");
-      mesruiyetEkle(durum, p, "ulema", 2, "Divanda adalet");
+      mesruiyetEkle(durum, p, "halk", ozellikVar(veri, p, "adil") ? 5 : 4, ileti("n.divanAdalet"));
+      mesruiyetEkle(durum, p, "ulema", 2, ileti("n.divanAdalet"));
       let bey = null;
       for (const id of taraftarlar(durum, p)) {
         const a = veri.aktor[id];
@@ -571,24 +572,24 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       const iller = bolgeleri(durum, p).sort((x, y) => durum.bolgeler[y].huzursuzluk - durum.bolgeler[x].huzursuzluk);
       if (s.konum && durum.bolgeler[s.konum].sahip === p) durum.bolgeler[s.konum].huzursuzluk = sinirla(durum.bolgeler[s.konum].huzursuzluk - 2, 0, 10);
       if (iller[0]) durum.bolgeler[iller[0]].huzursuzluk = sinirla(durum.bolgeler[iller[0]].huzursuzluk - 1, 0, 10);
-      yaz("divan", `${ad} divan kurup şikâyetleri dinledi.` + (bey ? ` ${veri.aktor[bey].ad} hakkındaki hükümden hoşnut kalmadı.` : ""));
+      yaz("divan", bey ? ileti("g.divan.bey", { kim: ad, bey: veri.aktor[bey].ad }) : ileti("g.divan", { kim: ad }));
       break;
     }
     case "ilan": {
       s.ilan = true;
       s.tabi = Boolean(eylem.tabi);
-      mesruiyetEkle(durum, p, "hanedan", eylem.tabi ? 5 : 10, "Hutbe ve sikke");
-      if (eylem.tabi) mesruiyetEkle(durum, p, "gazi", -4, "Timur'a tâbi sikke");
+      mesruiyetEkle(durum, p, "hanedan", eylem.tabi ? 5 : 10, ileti("n.hutbeSikke"));
+      if (eylem.tabi) mesruiyetEkle(durum, p, "gazi", -4, ileti("n.tabiSikke"));
       for (const q of serbestler(durum)) if (q !== p) kinEkle(durum, q, p, 10);
       let baskin = false;
       if (!eylem.tabi && durum.bayraklar.timurAnadoluda && sans(durum, 0.5)) {
         baskin = true;
         s.asker = Math.round(s.asker * 0.7);
-        mesruiyetEkle(durum, p, "halk", -6, "Timur'un çapulu");
+        mesruiyetEkle(durum, p, "halk", -6, ileti("n.timurCapulu"));
       }
       yaz(
         "ilan",
-        eylem.tabi ? `${ad} adına hutbe okundu; sikkede Timur metbu olarak anıldı.` : `${ad} adına hutbe okundu ve sikke kesildi.` + (baskin ? " Timur'un çapulcuları bunu cezasız bırakmadı." : ""),
+        ileti(eylem.tabi ? "g.ilan.tabi" : baskin ? "g.ilan.baskin" : "g.ilan", { kim: ad }),
         { etiket: eylem.tabi && p === "mehmed" ? "tarihte_olan" : undefined, kaynak: ["WP-INTERREGNUM", "TDV-FETRET"], veri: { baskin } },
       );
       break;
@@ -615,9 +616,9 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       });
       for (const t of bulunan) {
         kinEkle(durum, p, t.kim, 15);
-        if (t.tur === "suikast") mesruiyetEkle(durum, t.kim, "hanedan", -4, "Suikast tertibi açığa çıktı");
+        if (t.tur === "suikast") mesruiyetEkle(durum, t.kim, "hanedan", -4, ileti("n.suikastAcikta"));
       }
-      yaz("tedbir", `${ad} muhafızlarını artırdı, sarayı baştan aşağı taratıp yabancı yüzleri uzaklaştırdı.` + (bulunan.length ? ` Bir tertip açığa çıktı: ${bulunan.map((t) => `${tertipMetni(veri, t)} (${veri.sehzade[t.kim].ad})`).join("; ")}.` : ""), { veri: { bulunan: bulunan.length } });
+      yaz("tedbir", bulunan.length ? ileti("g.tedbir.bulundu", { kim: ad, liste: bulunan.map((t) => ileti("tertip.kimin", { tertip: tertipIletisi(veri, t), kim: veri.sehzade[t.kim].ad })).reduce((a, b) => ileti("liste", { a, b })) }) : ileti("g.tedbir", { kim: ad }), { veri: { bulunan: bulunan.length } });
       sonuc.bulunan = bulunan.length;
       break;
     }
@@ -631,13 +632,13 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       const olasilik = sinirla(0.15 + (k.sadakat[p] - k.sadakat[q]) / 100 + gucPayi(durum, veri, p) * 0.3, 0.05, 0.8);
       if (sans(durum, olasilik)) {
         sonuc.basari = true;
-        yaz("teslim", `${veri.aktor[ev].ad}, ${inHali(ad)} altınlarını alıp misafiri ${iHali(veri.sehzade[q].ad)} teslim etti.`, { hedef: q, veri: { ev } });
+        yaz("teslim", ileti("g.iade.verildi", { ev: veri.aktor[ev].ad, kim: ad, misafir: veri.sehzade[q].ad }), { hedef: q, veri: { ev } });
         esirDus(durum, veri, p, q, "iade");
       } else {
         sonuc.basari = false;
         hafizaEkle(durum, ev, p, -6);
         kinEkle(durum, q, p, 10);
-        yaz("teslim", `${veri.aktor[ev].ad}, ${inHali(ad)} iade isteğini geri çevirdi: misafir teslim edilmez.`, { hedef: q, veri: { ev, ret: true } });
+        yaz("teslim", ileti("g.iade.ret", { ev: veri.aktor[ev].ad, kim: ad }), { hedef: q, veri: { ev, ret: true } });
       }
       break;
     }
@@ -656,7 +657,7 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       const eflakYolu = p === "musa" && eylem.saray === "eflak";
       const gecis = veri.olay.musa_rumeliye_gecer;
       const tarihi = Boolean(durum.bayraklar.kirsehir) && Math.abs(durum.tur - gecis.tur) <= (gecis.mevsimPayi ?? 0);
-      yaz("siginma", `${ad}, ${veri.aktor[eski].ad} sarayından ayrılıp ${veri.aktor[eylem.saray].ad} yanına geçti.`, {
+      yaz("siginma", ileti("g.siginma.gecti", { kim: ad, eski: veri.aktor[eski].ad, ev: veri.aktor[eylem.saray].ad }), {
         hedef: eylem.saray,
         etiket: eflakYolu ? (tarihi ? "tarihte_olan" : "alternatif") : undefined,
         kaynak: eflakYolu ? gecis.kaynak : undefined,
@@ -673,7 +674,7 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
         sonuc.basari = true;
       } else {
         sonuc.basari = false;
-        yaz("kacis", `${ad} kaçmayı denedi; nöbetçiler uyanıktı.`);
+        yaz("kacis", ileti("g.kacis.basarisiz", { kim: ad }));
       }
       break;
     }
@@ -692,10 +693,10 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
         k.makam = eylem.makam;
         s.makamlar[eylem.makam] = eylem.aktor;
         if (ilkMakam) hafizaEkle(durum, eylem.aktor, p, 6);
-        yaz("atama", `${ad}, ${iHali(veri.aktor[eylem.aktor].ad)} ${makamAdi.toLocaleLowerCase("tr")} yaptı.` + (eski ? ` ${veri.aktor[eski].ad} azledildi.` : ""), { hedef: eylem.aktor, veri: { makam: eylem.makam, eski } });
+        yaz("atama", eski ? ileti("g.atama.azilli", { kim: ad, aktor: veri.aktor[eylem.aktor].ad, makam: makamAdi, eski: veri.aktor[eski].ad }) : ileti("g.atama", { kim: ad, aktor: veri.aktor[eylem.aktor].ad, makam: makamAdi }), { hedef: eylem.aktor, veri: { makam: eylem.makam, eski } });
       } else {
         s.makamlar[eylem.makam] = null;
-        yaz("atama", `${ad}, ${iHali(veri.aktor[eski].ad)} ${makamAdi.toLocaleLowerCase("tr")} makamından azletti.`, { hedef: eski, veri: { makam: eylem.makam, eski } });
+        yaz("atama", ileti("g.azil", { kim: ad, aktor: veri.aktor[eski].ad, makam: makamAdi }), { hedef: eski, veri: { makam: eylem.makam, eski } });
       }
       break;
     }
@@ -703,7 +704,7 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       s.siyasetSon[eylem.id] = durum.tur;
       if (eylem.ac) s.siyasetler.push(eylem.id);
       else s.siyasetler = s.siyasetler.filter((x) => x !== eylem.id);
-      yaz("siyaset", `${ad} "${veri.siyaset[eylem.id].ad}" siyasetini ${eylem.ac ? "yürürlüğe koydu" : "kaldırdı"}.`, { veri: { id: eylem.id, ac: eylem.ac } });
+      yaz("siyaset", ileti(eylem.ac ? "g.siyaset.ac" : "g.siyaset.kaldir", { kim: ad, siyaset: veri.siyaset[eylem.id].ad }), { veri: { id: eylem.id, ac: eylem.ac } });
       break;
     }
     case "durus":
@@ -712,7 +713,7 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
     case "bekle":
       break;
     default:
-      return { tamam: false, hata: `Bilinmeyen eylem: ${eylem.tip}` };
+      return red("h.bilinmeyenEylem", { tip: eylem.tip });
   }
   // Yapılan iş açık bir hizip talebini karşılıyorsa talep kapanır.
   if (sonuc.tamam && durum.sehzadeler[p].hayatta) talepKarsila(durum, veri, p, eylem);

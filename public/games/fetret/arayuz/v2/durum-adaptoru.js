@@ -13,7 +13,7 @@
 
 import * as MOTOR from "../../motor/index.js";
 import { etkiParcalari } from "../parcalar.js";
-import { m, mVar, yerel } from "./metin.js";
+import { iletiCevir, m, mVar, yerel } from "./metin.js";
 
 /** Saat tercihleri eski arayüzle aynı anahtarda durur (gün dışında: gün oyun kaydındadır). */
 const SAAT_ANAHTARI = "tariklab.fetret.saat";
@@ -267,7 +267,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     if (!durum) return { tamam: false, hata: m("hata.baslamadi") };
     const onceki = durum.gunluk.length;
     const r = cagri(durum);
-    if (!r?.sonuc?.tamam) return { ...(r?.sonuc ?? {}), tamam: false, hata: r?.sonuc?.hata ?? m("hata.olmadi") };
+    if (!r?.sonuc?.tamam) return { ...(r?.sonuc ?? {}), tamam: false, hata: r?.sonuc?.hata ? iletiCevir(r.sonuc.hataM, r.sonuc.hata) : m("hata.olmadi") };
     const yeniHaberler = gorunenler(r.durum.gunluk.slice(onceki), r.durum.oyuncu).map(haberGorunumu);
     durumuDegistir(r.durum, sebep, { yeniHaberler });
     if (saat && C) {
@@ -357,8 +357,12 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     }
   }
 
+  /** Döküm kalemi (motorun `{ ad, m }`u) etkin dilde; `m` yoksa motorun Türkçe adı kalır. */
+  const kalemCevir = (k) => (k && typeof k === "object" ? { ...k, ad: iletiCevir(k.m, k.ad) } : k);
+  const dokumCevir = (d) => (d && Array.isArray(d.kalemler) ? { ...d, kalemler: d.kalemler.map(kalemCevir) } : d);
+
   function haberGorunumu(g) {
-    return { zaman: zamanYaz(g.zaman ?? null), gun: g.g ?? null, tip: g.tip ?? null, metin: g.metin ?? "", etiket: g.etiket ?? null, kim: g.kim ?? null };
+    return { zaman: zamanYaz(g.zaman ?? null), gun: g.g ?? null, tip: g.tip ?? null, metin: iletiCevir(g.m, g.metin ?? "", { zaman: zamanYaz }), etiket: g.etiket ?? null, kim: g.kim ?? null };
   }
 
   // ---------------------------------------------------------------- saat (yalnız motor yığınında)
@@ -785,14 +789,14 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
 
     hazineDokumu() {
       if (!durum) return null;
-      return { gelir: motor.gelirDokumu(durum, veri, durum.oyuncu), gider: motor.giderDokumu(durum, veri, durum.oyuncu) };
+      return { gelir: dokumCevir(motor.gelirDokumu(durum, veri, durum.oyuncu)), gider: dokumCevir(motor.giderDokumu(durum, veri, durum.oyuncu)) };
     },
 
     /** Meşruiyetin son değişimleri (yalnız yığında); yoksa null. */
     mesruiyetDokumu(id) {
       if (!durum) return null;
       const d = ozet().mesruiyetDokumu;
-      return d ? (d[id] ?? []).map((x) => ({ neden: x.neden, n: x.n, zaman: zamanYaz(x.zaman ?? null) })) : null;
+      return d ? (d[id] ?? []).map((x) => ({ neden: iletiCevir(x.nm, x.neden), n: x.n, zaman: zamanYaz(x.zaman ?? null) })) : null;
     },
 
     tehditler() {
@@ -832,7 +836,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         id,
         ad: t.ad,
         sahipAd: b.asi ? null : ad(b.sahip),
-        asiAd: b.asi ? (b.asi.ad ?? null) : null,
+        asiAd: b.asi ? iletiCevir({ k: `ad.asi.${b.asi.iddiaci ?? "ahali"}` }, b.asi.ad ?? null) || null : null,
         asi: Boolean(b.asi),
         gelir: t.gelir,
         insan: t.insan,
@@ -1100,7 +1104,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     sadakatDokumu(id) {
       if (!durum || typeof motor.sadakatDokumu !== "function" || !veri.aktor?.[id]) return null;
       const d = motor.sadakatDokumu(durum, veri, id, durum.oyuncu);
-      return d ? { toplam: yuvarla(d.toplam), kalemler: (d.kalemler ?? []).map((x) => ({ ad: x.ad, deger: x.deger !== undefined ? yuvarla(x.deger) : undefined, carpan: x.carpan })) } : null;
+      return d ? { toplam: yuvarla(d.toplam), kalemler: (d.kalemler ?? []).map((x) => ({ ad: iletiCevir(x.m, x.ad), deger: x.deger !== undefined ? yuvarla(x.deger) : undefined, carpan: x.carpan })) } : null;
     },
 
     /** Divan makamları: kimde, ne işe yarar. */
@@ -1174,7 +1178,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       const tahmin = (hedef) => {
         if (typeof motor.seferTahmini !== "function") return null;
         const t = motor.seferTahmini(durum, veri, p, hedef);
-        return t ? { oran: Math.round(t.oran * 100) / 100, kusatma: Boolean(t.kusatmaGerekir), saldiri: yuvarla(t.saldiri), savunma: yuvarla(t.savunma), kalemler: t.kalemler ?? null } : null;
+        return t ? { oran: Math.round(t.oran * 100) / 100, kusatma: Boolean(t.kusatmaGerekir), saldiri: yuvarla(t.saldiri), savunma: yuvarla(t.savunma), kalemler: t.kalemler ? { saldiri: (t.kalemler.saldiri ?? []).map(kalemCevir), savunma: (t.kalemler.savunma ?? []).map(kalemCevir) } : null } : null;
       };
       const gun = (tip, hedef) => (typeof motor.yuruyusSuresi === "function" ? motor.yuruyusSuresi(durum, veri, p, tip, hedef) : null);
       return {
@@ -1200,7 +1204,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       if (!durum) return null;
       const o = ozet();
       return {
-        tertipler: (o.tertipler ?? []).map((t) => ({ metin: t.metin, guc: Math.min(100, Math.round(t.guc ?? 0)), hazir: Boolean(t.hazir) })),
+        tertipler: (o.tertipler ?? []).map((t) => ({ metin: iletiCevir(t.m, t.metin), guc: Math.min(100, Math.round(t.guc ?? 0)), hazir: Boolean(t.hazir) })),
         raporlar: (o.casusRaporu ?? []).map((r) => (typeof r === "string" ? { metin: r } : { metin: r.metin ?? r.ad ?? "", kim: ad(r.kim ?? r.hedef ?? null) })),
         tedbir: Boolean(durum.sehzadeler[durum.oyuncu].tedbir),
       };
@@ -1216,7 +1220,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         etkenler: (o.etkenler ?? []).map((e) => ({ ad: e.ad, aciklama: e.aciklama ?? null, kalan: e.kalan })),
         siyasetler: veri.siyasetSirasi.map((id) => ({ id, ad: veri.siyaset[id].ad, aciklama: veri.siyaset[id].aciklama ?? null, acik: s.siyasetler.includes(id) })),
         enCokSiyaset: veri.sabit?.enCokSiyaset ?? null,
-        sozler: sozler ? { guven: sozler.guven, tutulan: sozler.tutulan, bozulan: sozler.bozulan, aciklar: (sozler.aciklar ?? []).map((x) => ({ kimeAd: x.kimeAd ?? ad(x.kime), metin: typeof motor.sozMetni === "function" ? motor.sozMetni(veri, x) : "", kalan: x.kalan ?? null })) } : null,
+        sozler: sozler ? { guven: sozler.guven, tutulan: sozler.tutulan, bozulan: sozler.bozulan, aciklar: (sozler.aciklar ?? []).map((x) => ({ kimeAd: x.kimeAd ?? ad(x.kime), metin: iletiCevir(x.m, typeof motor.sozMetni === "function" ? motor.sozMetni(veri, x) : ""), kalan: x.kalan ?? null })) } : null,
       };
     },
 
