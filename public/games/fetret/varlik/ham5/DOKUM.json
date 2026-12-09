@@ -1,0 +1,102 @@
+[
+  {
+    "dosya": "minyatur.tahtta.1.png",
+    "parti": 13,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2400987,
+    "arac": "Grok Imagine",
+    "istem": "Medieval map ornament, flat parchment.",
+    "tarih": "2026-12-05"
+  },
+  {
+    "dosya": "minyatur.tahtta.2.png",
+    "parti": 13,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2090121,
+    "arac": "Grok Imagine",
+    "istem": "Medieval map ornament, flat parchment.",
+    "tarih": "2026-12-05"
+  },
+  {
+    "dosya": "minyatur.tahtta.3.png",
+    "parti": 13,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2788308,
+    "arac": "Grok Imagine",
+    "istem": "Medieval map ornament, flat parchment.",
+    "tarih": "2026-12-05"
+  },
+  {
+    "dosya": "hayvan.deniz.1.png",
+    "parti": 13,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 968230,
+    "arac": "Grok Imagine",
+    "istem": "Medieval map ornament, flat parchment.",
+    "tarih": "2026-12-05"
+  },
+  {
+    "dosya": "hayvan.deniz.2.png",
+    "parti": 13,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1626841,
+    "arac": "Grok Imagine",
+    "istem": "Medieval map ornament, flat parchment.",
+    "tarih": "2026-12-05"
+  },
+  {
+    "dosya": "kervan.deve.1.png",
+    "parti": 13,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1703966,
+    "arac": "Grok Imagine",
+    "istem": "Medieval map ornament, flat parchment.",
+    "tarih": "2026-12-05"
+  },
+  {
+    "dosya": "ordugah.cadir.1.png",
+    "parti": 13,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1767562,
+    "arac": "Grok Imagine",
+    "istem": "Medieval map ornament, flat parchment.",
+    "tarih": "2026-12-05"
+  },
+  {
+    "dosya": "ordugah.cadir.2.png",
+    "parti": 13,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1551671,
+    "arac": "Grok Imagine",
+    "istem": "Medieval map ornament, flat parchment.",
+    "tarih": "2026-12-05"
+  },
+  {
+    "dosya": "cerceve.serit.yatay.1.png",
+    "parti": 13,
+    "genislik": 3072,
+    "yukseklik": 768,
+    "bayt": 2778928,
+    "arac": "Grok Imagine",
+    "istem": "Illuminated border strip, ends offset so they tile. Empty side is plain parchment.",
+    "tarih": "2026-12-05"
+  },
+  {
+    "dosya": "cerceve.serit.dikey.1.png",
+    "parti": 13,
+    "genislik": 768,
+    "yukseklik": 3072,
+    "bayt": 2978790,
+    "arac": "Grok Imagine",
+    "istem": "Illuminated border strip, ends offset so they tile. Empty side is plain parchment.",
+    "tarih": "2026-12-05"
+  }
+]
