@@ -1,6 +1,6 @@
 # FETRET: kart–sahne eşleşmesi (sürüm 2)
 
-Tarih: 7 Aralık 2026 (son güncelleme 8 Aralık: PARTİ 19) · Dal: `fetret/surum-2` · Kapsam: `veri/kartlar.json` içindeki 306 kartın `gorsel` alanı.
+Tarih: 7 Aralık 2026 (son güncelleme 9 Aralık: sürüm 3, faz B) · Dal: `fetret/surum-2`, `fetret/surum-3` · Kapsam: `veri/kartlar.json` içindeki 391 kartın `gorsel` alanı.
 Kartlarda yalnız `gorsel` alanı değişti; metin, seçenek, etki ve `tarihRef` alanlarına dokunulmadı.
 
 ## 1. Ne değişti
@@ -52,7 +52,10 @@ Yeni sahnelerin kaynağı ve denetim kararları: `docs/fetret/gorsel/surum-2/SAH
   `kr.timur_ayrilir`, `kr.timur_guzergahi` (tek kartı `t1_izmir_dustu` kendi sahnesini aldı). Dosyaları var; ama bu kayıtları `tarihRef` listesinde taşıyan tek kart daha uygun bir sahne
   aldı. İçerik kolu `a_ankara_kapisi` kartına `kr.ankaranin_alinmasi`, `a_olum_sebebi_soylentisi` kartına
   `kr.bayezid_olum_sebebi` kaydını eklerse ikisi hemen bağlanır.
-- **`genel.deprem`** boşta: deprem anlatan kart yok. Yıkık köy sahnesi başka bir karta yakıştırılmadı.
+- **`genel.deprem`** artık boşta değil: sürüm 3'ün `olay_yer_sarsintisi` kartı bu sahneyi taşır.
+- **Sürüm 3, faz B (85 yeni rastgele olay):** her olay konusuna en yakın genel sahneyi taşır (tablo aşağıda). Hekim
+  sahnesi yok: `olay_atesli_hastalik` ve `olay_hatunun_rahatsizligi` yatakta yatan hastayı gösteren
+  `genel.hasta_cocuk`, `olay_yabanci_hekim` `genel.elci` taşır; `genel.hekim` katalogda "istenen" listesinde.
 - Hâlâ 19 kartta `genel.elci` var: diplomasi teması 78 kart ve çoğu doğrudan bir elçi kabulü anlatıyor.
   Yeni elçi sahneleri (farklı saraylar: Bizans, Sırp, Venedik, Karaman) gelirse bu sayı düşer.
 
@@ -64,9 +67,9 @@ sahne), **tema** (temanın genel sahnesi).
 
 <!-- tablo:bas (elle düzenlemeyin; scripts/fetret-kart-gorsel-tablo.mjs --yaz) -->
 
-Kart: 306 · sahne: 119 (kr 65, genel 54) · kullanılan sahne: 114 · boşta: 5 (`kr.ankaranin_alinmasi`, `kr.bayezid_olum_sebebi`, `kr.timur_ayrilir`, `kr.timur_guzergahi`, `genel.deprem`)
+Kart: 391 · sahne: 119 (kr 65, genel 54) · kullanılan sahne: 115 · boşta: 4 (`kr.ankaranin_alinmasi`, `kr.bayezid_olum_sebebi`, `kr.timur_ayrilir`, `kr.timur_guzergahi`)
 
-Dayanak: tarih kaydı 109 kart · konu 153 kart · tema 44 kart. Yalnız bir kartta görünen sahne: 41. En çok yinelenen: `genel.elci` 19, `genel.ulak` 10, `genel.divan` 9, `genel.casus` 8, `genel.esir` 8.
+Dayanak: tarih kaydı 109 kart · konu 230 kart · tema 52 kart. Yalnız bir kartta görünen sahne: 33. En çok yinelenen: `genel.elci` 20, `genel.ulak` 14, `genel.divan` 13, `genel.ogut` 11, `genel.casus` 9.
 
 ### Karta göre
 
@@ -378,40 +381,148 @@ Dayanak: tarih kaydı 109 kart · konu 153 kart · tema 44 kart. Yalnız bir kar
 | `olay_ruya` | Karanlık Su | kişi | `genel.ruya` | konu |
 | `olay_eski_hoca` | Eski Hoca | kişi | `genel.ogut` | konu |
 | `olay_uykusuz_gece` | Uykusuz Gece | kişi | `genel.gece_nobet` | konu |
+| `olay_kopru_yikildi` | Yıkılan köprü | halk | `genel.kopru` | konu |
+| `olay_ahi_toreni` | Ahilerin şed kuşanması | halk | `genel.esnaf` | konu |
+| `olay_kurt_baskini` | Ağıla dadanan kurtlar | halk | `genel.av` | konu |
+| `olay_cesme_kavgasi` | Çeşme başında kavga | halk | `genel.kadi` | konu |
+| `olay_goc_kafilesi` | Göçmen kafilesi | halk | `genel.gocmen` | konu |
+| `olay_hamam_kubbesi` | Çöken hamam kubbesi | halk | `genel.hamam` | konu |
+| `olay_bayram_sofrasi` | Bayram sofrası | halk | `genel.bayram` | konu |
+| `olay_cekirge` | Çekirge bulutu | halk | `genel.kitlik` | konu |
+| `olay_dag_eskiyasi` | Dağdaki eşkıya | halk | `genel.isyan` | konu |
+| `olay_gece_seli` | Gece gelen sel | halk | `genel.sel` | konu |
+| `olay_yayla_kavgasi` | Yayla kavgası | halk | `genel.yayla` | konu |
+| `olay_degirmen_hakki` | Değirmen hakkı | halk | `genel.hasat` | konu |
+| `olay_yer_sarsintisi` | Yer sarsıntısı | halk | `genel.deprem` | konu |
+| `olay_ulufe_gecikti` | Ulufe gecikti | savaş | `genel.ordugah` | tema |
+| `olay_talim_kazasi` | Talimde kaza | savaş | `genel.talim` | konu |
+| `olay_at_salgini` | Atlarda salgın | savaş | `genel.ordugah` | tema |
+| `olay_kislak_meselesi` | Kışlak meselesi | savaş | `genel.kis` | konu |
+| `olay_nalbant_demirci` | Nalbant ve demirci | savaş | `genel.demirci` | konu |
+| `olay_yasli_gazi` | Yaşlı gazi | savaş | `genel.ogut` | konu |
+| `olay_yakalanan_kacaklar` | Yakalanan kaçaklar | savaş | `genel.zindan` | konu |
+| `olay_zafer_soleni` | Zafer şöleni | savaş | `genel.cirit` | konu |
+| `olay_uyuyan_nobetci` | Uyuyan nöbetçi | savaş | `genel.gece_nobet` | konu |
+| `olay_kayip_muhur` | Kayıp mühür | saray | `genel.divan` | tema |
+| `olay_sofrada_suphe` | Sofrada şüphe | saray | `genel.zindan` | konu |
+| `olay_sairin_hicvi` | Şairin hicvi | saray | `genel.sair` | konu |
+| `olay_yeni_nedim` | Yeni nedim | saray | `genel.asik` | konu |
+| `olay_kapidaki_fisilti` | Kapıdaki fısıltı | saray | `genel.casus` | konu |
+| `olay_biriken_dilekceler` | Biriken dilekçeler | saray | `genel.divan` | tema |
+| `olay_mutfak_yangini` | Saray mutfağında yangın | saray | `genel.yangin` | konu |
+| `olay_beyin_mirasi` | Ölen beyin mirası | saray | `genel.cenaze` | konu |
+| `olay_vezirin_dugunu` | Vezirin düğünü | saray | `genel.dugun` | konu |
+| `olay_yipranmis_uc_kalesi` | Yıpranmış uç kalesi | savaş | `genel.sinir` | konu |
+| `olay_hukumdar_payi` | Ganimette hükümdar payı | savaş | `genel.akin` | konu |
+| `olay_kacip_gelenler` | Karşı yakadan kaçıp gelenler | savaş | `genel.gocmen` | konu |
+| `olay_donmeyen_devriye` | Dönmeyen devriye | savaş | `genel.sinir` | konu |
+| `olay_uc_at_pazari` | Uçta at pazarı | savaş | `genel.pazar` | konu |
+| `olay_vakif_davasi` | Vakıf davası | din | `genel.kadi` | konu |
+| `olay_mescit_istegi` | Mescit isteği | din | `genel.medrese` | tema |
+| `olay_alimler_tartisiyor` | Âlimler tartışıyor | din | `genel.medrese` | tema |
+| `olay_zikir_sikayeti` | Zikir şikâyeti | din | `genel.tekke` | konu |
+| `olay_hac_kafilesi` | Hac kafilesi | din | `genel.hac` | konu |
+| `olay_ipek_kervani` | İpek kervanı | ekonomi | `genel.pazar` | konu |
+| `olay_tuz_tekeli` | Tuz tekeli | ekonomi | `genel.pazar` | konu |
+| `olay_kiyiya_vuran_gemi` | Kıyıya vuran gemi | ekonomi | `genel.liman` | konu |
+| `olay_panayir_hakki` | Panayır hakkı | ekonomi | `genel.panayir` | konu |
+| `olay_maden_kirasi` | Maden kirası | ekonomi | `genel.liman_yukleme` | konu |
+| `olay_yabanci_hekim` | Yabancı hekim | diplomasi | `genel.elci` | tema |
+| `olay_esir_mubadelesi` | Esir mübadelesi | diplomasi | `genel.esir` | konu |
+| `olay_muhursuz_mektup` | Sahibi belirsiz mektup | diplomasi | `genel.ulak` | konu |
+| `olay_kalp_akce` | Kalp akçe | ekonomi | `genel.hazine` | tema |
+| `olay_atesli_hastalik` | Ateşli hastalık | kişi | `genel.hasta_cocuk` | konu |
+| `olay_cocukluk_arkadasi` | Çocukluk arkadaşı | kişi | `genel.ulak` | konu |
+| `olay_hattat_hoca` | Hattat hoca | kişi | `genel.medrese` | konu |
+| `olay_muneccimin_uyarisi` | Müneccimin uyarısı | kişi | `genel.ruya` | konu |
+| `olay_av_kazasi` | Av kazası | kişi | `genel.av` | konu |
+| `olay_sut_kardes` | Süt kardeş | kişi | `genel.ulak` | konu |
+| `olay_kiliccinin_armagani` | Kılıççının armağanı | kişi | `genel.demirci` | konu |
+| `olay_ilk_adimlar` | Çocuğun ilk adımları | kişi | `genel.dogum` | konu |
+| `olay_saraya_mujde` | Saraya müjde | kişi | `genel.dogum` | konu |
+| `olay_hatunun_rahatsizligi` | Hatunun rahatsızlığı | kişi | `genel.hasta_cocuk` | konu |
+| `olay_lala_secimi` | Lala seçimi | kişi | `genel.ogut` | konu |
+| `olay_gece_ziyaretcisi` | Gece gelen ziyaretçi | kişi | `genel.gece_nobet` | konu |
+| `olay_kaside_sunan_sair` | Kaside sunan şair | kişi | `genel.sair` | konu |
+| `olay_asigin_turkusu` | Âşığın türküsü | kişi | `genel.asik` | konu |
+| `olay_hamamda_bir_soz` | Hamamda bir söz | kişi | `genel.hamam` | konu |
+| `olay_gezgin_dervis` | Gezgin derviş | kişi | `genel.dervis` | konu |
+| `olay_satranc_daveti` | Satranç daveti | kişi | `genel.divan` | konu |
+| `olay_lalanin_vedasi` | Lalanın vedası | kişi | `genel.ogut` | konu |
+| `olay_hizmetkarin_olumu` | Eski hizmetkârın ölümü | kişi | `genel.cenaze` | konu |
+| `olay_hacca_vekil` | Hacca vekil | kişi | `genel.hac` | konu |
+| `olay_kitap_armagani` | Bir kitap armağanı | kişi | `genel.medrese` | konu |
+| `olay_koy_dugunu_daveti` | Köy düğününe davet | kişi | `genel.dugun` | konu |
+| `olay_cirit_meydaninda` | Cirit meydanında | kişi | `genel.cirit` | konu |
+| `olay_gurbet_aksami` | Gurbet akşamı | kişi | `genel.surgun` | konu |
+| `olay_surgunde_darlik` | Sürgünde darlık | kişi | `genel.surgun` | konu |
+| `olay_dogan_armagani` | Doğan armağanı | kişi | `genel.armagan` | konu |
+| `olay_bahar_gezintisi` | Bahar gezintisi | kişi | `genel.pazar` | konu |
+| `olay_kis_gecesi_meclisi` | Kış gecesi meclisi | kişi | `genel.asik` | konu |
+| `olay_kapidaki_yetim` | Kapıdaki yetim | kişi | `genel.ogut` | konu |
+| `olay_kendi_gazelin` | Kendi gazelin | kişi | `genel.sair` | konu |
+| `olay_yolda_dilekce` | Yolda bir dilekçe | kişi | `genel.ulak` | konu |
+| `olay_vasiyetname` | Vasiyetname | kişi | `genel.divan` | konu |
+| `olay_besmele_toreni` | Besmele töreni | kişi | `genel.medrese` | konu |
+| `olay_kaftan_provasi` | Kaftan provası | kişi | `genel.tahta_cikis_hazirlik` | konu |
+| `olay_zindandan_bir_ses` | Zindandan bir ses | kişi | `genel.zindan` | konu |
 
 ### Sahneye göre
 
 | Sahne | Kart sayısı | Kartlar |
 |---|---|---|
-| `genel.elci` | 19 | `venedik_yenileme`, `a_ankara_kapisi`, `a_ceneviz_anadoluda`, `a_s_kastilyali_elciler`, `a_i_buyuk_kardesin_hakki`, `b_vuk_gorevi`, `b_vitko_sozu`, `b_cuneyd_sikkesi`, `b_vuk_ricasi`, `b_manuel_tarafsiz`, `c_dis_bizans_rehin_sehzade`, `c_dis_sirp_buda`, `c_dis_sirp_prensleri`, `c_dis_cuneyd_yemini`, `d_alt_kasim_koz`, `d_alt_hacli_cagrisi`, `d_alt_karakoyunlu`, `d_alt_rodos_izmir`, `olay_bekleyen_elci` |
-| `genel.ulak` | 10 | `a_izmir_dustu`, `a_mustafa_haberi`, `a_s_isanin_kefili`, `a_i_karamanin_kapisi`, `b_lazar_rehine`, `b_isfendiyar_araciligi`, `b_ali_pasa_haberi`, `c_sule_uctan_mektup`, `d_adam_dondu`, `d_alt_mustafa_mektup` |
-| `genel.divan` | 9 | `b_turklerin_imparatoru`, `d_divan_koylu`, `d_bos_vezirlik`, `d_beylerbeyi_cekisme`, `d_divanda_kavga`, `d_nedim_laf`, `d_beylerin_korkusu`, `olay_usta_katip`, `olay_iftira` |
-| `genel.casus` | 8 | `b_venedik_nabzi`, `c_dis_bizans_iki_eli`, `c_dis_venedik_talimati`, `d_subasi_casus`, `d_cift_casus`, `d_casus_son`, `d_karaman_daveti`, `d_gizli_taraftar` |
-| `genel.esir` | 8 | `a_m_mezidin_akibeti`, `a_m_timurtasin_basi`, `b_cuneyd_ipi`, `b_vuk_hukmu`, `d_ganimet_paylasimi`, `d_firari_bolugu`, `d_tuzak_kapandi`, `olay_esir_pazarligi` |
-| `genel.hazine` | 7 | `ulufe_gecikti`, `c_dis_galata_tarafsizligi`, `d_timar_hazine`, `d_borc_vadesi`, `olay_sikke_ayari`, `olay_tuccardan_borc`, `olay_gomu` |
-| `genel.ogut` | 7 | `candarli_ogudu`, `ibrahim_elci`, `a_u_karaman_mi_amasya_mi`, `b_ohri_sancagi`, `b_durad_intikami`, `c_sule_oglun_orhan`, `olay_eski_hoca` |
-| `genel.sinir` | 7 | `b_evrenos_karaman`, `b_rum_kaleleri`, `c_dis_eflak_dobruca`, `c_dis_germiyan_safi`, `d_ahde_vefa_sinir`, `d_alt_ejderha`, `olay_sinirda_casus` |
-| `genel.surgun` | 7 | `a_i_imparatorun_misafiri`, `a_i_kastamonuda_isfendiyar`, `a_u_agabeyin_sofrasinda`, `c_dis_candar_kasim`, `d_surgun_yoksullugu`, `d_bizans_misafirligi`, `olay_surgunde_dedikodu` |
-| `genel.akin` | 6 | `a_u_karesi_kovalamacasi`, `b_gelibolu_baskini`, `b_dobruca_akincilari`, `d_akin_elci`, `d_uc_rekabeti`, `olay_izinsiz_akin` |
-| `genel.armagan` | 6 | `a_m_agabeyin_elcisi`, `a_i_ayasuluka_elci`, `a_u_timurun_armagani`, `c_dis_karaman_teklifi`, `d_alt_timurlu_elci`, `olay_elcinin_hediyesi` |
-| `genel.kadi` | 6 | `kadiya_sikayet`, `b_kadi_harci`, `d_timar_kavgasi`, `d_kazasker_hukmu`, `olay_fetva_istegi`, `olay_kadi_sikayeti` |
-| `genel.ordugah` | 6 | `a_dagilan_sipahiler`, `c_dis_candar_hesabi`, `c_dis_cuneyd_donuyor`, `c_dis_manisa_hizirsah`, `d_lagim`, `olay_ganimet_kavgasi` |
-| `genel.zindan` | 6 | `d_tutsak_mektubu`, `d_kacirma_soylentisi`, `d_ananin_ricasi`, `d_gardiyan`, `d_zindandan_haber`, `d_feragatname` |
+| `genel.elci` | 20 | `venedik_yenileme`, `a_ankara_kapisi`, `a_ceneviz_anadoluda`, `a_s_kastilyali_elciler`, `a_i_buyuk_kardesin_hakki`, `b_vuk_gorevi`, `b_vitko_sozu`, `b_cuneyd_sikkesi`, `b_vuk_ricasi`, `b_manuel_tarafsiz`, `c_dis_bizans_rehin_sehzade`, `c_dis_sirp_buda`, `c_dis_sirp_prensleri`, `c_dis_cuneyd_yemini`, `d_alt_kasim_koz`, `d_alt_hacli_cagrisi`, `d_alt_karakoyunlu`, `d_alt_rodos_izmir`, `olay_bekleyen_elci`, `olay_yabanci_hekim` |
+| `genel.ulak` | 14 | `a_izmir_dustu`, `a_mustafa_haberi`, `a_s_isanin_kefili`, `a_i_karamanin_kapisi`, `b_lazar_rehine`, `b_isfendiyar_araciligi`, `b_ali_pasa_haberi`, `c_sule_uctan_mektup`, `d_adam_dondu`, `d_alt_mustafa_mektup`, `olay_muhursuz_mektup`, `olay_cocukluk_arkadasi`, `olay_sut_kardes`, `olay_yolda_dilekce` |
+| `genel.divan` | 13 | `b_turklerin_imparatoru`, `d_divan_koylu`, `d_bos_vezirlik`, `d_beylerbeyi_cekisme`, `d_divanda_kavga`, `d_nedim_laf`, `d_beylerin_korkusu`, `olay_usta_katip`, `olay_iftira`, `olay_kayip_muhur`, `olay_biriken_dilekceler`, `olay_satranc_daveti`, `olay_vasiyetname` |
+| `genel.ogut` | 11 | `candarli_ogudu`, `ibrahim_elci`, `a_u_karaman_mi_amasya_mi`, `b_ohri_sancagi`, `b_durad_intikami`, `c_sule_oglun_orhan`, `olay_eski_hoca`, `olay_yasli_gazi`, `olay_lala_secimi`, `olay_lalanin_vedasi`, `olay_kapidaki_yetim` |
+| `genel.casus` | 9 | `b_venedik_nabzi`, `c_dis_bizans_iki_eli`, `c_dis_venedik_talimati`, `d_subasi_casus`, `d_cift_casus`, `d_casus_son`, `d_karaman_daveti`, `d_gizli_taraftar`, `olay_kapidaki_fisilti` |
+| `genel.esir` | 9 | `a_m_mezidin_akibeti`, `a_m_timurtasin_basi`, `b_cuneyd_ipi`, `b_vuk_hukmu`, `d_ganimet_paylasimi`, `d_firari_bolugu`, `d_tuzak_kapandi`, `olay_esir_pazarligi`, `olay_esir_mubadelesi` |
+| `genel.sinir` | 9 | `b_evrenos_karaman`, `b_rum_kaleleri`, `c_dis_eflak_dobruca`, `c_dis_germiyan_safi`, `d_ahde_vefa_sinir`, `d_alt_ejderha`, `olay_sinirda_casus`, `olay_yipranmis_uc_kalesi`, `olay_donmeyen_devriye` |
+| `genel.surgun` | 9 | `a_i_imparatorun_misafiri`, `a_i_kastamonuda_isfendiyar`, `a_u_agabeyin_sofrasinda`, `c_dis_candar_kasim`, `d_surgun_yoksullugu`, `d_bizans_misafirligi`, `olay_surgunde_dedikodu`, `olay_gurbet_aksami`, `olay_surgunde_darlik` |
+| `genel.zindan` | 9 | `d_tutsak_mektubu`, `d_kacirma_soylentisi`, `d_ananin_ricasi`, `d_gardiyan`, `d_zindandan_haber`, `d_feragatname`, `olay_yakalanan_kacaklar`, `olay_sofrada_suphe`, `olay_zindandan_bir_ses` |
+| `genel.hazine` | 8 | `ulufe_gecikti`, `c_dis_galata_tarafsizligi`, `d_timar_hazine`, `d_borc_vadesi`, `olay_sikke_ayari`, `olay_tuccardan_borc`, `olay_gomu`, `olay_kalp_akce` |
+| `genel.kadi` | 8 | `kadiya_sikayet`, `b_kadi_harci`, `d_timar_kavgasi`, `d_kazasker_hukmu`, `olay_fetva_istegi`, `olay_kadi_sikayeti`, `olay_cesme_kavgasi`, `olay_vakif_davasi` |
+| `genel.medrese` | 8 | `b_mevlid_bursa`, `d_fetva_arayisi`, `olay_medrese_onarimi`, `olay_mescit_istegi`, `olay_alimler_tartisiyor`, `olay_hattat_hoca`, `olay_kitap_armagani`, `olay_besmele_toreni` |
+| `genel.ordugah` | 8 | `a_dagilan_sipahiler`, `c_dis_candar_hesabi`, `c_dis_cuneyd_donuyor`, `c_dis_manisa_hizirsah`, `d_lagim`, `olay_ganimet_kavgasi`, `olay_ulufe_gecikti`, `olay_at_salgini` |
+| `genel.pazar` | 8 | `a_olum_sebebi_soylentisi`, `a_bursa_carsisi`, `d_kalp_akce`, `olay_narh`, `olay_uc_at_pazari`, `olay_ipek_kervani`, `olay_tuz_tekeli`, `olay_bahar_gezintisi` |
+| `genel.akin` | 7 | `a_u_karesi_kovalamacasi`, `b_gelibolu_baskini`, `b_dobruca_akincilari`, `d_akin_elci`, `d_uc_rekabeti`, `olay_izinsiz_akin`, `olay_hukumdar_payi` |
+| `genel.armagan` | 7 | `a_m_agabeyin_elcisi`, `a_i_ayasuluka_elci`, `a_u_timurun_armagani`, `c_dis_karaman_teklifi`, `d_alt_timurlu_elci`, `olay_elcinin_hediyesi`, `olay_dogan_armagani` |
+| `genel.dugun` | 6 | `a_i_venedik_ve_tonteres`, `c_dis_eflak_akrabalik`, `d_germiyan_kizi`, `olay_uc_dugunu`, `olay_vezirin_dugunu`, `olay_koy_dugunu_daveti` |
+| `genel.sair` | 6 | `b_ahmedi_iskendername`, `d_ahmedi_kaside`, `d_ahmedi_destan`, `olay_sairin_hicvi`, `olay_kaside_sunan_sair`, `olay_kendi_gazelin` |
+| `genel.kopru` | 5 | `d_kervan_soygunu`, `d_akinci_tuccar`, `olay_kervan_eskiyasi`, `olay_gumruk_kavgasi`, `olay_kopru_yikildi` |
+| `genel.liman` | 5 | `c_dis_ceneviz_kadirgalari`, `d_alt_venedik_gelibolu`, `d_alt_boucicaut`, `olay_korsan`, `olay_kiyiya_vuran_gemi` |
 | `genel.vergi` | 5 | `a_timurun_tahsildarlari`, `d_vergi_itirazi`, `d_sahte_vakif`, `olay_koylu_sikayeti`, `olay_kayip_defter` |
-| `genel.dugun` | 4 | `a_i_venedik_ve_tonteres`, `c_dis_eflak_akrabalik`, `d_germiyan_kizi`, `olay_uc_dugunu` |
-| `genel.kopru` | 4 | `d_kervan_soygunu`, `d_akinci_tuccar`, `olay_kervan_eskiyasi`, `olay_gumruk_kavgasi` |
-| `genel.liman` | 4 | `c_dis_ceneviz_kadirgalari`, `d_alt_venedik_gelibolu`, `d_alt_boucicaut`, `olay_korsan` |
-| `genel.pazar` | 4 | `a_olum_sebebi_soylentisi`, `a_bursa_carsisi`, `d_kalp_akce`, `olay_narh` |
+| `genel.asik` | 4 | `d_pazar_agiti`, `olay_yeni_nedim`, `olay_asigin_turkusu`, `olay_kis_gecesi_meclisi` |
+| `genel.dogum` | 4 | `aile_murad_dogumu`, `olay_bir_evlat`, `olay_ilk_adimlar`, `olay_saraya_mujde` |
+| `genel.gece_nobet` | 4 | `olay_firar`, `olay_uykusuz_gece`, `olay_uyuyan_nobetci`, `olay_gece_ziyaretcisi` |
+| `genel.gocmen` | 4 | `c_dis_germiyan_kutahya`, `olay_siginan_bey`, `olay_goc_kafilesi`, `olay_kacip_gelenler` |
+| `genel.hac` | 4 | `a_mustafa_semerkantta`, `d_alt_timur_donecek`, `olay_hac_kafilesi`, `olay_hacca_vekil` |
+| `genel.hasat` | 4 | `d_bugday_ihraci`, `d_hasat_vakti`, `olay_bereketli_hasat`, `olay_degirmen_hakki` |
+| `genel.kitlik` | 4 | `kitlik`, `d_erzak_azaldi`, `olay_erzak_darligi`, `olay_cekirge` |
 | `kr.gelibolu_hukumleri` | 4 | `uc_beyleri_homurdaniyor`, `a_s_esirlerin_donusu`, `a_s_despotun_yukumlulugu`, `a_s_donanmanin_zinciri` |
 | `kr.musa_eflaka_gecer` | 4 | `mircea_teklifi`, `b_musayi_birakmayin`, `b_kastamonu_kapisi`, `b_sinop_gemisi` |
 | `kr.suleyman_olumu` | 4 | `c_sule_musa_kapida`, `c_sule_duguncu`, `c_musa_edirne_kapisi`, `c_musa_agabeyin_naasi` |
-| `genel.hasat` | 3 | `d_bugday_ihraci`, `d_hasat_vakti`, `olay_bereketli_hasat` |
+| `genel.av` | 3 | `olay_av_meclisi`, `olay_kurt_baskini`, `olay_av_kazasi` |
+| `genel.bayram` | 3 | `b_zevk_u_sefa`, `b_karaman_sofrasi`, `olay_bayram_sofrasi` |
+| `genel.cenaze` | 3 | `olay_akinci_yetimleri`, `olay_beyin_mirasi`, `olay_hizmetkarin_olumu` |
+| `genel.cirit` | 3 | `olay_gazilerin_coskusu`, `olay_zafer_soleni`, `olay_cirit_meydaninda` |
+| `genel.demirci` | 3 | `d_sikke_ayari`, `olay_nalbant_demirci`, `olay_kiliccinin_armagani` |
+| `genel.dervis` | 3 | `d_bedreddin_medrese`, `d_ordugah_dervisi`, `olay_gezgin_dervis` |
+| `genel.esnaf` | 3 | `d_ankara_ahileri`, `d_gocmen_dokumacilar`, `olay_ahi_toreni` |
+| `genel.hamam` | 3 | `d_alt_sahte_isa`, `olay_hamam_kubbesi`, `olay_hamamda_bir_soz` |
+| `genel.hasta_cocuk` | 3 | `olay_cocuk_hastaligi`, `olay_atesli_hastalik`, `olay_hatunun_rahatsizligi` |
 | `genel.iddiaci` | 3 | `d_alt_mustafa_geliyor`, `d_alt_mustafa_sinirda`, `d_alt_sahte_bayezid` |
-| `genel.kitlik` | 3 | `kitlik`, `d_erzak_azaldi`, `olay_erzak_darligi` |
+| `genel.kis` | 3 | `d_kis_ordugahi`, `olay_kis_sadakasi`, `olay_kislak_meselesi` |
 | `genel.kusatma` | 3 | `a_m_ankara_onunde_isfendiyar`, `b_misivri_kusatmasi`, `d_aman_dileyenler` |
-| `genel.medrese` | 3 | `b_mevlid_bursa`, `d_fetva_arayisi`, `olay_medrese_onarimi` |
-| `genel.sair` | 3 | `b_ahmedi_iskendername`, `d_ahmedi_kaside`, `d_ahmedi_destan` |
+| `genel.liman_yukleme` | 3 | `d_gelibolu_gumrugu`, `olay_latin_tuccar`, `olay_maden_kirasi` |
+| `genel.ruya` | 3 | `d_kabus`, `olay_ruya`, `olay_muneccimin_uyarisi` |
 | `genel.salgin` | 3 | `d_ordugah_salgini`, `olay_ordugahta_hastalik`, `olay_sehirde_salgin` |
+| `genel.sel` | 3 | `d_sel_baskini`, `olay_muafiyet_dilekcesi`, `olay_gece_seli` |
+| `genel.tahta_cikis_hazirlik` | 3 | `olay_divanda_cekisme`, `olay_bayram_hediyesi`, `olay_kaftan_provasi` |
+| `genel.talim` | 3 | `c_dis_dulkadir_atlilari`, `d_kapikulu_kiskanclik`, `olay_talim_kazasi` |
+| `genel.tekke` | 3 | `d_vakif_arazisi`, `olay_seyhin_unu`, `olay_zikir_sikayeti` |
+| `genel.yangin` | 3 | `d_carsi_yangini`, `olay_pazar_yangini`, `olay_mutfak_yangini` |
+| `genel.yayla` | 3 | `d_gocer_turkmenler`, `d_turkmen_beyi`, `olay_yayla_kavgasi` |
 | `kr.camurlu` | 3 | `c_musa_hasan_aga`, `c_musa_tuna_yolu`, `c_meh_camurlu_saflari` |
 | `kr.fazlullah` | 3 | `c_meh_uskudar_yemini`, `c_meh_imparatorun_kapisi`, `c_meh_istanbulda_kalan_kadi` |
 | `kr.isa_donusu` | 3 | `agabeyin_eli`, `a_m_beypazari_kislagi`, `a_i_bursa_kapilarini_kapatti` |
@@ -423,22 +534,8 @@ Dayanak: tarih kaydı 109 kart · konu 153 kart · tema 44 kart. Yalnız bir kar
 | `kr.suleyman_rumeliye_doner` | 3 | `b_lapseki_kulesi`, `b_ankara_bursa_geri`, `b_suleymanin_ardi` |
 | `kr.timur_yarliklari` | 3 | `timur_elcisi`, `a_m_kutahyaya_cagri`, `a_m_tac_kemer_hilat` |
 | `kr.ulubat` | 3 | `a_m_anadoluyu_bolmek`, `a_i_ulubat_kiyisinda`, `a_i_yalovadan_kalkan_gemi` |
-| `genel.bayram` | 2 | `b_zevk_u_sefa`, `b_karaman_sofrasi` |
-| `genel.dervis` | 2 | `d_bedreddin_medrese`, `d_ordugah_dervisi` |
-| `genel.dogum` | 2 | `aile_murad_dogumu`, `olay_bir_evlat` |
-| `genel.esnaf` | 2 | `d_ankara_ahileri`, `d_gocmen_dokumacilar` |
-| `genel.gece_nobet` | 2 | `olay_firar`, `olay_uykusuz_gece` |
-| `genel.gocmen` | 2 | `c_dis_germiyan_kutahya`, `olay_siginan_bey` |
-| `genel.hac` | 2 | `a_mustafa_semerkantta`, `d_alt_timur_donecek` |
-| `genel.kis` | 2 | `d_kis_ordugahi`, `olay_kis_sadakasi` |
-| `genel.liman_yukleme` | 2 | `d_gelibolu_gumrugu`, `olay_latin_tuccar` |
-| `genel.ruya` | 2 | `d_kabus`, `olay_ruya` |
-| `genel.sel` | 2 | `d_sel_baskini`, `olay_muafiyet_dilekcesi` |
-| `genel.tahta_cikis_hazirlik` | 2 | `olay_divanda_cekisme`, `olay_bayram_hediyesi` |
-| `genel.talim` | 2 | `c_dis_dulkadir_atlilari`, `d_kapikulu_kiskanclik` |
-| `genel.tekke` | 2 | `d_vakif_arazisi`, `olay_seyhin_unu` |
-| `genel.yangin` | 2 | `d_carsi_yangini`, `olay_pazar_yangini` |
-| `genel.yayla` | 2 | `d_gocer_turkmenler`, `d_turkmen_beyi` |
+| `genel.isyan` | 2 | `d_ek_vergi_isyani`, `olay_dag_eskiyasi` |
+| `genel.panayir` | 2 | `olay_sinir_pazari`, `olay_panayir_hakki` |
 | `kr.bayezid_defni` | 2 | `babanin_cenazesi`, `a_u_tabutun_ardinda` |
 | `kr.beyliklerin_ihyasi` | 2 | `bati_beyleri`, `a_germiyan_yakub` |
 | `kr.edirne_1410` | 2 | `b_edirne_onunde`, `b_edirne_musa` |
@@ -456,17 +553,9 @@ Dayanak: tarih kaydı 109 kart · konu 153 kart · tema 44 kart. Yalnız bir kar
 | `kr.suleyman_bati_anadolu` | 2 | `b_ayasuluk_yuruyusu`, `b_sivrihisar` |
 | `kr.yanbolu` | 2 | `b_yanbolu_haberi`, `b_saruca_pasa` |
 | `kr.yenisehir` | 2 | `b_cakirpinari`, `b_yenisehir_ovasi` |
-| `genel.asik` | 1 | `d_pazar_agiti` |
-| `genel.av` | 1 | `olay_av_meclisi` |
-| `genel.cenaze` | 1 | `olay_akinci_yetimleri` |
-| `genel.cirit` | 1 | `olay_gazilerin_coskusu` |
-| `genel.demirci` | 1 | `d_sikke_ayari` |
-| `genel.hamam` | 1 | `d_alt_sahte_isa` |
-| `genel.hasta_cocuk` | 1 | `olay_cocuk_hastaligi` |
-| `genel.isyan` | 1 | `d_ek_vergi_isyani` |
+| `genel.deprem` | 1 | `olay_yer_sarsintisi` |
 | `genel.kuraklik` | 1 | `olay_kuraklik` |
 | `genel.manastir` | 1 | `b_filibe_yagmasi` |
-| `genel.panayir` | 1 | `olay_sinir_pazari` |
 | `kr.ali_pasa_halefi` | 1 | `vezirsiz_divan` |
 | `kr.ali_pasa_olumu` | 1 | `b_ali_pasa_vefat` |
 | `kr.ali_pasa_vakfiyesi` | 1 | `t2_vezirin_vakfi` |

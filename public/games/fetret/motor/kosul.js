@@ -20,7 +20,9 @@ export function kosulSaglar(durum, veri, p, kosul) {
   if (!kosul) return true;
   const s = durum.sehzadeler[p];
   const tur = durum.tur + 1;
-  const benim = bolgeleri(durum, p);
+  // Sahip olunan iller ve rakip sayısı yalnız gereken koşulda hesaplanır: her gün her olay için bakılır.
+  let benimOnbellek;
+  const benim = () => (benimOnbellek ??= bolgeleri(durum, p));
   const araliktaMi = (deger, a) => (a.enAz === undefined || deger >= a.enAz) && (a.enCok === undefined || deger <= a.enCok);
 
   if (kosul.tur && (tur < kosul.tur[0] || tur > kosul.tur[1])) return false;
@@ -30,20 +32,22 @@ export function kosulSaglar(durum, veri, p, kosul) {
   if (kosul.mod && kosul.mod !== durum.mod) return false;
   if (kosul.durum && kosul.durum !== s.durum) return false;
   if (kosul.ilan !== undefined && kosul.ilan !== s.ilan) return false;
-  if (kosul.sahip && !kosul.sahip.every((b) => benim.includes(b))) return false;
-  if (kosul.sahipHerhangi && !kosul.sahipHerhangi.some((b) => benim.includes(b))) return false;
-  if (kosul.sahipDegil && kosul.sahipDegil.some((b) => benim.includes(b))) return false;
-  if (kosul.yaka && !benim.some((b) => veri.bolge[b].yaka === kosul.yaka)) return false;
+  if (kosul.sahip && !kosul.sahip.every((b) => benim().includes(b))) return false;
+  if (kosul.sahipHerhangi && !kosul.sahipHerhangi.some((b) => benim().includes(b))) return false;
+  if (kosul.sahipDegil && kosul.sahipDegil.some((b) => benim().includes(b))) return false;
+  if (kosul.yaka && !benim().some((b) => veri.bolge[b].yaka === kosul.yaka)) return false;
   if (kosul.sahipSayisi) {
-    const sayi = kosul.sahipSayisi.yaka ? benim.filter((b) => veri.bolge[b].yaka === kosul.sahipSayisi.yaka).length : benim.length;
+    const sayi = kosul.sahipSayisi.yaka ? benim().filter((b) => veri.bolge[b].yaka === kosul.sahipSayisi.yaka).length : benim().length;
     if (!araliktaMi(sayi, kosul.sahipSayisi)) return false;
   }
   if (kosul.konum && !kosul.konum.includes(s.konum)) return false;
   if (kosul.hayatta && !kosul.hayatta.every((q) => durum.sehzadeler[q].hayatta)) return false;
   if (kosul.olu && !kosul.olu.every((q) => !durum.sehzadeler[q].hayatta)) return false;
-  const rakipSayisi = yasayanlar(durum).filter((q) => q !== p).length;
-  if (kosul.rakipEnCok !== undefined && rakipSayisi > kosul.rakipEnCok) return false;
-  if (kosul.rakipEnAz !== undefined && rakipSayisi < kosul.rakipEnAz) return false;
+  if (kosul.rakipEnCok !== undefined || kosul.rakipEnAz !== undefined) {
+    const rakipSayisi = yasayanlar(durum).filter((q) => q !== p).length;
+    if (kosul.rakipEnCok !== undefined && rakipSayisi > kosul.rakipEnCok) return false;
+    if (kosul.rakipEnAz !== undefined && rakipSayisi < kosul.rakipEnAz) return false;
+  }
   if (kosul.aktorHayatta && !kosul.aktorHayatta.every((a) => durum.aktorler[a].hayatta)) return false;
   if (kosul.aktorOlu && !kosul.aktorOlu.every((a) => !durum.aktorler[a].hayatta)) return false;
   const bende = (a) => durum.aktorler[a].hayatta && durum.aktorler[a].taraf === p;
@@ -96,12 +100,12 @@ export function kosulSaglar(durum, veri, p, kosul) {
     for (const id of kosul.aileVar) if (id === "@kurguCocuk" ? !hane.some((x) => durum.aile[x].kurgu) : !hane.includes(id)) return false;
   }
   if (kosul.gemi !== undefined) {
-    const gemi = benim.some((b) => veri.bolge[b].donanma) || Boolean(gemiDostu(durum, veri, p));
+    const gemi = benim().some((b) => veri.bolge[b].donanma) || Boolean(gemiDostu(durum, veri, p));
     if (gemi !== kosul.gemi) return false;
   }
   if (kosul.kusatmada !== undefined && Boolean(kusatmasi(durum, p)) !== kosul.kusatmada) return false;
   if (kosul.kusatiliyor !== undefined) {
-    const var_ = benim.some((b) => durum.kusatmalar[b]) || Boolean(icerde(durum, p));
+    const var_ = benim().some((b) => durum.kusatmalar[b]) || Boolean(icerde(durum, p));
     if (var_ !== kosul.kusatiliyor) return false;
   }
   if (kosul.tutsakVar !== undefined) {

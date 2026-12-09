@@ -704,12 +704,13 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     if (typeof k.kaynakNotu !== "string" || k.kaynakNotu.trim().length < 15) s.push(`${ad}: kaynak notu yok ya da çok kısa`);
     // Kurgu kuralı: sahnesi uydurma olan kart KURGU anahtarını taşır (ilk sırada). Yanındaki anahtarlar yalnız
     // dönemin çerçevesini gösterir; tek başına bir çerçeve kaynağı kurguyu belgeli gibi gösteremez.
-    const kurguNot = /^Kurgusal/.test(k.kaynakNotu ?? "");
+    // Not çevrilmiş olabilir (veri/ceviri/en|pl.json): kurgu sözcüğü üç dilde aranır.
+    const kurguNot = /^(Kurgusal|Fictional|Fikcyjn)/.test(k.kaynakNotu ?? "");
     const kurguAnahtar = dizi(k.kaynak).includes(KURGU_KAYNAK);
     if (kurguNot && !kurguAnahtar) s.push(`${ad}: kurgu kart ${KURGU_KAYNAK} kaynak anahtarı taşımalı`);
     if (kurguAnahtar) {
       if (k.kaynak[0] !== KURGU_KAYNAK) s.push(`${ad}: ${KURGU_KAYNAK} anahtarı ilk sırada olmalı`);
-      if (!/kurgu/i.test(k.kaynakNotu ?? "")) s.push(`${ad}: ${KURGU_KAYNAK} anahtarlı kartın notu kurgu olduğunu söylemeli`);
+      if (!/kurgu|fiction|fikcj|fikcy/i.test(k.kaynakNotu ?? "")) s.push(`${ad}: ${KURGU_KAYNAK} anahtarlı kartın notu kurgu olduğunu söylemeli`);
       if (k.etiket !== "alternatif") s.push(`${ad}: ${KURGU_KAYNAK} anahtarlı kart 'tarihte_olan' olamaz`);
       if (dizi(k.secenekler).some((x) => x.etiket === "tarihte_olan")) s.push(`${ad}: ${KURGU_KAYNAK} anahtarlı kartta 'tarihte_olan' seçenek olamaz`);
     }

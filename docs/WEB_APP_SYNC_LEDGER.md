@@ -1963,3 +1963,13 @@ FETRET 1402-1413 (`public/games/fetret/`, played at `/oyna/fetret`) gets a langu
 - **Narrator:** `/api/ai/fetret` accepts an optional `dil` field (`tr`, `en`, `pl`; anything else is rejected) and builds the prompt for that language; the game validates the answer for that language. No new route, binding or variable.
 - **Tests:** `scripts/fetret-arayuz-v2.test.mjs` scans `arayuz/v2/` for leftover Turkish literals and checks the data overlay; `scripts/fetret-mobil-matris.mjs --dil` runs the mobile matrix per language and the `fetret-quality.yml` workflow gains a `mobile` job for tr, en and pl.
 - **Engine:** rules untouched; saves from release 2 still load.
+
+## 2026-12-09 — FETRET release 3, part B and first part of C: event pool and translated history text
+
+FETRET 1402-1413 (`public/games/fetret/`, played at `/oyna/fetret`). Web only; a later native FETRET must carry the same cards and translations.
+
+- **Content:** 85 new fictional events in `veri/kartlar.json` (391 cards). The random pool now holds 90 events across eight groups plus 40 personal events (`kume: "kisisel"`). All are marked fictional (`KURGU`, `alternatif`) and none claims a documented source. The frequency cap (`OLAY.tavanGun`, 220 days) is unchanged, so players see more variety, not more events.
+- **Artwork:** no new files. Every new event points at an existing `genel.*` scene; a physician scene (`genel.hekim`) is requested in `docs/fetret/data/olay_gorselleri.json`.
+- **Gameplay/rules:** rules unchanged. Measured balance over 300 games per prince stays in the target bands (Süleyman 30%, Mehmed 29.3%, Musa 13.7%, İsa 6%). `motor/kosul.js` evaluates conditions lazily (same results, faster).
+- **Translations:** `veri/ceviri/en.json` and `pl.json` gain the decision lines, the 74 character lines and roles, prince introductions and history summaries, epilogues, the 29 historical events and the 71 chronology summaries. Event cards are translated in batches (title, text, options, outcomes, dice texts and the history note); the first 20 are in, the rest stay Turkish until their batch lands. The engine's check that a fictional card says so in its note now also accepts the English and Polish wording.
+- Native follow-up: yes (cards and translations).
