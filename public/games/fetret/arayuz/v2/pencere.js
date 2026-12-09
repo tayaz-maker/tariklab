@@ -4,6 +4,7 @@
 // düğmeye döner. Oyun kuralı yoktur; veriler bağdaştırıcıdan gelir.
 
 import { doldur, h, kimlik, odaklanabilirler, sayi, isaretli } from "./dom.js";
+import { m } from "./metin.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { kisiPortresi, portreCercevesi } from "./portre.js";
@@ -75,6 +76,7 @@ export function pencereKur(A, katman, B) {
         d("Ayarlar", "ayar", "ayarlar"),
         d("Yeni oyun", "hanedan", "yeni", { onclick: () => ac("yeni") }),
       ),
+      h("section", { class: "v2-menu-hakkinda", "data-is": "menu-hakkinda" }, h("h3", {}, m("menu.hakkinda")), h("p", {}, m("menu.hakkinda.yapayZeka"))),
     ];
   }
 

@@ -822,6 +822,22 @@ p.v2-cip {
   gap: var(--bosluk-2);
 }
 
+.v2-menu-hakkinda {
+  margin-top: var(--bosluk-3);
+  padding-top: var(--bosluk-2);
+  border-top: var(--cizgi-ince) solid var(--cizgi-soluk);
+}
+
+.v2-menu-hakkinda h3 {
+  margin: 0 0 var(--bosluk-1);
+  font: 600 1rem / 1.3 var(--yazi-baslik);
+}
+
+.v2-menu-hakkinda p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
 .v2-menu-dugme {
   display: flex;
   align-items: center;

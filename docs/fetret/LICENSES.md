@@ -101,22 +101,22 @@ sahneleri PR #402 (`ham3/`, PARTİ 11), #401 (`ham6/`, PARTİ 14), #404 (`ham9/`
 
 | Dosya | İçerik | Kaynak ve kullanım koşulu |
 |---|---|---|
-| `varlik/portre/*.webp` | 77 portre, her biri üç boyda (768x960, `@sm` 384x480, `@xs` 192x240), 4:5 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04 (ikisi, `tip.alim.1` ve `tip.sirp.2`, PARTİ 14 yeniden çizimi: PR #401 `ham6/yeniden/`, 2026-12-07; `scripts/fetret-yeniden-donustur.py`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
-| `varlik/olay/*.webp` | 119 olay resmi (31'i sürüm 1'den, 88'i sürüm 2'de eklendi; üçü ham11'deki yeni çizimle değişti), iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04 (sürüm 1) ve 2026-12-07 (sürüm 2: PR #401, #402, #404, #405, #406). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
-| `varlik/kapak/*.webp` | Kapak (`kapak.webp` 1600x900, `kapak@sm.webp` 800x450) ve kapaktan ortadan kırpılan og görseli (`og.webp` 1200x630; üst gökyüzünde oyunun adı ve yılı, `varlik/yazi/` altındaki Cormorant Garamond ile, OFL) | Grok ile üretildi (Grok Imagine), PARTİ 14 yeniden çizimi `kapak.3` (PR #401, `ham6/yeniden/`), üretim tarihi 2026-12-07; kullanıcı üç kapak arasından bunu seçti. `scripts/fetret-yeniden-donustur.py` ile çevrildi (denetim: `docs/fetret/gorsel/surum-2/YENIDEN-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
-| `varlik/menu/*.webp` | Menü arka planı, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 (PR #379), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
-| `varlik/sahne/*.webp` | 2 başlangıç sahnesi (`sahne.musa_germiyan`, `sahne.isa_bursa`), iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 ve 10 (PR #379), üretim tarihi 2026-12-04 ve 2026-12-06. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
-| `varlik/son/*.webp` | 12 son sahnesi, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 ve 10 (PR #379), üretim tarihi 2026-12-04 ve 2026-12-06. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
-| `varlik/arayuz/ikonlar.webp` | 35 boyalı simgelik takım (7 sütun, 96 px kare; zemin saydamlaştırıldı, çizgiler koyulaştırıldı) | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/portre/*.webp` | 77 portre, her biri üç boyda (768x960, `@sm` 384x480, `@xs` 192x240), 4:5 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04 (ikisi, `tip.alim.1` ve `tip.sirp.2`, PARTİ 14 yeniden çizimi: PR #401 `ham6/yeniden/`, 2026-12-07; `scripts/fetret-yeniden-donustur.py`). Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek** |
+| `varlik/olay/*.webp` | 119 olay resmi (31'i sürüm 1'den, 88'i sürüm 2'de eklendi; üçü ham11'deki yeni çizimle değişti), iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), üretim tarihi 2026-12-04 (sürüm 1) ve 2026-12-07 (sürüm 2: PR #401, #402, #404, #405, #406). Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek** |
+| `varlik/kapak/*.webp` | Kapak (`kapak.webp` 1600x900, `kapak@sm.webp` 800x450) ve kapaktan ortadan kırpılan og görseli (`og.webp` 1200x630; üst gökyüzünde oyunun adı ve yılı, `varlik/yazi/` altındaki Cormorant Garamond ile, OFL) | Grok ile üretildi (Grok Imagine), PARTİ 14 yeniden çizimi `kapak.3` (PR #401, `ham6/yeniden/`), üretim tarihi 2026-12-07; kullanıcı üç kapak arasından bunu seçti. `scripts/fetret-yeniden-donustur.py` ile çevrildi (denetim: `docs/fetret/gorsel/surum-2/YENIDEN-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek** |
+| `varlik/menu/*.webp` | Menü arka planı, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 (PR #379), üretim tarihi 2026-12-04. Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek** |
+| `varlik/sahne/*.webp` | 2 başlangıç sahnesi (`sahne.musa_germiyan`, `sahne.isa_bursa`), iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 ve 10 (PR #379), üretim tarihi 2026-12-04 ve 2026-12-06. Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek** |
+| `varlik/son/*.webp` | 12 son sahnesi, iki boyda (1280x720, `@sm` 640x360), 16:9 | Grok ile üretildi (Grok Imagine), PARTİ 9 ve 10 (PR #379), üretim tarihi 2026-12-04 ve 2026-12-06. Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek** |
+| `varlik/arayuz/ikonlar.webp` | 35 boyalı simgelik takım (7 sütun, 96 px kare; zemin saydamlaştırıldı, çizgiler koyulaştırıldı) | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek** |
 | `varlik/arayuz/ikonlar.json` | Takımdaki simgelerin sırası ve ölçüsü | Özgün, araç çıktısı |
-| `varlik/arayuz/banner.*.webp` | 6 panel başlık resmi (aile, diplomasi, divan, hazine, kronik, ordu), iki boyda (960x320, `@sm` 480x160), 3:1 | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
-| `varlik/arayuz/ayrac.1.webp` | Ayraç süsü (zemin saydam) | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
-| `varlik/arayuz/kose.webp` | Pencere başlığındaki köşe süsü (zemin saydam) | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/banner.*.webp` | 6 panel başlık resmi (aile, diplomasi, divan, hazine, kronik, ordu), iki boyda (960x320, `@sm` 480x160), 3:1 | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek** |
+| `varlik/arayuz/ayrac.1.webp` | Ayraç süsü (zemin saydam) | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek** |
+| `varlik/arayuz/kose.webp` | Pencere başlığındaki köşe süsü (zemin saydam) | Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-donustur.mjs` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md`). Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek** |
 | `varlik/arayuz/DONUSUM.json` | Arayüz takımının dönüşüm kaydı (ham dosya, SHA-256, ölçü) | Özgün, araç çıktısı |
-| `varlik/arayuz/cerceve.webp` | Pencerelerin gönyeli ceviz çerçevesi (256x256, ortası boş; CSS `border-image`, dilim 64). Ceviz dokudan koddan kuruldu: gönye birleşimi, kabartma ve yaldız çizgiler koddan eklendi | Doku Grok ile üretildi (Grok Imagine), PARTİ 17 düzeltmesi (`ham9/doku.ceviz.png`, PR #404), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-ek-donustur.py` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md` §5). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
-| `varlik/arayuz/muhur.webp` | Karar ve oyun sonu penceresinin künyesindeki kırmızı mum mühür (192x192, zemin saydam): sekiz kollu geometrik rozet, yazı ve arma yok | Grok ile üretildi (Grok Imagine), PARTİ 17 düzeltmesi (`ham9/muhur.2.png`, PR #404), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-ek-donustur.py` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md` §5). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/cerceve.webp` | Pencerelerin gönyeli ceviz çerçevesi (256x256, ortası boş; CSS `border-image`, dilim 64). Ceviz dokudan koddan kuruldu: gönye birleşimi, kabartma ve yaldız çizgiler koddan eklendi | Doku Grok ile üretildi (Grok Imagine), PARTİ 17 düzeltmesi (`ham9/doku.ceviz.png`, PR #404), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-ek-donustur.py` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md` §5). Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek** |
+| `varlik/arayuz/muhur.webp` | Karar ve oyun sonu penceresinin künyesindeki kırmızı mum mühür (192x192, zemin saydam): sekiz kollu geometrik rozet, yazı ve arma yok | Grok ile üretildi (Grok Imagine), PARTİ 17 düzeltmesi (`ham9/muhur.2.png`, PR #404), üretim tarihi 2026-12-07; `scripts/fetret-arayuz-ek-donustur.py` ile dönüştürüldü (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md` §5). Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek** |
 | `varlik/arayuz/DONUSUM-ham9.json` | PARTİ 17'den eklenen iki arayüz parçasının dönüşüm kaydı (ham dosya, SHA-256, ölçü) | Özgün, araç çıktısı |
-| `varlik/arayuz/ikonlar@kucuk.webp` | Boyalı simge takımının küçük boy (optik) sürümü (7 sütun, 64 px kare, aynı sıra): simgenin kendisi 26 px'in altında gösterilirken kullanılır. `ikonlar.webp`'ten koddan türetildi (her simge kutusuna yayıldı, ince çizimler kalınlaştırıldı, soluklar koyulaştırıldı); yeni çizim ve yeni ham kaynak yok | `varlik/arayuz/ikonlar.webp` ile aynı kaynak: Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-simge-kucuk.py` ile türetildi (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md` §6). Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek** |
+| `varlik/arayuz/ikonlar@kucuk.webp` | Boyalı simge takımının küçük boy (optik) sürümü (7 sütun, 64 px kare, aynı sıra): simgenin kendisi 26 px'in altında gösterilirken kullanılır. `ikonlar.webp`'ten koddan türetildi (her simge kutusuna yayıldı, ince çizimler kalınlaştırıldı, soluklar koyulaştırıldı); yeni çizim ve yeni ham kaynak yok | `varlik/arayuz/ikonlar.webp` ile aynı kaynak: Grok ile üretildi (Grok Imagine), PARTİ 15 (`ham7/`, PR #400), üretim tarihi 2026-12-07; `scripts/fetret-simge-kucuk.py` ile türetildi (denetim: `docs/fetret/gorsel/surum-2/ARAYUZ-DENETIM.md` §6). Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek** |
 | `varlik/arayuz/DONUSUM-kucuk.json` | Küçük boy simge takımının dönüşüm kaydı (ham dosyalar, SHA-256, türetildiği dosyanın özeti, ölçü) | Özgün, araç çıktısı |
 | `varlik/gorsel-kaynak.json` | Dönüştürülen her görselin kaynak kaydı | Özgün, araç çıktısı |
 
@@ -131,8 +131,7 @@ dosyalar PR #389'da (`assets/fetret-gorseller-4`, `varlik/ham4/`) durur ve birle
 geçti ya da küçük notla geçti. Bunlar `scripts/fetret-ham4-donustur.py` ile çevrildi: kâğıt saydam yapıldı, harfe benzeyen
 izler ve lekeler silindi, kırpıldı, küçültüldü, WebP yapıldı. Dosya başına kaynak SHA-256 ve yapılan rötuş
 `varlik/harita/sus/DONUSUM.json` içindedir. Dosya dosya karar ve yeniden çizim istemleri:
-`docs/fetret/gorsel/harita-v3/HAM4-DENETIM.md`. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı,
-kullanıcı kontrol edecek**. Varlık kaydı A035.
+`docs/fetret/gorsel/harita-v3/HAM4-DENETIM.md`. Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek**. Varlık kaydı A035.
 
 | Dosya | Ne | Kaynak (PR #389) |
 |---|---|---|
@@ -153,7 +152,7 @@ kullanıcı kontrol edecek**. Varlık kaydı A035.
 kırpıldı, küçültüldü, WebP yapıldı; hükümdar minyatürleri yuvarlak kesildi ve içi opak kâğıt tonuyla dolduruldu. Dosya
 başına kaynak SHA-256 `varlik/harita/sus/DONUSUM-ham5.json` ve `varlik/harita/madalyon/DONUSUM.json` içindedir. Dosya
 dosya karar ve yeniden çizim cümleleri: `docs/fetret/gorsel/harita-v3/HAM5-DENETIM.md`. Kullanım koşulları ticari
-kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek**. Varlık kayıtları A035 (süsler) ve A037
+kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek**. Varlık kayıtları A035 (süsler) ve A037
 (madalyonlar).
 
 | Dosya | Ne | Kaynak (PR #392) |
@@ -172,7 +171,7 @@ kullanıma izin veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek**. Varl
 `scripts/fetret-ham8-donustur.py` ile çevrildi: kâğıt saydam yapıldı, kırpıldı, küçültüldü, WebP yapıldı; gemi ve şehir
 çizimlerinin içi opak bırakıldı. Dosya başına kaynak SHA-256 ve kesim kutusu `varlik/harita/sus/DONUSUM-ham8.json`
 içindedir. Dosya dosya karar: `docs/fetret/gorsel/harita-v3/HAM8-DENETIM.md`. Kullanım koşulları ticari kullanıma izin
-veriyor mu: **doğrulanmadı, kullanıcı kontrol edecek**. Varlık kaydı A035.
+veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek**. Varlık kaydı A035.
 
 | Dosya | Ne | Kaynak (PR #403) |
 |---|---|---|
@@ -193,8 +192,7 @@ tarihi 2026-12-07). Ham dosyalar PR #401'de (`assets/fetret-gorseller-6`, `varli
 (`assets/fetret-gorseller-9`, `varlik/ham9/yeniden/`) durur ve birleştirilmez. `scripts/fetret-yeniden-donustur.py` ile,
 PARTİ 13 ile aynı yöntemle çevrildi; kaynak SHA-256 `varlik/harita/sus/DONUSUM-yeniden.json` ve
 `varlik/harita/madalyon/DONUSUM-yeniden.json` içindedir. Dosya dosya karar:
-`docs/fetret/gorsel/surum-2/YENIDEN-DENETIM.md`. Kullanım koşulları ticari kullanıma izin veriyor mu: **doğrulanmadı,
-kullanıcı kontrol edecek**. Varlık kayıtları A035 (süs) ve A037 (madalyon).
+`docs/fetret/gorsel/surum-2/YENIDEN-DENETIM.md`. Kullanım koşulları ticari kullanıma izin veriyor mu: **xAI SSS'si ticari kullanıma izin veriyor görünüyor; yazılı doğrulama ve hukukçu görüşü bekliyor; para kazanılmadan önce çözülecek**. Varlık kayıtları A035 (süs) ve A037 (madalyon).
 
 | Dosya | Ne | Kaynak |
 |---|---|---|
@@ -251,6 +249,12 @@ Dönem minyatürleri ve sonraki yüzyıllara ait padişah tasvirleri oyunda **ku
 - Hearts of Iron, Europa Universalis, Crusader Kings ve başka oyunların görseli, simgesi, yazı tipi, sesi, metni, arayüz parçası.
 - Lisansı belirsiz harita altlıkları, stok görseller, yazı tipleri.
 - Telifli tarih atlaslarından kopyalanmış sınır çizimleri (yalnızca bilgi kaynağı olarak bakılır; çizim özgündür).
+
+## 4a. Filigran kuralı (Grok görselleri)
+
+Grok'un ürettiği görsellerde xAI filigranı olabilir. Filigran kırpılmaz, kapatılmaz, rötuşla silinmez. Filigran izi
+taşıyan görsel oyuna alınmaz (çevrilmez, `varlik/` altına girmez); kullanıcıya bildirilir, karar onundur. Bu kural her
+ham parti denetiminde ve her çevirici betikte geçerlidir.
 
 ## 5. Merkezî varlık kaydı
 
