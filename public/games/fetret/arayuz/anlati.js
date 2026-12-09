@@ -25,7 +25,7 @@ const NEDEN_ADI = {
  * `iste(istek)` her zaman `{ deger, kaynak, neden }` döner: kaynak "yz" ise metin sunucudan gelmiş ve motorun
  * denetiminden geçmiştir, "sablon" ise hazır metindir.
  */
-export function anlatiKur({ M, veriAl, durumAl, durumYaz, ayarlar, nesilAl = () => 0, getir = (...a) => window.fetch(...a), uc = UC, zamanAsimi = ZAMAN_ASIMI, yoklamaZamanAsimi = YOKLAMA_ZAMAN_ASIMI }) {
+export function anlatiKur({ M, veriAl, durumAl, durumYaz, ayarlar, dil = "tr", nesilAl = () => 0, getir = (...a) => window.fetch(...a), uc = UC, zamanAsimi = ZAMAN_ASIMI, yoklamaZamanAsimi = YOKLAMA_ZAMAN_ASIMI }) {
   let sunucu = "bilinmiyor"; // bilinmiyor | acik | kapali | erisilemez
   let ardArda = 0;
   let araBitis = 0;
@@ -89,6 +89,8 @@ export function anlatiKur({ M, veriAl, durumAl, durumYaz, ayarlar, nesilAl = () 
     try {
       const govde = { tur: istek.tur, olgular: istek.olgular };
       if (istek.oyuncuMetni !== undefined) govde.oyuncuMetni = istek.oyuncuMetni;
+      // Anlatının dili arayüz diliyle aynıdır; sunucu istemi, motor da denetimi buna göre kurar.
+      govde.dil = dil;
       const yanit = await getir(uc, { method: "POST", signal: denetleyici.signal, headers: { "content-type": "application/json" }, body: JSON.stringify(govde) });
       const sonuc = await yanit.json();
       if (!sonuc || sonuc.ok !== true) {
@@ -98,7 +100,7 @@ export function anlatiKur({ M, veriAl, durumAl, durumYaz, ayarlar, nesilAl = () 
       }
       sunucu = "acik";
       // Sunucudan gelen her şey yine veridir: motor şemayı, dili, yasak kalıpları ve olguları yeniden denetler.
-      const denetim = M.anlatiDogrula(istek, sonuc.cikti, veriAl());
+      const denetim = M.anlatiDogrula({ ...istek, dil }, sonuc.cikti, veriAl());
       if (!denetim.tamam) {
         sayac.red += 1;
         return { son: "hata", tekrar: true, gecersiz: true };

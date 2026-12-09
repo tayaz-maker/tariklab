@@ -1953,3 +1953,13 @@ FETRET 1402-1413 (`public/games/fetret/`, played at `/oyna/fetret`) gets its sec
 - **Game screen:** time controls moved to a bottom "Zaman Çarkı" bar; the top bar shows painted medallion icons; eight panels (Divan, İller, Saray, Aile, Ordu, Diplomasi, Entrika, Defter) are filled and every engine action is a button; new windows for menu, save and load (three slots, browser storage), how to play, settings, chronicle with the AI narrator (`/api/ai/fetret`, falls back to the built-in text), and person details.
 - **Art:** 88 more event scenes (119 in total, every one of the 306 cards mapped), a 35-icon painted atlas and six panel banners under `varlik/arayuz/`. Raw Grok files are not shipped; audits are in `docs/fetret/gorsel/surum-2/`. Commercial-use terms of the Grok images remain unverified (owner to check), as recorded in `docs/fetret/LICENSES.md` and `docs/ip/ASSET_REGISTER.csv` (A031, A038, A039).
 - **Engine:** untouched (`motor/` has no change in this release); saves from release 1 still load.
+
+## 2026-12-09 — FETRET release 3, part A: interface in Turkish, English and Polish
+
+FETRET 1402-1413 (`public/games/fetret/`, played at `/oyna/fetret`) gets a language picker on the opening screen and in Menu > Settings (Türkçe, English, Polski). Web only; no app-side change is needed.
+
+- **One dictionary:** every interface string of `arayuz/v2/` and of the canvas map now lives in `dil/tr.json`, `en.json`, `pl.json` (797 keys each; Polish plural forms one/few/many/other). The choice is stored in `localStorage` under `tariklab.fetret.dil`; `?dil=en|pl|tr` overrides it; `<html lang>` follows it. Switching language autosaves and reopens the page in the same game.
+- **Game data:** `veri/ceviri/en.json` and `pl.json` overlay names, scenarios, goals, policies, traits, factions and offices. Event cards, character lines and history notes are still Turkish (next part); anything untranslated falls back to Turkish. Engine-written log and news lines stay Turkish.
+- **Narrator:** `/api/ai/fetret` accepts an optional `dil` field (`tr`, `en`, `pl`; anything else is rejected) and builds the prompt for that language; the game validates the answer for that language. No new route, binding or variable.
+- **Tests:** `scripts/fetret-arayuz-v2.test.mjs` scans `arayuz/v2/` for leftover Turkish literals and checks the data overlay; `scripts/fetret-mobil-matris.mjs --dil` runs the mobile matrix per language and the `fetret-quality.yml` workflow gains a `mobile` job for tr, en and pl.
+- **Engine:** rules untouched; saves from release 2 still load.

@@ -7,7 +7,7 @@ import { h, isaretli, kimlik, odaklanabilirler } from "./dom.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { ipucu } from "./ipucu.js";
 import { portreResmi } from "./portre.js";
-import { m } from "./metin.js";
+import { kucukHarf, m } from "./metin.js";
 
 const OLAY_KOK = new URL("../../varlik/olay/", import.meta.url).href;
 const SON_KOK = new URL("../../varlik/son/", import.meta.url).href;
@@ -159,7 +159,7 @@ function kararIcerigi(karar, baslikId, metinId, sec, sakla) {
     metin = m("olay.esirMetin", { ad: karar.esirAd });
   } else if (karar.tip === "ahit") {
     baslik = karar.olay?.ad ?? karar.turAd ?? m("olay.bilinmeyen");
-    metin = karar.olay?.ozet ?? m("olay.ahitMetin", { kimden: karar.kimdenAd, tur: (karar.turAd ?? "").toLocaleLowerCase("tr") });
+    metin = karar.olay?.ozet ?? m("olay.ahitMetin", { kimden: karar.kimdenAd, tur: kucukHarf(karar.turAd ?? "") });
     if (karar.kin !== null && karar.kin !== undefined) ek = h("p", { class: "v2-olay-ek" }, m("olay.kin", { n: karar.kin }));
   } else {
     baslik = m("olay.bilinmeyen");

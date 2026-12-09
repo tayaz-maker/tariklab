@@ -20,7 +20,7 @@ import { anthropicBody, pickProvider, type AiEnv, type Provider, type RateLimite
 // The shared core is plain JS used by the browser engine too (single source for schemas and prompts).
 import { ANLATI, SEMALAR, istemKur, istekSorunlari, jsonAyikla, semaSorunlari } from "../../../public/games/fetret/motor/anlati-istem.js";
 
-export type AnlatiIstegi = { tur: string; olgular: Record<string, unknown>; oyuncuMetni?: string };
+export type AnlatiIstegi = { tur: string; olgular: Record<string, unknown>; oyuncuMetni?: string; dil?: string };
 
 export type AnlatiSonucu =
   | { ok: true; cikti: Record<string, string | number | null>; kaynak: "yz" }
@@ -33,12 +33,13 @@ export const FETRET_GOVDE_SINIRI: number = ANLATI.govdeSiniri + ANLATI.metinSini
 const ZAMAN_ASIMI_MS = 9000;
 const CIKTI_SINIRI = 4000;
 
-/** Accepts only the three known fields; anything else in the body is dropped. */
+/** Accepts only the four known fields (tur, olgular, oyuncuMetni, dil); anything else in the body is dropped. */
 export function istegiAyikla(girdi: unknown): AnlatiIstegi | null {
   if (!girdi || typeof girdi !== "object" || Array.isArray(girdi)) return null;
   const ham = girdi as Record<string, unknown>;
   const istek: AnlatiIstegi = { tur: String(ham.tur ?? ""), olgular: ham.olgular as Record<string, unknown> };
   if (ham.oyuncuMetni !== undefined) istek.oyuncuMetni = ham.oyuncuMetni as string;
+  if (ham.dil !== undefined) istek.dil = ham.dil as string;
   return (istekSorunlari(istek) as string[]).length === 0 ? istek : null;
 }
 

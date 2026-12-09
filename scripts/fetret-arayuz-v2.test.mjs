@@ -84,6 +84,8 @@ test("yalnız bağdaştırıcı motoru ve eski arayüz modüllerini içe alır",
       sayi++;
       const yer = coz(yol);
       if (ad === ADAPTOR) assert.ok(izinli.has(yer) || yer.startsWith("/k/arayuz/v2/"), `${ad}: izinsiz içe alma ${yol}`);
+      // Metin köprüsü oyunun tek sözlük katmanına (arayuz/dil.js) bağlanır; başka dosya bağlanmaz.
+      else if (ad === "metin.js") assert.ok(yer === "/k/arayuz/dil.js" || yer.startsWith("/k/arayuz/v2/"), `${ad}: yalnız arayuz/dil.js (${yol})`);
       else assert.ok(yer.startsWith("/k/arayuz/v2/") || yer.startsWith("/k/tasarim/"), `${ad}: kabuk dosyası yalnız arayuz/v2 ve tasarim/ içinden içe alır (${yol})`);
     }
   }
@@ -128,9 +130,11 @@ test("bilgi title özniteliğine konmaz (ipucu sistemi tek yol)", () => {
   assert.doesNotMatch(sayfa.replace(/<title>[^<]*<\/title>/, ""), /\btitle=/, "index.html: title özniteliği");
 });
 
-test("arayüz metinleri metin.js sözlüğünde; kullanılmayan anahtar yok", async () => {
-  const { ANAHTARLAR } = await import(pathToFileURL(join(V2, "metin.js")).href);
-  const anahtarlar = new Set(ANAHTARLAR);
+test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullanılmayan anahtar yok", async () => {
+  const { ONEK } = await import(pathToFileURL(join(V2, "metin.js")).href);
+  const sozluk = JSON.parse(readFileSync(join(OYUN, "dil/tr.json"), "utf8"));
+  // Bağdaştırıcının ceviri() ile okuduğu sabit adları ve iş kalıpları (v2.ad.*, v2.is.*, v2.tertip.*) ayrı testte.
+  const anahtarlar = new Set(Object.keys(sozluk).filter((a) => a.startsWith(ONEK)).map((a) => a.slice(ONEK.length)));
   // m(...) çağrısının ilk bağımsız değişkeni: düz anahtar ("a", 'a', `a`), koşullu düz anahtarlar (k ? "a" : "b") ya da
   // tek değişkenli önek (`sekme.${id}`). Başka biçim (değişken, iki parçalı şablon) denetlenemez: test düşer.
   const okuAnahtarlar = (metin) => {
@@ -154,26 +158,63 @@ test("arayüz metinleri metin.js sözlüğünde; kullanılmayan anahtar yok", as
   const duz = new Set();
   const onekler = new Set();
   for (const [ad, metin] of Object.entries(kaynak)) {
-    if (ad === "metin.js") continue;
     const o = okuAnahtarlar(metin);
     assert.deepEqual(o.okunamayan, [], `${ad}: anahtarı okunamayan m() çağrısı`);
     for (const a of o.duz) duz.add(a);
     for (const a of o.onekler) onekler.add(a);
   }
   assert.ok(duz.has("olay.ahitSure.saldirmazlik") && duz.has("secim.rakipCekingen"), "koşullu anahtarlar okunamadı");
-  for (const a of duz) assert.ok(anahtarlar.has(a), `metin.js'de yok: ${a}`);
+  for (const a of duz) assert.ok(anahtarlar.has(a), `sözlükte yok: ${a}`);
   // Önekle kurulan anahtarlar (m(`sekme.${id}`)): değerler bildirilmiş bir kaynaktan gelir ve önekin anahtarları o
   // kaynağın değerleriyle birebir aynıdır (fazlası artık, eksiği ekranda ham anahtar). Motordan gelen değerlerin
   // listeleri bağdaştırıcıdadır; motor kaynağıyla ayrı testte karşılaştırılır.
   const { SEKMELER, DAHA, PANEL_SINIFLARI, HEDEF_DURUMLARI } = await import(pathToFileURL(join(V2, "sekme.js")).href);
   const { METINSIZ_SECENEKLER, SONUC_DURUMLARI } = await import(pathToFileURL(join(V2, ADAPTOR)).href);
+  const { ARAZI_TURLERI, KISI_TURLERI } = await import(pathToFileURL(join(V2, "paneller.js")).href);
+  const { NASIL } = await import(pathToFileURL(join(V2, "pencere.js")).href);
+  const { SECILEBILIR_DILLER } = await import(pathToFileURL(join(V2, "dil-secici.js")).href);
+  const { MEVSIMLER } = await import(pathToFileURL(join(OYUN, "motor/cekirdek/gun.js")).href);
+  const senaryoJson = JSON.parse(readFileSync(join(V2, "senaryo.json"), "utf8"));
+  const oyunVerisi = JSON.parse(readFileSync(join(OYUN, "veri/oyun_verisi.json"), "utf8"));
+  const kararlar = oyunVerisi.kararlar.map((k) => k.id);
+  const senaryolar = Object.keys(senaryoJson.senaryolar);
+  // harita-tuval.js tepede veri getirdiği için içe alınamaz; kip listesi kaynağından okunur.
+  const haritaKaynak = readFileSync(new URL("../public/games/fetret/arayuz/harita-tuval.js", import.meta.url), "utf8");
+  const kipBlogu = haritaKaynak.slice(haritaKaynak.indexOf("export const HARITA_MODLARI"), haritaKaynak.indexOf("];", haritaKaynak.indexOf("export const HARITA_MODLARI")));
+  const HARITA_KIPLERI = [...kipBlogu.matchAll(/\{ id: "(\w+)", ad: "([^"]+)", aciklama: "([^"]+)" \}/g)].map(([, id, ad, aciklama]) => ({ id, ad, aciklama }));
+  assert.equal(HARITA_KIPLERI.length, 5, "harita kipleri okunamadı");
   const ONEK_KAYNAKLARI = {
+    "panel.arazi.": [...ARAZI_TURLERI],
+    "panel.kisiTur.": [...KISI_TURLERI],
+    "nasil.baslik.": NASIL.map(([, a]) => a),
+    "nasil.metin.": NASIL.map(([, a]) => a),
+    "akis.": Object.keys(MOTOR.AKIS),
+    "senaryo.ad.": senaryolar,
+    "senaryo.ima.": senaryolar,
+    "senaryo.aciklama.": senaryolar,
+    "zorluk.": senaryoJson.zorluklar.map((z) => z.id),
+    "mevsim.": [...MEVSIMLER],
+    "ay.": Array.from({ length: 12 }, (_, i) => String(i + 1)),
+    "eylem.ad.": kararlar,
+    "eylem.ima.": kararlar,
+    "eylem.etki.": kararlar,
+    "dil.ad.": [...SECILEBILIR_DILLER],
+    "is.elci.": ["hediye", "ittifak", "evlilik", "haracIste", "haracBirak", "rehineVer", "rehineGeriAl"],
+    "is.imar.": ["vakif", "han", "kale"],
+    "tertip.": ["casusluk", "hizip", "suikast", "ayartma", "isyan", "iftira", "kacirma"],
     "sekme.": [...SEKMELER.map((x) => x.id), DAHA],
     "panel.sinif.": [...PANEL_SINIFLARI],
     "panel.hedef.": [...HEDEF_DURUMLARI],
     "secenek.": [...METINSIZ_SECENEKLER],
     "son.": [...SONUC_DURUMLARI],
+    "harita.kipAd.": HARITA_KIPLERI.map((k) => k.id),
+    "harita.kipAciklama.": HARITA_KIPLERI.map((k) => k.id),
   };
+  // Harita kiplerinin Türkçesi haritanın kendi listesiyle (arayuz/harita-tuval.js HARITA_MODLARI) birebir aynı.
+  for (const k of HARITA_KIPLERI) {
+    assert.equal(sozluk[`${ONEK}harita.kipAd.${k.id}`], k.ad, `harita.kipAd.${k.id}`);
+    assert.equal(sozluk[`${ONEK}harita.kipAciklama.${k.id}`], k.aciklama, `harita.kipAciklama.${k.id}`);
+  }
   for (const o of onekler) assert.ok(o in ONEK_KAYNAKLARI, `"${o}" öneki için değer kaynağı bildirilmeli`);
   for (const [o, degerler] of Object.entries(ONEK_KAYNAKLARI)) {
     assert.ok(onekler.has(o), `"${o}" öneki kodda kullanılmıyor`);
@@ -183,8 +224,45 @@ test("arayüz metinleri metin.js sözlüğünde; kullanılmayan anahtar yok", as
     assert.deepEqual(fazla, [], `"${o}" önekinde kaynağı olmayan anahtar`);
   }
   const onekli = (a) => Object.keys(ONEK_KAYNAKLARI).some((o) => a.startsWith(o));
-  const kullanilmayan = [...anahtarlar].filter((a) => !duz.has(a) && !onekli(a));
+  // Bağdaştırıcının ceviri("v2.ad.<grup>.<kimlik>", motorun adı) ile okuduğu sabit adlar: grup başına motorun sabitiyle birebir.
+  const SABITLER = { aktorTur: MOTOR.AKTOR_TUR_ADI, beceri: MOTOR.BECERI_ADI, ahit: MOTOR.AHIT_ADI, bag: MOTOR.BAG_ADI, durus: MOTOR.DURUS_ADI, durusAciklama: MOTOR.DURUS_ADI };
+  for (const [grup, sabit] of Object.entries(SABITLER)) {
+    assert.deepEqual([...anahtarlar].filter((a) => a.startsWith(`ad.${grup}.`)).map((a) => a.slice(grup.length + 4)).sort(), Object.keys(sabit).sort(), `ad.${grup}.`);
+    for (const id of Object.keys(sabit)) assert.equal(sozluk[`${ONEK}ad.${grup}.${id}`], grup === "durus" ? sabit[id].split(" (")[0] : sabit[id], `Türkçesi motorun adıyla aynı: ad.${grup}.${id}`);
+  }
+  const sabitli = (a) => Object.keys(SABITLER).some((g) => a.startsWith(`ad.${g}.`));
+  // İş kalıpları (v2.is.*) yalnız Türkçe dışındaki dillerde kullanılır (Türkçede motorun cümlesi kalır); bağdaştırıcıda m("is...") ile çağrılır.
+  const kullanilmayan = [...anahtarlar].filter((a) => !duz.has(a) && !onekli(a) && !sabitli(a));
   assert.deepEqual(kullanilmayan, [], "kullanılmayan anahtarlar");
+});
+
+test("arayuz/v2'de dil dışı Türkçe metin sabiti kalmadı (bütün metinler sözlükte)", () => {
+  // Yorumlar ayrıştırıcıya görünmez; içe alma yolları ve nesne anahtarları metin değildir. Türkçe harf taşıyan, büyük
+  // harfle başlayan sözcük (klavye tuş adları dışında) ya da üç küçük harfli sözcük art arda içeren her dizgi ve şablon
+  // parçası metin sayılır: sözlüğe (dil/*.json, v2. önekli) taşınmalıdır.
+  const TUSLAR = new Set(["Escape", "Tab", "Home", "End", "Enter", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown"]);
+  const metinMi = (s) => /[çğıöşüÇĞİÖŞÜâîûÂÎÛ]/.test(s) || (/^[A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,}([ .,:;!?…]|$)/.test(s.trim()) && !TUSLAR.has(s.trim())) || /(^|[^\w-])[a-zçğıöşü]{2,} [a-zçğıöşü]{2,} [a-zçğıöşü]{2,}($|[^\w-])/.test(s);
+  const sabitler = (metin) => {
+    const bulunan = [];
+    const gez = (n, ata) => {
+      if (!n || typeof n.type !== "string") return;
+      const s = n.type === "Literal" && typeof n.value === "string" ? n.value : n.type === "TemplateElement" ? n.value.cooked : null;
+      const yol = ata && ["ImportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "ImportExpression"].includes(ata.type);
+      const anahtar = ata?.type === "Property" && ata.key === n;
+      if (s !== null && !yol && !anahtar && metinMi(s)) bulunan.push(s);
+      for (const v of Object.values(n)) {
+        if (Array.isArray(v)) for (const x of v) gez(x, n);
+        else if (v && typeof v.type === "string") gez(v, n);
+      }
+    };
+    gez(agac(metin), null);
+    return bulunan;
+  };
+  for (const [ad, metin] of Object.entries(kaynak)) assert.deepEqual(sabitler(metin), [], `${ad}: satır içi metin`);
+  // Denetçinin kendisi: Türkçe harf, büyük harfle başlayan sözcük ve cümle yakalanır; yorum, anahtar, tuş adı, sınıf adı ve yol yakalanmaz.
+  assert.deepEqual(sabitler('h("p", {}, "Kararı aç"); h("p", {}, `Ordu ${x} ilinde`); h("b", {}, "Divan"); h("i", {}, "Önce bekle");'), ["Kararı aç", "Ordu ", "Divan", "Önce bekle"]);
+  assert.deepEqual(sabitler('import "./a.js"; // "Kararı aç"\nconst o = { "Çelebi": 1 }; if (e.key === "Escape") h("p", { class: "v2-is dgm dgm-birincil" }, m("x.y"));'), []);
+  assert.deepEqual(sabitler('h("p", {}, "the army marches on")'), ["the army marches on"]);
 });
 
 test("kabuğun adını yazdığı her simge simge kümesinde var", async () => {
@@ -812,4 +890,28 @@ test("bütün bir oyun sonuna kadar oynanır (bugünkü motor: dört şehzade)",
     assert.equal(A.ilerle().hata, "Oyun bitti.");
     assert.ok(kararlar.length > 0);
   }
+});
+
+test("içerik çevirisi (veri/ceviri/en|pl.json): her metin verideki bir metin alanına düşer; dil seçilince yüklenir", async () => {
+  const { icerikCevirisiUygula } = await import(pathToFileURL(join(V2, ADAPTOR)).href);
+  const yapraklar = (o) => (typeof o === "string" ? 1 : o && typeof o === "object" ? Object.entries(o).reduce((t, [k, v]) => t + (k.startsWith("_") ? 0 : yapraklar(v)), 0) : 0);
+  for (const dil of ["en", "pl"]) {
+    const cv = await oku(`veri/ceviri/${dil}.json`);
+    const hedef = { oyun: await oku("veri/oyun_verisi.json"), tarih: await oku("veri/tarih_verisi.json"), kartlar: await oku("veri/kartlar.json") };
+    const once = JSON.stringify(hedef.oyun.kararlar);
+    assert.equal(icerikCevirisiUygula(hedef, cv), yapraklar(cv), `${dil}: çevirideki her metin verideki bir metin alanına yazılmalı (yanlış kimlik ya da alan yok)`);
+    assert.equal(JSON.stringify(hedef.oyun.kararlar), once, "çevrilmeyen bölüm değişmez");
+    assert.deepEqual(hedef.oyun.sehzadeler.map((s) => s.id), ["suleyman", "mehmed", "musa", "isa"], "kimlikler ve sıra değişmez");
+    // Adlar kayıttaki (tarih_verisi karakterler) ad.<dil> biçimiyle aynı: kendi adıyla kayıtlı şehzadeler ve hane üyeleri.
+    const kayit = Object.fromEntries((await oku("veri/tarih_verisi.json")).karakterler.map((k) => [k.id, k.ad]));
+    for (const s of hedef.oyun.sehzadeler) assert.equal(s.ad, kayit[`kisi.${s.tarihRef}`][dil], `${dil}: ${s.id} adı`);
+  }
+  try {
+    const A = await kur({ sorgu: "?dil=pl" });
+    assert.equal(A.senaryolar().liste.find((s) => s.id === "tarihi").ad, "Scenariusz historyczny");
+  } finally {
+    await kur({ sorgu: "?dil=tr" });
+  }
+  const T = await kur();
+  assert.equal(T.senaryolar().liste.find((s) => s.id === "tarihi").ad, "Tarihî Senaryo", "Türkçe veri dokunulmadan kalır");
 });

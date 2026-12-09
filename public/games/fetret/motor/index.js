@@ -57,7 +57,7 @@ export { KAYIT_ANAHTARI, YUVA_SAYISI, durumSorunlari, kayitMetni, kayittanYukle,
 export { iHali, eHali, inHali } from "./dil.js";
 export { SOZ, SOZ_TURLERI, sozGuveni, sozEngeli, sozSecenekleri, sozMetni, sozDefteri, acikSozler } from "./soz.js";
 export {
-  ANLATI, ANLATI_TURLERI, SEMALAR, SES_KODLARI, anlatiHakki, sesIstegi, yilIstegi, kapanisIstegi, sapmaIstegi, sozIstegi, anlatiDogrula, anlatiSablonu, metinSorunlari,
+  ANLATI, ANLATI_DILLERI, ANLATI_TURLERI, SEMALAR, SES_KODLARI, anlatiHakki, sesIstegi, yilIstegi, kapanisIstegi, sapmaIstegi, sozIstegi, anlatiDogrula, anlatiSablonu, metinSorunlari,
   sozEsle, sozCoz, istemKur, istekSorunlari, jsonAyikla, oyuncuMetniTemizle, bitenYillar, vakayiname, vakayinameMetni,
   ucuncuKisi, metniDuzle, semaSorunlari,
 } from "./anlati.js";

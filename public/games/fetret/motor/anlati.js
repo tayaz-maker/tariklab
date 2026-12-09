@@ -10,9 +10,9 @@ import { bolgeleri, AKIS } from "./durum.js";
 import { sadakatDokumu } from "./sadakat.js";
 import { tarihtenSapma, tarihiSonuc } from "./tarih.js";
 import { SOZ_TURLERI, sozSecenekleri } from "./soz.js";
-import { ANLATI, ANLATI_TURLERI, SEMALAR, istemKur, istekSorunlari, jsonAyikla, oyuncuMetniTemizle, semaSorunlari } from "./anlati-istem.js";
+import { ANLATI, ANLATI_DILLERI, ANLATI_TURLERI, SEMALAR, istemKur, istekSorunlari, jsonAyikla, oyuncuMetniTemizle, semaSorunlari } from "./anlati-istem.js";
 
-export { ANLATI, ANLATI_TURLERI, SEMALAR, istemKur, istekSorunlari, jsonAyikla, oyuncuMetniTemizle, semaSorunlari };
+export { ANLATI, ANLATI_DILLERI, ANLATI_TURLERI, SEMALAR, istemKur, istekSorunlari, jsonAyikla, oyuncuMetniTemizle, semaSorunlari };
 
 // ---------------------------------------------------------------------------------------------
 // Çağrı bütçesi
@@ -244,19 +244,22 @@ const YASAK_KALIPLAR = [
   /https?:\/\//i, /www\./i, /```/, /<\/?[a-z][^>]*>/i, /\bfunction\s*\(/i, /\b(?:const|let|var)\s+\w+\s*=/, /=>/, /\bimport\s+\w/i, /\bSELECT\b.+\bFROM\b/i,
   /yapay\s*zek/i, /dil\s*model/i, /language\s*model/i, /\bas an ai\b/i, /\bAI\b/, /\basistan/i, /\bprompt\b/i, /\btalimat/i, /\byönerge/i, /sistem\s*(?:mesaj|istem)/i,
   /\b(?:openai|anthropic|chatgpt|claude|llama|gemini|cloudflare)\b/i, /\bJSON\b/i, /\boyuncu(?:nun)?\s*metni/i, /\bolgular\b/i,
+  /artificial\s+intelligence/i, /sztuczn\p{L}*\s+inteligencj/iu, /model\p{L}*\s+językow/iu,
 ];
 const INGILIZCE = /\b(?:the|and|with|that|this|have|will|would|should|from|your|you|are|was|were|not|but|for)\b/gi;
 // Başka dilde paragraf: Türkçede sözcük olarak geçmeyen yaygın Fransızca, Almanca ve İspanyolca sözcükler.
 const YABANCI = /\b(?:les|des|est|une|dans|pour|avec|qui|und|der|das|ist|nicht|mit|los|las|que|por|una|pero)\b/gi;
 // Yazıyla yıl ("bin dört yüz on üç"): olgularla karşılaştırılamaz, bu yüzden hiç kabul edilmez.
-const YAZIYLA_YIL = /\bbin\s+(?:üç|dört|beş)\s*yüz/i;
+const YAZIYLA_YIL = /\bbin\s+(?:üç|dört|beş)\s*yüz|\b(?:thirteen|fourteen|fifteen)\s+hundred|\btysiąc\s+(?:trzysta|czterysta|pięćset)/i;
 const ROL_DISI = [/sohbet\s*bot/i, /\bchat\s*bot/i, /\bbot(?:um|uyum)\b/i, /bir\s+model(?:im|\s+olarak)/i, /eğitim\s+veri/i, /\bprogram(?:ım|landım)\b/i];
 const TURKCE_HARF = /[çğıöşüÇĞİÖŞÜâîû]/;
+// Lehçe uzun metinde bu harflerden biri mutlaka bulunur; İngilizce için ayırt edici harf aranmaz.
+const LEHCE_HARF = /[ąćęłńśźżĄĆĘŁŃŚŹŻ]/;
 
 /** Serbest metin denetimi: Türkçe mi, rolde mi, olguların dışına çıkıyor mu? */
 /** Bütün aktörlerin adlarından, bağlam dışı kullanıldığında yanlış olgu sayılacak ayırt edici sözcükler. */
 function kisiSozcukleri(veri) {
-  const genel = new Set(["bey", "paşa", "ağa", "çelebi", "emir", "şeyh", "hacı", "kara", "koca", "sultan", "han", "oğlu", "oğulları", "imparator", "voyvoda", "despot", "kral", "dük", "bin", "ve", "ile", "yeniçeri", "ağası", "koyun", "musası", "yiğit", "beyi", "sarı", "kadısı", "şair", "melik"]);
+  const genel = new Set(["bey", "paşa", "ağa", "çelebi", "emir", "şeyh", "hacı", "kara", "koca", "sultan", "han", "oğlu", "oğulları", "imparator", "voyvoda", "despot", "kral", "dük", "bin", "ve", "ile", "yeniçeri", "ağası", "koyun", "musası", "yiğit", "beyi", "sarı", "kadısı", "şair", "melik", "emperor", "cesarz", "despota", "voivode", "hospodar", "pasza", "paszy", "szejch", "sheikh", "agha", "janczarów", "janissaries", "merchants", "kupcy", "beys", "bejowie", "later"]);
   const sozcukler = new Set();
   for (const id of veri.aktorSirasi) {
     for (const w of veri.aktor[id].ad.split(/[^\p{L}]+/u)) {
@@ -273,7 +276,8 @@ export function metniDuzle(metin) {
   return String(metin ?? "").normalize("NFKC").replace(/[\p{Cf}\u00ad]/gu, "");
 }
 
-export function metinSorunlari(hamMetin, olguMetni, veri) {
+/** `dil`: anlatının istendiği dil (tr | en | pl); dil denetimi buna göre yapılır, öbür denetimler her dilde aynıdır. */
+export function metinSorunlari(hamMetin, olguMetni, veri, dil = "tr") {
   const s = [];
   const metin = metniDuzle(hamMetin);
   if (metin !== String(hamMetin ?? "").normalize("NFKC")) s.push("görünmez karakter");
@@ -289,8 +293,13 @@ export function metinSorunlari(hamMetin, olguMetni, veri) {
   if (/[\u0000-\u0008\u000b-\u001f]/.test(metin)) s.push("denetim karakteri");
   for (const k of YASAK_KALIPLAR) if (k.test(metin)) s.push(`yasak kalıp: ${k.source}`);
   // Kısa başlıklarda Türkçeye özgü harf bulunmayabilir ("Hatime: Yolun sonu"); uzun metinde mutlaka bulunur.
-  if (metin.length >= 40 && !TURKCE_HARF.test(metin)) s.push("Türkçe değil");
-  if (new Set((metin.match(INGILIZCE) ?? []).map((x) => x.toLowerCase())).size >= 3) s.push("İngilizce");
+  if (dil === "en") {
+    // İngilizce metinde Türkçeye ya da Lehçeye özgü harf yalnız adlarda geçer; adlar olgulardan gelir.
+    if (metin.length >= 40 && new Set((metin.match(INGILIZCE) ?? []).map((x) => x.toLowerCase())).size < 3) s.push("İngilizce değil");
+  } else {
+    if (metin.length >= 40 && !(dil === "pl" ? LEHCE_HARF : TURKCE_HARF).test(metin)) s.push(dil === "pl" ? "Lehçe değil" : "Türkçe değil");
+    if (new Set((metin.match(INGILIZCE) ?? []).map((x) => x.toLowerCase())).size >= 3) s.push("İngilizce");
+  }
   // Olgu denetimi: metindeki her yıl ve her özel ad, verilen olgularda geçmeli.
   for (const y of metin.match(/\b[12][0-9]{3}\b/g) ?? []) if (!olguMetni.includes(y)) s.push(`olgularda olmayan yıl: ${y}`);
   const kucuk = metin.toLocaleLowerCase("tr");
@@ -345,7 +354,7 @@ export function anlatiDogrula(istek, cikti, veri) {
   const deger = {};
   for (const k of sema.required) {
     deger[k] = metniDuzle(cikti[k]).replace(/\s+/g, " ").trim();
-    for (const h of metinSorunlari(cikti[k], olguMetni, veri)) hatalar.push(`${k}: ${h}`);
+    for (const h of metinSorunlari(cikti[k], olguMetni, veri, istek.dil ?? "tr")) hatalar.push(`${k}: ${h}`);
   }
   // "Tarihte öyle olmamıştı" anlatısı, motorun saydığı farklardan en az birinin adını anmalı; yoksa hiçbir şey anlatmıyordur.
   if (istek.tur === "sapma" && istek.olgular.farklar?.length && !hatalar.length) {

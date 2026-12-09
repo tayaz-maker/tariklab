@@ -13,7 +13,8 @@ import { m } from "./metin.js";
 
 /** Meşruiyet dayanağı ve mevsim → boyalı simge. */
 const MESRUIYET_SIMGESI = { hanedan: "hanedan", ulema: "din", gazi: "meshruiyet", halk: "halk" };
-const MEVSIM_SIMGESI = { ilkbahar: "ilkbahar", bahar: "ilkbahar", yaz: "yaz", güz: "sonbahar", sonbahar: "sonbahar", kış: "kis" };
+/** Mevsim kimliği (motor/cekirdek/gun.js MEVSIMLER) → simge. */
+const MEVSIM_SIMGESI = { ilkbahar: "ilkbahar", yaz: "yaz", guz: "sonbahar", kis: "kis" };
 
 function durumSatiri(s) {
   if (!s.hayatta) return m("durum.olu");
@@ -53,7 +54,7 @@ export function ustCubukKur(A, eylem) {
       { class: "v2-ust-satir" },
       (el.kimlik = h("button", { type: "button", class: "v2-kimlik", "data-is": "kimlik" })),
       (el.kaynak = h("div", { class: "v2-kaynaklar", role: "group", "aria-label": m("ust.kaynaklar") })),
-      (el.menu = h("button", { type: "button", class: "dgm dgm-koyu dgm-simge v2-menu-ac", "aria-label": "Menü", "aria-haspopup": "dialog", "data-is": "menu", onclick: () => eylem.menu?.() }, ikon("menu"))),
+      (el.menu = h("button", { type: "button", class: "dgm dgm-koyu dgm-simge v2-menu-ac", "aria-label": m("menu.baslik"), "aria-haspopup": "dialog", "data-is": "menu", onclick: () => eylem.menu?.() }, ikon("menu"))),
     ),
     (el.mesruiyet = h("div", { class: "v2-mesruiyet", role: "group", "aria-label": m("ust.mesruiyet"), "data-is": "mesruiyet" })),
   );
@@ -185,7 +186,7 @@ export function ustCubukKur(A, eylem) {
     el.tarih.setAttribute("aria-label", `${t.gunAd ?? t.zaman}, ${m("ust.mevsimNo", { n: t.turNo, toplam: t.turSayisi })}`);
     const engelli = Boolean(saat.engel);
     // Çark: mevsimin simgesi yalnız mevsim değişince kurulur; şerit oyunun geçen payını gösterir.
-    const mevsimKodu = MEVSIM_SIMGESI[(t.mevsimAd ?? "").toLocaleLowerCase("tr")] ?? "zaman";
+    const mevsimKodu = MEVSIM_SIMGESI[t.mevsim] ?? "zaman";
     if (el.mevsim.dataset.mevsim !== mevsimKodu) {
       el.mevsim.dataset.mevsim = mevsimKodu;
       doldur(el.mevsim, boyaliIkon(mevsimKodu, { madalyon: true }));

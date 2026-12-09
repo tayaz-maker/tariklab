@@ -55,7 +55,11 @@
   color: var(--metin-koyu-zemin);
 }
 
+/* Uzun ay adları ("1 September 1402", "28 października 1402"): dar şeritte tarih iki satıra iner, kutusundan taşmaz. */
 .v2-cark .v2-tarih-ana {
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
   font-family: var(--yazi-baslik);
   font-size: var(--boy-ara-baslik);
   color: var(--metin-baslik-koyu-zemin);
@@ -539,7 +543,8 @@ p.v2-cip {
   display: inline-flex;
   align-items: center;
   gap: var(--bosluk-2);
-  min-width: 0;
+  /* Kısa adlar ("Venice", "Genua") da dokunma hedefi boyunda kalır. */
+  min-width: min(100%, var(--dokunma));
   min-height: var(--dokunma);
   padding: 0;
   border: 0;
@@ -1562,5 +1567,48 @@ html[data-hareket="az"] *::after {
 
   .v2-olay-muhur {
     width: 2.5rem;
+  }
+}
+
+/* Dil seçici (dil-secici.js): açılış ekranının başında ve Menü > Ayarlar'da. Dil adları kendi dilinde yazılır. */
+.v2-dil-secici {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-1);
+}
+
+.v2-secim-dil {
+  justify-content: center;
+  margin-bottom: var(--bosluk-3);
+}
+
+.v2-dil-dugme {
+  min-width: 5.5rem;
+  min-height: var(--dokunma);
+  padding: 0 var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--dugme-ikincil-kenar);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-kart);
+  color: var(--metin);
+  font: var(--kalinlik-yari) var(--boy-kucuk) / var(--satir-sik) var(--yazi-govde);
+  cursor: pointer;
+}
+
+.v2-dil-dugme[aria-pressed="true"] {
+  border-color: var(--dugme-birincil-kenar);
+  background: var(--dugme-birincil-zemin);
+  color: var(--dugme-birincil-metin);
+  cursor: default;
+}
+
+.v2-dil-dugme:focus-visible {
+  outline: none;
+  box-shadow: var(--odak-halka);
+}
+
+/* En dar telefonlar (360 px altı): mevsim simgesi gizlenir (mevsim tarihin altında yazılıdır); tarih şeride sığar. */
+@media (max-width: 359.98px) {
+  .v2-cark-mevsim {
+    display: none;
   }
 }

@@ -1,0 +1,621 @@
+{
+ "_aciklama": "FETRET içerik çevirisi (en). Biçim oyun verisini izler; kimlikli diziler kimliğe göre nesnedir. Yalnız metin alanları yazılır (arayuz/v2/durum-adaptoru.js icerikCevirisiUygula). Faz A: oyun mekaniği metinleri, kişi ve yer adları; kartlar, sözler ve tarih notları sonraki adımda.",
+ "oyun": {
+  "senaryolar": {
+   "tarihi": {
+    "ad": "Historical Scenario",
+    "aciklama": "The morrow of the rout at Ankara: each prince starts where history put him, with the strength history gave him. Difficulty comes from the prince you choose.",
+    "sehzadeler": {
+     "suleyman": {
+      "ozet": "Master of Rumelia and of the officers of state; at Edirne. Starts strongest and gathers the most enemies."
+     },
+     "mehmed": {
+      "ozet": "At Amasya-Tokat, among the Turkmen beys of Rum. Starts small, grows steady."
+     },
+     "musa": {
+      "ozet": "The prince left in Timur's keeping; no province, no army. His road runs through Germiyan, Candar and Wallachia."
+     },
+     "isa": {
+      "ozet": "At Bursa and Karesi, squeezed between two elder brothers. In history, the first brother to fall."
+     }
+    }
+   },
+   "alternatif": {
+    "ad": "Alternative History",
+    "aciklama": "The four princes start with similar strength, spread differently. The one with a weakness gets a wider realm, the one with a strength a smaller one. This is a game rule; it did not happen this way.",
+    "sehzadeler": {
+     "suleyman": {
+      "ozet": "Master of Thrace, the Straits and Thessaloniki: rich provinces, a crowded court; cool relations with the ghazis."
+     },
+     "mehmed": {
+      "ozet": "Bey of Amasya and Tokat: two strong fortresses, a skilled commander, loyal Turkmens; a small realm."
+     },
+     "musa": {
+      "ozet": "Prince of western Rumelia and the march beys: many raiders, little order."
+     },
+     "isa": {
+      "ozet": "Master of western Anatolia from Bursa to Ankara: the widest realm, the least experience of war; neighbours on every side."
+     }
+    }
+   }
+  },
+  "zorluklar": {
+   "celebi": {
+    "ad": "Çelebi (easy)"
+   },
+   "sehzade": {
+    "ad": "Prince (normal)"
+   },
+   "padisah": {
+    "ad": "Padishah (hard)"
+   }
+  },
+  "makamlar": {
+   "vezir": {
+    "ad": "Vizier",
+    "etki": "Each point of administration raises revenue by 3%."
+   },
+   "kazasker": {
+    "ad": "Kadiasker",
+    "etki": "Feeds Ulema support; if learned, lowers the threshold for a fatwa."
+   },
+   "beylerbeyi": {
+    "ad": "Beylerbey",
+    "etki": "Each point of war raises battle strength by 2%."
+   },
+   "subasi": {
+    "ad": "Subashi",
+    "etki": "Speeds up your plots and exposes plots against you."
+   }
+  },
+  "ozellikler": {
+   "sadik": {
+    "ad": "Loyal",
+    "aciklama": "Does not easily leave his master; his loyalty changes slowly."
+   },
+   "donek": {
+    "ad": "Fickle",
+    "aciklama": "Takes sides as the wind blows; his loyalty is unsteady."
+   },
+   "hirsli": {
+    "ad": "Ambitious",
+    "aciklama": "Wants office; left without one, he sulks."
+   },
+   "tamahkar": {
+    "ad": "Greedy",
+    "aciklama": "Fond of gifts and a full treasury."
+   },
+   "gazi": {
+    "ad": "Ghazi",
+    "aciklama": "Wants holy war; dislikes pacts with Christian powers."
+   },
+   "dindar": {
+    "ad": "Pious",
+    "aciklama": "Heeds the word of the ulema; does not forget a brother's blood."
+   },
+   "kindar": {
+    "ad": "Vengeful",
+    "aciklama": "Both his favour and his grudges last long."
+   },
+   "temkinli": {
+    "ad": "Cautious",
+    "aciklama": "Stands beside whoever is strong."
+   },
+   "magrur": {
+    "ad": "Proud",
+    "aciklama": "Does not like to bow; does not recognise a weak ruler."
+   },
+   "halkci": {
+    "ad": "Man of the people",
+    "aciklama": "Looks to the people's support; cool towards the court grandees."
+   },
+   "comert": {
+    "ad": "Generous",
+    "aciklama": "His gifts win more hearts.",
+    "dayanak": "Game interpretation."
+   },
+   "zevke_duskun": {
+    "ad": "Pleasure-loving",
+    "aciklama": "Once his able vizier dies, he tends to let affairs slide.",
+    "dayanak": "The chroniclers show Süleyman at Edirne amid pleasure and revelry (WP-EDIRNE1410, WP-SULEYMAN)."
+   },
+   "sulhsever": {
+    "ad": "Peace-loving",
+    "aciklama": "His envoys are better received; the ghazis keep their distance.",
+    "dayanak": "The 1403 treaty and the policy of peace that followed (WP-GALLIPOLI)."
+   },
+   "sabirli": {
+    "ad": "Patient",
+    "aciklama": "His legitimacy is shaken less after a defeat.",
+    "dayanak": "Game interpretation."
+   },
+   "adil": {
+    "ad": "Just",
+    "aciklama": "His Divan pleases the people and the ulema more.",
+    "dayanak": "Game interpretation."
+   },
+   "sert": {
+    "ad": "Harsh",
+    "aciklama": "Raiders and commoners love him; old-established beys and viziers are wary of him.",
+    "dayanak": "He is said to have leaned on the raiders, dealt harshly with Christian neighbours and been abandoned by his beys (WP-SELYMBRIA, TDV-FETRET)."
+   },
+   "gazi_sehzade": {
+    "ad": "Ghazi prince",
+    "aciklama": "His raids bring more plunder.",
+    "dayanak": "Game interpretation."
+   },
+   "gururlu": {
+    "ad": "Proud elder",
+    "aciklama": "Trusts in being the elder brother; his offers of a pact are accepted less readily.",
+    "dayanak": "Game interpretation."
+   }
+  },
+  "siyasetler": {
+   "akin_serbest": {
+    "ad": "Free raiding on the marches",
+    "aciklama": "The raider beys strike the frontier as they please. Ghazis and march beys are pleased; Christian neighbours turn hostile."
+   },
+   "ahde_vefa": {
+    "ad": "Keeping faith with pacts",
+    "aciklama": "Pacts with Christian neighbours are kept with care. Envoys and merchants are pleased; the ghazis grumble."
+   },
+   "kul_ocagi": {
+    "ad": "Strengthen the household troops",
+    "aciklama": "Salaried household troops are increased. The army fights better but costs more; the march beys dislike a stronger centre."
+   },
+   "timar_bollugu": {
+    "ad": "Generous timars for the beys",
+    "aciklama": "Timars are handed out freely to the beys. The beys are bound to you; less revenue reaches the treasury."
+   },
+   "vakif_muafiyeti": {
+    "ad": "Exemptions for pious foundations",
+    "aciklama": "Madrasa and dervish-lodge foundations are freed from tax. Ulema support rises; revenue falls."
+   },
+   "avariz": {
+    "ad": "Extraordinary levies",
+    "aciklama": "Extra taxes are collected without pause on the pretext of war. The treasury fills; the people are crushed and unrest rises in the provinces."
+   },
+   "esnaf_berati": {
+    "ad": "Charters for the akhis and guilds",
+    "aciklama": "The craftsmen and akhis of the towns are granted privileges. Commoners and merchants are pleased; revenue falls a little."
+   },
+   "garibe_arka": {
+    "ad": "Stand by the peasant and the poor",
+    "aciklama": "The complaint of the villager and the poor is put before the word of the bey. The people are bound to you; the ulema and old-established beys cool."
+   }
+  },
+  "hizipler": {
+   "hanedan": {
+    "ad": "Dynasty and household",
+    "aciklama": "Viziers, court beys and the household. They look to who holds the throne, to the capital and to a brother's blood.",
+    "talepler": {
+     "makam": {
+      "ad": "Fill an empty office",
+      "metin": "Let no work of the Divan go without a master; seat a worthy man in one of the offices."
+     },
+     "ihsan": {
+      "ad": "Bestow a gift on the household",
+      "metin": "Win over one of your viziers or beys with a gift."
+     }
+    }
+   },
+   "ulema": {
+    "ad": "Ulema",
+    "aciklama": "Kadis, madrasa teachers and sheikhs. They look to foundations, to justice and to whom you make pacts with.",
+    "talepler": {
+     "vakif": {
+      "ad": "Endow a foundation",
+      "metin": "Endow a mosque, a madrasa and a soup kitchen in one of the provinces."
+     },
+     "divan": {
+      "ad": "Hold the Divan, dispense justice",
+      "metin": "Gather the Divan; let the suits be heard and right find its place."
+     }
+    }
+   },
+   "gazi": {
+    "ad": "Ghazis",
+    "aciklama": "March beys and raiders. They look to raids, victory and plunder.",
+    "talepler": {
+     "akin": {
+      "ad": "Allow a raid",
+      "metin": "The raiders have saddled their horses; send a raid beyond the frontier."
+     },
+     "ihsan": {
+      "ad": "Bestow a gift on the march beys",
+      "metin": "Win over one of the march beys with a gift."
+     }
+    }
+   },
+   "halk": {
+    "ad": "Commoners",
+    "aciklama": "Townsfolk, villagers and craftsmen. They look to the burden of tax, to plunder and to justice.",
+    "talepler": {
+     "divan": {
+      "ad": "Hold the Divan, hear complaints",
+      "metin": "Gather the Divan; let the subjects bring their complaints before the ruler."
+     },
+     "han": {
+      "ad": "Build a caravanserai and a bedesten",
+      "metin": "Build a caravanserai and a covered market in one of the provinces; let the bazaar come alive."
+     }
+    }
+   }
+  },
+  "hedefler": {
+   "s1": {
+    "ad": "Order in Edirne",
+    "aciklama": "Fill at least three of the four offices of the Divan."
+   },
+   "s2": {
+    "ad": "Win at the table",
+    "aciklama": "Make a pact or a marriage tie with at least two Christian powers."
+   },
+   "s3": {
+    "ad": "Rein in the marches",
+    "aciklama": "Have Evrenos, Paşa Yiğit and Mihaloğlu on your side at the same time."
+   },
+   "s4": {
+    "ad": "Bursa, throne of the fathers",
+    "aciklama": "Take Bursa."
+   },
+   "s5": {
+    "ad": "The Anatolian shore",
+    "aciklama": "Hold at least four provinces in Anatolia."
+   },
+   "s6": {
+    "ad": "Win the ghazis' hearts",
+    "aciklama": "Raise Ghazi legitimacy to 55."
+   },
+   "s7": {
+    "ad": "The last rival",
+    "aciklama": "Have only one brother left alive."
+   },
+   "s8": {
+    "ad": "Emir of both shores",
+    "aciklama": "Hold fourteen provinces."
+   },
+   "m1": {
+    "ad": "Gather Rum",
+    "aciklama": "Hold Amasya and Tokat-Sivas, and bring Mezid Bey to your side."
+   },
+   "m2": {
+    "ad": "The gate of Ankara",
+    "aciklama": "Take Ankara."
+   },
+   "m3": {
+    "ad": "In-laws of Dulkadir",
+    "aciklama": "Make a marriage tie or a pact with the Dulkadirids."
+   },
+   "m4": {
+    "ad": "Accession at Bursa",
+    "aciklama": "Take Bursa and proclaim your rule."
+   },
+   "m5": {
+    "ad": "Gather Anatolia",
+    "aciklama": "Hold at least seven provinces in Anatolia."
+   },
+   "m6": {
+    "ad": "Calm the beyliks",
+    "aciklama": "Make a pact or a marriage tie with at least two of the Anatolian beyliks."
+   },
+   "m7": {
+    "ad": "Open the Straits",
+    "aciklama": "Find a friend who will lend you ships, or take Gallipoli."
+   },
+   "m8": {
+    "ad": "Set foot in Rumelia",
+    "aciklama": "Hold a province in Rumelia."
+   },
+   "u1": {
+    "ad": "Out of custody",
+    "aciklama": "Hold a province in your own name."
+   },
+   "u2": {
+    "ad": "Beyond the Danube",
+    "aciklama": "Make a pact or a marriage tie with Wallachia."
+   },
+   "u3": {
+    "ad": "The raiders' heart",
+    "aciklama": "Bring Mihaloğlu Mehmed Bey to your side."
+   },
+   "u4": {
+    "ad": "March beys at your side",
+    "aciklama": "Have at least three of Evrenos, Paşa Yiğit, Mihaloğlu and Sinan Bey on your side."
+   },
+   "u5": {
+    "ad": "The throne of Edirne",
+    "aciklama": "Take Edirne."
+   },
+   "u6": {
+    "ad": "The sheikh's blessing",
+    "aciklama": "Make Sheikh Bedreddin your kadiasker."
+   },
+   "u7": {
+    "ad": "At the gates of Constantinople",
+    "aciklama": "While holding Edirne and Gallipoli, raise at least sixty companies."
+   },
+   "u8": {
+    "ad": "Master of both shores",
+    "aciklama": "Hold six provinces in Rumelia and one in Anatolia."
+   },
+   "i1": {
+    "ad": "Hold Bursa",
+    "aciklama": "Still hold Bursa in the autumn of 1404."
+   },
+   "i2": {
+    "ad": "Shoulder to shoulder with the beys",
+    "aciklama": "Make a pact or a marriage tie with at least two of the Anatolian beyliks."
+   },
+   "i3": {
+    "ad": "Coin and sermon",
+    "aciklama": "Proclaim your rule."
+   },
+   "i4": {
+    "ad": "Sultanönü and Kocaeli",
+    "aciklama": "Take Eskişehir and Kocaeli."
+   },
+   "i5": {
+    "ad": "Stop Mehmed",
+    "aciklama": "Win a battle against Mehmed Çelebi."
+   },
+   "i6": {
+    "ad": "Western Anatolia is yours",
+    "aciklama": "Hold Bursa, Karesi, Kocaeli, Eskişehir and Bolu."
+   },
+   "i7": {
+    "ad": "Turn fate aside",
+    "aciklama": "Live to see the autumn of 1407."
+   },
+   "i8": {
+    "ad": "Lord of Anatolia",
+    "aciklama": "Hold at least seven provinces in Anatolia."
+   },
+   "s9": {
+    "ad": "The fortress of Ankara",
+    "aciklama": "Capture Ankara."
+   },
+   "s10": {
+    "ad": "Drive back Musa",
+    "aciklama": "Win a pitched battle against Musa."
+   },
+   "s11": {
+    "ad": "A full treasury",
+    "aciklama": "Gather at least 40 akçe in your treasury."
+   },
+   "s12": {
+    "ad": "Outlive 1411",
+    "aciklama": "Still be a ruler after March 1411. In history Süleyman died in February 1411."
+   },
+   "m9": {
+    "ad": "Ulubat",
+    "aciklama": "Win a pitched battle against İsa by the end of 1405."
+   },
+   "m10": {
+    "ad": "Battle at Yenişehir",
+    "aciklama": "Win a pitched battle against Süleyman. In history Mehmed withdrew from Yenişehir without a fight."
+   },
+   "m11": {
+    "ad": "Share with Süleyman",
+    "aciklama": "Make a pact with your elder brother Süleyman."
+   },
+   "m12": {
+    "ad": "Into Edirne early",
+    "aciklama": "Capture Edirne by the end of 1410. In history Mehmed entered Edirne in 1413."
+   },
+   "u9": {
+    "ad": "First victory",
+    "aciklama": "Win a pitched battle against Süleyman."
+   },
+   "u10": {
+    "ad": "A pact with Venice",
+    "aciklama": "Make a pact or a marriage tie with Venice."
+   },
+   "u11": {
+    "ad": "Win at Çamurlu",
+    "aciklama": "Win a pitched battle against Mehmed. In history Musa was defeated at Çamurlu."
+   },
+   "u12": {
+    "ad": "Peace with the beys",
+    "aciklama": "After 1412, still have at least three of the four march beys on your side. In history the beys abandoned Musa."
+   },
+   "i9": {
+    "ad": "Settle in Bursa",
+    "aciklama": "Capture Bursa by the end of March 1403."
+   },
+   "i10": {
+    "ad": "Karesi",
+    "aciklama": "Capture Karesi."
+   },
+   "i11": {
+    "ad": "The lands of the yarlık",
+    "aciklama": "Hold Bursa and Karesi at the same time."
+   },
+   "i12": {
+    "ad": "An elder brother's support",
+    "aciklama": "Make a pact with your elder brother Süleyman."
+   }
+  },
+  "sehzadeler": {
+   "suleyman": {
+    "ad": "Emir Süleyman"
+   },
+   "mehmed": {
+    "ad": "Mehmed Çelebi"
+   },
+   "musa": {
+    "ad": "Musa Çelebi"
+   },
+   "isa": {
+    "ad": "İsa Çelebi"
+   }
+  },
+  "aile": {
+   "kasim": {
+    "ad": "Kasım Çelebi"
+   },
+   "fatma": {
+    "ad": "Fatma Hatun"
+   },
+   "orhan": {
+    "ad": "Orhan Çelebi"
+   },
+   "murad": {
+    "ad": "Murad"
+   }
+  },
+  "aktorler": {
+   "candarli_ali": {
+    "ad": "Çandarlı Ali Paşa"
+   },
+   "candarli_ibrahim": {
+    "ad": "Çandarlı İbrahim Paşa"
+   },
+   "bayezid_pasa": {
+    "ad": "Bayezid Paşa of Amasya"
+   },
+   "imamzade_halil": {
+    "ad": "İmamzade Halil Paşa"
+   },
+   "kor_sah_melik": {
+    "ad": "Kör Şah Melik"
+   },
+   "eyne_bey": {
+    "ad": "Eyne Bey"
+   },
+   "hasan_aga": {
+    "ad": "Hasan Ağa, Agha of the Janissaries"
+   },
+   "koyun_musasi": {
+    "ad": "Koyun Musası"
+   },
+   "evrenos": {
+    "ad": "Evrenos Bey"
+   },
+   "mihaloglu_mehmed": {
+    "ad": "Mihaloğlu Mehmed Bey"
+   },
+   "pasa_yigit": {
+    "ad": "Paşa Yiğit Bey"
+   },
+   "sinan_bey": {
+    "ad": "Sinan Bey of Trikala"
+   },
+   "sari_timurtas": {
+    "ad": "Sarı Timurtaş Paşa"
+   },
+   "umur_bey": {
+    "ad": "Umur Bey, son of Timurtaş Paşa"
+   },
+   "mezid_bey": {
+    "ad": "Mezid Bey"
+   },
+   "seyh_bedreddin": {
+    "ad": "Sheikh Bedreddin"
+   },
+   "fazlullah": {
+    "ad": "Fazlullah, kadi of Gebze"
+   },
+   "ahmedi": {
+    "ad": "Ahmedî the poet"
+   },
+   "bursa_tuccarlari": {
+    "ad": "Merchants of Bursa"
+   },
+   "rumeli_tuccarlari": {
+    "ad": "Merchants of Edirne and Gallipoli"
+   },
+   "bizans": {
+    "ad": "Byzantium (Emperor Manuel)"
+   },
+   "sirbistan": {
+    "ad": "Serbia (Despot Stefan)"
+   },
+   "eflak": {
+    "ad": "Wallachia (Voivode Mircea)"
+   },
+   "venedik": {
+    "ad": "Venice"
+   },
+   "ceneviz": {
+    "ad": "Genoa"
+   },
+   "karaman": {
+    "ad": "Karamanids (Mehmed Bey)"
+   },
+   "germiyan": {
+    "ad": "Germiyanids (Yakub II)"
+   },
+   "candar": {
+    "ad": "Candarids (İsfendiyar Bey)"
+   },
+   "aydin": {
+    "ad": "İzmiroğlu Cüneyd Bey"
+   },
+   "saruhan_mentese": {
+    "ad": "Beys of Saruhan and Menteşe"
+   },
+   "dulkadir": {
+    "ad": "Dulkadirids (Nasireddin Mehmed)"
+   }
+  },
+  "bolgeler": {
+   "edirne": {
+    "ad": "Edirne and Thrace",
+    "kisa": "Edirne"
+   },
+   "gelibolu": {
+    "ad": "Gallipoli",
+    "kisa": "Gallipoli"
+   },
+   "filibe": {
+    "ad": "Filibe (Plovdiv)",
+    "kisa": "Filibe"
+   },
+   "sofya": {
+    "ad": "Sofia",
+    "kisa": "Sofia"
+   },
+   "nigbolu": {
+    "ad": "Nicopolis and the Danube",
+    "kisa": "Nicopolis"
+   },
+   "silistre": {
+    "ad": "Silistra and Dobruja",
+    "kisa": "Silistra"
+   },
+   "uskup": {
+    "ad": "Skopje marches",
+    "kisa": "Skopje"
+   },
+   "serez": {
+    "ad": "Serres and Macedonia",
+    "kisa": "Serres"
+   },
+   "selanik": {
+    "ad": "Thessaloniki",
+    "kisa": "Thessaloniki"
+   },
+   "tirhala": {
+    "ad": "Trikala (Thessaly)",
+    "kisa": "Trikala"
+   },
+   "kocaeli": {
+    "ad": "Kocaeli (İzmit)",
+    "kisa": "Kocaeli"
+   },
+   "sivas": {
+    "ad": "Tokat and Sivas",
+    "kisa": "Tokat"
+   }
+  },
+  "bogazlar": [
+   {
+    "ad": "Dardanelles"
+   },
+   {
+    "ad": "Bosporus"
+   }
+  ]
+ }
+}

@@ -1,12 +1,17 @@
-import { DILLER, KAYNAK_DIL, ceviriciOlustur, dilGecerli } from "../motor/cekirdek/ceviri.js";
+import { DILLER, KAYNAK_DIL, YEREL, ceviriciOlustur, dilGecerli } from "../motor/cekirdek/ceviri.js";
+
+export { DILLER, KAYNAK_DIL, YEREL, dilGecerli };
 
 /**
  * Arayüzün dil katmanı. Sözlükler (`dil/tr.json`, `en.json`, `pl.json`) açılışta bir kez yüklenir; etkin dil
  * adres satırındaki `?dil=` değerinden, yoksa kayıtlı tercihten, o da yoksa Türkçeden gelir.
- * Arayüzün tamamı henüz sözlüğe taşınmadı: dil seçici, metinlerin hepsi taşınınca açılacak. O güne dek
- * `?dil=en` ve `?dil=pl` yalnız sözlüğe taşınmış parçaları (etki ve etken ipuçları, süreler) çevirir.
+ * Yeni arayüzün (arayuz/v2) bütün metinleri bu sözlüklerdedir (`v2.` önekli anahtarlar); dil seçici açılış ekranında ve
+ * Menü > Ayarlar'dadır. `?dil=` adres değeri kayıtlı tercihin önüne geçer ama tercihi değiştirmez; seçiciyle seçilen
+ * dil `tariklab.fetret.dil` anahtarına yazılır. Oyun içeriğinin çevirisi (kartlar, adlar) ayrı dosyalardadır
+ * (`veri/ceviri/<dil>.json`, durum-adaptoru.js > icerikCevirisiUygula).
  */
-const ANAHTAR = "tariklab.fetret.dil";
+export const DIL_ANAHTARI = "tariklab.fetret.dil";
+const ANAHTAR = DIL_ANAHTARI;
 let sozlukler = { [KAYNAK_DIL]: {} };
 let cevirici = ceviriciOlustur(sozlukler, KAYNAK_DIL);
 

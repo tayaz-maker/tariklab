@@ -12,11 +12,13 @@ import { cekmeceKur } from "./cekmece.js";
 import { panellerKur } from "./paneller.js";
 import { pencereKur } from "./pencere.js";
 import { haritaBolumuKur, haritaModuluYukle } from "./harita-bolmesi.js";
-import { m } from "./metin.js";
+import { DIL_ANAHTARI, dil, m } from "./metin.js";
 
 const BILDIRIM_SURESI = 5200;
 /** "Hareketi azalt" tercihi (Ayarlar penceresi): html[data-hareket="az"] canlandırmaları kapatır. */
 const HAREKET_ANAHTARI = "tariklab.fetret.v2.hareket";
+/** Dil değişince sayfa yeniden açılır; bu oturum işareti varsa açılışta otomatik kayıttan sürdürülür. */
+const DIL_SURDUR_ANAHTARI = "tariklab.fetret.v2.dilSurdur";
 
 function guvenliDepo() {
   try {
@@ -160,7 +162,8 @@ function bildirimAlaniKur(kok) {
 }
 
 export async function baslat(kok = document.getElementById("v2-kok")) {
-  doldur(kok, h("p", { class: "v2-yukleniyor", role: "status" }, m("uygulama.yukleniyor")));
+  // Sözlük henüz yüklenmedi: sayfanın kendi "yükleniyor" satırı (index.html) kalır.
+  if (!kok.childElementCount) kok.append(h("p", { class: "v2-yukleniyor", role: "status" }, "…"));
   // Harita modülü (veri ve biçemiyle) seçim ekranı açıkken iner; yüklenemezse harita bölmesi hatayı kendisi gösterir.
   haritaModuluYukle(location.search).catch(() => {});
   const depo = guvenliDepo();
@@ -168,7 +171,8 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
   try {
     A = await yukle({ sorgu: location.search, depo });
   } catch (hata) {
-    doldur(kok, h("p", { class: "v2-hata", role: "alert" }, m("uygulama.hata", { hata: hata.message })));
+    const metin = m("uygulama.hata", { hata: hata.message });
+    doldur(kok, h("p", { class: "v2-hata", role: "alert" }, metin === "uygulama.hata" ? hata.message : metin));
     throw hata;
   }
   try {
@@ -176,8 +180,34 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
   } catch {
     /* depo okunamadı: aygıtın ayarı geçerli */
   }
+  // Etkin dil: sayfanın dili (ekran okuyucu, heceleme, yazı tipi seçimi). Sekme başlığı (index.html) dilden bağımsızdır.
+  document.documentElement.lang = dil();
+  for (const el of document.querySelectorAll(".v2-yukleniyor")) el.textContent = m("uygulama.yukleniyor");
   ipucuKur(document.body);
   const bildir = bildirimAlaniKur(document.body);
+
+  /**
+   * Dil seçici (açılış ekranı, Ayarlar): tercih yazılır, oyun sürüyorsa otomatik kayda alınır ve sayfa yeni dille
+   * yeniden açılır (sözlük ve içerik çevirisi baştan yüklenir); açılışta kayıttan sürdürülür. Adreste `?dil=` varsa o
+   * da yeni dile çevrilir (yoksa adres değeri kayıtlı tercihin önüne geçerdi).
+   */
+  function diliDegistir(kod) {
+    try {
+      depo?.setItem(DIL_ANAHTARI, kod);
+    } catch {
+      /* depo kapalı: yalnız adres değeriyle geçerli */
+    }
+    const adres = new URL(location.href);
+    if (adres.searchParams.has("dil") || !depo) adres.searchParams.set("dil", kod);
+    if (oyun && !A.ustCubuk()?.sonuc && A.otomatikKaydetSimdi()) {
+      try {
+        sessionStorage.setItem(DIL_SURDUR_ANAHTARI, "1");
+      } catch {
+        /* oturum deposu kapalı: açılış ekranındaki "Kaldığın yerden sürdür" kalır */
+      }
+    }
+    location.replace(adres.href);
+  }
 
   let oyun = null; // oyun ekranının parçaları
   let sonAyar = null;
@@ -195,6 +225,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
         return r;
       },
       // Kayıtlı oyun açılış ekranından da açılır: otomatik kayıt ("otomatik") ya da dolu bir yuva.
+      dilDegistir: diliDegistir,
       yukle: (yuva) => {
         const r = yuva === "otomatik" ? A.otomatikYukle() : A.kayitYukle(yuva);
         if (r.tamam) {
@@ -262,6 +293,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
         sonAyar = null;
         saatiYurut();
       },
+      dilDegistir: diliDegistir,
       hareketAyarla: (az) => {
         if (az) document.documentElement.dataset.hareket = "az";
         else delete document.documentElement.dataset.hareket;
@@ -372,8 +404,16 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     if (document.hidden && A.saatDurumu()?.calisiyor) A.oynatDuraklat();
   });
 
+  let surdur = false;
+  try {
+    surdur = sessionStorage.getItem(DIL_SURDUR_ANAHTARI) === "1";
+    sessionStorage.removeItem(DIL_SURDUR_ANAHTARI);
+  } catch {
+    surdur = false;
+  }
   const url = A.urlBaslangici(location.search);
-  if (url && A.yeniOyun(url).tamam) {
+  if (surdur && A.otomatikYukle().tamam) oyunEkrani();
+  else if (url && A.yeniOyun(url).tamam) {
     sonAyar = url;
     oyunEkrani();
   } else secimEkrani();

@@ -1,7 +1,8 @@
 // FETRET arayüz v2 mobil test matrisi: v2 kabuğu (arayuz/v2/index.html?v2=1) dokuz ekran boyunda (ve incelemeden
 // eklenen iki dar yatay telefonda: 568x320, 480x320), altı durumda açılır; bu iki dar yatay telefonda bir de yük
 // durumu denetlenir. Sonra davranış denetimleri ve öz sınama.
-// Kullanım: node scripts/fetret-mobil-matris.mjs [--serve public] [--shots <klasör>] [--boy 390x844] [--sehzade musa]
+// Kullanım: node scripts/fetret-mobil-matris.mjs [--serve public] [--shots <klasör>] [--boy 390x844] [--sehzade musa] [--dil en]
+// --dil (tr | en | pl): arayüz o dilde açılır (?dil=); bütün denetimler aynıdır. Sürüm 3'ten beri CI üç dilde koşar.
 //
 // Durumlar (her boyda):
 //   senaryo başlangıç akışının 1. adımı: iki senaryo kartı
@@ -66,6 +67,9 @@ const arg = (ad, varsayilan) => {
   return i > 0 ? process.argv[i + 1] : varsayilan;
 };
 const kok = resolve(arg("serve", "public"));
+const DIL = arg("dil", null);
+assert.ok(DIL === null || ["tr", "en", "pl"].includes(DIL), `bilinmeyen dil: ${DIL}`);
+const DIL_EKI = DIL ? `&dil=${DIL}` : "";
 const cikti = resolve(arg("shots", resolve(process.env.RUNNER_TEMP || "work", "screenshots", "fetret", "v2-matris")));
 mkdirSync(cikti, { recursive: true });
 
@@ -545,7 +549,7 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
   sayfa.on("response", (r) => r.status() >= 400 && hatalar.push(`yanıt ${r.status()}: ${r.url()}`));
 
   // 1) başlangıç akışı: senaryo seçimi, sonra şehzade seçimi
-  await sayfa.goto(`${adres}?v2=1`, { waitUntil: "load" });
+  await sayfa.goto(`${adres}?v2=1${DIL_EKI}`, { waitUntil: "load" });
   await sayfa.waitForSelector("[data-is=senaryo-tarihi]", { timeout: 15000 });
   await otur(sayfa);
   tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "senaryo", oyun: false, sonuc })));
@@ -565,7 +569,7 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
   assert.equal(await sayfa.isVisible(`[data-sehzade=${sehzade}] .v2-yer-tutucu`), false, `${g}x${y}: yer tutucu yok`);
 
   // 2) oyun: olay penceresi
-  await sayfa.goto(`${adres}?v2=1&sehzade=${sehzade}&tohum=${TOHUM}`, { waitUntil: "load" });
+  await sayfa.goto(`${adres}?v2=1${DIL_EKI}&sehzade=${sehzade}&tohum=${TOHUM}`, { waitUntil: "load" });
   await sayfa.waitForSelector("[data-is=oyun]", { timeout: 15000 });
   await otur(sayfa);
   // Harita açılışı: Güçler listesi dar ya da basık bölmede kapalı başlar; açık başladığı yerde haritayı örtmez.
@@ -729,7 +733,7 @@ const davranis = [];
   const hatalar = [];
   sayfa.on("pageerror", (h) => hatalar.push(`sayfa: ${h.message}`));
   sayfa.on("console", (m) => m.type() === "error" && hatalar.push(`konsol: ${m.text()}`));
-  await sayfa.goto(`${adres}?v2=1&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
+  await sayfa.goto(`${adres}?v2=1${DIL_EKI}&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
   await sayfa.waitForSelector("[data-is=olay-penceresi]", { timeout: 15000 });
   await otur(sayfa);
   const dinleyici0 = await sayfa.evaluate(() => window.__matrisDinleyici());
@@ -854,7 +858,7 @@ const davranis = [];
 {
   const baglam = await tarayici.newContext({ viewport: { width: 480, height: 320 }, deviceScaleFactor: 1 });
   const sayfa = await baglam.newPage();
-  await sayfa.goto(`${adres}?v2=1&sehzade=suleyman&tohum=${TOHUM}`, { waitUntil: "load" });
+  await sayfa.goto(`${adres}?v2=1${DIL_EKI}&sehzade=suleyman&tohum=${TOHUM}`, { waitUntil: "load" });
   await sayfa.waitForSelector("[data-is=oyun]", { timeout: 15000 });
   if (await sayfa.$("[data-is=karar-sakla]")) await sayfa.click("[data-is=karar-sakla]");
   await otur(sayfa);
@@ -885,7 +889,7 @@ const davranis = [];
 {
   const baglam = await tarayici.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
   const sayfa = await baglam.newPage();
-  await sayfa.goto(`${adres}?v2=1&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
+  await sayfa.goto(`${adres}?v2=1${DIL_EKI}&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
   await sayfa.waitForSelector("[data-is=oyun]", { timeout: 15000 });
   if (await sayfa.$("[data-is=karar-sakla]")) await sayfa.click("[data-is=karar-sakla]");
   await otur(sayfa);
@@ -969,7 +973,7 @@ sonuc.push({ davranis: davranis.join("; ") });
 {
   const baglam = await tarayici.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
   const sayfa = await baglam.newPage();
-  await sayfa.goto(`${adres}?v2=1&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
+  await sayfa.goto(`${adres}?v2=1${DIL_EKI}&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
   await sayfa.waitForSelector("[data-is=oyun]", { timeout: 15000 });
   if (await sayfa.$("[data-is=karar-sakla]")) await sayfa.click("[data-is=karar-sakla]");
   await otur(sayfa);
@@ -1118,7 +1122,7 @@ sonuc.push({ davranis: davranis.join("; ") });
   // Yatay telefonda üç satıra inen üst çubuk (üst çubuğa iki tam satırlık öğe eklenir: bugünkü motorda çubuk tek satırdır).
   const yatay = await tarayici.newContext({ viewport: { width: 568, height: 320 }, deviceScaleFactor: 1 });
   const s2 = await yatay.newPage();
-  await s2.goto(`${adres}?v2=1&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
+  await s2.goto(`${adres}?v2=1${DIL_EKI}&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
   await s2.waitForSelector("[data-is=oyun]", { timeout: 15000 });
   if (await s2.$("[data-is=karar-sakla]")) await s2.click("[data-is=karar-sakla]");
   await otur(s2);
@@ -1139,7 +1143,7 @@ sonuc.push({ davranis: davranis.join("; ") });
   // Olay sahnesi: eski şerit görünümü (kırpılan sahne) ve başlığın üstüne binen sahne yakalanmalı.
   const genis = await tarayici.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   const s3 = await genis.newPage();
-  await s3.goto(`${adres}?v2=1&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
+  await s3.goto(`${adres}?v2=1${DIL_EKI}&sehzade=mehmed&tohum=${TOHUM}`, { waitUntil: "load" });
   await s3.waitForSelector("[data-is=olay-penceresi] .v2-olay-bant-sahne img", { timeout: 15000 });
   await s3.waitForFunction(() => document.querySelector("[data-is=olay-penceresi] .v2-olay-bant-sahne img").complete, null, { timeout: 15000 });
   assert.deepEqual(await s3.evaluate(sahneDenetle), [], "öz sınama: temiz sahne kusurlu sayıldı");

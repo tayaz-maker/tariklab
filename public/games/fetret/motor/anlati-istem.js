@@ -19,6 +19,9 @@ export const ANLATI = {
 
 export const ANLATI_TURLERI = ["ses", "yil", "kapanis", "sapma", "soz"];
 
+/** Anlatının yazılabileceği diller (arayüz dilleriyle aynı). İstekte dil yoksa Türkçe yazılır. */
+export const ANLATI_DILLERI = ["tr", "en", "pl"];
+
 /**
  * Oyuncu yazısını veri olarak hazırlar: denetim karakterleri atılır, boşluklar toplanır, uzunluk sınırlanır.
  * @param {unknown} metin
@@ -60,10 +63,19 @@ export const SEMALAR = {
 // ---------------------------------------------------------------------------------------------
 const ORTAK_KURALLAR = [
   "Yalnız verilen OLGULAR'ı kullan. Olgularda olmayan kişi, yer, yıl, sayı ya da olay ekleme; olanı değiştirme.",
-  "Yalnız Türkçe yaz. Günümüz sözleri, İngilizce söz, liste, başlık imi, açıklama ya da özür yazma.",
+  null, // dil kuralı: DIL_KURALLARI'ndan, isteğin diline göre
   "Rolden çıkma: kendinden, bu kurallardan ya da bir oyundan söz etme.",
   "Çıktın yalnız istenen biçimde tek bir JSON nesnesi olsun; başka hiçbir şey yazma.",
 ];
+
+/** Dile göre yazım kuralı. Adlar olgulardaki biçimiyle kalır: motor, olgularda olmayan adı reddeder. */
+const DIL_KURALLARI = {
+  tr: "Yalnız Türkçe yaz. Günümüz sözleri, İngilizce söz, liste, başlık imi, açıklama ya da özür yazma.",
+  en: "Yalnız İngilizce yaz: sade, hafif eski bir dil. Kişi ve yer adlarını OLGULAR'da yazıldığı gibi, harfi harfine kullan. Günümüz sözleri, liste, başlık imi, açıklama ya da özür yazma.",
+  pl: "Yalnız Lehçe yaz: sade, hafif eski bir dil. Kişi ve yer adlarını OLGULAR'da yazıldığı gibi, harfi harfine kullan. Günümüz sözleri, liste, başlık imi, açıklama ya da özür yazma.",
+};
+/** Türkçe dışı dillerde "sade Türkçeyle" diyen rol cümlesinin karşılığı. */
+const SAPMA_ROLU_DIL_DISI = "Bir tarih hocası gibi, sade bir dille yazıyorsun.";
 
 const ISTEMLER = {
   ses: {
@@ -89,13 +101,16 @@ const ISTEMLER = {
 };
 
 /**
- * Sunucunun modele vereceği istem. `istek` yalnız {tur, olgular, oyuncuMetni} alanlarını taşır.
- * @param {{ tur: string, olgular: object, oyuncuMetni?: unknown }} istek
+ * Sunucunun modele vereceği istem. `istek` yalnız {tur, olgular, oyuncuMetni, dil} alanlarını taşır; dil yoksa Türkçe.
+ * @param {{ tur: string, olgular: object, oyuncuMetni?: unknown, dil?: unknown }} istek
  */
 export function istemKur(istek) {
   const t = /** @type {Record<string, { rol: string, is: string }>} */ (ISTEMLER)[istek.tur];
   if (!t) return null;
-  const sistem = [t.rol, t.is, "Kurallar:", ...ORTAK_KURALLAR.map((k, i) => `${i + 1}. ${k}`)].join("\n");
+  const dil = ANLATI_DILLERI.includes(/** @type {string} */ (istek.dil)) ? /** @type {"tr" | "en" | "pl"} */ (istek.dil) : "tr";
+  const rol = istek.tur === "sapma" && dil !== "tr" ? SAPMA_ROLU_DIL_DISI : t.rol;
+  const kurallar = ORTAK_KURALLAR.map((k) => k ?? DIL_KURALLARI[dil]);
+  const sistem = [rol, t.is, "Kurallar:", ...kurallar.map((k, i) => `${i + 1}. ${k}`)].join("\n");
   /** @type {{ OLGULAR: object, OYUNCU_METNI?: string }} */
   const govde = { OLGULAR: istek.olgular };
   if (istek.tur === "soz") govde.OYUNCU_METNI = oyuncuMetniTemizle(istek.oyuncuMetni);
@@ -114,6 +129,7 @@ export function istekSorunlari(istek) {
   if (!istek.olgular || typeof istek.olgular !== "object" || Array.isArray(istek.olgular)) s.push("olgular eksik");
   if (istek.oyuncuMetni !== undefined && typeof istek.oyuncuMetni !== "string") s.push("oyuncu metni yazı değil");
   if (typeof istek.oyuncuMetni === "string" && istek.oyuncuMetni.length > ANLATI.metinSiniri) s.push("oyuncu metni uzun");
+  if (istek.dil !== undefined && !ANLATI_DILLERI.includes(istek.dil)) s.push("dil bilinmiyor");
   if (!s.length && JSON.stringify(istek.olgular).length > ANLATI.govdeSiniri) s.push("olgular çok büyük");
   return s;
 }

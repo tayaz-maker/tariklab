@@ -351,3 +351,33 @@ test("hazır vakayiname üslubu: şehzade üçüncü kişiyle anlatılır, özel
   }
   assert.ok(bolum >= 40, `yalnız ${bolum} bölüm denetlendi`);
 });
+
+test("anlatı dili: istem ve denetim isteğin diline göre kurulur; dil yoksa Türkçe, bilinmeyen dil reddedilir", () => {
+  assert.deepEqual(M.ANLATI_DILLERI, ["tr", "en", "pl"]);
+  for (const tur of M.ANLATI_TURLERI) {
+    const varsayilan = M.istemKur({ tur, olgular: { a: 1 } });
+    assert.equal(M.istemKur({ tur, olgular: { a: 1 }, dil: "tr" }).sistem, varsayilan.sistem, "Türkçe istem dil verilince de aynı kalmalı");
+    const en = M.istemKur({ tur, olgular: { a: 1 }, dil: "en" }).sistem;
+    const pl = M.istemKur({ tur, olgular: { a: 1 }, dil: "pl" }).sistem;
+    assert.ok(en.includes("Yalnız İngilizce yaz") && !en.includes("Yalnız Türkçe") && !en.includes("sade Türkçeyle"), `${tur}: İngilizce istem`);
+    assert.ok(pl.includes("Yalnız Lehçe yaz") && !pl.includes("Yalnız Türkçe") && !pl.includes("sade Türkçeyle"), `${tur}: Lehçe istem`);
+    assert.ok(en.includes("harfi harfine") && pl.includes("harfi harfine"), "adlar olgulardaki gibi kalmalı");
+  }
+  assert.deepEqual(M.istekSorunlari({ tur: "ses", olgular: {}, dil: "pl" }), []);
+  for (const kotu of ["de", "", 5, null]) assert.ok(M.istekSorunlari({ tur: "ses", olgular: {}, dil: kotu }).length, `dil ${kotu} reddedilmeli`);
+
+  const olgu = JSON.stringify({ konusan: "Evrenos Bey", muhatap: "Süleyman", yil: 1403 });
+  const ingilizce = "Long may your fortune stand, Süleyman; my sword and my goods are yours, and I will not turn from this road in 1403.";
+  const lehce = "Niech twoja pomyślność trwa, Süleyman; mój miecz i moje dobra są twoje, a z tej drogi nie zawrócę w roku 1403.";
+  assert.deepEqual(M.metinSorunlari(ingilizce, olgu, veri, "en"), []);
+  assert.deepEqual(M.metinSorunlari(lehce, olgu, veri, "pl"), []);
+  assert.ok(M.metinSorunlari(ingilizce, olgu, veri, "tr").length, "Türkçe istenip İngilizce gelen metin reddedilmeli");
+  assert.ok(M.metinSorunlari(lehce, olgu, veri, "en").includes("İngilizce değil"));
+  assert.ok(M.metinSorunlari(ingilizce, olgu, veri, "pl").includes("Lehçe değil"));
+  assert.ok(M.metinSorunlari("In the year fourteen hundred and five the prince was crowned with the help of the beys.", olgu, veri, "en").includes("yazıyla yıl"));
+  assert.ok(M.metinSorunlari("I am only an artificial intelligence and cannot answer you with the facts you have.", olgu, veri, "en").length);
+  assert.ok(M.metinSorunlari(ingilizce.replace("1403", "1409"), olgu, veri, "en").some((s) => s.includes("1409")), "olgu denetimi her dilde geçerli");
+  const ses = M.sesIstegi(oyun(), veri, "evrenos", "durum");
+  assert.equal(M.anlatiDogrula({ ...ses, dil: "en" }, { soz: "Long may your fortune stand; my sword and my goods are yours, and I will not turn from this road." }, veri).tamam, true);
+  assert.equal(M.anlatiDogrula(ses, { soz: "Long may your fortune stand; my sword and my goods are yours, and I will not turn from this road." }, veri).tamam, false);
+});

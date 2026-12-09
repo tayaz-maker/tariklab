@@ -1,6 +1,6 @@
 // FETRET kişi dizini: araştırmadaki 74 kişinin oyun verisine aktarımı, oyun kimliği bağı ve portre eşlemesi.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { M, ham, veri } from "./fetret-veri.mjs";
 import { guncelTarihVerisi } from "./fetret-sema-kronoloji.mjs";
@@ -67,4 +67,12 @@ test("portre eşlemesi: 26 kişi portresi, 48 temsilî tip portresi; kimlikler G
   const sorunlar = veriDenetle(bozuk);
   assert.ok(sorunlar.some((x) => x.includes("portre kimliği hatalı")));
   assert.ok(sorunlar.some((x) => x.includes("oyun kimliği bulunamadı")));
+});
+
+test("portre eşlemesi: donusmeyen listesi günceldir (dosyası olmayan tam olarak bunlar); eşlenen her portrenin dosyası var", () => {
+  const dosyaVar = (kimlik) => existsSync(new URL(`../public/games/fetret/varlik/portre/${kimlik}.webp`, import.meta.url));
+  for (const id of tablo.donusmeyen) assert.ok(!dosyaVar(id), `${id} artık var: donusmeyen listesinden çıkarılmalı`);
+  for (const e of tablo.esleme) for (const id of [e.portre, e.yedek, e.yasli].filter(Boolean)) assert.ok(dosyaVar(id), `${e.kisi}: ${id}.webp yok`);
+  const tipler = tablo.tipler.flatMap((t) => [1, 2, 3].map((n) => `tip.${t}.${n}`));
+  assert.deepEqual(tipler.filter((id) => !dosyaVar(id)), tablo.donusmeyen.filter((id) => id.startsWith("tip.")), "dosyası olmayan tip çeşitleri");
 });

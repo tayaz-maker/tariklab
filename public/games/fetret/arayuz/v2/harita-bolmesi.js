@@ -8,15 +8,15 @@ import { doldur, h, sayi } from "./dom.js";
 import { haritaModuluYukle } from "./durum-adaptoru.js";
 import { ipucu, ipucuAc, ipucuBirak, ipucuGoster } from "./ipucu.js";
 import { ikon } from "../../tasarim/ikon.js";
-import { m } from "./metin.js";
+import { m, mVar } from "./metin.js";
 
 export { haritaModuluYukle };
 
 /** Eski arayüzle aynı eşik: bundan dar ekranda açılışta iki payitahta ve oyuncunun yöresine yakınlaşılır. */
 const DAR_EKRAN = 900;
 
-/** Lejantta şehzadenin kısa adı (eski arayüzdeki gibi unvansız). */
-const kisaAd = (ad) => ad.replace("Çelebi", "").replace("Emir", "").trim();
+/** Lejantta şehzadenin kısa adı (eski arayüzdeki gibi unvansız): `harita.unvanlar` sözlükte "|" ile ayrılmış unvanlardır. */
+const kisaAd = (ad) => m("harita.unvanlar").split("|").reduce((s, u) => (u ? s.replace(u, "") : s), ad).replace(/\s+/g, " ").trim();
 
 /**
  * Harita bölmesini kurar. Dönen: { kok, kur(), guncelle(), birak() }. `kur()` bölme sayfaya eklendikten sonra çağrılır:
@@ -89,6 +89,10 @@ export function haritaBolumuKur(A) {
     ipucuSabitle: ipucuAc,
   };
 
+  // Kip adları ve açıklamaları haritanın kendi listesinden (Türkçe) gelir; sözlükte karşılığı olan dilde o yazılır.
+  const kipAdi = (md) => (mVar(`harita.kipAd.${md.id}`) ? m(`harita.kipAd.${md.id}`) : md.ad);
+  const kipAciklamasi = (md) => (mVar(`harita.kipAciklama.${md.id}`) ? m(`harita.kipAciklama.${md.id}`) : md.aciklama);
+
   function kipleriKur() {
     doldur(
       kipler,
@@ -106,10 +110,10 @@ export function haritaBolumuKur(A) {
                 guncelle();
               },
             },
-            md.ad,
+            kipAdi(md),
           ),
-          md.aciklama,
-          { etiket: md.ad },
+          kipAciklamasi(md),
+          { etiket: kipAdi(md) },
         ),
       ),
     );
@@ -128,7 +132,10 @@ export function haritaBolumuKur(A) {
           h("span", { class: ["v2-harita-lejant-kalem", z.hayatta ? "" : "v2-harita-lejant-olu"] }, h("span", { class: "v2-harita-nokta", style: { "--renk": z.renk ?? "currentColor" }, "aria-hidden": "true" }), kisaAd(z.ad)),
         ),
       );
-    } else doldur(lejant, HM.HARITA_MODLARI.find((md) => md.id === kip)?.aciklama ?? "");
+    } else {
+      const md = HM.HARITA_MODLARI.find((x) => x.id === kip);
+      doldur(lejant, md ? kipAciklamasi(md) : "");
+    }
   }
 
   function guncelle() {

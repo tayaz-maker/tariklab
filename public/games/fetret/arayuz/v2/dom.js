@@ -1,5 +1,7 @@
 // FETRET arayüz v2: küçük DOM yardımcıları. Oyun kuralı ve oyun durumu yoktur; yalnız gösterim vardır.
 
+import { m, yerel } from "./metin.js";
+
 /**
  * HTML ögesi kurar: h("button", { class: "dgm", onclick }, "Metin").
  * Öznitelik değeri null, undefined ya da false ise yazılmaz; true ise boş öznitelik olur.
@@ -40,22 +42,22 @@ export function kimlik(onek = "v2") {
   return `${onek}-${sayac}`;
 }
 
-/** Türkçe sayı: en çok bir ondalık, eksi işareti tipografik (−). */
+/** Sayı, etkin dilin biçimiyle: en çok bir ondalık, eksi işareti tipografik (−). */
 export function sayi(n) {
   if (n === null || n === undefined || !Number.isFinite(n)) return "–";
   const y = Math.round(n * 10) / 10;
-  return y.toLocaleString("tr-TR", { maximumFractionDigits: 1 }).replace("-", "−");
+  return y.toLocaleString(yerel(), { maximumFractionDigits: 1 }).replace("-", "−");
 }
 
 /** Çarpan (zorluk gibi): iki ondalığa kadar, yuvarlamadan ("×1,15", "×0,9"). */
-/** Yüzde, Türkçe biçimde: işaret önde, ondalık virgülle, en çok bir basamak (30.7 → "%30,7"). */
+/** Yüzde, etkin dilin biçimiyle (`v2.bicim.yuzde`): Türkçede işaret önde (30.7 → "%30,7"), İngilizcede sonda ("30.7%"). */
 export function yuzde(n) {
-  return `%${Number(n).toLocaleString("tr-TR", { maximumFractionDigits: 1 })}`;
+  return m("bicim.yuzde", { n: Number(n).toLocaleString(yerel(), { maximumFractionDigits: 1 }) });
 }
 
 export function carpan(n) {
   if (n === null || n === undefined || !Number.isFinite(n)) return "–";
-  return n.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
+  return n.toLocaleString(yerel(), { maximumFractionDigits: 2 });
 }
 
 export function isaretli(n) {

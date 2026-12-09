@@ -5,7 +5,7 @@
 import { h } from "./dom.js";
 import { sancak } from "../../tasarim/ikon.js";
 import { SEHZADE_DESENLERI } from "../../tasarim/desen.js";
-import { m } from "./metin.js";
+import { kucukHarf, m } from "./metin.js";
 
 const PORTRE_KOK = new URL("../../varlik/portre/", import.meta.url).href;
 
@@ -25,7 +25,7 @@ export const desenAdi = (id) => SEHZADE_DESENLERI[id]?.ad?.tr ?? null;
  */
 export function portreResmi(id, { boy = "hud", ad = "" } = {}) {
   const b = BOYLAR[boy] ?? BOYLAR.hud;
-  const alt = ad ? `${ad}, ${m("secim.hayali").toLocaleLowerCase("tr")}` : "";
+  const alt = ad ? `${ad}, ${kucukHarf(m("secim.hayali"))}` : "";
   const img = h("img", {
     class: "v2-portre-resim",
     src: `${PORTRE_KOK}kisi.${id}@xs.webp`,
@@ -87,7 +87,7 @@ export const kisiPortresiVar = (id) => Boolean(KISI_PORTRESI[id]);
 export function kisiPortresi(id, { boy = "liste", ad = "" } = {}) {
   const dosya = KISI_PORTRESI[id];
   if (!dosya) return null;
-  const alt = ad ? `${ad}, ${m("secim.hayali").toLocaleLowerCase("tr")}` : "";
+  const alt = ad ? `${ad}, ${kucukHarf(m("secim.hayali"))}` : "";
   const img = h("img", {
     class: "v2-portre-resim",
     src: `${PORTRE_KOK}${dosya}@xs.webp`,
