@@ -119,7 +119,9 @@ test("LICENSES.md boyalı görselleri ve doğrulanmamış kullanım koşulunu ka
     if (dosyalar[tur].length) assert.ok(lisans.includes(`varlik/${tur}/`), `LICENSES.md varlik/${tur}/ kaydı yok`);
   }
   assert.match(lisans, /Grok Imagine/);
-  assert.match(lisans, /doğrulanmadı/);
+  assert.match(lisans, /yazılı doğrulama ve hukukçu görüşü bekliyor/);
+  assert.doesNotMatch(lisans, /doğrulanmadı/);
+  assert.match(lisans, /Filigran kırpılmaz, kapatılmaz, rötuşla silinmez/);
 });
 
 test("yerleşim: her kartın sahnesi, her kişinin portresi yerinde; kullanma listesindeki dosyalar yayında yok", async () => {

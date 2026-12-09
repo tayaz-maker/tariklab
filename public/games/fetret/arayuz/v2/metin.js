@@ -193,6 +193,8 @@ const TR = {
   "harita.ulke.bag": "sana bağlılığı {n}",
   "harita.ulke.ahit": "Seninle ahitli",
   "harita.ulke.konuk": "Konuğu: {adlar}",
+  "menu.hakkinda": "Hakkında",
+  "menu.hakkinda.yapayZeka": "Görsellerin bir kısmı yapay zekâ (Grok Imagine) ile üretilmiştir.",
 };
 
 /**
