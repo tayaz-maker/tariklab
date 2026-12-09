@@ -1973,3 +1973,12 @@ FETRET 1402-1413 (`public/games/fetret/`, played at `/oyna/fetret`). Web only; a
 - **Gameplay/rules:** rules unchanged. Measured balance over 300 games per prince stays in the target bands (Süleyman 30%, Mehmed 29.3%, Musa 13.7%, İsa 6%). `motor/kosul.js` evaluates conditions lazily (same results, faster).
 - **Translations:** `veri/ceviri/en.json` and `pl.json` gain the decision lines, the 74 character lines and roles, prince introductions and history summaries, epilogues, the 29 historical events and the 71 chronology summaries. Event cards are translated in batches (title, text, options, outcomes, dice texts and the history note); the first 20 are in, the rest stay Turkish until their batch lands. The engine's check that a fictional card says so in its note now also accepts the English and Polish wording.
 - Native follow-up: yes (cards and translations).
+
+## 2026-12-09 — FETRET release 3, part C (2): 180 more event cards in English and Polish
+
+FETRET 1402-1413 (`public/games/fetret/`, played at `/oyna/fetret`). Web only; a later native FETRET must carry the same translations.
+
+- **Translations:** `veri/ceviri/en.json` and `pl.json` now translate 200 of the 391 event cards (title, text, options, outcomes, dice texts and the history note). Effects, ids and placeholders are unchanged; history notes keep their source codes and add no new claims. The remaining 191 cards still fall back to Turkish.
+- **Tests:** `scripts/fetret-kart-ceviri.test.mjs` checks every translated card in both languages; the engine's data check runs on both overlays.
+- **Gameplay/rules:** unchanged.
+- Native follow-up: yes (translations).

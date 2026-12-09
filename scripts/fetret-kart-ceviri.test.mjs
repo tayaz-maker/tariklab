@@ -46,7 +46,8 @@ test("kart çevirisi: çevrilen her kart tam; yer tutucular aynı; Türkçe kopy
         assert.equal(typeof v, "string", `${d}: ${id}.${yol} eksik`);
         assert.ok(v.trim().length, `${d}: ${id}.${yol} boş`);
         assert.equal(tutucular(v), tutucular(tr), `${d}: ${id}.${yol} yer tutucuları uyuşmuyor`);
-        if (tr.length > 12) assert.notEqual(v, tr, `${d}: ${id}.${yol} Türkçe bırakılmış`);
+        // Başlık bir özel ad olabilir ("Timurtaş Paşa"); öbür metinler Türkçe kopya kalamaz.
+        if (yol !== "baslik" && tr.length > 12) assert.notEqual(v, tr, `${d}: ${id}.${yol} Türkçe bırakılmış`);
       }
       if (kaynak[id].metin.includes("Şehzadem")) assert.match(c.metin, d === "en" ? /my Prince/ : /mój Książę/, `${d}: ${id} anlatısı şehzadeye seslenmeli`);
     }
