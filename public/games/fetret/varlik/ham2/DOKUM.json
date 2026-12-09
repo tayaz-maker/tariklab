@@ -1,0 +1,172 @@
+[
+  {
+    "dosya": "sahne.suleyman_edirne.png",
+    "parti": 10,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2883638,
+    "arac": "Grok Imagine",
+    "istem": "Parti 10: Edirne 1402, low stone-brick walls, low lead domes, plain minarets, no onion dome.",
+    "tarih": "2026-12-06"
+  },
+  {
+    "dosya": "sahne.mehmed_amasya.png",
+    "parti": 10,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3497406,
+    "arac": "Grok Imagine",
+    "istem": "Parti 10: Amasya gorge, cliffs both sides, timber houses, stone bridge, no lake or fjord.",
+    "tarih": "2026-12-06"
+  },
+  {
+    "dosya": "sahne.musa_germiyan.png",
+    "parti": 9,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2910144,
+    "arac": "Grok Imagine",
+    "istem": "Germiyan plateau near Kütahya, dry plain, emerald banner.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "sahne.isa_bursa.png",
+    "parti": 10,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3106213,
+    "arac": "Grok Imagine",
+    "istem": "Parti 10: Bursa 1402, hill citadel, many small lead domes, two plain minarets, Uludağ.",
+    "tarih": "2026-12-06"
+  },
+  {
+    "dosya": "son.suleyman.taht.png",
+    "parti": 9,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2669826,
+    "arac": "Grok Imagine",
+    "istem": "Sole ruler, red kaftan, low divan, no crown.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "son.mehmed.taht.png",
+    "parti": 9,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2605136,
+    "arac": "Grok Imagine",
+    "istem": "Sole ruler, blue kaftan, low divan, no crown.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "son.musa.taht.png",
+    "parti": 10,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2996186,
+    "arac": "Grok Imagine",
+    "istem": "Parti 10: early divanhane, wooden posts, low dome, no ribbed Gothic vault.",
+    "tarih": "2026-12-06"
+  },
+  {
+    "dosya": "son.isa.taht.png",
+    "parti": 9,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2845178,
+    "arac": "Grok Imagine",
+    "istem": "Sole ruler, saffron kaftan, low divan, no crown.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "son.suleyman.yas.png",
+    "parti": 9,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2774539,
+    "arac": "Grok Imagine",
+    "istem": "Rainy path to an octagonal tomb, folded red banner, no body.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "son.mehmed.yas.png",
+    "parti": 9,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2321457,
+    "arac": "Grok Imagine",
+    "istem": "Empty tent at dusk, folded blue cloth, no body.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "son.musa.yas.png",
+    "parti": 9,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2915516,
+    "arac": "Grok Imagine",
+    "istem": "Rainy plateau tomb, folded emerald banner, no body.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "son.isa.yas.png",
+    "parti": 9,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3001038,
+    "arac": "Grok Imagine",
+    "istem": "Rainy tomb path under a mountain, folded saffron cloth, no body.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "son.suleyman.fetret.png",
+    "parti": 9,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2953077,
+    "arac": "Grok Imagine",
+    "istem": "Shared hall, red and blue banners, empty divan.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "son.mehmed.fetret.png",
+    "parti": 9,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 3033486,
+    "arac": "Grok Imagine",
+    "istem": "Shared hall, blue and emerald banners, empty divan.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "son.musa.fetret.png",
+    "parti": 10,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2990123,
+    "arac": "Grok Imagine",
+    "istem": "Parti 10: round arches and a low dome, emerald and saffron banners, no Gothic vault.",
+    "tarih": "2026-12-06"
+  },
+  {
+    "dosya": "son.isa.fetret.png",
+    "parti": 9,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2673078,
+    "arac": "Grok Imagine",
+    "istem": "Shared hall, saffron and red banners, empty divan.",
+    "tarih": "2026-12-04"
+  },
+  {
+    "dosya": "menu.arkaplan.png",
+    "parti": 9,
+    "genislik": 1792,
+    "yukseklik": 1008,
+    "bayt": 2831584,
+    "arac": "Grok Imagine",
+    "istem": "Clerk table: blank parchment, pen, seal, folded map, candlestick. Left third empty.",
+    "tarih": "2026-12-04"
+  }
+]
