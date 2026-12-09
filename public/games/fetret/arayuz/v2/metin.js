@@ -60,4 +60,3 @@ export const kucukHarf = (s) => String(s ?? "").toLocaleLowerCase(yerel());
 export const buyukHarf = (s) => String(s ?? "").toLocaleUpperCase(yerel());
 /** Sözlüğün sayı biçimi (tipografik eksi). */
 export const msayi = (n) => dilSayi(n);
-
