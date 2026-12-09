@@ -17,7 +17,8 @@ concurrency:
 jobs:
   engine:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Üç ardışık tam test koşusu ~13 dk sürüyor (en uzun dosya fetret-oyun.test.mjs); 15 dk sınırı sınırdaydı.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/ci-node
