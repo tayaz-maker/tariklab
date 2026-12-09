@@ -1402,5 +1402,340 @@
     "ozet": "Mehmed defeated Musa south of Sofia, on the Çamurlu plain near Samakov. Fleeing the battle (towards Wallachia), Musa was wounded, captured and strangled. Of the great beys, only the beylerbey Mihaloğlu Mehmed and Umur Bey, son of Timurtaş Paşa, stayed with Musa at Çamurlu. Joining Byzantium, Stefan Lazarević and the march lords, Mehmed defeated Musa in the mountains of Sofia on 5 July 1413; Musa was captured and strangled."
    }
   }
+ },
+ "kartlar": {
+  "kartlar": {
+   "timur_elcisi": {
+    "baslik": "Timur's Envoy",
+    "metin": "Timur's army is wintering in western Anatolia, my Prince. His envoy has entered your tent: the sons of Bayezid, he says, may rule only in the Emir's shadow. Whoever bows his head will be left in peace. Whoever does not will be found by the marauders.",
+    "kaynakNotu": "According to TDV, all four princes ruled as vassals of Timur. One of Mehmed's coins names Timur as overlord (KASTRITSIS p. 49). Timur besieged İzmir in December 1402 (KASTRITSIS p. 70, n. 92: 2 December 1402). The envoy's words are fictional.",
+    "secenekler": {
+     "tabi_ol": {
+      "metin": "Pledge allegiance, send gifts",
+      "sonuc": "You declared your allegiance and sent gifts."
+     },
+     "oyala": {
+      "metin": "Put the envoy off with sweet words",
+      "sonuc": "You put the envoy off with sweet words.",
+      "zar": {
+       "metin": "Timur's marauders burned the border villages."
+      }
+     },
+     "reddet": {
+      "metin": "Send the envoy back empty-handed",
+      "sonuc": "You sent the envoy back empty-handed: the House of Osman bows to no one."
+     }
+    }
+   },
+   "gelibolu_masasi": {
+    "baslik": "The Table at Gallipoli",
+    "metin": "The Byzantine regent John and the envoys of Venice and Genoa sit before you, my Prince. What they ask is heavy: Thessaloniki, the coasts, an end to the tribute, the captives. What they offer is a single thing: peace at your back and friendly ships in the straits.",
+    "kaynakNotu": "The treaty was signed in January-February 1403. The extent of the ceded lands is given differently in the treaty text, in Doukas and in TDV. The treaty also contains a clause that Süleyman would help defend Constantinople with his ships if Timur attacked it (WP-GALLIPOLI). The conversation at the table is fictional.",
+    "secenekler": {
+     "imzala": {
+      "metin": "Sign, cede Thessaloniki to Byzantium",
+      "sonuc": "You signed the treaty; Thessaloniki was ceded to Byzantium."
+     },
+     "pazarlik": {
+      "metin": "Give no land, waive the tribute",
+      "sonuc": "You gave up no land; you only waived the tribute and released the captives."
+     },
+     "reddet": {
+      "metin": "Break up the talks",
+      "sonuc": "You broke up the talks: what was taken by the sword is not given away by the pen."
+     }
+    }
+   },
+   "babanin_cenazesi": {
+    "baslik": "The Thunderbolt's Funeral",
+    "metin": "Your father has died in captivity at Akşehir, my Prince. His body has been brought to Bursa. Now the people look not at the coffin, but at who stands beside it.",
+    "kaynakNotu": "Bayezid died in captivity at Akşehir in March 1403: the sources give the day as 8 or 9 March (WP-BAYEZID1; KASTRITSIS pp. 83-84), and the cause of death is disputed. Who buried him is also contested: according to Kastritsis, Yakub of Germiyan handed the body and Musa over to Mehmed, who buried it in Bursa (pp. 84, 98-99); the inscription on the tomb, however, names Süleyman (p. 99). The saying “whoever buries him is the heir” is a fictional interpretation.",
+    "secenekler": {
+     "toren": {
+      "metin": "Bury him with great ceremony, endow a foundation",
+      "sonuc": "You had him buried in Bursa with great ceremony and endowed a foundation for his tomb."
+     },
+     "sade": {
+      "metin": "Bury him quietly, spare the treasury",
+      "sonuc": "You had him buried without fuss; the treasury is needed for the campaign."
+     }
+    }
+   },
+   "manuel_dondu": {
+    "baslik": "The Emperor Returns",
+    "metin": "Emperor Manuel has returned from his years-long journey through the lands of the Franks, my Prince. Will he confirm what his regent signed, or set up a new game among the princes? His face gives nothing away.",
+    "kaynakNotu": "Manuel returned to Constantinople on 9 June 1403 and confirmed the treaty made by his regent. How the prince responded is not documented; the options are fictional.",
+    "secenekler": {
+     "hediye": {
+      "metin": "Send a welcome envoy and gifts",
+      "sonuc": "You sent a welcome envoy and gifts."
+     },
+     "umursama": {
+      "metin": "Ignore his return",
+      "sonuc": "You ignored the emperor's return."
+     }
+    }
+   },
+   "uc_beyleri_homurdaniyor": {
+    "baslik": "Grumbling on the Marches",
+    "metin": "The cession of Thessaloniki to Byzantium was not well received on the marches, my Prince. The march beys' men are asking: if there are no raids, what will the raiders live on? The question is asked as if not to you; but it is asked of you.",
+    "kaynakNotu": "The treaty is reported to have been very unpopular among the Ottomans; opposition from the march beys is mentioned as a possibility. That Süleyman kept to the treaty is documented; the details of the scene are fictional.",
+    "secenekler": {
+     "akin_izni": {
+      "metin": "Turn a blind eye to raids on the border",
+      "sonuc": "You turned a blind eye: raids were allowed on the Serbian and Byzantine borders."
+     },
+     "timar": {
+      "metin": "Grant the beys new timars",
+      "sonuc": "You granted the beys new timars."
+     },
+     "sustur": {
+      "metin": "Speak of keeping faith, silence the grumblers",
+      "sonuc": "You spoke of keeping faith with a pledge and silenced the grumblers."
+     }
+    }
+   },
+   "candarli_ogudu": {
+    "baslik": "Çandarlı's Counsel",
+    "metin": "After the Divan, Ali Paşa came to you, my Prince: “Bursa is the throne of your forefathers. If Anatolia is left to your brothers, Rumelia will not be held either. Let us cross the strait.” Those at the table do not seem to agree.",
+    "kaynakNotu": "In 1404 Süleyman crossed into Anatolia together with Çandarlı Ali Paşa and took Bursa. The conversation is fictional.",
+    "secenekler": {
+     "hazirlan": {
+      "metin": "Begin preparing the campaign",
+      "sonuc": "You began preparing the campaign."
+     },
+     "edirnede_kal": {
+      "metin": "Stay in Edirne",
+      "sonuc": "You did not rise from Edirne's table."
+     }
+    }
+   },
+   "vezirsiz_divan": {
+    "baslik": "A Divan Without a Vizier",
+    "metin": "Ali Paşa has passed away, my Prince; the vizierate is empty. The Divan's business is piling up, while the boon companions keep the table laid. The beys ask one another: whose word counts at this gate now?",
+    "kaynakNotu": "It is reported that after Ali Paşa's death Süleyman lost supporters through neglect of state affairs, and that chroniclers portrayed him as given over to pleasure (WP-SULEYMAN). This portrayal rests on pro-Mehmed chronicles; Kastritsis (pp. 155-158) argues that the stories of Süleyman's fondness for drink served literary and political ends. The “left matters to your companions” option follows this chronicle account.",
+    "secenekler": {
+     "bizzat": {
+      "metin": "Convene the Divan yourself, take matters in hand",
+      "sonuc": "You convened the Divan yourself and took matters in hand."
+     },
+     "nedimler": {
+      "metin": "Leave matters to your companions",
+      "sonuc": "You left matters to your companions."
+     }
+    }
+   },
+   "rum_beyleri": {
+    "baslik": "The Turkmen Beys of Rum",
+    "metin": "On the road to Amasya stands Kara Devletşah, in Tokat Kubadoğlu, in Sivas Mezid Bey, my Prince. None of them means to kneel before a young prince. Bayezid Paşa has already girded on his sword.",
+    "kaynakNotu": "Mehmed's struggle in his first years with beys such as Kara Devletşah, Kubadoğlu and Mezid Bey is told in epic language in the chronicles; he defeated Kara Devletşah and took Amasya. The three beys are named together in the Mehmed I entry of Küre (KURE-MEHMED1); TDV and Biyografya confirm Kara Devletşah and Amasya. In the sources Bayezid Paşa appears as Mehmed's adviser and as the man who rescued him from Ankara.",
+    "secenekler": {
+     "yuru": {
+      "metin": "March against them",
+      "sonuc": "You marched against them and crushed those who would not bow."
+     },
+     "anlas": {
+      "metin": "Win them over with robes of honour and patents",
+      "sonuc": "You won them over with robes of honour and patents."
+     }
+    }
+   },
+   "dulkadir_dunuru": {
+    "baslik": "A Match from Dulkadir",
+    "metin": "Word has come from Elbistan, my Prince: Nasireddin Mehmed, bey of Dulkadir, is willing to give you Emine Hatun of his house. The southern border can be secured with a wedding. Weddings, too, need as much reckoning as campaigns.",
+    "kaynakNotu": "The marriage is reported to have taken place in 1403; the Dulkadir bey sent auxiliary troops to Mehmed in the 1413 campaign. The sources disagree on Emine Hatun's father: according to Wikipedia she was the daughter of Nasireddin Mehmed Bey, according to a Belleten article based on Sakaoğlu the daughter of Süli Bey.",
+    "secenekler": {
+     "evlen": {
+      "metin": "Hold the wedding",
+      "sonuc": "The wedding was held."
+     },
+     "geri_cevir": {
+      "metin": "Politely decline",
+      "sonuc": "You politely declined."
+     }
+    }
+   },
+   "otagda_rehine": {
+    "baslik": "Hostage in the Imperial Camp",
+    "metin": "At Ankara you fell into Timur's hands together with your father, my Prince. The camp is at Kütahya; you are both under guard. Your elder brothers are dividing the throne. For now, all you hold is patience and a few old servants.",
+    "kaynakNotu": "Documented: Musa was taken prisoner at Ankara together with his father (WP-INTERREGNUM, KASTRITSIS); after the battle Timur set up his camp at Kütahya (CIFTCIOGLU2008); the prisoners are reported to have been held there too. After that the sources diverge: in one account Timur left Musa to Yakub of Germiyan, and Musa was released only in spring 1403 at Mehmed's request (WP-INTERREGNUM; KASTRITSIS pp. 41, 84, 98-99); according to TDV, Musa fought İsa for Bursa while Timur was at İzmir, so he was already free in the winter of 1402. The game follows the first account and treats Musa as a hostage until Timur leaves Anatolia; the other account does not happen in this game. The details of the days of captivity and the options here are fictional.",
+    "secenekler": {
+     "babanin_yaninda": {
+      "metin": "Stay at your father's side",
+      "sonuc": "You stayed at your father's side and marked well each of those who served him."
+     },
+     "emirin_sofrasi": {
+      "metin": "Sit at table with Timur's beys",
+      "sonuc": "You sat at the same table as Timur's beys and received purses and robes of honour."
+     },
+     "eski_kullar": {
+      "metin": "Look for allies among the old servants",
+      "sonuc": "You secretly sought allies among the old servants in the camp.",
+      "zar": {
+       "metin": "The guards noticed; the watch was tightened.",
+       "yoksaMetin": "A few old comrades swore an oath to you."
+      }
+     }
+    }
+   },
+   "emanet_sehzade": {
+    "baslik": "The Prince in Custody",
+    "metin": "You sit at the table of the Germiyan bey in Kütahya, my Prince: neither prisoner nor guest. Your elder brother Mehmed wants you at his side. The throne of Bursa, meanwhile, is not standing firm; some say a hand that reaches for it will not come back empty.",
+    "kaynakNotu": "In one account Timur left Musa to the Germiyan bey, and Musa was released at Mehmed's request (WP-INTERREGNUM; KASTRITSIS pp. 41, 84, 98-99); according to TDV, Musa was already fighting İsa for Bursa in the winter of 1402-1403. The game follows the first account: Mehmed's protection is the historical choice; setting your sights on Bursa is the alternative path, leaning on the TDV account that the game does not follow.",
+    "secenekler": {
+     "mehmede_git": {
+      "metin": "Accept Mehmed's protection",
+      "sonuc": "You accepted Mehmed's protection."
+     },
+     "bursaya_goz_dik": {
+      "metin": "Gather men, set your sights on Bursa",
+      "sonuc": "You began to gather men; your eyes are on Bursa."
+     }
+    }
+   },
+   "mircea_teklifi": {
+    "baslik": "From Beyond the Danube",
+    "metin": "Mircea, voivode of Wallachia, has sent a man, my Prince: many in Rumelia are weary of Süleyman, he says. If you cross the Danube, he will stand with you. He could even give you his daughter; the voivode likes to make his deals secure.",
+    "kaynakNotu": "Mircea was Musa's first supporter in Rumelia; Musa is reported to have married his daughter, though the date of the marriage is uncertain.",
+    "secenekler": {
+     "nisan": {
+      "metin": "Become betrothed to his daughter, seal a pact",
+      "sonuc": "You became betrothed to his daughter; a pact was sealed."
+     },
+     "yalniz_ahit": {
+      "metin": "Seal a pact only",
+      "sonuc": "You sealed a pact and nothing more."
+     }
+    }
+   },
+   "bedreddin_kazasker": {
+    "baslik": "The Office of Kadiasker",
+    "metin": "The army's judgeship is vacant, my Prince. Sheikh Bedreddin, Mihaloğlu's friend, is the favourite of the people and the ghazis. The madrasa scholars, however, cannot abide him. No one has yet pleased both.",
+    "kaynakNotu": "When Musa became ruler in Rumelia (1410-1411), he made Sheikh Bedreddin kadiasker (TDV-FETRET). Bedreddin rebelled against Mehmed I in 1416. For this reason the card does not appear before autumn 1410.",
+    "secenekler": {
+     "bedreddin": {
+      "metin": "Make Sheikh Bedreddin kadiasker",
+      "sonuc": "You made Sheikh Bedreddin kadiasker."
+     },
+     "medreseli": {
+      "metin": "Give the office to a madrasa-trained kadi",
+      "sonuc": "You gave the office to a kadi from the madrasa."
+     }
+    }
+   },
+   "bati_beyleri": {
+    "baslik": "The Beys of Western Anatolia",
+    "metin": "Cüneyd in İzmir, the Saruhan bey in Manisa, and the Menteşe bey too: all three fear Mehmed's growing power, my Prince. If you hold out your hand, they will take it. But on that day the throne of Bursa falls into the same rank as the beys.",
+    "kaynakNotu": "İsa is reported to have joined İsfendiyar, Cüneyd and the beys of Saruhan and Menteşe and fought against Mehmed.",
+    "secenekler": {
+     "birles": {
+      "metin": "Join forces with the beys",
+      "sonuc": "You joined forces with the beys."
+     },
+     "tek_basina": {
+      "metin": "Keep the beys out of this",
+      "sonuc": "“The beyliks do not meddle in the affairs of the House of Osman,” you said."
+     }
+    }
+   },
+   "agabeyin_eli": {
+    "baslik": "An Elder Brother's Hand",
+    "metin": "A letter has come from Süleyman, my Prince: he will send both soldiers and silver, so long as Mehmed does not take the seat at Bursa. He has not written what he wants in return. Nor does he need to: Edirne casts a long shadow.",
+    "kaynakNotu": "İsa returned to Anatolia on 18 May 1403 (DP-BIZANS1403 p. 248); the Wikipedia article on Ulubat reports that Süleyman supplied him with troops (WP-ULUBAD). Whether the two were really allies is discussed by Kastritsis (pp. 79-80, 92-94). The letter on the card is fictional.",
+    "secenekler": {
+     "kabul": {
+      "metin": "Accept the help",
+      "sonuc": "You accepted the help."
+     },
+     "reddet": {
+      "metin": "Leave the letter unanswered",
+      "sonuc": "You left the letter unanswered."
+     }
+    }
+   },
+   "timur_oldu": {
+    "baslik": "Timur Is Dead",
+    "metin": "A caravan from the east has brought the news, my Prince: Timur is dead. The shadow over you has lifted. No one will ask “What will the Emir say?” any more; everyone will look to you.",
+    "kaynakNotu": "Timur died in 1405; his empire weakened quickly. The prince's response to the news is fictional.",
+    "secenekler": {
+     "hutbe": {
+      "metin": "Strike Timur's name from the Friday sermon and the coinage",
+      "sonuc": "You had Timur's name struck from the Friday sermon and the coinage."
+     },
+     "sessiz": {
+      "metin": "Receive the news quietly",
+      "sonuc": "You received the news quietly; put your own house in order first."
+     }
+    }
+   },
+   "venedik_yenileme": {
+    "baslik": "The Venetian Pact",
+    "metin": "The Venetian envoy stands before you, my Prince: he wants the pact made at Gallipoli renewed, and says the yearly payment will continue. A Venetian does not knock twice at a door that brings no profit.",
+    "kaynakNotu": "The 1403 treaty was renewed in 1409, and peace continued in return for a yearly payment from Venice; a new treaty was made with Musa at Silivri in 1411.",
+    "secenekler": {
+     "yenile": {
+      "metin": "Renew the pact",
+      "sonuc": "You renewed the pact."
+     },
+     "artir": {
+      "metin": "Demand double the payment",
+      "sonuc": "You demanded that they double the payment.",
+      "zar": {
+       "metin": "The bailo grumbled but agreed.",
+       "yoksaMetin": "The bailo boarded his ship and left."
+      }
+     }
+    }
+   },
+   "ibrahim_elci": {
+    "baslik": "An Envoy to Constantinople",
+    "metin": "The emperor has not paid the tribute for years, my Prince. You could send Çandarlı İbrahim to call him to account. But İbrahim does not seem very pleased with your harsh rule. An envoy who goes does not always return.",
+    "kaynakNotu": "Çandarlı İbrahim, whom Musa sent to Constantinople for the tribute, did not return; he cooperated with the emperor and later entered Mehmed's service in Bursa (TDV-CANDARLI-IBRAHIM). İbrahim's discontent before leaving and the “returned with the tribute” outcome are fictional; that outcome is recorded in the log as alternative.",
+    "secenekler": {
+     "gonder": {
+      "metin": "Send İbrahim to Constantinople",
+      "sonuc": "You sent İbrahim to Constantinople.",
+      "zar": {
+       "metin": "İbrahim did not return; he stayed with the emperor.",
+       "yoksaMetin": "İbrahim returned with the tribute."
+      }
+     },
+     "gonderme": {
+      "metin": "Keep İbrahim by your side",
+      "sonuc": "You kept İbrahim by your side."
+     }
+    }
+   },
+   "ulufe_gecikti": {
+    "baslik": "Late Wages",
+    "metin": "The household troops are grumbling, my Prince: no wages (ulufe) have been paid for three months. Their aghas are at the door. For now they are asking; asking does not always end as asking.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. TDV mentions that Hasan Ağa, agha of the Janissaries, was in Süleyman's retinue.",
+    "secenekler": {
+     "ode": {
+      "metin": "Open the treasury, pay the wages",
+      "sonuc": "You opened the treasury and paid the wages."
+     },
+     "ertele": {
+      "metin": "Postpone the payment",
+      "sonuc": "You postponed the payment; some companies dispersed."
+     }
+    }
+   },
+   "kadiya_sikayet": {
+    "baslik": "A Complaint to the Kadi",
+    "metin": "The villagers are complaining about your most powerful bey, my Prince: he is said to collect twice what his timar allows. The kadi waits on your word before giving judgment. The bey, meanwhile, sits in the Divan as if nothing had happened.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. For the general context of the period, see the TDV entry.",
+    "secenekler": {
+     "cezalandir": {
+      "metin": "Punish the bey, make him return the excess",
+      "sonuc": "You punished the bey and made him return what he had taken in excess."
+     },
+     "goz_yum": {
+      "metin": "In wartime, do not offend your bey",
+      "sonuc": "In wartime you did not offend your bey."
+     }
+    }
+   }
+  }
  }
 }
