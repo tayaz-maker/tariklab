@@ -5446,6 +5446,3386 @@
       "sonuc": "You gave the treasury cases to the vizier and the rest to the kadiasker; neither was pleased."
      }
     }
+   },
+   "d_bedreddin_medrese": {
+    "baslik": "The Sheikh and the Madrasa",
+    "metin": "The madrasa ulema complain of Sheikh Bedreddin's disciples, my Prince: in the villages they question the kadis' rulings. The sheikh says the ulema think of their purses. Both want you as arbiter.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. That Sheikh Bedreddin was Musa's kadiasker appears in the TDV entry on the Interregnum, and that he was a close friend of Mihaloğlu Mehmed Bey in Wikipedia. This quarrel between Bedreddin and the madrasa ulema is fictional; the card makes no claim about the sheikh's views.",
+    "secenekler": {
+     "seyh": {
+      "metin": "Side with the sheikh",
+      "sonuc": "You sided with the sheikh."
+     },
+     "medrese": {
+      "metin": "Side with the madrasa",
+      "sonuc": "You sided with the madrasa; the disciples were forbidden to preach in the villages."
+     },
+     "munazara": {
+      "metin": "Have them debate before you",
+      "sonuc": "You called both sides to debate in your presence.",
+      "zar": {
+       "metin": "The sheikh came out of the debate on top; the madrasa ulema were put to shame.",
+       "yoksaMetin": "The madrasa was judged the winner; the sheikh's disciples grumbled."
+      }
+     }
+    }
+   },
+   "d_uc_rekabeti": {
+    "baslik": "One Valley, Two Beys",
+    "metin": "The raiders of Evrenos Bey and Paşa Yiğit Bey entered the same valley and drew swords over the plunder, my Prince. Each blames the other. Each expects you to find in his favour.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. That Evrenos Bey and Paşa Yiğit Bey were leading march beys of Süleyman's time appears in the records in tarih_verisi (Wikipedia). The dispute over the raiding road is fictional.",
+    "secenekler": {
+     "evrenos": {
+      "metin": "Count the valley as Evrenos's road",
+      "sonuc": "You counted the valley as Evrenos's raiding road."
+     },
+     "pasa_yigit": {
+      "metin": "Give the valley to Paşa Yiğit",
+      "sonuc": "You gave the valley to Paşa Yiğit."
+     },
+     "sinir_tasi": {
+      "metin": "Divide the valley, share out the plunder yourself",
+      "sonuc": "You divided the valley in two and had boundary stones set up; you shared out the plunder yourself."
+     }
+    }
+   },
+   "d_akinci_tuccar": {
+    "baslik": "Raider and Merchant",
+    "metin": "Mihaloğlu's raiders took a Venetian merchant's load as plunder on the Edirne road, my Prince. The merchants say that if this goes on no ship will call at the port. The raider says he does not look at who carries the goods.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. That Mihaloğlu Mehmed Bey was a raider bey appears in the Wikipedia entry on Mihaloğlu Mehmed Bey, and that Venice made trade treaties with the princes in Rumelia in the entry Treaty of Selymbria. The plundered load is fictional.",
+    "secenekler": {
+     "iade": {
+      "metin": "Have the goods recovered, give them to the merchant",
+      "sonuc": "You had the goods recovered and handed them over to the merchant."
+     },
+     "ganimet": {
+      "metin": "Say plunder is plunder",
+      "sonuc": "Plunder is plunder, you said."
+     },
+     "tazmin": {
+      "metin": "Pay the loss from the treasury, leave the raider alone",
+      "sonuc": "You paid the merchant's loss from the treasury; you did not touch the raider."
+     }
+    }
+   },
+   "d_ahmedi_kaside": {
+    "baslik": "The Poet's Qasida",
+    "metin": "The poet Ahmedî has written a long qasida (a poem of praise) in your name and wants to recite it in the Divan, my Prince. Some whisper that a copy of the same qasida, with a blank where the name goes, has also gone to your brother's palace.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. According to the TDV entry on Ahmedî, the poet presented most of his works to Emir Süleyman, tried after Süleyman's death to enter the circle of Mehmed I, and died in 815 (1412-13). The copy with a blank is a joke; the qasida itself is fictional.",
+    "secenekler": {
+     "odul": {
+      "metin": "Listen, give the poet a purse",
+      "sonuc": "You listened to the qasida and gave the poet a purse."
+     },
+     "tarih": {
+      "metin": "Have him write the dynasty's history, grant a stipend",
+      "sonuc": "You asked him to write not a qasida but the history of the dynasty, and granted him a stipend."
+     },
+     "bosluk": {
+      "metin": "Ask about the blank copy, shame the poet",
+      "sonuc": "You shamed the poet in the Divan by asking about the copy with the blank."
+     }
+    }
+   },
+   "d_ahmedi_destan": {
+    "baslik": "The Epic Will Be Recited",
+    "metin": "Ahmedî has finished his verse history of the dynasty, my Prince; it will be recited on the feast day. Your brothers' names appear in it too. The poet asks you how each should be remembered.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. According to the TDV entry on Ahmedî, the poet added a verse history recounting the Ottoman rulers (Dâstân-ı Tevârîh-i Mülûk-i Âl-i Osmân) to the end of his İskendernâme. That the epic was written at your request and recited on the feast day is fictional.",
+    "secenekler": {
+     "hakkiyla": {
+      "metin": "Have your brothers remembered fairly too",
+      "sonuc": "You had your brothers remembered fairly as well."
+     },
+     "kendine": {
+      "metin": "Have the epic dedicated to your victories",
+      "sonuc": "You had the epic dedicated to your victories alone."
+     },
+     "sildir": {
+      "metin": "Have your brothers' names taken out",
+      "sonuc": "You had your brothers' names taken out of the epic."
+     }
+    }
+   },
+   "d_nedim_laf": {
+    "baslik": "The Tale-Bearing Companion",
+    "metin": "At the evening table Koyun Musası leaned towards your ear, my Prince: the vizier was seen meeting your brother's man in secret. When you ask who and when, his answer grows muddy. His eyes, though, are shining.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. That Koyun Musası was Musa Çelebi's man appears in the Wikipedia entry Ottoman Interregnum. The gossip about the vizier is fictional.",
+    "secenekler": {
+     "sorgu": {
+      "metin": "Have the vizier questioned",
+      "sonuc": "You had the vizier questioned."
+     },
+     "azarla": {
+      "metin": "Say “who brings tales carries tales”",
+      "sonuc": "You told Musası that whoever brings tales also carries them."
+     },
+     "izlet": {
+      "metin": "Say nothing to anyone, have the vizier watched",
+      "sonuc": "Without saying anything to anyone, you had the vizier watched.",
+      "zar": {
+       "metin": "The vizier realised he was being watched and was hurt."
+      }
+     }
+    }
+   },
+   "d_lagim": {
+    "baslik": "Beneath the Wall",
+    "metin": "The master sapper proposes digging a mine (tunnel) under the weakest tower of the wall, my Prince. The soil is soft, the work will be done in a month, he says. If the garrison digs a countermine, both the labour and the akçe are buried in the ground.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. An example showing that bringing down walls by mining was known in the period: according to the Wikipedia entry Siege of Smyrna, Timur's soldiers brought down the outer wall of Smyrna in December 1402 after two days of mining. The proposal to mine in this siege is fictional.",
+    "secenekler": {
+     "kaz": {
+      "metin": "Have a mine dug",
+      "sonuc": "You had a mine dug.",
+      "zar": {
+       "metin": "The tower collapsed; a breach opened in the wall.",
+       "yoksaMetin": "The garrison noticed the mine and flooded it; the labour was wasted."
+      }
+     },
+     "ac_birak": {
+      "metin": "Bring the fortress down by hunger",
+      "sonuc": "You decided to bring the fortress down by hunger.",
+      "zar": {
+       "metin": "The fortress's granary emptied faster than expected; the sentries on the wall grew thin."
+      }
+     },
+     "aman": {
+      "metin": "Offer quarter to whoever opens the gate",
+      "sonuc": "You offered the fortress quarter: whoever opens the gate will not be touched.",
+      "zar": {
+       "metin": "The garrison split in two; fewer men were left guarding the walls."
+      }
+     }
+    }
+   },
+   "d_ordugah_salgini": {
+    "baslik": "The Breath of the Marsh",
+    "metin": "The siege has dragged on, and fever and dysentery have broken out in the camp, my Prince. The physicians say: move the soldiers away from the marsh. Moving the camp, though, lets the fortress breathe.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. For the sieges of the Interregnum see the TDV entry on the Interregnum. The epidemic in the camp is fictional.",
+    "secenekler": {
+     "tasi": {
+      "metin": "Move the camp to higher ground",
+      "sonuc": "You moved the camp to higher ground."
+     },
+     "gevseme": {
+      "metin": "Do not loosen the siege",
+      "sonuc": "You did not loosen the siege."
+     },
+     "hekim": {
+      "metin": "Bring physicians and medicine from the cities",
+      "sonuc": "You had physicians and medicine brought from the cities."
+     }
+    }
+   },
+   "d_aman_dileyenler": {
+    "baslik": "The Delegation from the Walls",
+    "metin": "The notables of the city you are besieging have reached you in secret, my Prince. They are not thinking of opening the gate; they only ask leave to get out with their own families and goods. No one spoke of the common people.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. For the sieges of the Interregnum see the TDV entry on the Interregnum. The request of the city's notables is fictional.",
+    "secenekler": {
+     "izin": {
+      "metin": "Let them out for akçe",
+      "sonuc": "You let them get their families out; you took money in return."
+     },
+     "yasak": {
+      "metin": "Say no one leaves",
+      "sonuc": "No one leaves, you said; rich and poor alike stay behind the same wall."
+     },
+     "bagis": {
+      "metin": "Tie the leave to a large donation",
+      "sonuc": "You made the leave to depart conditional on a large donation for repairing the walls."
+     }
+    }
+   },
+   "d_erzak_azaldi": {
+    "baslik": "The Bottom of the Granary",
+    "metin": "The bottom of the granary has come into view in your besieged city, my Prince. If the supplies go to the soldiers, the people go hungry. If they are handed out to the people, the soldiers on the wall grow weak. The granary is not enough for both.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. For the sieges of the Interregnum see the TDV entry on the Interregnum. The emptying of the granaries is fictional.",
+    "secenekler": {
+     "askere": {
+      "metin": "Give the supplies to the soldiers first",
+      "sonuc": "You gave the supplies to the soldiers first."
+     },
+     "esit": {
+      "metin": "Divide equally between people and soldiers",
+      "sonuc": "You shared the supplies equally between the people and the soldiers."
+     },
+     "atlar": {
+      "metin": "Have some of the horses slaughtered",
+      "sonuc": "You had some of the horses slaughtered for meat."
+     }
+    }
+   },
+   "d_ganimet_paylasimi": {
+    "baslik": "The Share of the Plunder",
+    "metin": "After the victory the plunder is piled up and the captives gathered, my Prince. The soldiers await their share. The ulema, however, remind you: your brother's soldiers are Muslims too and cannot be sold as captives.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. According to the TDV entry on the Pençik, the setting aside of a fifth of prisoners of war for the state began, according to the most common account, in 1361 under Murad I; the entry also relates that it was asked that no pençik be taken from Muslim Tatars. The dispute after this victory is fictional.",
+    "secenekler": {
+     "saliver": {
+      "metin": "Release the captives, share only the goods",
+      "sonuc": "You released the captives; only the goods will be shared."
+     },
+     "pencik": {
+      "metin": "A fifth to the treasury, the rest to the soldiers",
+      "sonuc": "You set aside a fifth of the captives for the treasury and left the rest to the soldiers."
+     },
+     "askere": {
+      "metin": "Give up your share, let the ransom be the soldiers'",
+      "sonuc": "You gave up the treasury's share; let the captives be freed by ransom, and let the ransom be the soldiers'."
+     }
+    }
+   },
+   "d_hasat_vakti": {
+    "baslik": "Harvest Time",
+    "metin": "The sipahis and foot soldiers have heard that the harvest has begun in their villages, my Prince. Some openly ask for leave, some quietly saddle their horses at night. A campaign does not last long with soldiers whose minds are in the fields.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The timariot sipahi's obligation to join campaigns, and that one who did not go could lose his timar, appear in the TDV entry on the Timar. These desertions at harvest time are fictional.",
+    "secenekler": {
+     "izin": {
+      "metin": "Give half the soldiers harvest leave",
+      "sonuc": "You gave half the soldiers harvest leave."
+     },
+     "bahsis": {
+      "metin": "Hand out bonuses to those who stay, carry on",
+      "sonuc": "You handed out bonuses to those who stayed and carried on the campaign."
+     },
+     "zor": {
+      "metin": "Say no one leaves",
+      "sonuc": "No one leaves, you said.",
+      "zar": {
+       "metin": "One night two companies quietly melted away."
+      }
+     }
+    }
+   },
+   "d_ordugah_dervisi": {
+    "baslik": "A Dervish in the Camp",
+    "metin": "A dervish is going round the camp saying that whoever dies in a war between brothers will not be counted a martyr, my Prince. The soldiers listen in front of the tents. Some nod.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fratricidal nature of the Interregnum is described in the TDV entry on the Interregnum. The dervish and his words are fictional; the dervish's view is a character's view.",
+    "secenekler": {
+     "kov": {
+      "metin": "Have the dervish put out of the camp",
+      "sonuc": "You had the dervish put out of the camp."
+     },
+     "dua": {
+      "metin": "Summon him, ask for prayers for the army",
+      "sonuc": "You summoned the dervish to your tent and asked him to pray for the army; you made a donation to his lodge."
+     },
+     "vaaz": {
+      "metin": "Have the army kadi preach against it",
+      "sonuc": "You had the army kadi preach a sermon explaining that this war is to end discord."
+     }
+    }
+   },
+   "d_firari_bolugu": {
+    "baslik": "Caught Along the Stream",
+    "metin": "Half the company that fled in the night has been caught along the stream, my Prince. The ağas want an example made. Most of the soldiers, though, are relatives or fellow villagers of the deserters; all are watching your hand.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The changing of sides by soldiers and beys during the Interregnum is described in the TDV entry on the Interregnum. The captured company is fictional.",
+    "secenekler": {
+     "ceza": {
+      "metin": "Punish the ringleaders",
+      "sonuc": "You punished the ringleaders as an example."
+     },
+     "af": {
+      "metin": "Pardon them all, let them return to the ranks",
+      "sonuc": "You pardoned them all; let them return to the ranks."
+     },
+     "uca": {
+      "metin": "Send them to garrison duty in the march fortresses",
+      "sonuc": "You sent the deserters to garrison duty in the march fortresses."
+     }
+    }
+   },
+   "d_kis_ordugahi": {
+    "baslik": "Winter Quarters",
+    "metin": "Snow has closed the roads, my Prince. Where will the army spend the winter? If it is quartered in the villages, the people will tire of hosting it. If it is dispersed, it will be hard to gather in spring.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The timariot sipahi's returning to his timar after a campaign and being called up for campaigns are described in the TDV entry on the Timar. This winter's decision is fictional.",
+    "secenekler": {
+     "konak": {
+      "metin": "Quarter the soldiers in the villages",
+      "sonuc": "You quartered the soldiers in the villages."
+     },
+     "dagit": {
+      "metin": "Timariots home, household troops to the city",
+      "sonuc": "You sent the timariots to their homes and the household troops to the city."
+     },
+     "satin_al": {
+      "metin": "Buy supplies, winter in camp",
+      "sonuc": "You bought supplies from the merchants and wintered in camp."
+     }
+    }
+   },
+   "d_kabus": {
+    "baslik": "The Brother in the Dream",
+    "metin": "For nights now the same dream, my Prince: your brother, in the garden where you played as children, wants to say something; no sound comes. In the morning your eyes are red in the Divan. The beys have noticed.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. Brothers killing each other during the Interregnum is described in the TDV entry on the Interregnum. The dream and what follows are fictional.",
+    "secenekler": {
+     "turbe": {
+      "metin": "Build your brother a tomb, appoint a hafiz",
+      "sonuc": "You had a tomb built for your brother and appointed a hafiz to recite the Qur'an at it."
+     },
+     "tabir": {
+      "metin": "Summon an interpreter of dreams",
+      "sonuc": "You summoned an interpreter of dreams.",
+      "zar": {
+       "metin": "The interpreter read the dream as a good omen; your heart eased a little.",
+       "yoksaMetin": "The interpreter read the dream as a bad omen; word spread from the palace to the market."
+      }
+     },
+     "sus": {
+      "metin": "Say the throne demands it, keep silent",
+      "sonuc": "The throne demands it, you said, and told the dream to no one."
+     }
+    }
+   },
+   "d_fetva_arayisi": {
+    "baslik": "Seeking a Fatwa",
+    "metin": "Since your brother's blood was shed, your name is read more faintly in the Friday sermons, my Prince. Those close to you have pointed out a way: a fatwa (a religious opinion) could be obtained from a great scholar. The scholar does not yet know what he will say.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. Brothers killing each other during the Interregnum is described in the TDV entry on the Interregnum. The phrase 'discord is worse than killing' comes from verse 191 of the sura al-Baqara. That such a fatwa was sought in these years is fictional.",
+    "secenekler": {
+     "hediye": {
+      "metin": "Send gifts, ask for the fatwa",
+      "sonuc": "You sent the scholar rich gifts and asked for the fatwa."
+     },
+     "birak": {
+      "metin": "Do not ask for a fatwa",
+      "sonuc": "You did not ask for a fatwa; you left the reckoning for the blood to God."
+     },
+     "emret": {
+      "metin": "Order him to write the fatwa",
+      "sonuc": "You ordered the scholar to write the fatwa."
+     }
+    }
+   },
+   "d_pazar_agiti": {
+    "baslik": "A Lament in the Market",
+    "metin": "A minstrel in the marketplace is singing a lament composed for your murdered brother, my Prince. The people have gathered, the women are weeping. Your name does not appear in the lament. Nor does it need to.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. Brothers killing each other during the Interregnum is described in the TDV entry on the Interregnum. The minstrel and the lament are fictional.",
+    "secenekler": {
+     "sustur": {
+      "metin": "Silence the minstrel, put him out of the city",
+      "sonuc": "You silenced the minstrel and had him put out of the city."
+     },
+     "odul": {
+      "metin": "Summon him, fill his purse",
+      "sonuc": "You summoned the minstrel and filled his purse; he sang the lament at the palace too."
+     },
+     "yas": {
+      "metin": "Proclaim forty days of mourning for your brother",
+      "sonuc": "You proclaimed forty days of mourning for your brother."
+     }
+    }
+   },
+   "d_beylerin_korkusu": {
+    "baslik": "Whose Turn Is Next?",
+    "metin": "The blood of two brothers has been shed, my Prince. The beys whisper: a man who does not spare his brother will never spare a bey. Some are said to have moved their families to their own castles.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The beys' changing sides between the princes during the Interregnum is described in the TDV entry on the Interregnum. This fear of the beys is fictional.",
+    "secenekler": {
+     "yemin": {
+      "metin": "Swear an oath as a guarantee, hand out gifts",
+      "sonuc": "You gathered the beys, swore that their lives and goods would not be touched, and handed out gifts."
+     },
+     "korku": {
+      "metin": "Fear is useful; give no guarantee",
+      "sonuc": "You found their fear useful; you gave no one a guarantee."
+     },
+     "ogullar": {
+      "metin": "Take the beys' sons into the palace",
+      "sonuc": "You took the beys' sons into your palace, at your side."
+     }
+    }
+   },
+   "d_tutsak_mektubu": {
+    "baslik": "A Letter from the Dungeon",
+    "metin": "A letter has come from the brother you hold, my Prince. He has given up the throne; he only wishes to go to the Hejaz and spend his life there. The lines seem sincere. But which of Bayezid's sons was ever sincere?",
+    "kaynakNotu": "Fictional situation; not based on a documented event. For the framework of a period in which princes captured and held one another, see the TDV entry on the Interregnum. The letter and the wish to make the pilgrimage are fictional.",
+    "secenekler": {
+     "umut": {
+      "metin": "Write that he should be patient, his time will come",
+      "sonuc": "You wrote that he should be patient, and that when the time came his road would be opened."
+     },
+     "ulemaya": {
+      "metin": "Have him swear an oath, send him on the pilgrim road",
+      "sonuc": "You had your brother swear an oath before the ulema and sent him on the pilgrim road.",
+      "zar": {
+       "metin": "Your brother soon forgot his oath; it is said he turned back from the Hejaz road and is gathering his supporters."
+      }
+     },
+     "yak": {
+      "metin": "Burn the letter unread",
+      "sonuc": "You burned the letter without reading it."
+     }
+    }
+   },
+   "d_kacirma_soylentisi": {
+    "baslik": "Rumour of an Escape",
+    "metin": "A word is going round the market, my Prince: someone is handing out gold to the guards to spirit away your captive brother. Who, no one knows. Perhaps the word was put about by someone who wants to gauge your precautions.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. For the framework of a period in which princes captured and held one another, see the TDV entry on the Interregnum. The rumour of an escape is fictional.",
+    "secenekler": {
+     "degistir": {
+      "metin": "Replace all the guards",
+      "sonuc": "You replaced all the guards."
+     },
+     "tasi": {
+      "metin": "Have him moved at night to a stronger castle",
+      "sonuc": "You had your brother moved at night to a stronger castle."
+     },
+     "tuzak": {
+      "metin": "Let the guards pretend to take the gold",
+      "sonuc": "You told the guards to pretend to take the gold; whoever offers it will be caught."
+     }
+    }
+   },
+   "d_tuzak_kapandi": {
+    "baslik": "The Trap Has Sprung",
+    "metin": "The trap worked, my Prince: the man who held out gold to a guard has been caught. Under questioning he named his master: one of your most powerful beys. The bey swears he has never known the man.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. It continues the card 'Rumour of an Escape'; the captured man and the accused bey are fictional.",
+    "secenekler": {
+     "yargila": {
+      "metin": "Have the bey tried in the Divan, send him away",
+      "sonuc": "You had the bey tried in the Divan and sent him away from your side."
+     },
+     "bagisla": {
+      "metin": "Pardon him, but let him sense you know",
+      "sonuc": "You pardoned the bey but let him feel that you knew."
+     },
+     "izlet": {
+      "metin": "Act as if nothing happened, have him watched",
+      "sonuc": "You acted as if nothing had happened and began having the bey watched."
+     }
+    }
+   },
+   "d_ananin_ricasi": {
+    "baslik": "The Wet Nurse's Plea",
+    "metin": "Your captive brother's old wet nurse has come to the palace, my Prince. She wants to see him once; failing that, for him to be kept in a mansion rather than a dungeon. The women of the palace stand by her.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The scattering of Bayezid's family after Ankara is described in the TDV entry on the Interregnum. Since it is not certain for each prince whether his mother was alive in these years, the card tells of a wet nurse; the wet nurse and her plea are fictional.",
+    "secenekler": {
+     "gorus": {
+      "metin": "Allow the meeting",
+      "sonuc": "You allowed the wet nurse to meet your brother.",
+      "zar": {
+       "metin": "A letter changed hands at the meeting; your brother's supporters stirred."
+      }
+     },
+     "konak": {
+      "metin": "Move your brother to a guarded mansion",
+      "sonuc": "You had your brother moved to a mansion under guard."
+     },
+     "reddet": {
+      "metin": "Turn down the plea",
+      "sonuc": "You turned down the plea."
+     }
+    }
+   },
+   "d_germiyan_kizi": {
+    "baslik": "The Host's Daughter",
+    "metin": "At table the bey of Germiyan brought the talk round to his daughter, my Prince. If you became his son-in-law, his soldiers would be your soldiers. Only, a son-in-law finds himself in his father-in-law's debt the day he takes the throne.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. That the Germiyan court was a refuge for a prince (Musa) during the Interregnum appears in the Germiyan record in tarih_verisi; as an example of princes forming alliances by marriage, tarih_verisi records Mehmed's marriage to the daughter of Nasireddin Mehmed Bey of Dulkadir. This offer by the bey of Germiyan is fictional.",
+    "secenekler": {
+     "evlen": {
+      "metin": "Accept the offer",
+      "sonuc": "You accepted the offer."
+     },
+     "oyala": {
+      "metin": "Say this is for after the throne",
+      "sonuc": "This is a matter for after the throne, you said."
+     },
+     "reddet": {
+      "metin": "Say there is no marriage with conditions",
+      "sonuc": "The house of Osman takes brides, but not on conditions, you said."
+     }
+    }
+   },
+   "d_karaman_daveti": {
+    "baslik": "An Invitation from Another Door",
+    "metin": "At the court where you are a guest, a man of the Karaman bey slipped up to you in secret, my Prince: if you went over to Karaman, there would be more soldiers and less advice. Your host would not like to hear of it.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. That the Karamanids were a refuge for defeated princes during the Interregnum appears in the Karaman record in tarih_verisi (TDV, Küre); İsa Çelebi took refuge in Karaman after his defeat. This secret invitation from the Karaman bey is fictional.",
+    "secenekler": {
+     "kabul": {
+      "metin": "Accept, go over to Karaman",
+      "sonuc": "You accepted the offer and went over to Karaman."
+     },
+     "haber": {
+      "metin": "Tell your host of the offer",
+      "sonuc": "You told your host of the offer."
+     },
+     "sus": {
+      "metin": "Pretend not to hear, but leave the door open",
+      "sonuc": "You pretended not to have heard the offer, but did not shut the door either.",
+      "zar": {
+       "metin": "Your host learned of the meeting."
+      }
+     }
+    }
+   },
+   "d_gizli_taraftar": {
+    "baslik": "The Man in Disguise",
+    "metin": "The man you trust most proposes to go in disguise among the old beys, my Prince. He will find out who still speaks of you; if need be, he will hand out purses. If he is caught, your name hangs with him.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. That in exile Musa won over the raider beys of Rumelia and came back is described in the TDV entry on the Interregnum and in Elam's article. The man in disguise is fictional.",
+    "secenekler": {
+     "gonder": {
+      "metin": "Send the man off with his purse",
+      "sonuc": "You sent your man off with his purse."
+     },
+     "mektup": {
+      "metin": "Send a letter instead of the man",
+      "sonuc": "Instead of the man, you sent a letter.",
+      "zar": {
+       "metin": "The letter fell into the wrong hands."
+      }
+     },
+     "bekle": {
+      "metin": "Say it is too early, wait",
+      "sonuc": "It is too early, you said; you did not want to anger your host."
+     }
+    }
+   },
+   "d_adam_dondu": {
+    "baslik": "The Man Back from the March",
+    "metin": "The man you sent has come back, my Prince, his face covered in dust. Some beys still speak of you. All asked the same thing: when he comes, what will he give to whom? He has brought a handful of brave men with him too.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. It continues the card 'The Man in Disguise'; the beys' demands are fictional.",
+    "secenekler": {
+     "sancak": {
+      "metin": "Promise each bey a province",
+      "sonuc": "You promised each bey a province."
+     },
+     "ganimet": {
+      "metin": "Promise only raids and plunder",
+      "sonuc": "You promised only raids and plunder."
+     },
+     "adalet": {
+      "metin": "Promise nothing: say you will deal out justice",
+      "sonuc": "You promised nothing: when I come, I will deal out justice, you said."
+     }
+    }
+   },
+   "d_surgun_yoksullugu": {
+    "baslik": "The Bottom of the Purse",
+    "metin": "There is no akçe left in the purse, my Prince. Your men go about in patched kaftans; your host's steward counts the table at every meal. The stones in the hilt of the sword your father left you, though, are still in place.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. For the framework of a period in which princes took refuge at the beyliks' courts, see the TDV entry on the Interregnum. The scene of poverty in exile is fictional.",
+    "secenekler": {
+     "sat": {
+      "metin": "Sell the stones from the sword",
+      "sonuc": "You sold the stones from the sword."
+     },
+     "borc": {
+      "metin": "Borrow from a Genoese money-changer",
+      "sonuc": "You borrowed from a Genoese money-changer."
+     },
+     "dagit": {
+      "metin": "Send half your men home",
+      "sonuc": "You sent half your men home."
+     }
+    }
+   },
+   "d_bizans_misafirligi": {
+    "baslik": "For a Few Castles",
+    "metin": "You are a guest at the emperor's palace, my Prince: a rich table, two guards at the door. A palace official wants a written promise: when you take the throne, a few castles on the Marmara shore will stay with Byzantium.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. That Byzantium received territory from the Ottomans under the 1403 treaty appears in the Wikipedia entry Treaty of Gallipoli, and that the emperor supported the princes against one another in the TDV entry on the Interregnum. The written promise asked for by the palace official is fictional.",
+    "secenekler": {
+     "imzala": {
+      "metin": "Write the promise, seal it",
+      "sonuc": "You wrote out the promise and sealed it."
+     },
+     "kulak": {
+      "metin": "Say it in his ear, not on paper",
+      "sonuc": "You gave the promise not on paper but into the emperor's ear."
+     },
+     "reddet": {
+      "metin": "Say you promise no land",
+      "sonuc": "The house of Osman does not promise land, you said."
+     }
+    }
+   },
+   "d_gardiyan": {
+    "baslik": "The Talkative Guard",
+    "metin": "The dungeon guard is an old, talkative man, my Prince. He has been complaining of his son's debts. A purse would cure his trouble. Perhaps it would open a door for your trouble too.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. For the framework of a period in which princes captured and held one another, see the TDV entry on the Interregnum. The guard and the bargaining are fictional.",
+    "secenekler": {
+     "mucevher": {
+      "metin": "Give the guard your last jewel",
+      "sonuc": "You gave the guard the last jewel you had left.",
+      "zar": {
+       "metin": "One night the guard forgot to draw the bolt of the door; you slipped out of the dungeon in the dark.",
+       "yoksaMetin": "The guard took the jewel; the door stayed shut for now."
+      }
+     },
+     "soz": {
+      "metin": "Promise: when I get out, the debt is mine",
+      "sonuc": "You gave not gold but a promise: when you get out, his son's debt is on you.",
+      "zar": {
+       "metin": "The guard told his master of your promise."
+      }
+     },
+     "mesafe": {
+      "metin": "Keep your distance from the guard",
+      "sonuc": "You kept your distance from the guard."
+     }
+    }
+   },
+   "d_zindandan_haber": {
+    "baslik": "The Letter in the Basket",
+    "metin": "The woman who brings the laundry to the dungeon whispered, my Prince: she could hide a letter at the bottom of the basket. There is room for one letter. Whom it goes to is for you to decide.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. For the framework of a period in which princes captured and held one another, see the TDV entry on the Interregnum. The laundress and the letters are fictional.",
+    "secenekler": {
+     "beylere": {
+      "metin": "Write to your old beys",
+      "sonuc": "You wrote to your old beys: I am still alive and I have not forgotten.",
+      "zar": {
+       "metin": "The letter was caught on the way; the sentries now search the baskets too."
+      }
+     },
+     "ulemaya": {
+      "metin": "Write to the ulema, tell of the injustice",
+      "sonuc": "You wrote to the ulema and told them of the injustice of your captivity.",
+      "zar": {
+       "metin": "The letter was caught before it reached the kadis' hands."
+      }
+     },
+     "anneye": {
+      "metin": "Write to your family, let them know you live",
+      "sonuc": "You wrote to your family; it is enough that they know you are alive."
+     }
+    }
+   },
+   "d_feragatname": {
+    "baslik": "The Paper of Renunciation",
+    "metin": "A kadi has come to the dungeon, my Prince. In his hand is a paper declaring that you renounce the throne. Sign it, and there is a comfortable mansion, perhaps freedom later on. Do not, and the dungeon's cold is certain.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. For the framework of a period in which princes captured and held one another, see the TDV entry on the Interregnum. The paper of renunciation is fictional.",
+    "secenekler": {
+     "imza": {
+      "metin": "Sign the paper",
+      "sonuc": "You signed the paper.",
+      "zar": {
+       "metin": "While being moved to the mansion you took advantage of the guards' slackness and escaped."
+      }
+     },
+     "red": {
+      "metin": "Do not sign",
+      "sonuc": "You did not sign."
+     },
+     "sart": {
+      "metin": "Say: if my brother signs too",
+      "sonuc": "You said you would sign if your brother signed the same paper."
+     }
+    }
+   },
+   "d_alt_mustafa_mektup": {
+    "baslik": "The Unsealed Letter",
+    "metin": "A courier dressed as a dervish has brought an unsealed letter, my Prince. The writer says he is your brother Mustafa, taken captive at Ankara: he has found a way to escape and is looking for travel money and an open door.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: Mustafa Çelebi was taken captive at Ankara along with his father and held in Samarkand until 1405 (WP-BAYEZID1). It is related that after Timur's death he returned to Anatolia in 1405 and hid in the beyliks, that much later he appeared with Byzantine backing as a claimant to the throne, and that Ottoman historians called him 'düzme' (the false one) (WP-MUSTAFA-CELEBI). The fiction begins here: Mustafa escaping while Timur was alive and corresponding with a brother, and coming to a brother's side in the Interregnum years. This chain is separate from the Mustafa that the game produces of its own accord in the alternative mode: if he has appeared, the chain does not start or is cut short.",
+    "secenekler": {
+     "cagir": {
+      "metin": "Give travel money, summon him",
+      "sonuc": "You gave the courier travel money and summoned Mustafa to your side."
+     },
+     "tuzak": {
+      "metin": "Count it a trap, throw the courier in the dungeon",
+      "sonuc": "You counted the letter a trap and had the courier thrown into the dungeon."
+     },
+     "sakla": {
+      "metin": "Keep the letter, tell no one",
+      "sonuc": "You kept the letter and said nothing to anyone.",
+      "zar": {
+       "metin": "The courier knocked at another brother's door."
+      }
+     }
+    }
+   },
+   "d_alt_mustafa_geliyor": {
+    "baslik": "Mustafa on the Road",
+    "metin": "That Mustafa is on the road is no longer a secret, my Prince. The beys are split in two: some say another son of Bayezid adds strength to the cause; others ask whether the man coming is really Mustafa.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: in Mustafa Çelebi's later claim to the throne his identity was disputed; contemporary Ottoman historians counted him 'düzme' (false) (WP-MUSTAFA-CELEBI). The fiction begins here: as a continuation of the card 'The Unsealed Letter', Mustafa's returning to a brother's side in the Interregnum years.",
+    "secenekler": {
+     "karsila": {
+      "metin": "Receive him with ceremony at the border",
+      "sonuc": "You made ready to receive him with ceremony at the border."
+     },
+     "dogrula": {
+      "metin": "Send the old tutor who knew him",
+      "sonuc": "You secretly sent off an old tutor who had known him since childhood."
+     },
+     "vazgec": {
+      "metin": "Give it up, recall the couriers",
+      "sonuc": "You gave it up; you recalled your couriers.",
+      "zar": {
+       "metin": "Mustafa headed for another brother's door."
+      }
+     }
+    }
+   },
+   "d_alt_mustafa_sinirda": {
+    "baslik": "The Man at the Border",
+    "metin": "The man who has come is at the border, my Prince: tired, thin, very like your father. Those with him swear he is Mustafa. Your beys who saw Ankara are not sure. Either way, there is one more prince at the door.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: Mustafa Çelebi's identity was disputed and he was called 'düzme' (WP-MUSTAFA-CELEBI). The fiction begins here: Mustafa's coming to a brother's side in the Interregnum years; this is the last link of the chain. The options that accept Mustafa or throw him in the dungeon tell the game engine that 'Mustafa has appeared', so that a second Mustafa does not appear in the same game.",
+    "secenekler": {
+     "kucakla": {
+      "metin": "Embrace him as your brother, give him a province",
+      "sonuc": "You embraced him as your brother and gave him a province."
+     },
+     "gozetim": {
+      "metin": "Host him, keep him under watch in the palace",
+      "sonuc": "You hosted him but kept him under watch in the palace."
+     },
+     "duzme": {
+      "metin": "Declare him an impostor (düzme), throw him in the dungeon",
+      "sonuc": "You declared him an impostor and had him thrown into the dungeon.",
+      "zar": {
+       "metin": "People said you had thrown the real Mustafa into the dungeon."
+      }
+     }
+    }
+   },
+   "d_alt_timur_donecek": {
+    "baslik": "Timur Will Return, They Say",
+    "metin": "Merchants from the east are telling it, my Prince: Timur is raising a new army and this time will take Anatolia altogether. Some swear they saw it with their own eyes. Half the beys are already calculating whom to curry favour with.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: after Ankara Timur took Smyrna, returned to Samarkand in 1404, set out on a campaign against China at the end of that year and died at Otrar in February 1405 (BRITANNICA-TIMUR). He did not return to Anatolia. The fiction begins here: the rumour of his return spreading like serious preparations for a campaign.",
+    "secenekler": {
+     "elci": {
+      "metin": "Send Timur an envoy with gifts",
+      "sonuc": "You sent Timur an envoy with gifts."
+     },
+     "hazirlan": {
+      "metin": "Repair the castles, send troops east",
+      "sonuc": "You had your castles repaired and sent troops east."
+     },
+     "sustur": {
+      "metin": "Punish whoever spreads the rumour",
+      "sonuc": "You punished those spreading the rumour: Timur's face is turned east now, you said.",
+      "zar": {
+       "metin": "The rumour grew; the villages in the east delayed their taxes."
+      }
+     }
+    }
+   },
+   "d_alt_kasim_koz": {
+    "baslik": "The Brother at the Emperor's Side",
+    "metin": "Your little brother Kasım, left in Constantinople, has grown up, my Prince. The emperor is raising him like a prince and reminds the beys of Rumelia that he too is a son of Bayezid. The trump card is about to be played.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: Bayezid's young son was left in Constantinople with his sister Fatma after the 1403 treaty; TDV calls this prince Kasım, while some sources give the name Orhan (the Kasım record in tarih_verisi, TDV-FETRET). In 1411 Byzantium put forward Süleyman's son Orhan against Musa (TDV-FETRET, DP-MUSTAFA). The fiction begins here: Kasım's being groomed by the emperor as a claimant to the throne.",
+    "secenekler": {
+     "bedel": {
+      "metin": "Offer a yearly payment to keep him quiet",
+      "sonuc": "You offered the emperor a yearly payment for Kasım to stay quietly in Constantinople."
+     },
+     "iste": {
+      "metin": "Demand your brother be handed over",
+      "sonuc": "You demanded that your brother be handed over to you.",
+      "zar": {
+       "metin": "The child is a guest, not a hostage, the emperor answered, and showed Kasım to the Rumelian beys."
+      }
+     },
+     "gonul": {
+      "metin": "Secretly send Kasım letters and gifts",
+      "sonuc": "You began secretly sending Kasım letters and gifts."
+     }
+    }
+   },
+   "d_alt_sahte_bayezid": {
+    "baslik": "The Thunderbolt Who Did Not Die",
+    "metin": "A man is wandering the border villages, my Prince: he says he is Bayezid the Thunderbolt, and that the man who died at Akşehir was someone else. He is old and wounded. Some of the gazis have already taken to following him.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: after Ankara Bayezid tried to flee but was captured; he died in captivity at Akşehir in March 1403, and the cause of his death is disputed (WP-BAYEZID1, KOPRULU). There is no record of his escaping from captivity. The fiction begins here: the appearance of a man passing himself off as Bayezid.",
+    "secenekler": {
+     "yakala": {
+      "metin": "Have him caught, make him confess in public",
+      "sonuc": "You had the man caught and made him confess his lie before the people."
+     },
+     "hatim": {
+      "metin": "Have the Qur'an recited in the mosques for your father",
+      "sonuc": "You had the whole Qur'an recited in every mosque for your father's soul; the rumour died out by itself."
+     },
+     "kullan": {
+      "metin": "Protect him in secret, let him gather the gazis",
+      "sonuc": "You secretly took the man under your protection and had him gather the gazis in your name.",
+      "zar": {
+       "metin": "The game came out; the ulema said you had sullied your father's name."
+      }
+     }
+    }
+   },
+   "d_alt_ejderha": {
+    "baslik": "The Order of the Dragon",
+    "metin": "News from beyond the Danube, my Prince: the Hungarian king Sigismund has founded an order of knights sworn to fight the Ottomans, and is gathering ships on the river bank. The revenge for Nicopolis has not been forgotten.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: in 1396 the crusader army gathered at Sigismund's call was crushed at Nicopolis (BRITANNICA-NICOPOLIS). On 12 December 1408 Sigismund and his queen Barbara founded the Order of the Dragon, whose aim was to fight the Ottomans; the Serbian despot Stefan Lazarević is listed first among the order's first members (WP-DRAGON). The fiction begins here: preparations for a campaign to cross the Danube in the Interregnum years.",
+    "secenekler": {
+     "tahkim": {
+      "metin": "Repair the Danube fortresses, hold the bank",
+      "sonuc": "You had the Danube fortresses repaired and massed the raiders on the bank."
+     },
+     "once_vur": {
+      "metin": "Strike first, let loose the raiders",
+      "sonuc": "You struck first and let the raiders loose beyond the river."
+     },
+     "elci": {
+      "metin": "Send Sigismund an envoy of peace",
+      "sonuc": "You sent Sigismund an envoy of peace; the Serbian despot mediated."
+     }
+    }
+   },
+   "d_alt_hacli_cagrisi": {
+    "baslik": "A New Call to Crusade",
+    "metin": "A Venetian merchant related that the pope has proclaimed a new crusade, my Prince. Then he added: in the land of the Franks there are several popes quarrelling with one another. Which of them made the call, he does not know either.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: the 1396 crusade of Nicopolis ended in a heavy defeat (BRITANNICA-NICOPOLIS). Western Christendom was in the Great Schism from 1378 to 1417: at first there were two popes, and after the Council of Pisa in 1409 three (BRITANNICA-SCHISM). The fiction begins here: a new crusade against the Ottomans being proclaimed in these years.",
+    "secenekler": {
+     "kiyi": {
+      "metin": "Send troops to Gallipoli and the coast",
+      "sonuc": "You sent troops to Gallipoli and the coastal fortresses."
+     },
+     "ahit": {
+      "metin": "Renew the pact with Venice and Byzantium",
+      "sonuc": "You renewed your pact with Venice and Byzantium; you left no harbour to await the crusaders."
+     },
+     "gul": {
+      "metin": "Say whoever called should find the army too",
+      "sonuc": "Whichever pope made the call, let him find the army too, you said.",
+      "zar": {
+       "metin": "Laughing was easy; the next spring a few Frankish ships burned villages on the coast."
+      }
+     }
+    }
+   },
+   "d_alt_venedik_gelibolu": {
+    "baslik": "Venice Has Its Eye on Gallipoli",
+    "metin": "Venetian galleys are cruising off Gallipoli more often than ever, my Prince. A Greek captain related that they are talking of taking this harbour, the key to the strait. If Gallipoli goes, the crossing goes with it.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: Gallipoli was the Ottomans' main naval base on the Dardanelles; on 29 May 1416 the Venetian fleet under Pietro Loredan defeated the Ottoman fleet there, and peace was made only in 1419 (WP-GALLIPOLI1416). The fiction begins here: Venice planning to take the harbour as early as the Interregnum years.",
+    "secenekler": {
+     "kadirga": {
+      "metin": "Build new galleys, strengthen the walls",
+      "sonuc": "You had new galleys built at Gallipoli and strengthened the walls."
+     },
+     "ceneviz": {
+      "metin": "Come to terms with Genoa against Venice",
+      "sonuc": "You came to terms with Genoa against Venice."
+     },
+     "ayricalik": {
+      "metin": "Sate them with a trade privilege",
+      "sonuc": "You gave Venice a trade privilege at Gallipoli and sated its appetite."
+     }
+    }
+   },
+   "d_alt_karakoyunlu": {
+    "baslik": "Kara Yusuf from the East",
+    "metin": "After Timur, Kara Yusuf of the Kara Koyunlu grew strong in the east and entered Tabriz, my Prince. His envoy is at the door: either you march together against the Timurids, or the border pastures are opened to his clans.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: Kara Yusuf fled from Timur and took refuge first with the Mamluks, then with Bayezid; on 14 October 1406 he defeated the Timurid Abu Bakr at Nakhchivan and retook Tabriz, and on 20 April 1408 at Sardrud he defeated Abu Bakr and Miran Shah, and Miran Shah died (WP-QARAYUSUF). The fiction begins here: Kara Yusuf asking an Ottoman prince for a joint campaign.",
+    "secenekler": {
+     "birlik": {
+      "metin": "Send troops, ask for a share of the plunder",
+      "sonuc": "You sent Kara Yusuf troops; you will ask for your share of the plunder."
+     },
+     "geri_yolla": {
+      "metin": "Strengthen the border, see the envoy off",
+      "sonuc": "You fortified the border villages and politely sent the envoy back."
+     },
+     "otlak": {
+      "metin": "Give gifts, open the pastures",
+      "sonuc": "You gave the envoy gifts and opened the pastures."
+     }
+    }
+   },
+   "d_alt_boucicaut": {
+    "baslik": "The Marshal's Fleet",
+    "metin": "Boucicaut, the French marshal who once came to defend Constantinople, is now governor of Genoa, my Prince. It is whispered that he will sail into the Aegean with a new fleet, and that this time the target will be your coasts.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: in 1399 Boucicaut was sent to help Manuel II with six ships and 1,200 men; in 1401 he became governor of Genoa on behalf of France; in 1403 he campaigned along the coasts of the Levant and on the way back was defeated by the Venetians at Modon on 7 October 1403; the Genoese freed themselves from French rule in 1409 (WP-BOUCICAUT). The fiction begins here: Boucicaut turning against the Ottoman coasts.",
+    "secenekler": {
+     "pera": {
+      "metin": "Ask the Genoese of Pera to mediate",
+      "sonuc": "You sent an envoy to the Genoese of Pera and asked them to make peace between you and the marshal."
+     },
+     "kiyi": {
+      "metin": "Mass troops and supplies in the coastal fortresses",
+      "sonuc": "You massed troops and supplies in the coastal fortresses."
+     },
+     "venedik": {
+      "metin": "Send word to Venice, let it keep him busy",
+      "sonuc": "You sent word to Venice, the marshal's old enemy, and set him to dealing with Venice.",
+      "zar": {
+       "metin": "Venice got the news but asked for a customs reduction in return."
+      }
+     }
+    }
+   },
+   "d_alt_rodos_izmir": {
+    "baslik": "The Knights Want Smyrna",
+    "metin": "The Knights of Rhodes have sent an envoy, my Prince: they want to take back from Cüneyd the harbour castle of Smyrna that Timur destroyed. They expect troops from you, or failing that, silence. In return they promise silver.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: Timur took Smyrna, held by the Knights of Rhodes, in December 1402 and had its harbour castle destroyed; at some date between 1402 and 1408 the knights founded the castle of St Peter at Bodrum (WP-SMYRNA). Cüneyd held Smyrna after 1405 (TDV-CUNEYD). The fiction begins here: the knights seeking an agreement with a prince to retake Smyrna.",
+    "secenekler": {
+     "yardim": {
+      "metin": "Promise to give troops",
+      "sonuc": "You promised the knights troops."
+     },
+     "suskun": {
+      "metin": "Say only that you will stay silent",
+      "sonuc": "You said only that you would stay silent."
+     },
+     "haber": {
+      "metin": "Tell Cüneyd of the offer",
+      "sonuc": "You told Cüneyd of the envoy's offer."
+     }
+    }
+   },
+   "d_alt_sahte_isa": {
+    "baslik": "The Man Who Left the Bathhouse Alive",
+    "metin": "There is news from Karaman, my Prince: a man says he is İsa Çelebi and that the one who died was a servant. The beyliks are keeping him within reach. Whom he will be set against when the day comes is unclear.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: İsa Çelebi's fate is disputed. It is related that he was caught in a bathhouse in Eskişehir and strangled; Wikipedia and Kastritsis place his death in 1403, another account in TDV in 1405-1406. The fiction begins here: the appearance of someone claiming to be İsa.",
+    "secenekler": {
+     "mahzar": {
+      "metin": "Have a testimony of his death drawn up, signed by the ulema",
+      "sonuc": "You had a petition drawn up testifying to İsa's death and had the ulema sign it."
+     },
+     "karaman": {
+      "metin": "Send Karaman gifts, ask him to hand the man over",
+      "sonuc": "You sent the Karaman bey gifts to hand the man over."
+     },
+     "aldirma": {
+      "metin": "Say “one more madman”, pay no heed",
+      "sonuc": "One more madman, you said, and paid no heed.",
+      "zar": {
+       "metin": "Soldiers began to gather around the man."
+      }
+     }
+    }
+   },
+   "d_alt_timurlu_elci": {
+    "baslik": "An Envoy from Samarkand",
+    "metin": "Timur's sons and grandsons have fallen on one another for the throne, my Prince. The envoy of the grandson who holds Samarkand has come: he wants the allegiance given to his grandfather to continue, his name read in the sermon, and tribute sent.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: Timur died in February 1405; his grandson Khalil Sultan took Samarkand and the treasury, and Shah Rukh seized Samarkand on 13 May 1409 (WP-TIMURID-SUCCESSION). That after Ankara the princes ruled while recognising Timur's supremacy appears in TDV. The fiction begins here: Khalil Sultan asking an Ottoman prince to renew his vassalage.",
+    "secenekler": {
+     "kabul": {
+      "metin": "Declare allegiance with gifts",
+      "sonuc": "You declared your allegiance with gifts."
+     },
+     "reddet": {
+      "metin": "Say that shadow is buried in the grave",
+      "sonuc": "You told the envoy that Timur's shadow was buried with his grave."
+     },
+     "oyala": {
+      "metin": "Host the envoy for months, wait",
+      "sonuc": "You hosted the envoy for months and waited to see who would end up with Samarkand."
+     }
+    }
+   },
+   "olay_bereketli_hasat": {
+    "baslik": "A Bountiful Harvest",
+    "metin": "This year the rain came on time, my Prince; the threshing floors are overflowing. Your steward asks: should the surplus grain go into the granary or down to the market? Not every year is that asked.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It is sample content for the random event engine.",
+    "secenekler": {
+     "ambar": {
+      "metin": "Store the grain in the army granaries",
+      "sonuc": "You had the grain stored in the army granaries."
+     },
+     "sat": {
+      "metin": "Turn the surplus into akçe at market",
+      "sonuc": "You took the surplus to market and turned it into akçe."
+     }
+    }
+   },
+   "olay_kuraklik": {
+    "baslik": "A Dry Summer",
+    "metin": "Not a single drop has fallen for months, my Prince; the crops have burned in the fields. The peasants dread tax time. The treasurer looks at the register in his hand; registers do not record rain.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It is sample content for the random event engine.",
+    "secenekler": {
+     "hafiflet": {
+      "metin": "Lighten this year's tax",
+      "sonuc": "You lightened this year's tax."
+     },
+     "topla": {
+      "metin": "Collect the tax as it stands",
+      "sonuc": "You had the tax collected as it stood."
+     }
+    }
+   },
+   "olay_koylu_sikayeti": {
+    "baslik": "Peasants at the Door",
+    "metin": "A crowd from villages that cannot pay the dry year's tax has pressed up to the Divan's door, my Prince. The kadi says the complaint should be heard. The crowd is silent; and its silence is like a word.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It is sample content for the random event engine.",
+    "secenekler": {
+     "dinle": {
+      "metin": "Listen, have part of the debt written off",
+      "sonuc": "You heard the complaint and had part of the debts written off."
+     },
+     "dagit": {
+      "metin": "Have the crowd dispersed",
+      "sonuc": "You had the crowd dispersed."
+     }
+    }
+   },
+   "olay_kervan_eskiyasi": {
+    "baslik": "Bandits on the Caravan Road",
+    "metin": "The merchants complain, my Prince: bandits are cutting the caravan road, and goods are not reaching the market. Clearing the road takes soldiers. And soldiers are needed elsewhere too.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It is sample content for the random event engine.",
+    "secenekler": {
+     "temizle": {
+      "metin": "Detach a company, clear the roads",
+      "sonuc": "You detached a company and had the roads cleared."
+     },
+     "birak": {
+      "metin": "Detach no soldiers",
+      "sonuc": "You detached no soldiers; let the merchants fend for themselves."
+     }
+    }
+   },
+   "olay_ordugahta_hastalik": {
+    "baslik": "Emptying Tents",
+    "metin": "A feverish sickness has broken out in the camp, my Prince; every day a few tents empty. The physicians say: disperse the army and rest it. The enemy, though, will not wait for you to rest.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It is sample content for the random event engine.",
+    "secenekler": {
+     "dinlendir": {
+      "metin": "Send the sick companies home",
+      "sonuc": "You sent the sick companies home."
+     },
+     "surdur": {
+      "metin": "Keep the army together",
+      "sonuc": "You kept the army together.",
+      "zar": {
+       "metin": "The sickness spread through the whole army.",
+       "yoksaMetin": "The sickness died out of its own accord."
+      }
+     }
+    }
+   },
+   "olay_usta_katip": {
+    "baslik": "A Skilled Scribe",
+    "metin": "A scribe trained in the old Divan has come to your door, my Prince. He offers to put the registers in order; in return he wants good wages (ulufe). He talks as if he has seen the state of the registers.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It is sample content for the random event engine.",
+    "secenekler": {
+     "al": {
+      "metin": "Take the scribe into the Divan",
+      "sonuc": "You took the scribe into your Divan."
+     },
+     "cevir": {
+      "metin": "Turn the scribe away",
+      "sonuc": "You turned the scribe away."
+     }
+    }
+   },
+   "olay_gazilerin_coskusu": {
+    "baslik": "The Gazis' Zeal",
+    "metin": "Gazis from the marches have filled the camp, my Prince; they are waiting for word of a campaign. Feeding them costs akçe. Turning them away empty-handed is not free either; when a gazi sulks, he sulks for a long time.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It is sample content for the random event engine.",
+    "secenekler": {
+     "topla": {
+      "metin": "Gather the gazis under your banner",
+      "sonuc": "You gathered the gazis under your banner."
+     },
+     "oyala": {
+      "metin": "Stall them with words",
+      "sonuc": "You stalled the gazis with words."
+     }
+    }
+   },
+   "olay_divanda_cekisme": {
+    "baslik": "Strife in the Divan",
+    "metin": "The two wings of the viziers fall out over every matter, my Prince; decisions wait for weeks. Silencing one strengthens the other. Both speak knowing this.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It is sample content for the random event engine.",
+    "secenekler": {
+     "uzlastir": {
+      "metin": "Placate both wings with gifts",
+      "sonuc": "You placated both wings with gifts."
+     },
+     "birak": {
+      "metin": "Leave the strife to itself",
+      "sonuc": "You left the strife to itself."
+     }
+    }
+   },
+   "olay_surgunde_dedikodu": {
+    "baslik": "Whispers at Court",
+    "metin": "At the court where you have taken refuge, talk is going round about you, my Prince: the stay has gone on too long, it has become a burden on the treasury. No one says it to your face. Such things are never said to one's face anyway.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It is sample content for the random event engine.",
+    "secenekler": {
+     "hediye": {
+      "metin": "Present your host with a valuable gift",
+      "sonuc": "You presented your host with a valuable gift."
+     },
+     "aldirma": {
+      "metin": "Pay no heed to the rumour",
+      "sonuc": "You paid no heed to the rumours."
+     }
+    }
+   },
+   "aile_murad_dogumu": {
+    "baslik": "A Son: Murad",
+    "metin": "Good news has come from the harem, my Prince: a son has been born to you, and they have named him Murad. The tutors and beys are at the door to celebrate. The state of the treasury and of the times, though, is plain to see.",
+    "kaynakNotu": "That Murad (Murad II) was Mehmed's son is sourced (TDV-FETRET). His year of birth is an inference and the sources conflict: Uzunçarşılı (Osmanlı Tarihi I, TTK) says he was eighteen in 1421, which gives 1403; another age record in the same work does not agree with this (docs/fetret/data/karakterler.json, kisi.murad). How the prince greeted the birth is fictional.",
+    "secenekler": {
+     "senlik": {
+      "metin": "Hold three days of festivities, distribute food",
+      "sonuc": "You had three days of festivities held in the city and food distributed to the poor."
+     },
+     "sade": {
+      "metin": "Have a sacrifice made, leave the treasury alone",
+      "sonuc": "You had a sacrifice made and gave thanks; you did not touch the treasury."
+     }
+    }
+   },
+   "olay_bir_evlat": {
+    "baslik": "A Birth in the Household",
+    "metin": "The lady who came from the house you are bound to by marriage has given birth to a child, my Prince. The palace household is joyful. The beys, however, are already talking about the dynasty's tomorrow.",
+    "kaynakNotu": "Fictional game event; not based on a documented birth. A child whose name does not appear in the sources is marked 'fictional' in the game.",
+    "secenekler": {
+     "kutla": {
+      "metin": "Celebrate the birth with festivities",
+      "sonuc": "You celebrated the birth with festivities."
+     },
+     "sessiz": {
+      "metin": "Keep the news within the palace",
+      "sonuc": "You kept the news within the palace."
+     }
+    }
+   },
+   "olay_cocuk_hastaligi": {
+    "baslik": "Burning with Fever",
+    "metin": "One of the little ones of your household has lain burning with fever for days, my Prince. The chief physician speaks of costly medicines and of a physician to be brought from a distant land. No one speaks aloud.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It affects only children whose names do not appear in the sources (fictional ones); sourced members of the dynasty do not die from this event.",
+    "secenekler": {
+     "hekim": {
+      "metin": "Send for the physician, spare no expense",
+      "sonuc": "You sent for the physician and spared no expense."
+     },
+     "bekle": {
+      "metin": "Have prayers said and wait",
+      "sonuc": "You had prayers said and waited."
+     }
+    }
+   },
+   "t1_ankaradan_haber": {
+    "baslik": "News from Ankara",
+    "metin": "On the plain of Çubuk the army scattered in a single day, my Prince. Your father is in Timur's hands; Musa and Mustafa are captives with him. The dust and smoke have settled. From now on everyone will go his own way.",
+    "kaynakNotu": "The day of the battle (28 July 1402), its place and those taken captive rest on Belleten and Uzunçarşılı; the sources diverge on the captives and the details of the battle. The prince's reaction does not appear in the sources; the options are fictional.",
+    "secenekler": {
+     "topla": {
+      "metin": "Send word to the scattered soldiers",
+      "sonuc": "You sent word to the scattered soldiers: your banner still stands."
+     },
+     "koru": {
+      "metin": "First protect the treasury and your kin",
+      "sonuc": "You first made the treasury and your kin safe."
+     }
+    }
+   },
+   "t1_kacis_yolu": {
+    "baslik": "The Road of Escape",
+    "metin": "Every prince who came out of the field alive drew off to one side: Süleyman to Bursa, İsa to Karesi, Mehmed to Amasya. You too have reached your homeland, my Prince. Part of the army, though, is still on the roads, leaderless.",
+    "kaynakNotu": "The directions in which the three princes withdrew rest on Belleten (Keskin, Wittek) and Uzunçarşılı. The gathering of the scattered soldiers does not appear in the sources; the options are fictional.",
+    "secenekler": {
+     "yurt": {
+      "metin": "Stay in your homeland, hold the gates and passes",
+      "sonuc": "You stayed in your homeland; you held the gates and passes."
+     },
+     "bekle": {
+      "metin": "Send men out on the roads, gather the soldiers",
+      "sonuc": "You sent men out on the roads and had the scattered soldiers gathered.",
+      "zar": {
+       "metin": "Some of those gathered scattered again on the way.",
+       "yoksaMetin": "The companies returned under your banner."
+      }
+     }
+    }
+   },
+   "t1_bursa_hazinesi": {
+    "baslik": "The Bursa Treasury",
+    "metin": "Before crossing to Rumelia you stopped at Bursa, my Prince; you took the portable treasury and your younger siblings Kasım and Fatma. You got out before Timur's soldiers got in. Now the talk is of where that treasury should go.",
+    "kaynakNotu": "That Süleyman left Bursa taking the treasury and members of the dynasty rests on Belleten (Keskin) and Uzunçarşılı. How the treasury was spent does not appear in the sources; the options are fictional.",
+    "secenekler": {
+     "asker": {
+      "metin": "Set part of it aside for raising troops",
+      "sonuc": "You set part of the treasury aside for raising troops."
+     },
+     "sakla": {
+      "metin": "Leave the treasury alone, look for friends first",
+      "sonuc": "You left the treasury alone; you looked for friends first."
+     }
+    }
+   },
+   "t1_bursa_yagmasi": {
+    "baslik": "Bursa Sacked",
+    "metin": "The black news has reached everywhere, my Prince: the soldiers of Timur's grandson Muhammad Sultan entered Bursa on 3 August; the palace and the city have been plundered. The capital of your forefathers has been looted. The people await a word from you.",
+    "kaynakNotu": "The day of the sack and its commander rest on Belleten (Keskin) and Uzunçarşılı; the sources diverge on the details. The prince's reaction does not appear in the sources; the options are fictional.",
+    "secenekler": {
+     "yardim": {
+      "metin": "Promise help, have alms distributed",
+      "sonuc": "You promised the people of Bursa help and had alms distributed."
+     },
+     "sus": {
+      "metin": "Keep silent; nothing can be done",
+      "sonuc": "You kept silent; there was nothing you could do."
+     }
+    }
+   },
+   "t1_bogazi_gecmek": {
+    "baslik": "Crossing the Strait",
+    "metin": "Ali Pasha Çandarlı brought you to the sea by way of İznik and Gemlik, my Prince; you came to terms with the Emperor, crossed over, and reached Gallipoli on 20 August. The crossing has a price: Constantinople expects something in return.",
+    "kaynakNotu": "The crossing route and the agreement with the Emperor rest on Uzunçarşılı and Belleten; for the day of arrival at Gallipoli (20 August 1402) no page could be verified in the Turkish Historical Society source, and the sources diverge. The report that Süleyman offered Byzantium peace in September 1402 served as the basis for an option.",
+    "secenekler": {
+     "dostluk": {
+      "metin": "Promise the Emperor friendship",
+      "sonuc": "You promised the Emperor friendship."
+     },
+     "agirdan": {
+      "metin": "Make no promise, drag out the debt",
+      "sonuc": "You made no promise; you dragged out the debt."
+     }
+    }
+   },
+   "t1_elciler_geliboluda": {
+    "baslik": "Envoys on the Road",
+    "metin": "To stand firm in Rumelia you must talk to the neighbours, my Prince. Peace could be offered to Constantinople, and terms reached with Mircea along the Danube. The march beys, though, eye every envoy with suspicion.",
+    "kaynakNotu": "That Süleyman offered Byzantium peace in September 1402 and came to terms with Mircea at Nicopolis in October 1402 rests on Uzunçarşılı; the dates are a low-confidence record (a report). The march beys' reaction is fictional.",
+    "secenekler": {
+     "ikisi": {
+      "metin": "Offer Constantinople peace, come to terms with Mircea",
+      "sonuc": "You offered Constantinople peace; you came to terms with Mircea as well."
+     },
+     "bizans": {
+      "metin": "Talk only to Constantinople",
+      "sonuc": "You talked only to Constantinople."
+     },
+     "kimse": {
+      "metin": "Reach out to no one",
+      "sonuc": "You reached out to no one."
+     }
+    }
+   },
+   "t1_isa_bursada": {
+    "baslik": "İsa in Bursa",
+    "metin": "Timur is still in Anatolia, before Smyrna. You, though, are in Bursa, my Prince: you have driven out Savcıoğlu, whom the Timurids had set over the city. The city that came out of the sack now looks to you.",
+    "kaynakNotu": "That İsa took Bursa while Timur was in Anatolia rests on Uzunçarşılı and Belleten (Keskin, Wittek); the sources diverge on whom he replaced. The prince's reaction does not appear in the sources; the options are fictional.",
+    "secenekler": {
+     "onar": {
+      "metin": "Bind up the city's wounds",
+      "sonuc": "You set about binding up the city's wounds."
+     },
+     "duzen": {
+      "metin": "First put the Divan and the army in order",
+      "sonuc": "You first put the Divan and the army in order."
+     }
+    }
+   },
+   "t1_izmir_dustu": {
+    "baslik": "Timur Took Smyrna",
+    "metin": "Timur came down from Kütahya to the sea and took the castle of Smyrna from the knights, my Prince. The man who took the castle your father could not take is now handing the beys their lands back.",
+    "kaynakNotu": "Timur's route rests on Belleten (Keskin, Arıkan), the taking of the castle of Smyrna on Uzunçarşılı; the sources diverge on the days of the siege. The prince's reaction does not appear in the sources; the options are fictional.",
+    "secenekler": {
+     "duyur": {
+      "metin": "Announce the castle's fall in the mosques",
+      "sonuc": "You had the castle's fall announced in the mosques."
+     },
+     "sus": {
+      "metin": "Do not announce the news",
+      "sonuc": "You did not announce the news; Timur's victory was not your victory."
+     }
+    }
+   },
+   "t1_bursada_tahta_cikis": {
+    "baslik": "Enthronement in Bursa",
+    "metin": "After Ulubat you entered Bursa, my Prince. The capital of your forefathers is in your hands; the beys expect your sovereignty to be proclaimed here. Your elder brother Süleyman, meanwhile, is watching from Rumelia.",
+    "kaynakNotu": "That Mehmed entered Bursa after Ulubat and proclaimed his sovereignty rests on Belleten (Kayapınar, Wittek, Keskin) and Uzunçarşılı; the sources diverge on the date and the ceremony. The option of waiting is fictional.",
+    "secenekler": {
+     "ilan": {
+      "metin": "Proclaim your sovereignty in Bursa",
+      "sonuc": "You proclaimed your sovereignty in Bursa."
+     },
+     "bekle": {
+      "metin": "Do not proclaim it, do not provoke your brother",
+      "sonuc": "You did not proclaim it; you did not want to provoke your elder brother."
+     }
+    }
+   },
+   "t2_vezirin_vakfi": {
+    "baslik": "The Vizier's Endowment",
+    "metin": "Ali Pasha Çandarlı is founding a pious endowment, my Prince. He wants to set your tughra, the words \"Emir Süleyman bin Bayezid\", at the head of the deed. A tughra is more than a signature: it says whose word rules this land.",
+    "kaynakNotu": "That Ali Pasha's endowment deed was drawn up in Rajab 808 (December 1405 - January 1406), bears Emir Süleyman's tughra and was certified by the kadiasker rests on Belleten (Uzunçarşılı, 1941). The option of withholding the tughra is fictional.",
+    "secenekler": {
+     "tugra": {
+      "metin": "Have your tughra drawn on the deed",
+      "sonuc": "You had your tughra drawn on the endowment deed."
+     },
+     "verme": {
+      "metin": "Withhold your tughra",
+      "sonuc": "You withheld your tughra; the endowment was the vizier's own business."
+     }
+    }
+   },
+   "t3_aga_uyariyor": {
+    "baslik": "The Agha Warns",
+    "metin": "Hasan Agha, agha of the Janissaries, has come before you, my Prince: Musa is approaching, the army is restless, measures are needed, he says. The table is laid, spirits are high. The agha's words have soured the gathering.",
+    "kaynakNotu": "That Hasan Agha warned Süleyman at Edirne in 1411 and, when humiliated, went over to Musa rests on Neşri and Uzunçarşılı; the sources diverge in their telling of the event. The option of listening to the agha is fictional; the details of the gathering are fictional.",
+    "secenekler": {
+     "azarla": {
+      "metin": "Rebuke the agha, send him out of the gathering",
+      "sonuc": "You rebuked the agha and sent him out of the gathering."
+     },
+     "dinle": {
+      "metin": "Have the table cleared, listen to the agha",
+      "sonuc": "You had the table cleared; you listened to the agha."
+     }
+    }
+   },
+   "t3_son_gecis": {
+    "baslik": "The Last Crossing",
+    "metin": "You tried twice and turned back twice, my Prince. The Emperor's ships are ready to carry you over once more; the Serbian despot and the beys of the western marches await word. From the third there is no turning back.",
+    "kaynakNotu": "That Mehmed crossed on Byzantine ships towards summer 1413 and joined his allies in Serbian lands rests on Belleten (Wittek), Neşri and Uzunçarşılı. The option of waiting is fictional.",
+    "secenekler": {
+     "gec": {
+      "metin": "Pay for the ships, send word",
+      "sonuc": "You paid for the ships; you sent word to your allies."
+     },
+     "bekle": {
+      "metin": "Wait this year too",
+      "sonuc": "You waited this year too."
+     }
+    }
+   },
+   "t3_musanin_naasi": {
+    "baslik": "Musa's Body",
+    "metin": "Your brother Musa is dead. His body lies waiting in the camp; the beys ask what is to be done. Your father Yıldırım Bayezid lies in Bursa. One by one, his sons are joining him.",
+    "kaynakNotu": "That Musa's body was sent to Bursa and buried in the tomb of his father Yıldırım Bayezid rests on the TDV Encyclopaedia of Islam (Musa Çelebi entry); it could not be verified in a Turkish Historical Society source. The option of burying the body where it lay is fictional.",
+    "secenekler": {
+     "bursa": {
+      "metin": "Send the body to Bursa, to your father's tomb",
+      "sonuc": "You sent the body to Bursa, to your father's tomb."
+     },
+     "yerinde": {
+      "metin": "Bury him where he lies, without ceremony",
+      "sonuc": "You had the body buried where it lay, without ceremony."
+     }
+    }
+   },
+   "t3_tek_taht": {
+    "baslik": "One Throne",
+    "metin": "You sit alone on the throne at Edirne. Envoys of Byzantium, Serbia, Wallachia, the Morea and Athens are at the door. The Emperor's envoy asks about the places Süleyman gave in 1403 and Musa took back: castles, coasts.",
+    "kaynakNotu": "That Mehmed received the envoys at Edirne as sole ruler, and gave the Emperor the Black Sea coastal castles Musa had taken back, places in Thessaly and the Marmara coasts, and gave the Serbian despot land as well, rests on Uzunçarşılı (Osmanlı Tarihi I). The option of not giving them back is fictional.",
+    "secenekler": {
+     "teyit": {
+      "metin": "Give back the places given in 1403",
+      "sonuc": "You gave the Emperor back the places given in 1403; you gave the despot land too."
+     },
+     "verme": {
+      "metin": "Do not give back what was taken by the sword",
+      "sonuc": "You did not give back the land taken by the sword."
+     }
+    }
+   },
+   "olay_pazar_yangini": {
+    "baslik": "Ashes of the Market",
+    "metin": "In the night flames rose from the market, my Prince; by morning half the shops were ash. The tradesmen wait at your door, hands clasped. Their tongues say help; their eyes say they could go to another door too.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "onar": {
+      "metin": "Rebuild the market from the treasury",
+      "sonuc": "You gave help from the treasury; the market was rebuilt."
+     },
+     "birak": {
+      "metin": "Let the tradesmen fend for themselves",
+      "sonuc": "Let the tradesmen fend for themselves, you said."
+     }
+    }
+   },
+   "olay_sehirde_salgin": {
+    "baslik": "Fire from Door to Door",
+    "metin": "Black news comes from the quarters, my Prince: a fever is going from house to house. The physicians want the gates closed, the imams want prayer in the square. You cannot have both.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "kapat": {
+      "metin": "Have the gates closed",
+      "sonuc": "You had the gates closed; for a while no market was held."
+     },
+     "dua": {
+      "metin": "Gather the people for prayer",
+      "sonuc": "You gathered the people for prayer in the square."
+     }
+    }
+   },
+   "olay_firar": {
+    "baslik": "The Company That Vanished in the Night",
+    "metin": "The roll call came up short, my Prince: a company slipped out of the camp in the night. Those caught stand before you. The commanders want an example made; the soldiers' eyes are on your hand.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "af": {
+      "metin": "Pardon them, take them back into the ranks",
+      "sonuc": "You pardoned the deserters and took them back into the ranks."
+     },
+     "ceza": {
+      "metin": "Punish the ringleaders",
+      "sonuc": "You punished the ringleaders."
+     }
+    }
+   },
+   "olay_erzak_darligi": {
+    "baslik": "Half Rations",
+    "metin": "Winter dragged on, the bottom of the granary is showing, my Prince. The army is on half rations. The sergeants do not ask, but they wait: a hungry soldier looks not to the banner but to the cooking pot.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "satin_al": {
+      "metin": "Buy grain dear from the merchants",
+      "sonuc": "You bought grain dear from the merchants."
+     },
+     "koylerden": {
+      "metin": "Seize the village granaries",
+      "sonuc": "You had the granaries of the surrounding villages seized."
+     },
+     "terhis": {
+      "metin": "Send part of the army home",
+      "sonuc": "You sent part of the army home."
+     }
+    }
+   },
+   "olay_ganimet_kavgasi": {
+    "baslik": "The Matter of the Fifth",
+    "metin": "After the victory the camp is in an uproar, my Prince. Some say a fifth of the spoils belongs to the treasury, some say all of it belongs to those who swung the sword. Voices are raised; everyone is hanging on your word.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "paylastir": {
+      "metin": "Leave the spoils to the fighters",
+      "sonuc": "You left the spoils to the fighters."
+     },
+     "hazineye": {
+      "metin": "Take the treasury's share",
+      "sonuc": "You took the treasury's share."
+     }
+    }
+   },
+   "olay_iftira": {
+    "baslik": "A Whisper in the Divan",
+    "metin": "They say one of the scribes has taken bribes, my Prince. There is no proof, but much whispering. If you investigate, the Divan will be in turmoil; if you keep silent, the talk will grow. The scribe, for his part, is all smiles today.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "sorustur": {
+      "metin": "Order an investigation",
+      "sonuc": "You ordered an investigation."
+     },
+     "ortbas": {
+      "metin": "Pretend not to hear",
+      "sonuc": "You pretended not to hear the rumour."
+     }
+    }
+   },
+   "olay_bayram_hediyesi": {
+    "baslik": "The Eve of the Feast",
+    "metin": "The feast is at the door, my Prince. The household, the beys, the ulema; all expect largesse (gifts). The treasurer has opened the register and looks now at you, now at the register.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "comert": {
+      "metin": "Give everyone generous largesse",
+      "sonuc": "You gave everyone generous largesse."
+     },
+     "olculu": {
+      "metin": "Settle for modest largesse",
+      "sonuc": "You settled for modest largesse."
+     },
+     "verme": {
+      "metin": "Give no largesse this year",
+      "sonuc": "You gave no largesse this year."
+     }
+    }
+   },
+   "olay_av_meclisi": {
+    "baslik": "An Invitation to the Hunt",
+    "metin": "The beys are inviting you to hunt, my Prince. What they call a hunt is not just chasing deer: whoever rides beside you today will stand beside you in the Divan tomorrow.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "cik": {
+      "metin": "Go hunting with the beys",
+      "sonuc": "You went hunting with the beys."
+     },
+     "ertele": {
+      "metin": "Plead affairs of state, do not go",
+      "sonuc": "You pleaded the press of affairs and did not go."
+     }
+    }
+   },
+   "olay_izinsiz_akin": {
+    "baslik": "A Raid Without Orders",
+    "metin": "A company of raiders crossed the border without orders from you and came back with spoils, my Prince. The neighbour is complaining, the gazis are pleased. Nobody said it, but everyone understood that this will not be the first time.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "goz_yum": {
+      "metin": "Turn a blind eye to the raid",
+      "sonuc": "You turned a blind eye to the raid."
+     },
+     "cezalandir": {
+      "metin": "Have the spoils returned",
+      "sonuc": "You had the raiders return their spoils."
+     }
+    }
+   },
+   "olay_esir_pazarligi": {
+    "baslik": "Bargaining over Captives",
+    "metin": "A go-between has come from the border, my Prince: he wants to bargain over the captives of the last clash. Should we take akçe, or our own men held on the other side? The go-between seems content with either.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "fidye": {
+      "metin": "Release them for ransom",
+      "sonuc": "You released the captives for ransom."
+     },
+     "takas": {
+      "metin": "Exchange captives for captives",
+      "sonuc": "You exchanged the captives for those held on the other side; you paid the go-between's costs."
+     }
+    }
+   },
+   "olay_uc_dugunu": {
+    "baslik": "A Wedding on the March",
+    "metin": "One of the march beys is marrying off his son and has invited you to his table, my Prince. Going takes a journey and a gift. Not going, though, is not soon forgotten.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "git": {
+      "metin": "Go to the wedding, sit at the table",
+      "sonuc": "You went to the wedding and sat at the table."
+     },
+     "hediye": {
+      "metin": "Do not go, send a gift",
+      "sonuc": "You did not go yourself; you sent a gift."
+     },
+     "gitme": {
+      "metin": "Neither go nor send a gift",
+      "sonuc": "You neither went nor sent a gift."
+     }
+    }
+   },
+   "olay_sinirda_casus": {
+    "baslik": "A Man Dressed as a Merchant",
+    "metin": "The border guards caught someone dressed as a merchant, my Prince. On him was a paper showing where the camp lies. He will not say whose man he is; his silence is an answer too.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "sorgula": {
+      "metin": "Interrogate him, double the watch",
+      "sonuc": "You had the man interrogated; you doubled the watches."
+     },
+     "sal": {
+      "metin": "Release him across the border",
+      "sonuc": "You released the man across the border."
+     }
+    }
+   },
+   "olay_akinci_yetimleri": {
+    "baslik": "The House of Those Who Did Not Return",
+    "metin": "The widows and orphans of those who did not come back from the last raid are at the door, my Prince. The march bey asks that a share be settled on them. The other raiders are watching from a distance.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "bagla": {
+      "metin": "Settle an income on the widows and orphans",
+      "sonuc": "You settled an income on the widows and orphans."
+     },
+     "birak": {
+      "metin": "Say this is the march bey's business",
+      "sonuc": "This is the march bey's business, you said."
+     }
+    }
+   },
+   "olay_fetva_istegi": {
+    "baslik": "The Kadis' Condition",
+    "metin": "You intend a new tax, my Prince. The kadis say a fatwa (religious opinion) should be sought first. If you ask, the tax will shrink; if you do not, there will be talk from the pulpit.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "sor": {
+      "metin": "Seek a fatwa, reduce the tax",
+      "sonuc": "You sought a fatwa; you reduced the tax accordingly."
+     },
+     "sorma": {
+      "metin": "Impose the tax without asking",
+      "sonuc": "You imposed the tax without seeking a fatwa."
+     }
+    }
+   },
+   "olay_seyhin_unu": {
+    "baslik": "The Crowd at the Lodge",
+    "metin": "A sheikh's fame is travelling from village to village, my Prince; his lodge grows fuller every day. The medrese teachers are uneasy, the people adore him. The sheikh, though, asks nothing of you.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "ziyaret": {
+      "metin": "Visit the lodge",
+      "sonuc": "You visited the lodge and kissed the sheikh's hand."
+     },
+     "vakif": {
+      "metin": "Endow the lodge with a village's revenue",
+      "sonuc": "You endowed the lodge with a village's revenue."
+     },
+     "uzak": {
+      "metin": "Keep away from the lodge",
+      "sonuc": "You kept away from the lodge."
+     }
+    }
+   },
+   "olay_medrese_onarimi": {
+    "baslik": "The Medrese Roof",
+    "metin": "The roof of the old medrese is about to fall in, my Prince. The müderris (medrese teacher) asks for akçe for repairs. The treasurer has stepped in: a campaign needs akçe too, and who knows whether the roof will wait.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "onar": {
+      "metin": "Have the medrese repaired",
+      "sonuc": "You had the medrese repaired."
+     },
+     "ertele": {
+      "metin": "Leave the repair until after the campaign",
+      "sonuc": "You left the repair until after the campaign."
+     }
+    }
+   },
+   "olay_kadi_sikayeti": {
+    "baslik": "A Complaint against the Kadi",
+    "metin": "The people of a small town have submitted a petition, my Prince: the kadi lets cases drag on and sides with the rich, they say. The ulema defend the kadi; the people await your answer.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "azlet": {
+      "metin": "Dismiss the kadi",
+      "sonuc": "You dismissed the kadi."
+     },
+     "koru": {
+      "metin": "Leave the kadi in his post",
+      "sonuc": "You left the kadi in his post."
+     }
+    }
+   },
+   "olay_kis_sadakasi": {
+    "baslik": "Winter Alms",
+    "metin": "The winter is harsh, my Prince. The imams want firewood and bread given to the poor. If it is given in your name, your name will be remembered in prayers; if not, it will be remembered too, differently.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "dagit": {
+      "metin": "Have firewood and bread distributed",
+      "sonuc": "You had firewood and bread distributed to the poor."
+     },
+     "dagitma": {
+      "metin": "Save the treasury for the campaign",
+      "sonuc": "You saved the treasury for the campaign."
+     }
+    }
+   },
+   "olay_latin_tuccar": {
+    "baslik": "A Venetian Guest",
+    "metin": "A Venetian merchant wants to settle in your harbour and set up a warehouse, my Prince. He will pay his customs; but local merchants do not like rivals. Both sides have come bearing gifts.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "izin": {
+      "metin": "Give the merchant permission",
+      "sonuc": "You gave the merchant permission."
+     },
+     "reddet": {
+      "metin": "Turn the merchant away",
+      "sonuc": "You turned the merchant away."
+     }
+    }
+   },
+   "olay_korsan": {
+    "baslik": "Pirates on the Coast",
+    "metin": "Pirates have landed on the coast, my Prince: two boats burned, a storehouse emptied. The merchants want ships fitted out. The sea may not be yours; but you are held to account for the coast.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "gemi": {
+      "metin": "Fit out ships for the coast",
+      "sonuc": "You fitted out ships to guard the coast."
+     },
+     "birak": {
+      "metin": "Leave the coast to itself",
+      "sonuc": "You left the coast to itself."
+     }
+    }
+   },
+   "olay_gumruk_kavgasi": {
+    "baslik": "At the Customs Gate",
+    "metin": "The merchants complain about the customs, my Prince; caravans are turning off onto other roads, they say. The treasurer will not give up a single akçe of customs. The caravan master, for his part, talks as if he has already chosen his road.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "indir": {
+      "metin": "Lower the customs",
+      "sonuc": "You lowered the customs."
+     },
+     "tut": {
+      "metin": "Keep the customs as they are",
+      "sonuc": "You kept the customs as they were."
+     }
+    }
+   },
+   "olay_narh": {
+    "baslik": "The Price of Bread",
+    "metin": "Bread has grown dear, my Prince. The people want a narh (fixed price); the baker says no flour can be had at that price. Both may be right. Only one of them is hungry.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "narh": {
+      "metin": "Have a fixed price set on bread",
+      "sonuc": "You had a fixed price set on bread."
+     },
+     "serbest": {
+      "metin": "Do not interfere with the price",
+      "sonuc": "You did not interfere with the price."
+     }
+    }
+   },
+   "olay_elcinin_hediyesi": {
+    "baslik": "The Envoy's Gift",
+    "metin": "The Karaman envoy has come with precious gifts, my Prince. Custom demands a return in kind. Taking the gift and sending him away empty-handed is an answer too; envoys do not forget such answers.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "karsilik": {
+      "metin": "Return a gift of equal worth",
+      "sonuc": "You returned a gift of equal worth."
+     },
+     "al": {
+      "metin": "Take the gift, see him off with words",
+      "sonuc": "You took the gift and saw the envoy off with words."
+     }
+    }
+   },
+   "olay_siginan_bey": {
+    "baslik": "Refuge at the Gate",
+    "metin": "A bey fleeing Germiyan has taken refuge at your gate with his men, my Prince. If you protect him, your neighbour will be offended. If you send him back, who will seek refuge at your gate tomorrow?",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "kabul": {
+      "metin": "Take the bey into your service",
+      "sonuc": "You took the bey and his men into your service."
+     },
+     "gonder": {
+      "metin": "Send him back where he came from",
+      "sonuc": "You sent the bey back where he came from."
+     }
+    }
+   },
+   "olay_sinir_pazari": {
+    "baslik": "A Market on the Danube",
+    "metin": "There is a letter from Wallachia, my Prince: they want a border market opened along the Danube. The merchants will profit. The gazis, though, are not fond of trading with yesterday's enemy.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "ac": {
+      "metin": "Allow the market to open",
+      "sonuc": "You allowed the market to open."
+     },
+     "kapali": {
+      "metin": "Keep the border closed",
+      "sonuc": "You kept the border closed."
+     }
+    }
+   },
+   "olay_bekleyen_elci": {
+    "baslik": "The Envoy Waiting at the Door",
+    "metin": "The Genoese envoy has been waiting days for an audience, my Prince. Receiving him at once is to show him regard. Making him wait says something too; the envoy knows well what it says.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "kabul": {
+      "metin": "Receive the envoy at once",
+      "sonuc": "You received the envoy at once."
+     },
+     "beklet": {
+      "metin": "Make him wait another week",
+      "sonuc": "You made the envoy wait another week."
+     }
+    }
+   },
+   "olay_sikke_ayari": {
+    "baslik": "The Fineness of the Akçe",
+    "metin": "The treasurer leaned to your ear, my Prince: add a little copper to the akçe and the same silver would yield more coins, he says. The market notices such things quickly; the money-changers even more quickly.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "dusur": {
+      "metin": "Lower the coin's fineness",
+      "sonuc": "You lowered the coin's fineness."
+     },
+     "koru": {
+      "metin": "Leave the fineness alone",
+      "sonuc": "You left the coin's fineness alone."
+     }
+    }
+   },
+   "olay_tuccardan_borc": {
+    "baslik": "The Merchants' Purse",
+    "metin": "The treasury is bare, the army is waiting for its ulufe (pay), my Prince. The city's great merchants are ready to lend. In return they ask only for priority at the customs; for now.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "al": {
+      "metin": "Take the loan, give your word",
+      "sonuc": "You took the loan and gave the merchants your word."
+     },
+     "alma": {
+      "metin": "Take no loan, delay the pay",
+      "sonuc": "You took no loan; you delayed the pay."
+     }
+    }
+   },
+   "olay_kayip_defter": {
+    "baslik": "The Lost Register",
+    "metin": "The tax register of a sanjak cannot be found, my Prince. The scribes say it burned in a fire. The treasurer wants a new survey. The register may have burned; then again, it may not.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "sayim": {
+      "metin": "Have a new survey made",
+      "sonuc": "You had a new survey made in the sanjak.",
+      "zar": {
+       "metin": "The survey turned up villages that had never been entered in the register.",
+       "yoksaMetin": "The survey found nothing new."
+      }
+     },
+     "gec": {
+      "metin": "Make do with the old figures",
+      "sonuc": "You made do with the old figures."
+     }
+    }
+   },
+   "olay_muafiyet_dilekcesi": {
+    "baslik": "The Flooded Villages",
+    "metin": "The villages hit by the flood ask to be spared this year's tax, my Prince. If you spare them, the treasury shrinks. If you do not, the village scatters; and a scattered village pays no tax either.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "ver": {
+      "metin": "Spare them this year's tax",
+      "sonuc": "You spared the villages this year's tax."
+     },
+     "verme": {
+      "metin": "Have the tax collected in full",
+      "sonuc": "You had the tax collected in full."
+     }
+    }
+   },
+   "olay_gomu": {
+    "baslik": "The Jar in the Wall",
+    "metin": "While the castle was being repaired, a jar of old coins came out of the wall, my Prince. The masons want a share. The kadi says property whose owner is unknown belongs to the poor. The jar, meanwhile, stands before you.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "hazineye": {
+      "metin": "Take the coins into the treasury",
+      "sonuc": "You had the coins taken into the treasury."
+     },
+     "vakfa": {
+      "metin": "Give them to the poor, pay the masons a share",
+      "sonuc": "You endowed the coins for the poor; you paid the masons' share from your own purse."
+     }
+    }
+   },
+   "olay_ruya": {
+    "baslik": "Dark Water",
+    "metin": "In the night you had a dream, my Prince: you were walking alone over dark water. Morning came, and the dream did not go. You told no one, but it could be read in your face.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "yorumlat": {
+      "metin": "Have a scholar interpret it",
+      "sonuc": "You had a scholar interpret the dream."
+     },
+     "aldirma": {
+      "metin": "Pay it no heed, get on with your work",
+      "sonuc": "You paid the dream no heed and got on with your work."
+     }
+    }
+   },
+   "olay_eski_hoca": {
+    "baslik": "The Old Teacher",
+    "metin": "The teacher who taught you to read in your childhood has come before you, my Prince. He has grown old. He wants nothing; he only wishes to give counsel. Such guests are rare.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "dinle": {
+      "metin": "Listen, keep him by your side",
+      "sonuc": "You listened to your teacher and kept him by your side."
+     },
+     "ugurla": {
+      "metin": "See him off with gifts",
+      "sonuc": "You saw your teacher off with gifts."
+     }
+    }
+   },
+   "olay_uykusuz_gece": {
+    "baslik": "A Sleepless Night",
+    "metin": "Sleep will not come, my Prince. Every sound, every footstep outside the tent is a suspicion. Adding to the guards crosses your mind. Whether the suspicion would go if you did is another matter.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "nobet": {
+      "metin": "Add to the guards",
+      "sonuc": "You added to the guards."
+     },
+     "rahat": {
+      "metin": "Banish the suspicion, leave the watch as it is",
+      "sonuc": "You banished the suspicion; the watch stayed as it was."
+     }
+    }
+   },
+   "olay_kopru_yikildi": {
+    "baslik": "The Collapsed Bridge",
+    "metin": "The spring floods have carried off the old bridge over the river, my Prince. Caravans go half a day round, the villagers depend on the boatman. Your steward asks: should the repair come out of the treasury, or should the villages be asked for communal labour?",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "hazine": {
+      "metin": "Have the bridge repaired from the treasury",
+      "sonuc": "You had the bridge repaired from the treasury."
+     },
+     "imece": {
+      "metin": "Ask the villages for communal labour",
+      "sonuc": "You had the villagers repair the bridge by communal labour."
+     },
+     "bekle": {
+      "metin": "Let it be seen to when the waters fall",
+      "sonuc": "You put off the repair until the waters fell."
+     }
+    }
+   },
+   "olay_ahi_toreni": {
+    "baslik": "The Ahis' Girding Ceremony",
+    "metin": "The city's ahis are to gird the newly trained apprentices with the şed, my Prince. The ahi master invites you to the ceremony too. Going wins the tradesmen's hearts; the business waiting in the Divan, though, waits for you.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "katil": {
+      "metin": "Attend the ceremony",
+      "sonuc": "You attended the ahis' ceremony."
+     },
+     "armagan": {
+      "metin": "Send a gift in your place",
+      "sonuc": "You did not go to the ceremony yourself but sent a gift."
+     },
+     "divan": {
+      "metin": "Put the Divan's business first",
+      "sonuc": "You left the ceremony and saw to the Divan's business."
+     }
+    }
+   },
+   "olay_kurt_baskini": {
+    "baslik": "Wolves at the Fold",
+    "metin": "In the snowy mountain villages wolves have taken to raiding the folds, my Prince. The shepherds want a drive hunt; your huntsmen are ready. But whether it is right to tire the horses in their winter quarters, the aghas cannot decide.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "surek": {
+      "metin": "Organise a drive hunt",
+      "sonuc": "You organised a drive hunt against the wolves."
+     },
+     "odul": {
+      "metin": "Put a bounty on every wolf pelt",
+      "sonuc": "You put a bounty on every wolf pelt brought in."
+     },
+     "birak": {
+      "metin": "Let the shepherds protect themselves",
+      "sonuc": "You left the shepherds to fend for themselves."
+     }
+    }
+   },
+   "olay_cesme_kavgasi": {
+    "baslik": "A Fight at the Fountain",
+    "metin": "Two quarters have come to blows over the water of the same fountain, my Prince. One says it is endowment water, the other an old right. The kadi has heard both sides; now he awaits the final word from you.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "paylas": {
+      "metin": "Share out the water day by day",
+      "sonuc": "You had the fountain's water shared between the two quarters day by day."
+     },
+     "yeni": {
+      "metin": "Have a new fountain built",
+      "sonuc": "You had a new fountain built for the second quarter."
+     },
+     "kadi": {
+      "metin": "Let the kadi's ruling stand",
+      "sonuc": "You left the ruling to the kadi."
+     }
+    }
+   },
+   "olay_goc_kafilesi": {
+    "baslik": "A Column of Refugees",
+    "metin": "A column of peasants fleeing the war has reached your lands, my Prince. They want to settle in the empty places. If they settle, years from now they will pay the tithe; for now, they want bread.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "yerlestir": {
+      "metin": "Settle them in the empty villages",
+      "sonuc": "You settled the refugees in the empty villages."
+     },
+     "kislat": {
+      "metin": "Feed them through one winter, then send them on",
+      "sonuc": "You fed the refugees through one winter and sent them on their way."
+     },
+     "kapa": {
+      "metin": "Close the gates",
+      "sonuc": "You turned the refugees back at the border."
+     }
+    }
+   },
+   "olay_hamam_kubbesi": {
+    "baslik": "The Fallen Bathhouse Dome",
+    "metin": "The dome of the endowment bathhouse fell in one night, my Prince. No one died, but the quarter is looking for somewhere to bathe. The trustee says the endowment's income is not enough; some ask where the income went.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "yardim": {
+      "metin": "Help from the treasury",
+      "sonuc": "You helped from the treasury with the bathhouse repair."
+     },
+     "hesap": {
+      "metin": "Call the trustee to account",
+      "sonuc": "You demanded the endowment's accounts from the trustee."
+     },
+     "karisma": {
+      "metin": "Stay out of endowment business",
+      "sonuc": "You stayed out of the endowment's business."
+     }
+    }
+   },
+   "olay_bayram_sofrasi": {
+    "baslik": "The Feast-Day Table",
+    "metin": "The feast is approaching, my Prince. The people, as of old custom, expect the table to be laid at the palace gate. The treasurer, however, reminds you that the purse has grown light.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "genis": {
+      "metin": "Lay a generous table",
+      "sonuc": "You had a generous table laid at the palace gate for the feast."
+     },
+     "fakir": {
+      "metin": "Distribute food only to the poor",
+      "sonuc": "For the feast you had food distributed only to the poor."
+     },
+     "yok": {
+      "metin": "Let no table be laid this year",
+      "sonuc": "You had no table laid this feast."
+     }
+    }
+   },
+   "olay_cekirge": {
+    "baslik": "A Cloud of Locusts",
+    "metin": "A cloud of locusts that darkened the sky has settled on the crops, my Prince. The villagers are in the fields with sticks and prayers. The harvest will be small; the tax collector, though, awaits instructions.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "indir": {
+      "metin": "Lower this year's tax",
+      "sonuc": "You lowered the tax of the villages hit by the locusts."
+     },
+     "tohum": {
+      "metin": "Give seed grain from the granary",
+      "sonuc": "You had seed grain given to the villagers from the granary."
+     },
+     "tam": {
+      "metin": "Collect the tax in full",
+      "sonuc": "You collected the tax in full."
+     }
+    }
+   },
+   "olay_dag_eskiyasi": {
+    "baslik": "Bandits in the Mountains",
+    "metin": "On the mountain road a band of brigands is collecting tribute from the villages, my Prince. The subaşı cannot chase them without soldiers. Nobody said it, but it was understood that some villages give the brigands bread, and some are their kin.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "bolu": {
+      "metin": "Send a company",
+      "sonuc": "You sent a company against the brigands."
+     },
+     "aman": {
+      "metin": "Grant them quarter, enrol them as soldiers",
+      "sonuc": "You granted the brigands quarter and enrolled them as soldiers."
+     },
+     "kefil": {
+      "metin": "Demand guarantors from the villages",
+      "sonuc": "You demanded guarantors from the villages against the brigands."
+     }
+    }
+   },
+   "olay_gece_seli": {
+    "baslik": "The Flood in the Night",
+    "metin": "Rain falling in the night made the stream burst its banks, my Prince; the lower quarter is buried in mud. Few are dead, but the granaries are wet and the mills have stopped. The people are at your door, waiting to hear what will be done.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "yardim": {
+      "metin": "Distribute aid from the treasury",
+      "sonuc": "You distributed aid from the treasury to the flooded area."
+     },
+     "sipahi": {
+      "metin": "Let the sipahis lend a hand",
+      "sonuc": "You set the sipahis to work in the flooded area."
+     },
+     "kendi": {
+      "metin": "Let the people recover on their own",
+      "sonuc": "You left the people to recover on their own."
+     }
+    }
+   },
+   "olay_yayla_kavgasi": {
+    "baslik": "A Quarrel over Pasture",
+    "metin": "The Yörüks drove their flocks across the villagers' unharvested fields, my Prince. The villagers have drawn sticks, the Yörüks swords. Both sides speak of ancient right.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "yoruk": {
+      "metin": "Give the pasture to the Yörüks",
+      "sonuc": "You left the pasture to the Yörüks."
+     },
+     "koylu": {
+      "metin": "Protect the villagers' fields",
+      "sonuc": "You protected the villagers' fields."
+     },
+     "tas": {
+      "metin": "Have boundary stones set, divide it between them",
+      "sonuc": "You had boundary stones set on the pasture and divided it in two."
+     }
+    }
+   },
+   "olay_degirmen_hakki": {
+    "baslik": "The Milling Fee",
+    "metin": "The plain's only mill is in the hands of a bey, my Prince; he has doubled the milling fee. The villagers are carrying their wheat by donkey to another province. The bey says: the mill is mine.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "narh": {
+      "metin": "Fix the milling fee by decree",
+      "sonuc": "You fixed the milling fee by decree."
+     },
+     "dokunma": {
+      "metin": "Do not touch the bey's right",
+      "sonuc": "You did not touch the bey's milling fee."
+     },
+     "yeni": {
+      "metin": "Have a new mill built",
+      "sonuc": "You had a new mill built for the villagers."
+     }
+    }
+   },
+   "olay_yer_sarsintisi": {
+    "baslik": "An Earthquake",
+    "metin": "In the night the earth shook, my Prince. A few houses collapsed, the mosque's minaret cracked. The people take it for a sign; preachers call for repentance, and some speak of the ruler's sin.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "yaptir": {
+      "metin": "Have the houses rebuilt",
+      "sonuc": "You had the collapsed houses rebuilt from the treasury."
+     },
+     "dua": {
+      "metin": "Gather an assembly for prayer",
+      "sonuc": "You had an assembly for prayer gathered in the city."
+     },
+     "bastir": {
+      "metin": "Suppress the rumour",
+      "sonuc": "You suppressed the rumour of sin."
+     }
+    }
+   },
+   "olay_ulufe_gecikti": {
+    "baslik": "The Pay Is Late",
+    "metin": "The ulufe (pay) in the camp has been three months late, my Prince. The company aghas are patient, but the soldiers' voices are rising. Nobody said it, but it was understood that some are talking of another prince's akçe.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "ode": {
+      "metin": "Pay the ulufe at once",
+      "sonuc": "You paid the overdue ulufe at once."
+     },
+     "vaat": {
+      "metin": "Promise spoils",
+      "sonuc": "You promised the soldiers the spoils of the next campaign."
+     },
+     "ceza": {
+      "metin": "Punish the grumblers",
+      "sonuc": "You punished those who grumbled about the pay."
+     }
+    }
+   },
+   "olay_talim_kazasi": {
+    "baslik": "An Accident at Drill",
+    "metin": "During javelin drill a sipahi fell from his horse and was badly hurt, my Prince. His family wants blood money. The company aghas, though, say that if drill is not hard, more lives will be lost in war.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "diyet": {
+      "metin": "Pay his family blood money",
+      "sonuc": "You paid blood money to the wounded sipahi's family."
+     },
+     "hafif": {
+      "metin": "Ease the drill",
+      "sonuc": "You eased the drill."
+     },
+     "surdur": {
+      "metin": "Let the drill go on as it is",
+      "sonuc": "You ordered the drill to go on as it was."
+     }
+    }
+   },
+   "olay_at_salgini": {
+    "baslik": "Sickness among the Horses",
+    "metin": "A sickness that comes with a running nose has struck the army's horses, my Prince. The grooms want the sick horses killed; the sipahis cannot bear to part with their mounts. Finding new horses, though, is costly.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "kes": {
+      "metin": "Have the sick horses killed",
+      "sonuc": "You had the sick horses killed."
+     },
+     "satin": {
+      "metin": "Buy new horses",
+      "sonuc": "You bought new horses for the army."
+     },
+     "ayir": {
+      "metin": "Keep the sick horses apart",
+      "sonuc": "You had the sick horses separated from the herd and waited."
+     }
+    }
+   },
+   "olay_kislak_meselesi": {
+    "baslik": "The Matter of Winter Quarters",
+    "metin": "Winter is at the door, my Prince. If the army winters in the villages, the villagers' granaries will empty; if the sipahis scatter to their fiefs, not all of them may return in spring. The aghas await your decision.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "koy": {
+      "metin": "Quarter the soldiers in the villages",
+      "sonuc": "You quartered the soldiers in the villages for the winter."
+     },
+     "dagit": {
+      "metin": "Send the sipahis to their fiefs",
+      "sonuc": "You sent the sipahis to their fiefs for the winter."
+     },
+     "erzak": {
+      "metin": "Winter in the camp, buy supplies",
+      "sonuc": "You bought supplies so that the army could winter in the camp."
+     }
+    }
+   },
+   "olay_nalbant_demirci": {
+    "baslik": "Farrier and Smith",
+    "metin": "The army's horseshoes and swords need seeing to, my Prince; the city's smiths cannot keep up. The masters want higher wages, and hint that otherwise the work will go slowly.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "artir": {
+      "metin": "Raise the wages",
+      "sonuc": "You raised the smiths' wages."
+     },
+     "yaz": {
+      "metin": "Enrol the smiths in army service",
+      "sonuc": "You enrolled the smiths in army service."
+     },
+     "yavas": {
+      "metin": "Let the work go slowly",
+      "sonuc": "You left the smiths' work to its own pace."
+     }
+    }
+   },
+   "olay_yasli_gazi": {
+    "baslik": "The Old Gazi",
+    "metin": "An old gazi whose body is covered in scars has come before you, my Prince. He asks nothing for himself; he wants a small fief for his son. The Divan whispers that fiefs are already scarce.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "dirlik": {
+      "metin": "Give his son a fief",
+      "sonuc": "You gave the old gazi's son a fief."
+     },
+     "kese": {
+      "metin": "Give him a purse of akçe",
+      "sonuc": "You gave the old gazi a purse of akçe."
+     },
+     "divan": {
+      "metin": "Let the Divan decide",
+      "sonuc": "You referred the gazi's request to the Divan."
+     }
+    }
+   },
+   "olay_yakalanan_kacaklar": {
+    "baslik": "Deserters Caught",
+    "metin": "A handful of soldiers who deserted the army on the last campaign have been caught, my Prince. Some say they were starving, some that their mother died. The company aghas want an example made; the people, though, pity them.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "ceza": {
+      "metin": "Punish them severely",
+      "sonuc": "You punished the deserters severely."
+     },
+     "af": {
+      "metin": "Pardon them, let them return to their companies",
+      "sonuc": "You pardoned the deserters and sent them back to their companies."
+     }
+    }
+   },
+   "olay_zafer_soleni": {
+    "baslik": "The Victory Feast",
+    "metin": "News of the last victory has spread to every village, my Prince. The gazis expect a feast, the poets are preparing odes. The treasurer, however, is making a sour face.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "solen": {
+      "metin": "Give a great feast",
+      "sonuc": "You gave a great feast for the victory."
+     },
+     "pay": {
+      "metin": "Share out a portion to the gazis",
+      "sonuc": "You shared out the victory's portion to the gazis."
+     },
+     "sukur": {
+      "metin": "Give thanks without a feast",
+      "sonuc": "You greeted the victory without a feast, with thanksgiving."
+     }
+    }
+   },
+   "olay_uyuyan_nobetci": {
+    "baslik": "The Sleeping Sentry",
+    "metin": "Twice the night sentries in the camp have been caught asleep, my Prince. The aghas say a strict watch wears out the soldiers when the enemy is not near. Still, what happens if one night no one stays awake?",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "siki": {
+      "metin": "Tighten the watch",
+      "sonuc": "You tightened the watch in the camp."
+     },
+     "agalar": {
+      "metin": "Heed the aghas",
+      "sonuc": "You left the matter of the watch to the aghas."
+     }
+    }
+   },
+   "olay_kayip_muhur": {
+    "baslik": "The Missing Seal",
+    "metin": "The seal in the keeping of one of the Divan scribes went missing one night, my Prince. It was found the next morning, but it had been moved. No one says anything; everyone looks at one another.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "sorus": {
+      "metin": "Open an investigation",
+      "sonuc": "You had an investigation opened into the seal."
+     },
+     "degis": {
+      "metin": "Quietly replace the seal",
+      "sonuc": "You quietly had the seal replaced."
+     },
+     "unut": {
+      "metin": "Do not pursue it",
+      "sonuc": "You did not pursue the matter of the seal."
+     }
+    }
+   },
+   "olay_sofrada_suphe": {
+    "baslik": "Suspicion at the Table",
+    "metin": "The taster who tries your food before you fell gravely ill one night, my Prince. The physician says it was spoiled food; the palace household whispers poison. The head cook is too frightened to show himself at the door.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "asci": {
+      "metin": "Throw the head cook in the dungeon",
+      "sonuc": "You had the head cook thrown in the dungeon."
+     },
+     "cesnigir": {
+      "metin": "Add more tasters",
+      "sonuc": "You had another taster put at your table."
+     },
+     "hekim": {
+      "metin": "Trust the physician's word",
+      "sonuc": "You trusted the physician's word about spoiled food."
+     }
+    }
+   },
+   "olay_sairin_hicvi": {
+    "baslik": "The Poet's Satire",
+    "metin": "One of the court poets has mocked one of your viziers in a subtle satire, my Prince. The couplet is passing from mouth to mouth all over the city. The vizier wants the poet punished.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "koru": {
+      "metin": "Protect the poet",
+      "sonuc": "You protected the poet against your vizier."
+     },
+     "surgun": {
+      "metin": "Send the poet into exile",
+      "sonuc": "You sent the poet into exile."
+     },
+     "baris": {
+      "metin": "Reconcile the two, give the poet a purse",
+      "sonuc": "You reconciled the poet and the vizier and gave the poet a purse."
+     }
+    }
+   },
+   "olay_yeni_nedim": {
+    "baslik": "A New Boon Companion",
+    "metin": "A boon companion with sweet conversation and a sharp tongue has quickly worked his way close to you, my Prince. The old courtiers are jealous; some say he carries everything he hears to you, others that he carries it outside.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "tut": {
+      "metin": "Keep him by your side",
+      "sonuc": "You kept the boon companion by your side."
+     },
+     "uzaklastir": {
+      "metin": "Give him a purse and send him away",
+      "sonuc": "You gave the boon companion a purse and sent him away from the palace."
+     }
+    }
+   },
+   "olay_kapidaki_fisilti": {
+    "baslik": "A Whisper at the Gate",
+    "metin": "The gatekeepers say one of your viziers meets people from outside at night, my Prince. Who they are is not known. Perhaps a business meeting, perhaps more.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "izlet": {
+      "metin": "Have the vizier followed",
+      "sonuc": "You had the vizier followed."
+     },
+     "sor": {
+      "metin": "Ask the vizier directly",
+      "sonuc": "You asked the vizier directly about his night meetings."
+     },
+     "susturt": {
+      "metin": "Punish whoever spread the whisper",
+      "sonuc": "You punished the gatekeeper who spread the whisper."
+     }
+    }
+   },
+   "olay_biriken_dilekceler": {
+    "baslik": "Petitions Piling Up",
+    "metin": "The petitions coming to the Divan no longer fit in the chests, my Prince. Some have been waiting months for an answer. The scribes suggest holding extra Divan sessions; the viziers say the kadis can handle the matter.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "fazla": {
+      "metin": "Hold extra Divan sessions",
+      "sonuc": "You had extra Divan sessions held for the petitions."
+     },
+     "kadi": {
+      "metin": "Distribute the petitions to the kadis",
+      "sonuc": "You distributed the petitions to the kadis."
+     },
+     "sira": {
+      "metin": "Let each be heard in its turn",
+      "sonuc": "You accepted that the petitions would wait their turn."
+     }
+    }
+   },
+   "olay_mutfak_yangini": {
+    "baslik": "Fire in the Palace Kitchen",
+    "metin": "A fire that broke out in the palace kitchen spread to the pantry, my Prince. No lives were lost, but provisions and pots burned. Some say it was an accident, some that it was the work of a grudge.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "yeniden": {
+      "metin": "Have the kitchen rebuilt",
+      "sonuc": "You had the palace kitchen rebuilt."
+     },
+     "bul": {
+      "metin": "Find who is responsible",
+      "sonuc": "You had a search made for whoever was responsible for the fire."
+     },
+     "sade": {
+      "metin": "Make do with a plain repair",
+      "sonuc": "You had the kitchen made usable with a plain repair."
+     }
+    }
+   },
+   "olay_beyin_mirasi": {
+    "baslik": "The Dead Bey's Inheritance",
+    "metin": "One of the old beys of your court has died, my Prince. His two sons have fallen out over their father's fief. Both have kinsmen and swords behind them.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "buyuk": {
+      "metin": "Give the fief to the elder son",
+      "sonuc": "You gave the dead bey's fief to his elder son."
+     },
+     "bol": {
+      "metin": "Split the fief in two",
+      "sonuc": "You split the dead bey's fief between his two sons."
+     },
+     "hazine": {
+      "metin": "Take the fief into the treasury",
+      "sonuc": "You took the dead bey's fief into the treasury."
+     }
+    }
+   },
+   "olay_vezirin_dugunu": {
+    "baslik": "The Vizier's Wedding",
+    "metin": "One of your viziers is marrying off his daughter, my Prince. He has invited you too; his eye is on what will come from the palace. The other viziers will look at this wedding and measure their own standing.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "saray": {
+      "metin": "Pay for the wedding from the palace",
+      "sonuc": "You paid for the vizier's wedding from the palace."
+     },
+     "armagan": {
+      "metin": "Send a gift",
+      "sonuc": "You sent a gift to the vizier's wedding."
+     },
+     "gitme": {
+      "metin": "Decline the invitation",
+      "sonuc": "You declined the vizier's wedding invitation."
+     }
+    }
+   },
+   "olay_yipranmis_uc_kalesi": {
+    "baslik": "A Worn-Out March Castle",
+    "metin": "The towers of one of the march castles have cracked and its gate has rotted, my Prince. The castle agha wants it repaired before the other side notices. The march bey, though, says: we will manage with our own men.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "onart": {
+      "metin": "Have the castle repaired",
+      "sonuc": "You had the march castle repaired from the treasury."
+     },
+     "bekci": {
+      "metin": "Add more guards",
+      "sonuc": "You sent extra guards to the march castle."
+     },
+     "uc_beyi": {
+      "metin": "Let the march bey see to it",
+      "sonuc": "You left the castle's repair to the march bey."
+     }
+    }
+   },
+   "olay_hukumdar_payi": {
+    "baslik": "The Ruler's Share of the Spoils",
+    "metin": "The raiders have returned with full saddlebags, my Prince. By old custom a fifth of the spoils is yours; but the raider aghas say the horses were worn out this year and ask that the share be waived.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "tam": {
+      "metin": "Take your full share",
+      "sonuc": "You took your full share of the spoils."
+     },
+     "yarim": {
+      "metin": "Take half your share",
+      "sonuc": "You took half your share of the spoils."
+     },
+     "bagisla": {
+      "metin": "Waive your share",
+      "sonuc": "You waived your share of the spoils in favour of the raiders."
+     }
+    }
+   },
+   "olay_kacip_gelenler": {
+    "baslik": "Fugitives from the Other Side",
+    "metin": "The people of a few villages fleeing Serbian lands have taken refuge in your march castle, my Prince. They ask for land and protection. The lord on the other side, though, wants his peasants back.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "yerlestir": {
+      "metin": "Give them land, settle them",
+      "sonuc": "You gave the fugitives land and settled them."
+     },
+     "gonder": {
+      "metin": "Send them back",
+      "sonuc": "You sent the fugitives back."
+     }
+    }
+   },
+   "olay_donmeyen_devriye": {
+    "baslik": "The Patrol That Did Not Return",
+    "metin": "A patrol that went out from the march has not come back for three days, my Prince. Some say they were ambushed, some that they went raiding on their own. The people of the march are uneasy.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "ara": {
+      "metin": "Send a search party",
+      "sonuc": "You sent a company to search for the missing patrol."
+     },
+     "misilleme": {
+      "metin": "Raid the other side",
+      "sonuc": "You had a retaliatory raid made on the other side."
+     },
+     "bekle": {
+      "metin": "Leave it to the march bey",
+      "sonuc": "You left the matter of the missing patrol to the march bey."
+     }
+    }
+   },
+   "olay_uc_at_pazari": {
+    "baslik": "A Horse Market on the March",
+    "metin": "Merchants from the steppe have set up a horse market on the march, my Prince. The horses are sound and hardy on long journeys; but the prices are high. The march beys want to snap up the best for themselves.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "al": {
+      "metin": "Buy the horses",
+      "sonuc": "You bought horses for the army at the march market."
+     },
+     "beyler": {
+      "metin": "Leave it to the march beys",
+      "sonuc": "You left the horse market to the march beys."
+     },
+     "vergi": {
+      "metin": "Tax the market",
+      "sonuc": "You taxed the horse market."
+     }
+    }
+   },
+   "olay_vakif_davasi": {
+    "baslik": "An Endowment Case",
+    "metin": "It has come out that the trustee of an endowment spent its income on his own vineyard, my Prince. The trustee is a bey's kinsman. The kadi is waiting to hear what you will say.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "azlet": {
+      "metin": "Dismiss the trustee",
+      "sonuc": "You dismissed the endowment's trustee."
+     },
+     "uyar": {
+      "metin": "Warn him in secret",
+      "sonuc": "You warned the trustee in secret."
+     }
+    }
+   },
+   "olay_mescit_istegi": {
+    "baslik": "A Request for a Mosque",
+    "metin": "The people of a newly founded quarter want a small mosque, my Prince. They pray at a distant mosque; in winter the roads are mud. Their imam is ready; their walls are not.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "yaptir": {
+      "metin": "Have the mosque built",
+      "sonuc": "You had a small mosque built for the quarter."
+     },
+     "arsa": {
+      "metin": "Give a plot, leave the building to the people",
+      "sonuc": "You gave a plot for the mosque and left the building to the people."
+     },
+     "sonra": {
+      "metin": "Leave it for later",
+      "sonuc": "You left the matter of the mosque for later."
+     }
+    }
+   },
+   "olay_alimler_tartisiyor": {
+    "baslik": "The Scholars Dispute",
+    "metin": "Two scholars disputed a question in your presence, my Prince. One is the voice of the medrese, the other of the march lodges. The talk dragged on, voices rose; both are watching to see whom you will side with.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "medrese": {
+      "metin": "Side with the medrese scholar",
+      "sonuc": "In the dispute you sided with the medrese scholar."
+     },
+     "tekke": {
+      "metin": "Side with the lodge scholar",
+      "sonuc": "In the dispute you sided with the lodge scholar."
+     },
+     "kapat": {
+      "metin": "Close the dispute",
+      "sonuc": "You closed the dispute."
+     }
+    }
+   },
+   "olay_zikir_sikayeti": {
+    "baslik": "A Complaint about the Zikr",
+    "metin": "The quarter's kadi complains about a lodge's zikr that goes on all night, my Prince. The lodge's sheikh, though, says his door is open to the poor and he robs no one of sleep.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "koru": {
+      "metin": "Protect the lodge",
+      "sonuc": "You protected the lodge against the kadi."
+     },
+     "sinirla": {
+      "metin": "Restrict the rites",
+      "sonuc": "You restricted the lodge's rites."
+     },
+     "vakif": {
+      "metin": "Endow the lodge, with conditions",
+      "sonuc": "You settled a conditional endowment on the lodge."
+     }
+    }
+   },
+   "olay_hac_kafilesi": {
+    "baslik": "The Pilgrim Caravan",
+    "metin": "The caravan going on the Hajj this year has gathered, my Prince. The road is long and bandits are many. The caravan's elders ask for guards and provisions; the ulema suggest your name be remembered with the caravan.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "muhafiz": {
+      "metin": "Give guards and provisions",
+      "sonuc": "You gave the pilgrim caravan guards and provisions."
+     },
+     "armagan": {
+      "metin": "Send gifts to the holy cities",
+      "sonuc": "You sent gifts to the holy cities with the caravan."
+     },
+     "karisma": {
+      "metin": "Stay out of the caravan's affairs",
+      "sonuc": "You stayed out of the pilgrim caravan's affairs."
+     }
+    }
+   },
+   "olay_ipek_kervani": {
+    "baslik": "The Silk Caravan",
+    "metin": "A great silk caravan from the east is to pass through your lands, my Prince. The merchants ask for easier customs. The city's great merchants hope the caravan will stop at their own markets.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "gumruk": {
+      "metin": "Take customs from the caravan",
+      "sonuc": "You took full customs from the silk caravan."
+     },
+     "muhafiz": {
+      "metin": "Give the caravan guards",
+      "sonuc": "You gave the silk caravan guards."
+     }
+    }
+   },
+   "olay_tuz_tekeli": {
+    "baslik": "The Salt Monopoly",
+    "metin": "A merchant has cornered all the salt in the region, my Prince; the price has doubled. Housewives are thinking of their pickles, shepherds of their flocks. The merchant says: my goods are my own.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "narh": {
+      "metin": "Fix the price of salt",
+      "sonuc": "You fixed the price of salt."
+     },
+     "hazine": {
+      "metin": "Bind the saltworks to the treasury",
+      "sonuc": "You bound the saltworks to the treasury."
+     },
+     "dokunma": {
+      "metin": "Leave the merchant alone",
+      "sonuc": "You left the salt merchant alone."
+     }
+    }
+   },
+   "olay_kiyiya_vuran_gemi": {
+    "baslik": "The Ship Cast Ashore",
+    "metin": "A storm has cast a merchant ship flying the Venetian flag onto your coast, my Prince. The villagers have already carried half the chests off to their homes. The ship's captain wants the goods returned.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "iade": {
+      "metin": "Return the goods to their owner",
+      "sonuc": "You had the wrecked ship's goods returned to their owner."
+     },
+     "hazine": {
+      "metin": "Count it as right of wreck, take it into the treasury",
+      "sonuc": "You counted the wrecked ship's goods as right of wreck and took them into the treasury."
+     },
+     "koylu": {
+      "metin": "Let the villagers keep them",
+      "sonuc": "You left the wrecked ship's goods to the villagers."
+     }
+    }
+   },
+   "olay_panayir_hakki": {
+    "baslik": "Fair Rights",
+    "metin": "The fair held on the plain in summer is busier this year than ever, my Prince. The merchants ask to be exempt from tax; the muhtesib suggests the weights and measures be inspected.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "vergi": {
+      "metin": "Tax the fair",
+      "sonuc": "You taxed the fair."
+     },
+     "muaf": {
+      "metin": "Keep the fair exempt",
+      "sonuc": "You kept the fair exempt from tax."
+     },
+     "muhtesip": {
+      "metin": "Send the muhtesib to inspect",
+      "sonuc": "You sent the muhtesib to inspect the fair."
+     }
+    }
+   },
+   "olay_maden_kirasi": {
+    "baslik": "Leasing the Mine",
+    "metin": "Genoese merchants want to lease a mine in your lands, my Prince. The rent is good; but the march beys will say land is being given to the Latins, and the villagers fear they will be exploited as labourers.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "kirala": {
+      "metin": "Lease the mine",
+      "sonuc": "You leased the mine to the Genoese."
+     },
+     "reddet": {
+      "metin": "Reject the offer",
+      "sonuc": "You rejected the Genoese offer for the mine."
+     }
+    }
+   },
+   "olay_yabanci_hekim": {
+    "baslik": "The Foreign Physician",
+    "metin": "The Byzantine court has sent you a famous physician as a token of goodwill, my Prince. The physician seems skilled. The ulema, though, worry that a Greek physician will see and hear everything in your palace.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "kabul": {
+      "metin": "Accept the physician",
+      "sonuc": "You accepted the physician Byzantium sent into your palace."
+     },
+     "geri": {
+      "metin": "Politely send him back",
+      "sonuc": "You politely sent back the physician Byzantium had sent."
+     }
+    }
+   },
+   "olay_esir_mubadelesi": {
+    "baslik": "An Exchange of Captives",
+    "metin": "The Karaman envoy proposes an exchange of the captives held on both sides, my Prince. Among those in your hands are a few sons of beys whose ransom would be heavy.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "kabul": {
+      "metin": "Accept the exchange",
+      "sonuc": "You accepted the exchange of captives with Karaman."
+     },
+     "fidye": {
+      "metin": "Demand ransom",
+      "sonuc": "You demanded ransom from Karaman for the captives."
+     }
+    }
+   },
+   "olay_muhursuz_mektup": {
+    "baslik": "A Letter of Unknown Origin",
+    "metin": "An unsealed letter said to come from Wallachia has reached your hands, my Prince. It offers friendship, but who wrote it is unclear. The courier says he will carry the answer himself.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "cevap": {
+      "metin": "Write an answer",
+      "sonuc": "You wrote an answer to the unsealed letter."
+     },
+     "yak": {
+      "metin": "Burn the letter, detain the courier",
+      "sonuc": "You burned the unsealed letter and detained the courier."
+     }
+    }
+   },
+   "olay_kalp_akce": {
+    "baslik": "Counterfeit Akçe",
+    "metin": "Debased, counterfeit akçe is circulating in the market, my Prince. The merchants will not take a coin without biting and weighing it; trade has slowed. Some say it comes from the mint, some from outside.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period.",
+    "secenekler": {
+     "denetle": {
+      "metin": "Have the mint inspected",
+      "sonuc": "You had the mint inspected."
+     },
+     "ceza": {
+      "metin": "Punish whoever pays in counterfeit akçe",
+      "sonuc": "You punished those who paid in counterfeit akçe."
+     },
+     "gormezden": {
+      "metin": "Ignore it",
+      "sonuc": "You ignored the matter of the counterfeit akçe."
+     }
+    }
+   },
+   "olay_atesli_hastalik": {
+    "baslik": "A Burning Fever",
+    "metin": "For three days you have been burning with fever, my Prince. The physician tells you not to leave your bed; the Divan, though, is at your door. A vizier says he could run affairs himself for a few days.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "dinlen": {
+      "metin": "Rest, leave affairs to the vizier",
+      "sonuc": "During your illness you left affairs to the vizier for a few days."
+     },
+     "divan": {
+      "metin": "Go to the Divan with the fever",
+      "sonuc": "You went to the Divan burning with fever."
+     }
+    }
+   },
+   "olay_cocukluk_arkadasi": {
+    "baslik": "A Childhood Friend",
+    "metin": "A friend with whom you raced horses in your childhood has come to your door, my Prince. He has fallen on hard times; he is counting on you. The courtiers do not know him and do not like him.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "yanina": {
+      "metin": "Take him in, make him your confidant",
+      "sonuc": "You took your childhood friend in."
+     },
+     "kese": {
+      "metin": "Give him a purse and see him off",
+      "sonuc": "You gave your childhood friend a purse and saw him off."
+     },
+     "cevir": {
+      "metin": "Turn him away at the door",
+      "sonuc": "You turned your childhood friend away at the door."
+     }
+    }
+   },
+   "olay_hattat_hoca": {
+    "baslik": "The Calligraphy Master",
+    "metin": "The city's finest calligrapher has offered to give you writing lessons, my Prince. Not long lessons: he asks for just one page a day. The beys would rather you spent that time on horse and bow.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "ders": {
+      "metin": "Begin the lessons",
+      "sonuc": "You began taking writing lessons from the calligrapher."
+     },
+     "ata": {
+      "metin": "Appoint the calligrapher to the medrese",
+      "sonuc": "You appointed the calligrapher as a teacher at the medrese."
+     },
+     "vakit": {
+      "metin": "Say you have no time",
+      "sonuc": "You declined the calligrapher's offer for lack of time."
+     }
+    }
+   },
+   "olay_muneccimin_uyarisi": {
+    "baslik": "The Astrologer's Warning",
+    "metin": "The court astrologer says the stars are inauspicious for a campaign this season, my Prince. The aghas laughed, but the word has already spread among the soldiers.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "ertele": {
+      "metin": "Heed the warning",
+      "sonuc": "You heeded the astrologer's warning."
+     },
+     "kov": {
+      "metin": "Send the astrologer away from the palace",
+      "sonuc": "You sent the astrologer away from the palace."
+     },
+     "gizle": {
+      "metin": "Stop the word spreading",
+      "sonuc": "You stopped the astrologer's word from spreading."
+     }
+    }
+   },
+   "olay_av_kazasi": {
+    "baslik": "A Hunting Accident",
+    "metin": "On the hunt your horse caught on a root and you fell to the ground, my Prince. Your arm is sprained; but the real wound is in the looks of the beys who saw it. Nobody said it, but it was understood that everyone is watching what you will do.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "ara": {
+      "metin": "Stop hunting for a while",
+      "sonuc": "You stopped hunting for a while."
+     },
+     "bin": {
+      "metin": "Get back on the horse at once",
+      "sonuc": "With your arm still bandaged, you got back on the horse at once."
+     }
+    }
+   },
+   "olay_sut_kardes": {
+    "baslik": "A Milk Brother",
+    "metin": "Your wet nurse has sent to the palace her son, who was nursed at the same breast as you, my Prince. The young man is hard-working, but he has neither land nor a trade.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "saray": {
+      "metin": "Take him into your palace",
+      "sonuc": "You took your milk brother into your palace."
+     },
+     "toprak": {
+      "metin": "Grant him a village",
+      "sonuc": "You granted your milk brother a village."
+     },
+     "kese": {
+      "metin": "Send him a purse",
+      "sonuc": "You sent your milk brother a purse."
+     }
+    }
+   },
+   "olay_kiliccinin_armagani": {
+    "baslik": "The Swordsmith's Gift",
+    "metin": "A master swordsmith wants to present you with a sword he has forged for months, my Prince. Its price is high; the master's eye is on a place at the palace. The beys have lined up just to see the sword.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "al": {
+      "metin": "Take the sword and gird it on",
+      "sonuc": "You took the sword the swordsmith forged and girded it on."
+     },
+     "bagla": {
+      "metin": "Attach the master to the palace",
+      "sonuc": "You attached the swordsmith to the palace."
+     },
+     "geri": {
+      "metin": "Thank him and decline",
+      "sonuc": "You thanked the swordsmith and declined his gift."
+     }
+    }
+   },
+   "olay_ilk_adimlar": {
+    "baslik": "The Child's First Steps",
+    "metin": "Your child took their first steps today, my Prince. The nurses are weeping with joy; the palace household wants to spread the good news through the city.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "paylas": {
+      "metin": "Share the joy with the people",
+      "sonuc": "You celebrated your child's first steps with the city."
+     },
+     "saray": {
+      "metin": "Celebrate simply in the palace",
+      "sonuc": "You celebrated your child's first steps in the palace with a simple meal."
+     }
+    }
+   },
+   "olay_saraya_mujde": {
+    "baslik": "Good News for the Palace",
+    "metin": "Your lady is with child again, and the birth is near, my Prince. The midwife says all is well. The palace household is already discussing the reward for whoever brings the good news.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "kurban": {
+      "metin": "Have a sacrifice made, reward the messenger",
+      "sonuc": "At the birth you had a sacrifice made and rewarded the messenger."
+     },
+     "dua": {
+      "metin": "Greet it with a simple prayer",
+      "sonuc": "You greeted the birth with a simple prayer."
+     }
+    }
+   },
+   "olay_hatunun_rahatsizligi": {
+    "baslik": "Your Lady's Illness",
+    "metin": "Your lady has not been able to rise from her bed for days, my Prince. The palace physician is at a loss. There is a physician of renown in a distant city, but bringing him is costly and slow.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "hekim": {
+      "metin": "Send for the distant physician",
+      "sonuc": "You sent for the distant physician for your lady."
+     },
+     "dua": {
+      "metin": "Have prayers said at the lodge",
+      "sonuc": "You had prayers said at the lodge for your lady."
+     }
+    }
+   },
+   "olay_lala_secimi": {
+    "baslik": "Choosing a Tutor",
+    "metin": "Your child is growing, my Prince; the time has come to choose them a tutor. A teacher from the medrese and an old bey from the march both seek the post. Your choice will also say how the child is to be raised.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "hoca": {
+      "metin": "Choose the medrese teacher",
+      "sonuc": "You chose a teacher from the medrese as your child's tutor."
+     },
+     "bey": {
+      "metin": "Choose the bey from the march",
+      "sonuc": "You chose an old bey from the march as your child's tutor."
+     }
+    }
+   },
+   "olay_gece_ziyaretcisi": {
+    "baslik": "A Visitor in the Night",
+    "metin": "At midnight a man with a covered face came to the gate saying he brought you a warning, my Prince. He will not give his name; in return he asks only for a purse. The guards ask what they should do.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "dinle": {
+      "metin": "Listen, give him a purse",
+      "sonuc": "You listened to the night visitor and gave him a purse."
+     },
+     "zindan": {
+      "metin": "Have him thrown in the dungeon",
+      "sonuc": "You had the night visitor thrown in the dungeon."
+     },
+     "cevir": {
+      "metin": "Turn him away at the gate",
+      "sonuc": "You turned the night visitor away at the gate."
+     }
+    }
+   },
+   "olay_kaside_sunan_sair": {
+    "baslik": "The Poet with an Ode",
+    "metin": "A young poet has written a long ode in your praise and brought it before you, my Prince. The couplets are fine; the poet's eye, though, is on the reward. The court poets curl their lips.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "odul": {
+      "metin": "Reward him generously",
+      "sonuc": "You generously rewarded the poet who presented the ode."
+     },
+     "al": {
+      "metin": "Take the poet into the palace",
+      "sonuc": "You took the poet who presented the ode into the palace."
+     },
+     "dinle": {
+      "metin": "Listen to the praise in silence",
+      "sonuc": "You listened to the ode in silence and saw the poet off."
+     }
+    }
+   },
+   "olay_asigin_turkusu": {
+    "baslik": "The Minstrel's Song",
+    "metin": "In the market a minstrel is singing a song about a time when brother drew sword against brother, my Prince. Your name is not mentioned; but the listeners are looking at your face.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "odul": {
+      "metin": "Reward the minstrel",
+      "sonuc": "You rewarded the minstrel who sang the song."
+     },
+     "yasak": {
+      "metin": "Ban the song",
+      "sonuc": "You banned the song."
+     }
+    }
+   },
+   "olay_hamamda_bir_soz": {
+    "baslik": "A Word in the Bathhouse",
+    "metin": "In the bathhouse an old bath attendant whispered what the people are saying about you, my Prince. What he said is not always pleasant. Your servants think the man has overstepped his place.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "dinle": {
+      "metin": "Listen, give him a purse",
+      "sonuc": "You listened to the bath attendant and gave him a purse."
+     },
+     "kes": {
+      "metin": "Cut him short",
+      "sonuc": "You cut the bath attendant short."
+     }
+    }
+   },
+   "olay_gezgin_dervis": {
+    "baslik": "The Wandering Dervish",
+    "metin": "On the road a wandering dervish stepped in front of your horse and prayed for you, my Prince. He asks for nothing. Those gathered around are watching what you will do.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "elini": {
+      "metin": "Receive his blessing",
+      "sonuc": "You received the wandering dervish's blessing."
+     },
+     "bagis": {
+      "metin": "Make a donation to his lodge",
+      "sonuc": "You made a donation to the wandering dervish's lodge."
+     },
+     "gec": {
+      "metin": "Continue on your way",
+      "sonuc": "You greeted the dervish and continued on your way."
+     }
+    }
+   },
+   "olay_satranc_daveti": {
+    "baslik": "An Invitation to Chess",
+    "metin": "One of your viziers has invited you to chess this evening, my Prince. He is known to be a master of the game. Nobody said it, but it was understood that the palace is curious who will lose to whom.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "oyna": {
+      "metin": "Play with all your strength",
+      "sonuc": "You played chess with the vizier with all your strength."
+     },
+     "yenil": {
+      "metin": "Let the vizier win",
+      "sonuc": "You let the vizier win at chess."
+     }
+    }
+   },
+   "olay_lalanin_vedasi": {
+    "baslik": "The Tutor's Farewell",
+    "metin": "Your old tutor, who has been at your side since childhood, wants to spend his last years in his village, my Prince. The hands that raised you tremble; but his voice still sounds as if it were giving counsel.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "koy": {
+      "metin": "Grant him a village",
+      "sonuc": "You granted your old tutor a village."
+     },
+     "kal": {
+      "metin": "Insist that he stay",
+      "sonuc": "You insisted that your old tutor stay."
+     },
+     "ugurla": {
+      "metin": "See him off with your blessing",
+      "sonuc": "You saw your old tutor off with your blessing."
+     }
+    }
+   },
+   "olay_hizmetkarin_olumu": {
+    "baslik": "The Death of an Old Servant",
+    "metin": "An old servant who waited at your door for years has died, my Prince. His family is poor. The funeral is tomorrow; the Divan also meets tomorrow.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "katil": {
+      "metin": "Attend the funeral, look after his family",
+      "sonuc": "You attended your old servant's funeral and looked after his family."
+     },
+     "divan": {
+      "metin": "Do not leave the Divan's business",
+      "sonuc": "You did not go to the funeral and stayed at the Divan."
+     }
+    }
+   },
+   "olay_hacca_vekil": {
+    "baslik": "A Proxy for the Hajj",
+    "metin": "The ulema remind you that in troubled times rulers who cannot go on the Hajj send a proxy in their place, my Prince. The proxy's provisions and gifts come out of your purse.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "vekil": {
+      "metin": "Send a proxy in your place",
+      "sonuc": "You sent a proxy on the Hajj in your place."
+     },
+     "ertele": {
+      "metin": "Put off your intention",
+      "sonuc": "You put off your intention of the Hajj."
+     }
+    }
+   },
+   "olay_kitap_armagani": {
+    "baslik": "The Gift of a Book",
+    "metin": "A scholar has dedicated to you the book he has been writing for years, my Prince. Your name is written on its first page. The scholar asks for nothing; but the palace is waiting to see what you will give.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "odul": {
+      "metin": "Reward the author",
+      "sonuc": "You rewarded the scholar who dedicated the book."
+     },
+     "cogalt": {
+      "metin": "Have the book copied",
+      "sonuc": "You had the scribes make copies of the book."
+     },
+     "tesekkur": {
+      "metin": "Settle for thanks",
+      "sonuc": "You settled for thanking the scholar."
+     }
+    }
+   },
+   "olay_koy_dugunu_daveti": {
+    "baslik": "An Invitation to a Village Wedding",
+    "metin": "There is a wedding in a village on your road, my Prince. The villagers are inviting you to their table. The guards advise against lingering; you must reach the lodging before evening.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "katil": {
+      "metin": "Join the wedding",
+      "sonuc": "You joined the village wedding."
+     },
+     "armagan": {
+      "metin": "Leave a gift and ride on",
+      "sonuc": "You left a gift for the village wedding and rode on."
+     },
+     "gec": {
+      "metin": "Continue on your way",
+      "sonuc": "You rode on without stopping at the village wedding."
+     }
+    }
+   },
+   "olay_cirit_meydaninda": {
+    "baslik": "On the Javelin Field",
+    "metin": "The bold young men of the company are inviting you to play cirit, the javelin game, my Prince. The courtiers say it is unbecoming for a ruler; the young men, though, want to see you among them.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "in": {
+      "metin": "Go down onto the field",
+      "sonuc": "You went down onto the cirit field and played with the young men."
+     },
+     "odul": {
+      "metin": "Watch, put up a prize",
+      "sonuc": "You watched the cirit game and put up a prize."
+     },
+     "uyma": {
+      "metin": "Decline the invitation",
+      "sonuc": "You declined the cirit invitation."
+     }
+    }
+   },
+   "olay_gurbet_aksami": {
+    "baslik": "An Evening Far from Home",
+    "metin": "Another evening in exile, my Prince. The men with you remember the homeland around the fire. Some are waiting for a sign from you to return; some are thinking of other ways to return.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "umut": {
+      "metin": "Give your men hope",
+      "sonuc": "You handed out purses to your men in exile and gave them hope."
+     },
+     "sabir": {
+      "metin": "Counsel patience",
+      "sonuc": "You counselled your men in exile to be patient."
+     }
+    }
+   },
+   "olay_surgunde_darlik": {
+    "baslik": "Hardship in Exile",
+    "metin": "The purse has grown thin, my Prince. The food of those who stayed with you in exile is running low. Apart from a few jewels you remember having and the men at your side, you have nothing.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "mucevher": {
+      "metin": "Sell your jewels",
+      "sonuc": "In exile you sold your jewels."
+     },
+     "sal": {
+      "metin": "Release some of your men",
+      "sonuc": "In exile you released some of your men."
+     },
+     "dis": {
+      "metin": "Grit your teeth",
+      "sonuc": "In exile you gritted your teeth and bore the hardship."
+     }
+    }
+   },
+   "olay_dogan_armagani": {
+    "baslik": "The Gift of a Falcon",
+    "metin": "A falconer has brought you a pure white falcon he caught in the mountains, my Prince. Such birds are rarely seen. The falconer leaves his reward to your generosity.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "odul": {
+      "metin": "Reward the falconer",
+      "sonuc": "You took the white falcon and rewarded the falconer."
+     },
+     "bey": {
+      "metin": "Give the falcon to a march bey",
+      "sonuc": "You gave the white falcon to a march bey."
+     }
+    }
+   },
+   "olay_bahar_gezintisi": {
+    "baslik": "A Spring Stroll",
+    "metin": "Spring has come, my Prince; the markets have come alive, the gardens are in bloom. You want to walk among the people. The captain of the guard says it is dangerous.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "gez": {
+      "metin": "Walk among the people",
+      "sonuc": "In spring you walked among the people."
+     },
+     "kal": {
+      "metin": "Stay in the palace",
+      "sonuc": "In spring you stayed in the palace."
+     }
+    }
+   },
+   "olay_kis_gecesi_meclisi": {
+    "baslik": "A Winter Night's Gathering",
+    "metin": "Winter nights are long, my Prince. The beys want a gathering for conversation, with stories told and poems recited. Your teacher, though, advises you to spend the long nights with books.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "meclis": {
+      "metin": "Hold a gathering, invite the beys",
+      "sonuc": "On winter nights you held gatherings for conversation with the beys."
+     },
+     "kitap": {
+      "metin": "Read books alone",
+      "sonuc": "You spent the winter nights reading books."
+     }
+    }
+   },
+   "olay_kapidaki_yetim": {
+    "baslik": "The Orphan at the Gate",
+    "metin": "A child whose father died on campaign has been brought to the palace gate, my Prince. The mother is gone too. The guards suggest taking the child to an endowment; the child, though, will not let go of your hand.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "saray": {
+      "metin": "Raise the child in the palace",
+      "sonuc": "You took the orphan child to be raised in the palace."
+     },
+     "vakif": {
+      "metin": "Hand the child over to an endowment",
+      "sonuc": "You handed the orphan child over to an endowment."
+     }
+    }
+   },
+   "olay_kendi_gazelin": {
+    "baslik": "Your Own Ghazal",
+    "metin": "You recited a ghazal you had written at a gathering, my Prince. Everyone praised it; only an old poet said that one couplet limped. The gathering fell silent at once.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "odul": {
+      "metin": "Reward the critic",
+      "sonuc": "You rewarded the old poet who criticised your ghazal."
+     },
+     "ovgu": {
+      "metin": "Accept the praise",
+      "sonuc": "You accepted the praise for your ghazal."
+     }
+    }
+   },
+   "olay_yolda_dilekce": {
+    "baslik": "A Petition on the Road",
+    "metin": "On the road an old woman grabbed your horse's reins and held out a petition, my Prince. The guards want to pull her away; those around are watching what you will do.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "in": {
+      "metin": "Dismount, listen",
+      "sonuc": "You dismounted and listened to the old woman's petition."
+     },
+     "kadi": {
+      "metin": "Refer it to the kadi",
+      "sonuc": "You referred the old woman's petition to the kadi."
+     },
+     "muhafiz": {
+      "metin": "Let the guards take her away",
+      "sonuc": "You let the guards take the old woman away."
+     }
+    }
+   },
+   "olay_vasiyetname": {
+    "baslik": "The Testament",
+    "metin": "The Divan suggests you have your testament written in these troubled times, my Prince. If it is written who gets what after you, there will be less strife, they say. Some viziers, though, are looking to see where their own names will appear.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "yaz": {
+      "metin": "Have a testament written",
+      "sonuc": "You had your testament written."
+     },
+     "ertele": {
+      "metin": "Say it is too early",
+      "sonuc": "You thought the testament premature and put it off."
+     }
+    }
+   },
+   "olay_besmele_toreni": {
+    "baslik": "The Besmele Ceremony",
+    "metin": "Your child has reached the age to begin reading, my Prince. The palace household expects the besmele ceremony that marks a child's first lesson. The teacher suggests inviting the children of the quarter too.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "buyuk": {
+      "metin": "A grand ceremony with the quarter's children",
+      "sonuc": "You had a grand besmele ceremony held for your child with the children of the quarter."
+     },
+     "sade": {
+      "metin": "A simple ceremony in the palace",
+      "sonuc": "You had a simple besmele ceremony held for your child in the palace."
+     }
+    }
+   },
+   "olay_kaftan_provasi": {
+    "baslik": "Fitting a Kaftan",
+    "metin": "The tailors suggest having a new kaftan made for the feast, my Prince. The cloth is heavy, the embroidery gold. The treasurer, though, reminds you that your old kaftan still shines.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "diktir": {
+      "metin": "Have a splendid kaftan made",
+      "sonuc": "You had a splendid kaftan made for the feast."
+     },
+     "eski": {
+      "metin": "Wear your old kaftan",
+      "sonuc": "You wore your old kaftan for the feast."
+     }
+    }
+   },
+   "olay_zindandan_bir_ses": {
+    "baslik": "A Voice from the Dungeon",
+    "metin": "An old prisoner who has lain in the dungeon for years has managed to reach you, saying he is innocent, my Prince. The kadi says the case was closed long ago.",
+    "kaynakNotu": "Fictional game event; not based on a documented event. It depicts a general situation typical of the period. It is something that happens to the prince and says nothing about his character.",
+    "secenekler": {
+     "af": {
+      "metin": "Pardon him",
+      "sonuc": "You pardoned the old prisoner."
+     },
+     "yeniden": {
+      "metin": "Let the case be heard again",
+      "sonuc": "You asked for the old prisoner's case to be heard again."
+     },
+     "surer": {
+      "metin": "Let the sentence stand",
+      "sonuc": "You decided that the old prisoner's sentence should stand."
+     }
+    }
    }
   }
  }

@@ -5446,6 +5446,3386 @@
       "sonuc": "Sprawy dotyczące skarbu dałeś wezyrowi, a resztę kadiaskerowi; żaden nie był zadowolony."
      }
     }
+   },
+   "d_bedreddin_medrese": {
+    "baslik": "Szejk i medresa",
+    "metin": "Ulemowie z medresy skarżą się na uczniów szejka Bedreddina, mój Książę: we wsiach podważają wyroki kadich. Szejk mówi, że ulemowie myślą o swoich sakiewkach. Obie strony chcą cię za rozjemcę.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. To, że szejk Bedreddin był kadiaskerem Musy, podaje hasło TDV o okresie bezkrólewia, a to, że był bliskim przyjacielem Mihaloğlu Mehmeda Beja, Wikipedia. Ten spór Bedreddina z ulemami z medresy jest fikcją; karta nie twierdzi niczego o poglądach szejka.",
+    "secenekler": {
+     "seyh": {
+      "metin": "Stań po stronie szejka",
+      "sonuc": "Stanąłeś po stronie szejka."
+     },
+     "medrese": {
+      "metin": "Stań po stronie medresy",
+      "sonuc": "Stanąłeś po stronie medresy; uczniom zakazano kazań we wsiach."
+     },
+     "munazara": {
+      "metin": "Niech dysputują w twojej obecności",
+      "sonuc": "Wezwałeś obie strony do dysputy w twojej obecności.",
+      "zar": {
+       "metin": "Szejk wyszedł z dysputy górą; ulemowie z medresy się zarumienili.",
+       "yoksaMetin": "Uznano wyższość medresy; uczniowie szejka szemrali."
+      }
+     }
+    }
+   },
+   "d_uc_rekabeti": {
+    "baslik": "Jedna dolina, dwóch bejów",
+    "metin": "Zagończycy Ewrenosa Beja i Paszy Jigita Beja weszli do tej samej doliny i dobyli mieczy o łupy, mój Książę. Każdy obwinia drugiego. Każdy oczekuje, że przyznasz mu rację.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. To, że Ewrenos Bej i Pasza Jigit Bej byli czołowymi bejami pogranicza za Sulejmana, podają zapisy w tarih_verisi (Wikipedia). Spór o drogę zagonów jest fikcją.",
+    "secenekler": {
+     "evrenos": {
+      "metin": "Uznaj dolinę za drogę Ewrenosa",
+      "sonuc": "Uznałeś dolinę za drogę zagonów Ewrenosa."
+     },
+     "pasa_yigit": {
+      "metin": "Daj dolinę Paszy Jigitowi",
+      "sonuc": "Dałeś dolinę Paszy Jigitowi."
+     },
+     "sinir_tasi": {
+      "metin": "Podziel dolinę, łupy rozdziel sam",
+      "sonuc": "Podzieliłeś dolinę na dwoje i kazałeś postawić kamienie graniczne; łupy rozdzieliłeś sam."
+     }
+    }
+   },
+   "d_akinci_tuccar": {
+    "baslik": "Zagończyk i kupiec",
+    "metin": "Zagończycy Mihaloğlu wzięli na drodze do Edirne ładunek weneckiego kupca jako łup, mój Książę. Kupcy mówią, że jeśli tak dalej pójdzie, żaden okręt nie zawinie do portu. Zagończyk mówi, że nie patrzy, kto wiezie towar.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. To, że Mihaloğlu Mehmed Bej był bejem zagończyków, podaje hasło Wikipedii o Mihaloğlu Mehmedzie Beju, a to, że Wenecja zawierała traktaty handlowe z książętami w Rumelii, hasło Treaty of Selymbria. Złupiony ładunek jest fikcją.",
+    "secenekler": {
+     "iade": {
+      "metin": "Każ odebrać towar, oddaj kupcowi",
+      "sonuc": "Kazałeś odebrać towar i oddałeś go kupcowi."
+     },
+     "ganimet": {
+      "metin": "Powiedz, że łup to łup",
+      "sonuc": "Łup to łup, powiedziałeś."
+     },
+     "tazmin": {
+      "metin": "Pokryj stratę ze skarbu, zagończyka nie ruszaj",
+      "sonuc": "Pokryłeś stratę kupca ze skarbu; zagończyka nie ruszyłeś."
+     }
+    }
+   },
+   "d_ahmedi_kaside": {
+    "baslik": "Kasyda poety",
+    "metin": "Poeta Ahmedî napisał na twoją cześć długą kasydę (poemat pochwalny) i chce ją odczytać w Dywanie, mój Książę. Niektórzy szepczą, że egzemplarz tej samej kasydy, z pustym miejscem na imię, trafił też na dwór twojego brata.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Według hasła TDV o Ahmedîm poeta większość swoich dzieł ofiarował Emirowi Sulejmanowi, po śmierci Sulejmana próbował wejść w krąg Mehmeda I i zmarł w 815 (1412-13). Egzemplarz z pustym miejscem to żart; sama kasyda jest fikcją.",
+    "secenekler": {
+     "odul": {
+      "metin": "Wysłuchaj, daj poecie sakiewkę",
+      "sonuc": "Wysłuchałeś kasydy i dałeś poecie sakiewkę."
+     },
+     "tarih": {
+      "metin": "Niech napisze dzieje dynastii, daj mu pensję",
+      "sonuc": "Poprosiłeś go nie o kasydę, lecz o dzieje dynastii, i przyznałeś mu pensję."
+     },
+     "bosluk": {
+      "metin": "Zapytaj o pusty egzemplarz, zawstydź poetę",
+      "sonuc": "Zawstydziłeś poetę w Dywanie, pytając o egzemplarz z pustym miejscem."
+     }
+    }
+   },
+   "d_ahmedi_destan": {
+    "baslik": "Epos zostanie odczytany",
+    "metin": "Ahmedî ukończył wierszowane dzieje dynastii, mój Książę; zostaną odczytane w dzień święta. Pojawiają się w nich także imiona twoich braci. Poeta pyta cię, jak każdego wspomnieć.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Według hasła TDV o Ahmedîm poeta dołączył na końcu swojego İskendernâme wierszowaną historię władców osmańskich (Dâstân-ı Tevârîh-i Mülûk-i Âl-i Osmân). To, że epos powstał na twoje życzenie i został odczytany w dzień święta, jest fikcją.",
+    "secenekler": {
+     "hakkiyla": {
+      "metin": "Niech i bracia zostaną godnie wspomniani",
+      "sonuc": "Kazałeś godnie wspomnieć także swoich braci."
+     },
+     "kendine": {
+      "metin": "Niech epos będzie poświęcony twoim zwycięstwom",
+      "sonuc": "Kazałeś poświęcić epos wyłącznie twoim zwycięstwom."
+     },
+     "sildir": {
+      "metin": "Każ usunąć imiona braci",
+      "sonuc": "Kazałeś usunąć imiona braci z eposu."
+     }
+    }
+   },
+   "d_nedim_laf": {
+    "baslik": "Donoszący kompan",
+    "metin": "Przy wieczornym stole Koyun Musası nachylił się do twojego ucha, mój Książę: widziano, jak wezyr potajemnie spotyka się z człowiekiem twojego brata. Gdy pytasz kto i kiedy, odpowiedź mu się mąci. Oczy mu za to błyszczą.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. To, że Koyun Musası był człowiekiem Musy Czelebiego, podaje hasło Wikipedii Ottoman Interregnum. Plotka o wezyrze jest fikcją.",
+    "secenekler": {
+     "sorgu": {
+      "metin": "Każ przesłuchać wezyra",
+      "sonuc": "Kazałeś przesłuchać wezyra."
+     },
+     "azarla": {
+      "metin": "Powiedz: „Kto plotki przynosi, ten je roznosi”",
+      "sonuc": "Powiedziałeś Musasıemu, że kto plotki przynosi, ten je i roznosi."
+     },
+     "izlet": {
+      "metin": "Nic nikomu nie mów, każ śledzić wezyra",
+      "sonuc": "Nic nikomu nie mówiąc, kazałeś śledzić wezyra.",
+      "zar": {
+       "metin": "Wezyr zorientował się, że jest śledzony, i poczuł się urażony."
+      }
+     }
+    }
+   },
+   "d_lagim": {
+    "baslik": "Pod murem",
+    "metin": "Majster saperów proponuje wykopać minę (podkop) pod najsłabszą basztą murów, mój Książę. Ziemia jest miękka, robota skończy się w miesiąc, mówi. Jeśli załoga wykopie kontrminę, i praca, i akcze pójdą w ziemię.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Przykład, że burzenie murów podkopem znano w tej epoce: według hasła Wikipedii Siege of Smyrna żołnierze Timura w grudniu 1402 obalili zewnętrzny mur Smyrny po dwóch dniach kopania. Propozycja podkopu w tym oblężeniu jest fikcją.",
+    "secenekler": {
+     "kaz": {
+      "metin": "Każ kopać minę",
+      "sonuc": "Kazałeś kopać minę.",
+      "zar": {
+       "metin": "Baszta runęła; w murze otworzył się wyłom.",
+       "yoksaMetin": "Załoga zauważyła minę i zalała ją wodą; praca poszła na marne."
+      }
+     },
+     "ac_birak": {
+      "metin": "Weź twierdzę głodem",
+      "sonuc": "Postanowiłeś wziąć twierdzę głodem.",
+      "zar": {
+       "metin": "Spichlerz twierdzy opustoszał szybciej, niż oczekiwano; straży na murach ubyło."
+      }
+     },
+     "aman": {
+      "metin": "Zaproponuj aman temu, kto otworzy bramę",
+      "sonuc": "Zaproponowałeś twierdzy aman: kto otworzy bramę, temu nic się nie stanie.",
+      "zar": {
+       "metin": "Załoga podzieliła się na dwoje; murów pilnowało mniej ludzi."
+      }
+     }
+    }
+   },
+   "d_ordugah_salgini": {
+    "baslik": "Oddech bagien",
+    "metin": "Oblężenie się przeciągnęło, w obozie wybuchła febra i czerwonka, mój Książę. Medycy mówią: odsuńcie żołnierzy od bagien. Przeniesienie obozu pozwoli jednak twierdzy odetchnąć.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. O oblężeniach okresu bezkrólewia zob. hasło TDV o okresie bezkrólewia. Zaraza w obozie jest fikcją.",
+    "secenekler": {
+     "tasi": {
+      "metin": "Przenieś obóz wyżej",
+      "sonuc": "Przeniosłeś obóz na wyżej położone miejsce."
+     },
+     "gevseme": {
+      "metin": "Nie luzuj oblężenia",
+      "sonuc": "Nie zluzowałeś oblężenia."
+     },
+     "hekim": {
+      "metin": "Sprowadź z miast medyków i leki",
+      "sonuc": "Kazałeś sprowadzić z miast medyków i leki."
+     }
+    }
+   },
+   "d_aman_dileyenler": {
+    "baslik": "Poselstwo zza murów",
+    "metin": "Możni oblężonego przez ciebie miasta dotarli do ciebie potajemnie, mój Książę. Nie myślą o otwarciu bramy; proszą tylko o zgodę na wyjście z własnymi rodzinami i dobytkiem. Nikt nie wspomniał o zwykłych ludziach.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. O oblężeniach okresu bezkrólewia zob. hasło TDV o okresie bezkrólewia. Prośba możnych miasta jest fikcją.",
+    "secenekler": {
+     "izin": {
+      "metin": "Pozwól im wyjść za akcze",
+      "sonuc": "Pozwoliłeś im wyprowadzić rodziny; w zamian wziąłeś pieniądze."
+     },
+     "yasak": {
+      "metin": "Powiedz, że nikt nie wyjdzie",
+      "sonuc": "Nikt nie wyjdzie, powiedziałeś; bogaci i biedni zostają za tym samym murem."
+     },
+     "bagis": {
+      "metin": "Uzależnij zgodę od dużej darowizny",
+      "sonuc": "Zgodę na wyjście uzależniłeś od dużej darowizny na naprawę murów."
+     }
+    }
+   },
+   "d_erzak_azaldi": {
+    "baslik": "Dno spichlerza",
+    "metin": "W twoim oblężonym mieście pokazało się dno spichlerza, mój Książę. Jeśli zapasy pójdą dla żołnierzy, lud będzie głodował. Jeśli rozda się je ludowi, żołnierze na murach osłabną. Spichlerz nie wystarczy dla obu.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. O oblężeniach okresu bezkrólewia zob. hasło TDV o okresie bezkrólewia. Opustoszenie spichlerzy jest fikcją.",
+    "secenekler": {
+     "askere": {
+      "metin": "Najpierw daj zapasy żołnierzom",
+      "sonuc": "Najpierw dałeś zapasy żołnierzom."
+     },
+     "esit": {
+      "metin": "Podziel równo między lud i żołnierzy",
+      "sonuc": "Podzieliłeś zapasy równo między lud i żołnierzy."
+     },
+     "atlar": {
+      "metin": "Każ zarżnąć część koni",
+      "sonuc": "Kazałeś zarżnąć część koni na mięso."
+     }
+    }
+   },
+   "d_ganimet_paylasimi": {
+    "baslik": "Udział w łupach",
+    "metin": "Po zwycięstwie łupy leżą w stosach, jeńcy zebrani, mój Książę. Żołnierze czekają na swój udział. Ulemowie przypominają jednak: żołnierze twojego brata też są muzułmanami i nie można ich sprzedać jako jeńców.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Według hasła TDV o pençiku oddawanie państwu piątej części jeńców wojennych zaczęło się, według najczęstszego przekazu, w 1361 za Murada I; hasło podaje też, że domagano się, by nie pobierać pençiku od muzułmańskich Tatarów. Spór po tym zwycięstwie jest fikcją.",
+    "secenekler": {
+     "saliver": {
+      "metin": "Uwolnij jeńców, dziel tylko dobytek",
+      "sonuc": "Uwolniłeś jeńców; dzielony będzie tylko dobytek."
+     },
+     "pencik": {
+      "metin": "Piąta część do skarbu, reszta dla żołnierzy",
+      "sonuc": "Piątą część jeńców przeznaczyłeś dla skarbu, resztę zostawiłeś żołnierzom."
+     },
+     "askere": {
+      "metin": "Zrzeknij się udziału, okup niech będzie żołnierzy",
+      "sonuc": "Zrzekłeś się udziału skarbu; niech jeńcy wykupią się okupem, a okup niech należy do żołnierzy."
+     }
+    }
+   },
+   "d_hasat_vakti": {
+    "baslik": "Czas żniw",
+    "metin": "Sipahowie i piechurzy usłyszeli, że w ich wsiach zaczęły się żniwa, mój Książę. Jedni otwarcie proszą o urlop, inni nocą po cichu siodłają konie. Z żołnierzami, którzy myślami są na polu, wyprawa nie potrwa długo.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Obowiązek udziału sipaha timarowego w wyprawach oraz to, że ten, kto nie poszedł, mógł stracić timar, podaje hasło TDV o timarze. Te ucieczki w czasie żniw są fikcją.",
+    "secenekler": {
+     "izin": {
+      "metin": "Daj połowie żołnierzy urlop na żniwa",
+      "sonuc": "Dałeś połowie żołnierzy urlop na żniwa."
+     },
+     "bahsis": {
+      "metin": "Rozdaj pozostałym nagrody, ciągnij dalej",
+      "sonuc": "Rozdałeś pozostałym nagrody i kontynuowałeś wyprawę."
+     },
+     "zor": {
+      "metin": "Powiedz, że nikt nie odejdzie",
+      "sonuc": "Nikt nie odejdzie, powiedziałeś.",
+      "zar": {
+       "metin": "Pewnej nocy dwa oddziały po cichu się rozeszły."
+      }
+     }
+    }
+   },
+   "d_ordugah_dervisi": {
+    "baslik": "Derwisz w obozie",
+    "metin": "Pewien derwisz chodzi po obozie i mówi, że kto zginie w wojnie braci, nie zostanie uznany za męczennika, mój Książę. Żołnierze słuchają przed namiotami. Niektórzy kiwają głowami.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Bratobójczy charakter okresu bezkrólewia opisuje hasło TDV o okresie bezkrólewia. Derwisz i jego słowa są fikcją; pogląd derwisza jest poglądem postaci.",
+    "secenekler": {
+     "kov": {
+      "metin": "Każ wyprowadzić derwisza z obozu",
+      "sonuc": "Kazałeś wyprowadzić derwisza z obozu."
+     },
+     "dua": {
+      "metin": "Wezwij go, poproś o modlitwę za wojsko",
+      "sonuc": "Wezwałeś derwisza do namiotu i poprosiłeś o modlitwę za wojsko; dałeś datek na jego zawiję."
+     },
+     "vaaz": {
+      "metin": "Niech kadi wojskowy wygłosi kazanie przeciw temu",
+      "sonuc": "Kazałeś kadiemu wojskowemu wygłosić kazanie, że ta wojna ma położyć kres waśni."
+     }
+    }
+   },
+   "d_firari_bolugu": {
+    "baslik": "Złapani nad strumieniem",
+    "metin": "Połowę oddziału, który uciekł nocą, złapano nad strumieniem, mój Książę. Agowie żądają przykładu. Większość żołnierzy to jednak krewni albo krajanie zbiegów; wszyscy patrzą na twoją rękę.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Zmienianie stron przez żołnierzy i bejów w okresie bezkrólewia opisuje hasło TDV o okresie bezkrólewia. Złapany oddział jest fikcją.",
+    "secenekler": {
+     "ceza": {
+      "metin": "Ukarz prowodyrów",
+      "sonuc": "Ukarałeś prowodyrów dla przykładu."
+     },
+     "af": {
+      "metin": "Przebacz wszystkim, niech wrócą w szeregi",
+      "sonuc": "Przebaczyłeś wszystkim; niech wrócą w szeregi."
+     },
+     "uca": {
+      "metin": "Wyślij ich na straż do twierdz pogranicza",
+      "sonuc": "Wysłałeś zbiegów na straż do twierdz pogranicza."
+     }
+    }
+   },
+   "d_kis_ordugahi": {
+    "baslik": "Leże zimowe",
+    "metin": "Śnieg zamknął drogi, mój Książę. Gdzie wojsko spędzi zimę? Jeśli zakwateruje się je we wsiach, lud zmęczy się goszczeniem go. Jeśli się je rozpuści, wiosną trudno będzie je zebrać.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Powrót sipaha timarowego do timaru po wyprawie i wzywanie go na wyprawy opisuje hasło TDV o timarze. Decyzja tej zimy jest fikcją.",
+    "secenekler": {
+     "konak": {
+      "metin": "Zakwateruj żołnierzy we wsiach",
+      "sonuc": "Zakwaterowałeś żołnierzy we wsiach."
+     },
+     "dagit": {
+      "metin": "Timarioci do domów, wojska dworskie do miasta",
+      "sonuc": "Odesłałeś timariotów do domów, a wojska dworskie do miasta."
+     },
+     "satin_al": {
+      "metin": "Kup zapasy, zimuj w obozie",
+      "sonuc": "Kupiłeś zapasy od kupców i przezimowałeś w obozie."
+     }
+    }
+   },
+   "d_kabus": {
+    "baslik": "Brat we śnie",
+    "metin": "Od wielu nocy ten sam sen, mój Książę: twój brat w ogrodzie, w którym bawiliście się jako dzieci, chce coś powiedzieć; nie wydobywa głosu. Rano w Dywanie masz zaczerwienione oczy. Bejowie to zauważyli.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Bratobójstwa w okresie bezkrólewia opisuje hasło TDV o okresie bezkrólewia. Sen i jego następstwa są fikcją.",
+    "secenekler": {
+     "turbe": {
+      "metin": "Zbuduj bratu grobowiec, ustanów hafiza",
+      "sonuc": "Kazałeś zbudować bratu grobowiec i ustanowiłeś hafiza, który będzie przy nim czytał Koran."
+     },
+     "tabir": {
+      "metin": "Wezwij tłumacza snów",
+      "sonuc": "Wezwałeś tłumacza snów.",
+      "zar": {
+       "metin": "Tłumacz wyłożył sen na dobre; trochę ci ulżyło.",
+       "yoksaMetin": "Tłumacz wyłożył sen na złe; wieść rozeszła się z pałacu na targ."
+      }
+     },
+     "sus": {
+      "metin": "Powiedz, że tron tego wymaga, milcz",
+      "sonuc": "Tron tego wymaga, powiedziałeś, i nikomu nie opowiedziałeś snu."
+     }
+    }
+   },
+   "d_fetva_arayisi": {
+    "baslik": "Poszukiwanie fatwy",
+    "metin": "Odkąd przelano krew twojego brata, twoje imię w piątkowych kazaniach brzmi ciszej, mój Książę. Twoi bliscy wskazali drogę: można uzyskać fatwę (opinię religijną) od wielkiego uczonego. Uczony jeszcze nie wie, co powie.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Bratobójstwa w okresie bezkrólewia opisuje hasło TDV o okresie bezkrólewia. Wyrażenie 'waśń jest gorsza od zabijania' pochodzi ze 191. wersetu sury Al-Bakara. To, że w tych latach zabiegano o taką fatwę, jest fikcją.",
+    "secenekler": {
+     "hediye": {
+      "metin": "Wyślij dary, poproś o fatwę",
+      "sonuc": "Wysłałeś uczonemu bogate dary i poprosiłeś o fatwę."
+     },
+     "birak": {
+      "metin": "Nie proś o fatwę",
+      "sonuc": "Nie prosiłeś o fatwę; rozliczenie za krew zostawiłeś Bogu."
+     },
+     "emret": {
+      "metin": "Rozkaż mu napisać fatwę",
+      "sonuc": "Rozkazałeś uczonemu napisać fatwę."
+     }
+    }
+   },
+   "d_pazar_agiti": {
+    "baslik": "Lament na targu",
+    "metin": "Pewien bard śpiewa na targowisku lament ułożony po twoim zamordowanym bracie, mój Książę. Zebrał się lud, kobiety płaczą. W lamencie nie pada twoje imię. I nie musi.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Bratobójstwa w okresie bezkrólewia opisuje hasło TDV o okresie bezkrólewia. Bard i lament są fikcją.",
+    "secenekler": {
+     "sustur": {
+      "metin": "Ucisz barda, wygnaj go z miasta",
+      "sonuc": "Uciszyłeś barda i kazałeś wyprowadzić go z miasta."
+     },
+     "odul": {
+      "metin": "Wezwij go, napełnij mu sakiewkę",
+      "sonuc": "Wezwałeś barda i napełniłeś mu sakiewkę; zaśpiewał lament także w pałacu."
+     },
+     "yas": {
+      "metin": "Ogłoś czterdzieści dni żałoby po bracie",
+      "sonuc": "Ogłosiłeś czterdzieści dni żałoby po bracie."
+     }
+    }
+   },
+   "d_beylerin_korkusu": {
+    "baslik": "Czyja teraz kolej?",
+    "metin": "Przelano krew dwóch braci, mój Książę. Bejowie szepczą: kto nie oszczędził brata, nigdy nie oszczędzi beja. Podobno niektórzy przenieśli rodziny do własnych zamków.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Zmienianie stron przez bejów między książętami w okresie bezkrólewia opisuje hasło TDV o okresie bezkrólewia. Ten strach bejów jest fikcją.",
+    "secenekler": {
+     "yemin": {
+      "metin": "Złóż przysięgę jako rękojmię, rozdaj dary",
+      "sonuc": "Zebrałeś bejów, przysiągłeś, że ich życie i dobytek pozostaną nietknięte, i rozdałeś dary."
+     },
+     "korku": {
+      "metin": "Strach się przydaje; nie dawaj rękojmi",
+      "sonuc": "Uznałeś ich strach za przydatny; nikomu nie dałeś rękojmi."
+     },
+     "ogullar": {
+      "metin": "Weź synów bejów na dwór",
+      "sonuc": "Wziąłeś synów bejów na swój dwór, do siebie."
+     }
+    }
+   },
+   "d_tutsak_mektubu": {
+    "baslik": "List z lochu",
+    "metin": "Przyszedł list od brata, którego trzymasz, mój Książę. Wyrzekł się tronu; pragnie tylko udać się do Hidżazu i tam spędzić życie. Słowa wydają się szczere. Ale który z synów Bajazyda był kiedykolwiek szczery?",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. O tle epoki, w której książęta chwytali i więzili się nawzajem, zob. hasło TDV o okresie bezkrólewia. List i pragnienie pielgrzymki są fikcją.",
+    "secenekler": {
+     "umut": {
+      "metin": "Napisz, by był cierpliwy, jego czas nadejdzie",
+      "sonuc": "Napisałeś, by był cierpliwy, a gdy nadejdzie czas, jego droga się otworzy."
+     },
+     "ulemaya": {
+      "metin": "Niech przysięgnie, wyślij go na pielgrzymkę",
+      "sonuc": "Kazałeś bratu przysiąc przed ulemami i wysłałeś go na pielgrzymi szlak.",
+      "zar": {
+       "metin": "Twój brat szybko zapomniał o przysiędze; mówi się, że zawrócił z drogi do Hidżazu i zbiera stronników."
+      }
+     },
+     "yak": {
+      "metin": "Spal list, nie czytając",
+      "sonuc": "Spaliłeś list, nie czytając go."
+     }
+    }
+   },
+   "d_kacirma_soylentisi": {
+    "baslik": "Pogłoska o ucieczce",
+    "metin": "Po targu krąży słowo, mój Książę: ktoś rozdaje strażnikom złoto, by wykraść twojego uwięzionego brata. Kto, nie wiadomo. Może pogłoskę puścił ktoś, kto chce sprawdzić twoje środki ostrożności.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. O tle epoki, w której książęta chwytali i więzili się nawzajem, zob. hasło TDV o okresie bezkrólewia. Pogłoska o ucieczce jest fikcją.",
+    "secenekler": {
+     "degistir": {
+      "metin": "Wymień wszystkich strażników",
+      "sonuc": "Wymieniłeś wszystkich strażników."
+     },
+     "tasi": {
+      "metin": "Przenieś go nocą do mocniejszego zamku",
+      "sonuc": "Kazałeś nocą przenieść brata do mocniejszego zamku."
+     },
+     "tuzak": {
+      "metin": "Niech strażnicy udają, że biorą złoto",
+      "sonuc": "Kazałeś strażnikom udawać, że biorą złoto; ten, kto je daje, zostanie schwytany."
+     }
+    }
+   },
+   "d_tuzak_kapandi": {
+    "baslik": "Pułapka się zatrzasnęła",
+    "metin": "Pułapka zadziałała, mój Książę: człowiek, który podawał strażnikowi złoto, został schwytany. Na przesłuchaniu wymienił swojego pana: jednego z twoich najpotężniejszych bejów. Bej przysięga, że nigdy tego człowieka nie znał.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Jest to ciąg dalszy karty 'Pogłoska o ucieczce'; schwytany człowiek i oskarżony bej są fikcją.",
+    "secenekler": {
+     "yargila": {
+      "metin": "Każ sądzić beja w Dywanie, odsuń go",
+      "sonuc": "Kazałeś sądzić beja w Dywanie i odsunąłeś go od siebie."
+     },
+     "bagisla": {
+      "metin": "Przebacz, ale daj poznać, że wiesz",
+      "sonuc": "Przebaczyłeś bejowi, ale dałeś mu odczuć, że wiesz."
+     },
+     "izlet": {
+      "metin": "Udawaj, że nic się nie stało, każ go śledzić",
+      "sonuc": "Udając, że nic się nie stało, zacząłeś kazać śledzić beja."
+     }
+    }
+   },
+   "d_ananin_ricasi": {
+    "baslik": "Prośba mamki",
+    "metin": "Do pałacu przyszła stara mamka twojego uwięzionego brata, mój Książę. Chce go raz zobaczyć; a jeśli nie, by trzymano go w dworze, a nie w lochu. Kobiety z pałacu stoją przy niej.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Rozproszenie rodziny Bajazyda po Ankarze opisuje hasło TDV o okresie bezkrólewia. Ponieważ nie jest pewne w przypadku każdego księcia, czy jego matka żyła w tych latach, karta mówi o mamce; mamka i jej prośba są fikcją.",
+    "secenekler": {
+     "gorus": {
+      "metin": "Pozwól na widzenie",
+      "sonuc": "Pozwoliłeś mamce zobaczyć się z twoim bratem.",
+      "zar": {
+       "metin": "Podczas widzenia przekazano list; stronnicy twojego brata się poruszyli."
+      }
+     },
+     "konak": {
+      "metin": "Przenieś brata do strzeżonego dworu",
+      "sonuc": "Kazałeś przenieść brata do dworu pod strażą."
+     },
+     "reddet": {
+      "metin": "Odrzuć prośbę",
+      "sonuc": "Odrzuciłeś prośbę."
+     }
+    }
+   },
+   "d_germiyan_kizi": {
+    "baslik": "Córka gospodarza",
+    "metin": "Przy stole bej Germijanu skierował rozmowę na swoją córkę, mój Książę. Gdybyś został jego zięciem, jego wojsko byłoby twoim wojskiem. Tyle że zięć w dniu wstąpienia na tron okazuje się dłużnikiem teścia.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. To, że dwór Germijanu był w okresie bezkrólewia schronieniem dla jednego z książąt (Musy), podaje zapis o Germijanie w tarih_verisi; jako przykład zawierania sojuszy przez małżeństwo tarih_verisi odnotowuje ślub Mehmeda z córką Nasireddina Mehmeda Beja z Dulkadyru. Ta propozycja beja Germijanu jest fikcją.",
+    "secenekler": {
+     "evlen": {
+      "metin": "Przyjmij propozycję",
+      "sonuc": "Przyjąłeś propozycję."
+     },
+     "oyala": {
+      "metin": "Powiedz, że to sprawa na po tronie",
+      "sonuc": "O tym porozmawiamy po objęciu tronu, powiedziałeś."
+     },
+     "reddet": {
+      "metin": "Powiedz, że nie ma małżeństwa z warunkami",
+      "sonuc": "Ród Osmana bierze żony, ale nie na warunkach, powiedziałeś."
+     }
+    }
+   },
+   "d_karaman_daveti": {
+    "baslik": "Zaproszenie od innych drzwi",
+    "metin": "Na dworze, na którym gościsz, człowiek beja Karamanu potajemnie się do ciebie zbliżył, mój Książę: gdybyś przeszedł do Karamanu, byłoby więcej wojska, a mniej rad. Gospodarzowi nie spodobałoby się, gdyby to usłyszał.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. To, że Karamanidzi byli w okresie bezkrólewia schronieniem dla pokonanych książąt, podaje zapis o Karamanie w tarih_verisi (TDV, Küre); Isa Czelebi po klęsce schronił się w Karamanie. To tajne zaproszenie beja Karamanu jest fikcją.",
+    "secenekler": {
+     "kabul": {
+      "metin": "Przyjmij, przejdź do Karamanu",
+      "sonuc": "Przyjąłeś propozycję i przeszedłeś do Karamanu."
+     },
+     "haber": {
+      "metin": "Powiadom gospodarza o propozycji",
+      "sonuc": "Powiadomiłeś gospodarza o propozycji."
+     },
+     "sus": {
+      "metin": "Udawaj, że nie słyszałeś, ale nie zamykaj drzwi",
+      "sonuc": "Udałeś, że nie słyszałeś propozycji, ale drzwi też nie zamknąłeś.",
+      "zar": {
+       "metin": "Twój gospodarz dowiedział się o spotkaniu."
+      }
+     }
+    }
+   },
+   "d_gizli_taraftar": {
+    "baslik": "Człowiek w przebraniu",
+    "metin": "Człowiek, któremu ufasz najbardziej, proponuje pójść w przebraniu między dawnych bejów, mój Książę. Dowie się, kto jeszcze o tobie pamięta; w razie potrzeby rozda sakiewki. Jeśli go złapią, twoje imię zawiśnie razem z nim.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. To, że Musa na wygnaniu pozyskał bejów zagończyków w Rumelii i powrócił, opisuje hasło TDV o okresie bezkrólewia i artykuł Elam. Człowiek w przebraniu jest fikcją.",
+    "secenekler": {
+     "gonder": {
+      "metin": "Wyślij go w drogę z sakiewką",
+      "sonuc": "Wysłałeś swojego człowieka w drogę z sakiewką."
+     },
+     "mektup": {
+      "metin": "Zamiast człowieka wyślij list",
+      "sonuc": "Zamiast człowieka wysłałeś list.",
+      "zar": {
+       "metin": "List wpadł w niepowołane ręce."
+      }
+     },
+     "bekle": {
+      "metin": "Powiedz, że za wcześnie, czekaj",
+      "sonuc": "Za wcześnie, powiedziałeś; nie chciałeś rozgniewać gospodarza."
+     }
+    }
+   },
+   "d_adam_dondu": {
+    "baslik": "Człowiek wrócił z pogranicza",
+    "metin": "Wysłany przez ciebie człowiek wrócił, mój Książę, z twarzą pokrytą kurzem. Niektórzy bejowie wciąż o tobie pamiętają. Wszyscy pytali o to samo: kiedy przyjdzie, co komu da? Przyprowadził też ze sobą garstkę dzielnych.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Jest to ciąg dalszy karty 'Człowiek w przebraniu'; żądania bejów są fikcją.",
+    "secenekler": {
+     "sancak": {
+      "metin": "Obiecaj każdemu bejowi sandżak",
+      "sonuc": "Obiecałeś każdemu bejowi sandżak."
+     },
+     "ganimet": {
+      "metin": "Obiecaj tylko zagony i łupy",
+      "sonuc": "Obiecałeś tylko zagony i łupy."
+     },
+     "adalet": {
+      "metin": "Nic nie obiecuj: powiedz, że wymierzysz sprawiedliwość",
+      "sonuc": "Niczego nie obiecałeś: kiedy przyjdę, wymierzę sprawiedliwość, powiedziałeś."
+     }
+    }
+   },
+   "d_surgun_yoksullugu": {
+    "baslik": "Dno sakiewki",
+    "metin": "W sakiewce nie zostało ani jedno akcze, mój Książę. Twoi ludzie chodzą w łatanych kaftanach; rządca gospodarza przy każdym posiłku liczy stół. Kamienie w rękojeści miecza po ojcu wciąż jednak są na swoim miejscu.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. O tle epoki, w której książęta szukali schronienia na dworach bejlików, zob. hasło TDV o okresie bezkrólewia. Scena nędzy na wygnaniu jest fikcją.",
+    "secenekler": {
+     "sat": {
+      "metin": "Sprzedaj kamienie z miecza",
+      "sonuc": "Sprzedałeś kamienie z miecza."
+     },
+     "borc": {
+      "metin": "Pożycz od genueńskiego wekslarza",
+      "sonuc": "Pożyczyłeś od genueńskiego wekslarza."
+     },
+     "dagit": {
+      "metin": "Odeślij połowę ludzi do domów",
+      "sonuc": "Odesłałeś połowę swoich ludzi do domów."
+     }
+    }
+   },
+   "d_bizans_misafirligi": {
+    "baslik": "W zamian za kilka zamków",
+    "metin": "Gościsz w pałacu cesarza, mój Książę: bogaty stół, dwóch strażników u drzwi. Pewien dworski urzędnik chce pisemnego przyrzeczenia: gdy obejmiesz tron, kilka zamków na wybrzeżu Marmary zostanie przy Bizancjum.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. To, że Bizancjum otrzymało od Osmanów ziemie na mocy traktatu z 1403, podaje hasło Wikipedii Treaty of Gallipoli, a to, że cesarz wspierał książąt przeciw sobie nawzajem, hasło TDV o okresie bezkrólewia. Pisemne przyrzeczenie, którego żąda urzędnik, jest fikcją.",
+    "secenekler": {
+     "imzala": {
+      "metin": "Spisz przyrzeczenie, opieczętuj",
+      "sonuc": "Spisałeś przyrzeczenie i je opieczętowałeś."
+     },
+     "kulak": {
+      "metin": "Powiedz mu to do ucha, nie na papierze",
+      "sonuc": "Przyrzeczenie dałeś nie na papierze, lecz do ucha cesarza."
+     },
+     "reddet": {
+      "metin": "Powiedz, że nie obiecujesz ziemi",
+      "sonuc": "Ród Osmana nie obiecuje ziemi, powiedziałeś."
+     }
+    }
+   },
+   "d_gardiyan": {
+    "baslik": "Gadatliwy strażnik",
+    "metin": "Strażnik lochu to stary, gadatliwy człowiek, mój Książę. Żalił się na długi syna. Sakiewka uleczyłaby jego zmartwienie. Może otworzyłaby też drzwi na twoje.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. O tle epoki, w której książęta chwytali i więzili się nawzajem, zob. hasło TDV o okresie bezkrólewia. Strażnik i targi są fikcją.",
+    "secenekler": {
+     "mucevher": {
+      "metin": "Daj strażnikowi ostatni klejnot",
+      "sonuc": "Dałeś strażnikowi ostatni klejnot, jaki ci został.",
+      "zar": {
+       "metin": "Pewnej nocy strażnik zapomniał zasunąć rygla; w ciemności wymknąłeś się z lochu.",
+       "yoksaMetin": "Strażnik wziął klejnot; drzwi na razie pozostały zamknięte."
+      }
+     },
+     "soz": {
+      "metin": "Obiecaj: gdy wyjdę, dług biorę na siebie",
+      "sonuc": "Zamiast złota dałeś słowo: gdy wyjdziesz, dług jego syna weźmiesz na siebie.",
+      "zar": {
+       "metin": "Strażnik opowiedział o twojej obietnicy swojemu panu."
+      }
+     },
+     "mesafe": {
+      "metin": "Trzymaj strażnika na dystans",
+      "sonuc": "Trzymałeś strażnika na dystans."
+     }
+    }
+   },
+   "d_zindandan_haber": {
+    "baslik": "List w koszu",
+    "metin": "Kobieta, która przynosi do lochu bieliznę, szepnęła, mój Książę: mogłaby ukryć list na dnie kosza. Jest miejsce na jeden list. Do kogo go napiszesz, twoja rzecz.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. O tle epoki, w której książęta chwytali i więzili się nawzajem, zob. hasło TDV o okresie bezkrólewia. Praczka i listy są fikcją.",
+    "secenekler": {
+     "beylere": {
+      "metin": "Napisz do dawnych bejów",
+      "sonuc": "Napisałeś do dawnych bejów: wciąż żyję i nie zapomniałem.",
+      "zar": {
+       "metin": "List przechwycono w drodze; strażnicy przeszukują teraz także kosze."
+      }
+     },
+     "ulemaya": {
+      "metin": "Napisz do ulemów, opisz niesprawiedliwość",
+      "sonuc": "Napisałeś do ulemów i opisałeś niesprawiedliwość swojej niewoli.",
+      "zar": {
+       "metin": "List przechwycono, zanim trafił w ręce kadich."
+      }
+     },
+     "anneye": {
+      "metin": "Napisz do rodziny, niech wiedzą, że żyjesz",
+      "sonuc": "Napisałeś do rodziny; wystarczy, że wiedzą, iż żyjesz."
+     }
+    }
+   },
+   "d_feragatname": {
+    "baslik": "Akt zrzeczenia",
+    "metin": "Do lochu przyszedł kadi, mój Książę. W ręku ma papier oświadczający, że zrzekasz się tronu. Podpiszesz, a czeka cię wygodny dwór, może później wolność. Nie podpiszesz, a chłód lochu jest pewny.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. O tle epoki, w której książęta chwytali i więzili się nawzajem, zob. hasło TDV o okresie bezkrólewia. Akt zrzeczenia jest fikcją.",
+    "secenekler": {
+     "imza": {
+      "metin": "Podpisz papier",
+      "sonuc": "Podpisałeś papier.",
+      "zar": {
+       "metin": "Podczas przenosin do dworu wykorzystałeś nieuwagę strażników i uciekłeś."
+      }
+     },
+     "red": {
+      "metin": "Nie podpisuj",
+      "sonuc": "Nie podpisałeś."
+     },
+     "sart": {
+      "metin": "Powiedz: jeśli brat też podpisze",
+      "sonuc": "Powiedziałeś, że podpiszesz, jeśli twój brat podpisze ten sam papier."
+     }
+    }
+   },
+   "d_alt_mustafa_mektup": {
+    "baslik": "List bez pieczęci",
+    "metin": "Goniec przebrany za derwisza przyniósł list bez pieczęci, mój Książę. Piszący twierdzi, że jest twoim bratem Mustafą, wziętym do niewoli pod Ankarą: znalazł sposób na ucieczkę i szuka pieniędzy na drogę i otwartych drzwi.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: Mustafa Czelebi dostał się pod Ankarą do niewoli razem z ojcem i był przetrzymywany w Samarkandzie do 1405 (WP-BAYEZID1). Podaje się, że po śmierci Timura wrócił w 1405 do Anatolii i ukrywał się w bejlikach, że znacznie później wystąpił z poparciem Bizancjum jako pretendent do tronu i że historycy osmańscy nazywali go 'düzme' (fałszywy) (WP-MUSTAFA-CELEBI). Fikcja zaczyna się tutaj: Mustafa ucieka jeszcze za życia Timura, koresponduje z bratem i w latach bezkrólewia przychodzi do jednego z braci. Ten łańcuch jest odrębny od Mustafy, którego gra sama wprowadza w trybie alternatywnym: jeśli ten się pojawił, łańcuch się nie zaczyna albo urywa w połowie.",
+    "secenekler": {
+     "cagir": {
+      "metin": "Daj pieniądze na drogę, wezwij go",
+      "sonuc": "Dałeś gońcowi pieniądze na drogę i wezwałeś Mustafę do siebie."
+     },
+     "tuzak": {
+      "metin": "Uznaj to za pułapkę, wtrąć gońca do lochu",
+      "sonuc": "Uznałeś list za pułapkę i kazałeś wtrącić gońca do lochu."
+     },
+     "sakla": {
+      "metin": "Zachowaj list, nikomu nie mów",
+      "sonuc": "Zachowałeś list i nikomu nic nie powiedziałeś.",
+      "zar": {
+       "metin": "Goniec zapukał do drzwi innego brata."
+      }
+     }
+    }
+   },
+   "d_alt_mustafa_geliyor": {
+    "baslik": "Mustafa w drodze",
+    "metin": "To, że Mustafa jest w drodze, przestało być tajemnicą, mój Książę. Bejowie się podzielili: jedni mówią, że kolejny syn Bajazyda doda sprawie siły; inni pytają, czy ten, kto nadchodzi, to naprawdę Mustafa.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: przy późniejszych pretensjach Mustafy Czelebiego do tronu jego tożsamość była sporna; współcześni historycy osmańscy uznawali go za 'düzme' (fałszywego) (WP-MUSTAFA-CELEBI). Fikcja zaczyna się tutaj: jako ciąg dalszy karty 'List bez pieczęci' Mustafa wraca w latach bezkrólewia do jednego z braci.",
+    "secenekler": {
+     "karsila": {
+      "metin": "Przyjmij go uroczyście na granicy",
+      "sonuc": "Przygotowałeś się, by przyjąć go uroczyście na granicy."
+     },
+     "dogrula": {
+      "metin": "Wyślij starego wychowawcę, który go znał",
+      "sonuc": "Potajemnie wysłałeś w drogę starego wychowawcę, który znał go od dziecka."
+     },
+     "vazgec": {
+      "metin": "Zrezygnuj, odwołaj gońców",
+      "sonuc": "Zrezygnowałeś; odwołałeś swoich gońców.",
+      "zar": {
+       "metin": "Mustafa skierował się do drzwi innego brata."
+      }
+     }
+    }
+   },
+   "d_alt_mustafa_sinirda": {
+    "baslik": "Człowiek na granicy",
+    "metin": "Przybysz jest na granicy, mój Książę: zmęczony, wychudły, bardzo podobny do twojego ojca. Jego ludzie przysięgają, że to Mustafa. Twoi bejowie, którzy widzieli Ankarę, nie są pewni. Tak czy inaczej, u drzwi stoi jeszcze jeden książę.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: tożsamość Mustafy Czelebiego była sporna i nazywano go 'düzme' (WP-MUSTAFA-CELEBI). Fikcja zaczyna się tutaj: Mustafa przychodzi w latach bezkrólewia do jednego z braci; to ostatnie ogniwo łańcucha. Opcje, w których Mustafa zostaje przyjęty albo wtrącony do lochu, przekazują silnikowi gry informację 'Mustafa się pojawił', by w tej samej grze nie pojawił się drugi Mustafa.",
+    "secenekler": {
+     "kucakla": {
+      "metin": "Uściśnij go jak brata, daj mu sandżak",
+      "sonuc": "Uściskałeś go jak brata i dałeś mu sandżak."
+     },
+     "gozetim": {
+      "metin": "Ugość go, trzymaj pod nadzorem w pałacu",
+      "sonuc": "Ugościłeś go, ale trzymałeś pod nadzorem w pałacu."
+     },
+     "duzme": {
+      "metin": "Ogłoś go samozwańcem (düzme), wtrąć do lochu",
+      "sonuc": "Ogłosiłeś go samozwańcem i kazałeś wtrącić do lochu.",
+      "zar": {
+       "metin": "Wśród ludu mówiono, że wtrąciłeś do lochu prawdziwego Mustafę."
+      }
+     }
+    }
+   },
+   "d_alt_timur_donecek": {
+    "baslik": "Timur podobno wróci",
+    "metin": "Kupcy ze wschodu opowiadają, mój Książę: Timur zbiera nowe wojsko i tym razem zajmie całą Anatolię. Niektórzy przysięgają, że widzieli to na własne oczy. Połowa bejów już liczy, komu się przypodobać.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: po Ankarze Timur zajął Smyrnę, w 1404 wrócił do Samarkandy, pod koniec tego roku wyruszył na wyprawę przeciw Chinom i zmarł w Otrarze w lutym 1405 (BRITANNICA-TIMUR). Do Anatolii nie wrócił. Fikcja zaczyna się tutaj: pogłoska o jego powrocie rozchodzi się jak wieść o poważnych przygotowaniach do wyprawy.",
+    "secenekler": {
+     "elci": {
+      "metin": "Wyślij do Timura posła z darami",
+      "sonuc": "Wysłałeś do Timura posła z darami."
+     },
+     "hazirlan": {
+      "metin": "Napraw zamki, wyślij wojsko na wschód",
+      "sonuc": "Kazałeś naprawić zamki i wysłałeś wojsko na wschód."
+     },
+     "sustur": {
+      "metin": "Ukarz tego, kto szerzy pogłoskę",
+      "sonuc": "Ukarałeś szerzących pogłoskę: Timur patrzy teraz na wschód, powiedziałeś.",
+      "zar": {
+       "metin": "Pogłoska urosła; wsie na wschodzie opóźniły podatki."
+      }
+     }
+    }
+   },
+   "d_alt_kasim_koz": {
+    "baslik": "Brat u boku cesarza",
+    "metin": "Twój młodszy brat Kasym, zostawiony w Konstantynopolu, dorósł, mój Książę. Cesarz wychowuje go jak księcia i przypomina bejom Rumelii, że on też jest synem Bajazyda. Atut zaraz zostanie wyłożony na stół.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: młodego syna Bajazyda po traktacie z 1403 pozostawiono w Konstantynopolu razem z jego siostrą Fatmą; TDV nazywa tego księcia Kasymem, niektóre źródła podają imię Orhan (zapis o Kasymie w tarih_verisi, TDV-FETRET). W 1411 Bizancjum wysunęło przeciw Musie syna Sulejmana, Orhana (TDV-FETRET, DP-MUSTAFA). Fikcja zaczyna się tutaj: cesarz przygotowuje Kasyma na pretendenta do tronu.",
+    "secenekler": {
+     "bedel": {
+      "metin": "Zaproponuj roczną opłatę za jego milczenie",
+      "sonuc": "Zaproponowałeś cesarzowi roczną opłatę za to, by Kasym spokojnie pozostał w Konstantynopolu."
+     },
+     "iste": {
+      "metin": "Zażądaj wydania brata",
+      "sonuc": "Zażądałeś, by wydano ci brata.",
+      "zar": {
+       "metin": "Dziecko jest gościem, nie zakładnikiem, odpowiedział cesarz i pokazał Kasyma bejom rumelijskim."
+      }
+     },
+     "gonul": {
+      "metin": "Potajemnie ślij Kasymowi listy i dary",
+      "sonuc": "Zacząłeś potajemnie słać Kasymowi listy i dary."
+     }
+    }
+   },
+   "d_alt_sahte_bayezid": {
+    "baslik": "Piorun, który nie umarł",
+    "metin": "Po przygranicznych wsiach wędruje pewien człowiek, mój Książę: mówi, że jest Bajazydem Piorunem, a w Akşehirze umarł ktoś inny. Jest stary i ranny. Część gazich już za nim podąża.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: po Ankarze Bajazyd próbował uciec, ale go schwytano; zmarł w niewoli w Akşehirze w marcu 1403, a przyczyna jego śmierci jest sporna (WP-BAYEZID1, KOPRULU). Nie ma zapisu o jego ucieczce z niewoli. Fikcja zaczyna się tutaj: pojawia się człowiek podający się za Bajazyda.",
+    "secenekler": {
+     "yakala": {
+      "metin": "Każ go schwytać, niech wyzna wszystko publicznie",
+      "sonuc": "Kazałeś schwytać tego człowieka i zmusiłeś go, by przed ludem wyznał kłamstwo."
+     },
+     "hatim": {
+      "metin": "Każ czytać Koran w meczetach za ojca",
+      "sonuc": "Kazałeś odczytać cały Koran we wszystkich meczetach za duszę ojca; pogłoska sama wygasła."
+     },
+     "kullan": {
+      "metin": "Chroń go potajemnie, niech zbiera gazich",
+      "sonuc": "Potajemnie wziąłeś tego człowieka pod opiekę i kazałeś mu zbierać gazich w twoim imieniu.",
+      "zar": {
+       "metin": "Gra wyszła na jaw; ulemowie powiedzieli, że splamiłeś imię ojca."
+      }
+     }
+    }
+   },
+   "d_alt_ejderha": {
+    "baslik": "Zakon Smoka",
+    "metin": "Wieści zza Dunaju, mój Książę: król węgierski Zygmunt założył zakon rycerzy zaprzysiężonych do walki z Osmanami i gromadzi okręty na brzegu. O zemście za Nikopol nikt nie zapomniał.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: w 1396 wojsko krzyżowe zebrane na wezwanie Zygmunta zostało rozbite pod Nikopolem (BRITANNICA-NICOPOLIS). 12 grudnia 1408 Zygmunt i jego królowa Barbara założyli Zakon Smoka, którego celem była walka z Osmanami; despota serbski Stefan Lazarević figuruje na pierwszym miejscu wśród pierwszych członków zakonu (WP-DRAGON). Fikcja zaczyna się tutaj: przygotowania do wyprawy za Dunaj w latach bezkrólewia.",
+    "secenekler": {
+     "tahkim": {
+      "metin": "Napraw twierdze nad Dunajem, trzymaj brzeg",
+      "sonuc": "Kazałeś naprawić twierdze nad Dunajem i zgromadziłeś zagończyków na brzegu."
+     },
+     "once_vur": {
+      "metin": "Uderz pierwszy, puść zagończyków",
+      "sonuc": "Uderzyłeś pierwszy i puściłeś zagończyków za rzekę."
+     },
+     "elci": {
+      "metin": "Wyślij do Zygmunta posła pokoju",
+      "sonuc": "Wysłałeś do Zygmunta posła pokoju; pośredniczył despota serbski."
+     }
+    }
+   },
+   "d_alt_hacli_cagrisi": {
+    "baslik": "Nowe wezwanie do krucjaty",
+    "metin": "Pewien wenecki kupiec opowiedział, że papież ogłosił nową krucjatę, mój Książę. Potem dodał: w krainie Franków jest kilku papieży, którzy się ze sobą kłócą. Który z nich wezwał, tego i on nie wie.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: krucjata nikopolska z 1396 zakończyła się ciężką klęską (BRITANNICA-NICOPOLIS). Zachodnie chrześcijaństwo trwało w latach 1378-1417 w wielkiej schizmie: najpierw było dwóch papieży, a po soborze w Pizie w 1409 trzech (BRITANNICA-SCHISM). Fikcja zaczyna się tutaj: w tych latach ogłoszono nową krucjatę przeciw Osmanom.",
+    "secenekler": {
+     "kiyi": {
+      "metin": "Wyślij wojsko do Gallipoli i na wybrzeże",
+      "sonuc": "Wysłałeś wojsko do Gallipoli i twierdz nadbrzeżnych."
+     },
+     "ahit": {
+      "metin": "Odnów przymierze z Wenecją i Bizancjum",
+      "sonuc": "Odnowiłeś przymierze z Wenecją i Bizancjum; nie zostawiłeś krzyżowcom ani jednego portu."
+     },
+     "gul": {
+      "metin": "Powiedz, że kto wezwał, niech znajdzie i wojsko",
+      "sonuc": "Który papież wezwał, niech i wojsko znajdzie, powiedziałeś.",
+      "zar": {
+       "metin": "Śmiać się było łatwo; następnej wiosny kilka frankijskich okrętów spaliło wsie na wybrzeżu."
+      }
+     }
+    }
+   },
+   "d_alt_venedik_gelibolu": {
+    "baslik": "Wenecja ma oko na Gallipoli",
+    "metin": "Weneckie galery krążą u Gallipoli częściej niż kiedykolwiek, mój Książę. Pewien grecki kapitan opowiedział, że mówią o zajęciu tego portu, klucza do cieśniny. Jeśli padnie Gallipoli, padnie i przeprawa.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: Gallipoli było główną osmańską bazą morską na Dardanelach; 29 maja 1416 flota wenecka pod wodzą Pietra Loredana pokonała tam flotę osmańską, a pokój zawarto dopiero w 1419 (WP-GALLIPOLI1416). Fikcja zaczyna się tutaj: Wenecja planuje zająć port już w latach bezkrólewia.",
+    "secenekler": {
+     "kadirga": {
+      "metin": "Zbuduj nowe galery, wzmocnij mury",
+      "sonuc": "Kazałeś zbudować w Gallipoli nowe galery i wzmocniłeś mury."
+     },
+     "ceneviz": {
+      "metin": "Porozum się z Genuą przeciw Wenecji",
+      "sonuc": "Porozumiałeś się z Genuą przeciw Wenecji."
+     },
+     "ayricalik": {
+      "metin": "Nasyć ich przywilejem handlowym",
+      "sonuc": "Dałeś Wenecji przywilej handlowy w Gallipoli i nasyciłeś jej apetyt."
+     }
+    }
+   },
+   "d_alt_karakoyunlu": {
+    "baslik": "Kara Jusuf ze wschodu",
+    "metin": "Po Timurze na wschodzie urósł w siłę Kara Jusuf z Kara Kojunlu i wkroczył do Tebryzu, mój Książę. Jego poseł stoi u drzwi: albo wspólnie ruszycie przeciw Timurydom, albo przygraniczne pastwiska zostaną otwarte dla jego rodów.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: Kara Jusuf uciekł przed Timurem i schronił się najpierw u mameluków, potem u Bajazyda; 14 października 1406 pokonał pod Nachiczewanem Timuryda Abu Bakra i odzyskał Tebryz, a 20 kwietnia 1408 pod Sardrudem pokonał Abu Bakra i Miran Szaha, który zginął (WP-QARAYUSUF). Fikcja zaczyna się tutaj: Kara Jusuf prosi osmańskiego księcia o wspólną wyprawę.",
+    "secenekler": {
+     "birlik": {
+      "metin": "Wyślij wojsko, zażądaj udziału w łupach",
+      "sonuc": "Wysłałeś Kara Jusufowi wojsko; zażądasz swojego udziału w łupach."
+     },
+     "geri_yolla": {
+      "metin": "Wzmocnij granicę, odpraw posła",
+      "sonuc": "Umocniłeś przygraniczne wsie i grzecznie odprawiłeś posła."
+     },
+     "otlak": {
+      "metin": "Daj dary, otwórz pastwiska",
+      "sonuc": "Obdarowałeś posła i otworzyłeś pastwiska."
+     }
+    }
+   },
+   "d_alt_boucicaut": {
+    "baslik": "Flota marszałka",
+    "metin": "Boucicaut, francuski marszałek, który niegdyś przybył bronić Konstantynopola, jest teraz namiestnikiem Genui, mój Książę. Szepcze się, że wypłynie na Egeję z nową flotą i że tym razem celem będą twoje wybrzeża.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: w 1399 Boucicaut został wysłany na pomoc Manuelowi II z sześcioma okrętami i 1200 ludźmi; w 1401 został w imieniu Francji namiestnikiem Genui; w 1403 poprowadził wyprawę na wybrzeża Lewantu, a w drodze powrotnej 7 października 1403 został pokonany przez Wenecjan pod Modonem; Genueńczycy wyzwolili się spod władzy francuskiej w 1409 (WP-BOUCICAUT). Fikcja zaczyna się tutaj: Boucicaut zwraca się przeciw wybrzeżom osmańskim.",
+    "secenekler": {
+     "pera": {
+      "metin": "Poproś Genueńczyków z Pery o pośrednictwo",
+      "sonuc": "Wysłałeś posła do Genueńczyków z Pery i poprosiłeś, by pogodzili cię z marszałkiem."
+     },
+     "kiyi": {
+      "metin": "Zgromadź wojsko i zapasy w twierdzach nadbrzeżnych",
+      "sonuc": "Zgromadziłeś wojsko i zapasy w twierdzach nadbrzeżnych."
+     },
+     "venedik": {
+      "metin": "Daj znać Wenecji, niech go zajmie",
+      "sonuc": "Dałeś znać Wenecji, staremu wrogowi marszałka, i zająłeś go sprawami z Wenecją.",
+      "zar": {
+       "metin": "Wenecja przyjęła wiadomość, ale w zamian zażądała zniżki celnej."
+      }
+     }
+    }
+   },
+   "d_alt_rodos_izmir": {
+    "baslik": "Rycerze chcą Smyrny",
+    "metin": "Rycerze z Rodos przysłali posła, mój Książę: chcą odebrać Dżunejdowi zburzony przez Timura zamek portowy w Smyrnie. Oczekują od ciebie wojska, a jeśli nie, to milczenia. W zamian obiecują srebro.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: Timur zajął w grudniu 1402 Smyrnę, trzymaną przez rycerzy z Rodos, i kazał zburzyć jej zamek portowy; między 1402 a 1408 rycerze założyli w Bodrum zamek św. Piotra (WP-SMYRNA). Dżunejd władał Smyrną po 1405 (TDV-CUNEYD). Fikcja zaczyna się tutaj: rycerze szukają porozumienia z księciem, by odzyskać Smyrnę.",
+    "secenekler": {
+     "yardim": {
+      "metin": "Obiecaj dać wojsko",
+      "sonuc": "Obiecałeś rycerzom wojsko."
+     },
+     "suskun": {
+      "metin": "Powiedz tylko, że będziesz milczał",
+      "sonuc": "Powiedziałeś tylko, że będziesz milczał."
+     },
+     "haber": {
+      "metin": "Powiadom Dżunejda o propozycji",
+      "sonuc": "Powiadomiłeś Dżunejda o propozycji posła."
+     }
+    }
+   },
+   "d_alt_sahte_isa": {
+    "baslik": "Ten, który wyszedł żywy z łaźni",
+    "metin": "Są wieści z Karamanu, mój Książę: pewien człowiek twierdzi, że jest Isą Czelebim, a zmarł jakiś sługa. Bejliki trzymają go pod ręką. Nie wiadomo, przeciw komu go wystawią, gdy nadejdzie dzień.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: los Isy Czelebiego jest sporny. Podaje się, że schwytano go w łaźni w Eskişehirze i uduszono; Wikipedia i Kastritsis umieszczają jego śmierć w 1403, inny przekaz w TDV w latach 1405-1406. Fikcja zaczyna się tutaj: pojawia się ktoś podający się za Isę.",
+    "secenekler": {
+     "mahzar": {
+      "metin": "Każ spisać świadectwo jego śmierci, niech podpiszą ulemowie",
+      "sonuc": "Kazałeś spisać mahzar poświadczający śmierć Isy i dałeś go ulemom do podpisu."
+     },
+     "karaman": {
+      "metin": "Wyślij Karamanowi dary, zażądaj wydania",
+      "sonuc": "Wysłałeś bejowi Karamanu dary, by wydał tego człowieka."
+     },
+     "aldirma": {
+      "metin": "Powiedz: „Jeszcze jeden szaleniec”, zignoruj",
+      "sonuc": "Jeszcze jeden szaleniec, powiedziałeś, i zignorowałeś to.",
+      "zar": {
+       "metin": "Wokół tego człowieka zaczęło się zbierać wojsko."
+      }
+     }
+    }
+   },
+   "d_alt_timurlu_elci": {
+    "baslik": "Poseł z Samarkandy",
+    "metin": "Synowie i wnukowie Timura skoczyli sobie do gardeł o tron, mój Książę. Przybył poseł wnuka, który trzyma Samarkandę: chce, by trwało posłuszeństwo okazane jego dziadowi, by jego imię czytano w kazaniu i by przysyłano trybut.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: Timur zmarł w lutym 1405; jego wnuk Chalil Sułtan zajął Samarkandę i skarbiec, a Szahruch zdobył Samarkandę 13 maja 1409 (WP-TIMURID-SUCCESSION). To, że po Ankarze książęta panowali, uznając zwierzchnictwo Timura, podaje TDV. Fikcja zaczyna się tutaj: Chalil Sułtan żąda od osmańskiego księcia odnowienia hołdu.",
+    "secenekler": {
+     "kabul": {
+      "metin": "Zadeklaruj posłuszeństwo z darami",
+      "sonuc": "Zadeklarowałeś posłuszeństwo, dołączając dary."
+     },
+     "reddet": {
+      "metin": "Powiedz, że ten cień leży w grobie",
+      "sonuc": "Powiedziałeś posłowi, że cień Timura został pogrzebany razem z jego grobem."
+     },
+     "oyala": {
+      "metin": "Gość posła miesiącami, czekaj",
+      "sonuc": "Gościłeś posła miesiącami i czekałeś, komu przypadnie Samarkanda."
+     }
+    }
+   },
+   "olay_bereketli_hasat": {
+    "baslik": "Obfite żniwa",
+    "metin": "W tym roku deszcz spadł w porę, mój Książę; klepiska są pełne po brzegi. Twój rządca pyta: czy nadwyżka zboża ma trafić do spichlerza, czy na targ? Nie co roku pada takie pytanie.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. To przykładowa treść silnika zdarzeń losowych.",
+    "secenekler": {
+     "ambar": {
+      "metin": "Złóż zboże w spichlerzach wojska",
+      "sonuc": "Kazałeś złożyć zboże w spichlerzach wojska."
+     },
+     "sat": {
+      "metin": "Zamień nadwyżkę na akcze na targu",
+      "sonuc": "Wywiozłeś nadwyżkę na targ i zamieniłeś ją na akcze."
+     }
+    }
+   },
+   "olay_kuraklik": {
+    "baslik": "Suche lato",
+    "metin": "Od miesięcy nie spadła ani kropla, mój Książę; zboże spłonęło na polach. Chłopi boją się pory podatków. Defterdar patrzy w rejestr, który trzyma w ręku; rejestr deszczu nie zapisuje.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. To przykładowa treść silnika zdarzeń losowych.",
+    "secenekler": {
+     "hafiflet": {
+      "metin": "Złagodź tegoroczny podatek",
+      "sonuc": "Złagodziłeś tegoroczny podatek."
+     },
+     "topla": {
+      "metin": "Ściągnij podatek bez zmian",
+      "sonuc": "Kazałeś ściągnąć podatek bez zmian."
+     }
+    }
+   },
+   "olay_koylu_sikayeti": {
+    "baslik": "Chłopi u drzwi",
+    "metin": "Tłum ze wsi, które nie mogą zapłacić podatku za suchy rok, napiera na drzwi Dywanu, mój Książę. Kadi mówi, że skargę trzeba wysłuchać. Tłum milczy; a jego milczenie jest jak słowo.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. To przykładowa treść silnika zdarzeń losowych.",
+    "secenekler": {
+     "dinle": {
+      "metin": "Wysłuchaj, każ umorzyć część długu",
+      "sonuc": "Wysłuchałeś skargi i kazałeś umorzyć część długów."
+     },
+     "dagit": {
+      "metin": "Każ rozpędzić tłum",
+      "sonuc": "Kazałeś rozpędzić tłum."
+     }
+    }
+   },
+   "olay_kervan_eskiyasi": {
+    "baslik": "Zbójcy na szlaku karawan",
+    "metin": "Kupcy się skarżą, mój Książę: zbójcy przecinają szlak karawan, towar nie dociera na targ. Oczyszczenie drogi wymaga wojska. A wojsko potrzebne jest i gdzie indziej.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. To przykładowa treść silnika zdarzeń losowych.",
+    "secenekler": {
+     "temizle": {
+      "metin": "Wydziel oddział, oczyść drogi",
+      "sonuc": "Wydzieliłeś oddział i kazałeś oczyścić drogi."
+     },
+     "birak": {
+      "metin": "Nie wydzielaj wojska",
+      "sonuc": "Nie wydzieliłeś wojska; niech kupcy sami sobie radzą."
+     }
+    }
+   },
+   "olay_ordugahta_hastalik": {
+    "baslik": "Pustoszejące namioty",
+    "metin": "W obozie wybuchła gorączka, mój Książę; co dzień kilka namiotów pustoszeje. Medycy mówią: rozpuśćcie wojsko i dajcie mu odpocząć. Wróg jednak nie poczeka, aż odpoczniesz.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. To przykładowa treść silnika zdarzeń losowych.",
+    "secenekler": {
+     "dinlendir": {
+      "metin": "Odeślij chore oddziały do domów",
+      "sonuc": "Odesłałeś chore oddziały do domów."
+     },
+     "surdur": {
+      "metin": "Trzymaj wojsko razem",
+      "sonuc": "Trzymałeś wojsko razem.",
+      "zar": {
+       "metin": "Choroba rozeszła się po całym wojsku.",
+       "yoksaMetin": "Choroba sama wygasła."
+      }
+     }
+    }
+   },
+   "olay_usta_katip": {
+    "baslik": "Biegły pisarz",
+    "metin": "U twoich drzwi stanął pisarz wyszkolony w dawnym Dywanie, mój Książę. Proponuje uporządkować rejestry; w zamian chce dobrego żołdu (ulufe). Mówi tak, jakby widział, w jakim stanie są rejestry.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. To przykładowa treść silnika zdarzeń losowych.",
+    "secenekler": {
+     "al": {
+      "metin": "Przyjmij pisarza do Dywanu",
+      "sonuc": "Przyjąłeś pisarza do swojego Dywanu."
+     },
+     "cevir": {
+      "metin": "Odpraw pisarza",
+      "sonuc": "Odprawiłeś pisarza."
+     }
+    }
+   },
+   "olay_gazilerin_coskusu": {
+    "baslik": "Zapał gazich",
+    "metin": "Gazi z pogranicza wypełnili obóz, mój Książę; czekają na słowo o wyprawie. Wykarmienie ich kosztuje akcze. Odprawienie ich z niczym też nie jest darmowe; gdy gazi się obrazi, obraża się na długo.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. To przykładowa treść silnika zdarzeń losowych.",
+    "secenekler": {
+     "topla": {
+      "metin": "Zbierz gazich pod sztandarem",
+      "sonuc": "Zebrałeś gazich pod swoim sztandarem."
+     },
+     "oyala": {
+      "metin": "Zwódź ich słowami",
+      "sonuc": "Zwodziłeś gazich słowami."
+     }
+    }
+   },
+   "olay_divanda_cekisme": {
+    "baslik": "Spór w Dywanie",
+    "metin": "Dwa stronnictwa wezyrów kłócą się o każdą sprawę, mój Książę; decyzje czekają tygodniami. Uciszenie jednego wzmacnia drugie. Obaj mówią, wiedząc o tym.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. To przykładowa treść silnika zdarzeń losowych.",
+    "secenekler": {
+     "uzlastir": {
+      "metin": "Ułagodź oba stronnictwa darami",
+      "sonuc": "Ułagodziłeś oba stronnictwa darami."
+     },
+     "birak": {
+      "metin": "Zostaw spór samemu sobie",
+      "sonuc": "Zostawiłeś spór samemu sobie."
+     }
+    }
+   },
+   "olay_surgunde_dedikodu": {
+    "baslik": "Szepty na dworze",
+    "metin": "Na dworze, na którym znalazłeś schronienie, krąży o tobie gadanie, mój Książę: gościna się przeciągnęła, stała się ciężarem dla skarbu. Nikt nie mówi ci tego w twarz. Takich rzeczy zresztą nie mówi się w twarz.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. To przykładowa treść silnika zdarzeń losowych.",
+    "secenekler": {
+     "hediye": {
+      "metin": "Ofiaruj gospodarzowi cenny dar",
+      "sonuc": "Ofiarowałeś gospodarzowi cenny dar."
+     },
+     "aldirma": {
+      "metin": "Nie zważaj na pogłoski",
+      "sonuc": "Nie zważałeś na pogłoski."
+     }
+    }
+   },
+   "aile_murad_dogumu": {
+    "baslik": "Syn: Murad",
+    "metin": "Z haremu przyszła radosna wieść, mój Książę: urodził ci się syn, nadano mu imię Murad. Wychowawcy i bejowie są u drzwi, by świętować. Stan skarbu i czasów jest jednak oczywisty.",
+    "kaynakNotu": "To, że Murad (Murad II) był synem Mehmeda, potwierdzają źródła (TDV-FETRET). Rok jego urodzenia jest wnioskiem, a źródła są sprzeczne: Uzunçarşılı (Osmanlı Tarihi I, TTK) podaje, że w 1421 miał osiemnaście lat, co daje 1403; inny zapis wieku w tym samym dziele się z tym nie zgadza (docs/fetret/data/karakterler.json, kisi.murad). To, jak książę przyjął narodziny, jest fikcją.",
+    "secenekler": {
+     "senlik": {
+      "metin": "Wyprawić trzy dni uroczystości, rozdać jedzenie",
+      "sonuc": "Kazałeś urządzić w mieście trzy dni uroczystości i rozdać ubogim jedzenie."
+     },
+     "sade": {
+      "metin": "Złóż ofiarę, nie ruszaj skarbu",
+      "sonuc": "Złożyłeś ofiarę i podziękowałeś; skarbu nie ruszyłeś."
+     }
+    }
+   },
+   "olay_bir_evlat": {
+    "baslik": "Narodziny w domu",
+    "metin": "Pani, która przyszła z rodu, z którym związałeś się małżeństwem, urodziła dziecko, mój Książę. Dwór się raduje. Bejowie jednak już rozprawiają o jutrze dynastii.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanych narodzinach. Dziecko, którego imię nie pojawia się w źródłach, jest w grze oznaczone jako 'fikcyjne'.",
+    "secenekler": {
+     "kutla": {
+      "metin": "Uczcij narodziny uroczystościami",
+      "sonuc": "Uczciłeś narodziny uroczystościami."
+     },
+     "sessiz": {
+      "metin": "Zatrzymaj wieść w pałacu",
+      "sonuc": "Zatrzymałeś wieść w obrębie pałacu."
+     }
+    }
+   },
+   "olay_cocuk_hastaligi": {
+    "baslik": "W gorączce",
+    "metin": "Jedno z najmłodszych dzieci twojego domu od dni leży w gorączce, mój Książę. Naczelny medyk mówi o drogich lekach i o medyku, którego trzeba sprowadzić z dalekiego kraju. Nikt nie mówi głośno.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Dotyczy tylko dzieci, których imiona nie pojawiają się w źródłach (fikcyjnych); poświadczeni w źródłach członkowie dynastii nie umierają w wyniku tego wydarzenia.",
+    "secenekler": {
+     "hekim": {
+      "metin": "Sprowadź medyka, nie żałuj kosztów",
+      "sonuc": "Sprowadziłeś medyka i nie żałowałeś kosztów."
+     },
+     "bekle": {
+      "metin": "Każ się modlić i czekaj",
+      "sonuc": "Kazałeś odmawiać modlitwy i czekałeś."
+     }
+    }
+   },
+   "t1_ankaradan_haber": {
+    "baslik": "Wieść spod Ankary",
+    "metin": "Na równinie Çubuk wojsko rozpierzchło się w jeden dzień, mój Książę. Twój ojciec jest w rękach Timura; Musa i Mustafa są z nim w niewoli. Kurz i dym opadły. Odtąd każdy pójdzie własną drogą.",
+    "kaynakNotu": "Dzień bitwy (28 lipca 1402), jej miejsce i ci, którzy dostali się do niewoli, opierają się na Belleten i Uzunçarşılım; co do jeńców i szczegółów bitwy źródła się rozchodzą. Reakcji księcia źródła nie podają; opcje są fikcją.",
+    "secenekler": {
+     "topla": {
+      "metin": "Roześlij wieść do rozproszonych żołnierzy",
+      "sonuc": "Rozesłałeś wieść do rozproszonych żołnierzy: twój sztandar wciąż stoi."
+     },
+     "koru": {
+      "metin": "Najpierw chroń skarb i bliskich",
+      "sonuc": "Najpierw zabezpieczyłeś skarb i bliskich."
+     }
+    }
+   },
+   "t1_kacis_yolu": {
+    "baslik": "Droga ucieczki",
+    "metin": "Każdy książę, który wyszedł z pola bitwy żywy, odsunął się w swoją stronę: Sulejman do Bursy, Isa do Karesi, Mehmed do Amasyi. Ty też dotarłeś do swoich ziem, mój Książę. Część wojska wciąż jednak błąka się po drogach bez dowództwa.",
+    "kaynakNotu": "Kierunki, w których wycofali się trzej książęta, opierają się na Belleten (Keskin, Wittek) i Uzunçarşılım. Zbieranie rozproszonego wojska nie pojawia się w źródłach; opcje są fikcją.",
+    "secenekler": {
+     "yurt": {
+      "metin": "Zostań w swoich ziemiach, trzymaj bramy i przełęcze",
+      "sonuc": "Zostałeś w swoich ziemiach; trzymałeś bramy i przełęcze."
+     },
+     "bekle": {
+      "metin": "Wyślij ludzi na drogi, zbierz żołnierzy",
+      "sonuc": "Wysłałeś ludzi na drogi i kazałeś zebrać rozproszonych żołnierzy.",
+      "zar": {
+       "metin": "Część zebranych znów rozpierzchła się po drodze.",
+       "yoksaMetin": "Oddziały wróciły pod twój sztandar."
+      }
+     }
+    }
+   },
+   "t1_bursa_hazinesi": {
+    "baslik": "Skarb z Bursy",
+    "metin": "Zanim przeprawiłeś się do Rumelii, zajechałeś do Bursy, mój Książę; zabrałeś skarb, który dało się unieść, i młodsze rodzeństwo, Kasyma i Fatmę. Zdążyłeś wyjechać, zanim weszli żołnierze Timura. Teraz mówi się o tym, dokąd ten skarb ma trafić.",
+    "kaynakNotu": "To, że Sulejman opuścił Bursę, zabierając skarb i członków dynastii, opiera się na Belleten (Keskin) i Uzunçarşılım. Jak wydano skarb, źródła nie podają; opcje są fikcją.",
+    "secenekler": {
+     "asker": {
+      "metin": "Przeznacz część na zaciąg wojska",
+      "sonuc": "Przeznaczyłeś część skarbu na zaciąg wojska."
+     },
+     "sakla": {
+      "metin": "Nie ruszaj skarbu, najpierw szukaj przyjaciół",
+      "sonuc": "Nie ruszyłeś skarbu; najpierw szukałeś przyjaciół."
+     }
+    }
+   },
+   "t1_bursa_yagmasi": {
+    "baslik": "Bursa splądrowana",
+    "metin": "Czarna wieść dotarła wszędzie, mój Książę: żołnierze wnuka Timura, Muhammada Sułtana, weszli 3 sierpnia do Bursy; pałac i miasto zostały złupione. Stolica twoich przodków została ograbiona. Lud czeka na twoje słowo.",
+    "kaynakNotu": "Dzień grabieży i jej dowódca opierają się na Belleten (Keskin) i Uzunçarşılım; co do szczegółów źródła się rozchodzą. Reakcji księcia źródła nie podają; opcje są fikcją.",
+    "secenekler": {
+     "yardim": {
+      "metin": "Obiecaj pomoc, każ rozdać jałmużnę",
+      "sonuc": "Obiecałeś mieszkańcom Bursy pomoc i kazałeś rozdać jałmużnę."
+     },
+     "sus": {
+      "metin": "Milcz; nic nie da się zrobić",
+      "sonuc": "Milczałeś; nic nie mogłeś zrobić."
+     }
+    }
+   },
+   "t1_bogazi_gecmek": {
+    "baslik": "Przeprawa przez cieśninę",
+    "metin": "Ali Pasza Czandarly doprowadził cię do morza przez Iznik i Gemlik, mój Książę; porozumiałeś się z cesarzem, przeprawiłeś się i 20 sierpnia dotarłeś do Gallipoli. Przeprawa ma swoją cenę: Konstantynopol oczekuje czegoś w zamian.",
+    "kaynakNotu": "Droga przeprawy i porozumienie z cesarzem opierają się na Uzunçarşılım i Belleten; dla dnia przybycia do Gallipoli (20 sierpnia 1402) nie udało się zweryfikować strony w źródle Tureckiego Towarzystwa Historycznego, a źródła się rozchodzą. Podstawą jednej z opcji stał się przekaz, że Sulejman we wrześniu 1402 zaproponował Bizancjum pokój.",
+    "secenekler": {
+     "dostluk": {
+      "metin": "Obiecaj cesarzowi przyjaźń",
+      "sonuc": "Obiecałeś cesarzowi przyjaźń."
+     },
+     "agirdan": {
+      "metin": "Nie obiecuj, odwlekaj dług",
+      "sonuc": "Nic nie obiecałeś; odwlekałeś dług."
+     }
+    }
+   },
+   "t1_elciler_geliboluda": {
+    "baslik": "Posłowie w drodze",
+    "metin": "Aby stanąć pewnie w Rumelii, trzeba rozmawiać z sąsiadami, mój Książę. Konstantynopolowi można zaproponować pokój, a nad Dunajem porozumieć się z Mirczą. Bejowie pogranicza patrzą jednak na każdego posła podejrzliwie.",
+    "kaynakNotu": "To, że Sulejman we wrześniu 1402 zaproponował Bizancjum pokój, a w październiku 1402 w Nikopolu porozumiał się z Mirczą, opiera się na Uzunçarşılım; daty to zapis o niskiej wiarygodności (przekaz). Reakcja bejów pogranicza jest fikcją.",
+    "secenekler": {
+     "ikisi": {
+      "metin": "Zaproponuj Konstantynopolowi pokój, porozum się z Mirczą",
+      "sonuc": "Zaproponowałeś Konstantynopolowi pokój; porozumiałeś się też z Mirczą."
+     },
+     "bizans": {
+      "metin": "Rozmawiaj tylko z Konstantynopolem",
+      "sonuc": "Rozmawiałeś tylko z Konstantynopolem."
+     },
+     "kimse": {
+      "metin": "Do nikogo nie wyciągaj ręki",
+      "sonuc": "Do nikogo nie wyciągnąłeś ręki."
+     }
+    }
+   },
+   "t1_isa_bursada": {
+    "baslik": "Isa w Bursie",
+    "metin": "Timur wciąż jest w Anatolii, pod Smyrną. Ty zaś jesteś w Bursie, mój Książę: wypędziłeś Savcıoğlu, którego Timurydzi osadzili w mieście. Miasto, które wyszło z grabieży, patrzy teraz na ciebie.",
+    "kaynakNotu": "To, że Isa zajął Bursę, gdy Timur był w Anatolii, opiera się na Uzunçarşılım i Belleten (Keskin, Wittek); co do tego, kogo zastąpił, źródła się rozchodzą. Reakcji księcia źródła nie podają; opcje są fikcją.",
+    "secenekler": {
+     "onar": {
+      "metin": "Opatrz rany miasta",
+      "sonuc": "Zabrałeś się do opatrywania ran miasta."
+     },
+     "duzen": {
+      "metin": "Najpierw uporządkuj Dywan i wojsko",
+      "sonuc": "Najpierw uporządkowałeś Dywan i wojsko."
+     }
+    }
+   },
+   "t1_izmir_dustu": {
+    "baslik": "Timur zdobył Smyrnę",
+    "metin": "Timur zszedł z Kütahyi nad morze i odebrał rycerzom zamek w Smyrnie, mój Książę. Człowiek, który zdobył zamek, którego nie zdołał zdobyć twój ojciec, rozdaje teraz bejom z powrotem ich ziemie.",
+    "kaynakNotu": "Szlak Timura opiera się na Belleten (Keskin, Arıkan), zdobycie zamku w Smyrnie na Uzunçarşılım; co do dni oblężenia źródła się rozchodzą. Reakcji księcia źródła nie podają; opcje są fikcją.",
+    "secenekler": {
+     "duyur": {
+      "metin": "Ogłoś upadek zamku w meczetach",
+      "sonuc": "Kazałeś ogłosić upadek zamku w meczetach."
+     },
+     "sus": {
+      "metin": "Nie ogłaszaj wieści",
+      "sonuc": "Nie ogłosiłeś wieści; zwycięstwo Timura nie było twoim zwycięstwem."
+     }
+    }
+   },
+   "t1_bursada_tahta_cikis": {
+    "baslik": "Wstąpienie na tron w Bursie",
+    "metin": "Po Ulubacie wkroczyłeś do Bursy, mój Książę. Stolica przodków jest w twoich rękach; bejowie czekają, aż ogłosisz tu swoje panowanie. Twój starszy brat Sulejman przygląda się temu z Rumelii.",
+    "kaynakNotu": "To, że Mehmed po Ulubacie wkroczył do Bursy i ogłosił swoje panowanie, opiera się na Belleten (Kayapınar, Wittek, Keskin) i Uzunçarşılım; co do daty i ceremonii źródła się rozchodzą. Opcja czekania jest fikcją.",
+    "secenekler": {
+     "ilan": {
+      "metin": "Ogłoś w Bursie swoje panowanie",
+      "sonuc": "Ogłosiłeś w Bursie swoje panowanie."
+     },
+     "bekle": {
+      "metin": "Nie ogłaszaj, nie drażnij brata",
+      "sonuc": "Nie ogłosiłeś; nie chciałeś drażnić starszego brata."
+     }
+    }
+   },
+   "t2_vezirin_vakfi": {
+    "baslik": "Fundacja wezyra",
+    "metin": "Ali Pasza Czandarly zakłada fundację pobożną, mój Książę. Chce umieścić na czele aktu twoją tughrę, napis „Emir Sulejman bin Bajazyd”. Tughra to więcej niż podpis: mówi, czyje słowo rządzi tą ziemią.",
+    "kaynakNotu": "To, że akt fundacji Alego Paszy sporządzono w radżabie 808 (grudzień 1405 - styczeń 1406), że nosi on tughrę Emira Sulejmana i że poświadczył go kadiasker, opiera się na Belleten (Uzunçarşılı, 1941). Opcja odmowy tughry jest fikcją.",
+    "secenekler": {
+     "tugra": {
+      "metin": "Każ wykreślić tughrę na akcie",
+      "sonuc": "Kazałeś wykreślić swoją tughrę na akcie fundacji."
+     },
+     "verme": {
+      "metin": "Nie dawaj tughry",
+      "sonuc": "Nie dałeś tughry; fundacja była prywatną sprawą wezyra."
+     }
+    }
+   },
+   "t3_aga_uyariyor": {
+    "baslik": "Aga ostrzega",
+    "metin": "Hasan Aga, aga janczarów, stanął przed tobą, mój Książę: Musa nadciąga, wojsko jest niespokojne, trzeba działać, mówi. Stół zastawiony, nastroje świetne. Słowa agi zepsuły biesiadę.",
+    "kaynakNotu": "To, że Hasan Aga ostrzegł Sulejmana w Edirne w 1411, a upokorzony przeszedł na stronę Musy, opiera się na Neşrim i Uzunçarşılım; w opisie wydarzenia źródła się rozchodzą. Opcja wysłuchania agi jest fikcją; szczegóły biesiady są fikcją.",
+    "secenekler": {
+     "azarla": {
+      "metin": "Zbesztaj agę, wyrzuć go z biesiady",
+      "sonuc": "Zbeształeś agę i wyrzuciłeś go z biesiady."
+     },
+     "dinle": {
+      "metin": "Każ sprzątnąć stół, wysłuchaj agi",
+      "sonuc": "Kazałeś sprzątnąć stół; wysłuchałeś agi."
+     }
+    }
+   },
+   "t3_son_gecis": {
+    "baslik": "Ostatnia przeprawa",
+    "metin": "Dwa razy próbowałeś i dwa razy zawracałeś, mój Książę. Okręty cesarza są gotowe raz jeszcze cię przewieźć; serbski despota i bejowie zachodniego pogranicza czekają na wieść. Z trzeciej nie ma powrotu.",
+    "kaynakNotu": "To, że Mehmed przeprawił się na bizantyjskich okrętach ku latu 1413 i połączył z sojusznikami na ziemiach serbskich, opiera się na Belleten (Wittek), Neşrim i Uzunçarşılım. Opcja czekania jest fikcją.",
+    "secenekler": {
+     "gec": {
+      "metin": "Zapłać za okręty, roześlij wieść",
+      "sonuc": "Zapłaciłeś za okręty; rozesłałeś wieść do sojuszników."
+     },
+     "bekle": {
+      "metin": "Czekaj i w tym roku",
+      "sonuc": "Czekałeś i w tym roku."
+     }
+    }
+   },
+   "t3_musanin_naasi": {
+    "baslik": "Ciało Musy",
+    "metin": "Twój brat Musa nie żyje. Jego ciało czeka w obozie; bejowie pytają, co robić. Twój ojciec Bajazyd Błyskawica spoczywa w Bursie. Jego synowie jeden po drugim dołączają do niego.",
+    "kaynakNotu": "To, że ciało Musy wysłano do Bursy i pochowano w grobowcu jego ojca, Bajazyda Błyskawicy, opiera się na Encyklopedii Islamu TDV (hasło Musa Çelebi); nie udało się tego zweryfikować w źródle Tureckiego Towarzystwa Historycznego. Opcja pochowania ciała na miejscu jest fikcją.",
+    "secenekler": {
+     "bursa": {
+      "metin": "Wyślij ciało do Bursy, do grobowca ojca",
+      "sonuc": "Wysłałeś ciało do Bursy, do grobowca waszego ojca."
+     },
+     "yerinde": {
+      "metin": "Pochowaj go na miejscu, bez ceremonii",
+      "sonuc": "Kazałeś pochować ciało na miejscu, bez ceremonii."
+     }
+    }
+   },
+   "t3_tek_taht": {
+    "baslik": "Jeden tron",
+    "metin": "Zasiadasz sam na tronie w Edirne. U drzwi stoją posłowie Bizancjum, Serbii, Wołoszczyzny, Morei i Aten. Poseł cesarza pyta o miejsca, które Sulejman oddał w 1403, a Musa odebrał: zamki, wybrzeża.",
+    "kaynakNotu": "To, że Mehmed przyjął posłów w Edirne jako jedyny władca i oddał cesarzowi odebrane przez Musę zamki na wybrzeżu Morza Czarnego, miejsca w Tesalii i wybrzeża Marmary, a serbskiemu despocie też dał ziemię, opiera się na Uzunçarşılım (Osmanlı Tarihi I). Opcja nieoddania jest fikcją.",
+    "secenekler": {
+     "teyit": {
+      "metin": "Oddaj miejsca oddane w 1403",
+      "sonuc": "Oddałeś cesarzowi miejsca oddane w 1403; despocie też dałeś ziemię."
+     },
+     "verme": {
+      "metin": "Nie oddawaj zdobytego mieczem",
+      "sonuc": "Nie oddałeś ziemi zdobytej mieczem."
+     }
+    }
+   },
+   "olay_pazar_yangini": {
+    "baslik": "Popiół targowiska",
+    "metin": "W nocy nad targowiskiem buchnęły płomienie, mój Książę; do rana połowa kramów obróciła się w popiół. Kupcy czekają u twoich drzwi ze złożonymi rękami. Ich języki mówią: pomóż; ich oczy, że mogą pójść i do innych drzwi.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "onar": {
+      "metin": "Odbuduj targowisko ze skarbu",
+      "sonuc": "Dałeś pomoc ze skarbu; targowisko odbudowano."
+     },
+     "birak": {
+      "metin": "Niech kupcy radzą sobie sami",
+      "sonuc": "Niech kupcy radzą sobie sami, powiedziałeś."
+     }
+    }
+   },
+   "olay_sehirde_salgin": {
+    "baslik": "Ogień od drzwi do drzwi",
+    "metin": "Z dzielnic przychodzą czarne wieści, mój Książę: gorączka chodzi od domu do domu. Medycy chcą zamknięcia bram, imamowie modlitwy na placu. Jednego i drugiego naraz się nie da.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "kapat": {
+      "metin": "Każ zamknąć bramy",
+      "sonuc": "Kazałeś zamknąć bramy; przez jakiś czas nie odbywał się targ."
+     },
+     "dua": {
+      "metin": "Zbierz lud na modlitwę",
+      "sonuc": "Zebrałeś lud na modlitwę na placu."
+     }
+    }
+   },
+   "olay_firar": {
+    "baslik": "Kompania, która zniknęła w nocy",
+    "metin": "Przy apelu zabrakło ludzi, mój Książę: cała kompania wymknęła się nocą z obozu. Schwytani stoją przed tobą. Dowódcy chcą przykładnej kary; oczy żołnierzy patrzą na twoją rękę.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "af": {
+      "metin": "Ułaskaw, przyjmij z powrotem w szeregi",
+      "sonuc": "Ułaskawiłeś zbiegów i przyjąłeś ich z powrotem w szeregi."
+     },
+     "ceza": {
+      "metin": "Ukarz prowodyrów",
+      "sonuc": "Ukarałeś prowodyrów."
+     }
+    }
+   },
+   "olay_erzak_darligi": {
+    "baslik": "Pół racji",
+    "metin": "Zima się przeciągnęła, widać dno spichlerza, mój Książę. Wojsko jest na połowie racji. Czauszowie nie pytają, ale czekają: głodny żołnierz patrzy nie na sztandar, lecz na kocioł.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "satin_al": {
+      "metin": "Kup drogo zboże od kupców",
+      "sonuc": "Kupiłeś drogo zboże od kupców."
+     },
+     "koylerden": {
+      "metin": "Zajmij wiejskie spichlerze",
+      "sonuc": "Kazałeś zająć spichlerze okolicznych wsi."
+     },
+     "terhis": {
+      "metin": "Odeślij część wojska do domów",
+      "sonuc": "Odesłałeś część wojska do domów."
+     }
+    }
+   },
+   "olay_ganimet_kavgasi": {
+    "baslik": "Sprawa piątej części",
+    "metin": "Po zwycięstwie w obozie zawrzało, mój Książę. Jedni mówią, że piąta część łupu należy do skarbu, inni, że całość do tych, którzy machali mieczem. Głosy się podnoszą; wszyscy czekają na twoje słowo.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "paylastir": {
+      "metin": "Zostaw łup walczącym",
+      "sonuc": "Zostawiłeś łup walczącym."
+     },
+     "hazineye": {
+      "metin": "Weź udział skarbu",
+      "sonuc": "Wziąłeś udział skarbu."
+     }
+    }
+   },
+   "olay_iftira": {
+    "baslik": "Szept w Dywanie",
+    "metin": "Mówi się, że jeden z pisarzy brał łapówki, mój Książę. Dowodów nie ma, szeptów dużo. Jeśli wszczniesz śledztwo, Dywan się zakotłuje; jeśli zamilkniesz, gadanie urośnie. Pisarz zaś jest dziś bardzo uśmiechnięty.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "sorustur": {
+      "metin": "Każ wszcząć śledztwo",
+      "sonuc": "Kazałeś wszcząć śledztwo."
+     },
+     "ortbas": {
+      "metin": "Udawaj, że nie słyszysz",
+      "sonuc": "Udawałeś, że nie słyszysz pogłoski."
+     }
+    }
+   },
+   "olay_bayram_hediyesi": {
+    "baslik": "Wigilia święta",
+    "metin": "Święto u progu, mój Książę. Dwór, bejowie, ulemowie; wszyscy czekają na szczodrość (dary). Skarbnik otworzył rejestr i patrzy to na ciebie, to w rejestr.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "comert": {
+      "metin": "Rozdaj wszystkim hojne dary",
+      "sonuc": "Rozdałeś wszystkim hojne dary."
+     },
+     "olculu": {
+      "metin": "Poprzestań na umiarkowanych darach",
+      "sonuc": "Poprzestałeś na umiarkowanych darach."
+     },
+     "verme": {
+      "metin": "W tym roku nie rozdawaj darów",
+      "sonuc": "W tym roku nie rozdałeś darów."
+     }
+    }
+   },
+   "olay_av_meclisi": {
+    "baslik": "Zaproszenie na łowy",
+    "metin": "Bejowie zapraszają cię na łowy, mój Książę. To, co nazywają łowami, to nie tylko gonitwa za jeleniem: kto dziś jedzie u twego boku, jutro stanie u twego boku w Dywanie.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "cik": {
+      "metin": "Jedź z bejami na łowy",
+      "sonuc": "Pojechałeś z bejami na łowy."
+     },
+     "ertele": {
+      "metin": "Wymów się sprawami, nie jedź",
+      "sonuc": "Wymówiłeś się nawałem spraw i nie pojechałeś."
+     }
+    }
+   },
+   "olay_izinsiz_akin": {
+    "baslik": "Zagon bez rozkazu",
+    "metin": "Oddział zagończyków przekroczył granicę bez twojego rozkazu i wrócił z łupem, mój Książę. Sąsiad się skarży, gazi są zadowoleni. Nikt tego nie powiedział, ale wszyscy zrozumieli, że to nie będzie pierwszy raz.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "goz_yum": {
+      "metin": "Przymknij oko na zagon",
+      "sonuc": "Przymknąłeś oko na zagon."
+     },
+     "cezalandir": {
+      "metin": "Każ zwrócić łup",
+      "sonuc": "Kazałeś zagończykom zwrócić łup."
+     }
+    }
+   },
+   "olay_esir_pazarligi": {
+    "baslik": "Targ o jeńców",
+    "metin": "Z pogranicza przybył pośrednik, mój Książę: chce się targować o jeńców z ostatniej potyczki. Wziąć akcze czy naszych jeńców z drugiej strony? Pośrednik wydaje się zadowolony z jednego i drugiego.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "fidye": {
+      "metin": "Wypuść za okup",
+      "sonuc": "Wypuściłeś jeńców za okup."
+     },
+     "takas": {
+      "metin": "Wymień jeńców na jeńców",
+      "sonuc": "Wymieniłeś jeńców na tych z drugiej strony; koszty pośrednika pokryłeś ty."
+     }
+    }
+   },
+   "olay_uc_dugunu": {
+    "baslik": "Wesele na pograniczu",
+    "metin": "Jeden z bejów pogranicza żeni syna i zaprosił cię do stołu, mój Książę. Pojechanie wymaga drogi i daru. Niepojechanie zaś długo się pamięta.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "git": {
+      "metin": "Jedź na wesele, siądź do stołu",
+      "sonuc": "Pojechałeś na wesele i zasiadłeś do stołu."
+     },
+     "hediye": {
+      "metin": "Nie jedź, wyślij dar",
+      "sonuc": "Sam nie pojechałeś; wysłałeś dar."
+     },
+     "gitme": {
+      "metin": "Ani nie jedź, ani nie wysyłaj daru",
+      "sonuc": "Ani nie pojechałeś, ani nie wysłałeś daru."
+     }
+    }
+   },
+   "olay_sinirda_casus": {
+    "baslik": "Człowiek w przebraniu kupca",
+    "metin": "Straż graniczna schwytała kogoś przebranego za kupca, mój Książę. Miał przy sobie kartkę ze wskazaniem, gdzie stoi obóz. Nie mówi, czyim jest człowiekiem; jego milczenie to też odpowiedź.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "sorgula": {
+      "metin": "Przesłuchaj go, zagęść straże",
+      "sonuc": "Kazałeś przesłuchać tego człowieka; zagęściłeś straże."
+     },
+     "sal": {
+      "metin": "Wypuść go za granicę",
+      "sonuc": "Wypuściłeś tego człowieka za granicę."
+     }
+    }
+   },
+   "olay_akinci_yetimleri": {
+    "baslik": "Dom tych, którzy nie wrócili",
+    "metin": "U drzwi stoją wdowy i sieroty po tych, którzy nie wrócili z ostatniego zagonu, mój Książę. Bej pogranicza prosi, by przyznać im udział. Pozostali zagończycy przyglądają się z daleka.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "bagla": {
+      "metin": "Przyznaj wdowom i sierotom dochód",
+      "sonuc": "Przyznałeś wdowom i sierotom dochód."
+     },
+     "birak": {
+      "metin": "Powiedz, że to sprawa beja pogranicza",
+      "sonuc": "To sprawa beja pogranicza, powiedziałeś."
+     }
+    }
+   },
+   "olay_fetva_istegi": {
+    "baslik": "Warunek kadich",
+    "metin": "Zamierzasz wprowadzić nowy podatek, mój Książę. Kadi mówią, że najpierw trzeba zapytać o fatwę (opinię religijną). Jeśli zapytasz, podatek się skurczy; jeśli nie, z minbaru padną słowa.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "sor": {
+      "metin": "Zapytaj o fatwę, zmniejsz podatek",
+      "sonuc": "Zapytałeś o fatwę; zmniejszyłeś podatek stosownie do niej."
+     },
+     "sorma": {
+      "metin": "Nałóż podatek bez pytania",
+      "sonuc": "Nałożyłeś podatek, nie pytając o fatwę."
+     }
+    }
+   },
+   "olay_seyhin_unu": {
+    "baslik": "Tłum w tekke",
+    "metin": "Sława pewnego szejka wędruje od wsi do wsi, mój Książę; jego tekke z każdym dniem jest pełniejsze. Nauczyciele medres są zaniepokojeni, lud zachwycony. Szejk zaś niczego od ciebie nie chce.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "ziyaret": {
+      "metin": "Odwiedź tekke",
+      "sonuc": "Odwiedziłeś tekke i ucałowałeś dłoń szejka."
+     },
+     "vakif": {
+      "metin": "Zapisz tekke dochód z jednej wsi",
+      "sonuc": "Zapisałeś tekke w fundacji dochód z jednej wsi."
+     },
+     "uzak": {
+      "metin": "Trzymaj się z dala od tekke",
+      "sonuc": "Trzymałeś się z dala od tekke."
+     }
+    }
+   },
+   "olay_medrese_onarimi": {
+    "baslik": "Dach medresy",
+    "metin": "Dach starej medresy zaraz się zawali, mój Książę. Müderris (nauczyciel medresy) prosi o akcze na naprawę. Skarbnik się wtrącił: wyprawa też potrzebuje akcze, a czy dach zaczeka, nie wiadomo.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "onar": {
+      "metin": "Każ naprawić medresę",
+      "sonuc": "Kazałeś naprawić medresę."
+     },
+     "ertele": {
+      "metin": "Odłóż naprawę na po wyprawie",
+      "sonuc": "Odłożyłeś naprawę na po wyprawie."
+     }
+    }
+   },
+   "olay_kadi_sikayeti": {
+    "baslik": "Skarga na kadiego",
+    "metin": "Mieszkańcy pewnego miasteczka złożyli petycję, mój Książę: kadi przewleka sprawy i staje po stronie bogatych, mówią. Ulemowie bronią kadiego; lud czeka na twoją odpowiedź.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "azlet": {
+      "metin": "Odwołaj kadiego",
+      "sonuc": "Odwołałeś kadiego."
+     },
+     "koru": {
+      "metin": "Zostaw kadiego na stanowisku",
+      "sonuc": "Zostawiłeś kadiego na stanowisku."
+     }
+    }
+   },
+   "olay_kis_sadakasi": {
+    "baslik": "Zimowa jałmużna",
+    "metin": "Zima jest sroga, mój Książę. Imamowie chcą, by ubogim rozdano drewno i chleb. Jeśli rozda się je w twoim imieniu, twoje imię będzie wspominane w modlitwach; jeśli nie, też będzie wspominane, tylko inaczej.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "dagit": {
+      "metin": "Każ rozdać drewno i chleb",
+      "sonuc": "Kazałeś rozdać ubogim drewno i chleb."
+     },
+     "dagitma": {
+      "metin": "Zachowaj skarb na wyprawę",
+      "sonuc": "Zachowałeś skarb na wyprawę."
+     }
+    }
+   },
+   "olay_latin_tuccar": {
+    "baslik": "Gość z Wenecji",
+    "metin": "Wenecki kupiec chce osiąść w twoim porcie i założyć skład, mój Książę. Zapłaci cło; ale miejscowi kupcy nie lubią konkurencji. Obie strony przyszły z darami.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "izin": {
+      "metin": "Udziel kupcowi zgody",
+      "sonuc": "Udzieliłeś kupcowi zgody."
+     },
+     "reddet": {
+      "metin": "Odpraw kupca",
+      "sonuc": "Odprawiłeś kupca."
+     }
+    }
+   },
+   "olay_korsan": {
+    "baslik": "Piraci na wybrzeżu",
+    "metin": "Na wybrzeżu wylądowali piraci, mój Książę: spłonęły dwie łodzie, opustoszał jeden skład. Kupcy chcą, by wyposażyć okręty. Morze może nie być twoje; ale za wybrzeże odpowiadasz ty.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "gemi": {
+      "metin": "Wyposaż okręty dla wybrzeża",
+      "sonuc": "Wyposażyłeś okręty do strzeżenia wybrzeża."
+     },
+     "birak": {
+      "metin": "Zostaw wybrzeże samemu sobie",
+      "sonuc": "Zostawiłeś wybrzeże samemu sobie."
+     }
+    }
+   },
+   "olay_gumruk_kavgasi": {
+    "baslik": "U bramy celnej",
+    "metin": "Kupcy narzekają na cło, mój Książę; karawany podobno skręcają na inne drogi. Skarbnik nie odpuści ani jednej akcze cła. Karawanbasza zaś mówi tak, jakby już dawno wybrał swoją drogę.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "indir": {
+      "metin": "Obniż cło",
+      "sonuc": "Obniżyłeś cło."
+     },
+     "tut": {
+      "metin": "Zostaw cło bez zmian",
+      "sonuc": "Zostawiłeś cło bez zmian."
+     }
+    }
+   },
+   "olay_narh": {
+    "baslik": "Cena chleba",
+    "metin": "Chleb podrożał, mój Książę. Lud chce narhu (stałej ceny); piekarz mówi, że za taką cenę mąki się nie dostanie. Obaj mogą mieć rację. Głodny jest tylko jeden.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "narh": {
+      "metin": "Każ ustalić stałą cenę chleba",
+      "sonuc": "Kazałeś ustalić stałą cenę chleba."
+     },
+     "serbest": {
+      "metin": "Nie wtrącaj się w cenę",
+      "sonuc": "Nie wtrącałeś się w cenę."
+     }
+    }
+   },
+   "olay_elcinin_hediyesi": {
+    "baslik": "Dar posła",
+    "metin": "Poseł Karamanu przybył z cennymi darami, mój Książę. Obyczaj wymaga odwzajemnienia w równej mierze. Wziąć dar i odesłać go z pustymi rękami to też odpowiedź; posłowie takich odpowiedzi nie zapominają.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "karsilik": {
+      "metin": "Odwzajemnij się darem równej wartości",
+      "sonuc": "Odwzajemniłeś się darem równej wartości."
+     },
+     "al": {
+      "metin": "Weź dar, odpraw go słowami",
+      "sonuc": "Wziąłeś dar i odprawiłeś posła słowami."
+     }
+    }
+   },
+   "olay_siginan_bey": {
+    "baslik": "Schronienie u bramy",
+    "metin": "Bej uciekający z Germijanu schronił się ze swoimi ludźmi u twojej bramy, mój Książę. Jeśli go ochronisz, sąsiad się obrazi. Jeśli go odeślesz, kto jutro schroni się u twojej bramy?",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "kabul": {
+      "metin": "Przyjmij beja na służbę",
+      "sonuc": "Przyjąłeś beja wraz z ludźmi na służbę."
+     },
+     "gonder": {
+      "metin": "Odeślij go tam, skąd przyszedł",
+      "sonuc": "Odesłałeś beja tam, skąd przyszedł."
+     }
+    }
+   },
+   "olay_sinir_pazari": {
+    "baslik": "Targ nad Dunajem",
+    "metin": "Przyszedł list z Wołoszczyzny, mój Książę: chcą otworzyć targ graniczny nad Dunajem. Kupcy zarobią. Gazi zaś niezbyt lubią handlować z wczorajszym wrogiem.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "ac": {
+      "metin": "Zezwól na otwarcie targu",
+      "sonuc": "Zezwoliłeś na otwarcie targu."
+     },
+     "kapali": {
+      "metin": "Trzymaj granicę zamkniętą",
+      "sonuc": "Trzymałeś granicę zamkniętą."
+     }
+    }
+   },
+   "olay_bekleyen_elci": {
+    "baslik": "Poseł czekający u drzwi",
+    "metin": "Poseł genueński od dni czeka na audiencję, mój Książę. Przyjąć go od razu to okazać mu szacunek. Kazać mu czekać też coś mówi; poseł dobrze wie, co.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "kabul": {
+      "metin": "Przyjmij posła od razu",
+      "sonuc": "Przyjąłeś posła od razu."
+     },
+     "beklet": {
+      "metin": "Każ mu czekać jeszcze tydzień",
+      "sonuc": "Kazałeś posłowi czekać jeszcze tydzień."
+     }
+    }
+   },
+   "olay_sikke_ayari": {
+    "baslik": "Próba akcze",
+    "metin": "Skarbnik nachylił się do twojego ucha, mój Książę: gdyby do akcze dodać trochę miedzi, z tego samego srebra wyszłoby więcej monet. Targ szybko to zauważa; sarafowie jeszcze szybciej.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "dusur": {
+      "metin": "Obniż próbę monety",
+      "sonuc": "Obniżyłeś próbę monety."
+     },
+     "koru": {
+      "metin": "Nie ruszaj próby",
+      "sonuc": "Nie ruszyłeś próby monety."
+     }
+    }
+   },
+   "olay_tuccardan_borc": {
+    "baslik": "Sakiewka kupców",
+    "metin": "Skarb jest pusty, wojsko czeka na ulufe (żołd), mój Książę. Wielcy kupcy miasta są gotowi pożyczyć. W zamian chcą tylko pierwszeństwa na cle; na razie.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "al": {
+      "metin": "Weź pożyczkę, daj słowo",
+      "sonuc": "Wziąłeś pożyczkę i dałeś kupcom słowo."
+     },
+     "alma": {
+      "metin": "Nie pożyczaj, opóźnij żołd",
+      "sonuc": "Nie wziąłeś pożyczki; opóźniłeś żołd."
+     }
+    }
+   },
+   "olay_kayip_defter": {
+    "baslik": "Zaginiony rejestr",
+    "metin": "Nie można znaleźć rejestru podatkowego jednego sandżaku, mój Książę. Pisarze mówią, że spłonął w pożarze. Skarbnik chce nowego spisu. Rejestr mógł spłonąć; równie dobrze mógł nie spłonąć.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "sayim": {
+      "metin": "Zarządź nowy spis",
+      "sonuc": "Zarządziłeś w sandżaku nowy spis.",
+      "zar": {
+       "metin": "Spis wydobył na światło wsie, których nigdy nie wpisano do rejestru.",
+       "yoksaMetin": "Spis nie znalazł niczego nowego."
+      }
+     },
+     "gec": {
+      "metin": "Poprzestań na starych liczbach",
+      "sonuc": "Poprzestałeś na starych liczbach."
+     }
+    }
+   },
+   "olay_muafiyet_dilekcesi": {
+    "baslik": "Zalane wsie",
+    "metin": "Wsie dotknięte powodzią proszą o zwolnienie z tegorocznego podatku, mój Książę. Jeśli je zwolnisz, skarb się uszczupli. Jeśli nie, wieś się rozejdzie; a rozproszona wieś też podatku nie płaci.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "ver": {
+      "metin": "Zwolnij je z tegorocznego podatku",
+      "sonuc": "Zwolniłeś wsie z tegorocznego podatku."
+     },
+     "verme": {
+      "metin": "Każ ściągnąć podatek w całości",
+      "sonuc": "Kazałeś ściągnąć podatek w całości."
+     }
+    }
+   },
+   "olay_gomu": {
+    "baslik": "Dzban w murze",
+    "metin": "Podczas naprawy zamku z muru wydobyto dzban starych monet, mój Książę. Murarze chcą udziału. Kadi mówi, że mienie bez znanego właściciela należy do ubogich. Dzban zaś stoi przed tobą.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "hazineye": {
+      "metin": "Weź monety do skarbu",
+      "sonuc": "Kazałeś wziąć monety do skarbu."
+     },
+     "vakfa": {
+      "metin": "Daj je ubogim, wypłać murarzom udział",
+      "sonuc": "Przeznaczyłeś monety na fundację dla ubogich; udział murarzy wypłaciłeś z własnej sakiewki."
+     }
+    }
+   },
+   "olay_ruya": {
+    "baslik": "Ciemna woda",
+    "metin": "W nocy miałeś sen, mój Książę: szedłeś sam po ciemnej wodzie. Nastał ranek, a sen nie odszedł. Nikomu nie powiedziałeś, ale można go było wyczytać z twojej twarzy.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "yorumlat": {
+      "metin": "Daj go uczonemu do wyłożenia",
+      "sonuc": "Dałeś sen do wyłożenia uczonemu."
+     },
+     "aldirma": {
+      "metin": "Nie zważaj, zajmij się swoimi sprawami",
+      "sonuc": "Nie zważałeś na sen i zająłeś się swoimi sprawami."
+     }
+    }
+   },
+   "olay_eski_hoca": {
+    "baslik": "Dawny nauczyciel",
+    "metin": "Przed tobą stanął nauczyciel, który w dzieciństwie uczył cię czytać, mój Książę. Postarzał się. Niczego nie chce; pragnie tylko udzielić rady. Rzadko trafiają się tacy goście.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "dinle": {
+      "metin": "Wysłuchaj, zatrzymaj go przy sobie",
+      "sonuc": "Wysłuchałeś swojego nauczyciela i zatrzymałeś go przy sobie."
+     },
+     "ugurla": {
+      "metin": "Odpraw go z darami",
+      "sonuc": "Odprawiłeś swojego nauczyciela z darami."
+     }
+    }
+   },
+   "olay_uykusuz_gece": {
+    "baslik": "Bezsenna noc",
+    "metin": "Sen nie przychodzi, mój Książę. Każdy dźwięk, każdy krok przed namiotem to podejrzenie. Przychodzi ci do głowy, by wzmocnić straże. Czy wtedy podejrzenie odejdzie, to inna sprawa.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "nobet": {
+      "metin": "Wzmocnij straże",
+      "sonuc": "Wzmocniłeś straże."
+     },
+     "rahat": {
+      "metin": "Przegoń podejrzenie, straże bez zmian",
+      "sonuc": "Przegoniłeś podejrzenie; straże zostały bez zmian."
+     }
+    }
+   },
+   "olay_kopru_yikildi": {
+    "baslik": "Zawalony most",
+    "metin": "Wiosenne powodzie porwały stary most na rzece, mój Książę. Karawany nadkładają pół dnia drogi, wieśniacy są zdani na przewoźnika. Twój rządca pyta: czy naprawa ma pójść ze skarbu, czy wsie mają się zebrać do wspólnej pracy?",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "hazine": {
+      "metin": "Każ naprawić most ze skarbu",
+      "sonuc": "Kazałeś naprawić most ze skarbu."
+     },
+     "imece": {
+      "metin": "Zażądaj od wsi wspólnej pracy",
+      "sonuc": "Kazałeś wieśniakom naprawić most wspólną pracą."
+     },
+     "bekle": {
+      "metin": "Niech się tym zajmą, gdy wody opadną",
+      "sonuc": "Odłożyłeś naprawę do czasu, aż wody opadną."
+     }
+    }
+   },
+   "olay_ahi_toreni": {
+    "baslik": "Przepasanie u ahich",
+    "metin": "Ahi z miasta mają przepasać szedem świeżo wyszkolonych czeladników, mój Książę. Ahi baba zaprasza na uroczystość i ciebie. Pojechanie zjedna ci serca rzemieślników; sprawy czekające w Dywanie czekają jednak na ciebie.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "katil": {
+      "metin": "Weź udział w uroczystości",
+      "sonuc": "Wziąłeś udział w uroczystości ahich."
+     },
+     "armagan": {
+      "metin": "Wyślij dar w swoim zastępstwie",
+      "sonuc": "Nie pojechałeś sam na uroczystość, lecz wysłałeś dar."
+     },
+     "divan": {
+      "metin": "Postaw sprawy Dywanu na pierwszym miejscu",
+      "sonuc": "Zostawiłeś uroczystość i zająłeś się sprawami Dywanu."
+     }
+    }
+   },
+   "olay_kurt_baskini": {
+    "baslik": "Wilki u owczarni",
+    "metin": "W zaśnieżonych górskich wsiach wilki upodobały sobie owczarnie, mój Książę. Pasterze chcą obławy; twoi myśliwi są gotowi. Ale czy słusznie jest męczyć konie na zimowym postoju, agowie nie potrafią rozstrzygnąć.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "surek": {
+      "metin": "Zorganizuj obławę",
+      "sonuc": "Zorganizowałeś obławę na wilki."
+     },
+     "odul": {
+      "metin": "Wyznacz nagrodę za każdą wilczą skórę",
+      "sonuc": "Wyznaczyłeś nagrodę dla każdego, kto przyniesie wilczą skórę."
+     },
+     "birak": {
+      "metin": "Niech pasterze bronią się sami",
+      "sonuc": "Zostawiłeś pasterzy samym sobie."
+     }
+    }
+   },
+   "olay_cesme_kavgasi": {
+    "baslik": "Bójka przy fontannie",
+    "metin": "Dwie dzielnice pobiły się o wodę z tej samej fontanny, mój Książę. Jedni mówią, że to woda fundacji, drudzy, że dawne prawo. Kadi wysłuchał obu stron; teraz czeka na ostatnie słowo od ciebie.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "paylas": {
+      "metin": "Podziel wodę na dni",
+      "sonuc": "Kazałeś podzielić wodę z fontanny między obie dzielnice na zmianę, dzień po dniu."
+     },
+     "yeni": {
+      "metin": "Każ zbudować nową fontannę",
+      "sonuc": "Kazałeś zbudować drugiej dzielnicy nową fontannę."
+     },
+     "kadi": {
+      "metin": "Niech obowiązuje wyrok kadiego",
+      "sonuc": "Pozostawiłeś wyrok kadiemu."
+     }
+    }
+   },
+   "olay_goc_kafilesi": {
+    "baslik": "Kolumna uchodźców",
+    "metin": "Kolumna chłopów uciekających przed wojną dotarła do twoich ziem, mój Książę. Chcą osiąść na pustych miejscach. Jeśli osiądą, za lata będą płacić dziesięcinę; na razie chcą chleba.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "yerlestir": {
+      "metin": "Osadź ich w pustych wsiach",
+      "sonuc": "Osadziłeś uchodźców w pustych wsiach."
+     },
+     "kislat": {
+      "metin": "Wykarm ich przez zimę, potem odpraw",
+      "sonuc": "Wykarmiłeś uchodźców przez jedną zimę i wyprawiłeś ich w drogę."
+     },
+     "kapa": {
+      "metin": "Zamknij bramy",
+      "sonuc": "Zawróciłeś uchodźców na granicy."
+     }
+    }
+   },
+   "olay_hamam_kubbesi": {
+    "baslik": "Zawalona kopuła łaźni",
+    "metin": "Kopuła łaźni fundacyjnej zawaliła się pewnej nocy, mój Książę. Nikt nie zginął, ale dzielnica szuka, gdzie się umyć. Zarządca mówi, że dochód fundacji nie wystarcza; niektórzy pytają, dokąd ten dochód poszedł.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "yardim": {
+      "metin": "Pomóż ze skarbu",
+      "sonuc": "Pomogłeś ze skarbu w naprawie łaźni."
+     },
+     "hesap": {
+      "metin": "Pociągnij zarządcę do rozliczenia",
+      "sonuc": "Zażądałeś od zarządcy rachunków fundacji."
+     },
+     "karisma": {
+      "metin": "Nie mieszaj się w sprawy fundacji",
+      "sonuc": "Nie mieszałeś się w sprawy fundacji."
+     }
+    }
+   },
+   "olay_bayram_sofrasi": {
+    "baslik": "Świąteczny stół",
+    "metin": "Zbliża się święto, mój Książę. Lud, wedle dawnego obyczaju, czeka na stół zastawiony u bramy pałacu. Skarbnik przypomina jednak, że sakiewka zrobiła się lekka.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "genis": {
+      "metin": "Zastaw hojny stół",
+      "sonuc": "Na święto kazałeś zastawić u bramy pałacu hojny stół."
+     },
+     "fakir": {
+      "metin": "Rozdaj strawę tylko ubogim",
+      "sonuc": "Na święto kazałeś rozdać strawę tylko ubogim."
+     },
+     "yok": {
+      "metin": "W tym roku bez stołu",
+      "sonuc": "W to święto nie kazałeś zastawiać stołu."
+     }
+    }
+   },
+   "olay_cekirge": {
+    "baslik": "Chmura szarańczy",
+    "metin": "Chmura szarańczy, która zaćmiła niebo, opadła na zasiewy, mój Książę. Wieśniacy walczą na polach kijami i modlitwami. Plony będą marne; poborca podatkowy czeka jednak na polecenia.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "indir": {
+      "metin": "Obniż tegoroczny podatek",
+      "sonuc": "Obniżyłeś podatek wsiom, które ucierpiały od szarańczy."
+     },
+     "tohum": {
+      "metin": "Daj ziarno siewne ze spichlerza",
+      "sonuc": "Kazałeś dać wieśniakom ziarno siewne ze spichlerza."
+     },
+     "tam": {
+      "metin": "Ściągnij podatek w całości",
+      "sonuc": "Ściągnąłeś podatek w całości."
+     }
+    }
+   },
+   "olay_dag_eskiyasi": {
+    "baslik": "Zbójcy w górach",
+    "metin": "Na górskiej drodze banda zbójców ściąga haracz ze wsi, mój Książę. Subasza bez wojska nie da rady ich ścigać. Nikt tego nie powiedział, ale wiadomo, że niektóre wsie dają zbójcom chleb, a niektóre są z nimi spokrewnione.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "bolu": {
+      "metin": "Wyślij oddział",
+      "sonuc": "Wysłałeś oddział na zbójców."
+     },
+     "aman": {
+      "metin": "Daj im amnestię, wpisz do wojska",
+      "sonuc": "Dałeś zbójcom amnestię i wpisałeś ich do wojska."
+     },
+     "kefil": {
+      "metin": "Zażądaj od wsi poręczycieli",
+      "sonuc": "Zażądałeś od wsi poręczycieli przeciw zbójcom."
+     }
+    }
+   },
+   "olay_gece_seli": {
+    "baslik": "Nocna powódź",
+    "metin": "Nocny deszcz sprawił, że potok wystąpił z brzegów, mój Książę; dolna dzielnica utonęła w błocie. Zabitych jest niewielu, ale spichlerze są mokre, a młyny stanęły. Lud stoi u twoich drzwi i czeka, co zostanie postanowione.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "yardim": {
+      "metin": "Rozdaj pomoc ze skarbu",
+      "sonuc": "Rozdałeś zalanej okolicy pomoc ze skarbu."
+     },
+     "sipahi": {
+      "metin": "Niech pomogą sipahowie",
+      "sonuc": "Kazałeś sipahom pracować w zalanej okolicy."
+     },
+     "kendi": {
+      "metin": "Niech lud sam się podniesie",
+      "sonuc": "Zostawiłeś ludowi podniesienie się na własną rękę."
+     }
+    }
+   },
+   "olay_yayla_kavgasi": {
+    "baslik": "Spór o pastwisko",
+    "metin": "Jürücy przepędzili stada przez nieskoszone pola wieśniaków, mój Książę. Wieśniacy chwycili za kije, Jürücy za szable. Obie strony powołują się na dawne prawo.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "yoruk": {
+      "metin": "Oddaj pastwisko Jürükom",
+      "sonuc": "Zostawiłeś pastwisko Jürükom."
+     },
+     "koylu": {
+      "metin": "Chroń pola wieśniaków",
+      "sonuc": "Ochroniłeś pola wieśniaków."
+     },
+     "tas": {
+      "metin": "Postaw kamienie graniczne, podziel między nich",
+      "sonuc": "Kazałeś postawić na pastwisku kamienie graniczne i podzieliłeś je na dwoje."
+     }
+    }
+   },
+   "olay_degirmen_hakki": {
+    "baslik": "Opłata młyńska",
+    "metin": "Jedyny młyn na równinie jest w rękach pewnego beja, mój Książę; podwoił opłatę młyńską. Wieśniacy wożą pszenicę na osłach do innej prowincji. Bej mówi: młyn jest mój.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "narh": {
+      "metin": "Ustal opłatę młyńską urzędowo",
+      "sonuc": "Ustaliłeś opłatę młyńską urzędową ceną."
+     },
+     "dokunma": {
+      "metin": "Nie ruszaj prawa beja",
+      "sonuc": "Nie ruszyłeś opłaty młyńskiej beja."
+     },
+     "yeni": {
+      "metin": "Każ zbudować nowy młyn",
+      "sonuc": "Kazałeś zbudować wieśniakom nowy młyn."
+     }
+    }
+   },
+   "olay_yer_sarsintisi": {
+    "baslik": "Trzęsienie ziemi",
+    "metin": "W nocy zatrzęsła się ziemia, mój Książę. Zawaliło się kilka domów, minaret meczetu pękł. Lud uważa to za znak; kaznodzieje wzywają do pokuty, a niektórzy mówią o grzechu władcy.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "yaptir": {
+      "metin": "Każ odbudować domy",
+      "sonuc": "Kazałeś odbudować zawalone domy ze skarbu."
+     },
+     "dua": {
+      "metin": "Zbierz zgromadzenie modlitewne",
+      "sonuc": "Kazałeś zebrać w mieście zgromadzenie modlitewne."
+     },
+     "bastir": {
+      "metin": "Stłum pogłoskę",
+      "sonuc": "Stłumiłeś pogłoskę o grzechu."
+     }
+    }
+   },
+   "olay_ulufe_gecikti": {
+    "baslik": "Żołd się spóźnia",
+    "metin": "Ulufe (żołd) w obozie spóźnia się od trzech miesięcy, mój Książę. Agowie kompanii są cierpliwi, ale głosy żołnierzy przybierają na sile. Nikt tego nie powiedział, ale wiadomo, że niektórzy mówią o akcze innego księcia.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "ode": {
+      "metin": "Wypłać ulufe od razu",
+      "sonuc": "Od razu wypłaciłeś zaległe ulufe."
+     },
+     "vaat": {
+      "metin": "Obiecaj łupy",
+      "sonuc": "Obiecałeś żołnierzom łupy z następnej wyprawy."
+     },
+     "ceza": {
+      "metin": "Ukarz narzekających",
+      "sonuc": "Ukarałeś tych, którzy narzekali na żołd."
+     }
+    }
+   },
+   "olay_talim_kazasi": {
+    "baslik": "Wypadek na ćwiczeniach",
+    "metin": "Podczas ćwiczeń z dżiridem pewien sipahi spadł z konia i został ciężko ranny, mój Książę. Jego rodzina żąda główszczyzny. Agowie kompanii mówią jednak, że jeśli ćwiczenia nie będą twarde, na wojnie zginie więcej ludzi.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "diyet": {
+      "metin": "Zapłać rodzinie główszczyznę",
+      "sonuc": "Zapłaciłeś rodzinie rannego sipahiego główszczyznę."
+     },
+     "hafif": {
+      "metin": "Złagodź ćwiczenia",
+      "sonuc": "Złagodziłeś ćwiczenia."
+     },
+     "surdur": {
+      "metin": "Niech ćwiczenia idą jak dotąd",
+      "sonuc": "Rozkazałeś, by ćwiczenia szły jak dotąd."
+     }
+    }
+   },
+   "olay_at_salgini": {
+    "baslik": "Zaraza wśród koni",
+    "metin": "Na konie wojska spadła choroba, która zaczyna się wyciekiem z nozdrzy, mój Książę. Stajenni chcą zabić chore konie; sipahowie nie mają serca rozstać się ze swoimi wierzchowcami. Znalezienie nowych koni jest jednak drogie.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "kes": {
+      "metin": "Każ zabić chore konie",
+      "sonuc": "Kazałeś zabić chore konie."
+     },
+     "satin": {
+      "metin": "Kup nowe konie",
+      "sonuc": "Kupiłeś dla wojska nowe konie."
+     },
+     "ayir": {
+      "metin": "Trzymaj chore konie osobno",
+      "sonuc": "Kazałeś oddzielić chore konie od stada i czekałeś."
+     }
+    }
+   },
+   "olay_kislak_meselesi": {
+    "baslik": "Sprawa leż zimowych",
+    "metin": "Zima u progu, mój Książę. Jeśli wojsko przezimuje we wsiach, spichlerze chłopów opustoszeją; jeśli sipahowie rozjadą się do swoich lenn, wiosną nie wszyscy mogą wrócić. Agowie czekają na twoją decyzję.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "koy": {
+      "metin": "Rozlokuj żołnierzy we wsiach",
+      "sonuc": "Rozlokowałeś żołnierzy na zimę we wsiach."
+     },
+     "dagit": {
+      "metin": "Rozpuść sipahów do lenn",
+      "sonuc": "Rozpuściłeś sipahów na zimę do ich lenn."
+     },
+     "erzak": {
+      "metin": "Zimuj w obozie, kup zapasy",
+      "sonuc": "Kupiłeś zapasy, by wojsko mogło przezimować w obozie."
+     }
+    }
+   },
+   "olay_nalbant_demirci": {
+    "baslik": "Podkuwacz i kowal",
+    "metin": "Podkowy i miecze wojska wymagają naprawy, mój Książę; kowale z miasta nie nadążają. Mistrzowie chcą wyższej zapłaty i dają do zrozumienia, że inaczej praca będzie szła powoli.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "artir": {
+      "metin": "Podnieś zapłatę",
+      "sonuc": "Podniosłeś kowalom zapłatę."
+     },
+     "yaz": {
+      "metin": "Wpisz kowali do służby wojskowej",
+      "sonuc": "Wpisałeś kowali do służby wojskowej."
+     },
+     "yavas": {
+      "metin": "Niech praca idzie powoli",
+      "sonuc": "Zostawiłeś pracę kowali jej własnemu tempu."
+     }
+    }
+   },
+   "olay_yasli_gazi": {
+    "baslik": "Stary gazi",
+    "metin": "Przed tobą stanął stary gazi, którego ciało pokrywają blizny, mój Książę. Dla siebie niczego nie chce; prosi o małe lenno dla syna. Dywan szepcze, że lenn i tak jest mało.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "dirlik": {
+      "metin": "Daj jego synowi lenno",
+      "sonuc": "Dałeś synowi starego gaziego lenno."
+     },
+     "kese": {
+      "metin": "Daj mu sakiewkę akcze",
+      "sonuc": "Dałeś staremu gaziemu sakiewkę akcze."
+     },
+     "divan": {
+      "metin": "Niech zdecyduje Dywan",
+      "sonuc": "Przekazałeś prośbę gaziego Dywanowi."
+     }
+    }
+   },
+   "olay_yakalanan_kacaklar": {
+    "baslik": "Schwytani dezerterzy",
+    "metin": "Schwytano garstkę żołnierzy, którzy zdezerterowali podczas ostatniej wyprawy, mój Książę. Jedni mówią, że głodowali, inni, że zmarła im matka. Agowie kompanii chcą przykładnej kary; lud zaś się nad nimi lituje.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "ceza": {
+      "metin": "Ukarz ich surowo",
+      "sonuc": "Surowo ukarałeś dezerterów."
+     },
+     "af": {
+      "metin": "Przebacz, niech wrócą do kompanii",
+      "sonuc": "Przebaczyłeś dezerterom i odesłałeś ich do kompanii."
+     }
+    }
+   },
+   "olay_zafer_soleni": {
+    "baslik": "Uczta zwycięstwa",
+    "metin": "Wieść o ostatnim zwycięstwie rozeszła się po każdej wsi, mój Książę. Gazi czekają na ucztę, poeci przygotowują kasydy. Skarbnik zaś krzywi się.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "solen": {
+      "metin": "Wyprawić wielką ucztę",
+      "sonuc": "Wyprawiłeś wielką ucztę na cześć zwycięstwa."
+     },
+     "pay": {
+      "metin": "Rozdaj gazim udział",
+      "sonuc": "Rozdałeś gazim udział w zwycięstwie."
+     },
+     "sukur": {
+      "metin": "Dziękuj bez uczty",
+      "sonuc": "Przyjąłeś zwycięstwo bez uczty, z dziękczynieniem."
+     }
+    }
+   },
+   "olay_uyuyan_nobetci": {
+    "baslik": "Śpiący wartownik",
+    "metin": "Nocnych wartowników w obozie dwa razy przyłapano na spaniu, mój Książę. Agowie mówią, że surowa warta męczy żołnierzy, gdy wroga nie ma w pobliżu. A jednak co się stanie, jeśli pewnej nocy nikt nie będzie czuwał?",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "siki": {
+      "metin": "Zaostrz wartę",
+      "sonuc": "Zaostrzyłeś wartę w obozie."
+     },
+     "agalar": {
+      "metin": "Posłuchaj agów",
+      "sonuc": "Zostawiłeś sprawę warty agom."
+     }
+    }
+   },
+   "olay_kayip_muhur": {
+    "baslik": "Zaginiona pieczęć",
+    "metin": "Pieczęć, którą miał pod opieką jeden z pisarzy Dywanu, pewnej nocy zniknęła, mój Książę. Następnego ranka się znalazła, ale była przesunięta. Nikt nic nie mówi; wszyscy patrzą po sobie.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "sorus": {
+      "metin": "Wszczęj śledztwo",
+      "sonuc": "Kazałeś wszcząć śledztwo w sprawie pieczęci."
+     },
+     "degis": {
+      "metin": "Po cichu wymień pieczęć",
+      "sonuc": "Po cichu kazałeś wymienić pieczęć."
+     },
+     "unut": {
+      "metin": "Nie drąż sprawy",
+      "sonuc": "Nie drążyłeś sprawy pieczęci."
+     }
+    }
+   },
+   "olay_sofrada_suphe": {
+    "baslik": "Podejrzenie przy stole",
+    "metin": "Kredencerz, który próbuje twoich potraw przed tobą, pewnej nocy ciężko zachorował, mój Książę. Medyk mówi, że to zepsute jedzenie; dwór szepcze o truciźnie. Kuchmistrz ze strachu nie pokazuje się w drzwiach.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "asci": {
+      "metin": "Wtrąć kuchmistrza do lochu",
+      "sonuc": "Kazałeś wtrącić kuchmistrza do lochu."
+     },
+     "cesnigir": {
+      "metin": "Dodaj kredencerzy",
+      "sonuc": "Kazałeś postawić przy swoim stole jeszcze jednego kredencerza."
+     },
+     "hekim": {
+      "metin": "Zaufaj słowu medyka",
+      "sonuc": "Zaufałeś słowu medyka o zepsutym jedzeniu."
+     }
+    }
+   },
+   "olay_sairin_hicvi": {
+    "baslik": "Satyra poety",
+    "metin": "Jeden z nadwornych poetów wyszydził jednego z twoich wezyrów w zgrabnej satyrze, mój Książę. Dwuwiersz krąży z ust do ust po całym mieście. Wezyr chce, by poetę ukarać.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "koru": {
+      "metin": "Chroń poetę",
+      "sonuc": "Ochroniłeś poetę przed swoim wezyrem."
+     },
+     "surgun": {
+      "metin": "Wyślij poetę na wygnanie",
+      "sonuc": "Wysłałeś poetę na wygnanie."
+     },
+     "baris": {
+      "metin": "Pogódź ich, daj poecie sakiewkę",
+      "sonuc": "Pogodziłeś poetę z wezyrem i dałeś poecie sakiewkę."
+     }
+    }
+   },
+   "olay_yeni_nedim": {
+    "baslik": "Nowy towarzysz biesiad",
+    "metin": "Towarzysz biesiad o słodkiej rozmowie i ostrym języku szybko znalazł się blisko ciebie, mój Książę. Starzy dworzanie są zazdrośni; jedni mówią, że wszystko, co usłyszy, donosi tobie, inni, że wynosi na zewnątrz.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "tut": {
+      "metin": "Trzymaj go przy sobie",
+      "sonuc": "Zatrzymałeś towarzysza biesiad przy sobie."
+     },
+     "uzaklastir": {
+      "metin": "Daj mu sakiewkę i oddal",
+      "sonuc": "Dałeś towarzyszowi biesiad sakiewkę i oddaliłeś go z pałacu."
+     }
+    }
+   },
+   "olay_kapidaki_fisilti": {
+    "baslik": "Szept u bramy",
+    "metin": "Odźwierni mówią, że jeden z twoich wezyrów spotyka się nocami z ludźmi z zewnątrz, mój Książę. Kim są, nie wiadomo. Może to rozmowa w interesach, a może coś więcej.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "izlet": {
+      "metin": "Każ śledzić wezyra",
+      "sonuc": "Kazałeś śledzić wezyra."
+     },
+     "sor": {
+      "metin": "Zapytaj wezyra wprost",
+      "sonuc": "Zapytałeś wezyra wprost o nocne spotkania."
+     },
+     "susturt": {
+      "metin": "Ukarz tego, kto rozsiewa szept",
+      "sonuc": "Ukarałeś odźwiernego, który rozsiewał szept."
+     }
+    }
+   },
+   "olay_biriken_dilekceler": {
+    "baslik": "Piętrzące się petycje",
+    "metin": "Petycje napływające do Dywanu nie mieszczą się już w skrzyniach, mój Książę. Niektóre od miesięcy czekają na odpowiedź. Pisarze proponują dodatkowe posiedzenia Dywanu; wezyrowie mówią, że kadi sobie z tym poradzą.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "fazla": {
+      "metin": "Zwołaj dodatkowe posiedzenia Dywanu",
+      "sonuc": "Kazałeś zwołać dodatkowe posiedzenia Dywanu w sprawie petycji."
+     },
+     "kadi": {
+      "metin": "Rozdziel petycje między kadich",
+      "sonuc": "Rozdzieliłeś petycje między kadich."
+     },
+     "sira": {
+      "metin": "Niech każda czeka na swoją kolej",
+      "sonuc": "Zgodziłeś się, by petycje czekały na swoją kolej."
+     }
+    }
+   },
+   "olay_mutfak_yangini": {
+    "baslik": "Pożar w kuchni pałacowej",
+    "metin": "Pożar, który wybuchł w pałacowej kuchni, przeniósł się na spiżarnię, mój Książę. Nikt nie zginął, ale spłonęły zapasy i naczynia. Jedni mówią, że to wypadek, inni, że czyjaś zemsta.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "yeniden": {
+      "metin": "Każ odbudować kuchnię",
+      "sonuc": "Kazałeś odbudować pałacową kuchnię."
+     },
+     "bul": {
+      "metin": "Znajdź winnego",
+      "sonuc": "Kazałeś szukać winnego pożaru."
+     },
+     "sade": {
+      "metin": "Poprzestań na prostej naprawie",
+      "sonuc": "Kazałeś prostą naprawą doprowadzić kuchnię do użytku."
+     }
+    }
+   },
+   "olay_beyin_mirasi": {
+    "baslik": "Spadek po zmarłym beju",
+    "metin": "Zmarł jeden z dawnych bejów twojego dworu, mój Książę. Jego dwaj synowie poróżnili się o lenno ojca. Za każdym z nich stoją krewni i miecze.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "buyuk": {
+      "metin": "Daj lenno starszemu synowi",
+      "sonuc": "Dałeś lenno zmarłego beja jego starszemu synowi."
+     },
+     "bol": {
+      "metin": "Podziel lenno na dwoje",
+      "sonuc": "Podzieliłeś lenno zmarłego beja między jego dwóch synów."
+     },
+     "hazine": {
+      "metin": "Weź lenno do skarbu",
+      "sonuc": "Wziąłeś lenno zmarłego beja do skarbu."
+     }
+    }
+   },
+   "olay_vezirin_dugunu": {
+    "baslik": "Wesele wezyra",
+    "metin": "Jeden z twoich wezyrów wydaje córkę za mąż, mój Książę. Zaprosił i ciebie; zerka na to, co przyjdzie z pałacu. Pozostali wezyrowie spojrzą na to wesele i zmierzą własną pozycję.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "saray": {
+      "metin": "Wyprawić wesele z pałacu",
+      "sonuc": "Wyprawiłeś wesele wezyra na koszt pałacu."
+     },
+     "armagan": {
+      "metin": "Wyślij dar",
+      "sonuc": "Wysłałeś dar na wesele wezyra."
+     },
+     "gitme": {
+      "metin": "Nie przyjmij zaproszenia",
+      "sonuc": "Nie przyjąłeś zaproszenia na wesele wezyra."
+     }
+    }
+   },
+   "olay_yipranmis_uc_kalesi": {
+    "baslik": "Podupadły zamek pograniczny",
+    "metin": "Baszty jednego z zamków pogranicznych popękały, a brama przegniła, mój Książę. Aga zamku chce go naprawić, zanim druga strona to zauważy. Bej pogranicza mówi jednak: poradzimy sobie własnymi ludźmi.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "onart": {
+      "metin": "Każ naprawić zamek",
+      "sonuc": "Kazałeś naprawić zamek pograniczny ze skarbu."
+     },
+     "bekci": {
+      "metin": "Dodaj strażników",
+      "sonuc": "Wysłałeś do zamku pogranicznego dodatkowych strażników."
+     },
+     "uc_beyi": {
+      "metin": "Niech zajmie się tym bej pogranicza",
+      "sonuc": "Zostawiłeś naprawę zamku bejowi pogranicza."
+     }
+    }
+   },
+   "olay_hukumdar_payi": {
+    "baslik": "Udział władcy w łupach",
+    "metin": "Zagończycy wrócili z pełnymi jukami, mój Książę. Wedle dawnego obyczaju piąta część łupu należy do ciebie; ale agowie zagończyków mówią, że w tym roku konie padały, i proszą o darowanie udziału.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "tam": {
+      "metin": "Weź cały swój udział",
+      "sonuc": "Wziąłeś cały swój udział w łupach."
+     },
+     "yarim": {
+      "metin": "Weź połowę udziału",
+      "sonuc": "Wziąłeś połowę swojego udziału w łupach."
+     },
+     "bagisla": {
+      "metin": "Daruj swój udział",
+      "sonuc": "Darowałeś swój udział w łupach zagończykom."
+     }
+    }
+   },
+   "olay_kacip_gelenler": {
+    "baslik": "Zbiegowie z drugiej strony",
+    "metin": "Mieszkańcy kilku wsi uciekający z ziem serbskich schronili się w twoim zamku pogranicznym, mój Książę. Proszą o ziemię i opiekę. Pan z drugiej strony chce jednak swoich chłopów z powrotem.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "yerlestir": {
+      "metin": "Daj im ziemię, osadź ich",
+      "sonuc": "Dałeś zbiegom ziemię i osadziłeś ich."
+     },
+     "gonder": {
+      "metin": "Odeślij ich",
+      "sonuc": "Odesłałeś zbiegów."
+     }
+    }
+   },
+   "olay_donmeyen_devriye": {
+    "baslik": "Patrol, który nie wrócił",
+    "metin": "Patrol, który wyszedł z pogranicza, od trzech dni nie wraca, mój Książę. Jedni mówią, że wpadł w zasadzkę, inni, że poszedł na zagon na własną rękę. Ludność pogranicza jest niespokojna.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "ara": {
+      "metin": "Wyślij oddział poszukiwawczy",
+      "sonuc": "Wysłałeś oddział na poszukiwanie zaginionego patrolu."
+     },
+     "misilleme": {
+      "metin": "Ruszaj z zagonem na drugą stronę",
+      "sonuc": "Kazałeś zrobić odwetowy zagon na drugą stronę."
+     },
+     "bekle": {
+      "metin": "Zostaw to bejowi pogranicza",
+      "sonuc": "Zostawiłeś sprawę zaginionego patrolu bejowi pogranicza."
+     }
+    }
+   },
+   "olay_uc_at_pazari": {
+    "baslik": "Targ koński na pograniczu",
+    "metin": "Kupcy ze stepu urządzili na pograniczu targ koński, mój Książę. Konie są zdrowe i wytrzymałe w długiej drodze; ale ceny wysokie. Bejowie pogranicza chcą sami wykupić najlepsze.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "al": {
+      "metin": "Kup konie",
+      "sonuc": "Kupiłeś na targu pogranicza konie dla wojska."
+     },
+     "beyler": {
+      "metin": "Zostaw to bejom pogranicza",
+      "sonuc": "Zostawiłeś targ koński bejom pogranicza."
+     },
+     "vergi": {
+      "metin": "Obłóż targ podatkiem",
+      "sonuc": "Obłożyłeś targ koński podatkiem."
+     }
+    }
+   },
+   "olay_vakif_davasi": {
+    "baslik": "Sprawa fundacji",
+    "metin": "Wyszło na jaw, że zarządca pewnej fundacji wydawał jej dochód na własną winnicę, mój Książę. Zarządca jest krewnym jednego z bejów. Kadi czeka, co powiesz.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "azlet": {
+      "metin": "Odwołaj zarządcę",
+      "sonuc": "Odwołałeś zarządcę fundacji."
+     },
+     "uyar": {
+      "metin": "Ostrzeż go po cichu",
+      "sonuc": "Ostrzegłeś zarządcę po cichu."
+     }
+    }
+   },
+   "olay_mescit_istegi": {
+    "baslik": "Prośba o meczet",
+    "metin": "Mieszkańcy nowo założonej dzielnicy chcą małego meczetu, mój Książę. Modlą się w odległym meczecie; zimą drogi toną w błocie. Imama mają gotowego; ścian nie mają.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "yaptir": {
+      "metin": "Każ zbudować meczet",
+      "sonuc": "Kazałeś zbudować dzielnicy mały meczet."
+     },
+     "arsa": {
+      "metin": "Daj działkę, budowę zostaw ludziom",
+      "sonuc": "Dałeś działkę pod meczet, a budowę zostawiłeś ludziom."
+     },
+     "sonra": {
+      "metin": "Odłóż na później",
+      "sonuc": "Odłożyłeś sprawę meczetu na później."
+     }
+    }
+   },
+   "olay_alimler_tartisiyor": {
+    "baslik": "Uczeni się spierają",
+    "metin": "Dwóch uczonych spierało się w twojej obecności o pewną kwestię, mój Książę. Jeden jest głosem medresy, drugi tekke z pogranicza. Rozmowa się przeciągnęła, głosy się podniosły; obaj patrzą, komu przyznasz rację.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "medrese": {
+      "metin": "Stań po stronie uczonego z medresy",
+      "sonuc": "W sporze przyznałeś rację uczonemu z medresy."
+     },
+     "tekke": {
+      "metin": "Stań po stronie uczonego z tekke",
+      "sonuc": "W sporze przyznałeś rację uczonemu z tekke."
+     },
+     "kapat": {
+      "metin": "Zamknij spór",
+      "sonuc": "Zamknąłeś spór."
+     }
+    }
+   },
+   "olay_zikir_sikayeti": {
+    "baslik": "Skarga na zikr",
+    "metin": "Kadi dzielnicy skarży się na zikr w pewnym tekke, który trwa całą noc, mój Książę. Szejk tekke mówi jednak, że jego drzwi są otwarte dla ubogich i nikomu nie odbiera snu.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "koru": {
+      "metin": "Chroń tekke",
+      "sonuc": "Ochroniłeś tekke przed kadim."
+     },
+     "sinirla": {
+      "metin": "Ogranicz obrzędy",
+      "sonuc": "Ograniczyłeś obrzędy tekke."
+     },
+     "vakif": {
+      "metin": "Zapisz tekke fundację, z warunkami",
+      "sonuc": "Zapisałeś tekke fundację z warunkami."
+     }
+    }
+   },
+   "olay_hac_kafilesi": {
+    "baslik": "Karawana pielgrzymów",
+    "metin": "Zebrała się karawana, która w tym roku wyrusza na hadżdż, mój Książę. Droga jest długa, zbójców wielu. Starszyzna karawany prosi o straż i zapasy; ulemowie proponują, by twoje imię wspominano wraz z karawaną.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "muhafiz": {
+      "metin": "Daj straż i zapasy",
+      "sonuc": "Dałeś karawanie pielgrzymów straż i zapasy."
+     },
+     "armagan": {
+      "metin": "Wyślij dary do świętych miast",
+      "sonuc": "Wysłałeś z karawaną dary do świętych miast."
+     },
+     "karisma": {
+      "metin": "Nie mieszaj się w sprawy karawany",
+      "sonuc": "Nie mieszałeś się w sprawy karawany pielgrzymów."
+     }
+    }
+   },
+   "olay_ipek_kervani": {
+    "baslik": "Karawana jedwabiu",
+    "metin": "Przez twoje ziemie ma przejść wielka karawana jedwabiu ze wschodu, mój Książę. Kupcy proszą o ulgę na cle. Wielcy kupcy miasta mają nadzieję, że karawana zatrzyma się na ich targach.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "gumruk": {
+      "metin": "Pobierz od karawany cło",
+      "sonuc": "Pobrałeś od karawany jedwabiu pełne cło."
+     },
+     "muhafiz": {
+      "metin": "Daj karawanie straż",
+      "sonuc": "Dałeś karawanie jedwabiu straż."
+     }
+    }
+   },
+   "olay_tuz_tekeli": {
+    "baslik": "Monopol solny",
+    "metin": "Pewien kupiec wykupił całą sól w okolicy, mój Książę; cena się podwoiła. Gospodynie myślą o kiszonkach, pasterze o stadach. Kupiec mówi: mój towar jest mój.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "narh": {
+      "metin": "Ustal cenę soli",
+      "sonuc": "Ustaliłeś urzędową cenę soli."
+     },
+     "hazine": {
+      "metin": "Przypisz warzelnię do skarbu",
+      "sonuc": "Przypisałeś warzelnię soli do skarbu."
+     },
+     "dokunma": {
+      "metin": "Nie ruszaj kupca",
+      "sonuc": "Nie ruszyłeś kupca solnego."
+     }
+    }
+   },
+   "olay_kiyiya_vuran_gemi": {
+    "baslik": "Statek wyrzucony na brzeg",
+    "metin": "Burza wyrzuciła na twoje wybrzeże statek kupiecki pod wenecką banderą, mój Książę. Wieśniacy zdążyli już wynieść połowę skrzyń do swoich domów. Kapitan statku żąda zwrotu towarów.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "iade": {
+      "metin": "Zwróć towary właścicielowi",
+      "sonuc": "Kazałeś zwrócić towary z rozbitego statku właścicielowi."
+     },
+     "hazine": {
+      "metin": "Uznaj to za prawo brzegowe, weź do skarbu",
+      "sonuc": "Uznałeś towary z rozbitego statku za prawo brzegowe i wziąłeś je do skarbu."
+     },
+     "koylu": {
+      "metin": "Niech zostaną u wieśniaków",
+      "sonuc": "Zostawiłeś towary z rozbitego statku wieśniakom."
+     }
+    }
+   },
+   "olay_panayir_hakki": {
+    "baslik": "Prawo jarmarczne",
+    "metin": "Jarmark, który latem odbywa się na równinie, jest w tym roku bardziej tłumny niż kiedykolwiek, mój Książę. Kupcy proszą o zwolnienie z podatku; muhtesib proponuje sprawdzenie miar i wag.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "vergi": {
+      "metin": "Obłóż jarmark podatkiem",
+      "sonuc": "Obłożyłeś jarmark podatkiem."
+     },
+     "muaf": {
+      "metin": "Zwolnij jarmark z podatku",
+      "sonuc": "Zwolniłeś jarmark z podatku."
+     },
+     "muhtesip": {
+      "metin": "Wyślij muhtesiba na kontrolę",
+      "sonuc": "Wysłałeś muhtesiba na kontrolę jarmarku."
+     }
+    }
+   },
+   "olay_maden_kirasi": {
+    "baslik": "Dzierżawa kopalni",
+    "metin": "Kupcy genueńscy chcą wydzierżawić kopalnię na twoich ziemiach, mój Książę. Czynsz jest dobry; ale bejowie pogranicza powiedzą, że ziemię oddaje się łacinnikom, a wieśniacy boją się, że będą wyzyskiwani jako robotnicy.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "kirala": {
+      "metin": "Wydzierżaw kopalnię",
+      "sonuc": "Wydzierżawiłeś kopalnię Genueńczykom."
+     },
+     "reddet": {
+      "metin": "Odrzuć propozycję",
+      "sonuc": "Odrzuciłeś propozycję Genueńczyków w sprawie kopalni."
+     }
+    }
+   },
+   "olay_yabanci_hekim": {
+    "baslik": "Obcy medyk",
+    "metin": "Dwór bizantyjski przysłał ci na znak dobrej woli słynnego medyka, mój Książę. Medyk wydaje się biegły. Ulemowie obawiają się jednak, że grecki medyk będzie wszystko widział i słyszał w twoim pałacu.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "kabul": {
+      "metin": "Przyjmij medyka",
+      "sonuc": "Przyjąłeś do pałacu medyka przysłanego przez Bizancjum."
+     },
+     "geri": {
+      "metin": "Grzecznie go odeślij",
+      "sonuc": "Grzecznie odesłałeś medyka przysłanego przez Bizancjum."
+     }
+    }
+   },
+   "olay_esir_mubadelesi": {
+    "baslik": "Wymiana jeńców",
+    "metin": "Poseł Karamanu proponuje wymianę jeńców przetrzymywanych po obu stronach, mój Książę. Wśród tych w twoich rękach jest kilku synów bejów, za których okup byłby wysoki.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "kabul": {
+      "metin": "Przyjmij wymianę",
+      "sonuc": "Przyjąłeś wymianę jeńców z Karamanem."
+     },
+     "fidye": {
+      "metin": "Zażądaj okupu",
+      "sonuc": "Zażądałeś od Karamanu okupu za jeńców."
+     }
+    }
+   },
+   "olay_muhursuz_mektup": {
+    "baslik": "List nieznanego pochodzenia",
+    "metin": "W twoje ręce trafił list bez pieczęci, podobno z Wołoszczyzny, mój Książę. Proponuje przyjaźń, ale nie wiadomo, kto go napisał. Goniec mówi, że odpowiedź zaniesie sam.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "cevap": {
+      "metin": "Napisz odpowiedź",
+      "sonuc": "Napisałeś odpowiedź na list bez pieczęci."
+     },
+     "yak": {
+      "metin": "Spal list, zatrzymaj gońca",
+      "sonuc": "Spaliłeś list bez pieczęci i zatrzymałeś gońca."
+     }
+    }
+   },
+   "olay_kalp_akce": {
+    "baslik": "Fałszywe akcze",
+    "metin": "Na targu krążą fałszywe akcze o obniżonej próbie, mój Książę. Kupcy nie przyjmują monety, dopóki jej nie nadgryzą i nie zważą; handel zwolnił. Jedni mówią, że pochodzą z mennicy, inni, że z zewnątrz.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki.",
+    "secenekler": {
+     "denetle": {
+      "metin": "Każ skontrolować mennicę",
+      "sonuc": "Kazałeś skontrolować mennicę."
+     },
+     "ceza": {
+      "metin": "Ukarz płacących fałszywą akcze",
+      "sonuc": "Ukarałeś tych, którzy płacili fałszywymi akcze."
+     },
+     "gormezden": {
+      "metin": "Zignoruj to",
+      "sonuc": "Zignorowałeś sprawę fałszywych akcze."
+     }
+    }
+   },
+   "olay_atesli_hastalik": {
+    "baslik": "Gorączka",
+    "metin": "Od trzech dni trawi cię gorączka, mój Książę. Medyk każe ci nie wstawać z łóżka; Dywan jednak stoi u drzwi. Jeden z wezyrów mówi, że przez kilka dni mógłby sam prowadzić sprawy.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "dinlen": {
+      "metin": "Odpocznij, zostaw sprawy wezyrowi",
+      "sonuc": "W czasie choroby zostawiłeś sprawy na kilka dni wezyrowi."
+     },
+     "divan": {
+      "metin": "Idź na Dywan z gorączką",
+      "sonuc": "Poszedłeś na Dywan w gorączce."
+     }
+    }
+   },
+   "olay_cocukluk_arkadasi": {
+    "baslik": "Przyjaciel z dzieciństwa",
+    "metin": "Do twoich drzwi przyszedł przyjaciel, z którym w dzieciństwie ścigałeś się konno, mój Książę. Popadł w biedę; liczy na ciebie. Dworzanie go nie znają i nie lubią.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "yanina": {
+      "metin": "Przyjmij go, niech będzie twoim powiernikiem",
+      "sonuc": "Przyjąłeś przyjaciela z dzieciństwa do siebie."
+     },
+     "kese": {
+      "metin": "Daj mu sakiewkę i odpraw",
+      "sonuc": "Dałeś przyjacielowi z dzieciństwa sakiewkę i odprawiłeś go."
+     },
+     "cevir": {
+      "metin": "Odpraw go od drzwi",
+      "sonuc": "Odprawiłeś przyjaciela z dzieciństwa od drzwi."
+     }
+    }
+   },
+   "olay_hattat_hoca": {
+    "baslik": "Mistrz kaligrafii",
+    "metin": "Najlepszy kaligraf w mieście zaproponował ci lekcje pisma, mój Książę. Nie długie lekcje: prosi tylko o jedną stronę dziennie. Bejowie woleliby, byś ten czas spędzał na koniu i z łukiem.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "ders": {
+      "metin": "Zacznij lekcje",
+      "sonuc": "Zacząłeś brać u kaligrafa lekcje pisma."
+     },
+     "ata": {
+      "metin": "Mianuj kaligrafa w medresie",
+      "sonuc": "Mianowałeś kaligrafa nauczycielem w medresie."
+     },
+     "vakit": {
+      "metin": "Powiedz, że nie masz czasu",
+      "sonuc": "Odrzuciłeś propozycję kaligrafa z braku czasu."
+     }
+    }
+   },
+   "olay_muneccimin_uyarisi": {
+    "baslik": "Ostrzeżenie astrologa",
+    "metin": "Nadworny astrolog mówi, że gwiazdy nie sprzyjają w tym sezonie wyprawie, mój Książę. Agowie się roześmieli, ale wieść już rozeszła się wśród żołnierzy.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "ertele": {
+      "metin": "Posłuchaj ostrzeżenia",
+      "sonuc": "Posłuchałeś ostrzeżenia astrologa."
+     },
+     "kov": {
+      "metin": "Oddal astrologa z pałacu",
+      "sonuc": "Oddaliłeś astrologa z pałacu."
+     },
+     "gizle": {
+      "metin": "Powstrzymaj rozchodzenie się wieści",
+      "sonuc": "Powstrzymałeś rozchodzenie się słów astrologa."
+     }
+    }
+   },
+   "olay_av_kazasi": {
+    "baslik": "Wypadek na łowach",
+    "metin": "Na łowach twój koń zaczepił o korzeń, a ty spadłeś na ziemię, mój Książę. Ręka jest skręcona; ale prawdziwa rana jest w spojrzeniach bejów, którzy to widzieli. Nikt tego nie powiedział, ale wiadomo, że wszyscy patrzą, co zrobisz.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "ara": {
+      "metin": "Przerwij na jakiś czas łowy",
+      "sonuc": "Przerwałeś na jakiś czas łowy."
+     },
+     "bin": {
+      "metin": "Od razu wsiądź znów na konia",
+      "sonuc": "Z ręką jeszcze w bandażu od razu znów wsiadłeś na konia."
+     }
+    }
+   },
+   "olay_sut_kardes": {
+    "baslik": "Brat mleczny",
+    "metin": "Twoja mamka przysłała do pałacu swojego syna, którego karmiła razem z tobą, mój Książę. Młodzieniec jest pracowity, ale nie ma ani ziemi, ani rzemiosła.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "saray": {
+      "metin": "Przyjmij go do pałacu",
+      "sonuc": "Przyjąłeś brata mlecznego do swojego pałacu."
+     },
+     "toprak": {
+      "metin": "Nadaj mu wieś",
+      "sonuc": "Nadałeś bratu mlecznemu wieś."
+     },
+     "kese": {
+      "metin": "Wyślij mu sakiewkę",
+      "sonuc": "Wysłałeś bratu mlecznemu sakiewkę."
+     }
+    }
+   },
+   "olay_kiliccinin_armagani": {
+    "baslik": "Dar płatnerza",
+    "metin": "Mistrz płatnerski chce ofiarować ci miecz, który kuł przez całe miesiące, mój Książę. Cena jest wysoka; mistrz liczy na miejsce przy pałacu. Bejowie ustawili się w kolejce, by choć zobaczyć ten miecz.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "al": {
+      "metin": "Weź miecz i przypasz go",
+      "sonuc": "Wziąłeś miecz wykuty przez płatnerza i przypasałeś go."
+     },
+     "bagla": {
+      "metin": "Zwiąż mistrza z pałacem",
+      "sonuc": "Związałeś płatnerza z pałacem."
+     },
+     "geri": {
+      "metin": "Podziękuj i odmów",
+      "sonuc": "Podziękowałeś płatnerzowi i odmówiłeś przyjęcia daru."
+     }
+    }
+   },
+   "olay_ilk_adimlar": {
+    "baslik": "Pierwsze kroki dziecka",
+    "metin": "Twoje dziecko postawiło dziś pierwsze kroki, mój Książę. Nianie płaczą z radości; dwór chce rozgłosić dobrą nowinę po mieście.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "paylas": {
+      "metin": "Podziel się radością z ludem",
+      "sonuc": "Uczciłeś pierwsze kroki dziecka razem z miastem."
+     },
+     "saray": {
+      "metin": "Świętuj skromnie w pałacu",
+      "sonuc": "Uczciłeś pierwsze kroki dziecka w pałacu skromnym posiłkiem."
+     }
+    }
+   },
+   "olay_saraya_mujde": {
+    "baslik": "Dobra nowina dla pałacu",
+    "metin": "Twoja pani znów jest brzemienna, poród się zbliża, mój Książę. Akuszerka mówi, że wszystko jest w porządku. Dwór już rozprawia o nagrodzie dla tego, kto przyniesie dobrą nowinę.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "kurban": {
+      "metin": "Złóż ofiarę, nagródź posłańca",
+      "sonuc": "Przy narodzinach złożyłeś ofiarę i nagrodziłeś posłańca."
+     },
+     "dua": {
+      "metin": "Przyjmij to prostą modlitwą",
+      "sonuc": "Przyjąłeś narodziny prostą modlitwą."
+     }
+    }
+   },
+   "olay_hatunun_rahatsizligi": {
+    "baslik": "Choroba twojej pani",
+    "metin": "Twoja pani od dni nie może wstać z łóżka, mój Książę. Medyk pałacowy jest bezradny. W dalekim mieście jest słynny medyk, ale sprowadzenie go jest drogie i potrwa długo.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "hekim": {
+      "metin": "Sprowadź dalekiego medyka",
+      "sonuc": "Sprowadziłeś dla swojej pani dalekiego medyka."
+     },
+     "dua": {
+      "metin": "Każ modlić się w tekke",
+      "sonuc": "Kazałeś modlić się w tekke za swoją panią."
+     }
+    }
+   },
+   "olay_lala_secimi": {
+    "baslik": "Wybór wychowawcy",
+    "metin": "Twoje dziecko rośnie, mój Książę; nadszedł czas, by wybrać mu wychowawcę. O to miejsce ubiegają się nauczyciel z medresy i stary bej z pogranicza. Twój wybór powie też, jak dziecko będzie wychowane.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "hoca": {
+      "metin": "Wybierz nauczyciela z medresy",
+      "sonuc": "Wybrałeś na wychowawcę dziecka nauczyciela z medresy."
+     },
+     "bey": {
+      "metin": "Wybierz beja z pogranicza",
+      "sonuc": "Wybrałeś na wychowawcę dziecka starego beja z pogranicza."
+     }
+    }
+   },
+   "olay_gece_ziyaretcisi": {
+    "baslik": "Nocny gość",
+    "metin": "O północy do bramy przyszedł człowiek z zakrytą twarzą i powiedział, że przynosi ci ostrzeżenie, mój Książę. Nie podaje imienia; w zamian chce tylko sakiewki. Strażnicy pytają, co mają robić.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "dinle": {
+      "metin": "Wysłuchaj, daj mu sakiewkę",
+      "sonuc": "Wysłuchałeś nocnego gościa i dałeś mu sakiewkę."
+     },
+     "zindan": {
+      "metin": "Każ wtrącić go do lochu",
+      "sonuc": "Kazałeś wtrącić nocnego gościa do lochu."
+     },
+     "cevir": {
+      "metin": "Odpraw go od bramy",
+      "sonuc": "Odprawiłeś nocnego gościa od bramy."
+     }
+    }
+   },
+   "olay_kaside_sunan_sair": {
+    "baslik": "Poeta z kasydą",
+    "metin": "Młody poeta napisał długą kasydę na twoją cześć i przyniósł ją przed twoje oblicze, mój Książę. Dwuwiersze są piękne; poeta jednak zerka na nagrodę. Nadworni poeci wydymają wargi.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "odul": {
+      "metin": "Nagródź go hojnie",
+      "sonuc": "Hojnie nagrodziłeś poetę, który ofiarował kasydę."
+     },
+     "al": {
+      "metin": "Przyjmij poetę do pałacu",
+      "sonuc": "Przyjąłeś poetę, który ofiarował kasydę, do pałacu."
+     },
+     "dinle": {
+      "metin": "Wysłuchaj pochwał w milczeniu",
+      "sonuc": "Wysłuchałeś kasydy w milczeniu i odprawiłeś poetę."
+     }
+    }
+   },
+   "olay_asigin_turkusu": {
+    "baslik": "Pieśń wędrownego śpiewaka",
+    "metin": "Na targu wędrowny śpiewak śpiewa pieśń o czasach, gdy brat podniósł miecz na brata, mój Książę. Twoje imię nie pada; ale słuchacze patrzą na twoją twarz.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "odul": {
+      "metin": "Nagródź śpiewaka",
+      "sonuc": "Nagrodziłeś śpiewaka, który śpiewał tę pieśń."
+     },
+     "yasak": {
+      "metin": "Zakaż pieśni",
+      "sonuc": "Zakazałeś tej pieśni."
+     }
+    }
+   },
+   "olay_hamamda_bir_soz": {
+    "baslik": "Słowo w łaźni",
+    "metin": "W łaźni stary łaziebny wyszeptał, co lud mówi o tobie, mój Książę. Nie zawsze jest to przyjemne. Twoi słudzy uważają, że ten człowiek zapomniał, gdzie jego miejsce.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "dinle": {
+      "metin": "Wysłuchaj, daj mu sakiewkę",
+      "sonuc": "Wysłuchałeś łaziebnego i dałeś mu sakiewkę."
+     },
+     "kes": {
+      "metin": "Przerwij mu",
+      "sonuc": "Przerwałeś łaziebnemu."
+     }
+    }
+   },
+   "olay_gezgin_dervis": {
+    "baslik": "Wędrowny derwisz",
+    "metin": "Na drodze wędrowny derwisz stanął przed twoim koniem i pomodlił się za ciebie, mój Książę. Niczego nie chce. Zebrani wokół patrzą, co zrobisz.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "elini": {
+      "metin": "Przyjmij jego błogosławieństwo",
+      "sonuc": "Przyjąłeś błogosławieństwo wędrownego derwisza."
+     },
+     "bagis": {
+      "metin": "Złóż datek na jego tekke",
+      "sonuc": "Złożyłeś datek na tekke wędrownego derwisza."
+     },
+     "gec": {
+      "metin": "Jedź dalej",
+      "sonuc": "Pozdrowiłeś derwisza i pojechałeś dalej."
+     }
+    }
+   },
+   "olay_satranc_daveti": {
+    "baslik": "Zaproszenie do szachów",
+    "metin": "Jeden z twoich wezyrów zaprosił cię wieczorem do szachów, mój Książę. Wiadomo, że jest mistrzem tej gry. Nikt tego nie powiedział, ale wiadomo, że pałac jest ciekaw, kto z kim przegra.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "oyna": {
+      "metin": "Graj z całych sił",
+      "sonuc": "Grałeś z wezyrem w szachy z całych sił."
+     },
+     "yenil": {
+      "metin": "Pozwól wezyrowi wygrać",
+      "sonuc": "Pozwoliłeś wezyrowi wygrać w szachy."
+     }
+    }
+   },
+   "olay_lalanin_vedasi": {
+    "baslik": "Pożegnanie wychowawcy",
+    "metin": "Twój stary wychowawca, który był przy tobie od dzieciństwa, chce spędzić ostatnie lata w swojej wsi, mój Książę. Ręce, które cię wychowały, drżą; ale jego głos wciąż brzmi tak, jakby udzielał rad.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "koy": {
+      "metin": "Nadaj mu wieś",
+      "sonuc": "Nadałeś staremu wychowawcy wieś."
+     },
+     "kal": {
+      "metin": "Nalegaj, by został",
+      "sonuc": "Nalegałeś, by stary wychowawca został."
+     },
+     "ugurla": {
+      "metin": "Pożegnaj go z błogosławieństwem",
+      "sonuc": "Pożegnałeś starego wychowawcę z błogosławieństwem."
+     }
+    }
+   },
+   "olay_hizmetkarin_olumu": {
+    "baslik": "Śmierć starego sługi",
+    "metin": "Zmarł stary sługa, który latami czekał u twoich drzwi, mój Książę. Jego rodzina jest uboga. Pogrzeb jest jutro; Dywan też zbiera się jutro.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "katil": {
+      "metin": "Idź na pogrzeb, zaopiekuj się rodziną",
+      "sonuc": "Poszedłeś na pogrzeb starego sługi i zaopiekowałeś się jego rodziną."
+     },
+     "divan": {
+      "metin": "Nie odchodź od spraw Dywanu",
+      "sonuc": "Nie poszedłeś na pogrzeb i zostałeś na Dywanie."
+     }
+    }
+   },
+   "olay_hacca_vekil": {
+    "baslik": "Zastępca na hadżdż",
+    "metin": "Ulemowie przypominają, że w niespokojnych czasach władcy, którzy nie mogą odbyć hadżdżu, wysyłają za siebie zastępcę, mój Książę. Zapasy i dary zastępcy idą z twojej sakiewki.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "vekil": {
+      "metin": "Wyślij za siebie zastępcę",
+      "sonuc": "Wysłałeś za siebie zastępcę na hadżdż."
+     },
+     "ertele": {
+      "metin": "Odłóż swój zamiar",
+      "sonuc": "Odłożyłeś zamiar odbycia hadżdżu."
+     }
+    }
+   },
+   "olay_kitap_armagani": {
+    "baslik": "Dar w postaci księgi",
+    "metin": "Pewien uczony zadedykował ci księgę, którą pisał przez lata, mój Książę. Na pierwszej stronie widnieje twoje imię. Uczony niczego nie chce; ale pałac czeka, co dasz.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "odul": {
+      "metin": "Nagródź autora",
+      "sonuc": "Nagrodziłeś uczonego, który zadedykował księgę."
+     },
+     "cogalt": {
+      "metin": "Każ przepisać księgę",
+      "sonuc": "Kazałeś pisarzom sporządzić odpisy księgi."
+     },
+     "tesekkur": {
+      "metin": "Poprzestań na podziękowaniu",
+      "sonuc": "Poprzestałeś na podziękowaniu uczonemu."
+     }
+    }
+   },
+   "olay_koy_dugunu_daveti": {
+    "baslik": "Zaproszenie na wiejskie wesele",
+    "metin": "We wsi, przez którą wiedzie twoja droga, jest wesele, mój Książę. Wieśniacy zapraszają cię do stołu. Strażnicy radzą się nie ociągać; trzeba dotrzeć na postój przed wieczorem.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "katil": {
+      "metin": "Dołącz do wesela",
+      "sonuc": "Dołączyłeś do wiejskiego wesela."
+     },
+     "armagan": {
+      "metin": "Zostaw dar i jedź dalej",
+      "sonuc": "Zostawiłeś dar na wiejskie wesele i pojechałeś dalej."
+     },
+     "gec": {
+      "metin": "Jedź dalej",
+      "sonuc": "Pojechałeś dalej, nie zatrzymując się na wiejskim weselu."
+     }
+    }
+   },
+   "olay_cirit_meydaninda": {
+    "baslik": "Na placu dżiridu",
+    "metin": "Zuchy z kompanii zapraszają cię do gry w dżirid, mój Książę. Dworzanie mówią, że władcy to nie przystoi; młodzi chcą jednak widzieć cię wśród siebie.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "in": {
+      "metin": "Zejdź na plac",
+      "sonuc": "Zszedłeś na plac i grałeś w dżirid z zuchami."
+     },
+     "odul": {
+      "metin": "Patrz, wyznacz nagrodę",
+      "sonuc": "Oglądałeś grę w dżirid i wyznaczyłeś nagrodę."
+     },
+     "uyma": {
+      "metin": "Nie przyjmuj zaproszenia",
+      "sonuc": "Nie przyjąłeś zaproszenia do dżiridu."
+     }
+    }
+   },
+   "olay_gurbet_aksami": {
+    "baslik": "Wieczór na obczyźnie",
+    "metin": "Kolejny wieczór na wygnaniu, mój Książę. Ludzie, którzy są z tobą, wspominają przy ogniu ojczyznę. Niektórzy czekają na twój znak do powrotu; niektórzy myślą o innych drogach powrotu.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "umut": {
+      "metin": "Daj swoim ludziom nadzieję",
+      "sonuc": "Rozdałeś swoim ludziom na wygnaniu sakiewki i dałeś im nadzieję."
+     },
+     "sabir": {
+      "metin": "Doradź cierpliwość",
+      "sonuc": "Doradziłeś swoim ludziom na wygnaniu cierpliwość."
+     }
+    }
+   },
+   "olay_surgunde_darlik": {
+    "baslik": "Bieda na wygnaniu",
+    "metin": "Sakiewka schudła, mój Książę. Jedzenia dla tych, którzy zostali z tobą na wygnaniu, jest coraz mniej. Poza kilkoma klejnotami, które pamiętasz, i ludźmi u twego boku nie masz nic.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "mucevher": {
+      "metin": "Sprzedaj klejnoty",
+      "sonuc": "Na wygnaniu sprzedałeś swoje klejnoty."
+     },
+     "sal": {
+      "metin": "Zwolnij część ludzi",
+      "sonuc": "Na wygnaniu zwolniłeś część swoich ludzi."
+     },
+     "dis": {
+      "metin": "Zaciśnij zęby",
+      "sonuc": "Na wygnaniu zacisnąłeś zęby i znosiłeś biedę."
+     }
+    }
+   },
+   "olay_dogan_armagani": {
+    "baslik": "Dar w postaci sokoła",
+    "metin": "Sokolnik przyniósł ci śnieżnobiałego sokoła, którego schwytał w górach, mój Książę. Takie ptaki rzadko się widuje. Sokolnik zostawia nagrodę twojej hojności.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "odul": {
+      "metin": "Nagródź sokolnika",
+      "sonuc": "Wziąłeś białego sokoła i nagrodziłeś sokolnika."
+     },
+     "bey": {
+      "metin": "Podaruj sokoła bejowi pogranicza",
+      "sonuc": "Podarowałeś białego sokoła bejowi pogranicza."
+     }
+    }
+   },
+   "olay_bahar_gezintisi": {
+    "baslik": "Wiosenna przechadzka",
+    "metin": "Przyszła wiosna, mój Książę; targi ożyły, ogrody zakwitły. Chcesz przejść się między ludźmi. Dowódca straży mówi, że to niebezpieczne.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "gez": {
+      "metin": "Przejdź się między ludźmi",
+      "sonuc": "Wiosną przechadzałeś się między ludźmi."
+     },
+     "kal": {
+      "metin": "Zostań w pałacu",
+      "sonuc": "Wiosną zostałeś w pałacu."
+     }
+    }
+   },
+   "olay_kis_gecesi_meclisi": {
+    "baslik": "Biesiada zimowej nocy",
+    "metin": "Zimowe noce są długie, mój Książę. Bejowie chcą zgromadzenia przy rozmowie, z opowieściami i recytacją wierszy. Twój nauczyciel radzi jednak spędzać długie noce nad księgami.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "meclis": {
+      "metin": "Zwołaj biesiadę, zaproś bejów",
+      "sonuc": "W zimowe noce urządzałeś z bejami biesiady przy rozmowie."
+     },
+     "kitap": {
+      "metin": "Czytaj księgi w samotności",
+      "sonuc": "Zimowe noce spędziłeś na czytaniu ksiąg."
+     }
+    }
+   },
+   "olay_kapidaki_yetim": {
+    "baslik": "Sierota u bramy",
+    "metin": "Do bramy pałacu przyprowadzono dziecko, którego ojciec zginął na wyprawie, mój Książę. Matki też nie ma. Strażnicy proponują oddać dziecko do fundacji; dziecko jednak nie puszcza twojej ręki.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "saray": {
+      "metin": "Wychowaj dziecko w pałacu",
+      "sonuc": "Przyjąłeś sierotę na wychowanie w pałacu."
+     },
+     "vakif": {
+      "metin": "Oddaj dziecko fundacji",
+      "sonuc": "Oddałeś sierotę pod opiekę fundacji."
+     }
+    }
+   },
+   "olay_kendi_gazelin": {
+    "baslik": "Twoja własna gazela",
+    "metin": "Na biesiadzie wyrecytowałeś napisaną przez siebie gazelę, mój Książę. Wszyscy chwalili; tylko stary poeta powiedział, że jeden dwuwiersz kuleje. Biesiada w jednej chwili zamilkła.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "odul": {
+      "metin": "Nagródź krytyka",
+      "sonuc": "Nagrodziłeś starego poetę, który skrytykował twoją gazelę."
+     },
+     "ovgu": {
+      "metin": "Przyjmij pochwały",
+      "sonuc": "Przyjąłeś pochwały dla swojej gazeli."
+     }
+    }
+   },
+   "olay_yolda_dilekce": {
+    "baslik": "Petycja w drodze",
+    "metin": "W drodze stara kobieta chwyciła wodze twojego konia i podała petycję, mój Książę. Strażnicy chcą ją odciągnąć; ludzie wokół patrzą, co zrobisz.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "in": {
+      "metin": "Zsiądź z konia, wysłuchaj",
+      "sonuc": "Zsiadłeś z konia i wysłuchałeś petycji starej kobiety."
+     },
+     "kadi": {
+      "metin": "Przekaż sprawę kadiemu",
+      "sonuc": "Przekazałeś petycję starej kobiety kadiemu."
+     },
+     "muhafiz": {
+      "metin": "Niech strażnicy ją odprowadzą",
+      "sonuc": "Pozwoliłeś strażnikom odprowadzić starą kobietę."
+     }
+    }
+   },
+   "olay_vasiyetname": {
+    "baslik": "Testament",
+    "metin": "Dywan radzi, byś w tych niespokojnych czasach spisał testament, mój Książę. Jeśli zostanie zapisane, kto co po tobie otrzyma, sporów będzie mniej, mówią. Niektórzy wezyrowie patrzą jednak, gdzie pojawi się ich imię.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "yaz": {
+      "metin": "Spisz testament",
+      "sonuc": "Kazałeś spisać swój testament."
+     },
+     "ertele": {
+      "metin": "Powiedz, że jeszcze za wcześnie",
+      "sonuc": "Uznałeś testament za przedwczesny i odłożyłeś go."
+     }
+    }
+   },
+   "olay_besmele_toreni": {
+    "baslik": "Uroczystość besmele",
+    "metin": "Twoje dziecko osiągnęło wiek, w którym zaczyna się naukę czytania, mój Książę. Dwór czeka na uroczystość besmele, która otwiera pierwszą lekcję dziecka. Nauczyciel proponuje zaprosić też dzieci z dzielnicy.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "buyuk": {
+      "metin": "Wielka uroczystość z dziećmi z dzielnicy",
+      "sonuc": "Kazałeś urządzić dziecku wielką uroczystość besmele razem z dziećmi z dzielnicy."
+     },
+     "sade": {
+      "metin": "Skromna uroczystość w pałacu",
+      "sonuc": "Kazałeś urządzić dziecku skromną uroczystość besmele w pałacu."
+     }
+    }
+   },
+   "olay_kaftan_provasi": {
+    "baslik": "Przymiarka kaftana",
+    "metin": "Krawcy proponują uszyć na święto nowy kaftan, mój Książę. Tkanina ciężka, haft złoty. Skarbnik przypomina jednak, że twój stary kaftan wciąż lśni.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "diktir": {
+      "metin": "Każ uszyć wspaniały kaftan",
+      "sonuc": "Kazałeś uszyć na święto wspaniały kaftan."
+     },
+     "eski": {
+      "metin": "Włóż stary kaftan",
+      "sonuc": "Na święto włożyłeś stary kaftan."
+     }
+    }
+   },
+   "olay_zindandan_bir_ses": {
+    "baslik": "Głos z lochu",
+    "metin": "Stary więzień, który od lat leży w lochu, zdołał dotrzeć do ciebie, twierdząc, że jest niewinny, mój Książę. Kadi mówi, że sprawa dawno została zamknięta.",
+    "kaynakNotu": "Fikcyjne wydarzenie w grze; nie opiera się na udokumentowanym wydarzeniu. Przedstawia ogólną sytuację typową dla epoki. To coś, co przytrafia się księciu, i nie przesądza o jego charakterze.",
+    "secenekler": {
+     "af": {
+      "metin": "Ułaskaw go",
+      "sonuc": "Ułaskawiłeś starego więźnia."
+     },
+     "yeniden": {
+      "metin": "Niech sprawę rozpatrzą ponownie",
+      "sonuc": "Zażądałeś ponownego rozpatrzenia sprawy starego więźnia."
+     },
+     "surer": {
+      "metin": "Niech kara trwa",
+      "sonuc": "Postanowiłeś, że kara starego więźnia ma trwać."
+     }
+    }
    }
   }
  }

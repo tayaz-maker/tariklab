@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), "../public/games/fetret/veri");
 const oku = (f) => JSON.parse(readFileSync(join(KOK, f), "utf8"));
-const KART_CEVIRISI_TAM = false;
+const KART_CEVIRISI_TAM = true;
 const DILLER = ["en", "pl"];
 const YER_TUTUCU = /\{[a-zA-Z_]+\}/g;
 const tutucular = (s) => (s.match(YER_TUTUCU) ?? []).sort().join(",");
