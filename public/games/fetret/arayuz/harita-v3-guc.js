@@ -3,6 +3,7 @@
 // Renk ve desen üreticide seçilir (sanat.gucler): pigment paleti, komşu iki gücün yıkaması CIEDE2000 ile ayrışır;
 // renk körlüğü için ikinci kanal desendir (komşu güçlerin deseni farklı). Şehzade renkleri oyun verisindedir.
 import { s } from "./parcalar.js";
+import { t } from "./dil.js";
 
 export const KOYU = "#2a1b10"; // mürekkep (harita-v3-sus.js MUREKKEP)
 export const YIKAMA = { il: 52, saray: 50, cevre: 40, ada: 46 }; // il içi yıkamanın renk oranı (beyazla karışım, %)
@@ -124,7 +125,7 @@ export function gucYardimcilari(H, veri, tanim, motorIlDurumu = null) {
     if (d) return d.hakIddia.map(gucAdi);
     const b = durum.bolgeler[id];
     if (b.iddia !== undefined) return [].concat(b.iddia ?? []).map((x) => (typeof x === "string" ? gucAdi(x) : (x.ad ?? String(x))));
-    return b.asi ? [b.asi.ad ?? "İsyancılar"] : [];
+    return b.asi ? [b.asi.ad ?? t("harita.asi")] : [];
   };
   /** Şehzadenin başkenti (sancak ve hükümdar madalyonu). Oyun kuralı: sarayı kendi ilindeyse orası (motorun il
    *  durumundaki saray); değilse elindeki payitaht (Edirne, Bursa), sonra Amasya, sonra en zengin ili. */

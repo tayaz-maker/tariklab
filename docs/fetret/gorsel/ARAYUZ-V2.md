@@ -32,7 +32,7 @@ Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve
 | `cekmece.js` | Sağ panel / alt çekmece (kapalı, yarım, tam; tutamakla sürükleme) |
 | `harita-bolmesi.js` | Harita alanı: parşömen harita (v3 atlasının tuval çizicisi; `?harita=v3` ile SVG, `?harita=v2` ile eski v2 haritası), kip ve yakınlık düğmeleri (kipler tek satır, dar bölmede yatay kaydırılır), il ve saray ipuçları (il seçilince ipucu sabit açılır), dar ekranda iki payitaht ve oyuncunun yöresine açılış. Haritanın HTML katmanları (Güçler listesi, "Sınırlar yaklaşıktır" notu, il kartı) v2'de en az 12 px yazı ve 44 px dokunma hedefiyle çizilir (v2.css) |
 | `portre.js` | Portre resmi ve çerçevesi (renk + desen şeridi + sancak yedeği) |
-| `metin.js` | Kabuğun arayüz etiketleri (TR sözlük) ve Divan karar kartlarının adı, imalı cümlesi ve etki satırı (`eylemKarti`, §11); tarih metni içermez |
+| `metin.js` | Sözlük köprüsü (sürüm 3): `m(anahtar)` oyunun tek sözlüğünden (`dil/tr|en|pl.json`, `v2.` önekli anahtarlar) okur; `eylemKarti(tip)` Divan karar kartının adı, imalı cümlesi ve etki satırı (§11); yerel biçimli sayı ve büyük/küçük harf. Metin içermez (§12) |
 | `dom.js` | Küçük DOM ve sayı yardımcıları |
 | `v2.css` | Yalnız jeton kullanır (ham renk ve ham z-index yok; testle denetlenir) |
 
@@ -47,7 +47,7 @@ Sınamalar: `scripts/fetret-arayuz-v2.test.mjs` (node --test), `scripts/fetret-m
 2. Eski arayüzün `uygulama.js`, `sekmeler.js`, `panel-*`, `pencereler.js`, `harita.js`, `anlati.js`, `zaman-carki*` dosyaları içe alınmaz.
 3. Kabuk ham durumu okumaz (`hamDurum`, `hamVeri`, `hamSaat` yalnız testler ve `window.__fetretV2` içindir).
 4. Bilgi `title` özniteliğine konmaz; ipucu sistemi tek yoldur (kaynakta testle, sayfada matrisle).
-5. Kabuğun her arayüz etiketi `metin.js`'de; kullanılmayan anahtar kalmaz.
+5. Kabuğun her arayüz etiketi sözlükte (`dil/*.json`, `v2.` önekli); kullanılmayan anahtar kalmaz, `arayuz/v2`'de satır içi Türkçe metin kalmaz (§12).
 6. Kabuğun adını yazdığı her simge simge kümesinde (`varlik/ikon/ikonlar.svg`) vardır.
 
 ---
@@ -129,7 +129,7 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
 | Tarihî senaryoda şehzadenin zorluğu (§10) | Rozet bilgidir (motorun ölçtüğü zafer oranından), motora gitmez; motor zorluğu olağandır (`sehzade`), yığın motoru senaryoda bunu kendisi de zorlar |
 | Kart görseli (`gorsel: null` ya da dosyası henüz çevrilmemiş) | Temaya göre genel olay görseli (§5); `kisi` ve `tarih` temalarında süs bandı ve simge |
 | Portre dosyası yüklenemezse | Şehzadenin sancağı |
-| Arayüz dili | Kabuğun etiketleri bugün yalnız TR (`metin.js`); yığında motor metinleri sözlükten gelir. Etiketler bağlama aşamasında `dil/*.json`'a taşınır |
+| Arayüz dili | Sürüm 3'ten beri TR, EN, PL (§12). Motorun ürettiği günlük, vakayiname, döküm nedenleri ve haberler Türkçe kalır (motor işi) |
 
 ---
 
@@ -322,7 +322,7 @@ CI'a ekleme (iş akışı dosyası proje sahibinde) PR açıklamasındadır.
 2. Harita v2 (#377) `[data-is=harita]` alanına yerleşir; seçili ile ve ordulara üst çubuktan atlanır.
 3. Fable'ın panelleri sekmelere bağlanır ve v2 jetonlarıyla şıklaştırılır; Divan eylemleri tıklanır olur.
 4. Kayıt yuvaları, anlatıcı, mevsim özeti, muharebe ve antlaşma pencereleri bağlanır.
-5. `metin.js` etiketleri `dil/*.json`'a taşınır (TR, EN, PL).
+5. ~~`metin.js` etiketleri `dil/*.json`'a taşınır (TR, EN, PL).~~ Sürüm 3'te yapıldı (§12).
 6. Seçim ekranı kartsız kurulur, `kartlar.json` arkada yüklenir (§8.2-6).
 7. Eski `arayuz/*.js` ve `stil.css` ancak v2 bütün eski tarayıcı testlerini (dört tam oyun) geçince kaldırılır.
 
@@ -410,7 +410,7 @@ imalı cümlede; etki satırı, düğmeler ve ipuçları sade Türkçe.
   `kardes.js`, `ahit.js`, `tertip.js`, `ekonomi.js`); duruma göre değişen miktar sözle yazılır ("il gelirlerinin 1,2 katı").
   Terim ya sade adla ya ayraçla açıklanır ("Olağanüstü vergi (salma)", "Ahit (yeminli anlaşma)"). Motorda sabit değişirse satır
   da elle güncellenir.
-- Üçü `metin.js`'deki `EYLEM_KARTLARI` tablosundadır (`{ ad, ima, etki }`), motorun karar kimliğine (`tip`) bağlıdır.
+- Üçü sözlükte `v2.eylem.ad.<tip>`, `v2.eylem.ima.<tip>`, `v2.eylem.etki.<tip>` anahtarlarındadır; `metin.js` `eylemKarti(tip)` ile okur; motorun karar kimliğine (`tip`) bağlıdır.
 - **Motorun sözü önce gelir.** Motor kararın sözünü veriyorsa (`veri.karar[tip].soz`, saray dili, PR #394) başlık motorun karar adı
   (`veri.karar[tip].ad`), imalı cümle o sözdür; "Eski adı" satırı yazılmaz. Etki satırı yine tablodan gelir. Söz yoksa kabuğun
   adı ve cümlesi kullanılır.
@@ -425,3 +425,35 @@ imalı cümlede; etki satırı, düğmeler ve ipuçları sade Türkçe.
 - Tabloda olmayan karar kimliği (motora yeni eklenen) kartta motorun adıyla görünür; imalı cümle ve etki satırı çizilmez.
 
 Kartlar salt okunurdur; karar kimlikleri ve davranış değişmedi. Kararlar bağlama aşamasında (§9-3) tıklanır olur.
+
+## 12. Dil (sürüm 3)
+
+- **Tek sözlük.** Arayüzün bütün metinleri `public/games/fetret/dil/tr.json`, `en.json`, `pl.json` içindedir (797'şer
+  anahtar; 567'si kabuğun, `v2.` önekli). `metin.js` artık metin tutmaz: `m("panel.gun", { n })` sözlükten
+  `v2.panel.gun` okur. Çekirdek `motor/cekirdek/ceviri.js`, yükleyici `arayuz/dil.js`. Eksik anahtar Türkçeye, o da yoksa
+  anahtarın kendisine düşer. Çoğul biçimler `Intl.PluralRules` kategorileriyle (Lehçe one/few/many/other); `m()` `n`'den
+  `adet`i kendisi çıkarır.
+- **Seçici.** Açılış ekranının başında ve Menü > Ayarlar'da üç düğme (`dil-secici.js`; dil adları kendi dilinde). Tercih
+  `tariklab.fetret.dil` anahtarında; `?dil=en|pl|tr` adresi önceliklidir. Dil değişince oyun otomatik kayda yazılır, sayfa
+  yeni dille yeniden açılır ve aynı yerden sürer (`kabuk.js` `diliDegistir`, `sessionStorage` bayrağı
+  `tariklab.fetret.v2.dilSurdur`). `<html lang>` etkin dile ayarlanır.
+- **Metin kuralı.** Etki satırları, düğme adları ve ipuçları sadedir; saray dili yalnız kararların imalı cümlesinde,
+  senaryo imasında ve kişi sözlerinde (KART_KILAVUZU §10). Terimler: EN Divan Power, akçe, company, Dynasty/Ulema/Ghazis/
+  Commoners; PL Siła Dywanu, akcze, oddział, Dynastia/Ulemowie/Gazi/Lud.
+- **Türkçe çıktı değişmedi.** Türkçede iş düğmeleri motorun kendi cümlesini (ekleriyle) yazar; EN/PL'de `v2.is.*` ve
+  `v2.tertip.*` kalıpları kullanılır. Sabit adlar (aktör türü, beceri, ahit, bağ, duruş) `v2.ad.*` anahtarlarından okunur;
+  Türkçeleri motorun sabitleriyle birebir aynıdır (test).
+- **İçerik katmanı.** `veri/ceviri/<dil>.json` oyun verisinin metin alanlarını bindirir (`icerikCevirisiUygula`: yalnız
+  dizgi yerine dizgi; kimlikli diziler kimliğe göre; `_` alanları atlanır). Sürüm 3 Faz A: senaryolar, zorluklar,
+  makamlar, özellikler, siyasetler, hizipler, hedefler, şehzade/aktör/hane adları (kayıttaki `ad.en|pl`), il ve boğaz
+  adları. Kartlar, kişi sözleri, tarih özetleri, epilog ve "Tarihte" notları sonraki adımda (Faz C); çevrilmeyen her
+  metin Türkçe görünür.
+- **Harita.** Tuval haritasının yazıları (Güçler listesi, il kartı, lejant, kip adları) sözlükten; haritaya pişirilmiş
+  il ve ülke adları (`veri/harita-tuval.json`) Türkçe kalır.
+- **Anlatıcı.** İstek gövdesi `dil` taşır; sunucu istemi dile göre kurar ("Yalnız İngilizce/Lehçe yaz", adlar olgulardaki
+  gibi), motor çıktıyı o dilde denetler (Türkçe harf zorunluluğu yalnız TR'de; PL'de Lehçe harf; EN'de İngilizce sözcük).
+  Hazır metinler (şablon) Türkçe kalır.
+- **Yazı tipleri.** Spectral, Cormorant Garamond ve harita yazı tipi Lehçe harflerin hepsini taşır (ą ć ę ł ń ó ś ź ż ve
+  büyükleri; `fontTools` ile cmap denetlendi); yedek yazı tipi gerekmedi.
+- **Sınama.** `fetret-dil.test.mjs` (`sozlukSorunlari` boş), `fetret-arayuz-v2.test.mjs` (anahtar kaynakları, `arayuz/v2`'de
+  Türkçe sabit taraması, içerik katmanı), mobil matris `--dil en|pl` (CI'da üç dilde).

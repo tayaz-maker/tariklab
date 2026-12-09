@@ -55,3 +55,30 @@ jobs:
           name: fetret-browser-${{ github.sha }}
           path: ${{ runner.temp }}/screenshots/fetret
           retention-days: 7
+  mobile:
+    # Arayüz v2 mobil matrisi (11 ekran boyu × 15 durum; taşma, kırpma, örtüşme, dokunma hedefi, kontrast) üç dilde.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        dil: [tr, en, pl]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ci-node
+      - name: Use the runner's Chrome, or install Chromium
+        run: |
+          browser_path="$(command -v google-chrome || command -v chromium || true)"
+          if [ -n "$browser_path" ]; then
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$browser_path" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium --only-shell
+          fi
+      - name: Interface v2 mobile matrix (${{ matrix.dil }})
+        run: node scripts/fetret-mobil-matris.mjs --serve public --dil ${{ matrix.dil }} --shots "$RUNNER_TEMP/screenshots/fetret/v2-matris-${{ matrix.dil }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fetret-mobil-${{ matrix.dil }}-${{ github.sha }}
+          path: ${{ runner.temp }}/screenshots/fetret/v2-matris-${{ matrix.dil }}
+          retention-days: 7

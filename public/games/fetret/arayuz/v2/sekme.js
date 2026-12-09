@@ -7,7 +7,7 @@
 import { doldur, h, kimlik, sayi } from "./dom.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { ipucu } from "./ipucu.js";
-import { eylemKarti, m } from "./metin.js";
+import { eylemKarti, kucukHarf, m } from "./metin.js";
 
 export const SEKMELER = Object.freeze([
   { id: "divan", simge: "divan", telefon: true },
@@ -63,7 +63,7 @@ function eylemKartiKur(tip, liste) {
   const motorSozu = Boolean(ilk.soz);
   const baslik = motorSozu ? (ilk.kararAd ?? ilk.ad) : (k?.ad ?? ilk.ad);
   const ima = motorSozu ? ilk.soz : (k?.ima ?? null);
-  const eskiAd = !motorSozu && k && ilk.ad && ilk.ad.toLocaleLowerCase("tr") !== baslik.toLocaleLowerCase("tr") ? ilk.ad : null;
+  const eskiAd = !motorSozu && k && ilk.ad && kucukHarf(ilk.ad) !== kucukHarf(baslik) ? ilk.ad : null;
   const akce = aralik(liste.map((e) => e.akce));
   const divanGucu = aralik(liste.map((e) => e.divanGucu));
   const b = ilk.bekleme;

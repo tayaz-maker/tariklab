@@ -39,8 +39,19 @@ Her PR yalnız kendi bölümünü günceller.
 | Durum bağdaştırıcısı (durumu okuyan tek dosya) | `arayuz/v2/durum-adaptoru.js` | Bugünkü motorla ve motor yığınıyla (`e34b29f2`) çalışıyor; 20 test iki motorda da geçiyor |
 | Başlangıç akışı (Senaryo seç → Şehzade seç → Başla) ve `senaryo.json` | `arayuz/v2/secim.js`, `arayuz/v2/senaryo.json` | Motorun senaryosuna bağlandı (PR #393/#394): ad, açıklama, Sıkı/Esnek akış seçimi, rozet ve zafer oranı, kısa özet, tarih özeti, saray dilinde tanıtım; Divan kartında motorun karar sözü. Motor senaryo vermezse senaryo.json'daki ad ve açıklama; yer tutucu yok (ARAYUZ-V2.md §10) |
 | Divan karar kartları (sade başlık, tek satır etki, bedel, "Eski adı") | `arayuz/v2/sekme.js`, `arayuz/v2/metin.js` | Kuruldu; salt okunur (ARAYUZ-V2.md §11) |
-| Mobil test matrisi (9 boy + incelemeden 568x320 ve 480x320, × 6 durum + 2 yük durumu; davranış denetimleri) | `scripts/fetret-mobil-matris.mjs` | İki motorda da 66/66 durum ve 2 yük durumu temiz, davranış denetimleri geçiyor; öz sınama 12/12. Çok ajanlı incelemenin 16 bulgusu ve iki doğrulama turunun 11 + 10 bulgusu ve dördüncü turun 4 ipucu bulgusu (artı dokunmatikte açık kalan ipucu) düzeltildi; açık kalanlar ARAYUZ-V2.md §8.3'te. CI'a eklenmedi (iş akışı proje sahibinde) |
+| Mobil test matrisi (9 boy + incelemeden 568x320 ve 480x320, × 6 durum + 2 yük durumu; davranış denetimleri) | `scripts/fetret-mobil-matris.mjs` | İki motorda da 66/66 durum ve 2 yük durumu temiz, davranış denetimleri geçiyor; öz sınama 12/12. Çok ajanlı incelemenin 16 bulgusu ve iki doğrulama turunun 11 + 10 bulgusu ve dördüncü turun 4 ipucu bulgusu (artı dokunmatikte açık kalan ipucu) düzeltildi; açık kalanlar ARAYUZ-V2.md §8.3'te. Sürüm 3'ten beri `--dil tr|en|pl` ve CI'da üç dilde (`fetret-quality.yml`, `mobile` işi) |
 | Bağlama (eski arayüzün yerine) ve Fable'ın panellerini şıklaştırma | — | Motor yığını main'e birleşince |
+
+## Sürüm 3 (dal `fetret/surum-3`): nerede kaldım
+
+Son güncelleme: 9 Aralık 2026. Görev: dil (Faz A), içerik (Faz B), içerik çevirisi (Faz C). Tek oturum, alt ajan yok.
+
+| Faz | Durum |
+|---|---|
+| A. Arayüz dili | **Kod tamam, yayın bekliyor.** Tek sözlük: `arayuz/v2`'nin ~270 satır içi dizgisi ve `metin.js`'in 173 anahtarı `dil/tr|en|pl.json`'a taşındı (797'şer anahtar, `sozlukSorunlari` boş); `metin.js` yalnız köprü. Dil seçici açılış ekranında ve Menü > Ayarlar'da (`dil-secici.js`), tercih `tariklab.fetret.dil`, `?dil=` çalışıyor, `<html lang>` güncelleniyor, dil değişince oyun aynı yerden sürüyor. EN/PL arayüz çevirisi (Lehçe çoğullar one/few/many/other). Harita yazıları (Güçler, il kartı, lejant, kipler) sözlükte. İçerik katmanı `veri/ceviri/en|pl.json`: senaryolar, zorluklar, makamlar, özellikler, siyasetler, hizipler, 48 hedef, kişi/il adları (kayıttaki `ad.en|pl`). Anlatıcı dili taşıyor (istem ve motor denetimi dile göre). Yazı tiplerinde Lehçe harfler tam (yedek gerekmedi). Testler: `arayuz/v2`'de Türkçe sabit taraması, içerik katmanı testi, anlatı dili testleri; mobil matris `--dil` ile üç dilde. Ekran görüntüleri `surum-3/` (üç dil × 390x844 ve 1440x900; seçim ve karar). Bilinen eksik: motorun günlük/haber/döküm cümleleri Türkçe; kartlar Faz C'ye dek Türkçe |
+| Küçük işler | `portre_esleme.json` `donusmeyen` yalnız `tip.yeniceri.2` (test dosyalarla uyuşmayı denetliyor). Mobil matris CI'a eklendi (`fetret-quality.yml` `mobile` işi, tr/en/pl) |
+| B. İçerik (45 → 90 rastgele olay, 40 kişisel olay, görseller, 300 oyunluk denge) | Başlanmadı |
+| C. İçerik çevirisi (306+ kart, 28 karar sözü, 74 kişi sözü ve tanıtımı, tarihOzeti, sarayTanitimi, epilog, "Tarihte" notları) | Başlanmadı; katman ve test hazır (Faz A) |
 
 ## Sürüm 2 (dal `fetret/surum-2`): nerede kaldım
 
@@ -134,7 +145,7 @@ Sürüm 2'de bilinen sınırlar (hata değil, sonraki iş):
 - Reddedilen altı simgenin (gemi, entrika, miras, piyade, suvari, ulak) yerinde yakın anlamlı boyalı simge ya da çizgi
   simge duruyor; Grok'tan yeniden çizim gelince takıma eklenir (`ARAYUZ-DENETIM.md`).
 - `tip.yeniceri.2` yeniden çizimi çağ dışı kıyafet yüzünden reddedildi; yeniçeri tipi iki çeşitle kalır (düzeltme cümlesi `surum-2/YENIDEN-DENETIM.md` içinde).
-- Veri koluna not: `docs/fetret/data/portre_esleme.json` içindeki `donusmeyen` listesi eski; dokuz dosyadan sekizi artık `varlik/portre/` altında, yalnız `tip.yeniceri.2` yok. Liste bu kolda değiştirilmedi.
+- ~~Veri koluna not: `donusmeyen` listesi eski.~~ Sürüm 3'te düzeltildi: liste yalnız `tip.yeniceri.2`; `fetret-motor-karakter.test.mjs` listenin dosyalarla uyuştuğunu denetler.
 - Paylaşım kartı `og.webp` WebP'dir (plandaki biçim); WebP göstermeyen bir önizleyici çıkarsa aynı kırpımdan JPEG üretmek tek satırlık iştir (`scripts/fetret-yeniden-donustur.py`).
 
 Faz 5'ten önce: `data/kronoloji.json` ile Tarihî Senaryo olay/karar tarihlerinin hafif denetimi.

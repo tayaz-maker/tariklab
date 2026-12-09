@@ -102,15 +102,18 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   `docs/fetret/data/kronoloji.json` kayıtlarından alınarak PR-1f'te girilecek; motor sınama kartlarıyla sınanıyor.
 - PR-1c'de bilerek yapılmayan: mevsim başı kart çekilişinin güne yayılması. "Tur tur" oynayan oyuncuyu her mevsim
   birkaç kez durduracağı için çekiliş mevsim başında kaldı; yıl içi sürprizi rastgele ve tetikli olaylar sağlıyor.
-- **Dil altyapısı (PR-1a devamı):** `motor/cekirdek/ceviri.js` (saf çekirdek) ve `arayuz/dil.js`. Sözlükler
-  `public/games/fetret/dil/tr.json`, `en.json`, `pl.json` (78 anahtar): düz anahtar → metin ya da çoğul biçimleri
-  (`Intl.PluralRules` kategorileri; Lehçe one/few/many/other). Türkçe kaynak dildir; eksik anahtar Türkçeye düşer.
+- **Dil altyapısı (PR-1a devamı; sürüm 3'te açıldı):** `motor/cekirdek/ceviri.js` (saf çekirdek) ve `arayuz/dil.js`.
+  Sözlükler `public/games/fetret/dil/tr.json`, `en.json`, `pl.json` (797'şer anahtar; 567'si arayüz v2'nin, `v2.` önekli):
+  düz anahtar → metin ya da çoğul biçimleri (`Intl.PluralRules` kategorileri; Lehçe one/few/many/other). Türkçe kaynak
+  dildir; eksik anahtar Türkçeye düşer.
   - `sozlukSorunlari` üç sözlüğü denetler: eksik ya da fazla anahtar, boş metin, uyuşmayan yer tutucu, eksik çoğul
     biçimi. Test bunu boş ister (eksik anahtar testi).
-  - Sözlüğe taşınanlar: etki dilinin bütün ipucu kalıpları, etken alanları, süreler, meşruiyet adları, 28 karar adı.
-  - Etkin dil `?dil=en|pl` ile ya da kayıtlı tercihle (`tariklab.fetret.dil`) seçilir. **Dil seçici henüz açılmadı:**
-    arayüz metinlerinin, kartların ve veri adlarının çevirisi içerik işidir (PR-1f); o güne dek yalnız sözlüğe
-    taşınmış parçalar çevrilir.
+  - Etkin dil `?dil=en|pl` ile ya da kayıtlı tercihle (`tariklab.fetret.dil`) seçilir; **dil seçici açık** (açılış
+    ekranı ve Menü > Ayarlar). Arayüz v2'nin bütün metinleri ve harita yazıları sözlükte; oyun verisinin metinleri
+    `veri/ceviri/<dil>.json` katmanıyla çevrilir (sürüm 3 Faz A: mekanik metinler ve adlar; kartlar ve sözler Faz C).
+    Ayrıntı: `gorsel/ARAYUZ-V2.md` §12.
+  - Motorun ürettiği günlük, vakayiname, döküm nedenleri ve haber cümleleri Türkçe kalır (bilinen eksik: cümleler
+    motorda Türkçe eklerle kuruluyor). Anlatıcı (`/api/ai/fetret`) arayüzün dilinde yazar.
 - PR-1a'da kalan: kayıt sürüm 3 (alan adlarının toplu değişimi gerektiğinde), veri şemalarının JSON Schema dökümü.
 - Saatin yalnız tercihleri (hız, biçim, durma ayarları) `tariklab.fetret.saat` anahtarında durur; gün oyun kaydındadır.
 - Saat kuralı: takvim önce bir gün ilerler, sonra varılan gün işlenir; saat bir olayda durduğunda görünen tarih olayın tarihidir.
@@ -209,7 +212,7 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   kaydı verir; aktör penceresindeki "Tarihte kimdi?" bölümü bunu gösterir (`arayuz/panel-kisi.js`). Portre eşlemesi
   `docs/fetret/data/portre_esleme.json` dosyasındadır: 26 kişinin kendi portresi (`kisi.*`), 48 kişinin temsilî tip
   portresi (`tip.<tip>.<1-3>`) var. Dosya adı `<kimlik>.webp`. Oyun henüz görsel yüklemez; panel yalnız kimliği taşır
-  (`data-portre`). Ham sette olup dönüştürülmüş sette olmayan 9 dosya tabloda `donusmeyen` listesindedir.
+  (`data-portre`). Dönüştürülmüş sette olmayan dosyalar tabloda `donusmeyen` listesindedir; sürüm 3'ten beri yalnız `tip.yeniceri.2` (kimseye verilmez; test, listenin dosyalarla uyuştuğunu denetler).
 - **Rastgele olay şeması ve görsel alanı (PR-1f-6):** rastgele olay (`olay: true`, `zorunlu` değil) artık bir
   `kume` taşır (`il_halk`, `ordu`, `saray`, `uc`, `ulema`, `ticaret`, `dis_saray`, `hazine`, `kisisel`); kurgu
   kaynaklı ve `alternatif` etiketli olmak zorundadır. 34 yeni örnek olay yazıldı: her kümede 5 örnek var (toplam 45

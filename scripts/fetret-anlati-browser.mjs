@@ -165,8 +165,9 @@ async function gecerliYazi() {
   assert.equal(await ses.locator(".anlati-soz").innerText(), SAHTE_YAZI.ses.soz);
   assert.match(await ses.locator('[data-is="anlati-kaynak"]').innerText(), /yapay zekâ kalemi/);
   assert.equal(o.anlati.cagrilar.length, 1);
-  // İstek yalnız tür ve olgu kartını taşır: sistem istemi, model adı ya da kayıt dosyası gitmez.
-  assert.deepEqual(Object.keys(o.anlati.cagrilar[0].govde).sort(), ["olgular", "tur"]);
+  // İstek yalnız tür, dil ve olgu kartını taşır: sistem istemi, model adı ya da kayıt dosyası gitmez.
+  assert.deepEqual(Object.keys(o.anlati.cagrilar[0].govde).sort(), ["dil", "olgular", "tur"]);
+  assert.equal(o.anlati.cagrilar[0].govde.dil, "tr");
   assert.equal(o.anlati.cagrilar[0].govde.tur, "ses");
   assert.ok(JSON.stringify(o.anlati.cagrilar[0].govde).length < 6000);
   assert.equal((await o.oyun()).anlati.toplam, 1, "çağrı sayacı kayıtta tutulmalı");
@@ -307,7 +308,7 @@ async function dusmanYazi() {
   assert.equal(o.anlati.cagrilar.length, 2);
   // Oyuncu yazısı sunucuya yalnız veri alanında gider.
   for (const c of o.anlati.cagrilar) {
-    assert.deepEqual(Object.keys(c.govde).sort(), ["olgular", "oyuncuMetni", "tur"]);
+    assert.deepEqual(Object.keys(c.govde).sort(), ["dil", "olgular", "oyuncuMetni", "tur"]);
     assert.ok(!JSON.stringify(c.govde.olgular).includes("9999"), "oyuncu yazısı olgu kartına karışmamalı");
   }
   // b) Düşman ses çıktısı (İngilizce, bağlantı, olmayan sayı): atılır, hazır söz kalır.

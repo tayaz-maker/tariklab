@@ -18,6 +18,7 @@
 //      düğmelere bağlanır. DOM öğesi sayısı SVG haritanın onda birinden azdır.
 // Hesap yardımcıları (sahiplik, fiilî kontrol, hak iddiası, güç adlarının yeri) harita-v3-guc.js'ten aynen kullanılır.
 import { sayi } from "./parcalar.js";
+import { t } from "./dil.js";
 import { ilGeliri } from "../motor/durum.js";
 import * as motor from "../motor/index.js";
 import * as savas from "../motor/savas.js";
@@ -347,21 +348,21 @@ function notKur(H) {
   const satir = (sinif, metin) => hEl("li", {}, ornek(sinif), hEl("span", { textContent: metin }));
   const liste = hEl("ul", { className: "h3-lejant" });
   const govde = hEl("div", { className: "h3-not-govde" }, liste);
-  const not = hEl("details", { className: "h3-not" }, hEl("summary", { textContent: "Sınırlar yaklaşıktır" }), govde);
+  const not = hEl("details", { className: "h3-not" }, hEl("summary", { textContent: t("harita.notBaslik") }), govde);
   let kuruldu = false;
   not.addEventListener("toggle", () => {
     if (!not.open || kuruldu) return;
     kuruldu = true;
     liste.append(
-      satir("ht-lejant-devlet", "Devlet sınırı: kalın koyu çizgi; boya sınır boyunca koyulaşır"),
-      satir("ht-lejant-ic", "İç sınır: aynı sahibin illeri arasında, ince"),
-      satir("ht-lejant-altin", "Altın çizgi: Osmanlı hanedanının toprakları (dört şehzade)"),
-      satir("ht-lejant-serit", "Şeritli il: sahibi başka, fiilen elinde tutan başka"),
-      satir("ht-lejant-iddia", "Kesikli sınır: hak iddia edilen, isyanda ya da sahipsiz il"),
-      satir("ht-lejant-bos", "Sahipsiz il: boyanmamış parşömen"),
-      satir("ht-lejant-yaklasik", "Yaklaşık sınır: kaynak kesin çizgi vermiyor"),
-      satir("ht-lejant-belirsiz", "Belirsiz: kayıt yok ya da doğrulanamadı"),
-      satir("ht-lejant-yol", "Tarihî geçiş: güzergâh yaklaşık"),
+      satir("ht-lejant-devlet", t("harita.lejant.devlet")),
+      satir("ht-lejant-ic", t("harita.lejant.ic")),
+      satir("ht-lejant-altin", t("harita.lejant.altin")),
+      satir("ht-lejant-serit", t("harita.lejant.serit")),
+      satir("ht-lejant-iddia", t("harita.lejant.iddia")),
+      satir("ht-lejant-bos", t("harita.lejant.sahipsiz")),
+      satir("ht-lejant-yaklasik", t("harita.lejant.yaklasik")),
+      satir("ht-lejant-belirsiz", t("harita.lejant.belirsiz")),
+      satir("ht-lejant-yol", t("harita.lejant.gecis")),
     );
     const notlar = H.tarihNotlari ?? [];
     if (notlar.length)
@@ -369,7 +370,7 @@ function notKur(H) {
         hEl(
           "dl",
           { className: "h3-tarih-notlari" },
-          ...notlar.flatMap((n) => [hEl("dt", { textContent: n.konu }), hEl("dd", { textContent: n.metin }, n.kaynak || n.guven ? hEl("small", { textContent: [n.kaynak, n.guven && `güven ${n.guven}`].filter(Boolean).join("; ") }) : null)]),
+          ...notlar.flatMap((n) => [hEl("dt", { textContent: n.konu }), hEl("dd", { textContent: n.metin }, n.kaynak || n.guven ? hEl("small", { textContent: [n.kaynak, n.guven && t("harita.guven", { n: n.guven })].filter(Boolean).join("; ") }) : null)]),
         ),
       );
   });
@@ -490,7 +491,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   // ---------------------------------------------------------------- sayfa öğeleri
   const kok = hEl("div", { className: "harita harita-tuval", tabIndex: 0 });
   kok.setAttribute("role", "group");
-  kok.setAttribute("aria-label", "Rumeli ve Anadolu haritası. Ok tuşlarıyla kaydır, artı ve eksiyle yakınlaştır.");
+  kok.setAttribute("aria-label", t("harita.etiket"));
   kok.dataset.lod = "0";
   kok.dataset.mod = "siyasi";
   kok.dataset.bosta = "0";
@@ -927,14 +928,14 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       sm.il[id] = { boya, desen: siyasiKip && tekElde && !b.asi && G.GUC[b.sahip]?.desen ? b.sahip : null, guc: b.sahip ?? "" };
 
       let ek = "";
-      if (mod === "gelir") ek = `${sayi(ilGeliri(durum, veri, id))} akçe${b.yikim ? ` · yıkım ${sayi(b.yikim)}` : ""}`;
-      else if (mod === "kale") ek = `sur ${b.kale}${b.huzursuzluk >= 3 ? ` · huzursuz ${sayi(b.huzursuzluk)}` : ""}`;
+      if (mod === "gelir") ek = [t("harita.ek.gelir", { n: sayi(ilGeliri(durum, veri, id)) }), b.yikim ? t("harita.ek.yikim", { n: sayi(b.yikim) }) : null].filter(Boolean).join(" · ");
+      else if (mod === "kale") ek = [t("harita.ek.sur", { n: b.kale }), b.huzursuzluk >= 3 ? t("harita.ek.huzursuz", { n: sayi(b.huzursuzluk) }) : null].filter(Boolean).join(" · ");
       else if (mod === "sadakat") {
         const bey = veri.beyBolgesi[id];
         ek = bey && durum.aktorler[bey]?.hayatta ? `${veri.aktor[bey].ad.split(" ")[0]} ${Math.round(durum.aktorler[bey].sadakat[durum.oyuncu])}` : "";
-      } else if (mod === "arazi") ek = { ova: "ova", kiyi: "kıyı", dag: "dağlık" }[veri.bolge[id].arazi] ?? "";
+      } else if (mod === "arazi") ek = ["ova", "kiyi", "dag"].includes(veri.bolge[id].arazi) ? t(`harita.arazi.${veri.bolge[id].arazi}`) : "";
       else if (b.asi) ek = b.asi.ad;
-      else if (b.sahip && kontrol && kontrol !== b.sahip) ek = `${G.kisaAd(b.sahip)} · ${G.kisaAd(kontrol)} elinde`;
+      else if (b.sahip && kontrol && kontrol !== b.sahip) ek = t("harita.ek.elinde", { sahip: G.kisaAd(b.sahip), kontrol: G.kisaAd(kontrol) });
       else if (b.sahip && !adliIl.has(id)) ek = G.kisaAd(b.sahip);
       else if (b.sahip) sahipEki.push([id, G.kisaAd(b.sahip)]);
       // Siyasi kipte sahibin adı onun renginin koyu tonunda (küçük yazıda AA için %45).
@@ -1102,7 +1103,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   const gucListe = hEl("ul", { className: "h3-guc-liste" });
   const bolme = kap.getBoundingClientRect();
   const guclerAcik = (bolme.width || innerWidth) >= GUCLER_ACIK_EN_AZ.en && (bolme.height || innerHeight) >= GUCLER_ACIK_EN_AZ.boy;
-  const gucler = hEl("details", { className: "h3-gucler", open: guclerAcik }, hEl("summary", { textContent: "Güçler" }), gucListe);
+  const gucler = hEl("details", { className: "h3-gucler", open: guclerAcik }, hEl("summary", { textContent: t("harita.gucler") }), gucListe);
   const ilKarti = hEl("div", { className: "h3-il-kart", hidden: true, role: "status" });
   // Isı kiplerinde Güçler listesinin yerinde kipin açıklaması durur.
   const kipNotu = hEl("p", { className: "h3-kip-notu", hidden: true });
@@ -1116,7 +1117,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   const otekiGucler = Object.keys(G.GUC).filter((id) => !veri.sehzade[id] && !sarayGucleri.includes(id) && G.GUC[id].renk);
   const sayiYaz = (id) => {
     const x = sonDurum?.sehzadeler[id];
-    sayiYazilari[id].textContent = x && !x.hayatta ? "öldü" : ilSayilari[id] ? `${ilSayilari[id]} il` : x ? "ilsiz" : "";
+    sayiYazilari[id].textContent = x && !x.hayatta ? t("harita.oldu") : ilSayilari[id] ? t("harita.ilSayisi", { n: ilSayilari[id], adet: ilSayilari[id] }) : x ? t("harita.ilsiz") : "";
   };
   const listeSatiri = (id) => {
     const sayiEl = hEl("span", { className: "h3-guc-sayi" });
@@ -1134,12 +1135,12 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     if (listeKuruldu || !gucler.open) return;
     listeKuruldu = true;
     const otekiListe = hEl("ul", { className: "h3-guc-liste" });
-    const oteki = hEl("details", { className: "h3-guc-oteki" }, hEl("summary", { textContent: `Öteki komşular (${otekiGucler.length})` }), otekiListe);
+    const oteki = hEl("details", { className: "h3-guc-oteki" }, hEl("summary", { textContent: t("harita.oteki", { n: otekiGucler.length }) }), otekiListe);
     oteki.addEventListener("toggle", () => oteki.open && !otekiListe.firstChild && otekiListe.append(...otekiGucler.map(listeSatiri)));
     gucListe.append(
-      hEl("li", { className: "h3-guc-grup", textContent: "Şehzadeler" }),
+      hEl("li", { className: "h3-guc-grup", textContent: t("harita.grup.sehzadeler") }),
       ...veri.sehzadeSirasi.map(listeSatiri),
-      hEl("li", { className: "h3-guc-grup", textContent: "Beylikler ve devletler" }),
+      hEl("li", { className: "h3-guc-grup", textContent: t("harita.grup.beylikler") }),
       ...sarayGucleri.map(listeSatiri),
       hEl("li", {}, oteki),
     );
@@ -1177,15 +1178,15 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     const kus = G.kusatan(durum, id);
     const iddia = G.iddiaEdenler(durum, id);
     const saray = G.sarayi(id);
-    const adi = (x) => (x === "asi" ? (b.asi?.ad ?? d?.kontrol.kim ?? "İsyancılar") : x ? G.gucAdi(x) : "Yok");
+    const adi = (x) => (x === "asi" ? (b.asi?.ad ?? d?.kontrol.kim ?? t("harita.asi")) : x ? G.gucAdi(x) : t("harita.yok"));
     const satirlar = [
-      ["Sahip", b.sahip, b.sahip ? (d?.hukumdar ?? G.gucAdi(b.sahip)) : "Sahipsiz"],
-      ["Kontrol eden", k, adi(k)],
-      kus ? ["Kuşatan", kus, G.gucAdi(kus)] : null,
-      ["Hak iddia eden", null, iddia.length ? iddia.join(", ") : "Yok"],
-      saray.length ? ["Sarayı burada", saray.length === 1 ? saray[0] : null, saray.map(G.gucAdi).join(", ")] : null,
+      [t("harita.kart.sahip"), b.sahip, b.sahip ? (d?.hukumdar ?? G.gucAdi(b.sahip)) : t("harita.kart.sahipsiz")],
+      [t("harita.kart.kontrol"), k, adi(k)],
+      kus ? [t("harita.kart.kusatan"), kus, G.gucAdi(kus)] : null,
+      [t("harita.kart.iddia"), null, iddia.length ? iddia.join(", ") : t("harita.yok")],
+      saray.length ? [t("harita.kart.saray"), saray.length === 1 ? saray[0] : null, saray.map(G.gucAdi).join(", ")] : null,
     ].filter(Boolean);
-    const baslik = d?.payitaht ? `${veri.bolge[id].ad} · payitaht` : veri.bolge[id].ad;
+    const baslik = d?.payitaht ? t("harita.kart.payitaht", { ad: veri.bolge[id].ad }) : veri.bolge[id].ad;
     const imza = JSON.stringify([baslik, satirlar]);
     ilKarti.hidden = false;
     if (imza === kartImzasi) return;

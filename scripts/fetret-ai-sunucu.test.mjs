@@ -171,3 +171,9 @@ test("rota: aynı kökenden POST, boyut sınırı, önbelleksiz yanıt, model ç
   assert.match(agac, /import \{ Route as ApiAiFetretRouteImport \} from '\.\/routes\/api\.ai\.fetret'/);
   assert.match(agac, /ApiAiFetretRoute: ApiAiFetretRoute,/);
 });
+
+test("anlatı ucu dili taşır: istem isteğin diline göre kurulur, bilinmeyen dil reddedilir", async () => {
+  assert.deepEqual(istegiAyikla({ tur: "ses", olgular: { a: 1 }, dil: "pl", fazla: 1 }), { tur: "ses", olgular: { a: 1 }, dil: "pl" });
+  assert.equal(istegiAyikla({ tur: "ses", olgular: { a: 1 }, dil: "xx" }), null);
+  assert.deepEqual(istegiAyikla({ tur: "ses", olgular: { a: 1 } }), { tur: "ses", olgular: { a: 1 } }, "dil yoksa alan eklenmez (Türkçe)");
+});

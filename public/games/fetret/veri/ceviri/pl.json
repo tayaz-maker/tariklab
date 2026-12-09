@@ -1,0 +1,621 @@
+{
+ "_aciklama": "FETRET içerik çevirisi (pl). Biçim oyun verisini izler; kimlikli diziler kimliğe göre nesnedir. Yalnız metin alanları yazılır (arayuz/v2/durum-adaptoru.js icerikCevirisiUygula). Faz A: oyun mekaniği metinleri, kişi ve yer adları; kartlar, sözler ve tarih notları sonraki adımda.",
+ "oyun": {
+  "senaryolar": {
+   "tarihi": {
+    "ad": "Scenariusz historyczny",
+    "aciklama": "Nazajutrz po klęsce pod Ankarą: każdy książę zaczyna tam, gdzie postawiła go historia, z siłą, jaką mu dała. Trudność zależy od wybranego księcia.",
+    "sehzadeler": {
+     "suleyman": {
+      "ozet": "Pan Rumelii i dostojników państwa; w Edirne. Zaczyna najsilniejszy i zbiera najwięcej wrogów."
+     },
+     "mehmed": {
+      "ozet": "W Amasyi i Tokacie, wśród turkmeńskich bejów krainy Rum. Zaczyna skromnie, rośnie pewnie."
+     },
+     "musa": {
+      "ozet": "Książę zostawiony w rękach Timura; nie ma ani prowincji, ani wojska. Jego droga wiedzie przez Germiyan, Candar i Wołoszczyznę."
+     },
+     "isa": {
+      "ozet": "W Bursie i Karesi, ściśnięty między dwoma starszymi braćmi. W historii pierwszy z braci, który odpadł."
+     }
+    }
+   },
+   "alternatif": {
+    "ad": "Historia alternatywna",
+    "aciklama": "Czterech książąt zaczyna z podobną siłą, inaczej rozłożoną. Ten ze słabością dostaje szersze ziemie, ten z atutem — mniejsze. To reguła gry; w historii tak nie było.",
+    "sehzadeler": {
+     "suleyman": {
+      "ozet": "Pan Tracji, cieśnin i Salonik: bogate prowincje, tłumny dwór; chłodne stosunki z gazi."
+     },
+     "mehmed": {
+      "ozet": "Bej Amasyi i Tokatu: dwie mocne twierdze, zręczny wódz, wierni Turkmeni; małe ziemie."
+     },
+     "musa": {
+      "ozet": "Książę zachodniej Rumelii i bejów pogranicza: wielu zagończyków, mało porządku."
+     },
+     "isa": {
+      "ozet": "Pan zachodniej Anatolii od Bursy po Ankarę: najszersze ziemie, najmniej doświadczenia wojennego; sąsiedzi z każdej strony."
+     }
+    }
+   }
+  },
+  "zorluklar": {
+   "celebi": {
+    "ad": "Czelebi (łatwy)"
+   },
+   "sehzade": {
+    "ad": "Książę (zwykły)"
+   },
+   "padisah": {
+    "ad": "Padyszach (trudny)"
+   }
+  },
+  "makamlar": {
+   "vezir": {
+    "ad": "Wezyr",
+    "etki": "Każdy punkt zarządu podnosi dochód o 3%."
+   },
+   "kazasker": {
+    "ad": "Kadiasker",
+    "etki": "Wzmacnia poparcie Ulemów; gdy jest uczony, obniża próg fatwy."
+   },
+   "beylerbeyi": {
+    "ad": "Bejlerbej",
+    "etki": "Każdy punkt wojny podnosi siłę w bitwie o 2%."
+   },
+   "subasi": {
+    "ad": "Subasza",
+    "etki": "Przyspiesza twoje intrygi i ujawnia intrygi przeciw tobie."
+   }
+  },
+  "ozellikler": {
+   "sadik": {
+    "ad": "Wierny",
+    "aciklama": "Niełatwo porzuca swego pana; jego wierność zmienia się powoli."
+   },
+   "donek": {
+    "ad": "Chwiejny",
+    "aciklama": "Staje po stronie, z której wieje wiatr; jego wierność jest zmienna."
+   },
+   "hirsli": {
+    "ad": "Ambitny",
+    "aciklama": "Chce urzędu; pozostawiony bez niego, obraża się."
+   },
+   "tamahkar": {
+    "ad": "Chciwy",
+    "aciklama": "Łasy na dary i pełny skarbiec."
+   },
+   "gazi": {
+    "ad": "Gazi",
+    "aciklama": "Pragnie świętej wojny; nie lubi układów z chrześcijańskimi potęgami."
+   },
+   "dindar": {
+    "ad": "Pobożny",
+    "aciklama": "Słucha słowa ulemów; nie zapomina bratniej krwi."
+   },
+   "kindar": {
+    "ad": "Pamiętliwy",
+    "aciklama": "Długo trwa i jego życzliwość, i jego uraza."
+   },
+   "temkinli": {
+    "ad": "Ostrożny",
+    "aciklama": "Staje u boku silniejszego."
+   },
+   "magrur": {
+    "ad": "Wyniosły",
+    "aciklama": "Nie lubi chylić czoła; słabego władcy nie uznaje."
+   },
+   "halkci": {
+    "ad": "Człowiek ludu",
+    "aciklama": "Liczy na poparcie ludu; z dostojnikami dworu żyje chłodno."
+   },
+   "comert": {
+    "ad": "Hojny",
+    "aciklama": "Jego dary zjednują więcej serc.",
+    "dayanak": "Interpretacja gry."
+   },
+   "zevke_duskun": {
+    "ad": "Lubiący uciechy",
+    "aciklama": "Gdy umrze jego zdolny wezyr, skłonny jest porzucić sprawy.",
+    "dayanak": "Kronikarze ukazują Sulejmana w Edirne pośród uciech i biesiad (WP-EDIRNE1410, WP-SULEYMAN)."
+   },
+   "sulhsever": {
+    "ad": "Miłujący pokój",
+    "aciklama": "Jego posłów lepiej przyjmują; gazi trzymają się od niego z dala.",
+    "dayanak": "Traktat z 1403 roku i późniejsza polityka pokoju (WP-GALLIPOLI)."
+   },
+   "sabirli": {
+    "ad": "Cierpliwy",
+    "aciklama": "Po klęsce jego prawomocność słabiej się chwieje.",
+    "dayanak": "Interpretacja gry."
+   },
+   "adil": {
+    "ad": "Sprawiedliwy",
+    "aciklama": "Jego Dywan bardziej zadowala lud i ulemów.",
+    "dayanak": "Interpretacja gry."
+   },
+   "sert": {
+    "ad": "Surowy",
+    "aciklama": "Kochają go zagończycy i lud; starzy bejowie i wezyrowie się go obawiają.",
+    "dayanak": "Przekazy mówią, że oparł się na zagończykach, surowo obchodził się z chrześcijańskimi sąsiadami i że bejowie go opuścili (WP-SELYMBRIA, TDV-FETRET)."
+   },
+   "gazi_sehzade": {
+    "ad": "Książę gazi",
+    "aciklama": "Jego zagony przynoszą więcej łupu.",
+    "dayanak": "Interpretacja gry."
+   },
+   "gururlu": {
+    "ad": "Dumny",
+    "aciklama": "Ufa swemu starszeństwu; jego propozycje układu trudniej zyskują zgodę.",
+    "dayanak": "Interpretacja gry."
+   }
+  },
+  "siyasetler": {
+   "akin_serbest": {
+    "ad": "Wolne zagony na pograniczu",
+    "aciklama": "Bejowie zagończyków uderzają na granicę, jak chcą. Gazi i bejowie pogranicza są zadowoleni; chrześcijańscy sąsiedzi stają się wrogami."
+   },
+   "ahde_vefa": {
+    "ad": "Dochowanie układów",
+    "aciklama": "Układy z chrześcijańskimi sąsiadami są skrupulatnie przestrzegane. Posłowie i kupcy są zadowoleni; gazi szemrzą."
+   },
+   "kul_ocagi": {
+    "ad": "Wzmocnij wojska dworskie",
+    "aciklama": "Rośnie liczba żołdowych wojsk dworskich. Wojsko lepiej walczy, ale więcej kosztuje; bejowie pogranicza nie lubią silnego centrum."
+   },
+   "timar_bollugu": {
+    "ad": "Szerokie timary dla bejów",
+    "aciklama": "Bejom rozdaje się hojnie timary. Bejowie są związani z tobą; do skarbca wpływa mniej."
+   },
+   "vakif_muafiyeti": {
+    "ad": "Zwolnienia dla fundacji",
+    "aciklama": "Fundacje medres i zawiji są zwolnione z podatku. Poparcie ulemów rośnie; dochód spada."
+   },
+   "avariz": {
+    "ad": "Nadzwyczajne daniny",
+    "aciklama": "Pod pretekstem wojny bez przerwy ściąga się dodatkowe podatki. Skarbiec się napełnia; lud jest gnębiony, w prowincjach rosną niepokoje."
+   },
+   "esnaf_berati": {
+    "ad": "Przywileje dla achich i cechów",
+    "aciklama": "Rzemieślnicy i achi miast dostają przywileje. Lud i kupcy są zadowoleni; dochód nieco spada."
+   },
+   "garibe_arka": {
+    "ad": "Wspieraj chłopa i ubogiego",
+    "aciklama": "Skarga wieśniaka i ubogiego staje przed słowem beja. Lud jest z tobą związany; ulemowie i starzy bejowie się ochładzają."
+   }
+  },
+  "hizipler": {
+   "hanedan": {
+    "ad": "Dynastia i dwór",
+    "aciklama": "Wezyrowie, bejowie dworscy i ludzie dworu. Patrzą, kto zasiada na tronie, na stolicę i na bratnią krew.",
+    "talepler": {
+     "makam": {
+      "ad": "Obsadź pusty urząd",
+      "metin": "Niech żadna sprawa Dywanu nie zostaje bez pana; posadź godnego człowieka na jednym z urzędów."
+     },
+     "ihsan": {
+      "ad": "Obdaruj ludzi dworu",
+      "metin": "Zjednaj darem jednego ze swoich wezyrów lub bejów."
+     }
+    }
+   },
+   "ulema": {
+    "ad": "Ulemowie",
+    "aciklama": "Kadiowie, nauczyciele medres i szejkowie. Patrzą na fundacje, na sprawiedliwość i na to, z kim zawierasz układy.",
+    "talepler": {
+     "vakif": {
+      "ad": "Ufunduj fundację",
+      "metin": "Ufunduj w jednej z prowincji meczet, medresę i kuchnię dla ubogich."
+     },
+     "divan": {
+      "ad": "Zwołaj Dywan, wymierz sprawiedliwość",
+      "metin": "Zwołaj Dywan; niech sprawy zostaną rozpatrzone, a prawo znajdzie swoje miejsce."
+     }
+    }
+   },
+   "gazi": {
+    "ad": "Gazi",
+    "aciklama": "Bejowie pogranicza i zagończycy. Patrzą na zagony, zwycięstwa i łupy.",
+    "talepler": {
+     "akin": {
+      "ad": "Pozwól na zagon",
+      "metin": "Zagończycy osiodłali konie; wyślij zagon za granicę."
+     },
+     "ihsan": {
+      "ad": "Obdaruj bejów pogranicza",
+      "metin": "Zjednaj darem jednego z bejów pogranicza."
+     }
+    }
+   },
+   "halk": {
+    "ad": "Lud",
+    "aciklama": "Mieszczanie, wieśniacy i rzemieślnicy. Patrzą na ciężar podatków, na grabież i na sprawiedliwość.",
+    "talepler": {
+     "divan": {
+      "ad": "Zwołaj Dywan, wysłuchaj skarg",
+      "metin": "Zwołaj Dywan; niech poddani zaniosą swe skargi przed władcę."
+     },
+     "han": {
+      "ad": "Zbuduj karawanseraj i bedesten",
+      "metin": "Zbuduj w jednej z prowincji karawanseraj i kryty targ; niech bazar ożyje."
+     }
+    }
+   }
+  },
+  "hedefler": {
+   "s1": {
+    "ad": "Porządek w Edirne",
+    "aciklama": "Obsadź co najmniej trzy z czterech urzędów Dywanu."
+   },
+   "s2": {
+    "ad": "Wygraj przy stole",
+    "aciklama": "Zawrzyj układ lub więź małżeńską z co najmniej dwiema chrześcijańskimi potęgami."
+   },
+   "s3": {
+    "ad": "Okiełznaj pogranicze",
+    "aciklama": "Miej po swojej stronie jednocześnie Ewrenosa, Paszę Jigita i Mihaloğlu."
+   },
+   "s4": {
+    "ad": "Bursa, tron przodków",
+    "aciklama": "Zdobądź Bursę."
+   },
+   "s5": {
+    "ad": "Brzeg anatolijski",
+    "aciklama": "Utrzymaj co najmniej cztery prowincje w Anatolii."
+   },
+   "s6": {
+    "ad": "Serca gazi",
+    "aciklama": "Podnieś prawomocność wśród Gazi do 55."
+   },
+   "s7": {
+    "ad": "Ostatni rywal",
+    "aciklama": "Niech przy życiu zostanie ci tylko jeden brat."
+   },
+   "s8": {
+    "ad": "Emir obu brzegów",
+    "aciklama": "Utrzymaj czternaście prowincji."
+   },
+   "m1": {
+    "ad": "Zbierz krainę Rum",
+    "aciklama": "Utrzymaj Amasyę i Tokat-Sivas, a Mezid Bej niech przejdzie na twoją stronę."
+   },
+   "m2": {
+    "ad": "Brama Ankary",
+    "aciklama": "Zdobądź Ankarę."
+   },
+   "m3": {
+    "ad": "Powinowaci Dulkadiru",
+    "aciklama": "Zawrzyj więź małżeńską lub układ z Dulkadirydami."
+   },
+   "m4": {
+    "ad": "Wstąpienie na tron w Bursie",
+    "aciklama": "Zdobądź Bursę i ogłoś się władcą."
+   },
+   "m5": {
+    "ad": "Zbierz Anatolię",
+    "aciklama": "Utrzymaj co najmniej siedem prowincji w Anatolii."
+   },
+   "m6": {
+    "ad": "Uspokój bejliki",
+    "aciklama": "Zawrzyj układ lub więź małżeńską z co najmniej dwoma bejlikami Anatolii."
+   },
+   "m7": {
+    "ad": "Otwórz cieśninę",
+    "aciklama": "Znajdź przyjaciela, który da ci okręty, albo zdobądź Gallipoli."
+   },
+   "m8": {
+    "ad": "Postaw stopę w Rumelii",
+    "aciklama": "Utrzymaj jedną prowincję w Rumelii."
+   },
+   "u1": {
+    "ad": "Wyjdź spod opieki",
+    "aciklama": "Utrzymaj prowincję we własnym imieniu."
+   },
+   "u2": {
+    "ad": "Za Dunajem",
+    "aciklama": "Zawrzyj układ lub więź małżeńską z Wołoszczyzną."
+   },
+   "u3": {
+    "ad": "Serce zagończyków",
+    "aciklama": "Przeciągnij na swoją stronę Mihaloğlu Mehmeda Beja."
+   },
+   "u4": {
+    "ad": "Bejowie pogranicza przy tobie",
+    "aciklama": "Miej po swojej stronie co najmniej trzech spośród: Ewrenos, Pasza Jigit, Mihaloğlu i Sinan Bej."
+   },
+   "u5": {
+    "ad": "Tron Edirne",
+    "aciklama": "Zdobądź Edirne."
+   },
+   "u6": {
+    "ad": "Modlitwa szejka",
+    "aciklama": "Uczyń Szejcha Bedreddina kadiaskerem."
+   },
+   "u7": {
+    "ad": "U bram Konstantynopola",
+    "aciklama": "Trzymając Edirne i Gallipoli, zbierz co najmniej sześćdziesiąt oddziałów."
+   },
+   "u8": {
+    "ad": "Pan obu brzegów",
+    "aciklama": "Utrzymaj sześć prowincji w Rumelii i jedną w Anatolii."
+   },
+   "i1": {
+    "ad": "Utrzymaj Bursę",
+    "aciklama": "Jesienią 1404 roku wciąż trzymaj Bursę."
+   },
+   "i2": {
+    "ad": "Ramię w ramię z bejami",
+    "aciklama": "Zawrzyj układ lub więź małżeńską z co najmniej dwoma bejlikami Anatolii."
+   },
+   "i3": {
+    "ad": "Moneta i chutba",
+    "aciklama": "Ogłoś się władcą."
+   },
+   "i4": {
+    "ad": "Sultanönü i Kocaeli",
+    "aciklama": "Zdobądź Eskişehir i Kocaeli."
+   },
+   "i5": {
+    "ad": "Zatrzymaj Mehmeda",
+    "aciklama": "Wygraj bitwę z Mehmedem Czelebim."
+   },
+   "i6": {
+    "ad": "Zachodnia Anatolia jest twoja",
+    "aciklama": "Utrzymaj Bursę, Karesi, Kocaeli, Eskişehir i Bolu."
+   },
+   "i7": {
+    "ad": "Odwróć los",
+    "aciklama": "Dożyj jesieni 1407 roku."
+   },
+   "i8": {
+    "ad": "Pan Anatolii",
+    "aciklama": "Utrzymaj co najmniej siedem prowincji w Anatolii."
+   },
+   "s9": {
+    "ad": "Twierdza Ankary",
+    "aciklama": "Zdobądź Ankarę."
+   },
+   "s10": {
+    "ad": "Odeprzyj Musę",
+    "aciklama": "Wygraj bitwę w polu z Musą."
+   },
+   "s11": {
+    "ad": "Pełny skarbiec",
+    "aciklama": "Zgromadź w skarbcu co najmniej 40 akcze."
+   },
+   "s12": {
+    "ad": "Przetrwaj rok 1411",
+    "aciklama": "Bądź wciąż władcą po marcu 1411 roku. W historii Sulejman zmarł w lutym 1411 roku."
+   },
+   "m9": {
+    "ad": "Ulubat",
+    "aciklama": "Wygraj bitwę w polu z Isą do końca 1405 roku."
+   },
+   "m10": {
+    "ad": "Bitwa pod Yenişehir",
+    "aciklama": "Wygraj bitwę w polu z Sulejmanem. W historii Mehmed wycofał się spod Yenişehir bez walki."
+   },
+   "m11": {
+    "ad": "Podziel się z Sulejmanem",
+    "aciklama": "Zawrzyj układ ze starszym bratem Sulejmanem."
+   },
+   "m12": {
+    "ad": "Wcześniej do Edirne",
+    "aciklama": "Zdobądź Edirne do końca 1410 roku. W historii Mehmed wkroczył do Edirne w 1413 roku."
+   },
+   "u9": {
+    "ad": "Pierwsze zwycięstwo",
+    "aciklama": "Wygraj bitwę w polu z Sulejmanem."
+   },
+   "u10": {
+    "ad": "Układ z Wenecją",
+    "aciklama": "Zawrzyj układ lub więź małżeńską z Wenecją."
+   },
+   "u11": {
+    "ad": "Zwycięż pod Çamurlu",
+    "aciklama": "Wygraj bitwę w polu z Mehmedem. W historii Musa został pokonany pod Çamurlu."
+   },
+   "u12": {
+    "ad": "Pokój z bejami",
+    "aciklama": "Po 1412 roku miej wciąż po swojej stronie co najmniej trzech z czterech bejów pogranicza. W historii bejowie opuścili Musę."
+   },
+   "i9": {
+    "ad": "Osiądź w Bursie",
+    "aciklama": "Zdobądź Bursę do końca marca 1403 roku."
+   },
+   "i10": {
+    "ad": "Karesi",
+    "aciklama": "Zdobądź Karesi."
+   },
+   "i11": {
+    "ad": "Ziemie jarłyku",
+    "aciklama": "Trzymaj jednocześnie Bursę i Karesi."
+   },
+   "i12": {
+    "ad": "Wsparcie starszego brata",
+    "aciklama": "Zawrzyj układ ze starszym bratem Sulejmanem."
+   }
+  },
+  "sehzadeler": {
+   "suleyman": {
+    "ad": "Emir Sulejman"
+   },
+   "mehmed": {
+    "ad": "Mehmed Czelebi"
+   },
+   "musa": {
+    "ad": "Musa Czelebi"
+   },
+   "isa": {
+    "ad": "Isa Czelebi"
+   }
+  },
+  "aile": {
+   "kasim": {
+    "ad": "Kasım Czelebi"
+   },
+   "fatma": {
+    "ad": "Fatma Hatun"
+   },
+   "orhan": {
+    "ad": "Orhan Czelebi"
+   },
+   "murad": {
+    "ad": "Murad"
+   }
+  },
+  "aktorler": {
+   "candarli_ali": {
+    "ad": "Czandarly Ali Pasza"
+   },
+   "candarli_ibrahim": {
+    "ad": "Czandarly Ibrahim Pasza"
+   },
+   "bayezid_pasa": {
+    "ad": "Bajazyd Pasza z Amasyi"
+   },
+   "imamzade_halil": {
+    "ad": "Imamzade Halil Pasza"
+   },
+   "kor_sah_melik": {
+    "ad": "Kör Szah Melik"
+   },
+   "eyne_bey": {
+    "ad": "Ejne Bej"
+   },
+   "hasan_aga": {
+    "ad": "Hasan Aga, aga janczarów"
+   },
+   "koyun_musasi": {
+    "ad": "Kojun Musasy"
+   },
+   "evrenos": {
+    "ad": "Ewrenos Bej"
+   },
+   "mihaloglu_mehmed": {
+    "ad": "Mihaloğlu Mehmed Bej"
+   },
+   "pasa_yigit": {
+    "ad": "Pasza Jigit Bej"
+   },
+   "sinan_bey": {
+    "ad": "Sinan Bej z Trikali"
+   },
+   "sari_timurtas": {
+    "ad": "Sary Timurtasz Pasza"
+   },
+   "umur_bey": {
+    "ad": "Umur Bej, syn Timurtasza Paszy"
+   },
+   "mezid_bey": {
+    "ad": "Mezid Bej"
+   },
+   "seyh_bedreddin": {
+    "ad": "Szejch Bedreddin"
+   },
+   "fazlullah": {
+    "ad": "Fazlullah, kadi Gebze"
+   },
+   "ahmedi": {
+    "ad": "poeta Ahmedi"
+   },
+   "bursa_tuccarlari": {
+    "ad": "Kupcy z Bursy"
+   },
+   "rumeli_tuccarlari": {
+    "ad": "Kupcy z Edirne i Gallipoli"
+   },
+   "bizans": {
+    "ad": "Bizancjum (cesarz Manuel)"
+   },
+   "sirbistan": {
+    "ad": "Serbia (despota Stefan)"
+   },
+   "eflak": {
+    "ad": "Wołoszczyzna (hospodar Mircza)"
+   },
+   "venedik": {
+    "ad": "Wenecja"
+   },
+   "ceneviz": {
+    "ad": "Genua"
+   },
+   "karaman": {
+    "ad": "Karamanidzi (Mehmed Bej)"
+   },
+   "germiyan": {
+    "ad": "Germijanidzi (Jakub II)"
+   },
+   "candar": {
+    "ad": "Candarydzi (Isfendijar Bej)"
+   },
+   "aydin": {
+    "ad": "Izmiroğlu Cüneyd Bej"
+   },
+   "saruhan_mentese": {
+    "ad": "Bejowie Saruchanu i Menteşe"
+   },
+   "dulkadir": {
+    "ad": "Dulkadyrydzi (Nasireddin Mehmed)"
+   }
+  },
+  "bolgeler": {
+   "edirne": {
+    "ad": "Edirne i Tracja",
+    "kisa": "Edirne"
+   },
+   "gelibolu": {
+    "ad": "Gallipoli",
+    "kisa": "Gallipoli"
+   },
+   "filibe": {
+    "ad": "Filibe (Płowdiw)",
+    "kisa": "Filibe"
+   },
+   "sofya": {
+    "ad": "Sofia",
+    "kisa": "Sofia"
+   },
+   "nigbolu": {
+    "ad": "Nikopol i Naddunaje",
+    "kisa": "Nikopol"
+   },
+   "silistre": {
+    "ad": "Sylistra i Dobrudża",
+    "kisa": "Sylistra"
+   },
+   "uskup": {
+    "ad": "Pogranicze Skopje",
+    "kisa": "Skopje"
+   },
+   "serez": {
+    "ad": "Seres i Macedonia",
+    "kisa": "Seres"
+   },
+   "selanik": {
+    "ad": "Saloniki",
+    "kisa": "Saloniki"
+   },
+   "tirhala": {
+    "ad": "Trikala (Tesalia)",
+    "kisa": "Trikala"
+   },
+   "kocaeli": {
+    "ad": "Kocaeli (Izmit)",
+    "kisa": "Kocaeli"
+   },
+   "sivas": {
+    "ad": "Tokat i Sivas",
+    "kisa": "Tokat"
+   }
+  },
+  "bogazlar": [
+   {
+    "ad": "Dardanele"
+   },
+   {
+    "ad": "Bosfor"
+   }
+  ]
+ }
+}

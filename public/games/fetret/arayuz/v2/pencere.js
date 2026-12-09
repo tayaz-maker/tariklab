@@ -8,19 +8,21 @@ import { m } from "./metin.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { kisiPortresi, portreCercevesi } from "./portre.js";
+import { dilSecici } from "./dil-secici.js";
 
 const ARAYUZ_KOK = new URL("../../varlik/arayuz/", import.meta.url).href;
 
 /** Nasıl oynanır: kısa, sade anlatım. Sayılar motorun kurallarını özetler; ayrıntı ipuçlarındadır. */
-const NASIL = [
-  ["zaman", "Zaman", "Oyun gün gün akar. Alttaki Zaman Çarkı'ndan saati başlat, durdur ya da bir gün ilerlet. Önüne bir karar gelince saat kendiliğinden durur."],
-  ["diplomasi", "Kararlar", "Olaylar pencere olarak gelir. Her seçeneğin altında ne getirip ne götüreceği yazar: yeşil kazanç, kırmızı kayıp, mavi ihtimaldir. “Tarihte olan” seçenek gerçekte yaşananı izler."],
-  ["divan_gucu", "Divan Gücü", "Asker yazmak, salma salmak, ihsanda bulunmak, elçi göndermek Divan Gücü ister. Her ay birikir; harcamadan biriktirirsen tavanda kalır."],
-  ["meshruiyet", "Meşruiyet", "Üstteki dört çubuk tahta hakkını gösterir: Hanedan, Ulema, Gaziler, Halk. Düşerse beyler yüz çevirir, iller karışır. Üstüne gelirsen neden değiştiğini görürsün."],
-  ["ordu", "Ordu ve sefer", "Ordu panelinde sefer açabileceğin iller ve güç oranı yazar. Oran 1'in üstündeyse saldıran üstündür. Haritada bir ile dokunursan o ilin durumunu görürsün."],
-  ["sadakat", "Beyler ve saray", "Beylerin ve vezirlerin sadakati ihsanla, makamla ve gücünle değişir. Saray panelinden kişilere dokun: kim neden senden yana ya da değil, dökümü oradadır."],
-  ["hanedan", "Amaç", "Dört kardeşten tahta tek kişi oturur. Kardeşlerini saf dışı bırak ya da 1413'e dek en güçlü şehzade ol. Ölürsen ya da meşruiyetin çökerse oyun biter."],
-];
+/** Maddeler: [simge, kimlik]; başlık `nasil.baslik.<kimlik>`, metin `nasil.metin.<kimlik>`. */
+export const NASIL = Object.freeze([
+  ["zaman", "zaman"],
+  ["diplomasi", "kararlar"],
+  ["divan_gucu", "divan"],
+  ["meshruiyet", "mesruiyet"],
+  ["ordu", "ordu"],
+  ["sadakat", "saray"],
+  ["hanedan", "amac"],
+]);
 
 /**
  * Pencere yöneticisi. `katman` kabuğun verdiği kapsayıcıdır (gizli başlar).
@@ -34,7 +36,7 @@ export function pencereKur(A, katman, B) {
   const kutu = h(
     "section",
     { class: "v2-pencere", role: "dialog", "aria-modal": "true", "aria-labelledby": baslikId, "data-is": "pencere" },
-    h("header", { class: "v2-pencere-ust" }, h("img", { class: "v2-pencere-kose", src: `${ARAYUZ_KOK}kose.webp`, alt: "", width: 64, height: 46, decoding: "async" }), baslik, h("button", { type: "button", class: "dgm dgm-simge v2-pencere-kapat", "aria-label": "Pencereyi kapat", "data-is": "pencere-kapat", onclick: () => kapat() }, ikon("kapat"))),
+    h("header", { class: "v2-pencere-ust" }, h("img", { class: "v2-pencere-kose", src: `${ARAYUZ_KOK}kose.webp`, alt: "", width: 64, height: 46, decoding: "async" }), baslik, h("button", { type: "button", class: "dgm dgm-simge v2-pencere-kapat", "aria-label": m("pencere.kapat"), "data-is": "pencere-kapat", onclick: () => kapat() }, ikon("kapat"))),
     govde,
   );
   katman.append(kutu);
@@ -70,11 +72,11 @@ export function pencereKur(A, katman, B) {
       h(
         "div",
         { class: "v2-menu" },
-        A.kayitVar ? d("Kaydet ve yükle", "ilim", "kayit") : null,
-        d("Nasıl oynanır", "harita", "nasil"),
-        d("Vakayiname", "sair", "vakayiname"),
-        d("Ayarlar", "ayar", "ayarlar"),
-        d("Yeni oyun", "hanedan", "yeni", { onclick: () => ac("yeni") }),
+        A.kayitVar ? d(m("menu.kayit"), "ilim", "kayit") : null,
+        d(m("menu.nasil"), "harita", "nasil"),
+        d(m("menu.vakayiname"), "sair", "vakayiname"),
+        d(m("menu.ayarlar"), "ayar", "ayarlar"),
+        d(m("menu.yeni"), "hanedan", "yeni", { onclick: () => ac("yeni") }),
       ),
       h("section", { class: "v2-menu-hakkinda", "data-is": "menu-hakkinda" }, h("h3", {}, m("menu.hakkinda")), h("p", {}, m("menu.hakkinda.yapayZeka"))),
     ];
@@ -84,7 +86,7 @@ export function pencereKur(A, katman, B) {
     const l = A.kayitlar();
     const u = A.ustCubuk();
     return [
-      h("p", {}, "Oyun bu tarayıcıda saklanır. Tarayıcı verisini silersen kayıtlar da gider."),
+      h("p", {}, m("kayit.not")),
       h(
         "ul",
         { class: "v2-kayitlar" },
@@ -93,16 +95,16 @@ export function pencereKur(A, katman, B) {
             "li",
             { class: "v2-kayit", "data-yuva": y.yuva },
             y.dolu && y.sehzade ? portreCercevesi(y.sehzade, { boy: "hud", ad: y.sehzadeAd ?? "" }) : h("span", { class: "v2-portre v2-portre-hud v2-portre-simge" }, boyaliIkon("ilim", { boy: 2 })),
-            h("div", { class: "v2-kayit-yazi" }, h("strong", {}, `Yuva ${y.yuva}`), h("span", { class: "v2-panel-ozet-alt" }, y.dolu ? [y.sehzadeAd, y.zaman, y.bitti ? "oyun bitti" : null].filter(Boolean).join(" · ") : "Boş")),
+            h("div", { class: "v2-kayit-yazi" }, h("strong", {}, m("secim.yuva", { n: y.yuva })), h("span", { class: "v2-panel-ozet-alt" }, y.dolu ? [y.sehzadeAd, y.zaman, y.bitti ? m("secim.kayitBitti") : null].filter(Boolean).join(" · ") : m("kayit.bos"))),
             h(
               "div",
               { class: "v2-kayit-dugmeler" },
               u && !u.sonuc
                 ? h("button", { type: "button", class: "dgm dgm-birincil", "data-is": "kaydet", onclick: () => {
                     const r = A.kaydet(y.yuva);
-                    B.bildir(r.tamam ? `Yuva ${y.yuva}: oyun kaydedildi.` : r.hata, r.tamam ? "notr" : "uyari");
+                    B.bildir(r.tamam ? m("kayit.kaydedildi", { n: y.yuva }) : r.hata, r.tamam ? "notr" : "uyari");
                     ciz();
-                  } }, y.dolu ? "Üstüne yaz" : "Kaydet")
+                  } }, y.dolu ? m("kayit.ustuneYaz") : m("kayit.kaydet"))
                 : null,
               y.dolu
                 ? h("button", { type: "button", class: "dgm", "data-is": "yukle", onclick: () => {
@@ -110,11 +112,11 @@ export function pencereKur(A, katman, B) {
                     if (!r.tamam) return B.bildir(r.hata, "uyari");
                     kapat();
                     B.yuklendi();
-                    B.bildir(`Yuva ${y.yuva} yüklendi.`);
-                  } }, "Yükle")
+                    B.bildir(m("kayit.yuklendi", { n: y.yuva }));
+                  } }, m("secim.yukle"))
                 : null,
               y.dolu
-                ? h("button", { type: "button", class: "dgm dgm-simge", "aria-label": `Yuva ${y.yuva} kaydını sil`, onclick: () => {
+                ? h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("kayit.sil", { n: y.yuva }), onclick: () => {
                     A.kayitSil(y.yuva);
                     ciz();
                   } }, ikon("kapat"))
@@ -128,9 +130,9 @@ export function pencereKur(A, katman, B) {
 
   function nasil() {
     return [
-      h("ol", { class: "v2-nasil" }, NASIL.map(([simge, ad, metin]) => h("li", {}, boyaliIkon(simge, { boy: 2.5 }), h("div", {}, h("strong", {}, ad), h("p", {}, metin))))),
+      h("ol", { class: "v2-nasil" }, NASIL.map(([simge, a]) => h("li", {}, boyaliIkon(simge, { boy: 2.5 }), h("div", {}, h("strong", {}, m(`nasil.baslik.${a}`)), h("p", {}, m(`nasil.metin.${a}`)))))),
       ayrac(),
-      h("p", { class: "v2-panel-not" }, "Oyun tarihten esinlenir; her ayrıntı belgeye dayanmaz. Kartların altındaki “Tarihte” notu neyin kaynaklı, neyin kurgu olduğunu söyler."),
+      h("p", { class: "v2-panel-not" }, m("nasil.not")),
     ];
   }
 
@@ -138,12 +140,13 @@ export function pencereKur(A, katman, B) {
     const s = A.saatDurumu();
     const azalt = document.documentElement.dataset.hareket === "az";
     return [
+      B.dilDegistir ? h("div", { class: "v2-tercih" }, h("strong", {}, m("dil.baslik")), dilSecici({ sec: B.dilDegistir }), h("span", { class: "v2-panel-ozet-alt" }, m("dil.not"))) : null,
       s?.gunluk
         ? h(
             "div",
             { class: "v2-tercih" },
-            h("strong", {}, "Saatin hızı"),
-            h("div", { class: "v2-durus", role: "group", "aria-label": "Saatin hızı" }, Array.from({ length: s.enYuksekHiz }, (_, i) => h("button", { type: "button", class: "v2-durus-dugme", "aria-pressed": String(s.hiz === i + 1), onclick: () => {
+            h("strong", {}, m("ayar.hiz")),
+            h("div", { class: "v2-durus", role: "group", "aria-label": m("ayar.hiz") }, Array.from({ length: s.enYuksekHiz }, (_, i) => h("button", { type: "button", class: "v2-durus-dugme", "aria-pressed": String(s.hiz === i + 1), onclick: () => {
               A.hizAyarla(i + 1);
               ciz();
             } }, `${i + 1}×`))),
@@ -155,25 +158,25 @@ export function pencereKur(A, katman, B) {
         h("input", { type: "checkbox", checked: azalt, onchange: (e) => {
           B.hareketAyarla(e.target.checked);
         } }),
-        h("span", {}, h("strong", {}, "Hareketi azalt"), h("span", { class: "v2-panel-ozet-alt" }, "Geçiş ve kayma canlandırmalarını kapatır.")),
+        h("span", {}, h("strong", {}, m("ayar.hareket")), h("span", { class: "v2-panel-ozet-alt" }, m("ayar.hareketNot"))),
       ),
-      h("p", { class: "v2-panel-not" }, "Aygıtın “hareketi azalt” ayarı açıksa canlandırmalar zaten kapalıdır."),
+      h("p", { class: "v2-panel-not" }, m("ayar.hareketAygit")),
     ];
   }
 
   function yeni() {
     return [
-      h("p", {}, "Yeni oyuna başlarsan bu oyun kapanır. Kaydetmediysen geri gelmez."),
-      h("div", { class: "v2-pencere-dugmeler" }, A.kayitVar ? h("button", { type: "button", class: "dgm", onclick: () => ac("kayit") }, "Önce kaydet") : null, h("button", { type: "button", class: "dgm dgm-tehlike", "data-is": "yeni-oyun-onay", onclick: () => {
+      h("p", {}, m("yeni.uyari")),
+      h("div", { class: "v2-pencere-dugmeler" }, A.kayitVar ? h("button", { type: "button", class: "dgm", onclick: () => ac("kayit") }, m("yeni.onceKaydet")) : null, h("button", { type: "button", class: "dgm dgm-tehlike", "data-is": "yeni-oyun-onay", onclick: () => {
         kapat({ odak: false });
         B.yeniOyun();
-      } }, "Yeni oyuna başla")),
+      } }, m("yeni.basla"))),
     ];
   }
 
   function vakayiname() {
     const v = A.vakayiname();
-    if (!v) return [h("p", { class: "v2-panel-not" }, "Vakayiname bu oyunda tutulmuyor.")];
+    if (!v) return [h("p", { class: "v2-panel-not" }, m("vak.yok"))];
     return [
       h("img", { class: "v2-banner", src: `${ARAYUZ_KOK}banner.kronik@sm.webp`, srcset: `${ARAYUZ_KOK}banner.kronik@sm.webp 480w, ${ARAYUZ_KOK}banner.kronik.webp 960w`, sizes: "(max-width: 599px) 100vw, 40rem", width: 480, height: 160, alt: "", decoding: "async" }),
       v.altBaslik ? h("p", { class: "v2-panel-ozet-alt" }, v.altBaslik) : null,
@@ -187,29 +190,29 @@ export function pencereKur(A, katman, B) {
               h(
                 "div",
                 { class: "v2-pencere-dugmeler" },
-                h("span", { class: "v2-cip" }, b.kaynak === "yz" ? "anlatıcının kaleminden" : "vakanüvisin hazır kalıbı"),
+                h("span", { class: "v2-cip" }, b.kaynak === "yz" ? m("vak.yz") : m("vak.sablon")),
                 b.kaynak !== "yz" && b.yil
                   ? h("button", { type: "button", class: "dgm", "data-is": "anlatici", onclick: async (e) => {
                       const dgm = e.currentTarget;
                       dgm.disabled = true;
-                      dgm.textContent = "Anlatıcı yazıyor…";
+                      dgm.textContent = m("vak.yaziyor");
                       const r = await A.anlatiYil(b.yil);
-                      if (r.kaynak !== "yz") B.bildir(r.neden || "Anlatıcı şu an yazamıyor; hazır metin kaldı.", "uyari");
+                      if (r.kaynak !== "yz") B.bildir(r.neden || m("vak.yazamadi"), "uyari");
                       if (acik?.tur === "vakayiname") ciz();
-                    } }, boyaliIkon("sair", { boy: 1.25 }), "Anlatıcıya yazdır")
+                    } }, boyaliIkon("sair", { boy: 1.25 }), m("vak.yazdir"))
                   : null,
               ),
             ),
           )
-        : h("p", { class: "v2-panel-not" }, "İlk yıl dolunca vakanüvis yazmaya başlar."),
+        : h("p", { class: "v2-panel-not" }, m("vak.ilkYil")),
       v.kapanis ? h("article", { class: "v2-vakayiname-bolum" }, v.kapanis.baslik ? h("h3", {}, v.kapanis.baslik) : null, h("p", {}, v.kapanis.metin)) : null,
-      h("p", { class: "v2-panel-not" }, "Anlatıcı bir yapay zekâdır: olanı değiştirmez, yalnız anlatır. Kapalıysa vakanüvisin hazır metni kalır."),
+      h("p", { class: "v2-panel-not" }, m("vak.not")),
     ];
   }
 
   function kisi(id) {
     const x = A.kisi(id);
-    if (!x) return [h("p", { class: "v2-panel-not" }, "Bu kişi artık yok.")];
+    if (!x) return [h("p", { class: "v2-panel-not" }, m("kisi.yok"))];
     const dokum = A.sadakatDokumu(id);
     const isler = A.eylemListesi().filter((e) => ["lutuf", "elci", "ata"].includes(e.tip) && (e.ham.aktor === id || e.ham.guc === id));
     return [
@@ -220,34 +223,34 @@ export function pencereKur(A, katman, B) {
         h(
           "div",
           {},
-          h("p", { class: "v2-cipler" }, h("span", { class: "v2-cip" }, x.turAd), x.makam && x.makam !== x.turAd ? h("span", { class: "v2-cip v2-cip-vurgu" }, x.makam) : null, x.ahit ? h("span", { class: "v2-cip v2-cip-iyi" }, "ahitli") : null, !x.hayatta ? h("span", { class: "v2-cip v2-cip-kotu" }, "öldü") : null),
-          h("p", {}, x.tarafAd ? (x.benden ? "Senin yanında." : `${x.tarafAd} yanında.`) : "Kimseye bağlı değil.", x.bolgeAd ? ` ${x.bolgeAd} beyi.` : ""),
+          h("p", { class: "v2-cipler" }, h("span", { class: "v2-cip" }, x.turAd), x.makam && x.makam !== x.turAd ? h("span", { class: "v2-cip v2-cip-vurgu" }, x.makam) : null, x.ahit ? h("span", { class: "v2-cip v2-cip-iyi" }, m("kisi.ahitli")) : null, !x.hayatta ? h("span", { class: "v2-cip v2-cip-kotu" }, m("kisi.oldu")) : null),
+          h("p", {}, x.tarafAd ? (x.benden ? m("kisi.benden") : m("kisi.taraf", { ad: x.tarafAd })) : m("kisi.bagsiz"), x.bolgeAd ? ` ${m("kisi.beyi", { il: x.bolgeAd })}` : ""),
           x.beceri.length ? h("p", { class: "v2-cipler" }, x.beceri.map((b) => h("span", { class: "v2-cip sayi" }, `${b.ad} ${b.n}`))) : null,
         ),
       ),
-      h("div", { class: "v2-olcek-satir v2-olcek-buyuk" }, h("strong", { class: "sayi" }, `${x.tur === "disguc" ? "Yakınlık" : "Sadakat"} ${x.sadakat}/100`), B.olcek(x.sadakat, { ton: B.sadakatTonu(x.sadakat) })),
+      h("div", { class: "v2-olcek-satir v2-olcek-buyuk" }, h("strong", { class: "sayi" }, m(x.tur === "disguc" ? "kisi.yakinlik" : "kisi.sadakat", { n: x.sadakat })), B.olcek(x.sadakat, { ton: B.sadakatTonu(x.sadakat) })),
       dokum
         ? h(
             "table",
             { class: "v2-dokum v2-dokum-acik" },
-            h("caption", {}, "Neden böyle?"),
-            h("tbody", {}, dokum.kalemler.map((k) => h("tr", {}, h("th", { scope: "row" }, k.ad), h("td", { class: ["sayi", (k.deger ?? 0) < 0 ? "etki-eksi" : (k.deger ?? 0) > 0 ? "etki-arti" : ""] }, k.carpan !== undefined ? `×${sayi(k.carpan)}` : isaretli(k.deger)))), h("tr", { class: "v2-dokum-toplam" }, h("th", { scope: "row" }, "Toplam"), h("td", { class: "sayi" }, sayi(dokum.toplam)))),
+            h("caption", {}, m("kisi.neden")),
+            h("tbody", {}, dokum.kalemler.map((k) => h("tr", {}, h("th", { scope: "row" }, k.ad), h("td", { class: ["sayi", (k.deger ?? 0) < 0 ? "etki-eksi" : (k.deger ?? 0) > 0 ? "etki-arti" : ""] }, k.carpan !== undefined ? `×${sayi(k.carpan)}` : isaretli(k.deger)))), h("tr", { class: "v2-dokum-toplam" }, h("th", { scope: "row" }, m("ust.toplam")), h("td", { class: "sayi" }, sayi(dokum.toplam)))),
           )
         : null,
       x.ozellikler.length ? h("ul", { class: "v2-satirlar" }, x.ozellikler.map((o) => h("li", {}, h("strong", {}, o.ad), o.aciklama ? ` ${o.aciklama}` : ""))) : null,
-      x.profil ? h("div", { class: "v2-profil" }, x.profil.cikar ? satir("Çıkarı", x.profil.cikar) : null, x.profil.korku ? satir("Korkusu", x.profil.korku) : null, x.profil.hirs ? satir("Hırsı", x.profil.hirs) : null) : null,
+      x.profil ? h("div", { class: "v2-profil" }, x.profil.cikar ? satir(m("kisi.cikar"), x.profil.cikar) : null, x.profil.korku ? satir(m("kisi.korku"), x.profil.korku) : null, x.profil.hirs ? satir(m("kisi.hirs"), x.profil.hirs) : null) : null,
       isler.length ? h("div", { class: "v2-is-dizi" }, isler.map((e) => B.is(e, { sinif: "v2-is-kucuk" }))) : null,
     ];
   }
 
   const TURLER = {
-    menu: { baslik: () => "Menü", icerik: menu },
-    kayit: { baslik: () => "Kaydet ve yükle", icerik: kayit },
-    nasil: { baslik: () => "Nasıl oynanır", icerik: nasil },
-    ayarlar: { baslik: () => "Ayarlar", icerik: ayarlar },
-    yeni: { baslik: () => "Yeni oyun", icerik: yeni },
-    vakayiname: { baslik: () => A.vakayiname()?.baslik ?? "Vakayiname", icerik: vakayiname },
-    kisi: { baslik: (id) => A.kisi(id)?.ad ?? "Kişi", icerik: kisi },
+    menu: { baslik: () => m("menu.baslik"), icerik: menu },
+    kayit: { baslik: () => m("menu.kayit"), icerik: kayit },
+    nasil: { baslik: () => m("menu.nasil"), icerik: nasil },
+    ayarlar: { baslik: () => m("menu.ayarlar"), icerik: ayarlar },
+    yeni: { baslik: () => m("menu.yeni"), icerik: yeni },
+    vakayiname: { baslik: () => A.vakayiname()?.baslik ?? m("menu.vakayiname"), icerik: vakayiname },
+    kisi: { baslik: (id) => A.kisi(id)?.ad ?? m("kisi.baslik"), icerik: kisi },
   };
 
   function ciz() {

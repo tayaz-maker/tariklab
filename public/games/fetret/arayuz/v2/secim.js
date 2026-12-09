@@ -15,6 +15,7 @@ import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { ipucu } from "./ipucu.js";
 import { portreCercevesi } from "./portre.js";
 import { m } from "./metin.js";
+import { dilSecici } from "./dil-secici.js";
 
 const KAPAK_KOK = new URL("../../varlik/kapak/", import.meta.url).href;
 /** Şehzade kartındaki başlangıç satırının boyalı simgeleri (rem; küçük boy takımdan çizilir). */
@@ -24,7 +25,7 @@ const BASLANGIC_SIMGE_BOYU = 1.25;
  * Seçim ekranını kurar. `basla(ayar)` oyunu başlatır; hata dönerse ekranda gösterilir. `yukle(yuva)` kayıtlı oyunu
  * açar ("otomatik" ya da yuva numarası): verilirse ve kayıt varsa 1. adımın üstünde "Kayıtlı oyunlar" çıkar.
  */
-export function secimEkraniKur(A, { basla, yukle = null, onceki = null } = {}) {
+export function secimEkraniKur(A, { basla, yukle = null, onceki = null, dilDegistir = null } = {}) {
   const sehzadeler = A.sehzadeler();
   const S = A.senaryolar();
   const once = A.senaryoSecimi(onceki);
@@ -335,7 +336,7 @@ export function secimEkraniKur(A, { basla, yukle = null, onceki = null } = {}) {
   const kok = h(
     "main",
     { class: "v2-secim", "data-is": "secim" },
-    h("header", { class: "v2-secim-ust" }, kapak, baslik, adimYazi),
+    h("header", { class: "v2-secim-ust" }, kapak, dilDegistir ? dilSecici({ sec: dilDegistir, sinif: "v2-secim-dil" }) : null, baslik, adimYazi),
     senaryoAdimi,
     sehzadeAdimi,
   );

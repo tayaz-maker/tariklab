@@ -413,8 +413,10 @@ html[data-ekran="secim"] body {
 
 .v2-kart-baslangic li {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--bosluk-1);
+  max-width: 100%;
 }
 
 .v2-kart-baslangic .ikon {
