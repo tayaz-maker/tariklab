@@ -276,7 +276,7 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   yazıldı (`kisiSozleri`, `veri.kisiSozu`); 306 kartın tümü artık bu üslupta (sürüm 3'te eklenen 85 olay da). EN/PL çevirisi sürüm 3 Faz C'de: ilk parçada
   28 karar sözü, 74 kişi sözü ve rolü, şehzade tanıtımları, tarih özetleri, saray tanıtımları, epilog, 29 tarihî
   olayın adı, özeti ve notu ile 71 kronoloji özeti `veri/ceviri/en|pl.json`'a girdi. Kartlar partiler hâlinde
-  çevriliyor (`kartlar.kartlar.<id>`: başlık, anlatı, seçenekler, sonuç, zar metni, kaynak notu); ilk parti 20 kart. Kurgu
+  çevriliyor (`kartlar.kartlar.<id>`: başlık, anlatı, seçenekler, sonuç, zar metni, kaynak notu); ilk 20 kart sürüm 3 Faz B ile, kalan 371 kart PR #413 ile girdi (391/391; test artık bütün kartları ister). Kurgu
   kartının notu çeviride "Fictional" / "Fikcyjn…" diye başlar; `veri.js` kurgu denetimi üç dilde arar.
 - **Alternatif Tarih dengesi kapandı (K-114):** ayarsız D paketi kalıcı, yeni tur yok. Bilinen eksik: Süleyman %28,
   Mehmed %20,5, Musa %24,5, İsa %17,3 (1000'er oyun). Metinlerde "eşit şans" denmez; senaryo açıklaması
