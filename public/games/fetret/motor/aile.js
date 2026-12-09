@@ -1,4 +1,5 @@
 import { gunlugeYaz, mesruiyetEkle } from "./durum.js";
+import { ileti } from "./ileti.js";
 import { olayZari } from "./olay.js";
 
 /**
@@ -110,7 +111,7 @@ export function rehineVer(durum, veri, p, gucId, id, { sessiz = false } = {}) {
   if (!k || !k.hayatta || k.hane !== p || k.rehine !== null) return false;
   k.rehine = gucId;
   if (!sessiz) {
-    mesruiyetEkle(durum, p, "hanedan", AILE.rehineHanedan, "Hanedan üyesini rehin verdi");
+    mesruiyetEkle(durum, p, "hanedan", AILE.rehineHanedan, ileti("n.rehineVerdi"));
     hatirEkle(durum, gucId, p, AILE.rehineHafiza);
   }
   gunlugeYaz(durum, {
@@ -118,7 +119,7 @@ export function rehineVer(durum, veri, p, gucId, id, { sessiz = false } = {}) {
     kim: p,
     hedef: gucId,
     veri: { uye: id },
-    metin: `${veri.sehzade[p].ad}, ${BAG_ADI[uyeTanimi(durum, veri, id).bag]} ${uyeTanimi(durum, veri, id).ad} adlı hanedan üyesini ${veri.aktor[gucId].ad} katına rehin bıraktı.`,
+    ...ileti("g.rehine.verdi", { kim: veri.sehzade[p].ad, bag: ileti(`ad.bag.${uyeTanimi(durum, veri, id).bag}`), uye: uyeTanimi(durum, veri, id).ad, guc: veri.aktor[gucId].ad }),
   });
   return true;
 }
@@ -145,7 +146,7 @@ export function rehineGeriAl(durum, veri, p, id) {
     kim: p,
     hedef: guc,
     veri: { uye: id },
-    metin: `${uyeTanimi(durum, veri, id).ad}, ${veri.aktor[guc].ad} katından haneye döndü.`,
+    ...ileti("g.rehine.dondu", { uye: uyeTanimi(durum, veri, id).ad, guc: veri.aktor[guc].ad }),
   });
   return true;
 }
@@ -157,13 +158,13 @@ export function rehineGeriAl(durum, veri, p, id) {
 export function rehineyeDusmanlik(durum, veri, p, gucId) {
   const erkek = rehineleri(durum, p, gucId).find((id) => uyeTanimi(durum, veri, id).erkek);
   if (!erkek) return false;
-  mesruiyetEkle(durum, p, "hanedan", AILE.akinHanedan, "Rehinesi taht adayı diye öne sürülüyor");
+  mesruiyetEkle(durum, p, "hanedan", AILE.akinHanedan, ileti("n.rehineTehdit"));
   gunlugeYaz(durum, {
     tip: "rehine_tehdit",
     kim: p,
     hedef: gucId,
     veri: { uye: erkek },
-    metin: `${veri.aktor[gucId].ad}, elindeki ${uyeTanimi(durum, veri, erkek).ad} adına taht davası açmakla tehdit ediyor.`,
+    ...ileti("g.rehine.tehdit", { guc: veri.aktor[gucId].ad, uye: uyeTanimi(durum, veri, erkek).ad }),
   });
   return true;
 }
@@ -180,7 +181,7 @@ export function uyeOl(durum, veri, id) {
     kim: k.hane,
     veri: { uye: id },
     gizli: k.hane !== durum.oyuncu,
-    metin: `${veri.sehzade[k.hane].ad} hanesinden ${tanim.ad} öldü.`,
+    ...ileti("g.aile.olum", { hane: veri.sehzade[k.hane].ad, uye: tanim.ad }),
   });
   return true;
 }
@@ -202,7 +203,7 @@ export function haneDagit(durum, veri, kurban, devralan) {
         kim: kurban,
         hedef: "bizans",
         veri: { uye: id },
-        metin: `${tanim.ad}, babasının ölümü üzerine ${veri.aktor.bizans.ad} katına sığındı.`,
+        ...ileti("g.aile.siginma", { uye: tanim.ad, guc: veri.aktor.bizans.ad }),
       });
     } else if (devralan && durum.sehzadeler[devralan]?.hayatta) {
       k.hane = devralan;

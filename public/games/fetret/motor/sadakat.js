@@ -1,11 +1,11 @@
 import { HARAC } from "./diplomasi.js";
+import { ileti, kalemAdi } from "./ileti.js";
 import { AILE, rehineleri } from "./aile.js";
 import { kes, sinirla, zarAralik } from "./rng.js";
-import { MESRUIYET, MESRUIYET_ADI } from "./veri.js";
+import { MESRUIYET } from "./veri.js";
 import {
   aktorOzellik, bolgeleri, gucPayi, gunlugeYaz, icerde, mesruiyetOrtalamasi, ozellikVar, servetPayi, siyasetVar, yasayanlar,
 } from "./durum.js";
-import { daBaglaci } from "./dil.js";
 
 /** Bir aktörün bir şehzadeye geçmesi / onu bırakması için eşikler. */
 /** Olay kartıyla safa geçen aktörün bağlılığının sınanmadığı süre (mevsim). */
@@ -53,74 +53,74 @@ export function sadakatDokumu(durum, veri, aktorId, p, on = null) {
   const s = durum.sehzadeler[p];
   const kalemler = [];
   if (!s.hayatta) return { toplam: 0, kalemler };
-  const ekle = (ad, deger) => {
+  const ekle = (yazi, deger) => {
     const v = Math.round(deger * 10) / 10;
-    if (v !== 0) kalemler.push({ ad, deger: v });
+    if (v !== 0) kalemler.push({ ...kalemAdi(yazi), deger: v });
   };
   const oz = (x) => aktorOzellik(veri, aktorId, x);
   const n = Math.max(1, yasayanlar(durum).length);
   const benim = kayit.taraf === p;
 
-  ekle("Eski bağlar ve mizaç", a.taban[p]);
+  ekle(ileti("d.sadakat.eskiBaglarVeMizac"), a.taban[p]);
   for (const m of MESRUIYET) {
     let agirlik = a.agirlik[m];
     if (m === "gazi" && oz("gazi")) agirlik *= 1.15;
     if (m === "ulema" && oz("dindar")) agirlik *= 1.15;
     if (m === "halk" && oz("halkci")) agirlik *= 1.15;
-    ekle(`${MESRUIYET_ADI[m]} meşruiyeti`, agirlik * (s.mesruiyet[m] - 50) * 0.35);
+    ekle(ileti("d.sadakat.mesruiyet", { alan: ileti(`ad.mesruiyet.${m}`) }), agirlik * (s.mesruiyet[m] - 50) * 0.35);
   }
   const gucAgirligi = a.agirlik.guc * (oz("temkinli") ? 1.5 : 1);
-  ekle(a.agirlik.guc < 0 ? "Güç dengesi (zayıfı tutar)" : "Güç dengesi (güçlüyü tutar)", gucAgirligi * ((on ? on.guc[p] : gucPayi(durum, veri, p)) - 1 / n) * 70);
-  ekle("Hazinenin dolgunluğu", a.agirlik.servet * (oz("tamahkar") ? 1.5 : 1) * ((on ? on.servet[p] : servetPayi(durum, p)) - 1 / n) * 40);
+  ekle(a.agirlik.guc < 0 ? ileti("d.sadakat.gucDengesiZayifiTutar") : ileti("d.sadakat.gucDengesiGucluyuTutar"), gucAgirligi * ((on ? on.guc[p] : gucPayi(durum, veri, p)) - 1 / n) * 70);
+  ekle(ileti("d.sadakat.hazineninDolgunlugu"), a.agirlik.servet * (oz("tamahkar") ? 1.5 : 1) * ((on ? on.servet[p] : servetPayi(durum, p)) - 1 / n) * 40);
   const ihsanCarpani = (oz("tamahkar") ? 1.3 : 1) * (ozellikVar(veri, p, "comert") && kayit.lutuf[p] > 0 ? 1.25 : 1);
-  ekle("İhsan ve teveccüh", kayit.lutuf[p] * ihsanCarpani);
-  ekle(kayit.hafiza[p] >= 0 ? "Hatır" : "Kırgınlık ve kin", kayit.hafiza[p]);
-  ekle("Kardeş kanı", -(a.agirlik.kan + (oz("dindar") ? 3 : 0)) * s.kan * 2.5);
-  if (a.bolge && durum.bolgeler[a.bolge].sahip === p) ekle("İlini o tutuyor", 8);
-  if (durum.ittifak[p]?.[aktorId]) ekle("Ahit", 8);
-  if (durum.evlilik[p]?.[aktorId]) ekle("Evlilik bağı", 6);
-  if (durum.harac[p]?.[aktorId] !== undefined) ekle("Ona haraç ödüyor", HARAC.sadakat);
-  if (a.tur === "disguc" && rehineleri(durum, p, aktorId).length) ekle("Rehinesi elinde", AILE.rehineSadakat);
-  if (s.durum === "surgun" && s.saray === aktorId) ekle("Misafir hakkı", 5);
-  if (benim && kayit.makam) ekle("Divanda makamı var", oz("hirsli") ? 16 : 10);
-  if (benim && !kayit.makam && oz("hirsli")) ekle("Makam bekliyor", -8);
-  if (benim && oz("sadik")) ekle("Sadakat yemini", 8);
+  ekle(ileti("d.sadakat.ihsanVeTeveccuh"), kayit.lutuf[p] * ihsanCarpani);
+  ekle(kayit.hafiza[p] >= 0 ? ileti("d.sadakat.hatir") : ileti("d.sadakat.kirginlikVeKin"), kayit.hafiza[p]);
+  ekle(ileti("d.sadakat.kardesKani"), -(a.agirlik.kan + (oz("dindar") ? 3 : 0)) * s.kan * 2.5);
+  if (a.bolge && durum.bolgeler[a.bolge].sahip === p) ekle(ileti("d.sadakat.iliniOTutuyor"), 8);
+  if (durum.ittifak[p]?.[aktorId]) ekle(ileti("d.sadakat.ahit"), 8);
+  if (durum.evlilik[p]?.[aktorId]) ekle(ileti("d.sadakat.evlilikBagi"), 6);
+  if (durum.harac[p]?.[aktorId] !== undefined) ekle(ileti("d.sadakat.onaHaracOduyor"), HARAC.sadakat);
+  if (a.tur === "disguc" && rehineleri(durum, p, aktorId).length) ekle(ileti("d.sadakat.rehinesiElinde"), AILE.rehineSadakat);
+  if (s.durum === "surgun" && s.saray === aktorId) ekle(ileti("d.sadakat.misafirHakki"), 5);
+  if (benim && kayit.makam) ekle(ileti("d.sadakat.divandaMakamiVar"), oz("hirsli") ? 16 : 10);
+  if (benim && !kayit.makam && oz("hirsli")) ekle(ileti("d.sadakat.makamBekliyor"), -8);
+  if (benim && oz("sadik")) ekle(ileti("d.sadakat.sadakatYemini"), 8);
   if (oz("gazi")) {
     const hristiyanAhit = Object.keys(durum.ittifak[p] ?? {}).filter((g) => veri.aktor[g]?.hristiyan).length;
-    if (hristiyanAhit) ekle("Kâfirle ahit", -Math.min(12, 4 * hristiyanAhit));
-    if (siyasetVar(durum, p, "akin_serbest")) ekle("Akın serbest", 3);
-    if (siyasetVar(durum, p, "ahde_vefa")) ekle("Akın yasak", -3);
+    if (hristiyanAhit) ekle(ileti("d.sadakat.kafirleAhit"), -Math.min(12, 4 * hristiyanAhit));
+    if (siyasetVar(durum, p, "akin_serbest")) ekle(ileti("d.sadakat.akinSerbest"), 3);
+    if (siyasetVar(durum, p, "ahde_vefa")) ekle(ileti("d.sadakat.akinYasak"), -3);
   }
   if (oz("halkci")) {
-    if (siyasetVar(durum, p, "garibe_arka")) ekle("Garibe arka çıkıyor", 5);
-    if (siyasetVar(durum, p, "avariz")) ekle("Halkı eziyor", -4);
+    if (siyasetVar(durum, p, "garibe_arka")) ekle(ileti("d.sadakat.garibeArkaCikiyor"), 5);
+    if (siyasetVar(durum, p, "avariz")) ekle(ileti("d.sadakat.halkiEziyor"), -4);
   }
-  if (oz("magrur") && mesruiyetOrtalamasi(durum, p) < 45) ekle("Zayıf hükümdara baş eğmez", -6);
+  if (oz("magrur") && mesruiyetOrtalamasi(durum, p) < 45) ekle(ileti("d.sadakat.zayifHukumdaraBasEgmez"), -6);
   for (const r of a.rakip ?? []) {
     const rk = durum.aktorler[r];
-    if (rk.hayatta && rk.taraf === p && rk.makam && !(benim && kayit.makam)) ekle(`Rakibi ${veri.aktor[r].ad} el üstünde`, -8);
+    if (rk.hayatta && rk.taraf === p && rk.makam && !(benim && kayit.makam)) ekle(ileti("d.sadakat.rakibi", { aktor: veri.aktor[r].ad }), -8);
   }
   for (const d of a.dost ?? []) {
     const dk = durum.aktorler[d];
-    if (dk.hayatta && dk.taraf === p) ekle(`Dostu ${veri.aktor[d].ad} onun safında`, 5);
+    if (dk.hayatta && dk.taraf === p) ekle(ileti("d.sadakat.dostu", { aktor: veri.aktor[d].ad }), 5);
   }
   // Şehzadenin mizacı
   if (ozellikVar(veri, p, "sert")) {
-    if (a.tur === "vezir" || a.tur === "ucbeyi" || (a.tur === "bey" && a.bolge)) ekle("Sert hükümdardan çekinir", a.maiyet && benim ? 0 : -4);
-    if (oz("halkci")) ekle("Sertliği halka değil beye", 4);
+    if (a.tur === "vezir" || a.tur === "ucbeyi" || (a.tur === "bey" && a.bolge)) ekle(ileti("d.sadakat.sertHukumdardanCekinir"), a.maiyet && benim ? 0 : -4);
+    if (oz("halkci")) ekle(ileti("d.sadakat.sertligiHalkaDegilBeye"), 4);
   }
-  if (ozellikVar(veri, p, "adil") && (a.tur === "ulema" || a.tur === "tuccar")) ekle("Adaletine güvenir", 3);
+  if (ozellikVar(veri, p, "adil") && (a.tur === "ulema" || a.tur === "tuccar")) ekle(ileti("d.sadakat.adaletineGuvenir"), 3);
   if (ozellikVar(veri, p, "sulhsever")) {
-    if (a.hristiyan) ekle("Sulhsever bilinir", 4);
-    if (a.tur === "ucbeyi") ekle("Fazla sulhsever", -3);
+    if (a.hristiyan) ekle(ileti("d.sadakat.sulhseverBilinir"), 4);
+    if (a.tur === "ucbeyi") ekle(ileti("d.sadakat.fazlaSulhsever"), -3);
   }
   if (ozellikVar(veri, p, "gazi_sehzade")) {
-    if (a.tur === "ucbeyi") ekle("Gazi şehzade", GAZI_SEHZADE_UC);
-    if (a.hristiyan) ekle("Akıncıların şehzadesi", -3);
+    if (a.tur === "ucbeyi") ekle(ileti("d.sadakat.gaziSehzade"), GAZI_SEHZADE_UC);
+    if (a.hristiyan) ekle(ileti("d.sadakat.akincilarinSehzadesi"), -3);
   }
   let toplam = kalemler.reduce((t, k) => t + k.deger, 0);
   if (s.durum === "tutsak") {
-    ekle("Zincirde bir şehzade", -toplam * 0.5);
+    ekle(ileti("d.sadakat.zincirdeBirSehzade"), -toplam * 0.5);
     toplam *= 0.5;
   }
   return { toplam: sinirla(toplam, 0, 100), kalemler };
@@ -258,22 +258,22 @@ export function sadakatGuncelle(durum, veri) {
       }
       degisimler.push(d);
       durum.istatistik.saf += 1;
-      gunlugeYaz(durum, { tip: "saf_degisimi", kim: id, hedef: yeni, veri: d, metin: safMetni(veri, d) });
+      gunlugeYaz(durum, { tip: "saf_degisimi", kim: id, hedef: yeni, veri: d, ...safIletisi(veri, d) });
     }
   }
   return degisimler;
 }
 
-function safMetni(veri, d) {
+function safIletisi(veri, d) {
   const ad = veri.aktor[d.aktor].ad;
   const kime = d.yeni ? veri.sehzade[d.yeni].ad : null;
   const kimden = d.eski ? veri.sehzade[d.eski].ad : null;
   let m;
-  if (kimden && kime) m = `${ad}, ${kimden} safını bırakıp ${kime} tarafına geçti.`;
-  else if (kime) m = `${ad}, ${kime} tarafını tuttu.`;
-  else m = `${ad}, ${kimden} ile bağını kopardı; kimsenin adamı değil.`;
-  if (d.makam) m += ` ${veri.makam[d.makam].ad} makamı boşaldı.`;
-  if (d.bolge) m += ` ${veri.bolge[d.bolge].kisa} ${daBaglaci(veri.bolge[d.bolge].kisa)} onunla birlikte el değiştirdi.`;
+  if (kimden && kime) m = ileti("g.saf.gecti", { aktor: ad, kimden, kime });
+  else if (kime) m = ileti("g.saf.tuttu", { aktor: ad, kime });
+  else m = ileti("g.saf.kopardi", { aktor: ad, kimden });
+  if (d.makam) m = ileti("cift", { a: m, b: ileti("g.saf.makam", { makam: veri.makam[d.makam].ad }) });
+  if (d.bolge) m = ileti("cift", { a: m, b: ileti("g.saf.il", { il: veri.bolge[d.bolge].kisa }) });
   return m;
 }
 

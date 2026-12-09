@@ -1,4 +1,5 @@
 import { olayTohumu } from "./rng.js";
+import { ileti } from "./ileti.js";
 import { gunlugeYaz } from "./durum.js";
 import { ETKEN_ALANLARI, EN_AZ_MTTH } from "./veri.js";
 
@@ -105,7 +106,7 @@ export function etkenleriIsle(durum, veri) {
         kim: e.kim,
         gizli: e.kim !== durum.oyuncu,
         veri: { etken: e.id },
-        metin: `${veri.sehzade[e.kim].ad}: "${veri.etken[e.id]?.ad ?? e.id}" etkisi sona erdi.`,
+        ...ileti("g.etkenBitti", { kim: veri.sehzade[e.kim].ad, etken: veri.etken[e.id]?.ad ?? e.id }),
       });
       continue;
     }

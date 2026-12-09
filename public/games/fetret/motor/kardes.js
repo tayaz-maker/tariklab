@@ -1,9 +1,9 @@
 import { haneDagit } from "./aile.js";
+import { ileti } from "./ileti.js";
 import { sans } from "./rng.js";
 import { tarihtenTura } from "./takvim.js";
 import { bolgeleri, gunlugeYaz, kinEkle, makamBecerisi, mesruiyetEkle, sarayaYerles, taraftarlar, yasayanlar, kinTabanli } from "./durum.js";
 import { lutufEkle, makamdanDusur } from "./sadakat.js";
-import { iHali, inHali } from "./dil.js";
 
 /** Tarihte kimi kimin ortadan kaldırdığı; etiketleme için (kaynak: tarih_verisi olayları). */
 export const TARIHI_FAIL = { isa: "mehmed", suleyman: "musa", musa: "mehmed" };
@@ -97,7 +97,7 @@ export function tutsaklariSal(durum, veri, tutan) {
         kim: p,
         hedef: tutan,
         etiket: "alternatif",
-        metin: `${veri.sehzade[p].ad} karışıklıktan yararlanıp zindandan kurtuldu.`,
+        ...ileti("g.kacis.karisiklik", { kim: veri.sehzade[p].ad }),
       });
     }
   }
@@ -141,9 +141,9 @@ export function kardesKani(durum, veri, katil, kurban, yontem) {
   k.kan += 1;
   k.asker += ganimetAsker;
   k.akce += ganimetAkce;
-  mesruiyetEkle(durum, katil, "hanedan", KAN_BEDELI.hanedan, "Kardeş kanı");
-  mesruiyetEkle(durum, katil, "halk", KAN_BEDELI.halk * carpan, "Kardeş kanı");
-  mesruiyetEkle(durum, katil, "ulema", KAN_BEDELI.ulema * carpan, "Kardeş kanı");
+  mesruiyetEkle(durum, katil, "hanedan", KAN_BEDELI.hanedan, ileti("n.kardesKani"));
+  mesruiyetEkle(durum, katil, "halk", KAN_BEDELI.halk * carpan, ileti("n.kardesKani"));
+  mesruiyetEkle(durum, katil, "ulema", KAN_BEDELI.ulema * carpan, ileti("n.kardesKani"));
   for (const p of yasayanlar(durum)) if (p !== katil) kinEkle(durum, p, katil, MERHAMET.kardesKini);
   const olay = veri.olay[TARIHI_OLAY[kurban]];
   gunlugeYaz(durum, {
@@ -155,9 +155,7 @@ export function kardesKani(durum, veri, katil, kurban, yontem) {
     kaynak: olay?.kaynak ?? veri.kisi[kurban]?.kaynak ?? [],
     celiski: Boolean(olay?.celiski),
     veri: { yontem, fetva, ganimetAsker, ganimetAkce },
-    metin:
-      `${veri.sehzade[katil].ad}, kardeşi ${iHali(veri.sehzade[kurban].ad)} ${idam ? "boğdurttu" : "suikastle ortadan kaldırttı"}.` +
-      (fetva ? " Ulema nizam-ı âlem için fetva verdi; tepki yumuşadı." : " Hanedan, halk ve ulema bunu unutmayacak."),
+    ...ileti(`g.kardesKani.${idam ? "idam" : "suikast"}${fetva ? "Fetva" : ""}`, { kim: veri.sehzade[katil].ad, kurban: veri.sehzade[kurban].ad }),
   });
   return { etiket, fetva, ganimetAsker, ganimetAkce };
 }
@@ -170,13 +168,13 @@ export function hapset(durum, veri, tutan, esir) {
   s.tutan = tutan;
   s.konum = null;
   s.saray = null;
-  for (const [m, n] of Object.entries(MERHAMET.hapset)) mesruiyetEkle(durum, tutan, m, n, "Kardeşini bağışladı");
+  for (const [m, n] of Object.entries(MERHAMET.hapset)) mesruiyetEkle(durum, tutan, m, n, ileti("n.bagisladi"));
   gunlugeYaz(durum, {
     tip: "hapis",
     kim: tutan,
     hedef: esir,
     etiket: "alternatif",
-    metin: `${veri.sehzade[tutan].ad}, kardeşi ${inHali(veri.sehzade[esir].ad)} kanına girmedi; onu kalede göz hapsine aldı.`,
+    ...ileti("g.hapis", { kim: veri.sehzade[tutan].ad, esir: veri.sehzade[esir].ad }),
   });
 }
 
@@ -198,13 +196,13 @@ export function zindandanKac(durum, veri, p, tutan) {
     kim: p,
     hedef: tutan,
     etiket: "alternatif",
-    metin: `${veri.sehzade[p].ad} zindandan kaçtı ve ${veri.aktor[saray].ad} yanına sığındı. Hesabı kapanmadı.`,
+    ...ileti("g.kacis.zindan", { kim: veri.sehzade[p].ad, ev: veri.aktor[saray].ad }),
   });
 }
 
 /** Salıvermek: en yüksek meşruiyet kazancı, en yüksek risk. Salınan kardeş bir saraya sığınır ve geri döner. */
 export function saliver(durum, veri, salan, esir) {
-  for (const [m, n] of Object.entries(MERHAMET.saliver)) mesruiyetEkle(durum, salan, m, n, "Kardeşini salıverdi");
+  for (const [m, n] of Object.entries(MERHAMET.saliver)) mesruiyetEkle(durum, salan, m, n, ileti("n.saliverdi"));
   zindandanCik(durum, veri, esir, null);
   const s = durum.sehzadeler[esir];
   kinTabanli(durum, esir, salan, MERHAMET.saliverKini);
@@ -213,7 +211,7 @@ export function saliver(durum, veri, salan, esir) {
     kim: salan,
     hedef: esir,
     etiket: "alternatif",
-    metin: `${veri.sehzade[salan].ad}, kardeşi ${iHali(veri.sehzade[esir].ad)} ant içirip salıverdi. ${veri.sehzade[esir].ad} ${veri.aktor[s.saray].ad} yanına sığındı.`,
+    ...ileti("g.saliverme", { kim: veri.sehzade[salan].ad, esir: veri.sehzade[esir].ad, ev: veri.aktor[s.saray].ad }),
   });
 }
 
@@ -289,7 +287,7 @@ export function esirDus(durum, veri, galip, esir, baglam) {
   s.tutan = galip;
   s.konum = null;
   s.saray = null;
-  gunlugeYaz(durum, { tip: "esir", kim: galip, hedef: esir, veri: { baglam }, metin: `${veri.sehzade[esir].ad}, ${veri.sehzade[galip].ad} eline düştü.` });
+  gunlugeYaz(durum, { tip: "esir", kim: galip, hedef: esir, veri: { baglam }, ...ileti("g.esir", { esir: veri.sehzade[esir].ad, kim: veri.sehzade[galip].ad }) });
   if (galip === durum.oyuncu) {
     durum.bekleyen.push({ tip: "esir", esir, secenekler: ["oldur", "hapset", "saliver"] });
   } else {
@@ -328,25 +326,23 @@ export function sonucKontrol(durum, veri) {
   }
   if (durum.sonuc) {
     durum.bekleyen = [];
-    gunlugeYaz(durum, { tip: "son", kim: durum.oyuncu, veri: durum.sonuc, metin: sonucMetni(durum, veri) });
+    gunlugeYaz(durum, { tip: "son", kim: durum.oyuncu, veri: durum.sonuc, ...sonucIletisi(durum, veri) });
   }
   return durum.sonuc;
 }
 
-function sonucMetni(durum, veri) {
+function sonucIletisi(durum, veri) {
   const ad = veri.sehzade[durum.oyuncu].ad;
   if (durum.sonuc.gozlemci) {
-    return durum.sonuc.kazanan
-      ? `${veri.sehzade[durum.sonuc.kazanan].ad} Bayezid'in hayatta kalan tek oğlu olarak tahta tek başına oturdu. Fetret sona erdi.`
-      : "1413 yazı geldi; taht hâlâ paylaşılmış. Fetret sürüyor.";
+    return durum.sonuc.kazanan ? ileti("son.zafer", { kim: veri.sehzade[durum.sonuc.kazanan].ad }) : ileti("son.gozlemciFetret");
   }
-  if (durum.sonuc.alt === "hedef") return `${ad} ana hedefine ulaştı: ${veri.sehzade[durum.oyuncu].anaHedef.ad}. Kardeşi hayatta ama taht kavgası fiilen bitti. Tarihte böyle olmadı.`;
-  if (durum.sonuc.durum === "yenilgi") return `${ad} hayatta; ama bir yıldır ne hanedan ne ulema ne gaziler ne halk onu tanıyor. Meşruiyeti çöktü, taht iddiası bitti.`;
-  if (durum.sonuc.durum === "zafer") return `${ad} Bayezid'in hayatta kalan tek oğlu olarak tahta tek başına oturdu. Fetret sona erdi.`;
-  if (durum.sonuc.durum === "olum") return `${ad} taht kavgasında can verdi.`;
-  if (durum.sonuc.alt === "zindan") return `1413 yazı geldi. Taht fiilen ${inHali(ad)}; ama zindanında yaşayan kardeşi var. Vakanüvisler buna zafer demedi: fetret bitmedi, ertelendi.`;
-  if (durum.sonuc.alt === "iddiaci") return `1413 yazı geldi. ${ad} kardeşlerinin hepsinden uzun yaşadı; ama Mustafa Çelebi hâlâ bayrak açmış duruyor. Fetret sürüyor.`;
-  return `1413 yazı geldi; taht hâlâ paylaşılmış. ${ad} hayatta ama fetret sürüyor.`;
+  if (durum.sonuc.alt === "hedef") return ileti("son.hedef", { kim: ad, hedef: veri.sehzade[durum.oyuncu].anaHedef.ad });
+  if (durum.sonuc.durum === "yenilgi") return ileti("son.cokus", { kim: ad });
+  if (durum.sonuc.durum === "zafer") return ileti("son.zafer", { kim: ad });
+  if (durum.sonuc.durum === "olum") return ileti("son.olum", { kim: ad });
+  if (durum.sonuc.alt === "zindan") return ileti("son.zindan", { kim: ad });
+  if (durum.sonuc.alt === "iddiaci") return ileti("son.iddiaci", { kim: ad });
+  return ileti("son.paylasim", { kim: ad });
 }
 
 /**

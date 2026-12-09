@@ -1,4 +1,5 @@
 import { sans, sinirla, tohumdan, zarTam } from "./rng.js";
+import { ileti, red } from "./ileti.js";
 import { MESRUIYET } from "./veri.js";
 import { turAdi, turBilgisi } from "./takvim.js";
 import {
@@ -9,7 +10,7 @@ import { konumlariDuzelt, kusatmalariGunluk, kusatmalariIsle, yuruyusleriIsle } 
 import { gunNedenleri, mevsimIzi, turBasiGunu } from "./cekirdek/mevsim-koprusu.js";
 import { gunRitmi } from "./cekirdek/gun.js";
 import { tertipleriIlerlet } from "./tertip.js";
-import { AHIT_ADI, ahitKur, ahitleriIsle } from "./ahit.js";
+import { ahitKur, ahitleriIsle } from "./ahit.js";
 import { hedefleriDenetle } from "./hedef.js";
 import { oyunSonuDenetle } from "./oyunsonu.js";
 import { kartCek, kartSec, kartSecenekleri, olayGunu } from "./kartlar.js";
@@ -19,7 +20,6 @@ import { haraclariDenetle } from "./diplomasi.js";
 import { dengeDestegi, ekonomiIsle, ucretliSayisi } from "./ekonomi.js";
 import { divanBirikimi, eylemUygulaIc, gecerliEylemler, kalanEp, orduTavani } from "./eylemler.js";
 import { botKarar, yzDivanEylemi, yzOrduHamlesi, yzSerbestEylemler } from "./rakip.js";
-import { inHali } from "./dil.js";
 import { sozleriDenetle } from "./soz.js";
 
 /**
@@ -70,11 +70,12 @@ function olayEtiketi(durum, veri, id) {
   return Math.abs(durum.dunya[id] - veri.olay[id].tur) <= (veri.olay[id].mevsimPayi ?? 0) ? "tarihte_olan" : "alternatif";
 }
 
-function dunyaKaydi(durum, veri, id, metin, ek = {}) {
+function dunyaKaydi(durum, veri, id, olayIletisi, ek = {}) {
   const olay = veri.olay[id];
   const etiket = ek.etiket ?? olayEtiketi(durum, veri, id);
-  const sapma = etiket === "alternatif" && Number.isInteger(olay.tur) && durum.dunya[id] !== olay.tur ? ` (Tarihte: ${turAdi(olay.tur)}.)` : "";
-  gunlugeYaz(durum, { tip: "dunya", kim: ek.kim ?? null, hedef: ek.hedef ?? null, etiket, kaynak: olay.kaynak, celiski: Boolean(olay.celiski), veri: { olay: id, ...(ek.veri ?? {}) }, metin: metin + sapma });
+  const sapti = etiket === "alternatif" && Number.isInteger(olay.tur) && durum.dunya[id] !== olay.tur;
+  const yazi = sapti ? ileti("dunya.sapma", { olay: olayIletisi, zaman: turAdi(olay.tur) }) : olayIletisi;
+  gunlugeYaz(durum, { tip: "dunya", kim: ek.kim ?? null, hedef: ek.hedef ?? null, etiket, kaynak: olay.kaynak, celiski: Boolean(olay.celiski), veri: { olay: id, ...(ek.veri ?? {}) }, ...yazi });
 }
 
 /** Kırşehir anlaşması kurulur: ahit, Musa'ya asker ve yol. Tarihî modda rakip Musa Eflak yolunu tutar. */
@@ -86,7 +87,7 @@ export function kirsehirKur(durum, veri, etiket) {
   lutufEkle(durum, "candar", "musa", 25);
   lutufEkle(durum, "eflak", "musa", 25);
   hafizaEkle(durum, "eflak", "musa", 10);
-  dunyaKaydi(durum, veri, "kirsehir_ittifaki", "Mehmed ile Musa, Süleyman'a karşı anlaştı: Musa Rumeli'ye gönderilecek, ağabeyine ikinci bir cephe açacak.", { etiket, kim: "mehmed", hedef: "musa" });
+  dunyaKaydi(durum, veri, "kirsehir_ittifaki", ileti("dunya.kirsehir"), { etiket, kim: "mehmed", hedef: "musa" });
   // Tarihî modda rakip Musa tarihteki yolu izler: Anadolu'da tuttuğu ne varsa Mehmed'e bırakır,
   // önce İsfendiyar Bey'in yanına (Candar) gider; Karadeniz'i ayrı bir olayda (musa_rumeliye_gecer) aşar.
   if (akis(durum).senaryo && durum.oyuncu !== "musa") {
@@ -100,7 +101,7 @@ export function kirsehirKur(durum, veri, etiket) {
         hedef: durak,
         etiket,
         kaynak: veri.olay.kirsehir_ittifaki.kaynak,
-        metin: `Musa Çelebi yola çıktı; ${veri.aktor[durak].ad} yanına vardı.`,
+        ...ileti("g.siginma.musaYolda", { ev: veri.aktor[durak].ad }),
       });
     }
   }
@@ -138,7 +139,7 @@ function emanetiBitir(durum, veri) {
       etiket: olayEtiketi(durum, veri, "timur_ayrilir"),
       kaynak: kisi?.kaynak ?? veri.olay.timur_ayrilir.kaynak,
       celiski: Boolean(kisi?.celiski),
-      metin: `Timur çekilirken ${veri.sehzade[p].ad} elinden kurtuldu; artık ${s.saray ? veri.aktor[s.saray].ad + " yanında konuk" : "başına buyruk"}.`,
+      ...(s.saray ? ileti("g.emanet.konuk", { kim: veri.sehzade[p].ad, ev: veri.aktor[s.saray].ad }) : ileti("g.emanet.serbest", { kim: veri.sehzade[p].ad })),
     });
   }
 }
@@ -150,8 +151,8 @@ const OLAY_ISLEYICI = {
     if (!rumelide) return false;
     if (durum.oyuncu === "suleyman") return null; // oyuncu kararını kartla verir; sonuç geliboluImzalandi bayrağından okunur
     s.akce += 10;
-    mesruiyetEkle(durum, "suleyman", "gazi", -12, "Gelibolu Antlaşması");
-    mesruiyetEkle(durum, "suleyman", "hanedan", -2, "Gelibolu Antlaşması");
+    mesruiyetEkle(durum, "suleyman", "gazi", -12, ileti("n.gelibolu"));
+    mesruiyetEkle(durum, "suleyman", "hanedan", -2, ileti("n.gelibolu"));
     const b = durum.bolgeler.selanik;
     const verildi = b.sahip === "suleyman" && !durum.kusatmalar.selanik;
     if (verildi) {
@@ -166,19 +167,19 @@ const OLAY_ISLEYICI = {
       durum,
       veri,
       "gelibolu_antlasmasi",
-      "Süleyman Çelebi Gelibolu'da Bizans, Venedik, Ceneviz, Rodos Şövalyeleri ve Nakşa ile antlaşma yaptı." + (verildi ? " Selanik Bizans'a bırakıldı;" : "") + " Bizans haraçtan kurtuldu. Antlaşma Osmanlılar arasında hoş karşılanmadı.",
+      ileti(verildi ? "dunya.gelibolu.selanik" : "dunya.gelibolu"),
       { kim: "suleyman", hedef: "bizans", veri: { selanik: verildi } },
     );
     return true;
   },
   bayezid_olumu(durum, veri) {
     durum.bayraklar.bayezidOldu = true;
-    dunyaKaydi(durum, veri, "bayezid_olumu", "Yıldırım Bayezid Akşehir'de, Timur'un elinde esirken öldü. Taht kavgası artık örtüsüz.");
+    dunyaKaydi(durum, veri, "bayezid_olumu", ileti("dunya.bayezidOlumu"));
     return true;
   },
   timur_ayrilir(durum, veri) {
     durum.bayraklar.timurAnadoluda = false;
-    dunyaKaydi(durum, veri, "timur_ayrilir", "Timur'un ordusu doğuya döndü. Geride yeniden kurulmuş beylikler kaldı; yollar ve boğazlar açıldı.");
+    dunyaKaydi(durum, veri, "timur_ayrilir", ileti("dunya.timurAyrilir"));
     emanetiBitir(durum, veri);
     return true;
   },
@@ -196,8 +197,8 @@ const OLAY_ISLEYICI = {
     b.sahip = "eflak";
     b.sonEl = durum.tur;
     durum.bayraklar.silistreEflakta = true;
-    mesruiyetEkle(durum, q, "gazi", -4, "Silistre Eflak'a geçti");
-    dunyaKaydi(durum, veri, "mircea_silistre", `Eflak voyvodası Mircea, taht kavgasından yararlanıp Silistre'yi ve Dobruca'yı yeniden aldı. ${veri.sehzade[q].ad} seyretmekle yetindi.`, { kim: q, hedef: "eflak" });
+    mesruiyetEkle(durum, q, "gazi", -4, ileti("n.silistre"));
+    dunyaKaydi(durum, veri, "mircea_silistre", ileti("dunya.silistre", { kim: veri.sehzade[q].ad }), { kim: q, hedef: "eflak" });
     konumlariDuzelt(durum, veri);
     return true;
   },
@@ -209,10 +210,10 @@ const OLAY_ISLEYICI = {
       const s = durum.sehzadeler[p];
       if (p !== durum.oyuncu && s.tabi) {
         s.tabi = false;
-        mesruiyetEkle(durum, p, "hanedan", 2, "Timur'un gölgesi kalktı");
+        mesruiyetEkle(durum, p, "hanedan", 2, ileti("n.timurGolgesi"));
       }
     }
-    dunyaKaydi(durum, veri, "timur_olumu", "Timur öldü. Bayezid'in oğullarının üzerindeki gölge kalktı.");
+    dunyaKaydi(durum, veri, "timur_olumu", ileti("dunya.timurOlumu"));
     return true;
   },
   candarli_ali_olumu(durum, veri) {
@@ -226,7 +227,7 @@ const OLAY_ISLEYICI = {
       durum,
       veri,
       "candarli_ali_olumu",
-      "Çandarlı Ali Paşa öldü." + (efendi ? ` ${veri.sehzade[efendi].ad} dirayetli vezirinden yoksun kaldı.` : ""),
+      efendi ? ileti("dunya.candarli.efendi", { kim: veri.sehzade[efendi].ad }) : ileti("dunya.candarli"),
       { kim: efendi, veri: { efendi } },
     );
     return true;
@@ -256,7 +257,7 @@ const OLAY_ISLEYICI = {
     if (durum.planliKartlar.some((x) => bagli(x.id)) && durum.tur - veri.olay.musa_rumeliye_gecer.tur < ERTELEME_SINIRI) return "ertele";
     const etiket = olayEtiketi(durum, veri, "musa_rumeliye_gecer");
     sarayaYerles(durum, "musa", "eflak");
-    dunyaKaydi(durum, veri, "musa_rumeliye_gecer", "Musa Çelebi Sinop'tan Karadeniz'i aşıp Eflak'a çıktı; voyvoda Mircea onu karşıladı. Rumeli'nin kapısı önünde.", { etiket, kim: "musa", hedef: "eflak" });
+    dunyaKaydi(durum, veri, "musa_rumeliye_gecer", ileti("dunya.musaGecer"), { etiket, kim: "musa", hedef: "eflak" });
     return true;
   },
 };
@@ -289,9 +290,9 @@ function timurCapulu(durum, veri) {
   const p = b.sahip && durum.sehzadeler[b.sahip] ? b.sahip : null;
   if (p) {
     b.huzursuzluk = sinirla(b.huzursuzluk + 1, 0, 10);
-    mesruiyetEkle(durum, p, "halk", -2, "Timur'un çapulu");
+    mesruiyetEkle(durum, p, "halk", -2, ileti("n.timurCapulu"));
   }
-  gunlugeYaz(durum, { tip: "capul", kim: p, veri: { bolge: id }, metin: `Timur'un çapulcuları ${veri.bolge[id].kisa} ilini yağmaladı.` });
+  gunlugeYaz(durum, { tip: "capul", kim: p, veri: { bolge: id }, ...ileti("g.capul", { il: veri.bolge[id].kisa }) });
 }
 
 /** Yürürlükteki siyasetlerin mevsimlik etkileri (yalnız toprak tutan hükümdar için işler). */
@@ -307,7 +308,7 @@ function siyasetleriIsle(durum, veri) {
         const v = s.mesruiyet[anahtar];
         if (n > 0 && m.tavan?.[anahtar] !== undefined && v >= m.tavan[anahtar]) continue;
         if (n < 0 && m.taban?.[anahtar] !== undefined && v <= m.taban[anahtar]) continue;
-        mesruiyetEkle(durum, p, anahtar, n, `Siyaset: ${tanim.ad}`);
+        mesruiyetEkle(durum, p, anahtar, n, ileti("n.siyaset", { ad: tanim.ad }));
       }
       for (const [tur, n] of Object.entries(m.aktorLutuf ?? {})) {
         for (const a of veri.aktorSirasi) if (veri.aktor[a].tur === tur && erisir(durum, veri, a, p)) lutufEkle(durum, a, p, n);
@@ -338,8 +339,8 @@ function bezginlikIsle(durum) {
     const s = durum.sehzadeler[p];
     s.bezginlik = Math.max(0, Math.round((s.bezginlik - 0.4) * 10) / 10);
     if (s.durum !== "hukumdar") continue;
-    if (s.bezginlik >= 14) mesruiyetEkle(durum, p, "halk", -2, "Savaş bezginliği");
-    else if (s.bezginlik >= 8) mesruiyetEkle(durum, p, "halk", -1, "Savaş bezginliği");
+    if (s.bezginlik >= 14) mesruiyetEkle(durum, p, "halk", -2, ileti("n.bezginlik"));
+    else if (s.bezginlik >= 8) mesruiyetEkle(durum, p, "halk", -1, ileti("n.bezginlik"));
   }
 }
 
@@ -350,10 +351,10 @@ function isyanCikar(durum, veri, id, p) {
   b.asi = { ad: "Ayaklanan ahali", guc: Math.round(6 + il.insan * 1.5 + b.kale * 2) };
   b.huzursuzluk = 3;
   b.sonEl = durum.tur;
-  mesruiyetEkle(durum, p, "halk", -3, "İsyan");
-  mesruiyetEkle(durum, p, "hanedan", -2, "İsyan");
+  mesruiyetEkle(durum, p, "halk", -3, ileti("n.isyan"));
+  mesruiyetEkle(durum, p, "hanedan", -2, ileti("n.isyan"));
   durum.istatistik.isyan += 1;
-  gunlugeYaz(durum, { tip: "isyan", kim: p, veri: { bolge: id }, metin: `${il.ad} ahalisi ayaklandı; ${inHali(veri.sehzade[p].ad)} subaşısını şehirden kovdu.` });
+  gunlugeYaz(durum, { tip: "isyan", kim: p, veri: { bolge: id }, ...ileti("g.isyan", { il: il.ad, kim: veri.sehzade[p].ad }) });
 }
 
 /** İllerin mevsimlik hâli: yıkım onarılır, huzursuzluk birikir ya da söner, taşan il ayaklanır. */
@@ -410,7 +411,7 @@ function orhanDene(durum, veri) {
   b.sahip = null;
   b.asi = { ad: "Orhan Çelebi", guc: 16, iddiaci: "orhan" };
   b.sonEl = durum.tur;
-  mesruiyetEkle(durum, hedef, "hanedan", -3, "Orhan Çelebi'nin isyanı");
+  mesruiyetEkle(durum, hedef, "hanedan", -3, ileti("n.orhanIsyani"));
   gunlugeYaz(durum, {
     tip: "iddiaci",
     kim: hedef,
@@ -418,7 +419,7 @@ function orhanDene(durum, veri) {
     etiket: hedef === "musa" && Math.abs(durum.tur - olay.tur) <= 2 ? "tarihte_olan" : "alternatif",
     kaynak: olay.kaynak,
     veri: { iddiaci: "orhan", bolge: il },
-    metin: `İmparator Manuel, Süleyman'ın oğlu Orhan'ı ${inHali(veri.sehzade[hedef].ad)} üzerine saldı; Orhan ${veri.bolge[il].kisa} yöresinde bayrak açtı.`,
+    ...ileti("g.iddiaci.orhan", { kim: veri.sehzade[hedef].ad, il: veri.bolge[il].kisa }),
   });
 }
 
@@ -440,7 +441,7 @@ function mustafaDene(durum, veri) {
   b.sahip = null;
   b.asi = { ad: "Mustafa Çelebi", guc: 18, iddiaci: "mustafa" };
   b.sonEl = durum.tur;
-  if (eski) mesruiyetEkle(durum, eski, "hanedan", -3, "Mustafa Çelebi'nin dönüşü");
+  if (eski) mesruiyetEkle(durum, eski, "hanedan", -3, ileti("n.mustafaDonusu"));
   gunlugeYaz(durum, {
     tip: "iddiaci",
     kim: eski,
@@ -448,7 +449,7 @@ function mustafaDene(durum, veri) {
     kaynak: veri.kisi.mustafa?.kaynak ?? [],
     celiski: Boolean(veri.kisi.mustafa?.celiski),
     veri: { iddiaci: "mustafa", bolge: il },
-    metin: `Ankara'da esir düşen Mustafa Çelebi olduğunu söyleyen biri ${veri.bolge[il].kisa} yöresinde bayrak açtı. O ayakta kaldıkça taht davası kapanmaz.`,
+    ...ileti("g.iddiaci.mustafa", { il: veri.bolge[il].kisa }),
   });
 }
 
@@ -470,8 +471,8 @@ function mesruiyetAkisi(durum, veri) {
       if (Math.abs(fark) > AKIS.olu) mesruiyetEkle(durum, p, m, -Math.sign(fark) * (Math.abs(fark) - AKIS.olu) * AKIS.oran);
     }
     if (s.durum !== "hukumdar") continue;
-    if (makamBecerisi(durum, veri, p, "kazasker") >= 6 && s.mesruiyet.ulema < 70) mesruiyetEkle(durum, p, "ulema", 0.5, "Kazaskerin itibarı");
-    if (ozellikVar(veri, p, "zevke_duskun") && makamBecerisi(durum, veri, p, "vezir") < 7 && s.mesruiyet.gazi > 20) mesruiyetEkle(durum, p, "gazi", -0.5, "Zevk ü sefa");
+    if (makamBecerisi(durum, veri, p, "kazasker") >= 6 && s.mesruiyet.ulema < 70) mesruiyetEkle(durum, p, "ulema", 0.5, ileti("n.kazasker"));
+    if (ozellikVar(veri, p, "zevke_duskun") && makamBecerisi(durum, veri, p, "vezir") < 7 && s.mesruiyet.gazi > 20) mesruiyetEkle(durum, p, "gazi", -0.5, ileti("n.zevk"));
   }
 }
 
@@ -482,7 +483,7 @@ function topraksizlar(durum, veri) {
     if (s.durum !== "hukumdar" || bolgeleri(durum, p).length > 0 || kusatmasi(durum, p)) continue;
     tutsaklariSal(durum, veri, p);
     surguneGit(durum, veri, p, null, true);
-    gunlugeYaz(durum, { tip: "surgun", kim: p, hedef: s.saray, metin: `${veri.sehzade[p].ad} topraksız kaldı; ${veri.aktor[s.saray].ad} yanına sığındı.` });
+    gunlugeYaz(durum, { tip: "surgun", kim: p, hedef: s.saray, ...ileti("g.surgun", { kim: veri.sehzade[p].ad, ev: veri.aktor[s.saray].ad }) });
   }
   konumlariDuzelt(durum, veri);
 }
@@ -505,7 +506,7 @@ function surgunler(durum, veri) {
       if (alici === null || ev.sadakat[q] > ev.sadakat[alici]) alici = q;
     }
     if (alici && sans(durum, 0.5)) {
-      gunlugeYaz(durum, { tip: "teslim", kim: alici, hedef: p, veri: { ev: s.saray }, metin: `${veri.aktor[s.saray].ad}, misafiri ${veri.sehzade[p].ad} hakkında fikir değiştirdi; onu ${veri.sehzade[alici].ad} adamlarına teslim etti.` });
+      gunlugeYaz(durum, { tip: "teslim", kim: alici, hedef: p, veri: { ev: s.saray }, ...ileti("g.teslim.verdi", { ev: veri.aktor[s.saray].ad, kim: veri.sehzade[p].ad, alici: veri.sehzade[alici].ad }) });
       esirDus(durum, veri, alici, p, "teslim");
       continue;
     }
@@ -520,7 +521,7 @@ function surgunler(durum, veri) {
     const eski = s.saray;
     sarayaYerles(durum, p, yeni, true, false);
     s.asker = Math.max(2, Math.round(s.asker * 0.8));
-    gunlugeYaz(durum, { tip: "siginma", kim: p, hedef: yeni, veri: { kovuldu: true, eski }, metin: `${veri.aktor[eski].ad} misafirine kapıyı gösterdi; ${veri.sehzade[p].ad} ${veri.aktor[yeni].ad} yanına sığındı.` });
+    gunlugeYaz(durum, { tip: "siginma", kim: p, hedef: yeni, veri: { kovuldu: true, eski }, ...ileti("g.siginma.kovuldu", { eski: veri.aktor[eski].ad, kim: veri.sehzade[p].ad, ev: veri.aktor[yeni].ad }) });
   }
 }
 
@@ -534,7 +535,7 @@ function yilSonuKaydi(durum, veri) {
       ? { durum: s.durum, il: bolgeleri(durum, p).length, asker: Math.round(s.asker), akce: Math.round(s.akce), mesruiyet: { ...s.mesruiyet }, kan: s.kan }
       : { durum: "olu" };
   }
-  gunlugeYaz(durum, { tip: "yil_sonu", kim: durum.oyuncu, veri: { yil: b.yil, saltanatYili: b.saltanatYili, tablo }, metin: `${b.yil} yazı geçti; fetretin ${b.saltanatYili}. yılı kapandı.` });
+  gunlugeYaz(durum, { tip: "yil_sonu", kim: durum.oyuncu, veri: { yil: b.yil, saltanatYili: b.saltanatYili, tablo }, ...ileti("g.yilSonu", { yil: b.yil, n: b.saltanatYili }) });
 }
 
 /** Geçerliliğini yitiren bekleyen kararları ayıklar; kart seçeneklerini güncel duruma göre yeniler. */
@@ -562,8 +563,8 @@ export function bekleyenleriAyikla(durum, veri) {
 export function kararUygulaIc(durum, veri, secim) {
   bekleyenleriAyikla(durum, veri);
   const b = durum.bekleyen[0];
-  if (!b) return { tamam: false, hata: "Bekleyen karar yok." };
-  if (!b.secenekler.includes(secim)) return { tamam: false, hata: "Geçersiz seçim." };
+  if (!b) return red("h.kararYok");
+  if (!b.secenekler.includes(secim)) return red("h.gecersizSecim");
   const p = durum.oyuncu;
   let sonuc = { tamam: true, tip: b.tip };
   if (b.tip === "kart") {
@@ -586,7 +587,7 @@ export function kararUygulaIc(durum, veri, secim) {
       etiket: b.olay ? "alternatif" : undefined,
       kaynak: b.olay ? veri.olay[b.olay].kaynak : undefined,
       veri: { tur: b.tur, olay: b.olay ?? null },
-      metin: `${veri.sehzade[p].ad}, ${inHali(veri.sehzade[b.kimden].ad)} ${AHIT_ADI[b.tur].toLocaleLowerCase("tr")} teklifini geri çevirdi.`,
+      ...ileti(`g.ahitRet.${b.tur}`, { kim: veri.sehzade[p].ad, kimden: veri.sehzade[b.kimden].ad }),
     });
   }
   const sira = durum.bekleyen.indexOf(b);

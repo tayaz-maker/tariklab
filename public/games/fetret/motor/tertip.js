@@ -1,9 +1,9 @@
 import { sans, sinirla } from "./rng.js";
-import { MESRUIYET, MESRUIYET_ADI } from "./veri.js";
+import { ileti, red } from "./ileti.js";
+import { MESRUIYET } from "./veri.js";
 import { gunlugeYaz, kinEkle, makamBecerisi, mesruiyetEkle, taraftarlar } from "./durum.js";
 import { hafizaEkle, lutufEkle } from "./sadakat.js";
 import { kardesKani, surguneGit } from "./kardes.js";
-import { eHali, iHali, inHali } from "./dil.js";
 
 /**
  * TERTİPLER: çok mevsimli saray entrikaları. Bir tertip başlatılır, her mevsim güç toplar
@@ -38,7 +38,7 @@ export function casusRaporu(durum, veri, p) {
       akce: Math.round(durum.sehzadeler[q].akce),
       asker: durum.sehzadeler[q].asker,
       divan: durum.sehzadeler[q].divan,
-      tertipler: durum.tertipler.filter((t) => t.kim === q).map((t) => ({ metin: tertipMetni(veri, t), hedef: t.hedef, guc: Math.round(t.guc) })),
+      tertipler: durum.tertipler.filter((t) => t.kim === q).map((t) => ({ ...tertipIletisi(veri, t), hedef: t.hedef, guc: Math.round(t.guc) })),
     }));
 }
 
@@ -131,15 +131,20 @@ export function tertipSecenekleri(durum, veri, p) {
   return liste;
 }
 
-export function tertipMetni(veri, t) {
+/** Tertibin kısa tarifi, ileti olarak (`{ metin, m }`); `tertipMetni` bunun Türkçe metnidir. */
+export function tertipIletisi(veri, t) {
   const hedef = veri.sehzade[t.hedef].ad;
-  if (t.tur === "casusluk") return `${hedef} sarayına casus`;
-  if (t.tur === "hizip") return `${hedef} aleyhine hizip desteği (${MESRUIYET_ADI[t.alan]})`;
-  if (t.tur === "suikast") return `${eHali(hedef)} suikast`;
-  if (t.tur === "ayartma") return `${veri.aktor[t.aktor].ad} ayartılıyor (${hedef} safından)`;
-  if (t.tur === "isyan") return `${veri.bolge[t.bolge].kisa} ilinde isyan (${hedef} aleyhine)`;
-  if (t.tur === "iftira") return `${hedef} hakkında iftira (${MESRUIYET_ADI[t.alan]} nezdinde)`;
-  return `Tutsak ${iHali(veri.sehzade[t.aktor].ad)} ${hedef} zindanından kaçırma`;
+  if (t.tur === "casusluk") return ileti("tertip.casusluk", { hedef });
+  if (t.tur === "hizip") return ileti("tertip.hizip", { hedef, alan: ileti(`ad.mesruiyet.${t.alan}`) });
+  if (t.tur === "suikast") return ileti("tertip.suikast", { hedef });
+  if (t.tur === "ayartma") return ileti("tertip.ayartma", { hedef, aktor: veri.aktor[t.aktor].ad });
+  if (t.tur === "isyan") return ileti("tertip.isyan", { hedef, il: veri.bolge[t.bolge].kisa });
+  if (t.tur === "iftira") return ileti("tertip.iftira", { hedef, alan: ileti(`ad.mesruiyet.${t.alan}`) });
+  return ileti("tertip.kacirma", { hedef, tutsak: veri.sehzade[t.aktor].ad });
+}
+
+export function tertipMetni(veri, t) {
+  return tertipIletisi(veri, t).metin;
 }
 
 export function tertipBaslat(durum, veri, p, secim) {
@@ -152,7 +157,7 @@ export function tertipBaslat(durum, veri, p, secim) {
   durum.tertipler.push(t);
   s.sonTertip = durum.tur;
   durum.istatistik.tertip += 1;
-  gunlugeYaz(durum, { tip: "tertip", kim: p, hedef: secim.hedef, gizli: true, veri: { id: t.id, tur: t.tur }, metin: `${veri.sehzade[p].ad} gizlice bir tertip kurdu: ${tertipMetni(veri, t)}.` });
+  gunlugeYaz(durum, { tip: "tertip", kim: p, hedef: secim.hedef, gizli: true, veri: { id: t.id, tur: t.tur }, ...ileti("g.tertip.kuruldu", { kim: veri.sehzade[p].ad, tertip: tertipIletisi(veri, t) }) });
   return t;
 }
 
@@ -177,13 +182,13 @@ export function tertipleriIlerlet(durum, veri) {
       const bedel = tertipTanimi(veri, t.tur).ifsaBedeli;
       kinEkle(durum, t.hedef, t.kim, bedel.kin);
       durum.sehzadeler[t.hedef].tedbir = sinirla(durum.sehzadeler[t.hedef].tedbir + 1, 0, 5);
-      for (const [alan, n] of Object.entries(bedel.mesruiyet)) mesruiyetEkle(durum, t.kim, alan, n, `${tertipTanimi(veri, t.tur).ad} tertibi açığa çıktı`);
+      for (const [alan, n] of Object.entries(bedel.mesruiyet)) mesruiyetEkle(durum, t.kim, alan, n, ileti("n.tertipAcikta", { tertip: ileti(`ad.tertip.${t.tur}`) }));
       gunlugeYaz(durum, {
         tip: "tertip_acik",
         kim: t.hedef,
         hedef: t.kim,
         veri: { id: t.id, tur: t.tur },
-        metin: `${veri.sehzade[t.hedef].ad} adamları bir tertibi açığa çıkardı: ${tertipMetni(veri, t)}. İpin ucu ${eHali(veri.sehzade[t.kim].ad)} uzanıyor.`,
+        ...ileti("g.tertip.acik", { kim: veri.sehzade[t.hedef].ad, tertip: tertipIletisi(veri, t), tertipci: veri.sehzade[t.kim].ad }),
       });
       continue;
     }
@@ -194,7 +199,7 @@ export function tertipleriIlerlet(durum, veri) {
         sonuclandir(durum, veri, t);
         continue;
       }
-      if (t.guc >= 100 && t.kim === durum.oyuncu) gunlugeYaz(durum, { tip: "tertip_hazir", kim: t.kim, gizli: true, veri: { id: t.id }, metin: `Tertip hazır: ${tertipMetni(veri, t)}.` });
+      if (t.guc >= 100 && t.kim === durum.oyuncu) gunlugeYaz(durum, { tip: "tertip_hazir", kim: t.kim, gizli: true, veri: { id: t.id }, ...ileti("g.tertip.hazir", { tertip: tertipIletisi(veri, t) }) });
     }
     kalan.push(t);
   }
@@ -205,7 +210,7 @@ export function tertipleriIlerlet(durum, veri) {
 export function tertipUygula(durum, veri, id) {
   const sira = durum.tertipler.findIndex((t) => t.id === id);
   const t = durum.tertipler[sira];
-  if (!t || t.guc < 100 || !tertipGecerli(durum, t)) return { tamam: false, hata: "Bu tertip uygulanamaz." };
+  if (!t || t.guc < 100 || !tertipGecerli(durum, t)) return red("h.tertipUygulanamaz");
   durum.tertipler.splice(sira, 1);
   return sonuclandir(durum, veri, t);
 }
@@ -221,28 +226,28 @@ function sonuclandir(durum, veri, t) {
   if (basari) {
     if (t.tur === "casusluk") {
       durum.entrika.casus[p][q] = durum.gun + tertipTanimi(veri, "casusluk").sureGun;
-      gunlugeYaz(durum, { tip: "entrika_sonuc", kim: p, hedef: q, gizli: true, veri: { tur: t.tur, basari: true }, metin: `${ad}, ${qAd} sarayına bir casus yerleştirdi; haberler gelmeye başladı.` });
+      gunlugeYaz(durum, { tip: "entrika_sonuc", kim: p, hedef: q, gizli: true, veri: { tur: t.tur, basari: true }, ...ileti("g.tertip.casus", { kim: ad, hedef: qAd }) });
     } else if (t.tur === "hizip") {
       const tanim = tertipTanimi(veri, "hizip");
-      mesruiyetEkle(durum, q, t.alan, tanim.hedefKaybi, "Hizbi el altından kışkırtıldı");
-      mesruiyetEkle(durum, p, t.alan, tanim.kendiKazanci, "Rakibin hizbini destekledi");
+      mesruiyetEkle(durum, q, t.alan, tanim.hedefKaybi, ileti("n.hizbiKiskirtildi"));
+      mesruiyetEkle(durum, p, t.alan, tanim.kendiKazanci, ileti("n.rakipHizbi"));
       // Kışkırtılan hizip beklemeden yeni talepte bulunabilir.
       if (durum.talepGunleri[q]) delete durum.talepGunleri[q][t.alan];
-      gunlugeYaz(durum, { tip: "entrika_sonuc", kim: p, hedef: q, veri: { tur: t.tur, alan: t.alan }, metin: `${qAd} katında ${MESRUIYET_ADI[t.alan].toLocaleLowerCase("tr")} huzursuzlanıyor; arkasında yabancı bir el olduğu fısıldanıyor.` });
+      gunlugeYaz(durum, { tip: "entrika_sonuc", kim: p, hedef: q, veri: { tur: t.tur, alan: t.alan }, ...ileti("g.tertip.hizip", { hedef: qAd, alan: ileti(`ad.mesruiyet.${t.alan}`) }) });
     } else if (t.tur === "suikast") {
       kardesKani(durum, veri, p, q, "suikast");
     } else if (t.tur === "ayartma") {
       hafizaEkle(durum, t.aktor, p, 22);
       lutufEkle(durum, t.aktor, p, 10);
       lutufEkle(durum, t.aktor, q, -12);
-      gunlugeYaz(durum, { tip: "tertip_sonuc", kim: p, hedef: q, veri: { tur: t.tur, aktor: t.aktor }, metin: `${veri.aktor[t.aktor].ad}, ${inHali(ad)} gizli vaatlerine kulak verdi; ${qAd} ile arası soğudu.` });
+      gunlugeYaz(durum, { tip: "tertip_sonuc", kim: p, hedef: q, veri: { tur: t.tur, aktor: t.aktor }, ...ileti("g.tertip.ayartma", { aktor: veri.aktor[t.aktor].ad, kim: ad, hedef: qAd }) });
     } else if (t.tur === "isyan") {
       const b = durum.bolgeler[t.bolge];
       b.huzursuzluk = sinirla(b.huzursuzluk + 6, 0, 10);
-      gunlugeYaz(durum, { tip: "tertip_sonuc", kim: p, hedef: q, veri: { tur: t.tur, bolge: t.bolge }, metin: `${veri.bolge[t.bolge].kisa} ilinde ${qAd} aleyhine fısıltılar ayaklanmaya dönüyor.` });
+      gunlugeYaz(durum, { tip: "tertip_sonuc", kim: p, hedef: q, veri: { tur: t.tur, bolge: t.bolge }, ...ileti("g.tertip.isyan", { il: veri.bolge[t.bolge].kisa, hedef: qAd }) });
     } else if (t.tur === "iftira") {
-      mesruiyetEkle(durum, q, t.alan, -8, "İftira");
-      gunlugeYaz(durum, { tip: "tertip_sonuc", kim: p, hedef: q, veri: { tur: t.tur, alan: t.alan }, metin: `${qAd} hakkında çıkan söylentiler ${MESRUIYET_ADI[t.alan].toLocaleLowerCase("tr")} nezdinde itibarını sarstı.` });
+      mesruiyetEkle(durum, q, t.alan, -8, ileti("n.iftira"));
+      gunlugeYaz(durum, { tip: "tertip_sonuc", kim: p, hedef: q, veri: { tur: t.tur, alan: t.alan }, ...ileti("g.tertip.iftira", { hedef: qAd, alan: ileti(`ad.mesruiyet.${t.alan}`) }) });
     } else {
       const tutsak = t.aktor;
       surguneGit(durum, veri, tutsak, q, true);
@@ -250,7 +255,7 @@ function sonuclandir(durum, veri, t) {
       ts.asker = Math.max(ts.asker, 4);
       kinEkle(durum, tutsak, q, 25);
       kinEkle(durum, tutsak, p, -20);
-      gunlugeYaz(durum, { tip: "kacis", kim: tutsak, hedef: q, etiket: "alternatif", veri: { kaciran: p }, metin: `${veri.sehzade[tutsak].ad}, ${inHali(ad)} adamlarının yardımıyla ${qAd} zindanından kaçırıldı ve ${veri.aktor[ts.saray].ad} yanına sığındı.` });
+      gunlugeYaz(durum, { tip: "kacis", kim: tutsak, hedef: q, etiket: "alternatif", veri: { kaciran: p }, ...ileti("g.tertip.kacirma", { tutsak: veri.sehzade[tutsak].ad, kim: ad, hedef: qAd, ev: veri.aktor[ts.saray].ad }) });
     }
   } else {
     const acik = sans(durum, 0.5);
@@ -258,10 +263,10 @@ function sonuclandir(durum, veri, t) {
     if (acik) {
       const bedel = tertipTanimi(veri, t.tur).bosaBedeli;
       kinEkle(durum, q, p, bedel.kin);
-      for (const [alan, n] of Object.entries(bedel.mesruiyet)) mesruiyetEkle(durum, p, alan, n, t.tur === "suikast" ? "Suikast boşa çıktı" : "Tertip açığa çıktı");
+      for (const [alan, n] of Object.entries(bedel.mesruiyet)) mesruiyetEkle(durum, p, alan, n, ileti(t.tur === "suikast" ? "n.suikastBosa" : "n.tertipBosa"));
       durum.sehzadeler[q].tedbir = sinirla(durum.sehzadeler[q].tedbir + 1, 0, 5);
     }
-    gunlugeYaz(durum, { tip: "tertip_sonuc", kim: p, hedef: q, veri: { tur: t.tur, basari: false, acik }, metin: `Tertip boşa çıktı: ${tertipMetni(veri, t)}.` + (acik ? ` İpin ucu ${eHali(ad)} uzandı.` : "") });
+    gunlugeYaz(durum, { tip: "tertip_sonuc", kim: p, hedef: q, veri: { tur: t.tur, basari: false, acik }, ...ileti(acik ? "g.tertip.bosaAcik" : "g.tertip.bosa", { tertip: tertipIletisi(veri, t), kim: ad }) });
   }
   return sonuc;
 }

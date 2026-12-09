@@ -1982,3 +1982,14 @@ FETRET 1402-1413 (`public/games/fetret/`, played at `/oyna/fetret`). Web only; a
 - **Tests:** `scripts/fetret-kart-ceviri.test.mjs` now requires every card in both languages, with placeholders matching the Turkish source; the engine's data check runs on both overlays.
 - **Gameplay/rules:** unchanged.
 - Native follow-up: yes (translations).
+
+## 2026-12-09 — FETRET release 3, part D: the engine's sentences in English and Polish
+
+FETRET 1402-1413 (`public/games/fetret/`, played at `/oyna/fetret`). Web only; a later native FETRET must carry the same message keys and translations.
+
+- **Engine messages:** the log/news lines, legitimacy reasons, error messages, game endings and the breakdown items (loyalty, income, expenses, siege forecast) are now written through `ileti(k, p)` (`motor/ileti.js`). The Turkish `metin` is byte-for-byte what it was; each entry also carries `m: {k, p}`. 349 `ileti.*` keys in `dil/tr|en|pl.json` (Polish plurals one/few/many/other). `motor/ileti-sozluk.js` is the engine's generated Turkish mirror (`node scripts/fetret-ileti-uret.mjs`).
+- **Interface:** `iletiCevir` (`arayuz/dil.js`) shows these lines in the active language and falls back to the Turkish text if a key or placeholder is missing.
+- **Tests:** `scripts/fetret-ileti.test.mjs` plays bot games on the English and Polish data and fails if any log line, reason or breakdown item still contains Turkish; it also checks that the mirror is current. 48 bot games produce the same Turkish logs, reasons and results as before, and the 300-game balance run is unchanged.
+- **Still Turkish:** the template chronicle (`anlati.js`; the AI narrator already writes in the interface language), `tarih.js` divergence texts (old interface only), the plot-speed breakdown (not shown in v2), short country names in the Powers list and the place names baked into the map tiles (map data, deferred).
+- **Gameplay/rules:** unchanged. Save format unchanged (old saves load; their log lines without `m` show in Turkish).
+- Native follow-up: yes (message keys and translations).

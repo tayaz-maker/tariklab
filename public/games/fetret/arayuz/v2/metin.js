@@ -7,7 +7,7 @@
 
 import { YEREL, dilSayi, etkinDil, t } from "../dil.js";
 
-export { DIL_ANAHTARI } from "../dil.js";
+export { DIL_ANAHTARI, iletiCevir } from "../dil.js";
 
 export const ONEK = "v2.";
 

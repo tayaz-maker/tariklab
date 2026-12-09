@@ -2,11 +2,12 @@
 // Serbest yazıyı söze çevirmek anlatı katmanının işidir (anlati.js); burada yalnız kural vardır:
 // hangi söz verilebilir, değeri nedir, ne zaman tutulmuş ya da çiğnenmiş sayılır, bedeli nedir.
 // Yapay zekâ bu dosyada hiçbir karar vermez; söz ancak motorun sunduğu seçeneklerden biri olabilir.
+import { ileti, red } from "./ileti.js";
 import { sinirla } from "./rng.js";
 import { bolgeleri, gunlugeYaz, hamGelir, makamSahibi, mesruiyetEkle, yasayanlar } from "./durum.js";
 import { erisir, hafizaEkle, lutufEkle } from "./sadakat.js";
 import { divanHarca, kalanEp, makamaUygun } from "./eylemler.js";
-import { iHali, eHali } from "./dil.js";
+import { iHali } from "./dil.js";
 
 export const SOZ = {
   /** Aynı anda açık durabilecek söz sayısı. */
@@ -51,24 +52,29 @@ export function acikSozler(durum) {
 
 /** Söz neden verilemiyor? Verilebiliyorsa null. */
 export function sozEngeli(durum, veri, aktorId) {
+  return sozEngeliIletisi(durum, veri, aktorId)?.metin ?? null;
+}
+
+/** Söz verilemiyorsa nedeni (ileti); verilebiliyorsa null. */
+export function sozEngeliIletisi(durum, veri, aktorId) {
   const p = durum.oyuncu;
   const s = durum.sehzadeler[p];
   const a = veri.aktor[aktorId];
   const k = durum.aktorler[aktorId];
-  if (durum.sonuc) return "Oyun bitti.";
-  if (durum.bekleyen.length) return "Önce bekleyen kararı ver.";
-  if (!a || !k?.hayatta) return "Böyle biri yok.";
-  if (s.durum === "tutsak") return "Zindandan söz verilmez.";
-  if (s.emanet) return "Rehineyken kimseye söz gönderemezsin.";
-  if (!erisir(durum, veri, aktorId, p)) return "Ona ulaşamıyorsun.";
-  if (kalanEp(durum, veri, p) < 1) return "Divan Gücün yetmiyor.";
+  if (durum.sonuc) return ileti("h.oyunBitti");
+  if (durum.bekleyen.length) return ileti("h.bekleyenKarar");
+  if (!a || !k?.hayatta) return ileti("h.soz.kimseYok");
+  if (s.durum === "tutsak") return ileti("h.soz.zindan");
+  if (s.emanet) return ileti("h.soz.rehine");
+  if (!erisir(durum, veri, aktorId, p)) return ileti("h.soz.ulasilamaz");
+  if (kalanEp(durum, veri, p) < 1) return ileti("h.divanYetmez");
   const kz = durum.sozKaydi ?? { tutulan: 0, bozulan: 0 };
-  if (kz.bozulan >= SOZ.itibarsizlik && kz.bozulan > kz.tutulan) return "Sözünü çok çiğnedin; artık kimse vaadine kulak asmıyor.";
+  if (kz.bozulan >= SOZ.itibarsizlik && kz.bozulan > kz.tutulan) return ileti("h.soz.itibarsiz");
   const aciklar = acikSozler(durum);
-  if (aciklar.length >= SOZ.enCokAcik) return `Aynı anda en çok ${SOZ.enCokAcik} söz verilebilir; önce verdiklerini tut.`;
-  if (aciklar.some((x) => x.kime === aktorId)) return "Ona verdiğin söz duruyor; önce onu tut.";
+  if (aciklar.length >= SOZ.enCokAcik) return ileti("h.soz.enCok", { n: SOZ.enCokAcik });
+  if (aciklar.some((x) => x.kime === aktorId)) return ileti("h.soz.acikVar");
   const son = (durum.sozler ?? []).findLast((x) => x.kime === aktorId);
-  if (son && durum.tur - son.verildi < SOZ.ara) return "Ona daha yeni söz verdin; biraz bekle.";
+  if (son && durum.tur - son.verildi < SOZ.ara) return ileti("h.soz.yeni");
   return null;
 }
 
@@ -108,22 +114,27 @@ export function sozSecenekleri(durum, veri, aktorId) {
   return liste.map((x) => ({ ...x, vade: SOZ.vade[x.tur], puan: Math.round(hamDeger(durum, veri, aktorId, x) * sozGuveni(durum)) }));
 }
 
-export function sozMetni(veri, soz) {
+/** Sözün kısa tarifi, ileti olarak; `sozMetni` bunun Türkçe metnidir. */
+export function sozIletisi(veri, soz) {
   const kime = veri.aktor[soz.kime]?.ad ?? "";
-  if (soz.tur === "akce") return `${eHali(kime)} ${soz.deger} kese akçe`;
-  if (soz.tur === "makam") return `${eHali(kime)} ${veri.makam[soz.hedef].ad.toLocaleLowerCase("tr")}lik`;
-  if (soz.tur === "sefer") return `${eHali(kime)}: ${veri.sehzade[soz.hedef].ad} üstüne sefer`;
-  return `${eHali(kime)} aman: toprağına el uzatmamak`;
+  if (soz.tur === "akce") return ileti("soz.akce", { kime, n: soz.deger });
+  if (soz.tur === "makam") return ileti("soz.makam", { kime, makam: veri.makam[soz.hedef].ad });
+  if (soz.tur === "sefer") return ileti("soz.sefer", { kime, hedef: veri.sehzade[soz.hedef].ad });
+  return ileti("soz.aman", { kime });
+}
+
+export function sozMetni(veri, soz) {
+  return sozIletisi(veri, soz).metin;
 }
 
 const ayni = (a, b) => a.tur === b.tur && (a.hedef ?? null) === (b.hedef ?? null) && (a.deger ?? null) === (b.deger ?? null);
 
 /** Söz verir (durumu değiştirir). Divan eylemi sayılır. */
 export function sozVerIc(durum, veri, aktorId, soz) {
-  const engel = sozEngeli(durum, veri, aktorId);
-  if (engel) return { tamam: false, hata: engel };
+  const engel = sozEngeliIletisi(durum, veri, aktorId);
+  if (engel) return { tamam: false, hata: engel.metin, hataM: engel.m };
   const secenek = sozSecenekleri(durum, veri, aktorId).find((x) => ayni(x, soz ?? {}));
-  if (!secenek) return { tamam: false, hata: "Bu söz ona verilemez." };
+  if (!secenek) return red("h.soz.verilemez");
   const p = durum.oyuncu;
   kayit(durum);
   const tk = (durum.turKaydi[p] ||= {});
@@ -137,7 +148,7 @@ export function sozVerIc(durum, veri, aktorId, soz) {
     kim: p,
     hedef: aktorId,
     veri: { id: yeni.id, tur: yeni.tur, vade: yeni.vade },
-    metin: `${veri.sehzade[p].ad} söz verdi: ${sozMetni(veri, yeni)}. Söz ${secenek.vade} mevsim içinde tutulmalı.`,
+    ...ileti("g.soz.verdi", { kim: veri.sehzade[p].ad, soz: sozIletisi(veri, yeni), n: secenek.vade }),
   });
   return { tamam: true, soz: yeni };
 }
@@ -151,7 +162,7 @@ function kapat(durum, veri, soz, tutuldu, neden) {
   if (tutuldu) {
     k.tutulan += 1;
     hafizaEkle(durum, soz.kime, p, 8);
-    gunlugeYaz(durum, { tip: "soz_tutuldu", kim: p, hedef: soz.kime, veri: { id: soz.id, tur: soz.tur }, metin: `${veri.sehzade[p].ad} sözünü tuttu: ${sozMetni(veri, soz)}. ${ad} bunu unutmaz.` });
+    gunlugeYaz(durum, { tip: "soz_tutuldu", kim: p, hedef: soz.kime, veri: { id: soz.id, tur: soz.tur }, ...ileti("g.soz.tuttu", { kim: veri.sehzade[p].ad, soz: sozIletisi(veri, soz), kime: ad }) });
     return;
   }
   // Tutulmayan söz hafızaya yazılır ve ihanet olarak döner: teveccüh geri alınır, hatır kırılır, bağlılık bir anda düşer;
@@ -163,24 +174,24 @@ function kapat(durum, veri, soz, tutuldu, neden) {
   if (a.hayatta) a.sadakat[p] = Math.max(0, a.sadakat[p] - 15);
   if (durum.ittifak[p]?.[soz.kime]) delete durum.ittifak[p][soz.kime];
   for (const id of veri.aktorSirasi) if (id !== soz.kime) lutufEkle(durum, id, p, -2);
-  mesruiyetEkle(durum, p, "hanedan", -2, "Verilen söz tutulmadı");
+  mesruiyetEkle(durum, p, "hanedan", -2, ileti("n.sozTutulmadi"));
   gunlugeYaz(durum, {
     tip: "soz_bozuldu",
     kim: p,
     hedef: soz.kime,
     veri: { id: soz.id, tur: soz.tur, neden },
-    metin: `${veri.sehzade[p].ad} sözünü tutmadı: ${sozMetni(veri, soz)}. ${ad} bunu ihanet saydı; haber kapı kapı dolaşıyor.`,
+    ...ileti("g.soz.bozdu", { kim: veri.sehzade[p].ad, soz: sozIletisi(veri, soz), kime: ad }),
   });
 }
 
 /** Akçe sözünü yerine getirir (durumu değiştirir). Bedelsiz eylemdir; akçe hazineden çıkar. */
 export function sozTutIc(durum, veri, id) {
-  if (durum.sonuc) return { tamam: false, hata: "Oyun bitti." };
+  if (durum.sonuc) return red("h.oyunBitti");
   const soz = acikSozler(durum).find((x) => x.id === id);
-  if (!soz || soz.tur !== "akce") return { tamam: false, hata: "Yerine getirilecek böyle bir akçe sözü yok." };
+  if (!soz || soz.tur !== "akce") return red("h.soz.akceYok");
   const s = durum.sehzadeler[durum.oyuncu];
-  if (s.akce < soz.deger) return { tamam: false, hata: `Hazinede ${soz.deger} kese yok.` };
-  if (!durum.aktorler[soz.kime].hayatta) return { tamam: false, hata: "Söz verdiğin kişi artık hayatta değil." };
+  if (s.akce < soz.deger) return red("h.soz.hazine", { n: soz.deger });
+  if (!durum.aktorler[soz.kime].hayatta) return red("h.soz.olmus");
   s.akce -= soz.deger;
   kapat(durum, veri, soz, true);
   return { tamam: true, soz };
@@ -251,8 +262,8 @@ export function sozDefteri(durum, veri) {
     guven: sozGuveni(durum),
     tutulan: k.tutulan,
     bozulan: k.bozulan,
-    aciklar: acikSozler(durum).map((x) => ({ ...x, metin: sozMetni(veri, x), kalan: x.vade - durum.tur, kimeAd: veri.aktor[x.kime].ad })),
-    gecmis: (durum.sozler ?? []).filter((x) => x.durum !== "acik").map((x) => ({ ...x, metin: sozMetni(veri, x), kimeAd: veri.aktor[x.kime].ad })),
+    aciklar: acikSozler(durum).map((x) => ({ ...x, ...sozIletisi(veri, x), kalan: x.vade - durum.tur, kimeAd: veri.aktor[x.kime].ad })),
+    gecmis: (durum.sozler ?? []).filter((x) => x.durum !== "acik").map((x) => ({ ...x, ...sozIletisi(veri, x), kimeAd: veri.aktor[x.kime].ad })),
   };
 }
 

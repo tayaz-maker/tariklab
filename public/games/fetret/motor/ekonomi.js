@@ -1,4 +1,5 @@
 import { haracGeliri } from "./diplomasi.js";
+import { ileti, kalemAdi } from "./ileti.js";
 import { etkenCarpani } from "./olay.js";
 import { bolgeleri, gucPayi, gunlugeYaz, hamGelir, ittifakli, makamBecerisi, mesruiyetEkle, ozellikVar, siyasetCarpani, yasayanlar } from "./durum.js";
 
@@ -78,27 +79,27 @@ export function gelirDokumu(durum, veri, p) {
   if (s.durum === "surgun") {
     const ev = durum.aktorler[s.saray];
     const harclik = EKONOMI.harclik + (ev?.hayatta ? ev.sadakat[p] / 25 : 0);
-    kalemler.push({ ad: `${veri.aktor[s.saray]?.ad ?? "Ev sahibi"} sarayının harçlığı`, deger: yuvarla(harclik) });
+    kalemler.push({ ...kalemAdi(veri.aktor[s.saray] ? ileti("d.ekonomi.harclik", { ev: veri.aktor[s.saray].ad }) : ileti("d.ekonomi.harclikEvSahibi")), deger: yuvarla(harclik) });
     const yardim = dengeDestegi(durum, veri, p) * EKONOMI.dengeAkce;
-    if (yardim) kalemler.push({ ad: "Zayıfı ayakta tutan dostların yardımı", deger: yardim });
+    if (yardim) kalemler.push({ ...kalemAdi(ileti("d.ekonomi.zayifiAyaktaTutanDostlarin")), deger: yardim });
     return { toplam: yuvarla(harclik + yardim), kalemler };
   }
   let gelir = hamGelir(durum, veri, p) * EKONOMI.pay;
-  kalemler.push({ ad: "İllerin vergisi (bey payı, yıkım ve kuşatma düşülmüş)", deger: yuvarla(gelir) });
+  kalemler.push({ ...kalemAdi(ileti("d.ekonomi.illerinVergisiBeyPayi")), deger: yuvarla(gelir) });
   const carp = (ad, c) => {
     if (Math.abs(c - 1) < 0.005) return;
     gelir *= c;
-    kalemler.push({ ad, carpan: Math.round(c * 100) / 100 });
+    kalemler.push({ ...kalemAdi(ad), carpan: Math.round(c * 100) / 100 });
   };
-  carp("Geniş ülkede tahsilat kaybı", 1 / (1 + EKONOMI.genislik * Math.max(0, bolgeleri(durum, p).length - 3)));
-  carp("Halkın hoşnutluğu", EKONOMI.halkTaban + s.mesruiyet.halk / 200);
+  carp(ileti("d.ekonomi.genisUlkedeTahsilatKaybi"), 1 / (1 + EKONOMI.genislik * Math.max(0, bolgeleri(durum, p).length - 3)));
+  carp(ileti("d.ekonomi.halkinHosnutlugu"), EKONOMI.halkTaban + s.mesruiyet.halk / 200);
   const vezir = makamBecerisi(durum, veri, p, "vezir");
-  carp("Vezirin idaresi", 1 + EKONOMI.vezir * vezir);
-  carp("Siyasetler", siyasetCarpani(durum, veri, p, "gelir"));
-  carp("Etkenler (süreli olay etkileri)", etkenCarpani(durum, veri, p, "gelir"));
-  if (ozellikVar(veri, p, "zevke_duskun") && vezir < 7) carp("Dirayetli vezir yok; işler savsaklanıyor", 0.9);
+  carp(ileti("d.ekonomi.vezirinIdaresi"), 1 + EKONOMI.vezir * vezir);
+  carp(ileti("d.ekonomi.siyasetler"), siyasetCarpani(durum, veri, p, "gelir"));
+  carp(ileti("d.ekonomi.etkenlerSureliOlayEtkileri"), etkenCarpani(durum, veri, p, "gelir"));
+  if (ozellikVar(veri, p, "zevke_duskun") && vezir < 7) carp(ileti("d.ekonomi.dirayetliVezirYokIsler"), 0.9);
   const z = veri.zorluk[durum.zorluk];
-  carp("Zorluk ayarı", p === durum.oyuncu ? z.oyuncuGelir : z.rakipGelir);
+  carp(ileti("d.ekonomi.zorlukAyari"), p === durum.oyuncu ? z.oyuncuGelir : z.rakipGelir);
   let ticaret = 0;
   for (const id of veri.aktorSirasi) {
     const a = veri.aktor[id];
@@ -106,11 +107,11 @@ export function gelirDokumu(durum, veri, p) {
     if (!k.hayatta) continue;
     if ((a.ticaret && ittifakli(durum, p, id)) || (a.tur === "tuccar" && k.taraf === p)) ticaret += EKONOMI.ticaret;
   }
-  if (ticaret) kalemler.push({ ad: "Ticaret (tüccarlar, ahitli denizci cumhuriyetler)", deger: ticaret });
+  if (ticaret) kalemler.push({ ...kalemAdi(ileti("d.ekonomi.ticaretTuccarlarAhitliDenizci")), deger: ticaret });
   const harac = haracGeliri(durum, veri, p);
-  for (const k of harac.kalemler) kalemler.push({ ad: `${veri.aktor[k.guc].ad} haracı`, deger: k.deger });
+  for (const k of harac.kalemler) kalemler.push({ ...kalemAdi(ileti("d.ekonomi.harac", { guc: veri.aktor[k.guc].ad })), deger: k.deger });
   const yardim = dengeDestegi(durum, veri, p) * EKONOMI.dengeAkce;
-  if (yardim) kalemler.push({ ad: "Zayıfı ayakta tutan dostların yardımı", deger: yardim });
+  if (yardim) kalemler.push({ ...kalemAdi(ileti("d.ekonomi.zayifiAyaktaTutanDostlarin")), deger: yardim });
   return { toplam: yuvarla(gelir + ticaret + harac.toplam + yardim), kalemler };
 }
 
@@ -121,19 +122,19 @@ export function giderDokumu(durum, veri, p) {
   if (!s.hayatta || s.durum === "tutsak") return { toplam: 0, kalemler };
   const ucretli = ucretliSayisi(s);
   let gider = (s.asker - ucretli) * (s.durum === "surgun" ? EKONOMI.surgunBakim : EKONOMI.bakim);
-  kalemler.push({ ad: "Ordunun ulufesi ve iaşesi", deger: yuvarla(gider) });
+  kalemler.push({ ...kalemAdi(ileti("d.ekonomi.ordununUlufesiVeIasesi")), deger: yuvarla(gider) });
   if (ucretli) {
     gider += ucretli * UCRETLI.bakim;
-    kalemler.push({ ad: "Ücretli askerin ulufesi", deger: yuvarla(ucretli * UCRETLI.bakim) });
+    kalemler.push({ ...kalemAdi(ileti("d.ekonomi.ucretliAskerinUlufesi")), deger: yuvarla(ucretli * UCRETLI.bakim) });
   }
   const carp = (ad, c) => {
     if (Math.abs(c - 1) < 0.005) return;
     gider *= c;
-    kalemler.push({ ad, carpan: Math.round(c * 100) / 100 });
+    kalemler.push({ ...kalemAdi(ad), carpan: Math.round(c * 100) / 100 });
   };
-  carp("Geniş ülkenin garnizon yükü", 1 + EKONOMI.yayilma * Math.max(0, bolgeleri(durum, p).length - 4));
-  carp("Siyasetler", siyasetCarpani(durum, veri, p, "bakim"));
-  carp("Etkenler (süreli olay etkileri)", etkenCarpani(durum, veri, p, "bakim"));
+  carp(ileti("d.ekonomi.genisUlkeninGarnizonYuku"), 1 + EKONOMI.yayilma * Math.max(0, bolgeleri(durum, p).length - 4));
+  carp(ileti("d.ekonomi.siyasetler"), siyasetCarpani(durum, veri, p, "bakim"));
+  carp(ileti("d.ekonomi.etkenlerSureliOlayEtkileri"), etkenCarpani(durum, veri, p, "bakim"));
   return { toplam: yuvarla(gider), kalemler };
 }
 
@@ -164,12 +165,12 @@ export function ekonomiIsle(durum, veri, { pay = 1, hesap = true } = {}) {
       s.ucretli = 0;
       s.ucretliBitis = null;
       s.akce = 0;
-      mesruiyetEkle(durum, p, "gazi", -2, "Ulufe ödenemedi");
+      mesruiyetEkle(durum, p, "gazi", -2, ileti("n.ulufe"));
       gunlugeYaz(durum, {
         tip: "ulufe",
         kim: p,
         veri: ucretli > 0 ? { kacan, ucretli: true } : { kacan },
-        metin: ucretli > 0 ? `${veri.sehzade[p].ad} ulufeyi ödeyemedi; ${kacan} ücretli bölük sancağı bırakıp dağıldı.` : `${veri.sehzade[p].ad} ulufeyi ödeyemedi; ${kacan} bölük dağıldı.`,
+        ...ileti(ucretli > 0 ? "g.ulufe.ucretli" : "g.ulufe", { kim: veri.sehzade[p].ad, n: kacan }),
       });
     }
     // Sözleşme: ücretliler bir yıllığına tutulur; süre dolunca hepsi dağılır (yeniden tutmak yeni bedel ister).
@@ -177,7 +178,7 @@ export function ekonomiIsle(durum, veri, { pay = 1, hesap = true } = {}) {
       const giden = s.ucretli;
       s.asker = Math.max(0, s.asker - giden);
       s.ucretli = 0;
-      gunlugeYaz(durum, { tip: "ucretli_bitti", kim: p, veri: { giden }, metin: `${veri.sehzade[p].ad} ordusundaki ${giden} ücretli bölüğün sözleşmesi doldu; dağıldılar.` });
+      gunlugeYaz(durum, { tip: "ucretli_bitti", kim: p, veri: { giden }, ...ileti("g.ucretliBitti", { kim: veri.sehzade[p].ad, n: giden }) });
     }
     if (s.ucretli === 0) s.ucretliBitis = null;
   }
