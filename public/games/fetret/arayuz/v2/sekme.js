@@ -6,6 +6,7 @@
 
 import { doldur, h, kimlik, sayi } from "./dom.js";
 import { ikon } from "../../tasarim/ikon.js";
+import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { ipucu } from "./ipucu.js";
 import { eylemKarti, kucukHarf, m } from "./metin.js";
 
@@ -16,12 +17,14 @@ export const SEKMELER = Object.freeze([
   { id: "aile", simge: "aile", telefon: true },
   { id: "ordu", simge: "ordu" },
   { id: "diplomasi", simge: "diplomasi" },
-  { id: "entrika", simge: "entrika" },
+  { id: "entrika", simge: "entrika", boyali: "entrika" },
   { id: "hedefler", simge: "hedefler", telefon: true },
   { id: "defter", simge: "defter" },
   { id: "gunluk", simge: "gunluk" },
 ]);
 export const DAHA = "daha";
+/** Sekme simgesi: boyalı karşılığı olan sekmede (Entrika; PARTİ 20) boyalı simge, öbürlerinde çizgi simge. */
+const sekmeSimgesi = (s) => (s.boyali ? boyaliIkon(s.boyali, { boy: 1.5 }) : null) ?? ikon(s.simge);
 
 const SINIF_SIRASI = ["divan", "ordu", "serbest"];
 /** Divan panelindeki eylem grupları (sırasıyla; tanınmayan sınıf "diger"e düşer). Metin anahtarları `panel.sinif.<id>`. */
@@ -178,7 +181,7 @@ export function sekmeleriKur(A, { degisti = () => {}, altSecildi = () => {}, pan
       const d = h(
         "button",
         { type: "button", class: "v2-sekme", role: "tab", id: kimlik(`sekme-${s.id}`), "aria-controls": govdeId, "aria-selected": "false", tabindex: "-1", "data-sekme": s.id, onclick: () => sec(s.id) },
-        ikon(s.simge),
+        sekmeSimgesi(s),
         h("span", { class: "v2-sekme-ad" }, m(`sekme.${s.id}`)),
         h("span", { class: "v2-sekme-sayac sayi", hidden: true }),
       );
@@ -208,7 +211,7 @@ export function sekmeleriKur(A, { degisti = () => {}, altSecildi = () => {}, pan
       const d = h(
         "button",
         { type: "button", class: "v2-alt-dugme", "data-sekme": s.id, "aria-controls": govdeId, onclick: () => altSecildi(s.id) },
-        ikon(s.simge),
+        sekmeSimgesi(s),
         h("span", { class: "v2-sekme-ad" }, m(`sekme.${s.id}`)),
         h("span", { class: "v2-sekme-sayac sayi", hidden: true }),
       );
@@ -222,7 +225,7 @@ export function sekmeleriKur(A, { degisti = () => {}, altSecildi = () => {}, pan
     return h(
       "ul",
       { class: "v2-daha-liste", "data-is": "daha-liste" },
-      SEKMELER.filter((s) => !s.telefon).map((s) => h("li", {}, h("button", { type: "button", class: "v2-daha-dugme", "data-sekme": s.id, onclick: () => altSecildi(s.id) }, ikon(s.simge), h("span", {}, m(`sekme.${s.id}`))))),
+      SEKMELER.filter((s) => !s.telefon).map((s) => h("li", {}, h("button", { type: "button", class: "v2-daha-dugme", "data-sekme": s.id, onclick: () => altSecildi(s.id) }, sekmeSimgesi(s), h("span", {}, m(`sekme.${s.id}`))))),
     );
   }
 

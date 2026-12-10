@@ -221,7 +221,7 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   kaydı verir; aktör penceresindeki "Tarihte kimdi?" bölümü bunu gösterir (`arayuz/panel-kisi.js`). Portre eşlemesi
   `docs/fetret/data/portre_esleme.json` dosyasındadır: 26 kişinin kendi portresi (`kisi.*`), 48 kişinin temsilî tip
   portresi (`tip.<tip>.<1-3>`) var. Dosya adı `<kimlik>.webp`. Oyun henüz görsel yüklemez; panel yalnız kimliği taşır
-  (`data-portre`). Dönüştürülmüş sette olmayan dosyalar tabloda `donusmeyen` listesindedir; sürüm 3'ten beri yalnız `tip.yeniceri.2` (kimseye verilmez; test, listenin dosyalarla uyuştuğunu denetler).
+  (`data-portre`). Dönüştürülmüş sette olmayan dosyalar tabloda `donusmeyen` listesindedir; PARTİ 20'den (ham12, PR #410) beri boş: `tip.yeniceri.2` çevrildi (henüz kimseye verilmedi; test, listenin dosyalarla uyuştuğunu denetler).
 - **Rastgele olay şeması ve görsel alanı (PR-1f-6):** rastgele olay (`olay: true`, `zorunlu` değil) artık bir
   `kume` taşır (`il_halk`, `ordu`, `saray`, `uc`, `ulema`, `ticaret`, `dis_saray`, `hazine`, `kisisel`); kurgu
   kaynaklı ve `alternatif` etiketli olmak zorundadır. 34 yeni örnek olay yazıldı: her kümede 5 örnek var (toplam 45

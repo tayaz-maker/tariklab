@@ -54,3 +54,5 @@ tip.yeniceri.2.png: Aynı kadraj ve göz hizası; kıyafet 15. yüzyıl başı: 
 
 `docs/fetret/gorsel/DENETIM.md` içindeki yeniçeri börkü sorusu (yatırtmasız düz külah 1402-1413 için uygun mu) açık
 duruyor; bu denetim o soruyu kapatmaz. `tip.yeniceri.2` kıyafet nedeniyle reddedildi, börk biçimi nedeniyle değil.
+
+**Sonradan (10 Aralık, PARTİ 20, ham12, PR #410):** `tip.yeniceri.2` yeniden çizildi (düz ak keçe börk, koyu sade kaftan; püskül, sırma ve cepken yok), denetimden geçti ve portre takımına girdi (`scripts/fetret-ham12-donustur.py`); `portre_esleme.json` `donusmeyen` listesi boş.

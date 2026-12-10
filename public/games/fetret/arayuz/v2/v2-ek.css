@@ -1612,3 +1612,9 @@ html[data-hareket="az"] *::after {
     display: none;
   }
 }
+
+/* Boyalı sekme simgesi (Entrika; PARTİ 20): 24 px çizilir, çizgi simgelerle (20 px) aynı satır yüksekliğini tutar. */
+.v2-sekme > .pikon,
+.v2-daha-dugme > .pikon {
+  margin-block: -0.125rem;
+}

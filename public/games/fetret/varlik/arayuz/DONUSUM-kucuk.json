@@ -38,7 +38,13 @@
     "ham7/ikon.ilkbahar.png",
     "ham7/ikon.yaz.png",
     "ham7/ikon.sonbahar.png",
-    "ham7/ikon.kis.png"
+    "ham7/ikon.kis.png",
+    "ham12/ikon.gemi.png",
+    "ham12/ikon.entrika.png",
+    "ham12/ikon.miras.png",
+    "ham12/ikon.piyade.png",
+    "ham12/ikon.suvari.png",
+    "ham12/ikon.ulak.png"
    ],
    "kaynakSha256": [
     "be17deb3b663b7294e39cd8c81d43eeda6bbe80c83efaab497d329d4b7ebb481",
@@ -75,18 +81,24 @@
     "e089a652c9659f73995852c8e13e6d5cb2d93b398c4309aaa8e91bbd0cf760c2",
     "30d29e08fa3ead423aecac80b434b9f4f062491fcb74c9de9da5cf66946953fd",
     "f06230187cd5755e24087ebdc98451aab838f8b8b71dbb4c2b4994f455a086a5",
-    "fef0e85c2aa54abd890446f0c05b2c1eef5ab5bef2424177e58ab3703424b8c2"
+    "fef0e85c2aa54abd890446f0c05b2c1eef5ab5bef2424177e58ab3703424b8c2",
+    "68ac8925782d5b21cef3228c5ad838af219fce050d5c4a5d396b04bc7480c355",
+    "911c0f5a34e83b324521881aa9157fa59a517624dcb182be956c591bb86dcfe6",
+    "59b5b9b9d4a62a789e458b1a6e9774a59d0ce63516048445e9c7a7fa61f1e369",
+    "2de5d72965fbe101272bb784c386002a9949c4c09884b9370e4cdb571a095cbf",
+    "5e9dde9cac321378b19dcfac59efcfb3ab4ca17a681d4bca502e60999bbf206a",
+    "5bb4706ccb775626b0b9675f654a07de2886b9b9624c39de873239d1c2616047"
    ],
    "turetildi": {
     "dosya": "ikonlar.webp",
-    "sha256": "778955a9457f6e919beb8099f6a882bcd47396a6a46b2c38815a49db71c12ce7"
+    "sha256": "8d4e303d6468c1e6a0eec21ae0cf96dbc948d8d786aa17b2399791c7126438e0"
    },
-   "bayt": 67414,
+   "bayt": 79618,
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07",
    "boyut": [
     448,
-    320
+    384
    ],
    "hucre": 64,
    "not": "Her simge kutusuna yayıldı; ince çizimler kalınlaştırıldı, soluklar koyulaştırıldı (simgenin kendisi 26 px altında gösterilirken)."

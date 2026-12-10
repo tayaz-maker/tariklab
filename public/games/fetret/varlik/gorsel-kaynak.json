@@ -10359,6 +10359,72 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
+  "portre/tip.yeniceri.2.webp": {
+   "kaynak": "ham12/tip.yeniceri.2.png",
+   "kaynakSha256": "9e576945c0a526ef06b29632421a124bda97e8ed0910315b3d73e0d459ee9e7f",
+   "kaynakBoyut": [
+    1200,
+    1600
+   ],
+   "kirpma": [
+    0,
+    100,
+    1200,
+    1600
+   ],
+   "boyut": [
+    768,
+    960
+   ],
+   "bayt": 46324,
+   "kalite": 88,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-09"
+  },
+  "portre/tip.yeniceri.2@sm.webp": {
+   "kaynak": "ham12/tip.yeniceri.2.png",
+   "kaynakSha256": "9e576945c0a526ef06b29632421a124bda97e8ed0910315b3d73e0d459ee9e7f",
+   "kaynakBoyut": [
+    1200,
+    1600
+   ],
+   "kirpma": [
+    0,
+    100,
+    1200,
+    1600
+   ],
+   "boyut": [
+    384,
+    480
+   ],
+   "bayt": 5314,
+   "kalite": 80,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-09"
+  },
+  "portre/tip.yeniceri.2@xs.webp": {
+   "kaynak": "ham12/tip.yeniceri.2.png",
+   "kaynakSha256": "9e576945c0a526ef06b29632421a124bda97e8ed0910315b3d73e0d459ee9e7f",
+   "kaynakBoyut": [
+    1200,
+    1600
+   ],
+   "kirpma": [
+    0,
+    100,
+    1200,
+    1600
+   ],
+   "boyut": [
+    192,
+    240
+   ],
+   "bayt": 1338,
+   "kalite": 72,
+   "arac": "Grok Imagine",
+   "uretimTarihi": "2026-12-09"
+  },
   "portre/tip.yeniceri.3.webp": {
    "kaynak": "ham/portre/tip.yeniceri.3.png",
    "kaynakSha256": "6eff83c66d3586c8922adae0732200edd2b629d15b203e797fd7510bfa10f175",

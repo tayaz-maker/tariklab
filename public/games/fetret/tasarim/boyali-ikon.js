@@ -1,4 +1,5 @@
-// FETRET tasarım sistemi: boyalı simge takımı (PARTİ 15, ham7). Oyun kuralı yoktur; yalnız gösterim vardır.
+// FETRET tasarım sistemi: boyalı simge takımı (PARTİ 15, ham7; son altı simge PARTİ 20, ham12). Oyun kuralı yoktur;
+// yalnız gösterim vardır.
 // Simgeler tek dosyadadır (varlik/arayuz/ikonlar.webp; 7 sütun, 96 px kare, saydam zemin) ve arka plan konumu ile
 // seçilir. Krem kâğıt üstünde doğrudan durur; koyu zeminde `madalyon` ile krem bir yuvarlağın içine alınır.
 // Sıra, scripts/fetret-arayuz-donustur.mjs içindeki IKONLAR ile aynıdır (test karşılaştırır).
@@ -13,6 +14,7 @@ export const BOYALI_IKONLAR = Object.freeze([
   "kusatma", "isyan", "ittifak", "sadakat", "esir", "evlilik", "dogum",
   "olum", "hastalik", "hekim", "kitlik", "ilim", "sair", "harita",
   "okcu", "ayar", "zaman", "ilkbahar", "yaz", "sonbahar", "kis",
+  "gemi", "entrika", "miras", "piyade", "suvari", "ulak",
 ]);
 
 /** Simgenin kendisi (madalyonda iç boy) bu boyun (rem) altındaysa küçük boy takım kullanılır: 1,6 rem = 25,6 px. */

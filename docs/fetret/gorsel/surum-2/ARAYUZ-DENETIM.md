@@ -221,3 +221,30 @@ bu görüntü incelendi; kusur değil, tasarım: parşömen harita ceviz bir mas
 Bursa) ve oyuncunun ilini birlikte gösterecek yakınlıkta (1,5 kat) durur. Bölmeyi boydan boya dolduracak yakınlık
 (yaklaşık 2,2 kat) haritanın eninin yarısından azını gösterir, rakip payitahtı ekranın dışına iterdi; "ilk bakışta
 kim nerede" bilgisi boş zeminden değerlidir. Olduğu gibi bırakıldı; oyuncu çimdikle dilediği kadar yakınlaşır.
+
+## 9. PARTİ 20 yeniden çizimleri (ham12, PR #410; 10 Aralık 2026)
+
+§1 ve §2'de reddedilen sekiz dosyanın ve `tip.yeniceri.2`'nin yeniden çizimi (Grok Imagine, 2026-12-09, SuperGrok
+hesabı; DOKUM.json'da dokuzunda da `filigran: false`, köşe izi yok). Ham PR birleştirilmez. Dokuzu da geçti.
+
+| Dosya | Görülen | Çıktı ve yeri |
+|---|---|---|
+| `ikon.gemi` | Latin yelkenli alçak kadırga, tek kürek sırası | Takımda (36. simge); isteyen ekran yok |
+| `ikon.entrika` | Perde kıvrımı önünde kıvrık hançer ve mühürlü mektup; maske yok | Entrika sekmesi (çizgi simgenin yerine) ve tertip işleri (`casus`un yerine) |
+| `ikon.miras` | Alçak minderli sedir ve kavuk | Takımda; isteyen ekran yok |
+| `ikon.piyade` | Börklü yaya: zincir gömlek üstü kaftan, kalkan ve mızrak | Asker toplama ve ücretli asker işleri (`ordu`nun yerine) |
+| `ikon.suvari` | Sivri miğferli sipahi: yay, kalkan, flamalı mızrak; at zırhsız | Akın işi (`okcu`nun yerine) |
+| `ikon.ulak` | Kaftanlı, börklü atlı; omzunda deri çanta, dörtnala | Elçi işi (`diplomasi`nin yerine) |
+| `banner.ayarlar` | Mum ışığında rahlede çalışan sarıklı nakkaş; makine ve cam lamba yok | Ayarlar penceresinin başlığı |
+| `banner.harita` | Kaftanlı ve sarıklı iki kişi alçak masada parşömen haritaya eğilmiş; pergel ve kum saati; yazı okunmuyor | İller panelinin başlığı (haritayı süren panel; ayrı bir Harita paneli yok) |
+| `tip.yeniceri.2` | Düz ak keçe börk, koyu sade kaftan; püskül, sırma, cepken yok | `varlik/portre/tip.yeniceri.2{,@sm,@xs}.webp`; henüz kimseye verilmedi |
+
+**Simgeler.** Altısının krem zemini hafif tonlu ve birbirinden farklıydı; her dosyanın zemini kendi kenar şeridinden
+kestirilip saydamlığa çevrildi (ham7 takımıyla aynı yöntem ve aynı betik, `--ham12`). Takımın sonuna eklendi (41
+simge, 7 sütun, 96 px; 146 KB); küçük boy takım (64 px; 80 KB) aynı betikle yeniden türetildi. 16, 20, 24 ve 32 px'te
+bakıldı: kadırga, hançer-mektup, atlılar ve yaya okunuyor; `miras` yatay bir çizim olduğu için 16 px'te en zayıfı
+(isteyen ekran yok). Koyu zeminde öbür simgeler gibi krem madalyonla (parşömen rozet) gösterilir.
+
+**Başlık resimleri.** Ham 3072x1024 (tam 3:1): kırpılmadı. 960x320 (43 ve 39 KB), `@sm` 480x160 ve 2x ekran için
+`@2x` 1920x640 (kalite 78 ve 80; 139 ve 142 KB, sınır 150 KB). `@2x` yalnız bu ikisinde var; srcset'e `1920w` olarak girer.
+`varlik/arayuz` klasör bütçesi 600 KB'tan 1100 KB'a çıktı (klasör 978 KB).
