@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// FETRET: Grok'un arayüz takımını (PARTİ 15, ham7; PR #400) oyunun kullandığı dosyalara çevirir.
+// FETRET: Grok'un arayüz takımını (PARTİ 15, ham7; PR #400) ve yeniden çizimlerini (PARTİ 20, ham12; PR #410) oyunun
+// kullandığı dosyalara çevirir.
 //
 // Ham klasör depo DIŞINDA durmalıdır (public/ altı canlı sunulur); yalnız çevrilmiş dosyalar yazılır.
 // Kodlama Playwright'ın Chromium'unda yapılır (tuval -> WebP); makinede Pillow gerekmez.
@@ -7,7 +8,7 @@
 // Çıktılar (public/games/fetret/varlik/arayuz/):
 //   ikonlar.webp      boyalı simge takımı, tek dosya (7 sütun, 96 px kare; saydam zemin)
 //   ikonlar.json      takımdaki simgelerin sırası (tasarim/boyali-ikon.js bunu kaynak koduna gömülü tutar; test karşılaştırır)
-//   banner.<ad>.webp  panel başlık resimleri (960x320) ve @sm (480x160)
+//   banner.<ad>.webp  panel başlık resimleri (960x320) ve @sm (480x160); ham12'dekilerde ayrıca @2x (1920x640, ≤ 150 KB)
 //   ayrac.1.webp      ayraç süsü (saydam)
 //   kose.webp         panel köşe süsü (saydam)
 //   DONUSUM.json      her çıktının ham kaynağı ve SHA-256 özeti
@@ -17,7 +18,7 @@
 // zeminden ne kadar koyu olduğuna göre bulunur ve renk zeminden arındırılır ("renkten saydamlığa"). Sonuç krem kâğıt
 // üstünde hamıyla aynı görünür; koyu zeminde simgenin altına krem madalyon konur (tasarim/boyali-ikon.js).
 //
-// Kullanım: node scripts/fetret-arayuz-donustur.mjs --ham <ham7 klasörü> [--cikti public/games/fetret/varlik/arayuz]
+// Kullanım: node scripts/fetret-arayuz-donustur.mjs --ham <ham7 klasörü> --ham12 <ham12 klasörü> [--cikti public/games/fetret/varlik/arayuz]
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -35,6 +36,11 @@ if (!ham) {
   process.exit(2);
 }
 const hamAd = arg("ad", "ham7");
+const ham12 = arg("ham12");
+if (!ham12) {
+  console.error("--ham12 <klasör> gerekli (PARTİ 20 yeniden çizimleri)");
+  process.exit(2);
+}
 const cikti = path.resolve(arg("cikti", path.join(kok, "public", "games", "fetret", "varlik", "arayuz")));
 mkdirSync(cikti, { recursive: true });
 
@@ -45,26 +51,34 @@ export const IKONLAR = [
   "kusatma", "isyan", "ittifak", "sadakat", "esir", "evlilik", "dogum",
   "olum", "hastalik", "hekim", "kitlik", "ilim", "sair", "harita",
   "okcu", "ayar", "zaman", "ilkbahar", "yaz", "sonbahar", "kis",
+  // PARTİ 20 (ham12): ham7'de reddedilen altı simgenin yeniden çizimi.
+  "gemi", "entrika", "miras", "piyade", "suvari", "ulak",
 ];
+/** Kaynağı ham12 olan simgeler (öbürleri ham7). */
+const IKONLAR_HAM12 = new Set(["gemi", "entrika", "miras", "piyade", "suvari", "ulak"]);
 const IKON_BOY = 96;
 const IKON_SUTUN = 7;
-// banner.ayarlar ve banner.harita denetimden geçmedi (19. yüzyıl atölyesi ve redingotlu figürler); çevrilmez.
+// ham7'deki banner.ayarlar ve banner.harita denetimden geçmedi (19. yüzyıl atölyesi ve redingotlu figürler); ikisinin
+// yeniden çizimi ham12'den gelir (3072x1024, tam 3:1: kırpılmaz) ve 2x ekran için @2x boyu da üretilir.
 const BANNERLAR = ["aile", "diplomasi", "divan", "hazine", "kronik", "ordu"];
+const BANNERLAR_HAM12 = ["ayarlar", "harita"];
+const BANNER_2X_SINIR = 150 * 1000;
 
-const dokum = Object.fromEntries(JSON.parse(readFileSync(path.join(ham, "DOKUM.json"), "utf8")).map((d) => [d.dosya, d]));
-const kayit = { surum: 1, aciklama: "FETRET arayüz takımı: çevrilmiş dosyaların ham kaynakları (ham dosyalar depoda değildir; PR #400).", dosyalar: {} };
-const hamOku = (ad) => {
-  const bayt = readFileSync(path.join(ham, ad));
-  return { ad, bayt, veri: `data:image/png;base64,${bayt.toString("base64")}`, sha: createHash("sha256").update(bayt).digest("hex") };
+const dokumOku = (klasor) => Object.fromEntries(JSON.parse(readFileSync(path.join(klasor, "DOKUM.json"), "utf8")).map((d) => [d.dosya, d]));
+const HAMLAR = { [hamAd]: { klasor: ham, dokum: dokumOku(ham) }, ham12: { klasor: ham12, dokum: dokumOku(ham12) } };
+const kayit = { surum: 1, aciklama: "FETRET arayüz takımı: çevrilmiş dosyaların ham kaynakları (ham dosyalar depoda değildir; ham7 PR #400, ham12 PR #410).", dosyalar: {} };
+const hamOku = (ad, parti = hamAd) => {
+  const bayt = readFileSync(path.join(HAMLAR[parti].klasor, ad));
+  return { ad, parti, dokum: HAMLAR[parti].dokum[ad], bayt, veri: `data:image/png;base64,${bayt.toString("base64")}`, sha: createHash("sha256").update(bayt).digest("hex") };
 };
 const kaydet = (dosya, kaynaklar, tampon, ek = {}) => {
   writeFileSync(path.join(cikti, dosya), tampon);
   kayit.dosyalar[dosya] = {
-    kaynak: kaynaklar.map((k) => `${hamAd}/${k.ad}`),
+    kaynak: kaynaklar.map((k) => `${k.parti}/${k.ad}`),
     kaynakSha256: kaynaklar.map((k) => k.sha),
     bayt: tampon.length,
-    arac: dokum[kaynaklar[0].ad]?.arac ?? "",
-    uretimTarihi: dokum[kaynaklar[0].ad]?.tarih ?? "",
+    arac: kaynaklar[0].dokum?.arac ?? "",
+    uretimTarihi: kaynaklar[0].dokum?.tarih ?? "",
     ...ek,
   };
   console.log(`${dosya}  ${tampon.length} bayt`);
@@ -208,7 +222,7 @@ const tampon = (taban64) => Buffer.from(taban64, "base64");
 
 try {
   // ---------------------------------------------------------------- simge takımı
-  const ikonKaynak = IKONLAR.map((ad) => hamOku(`ikon.${ad}.png`));
+  const ikonKaynak = IKONLAR.map((ad) => hamOku(`ikon.${ad}.png`, IKONLAR_HAM12.has(ad) ? "ham12" : hamAd));
   const satir = Math.ceil(IKONLAR.length / IKON_SUTUN);
   await sayfa.evaluate(({ g, y }) => (window.__takim = new OffscreenCanvas(g, y)), { g: IKON_SUTUN * IKON_BOY, y: satir * IKON_BOY });
   for (let i = 0; i < ikonKaynak.length; i++) {
@@ -249,29 +263,42 @@ try {
   writeFileSync(path.join(cikti, "ikonlar.json"), `${JSON.stringify({ boy: IKON_BOY, sutun: IKON_SUTUN, sira: IKONLAR }, null, 1)}\n`);
 
   // ---------------------------------------------------------------- panel başlık resimleri (3:1)
+  const bannerKodla = (k, g, y, kalite) =>
+    sayfa.evaluate(
+      async ({ veri, g, y, kalite }) => {
+        const F = window.__f;
+        const kaynak = await F.yukle(veri);
+        const oran = g / y;
+        let kg = kaynak.width;
+        let ky = Math.round(kg / oran);
+        if (ky > kaynak.height) {
+          ky = kaynak.height;
+          kg = Math.round(ky * oran);
+        }
+        const x0 = Math.floor((kaynak.width - kg) / 2);
+        const y0 = Math.floor((kaynak.height - ky) / 2);
+        const kirpik = F.ciz(kaynak, [x0, y0, x0 + kg, y0 + ky], kg, ky);
+        return F.kodla(F.ciz(F.tuvaleAl(kirpik, g), [0, 0, F.tuvaleAl(kirpik, g).width, F.tuvaleAl(kirpik, g).height], g, y), kalite);
+      },
+      { veri: k.veri, g, y, kalite },
+    );
   for (const ad of BANNERLAR) {
     const k = hamOku(`banner.${ad}.png`);
-    for (const [ek, g, y, kalite] of [["", 960, 320, 78], ["@sm", 480, 160, 74]]) {
-      const b64 = await sayfa.evaluate(
-        async ({ veri, g, y, kalite }) => {
-          const F = window.__f;
-          const kaynak = await F.yukle(veri);
-          const oran = g / y;
-          let kg = kaynak.width;
-          let ky = Math.round(kg / oran);
-          if (ky > kaynak.height) {
-            ky = kaynak.height;
-            kg = Math.round(ky * oran);
-          }
-          const x0 = Math.floor((kaynak.width - kg) / 2);
-          const y0 = Math.floor((kaynak.height - ky) / 2);
-          const kirpik = F.ciz(kaynak, [x0, y0, x0 + kg, y0 + ky], kg, ky);
-          return F.kodla(F.ciz(F.tuvaleAl(kirpik, g), [0, 0, F.tuvaleAl(kirpik, g).width, F.tuvaleAl(kirpik, g).height], g, y), kalite);
-        },
-        { veri: k.veri, g, y, kalite },
-      );
-      kaydet(`banner.${ad}${ek}.webp`, [k], tampon(b64), { boyut: [g, y], kalite });
+    for (const [ek, g, y, kalite] of [["", 960, 320, 78], ["@sm", 480, 160, 74]]) kaydet(`banner.${ad}${ek}.webp`, [k], tampon(await bannerKodla(k, g, y, kalite)), { boyut: [g, y], kalite });
+  }
+  // ham12: kaynak tam 3:1 (kırpma yok). @2x bayt sınırına sığana dek kalite iner.
+  for (const ad of BANNERLAR_HAM12) {
+    const k = hamOku(`banner.${ad}.png`, "ham12");
+    if (k.dokum.genislik !== k.dokum.yukseklik * 3) throw new Error(`banner.${ad}: kaynak 3:1 değil, kırpmak gerekir`);
+    for (const [ek, g, y, kalite] of [["", 960, 320, 78], ["@sm", 480, 160, 74]]) kaydet(`banner.${ad}${ek}.webp`, [k], tampon(await bannerKodla(k, g, y, kalite)), { boyut: [g, y], kalite });
+    let kalite = 80;
+    let veri = tampon(await bannerKodla(k, 1920, 640, kalite));
+    while (veri.length > BANNER_2X_SINIR && kalite > 50) {
+      kalite -= 2;
+      veri = tampon(await bannerKodla(k, 1920, 640, kalite));
     }
+    if (veri.length > BANNER_2X_SINIR) throw new Error(`banner.${ad}@2x: ${veri.length} bayt, sınıra sığmadı`);
+    kaydet(`banner.${ad}@2x.webp`, [k], veri, { boyut: [1920, 640], kalite });
   }
 
   // ---------------------------------------------------------------- saydam süsler: ayraç, köşe, mühür

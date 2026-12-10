@@ -1993,3 +1993,14 @@ FETRET 1402-1413 (`public/games/fetret/`, played at `/oyna/fetret`). Web only; a
 - **Still Turkish:** the template chronicle (`anlati.js`; the AI narrator already writes in the interface language), `tarih.js` divergence texts (old interface only), the plot-speed breakdown (not shown in v2), short country names in the Powers list and the place names baked into the map tiles (map data, deferred).
 - **Gameplay/rules:** unchanged. Save format unchanged (old saves load; their log lines without `m` show in Turkish).
 - Native follow-up: yes (message keys and translations).
+
+## 2026-12-10 — FETRET: batch 20 redraws (six icons, two panel banners, one type portrait)
+
+FETRET 1402-1413 (`public/games/fetret/`, played at `/oyna/fetret`). Web only; a later native FETRET must bundle the same converted files.
+
+- **Icons:** the six painted icons rejected in batch 15 were redrawn (batch 20, raw files on PR #410, not merged) and appended to the atlas (`varlik/arayuz/ikonlar.webp`, now 41 icons; small-size atlas re-derived). `entrika` replaces the line icon on the Intrigue tab and the stand-in on plot actions; `piyade` (levy and mercenary actions), `suvari` (raid) and `ulak` (envoy) replace their stand-ins. `gemi` and `miras` are in the atlas but no screen asks for them yet.
+- **Banners:** `banner.ayarlar` heads the Settings window and `banner.harita` the Provinces panel; uncropped 3:1, with a 1920x640 `@2x` size (≤ 150 KB) in the `srcset`.
+- **Portrait:** `tip.yeniceri.2` joined the type portraits; the unconverted list in `docs/fetret/data/portre_esleme.json` is now empty. No character uses it yet.
+- **Records:** `docs/fetret/LICENSES.md`, `varlik/gorsel-kaynak.json`, `varlik/arayuz/DONUSUM*.json`, asset register rows A031 and A039.
+- **Gameplay/rules:** unchanged. Save format unchanged.
+- Native follow-up: yes (bundle the new atlas, banners and portrait).

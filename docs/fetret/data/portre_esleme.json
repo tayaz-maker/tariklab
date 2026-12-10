@@ -21,9 +21,7 @@
     "yeniceri"
   ],
   "tipCesitSayisi": 3,
-  "donusmeyen": [
-    "tip.yeniceri.2"
-  ],
+  "donusmeyen": [],
   "kullanilmayanTipler": [],
   "esleme": [
     {

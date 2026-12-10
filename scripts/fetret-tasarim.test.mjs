@@ -436,26 +436,34 @@ test("boyalı simge takımı: kaynak koddaki sıra, takım kaydı ve resmin öl�
   assert.ok(b.length <= 160 * 1024, `ikonlar.webp ${b.length} bayt > 160 KB`);
   // temel.css takımın sütun sayısını bilir (background-size).
   assert.match(oku(join(OYUN, "tasarim/temel.css")), new RegExp(`background-size: calc\\(${kayit.sutun} \\* var\\(--pikon-boy\\)\\)`));
-  // Reddedilen simgeler (çağ dışı ya da yabancı biçim) takıma girmez.
-  for (const ad of ["gemi", "entrika", "miras", "piyade", "suvari", "ulak"]) assert.ok(!BOYALI_IKONLAR.includes(ad), ad);
+  // ham7'de reddedilen altı simge (çağ dışı ya da yabancı biçim) PARTİ 20'de (ham12) yeniden çizildi: takımın sonundadır
+  // (sona eklenir, araya eklenmez) ve kaynakları ham12'dir; öbür 35 simgenin kaynağı ham7'dir.
+  const yeniden = ["gemi", "entrika", "miras", "piyade", "suvari", "ulak"];
+  assert.deepEqual(BOYALI_IKONLAR.slice(-yeniden.length), yeniden);
+  const kaynak = JSON.parse(oku(join(VARLIK, "arayuz/DONUSUM.json"))).dosyalar["ikonlar.webp"].kaynak;
+  assert.deepEqual(kaynak, BOYALI_IKONLAR.map((ad) => `${yeniden.includes(ad) ? "ham12" : "ham7"}/ikon.${ad}.png`));
 });
 
 test("boyalı simge: arayüzün istediği her simge takımda var", async () => {
   const { BOYALI_IKONLAR } = await import("../public/games/fetret/tasarim/boyali-ikon.js");
   const istenen = new Set();
-  for (const f of ["paneller.js", "pencere.js", "ust-cubuk.js", "secim.js"]) {
+  for (const f of ["paneller.js", "pencere.js", "ust-cubuk.js", "secim.js", "sekme.js"]) {
     const metin = oku(join(OYUN, "arayuz/v2", f));
     for (const m of metin.matchAll(/boyaliIkon\("([a-z_]+)"/g)) istenen.add(m[1]);
     for (const m of metin.matchAll(/\bcip\("([a-z_]+)"/g)) istenen.add(m[1]);
+    // Sekme listesi: boyalı simgesi olan sekme (`boyali: "<ad>"`).
+    for (const m of metin.matchAll(/\bboyali: "([a-z_]+)"/g)) istenen.add(m[1]);
     // Sözlükler: EYLEM_SIMGESI, MESRUIYET_SIMGESI, MEVSIM_SIMGESI, NASIL (ilk öge simge adıdır).
     for (const s of metin.matchAll(/const (?:EYLEM_SIMGESI|MESRUIYET_SIMGESI|MEVSIM_SIMGESI) = \{([\s\S]*?)\};/g)) for (const m of s[1].matchAll(/: "([a-z_]+)"/g)) istenen.add(m[1]);
     for (const m of metin.matchAll(/^\s*\["([a-z_]+)", "[^"]+", "/gm)) istenen.add(m[1]);
   }
   assert.ok(istenen.size >= 25, `simge adları okunamadı (${istenen.size})`);
   assert.deepEqual([...istenen].filter((ad) => !BOYALI_IKONLAR.includes(ad)), []);
+  // PARTİ 20 simgeleri bağlı: Entrika sekmesi ve tertip işleri (entrika), asker toplama (piyade), akın (suvari), elçi (ulak).
+  for (const ad of ["entrika", "piyade", "suvari", "ulak"]) assert.ok(istenen.has(ad), `${ad} hiçbir ekranda istenmiyor`);
 });
 
-test("arayüz resimleri: başlık resimleri 3:1, iki boyda ve bütçe içinde; kayıtta ham kaynağı var", () => {
+test("arayüz resimleri: başlık resimleri 3:1, iki boyda (ham12'dekiler ayrıca @2x) ve bütçe içinde; kayıtta ham kaynağı var", async () => {
   const klasor = join(VARLIK, "arayuz");
   // Üç kayıt: ham7 takımı (DONUSUM.json), PARTİ 17 düzeltmelerinden eklenenler (DONUSUM-ham9.json) ve simge takımının
   // küçük boy sürümü (DONUSUM-kucuk.json).
@@ -469,8 +477,20 @@ test("arayüz resimleri: başlık resimleri 3:1, iki boyda ve bütçe içinde; k
     assert.equal(kayit.bayt, statSync(join(klasor, f)).size, `${f}: kayıttaki boyut dosyayı tutmuyor`);
     assert.ok(kayit.kaynak.length && kayit.kaynak.length === kayit.kaynakSha256.length && kayit.kaynakSha256.every((h) => /^[0-9a-f]{64}$/.test(h)), `${f}: ham kaynak özeti eksik`);
   }
-  const bannerlar = dosyalar.filter((f) => f.startsWith("banner.") && !f.includes("@sm"));
-  assert.deepEqual(bannerlar.map((f) => f.slice(7, -5)).sort(), ["aile", "diplomasi", "divan", "hazine", "kronik", "ordu"]);
+  const bannerlar = dosyalar.filter((f) => f.startsWith("banner.") && !f.includes("@"));
+  assert.deepEqual(bannerlar.map((f) => f.slice(7, -5)).sort(), ["aile", "ayarlar", "diplomasi", "divan", "harita", "hazine", "kronik", "ordu"]);
+  // 2x ekran boyu yalnız PARTİ 20 (ham12) başlık resimlerinde: 1920x640, ≤ 150 KB; kaynak 3072x1024 (tam 3:1, kırpma yok).
+  // Kod (paneller.js BANNER_IKI_KAT) yalnız var olan @2x dosyasını srcset'e koyar.
+  const { BANNER_IKI_KAT } = await import("../public/games/fetret/arayuz/v2/paneller.js");
+  assert.deepEqual(dosyalar.filter((f) => f.includes("@2x")).sort(), BANNER_IKI_KAT.map((ad) => `banner.${ad}@2x.webp`).sort());
+  for (const ad of BANNER_IKI_KAT) {
+    const iki = readFileSync(join(klasor, `banner.${ad}@2x.webp`));
+    assert.deepEqual(webpBoyut(iki), { en: 1920, boy: 640 }, ad);
+    assert.ok(iki.length <= 150 * 1000, `banner.${ad}@2x ${iki.length} bayt > 150 KB`);
+    for (const ek of ["", "@sm", "@2x"]) assert.deepEqual(donusum.dosyalar[`banner.${ad}${ek}.webp`].kaynak, [`ham12/banner.${ad}.png`]);
+  }
+  assert.match(oku(join(OYUN, "arayuz/v2/pencere.js")), /banner\.ayarlar@2x\.webp 1920w/);
+  assert.match(oku(join(OYUN, "arayuz/v2/paneller.js")), /banner\("harita"\)/);
   for (const f of bannerlar) {
     const buyuk = readFileSync(join(klasor, f));
     const kucuk = readFileSync(join(klasor, f.replace(".webp", "@sm.webp")));
@@ -479,9 +499,10 @@ test("arayüz resimleri: başlık resimleri 3:1, iki boyda ve bütçe içinde; k
     assert.ok(buyuk.length <= 80 * 1024, `${f} ${buyuk.length} bayt > 80 KB`);
     assert.ok(kucuk.length <= 20 * 1024, `${f} @sm ${kucuk.length} bayt > 20 KB`);
   }
-  // Klasörün tamamı 600 KB'ı geçmez.
+  // Klasörün tamamı 1100 KB'ı geçmez (PARTİ 20'ye dek 600 KB'tı; iki yeni başlık resmi ve @2x boyları ~380 KB, altı
+  // yeni simge ~35 KB ekledi). @2x yalnız 2x ekranda ve yalnız o pencere ya da panel açılınca iner.
   const toplam = readdirSync(klasor).reduce((t, f) => t + statSync(join(klasor, f)).size, 0);
-  assert.ok(toplam <= 600 * 1024, `varlik/arayuz ${toplam} bayt > 600 KB`);
+  assert.ok(toplam <= 1100 * 1024, `varlik/arayuz ${toplam} bayt > 1100 KB`);
 });
 
 test("küçük boy simge takımı: ana takımdan türetilmiş, aynı sırada; eşik ve madalyon oranı kod ile stilde aynı", async () => {
