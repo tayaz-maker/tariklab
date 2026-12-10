@@ -922,3 +922,17 @@ test("içerik çevirisi (veri/ceviri/en|pl.json): her metin verideki bir metin a
   const T = await kur();
   assert.equal(T.senaryolar().liste.find((s) => s.id === "tarihi").ad, "Tarihî Senaryo", "Türkçe veri dokunulmadan kalır");
 });
+
+test("site servis çalışanı FETRET modüllerini ağ öncelikli verir; sayfa eski çalışandan geçişte bir kez yenilenir", () => {
+  const sc = readFileSync(join(KOK, "public/sw.js"), "utf8");
+  const liste = sc.slice(sc.indexOf("const MODULE_GAME_PATHS = ["), sc.indexOf("];", sc.indexOf("const MODULE_GAME_PATHS = [")));
+  assert.ok(liste.includes('"/games/fetret/"'), "/games/fetret/ ağ öncelikli listede olmalı");
+  const surum = Number(/const CACHE = "cete-offline-v(\d+)";/.exec(sc)?.[1]);
+  assert.ok(surum >= 9, "önbellek sürümü FETRET eklenirken artırıldı (v9)");
+  assert.ok(sc.indexOf("if (isModuleGameAsset(url))") < sc.indexOf("if (isAsset(url))"), "ağ öncelikli dal bayat dalından önce gelir");
+  const sayfa = readFileSync(join(V2, "index.html"), "utf8");
+  const koruma = sayfa.indexOf("controllerchange");
+  assert.ok(koruma > 0 && koruma < sayfa.indexOf('<script type="module"'), "geçiş koruması modül betiğinden önce çalışır");
+  assert.match(sayfa, /sessionStorage\.setItem\(YENILENDI/, "yenileme oturumda en çok bir kez");
+  assert.match(sayfa, /localStorage\.setItem\(YERLESTI/, "v9 yerleşince koruma kapanır");
+});

@@ -15,6 +15,34 @@
     <link rel="modulepreload" href="./durum-adaptoru.js" />
     <link rel="modulepreload" href="../../motor/index.js" />
     <link rel="preload" href="../../varlik/yazi/spectral-400.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Eski site servis çalışanı (cete-offline-v8 ve öncesi) bu sayfanın modüllerini önce önbellekten verir; yeni
+         yayından sonraki ilk açılış eski ya da karışık modüllerle gelir. Sayfanın kendisi ağ öncelikli, yani taze
+         geldiği için geçiş burada yakalanır: sayfa yüklenirken site çalışanı değişirse ve oyuncu oyuna henüz
+         dokunmadıysa sayfa bir kez yenilenir. v9 çalışanı yerleşmiş görülünce işaret bırakılır ve bu yol bir daha
+         çalışmaz (v9 FETRET'i ağ öncelikli verir, yenilemeye gerek kalmaz). -->
+    <script>
+      (() => {
+        const sc = navigator.serviceWorker;
+        if (!sc || !sc.controller || !window.caches) return;
+        const YERLESTI = "fetret.sc9", YENILENDI = "fetret.sc-yenileme";
+        try { if (localStorage.getItem(YERLESTI)) return; } catch { return; }
+        let dokundu = false, degisti = false, dinle = true;
+        const yenile = () => {
+          if (!dinle || (dokundu && !document.querySelector(".v2-yukleniyor"))) return;
+          try { if (sessionStorage.getItem(YENILENDI)) return; sessionStorage.setItem(YENILENDI, "1"); } catch { return; }
+          location.reload();
+        };
+        for (const olay of ["pointerdown", "keydown"]) addEventListener(olay, () => { dokundu = true; }, { once: true, capture: true });
+        sc.addEventListener("controllerchange", () => { degisti = true; yenile(); });
+        Promise.all([caches.keys(), sc.getRegistration()]).then(([adlar, kayit]) => {
+          const v9 = adlar.some((ad) => Number(/^cete-offline-v(\d+)$/.exec(ad)?.[1]) >= 9);
+          if (v9 && !degisti && kayit && !kayit.installing && !kayit.waiting) {
+            dinle = false;
+            try { localStorage.setItem(YERLESTI, "1"); } catch {}
+          } else if (!degisti) kayit?.update().catch(() => {});
+        }).catch(() => {});
+      })();
+    </script>
     <script type="module" src="./giris.js"></script>
   </head>
   <body>

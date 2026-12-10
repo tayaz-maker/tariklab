@@ -140,7 +140,7 @@ export function pencereKur(A, katman, B) {
     const s = A.saatDurumu();
     const azalt = document.documentElement.dataset.hareket === "az";
     return [
-      h("img", { class: "v2-banner", src: `${ARAYUZ_KOK}banner.ayarlar@sm.webp`, srcset: `${ARAYUZ_KOK}banner.ayarlar@sm.webp 480w, ${ARAYUZ_KOK}banner.ayarlar.webp 960w, ${ARAYUZ_KOK}banner.ayarlar@2x.webp 1920w`, sizes: "(max-width: 599px) 100vw, 40rem", width: 480, height: 160, alt: "", decoding: "async" }),
+      h("img", { class: "v2-banner", src: `${ARAYUZ_KOK}banner.ayarlar@sm.webp`, srcset: `${ARAYUZ_KOK}banner.ayarlar@sm.webp 480w, ${ARAYUZ_KOK}banner.ayarlar.webp 960w, ${ARAYUZ_KOK}banner.ayarlar@2x.webp 1920w`, sizes: "(max-width: 599px) 100vw, 23rem", width: 480, height: 160, alt: "", decoding: "async" }),
       B.dilDegistir ? h("div", { class: "v2-tercih" }, h("strong", {}, m("dil.baslik")), dilSecici({ sec: B.dilDegistir }), h("span", { class: "v2-panel-ozet-alt" }, m("dil.not"))) : null,
       s?.gunluk
         ? h(

@@ -2004,3 +2004,14 @@ FETRET 1402-1413 (`public/games/fetret/`, played at `/oyna/fetret`). Web only; a
 - **Records:** `docs/fetret/LICENSES.md`, `varlik/gorsel-kaynak.json`, `varlik/arayuz/DONUSUM*.json`, asset register rows A031 and A039.
 - **Gameplay/rules:** unchanged. Save format unchanged.
 - Native follow-up: yes (bundle the new atlas, banners and portrait).
+
+## 2026-12-10 — Site service worker: FETRET served network-first
+
+Site-wide file (`public/sw.js`); the only path added is `/games/fetret/`. Web only.
+
+- **Why:** FETRET is a native ES module graph but was not in the worker's network-first list, so returning visitors got the previous deploy's modules from the cache (or a mix of old and new modules, which fails to load).
+- **Worker:** `/games/fetret/` added to `MODULE_GAME_PATHS`; cache name raised to `cete-offline-v9`. Install/activate (`skipWaiting`, `clients.claim`) and the offline fallback are unchanged. Older `cete-offline-*` caches are left in place as before, so a game last cached under v8 is available offline again only after one online visit.
+- **Transition:** `public/games/fetret/arayuz/v2/index.html` reloads once if the site worker changes while the page is loading and the player has not touched the game; once a settled v9 worker is seen it leaves a `fetret.sc9` mark and never runs again.
+- **Settings banner:** `sizes` now matches the 26rem window (23rem), so a 2x desktop screen downloads the 960 px file instead of `@2x`.
+- **Gameplay/rules:** unchanged. Save format unchanged.
+- Native follow-up: no.
