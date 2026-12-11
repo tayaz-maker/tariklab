@@ -2095,3 +2095,10 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - Web change: difficulty levels no longer scale income. On Easy the brothers do not march on the player for the first 10 seasons (unless the player strikes first) and then want a clear advantage; on Hard they march from the first season with a smaller advantage and eye the player's provinces first. Normal is unchanged. The sentence under the difficulty picker says exactly this.
 - Files: `public/games/fetret/veri/oyun_verisi.json` (`zorluklar`), `motor/rakip.js`, `motor/ekonomi.js`, `motor/veri.js`, `arayuz/v2/durum-adaptoru.js`, `arayuz/v2/secim.js`, `arayuz/uygulama.js`, `dil/tr|en|pl.json`.
 - Native note: yes (difficulty rules and text). Saves stay valid (difficulty id unchanged).
+
+## 2026-12-11 — FETRET: İsa calls the Anatolian beys to his banner
+
+- Web change: İsa Çelebi has his own Divan action. Once a year, while he rules land, he can call the Muslim Anatolian beyliks that are well disposed to him (loyalty 50 or more, not bound to another brother; at most three) and each sends 2 companies; every answering beylik loses 8 goodwill. The rival İsa uses it too. Measured over 300 games per prince (seed `dogrulama`, historical scenario) with the pact, garrison and this change together: Süleyman 32.7%, Mehmed 36.7%, Musa 13%, İsa 6.3% (targets 25–35, 20–30, 10–18, 5–10). Mehmed was already at 36.7% before these changes; that is left for a separate pass.
+- Files: `public/games/fetret/veri/oyun_verisi.json` (decision `cagri`, `ozelEylem`), `motor/eylemler.js` (`CAGRI`, `cagriBeyleri`), `motor/rakip.js`, `motor/veri.js`, `arayuz/v2/durum-adaptoru.js`, `arayuz/v2/paneller.js`, `arayuz/sekmeler.js`, `dil/tr|en|pl.json`, `veri/ceviri/en|pl.json`, `scripts/fetret-motor-cagri.test.mjs`.
+- Native note: yes (new decision and its rule).
+
