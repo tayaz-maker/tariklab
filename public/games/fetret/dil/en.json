@@ -468,6 +468,13 @@
   "v2.serit.niyet.sefer": "Eyeing {il}",
   "v2.serit.niyet.toplaniyor": "Gathering troops",
   "v2.serit.niyet.bekliyor": "Biding his time",
+  "v2.rehine.baslik": "You are a hostage",
+  "v2.rehine.metin": "You cannot march or send envoys. But your name is still a banner: send word in secret, so that men stand at your gate the day you are released.",
+  "v2.rehine.metinSaray": "You are watched at the court of {saray}: you cannot march or send envoys. But your name is still a banner: send word in secret, so that men stand at your gate the day you are released.",
+  "v2.rehine.dugme": "Gather supporters in secret (+{n} companies)",
+  "v2.rehine.yapildi": "This season's word is out: {n} companies await you. Now advance the day.",
+  "v2.rehine.karar": "Decide the matter before you first; then you can gather supporters.",
+  "v2.rehine.dolu": "Nothing more to do for now: {n} companies await you. Advance the day.",
   "v2.menu.hakkinda": "About",
   "v2.menu.hakkinda.yapayZeka": "Some of the images were generated with artificial intelligence (Grok Imagine).",
   "v2.eylem.ad.intikal": "Move the camp",
@@ -711,6 +718,7 @@
   "v2.panel.ordu.kusatmalar": "Sieges",
   "v2.panel.ordu.senKusatiyorsun": "you are besieging",
   "v2.panel.ordu.askerTopla": "Raise troops",
+  "v2.panel.ordu.rehine": "You are a hostage: your army does not march. The one thing you can do is gather supporters in secret (once a season, free).",
   "v2.panel.ordu.askerYaz": {
     "one": "Enlist troops (+{n} company)",
     "other": "Enlist troops (+{n} companies)"

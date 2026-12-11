@@ -1152,6 +1152,24 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         }));
     },
 
+    /**
+     * Rehine (emanet) oyuncunun tek büyük işi: gizlice taraftar toplamak. Rehine değilse null.
+     * `eylem`: verilebilecek iş (yoksa null); `yapildi`: bu mevsim toplandı; `karar`: önce bekleyen karar verilmeli.
+     */
+    rehine() {
+      if (!durum || durum.sonuc) return null;
+      const s = durum.sehzadeler[durum.oyuncu];
+      if (!s.hayatta || !s.emanet) return null;
+      return {
+        sarayAd: ad(s.saray),
+        eylem: A.eylemListesi().find((e) => e.tip === "taraftar") ?? null,
+        yapildi: Boolean(durum.turKaydi?.[durum.oyuncu]?.taraftar),
+        karar: durum.bekleyen.length > 0,
+        boluk: motor.REHINE_TARAFTARI ?? null,
+        asker: Math.round(s.asker),
+      };
+    },
+
     /** Bir eylemi uygular (motor.oyna). Dönen: { tamam, hata?, yeniHaberler }. */
     oyna(ham) {
       return yaz("eylem", (d) => motor.oyna(d, veri, ham));

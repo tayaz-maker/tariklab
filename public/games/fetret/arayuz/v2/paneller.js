@@ -430,6 +430,8 @@ export function panellerKur(A, B) {
         h("div", {}, h("strong", { class: "sayi" }, m("panel.boluk", n_(sayi(o.asker), { adet: o.asker }))), o.tavan ? h("p", { class: "v2-panel-ozet-alt" }, m("panel.ordu.tavan", { n: sayi(o.tavan) })) : null, o.tavan ? olcek(Math.min(o.asker, o.tavan), { enCok: o.tavan, ton: "notr" }) : null, h("p", { class: "v2-panel-ozet-alt" }, [o.konumAd ? m("panel.ordu.konum", { il: o.konumAd }) : m("panel.ordu.konumYok"), o.ucretli ? m("panel.ordu.ucretli", n_(o.ucretli)) : null, o.bezginlik ? m("panel.ordu.bezginlik", { n: sayi(o.bezginlik) }) : null].filter(Boolean).join(" · "))),
       ),
       engelNotu(),
+      // Rehinenin ordusu yürümez: boş bir bekleme odası yerine elindeki tek iş ve nedeni yazılır.
+      A.rehine() ? h("div", { class: "v2-uyari-kutu", "data-is": "rehine-ordu" }, boyaliIkon("ordu", { boy: 1.75 }), h("p", {}, m("panel.ordu.rehine"))) : null,
       o.hukumdar && o.duruslar.length
         ? bolum(
             m("panel.ordu.durus"),

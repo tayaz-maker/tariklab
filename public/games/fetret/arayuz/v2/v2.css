@@ -1090,6 +1090,45 @@ html[data-ekran="oyun"] body {
   font-style: italic;
 }
 
+/* Rehine oyuncunun tek büyük işi: haritanın ortasında duran kart. */
+.v2-rehine {
+  position: relative;
+  display: grid;
+  gap: var(--bosluk-2);
+  justify-items: center;
+  width: min(26rem, calc(100% - 2 * var(--bosluk-3)));
+  padding: var(--bosluk-3) var(--bosluk-4);
+  border: var(--cizgi-kalin) solid var(--cerceve-yaldiz);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-panel);
+  box-shadow: var(--golge-2);
+  color: var(--metin);
+  text-align: center;
+}
+
+.v2-rehine[hidden] {
+  display: none;
+}
+
+.v2-rehine-baslik {
+  margin: 0;
+  font-size: var(--boy-ara-baslik);
+}
+
+.v2-rehine p {
+  margin: 0;
+}
+
+.v2-rehine-dugme {
+  min-height: calc(var(--dokunma) + var(--bosluk-2));
+  padding-inline: var(--bosluk-4);
+  font-weight: var(--kalinlik-yari);
+}
+
+.v2-rehine-not {
+  font-style: italic;
+}
+
 .v2-harita-yer {
   display: grid;
   justify-items: center;

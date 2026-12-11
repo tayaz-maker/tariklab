@@ -22,7 +22,7 @@ const kisaAd = (ad) => m("harita.unvanlar").split("|").reduce((s, u) => (u ? s.r
  * Harita bölmesini kurar. Dönen: { kok, kur(), guncelle(), birak() }. `kur()` bölme sayfaya eklendikten sonra çağrılır:
  * harita yazıları ölçülerek yerleştirilir, ölçüm için öğe belgede olmalıdır.
  */
-export function haritaBolumuKur(A) {
+export function haritaBolumuKur(A, { bildir = () => {} } = {}) {
   const kap = h("div", { class: "v2-harita-kap", "data-is": "harita-kap" }, h("p", { class: "v2-harita-yer", role: "status" }, m("harita.yukleniyor")));
   // Dar bölmede kip düğmeleri alt alta kırılıp haritayı örtmesin: tek satır, yatay kaydırılır.
   const kipler = h("div", { class: "v2-harita-kipler", role: "group", "aria-label": m("harita.kipler"), "data-yatay-kaydirma": "" });
@@ -32,7 +32,9 @@ export function haritaBolumuKur(A) {
   // Kardeş şeridi haritayı örtmez: haritanın alt kenarında kendi satırıdır, her sekmede görünür. Kartlar sığmazsa
   // (yatay telefon) şerit yatay kaydırılır.
   const serit = h("div", { class: "v2-serit", role: "group", "aria-label": m("serit.ad"), "data-is": "kardes-seridi", "data-yatay-kaydirma": "", hidden: true });
-  const sahne = h("div", { class: "v2-harita-sahne" }, kap, arac);
+  // Rehine oyuncunun tek büyük işi ekranın ortasında durur (bekleme odası yok): gizlice taraftar topla.
+  const rehine = h("div", { class: "v2-rehine", role: "region", "aria-label": m("rehine.baslik"), "data-is": "rehine", hidden: true });
+  const sahne = h("div", { class: "v2-harita-sahne" }, kap, arac, rehine);
   const kok = h("section", { class: "v2-harita", "aria-label": m("harita.ad"), "data-is": "harita" }, sahne, serit);
 
   let HM = null;
@@ -192,8 +194,42 @@ export function haritaBolumuKur(A) {
     }
   }
 
+  function rehineyiCiz() {
+    const r = A.rehine();
+    rehine.hidden = !r;
+    if (!r) return doldur(rehine);
+    // Düğme yerinde kalır (odak yitmesin); yalnız durum değişince yeniden kurulur.
+    const hal = r.karar ? "karar" : r.eylem ? "eylem" : r.yapildi ? "yapildi" : "dolu";
+    if (rehine.dataset.hal === hal && rehine.dataset.asker === String(r.asker)) return;
+    rehine.dataset.hal = hal;
+    rehine.dataset.asker = String(r.asker);
+    doldur(
+      rehine,
+      h("h2", { class: "v2-rehine-baslik" }, m("rehine.baslik")),
+      h("p", {}, r.sarayAd ? m("rehine.metinSaray", { saray: r.sarayAd }) : m("rehine.metin")),
+      r.eylem
+        ? h(
+            "button",
+            {
+              type: "button",
+              class: "dgm dgm-birincil v2-rehine-dugme",
+              "data-is": "eylem",
+              "data-tip": "taraftar",
+              onclick: () => {
+                const s = A.oyna(r.eylem.ham);
+                if (!s.tamam) bildir(s.hata, "uyari");
+                else for (const g of (s.yeniHaberler ?? []).slice(-1)) bildir(g.metin);
+              },
+            },
+            m("rehine.dugme", { n: sayi(r.boluk ?? 0) }),
+          )
+        : h("p", { class: "v2-rehine-not", role: "status" }, m(`rehine.${hal}`, { n: sayi(r.asker) })),
+    );
+  }
+
   function guncelle() {
     seridiCiz();
+    rehineyiCiz();
     if (!nesne) return;
     const g = A.haritaGirdisi();
     if (!g) return;
