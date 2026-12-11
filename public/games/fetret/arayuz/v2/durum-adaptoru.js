@@ -1195,6 +1195,42 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       };
     },
 
+    /**
+     * Kişiye söz (motor/soz.js): verilebilecek sözler, verilemiyorsa nedeni, ona açık duran söz ve sözün ağırlığı.
+     * Ölü ya da tanınmayan kişi için null.
+     */
+    sozBilgisi(id) {
+      if (!durum || durum.sonuc || typeof motor.sozSecenekleri !== "function" || !veri.aktor?.[id] || !durum.aktorler?.[id]?.hayatta) return null;
+      const engel = motor.sozEngeliIletisi(durum, veri, id);
+      const acik = motor.acikSozler(durum).find((x) => x.kime === id) ?? null;
+      const tarif = (x) => iletiCevir(motor.sozIletisi(veri, x).m, motor.sozMetni(veri, x));
+      return {
+        engel: engel ? iletiCevir(engel.m, engel.metin) : null,
+        guven: Math.round(motor.sozGuveni(durum) * 100),
+        secenekler: engel
+          ? []
+          : motor.sozSecenekleri(durum, veri, id).map((x) => ({
+              ham: { tur: x.tur, hedef: x.hedef, deger: x.deger },
+              tur: x.tur,
+              deger: x.deger,
+              hedefAd: x.tur === "makam" ? (veri.makam?.[x.hedef]?.ad ?? x.hedef) : x.tur === "sefer" ? ad(x.hedef) : null,
+              vade: x.vade,
+              puan: x.puan,
+            })),
+        acik: acik ? { id: acik.id, tur: acik.tur, metin: tarif(acik), kalan: Math.max(0, acik.vade - durum.tur), deger: acik.deger ?? null, odenir: acik.tur === "akce" && durum.sehzadeler[durum.oyuncu].akce >= acik.deger } : null,
+      };
+    },
+
+    /** Kişiye söz verir (1 Divan Gücü). `ham`: sozBilgisi().secenekler[].ham. */
+    sozVer(id, ham) {
+      return yaz("eylem", (d) => motor.sozVer(d, veri, id, ham));
+    },
+
+    /** Açık akçe sözünü yerine getirir (akçe hazineden çıkar). */
+    sozTut(sozId) {
+      return yaz("eylem", (d) => motor.sozTut(d, veri, sozId));
+    },
+
     /** Kişinin oyuncuya sadakatinin dökümü (kalemler ve toplam). */
     sadakatDokumu(id) {
       if (!durum || typeof motor.sadakatDokumu !== "function" || !veri.aktor?.[id]) return null;
