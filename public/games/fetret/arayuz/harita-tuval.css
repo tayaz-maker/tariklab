@@ -438,6 +438,12 @@
   color: var(--metin-ikincil, #5a4129);
 }
 
+/* Oyuncuyla ahdi olan kardeş: kalan süre yeşil (ahit sürerken savaş ahdi bozar). */
+.h3-guc-sayi.h3-guc-ahitli {
+  color: var(--etki-arti);
+  font-weight: 600;
+}
+
 .h3-il-kart {
   padding: 5px 8px 6px;
   font-style: normal;

@@ -1026,7 +1026,16 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     /** Görünür günlük, yeniden eskiye. */
     gunluk({ sinir = 80 } = {}) {
       if (!durum) return [];
-      return gorunenler(durum.gunluk, durum.oyuncu).slice(-sinir).reverse().map(haberGorunumu);
+      // Aynı mevsimde art arda aynı cümle (rakibin aynı işi iki kez yapması) tek satırda "(2 kez)" diye birleşir;
+      // iki satır çift kayıt gibi okunuyordu.
+      const liste = [];
+      for (const g of gorunenler(durum.gunluk, durum.oyuncu).slice(-sinir).reverse().map(haberGorunumu)) {
+        const son = liste.at(-1);
+        if (son && son.metin === g.metin && son.zaman === g.zaman) son.kez = (son.kez ?? 1) + 1;
+        else liste.push(g);
+      }
+      for (const g of liste) if (g.kez) g.metin = `${g.metin} ${m("haber.kez", { n: g.kez })}`;
+      return liste;
     },
 
     oyunSonu() {

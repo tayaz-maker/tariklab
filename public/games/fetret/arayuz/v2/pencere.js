@@ -162,6 +162,14 @@ export function pencereKur(A, katman, B) {
         h("span", {}, h("strong", {}, m("ayar.hareket")), h("span", { class: "v2-panel-ozet-alt" }, m("ayar.hareketNot"))),
       ),
       h("p", { class: "v2-panel-not" }, m("ayar.hareketAygit")),
+      B.tarihRozetiAyarla
+        ? h(
+            "label",
+            { class: "v2-tercih v2-onay" },
+            h("input", { type: "checkbox", checked: document.documentElement.dataset.tarihRozeti === "goster", onchange: (e) => B.tarihRozetiAyarla(e.target.checked) }),
+            h("span", {}, h("strong", {}, m("ayar.tarihRozeti")), h("span", { class: "v2-panel-ozet-alt" }, m("ayar.tarihRozetiNot"))),
+          )
+        : null,
     ];
   }
 

@@ -17,6 +17,11 @@ import { DIL_ANAHTARI, PORTAL_DIL_ANAHTARI, dil, m } from "./metin.js";
 const BILDIRIM_SURESI = 5200;
 /** "Hareketi azalt" tercihi (Ayarlar penceresi): html[data-hareket="az"] canlandırmaları kapatır. */
 const HAREKET_ANAHTARI = "tariklab.fetret.v2.hareket";
+/**
+ * "Tarihte olan / alternatif" rozeti karar anında gizlidir (tarih bir cevap anahtarı değil): seçim yapıldıktan sonra
+ * günlükte ve vakayinamede görünür. Ayarlar'dan açılabilir: html[data-tarih-rozeti="goster"].
+ */
+const TARIH_ROZETI_ANAHTARI = "tariklab.fetret.v2.tarihRozeti";
 /** Dil değişince sayfa yeniden açılır; bu oturum işareti varsa açılışta otomatik kayıttan sürdürülür. */
 const DIL_SURDUR_ANAHTARI = "tariklab.fetret.v2.dilSurdur";
 
@@ -181,6 +186,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
   }
   try {
     if (depo?.getItem(HAREKET_ANAHTARI) === "az") document.documentElement.dataset.hareket = "az";
+    if (depo?.getItem(TARIH_ROZETI_ANAHTARI) === "goster") document.documentElement.dataset.tarihRozeti = "goster";
   } catch {
     /* depo okunamadı: aygıtın ayarı geçerli */
   }
@@ -274,7 +280,8 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     const olay = olayPenceresiKur(A, pencereKatmani, {
       secildi: (r) => {
         if (!r.tamam) return bildir(r.hata, "uyari");
-        for (const g of r.yeniHaberler.slice(-2)) bildir(g.metin);
+        // Rozet karar anında gizliyken tarihteki seçimle örtüşme seçimden sonra söylenir.
+        for (const g of r.yeniHaberler.slice(-2)) bildir(g.tip === "kart" && g.etiket === "tarihte_olan" ? `${g.metin} ${m("olay.tarihteDe")}` : g.metin);
       },
       yeniOyun: () => secimEkrani(),
       // Kapanınca önce arkadaki inert kalkar, sonra odak geri verilir (inert öğe odak alamaz).
@@ -304,6 +311,15 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
         saatiYurut();
       },
       dilDegistir: diliDegistir,
+      tarihRozetiAyarla: (goster) => {
+        if (goster) document.documentElement.dataset.tarihRozeti = "goster";
+        else delete document.documentElement.dataset.tarihRozeti;
+        try {
+          depo?.setItem(TARIH_ROZETI_ANAHTARI, goster ? "goster" : "");
+        } catch {
+          /* depo kapalı: ayar yalnız bu oturumda geçerli */
+        }
+      },
       hareketAyarla: (az) => {
         if (az) document.documentElement.dataset.hareket = "az";
         else delete document.documentElement.dataset.hareket;

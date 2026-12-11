@@ -856,7 +856,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     const orta = y.cizgi.length > 2 ? y.cizgi[1] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     // Yalın yıl ("1402") haritada sahipsiz bir sayı gibi okunuyordu: yanına geçişi yapanın adı yazılır ("1402 · Süleyman").
     const kim = String(y.ad ?? "").split(":")[1]?.split(",")[0]?.trim();
-    yaziEkle("yol", orta[0], orta[1] - 9, kim ? `${y.yil} · ${kim}` : y.yil, { oncelik: 6, lod: y.ok ? 0 : 1 });
+    yaziEkle("yol", orta[0], orta[1] - 9, kim ? `${y.yil} · ${kim}` : y.yil, { oncelik: 6, lod: 1 }); // uzak görünümde gizli: açılışta geleceği söylemesin
   }
 
   // Dar ekranda payitaht şeridi: telefonda uzak görünümde (LOD 0) payitaht il adının yerine sahibi gücün kısa adı,
@@ -1119,7 +1119,13 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   const otekiGucler = Object.keys(G.GUC).filter((id) => !veri.sehzade[id] && !sarayGucleri.includes(id) && G.GUC[id].renk);
   const sayiYaz = (id) => {
     const x = sonDurum?.sehzadeler[id];
-    sayiYazilari[id].textContent = x && !x.hayatta ? t("harita.oldu") : ilSayilari[id] ? t("harita.ilSayisi", { n: ilSayilari[id], adet: ilSayilari[id] }) : x ? t("harita.ilsiz") : "";
+    const sayi = x && !x.hayatta ? t("harita.oldu") : ilSayilari[id] ? t("harita.ilSayisi", { n: ilSayilari[id], adet: ilSayilari[id] }) : x ? t("harita.ilsiz") : "";
+    // Oyuncuyla ahdi olan kardeş: kalan mevsim yanında yazılır (ahit sürerken o kardeşle savaş ahdi bozmaktır).
+    const p = sonDurum?.oyuncu;
+    const ahit = x && x.hayatta && p && id !== p ? (sonDurum.ahitler ?? []).find((a) => (a.a === p && a.b === id) || (a.a === id && a.b === p)) : null;
+    const kalan = ahit && Number.isInteger(ahit.bitis) ? Math.max(1, ahit.bitis - sonDurum.tur) : null;
+    sayiYazilari[id].textContent = ahit ? `${sayi} · ${kalan ? t("harita.ahitKalan", { n: kalan }) : t("harita.ahit")}` : sayi;
+    sayiYazilari[id].classList.toggle("h3-guc-ahitli", Boolean(ahit));
   };
   const listeSatiri = (id) => {
     const sayiEl = hEl("span", { className: "h3-guc-sayi" });

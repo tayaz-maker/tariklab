@@ -1611,6 +1611,11 @@ button.v2-secenek:hover {
   font-size: var(--boy-etiket);
 }
 
+/* "Tarihte olan / alternatif" rozeti karar anında gizli (Ayarlar'dan açılır); kilitli seçeneğin etiketi kalır. */
+html:not([data-tarih-rozeti="goster"]) .v2-secenek .v2-secenek-etiket.guven {
+  display: none;
+}
+
 .v2-etkiler {
   display: grid;
   gap: 0.125rem;
