@@ -128,7 +128,19 @@ export function panellerKur(A, B) {
     const L = A.eylemListesi();
     const tip = (...t) => L.filter((e) => t.includes(e.tip));
     const defter = A.defter();
-    const hazine = tip("vergi", "asker", "ucretli", "taraftar");
+    // Salma ve asker yazma "Divan işleri" yuvalarındadır (hep açık); buradaki grup geri kalan hazine işlerini tutar.
+    const hazine = tip("ucretli", "taraftar");
+    const dan = A.danisman();
+    const dolu = dan.some((d) => d.tur === "divan");
+    const ordu = A.orduBilgisi();
+    const ent = A.entrika();
+    const vergi = tip("vergi")[0] ?? null;
+    const asker = tip("asker")[0] ?? null;
+    const yeniTertip = tip("tertip").length;
+    /** Hep açık iş yuvası. `bos`: iş verilebilir ama verilmemiş; Divan Gücü doluyken böyle yuva dikkat çeker. */
+    const yuva = (id, simge, baslik, icerik, bos) =>
+      h("div", { class: "v2-yuva", "data-divan-yuva": id, "data-dikkat": dolu && bos ? "1" : null }, h("span", { class: "v2-yuva-baslik" }, boyaliIkon(simge, { boy: 1.4 }), baslik), icerik);
+    const yuvaNotu = (metin) => h("p", { class: "v2-panel-not v2-yuva-not" }, metin);
     const taht = tip("divan", "ilan", "kacis");
     const siginma = tip("siginma");
     const tehditler = A.tehditler();
@@ -142,7 +154,38 @@ export function panellerKur(A, B) {
         h("div", {}, h("strong", { class: "sayi" }, m("panel.divanOzet", { ep: u.divan.ep, toplam: u.divan.epToplam })), h("span", { class: "v2-noktalar", "aria-hidden": "true" }, Array.from({ length: u.divan.epToplam }, (_, i) => h("span", { class: ["v2-nokta", i < u.divan.ep ? "v2-nokta-dolu" : ""] }))), h("p", { class: "v2-panel-ozet-alt" }, u.divan.divanArtisi !== null ? `${m("panel.divan.artis", { n: isaretli(u.divan.divanArtisi) })} ${m("panel.divan.bedel")}` : m("panel.divan.bedel"))),
       ),
       engelNotu(),
-      grup("hazine", m("panel.grup.hazine"), hazine.length ? m("panel.isSayisi", n_(hazine.length)) : null, [hazine.map((e) => is(e)), salma.kalanGun > 0 ? h("p", { class: "v2-panel-not" }, m("panel.divan.salmaBekle", n_(salma.kalanGun))) : null]),
+      dan.length
+        ? h(
+            "ul",
+            { class: "v2-danisman", "data-is": "danisman", "aria-label": m("panel.danisman.baslik") },
+            dan.map((d) =>
+              h(
+                "li",
+                { class: "v2-uyari-kutu", "data-uyari": d.tur },
+                boyaliIkon(d.tur === "yuruyus" ? "ordu" : d.tur === "divan" ? "divan_gucu" : "hazine", { boy: 1.75 }),
+                h("p", {}, d.tur === "yuruyus" ? m("panel.danisman.yuruyus", n_(d.gun, { kim: d.kimAd, il: d.bolgeAd })) : d.tur === "divan" ? m("panel.danisman.divan", { n: d.n }) : m("panel.danisman.akce", { n: d.n })),
+              ),
+            ),
+          )
+        : null,
+      h(
+        "section",
+        { class: "v2-yuvalar", "data-is": "divan-yuvalari", "aria-label": m("panel.yuva.baslik") },
+        h("h3", { class: "v2-yuvalar-baslik" }, m("panel.yuva.baslik")),
+        yuva("salma", "hazine", m("panel.yuva.salma"), vergi ? is(vergi) : yuvaNotu(salma.kalanGun > 0 ? m("panel.divan.salmaBekle", n_(salma.kalanGun)) : m("panel.yuva.olmaz")), Boolean(vergi)),
+        yuva("asker", "ordu", m("panel.yuva.asker"), asker ? is(asker, { metin: ordu?.askerKotasi ? m("panel.ordu.askerYaz", n_(ordu.askerKotasi)) : asker.metin }) : yuvaNotu(m("panel.yuva.askerYok")), Boolean(asker)),
+        yuva(
+          "tertip",
+          "casus",
+          m("panel.yuva.tertip"),
+          [
+            ent?.tertipler.length ? h("p", { class: "v2-yuva-not" }, m("panel.yuva.tertipSuren", n_(ent.tertipler.length)), ent.tertipler.some((t) => t.hazir) ? h("span", { class: "v2-cip v2-cip-iyi" }, m("panel.ent.hazir")) : null) : yuvaNotu(m("panel.ent.yok")),
+            h("button", { type: "button", class: "dgm v2-yuva-dugme", "data-is": "entrika-ac", onclick: () => B.sekmeAc("entrika") }, m("panel.yuva.entrikaAc")),
+          ],
+          !ent?.tertipler.length && yeniTertip > 0,
+        ),
+      ),
+      grup("hazine", m("panel.grup.hazine"), hazine.length ? m("panel.isSayisi", n_(hazine.length)) : null, hazine.map((e) => is(e))),
       grup("taht", m("panel.grup.taht"), taht.length + siginma.length ? m("panel.isSayisi", n_(taht.length + siginma.length)) : null, [taht.map((e) => is(e)), siginma.length ? h("div", { class: "v2-is-dizi" }, h("span", { class: "v2-is-dizi-baslik" }, m("panel.divan.sarayDegistir")), siginma.map((e) => is(e, { sinif: "v2-is-kucuk", simge: null }))) : null]),
       grup(
         "siyaset",

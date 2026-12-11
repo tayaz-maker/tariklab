@@ -303,6 +303,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
         harita.ilSec(id);
       },
       kisiAc: (id) => pencere.ac("kisi", id),
+      sekmeAc: (id) => sekmeler.sec(id),
       pencere: (tur, veri) => pencere.ac(tur, veri),
       degisti: () => pencereyiYansit(),
       yeniOyun: () => secimEkrani(),

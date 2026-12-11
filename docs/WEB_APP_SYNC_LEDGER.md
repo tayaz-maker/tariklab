@@ -2083,3 +2083,9 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - Web change: template-written chronicle chapters no longer carry the "ready-made template" chip above their buttons (the note at the bottom of the window already says what the text is); only narrator-written chapters are signed. The phone layout matrix now also measures the person window (44 px touch targets, overflow, contrast).
 - Files: `public/games/fetret/arayuz/v2/pencere.js`, `dil/tr|en|pl.json` (`v2.vak.sablon` removed), `scripts/fetret-mobil-matris.mjs`.
 - Native note: yes (no template stamp on chronicle chapters).
+
+## 2026-12-11 — FETRET: always-open Divan slots, adviser warnings
+
+- Web change: the Divan panel now opens with three always-visible work slots (levy, troops, plot) instead of hiding them in a collapsible group; when Divan Power is full, a slot that could take an order glows. Above them the adviser lists up to three warnings from what the player already knows: a brother marching on one of his provinces (days left), Divan Power at its cap, and akçe sitting idle (40 or more with something to spend it on). The Divan tab badge counts the warnings.
+- Files: `public/games/fetret/arayuz/v2/paneller.js`, `arayuz/v2/durum-adaptoru.js` (`danisman`, `DANISMAN`), `arayuz/v2/kabuk.js`, `arayuz/v2/v2-ek.css`, `dil/tr|en|pl.json`.
+- Native note: yes (slots and warnings). Rules unchanged.

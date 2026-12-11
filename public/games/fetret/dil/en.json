@@ -568,6 +568,24 @@
   "v2.panel.siyaset.acik": "in force",
   "v2.panel.siyaset.kapali": "off",
   "v2.panel.tehditler": "Threats ({n})",
+  "v2.panel.danisman.baslik": "Adviser's warnings",
+  "v2.panel.danisman.yuruyus": {
+    "one": "{kim} is marching on {il}: at the gates in {n} day.",
+    "other": "{kim} is marching on {il}: at the gates in {n} days."
+  },
+  "v2.panel.danisman.divan": "Your Divan Power is full ({n}): no more can build up, so it goes to waste. Give an order from the slots below.",
+  "v2.panel.danisman.akce": "{n} akçe sit idle in the treasury: raise troops, build, or hand out gifts.",
+  "v2.panel.yuva.baslik": "Divan business",
+  "v2.panel.yuva.salma": "Levy",
+  "v2.panel.yuva.asker": "Troops",
+  "v2.panel.yuva.tertip": "Plot",
+  "v2.panel.yuva.olmaz": "Not available right now.",
+  "v2.panel.yuva.askerYok": "No troops to raise: the army is at the ceiling your land can feed, or the treasury is short.",
+  "v2.panel.yuva.tertipSuren": {
+    "one": "{n} plot under way.",
+    "other": "{n} plots under way."
+  },
+  "v2.panel.yuva.entrikaAc": "Open the intrigue ledger",
   "v2.panel.tehdit.kusatma": "{kim} is besieging the fortress of {il}",
   "v2.panel.tehdit.yuruyus": "{kim} may march on {il}",
   "v2.panel.tehdit.guc": "strength {n}",

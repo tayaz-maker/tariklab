@@ -321,6 +321,10 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   o kişi için sunduğu sözler (`sozSecenekleri`), teveccüh kazancı ve vadesi, açık söz ve kalan mevsim, akçe sözü için
   "Sözü tut". Söz verilemiyorsa neden yazılır. Kural değişmedi (`motor/soz.js`); bağdaştırıcı `A.sozBilgisi`,
   `A.sozVer`, `A.sozTut`.
+- **Divan yuvaları ve danışman (oyun testi C10-C11):** Divan panelinin başında hep açık üç iş yuvası (salma, asker,
+  tertip); Divan Gücü tavandayken iş verilebilecek boş yuva parlar. Üstünde danışman uyarıları (`A.danisman`): oyuncunun
+  iline sefere yürüyen kardeş (kalan gün), tavana vurmuş Divan Gücü, boşta bekleyen akçe (`DANISMAN.akce` = 40 ve
+  harcanacak iş varsa). Divan sekmesinin sayacı uyarı sayısıdır. Yalnız arayüz; kural değişmedi.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
