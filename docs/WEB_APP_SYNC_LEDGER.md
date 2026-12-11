@@ -2059,4 +2059,3 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - **Tests:** `fetret-motor-ongoru`; pact marker case in `fetret-harita-tuval-browser`.
 - **Gameplay/rules:** unchanged (display only). Save format unchanged.
 - Native follow-up: yes (pact marker, forecast line).
-
