@@ -704,6 +704,7 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
   await sayfa.waitForFunction(() => document.querySelector("[data-is=panel-govde]").dataset.panel === "saray", null, { timeout: 5000 });
   await sayfa.evaluate(() => document.querySelector("[data-is=panel-govde] button.v2-kisi-ad").click());
   await sayfa.waitForSelector('[data-is=pencere][data-tur="kisi"]', { timeout: 5000 });
+  assert.equal(await sayfa.evaluate(() => document.querySelectorAll(".v2-ipucu:not([hidden]), .v2-ipucu-sayfa:not([hidden])").length), 0, `${g}x${y}: kişi penceresi açılınca ipucu kendiliğinden açılmamalı`);
   await otur(sayfa, 250);
   tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "kisi", oyun: true, sonuc })));
   sonuc.at(-1).not = `${await sayfa.$$eval('[data-is="soz"]', (l) => l.length)} söz düğmesi`;

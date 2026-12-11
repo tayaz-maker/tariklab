@@ -334,7 +334,8 @@ export function pencereKur(A, katman, B) {
     govde.scrollTop = 0;
     ciz();
     B.degisti();
-    (odaklanabilirler(govde)[0] ?? govde).focus();
+    // Kişi penceresinin ilk düğmesi ipuçlu bir iştir: odak ona verilirse ipucu pencerenin üstüne açılır. Gövde odaklanır.
+    (tur === "kisi" ? govde : (odaklanabilirler(govde)[0] ?? govde)).focus();
   }
 
   function kapat({ odak = true } = {}) {
