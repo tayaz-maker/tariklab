@@ -200,7 +200,8 @@ export function pencereKur(A, katman, B) {
               h(
                 "div",
                 { class: "v2-pencere-dugmeler" },
-                h("span", { class: "v2-cip" }, b.kaynak === "yz" ? m("vak.yz") : m("vak.sablon")),
+                // Hazır metnin damgası yok: ne olduğunu pencerenin altındaki not söyler. Yalnız anlatıcının yazdığı bâb imzalanır.
+                b.kaynak === "yz" ? h("span", { class: "v2-cip", "data-vak-kaynak": "yz" }, m("vak.yz")) : null,
                 b.kaynak !== "yz" && b.yil
                   ? h("button", { type: "button", class: "dgm", "data-is": "anlatici", onclick: async (e) => {
                       const dgm = e.currentTarget;

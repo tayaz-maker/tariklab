@@ -696,6 +696,20 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
   await sayfa.waitForFunction(() => document.querySelector("[data-is=ek-katman]").hidden);
   assert.equal(await sayfa.evaluate(() => document.activeElement?.dataset.is), "menu", `${g}x${y}: pencere kapanınca odak menü düğmesine dönmeli`);
 
+  // 9) Kişi penceresi: saray panelindeki ilk ad bağlantısından açılır ("Söz ver" bölümü ve iş düğmeleriyle ölçülür).
+  await sayfa.evaluate(() => {
+    const l = [...document.querySelectorAll('[data-sekme="saray"]')];
+    (l.find((x) => x.getClientRects().length) ?? l[0]).click();
+  });
+  await sayfa.waitForFunction(() => document.querySelector("[data-is=panel-govde]").dataset.panel === "saray", null, { timeout: 5000 });
+  await sayfa.evaluate(() => document.querySelector("[data-is=panel-govde] button.v2-kisi-ad").click());
+  await sayfa.waitForSelector('[data-is=pencere][data-tur="kisi"]', { timeout: 5000 });
+  await otur(sayfa, 250);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "kisi", oyun: true, sonuc })));
+  sonuc.at(-1).not = `${await sayfa.$$eval('[data-is="soz"]', (l) => l.length)} söz düğmesi`;
+  await sayfa.keyboard.press("Escape");
+  await sayfa.waitForFunction(() => document.querySelector("[data-is=ek-katman]").hidden);
+
   await baglam.close();
   if (i === 0 || process.env.FETRET_MATRIS_AYRINTI) console.log(`${g}x${y} (${sehzade}) bitti`);
 }
@@ -1165,4 +1179,4 @@ writeFileSync(resolve(cikti, "v2-matris.json"), JSON.stringify({ sonuc, sorunlar
 console.log(JSON.stringify(sonuc));
 assert.deepEqual(tumSorunlar, [], "FETRET arayüz v2 mobil matrisi: sorunlar");
 const yukSayisi = sonuc.filter((x) => x.durum === "yuk").length;
-console.log(`FETRET arayüz v2 mobil matrisi: ${boylar.length} boy × 15 durum (6 temel + 7 panel + menü ve nasıl oynanır)${yukSayisi ? ` + ${yukSayisi} yük durumu` : ""}, davranış denetimleri, öz sınama ${sonuc.at(-1).ozSinama}/${sonuc.at(-1).ozSinama}, sorun yok. Ekran görüntüleri: ${cikti}`);
+console.log(`FETRET arayüz v2 mobil matrisi: ${boylar.length} boy × 16 durum (6 temel + 7 panel + menü, nasıl oynanır ve kişi penceresi)${yukSayisi ? ` + ${yukSayisi} yük durumu` : ""}, davranış denetimleri, öz sınama ${sonuc.at(-1).ozSinama}/${sonuc.at(-1).ozSinama}, sorun yok. Ekran görüntüleri: ${cikti}`);
