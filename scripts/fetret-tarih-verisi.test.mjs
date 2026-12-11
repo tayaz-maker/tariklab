@@ -166,7 +166,7 @@ test("oyun verisi: 18 il, iki yaka, boğazlar, saraylar, hedef ağaçları ve si
     assert.deepEqual([...gorulen].sort(), [...iller].sort(), `${yaka} tek parça değil`);
   }
   for (const [a, b] of oyun.komsuluk) assert.equal(veri.bolge[a].yaka, veri.bolge[b].yaka, `${a}-${b}: kara komşuluğu yaka atlıyor`);
-  assert.equal(Object.keys(oyun.saraylar).length, 9);
+  assert.equal(Object.keys(oyun.saraylar).length, 10);
   for (const p of veri.sehzadeSirasi) assert.equal(oyun.hedefler.filter((h) => h.sehzade === p).length, 12, `${p}: hedef sayısı`);
   assert.ok(oyun.siyasetler.length >= 8);
   assert.equal(oyun.makamlar.length, 4);

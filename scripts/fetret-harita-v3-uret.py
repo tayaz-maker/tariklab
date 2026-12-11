@@ -1073,15 +1073,15 @@ SEHIR_BOY = {"sehir-hisar-3": 21, "sehir-liman-3": 21, "sehir-kale-6": 20}  # i�
 # Şehzade renkleri oyun verisindedir (sehzadeler[].renk); desenleri tasarim/desen.js ile aynı dört tür.
 YABANCI_RENK = {
     "bizans": "#6e3f7c", "sirbistan": "#d39aa6", "eflak": "#6f8f72", "germiyan": "#b4566f", "candar": "#3c8a84",
-    "karaman": "#4fa3a0", "aydin": "#cf7b2c", "saruhan_mentese": "#6c8fb8", "dulkadir": "#2f3550", "macaristan": "#57514a",
+    "karaman": "#4fa3a0", "aydin": "#cf7b2c", "saruhan": "#6c8fb8", "mentese": "#2f6f7f", "dulkadir": "#2f3550", "macaristan": "#57514a",
     "bosna": "#78803a", "arnavutluk": "#6e6e74", "atina": "#9a86b5", "bogdan": "#94507f", "altinordu": "#a86f2e",
     "trabzon": "#3f4f78", "dogu": "#c77c8e", "memluk": "#7a5433", "hamid_teke": "#a4512a", "mora": "#556b3e",
     "venedik": "#a08a62", "ceneviz": "#9c4b33", "rodos": "#8f4a2c",
 }
 SEHZADE_DESEN = {"suleyman": "yatay", "mehmed": "capraz", "musa": "nokta", "isa": "dikey"}
 YABANCI_DESENLER = ["izgara", "kafes", "dalga", "halka", "arti", "zikzak"]
-ADA_KOMSU = [("venedik", "atina"), ("venedik", "mora"), ("ceneviz", "aydin"), ("ceneviz", "saruhan_mentese"), ("rodos", "saruhan_mentese")]
-SANCAK = {"sirbistan": "sirp", "macaristan": "macar", "saruhan_mentese": "saruhan"}
+ADA_KOMSU = [("venedik", "atina"), ("venedik", "mora"), ("ceneviz", "aydin"), ("ceneviz", "saruhan"), ("rodos", "mentese")]
+SANCAK = {"sirbistan": "sirp", "macaristan": "macar"}
 # Hükümdar madalyonu (PARTİ 13 tahttaki hükümdar minyatürü): sarıklı (tahtta-1) şehzadeler ve beylikler, tahtta taçlı
 # (tahtta-2) Bizans imparatoru, sedirde inci çemberli (tahtta-3, PARTİ 17 yeniden çizimi) Sırp despotu ve Eflak voyvodası.
 MADALYON = {"bizans": "tahtta-2", "sirbistan": "tahtta-3", "eflak": "tahtta-3", "germiyan": "tahtta-1", "candar": "tahtta-1",
@@ -1095,7 +1095,8 @@ BASKENT = {
     "candar": ("Kastamonu", 33.78, 41.38, ""),
     "karaman": ("Konya", 32.48, 37.87, ""),
     "aydin": ("İzmir", None, None, "Cüneyd'in merkezi; Aydınoğulları'nın eski merkezi Birgi"),
-    "saruhan_mentese": ("Manisa", 27.43, 38.61, "Saruhan merkezi; Menteşe'nin merkezi Milas ve Peçin"),
+    "saruhan": ("Manisa", 27.43, 38.61, ""),
+    "mentese": ("Milas", 27.78, 37.31, "Menteşe merkezi; Peçin kalesi yanı başındadır"),
     "dulkadir": ("Elbistan", 37.2, 38.2, ""),
     "atina": ("Atina", 23.73, 37.98, ""),
     "mora": ("Mistra", 22.37, 37.07, ""),

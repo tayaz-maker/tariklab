@@ -1100,7 +1100,8 @@
         ],
         "aktorHayatta": [
           "aydin",
-          "saruhan_mentese"
+          "saruhan",
+          "mentese"
         ],
         "ittifakYok": [
           "aydin"
@@ -1119,12 +1120,14 @@
             },
             "hafiza": {
               "aydin": 15,
-              "saruhan_mentese": 10,
+              "saruhan": 10,
+              "mentese": 10,
               "candar": 8
             },
             "ittifak": [
               "aydin",
-              "saruhan_mentese"
+              "saruhan",
+              "mentese"
             ]
           }
         },
@@ -5085,7 +5088,8 @@
             },
             "hafiza": {
               "aydin": 5,
-              "saruhan_mentese": 5
+              "saruhan": 5,
+              "mentese": 5
             },
             "huzursuzluk": {
               "bursa": 3
@@ -6105,9 +6109,9 @@
               "gazi": 2
             },
             "hafiza": {
-              "saruhan_mentese": 10
+              "mentese": 10
             },
-            "saray": "saruhan_mentese"
+            "saray": "mentese"
           }
         }
       ]
@@ -6393,7 +6397,8 @@
               "aydin": -30,
               "karaman": -10,
               "germiyan": -10,
-              "saruhan_mentese": -8
+              "saruhan": -8,
+              "mentese": -8
             }
           }
         },
@@ -15860,11 +15865,11 @@
           "mehmed"
         ],
         "aktorHayatta": [
-          "saruhan_mentese",
+          "saruhan",
           "aydin"
         ],
         "ittifakYok": [
-          "saruhan_mentese"
+          "saruhan"
         ],
         "yaka": "anadolu",
         "rakip": {
@@ -15887,7 +15892,7 @@
             "bezginlik": 1,
             "akce": 8,
             "hafiza": {
-              "saruhan_mentese": -20,
+              "saruhan": -20,
               "aydin": -8
             },
             "mesruiyet": {
@@ -15907,16 +15912,16 @@
             "metin": "Hızır Şah ahdi kabul etti.",
             "etki": {
               "ittifak": [
-                "saruhan_mentese"
+                "saruhan"
               ],
               "hafiza": {
-                "saruhan_mentese": 10
+                "saruhan": 10
               }
             },
             "yoksaMetin": "Hızır Şah elçine güldü.",
             "yoksa": {
               "hafiza": {
-                "saruhan_mentese": -4
+                "saruhan": -4
               }
             }
           }
@@ -15931,7 +15936,7 @@
               "gazi": -2
             },
             "hafiza": {
-              "saruhan_mentese": 3
+              "saruhan": 3
             }
           }
         }
@@ -20083,7 +20088,8 @@
           "germiyan",
           "candar",
           "aydin",
-          "saruhan_mentese",
+          "saruhan",
+          "mentese",
           "dulkadir"
         ],
         "aktorHayatta": [

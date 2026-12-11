@@ -328,7 +328,8 @@
         "candar",
         "karaman",
         "aydin",
-        "saruhan_mentese",
+        "saruhan",
+        "mentese",
         "dulkadir"
       ],
       "denizle": [
@@ -368,7 +369,8 @@
         "karaman",
         "candar",
         "aydin",
-        "saruhan_mentese",
+        "saruhan",
+        "mentese",
         "dulkadir",
         "bizans"
       ]
@@ -397,7 +399,8 @@
         "germiyan",
         "candar",
         "aydin",
-        "saruhan_mentese",
+        "saruhan",
+        "mentese",
         "dulkadir",
         "bizans"
       ]
@@ -407,17 +410,29 @@
       "gecis": [
         "germiyan",
         "karaman",
-        "saruhan_mentese",
+        "saruhan",
+        "mentese",
         "bizans"
       ]
     },
-    "saruhan_mentese": {
+    "saruhan": {
       "komsu": [
         "karesi"
       ],
       "gecis": [
         "germiyan",
         "aydin",
+        "mentese",
+        "karaman",
+        "bizans"
+      ]
+    },
+    "mentese": {
+      "komsu": [],
+      "gecis": [
+        "aydin",
+        "saruhan",
+        "germiyan",
         "karaman",
         "bizans"
       ]
@@ -2650,11 +2665,40 @@
       }
     },
     {
-      "id": "saruhan_mentese",
-      "ad": "Saruhan ve Menteşe beyleri",
+      "id": "saruhan",
+      "ad": "Saruhan beyi (Hızır Şah)",
       "tur": "disguc",
       "yaka": "anadolu",
-      "guc": 5,
+      "guc": 3,
+      "taban": {
+        "suleyman": 38,
+        "isa": 60,
+        "mehmed": 34,
+        "musa": 40
+      },
+      "agirlik": {
+        "hanedan": 0.0,
+        "ulema": 0.1,
+        "gazi": 0.0,
+        "halk": 0.0,
+        "guc": -0.5,
+        "servet": 0.1,
+        "kan": 1
+      },
+      "ilkTaraf": null,
+      "tarihRef": "saruhan_mentese",
+      "profil": {
+        "cikar": "Timur'un geri verdiği toprakların korunması.",
+        "korku": "Bursa'da güçlü bir Osmanoğlu.",
+        "hirs": "Komşu beyliklerle birlikte ayakta kalmak."
+      }
+    },
+    {
+      "id": "mentese",
+      "ad": "Menteşe beyi",
+      "tur": "disguc",
+      "yaka": "anadolu",
+      "guc": 2,
       "taban": {
         "suleyman": 38,
         "isa": 60,
@@ -3079,7 +3123,8 @@
             "candar",
             "karaman",
             "aydin",
-            "saruhan_mentese",
+            "saruhan",
+            "mentese",
             "dulkadir"
           ],
           "enAz": 2
@@ -3433,7 +3478,8 @@
             "candar",
             "karaman",
             "aydin",
-            "saruhan_mentese"
+            "saruhan",
+            "mentese"
           ],
           "enAz": 2
         }

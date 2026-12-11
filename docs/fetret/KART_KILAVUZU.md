@@ -215,9 +215,9 @@ Başlangıç: Rumeli'nin tamamı Süleyman'da; Bursa ve Karesi İsa'da; Amasya v
 - Uç beyleri: `evrenos` (Serez), `mihaloglu_mehmed` (Niğbolu), `pasa_yigit` (Üsküp)
 - Ulema: `seyh_bedreddin`, `fazlullah` (Gebze kadısı), `ahmedi` (şair)
 - Tüccarlar (soyutlama): `bursa_tuccarlari`, `rumeli_tuccarlari`
-- Dış güçler: `bizans`, `sirbistan`, `eflak`, `venedik`, `ceneviz`, `karaman`, `germiyan`, `candar`, `aydin` (İzmiroğlu Cüneyd), `saruhan_mentese`, `dulkadir`
+- Dış güçler: `bizans`, `sirbistan`, `eflak`, `venedik`, `ceneviz`, `karaman`, `germiyan`, `candar`, `aydin` (İzmiroğlu Cüneyd), `saruhan` (Hızır Şah), `mentese`, `dulkadir`
 
-**Saraylar (sürgün yerleri):** `bizans`, `sirbistan`, `eflak`, `germiyan`, `candar`, `karaman`, `aydin`, `saruhan_mentese`, `dulkadir`.
+**Saraylar (sürgün yerleri):** `bizans`, `sirbistan`, `eflak`, `germiyan`, `candar`, `karaman`, `aydin`, `saruhan`, `mentese`, `dulkadir`.
 
 **Makamlar:** `vezir`, `kazasker`, `beylerbeyi`, `subasi`.
 

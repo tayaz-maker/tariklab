@@ -381,6 +381,13 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   (`sehzadeler[p].varis`); geçişten sonraki günlük kayıtları, özet, üst çubuk (ad ve portre) ve bitiş ekranı varisin
   adını taşır. 300'er oyunda zafer oranları değişmedi (Süleyman 33, Mehmed 40, Musa 14, İsa 5); ölümle biten oyunlar
   azaldı (Süleyman %51 → %33, Mehmed %36 → %18).
+- Saruhan ile Menteşe ayrı güçlerdir: eski birleşik `saruhan_mentese` aktörü `saruhan` (Saruhan beyi Hızır Şah; güç 3;
+  Karesi'ye komşu) ve `mentese` (Menteşe beyi; güç 2; hiçbir Osmanlı iline komşu değil) olarak ikiye bölündü. Bağlılık
+  tabanları ve tarih kaydı ortaktır. Saray geçişleri, iki "beyliklerle bağ kur" hedefi ve yedi kart buna göre
+  güncellendi (Hızır Şah kartı Saruhan'ı, "Menteşe'ye geç" seçeneği Menteşe'yi gösterir). Eski kayıtlar yüklenirken
+  ikiye bölünür. Haritada iki ayrı ülke, renk, sancak ve başkent (Manisa, Milas) vardır; `harita-v2/v3.json` üreticinin
+  kurallarıyla elle bölündü (Python üretici Natural Earth kaynakları olmadığı için burada koşulmadı).
+  300'er oyunda zafer oranları: Süleyman 27, Mehmed 40,4, Musa 11,4, İsa 5,7 (Mehmed önceden de bandının üstündeydi).
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
