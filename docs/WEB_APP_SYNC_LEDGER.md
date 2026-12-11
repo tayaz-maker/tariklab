@@ -2050,4 +2050,13 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - **Measured (300 games each, seed `dogrulama`, historical scenario):** Süleyman 35.7%, Mehmed 33%, Musa 12.3%, İsa 5.7% (before: 27.4 / 36.7 / 13.4 / 6.7). Süleyman sits 0.7 above his 25-35 band and Mehmed above his 20-30 band (he already was before this change).
 - **Tests:** `fetret-motor-ahit`; invariant "at most one alliance" in `fetret-test-yardimci`.
 - Native follow-up: yes (pact rules, AI, Family panel notes). Save format unchanged.
+## 2026-12-11 — FETRET: pact on the map, campaign consequence line
+
+FETRET 1402-1413 (`public/games/fetret/`). Web only.
+
+- **Pact on the map:** a pact between the player and a brother draws a "sheathed sword" medallion on the middle of their longest shared border, ringed in the brother's colour, with the seasons left under it (double ring: alliance). No shared border, no marker (the Powers list still shows the pact). Legend entry added.
+- **Campaign forecast:** each campaign target in the Army panel now ends with a consequence line from the engine (`motor/ongoru.js seferOngorusu`, no dice): who turns hostile (the owner's grudge before → after, and whether he will now make you his first target) and who may answer once the province is yours (brothers one march away with a strength ratio of 0.9 or more, with the ratio).
+- **Tests:** `fetret-motor-ongoru`; pact marker case in `fetret-harita-tuval-browser`.
+- **Gameplay/rules:** unchanged (display only). Save format unchanged.
+- Native follow-up: yes (pact marker, forecast line).
 

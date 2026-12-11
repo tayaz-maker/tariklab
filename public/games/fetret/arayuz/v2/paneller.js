@@ -358,11 +358,21 @@ export function panellerKur(A, B) {
       // Kardeşle ahit varken onun iline sefer ahdi bozar: bedel önceden yazılır, düğme iki tık ister.
       const ab = o.ahitBozar?.(e.ham.hedef) ?? null;
       const bedel = ab ? m("panel.ordu.ahitBozar", { kardes: ab.kardesAd, hanedan: isaretli(ab.hanedan), ulema: isaretli(ab.ulema) }) : null;
+      // Sonuç cümlesi: bu sefer kimi düşman eder, il alınınca kim cevap verebilir (motorun öngörüsü; zar yok).
+      const g = o.ongoru?.(e.ham.hedef) ?? null;
+      const kinP = g?.kin ? { kardes: g.sahipAd, once: sayi(g.kin.once), sonra: sayi(g.kin.sonra) } : null;
+      const sonucCumlesi = g
+        ? [
+            !kinP ? m("panel.ordu.ongoru.dusmanYok") : g.hedefAlir ? m("panel.ordu.ongoru.hedefAlir", kinP) : g.zatenHedef ? m("panel.ordu.ongoru.zatenHedef", kinP) : m("panel.ordu.ongoru.kin", kinP),
+            g.cevap.length ? m("panel.ordu.ongoru.cevap", { liste: g.cevap.map((x) => m("panel.ordu.ongoru.cevapKim", { kim: x.ad, n: sayi(x.oran) })).join(", ") }) : m("panel.ordu.ongoru.cevapYok"),
+          ].join(" ")
+        : null;
       return h(
         "li",
         { class: "v2-sefer" },
         is(e, { aciklama: t ? m("panel.ordu.tahmin", { saldiri: sayi(t.saldiri), savunma: sayi(t.savunma) }) : null, onay: ab ? m("panel.ordu.ahitOnay") : null }),
         h("div", { class: "v2-cipler" }, t ? h("span", { class: ["v2-cip", `v2-cip-${ton}`, "sayi"] }, m("panel.ordu.oran", { n: sayi(t.oran) })) : null, t?.kusatma ? cip("kusatma", m("panel.ordu.kusatmaGerekir")) : null, gun ? h("span", { class: "v2-cip sayi" }, m("panel.gun", n_(gun))) : null, ab ? h("span", { class: "v2-cip v2-cip-kotu" }, bedel) : null),
+        sonucCumlesi ? h("p", { class: "v2-panel-ozet-alt", "data-sefer-ongoru": g.cevap.length ? "cevap" : "sakin" }, sonucCumlesi) : null,
       );
     });
     const intikal = tip("intikal");
