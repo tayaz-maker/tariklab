@@ -85,6 +85,10 @@
           1,
           2
         ],
+        "tarih": [
+          "1402-11-01",
+          "1403-03-31"
+        ],
         "bayrak": {
           "timurAnadoluda": true
         },
@@ -22473,7 +22477,7 @@
     {
       "id": "t1_kacis_yolu",
       "baslik": "Kaçış Yolu",
-      "metin": "Meydandan sağ çıkan her şehzade bir yana çekildi: Süleyman Bursa'ya, İsa Karesi'ye, Mehmed Amasya'ya. Siz de yurdunuza vardınız Şehzadem. Askerin bir kısmı ise hâlâ yollarda, başıboş.",
+      "metin": "Meydandan sağ çıkan her şehzade bir yana çekildi: Süleyman Bursa üzerinden Rumeli'ye, İsa Karesi'ye, Mehmed Amasya'ya. Siz de yurdunuza vardınız Şehzadem. Askerin bir kısmı ise hâlâ yollarda, başıboş.",
       "tema": "savas",
       "etiket": "tarihte_olan",
       "kaynak": [

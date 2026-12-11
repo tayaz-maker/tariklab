@@ -19,7 +19,7 @@ const MEVSIM_SIMGESI = { ilkbahar: "ilkbahar", yaz: "yaz", guz: "sonbahar", kis:
 function durumSatiri(s) {
   if (!s.hayatta) return m("durum.olu");
   if (s.durum === "hukumdar") return s.konumAd ? m("durum.ordu", { il: s.konumAd }) : m("durum.hukumdar");
-  if (s.durum === "surgun") return s.emanet ? m("durum.emanet") : m("durum.surgun", { saray: s.sarayAd ?? "" });
+  if (s.durum === "surgun") return s.emanet ? (s.sarayAd ? m("durum.emanetSaray", { saray: s.sarayAd }) : m("durum.emanet")) : m("durum.surgun", { saray: s.sarayAd ?? "" });
   return m("durum.tutsak", { tutan: s.tutanAd ?? "" });
 }
 
@@ -115,7 +115,7 @@ export function ustCubukKur(A, eylem) {
     const x = A.ustCubuk().mesruiyet.find((q) => q.id === id);
     const dokum = A.mesruiyetDokumu(id);
     return [
-      h("strong", { class: "v2-ipucu-baslik" }, `${x.ad}: ${sayi(x.deger)}/100`),
+      h("strong", { class: "v2-ipucu-baslik" }, `${x.ad}: ${sayi(Math.round(x.deger))}/100`),
       dokum?.length ? h("p", { class: "v2-ipucu-alt" }, m("ust.sonDegisim")) : null,
       dokum?.length ? h("ul", { class: "v2-ipucu-liste" }, dokum.slice(0, 7).map((d) => h("li", {}, h("span", { class: "sayi" }, isaretli(d.n)), " ", d.neden))) : null,
     ];
@@ -246,8 +246,9 @@ export function ustCubukKur(A, eylem) {
       }
       const deger = Math.max(0, Math.min(100, x.deger));
       d.style.setProperty("--deger", String(deger));
-      d.querySelector(".v2-mes-deger").textContent = sayi(x.deger);
-      d.setAttribute("aria-label", `${x.ad}: ${sayi(x.deger)}/100`);
+      // Motor meşruiyeti kesirli tutar (60,2); oyuncuya hep tam sayı gösterilir (önce 50, sonra 60,2 tutarsız okunuyordu).
+      d.querySelector(".v2-mes-deger").textContent = sayi(Math.round(x.deger));
+      d.setAttribute("aria-label", `${x.ad}: ${sayi(Math.round(x.deger))}/100`);
     }
   }
 

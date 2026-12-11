@@ -228,7 +228,10 @@ test("kayıt: olay alanları olmayan eski kayıt açılır; bozuk etken ve gecik
   const eski = M.klon(d);
   for (const alan of ["olayZar", "etkenler", "gecikenler", "olayGunleri"]) delete eski[alan];
   kaydiGuncelle(eski);
-  assert.equal(JSON.stringify(eski), JSON.stringify(d), "alanlar eski yerine, aynı değerle konur");
+  // Yeni oyunda açılış olayı (motor/kartlar.js acilisOlaylari) oyuncunun olay gününü daha açılışta yazar; eski kayıtta
+  // bu alan boş başlar (eski kodla açılmış oyunda olay henüz gelmemiştir, ilk gün gelir). Öbür alanlar aynı değerle konur.
+  assert.deepEqual(eski.olayGunleri, {}, "eski kayıtta olay günleri boş başlar");
+  assert.equal(JSON.stringify({ ...eski, olayGunleri: d.olayGunleri }), JSON.stringify(d), "alanlar eski yerine, aynı değerle konur");
   const k = M.klon(d);
   k.etkenler.push({ id: "yok", kim: "isa", baslangic: 0, bitis: 10, kaynak: null });
   assert.deepEqual(M.durumSorunlari(k, veri), ["Etken kaydı geçersiz."]);

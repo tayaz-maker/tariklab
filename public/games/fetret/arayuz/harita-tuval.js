@@ -344,7 +344,7 @@ const JETON_YEDEK = {
  * sayfada yalnız başlık durur).
  */
 function notKur(H) {
-  const ornek = (sinif) => hEl("span", { className: `ht-lejant-ornek ${sinif}`, ariaHidden: "true", textContent: sinif === "ht-lejant-belirsiz" ? "?" : "" });
+  const ornek = (sinif) => hEl("span", { className: `ht-lejant-ornek ${sinif}`, ariaHidden: "true", textContent: "" });
   const satir = (sinif, metin) => hEl("li", {}, ornek(sinif), hEl("span", { textContent: metin }));
   const liste = hEl("ul", { className: "h3-lejant" });
   const govde = hEl("div", { className: "h3-not-govde" }, liste);
@@ -854,7 +854,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   for (const y of H.tarihiYollar ?? []) {
     const [a, b] = [y.cizgi[0], y.cizgi[y.cizgi.length - 1]];
     const orta = y.cizgi.length > 2 ? y.cizgi[1] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    yaziEkle("yol", orta[0], orta[1] - 9, y.yil, { oncelik: 6, lod: y.ok ? 0 : 1 });
+    // Yalın yıl ("1402") haritada sahipsiz bir sayı gibi okunuyordu: yanına geçişi yapanın adı yazılır ("1402 · Süleyman").
+    const kim = String(y.ad ?? "").split(":")[1]?.split(",")[0]?.trim();
+    yaziEkle("yol", orta[0], orta[1] - 9, kim ? `${y.yil} · ${kim}` : y.yil, { oncelik: 6, lod: y.ok ? 0 : 1 });
   }
 
   // Dar ekranda payitaht şeridi: telefonda uzak görünümde (LOD 0) payitaht il adının yerine sahibi gücün kısa adı,
@@ -1528,12 +1530,11 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
 
   // ---------------------------------------------------------------- yazı yerleşimi (ölçüm yok; salt aritmetik)
   const harfler = YAZI.harita.g;
-  const SORU = (0.15 + (harfler["?"] ?? 0.4)) * 1; // belirsiz adın yanındaki soru işareti (em)
-  /** Yazının ekrandaki genişliği (px); belirsiz adda soru işareti dahil. */
+  /** Yazının ekrandaki genişliği (px). Belirsiz ada soru işareti eklenmez (altı noktalı çizilir), genişlik aynıdır. */
   const genislik = (e) => {
     if (e._gMetin !== e.metin) {
       e._gMetin = e.metin;
-      e._g = yaziGenisligi(e.metin, e.boy, e.aralik) + (e.belirsiz ? SORU * e.boy : 0);
+      e._g = yaziGenisligi(e.metin, e.boy, e.aralik);
     }
     return e._g;
   };
@@ -2140,7 +2141,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       c.lineWidth = e.haleKalin;
       c.strokeStyle = e.hale;
       c.fillStyle = e.renk;
-      const metin = e.belirsiz ? `${e.metin}?` : e.metin;
+      const metin = e.metin;
       for (const gecis of [0, 1]) {
         let sp = e.egri.uzunluk / 2 - toplam / 2 / olc;
         for (const h of metin) {
@@ -2171,7 +2172,20 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
         const x0 = e.hiza === "orta" ? -w / 2 : e.hiza === "bas" ? 0 : -w;
         const yb = e.taban === "orta" ? ortaKayma(e.boy) : 0;
         yaziCiz(c, e.metin, x0, yb, e.boy, e.aralik * e.boy, e.renk, hale(e), e.haleKalin);
-        if (e.belirsiz) yaziCiz(c, "?", x0 + w - (harfler["?"] ?? 0.4) * e.boy, yb, e.boy, 0, e.renk, hale(e), e.haleKalin);
+        if (e.belirsiz) {
+          // Belirsiz ad (tarih denetimi): soru işareti yerine adın altına noktalı çizgi (lejantta açıklanır).
+          const yc = yb + 0.2 * e.boy; // yb taban çizgisidir (orta tabanda da)
+          c.save();
+          c.lineWidth = Math.max(1, e.boy * 0.08);
+          c.lineCap = "round";
+          c.setLineDash([0.01, e.boy * 0.22]);
+          c.strokeStyle = e.renk;
+          c.beginPath();
+          c.moveTo(x0 + e.boy * 0.1, yc);
+          c.lineTo(x0 + w - e.boy * 0.1, yc);
+          c.stroke();
+          c.restore();
+        }
         if (e.ekMetin) yaziCiz(c, e.ekMetin, -ekGenisligi(e) / 2, (e.taban === "orta" ? ortaKayma(BOY.kucuk) : 0) + 1.15 * BOY.kucuk, BOY.kucuk, ekAraligi(e), e.ek.renk, hale(e), 3);
       });
     }

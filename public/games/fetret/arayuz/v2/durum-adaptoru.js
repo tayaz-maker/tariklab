@@ -203,6 +203,34 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
   // doğrulamasını kullanır. Oyun bitince silinir. Gün gün yazılmaz (hızlı saatte her gün kayıt, kareyi uzatır).
   const OTOMATIK = `${motor.KAYIT_ANAHTARI ?? "tariklab.fetret"}.otomatik`;
   const OTOMATIK_SEBEP = new Set(["karar", "eylem", "mevsim"]);
+  // Yeni oyun açılınca eski oyunun otomatik kaydı bir kez "önceki oyun" anahtarına taşınır: yeni oyunun ilk kaydı onu
+  // sessizce silmesin (tek otomatik yuva vardı; başka şehzadeyle denemeye başlayan oyuncu eski oyununu yitiriyordu).
+  const ONCEKI = `${OTOMATIK}.onceki`;
+  function oncekineTasi() {
+    if (!depo) return;
+    try {
+      const metin = depo.getItem(OTOMATIK);
+      const bilgi = depo.getItem(`${OTOMATIK}.bilgi`);
+      if (!metin || !bilgi) return;
+      depo.setItem(ONCEKI, metin);
+      depo.setItem(`${ONCEKI}.bilgi`, bilgi);
+      depo.removeItem(OTOMATIK);
+      depo.removeItem(`${OTOMATIK}.bilgi`);
+    } catch {
+      /* depo dolu ya da kapalı: önceki kayıt taşınamaz, yeni oyun yine açılır */
+    }
+  }
+  function kayitBilgisi(anahtar) {
+    if (!depo) return null;
+    try {
+      const ham = depo.getItem(`${anahtar}.bilgi`);
+      if (!ham || !depo.getItem(anahtar)) return null;
+      const b = JSON.parse(ham);
+      return veri.sehzade[b?.oyuncu] ? { zaman: zamanYaz(b.etiket ?? null), sehzade: b.oyuncu, sehzadeAd: ad(b.oyuncu) } : null;
+    } catch {
+      return null;
+    }
+  }
   function otomatikKaydet() {
     if (!depo || !durum || typeof motor.kayitMetni !== "function") return;
     try {
@@ -735,6 +763,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       } catch (hata) {
         return { tamam: false, hata: hata.message };
       }
+      oncekineTasi();
       nesil += 1;
       kararSakli = false;
       durum = yeni;
@@ -1181,6 +1210,14 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         return t ? { oran: Math.round(t.oran * 100) / 100, kusatma: Boolean(t.kusatmaGerekir), saldiri: yuvarla(t.saldiri), savunma: yuvarla(t.savunma), kalemler: t.kalemler ? { saldiri: (t.kalemler.saldiri ?? []).map(kalemCevir), savunma: (t.kalemler.savunma ?? []).map(kalemCevir) } : null } : null;
       };
       const gun = (tip, hedef) => (typeof motor.yuruyusSuresi === "function" ? motor.yuruyusSuresi(durum, veri, p, tip, hedef) : null);
+      // Bu sefer kardeşle edilmiş ahdi bozar mı? (motor/savas.js seferYap → kardesSeferi → ahdiCigne ile aynı koşul)
+      const ahitBozar = (hedef) => {
+        if (typeof motor.ahitBul !== "function" || typeof motor.seferHedefleri !== "function") return null;
+        const h = motor.seferHedefleri(durum, veri, p).find((x) => x.bolge === hedef);
+        const sahip = durum.bolgeler[hedef]?.sahip ?? null;
+        if (!h || h.tur === "yardim" || h.tur === "huruc" || !sahip || sahip === p || !durum.sehzadeler[sahip] || !motor.ahitBul(durum, p, sahip)) return null;
+        return { kardesAd: ad(sahip), hanedan: motor.AHIT_BOZMA?.hanedan ?? null, ulema: motor.AHIT_BOZMA?.ulema ?? null };
+      };
       return {
         asker: o.sehzadeler[p].asker,
         tavan: o.sehzadeler[p].orduTavani,
@@ -1195,6 +1232,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         kusatmalar: (o.kusatmalar ?? []).map((k) => ({ bolgeAd: ilAdi(k.bolge), kimAd: ad(k.kim), benim: k.kim === p, yuzde: Math.min(100, Math.round((k.ilerleme / Math.max(1, k.gereken)) * 100)) })),
         tahmin,
         gun,
+        ahitBozar,
         askerKotasi: typeof motor.askerKotasi === "function" ? motor.askerKotasi(durum, veri, p) : null,
       };
     },
@@ -1288,15 +1326,12 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
 
     /** Otomatik kaydın özeti (açılış ekranı için): { zaman, sehzade, sehzadeAd } ya da null. */
     otomatikKayit() {
-      if (!depo) return null;
-      try {
-        const ham = depo.getItem(`${OTOMATIK}.bilgi`);
-        if (!ham || !depo.getItem(OTOMATIK)) return null;
-        const b = JSON.parse(ham);
-        return veri.sehzade[b?.oyuncu] ? { zaman: zamanYaz(b.etiket ?? null), sehzade: b.oyuncu, sehzadeAd: ad(b.oyuncu) } : null;
-      } catch {
-        return null;
-      }
+      return kayitBilgisi(OTOMATIK);
+    },
+
+    /** Yeni oyun açılmadan önceki oyunun otomatik kaydı (açılış ekranı "Önceki oyun"): özet ya da null. */
+    oncekiKayit() {
+      return kayitBilgisi(ONCEKI);
     },
 
     /** Otomatik kaydı hemen yazar (dil değişiminden önce); kayıt durduysa true. */
@@ -1309,12 +1344,26 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       }
     },
 
-    otomatikYukle() {
+    otomatikYukle(onceki = false) {
       if (!depo || typeof motor.kayittanYukle !== "function") return { tamam: false, hata: m("kayit.okunamiyor") };
       try {
-        const metin = depo.getItem(OTOMATIK);
+        const metin = depo.getItem(onceki ? ONCEKI : OTOMATIK);
         if (!metin) return { tamam: false, hata: m("kayit.otomatikYok") };
-        return yukleneniAc(motor.kayittanYukle(metin, veri));
+        const yuklenen = motor.kayittanYukle(metin, veri);
+        if (onceki) {
+          // Önceki oyuna dönülünce iki kayıt yer değiştirir: şimdiki oyunun otomatik kaydı "önceki" olur, silinmez.
+          const [simdiMetin, simdiBilgi, oncekiBilgi] = [depo.getItem(OTOMATIK), depo.getItem(`${OTOMATIK}.bilgi`), depo.getItem(`${ONCEKI}.bilgi`)];
+          depo.setItem(OTOMATIK, metin);
+          if (oncekiBilgi) depo.setItem(`${OTOMATIK}.bilgi`, oncekiBilgi);
+          if (simdiMetin && simdiBilgi) {
+            depo.setItem(ONCEKI, simdiMetin);
+            depo.setItem(`${ONCEKI}.bilgi`, simdiBilgi);
+          } else {
+            depo.removeItem(ONCEKI);
+            depo.removeItem(`${ONCEKI}.bilgi`);
+          }
+        }
+        return yukleneniAc(yuklenen);
       } catch (e) {
         return { tamam: false, hata: e?.message ?? m("kayit.okunamadi") };
       }
