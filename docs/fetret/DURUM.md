@@ -312,6 +312,11 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   komutan, arazi, kış, sur, güç kalemleri, güç oranı, zar, saf değiştirenler, esir. İki rakip arasındaki savaşlara rapor
   yazılmaz (kayıt küçük kalsın). Kurallar ve zar sırası değişmedi; rapor yalnız okur. Arayüz v2 haber gelince "savaş
   raporu" penceresini açar, günlük satırından da açılır (`arayuz/v2/savas-raporu.js`, `A.savasRaporu`).
+- **Sahipsiz illerde garnizon (oyun testi B5):** sahipsiz ilin garnizonu artık `kale × 5 + 5 + nüfus × 0,8`dir
+  (yıkım başına %8 eksilir; `motor/savas.js` `SAHIPSIZ`); kazanan saldıranın kaybı sabit %10 yerine güç oranına göre
+  %8–20. Ankara ilk on günde savaşsız düşmez. İsyandaki ve dış güçteki iller eski kuralda kaldı. Tek başına ölçüm
+  (300 oyun, `dogrulama`, tarihî): Süleyman %34,7 · Mehmed %39,3 · Musa %13,7 · İsa %2,7; İsa'nın düşüşünü sonraki
+  madde (sancağa çağrı) kapatır.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
