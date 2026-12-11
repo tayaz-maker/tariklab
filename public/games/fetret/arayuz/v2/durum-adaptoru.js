@@ -349,6 +349,10 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         return e.agir ? m("is.vergiAgir") : m("is.vergi");
       case "ucretli":
         return m("is.ucretli", { n: motor.UCRETLI?.boluk ?? "" });
+      case "cagri": {
+        const n = typeof motor.cagriBeyleri === "function" ? motor.cagriBeyleri(durum, veri, durum.oyuncu).length * (motor.CAGRI?.boluk ?? 0) : 0;
+        return m("is.cagri", { n, adet: n });
+      }
       case "lutuf":
         return m("is.lutuf", { kim: kisiAd(e.aktor) });
       case "elci": {

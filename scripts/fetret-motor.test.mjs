@@ -569,6 +569,9 @@ test("öldürmezsen o seni hedef alır: kin rakibin sefer hedefini, tertibini, s
     esirDus(d, veri, "mehmed", "isa", "sınama");
     d.bekleyen = [];
     saliver(d, veri, "mehmed", "isa");
+    // Yalnız kin ölçülsün: İsa'nın "beyleri çağır" kararı (ordusunu büyütüp kinsizken de saldırganlaştırır) iki kopyada
+    // da ölçüm süresince beklemede tutulur.
+    d.bayraklar.cagri_isa = d.tur + 2;
     const kinsizKopya = M.klon(d);
     kinsizKopya.sehzadeler.isa.kin.mehmed = 0;
     kinliIs += dusmanca(mevsimGecir(M.klon(d), 6), d.tur);

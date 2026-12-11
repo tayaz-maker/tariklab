@@ -50,6 +50,9 @@ export const ILETI_SOZLUK = Object.freeze({
  "g.taraftar.surgun": {
   "other": "{kim} sürgünde {n} bölük taraftar topladı."
  },
+ "g.cagri": {
+  "other": "{kim} Anadolu beylerini sancağına çağırdı: {beyler} toplam {n} bölük süvari yolladı."
+ },
  "g.lutuf": "{kim}, {aktor} için hil'at ve ihsan çıkardı.",
  "g.elci.hediye": "{kim}, {guc} katına hediyeli elçi gönderdi.",
  "g.elci.ittifak": "{kim} ile {guc} arasında ahit bağlandı.",

@@ -35,7 +35,7 @@ export { EN_AZ_SEFER_ASKERI, DURUSLAR, DURUS_ADI, AHIT_BOZMA, muharebeGucu, garn
 export { tertipTanimi, tertipBeklemesi, casusVar, casusRaporu, tertipHizi, kesifOlasiligi, tertipBasariOlasiligi, tertipSecenekleri, tertipMetni, tertipIletisi, sucOrtaklari } from "./tertip.js";
 export { SEFER_ONGORU, seferOngorusu } from "./ongoru.js";
 export { AHIT_SURESI, AHIT_ADI, AHIT_KURALI, ahitDegerlendir, ahitleri, ittifakOrtagi, ahitCikariBitti } from "./ahit.js";
-export { DIVAN, divanArtisi, MALIYET, SALMA_CARPANI, kararBedeli, beklemeKalan, divanYeter, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi, TARAFTAR_BOLUGU } from "./eylemler.js";
+export { DIVAN, divanArtisi, MALIYET, SALMA_CARPANI, kararBedeli, beklemeKalan, divanYeter, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi, TARAFTAR_BOLUGU, CAGRI, cagriBeyleri } from "./eylemler.js";
 export { EKONOMI, UCRETLI, gelirDokumu, giderDokumu, dengeDestegi, ucretliSayisi, ucretliBedeli } from "./ekonomi.js";
 export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri, olayUygun } from "./kartlar.js";
 export { ETKEN_ALANLARI, OLAY, etkenCarpani, etkenEkle, etkenleri, etkenToplami, gunlukOlasilik, toplamOlasilik, olayOlasiligi, olayTohumu } from "./olay.js";

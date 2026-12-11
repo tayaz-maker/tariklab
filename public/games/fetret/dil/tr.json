@@ -69,6 +69,7 @@
   "karar.asker": "Asker yaz",
   "karar.ucretli": "Ücretli asker tut",
   "karar.taraftar": "Taraftar topla",
+  "karar.cagri": "Anadolu beylerini sancağa çağır",
   "karar.lutuf": "Armağan ver (ihsan)",
   "karar.elci": "Elçi gönder",
   "karar.ahit": "Kardeşe antlaşma öner (ahit)",
@@ -425,6 +426,9 @@
   "v2.eylem.ad.taraftar": "Adam devşir",
   "v2.eylem.ima.taraftar": "Sürgünde bile kılıç kuşanacak birkaç sadık el bulunur, yeter ki kese açılsın.",
   "v2.eylem.etki.taraftar": "Ordu +4 bölük (topraksızken ya da rehineyken)",
+  "v2.eylem.ad.cagri": "Beyleri sancağa çağır",
+  "v2.eylem.ima.cagri": "Bursa'da oturan, Anadolu beylerine ağabeylik eder; dost kapılar çağrıya süvariyle cevap verir.",
+  "v2.eylem.etki.cagri": "Yakınlığı 50 ve üstü olan, başka kardeşe bağlanmamış en çok 3 Anadolu beyliği 2'şer bölük yollar · Her birinin teveccühü 8 düşer · Yılda bir · Yalnız İsa Çelebi",
   "v2.eylem.ad.lutuf": "Kese bağışla",
   "v2.eylem.ima.lutuf": "Cömert el dost kazandırır; bedelini ise çoğu zaman halkın kesesi öder.",
   "v2.eylem.etki.lutuf": "Hediye (ihsan): kişinin Sadakati artar, zamanla söner · Halk −1 (ulemaya verilirse düşmez)",
@@ -830,6 +834,7 @@
   "v2.is.vergi": "Salma sal (olağanüstü vergi; halk hoşnutsuz olur)",
   "v2.is.vergiAgir": "Ağır salma sal (halk ve ulema küser, illerde huzursuzluk artar)",
   "v2.is.ucretli": "Ücretli asker tut (+{n} bölük; bir yıllığına, ulufesi ağır)",
+  "v2.is.cagri": "Anadolu beylerini sancağa çağır (+{n} bölük)",
   "v2.is.lutuf": "{kim} için ihsanda bulun",
   "v2.is.elci.hediye": "{kim}: hediyeli elçi gönder",
   "v2.is.elci.ittifak": "{kim}: ahit bağla",
@@ -962,6 +967,9 @@
   },
   "ileti.g.taraftar.surgun": {
     "other": "{kim} sürgünde {n} bölük taraftar topladı."
+  },
+  "ileti.g.cagri": {
+    "other": "{kim} Anadolu beylerini sancağına çağırdı: {beyler} toplam {n} bölük süvari yolladı."
   },
   "ileti.g.lutuf": "{kim}, {aktor} için hil'at ve ihsan çıkardı.",
   "ileti.g.elci.hediye": "{kim}, {guc} katına hediyeli elçi gönderdi.",

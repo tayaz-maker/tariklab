@@ -379,6 +379,9 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
       if (s.asker - u.sayi < c.tavan * 0.9) return 0;
       return tehdit > s.asker * 0.9 || gecOyun || kilit ? 11 + Math.min(6, (s.akce - u.fiyat) / 20) : 0;
     }
+    case "cagri":
+      // Beylerin süvarisi bedavadır ama hatır eskitir: ordu zayıfken ya da tehdit varken çağırır.
+      return s.asker < Math.max(c.tavan, tehdit) ? 18 : 6;
     case "taraftar":
       // Kin bağlamış sürgün dönmek için adam toplar: tavana dek durmaz.
       return s.asker < 16 ? 16 : c.kinli ? 13 : 4;

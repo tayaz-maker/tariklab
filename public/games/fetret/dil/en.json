@@ -75,6 +75,7 @@
   "karar.asker": "Enlist soldiers",
   "karar.ucretli": "Hire mercenaries",
   "karar.taraftar": "Gather supporters",
+  "karar.cagri": "Call the Anatolian beys to your banner",
   "karar.lutuf": "Bestow a gift",
   "karar.elci": "Send an envoy",
   "karar.ahit": "Offer a pact to a brother",
@@ -475,6 +476,9 @@
   "v2.eylem.ad.taraftar": "Gather men",
   "v2.eylem.ima.taraftar": "Even in exile a few loyal hands will gird on a sword, so long as the purse is opened.",
   "v2.eylem.etki.taraftar": "Army +4 companies (while landless or a hostage)",
+  "v2.eylem.ad.cagri": "Call the beys to the banner",
+  "v2.eylem.ima.cagri": "He who sits in Bursa speaks to the Anatolian beys as an elder brother; friendly courts answer the call with horsemen.",
+  "v2.eylem.etki.cagri": "Up to 3 Anatolian beyliks with closeness 50 or more, not bound to another brother, send 2 companies each · Each loses 8 favour · Once a year · İsa Çelebi only",
   "v2.eylem.ad.lutuf": "Bestow a purse",
   "v2.eylem.ima.lutuf": "An open hand wins friends; the bill, more often than not, falls on the people's purse.",
   "v2.eylem.etki.lutuf": "Gift (ihsan): the person's loyalty rises and fades over time · Commoners −1 (not if given to the ulema)",
@@ -925,6 +929,10 @@
   "v2.is.vergi": "Raise a levy (emergency tax; the people will be displeased)",
   "v2.is.vergiAgir": "Raise a heavy levy (people and ulema resent it, unrest grows)",
   "v2.is.ucretli": "Hire mercenaries (+{n} companies for a year; costly pay)",
+  "v2.is.cagri": {
+    "one": "Call the Anatolian beys to your banner (+{n} company)",
+    "other": "Call the Anatolian beys to your banner (+{n} companies)"
+  },
   "v2.is.lutuf": "Bestow a gift on {kim}",
   "v2.is.elci.hediye": "{kim}: send an envoy with gifts",
   "v2.is.elci.ittifak": "{kim}: make a pact",
@@ -1243,6 +1251,10 @@
   "ileti.g.taraftar.surgun": {
     "one": "{kim} gathered {n} company of followers in exile.",
     "other": "{kim} gathered {n} companies of followers in exile."
+  },
+  "ileti.g.cagri": {
+    "one": "{kim} called the Anatolian beys to his banner: {beyler} sent {n} company of horse in all.",
+    "other": "{kim} called the Anatolian beys to his banner: {beyler} sent {n} companies of horse in all."
   },
   "ileti.g.tedbir": "{kim} doubled his guard, had the palace searched from top to bottom and sent strangers away.",
   "ileti.g.tedbir.bulundu": "{kim} doubled his guard, had the palace searched from top to bottom and sent strangers away. A plot came to light: {liste}.",
