@@ -443,6 +443,8 @@ test("merhametin bedeli: hapsedilen kaçabilir, salıverilen kin bağlayıp bir 
       // Kaçan tutsak sürgüne düşer; aynı mevsimde toprak da tutabilir (rakipler mevsim içinde oynar).
       kacti = d.sehzadeler.isa.hayatta && d.sehzadeler.isa.durum !== "tutsak";
     }
+    // Bu sınama tutsağın kendi kaçışını ölçer: bir kardeşin tertibiyle kaçırılan (kin +25, taban yok) sayılmaz, sıradaki oyuna geçilir.
+    if (kacti && d.gunluk.findLast((g) => g.tip === "kacis" && g.kim === "isa")?.veri?.kaciran) kacti = false;
     if (kacti) break;
   }
   assert.ok(kacti, "40 mevsimde tutsak hiç kaçamadı");

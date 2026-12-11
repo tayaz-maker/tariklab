@@ -326,6 +326,8 @@ export function panellerKur(A, B) {
                 x.hayatta ? h("div", { class: "v2-cipler" }, cip("kale", m("panel.ilSayisi", n_(x.ilSayisi))), cip("ordu", m("panel.boluk", n_(sayi(x.asker), { adet: x.asker }))), cip("meshruiyet", m("panel.kardes.mesruiyet", { n: x.mesruiyet })), h("span", { class: "v2-cip sayi" }, m("panel.kardes.gucPayi", { n: x.gucPayi }))) : null,
                 x.hayatta && x.kin > 0 ? h("div", { class: "v2-olcek-satir" }, h("span", { class: "sayi" }, m("panel.kardes.kin", { n: x.kin })), olcek(x.kin, { ton: "kotu" })) : null,
                 x.ahit ? h("p", { class: "v2-cip v2-cip-iyi" }, boyaliIkon("ittifak", { boy: 1.25 }), x.ahit.turAd ? m("panel.kardes.ahit", { tur: kucukHarf(x.ahit.turAd) }) : m("panel.kardes.ahitVar")) : null,
+                x.ahit?.sallantida ? h("p", { class: "v2-cip v2-cip-kotu", "data-ahit-sallantida": "" }, m("panel.kardes.ahitSallantida")) : null,
+                x.ittifakEngeli ? h("p", { class: "v2-panel-ozet-alt", "data-ittifak-engeli": x.ittifakEngeli.kimin }, x.ittifakEngeli.kimin === "sen" ? m("panel.kardes.ittifakTek", { kim: x.ittifakEngeli.kimAd }) : m("panel.kardes.ittifakTekO", { kardes: x.ad, kim: x.ittifakEngeli.kimAd })) : null,
                 isler.length ? h("div", { class: "v2-is-dizi" }, isler.map((e) => is(e, { sinif: "v2-is-kucuk" }))) : null,
               ),
             );

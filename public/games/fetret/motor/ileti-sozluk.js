@@ -223,6 +223,7 @@ export const ILETI_SOZLUK = Object.freeze({
  "g.ahit.saldirmazlik": "{a} ile {b} arasında saldırmazlık ahdi bağlandı (iki yıl).",
  "g.ahit.ittifak": "{a} ile {b} arasında ittifak ahdi bağlandı (iki yıl).",
  "g.ahit.bitti": "{a} ile {b} arasındaki ahdin süresi doldu.",
+ "g.ahit.indi": "{a} ile {b} arasındaki ittifak saldırmazlığa indi: yeni ittifak eskisini dışladı.",
  "n.rehineVerdi": "Hanedan üyesini rehin verdi",
  "g.rehine.verdi": "{kim}, {bag} {uye} adlı hanedan üyesini {guc} katına rehin bıraktı.",
  "ad.bag.kardes": "kardeşi",
