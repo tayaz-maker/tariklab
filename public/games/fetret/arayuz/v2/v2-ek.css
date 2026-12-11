@@ -1618,3 +1618,148 @@ html[data-hareket="az"] *::after {
 .v2-daha-dugme > .pikon {
   margin-block: -0.125rem;
 }
+
+/* ------------------------------------------------------------------ Savaş raporu penceresi (savas-raporu.js) */
+.v2-savas-sonuc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bosluk-1);
+  margin: 0 0 var(--bosluk-3);
+  padding: var(--bosluk-3);
+  border: var(--cizgi-kalin) solid var(--cizgi);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-kart);
+}
+
+.v2-savas-sonuc > strong {
+  font: var(--kalinlik-kalin) var(--boy-ara-baslik) / var(--satir-sik) var(--yazi-baslik);
+}
+
+.v2-savas-sonuc-iyi {
+  border-color: var(--etki-arti);
+}
+
+.v2-savas-sonuc-iyi > strong {
+  color: var(--etki-arti);
+}
+
+.v2-savas-sonuc-kotu {
+  border-color: var(--etki-eksi);
+}
+
+.v2-savas-sonuc-kotu > strong {
+  color: var(--etki-eksi);
+}
+
+.v2-savas-kosullar {
+  margin-bottom: var(--bosluk-3);
+}
+
+.v2-savas-ordular {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--bosluk-3);
+}
+
+.v2-savas-taraf {
+  min-width: 0;
+  padding: var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--cizgi);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-kart);
+}
+
+.v2-savas-taraf[data-ben="1"] {
+  border-width: var(--cizgi-kalin);
+  border-color: var(--renk-yaldiz-koyu);
+}
+
+.v2-savas-taraf-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-2);
+}
+
+.v2-savas-kunye {
+  display: flex;
+  flex: 1 1 8rem;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.v2-savas-kunye > strong {
+  overflow-wrap: anywhere;
+}
+
+.v2-savas-sayilar,
+.v2-savas-zar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-2) var(--bosluk-4);
+  margin: var(--bosluk-3) 0 0;
+}
+
+.v2-savas-sayilar > div,
+.v2-savas-zar > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.v2-savas-sayilar dt,
+.v2-savas-zar dt {
+  color: var(--metin-ikincil);
+  font-size: var(--boy-etiket);
+}
+
+.v2-savas-sayilar dd,
+.v2-savas-zar dd {
+  margin: 0;
+  font-weight: var(--kalinlik-yari);
+}
+
+.v2-savas-kalemler {
+  margin: var(--bosluk-3) 0 0;
+  padding: var(--bosluk-2) 0 0;
+  border-top: var(--cizgi-ince) solid var(--cizgi-soluk);
+  list-style: none;
+  font-size: var(--boy-kucuk);
+}
+
+.v2-savas-kalemler > li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--bosluk-2);
+  padding: var(--bosluk-1) 0;
+}
+
+.v2-savas-kalemler > li > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.v2-savas-zar {
+  padding: var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--cizgi-soluk);
+  border-radius: var(--yaricap-2);
+}
+
+.v2-savas-notlar {
+  margin-top: var(--bosluk-3);
+}
+
+.v2-gunluk-rapor {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--dokunma);
+  margin: var(--bosluk-1) 0 0 var(--bosluk-2);
+  padding: 0 var(--bosluk-3);
+  font-size: var(--boy-kucuk);
+}
+
+/* Telefonda iki ordu alt alta. */
+@media (max-width: 599.98px) {
+  .v2-savas-ordular {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -9,6 +9,7 @@ import { ikon } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { kisiPortresi, portreCercevesi } from "./portre.js";
 import { dilSecici } from "./dil-secici.js";
+import { savasRaporuIcerigi } from "./savas-raporu.js";
 
 const ARAYUZ_KOK = new URL("../../varlik/arayuz/", import.meta.url).href;
 
@@ -261,6 +262,7 @@ export function pencereKur(A, katman, B) {
     yeni: { baslik: () => m("menu.yeni"), icerik: yeni },
     vakayiname: { baslik: () => A.vakayiname()?.baslik ?? m("menu.vakayiname"), icerik: vakayiname },
     kisi: { baslik: (id) => A.kisi(id)?.ad ?? m("kisi.baslik"), icerik: kisi },
+    savas: { baslik: (id) => m("savas.baslik", { il: A.savasRaporu(id)?.ilAd ?? "" }), icerik: (id) => savasRaporuIcerigi(A.savasRaporu(id)) },
   };
 
   function ciz() {

@@ -30,6 +30,9 @@ export const SON_SAHNESI = Object.freeze({ zafer: "taht", olum: "yas", fetret: "
  * "yenilgi" (meşruiyet çöküşü) yalnız saray dili motorunda (PR #394) vardır.
  */
 export const SONUC_DURUMLARI = Object.freeze(["zafer", "olum", "fetret", "yenilgi"]);
+/** Savaş raporunun muharebe türleri (motor/savas.js raporYaz) ve arazi adları: `v2.savas.tip.*`, `v2.savas.araziAd.*`. */
+export const SAVAS_TIPLERI = Object.freeze(["meydan", "garnizon", "yerel", "yardim", "huruc", "hucum"]);
+export const SAVAS_ARAZILERI = Object.freeze(["ova", "kiyi", "dag"]);
 /** Yazısız seçenek: bilinmeyen bir kimlik ham "secenek.x" anahtarı yerine kimliğin kendisiyle gösterilir. */
 const metinsiz = (id) => (METINSIZ_SECENEKLER.includes(id) ? null : String(id));
 /** Kart kaynağı kurgu ise bu anahtar ilk sıradadır (yığında motordan gelir). */
@@ -390,7 +393,54 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
   const dokumCevir = (d) => (d && Array.isArray(d.kalemler) ? { ...d, kalemler: d.kalemler.map(kalemCevir) } : d);
 
   function haberGorunumu(g) {
-    return { zaman: zamanYaz(g.zaman ?? null), gun: g.g ?? null, tip: g.tip ?? null, metin: iletiCevir(g.m, g.metin ?? "", { zaman: zamanYaz }), etiket: g.etiket ?? null, kim: g.kim ?? null };
+    return { zaman: zamanYaz(g.zaman ?? null), gun: g.g ?? null, tip: g.tip ?? null, metin: iletiCevir(g.m, g.metin ?? "", { zaman: zamanYaz }), etiket: g.etiket ?? null, kim: g.kim ?? null, rapor: raporKimligi(g) };
+  }
+
+  /** Savaş raporu taşıyan günlük kaydının kimliği: gün, il ve saldıran (aynı gün aynı ile iki sefer olmaz). */
+  const raporKimligi = (g) => (g?.veri?.rapor ? `${g.g ?? g.t}:${g.veri.rapor.bolge}:${g.kim}` : null);
+
+  /** Savaş raporu görünümü (motorun günlük kaydındaki `veri.rapor`): adlar ve döküm etkin dilde. */
+  function raporGorunumu(g) {
+    const r = g.veri.rapor;
+    const p = durum.oyuncu;
+    const yerelAd = r.savunan.yerel && veri.aktor?.[r.savunan.yerel] ? ad(r.savunan.yerel) : m("savas.yerel");
+    const taraf = (t, galip, adi) => ({
+      id: t.kim ?? null,
+      ad: adi,
+      ben: t.kim === p,
+      galip,
+      komutanAd: t.komutan ? ad(t.komutan) : null,
+      once: t.once ?? null,
+      sonra: t.sonra ?? null,
+      guc: t.guc,
+      kalemler: (t.kalemler ?? []).map(kalemCevir),
+    });
+    const zarYuzde = Math.round((r.zar - 1) * 100);
+    const benSaldiran = r.saldiran.kim === p;
+    const notlar = [];
+    if (r.karsilama) notlar.push(m("savas.not.karsilama", { kim: ad(r.savunan.kim) }));
+    for (const x of r.ihanetler ?? []) notlar.push(m("savas.not.ihanet", { aktor: ad(x.aktor), kime: ad(x.yeni) }));
+    if (r.esir) notlar.push(m("savas.not.esir", { kim: ad(r.esir) }));
+    if (g.tip === "kusatma") notlar.push(m("savas.not.kusatma", { il: ilAdi(r.bolge) }));
+    return {
+      id: raporKimligi(g),
+      zaman: zamanYaz(g.zaman ?? null),
+      tip: r.tip,
+      tipAd: SAVAS_TIPLERI.includes(r.tip) ? m(`savas.tip.${r.tip}`) : r.tip,
+      ilAd: ilAdi(r.bolge),
+      araziAd: SAVAS_ARAZILERI.includes(r.arazi) ? m(`savas.araziAd.${r.arazi}`) : null,
+      kis: Boolean(r.kis),
+      kale: r.kale ?? null,
+      kazandi: r.kazandi,
+      benKazandim: benSaldiran ? r.kazandi : !r.kazandi,
+      oran: r.oran,
+      zarYuzde,
+      zarKimden: zarYuzde === 0 ? null : zarYuzde > 0 ? "saldiran" : "savunan",
+      saldiran: taraf(r.saldiran, r.kazandi, ad(r.saldiran.kim)),
+      savunan: taraf(r.savunan, !r.kazandi, r.savunan.kim ? (r.savunan.once === null ? m("savas.garnizon", { kim: ad(r.savunan.kim) }) : ad(r.savunan.kim)) : yerelAd),
+      metin: iletiCevir(g.m, g.metin ?? "", { zaman: zamanYaz }),
+      notlar,
+    };
   }
 
   // ---------------------------------------------------------------- saat (yalnız motor yığınında)
@@ -1036,6 +1086,13 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       }
       for (const g of liste) if (g.kez) g.metin = `${g.metin} ${m("haber.kez", { n: g.kez })}`;
       return liste;
+    },
+
+    /** Savaş raporu: kimliği verilen (ya da en son) çarpışmanın dökümü; yoksa null. */
+    savasRaporu(id = null) {
+      if (!durum) return null;
+      const g = durum.gunluk.findLast((x) => x.veri?.rapor && (id === null || raporKimligi(x) === id));
+      return g ? raporGorunumu(g) : null;
     },
 
     oyunSonu() {

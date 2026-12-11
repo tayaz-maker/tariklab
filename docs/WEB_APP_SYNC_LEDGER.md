@@ -2060,3 +2060,8 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - **Gameplay/rules:** unchanged (display only). Save format unchanged.
 - Native follow-up: yes (pact marker, forecast line).
 
+## 2026-12-11 — FETRET: battle report window
+
+- Web change: every field battle, assault, sally and relief fight the player takes part in now leaves a structured report on its log entry (`veri.rapor`, written by `motor/savas.js`): both armies before and after, losses, commanders, terrain, winter, walls, strength breakdown, strength ratio, the fortune roll, defections and a captured prince. The v2 interface opens a "battle report" window when such news arrives and offers the same window from each log line.
+- Files: `public/games/fetret/motor/savas.js`, `arayuz/v2/savas-raporu.js`, `arayuz/v2/durum-adaptoru.js`, `arayuz/v2/pencere.js`, `arayuz/v2/sekme.js`, `arayuz/v2/kabuk.js`, `arayuz/v2/v2-ek.css`, `dil/tr|en|pl.json`.
+- Native note: the report is plain data on the log entry, so a native build can render the same window from the save file. Battles between two rivals carry no report (keeps saves small).

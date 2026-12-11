@@ -307,6 +307,11 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   sonuç cümlesi: `motor/ongoru.js > seferOngorusu` (zar yok, durumu değiştirmez) ilin sahibinde birikecek kini
   (+12, eşik 30'u aşarsa "öncelikli hedef") ve il alınınca bir konak öteden yürüyebilecek kardeşleri (güç oranı 0,9 ve
   üstü) verir. Denge aynı (yalnız gösterim).
+- **Savaş raporu (oyun testi B4):** oyuncunun saldıran ya da savunan olduğu her çatışma (meydan, hücum, huruç, yardım
+  ordusu) günlük kaydına `veri.rapor` bırakır (`motor/savas.js > raporYaz`): iki ordunun önceki ve sonraki sayısı,
+  komutan, arazi, kış, sur, güç kalemleri, güç oranı, zar, saf değiştirenler, esir. İki rakip arasındaki savaşlara rapor
+  yazılmaz (kayıt küçük kalsın). Kurallar ve zar sırası değişmedi; rapor yalnız okur. Arayüz v2 haber gelince "savaş
+  raporu" penceresini açar, günlük satırından da açılır (`arayuz/v2/savas-raporu.js`, `A.savasRaporu`).
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
