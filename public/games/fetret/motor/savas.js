@@ -149,6 +149,12 @@ export function muharebeGucu(durum, veri, p, bolgeId, rol) {
   return { toplam: yuvarla(ordu + beyler + sur), kalemler };
 }
 
+/**
+ * Sahipsiz ilin savunması (oyun kuralı): sur başına hisar eri, taban nöbetçi ve yerli halk. `kayipTavan` ile
+ * `kayipTaban`, böyle bir ili alan ordunun kaybını güç oranına bağlar (ezici üstünlük az, başa baş çok kayıp).
+ */
+export const SAHIPSIZ = { sur: 5, taban: 5, halk: 0.8, kayip: 0.22, kayipTaban: 0.08, kayipTavan: 0.2 };
+
 /** Ordusu başka yerde olan (ya da içeride kapalı kalan) şehzadenin ilini savunan garnizonun gücü. */
 export function garnizonGucu(durum, veri, bolgeId) {
   const b = durum.bolgeler[bolgeId];
@@ -161,8 +167,16 @@ export function garnizonGucu(durum, veri, bolgeId) {
       const g = b.kale * 5 + veri.aktor[b.sahip].guc * 1.3 + 5;
       return { toplam: yuvarla(g), kalemler: [{ ...kalemAdi(ileti("d.savas.garnizonu", { guc: veri.aktor[b.sahip].ad })), deger: yuvarla(g) }] };
     }
-    const g = b.kale * 4 + 5;
-    return { toplam: yuvarla(g), kalemler: [{ ...kalemAdi(ileti("d.savas.basibosHisarErleri")), deger: yuvarla(g) }] };
+    // Sahipsiz il boş değildir: hisar erleri kapıyı tutar, yerli halk surlara çıkar (oyun kuralı).
+    const hisar = b.kale * SAHIPSIZ.sur + SAHIPSIZ.taban;
+    const halk = il.insan * SAHIPSIZ.halk * (1 - 0.08 * b.yikim);
+    return {
+      toplam: yuvarla(hisar + halk),
+      kalemler: [
+        { ...kalemAdi(ileti("d.savas.basibosHisarErleri")), deger: yuvarla(hisar) },
+        { ...kalemAdi(ileti("d.savas.yerliHalkVeHisar")), deger: yuvarla(halk) },
+      ],
+    };
   }
   const s = durum.sehzadeler[sahip];
   let g = b.kale * 6;
@@ -557,7 +571,9 @@ function yerelSefer(durum, veri, p, bolgeId, sonuc) {
   const ad = veri.sehzade[p].ad;
   const ilAdi = veri.bolge[bolgeId].kisa;
   if (kazandi) {
-    s.asker = Math.max(0, Math.round(s.asker * 0.9));
+    // Sahipsiz ilde kayıp güç oranına bağlıdır; asi ve dış güç illerinde eski sabit oran sürer.
+    const kayip = !disGuc && !asi ? sinirla(SAHIPSIZ.kayip / oran, SAHIPSIZ.kayipTaban, SAHIPSIZ.kayipTavan) : 0.1;
+    s.asker = Math.max(0, Math.round(s.asker * (1 - kayip)));
     if (disGuc) {
       hafizaEkle(durum, disGuc, p, -30);
       mesruiyetEkle(durum, p, "gazi", 5, ileti("n.fetih"));
