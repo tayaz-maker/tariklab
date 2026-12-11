@@ -2050,4 +2050,3 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - **Measured (300 games each, seed `dogrulama`, historical scenario):** Süleyman 35.7%, Mehmed 33%, Musa 12.3%, İsa 5.7% (before: 27.4 / 36.7 / 13.4 / 6.7). Süleyman sits 0.7 above his 25-35 band and Mehmed above his 20-30 band (he already was before this change).
 - **Tests:** `fetret-motor-ahit`; invariant "at most one alliance" in `fetret-test-yardimci`.
 - Native follow-up: yes (pact rules, AI, Family panel notes). Save format unchanged.
-
