@@ -210,6 +210,7 @@ export function sekmeDivan(U) {
     ...tip("vergi").map((e) => eylemDugmesi(U, e, { simgeAdi: "akce", ipucu: () => h("div", {}, `Hazineye yaklaşık ${sayi(o.sehzadeler[p].gelir * M.SALMA_CARPANI[e.agir ? "agir" : "olagan"])} akçe girer. Yılda bir salınır.`) })),
     ...tip("asker").map((e) => eylemDugmesi(U, e, { metin: `Asker yaz (+${M.askerKotasi(d, veri, p)} bölük)`, simgeAdi: "asker" })),
     ...tip("ucretli").map((e) => eylemDugmesi(U, e, { metin: `Ücretli asker tut (+${U_.boluk} bölük)`, simgeAdi: "asker", ipucu: ucretliIpucu })),
+    ...tip("cagri").map((e) => eylemDugmesi(U, e, { metin: `Anadolu beylerini sancağa çağır (+${M.cagriBeyleri(d, veri, p).length * M.CAGRI.boluk} bölük)`, simgeAdi: "asker" })),
     ...tip("taraftar").map((e) => eylemDugmesi(U, e, { metin: `Taraftar topla (+${M.TARAFTAR_BOLUGU} bölük)`, simgeAdi: "asker" })),
   ];
   const ucretliNotu =
