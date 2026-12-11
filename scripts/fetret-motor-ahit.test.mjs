@@ -5,6 +5,7 @@ import { M, veri } from "./fetret-veri.mjs";
 import { degismezler, hazirOyun } from "./fetret-test-yardimci.mjs";
 import { ahitKur } from "../public/games/fetret/motor/ahit.js";
 import { seferEsigi } from "../public/games/fetret/motor/rakip.js";
+import { turBasi } from "../public/games/fetret/motor/tur.js";
 
 /** Timur'suz, rehinesiz, kartsız sakin durum (ahit kuralları yalın sınansın). */
 const sakin = (sehzade, tohum = "ahit") => {
@@ -100,4 +101,20 @@ test("bot oyunlarında hiçbir an iki ittifak bir arada durmaz; rakipler ahit bo
   }
   assert.ok(kurulan > 0, "hiç ahit kurulmadı");
   assert.ok(bozulan <= kurulan, `kurulan ${kurulan}, bozulan ${bozulan}`);
+});
+
+test("ahit kuşatmayı kaldırınca elinde yalnız o kuşatma olan hükümdar mevsim başında sürgüne düşer (topraksız hükümdar kalmaz)", () => {
+  const d = sakin("isa", "ahit-kusatma");
+  // Mehmed bütün illerini yitirmiş, Musa'nın bir ilini kuşatıyor.
+  const hedef = M.bolgeleri(d, "mehmed")[0];
+  for (const b of M.bolgeleri(d, "mehmed")) d.bolgeler[b].sahip = b === hedef ? "musa" : "suleyman";
+  Object.assign(d.sehzadeler.musa, { durum: "hukumdar", konum: hedef, saray: null, tutan: null });
+  d.sehzadeler.mehmed.konum = hedef;
+  d.kusatmalar[hedef] = { kim: "mehmed", baslangic: d.tur, ilerleme: 0.5, icerde: null };
+  assert.equal(M.kusatmasi(d, "mehmed"), hedef);
+  ahitKur(d, veri, "mehmed", "musa", "ittifak");
+  assert.equal(M.kusatmasi(d, "mehmed"), null, "ahit kuşatmayı kaldırdı");
+  turBasi(d, veri);
+  assert.equal(d.sehzadeler.mehmed.durum, "surgun");
+  assert.deepEqual(degismezler(d, { turSiniri: true }), []);
 });
