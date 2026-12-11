@@ -2040,3 +2040,14 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - **Small:** top bar keeps the short hostage line ("Timur's hostage"; the full line stays on the start card and family panel); historical route labels hide at the far zoom so the 1409 route is not announced in 1402.
 - **Gameplay/rules:** unchanged. Save format unchanged.
 - Native follow-up: yes (badge rule, pact display).
+
+## 2026-12-11 — FETRET: one alliance at a time, rivals may break a pact
+
+FETRET 1402-1413 (`public/games/fetret/`). Web only.
+
+- **One alliance:** a prince can hold one alliance pact at a time. A second alliance is refused ("he already has an ally"); when the engine binds a new alliance, any other alliance of either side drops to a non-aggression pact. While a pact with one brother stands, proposing a pact to another costs 1 more Divan Power.
+- **Rivals may break a pact:** a rival now marches on a pact partner when the pact no longer pays (pact at least 2 seasons old, no third brother stronger than both, his own power share 8 points above the partner's) and only with a clear advantage (ratio 1.6; 2.2 against an ally). The seat bot used for measurement keeps its word. The Family panel marks such a pact as "shaky".
+- **Measured (300 games each, seed `dogrulama`, historical scenario):** Süleyman 35.7%, Mehmed 33%, Musa 12.3%, İsa 5.7% (before: 27.4 / 36.7 / 13.4 / 6.7). Süleyman sits 0.7 above his 25-35 band and Mehmed above his 20-30 band (he already was before this change).
+- **Tests:** `fetret-motor-ahit`; invariant "at most one alliance" in `fetret-test-yardimci`.
+- Native follow-up: yes (pact rules, AI, Family panel notes). Save format unchanged.
+

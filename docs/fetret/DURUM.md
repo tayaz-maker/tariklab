@@ -294,6 +294,14 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   `data/kronoloji.json` ile karşılaştırıldı. Düzeltilen: Bayezid'in ölümü 9 Mart 1403, İnceğiz Temmuz 1412, İsa'nın
   kişi kaydındaki ölüm yılı 1406. İşaretlenen ("Kaynaklar farklı anlatıyor"): İsa'nın dönüş günü. Kart metinleri tek
   tek okunmadı; yalnız tarih geçen kaynak notları tarandı.
+- **Ahit dengesi (oyun testi A1):** ittifak tektir (`motor/ahit.js > AHIT_KURALI`): ikinci ittifak reddedilir
+  (`neden: "tekIttifak"`), motor yeni ittifak bağlarsa tarafların öteki ittifakı saldırmazlığa iner (`ahit_indi`). Bir
+  kardeşle ahit sürerken başka kardeşe ahit önermek 1 Divan Gücü fazla ister (`kararBedeli`). Rakip, çıkarı bitince
+  ahdi bozabilir (`ahitCikariBitti`: ahit en az 2 mevsimlik, ikisinden de güçlü üçüncü kardeş yok, güç payı ortağından
+  0,08 fazla); o zaman da ancak açık üstünlükle yürür (eşik 1,6; ittifakta 2,2). Oyuncu yerine oynayan bot sözünde
+  durur. Aile panelinde "ahit sallantıda" notu. Ölçüm (300 oyun, `dogrulama`): Süleyman %35,7, Mehmed %33, Musa %12,3,
+  İsa %5,7 (öncesi %27,4 · %36,7 · %13,4 · %6,7). Bilinen eksik: Süleyman bandın 0,7 puan üstünde; Mehmed bandın
+  üstünde (değişiklikten önce de üstündeydi).
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
