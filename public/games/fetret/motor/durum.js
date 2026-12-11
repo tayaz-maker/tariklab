@@ -1,5 +1,5 @@
 import { aileBaslat } from "./aile.js";
-import { ileti } from "./ileti.js";
+import { ileti, iletiAc } from "./ileti.js";
 import { olayTohumu, tohumdan, sinirla } from "./rng.js";
 import { MESRUIYET } from "./veri.js";
 import { turAdi } from "./takvim.js";
@@ -334,7 +334,30 @@ export function kinEkle(durum, kimde, kime, n) {
   s.kin[kime] = sinirla((s.kin[kime] ?? 0) + n, -50, 100);
 }
 
-export function gunlugeYaz(durum, kayit) {
+/** İleti kaydındaki `eski` adını `yeni` ile (ad ya da ad iletisi) değiştirir; değişmediyse aynı nesneyi döndürür. */
+function adDegistir(m, eski, yeni) {
+  if (!m?.p) return m;
+  let p = null;
+  for (const [ad, v] of Object.entries(m.p)) {
+    const y = v === eski ? yeni : v && typeof v === "object" && typeof v.k === "string" ? adDegistir(v, eski, yeni) : v;
+    if (y !== v) (p ??= { ...m.p })[ad] = y;
+  }
+  return p ? { ...m, p } : m;
+}
+
+/**
+ * Koltuğu varis devraldıysa (kardes.js `varisGecisi`) o günden sonraki kayıtlarda babanın adı yerine varisin adı
+ * yazılır: motorun öbür yerleri koltuğu hâlâ şehzadenin kimliğiyle tanır, adı veriden okur.
+ */
+function varisAdlariyla(durum, kayit) {
+  if (!kayit.m?.p || kayit.tip === "varis") return kayit;
+  let m = kayit.m;
+  for (const s of Object.values(durum.sehzadeler)) if (s.varis) m = adDegistir(m, s.varis.baba, s.varis.adM ?? s.varis.ad);
+  return m === kayit.m ? kayit : { ...kayit, m, metin: iletiAc(m) };
+}
+
+export function gunlugeYaz(durum, hamKayit) {
+  const kayit = varisAdlariyla(durum, hamKayit);
   const satir = { t: durum.tur, g: durum.gun, zaman: turAdi(Math.min(durum.tur, 43)) };
   // Tanımsız alan yazılmaz: durum her an düz JSON'dur (kaydet/yükle birebir geri verir).
   for (const [anahtar, deger] of Object.entries(kayit)) if (deger !== undefined) satir[anahtar] = deger;

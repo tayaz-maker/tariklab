@@ -54,7 +54,8 @@ export function uyeTanimi(durum, veri, id) {
 /** Hanenin hayattaki üyeleri (rehinedekiler dahil). */
 export function haneUyeleri(durum, p) {
   return Object.keys(durum.aile).filter(
-    (id) => durum.aile[id].hane === p && durum.aile[id].hayatta,
+    // Koltuğa geçen varis (kardes.js `varisGecisi`) artık hane üyesi değil, hanenin başıdır.
+    (id) => durum.aile[id].hane === p && durum.aile[id].hayatta && !durum.aile[id].taht,
   );
 }
 

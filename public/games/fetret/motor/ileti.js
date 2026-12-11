@@ -51,6 +51,13 @@ export function iletiMetni(k, p = {}) {
   return iletiDoldur(kalip, p);
 }
 
+/** Kayıtlı iletiyi (`{ k, p }`) yeniden Türkçe metne kurar; iç içe iletiler de açılır. */
+export function iletiAc(m) {
+  const p = {};
+  for (const [ad, v] of Object.entries(m.p ?? {})) p[ad] = v && typeof v === "object" && typeof v.k === "string" ? iletiAc(v) : v;
+  return iletiMetni(m.k, p);
+}
+
 /**
  * İleti kurar: `{ metin, m }`. Değersiz iletide `m` yalnız anahtarı taşır. Değerler düz JSON olmalıdır
  * (sayı ya da metin); oyun durumu her an düz JSON kalır.

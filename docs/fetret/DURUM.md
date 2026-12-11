@@ -373,6 +373,14 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   tutulan/bozulan söz, hedef), dört kardeşin bu oyundaki ve tarihteki sonu, tarihe uygunluk yüzdesi ile başlıca
   sapmalar ve açılır "Gerçekte sonra ne oldu?" epilogu. Veri `oyunSonu()` üzerinden motorun var olan
   işlevlerinden okunur; kural değişmedi.
+- Varis (kurgu, "alternatif"): oyuncunun şehzadesi öldürülürse (idam ya da suikast) ve hayatta bir oğlu varsa oyun
+  bitmez. Oğul bir saraya sığınır (rehin tutulduğu saray; yoksa Bizans; o da yoksa katilin yanında olmayan ilk saray),
+  lalaları taht iddiasını onun adına sürdürür: koltuk sürgünde 3 bölük askerle, kalan hazinenin yarısıyla, hanedan −8
+  ve gazi −10 meşruiyetle, kardeş kanı sayacı sıfırlanmış ve katile kinli olarak devam eder. Bir kez olur; varis de
+  öldürülürse oyun biter. Rakiplerin ve gözlemci kipinin varisi olmaz. Koltuk motorda şehzadenin kimliğiyle kalır
+  (`sehzadeler[p].varis`); geçişten sonraki günlük kayıtları, özet, üst çubuk (ad ve portre) ve bitiş ekranı varisin
+  adını taşır. 300'er oyunda zafer oranları değişmedi (Süleyman 33, Mehmed 40, Musa 14, İsa 5); ölümle biten oyunlar
+  azaldı (Süleyman %51 → %33, Mehmed %36 → %18).
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.

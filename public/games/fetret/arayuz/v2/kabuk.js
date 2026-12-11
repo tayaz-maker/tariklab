@@ -448,7 +448,12 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       pencereyiYansit();
       // Paneller ve karar penceresi yenilendikten sonra: çapası kalkan ya da gizlenen ipucu kapanır.
       ipucuYenile();
-      if (e.sebep === "gun" || e.sebep === "mevsim") for (const g of (e.yeniHaberler ?? []).slice(-BILDIRIM_HABER)) bildir(g.metin);
+      if (e.sebep === "gun" || e.sebep === "mevsim") {
+        // Koltuğun varise geçtiği haber kalabalıkta kaybolmaz: son haberlerin dışında kalsa da gösterilir.
+        const haberler = e.yeniHaberler ?? [];
+        const son = haberler.slice(-BILDIRIM_HABER);
+        for (const g of [...haberler.filter((x) => x.tip === "varis" && !son.includes(x)), ...son]) bildir(g.metin, g.tip === "varis" ? "uyari" : "notr");
+      }
       // Meşruiyet değişti: sarayda o sütunun yüzü tepki verir (bildirim o kişiye düşer, portresi kızarır ya da aydınlanır).
       for (const t of [...(e.tepkiler ?? [])].sort((a, b) => Math.abs(b.n) - Math.abs(a.n)).slice(0, BILDIRIM_YUZ)) {
         const metin = [m(t.n < 0 ? "tepki.dusus" : "tepki.artis", { alan: t.alanAd, n: isaretli(t.n) }), t.neden ? m("tepki.neden", { neden: t.neden.replace(/[.!…]+$/u, "") }) : null].filter(Boolean).join(" ");

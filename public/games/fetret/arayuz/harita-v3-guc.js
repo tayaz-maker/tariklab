@@ -59,7 +59,11 @@ export function gucYardimcilari(H, veri, tanim, motorIlDurumu = null) {
   // Motorun il durumu (motor/il.js ilDurumu: sahip, kontrol {tur, kim}, kusatan, hakIddia, hukumdar, payitaht, saray).
   // Her güncellemenin başında bir kez okunur; motorda yoksa aşağıdaki yardımcılar eski oyun kurallarına döner.
   let ilDurum = null;
+  // Koltuğu varis devraldıysa (motor/kardes.js) haritadaki ad da onundur; her güncellemede durumdan okunur.
+  let varisAdlari = {};
   const ilDurumuYenile = (durum) => {
+    varisAdlari = {};
+    for (const [p, x] of Object.entries(durum?.sehzadeler ?? {})) if (x?.varis?.ad) varisAdlari[p] = x.varis.ad;
     ilDurum = typeof motorIlDurumu === "function" ? new Map(motorIlDurumu(durum, veri).map((x) => [x.id, x])) : null;
   };
   const ilDurumu = (id) => ilDurum?.get(id) ?? null;
@@ -95,9 +99,9 @@ export function gucYardimcilari(H, veri, tanim, motorIlDurumu = null) {
     }
     return seritler[k];
   };
-  const gucAdi = (id) => veri.sehzade[id]?.ad ?? GUC[id]?.ad ?? veri.aktor[id]?.ad ?? id;
+  const gucAdi = (id) => varisAdlari[id] ?? veri.sehzade[id]?.ad ?? GUC[id]?.ad ?? veri.aktor[id]?.ad ?? id;
   /** Kısa ad: "Emir Süleyman" → "Süleyman"; "Karamanoğulları (Mehmed Bey)" → "Karaman". */
-  const kisaAd = (id) => (veri.sehzade[id] ? veri.sehzade[id].ad.replace(/Çelebi|Emir/g, "").trim() : (GUC[id]?.kisa ?? veri.aktor[id]?.ad.split(" ")[0] ?? id));
+  const kisaAd = (id) => (veri.sehzade[id] ? (varisAdlari[id] ?? veri.sehzade[id].ad).replace(/Çelebi|Emir/g, "").trim() : (GUC[id]?.kisa ?? veri.aktor[id]?.ad.split(" ")[0] ?? id));
   /** Fiilî kontrol. Motorun il durumunda: isyandaki il isyancıların ("asi"), yoksa sahibin (kuşatma kontrolü
    *  değiştirmez; kuşatan ayrıca yazılır). Motorda alan yoksa oyun kuralı: isyandaki il isyancıların, kuşatılan ilin
    *  kırsalı kuşatanın elinde. */

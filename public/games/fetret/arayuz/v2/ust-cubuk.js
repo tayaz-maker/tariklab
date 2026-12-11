@@ -8,7 +8,7 @@ import { doldur, h, isaretli, sayi } from "./dom.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { ipucu } from "./ipucu.js";
-import { desenAdi, portreCercevesi } from "./portre.js";
+import { desenAdi, portreCercevesi, portreDosyasiAta } from "./portre.js";
 import { m } from "./metin.js";
 
 /** Meşruiyet dayanağı ve mevsim → boyalı simge. */
@@ -68,6 +68,7 @@ export function ustCubukKur(A, eylem) {
       return [
         h("strong", { class: "v2-ipucu-baslik" }, s.ad),
         h("p", {}, durumSatiri(s)),
+        s.babaAd ? h("p", { "data-is": "varis-notu" }, m("ust.varis", { baba: s.babaAd })) : null,
         h("p", {}, m("ust.tur", { tur: u.modAd, zorluk: u.zorlukAd })),
         desenAdi(s.id) ? h("p", { class: "v2-ipucu-not" }, h("span", { class: ["v2-desen-ornek", `desen-${s.id}`], "aria-hidden": "true", style: { "--sehzade": `var(--sehzade-${s.id})` } }), desenAdi(s.id)) : null,
         h("p", { class: "v2-ipucu-not" }, `${m("secim.hayali")}: ${m("secim.hayaliIpucu")}`),
@@ -165,8 +166,10 @@ export function ustCubukKur(A, eylem) {
     const saat = A.saatDurumu();
 
     // Kimlik: portre her güncellemede yeniden kurulmaz (resim titremesin); şehzade değişirse kurulur.
-    if (el.kimlik.dataset.sehzade !== s.id) {
+    portreDosyasiAta(s.id, s.portre);
+    if (el.kimlik.dataset.sehzade !== s.id || (el.kimlik.dataset.portre ?? "") !== (s.portre ?? "")) {
       el.kimlik.dataset.sehzade = s.id;
+      el.kimlik.dataset.portre = s.portre ?? "";
       el.kimlik.style.setProperty("--sehzade", `var(--sehzade-${s.id})`);
       doldur(
         el.kimlik,

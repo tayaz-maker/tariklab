@@ -19,6 +19,13 @@ const BOYLAR = {
 
 export const desenAdi = (id) => SEHZADE_DESENLERI[id]?.ad?.tr ?? null;
 
+/** Koltuğu varis devraldıysa o koltuğun portre dosyası (ör. `kisi.orhan`); üst çubuk her güncellemede bildirir. */
+const OZEL_PORTRE = {};
+export function portreDosyasiAta(id, dosya) {
+  if (dosya) OZEL_PORTRE[id] = dosya;
+  else delete OZEL_PORTRE[id];
+}
+
 /**
  * Portre resmi. `ad` ekran okuyucu adıdır ("<ad>, hayalî portre").
  * Resim yüklenemezse yerine şehzadenin sancağı gelir (aynı çerçevede).
@@ -26,10 +33,11 @@ export const desenAdi = (id) => SEHZADE_DESENLERI[id]?.ad?.tr ?? null;
 export function portreResmi(id, { boy = "hud", ad = "" } = {}) {
   const b = BOYLAR[boy] ?? BOYLAR.hud;
   const alt = ad ? `${ad}, ${kucukHarf(m("secim.hayali"))}` : "";
+  const dosya = OZEL_PORTRE[id] ?? `kisi.${id}`;
   const img = h("img", {
     class: "v2-portre-resim",
-    src: `${PORTRE_KOK}kisi.${id}@xs.webp`,
-    srcset: `${PORTRE_KOK}kisi.${id}@xs.webp 192w, ${PORTRE_KOK}kisi.${id}@sm.webp 384w, ${PORTRE_KOK}kisi.${id}.webp 768w`,
+    src: `${PORTRE_KOK}${dosya}@xs.webp`,
+    srcset: `${PORTRE_KOK}${dosya}@xs.webp 192w, ${PORTRE_KOK}${dosya}@sm.webp 384w, ${PORTRE_KOK}${dosya}.webp 768w`,
     sizes: b.sizes,
     width: 192,
     height: 240,
