@@ -30,6 +30,16 @@ export const SON_SAHNESI = Object.freeze({ zafer: "taht", olum: "yas", fetret: "
  * "yenilgi" (meşruiyet çöküşü) yalnız saray dili motorunda (PR #394) vardır.
  */
 export const SONUC_DURUMLARI = Object.freeze(["zafer", "olum", "fetret", "yenilgi"]);
+/** Bitiş ekranının özet cümleleri (`v2.son.ozet.<ad>`): oyun sonu durumları ve ana hedefle gelen zafer. */
+export const SON_OZETLERI = Object.freeze([...SONUC_DURUMLARI, "hedef"]);
+/** Bitiş ekranının sayıları (`v2.son.sayi.<ad>`), gösterim sırasıyla. */
+export const SON_SAYILARI = Object.freeze(["muharebe", "kusatma", "saf", "tertip", "isyan", "kan", "sozTutulan", "sozBozulan", "hedef"]);
+/** Bitiş ekranında bir kardeşin oyun sonundaki hâli (`v2.son.kardes.<ad>`). */
+export const SON_KARDES_HALLERI = Object.freeze(["oldu", "olduren", "hukumdar", "tutsak", "surgun", "rehine"]);
+/** Bitiş ekranında tarihten sapma satırları (`v2.son.fark.<ad>`). */
+export const SON_FARKLARI = Object.freeze(["hayatta", "olu", "olayBaska", "olayYok"]);
+/** Bitiş ekranında en çok bu kadar sapma satırı yazılır (gerisi sayıyla özetlenir). */
+export const SON_FARK_SAYISI = 6;
 /** Savaş raporunun muharebe türleri (motor/savas.js raporYaz) ve arazi adları: `v2.savas.tip.*`, `v2.savas.araziAd.*`. */
 export const SAVAS_TIPLERI = Object.freeze(["meydan", "garnizon", "yerel", "yardim", "huruc", "hucum"]);
 export const SAVAS_ARAZILERI = Object.freeze(["ova", "kiyi", "dag"]);
@@ -360,6 +370,73 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
   // Takvim adları: motor Türkçe ad verir ("Güz 1402", "1 Eylül 1402"); arayüz kimliğe çevirip sözlükten yazar
   // (v2.mevsim.<id>, v2.ay.<1-12>, v2.tarih.*). Tanınmayan biçim olduğu gibi kalır.
   const MEVSIM_KIMLIGI = Object.fromEntries(Object.entries(C?.gun?.MEVSIM_ADLARI ?? {}).map(([id, a]) => [a, id]));
+  /** Mevsim sırasından takvim adı ("Güz 1402" → sözlükten). Oyunun son mevsimini aşmaz. */
+  const turZamani = (tur) => (Number.isInteger(tur) && typeof motor.turAdi === "function" ? zamanYaz(motor.turAdi(Math.max(0, Math.min(tur, (veri.sabit?.turSayisi ?? 44) - 1)))) : null);
+
+  /**
+   * Bitiş ekranının dökümü: özet (kim, ne zaman, elinde ne kaldı), oyunun sayıları, her kardeşin bu oyundaki ve
+   * tarihteki sonu, tarihten sapmalar. Hepsi motorun kaydından okunur; cümleleri panel sözlükten kurar.
+   */
+  function sonDokumu(s, sonDurum) {
+    const p = durum.oyuncu;
+    const ben = durum.sehzadeler[p];
+    const iller = (q) => (typeof motor.bolgeleri === "function" ? motor.bolgeleri(durum, q).length : Object.values(durum.bolgeler).filter((b) => b.sahip === q).length);
+    const hedefler = typeof motor.hedefDurumu === "function" ? motor.hedefDurumu(durum, veri, p) : [];
+    const ist = durum.istatistik ?? {};
+    const sayi = { muharebe: ist.muharebe, kusatma: ist.kusatma, saf: ist.saf, tertip: ist.tertip, isyan: ist.isyan, kan: ben.kan, sozTutulan: durum.sozKaydi?.tutulan, sozBozulan: durum.sozKaydi?.bozulan, hedef: hedefler.filter((x) => x.durum === "tamam").length };
+    const tarihiOlum = (q) => {
+      const olay = veri.olay?.[motor.TARIHI_OLAY?.[q]];
+      return olay ? { zaman: turZamani(olay.tur), failAd: ad(motor.TARIHI_FAIL?.[q] ?? null) } : null;
+    };
+    const ts = typeof motor.tarihiSonuc === "function" ? motor.tarihiSonuc(durum, veri) : null;
+    const kardesler = veri.sehzadeSirasi.map((q) => {
+      const x = durum.sehzadeler[q];
+      const hal = !x.hayatta ? (x.olum?.fail ? "olduren" : "oldu") : x.durum === "tutsak" ? "tutsak" : x.durum === "surgun" ? (x.emanet ? "rehine" : "surgun") : "hukumdar";
+      return {
+        id: q,
+        ad: ad(q),
+        oyuncu: q === p,
+        hayatta: Boolean(x.hayatta),
+        hal,
+        zaman: x.olum ? turZamani(x.olum.tur) : null,
+        failAd: ad(x.olum?.fail ?? null),
+        tutanAd: ad(x.tutan ?? null),
+        sarayAd: ad(x.saray ?? null),
+        il: iller(q),
+        asker: Math.round(x.asker ?? 0),
+        tarihteOlum: tarihiOlum(q),
+        tarihteKazandi: ts?.tarihiKazanan === q,
+      };
+    });
+    const donem = typeof motor.donemSonu === "function" ? motor.donemSonu(durum, veri) : null;
+    const farklar = donem?.sapmalar ?? [];
+    const an = turZamani(durum.tur);
+    const dil = C?.dil?.etkinDil?.() ?? "tr";
+    const satirlar = farklar
+      .filter((f) => f.tur === "hayat" || f.tur === "olay")
+      .map((f) =>
+        f.tur === "hayat"
+          ? { tur: f.tarihte ? "hayatta" : "olu", ad: ad(f.sehzade), zaman: an }
+          : { tur: Number.isInteger(f.oyunda) ? "olayBaska" : "olayYok", ad: veri.olay?.[f.olay]?.ad ?? f.olay, tarihte: turZamani(f.tarihte), oyunda: Number.isInteger(f.oyunda) ? turZamani(f.oyunda) : null },
+      );
+    return {
+      ozetTuru: sonDurum === "zafer" && s.alt === "hedef" ? "hedef" : sonDurum,
+      ozet: { ad: ad(p), zaman: turZamani(s.tur), mevsim: Number.isInteger(s.tur) ? s.tur + 1 : null, il: iller(p), asker: Math.round(ben.asker ?? 0), akce: Math.round(ben.akce ?? 0), mesruiyet: typeof motor.mesruiyetOrtalamasi === "function" ? Math.round(motor.mesruiyetOrtalamasi(durum, p)) : null, failAd: ad(ben.olum?.fail ?? null) },
+      sayilar: SON_SAYILARI.filter((id) => Number.isFinite(sayi[id])).map((id) => ({ id, n: sayi[id], ...(id === "hedef" ? { toplam: hedefler.length } : {}) })),
+      kardesler,
+      tarih: {
+        kazananAd: ad(ts?.tarihiKazanan ?? null),
+        ayni: Boolean(ts?.ayni),
+        uygunluk: donem?.uygunluk ?? null,
+        farklar: satirlar.slice(0, SON_FARK_SAYISI),
+        kalan: Math.max(0, satirlar.length - SON_FARK_SAYISI),
+        toprak: farklar.filter((f) => f.tur === "toprak").length,
+        // 1413'ten sonra gerçekte olanlar: oyunun sonucuna göre değişmez, tarihin devamıdır.
+        epilog: (donem?.epilog ?? []).map((e) => ({ id: e.id, baslik: e.baslik?.[dil] ?? e.baslik?.tr ?? "", tarih: ceviri(`motor.donem.kesinlik.${e.kesinlik}`, String(e.tarih ?? "").replace("..", " – "), { tarih: String(e.tarih ?? "").replace("..", " – ") }), ozet: String(e.ozet ?? "").replace(/(\d)\.(\d{3})(?!\d)/g, "$1\u00a0$2") })),
+      },
+    };
+  }
+
   function zamanYaz(z) {
     const e = typeof z === "string" ? /^(\S+) (\d{3,4})$/.exec(z) : null;
     const id = e ? MEVSIM_KIMLIGI[e[1]] : null;
@@ -1182,7 +1259,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       const sahne = sonDurum && SON_SAHNESI[sonDurum];
       const kim = sonDurum === "zafer" ? s.kazanan : durum.oyuncu;
       const gorsel = sahne && kim ? `son.${kim}.${sahne}` : null;
-      return { durum: sonDurum, tur: s.tur ?? null, kazanan: s.kazanan ?? null, kazananAd: ad(s.kazanan), alt: s.alt ?? null, gorsel: gorsel && sonGorselleri?.has(gorsel) ? gorsel : null };
+      return { durum: sonDurum, tur: s.tur ?? null, kazanan: s.kazanan ?? null, kazananAd: ad(s.kazanan), alt: s.alt ?? null, gorsel: gorsel && sonGorselleri?.has(gorsel) ? gorsel : null, ...sonDokumu(s, sonDurum) };
     },
 
     // ------------------------------------------------ eylemler (sürüm 2: kararlar panelden verilir)

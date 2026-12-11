@@ -3,7 +3,7 @@
 // Masaüstünde ortada pencere; telefonda tam ekran sayfa. Üst çubuk açık kalır: portre ve kaynaklar görünür.
 // Karar penceresi kapatılamaz; "Önce haritaya bak" pencereyi gizler, karar bekler (üst çubukta düğme çıkar).
 
-import { h, isaretli, kimlik, odaklanabilirler } from "./dom.js";
+import { h, isaretli, kimlik, odaklanabilirler, sayi } from "./dom.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { ipucu } from "./ipucu.js";
 import { portreResmi } from "./portre.js";
@@ -230,6 +230,89 @@ function kararIcerigi(karar, baslikId, metinId, sec, sakla) {
   ];
 }
 
+/** Bitiş ekranının dökümü: elde kalan, oyunun sayıları, kardeşlerin sonu (bu oyunda ve tarihte), tarihle karşılaştırma. */
+function sonDokumu(son) {
+  const o = son.ozet;
+  const satir = (ad, deger) => (deger === null || deger === undefined ? null : h("div", { class: "v2-son-satir" }, h("dt", {}, ad), h("dd", { class: "sayi" }, String(deger))));
+  const kardesHali = (k) => m(`bitis.kardes.${k.hal}`, { zaman: k.zaman ?? "", fail: k.failAd ?? "–", tutan: k.tutanAd ?? "–", saray: k.sarayAd ?? "–", il: sayi(k.il), asker: sayi(k.asker) });
+  const tarihte = (k) => (k.tarihteKazandi ? m("bitis.tarih.kazandi") : k.tarihteOlum ? m("bitis.tarih.oldu", { zaman: k.tarihteOlum.zaman ?? "", fail: k.tarihteOlum.failAd ?? "–" }) : m("bitis.tarih.kayitYok"));
+  const t = son.tarih;
+  return h(
+    "div",
+    { class: "v2-son", "data-is": "son-dokum" },
+    h(
+      "section",
+      { class: "v2-son-bolum", "aria-label": m("bitis.bolum.ozet") },
+      h("h3", { class: "v2-son-baslik" }, m("bitis.bolum.ozet")),
+      h(
+        "dl",
+        { class: "v2-son-satirlar" },
+        satir(m("bitis.satir.mevsim"), o.mevsim === null ? null : sayi(o.mevsim)),
+        satir(m("bitis.satir.il"), sayi(o.il)),
+        satir(m("bitis.satir.asker"), sayi(o.asker)),
+        satir(m("bitis.satir.hazine"), sayi(o.akce)),
+        satir(m("bitis.satir.mesruiyet"), o.mesruiyet === null ? null : sayi(o.mesruiyet)),
+        o.failAd ? satir(m("bitis.satir.olduren"), o.failAd) : null,
+      ),
+    ),
+    son.sayilar.length
+      ? h(
+          "section",
+          { class: "v2-son-bolum", "aria-label": m("bitis.bolum.sayilar") },
+          h("h3", { class: "v2-son-baslik" }, m("bitis.bolum.sayilar")),
+          h(
+            "ul",
+            { class: "v2-son-sayilar", "data-is": "son-sayilar" },
+            son.sayilar.map((x) => h("li", { "data-sayi": x.id }, h("strong", { class: "sayi" }, x.toplam === undefined ? sayi(x.n) : m("bitis.kesir", { n: sayi(x.n), toplam: sayi(x.toplam) })), h("span", {}, m(`bitis.sayi.${x.id}`)))),
+          ),
+        )
+      : null,
+    h(
+      "section",
+      { class: "v2-son-bolum", "aria-label": m("bitis.bolum.kardesler") },
+      h("h3", { class: "v2-son-baslik" }, m("bitis.bolum.kardesler")),
+      h(
+        "ul",
+        { class: "v2-son-kardesler", "data-is": "son-kardesler" },
+        son.kardesler.map((k) =>
+          h(
+            "li",
+            { "data-kardes": k.id, "data-hayatta": k.hayatta ? "1" : "0", style: { "--sehzade": `var(--sehzade-${k.id})` } },
+            h("strong", {}, k.ad, k.oyuncu ? h("span", { class: "v2-cip" }, m("bitis.kardes.sen")) : null),
+            h("span", { class: "v2-son-oyunda" }, kardesHali(k)),
+            h("span", { class: "v2-son-tarihte" }, tarihte(k)),
+          ),
+        ),
+      ),
+    ),
+    h(
+      "section",
+      { class: "v2-son-bolum", "aria-label": m("bitis.bolum.tarih") },
+      h("h3", { class: "v2-son-baslik" }, m("bitis.bolum.tarih")),
+      t.kazananAd ? h("p", {}, m(t.ayni ? "bitis.tarih.ayni" : "bitis.tarih.farkli", { ad: t.kazananAd })) : null,
+      t.uygunluk ? h("p", { "data-is": "son-uygunluk" }, m("bitis.tarih.uygunluk", { n: sayi(t.uygunluk.yuzde), tutan: sayi(t.uygunluk.tutan), toplam: sayi(t.uygunluk.toplam) })) : null,
+      t.farklar.length || t.toprak
+        ? h(
+            "ul",
+            { class: "v2-son-farklar", "data-is": "son-farklar" },
+            t.farklar.map((f) => h("li", {}, m(`bitis.fark.${f.tur}`, { ad: f.ad ?? "", zaman: f.zaman ?? "", tarihte: f.tarihte ?? "", oyunda: f.oyunda ?? "" }))),
+            t.kalan ? h("li", {}, m("bitis.fark.kalan", { n: sayi(t.kalan) })) : null,
+            t.toprak ? h("li", {}, m("bitis.fark.toprak", { n: sayi(t.toprak) })) : null,
+          )
+        : h("p", {}, m("bitis.fark.yok")),
+      t.epilog.length
+        ? h(
+            "details",
+            { class: "v2-son-epilog", "data-is": "son-epilog" },
+            h("summary", {}, m("bitis.tarih.epilog")),
+            h("p", { class: "v2-son-not" }, m("bitis.tarih.epilogGiris")),
+            h("ol", {}, t.epilog.map((e) => h("li", {}, h("strong", {}, e.baslik), h("span", { class: "v2-son-tarih" }, e.tarih), h("p", {}, e.ozet)))),
+          )
+        : null,
+    ),
+  );
+}
+
 function sonIcerigi(son, baslikId, yeniOyun) {
   return [
     son.gorsel ? resimBandi(SON_KOK, son.gorsel, ikon("defter", { sinif: "v2-olay-bant-simge" })) : son.kazanan ? h("div", { class: "v2-olay-bant v2-olay-bant-portre", style: { "--sehzade": `var(--sehzade-${son.kazanan})` } }, h("span", { class: ["v2-desen-serit", `desen-${son.kazanan}`], "aria-hidden": "true" }), portreResmi(son.kazanan, { boy: "bant", ad: son.kazananAd ?? "" })) : h("div", { class: "v2-olay-bant v2-olay-bant-sus", "aria-hidden": "true" }, ikon("sure", { sinif: "v2-olay-bant-simge" })),
@@ -237,7 +320,9 @@ function sonIcerigi(son, baslikId, yeniOyun) {
       "div",
       { class: "v2-olay-govde" },
       kunye(h("p", { class: "v2-olay-ust" }, son.durum ? m(`son.${son.durum}`) : null), h("h2", { class: "v2-olay-baslik", id: baslikId, tabindex: "-1" }, m("son.baslik"))),
-      son.kazananAd ? h("p", { class: "v2-olay-metin" }, m("son.kazanan", { ad: son.kazananAd })) : null,
+      son.ozetTuru && son.ozet ? h("p", { class: "v2-olay-metin", "data-is": "son-ozet" }, m(`bitis.ozet.${son.ozetTuru}`, { ad: son.ozet.ad ?? "", zaman: son.ozet.zaman ?? "" })) : null,
+      son.kazananAd && son.durum !== "zafer" ? h("p", { class: "v2-olay-metin" }, m("son.kazanan", { ad: son.kazananAd })) : null,
+      son.ozet ? sonDokumu(son) : null,
       h("div", { class: "v2-olay-alt" }, h("button", { type: "button", class: "dgm dgm-birincil", "data-is": "yeni-oyun", onclick: yeniOyun }, m("son.yeni"))),
     ),
   ];

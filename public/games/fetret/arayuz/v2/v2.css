@@ -1728,6 +1728,124 @@ html[data-ekran="oyun"] body {
   max-width: 64ch;
 }
 
+/* Bitiş ekranının dökümü: elde kalan, sayılar, kardeşlerin sonu, tarihle karşılaştırma. */
+.v2-son {
+  display: grid;
+  gap: var(--bosluk-4);
+  max-width: 64ch;
+  text-align: start;
+}
+
+.v2-son-bolum {
+  display: grid;
+  gap: var(--bosluk-2);
+}
+
+.v2-son-bolum p {
+  margin: 0;
+}
+
+.v2-son-baslik {
+  margin: 0;
+  font-size: var(--boy-kucuk);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--metin-ikincil);
+}
+
+.v2-son-satirlar,
+.v2-son-sayilar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--bosluk-2) var(--bosluk-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-son-satir,
+.v2-son-sayilar li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bosluk-1);
+}
+
+.v2-son-satir {
+  flex-direction: column-reverse;
+}
+
+.v2-son-satir dt,
+.v2-son-sayilar span {
+  font-size: var(--boy-kucuk);
+  color: var(--metin-ikincil);
+}
+
+.v2-son-satir dd,
+.v2-son-sayilar strong {
+  margin: 0;
+  font-size: var(--boy-govde);
+  font-weight: 600;
+  color: var(--metin-baslik);
+}
+
+.v2-son-kardesler,
+.v2-son-farklar {
+  display: grid;
+  gap: var(--bosluk-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-son-kardesler li {
+  display: grid;
+  gap: var(--bosluk-1);
+  padding-inline-start: var(--bosluk-3);
+  border-inline-start: var(--bosluk-1) solid var(--sehzade);
+}
+
+.v2-son-kardesler li[data-hayatta="0"] strong {
+  color: var(--metin-ikincil);
+}
+
+.v2-son-kardesler strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-2);
+}
+
+.v2-son-tarihte,
+.v2-son-not,
+.v2-son-tarih {
+  font-size: var(--boy-kucuk);
+  color: var(--metin-ikincil);
+}
+
+.v2-son-farklar li {
+  padding-inline-start: var(--bosluk-3);
+  border-inline-start: var(--cizgi-ince) solid var(--cizgi);
+}
+
+.v2-son-epilog summary {
+  min-height: var(--dokunma);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--metin-baslik);
+}
+
+.v2-son-epilog ol {
+  display: grid;
+  gap: var(--bosluk-3);
+  margin: var(--bosluk-2) 0 0;
+  padding-inline-start: var(--bosluk-4);
+}
+
+.v2-son-epilog li strong {
+  margin-inline-end: var(--bosluk-2);
+}
+
 .v2-olay-ek {
   font-size: var(--boy-kucuk);
   color: var(--metin-ikincil);
