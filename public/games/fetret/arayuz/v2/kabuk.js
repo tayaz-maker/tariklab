@@ -2,7 +2,7 @@
 // Oyun durumu yalnız durum-adaptoru.js üzerinden okunur. Eski arayüz dosyalarına (arayuz/*.js, stil.css) dokunulmaz.
 
 import { yukle } from "./durum-adaptoru.js";
-import { doldur, h } from "./dom.js";
+import { doldur, h, isaretli } from "./dom.js";
 import { ipucuKapat, ipucuKur, ipucuYenile } from "./ipucu.js";
 import { ustCubukKur } from "./ust-cubuk.js";
 import { secimEkraniKur } from "./secim.js";
@@ -11,6 +11,8 @@ import { sekmeleriKur } from "./sekme.js";
 import { cekmeceKur } from "./cekmece.js";
 import { panellerKur } from "./paneller.js";
 import { pencereKur } from "./pencere.js";
+import { kisiPortresi } from "./portre.js";
+import { ikon } from "../../tasarim/ikon.js";
 import { haritaBolumuKur, haritaModuluYukle } from "./harita-bolmesi.js";
 import { DIL_ANAHTARI, PORTAL_DIL_ANAHTARI, dil, m } from "./metin.js";
 
@@ -40,6 +42,12 @@ const BILDIRIM_KUYRUK = 6; // bekleyen balon; fazlası gelirse en eskisi düşer
 const BILDIRIM_KENAR = 12; // balon ile pencere ve ekran kenarı arasındaki boşluk (CSS pikseli)
 const BILDIRIM_EN_AZ_EN = 224; // pencerenin yanında balona yetecek en dar yer
 const BILDIRIM_EN_COK_EN = 448; // balon alanının en çok eni (v2.css: 28rem)
+const BILDIRIM_KENAR_EN = 352; // harita kenarındaki balon sütununun eni (22rem)
+/** Aynı ana yığılan balonlar zamana yayılır: iki balonun görünmesi arasında en az bu kadar süre (ms) geçer. */
+const BILDIRIM_ARALIK = 900;
+/** Bir günün ya da mevsimin haberlerinden en çok bu kadarı balon olur (gerisi Günlük'te); bir yazışta en çok bu kadar yüz tepki verir. */
+const BILDIRIM_HABER = 4;
+const BILDIRIM_YUZ = 2;
 
 /**
  * Kısa bildirimler (karar sonrası haberler, uyarılar). Ekran okuyucuya kibarca okunur.
@@ -49,10 +57,12 @@ const BILDIRIM_EN_COK_EN = 448; // balon alanının en çok eni (v2.css: 28rem)
  * kuyruğa girer ve pencere kapanınca gösterilir; kararın sonucu zaten pencerenin içinde yazar.
  * Dönen işlev balon ekler; `yerlestir()` pencere açılıp kapandıkça çağrılır, `temizle()` oyun ekranı kalkınca.
  */
-function bildirimAlaniKur(kok) {
+function bildirimAlaniKur(kok, { simdi = () => performance.now() } = {}) {
   const alan = h("div", { class: "v2-bildirimler", role: "status", "aria-live": "polite", "data-is": "bildirimler", "data-yer": "olagan" });
   kok.append(alan);
-  const kuyruk = []; // { metin, tur }
+  const kuyruk = []; // { metin, tur, yuz?, tikla? }
+  let sonGosterim = -Infinity;
+  let aralikZamani = null;
   const sureler = new Map(); // balon öğesi → { b, zaman }
   const icerikBoyu = () => (alan.children.length ? alan.lastElementChild.getBoundingClientRect().bottom - alan.firstElementChild.getBoundingClientRect().top : 0);
   // Yer daralınca (telefonda ipucu sayfası açılınca alan kısalır, v2.css) sığmayan en eski balonlar kalkar; yarım
@@ -86,6 +96,23 @@ function bildirimAlaniKur(kok) {
     return null;
   }
 
+  /**
+   * Pencere yokken balonların yeri haritanın kenarıdır: harita ile panel yan yanaysa (geniş ekran) balonlar haritanın
+   * panele bakan kenarına, kardeş şeridinin üstüne dizilir; haritayı ortadan bölmez, paneli örtmez. Harita ekranı boydan
+   * boya kaplıyorsa (telefon) null döner: balonlar alt gezintinin üstünde, haritanın alt kenarında kalır (v2.css).
+   */
+  function haritaKenari() {
+    const harita = document.querySelector('[data-is="harita"]');
+    const r = harita?.getBoundingClientRect();
+    const W = document.documentElement.clientWidth;
+    if (!r || !r.width || r.width > W - BILDIRIM_EN_AZ_EN || r.width < BILDIRIM_EN_AZ_EN + 2 * BILDIRIM_KENAR) return null;
+    const en = Math.min(BILDIRIM_KENAR_EN, r.width - 2 * BILDIRIM_KENAR);
+    const sag = document.documentElement.dir === "rtl" ? r.left + BILDIRIM_KENAR + en : r.right - BILDIRIM_KENAR;
+    const serit = harita.querySelector('[data-is="kardes-seridi"]')?.getBoundingClientRect();
+    const altKenar = serit?.height ? serit.top : r.bottom;
+    return { yer: "kenar", sol: sag - en, ust: r.top + BILDIRIM_KENAR, en, boy: Math.max(96, altKenar - r.top - 2 * BILDIRIM_KENAR), taban: window.innerHeight - altKenar + BILDIRIM_KENAR };
+  }
+
   function kaldir(el, sonraki = true) {
     clearTimeout(sureler.get(el)?.zaman);
     sureler.delete(el);
@@ -98,7 +125,16 @@ function bildirimAlaniKur(kok) {
    * silinmez. Pencere yokken sığmayan en eski balonlar kalkar.
    */
   function goster(b) {
-    const el = h("p", { class: ["v2-bildirim", `v2-bildirim-${b.tur}`] }, b.metin);
+    // Yüzlü balon (meşruiyet tepkisi): ilgili kişinin portresi kızarır ya da aydınlanır, balon o kişinin ağzındandır;
+    // dokununca kişi penceresi açılır.
+    const el = b.yuz
+      ? h(
+          "button",
+          { type: "button", class: ["v2-bildirim", "v2-bildirim-yuz", `v2-bildirim-${b.tur}`], "data-kisi": b.yuz.id, "data-ton": b.tur === "uyari" ? "kotu" : "iyi", onclick: () => b.tikla?.() },
+          h("span", { class: "v2-bildirim-portre" }, kisiPortresi(b.yuz.id, { boy: "liste", ad: b.yuz.ad }) ?? ikon("saray")),
+          h("span", { class: "v2-bildirim-govde" }, h("strong", {}, b.yuz.ad), h("span", {}, b.metin)),
+        )
+      : h("p", { class: ["v2-bildirim", `v2-bildirim-${b.tur}`] }, b.metin);
     alan.append(el);
     if (!pencereAcik()) sigdir();
     else if (icerikBoyu() > alan.clientHeight + 1) {
@@ -106,11 +142,20 @@ function bildirimAlaniKur(kok) {
       return false;
     }
     sureler.set(el, { b, zaman: setTimeout(() => kaldir(el), BILDIRIM_SURESI) });
+    sonGosterim = simdi();
     return true;
   }
   /** Bekleyen balonları, yer oldukça ve en çok üçü görünecek biçimde gösterir. */
   function bosalt() {
+    clearTimeout(aralikZamani);
+    aralikZamani = null;
     while (kuyruk.length && alan.dataset.yer !== "yok" && alan.children.length < BILDIRIM_EN_COK) {
+      // Zamana yayma: bir önceki balonun üstünden BILDIRIM_ARALIK geçmeden sıradaki görünmez.
+      const bekle = sonGosterim + BILDIRIM_ARALIK - simdi();
+      if (bekle > 0) {
+        aralikZamani = setTimeout(bosalt, bekle);
+        break;
+      }
       if (!goster(kuyruk[0])) break;
       kuyruk.shift();
     }
@@ -125,13 +170,15 @@ function bildirimAlaniKur(kok) {
   const gozlem = typeof ResizeObserver === "function" ? new ResizeObserver(() => yerlestir()) : null;
   function yerlestir() {
     const acik = pencereAcik();
-    const yer = acik ? bosYer() : null;
+    const yer = acik ? bosYer() : haritaKenari();
     const stil = alan.style;
     for (const [ad, deger] of [["sol", yer?.sol], ["ust", yer?.ust], ["en", yer?.en], ["boy", yer?.boy]]) {
       if (yer) stil.setProperty(`--v2-bildirim-${ad}`, `${Math.round(deger)}px`);
       else stil.removeProperty(`--v2-bildirim-${ad}`);
     }
-    alan.dataset.yer = !acik ? "olagan" : (yer?.yer ?? "yok");
+    if (yer?.taban !== undefined) stil.setProperty("--v2-bildirim-taban", `${Math.round(yer.taban)}px`);
+    else stil.removeProperty("--v2-bildirim-taban");
+    alan.dataset.yer = !acik ? (yer?.yer ?? "olagan") : (yer?.yer ?? "yok");
     const simdi = acik ? pencereler() : [];
     if (gozlem && (simdi.length !== izlenen.length || simdi.some((p, i) => p !== izlenen[i]))) {
       gozlem.disconnect();
@@ -150,11 +197,13 @@ function bildirimAlaniKur(kok) {
   if (typeof ResizeObserver === "function") new ResizeObserver(sigdir).observe(alan);
   window.addEventListener("resize", yerlestir);
 
-  const bildir = (metin, tur = "notr") => {
+  const bildir = (metin, tur = "notr", { yuz = null, tikla = null } = {}) => {
     if (!metin) return;
-    const b = { metin, tur };
+    const b = { metin, tur, yuz, tikla };
+    if (!pencereAcik()) yerlestir();
     // Sırada bekleyen eski balon varken yenisi öne geçmez (kısa yeni balon dar yere sığıp eskinin önüne düşüyordu).
-    if (alan.dataset.yer === "yok" || kuyruk.length) {
+    // Az önce bir balon çıktıysa yenisi sıraya girer: aynı ana yığılan haberler art arda, aralıkla görünür.
+    if (alan.dataset.yer === "yok" || kuyruk.length || sonGosterim + BILDIRIM_ARALIK > simdi()) {
       beklet(b);
       return bosalt();
     }
@@ -164,6 +213,9 @@ function bildirimAlaniKur(kok) {
   };
   bildir.yerlestir = yerlestir;
   bildir.temizle = () => {
+    clearTimeout(aralikZamani);
+    aralikZamani = null;
+    sonGosterim = -Infinity;
     kuyruk.length = 0;
     for (const el of [...alan.children]) kaldir(el, false);
   };
@@ -396,7 +448,12 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       pencereyiYansit();
       // Paneller ve karar penceresi yenilendikten sonra: çapası kalkan ya da gizlenen ipucu kapanır.
       ipucuYenile();
-      if (e.sebep === "gun" || e.sebep === "mevsim") for (const g of (e.yeniHaberler ?? []).slice(-2)) bildir(g.metin);
+      if (e.sebep === "gun" || e.sebep === "mevsim") for (const g of (e.yeniHaberler ?? []).slice(-BILDIRIM_HABER)) bildir(g.metin);
+      // Meşruiyet değişti: sarayda o sütunun yüzü tepki verir (bildirim o kişiye düşer, portresi kızarır ya da aydınlanır).
+      for (const t of [...(e.tepkiler ?? [])].sort((a, b) => Math.abs(b.n) - Math.abs(a.n)).slice(0, BILDIRIM_YUZ)) {
+        const metin = [m(t.n < 0 ? "tepki.dusus" : "tepki.artis", { alan: t.alanAd, n: isaretli(t.n) }), t.neden ? m("tepki.neden", { neden: t.neden.replace(/[.!…]+$/u, "") }) : null].filter(Boolean).join(" ");
+        bildir(metin, t.n < 0 ? "uyari" : "iyi", t.yuz ? { yuz: t.yuz, tikla: () => pencere.ac("kisi", t.yuz.id) } : {});
+      }
       // Oyuncunun taraf olduğu çarpışma: savaş raporu penceresi açılır (tek satırlık günlük yerine iki ordunun dökümü).
       const rapor = (e.yeniHaberler ?? []).findLast((g) => g.rapor)?.rapor;
       if (rapor && !A.ustCubuk()?.sonuc) pencere.ac("savas", rapor);

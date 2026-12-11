@@ -354,6 +354,12 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   düğmelerinin altına oturur); yatık telefonda haritada yer yoktur, kart gizlenir (iş Ordu panelinde ve Divan işlerinde). Ölçüm (300 oyun, `dogrulama`,
   tarihî, buraya kadarki bütün işlerle): Süleyman %33 · Mehmed %40 · Musa %14 · İsa %5 (örneklem hatası ≈ ±2,7).
   Mehmed bandının (20–30) üstünde kalmayı sürdürüyor; bu seriden önce de %36,7 idi.
+- **Meşruiyete yüz, bildirimler harita kenarında (oyun testi C12, E17):** oyuncunun bir sütundaki meşruiyeti en az
+  `MESRUIYET_TEPKISI` (1) puan değişince bildirim saraydan bir kişinin ağzından çıkar (`A.mesruiyetYuzu`: makam sahibi →
+  o zümreden en sadık adam → vezir → saraydaki en sadık adam); portresi düşüşte kızarır, artışta yeşerir, balona
+  dokununca kişi penceresi açılır. Geniş ekranda balonlar ekranın ortasında değil, haritanın panele bakan kenarında,
+  kardeş şeridinin üstünde durur (`kabuk.js` `haritaKenari`). Aynı ana yığılan balonlar en az 0,9 sn arayla art arda
+  görünür (`BILDIRIM_ARALIK`); bir günün haberlerinden en çok dördü balon olur (eskiden iki). Kural değişmedi.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.

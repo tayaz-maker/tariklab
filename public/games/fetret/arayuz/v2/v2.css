@@ -2060,6 +2060,76 @@ html:not([data-tarih-rozeti="goster"]) .v2-secenek .v2-secenek-etiket.guven {
   border-color: var(--etki-eksi-koyu-zemin);
 }
 
+.v2-bildirim-iyi {
+  border-color: var(--etki-arti-koyu-zemin);
+}
+
+/* Geniş ekranda balonlar haritanın panele bakan kenarına, kardeş şeridinin üstüne dizilir (kabuk.js haritaKenari). */
+.v2-bildirimler[data-yer="kenar"] {
+  left: var(--v2-bildirim-sol);
+  bottom: var(--v2-bildirim-taban);
+  width: var(--v2-bildirim-en);
+  max-height: var(--v2-bildirim-boy);
+  transform: none;
+}
+
+/* Yüzlü balon: meşruiyet değişince ilgili kişinin portresi kızarır (düşüş) ya da aydınlanır (artış). */
+.v2-bildirim-yuz {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+  min-height: var(--dokunma);
+  font: inherit;
+  font-size: var(--boy-kucuk);
+  text-align: start;
+  pointer-events: auto;
+}
+
+.v2-bildirim-yuz:focus-visible {
+  outline: none;
+  box-shadow: var(--odak-halka);
+}
+
+.v2-bildirim-portre {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 3.125rem;
+  overflow: hidden;
+  border: var(--cizgi-kalin) solid var(--etki-arti-koyu-zemin);
+  border-radius: var(--yaricap-1);
+}
+
+.v2-bildirim-portre > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.v2-bildirim-portre::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--etki-arti-koyu-zemin);
+  opacity: 0.18;
+}
+
+.v2-bildirim-yuz[data-ton="kotu"] .v2-bildirim-portre {
+  border-color: var(--etki-eksi-koyu-zemin);
+}
+
+.v2-bildirim-yuz[data-ton="kotu"] .v2-bildirim-portre::after {
+  background: var(--etki-eksi-koyu-zemin);
+  opacity: 0.42;
+}
+
+.v2-bildirim-govde {
+  display: grid;
+  gap: 0;
+}
+
 /* ===================================================================== tablet: 600-1023 px */
 @media (max-width: 1023.98px) {
   .v2-govde {
