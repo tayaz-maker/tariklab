@@ -443,6 +443,23 @@
   flex: 1;
 }
 
+/* Sahipsiz iller: düğme değil lejant satırı (güç satırlarıyla aynı hizada). */
+.h3-guc-sahipsiz {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 1px 4px;
+}
+
+.h3-guc-sahipsiz[hidden] {
+  display: none;
+}
+
+.h3-guc-sahipsiz > .ht-lejant-bos {
+  height: 16px;
+}
+
 .h3-guc-sayi {
   font-variant-numeric: tabular-nums;
   color: var(--metin-ikincil, #5a4129);

@@ -123,7 +123,7 @@ const GRUPLAR = [
       ["--dis-karaman", "Karaman"],
       ["--dis-germiyan", "Germiyan"],
       ["--dis-candar", "Candar"],
-      ["--dis-dulkadir", "Dulkadir"],
+      ["--dis-dulkadir", "Dulkadır"],
       ["--dis-bati-beylikleri", "Batı beylikleri"],
       ["--dis-sirp", "Sırp"],
       ["--dis-eflak", "Eflak"],

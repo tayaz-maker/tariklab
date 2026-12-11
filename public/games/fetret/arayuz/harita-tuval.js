@@ -58,7 +58,7 @@ const [HARITA] = await Promise.all([getir("veri/harita-tuval.json"), stilYukle()
 export const HARITA_MODLARI = [
   { id: "siyasi", ad: "Siyasi", aciklama: "İller sahibinin rengiyle boyanır; her gücün ayrıca deseni vardır." },
   { id: "sadakat", ad: "Sadakat", aciklama: "İlin beyi sana ne kadar bağlı? Kızıl soğuk, çini mavisi sadık." },
-  { id: "gelir", ad: "Gelir", aciklama: "İlin vergi geliri; yıkım geliri düşürür." },
+  { id: "gelir", ad: "Gelir", aciklama: "İlin vergi geliri; yıkım geliri düşürür. Kenar boyası ve desen ilin sahibini gösterir." },
   { id: "kale", ad: "Kale", aciklama: "Sur düzeyi, huzursuzluk ve kuşatmalar." },
   { id: "arazi", ad: "Arazi", aciklama: "İlin arazisi: ova, kıyı ya da dağlık. Dağlık ilde savunan üstündür." },
 ];
@@ -913,6 +913,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     kok.dataset.mod = mod;
     G.ilDurumuYenile(durum);
     const siyasiKip = mod === "siyasi";
+    // Gelir kipinde sahibin rengi ton olarak kalır (sınır bandı ve desen): "en zengin il kimin" sorusu tek bakışta
+    // yanıtlanır. Öteki ısı kiplerinde (sadakat, kale, arazi) rampa tek başına okunur.
+    const sahipTonu = siyasiKip || mod === "gelir";
     // Güç adı alan topraklar (aynı şehzadenin en az üç bitişik ili): bu illerde sahibin adı il adının altına ayrıca
     // yazılmaz; güç adı sığmazsa yine il adlarının altına döner (yerleşim sonu).
     gucBolgeleri = siyasiKip ? G.bolgeAdlari(durum).filter((b) => b.iller.length >= 3) : [];
@@ -935,7 +938,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       else if (b.sahip && kontrol && kontrol !== b.sahip) boya = { serit: [css(yika(renk(b.sahip), YIKAMA.il)), css(yika(kontrol === "asi" ? J["renk-sangar"] : renk(kontrol), YIKAMA.il + 10))] };
       else if (b.asi) boya = { asi: 1 };
       else if (b.sahip) boya = { r: css(yika(renk(b.sahip), YIKAMA.il)) };
-      sm.il[id] = { boya, desen: siyasiKip && tekElde && !b.asi && G.GUC[b.sahip]?.desen ? b.sahip : null, guc: b.sahip ?? "" };
+      sm.il[id] = { boya, desen: sahipTonu && tekElde && !b.asi && G.GUC[b.sahip]?.desen ? b.sahip : null, guc: b.sahip ?? "" };
 
       let ek = "";
       if (mod === "gelir") ek = [t("harita.ek.gelir", { n: sayi(ilGeliri(durum, veri, id)) }), b.yikim ? t("harita.ek.yikim", { n: sayi(b.yikim) }) : null].filter(Boolean).join(" · ");
@@ -963,7 +966,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       const [sa, sb] = [sahibi(durum, b.a), sahibi(durum, b.b)];
       const tur = iddiali(durum, b.a) || iddiali(durum, b.b) ? "iddia" : sa === sb ? "ic" : "devlet";
       const bant = [b.a, b.b].map((id) => {
-        const dar = siyasiKip && tur !== "ic" ? bantRengi(durum, id, BANT_ORAN[0]) : null;
+        const dar = sahipTonu && tur !== "ic" ? bantRengi(durum, id, BANT_ORAN[0]) : null;
         return dar ? [css(dar), css(bantRengi(durum, id, BANT_ORAN[1])), H.iller[id] ? (durum.bolgeler[id].sahip ?? "") : id] : null;
       });
       sm.sinir.push({ tur, benim: tur === "devlet" && (sa === durum.oyuncu || sb === durum.oyuncu), bant });
@@ -1139,6 +1142,16 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   const solAlt = hEl("div", { className: "h3-sol-alt" }, ilKarti, gucler, kipNotu);
   const listeDugmeleri = {};
   const sayiYazilari = {};
+  // Sahipsiz iller boyasız parşömendir (bej): Güçler listesinde örneğiyle birlikte durur, sayısı sıfırsa gizlenir.
+  const sahipsizSayi = hEl("span", { className: "h3-guc-sayi" });
+  const sahipsizSatir = hEl(
+    "li",
+    { className: "h3-guc-sahipsiz", hidden: true },
+    hEl("span", { className: "ht-lejant-ornek ht-lejant-bos", ariaHidden: "true", textContent: "" }),
+    hEl("span", { className: "h3-guc-ad", textContent: t("harita.kart.sahipsiz") }),
+    sahipsizSayi,
+  );
+  sahipsizSatir.dataset.is = "sahipsiz-lejant";
   let ilSayilari = {};
   const sarayGucleri = Object.entries(H.ulkeler)
     .filter(([, u]) => u.tur === "saray")
@@ -1175,6 +1188,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     gucListe.append(
       hEl("li", { className: "h3-guc-grup", textContent: t("harita.grup.sehzadeler") }),
       ...veri.sehzadeSirasi.map(listeSatiri),
+      sahipsizSatir,
       hEl("li", { className: "h3-guc-grup", textContent: t("harita.grup.beylikler") }),
       ...sarayGucleri.map(listeSatiri),
       hEl("li", {}, oteki),
@@ -1183,10 +1197,14 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   gucler.addEventListener("toggle", listeyiKur);
   function listeyiGuncelle(durum) {
     ilSayilari = {};
+    let sahipsiz = 0;
     for (const id of veri.bolgeSirasi) {
       const p = durum.bolgeler[id].sahip;
       if (p) ilSayilari[p] = (ilSayilari[p] ?? 0) + 1;
+      else if (!durum.bolgeler[id].asi) sahipsiz += 1;
     }
+    sahipsizSatir.hidden = !sahipsiz;
+    sahipsizSayi.textContent = sahipsiz ? t("harita.ilSayisi", { n: sahipsiz, adet: sahipsiz }) : "";
     listeyiKur();
     for (const id of Object.keys(sayiYazilari)) sayiYaz(id);
   }
@@ -1474,12 +1492,15 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       if (!b) continue; // sahipsiz il boyasız parşömendir
       dolgu(ilGeo[id], b.r ?? (b.serit ? () => seritDeseni(b.serit[0], b.serit[1], s) : () => asiDeseni(s)), soluk(il.guc) ? 0.2 : 1, b.r ? 1 : 1.5);
     }
-    // Sınır boyunca iki adımda koyulaşan bant (yalnız siyasi kip): geniş şerit altta, dar şerit üstte.
-    if (siyasiKip)
+    // Sınır boyunca iki adımda koyulaşan bant (siyasi kip; gelir kipinde yalnız illerin bandı, sahibin tonu olarak):
+    // geniş şerit altta, dar şerit üstte.
+    const gelirKipi = m.mod === "gelir";
+    if (siyasiKip || gelirKipi)
       sinirGeo.forEach((b, i) => {
         if (!kesisim([b.kutu[0] - 10, b.kutu[1] - 10, b.kutu[2] + 10, b.kutu[3] + 10], q.kutu)) return;
         m.sinir[i].bant.forEach((renkler, yan) => {
           if (!renkler) return;
+          if (gelirKipi && !H.iller[yan ? b.b : b.a]) return;
           for (const genis of [1, 0]) {
             const yolu = b.bant[yan]?.[genis];
             if (!yolu) continue;
@@ -1507,7 +1528,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       for (const id of Object.keys(H.ulkeler)) desen(ulkeGeo[id], id);
       for (const a of adaGeo) if (a.ada.sahip) desen(a, a.ada.sahip);
       for (const id of veri.bolgeSirasi) if (m.il[id].desen) desen(ilGeo[id], m.il[id].desen);
-    }
+    } else if (gelirKipi && !q.kaba) for (const id of veri.bolgeSirasi) if (m.il[id].desen) desen(ilGeo[id], m.il[id].desen);
     // Kaba katmanda sınır çizgisi yoktur (ekran sabiti kalınlık bu çözünürlükte kalın ve bulanık çıkar).
     if (q.kaba) return liste;
     // Sınırlar: devlet sınırı kalın koyu çift çizgi (ortası beyaz: arada boya görünür), iç sınır ince noktalı, iddia
