@@ -1874,3 +1874,57 @@ html[data-hareket="az"] *::after {
     animation: none;
   }
 }
+
+/* ===================================================================== izlenen komplo (Entrika) */
+.v2-komplolar {
+  display: grid;
+  gap: var(--bosluk-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-komplo {
+  display: grid;
+  gap: var(--bosluk-1);
+  padding: var(--bosluk-2) var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--cerceve-yaldiz);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-kart);
+}
+
+.v2-komplo[data-hazir] {
+  border-width: var(--cizgi-kalin);
+}
+
+.v2-komplo-durum {
+  margin: 0;
+  font-style: italic;
+}
+
+.v2-komplo-bilgi {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.v2-komplo-satir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--bosluk-2);
+  min-height: var(--dokunma);
+}
+
+.v2-komplo-satir > dt {
+  flex: 0 0 7.5rem;
+  font-weight: var(--kalinlik-yari);
+}
+
+.v2-komplo-satir > dd {
+  display: flex;
+  flex: 1 1 9rem;
+  flex-wrap: wrap;
+  gap: 0 var(--bosluk-2);
+  margin: 0;
+}

@@ -1411,7 +1411,31 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       if (!durum) return null;
       const o = ozet();
       return {
-        tertipler: (o.tertipler ?? []).map((t) => ({ metin: iletiCevir(t.m, t.metin), guc: Math.min(100, Math.round(t.guc ?? 0)), hazir: Boolean(t.hazir) })),
+        // İzlenen komplo: hedef, elebaşı (subaşın), suç ortakları, mevsimlik ilerleme, ifşa riski ve tutma olasılığı
+        // motorun kendi hesaplarıdır (motor/tertip.js); oyuncu yalnız kendi tertiplerini görür.
+        tertipler: (o.tertipler ?? []).map((t) => {
+          const p = durum.oyuncu;
+          const guc = Math.min(100, Math.round(t.guc ?? 0));
+          const hiz = typeof motor.tertipHizi === "function" ? Math.round(motor.tertipHizi(durum, veri, t).toplam) : null;
+          const subasi = typeof motor.makamSahibi === "function" ? motor.makamSahibi(durum, p, "subasi") : null;
+          const yuzde = (f) => (typeof motor[f] === "function" ? Math.round(motor[f](durum, veri, t) * 100) : null);
+          return {
+            id: t.id,
+            tur: t.tur,
+            metin: iletiCevir(t.m, t.metin),
+            guc,
+            hazir: Boolean(t.hazir),
+            hedefId: t.hedef,
+            hedefAd: ad(t.hedef),
+            elebasi: subasi ? { id: subasi, ad: ad(subasi) } : null,
+            ortaklar: typeof motor.sucOrtaklari === "function" ? motor.sucOrtaklari(durum, veri, p, t.hedef).map((id) => ({ id, ad: ad(id) })) : [],
+            hiz,
+            kalanMevsim: t.hazir || !hiz ? 0 : Math.ceil((100 - (t.guc ?? 0)) / hiz),
+            ifsa: yuzde("kesifOlasiligi"),
+            basari: yuzde("tertipBasariOlasiligi"),
+            kendiliginden: Boolean(veri.tertipTuru?.[t.tur]?.kendiliginden),
+          };
+        }),
         raporlar: (o.casusRaporu ?? []).map((r) => (typeof r === "string" ? { metin: r } : { metin: r.metin ?? r.ad ?? "", kim: ad(r.kim ?? r.hedef ?? null) })),
         tedbir: Boolean(durum.sehzadeler[durum.oyuncu].tedbir),
       };

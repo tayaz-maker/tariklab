@@ -491,6 +491,33 @@ export function panellerKur(A, B) {
   }
 
   // ------------------------------------------------------------------------------------------- Entrika
+  /** İzlenen komplo kartı: hedef, elebaşı, ilerleme ("bu mevsim ilerliyor"), ifşa riski, tutma olasılığı, emirler. */
+  function komplo(t, emirler) {
+    const satir = (etiket, ...icerik) => h("div", { class: "v2-komplo-satir" }, h("dt", {}, etiket), h("dd", {}, icerik));
+    const durumu = t.hazir
+      ? m(t.kendiliginden ? "panel.ent.kendiliginden" : "panel.ent.hazirNot")
+      : t.hiz
+        ? `${m("panel.ent.ilerliyor", { n: sayi(t.hiz) })} · ${m("panel.ent.kalan", n_(t.kalanMevsim))}`
+        : null;
+    return h(
+      "li",
+      { class: "v2-komplo", "data-komplo": String(t.id), "data-hazir": t.hazir ? "1" : null },
+      h("div", { class: "v2-satir-ust" }, h("strong", {}, t.metin), h("span", { class: ["v2-cip", t.hazir ? "v2-cip-iyi" : ""] }, t.hazir ? m("panel.ent.hazir") : yuzdeYaz(t.guc))),
+      olcek(t.guc, { ton: t.hazir ? "iyi" : "notr" }),
+      durumu ? h("p", { class: "v2-komplo-durum", "data-is": "komplo-ilerleme" }, durumu) : null,
+      h(
+        "dl",
+        { class: "v2-komplo-bilgi" },
+        satir(m("panel.ent.hedef"), kisiDugmesi(t.hedefId, t.hedefAd)),
+        satir(m("panel.ent.elebasi"), t.elebasi ? kisiDugmesi(t.elebasi.id, t.elebasi.ad) : m("panel.ent.elebasiYok")),
+        satir(m("panel.ent.ortaklar"), t.ortaklar.length ? t.ortaklar.map((o) => kisiDugmesi(o.id, o.ad)) : m("panel.ent.ortakYok")),
+        t.ifsa !== null ? satir(m("panel.ent.ifsa"), h("span", { class: ["sayi", t.ifsa >= 15 ? "etki-eksi" : ""] }, m("panel.ent.ifsaOran", { n: sayi(t.ifsa) }))) : null,
+        t.basari !== null ? satir(m("panel.ent.basari"), h("span", { class: "sayi" }, yuzdeYaz(t.basari))) : null,
+      ),
+      emirler.length ? h("div", { class: "v2-is-dizi" }, emirler.map((e) => is(e))) : null,
+    );
+  }
+
   function entrika() {
     const L = A.eylemListesi();
     const x = A.entrika();
@@ -506,10 +533,7 @@ export function panellerKur(A, B) {
       ),
       bolum(
         m("panel.ent.tertipler", { n: x.tertipler.length }),
-        x.tertipler.length
-          ? h("ul", { class: "v2-satirlar" }, x.tertipler.map((t) => h("li", {}, h("div", { class: "v2-satir-ust" }, h("span", {}, t.metin), h("span", { class: ["v2-cip", t.hazir ? "v2-cip-iyi" : ""] }, t.hazir ? m("panel.ent.hazir") : yuzdeYaz(t.guc))), olcek(t.guc, { ton: t.hazir ? "iyi" : "notr" }))))
-          : h("p", { class: "v2-panel-not" }, m("panel.ent.yok")),
-        tip("tertipUygula", "tertipBirak").map((e) => is(e)),
+        x.tertipler.length ? h("ul", { class: "v2-komplolar" }, x.tertipler.map((t) => komplo(t, tip("tertipUygula", "tertipBirak").filter((e) => e.ham.id === t.id)))) : h("p", { class: "v2-panel-not" }, m("panel.ent.yok")),
       ),
       x.raporlar.length ? bolum(m("panel.ent.raporlar"), h("ul", { class: "v2-satirlar" }, x.raporlar.map((r) => h("li", {}, boyaliIkon("casus", { boy: 1.5 }), h("span", {}, r.kim ? `${r.kim}: ${r.metin}` : r.metin))))) : null,
       hedefler.length

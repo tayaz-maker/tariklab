@@ -343,6 +343,10 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   ordu ve kuşatma olduğu gibi yazılır. "Sefer" dediği yerde YZ de sefere çıkar (sınamada ölçülür). Hedefi oyuncu olan kart
   kırmızı çerçevelidir. Yatay telefonda (yükseklik ≤ 480 px) haritaya yer kalmadığından şerit gizlenir. Yalnız arayüz ve
   salt okunur tahmin; kural değişmedi.
+- **İzlenen komplo (oyun testi C8):** Entrika panelinde oyuncunun her tertibi bir karttır (`paneller.js` `komplo`,
+  `A.entrika().tertipler`): hedef, elebaşı (oyuncunun subaşısı; yoksa "kendi adamların"), hedefin sarayındaki suç ortakları,
+  ilerleme çubuğu ve "bu mevsim ilerliyor: +N · yaklaşık K mevsim kaldı", mevsimlik ifşa riski, tutma olasılığı. Uygula ve
+  vazgeç emirleri ait oldukları kartın içindedir. Sayılar motorun kendi hesabıdır (`motor/tertip.js`); kural değişmedi.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
