@@ -13,7 +13,7 @@
 
 import * as MOTOR from "../../motor/index.js";
 import { etkiParcalari } from "../parcalar.js";
-import { iletiCevir, m, mVar, yerel } from "./metin.js";
+import { iletiCevir, m, mVar } from "./metin.js";
 
 /** Saat tercihleri eski arayüzle aynı anahtarda durur (gün dışında: gün oyun kaydındadır). */
 const SAAT_ANAHTARI = "tariklab.fetret.saat";
@@ -147,7 +147,6 @@ export function icerikCevirisiUygula(hedef, ceviri) {
 }
 
 const yuvarla = (n) => (Number.isFinite(n) ? Math.round(n * 10) / 10 : null);
-const carpanYaz = (n) => (Number.isFinite(n) ? n.toLocaleString(yerel(), { maximumFractionDigits: 2 }) : "–");
 
 /** Etki metnindeki işaretten yön: "+5" ya da "+%5" artış, "−5" azalış; işaret yoksa yön yok (ör. "Bizans ile ahit"). */
 export function yonBul(metin) {
@@ -721,11 +720,10 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       const liste = Object.entries(veri.zorluk ?? {}).map(([id, z]) => ({
         id,
         ad: z.ad,
-        oyuncuGelir: z.oyuncuGelir ?? null,
-        rakipGelir: z.rakipGelir ?? null,
-        rakipEsik: z.rakipEsik ?? null,
-        // Motor yığınının sözlüğünde zorluğun kendi açıklaması var (rakiplerin tavrı dâhil); bugünkü motorda null.
-        aciklama: ceviri(`motor.zorluk.${id}`, null, { senin: carpanYaz(z.oyuncuGelir), rakip: carpanYaz(z.rakipGelir) }),
+        // Zorluk gelir çarpanı değildir: kardeşlerin oyuncuya ilk kaç mevsim yürümediği ve aradıkları üstünlüktür.
+        ilkTur: z.oyuncuyaIlkTur ?? 0,
+        oyuncuyaEsik: z.oyuncuyaEsik ?? 0,
+        aciklama: ceviri(`motor.zorluk.${id}`, null, { n: z.oyuncuyaIlkTur ?? 0, adet: z.oyuncuyaIlkTur ?? 0 }),
       }));
       return { liste, varsayilan: liste.some((z) => z.id === "sehzade") ? "sehzade" : liste[0]?.id };
     },

@@ -98,8 +98,6 @@ export function gelirDokumu(durum, veri, p) {
   carp(ileti("d.ekonomi.siyasetler"), siyasetCarpani(durum, veri, p, "gelir"));
   carp(ileti("d.ekonomi.etkenlerSureliOlayEtkileri"), etkenCarpani(durum, veri, p, "gelir"));
   if (ozellikVar(veri, p, "zevke_duskun") && vezir < 7) carp(ileti("d.ekonomi.dirayetliVezirYokIsler"), 0.9);
-  const z = veri.zorluk[durum.zorluk];
-  carp(ileti("d.ekonomi.zorlukAyari"), p === durum.oyuncu ? z.oyuncuGelir : z.rakipGelir);
   let ticaret = 0;
   for (const id of veri.aktorSirasi) {
     const a = veri.aktor[id];

@@ -325,7 +325,6 @@ export const ILETI_SOZLUK = Object.freeze({
  "d.ekonomi.siyasetler": "Siyasetler",
  "d.ekonomi.etkenlerSureliOlayEtkileri": "Etkenler (süreli olay etkileri)",
  "d.ekonomi.dirayetliVezirYokIsler": "Dirayetli vezir yok; işler savsaklanıyor",
- "d.ekonomi.zorlukAyari": "Zorluk ayarı",
  "d.ekonomi.genisUlkeninGarnizonYuku": "Geniş ülkenin garnizon yükü",
  "d.ekonomi.zayifiAyaktaTutanDostlarin": "Zayıfı ayakta tutan dostların yardımı",
  "d.ekonomi.illerinVergisiBeyPayi": "İllerin vergisi (bey payı, yıkım ve kuşatma düşülmüş)",

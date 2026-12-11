@@ -9,7 +9,7 @@
 // Kart düzeni özgündür: üstte boyalı portre ve şehzadenin renk + desen şeridi, köşede sancağı, altında künye.
 // Bütün metinler veriden gelir (veri.senaryo, veri.sehzade, veri.ozellik, veri.bolge, veri.zorluk, senaryo.json); kabuk yalnız etiket yazar.
 
-import { carpan, h, kimlik, sayi, yuzde } from "./dom.js";
+import { h, kimlik, sayi, yuzde } from "./dom.js";
 import { ikon, sancak } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { ipucu } from "./ipucu.js";
@@ -222,14 +222,8 @@ export function secimEkraniKur(A, { basla, yukle = null, onceki = null, dilDegis
     sec(sira[(i + (ileri ? 1 : sira.length - 1)) % sira.length], true);
   });
 
-  /** Eski arayüzdeki zorluk açıklamasıyla aynı bilgi: motor sözlüğünün metni varsa o; yoksa gelir çarpanları ve rakiplerin atak ya da çekingen oluşu. */
-  function zorlukAciklamasi(x) {
-    if (!x) return "";
-    if (x.aciklama) return x.aciklama;
-    if (x.oyuncuGelir === null) return "";
-    const gelir = m("secim.gelir", { senin: carpan(x.oyuncuGelir), rakip: carpan(x.rakipGelir) });
-    return x.rakipEsik ? `${gelir}, ${m(x.rakipEsik < 0 ? "secim.rakipAtak" : "secim.rakipCekingen")}` : gelir;
-  }
+  /** Zorluk cümlesi motor sözlüğünden gelir: kardeşlerin oyuncuya ne kadar erken ve hangi üstünlükle yürüdüğünü söyler. */
+  const zorlukAciklamasi = (x) => x?.aciklama ?? "";
 
   // Alternatif tarihte zorluk seçimi: bölümlü düğme görünümünde bir radyo grubu (oklar ve Tab yerlidir).
   const seviyeAdi = kimlik("seviye");

@@ -120,6 +120,9 @@ export function seferEsigi(durum, veri, p, bolgeId, tahmin, ayar) {
     else esik = durum.tur >= 36 ? Math.max(esik, 2) : 99;
   }
   if (durum.bayraklar.kirsehir && rakip && durum.sehzadeler.suleyman.hayatta && [p, rakip].sort().join("-") === "mehmed-musa") esik += 1;
+  // Zorluk, kardeşlerin oyuncuya ne kadar erken yürüdüğüdür: kolayda ilk mevsimlerde yürümezler. Oyuncu ilk taşı atarsa
+  // (kin eşiği aşılırsa) bu mühlet biter.
+  if (!ayar.oyuncuBotu && rakip === durum.oyuncu && durum.tur < veri.zorluk[durum.zorluk].oyuncuyaIlkTur && kin < KIN_ESIGI) esik = Math.max(esik, 99);
   return esik;
 }
 

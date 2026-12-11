@@ -1239,26 +1239,23 @@
   "zorluklar": {
     "celebi": {
       "ad": "Çelebi (kolay)",
-      "oyuncuGelir": 1.15,
-      "rakipGelir": 0.9,
       "rakipEsik": 0,
-      "oyuncuyaEsik": 0.5,
+      "oyuncuyaEsik": 0.3,
+      "oyuncuyaIlkTur": 10,
       "oyuncuHedef": -10
     },
     "sehzade": {
       "ad": "Şehzade (olağan)",
-      "oyuncuGelir": 1.0,
-      "rakipGelir": 1.0,
       "rakipEsik": 0,
       "oyuncuyaEsik": 0,
+      "oyuncuyaIlkTur": 0,
       "oyuncuHedef": 0
     },
     "padisah": {
       "ad": "Padişah (zor)",
-      "oyuncuGelir": 0.9,
-      "rakipGelir": 1.12,
       "rakipEsik": 0,
-      "oyuncuyaEsik": -0.25,
+      "oyuncuyaEsik": -0.35,
+      "oyuncuyaIlkTur": 0,
       "oyuncuHedef": 15
     }
   },

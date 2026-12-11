@@ -66,8 +66,8 @@ Yığına özgü modüller yalnız motor `gunuIlerlet` verdiğinde yüklenir; bu
 | `abone(fn)` | aboneliği bırakan işlev | | |
 | `sehzadeler()` | `{id, ad, renk, tanitim, beceri, ozellikler[{id, ad, aciklama}], baslangic{ilSayisi, iller, konum, konumAd, saray, sarayAd, emanet, asker, akce, mesruiyet}}` | | |
 | `akisSecenekleri()` | `{liste[{id, ad, aciklama}], varsayilan}` | `tarihi`, `alternatif`; açıklama yok | `tarihi`, `esnek`, `alternatif` (adları `AKIS`'tan: Sıkı, Esnek, Serbest; açıklamalar sözlükten); varsayılan `esnek` |
-| `zorlukSecenekleri()` | `{liste[{id, ad, oyuncuGelir, rakipGelir, rakipEsik, aciklama}], varsayilan: "sehzade"}` | `aciklama: null`; kabuk çarpanlardan yazar | `aciklama` sözlükten (`motor.zorluk.<id>`, çarpanlar `{senin, rakip}`) |
-| `senaryolar()` | `{liste[{id, ad, ima, aciklama, zorlukSecilir, akislar[{id, ad, aciklama}], varsayilanAkis}], zorluklar[{id, ad, oyuncuGelir, rakipGelir, rakipEsik, aciklama}], varsayilanZorluk, sehzade{<id>: {tarihOzeti, senaryo{<senaryo>: {zorluk{id, ad, sira, enCok, oran, oyun} \| null, ozet}}}}}` (§10); `zorluklar` yalnız motorda karşılığı olanlar (Kolay, Orta, Zor); boş metin `null` | senaryo `senaryo.json`'dan (Tarihî → `tarihi`, Alternatif → `alternatif`); rozet, özet, tarih özeti yok | senaryo `veri.senaryo`'dan; rozet ve oran `olcum`'dan; tarih özeti `veri.sehzade[p].tarihOzeti` |
+| `zorlukSecenekleri()` | `{liste[{id, ad, ilkTur, oyuncuyaEsik, aciklama}], varsayilan: "sehzade"}` | `aciklama: null`; kabuk çarpanlardan yazar | `aciklama` sözlükten (`motor.zorluk.<id>`, çarpanlar `{senin, rakip}`) |
+| `senaryolar()` | `{liste[{id, ad, ima, aciklama, zorlukSecilir, akislar[{id, ad, aciklama}], varsayilanAkis}], zorluklar[{id, ad, rakipEsik, oyuncuyaEsik, oyuncuyaIlkTur, oyuncuHedef, ilkTur, aciklama}], varsayilanZorluk, sehzade{<id>: {tarihOzeti, senaryo{<senaryo>: {zorluk{id, ad, sira, enCok, oran, oyun} \| null, ozet}}}}}` (§10); `zorluklar` yalnız motorda karşılığı olanlar (Kolay, Orta, Zor); boş metin `null` | senaryo `senaryo.json`'dan (Tarihî → `tarihi`, Alternatif → `alternatif`); rozet, özet, tarih özeti yok | senaryo `veri.senaryo`'dan; rozet ve oran `olcum`'dan; tarih özeti `veri.sehzade[p].tarihOzeti` |
 | `senaryoSecimi(ayar)` | önceki ayardan `{senaryo, akis, seviye}` (seçim ekranının ayarı ya da URL'nin `mod`/`zorluk`'u); karşılığı yoksa `null` | | |
 | `urlBaslangici(sorgu)` | `?sehzade=…&mod=…&zorluk=…&tohum=…` → ayar ya da `null` | | |
 | `yeniOyun(ayar)` | `{tamam}` ya da `{tamam: false, hata}`; hatada oyun kurulmaz. Ayar iki biçimde: seçim ekranından `{senaryo, akis, seviye, sehzade, tohum}` (§10.4) ya da motorun kendi biçimi `{sehzade, mod, zorluk, tohum}` (URL, testler) | | |
@@ -178,7 +178,7 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
 - Başlangıç akışı: iki adımın tek başlığı (`h1`) vardır, metni adıma göre değişir ("Senaryo seç", "Şehzadeni seç"; altında
   "Adım 1/2"). Senaryo kartı düğmedir (adı `aria-labelledby`, imalı cümlesi ve açıklaması `aria-describedby`); seçilince odak başlığa,
   "Senaryoya dön" ile seçilen senaryo kartına gider. Zorluk seçimi yerli radyo grubudur (oklar), bölümlü düğme görünümünde;
-  her bölüm en az 44 px, seçilenin açıklaması (gelir çarpanları) kibarca okunur (`aria-live`). Tarihi Akış seçimi (Sıkı / Esnek)
+  her bölüm en az 44 px, seçilenin açıklaması (kardeşlerin ne kadar erken yürüdüğü) kibarca okunur (`aria-live`). Tarihi Akış seçimi (Sıkı / Esnek)
   aynı biçimdedir; seçilenin açıklaması motorun sözlüğünden okunur. Zorluk rozeti renksizdir: yükselen dört çubuk (biçim) + yazı,
   altında düz yazıyla ölçülen zafer oranı. Rozet motorun ölçümünden gelir; yoksa hiç çizilmez (yer tutucu yok).
 - Çekmece telefonda kapalıyken `inert`; Escape ya da kapat düğmesi çekmeceyi kapatır ve odağı açan alt gezinti düğmesine verir.
