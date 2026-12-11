@@ -9,7 +9,7 @@ import { M, veri } from "./fetret-veri.mjs";
 import { hazirOyun } from "./fetret-test-yardimci.mjs";
 
 const OYUN = join(fileURLToPath(new URL("..", import.meta.url)), "public/games/fetret");
-const { yukle, MESRUIYET_TEPKISI, MESRUIYET_YUZU } = await import(pathToFileURL(join(OYUN, "arayuz/v2/durum-adaptoru.js")).href);
+const { yukle, MESRUIYET_TEPKISI } = await import(pathToFileURL(join(OYUN, "arayuz/v2/durum-adaptoru.js")).href);
 const oku = async (yol) => JSON.parse(readFileSync(join(OYUN, yol), "utf8"));
 
 async function kur(degistir) {
