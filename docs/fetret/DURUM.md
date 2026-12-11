@@ -347,6 +347,12 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   `A.entrika().tertipler`): hedef, elebaşı (oyuncunun subaşısı; yoksa "kendi adamların"), hedefin sarayındaki suç ortakları,
   ilerleme çubuğu ve "bu mevsim ilerliyor: +N · yaklaşık K mevsim kaldı", mevsimlik ifşa riski, tutma olasılığı. Uygula ve
   vazgeç emirleri ait oldukları kartın içindedir. Sayılar motorun kendi hesabıdır (`motor/tertip.js`); kural değişmedi.
+- **Rehinenin tek büyük işi (oyun testi D13):** rehine (emanet) şehzade için "taraftar topla" akçe istemez, mevsimde bir
+  kezdir ve `REHINE_TARAFTARI` (2) bölük getirir; rehine olmayan sürgünde kural aynıdır (6 akçe, 4 bölük). Tarihî
+  senaryoda Musa'nın ilk mevsimi artık boş değildir (5 akçeyle eski bedele yetmiyordu). Arayüz: haritanın ortasında tek
+  düğmeli kart (`A.rehine`, `harita-bolmesi.js`), Ordu panelinde neden yürünemediği. Ölçüm (300 oyun, `dogrulama`,
+  tarihî, buraya kadarki bütün işlerle): Süleyman %33 · Mehmed %40 · Musa %14 · İsa %5 (örneklem hatası ≈ ±2,7).
+  Mehmed bandının (20–30) üstünde kalmayı sürdürüyor; bu seriden önce de %36,7 idi.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
