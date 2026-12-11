@@ -557,21 +557,24 @@ test("öldürmezsen o seni hedef alır: kin rakibin sefer hedefini, tertibini, s
 
   // 3) Davranış: aynı oyunun iki kopyası, yalnız salıverilen İsa'nın kini farklı. Kinli İsa Mehmed'e daha çok yönelir.
   // Kin tazeyken (ilk 6 mevsim) ve 48 oyunda ölçülür: uzun ufukta oyunun kendi gidişatı farkı gürültüye boğar.
+  const CAGRISIZ = 40; // bu mevsimde verilmiş sayılan çağrı: bekleme süresi ölçümün sonunu aşar
   let kinliIs = 0;
   let kinsizIs = 0;
   let oyun = 0;
   const dusmanca = (d, bas) => d.gunluk.filter((g) => g.t >= bas && g.kim === "isa" && g.hedef === "mehmed" && ["sefer", "kusatma", "akin", "hucum", "tertip"].includes(g.tip)).length;
   for (let i = 0; i < 48; i++) {
-    let d = mevsimGecir(hazirOyun({ sehzade: "mehmed", mod: "alternatif", tohum: `kinb-${i}` }), 6);
+    // Yalnız kin ölçülsün: İsa'nın "beyleri çağır" kararı (ordusunu büyütür, beyliklerin hatırını harcar; kinsizken de
+    // saldırganlaştırır, sürgünde sığınacak kapıyı daraltır) ön oynatmada ve ölçüm süresince beklemede tutulur.
+    const bas = M.klon(hazirOyun({ sehzade: "mehmed", mod: "alternatif", tohum: `kinb-${i}` }));
+    bas.bayraklar.cagri_isa = CAGRISIZ;
+    let d = mevsimGecir(bas, 6);
     if (d.sonuc || !d.sehzadeler.isa.hayatta || d.sehzadeler.isa.durum === "tutsak" || d.sehzadeler.mehmed.durum !== "hukumdar") continue;
     d = M.klon(d);
     d.bekleyen = [];
     esirDus(d, veri, "mehmed", "isa", "sınama");
     d.bekleyen = [];
     saliver(d, veri, "mehmed", "isa");
-    // Yalnız kin ölçülsün: İsa'nın "beyleri çağır" kararı (ordusunu büyütüp kinsizken de saldırganlaştırır) iki kopyada
-    // da ölçüm süresince beklemede tutulur.
-    d.bayraklar.cagri_isa = d.tur + 2;
+    d.bayraklar.cagri_isa = CAGRISIZ;
     const kinsizKopya = M.klon(d);
     kinsizKopya.sehzadeler.isa.kin.mehmed = 0;
     kinliIs += dusmanca(mevsimGecir(M.klon(d), 6), d.tur);
