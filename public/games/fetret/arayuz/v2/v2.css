@@ -981,14 +981,113 @@ html[data-ekran="oyun"] body {
 /* ---------- harita yeri ---------- */
 .v2-harita {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
   background: var(--deniz-orta) var(--doku-deniz);
   background-size: var(--doku-boyut);
   color: var(--deniz-yazi);
+}
+
+.v2-harita-sahne {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Kardeş şeridi: haritanın alt kenarında hep görünen kartlar (il, asker, kin, ahit, sıradaki niyet). */
+.v2-serit {
+  display: flex;
+  flex: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  gap: var(--bosluk-1);
+  padding: var(--bosluk-1) max(var(--bosluk-1), var(--guvenli-sag)) var(--bosluk-1) max(var(--bosluk-1), var(--guvenli-sol));
+  border-top: var(--cizgi-ince) solid var(--cerceve-yaldiz);
+  background: var(--zemin-panel);
+  color: var(--metin);
+}
+
+.v2-serit[hidden] {
+  display: none;
+}
+
+.v2-serit-kart {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: baseline;
+  gap: 0 var(--bosluk-2);
+  min-width: min-content;
+  min-height: var(--dokunma);
+  padding: var(--bosluk-1) var(--bosluk-2);
+  border: var(--cizgi-ince) solid var(--cerceve-yaldiz);
+  border-inline-start: var(--cizgi-kalin) solid var(--renk);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-kart);
+  color: var(--metin);
+  font: inherit;
+  font-size: var(--boy-etiket);
+  line-height: var(--satir-sik);
+  text-align: start;
+}
+
+.v2-serit-kart:focus-visible {
+  outline: none;
+  box-shadow: var(--odak-halka);
+}
+
+.v2-serit-kart[data-durum="olu"] {
+  opacity: 0.7;
+}
+
+.v2-serit-kart[data-durum="olu"] .v2-serit-ad {
+  text-decoration: line-through;
+}
+
+.v2-serit-kart[data-durum="tehdit"] {
+  border-color: var(--etki-eksi);
+  border-inline-start-color: var(--renk);
+}
+
+.v2-serit-ad {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-weight: var(--kalinlik-yari);
+}
+
+.v2-serit-sayi {
+  white-space: nowrap;
+}
+
+.v2-serit-sayi[data-kin="yuksek"],
+.v2-serit-kart[data-durum="tehdit"] .v2-serit-niyet {
+  color: var(--etki-eksi);
+  font-weight: var(--kalinlik-yari);
+}
+
+.v2-serit-ahit {
+  flex: 1 1 100%;
+  min-width: 0;
+  font-style: italic;
+}
+
+.v2-serit-niyet {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.v2-serit-not {
+  font-style: italic;
 }
 
 .v2-harita-yer {

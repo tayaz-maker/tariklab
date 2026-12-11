@@ -337,6 +337,12 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   kullanır. Ahit + garnizon + çağrı birlikte ölçüm (300 oyun, `dogrulama`, tarihî): Süleyman %32,7 · Mehmed %36,7 ·
   Musa %13 · İsa %6,3 (bantlar 25–35 · 20–30 · 10–18 · 5–10). Mehmed bu işlerden önce de %36,7 idi; bandına çekmek
   ayrı bir denge işi olarak açık.
+- **Kardeş şeridi (oyun testi C7):** haritanın alt kenarında, her sekmede görünen kardeş kartları (`A.kardesSeridi`,
+  `harita-bolmesi.js`): il, asker, oyuncuya kin, ahit (kalan mevsim) ve sıradaki niyet. Niyet `motor/ongoru.js`
+  `kardesNiyeti`dir: rakip YZ'nin sefer tartısını (`seferEsigi` + `hedefDegeri`) zarsız okur, durumu değiştirmez; yoldaki
+  ordu ve kuşatma olduğu gibi yazılır. "Sefer" dediği yerde YZ de sefere çıkar (sınamada ölçülür). Hedefi oyuncu olan kart
+  kırmızı çerçevelidir. Yatay telefonda (yükseklik ≤ 480 px) haritaya yer kalmadığından şerit gizlenir. Yalnız arayüz ve
+  salt okunur tahmin; kural değişmedi.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
