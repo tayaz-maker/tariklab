@@ -47,6 +47,8 @@ export function cagriBeyleri(durum, veri, p) {
     .slice(0, CAGRI.enCok);
 }
 
+/** Rehinenin (emanet) gizlice topladığı taraftar: akçe istemez (haber ağızdan ağıza gider), mevsimde bir kez, bu kadar bölük. */
+export const REHINE_TARAFTARI = 2;
 /** Sürgünün bir divan eylemiyle topladığı taraftar (bölük). */
 export const TARAFTAR_BOLUGU = 4;
 export const SALMA_CARPANI = { olagan: 1.2, agir: 2.0 };
@@ -93,7 +95,7 @@ export function eylemBedeli(durum, veri, p, e) {
     case "ucretli":
       return ucretliBedeli(durum, veri, p);
     case "taraftar":
-      return MALIYET.taraftar;
+      return durum.sehzadeler[p].emanet ? 0 : MALIYET.taraftar;
     case "lutuf":
       return bedel(durum, veri, p, "lutuf");
     case "elci":
@@ -218,7 +220,8 @@ function hamEylemler(durum, veri, p) {
   if (s.emanet) {
     const liste = [];
     if (epVar) {
-      if (s.akce >= MALIYET.taraftar && s.asker + 4 <= orduTavani(durum, veri, p)) liste.push({ tip: "taraftar" });
+      // Rehinenin tek büyük işi: gizlice taraftar toplamak. Akçe istemez; mevsimde bir kez.
+      if (!kayit.taraftar && s.asker + REHINE_TARAFTARI <= orduTavani(durum, veri, p)) liste.push({ tip: "taraftar" });
       const fiyat = bedel(durum, veri, p, "lutuf");
       for (const id of veri.aktorSirasi) {
         if (veri.aktor[id].tur === "disguc" || !durum.aktorler[id].hayatta) continue;
@@ -508,11 +511,14 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       sonuc.beyler = beyler;
       break;
     }
-    case "taraftar":
-      s.akce -= MALIYET.taraftar;
-      s.asker += TARAFTAR_BOLUGU;
-      yaz("asker", ileti(s.emanet ? "g.taraftar.emanet" : "g.taraftar.surgun", { kim: ad, n: TARAFTAR_BOLUGU }), { veri: { n: TARAFTAR_BOLUGU } });
+    case "taraftar": {
+      const n = s.emanet ? REHINE_TARAFTARI : TARAFTAR_BOLUGU;
+      if (!s.emanet) s.akce -= MALIYET.taraftar;
+      else kayit.taraftar = true;
+      s.asker += n;
+      yaz("asker", ileti(s.emanet ? "g.taraftar.emanet" : "g.taraftar.surgun", { kim: ad, n }), { veri: { n } });
       break;
+    }
     case "lutuf": {
       s.akce -= bedel(durum, veri, p, "lutuf");
       (kayit.lutuf ||= []).push(eylem.aktor);

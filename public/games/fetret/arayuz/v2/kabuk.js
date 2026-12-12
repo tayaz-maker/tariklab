@@ -353,7 +353,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       kararGoster: () => A.kararGoster(),
       menu: () => pencere.ac("menu"),
     });
-    harita = haritaBolumuKur(A);
+    harita = haritaBolumuKur(A, { bildir });
     const govde = h("div", { class: "v2-govde" }, harita.kok, cekmece.kok);
     // Alt şerit (sürüm 2): Zaman Çarkı her düzende ekranın altındadır; telefonda altında panel gezintisi durur.
     const alt = h("div", { class: "v2-alt", "data-is": "alt" }, ust.cark, sekmeler.altGezinti);

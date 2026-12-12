@@ -2113,3 +2113,9 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - Web change: in the Intrigue panel each of the player's plots is now a card to follow: target, ringleader (the player's subaşı, if one is appointed), accomplices at the target's court, the progress bar with "advancing this season: +N, about K seasons left", the risk of exposure per season and the chance of success. The apply and abandon orders sit on the card of the plot they belong to. All numbers are the engine's own (`tertipHizi`, `kesifOlasiligi`, `tertipBasariOlasiligi`, `sucOrtaklari`).
 - Files: `public/games/fetret/arayuz/v2/durum-adaptoru.js` (`entrika`), `arayuz/v2/paneller.js` (`komplo`), `arayuz/v2/v2-ek.css`, `dil/tr|en|pl.json`, `scripts/fetret-komplo.test.mjs`.
 - Native note: yes (plot card). Rules unchanged.
+
+## 2026-12-11 — FETRET: the hostage prince has one big action
+
+- Web change: a prince held hostage (Musa at the start) no longer waits out his first season. While hostage, "gather supporters in secret" costs no akçe, can be used once a season and brings 2 companies (outside captivity the action is unchanged: 6 akçe, 4 companies). The map shows it as one large card in the middle of the screen with a single button, and the Army panel says why the army cannot march. Measured over 300 games per prince (seed `dogrulama`, historical scenario) with all changes so far: Süleyman 33%, Mehmed 40%, Musa 14%, İsa 5% (targets 25–35, 20–30, 10–18, 5–10; sampling error about ±2.7). Mehmed stays above his band, as he was before this series (36.7%).
+- Files: `public/games/fetret/motor/eylemler.js` (`REHINE_TARAFTARI`), `arayuz/v2/harita-bolmesi.js`, `arayuz/v2/durum-adaptoru.js` (`rehine`), `arayuz/v2/paneller.js`, `arayuz/v2/kabuk.js`, `arayuz/v2/v2.css`, `dil/tr|en|pl.json`, `scripts/fetret-rehine.test.mjs`.
+- Native note: yes (hostage rule and card).

@@ -1090,6 +1090,77 @@ html[data-ekran="oyun"] body {
   font-style: italic;
 }
 
+/* Rehine oyuncunun tek büyük işi: haritanın ortasında duran kart. */
+.v2-rehine {
+  position: relative;
+  display: grid;
+  gap: var(--bosluk-2);
+  justify-items: center;
+  width: min(26rem, calc(100% - 2 * var(--bosluk-3)));
+  padding: var(--bosluk-3) var(--bosluk-4);
+  border: var(--cizgi-kalin) solid var(--cerceve-yaldiz);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-panel);
+  box-shadow: var(--golge-2);
+  color: var(--metin);
+  text-align: center;
+}
+
+.v2-rehine[hidden] {
+  display: none;
+}
+
+.v2-rehine-baslik {
+  margin: 0;
+  font-size: var(--boy-ara-baslik);
+}
+
+.v2-rehine p {
+  margin: 0;
+}
+
+.v2-rehine-dugme {
+  min-height: calc(var(--dokunma) + var(--bosluk-2));
+  padding-inline: var(--bosluk-4);
+  font-weight: var(--kalinlik-yari);
+}
+
+.v2-rehine-not {
+  font-style: italic;
+}
+
+/* Kısa harita alanında (küçük telefon) kart küçülür: açıklama gizlenir (Ordu panelinde yazar), kart kip düğmelerinin
+   altına, yakınlaştırma sütununun soluna oturur; harita araçlarının üstüne binmez. */
+@media (max-width: 899px) and (max-height: 760px) {
+  .v2-rehine {
+    align-self: start;
+    justify-self: start;
+    gap: var(--bosluk-1);
+    width: calc(100% - 4 * var(--bosluk-2) - var(--dokunma) - max(var(--bosluk-2), var(--guvenli-sag)) - max(var(--bosluk-2), var(--guvenli-sol)));
+    margin: calc(var(--dokunma) + 4 * var(--bosluk-2)) 0 0 max(var(--bosluk-2), var(--guvenli-sol));
+    padding: var(--bosluk-2);
+  }
+
+  .v2-rehine > p:not(.v2-rehine-not) {
+    display: none;
+  }
+
+  .v2-rehine-baslik {
+    font-size: var(--boy-govde);
+  }
+
+  .v2-rehine-dugme {
+    min-height: var(--dokunma);
+  }
+}
+
+/* Yatık telefonda harita birkaç parmak boyundadır: karta yer yoktur. İş Ordu panelinde ve Divan işlerinde durur. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .v2-rehine {
+    display: none;
+  }
+}
+
 .v2-harita-yer {
   display: grid;
   justify-items: center;

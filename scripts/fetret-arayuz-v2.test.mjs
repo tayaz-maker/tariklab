@@ -202,6 +202,7 @@ test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullan
     "dil.ad.": [...SECILEBILIR_DILLER],
     "is.elci.": ["hediye", "ittifak", "evlilik", "haracIste", "haracBirak", "rehineVer", "rehineGeriAl"],
     "is.imar.": ["vakif", "han", "kale"],
+    "rehine.": ["karar", "yapildi", "dolu"],
     "serit.niyet.": ["olu", "tutsak", "rehine", "surgun", "yuruyus", "kusatma", "kapali", "sefer", "toplaniyor", "bekliyor"],
     "tertip.": ["casusluk", "hizip", "suikast", "ayartma", "isyan", "iftira", "kacirma"],
     "sekme.": [...SEKMELER.map((x) => x.id), DAHA],
