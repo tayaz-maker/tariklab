@@ -2071,3 +2071,9 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - Web change: a province with no lord (Ankara, Bolu, Sultanönü at the start) no longer falls to the first army that walks in. Its garrison is now walls × 5 + 5 + 0.8 per unit of population (less with devastation), and the attacker who wins loses 8–20% of his troops depending on the odds instead of a flat 10%. Measured over 300 games per prince (seed `dogrulama`, historical scenario): with this change alone İsa's win rate fell to 2.7%, which is why the next change gives him his own action.
 - Files: `public/games/fetret/motor/savas.js` (`SAHIPSIZ`), `scripts/fetret-motor-garnizon.test.mjs`.
 - Native note: yes (garrison and loss formula for unowned provinces).
+
+## 2026-12-11 — FETRET: "make a promise" in the person window
+
+- Web change: the person window now carries a "Make a promise" block right under the loyalty bar: the promises the engine offers for that person (akçe, office, campaign against a brother, safety), each with its favour gain and term, the open promise with seasons left, and a "keep the promise" button for akçe promises. The reason is shown when no promise can be made. Rules are the existing `motor/soz.js`; nothing changed there.
+- Files: `public/games/fetret/arayuz/v2/durum-adaptoru.js` (`sozBilgisi`, `sozVer`, `sozTut`), `arayuz/v2/pencere.js`, `arayuz/v2/v2-ek.css`, `dil/tr|en|pl.json`.
+- Native note: yes (promise block in the person view).

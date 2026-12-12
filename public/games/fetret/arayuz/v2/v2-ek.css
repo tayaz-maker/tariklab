@@ -1763,3 +1763,41 @@ html[data-hareket="az"] *::after {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- Kişi penceresi: söz ver ---------- */
+.v2-soz {
+  display: grid;
+  gap: var(--bosluk-2);
+  padding: var(--bosluk-2) var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--dugme-ikincil-kenar);
+  border-left: var(--cizgi-kalin) solid var(--cerceve-yaldiz);
+  border-radius: var(--yaricap-2);
+}
+
+.v2-soz-baslik {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+  margin: 0;
+  font-size: var(--boy-govde);
+}
+
+.v2-soz-baslik .v2-is-bedel {
+  margin-left: auto;
+}
+
+.v2-soz-dugme {
+  min-height: var(--dokunma);
+}
+
+.v2-soz-etki {
+  color: var(--metin-ikincil);
+}
+
+.v2-soz-acik {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-1);
+  margin: 0;
+}

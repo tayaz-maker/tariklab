@@ -317,6 +317,10 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   %8–20. Ankara ilk on günde savaşsız düşmez. İsyandaki ve dış güçteki iller eski kuralda kaldı. Tek başına ölçüm
   (300 oyun, `dogrulama`, tarihî): Süleyman %34,7 · Mehmed %39,3 · Musa %13,7 · İsa %2,7; İsa'nın düşüşünü sonraki
   madde (sancağa çağrı) kapatır.
+- **Söz ver arayüzde (oyun testi C9):** kişi penceresinde sadakat çubuğunun hemen altında "Söz ver" bölümü: motorun
+  o kişi için sunduğu sözler (`sozSecenekleri`), teveccüh kazancı ve vadesi, açık söz ve kalan mevsim, akçe sözü için
+  "Sözü tut". Söz verilemiyorsa neden yazılır. Kural değişmedi (`motor/soz.js`); bağdaştırıcı `A.sozBilgisi`,
+  `A.sozVer`, `A.sozTut`.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.

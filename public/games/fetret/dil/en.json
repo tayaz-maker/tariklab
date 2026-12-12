@@ -809,6 +809,25 @@
   "v2.kisi.korku": "Fear",
   "v2.kisi.hirs": "Ambition",
   "v2.kisi.baslik": "Person",
+  "v2.kisi.soz.baslik": "Make a promise",
+  "v2.kisi.soz.aciklama": "A promise raises loyalty at once; break it and it counts as betrayal, and everyone hears. Weight of your word: {n}%.",
+  "v2.kisi.soz.tur.akce": "Promise of akçe",
+  "v2.kisi.soz.tur.makam": "Promise of office",
+  "v2.kisi.soz.tur.sefer": "Promise of a campaign: the brother you will march on",
+  "v2.kisi.soz.tur.aman": "Promise of safety",
+  "v2.kisi.soz.akce": "{n} akçe",
+  "v2.kisi.soz.aman": "Leave his land untouched",
+  "v2.kisi.soz.etki": "favour +{puan}",
+  "v2.kisi.soz.vade": {
+    "one": "due in {n} season",
+    "other": "due in {n} seasons"
+  },
+  "v2.kisi.soz.acik": "Your open promise:",
+  "v2.kisi.soz.kalan": {
+    "one": "{n} season left",
+    "other": "{n} seasons left"
+  },
+  "v2.kisi.soz.tut": "Keep the promise (pay {n} akçe)",
   "v2.hata.baslamadi": "The game has not started.",
   "v2.hata.olmadi": "That did not work.",
   "v2.hata.senaryo": "Unknown scenario: {id}",

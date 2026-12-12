@@ -220,6 +220,47 @@ export function pencereKur(A, katman, B) {
     ];
   }
 
+  /** Söz ver: kişi penceresinin üstünde durur (motor/soz.js). Söz bağlılığı hemen artırır, tutulmazsa ihanet sayılır. */
+  function sozBolumu(id) {
+    const s = A.sozBilgisi(id);
+    if (!s) return null;
+    const sonuc = (r) => {
+      if (!r.tamam) B.bildir(r.hata, "uyari");
+      else for (const g of (r.yeniHaberler ?? []).slice(-1)) B.bildir(g.metin);
+    };
+    const dugme = (x) =>
+      h(
+        "button",
+        { type: "button", class: "v2-is v2-is-kucuk v2-soz-dugme", "data-is": "soz", "data-soz": `${x.tur}:${x.hedefAd ?? x.deger ?? ""}`, onclick: () => sonuc(A.sozVer(id, x.ham)) },
+        h("span", { class: "v2-is-metin" }, x.tur === "akce" ? m("kisi.soz.akce", { n: x.deger }) : x.tur === "aman" ? m("kisi.soz.aman") : x.hedefAd),
+        h("span", { class: "v2-soz-etki sayi" }, m("kisi.soz.etki", { puan: x.puan })),
+      );
+    const tur = (kimlik_, baslik) => {
+      const liste = s.secenekler.filter((x) => x.tur === kimlik_);
+      if (!liste.length) return null;
+      return h("div", { class: "v2-is-dizi v2-soz-tur", "data-soz-tur": kimlik_ }, h("span", { class: "v2-is-dizi-baslik" }, baslik, " ", h("span", { class: "v2-cip sayi" }, m("kisi.soz.vade", { n: liste[0].vade, adet: liste[0].vade }))), liste.map(dugme));
+    };
+    return h(
+      "section",
+      { class: "v2-soz", "data-soz-bolumu": id },
+      h("h3", { class: "v2-soz-baslik" }, boyaliIkon("diplomasi", { boy: 1.4 }), m("kisi.soz.baslik"), h("span", { class: "v2-is-bedel" }, boyaliIkon("divan_gucu", { boy: 1.1 }), h("span", { class: "sayi" }, "1"), h("span", { class: "v2-gizli" }, ` ${m("panel.is.divanGucu")}`))),
+      h("p", { class: "v2-panel-not" }, m("kisi.soz.aciklama", { n: s.guven })),
+      s.acik
+        ? h(
+            "p",
+            { class: "v2-soz-acik", "data-soz-acik": String(s.acik.id) },
+            h("strong", {}, m("kisi.soz.acik")),
+            " ",
+            s.acik.metin,
+            " ",
+            h("span", { class: "v2-cip sayi" }, m("kisi.soz.kalan", { n: s.acik.kalan, adet: s.acik.kalan })),
+            s.acik.tur === "akce" ? h("button", { type: "button", class: "v2-is v2-is-kucuk", "data-is": "soz-tut", disabled: !s.acik.odenir, onclick: () => sonuc(A.sozTut(s.acik.id)) }, h("span", { class: "v2-is-metin" }, m("kisi.soz.tut", { n: s.acik.deger }))) : null,
+          )
+        : null,
+      s.engel ? (s.acik ? null : h("p", { class: "v2-panel-not v2-soz-engel", "data-soz-engel": "" }, s.engel)) : [tur("akce", m("kisi.soz.tur.akce")), tur("makam", m("kisi.soz.tur.makam")), tur("sefer", m("kisi.soz.tur.sefer")), tur("aman", m("kisi.soz.tur.aman"))],
+    );
+  }
+
   function kisi(id) {
     const x = A.kisi(id);
     if (!x) return [h("p", { class: "v2-panel-not" }, m("kisi.yok"))];
@@ -239,6 +280,7 @@ export function pencereKur(A, katman, B) {
         ),
       ),
       h("div", { class: "v2-olcek-satir v2-olcek-buyuk" }, h("strong", { class: "sayi" }, m(x.tur === "disguc" ? "kisi.yakinlik" : "kisi.sadakat", { n: x.sadakat })), B.olcek(x.sadakat, { ton: B.sadakatTonu(x.sadakat) })),
+      sozBolumu(id),
       dokum && x.tur !== "disguc" ? h("p", { class: "v2-panel-not" }, m("kisi.hedefNot", { n: x.sadakat, hedef: sayi(dokum.toplam) })) : null,
       dokum
         ? h(
