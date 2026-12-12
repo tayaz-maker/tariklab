@@ -20,6 +20,7 @@ import { sonucKontrol } from "./kardes.js";
 import { konumlariDuzelt, kusatmaSuresi } from "./savas.js";
 import { DIVAN, divanArtisi, kararBedeli, eylemAyni, eylemMetni, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduTavani } from "./eylemler.js";
 import { bekleyenleriAyikla, dunyaTakvimi, gunIsleIc, kararUygulaIc, turBasi, turSonu, yzOyna } from "./tur.js";
+import { acilisOlaylari } from "./kartlar.js";
 import { gelirDokumu, giderDokumu, ucretliSayisi } from "./ekonomi.js";
 import { tertipIletisi, casusRaporu as casusOzeti } from "./tertip.js";
 import { sozTutIc, sozVerIc } from "./soz.js";
@@ -69,6 +70,7 @@ export function yeniOyun(veri, ayar = {}) {
   sadakatBaslat(durum, veri);
   dunyaTakvimi(durum, veri);
   turBasi(durum, veri);
+  acilisOlaylari(durum, veri);
   return durum;
 }
 

@@ -68,8 +68,14 @@ export function panellerKur(A, B) {
     );
   }
 
-  /** Motor eylemi için düğme: yazı, Divan Gücü ve akçe bedeli. Tıklanınca eylem uygulanır. */
-  function is(e, { metin = e.metin, simge = EYLEM_SIMGESI[e.tip] ?? null, sinif = "", aciklama = null } = {}) {
+  const ONAY_SURESI = 5000; // ms: onay kipindeki düğme bu süre içinde ikinci tıkı bekler
+  const onayBekleyen = new Map(); // işin anahtarı → onay kipinin bittiği an (Date.now)
+  /**
+   * Motor eylemi için düğme: yazı, Divan Gücü ve akçe bedeli. Tıklanınca eylem uygulanır.
+   * onay: verilirse ilk tık işi yapmaz, düğmeyi uyarı kipine alır (metin: onay); birkaç saniye içinde ikinci tık işi yapar.
+   * Geri dönülmez ve bedeli ağır işler için (kardeşle ahdi bozan sefer).
+   */
+  function is(e, { metin = e.metin, simge = EYLEM_SIMGESI[e.tip] ?? null, sinif = "", aciklama = null, onay = null } = {}) {
     const anahtar = JSON.stringify(Object.entries(e.ham).filter(([k]) => !["sinif", "ad", "metin", "divanGucu"].includes(k)).sort());
     const d = h(
       "button",
@@ -80,16 +86,25 @@ export function panellerKur(A, B) {
         "data-tip": e.tip,
         "data-anahtar": anahtar,
         onclick: () => {
+          // Onay kipi panel yeniden çizilse de sürsün diye düğmede değil işin anahtarında tutulur (ONAY_SURESI).
+          if (onay && !((onayBekleyen.get(anahtar) ?? 0) > Date.now())) {
+            onayBekleyen.set(anahtar, Date.now() + ONAY_SURESI);
+            d.dataset.onay = "1";
+            d.querySelector(".v2-is-metin").textContent = onay;
+            return;
+          }
+          onayBekleyen.delete(anahtar);
           const r = A.oyna(e.ham);
           if (!r.tamam) B.bildir(r.hata, "uyari");
           else for (const g of (r.yeniHaberler ?? []).slice(-2)) B.bildir(g.metin);
         },
       },
       simge ? boyaliIkon(simge, { boy: 1.5 }) : null,
-      h("span", { class: "v2-is-metin" }, metin),
+      h("span", { class: "v2-is-metin" }, onay && (onayBekleyen.get(anahtar) ?? 0) > Date.now() ? onay : metin),
       e.divanGucu > 0 ? h("span", { class: "v2-is-bedel" }, boyaliIkon("divan_gucu", { boy: 1.1 }), h("span", { class: "sayi" }, String(e.divanGucu)), h("span", { class: "v2-gizli" }, ` ${m("panel.is.divanGucu")}`)) : null,
       e.akce ? h("span", { class: "v2-is-bedel" }, boyaliIkon("hazine", { boy: 1.1 }), h("span", { class: "sayi" }, sayi(e.akce)), h("span", { class: "v2-gizli" }, ` ${m("panel.is.akce")}`)) : null,
     );
+    if (onay && (onayBekleyen.get(anahtar) ?? 0) > Date.now()) d.dataset.onay = "1";
     const k = A.kararBilgisi(e.tip);
     if (k.soz || aciklama) ipucu(d, () => [h("strong", { class: "v2-ipucu-baslik" }, k.ad), aciklama ? h("p", {}, aciklama) : null, k.soz ? h("p", { class: "v2-ipucu-not" }, k.soz) : null]);
     return d;
@@ -281,7 +296,7 @@ export function panellerKur(A, B) {
   function kardesHali(x) {
     if (!x.hayatta) return x.olum ? m("panel.kardes.olduNe", { neden: x.olum }) : m("durum.olu");
     if (x.durum === "hukumdar") return x.konumAd ? m("durum.ordu", { il: x.konumAd }) : m("durum.hukumdar");
-    if (x.durum === "surgun") return x.emanet ? m("durum.emanet") : m("durum.surgun", { saray: x.sarayAd ?? "" });
+    if (x.durum === "surgun") return x.emanet ? (x.sarayAd ? m("durum.emanetSaray", { saray: x.sarayAd }) : m("durum.emanet")) : m("durum.surgun", { saray: x.sarayAd ?? "" });
     return m("durum.tutsak", { tutan: x.tutanAd ?? "" });
   }
 
@@ -338,11 +353,14 @@ export function panellerKur(A, B) {
       const t = o.tahmin(e.ham.hedef);
       const gun = o.gun("sefer", e.ham.hedef);
       const ton = !t ? "notr" : t.oran >= 1.15 ? "iyi" : t.oran >= 0.9 ? "notr" : "kotu";
+      // Kardeşle ahit varken onun iline sefer ahdi bozar: bedel önceden yazılır, düğme iki tık ister.
+      const ab = o.ahitBozar?.(e.ham.hedef) ?? null;
+      const bedel = ab ? m("panel.ordu.ahitBozar", { kardes: ab.kardesAd, hanedan: isaretli(ab.hanedan), ulema: isaretli(ab.ulema) }) : null;
       return h(
         "li",
         { class: "v2-sefer" },
-        is(e, { aciklama: t ? m("panel.ordu.tahmin", { saldiri: sayi(t.saldiri), savunma: sayi(t.savunma) }) : null }),
-        h("div", { class: "v2-cipler" }, t ? h("span", { class: ["v2-cip", `v2-cip-${ton}`, "sayi"] }, m("panel.ordu.oran", { n: sayi(t.oran) })) : null, t?.kusatma ? cip("kusatma", m("panel.ordu.kusatmaGerekir")) : null, gun ? h("span", { class: "v2-cip sayi" }, m("panel.gun", n_(gun))) : null),
+        is(e, { aciklama: t ? m("panel.ordu.tahmin", { saldiri: sayi(t.saldiri), savunma: sayi(t.savunma) }) : null, onay: ab ? m("panel.ordu.ahitOnay") : null }),
+        h("div", { class: "v2-cipler" }, t ? h("span", { class: ["v2-cip", `v2-cip-${ton}`, "sayi"] }, m("panel.ordu.oran", { n: sayi(t.oran) })) : null, t?.kusatma ? cip("kusatma", m("panel.ordu.kusatmaGerekir")) : null, gun ? h("span", { class: "v2-cip sayi" }, m("panel.gun", n_(gun))) : null, ab ? h("span", { class: "v2-cip v2-cip-kotu" }, bedel) : null),
       );
     });
     const intikal = tip("intikal");
@@ -354,7 +372,7 @@ export function panellerKur(A, B) {
         "div",
         { class: "v2-divan-gucu" },
         boyaliIkon("ordu", { boy: 2.25 }),
-        h("div", {}, h("strong", { class: "sayi" }, m("panel.boluk", n_(sayi(o.asker), { adet: o.asker })), o.tavan ? ` / ${sayi(o.tavan)}` : ""), o.tavan ? olcek(o.asker, { enCok: o.tavan, ton: "notr" }) : null, h("p", { class: "v2-panel-ozet-alt" }, [o.konumAd ? m("panel.ordu.konum", { il: o.konumAd }) : m("panel.ordu.konumYok"), o.ucretli ? m("panel.ordu.ucretli", n_(o.ucretli)) : null, o.bezginlik ? m("panel.ordu.bezginlik", { n: sayi(o.bezginlik) }) : null].filter(Boolean).join(" · "))),
+        h("div", {}, h("strong", { class: "sayi" }, m("panel.boluk", n_(sayi(o.asker), { adet: o.asker }))), o.tavan ? h("p", { class: "v2-panel-ozet-alt" }, m("panel.ordu.tavan", { n: sayi(o.tavan) })) : null, o.tavan ? olcek(Math.min(o.asker, o.tavan), { enCok: o.tavan, ton: "notr" }) : null, h("p", { class: "v2-panel-ozet-alt" }, [o.konumAd ? m("panel.ordu.konum", { il: o.konumAd }) : m("panel.ordu.konumYok"), o.ucretli ? m("panel.ordu.ucretli", n_(o.ucretli)) : null, o.bezginlik ? m("panel.ordu.bezginlik", { n: sayi(o.bezginlik) }) : null].filter(Boolean).join(" · "))),
       ),
       engelNotu(),
       o.hukumdar && o.duruslar.length

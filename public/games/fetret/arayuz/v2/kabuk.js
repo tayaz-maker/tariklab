@@ -12,7 +12,7 @@ import { cekmeceKur } from "./cekmece.js";
 import { panellerKur } from "./paneller.js";
 import { pencereKur } from "./pencere.js";
 import { haritaBolumuKur, haritaModuluYukle } from "./harita-bolmesi.js";
-import { DIL_ANAHTARI, dil, m } from "./metin.js";
+import { DIL_ANAHTARI, PORTAL_DIL_ANAHTARI, dil, m } from "./metin.js";
 
 const BILDIRIM_SURESI = 5200;
 /** "Hareketi azalt" tercihi (Ayarlar penceresi): html[data-hareket="az"] canlandırmaları kapatır. */
@@ -148,7 +148,11 @@ function bildirimAlaniKur(kok) {
   const bildir = (metin, tur = "notr") => {
     if (!metin) return;
     const b = { metin, tur };
-    if (alan.dataset.yer === "yok") return beklet(b);
+    // Sırada bekleyen eski balon varken yenisi öne geçmez (kısa yeni balon dar yere sığıp eskinin önüne düşüyordu).
+    if (alan.dataset.yer === "yok" || kuyruk.length) {
+      beklet(b);
+      return bosalt();
+    }
     // Yer var: yeni balon hemen görünür, üçten fazlaysa en eskisi kalkar.
     while (alan.children.length >= BILDIRIM_EN_COK) kaldir(alan.firstElementChild, false);
     if (!goster(b)) beklet(b);
@@ -208,6 +212,12 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     }
     location.replace(adres.href);
   }
+  // Sitenin üst çubuğundaki dil düğmesi (TR/EN/PL) oyunu da çevirsin: aynı kökenli üst sayfa tercihi yazınca bu
+  // belgeye "storage" olayı gelir. Oyun sürüyorsa otomatik kayda alınıp yeni dille sürdürülür (diliDegistir).
+  window.addEventListener("storage", (e) => {
+    if (e.key !== PORTAL_DIL_ANAHTARI || !["tr", "en", "pl"].includes(e.newValue) || e.newValue === dil()) return;
+    diliDegistir(e.newValue);
+  });
 
   let oyun = null; // oyun ekranının parçaları
   let sonAyar = null;
@@ -227,7 +237,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       // Kayıtlı oyun açılış ekranından da açılır: otomatik kayıt ("otomatik") ya da dolu bir yuva.
       dilDegistir: diliDegistir,
       yukle: (yuva) => {
-        const r = yuva === "otomatik" ? A.otomatikYukle() : A.kayitYukle(yuva);
+        const r = yuva === "otomatik" ? A.otomatikYukle() : yuva === "onceki" ? A.otomatikYukle(true) : A.kayitYukle(yuva);
         if (r.tamam) {
           sonAyar = null;
           oyunEkrani();

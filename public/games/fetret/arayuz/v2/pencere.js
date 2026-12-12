@@ -230,12 +230,13 @@ export function pencereKur(A, katman, B) {
         ),
       ),
       h("div", { class: "v2-olcek-satir v2-olcek-buyuk" }, h("strong", { class: "sayi" }, m(x.tur === "disguc" ? "kisi.yakinlik" : "kisi.sadakat", { n: x.sadakat })), B.olcek(x.sadakat, { ton: B.sadakatTonu(x.sadakat) })),
+      dokum && x.tur !== "disguc" ? h("p", { class: "v2-panel-not" }, m("kisi.hedefNot", { n: x.sadakat, hedef: sayi(dokum.toplam) })) : null,
       dokum
         ? h(
             "table",
             { class: "v2-dokum v2-dokum-acik" },
             h("caption", {}, m("kisi.neden")),
-            h("tbody", {}, dokum.kalemler.map((k) => h("tr", {}, h("th", { scope: "row" }, k.ad), h("td", { class: ["sayi", (k.deger ?? 0) < 0 ? "etki-eksi" : (k.deger ?? 0) > 0 ? "etki-arti" : ""] }, k.carpan !== undefined ? `×${sayi(k.carpan)}` : isaretli(k.deger)))), h("tr", { class: "v2-dokum-toplam" }, h("th", { scope: "row" }, m("ust.toplam")), h("td", { class: "sayi" }, sayi(dokum.toplam)))),
+            h("tbody", {}, dokum.kalemler.map((k) => h("tr", {}, h("th", { scope: "row" }, k.ad), h("td", { class: ["sayi", (k.deger ?? 0) < 0 ? "etki-eksi" : (k.deger ?? 0) > 0 ? "etki-arti" : ""] }, k.carpan !== undefined ? `×${sayi(k.carpan)}` : isaretli(k.deger)))), h("tr", { class: "v2-dokum-toplam" }, h("th", { scope: "row" }, m("kisi.hedefToplam")), h("td", { class: "sayi" }, sayi(dokum.toplam)))),
           )
         : null,
       x.ozellikler.length ? h("ul", { class: "v2-satirlar" }, x.ozellikler.map((o) => h("li", {}, h("strong", {}, o.ad), o.aciklama ? ` ${o.aciklama}` : ""))) : null,

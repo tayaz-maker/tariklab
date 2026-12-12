@@ -71,8 +71,9 @@ export function secimEkraniKur(A, { basla, yukle = null, onceki = null, dilDegis
   function kayitBolumu() {
     if (!yukle || !A.kayitVar) return null;
     const otomatik = A.otomatikKayit();
+    const onceki = A.oncekiKayit?.() ?? null;
     const yuvalar = A.kayitlar().filter((y) => y.dolu);
-    if (!otomatik && !yuvalar.length) return null;
+    if (!otomatik && !onceki && !yuvalar.length) return null;
     const kayitBaslikId = kimlik("secim-kayit");
     const kayitHata = h("p", { class: "v2-hata", role: "alert", hidden: true });
     const satir = (anahtar, ad, y, birincil) =>
@@ -106,7 +107,7 @@ export function secimEkraniKur(A, { basla, yukle = null, onceki = null, dilDegis
       "section",
       { class: "v2-secim-kayitlar", "data-is": "secim-kayitlar", "aria-labelledby": kayitBaslikId },
       h("h2", { id: kayitBaslikId, class: "v2-secim-kayit-baslik" }, m("secim.kayitlar")),
-      h("ul", { class: "v2-kayitlar" }, otomatik ? satir("otomatik", m("secim.otomatik"), otomatik, true) : null, yuvalar.map((y) => satir(y.yuva, m("secim.yuva", { n: y.yuva }), y, false))),
+      h("ul", { class: "v2-kayitlar" }, otomatik ? satir("otomatik", m("secim.otomatik"), otomatik, true) : null, onceki ? satir("onceki", m("secim.onceki"), onceki, !otomatik) : null, yuvalar.map((y) => satir(y.yuva, m("secim.yuva", { n: y.yuva }), y, false))),
       kayitHata,
     );
   }
@@ -138,7 +139,7 @@ export function secimEkraniKur(A, { basla, yukle = null, onceki = null, dilDegis
   function kart(s) {
     const b = s.baslangic;
     const t = S.sehzade[s.id] ?? { tarihOzeti: null, senaryo: {} };
-    const yer = b.ilSayisi > 0 ? (b.konumAd ?? b.iller[0]) : b.sarayAd ? m("secim.saray", { saray: b.sarayAd }) : m("secim.topraksiz");
+    const yer = b.ilSayisi > 0 ? (b.konumAd ?? b.iller[0]) : b.emanet && b.sarayAd ? m("durum.emanetSaray", { saray: b.sarayAd }) : b.sarayAd ? m("secim.saray", { saray: b.sarayAd }) : m("secim.topraksiz");
     const secDugmesi = h(
       "button",
       { type: "button", class: "dgm v2-kart-sec", role: "radio", "aria-checked": "false", "data-is": `sec-${s.id}`, onclick: () => sec(s.id, true) },

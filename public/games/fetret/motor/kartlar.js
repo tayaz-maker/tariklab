@@ -91,6 +91,21 @@ function olaySun(durum, veri, p, kart) {
   if (sec) kartSec(durum, veri, kart.id, sec.id, p);
 }
 
+/**
+ * Açılış: oyunun ilk günü koşulu tutan tetikli olaylar (Ankara'dan Haber gibi) oyuncuya oyun açılırken gelir ve mevsim
+ * kartlarının önüne geçer; oyun tarihî açılışla başlar, ilk gün beklenmez. Yalnız oyuncu için ve zarsız işler (rakipler
+ * kendi olaylarını yine ilk gün alır): tohumlu oyunların zar dizisi değişmez.
+ */
+export function acilisOlaylari(durum, veri) {
+  const p = durum.oyuncu;
+  if (durum.sonuc || !durum.sehzadeler[p]?.hayatta) return [];
+  const once = durum.bekleyen.length;
+  const kanca = { uygunMu: (q, kart) => q === p && olayUygun(durum, veri, q, kart), sun: (q, kart) => kartiSun(durum, veri, kart) };
+  const cikan = tetiklileriIsle(durum, veri, kanca);
+  if (durum.bekleyen.length > once) durum.bekleyen.unshift(...durum.bekleyen.splice(once));
+  return cikan;
+}
+
 /** Günlük olay işleyişi: tetikli olaylar, vakti gelen gecikmeli olaylar, sonra rastgele olay zarı (bütün şehzadeler için). */
 export function olayGunu(durum, veri) {
   const kanca = { uygunMu: (p, kart) => olayUygun(durum, veri, p, kart), sun: (p, kart) => olaySun(durum, veri, p, kart) };

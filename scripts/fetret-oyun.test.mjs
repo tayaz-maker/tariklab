@@ -24,7 +24,9 @@ function bitmisOyunuDenetle(d, ayar) {
   assert.equal(d.mod, ayar.mod);
   assert.ok(d.tur <= 44);
   if (d.sonuc.durum === "fetret") assert.equal(d.tur, 44, "fetret sonucu ancak 1413 yazı bitince yazılır");
-  if (d.sonuc.durum === "zafer") assert.deepEqual(M.yasayanlar(d), [ayar.sehzade]);
+  // Ana hedef zaferinde (alt: "hedef") kardeş hayatta kalabilir: "taht kavgası fiilen bitti" (motor/kardes.js).
+  if (d.sonuc.durum === "zafer" && d.sonuc.alt === "hedef") assert.deepEqual(M.yasayanlar(d), d.sonuc.yasayan);
+  else if (d.sonuc.durum === "zafer") assert.deepEqual(M.yasayanlar(d), [ayar.sehzade]);
   if (d.sonuc.durum === "olum") assert.equal(d.sehzadeler[ayar.sehzade].hayatta, false);
   assert.deepEqual(M.eylemler(d, veri), [], "biten oyunda eylem kalmamalı");
   assert.equal(M.turuBitir(d, veri).sonuc.tamam, false);
@@ -158,7 +160,8 @@ test("rakip yapay zekâ: cephe seçer, yürür, kuşatır, yardıma koşar, tert
   for (const sehzade of SEHZADELER) {
     for (const mod of MODLAR) {
       // Akın gibi seyrek işler her tohumda çıkmaz; takım, hepsinin görüldüğü tohumlardan seçilmiştir.
-      for (const i of [0, 4]) {
+      // (Aralık 2026: açılış olayları ve Timur elçisinin kışa alınması zar dizisini kaydırdı; 4 yerine 2.)
+      for (const i of [0, 2]) {
         const d = M.botOyunu(veri, { sehzade, mod, tohum: `rakip-${i}` });
         oyun++;
         // Yalnız rakiplerin (oyuncu olmayan şehzadelerin) işleri sayılır.

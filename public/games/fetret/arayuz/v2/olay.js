@@ -98,6 +98,41 @@ function secenekDugmesi(s, sec) {
   return dugme;
 }
 
+/** Yayın adı: künyesi tırnakla başlayan (yazarsız madde) kaynaklar anahtarın önekinden okunur. */
+const YAYIN = [
+  ["WP-", () => m("olay.yayin.wp")],
+  ["TDV-", () => m("olay.yayin.tdv")],
+  ["KURE-", () => m("olay.yayin.kure")],
+  ["BRITANNICA-", () => m("olay.yayin.britannica")],
+  ["TUBITAK-", () => m("olay.yayin.tubitak")],
+  ["BIYOGRAFYA-", () => m("olay.yayin.biyografya")],
+  ["HT-", () => m("olay.yayin.ht")],
+  ["DP-", () => m("olay.yayin.dp")],
+];
+
+/**
+ * Olay penceresinin özet satırında kaynağın okunur kısa adı: "Keskin 2014", "Uzunçarşılı", "Wikipedia". Ham anahtar
+ * ("TTK-BELLETEN-KESKIN-2014") oyuncuya kod gibi görünüyordu; tam künye açılan listede kalır.
+ */
+export function kaynakKisaAdi(k) {
+  const anahtar = String(k?.anahtar ?? "");
+  const kunye = String(k?.kunye ?? "").trim();
+  // Yayın yılı yalnız anahtarın sonunda ayrı duruyorsa ("…-KESKIN-2014", "ELAM2011"); "DP-BIZANS1403" konunun yılıdır.
+  const yil = anahtar.match(/-(\d{4})[A-Z]?$/)?.[1] ?? anahtar.match(/^[A-Z]+(\d{4})$/)?.[1] ?? null;
+  const yazar = kunye && !/^["“]/.test(kunye) ? kunye.split(",")[0].trim() : "";
+  // Yazar adı: "İsmail Hakkı Uzunçarşılı", "İ. H. Uzunçarşılı", "Paul Wittek" → soyadı. Cümle gibi uzun baş (yazarsız
+  // künye) yazar sayılmaz.
+  if (yazar && yazar.split(/\s+/).length <= 4 && !/['’]/.test(yazar)) {
+    const soyad = yazar.split(/\s+/).pop();
+    return yil ? `${soyad} ${yil}` : soyad;
+  }
+  const yayin = YAYIN.find(([on]) => anahtar.startsWith(on));
+  return yayin ? yayin[1]() : anahtar;
+}
+
+/** TTK yayınları önce (projenin esas kaynağı), ikincil ansiklopediler sonda. */
+const kaynakSirasi = (k) => (String(k.anahtar).startsWith("TTK-") ? 0 : /^(WP|TUBITAK|BIYOGRAFYA|KURE|HT)-/.test(String(k.anahtar)) ? 2 : 1);
+
 function tarihteNotu(karar) {
   if (karar.tip !== "kart" && !karar.olay) return null;
   let rozet;
@@ -105,19 +140,19 @@ function tarihteNotu(karar) {
   else if (karar.etiket === "alternatif") rozet = [ikon("guven-k"), m("olay.alternatif")];
   else if (karar.celiski) rozet = [ikon("guven-b"), m("olay.celiski")];
   else rozet = [ikon("guven-a"), m("olay.tarihte")];
-  const kaynaklar = karar.kaynaklar ?? [];
+  const kaynaklar = (karar.kaynaklar ?? []).filter((k) => !k.kurgu).sort((x, y) => kaynakSirasi(x) - kaynakSirasi(y));
   const not = karar.kaynakNotu ?? karar.olay?.not ?? null;
   if (!not && !kaynaklar.length) return h("p", { class: ["guven", "v2-tarihte-tek", karar.kurgu || karar.etiket === "alternatif" ? "guven-k" : null] }, rozet);
   return h(
     "details",
     { class: "v2-tarihte" },
-    h("summary", { class: ["guven", karar.kurgu || karar.etiket === "alternatif" ? "guven-k" : null] }, rozet, kaynaklar.length ? h("span", { class: "v2-tarihte-kisa" }, kaynaklar.map((k) => k.anahtar).join(" · ")) : null),
+    h("summary", { class: ["guven", karar.kurgu || karar.etiket === "alternatif" ? "guven-k" : null] }, rozet, kaynaklar.length ? h("span", { class: "v2-tarihte-kisa" }, [...new Set(kaynaklar.map(kaynakKisaAdi))].join(" · ")) : null),
     not ? h("p", {}, not) : null,
     kaynaklar.length
       ? h(
           "ul",
           { class: "v2-kaynaklar-liste", "aria-label": m("olay.kaynaklar") },
-          kaynaklar.map((k) => h("li", {}, h("span", { class: "v2-kaynak-anahtar" }, k.anahtar), k.kunye ? (k.url ? h("a", { href: k.url, target: "_blank", rel: "noopener noreferrer" }, k.kunye) : h("span", {}, k.kunye)) : null)),
+          kaynaklar.map((k) => h("li", {}, h("span", { class: "v2-kaynak-anahtar" }, kaynakKisaAdi(k)), k.kunye ? (k.url ? h("a", { href: k.url, target: "_blank", rel: "noopener noreferrer" }, k.kunye) : h("span", {}, k.kunye)) : null)),
         )
       : null,
   );

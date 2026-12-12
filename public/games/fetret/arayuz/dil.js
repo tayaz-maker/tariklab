@@ -12,6 +12,8 @@ export { DILLER, KAYNAK_DIL, YEREL, dilGecerli };
  * (`veri/ceviri/<dil>.json`, durum-adaptoru.js > icerikCevirisiUygula).
  */
 export const DIL_ANAHTARI = "tariklab.fetret.dil";
+/** Sitenin (portal) dil tercihi: src/lib/i18n.ts LANG_KEY. Oyun bunu okur, yazmaz. */
+export const PORTAL_DIL_ANAHTARI = "tariklab.language";
 const ANAHTAR = DIL_ANAHTARI;
 let sozlukler = { [KAYNAK_DIL]: {} };
 let cevirici = ceviriciOlustur(sozlukler, KAYNAK_DIL);
@@ -22,12 +24,15 @@ export async function dilYukle(oku, { sorgu = "", depo = null } = {}) {
   sozlukler = Object.fromEntries(DILLER.map((d, i) => [d, yuklenen[i]]));
   const istenen = new URLSearchParams(sorgu).get("dil");
   let kayitli = null;
+  let portal = null;
   try {
     kayitli = depo?.getItem(ANAHTAR) ?? null;
+    portal = depo?.getItem(PORTAL_DIL_ANAHTARI) ?? null;
   } catch {
     kayitli = null;
   }
-  dilSec(dilGecerli(istenen) ? istenen : dilGecerli(kayitli) ? kayitli : KAYNAK_DIL);
+  // Oyunda dil hiç seçilmediyse sitenin (TarikLab üst çubuğu) dili geçerlidir.
+  dilSec(dilGecerli(istenen) ? istenen : dilGecerli(kayitli) ? kayitli : dilGecerli(portal) ? portal : KAYNAK_DIL);
   return cevirici.dil;
 }
 

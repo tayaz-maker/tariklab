@@ -2015,3 +2015,17 @@ Site-wide file (`public/sw.js`); the only path added is `/games/fetret/`. Web on
 - **Settings banner:** `sizes` now matches the 26rem window (23rem), so a 2x desktop screen downloads the 960 px file instead of `@2x`.
 - **Gameplay/rules:** unchanged. Save format unchanged.
 - Native follow-up: no.
+
+## 2026-12-11 — FETRET: playtest fixes (opening order, map labels, pact warning, autosave, site language)
+
+FETRET 1402-1413 (`public/games/fetret/`, played at `/oyna/fetret`). Web only; a later native FETRET must carry the same rules.
+
+- **Opening:** day-one dated events (Ankara'dan Haber) now reach the player when the game opens, ahead of the season cards (`motor/kartlar.js acilisOlaylari`, player only, no dice). Timur's envoy (`timur_elcisi`) moves to winter 1402 (`kosul.tarih` 1402-11-01..1403-03-31), matching `kr.timur_yarliklari` (Dec 1402–Jan 1403) and the card's own "wintering" text.
+- **Text:** Kaçış Yolu says Süleyman went "through Bursa on to Rumelia" (TR/EN/PL); Musa's start and status read "Timur's hostage, held at the court of Germiyan" everywhere (was three different texts).
+- **Map (canvas):** uncertain names lose the visible "?" and get a dotted underline (legend updated); the 1402/1409 route labels name who crossed ("1402 · Süleyman").
+- **Interface:** top-bar legitimacy shows whole numbers; army panel explains the recruiting limit instead of "33 / 32"; loyalty window shows the current value and the value it drifts toward; event sources show readable short names (Keskin 2014 · Uzunçarşılı) with TTK first; a campaign that breaks a pact with a brother shows the cost and needs a second press; a newer toast no longer jumps ahead of a queued older one.
+- **Saves:** starting a new game moves the old autosave to "Previous game (autosave)" instead of overwriting it; loading it swaps the two.
+- **Language:** with no in-game choice the game follows the site language (`tariklab.language`), and the site's TR/EN/PL toggle now switches a running game (autosave, reload in the new language).
+- **Tests:** `fetret-olay` (old-save migration with the opening event), `fetret-oyun` (main-goal victory may leave a brother alive; rival seed set re-picked after the dice shift).
+- **Gameplay/rules:** opening event order and Timur envoy timing changed as above. Save format unchanged (old saves load).
+- Native follow-up: yes (opening events, envoy timing, autosave rule).

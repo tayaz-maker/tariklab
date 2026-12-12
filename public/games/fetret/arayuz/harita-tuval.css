@@ -265,13 +265,8 @@
 }
 
 .ht-lejant-belirsiz {
-  width: 30px;
-  height: auto;
-  border-top: 0;
-  font-weight: 600;
-  font-style: normal;
-  text-align: center;
-  color: var(--renk-murekkep);
+  height: 0;
+  border-top: 2px dotted var(--renk-murekkep);
 }
 
 .ht-lejant-yol {
