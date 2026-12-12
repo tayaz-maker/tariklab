@@ -1017,7 +1017,7 @@
   "v2.harita.kipAd.sadakat": "Loyalty",
   "v2.harita.kipAciklama.sadakat": "How loyal is the province's bey to you? Crimson is cold, tile blue is loyal.",
   "v2.harita.kipAd.gelir": "Revenue",
-  "v2.harita.kipAciklama.gelir": "The province's tax revenue; devastation lowers it.",
+  "v2.harita.kipAciklama.gelir": "The province's tax revenue; devastation lowers it. The edge wash and hatching show who owns it.",
   "v2.harita.kipAd.kale": "Fortress",
   "v2.harita.kipAciklama.kale": "Wall level, unrest and sieges.",
   "v2.harita.kipAd.arazi": "Terrain",

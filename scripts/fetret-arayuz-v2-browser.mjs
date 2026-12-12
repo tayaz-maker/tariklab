@@ -160,6 +160,36 @@ try {
     const ad = `${gorunum.width}px`;
     const kapat = sayfa.getByRole("button", { name: /haritaya bak/i });
     if (await kapat.count()) await kapat.first().click();
+    // Harita: sahipsiz (bej) illerin lejant satırı; ülke adı oyun metniyle aynı yazılır; Gelir kipinde sahibin tonu kalır.
+    {
+      const sahne = () => sayfa.evaluate(() => document.querySelector(".harita-tuval").__sahne());
+      const s0 = await sahne();
+      const ulkeAdlari = s0.yazilar.filter((y) => y.tur === "ulke").map((y) => y.metin);
+      assert.ok(ulkeAdlari.includes("DULKADIR") && !ulkeAdlari.includes("DULKADİR"), `${ad}: haritada "Dulkadır" yazılır (${ulkeAdlari.join(", ")})`);
+      const sahipsiz = s0.isaretler.filter((i) => i.il && i.kale !== null && i.guc === "").length;
+      assert.ok(sahipsiz > 0, `${ad}: açılışta sahipsiz il vardır`);
+      await sayfa.evaluate(() => {
+        const g = document.querySelector(".h3-gucler");
+        if (!g.open) g.querySelector("summary").click();
+      });
+      await sayfa.waitForSelector('[data-is="sahipsiz-lejant"]', { state: "attached", timeout: 3000 });
+      const lejant = await sayfa.evaluate(() => {
+        const el = document.querySelector('[data-is="sahipsiz-lejant"]');
+        return el ? { gizli: el.hidden, metin: el.textContent, ornek: Boolean(el.querySelector(".ht-lejant-bos")) } : null;
+      });
+      assert.ok(lejant && !lejant.gizli && lejant.ornek && lejant.metin.includes(String(sahipsiz)), `${ad}: Güçler listesinde "Sahipsiz" satırı il sayısıyla durur (${JSON.stringify(lejant)}, beklenen ${sahipsiz})`);
+      await sayfa.locator('.v2-harita-kip[data-mod="gelir"]').click();
+      await sayfa.waitForFunction(() => document.querySelector(".harita-tuval").__sahne().mod === "gelir");
+      const g = await sahne();
+      const iller = new Set(g.isaretler.filter((i) => i.il).map((i) => i.il));
+      assert.ok(g.sinirlar.some((x) => (x.bant[0] && iller.has(x.a)) || (x.bant[1] && iller.has(x.b))), `${ad}: Gelir kipinde il sınırlarında sahibin renk bandı kalır`);
+      await sayfa.locator('.v2-harita-kip[data-mod="sadakat"]').click();
+      await sayfa.waitForFunction(() => document.querySelector(".harita-tuval").__sahne().mod === "sadakat");
+      assert.ok((await sahne()).sinirlar.every((x) => !x.bant[0] && !x.bant[1]), `${ad}: öteki ısı kiplerinde sahip bandı yoktur`);
+      await sayfa.locator('.v2-harita-kip[data-mod="siyasi"]').click();
+      await sayfa.waitForFunction(() => document.querySelector(".harita-tuval").__sahne().mod === "siyasi");
+      if (gorunum.width < 900) await sayfa.evaluate(() => document.querySelector(".h3-gucler").removeAttribute("open"));
+    }
     const sekme = async (id) => {
       // Oyuncunun yolu: masaüstünde yan sekme; telefonda alt gezinti, orada yoksa "Daha fazla" listesi.
       // Telefonda açık panelin düğmesine yeniden basmak çekmeceyi kapatır: panel zaten açıksa dokunulmaz.

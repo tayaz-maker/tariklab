@@ -333,7 +333,7 @@ const ULKELER = {
     ['karesi_saruhan', '-saruhan_germiyan', 'aydin_saruhan', '-kiyi_saruhan'],
     ['kiyi_mentese', '-mentese_hamid', 'mentese_germiyan', 'aydin_mentese'],
   ] },
-  dulkadir: { ad: 'Dulkadir', tur: 'saray', halkalar: [['-dogu_dulkadir', 'dulkadir_memluk', 'dulkadir_karaman',
+  dulkadir: { ad: 'Dulkadır', tur: 'saray', halkalar: [['-dogu_dulkadir', 'dulkadir_memluk', 'dulkadir_karaman',
     '-sivas_dulkadir']] },
   macaristan: { ad: 'Macaristan', tur: 'cevre', halkalar: [['kenar_macaristan', 'macaristan_bogdan', '-eflak_macaristan',
     'sirbistan_macaristan', 'bosna_macaristan']] },
@@ -421,7 +421,11 @@ const DENIZ_YOLLARI = [
 const GECILMEZ = [];
 
 // Kenara taşan yazıların elle verilen x konumu (harita birimi).
-const ETIKET_X = { ulke: { bosna: 44, trabzon: 1158, dogu: 1128 }, deniz: { Adriyatik: 62 } };
+const ETIKET_X = { ulke: { bosna: 44, trabzon: 1158 }, deniz: { Adriyatik: 62 } };
+// Elle konan yazı noktaları: Doğu beylikleri haritanın doğu kenarındaki dar şerittir, adı Dulkadır'ın adına binmesin diye
+// şeridin ortasına alınır (yazı orada dikine akar: fetret-harita-v3-uret.py YAZI_ELLE); Boğdan'ın adı ülkenin en geniş
+// yerine oturur.
+const ETIKET_NOKTA = { dogu: [1168, 575], bogdan: [566, 47] };
 
 // ---------------------------------------------------------------------------
 // Kurulum yardımcıları
@@ -603,6 +607,7 @@ export function haritaUret() {
   for (const d of DENIZ_YOLLARI) harita.denizYollari.push({ ad: d.ad, uclar: d.uclar, cizgi: d.cizgi.map(noktaCoz).map(izdus) });
   // Harita kenarına taşan yazılar: etiketin x'i elle içeri alınır (eskiden harita.json'da elle düzeltiliyordu).
   for (const [id, x] of Object.entries(ETIKET_X.ulke)) harita.ulkeler[id].etiket[0] = x;
+  for (const [id, nokta] of Object.entries(ETIKET_NOKTA)) harita.ulkeler[id].etiket = [...nokta];
   for (const [ad, x] of Object.entries(ETIKET_X.deniz)) harita.denizler.find((d) => d.ad === ad).etiket[0] = x;
   return harita;
 }

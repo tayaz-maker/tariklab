@@ -86,6 +86,25 @@ test("pişirme güncel: döşemeler şimdiki harita verisinden; oyunun okuduğu 
   assert.deepEqual(OYUN.bolgeler.map((b) => b.id).sort(), Object.keys(HT.iller).sort(), "oyunun her ili haritada");
 });
 
+test("ülke adları: oyun metniyle aynı yazım; komşu ülkelerin adları birbirine binmeyecek kadar ayrı", () => {
+  // Oyun metni "Dulkadır" yazar (oyun_verisi, kartlar): haritada "Dulkadir" kalmamalı.
+  assert.equal(HT.ulkeler.dulkadir.ad, "Dulkadır");
+  assert.equal(HT.sanat.gucler.dulkadir.kisa, "Dulkadır");
+  assert.match(OYUN.aktorler.find((a) => a.id === "dulkadir").ad, /^Dulkadır/);
+  // Yazı ekranda sabit boydadır: en uzak görünümde bir ülke adı yaklaşık 150 harita birimi yer tutar. İki ülkenin yazı
+  // noktası aynı satırda bu kadar yakınsa adlar üst üste gelir ("Dulkadır" ile "Doğu beylikleri" böyleydi).
+  const noktalar = Object.entries(HT.ulkeler).flatMap(([id, u]) => (u.etiketler ?? [{ nokta: u.etiket }]).map((e) => ({ id, nokta: e.nokta })));
+  for (const a of noktalar)
+    for (const b of noktalar) {
+      if (a.id >= b.id) continue;
+      const [dx, dy] = [Math.abs(a.nokta[0] - b.nokta[0]), Math.abs(a.nokta[1] - b.nokta[1])];
+      assert.ok(dx >= 90 || dy >= 20, `${a.id} ile ${b.id} adları aynı satırda ve yakın (${dx.toFixed(0)} x ${dy.toFixed(0)})`);
+    }
+  // Yazı noktası haritanın görünen alanındadır (kenardan taşan ad okunmaz).
+  const [gx, gy, gw, gh] = HT.gorunum;
+  for (const { id, nokta } of noktalar) assert.ok(nokta[0] > gx + 20 && nokta[0] < gx + gw - 20 && nokta[1] > gy + 20 && nokta[1] < gy + gh - 20, `${id} adının noktası görünen alanda (${nokta})`);
+});
+
 test("döşemeler: üç düzey eksiksiz, 512 px WebP, bütçede; fazladan dosya yok", () => {
   const { boy, klasor, seviyeler } = T.doseme;
   assert.equal(boy, 512);

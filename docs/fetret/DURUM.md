@@ -360,6 +360,14 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   dokununca kişi penceresi açılır. Geniş ekranda balonlar ekranın ortasında değil, haritanın panele bakan kenarında,
   kardeş şeridinin üstünde durur (`kabuk.js` `haritaKenari`). Aynı ana yığılan balonlar en az 0,9 sn arayla art arda
   görünür (`BILDIRIM_ARALIK`); bir günün haberlerinden en çok dördü balon olur (eskiden iki). Kural değişmedi.
+- Harita okunurluğu: Güçler listesinde "Sahipsiz" satırı (boyasız parşömen örneği ve sahipsiz il sayısı; hiç yoksa
+  gizli). Ülke adı haritada da "Dulkadır" (oyun metniyle aynı). "Doğu beylikleri" yazısı doğu kenarındaki dar şeridin
+  ortasında, şerit boyunca akar; "Dulkadır" ile aynı satırda değildir. "Boğdan" ülkenin en geniş yerinde düz durur.
+  Gelir kipinde sahibin rengi ton olarak kalır: devlet sınırı boyunca renk bandı ve sahibin deseni gelir rampasının
+  üstüne çizilir (öteki ısı kipleri aynı). Veri: `harita.json`, `harita-v2.json`, `harita-v3.json` üretici kaynaklarıyla
+  birlikte elle güncellendi (`fetret-harita-uret.mjs` birebir üretir; `fetret-harita-v3-uret.py` Natural Earth
+  kaynakları olmadığı için burada koşulmadı, yaylar üreticinin formülüyle hesaplandı); `harita-tuval.json`
+  `fetret-harita-pisir.mjs` ile yeniden pişti, döşemeler bayt bayt aynı çıktı.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.

@@ -830,6 +830,10 @@ def renk_bantlari():
 YAZI_YARICAP = 620  # yayın yarıçapı; yazı yayın ortasında durur, uzaklaşınca (yazı küçülünce) daha düz görünür
 YAZI_KIRIS = 460    # yay uzunluğu: en uzak görünümde (mobil) en uzun bölge adı da sığsın
 YAZI_EGIM = 14      # derece; dik ülkelerde bile yazı bundan fazla eğilmez
+# Elle verilen yazı eğimi (derece): Doğu beylikleri haritanın doğu kenarında dar ve dik bir şerittir, adı şerit boyunca
+# aşağıdan yukarı akar (yatay yazınca Dulkadır'ın adına ve çerçeveye biner); Boğdan'ın adı düz durur (eğik yazı
+# Eflak sınırını kesiyordu).
+YAZI_ELLE = {"dogu": [-78.0], "bogdan": [0.0]}
 
 
 def bolge_yazi_yollari():
@@ -841,7 +845,7 @@ def bolge_yazi_yollari():
         g = yol_poligon(u["yol"])
         etiketler = u.get("etiketler") or [{"nokta": u["etiket"]}]
         yollar = []
-        for e in etiketler:
+        for sira, e in enumerate(etiketler):
             px, py = e["nokta"]
             yakin = g.intersection(Point(px, py).buffer(130))
             noktalar = np.array([c for parca in getattr(yakin, "geoms", [yakin]) if not parca.is_empty for c in parca.exterior.coords]) if not yakin.is_empty else np.zeros((0, 2))
@@ -854,6 +858,8 @@ def bolge_yazi_yollari():
                     ux, uy = -ux, -uy
                 aci = math.degrees(math.atan2(uy, ux))
             aci = max(-YAZI_EGIM, min(YAZI_EGIM, aci))
+            if k in YAZI_ELLE:
+                aci = YAZI_ELLE[k][sira]
             t = math.radians(aci)
             u_ = np.array([math.cos(t), math.sin(t)])
             n_ = np.array([-math.sin(t), math.cos(t)])  # aşağı bakan normal: yayın merkezi yazının altında
