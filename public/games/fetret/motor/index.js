@@ -33,7 +33,7 @@ export { ESIK, sadakatDokumu, sadakatHedefi, erisir, bogazAcik, gemiDostu } from
 export { KAN_BEDELI, FETVA_ESIGI, MERHAMET, fetvaEsigi, olumEtiketi, iddiaciSuruyor, esirOngorusu } from "./kardes.js";
 export { EN_AZ_SEFER_ASKERI, DURUSLAR, DURUS_ADI, AHIT_BOZMA, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, seferTahmini, yurtCarpani, tehditler } from "./savas.js";
 export { tertipTanimi, tertipBeklemesi, casusVar, casusRaporu, tertipHizi, kesifOlasiligi, tertipBasariOlasiligi, tertipSecenekleri, tertipMetni, tertipIletisi, sucOrtaklari } from "./tertip.js";
-export { AHIT_SURESI, AHIT_ADI, ahitDegerlendir } from "./ahit.js";
+export { AHIT_SURESI, AHIT_ADI, AHIT_KURALI, ahitDegerlendir, ahitleri, ittifakOrtagi, ahitCikariBitti } from "./ahit.js";
 export { DIVAN, divanArtisi, MALIYET, SALMA_CARPANI, kararBedeli, beklemeKalan, divanYeter, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi, TARAFTAR_BOLUGU } from "./eylemler.js";
 export { EKONOMI, UCRETLI, gelirDokumu, giderDokumu, dengeDestegi, ucretliSayisi, ucretliBedeli } from "./ekonomi.js";
 export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri, olayUygun } from "./kartlar.js";
@@ -77,7 +77,7 @@ export function yeniOyun(veri, ayar = {}) {
 /** Oyuncunun o an yapabileceği eylemler; her biri okunur metni ve sınıfıyla (ordu / divan / serbest). */
 export function eylemler(durum, veri) {
   if (durum.sonuc || durum.bekleyen.length) return [];
-  return gecerliEylemler(durum, veri, durum.oyuncu).map((e) => ({ ...e, sinif: veri.karar[e.tip].sinif, ad: veri.karar[e.tip].ad, divanGucu: kararBedeli(veri, e.tip, e), metin: eylemMetni(durum, veri, e) }));
+  return gecerliEylemler(durum, veri, durum.oyuncu).map((e) => ({ ...e, sinif: veri.karar[e.tip].sinif, ad: veri.karar[e.tip].ad, divanGucu: kararBedeli(veri, e.tip, e, durum, durum.oyuncu), metin: eylemMetni(durum, veri, e) }));
 }
 
 function eylemiAyikla(eylem) {

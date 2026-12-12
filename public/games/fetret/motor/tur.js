@@ -639,7 +639,9 @@ export function turBasi(durum, veri) {
   for (const p of veri.sehzadeSirasi) durum.turKaydi[p] = {};
   if (durum.sonuc) return;
   dunyaOlaylari(durum, veri, "bas");
-  konumlariDuzelt(durum, veri);
+  // Mevsim başındaki olay bir ahit bağlayıp kuşatmayı kaldırabilir (Kırşehir): elinde yalnız o kuşatma kalan hükümdar
+  // ilsiz ve kuşatmasız kalır; mevsim kapanışını beklemeden sürgüne düşer.
+  topraksizlar(durum, veri);
   if (sonucKontrol(durum, veri)) return;
   bekleyenleriAyikla(durum, veri);
   kartCek(durum, veri);

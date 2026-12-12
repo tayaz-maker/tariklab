@@ -5,7 +5,7 @@ import { askerKotasi, bedel, gecerliEylemler, orduTavani } from "./eylemler.js";
 import { bogazAcik } from "./sadakat.js";
 import { garnizonGucu, intikalHedefleri, muharebeGucu, seferHedefleri, seferTahmini, tahtSehri } from "./savas.js";
 import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
-import { ahitDegerlendir } from "./ahit.js";
+import { AHIT_KURALI, ahitCikariBitti, ahitDegerlendir } from "./ahit.js";
 import { enGucluRakip } from "./kosul.js";
 import { talepPrimi } from "./hizip.js";
 import { HEDEF, etkinHedef, hedefIli } from "./hedef.js";
@@ -112,7 +112,13 @@ export function seferEsigi(durum, veri, p, bolgeId, tahmin, ayar) {
     const z = veri.zorluk[durum.zorluk];
     esik += z.rakipEsik + (rakip === durum.oyuncu ? z.oyuncuyaEsik : 0);
   }
-  if (rakip && ahitBul(durum, p, rakip)) esik = durum.tur >= 36 ? Math.max(esik, 2) : 99;
+  const ahit = rakip ? ahitBul(durum, p, rakip) : null;
+  if (ahit) {
+    // Ahit bağlar; ama rakip, çıkarı bittiğinde (ortak tehdit kalktı, kendisi belirgin güçlü) açık bir üstünlükle ahdi bozmayı göze alır.
+    // Oyuncu yerine oynayan bot sözünde durur (denge ölçümü kuralı).
+    if (!ayar.oyuncuBotu && ahitCikariBitti(durum, veri, p, rakip)) esik = Math.max(esik, ahit.tur === "ittifak" ? AHIT_KURALI.ittifakEsik : AHIT_KURALI.esik);
+    else esik = durum.tur >= 36 ? Math.max(esik, 2) : 99;
+  }
   if (durum.bayraklar.kirsehir && rakip && durum.sehzadeler.suleyman.hayatta && [p, rakip].sort().join("-") === "mehmed-musa") esik += 1;
   return esik;
 }

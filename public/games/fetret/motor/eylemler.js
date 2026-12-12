@@ -12,7 +12,7 @@ import { hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat.js";
 import { DURUSLAR, DURUS_ADI, EN_AZ_SEFER_ASKERI, hucumYap, intikalHedefleri, seferHedefleri, yuruyusBaslat, yuruyusIptal } from "./savas.js";
 import { esirDus, kardesKani, saliver, zindandanKac } from "./kardes.js";
 import { tertipBaslat, tertipGecerli, tertipIletisi, tertipMetni, tertipSecenekleri, tertipUygula } from "./tertip.js";
-import { AHIT_ADI, ahitDegerlendir, ahitKur, aralarindaKusatma } from "./ahit.js";
+import { AHIT_ADI, AHIT_KURALI, ahitDegerlendir, ahitKur, ahitleri, aralarindaKusatma, ittifakOrtagi } from "./ahit.js";
 import { eHali, iHali, inHali } from "./dil.js";
 import { turBasiGunu } from "./cekirdek/mevsim-koprusu.js";
 import { UCRETLI, gelirDokumu, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
@@ -36,7 +36,9 @@ export const SALMA_CARPANI = { olagan: 1.2, agir: 2.0 };
  * alır, "divan" Divan Gücü harcar, "serbest" bedelsizdir), Divan Gücü bedeli (1-3), bekleme süresi (gün) ve
  * "mevsimde bir" kuralı oradan okunur.
  */
-export function kararBedeli(veri, tip, eylem = null) {
+export function kararBedeli(veri, tip, eylem = null, durum = null, p = null) {
+  // Başka bir kardeşle ahdi sürerken yeni ahit teklifi pahalıdır (durum verilmezse taban bedel döner).
+  if (tip === "ahit" && durum && p && eylem?.kardes && ahitleri(durum, p).some((x) => x.kardes !== eylem.kardes)) return (veri.karar.ahit.divanGucu ?? 0) + AHIT_KURALI.ikinciEk;
   // Tertibin Divan Gücü bedeli türüne göre veriden okunur (kararlar > tertip > turler).
   if (tip === "tertip" && eylem?.tur) return veri.tertipTuru[eylem.tur]?.divanGucu ?? veri.karar.tertip.divanGucu;
   return veri.karar[tip]?.divanGucu ?? 0;
@@ -117,7 +119,7 @@ export function kalanEp(durum, veri, p) {
 
 /** Şehzadenin Divan Gücü bu kararın bedeline yetiyor mu? */
 export function divanYeter(durum, veri, p, tip, eylem = null) {
-  return durum.sehzadeler[p].divan + 1e-9 >= kararBedeli(veri, tip, eylem) * DIVAN.bedel;
+  return durum.sehzadeler[p].divan + 1e-9 >= kararBedeli(veri, tip, eylem, durum, p) * DIVAN.bedel;
 }
 
 /** Bir divan eyleminin bedelini düşer. */
@@ -278,7 +280,8 @@ function hamEylemler(durum, veri, p) {
       if (aralarindaKusatma(durum, p, q).length) continue; // kuşatma sürerken ahit konuşulmaz
       if (!ahitBul(durum, p, q) && !beklemeKalan(durum, veri, p, { tip: "ahit", kardes: q })) {
         liste.push({ tip: "ahit", kardes: q, tur: "saldirmazlik" });
-        liste.push({ tip: "ahit", kardes: q, tur: "ittifak" });
+        // Bir ittifak ötekini dışlar: iki taraftan biri başka kardeşle ittifaklıyken ikinci ittifak önerilmez.
+        if (!(AHIT_KURALI.tekIttifak && (ittifakOrtagi(durum, p, q) || ittifakOrtagi(durum, q, p)))) liste.push({ tip: "ahit", kardes: q, tur: "ittifak" });
       }
     }
     for (const t of tertipSecenekleri(durum, veri, p)) liste.push({ tip: "tertip", ...t });
@@ -385,7 +388,7 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
   const sinif = veri.karar[eylem.tip].sinif;
   if (sinif === "divan") {
     kayit.ep = (kayit.ep ?? 0) + 1;
-    divanHarca(durum, p, kararBedeli(veri, eylem.tip, eylem));
+    divanHarca(durum, p, kararBedeli(veri, eylem.tip, eylem, durum, p));
   }
   else if (sinif === "ordu") kayit.ordu = true;
   const ad = veri.sehzade[p].ad;

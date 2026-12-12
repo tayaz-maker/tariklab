@@ -1184,7 +1184,15 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
             mesruiyet: Math.round(ort.reduce((a, b) => a + b, 0) / Math.max(1, ort.length)),
             ilan: Boolean(s.ilan),
             kin: Math.round(durum.sehzadeler[q].kin?.[p] ?? 0),
-            ahit: ahit ? { turAd: ceviri(`v2.ad.ahit.${ahit.tur}`, motor.AHIT_ADI?.[ahit.tur] ?? ahit.tur), bitis: ahit.bitis ?? null } : null,
+            ahit: ahit ? { tur: ahit.tur, turAd: ceviri(`v2.ad.ahit.${ahit.tur}`, motor.AHIT_ADI?.[ahit.tur] ?? ahit.tur), bitis: ahit.bitis ?? null, sallantida: typeof motor.ahitCikariBitti === "function" && motor.ahitCikariBitti(durum, veri, q, p) } : null,
+            // Bir ittifak ötekini dışlar (motor/ahit.js AHIT_KURALI): ikinci ittifakın neden önerilemediği.
+            ittifakEngeli: (() => {
+              if (typeof motor.ittifakOrtagi !== "function" || !s.hayatta || ahit?.tur === "ittifak") return null;
+              const benim = motor.ittifakOrtagi(durum, p, q);
+              if (benim) return { kimin: "sen", kimAd: ad(benim) };
+              const onun = motor.ittifakOrtagi(durum, q, p);
+              return onun ? { kimin: "o", kimAd: ad(onun) } : null;
+            })(),
             olum: s.olum ? (s.olum.metin ?? s.olum.neden ?? null) : null,
           };
         });

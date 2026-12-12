@@ -119,6 +119,11 @@ export function degismezler(durum, { turSiniri = false } = {}) {
       if ((k.kim === x.a && sahip === x.b) || (k.kim === x.b && sahip === x.a)) hata(`ahit ${anahtar}: ahit sürerken ${bolge} kuşatması duruyor (ahit ile kuşatma bir arada olmaz)`);
     }
   }
+  // Bir ittifak ötekini dışlar: hiçbir şehzadenin aynı anda iki ittifak ahdi olmaz.
+  for (const p of veri.sehzadeSirasi) {
+    const n = durum.ahitler.filter((x) => x.tur === "ittifak" && (x.a === p || x.b === p)).length;
+    if (n > 1) hata(`${p}: aynı anda ${n} ittifak ahdi (ittifak tektir)`);
+  }
   for (const t of durum.tertipler) {
     if (!yasayan.has(t.kim) || !yasayan.has(t.hedef)) hata(`tertip ${t.id}: taraflardan biri yaşamıyor`);
     if (t.guc < 0 || t.guc > 100) hata(`tertip ${t.id}: güç sınır dışı`);

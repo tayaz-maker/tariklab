@@ -10,6 +10,39 @@ export function aralarindaKusatma(durum, a, b) {
 }
 
 export const AHIT_SURESI = 8;
+/**
+ * Ahit dengesi (oyun kuralı, tarih iddiası değil):
+ * - `tekIttifak`: bir şehzade aynı anda yalnız bir kardeşiyle ittifak ahdi tutar; ikinci ittifak önerilmez, kabul edilmez.
+ * - `ikinciEk`: başka bir kardeşle ahdi sürerken yeni ahit teklifi bu kadar fazla Divan Gücü ister.
+ * - Çıkar: rakip, ahdi doğuran ortak tehdit kalktıysa ve belirgin biçimde güçlüyse ahdi bozmayı göze alır;
+ *   ahit en az `enAzMevsim` mevsim tutulur, sefer için aranan üstünlük saldırmazlıkta `esik`, ittifakta `ittifakEsik` olur.
+ */
+export const AHIT_KURALI = { tekIttifak: true, ikinciEk: 1, enAzMevsim: 2, ustunluk: 0.08, esik: 1.6, ittifakEsik: 2.2 };
+
+/** Şehzadenin yürürlükteki ahitleri (karşı taraf ve tür). */
+export function ahitleri(durum, p) {
+  return durum.ahitler.filter((x) => x.a === p || x.b === p).map((x) => ({ kardes: x.a === p ? x.b : x.a, tur: x.tur, bitis: x.bitis }));
+}
+
+/** Şehzadenin `haric` dışındaki bir kardeşle ittifak ahdi var mı? Varsa o kardeşi döndürür. */
+export function ittifakOrtagi(durum, p, haric = null) {
+  return ahitleri(durum, p).find((x) => x.tur === "ittifak" && x.kardes !== haric)?.kardes ?? null;
+}
+
+/**
+ * Ahit `p` için çıkarını yitirdi mi? (Rakip yapay zekâ bunu sefer eşiğinde kullanır.)
+ * Ahdi doğuran ikisinden de güçlü üçüncü kardeş sürüyorsa ya da `p` ortağından belirgin güçlü değilse ahit değerlidir.
+ */
+export function ahitCikariBitti(durum, veri, p, q) {
+  const ahit = ahitBul(durum, p, q);
+  if (!ahit || durum.tur - ahit.baslangic < AHIT_KURALI.enAzMevsim) return false;
+  const payP = gucPayi(durum, veri, p);
+  const payQ = gucPayi(durum, veri, q);
+  let ucuncu = 0;
+  for (const r of serbestler(durum)) if (r !== p && r !== q) ucuncu = Math.max(ucuncu, gucPayi(durum, veri, r));
+  if (ucuncu > Math.max(payP, payQ) + 0.03) return false;
+  return payP > payQ + AHIT_KURALI.ustunluk;
+}
 export const AHIT_ADI = { saldirmazlik: "Saldırmazlık ahdi", ittifak: "İttifak ahdi" };
 
 /**
@@ -25,6 +58,8 @@ export function ahitDegerlendir(durum, veri, hedef, teklifEden, tur) {
   if (kin >= 30) return { kabul: false, neden: "kin" };
   if (durum.sehzadeler[teklifEden].ahitBozdu) return { kabul: false, neden: "soz" };
   if (yasayanlar(durum).length <= 2) return { kabul: false, neden: "son" };
+  // Bir ittifak ötekini dışlar: iki taraftan biri başka kardeşle ittifaklıysa ikinci ittifak kurulmaz.
+  if (tur === "ittifak" && AHIT_KURALI.tekIttifak && (ittifakOrtagi(durum, hedef, teklifEden) || ittifakOrtagi(durum, teklifEden, hedef))) return { kabul: false, neden: "tekIttifak" };
   const payT = gucPayi(durum, veri, teklifEden);
   const payH = gucPayi(durum, veri, hedef);
   let ucuncu = 0;
@@ -43,6 +78,14 @@ export function ahitDegerlendir(durum, veri, hedef, teklifEden, tur) {
 export function ahitKur(durum, veri, a, b, tur) {
   const eski = ahitBul(durum, a, b);
   if (eski) durum.ahitler.splice(durum.ahitler.indexOf(eski), 1);
+  // Olayla ya da anlaşmayla gelen yeni ittifak eskisini dışlar: öteki kardeşle ittifak saldırmazlığa iner (süresi aynı kalır).
+  if (tur === "ittifak" && AHIT_KURALI.tekIttifak) {
+    for (const x of durum.ahitler) {
+      if (x.tur !== "ittifak" || ![a, b].some((p) => x.a === p || x.b === p)) continue;
+      x.tur = "saldirmazlik";
+      gunlugeYaz(durum, { tip: "ahit_indi", kim: x.a, hedef: x.b, ...ileti("g.ahit.indi", { a: veri.sehzade[x.a].ad, b: veri.sehzade[x.b].ad }) });
+    }
+  }
   durum.ahitler.push({ a, b, tur, baslangic: durum.tur, bitis: durum.tur + AHIT_SURESI });
   // Ahit bağlanınca aralarındaki kuşatma kalkar (olay kartı ya da Kırşehir gibi bir anlaşma kuşatma sürerken gelebilir).
   for (const il of aralarindaKusatma(durum, a, b)) kusatmayiKaldir(durum, veri, il, "ahit bağlandı");
