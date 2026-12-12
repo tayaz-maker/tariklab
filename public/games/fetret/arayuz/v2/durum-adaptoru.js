@@ -171,6 +171,16 @@ export function haritaModuluYukle(sorgu = globalThis.location?.search ?? "") {
 /** Danışman eşikleri: hazinede bu kadar akçe birikmiş ve harcanacak iş varsa "boşta bekliyor" denir. */
 export const DANISMAN = Object.freeze({ akce: 40 });
 
+/** Meşruiyet bu kadar (puan) değişince sarayda bir yüz tepki verir; altı sessiz geçer (mevsimlik küçük akış). */
+export const MESRUIYET_TEPKISI = 1;
+/** Sütunun yüzü: önce makam sahibi, yoksa bu türlerden en sadık adam. */
+export const MESRUIYET_YUZU = Object.freeze({
+  hanedan: { makam: "vezir", turler: ["vezir"] },
+  ulema: { makam: "kazasker", turler: ["ulema"] },
+  gazi: { makam: "beylerbeyi", turler: ["ucbeyi", "bey"] },
+  halk: { makam: null, turler: ["tuccar", "bey"] },
+});
+
 /**
  * Bağdaştırıcıyı kurar. `veri` motorun veriHazirla çıktısıdır; `cekirdek` cekirdekYukle çıktısı ya da null.
  * Dönen nesnenin bütün okuma işlevleri düz nesne döndürür; yazma işlevleri {tamam, hata?, ...} döndürür.
@@ -295,6 +305,42 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     return false;
   }
 
+  /**
+   * Meşruiyet sütununun oyuncunun sarayındaki yüzü: önce o işin makam sahibi, yoksa o zümreden en sadık adam.
+   * Hanedan: vezir; ulema: kazasker; gaziler: beylerbeyi ya da uç beyi; halk: tüccar ya da bey. Zümresinden kimse yoksa
+   * vezir, o da yoksa saraydaki en sadık adam; sarayda kimse yoksa null.
+   */
+  function mesruiyetYuzu(d, alan) {
+    const y = MESRUIYET_YUZU[alan];
+    if (!y) return null;
+    const p = d.oyuncu;
+    const makamli = y.makam && typeof motor.makamSahibi === "function" ? motor.makamSahibi(d, p, y.makam) : null;
+    const saray = veri.aktorSirasi
+      .filter((id) => veri.aktor[id].tur !== "disguc" && d.aktorler[id]?.hayatta && d.aktorler[id].taraf === p)
+      .sort((a, b) => (d.aktorler[b].sadakat?.[p] ?? 0) - (d.aktorler[a].sadakat?.[p] ?? 0));
+    // Zümresinden kimse yoksa söz vezire, o da yoksa saraydaki en sadık adama düşer (haberi biri getirmelidir).
+    const vezir = typeof motor.makamSahibi === "function" ? motor.makamSahibi(d, p, "vezir") : null;
+    const aday = makamli ?? saray.find((id) => y.turler.includes(veri.aktor[id].tur)) ?? vezir ?? saray[0];
+    return aday ? { id: aday, ad: veri.aktor[aday].ad } : null;
+  }
+
+  /**
+   * İki durum arasında oyuncunun meşruiyetindeki belirgin değişimler (en az MESRUIYET_TEPKISI puan): her biri bir yüzle
+   * (mesruiyetYuzu) ve son nedeniyle. Arayüz bildirimi o kişinin ağzından gösterir; portresi kızarır ya da aydınlanır.
+   */
+  function mesruiyetTepkileri(eski, yeni) {
+    if (!eski || !yeni || eski.oyuncu !== yeni.oyuncu) return [];
+    const p = yeni.oyuncu;
+    const liste = [];
+    for (const alan of motor.MESRUIYET ?? Object.keys(yeni.sehzadeler[p].mesruiyet)) {
+      const n = Math.round(((yeni.sehzadeler[p].mesruiyet[alan] ?? 0) - (eski.sehzadeler[p].mesruiyet[alan] ?? 0)) * 10) / 10;
+      if (Math.abs(n) < MESRUIYET_TEPKISI) continue;
+      const son = (yeni.sehzadeler[p].degisim ?? []).findLast((x) => x.m === alan && Math.sign(x.n) === Math.sign(n));
+      liste.push({ alan, alanAd: ceviri(`mesruiyet.${alan}`, motor.MESRUIYET_ADI?.[alan] ?? alan), n, neden: son ? iletiCevir(son.nm, son.neden) : null, yuz: mesruiyetYuzu(yeni, alan) });
+    }
+    return liste;
+  }
+
   /** Motoru çağıran ortak yazma yolu: hata varsa durum değişmez. */
   function yaz(sebep, cagri) {
     if (!durum) return { tamam: false, hata: m("hata.baslamadi") };
@@ -302,12 +348,13 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     const r = cagri(durum);
     if (!r?.sonuc?.tamam) return { ...(r?.sonuc ?? {}), tamam: false, hata: r?.sonuc?.hata ? iletiCevir(r.sonuc.hataM, r.sonuc.hata) : m("hata.olmadi") };
     const yeniHaberler = gorunenler(r.durum.gunluk.slice(onceki), r.durum.oyuncu).map(haberGorunumu);
-    durumuDegistir(r.durum, sebep, { yeniHaberler });
+    const tepkiler = mesruiyetTepkileri(durum, r.durum);
+    durumuDegistir(r.durum, sebep, { yeniHaberler, tepkiler });
     if (saat && C) {
       if (durum.sonuc) C.saat.nedenleDurdur(saat, "oyun_sonu");
       else if (durum.bekleyen.length) C.saat.nedenleDurdur(saat, "karar_olayi");
     }
-    return { ...r.sonuc, tamam: true, yeniHaberler };
+    return { ...r.sonuc, tamam: true, yeniHaberler, tepkiler };
   }
 
   // Takvim adları: motor Türkçe ad verir ("Güz 1402", "1 Eylül 1402"); arayüz kimliğe çevirip sözlükten yazar
@@ -499,11 +546,12 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     const ritim = C.gun.gunRitmi(r.durum.gun);
     const kusatmaVar = Object.keys(r.durum.kusatmalar ?? {}).length > 0;
     // Olağan günde abonelere haber verilmez: ay başında, haber gelince ve kuşatmada haftada bir verilir.
-    const ciz = mevsimBitti || yeniHaberler.length || nedenler.length || ritim.ayBasi || (r.durum.gun % 7 === 0 && kusatmaVar);
+    const tepkiler = mesruiyetTepkileri(durum, r.durum);
+    const ciz = mevsimBitti || yeniHaberler.length || tepkiler.length || nedenler.length || ritim.ayBasi || (r.durum.gun % 7 === 0 && kusatmaVar);
     durum = r.durum;
     onbellek = {};
     saat.gun = durum.gun;
-    if (ciz) bildir(mevsimBitti ? "mevsim" : "gun", { nedenler, yeniHaberler });
+    if (ciz) bildir(mevsimBitti ? "mevsim" : "gun", { nedenler, yeniHaberler, tepkiler });
     return nedenler;
   }
 
@@ -1170,7 +1218,12 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       };
     },
 
-    /** Bir eylemi uygular (motor.oyna). Dönen: { tamam, hata?, yeniHaberler }. */
+    /** Meşruiyet sütununun saraydaki yüzü ({ id, ad }) ya da null (kabuk tepki balonunda, sınamalar doğrudan kullanır). */
+    mesruiyetYuzu(alan) {
+      return durum ? mesruiyetYuzu(durum, alan) : null;
+    },
+
+    /** Bir eylemi uygular (motor.oyna). Dönen: { tamam, hata?, yeniHaberler, tepkiler }. */
     oyna(ham) {
       return yaz("eylem", (d) => motor.oyna(d, veri, ham));
     },
