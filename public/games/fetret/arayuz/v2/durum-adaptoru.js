@@ -169,6 +169,9 @@ export function haritaModuluYukle(sorgu = globalThis.location?.search ?? "") {
   return haritaModulu;
 }
 
+/** Danışman eşikleri: hazinede bu kadar akçe birikmiş ve harcanacak iş varsa "boşta bekliyor" denir. */
+export const DANISMAN = Object.freeze({ akce: 40 });
+
 /**
  * Bağdaştırıcıyı kurar. `veri` motorun veriHazirla çıktısıdır; `cekirdek` cekirdekYukle çıktısı ya da null.
  * Dönen nesnenin bütün okuma işlevleri düz nesne döndürür; yazma işlevleri {tamam, hata?, ...} döndürür.
@@ -1047,7 +1050,31 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     sekmeSayaclari() {
       if (!durum) return {};
       const hazir = (ozet().tertipler ?? []).filter((t) => t.hazir).length;
-      return { entrika: hazir || null, hedefler: A.hedefler().filter((h) => h.durum === "acik").length || null };
+      return { divan: A.danisman().length || null, entrika: hazir || null, hedefler: A.hedefler().filter((h) => h.durum === "acik").length || null };
+    },
+
+    /**
+     * Danışman uyarıları (yalnız oyuncunun zaten bildiği şeyler): iline yürüyen kardeş ordusu, dolduğu için artık
+     * birikmeyen Divan Gücü, boşta bekleyen akçe. Dönen: [{ tur: "yuruyus" | "divan" | "akce", ... }].
+     */
+    danisman() {
+      if (!durum || durum.sonuc) return [];
+      return (onbellek.danisman ??= (() => {
+        const p = durum.oyuncu;
+        const s = durum.sehzadeler[p];
+        const liste = [];
+        if (!s.hayatta) return liste;
+        for (const q of veri.sehzadeSirasi) {
+          const y = durum.sehzadeler[q].yuruyus;
+          if (q === p || !durum.sehzadeler[q].hayatta || !y || y.tip !== "sefer" || durum.bolgeler[y.hedef]?.sahip !== p) continue;
+          liste.push({ tur: "yuruyus", kim: q, kimAd: ad(q), bolge: y.hedef, bolgeAd: ilAdi(y.hedef), gun: Math.max(0, y.varis - durum.gun) });
+        }
+        const o = ozet();
+        const isler = durum.bekleyen.length ? [] : A.eylemListesi();
+        if (o.epToplam > 0 && o.ep >= o.epToplam && isler.some((e) => e.divanGucu > 0)) liste.push({ tur: "divan", n: o.ep });
+        if (s.akce >= DANISMAN.akce && isler.some((e) => e.akce > 0 && e.akce <= s.akce)) liste.push({ tur: "akce", n: Math.floor(s.akce) });
+        return liste;
+      })());
     },
 
     eylemler() {

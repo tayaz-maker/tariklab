@@ -620,6 +620,28 @@
   "v2.panel.siyaset.acik": "w mocy",
   "v2.panel.siyaset.kapali": "wyłączona",
   "v2.panel.tehditler": "Zagrożenia ({n})",
+  "v2.panel.danisman.baslik": "Ostrzeżenia doradcy",
+  "v2.panel.danisman.yuruyus": {
+    "one": "{kim} maszeruje na {il}: u bram za {n} dzień.",
+    "few": "{kim} maszeruje na {il}: u bram za {n} dni.",
+    "many": "{kim} maszeruje na {il}: u bram za {n} dni.",
+    "other": "{kim} maszeruje na {il}: u bram za {n} dnia."
+  },
+  "v2.panel.danisman.divan": "Twoja Siła Dywanu jest pełna ({n}): nowa się nie gromadzi i przepada. Wydaj polecenie w polach poniżej.",
+  "v2.panel.danisman.akce": "W skarbcu leży bezczynnie {n} akcze: zaciągnij wojsko, buduj albo rozdaj dary.",
+  "v2.panel.yuva.baslik": "Sprawy dywanu",
+  "v2.panel.yuva.salma": "Danina",
+  "v2.panel.yuva.asker": "Wojsko",
+  "v2.panel.yuva.tertip": "Intryga",
+  "v2.panel.yuva.olmaz": "Teraz niedostępne.",
+  "v2.panel.yuva.askerYok": "Nie ma kogo zaciągnąć: armia osiągnęła pułap, jaki wyżywi twoja ziemia, albo brakuje akcze.",
+  "v2.panel.yuva.tertipSuren": {
+    "one": "{n} intryga w toku.",
+    "few": "{n} intrygi w toku.",
+    "many": "{n} intryg w toku.",
+    "other": "{n} intrygi w toku."
+  },
+  "v2.panel.yuva.entrikaAc": "Otwórz księgę intryg",
   "v2.panel.tehdit.kusatma": "{kim} oblega twierdzę {il}",
   "v2.panel.tehdit.yuruyus": "{kim} może ruszyć na {il}",
   "v2.panel.tehdit.guc": "siła {n}",

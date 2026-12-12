@@ -1802,3 +1802,69 @@ html[data-hareket="az"] *::after {
   gap: var(--bosluk-1);
   margin: 0;
 }
+
+/* ---------- Divan: danışman uyarıları ve hep açık iş yuvaları ---------- */
+.v2-danisman {
+  display: grid;
+  gap: var(--bosluk-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-yuvalar {
+  display: grid;
+  gap: var(--bosluk-2);
+}
+
+.v2-yuvalar-baslik {
+  margin: 0;
+}
+
+.v2-yuva {
+  display: grid;
+  gap: var(--bosluk-1);
+  padding: var(--bosluk-2) var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--dugme-ikincil-kenar);
+  border-radius: var(--yaricap-2);
+}
+
+.v2-yuva-baslik {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+  font: var(--kalinlik-kalin) var(--boy-etiket) / var(--satir-sik) var(--yazi-baslik);
+  color: var(--metin-ikincil);
+}
+
+.v2-yuva-not {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-2);
+  margin: 0;
+}
+
+.v2-yuva-dugme {
+  justify-self: start;
+  min-height: var(--dokunma);
+}
+
+/* Divan Gücü dolu, yuva boş: yaldız kenar ve yavaş nabız (hareket azaltılmışsa yalnız kenar). */
+.v2-yuva[data-dikkat] {
+  border-color: var(--cerceve-yaldiz);
+  box-shadow: 0 0 0 var(--cizgi-kalin) var(--cerceve-yaldiz);
+  animation: v2-yuva-nabiz 1.8s ease-in-out infinite;
+}
+
+@keyframes v2-yuva-nabiz {
+  50% {
+    box-shadow: 0 0 0 var(--cizgi-ince) var(--cerceve-yaldiz-acik);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-yuva[data-dikkat] {
+    animation: none;
+  }
+}
