@@ -180,6 +180,40 @@ try {
   }
   console.log(`Bot oyunları: ${sonuclar.join("; ")}.`);
 
+  // 2b) Varis: oyuncunun şehzadesi öldürülünce oğlu davayı sürdürür; oyun bitmez, koltuk onun adını taşır.
+  for (const gorunum of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { baglam, sayfa, hatalar } = await oyunAc("sehzade=suleyman&mod=alternatif&tohum=v2-varis", gorunum);
+    const once = await sayfa.locator(".v2-kimlik-ad").innerText();
+    const r = await sayfa.evaluate(async () => {
+      const K = await import("/games/fetret/motor/kardes.js");
+      const { A } = window.__fetretV2;
+      const d = structuredClone(A.hamDurum());
+      const sonuc = K.kardesKani(d, A.hamVeri(), "musa", "suleyman", "suikast");
+      A.durumYaz(d);
+      await new Promise((t) => requestAnimationFrame(() => t()));
+      const u = A.ustCubuk().sehzade;
+      const haber = d.gunluk.findLast((g) => g.tip === "varis")?.metin ?? "";
+      return { varis: sonuc.varis, ad: u.ad, babaAd: u.babaAd, hayatta: u.hayatta, son: A.oyunSonu(), haber };
+    });
+    assert.equal(r.varis, "orhan", "Süleyman'ın varisi Orhan");
+    assert.equal(r.son, null, "varis varken oyun bitmez");
+    assert.equal(r.hayatta, true);
+    assert.equal(r.ad, "Orhan Çelebi");
+    assert.equal(r.babaAd, once, "babanın adı saklanır");
+    await sayfa.waitForFunction(() => document.querySelector(".v2-kimlik-ad")?.textContent === "Orhan Çelebi");
+    // Haritanın Güçler listesi de (açıksa) varisin adını yazar.
+    await sayfa.waitForFunction(() => { const e = document.querySelector('.h3-guc-dugme[data-guc="suleyman"] .h3-guc-ad'); return !e || e.textContent === "Orhan Çelebi"; });
+    // Portre de varisindir (kendi resmi var); resim yüklenir.
+    await sayfa.waitForFunction(() => { const i = document.querySelector('.v2-kimlik .v2-portre-resim'); return i?.currentSrc.includes("kisi.orhan") && i.complete && i.naturalWidth > 0; });
+    assert.equal(await sayfa.locator('[data-is="yeni-oyun"], [data-is="son-dokum"]').count(), 0, `${gorunum.width}px: oyun sonu penceresi açılmaz`);
+    assert.match(r.haber, /Orhan Çelebi/, "günlük varisi anar");
+    assert.equal(await sayfa.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${gorunum.width}px varis: yatay taşma`);
+    assert.deepEqual(hatalar, [], `${gorunum.width}px varis: sayfa hatası olmamalı`);
+    if (cikti) await sayfa.screenshot({ path: resolve(cikti, `2b-varis-${gorunum.width}.png`) });
+    await baglam.close();
+  }
+  console.log("Varis: Süleyman öldürülünce koltuk Orhan Çelebi adıyla sürer, oyun bitmez (1440 ve 390 px).");
+
   // 3) Sürüm 2 oyun ekranı: işler görünür düğmelerle yapılır, kişi penceresi açılır, oyun kaydedilip yüklenir.
   for (const gorunum of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     const { baglam, sayfa, hatalar } = await oyunAc("sehzade=mehmed&mod=esnek&tohum=v2-isler", gorunum);

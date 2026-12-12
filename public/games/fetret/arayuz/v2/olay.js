@@ -279,6 +279,7 @@ function sonDokumu(son) {
             "li",
             { "data-kardes": k.id, "data-hayatta": k.hayatta ? "1" : "0", style: { "--sehzade": `var(--sehzade-${k.id})` } },
             h("strong", {}, k.ad, k.oyuncu ? h("span", { class: "v2-cip" }, m("bitis.kardes.sen")) : null),
+            k.varis ? h("span", { class: "v2-son-oyunda", "data-is": "son-varis" }, m("bitis.kardes.varis", { baba: k.varis.babaAd, zaman: k.varis.zaman ?? "", fail: k.varis.failAd ?? "–" })) : null,
             h("span", { class: "v2-son-oyunda" }, kardesHali(k)),
             h("span", { class: "v2-son-tarihte" }, tarihte(k)),
           ),

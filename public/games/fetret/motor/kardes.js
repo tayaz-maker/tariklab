@@ -1,4 +1,4 @@
-import { haneDagit } from "./aile.js";
+import { haneDagit, haneUyeleri, uyeTanimi } from "./aile.js";
 import { ileti } from "./ileti.js";
 import { sans } from "./rng.js";
 import { tarihtenTura } from "./takvim.js";
@@ -137,6 +137,8 @@ export function kardesKani(durum, veri, katil, kurban, yontem) {
   const idam = yontem === "idam";
   const ganimetAsker = idam ? Math.round(v.asker * MERHAMET.ganimetAsker) : 0;
   const ganimetAkce = idam ? Math.round(Math.max(0, v.akce) * MERHAMET.ganimetAkce) : 0;
+  // Varis ölümden ÖNCE belirlenir: ölüm haneyi dağıtır (oğullar Bizans'a, ötekiler mirasçıya).
+  const varis = varisAdayi(durum, veri, kurban);
   const etiket = olumIsle(durum, veri, kurban, { sebep: yontem, fail: katil, mirasci: idam ? katil : null });
   k.kan += 1;
   k.asker += ganimetAsker;
@@ -157,7 +159,70 @@ export function kardesKani(durum, veri, katil, kurban, yontem) {
     veri: { yontem, fetva, ganimetAsker, ganimetAkce },
     ...ileti(`g.kardesKani.${idam ? "idam" : "suikast"}${fetva ? "Fetva" : ""}`, { kim: veri.sehzade[katil].ad, kurban: veri.sehzade[kurban].ad }),
   });
-  return { etiket, fetva, ganimetAsker, ganimetAkce };
+  if (varis) varisGecisi(durum, veri, kurban, varis, katil);
+  return { etiket, fetva, ganimetAsker, ganimetAkce, varis: varis ?? null };
+}
+
+/**
+ * VARİS. Oyuncunun şehzadesi öldürülürse ve hayatta bir oğlu varsa dava bitmez: oğul bir saraya sığınır, lalaları
+ * onun adına taht iddiasını sürdürür. Bir kez olur; varis de ölürse oyun biter. Topraklar ve ordu ölüm kuralıyla
+ * çoktan dağılmıştır: varis sürgünde, bir avuç adamla başlar. Kurgudur ("alternatif"): tarihte Süleyman'ın oğlu
+ * Orhan Bizans elinde taht adayı olarak tutuldu, ama fetret içinde hiçbir oğul babasının davasını yürütmedi.
+ */
+export const VARIS = { asker: 3, akce: 0.5, sadakat: 45, mesruiyet: { hanedan: -8, gazi: -10 }, kin: 40 };
+
+/** Oyuncunun koltuğunu devralabilecek oğul: önce hanedeki, yoksa bir sarayda rehin olan. Rakiplerin varisi olmaz. */
+export function varisAdayi(durum, veri, p) {
+  if (p !== durum.oyuncu || durum.gozlemci || durum.sehzadeler[p].varis) return null;
+  const ogullar = haneUyeleri(durum, p).filter((id) => uyeTanimi(durum, veri, id).bag === "ogul");
+  const uygun = (id) => durum.aile[id].rehine === null || (veri.saray[durum.aile[id].rehine] && durum.aktorler[durum.aile[id].rehine]?.hayatta);
+  return ogullar.find((id) => durum.aile[id].rehine === null) ?? ogullar.find(uygun) ?? null;
+}
+
+function varisGecisi(durum, veri, p, uye, katil) {
+  const s = durum.sehzadeler[p];
+  const k = durum.aile[uye];
+  const tanim = uyeTanimi(durum, veri, uye);
+  const adIleti = tanim.kurgu ? ileti("ad.varis.kurgu") : null;
+  const ad = adIleti ? adIleti.metin : tanim.ad;
+  const baba = veri.sehzade[p].ad;
+  const olum = s.olum;
+  // Sığınak: rehin tutulduğu saray; yoksa Bizans (ölen şehzadelerin oğulları oraya sığınır); o da yoksa katilin
+  // yanında olmayan ilk saray.
+  const acik = (id) => id && veri.saray[id] && durum.aktorler[id]?.hayatta;
+  const saray = [k.rehine, "bizans", ...Object.keys(veri.saray).filter((id) => durum.aktorler[id].taraf !== katil), ...Object.keys(veri.saray)].find(acik);
+  if (!saray) return;
+  // Hane ölümle dağıldı; varis koltuğa geçer, hane yeniden onun adına kurulur.
+  k.hane = p;
+  k.rehine = null;
+  k.taht = true;
+  s.hayatta = true;
+  s.durum = "surgun";
+  s.olum = null;
+  s.kan = 0; // kardeş kanı babanın günahıdır
+  s.konum = null;
+  s.tutan = null;
+  s.asker = VARIS.asker;
+  s.ucretli = 0;
+  s.akce = Math.round(Math.max(0, s.akce) * VARIS.akce);
+  durum.aktorler[saray].sadakat[p] = Math.max(durum.aktorler[saray].sadakat[p] ?? 0, VARIS.sadakat);
+  sarayaYerles(durum, p, saray, true, false);
+  for (const [alan, n] of Object.entries(VARIS.mesruiyet)) mesruiyetEkle(durum, p, alan, n, ileti("n.varis"));
+  kinTabanli(durum, p, katil, VARIS.kin);
+  s.varis = { uye, ad, ...(adIleti ? { adM: adIleti.m } : {}), baba, tur: durum.tur, olum };
+  gunlugeYaz(durum, {
+    tip: "varis",
+    kim: p,
+    hedef: saray,
+    etiket: "alternatif",
+    veri: { uye },
+    ...ileti("g.varis", { baba, varis: adIleti ?? ad, saray: veri.aktor[saray].ad }),
+  });
+}
+
+/** Koltuğun bugünkü adı: varis devraldıysa onun adı, yoksa şehzadenin adı. */
+export function sehzadeAdi(durum, veri, p) {
+  return durum.sehzadeler[p]?.varis?.ad ?? veri.sehzade[p]?.ad ?? p;
 }
 
 /** Öldürmeyip hapsetmek: meşruiyet kazandırır ama tutsak kaçabilir ve intikam için döner. */

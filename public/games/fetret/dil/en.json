@@ -319,6 +319,7 @@
     "other": "{n} seasons until the game ends"
   },
   "v2.ust.tur": "Game type: {tur} · {zorluk}",
+  "v2.ust.varis": "His father {baba} was killed; his tutors press the claim in his name.",
   "v2.durum.olu": "Dead",
   "v2.durum.ordu": "His army is in {il}",
   "v2.durum.hukumdar": "Ruler",
@@ -402,6 +403,7 @@
   "v2.bitis.sayi.sozBozulan": "promises broken",
   "v2.bitis.sayi.hedef": "goals completed",
   "v2.bitis.kardes.sen": "you",
+  "v2.bitis.kardes.varis": "His father {baba} was killed ({zaman}; by {fail}). The son carried on the cause.",
   "v2.bitis.kardes.oldu": "In this game: died ({zaman}).",
   "v2.bitis.kardes.olduren": "In this game: killed ({zaman}). Killed by: {fail}.",
   "v2.bitis.kardes.hukumdar": "In this game: still standing. {il} provinces, {asker} soldiers.",
@@ -1112,6 +1114,7 @@
   "harita.kart.saray": "Court here",
   "harita.kart.payitaht": "{ad} · capital",
   "ileti.ad.asi.ahali": "The rebellious townsfolk",
+  "ileti.ad.varis.kurgu": "the Little Prince",
   "ileti.ad.asi.mustafa": "Mustafa Çelebi",
   "ileti.ad.asi.orhan": "Orhan Çelebi",
   "ileti.ad.bag.kardes": "his brother",
@@ -1224,6 +1227,7 @@
   "ileti.g.ahitRet.saldirmazlik": "{kim} turned down the non-aggression pact offered by {kimden}.",
   "ileti.g.aile.olum": "{uye} of the house of {hane} has died.",
   "ileti.g.aile.siginma": "On their father's death, {uye} took refuge at the court of {guc}.",
+  "ileti.g.varis": "{baba} is dead, but his cause is not: his son {varis} has taken refuge at the court of {saray}, and his tutors press the claim in his name.",
   "ileti.g.akin": {
     "one": "{kim}'s raiders struck the lands of {hedef}; {n} purse of plunder came in.",
     "other": "{kim}'s raiders struck the lands of {hedef}; {n} purses of plunder came in."
@@ -1464,6 +1468,7 @@
   "ileti.n.kafirleEvlilik": "Marriage tie with infidels",
   "ileti.n.kaleAldi": "Took a fortress",
   "ileti.n.kardesKani": "Fratricide",
+  "ileti.n.varis": "A child heir",
   "ileti.n.kardesKavgasi": "War between brothers",
   "ileti.n.kazasker": "The kazasker's prestige",
   "ileti.n.kusatiliyor": "Besieged in his fortress",

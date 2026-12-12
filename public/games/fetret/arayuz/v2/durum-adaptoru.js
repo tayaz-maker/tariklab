@@ -13,7 +13,7 @@
 
 import * as MOTOR from "../../motor/index.js";
 import { etkiParcalari } from "../parcalar.js";
-import { iletiCevir, m, mVar } from "./metin.js";
+import { iletiCevir as hamIletiCevir, m, mVar } from "./metin.js";
 
 /** Saat tercihleri eski arayüzle aynı anahtarda durur (gün dışında: gün oyun kaydındadır). */
 const SAAT_ANAHTARI = "tariklab.fetret.saat";
@@ -31,6 +31,9 @@ export const SON_SAHNESI = Object.freeze({ zafer: "taht", olum: "yas", fetret: "
  */
 export const SONUC_DURUMLARI = Object.freeze(["zafer", "olum", "fetret", "yenilgi"]);
 /** Bitiş ekranının özet cümleleri (`v2.son.ozet.<ad>`): oyun sonu durumları ve ana hedefle gelen zafer. */
+/** Kendi portresi olan kaynaklı varisler ve kurgu varisin çocuk şehzade portresi (varlik/portre). */
+export const VARIS_PORTRELERI = Object.freeze(["orhan", "murad"]);
+export const VARIS_PORTRESI = "tip.sehzade_cocuk.1";
 export const SON_OZETLERI = Object.freeze([...SONUC_DURUMLARI, "hedef"]);
 /** Bitiş ekranının sayıları (`v2.son.sayi.<ad>`), gösterim sırasıyla. */
 export const SON_SAYILARI = Object.freeze(["muharebe", "kusatma", "saf", "tertip", "isyan", "kan", "sozTutulan", "sozBozulan", "hedef"]);
@@ -206,7 +209,30 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
   let anlatiHizmeti = null;
 
   // ---------------------------------------------------------------- iç yardımcılar
-  const ad = (id) => (id == null ? null : (veri.sehzade[id]?.ad ?? veri.aktor?.[id]?.ad ?? veri.bolge?.[id]?.kisa ?? id));
+  /** Koltuğu devralan varis (motor/kardes.js): `{ ad, adM?, baba, tur, olum }`; yoksa null. */
+  const varisi = (id) => durum?.sehzadeler?.[id]?.varis ?? null;
+  const varisAdi = (v) => (v.adM ? hamIletiCevir(v.adM, v.ad) : v.ad);
+  const ad = (id) => (id == null ? null : varisi(id) ? varisAdi(varisi(id)) : (veri.sehzade[id]?.ad ?? veri.aktor?.[id]?.ad ?? veri.bolge?.[id]?.kisa ?? id));
+  /** İleti kaydında babanın adını varisin adıyla değiştirir (günlük kayıtlarını motor zaten böyle yazar). */
+  const adDegistir = (k, eski, yeni) => {
+    if (!k?.p) return k;
+    let p = null;
+    for (const [a, v] of Object.entries(k.p)) {
+      const y = v === eski ? yeni : v && typeof v === "object" && typeof v.k === "string" ? adDegistir(v, eski, yeni) : v;
+      if (y !== v) (p ??= { ...k.p })[a] = y;
+    }
+    return p ? { ...k, p } : k;
+  };
+  /** Motorun bugünü anlatan iletileri (hata, öngörü, gerekçe): koltuk varise geçtiyse onun adıyla kurulur. */
+  const iletiCevir = (k, yedek, bicimler) => {
+    let y = k;
+    for (const q of veri.sehzadeSirasi ?? []) {
+      const v = varisi(q);
+      if (v) y = adDegistir(y, v.baba, v.adM ?? v.ad);
+    }
+    // Ad değiştiyse motorun Türkçe yedeği eski adı taşır: yedek olarak kullanılmaz.
+    return y === k ? hamIletiCevir(k, yedek, bicimler) : hamIletiCevir(y, "", bicimler) || yedek;
+  };
   const ilAdi = (id) => (id == null ? null : (veri.bolge?.[id]?.kisa ?? veri.bolge?.[id]?.ad ?? id));
   const gorunenler = (liste, oyuncu) => liste.filter((g) => !g.gizli || g.kim === oyuncu);
 
@@ -406,6 +432,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         asker: Math.round(x.asker ?? 0),
         tarihteOlum: tarihiOlum(q),
         tarihteKazandi: ts?.tarihiKazanan === q,
+        // Koltuğu oğlu devraldıysa: babanın adı ve sonu (ad yukarıda artık varisin adıdır).
+        varis: x.varis ? { babaAd: x.varis.baba, zaman: turZamani(x.varis.olum?.tur ?? x.varis.tur), failAd: ad(x.varis.olum?.fail ?? null) } : null,
       };
     });
     const donem = typeof motor.donemSonu === "function" ? motor.donemSonu(durum, veri) : null;
@@ -523,7 +551,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
   const dokumCevir = (d) => (d && Array.isArray(d.kalemler) ? { ...d, kalemler: d.kalemler.map(kalemCevir) } : d);
 
   function haberGorunumu(g) {
-    return { zaman: zamanYaz(g.zaman ?? null), gun: g.g ?? null, tip: g.tip ?? null, metin: iletiCevir(g.m, g.metin ?? "", { zaman: zamanYaz }), etiket: g.etiket ?? null, kim: g.kim ?? null, rapor: raporKimligi(g) };
+    return { zaman: zamanYaz(g.zaman ?? null), gun: g.g ?? null, tip: g.tip ?? null, metin: hamIletiCevir(g.m, g.metin ?? "", { zaman: zamanYaz }), etiket: g.etiket ?? null, kim: g.kim ?? null, rapor: raporKimligi(g) };
   }
 
   /** Savaş raporu taşıyan günlük kaydının kimliği: gün, il ve saldıran (aynı gün aynı ile iki sefer olmaz). */
@@ -568,7 +596,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       zarKimden: zarYuzde === 0 ? null : zarYuzde > 0 ? "saldiran" : "savunan",
       saldiran: taraf(r.saldiran, r.kazandi, ad(r.saldiran.kim)),
       savunan: taraf(r.savunan, !r.kazandi, r.savunan.kim ? (r.savunan.once === null ? m("savas.garnizon", { kim: ad(r.savunan.kim) }) : ad(r.savunan.kim)) : yerelAd),
-      metin: iletiCevir(g.m, g.metin ?? "", { zaman: zamanYaz }),
+      metin: hamIletiCevir(g.m, g.metin ?? "", { zaman: zamanYaz }),
       notlar,
     };
   }
@@ -963,7 +991,11 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       return {
         sehzade: {
           id: p,
-          ad: s.ad,
+          ad: ad(p),
+          // Koltuğu oğlu devraldıysa babanın adı (üst çubuk "… oğlu" diye gösterir).
+          babaAd: varisi(p)?.baba ?? null,
+          // Varisin portresi: kaynaklı oğulların kendi resmi, kurgu oğul için çocuk şehzade tipi.
+          portre: varisi(p) ? (VARIS_PORTRELERI.includes(varisi(p).uye) ? `kisi.${varisi(p).uye}` : VARIS_PORTRESI) : null,
           renk: s.renk ?? null,
           hayatta: s.hayatta,
           durum: s.durum,

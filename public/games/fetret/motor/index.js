@@ -30,7 +30,7 @@ export { MESRUIYET, MESRUIYET_ADI, SEHZADELER, ETIKETLER, BECERILER, BECERI_ADI,
 export { TUR_SAYISI, MEVSIMLER, BASLANGIC_YILI, turBilgisi, turAdi, tarihtenTura } from "./takvim.js";
 export { OYUN_KIMLIGI, DURUM_SURUMU, MODLAR, AKIS, klon, yasayanlar, serbestler, bolgeleri, beyPayi, hamGelir, insanGucu, gucPuani, gucPayi, servetPayi, mesruiyetOrtalamasi, taraftarlar, makamSahibi, makamBecerisi, ahitBul, kusatmasi, icerde, ittifakli, siyasetCarpani, musaYolda, ilGeliri, ilVerimi } from "./durum.js";
 export { ESIK, sadakatDokumu, sadakatHedefi, erisir, bogazAcik, gemiDostu } from "./sadakat.js";
-export { KAN_BEDELI, FETVA_ESIGI, MERHAMET, TARIHI_FAIL, TARIHI_OLAY, fetvaEsigi, olumEtiketi, iddiaciSuruyor, esirOngorusu } from "./kardes.js";
+export { KAN_BEDELI, FETVA_ESIGI, MERHAMET, TARIHI_FAIL, TARIHI_OLAY, VARIS, varisAdayi, sehzadeAdi, fetvaEsigi, olumEtiketi, iddiaciSuruyor, esirOngorusu } from "./kardes.js";
 export { EN_AZ_SEFER_ASKERI, DURUSLAR, DURUS_ADI, AHIT_BOZMA, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, seferTahmini, yurtCarpani, tehditler } from "./savas.js";
 export { tertipTanimi, tertipBeklemesi, casusVar, casusRaporu, tertipHizi, kesifOlasiligi, tertipBasariOlasiligi, tertipSecenekleri, tertipMetni, tertipIletisi, sucOrtaklari } from "./tertip.js";
 export { NIYET, SEFER_ONGORU, kardesNiyeti, seferOngorusu } from "./ongoru.js";
@@ -204,7 +204,9 @@ export function ozet(durum, veri) {
     const tanim = veri.sehzade[p];
     sehzadeler[p] = {
       id: p,
-      ad: tanim.ad,
+      // Koltuğu varis devraldıysa (kardes.js) ad onundur; babanın adı `varis.baba`da durur.
+      ad: s.varis?.ad ?? tanim.ad,
+      ...(s.varis ? { varis: { ad: s.varis.ad, baba: s.varis.baba, tur: s.varis.tur } } : {}),
       renk: tanim.renk,
       hayatta: s.hayatta,
       durum: s.durum,

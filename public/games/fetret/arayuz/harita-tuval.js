@@ -1166,6 +1166,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     const kalan = ahit && Number.isInteger(ahit.bitis) ? Math.max(1, ahit.bitis - sonDurum.tur) : null;
     sayiYazilari[id].textContent = ahit ? `${sayi} · ${kalan ? t("harita.ahitKalan", { n: kalan }) : t("harita.ahit")}` : sayi;
     sayiYazilari[id].classList.toggle("h3-guc-ahitli", Boolean(ahit));
+    // Ad da her güncellemede yazılır: koltuğu varis devraldıysa satır onun adını taşır.
+    const adEl = listeDugmeleri[id]?.querySelector(".h3-guc-ad");
+    if (adEl && adEl.textContent !== G.gucAdi(id)) adEl.textContent = G.gucAdi(id);
   };
   const listeSatiri = (id) => {
     const sayiEl = hEl("span", { className: "h3-guc-sayi" });
