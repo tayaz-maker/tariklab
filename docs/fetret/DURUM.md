@@ -331,6 +331,12 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   atıp kin eşiğini (30) aşarsa mühlet biter. `oyuncuyaEsik` kolay +0,3, zor −0,35; `oyuncuHedef` aynı (−10, +15).
   Olağan düzey değişmedi (Tarihî Senaryo ve denge ölçümü bu düzeyi kullanır). Seçim ekranındaki zorluk cümlesi
   (`motor.zorluk.*`) artık bunu söyler. Zorluk seçici yalnız Alternatif Tarih'tedir.
+- **İsa'ya özgü eylem: sancağa çağrı (oyun testi D14):** İsa Çelebi'nin `ozelEylem`i `cagri` (Divan işi, 2 Divan Gücü,
+  yılda bir): toprağı olan hükümdarken, kendisine iyi bakan (sadakat ≥ 50) ve başka kardeşe bağlı olmayan Müslüman Anadolu
+  beyliklerinden en çok üçü ikişer bölük gönderir; her biri 8 hatır yitirir (`motor/eylemler.js` `CAGRI`). Rakip İsa da
+  kullanır. Ahit + garnizon + çağrı birlikte ölçüm (300 oyun, `dogrulama`, tarihî): Süleyman %32,7 · Mehmed %36,7 ·
+  Musa %13 · İsa %6,3 (bantlar 25–35 · 20–30 · 10–18 · 5–10). Mehmed bu işlerden önce de %36,7 idi; bandına çekmek
+  ayrı bir denge işi olarak açık.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.

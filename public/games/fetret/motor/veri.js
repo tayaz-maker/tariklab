@@ -418,6 +418,8 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     const ad = `şehzade ${x.id}`;
     if (!kisiIds.has(x.tarihRef)) s.push(`${ad}: tarih kaydı yok`);
     // Seçim ekranı metinleri: sade tarih özeti (2-3 cümle) ve tek satırlık saray dili tanıtımı.
+    // Özel eylem: yalnız o şehzadeye açılan karar (bugün tek tanım: "cagri"). Karar listesinde de bulunmalıdır.
+    if (x.ozelEylem !== undefined && !(x.ozelEylem === "cagri" && dizi(oyun?.kararlar).some((k) => k.id === x.ozelEylem))) s.push(`${ad}: ozelEylem tanınmıyor (${x.ozelEylem})`);
     if (!x.tarihOzeti || !x.sarayTanitimi) s.push(`${ad}: tarihOzeti ve sarayTanitimi zorunlu`);
     else if (x.sarayTanitimi.length > 140) s.push(`${ad}: sarayTanitimi 140 karakteri aşmamalı`);
     beceriDenetle(ad, x.beceri);

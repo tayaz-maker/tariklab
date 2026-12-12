@@ -27,6 +27,26 @@ export function bedel(durum, veri, p, tur) {
   const pay = GELIR_PAYI[tur];
   return pay ? taban + Math.round(pay * gelirDokumu(durum, veri, p).toplam) : taban;
 }
+/**
+ * "Beyleri sancağa çağır": yalnız İsa'nın kararı (`sehzadeler[].ozelEylem`). OYUN KURALI; dayanağı İsa'nın
+ * 1403-1404'te Candar, Aydın, Saruhan ve Menteşe beyleriyle kurduğu birliktir. Yakınlığı `esik` ve üstü olan, başka
+ * kardeşe bağlanmamış en çok `enCok` Anadolu beyliği `boluk`er bölük yollar; her biri `hatir` teveccüh eskitir.
+ */
+export const CAGRI = { esik: 50, boluk: 2, enCok: 3, hatir: 8 };
+
+/** Çağrıya şu an cevap verecek beylikler (yakınlığa göre sıralı). Karar bu şehzadenin değilse boş. */
+export function cagriBeyleri(durum, veri, p) {
+  if (veri.sehzade[p].ozelEylem !== "cagri") return [];
+  return veri.aktorSirasi
+    .filter((id) => {
+      const a = veri.aktor[id];
+      const k = durum.aktorler[id];
+      return a.tur === "disguc" && !a.hristiyan && a.yaka === "anadolu" && k.hayatta && (!k.taraf || k.taraf === p) && k.sadakat[p] >= CAGRI.esik;
+    })
+    .sort((x, y) => durum.aktorler[y].sadakat[p] - durum.aktorler[x].sadakat[p] || veri.aktorSirasi.indexOf(x) - veri.aktorSirasi.indexOf(y))
+    .slice(0, CAGRI.enCok);
+}
+
 /** Sürgünün bir divan eylemiyle topladığı taraftar (bölük). */
 export const TARAFTAR_BOLUGU = 4;
 export const SALMA_CARPANI = { olagan: 1.2, agir: 2.0 };
@@ -49,6 +69,7 @@ function sonKarar(durum, p, eylem) {
   const s = durum.sehzadeler[p];
   if (eylem.tip === "vergi") return s.sonVergi;
   if (eylem.tip === "siginma") return s.sonSiginma;
+  if (eylem.tip === "cagri") return durum.bayraklar[`cagri_${p}`] ?? null;
   if (eylem.tip === "ahit") return s.ahitTeklif?.[eylem.kardes] ?? null;
   return null;
 }
@@ -228,6 +249,7 @@ function hamEylemler(durum, veri, p) {
         liste.push({ tip: "vergi", agir: true });
       }
       if (askerKotasi(durum, veri, p) >= 2) liste.push({ tip: "asker" });
+      if (benim.length && !beklemeKalan(durum, veri, p, { tip: "cagri" }) && cagriBeyleri(durum, veri, p).length) liste.push({ tip: "cagri" });
       // Ücretli asker: mevsimde bir kez, eldeki sayı üst sınırı aşmadıkça, bedeli hazinede varsa.
       if (benim.length && !kayit.ucretli && ucretliSayisi(s) + UCRETLI.boluk <= UCRETLI.enCok && s.akce >= ucretliBedeli(durum, veri, p)) liste.push({ tip: "ucretli" });
       for (const b of benim) {
@@ -338,6 +360,8 @@ export function eylemMetni(durum, veri, e) {
       return e.agir ? "Ağır salma sal (halk ve ulema küser, illerde huzursuzluk artar)" : "Salma sal (olağanüstü vergi; halk hoşnutsuz olur)";
     case "ucretli":
       return `Ücretli asker tut (+${UCRETLI.boluk} bölük; bir yıllığına, ulufesi ağır)`;
+    case "cagri":
+      return `Anadolu beylerini sancağa çağır (+${cagriBeyleri(durum, veri, durum.oyuncu).length * CAGRI.boluk} bölük)`;
     case "lutuf":
       return `${veri.aktor[e.aktor].ad} için ihsanda bulun`;
     case "elci":
@@ -471,6 +495,17 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
       mesruiyetEkle(durum, p, "gazi", UCRETLI.gazi, ileti("n.ucretli"));
       yaz("ucretli", ileti("g.ucretli", { kim: ad, n: UCRETLI.boluk }), { veri: { n: UCRETLI.boluk, bedel: fiyat } });
       sonuc.n = UCRETLI.boluk;
+      break;
+    }
+    case "cagri": {
+      const beyler = cagriBeyleri(durum, veri, p);
+      const n = beyler.length * CAGRI.boluk;
+      s.asker += n;
+      durum.bayraklar[`cagri_${p}`] = durum.tur;
+      for (const id of beyler) lutufEkle(durum, id, p, -CAGRI.hatir);
+      yaz("asker", ileti("g.cagri", { kim: ad, beyler: beyler.map((id) => veri.aktor[id].ad).join(", "), n }), { veri: { n, beyler, cagri: true } });
+      sonuc.n = n;
+      sonuc.beyler = beyler;
       break;
     }
     case "taraftar":

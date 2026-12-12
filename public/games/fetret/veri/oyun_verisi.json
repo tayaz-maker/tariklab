@@ -784,6 +784,14 @@
       "soz": "Kapınızda bekleyen çok Şehzadem; hepsi bir söz, bir makam umar."
     },
     {
+      "id": "cagri",
+      "ad": "Anadolu beylerini sancağa çağır",
+      "sinif": "divan",
+      "divanGucu": 2,
+      "beklemeGun": 360,
+      "soz": "Bursa'nın sancağı açılsın Şehzadem; dost beyler çağrıyı duyar, süvarisini yollar. Ama her çağrı bir hatır eskitir."
+    },
+    {
       "id": "lutuf",
       "ad": "Armağan ver (ihsan)",
       "sinif": "divan",
@@ -1496,6 +1504,7 @@
       "ozellikler": [
         "gururlu"
       ],
+      "ozelEylem": "cagri",
       "yurt": [
         "bursa",
         "karesi"

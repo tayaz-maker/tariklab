@@ -20,7 +20,7 @@ const n_ = (n, ek = {}) => ({ n, adet: Number(n), ...ek });
 const yuzdeYaz = (n) => m("bicim.yuzde", { n });
 /** Eylem türü → boyalı simge (takımda yoksa simgesiz kalır). */
 const EYLEM_SIMGESI = {
-  vergi: "vergi", asker: "piyade", ucretli: "piyade", taraftar: "halk", divan: "divan_gucu", ilan: "meshruiyet", imar: "payitaht", lutuf: "hazine",
+  vergi: "vergi", asker: "piyade", ucretli: "piyade", cagri: "suvari", taraftar: "halk", divan: "divan_gucu", ilan: "meshruiyet", imar: "payitaht", lutuf: "hazine",
   elci: "ulak", ahit: "ittifak", tertip: "entrika", tertipUygula: "entrika", tertipBirak: "entrika", tedbir: "kale", sefer: "ordu", hucum: "kusatma",
   akin: "suvari", intikal: "harita", iade: "esir", infaz: "olum", saliver: "esir", siginma: "kale", kacis: "esir", ata: "divan_gucu", siyaset: "ilim",
 };
@@ -129,7 +129,7 @@ export function panellerKur(A, B) {
     const tip = (...t) => L.filter((e) => t.includes(e.tip));
     const defter = A.defter();
     // Salma ve asker yazma "Divan işleri" yuvalarındadır (hep açık); buradaki grup geri kalan hazine işlerini tutar.
-    const hazine = tip("ucretli", "taraftar");
+    const hazine = tip("ucretli", "cagri", "taraftar");
     const dan = A.danisman();
     const dolu = dan.some((d) => d.tur === "divan");
     const ordu = A.orduBilgisi();
@@ -452,7 +452,7 @@ export function panellerKur(A, B) {
       digerOrdu.length ? bolum(m("panel.ordu.hucum"), digerOrdu.map((e) => is(e))) : null,
       intikal.length ? bolum(m("panel.ordu.yurut"), h("div", { class: "v2-is-dizi" }, intikal.map((e) => is(e, { metin: `${A.ilBilgisi(e.ham.hedef)?.ad?.split(" ve ")[0] ?? e.metin}${o.gun("intikal", e.ham.hedef) ? ` · ${m("panel.gun", n_(o.gun("intikal", e.ham.hedef)))}` : ""}`, sinif: "v2-is-kucuk" })))) : null,
       o.kusatmalar.length ? bolum(m("panel.ordu.kusatmalar"), h("ul", { class: "v2-satirlar" }, o.kusatmalar.map((k) => h("li", {}, h("div", { class: "v2-satir-ust" }, h("strong", {}, k.bolgeAd), h("span", { class: ["v2-cip", k.benim ? "v2-cip-iyi" : "v2-cip-kotu"] }, k.benim ? m("panel.ordu.senKusatiyorsun") : m("panel.il.kusatan", { ad: k.kimAd }))), h("div", { class: "v2-olcek-satir" }, h("span", { class: "sayi" }, yuzdeYaz(k.yuzde)), olcek(k.yuzde, { ton: k.benim ? "iyi" : "kotu" })))))) : null,
-      bolum(m("panel.ordu.askerTopla"), tip("asker", "ucretli", "taraftar").map((e) => is(e, { metin: e.tip === "asker" && o.askerKotasi ? m("panel.ordu.askerYaz", n_(o.askerKotasi)) : e.metin }))),
+      bolum(m("panel.ordu.askerTopla"), tip("asker", "ucretli", "cagri", "taraftar").map((e) => is(e, { metin: e.tip === "asker" && o.askerKotasi ? m("panel.ordu.askerYaz", n_(o.askerKotasi)) : e.metin }))),
     ];
   }
 

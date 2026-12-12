@@ -87,6 +87,7 @@
   "karar.asker": "Zaciągnij żołnierzy",
   "karar.ucretli": "Najmij zaciężnych",
   "karar.taraftar": "Zbierz stronników",
+  "karar.cagri": "Wezwij anatolijskich bejów pod sztandar",
   "karar.lutuf": "Obdarz darem",
   "karar.elci": "Wyślij posła",
   "karar.ahit": "Zaproponuj bratu układ",
@@ -525,6 +526,9 @@
   "v2.eylem.ad.taraftar": "Zbierz ludzi",
   "v2.eylem.ima.taraftar": "Nawet na wygnaniu znajdzie się kilka wiernych rąk gotowych przypasać miecz, byle sakiewka była otwarta.",
   "v2.eylem.etki.taraftar": "Wojsko +4 oddziały (gdy jesteś bez ziemi lub zakładnikiem)",
+  "v2.eylem.ad.cagri": "Wezwij bejów pod sztandar",
+  "v2.eylem.ima.cagri": "Kto zasiada w Bursie, przemawia do anatolijskich bejów jak starszy brat; przyjazne dwory odpowiadają na wezwanie jazdą.",
+  "v2.eylem.etki.cagri": "Do 3 anatolijskich bejlików o bliskości 50 lub więcej, niezwiązanych z innym bratem, przysyła po 2 oddziały · Każdy traci 8 łaski · Raz w roku · Tylko İsa Çelebi",
   "v2.eylem.ad.lutuf": "Obdaruj sakiewką",
   "v2.eylem.ima.lutuf": "Hojna ręka zjednuje przyjaciół; rachunek zaś najczęściej płaci sakiewka ludu.",
   "v2.eylem.etki.lutuf": "Dar (ihsan): wierność obdarowanego rośnie i z czasem gaśnie · Lud −1 (nie spada, gdy dar trafia do ulemów)",
@@ -1005,6 +1009,12 @@
   "v2.is.vergi": "Ściągnij daninę (podatek nadzwyczajny; lud będzie niezadowolony)",
   "v2.is.vergiAgir": "Ściągnij ciężką daninę (lud i ulemowie się obrażą, niepokoje rosną)",
   "v2.is.ucretli": "Najmij wojsko (+{n} oddziały na rok; drogi żołd)",
+  "v2.is.cagri": {
+    "one": "Wezwij anatolijskich bejów pod sztandar (+{n} oddział)",
+    "few": "Wezwij anatolijskich bejów pod sztandar (+{n} oddziały)",
+    "many": "Wezwij anatolijskich bejów pod sztandar (+{n} oddziałów)",
+    "other": "Wezwij anatolijskich bejów pod sztandar (+{n} oddziału)"
+  },
   "v2.is.lutuf": "Obdaruj: {kim}",
   "v2.is.elci.hediye": "{kim}: wyślij posła z darami",
   "v2.is.elci.ittifak": "{kim}: zawrzyj układ",
@@ -1341,6 +1351,12 @@
     "few": "{kim} zebrał na wygnaniu {n} oddziały stronników.",
     "many": "{kim} zebrał na wygnaniu {n} oddziałów stronników.",
     "other": "{kim} zebrał na wygnaniu {n} oddziału stronników."
+  },
+  "ileti.g.cagri": {
+    "one": "{kim} wezwał anatolijskich bejów pod sztandar: {beyler} – razem {n} oddział jazdy.",
+    "few": "{kim} wezwał anatolijskich bejów pod sztandar: {beyler} – razem {n} oddziały jazdy.",
+    "many": "{kim} wezwał anatolijskich bejów pod sztandar: {beyler} – razem {n} oddziałów jazdy.",
+    "other": "{kim} wezwał anatolijskich bejów pod sztandar: {beyler} – razem {n} oddziału jazdy."
   },
   "ileti.g.tedbir": "{kim} podwoił straże, kazał przeszukać pałac od góry do dołu i oddalił obcych.",
   "ileti.g.tedbir.bulundu": "{kim} podwoił straże, kazał przeszukać pałac od góry do dołu i oddalił obcych. Wyszedł na jaw spisek: {liste}.",
