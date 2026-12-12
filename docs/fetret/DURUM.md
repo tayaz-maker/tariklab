@@ -337,6 +337,14 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   kullanır. Ahit + garnizon + çağrı birlikte ölçüm (300 oyun, `dogrulama`, tarihî): Süleyman %32,7 · Mehmed %36,7 ·
   Musa %13 · İsa %6,3 (bantlar 25–35 · 20–30 · 10–18 · 5–10). Mehmed bu işlerden önce de %36,7 idi; bandına çekmek
   ayrı bir denge işi olarak açık.
+- **Mehmed'in dengesi: karşı yakada ikmal (Aralık 2026):** Mehmed oyuncu koltuğunda %40,4 kazanıyordu (bant 20–30).
+  Denenen ve işe yaramayanlar: başlangıç askeri 32→26 (%41,7), rakip YZ'nin güç payı %40'ı aşan kardeşe daha erken
+  yürümesi (%40,7); ikisi de geri alındı. Tanı (60 oyun): Mehmed Anadolu'yu toplayıp boğazı geçiyor, oyun başına
+  Süleyman'dan 3 il alıyordu. `sabit.karsiYakaCarpani` 0,9 → 0,75: kendi yakası dışında hücum eden ordu gücünün dörtte
+  birini yitirir (evYaka'sı olmayan Musa etkilenmez). Ölçüm (300 oyun, `dogrulama`, tarihî): Süleyman %24,4 · Mehmed
+  %25,7 · Musa %12,7 · İsa %5,3. Süleyman bandının (25–35) 0,6 puan altında; ölçüm gürültüsü içinde, açık not. 0,78
+  denendi: Mehmed %36,7 (eşik sert). Rozetler ölçümden: Süleyman ve Mehmed artık "Orta". Alternatif Tarih eski
+  çarpanı (0,9) kendi `sabit` alanında taşır: 0,75 ile ölçülünce (300 oyun, `bin`) fark 13,3 puana çıkıyordu.
 - **Kardeş şeridi (oyun testi C7):** haritanın alt kenarında, her sekmede görünen kardeş kartları (`A.kardesSeridi`,
   `harita-bolmesi.js`): il, asker, oyuncuya kin, ahit (kalan mevsim) ve sıradaki niyet. Niyet `motor/ongoru.js`
   `kardesNiyeti`dir: rakip YZ'nin sefer tartısını (`seferEsigi` + `hedefDegeri`) zarsız okur, durumu değiştirmez; yoldaki

@@ -9,7 +9,7 @@
     "enCokTertip": 2,
     "yurtCarpani": 1.15,
     "yurtSonTur": 24,
-    "karsiYakaCarpani": 0.9,
+    "karsiYakaCarpani": 0.75,
     "kisCarpani": 0.9,
     "araziCarpani": 1.15,
     "orduTavaniTaban": 14,
@@ -4094,11 +4094,11 @@
       "zorlukSecici": false,
       "sehzadeler": {
         "suleyman": {
-          "rozet": "kolay",
+          "rozet": "orta",
           "ozet": "Rumeli'nin ve devlet erkânının sahibi; Edirne'de. En güçlü başlar, en çok düşmanı o toplar."
         },
         "mehmed": {
-          "rozet": "kolay",
+          "rozet": "orta",
           "ozet": "Amasya-Tokat'ta, Rum vilayetinin Türkmen beyleri arasında. Küçük başlar, sağlam büyür."
         },
         "musa": {
@@ -4115,10 +4115,10 @@
         "tohum": "dogrulama",
         "komut": "node scripts/fetret-denge.mjs --senaryo tarihi --oyun 300 --tohum dogrulama",
         "zafer": {
-          "suleyman": 30.7,
-          "mehmed": 33,
-          "musa": 15.4,
-          "isa": 6.4
+          "suleyman": 24.4,
+          "mehmed": 25.7,
+          "musa": 12.7,
+          "isa": 5.3
         }
       }
     },
@@ -4130,6 +4130,9 @@
         "alternatif"
       ],
       "varsayilanAkis": "alternatif",
+      "sabit": {
+        "karsiYakaCarpani": 0.9
+      },
       "zorlukSecici": true,
       "kaynak": [
         "KURGU"
