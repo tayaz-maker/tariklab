@@ -2065,3 +2065,9 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - Web change: every field battle, assault, sally and relief fight the player takes part in now leaves a structured report on its log entry (`veri.rapor`, written by `motor/savas.js`): both armies before and after, losses, commanders, terrain, winter, walls, strength breakdown, strength ratio, the fortune roll, defections and a captured prince. The v2 interface opens a "battle report" window when such news arrives and offers the same window from each log line.
 - Files: `public/games/fetret/motor/savas.js`, `arayuz/v2/savas-raporu.js`, `arayuz/v2/durum-adaptoru.js`, `arayuz/v2/pencere.js`, `arayuz/v2/sekme.js`, `arayuz/v2/kabuk.js`, `arayuz/v2/v2-ek.css`, `dil/tr|en|pl.json`.
 - Native note: the report is plain data on the log entry, so a native build can render the same window from the save file. Battles between two rivals carry no report (keeps saves small).
+
+## 2026-12-11 — FETRET: unowned provinces keep a garrison
+
+- Web change: a province with no lord (Ankara, Bolu, Sultanönü at the start) no longer falls to the first army that walks in. Its garrison is now walls × 5 + 5 + 0.8 per unit of population (less with devastation), and the attacker who wins loses 8–20% of his troops depending on the odds instead of a flat 10%. Measured over 300 games per prince (seed `dogrulama`, historical scenario): with this change alone İsa's win rate fell to 2.7%, which is why the next change gives him his own action.
+- Files: `public/games/fetret/motor/savas.js` (`SAHIPSIZ`), `scripts/fetret-motor-garnizon.test.mjs`.
+- Native note: yes (garrison and loss formula for unowned provinces).
