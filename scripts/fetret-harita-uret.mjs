@@ -329,10 +329,9 @@ const ULKELER = {
   karaman: { ad: 'Karaman', tur: 'saray', halkalar: [['-kiyi_karaman', 'karaman_hamid', 'karaman_germiyan', '-eskisehir_karaman',
     '-ankara_karaman', '-dulkadir_karaman', 'karaman_memluk']] },
   aydin: { ad: 'Aydın', tur: 'saray', halkalar: [['kiyi_aydin', '-aydin_mentese', 'aydin_germiyan', 'aydin_saruhan']] },
-  saruhan_mentese: { ad: 'Saruhan ve Menteşe', tur: 'saray', parcaAdlari: ['Saruhan', 'Menteşe'], halkalar: [
-    ['karesi_saruhan', '-saruhan_germiyan', 'aydin_saruhan', '-kiyi_saruhan'],
-    ['kiyi_mentese', '-mentese_hamid', 'mentese_germiyan', 'aydin_mentese'],
-  ] },
+  // Saruhan ile Menteşe ayrı güçlerdir (aralarında Aydın durur): oyunda da iki ayrı saraydır.
+  saruhan: { ad: 'Saruhan', tur: 'saray', halkalar: [['karesi_saruhan', '-saruhan_germiyan', 'aydin_saruhan', '-kiyi_saruhan']] },
+  mentese: { ad: 'Menteşe', tur: 'saray', halkalar: [['kiyi_mentese', '-mentese_hamid', 'mentese_germiyan', 'aydin_mentese']] },
   dulkadir: { ad: 'Dulkadır', tur: 'saray', halkalar: [['-dogu_dulkadir', 'dulkadir_memluk', 'dulkadir_karaman',
     '-sivas_dulkadir']] },
   macaristan: { ad: 'Macaristan', tur: 'cevre', halkalar: [['kenar_macaristan', 'macaristan_bogdan', '-eflak_macaristan',
@@ -584,7 +583,7 @@ export function haritaUret() {
     }
     const harf = t.tur === 'saray' ? 6.6 : 5.4;
     harita.ulkeler[id] = { ad: t.ad, tur: t.tur, yol: yolYaz(halkalar), etiket: etiketNoktasi(halkalar[secili], ...yaziKutusu(t.ad, harf)) };
-    // Birden çok parçalı ülkede her parça kendi adını taşıyabilir (Saruhan / Menteşe).
+    // Birden çok parçalı ülkede her parça kendi adını taşıyabilir (`parcaAdlari`).
     if (t.etiketNokta) harita.ulkeler[id].etiket = izdus(t.etiketNokta);
     if (t.sehir) harita.ulkeler[id].sehir = { ad: t.sehir[0], nokta: izdus(t.sehir[1]), etiket: izdus(t.sehirEtiket ?? t.sehir[1]) };
     if (t.parcaAdlari) harita.ulkeler[id].etiketler = t.parcaAdlari.map((ad, i) => ({ ad, nokta: etiketNoktasi(halkalar[i], ...yaziKutusu(ad, harf)) }));

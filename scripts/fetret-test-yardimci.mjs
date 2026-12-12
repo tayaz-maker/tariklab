@@ -243,6 +243,9 @@ export function rastgeleOyun(ayar, { tohum, kurali = false, eylemSiniri = 7, kon
   while (!d.sonuc) {
     kararlar();
     if (d.sonuc) break;
+    // `turuBitir` bir karar çıkınca mevsimin ortasında durur: mevsim kapanışına özgü denetim o adımda yapılmaz
+    // (hazine mevsim içinde eksiye düşebilir; hesabı kapanışta görülür).
+    let kapandi = true;
     if (kurali) {
       d = M.botAdimi(d, veri);
     } else {
@@ -265,10 +268,11 @@ export function rastgeleOyun(ayar, { tohum, kurali = false, eylemSiniri = 7, kon
       if (d.sonuc) break;
       const r = M.turuBitir(d, veri);
       if (!r.sonuc.tamam) throw new Error(`Mevsim bitirilemedi: ${r.sonuc.hata}`);
+      kapandi = Boolean(r.sonuc.mevsimBitti);
       d = r.durum;
     }
     sayac.mevsim++;
-    kontrol(d, true);
+    kontrol(d, kapandi);
   }
   return { durum: d, sayac, reddedilen };
 }

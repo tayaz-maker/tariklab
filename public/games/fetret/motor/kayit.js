@@ -25,8 +25,36 @@ function saglama(metin) {
  * Eski kayıtları bugünkü biçime getirir: sonradan eklenen alanlar varsayılan değerini alır.
  * Kayıt sürümü değişmez; alanı zaten taşıyan kayıt aynen kalır (gidiş dönüş birebirdir).
  */
+/**
+ * Saruhan ile Menteşe eski kayıtta tek güçtü (`saruhan_mentese`). Kayıt iki güce bölünür: güce göre tutulan her kayıt
+ * (aktör kaydı, ahit, hatır, bağlılık) ikisine de aynen geçer; tek bir gücü gösteren değerler (sığınılan saray, rehin
+ * tutan, günlük kaydı) Saruhan'a bağlanır. Sıra baştan oynanan oyundaki gibidir: önce Saruhan, ardından Menteşe.
+ */
+const ESKI_BATI = "saruhan_mentese";
+function batiBeylikleriniBol(dugum) {
+  if (Array.isArray(dugum)) {
+    for (let i = 0; i < dugum.length; i++) {
+      if (dugum[i] === ESKI_BATI) dugum[i] = "saruhan";
+      else if (dugum[i] && typeof dugum[i] === "object") batiBeylikleriniBol(dugum[i]);
+    }
+    return;
+  }
+  const kopya = { ...dugum };
+  const bolunur = ESKI_BATI in kopya;
+  if (bolunur) for (const k of Object.keys(dugum)) delete dugum[k];
+  for (const [k, v] of Object.entries(kopya)) {
+    const deger = v === ESKI_BATI ? "saruhan" : v;
+    if (deger && typeof deger === "object") batiBeylikleriniBol(deger);
+    if (k === ESKI_BATI) {
+      dugum.saruhan = deger;
+      dugum.mentese = deger && typeof deger === "object" ? JSON.parse(JSON.stringify(deger)) : deger;
+    } else dugum[k] = deger;
+  }
+}
+
 export function kaydiGuncelle(durum, veri = null) {
   if (!durum || typeof durum !== "object" || !durum.sehzadeler || typeof durum.sehzadeler !== "object") return durum;
+  if (durum.aktorler && typeof durum.aktorler === "object" && ESKI_BATI in durum.aktorler) batiBeylikleriniBol(durum);
   // Oyun günü (gün esaslı işleyiş): eski kayıt mevsimin ilk gününde sürer. Alan `tur`un hemen ardına konur ki
   // eski kayıttan sürdürülen oyun ile baştan oynanan oyun bayt bayt aynı kalsın.
   if (durum.gun === undefined && Number.isInteger(durum.tur) && durum.tur >= 0) {

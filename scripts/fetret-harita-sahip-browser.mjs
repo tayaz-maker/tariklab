@@ -59,7 +59,7 @@ try {
       const { A } = window.__fetretV2;
       const d = structuredClone(A.hamDurum());
       const iller = Object.keys(d.bolgeler);
-      const sahipler = ["bizans", "sirbistan", "eflak", "germiyan", "candar", "karaman", "aydin", "saruhan_mentese", "dulkadir", "suleyman", "mehmed", "musa", "isa", null, "bilinmeyen_guc"];
+      const sahipler = ["bizans", "sirbistan", "eflak", "germiyan", "candar", "karaman", "aydin", "saruhan", "mentese", "dulkadir", "suleyman", "mehmed", "musa", "isa", null, "bilinmeyen_guc"];
       const sonuc = {};
       iller.forEach((id, i) => {
         d.bolgeler[id].sahip = sahipler[i % sahipler.length];

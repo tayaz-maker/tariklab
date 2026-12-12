@@ -85,7 +85,7 @@ const KISI_PORTRESI = Object.freeze({
   imamzade_halil: "tip.vezir.1", eyne_bey: "tip.komutan.1", hasan_aga: "tip.yeniceri.1", koyun_musasi: "tip.komutan.2", sinan_bey: "tip.anadolu_beyi.1",
   sari_timurtas: "tip.komutan.3", umur_bey: "tip.anadolu_beyi.2", mezid_bey: "tip.turkmen_beyi.1", fazlullah: "tip.kadi.1", ahmedi: "tip.alim.2",
   bizans: "kisi.manuel2", sirbistan: "kisi.stefan", eflak: "kisi.mircea", venedik: "tip.latin_elci.1", ceneviz: "tip.latin_elci.2",
-  karaman: "kisi.karamanoglu_mehmed", germiyan: "kisi.yakub2", candar: "kisi.isfendiyar", aydin: "kisi.cuneyd", saruhan_mentese: "tip.anadolu_beyi.3", dulkadir: "tip.turkmen_beyi.2",
+  karaman: "kisi.karamanoglu_mehmed", germiyan: "kisi.yakub2", candar: "kisi.isfendiyar", aydin: "kisi.cuneyd", saruhan: "tip.anadolu_beyi.3", mentese: "tip.turkmen_beyi.3", dulkadir: "tip.turkmen_beyi.2",
   suleyman: "kisi.suleyman", mehmed: "kisi.mehmed", musa: "kisi.musa", isa: "kisi.isa",
 });
 
