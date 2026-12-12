@@ -363,6 +363,7 @@ function notKur(H) {
       satir("ht-lejant-yaklasik", t("harita.lejant.yaklasik")),
       satir("ht-lejant-belirsiz", t("harita.lejant.belirsiz")),
       satir("ht-lejant-yol", t("harita.lejant.gecis")),
+      satir("ht-lejant-ahit", t("harita.lejant.ahit")),
     );
     const notlar = H.tarihNotlari ?? [];
     if (notlar.length)
@@ -729,6 +730,13 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   // Kayıt: { tur, x, y, kutu [x0, y0, x1, y1] (işaretin kendi pikseli), lod?, enAz?, enCokLod?, darEkran?, bos?, guc? }
   const isaretler = [];
   let orduIsaretleri = [];
+  // Ahit işaretleri ("kılıç kınında"): oyuncunun ahitli kardeşiyle en uzun ortak sınırının ortasında, kalan mevsimle.
+  let ahitIsaretleri = [];
+  const sinirOlcerleri = new Map();
+  const sinirOlcer = (i) => {
+    if (!sinirOlcerleri.has(i)) sinirOlcerleri.set(i, yolOlcer(H.sinirlar[i].yol));
+    return sinirOlcerleri.get(i);
+  };
   const isaretGizli = (i, lod, olc) =>
     (i.lod ?? 0) > lod || Boolean(i.enAz && olc < i.enAz) || (i.enCokLod !== undefined && lod > i.enCokLod) || Boolean(i.darEkran && !darEkran()) || Boolean(i.bos);
   /** Şehir işareti: atlas vinyeti ya da Grok şehir çizimi; kutu ve bayrak direğinin yeri SVG haritadakiyle aynı. */
@@ -911,7 +919,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     const adliIl = new Set(gucBolgeleri.flatMap((b) => b.iller));
     sahipEki = [];
     const sm = { mod, il: {}, sinir: [] };
-    const um = { mod, seciliIl, il: {}, altin: [], konuk: [], baskent: {}, serit: {}, ordu: [], kusatma: [], yuruyus: [], guc: gucBolgeleri.map((b) => [b.p, b.iller.join(",")]) };
+    const um = { mod, seciliIl, il: {}, altin: [], konuk: [], baskent: {}, serit: {}, ordu: [], kusatma: [], yuruyus: [], ahit: [], guc: gucBolgeleri.map((b) => [b.p, b.iller.join(",")]) };
     for (const id of veri.bolgeSirasi) {
       const b = durum.bolgeler[id];
       const kontrol = G.kontrolEden(durum, id);
@@ -1036,6 +1044,25 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       if (!y || !y.nereden || !H.iller[y.nereden] || !H.iller[y.hedef]) continue;
       if (p !== durum.oyuncu && durum.bolgeler[y.hedef].sahip !== durum.oyuncu) continue;
       um.yuruyus.push({ p, nereden: y.nereden, hedef: y.hedef, sefer: y.tip === "sefer", benim: p === durum.oyuncu });
+    }
+
+    // Ahit haritada: ahitli kardeşle ortak sınır varsa en uzun parçasının ortasına "kılıç kınında" işareti.
+    ahitIsaretleri = [];
+    for (const a of durum.ahitler ?? []) {
+      const q = a.a === durum.oyuncu ? a.b : a.b === durum.oyuncu ? a.a : null;
+      if (!q || !durum.sehzadeler[q]?.hayatta) continue;
+      let en = null;
+      sinirGeo.forEach((b, i) => {
+        const [sa, sb] = [sahibi(durum, b.a), sahibi(durum, b.b)];
+        if (!((sa === durum.oyuncu && sb === q) || (sa === q && sb === durum.oyuncu))) return;
+        const o = sinirOlcer(i);
+        if (!en || o.uzunluk > en.o.uzunluk) en = { i, o };
+      });
+      if (!en) continue;
+      const [x, y] = en.o.konum(en.o.uzunluk / 2);
+      const kalan = Math.max(0, (a.bitis ?? durum.tur) - durum.tur);
+      ahitIsaretleri.push({ tur: "ahit", q, x, y, kalan, ittifak: a.tur === "ittifak", sinir: en.i, kutu: [-12, -12, 12, 21] });
+      um.ahit.push([q, en.i, kalan, a.tur]);
     }
 
     SM = sm;
@@ -2247,6 +2274,63 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       });
     }
 
+    // Ahit işareti: kâğıt madalyonda kınında kılıç, kenarı kardeşin rengi; altında kalan mevsim.
+    for (const o of ahitIsaretleri) {
+      if (!gorunuyor(o.x, o.y, 60 * k)) continue;
+      adim(2, () => {
+        isarette(o);
+        c.globalAlpha = 1;
+        c.setLineDash([]);
+        c.lineJoin = "round";
+        c.lineCap = "round";
+        c.beginPath();
+        c.arc(0, 0, 11, 0, Math.PI * 2);
+        c.fillStyle = kagit;
+        c.fill();
+        c.lineWidth = 2;
+        c.strokeStyle = css(renk(o.q));
+        c.stroke();
+        if (o.ittifak) {
+          c.beginPath();
+          c.arc(0, 0, 8.4, 0, Math.PI * 2);
+          c.lineWidth = 0.8;
+          c.strokeStyle = yaldiz;
+          c.stroke();
+        }
+        c.save();
+        c.rotate(-Math.PI / 4);
+        // Kın (koyu gövde, ucunda yaldız), balçak ve kabza: kılıç çekilmemiş.
+        c.beginPath();
+        yuvarlakKutu(c, -1.9, -2.2, 3.8, 9.4, 1.6);
+        c.fillStyle = murekkep;
+        c.fill();
+        c.fillStyle = yaldiz;
+        c.fillRect(-1.9, 5.2, 3.8, 1.6);
+        c.strokeStyle = murekkep;
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(-4, -3);
+        c.lineTo(4, -3);
+        c.moveTo(0, -3);
+        c.lineTo(0, -6.8);
+        c.stroke();
+        c.beginPath();
+        c.arc(0, -7.4, 1.3, 0, Math.PI * 2);
+        c.fillStyle = yaldiz;
+        c.fill();
+        c.restore();
+        c.beginPath();
+        yuvarlakKutu(c, -8, 10, 16, 11, 2);
+        c.fillStyle = kagit;
+        c.fill();
+        c.lineWidth = 0.8;
+        c.strokeStyle = murekkep;
+        c.stroke();
+        const yazi = sayi(o.kalan);
+        yaziCiz(c, yazi, -yaziGenisligi(yazi, 9.5, 0, "govde600") / 2, 18.6, 9.5, 0, murekkep, null, 0, true);
+      });
+    }
+
     // Seçim ve klavye odağı.
     adim(2, () => {
       haritada();
@@ -2805,6 +2889,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       kilavuz: kilavuzlar.length,
       susler: karaSusleri.map((d) => ({ r: d.r, ad: d.ad, gorunur: susHazir && d.gorunur, ham: [d.x, d.y, d.x + d.w, d.y + d.h], kutu: [...ekran(d.x, d.y), ...ekran(d.x + d.w, d.y + d.h)] })),
       isaretler: isaretler.map((i) => ({ tur: i.tur, il: i.il ?? null, guc: i.guc ?? null, vinyet: i.vinyet ?? null, kale: i.kale ?? null, bayrak: Boolean(i.bayrak && i.bayrakRenk), metin: i.metin ?? null, gorunur: !isaretGizli(i, lod, olc), kutu: isaretKutusu(i), ham: isaretHam(i) })),
+      ahitler: ahitIsaretleri.map((o) => ({ q: o.q, kalan: o.kalan, ittifak: o.ittifak, sinir: [sinirGeo[o.sinir].a, sinirGeo[o.sinir].b], kutu: isaretKutusu(o), ham: isaretHam(o) })),
       ordular: orduIsaretleri.map((o) => ({ tur: o.tur, il: o.il ?? null, saray: o.saray ?? null, p: o.p ?? o.kim ?? null, asker: o.asker ?? null, oran: o.oran ?? null, kutu: isaretKutusu(o), ham: isaretHam(o) })),
       sinirlar: SM ? SM.sinir.map((s, i) => ({ a: sinirGeo[i].a, b: sinirGeo[i].b, tur: s.tur, benim: s.benim, yaklasik: Boolean(sinirGeo[i].yaklasik), bant: s.bant.map(Boolean) })) : [],
       iller: SM ? Object.fromEntries(veri.bolgeSirasi.map((id) => [id, { ...SM.il[id], ek: ilYazisi[id].ek.metin, hedef: UM.il[id][5], tehdit: UM.il[id][6] }])) : {},

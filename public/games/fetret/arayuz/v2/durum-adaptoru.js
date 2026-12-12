@@ -1235,7 +1235,14 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         if (!h || h.tur === "yardim" || h.tur === "huruc" || !sahip || sahip === p || !durum.sehzadeler[sahip] || !motor.ahitBul(durum, p, sahip)) return null;
         return { kardesAd: ad(sahip), hanedan: motor.AHIT_BOZMA?.hanedan ?? null, ulema: motor.AHIT_BOZMA?.ulema ?? null };
       };
+      // Sefer öngörüsü (motor/ongoru.js): kim düşman olur, il alınınca kim cevap verebilir.
+      const ongoru = (hedef) => {
+        if (typeof motor.seferOngorusu !== "function") return null;
+        const g = motor.seferOngorusu(durum, veri, p, hedef);
+        return g ? { sahipAd: g.sahip ? ad(g.sahip) : null, kin: g.kin, hedefAlir: g.hedefAlir, zatenHedef: g.zatenHedef, cevap: g.cevap.map((x) => ({ id: x.kim, ad: ad(x.kim), oran: x.oran })) } : null;
+      };
       return {
+        ongoru,
         asker: o.sehzadeler[p].asker,
         tavan: o.sehzadeler[p].orduTavani,
         ucretli: o.sehzadeler[p].ucretli,

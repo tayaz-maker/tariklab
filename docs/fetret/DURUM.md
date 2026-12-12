@@ -302,6 +302,11 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   durur. Aile panelinde "ahit sallantıda" notu. Ölçüm (300 oyun, `dogrulama`): Süleyman %35,7, Mehmed %33, Musa %12,3,
   İsa %5,7 (öncesi %27,4 · %36,7 · %13,4 · %6,7). Bilinen eksik: Süleyman bandın 0,7 puan üstünde; Mehmed bandın
   üstünde (değişiklikten önce de üstündeydi).
+- **Ahit haritada, sefer öngörüsü (oyun testi A2-A3):** oyuncunun ahitli kardeşiyle en uzun ortak sınırının ortasında
+  "kılıç kınında" işareti ve kalan mevsim (çift halka: ittifak; ortak sınır yoksa işaret yok). Sefer hedeflerinin altında
+  sonuç cümlesi: `motor/ongoru.js > seferOngorusu` (zar yok, durumu değiştirmez) ilin sahibinde birikecek kini
+  (+12, eşik 30'u aşarsa "öncelikli hedef") ve il alınınca bir konak öteden yürüyebilecek kardeşleri (güç oranı 0,9 ve
+  üstü) verir. Denge aynı (yalnız gösterim).
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.

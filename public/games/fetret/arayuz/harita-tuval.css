@@ -273,6 +273,16 @@
   border-top: 2px dotted var(--renk-yaldiz-koyu);
 }
 
+/* Ahit işareti: kâğıt madalyon, içinde kınında kılıç (eğik koyu çubuk). */
+.ht-lejant-ahit {
+  width: 16px;
+  height: 16px;
+  margin-inline: 7px;
+  border: 2px solid var(--renk-murekkep);
+  border-radius: 50%;
+  background: linear-gradient(135deg, transparent 44%, var(--renk-murekkep) 44% 56%, transparent 56%) var(--renk-kagit, #f4ead0);
+}
+
 /* Güç örneği: yıkama, desen ve sancak işareti küçük bir tuvalde çizilip zemine konur. */
 .ht-guc-ornek {
   flex: none;

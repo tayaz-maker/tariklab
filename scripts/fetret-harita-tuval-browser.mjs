@@ -412,6 +412,32 @@ try {
     const { baglam, sayfa, hatalar } = await ac(1440, 900, false);
     const once = await sahne(sayfa);
     assert.equal(once.ordular.filter((o) => o.tur === "kusatma").length, 0);
+    // Ahit işareti ("kılıç kınında"): ahitli kardeşle ortak sınır varken o sınırın üstünde, kalan mevsimle; ahit bitince kalkar.
+    assert.deepEqual(once.ahitler, [], "ahit yokken işaret yok");
+    await sayfa.evaluate(() => {
+      const { A } = window.__fetretV2;
+      const d = structuredClone(A.hamDurum());
+      d.bolgeler.ankara.sahip = "mehmed";
+      d.bolgeler.eskisehir.sahip = "isa";
+      d.ahitler.push({ a: "isa", b: "mehmed", tur: "ittifak", baslangic: d.tur, bitis: d.tur + 6 });
+      A.durumYaz(d);
+    });
+    await durul(sayfa);
+    const ahitli = await sahne(sayfa);
+    assert.equal(ahitli.ahitler.length, 1, "ahit işareti çizilmedi");
+    const isaret = ahitli.ahitler[0];
+    assert.ok(isaret.q === "isa" && isaret.kalan === 6 && isaret.ittifak === true, `ahit işareti: ${JSON.stringify(isaret)}`);
+    assert.deepEqual([...isaret.sinir].sort(), ["ankara", "eskisehir"], "işaret iki kardeşin ortak sınırında");
+    await sayfa.evaluate(() => {
+      const { A } = window.__fetretV2;
+      const d = structuredClone(A.hamDurum());
+      d.ahitler = [];
+      d.bolgeler.ankara.sahip = null;
+      d.bolgeler.eskisehir.sahip = null;
+      A.durumYaz(d);
+    });
+    await durul(sayfa);
+    assert.deepEqual((await sahne(sayfa)).ahitler, [], "ahit bitince işaret kalkar");
     await sayfa.evaluate(() => {
       const { A } = window.__fetretV2;
       const d = structuredClone(A.hamDurum());
