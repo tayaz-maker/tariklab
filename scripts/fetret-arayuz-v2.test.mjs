@@ -169,7 +169,7 @@ test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullan
   // kaynağın değerleriyle birebir aynıdır (fazlası artık, eksiği ekranda ham anahtar). Motordan gelen değerlerin
   // listeleri bağdaştırıcıdadır; motor kaynağıyla ayrı testte karşılaştırılır.
   const { SEKMELER, DAHA, PANEL_SINIFLARI, HEDEF_DURUMLARI } = await import(pathToFileURL(join(V2, "sekme.js")).href);
-  const { METINSIZ_SECENEKLER, SONUC_DURUMLARI, SAVAS_TIPLERI, SAVAS_ARAZILERI } = await import(pathToFileURL(join(V2, ADAPTOR)).href);
+  const { METINSIZ_SECENEKLER, SONUC_DURUMLARI, SAVAS_TIPLERI, SAVAS_ARAZILERI, SON_OZETLERI, SON_SAYILARI, SON_KARDES_HALLERI, SON_FARKLARI } = await import(pathToFileURL(join(V2, ADAPTOR)).href);
   const { SAVAS_ROLLERI } = await import(pathToFileURL(join(V2, "savas-raporu.js")).href);
   const { ARAZI_TURLERI, KISI_TURLERI } = await import(pathToFileURL(join(V2, "paneller.js")).href);
   const { NASIL } = await import(pathToFileURL(join(V2, "pencere.js")).href);
@@ -210,6 +210,10 @@ test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullan
     "panel.hedef.": [...HEDEF_DURUMLARI],
     "secenek.": [...METINSIZ_SECENEKLER],
     "son.": [...SONUC_DURUMLARI],
+    "bitis.ozet.": [...SON_OZETLERI],
+    "bitis.sayi.": [...SON_SAYILARI],
+    "bitis.kardes.": [...SON_KARDES_HALLERI],
+    "bitis.fark.": [...SON_FARKLARI],
     "savas.tip.": [...SAVAS_TIPLERI],
     "savas.araziAd.": [...SAVAS_ARAZILERI],
     "savas.rol.": [...SAVAS_ROLLERI],
@@ -849,6 +853,33 @@ test("harita girdisi ve ipuçları: ham durum haritaya geçer, il ve saray bilgi
   assert.equal(A.ulkeBilgisi("yok-boyle-ulke"), null);
 });
 
+/** Bitiş ekranının dökümü: özet, sayılar, dört kardeşin sonu ve tarihle karşılaştırma her sonuçta dolu gelir. */
+async function sonDokumunuSina(son, sehzade) {
+  const { SON_OZETLERI, SON_SAYILARI, SON_KARDES_HALLERI, SON_FARKLARI, SON_FARK_SAYISI } = await import(pathToFileURL(join(V2, ADAPTOR)).href);
+  assert.ok(SON_OZETLERI.includes(son.ozetTuru), `${sehzade}: özet türü ${son.ozetTuru}`);
+  assert.ok(son.ozet.ad && son.ozet.zaman, `${sehzade}: özet cümlesinin adı ve zamanı`);
+  for (const k of ["il", "asker", "akce"]) assert.ok(Number.isFinite(son.ozet[k]) && son.ozet[k] >= 0, `${sehzade}: ozet.${k}`);
+  assert.ok(son.sayilar.length >= 5, `${sehzade}: sayılar`);
+  for (const x of son.sayilar) assert.ok(SON_SAYILARI.includes(x.id) && Number.isFinite(x.n) && x.n >= 0, `${sehzade}: sayı ${x.id}`);
+  assert.deepEqual(son.kardesler.map((k) => k.id).sort(), ["isa", "mehmed", "musa", "suleyman"]);
+  assert.equal(son.kardesler.filter((k) => k.oyuncu).length, 1);
+  for (const k of son.kardesler) {
+    assert.ok(SON_KARDES_HALLERI.includes(k.hal), `${sehzade}: ${k.id} hali ${k.hal}`);
+    assert.equal(k.hayatta, !["oldu", "olduren"].includes(k.hal), `${sehzade}: ${k.id} hayatta/hal tutarlı`);
+    if (!k.hayatta) assert.ok(k.zaman, `${sehzade}: ${k.id} ölüm zamanı`);
+    if (k.hal === "olduren") assert.ok(k.failAd, `${sehzade}: ${k.id} öldüreni`);
+    // Tarih değişmez: Mehmed kazanır, öbür üçü ölür.
+    assert.equal(k.tarihteKazandi, k.id === "mehmed");
+    assert.equal(Boolean(k.tarihteOlum), k.id !== "mehmed");
+    if (k.tarihteOlum) assert.ok(k.tarihteOlum.zaman && k.tarihteOlum.failAd, `${sehzade}: ${k.id} tarihteki sonu`);
+  }
+  assert.ok(son.tarih.kazananAd, `${sehzade}: tarihteki kazanan`);
+  assert.ok(son.tarih.uygunluk.yuzde >= 0 && son.tarih.uygunluk.yuzde <= 100 && son.tarih.uygunluk.tutan <= son.tarih.uygunluk.toplam);
+  assert.ok(son.tarih.farklar.length <= SON_FARK_SAYISI && son.tarih.kalan >= 0 && son.tarih.toprak >= 0);
+  for (const f of son.tarih.farklar) assert.ok(SON_FARKLARI.includes(f.tur) && f.ad, `${sehzade}: sapma ${f.tur}`);
+  assert.ok(son.tarih.epilog.length > 0 && son.tarih.epilog.every((e) => e.baslik && e.tarih && e.ozet), `${sehzade}: epilog`);
+}
+
 // Sürüm 1'in ilk yayını (K-121): Selanik Bizans'a geçince harita her güncellemede çöktü, oyun 1 Aralık 1402'de durdu.
 // Açılış durumuyla sınanan harita bunu görmedi; burada bütün bir oyunun her mevsiminde haritanın okuduğu her şey okunur.
 test("harita girdisi bütün bir oyun boyunca okunur: her mevsimde il durumu, il ve saray bilgisi, oyun sonu", async () => {
@@ -874,6 +905,7 @@ test("harita girdisi bütün bir oyun boyunca okunur: her mevsimde il durumu, il
     }
     assert.ok(d.sonuc, `${sehzade}: oyun ${adim} adımda bitmeli`);
     assert.ok(A.oyunSonu()?.durum, `${sehzade}: oyun sonu okunur`);
+    await sonDokumunuSina(A.oyunSonu(), sehzade);
     if (sehzade !== "suleyman") assert.ok(devlet > 0, `${sehzade}: oyunda şehzade olmayan sahipli il (Bizans'ın Selanik'i) görülmeli`);
   }
 });
@@ -893,6 +925,7 @@ test("bütün bir oyun sonuna kadar oynanır (bugünkü motor: dört şehzade)",
     const son = A.oyunSonu();
     assert.ok(son, `${sehzade}: oyun bitmedi`);
     assert.ok(son.durum);
+    await sonDokumunuSina(son, sehzade);
     assert.equal(A.ilerle().hata, "Oyun bitti.");
     assert.ok(kararlar.length > 0);
   }

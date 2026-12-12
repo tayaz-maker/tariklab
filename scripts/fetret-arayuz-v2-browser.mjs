@@ -146,6 +146,32 @@ try {
     const son = (await sayfa.locator('[data-is="olay-penceresi"]').innerText()).replace(/\s+/g, " ");
     assert.ok(r.sonuc, `${sehzade}/${mod}: oyun bitmeli`);
     assert.match(son, /Oyun bitti/, `${sehzade}/${mod}: oyun sonu penceresi`);
+    // Bitiş ekranı yalnız "oyun bitti" demez: özet cümlesi, sayılar, dört kardeşin sonu ve tarihle karşılaştırma.
+    const dokum = await sayfa.evaluate(() => {
+      const kok = document.querySelector('[data-is="son-dokum"]');
+      const say = (q) => kok?.querySelectorAll(q).length ?? 0;
+      const yeni = document.querySelector('[data-is="yeni-oyun"]').getBoundingClientRect();
+      return {
+        ozet: document.querySelector('[data-is="son-ozet"]')?.textContent ?? "",
+        sayi: say('[data-is="son-sayilar"] li'),
+        kardes: say('[data-is="son-kardesler"] li'),
+        sen: say('[data-is="son-kardesler"] li .v2-cip'),
+        uygunluk: kok?.querySelector('[data-is="son-uygunluk"]')?.textContent ?? "",
+        epilog: say('[data-is="son-epilog"] li'),
+        ham: /\{\w+\}|undefined|null|NaN/.test(kok?.textContent ?? "ham"),
+        yeniBoy: Math.round(Math.min(yeni.width, yeni.height)),
+      };
+    });
+    assert.ok(dokum.ozet.length > 20, `${sehzade}/${mod}: özet cümlesi`);
+    assert.ok(dokum.sayi >= 5, `${sehzade}/${mod}: oyunun sayıları`);
+    assert.equal(dokum.kardes, 4, `${sehzade}/${mod}: dört kardeşin sonu`);
+    assert.equal(dokum.sen, 1, `${sehzade}/${mod}: oyuncu işaretli`);
+    assert.match(dokum.uygunluk, /%\d+/, `${sehzade}/${mod}: tarihe uygunluk`);
+    assert.ok(dokum.epilog > 0, `${sehzade}/${mod}: epilog`);
+    assert.equal(dokum.ham, false, `${sehzade}/${mod}: dökümde doldurulmamış yer kalmamalı`);
+    assert.ok(dokum.yeniBoy >= 44, `${sehzade}/${mod}: "Yeni oyun" dokunma hedefi`);
+    await sayfa.locator('[data-is="yeni-oyun"]').scrollIntoViewIfNeeded();
+    assert.equal(await sayfa.evaluate(() => { const r = document.querySelector('[data-is="yeni-oyun"]').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), true, `${sehzade}/${mod}: "Yeni oyun" düğmesine kaydırılabilir`);
     assert.equal(await sayfa.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${sehzade}: yatay taşma`);
     assert.deepEqual(hatalar, [], `${sehzade}/${mod}: sayfa hatası olmamalı`);
     if (cikti) await sayfa.screenshot({ path: resolve(cikti, `2-son-${sehzade}-${gorunum.width}.png`) });

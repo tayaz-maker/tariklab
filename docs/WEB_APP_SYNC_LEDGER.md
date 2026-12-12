@@ -2130,3 +2130,10 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - Data: `veri/harita.json`, `harita-v2.json`, `harita-v3.json` changed by hand in step with the generator sources (`scripts/fetret-harita-uret.mjs` `ETIKET_NOKTA`, reproduced byte for byte; `scripts/fetret-harita-v3-uret.py` `YAZI_ELLE`, not re-run here because it needs the Natural Earth sources: the two label arcs were computed with the generator's own formula). `veri/harita-tuval.json` re-baked with `scripts/fetret-harita-pisir.mjs`; the tiles came out byte-identical, so no image changed.
 - Files: `public/games/fetret/arayuz/harita-tuval.js`, `arayuz/harita-tuval.css`, `dil/tr|en|pl.json`, `veri/harita*.json`, `varlik/simge/simgeler.json`, `onizleme/tasarim.js`, `scripts/fetret-harita-tuval.test.mjs`, `scripts/fetret-arayuz-v2-browser.mjs`.
 - Native note: yes (legend row, spelling, label points, Income-mode tint). Rules unchanged.
+
+## 2026-12-11 — FETRET: the end screen tells how the game went
+
+- Web change: the result window no longer stops at "Oyun bitti / Kazanan". It adds a one-sentence summary by outcome (victory, goals, death, time ran out, legitimacy collapsed), what was left (seasons played, provinces, soldiers, treasury, legitimacy, killer), the game in numbers (battles, sieges, defections, plots, revolts, brothers' blood, promises kept and broken, goals), the fate of all four brothers in this game next to their fate in history, the match-with-history percentage with the main divergences, and a collapsible "what really happened next" epilogue.
+- Data: all read through `arayuz/v2/durum-adaptoru.js` `oyunSonu()` from existing engine functions (`donemSonu`, `tarihiSonuc`, `hedefDurumu`, `istatistik`); `motor/index.js` only re-exports `TARIHI_FAIL` and `TARIHI_OLAY`. No rule changed.
+- Files: `public/games/fetret/arayuz/v2/durum-adaptoru.js`, `arayuz/v2/olay.js`, `arayuz/v2/v2.css`, `motor/index.js`, `motor/ileti-sozluk.js`, `dil/tr|en|pl.json`, `scripts/fetret-arayuz-v2.test.mjs`, `scripts/fetret-arayuz-v2-browser.mjs`.
+- Native note: yes (end-of-game summary screen). Rules unchanged.

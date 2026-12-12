@@ -368,6 +368,11 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   birlikte elle güncellendi (`fetret-harita-uret.mjs` birebir üretir; `fetret-harita-v3-uret.py` Natural Earth
   kaynakları olmadığı için burada koşulmadı, yaylar üreticinin formülüyle hesaplandı); `harita-tuval.json`
   `fetret-harita-pisir.mjs` ile yeniden pişti, döşemeler bayt bayt aynı çıktı.
+- Bitiş ekranı (v2) oyunun nasıl geçtiğini anlatır: sonuca göre tek cümlelik özet, elde kalan (mevsim, il, asker,
+  hazine, meşruiyet, öldüren), oyunun sayıları (muharebe, kuşatma, saf değiştiren, tertip, isyan, kardeş kanı,
+  tutulan/bozulan söz, hedef), dört kardeşin bu oyundaki ve tarihteki sonu, tarihe uygunluk yüzdesi ile başlıca
+  sapmalar ve açılır "Gerçekte sonra ne oldu?" epilogu. Veri `oyunSonu()` üzerinden motorun var olan
+  işlevlerinden okunur; kural değişmedi.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.
