@@ -2077,3 +2077,9 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - Web change: the person window now carries a "Make a promise" block right under the loyalty bar: the promises the engine offers for that person (akçe, office, campaign against a brother, safety), each with its favour gain and term, the open promise with seasons left, and a "keep the promise" button for akçe promises. The reason is shown when no promise can be made. Rules are the existing `motor/soz.js`; nothing changed there.
 - Files: `public/games/fetret/arayuz/v2/durum-adaptoru.js` (`sozBilgisi`, `sozVer`, `sozTut`), `arayuz/v2/pencere.js`, `arayuz/v2/v2-ek.css`, `dil/tr|en|pl.json`.
 - Native note: yes (promise block in the person view).
+
+## 2026-12-11 — FETRET: chronicle stamp removed, person window in the phone matrix
+
+- Web change: template-written chronicle chapters no longer carry the "ready-made template" chip above their buttons (the note at the bottom of the window already says what the text is); only narrator-written chapters are signed. The phone layout matrix now also measures the person window (44 px touch targets, overflow, contrast).
+- Files: `public/games/fetret/arayuz/v2/pencere.js`, `dil/tr|en|pl.json` (`v2.vak.sablon` removed), `scripts/fetret-mobil-matris.mjs`.
+- Native note: yes (no template stamp on chronicle chapters).

@@ -1790,8 +1790,9 @@ html[data-hareket="az"] *::after {
   min-height: var(--dokunma);
 }
 
+/* Renk düğmenin kendi yazı rengidir (ikincil ton düğme zemininde 4,5 karşıtlığın altında kalıyor). */
 .v2-soz-etki {
-  color: var(--metin-ikincil);
+  font-weight: var(--kalinlik-normal);
 }
 
 .v2-soz-acik {
