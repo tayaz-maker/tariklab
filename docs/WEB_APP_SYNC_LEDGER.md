@@ -2107,3 +2107,9 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - Web change: a strip of brother cards now sits along the bottom edge of the map and stays visible on every tab. Each card shows provinces, troops, grudge against the player, the pact with its seasons left, and the brother's likely next move (marching, besieging, eyeing a province, gathering troops, waiting). The move is an estimate read from the rival AI's own campaign weighing without dice; a card whose target is the player is outlined in red. Tapping a card opens the details. Where the cards do not fit the strip scrolls sideways; on a short landscape phone (height up to 480 px), where the map is only about 150 px tall, the strip is hidden and the brothers stay in the Family tab.
 - Files: `public/games/fetret/motor/ongoru.js` (`kardesNiyeti`, `NIYET`), `motor/rakip.js` (`tarihiBekleyis`), `arayuz/v2/harita-bolmesi.js`, `arayuz/v2/durum-adaptoru.js` (`kardesSeridi`), `arayuz/v2/v2.css`, `dil/tr|en|pl.json`, `scripts/fetret-kardes-seridi.test.mjs`.
 - Native note: yes (brother strip and intent estimate). Rules unchanged.
+
+## 2026-12-11 — FETRET: plots are tracked, not just listed
+
+- Web change: in the Intrigue panel each of the player's plots is now a card to follow: target, ringleader (the player's subaşı, if one is appointed), accomplices at the target's court, the progress bar with "advancing this season: +N, about K seasons left", the risk of exposure per season and the chance of success. The apply and abandon orders sit on the card of the plot they belong to. All numbers are the engine's own (`tertipHizi`, `kesifOlasiligi`, `tertipBasariOlasiligi`, `sucOrtaklari`).
+- Files: `public/games/fetret/arayuz/v2/durum-adaptoru.js` (`entrika`), `arayuz/v2/paneller.js` (`komplo`), `arayuz/v2/v2-ek.css`, `dil/tr|en|pl.json`, `scripts/fetret-komplo.test.mjs`.
+- Native note: yes (plot card). Rules unchanged.
