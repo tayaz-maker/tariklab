@@ -202,7 +202,7 @@ test("rakip yapay zekâ: cephe seçer, yürür, kuşatır, yardıma koşar, tert
   t.diagnostic(`${oyun} oyunda rakip işleri: ` + Object.keys(beklenen).map((k) => `${k} ${gorulen[k]}`).join(", "));
 });
 
-test("zorluk düzeyleri: üçü de baştan sona oynanır; gelir çarpanları oyuncu ve rakipler için ters yönde işler", (t) => {
+test("zorluk düzeyleri: üçü de baştan sona oynanır; zorluk geliri değiştirmez (fark, kardeşlerin ne kadar erken yürüdüğüdür)", (t) => {
   const gelir = {};
   for (const zorluk of Object.keys(veri.zorluk)) {
     const ayar = { sehzade: "mehmed", mod: "tarihi", zorluk, tohum: "zorluk" };
@@ -215,8 +215,9 @@ test("zorluk düzeyleri: üçü de baştan sona oynanır; gelir çarpanları oyu
     t.diagnostic(`${veri.zorluk[zorluk].ad.padEnd(18)} ${sonucOzeti(d)}`);
   }
   assert.deepEqual(Object.keys(veri.zorluk), ["celebi", "sehzade", "padisah"]);
-  assert.ok(gelir.celebi.oyuncu > gelir.sehzade.oyuncu && gelir.sehzade.oyuncu > gelir.padisah.oyuncu, "oyuncu geliri zorlukla azalmalı");
-  assert.ok(gelir.celebi.rakip < gelir.sehzade.rakip && gelir.sehzade.rakip < gelir.padisah.rakip, "rakip geliri zorlukla artmalı");
+  for (const z of ["celebi", "padisah"]) assert.deepEqual(gelir[z], gelir.sehzade, `${z}: gelir olağan düzeyle aynı`);
+  assert.ok(veri.zorluk.celebi.oyuncuyaIlkTur > veri.zorluk.sehzade.oyuncuyaIlkTur, "kolayda kardeşler oyuncuya daha geç yürür");
+  assert.ok(veri.zorluk.celebi.oyuncuyaEsik > veri.zorluk.sehzade.oyuncuyaEsik && veri.zorluk.sehzade.oyuncuyaEsik > veri.zorluk.padisah.oyuncuyaEsik, "oyuncuya yürüme eşiği zorlukla düşer");
   assert.throws(() => M.yeniOyun(veri, { sehzade: "mehmed", zorluk: "yok" }), /zorluk/);
   assert.throws(() => M.yeniOyun(veri, { sehzade: "orhan" }), /şehzade/i);
   assert.throws(() => M.yeniOyun(veri, { sehzade: "mehmed", mod: "serbest" }), /mod/i);

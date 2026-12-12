@@ -163,7 +163,7 @@ test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullan
     for (const a of o.duz) duz.add(a);
     for (const a of o.onekler) onekler.add(a);
   }
-  assert.ok(duz.has("olay.ahitSure.saldirmazlik") && duz.has("secim.rakipCekingen"), "koşullu anahtarlar okunamadı");
+  assert.ok(duz.has("olay.ahitSure.saldirmazlik") && duz.has("kisi.yakinlik"), "koşullu anahtarlar okunamadı");
   for (const a of duz) assert.ok(anahtarlar.has(a), `sözlükte yok: ${a}`);
   // Önekle kurulan anahtarlar (m(`sekme.${id}`)): değerler bildirilmiş bir kaynaktan gelir ve önekin anahtarları o
   // kaynağın değerleriyle birebir aynıdır (fazlası artık, eksiği ekranda ham anahtar). Motordan gelen değerlerin
@@ -425,7 +425,7 @@ test("yükleme ve şehzade seçimi verisi", async () => {
   assert.ok(akis.liste.every((m) => m.ad));
   const z = A.zorlukSecenekleri();
   assert.equal(z.varsayilan, "sehzade");
-  assert.ok(z.liste.every((x) => x.ad && typeof x.oyuncuGelir === "number" && typeof x.rakipGelir === "number"));
+  assert.ok(z.liste.every((x) => x.ad && Number.isInteger(x.ilkTur) && typeof x.oyuncuyaEsik === "number"));
   // Çarpanlar yuvarlanmadan gösterilir: 1,15 "×1,2" olmamalı.
   const { carpan } = await import(pathToFileURL(join(V2, "dom.js")).href);
   assert.equal(carpan(1.15), "1,15");

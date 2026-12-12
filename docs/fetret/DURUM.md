@@ -325,6 +325,12 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   tertip); Divan Gücü tavandayken iş verilebilecek boş yuva parlar. Üstünde danışman uyarıları (`A.danisman`): oyuncunun
   iline sefere yürüyen kardeş (kalan gün), tavana vurmuş Divan Gücü, boşta bekleyen akçe (`DANISMAN.akce` = 40 ve
   harcanacak iş varsa). Divan sekmesinin sayacı uyarı sayısıdır. Yalnız arayüz; kural değişmedi.
+- **Zorluk = kardeşler ne kadar erken yürür (oyun testi D15):** zorluk düzeylerinden gelir çarpanları kalktı
+  (`oyuncuGelir`, `rakipGelir` alanları ve gelir dökümündeki "Zorluk ayarı" kalemi yok). Yeni alan `oyuncuyaIlkTur`:
+  rakipler oyun başından bu kadar mevsim geçmeden oyuncunun iline yürümez (kolay 10, olağan 0, zor 0); oyuncu ilk taşı
+  atıp kin eşiğini (30) aşarsa mühlet biter. `oyuncuyaEsik` kolay +0,3, zor −0,35; `oyuncuHedef` aynı (−10, +15).
+  Olağan düzey değişmedi (Tarihî Senaryo ve denge ölçümü bu düzeyi kullanır). Seçim ekranındaki zorluk cümlesi
+  (`motor.zorluk.*`) artık bunu söyler. Zorluk seçici yalnız Alternatif Tarih'tedir.
 - Henüz mevsimlik kalanlar: sadakat, meşruiyet akışı, il gelişimi, olay kartları, tertipler.
 - CI'da çark tarayıcı sınaması (`scripts/fetret-zaman-carki-browser.mjs`) henüz iş akışına eklenmedi (iş akışı dosyası için
   yetki gerekiyor); yerelde çalıştırılıyor.

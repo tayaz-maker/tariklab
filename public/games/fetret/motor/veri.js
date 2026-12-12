@@ -306,7 +306,8 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
   benzersiz("aktör", dizi(oyun?.aktorler));
   benzersiz("hedef", dizi(oyun?.hedefler));
   benzersiz("siyaset", dizi(oyun?.siyasetler));
-  // Zorluk düzeyleri: hile yok; yalnız gelir çarpanları, rakiplerin sefer eşiği ve oyuncuyu hedef alma eğilimi.
+  // Zorluk düzeyleri: hile ve gelir çarpanı yok; yalnız rakiplerin oyuncuya ne kadar erken ve hangi üstünlükle yürüdüğü
+  // (ilk kaç mevsim yürümedikleri, aradıkları üstünlük) ve oyuncunun illerini ne kadar gözettikleri.
   for (const id of ["celebi", "sehzade", "padisah"]) {
     const z = oyun?.zorluklar?.[id];
     const zad = `zorluk ${id}`;
@@ -314,7 +315,7 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
       s.push(`${zad}: tanım yok`);
       continue;
     }
-    for (const alan of ["oyuncuGelir", "rakipGelir"]) if (!(z[alan] >= 0.5 && z[alan] <= 1.5)) s.push(`${zad}: ${alan} 0.5-1.5 olmalı`);
+    if (!(Number.isInteger(z.oyuncuyaIlkTur) && z.oyuncuyaIlkTur >= 0 && z.oyuncuyaIlkTur <= 24)) s.push(`${zad}: oyuncuyaIlkTur 0-24 arası tam sayı olmalı`);
     for (const alan of ["rakipEsik", "oyuncuyaEsik"]) if (!(Number.isFinite(z[alan]) && Math.abs(z[alan]) <= 1)) s.push(`${zad}: ${alan} −1..1 olmalı`);
     if (!(Number.isFinite(z.oyuncuHedef) && Math.abs(z.oyuncuHedef) <= 40)) s.push(`${zad}: oyuncuHedef −40..40 olmalı`);
   }

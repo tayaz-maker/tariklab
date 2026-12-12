@@ -403,7 +403,7 @@ function yeniOyunEkrani() {
         h("h2", {}, "Tarihi Akış"),
         h("div", { class: "secim-kartlari", role: "radiogroup", "aria-label": "Tarihi Akış" }, M.MODLAR.map((m) => secenek("mod", m, M.AKIS[m].ad, t(`motor.akis.${m}`)))),
         h("h2", {}, "Zorluk"),
-        h("div", { class: "secim-kartlari", role: "radiogroup", "aria-label": "Zorluk" }, Object.entries(veri.zorluk).map(([id, z]) => secenek("zorluk", id, z.ad, t(`motor.zorluk.${id}`, { senin: sayi(z.oyuncuGelir), rakip: sayi(z.rakipGelir) })))),
+        h("div", { class: "secim-kartlari", role: "radiogroup", "aria-label": "Zorluk" }, Object.entries(veri.zorluk).map(([id, z]) => secenek("zorluk", id, z.ad, t(`motor.zorluk.${id}`, { n: z.oyuncuyaIlkTur, adet: z.oyuncuyaIlkTur })))),
         h("h2", {}, "Tohum"),
         h("p", { class: "dipnot" }, "Aynı şehzade, kip, zorluk ve tohum her zaman aynı oyunu başlatır. Boş bırakma; değiştirmek istersen yaz."),
         h("input", { class: "tohum", type: "text", value: secili.tohum, maxlength: "24", "aria-label": "Tohum", oninput: (e) => (secili.tohum = e.target.value.trim() || secili.tohum) }),

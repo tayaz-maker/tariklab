@@ -2089,3 +2089,9 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - Web change: the Divan panel now opens with three always-visible work slots (levy, troops, plot) instead of hiding them in a collapsible group; when Divan Power is full, a slot that could take an order glows. Above them the adviser lists up to three warnings from what the player already knows: a brother marching on one of his provinces (days left), Divan Power at its cap, and akçe sitting idle (40 or more with something to spend it on). The Divan tab badge counts the warnings.
 - Files: `public/games/fetret/arayuz/v2/paneller.js`, `arayuz/v2/durum-adaptoru.js` (`danisman`, `DANISMAN`), `arayuz/v2/kabuk.js`, `arayuz/v2/v2-ek.css`, `dil/tr|en|pl.json`.
 - Native note: yes (slots and warnings). Rules unchanged.
+
+## 2026-12-11 — FETRET: difficulty is how early the brothers march
+
+- Web change: difficulty levels no longer scale income. On Easy the brothers do not march on the player for the first 10 seasons (unless the player strikes first) and then want a clear advantage; on Hard they march from the first season with a smaller advantage and eye the player's provinces first. Normal is unchanged. The sentence under the difficulty picker says exactly this.
+- Files: `public/games/fetret/veri/oyun_verisi.json` (`zorluklar`), `motor/rakip.js`, `motor/ekonomi.js`, `motor/veri.js`, `arayuz/v2/durum-adaptoru.js`, `arayuz/v2/secim.js`, `arayuz/uygulama.js`, `dil/tr|en|pl.json`.
+- Native note: yes (difficulty rules and text). Saves stay valid (difficulty id unchanged).
