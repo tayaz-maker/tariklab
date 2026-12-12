@@ -145,6 +145,11 @@ function hedefPaneli(A) {
   );
 }
 
+/** Savaş raporu düğmesi: kabuk `fetret-savas-raporu` olayını dinler ve pencereyi açar (panel pencereyi tanımaz). */
+function raporDugmesi(id) {
+  return h("button", { type: "button", class: "dgm v2-gunluk-rapor", "data-is": "savas-raporu-ac", "data-rapor": id, onclick: (e) => e.currentTarget.dispatchEvent(new CustomEvent("fetret-savas-raporu", { bubbles: true, detail: { id } })) }, m("savas.ac"));
+}
+
 function gunlukPaneli(A) {
   const l = A.gunluk({ sinir: 80 });
   if (!l.length) return h("p", { class: "v2-panel-bos" }, m("panel.gunlukBos"));
@@ -154,7 +159,7 @@ function gunlukPaneli(A) {
     if (son && son.zaman === g.zaman) son.liste.push(g);
     else gruplar.push({ zaman: g.zaman, liste: [g] });
   }
-  return gruplar.map((g) => h("section", { class: "v2-panel-bolum" }, h("h3", {}, g.zaman ?? ""), h("ul", { class: "v2-satirlar" }, g.liste.map((x) => h("li", { class: "v2-gunluk" }, x.metin)))));
+  return gruplar.map((g) => h("section", { class: "v2-panel-bolum" }, h("h3", {}, g.zaman ?? ""), h("ul", { class: "v2-satirlar" }, g.liste.map((x) => h("li", { class: "v2-gunluk" }, x.metin, x.rapor ? raporDugmesi(x.rapor) : null)))));
 }
 
 const PANELLER = { divan: divanPaneli, hedefler: hedefPaneli, gunluk: gunlukPaneli };

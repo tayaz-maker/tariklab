@@ -396,7 +396,11 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       // Paneller ve karar penceresi yenilendikten sonra: çapası kalkan ya da gizlenen ipucu kapanır.
       ipucuYenile();
       if (e.sebep === "gun" || e.sebep === "mevsim") for (const g of (e.yeniHaberler ?? []).slice(-2)) bildir(g.metin);
+      // Oyuncunun taraf olduğu çarpışma: savaş raporu penceresi açılır (tek satırlık günlük yerine iki ordunun dökümü).
+      const rapor = (e.yeniHaberler ?? []).findLast((g) => g.rapor)?.rapor;
+      if (rapor && !A.ustCubuk()?.sonuc) pencere.ac("savas", rapor);
     });
+    ekran.addEventListener("fetret-savas-raporu", (e) => pencere.ac("savas", e.detail?.id ?? null));
     oyun = { abonelik, boyGozlem, olay, ust, cekmece, harita, pencere };
     harita.kur();
     ust.guncelle();

@@ -2,7 +2,7 @@ import { etkenCarpani } from "./olay.js";
 import { ileti, kalemAdi, red } from "./ileti.js";
 import { sans, sinirla, zarAralik } from "./rng.js";
 import {
-  ahitBul, bolgeleri, gunlugeYaz, icerde, kinEkle, kisMi, kusatmasi, makamBecerisi, mesruiyetEkle, ozellikVar, siyasetCarpani, taraftarlar, kinTabanli,
+  ahitBul, bolgeleri, gunlugeYaz, icerde, kinEkle, kisMi, kusatmasi, makamBecerisi, makamSahibi, mesruiyetEkle, ozellikVar, siyasetCarpani, taraftarlar, kinTabanli,
 } from "./durum.js";
 import { aktorSahada, bogazAcik, hafizaEkle, lutufEkle } from "./sadakat.js";
 import { esirDus, surguneGit, tutsaklariSal } from "./kardes.js";
@@ -741,6 +741,7 @@ export function seferYap(durum, veri, p, bolgeId) {
   if (!hedef) return red("h.seferAcilamaz");
   const s = durum.sehzadeler[p];
   if (s.asker < EN_AZ_SEFER_ASKERI) return red("h.askerYetersiz");
+  const iz = raporIzi(durum, p, bolgeId);
   s.sonSefer = durum.tur;
   const kendiKusatmasi = kusatmasi(durum, p);
   if (kendiKusatmasi && kendiKusatmasi !== bolgeId) kusatmayiKaldir(durum, veri, kendiKusatmasi, "ordu başka sefere çıktı");
@@ -754,13 +755,72 @@ export function seferYap(durum, veri, p, bolgeId) {
         : yerelSefer(durum, veri, p, bolgeId, sonuc);
   // Eli boş dönülen ilin kaydı: rakip aynı duvara üst üste yürümesin diye (rakip.js) tutulur.
   if (r.kazandi === false && s.hayatta) s.sonBozgun = { bolge: bolgeId, tur: durum.tur };
+  raporYaz(durum, veri, p, bolgeId, r, iz);
   return r;
+}
+
+/**
+ * SAVAŞ RAPORU: oyuncunun taraf olduğu her çarpışmanın dökümü, o çarpışmanın günlük kaydına (`veri.rapor`) yazılır;
+ * arayüz pencerede gösterir. Rakiplerin kendi aralarındaki çarpışmalara rapor yazılmaz (kayıt büyümesin).
+ * Alanlar: tip (meydan, garnizon, yerel, yardim, huruc, hucum), bolge, arazi, kis, kale, kazandi, oran (zarlı),
+ * zar (talihin çarpanı: 1'den büyükse saldırandan yana), iki taraf (kim, komutan, asker önce/sonra, güç ve kalemleri),
+ * karşılama, ihanet edenler, esir düşen.
+ */
+function raporIzi(durum, p, bolgeId) {
+  const b = durum.bolgeler[bolgeId];
+  const kusatan = durum.kusatmalar[bolgeId]?.kim ?? null;
+  const karsi = b.sahip === p ? kusatan : b.sahip && durum.sehzadeler[b.sahip] ? b.sahip : null;
+  return { gunluk: durum.gunluk.length, karsi, sahip: b.sahip ?? null, kale: b.kale, asker: { [p]: durum.sehzadeler[p].asker, ...(karsi ? { [karsi]: durum.sehzadeler[karsi].asker } : {}) } };
+}
+
+function raporYaz(durum, veri, p, bolgeId, sonuc, iz) {
+  if (!sonuc?.tamam || !sonuc.saldiri || !sonuc.savunma) return;
+  const karsi = iz.karsi;
+  if (p !== durum.oyuncu && karsi !== durum.oyuncu) return;
+  // Çarpışmanın günlük satırı: sefer ya da hücum kaydı; il kuşatmaya döndüyse kuşatma kaydı.
+  const yeni = durum.gunluk.slice(iz.gunluk);
+  const satir = yeni.findLast((g) => (g.tip === "sefer" || g.tip === "hucum") && g.kim === p) ?? yeni.findLast((g) => g.tip === "kusatma" && g.kim === p);
+  if (!satir) return;
+  const il = veri.bolge[bolgeId];
+  const hamOran = sonuc.saldiri.toplam / Math.max(1, sonuc.savunma.toplam * (sonuc.tip === "hucum" ? 1.35 : 1));
+  const taraf = (kim, guc, ordulu) => ({
+    kim,
+    komutan: kim ? makamSahibi(durum, kim, "beylerbeyi") : null,
+    once: kim && ordulu ? iz.asker[kim] : null,
+    sonra: kim && ordulu ? durum.sehzadeler[kim].asker : null,
+    guc: guc.toplam,
+    kalemler: guc.kalemler,
+  });
+  // Savunan ordusuyla meydandaysa asker sayıları yazılır; garnizon ve yerel savunmada yalnız güç dökümü vardır.
+  const orduluSavunma = ["meydan", "yardim", "huruc"].includes(sonuc.tip);
+  (satir.veri ??= {}).rapor = {
+    tip: sonuc.tip,
+    bolge: bolgeId,
+    arazi: il.arazi ?? null,
+    kis: kisMi(durum),
+    kale: iz.kale,
+    kazandi: Boolean(sonuc.kazandi),
+    oran: oranYaz(sonuc.oran),
+    zar: Math.round((sonuc.oran / Math.max(0.01, hamOran)) * 100) / 100,
+    saldiran: taraf(p, sonuc.saldiri, true),
+    savunan: { ...taraf(karsi, sonuc.savunma, orduluSavunma), yerel: karsi ? null : (iz.sahip ?? null) },
+    karsilama: Boolean(sonuc.karsilama),
+    ihanetler: (sonuc.ihanetler ?? []).map((x) => ({ aktor: x.aktor, yeni: x.yeni })),
+    esir: sonuc.esir ?? null,
+  };
 }
 
 /** Kuşatılan kaleye hücum: sonuç hemen alınır ama kayıp ağırdır. */
 export function hucumYap(durum, veri, p) {
   const bolgeId = kusatmasi(durum, p);
   if (!bolgeId) return red("h.kusatmaYok");
+  const iz = raporIzi(durum, p, bolgeId);
+  const sonuc = hucumIc(durum, veri, p, bolgeId);
+  raporYaz(durum, veri, p, bolgeId, sonuc, iz);
+  return sonuc;
+}
+
+function hucumIc(durum, veri, p, bolgeId) {
   const s = durum.sehzadeler[p];
   const kusatma = durum.kusatmalar[bolgeId];
   const q = durum.bolgeler[bolgeId].sahip;

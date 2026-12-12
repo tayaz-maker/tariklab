@@ -169,7 +169,8 @@ test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullan
   // kaynağın değerleriyle birebir aynıdır (fazlası artık, eksiği ekranda ham anahtar). Motordan gelen değerlerin
   // listeleri bağdaştırıcıdadır; motor kaynağıyla ayrı testte karşılaştırılır.
   const { SEKMELER, DAHA, PANEL_SINIFLARI, HEDEF_DURUMLARI } = await import(pathToFileURL(join(V2, "sekme.js")).href);
-  const { METINSIZ_SECENEKLER, SONUC_DURUMLARI } = await import(pathToFileURL(join(V2, ADAPTOR)).href);
+  const { METINSIZ_SECENEKLER, SONUC_DURUMLARI, SAVAS_TIPLERI, SAVAS_ARAZILERI } = await import(pathToFileURL(join(V2, ADAPTOR)).href);
+  const { SAVAS_ROLLERI } = await import(pathToFileURL(join(V2, "savas-raporu.js")).href);
   const { ARAZI_TURLERI, KISI_TURLERI } = await import(pathToFileURL(join(V2, "paneller.js")).href);
   const { NASIL } = await import(pathToFileURL(join(V2, "pencere.js")).href);
   const { SECILEBILIR_DILLER } = await import(pathToFileURL(join(V2, "dil-secici.js")).href);
@@ -207,6 +208,9 @@ test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullan
     "panel.hedef.": [...HEDEF_DURUMLARI],
     "secenek.": [...METINSIZ_SECENEKLER],
     "son.": [...SONUC_DURUMLARI],
+    "savas.tip.": [...SAVAS_TIPLERI],
+    "savas.araziAd.": [...SAVAS_ARAZILERI],
+    "savas.rol.": [...SAVAS_ROLLERI],
     "harita.kipAd.": HARITA_KIPLERI.map((k) => k.id),
     "harita.kipAciklama.": HARITA_KIPLERI.map((k) => k.id),
   };
