@@ -1256,6 +1256,12 @@ p.v2-cip {
     margin-bottom: var(--v2-alt-yukseklik, 0px);
   }
 
+  /* Yatay telefonda haritaya 150 px kalır: kardeş şeridi kip düğmeleriyle "sınırlar yaklaşıktır" notunu üst üste
+     bindirirdi. Bu boyda şerit gizlenir; kardeşler Aile sekmesinde durur. */
+  .v2-serit {
+    display: none;
+  }
+
   .v2-panel {
     overflow: hidden;
   }

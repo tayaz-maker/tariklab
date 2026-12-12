@@ -29,7 +29,11 @@ export function haritaBolumuKur(A) {
   const lejant = h("p", { class: "v2-harita-lejant", "data-is": "harita-lejant" });
   const yakinlik = h("div", { class: "v2-harita-yakinlik", hidden: true });
   const arac = h("div", { class: "v2-harita-arac", hidden: true }, h("div", { class: "v2-harita-sol" }, kipler, lejant), yakinlik);
-  const kok = h("section", { class: "v2-harita", "aria-label": m("harita.ad"), "data-is": "harita" }, kap, arac);
+  // Kardeş şeridi haritayı örtmez: haritanın alt kenarında kendi satırıdır, her sekmede görünür. Kartlar sığmazsa
+  // (yatay telefon) şerit yatay kaydırılır.
+  const serit = h("div", { class: "v2-serit", role: "group", "aria-label": m("serit.ad"), "data-is": "kardes-seridi", "data-yatay-kaydirma": "", hidden: true });
+  const sahne = h("div", { class: "v2-harita-sahne" }, kap, arac);
+  const kok = h("section", { class: "v2-harita", "aria-label": m("harita.ad"), "data-is": "harita" }, sahne, serit);
 
   let HM = null;
   let nesne = null;
@@ -138,7 +142,58 @@ export function haritaBolumuKur(A) {
     }
   }
 
+  const niyetYazisi = (n) => (n ? m(`serit.niyet.${n.tur}`, { il: n.hedefAd ?? "", gun: sayi(n.gun ?? 0) }) : "");
+
+  function seritIpucu(k) {
+    return h(
+      "div",
+      { class: "v2-harita-ipucu" },
+      h("b", { class: "v2-harita-ipucu-ad" }, k.ad),
+      k.hayatta ? h("p", {}, [m("serit.ilAsker", { il: sayi(k.ilSayisi), asker: sayi(k.asker) }), m("serit.kin", { n: sayi(k.kin) })].join(" · ")) : null,
+      k.konumAd ? h("p", {}, m("serit.konum", { il: k.konumAd })) : null,
+      k.ahit ? h("p", {}, k.ahit.kalan ? m("serit.ahit", { tur: k.ahit.turAd, n: sayi(k.ahit.kalan) }) : k.ahit.turAd) : null,
+      k.ahit?.sallantida ? h("p", {}, h("b", {}, m("serit.ahitSallantida"))) : null,
+      h("p", {}, niyetYazisi(k.niyet)),
+      k.niyet?.sana ? h("p", {}, h("b", {}, m("serit.sana"))) : null,
+      k.hayatta ? h("p", { class: "v2-serit-not" }, m("serit.niyetNotu")) : null,
+    );
+  }
+
+  /** Kartlar yerinde güncellenir (düğme yeniden kurulsa odağı ve açık ipucunu yitirirdi). */
+  const kartlar = new Map();
+  function seridiCiz() {
+    const liste = A.kardesSeridi();
+    serit.hidden = !liste.length;
+    for (const k of liste) {
+      let kart = kartlar.get(k.id);
+      if (!kart) {
+        const el = h("button", { type: "button", class: "v2-serit-kart", "data-kardes": k.id, onclick: () => ipucuAc(el) });
+        kart = { el, veri: k };
+        ipucu(el, () => seritIpucu(kart.veri), { etiket: k.ad });
+        kartlar.set(k.id, kart);
+        serit.append(el);
+      }
+      kart.veri = k;
+      const { el } = kart;
+      el.dataset.durum = k.hayatta ? (k.niyet?.sana ? "tehdit" : "sag") : "olu";
+      el.style.setProperty("--renk", k.renk ?? "currentColor");
+      const niyet = niyetYazisi(k.niyet);
+      const ahit = k.ahit ? (k.ahit.kalan ? m("serit.ahit", { tur: k.ahit.turAd, n: sayi(k.ahit.kalan) }) : k.ahit.turAd) : null;
+      const sayilar = k.hayatta ? [m("serit.ilAsker", { il: sayi(k.ilSayisi), asker: sayi(k.asker) }), m("serit.kin", { n: sayi(k.kin) })] : [];
+      el.setAttribute("aria-label", [k.ad, ...sayilar, ahit, niyet, k.niyet?.sana ? m("serit.sana") : null].filter(Boolean).join(", "));
+      doldur(
+        el,
+        h("span", { class: "v2-serit-ad" }, h("span", { class: "v2-harita-nokta", "aria-hidden": "true" }), kisaAd(k.ad)),
+        k.hayatta ? h("span", { class: "v2-serit-sayi" }, sayilar[0]) : null,
+        k.hayatta ? h("span", { class: "v2-serit-sayi", "data-kin": k.kin >= 30 ? "yuksek" : "" }, sayilar[1]) : null,
+        ahit ? h("span", { class: "v2-serit-ahit", "data-sallantida": k.ahit.sallantida ? "1" : null }, ahit) : null,
+        h("span", { class: "v2-serit-niyet" }, niyet),
+      );
+    }
+  }
+
   function guncelle() {
+    seridiCiz();
     if (!nesne) return;
     const g = A.haritaGirdisi();
     if (!g) return;

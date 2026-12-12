@@ -182,13 +182,17 @@ function merkezTehditleri(durum, veri, p, merkez) {
 }
 
 /** Bu mevsimin ordu hamlesi: huruç, yardım, hücum, sefer, merkeze dönüş, cepheye yürüyüş ya da akın. Yoksa null. */
+/** Tarihî modda rakip Musa tarihteki ana hattı izler: Eflak'a çıkana dek (ya da 1410'a dek) sürgünde bekler. */
+export function tarihiBekleyis(durum, p) {
+  return p === "musa" && p !== durum.oyuncu && Boolean(akis(durum).senaryo) && durum.sehzadeler[p].durum === "surgun" && !durum.bayraklar.musaGecti && durum.tur < 30;
+}
+
 export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   const s = durum.sehzadeler[p];
   const k = veri.sehzade[p].kisilik;
   const eylemler = gecerliEylemler(durum, veri, p).filter((e) => veri.karar[e.tip].sinif === "ordu");
   if (!eylemler.length) return null;
-  // Tarihî modda rakip Musa tarihteki ana hattı izler: Eflak'a çıkana dek (ya da 1410'a dek) sürgünde bekler.
-  if (p === "musa" && p !== durum.oyuncu && akis(durum).senaryo && s.durum === "surgun" && !durum.bayraklar.musaGecti && durum.tur < 30) return null;
+  if (tarihiBekleyis(durum, p)) return null;
   const seferler = seferHedefleri(durum, veri, p);
 
   const ice = icerde(durum, p);

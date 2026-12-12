@@ -1320,6 +1320,29 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         });
     },
 
+    /**
+     * Kardeş şeridi (haritanın kenarı): her kardeş için il, asker, kin, ahit (kalan mevsimle) ve sıradaki niyet.
+     * Niyet motorun zarsız tahminidir (motor/ongoru.js kardesNiyeti): `tur` + hedef ilin adı; `sana` hedef oyuncunun iliyse.
+     */
+    kardesSeridi() {
+      if (!durum) return [];
+      return (onbellek.serit ??= A.kardesler().map((k) => {
+        const n = typeof motor.kardesNiyeti === "function" ? motor.kardesNiyeti(durum, veri, k.id) : null;
+        return {
+          id: k.id,
+          ad: k.ad,
+          renk: veri.sehzade[k.id].renk ?? null,
+          hayatta: k.hayatta,
+          konumAd: k.hayatta && durum.sehzadeler[k.id].konum ? k.konumAd : null,
+          ilSayisi: k.ilSayisi,
+          asker: Math.round(k.asker ?? 0),
+          kin: k.kin,
+          ahit: k.ahit ? { turAd: k.ahit.turAd, kalan: Number.isInteger(k.ahit.bitis) ? Math.max(1, k.ahit.bitis - durum.tur) : null, sallantida: Boolean(k.ahit.sallantida) } : null,
+          niyet: n ? { tur: n.tur, hedefAd: n.hedef ? ilAdi(n.hedef) : null, gun: n.gun ?? null, sana: Boolean(n.sana) } : null,
+        };
+      }));
+    },
+
     /** Hane: oğullar, kardeşler, evlilikler, rehineler (motorun veraset özeti, adlarıyla). */
     hane() {
       if (!durum) return null;

@@ -1,6 +1,6 @@
-import { ahitBul } from "./durum.js";
+import { ahitBul, icerde, kusatmasi } from "./durum.js";
 import { EN_AZ_SEFER_ASKERI, seferHedefleri, seferTahmini } from "./savas.js";
-import { KIN_ESIGI } from "./rakip.js";
+import { KIN_ESIGI, hedefDegeri, seferEsigi, tarihiBekleyis } from "./rakip.js";
 
 /** Sefer öngörüsünün sayıları: kardeşin iline yürümenin onda bıraktığı kin ve "yürüyebilir" sayılan en düşük güç oranı. */
 export const SEFER_ONGORU = { kin: 12, cevapOrani: 0.9 };
@@ -50,4 +50,47 @@ export function seferOngorusu(durum, veri, p, bolgeId) {
     ahit: ahit?.tur ?? null,
     cevap,
   };
+}
+
+/** Kardeş niyeti tahmininin sayıları: bir sefer hedefinin "yürür" sayılması için gereken puan (rakip YZ'nin eşiğiyle aynı). */
+export const NIYET = { seferPuani: 20 };
+
+/**
+ * Kardeşin sıradaki niyeti (kardeş şeridi için tahmin). Zar atmaz, durumu değiştirmez: rakip YZ'nin sefer tartısını
+ * (seferEsigi + hedefDegeri) zarsız okur; bu yüzden kesinlik değil, "bugünkü tabloyla en olası hamle"dir.
+ * Dönen `tur`:
+ *  - "olu" | "tutsak" | "rehine" | "surgun": elinde ordu hamlesi yok ya da hükümdar değil (sürgünün hedefi varsa "sefer" döner).
+ *  - "yuruyus": ordu yolda (`hedef`, `gun`: varışa kalan gün).
+ *  - "kusatma": bir ili kuşatıyor (`hedef`); "kapali": kendi kalesinde kuşatma altında (`hedef`: o il; `sana`: kuşatan sensen).
+ *  - "sefer": bugünkü güçle yürümeyi göze alacağı en değerli il (`hedef`).
+ *  - "toplaniyor": sefere yetecek askeri yok; "bekliyor": yürümeye değer hedef görmüyor.
+ * `sana`: hedef `kime`nin (oyuncunun) ili ise true.
+ */
+export function kardesNiyeti(durum, veri, p, kime = durum.oyuncu) {
+  const s = durum.sehzadeler[p];
+  if (!s) return null;
+  const sana = (bolge) => durum.bolgeler[bolge]?.sahip === kime;
+  if (!s.hayatta) return { tur: "olu" };
+  if (s.durum === "tutsak") return { tur: "tutsak" };
+  if (s.emanet || s.durum === "rehine") return { tur: "rehine" };
+  const y = s.yuruyus;
+  if (y?.hedef && durum.bolgeler[y.hedef]) return { tur: "yuruyus", hedef: y.hedef, gun: Math.max(0, (y.varis ?? durum.gun) - durum.gun), sana: sana(y.hedef) };
+  if (icerde(durum, p)) return { tur: "kapali", hedef: icerde(durum, p), sana: durum.kusatmalar[icerde(durum, p)]?.kim === kime };
+  if (tarihiBekleyis(durum, p)) return { tur: "surgun" };
+  const kusatilan = kusatmasi(durum, p);
+  if (kusatilan) return { tur: "kusatma", hedef: kusatilan, sana: sana(kusatilan) };
+  const bos = s.durum === "surgun" ? "surgun" : null;
+  if (s.asker < EN_AZ_SEFER_ASKERI) return { tur: bos ?? "toplaniyor" };
+  const k = veri.sehzade[p].kisilik;
+  let enIyi = null;
+  for (const h of seferHedefleri(durum, veri, p)) {
+    if (h.tur !== "saldiri") continue;
+    const t = seferTahmini(durum, veri, p, h.bolge, "saldiri");
+    const esik = seferEsigi(durum, veri, p, h.bolge, t, {});
+    if (t.oran < esik) continue;
+    const puan = 22 + (Math.min(t.oran, 2.2) - esik) * 25 * (0.5 + k.saldirganlik) + hedefDegeri(durum, veri, p, h.bolge, {}) - (t.kusatmaGerekir ? 3 : 0) + (t.tip === "meydan" ? 8 + (durum.tur >= 24 ? 6 : 0) : 0);
+    if (enIyi === null || puan > enIyi.puan) enIyi = { hedef: h.bolge, puan };
+  }
+  if (enIyi && enIyi.puan > NIYET.seferPuani) return { tur: "sefer", hedef: enIyi.hedef, sana: sana(enIyi.hedef) };
+  return { tur: bos ?? "bekliyor" };
 }

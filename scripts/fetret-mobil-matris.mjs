@@ -27,7 +27,7 @@
 // Denetimler (her durumda):
 //   1) konsol hatası, sayfa hatası, yüklenemeyen istek yok
 //   2) yatay taşma yok (düzen kökleri, pencere katmanı ve ipucu kutusu tek tek ölçülür); hiçbir yazı ekranın soluna ya da
-//      sağına taşmıyor (yalnız bilerek yatay kaydırılan [data-yatay-kaydirma] kaplarının içi hariç; v2'de yalnız harita kip düğmeleri)
+//      sağına taşmıyor (yalnız bilerek yatay kaydırılan [data-yatay-kaydirma] kaplarının içi hariç; v2'de harita kip düğmeleri ve kardeş şeridi)
 //   3) kırpılmış yazı yok (overflow hidden/clip ile kesilen ya da üç noktayla biten yazı); yalnız tam metni ipucunda
 //      okunan öğelerde ([data-ipucu] çapası ya da onun içinde) yatayda üç nokta kabul edilir; üç noktasız kesme ve dikey
 //      kırpma orada da sorundur. Kaydırma kapları (auto/scroll) kırpma sayılmaz.
