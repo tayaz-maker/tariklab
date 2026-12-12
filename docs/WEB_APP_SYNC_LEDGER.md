@@ -2155,3 +2155,7 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 - Test helper: the random sweep now applies the season-close treasury check only when `turuBitir` really closed the season (it can pause mid-season for a decision).
 - Files: `public/games/fetret/veri/oyun_verisi.json`, `veri/kartlar.json`, `veri/ceviri/en|pl.json`, `veri/harita*.json`, `varlik/harita/doseme/*`, `varlik/harita/onizleme.webp`, `motor/kayit.js`, `arayuz/v2/portre.js`, `arayuz/harita-v2.js`, `scripts/fetret-harita-uret.mjs`, `scripts/fetret-harita-v3-uret.py`, `scripts/fetret-motor-bati-beylikleri.test.mjs`, `scripts/fetret-test-yardimci.mjs`, `scripts/fetret-tarih-verisi.test.mjs`, `scripts/fetret-harita-sahip-browser.mjs`.
 - Native note: yes (actor split, save migration, map data).
+
+## 2026-12-12 — FETRET: release of #417–#435
+
+PRs #417–#435 merged to main in order (stack retargeted to main one by one). The first production Workers build for the final merge (e3d1cad) failed within a minute while every branch preview build of the same code passed and a local `vite build` succeeded; this commit re-triggers the production build. No code change.
