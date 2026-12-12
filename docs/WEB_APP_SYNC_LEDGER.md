@@ -2159,3 +2159,9 @@ FETRET 1402-1413 (`public/games/fetret/`). Web only.
 ## 2026-12-12 — FETRET: release of #417–#435
 
 PRs #417–#435 merged to main in order (stack retargeted to main one by one). The first production Workers build for the final merge (e3d1cad) failed within a minute while every branch preview build of the same code passed and a local `vite build` succeeded; this commit re-triggers the production build. No code change.
+
+## 2026-12-12 — FETRET: Mehmed balance (far-shore supply), heir name in map language
+
+- **Rule:** `sabit.karsiYakaCarpani` 0.9 → 0.75. An army attacking off its home shore loses a quarter of its strength, so uniting both shores is slower. Bot win rates, Historical scenario (300 games, seed `dogrulama`): Süleyman 24.4, Mehmed 25.7 (was 40.4), Musa 12.7, İsa 5.3. Badges follow the measurement: Süleyman and Mehmed now "Medium".
+- **Map:** a fictional heir's name ("the Little Prince") follows the game language on the map and Powers list.
+- Save format unchanged. Native follow-up: yes (multiplier).

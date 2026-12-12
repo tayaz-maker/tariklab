@@ -126,7 +126,7 @@ export function muharebeGucu(durum, veri, p, bolgeId, rol) {
   if (hucumda) carp(ileti("d.savas.yuruyusVeGerideBirakilan"), SAVAS.yuruyus);
   carp(ileti("d.savas.moralGaziHalkBezginlik"), 0.8 + s.mesruiyet.gazi / 250 + s.mesruiyet.halk / 500 - s.bezginlik * 0.01);
   carp(ileti("d.savas.komutaSehzadeVeBeylerbeyi"), 1 + 0.02 * (tanim.beceri.savas - 5) + SAVAS.beylerbeyi * makamBecerisi(durum, veri, p, "beylerbeyi"));
-  if (hucumda && tanim.evYaka && il.yaka !== tanim.evYaka) carp(ileti("d.savas.karsiYakadaIkmal"), veri.sabit.karsiYakaCarpani);
+  if (hucumda && tanim.evYaka && il.yaka !== tanim.evYaka) carp(ileti("d.savas.karsiYakadaIkmal"), veri.senaryo?.[durum.senaryo]?.sabit?.karsiYakaCarpani ?? veri.sabit.karsiYakaCarpani); // senaryo kendi çarpanını taşıyabilir
   if (hucumda && kisMi(durum)) carp(ileti("d.savas.kisSeferi"), veri.sabit.kisCarpani);
   if (rol === "savunan" && il.arazi === "dag") carp(ileti("d.savas.daglikArazi"), veri.sabit.araziCarpani);
   if (rol !== "saldiran" && rol !== "kusatan" && tanim.yurt.includes(bolgeId)) carp(ileti("d.savas.yurtSavunmasi"), yurtCarpani(durum, veri));

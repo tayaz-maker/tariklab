@@ -3,7 +3,7 @@
 // Renk ve desen üreticide seçilir (sanat.gucler): pigment paleti, komşu iki gücün yıkaması CIEDE2000 ile ayrışır;
 // renk körlüğü için ikinci kanal desendir (komşu güçlerin deseni farklı). Şehzade renkleri oyun verisindedir.
 import { s } from "./parcalar.js";
-import { t } from "./dil.js";
+import { iletiCevir, t } from "./dil.js";
 
 export const KOYU = "#2a1b10"; // mürekkep (harita-v3-sus.js MUREKKEP)
 export const YIKAMA = { il: 52, saray: 50, cevre: 40, ada: 46 }; // il içi yıkamanın renk oranı (beyazla karışım, %)
@@ -63,7 +63,7 @@ export function gucYardimcilari(H, veri, tanim, motorIlDurumu = null) {
   let varisAdlari = {};
   const ilDurumuYenile = (durum) => {
     varisAdlari = {};
-    for (const [p, x] of Object.entries(durum?.sehzadeler ?? {})) if (x?.varis?.ad) varisAdlari[p] = x.varis.ad;
+    for (const [p, x] of Object.entries(durum?.sehzadeler ?? {})) if (x?.varis?.ad) varisAdlari[p] = x.varis.adM ? iletiCevir(x.varis.adM, x.varis.ad) : x.varis.ad; // kurgusal ad etkin dilde
     ilDurum = typeof motorIlDurumu === "function" ? new Map(motorIlDurumu(durum, veri).map((x) => [x.id, x])) : null;
   };
   const ilDurumu = (id) => ilDurum?.get(id) ?? null;
