@@ -2029,3 +2029,14 @@ FETRET 1402-1413 (`public/games/fetret/`, played at `/oyna/fetret`). Web only; a
 - **Tests:** `fetret-olay` (old-save migration with the opening event), `fetret-oyun` (main-goal victory may leave a brother alive; rival seed set re-picked after the dice shift).
 - **Gameplay/rules:** opening event order and Timur envoy timing changed as above. Save format unchanged (old saves load).
 - Native follow-up: yes (opening events, envoy timing, autosave rule).
+
+## 2026-12-11 — FETRET: second playtest review (historical badge after the choice, pacts on the map list)
+
+FETRET 1402-1413 (`public/games/fetret/`). Web only.
+
+- **Historical badge:** the "historical / alternative" tag on decision options is hidden while deciding (history is not an answer key); after a historical choice the toast adds "So it was in history too." Settings has a toggle to show the tag again (`tariklab.fetret.v2.tarihRozeti`).
+- **Pacts:** the map's Powers list shows a brother's pact with the player and the seasons left ("pact, 8 seasons").
+- **Log:** the same sentence twice in a row in one season (a rival doing the same action twice) is shown once with "(2 times)".
+- **Small:** top bar keeps the short hostage line ("Timur's hostage"; the full line stays on the start card and family panel); historical route labels hide at the far zoom so the 1409 route is not announced in 1402.
+- **Gameplay/rules:** unchanged. Save format unchanged.
+- Native follow-up: yes (badge rule, pact display).

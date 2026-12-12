@@ -19,7 +19,7 @@ const MEVSIM_SIMGESI = { ilkbahar: "ilkbahar", yaz: "yaz", guz: "sonbahar", kis:
 function durumSatiri(s) {
   if (!s.hayatta) return m("durum.olu");
   if (s.durum === "hukumdar") return s.konumAd ? m("durum.ordu", { il: s.konumAd }) : m("durum.hukumdar");
-  if (s.durum === "surgun") return s.emanet ? (s.sarayAd ? m("durum.emanetSaray", { saray: s.sarayAd }) : m("durum.emanet")) : m("durum.surgun", { saray: s.sarayAd ?? "" });
+  if (s.durum === "surgun") return s.emanet ? m("durum.emanet") : m("durum.surgun", { saray: s.sarayAd ?? "" });
   return m("durum.tutsak", { tutan: s.tutanAd ?? "" });
 }
 
