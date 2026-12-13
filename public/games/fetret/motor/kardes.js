@@ -2,7 +2,7 @@ import { haneDagit, haneUyeleri, uyeTanimi } from "./aile.js";
 import { ileti } from "./ileti.js";
 import { sans } from "./rng.js";
 import { tarihtenTura } from "./takvim.js";
-import { bolgeleri, gunlugeYaz, kinEkle, makamBecerisi, mesruiyetEkle, sarayaYerles, taraftarlar, yasayanlar, kinTabanli } from "./durum.js";
+import { bolgeleri, ulkeBuyuklugu, gunlugeYaz, kinEkle, makamBecerisi, mesruiyetEkle, sarayaYerles, taraftarlar, yasayanlar, kinTabanli } from "./durum.js";
 import { lutufEkle, makamdanDusur } from "./sadakat.js";
 
 /** Tarihte kimi kimin ortadan kaldırdığı; etiketleme için (kaynak: tarih_verisi olayları). */
@@ -320,7 +320,7 @@ export function yzEsirKarari(durum, veri, galip, esir) {
   if (yasayanlar(durum).length <= 2) olasilik += 0.2;
   // Elindeki kardeş bir kozdur: kendisinden güçlü bir üçüncü kardeş ayaktayken onu öldürmez, zindanda tutar ya da
   // o kardeşin üstüne salar (tarihte Mehmed, Musa'yı yıllarca yanında tutup 1409'da Süleyman'ın üstüne saldı).
-  const guc = (q) => bolgeleri(durum, q).length + durum.sehzadeler[q].asker / 12;
+  const guc = (q) => ulkeBuyuklugu(durum, veri, q) + durum.sehzadeler[q].asker / 12;
   const gucluUcuncu = yasayanlar(durum).some((q) => q !== galip && q !== esir && durum.sehzadeler[q].durum === "hukumdar" && guc(q) > guc(galip) * ESIR_KOZU.oran);
   if (gucluUcuncu && durum.tur < 36) olasilik -= ESIR_KOZU.indirim;
   if (sans(durum, Math.min(0.98, olasilik))) return "oldur";

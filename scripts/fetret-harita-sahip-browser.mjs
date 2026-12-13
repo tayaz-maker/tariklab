@@ -7,10 +7,13 @@
 //     durulması beklenir; sayfa hatası, yatay taşma olmamalı; oyun sırasında görülen sahipler raporlanır.
 // Kullanım: node scripts/fetret-harita-sahip-browser.mjs [--serve public] [--shots <klasör>] [--hizli]
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
+
+// İl sayısı oyun verisinden okunur (harita genişledikçe değişir).
+const OYUN_IL_SAYISI = JSON.parse(readFileSync(resolve("public/games/fetret/veri/oyun_verisi.json"), "utf8")).bolgeler.length;
 
 const arg = (ad, v) => {
   const i = process.argv.indexOf(`--${ad}`);
@@ -87,7 +90,7 @@ try {
     }
     await durul(sayfa);
     const s = await sayfa.evaluate(() => document.querySelector(".harita-tuval").__sahne());
-    assert.equal(Object.keys(s.iller).length, 18, "18 il çizim modelinde");
+    assert.equal(Object.keys(s.iller).length, OYUN_IL_SAYISI, `${OYUN_IL_SAYISI} il çizim modelinde`);
     if (cikti) await sayfa.screenshot({ path: resolve(cikti, `sahip-turleri-${gorunum.width}.png`) });
     assert.deepEqual(hatalar, [], `sahip türleri ${gorunum.width}: hata yok`);
     console.log(`Sahip türleri ${gorunum.width}x${gorunum.height}: ${new Set(Object.values(verilen)).size} ayrı sahip (sahipsiz, tanımsız güç ve isyan dahil), beş kip, 18 il kartı, hata yok.`);

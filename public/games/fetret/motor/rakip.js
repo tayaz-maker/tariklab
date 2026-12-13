@@ -1,9 +1,9 @@
 import { zarAralik } from "./rng.js";
 import {
-  ahitBul, bolgeleri, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis, KOL } from "./durum.js";
+  ahitBul, bolgeleri, ulkeBuyuklugu, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis, KOL } from "./durum.js";
 import { askerKotasi, bedel, gecerliEylemler, orduTavani } from "./eylemler.js";
 import { bogazAcik } from "./sadakat.js";
-import { garnizonGucu, intikalHedefleri, muharebeGucu, seferHedefleri, seferTahmini, tahtSehri } from "./savas.js";
+import { garnizonGucu, intikalHedefleri, konakIcinde, muharebeGucu, seferHedefleri, seferTahmini, tahtSehri, teslimOlacaklar } from "./savas.js";
 import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
 import { AHIT_KURALI, ahitCikariBitti, ahitDegerlendir } from "./ahit.js";
 import { enGucluRakip } from "./kosul.js";
@@ -52,6 +52,8 @@ const KIN_ESIK_TABANI = 1.05;
 export const BOT_IHTIYAT = { zayif: 0.22, oran: 1.3, esik: 0.3 };
 export const ORDU_AVI = { baslangic: 24, taban: 1.5, ikiKisi: 10 };
 const BOZGUN_HAFIZASI = 6;
+/** Rakibin ordusunu meydanda aramanın önceliği: savaşı bitiren il toplamak değil, kardeşin ordusunu bozmaktır. */
+export const MEYDAN_ARAYISI = { taban: 8, gec: 6 };
 
 export function hedefDegeri(durum, veri, p, bolgeId, ayar) {
   const s = durum.sehzadeler[p];
@@ -60,6 +62,8 @@ export function hedefDegeri(durum, veri, p, bolgeId, ayar) {
   const b = durum.bolgeler[bolgeId];
   const rakip = b.sahip && durum.sehzadeler[b.sahip] ? b.sahip : null;
   let deger = il.gelir * 1.5 + (il.payitaht ? 6 : 0) + (il.donanma ? 3 : 0);
+  // Merkez düşünce teslim olacak sursuz çevre iller de hesaba girer (savas.js teslimOlacaklar).
+  for (const id of teslimOlacaklar(durum, veri, bolgeId)) deger += veri.bolge[id].gelir * 1.5;
   if (rakip) {
     // Kin hedef seçer: kin bağlanan kardeş öncelikli hedeftir ("öldürmezsen o seni hedef alır").
     const kin = Math.max(0, s.kin[rakip] ?? 0);
@@ -166,8 +170,9 @@ function merkezIl(durum, veri, p) {
   return benim.find((b) => veri.bolge[b].payitaht) ?? benim.slice().sort((x, y) => veri.bolge[y].gelir - veri.bolge[x].gelir || (x < y ? -1 : 1))[0];
 }
 
-function komsuMu(durum, veri, p, a, b) {
-  return a === b || veri.komsu[a].some((x) => x.id === b && (!x.bogaz || bogazAcik(durum, veri, p, x.bogaz)));
+/** İki il bir konak içinde mi (komşu ya da iki küçük il ötesi)? `yalnizKendi`: yol şehzadenin kendi illerinden geçmeli. */
+function komsuMu(durum, veri, p, a, b, yalnizKendi = false) {
+  return a === b || konakIcinde(durum, veri, p, a, b, { yalnizKendi });
 }
 
 /** Merkezi, ordu başında değilken düşürebilecek kadar yakın ve güçlü rakip ordular. */
@@ -207,7 +212,7 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   const merkez = hukumdar ? merkezIl(durum, veri, p) : null;
   const tehditler = merkez ? merkezTehditleri(durum, veri, p, merkez) : [];
   // Merkez tehdit altındayken ordu merkezde ya da komşusunda durmalıdır (komşudan karşılamaya yetişir).
-  const guvenli = (b) => !tehditler.length || komsuMu(durum, veri, p, b, merkez);
+  const guvenli = (b) => !tehditler.length || komsuMu(durum, veri, p, b, merkez, true);
 
   let enIyi = null;
   const dene = (eylem, puan) => {
@@ -241,7 +246,7 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
     if (t.oran < esik) continue;
     let puan = 22 + (Math.min(t.oran, 2.2) - esik) * 25 * (0.5 + k.saldirganlik) + hedefDegeri(durum, veri, p, h.bolge, ayar) - (t.kusatmaGerekir ? 3 : 0);
     // Rakibin ordusunu meydanda yakalamak, boş il toplamaktan değerlidir: savaşı bitiren budur.
-    if (t.tip === "meydan") puan += 8 + (durum.tur >= 24 ? 6 : 0);
+    if (t.tip === "meydan") puan += MEYDAN_ARAYISI.taban + (durum.tur >= 24 ? MEYDAN_ARAYISI.gec : 0);
     const sahip = durum.bolgeler[h.bolge].sahip;
     const tehdidinKendisi = tehditler.includes(sahip) && durum.sehzadeler[sahip].konum === h.bolge;
     if (!guvenli(h.bolge) && !tehdidinKendisi) puan -= 30;
@@ -723,7 +728,7 @@ export function botKarar(durum, veri) {
   const p = durum.oyuncu;
   if (b.tip === "esir") {
     const zalim = veri.sehzade[p].kisilik.zalim;
-    return durum.tur >= 24 || zalim > 0.7 || bolgeleri(durum, p).length >= 6 ? "oldur" : "hapset";
+    return durum.tur >= 24 || zalim > 0.7 || ulkeBuyuklugu(durum, veri, p) >= 6 ? "oldur" : "hapset";
   }
   if (b.tip === "ahit") return ahitDegerlendir(durum, veri, p, b.kimden, b.tur).kabul ? "kabul" : "ret";
   const kart = veri.kart[b.kart];

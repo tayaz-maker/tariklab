@@ -52,9 +52,31 @@ function batiBeylikleriniBol(dugum) {
   }
 }
 
+/**
+ * Harita genişletmesi: eski kayıtta büyük iller bölünmemişti. Kayıtta bulunmayan her yeni il, kesildiği eski ilin
+ * (`ana`) o anki hâlini alır: sahibi, yıkımı, huzursuzluğu ve son el değiştirme mevsimi aynıdır; suru kendi suruna,
+ * eserleri sıfıra kurulur; ayaklanma ve kuşatma eski ilde kalır. Sıra baştan oynanan oyundaki gibidir (veri sırası).
+ */
+function illeriBol(durum, veri) {
+  if (!durum.bolgeler || typeof durum.bolgeler !== "object") return;
+  const eksik = veri.bolgeSirasi.filter((id) => !durum.bolgeler[id] && veri.bolge[id].ana && durum.bolgeler[veri.bolge[id].ana]);
+  if (!eksik.length) return;
+  const eski = { ...durum.bolgeler };
+  for (const k of Object.keys(durum.bolgeler)) delete durum.bolgeler[k];
+  for (const id of veri.bolgeSirasi) {
+    if (eski[id]) durum.bolgeler[id] = eski[id];
+    else if (eksik.includes(id)) {
+      const ana = eski[veri.bolge[id].ana];
+      durum.bolgeler[id] = { sahip: ana.sahip ?? null, kale: veri.bolge[id].kale, huzursuzluk: ana.huzursuzluk ?? 0, yikim: ana.yikim ?? 0, asi: null, sonEl: ana.sonEl ?? null, eser: { vakif: 0, han: 0 } };
+    }
+  }
+  for (const [id, b] of Object.entries(eski)) if (!durum.bolgeler[id]) durum.bolgeler[id] = b;
+}
+
 export function kaydiGuncelle(durum, veri = null) {
   if (!durum || typeof durum !== "object" || !durum.sehzadeler || typeof durum.sehzadeler !== "object") return durum;
   if (durum.aktorler && typeof durum.aktorler === "object" && ESKI_BATI in durum.aktorler) batiBeylikleriniBol(durum);
+  if (veri?.bolgeSirasi) illeriBol(durum, veri);
   // Oyun günü (gün esaslı işleyiş): eski kayıt mevsimin ilk gününde sürer. Alan `tur`un hemen ardına konur ki
   // eski kayıttan sürdürülen oyun ile baştan oynanan oyun bayt bayt aynı kalsın.
   if (durum.gun === undefined && Number.isInteger(durum.tur) && durum.tur >= 0) {

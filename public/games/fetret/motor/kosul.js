@@ -243,6 +243,8 @@ export function etkiUygula(durum, veri, p, etki, neden = "Olay") {
   for (const [b, sahip] of Object.entries(etki.bolge ?? {})) {
     // Ordunun bulunduğu ya da kuşatma altındaki il kart etkisiyle el değiştirmez.
     if (durum.kusatmalar[b] || Object.values(durum.sehzadeler).some((x) => x.hayatta && x.konum === b && x.id !== p)) continue;
+    // Başkasına bırakılan il şehzadenin kendi ili olmalı: elinde olmayan ili veremez (ör. Silistre ile birlikte Dobruca).
+    if (sahip !== "@oyuncu" && durum.bolgeler[b].sahip !== p) continue;
     durum.bolgeler[b].sahip = sahip === "@oyuncu" ? p : sahip;
     durum.bolgeler[b].asi = null;
     durum.bolgeler[b].sonEl = durum.tur;

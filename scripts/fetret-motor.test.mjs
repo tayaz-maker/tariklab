@@ -783,8 +783,8 @@ test("boğazlar: Timur Anadolu'dayken kapalı; açılınca gemisi ya da gemili d
   const hedef = M.seferHedefleri(d, veri, "suleyman").find((h) => h.bolge === "karesi");
   assert.ok(hedef, "Gelibolu donanmasıyla Çanakkale geçilir");
   assert.ok(hedef.bogaz);
-  // Edirne-Kocaeli (İstanbul Boğazı) için donanma yetmez: gemili bir dost gerekir.
-  d.sehzadeler.suleyman.konum = "edirne";
+  // Çorlu-Kocaeli (İstanbul Boğazı) için donanma yetmez: gemili bir dost gerekir.
+  d.sehzadeler.suleyman.konum = "corlu";
   for (const id of ["bizans", "venedik", "ceneviz"]) {
     d.aktorler[id].sadakat.suleyman = 30;
     d.aktorler[id].taraf = null;
@@ -1606,6 +1606,8 @@ test("Mircea Silistre'yi geri alır: rakibin ili Eflak'a geçer, oyuncuya karar�
   assert.equal(M.turAdi(d.tur), "Yaz 1404");
   turBasi(d, veri);
   assert.equal(d.bolgeler.silistre.sahip, "eflak");
+  assert.equal(d.bolgeler.dobruca.sahip, "eflak", "Mircea Silistre ile birlikte Dobruca'ya da girer");
+  assert.equal(d.bolgeler.varna.sahip, "suleyman", "Varna kıyısı şehzadede kalır");
   const kayit = d.gunluk.find((g) => g.veri?.olay === "mircea_silistre");
   assert.equal(kayit.etiket, "tarihte_olan");
   assert.ok(kayit.kaynak.includes("TDV-SILISTRE"));
@@ -1627,6 +1629,11 @@ test("Mircea Silistre'yi geri alır: rakibin ili Eflak'a geçer, oyuncuya karar�
   assert.equal(M.tarihtenSapma(f, veri).some((x) => x.olay === "mircea_silistre"), false, "karar verilmeden sapma yazılmaz");
   const birak = M.kararVer(f, veri, "birak").durum;
   assert.equal(birak.bolgeler.silistre.sahip, "eflak");
+  assert.equal(birak.bolgeler.dobruca.sahip, "eflak");
+  // Dobruca başkasındaysa (şehzadenin elinde değilse) kart onu veremez.
+  const g = M.klon(f);
+  g.bolgeler.dobruca.sahip = "musa";
+  assert.equal(M.kararVer(g, veri, "birak").durum.bolgeler.dobruca.sahip, "musa");
   assert.equal(M.tarihtenSapma(birak, veri).some((x) => x.olay === "mircea_silistre"), false);
   const tahkim = M.kararVer(f, veri, "tahkim").durum;
   assert.equal(tahkim.bolgeler.silistre.sahip, "suleyman");
@@ -1636,7 +1643,7 @@ test("Mircea Silistre'yi geri alır: rakibin ili Eflak'a geçer, oyuncuya karar�
   s.sehzadeler.musa.saray = "eflak";
   s.aktorler.eflak.sadakat.musa = 80;
   s.bolgeler.silistre.sahip = "eflak";
-  assert.deepEqual(M.seferHedefleri(s, veri, "musa").map((h) => h.bolge), ["nigbolu"]);
+  assert.deepEqual(M.seferHedefleri(s, veri, "musa").map((h) => h.bolge), ["nigbolu", "vidin", "tirnova", "dobruca"]);
 });
 
 test("sonuç: tek yaşayan oyuncu kazanır, ölen kaybeder, 1413 yazında taht paylaşılmışsa fetret sürer", () => {

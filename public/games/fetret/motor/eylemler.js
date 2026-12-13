@@ -9,7 +9,7 @@ import {
   KOL, kolAskeri, tumAsker, ahitBul, bolgeleri, gucPayi, gunlugeYaz, hamGelir, insanGucu, kinEkle, kusatmasi, makamBecerisi, makamSahibi, mesruiyetEkle, ozellikVar, serbestler, siyasetVar, taraftarlar, yasayanlar, sarayaYerles,
 } from "./durum.js";
 import { hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat.js";
-import { DURUSLAR, DURUS_ADI, EN_AZ_SEFER_ASKERI, hucumYap, intikalHedefleri, seferHedefleri, yuruyusBaslat, yuruyusIptal } from "./savas.js";
+import { DURUSLAR, DURUS_ADI, EN_AZ_SEFER_ASKERI, hucumYap, intikalHedefleri, orduEmriPayi, seferHedefleri, yuruyusBaslat, yuruyusIptal } from "./savas.js";
 import { esirDus, kardesKani, saliver, zindandanKac } from "./kardes.js";
 import { tertipBaslat, tertipGecerli, tertipIletisi, tertipMetni, tertipSecenekleri, tertipUygula } from "./tertip.js";
 import { AHIT_ADI, AHIT_KURALI, ahitDegerlendir, ahitKur, ahitleri, aralarindaKusatma, ittifakOrtagi } from "./ahit.js";
@@ -151,9 +151,15 @@ export function divanHarca(durum, p, puan = 1) {
   s.divan = Math.max(0, Math.round((s.divan - DIVAN.bedel * puan) * 100) / 100);
 }
 
+/** Bu mevsim harcanan ordu hakkı (0-1 ve üstü). Eski kayıtlarda `true` (tam hak) olabilir. */
+export function orduHarcanan(durum, p) {
+  return Number(durum.turKaydi[p]?.ordu) || 0;
+}
+
 export function orduHakki(durum, p) {
-  // Yoldaki ordu yeni emir almaz (emir mevsimi aşsa bile).
-  return !durum.turKaydi[p]?.ordu && !durum.sehzadeler[p]?.yuruyus;
+  // Yoldaki ordu yeni emir almaz (emir mevsimi aşsa bile). Yarım konaklık emir hakkın yarısını harcar:
+  // bölünmüş (küçük) illerde ordu bir mevsimde iki emir alabilir.
+  return orduHarcanan(durum, p) < 1 - 1e-9 && !durum.sehzadeler[p]?.yuruyus;
 }
 
 /**
@@ -426,7 +432,7 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
     kayit.ep = (kayit.ep ?? 0) + 1;
     divanHarca(durum, p, kararBedeli(veri, eylem.tip, eylem, durum, p));
   }
-  else if (sinif === "ordu") kayit.ordu = true;
+  else if (sinif === "ordu") kayit.ordu = Math.round((orduHarcanan(durum, p) + orduEmriPayi(durum, veri, p, eylem.tip, eylem.hedef)) * 100) / 100;
   const ad = veri.sehzade[p].ad;
   const yaz = (tip, yazi, ek = {}) => gunlugeYaz(durum, { tip, kim: p, ...yazi, ...ek });
   let sonuc = { tamam: true };

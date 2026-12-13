@@ -182,8 +182,7 @@ export function sekmeDivan(U) {
           }),
         )
       : null,
-    s.durum === "hukumdar" ? h("p", { class: "dipnot" }, `Duruş: ${M.DURUS_ADI[s.durus]}. Düşman komşu iline yürüdüğünde ordunun ne yapacağını belirler.`) : null,
-    yolKutusu,
+    s.durum === "hukumdar" ? h("p", { class: "dipnot" }, `Duruş: ${M.DURUS_ADI[s.durus]}. Düşman bir konak içindeki iline yürüdüğünde ordunun ne yapacağını belirler.`) : null,
     !o.orduHakki && !yol ? h("p", { class: "dipnot" }, "Ordu bu mevsim hareket etti.") : null,
     seferler,
     tip("hucum").map((e) => eylemDugmesi(U, e, { simgeAdi: "kusatma" })),
@@ -347,7 +346,9 @@ export function sekmeDivan(U) {
   // Muhafız kolu (ordu kendi ilindeyken): bırak ya da orduya kat.
   const kolIsleri = [...tip("kolAyir"), ...tip("kolTopla")].map((e) => eylemDugmesi(U, e, { simgeAdi: "asker" }));
   const kol = grup(U, "kol", GRUPLAR.kol.ad, isSayisi(kolIsleri.length), kolIsleri, GRUPLAR.kol.acik);
-  return h("div", {}, tehdit, sozUyarisi, rehber, ordu, kol, etkenler, divan, siyasetler, hizipler, mesruiyet);
+  // Yoldaki ordu kendi grubundadır (GRUPLAR.yol): "Emri geri al" düğmesi ordu emirleriyle karışmaz.
+  const yolGrubu = yol ? grup(U, "yol", GRUPLAR.yol.ad, "ordu yolda", [yolKutusu], GRUPLAR.yol.acik) : null;
+  return h("div", {}, tehdit, sozUyarisi, rehber, yolGrubu, ordu, kol, etkenler, divan, siyasetler, hizipler, mesruiyet);
 }
 
 // ---------------------------------------------------------------------------------------------

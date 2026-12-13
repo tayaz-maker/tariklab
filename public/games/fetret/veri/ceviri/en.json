@@ -273,7 +273,7 @@
    },
    "s8": {
     "ad": "Emir of both shores",
-    "aciklama": "Hold fourteen provinces."
+    "aciklama": "Hold twenty-eight provinces."
    },
    "m1": {
     "ad": "Gather Rum",
@@ -337,7 +337,7 @@
    },
    "u8": {
     "ad": "Master of both shores",
-    "aciklama": "Hold six provinces in Rumelia and one in Anatolia."
+    "aciklama": "Hold fourteen provinces in Rumelia and one in Anatolia."
    },
    "i1": {
     "ad": "Hold Bursa",
@@ -576,8 +576,24 @@
   },
   "bolgeler": {
    "edirne": {
-    "ad": "Edirne and Thrace",
+    "ad": "Edirne (Adrianople)",
     "kisa": "Edirne"
+   },
+   "dimetoka": {
+    "ad": "Didymoteicho (lower Maritsa and the Rhodopes)",
+    "kisa": "Didymoteicho"
+   },
+   "vize": {
+    "ad": "Vize (Kırkkilise and the Strandzha)",
+    "kisa": "Vize"
+   },
+   "corlu": {
+    "ad": "Çorlu (Marmara shore)",
+    "kisa": "Çorlu"
+   },
+   "yanbolu": {
+    "ad": "Yambol (Tundzha valley)",
+    "kisa": "Yambol"
    },
    "gelibolu": {
     "ad": "Gallipoli",
@@ -587,33 +603,73 @@
     "ad": "Filibe (Plovdiv)",
     "kisa": "Filibe"
    },
+   "zagra": {
+    "ad": "Stara Zagora (Kazanlak)",
+    "kisa": "Stara Zagora"
+   },
    "sofya": {
     "ad": "Sofia",
     "kisa": "Sofia"
    },
    "nigbolu": {
-    "ad": "Nicopolis and the Danube",
+    "ad": "Nicopolis (Pleven and the Danube)",
     "kisa": "Nicopolis"
    },
+   "vidin": {
+    "ad": "Vidin",
+    "kisa": "Vidin"
+   },
+   "tirnova": {
+    "ad": "Tarnovo (Ruse)",
+    "kisa": "Tarnovo"
+   },
    "silistre": {
-    "ad": "Silistra and Dobruja",
+    "ad": "Silistra (Shumen)",
     "kisa": "Silistra"
+   },
+   "varna": {
+    "ad": "Varna (Balchik coast)",
+    "kisa": "Varna"
+   },
+   "dobruca": {
+    "ad": "Dobruja (Babadag)",
+    "kisa": "Dobruja"
    },
    "uskup": {
     "ad": "Skopje marches",
     "kisa": "Skopje"
    },
+   "pirlepe": {
+    "ad": "Prilep (Bitola)",
+    "kisa": "Prilep"
+   },
+   "kostendil": {
+    "ad": "Kyustendil (Štip)",
+    "kisa": "Kyustendil"
+   },
    "serez": {
-    "ad": "Serres and Macedonia",
+    "ad": "Serres (Drama)",
     "kisa": "Serres"
+   },
+   "gumulcine": {
+    "ad": "Komotini (Xanthi)",
+    "kisa": "Komotini"
    },
    "selanik": {
     "ad": "Thessaloniki",
     "kisa": "Thessaloniki"
    },
+   "vardar": {
+    "ad": "Vardar plain (Giannitsa and Edessa)",
+    "kisa": "Vardar"
+   },
    "tirhala": {
-    "ad": "Trikala (Thessaly)",
+    "ad": "Trikala (western Thessaly)",
     "kisa": "Trikala"
+   },
+   "yenisehir": {
+    "ad": "Larissa (eastern Thessaly)",
+    "kisa": "Larissa"
    },
    "kocaeli": {
     "ad": "Kocaeli (İzmit)",
@@ -4564,8 +4620,8 @@
     "kaynakNotu": "Mircea took part of the Dobruja in 1388 and Silistra in 1390, and was styled 'lord of Drǎstǎr' (TDV-SILISTRE, TDV-DOBRUCA); when defeated by Bayezid he gave up the region (TDV-DOBRUCA). In the turmoil after the Battle of Ankara he entered the Dobruja again (TDV-DOBRUCA), retook Silistra and held it until his death in 1418; Çelebi Mehmed retook Silistra and the Dobruja only in the spring of 1419 (TDV-SILISTRE). WP-MIRCEA writes that his rule over the Dobruja was re-established in 1404. Documented: Silistra passing to Mircea and the Ottomans' failure to retake it during the Interregnum. Fictional: the embassy, the bargaining and the promise of friendship given in return.",
     "secenekler": {
      "birak": {
-      "metin": "Leave Silistra to Mircea",
-      "sonuc": "You left Silistra to Mircea; the voivode gave his word of friendship."
+      "metin": "Leave Silistra and the Dobruja to Mircea",
+      "sonuc": "You left Silistra and the Dobruja to Mircea; the voivode gave his word of friendship."
      },
      "tahkim": {
       "metin": "Send troops and supplies to Silistra",

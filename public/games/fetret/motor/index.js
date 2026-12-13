@@ -18,7 +18,7 @@ import { turAdi, turBilgisi } from "./takvim.js";
 import { sadakatBaslat } from "./sadakat.js";
 import { sonucKontrol } from "./kardes.js";
 import { konumlariDuzelt, kusatmaSuresi } from "./savas.js";
-import { DIVAN, divanArtisi, kararBedeli, eylemAyni, eylemMetni, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduTavani } from "./eylemler.js";
+import { DIVAN, divanArtisi, kararBedeli, eylemAyni, eylemMetni, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduHarcanan, orduTavani } from "./eylemler.js";
 import { bekleyenleriAyikla, dunyaTakvimi, gunIsleIc, kararUygulaIc, turBasi, turSonu, yzOyna } from "./tur.js";
 import { acilisOlaylari } from "./kartlar.js";
 import { gelirDokumu, giderDokumu, ucretliSayisi } from "./ekonomi.js";
@@ -31,11 +31,11 @@ export { TUR_SAYISI, MEVSIMLER, BASLANGIC_YILI, turBilgisi, turAdi, tarihtenTura
 export { OYUN_KIMLIGI, DURUM_SURUMU, MODLAR, AKIS, klon, yasayanlar, serbestler, bolgeleri, beyPayi, hamGelir, insanGucu, gucPuani, gucPayi, servetPayi, mesruiyetOrtalamasi, taraftarlar, makamSahibi, makamBecerisi, ahitBul, kusatmasi, icerde, ittifakli, siyasetCarpani, musaYolda, ilGeliri, ilVerimi } from "./durum.js";
 export { ESIK, sadakatDokumu, sadakatHedefi, erisir, bogazAcik, gemiDostu } from "./sadakat.js";
 export { KAN_BEDELI, FETVA_ESIGI, MERHAMET, TARIHI_FAIL, TARIHI_OLAY, VARIS, varisAdayi, sehzadeAdi, fetvaEsigi, olumEtiketi, iddiaciSuruyor, esirOngorusu } from "./kardes.js";
-export { EN_AZ_SEFER_ASKERI, DURUSLAR, DURUS_ADI, AHIT_BOZMA, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, seferTahmini, yurtCarpani, tehditler } from "./savas.js";
+export { EN_AZ_SEFER_ASKERI, DURUSLAR, DURUS_ADI, AHIT_BOZMA, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, intikalYollari, orduEmriPayi, INTIKAL_MENZILI, seferTahmini, yurtCarpani, tehditler, teslimOlacaklar, himayeMerkezi, HIMAYE, SEFER_MENZILI } from "./savas.js";
 export { tertipTanimi, tertipBeklemesi, casusVar, casusRaporu, tertipHizi, kesifOlasiligi, tertipBasariOlasiligi, tertipSecenekleri, tertipMetni, tertipIletisi, sucOrtaklari } from "./tertip.js";
 export { NIYET, SEFER_ONGORU, kardesNiyeti, seferOngorusu } from "./ongoru.js";
 export { AHIT_SURESI, AHIT_ADI, AHIT_KURALI, ahitDegerlendir, ahitleri, ittifakOrtagi, ahitCikariBitti } from "./ahit.js";
-export { DIVAN, divanArtisi, MALIYET, SALMA_CARPANI, kararBedeli, beklemeKalan, divanYeter, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduTavani, askerKotasi, REHINE_TARAFTARI, TARAFTAR_BOLUGU, CAGRI, cagriBeyleri } from "./eylemler.js";
+export { DIVAN, divanArtisi, MALIYET, SALMA_CARPANI, kararBedeli, beklemeKalan, divanYeter, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduHarcanan, orduTavani, askerKotasi, REHINE_TARAFTARI, TARAFTAR_BOLUGU, CAGRI, cagriBeyleri } from "./eylemler.js";
 export { EKONOMI, UCRETLI, gelirDokumu, giderDokumu, dengeDestegi, ucretliSayisi, ucretliBedeli } from "./ekonomi.js";
 export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri, olayUygun } from "./kartlar.js";
 export { ETKEN_ALANLARI, OLAY, etkenCarpani, etkenEkle, etkenleri, etkenToplami, gunlukOlasilik, toplamOlasilik, olayOlasiligi, olayTohumu } from "./olay.js";
@@ -53,7 +53,7 @@ export { HIZIP, TAVIR_ADI, hizipTavri, hizipDurumu, acikTalepler, talepOlasiligi
 import { hizipDurumu as hizipOzeti } from "./hizip.js";
 export { DUNYA_OLAYLARI, AHIT_RET_KINI, AY_PAYI } from "./tur.js";
 export { KUSATMA_MEVSIM_GUNU, YURUYUS, YIPRANMA, kusatmaSuresi, yuruyusSuresi, yuruyusYipranmasi } from "./savas.js";
-export { KOL, kolAskeri, kolToplami, tumAsker } from "./durum.js";
+export { KOL, kolAskeri, kolToplami, tumAsker, ulkeBuyuklugu, ilOlcegi } from "./durum.js";
 export { kosulSaglar, enGucluRakip } from "./kosul.js";
 export { KIN_ESIGI, divanPuani, siyasetPuanlari } from "./rakip.js";
 export { DIS_GUC, disGucOrdusu, disGucHamleleri, disGucTehditleri, ilFetihTehdidi, ilinEskiSahibi } from "./disguc.js";
@@ -163,7 +163,8 @@ export function botAdimiIc(durum, veri) {
   if (durum.sonuc) return durum;
   yzOyna(durum, veri, durum.oyuncu, { oyuncuBotu: true });
   konumlariDuzelt(durum, veri);
-  if (!sonucKontrol(durum, veri)) turSonu(durum, veri, {});
+  // `botOyuncu`: oyuncunun şehzadesini oynatan botun ardıl ordu emirleri (tur.js: RAKIP_ARDIL) için ayarı.
+  if (!sonucKontrol(durum, veri)) turSonu(durum, veri, { botOyuncu: { oyuncuBotu: true } });
   return durum;
 }
 
@@ -191,7 +192,7 @@ export function gozlemciOyunu(veri, ayar = {}) {
   while (!durum.sonuc && guvenlik++ < veri.sabit.turSayisi + 2) {
     yzOyna(durum, veri, durum.oyuncu, {});
     konumlariDuzelt(durum, veri);
-    if (!sonucKontrol(durum, veri)) turSonu(durum, veri, {});
+    if (!sonucKontrol(durum, veri)) turSonu(durum, veri, { botOyuncu: {} });
   }
   return durum;
 }

@@ -1,7 +1,7 @@
-import { bolgeleri, gunlugeYaz, ittifakli, mesruiyetEkle } from "./durum.js";
+import { bolgeleri, gunlugeYaz, ilOlcegi, ittifakli, mesruiyetEkle } from "./durum.js";
 import { ileti } from "./ileti.js";
 import { sans, sinirla, zarTam } from "./rng.js";
-import { garnizonGucu, ilDustu, konumlariDuzelt } from "./savas.js";
+import { garnizonGucu, ilDustu, konakIcinde, konumlariDuzelt } from "./savas.js";
 
 /**
  * DIŞ GÜÇLERİN KENDİ KARARLARI (oyun kuralı; Paradox tarzı "yaşayan komşular").
@@ -28,7 +28,7 @@ export const DIS_GUC = {
   fetihAraligi: 8,
   fetihOrani: 1.45, // gücün ordusu / ilin savunması bu oranı geçerse fetih düşünülür
   orduCarpani: 2.6, // dış gücün sefer ordusu: güç × bu
-  hanedan: -3, // il bir komşuya gidince şehzadenin hanedan itibarı
+  hanedan: -3, // il bir komşuya gidince şehzadenin hanedan itibarı (ilin payıyla ölçeklenir)
   tarihiCarpan: 0.7, // Tarihî Senaryo: büyük dış olaylar zaten tarih akışıyla gelir; komşular daha seyrek davranır
 };
 
@@ -61,11 +61,13 @@ function kirginMi(durum, id, p, esik) {
   return k.taraf !== p && !ittifakli(durum, p, id) && durum.harac[p]?.[id] === undefined && (k.sadakat[p] ?? 50) < esik;
 }
 
-/** Şehzadenin ordusu bu ile yetişebilir mi (ilde ya da komşusunda)? */
+/** Şehzadenin ordusu bu ile yetişebilir mi (ilde ya da bir konak içinde)? */
 function orduYakin(durum, veri, p, il) {
   const s = durum.sehzadeler[p];
   if (s.durum !== "hukumdar" || !s.konum || s.asker <= 0) return false;
-  return s.konum === il || veri.komsu[il].some((k) => k.id === s.konum && !k.bogaz);
+  // Bir konak: komşu il ya da kendi toprağından iki küçük il ötesi (ordunun karşılamaya yetiştiği yol). Boğaz ötesi sayılmaz.
+  if (veri.komsu[il].some((k) => k.id === s.konum && k.bogaz)) return false;
+  return konakIcinde(durum, veri, p, s.konum, il, { yalnizKendi: true });
 }
 
 /** Gücün sınırındaki, ona kırgın şehzadelerin illeri: [{ il, p }]. */
@@ -93,7 +95,7 @@ export function ilinEskiSahibi(durum, il) {
 function fetihEt(durum, veri, id, il, p) {
   ilDustu(durum, veri, il, id);
   durum.bayraklar[`disguc_il_${il}`] = p;
-  mesruiyetEkle(durum, p, "hanedan", DIS_GUC.hanedan, ileti("n.disGucFethi"));
+  mesruiyetEkle(durum, p, "hanedan", ilOlcegi(veri, il, DIS_GUC.hanedan), ileti("n.disGucFethi"));
   durum.aktorler[id].hafiza[p] = sinirla((durum.aktorler[id].hafiza[p] ?? 0) - 4, -60, 45);
   gunlugeYaz(durum, { tip: "disguc_fetih", kim: id, hedef: p, veri: { bolge: il, guc: id }, ...ileti("g.disguc.fetih", { guc: veri.aktor[id].ad, il: veri.bolge[il].kisa, kim: veri.sehzade[p].ad }) });
   konumlariDuzelt(durum, veri);
@@ -133,7 +135,7 @@ function ahitleGeriVer(durum, veri) {
     }
     if (durum.kusatmalar[il] || !ittifakli(durum, p, id) || !durum.aktorler[id].hayatta) continue;
     delete durum.bayraklar[`disguc_il_${il}`];
-    ilDustu(durum, veri, il, p);
+    ilDustu(durum, veri, il, p, { cevre: false });
     gunlugeYaz(durum, { tip: "disguc_iade", kim: id, hedef: p, veri: { bolge: il, guc: id }, ...ileti("g.disguc.iade", { guc: veri.aktor[id].ad, il: veri.bolge[il].kisa, kim: veri.sehzade[p].ad }) });
     oldu = true;
   }

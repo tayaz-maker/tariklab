@@ -146,10 +146,21 @@ test("kart metinleri veri olarak güvenli: talimat, kod ya da bağlantı içermi
   }
 });
 
-test("oyun verisi: 18 il, iki yaka, boğazlar, saraylar, hedef ağaçları ve siyasetler", () => {
-  assert.equal(oyun.bolgeler.length, 18);
-  assert.equal(oyun.bolgeler.filter((b) => b.yaka === "rumeli").length, 10);
+test("oyun verisi: 32 il (on sekiz eski ilin bölünmüş hâli), iki yaka, boğazlar, saraylar, hedef ağaçları ve siyasetler", () => {
+  assert.equal(oyun.bolgeler.length, 32);
+  assert.equal(oyun.bolgeler.filter((b) => b.yaka === "rumeli").length, 24);
   assert.equal(oyun.bolgeler.filter((b) => b.yaka === "anadolu").length, 8);
+  // On sekiz kök il: her bölünmüş il bir kök ile bağlıdır; ailenin gelir ve insan toplamı bölünmeden önceki ildir
+  // (Edirne ve Trakya 9 gelir, 7 insan), payların toplamı 1'dir.
+  assert.equal(oyun.bolgeler.filter((b) => b.ana === undefined).length, 18);
+  for (const b of oyun.bolgeler) if (b.ana !== undefined) assert.ok(oyun.bolgeler.some((x) => x.id === b.ana && x.ana === undefined && x.yaka === b.yaka), `${b.id}: ana`);
+  const aile = (kok) => oyun.bolgeler.filter((b) => (b.ana ?? b.id) === kok);
+  assert.deepEqual([aile("edirne").reduce((t, b) => t + b.gelir, 0), aile("edirne").reduce((t, b) => t + b.insan, 0)], [9, 7]);
+  for (const kok of oyun.bolgeler.filter((b) => b.ana === undefined)) {
+    const pay = aile(kok.id).reduce((t, b) => t + veri.bolge[b.id].pay, 0);
+    assert.ok(Math.abs(pay - 1) < 0.005, `${kok.id}: pay toplamı ${pay}`);
+    for (const b of aile(kok.id)) assert.equal(veri.bolge[b.id].konak, aile(kok.id).length > 1 ? 0.5 : 1, `${b.id}: konak`);
+  }
   assert.equal(oyun.bogazlar.length, 2);
   // Komşuluk çizgesi bağlı: her yaka kendi içinde tek parça, iki yaka yalnız boğazlarla bağlı.
   for (const yaka of ["rumeli", "anadolu"]) {

@@ -21,11 +21,18 @@ test("ana hedef: her şehzadenin kurgu etiketli bir ana hedefi var; koşul tutun
   assert.ok(M.anaHedefDurumu(d, veri, "isa").ilerleme < 1);
   oyunSonuDenetle(d, veri);
   assert.equal(sonucKontrol(d, veri), null);
-  // İsa, Bursa dahil on beş ili tutar: kardeşleri yaşasa da ana hedef zaferi.
-  for (const b of veri.bolgeSirasi.slice(0, 14)) d.bolgeler[b].sahip = "isa";
+  // İsa, Bursa dahil ana hedefin istediği sayıda ili tutar: kardeşleri yaşasa da ana hedef zaferi.
+  // Sayı eski haritanın oranını korur (18 ilin 15'i): İsa için bütün Anadolu ve Rumeli'nin onda yedisi,
+  // Musa için bütün Rumeli ve Anadolu'nun sekizde beşi.
+  const yaka = (y) => veri.bolgeSirasi.filter((b) => veri.bolge[b].yaka === y).length;
+  const gereken = veri.sehzade.isa.anaHedef.kosul.sahipSayisi.enAz;
+  assert.equal(gereken, yaka("anadolu") + Math.round(yaka("rumeli") * 0.7));
+  assert.equal(veri.sehzade.musa.anaHedef.kosul.sahipSayisi.enAz, yaka("rumeli") + Math.round((yaka("anadolu") * 5) / 8));
   d.bolgeler.bursa.sahip = "isa";
-  if (veri.bolgeSirasi.filter((b) => d.bolgeler[b].sahip === "isa").length < 15)
-    d.bolgeler[veri.bolgeSirasi[14]].sahip = "isa";
+  for (const b of veri.bolgeSirasi) {
+    if (veri.bolgeSirasi.filter((x) => d.bolgeler[x].sahip === "isa").length >= gereken) break;
+    d.bolgeler[b].sahip = "isa";
+  }
   assert.equal(M.anaHedefDurumu(d, veri, "isa").ilerleme, 1);
   // Koşul bir yıl (dört mevsim) üst üste tutmalıdır; bir mevsim bozulursa sayaç sıfırlanır.
   for (let i = 0; i < M.OYUN_SONU.anaHedefMevsimi - 1; i++) oyunSonuDenetle(d, veri);

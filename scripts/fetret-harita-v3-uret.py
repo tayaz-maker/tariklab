@@ -20,7 +20,7 @@ Boğaz ve Marmara okunurluk kuralı (küçük ölçek):
   4. Marmara ve boğaz adları uzak ölçekte gizlidir (LOD 1/2); işaretler boğazın üstüne yerleşmez.
 
 Kullanım (Python 3.11+, shapely 2, numpy, scipy, Pillow):
-  python3 -I scripts/fetret-harita-v3-uret.py public/games/fetret <ne-klasörü> [--kagit <dosya>]
+  python3 -I scripts/fetret-harita-v3-uret.py public/games/fetret <ne-klasörü> [--kagit <dosya> | --zemin-koru]
 <ne-klasörü>: scripts/fetret-harita-v2-uret.py'deki Natural Earth dosyaları (aynı commit).
 """
 import json, math, re, sys, os, gzip
@@ -34,6 +34,11 @@ from PIL import Image, ImageDraw
 
 KOK, NE = sys.argv[1], sys.argv[2]
 KAGIT = sys.argv[sys.argv.index("--kagit") + 1] if "--kagit" in sys.argv else None
+# --zemin-koru: Grok'un kâğıt görseli elde yokken yalnız il bölüşümü değiştiyse kullanılır. Kıyı değişmediği için zemin
+# resmi (parşömen, deniz yıkaması, dağ gölgesi) aynıdır: depodaki zemin*.webp dosyalarına dokunulmaz, boğaz şeridinin
+# zeminden örneklenen rengi eski harita-v3.json'dan alınır.
+ZEMIN_KORU = "--zemin-koru" in sys.argv
+ESKI_BOGAZ = {b["ad"]: b["renk"] for b in json.load(open(f"{KOK}/veri/harita-v3.json", encoding="utf-8"))["sanat"]["bogazlar"]} if ZEMIN_KORU else {}
 H = json.load(open(f"{KOK}/veri/harita-v2.json", encoding="utf-8"))
 GX, GY, GW, GH = H["gorunum"]
 L0, L1 = H["izdusum"]["boylam"]
@@ -1189,12 +1194,13 @@ for ad, nokta in BOGAZ_ORTA.items():
     orta = max(cizgiler(orta), key=lambda c: c.length)
     ornek = [piksel(q.x, q.y) for q in (orta.interpolate(t, normalized=True) for t in np.linspace(0.1, 0.9, 9))]
     renk = np.mean([img[int(y), int(x)] for x, y in ornek], axis=0)
-    bogaz_acik.append({"ad": ad, "genislik": BOGAZ_GENISLIK[ad], "renk": "#" + "".join(f"{int(v * 255 + 0.5):02x}" for v in renk), "yol": cizgi_yolu(orta)})
+    bogaz_acik.append({"ad": ad, "genislik": BOGAZ_GENISLIK[ad], "renk": ESKI_BOGAZ.get(ad) or "#" + "".join(f"{int(v * 255 + 0.5):02x}" for v in renk), "yol": cizgi_yolu(orta)})
 
 os.makedirs(f"{KOK}/varlik/harita", exist_ok=True)
-resim = Image.fromarray((img * 255 + 0.5).astype(np.uint8), "RGB")
-resim.save(f"{KOK}/varlik/harita/zemin.webp", "WEBP", quality=80, method=6)
-resim.resize((RW // 2, RH // 2), Image.LANCZOS).save(f"{KOK}/varlik/harita/zemin@sm.webp", "WEBP", quality=80, method=6)
+if not ZEMIN_KORU:
+    resim = Image.fromarray((img * 255 + 0.5).astype(np.uint8), "RGB")
+    resim.save(f"{KOK}/varlik/harita/zemin.webp", "WEBP", quality=80, method=6)
+    resim.resize((RW // 2, RH // 2), Image.LANCZOS).save(f"{KOK}/varlik/harita/zemin@sm.webp", "WEBP", quality=80, method=6)
 
 ATILAN = {"kiyi", "derinlik", "suCizgileri", "dalgalar", "dagAlani", "daglar", "adaciklar", "akarsular", "goller", "nehirler"}
 cikti = {k: v for k, v in H.items() if k not in ATILAN}
@@ -1205,7 +1211,7 @@ cikti["kaynak"] = (
     "Natural Earth'te olmayan yataklar (Yeşilırmak'ın yukarı yatağı, Gediz, Sakarya'nın yukarı yatağı, Porsuk, Tunca, Arda) yaklaşıktır."
 )
 cikti["sanat"] = {
-    "zemin": {"dosya": "varlik/harita/zemin.webp", "kucuk": "varlik/harita/zemin@sm.webp", "x": SX0, "y": SY0, "w": SW, "h": SH, "gecici": KAGIT is None},
+    "zemin": {"dosya": "varlik/harita/zemin.webp", "kucuk": "varlik/harita/zemin@sm.webp", "x": SX0, "y": SY0, "w": SW, "h": SH, "gecici": KAGIT is None and not ZEMIN_KORU},
     "kiyi": kiyi_seridi(),
     "suCizgileri": su_cizgileri(),
     "dalgalar": dalga_yolu,

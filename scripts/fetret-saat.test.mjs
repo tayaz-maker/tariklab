@@ -350,7 +350,7 @@ test("çark: kayıt yalnız kalıcı ayarları taşır; yüklenen oyun duraklam�
 // ---------------------------------------------------------------------------------------------
 const { M, veri } = await import("./fetret-veri.mjs");
 const { seferHedefleri, yuruyusBaslat } = await import("../public/games/fetret/motor/savas.js");
-const { RAKIP_GUNU, rakipGunu } = await import("../public/games/fetret/motor/tur.js");
+const { RAKIP_GUNU, RAKIP_ARDIL, rakipGunu } = await import("../public/games/fetret/motor/tur.js");
 const { hazirOyun, kararlariKapat, mevsimGecir, degismezler } =
   await import("./fetret-test-yardimci.mjs");
 const { gundenTura, gunNedenleri, mevsimIzi, turBasiGunu, turSonGunu } =
@@ -592,7 +592,10 @@ test("yürüyüş: ordu emri hemen sonuçlanmaz; ordu varış gününe dek yerin
   assert.ok(e, "Süleyman'ın yürüyebileceği bir ili olmalı");
   const nereden = d.sehzadeler.suleyman.konum;
   const sure = M.yuruyusSuresi(d, veri, "suleyman", "intikal", e.hedef);
-  assert.ok([M.YURUYUS.konak, M.YURUYUS.bogaz, M.YURUYUS.konak * 2].includes(sure));
+  // Yol konakla ölçülür: bölünmüş il yarım konak (5 gün), en uzun yürüyüş iki konak (20 gün).
+  const yol = M.intikalYollari(d, veri, "suleyman").get(e.hedef);
+  assert.equal(sure, Math.max(M.YURUYUS.konak * yol.konak, yol.bogaz ? M.YURUYUS.bogaz : 0));
+  assert.ok(sure >= M.YURUYUS.konak / 2 && sure <= M.YURUYUS.konak * M.INTIKAL_MENZILI);
   const r = M.oyna(d, veri, e);
   assert.equal(r.sonuc.tamam, true);
   assert.equal(r.sonuc.yuruyus, true);
@@ -706,7 +709,7 @@ test("yürüyüş: üstüne ordu yürüyen oyuncuya haber gelir; saat 'düşman 
   assert.deepEqual(gunNedenleri(once2, mevsimIzi(e)), []);
 });
 
-test("rakip günleri: her rakip mevsimde bir kez, kendi gününde oynar; sıra her mevsim döner", () => {
+test("rakip günleri: her rakip kendi gününde oynar (yarım emirden sonra ardıl günlerinde bir emir daha); sıra her mevsim döner", () => {
   const d = hazirOyun({ sehzade: "mehmed", mod: "tarihi", tohum: "rakip-gunu" });
   const rakipler = veri.sehzadeSirasi.filter((p) => p !== "mehmed");
   const yuvalar = new Set();
@@ -725,6 +728,9 @@ test("rakip günleri: her rakip mevsimde bir kez, kendi gününde oynar; sıra h
   // En geç oynayan rakibin en uzun yürüyüşü de mevsim içinde biter.
   const enGec = RAKIP_GUNU.ilk + 2 * RAKIP_GUNU.aralik + RAKIP_GUNU.oynama - 1;
   assert.ok(enGec + Math.round(M.YURUYUS.bogaz * M.YURUYUS.kisCarpani) < 90);
+  // Ardıl emirler de mevsim içinde verilir ve yarım konaklık yürüyüş ardıl günden önce biter.
+  assert.ok(enGec + RAKIP_ARDIL.aralik * RAKIP_ARDIL.enCok < 90);
+  assert.ok(Math.round((M.YURUYUS.konak / 2) * M.YURUYUS.kisCarpani) < RAKIP_ARDIL.aralik);
   // Oyunda: rakiplerin emirleri yalnız kendi günlerinde verilir.
   let o = d;
   for (let i = 0; i < 4 && !o.sonuc; i++) {
@@ -734,10 +740,11 @@ test("rakip günleri: her rakip mevsimde bir kez, kendi gününde oynar; sıra h
     for (const g of o.gunluk.filter(
       (x) => x.t === tur && x.tip === "yuruyus" && x.kim !== "mehmed",
     )) {
-      assert.equal(
-        g.g,
-        bas + rakipGunu({ ...d, tur }, veri, g.kim),
-        `${g.kim} kendi gününde oynamalı`,
+      // Emir ya rakibin kendi gününde ya da (yarım konaklık emirden sonra) ardıl günlerinden birinde verilir.
+      const fark = g.g - bas - rakipGunu({ ...d, tur }, veri, g.kim);
+      assert.ok(
+        fark === 0 || (fark > 0 && fark % RAKIP_ARDIL.aralik === 0 && fark / RAKIP_ARDIL.aralik <= RAKIP_ARDIL.enCok),
+        `${g.kim} kendi gününde (ya da ardıl gününde) oynamalı: ${fark}`,
       );
     }
   }

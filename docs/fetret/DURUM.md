@@ -337,6 +337,52 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   kullanır. Ahit + garnizon + çağrı birlikte ölçüm (300 oyun, `dogrulama`, tarihî): Süleyman %32,7 · Mehmed %36,7 ·
   Musa %13 · İsa %6,3 (bantlar 25–35 · 20–30 · 10–18 · 5–10). Mehmed bu işlerden önce de %36,7 idi; bandına çekmek
   ayrı bir denge işi olarak açık.
+- **Harita genişletmesi, 1. parça: Rumeli 10 → 24 il (Aralık 2026):** on sekiz eski il "kök"tür; büyükleri iç çizgiyle
+  bölünür (`scripts/fetret-harita-uret.mjs` `BOLMELER`), yeni il verisinde `ana` (kök il) taşır. Rumeli'nin yeni illeri:
+  Edirne → Dimetoka, Vize, Çorlu, Yanbolu; Filibe → Zağra; Niğbolu → Vidin, Tırnova; Silistre → Varna, Dobruca;
+  Üsküp → Pirlepe, Köstendil; Serez → Gümülcine; Selanik → Vardar (Yenice); Tırhala → Yenişehir. Gelibolu ve Sofya
+  bölünmedi. Bir ailenin gelir ve insan toplamı eski ilinkiyle aynıdır. İstanbul Boğazı artık Çorlu–Kocaeli arasındadır;
+  Bizans'ın kara sınırı Çorlu, Eflak'ınki Tuna boyu (Vidin, Niğbolu, Tırnova, Silistre, Dobruca), Sırbistan'ınki Vidin,
+  Sofya, Köstendil, Üsküp.
+  **Kurallar (`motor/veri.js`, `durum.js`, `savas.js`):** ilke, eski haritanın temposunu korumaktır. Her ilin `pay`ı
+  (ailesindeki gelir+insan payı; bölünmemiş ilde 1), `konak`ı (bölünmüş ilde 0,5) ve `kok`ü vardır; kök il ailenin
+  "merkez"i, ötekiler "kasaba"dır. Yurt, kök ilin bütün ailesidir.
+  - *Pay:* il sayısına bakan kurallar (geniş ülke çarpanları, güç payı, rakip YZ eşikleri) `ulkeBuyuklugu` (pay
+    toplamı) ile, il almanın bedelleri (`ilOlcegi`: kin, halk, gazi, kayıp, isyan cezası) payla ölçeklenir.
+  - *Konak:* küçük ile yürüyüş 5 gündür; intikal menzili 2 konaktır (`intikalYollari`). **Sefer menzili bir
+    konaktır** (`SEFER_MENZILI`): komşu il her zaman, ayrıca ordunun kendi kuşatmasız küçük ilinden geçerek onun
+    ötesindeki küçük il (iki yarım konak, 10 gün). Boğaz yalnız doğrudan komşuya geçilir. **Karşılama** ve **çekilme**
+    de bir konak içindedir (`konakIcinde`, yol kendi illerinden); bozulan ordu bozulduğu ilin ailesinin dışına çekilir
+    (`cekilmeYeri`): bütün toprağı tek sancak olan şehzade kaleye kapanır ya da ele düşer.
+  - *Yarım emir:* bir kasabaya komşusundan kavgasız sefer ya da yarım konaklık intikal ordu hakkının yarısını
+    harcar (`orduEmriPayi`, `orduHarcanan`). Merkeze sefer, boğaz geçişi, sürgünün seferi ve iki adımlık sefer tam
+    emirdir; meydan muharebesine giren, kuşatmaya oturan, yardıma koşan ya da eli boş dönen ordu o mevsim başka emir
+    almaz. Rakip YZ yarım hakla kalırsa 12 gün arayla en çok iki emir daha verir (`RAKIP_ARDIL`).
+  - *Kale himayesi (`himayeMerkezi`, `HIMAYE`):* surlu merkez (sur 2+), aynı eldeki sursuz kasabalarının garnizonuna
+    suru başına 5 güç katar; merkez kuşatılınca ya da el değiştirince himaye biter.
+  - *Çevrenin teslimi (`teslimOlacaklar`):* merkez bir şehzadenin eline geçince, aynı elde duran sursuz (sur ≤ 1)
+    kasabalar direnmeden teslim olur (yıkım yok, huzursuzluk +1); surlu kasaba (Dimetoka, Vidin), sahibinin
+    ordusunun ya da muhafız kolunun durduğu il, kuşatılan ve asi il teslim olmaz; komşu devletin aldığı merkezde
+    kural işlemez. Rakip YZ hedef değerine teslim olacak illeri katar.
+  Denge yolu: ilk ölçümlerde Serbest senaryoda Musa %35–40'a çıktı, Süleyman %14'e düştü. Neden: ordular birbirinden
+  uzak kaldı, meydan muharebesi azaldı (Süleyman botu oyun başına 2,5 yerine 1 meydan kazandı), açık kasabalar
+  yarım emirle toplandı. Sefer menzili, himaye, merkeze tam emir ve çekilme kuralı bunun için eklendi.
+  **Eski kayıt:** eksik iller yüklenirken analarının sahibini, yıkımını ve huzursuzluğunu alır (`kayit.js` `illeriBol`).
+  **Hedefler:** Süleyman ve Mehmed'in ana hedefi bütün iller (32); Musa'nınki 29 (bütün Rumeli + 5; eskiden 10 + 5),
+  İsa'nınki 25 (Anadolu 8 + Rumeli'nin onda yedisi); "on dört il" hedefi 28 (Rumeli 24 + 4), Rumeli hedefi 14 il oldu.
+  Anadolu bölününce yeniden ölçeklenecek. İsa Tarihî senaryoya 31 bölükle başlar (28 idi); Karesi'nin suru 2 oldu
+  (1 idi): İsa 300 oyunda %4'te kalıyordu (asker ve hazine artışı işe yaramadı), surlu Karesi ile %5,3. Mircea kartı ve olayı Silistre ile birlikte Dobruca'yı da devreder.
+  **Harita üretimi:** `fetret-harita-v3-uret.py --zemin-koru` kâğıt zeminini ve boğaz renklerini korur (Grok kâğıdı
+  depoda yok); adımlar `docs/fetret/gorsel/harita-v3/README.md` içinde. **Arayüz:** ipucunda "yarım konak", emirde
+  "yarım emir", kasabada "… kalesinin himayesinde", merkez ilde "düşerse teslim olur: …"; Nasıl Oynanır'da ordu maddesi.
+  **Ölçüm (300 oyun):** Tarihî (`dogrulama`) Süleyman %29 · Mehmed %29 · Musa %6,3 · İsa %5,3 (bantlar 25–35 ·
+  20–30 · 10–18 · 5–10). Süleyman, Mehmed ve İsa bandında; **Musa bandının altında, açık not:** üç ayrı 300'lük
+  ölçümde %6,3, %7,4 ve %8 çıktı (önceki harita %10,3). Denenen ve işe yaramayanlar: Süleyman 45 ve Mehmed 30 bölükle
+  başlasın (Musa %7,4, İsa %4,7), İsa'ya 42 akçe (%4,7), İsa'nın çağrısı bey başına 4 bölük ve 32 asker (İsa %1,4:
+  güçlenen bot devlere erken yürüyor). Seçim rozetleri ölçümden türer: Mehmed "Orta", Musa "Çok zor" oldu. Musa'nın
+  dengesi Anadolu bölünürken yeniden ele alınacak (çıkış yolu olan Germiyan–Karesi–Bursa hattı o parçada değişiyor).
+  Serbest (`bin`) Süleyman %20,7 · Mehmed %16,3 · Musa %24,7 · İsa %14 (fark 10,7 ≤ 12; önceki harita 11,4; 22–29
+  hedefi tutmuyor, önceden de tutmuyordu). Kimsenin kazanamadığı oyun payı Serbest'te %43–51.
 - **Dış güçlerin kendi kararları, güçlü rakip YZ, yaş ve doğum (Aralık 2026):** `motor/disguc.js` (`DIS_GUC`): mevsim
   sonunda (Timur çapulunun ardından) serbest bir komşu (hayatta, kimsenin safında değil, şehzadeyle ahdi ve evliliği yok,
   Anadolu'daysa Timur gitmiş, ilk iki mevsim geçmiş) sınırındaki şehzadeye kırgınsa (sadakat < 30) sınır ilini
