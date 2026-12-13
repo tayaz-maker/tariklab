@@ -493,6 +493,23 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     kare = requestAnimationFrame(adim);
   }
   // Sekme gizlenince saat durur (eski arayüzdeki gibi).
+  // Klavye kısayolları (oyun ekranı): Boşluk saati başlatır/durdurur, + ve − hızı değiştirir. Yazı alanında, düğme
+  // odaktayken (Boşluk düğmeyi tıklar) ve bir pencere ya da karar açıkken çalışmaz.
+  document.addEventListener("keydown", (e) => {
+    if (!oyun || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    const t = e.target;
+    if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (oyun.olay.acikMi() || oyun.pencere.acikMi()) return;
+    const s = A.saatDurumu();
+    if (!s) return;
+    if (e.key === " ") {
+      if (t instanceof HTMLElement && /^(BUTTON|A|SUMMARY)$/.test(t.tagName)) return;
+      e.preventDefault();
+      A.oynatDuraklat();
+      saatiYurut();
+    } else if ((e.key === "+" || e.key === "=") && s.gunluk && s.hiz < s.enYuksekHiz) A.hizAyarla(s.hiz + 1);
+    else if ((e.key === "-" || e.key === "_") && s.gunluk && s.hiz > 1) A.hizAyarla(s.hiz - 1);
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && A.saatDurumu()?.calisiyor) A.oynatDuraklat();
   });

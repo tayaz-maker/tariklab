@@ -1064,6 +1064,27 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       return { durum, veri, hedefler, tehdit, acilisIli, sehzadeler };
     },
 
+    /**
+     * Haritadan ordu emri: oyuncunun ordusuna bu il için verebileceği emirler (sefer, yürüyüş). Her kalem:
+     * { tip, ham, gun, oran, kusatma, ahitBozar }. Bekleyen karar varken ya da emir yoksa boş liste.
+     */
+    ilEmirleri(id) {
+      if (!durum || durum.sonuc || durum.bekleyen.length) return [];
+      const o = A.orduBilgisi();
+      return A.eylemListesi()
+        .filter((e) => (e.tip === "sefer" || e.tip === "intikal") && e.ham.hedef === id)
+        .map((e) => {
+          const t = e.tip === "sefer" ? o?.tahmin(id) : null;
+          return { tip: e.tip, ham: e.ham, gun: o?.gun(e.tip, id) ?? null, oran: t?.oran ?? null, kusatma: Boolean(t?.kusatma), ahitBozar: e.tip === "sefer" ? (o?.ahitBozar(id) ?? null) : null };
+        });
+    },
+
+    /** Oyuncunun ordusunun durduğu il (haritada ordu seçimi için) ya da null. */
+    orduIli() {
+      const s = durum?.sehzadeler[durum.oyuncu];
+      return s?.hayatta && s.asker > 0 ? (s.konum ?? null) : null;
+    },
+
     /** Haritada bir ilin ipucu: sahibi, sayıları, beyi, içindeki ordular, kuşatan. */
     ilBilgisi(id) {
       const b = durum?.bolgeler[id];

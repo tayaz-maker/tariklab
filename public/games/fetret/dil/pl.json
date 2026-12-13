@@ -544,6 +544,11 @@
     "other": "{ad}: {n} oddziału"
   },
   "v2.harita.il.kusatan": "Oblega: {ad}",
+  "v2.harita.emir.sefer": "Rusz na wyprawę",
+  "v2.harita.emir.intikal": "Przemaszeruj tutaj",
+  "v2.harita.emir.gun": "{n} dni",
+  "v2.harita.emir.orduBurada": "Twoja armia jest tutaj. Kliknij albo kliknij prawym sąsiednią prowincję, by wydać rozkaz.",
+  "v2.kisayol.not": "Skróty: spacja uruchamia lub zatrzymuje zegar; + i − zmieniają prędkość; prawy przycisk na mapie wydaje rozkaz armii.",
   "v2.harita.ulke.taraf": "Po stronie: {ad}",
   "v2.harita.ulke.tarafsiz": "Nie opowiada się po żadnej stronie",
   "v2.harita.ulke.bag": "wierność wobec ciebie {n}",

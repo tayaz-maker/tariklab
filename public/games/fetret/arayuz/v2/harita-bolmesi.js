@@ -6,7 +6,7 @@
 
 import { doldur, h, sayi } from "./dom.js";
 import { haritaModuluYukle } from "./durum-adaptoru.js";
-import { ipucu, ipucuAc, ipucuBirak, ipucuGoster } from "./ipucu.js";
+import { ipucu, ipucuAc, ipucuBirak, ipucuGoster, ipucuKapat, ipucuYenile } from "./ipucu.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { m, mVar } from "./metin.js";
 
@@ -45,6 +45,43 @@ export function haritaBolumuKur(A, { bildir = () => {} } = {}) {
 
   const capaBul = (secici) => kap.querySelector(secici);
 
+  // ---- Haritadan ordu emri: il ipucundaki düğmeler ve sağ tık. Ahdi bozan sefer ikinci onayı ister.
+  const ONAY_SURESI = 5000;
+  const emirOnayi = new Map(); // il → onayın bittiği an
+  function emirVer(id, e) {
+    if (e.ahitBozar && !((emirOnayi.get(id) ?? 0) > Date.now())) {
+      emirOnayi.set(id, Date.now() + ONAY_SURESI);
+      ipucuYenile();
+      return false;
+    }
+    emirOnayi.delete(id);
+    const r = A.oyna(e.ham);
+    if (!r.tamam) bildir(r.hata, "uyari");
+    else for (const g of (r.yeniHaberler ?? []).slice(-1)) bildir(g.metin);
+    ipucuKapat();
+    return r.tamam;
+  }
+  function emirDugmeleri(id) {
+    const emirler = A.ilEmirleri?.(id) ?? [];
+    if (!emirler.length) return null;
+    const onayda = (emirOnayi.get(id) ?? 0) > Date.now();
+    return h(
+      "div",
+      { class: "v2-harita-emirler", "data-is": "harita-emirler" },
+      emirler.map((e) => {
+        const ton = e.oran === null ? "" : e.oran >= 1.15 ? "iyi" : e.oran >= 0.9 ? "notr" : "kotu";
+        const ek = [e.oran !== null ? m("panel.ordu.oran", { n: sayi(e.oran) }) : null, e.kusatma ? m("panel.ordu.kusatmaGerekir") : null, e.gun ? m("harita.emir.gun", { n: sayi(e.gun) }) : null].filter(Boolean).join(" · ");
+        return h(
+          "button",
+          { type: "button", class: ["dgm", e.tip === "sefer" ? "dgm-birincil" : "", "v2-harita-emir"], "data-is": "harita-emir", "data-tip": e.tip, "data-ton": ton, "data-onay": onayda && e.ahitBozar ? "1" : null, onclick: () => emirVer(id, e) },
+          h("span", { class: "v2-harita-emir-ad" }, onayda && e.ahitBozar ? m("panel.ordu.ahitOnay") : m(`harita.emir.${e.tip}`)),
+          ek ? h("span", { class: "v2-harita-emir-ek sayi" }, ek) : null,
+          e.ahitBozar ? h("span", { class: "v2-harita-emir-uyari" }, m("panel.ordu.ahitBozar", { kardes: e.ahitBozar.kardesAd, hanedan: sayi(e.ahitBozar.hanedan), ulema: sayi(e.ahitBozar.ulema) })) : null,
+        );
+      }),
+    );
+  }
+
   function ilIpucu(id) {
     const b = A.ilBilgisi(id);
     if (!b) return null;
@@ -61,6 +98,8 @@ export function haritaBolumuKur(A, { bildir = () => {} } = {}) {
       b.bey ? h("p", {}, m("harita.il.bey", { ad: b.bey.ad, n: b.bey.sadakat })) : null,
       b.ordular.length ? h("p", {}, b.ordular.map((o) => m("harita.il.ordu", { ad: o.ad, n: sayi(o.asker) })).join(" · ")) : null,
       b.kusatanAd ? h("p", { class: "v2-harita-ipucu-kotu" }, m("harita.il.kusatan", { ad: b.kusatanAd })) : null,
+      id === A.orduIli?.() ? h("p", { class: "v2-harita-ipucu-not" }, m("harita.emir.orduBurada")) : null,
+      emirDugmeleri(id),
     );
   }
 
@@ -83,6 +122,18 @@ export function haritaBolumuKur(A, { bildir = () => {} } = {}) {
       seciliIl = id;
       guncelle();
       ipucuAc(capaBul(`[data-il="${CSS.escape(id)}"]`));
+    },
+    /** Sağ tık (masaüstü): ordunun bu il için ilk emri doğrudan verilir; ahdi bozan sefer önce ipucunda onay ister. */
+    ilEmir(id) {
+      const e = (A.ilEmirleri?.(id) ?? [])[0];
+      if (!e) return;
+      seciliIl = id;
+      guncelle();
+      if (e.ahitBozar && !((emirOnayi.get(id) ?? 0) > Date.now())) {
+        emirOnayi.set(id, Date.now() + ONAY_SURESI);
+        return ipucuAc(capaBul(`[data-il="${CSS.escape(id)}"]`));
+      }
+      emirVer(id, e);
     },
     ulkeSec(id) {
       ipucuAc(capaBul(`[data-ulke="${CSS.escape(id)}"][role="button"]`) ?? (id === "bizans" ? capaBul('[data-sehir="istanbul"]') : null));

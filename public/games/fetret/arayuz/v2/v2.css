@@ -1335,6 +1335,47 @@ html[data-ekran="oyun"] body {
   font-weight: var(--kalinlik-yari);
 }
 
+.v2-harita-ipucu-not {
+  font-size: var(--boy-etiket);
+  opacity: 0.85;
+}
+
+/* Haritadan ordu emri: il ipucundaki düğmeler. */
+.v2-harita-emirler {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.v2-harita-emir {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  text-align: start;
+  justify-items: start;
+}
+
+.v2-harita-emir-ek,
+.v2-harita-emir-uyari {
+  font-size: var(--boy-etiket);
+  font-weight: 400;
+}
+
+.v2-harita-emir-uyari,
+.v2-harita-emir[data-ton="kotu"] .v2-harita-emir-ek {
+  color: var(--etki-eksi);
+}
+
+.v2-harita-emir.dgm-birincil .v2-harita-emir-uyari,
+.v2-harita-emir.dgm-birincil[data-ton="kotu"] .v2-harita-emir-ek {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.v2-harita-emir[data-onay="1"] {
+  outline: 2px solid var(--etki-eksi);
+}
+
 /* ---------- panel ve sekmeler ---------- */
 .v2-panel {
   position: relative;

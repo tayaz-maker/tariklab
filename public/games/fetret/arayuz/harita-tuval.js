@@ -2662,6 +2662,18 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     if (h) sec(h);
   });
 
+  // Sağ tık: ordu emri (il oyuncunun ordusunun gidebileceği bir hedefse). Tarayıcı menüsü yalnız haritada bastırılır.
+  kok.addEventListener("contextmenu", (e) => {
+    if (e.target !== kok || !olaylar.ilEmir) return;
+    e.preventDefault();
+    const { x, y } = noktaya(e.clientX, e.clientY);
+    for (const id of veri.bolgeSirasi) {
+      if (!icinde(ilGeo[id], x, y)) continue;
+      capayiYerlestir(ilCapasi[id]);
+      return void olaylar.ilEmir(id);
+    }
+  });
+
   // Fare ilin üstünde durunca ipucu (çapa haritanın altında kaldığı için üzerine gelme haritada sınanır).
   let fareCapasi = null;
   let fareZamani = 0;
