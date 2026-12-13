@@ -1,0 +1,101 @@
+[
+  {
+    "dosya": "ikon.gemi.png",
+    "parti": 20,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1727892,
+    "arac": "Grok Imagine",
+    "istem": "Latin yelkenli alcak kadirga, tek kurek sirasi",
+    "tarih": "2026-12-09",
+    "filigran": false
+  },
+  {
+    "dosya": "ikon.entrika.png",
+    "parti": 20,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 2356455,
+    "arac": "Grok Imagine",
+    "istem": "Kivrik hancer ve muhurlu mektup, perde kivrimi, maskesiz",
+    "tarih": "2026-12-09",
+    "filigran": false
+  },
+  {
+    "dosya": "ikon.miras.png",
+    "parti": 20,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1475943,
+    "arac": "Grok Imagine",
+    "istem": "Alcak minderli sedir ve kavuk",
+    "tarih": "2026-12-09",
+    "filigran": false
+  },
+  {
+    "dosya": "ikon.piyade.png",
+    "parti": 20,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1371372,
+    "arac": "Grok Imagine",
+    "istem": "Borklu yaya, zincir gomlek, kalkan ve mizrak",
+    "tarih": "2026-12-09",
+    "filigran": false
+  },
+  {
+    "dosya": "ikon.suvari.png",
+    "parti": 20,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1710222,
+    "arac": "Grok Imagine",
+    "istem": "Sipahi, sivri migfer, yay ve kalkan, zirhsiz at",
+    "tarih": "2026-12-09",
+    "filigran": false
+  },
+  {
+    "dosya": "ikon.ulak.png",
+    "parti": 20,
+    "genislik": 1536,
+    "yukseklik": 1536,
+    "bayt": 1819997,
+    "arac": "Grok Imagine",
+    "istem": "Borklu ulak, deri canta, dortnala",
+    "tarih": "2026-12-09",
+    "filigran": false
+  },
+  {
+    "dosya": "banner.ayarlar.png",
+    "parti": 20,
+    "genislik": 3072,
+    "yukseklik": 1024,
+    "bayt": 4412289,
+    "arac": "Grok Imagine",
+    "istem": "Nakkaşhane, rahle, firca, hokka, mum",
+    "tarih": "2026-12-09",
+    "filigran": false
+  },
+  {
+    "dosya": "banner.harita.png",
+    "parti": 20,
+    "genislik": 3072,
+    "yukseklik": 1024,
+    "bayt": 4349653,
+    "arac": "Grok Imagine",
+    "istem": "Iki kaftanli haritaya egilmis, pergel ve kum saati",
+    "tarih": "2026-12-09",
+    "filigran": false
+  },
+  {
+    "dosya": "tip.yeniceri.2.png",
+    "parti": 20,
+    "genislik": 1200,
+    "yukseklik": 1600,
+    "bayt": 2090818,
+    "arac": "Grok Imagine",
+    "istem": "Duz ak keche bork, sade koyu kaftan, lacivert zemin",
+    "tarih": "2026-12-09",
+    "filigran": false
+  }
+]
