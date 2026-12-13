@@ -155,8 +155,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--bosluk-1);
-  min-height: 32px;
-  margin: 0;
+  /* Dokunma hedefi en az 44 piksel; başlık satırını büyütmemek için dikeyde taşar. */
+  min-width: 44px;
+  min-height: 44px;
+  margin: -6px 0;
   padding: 0;
   border: 0;
   background: none;

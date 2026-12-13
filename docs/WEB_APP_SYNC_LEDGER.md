@@ -2192,4 +2192,3 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Map readability:** thin gold frame on the province under the pointer; a collapsible "Map key" box next to Powers (army shield, detachment box, siege ring, pact sword, selected/hover frames, campaign/march/threat outlines, mouse and keyboard use); opening one of the two boxes closes the other. Dark tooltips use the light red for warnings.
 - **Collapsible panel sections:** every titled section in the side panels folds; folded sections are remembered in the browser (title without its count).
 - Native follow-up: yes (outside-power raids/conquest/hand-back, AI detachments, ages, births, map key).
-
