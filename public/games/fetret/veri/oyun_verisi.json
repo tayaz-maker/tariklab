@@ -1354,6 +1354,7 @@
         ]
       },
       "tarihRef": "suleyman",
+      "dogum": { "yil": [1377, 1377], "kaynak": "WP-SULEYMAN" },
       "anaHedef": {
         "ad": "Bayezid'in mirası",
         "aciklama": "On sekiz ilin hepsini tut ve dört meşruiyet çubuğunu da 45'in üstünde tut: kardeşin yaşasa da iki yaka tek elde toplanmış olur.",
@@ -1427,6 +1428,7 @@
         ]
       },
       "tarihRef": "mehmed",
+      "dogum": { "yil": [1386, 1387], "kaynak": "TDV-MEHMED1" },
       "anaHedef": {
         "ad": "Devleti derle",
         "aciklama": "On sekiz ilin hepsini tut ve dört meşruiyet çubuğunu da 45'in üstünde tut: kardeşin yaşasa da iki yaka tek elde toplanmış olur.",
@@ -1495,6 +1497,7 @@
         ]
       },
       "tarihRef": "musa",
+      "dogum": { "yil": null, "kaynak": null },
       "anaHedef": {
         "ad": "İki yakanın tahtı",
         "aciklama": "Edirne elindeyken on beş ili tut: sürgünden gelen şehzade ülkenin fiilî sahibi olur.",
@@ -1565,6 +1568,7 @@
         ]
       },
       "tarihRef": "isa",
+      "dogum": { "yil": [1377, 1380], "kaynak": "WP-ISA" },
       "anaHedef": {
         "ad": "İki yakanın tahtı",
         "aciklama": "Bursa elindeyken on beş ili tut: en zayıf başlayan şehzade ülkenin fiilî sahibi olur.",
@@ -4127,10 +4131,10 @@
         "tohum": "dogrulama",
         "komut": "node scripts/fetret-denge.mjs --senaryo tarihi --oyun 300 --tohum dogrulama",
         "zafer": {
-          "suleyman": 23.7,
-          "mehmed": 26,
-          "musa": 13.4,
-          "isa": 5.4
+          "suleyman": 25.4,
+          "mehmed": 29,
+          "musa": 10.7,
+          "isa": 5
         }
       }
     },

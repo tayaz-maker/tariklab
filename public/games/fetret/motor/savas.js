@@ -6,6 +6,7 @@ import {
 } from "./durum.js";
 import { aktorSahada, bogazAcik, hafizaEkle, lutufEkle } from "./sadakat.js";
 import { esirDus, surguneGit, tutsaklariSal } from "./kardes.js";
+import { disGucTehditleri } from "./disguc.js";
 
 export const EN_AZ_SEFER_ASKERI = 6;
 
@@ -1104,6 +1105,8 @@ export function tehditler(durum, veri) {
       liste.push({ tur: "sefer", kim: q, bolge: h.bolge, oran: t.oran, tip: t.tip, duzey: t.oran >= 1.3 ? "yuksek" : t.oran >= 1.05 ? "orta" : "dusuk", ordum: ben.konum === h.bolge });
     }
   }
+  // Kırgın komşuların akın ve fetih tehdidi (dış güçlerin kendi kararları).
+  if (ben.durum === "hukumdar") liste.push(...disGucTehditleri(durum, veri, p));
   const sira = { yuksek: 0, orta: 1, dusuk: 2 };
   return liste.sort((a, b) => sira[a.duzey] - sira[b.duzey] || (b.oran ?? 9) - (a.oran ?? 9));
 }

@@ -1601,10 +1601,12 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     soyAgaci() {
       if (!durum) return null;
       const p = durum.oyuncu;
+      // Yaşlar: şehzadelerin doğum yılı kaynaklarda kesin değil (aralık); oyunda doğan çocukların yılı kesin.
+      const yil = typeof motor.turBilgisi === "function" ? motor.turBilgisi(Math.min(durum.tur, (veri.sabit?.turSayisi ?? 44) - 1)).yil : null;
       const uye = (id) => {
         const k = durum.aile[id];
         const t = typeof motor.uyeTanimi === "function" ? motor.uyeTanimi(durum, veri, id) : null;
-        return { id, ad: t?.ad ?? id, bag: t?.bag ?? null, erkek: t?.erkek !== false, hayatta: Boolean(k.hayatta), rehineAd: k.rehine ? ad(k.rehine) : null, taht: Boolean(k.taht), kurgu: Boolean(t?.kurgu), haneAd: ad(k.hane) };
+        return { id, ad: t?.ad ?? id, bag: t?.bag ?? null, erkek: t?.erkek !== false, hayatta: Boolean(k.hayatta), rehineAd: k.rehine ? ad(k.rehine) : null, taht: Boolean(k.taht), kurgu: Boolean(t?.kurgu), haneAd: ad(k.hane), dogum: Number.isInteger(k.dogum) ? k.dogum : null, yas: Number.isInteger(k.dogum) && yil ? Math.max(0, yil - k.dogum) : null };
       };
       const uyeler = Object.keys(durum.aile ?? {}).map(uye);
       const haneden = (q, baglar) => uyeler.filter((u) => durum.aile[u.id].hane === q && baglar.includes(u.bag));
@@ -1623,6 +1625,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
             ilan: Boolean(s.ilan),
             varis: Boolean(s.varis),
             esler: Object.keys(durum.evlilik?.[q] ?? {}).map((g) => ad(g)),
+            yas: yil && typeof motor.sehzadeYasi === "function" ? motor.sehzadeYasi(veri, q, yil) : null,
             cocuklar: haneden(q, ["ogul", "kiz"]),
           };
         }),

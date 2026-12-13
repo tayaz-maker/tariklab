@@ -19,8 +19,10 @@ import { talepleriIsle } from "./hizip.js";
 import { haraclariDenetle } from "./diplomasi.js";
 import { dengeDestegi, ekonomiIsle, ucretliSayisi } from "./ekonomi.js";
 import { divanBirikimi, eylemUygulaIc, gecerliEylemler, kalanEp, orduTavani } from "./eylemler.js";
-import { botKarar, yzDivanEylemi, yzOrduHamlesi, yzSerbestEylemler } from "./rakip.js";
+import { botKarar, yzDivanEylemi, yzKolKarari, yzOrduHamlesi, yzSerbestEylemler } from "./rakip.js";
 import { sozleriDenetle } from "./soz.js";
+import { disGucHamleleri } from "./disguc.js";
+import { dogumlar } from "./aile.js";
 
 /**
  * Dünya olayları: şehzadelerin elinde olmayan, takvime bağlı dönüm noktaları.
@@ -619,6 +621,8 @@ export function yzOyna(durum, veri, p, ayar = {}) {
   for (const e of yzSerbestEylemler(durum, veri, p)) eylemUygulaIc(durum, veri, p, e);
   if (s.durum !== "tutsak") {
     const hamle = yzOrduHamlesi(durum, veri, p, ayar);
+    const kol = yzKolKarari(durum, veri, p, hamle);
+    if (kol) eylemUygulaIc(durum, veri, p, kol);
     if (hamle) eylemUygulaIc(durum, veri, p, hamle);
     kararlar();
   }
@@ -649,7 +653,7 @@ export function turBasi(durum, veri) {
 
 /**
  * Mevsim kapanışı (yeni mevsimin ilk günü): rakipler oynar, dünya döner. Sıra sabittir ve hepsi düz koddur:
- * rakip hamleleri, Timur çapulu, kuşatma yıpranması, tertipler, ayın geliri ve gideri, siyasetler, iller,
+ * rakip hamleleri, Timur çapulu, dış güçlerin akın ve fetihleri, kuşatma yıpranması, tertipler, ayın geliri ve gideri, siyasetler, iller,
  * iddiacılar, meşruiyet akışı, sadakat hesabı, sürgünler, ahitler, hedefler, mevsim sonu olayları,
  * yıl sonu kaydı, takvim, sonuç; ardından yeni mevsimin başı (turBasi).
  * Gelir ve gider burada mevsimin son ayı içindir; ilk iki ay kendi ay başında işlenmiştir.
@@ -657,6 +661,7 @@ export function turBasi(durum, veri) {
 function mevsimKapat(durum, veri) {
   if (durum.sonuc) return;
   timurCapulu(durum, veri);
+  disGucHamleleri(durum, veri);
   kusatmalariIsle(durum, veri, { ilerleme: false });
   tertipleriIlerlet(durum, veri);
   ekonomiIsle(durum, veri, { pay: AY_PAYI });
@@ -674,6 +679,7 @@ function mevsimKapat(durum, veri) {
   hedefleriDenetle(durum, veri);
   oyunSonuDenetle(durum, veri);
   dunyaOlaylari(durum, veri, "son");
+  if (turBilgisi(durum.tur).yilSonu) dogumlar(durum, veri);
   yilSonuKaydi(durum, veri);
   durum.tur += 1;
   if (sonucKontrol(durum, veri)) return;

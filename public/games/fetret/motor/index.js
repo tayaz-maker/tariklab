@@ -45,7 +45,7 @@ export { ROZETLER, rozetHesapla } from "./veri.js";
 export { ilDurumu } from "./il.js";
 export { OYUN_SONU, anaHedefDurumu, cokusDurumu, sabitOlumTakvimi } from "./oyunsonu.js";
 export { donemSonu } from "./donem.js";
-export { AILE, YAS_SIRASI, BAG_ADI, haneUyeleri, rehineleri, rehineAdaylari, rehineGeriVerir, uyeTanimi, verasetDurumu, evli } from "./aile.js";
+export { AILE, YAS_SIRASI, BAG_ADI, haneUyeleri, rehineleri, rehineAdaylari, rehineGeriVerir, uyeTanimi, verasetDurumu, evli, DOGUM, COCUK_ADLARI, dogumlar, dogumAraligi, sehzadeYasi } from "./aile.js";
 import { verasetDurumu as verasetOzeti } from "./aile.js";
 import { MESRUIYET as D_MESRUIYET } from "./veri.js";
 export { HARAC, ELCI_KISA, haracVerebilir, haracTutari, haracAlan, haracIstenebilir, haracGeliri, haraclariDenetle } from "./diplomasi.js";
@@ -56,6 +56,7 @@ export { KUSATMA_MEVSIM_GUNU, YURUYUS, YIPRANMA, kusatmaSuresi, yuruyusSuresi, y
 export { KOL, kolAskeri, kolToplami, tumAsker } from "./durum.js";
 export { kosulSaglar, enGucluRakip } from "./kosul.js";
 export { KIN_ESIGI, divanPuani, siyasetPuanlari } from "./rakip.js";
+export { DIS_GUC, disGucOrdusu, disGucHamleleri, disGucTehditleri } from "./disguc.js";
 export { tarihiAn, tarihtenSapma, tarihiSonuc, tarihNotu, kisiNotu } from "./tarih.js";
 export { KAYIT_ANAHTARI, YUVA_SAYISI, durumSorunlari, kayitMetni, kayittanYukle, yuvayaKaydet, yuvadanYukle, yuvaBilgileri, yuvayiSil } from "./kayit.js";
 export { iHali, eHali, inHali } from "./dil.js";

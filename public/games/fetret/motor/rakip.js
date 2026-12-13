@@ -1,12 +1,13 @@
 import { zarAralik } from "./rng.js";
 import {
-  ahitBul, bolgeleri, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis } from "./durum.js";
+  ahitBul, bolgeleri, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis, KOL } from "./durum.js";
 import { askerKotasi, bedel, gecerliEylemler, orduTavani } from "./eylemler.js";
 import { bogazAcik } from "./sadakat.js";
 import { garnizonGucu, intikalHedefleri, muharebeGucu, seferHedefleri, seferTahmini, tahtSehri } from "./savas.js";
 import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
 import { AHIT_KURALI, ahitCikariBitti, ahitDegerlendir } from "./ahit.js";
 import { enGucluRakip } from "./kosul.js";
+import { disGucTehditleri, ilFetihTehdidi } from "./disguc.js";
 import { talepPrimi } from "./hizip.js";
 import { HEDEF, etkinHedef, hedefIli } from "./hedef.js";
 import { UCRETLI, gelirDokumu, giderDokumu, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
@@ -274,6 +275,19 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
       }
       if (enAday) dene({ tip: "intikal", hedef: enAday.a }, 45);
     }
+    // 2b) Kırgın bir komşu, ordunun uzak olduğu bir ili almaya hazırlanıyor: o ile (ya da yanına) dön.
+    for (const t of disGucTehditleri(durum, veri, p)) {
+      if (t.duzey === "dusuk") continue;
+      const hedefler = new Set([t.bolge]);
+      const simdiki = yolUzakligi(durum, veri, p, s.konum, hedefler);
+      let enAday = null;
+      for (const a of adaylar) {
+        if (!guvenli(a)) continue;
+        const d = yolUzakligi(durum, veri, p, a, hedefler);
+        if (d < simdiki && (!enAday || d < enAday.d)) enAday = { a, d };
+      }
+      if (enAday) dene({ tip: "intikal", hedef: enAday.a }, 18 + veri.bolge[t.bolge].gelir);
+    }
     // 3) En değerli erişilebilir hedefin sınırına yürü (merkezi açıkta bırakmadan).
     let enHedef = null;
     for (const bolgeId of veri.bolgeSirasi) {
@@ -319,6 +333,27 @@ function karsiYakadaRakip(durum, veri, p) {
   const yaka = [...benim][0];
   if (bolgeleri(durum, p).some((b) => veri.bolge[b].donanma)) return false;
   return serbestler(durum).some((q) => q !== p && bolgeleri(durum, q).length > 0 && bolgeleri(durum, q).every((b) => veri.bolge[b].yaka !== yaka));
+}
+
+/**
+ * Sürgündeki şehzade için bir saraydan dönüş kapısı olan en yakın saraya kaç konak var (dost saraylar üzerinden;
+ * bağlılığı 45'in altındaki saraydan geçilmez). Yol yoksa Infinity.
+ */
+function kapiyaUzaklik(durum, veri, p, bas, kapilar) {
+  const gorulen = new Set([bas]);
+  let sinir = [bas];
+  for (let d = 0; sinir.length && d < 6; d++) {
+    if (sinir.some((x) => kapilar[x])) return d;
+    const sonraki = [];
+    for (const x of sinir)
+      for (const y of veri.saray[x].gecis) {
+        if (gorulen.has(y) || !durum.aktorler[y]?.hayatta || (durum.aktorler[y].sadakat[p] ?? 0) < 45) continue;
+        gorulen.add(y);
+        sonraki.push(y);
+      }
+    sinir = sonraki;
+  }
+  return Infinity;
 }
 
 /**
@@ -505,6 +540,14 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
       if (!c.kapilar[s.saray] && s.asker >= 8) {
         if (c.kapilar[e.saray]) puan = Math.max(puan, 26);
         else if (veri.saray[e.saray].gecis.some((x) => c.kapilar[x] && durum.aktorler[x].hayatta && durum.aktorler[x].sadakat[p] >= 45)) puan = Math.max(puan, 18);
+        else {
+          // Kapı daha uzaktaysa (Menteşe'den Germiyan ve Candar üzerinden Eflak'a): dost saraylar üstünden en kısa yola gir.
+          const dSimdi = kapiyaUzaklik(durum, veri, p, s.saray, c.kapilar);
+          const dYeni = kapiyaUzaklik(durum, veri, p, e.saray, c.kapilar);
+          if (dYeni < dSimdi && yeni >= 40) puan = Math.max(puan, 16);
+          // Kapı hiç yoksa ve bu saray hiçbir ile komşu değilse (Aydın, Menteşe): sınırı olan dost saraya geç.
+          else if (dSimdi === Infinity && !veri.saray[s.saray].komsu.length && veri.saray[e.saray].komsu.length && yeni >= 45) puan = Math.max(puan, 12);
+        }
       }
       // Kin yolu gösterir: kin bağladığı kardeşin sınırındaki saraya geçer ki dönüşü onun toprağından olsun.
       const hasimSiniri = (saray) => veri.saray[saray].komsu.some((b) => (s.kin[durum.bolgeler[b].sahip] ?? 0) >= KIN_ESIGI);
@@ -536,6 +579,35 @@ export function yzDivanEylemi(durum, veri, p) {
     }
   }
   return en;
+}
+
+/**
+ * Muhafız kolu kararı (bedelsiz): ordu bir ilinden sefere ya da yürüyüşe çıkarken o il tehdit altındaysa (komşu bir kardeş
+ * ordusu ya da fetih düşünen kırgın bir komşu) geride bir kol bırakır; sefer bundan zayıflamayacaksa. Tehdit kalkmışsa
+ * ve ordu kolun olduğu ildeyse kolu geri toplar. Ordu hamlesi seçildikten sonra, uygulanmadan önce çağrılır.
+ */
+export function yzKolKarari(durum, veri, p, hamle) {
+  const s = durum.sehzadeler[p];
+  if (s.durum !== "hukumdar" || !s.konum || durum.bolgeler[s.konum].sahip !== p || durum.kusatmalar[s.konum]) return null;
+  const il = s.konum;
+  const liste = gecerliEylemler(durum, veri, p);
+  const ayir = liste.find((e) => e.tip === "kolAyir" && e.hedef === il);
+  const topla = liste.find((e) => e.tip === "kolTopla" && e.hedef === il);
+  const merkez = merkezIl(durum, veri, p);
+  const kardesTehdidi = il === merkez && merkezTehditleri(durum, veri, p, merkez).length > 0;
+  const komsuTehdidi = ilFetihTehdidi(durum, veri, p, il);
+  const tehdit = kardesTehdidi || komsuTehdidi;
+  const ayriliyor = hamle && ["sefer", "intikal"].includes(hamle.tip) && hamle.hedef !== il;
+  if (ayriliyor && tehdit && ayir && !topla && Object.keys(s.kollar ?? {}).length < 2 && s.asker >= KOL.enAzOrdu + KOL.birim * 2) {
+    if (hamle.tip !== "sefer") return ayir;
+    // Sefer kolsuz ordu ile de tutuyor mu? (Geçici olarak askeri düşür, tahmini al, geri koy.)
+    s.asker -= KOL.birim;
+    const t = seferTahmini(durum, veri, p, hamle.hedef, "saldiri");
+    s.asker += KOL.birim;
+    return t.oran >= 1.15 ? ayir : null;
+  }
+  if (topla && !tehdit) return topla;
+  return null;
 }
 
 /** Bedelsiz kararlar: makamlara en becerikli adamı oturt, kişiliğe uygun siyasetleri yürürlüğe koy. */

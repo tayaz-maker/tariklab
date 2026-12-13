@@ -1,6 +1,8 @@
-import { gunlugeYaz, mesruiyetEkle } from "./durum.js";
+import { akis, gunlugeYaz, mesruiyetEkle } from "./durum.js";
 import { ileti } from "./ileti.js";
 import { olayZari } from "./olay.js";
+import { tohumdan } from "./rng.js";
+import { turBilgisi } from "./takvim.js";
 
 /**
  * AİLE: hanedan üyeleri, evlilik bağı, rehine ve veraset sırası.
@@ -8,8 +10,9 @@ import { olayZari } from "./olay.js";
  * Tarihî dayanak (docs/fetret/data): üyeler `karakterler.json` kayıtlarından gelir (Kasım, Fatma, Orhan, Murad).
  * Rehine: `kr.rehineler` (Süleyman, Kasım ile Fatma'yı Bizans'a rehin bıraktı). Evlilik: `kr.mehmed_dulkadir_nisani`,
  * `kr.musa_eflaka_gecer` (Mircea kızını verdi). Yaş sırası: Süleyman, İsa, Mehmed, Musa (Uzunçarşılı).
- * Doğum yılları, annelerin adları kaynaklarda yoktur; oyunda da yoktur. Adı kaynaklarda geçmeyen çocuklar yalnız
- * rastgele (KURGU) olaylarla doğar ve kayıtlarında `kurgu: true` taşır.
+ * Annelerin adları oyunda yoktur. Adı kaynaklarda geçmeyen çocuklar yalnız rastgele (KURGU) olaylarla ya da Serbest kipte
+ * yıllık doğumla gelir; kayıtlarında `kurgu: true` ve doğdukları yıl (`dogum`) bulunur. Şehzadelerin doğum yılları
+ * kaynaklarda kesin değildir: veride aralık olarak durur (`sehzade.dogum.yil = [en erken, en geç]`), yaş da aralıkla söylenir.
  * Rehinenin sadakat ve meşruiyet sayıları oyun dengesidir; tarih iddiası değildir.
  */
 export const AILE = {
@@ -69,26 +72,102 @@ export function evli(durum, p) {
   return Object.keys(durum.evlilik[p] ?? {}).length > 0;
 }
 
+/**
+ * Kurgu çocuk adları: dönemin Osmanlı hanedanında geçen adlar (oğullar "Çelebi", kızlar "Hatun" ile anılır).
+ * Ad kurgudur; kimse bu adla tarihî bir kişiye bağlanmaz. Seçim zar atmaz: hanenin sırasından türer.
+ */
+export const COCUK_ADLARI = Object.freeze({
+  erkek: ["Ahmed", "Mahmud", "Yusuf", "Alaeddin", "Hasan", "Ömer", "Ali", "İbrahim"],
+  kiz: ["Hatice", "Ayşe", "Hafsa", "Selçuk", "Hundi", "Şehzade", "Sultan", "Melek"],
+});
+
+function cocukAdi(durum, p, erkek, n) {
+  const liste = erkek ? COCUK_ADLARI.erkek : COCUK_ADLARI.kiz;
+  const kullanilan = new Set(Object.values(durum.aile).filter((k) => k.hane === p && k.kurgu).map((k) => k.ad));
+  const bas = (tohumdan(p) + n) % liste.length;
+  for (let i = 0; i < liste.length; i++) {
+    const ad = `${liste[(bas + i) % liste.length]} ${erkek ? "Çelebi" : "Hatun"}`;
+    if (!kullanilan.has(ad)) return ad;
+  }
+  return `${liste[bas]} ${erkek ? "Çelebi" : "Hatun"}`;
+}
+
 /** Üyeyi haneye ekler (tarih tetiğiyle gelen doğum ya da kurgu olay). Zaten varsa dokunmaz. */
-export function uyeEkle(durum, veri, p, id) {
+export function uyeEkle(durum, veri, p, id, { erkek: cins = null } = {}) {
   if (id === "@cocuk") {
     const n = Object.keys(durum.aile).filter((x) => x.startsWith(`cocuk_${p}_`)).length + 1;
-    const erkek = olayZari(durum) < 0.5;
+    const erkek = cins ?? olayZari(durum) < 0.5;
     const yeni = `cocuk_${p}_${n}`;
     durum.aile[yeni] = {
       hane: p,
       hayatta: true,
       rehine: null,
       kurgu: true,
-      ad: erkek ? "Küçük şehzade" : "Küçük sultan",
+      ad: cocukAdi(durum, p, erkek, n),
       bag: erkek ? "ogul" : "kiz",
       erkek,
+      dogum: turBilgisi(durum.tur).yil,
     };
     return yeni;
   }
   if (!veri.aile[id] || durum.aile[id]) return null;
   durum.aile[id] = { hane: p, hayatta: true, rehine: null };
   return id;
+}
+
+/**
+ * DOĞUM VE YAŞ (oyun kuralı). Serbest kipte (kurgu olaylar açıkken) her yıl sonunda, toprak tutan ya da evli şehzadenin
+ * hanesine bir çocuk doğabilir; hanede en çok `DOGUM.enCok` kurgu çocuk olur. Sıkı ve Esnek kipte yalnız tarihte kayıtlı
+ * doğumlar (tarih tetiği) gelir. Zar oyunun ana dizisinden değil, tohum + yıl + şehzadeden türer: doğum savaşları değiştirmez.
+ */
+export const DOGUM = Object.freeze({ olasilik: 0.18, evliEk: 0.1, enCok: 3 });
+
+/** Tohum, yıl ve şehzadeden türeyen sabit zar [0,1): aynı oyunda aynı yıl aynı sonucu verir, ana zar dizisine dokunmaz. */
+function dogumZari(durum, anahtar) {
+  let t = (tohumdan(`${durum.tohum}|${anahtar}`) + 0x6d2b79f5) >>> 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+/** Yıl sonu doğumları. Doğan çocukların kimlikleri döner. */
+export function dogumlar(durum, veri) {
+  const yeni = [];
+  if (!akis(durum).kurguOlay || durum.sonuc) return yeni;
+  const yil = turBilgisi(durum.tur).yil;
+  for (const p of veri.sehzadeSirasi) {
+    const s = durum.sehzadeler[p];
+    if (!s?.hayatta || s.durum === "tutsak") continue;
+    const evliMi = evli(durum, p);
+    if (s.durum !== "hukumdar" && !evliMi) continue;
+    const kurguCocuk = Object.values(durum.aile).filter((k) => k.hane === p && k.kurgu && (k.bag === "ogul" || k.bag === "kiz")).length;
+    if (kurguCocuk >= DOGUM.enCok) continue;
+    if (dogumZari(durum, `dogum|${yil}|${p}`) >= DOGUM.olasilik + (evliMi ? DOGUM.evliEk : 0)) continue;
+    const erkek = dogumZari(durum, `cins|${yil}|${p}`) < 0.5;
+    const id = uyeEkle(durum, veri, p, "@cocuk", { erkek });
+    yeni.push(id);
+    gunlugeYaz(durum, {
+      tip: "aile_dogum",
+      kim: p,
+      etiket: "alternatif",
+      gizli: p !== durum.oyuncu,
+      veri: { uye: id, erkek },
+      ...ileti(erkek ? "g.aile.dogumOgul" : "g.aile.dogumKiz", { hane: veri.sehzade[p].ad, uye: durum.aile[id].ad }),
+    });
+  }
+  return yeni;
+}
+
+/** Şehzadenin doğum yılı aralığı (kaynaklar kesin değil): { en, son } ya da bilinmiyorsa null. */
+export function dogumAraligi(veri, p) {
+  const y = veri.sehzade[p]?.dogum?.yil;
+  return Array.isArray(y) && y.length === 2 ? { en: y[0], son: y[1] } : null;
+}
+
+/** Şehzadenin o yıldaki yaşı: { en, son } (aralık) ya da doğum yılı bilinmiyorsa null. */
+export function sehzadeYasi(veri, p, yil) {
+  const d = dogumAraligi(veri, p);
+  return d ? { en: yil - d.son, son: yil - d.en } : null;
 }
 
 /** Bu komşuya rehine verilebilecek üyeler: hanede, hayatta, başka yerde rehin değil. */

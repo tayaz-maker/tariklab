@@ -433,6 +433,12 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
       if (!(v >= 0 && v <= 100)) s.push(`${ad}: ${m} meşruiyeti 0-100 dışında`);
     }
     for (const sy of dizi(x.kisilik?.siyasetler)) if (!siyasetIds.has(sy)) s.push(`${ad}: bilinmeyen siyaset ${sy}`);
+    // Doğum yılı: kaynaklar kesin değil, aralık [en erken, en geç] ve kaynağı; bilinmiyorsa yil: null.
+    if (x.dogum !== undefined) {
+      const y = x.dogum?.yil;
+      if (y !== null && !(Array.isArray(y) && y.length === 2 && y.every((n) => Number.isInteger(n) && n >= 1350 && n <= 1402) && y[0] <= y[1])) s.push(`${ad}: doğum yılı aralığı hatalı`);
+      if (y !== null && !tarih?.kaynaklar?.[x.dogum.kaynak]) s.push(`${ad}: doğum yılının kaynağı yok`);
+    }
   }
   const beyIlleri = new Set();
   for (const a of dizi(oyun?.aktorler)) {

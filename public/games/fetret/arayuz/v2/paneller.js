@@ -209,7 +209,7 @@ export function panellerKur(A, B) {
               "ul",
               { class: "v2-satirlar" },
               tehditler.slice(0, 5).map((t) =>
-                h("li", {}, h("button", { type: "button", class: ["v2-tehdit-satir", `v2-tehdit-${t.duzey}`], onclick: () => B.ilSec(t.bolge) }, boyaliIkon(t.tur === "kusatma" ? "kusatma" : "ordu", { boy: 1.5 }), h("span", {}, m(t.tur === "kusatma" ? "panel.tehdit.kusatma" : "panel.tehdit.yuruyus", { kim: t.kimAd, il: t.bolgeAd })), t.oran ? h("span", { class: "v2-cip sayi" }, m("panel.tehdit.guc", { n: sayi(t.oran) })) : null)),
+                h("li", {}, h("button", { type: "button", class: ["v2-tehdit-satir", `v2-tehdit-${t.duzey}`], onclick: () => B.ilSec(t.bolge) }, boyaliIkon(t.tur === "kusatma" ? "kusatma" : "ordu", { boy: 1.5 }), h("span", {}, m(t.tur === "kusatma" ? "panel.tehdit.kusatma" : t.tur !== "disguc" ? "panel.tehdit.yuruyus" : t.duzey === "dusuk" ? "panel.tehdit.disguc" : "panel.tehdit.disgucFetih", { kim: t.kimAd, il: t.bolgeAd })), t.oran ? h("span", { class: "v2-cip sayi" }, m("panel.tehdit.guc", { n: sayi(t.oran) })) : null)),
               ),
             ),
           )
