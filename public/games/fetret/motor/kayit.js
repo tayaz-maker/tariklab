@@ -210,6 +210,7 @@ export function durumSorunlari(durum, veri) {
     }
     for (const m of MESRUIYET) if (!Number.isFinite(x.mesruiyet?.[m]) || x.mesruiyet[m] < 0 || x.mesruiyet[m] > 100) s.push(`${p}: ${m} meşruiyeti geçersiz.`);
     if (x.konum !== null && !veri.bolge[x.konum]) s.push(`${p}: konum bilinmiyor.`);
+    if (x.kollar !== undefined && (!x.kollar || typeof x.kollar !== "object" || Object.entries(x.kollar).some(([il, n]) => !veri.bolge[il] || !Number.isFinite(n) || n <= 0))) s.push(`${p}: muhafız kolu kaydı geçersiz.`);
     if (x.saray !== null && !veri.saray[x.saray]) s.push(`${p}: saray bilinmiyor.`);
     if (x.tutan !== null && !veri.sehzade[x.tutan]) s.push(`${p}: tutan bilinmiyor.`);
     if (!Array.isArray(x.siyasetler) || x.siyasetler.some((id) => !veri.siyaset[id])) s.push(`${p}: siyaset listesi geçersiz.`);

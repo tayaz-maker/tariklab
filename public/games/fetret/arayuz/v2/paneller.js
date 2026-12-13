@@ -377,6 +377,7 @@ export function panellerKur(A, B) {
           }),
         ),
       ),
+      h("button", { type: "button", class: "dgm", "data-is": "soy-ac", onclick: () => B.pencereAc?.("soy") }, boyaliIkon("dogum", { boy: 1.4 }), m("soy.ac")),
       bolum(
         m("panel.hane"),
         hane.yasSirasi ? h("p", {}, m("panel.hane.sira", { n: hane.yasSirasi }), " ", hane.buyukler.length ? m("panel.hane.buyukler", { adlar: hane.buyukler.join(", ") }) : m("panel.hane.buyukYok")) : null,
@@ -414,7 +415,7 @@ export function panellerKur(A, B) {
         "li",
         { class: "v2-sefer" },
         is(e, { aciklama: t ? m("panel.ordu.tahmin", { saldiri: sayi(t.saldiri), savunma: sayi(t.savunma) }) : null, onay: ab ? m("panel.ordu.ahitOnay") : null }),
-        h("div", { class: "v2-cipler" }, t ? h("span", { class: ["v2-cip", `v2-cip-${ton}`, "sayi"] }, m("panel.ordu.oran", { n: sayi(t.oran) })) : null, t?.kusatma ? cip("kusatma", m("panel.ordu.kusatmaGerekir")) : null, gun ? h("span", { class: "v2-cip sayi" }, m("panel.gun", n_(gun))) : null, ab ? h("span", { class: "v2-cip v2-cip-kotu" }, bedel) : null),
+        h("div", { class: "v2-cipler" }, t ? h("span", { class: ["v2-cip", `v2-cip-${ton}`, "sayi"] }, m("panel.ordu.oran", { n: sayi(t.oran) })) : null, t?.kusatma ? cip("kusatma", m("panel.ordu.kusatmaGerekir")) : null, gun ? h("span", { class: "v2-cip sayi" }, m("panel.gun", n_(gun))) : null, o.yipranma("sefer", e.ham.hedef) ? h("span", { class: "v2-cip v2-cip-kotu sayi" }, m("harita.emir.yipranma", { n: sayi(o.yipranma("sefer", e.ham.hedef)) })) : null, ab ? h("span", { class: "v2-cip v2-cip-kotu" }, bedel) : null),
         sonucCumlesi ? h("p", { class: "v2-panel-ozet-alt", "data-sefer-ongoru": g.cevap.length ? "cevap" : "sakin" }, sonucCumlesi) : null,
       );
     });
@@ -454,6 +455,15 @@ export function panellerKur(A, B) {
       digerOrdu.length ? bolum(m("panel.ordu.hucum"), digerOrdu.map((e) => is(e))) : null,
       intikal.length ? bolum(m("panel.ordu.yurut"), h("div", { class: "v2-is-dizi" }, intikal.map((e) => is(e, { metin: `${A.ilBilgisi(e.ham.hedef)?.ad?.split(" ve ")[0] ?? e.metin}${o.gun("intikal", e.ham.hedef) ? ` · ${m("panel.gun", n_(o.gun("intikal", e.ham.hedef)))}` : ""}`, sinif: "v2-is-kucuk" })))) : null,
       o.kusatmalar.length ? bolum(m("panel.ordu.kusatmalar"), h("ul", { class: "v2-satirlar" }, o.kusatmalar.map((k) => h("li", {}, h("div", { class: "v2-satir-ust" }, h("strong", {}, k.bolgeAd), h("span", { class: ["v2-cip", k.benim ? "v2-cip-iyi" : "v2-cip-kotu"] }, k.benim ? m("panel.ordu.senKusatiyorsun") : m("panel.il.kusatan", { ad: k.kimAd }))), h("div", { class: "v2-olcek-satir" }, h("span", { class: "sayi" }, yuzdeYaz(k.yuzde)), olcek(k.yuzde, { ton: k.benim ? "iyi" : "kotu" })))))) : null,
+      // Muhafız kolları: illerde bırakılan birlikler; ordu kendi ilindeyken kol bırakılır ya da orduya katılır.
+      o.kollar.length || tip("kolAyir", "kolTopla").length
+        ? bolum(
+            m("panel.ordu.kollar"),
+            o.kollar.length ? h("ul", { class: "v2-satirlar", "data-is": "kollar" }, o.kollar.map((k) => h("li", {}, h("div", { class: "v2-satir-ust" }, h("button", { type: "button", class: "v2-il-ad", onclick: () => B.ilSec(k.il) }, k.ilAd), h("span", { class: "v2-cip sayi" }, m("panel.boluk", n_(sayi(k.asker), { adet: k.asker }))))))) : null,
+            tip("kolAyir", "kolTopla").map((e) => is(e)),
+            h("p", { class: "v2-panel-ozet-alt" }, m("panel.ordu.kolNot")),
+          )
+        : null,
       bolum(m("panel.ordu.askerTopla"), tip("asker", "ucretli", "cagri", "taraftar").map((e) => is(e, { metin: e.tip === "asker" && o.askerKotasi ? m("panel.ordu.askerYaz", n_(o.askerKotasi)) : e.metin }))),
     ];
   }

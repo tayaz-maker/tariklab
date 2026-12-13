@@ -52,7 +52,8 @@ export { HARAC, ELCI_KISA, haracVerebilir, haracTutari, haracAlan, haracIstenebi
 export { HIZIP, TAVIR_ADI, hizipTavri, hizipDurumu, acikTalepler, talepOlasiligi, talepKarsilar } from "./hizip.js";
 import { hizipDurumu as hizipOzeti } from "./hizip.js";
 export { DUNYA_OLAYLARI, AHIT_RET_KINI, AY_PAYI } from "./tur.js";
-export { KUSATMA_MEVSIM_GUNU, YURUYUS, kusatmaSuresi, yuruyusSuresi } from "./savas.js";
+export { KUSATMA_MEVSIM_GUNU, YURUYUS, YIPRANMA, kusatmaSuresi, yuruyusSuresi, yuruyusYipranmasi } from "./savas.js";
+export { KOL, kolAskeri, kolToplami, tumAsker } from "./durum.js";
 export { kosulSaglar, enGucluRakip } from "./kosul.js";
 export { KIN_ESIGI, divanPuani, siyasetPuanlari } from "./rakip.js";
 export { tarihiAn, tarihtenSapma, tarihiSonuc, tarihNotu, kisiNotu } from "./tarih.js";

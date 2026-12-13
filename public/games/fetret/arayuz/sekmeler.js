@@ -31,6 +31,7 @@ export const SEKMELER = [
  */
 export const GRUPLAR = {
   ordu: { sekme: "divan", ad: "Ordu", acik: true, tipler: ["durus", "sefer", "hucum", "akin", "intikal"] },
+  kol: { sekme: "divan", ad: "Muhafız kolu", acik: true, tipler: ["kolAyir", "kolTopla"] },
   yol: { sekme: "divan", ad: "Yoldaki ordu", acik: true, tipler: ["yuruyusIptal"] },
   hazine: { sekme: "divan", ad: "Hazine ve asker", acik: true, tipler: ["vergi", "asker", "ucretli", "cagri", "taraftar"] },
   taht: { sekme: "divan", ad: "Taht ve yol", acik: true, tipler: ["divan", "ilan", "siginma", "kacis"] },
@@ -335,7 +336,10 @@ export function sekmeDivan(U) {
     : null;
   const hizipler = hizipPaneli({ veri, M, hizipler: o.hizipler });
   const mesruiyet = mesruiyetPaneli({ M, degerler: o.sehzadeler[o.oyuncu].mesruiyet, dokum: o.mesruiyetDokumu });
-  return h("div", {}, tehdit, sozUyarisi, rehber, ordu, etkenler, divan, siyasetler, hizipler, mesruiyet);
+  // Muhafız kolu (ordu kendi ilindeyken): bırak ya da orduya kat.
+  const kolIsleri = [...tip("kolAyir"), ...tip("kolTopla")].map((e) => eylemDugmesi(U, e, { simgeAdi: "asker" }));
+  const kol = grup(U, "kol", GRUPLAR.kol.ad, isSayisi(kolIsleri.length), kolIsleri, GRUPLAR.kol.acik);
+  return h("div", {}, tehdit, sozUyarisi, rehber, ordu, kol, etkenler, divan, siyasetler, hizipler, mesruiyet);
 }
 
 // ---------------------------------------------------------------------------------------------

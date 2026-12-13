@@ -120,6 +120,7 @@ export function olumIsle(durum, veri, kurban, { sebep, fail = null, mirasci = nu
   haneDagit(durum, veri, kurban, mirasci ?? fail);
   s.asker = 0;
   s.ucretli = 0;
+  if (s.akce < 0) s.akce = 0; // ay ortasında eksiye düşmüş hazine ölenle birlikte kapanır (mevsim hesabı ölüye bakmaz)
   for (const kayit of Object.values(durum.aktorler)) kayit.sadakat[kurban] = 0;
   return etiket;
 }

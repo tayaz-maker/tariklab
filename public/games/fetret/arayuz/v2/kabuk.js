@@ -355,6 +355,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
         harita.ilSec(id);
       },
       kisiAc: (id) => pencere.ac("kisi", id),
+      pencereAc: (tur, veri = null) => pencere.ac(tur, veri),
       sekmeAc: (id) => sekmeler.sec(id),
       pencere: (tur, veri) => pencere.ac(tur, veri),
       degisti: () => pencereyiYansit(),
@@ -405,7 +406,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       kararGoster: () => A.kararGoster(),
       menu: () => pencere.ac("menu"),
     });
-    harita = haritaBolumuKur(A, { bildir });
+    harita = haritaBolumuKur(A, { bildir, atlasAc: () => pencere.ac("atlas") });
     const govde = h("div", { class: "v2-govde" }, harita.kok, cekmece.kok);
     // Alt şerit (sürüm 2): Zaman Çarkı her düzende ekranın altındadır; telefonda altında panel gezintisi durur.
     const alt = h("div", { class: "v2-alt", "data-is": "alt" }, ust.cark, sekmeler.altGezinti);

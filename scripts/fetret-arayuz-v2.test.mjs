@@ -205,6 +205,7 @@ test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullan
     "rehine.": ["karar", "yapildi", "dolu"],
     "serit.niyet.": ["olu", "tutsak", "rehine", "surgun", "yuruyus", "kusatma", "kapali", "sefer", "toplaniyor", "bekliyor"],
     "harita.emir.": ["sefer", "intikal"],
+    "atlas.levha.": ["1402_9", "1403_5", "1403_9", "1404_3", "1406_1", "1409_10", "1411_2", "1413_7"],
     "tertip.": ["casusluk", "hizip", "suikast", "ayartma", "isyan", "iftira", "kacirma"],
     "sekme.": [...SEKMELER.map((x) => x.id), DAHA],
     "panel.sinif.": [...PANEL_SINIFLARI],
@@ -865,7 +866,7 @@ test("haritadan ordu emri: il emirleri hedeflerle aynıdır; karar beklerken bo�
   assert.equal(A.orduIli(), A.hamDurum().sehzadeler.mehmed.konum);
   let toplam = 0;
   for (const il of A.hamVeri().bolgeSirasi) {
-    const emirler = A.ilEmirleri(il);
+    const emirler = A.ilEmirleri(il).filter((e) => e.tip === "sefer" || e.tip === "intikal");
     toplam += emirler.length;
     assert.equal(Boolean(emirler.length), Boolean(g.hedefler[il]), `${il}: emir yalnız hedef ilde`);
     for (const e of emirler) {
@@ -876,10 +877,37 @@ test("haritadan ordu emri: il emirleri hedeflerle aynıdır; karar beklerken bo�
     }
   }
   assert.ok(toplam > 0, "Mehmed'in açılışta en az bir hedefi var");
-  const hedef = A.hamVeri().bolgeSirasi.find((il) => A.ilEmirleri(il).length);
-  const r = A.oyna(A.ilEmirleri(hedef)[0].ham);
+  // Ordunun durduğu ilde muhafız kolu emri de çıkar (yürüyüş değildir).
+  assert.ok(A.ilEmirleri(A.orduIli()).some((e) => e.tip === "kolAyir"), "ordunun ilinde kol bırakma emri");
+  const hedef = A.hamVeri().bolgeSirasi.find((il) => A.ilEmirleri(il).some((e) => e.tip === "sefer" || e.tip === "intikal"));
+  const r = A.oyna(A.ilEmirleri(hedef).find((e) => e.tip === "sefer" || e.tip === "intikal").ham);
   assert.ok(r.tamam, r.hata);
   assert.equal(A.hamDurum().sehzadeler.mehmed.yuruyus?.hedef, hedef);
+});
+
+test("atlas ve soy ağacı: tarihî akışın her durağı sözlükte; bugünkü sahiplik durumla aynı; ağaç dört şehzadeyi yaş sırasıyla verir", async () => {
+  const A = await kur();
+  assert.equal(A.atlas(), null);
+  assert.equal(A.soyAgaci(), null);
+  A.yeniOyun({ sehzade: "suleyman", tohum: "atlas" });
+  const veri = A.hamVeri();
+  const sozluk = await oku("dil/tr.json");
+  const at = A.atlas();
+  assert.equal(at.levhalar.length, veri.akis.length);
+  for (const l of at.levhalar) {
+    assert.ok(sozluk[`v2.atlas.levha.${l.id}`], `atlas.levha.${l.id} sözlükte`);
+    for (const [il, kim] of Object.entries(l.sahip)) assert.ok(veri.bolge[il] && veri.sehzade[kim], `${l.id}: ${il} → ${kim}`);
+    assert.ok(l.hayatta.length > 0 && l.zaman);
+  }
+  assert.ok(at.levhalar[0].gecti, "ilk durak oyunun başıdır");
+  for (const [il, kim] of Object.entries(at.bugun.sahip)) assert.equal(A.hamDurum().bolgeler[il].sahip, kim);
+  const soy = A.soyAgaci();
+  assert.deepEqual(soy.sehzadeler.map((z) => z.id), ["suleyman", "isa", "mehmed", "musa"]);
+  assert.equal(soy.sehzadeler.filter((z) => z.oyuncu).length, 1);
+  assert.equal(soy.ata.hayatta, true, "Bayezid oyun başında esirdir, hayattadır");
+  assert.ok(soy.sehzadeler[0].cocuklar.some((c) => c.id === "orhan"), "Orhan, Süleyman'ın oğlu");
+  assert.deepEqual(soy.kardesler.map((k) => k.id).sort(), ["fatma", "kasim"]);
+  assert.equal(soy.sehzadeler.find((z) => z.id === "musa").durum, "emanet");
 });
 
 /** Bitiş ekranının dökümü: özet, sayılar, dört kardeşin sonu ve tarihle karşılaştırma her sonuçta dolu gelir. */

@@ -2,7 +2,7 @@ import { etkenCarpani } from "./olay.js";
 import { ileti, kalemAdi, red } from "./ileti.js";
 import { sans, sinirla, zarAralik } from "./rng.js";
 import {
-  ahitBul, bolgeleri, gunlugeYaz, icerde, kinEkle, kisMi, kusatmasi, makamBecerisi, makamSahibi, mesruiyetEkle, ozellikVar, siyasetCarpani, taraftarlar, kinTabanli,
+  kolAskeri, kollariDuzelt, ahitBul, bolgeleri, gunlugeYaz, icerde, kinEkle, kisMi, kusatmasi, makamBecerisi, makamSahibi, mesruiyetEkle, ozellikVar, siyasetCarpani, taraftarlar, kinTabanli,
 } from "./durum.js";
 import { aktorSahada, bogazAcik, hafizaEkle, lutufEkle } from "./sadakat.js";
 import { esirDus, surguneGit, tutsaklariSal } from "./kardes.js";
@@ -142,7 +142,7 @@ export function muharebeGucu(durum, veri, p, bolgeId, rol) {
   if (beyler > 0) kalemler.push({ ...kalemAdi(ileti("d.savas.beylerinVeMuttefiklerinKuvvetleri")), deger: yuvarla(beyler) });
   let sur = 0;
   const kale = durum.bolgeler[bolgeId].kale;
-  if (rol === "savunan") sur = kale * SAVAS.surMeydan + il.insan * SAVAS.halkMeydan + tazeGarnizon(durum, bolgeId);
+  if (rol === "savunan") sur = kale * SAVAS.surMeydan + il.insan * SAVAS.halkMeydan + tazeGarnizon(durum, bolgeId) + kolGucu(durum, p, bolgeId);
   else if (rol === "yardim") sur = kale * 3;
   else if (rol === "huruc") sur = kale * 2;
   if (sur > 0) kalemler.push({ ...kalemAdi(ileti(rol === "savunan" ? "d.savas.surVeYerliHalk" : "d.savas.kaleGarnizonuDestegi")), deger: yuvarla(sur) });
@@ -154,6 +154,13 @@ export function muharebeGucu(durum, veri, p, bolgeId, rol) {
  * `kayipTaban`, böyle bir ili alan ordunun kaybını güç oranına bağlar (ezici üstünlük az, başa baş çok kayıp).
  */
 export const SAHIPSIZ = { sur: 5, taban: 5, halk: 0.8, kayip: 0.22, kayipTaban: 0.08, kayipTavan: 0.2 };
+
+/** İldeki muhafız kolunun savunma gücü: bölük sayısı, ordununkiyle aynı moralle. */
+function kolGucu(durum, p, bolgeId) {
+  const s = durum.sehzadeler[p];
+  const n = kolAskeri(s, bolgeId);
+  return n ? n * (0.8 + s.mesruiyet.gazi / 250 + s.mesruiyet.halk / 500) : 0;
+}
 
 /** Ordusu başka yerde olan (ya da içeride kapalı kalan) şehzadenin ilini savunan garnizonun gücü. */
 export function garnizonGucu(durum, veri, bolgeId) {
@@ -199,6 +206,11 @@ export function garnizonGucu(durum, veri, bolgeId) {
   if (taze) {
     g += taze;
     kalemler.push({ ...kalemAdi(ileti("d.savas.tazeGarnizon")), deger: taze });
+  }
+  const kol = kolGucu(durum, sahip, bolgeId);
+  if (kol) {
+    g += kol;
+    kalemler.push({ ...kalemAdi(ileti("d.savas.muhafizKolu")), deger: yuvarla(kol) });
   }
   let c = 1;
   if (veri.sehzade[sahip].yurt.includes(bolgeId)) c *= yurtCarpani(durum, veri);
@@ -396,6 +408,7 @@ export function ilDustu(durum, veri, bolgeId, yeniSahip) {
   b.yikim = sinirla(b.yikim + 1, 0, 5);
   b.huzursuzluk = sinirla(b.huzursuzluk + 2, 0, 10);
   delete durum.kusatmalar[bolgeId];
+  kollariDuzelt(durum); // il el değiştirdi: eski sahibin oradaki muhafız kolu dağılır
 }
 
 function orduyuKondur(durum, p, bolgeId) {
@@ -442,6 +455,7 @@ export function konumuDuzelt(durum, veri, p) {
 }
 
 export function konumlariDuzelt(durum, veri) {
+  kollariDuzelt(durum);
   for (const p of Object.keys(durum.sehzadeler)) konumuDuzelt(durum, veri, p);
 }
 
@@ -881,6 +895,17 @@ export function intikalYap(durum, veri, p, bolgeId) {
 
 /** Yürüyüş süreleri (gün): komşu il bir konak; boğaz geçişi iki konak sayılır; kış yolu uzatır. */
 export const YURUYUS = { konak: 10, bogaz: 20, huruc: 1, surgun: 15, kisCarpani: 1.5 };
+/**
+ * YIPRANMA. Sefere çıkan ordu yolda erir: kış seferinde `kis`, boğazı geçerken `bogaz` oranında (ikisi toplanır).
+ * Kendi illeri arasındaki yürüyüşte (intikal) ve kaleden çıkışta (huruç) yıpranma yoktur. En az bir bölük gider.
+ */
+export const YIPRANMA = { kis: 0.05, bogaz: 0.03 };
+export function yuruyusYipranmasi(durum, veri, p, y) {
+  if (y.tip !== "sefer" || !y.nereden) return 0;
+  const bogaz = veri.komsu[y.nereden]?.find((k) => k.id === y.hedef)?.bogaz;
+  const oran = (kisMi(durum) ? YIPRANMA.kis : 0) + (bogaz ? YIPRANMA.bogaz : 0);
+  return oran > 0 ? Math.max(1, Math.round(durum.sehzadeler[p].asker * oran)) : 0;
+}
 
 /**
  * Bir ordu emrinin (intikal ya da sefer) kaç gün sonra sonuçlanacağı. Emir geçerli değilse null döner.
@@ -949,6 +974,11 @@ export function yuruyusleriIsle(durum, veri) {
     oldu = true;
     if (!s.hayatta) continue;
     const gecerli = s.durum === y.durum && s.konum === y.nereden;
+    const eriyen = gecerli ? yuruyusYipranmasi(durum, veri, p, y) : 0;
+    if (eriyen) {
+      s.asker = Math.max(0, s.asker - eriyen);
+      gunlugeYaz(durum, { tip: "yipranma", kim: p, gizli: p !== durum.oyuncu, veri: { bolge: y.hedef, n: eriyen }, ...ileti("g.yipranma", { kim: veri.sehzade[p].ad, il: veri.bolge[y.hedef].kisa, n: eriyen }) });
+    }
     const r = !gecerli ? { tamam: false } : y.tip === "sefer" ? seferYap(durum, veri, p, y.hedef) : intikalYap(durum, veri, p, y.hedef);
     if (!r.tamam) {
       gunlugeYaz(durum, { tip: "yuruyus_iptal", kim: p, gizli: p !== durum.oyuncu, veri: { tip: y.tip, bolge: y.hedef }, ...ileti("g.yuruyus.yarida", { kim: veri.sehzade[p].ad, il: veri.bolge[y.hedef].kisa }) });

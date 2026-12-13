@@ -1095,6 +1095,18 @@
       "soz": "Ordu kılıca mı sarılsın, hendeğe mi çekilsin Şehzadem?"
     },
     {
+      "id": "kolAyir",
+      "ad": "Muhafız kolu bırak",
+      "sinif": "serbest",
+      "soz": "Geride nöbetçi kalsın mı Şehzadem? Kapıyı tutan bölük, seferde eksilen bölüktür."
+    },
+    {
+      "id": "kolTopla",
+      "ad": "Muhafız kolunu orduya kat",
+      "sinif": "serbest",
+      "soz": "Nöbetçiler de sancağa gelsin mi Şehzadem? Sur boş kalır, ordu kalabalıklaşır."
+    },
+    {
       "id": "bekle",
       "ad": "Bekle",
       "sinif": "serbest",
@@ -4115,10 +4127,10 @@
         "tohum": "dogrulama",
         "komut": "node scripts/fetret-denge.mjs --senaryo tarihi --oyun 300 --tohum dogrulama",
         "zafer": {
-          "suleyman": 24.4,
-          "mehmed": 25.7,
-          "musa": 12.7,
-          "isa": 5.3
+          "suleyman": 23.7,
+          "mehmed": 26,
+          "musa": 13.4,
+          "isa": 5.4
         }
       }
     },
@@ -4226,16 +4238,16 @@
         }
       },
       "olcum": {
-        "oyun": 1000,
+        "oyun": 300,
         "tohum": "bin",
         "hedef": 25,
         "hedefTuttu": false,
-        "komut": "node scripts/fetret-denge.mjs --senaryo alternatif --oyun 1000 --tohum bin",
+        "komut": "node scripts/fetret-denge.mjs --senaryo alternatif --oyun 300 --tohum bin",
         "zafer": {
-          "suleyman": 28,
-          "mehmed": 20.5,
-          "musa": 24.5,
-          "isa": 17.3
+          "suleyman": 24.7,
+          "mehmed": 18.7,
+          "musa": 24.3,
+          "isa": 21.3
         }
       }
     }

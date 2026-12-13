@@ -1,7 +1,7 @@
 import { haracGeliri } from "./diplomasi.js";
 import { ileti, kalemAdi } from "./ileti.js";
 import { etkenCarpani } from "./olay.js";
-import { bolgeleri, gucPayi, gunlugeYaz, hamGelir, ittifakli, makamBecerisi, mesruiyetEkle, ozellikVar, siyasetCarpani, yasayanlar } from "./durum.js";
+import { tumAsker, bolgeleri, gucPayi, gunlugeYaz, hamGelir, ittifakli, makamBecerisi, mesruiyetEkle, ozellikVar, siyasetCarpani, yasayanlar } from "./durum.js";
 
 /** Ekonominin sabitleri tek yerde durur; denge ayarı buradan yapılır. */
 export const EKONOMI = {
@@ -119,7 +119,7 @@ export function giderDokumu(durum, veri, p) {
   const kalemler = [];
   if (!s.hayatta || s.durum === "tutsak") return { toplam: 0, kalemler };
   const ucretli = ucretliSayisi(s);
-  let gider = (s.asker - ucretli) * (s.durum === "surgun" ? EKONOMI.surgunBakim : EKONOMI.bakim);
+  let gider = (tumAsker(s) - ucretli) * (s.durum === "surgun" ? EKONOMI.surgunBakim : EKONOMI.bakim);
   kalemler.push({ ...kalemAdi(ileti("d.ekonomi.ordununUlufesiVeIasesi")), deger: yuvarla(gider) });
   if (ucretli) {
     gider += ucretli * UCRETLI.bakim;

@@ -337,6 +337,14 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   kullanır. Ahit + garnizon + çağrı birlikte ölçüm (300 oyun, `dogrulama`, tarihî): Süleyman %32,7 · Mehmed %36,7 ·
   Musa %13 · İsa %6,3 (bantlar 25–35 · 20–30 · 10–18 · 5–10). Mehmed bu işlerden önce de %36,7 idi; bandına çekmek
   ayrı bir denge işi olarak açık.
+- **Muhafız kolu, yürüyüş yıpranması (Aralık 2026):** `KOL` (durum.js): hükümdar ordusu kendi ilindeyken 4 bölüklük kol
+  bırakır (`kolAyir`) ya da geri alır (`kolTopla`); kol ili savunur (garnizonGucu, muharebeGucu "savunan"), yürümez,
+  ulufe, tavan ve güç payında sayılır (`tumAsker`), il el değiştirince dağılır. Kayıtta `s.kollar` yalnız kol varken
+  bulunur (eski kayıt değişmeden yüklenir). Rakip YZ kol kullanmaz (açık iş). `YIPRANMA` (savas.js): kış seferinde
+  %5, boğaz geçişinde %3 (toplanır, en az 1 bölük); intikalde ve sürgünün seferinde yok. İsa'nın çağrısı bey başına
+  3 bölük (2 idi): yıpranma İsa'yı %3'e düşürüyordu. Ölçüm (300 oyun, `dogrulama`): Süleyman %23,7 · Mehmed %26 ·
+  Musa %13,4 · İsa %5,4. Süleyman bandının (25–35) 1,3 puan altında, ölçüm gürültüsü içinde; açık not. Denenen:
+  %4/%2 yıpranma (Mehmed %32 ve %28,7; Musa %10; Süleyman %31; İsa %7) geri alındı.
 - **Mehmed'in dengesi: karşı yakada ikmal (Aralık 2026):** Mehmed oyuncu koltuğunda %40,4 kazanıyordu (bant 20–30).
   Denenen ve işe yaramayanlar: başlangıç askeri 32→26 (%41,7), rakip YZ'nin güç payı %40'ı aşan kardeşe daha erken
   yürümesi (%40,7); ikisi de geri alındı. Tanı (60 oyun): Mehmed Anadolu'yu toplayıp boğazı geçiyor, oyun başına

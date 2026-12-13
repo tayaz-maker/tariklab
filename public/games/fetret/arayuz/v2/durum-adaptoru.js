@@ -541,6 +541,10 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         return m(e.ac ? "is.siyasetAc" : "is.siyasetKaldir", { ad: veri.siyaset?.[e.id]?.ad ?? e.id });
       case "durus":
         return m("is.durus", { ad: ceviri(`v2.ad.durus.${e.deger}`, e.deger) });
+      case "kolAyir":
+        return m("is.kolAyir", { il: il(e.hedef), n: motor.KOL?.birim ?? 0 });
+      case "kolTopla":
+        return m("is.kolTopla", { il: il(e.hedef), n: motor.kolAskeri?.(durum.sehzadeler[durum.oyuncu], e.hedef) ?? 0 });
       default:
         return ceviri(`karar.${e.tip}`, motorMetni);
     }
@@ -1072,10 +1076,11 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       if (!durum || durum.sonuc || durum.bekleyen.length) return [];
       const o = A.orduBilgisi();
       return A.eylemListesi()
-        .filter((e) => (e.tip === "sefer" || e.tip === "intikal") && e.ham.hedef === id)
+        .filter((e) => ["sefer", "intikal", "kolAyir", "kolTopla"].includes(e.tip) && e.ham.hedef === id)
         .map((e) => {
+          if (e.tip === "kolAyir" || e.tip === "kolTopla") return { tip: e.tip, ham: e.ham, metin: e.metin, gun: null, oran: null, kusatma: false, ahitBozar: null, yipranma: 0 };
           const t = e.tip === "sefer" ? o?.tahmin(id) : null;
-          return { tip: e.tip, ham: e.ham, gun: o?.gun(e.tip, id) ?? null, oran: t?.oran ?? null, kusatma: Boolean(t?.kusatma), ahitBozar: e.tip === "sefer" ? (o?.ahitBozar(id) ?? null) : null };
+          return { tip: e.tip, ham: e.ham, gun: o?.gun(e.tip, id) ?? null, oran: t?.oran ?? null, kusatma: Boolean(t?.kusatma), ahitBozar: e.tip === "sefer" ? (o?.ahitBozar(id) ?? null) : null, yipranma: o?.yipranma(e.tip, id) ?? 0 };
         });
     },
 
@@ -1108,6 +1113,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         bey: beyD?.hayatta && p ? { ad: ad(bey), sadakat: Math.round(beyD.sadakat[p]) } : null,
         ordular: veri.sehzadeSirasi.filter((q) => durum.sehzadeler[q].hayatta && durum.sehzadeler[q].konum === id).map((q) => ({ ad: ad(q), asker: Math.round(durum.sehzadeler[q].asker) })),
         kusatanAd: kusatma ? ad(kusatma.kim) : null,
+        kusatmaYuzde: kusatma && typeof motor.kusatmaSuresi === "function" ? Math.min(100, Math.round((kusatma.ilerleme / motor.kusatmaSuresi(b.kale)) * 100)) : null,
+        kol: b.sahip && durum.sehzadeler[b.sahip] ? (durum.sehzadeler[b.sahip].kollar?.[id] ?? 0) : 0,
       };
     },
 
@@ -1561,6 +1568,68 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       };
     },
 
+    /**
+     * Atlas: tarihî akışın durakları (kaynağın söylediği kadarıyla hangi il kimde) ve oyuncunun oyununun
+     * bugünkü sahipliği. Yorum katmaz; veri tarih_verisi.json'dan gelir.
+     */
+    atlas() {
+      if (!durum) return null;
+      const bugun = {};
+      for (const il of veri.bolgeSirasi) {
+        const b = durum.bolgeler[il];
+        if (b.sahip && durum.sehzadeler[b.sahip] && !b.asi) bugun[il] = b.sahip;
+      }
+      return {
+        levhalar: (veri.akis ?? []).map((a) => ({
+          id: `${a.tarih.yil}_${a.tarih.ay}`,
+          kisa: `${m(`ay.${a.tarih.ay}`)} ${a.tarih.yil}`,
+          zaman: `${m(`ay.${a.tarih.ay}`)} ${a.tarih.yil}`,
+          gecti: a.tur <= durum.tur,
+          sahip: { ...a.sahip },
+          hayatta: (a.hayatta ?? []).map((q) => veri.sehzade[q]?.ad ?? q),
+          kaynaklar: (a.kaynak ?? []).map((k) => ({ anahtar: k, kunye: veri.kaynak?.[k]?.kunye ?? null })),
+        })),
+        bugun: { zaman: tarihBilgisi().zaman ?? "", sahip: bugun },
+        sehzadeler: veri.sehzadeSirasi.map((q) => ({ id: q, ad: ad(q) })),
+      };
+    },
+
+    /**
+     * Soy ağacı: Bayezid, çocukları (yaş sırasıyla dört şehzade ve haneye bağlı öteki kardeşler), şehzadelerin
+     * evlilik bağları ve çocukları. Yalnız oyunda kaydı olan kişiler; doğum yılı yoktur (kaynaklarda da yok).
+     */
+    soyAgaci() {
+      if (!durum) return null;
+      const p = durum.oyuncu;
+      const uye = (id) => {
+        const k = durum.aile[id];
+        const t = typeof motor.uyeTanimi === "function" ? motor.uyeTanimi(durum, veri, id) : null;
+        return { id, ad: t?.ad ?? id, bag: t?.bag ?? null, erkek: t?.erkek !== false, hayatta: Boolean(k.hayatta), rehineAd: k.rehine ? ad(k.rehine) : null, taht: Boolean(k.taht), kurgu: Boolean(t?.kurgu), haneAd: ad(k.hane) };
+      };
+      const uyeler = Object.keys(durum.aile ?? {}).map(uye);
+      const haneden = (q, baglar) => uyeler.filter((u) => durum.aile[u.id].hane === q && baglar.includes(u.bag));
+      const sira = (motor.YAS_SIRASI ?? veri.sehzadeSirasi).filter((q) => durum.sehzadeler[q]);
+      return {
+        ata: { id: "bayezid_i", hayatta: !durum.bayraklar?.bayezidOldu },
+        sehzadeler: sira.map((q) => {
+          const s = durum.sehzadeler[q];
+          return {
+            id: q,
+            ad: ad(q),
+            oyuncu: q === p,
+            hayatta: Boolean(s.hayatta),
+            durum: !s.hayatta ? "olu" : s.emanet ? "emanet" : s.durum,
+            yerAd: s.durum === "hukumdar" ? ilAdi(s.konum) : s.durum === "tutsak" ? ad(s.tutan) : s.saray ? ad(s.saray) : null,
+            ilan: Boolean(s.ilan),
+            varis: Boolean(s.varis),
+            esler: Object.keys(durum.evlilik?.[q] ?? {}).map((g) => ad(g)),
+            cocuklar: haneden(q, ["ogul", "kiz"]),
+          };
+        }),
+        kardesler: uyeler.filter((u) => u.bag === "kardes" || u.bag === "kizkardes"),
+      };
+    },
+
     /** Ordu: sayı, tavan, duruş, yoldaki emir, kuşatmalar, sefer tahminleri. */
     orduBilgisi() {
       if (!durum) return null;
@@ -1587,8 +1656,13 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         const g = motor.seferOngorusu(durum, veri, p, hedef);
         return g ? { sahipAd: g.sahip ? ad(g.sahip) : null, kin: g.kin, hedefAlir: g.hedefAlir, zatenHedef: g.zatenHedef, cevap: g.cevap.map((x) => ({ id: x.kim, ad: ad(x.kim), oran: x.oran })) } : null;
       };
+      // Yolda eriyecek bölük (kış seferi, boğaz geçişi): emir bugün verilirse.
+      const yipranma = (tip, hedef) => (typeof motor.yuruyusYipranmasi === "function" && s.konum ? motor.yuruyusYipranmasi(durum, veri, p, { tip, nereden: s.konum, hedef }) : 0);
+      const kollar = Object.entries(s.kollar ?? {}).map(([il, n]) => ({ il, ilAd: ilAdi(il), asker: n }));
       return {
         ongoru,
+        yipranma,
+        kollar,
         asker: o.sehzadeler[p].asker,
         tavan: o.sehzadeler[p].orduTavani,
         ucretli: o.sehzadeler[p].ucretli,
