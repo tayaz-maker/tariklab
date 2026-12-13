@@ -104,7 +104,8 @@ function akinEt(durum, veri, id, il, p) {
   const s = durum.sehzadeler[p];
   b.yikim = sinirla(b.yikim + 1, 0, 5);
   b.huzursuzluk = sinirla(b.huzursuzluk + 1, 0, 10);
-  const giden = Math.min(Math.max(0, s.akce), Math.round(veri.aktor[id].guc * DIS_GUC.akinAkce * 10) / 10);
+  // Yağma hazinenin en çok dörtte biri: küçük hazineyi bir akın tüketmez.
+  const giden = Math.round(Math.min(Math.max(0, s.akce) * 0.25, veri.aktor[id].guc * DIS_GUC.akinAkce) * 10) / 10;
   s.akce = Math.round((s.akce - giden) * 1000) / 1000 + 0;
   mesruiyetEkle(durum, p, "halk", -1, ileti("n.disGucAkini"));
   gunlugeYaz(durum, { tip: "disguc_akin", kim: id, hedef: p, gizli: p !== durum.oyuncu, veri: { bolge: il, guc: id, akce: giden }, ...ileti("g.disguc.akin", { guc: veri.aktor[id].ad, il: veri.bolge[il].kisa, n: giden }) });
@@ -164,7 +165,8 @@ export function disGucHamleleri(durum, veri) {
     // Akın: kırgın olduğu şehzadenin, ordusunun durmadığı sınır ili.
     const sonAkin = durum.bayraklar[sonAnahtar("akin", id)];
     if (Number.isInteger(sonAkin) && durum.tur - sonAkin < DIS_GUC.akinAraligi) continue;
-    const akinlik = hedefIller(durum, veri, id, DIS_GUC.kirgin).filter((h) => durum.sehzadeler[h.p].konum !== h.il);
+    // Ordunun durduğu ya da yanında durduğu il akından korunur: ordunun duruşu sınırı da korur.
+    const akinlik = hedefIller(durum, veri, id, DIS_GUC.kirgin).filter((h) => !orduYakin(durum, veri, h.p, h.il));
     if (!akinlik.length || !sans(durum, olasilik(durum, DIS_GUC.akinOlasiligi))) continue;
     const h = akinlik[akinlik.length > 1 ? zarTam(durum, 0, akinlik.length - 1) : 0];
     durum.bayraklar[sonAnahtar("akin", id)] = durum.tur;
@@ -198,7 +200,7 @@ export function disGucTehditleri(durum, veri, p) {
   for (const id of veri.aktorSirasi) {
     if (!serbest(durum, veri, id)) continue;
     for (const h of hedefIller(durum, veri, id, DIS_GUC.kirgin)) {
-      if (h.p !== p) continue;
+      if (h.p !== p || orduYakin(durum, veri, p, h.il)) continue;
       const oran = fetihOrani(durum, veri, id, h.il);
       const fetih = (durum.aktorler[id].sadakat[p] ?? 50) < DIS_GUC.dusman && oran >= DIS_GUC.fetihOrani && !orduYakin(durum, veri, p, h.il) && tuttugu(durum, veri, id) === 0;
       // Oran yalnız fetih tehdidinde anlamlıdır (akın savunmayı yenmeye çalışmaz).

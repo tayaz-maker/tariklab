@@ -56,6 +56,23 @@ test("dış güç: kırgın komşu sınır ilini yağmalar (yıkım, huzursuzluk
   assert.deepEqual(degismezler(d), []);
 });
 
+test("dış güç: ordunun durduğu ya da yanında durduğu il akından korunur; yağma hazinenin dörtte birini aşmaz", () => {
+  const d = rumeliOyunu();
+  yalniz(d, "eflak", "suleyman", 10);
+  const s = d.sehzadeler.suleyman;
+  s.konum = "edirne"; // Silistre'nin komşusu
+  for (let i = 0; i < 40; i++) {
+    const k = deneyerek(d, "disguc_akin", 1);
+    if (k) assert.notEqual(k.veri.bolge, "silistre");
+  }
+  s.akce = 8;
+  s.konum = "tirhala";
+  d.aktorler.eflak.sadakat.suleyman = 25; // kırgın ama fetih düşünmez
+  const k = deneyerek(d, "disguc_akin");
+  assert.ok(k);
+  assert.ok(k.veri.akce <= 2, `${k.veri.akce}`);
+});
+
 test("dış güç: bekleme süresi dolmadan aynı güç yeniden akın etmez", () => {
   const d = rumeliOyunu();
   yalniz(d, "sirbistan", "suleyman", 10);
@@ -148,8 +165,10 @@ test("dış güç: tehdit listesi oyuncuya akın ve fetih tehdidini söyler", ()
   assert.ok(t.length > 0);
   assert.ok(t.every((x) => x.kim === "eflak" && veri.sinir.eflak.includes(x.bolge)));
   assert.ok(t.some((x) => x.bolge === "silistre" && x.duzey === "orta"));
+  // Ordu Edirne'de (Silistre'nin komşusu): Silistre ne akın ne fetih tehdidi altında; Niğbolu yalnız akın.
   d.sehzadeler.suleyman.konum = "edirne";
-  assert.equal(disGucTehditleri(d, veri, "suleyman").find((x) => x.bolge === "silistre").duzey, "dusuk");
+  assert.equal(disGucTehditleri(d, veri, "suleyman").find((x) => x.bolge === "silistre"), undefined);
+  assert.equal(disGucTehditleri(d, veri, "suleyman").find((x) => x.bolge === "nigbolu")?.duzey, "dusuk");
   d.aktorler.eflak.sadakat.suleyman = 70;
   assert.equal(disGucTehditleri(d, veri, "suleyman").length, 0);
 });
