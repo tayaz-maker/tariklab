@@ -57,7 +57,8 @@ function serbest(durum, veri, id) {
 /** Bu güç bu şehzadeye kırgın mı (saldırmayı düşünür mü)? */
 function kirginMi(durum, id, p, esik) {
   const k = durum.aktorler[id];
-  return k.taraf !== p && !ittifakli(durum, p, id) && (k.sadakat[p] ?? 50) < esik;
+  // Şehzadeye haraç ödeyen komşu ona tabidir: akın etmez (ödemeyi kesince yeniden düşünür).
+  return k.taraf !== p && !ittifakli(durum, p, id) && durum.harac[p]?.[id] === undefined && (k.sadakat[p] ?? 50) < esik;
 }
 
 /** Şehzadenin ordusu bu ile yetişebilir mi (ilde ya da komşusunda)? */
@@ -84,8 +85,14 @@ export function fetihOrani(durum, veri, id, il) {
   return disGucOrdusu(veri, id) / Math.max(1, garnizonGucu(durum, veri, il).toplam);
 }
 
+/** Komşunun aldığı ilin eski sahibi (geri verme ve yapay zekânın geri alma isteği için). */
+export function ilinEskiSahibi(durum, il) {
+  return durum.bayraklar[`disguc_il_${il}`] ?? null;
+}
+
 function fetihEt(durum, veri, id, il, p) {
   ilDustu(durum, veri, il, id);
+  durum.bayraklar[`disguc_il_${il}`] = p;
   mesruiyetEkle(durum, p, "hanedan", DIS_GUC.hanedan, ileti("n.disGucFethi"));
   durum.aktorler[id].hafiza[p] = sinirla((durum.aktorler[id].hafiza[p] ?? 0) - 4, -60, 45);
   gunlugeYaz(durum, { tip: "disguc_fetih", kim: id, hedef: p, veri: { bolge: il, guc: id }, ...ileti("g.disguc.fetih", { guc: veri.aktor[id].ad, il: veri.bolge[il].kisa, kim: veri.sehzade[p].ad }) });
@@ -108,10 +115,35 @@ function tuttugu(durum, veri, id) {
   return veri.bolgeSirasi.filter((il) => durum.bolgeler[il].sahip === id).length;
 }
 
+/**
+ * Ahitle geri verme: komşu, aldığı ilin eski sahibiyle ahit ya da evlilik bağı kurmuşsa ili ona geri verir (Gelibolu
+ * ahdinde olduğu gibi toprak, ahdin bedelidir). Eski sahip ölmüşse ya da il başka ele geçmişse kayıt silinir.
+ */
+function ahitleGeriVer(durum, veri) {
+  let oldu = false;
+  for (const il of veri.bolgeSirasi) {
+    const p = ilinEskiSahibi(durum, il);
+    if (!p) continue;
+    const id = durum.bolgeler[il].sahip;
+    const s = durum.sehzadeler[p];
+    if (!veri.aktor[id] || !s?.hayatta) {
+      delete durum.bayraklar[`disguc_il_${il}`];
+      continue;
+    }
+    if (durum.kusatmalar[il] || !ittifakli(durum, p, id) || !durum.aktorler[id].hayatta) continue;
+    delete durum.bayraklar[`disguc_il_${il}`];
+    ilDustu(durum, veri, il, p);
+    gunlugeYaz(durum, { tip: "disguc_iade", kim: id, hedef: p, veri: { bolge: il, guc: id }, ...ileti("g.disguc.iade", { guc: veri.aktor[id].ad, il: veri.bolge[il].kisa, kim: veri.sehzade[p].ad }) });
+    oldu = true;
+  }
+  if (oldu) konumlariDuzelt(durum, veri);
+  return oldu;
+}
+
 /** Mevsim sonu: her dış güç bir kez düşünür (fetih önce, olmazsa akın). Olan bir şey olduysa true. */
 export function disGucHamleleri(durum, veri) {
   if (durum.sonuc) return false;
-  let oldu = false;
+  let oldu = ahitleGeriVer(durum, veri);
   for (const id of veri.aktorSirasi) {
     if (!serbest(durum, veri, id)) continue;
     // Fetih: düşmanca bakan, ordusu uzakta olan şehzadenin zayıf sınır ili.

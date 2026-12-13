@@ -351,6 +351,11 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   aile.js): yalnız Serbest kipte, yıl sonunda hükümdar ya da evli şehzadenin hanesine kurgu çocuk doğabilir (%18, evliyse
   +%10, hanede en çok 3); zar tohum + yıl + şehzadeden türer, oyunun zar dizisine dokunmaz. Kurgu çocuklar ad alır
   ("Ahmed Çelebi", "Hafsa Hatun"; adlar kurgudur) ve doğum yılı taşır.
+  Tutarlılık: şehzadeye haraç ödeyen komşu ona akın etmez; komşunun aldığı il eski sahibini hatırlar
+  (`bayraklar.disguc_il_<il>`), o şehzadeyle ahit ya da evlilik kurulunca komşu ili geri verir (`disguc_iade`); rakip
+  YZ bu ili geri almayı boş ilden önde tutar. Harita: imlecin altındaki ile ince çerçeve, Güçler'in yanında açılır
+  kapanır "İşaretler" anahtarı; ipuçlarında komşu tehdidi ve "bu il senindi". Yan paneldeki başlıklı bölümler açılır
+  kapanır, kapalılar tarayıcıda hatırlanır (`fetret.v2.kapaliBolumler`).
 - **Muhafız kolu, yürüyüş yıpranması (Aralık 2026):** `KOL` (durum.js): hükümdar ordusu kendi ilindeyken 4 bölüklük kol
   bırakır (`kolAyir`) ya da geri alır (`kolTopla`); kol ili savunur (garnizonGucu, muharebeGucu "savunan"), yürümez,
   ulufe, tavan ve güç payında sayılır (`tumAsker`), il el değiştirince dağılır. Kayıtta `s.kollar` yalnız kol varken

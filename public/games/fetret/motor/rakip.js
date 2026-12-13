@@ -7,7 +7,7 @@ import { garnizonGucu, intikalHedefleri, muharebeGucu, seferHedefleri, seferTahm
 import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
 import { AHIT_KURALI, ahitCikariBitti, ahitDegerlendir } from "./ahit.js";
 import { enGucluRakip } from "./kosul.js";
-import { disGucTehditleri, ilFetihTehdidi } from "./disguc.js";
+import { disGucTehditleri, ilFetihTehdidi, ilinEskiSahibi } from "./disguc.js";
 import { talepPrimi } from "./hizip.js";
 import { HEDEF, etkinHedef, hedefIli } from "./hedef.js";
 import { UCRETLI, gelirDokumu, giderDokumu, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
@@ -72,7 +72,8 @@ export function hedefDegeri(durum, veri, p, bolgeId, ayar) {
     // Son hesaplaşma: yıllar geçtikçe il kapmak yetmez, kardeşin ordusu aranır (1410-1413'ün meydanları gibi).
     if (durum.sehzadeler[rakip].konum === bolgeId) deger += ORDU_AVI.taban * Math.max(0, durum.tur - ORDU_AVI.baslangic) + (yasayanlar(durum).length === 2 ? ORDU_AVI.ikiKisi : 0);
   } else if (b.sahip && veri.aktor[b.sahip]) {
-    deger -= k.saldirganlik > 0.8 ? 0 : 8;
+    // Komşunun elimden aldığı il: geri almak boş il toplamaktan değerlidir (ahit kurulursa komşu kendisi geri verir).
+    deger += ilinEskiSahibi(durum, bolgeId) === p ? 10 : k.saldirganlik > 0.8 ? 0 : -8;
     if (ittifakli(durum, p, b.sahip)) deger -= 60;
   } else {
     deger += 3 + (b.asi?.iddiaci ? 6 : 0);

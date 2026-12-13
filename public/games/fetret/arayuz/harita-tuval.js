@@ -887,6 +887,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   let sonDurum = null;
   let sonSecenek = { mod: "siyasi", seciliIl: null, hedefler: {}, tehdit: {} };
   let vurgu = null;
+  let fareCapasi = null; // farenin üstünde durduğu çapa (üst katman çerçevesini çizer)
   let gucBolgeleri = [];
   let sahipEki = [];
   const kusatmaSuresi = typeof savas.kusatmaSuresi === "function" ? savas.kusatmaSuresi : (kale) => Math.max(1, kale - 1);
@@ -1149,7 +1150,33 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   const ilKarti = hEl("div", { className: "h3-il-kart", hidden: true, role: "status" });
   // Isı kiplerinde Güçler listesinin yerinde kipin açıklaması durur.
   const kipNotu = hEl("p", { className: "h3-kip-notu", hidden: true });
-  const solAlt = hEl("div", { className: "h3-sol-alt" }, ilKarti, gucler, kipNotu);
+  // İşaretler: haritadaki rozet, çerçeve ve çizgilerin anahtarı ve fare/dokunma kullanımı. Kapalı başlar; açılınca
+  // Güçler listesi kapanır (ikisi aynı köşeyi paylaşır, dar ekranda ikisi birden sığmaz).
+  const isaretListe = hEl("ul", { className: "h3-guc-liste h3-isaret-liste" });
+  const isaretKutusu = hEl("details", { className: "h3-gucler h3-isaretler" }, hEl("summary", { textContent: t("harita.isaret.baslik") }), isaretListe);
+  isaretKutusu.dataset.is = "harita-isaretler";
+  isaretKutusu.addEventListener("toggle", () => {
+    if (isaretKutusu.open && !isaretListe.firstChild) {
+      const satir = (sinif, anahtar) => hEl("li", { className: "h3-isaret-satir" }, hEl("span", { className: `ht-isaret ${sinif}`, ariaHidden: "true", textContent: "" }), hEl("span", { textContent: t(`harita.isaret.${anahtar}`) }));
+      isaretListe.append(
+        satir("ht-isaret-ordu", "ordu"),
+        satir("ht-isaret-kol", "kol"),
+        satir("ht-isaret-kusatma", "kusatma"),
+        satir("ht-lejant-ahit", "ahit"),
+        satir("ht-isaret-secili", "secili"),
+        satir("ht-isaret-ustunde", "ustunde"),
+        satir("ht-isaret-sefer", "sefer"),
+        satir("ht-isaret-intikal", "intikal"),
+        satir("ht-isaret-tehdit", "tehdit"),
+        hEl("li", { className: "h3-isaret-kullanim", textContent: t("harita.isaret.kullanim") }),
+      );
+    }
+    if (isaretKutusu.open && gucler.open) gucler.open = false;
+  });
+  gucler.addEventListener("toggle", () => {
+    if (gucler.open && isaretKutusu.open) isaretKutusu.open = false;
+  });
+  const solAlt = hEl("div", { className: "h3-sol-alt" }, ilKarti, gucler, isaretKutusu, kipNotu);
   const listeDugmeleri = {};
   const sayiYazilari = {};
   // Sahipsiz iller boyasız parşömendir (bej): Güçler listesinde örneğiyle birlikte durur, sayısı sıfırsa gizlenir.
@@ -2396,6 +2423,13 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
         c.strokeStyle = secim;
         c.stroke(yolu);
       };
+      // Farenin üstünde durduğu il ya da saray: ince, yarı saydam çerçeve (neyin seçileceği tıklamadan önce görünür).
+      const ustundeGeo = fareCapasi?.__geo;
+      if (ustundeGeo && ustundeGeo !== ilGeo[m.seciliIl] && ustundeGeo !== odak?.__geo) {
+        c.globalAlpha = 0.75;
+        cerceve(ustundeGeo.yol, 3.6, 1.6);
+        c.globalAlpha = 1;
+      }
       if (m.seciliIl && ilGeo[m.seciliIl]) cerceve(ilGeo[m.seciliIl].yol, 5, 2.6);
       if (odak?.__geo) cerceve(odak.__geo.yol, 5.5, 3);
       else if (odak === istanbulCapasi && odak) {
@@ -2702,7 +2736,6 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   });
 
   // Fare ilin üstünde durunca ipucu (çapa haritanın altında kaldığı için üzerine gelme haritada sınanır).
-  let fareCapasi = null;
   let fareZamani = 0;
   let fareKaresi = 0;
   let fareNoktasi = null;
@@ -2712,6 +2745,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     clearTimeout(fareZamani);
     fareCapasi = capa;
     kok.style.cursor = capa ? "pointer" : "";
+    ustKirlet();
     if (!capa) return void olaylar.ipucuBirak?.();
     capa.dataset.ipucuUstunde = "";
     olaylar.ipucuBirak?.();

@@ -4,6 +4,7 @@ import { tarihtenTura } from "./takvim.js";
 import { kosulSaglar } from "./kosul.js";
 import { hedefIlerlemesi } from "./hedef.js";
 import { TARIHI_FAIL, TARIHI_OLAY, olumIsle } from "./kardes.js";
+import { konumlariDuzelt } from "./savas.js";
 
 /**
  * OYUN SONU KURALLARI (tasarım §12.3, §10.2). Mevsim kapanışında, hedeflerden hemen sonra denetlenir:
@@ -87,6 +88,8 @@ function sabitOlumler(durum, veri) {
       veri: { olay, sabit: true },
       ...ileti("g.yazgi", { kurban: veri.sehzade[kurban].ad, fail: veri.sehzade[fail].ad, olay: veri.olay[olay].ad }),
     });
+    // Kuşatması kalkan iller el değiştirdi: o illerdeki başka orduların yeri düzeltilir (kuşatan geri çekilir).
+    konumlariDuzelt(durum, veri);
   }
 }
 

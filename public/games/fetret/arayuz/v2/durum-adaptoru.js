@@ -1115,6 +1115,11 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         kusatanAd: kusatma ? ad(kusatma.kim) : null,
         kusatmaYuzde: kusatma && typeof motor.kusatmaSuresi === "function" ? Math.min(100, Math.round((kusatma.ilerleme / motor.kusatmaSuresi(b.kale)) * 100)) : null,
         kol: b.sahip && durum.sehzadeler[b.sahip] ? (durum.sehzadeler[b.sahip].kollar?.[id] ?? 0) : 0,
+        // Dış güçler: bu ile akın ya da fetih tehdidi (oyuncunun iliyse) ve komşunun oyuncudan aldığı il.
+        komsuTehdidi: A.tehditler()
+          .filter((x) => x.tur === "disguc" && x.bolge === id)
+          .map((x) => ({ ad: x.kimAd, fetih: x.duzey !== "dusuk" })),
+        benimdi: Boolean(p && veri.aktor?.[b.sahip] && typeof motor.ilinEskiSahibi === "function" && motor.ilinEskiSahibi(durum, id) === p),
       };
     },
 
@@ -1130,6 +1135,9 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         tarafAd: k.taraf ? ad(k.taraf) : null,
         sadakat: p ? Math.round(k.sadakat[p]) : null,
         ahit: Boolean(p && durum.ittifak?.[p]?.[id]),
+        // Kırgın komşu: sınırındaki illerine akın edebilir (ahit, evlilik, haraç ya da bağlılık bunu önler).
+        kirgin: Boolean(p && a.tur === "disguc" && k.hayatta && k.taraf !== p && !durum.ittifak?.[p]?.[id] && !durum.evlilik?.[p]?.[id] && durum.harac?.[p]?.[id] === undefined && k.sadakat[p] < (motor.DIS_GUC?.kirgin ?? 30) && (veri.sinir?.[id] ?? []).some((il) => durum.bolgeler[il]?.sahip === p)),
+        iller: veri.bolgeSirasi.filter((il) => durum.bolgeler[il].sahip === id).map(ilAdi),
         konuklar: veri.sehzadeSirasi.filter((q) => durum.sehzadeler[q].hayatta && durum.sehzadeler[q].saray === id).map(ad),
       };
     },

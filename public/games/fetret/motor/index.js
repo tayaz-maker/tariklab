@@ -56,7 +56,7 @@ export { KUSATMA_MEVSIM_GUNU, YURUYUS, YIPRANMA, kusatmaSuresi, yuruyusSuresi, y
 export { KOL, kolAskeri, kolToplami, tumAsker } from "./durum.js";
 export { kosulSaglar, enGucluRakip } from "./kosul.js";
 export { KIN_ESIGI, divanPuani, siyasetPuanlari } from "./rakip.js";
-export { DIS_GUC, disGucOrdusu, disGucHamleleri, disGucTehditleri } from "./disguc.js";
+export { DIS_GUC, disGucOrdusu, disGucHamleleri, disGucTehditleri, ilFetihTehdidi, ilinEskiSahibi } from "./disguc.js";
 export { tarihiAn, tarihtenSapma, tarihiSonuc, tarihNotu, kisiNotu } from "./tarih.js";
 export { KAYIT_ANAHTARI, YUVA_SAYISI, durumSorunlari, kayitMetni, kayittanYukle, yuvayaKaydet, yuvadanYukle, yuvaBilgileri, yuvayiSil } from "./kayit.js";
 export { iHali, eHali, inHali } from "./dil.js";

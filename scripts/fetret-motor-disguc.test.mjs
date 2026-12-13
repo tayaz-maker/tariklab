@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { M, veri } from "./fetret-veri.mjs";
 import { degismezler, hazirOyun } from "./fetret-test-yardimci.mjs";
-import { DIS_GUC, disGucHamleleri, disGucTehditleri, fetihOrani } from "../public/games/fetret/motor/disguc.js";
+import { DIS_GUC, disGucHamleleri, disGucTehditleri, fetihOrani, ilinEskiSahibi } from "../public/games/fetret/motor/disguc.js";
+import * as RAKIP from "../public/games/fetret/motor/rakip.js";
 import { yzKolKarari } from "../public/games/fetret/motor/rakip.js";
 import { eylemUygulaIc } from "../public/games/fetret/motor/eylemler.js";
 import { DOGUM, dogumlar, sehzadeYasi } from "../public/games/fetret/motor/aile.js";
@@ -105,6 +106,38 @@ test("dış güç: ordu uzaktayken zayıf sınır ilini alır; ordu yanındaysa 
   assert.equal(deneyerek(d, "disguc_fetih", 40), null);
   assert.deepEqual(degismezler(d), []);
   assert.deepEqual(durumSorunlari(JSON.parse(JSON.stringify(d)), veri), []);
+});
+
+test("dış güç: haraç ödeyen komşu akın etmez; aldığı ili ahit kurulunca geri verir", () => {
+  const d = rumeliOyunu();
+  yalniz(d, "sirbistan", "suleyman", 10);
+  d.harac.suleyman.sirbistan = d.gun;
+  assert.equal(deneyerek(d, "disguc_akin", 40), null);
+  delete d.harac.suleyman.sirbistan;
+  // Eflak Silistre'yi alır; eski sahip kaydı tutulur.
+  yalniz(d, "eflak", "suleyman", 5);
+  d.sehzadeler.suleyman.konum = "tirhala";
+  const fetih = deneyerek(d, "disguc_fetih");
+  assert.ok(fetih);
+  const il = fetih.veri.bolge;
+  assert.equal(ilinEskiSahibi(d, il), "suleyman");
+  // Ahit kurulunca il geri gelir; kayıt silinir.
+  d.ittifak.suleyman.eflak = { tur: d.tur };
+  disGucHamleleri(d, veri);
+  assert.equal(d.bolgeler[il].sahip, "suleyman");
+  assert.equal(ilinEskiSahibi(d, il), null);
+  assert.ok(d.gunluk.some((g) => g.tip === "disguc_iade" && g.veri.bolge === il));
+  assert.deepEqual(degismezler(d), []);
+});
+
+test("rakip yapay zekâ: komşunun elinden aldığı ili geri almayı boş il toplamaktan önde tutar", () => {
+  const d = rumeliOyunu();
+  d.bolgeler.silistre.sahip = "eflak";
+  const { hedefDegeri } = RAKIP;
+  const yabanci = hedefDegeri(d, veri, "suleyman", "silistre", {});
+  d.bayraklar.disguc_il_silistre = "suleyman";
+  const benim = hedefDegeri(d, veri, "suleyman", "silistre", {});
+  assert.ok(benim > yabanci + 10, `${benim} > ${yabanci} + 10`);
 });
 
 test("dış güç: tehdit listesi oyuncuya akın ve fetih tehdidini söyler", () => {

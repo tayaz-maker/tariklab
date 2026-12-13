@@ -213,6 +213,7 @@ export const ILETI_SOZLUK = Object.freeze({
  "g.capul": "Timur'un çapulcuları {il} ilini yağmaladı.",
  "g.disguc.akin": "{guc} akıncıları {il} ilini yağmaladı; hazineden {n} akçe gitti.",
  "g.disguc.fetih": "{guc}, {kim} elindeki {il} ilini aldı. Ordu uzaktaydı, kale dayanamadı.",
+ "g.disguc.iade": "{guc}, ahit gereği {il} ilini {kim} tarafına geri verdi.",
  "n.siyaset": "Siyaset: {ad}",
  "n.bezginlik": "Savaş bezginliği",
  "n.isyan": "İsyan",

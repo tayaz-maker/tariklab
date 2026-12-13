@@ -1335,6 +1335,11 @@ html[data-ekran="oyun"] body {
   font-weight: var(--kalinlik-yari);
 }
 
+/* Koyu zeminli ipucu kutusunda koyu kırmızı okunmaz: açık tonu. Telefondaki ipucu sayfası açık zeminlidir. */
+.v2-ipucu:not(.v2-ipucu-sayfa) .v2-harita-ipucu-kotu {
+  color: var(--etki-eksi-koyu-zemin);
+}
+
 .v2-harita-ipucu-not {
   font-size: var(--boy-etiket);
   opacity: 0.85;
