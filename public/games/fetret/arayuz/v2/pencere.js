@@ -318,7 +318,10 @@ export function pencereKur(A, katman, B) {
         yuz(u.id, u.ad, u.kurgu || !["orhan", "murad", "mustafa"].includes(u.id) ? (u.erkek ? `tip.sehzade_cocuk.${(i % 3) + 1}` : `tip.hatun.${(i % 3) + 1}`) : null),
         h("strong", {}, u.ad),
         h("span", { class: "v2-soy-not" }, !u.hayatta ? m("durum.olu") : u.taht ? m("soy.tahtta") : u.rehineAd ? m("soy.rehine", { kim: u.rehineAd }) : m("soy.hanede", { kim: u.haneAd })),
+        u.dogum ? h("span", { class: "v2-soy-yas", "data-is": "soy-yas" }, m("soy.dogdu", { yil: u.dogum, n: u.yas })) : null,
       );
+    // Şehzadenin yaşı: kaynaklar kesin değilse aralık ("15–16 yaşında"), bilinmiyorsa söylenir.
+    const yasYazisi = (z) => (!z.yas ? m("soy.yasBilinmiyor") : z.yas.en === z.yas.son ? m("soy.yas", { n: z.yas.en }) : m("soy.yasAralik", { a: z.yas.en, b: z.yas.son }));
     return [
       h("p", { class: "v2-panel-not" }, m("soy.not")),
       h(
@@ -338,6 +341,7 @@ export function pencereKur(A, katman, B) {
                 portreCercevesi(z.id, { boy: "panel", ad: z.ad }),
                 h("strong", {}, z.ad),
                 h("span", { class: "v2-soy-not" }, durumYazisi(z)),
+                z.hayatta ? h("span", { class: "v2-soy-yas", "data-is": "soy-yas" }, yasYazisi(z)) : null,
                 z.oyuncu ? h("span", { class: "v2-cip v2-cip-vurgu" }, m("soy.sen")) : null,
                 z.ilan && z.hayatta ? h("span", { class: "v2-cip" }, m("panel.kardes.ilan")) : null,
                 z.esler.map((e) => h("span", { class: "v2-cip", "data-is": "soy-es" }, boyaliIkon("evlilik", { boy: 1.1 }), m("soy.es", { kim: e }))),

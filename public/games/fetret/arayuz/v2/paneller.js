@@ -35,10 +35,58 @@ function banner(ad) {
   return h("img", { class: "v2-banner", src: `${ARAYUZ_KOK}banner.${ad}@sm.webp`, srcset: bannerSrcset(ad), sizes: "(max-width: 599px) 100vw, 24rem", width: 480, height: 160, alt: "", decoding: "async", loading: "lazy", draggable: "false" });
 }
 
+/**
+ * Panel bölümü. Başlığı olan bölüm açılır kapanır: başlık düğmedir, kapalı bölümler tarayıcıda hatırlanır (başlığın
+ * sayısız biçimiyle: "Tehditler (3)" ile "Tehditler (1)" aynı bölümdür). Depolama yoksa her bölüm açık başlar.
+ */
+const KAPALI_ANAHTAR = "fetret.v2.kapaliBolumler";
+let kapaliBolumler = null;
+function kapalilar() {
+  if (kapaliBolumler) return kapaliBolumler;
+  try {
+    kapaliBolumler = new Set(JSON.parse(localStorage.getItem(KAPALI_ANAHTAR) ?? "[]"));
+  } catch {
+    kapaliBolumler = new Set();
+  }
+  return kapaliBolumler;
+}
+function kapaliYaz() {
+  try {
+    localStorage.setItem(KAPALI_ANAHTAR, JSON.stringify([...kapalilar()]));
+  } catch {
+    // Depolama kapalı: durum yalnız bu oturumda kalır.
+  }
+}
+const bolumKimligi = (baslik) => String(baslik).replace(/\s*\(\d+\)|\d+/g, "").trim();
+
 function bolum(baslik, ...icerik) {
   const dolu = icerik.flat(Infinity).filter(Boolean);
   if (!dolu.length) return null;
-  return h("section", { class: "v2-panel-bolum" }, baslik ? h("h3", {}, baslik) : null, dolu);
+  if (!baslik) return h("section", { class: "v2-panel-bolum" }, dolu);
+  const kimlik = bolumKimligi(baslik);
+  const acik = !kapalilar().has(kimlik);
+  const govde = h("div", { class: "v2-bolum-govde", hidden: !acik }, dolu);
+  const dugme = h(
+    "button",
+    {
+      type: "button",
+      class: "v2-bolum-ac",
+      "aria-expanded": String(acik),
+      onclick: () => {
+        const ac = govde.hidden;
+        govde.hidden = !ac;
+        dugme.setAttribute("aria-expanded", String(ac));
+        bolumEl.toggleAttribute("data-kapali", !ac);
+        if (ac) kapalilar().delete(kimlik);
+        else kapalilar().add(kimlik);
+        kapaliYaz();
+      },
+    },
+    h("span", { class: "v2-bolum-ok", "aria-hidden": "true" }),
+    h("span", {}, baslik),
+  );
+  const bolumEl = h("section", { class: "v2-panel-bolum", "data-kapali": !acik }, h("h3", {}, dugme), govde);
+  return bolumEl;
 }
 
 /** Ölçek çubuğu (0-100). `ton`: iyi | kotu | notr. Değer yazıyla da görünür; çubuk süs sayılır. */
@@ -209,7 +257,7 @@ export function panellerKur(A, B) {
               "ul",
               { class: "v2-satirlar" },
               tehditler.slice(0, 5).map((t) =>
-                h("li", {}, h("button", { type: "button", class: ["v2-tehdit-satir", `v2-tehdit-${t.duzey}`], onclick: () => B.ilSec(t.bolge) }, boyaliIkon(t.tur === "kusatma" ? "kusatma" : "ordu", { boy: 1.5 }), h("span", {}, m(t.tur === "kusatma" ? "panel.tehdit.kusatma" : "panel.tehdit.yuruyus", { kim: t.kimAd, il: t.bolgeAd })), t.oran ? h("span", { class: "v2-cip sayi" }, m("panel.tehdit.guc", { n: sayi(t.oran) })) : null)),
+                h("li", {}, h("button", { type: "button", class: ["v2-tehdit-satir", `v2-tehdit-${t.duzey}`], onclick: () => B.ilSec(t.bolge) }, boyaliIkon(t.tur === "kusatma" ? "kusatma" : "ordu", { boy: 1.5 }), h("span", {}, m(t.tur === "kusatma" ? "panel.tehdit.kusatma" : t.tur !== "disguc" ? "panel.tehdit.yuruyus" : t.duzey === "dusuk" ? "panel.tehdit.disguc" : "panel.tehdit.disgucFetih", { kim: t.kimAd, il: t.bolgeAd })), t.oran ? h("span", { class: "v2-cip sayi" }, m("panel.tehdit.guc", { n: sayi(t.oran) })) : null)),
               ),
             ),
           )

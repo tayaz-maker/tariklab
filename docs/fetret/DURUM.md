@@ -337,10 +337,33 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   kullanır. Ahit + garnizon + çağrı birlikte ölçüm (300 oyun, `dogrulama`, tarihî): Süleyman %32,7 · Mehmed %36,7 ·
   Musa %13 · İsa %6,3 (bantlar 25–35 · 20–30 · 10–18 · 5–10). Mehmed bu işlerden önce de %36,7 idi; bandına çekmek
   ayrı bir denge işi olarak açık.
+- **Dış güçlerin kendi kararları, güçlü rakip YZ, yaş ve doğum (Aralık 2026):** `motor/disguc.js` (`DIS_GUC`): mevsim
+  sonunda (Timur çapulunun ardından) serbest bir komşu (hayatta, kimsenin safında değil, şehzadeyle ahdi ve evliliği yok,
+  Anadolu'daysa Timur gitmiş, ilk iki mevsim geçmiş) sınırındaki şehzadeye kırgınsa (sadakat < 30) sınır ilini
+  **yağmalar** (ordunun durduğu ya da komşusunda durduğu il korunur; yıkım +1, huzursuzluk +1, en çok güç × 0,5 akçe ve hazinenin dörtte biri, halk −1; güç başına 4 mevsimde bir). Sadakat < 22, ordu ilde
+  ya da komşusunda değil, güç henüz il tutmuyor ve sefer gücü (güç × 2,6) savunmayı 1,45 kat aşıyorsa ili **alır**
+  (8 mevsimde bir; hanedan −3). Alınan il seferle geri alınır. Tarihî Senaryo'da olasılıklar × 0,7. Tehdit listesinde
+  "akın edebilir" / "alabilir: ordun uzakta". Rakip YZ (`yzKolKarari`): komşunun alabileceği ilden ya da tehdit altındaki
+  merkezden ayrılırken (sefer yine tutuyorsa, en çok iki kol) muhafız kolu bırakır, tehdit kalkınca toplar; komşunun
+  almaya hazırlandığı ile ordusunu çeker; sürgündeki şehzade dönüş kapısı olan saraya dost saraylar üzerinden yürür
+  (`kapiyaUzaklik`; Menteşe'de ömür boyu beklemez). Yaş: `sehzade.dogum.yil` kaynaklı aralık (Süleyman y. 1377 WP,
+  İsa 1377–1380 WP, Mehmed 1386–1387 TDV/İnalcık, Musa bilinmiyor); soy ağacı yaklaşık yaşı yazar. Doğum (`DOGUM`,
+  aile.js): yalnız Serbest kipte, yıl sonunda hükümdar ya da evli şehzadenin hanesine kurgu çocuk doğabilir (%18, evliyse
+  +%10, hanede en çok 3); zar tohum + yıl + şehzadeden türer, oyunun zar dizisine dokunmaz. Kurgu çocuklar ad alır
+  ("Ahmed Çelebi", "Hafsa Hatun"; adlar kurgudur) ve doğum yılı taşır.
+  Tutarlılık: şehzadeye haraç ödeyen komşu ona akın etmez; komşunun aldığı il eski sahibini hatırlar
+  (`bayraklar.disguc_il_<il>`), o şehzadeyle ahit ya da evlilik kurulunca komşu ili geri verir (`disguc_iade`); rakip
+  YZ bu ili geri almayı boş ilden önde tutar. Harita: imlecin altındaki ile ince çerçeve, Güçler'in yanında açılır
+  kapanır "İşaretler" anahtarı; ipuçlarında komşu tehdidi ve "bu il senindi". Yan paneldeki başlıklı bölümler açılır
+  kapanır, kapalılar tarayıcıda hatırlanır (`fetret.v2.kapaliBolumler`).
+  Ölçüm (300 oyun): Tarihî (`dogrulama`) Süleyman %25,4 · Mehmed %30 · Musa %10,3 · İsa %5 (bantların içinde ya da
+  sınırında; Mehmed'in seçim rozeti ölçümden türediği için "Kolay"a geçti); Serbest (`bin`) Süleyman %29,7 · Mehmed %20,3 · Musa %27 · İsa %18,3 (fark 11,4 ≤ 12; 22–29 hedefi
+  tutmuyor, önceki ölçümde de tutmuyordu). İlk denemede Serbest'te fark 12,3 çıktı (Mehmed %15,7: Anadolu beyliklerinin
+  akını); "ordunun yanındaki il akından korunur" ve "yağma hazinenin dörtte birini aşmaz" kurallarıyla düzeldi.
 - **Muhafız kolu, yürüyüş yıpranması (Aralık 2026):** `KOL` (durum.js): hükümdar ordusu kendi ilindeyken 4 bölüklük kol
   bırakır (`kolAyir`) ya da geri alır (`kolTopla`); kol ili savunur (garnizonGucu, muharebeGucu "savunan"), yürümez,
   ulufe, tavan ve güç payında sayılır (`tumAsker`), il el değiştirince dağılır. Kayıtta `s.kollar` yalnız kol varken
-  bulunur (eski kayıt değişmeden yüklenir). Rakip YZ kol kullanmaz (açık iş). `YIPRANMA` (savas.js): kış seferinde
+  bulunur (eski kayıt değişmeden yüklenir). Rakip YZ de kol kullanır (aşağıda). `YIPRANMA` (savas.js): kış seferinde
   %5, boğaz geçişinde %3 (toplanır, en az 1 bölük); intikalde ve sürgünün seferinde yok. İsa'nın çağrısı bey başına
   3 bölük (2 idi): yıpranma İsa'yı %3'e düşürüyordu. Ölçüm (300 oyun, `dogrulama`): Süleyman %23,7 · Mehmed %26 ·
   Musa %13,4 · İsa %5,4. Süleyman bandının (25–35) 1,3 puan altında, ölçüm gürültüsü içinde; açık not. Denenen:

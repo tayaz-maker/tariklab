@@ -283,6 +283,93 @@
   background: linear-gradient(135deg, transparent 44%, var(--renk-murekkep) 44% 56%, transparent 56%) var(--renk-kagit, #f4ead0);
 }
 
+/* Harita işaretleri anahtarı (İşaretler): haritadaki çizimlerin küçük CSS örnekleri. */
+.h3-isaret-liste {
+  padding-top: 2px;
+}
+
+.h3-isaret-satir {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+}
+
+.h3-isaret-kullanim {
+  padding: 5px 4px 2px;
+  font-style: italic;
+  color: var(--metin-ikincil, #5a4129);
+}
+
+.ht-isaret {
+  flex: none;
+  display: inline-block;
+  box-sizing: border-box;
+  width: 30px;
+  height: 18px;
+}
+
+/* Ordu: şehzadenin renginde kalkan, altında bölük sayısı. */
+.ht-isaret-ordu {
+  width: 18px;
+  margin-inline: 6px;
+  border-radius: 3px 3px 9px 9px;
+  background: var(--renk-sangar);
+  box-shadow: inset 0 0 0 1.5px var(--renk-kagit, #f4ead0);
+}
+
+/* Muhafız kolu: sahibinin renginde kenarlı kâğıt kutu. */
+.ht-isaret-kol {
+  width: 22px;
+  height: 13px;
+  margin-inline: 4px;
+  border: 2px solid var(--renk-cini);
+  border-radius: 2px;
+  background: var(--renk-kagit, #f4ead0);
+}
+
+/* Kuşatma: ilerledikçe dolan kırmızı halka. */
+.ht-isaret-kusatma {
+  width: 18px;
+  height: 18px;
+  margin-inline: 6px;
+  border: 3px solid var(--renk-kagit, #f4ead0);
+  border-top-color: var(--renk-sangar);
+  border-right-color: var(--renk-sangar);
+  border-radius: 50%;
+}
+
+.ht-isaret-secili,
+.ht-isaret-ustunde,
+.ht-isaret-sefer,
+.ht-isaret-intikal,
+.ht-isaret-tehdit {
+  height: 14px;
+  border-radius: 3px;
+}
+
+.ht-isaret-secili {
+  border: 3px solid var(--harita-secim, #f3d27a);
+  box-shadow: 0 0 0 1.5px var(--renk-murekkep);
+}
+
+.ht-isaret-ustunde {
+  border: 1.5px solid var(--harita-secim, #f3d27a);
+  box-shadow: 0 0 0 1px rgb(58 42 26 / 0.6);
+}
+
+.ht-isaret-sefer {
+  border: 2px dashed var(--renk-sangar);
+}
+
+.ht-isaret-intikal {
+  border: 2px dashed var(--renk-cini);
+}
+
+.ht-isaret-tehdit {
+  border: 2px solid var(--renk-sangar);
+}
+
 /* Güç örneği: yıkama, desen ve sancak işareti küçük bir tuvalde çizilip zemine konur. */
 .ht-guc-ornek {
   flex: none;

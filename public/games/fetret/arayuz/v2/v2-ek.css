@@ -150,6 +150,58 @@
   letter-spacing: 0.02em;
 }
 
+/* Açılır kapanır bölüm başlığı: bütün satır düğmedir; solunda dönen ok. */
+.v2-bolum-ac {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bosluk-1);
+  /* Dokunma hedefi en az 44 piksel; başlık satırını büyütmemek için dikeyde taşar. */
+  min-width: 44px;
+  min-height: 44px;
+  margin: -6px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.v2-bolum-ac:focus-visible {
+  outline: 2px solid var(--cerceve-yaldiz);
+  outline-offset: 2px;
+}
+
+.v2-bolum-ok {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 0.15s;
+}
+
+.v2-panel-bolum[data-kapali] .v2-bolum-ok {
+  transform: rotate(-45deg);
+}
+
+.v2-bolum-govde > * + * {
+  margin-top: var(--bosluk-2);
+}
+
+.v2-bolum-govde[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-bolum-ok {
+    transition: none;
+  }
+}
+
 /* Başlığın sağında incelen yaldız çizgi: tezhip cetveli. */
 .v2-panel-bolum h3::after {
   content: "";

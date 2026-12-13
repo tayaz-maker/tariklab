@@ -101,6 +101,8 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       b.ordular.length ? h("p", {}, b.ordular.map((o) => m("harita.il.ordu", { ad: o.ad, n: sayi(o.asker) })).join(" · ")) : null,
       b.kol ? h("p", {}, m("harita.il.kol", { n: sayi(b.kol) })) : null,
       b.kusatanAd ? h("p", { class: "v2-harita-ipucu-kotu" }, b.kusatmaYuzde === null ? m("harita.il.kusatan", { ad: b.kusatanAd }) : m("harita.il.kusatanYuzde", { ad: b.kusatanAd, n: sayi(b.kusatmaYuzde) })) : null,
+      (b.komsuTehdidi ?? []).map((x) => h("p", { class: "v2-harita-ipucu-kotu", "data-is": "komsu-tehdidi" }, m(x.fetih ? "harita.il.komsuFetih" : "harita.il.komsuAkin", { ad: x.ad }))),
+      b.benimdi ? h("p", { class: "v2-harita-ipucu-not" }, m("harita.il.benimdi")) : null,
       id === A.orduIli?.() ? h("p", { class: "v2-harita-ipucu-not" }, m("harita.emir.orduBurada")) : null,
       emirDugmeleri(id),
     );
@@ -116,6 +118,8 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       h("b", { class: "v2-harita-ipucu-ad" }, u.ad),
       h("p", {}, u.sadakat === null ? taraf : `${taraf} · ${m("harita.ulke.bag", { n: u.sadakat })}`),
       u.ahit ? h("p", {}, m("harita.ulke.ahit")) : null,
+      u.kirgin ? h("p", { class: "v2-harita-ipucu-kotu" }, m("harita.ulke.kirgin")) : null,
+      u.iller?.length ? h("p", {}, m("harita.ulke.iller", { adlar: u.iller.join(", ") })) : null,
       u.konuklar.length ? h("p", {}, m("harita.ulke.konuk", { adlar: u.konuklar.join(", ") })) : null,
     );
   }

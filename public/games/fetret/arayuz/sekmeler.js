@@ -283,9 +283,17 @@ export function sekmeDivan(U) {
           h(
             "button",
             { class: `tehdit tehdit-${t.duzey}`, type: "button", onclick: () => U.ilSec(t.bolge) },
-            nokta(veri.sehzade[t.kim].renk),
-            h("span", { class: "tehdit-metin" }, t.tur === "kusatma" ? `${veri.sehzade[t.kim].ad} ${veri.bolge[t.bolge].kisa} kalesini kuşatıyor${t.icerde ? "; içeridesin" : ""}` : `${veri.sehzade[t.kim].ad} ${veri.bolge[t.bolge].kisa} üstüne yürüyebilir`),
-            h("span", { class: "rozet rozet-kotu" }, t.tur === "kusatma" ? `kuşatma %${Math.min(100, Math.round((t.ilerleme / M.kusatmaSuresi(U.durum().bolgeler[t.bolge].kale)) * 100))}` : `güç ${sayi(t.oran)} · ${DUZEY[t.duzey]}`),
+            nokta(veri.sehzade[t.kim]?.renk ?? veri.aktor[t.kim]?.renk ?? "#8a7f6a"),
+            h(
+              "span",
+              { class: "tehdit-metin" },
+              t.tur === "kusatma"
+                ? `${veri.sehzade[t.kim].ad} ${veri.bolge[t.bolge].kisa} kalesini kuşatıyor${t.icerde ? "; içeridesin" : ""}`
+                : t.tur === "disguc"
+                  ? `${veri.aktor[t.kim].ad} ${veri.bolge[t.bolge].kisa} ${t.duzey === "dusuk" ? "sınırına akın edebilir" : "ilini alabilir: ordun uzakta"}`
+                  : `${veri.sehzade[t.kim].ad} ${veri.bolge[t.bolge].kisa} üstüne yürüyebilir`,
+            ),
+            h("span", { class: "rozet rozet-kotu" }, t.tur === "kusatma" ? `kuşatma %${Math.min(100, Math.round((t.ilerleme / M.kusatmaSuresi(U.durum().bolgeler[t.bolge].kale)) * 100))}` : t.oran == null ? DUZEY[t.duzey] : `güç ${sayi(t.oran)} · ${DUZEY[t.duzey]}`),
           ),
         ),
         tehditListesi.length > 4 ? h("p", { class: "dipnot" }, `ve ${tehditListesi.length - 4} tehdit daha. Ahit, asker ya da ordunun duruşu tehdidi azaltır.`) : h("p", { class: "dipnot" }, "Güç 1'in üstündeyse saldıran üstündür. Ahit, asker ya da ordunun yeri tehdidi azaltır."),
