@@ -1,0 +1,242 @@
+[
+  {
+    "dosya": "genel.yangin.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3558360,
+    "arac": "Grok Imagine",
+    "istem": "Gece yangın, taş ve kerpiç çarşıda kova zinciri, alçak kiremit çatı",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.kuraklik.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3426598,
+    "arac": "Grok Imagine",
+    "istem": "Çatlamış toprak, kuruyan çeşme, köylüler",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.sel.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3378750,
+    "arac": "Grok Imagine",
+    "istem": "Taşan dere, yağmur, kaçan hayvanlar",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.deprem.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3756676,
+    "arac": "Grok Imagine",
+    "istem": "Çatlamış taş duvar, çöken ahşap saçak, toplanmış halk",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.panayir.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3914314,
+    "arac": "Grok Imagine",
+    "istem": "Kasaba kenarında renkli çadırlar, hayvan pazarı",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.esnaf.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3707961,
+    "arac": "Grok Imagine",
+    "istem": "Çarşıda demirci, dokumacı ve bakırcı dükkânları",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.asik.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 2986268,
+    "arac": "Grok Imagine",
+    "istem": "Köy odasında saz ve dinleyiciler, tek kandil",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.dervis.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3416322,
+    "arac": "Grok Imagine",
+    "istem": "Tekke avlusunda oturan sade zikir halkası",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.hac.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3090174,
+    "arac": "Grok Imagine",
+    "istem": "Hac kafilesi, develer, toz",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.bayram.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3810838,
+    "arac": "Grok Imagine",
+    "istem": "Bayram sabahı avlu, yeni kaftanlar, ikram sofrası",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.vergi.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3570875,
+    "arac": "Grok Imagine",
+    "istem": "Tahsildar, hububat çuvalları, terazi, boş defter",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.sinir.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3229773,
+    "arac": "Grok Imagine",
+    "istem": "Dağ başında taş sınır kulesi, sis",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.kopru.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3584864,
+    "arac": "Grok Imagine",
+    "istem": "Taş kemer köprü, kervan ve atlılar",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.liman_yukleme.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3667765,
+    "arac": "Grok Imagine",
+    "istem": "Latin yelkenli kadırgaya hamal ve balya yüklemesi",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.manastir.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3517562,
+    "arac": "Grok Imagine",
+    "istem": "Balkan dağında alçak kubbeli manastır, keşişler uzakta",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.yayla.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3441874,
+    "arac": "Grok Imagine",
+    "istem": "Yayla göçü, sürüler, atlar, yüklü develer, keçe çadır",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.demirci.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3455881,
+    "arac": "Grok Imagine",
+    "istem": "Ocak, örs, kılıç ve zırh atölyesi",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.kadi.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3408922,
+    "arac": "Grok Imagine",
+    "istem": "Minderde kadı, iki taraf, kâtip, boş kâğıt",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.hamam.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3656145,
+    "arac": "Grok Imagine",
+    "istem": "Kubbeli taş hamam girişi, buhar, sıra",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.cirit.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3715883,
+    "arac": "Grok Imagine",
+    "istem": "Avluda sopalı atlı cirit talimi, izleyen beyler",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.talim.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3394812,
+    "arac": "Grok Imagine",
+    "istem": "Ordugâh dışında okçu ve piyade talimi, atlı komutan",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.gece_nobet.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3031629,
+    "arac": "Grok Imagine",
+    "istem": "Surda gece nöbeti, meşale, uzak şehir ışıkları",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.gocmen.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3273631,
+    "arac": "Grok Imagine",
+    "istem": "Yağmurlu yolda yüklü katırlar, çocuklar, uzak duman",
+    "tarih": "2026-12-07"
+  },
+  {
+    "dosya": "genel.tahta_cikis_hazirlik.png",
+    "parti": 18,
+    "genislik": 1920,
+    "yukseklik": 1080,
+    "bayt": 3866629,
+    "arac": "Grok Imagine",
+    "istem": "Cülustan önce arkadan şehzade ve beyler, sandıkta kaftanlar",
+    "tarih": "2026-12-07"
+  }
+]
