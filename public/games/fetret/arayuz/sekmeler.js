@@ -336,7 +336,10 @@ export function sekmeDivan(U) {
     : null;
   const hizipler = hizipPaneli({ veri, M, hizipler: o.hizipler });
   const mesruiyet = mesruiyetPaneli({ M, degerler: o.sehzadeler[o.oyuncu].mesruiyet, dokum: o.mesruiyetDokumu });
-  return h("div", {}, tehdit, sozUyarisi, rehber, ordu, etkenler, divan, siyasetler, hizipler, mesruiyet);
+  // Muhafız kolu (ordu kendi ilindeyken): bırak ya da orduya kat.
+  const kolIsleri = [...tip("kolAyir"), ...tip("kolTopla")].map((e) => eylemDugmesi(U, e, { simgeAdi: "asker" }));
+  const kol = grup(U, "kol", GRUPLAR.kol.ad, isSayisi(kolIsleri.length), kolIsleri, GRUPLAR.kol.acik);
+  return h("div", {}, tehdit, sozUyarisi, rehber, ordu, kol, etkenler, divan, siyasetler, hizipler, mesruiyet);
 }
 
 // ---------------------------------------------------------------------------------------------
