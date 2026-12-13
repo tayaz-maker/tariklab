@@ -2171,3 +2171,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - A province's map tooltip carries the player's army orders for it (campaign / march, with odds, siege need and days); right-click on a target province gives the first order directly. A campaign that breaks a pact with a brother needs a second confirmation there too.
 - Keyboard: Space starts/pauses the clock, + and − change speed (not while a window or decision is open). Settings lists the shortcuts.
 - Rules unchanged. Native follow-up: yes (map orders).
+
+## 2026-12-13 — FETRET: garrison detachments, march attrition, family tree, atlas
+
+- **Garrison detachment (muhafız kolu):** while the army stands in an own province the ruler can leave 4 companies there (`kolAyir`) or take them back (`kolTopla`). A detachment adds to the province's defence, does not march, still draws pay and counts toward the recruiting limit and power share; it disperses when the province changes hands. Stored lazily as `s.kollar` (old saves load unchanged). Rival AI does not use detachments yet.
+- **March attrition:** a campaign in winter costs 5% of the army on arrival, crossing a strait 3% (they add; at least one company). Marches between own provinces cost nothing. The map tooltip and army panel show the loss before the order.
+- **İsa:** "call the Anatolian beys" gives 3 companies per bey (was 2) to offset attrition.
+- **Family tree** window (Aile tab): Bayezid, his children by age, marriage ties, hostages, children.
+- **Atlas** window (menu and map toolbar): eight dated plates from `tarihiAkis` (only provinces the source names are coloured) next to the player's current map.
+- **Map:** detachment badge on provinces; siege progress in the province tooltip.
+- Native follow-up: yes (detachments, attrition, cagri).

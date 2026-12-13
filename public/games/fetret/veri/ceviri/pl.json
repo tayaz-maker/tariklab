@@ -717,6 +717,12 @@
    "durus": {
     "soz": "Czy wojsko ma chwycić za miecz, czy cofnąć się za rów, mój Książę?"
    },
+   "kolAyir": {
+    "soz": "Czy straż ma zostać z tyłu, mój Książę? Oddział, który trzyma bramę, to oddział, którego brak na wyprawie."
+   },
+   "kolTopla": {
+    "soz": "Czy strażnicy też mają stanąć pod sztandarem, mój Książę? Mur opustoszeje, armia urośnie."
+   },
    "bekle": {
     "soz": "Czasem najlepszym ruchem jest czekanie, mój Książę. Czas też jest żołnierzem."
    }

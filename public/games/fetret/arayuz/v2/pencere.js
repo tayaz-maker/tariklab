@@ -7,9 +7,10 @@ import { doldur, h, kimlik, odaklanabilirler, sayi, isaretli } from "./dom.js";
 import { m } from "./metin.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
-import { kisiPortresi, portreCercevesi } from "./portre.js";
+import { kisiPortresi, portreCercevesi, portreDosyasiAta, portreResmi } from "./portre.js";
 import { dilSecici } from "./dil-secici.js";
 import { savasRaporuIcerigi } from "./savas-raporu.js";
+import { atlasIcerigi } from "./atlas.js";
 
 const ARAYUZ_KOK = new URL("../../varlik/arayuz/", import.meta.url).href;
 
@@ -76,6 +77,7 @@ export function pencereKur(A, katman, B) {
         A.kayitVar ? d(m("menu.kayit"), "ilim", "kayit") : null,
         d(m("menu.nasil"), "harita", "nasil"),
         d(m("menu.vakayiname"), "sair", "vakayiname"),
+        d(m("atlas.baslik"), "harita", "atlas"),
         d(m("menu.ayarlar"), "ayar", "ayarlar"),
         d(m("menu.yeni"), "hanedan", "yeni", { onclick: () => ac("yeni") }),
       ),
@@ -298,6 +300,57 @@ export function pencereKur(A, katman, B) {
     ];
   }
 
+  // ---- Soy ağacı: Bayezid'den şehzadelere, onlardan çocuklarına. Portresi olmayan üyeye tür portresi verilir.
+  const SOY_PORTRE = { kasim: "tip.sehzade_cocuk.1", fatma: "tip.hatun.1" };
+  function soy() {
+    const a = A.soyAgaci();
+    if (!a) return [];
+    const yuz = (id, ad_, yedek) => {
+      if (SOY_PORTRE[id] ?? yedek) portreDosyasiAta(id, SOY_PORTRE[id] ?? yedek);
+      return h("span", { class: "v2-soy-yuz" }, portreResmi(id, { boy: "panel", ad: ad_ }));
+    };
+    const durumYazisi = (z) =>
+      z.durum === "olu" ? m("durum.olu") : z.durum === "emanet" ? m("durum.emanet") : z.durum === "hukumdar" ? (z.yerAd ? m("durum.ordu", { il: z.yerAd }) : m("durum.hukumdar")) : z.durum === "surgun" ? m("durum.surgun", { saray: z.yerAd ?? "" }) : m("durum.tutsak", { tutan: z.yerAd ?? "" });
+    const uyeKarti = (u, i) =>
+      h(
+        "li",
+        { class: ["v2-soy-kart", "v2-soy-kucuk", u.hayatta ? "" : "v2-soy-olu"], "data-uye": u.id },
+        yuz(u.id, u.ad, u.kurgu || !["orhan", "murad", "mustafa"].includes(u.id) ? (u.erkek ? `tip.sehzade_cocuk.${(i % 3) + 1}` : `tip.hatun.${(i % 3) + 1}`) : null),
+        h("strong", {}, u.ad),
+        h("span", { class: "v2-soy-not" }, !u.hayatta ? m("durum.olu") : u.taht ? m("soy.tahtta") : u.rehineAd ? m("soy.rehine", { kim: u.rehineAd }) : m("soy.hanede", { kim: u.haneAd })),
+      );
+    return [
+      h("p", { class: "v2-panel-not" }, m("soy.not")),
+      h(
+        "div",
+        { class: "v2-soy", "data-is": "soy-agaci" },
+        h("div", { class: ["v2-soy-kart", "v2-soy-ata", a.ata.hayatta ? "" : "v2-soy-olu"] }, yuz(a.ata.id, m("soy.ata")), h("strong", {}, m("soy.ata")), h("span", { class: "v2-soy-not" }, a.ata.hayatta ? m("soy.ataTutsak") : m("soy.ataOldu"))),
+        h(
+          "ul",
+          { class: "v2-soy-dal" },
+          a.sehzadeler.map((z) =>
+            h(
+              "li",
+              { class: "v2-soy-kol", "data-sehzade": z.id },
+              h(
+                "div",
+                { class: ["v2-soy-kart", z.hayatta ? "" : "v2-soy-olu", z.oyuncu ? "v2-soy-oyuncu" : ""] },
+                portreCercevesi(z.id, { boy: "panel", ad: z.ad }),
+                h("strong", {}, z.ad),
+                h("span", { class: "v2-soy-not" }, durumYazisi(z)),
+                z.oyuncu ? h("span", { class: "v2-cip v2-cip-vurgu" }, m("soy.sen")) : null,
+                z.ilan && z.hayatta ? h("span", { class: "v2-cip" }, m("panel.kardes.ilan")) : null,
+                z.esler.map((e) => h("span", { class: "v2-cip", "data-is": "soy-es" }, boyaliIkon("evlilik", { boy: 1.1 }), m("soy.es", { kim: e }))),
+              ),
+              z.cocuklar.length ? h("ul", { class: "v2-soy-dal v2-soy-alt" }, z.cocuklar.map(uyeKarti)) : null,
+            ),
+          ),
+          a.kardesler.map((u, i) => h("li", { class: "v2-soy-kol" }, h("ul", { class: "v2-soy-tek" }, uyeKarti(u, i)))),
+        ),
+      ),
+    ];
+  }
+
   const TURLER = {
     menu: { baslik: () => m("menu.baslik"), icerik: menu },
     kayit: { baslik: () => m("menu.kayit"), icerik: kayit },
@@ -306,6 +359,8 @@ export function pencereKur(A, katman, B) {
     yeni: { baslik: () => m("menu.yeni"), icerik: yeni },
     vakayiname: { baslik: () => A.vakayiname()?.baslik ?? m("menu.vakayiname"), icerik: vakayiname },
     kisi: { baslik: (id) => A.kisi(id)?.ad ?? m("kisi.baslik"), icerik: kisi },
+    soy: { baslik: () => m("soy.baslik"), icerik: soy },
+    atlas: { baslik: () => m("atlas.baslik"), icerik: () => atlasIcerigi(A) },
     savas: { baslik: (id) => m("savas.baslik", { il: A.savasRaporu(id)?.ilAd ?? "" }), icerik: (id) => savasRaporuIcerigi(A.savasRaporu(id)) },
   };
 

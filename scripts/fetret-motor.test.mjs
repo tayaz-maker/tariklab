@@ -10,6 +10,7 @@ import { GAZI_SEHZADE_UC, hafizaEkle, lutufEkle, sadakatGuncelle } from "../publ
 import { esirDus, hapset, kardesKani, saliver, sonucKontrol } from "../public/games/fetret/motor/kardes.js";
 import { KAN_DAVASI, KIN_ESIGI, KIN_TERTIP_ARASI, divanBaglami, yzOrduHamlesi } from "../public/games/fetret/motor/rakip.js";
 import { ahitKur, aralarindaKusatma } from "../public/games/fetret/motor/ahit.js";
+import { ilDustu } from "../public/games/fetret/motor/savas.js";
 import { SAVAS, birlikPuani, cozulme, karsilar, kusatmalariIsle, seferYap } from "../public/games/fetret/motor/savas.js";
 import { AKIS, turBasi } from "../public/games/fetret/motor/tur.js";
 import { etkiUygula } from "../public/games/fetret/motor/kosul.js";
@@ -2101,4 +2102,54 @@ test("söz: sıra önemlidir; aynı mevsimde sözden ÖNCE yapılan sefer sözü
   sozleriDenetle(z, veri);
   assert.equal(M.acikSozler(z)[0].vade, ilkVade + 2, "tutsakken vade ertelenir");
   assert.equal(z.sozKaydi.bozulan, 0);
+});
+
+test("muhafız kolu: ordudan ayrılır, ili savunur, ulufesi ve güç payı sürer, orduya geri katılır; il düşünce dağılır", () => {
+  let d = sakin("mehmed");
+  const s0 = d.sehzadeler.mehmed;
+  const il = s0.konum;
+  const asker0 = s0.asker;
+  const garnizon0 = M.garnizonGucu(d, veri, il).toplam;
+  const gider0 = M.giderDokumu(d, veri, "mehmed").toplam;
+  const pay0 = M.gucPayi(d, veri, "mehmed");
+  let r = M.oyna(d, veri, { tip: "kolAyir", hedef: il });
+  assert.ok(r.sonuc.tamam, JSON.stringify(r.sonuc));
+  d = r.durum;
+  assert.equal(d.sehzadeler.mehmed.asker, asker0 - M.KOL.birim);
+  assert.equal(M.kolAskeri(d.sehzadeler.mehmed, il), M.KOL.birim);
+  assert.equal(M.tumAsker(d.sehzadeler.mehmed), asker0);
+  assert.ok(M.garnizonGucu(d, veri, il).toplam > garnizon0, "kol garnizonu güçlendirir");
+  assert.equal(M.giderDokumu(d, veri, "mehmed").toplam, gider0, "kolun ulufesi sürer");
+  assert.equal(M.gucPayi(d, veri, "mehmed"), pay0, "güç payı kolu da sayar");
+  assert.deepEqual(M.durumSorunlari(JSON.parse(JSON.stringify(d)), veri), [], "kollu kayıt geçerli");
+  // Başka ilde kol bırakılamaz; ordu en az KOL.enAzOrdu bölük kalır.
+  assert.equal(M.oyna(d, veri, { tip: "kolAyir", hedef: "tokat" }).sonuc.tamam, false);
+  const az = M.klon(d);
+  az.sehzadeler.mehmed.asker = M.KOL.enAzOrdu + M.KOL.birim - 1;
+  assert.equal(M.oyna(az, veri, { tip: "kolAyir", hedef: il }).sonuc.tamam, false, "ordu fazla küçülmez");
+  r = M.oyna(d, veri, { tip: "kolTopla", hedef: il });
+  assert.ok(r.sonuc.tamam);
+  assert.equal(r.durum.sehzadeler.mehmed.asker, asker0);
+  assert.equal(r.durum.sehzadeler.mehmed.kollar, undefined, "kol kalmayınca alan da kalmaz");
+  // İl el değiştirince kol dağılır.
+  const dusen = M.klon(d);
+  ilDustu(dusen, veri, il, "isa");
+  assert.equal(M.kolAskeri(dusen.sehzadeler.mehmed, il), 0);
+  assert.equal(dusen.sehzadeler.mehmed.kollar, undefined);
+});
+
+test("yıpranma: kış seferinde ve boğaz geçişinde ordu yolda erir; kendi illeri arasında erimez", () => {
+  const d = sakin("suleyman");
+  const s = d.sehzadeler.suleyman;
+  s.konum = "gelibolu";
+  s.asker = 40;
+  const guz = M.yuruyusYipranmasi(d, veri, "suleyman", { tip: "sefer", nereden: "gelibolu", hedef: "karesi" });
+  assert.equal(guz, Math.round(40 * M.YIPRANMA.bogaz), "güz: yalnız boğaz");
+  assert.equal(M.yuruyusYipranmasi(d, veri, "suleyman", { tip: "sefer", nereden: "edirne", hedef: "gelibolu" }), 0, "güz, kara yolu: yıpranma yok");
+  assert.equal(M.yuruyusYipranmasi(d, veri, "suleyman", { tip: "intikal", nereden: "gelibolu", hedef: "edirne" }), 0, "intikalde yıpranma yok");
+  const kis = M.klon(d);
+  kis.tur += 1;
+  assert.equal(M.turBilgisi(kis.tur).mevsim, "Kış");
+  assert.equal(M.yuruyusYipranmasi(kis, veri, "suleyman", { tip: "sefer", nereden: "gelibolu", hedef: "karesi" }), Math.round(40 * (M.YIPRANMA.kis + M.YIPRANMA.bogaz)));
+  assert.equal(M.yuruyusYipranmasi(kis, veri, "suleyman", { tip: "sefer", nereden: "edirne", hedef: "gelibolu" }), Math.round(40 * M.YIPRANMA.kis));
 });

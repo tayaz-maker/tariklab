@@ -741,6 +741,10 @@ p.v2-cip {
   width: min(26rem, 100%);
 }
 
+.v2-pencere[data-tur="soy"] {
+  width: min(62rem, 100%);
+}
+
 .v2-pencere-ust {
   display: flex;
   align-items: center;

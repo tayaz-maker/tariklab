@@ -1376,6 +1376,215 @@ html[data-ekran="oyun"] body {
   outline: 2px solid var(--etki-eksi);
 }
 
+/* ---------- atlas ---------- */
+.v2-atlas-duraklar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.v2-atlas-cift {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.v2-atlas-kutu {
+  margin: 0;
+  border: 1px solid var(--cizgi);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--renk-deniz-yazi);
+}
+
+.v2-atlas-kutu figcaption {
+  padding: 6px 10px;
+  background: var(--yuzey-kart);
+  border-top: 1px solid var(--cizgi);
+}
+
+.v2-atlas-levha {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.v2-atlas-ulke {
+  fill: var(--renk-parsomen-orta);
+  stroke: var(--renk-parsomen-koyu);
+  stroke-width: 1;
+}
+
+.v2-atlas-il {
+  fill: var(--renk-parsomen-acik);
+  stroke: var(--renk-murekkep);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.v2-atlas-sehir {
+  fill: var(--renk-murekkep);
+  stroke: var(--renk-parsomen-acik);
+  stroke-width: 1.5;
+}
+
+.v2-atlas-yazi {
+  font: 600 17px var(--yazi-govde);
+  fill: var(--renk-murekkep);
+  paint-order: stroke;
+  stroke: var(--renk-parsomen-acik);
+  stroke-width: 4px;
+}
+
+.v2-atlas-not {
+  margin-block: 10px 4px;
+  font-family: var(--yazi-baslik);
+}
+
+.v2-atlas-lejant {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 8px;
+}
+
+.v2-pencere[data-tur="atlas"] {
+  width: min(62rem, 100%);
+}
+
+/* ---------- soy ağacı ---------- */
+.v2-soy {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  width: max-content;
+  min-width: 100%;
+  padding-bottom: 8px;
+}
+
+/* Dar pencerede ağaç yatay kaydırılır (kök ortada kalır, sol uç kesilmez). */
+.v2-pencere[data-tur="soy"] .v2-pencere-govde {
+  overflow-x: auto;
+}
+
+.v2-soy-kart {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  min-width: 132px;
+  max-width: 168px;
+  text-align: center;
+  border: 1px solid var(--cizgi);
+  border-radius: 6px;
+  background: var(--yuzey-kart);
+}
+
+.v2-soy-kart strong {
+  font-family: var(--yazi-baslik);
+}
+
+.v2-soy-oyuncu {
+  border: 2px solid var(--renk-yaldiz-koyu);
+}
+
+.v2-soy-olu {
+  opacity: 0.62;
+  filter: grayscale(0.7);
+}
+
+.v2-soy-not {
+  font-size: var(--boy-etiket);
+}
+
+.v2-soy-yuz {
+  display: block;
+  width: 64px;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--cizgi);
+  border-radius: 4px;
+}
+
+.v2-soy-yuz img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.v2-soy-kucuk {
+  min-width: 104px;
+  max-width: 132px;
+}
+
+.v2-soy-dal,
+.v2-soy-tek {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 18px 0 0;
+  list-style: none;
+  position: relative;
+}
+
+.v2-soy-tek {
+  padding-top: 0;
+}
+
+/* Dallar: üstte yatay çizgi, her koldan yukarı kısa dikey çizgi. */
+.v2-soy-dal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 9px;
+  border-left: 2px solid var(--cizgi);
+}
+
+.v2-soy-kol {
+  display: grid;
+  justify-items: center;
+  position: relative;
+}
+
+.v2-soy-dal > .v2-soy-kol::before,
+.v2-soy-alt > .v2-soy-kart::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  height: 9px;
+  border-left: 2px solid var(--cizgi);
+}
+
+.v2-soy-dal > .v2-soy-kol::after,
+.v2-soy-alt > .v2-soy-kart::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: -6px;
+  right: -6px;
+  border-top: 2px solid var(--cizgi);
+}
+
+.v2-soy-dal > :first-child::after {
+  left: 50%;
+}
+
+.v2-soy-dal > :last-child::after {
+  right: 50%;
+}
+
+.v2-soy-dal > :only-child::after {
+  display: none;
+}
+
+.v2-soy-alt > .v2-soy-kart {
+  position: relative;
+}
+
 /* ---------- panel ve sekmeler ---------- */
 .v2-panel {
   position: relative;

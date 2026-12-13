@@ -31,6 +31,7 @@ export const SEKMELER = [
  */
 export const GRUPLAR = {
   ordu: { sekme: "divan", ad: "Ordu", acik: true, tipler: ["durus", "sefer", "hucum", "akin", "intikal"] },
+  kol: { sekme: "divan", ad: "Muhafız kolu", acik: true, tipler: ["kolAyir", "kolTopla"] },
   yol: { sekme: "divan", ad: "Yoldaki ordu", acik: true, tipler: ["yuruyusIptal"] },
   hazine: { sekme: "divan", ad: "Hazine ve asker", acik: true, tipler: ["vergi", "asker", "ucretli", "cagri", "taraftar"] },
   taht: { sekme: "divan", ad: "Taht ve yol", acik: true, tipler: ["divan", "ilan", "siginma", "kacis"] },

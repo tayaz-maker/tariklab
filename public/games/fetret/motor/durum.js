@@ -282,10 +282,34 @@ export function insanGucu(durum, veri, p) {
 }
 
 /** Bir şehzadenin kaba gücü: ordusu ve elindeki toprakların geliri. */
+/**
+ * MUHAFIZ KOLU. Hükümdar ordusundan ayırıp kendi iline bıraktığı birlik: ili savunur (garnizona katılır), orduyla
+ * yürümez, ordu yeniden o ile gelince orduya katılabilir. Kayıtta `s.kollar` yalnız kol varken bulunur ({ il: bölük }).
+ */
+export const KOL = { birim: 4, enAzOrdu: 6 };
+export const kolAskeri = (s, bolgeId) => s?.kollar?.[bolgeId] ?? 0;
+export const kolToplami = (s) => Object.values(s?.kollar ?? {}).reduce((a, n) => a + n, 0);
+/** Şehzadenin bütün askeri: ordu ve muhafız kolları (ulufe, tavan ve güç payı bununla ölçülür). */
+export const tumAsker = (s) => s.asker + kolToplami(s);
+/** İli elden çıkan, ölen ya da tutsak düşen şehzadenin o ildeki kolu dağılır. Dağılan olduysa true. */
+export function kollariDuzelt(durum) {
+  let oldu = false;
+  for (const [p, s] of Object.entries(durum.sehzadeler)) {
+    if (!s.kollar) continue;
+    for (const il of Object.keys(s.kollar)) {
+      if (s.hayatta && s.durum === "hukumdar" && durum.bolgeler[il]?.sahip === p && s.kollar[il] > 0) continue;
+      delete s.kollar[il];
+      oldu = true;
+    }
+    if (!Object.keys(s.kollar).length) delete s.kollar;
+  }
+  return oldu;
+}
+
 export function gucPuani(durum, veri, p) {
   const s = durum.sehzadeler[p];
   if (!s.hayatta || s.durum === "tutsak") return 0;
-  return s.asker + 1.5 * hamGelir(durum, veri, p);
+  return tumAsker(s) + 1.5 * hamGelir(durum, veri, p);
 }
 
 export function gucPayi(durum, veri, p) {

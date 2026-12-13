@@ -717,6 +717,12 @@
    "durus": {
     "soz": "Shall the army take up the sword, or fall back behind the ditch, my Prince?"
    },
+   "kolAyir": {
+    "soz": "Shall a watch stay behind, my Prince? The company that holds the gate is a company missing on campaign."
+   },
+   "kolTopla": {
+    "soz": "Shall the watchmen come to the banner too, my Prince? The wall stands empty, the army grows."
+   },
    "bekle": {
     "soz": "Sometimes the best move is to wait, my Prince. Time, too, is a soldier."
    }

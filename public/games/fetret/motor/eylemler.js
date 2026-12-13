@@ -6,7 +6,7 @@ import { ELCI_KISA, HARAC, haracBagla, haracIstenebilir, haracKes, haracTutari }
 import { sans, sinirla, zarAralik } from "./rng.js";
 import { MESRUIYET_ADI } from "./veri.js";
 import {
-  ahitBul, bolgeleri, gucPayi, gunlugeYaz, hamGelir, insanGucu, kinEkle, kusatmasi, makamBecerisi, makamSahibi, mesruiyetEkle, ozellikVar, serbestler, siyasetVar, taraftarlar, yasayanlar, sarayaYerles,
+  KOL, kolAskeri, tumAsker, ahitBul, bolgeleri, gucPayi, gunlugeYaz, hamGelir, insanGucu, kinEkle, kusatmasi, makamBecerisi, makamSahibi, mesruiyetEkle, ozellikVar, serbestler, siyasetVar, taraftarlar, yasayanlar, sarayaYerles,
 } from "./durum.js";
 import { hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat.js";
 import { DURUSLAR, DURUS_ADI, EN_AZ_SEFER_ASKERI, hucumYap, intikalHedefleri, seferHedefleri, yuruyusBaslat, yuruyusIptal } from "./savas.js";
@@ -32,7 +32,7 @@ export function bedel(durum, veri, p, tur) {
  * 1403-1404'te Candar, Aydın, Saruhan ve Menteşe beyleriyle kurduğu birliktir. Yakınlığı `esik` ve üstü olan, başka
  * kardeşe bağlanmamış en çok `enCok` Anadolu beyliği `boluk`er bölük yollar; her biri `hatir` teveccüh eskitir.
  */
-export const CAGRI = { esik: 50, boluk: 2, enCok: 3, hatir: 8 };
+export const CAGRI = { esik: 50, boluk: 3, enCok: 3, hatir: 8 };
 
 /** Çağrıya şu an cevap verecek beylikler (yakınlığa göre sıralı). Karar bu şehzadenin değilse boş. */
 export function cagriBeyleri(durum, veri, p) {
@@ -170,7 +170,7 @@ export function askerKotasi(durum, veri, p) {
   const s = durum.sehzadeler[p];
   const kota = Math.round(Math.sqrt(insanGucu(durum, veri, p)) * 2 * (0.7 + s.mesruiyet.halk / 170) * (1 - s.bezginlik * 0.02)) + 1;
   // Tavan toprağın beslediği askeri sınırlar; akçeyle tutulan ücretli bölükler tavanın dışındadır.
-  const bosluk = Math.floor(orduTavani(durum, veri, p) - (s.asker - ucretliSayisi(s)));
+  const bosluk = Math.floor(orduTavani(durum, veri, p) - (tumAsker(s) - ucretliSayisi(s)));
   return Math.max(0, Math.min(kota, bosluk, Math.floor(s.akce / MALIYET.askerBirim)));
 }
 
@@ -335,6 +335,11 @@ function hamEylemler(durum, veri, p) {
   for (const t of durum.tertipler) if (t.kim === p) liste.push({ tip: "tertipBirak", id: t.id });
   if (hukumdar) for (const deger of DURUSLAR) if (deger !== s.durus) liste.push({ tip: "durus", deger });
   if (s.yuruyus) liste.push({ tip: "yuruyusIptal" });
+  // Muhafız kolu: ordu kendi ilinde durup yürümüyorken bir birlik bırakılır ya da oradaki kol orduya katılır.
+  if (hukumdar && !s.yuruyus && s.konum && durum.bolgeler[s.konum].sahip === p && !durum.kusatmalar[s.konum]) {
+    if (s.asker - KOL.birim >= KOL.enAzOrdu) liste.push({ tip: "kolAyir", hedef: s.konum });
+    if (kolAskeri(s, s.konum) > 0) liste.push({ tip: "kolTopla", hedef: s.konum });
+  }
   liste.push({ tip: "bekle" });
   return liste;
 }
@@ -401,6 +406,10 @@ export function eylemMetni(durum, veri, e) {
       return `${veri.siyaset[e.id].ad}: ${e.ac ? "yürürlüğe koy" : "kaldır"}`;
     case "durus":
       return `Ordu duruşu: ${DURUS_ADI[e.deger]}`;
+    case "kolAyir":
+      return `${veri.bolge[e.hedef].kisa} iline muhafız kolu bırak (${KOL.birim} bölük)`;
+    case "kolTopla":
+      return `${veri.bolge[e.hedef].kisa} muhafız kolunu orduya kat`;
     default:
       return veri.karar[e.tip]?.ad ?? e.tip;
   }
@@ -754,6 +763,19 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
     case "durus":
       s.durus = eylem.deger;
       break;
+    case "kolAyir":
+      s.asker -= KOL.birim;
+      (s.kollar ??= {})[eylem.hedef] = kolAskeri(s, eylem.hedef) + KOL.birim;
+      yaz("kol", ileti("g.kol.ayir", { kim: ad, il: veri.bolge[eylem.hedef].kisa, n: KOL.birim }), { gizli: p !== durum.oyuncu, veri: { bolge: eylem.hedef, n: KOL.birim } });
+      break;
+    case "kolTopla": {
+      const n = kolAskeri(s, eylem.hedef);
+      s.asker += n;
+      delete s.kollar[eylem.hedef];
+      if (!Object.keys(s.kollar).length) delete s.kollar;
+      yaz("kol", ileti("g.kol.topla", { kim: ad, il: veri.bolge[eylem.hedef].kisa, n }), { gizli: p !== durum.oyuncu, veri: { bolge: eylem.hedef, n: -n } });
+      break;
+    }
     case "bekle":
       break;
     default:

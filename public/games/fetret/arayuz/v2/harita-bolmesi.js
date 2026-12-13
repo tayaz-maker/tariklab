@@ -8,6 +8,7 @@ import { doldur, h, sayi } from "./dom.js";
 import { haritaModuluYukle } from "./durum-adaptoru.js";
 import { ipucu, ipucuAc, ipucuBirak, ipucuGoster, ipucuKapat, ipucuYenile } from "./ipucu.js";
 import { ikon } from "../../tasarim/ikon.js";
+import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { m, mVar } from "./metin.js";
 
 export { haritaModuluYukle };
@@ -22,7 +23,7 @@ const kisaAd = (ad) => m("harita.unvanlar").split("|").reduce((s, u) => (u ? s.r
  * Harita bölmesini kurar. Dönen: { kok, kur(), guncelle(), birak() }. `kur()` bölme sayfaya eklendikten sonra çağrılır:
  * harita yazıları ölçülerek yerleştirilir, ölçüm için öğe belgede olmalıdır.
  */
-export function haritaBolumuKur(A, { bildir = () => {} } = {}) {
+export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
   const kap = h("div", { class: "v2-harita-kap", "data-is": "harita-kap" }, h("p", { class: "v2-harita-yer", role: "status" }, m("harita.yukleniyor")));
   // Dar bölmede kip düğmeleri alt alta kırılıp haritayı örtmesin: tek satır, yatay kaydırılır.
   const kipler = h("div", { class: "v2-harita-kipler", role: "group", "aria-label": m("harita.kipler"), "data-yatay-kaydirma": "" });
@@ -74,8 +75,9 @@ export function haritaBolumuKur(A, { bildir = () => {} } = {}) {
         return h(
           "button",
           { type: "button", class: ["dgm", e.tip === "sefer" ? "dgm-birincil" : "", "v2-harita-emir"], "data-is": "harita-emir", "data-tip": e.tip, "data-ton": ton, "data-onay": onayda && e.ahitBozar ? "1" : null, onclick: () => emirVer(id, e) },
-          h("span", { class: "v2-harita-emir-ad" }, onayda && e.ahitBozar ? m("panel.ordu.ahitOnay") : m(`harita.emir.${e.tip}`)),
+          h("span", { class: "v2-harita-emir-ad" }, onayda && e.ahitBozar ? m("panel.ordu.ahitOnay") : e.metin ?? m(`harita.emir.${e.tip}`)),
           ek ? h("span", { class: "v2-harita-emir-ek sayi" }, ek) : null,
+          e.yipranma ? h("span", { class: "v2-harita-emir-uyari sayi" }, m("harita.emir.yipranma", { n: sayi(e.yipranma) })) : null,
           e.ahitBozar ? h("span", { class: "v2-harita-emir-uyari" }, m("panel.ordu.ahitBozar", { kardes: e.ahitBozar.kardesAd, hanedan: sayi(e.ahitBozar.hanedan), ulema: sayi(e.ahitBozar.ulema) })) : null,
         );
       }),
@@ -97,7 +99,8 @@ export function haritaBolumuKur(A, { bildir = () => {} } = {}) {
       h("p", {}, sayilar.join(" · ")),
       b.bey ? h("p", {}, m("harita.il.bey", { ad: b.bey.ad, n: b.bey.sadakat })) : null,
       b.ordular.length ? h("p", {}, b.ordular.map((o) => m("harita.il.ordu", { ad: o.ad, n: sayi(o.asker) })).join(" · ")) : null,
-      b.kusatanAd ? h("p", { class: "v2-harita-ipucu-kotu" }, m("harita.il.kusatan", { ad: b.kusatanAd })) : null,
+      b.kol ? h("p", {}, m("harita.il.kol", { n: sayi(b.kol) })) : null,
+      b.kusatanAd ? h("p", { class: "v2-harita-ipucu-kotu" }, b.kusatmaYuzde === null ? m("harita.il.kusatan", { ad: b.kusatanAd }) : m("harita.il.kusatanYuzde", { ad: b.kusatanAd, n: sayi(b.kusatmaYuzde) })) : null,
       id === A.orduIli?.() ? h("p", { class: "v2-harita-ipucu-not" }, m("harita.emir.orduBurada")) : null,
       emirDugmeleri(id),
     );
@@ -309,6 +312,7 @@ export function haritaBolumuKur(A, { bildir = () => {} } = {}) {
       h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("harita.yakinlas"), "data-is": "yakinlas", onclick: () => nesne.yakinlas(1.4) }, ikon("arti")),
       h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("harita.uzaklas"), "data-is": "uzaklas", onclick: () => nesne.yakinlas(1 / 1.4) }, ikon("eksi")),
       h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("harita.tamami"), "data-is": "tamami", onclick: () => nesne.sifirla() }, ikon("tamami")),
+      atlasAc ? ipucu(h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("atlas.baslik"), "data-is": "atlas-ac", onclick: atlasAc }, boyaliIkon("harita", { boy: 1.5 })), m("atlas.baslik")) : null,
     );
     arac.hidden = false;
     yakinlik.hidden = false;

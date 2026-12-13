@@ -1020,6 +1020,16 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       orduIsaretleri.push({ tur: "kusatma", il, kim: k.kim, x, y, oran, kutu: [-15, -15, 15, 15] });
       um.kusatma.push([il, k.kim, Math.round(oran * 100)]);
     }
+    // Muhafız kolları: ilin merkezinin sağ altında, sahibinin renginde küçük sayı kutusu.
+    um.kol = [];
+    for (const p of veri.sehzadeSirasi) {
+      for (const [il, n] of Object.entries(durum.sehzadeler[p]?.kollar ?? {})) {
+        if (!(n > 0) || !veri.bolge[il]) continue;
+        const [x, y] = merkezNoktasi(il);
+        orduIsaretleri.push({ tur: "kol", il, p, x, y, asker: n, kutu: [10, 2, 32, 16] });
+        um.kol.push([il, p, n]);
+      }
+    }
     const ildeki = {};
     for (const p of veri.sehzadeSirasi) {
       const x = durum.sehzadeler[p];
@@ -2248,7 +2258,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     }
 
     // Ordular ve kuşatmalar (ekranda sabit boy; aynı ilde yan yana). Kuşatma halkası orduların altında.
-    const sirali = [...orduIsaretleri.filter((o) => o.tur === "kusatma"), ...orduIsaretleri.filter((o) => o.tur === "ordu")];
+    const sirali = [...orduIsaretleri.filter((o) => o.tur === "kusatma"), ...orduIsaretleri.filter((o) => o.tur === "kol"), ...orduIsaretleri.filter((o) => o.tur === "ordu")];
     for (const o of sirali) {
       if (!gorunuyor(o.x, o.y, 80 * k)) continue;
       adim(3.5, () => {
@@ -2270,6 +2280,23 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
           c.lineWidth = 3;
           c.strokeStyle = css(J["renk-sangar"]);
           c.stroke();
+          return;
+        }
+        if (o.tur === "kol") {
+          // Muhafız kolu: sahibinin renginde kenarlı kâğıt kutu, içinde bölük sayısı; solunda burç dişi.
+          c.beginPath();
+          yuvarlakKutu(c, 10, 2, 22, 13, 2);
+          c.fillStyle = kagit;
+          c.fill();
+          c.lineWidth = 2;
+          c.strokeStyle = css(renk(o.p));
+          c.stroke();
+          c.fillStyle = css(renk(o.p));
+          c.fillRect(10, 0, 3, 3);
+          c.fillRect(15, 0, 3, 3);
+          c.fillRect(20, 0, 3, 3);
+          const yazi = sayi(o.asker);
+          yaziCiz(c, yazi, 21 - yaziGenisligi(yazi, 9, 0, "govde600") / 2, 12.2, 9, 0, murekkep, null, 0, true);
           return;
         }
         c.translate(o.dx, -22);
