@@ -163,6 +163,7 @@ export function pencereKur(A, katman, B) {
         h("span", {}, h("strong", {}, m("ayar.hareket")), h("span", { class: "v2-panel-ozet-alt" }, m("ayar.hareketNot"))),
       ),
       h("p", { class: "v2-panel-not" }, m("ayar.hareketAygit")),
+      h("p", { class: "v2-panel-not", "data-is": "kisayol-notu" }, m("kisayol.not")),
       B.tarihRozetiAyarla
         ? h(
             "label",

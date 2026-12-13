@@ -494,6 +494,11 @@
     "other": "{ad}: {n} companies"
   },
   "v2.harita.il.kusatan": "Besieged by: {ad}",
+  "v2.harita.emir.sefer": "Launch campaign",
+  "v2.harita.emir.intikal": "March the army here",
+  "v2.harita.emir.gun": "{n} days",
+  "v2.harita.emir.orduBurada": "Your army is here. Click or right-click a neighbouring province to give an order.",
+  "v2.kisayol.not": "Shortcuts: Space starts or pauses the clock; + and − change speed; right-click on the map orders the army.",
   "v2.harita.ulke.taraf": "Sides with {ad}",
   "v2.harita.ulke.tarafsiz": "Takes no side",
   "v2.harita.ulke.bag": "loyalty to you {n}",

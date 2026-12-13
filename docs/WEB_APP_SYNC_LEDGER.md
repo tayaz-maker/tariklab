@@ -2165,3 +2165,9 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Rule:** `sabit.karsiYakaCarpani` 0.9 → 0.75. An army attacking off its home shore loses a quarter of its strength, so uniting both shores is slower. Bot win rates, Historical scenario (300 games, seed `dogrulama`): Süleyman 24.4, Mehmed 25.7 (was 40.4), Musa 12.7, İsa 5.3. Badges follow the measurement: Süleyman and Mehmed now "Medium".
 - **Map:** a fictional heir's name ("the Little Prince") follows the game language on the map and Powers list.
 - Save format unchanged. Native follow-up: yes (multiplier).
+
+## 2026-12-13 — FETRET: army orders from the map, clock shortcuts
+
+- A province's map tooltip carries the player's army orders for it (campaign / march, with odds, siege need and days); right-click on a target province gives the first order directly. A campaign that breaks a pact with a brother needs a second confirmation there too.
+- Keyboard: Space starts/pauses the clock, + and − change speed (not while a window or decision is open). Settings lists the shortcuts.
+- Rules unchanged. Native follow-up: yes (map orders).

@@ -204,6 +204,7 @@ test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullan
     "is.imar.": ["vakif", "han", "kale"],
     "rehine.": ["karar", "yapildi", "dolu"],
     "serit.niyet.": ["olu", "tutsak", "rehine", "surgun", "yuruyus", "kusatma", "kapali", "sefer", "toplaniyor", "bekliyor"],
+    "harita.emir.": ["sefer", "intikal"],
     "tertip.": ["casusluk", "hizip", "suikast", "ayartma", "isyan", "iftira", "kacirma"],
     "sekme.": [...SEKMELER.map((x) => x.id), DAHA],
     "panel.sinif.": [...PANEL_SINIFLARI],
@@ -851,6 +852,34 @@ test("harita girdisi ve ipuçları: ham durum haritaya geçer, il ve saray bilgi
   }
   assert.equal(A.ilBilgisi("yok-boyle-il"), null);
   assert.equal(A.ulkeBilgisi("yok-boyle-ulke"), null);
+});
+
+test("haritadan ordu emri: il emirleri hedeflerle aynıdır; karar beklerken boştur; emir yürüyüşü başlatır", async () => {
+  const A = await kur();
+  assert.deepEqual(A.ilEmirleri("ankara"), [], "oyun yokken emir yok");
+  A.yeniOyun({ sehzade: "mehmed", tohum: "emir" });
+  assert.ok(A.bekleyenKarar(), "açılışta karar bekler");
+  for (const il of A.hamVeri().bolgeSirasi) assert.deepEqual(A.ilEmirleri(il), [], `${il}: karar beklerken emir yok`);
+  while (A.bekleyenKarar()) A.kararVer(A.bekleyenKarar().secenekler[0].id);
+  const g = A.haritaGirdisi();
+  assert.equal(A.orduIli(), A.hamDurum().sehzadeler.mehmed.konum);
+  let toplam = 0;
+  for (const il of A.hamVeri().bolgeSirasi) {
+    const emirler = A.ilEmirleri(il);
+    toplam += emirler.length;
+    assert.equal(Boolean(emirler.length), Boolean(g.hedefler[il]), `${il}: emir yalnız hedef ilde`);
+    for (const e of emirler) {
+      assert.ok(e.tip === "sefer" || e.tip === "intikal");
+      assert.equal(e.ham.hedef, il);
+      assert.ok(e.gun > 0, `${il}: yürüyüş günü`);
+      if (e.tip === "sefer") assert.ok(e.oran > 0, `${il}: güç oranı`);
+    }
+  }
+  assert.ok(toplam > 0, "Mehmed'in açılışta en az bir hedefi var");
+  const hedef = A.hamVeri().bolgeSirasi.find((il) => A.ilEmirleri(il).length);
+  const r = A.oyna(A.ilEmirleri(hedef)[0].ham);
+  assert.ok(r.tamam, r.hata);
+  assert.equal(A.hamDurum().sehzadeler.mehmed.yuruyus?.hedef, hedef);
 });
 
 /** Bitiş ekranının dökümü: özet, sayılar, dört kardeşin sonu ve tarihle karşılaştırma her sonuçta dolu gelir. */
