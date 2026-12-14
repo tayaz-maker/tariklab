@@ -7,7 +7,12 @@ import { KIN_ESIGI, hedefDegeri, seferEsigi } from "../public/games/fetret/motor
 import { veriDenetle } from "../public/games/fetret/motor/veri.js";
 
 const DUZEYLER = ["celebi", "sehzade", "padisah"];
-const oyun = (zorluk) => hazirOyun({ sehzade: "isa", mod: "alternatif", zorluk, tohum: "zorluk" });
+/** Açılış ahdi (Süleyman–İsa) kaldırılır: zorluğun eşiğe etkisi yalın sınansın. */
+const oyun = (zorluk) => {
+  const d = M.klon(hazirOyun({ sehzade: "isa", mod: "alternatif", zorluk, tohum: "zorluk" }));
+  d.ahitler = [];
+  return d;
+};
 
 test("zorluk verisi: üç düzey vardır; gelir çarpanı yoktur, her ayar kolaydan zora aynı yönde ilerler", () => {
   assert.deepEqual(Object.keys(veri.zorluk), DUZEYLER);

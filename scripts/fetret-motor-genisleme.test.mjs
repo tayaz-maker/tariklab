@@ -19,7 +19,7 @@ function sakin(sehzade, mod = "tarihi") {
 }
 
 test("il payı: bölünmüş bir ilin parçalarının payı 1 eder; bölünmemiş ilin payı 1, konağı 1'dir", () => {
-  assert.ok(bolunmus.length >= 14, "Rumeli'de en az on dört yeni il");
+  assert.equal(bolunmus.length, 25, "on dördü Rumeli'de, on biri Anadolu'da yirmi beş yeni il");
   for (const id of veri.bolgeSirasi) {
     const b = veri.bolge[id];
     const kardes = aile(b.kok);
@@ -52,7 +52,7 @@ test("ülke büyüklüğü: il sayısı değil pay toplamı; geniş ülke çarpa
   assert.equal(insan, 50);
   assert.equal(M.orduTavani(d, veri, "suleyman"), Math.round(veri.sabit.orduTavaniTaban + Math.sqrt(50) * veri.sabit.orduTavaniInsan));
   // Küçük ilin bedeli payıyla ölçeklenir.
-  assert.equal(M.ilOlcegi(veri, "bursa", 2), 2);
+  assert.equal(M.ilOlcegi(veri, "gelibolu", 2), 2);
   assert.equal(M.ilOlcegi(veri, "vize", 2), Math.round(2 * veri.bolge.vize.pay * 10) / 10);
   assert.ok(M.ilOlcegi(veri, "vize", -3) < 0 && M.ilOlcegi(veri, "vize", -3) > -1);
 });
@@ -219,14 +219,20 @@ test("eski kayıt: bölünmemiş haritayla tutulmuş kayıt açılır; yeni ille
 });
 
 test("komşuluk: yeni iller yakasına bağlı; Bizans'ın kara sınırı Çorlu, Eflak'ın Tuna boyu, Sırbistan'ın batı uçları", () => {
-  for (const id of bolunmus) assert.ok(veri.komsu[id].length >= 2, `${id}: en az iki komşu`);
+  // Her yeni ilin en az iki komşusu vardır; tek istisna kıyıdaki Canik'tir (yalnız Amasya'ya ve Candar'a açılır).
+  for (const id of bolunmus) assert.ok(veri.komsu[id].length >= (id === "canik" ? 1 : 2), `${id}: en az iki komşu`);
+  assert.ok(veri.saray.candar.komsu.includes("canik"));
   const komsu = (a) => veri.komsu[a].map((k) => k.id).sort();
   assert.deepEqual(komsu("edirne"), ["dimetoka", "filibe", "vize", "yanbolu", "zagra"]);
   assert.deepEqual(veri.saray.bizans.komsu, ["corlu", "kocaeli", "selanik"]);
   assert.deepEqual(veri.saray.eflak.komsu, ["nigbolu", "vidin", "tirnova", "silistre", "dobruca"]);
   assert.deepEqual(veri.saray.sirbistan.komsu, ["sofya", "vidin", "uskup", "kostendil"]);
   assert.deepEqual(veri.sinir.venedik, ["yenisehir", "selanik"]);
-  assert.deepEqual(veri.oyun.bogazlar.map((b) => b.uclar), [["gelibolu", "karesi"], ["corlu", "kocaeli"]]);
+  assert.deepEqual(veri.oyun.bogazlar.map((b) => b.uclar), [["gelibolu", "biga"], ["corlu", "kocaeli"]]);
+  // Anadolu: Germiyan'ın sınırı Bursa'dan Söğüt'e; Karaman'ınki Sultanönü, Ankara ve Kırşehir; Dulkadir'inki Sivas.
+  assert.deepEqual(veri.saray.germiyan.komsu, ["bursa", "iznik", "karesi", "eskisehir", "sogut"]);
+  assert.deepEqual(veri.saray.karaman.komsu, ["eskisehir", "ankara", "kirsehir"]);
+  assert.deepEqual(veri.saray.dulkadir.komsu, ["sivaskent"]);
 });
 
 test("çevrenin teslimi: merkez düşünce aynı eldeki sursuz iller direnmeden geçer; surlu, ordulu, kollu ve asi il kalır", () => {
@@ -293,10 +299,51 @@ test("sefer menzili: ordu kendi küçük ilinden geçip iki küçük il ötesine
   d.sehzadeler.suleyman.konum = "dimetoka";
   assert.equal(hedef("gumulcine")?.konak, 0.5);
   assert.equal(M.orduEmriPayi(d, veri, "suleyman", "sefer", "gumulcine"), 0.5);
-  // Merkeze (kök il) sefer her zaman tam emirdir: Serez, Gümülcine'nin merkezidir.
+  // Komşu merkeze (kök il) sefer de yarım emirdir: Serez, Gümülcine'nin merkezidir ve Dimetoka'ya komşudur.
   assert.equal(veri.bolge.gumulcine.kok, "serez");
   assert.ok(hedef("serez"));
-  assert.equal(M.orduEmriPayi(d, veri, "suleyman", "sefer", "serez"), 1);
+  assert.equal(M.orduEmriPayi(d, veri, "suleyman", "sefer", "serez"), 0.5);
+});
+
+test("yorgun ordu: eli boş dönen ya da kuşatmaya oturan ordu o mevsim başka emir almaz; kasabayı alan ordu bir emir daha alır", () => {
+  const kur = () => {
+    const d = sakin("suleyman");
+    for (const id of ["gumulcine", "serez", "sofya"]) d.bolgeler[id].sahip = "musa";
+    Object.assign(d.sehzadeler.musa, { durum: "hukumdar", saray: null, konum: "sofya", asker: 20 });
+    Object.assign(d.sehzadeler.suleyman, { konum: "dimetoka", asker: 60 });
+    d.turKaydi.suleyman = { ordu: 0.5 };
+    return d;
+  };
+  // Kavgayı kazanıp kasabayı alan ordu yorulmaz: harcanan hak seferin kendi payı kadar kalır.
+  const a = kur();
+  const r = SAVAS.seferYap(a, veri, "suleyman", "gumulcine");
+  assert.equal(r.kazandi, true);
+  assert.equal(a.bolgeler.gumulcine.sahip, "suleyman");
+  assert.equal(M.orduHarcanan(a, "suleyman"), 0.5);
+  // Eli boş dönen ordu hakkını tüketir.
+  const b = kur();
+  b.sehzadeler.suleyman.asker = 12;
+  Object.assign(b.sehzadeler.musa, { konum: "gumulcine", asker: 90 });
+  assert.equal(SAVAS.seferYap(b, veri, "suleyman", "gumulcine").kazandi, false);
+  assert.equal(M.orduHarcanan(b, "suleyman"), 1);
+  // Kuşatmaya oturan ordu da: surlu Serez'e yürüyen ordu kaleyi sarar.
+  const c = kur();
+  c.bolgeler.serez.kale = 2;
+  SAVAS.seferYap(c, veri, "suleyman", "serez");
+  assert.equal(c.kusatmalar.serez?.kim, "suleyman");
+  assert.equal(M.orduHarcanan(c, "suleyman"), 1);
+});
+
+test("merkezin savunması: merkezin garnizonuna ailenin aynı eldeki halkı katılır; kasaba yalnız kendi halkıyla savunur", () => {
+  const d = sakin("suleyman");
+  d.sehzadeler.suleyman.konum = "filibe";
+  const halk = (id) => SAVAS.garnizonGucu(d, veri, id).kalemler.find((k) => /halk/i.test(k.ad)).deger;
+  const aileInsan = aile("edirne").reduce((t, id) => t + veri.bolge[id].insan, 0);
+  assert.ok(Math.abs(halk("edirne") - aileInsan * 0.8) < 0.06, `Edirne'nin halkı bütün Trakya'dır (${halk("edirne")})`);
+  assert.ok(Math.abs(halk("vize") - veri.bolge.vize.insan * 0.8) < 0.06);
+  // Kasaba el değiştirirse halkı merkezin garnizonundan düşer.
+  d.bolgeler.yanbolu.sahip = "musa";
+  assert.ok(Math.abs(halk("edirne") - (aileInsan - veri.bolge.yanbolu.insan) * 0.8) < 0.06);
 });
 
 test("kale himayesi: surlu merkez, aynı eldeki sursuz kasabanın garnizonunu güçlendirir; kuşatılan ya da el değiştiren merkez koruyamaz", () => {
@@ -316,4 +363,50 @@ test("kale himayesi: surlu merkez, aynı eldeki sursuz kasabanın garnizonunu g�
   delete d.kusatmalar.edirne;
   d.bolgeler.edirne.sahip = "musa";
   assert.equal(SAVAS.himayeMerkezi(d, veri, "vize"), null);
+});
+
+test("kalenin ardı: surlu merkezin sursuz kasabasına karadan sefer açılmaz; ordu içinden geçip kaleye yürür; boğazdan çıkarma kasabaya iner", () => {
+  const d = sakin("mehmed");
+  const hedefler = (p) => M.seferHedefleri(d, veri, p).map((h) => h.bolge);
+  // Mehmed Amasya'da: sahipsiz Bozok, sahipsiz Ankara kalesinin (sur 3) ardındadır; Mehmed doğrudan Ankara'ya yürür (bir konak).
+  assert.equal(SAVAS.kaleArdinda(d, veri, "bozok"), "ankara");
+  assert.equal(SAVAS.kaleArdinda(d, veri, "ankara"), null);
+  assert.deepEqual(hedefler("mehmed"), ["ankara"]);
+  const ankara = M.seferHedefleri(d, veri, "mehmed").find((h) => h.bolge === "ankara");
+  assert.equal(ankara.konak, 1);
+  assert.equal(M.orduEmriPayi(d, veri, "mehmed", "sefer", "ankara"), 1);
+  // Sursuz merkezin kasabası açıktır: Sultanönü (sur 1) Söğüt'ü korumaz.
+  assert.equal(SAVAS.kaleArdinda(d, veri, "sogut"), null);
+  // İsa'nın İznik'i Bursa kalesinin ardındadır; İsa ordusuyla İznik'e girerse kasaba açılır (ordu meydanda aranır).
+  d.bolgeler.sogut.sahip = "mehmed";
+  d.sehzadeler.mehmed.konum = "sogut";
+  assert.equal(SAVAS.kaleArdinda(d, veri, "iznik"), "bursa");
+  assert.ok(!hedefler("mehmed").includes("iznik"));
+  assert.ok(hedefler("mehmed").includes("bursa"), "İznik'in içinden Bursa'ya yürünür");
+  d.sehzadeler.isa.konum = "iznik";
+  assert.equal(SAVAS.kaleArdinda(d, veri, "iznik"), null);
+  assert.ok(hedefler("mehmed").includes("iznik"));
+  d.sehzadeler.isa.konum = "bursa";
+  // Kale el değiştirirse ya da kasaba başka eldeyse kapı açılır.
+  d.bolgeler.bursa.sahip = "suleyman";
+  assert.equal(SAVAS.kaleArdinda(d, veri, "iznik"), null);
+  d.bolgeler.bursa.sahip = "isa";
+  // Kendi kasabası kapalı sayılmaz (kuşatılırsa yardıma gidilir); komşu devletin elindeki kasaba da açıktır.
+  d.bolgeler.iznik.sahip = "germiyan";
+  assert.equal(SAVAS.kaleArdinda(d, veri, "iznik"), null);
+  d.bolgeler.iznik.sahip = "isa";
+  // Boğazdan çıkarma: Kocaeli'den Çorlu'ya inilir; Çorlu Edirne'nin (sur 3) ardında olsa da boğaz kapıyı dinlemez.
+  d.bayraklar.timurAnadoluda = false;
+  d.ittifak.mehmed.bizans = true;
+  d.bolgeler.kocaeli.sahip = "mehmed";
+  d.sehzadeler.mehmed.konum = "kocaeli";
+  assert.equal(SAVAS.kaleArdinda(d, veri, "corlu"), "edirne");
+  assert.ok(M.seferHedefleri(d, veri, "mehmed").some((h) => h.bolge === "corlu" && h.bogaz));
+  // Sürgün de kalenin ardına yürüyemez: Eflak'tan Tırnova'ya (Niğbolu'nun, sur 2) sefer açılmaz.
+  const e = sakin("musa");
+  Object.assign(e.sehzadeler.musa, { saray: "eflak", emanet: false });
+  e.aktorler.eflak.sadakat.musa = 80;
+  const surgun = M.seferHedefleri(e, veri, "musa").map((h) => h.bolge);
+  assert.equal(SAVAS.kaleArdinda(e, veri, "tirnova"), "nigbolu");
+  assert.ok(!surgun.includes("tirnova") && surgun.includes("nigbolu") && surgun.includes("dobruca"));
 });

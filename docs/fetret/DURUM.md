@@ -337,6 +337,35 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   kullanır. Ahit + garnizon + çağrı birlikte ölçüm (300 oyun, `dogrulama`, tarihî): Süleyman %32,7 · Mehmed %36,7 ·
   Musa %13 · İsa %6,3 (bantlar 25–35 · 20–30 · 10–18 · 5–10). Mehmed bu işlerden önce de %36,7 idi; bandına çekmek
   ayrı bir denge işi olarak açık.
+- **Harita genişletmesi, 2. parça: Anadolu 8 → 19 il (Aralık 2026):** toplam 43 il (Rumeli 24, Anadolu 19). Yeni iller:
+  Bursa → İznik; Kocaeli → Akyazı; Karesi → Biga, Bergama; Sultanönü → Söğüt; Bolu → Ereğli; Ankara → Kırşehir, Bozok;
+  Amasya → Çorum, Canik; Sivas ili ikiye ayrıldı: `sivas` kimliği Tokat'ı (Niksar, Turhal) taşır, `sivaskent` Sivas
+  şehridir (Timur 1400'de surlarını yıktırdı: sur 1; kimlik eski kayıtlar ve kartlar için korundu). Anadolu'nun
+  kasabaları sursuzdur (sur 1): fazladan kuşatma tempoyu düşürüyordu. Çanakkale Boğazı artık Gelibolu–Biga arasındadır: Rumeli'den geçen ordu önce Biga'ya çıkar.
+  Saray sınırları haritadan: Germiyan Bursa, İznik, Karesi, Sultanönü, Söğüt; Candar Bolu, Ereğli, Ankara, Bozok,
+  Amasya, Çorum, Canik; Karaman Sultanönü, Ankara, Kırşehir; Saruhan Karesi, Bergama; Dulkadir Sivas.
+  **Kural değişiklikleri (`savas.js`, 1. parçanın üstüne):**
+  - *Kalenin ardı (`kaleArdinda`):* surlu merkezi (sur 2+) aynı elde durdukça sursuz kasabaya karadan sefer açılmaz;
+    ordu kasabanın içinden geçip kaleye yürür (bir konak, tam emir), kale düşünce kasaba teslim olur. "Aynı el" aynı
+    şehzade ya da ikisi de sahipsizdir. Sahibinin ordusu kasabadaysa kasaba açıktır; boğazdan çıkarma kasabaya iner
+    (Kocaeli'den Çorlu'ya); sürgün de kalenin ardına yürüyemez. Neden: 1. parçada ordular kaleyi kuşatmadan açık
+    kasabaları topluyordu; kuşatma yoktu, yardıma koşan ordunun meydan muharebesi de yoktu (Serbest senaryoda İsa
+    eski haritada Ankara'yı kuşatan Mehmed'i 30 oyunda 28 kez yardım muharebesiyle bozuyordu, yeni haritada hiç).
+    Kuralla Serbest senaryonun toplam zafer payı %65'ten %91'e döndü (eski harita %95).
+  - *Yarım emir sadeleşti:* komşu küçük ile (merkez ya da kasaba) sefer yarım emirdir; meydan muharebesini kazanan
+    ordu da ikinci emrini alır (kovalama). Kuşatmaya oturan, yardıma koşan ya da eli boş dönen ordu yorgundur.
+  - *Merkezin savunması (`cevreHalki`):* merkezin garnizonuna ve meydan savunmasına ailenin aynı eldeki halkı katılır;
+    merkez, il bölünmeden önceki gücüyle savunur. Kale himayesi sur başına 3 oldu (5 idi); yalnız boğazdan çıkarmada
+    ve kasabadaki meydan savunmasında işler.
+  **Açılış ahdi:** Tarihî Senaryo, Süleyman ile İsa arasında iki yıllık (8 mevsim) saldırmazlık ahdiyle başlar
+  (`senaryolar[0].ahitler`; kaynak TDV-FETRET, KURE-ISA; tarih kaydı `isa_doner`: Süleyman 1403'te İsa'yı Mehmed'e
+  karşı destekledi). Rakip, çıkarı bitince ahdi bozabilir; oyuncu bozarsa bedelini öder. Serbest senaryoda yoktur.
+  **Sayılar:** ana hedefler 43 (Süleyman, Mehmed)
+  ve 36 (Musa: Rumeli 24 + Anadolu'nun sekizde beşi; İsa: Anadolu 19 + Rumeli'nin onda yedisi); hedefler s5 10, s8 34,
+  m5 ve i8 17 il; sayıya bakan üç kart koşulu aynı oranla ölçeklendi (`b_evrenos_karaman` 5, `c_dis_germiyan_safi`
+  7, `c_dis_candar_hesabi` en çok 10). Musa 12 bölükle başlar (9 idi), sürgünün ordu tavanı 28 (24 idi). Serbest
+  senaryoda Musa'nın açılış meşruiyeti gazi 54, halk 50 (66 ve 54 idi).
+  ÖLÇÜM_YERİ_ANADOLU
 - **Harita genişletmesi, 1. parça: Rumeli 10 → 24 il (Aralık 2026):** on sekiz eski il "kök"tür; büyükleri iç çizgiyle
   bölünür (`scripts/fetret-harita-uret.mjs` `BOLMELER`), yeni il verisinde `ana` (kök il) taşır. Rumeli'nin yeni illeri:
   Edirne → Dimetoka, Vize, Çorlu, Yanbolu; Filibe → Zağra; Niğbolu → Vidin, Tırnova; Silistre → Varna, Dobruca;

@@ -686,6 +686,15 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
       if (!dizi(b.bolgeler).includes(b.konum)) s.push(`${ad}: ${z.id} konumu kendi ili değil`);
       for (const m of MESRUIYET) if (!(b.mesruiyet?.[m] >= 0 && b.mesruiyet?.[m] <= 100)) s.push(`${ad}: ${z.id} ${m} meşruiyeti 0-100 dışında`);
     }
+    // Açılış ahitleri: iki ayrı şehzade, bilinen tür, süre (mevsim) ve kaynak.
+    for (const h of dizi(x.ahitler)) {
+      const idler = dizi(oyun?.sehzadeler).map((z) => z.id);
+      if (!idler.includes(h.a) || !idler.includes(h.b) || h.a === h.b) s.push(`${ad}: açılış ahdinin tarafları geçersiz (${h.a}, ${h.b})`);
+      if (!["saldirmazlik", "ittifak"].includes(h.tur)) s.push(`${ad}: açılış ahdinin türü bilinmiyor (${h.tur})`);
+      if (!(Number.isInteger(h.sure) && h.sure > 0)) s.push(`${ad}: açılış ahdinin süresi pozitif tam sayı olmalı`);
+      if (!dizi(h.kaynak).length) s.push(`${ad}: açılış ahdinin kaynağı yok`);
+      for (const k of dizi(h.kaynak)) if (!kaynakVar(k)) s.push(`${ad}: açılış ahdinin kaynağı kaynakçada yok (${k})`);
+    }
     const iller = dizi(oyun?.sehzadeler).flatMap((z) => dizi(x.sehzadeler?.[z.id]?.baslangic?.bolgeler));
     if (new Set(iller).size !== iller.length) s.push(`${ad}: bir il iki şehzadeye verilmiş`);
   }

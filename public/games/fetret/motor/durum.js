@@ -72,7 +72,8 @@ export function yeniOyun(veri, { sehzade, mod = "tarihi", zorluk = "sehzade", to
     tertipSayaci: 0,
     // Entrika (tertip.js): bekleme[p]["tür:hedef"] = kurulduğu gün; casus[p][rakip] = casusun çalıştığı son gün.
     entrika: entrikaBaslat(veri.sehzadeSirasi),
-    ahitler: [],
+    // Senaryonun açılış ahitleri (veri: senaryo.ahitler): oyun bu sözlerle başlar; süresi dolunca kendiliğinden düşer.
+    ahitler: ((sen ?? veri.senaryo?.tarihi)?.ahitler ?? []).map((x) => ({ a: x.a, b: x.b, tur: x.tur, baslangic: 0, bitis: x.sure })),
     ittifak: {},
     evlilik: {},
     // Aile (aile.js): hanedan üyeleri; aile[üye] = { hane, hayatta, rehine }.

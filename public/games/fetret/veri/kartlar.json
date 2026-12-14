@@ -4509,7 +4509,10 @@
         },
         "sahipHerhangi": [
           "amasya",
-          "sivas"
+          "corum",
+          "canik",
+          "sivas",
+          "sivaskent"
         ]
       },
       "zorunlu": false,
@@ -4585,7 +4588,10 @@
         },
         "sahipHerhangi": [
           "bursa",
-          "karesi"
+          "iznik",
+          "karesi",
+          "biga",
+          "bergama"
         ]
       },
       "zorunlu": true,
@@ -6244,7 +6250,10 @@
         ],
         "sahipHerhangi": [
           "bursa",
-          "karesi"
+          "iznik",
+          "karesi",
+          "biga",
+          "bergama"
         ],
         "aktorHayatta": [
           "aydin"
@@ -6947,13 +6956,24 @@
         ],
         "konum": [
           "bursa",
+          "iznik",
           "kocaeli",
+          "akyazi",
           "karesi",
+          "biga",
+          "bergama",
           "eskisehir",
+          "sogut",
           "bolu",
+          "eregli",
           "ankara",
+          "kirsehir",
+          "bozok",
           "amasya",
-          "sivas"
+          "corum",
+          "canik",
+          "sivas",
+          "sivaskent"
         ],
         "rakip": {
           "musa": {
@@ -7077,13 +7097,24 @@
         ],
         "konum": [
           "bursa",
+          "iznik",
           "kocaeli",
+          "akyazi",
           "karesi",
+          "biga",
+          "bergama",
           "eskisehir",
+          "sogut",
           "bolu",
+          "eregli",
           "ankara",
+          "kirsehir",
+          "bozok",
           "amasya",
-          "sivas"
+          "corum",
+          "canik",
+          "sivas",
+          "sivaskent"
         ]
       },
       "secenekler": [
@@ -7593,7 +7624,7 @@
         ],
         "sahipSayisi": {
           "yaka": "anadolu",
-          "enAz": 2
+          "enAz": 5
         },
         "hayatta": [
           "mehmed"
@@ -14136,7 +14167,10 @@
         ],
         "sahipHerhangi": [
           "amasya",
-          "sivas"
+          "corum",
+          "canik",
+          "sivas",
+          "sivaskent"
         ]
       },
       "zorunlu": false,
@@ -14415,7 +14449,8 @@
           "vize",
           "corlu",
           "yanbolu",
-          "bursa"
+          "bursa",
+          "iznik"
         ],
         "bayrak": {
           "orhanCikti": false
@@ -15078,7 +15113,10 @@
         "gemi": false,
         "sahipHerhangi": [
           "kocaeli",
+          "akyazi",
           "karesi",
+          "biga",
+          "bergama",
           "edirne",
           "dimetoka",
           "vize",
@@ -15185,6 +15223,7 @@
           "corlu",
           "yanbolu",
           "kocaeli",
+          "akyazi",
           "gelibolu"
         ]
       },
@@ -15475,8 +15514,12 @@
         "yaka": "anadolu",
         "sahipHerhangi": [
           "eskisehir",
+          "sogut",
           "bursa",
-          "karesi"
+          "iznik",
+          "karesi",
+          "biga",
+          "bergama"
         ]
       },
       "zorunlu": false,
@@ -15558,7 +15601,7 @@
         ],
         "sahipSayisi": {
           "yaka": "anadolu",
-          "enAz": 3
+          "enAz": 7
         }
       },
       "zorunlu": false,
@@ -15651,8 +15694,13 @@
         ],
         "sahipHerhangi": [
           "bolu",
+          "eregli",
           "ankara",
-          "amasya"
+          "kirsehir",
+          "bozok",
+          "amasya",
+          "corum",
+          "canik"
         ],
         "durum": "hukumdar"
       },
@@ -15746,7 +15794,7 @@
         ],
         "yaka": "anadolu",
         "sahipSayisi": {
-          "enCok": 4
+          "enCok": 10
         },
         "rakipEnAz": 1
       },
@@ -17009,6 +17057,7 @@
         "durum": "hukumdar",
         "sahipHerhangi": [
           "bursa",
+          "iznik",
           "edirne",
           "dimetoka",
           "vize",
@@ -17761,13 +17810,18 @@
         ],
         "sahipHerhangi": [
           "bursa",
+          "iznik",
           "edirne",
           "dimetoka",
           "vize",
           "corlu",
           "yanbolu",
           "amasya",
-          "ankara"
+          "corum",
+          "canik",
+          "ankara",
+          "kirsehir",
+          "bozok"
         ]
       },
       "tekrar": true,
@@ -21621,7 +21675,10 @@
         "durum": "hukumdar",
         "sahipHerhangi": [
           "sivas",
-          "amasya"
+          "sivaskent",
+          "amasya",
+          "corum",
+          "canik"
         ]
       },
       "secenekler": [
@@ -21778,7 +21835,10 @@
         "durum": "hukumdar",
         "sahipHerhangi": [
           "karesi",
-          "bursa"
+          "biga",
+          "bergama",
+          "bursa",
+          "iznik"
         ],
         "aktorHayatta": [
           "aydin"
@@ -28075,7 +28135,10 @@
           "selanik",
           "vardar",
           "karesi",
+          "biga",
+          "bergama",
           "kocaeli",
+          "akyazi",
           "silistre",
           "varna",
           "dobruca"

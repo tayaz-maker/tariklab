@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { M, veri } from "./fetret-veri.mjs";
 import { degismezler, hazirOyun } from "./fetret-test-yardimci.mjs";
-import { ahitKur } from "../public/games/fetret/motor/ahit.js";
+import { ahitKur, ahitleriIsle } from "../public/games/fetret/motor/ahit.js";
 import { seferEsigi } from "../public/games/fetret/motor/rakip.js";
 import { turBasi } from "../public/games/fetret/motor/tur.js";
 
 /** Timur'suz, rehinesiz, kartsız sakin durum (ahit kuralları yalın sınansın). */
 const sakin = (sehzade, tohum = "ahit") => {
   const d = M.klon(hazirOyun({ sehzade, mod: "tarihi", tohum }));
+  d.ahitler = []; // senaryonun açılış ahdi ayrıca sınanır (aşağıda)
   d.bayraklar.timurAnadoluda = false;
   for (const p of veri.sehzadeSirasi) d.sehzadeler[p].emanet = false;
   d.bekleyen = [];
@@ -117,4 +118,27 @@ test("ahit kuşatmayı kaldırınca elinde yalnız o kuşatma olan hükümdar me
   turBasi(d, veri);
   assert.equal(d.sehzadeler.mehmed.durum, "surgun");
   assert.deepEqual(degismezler(d, { turSiniri: true }), []);
+});
+
+test("açılış ahdi: Tarihî Senaryo Süleyman ile İsa arasında iki yıllık saldırmazlık ahdiyle başlar; Serbest senaryoda ahit yoktur", () => {
+  const t = M.yeniOyun(veri, { sehzade: "isa", senaryo: "tarihi", mod: "tarihi", tohum: "acilis" });
+  assert.deepEqual(t.ahitler, [{ a: "suleyman", b: "isa", tur: "saldirmazlik", baslangic: 0, bitis: 8 }]);
+  assert.deepEqual(M.ahitleri(t, "isa"), [{ kardes: "suleyman", tur: "saldirmazlik", bitis: 8 }]);
+  // Kaynağı ve notu veridedir.
+  const kayit = veri.senaryo.tarihi.ahitler[0];
+  assert.ok(kayit.kaynak.length >= 1 && kayit.not.length > 20);
+  for (const k of kayit.kaynak) assert.ok(veri.tarih.kaynaklar[k], `${k}: kaynakçada`);
+  // Rakip Süleyman ahit sürerken İsa'ya yürümez (çıkarı bitmedikçe); İsa'nın yerine oynayan bot da sözünde durur.
+  const il = M.bolgeleri(t, "isa")[0];
+  assert.ok(seferEsigi(t, veri, "suleyman", il, { tip: "garnizon" }, {}) >= 99);
+  // Süre dolunca ahit kendiliğinden düşer.
+  const sonra = M.klon(t);
+  sonra.tur = 8;
+  ahitleriIsle(sonra, veri);
+  assert.equal(M.ahitleri(sonra, "isa").length, 0);
+  assert.ok(sonra.gunluk.some((g) => g.tip === "ahit_bitti"));
+  assert.deepEqual(degismezler(t, veri), []);
+  // Serbest senaryo ve eski (senaryosuz) Serbest kip dışındaki çağrılar: Serbest senaryoda açılış ahdi yok.
+  const a = M.yeniOyun(veri, { sehzade: "isa", senaryo: "alternatif", mod: "alternatif", tohum: "acilis" });
+  assert.deepEqual(a.ahitler, []);
 });

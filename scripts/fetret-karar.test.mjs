@@ -18,7 +18,8 @@ test("karar tablosu: her eylem türünün adı ve sınıfı vardır; yalnız div
   }
   // Listelenen her eylem tablodaki bilgiyi taşır.
   for (const sehzade of SEHZADELER) {
-    const d = hazirOyun({ sehzade, mod: "tarihi", tohum: "karar-tablo" });
+    const d = M.klon(hazirOyun({ sehzade, mod: "tarihi", tohum: "karar-tablo" }));
+    d.ahitler = []; // açılış ahdi ikinci ahdi pahalılaştırır; tablo taban bedeli sınar
     for (const e of M.eylemler(d, veri)) {
       assert.equal(e.sinif, veri.karar[e.tip].sinif);
       assert.equal(e.ad, veri.karar[e.tip].ad);

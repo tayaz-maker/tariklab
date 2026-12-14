@@ -20,8 +20,8 @@ test("batı beylikleri: Saruhan ve Menteşe iki ayrı saraydır; toplam güçler
   // İkisi de aynı tarih kaydına dayanır (İsa'nın birleştiği batı beylikleri).
   assert.equal(saruhan.tarihRef, ESKI);
   assert.equal(mentese.tarihRef, ESKI);
-  // Saruhan Karesi'ye komşudur; Menteşe hiçbir Osmanlı iline komşu değildir, aralarında Aydın durur.
-  assert.deepEqual(veri.saray.saruhan.komsu, ["karesi"]);
+  // Saruhan Karesi'ye ve Bergama'ya komşudur; Menteşe hiçbir Osmanlı iline komşu değildir, aralarında Aydın durur.
+  assert.deepEqual(veri.saray.saruhan.komsu, ["karesi", "bergama"]);
   assert.deepEqual(veri.saray.mentese.komsu, []);
   for (const [id, s] of Object.entries(veri.saray)) for (const g of s.gecis) assert.ok(veri.saray[g], `${id}: geçiş ${g}`);
   const d = hazirOyun({ sehzade: "isa", mod: "tarihi", tohum: "bati" });
@@ -60,7 +60,7 @@ test("batı beylikleri: haritada iki ayrı ülke, iki ayrı renk ve başkent; ko
   for (const [a, b] of sanat.gucKomsu) assert.notEqual(sanat.gucler[a].desen, sanat.gucler[b].desen, `${a}-${b} deseni`);
   assert.equal(sanat.gucKomsu.some(([a, b]) => a === "mentese" && b === "saruhan"), false, "aralarında Aydın var");
   const komsu = (id) => sinirlar.filter((s) => s.a === id || s.b === id).map((s) => (s.a === id ? s.b : s.a)).sort();
-  assert.deepEqual(komsu("saruhan"), ["aydin", "germiyan", "karesi"]);
+  assert.deepEqual(komsu("saruhan"), ["aydin", "bergama", "germiyan", "karesi"]);
   assert.deepEqual(komsu("mentese"), ["aydin", "germiyan", "hamid_teke"]);
 });
 

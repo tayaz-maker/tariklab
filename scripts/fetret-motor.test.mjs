@@ -34,6 +34,7 @@ const sakin = (sehzade, ek = {}) => {
   d.bayraklar.timurAnadoluda = false;
   for (const p of veri.sehzadeSirasi) d.sehzadeler[p].emanet = false;
   d.bekleyen = [];
+  d.ahitler = []; // senaryonun açılış ahdi fetret-motor-ahit.test.mjs içinde sınanır; burada kurallar yalın sınanır
   return d;
 };
 
@@ -377,7 +378,7 @@ test("dış güçler zayıfı, beyler güçlüyü tutar (güç dengesi kaleminin
 
 test("kardeş kanı: öldürmek asker, hazine ve toprak verir; hanedan, halk ve ulema bedel ödetir", () => {
   const d = sakin("mehmed");
-  d.bolgeler.ankara.sahip = "isa";
+  for (const id of veri.bolgeSirasi.filter((x) => veri.bolge[x].kok === "ankara")) d.bolgeler[id].sahip = "isa"; // Ankara, Kırşehir, Bozok
   d.bolgeler.bursa.sahip = "isa";
   d.sehzadeler.isa.asker = 20;
   d.sehzadeler.isa.akce = 40;
@@ -478,7 +479,7 @@ test("öldürmezsen o seni hedef alır: kin rakibin sefer hedefini, tertibini, s
     d.tur = 8;
     d.bolgeler.eskisehir.sahip = "isa";
     d.bolgeler.kocaeli.sahip = "suleyman";
-    d.bolgeler.ankara.sahip = "mehmed";
+    for (const id of veri.bolgeSirasi.filter((x) => veri.bolge[x].kok === "ankara")) d.bolgeler[id].sahip = "mehmed";
     Object.assign(d.sehzadeler.isa, { konum: "eskisehir", asker: 45, kin });
     return yzOrduHamlesi(d, veri, "isa");
   };
@@ -490,7 +491,7 @@ test("öldürmezsen o seni hedef alır: kin rakibin sefer hedefini, tertibini, s
     d.tur = 8;
     d.bolgeler.eskisehir.sahip = "isa";
     d.bolgeler.kocaeli.sahip = "suleyman";
-    d.bolgeler.ankara.sahip = "mehmed";
+    for (const id of veri.bolgeSirasi.filter((x) => veri.bolge[x].kok === "ankara")) d.bolgeler[id].sahip = "mehmed";
     Object.assign(d.sehzadeler.isa, { konum: "eskisehir", asker: 45, kin: { mehmed: 60 }, sonBozgun: { bolge: "ankara", tur: 7 } });
     return yzOrduHamlesi(d, veri, "isa");
   })();
@@ -778,9 +779,9 @@ test("boğazlar: Timur Anadolu'dayken kapalı; açılınca gemisi ya da gemili d
   d.bekleyen = [];
   d.sehzadeler.suleyman.konum = "gelibolu";
   assert.equal(d.bayraklar.timurAnadoluda, true);
-  assert.ok(!M.seferHedefleri(d, veri, "suleyman").some((h) => h.bolge === "karesi"), "Timur Anadolu'dayken boğaz geçilmemeli");
+  assert.ok(!M.seferHedefleri(d, veri, "suleyman").some((h) => h.bolge === "biga"), "Timur Anadolu'dayken boğaz geçilmemeli");
   d.bayraklar.timurAnadoluda = false;
-  const hedef = M.seferHedefleri(d, veri, "suleyman").find((h) => h.bolge === "karesi");
+  const hedef = M.seferHedefleri(d, veri, "suleyman").find((h) => h.bolge === "biga");
   assert.ok(hedef, "Gelibolu donanmasıyla Çanakkale geçilir");
   assert.ok(hedef.bogaz);
   // Çorlu-Kocaeli (İstanbul Boğazı) için donanma yetmez: gemili bir dost gerekir.
@@ -798,7 +799,7 @@ test("boğazlar: Timur Anadolu'dayken kapalı; açılınca gemisi ya da gemili d
   assert.ok(M.seferHedefleri(d, veri, "suleyman").some((h) => h.bolge === "kocaeli"));
   // Anadolu'daki şehzadenin gemisi yoksa Rumeli'ye geçemez.
   const m = sakin("isa");
-  m.sehzadeler.isa.konum = "karesi";
+  m.sehzadeler.isa.konum = "biga";
   for (const id of ["bizans", "venedik", "ceneviz"]) m.aktorler[id].sadakat.isa = 30;
   assert.ok(!M.seferHedefleri(m, veri, "isa").some((h) => h.bolge === "gelibolu"));
 });
@@ -837,34 +838,34 @@ test("muharebe gücü: kış, karşı yaka, yürüyüş, yurt ve dağ çarpanlar
 
 test("karşılama: komşu ildeki ordu saldırıya uğrayan ile koşar; 'bekle' duruşunda ya da kuşatmadayken koşmaz", () => {
   const d = sakin("suleyman");
-  // İsa'nın ordusu Bursa'da, Karesi'nin komşusu. Süleyman Gelibolu'dan Karesi'ye yürür.
+  // İsa'nın ordusu Bursa'da; Biga, Karesi üzerinden bir konak. Süleyman Gelibolu'dan boğazı geçip Biga'ya yürür.
   d.sehzadeler.suleyman.konum = "gelibolu";
   d.sehzadeler.suleyman.asker = 20;
   d.sehzadeler.isa.asker = 40;
   d.sehzadeler.isa.durus = "karsila";
-  assert.equal(karsilar(d, veri, "isa", "suleyman", "karesi"), true);
-  assert.equal(M.seferTahmini(d, veri, "suleyman", "karesi").tip, "meydan");
+  assert.equal(karsilar(d, veri, "isa", "suleyman", "biga"), true);
+  assert.equal(M.seferTahmini(d, veri, "suleyman", "biga").tip, "meydan");
   const e = M.klon(d);
-  const sonuc = seferYap(e, veri, "suleyman", "karesi");
+  const sonuc = seferYap(e, veri, "suleyman", "biga");
   assert.equal(sonuc.karsilama, true);
   assert.equal(sonuc.tip, "meydan");
   assert.ok(e.gunluk.some((g) => g.tip === "karsilama" && g.kim === "isa"));
   assert.ok(e.istatistik.muharebe === 1);
   // Bekle duruşu: ordu kıpırdamaz, garnizon savunur.
   d.sehzadeler.isa.durus = "bekle";
-  assert.equal(karsilar(d, veri, "isa", "suleyman", "karesi"), false);
-  assert.equal(M.seferTahmini(d, veri, "suleyman", "karesi").tip, "garnizon");
+  assert.equal(karsilar(d, veri, "isa", "suleyman", "biga"), false);
+  assert.equal(M.seferTahmini(d, veri, "suleyman", "biga").tip, "garnizon");
   // Temkinli duruş: ezilecekse koşmaz, dengi gelmişse koşar.
   d.sehzadeler.isa.durus = "temkinli";
   d.sehzadeler.suleyman.asker = 200;
   d.sehzadeler.isa.asker = 10;
-  assert.equal(karsilar(d, veri, "isa", "suleyman", "karesi"), false);
+  assert.equal(karsilar(d, veri, "isa", "suleyman", "biga"), false);
   d.sehzadeler.suleyman.asker = 20;
   d.sehzadeler.isa.asker = 40;
-  assert.equal(karsilar(d, veri, "isa", "suleyman", "karesi"), true);
+  assert.equal(karsilar(d, veri, "isa", "suleyman", "biga"), true);
   // Komşu değilse koşamaz.
   d.sehzadeler.isa.durus = "karsila";
-  assert.equal(karsilar(d, veri, "mehmed", "suleyman", "karesi"), false);
+  assert.equal(karsilar(d, veri, "mehmed", "suleyman", "biga"), false);
 });
 
 test("çözülme: itibarı düşük kardeşin askeri meydanda karşıya akar; fark küçükse kimse kıpırdamaz", () => {
@@ -954,8 +955,8 @@ test("taht şehri düşerse hazine yağmalanır, hanedan itibarı ve adamların 
   d.sehzadeler.isa.konum = "karesi";
   d.sehzadeler.isa.durus = "bekle";
   d.sehzadeler.mehmed.asker = 200;
-  d.bolgeler.eskisehir.sahip = "mehmed";
-  d.sehzadeler.mehmed.konum = "eskisehir";
+  d.bolgeler.iznik.sahip = "mehmed";
+  d.sehzadeler.mehmed.konum = "iznik";
   d.bolgeler.bursa.kale = 1; // surları yıkık: doğrudan düşer
   const once = M.klon(d);
   seferYap(d, veri, "mehmed", "bursa");
@@ -1643,7 +1644,8 @@ test("Mircea Silistre'yi geri alır: rakibin ili Eflak'a geçer, oyuncuya karar�
   s.sehzadeler.musa.saray = "eflak";
   s.aktorler.eflak.sadakat.musa = 80;
   s.bolgeler.silistre.sahip = "eflak";
-  assert.deepEqual(M.seferHedefleri(s, veri, "musa").map((h) => h.bolge), ["nigbolu", "vidin", "tirnova", "dobruca"]);
+  // Tırnova, Niğbolu kalesinin ardındadır (kara seferine kapalı); Silistre ev sahibinin elindedir.
+  assert.deepEqual(M.seferHedefleri(s, veri, "musa").map((h) => h.bolge), ["nigbolu", "vidin", "dobruca"]);
 });
 
 test("sonuç: tek yaşayan oyuncu kazanır, ölen kaybeder, 1413 yazında taht paylaşılmışsa fetret sürer", () => {
@@ -1775,7 +1777,7 @@ test("kart dili: koşullar oyun durumunu doğru okur", () => {
   d.bolgeler.selanik.sahip = "bizans";
   assert.ok(k({ ilSahibi: { selanik: "@disguc" } }) && k({ ilSahibi: { selanik: "bizans" } }));
   assert.ok(k({ rakip: { suleyman: { durum: "hukumdar", yaka: "rumeli", sahip: ["edirne"], konum: ["edirne"], il: { enAz: 5 } } } }));
-  assert.ok(!k({ rakip: { suleyman: { yaka: "anadolu" } } }) && !k({ rakip: { mehmed: { il: { enAz: 5 } } } }));
+  assert.ok(!k({ rakip: { suleyman: { yaka: "anadolu" } } }) && !k({ rakip: { mehmed: { il: { enAz: 6 } } } }));
   assert.ok(!k({ rakip: { musa: { durum: "surgun" } } }), "oyuncunun kendisi rakip sayılmaz");
   assert.ok(k({ rakip: { "@herhangi": { sahipHerhangi: ["bursa", "ankara"] } } }));
   assert.ok(!k({ rakip: { "@herhangi": { durum: "tutsak" } } }));
@@ -1915,7 +1917,7 @@ test("özet: arayüzün ihtiyaç duyduğu her şey tek nesnede ve rakiplerin giz
   assert.equal(o.mod, "tarihi");
   assert.deepEqual(Object.keys(o.sehzadeler).sort(), ["isa", "mehmed", "musa", "suleyman"]);
   const m = o.sehzadeler.mehmed;
-  assert.deepEqual(m.iller.sort(), ["amasya", "sivas"]);
+  assert.deepEqual(m.iller.sort(), ["amasya", "canik", "corum", "sivas", "sivaskent"]);
   assert.equal(m.konum, "amasya");
   assert.equal(m.renk, veri.sehzade.mehmed.renk);
   assert.ok(m.gelir > 0 && m.gider > 0 && m.orduTavani > 0 && m.gucPayi > 0);
@@ -2043,9 +2045,9 @@ test("söz: makam atamayla, sefer sözü seferle tutulur; aman sözü saldırıy
   r = M.sozVer(e, veri, "evrenos", { tur: "sefer", hedef: "mehmed" });
   assert.equal(r.sonuc.tamam, true, r.sonuc.hata);
   e = M.klon(r.durum);
-  e.bolgeler.kocaeli.sahip = p;
+  e.bolgeler.akyazi.sahip = p;
   e.bolgeler.bolu.sahip = "mehmed";
-  Object.assign(e.sehzadeler[p], { konum: "kocaeli", asker: 80 });
+  Object.assign(e.sehzadeler[p], { konum: "akyazi", asker: 80 });
   seferYap(e, veri, p, "bolu");
   assert.ok(e.gunluk.some((g) => g.kim === p && g.hedef === "mehmed" && ["sefer", "kusatma"].includes(g.tip)));
   e.bekleyen = [];
@@ -2075,9 +2077,9 @@ test("söz: sıra önemlidir; aynı mevsimde sözden ÖNCE yapılan sefer sözü
   const p = "suleyman";
   // Önce sefer, sonra o kardeş için sefer sözü: söz bedavaya tutulmuş sayılmamalı (bağımsız denetim, Faz 3-4 D1).
   let e = sakin(p);
-  e.bolgeler.kocaeli.sahip = p;
+  e.bolgeler.akyazi.sahip = p;
   e.bolgeler.bolu.sahip = "mehmed";
-  Object.assign(e.sehzadeler[p], { konum: "kocaeli", asker: 80 });
+  Object.assign(e.sehzadeler[p], { konum: "akyazi", asker: 80 });
   seferYap(e, veri, p, "bolu");
   e.bekleyen = [];
   assert.ok(e.gunluk.some((g) => g.kim === p && g.hedef === "mehmed" && ["sefer", "kusatma"].includes(g.tip)), "sınama: sefer günlükte olmalı");
@@ -2150,13 +2152,13 @@ test("yıpranma: kış seferinde ve boğaz geçişinde ordu yolda erir; kendi il
   const s = d.sehzadeler.suleyman;
   s.konum = "gelibolu";
   s.asker = 40;
-  const guz = M.yuruyusYipranmasi(d, veri, "suleyman", { tip: "sefer", nereden: "gelibolu", hedef: "karesi" });
+  const guz = M.yuruyusYipranmasi(d, veri, "suleyman", { tip: "sefer", nereden: "gelibolu", hedef: "biga" });
   assert.equal(guz, Math.round(40 * M.YIPRANMA.bogaz), "güz: yalnız boğaz");
   assert.equal(M.yuruyusYipranmasi(d, veri, "suleyman", { tip: "sefer", nereden: "edirne", hedef: "gelibolu" }), 0, "güz, kara yolu: yıpranma yok");
   assert.equal(M.yuruyusYipranmasi(d, veri, "suleyman", { tip: "intikal", nereden: "gelibolu", hedef: "edirne" }), 0, "intikalde yıpranma yok");
   const kis = M.klon(d);
   kis.tur += 1;
   assert.equal(M.turBilgisi(kis.tur).mevsim, "Kış");
-  assert.equal(M.yuruyusYipranmasi(kis, veri, "suleyman", { tip: "sefer", nereden: "gelibolu", hedef: "karesi" }), Math.round(40 * (M.YIPRANMA.kis + M.YIPRANMA.bogaz)));
+  assert.equal(M.yuruyusYipranmasi(kis, veri, "suleyman", { tip: "sefer", nereden: "gelibolu", hedef: "biga" }), Math.round(40 * (M.YIPRANMA.kis + M.YIPRANMA.bogaz)));
   assert.equal(M.yuruyusYipranmasi(kis, veri, "suleyman", { tip: "sefer", nereden: "edirne", hedef: "gelibolu" }), Math.round(40 * M.YIPRANMA.kis));
 });

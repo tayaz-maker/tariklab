@@ -3,7 +3,7 @@ import {
   ahitBul, bolgeleri, ulkeBuyuklugu, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis, KOL } from "./durum.js";
 import { askerKotasi, bedel, gecerliEylemler, orduTavani } from "./eylemler.js";
 import { bogazAcik } from "./sadakat.js";
-import { garnizonGucu, intikalHedefleri, konakIcinde, muharebeGucu, seferHedefleri, seferTahmini, tahtSehri, teslimOlacaklar } from "./savas.js";
+import { garnizonGucu, intikalHedefleri, kaleArdinda, konakIcinde, muharebeGucu, seferHedefleri, seferTahmini, tahtSehri, teslimOlacaklar } from "./savas.js";
 import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
 import { AHIT_KURALI, ahitCikariBitti, ahitDegerlendir } from "./ahit.js";
 import { enGucluRakip } from "./kosul.js";
@@ -154,7 +154,11 @@ function yolUzakligi(durum, veri, p, baslangic, hedefler) {
 function sinirdakiIllerim(durum, veri, p, bolgeId) {
   const liste = new Set();
   for (const k of veri.komsu[bolgeId]) {
-    if (durum.bolgeler[k.id].sahip !== p) continue;
+    if (durum.bolgeler[k.id].sahip !== p) {
+      // Kalenin ardındaki kasabanın içinden kaleye yürünür: kasabaya komşu illerim de bu kalenin sınırındadır.
+      if (!k.bogaz && kaleArdinda(durum, veri, k.id) === bolgeId) for (const k2 of veri.komsu[k.id]) if (!k2.bogaz && durum.bolgeler[k2.id].sahip === p) liste.add(k2.id);
+      continue;
+    }
     if (k.bogaz && !bogazAcik(durum, veri, p, k.bogaz)) continue;
     liste.add(k.id);
   }

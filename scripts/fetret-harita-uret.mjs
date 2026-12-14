@@ -313,7 +313,7 @@ const ILLER = {
   ankara: { halkalar: [['-amasya_ankara', 'ankara_sivas', 'ankara_karaman', 'ankara_eskisehir', '-bolu_ankara',
     '-candar_ankara']], sehir: ['Ankara', [32.86, 39.93]] },
   amasya: { halkalar: [['kiyi_amasya', 'amasya_trabzon', 'amasya_sivas', 'amasya_ankara', '-candar_amasya']], sehir: ['Amasya', [35.83, 40.65]] },
-  sivas: { halkalar: [['-amasya_sivas', 'sivas_trabzon', 'sivas_dogu', 'sivas_dulkadir', '-ankara_sivas']], sehir: ['Sivas', [37.02, 39.75]] },
+  sivas: { halkalar: [['-amasya_sivas', 'sivas_trabzon', 'sivas_dogu', 'sivas_dulkadir', '-ankara_sivas']], sehir: ['Tokat', [36.55, 40.31]] },
 };
 
 const ULKELER = {
@@ -409,6 +409,36 @@ const BOLMELER = [
   // --- Tırhala (Tesalya): Yenişehir-i Fener (doğu ovası ve kıyı)
   { ana: 'tirhala', yeni: 'yenisehir', sehir: ['Yenişehir', [22.42, 39.64]],
     hat: [[22.0, 40.07], [22.05, 39.7], [22.1, 39.3], [22.05, 39.0], [22.2, 38.92]] },
+  // --- Bursa: İznik (doğu: İznik gölü, Yenişehir ve İnegöl ovaları)
+  { ana: 'bursa', yeni: 'iznik', sehir: ['İznik', [29.72, 40.43]],
+    hat: [[29.5, 40.6], [29.4, 40.35], [29.35, 40.1], [29.3, 39.85], [29.4, 39.7]] },
+  // --- Kocaeli: Akyazı (doğu: Sakarya boyu, Adapazarı ve Geyve)
+  { ana: 'kocaeli', yeni: 'akyazi', sehir: ['Akyazı', [30.6, 40.7]],
+    hat: [[30.15, 41.15], [30.2, 40.85], [30.15, 40.6], [30.1, 40.43]] },
+  // --- Karesi: Biga (Çanakkale yakası), Bergama (Edremit körfezi ve Bakırçay)
+  { ana: 'karesi', yeni: 'biga', sehir: ['Biga', [27.24, 40.23]],
+    hat: [[27.5, 40.38], [27.45, 40.05], [27.2, 39.8], [26.98, 39.58]] },
+  { ana: 'karesi', yeni: 'bergama', sehir: ['Bergama', [27.18, 39.12]],
+    hat: [[27.2, 39.8], [27.5, 39.5], [27.75, 39.25], [27.7, 39.05]] },
+  // --- Sultanönü: Söğüt (kuzeybatı: Söğüt, Bozüyük, İnönü)
+  { ana: 'eskisehir', yeni: 'sogut', sehir: ['Söğüt', [30.18, 40.02]],
+    hat: [[29.95, 39.6], [30.3, 39.85], [30.55, 40.05], [30.7, 40.3]] },
+  // --- Bolu: Ereğli (Karadeniz kıyısı)
+  { ana: 'bolu', yeni: 'eregli', sehir: ['Ereğli', [31.45, 41.2]],
+    hat: [[30.9, 40.85], [31.4, 40.98], [32.0, 41.05], [32.5, 41.2]] },
+  // --- Ankara: doğu yarısı ikiye: Kırşehir (güney, Kızılırmak kavsi), Bozok (kuzey: Sungurlu, Alaca, Yozgat yöresi)
+  { ana: 'ankara', yeni: 'kirsehir', sehir: ['Kırşehir', [34.16, 39.15]],
+    hat: [[33.75, 40.72], [33.8, 40.2], [33.75, 39.7], [33.6, 39.3], [33.6, 38.95]] },
+  { ana: 'kirsehir', yeni: 'bozok', sehir: ['Sungurlu', [34.37, 40.17]],
+    hat: [[33.75, 39.7], [34.5, 39.65], [35.3, 39.4]] },
+  // --- Amasya: Çorum (batı: Çorum, Osmancık, İskilip), Canik (Karadeniz kıyısı: Samsun, Bafra, Ünye)
+  { ana: 'amasya', yeni: 'corum', sehir: ['Çorum', [34.95, 40.55]],
+    hat: [[35.1, 41.3], [35.2, 40.9], [35.3, 40.5], [35.2, 40.05]] },
+  { ana: 'amasya', yeni: 'canik', sehir: ['Samsun', [36.3, 41.22]],
+    hat: [[35.3, 41.47], [35.7, 41.2], [36.2, 41.0], [36.9, 40.95], [37.55, 40.91]] },
+  // --- Tokat ve Sivas: Sivas (güney: Sivas, Zara, Divriği). Eski `sivas` kimliği Tokat yöresinde kalır (Mehmed'in ili).
+  { ana: 'sivas', yeni: 'sivaskent', sehir: ['Sivas', [37.02, 39.75]],
+    hat: [[35.35, 39.7], [36.2, 39.95], [37.0, 40.1], [37.8, 40.1], [38.5, 40.1]] },
 ];
 
 const ADALAR = [
@@ -457,7 +487,7 @@ const NEHIRLER = [
 ];
 
 const BOGAZLAR = [
-  { ad: 'Çanakkale Boğazı', uclar: ['gelibolu', 'karesi'], cizgi: ['GK', 'KC'] },
+  { ad: 'Çanakkale Boğazı', uclar: ['gelibolu', 'biga'], cizgi: ['GK', 'KC'] },
   { ad: 'İstanbul Boğazı', uclar: ['corlu', 'kocaeli'], cizgi: [[29.03, 41.17], [29.13, 41.16]] },
 ];
 

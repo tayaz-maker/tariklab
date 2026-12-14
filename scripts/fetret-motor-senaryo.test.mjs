@@ -75,7 +75,7 @@ test("yeni oyun: senaryo başlangıcı, kipi ve zorluğu belirler", () => {
   assert.equal(t.senaryo, "tarihi");
   assert.equal(t.zorluk, "sehzade", "Tarihî Senaryo'da zorluk seçilmez");
   // Oyun kuralı: Ankara başta sahipsizdir (Mehmed'in ilk hedefi); kale tarihte 1404'e dek onun adına tutuldu.
-  assert.deepEqual(iller(t, "mehmed"), ["amasya", "sivas"]);
+  assert.deepEqual([...iller(t, "mehmed")].sort(), ["amasya", "canik", "corum", "sivas", "sivaskent"]);
   assert.equal(t.bolgeler.ankara.sahip, null);
   assert.equal(t.sehzadeler.musa.durum, "surgun");
   assert.throws(
