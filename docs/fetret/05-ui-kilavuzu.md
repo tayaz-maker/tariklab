@@ -162,7 +162,8 @@ Bugünkü durum: elle yazılmış 959 köşeli düz çokgenler, tek renk deniz, 
 ### 5.1 Veri
 
 - Kıyı çizgisi ve adalar: **Natural Earth 1:10m** (kamu malı) kıyı verisinden, mevcut izdüşüm ve `viewBox 0 0 1200 900` korunarak yeniden üretilir; yumuşatılmış eğri yollar (`C` / `Q`).
-- İl ve ülke sınırları elle çizilir ("Sınırlar yaklaşıktır" notu). 18 il kimliği ve 20 dış ülke kimliği korunur.
+- İl ve ülke sınırları elle çizilir ("Sınırlar yaklaşıktır" notu). 18 kök il kimliği ve 20 dış ülke kimliği korunur; kökten
+  kesilen iller (`ana`) iç çizgiyle ayrılır, bu çizgiler de yaklaşıktır.
 - Üretim betiği (`scripts/fetret-harita-uret.mjs`) korunur ve genişler; üretilen dosya depoya yazılır, çalışma anında hesap yapılmaz.
 
 ### 5.2 Katmanlar (alttan üste)

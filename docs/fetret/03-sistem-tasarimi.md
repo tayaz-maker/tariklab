@@ -19,7 +19,8 @@ kayıtlardan gelir.
 4. **Belirlenimci.** Aynı tohum + aynı girdi = aynı oyun. Rastgelelik adlandırılmış alt akışlardan gelir (§11.2).
 5. **Tarih ile oyun ayrı.** `tarihRef` alanı bir oyun öğesini `data/kronoloji.json` ya da
    `data/karakterler.json` kaydına bağlar; "Tarihte" notu, güven etiketi ve kaynak oradan okunur.
-6. **Kimlikler korunur.** 18 il, 4 şehzade, 31 aktör, 9 saray kimliği değişmez (`denetim/motor.md` §8).
+6. **Kimlikler korunur.** 18 kök il, 4 şehzade, 31 aktör, 9 saray kimliği değişmez (`denetim/motor.md` §8). Aralık 2026'da
+   harita 43 ile çıktı: yeni iller bir kök ilden kesilir ve `ana` alanında kökünü taşır (K-122, K-123).
 
 ---
 
@@ -216,7 +217,8 @@ ve en çok bir **açık talebi** vardır.
 
 ## 5. İl sistemi
 
-18 il kimliği aynen kalır. Statik alanlar veri dosyasında, dinamik alanlar durumdadır.
+18 kök il kimliği aynen kalır; kesilen 25 il `ana` alanıyla köküne bağlıdır (toplam 43). Statik alanlar veri dosyasında,
+dinamik alanlar durumdadır.
 
 | Alan | Tür | Not |
 |---|---|---|
