@@ -669,7 +669,9 @@ test("yürüyüş: sefer muharebesi varış günü olur; saat ve 'mevsimi bitir'
 
 test("yürüyüş: emir yolda geri alınır; ordu yerinde kalır, ordu hakkı geri gelmez", () => {
   let d = hazirOyun({ sehzade: "isa", mod: "tarihi", tohum: "yuruyus-iptal" });
-  const e = M.eylemler(d, veri).find((x) => x.tip === "sefer");
+  // Tam emirlik bir sefer (iki küçük il ötesine): yarım emirlik seferde hakkın öbür yarısı zaten kalırdı.
+  const e = M.eylemler(d, veri).find((x) => x.tip === "sefer" && M.orduEmriPayi(d, veri, "isa", "sefer", x.hedef) === 1);
+  assert.ok(e, "tam emirlik sefer hedefi yok");
   const nereden = d.sehzadeler.isa.konum;
   d = M.oyna(d, veri, e).durum;
   d = gunGec(d, 3);
@@ -689,13 +691,13 @@ test("yürüyüş: emir yolda geri alınır; ordu yerinde kalır, ordu hakkı ge
 });
 
 test("yürüyüş: üstüne ordu yürüyen oyuncuya haber gelir; saat 'düşman sınırda' diye durur", () => {
-  // İsa açılışta Kocaeli ve Eskişehir'e sefer açabilir. Eskişehir oyuncunun (Mehmed) ili yapılır.
+  // İsa açılışta Bursa'dan Kocaeli'ye ve (kendi İznik'i üzerinden) Söğüt'e sefer açabilir. Söğüt oyuncunun (Mehmed) ili yapılır.
   const d = M.klon(hazirOyun({ sehzade: "mehmed", mod: "tarihi", tohum: "yuruyus-haber" }));
-  d.bolgeler.eskisehir.sahip = "mehmed";
+  d.bolgeler.sogut.sahip = "mehmed";
   const hedefler = seferHedefleri(d, veri, "isa").map((h) => h.bolge);
-  assert.ok(hedefler.includes("eskisehir") && hedefler.includes("kocaeli"));
+  assert.ok(hedefler.includes("sogut") && hedefler.includes("kocaeli"));
   const once = mevsimIzi(d);
-  assert.equal(yuruyusBaslat(d, veri, "isa", "sefer", "eskisehir").tamam, true);
+  assert.equal(yuruyusBaslat(d, veri, "isa", "sefer", "sogut").tamam, true);
   const kayit = d.gunluk.at(-1);
   assert.equal(kayit.tip, "yuruyus");
   assert.equal(kayit.hedef, "mehmed");

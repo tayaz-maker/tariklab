@@ -261,7 +261,7 @@
    },
    "s5": {
     "ad": "Brzeg anatolijski",
-    "aciklama": "Utrzymaj co najmniej cztery prowincje w Anatolii."
+    "aciklama": "Utrzymaj co najmniej dziesięć prowincji w Anatolii."
    },
    "s6": {
     "ad": "Serca gazi",
@@ -273,7 +273,7 @@
    },
    "s8": {
     "ad": "Emir obu brzegów",
-    "aciklama": "Utrzymaj dwadzieścia osiem prowincji."
+    "aciklama": "Utrzymaj trzydzieści cztery prowincje."
    },
    "m1": {
     "ad": "Zbierz krainę Rum",
@@ -293,7 +293,7 @@
    },
    "m5": {
     "ad": "Zbierz Anatolię",
-    "aciklama": "Utrzymaj co najmniej siedem prowincji w Anatolii."
+    "aciklama": "Utrzymaj co najmniej siedemnaście prowincji w Anatolii."
    },
    "m6": {
     "ad": "Uspokój bejliki",
@@ -369,7 +369,7 @@
    },
    "i8": {
     "ad": "Pan Anatolii",
-    "aciklama": "Utrzymaj co najmniej siedem prowincji w Anatolii."
+    "aciklama": "Utrzymaj co najmniej siedemnaście prowincji w Anatolii."
    },
    "s9": {
     "ad": "Twierdza Ankary",
@@ -671,13 +671,57 @@
     "ad": "Larisa (wschodnia Tesalia)",
     "kisa": "Larisa"
    },
+   "iznik": {
+    "ad": "İznik (Nicea, Yenişehir i İnegöl)",
+    "kisa": "İznik"
+   },
    "kocaeli": {
     "ad": "Kocaeli (Izmit)",
     "kisa": "Kocaeli"
    },
+   "akyazi": {
+    "ad": "Akyazı (dolina Sakaryi)",
+    "kisa": "Akyazı"
+   },
+   "biga": {
+    "ad": "Biga (brzeg Dardaneli)",
+    "kisa": "Biga"
+   },
+   "bergama": {
+    "ad": "Bergama (Pergamon, Edremit i Ayvalık)",
+    "kisa": "Bergama"
+   },
+   "sogut": {
+    "ad": "Söğüt (Bilecik i İnönü)",
+    "kisa": "Söğüt"
+   },
+   "eregli": {
+    "ad": "Ereğli (Heraklea, wybrzeże Morza Czarnego)",
+    "kisa": "Ereğli"
+   },
+   "kirsehir": {
+    "ad": "Kırşehir (zakole Kızılırmaku)",
+    "kisa": "Kırşehir"
+   },
+   "bozok": {
+    "ad": "Bozok (Sungurlu i Alaca)",
+    "kisa": "Bozok"
+   },
+   "corum": {
+    "ad": "Çorum (Osmancık i İskilip)",
+    "kisa": "Çorum"
+   },
+   "canik": {
+    "ad": "Canik (Samsun i Bafra)",
+    "kisa": "Canik"
+   },
    "sivas": {
-    "ad": "Tokat i Sivas",
+    "ad": "Tokat (Niksar i Turhal)",
     "kisa": "Tokat"
+   },
+   "sivaskent": {
+    "ad": "Sivas (górny Kızılırmak)",
+    "kisa": "Sivas"
    }
   },
   "bogazlar": [

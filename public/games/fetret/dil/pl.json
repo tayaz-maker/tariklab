@@ -570,7 +570,7 @@
   "v2.harita.il.huzursuzluk": "niepokoje {n}",
   "v2.harita.il.yikim": "zniszczenia {n}",
   "v2.harita.il.yarimKonak": "pół marszu",
-  "v2.harita.il.himaye": "Pod osłoną twierdzy {il} (silniejszy garnizon)",
+  "v2.harita.il.himaye": "Za twierdzą {il}: nie do zdobycia lądem, dopóki twierdza stoi",
   "v2.harita.il.teslim": "Gdy ta stolica padnie, bez walki poddadzą się: {iller}",
   "v2.harita.il.bey": "{ad}: wierność wobec ciebie {n}",
   "v2.harita.il.ordu": {
@@ -969,7 +969,7 @@
   "v2.nasil.baslik.mesruiyet": "Prawomocność",
   "v2.nasil.metin.mesruiyet": "Cztery paski u góry pokazują twoje prawo do tronu: Dynastia, Ulemowie, Gazi, Lud. Gdy spadają, bejowie się odwracają, a prowincje burzą. Najedź na nie, by zobaczyć, czemu się zmieniły.",
   "v2.nasil.baslik.ordu": "Wojsko i wyprawy",
-  "v2.nasil.metin.ordu": "Panel Wojsko pokazuje prowincje, na które możesz wyruszyć, i stosunek sił. Powyżej 1 przewagę ma atakujący. Dotknij prowincji na mapie, by zobaczyć jej stan. Małe (podzielone) prowincje to pół marszu: armia może przejść przez własną małą prowincję i ruszyć na małą prowincję za nią. Zajęcie miasteczka (małej prowincji, która nie jest stolicą) z sąsiedztwa bez walki to pół rozkazu, więc armia może w tej samej porze roku dostać jeszcze jeden; wyprawa na stolicę, bitwa w polu i oblężenie to pełne rozkazy. Obwarowana stolica osłania swoje nieobwarowane miasteczka w tych samych rękach (wzmacnia ich garnizony); gdy stolica padnie, miasteczka te poddają się bez walki. Prowincja, w której stoi twoja armia albo oddział garnizonowy, się nie poddaje. Rozbita armia wycofuje się do prowincji w sąsiednim okręgu, a nie w tym samym.",
+  "v2.nasil.metin.ordu": "Panel Wojsko pokazuje prowincje, na które możesz wyruszyć, i stosunek sił. Powyżej 1 przewagę ma atakujący. Dotknij prowincji na mapie, by zobaczyć jej stan. Małe (podzielone) prowincje to pół marszu: armia może przejść przez własną małą prowincję i ruszyć na małą prowincję za nią. Wyprawa na sąsiednią małą prowincję to pół rozkazu, więc armia może w tej samej porze roku dostać jeszcze jeden; armia, która rozpoczęła oblężenie albo została odparta, nie dostaje już rozkazu. Nieobwarowane miasteczka obwarowanej stolicy leżą za twierdzą: póki twierdza jest w tych samych rękach, nie da się ich zdobyć lądem, armia przechodzi przez nie pod twierdzę; gdy twierdza padnie, miasteczka poddają się bez walki. Prowincja, w której stoi twoja armia albo oddział garnizonowy, się nie poddaje. Rozbita armia wycofuje się do prowincji w sąsiednim okręgu, a nie w tym samym.",
   "v2.nasil.baslik.saray": "Bejowie i dwór",
   "v2.nasil.metin.saray": "Wierność bejów i wezyrów zmienia się dzięki darom, urzędom i twojej sile. Dotknij osób w panelu Dwór: kto jest z tobą, kto nie i dlaczego — tam to rozpisano.",
   "v2.nasil.baslik.amac": "Cel",

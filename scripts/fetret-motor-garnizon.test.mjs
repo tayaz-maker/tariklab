@@ -10,8 +10,9 @@ const oyun = (asker) => {
   d.bayraklar.timurAnadoluda = false;
   for (const p of veri.sehzadeSirasi) d.sehzadeler[p].emanet = false;
   d.bekleyen = [];
-  d.bolgeler.sivas.sahip = "mehmed";
-  Object.assign(d.sehzadeler.mehmed, { konum: "sivas", asker });
+  // Mehmed Ankara'nın komşusu Bozok'tadır (Ankara ailesinin kasabası, burada Mehmed'in elinde).
+  d.bolgeler.bozok.sahip = "mehmed";
+  Object.assign(d.sehzadeler.mehmed, { konum: "bozok", asker });
   return d;
 };
 
@@ -21,9 +22,12 @@ test("sahipsiz ilin garnizonu surdan, taban nöbetçiden ve yerli halktan oluşu
     if (b.sahip || b.asi) continue;
     const g = garnizonGucu(d, veri, id);
     const il = veri.bolge[id];
-    const beklenen = b.kale * SAHIPSIZ.sur + SAHIPSIZ.taban + il.insan * SAHIPSIZ.halk * (1 - 0.08 * b.yikim);
+    // Merkezde (kök il) ailenin sahipsiz kasabalarının halkı da kaleye sığınır.
+    const aile = veri.bolgeSirasi.filter((x) => veri.bolge[x].kok === il.kok);
+    const insan = il.kok === id ? aile.filter((x) => x === id || (!d.bolgeler[x].sahip && !d.bolgeler[x].asi)).reduce((t, x) => t + veri.bolge[x].insan, 0) : il.insan;
+    const beklenen = b.kale * SAHIPSIZ.sur + SAHIPSIZ.taban + insan * SAHIPSIZ.halk * (1 - 0.08 * b.yikim);
     assert.ok(Math.abs(g.toplam - beklenen) < 0.06, `${id}: ${g.toplam} ~ ${beklenen}`);
-    assert.equal(g.kalemler.length, 2, `${id}: iki kalem (hisar erleri, yerli halk)`);
+    assert.equal(g.kalemler.length, 2, `${id}: iki kalem (hisar erleri, yerli halk); sahipsiz ilde kale himayesi yok`);
     assert.ok(Math.abs(g.kalemler.reduce((t, k) => t + k.deger, 0) - g.toplam) < 0.11, `${id}: kalemler toplamı verir`);
   }
   assert.ok(!d.bolgeler.ankara.sahip, "Ankara oyun başında sahipsiz");
@@ -54,5 +58,7 @@ test("zayıf ordu sahipsiz Ankara'yı alamaz; alan ordunun kaybı güç oranına
   const basabas = kayipOrani(36);
   const ezici = kayipOrani(120);
   assert.ok(basabas.kayip > ezici.kayip, `başa baş alış daha pahalı (${basabas.kayip} > ${ezici.kayip})`);
-  assert.ok(basabas.kayip <= SAHIPSIZ.kayipTavan + 0.02 && ezici.kayip >= SAHIPSIZ.kayipTaban - 0.02, "kayıp taban ile tavan arasında");
+  // Kayıp ilin payıyla ölçeklenir (Ankara, ailesinin yarıdan biraz fazlasıdır).
+  const pay = veri.bolge.ankara.pay;
+  assert.ok(basabas.kayip <= SAHIPSIZ.kayipTavan * pay + 0.02 && ezici.kayip >= SAHIPSIZ.kayipTaban * pay - 0.02, "kayıp taban ile tavan arasında");
 });

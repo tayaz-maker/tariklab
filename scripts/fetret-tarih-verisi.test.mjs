@@ -146,10 +146,15 @@ test("kart metinleri veri olarak güvenli: talimat, kod ya da bağlantı içermi
   }
 });
 
-test("oyun verisi: 32 il (on sekiz eski ilin bölünmüş hâli), iki yaka, boğazlar, saraylar, hedef ağaçları ve siyasetler", () => {
-  assert.equal(oyun.bolgeler.length, 32);
+test("oyun verisi: 43 il (on sekiz eski ilin bölünmüş hâli), iki yaka, boğazlar, saraylar, hedef ağaçları ve siyasetler", () => {
+  assert.equal(oyun.bolgeler.length, 43);
   assert.equal(oyun.bolgeler.filter((b) => b.yaka === "rumeli").length, 24);
-  assert.equal(oyun.bolgeler.filter((b) => b.yaka === "anadolu").length, 8);
+  assert.equal(oyun.bolgeler.filter((b) => b.yaka === "anadolu").length, 19);
+  // Anadolu aileleri: Bursa ve İznik 10 gelir, 6 insan; Amasya, Çorum ve Canik 6 gelir, 7 insan.
+  const toplam = (kok) => oyun.bolgeler.filter((b) => (b.ana ?? b.id) === kok).reduce((t, b) => [t[0] + b.gelir, t[1] + b.insan], [0, 0]);
+  assert.deepEqual(toplam("bursa"), [10, 6]);
+  assert.deepEqual(toplam("amasya"), [6, 7]);
+  assert.deepEqual(toplam("ankara"), [5, 5]);
   // On sekiz kök il: her bölünmüş il bir kök ile bağlıdır; ailenin gelir ve insan toplamı bölünmeden önceki ildir
   // (Edirne ve Trakya 9 gelir, 7 insan), payların toplamı 1'dir.
   assert.equal(oyun.bolgeler.filter((b) => b.ana === undefined).length, 18);

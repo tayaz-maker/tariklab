@@ -14,7 +14,7 @@
     "araziCarpani": 1.15,
     "orduTavaniTaban": 14,
     "orduTavaniInsan": 6,
-    "surgunOrduTavani": 24,
+    "surgunOrduTavani": 28,
     "askerBirimi": "yüz kişilik bölük"
   },
   "bolgeler": [
@@ -278,82 +278,203 @@
       "id": "bursa",
       "ad": "Bursa",
       "yaka": "anadolu",
-      "gelir": 10,
-      "insan": 6,
+      "gelir": 7.5,
+      "insan": 4,
       "kale": 3,
       "arazi": "ova",
       "payitaht": true,
       "kisa": "Bursa"
     },
     {
+      "id": "iznik",
+      "ad": "İznik (Yenişehir ve İnegöl)",
+      "yaka": "anadolu",
+      "gelir": 2.5,
+      "insan": 2,
+      "kale": 1,
+      "arazi": "ova",
+      "kisa": "İznik",
+      "ana": "bursa"
+    },
+    {
       "id": "kocaeli",
       "ad": "Kocaeli (İzmit)",
       "yaka": "anadolu",
-      "gelir": 4,
-      "insan": 4,
+      "gelir": 2.5,
+      "insan": 2.5,
       "kale": 2,
       "arazi": "kiyi",
       "kisa": "Kocaeli"
     },
     {
+      "id": "akyazi",
+      "ad": "Akyazı (Sakarya boyu)",
+      "yaka": "anadolu",
+      "gelir": 1.5,
+      "insan": 1.5,
+      "kale": 1,
+      "arazi": "ova",
+      "kisa": "Akyazı",
+      "ana": "kocaeli"
+    },
+    {
       "id": "karesi",
       "ad": "Karesi (Balıkesir)",
       "yaka": "anadolu",
-      "gelir": 5,
-      "insan": 5,
+      "gelir": 2.5,
+      "insan": 2.5,
       "kale": 2,
       "arazi": "kiyi",
       "kisa": "Karesi"
     },
     {
+      "id": "biga",
+      "ad": "Biga (Çanakkale yakası)",
+      "yaka": "anadolu",
+      "gelir": 1,
+      "insan": 1,
+      "kale": 1,
+      "arazi": "kiyi",
+      "kisa": "Biga",
+      "ana": "karesi"
+    },
+    {
+      "id": "bergama",
+      "ad": "Bergama (Edremit ve Ayvalık)",
+      "yaka": "anadolu",
+      "gelir": 1.5,
+      "insan": 1.5,
+      "kale": 1,
+      "arazi": "kiyi",
+      "kisa": "Bergama",
+      "ana": "karesi"
+    },
+    {
       "id": "eskisehir",
       "ad": "Sultanönü (Eskişehir)",
       "yaka": "anadolu",
-      "gelir": 3,
-      "insan": 4,
+      "gelir": 2,
+      "insan": 2.5,
       "kale": 1,
       "arazi": "ova",
       "kisa": "Sultanönü"
     },
     {
+      "id": "sogut",
+      "ad": "Söğüt (Bilecik ve İnönü)",
+      "yaka": "anadolu",
+      "gelir": 1,
+      "insan": 1.5,
+      "kale": 1,
+      "arazi": "dag",
+      "kisa": "Söğüt",
+      "ana": "eskisehir"
+    },
+    {
       "id": "bolu",
       "ad": "Bolu",
       "yaka": "anadolu",
-      "gelir": 3,
-      "insan": 4,
+      "gelir": 2,
+      "insan": 2.5,
       "kale": 1,
       "arazi": "dag",
       "kisa": "Bolu"
     },
     {
+      "id": "eregli",
+      "ad": "Ereğli (Karadeniz kıyısı)",
+      "yaka": "anadolu",
+      "gelir": 1,
+      "insan": 1.5,
+      "kale": 1,
+      "arazi": "kiyi",
+      "kisa": "Ereğli",
+      "ana": "bolu"
+    },
+    {
       "id": "ankara",
       "ad": "Ankara",
       "yaka": "anadolu",
-      "gelir": 5,
-      "insan": 5,
+      "gelir": 3,
+      "insan": 2.5,
       "kale": 3,
       "arazi": "ova",
       "kisa": "Ankara"
     },
     {
+      "id": "kirsehir",
+      "ad": "Kırşehir (Kızılırmak kavsi)",
+      "yaka": "anadolu",
+      "gelir": 1,
+      "insan": 1.5,
+      "kale": 1,
+      "arazi": "ova",
+      "kisa": "Kırşehir",
+      "ana": "ankara"
+    },
+    {
+      "id": "bozok",
+      "ad": "Bozok (Sungurlu ve Alaca)",
+      "yaka": "anadolu",
+      "gelir": 1,
+      "insan": 1,
+      "kale": 1,
+      "arazi": "dag",
+      "kisa": "Bozok",
+      "ana": "ankara"
+    },
+    {
       "id": "amasya",
       "ad": "Amasya",
       "yaka": "anadolu",
-      "gelir": 6,
-      "insan": 7,
+      "gelir": 3,
+      "insan": 3.5,
       "kale": 3,
       "arazi": "dag",
       "kisa": "Amasya"
     },
     {
-      "id": "sivas",
-      "ad": "Tokat ve Sivas",
+      "id": "corum",
+      "ad": "Çorum (Osmancık ve İskilip)",
       "yaka": "anadolu",
-      "gelir": 5,
-      "insan": 7,
+      "gelir": 1.5,
+      "insan": 2,
+      "kale": 1,
+      "arazi": "dag",
+      "kisa": "Çorum",
+      "ana": "amasya"
+    },
+    {
+      "id": "canik",
+      "ad": "Canik (Samsun ve Bafra)",
+      "yaka": "anadolu",
+      "gelir": 1.5,
+      "insan": 1.5,
+      "kale": 1,
+      "arazi": "kiyi",
+      "kisa": "Canik",
+      "ana": "amasya"
+    },
+    {
+      "id": "sivas",
+      "ad": "Tokat (Niksar ve Turhal)",
+      "yaka": "anadolu",
+      "gelir": 3,
+      "insan": 4,
       "kale": 2,
       "arazi": "dag",
       "kisa": "Tokat"
+    },
+    {
+      "id": "sivaskent",
+      "ad": "Sivas (Yukarı Kızılırmak)",
+      "yaka": "anadolu",
+      "gelir": 2,
+      "insan": 3,
+      "kale": 1,
+      "arazi": "dag",
+      "kisa": "Sivas",
+      "ana": "sivas"
     }
   ],
   "komsuluk": [
@@ -531,6 +652,10 @@
     ],
     [
       "bursa",
+      "iznik"
+    ],
+    [
+      "bursa",
       "kocaeli"
     ],
     [
@@ -538,16 +663,52 @@
       "karesi"
     ],
     [
-      "bursa",
-      "eskisehir"
+      "iznik",
+      "kocaeli"
+    ],
+    [
+      "iznik",
+      "akyazi"
+    ],
+    [
+      "iznik",
+      "sogut"
     ],
     [
       "kocaeli",
+      "akyazi"
+    ],
+    [
+      "akyazi",
       "eskisehir"
     ],
     [
-      "kocaeli",
+      "akyazi",
+      "sogut"
+    ],
+    [
+      "akyazi",
       "bolu"
+    ],
+    [
+      "akyazi",
+      "eregli"
+    ],
+    [
+      "karesi",
+      "biga"
+    ],
+    [
+      "karesi",
+      "bergama"
+    ],
+    [
+      "biga",
+      "bergama"
+    ],
+    [
+      "eskisehir",
+      "sogut"
     ],
     [
       "eskisehir",
@@ -555,26 +716,66 @@
     ],
     [
       "bolu",
+      "eregli"
+    ],
+    [
+      "bolu",
       "ankara"
     ],
     [
       "ankara",
-      "amasya"
+      "kirsehir"
     ],
     [
       "ankara",
+      "bozok"
+    ],
+    [
+      "kirsehir",
+      "bozok"
+    ],
+    [
+      "kirsehir",
+      "sivaskent"
+    ],
+    [
+      "bozok",
+      "amasya"
+    ],
+    [
+      "bozok",
+      "corum"
+    ],
+    [
+      "bozok",
       "sivas"
+    ],
+    [
+      "bozok",
+      "sivaskent"
+    ],
+    [
+      "amasya",
+      "corum"
+    ],
+    [
+      "amasya",
+      "canik"
     ],
     [
       "amasya",
       "sivas"
+    ],
+    [
+      "sivas",
+      "sivaskent"
     ]
   ],
   "bogazlar": [
     {
       "uclar": [
         "gelibolu",
-        "karesi"
+        "biga"
       ],
       "ad": "Çanakkale Boğazı",
       "donanmaYeter": true
@@ -640,8 +841,10 @@
     "germiyan": {
       "komsu": [
         "bursa",
+        "iznik",
         "karesi",
-        "eskisehir"
+        "eskisehir",
+        "sogut"
       ],
       "gecis": [
         "karaman",
@@ -656,8 +859,12 @@
     "candar": {
       "komsu": [
         "bolu",
+        "eregli",
         "ankara",
-        "amasya"
+        "bozok",
+        "amasya",
+        "corum",
+        "canik"
       ],
       "gecis": [
         "germiyan",
@@ -671,7 +878,8 @@
     "karaman": {
       "komsu": [
         "eskisehir",
-        "ankara"
+        "ankara",
+        "kirsehir"
       ],
       "gecis": [
         "germiyan",
@@ -695,7 +903,8 @@
     },
     "saruhan": {
       "komsu": [
-        "karesi"
+        "karesi",
+        "bergama"
       ],
       "gecis": [
         "germiyan",
@@ -717,7 +926,7 @@
     },
     "dulkadir": {
       "komsu": [
-        "sivas"
+        "sivaskent"
       ],
       "gecis": [
         "karaman",
@@ -1659,7 +1868,7 @@
         "kosul": {
           "durum": "hukumdar",
           "sahipSayisi": {
-            "enAz": 32
+            "enAz": 43
           },
           "mesruiyetEnAz": {
             "hanedan": 45,
@@ -1705,7 +1914,10 @@
         "saray": null,
         "bolgeler": [
           "amasya",
-          "sivas"
+          "corum",
+          "canik",
+          "sivas",
+          "sivaskent"
         ],
         "mesruiyet": {
           "hanedan": 46,
@@ -1739,7 +1951,7 @@
         "kosul": {
           "durum": "hukumdar",
           "sahipSayisi": {
-            "enAz": 32
+            "enAz": 43
           },
           "mesruiyetEnAz": {
             "hanedan": 45,
@@ -1807,14 +2019,14 @@
       },
       "anaHedef": {
         "ad": "İki yakanın tahtı",
-        "aciklama": "Edirne elindeyken 29 il tut: sürgünden gelen şehzade ülkenin fiilî sahibi olur.",
+        "aciklama": "Edirne elindeyken 36 il tut: sürgünden gelen şehzade ülkenin fiilî sahibi olur.",
         "kosul": {
           "durum": "hukumdar",
           "sahip": [
             "edirne"
           ],
           "sahipSayisi": {
-            "enAz": 29
+            "enAz": 36
           }
         },
         "etiket": "alternatif",
@@ -1854,7 +2066,10 @@
         "saray": null,
         "bolgeler": [
           "bursa",
-          "karesi"
+          "iznik",
+          "karesi",
+          "biga",
+          "bergama"
         ],
         "mesruiyet": {
           "hanedan": 50,
@@ -1884,14 +2099,14 @@
       },
       "anaHedef": {
         "ad": "İki yakanın tahtı",
-        "aciklama": "Bursa elindeyken 25 il tut: en zayıf başlayan şehzade ülkenin fiilî sahibi olur.",
+        "aciklama": "Bursa elindeyken 36 il tut: en zayıf başlayan şehzade ülkenin fiilî sahibi olur.",
         "kosul": {
           "durum": "hukumdar",
           "sahip": [
             "bursa"
           ],
           "sahipSayisi": {
-            "enAz": 25
+            "enAz": 36
           }
         },
         "etiket": "alternatif",
@@ -3203,11 +3418,11 @@
       "id": "s5",
       "sehzade": "suleyman",
       "ad": "Anadolu yakası",
-      "aciklama": "Anadolu'da en az dört il tut.",
+      "aciklama": "Anadolu'da en az on il tut.",
       "kosul": {
         "sahipSayisi": {
           "yaka": "anadolu",
-          "enAz": 4
+          "enAz": 10
         }
       },
       "odul": {
@@ -3273,10 +3488,10 @@
       "id": "s8",
       "sehzade": "suleyman",
       "ad": "İki yakanın emiri",
-      "aciklama": "Yirmi sekiz il tut.",
+      "aciklama": "Otuz dört il tut.",
       "kosul": {
         "sahipSayisi": {
-          "enAz": 28
+          "enAz": 34
         }
       },
       "odul": {
@@ -3413,11 +3628,11 @@
       "id": "m5",
       "sehzade": "mehmed",
       "ad": "Anadolu'yu topla",
-      "aciklama": "Anadolu'da en az yedi il tut.",
+      "aciklama": "Anadolu'da en az on yedi il tut.",
       "kosul": {
         "sahipSayisi": {
           "yaka": "anadolu",
-          "enAz": 7
+          "enAz": 17
         }
       },
       "odul": {
@@ -3951,11 +4166,11 @@
       "id": "i8",
       "sehzade": "isa",
       "ad": "Anadolu'nun efendisi",
-      "aciklama": "Anadolu'da en az yedi il tut.",
+      "aciklama": "Anadolu'da en az on yedi il tut.",
       "kosul": {
         "sahipSayisi": {
           "yaka": "anadolu",
-          "enAz": 7
+          "enAz": 17
         }
       },
       "odul": {
@@ -4427,7 +4642,7 @@
           "ozet": "Rumeli'nin ve devlet erkânının sahibi; Edirne'de. En güçlü başlar, en çok düşmanı o toplar."
         },
         "mehmed": {
-          "rozet": "orta",
+          "rozet": "zor",
           "ozet": "Amasya-Tokat'ta, Rum vilayetinin Türkmen beyleri arasında. Küçük başlar, sağlam büyür."
         },
         "musa": {
@@ -4439,15 +4654,28 @@
           "ozet": "Bursa ve Karesi'de; iki ağabeyin arasında sıkışmış. Tarihte ilk elenen kardeş."
         }
       },
+      "ahitler": [
+        {
+          "a": "suleyman",
+          "b": "isa",
+          "tur": "saldirmazlik",
+          "sure": 8,
+          "kaynak": [
+            "TDV-FETRET",
+            "KURE-ISA"
+          ],
+          "not": "Süleyman 1403'te İsa'yı Mehmed'e karşı destekledi (tarih kaydı isa_doner); oyun bunu iki yıllık saldırmazlık ahdiyle açar."
+        }
+      ],
       "olcum": {
         "oyun": 300,
         "tohum": "dogrulama",
         "komut": "node scripts/fetret-denge.mjs --senaryo tarihi --oyun 300 --tohum dogrulama",
         "zafer": {
-          "suleyman": 29,
-          "mehmed": 29,
-          "musa": 6.3,
-          "isa": 5.3
+          "suleyman": 21.4,
+          "mehmed": 16.7,
+          "musa": 8,
+          "isa": 7.7
         }
       }
     },
@@ -4492,8 +4720,8 @@
             "mesruiyet": {
               "hanedan": 60,
               "ulema": 54,
-              "gazi": 36,
-              "halk": 50
+              "gazi": 33,
+              "halk": 47
             }
           }
         },
@@ -4506,7 +4734,10 @@
             "saray": null,
             "bolgeler": [
               "amasya",
-              "sivas"
+              "corum",
+              "canik",
+              "sivas",
+              "sivaskent"
             ],
             "mesruiyet": {
               "hanedan": 46,
@@ -4539,8 +4770,8 @@
             "mesruiyet": {
               "hanedan": 40,
               "ulema": 40,
-              "gazi": 66,
-              "halk": 54
+              "gazi": 42,
+              "halk": 44
             }
           }
         },
@@ -4553,17 +4784,25 @@
             "saray": null,
             "bolgeler": [
               "bursa",
-              "karesi",
+              "iznik",
               "kocaeli",
+              "akyazi",
+              "karesi",
+              "biga",
+              "bergama",
               "eskisehir",
+              "sogut",
+              "bolu",
+              "eregli",
               "ankara",
-              "bolu"
+              "kirsehir",
+              "bozok"
             ],
             "mesruiyet": {
               "hanedan": 56,
               "ulema": 50,
-              "gazi": 44,
-              "halk": 50
+              "gazi": 56,
+              "halk": 58
             }
           }
         }
@@ -4575,10 +4814,10 @@
         "hedefTuttu": false,
         "komut": "node scripts/fetret-denge.mjs --senaryo alternatif --oyun 300 --tohum bin",
         "zafer": {
-          "suleyman": 20.7,
-          "mehmed": 16.3,
-          "musa": 24.7,
-          "isa": 14
+          "suleyman": 24.3,
+          "mehmed": 18,
+          "musa": 27.3,
+          "isa": 20.7
         }
       }
     }

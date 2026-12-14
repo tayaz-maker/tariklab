@@ -1115,8 +1115,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         kucuk: (t.konak ?? 1) < 1,
         // Bu il (bölünmüş bir ilin merkezi) düşerse direnmeden teslim olacak sursuz çevre iller.
         teslim: typeof motor.teslimOlacaklar === "function" ? motor.teslimOlacaklar(durum, veri, id).map((x) => ilAdi(x)) : [],
-        // Surlu merkezin koruduğu sursuz kasaba: garnizonuna merkezin hisar erleri katılır.
-        himaye: typeof motor.himayeMerkezi === "function" ? ilAdi(motor.himayeMerkezi(durum, veri, id)) : null,
+        // Kalenin ardındaki kasaba: surlu merkezi aynı elde durdukça karadan sefer açılmaz (ordu kaleye yürür).
+        himaye: typeof motor.kaleArdinda === "function" ? ilAdi(motor.kaleArdinda(durum, veri, id)) : null,
         huzursuzluk: b.huzursuzluk ? yuvarla(b.huzursuzluk) : 0,
         yikim: b.yikim ? yuvarla(b.yikim) : 0,
         bey: beyD?.hayatta && p ? { ad: ad(bey), sadakat: Math.round(beyD.sadakat[p]) } : null,

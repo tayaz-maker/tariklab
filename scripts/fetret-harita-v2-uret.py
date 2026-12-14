@@ -185,12 +185,12 @@ yer_n = lambda ad: Point(izdus(*YER[ad]))
 # Beypazarı Karaman'ın ayrık parçasıdır (Eskişehir-Ankara ve Ankara-Bolu sınırları kesilmez), Kayseri'nin kuzeyinde
 # Dulkadir'in ince bir şeridi kalır (Karaman Sivas'a değmez). Bu aktarımların bütün yeni kenarları "yaklaşık"tır.
 AKTARIM = [
-    ("candar", ("ankara",), Polygon([(836, 438), (895, 436), (886, 478), (862, 509), (850, 509), (841, 482)]), ("Çankırı", "Kalecik"), ()),
+    ("candar", ("ankara", "bozok"), Polygon([(836, 438), (895, 436), (886, 478), (862, 509), (850, 509), (841, 482)]), ("Çankırı", "Kalecik"), ()),
     ("karaman", ("eskisehir", "ankara"), Polygon([(733, 592), (733, 560), (738, 544), (752, 541), (761, 550), (761, 592)]), ("Sivrihisar",), ()),
     ("karaman", ("ankara",), yer_n("Beypazarı").buffer(8, quad_segs=6), ("Beypazarı",), ("bolu", "eskisehir")),
-    ("karaman", ("dulkadir",), Polygon([(962, 599), (970, 600.5), (978, 604.5), (981, 622), (966, 628), (960, 612)]), ("Kayseri",), ("sivas",)),
+    ("karaman", ("dulkadir",), Polygon([(962, 599), (970, 600.5), (978, 604.5), (981, 622), (966, 628), (960, 612)]), ("Kayseri",), ("sivaskent", "kirsehir")),
 ]
-YAKLASIK_BOLGE = ("selanik", "bizans", "sivas", "silistre")  # bütün sınırları yaklaşık (Fable 1, 2, 7, 9)
+YAKLASIK_BOLGE = ("selanik", "bizans", "sivas", "sivaskent", "silistre")  # bütün sınırları yaklaşık (Fable 1, 2, 7, 9)
 
 # --- Elle çizilmiş görünüm: iç sınırlara düzgün, küçük bir kıvrım (kıyılar gerçek kalır) ---
 rng = np.random.default_rng(1402)
@@ -274,7 +274,7 @@ for alan_, _, _, kasabalar in AKTARIM:
 for ad, alan_ in (("Kastamonu", "candar"), ("Tosya", "candar"), ("Tokat", "sivas"), ("İzmir", "aydin")):
     if not nihai[alan_].contains(yer_n(ad)):
         raise SystemExit(f"{ad} {alan_} içinde değil")
-if shapely.intersection(nihai["karaman"].boundary, nihai["sivas"].boundary, grid_size=IZGARA).length > 0:
+if shapely.intersection(nihai["karaman"].boundary, nihai["sivaskent"].boundary, grid_size=IZGARA).length > 0:
     raise SystemExit("Karaman Sivas'a değiyor")
 
 
@@ -554,8 +554,9 @@ cikti = {
 }
 # --- Tarih denetiminin görünüm alanları (yalnız yeni anahtarlar; eski haritanın alanları aynen kalır) ---
 nokta_ = lambda ad: [round(v, 1) for v in izdus(*YER[ad])]
-cikti["iller"]["sivas"]["merkez"] = {"ad": "Tokat", "nokta": nokta_("Tokat")}  # Fable 7
+# Fable 7: eski "Tokat ve Sivas" ili ikiye bölündü; `sivas` kimliği Tokat yöresidir (şehri Tokat), Sivas ayrı ildir.
 cikti["iller"]["sivas"]["belirsiz"] = True
+cikti["iller"]["sivaskent"]["belirsiz"] = True
 cikti["iller"]["silistre"]["belirsiz"] = True  # Fable 9
 cikti["ulkeler"]["atina"]["gorunenAd"] = "Atina"  # Fable 11
 cikti["ulkeler"]["hamid_teke"]["gorunenAd"] = "Hamid"  # Fable 3, 5
@@ -573,7 +574,6 @@ next(y_ for y_ in cikti["denizYollari"] if y_["ad"] == "Boğaz geçidi")["not"] 
 # Yer adları (Fable 13; "İstanbul" eski veride). Kosmidion İstanbul'a, İnceğiz Bizans etiketine bu ölçekte biner; Çamurlu'nun
 # yeri depodaki kaynaklarda yok: alınmadı. lod: 1 orta, 2 yakın ayrıntı düzeyinde görünür.
 cikti["yerler"] = [
-    {"ad": "İznik", "nokta": nokta_("İznik"), "lod": 1},
     {"ad": "Yenişehir", "nokta": nokta_("Yenişehir"), "lod": 2},
     {"ad": "Ulubat", "nokta": nokta_("Ulubat"), "lod": 2},
     {"ad": "İzmir", "nokta": nokta_("İzmir"), "lod": 1, "not": "Aşağı kale Aralık 1402'ye kadar Rodos şövalyelerinde; 1404'ten sonra Cüneyd'in"},
