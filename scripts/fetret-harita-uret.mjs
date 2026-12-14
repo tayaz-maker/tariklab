@@ -245,7 +245,8 @@ const H = {
 
   // --- Orta Balkan ve Tuna
   uskup_sirbistan: ['UAS', [20.9, 42.1], [21.3, 42.25], [21.8, 42.3], 'SUS'],
-  uskup_sofya: ['SUS', [22.7, 42.3], [23.1, 42.1], [23.6, 41.85], 'P'],
+  // Köstendil (22.69, 42.28) Üsküp yakasında kalır: çizgi kasabanın kuzeyinden geçer.
+  uskup_sofya: ['SUS', [22.75, 42.45], [23.2, 42.2], [23.6, 41.85], 'P'],
   sofya_sirbistan: ['SUS', [22.45, 42.6], [22.55, 43.0], 'V3'],
   nigbolu_sirbistan: ['V3', [22.38, 43.6], [22.42, 43.95], 'W'],
   nigbolu_sofya: ['V3', [22.85, 43.3], [23.1, 43.2], [23.6, 43.0], 'F3'],
@@ -360,6 +361,56 @@ const ULKELER = {
   mora: { ad: 'Mora', tur: 'cevre', halkalar: [['kiyi_mora', 'atina_mora']] },
 };
 
+// ---------------------------------------------------------------------------
+// İL BÖLMELERİ (harita genişletmesi, Aralık 2026). On sekiz büyük il, dönemin kaza ve uç merkezlerine göre daha küçük
+// illere bölünür. Her satır bir ili iki ucu o ilin sınırında olan bir iç hatla keser: `ana` eski il, `yeni` kesilen
+// parça (yeni ilin şehri hangi yanda kalıyorsa o yan), `hat` kesim çizgisi (boylam-enlem; ilk ve son nokta ana ilin
+// sınırındadır, sınır üstünde değilse en yakın kenara oturtulur), `sehir` yeni ilin merkezi. Sıra önemlidir: sonraki
+// kesim, öncekinin bıraktığı parçayı keser. 1402'nin kaza sınırları kaynaklarda çizili değildir: bu iç hatların HEPSİ
+// yaklaşıktır (haritada kesik-noktalı çizilir; fetret-harita-v2-uret.py `ana` alanına bakar). Merkezler ve hangi
+// kasabanın hangi yanda kaldığı dönemin bilinen yerleşimlerine göredir (Edirne, Dimetoka, Vize, Yanbolu, Eski Zağra,
+// Tırnova, Vidin, Varna, Köstendil, Pirlepe, Gümülcine, Yenice-i Vardar, Yenişehir-i Fener).
+const BOLMELER = [
+  // --- Edirne ve Trakya: Yanbolu (kuzey, Tunca boyu ve Burgaz kıyısı), Vize (Istranca ve Karadeniz kıyısı),
+  //     Dimetoka (aşağı Meriç ve Rodoplar), Çorlu (Marmara kıyısı ve İstanbul yolu)
+  { ana: 'edirne', yeni: 'yanbolu', sehir: ['Yanbolu', [26.51, 42.48]],
+    hat: [[25.95, 42.1], [26.45, 42.17], [27.0, 42.13], [27.4, 42.08], [27.85, 42.1]] },
+  { ana: 'edirne', yeni: 'vize', sehir: ['Vize', [27.77, 41.57]],
+    hat: [[27.0, 42.13], [26.98, 41.8], [27.05, 41.5], [27.5, 41.42], [27.95, 41.38], [28.3, 41.5]] },
+  { ana: 'edirne', yeni: 'dimetoka', sehir: ['Dimetoka', [26.5, 41.35]],
+    hat: [[27.05, 41.5], [26.8, 41.5], [26.45, 41.52], [26.1, 41.6], [25.9, 41.75], [25.5, 41.95]] },
+  { ana: 'dimetoka', yeni: 'corlu', sehir: ['Çorlu', [27.8, 41.16]],
+    hat: [[27.05, 41.5], [27.25, 41.2], [27.15, 40.97], [26.95, 40.86]] },
+  // --- Filibe: Eski Zağra (doğu, Tunca'nın yukarısı)
+  { ana: 'filibe', yeni: 'zagra', sehir: ['Eski Zağra', [25.63, 42.43]],
+    hat: [[25.2, 42.75], [25.05, 42.45], [25.2, 42.15], [25.72, 42.02]] },
+  // --- Niğbolu ve Tuna boyu: Vidin (batı), Tırnova (doğu)
+  // Vidin ve Varna'nın işareti kıyıdan bir parmak içeridedir (şehirler kıyıda; işaret sınır çizgisine binmesin).
+  { ana: 'nigbolu', yeni: 'vidin', sehir: ['Vidin', [22.78, 43.9]],
+    hat: [[23.6, 43.78], [23.4, 43.45], [23.3, 43.12]] },
+  { ana: 'nigbolu', yeni: 'tirnova', sehir: ['Tırnova', [25.63, 43.08]],
+    hat: [[25.15, 43.67], [25.1, 43.3], [25.05, 42.95], [24.95, 42.75]] },
+  // --- Silistre ve Dobruca: Dobruca (kuzey), Varna (güney kıyısı)
+  { ana: 'silistre', yeni: 'dobruca', sehir: ['Babadağ', [28.72, 44.9]],
+    hat: [[27.6, 44.2], [28.0, 44.0], [28.3, 43.85], [28.58, 43.82]] },
+  { ana: 'silistre', yeni: 'varna', sehir: ['Varna', [27.8, 43.22]],
+    hat: [[28.0, 44.0], [27.6, 43.6], [27.3, 43.3], [27.2, 43.0], [27.35, 42.84]] },
+  // --- Üsküp uçları: Köstendil (doğu, Vardar'ın ötesi), Pirlepe (güneybatı)
+  { ana: 'uskup', yeni: 'kostendil', sehir: ['Köstendil', [22.69, 42.28]],
+    hat: [[22.0, 42.32], [21.95, 42.0], [21.95, 41.65], [22.2, 41.35], [22.45, 41.17]] },
+  { ana: 'uskup', yeni: 'pirlepe', sehir: ['Pirlepe', [21.55, 41.35]],
+    hat: [[20.5, 41.6], [21.0, 41.6], [21.5, 41.55], [21.95, 41.65]] },
+  // --- Serez ve Makedonya: Gümülcine (Karasu'nun doğusu)
+  { ana: 'serez', yeni: 'gumulcine', sehir: ['Gümülcine', [25.4, 41.12]],
+    hat: [[24.75, 40.86], [24.6, 41.15], [24.5, 41.45], [24.5, 41.56]] },
+  // --- Selanik: Vardar (ırmağın batısı: Yenice-i Vardar, Vodina, Karaferye)
+  { ana: 'selanik', yeni: 'vardar', sehir: ['Yenice', [22.41, 40.79]],
+    hat: [[22.72, 40.56], [22.6, 40.8], [22.5, 41.0], [22.62, 41.19]] },
+  // --- Tırhala (Tesalya): Yenişehir-i Fener (doğu ovası ve kıyı)
+  { ana: 'tirhala', yeni: 'yenisehir', sehir: ['Yenişehir', [22.42, 39.64]],
+    hat: [[22.0, 40.07], [22.05, 39.7], [22.1, 39.3], [22.05, 39.0], [22.2, 38.92]] },
+];
+
 const ADALAR = [
   { ad: 'Girit', noktalar: [[23.55, 35.6], [23.8, 35.55], [24.02, 35.52], [24.2, 35.55], [24.47, 35.38], [24.8, 35.42],
     [25.13, 35.34], [25.5, 35.3], [25.72, 35.2], [26.1, 35.22], [26.3, 35.3], [26.25, 35.08], [25.75, 35.0],
@@ -407,7 +458,7 @@ const NEHIRLER = [
 
 const BOGAZLAR = [
   { ad: 'Çanakkale Boğazı', uclar: ['gelibolu', 'karesi'], cizgi: ['GK', 'KC'] },
-  { ad: 'İstanbul Boğazı', uclar: ['edirne', 'kocaeli'], cizgi: [[29.03, 41.17], [29.13, 41.16]] },
+  { ad: 'İstanbul Boğazı', uclar: ['corlu', 'kocaeli'], cizgi: [[29.03, 41.17], [29.13, 41.16]] },
 ];
 
 // Deniz yolları: bir sarayın bir ile karadan değil denizden ulaştığı bağlar (oyun_verisi.json > saraylar.*.denizle).
@@ -437,16 +488,118 @@ function noktaCoz(o) {
   return o;
 }
 
+const ayni = (a, b) => a[0] === b[0] && a[1] === b[1];
+
+// Bölünmüş hatlar: bir hattın ortasına düğüm konunca hat iki parçaya ayrılır; eski ad parçaların sırasını tutar.
+// Eski adı kullanan bütün halkalar (komşu il ve ülkeler, nehirler) yeni düğümü kendiliğinden paylaşır.
+const HAT_PARCA = {};
+const cevir = (ad) => (ad.startsWith('-') ? ad.slice(1) : `-${ad}`);
+/** Yönlü bir hat adını bölünmez (atom) hatların yönlü listesine açar. */
+function atomlar(ad) {
+  const ters = ad.startsWith('-');
+  const ad0 = ters ? ad.slice(1) : ad;
+  if (!HAT_PARCA[ad0]) return [ad];
+  const liste = HAT_PARCA[ad0].flatMap(atomlar);
+  return ters ? liste.reverse().map(cevir) : liste;
+}
+
 function hatNoktalari(ad) {
   const ters = ad.startsWith('-');
   const ad0 = ters ? ad.slice(1) : ad;
+  if (HAT_PARCA[ad0]) {
+    const n = [];
+    for (const a of atomlar(ad0)) for (const q of hatNoktalari(a)) if (!n.length || !ayni(n[n.length - 1], q)) n.push(q);
+    return ters ? n.reverse() : n;
+  }
   const h = H[ad0];
   if (!h) throw new Error(`Bilinmeyen hat: ${ad0}`);
   const n = h.map(noktaCoz);
   return ters ? n.slice().reverse() : n;
 }
 
-const ayni = (a, b) => a[0] === b[0] && a[1] === b[1];
+/** Noktanın bir doğru parçasına uzaklığı ve parçadaki en yakın nokta (boylam-enlem düzleminde). */
+function parcayaUzaklik(p, a, b) {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const l2 = dx * dx + dy * dy;
+  const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0;
+  const q = [a[0] + t * dx, a[1] + t * dy];
+  return { d: Math.hypot(p[0] - q[0], p[1] - q[1]), q };
+}
+
+/** Atom hattı verilen noktada ikiye böler; düğümün kesin yerini döndürür (var olan köşeye yakınsa o köşe). */
+function hatBol(ad0, nokta) {
+  const n = H[ad0].map(noktaCoz);
+  let yer = null;
+  for (let i = 1; i < n.length - 1; i++) if (Math.hypot(n[i][0] - nokta[0], n[i][1] - nokta[1]) < 0.02) yer = { i, q: n[i], var: true };
+  if (!yer) {
+    let en = Infinity;
+    for (let i = 0; i < n.length - 1; i++) {
+      const { d, q } = parcayaUzaklik(nokta, n[i], n[i + 1]);
+      if (d < en) {
+        en = d;
+        yer = { i: i + 1, q: [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000], var: false };
+      }
+    }
+    if (en > 0.05) throw new Error(`${ad0}: kesim ucu (${nokta}) hatta değil (uzaklık ${en.toFixed(3)})`);
+  }
+  const bas = yer.var ? n.slice(0, yer.i + 1) : [...n.slice(0, yer.i), yer.q];
+  const son = yer.var ? n.slice(yer.i) : [yer.q, ...n.slice(yer.i)];
+  H[`${ad0}~a`] = bas;
+  H[`${ad0}~b`] = son;
+  HAT_PARCA[ad0] = [`${ad0}~a`, `${ad0}~b`];
+  return yer.q;
+}
+
+/** Halkadaki (atom listesi) düğüm yerini bulur: o noktada başlayan atomun sırası; yoksa -1. */
+function dugumSirasi(atomListesi, nokta) {
+  return atomListesi.findIndex((a) => Math.hypot(hatNoktalari(a)[0][0] - nokta[0], hatNoktalari(a)[0][1] - nokta[1]) < 0.02);
+}
+
+/** Kesim ucunu ilin halkasında düğüm yapar (gerekirse en yakın atom hattı böler); düğümün kesin yerini döndürür. */
+function ucuOturt(ana, nokta) {
+  for (;;) {
+    const liste = ILLER[ana].halkalar[0].flatMap(atomlar);
+    const i = dugumSirasi(liste, nokta);
+    if (i >= 0) return hatNoktalari(liste[i])[0];
+    let en = null;
+    for (const a of liste) {
+      const n = hatNoktalari(a);
+      for (let k = 0; k < n.length - 1; k++) {
+        const { d } = parcayaUzaklik(nokta, n[k], n[k + 1]);
+        if (!en || d < en.d) en = { d, a: a.startsWith('-') ? a.slice(1) : a };
+      }
+    }
+    nokta = hatBol(en.a, nokta);
+  }
+}
+
+/** Bir ili iç hatla ikiye keser (BOLMELER). */
+function ilBol({ ana, yeni, hat, sehir }) {
+  if (!ILLER[ana]) throw new Error(`Bilinmeyen il: ${ana}`);
+  if (ILLER[yeni]) throw new Error(`İl zaten var: ${yeni}`);
+  const A = ucuOturt(ana, hat[0]);
+  const B = ucuOturt(ana, hat[hat.length - 1]);
+  const hatAdi = `${ana}_${yeni}`;
+  H[hatAdi] = [A, ...hat.slice(1, -1), B];
+  const liste = ILLER[ana].halkalar[0].flatMap(atomlar);
+  const i = dugumSirasi(liste, A);
+  const j = dugumSirasi(liste, B);
+  const dondur = (bas, son) => {
+    const parca = [];
+    for (let k = bas; k !== son; k = (k + 1) % liste.length) parca.push(liste[k]);
+    return parca;
+  };
+  const birinci = [...dondur(i, j), `-${hatAdi}`]; // A'dan B'ye sınır boyunca, sonra hat boyunca geri
+  const ikinci = [...dondur(j, i), hatAdi];
+  const icinde = (halka, nokta) => noktaIcinde(nokta, halkaKur(halka, yeni));
+  const yeniBirincide = icinde(birinci, sehir[1]);
+  if (yeniBirincide === icinde(ikinci, sehir[1])) throw new Error(`${yeni}: şehir iki parçadan tam birinde olmalı`);
+  const [yeniHalka, anaHalka] = yeniBirincide ? [birinci, ikinci] : [ikinci, birinci];
+  if (!icinde(anaHalka, ILLER[ana].sehir[1])) throw new Error(`${ana}: şehri ${yeni} iline düşüyor`);
+  ILLER[yeni] = { halkalar: [yeniHalka], sehir, ana: ILLER[ana].ana ?? ana };
+  ILLER[ana].halkalar = [anaHalka];
+}
 
 function halkaKur(hatlar, sahip) {
   const sonuc = [];
@@ -548,7 +701,12 @@ function yaziKutusu(ad, harfPx) {
 
 // ---------------------------------------------------------------------------
 
+let bolundu = false;
 export function haritaUret() {
+  if (!bolundu) {
+    for (const b of BOLMELER) ilBol(b);
+    bolundu = true;
+  }
   const oyun = JSON.parse(readFileSync(path.join(KOK, 'public/games/fetret/veri/oyun_verisi.json'), 'utf8'));
   const ilAdi = Object.fromEntries(oyun.bolgeler.map((b) => [b.id, b.ad.replace(/\s*\(.*\)$/, '')]));
   const harita = {
@@ -571,6 +729,8 @@ export function haritaUret() {
       etiket: etiketNoktasi(halkalar[0], ...yaziKutusu(ilAdi[id] || id, 7), [sehirNokta]),
       sehir: { ad: t.sehir[0], nokta: sehirNokta },
     };
+    // Bölünmüş il: hangi eski ilden kesildiği (iç sınırların "yaklaşık" çizilmesi ve eski kayıtların göçü için).
+    if (t.ana) harita.iller[id].ana = t.ana;
   }
   for (const [id, t] of Object.entries(ULKELER)) {
     const halkalar = t.halkalar.map((h) => izdusHalka(halkaKur(h, id)));

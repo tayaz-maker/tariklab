@@ -204,10 +204,10 @@ test("komşuluk: il-il ve saray-il komşuluğu geometriden yeniden hesaplanınca
 test("komşuluk: denetim bozulmayı yakalar (bozma testleri)", () => {
   // 1) Bir ili uzağa taşı: komşulukları kaybolur.
   const b1 = kopya(YENI);
-  b1.iller.edirne.yol = "M10 10l5 0 0 5 -5 0z";
+  b1.iller.corlu.yol = "M10 10l5 0 0 5 -5 0z";
   const f1 = komsulukFarki(b1, OYUN);
-  assert.ok(f1.eksik.includes("edirne~gelibolu") && f1.eksik.includes("edirne~filibe"), JSON.stringify(f1));
-  assert.ok(f1.saray.some((s) => s.startsWith("bizans")), "Bizans'ın Edirne komşuluğu da kaybolmalı");
+  assert.ok(f1.eksik.includes("corlu~gelibolu") && f1.eksik.includes("corlu~vize"), JSON.stringify(f1));
+  assert.ok(f1.saray.some((s) => s.startsWith("bizans")), "Bizans'ın Çorlu komşuluğu da kaybolmalı");
   // 2) Gelibolu'ya Karesi'nin çokgenini ekle: boğazın karşısıyla sahte kara komşuluğu doğar.
   const b2 = kopya(YENI);
   b2.iller.gelibolu.yol += b2.iller.karesi.yol;
@@ -215,11 +215,11 @@ test("komşuluk: denetim bozulmayı yakalar (bozma testleri)", () => {
   assert.ok(f2.fazla.includes("bursa~gelibolu"), JSON.stringify(f2));
   // 3) Oyun verisinden bir komşuluk sil: haritada fazla kalır.
   const o3 = kopya(OYUN);
-  o3.komsuluk = o3.komsuluk.filter(([a, b]) => !(a === "edirne" && b === "gelibolu"));
-  assert.deepEqual(komsulukFarki(YENI, o3).fazla, ["edirne~gelibolu"]);
+  o3.komsuluk = o3.komsuluk.filter(([a, b]) => !(a === "corlu" && b === "gelibolu"));
+  assert.deepEqual(komsulukFarki(YENI, o3).fazla, ["corlu~gelibolu"]);
 });
 
-test("komşuluk: boğaz kıyıları (Gelibolu-Karesi, Edirne-Kocaeli) arasında kara teması yok", () => {
+test("komşuluk: boğaz kıyıları (Gelibolu-Karesi, Çorlu-Kocaeli) arasında kara teması yok", () => {
   const ortak = ortakSinirlar(Object.fromEntries(Object.entries(YENI.iller).map(([k, v]) => [k, v.yol])));
   for (const b of OYUN.bogazlar) assert.equal(ortak.get([...b.uclar].sort().join("~")) || 0, 0, `${b.ad} karadan geçilebiliyor`);
 });

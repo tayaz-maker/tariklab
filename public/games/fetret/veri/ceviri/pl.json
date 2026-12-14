@@ -273,7 +273,7 @@
    },
    "s8": {
     "ad": "Emir obu brzegów",
-    "aciklama": "Utrzymaj czternaście prowincji."
+    "aciklama": "Utrzymaj dwadzieścia osiem prowincji."
    },
    "m1": {
     "ad": "Zbierz krainę Rum",
@@ -337,7 +337,7 @@
    },
    "u8": {
     "ad": "Pan obu brzegów",
-    "aciklama": "Utrzymaj sześć prowincji w Rumelii i jedną w Anatolii."
+    "aciklama": "Utrzymaj czternaście prowincji w Rumelii i jedną w Anatolii."
    },
    "i1": {
     "ad": "Utrzymaj Bursę",
@@ -576,8 +576,24 @@
   },
   "bolgeler": {
    "edirne": {
-    "ad": "Edirne i Tracja",
+    "ad": "Edirne (Adrianopol)",
     "kisa": "Edirne"
+   },
+   "dimetoka": {
+    "ad": "Didymoteicho (dolna Marica i Rodopy)",
+    "kisa": "Didymoteicho"
+   },
+   "vize": {
+    "ad": "Vize (Kırkkilise i Strandża)",
+    "kisa": "Vize"
+   },
+   "corlu": {
+    "ad": "Çorlu (wybrzeże Marmara)",
+    "kisa": "Çorlu"
+   },
+   "yanbolu": {
+    "ad": "Jamboł (dolina Tundży)",
+    "kisa": "Jamboł"
    },
    "gelibolu": {
     "ad": "Gallipoli",
@@ -587,33 +603,73 @@
     "ad": "Filibe (Płowdiw)",
     "kisa": "Filibe"
    },
+   "zagra": {
+    "ad": "Stara Zagora (Kazanłyk)",
+    "kisa": "Stara Zagora"
+   },
    "sofya": {
     "ad": "Sofia",
     "kisa": "Sofia"
    },
    "nigbolu": {
-    "ad": "Nikopol i Naddunaje",
+    "ad": "Nikopol (Plewen i Naddunaje)",
     "kisa": "Nikopol"
    },
+   "vidin": {
+    "ad": "Widyń",
+    "kisa": "Widyń"
+   },
+   "tirnova": {
+    "ad": "Tyrnowo (Ruse)",
+    "kisa": "Tyrnowo"
+   },
    "silistre": {
-    "ad": "Sylistra i Dobrudża",
+    "ad": "Sylistra (Szumen)",
     "kisa": "Sylistra"
+   },
+   "varna": {
+    "ad": "Warna (wybrzeże Bałcziku)",
+    "kisa": "Warna"
+   },
+   "dobruca": {
+    "ad": "Dobrudża (Babadag)",
+    "kisa": "Dobrudża"
    },
    "uskup": {
     "ad": "Pogranicze Skopje",
     "kisa": "Skopje"
    },
+   "pirlepe": {
+    "ad": "Prilep (Bitola)",
+    "kisa": "Prilep"
+   },
+   "kostendil": {
+    "ad": "Kiustendił (Sztip)",
+    "kisa": "Kiustendił"
+   },
    "serez": {
-    "ad": "Seres i Macedonia",
+    "ad": "Seres (Drama)",
     "kisa": "Seres"
+   },
+   "gumulcine": {
+    "ad": "Komotini (Ksanti)",
+    "kisa": "Komotini"
    },
    "selanik": {
     "ad": "Saloniki",
     "kisa": "Saloniki"
    },
+   "vardar": {
+    "ad": "Równina Wardaru (Janitsa i Edessa)",
+    "kisa": "Wardar"
+   },
    "tirhala": {
-    "ad": "Trikala (Tesalia)",
+    "ad": "Trikala (zachodnia Tesalia)",
     "kisa": "Trikala"
+   },
+   "yenisehir": {
+    "ad": "Larisa (wschodnia Tesalia)",
+    "kisa": "Larisa"
    },
    "kocaeli": {
     "ad": "Kocaeli (Izmit)",
@@ -4564,8 +4620,8 @@
     "kaynakNotu": "Mircza zajął w 1388 część Dobrudży, a w 1390 Sylistrę, i tytułował się 'panem Drǎstǎr' (TDV-SILISTRE, TDV-DOBRUCA); pokonany przez Bajazyda, porzucił ten region (TDV-DOBRUCA). W zamęcie po bitwie pod Ankarą znów wkroczył do Dobrudży (TDV-DOBRUCA), odzyskał Sylistrę i trzymał ją aż do śmierci w 1418; Mehmed Czelebi odzyskał Sylistrę i Dobrudżę dopiero wiosną 1419 (TDV-SILISTRE). WP-MIRCEA pisze, że jego władza nad Dobrudżą została przywrócona w 1404. Udokumentowane: przejście Sylistry w ręce Mirczy i to, że Osmanowie nie zdołali jej odzyskać w okresie bezkrólewia. Fikcja: poselstwo, targi i obietnica przyjaźni dana w zamian.",
     "secenekler": {
      "birak": {
-      "metin": "Zostaw Sylistrę Mirczy",
-      "sonuc": "Zostawiłeś Sylistrę Mirczy; hospodar dał słowo przyjaźni."
+      "metin": "Zostaw Sylistrę i Dobrudżę Mirczy",
+      "sonuc": "Zostawiłeś Sylistrę i Dobrudżę Mirczy; hospodar dał słowo przyjaźni."
      },
      "tahkim": {
       "metin": "Wyślij do Sylistry wojsko i zapasy",

@@ -501,7 +501,7 @@ export function panellerKur(A, B) {
       !o.orduHakki && !o.yuruyus && !A.ustCubuk().bekleyen ? h("p", { class: "v2-panel-not" }, m("panel.ordu.yurudu")) : null,
       seferler.length ? bolum(m("panel.ordu.seferler", { n: seferler.length }), h("ul", { class: "v2-pano" }, seferler)) : null,
       digerOrdu.length ? bolum(m("panel.ordu.hucum"), digerOrdu.map((e) => is(e))) : null,
-      intikal.length ? bolum(m("panel.ordu.yurut"), h("div", { class: "v2-is-dizi" }, intikal.map((e) => is(e, { metin: `${A.ilBilgisi(e.ham.hedef)?.ad?.split(" ve ")[0] ?? e.metin}${o.gun("intikal", e.ham.hedef) ? ` · ${m("panel.gun", n_(o.gun("intikal", e.ham.hedef)))}` : ""}`, sinif: "v2-is-kucuk" })))) : null,
+      intikal.length ? bolum(m("panel.ordu.yurut"), h("div", { class: "v2-is-dizi" }, intikal.map((e) => is(e, { metin: `${A.ilBilgisi(e.ham.hedef)?.kisa ?? e.metin}${o.gun("intikal", e.ham.hedef) ? ` · ${m("panel.gun", n_(o.gun("intikal", e.ham.hedef)))}` : ""}`, sinif: "v2-is-kucuk" })))) : null,
       o.kusatmalar.length ? bolum(m("panel.ordu.kusatmalar"), h("ul", { class: "v2-satirlar" }, o.kusatmalar.map((k) => h("li", {}, h("div", { class: "v2-satir-ust" }, h("strong", {}, k.bolgeAd), h("span", { class: ["v2-cip", k.benim ? "v2-cip-iyi" : "v2-cip-kotu"] }, k.benim ? m("panel.ordu.senKusatiyorsun") : m("panel.il.kusatan", { ad: k.kimAd }))), h("div", { class: "v2-olcek-satir" }, h("span", { class: "sayi" }, yuzdeYaz(k.yuzde)), olcek(k.yuzde, { ton: k.benim ? "iyi" : "kotu" })))))) : null,
       // Muhafız kolları: illerde bırakılan birlikler; ordu kendi ilindeyken kol bırakılır ya da orduya katılır.
       o.kollar.length || tip("kolAyir", "kolTopla").length

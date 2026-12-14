@@ -196,6 +196,25 @@ export function bolgeleri(durum, sahip) {
   return Object.keys(durum.bolgeler).filter((b) => durum.bolgeler[b].sahip === sahip);
 }
 
+/**
+ * Ülkenin büyüklüğü: tutulan illerin pay toplamı (bölünmemiş il 1; bölünmüş bir ilin parçaları birlikte 1 eder).
+ * Geniş ülkenin tahsilat kaybı, garnizon yükü, bırakılan müfreze ve "kim daha büyük" karşılaştırmaları bunu kullanır;
+ * hedeflerdeki "şu kadar il tut" koşulları gerçek il sayısını sayar.
+ */
+export function ulkeBuyuklugu(durum, veri, sahip) {
+  let t = 0;
+  for (const b of Object.keys(durum.bolgeler)) if (durum.bolgeler[b].sahip === sahip) t += veri?.bolge?.[b]?.pay ?? 1;
+  return Math.round(t * 1000) / 1000;
+}
+
+/**
+ * Bir ilin payıyla ölçeklenmiş etki (onda bire yuvarlanır): il almanın, yitirmenin ve ayaklanmanın bedelleri küçük
+ * ilde küçüktür; bölünmüş bir ilin bütün parçaları için toplam, bölünmeden önceki tek ilin bedeline eşittir.
+ */
+export function ilOlcegi(veri, bolgeId, n) {
+  return Math.round(n * (veri?.bolge?.[bolgeId]?.pay ?? 1) * 10) / 10 + 0;
+}
+
 export function mevsimNo(durum) {
   return durum.tur % 4;
 }

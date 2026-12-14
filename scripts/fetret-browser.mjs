@@ -182,7 +182,7 @@ async function oyunuOyna(oyun) {
   await s.waitForSelector('body[data-ekran="oyun"]');
   assert.equal((await durum()).oyuncu, oyun.sehzade);
   assert.equal(await s.locator("[data-mesruiyet]").count(), 4, "dört meşruiyet çubuğu görünmeli");
-  assert.equal(await s.locator(".harita [data-il]").count(), 18, "haritada 18 il çizili olmalı");
+  assert.equal(await s.locator(".harita [data-il]").count(), veri.bolgeSirasi.length, "haritada her il çizili olmalı");
   // İstanbul simgesi ve adı haritada; minyatür dokusu (kıyı çizgisi, kâğıt lifi, cetvel) çizili ve tıklamayı tutmuyor.
   assert.equal(await s.locator('.harita [data-sehir="istanbul"]').count(), 1, "haritada İstanbul simgesi olmalı");
   assert.equal(await s.locator('.harita [data-yazi="istanbul"]').innerText().catch(() => s.locator('.harita [data-yazi="istanbul"]').textContent()), "İstanbul");

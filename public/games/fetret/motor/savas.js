@@ -2,7 +2,7 @@ import { etkenCarpani } from "./olay.js";
 import { ileti, kalemAdi, red } from "./ileti.js";
 import { sans, sinirla, zarAralik } from "./rng.js";
 import {
-  kolAskeri, kollariDuzelt, ahitBul, bolgeleri, gunlugeYaz, icerde, kinEkle, kisMi, kusatmasi, makamBecerisi, makamSahibi, mesruiyetEkle, ozellikVar, siyasetCarpani, taraftarlar, kinTabanli,
+  kolAskeri, kollariDuzelt, ahitBul, bolgeleri, ulkeBuyuklugu, ilOlcegi, gunlugeYaz, icerde, kinEkle, kisMi, kusatmasi, makamBecerisi, makamSahibi, mesruiyetEkle, ozellikVar, siyasetCarpani, taraftarlar, kinTabanli,
 } from "./durum.js";
 import { aktorSahada, bogazAcik, hafizaEkle, lutufEkle } from "./sadakat.js";
 import { esirDus, surguneGit, tutsaklariSal } from "./kardes.js";
@@ -39,13 +39,9 @@ function gecOyunPayi(durum, veri) {
 }
 
 /** İki kardeşin tuttuğu iller arasında a'nın payı ile b'nin payı arasındaki fark (-1 ... 1). */
-function ilPayiFarki(durum, a, b) {
-  let na = 0;
-  let nb = 0;
-  for (const il of Object.values(durum.bolgeler)) {
-    if (il.sahip === a) na += 1;
-    else if (il.sahip === b) nb += 1;
-  }
+function ilPayiFarki(durum, veri, a, b) {
+  const na = ulkeBuyuklugu(durum, veri, a);
+  const nb = ulkeBuyuklugu(durum, veri, b);
   return na + nb ? (na - nb) / (na + nb) : 0;
 }
 
@@ -62,8 +58,8 @@ export function birlikPuani(durum, p) {
  * ÇÖZÜLME: iki kardeş meydanda karşılaşınca itibarı düşük olanın askerinin bir kısmı dağılır, yarısı karşı safa geçer.
  * (Tarihte 1411'de Süleyman'ın, 1413'te Musa'nın ordusu böyle çözüldü.) Zar yoktur: fark neyse o olur.
  */
-export function cozulme(durum, a, b) {
-  const hakimiyet = Math.max(0, durum.tur - SAVAS.hakimiyetBaslangic) * SAVAS.hakimiyetArtis * ilPayiFarki(durum, a, b);
+export function cozulme(durum, a, b, veri = null) {
+  const hakimiyet = Math.max(0, durum.tur - SAVAS.hakimiyetBaslangic) * SAVAS.hakimiyetArtis * ilPayiFarki(durum, veri, a, b);
   const fark = birlikPuani(durum, a) - birlikPuani(durum, b) + hakimiyet;
   if (Math.abs(fark) <= SAVAS.cozulmeEsigi) return null;
   const oran = Math.min(SAVAS.cozulmeEnCok, (Math.abs(fark) - SAVAS.cozulmeEsigi) / 100);
@@ -74,8 +70,8 @@ export function cozulme(durum, a, b) {
 }
 
 /** Çözülmeyi geçici olarak uygulayıp verilen hesabı yapar, sonra orduları eski hâline döndürür (tahminler için). */
-function cozulmeyle(durum, a, b, hesap) {
-  const c = cozulme(durum, a, b);
+function cozulmeyle(durum, veri, a, b, hesap) {
+  const c = cozulme(durum, a, b, veri);
   if (!c) return hesap(null);
   const x = durum.sehzadeler[c.kimden];
   const y = durum.sehzadeler[c.kime];
@@ -163,6 +159,22 @@ function kolGucu(durum, p, bolgeId) {
   return n ? n * (0.8 + s.mesruiyet.gazi / 250 + s.mesruiyet.halk / 500) : 0;
 }
 
+/**
+ * KALE HİMAYESİ (harita genişletmesi). Bölünmüş bir ilin surlu merkezi (kale 2+), aynı elde duran sursuz kasabalarını
+ * (kale en çok 1) kendi hisar erleriyle korur: kasabanın garnizonuna merkezin suru başına `surBasina` güç eklenir.
+ * Böylece büyük kalenin çevresi, harita inceldi diye kolay lokma olmaz: önce kale düşürülür, sonra çevre teslim olur
+ * (teslimOlacaklar). Merkez sursuzsa ya da başka eldeyse himaye yoktur. Döner: himaye eden merkezin kimliği ya da null.
+ */
+export const HIMAYE = { surBasina: 5 };
+export function himayeMerkezi(durum, veri, bolgeId) {
+  const t = veri.bolge[bolgeId];
+  if (!t || t.kok === bolgeId) return null;
+  const b = durum.bolgeler[bolgeId];
+  const k = durum.bolgeler[t.kok];
+  if (b.asi || k.asi || b.kale > 1 || k.kale < 2 || !b.sahip || b.sahip !== k.sahip || !durum.sehzadeler[b.sahip] || durum.kusatmalar[t.kok]) return null;
+  return t.kok;
+}
+
 /** Ordusu başka yerde olan (ya da içeride kapalı kalan) şehzadenin ilini savunan garnizonun gücü. */
 export function garnizonGucu(durum, veri, bolgeId) {
   const b = durum.bolgeler[bolgeId];
@@ -192,7 +204,7 @@ export function garnizonGucu(durum, veri, bolgeId) {
   const halk = il.insan * 0.8 * (1 - 0.08 * b.yikim);
   g += halk;
   kalemler.push({ ...kalemAdi(ileti("d.savas.yerliHalkVeHisar")), deger: yuvarla(halk) });
-  const n = bolgeleri(durum, sahip).length;
+  const n = ulkeBuyuklugu(durum, veri, sahip);
   const iceride = icerde(durum, sahip) === bolgeId;
   const mufreze = iceride ? s.asker * 0.8 * (0.8 + s.mesruiyet.gazi / 250 + s.mesruiyet.halk / 500) : (s.asker * 0.12) / (1 + 0.1 * Math.max(0, n - 3));
   g += mufreze;
@@ -213,12 +225,22 @@ export function garnizonGucu(durum, veri, bolgeId) {
     g += kol;
     kalemler.push({ ...kalemAdi(ileti("d.savas.muhafizKolu")), deger: yuvarla(kol) });
   }
+  const merkez = himayeMerkezi(durum, veri, bolgeId);
+  if (merkez) {
+    const himaye = durum.bolgeler[merkez].kale * HIMAYE.surBasina;
+    g += himaye;
+    kalemler.push({ ...kalemAdi(ileti("d.savas.kaleHimayesi", { il: veri.bolge[merkez].kisa })), deger: yuvarla(himaye) });
+  }
   let c = 1;
   if (veri.sehzade[sahip].yurt.includes(bolgeId)) c *= yurtCarpani(durum, veri);
   if (il.arazi === "dag") c *= veri.sabit.araziCarpani;
   if (Math.abs(c - 1) > 0.005) kalemler.push({ ...kalemAdi(ileti("d.savas.yurtVeAraziUstunlugu")), carpan: Math.round(c * 100) / 100 });
   return { toplam: yuvarla(g * c), kalemler };
 }
+
+/** Seferin menzili (konak): komşu il her zaman menzildedir; kendi küçük ilinden geçilerek iki küçük il ötesine de yürünür. */
+export const SEFER_MENZILI = 1;
+const KONAK_PAYI = 1e-9;
 
 /**
  * Ordunun bu mevsim yürüyebileceği sefer hedefleri.
@@ -231,7 +253,7 @@ export function seferHedefleri(durum, veri, p) {
   const ice = icerde(durum, p);
   if (ice) return [{ bolge: ice, bogaz: null, tur: "huruc", ahit: false }];
   const hedefler = new Map();
-  const ekle = (id, bogaz) => {
+  const ekle = (id, bogaz, konak = 1) => {
     if (bogaz && !bogazAcik(durum, veri, p, bogaz)) return;
     const b = durum.bolgeler[id];
     const kusatma = durum.kusatmalar[id];
@@ -241,10 +263,21 @@ export function seferHedefleri(durum, veri, p) {
       tur = "yardim";
     } else if (kusatma) return; // başkasının (ya da kendi) kuşatması sürüyor: buraya yeni sefer açılmaz
     const ahit = Boolean(b.sahip && durum.sehzadeler[b.sahip] && b.sahip !== p && ahitBul(durum, p, b.sahip));
-    if (!hedefler.has(id) || (hedefler.get(id).bogaz && !bogaz)) hedefler.set(id, { bolge: id, bogaz: bogaz?.ad ?? null, tur, ahit });
+    const eski = hedefler.get(id);
+    if (!eski || (eski.bogaz && !bogaz) || (Boolean(eski.bogaz) === Boolean(bogaz) && konak < eski.konak - KONAK_PAYI)) hedefler.set(id, { bolge: id, bogaz: bogaz?.ad ?? null, tur, ahit, konak });
   };
   if (s.durum === "hukumdar" && s.konum) {
-    for (const k of veri.komsu[s.konum]) ekle(k.id, k.bogaz);
+    for (const k of veri.komsu[s.konum]) ekle(k.id, k.bogaz, veri.bolge[k.id].konak);
+    // Bir konaklık sefer menzili: ordu kendi kuşatmasız küçük ilinden geçip onun ötesindeki küçük ile de yürür
+    // (iki yarım konak = eski haritanın bir konağı). Boğaz yalnız doğrudan komşuya geçilir.
+    for (const k of veri.komsu[s.konum]) {
+      if (k.bogaz || durum.bolgeler[k.id].sahip !== p || durum.bolgeler[k.id].asi || durum.kusatmalar[k.id]) continue;
+      for (const k2 of veri.komsu[k.id]) {
+        if (k2.bogaz || k2.id === s.konum) continue;
+        const konak = veri.bolge[k.id].konak + veri.bolge[k2.id].konak;
+        if (konak <= SEFER_MENZILI + KONAK_PAYI) ekle(k2.id, null, konak);
+      }
+    }
   } else if (s.durum === "surgun" && veri.saray[s.saray]) {
     // Sürgün, ev sahibinin gönlü varsa onun sınırından sefere çıkar; ev sahibinin kendi iline el uzatamaz.
     // Rehine (emanet) şehzade hiçbir yere yürüyemez.
@@ -253,47 +286,117 @@ export function seferHedefleri(durum, veri, p) {
   return [...hedefler.values()];
 }
 
-/** Ordunun savaşmadan yürüyebileceği iller: kendi illeri üzerinden en çok iki konak. */
-export function intikalHedefleri(durum, veri, p) {
+/** Bir mevsimde ordunun kendi illeri arasında yürüyebileceği yol (konak). Bölünmüş il yarım konaktır. */
+export const INTIKAL_MENZILI = 2;
+
+/**
+ * Ordunun savaşmadan yürüyebileceği iller ve yolun uzunluğu: kendi illeri üzerinden en çok `INTIKAL_MENZILI` konak.
+ * Her ilin yol payı `veri.bolge[il].konak`tır (bölünmemiş il 1, bölünmüş il 0,5): küçük illerde ordu bir emirle dört il
+ * öteye kadar gider. Döner: Map(il → { konak, bogaz }), `bogaz` yolun bir boğazdan geçip geçmediğidir.
+ */
+export function intikalYollari(durum, veri, p) {
   const s = durum.sehzadeler[p];
-  if (!s.hayatta || s.durum !== "hukumdar" || !s.konum || icerde(durum, p)) return [];
+  const yollar = new Map();
+  if (!s.hayatta || s.durum !== "hukumdar" || !s.konum || icerde(durum, p)) return yollar;
   const benim = new Set(bolgeleri(durum, p).filter((b) => !durum.kusatmalar[b]));
-  const uzaklik = new Map([[s.konum, 0]]);
-  const kuyruk = [s.konum];
-  while (kuyruk.length) {
-    const simdi = kuyruk.shift();
+  const uzaklik = new Map([[s.konum, { konak: 0, bogaz: false }]]);
+  const bekleyen = [s.konum];
+  // Küçük çizge: en kısa yol için sıradaki en yakın il seçilir (Dijkstra).
+  while (bekleyen.length) {
+    bekleyen.sort((a, b) => uzaklik.get(a).konak - uzaklik.get(b).konak);
+    const simdi = bekleyen.shift();
     const d = uzaklik.get(simdi);
-    if (d >= 2) continue;
+    if (d.konak >= INTIKAL_MENZILI - KONAK_PAYI) continue;
     for (const k of veri.komsu[simdi]) {
-      if (!benim.has(k.id) || uzaklik.has(k.id)) continue;
+      if (!benim.has(k.id)) continue;
       if (k.bogaz && !bogazAcik(durum, veri, p, k.bogaz)) continue;
-      uzaklik.set(k.id, d + 1);
-      kuyruk.push(k.id);
+      const konak = d.konak + veri.bolge[k.id].konak;
+      if (konak > INTIKAL_MENZILI + KONAK_PAYI) continue;
+      const eski = uzaklik.get(k.id);
+      if (eski && eski.konak <= konak + KONAK_PAYI) continue;
+      uzaklik.set(k.id, { konak, bogaz: d.bogaz || Boolean(k.bogaz) });
+      if (!eski) bekleyen.push(k.id);
     }
   }
   uzaklik.delete(s.konum);
-  return [...uzaklik.keys()];
+  return uzaklik;
+}
+
+/** Ordunun savaşmadan yürüyebileceği iller (intikalYollari'nın il listesi). */
+export function intikalHedefleri(durum, veri, p) {
+  return [...intikalYollari(durum, veri, p).keys()];
+}
+
+/**
+ * Bir ordu emrinin mevsimlik ordu hakkından harcadığı pay: bölünmüş bir ile sefer ya da yarım konaklık yürüyüş
+ * yarım hak, ötekiler tam hak. Yarım hak harcayan ordu aynı mevsimde bir emir daha alabilir.
+ */
+export function orduEmriPayi(durum, veri, p, tip, hedef) {
+  if (tip === "sefer") {
+    const h = seferHedefleri(durum, veri, p).find((x) => x.bolge === hedef);
+    // Boğaz geçişi ve kaleden çıkış her zaman tam emirdir. Bölünmüş ilin merkezine (kök il) sefer de tam emirdir:
+    // merkez düşünce çevresi teslim olur, bu bir mevsimin işidir; yarım emir yalnız kasabalar (kesilen küçük iller) içindir.
+    const kucuk = veri.bolge[hedef].kok !== hedef;
+    return h && h.tur !== "huruc" && !h.bogaz && kucuk && durum.sehzadeler[p].durum === "hukumdar" && h.konak <= 0.5 + KONAK_PAYI ? 0.5 : 1;
+  }
+  if (tip === "intikal") {
+    const y = intikalYollari(durum, veri, p).get(hedef);
+    return y && !y.bogaz && y.konak <= 0.5 + KONAK_PAYI ? 0.5 : 1;
+  }
+  return 1;
 }
 
 /** Ordunun duruşu: saldırıya uğrayan komşu ile yardıma koşup koşmayacağını belirler. */
 export const DURUSLAR = ["karsila", "temkinli", "bekle"];
-export const DURUS_ADI = { karsila: "Karşıla (komşu ile her saldırıda koş)", temkinli: "Temkinli (ezilmeyeceksen koş)", bekle: "Bekle (yerinden kıpırdama)" };
+export const DURUS_ADI = { karsila: "Karşıla (bir konak içindeki ile her saldırıda koş)", temkinli: "Temkinli (ezilmeyeceksen koş)", bekle: "Bekle (yerinden kıpırdama)" };
 
 /**
  * KARŞILAMA: ordular birbirini görmezden gelemez. Saldırıya uğrayan ilin sahibi, ordusu komşu bir kendi ilindeyse
  * ve başka bir kuşatmaya bağlı değilse, saldıranı o ilde karşılar; çarpışma meydan muharebesine döner.
  * "Temkinli" duruşta ordu ancak ezilmeyecekse koşar (başkent ve yurt için daha çok göze alır).
  */
+/**
+ * İki il arasında en çok `menzil` konaklık yol var mı? Yol, girilen her ilin konağıyla ölçülür (bölünmüş il 0,5):
+ * komşu il her zaman menzildedir; iki küçük il öteye de bir konakta varılır. Boğaz yalnız doğrudan komşuya geçilir
+ * (açıksa). `yalnizKendi`: ara iller şehzadenin kuşatmasız kendi illeri olmalı (ordu kendi toprağından yürür).
+ */
+export function konakIcinde(durum, veri, p, nereden, nereye, { yalnizKendi = false, menzil = 1 } = {}) {
+  if (nereden === nereye) return true;
+  const dogrudan = veri.komsu[nereden].find((k) => k.id === nereye);
+  if (dogrudan) return !dogrudan.bogaz || bogazAcik(durum, veri, p, dogrudan.bogaz);
+  const uzaklik = new Map([[nereden, 0]]);
+  const bekleyen = [nereden];
+  while (bekleyen.length) {
+    bekleyen.sort((a, b) => uzaklik.get(a) - uzaklik.get(b));
+    const simdi = bekleyen.shift();
+    const d = uzaklik.get(simdi);
+    for (const k of veri.komsu[simdi]) {
+      if (k.bogaz) continue;
+      const konak = d + veri.bolge[k.id].konak;
+      if (konak > menzil + KONAK_PAYI || (uzaklik.get(k.id) ?? Infinity) <= konak + KONAK_PAYI) continue;
+      if (k.id === nereye) return true;
+      if (yalnizKendi && (durum.bolgeler[k.id].sahip !== p || durum.kusatmalar[k.id])) continue;
+      if (!uzaklik.has(k.id)) bekleyen.push(k.id);
+      uzaklik.set(k.id, konak);
+    }
+  }
+  return false;
+}
+
+/** Ordunun karşılamaya yetiştiği yol: kendi illeri üzerinden bir konak (komşu il ya da iki küçük il ötesi). */
+export const KARSILAMA_MENZILI = 1;
+
 export function karsilar(durum, veri, q, p, bolgeId) {
   const d = durum.sehzadeler[q];
   if (!d.hayatta || d.durum !== "hukumdar" || !d.konum || d.konum === bolgeId || d.asker < EN_AZ_SEFER_ASKERI) return false;
   if (d.durus === "bekle" || icerde(durum, q) || kusatmasi(durum, q) || durum.bolgeler[d.konum].sahip !== q) return false;
-  const yol = veri.komsu[d.konum].find((k) => k.id === bolgeId);
-  if (!yol || (yol.bogaz && !bogazAcik(durum, veri, q, yol.bogaz))) return false;
+  if (!konakIcinde(durum, veri, q, d.konum, bolgeId, { yalnizKendi: true, menzil: KARSILAMA_MENZILI })) return false;
   if (d.durus === "karsila") return true;
   const S = muharebeGucu(durum, veri, p, bolgeId, "saldiran").toplam;
   const D = muharebeGucu(durum, veri, q, bolgeId, "savunan").toplam;
-  const onemli = veri.bolge[bolgeId].payitaht || veri.sehzade[q].yurt.includes(bolgeId);
+  // Başkent ve yurdun merkezi için daha çok göze alınır; yurdun kasabaları (kesilen küçük iller) öbür iller gibidir.
+  const il = veri.bolge[bolgeId];
+  const onemli = il.payitaht || (il.kok === bolgeId && veri.sehzade[q].yurt.includes(bolgeId));
   return D >= S * (onemli ? 0.65 : 0.85);
 }
 
@@ -307,7 +410,7 @@ export function seferTahmini(durum, veri, p, bolgeId, hedefTuru = null) {
   if (tur === "yardim" || tur === "huruc") {
     tip = tur;
     if (kusatma) {
-      [benim, onlar, akan] = cozulmeyle(durum, p, kusatma.kim, (c) => [muharebeGucu(durum, veri, p, bolgeId, tur), muharebeGucu(durum, veri, kusatma.kim, bolgeId, "kusatan"), c]);
+      [benim, onlar, akan] = cozulmeyle(durum, veri, p, kusatma.kim, (c) => [muharebeGucu(durum, veri, p, bolgeId, tur), muharebeGucu(durum, veri, kusatma.kim, bolgeId, "kusatan"), c]);
     } else {
       benim = muharebeGucu(durum, veri, p, bolgeId, tur);
       onlar = { toplam: 1, kalemler: [] };
@@ -316,7 +419,7 @@ export function seferTahmini(durum, veri, p, bolgeId, hedefTuru = null) {
     const q = b.sahip && durum.sehzadeler[b.sahip] ? b.sahip : null;
     if (q && ((durum.sehzadeler[q].konum === bolgeId && !icerde(durum, q)) || karsilar(durum, veri, q, p, bolgeId))) {
       tip = "meydan";
-      [benim, onlar, akan] = cozulmeyle(durum, p, q, (c) => [muharebeGucu(durum, veri, p, bolgeId, "saldiran"), muharebeGucu(durum, veri, q, bolgeId, "savunan"), c]);
+      [benim, onlar, akan] = cozulmeyle(durum, veri, p, q, (c) => [muharebeGucu(durum, veri, p, bolgeId, "saldiran"), muharebeGucu(durum, veri, q, bolgeId, "savunan"), c]);
     } else {
       tip = q ? "garnizon" : "yerel";
       benim = muharebeGucu(durum, veri, p, bolgeId, "saldiran");
@@ -398,10 +501,32 @@ function baskentDustu(durum, veri, bolgeId, eski, yeni) {
   });
 }
 
-/** İl el değiştirir: yıkım ve huzursuzluk artar, varsa kuşatma kapanır. */
-export function ilDustu(durum, veri, bolgeId, yeniSahip) {
+/**
+ * ÇEVRENİN TESLİMİ (harita genişletmesi). Bölünmüş bir ilin merkezi (ailenin kök ili: Edirne, Filibe, Üsküp…) düşünce,
+ * aynı ailenin aynı elde duran SURSUZ illeri (kale en çok 1) direnmeden yeni sahibe geçer: sancak merkezini alan,
+ * açık kasabalarını tek tek kovalamaz. Teslim olmayanlar: surlu kardeş iller (kale 2+: Dimetoka, Vidin), sahibinin
+ * ordusunun ya da muhafız kolunun durduğu, kuşatılan ya da asilerin elindeki iller. Merkez dururken küçük il tek
+ * başına alınabilir (yarım emir); merkez düşmeden öbürleri teslim olmaz.
+ */
+export function teslimOlacaklar(durum, veri, bolgeId, eskiSahip = durum.bolgeler[bolgeId].sahip) {
+  const t = veri.bolge[bolgeId];
+  if (!t || t.konak >= 1 || t.kok !== bolgeId) return [];
+  const eski = eskiSahip ?? null;
+  const s = eski ? durum.sehzadeler[eski] : null;
+  return veri.bolgeSirasi.filter((id) => {
+    if (id === bolgeId || veri.bolge[id].kok !== bolgeId) return false;
+    const b = durum.bolgeler[id];
+    if ((b.sahip ?? null) !== eski || b.asi || b.kale > 1 || durum.kusatmalar[id]) return false;
+    return !(s && s.hayatta && ((s.konum === id && s.durum === "hukumdar") || kolAskeri(s, id) > 0));
+  });
+}
+
+/** İl el değiştirir: yıkım ve huzursuzluk artar, varsa kuşatma kapanır. `cevre`: merkez düştüyse sursuz çevresi de teslim olur. */
+export function ilDustu(durum, veri, bolgeId, yeniSahip, { cevre = true } = {}) {
   const b = durum.bolgeler[bolgeId];
+  const onceki = b.asi ? undefined : (b.sahip ?? null);
   const eski = b.sahip && durum.sehzadeler[b.sahip] ? b.sahip : null;
+  const teslim = cevre && onceki !== undefined && onceki !== yeniSahip && durum.sehzadeler[yeniSahip] ? teslimOlacaklar(durum, veri, bolgeId, onceki) : [];
   if (eski && eski !== yeniSahip && durum.sehzadeler[eski].hayatta) baskentDustu(durum, veri, bolgeId, eski, yeniSahip);
   b.sahip = yeniSahip;
   b.asi = null;
@@ -409,6 +534,13 @@ export function ilDustu(durum, veri, bolgeId, yeniSahip) {
   b.yikim = sinirla(b.yikim + 1, 0, 5);
   b.huzursuzluk = sinirla(b.huzursuzluk + 2, 0, 10);
   delete durum.kusatmalar[bolgeId];
+  for (const id of teslim) {
+    const c = durum.bolgeler[id];
+    c.sahip = yeniSahip;
+    c.sonEl = durum.tur;
+    c.huzursuzluk = sinirla(c.huzursuzluk + 1, 0, 10); // kılıçsız geçti: yıkım yok, tedirginlik var
+    gunlugeYaz(durum, { tip: "il_dustu", kim: yeniSahip, hedef: eski, veri: { bolge: id, teslim: bolgeId }, ...ileti("g.ilDustu.teslim", { il: veri.bolge[id].kisa, kim: veri.sehzade[yeniSahip].ad, merkez: veri.bolge[bolgeId].kisa }) });
+  }
   kollariDuzelt(durum); // il el değiştirdi: eski sahibin oradaki muhafız kolu dağılır
 }
 
@@ -421,14 +553,21 @@ function orduyuKondur(durum, p, bolgeId) {
   s.konum = bolgeId;
 }
 
-/** Yenilen ordunun çekilebileceği komşu il (kendi ili, kuşatmasız); yoksa null. */
+/**
+ * Yenilen ordunun çekilebileceği il; yoksa null. Çekilme yeri şehzadenin kuşatmasız kendi ilidir, bir konak içindedir
+ * (komşu il ya da kendi toprağından iki küçük il ötesi; boğaz yalnız doğrudan ve açıksa) ve bozgunun yaşandığı ilin
+ * AİLESİNİN DIŞINDADIR: bozulan ordu aynı sancağın açık kasabasında tutunamaz, komşu sancağa çekilir (Vize'de bozulan
+ * Çorlu'ya değil Filibe'ye ya da Gelibolu'ya). Bölünmemiş ilde kural eskisi gibidir. Böylece harita inceldi diye
+ * bozulan kardeşi yakalamak zorlaşmaz: bütün toprağı tek sancak olan şehzade kaleye kapanır ya da ele düşer.
+ */
 function cekilmeYeri(durum, veri, q, bolgeId) {
+  const kok = veri.bolge[bolgeId].kok;
   const adaylar = [];
-  for (const k of veri.komsu[bolgeId]) {
-    if (durum.bolgeler[k.id].sahip !== q || durum.kusatmalar[k.id]) continue;
-    if (k.bogaz && !bogazAcik(durum, veri, q, k.bogaz)) continue;
-    const il = veri.bolge[k.id];
-    adaylar.push({ id: k.id, puan: (il.payitaht ? 20 : 0) + (veri.sehzade[q].yurt.includes(k.id) ? 10 : 0) + durum.bolgeler[k.id].kale * 3 + il.gelir });
+  for (const id of veri.bolgeSirasi) {
+    if (id === bolgeId || durum.bolgeler[id].sahip !== q || durum.kusatmalar[id] || veri.bolge[id].kok === kok) continue;
+    if (!konakIcinde(durum, veri, q, bolgeId, id, { yalnizKendi: true })) continue;
+    const il = veri.bolge[id];
+    adaylar.push({ id, puan: (il.payitaht ? 20 : 0) + (veri.sehzade[q].yurt.includes(id) ? 10 : 0) + durum.bolgeler[id].kale * 3 + il.gelir });
   }
   adaylar.sort((x, y) => y.puan - x.puan || (x.id < y.id ? -1 : 1));
   return adaylar[0]?.id ?? null;
@@ -497,7 +636,7 @@ function ahdiCigne(durum, veri, p, q) {
 
 /** İki ordunun çarpışması: zar, kayıplar, meşruiyet, kin, bezginlik ve zafer sayaçları. */
 function carpis(durum, veri, saldiran, savunan, bolgeId, rolS, rolD) {
-  const akan = cozulme(durum, saldiran, savunan);
+  const akan = cozulme(durum, saldiran, savunan, veri);
   if (akan) {
     durum.sehzadeler[akan.kimden].asker -= akan.giden;
     durum.sehzadeler[akan.kime].asker += akan.gecen;
@@ -587,11 +726,11 @@ function yerelSefer(durum, veri, p, bolgeId, sonuc) {
   const ilAdi = veri.bolge[bolgeId].kisa;
   if (kazandi) {
     // Sahipsiz ilde kayıp güç oranına bağlıdır; asi ve dış güç illerinde eski sabit oran sürer.
-    const kayip = !disGuc && !asi ? sinirla(SAHIPSIZ.kayip / oran, SAHIPSIZ.kayipTaban, SAHIPSIZ.kayipTavan) : 0.1;
+    const kayip = (!disGuc && !asi ? sinirla(SAHIPSIZ.kayip / oran, SAHIPSIZ.kayipTaban, SAHIPSIZ.kayipTavan) : 0.1) * veri.bolge[bolgeId].pay;
     s.asker = Math.max(0, Math.round(s.asker * (1 - kayip)));
     if (disGuc) {
       hafizaEkle(durum, disGuc, p, -30);
-      mesruiyetEkle(durum, p, "gazi", 5, ileti("n.fetih"));
+      mesruiyetEkle(durum, p, "gazi", ilOlcegi(veri, bolgeId, 5), ileti("n.fetih"));
       if (veri.aktor[disGuc].hristiyan) for (const id of veri.aktorSirasi) if (veri.aktor[id].hristiyan && id !== disGuc) lutufEkle(durum, id, p, -6);
       if (durum.aktorler[disGuc].taraf === p) durum.aktorler[disGuc].taraf = null;
       delete durum.ittifak[p][disGuc];
@@ -742,19 +881,20 @@ function kardesSeferi(durum, veri, p, q, bolgeId, sonuc) {
   const oran = (S.toplam / Math.max(1, G.toplam)) * Math.exp(zarAralik(durum, -0.18, 0.18));
   const kazandi = surgun && b.kale >= 2 ? oran > 1.5 : oran > 1;
   Object.assign(sonuc, { tip: "garnizon", oran, kazandi, saldiri: S, savunma: G });
-  kinEkle(durum, q, p, 12);
-  mesruiyetEkle(durum, p, "halk", -1, ileti("n.kardesKavgasi"));
+  kinEkle(durum, q, p, ilOlcegi(veri, bolgeId, 12));
+  mesruiyetEkle(durum, p, "halk", ilOlcegi(veri, bolgeId, -1), ileti("n.kardesKavgasi"));
   if (!kazandi) {
     s.asker = Math.max(0, Math.round(s.asker * 0.82));
     mesruiyetEkle(durum, p, "hanedan", -2, ileti("n.seferBasarisiz"));
     gunlugeYaz(durum, { tip: "sefer", kim: p, hedef: q, veri: { bolge: bolgeId, kazandi: false, oran: oranYaz(oran), tip: "garnizon" }, ...ileti("g.garnizon.basarisiz", { kim: ad, il: ilAdi }) });
     return sonuc;
   }
-  s.asker = Math.max(0, Math.round(s.asker * 0.9));
+  // Garnizonu ezmenin bedeli ilin payıyla ölçeklenir (küçük ilin hisarı küçüktür).
+  s.asker = Math.max(0, Math.round(s.asker * (1 - 0.1 * veri.bolge[bolgeId].pay)));
   if (b.kale < 2 || surgun) {
     ilDustu(durum, veri, bolgeId, p);
     orduyuKondur(durum, p, bolgeId);
-    mesruiyetEkle(durum, p, "gazi", 2, ileti("n.ilAldi"));
+    mesruiyetEkle(durum, p, "gazi", ilOlcegi(veri, bolgeId, 2), ileti("n.ilAldi"));
     gunlugeYaz(durum, { tip: "sefer", kim: p, hedef: q, veri: { bolge: bolgeId, kazandi: true, oran: oranYaz(oran), tip: "garnizon" }, ...ileti("g.garnizon.basarili", { kim: ad, hedef: qAd, il: ilAdi }) });
   } else {
     s.konum = bolgeId;
@@ -786,6 +926,10 @@ export function seferYap(durum, veri, p, bolgeId) {
         : yerelSefer(durum, veri, p, bolgeId, sonuc);
   // Eli boş dönülen ilin kaydı: rakip aynı duvara üst üste yürümesin diye (rakip.js) tutulur.
   if (r.kazandi === false && s.hayatta) s.sonBozgun = { bolge: bolgeId, tur: durum.tur };
+  // Yarım emir yalnız kavgasız alınan küçük il içindir: meydan muharebesine giren, kuşatılan ilini kurtarmaya yürüyen,
+  // kuşatmaya oturan ya da eli boş dönen ordu o mevsimin hakkını tüketir (yorgun ordu kovalamaya çıkamaz).
+  const yorgun = r.tip === "meydan" || hedef.tur !== "saldiri" || r.kazandi === false || durum.kusatmalar[bolgeId]?.kim === p;
+  if (yorgun && durum.turKaydi[p]) durum.turKaydi[p].ordu = Math.max(1, Number(durum.turKaydi[p].ordu) || 0);
   raporYaz(durum, veri, p, bolgeId, r, iz);
   return r;
 }
@@ -894,7 +1038,7 @@ export function intikalYap(durum, veri, p, bolgeId) {
   return { tamam: true, nereden, nereye: bolgeId };
 }
 
-/** Yürüyüş süreleri (gün): komşu il bir konak; boğaz geçişi iki konak sayılır; kış yolu uzatır. */
+/** Yürüyüş süreleri (gün): komşu il bir konak (bölünmüş il yarım konak); boğaz geçişi iki konak sayılır; kış yolu uzatır. */
 export const YURUYUS = { konak: 10, bogaz: 20, huruc: 1, surgun: 15, kisCarpani: 1.5 };
 /**
  * YIPRANMA. Sefere çıkan ordu yolda erir: kış seferinde `kis`, boğazı geçerken `bogaz` oranında (ikisi toplanır).
@@ -918,12 +1062,13 @@ export function yuruyusSuresi(durum, veri, p, tip, hedef) {
   if (tip === "sefer") {
     const h = seferHedefleri(durum, veri, p).find((x) => x.bolge === hedef);
     if (!h) return null;
-    gun = h.tur === "huruc" ? YURUYUS.huruc : s.durum === "surgun" ? YURUYUS.surgun : h.bogaz ? YURUYUS.bogaz : YURUYUS.konak;
+    gun = h.tur === "huruc" ? YURUYUS.huruc : s.durum === "surgun" ? YURUYUS.surgun : h.bogaz ? YURUYUS.bogaz : YURUYUS.konak * (h.konak ?? veri.bolge[hedef].konak);
     if (h.tur === "huruc") return gun;
   } else {
-    if (!intikalHedefleri(durum, veri, p).includes(hedef)) return null;
-    const komsu = veri.komsu[s.konum].find((k) => k.id === hedef && durum.bolgeler[k.id].sahip === p);
-    gun = !komsu ? YURUYUS.konak * 2 : komsu.bogaz ? YURUYUS.bogaz : YURUYUS.konak;
+    const yol = intikalYollari(durum, veri, p).get(hedef);
+    if (!yol) return null;
+    // Yol konak sayısı kadar sürer; boğazdan geçen yol en az boğaz geçişi kadar.
+    gun = Math.max(YURUYUS.konak * yol.konak, yol.bogaz ? YURUYUS.bogaz : 0);
   }
   return Math.round(gun * (kisMi(durum) ? YURUYUS.kisCarpani : 1));
 }
@@ -1018,7 +1163,7 @@ function kaleDustuMu(durum, veri, bolgeId, k) {
   const eskiSahip = b.sahip;
   const icerdeki = k.icerde;
   ilDustu(durum, veri, bolgeId, k.kim);
-  mesruiyetEkle(durum, k.kim, "gazi", 2, ileti("n.kaleAldi"));
+  mesruiyetEkle(durum, k.kim, "gazi", ilOlcegi(veri, bolgeId, 2), ileti("n.kaleAldi"));
   gunlugeYaz(durum, { tip: "il_dustu", kim: k.kim, hedef: eskiSahip, veri: { bolge: bolgeId, kusatma: true }, ...ileti("g.kaleDustu", { il: veri.bolge[bolgeId].kisa, kim: veri.sehzade[k.kim].ad }) });
   if (icerdeki && durum.sehzadeler[icerdeki].hayatta) bozgunAkibeti(durum, veri, k.kim, icerdeki, 0.65, "kale_dustu");
   return true;

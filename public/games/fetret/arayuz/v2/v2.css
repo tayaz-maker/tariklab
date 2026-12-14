@@ -1360,6 +1360,12 @@ html[data-ekran="oyun"] body {
   justify-items: start;
 }
 
+/* Koyu zeminli ipucu kutusunda ikincil emir düğmesi (yürüyüş, muhafız kolu): açık yazı ve kenar; yoksa okunmaz. */
+.v2-ipucu:not(.v2-ipucu-sayfa) .v2-harita-emir:not(.dgm-birincil) {
+  --dugme-ikincil-metin: var(--renk-kagit);
+  --dugme-ikincil-kenar: var(--cerceve-yaldiz);
+}
+
 .v2-harita-emir-ek,
 .v2-harita-emir-uyari {
   font-size: var(--boy-etiket);

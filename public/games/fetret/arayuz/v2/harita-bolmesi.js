@@ -71,7 +71,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       { class: "v2-harita-emirler", "data-is": "harita-emirler" },
       emirler.map((e) => {
         const ton = e.oran === null ? "" : e.oran >= 1.15 ? "iyi" : e.oran >= 0.9 ? "notr" : "kotu";
-        const ek = [e.oran !== null ? m("panel.ordu.oran", { n: sayi(e.oran) }) : null, e.kusatma ? m("panel.ordu.kusatmaGerekir") : null, e.gun ? m("harita.emir.gun", { n: sayi(e.gun) }) : null].filter(Boolean).join(" · ");
+        const ek = [e.oran !== null ? m("panel.ordu.oran", { n: sayi(e.oran) }) : null, e.kusatma ? m("panel.ordu.kusatmaGerekir") : null, e.gun ? m("harita.emir.gun", { n: sayi(e.gun) }) : null, e.yarim ? m("harita.emir.yarim") : null].filter(Boolean).join(" · ");
         return h(
           "button",
           { type: "button", class: ["dgm", e.tip === "sefer" ? "dgm-birincil" : "", "v2-harita-emir"], "data-is": "harita-emir", "data-tip": e.tip, "data-ton": ton, "data-onay": onayda && e.ahitBozar ? "1" : null, onclick: () => emirVer(id, e) },
@@ -91,6 +91,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     const sayilar = [m("harita.il.sayilar", { gelir: sayi(b.gelir), insan: sayi(b.insan), kale: sayi(b.kale) })];
     if (b.huzursuzluk) sayilar.push(m("harita.il.huzursuzluk", { n: sayi(b.huzursuzluk) }));
     if (b.yikim) sayilar.push(m("harita.il.yikim", { n: sayi(b.yikim) }));
+    if (b.kucuk) sayilar.push(m("harita.il.yarimKonak"));
     return h(
       "div",
       { class: "v2-harita-ipucu" },
@@ -102,6 +103,8 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       b.kol ? h("p", {}, m("harita.il.kol", { n: sayi(b.kol) })) : null,
       b.kusatanAd ? h("p", { class: "v2-harita-ipucu-kotu" }, b.kusatmaYuzde === null ? m("harita.il.kusatan", { ad: b.kusatanAd }) : m("harita.il.kusatanYuzde", { ad: b.kusatanAd, n: sayi(b.kusatmaYuzde) })) : null,
       (b.komsuTehdidi ?? []).map((x) => h("p", { class: "v2-harita-ipucu-kotu", "data-is": "komsu-tehdidi" }, m(x.fetih ? "harita.il.komsuFetih" : "harita.il.komsuAkin", { ad: x.ad }))),
+      b.himaye ? h("p", { class: "v2-harita-ipucu-not", "data-is": "il-himaye" }, m("harita.il.himaye", { il: b.himaye })) : null,
+      b.teslim?.length ? h("p", { class: "v2-harita-ipucu-not", "data-is": "il-teslim" }, m("harita.il.teslim", { iller: b.teslim.join(", ") })) : null,
       b.benimdi ? h("p", { class: "v2-harita-ipucu-not" }, m("harita.il.benimdi")) : null,
       id === A.orduIli?.() ? h("p", { class: "v2-harita-ipucu-not" }, m("harita.emir.orduBurada")) : null,
       emirDugmeleri(id),

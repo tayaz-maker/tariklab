@@ -1,7 +1,7 @@
 import { haracGeliri } from "./diplomasi.js";
 import { ileti, kalemAdi } from "./ileti.js";
 import { etkenCarpani } from "./olay.js";
-import { tumAsker, bolgeleri, gucPayi, gunlugeYaz, hamGelir, ittifakli, makamBecerisi, mesruiyetEkle, ozellikVar, siyasetCarpani, yasayanlar } from "./durum.js";
+import { tumAsker, bolgeleri, ulkeBuyuklugu, gucPayi, gunlugeYaz, hamGelir, ittifakli, makamBecerisi, mesruiyetEkle, ozellikVar, siyasetCarpani, yasayanlar } from "./durum.js";
 
 /** Ekonominin sabitleri tek yerde durur; denge ayarı buradan yapılır. */
 export const EKONOMI = {
@@ -9,7 +9,7 @@ export const EKONOMI = {
   halkTaban: 0.55, // halk meşruiyeti 0 iken tahsilat oranı (100'de 1.05)
   vezir: 0.03, // vezirin her yönetim puanı
   ticaret: 2, // her tüccar loncası ya da ahitli denizci cumhuriyet
-  genislik: 0.04, // üçten sonraki her il tahsilatı bu oranda seyreltir (uzak ilin vergisi yolda erir)
+  genislik: 0.04, // üçten sonraki her il (pay toplamı) tahsilatı bu oranda seyreltir (uzak ilin vergisi yolda erir)
   bakim: 0.12, // bölük başına mevsimlik ulufe
   surgunBakim: 0.08,
   yayilma: 0.05, // dörtten sonraki her il için garnizon yükü
@@ -91,7 +91,7 @@ export function gelirDokumu(durum, veri, p) {
     gelir *= c;
     kalemler.push({ ...kalemAdi(ad), carpan: Math.round(c * 100) / 100 });
   };
-  carp(ileti("d.ekonomi.genisUlkedeTahsilatKaybi"), 1 / (1 + EKONOMI.genislik * Math.max(0, bolgeleri(durum, p).length - 3)));
+  carp(ileti("d.ekonomi.genisUlkedeTahsilatKaybi"), 1 / (1 + EKONOMI.genislik * Math.max(0, ulkeBuyuklugu(durum, veri, p) - 3)));
   carp(ileti("d.ekonomi.halkinHosnutlugu"), EKONOMI.halkTaban + s.mesruiyet.halk / 200);
   const vezir = makamBecerisi(durum, veri, p, "vezir");
   carp(ileti("d.ekonomi.vezirinIdaresi"), 1 + EKONOMI.vezir * vezir);
@@ -130,7 +130,7 @@ export function giderDokumu(durum, veri, p) {
     gider *= c;
     kalemler.push({ ...kalemAdi(ad), carpan: Math.round(c * 100) / 100 });
   };
-  carp(ileti("d.ekonomi.genisUlkeninGarnizonYuku"), 1 + EKONOMI.yayilma * Math.max(0, bolgeleri(durum, p).length - 4));
+  carp(ileti("d.ekonomi.genisUlkeninGarnizonYuku"), 1 + EKONOMI.yayilma * Math.max(0, ulkeBuyuklugu(durum, veri, p) - 4));
   carp(ileti("d.ekonomi.siyasetler"), siyasetCarpani(durum, veri, p, "bakim"));
   carp(ileti("d.ekonomi.etkenlerSureliOlayEtkileri"), etkenCarpani(durum, veri, p, "bakim"));
   return { toplam: yuvarla(gider), kalemler };

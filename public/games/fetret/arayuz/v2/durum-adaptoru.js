@@ -1080,7 +1080,9 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         .map((e) => {
           if (e.tip === "kolAyir" || e.tip === "kolTopla") return { tip: e.tip, ham: e.ham, metin: e.metin, gun: null, oran: null, kusatma: false, ahitBozar: null, yipranma: 0 };
           const t = e.tip === "sefer" ? o?.tahmin(id) : null;
-          return { tip: e.tip, ham: e.ham, gun: o?.gun(e.tip, id) ?? null, oran: t?.oran ?? null, kusatma: Boolean(t?.kusatma), ahitBozar: e.tip === "sefer" ? (o?.ahitBozar(id) ?? null) : null, yipranma: o?.yipranma(e.tip, id) ?? 0 };
+          // Yarım emir: bölünmüş (küçük) ile sefer ya da yarım konaklık yürüyüş; aynı mevsimde bir emir daha verilebilir.
+          const yarim = typeof motor.orduEmriPayi === "function" && motor.orduEmriPayi(durum, veri, durum.oyuncu, e.tip, id) < 1;
+          return { tip: e.tip, ham: e.ham, yarim, gun: o?.gun(e.tip, id) ?? null, oran: t?.oran ?? null, kusatma: Boolean(t?.kusatma), ahitBozar: e.tip === "sefer" ? (o?.ahitBozar(id) ?? null) : null, yipranma: o?.yipranma(e.tip, id) ?? 0 };
         });
     },
 
@@ -1102,12 +1104,19 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       return {
         id,
         ad: t.ad,
+        kisa: t.kisa ?? t.ad,
         sahipAd: b.asi ? null : ad(b.sahip),
         asiAd: b.asi ? iletiCevir({ k: `ad.asi.${b.asi.iddiaci ?? "ahali"}` }, b.asi.ad ?? null) || null : null,
         asi: Boolean(b.asi),
         gelir: t.gelir,
         insan: t.insan,
         kale: b.kale,
+        // Bölünmüş (küçük) il: ordu için yarım konak.
+        kucuk: (t.konak ?? 1) < 1,
+        // Bu il (bölünmüş bir ilin merkezi) düşerse direnmeden teslim olacak sursuz çevre iller.
+        teslim: typeof motor.teslimOlacaklar === "function" ? motor.teslimOlacaklar(durum, veri, id).map((x) => ilAdi(x)) : [],
+        // Surlu merkezin koruduğu sursuz kasaba: garnizonuna merkezin hisar erleri katılır.
+        himaye: typeof motor.himayeMerkezi === "function" ? ilAdi(motor.himayeMerkezi(durum, veri, id)) : null,
         huzursuzluk: b.huzursuzluk ? yuvarla(b.huzursuzluk) : 0,
         yikim: b.yikim ? yuvarla(b.yikim) : 0,
         bey: beyD?.hayatta && p ? { ad: ad(bey), sadakat: Math.round(beyD.sadakat[p]) } : null,

@@ -78,7 +78,20 @@ export function veriHazirla({ tarih, oyun, kartlar }) {
   const sorun = veriDenetle({ tarih, oyun, kartlar });
   if (sorun.length) throw new Error("Veri tutarsız:\n- " + sorun.slice(0, 40).join("\n- "));
 
-  const bolge = Object.fromEntries(oyun.bolgeler.map((b) => [b.id, b]));
+  // İL PAYI VE KONAK (harita genişletmesi). Büyük bir eski ilden kesilen iller (`ana`) bir "aile"dir. `pay`: ilin, ailesinin
+  // toplam gelir ve insan gücündeki payı (bölünmemiş ilde 1). Ülkenin büyüklüğüne bakan kurallar il sayısını değil pay
+  // toplamını sayar; il almanın bedelleri payla ölçeklenir: harita inceldi diye ülke yönetmek ve fethetmek pahalanmaz.
+  // `konak`: ordunun o ile yürüyüşünün yol payı (bölünmüş ilde yarım konak: 0,5; bölünmemişte 1).
+  const aile = {};
+  for (const b of oyun.bolgeler) (aile[b.ana ?? b.id] ??= []).push(b);
+  const bolge = Object.fromEntries(
+    oyun.bolgeler.map((b) => {
+      const kardesler = aile[b.ana ?? b.id];
+      const toplam = kardesler.reduce((t, x) => t + x.gelir + x.insan, 0);
+      const pay = kardesler.length > 1 && toplam > 0 ? Math.round(((b.gelir + b.insan) / toplam) * 1000) / 1000 : 1;
+      return [b.id, { ...b, pay, konak: kardesler.length > 1 ? 0.5 : 1, kok: b.ana ?? b.id }];
+    }),
+  );
   const komsu = Object.fromEntries(oyun.bolgeler.map((b) => [b.id, []]));
   for (const [a, b] of oyun.komsuluk) {
     komsu[a].push({ id: b, bogaz: null });
@@ -90,7 +103,14 @@ export function veriHazirla({ tarih, oyun, kartlar }) {
     komsu[b].push({ id: a, bogaz: g });
   }
   const aktor = Object.fromEntries(oyun.aktorler.map((a) => [a.id, a]));
-  const sehzade = Object.fromEntries(oyun.sehzadeler.map((s) => [s.id, s]));
+  // Yurt, kök ilin bütün ailesidir: Edirne yurt ise ondan kesilen Dimetoka, Vize, Çorlu, Yanbolu da yurttur (taht şehri baştaki il kalır).
+  const sehzade = Object.fromEntries(
+    oyun.sehzadeler.map((s) => {
+      const yurt = Array.isArray(s.yurt) ? s.yurt : [];
+      const cevre = oyun.bolgeler.filter((b) => b.ana && yurt.includes(b.ana) && !yurt.includes(b.id)).map((b) => b.id);
+      return [s.id, cevre.length ? { ...s, yurt: [...yurt, ...cevre] } : s];
+    }),
+  );
   const kisi = Object.fromEntries(tarih.kisiler.map((k) => [k.id, k]));
   const guc = Object.fromEntries(tarih.gucler.map((g) => [g.id, g]));
   const olay = Object.fromEntries(tarih.olaylar.map((o) => [o.id, { ...o, tur: tarihtenTura(o.tarih) }]));
@@ -386,6 +406,12 @@ export function veriDenetle({ tarih, oyun, kartlar }) {
     if (!ARAZILER.includes(b.arazi)) s.push(`il ${b.id}: arazi hatalı`);
     for (const alan of ["gelir", "insan", "kale"]) if (!Number.isFinite(b[alan])) s.push(`il ${b.id}: ${alan} sayı olmalı`);
     if (!b.ad || !b.kisa) s.push(`il ${b.id}: ad ve kısa ad zorunlu`);
+    // Bölünmüş il: `ana` var olan, kendisi bölünmemiş (kök) bir il olmalı ve aynı yakada durmalı.
+    if (b.ana !== undefined) {
+      const ana = dizi(oyun?.bolgeler).find((x) => x.id === b.ana);
+      if (!ana || ana.ana !== undefined || b.ana === b.id) s.push(`il ${b.id}: ana il hatalı`);
+      else if (ana.yaka !== b.yaka) s.push(`il ${b.id}: anasıyla aynı yakada değil`);
+    }
   }
   for (const [a, b] of dizi(oyun?.komsuluk)) if (!bolgeIds.has(a) || !bolgeIds.has(b)) s.push(`komşuluk ${a}-${b}: bilinmeyen il`);
   for (const g of dizi(oyun?.bogazlar)) for (const u of g.uclar) if (!bolgeIds.has(u)) s.push(`boğaz ${g.ad}: bilinmeyen il ${u}`);

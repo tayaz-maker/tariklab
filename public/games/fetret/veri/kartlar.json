@@ -1294,6 +1294,10 @@
         ],
         "sahipHerhangi": [
           "edirne",
+          "dimetoka",
+          "vize",
+          "corlu",
+          "yanbolu",
           "gelibolu"
         ],
         "aktorHayatta": [
@@ -6457,7 +6461,10 @@
         ],
         "sahipHerhangi": [
           "uskup",
-          "serez"
+          "pirlepe",
+          "kostendil",
+          "serez",
+          "gumulcine"
         ]
       },
       "gorsel": "genel.ogut",
@@ -9669,15 +9676,29 @@
           "suleyman": {
             "konum": [
               "edirne",
+              "dimetoka",
+              "vize",
+              "corlu",
+              "yanbolu",
               "gelibolu",
               "filibe",
+              "zagra",
               "sofya",
               "nigbolu",
+              "vidin",
+              "tirnova",
               "silistre",
+              "varna",
+              "dobruca",
               "uskup",
+              "pirlepe",
+              "kostendil",
               "serez",
+              "gumulcine",
               "selanik",
-              "tirhala"
+              "vardar",
+              "tirhala",
+              "yenisehir"
             ]
           }
         }
@@ -10267,7 +10288,11 @@
         ],
         "sahipHerhangi": [
           "silistre",
-          "nigbolu"
+          "varna",
+          "dobruca",
+          "nigbolu",
+          "vidin",
+          "tirnova"
         ],
         "aktorHayatta": [
           "eflak"
@@ -10351,6 +10376,8 @@
         ],
         "sahipHerhangi": [
           "uskup",
+          "pirlepe",
+          "kostendil",
           "sofya"
         ],
         "aktorHayatta": [
@@ -10585,6 +10612,8 @@
         ],
         "sahipHerhangi": [
           "uskup",
+          "pirlepe",
+          "kostendil",
           "sofya"
         ],
         "aktorHayatta": [
@@ -11743,7 +11772,11 @@
           "edirne"
         ],
         "konum": [
-          "edirne"
+          "edirne",
+          "dimetoka",
+          "vize",
+          "corlu",
+          "yanbolu"
         ],
         "olu": [
           "suleyman"
@@ -11848,6 +11881,10 @@
         ],
         "sahipHerhangi": [
           "edirne",
+          "dimetoka",
+          "vize",
+          "corlu",
+          "yanbolu",
           "gelibolu"
         ],
         "olu": [
@@ -12405,6 +12442,8 @@
         ],
         "sahipHerhangi": [
           "uskup",
+          "pirlepe",
+          "kostendil",
           "sofya"
         ],
         "aktorHayatta": [
@@ -12618,15 +12657,29 @@
           "mehmed": {
             "konum": [
               "edirne",
+              "dimetoka",
+              "vize",
+              "corlu",
+              "yanbolu",
               "gelibolu",
               "filibe",
+              "zagra",
               "sofya",
               "nigbolu",
+              "vidin",
+              "tirnova",
               "silistre",
+              "varna",
+              "dobruca",
               "uskup",
+              "pirlepe",
+              "kostendil",
               "serez",
+              "gumulcine",
               "selanik",
-              "tirhala"
+              "vardar",
+              "tirhala",
+              "yenisehir"
             ]
           }
         }
@@ -12745,15 +12798,29 @@
           "mehmed": {
             "konum": [
               "edirne",
+              "dimetoka",
+              "vize",
+              "corlu",
+              "yanbolu",
               "gelibolu",
               "filibe",
+              "zagra",
               "sofya",
               "nigbolu",
+              "vidin",
+              "tirnova",
               "silistre",
+              "varna",
+              "dobruca",
               "uskup",
+              "pirlepe",
+              "kostendil",
               "serez",
+              "gumulcine",
               "selanik",
-              "tirhala"
+              "vardar",
+              "tirhala",
+              "yenisehir"
             ]
           }
         }
@@ -13169,15 +13236,29 @@
         ],
         "konum": [
           "edirne",
+          "dimetoka",
+          "vize",
+          "corlu",
+          "yanbolu",
           "gelibolu",
           "filibe",
+          "zagra",
           "sofya",
           "nigbolu",
+          "vidin",
+          "tirnova",
           "silistre",
+          "varna",
+          "dobruca",
           "uskup",
+          "pirlepe",
+          "kostendil",
           "serez",
+          "gumulcine",
           "selanik",
-          "tirhala"
+          "vardar",
+          "tirhala",
+          "yenisehir"
         ],
         "rakip": {
           "musa": {
@@ -13798,8 +13879,12 @@
           "musa": {
             "sahipHerhangi": [
               "uskup",
+              "pirlepe",
+              "kostendil",
               "sofya",
-              "nigbolu"
+              "nigbolu",
+              "vidin",
+              "tirnova"
             ]
           }
         }
@@ -13888,15 +13973,29 @@
         ],
         "konum": [
           "edirne",
+          "dimetoka",
+          "vize",
+          "corlu",
+          "yanbolu",
           "gelibolu",
           "filibe",
+          "zagra",
           "sofya",
           "nigbolu",
+          "vidin",
+          "tirnova",
           "silistre",
+          "varna",
+          "dobruca",
           "uskup",
+          "pirlepe",
+          "kostendil",
           "serez",
+          "gumulcine",
           "selanik",
-          "tirhala"
+          "vardar",
+          "tirhala",
+          "yenisehir"
         ],
         "aktorKimde": {
           "pasa_yigit": "musa",
@@ -13906,15 +14005,29 @@
           "musa": {
             "konum": [
               "edirne",
+              "dimetoka",
+              "vize",
+              "corlu",
+              "yanbolu",
               "gelibolu",
               "filibe",
+              "zagra",
               "sofya",
               "nigbolu",
+              "vidin",
+              "tirnova",
               "silistre",
+              "varna",
+              "dobruca",
               "uskup",
+              "pirlepe",
+              "kostendil",
               "serez",
+              "gumulcine",
               "selanik",
-              "tirhala"
+              "vardar",
+              "tirhala",
+              "yenisehir"
             ]
           }
         }
@@ -14298,6 +14411,10 @@
         "durum": "hukumdar",
         "sahipHerhangi": [
           "edirne",
+          "dimetoka",
+          "vize",
+          "corlu",
+          "yanbolu",
           "bursa"
         ],
         "bayrak": {
@@ -14408,6 +14525,8 @@
         ],
         "sahipHerhangi": [
           "uskup",
+          "pirlepe",
+          "kostendil",
           "sofya"
         ],
         "durum": "hukumdar"
@@ -14591,12 +14710,13 @@
       "secenekler": [
         {
           "id": "birak",
-          "metin": "Silistre'yi Mircea'ya bırak",
-          "sonuc": "Silistre'yi Mircea'ya bıraktın; voyvoda dostluk sözü verdi.",
+          "metin": "Silistre'yi ve Dobruca'yı Mircea'ya bırak",
+          "sonuc": "Silistre'yi ve Dobruca'yı Mircea'ya bıraktın; voyvoda dostluk sözü verdi.",
           "etiket": "tarihte_olan",
           "etki": {
             "bolge": {
-              "silistre": "eflak"
+              "silistre": "eflak",
+              "dobruca": "eflak"
             },
             "ittifak": [
               "eflak"
@@ -14764,8 +14884,11 @@
         "sahipHerhangi": [
           "gelibolu",
           "selanik",
+          "vardar",
           "tirhala",
-          "serez"
+          "yenisehir",
+          "serez",
+          "gumulcine"
         ]
       },
       "zorunlu": false,
@@ -14860,6 +14983,10 @@
         ],
         "sahipHerhangi": [
           "edirne",
+          "dimetoka",
+          "vize",
+          "corlu",
+          "yanbolu",
           "gelibolu"
         ]
       },
@@ -14953,6 +15080,10 @@
           "kocaeli",
           "karesi",
           "edirne",
+          "dimetoka",
+          "vize",
+          "corlu",
+          "yanbolu",
           "gelibolu"
         ]
       },
@@ -15049,6 +15180,10 @@
         ],
         "sahipHerhangi": [
           "edirne",
+          "dimetoka",
+          "vize",
+          "corlu",
+          "yanbolu",
           "kocaeli",
           "gelibolu"
         ]
@@ -15137,15 +15272,29 @@
         ],
         "konum": [
           "edirne",
+          "dimetoka",
+          "vize",
+          "corlu",
+          "yanbolu",
           "gelibolu",
           "filibe",
+          "zagra",
           "sofya",
           "nigbolu",
+          "vidin",
+          "tirnova",
           "silistre",
+          "varna",
+          "dobruca",
           "uskup",
+          "pirlepe",
+          "kostendil",
           "serez",
+          "gumulcine",
           "selanik",
-          "tirhala"
+          "vardar",
+          "tirhala",
+          "yenisehir"
         ]
       },
       "zorunlu": false,
@@ -16860,7 +17009,11 @@
         "durum": "hukumdar",
         "sahipHerhangi": [
           "bursa",
-          "edirne"
+          "edirne",
+          "dimetoka",
+          "vize",
+          "corlu",
+          "yanbolu"
         ]
       },
       "tekrar": true,
@@ -17019,8 +17172,14 @@
         ],
         "sahipHerhangi": [
           "edirne",
+          "dimetoka",
+          "vize",
+          "corlu",
+          "yanbolu",
           "selanik",
-          "serez"
+          "vardar",
+          "serez",
+          "gumulcine"
         ]
       },
       "tekrar": true,
@@ -17116,6 +17275,8 @@
         ],
         "sahipHerhangi": [
           "uskup",
+          "pirlepe",
+          "kostendil",
           "sofya"
         ]
       },
@@ -17601,6 +17762,10 @@
         "sahipHerhangi": [
           "bursa",
           "edirne",
+          "dimetoka",
+          "vize",
+          "corlu",
+          "yanbolu",
           "amasya",
           "ankara"
         ]
@@ -21210,7 +21375,11 @@
         "durum": "hukumdar",
         "sahipHerhangi": [
           "nigbolu",
-          "silistre"
+          "vidin",
+          "tirnova",
+          "silistre",
+          "varna",
+          "dobruca"
         ]
       },
       "secenekler": [
@@ -21522,7 +21691,8 @@
         "durum": "hukumdar",
         "sahipHerhangi": [
           "gelibolu",
-          "selanik"
+          "selanik",
+          "vardar"
         ],
         "aktorHayatta": [
           "ceneviz"
@@ -27903,9 +28073,12 @@
         "sahipHerhangi": [
           "gelibolu",
           "selanik",
+          "vardar",
           "karesi",
           "kocaeli",
-          "silistre"
+          "silistre",
+          "varna",
+          "dobruca"
         ]
       },
       "olay": true,

@@ -3,7 +3,7 @@ import { ileti, red } from "./ileti.js";
 import { MESRUIYET } from "./veri.js";
 import { turAdi, turBilgisi } from "./takvim.js";
 import {
-  ahitBul, bolgeleri, gunlugeYaz, ittifakli, kinEkle, kusatmasi, makamBecerisi, mesruiyetEkle, ozellikVar, sarayaYerles, serbestler, yasayanlar, akis } from "./durum.js";
+  ahitBul, bolgeleri, gunlugeYaz, ilOlcegi, ittifakli, kinEkle, kusatmasi, makamBecerisi, mesruiyetEkle, ozellikVar, sarayaYerles, serbestler, yasayanlar, akis } from "./durum.js";
 import { erisir, hafizaEkle, lutufEkle, makamdanDusur, sadakatGuncelle } from "./sadakat.js";
 import { esirDus, esirKarariUygula, sonucKontrol, surguneGit, tutsaklariSal } from "./kardes.js";
 import { konumlariDuzelt, kusatmalariGunluk, kusatmalariIsle, yuruyusleriIsle } from "./savas.js";
@@ -18,7 +18,7 @@ import { etkenleriIsle } from "./olay.js";
 import { talepleriIsle } from "./hizip.js";
 import { haraclariDenetle } from "./diplomasi.js";
 import { dengeDestegi, ekonomiIsle, ucretliSayisi } from "./ekonomi.js";
-import { divanBirikimi, eylemUygulaIc, gecerliEylemler, kalanEp, orduTavani } from "./eylemler.js";
+import { divanBirikimi, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduHarcanan, orduTavani } from "./eylemler.js";
 import { botKarar, yzDivanEylemi, yzKolKarari, yzOrduHamlesi, yzSerbestEylemler } from "./rakip.js";
 import { sozleriDenetle } from "./soz.js";
 import { disGucHamleleri } from "./disguc.js";
@@ -198,6 +198,12 @@ const OLAY_ISLEYICI = {
     if (durum.kusatmalar.silistre || durum.sehzadeler[q].konum === "silistre" || ittifakli(durum, q, "eflak")) return false;
     b.sahip = "eflak";
     b.sonEl = durum.tur;
+    // Mircea Silistre ile birlikte Dobruca'ya da girdi (TDV-DOBRUCA): Dobruca aynı şehzadedeyse ve ordusu orada değilse o da gider.
+    const dobruca = durum.bolgeler.dobruca;
+    if (dobruca && dobruca.sahip === q && !durum.kusatmalar.dobruca && durum.sehzadeler[q].konum !== "dobruca") {
+      dobruca.sahip = "eflak";
+      dobruca.sonEl = durum.tur;
+    }
     durum.bayraklar.silistreEflakta = true;
     mesruiyetEkle(durum, q, "gazi", -4, ileti("n.silistre"));
     dunyaKaydi(durum, veri, "mircea_silistre", ileti("dunya.silistre", { kim: veri.sehzade[q].ad }), { kim: q, hedef: "eflak" });
@@ -353,8 +359,8 @@ function isyanCikar(durum, veri, id, p) {
   b.asi = { ad: "Ayaklanan ahali", guc: Math.round(6 + il.insan * 1.5 + b.kale * 2) };
   b.huzursuzluk = 3;
   b.sonEl = durum.tur;
-  mesruiyetEkle(durum, p, "halk", -3, ileti("n.isyan"));
-  mesruiyetEkle(durum, p, "hanedan", -2, ileti("n.isyan"));
+  mesruiyetEkle(durum, p, "halk", ilOlcegi(veri, id, -3), ileti("n.isyan"));
+  mesruiyetEkle(durum, p, "hanedan", ilOlcegi(veri, id, -2), ileti("n.isyan"));
   durum.istatistik.isyan += 1;
   gunlugeYaz(durum, { tip: "isyan", kim: p, veri: { bolge: id }, ...ileti("g.isyan", { il: il.ad, kim: veri.sehzade[p].ad }) });
 }
@@ -703,12 +709,37 @@ export function rakipGunu(durum, veri, p) {
   return RAKIP_GUNU.ilk + yuva * RAKIP_GUNU.aralik + ((h >>> 8) % RAKIP_GUNU.oynama);
 }
 
+/**
+ * ARDIL ORDU EMRİ. Yarım konaklık bir emir (bölünmüş, küçük bir ile sefer ya da kısa yürüyüş) mevsimlik ordu hakkının
+ * yarısını harcar. Rakip, oynama gününden `aralik` gün arayla en çok `enCok` kez daha bakar: hakkı kalmışsa ve ordusu
+ * yolda değilse bir ordu emri daha verir. Tam emir vermiş rakip için hiçbir şey değişmez (zar da atılmaz).
+ */
+export const RAKIP_ARDIL = { aralik: 12, enCok: 2 };
+
+/** Kalan yarım ordu hakkıyla bir ordu emri daha (rakipler ve bot oyunlarında oyuncunun şehzadesi). Emir verildiyse true. */
+export function yzOrduEk(durum, veri, p, ayar = {}) {
+  const s = durum.sehzadeler[p];
+  if (durum.sonuc || !s.hayatta || s.durum === "tutsak" || orduHarcanan(durum, p) <= 0 || !orduHakki(durum, p)) return false;
+  if (p === durum.oyuncu && durum.bekleyen.length) return false;
+  const hamle = yzOrduHamlesi(durum, veri, p, ayar);
+  if (!hamle) return false;
+  const kol = yzKolKarari(durum, veri, p, hamle);
+  if (kol) eylemUygulaIc(durum, veri, p, kol);
+  return eylemUygulaIc(durum, veri, p, hamle).tamam;
+}
+
 /** Bugün oynama sırası gelen rakipler hamlelerini yapar. */
 function rakipleriOynat(durum, veri, ayar) {
   const mevsimGunu = durum.gun - turBasiGunu(durum.tur);
   for (const p of veri.sehzadeSirasi) {
-    if (p === durum.oyuncu || rakipGunu(durum, veri, p) !== mevsimGunu) continue;
-    yzOyna(durum, veri, p, ayar);
+    // Bot oyununda oyuncunun şehzadesi mevsimin ilk günü oynar (index.js: botAdimiIc); ardıl emirleri buradadır.
+    const gun = p === durum.oyuncu ? (ayar.botOyuncu ? 0 : null) : rakipGunu(durum, veri, p);
+    if (gun === null) continue;
+    const fark = mevsimGunu - gun;
+    if (fark === 0 && p !== durum.oyuncu) yzOyna(durum, veri, p, ayar);
+    else if (fark > 0 && fark % RAKIP_ARDIL.aralik === 0 && fark / RAKIP_ARDIL.aralik <= RAKIP_ARDIL.enCok) {
+      if (!yzOrduEk(durum, veri, p, p === durum.oyuncu ? ayar.botOyuncu : ayar)) continue;
+    } else continue;
     konumlariDuzelt(durum, veri);
     if (sonucKontrol(durum, veri)) return;
   }

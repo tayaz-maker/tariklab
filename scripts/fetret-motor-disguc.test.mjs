@@ -60,7 +60,7 @@ test("dış güç: ordunun durduğu ya da yanında durduğu il akından korunur;
   const d = rumeliOyunu();
   yalniz(d, "eflak", "suleyman", 10);
   const s = d.sehzadeler.suleyman;
-  s.konum = "edirne"; // Silistre'nin komşusu
+  s.konum = "yanbolu"; // Silistre'nin komşusu
   for (let i = 0; i < 40; i++) {
     const k = deneyerek(d, "disguc_akin", 1);
     if (k) assert.notEqual(k.veri.bolge, "silistre");
@@ -109,14 +109,17 @@ test("dış güç: ordu uzaktayken zayıf sınır ilini alır; ordu yanındaysa 
   const d = rumeliOyunu();
   yalniz(d, "eflak", "suleyman", 5);
   const s = d.sehzadeler.suleyman;
-  // Silistre Edirne'ye komşudur: ordu oradayken fetih yok.
-  s.konum = "edirne";
+  // Eflak'ın Tuna boyundaki öteki sınır illeri (Vidin, Niğbolu, Tırnova) bu denemede sağlam surludur.
+  for (const il of ["vidin", "nigbolu", "tirnova"]) d.bolgeler[il].kale = 4;
+  // Varna hem Silistre'ye hem Dobruca'ya komşudur: ordu oradayken Eflak ikisini de alamaz.
+  s.konum = "varna";
   assert.ok(fetihOrani(d, veri, "eflak", "silistre") >= DIS_GUC.fetihOrani);
   assert.equal(deneyerek(d, "disguc_fetih", 40), null);
   // Ordu uzakta (Tesalya): fetih olur.
   s.konum = "tirhala";
   const kayit = deneyerek(d, "disguc_fetih");
   assert.ok(kayit, "fetih olmadı");
+  assert.ok(["silistre", "dobruca"].includes(kayit.veri.bolge));
   assert.equal(d.bolgeler[kayit.veri.bolge].sahip, "eflak");
   assert.ok(d.sehzadeler.suleyman.mesruiyet.hanedan >= 0);
   // Elinde il varken ikinci fetih yok.
@@ -165,10 +168,15 @@ test("dış güç: tehdit listesi oyuncuya akın ve fetih tehdidini söyler", ()
   assert.ok(t.length > 0);
   assert.ok(t.every((x) => x.kim === "eflak" && veri.sinir.eflak.includes(x.bolge)));
   assert.ok(t.some((x) => x.bolge === "silistre" && x.duzey === "orta"));
-  // Ordu Edirne'de (Silistre'nin komşusu): Silistre ne akın ne fetih tehdidi altında; Niğbolu yalnız akın.
+  // Ordu Edirne'de: Silistre bir konak içindedir (Yanbolu üzerinden iki küçük il), ne akın ne fetih tehdidi altında.
   d.sehzadeler.suleyman.konum = "edirne";
   assert.equal(disGucTehditleri(d, veri, "suleyman").find((x) => x.bolge === "silistre"), undefined);
-  assert.equal(disGucTehditleri(d, veri, "suleyman").find((x) => x.bolge === "nigbolu")?.duzey, "dusuk");
+  // Dobruca bir buçuk konak ötededir: ordu yetişemez, tehdit sürer.
+  assert.equal(disGucTehditleri(d, veri, "suleyman").find((x) => x.bolge === "dobruca")?.duzey, "orta");
+  // Aradaki il başkasının elindeyse ordu oradan geçemez: Silistre yeniden tehdit altındadır.
+  d.bolgeler.yanbolu.sahip = "musa";
+  assert.ok(disGucTehditleri(d, veri, "suleyman").some((x) => x.bolge === "silistre"));
+  d.bolgeler.yanbolu.sahip = "suleyman";
   d.aktorler.eflak.sadakat.suleyman = 70;
   assert.equal(disGucTehditleri(d, veri, "suleyman").length, 0);
 });
@@ -179,7 +187,7 @@ test("rakip yapay zekâ: tehdit altındaki ilinden ayrılırken muhafız kolu b�
   const s = d.sehzadeler.suleyman;
   s.konum = "silistre";
   s.asker = 30;
-  const kol = yzKolKarari(d, veri, "suleyman", { tip: "intikal", hedef: "edirne" });
+  const kol = yzKolKarari(d, veri, "suleyman", { tip: "intikal", hedef: "yanbolu" });
   assert.deepEqual(kol, { tip: "kolAyir", hedef: "silistre" });
   // Ayrılmıyorsa kol bırakmaz.
   assert.equal(yzKolKarari(d, veri, "suleyman", null), null);

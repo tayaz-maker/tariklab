@@ -50,7 +50,16 @@ node scripts/fetret-harita-pisir.mjs
 ```
 
 Üretici `--kagit` ile çalıştırılınca `harita-v3.json` ve `zemin*.webp` bayt bayt aynı çıkar (belirlenimci). `--kagit`
-verilmezse geçici bir kâğıt üretir ve zemin değişir: öyle çalıştırılmaz. `harita-v3.json` her değiştiğinde pişirme
+verilmezse geçici bir kâğıt üretir ve zemin değişir: öyle çalıştırılmaz. Kâğıt görseli elde yokken yalnız il bölüşümü
+değiştiyse (kıyı aynı) `--zemin-koru` kullanılır: zemin dosyalarına dokunmaz, boğaz şeridinin rengini eski
+`harita-v3.json`'dan alır.
+
+**İl bölme (harita genişletmesi, Aralık 2026).** Yeni il eklemek için `scripts/fetret-harita-uret.mjs` içindeki
+`BOLMELER` tablosuna bir satır yazılır (ana il, yeni ilin kimliği, kesim hattı, şehir). Sıra: `oyun_verisi.json`'a ili
+ekle (`ana` alanıyla), `node scripts/fetret-harita-uret.mjs`, `fetret-harita-v2-uret.py`, `fetret-harita-v3-uret.py
+--zemin-koru`, `fetret-harita-pisir.mjs`; sonra komşulukları ve saray sınırlarını haritadan oyun verisine yaz
+(`harita-v2.json > sinirlar`; `scripts/fetret-harita-v2.test.mjs` ikisinin birebir olduğunu sınar). Aynı eski ilden
+kesilen illerin ortak sınırları haritada "yaklaşık" (kesik-noktalı) çizilir. `harita-v3.json` her değiştiğinde pişirme
 yeniden çalıştırılır; `harita-tuval.json` içindeki `tuval.pisirme.harita` (kaynağın SHA-256'sı) bunu sınar.
 Pişirme de pratikte belirlenimcidir: değişmeyen yerin döşemeleri bayt bayt aynı çıkar (8 Aralık'ta değişikliksiz
 kaynakla denendi: 164 döşemenin 160'ı aynı, dördü ve önizleme birkaç bayt oynadı). Küçük bir değişiklikten sonra yalnız

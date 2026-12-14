@@ -377,12 +377,19 @@ yaklasik_alan = shapely.union_all(
 )
 
 
+# Bölünmüş iller (harita genişletmesi): aynı eski ilden kesilen iki ilin ortak sınırı bütünüyle yaklaşıktır
+# (1402'nin kaza sınırları kaynaklarda çizili değildir). `ana`: ilin kesildiği eski il (harita.json).
+ANA = {k: v.get("ana", k) for k, v in H["iller"].items()}
+
+
 def sinir_ekle(a, b, ortak):
     """Ortak sınırı yaklaşık ve kesin parçalara böler; 2 birimden kısa parça ötekine katılır."""
     yp = shapely.intersection(ortak, yaklasik_alan)
     kp = shapely.difference(ortak, yaklasik_alan)
     parcalar_ = [(yp, True), (kp, False)]
-    if min(yp.length, kp.length) < 2.0:
+    if a in ANA and b in ANA and ANA[a] == ANA[b]:
+        parcalar_ = [(ortak, True)]
+    elif min(yp.length, kp.length) < 2.0:
         parcalar_ = [(ortak, yp.length >= kp.length)]
     for g, yaklasik in parcalar_:
         if g.geom_type == "MultiLineString":
@@ -569,7 +576,6 @@ cikti["yerler"] = [
     {"ad": "İznik", "nokta": nokta_("İznik"), "lod": 1},
     {"ad": "Yenişehir", "nokta": nokta_("Yenişehir"), "lod": 2},
     {"ad": "Ulubat", "nokta": nokta_("Ulubat"), "lod": 2},
-    {"ad": "Yanbolu", "nokta": nokta_("Yanbolu"), "lod": 1},
     {"ad": "İzmir", "nokta": nokta_("İzmir"), "lod": 1, "not": "Aşağı kale Aralık 1402'ye kadar Rodos şövalyelerinde; 1404'ten sonra Cüneyd'in"},
     *({"ad": ad, "nokta": nokta_(ad), "lod": 2} for ad in ("Çankırı", "Kalecik", "Sivrihisar", "Beypazarı", "Kayseri")),
 ]
