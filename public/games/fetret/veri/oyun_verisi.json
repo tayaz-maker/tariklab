@@ -1989,7 +1989,7 @@
       "evYaka": null,
       "baslangic": {
         "akce": 14,
-        "asker": 12,
+        "asker": 9,
         "konum": null,
         "saray": "germiyan",
         "bolgeler": [],
@@ -4642,7 +4642,7 @@
           "ozet": "Rumeli'nin ve devlet erkânının sahibi; Edirne'de. En güçlü başlar, en çok düşmanı o toplar."
         },
         "mehmed": {
-          "rozet": "orta",
+          "rozet": "zor",
           "ozet": "Amasya-Tokat'ta, Rum vilayetinin Türkmen beyleri arasında. Küçük başlar, sağlam büyür."
         },
         "musa": {
@@ -4672,10 +4672,10 @@
         "tohum": "dogrulama",
         "komut": "node scripts/fetret-denge.mjs --senaryo tarihi --oyun 300 --tohum dogrulama",
         "zafer": {
-          "suleyman": 29,
-          "mehmed": 29,
-          "musa": 6.3,
-          "isa": 5.3
+          "suleyman": 21.4,
+          "mehmed": 16.7,
+          "musa": 8,
+          "isa": 7.7
         }
       }
     },
@@ -4720,8 +4720,8 @@
             "mesruiyet": {
               "hanedan": 60,
               "ulema": 54,
-              "gazi": 36,
-              "halk": 50
+              "gazi": 33,
+              "halk": 47
             }
           }
         },
@@ -4770,8 +4770,8 @@
             "mesruiyet": {
               "hanedan": 40,
               "ulema": 40,
-              "gazi": 54,
-              "halk": 50
+              "gazi": 42,
+              "halk": 44
             }
           }
         },
@@ -4801,8 +4801,8 @@
             "mesruiyet": {
               "hanedan": 56,
               "ulema": 50,
-              "gazi": 44,
-              "halk": 50
+              "gazi": 56,
+              "halk": 58
             }
           }
         }
@@ -4814,10 +4814,10 @@
         "hedefTuttu": false,
         "komut": "node scripts/fetret-denge.mjs --senaryo alternatif --oyun 300 --tohum bin",
         "zafer": {
-          "suleyman": 20.7,
-          "mehmed": 16.3,
-          "musa": 24.7,
-          "isa": 14
+          "suleyman": 24.3,
+          "mehmed": 18,
+          "musa": 27.3,
+          "isa": 20.7
         }
       }
     }

@@ -363,9 +363,14 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   **Sayılar:** ana hedefler 43 (Süleyman, Mehmed)
   ve 36 (Musa: Rumeli 24 + Anadolu'nun sekizde beşi; İsa: Anadolu 19 + Rumeli'nin onda yedisi); hedefler s5 10, s8 34,
   m5 ve i8 17 il; sayıya bakan üç kart koşulu aynı oranla ölçeklendi (`b_evrenos_karaman` 5, `c_dis_germiyan_safi`
-  7, `c_dis_candar_hesabi` en çok 10). Musa 12 bölükle başlar (9 idi), sürgünün ordu tavanı 28 (24 idi). Serbest
-  senaryoda Musa'nın açılış meşruiyeti gazi 54, halk 50 (66 ve 54 idi).
-  ÖLÇÜM_YERİ_ANADOLU
+  7, `c_dis_candar_hesabi` en çok 10). Sürgünün ordu tavanı 28 (24 idi). Serbest senaryonun
+  açılış meşruiyetleri: Süleyman gazi 33, halk 47 (36, 50 idi); Musa gazi 42, halk 44 (66, 54 idi); İsa gazi 56, halk 58
+  (44, 50 idi). Musa'yı 12 bölükle başlatmak denendi: Musa %8,7, İsa %3,3'e düştü; 9 bölükte bırakıldı.
+  **Ölçüm (300 oyun):** Tarihî (`dogrulama`) Süleyman %21,4 · Mehmed %16,7 · Musa %8 · İsa %7,7 (bantlar 25–35 ·
+  20–30 · 10–18 · 5–10). İsa bandında; **Süleyman, Mehmed ve Musa bantlarının altında, açık not:** dört şehzade
+  birbirine yaklaştı (Rumeli parçasında 29 · 29 · 6,3 · 5,3 idi). Seçim rozetleri ölçümden türer: Mehmed "Zor" oldu.
+  Bantları geri kazanmak ayrı bir denge işidir. Serbest (`bin`) Süleyman %24,3 · Mehmed %18 · Musa %27,3 · İsa %20,7
+  (fark 9,3 ≤ 12; Rumeli parçasında 10,7; 22–29 hedefini Mehmed ve İsa tutmuyor).
 - **Harita genişletmesi, 1. parça: Rumeli 10 → 24 il (Aralık 2026):** on sekiz eski il "kök"tür; büyükleri iç çizgiyle
   bölünür (`scripts/fetret-harita-uret.mjs` `BOLMELER`), yeni il verisinde `ana` (kök il) taşır. Rumeli'nin yeni illeri:
   Edirne → Dimetoka, Vize, Çorlu, Yanbolu; Filibe → Zağra; Niğbolu → Vidin, Tırnova; Silistre → Varna, Dobruca;

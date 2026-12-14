@@ -2215,7 +2215,8 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Half order simplified:** a campaign against any neighbouring small province (seat or town) is half an order; an army that wins a field battle keeps its second order. Besieging, relieving or repulsed armies are spent.
 - **Seat defence (`cevreHalki`):** a seat's garrison and field defence count the people of its whole family in the same hands. Fortress protection is 3 per wall level (was 5).
 - **Opening pact:** the historical scenario starts with a two-year non-aggression pact between Süleyman and İsa (`senaryolar[0].ahitler`, sourced). Not in the free scenario.
-- **Start values:** Musa starts with 12 companies (was 9); an exile's army cap is 28 (was 24); free-scenario Musa starts with gazi 54 / people 50.
+- **Start values:** an exile's army cap is 28 (was 24). Free-scenario opening legitimacy: Süleyman gazi 33 / people 47, Musa gazi 42 / people 44, İsa gazi 56 / people 58.
 - **Numbers:** main goals 43 (Süleyman, Mehmed) and 36 (Musa, İsa); goals s5 10, s8 34, m5/i8 17 provinces; three count-based card conditions rescaled.
-- ÖLÇÜM_YERİ_ANADOLU
-- Native follow-up: yes (new provinces, seat garrison rule, rescaled goals and card conditions).
+- **Balance (300 games each):** historical Süleyman 21.4% · Mehmed 16.7% · Musa 8% · İsa 7.7% (İsa in band; the other three below their bands, open note; badges follow: Mehmed "Hard"); free scenario Süleyman 24.3% · Mehmed 18% · Musa 27.3% · İsa 20.7% (spread 9.3).
+- **UI:** province tooltip says when a town is "behind the fortress of …"; in the Powers list a pact note ("ahit, 8 mevsim") wraps under the province count so the list stays narrow.
+- Native follow-up: yes (new provinces, behind-the-fortress rule, seat defence, opening pact, rescaled goals and card conditions).

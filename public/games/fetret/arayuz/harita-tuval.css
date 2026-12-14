@@ -556,6 +556,9 @@
 .h3-guc-sayi.h3-guc-ahitli {
   color: var(--etki-arti);
   font-weight: 600;
+  /* "24 il · ahit, 8 mevsim" listeyi genişletmesin: dar sütunda iki satıra kırılır. */
+  max-width: 5em;
+  text-align: right;
 }
 
 .h3-il-kart {
