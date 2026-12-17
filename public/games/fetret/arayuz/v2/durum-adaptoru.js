@@ -108,14 +108,17 @@ export async function yukle({ oku = agOkuyucu, motor = MOTOR, sorgu = "", depo =
   // İçerik çevirisi (kartlar, adlar, sözler): Türkçe dışındaki dilde `veri/ceviri/<dil>.json` varsa metin alanları
   // verinin üstüne yazılır; dosya ya da kayıt yoksa Türkçe kalır.
   const etkin = cekirdek?.dil?.etkinDil?.() ?? "tr";
+  // Harita yazıları için: illerin Türkçe kısa adı (çeviriden önce) ve çeviri dosyasının harita adları sözlüğü.
+  const haritaAdlari = { adlar: null, ilAsil: Object.fromEntries((oyun?.bolgeler ?? []).map((b) => [b.id, b.kisa])) };
   if (etkin !== "tr") {
     const cv = await oku(`veri/ceviri/${etkin}.json`).catch(() => null);
     if (cv) icerikCevirisiUygula({ oyun, tarih, kartlar }, cv);
+    haritaAdlari.adlar = cv?.harita?.adlar ?? null;
   }
   const veri = motor.veriHazirla({ tarih, oyun, kartlar });
   // Çevrilmiş görseller (kök klasöre göre ad, uzantısız, yalnız büyük boy): yalnız bunlar istenir, gelmeyen dosya 404 vermez.
   const cevrilmis = (kok) => (gorselKaynak?.dosyalar ? new Set(Object.keys(gorselKaynak.dosyalar).filter((d) => d.startsWith(`${kok}/`) && !d.includes("~")).map((d) => d.slice(kok.length + 1, -5))) : null);
-  return adaptorKur({ veri, motor, cekirdek, depo, senaryo, olayGorselleri: cevrilmis("olay"), sonGorselleri: cevrilmis("son") });
+  return adaptorKur({ veri, motor, cekirdek, depo, senaryo, olayGorselleri: cevrilmis("olay"), sonGorselleri: cevrilmis("son"), haritaAdlari });
 }
 
 /**
@@ -198,7 +201,7 @@ export const MESRUIYET_YUZU = Object.freeze({
  * Bağdaştırıcıyı kurar. `veri` motorun veriHazirla çıktısıdır; `cekirdek` cekirdekYukle çıktısı ya da null.
  * Dönen nesnenin bütün okuma işlevleri düz nesne döndürür; yazma işlevleri {tamam, hata?, ...} döndürür.
  */
-export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, senaryo = null, olayGorselleri = null, sonGorselleri = null }) {
+export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, senaryo = null, olayGorselleri = null, sonGorselleri = null, haritaAdlari = null }) {
   const C = cekirdek;
   let durum = null;
   let saat = null;
@@ -830,6 +833,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     /** Yalnız testler ve window.__fetretV2 içindir; kabuk kullanmaz. */
     hamDurum: () => durum,
     hamVeri: () => veri,
+    /** Harita yazılarının çevirisi: `{ adlar, ilAsil }` (harita-tuval.js haritaKur); Türkçede `adlar` null. */
+    haritaAdlari: () => haritaAdlari,
     hamSaat: () => saat,
 
     /** Anlatıcı gibi durumu kendisi üreten parçalar için yazma yolu. */

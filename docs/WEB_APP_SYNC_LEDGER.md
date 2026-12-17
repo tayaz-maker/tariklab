@@ -2228,3 +2228,9 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Targets:** the dashed blue frame (own provinces the army can march to) is drawn only while the province holding the army is selected; attack targets stay visible.
 - **Phone:** the secondary order button in the province sheet ("march the army here") was dark text on the dark sheet; the plain province card (single owner, no siege, claim or court) is hidden on narrow screens because the sheet carries the same facts.
 - Native follow-up: yes if the native client mirrors map signs or loads these image files by name.
+
+## 2026-12-17 — FETRET: translated map lettering, end screen on low screens
+
+- **Map lettering (EN/PL):** the canvas map kept Turkish names in English and Polish (seas, straits, İstanbul, neighbouring states, islands, capitals, ports; "Bizans" and "Sırbistan" in the powers list). A translated province name also had its seat's Turkish name printed under it a second time. Names now come from `veri/ceviri/en|pl.json > harita.adlar` (key: the Turkish name on the map) through `A.haritaAdlari()`; upper-casing follows the active language (was the Turkish rule, giving "BYZANTİUM"). Screen-reader names of the map anchors are translated too. The prince's pattern name is shown in the active language.
+- **End screen:** on low screens (landscape phones, windows under 700 px tall) the scene was centred in a row as tall as the whole summary, so it sat far below the fold and the left column looked empty. The scene is now top-aligned and stays in place while the text scrolls.
+- Native follow-up: yes if the native client draws map names from `harita-v3.json`; it should read the same `harita.adlar` dictionary.

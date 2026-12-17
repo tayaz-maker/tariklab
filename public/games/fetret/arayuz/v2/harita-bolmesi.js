@@ -9,7 +9,7 @@ import { haritaModuluYukle } from "./durum-adaptoru.js";
 import { ipucu, ipucuAc, ipucuBirak, ipucuGoster, ipucuKapat, ipucuYenile } from "./ipucu.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
-import { m, mVar } from "./metin.js";
+import { m, mVar, yerel } from "./metin.js";
 
 export { haritaModuluYukle };
 
@@ -308,7 +308,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     const g = A.haritaGirdisi();
     if (birakildi || !g) return;
     doldur(kap);
-    nesne = HM.haritaKur(kap, { harita: null, veri: g.veri, olaylar });
+    nesne = HM.haritaKur(kap, { harita: null, veri: g.veri, olaylar, ...(A.haritaAdlari?.() ?? {}), yerel: yerel() });
     kipleriKur();
     // Haritanın ipucu taşıyan öğeleri (iller, saraylar, İstanbul) v2 ipucu sistemine bağlanır.
     for (const el of kap.querySelectorAll(".ipuclu")) {

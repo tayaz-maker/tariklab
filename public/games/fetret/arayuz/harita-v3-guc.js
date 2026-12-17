@@ -54,7 +54,7 @@ export function sembolleriAl(metin, onEk, secilecek = null) {
  * Alan adları Fable'ın motorundan gelince (bolgeler[id].kontrol, .iddia, sehzadeler[p].baskent) onlar kullanılır;
  * yoksa şimdiki alanlardan türetilir (oyun kuralı, aşağıda).
  */
-export function gucYardimcilari(H, veri, tanim, motorIlDurumu = null) {
+export function gucYardimcilari(H, veri, tanim, motorIlDurumu = null, adCevir = (ad) => ad) {
   const GUC = H.sanat?.gucler ?? {};
   // Motorun il durumu (motor/il.js ilDurumu: sahip, kontrol {tur, kim}, kusatan, hakIddia, hukumdar, payitaht, saray).
   // Her güncellemenin başında bir kez okunur; motorda yoksa aşağıdaki yardımcılar eski oyun kurallarına döner.
@@ -99,9 +99,11 @@ export function gucYardimcilari(H, veri, tanim, motorIlDurumu = null) {
     }
     return seritler[k];
   };
-  const gucAdi = (id) => varisAdlari[id] ?? veri.sehzade[id]?.ad ?? GUC[id]?.ad ?? veri.aktor[id]?.ad ?? id;
+  // Komşu devlet ve beylik adları harita verisinde Türkçedir; `adCevir` etkin dile çevirir (harita-tuval.js).
+  const gucAdi = (id) => varisAdlari[id] ?? veri.sehzade[id]?.ad ?? (GUC[id]?.ad ? adCevir(GUC[id].ad) : null) ?? veri.aktor[id]?.ad ?? id;
   /** Kısa ad: "Emir Süleyman" → "Süleyman"; "Karamanoğulları (Mehmed Bey)" → "Karaman". */
-  const kisaAd = (id) => (veri.sehzade[id] ? (varisAdlari[id] ?? veri.sehzade[id].ad).replace(/Çelebi|Emir/g, "").trim() : (GUC[id]?.kisa ?? veri.aktor[id]?.ad.split(" ")[0] ?? id));
+  // (Unvan üç dilde atılır: "Mehmed Çelebi", "Mehmed Czelebi", "Prince Mehmed", "Emir Sulejman".)
+  const kisaAd = (id) => (veri.sehzade[id] ? (varisAdlari[id] ?? veri.sehzade[id].ad).replace(/Çelebi|Czelebi|Emir|Prince/g, "").trim() : ((GUC[id]?.kisa ? adCevir(GUC[id].kisa) : null) ?? veri.aktor[id]?.ad.split(" ")[0] ?? id));
   /** Fiilî kontrol. Motorun il durumunda: isyandaki il isyancıların ("asi"), yoksa sahibin (kuşatma kontrolü
    *  değiştirmez; kuşatan ayrıca yazılır). Motorda alan yoksa oyun kuralı: isyandaki il isyancıların, kuşatılan ilin
    *  kırsalı kuşatanın elinde. */

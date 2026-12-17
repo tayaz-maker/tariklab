@@ -353,6 +353,18 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   `fetret-gorsel.test.mjs` ("dosya adlarında @ yok"). `fetret-harita-tuval-browser.mjs` yeni kurallara uyarlandı (CI'da
   koşmaz; 43 ille birlikte açılışta düşüyordu). O test hâlâ 1440×900 en yakın görünümde "TEKE" ile "Antalya" yazısının
   bir piksel değmesinde durur; bu eski bir kusurdur (ana dalda da aynı), ayrı iş.
+- **Harita yazıları çevrildi, oyun sonu yatay ekranda düzeldi (Aralık 2026):** hata taramasında (üç dilde uzun bot
+  oyunu, rastgele tıklama, ekran taraması; motor 60 oyunda değişmezler temiz) iki kusur bulundu. **Dil:** İngilizce ve
+  Lehçede tuval haritasının yazıları Türkçe kalıyordu (denizler, boğazlar, İstanbul, komşu devletler, adalar,
+  başkentler, limanlar; güçler listesinde "Bizans", "Sırbistan"); çevrilen il adının altına merkez şehrin Türkçe adı
+  ikinci kez yazılıyordu ("Didymoteicho" altında "Dimetoka"); büyük harf Türkçe kuralla yapıldığı için "BYZANTİUM"
+  çıkıyordu; şehzade deseninin adı ("Yatay tarama") çevrilmiyordu. Çeviri `veri/ceviri/en|pl.json > harita.adlar`
+  sözlüğündedir (anahtar haritadaki Türkçe ad); adaptör `A.haritaAdlari()` ile verir, harita `adCevir` ve etkin dilin
+  büyük harf kuralıyla yazar. Ekran okuyucu adları da çevrilir. Kartuş ("Rumeli ve Anadolu") pişmiş resimdir, Türkçe
+  kalır. **Oyun sonu:** alçak ekranda (yatay telefon, 700 px'ten alçak pencere) sahne katın ortasına hizalıydı; döküm
+  uzayınca resim ekranın çok altına düşüyor, sol sütun boş kalıyordu. Sahne artık üste yaslanır ve yazı kayarken
+  yerinde durur (`v2-ek.css`). Testler: `fetret-arayuz-v2.test.mjs` ("harita yazılarının çevirisi", "oyun sonu, alçak
+  ekran").
 - **Harita genişletmesi, 2. parça: Anadolu 8 → 19 il (Aralık 2026):** toplam 43 il (Rumeli 24, Anadolu 19). Yeni iller:
   Bursa → İznik; Kocaeli → Akyazı; Karesi → Biga, Bergama; Sultanönü → Söğüt; Bolu → Ereğli; Ankara → Kırşehir, Bozok;
   Amasya → Çorum, Canik; Sivas ili ikiye ayrıldı: `sivas` kimliği Tokat'ı (Niksar, Turhal) taşır, `sivaskent` Sivas
