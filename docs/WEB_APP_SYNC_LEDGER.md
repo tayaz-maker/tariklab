@@ -2225,4 +2225,6 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 
 - **Map declutter (`arayuz/harita-tuval.js`):** towns (provinces cut from a root) show only colour and border in the far view; their city sign (smaller than a seat's) and name appear from the middle zoom level. No owner name under a town. Province borders are thin solid lines (were dotted); a border between two ownerless provinces is an interior border. Power hatching is fainter.
 - **Asset names:** size suffix is written with `~` instead of `@` (`kapak~sm.webp`, `kisi.isa~xs.webp`, `ikonlar~kucuk.webp`; 306 files renamed, references and generators updated). Cloudflare redirected `@` paths to `%40` (307): one extra round trip per image, and a redirect loop behind some proxies.
+- **Targets:** the dashed blue frame (own provinces the army can march to) is drawn only while the province holding the army is selected; attack targets stay visible.
+- **Phone:** the secondary order button in the province sheet ("march the army here") was dark text on the dark sheet; the plain province card (single owner, no siege, claim or court) is hidden on narrow screens because the sheet carries the same facts.
 - Native follow-up: yes if the native client mirrors map signs or loads these image files by name.

@@ -1064,7 +1064,7 @@
   "harita.isaret.secili": "Kalın altın çerçeve: seçili il",
   "harita.isaret.ustunde": "İnce altın çerçeve: imlecin altındaki il (tıklarsan seçilir)",
   "harita.isaret.sefer": "Kesikli kırmızı: ordunun sefer edebileceği il",
-  "harita.isaret.intikal": "Kesikli mavi: ordunun yürüyebileceği kendi ilin",
+  "harita.isaret.intikal": "Kesikli mavi: ordunun yürüyebileceği kendi ilin (ordunun durduğu ili seçince görünür)",
   "harita.isaret.tehdit": "Düz kırmızı: tehdit altındaki ilin (kardeş ya da kırgın komşu)",
   "harita.isaret.kullanim": "Tıkla: il seç · Sağ tık: ordu emri · Tekerlek, çimdik ya da + −: yakınlaş · Boşluk: zamanı durdur",
   "harita.oldu": "öldü",

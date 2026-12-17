@@ -927,6 +927,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     gucBolgeleri = siyasiKip ? G.bolgeAdlari(durum).filter((b) => b.iller.length >= 3) : [];
     const adliIl = new Set(gucBolgeleri.flatMap((b) => b.iller));
     sahipEki = [];
+    const orduIli = durum.sehzadeler[durum.oyuncu]?.konum ?? null;
+    const intikalGoster = Boolean(seciliIl && seciliIl === orduIli);
     const sm = { mod, il: {}, sinir: [] };
     const um = { mod, seciliIl, il: {}, altin: [], konuk: [], baskent: {}, serit: {}, ordu: [], kusatma: [], yuruyus: [], ahit: [], guc: gucBolgeleri.map((b) => [b.p, b.iller.join(",")]) };
     for (const id of veri.bolgeSirasi) {
@@ -966,7 +968,10 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       s.bayrakRenk = b.sahip ? renk(b.sahip) : null;
       s.guc = b.sahip ?? "";
       s.kale = Math.max(1, Math.min(4, Math.round(b.kale) || 1));
-      um.il[id] = [ek, ekRenk, b.sahip ?? "", s.kale, Boolean(durum.kusatmalar[id]), hedefler[id] ?? null, Boolean(tehdit?.[id])];
+      // İntikal çerçevesi (ordunun yürüyebileceği kendi illerin) yalnız ordunun durduğu il seçiliyken çizilir: yirmi
+      // dört illi şehzadede bütün ülke kesikli mavi ağla kaplanıyordu. Sefer hedefi (saldırılabilecek il) hep görünür.
+      const hedef = hedefler[id] === "intikal" && !intikalGoster ? null : (hedefler[id] ?? null);
+      um.il[id] = [ek, ekRenk, b.sahip ?? "", s.kale, Boolean(durum.kusatmalar[id]), hedef, Boolean(tehdit?.[id])];
     }
     // Sınır türü: iki yanın sahibi aynıysa iç sınır; biri isyanda ya da sahipsizse iddia (kesikli); değilse devlet sınırı.
     sinirGeo.forEach((b, i) => {
@@ -1289,6 +1294,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     const baslik = d?.payitaht ? t("harita.kart.payitaht", { ad: veri.bolge[id].ad }) : veri.bolge[id].ad;
     const imza = JSON.stringify([baslik, satirlar]);
     ilKarti.hidden = false;
+    // Sade kart: ilin tek sahibi var, kuşatma, hak iddiası ve saray yok. Telefonda (v2) sade kart gizlenir: aynı
+    // bilgi alttaki il sayfasında yazar, kart küçük haritanın dörtte birini örtüyordu.
+    ilKarti.toggleAttribute("data-sade", Boolean(b.sahip && (!k || k === b.sahip) && !kus && !iddia.length && !saray.length));
     if (imza === kartImzasi) return;
     kartImzasi = imza;
     ilKarti.replaceChildren(
@@ -2010,7 +2018,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
         c.lineJoin = "round";
         c.lineCap = "butt";
         c.strokeStyle = css(tehditte || hedef === "sefer" ? J["renk-sangar"] : J["renk-cini"]);
-        c.lineWidth = p(tehditte ? 2 : hedef === "sefer" ? 2.4 : 2);
+        c.lineWidth = p(tehditte ? 2 : hedef === "sefer" ? 2 : 1.8);
         c.setLineDash(hedef === "sefer" ? [p(6), p(3)] : hedef === "intikal" ? [p(5), p(3)] : []);
         c.stroke(ilGeo[id].yol);
         c.setLineDash([]);

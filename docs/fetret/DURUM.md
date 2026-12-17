@@ -343,7 +343,11 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   görünür; işareti (boy 17, merkez 22) ve adı orta yakınlıkta (LOD 1) belirir. Kasabanın altında sahibinin adı
   yazılmaz. **İl sınırı** ince düz çizgidir (noktalıydı, telefonda kayboluyordu); iki yanı da sahipsiz sınır da iç
   sınırdır (kesikli kalın çizgi değil). Güç deseni (tarama) daha silik (`DESEN_ALFA` 0,2; 0,4 idi). Parşömen zemin,
-  döşemeler ve kipler aynı. **Dosya adları:** boy eki `@` yerine `~` ile yazılır (`kapak~sm.webp`, `kisi.isa~xs.webp`,
+  döşemeler ve kipler aynı. **İntikal çerçevesi** (kesikli mavi: ordunun yürüyebileceği kendi illerin) yalnız ordunun
+  durduğu il seçiliyken çizilir (yirmi dört illi Süleyman'da bütün ülke mavi ağla kaplanıyordu); sefer hedefi hep
+  görünür. **Telefon:** il sayfasındaki ikincil emir düğmesi ("Orduyu buraya yürüt") koyu zeminde koyu yazıydı,
+  okunmuyordu (`v2.css`: sayfa da koyu zeminlidir); sade il kartı (tek sahip; kuşatma, hak iddiası, saray yok) dar
+  ekranda gizlenir (`data-sade`), bilgi alttaki il sayfasındadır. **Dosya adları:** boy eki `@` yerine `~` ile yazılır (`kapak~sm.webp`, `kisi.isa~xs.webp`,
   `ikonlar~kucuk.webp`; 306 dosya). Cloudflare `@`li yolu `%40`lı adrese yönlendiriyordu (307): her görsel bir fazla
   gidiş-dönüş istiyor, araya giren bazı vekillerde yönlendirme döngüye girip görsel hiç yüklenmiyordu. Test:
   `fetret-gorsel.test.mjs` ("dosya adlarında @ yok"). `fetret-harita-tuval-browser.mjs` yeni kurallara uyarlandı (CI'da
