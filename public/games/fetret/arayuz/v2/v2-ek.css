@@ -1555,16 +1555,20 @@ html[data-hareket="az"] *::after {
   }
 }
 
-/* Alçak ekranda oyun sonu da yan yana: sahne solda tam, yazı ve "yeni oyun" sağda. Yüksek ekranda tek sütun kalır. */
+/* Alçak ekranda oyun sonu da yan yana: sahne solda tam, yazı ve "yeni oyun" sağda. Yüksek ekranda tek sütun kalır.
+   Sahne üste yaslanır ve yazı kayarken yerinde durur: oyun sonu dökümü ekrandan uzundur, ortalanan sahne katın
+   ortasına (ekranın çok altına) düşüyor, sol sütun boş kalıyordu. */
 @media (max-height: 480px) and (orientation: landscape), (min-width: 700px) and (max-height: 700px) {
   .v2-olay-son.v2-olay-sahneli {
     display: grid;
     grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
-    align-items: center;
+    align-items: start;
     width: min(70rem, 100%);
   }
 
   .v2-olay-son.v2-olay-sahneli > .v2-olay-bant {
+    position: sticky;
+    top: 0;
     border-bottom: 0;
     border-right: var(--cizgi-kalin) solid var(--cerceve-yaldiz);
   }

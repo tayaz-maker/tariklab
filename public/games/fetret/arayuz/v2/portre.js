@@ -5,7 +5,7 @@
 import { h } from "./dom.js";
 import { sancak } from "../../tasarim/ikon.js";
 import { SEHZADE_DESENLERI } from "../../tasarim/desen.js";
-import { kucukHarf, m } from "./metin.js";
+import { dil, kucukHarf, m } from "./metin.js";
 
 const PORTRE_KOK = new URL("../../varlik/portre/", import.meta.url).href;
 
@@ -17,7 +17,8 @@ const BOYLAR = {
   bant: { genislik: 160, sizes: "160px" },
 };
 
-export const desenAdi = (id) => SEHZADE_DESENLERI[id]?.ad?.tr ?? null;
+/** Şehzadenin deseninin adı, etkin dilde ("Yatay tarama" / "Horizontal hatching" / "Kreskowanie poziome"). */
+export const desenAdi = (id) => SEHZADE_DESENLERI[id]?.ad?.[dil()] ?? SEHZADE_DESENLERI[id]?.ad?.tr ?? null;
 
 /** Koltuğu varis devraldıysa o koltuğun portre dosyası (ör. `kisi.orhan`); üst çubuk her güncellemede bildirir. */
 const OZEL_PORTRE = {};

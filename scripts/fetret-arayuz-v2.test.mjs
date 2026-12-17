@@ -988,6 +988,56 @@ test("bütün bir oyun sonuna kadar oynanır (bugünkü motor: dört şehzade)",
   }
 });
 
+test("harita yazılarının çevirisi (veri/ceviri/en|pl.json > harita.adlar): her anahtar haritadaki bir Türkçe addır; adaptör sözlüğü ve illerin Türkçe adını verir", async () => {
+  const H = await oku("veri/harita-v3.json");
+  // Haritada geçen bütün adlar: harita verisindeki her `ad` ve `kisa` dizgisi.
+  const adlar = new Set();
+  const gez = (o) => {
+    if (!o || typeof o !== "object") return;
+    for (const [k, v] of Object.entries(o)) {
+      if ((k === "ad" || k === "kisa") && typeof v === "string") adlar.add(v);
+      else gez(v);
+    }
+  };
+  gez(H);
+  for (const dil of ["en", "pl"]) {
+    const cv = await oku(`veri/ceviri/${dil}.json`);
+    const sozluk = cv.harita?.adlar;
+    assert.ok(sozluk && Object.keys(sozluk).length >= 40, `${dil}: harita adları sözlüğü`);
+    for (const [tr, ceviri] of Object.entries(sozluk)) {
+      assert.ok(adlar.has(tr), `${dil}: "${tr}" haritada geçen bir ad değil (yazım değişmiş olabilir)`);
+      assert.ok(typeof ceviri === "string" && ceviri.trim() && ceviri !== tr, `${dil}: "${tr}" çevirisi boş ya da Türkçesiyle aynı`);
+    }
+    // Denizler, boğazlar, İstanbul ve komşu devletler çevrilmiş olmalı: harita yarı Türkçe kalmasın.
+    for (const tr of ["Karadeniz", "Ege Denizi", "Akdeniz", "Çanakkale Boğazı", "İstanbul Boğazı", "İstanbul", "Bizans", "Eflak", "Sırbistan", "Macaristan", "Memlûkler"]) assert.ok(sozluk[tr], `${dil}: ${tr} çevrilmeli`);
+    // Adaptör: sözlük ve illerin Türkçe kısa adı (il ile merkez şehri aynı adı taşıyor mu, dilden bağımsız anlaşılsın).
+    const A = await kur({ sorgu: `?dil=${dil}` });
+    const ha = A.haritaAdlari();
+    assert.deepEqual(ha.adlar, sozluk);
+    assert.equal(ha.ilAsil.dimetoka, "Dimetoka");
+    assert.notEqual(A.hamVeri().bolge.dimetoka.kisa, "Dimetoka", `${dil}: il adı çevrilmiş`);
+  }
+  const T = await kur({ sorgu: "?dil=tr" });
+  assert.equal(T.haritaAdlari().adlar, null, "Türkçede sözlük yok: adlar olduğu gibi yazılır");
+  // Büyük harf etkin dilin kuralıyla yapılır; şehzadenin kısa adında unvan üç dilde de atılır.
+  const tuval = readFileSync(join(OYUN, "arayuz/harita-tuval.js"), "utf8");
+  assert.ok(!/toLocaleUpperCase\("tr"\)/.test(tuval), 'harita-tuval.js: toLocaleUpperCase("tr") kalmamalı ("Byzantium" → "BYZANTİUM" olur)');
+  const guc = readFileSync(join(OYUN, "arayuz/harita-v3-guc.js"), "utf8");
+  assert.match(guc, /Çelebi\|Czelebi\|Emir/);
+  // Ekran okuyucu adları da çevrilir: saray çapaları ve İstanbul çapası Türkçe adı ham yazmaz.
+  assert.ok(!/capaKur\(\s*u\.gorunenAd/.test(tuval) && !/\(Bizans\)`/.test(tuval), "harita-tuval.js: çapa adları adCevir'den geçmeli");
+});
+
+test("oyun sonu, alçak ekran (yatay telefon): sahne üste yaslanır ve yazı kayarken yerinde durur", () => {
+  // Oyun sonu dökümü ekrandan uzundur; sahne ortalanınca katın ortasına (ekranın çok altına) düşüyor, sol sütun boş
+  // kalıyordu.
+  const css = readFileSync(join(V2, "v2-ek.css"), "utf8");
+  const blok = css.slice(css.indexOf("  .v2-olay-son.v2-olay-sahneli {"), css.indexOf("/* Yatay telefon: sahne sütunu daralır"));
+  assert.match(blok, /align-items: start;/);
+  assert.match(blok, /\.v2-olay-son\.v2-olay-sahneli > \.v2-olay-bant \{\s*position: sticky;\s*top: 0;/);
+  assert.ok(!/align-items: center;/.test(blok));
+});
+
 test("içerik çevirisi (veri/ceviri/en|pl.json): her metin verideki bir metin alanına düşer; dil seçilince yüklenir", async () => {
   const { icerikCevirisiUygula } = await import(pathToFileURL(join(V2, ADAPTOR)).href);
   const yapraklar = (o) => (typeof o === "string" ? 1 : o && typeof o === "object" ? Object.entries(o).reduce((t, [k, v]) => t + (k.startsWith("_") ? 0 : yapraklar(v)), 0) : 0);
@@ -998,7 +1048,9 @@ test("içerik çevirisi (veri/ceviri/en|pl.json): her metin verideki bir metin a
     const kararIskeleti = (k) => JSON.stringify(k.map(({ soz, ...geri }) => geri));
     const once = kararIskeleti(hedef.oyun.kararlar);
     const sozOnce = hedef.oyun.kararlar.map((k) => k.soz);
-    assert.equal(icerikCevirisiUygula(hedef, cv), yapraklar(cv), `${dil}: çevirideki her metin verideki bir metin alanına yazılmalı (yanlış kimlik ya da alan yok)`);
+    // (`harita` bölümü veriye bindirilmez: harita yazılarının sözlüğüdür, aşağıdaki test sınar.)
+    const { harita: _harita, ...icerik } = cv;
+    assert.equal(icerikCevirisiUygula(hedef, cv), yapraklar(icerik), `${dil}: çevirideki her metin verideki bir metin alanına yazılmalı (yanlış kimlik ya da alan yok)`);
     assert.equal(kararIskeleti(hedef.oyun.kararlar), once, "çevrilmeyen alanlar değişmez");
     hedef.oyun.kararlar.forEach((k, i) => assert.notEqual(k.soz, sozOnce[i], `${dil}: ${k.id} karar sözü çevrilmeli`));
     assert.deepEqual(hedef.oyun.sehzadeler.map((s) => s.id), ["suleyman", "mehmed", "musa", "isa"], "kimlikler ve sıra değişmez");
