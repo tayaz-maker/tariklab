@@ -44,7 +44,7 @@
         for (const p of ["suleyman", "mehmed", "musa", "isa"]) dosyalar.push(`varlik/simge/sancak.${p}.svg`);
         const onYukle = dosyalar.map((d) => bag("preload", new URL(`./${d}`, location.href).href, { as: "fetch", crossOrigin: "anonymous" }));
         // v3 zemini (parşömen + suluboya deniz): küçük ekranda yarım çözünürlük (harita-v3.js ile aynı kural).
-        if (haritaSurum === "v3") onYukle.push(bag("preload", new URL(`./varlik/harita/zemin${innerWidth * (devicePixelRatio || 1) < 900 ? "@sm" : ""}.webp`, location.href).href, { as: "image" }));
+        if (haritaSurum === "v3") onYukle.push(bag("preload", new URL(`./varlik/harita/zemin${innerWidth * (devicePixelRatio || 1) < 900 ? "~sm" : ""}.webp`, location.href).href, { as: "image" }));
         const moduller = [bag("modulepreload", harita(`harita-${haritaSurum}.js`))];
         if (haritaSurum === "v3") {
           moduller.push(bag("modulepreload", harita("harita-v3-sus.js")), bag("modulepreload", harita("harita-v3-guc.js")));

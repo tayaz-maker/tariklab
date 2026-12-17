@@ -28,11 +28,11 @@ const EYLEM_SIMGESI = {
 /** 2x ekran boyu (1920x640) da olan başlık resimleri (PARTİ 20, ham12). */
 export const BANNER_IKI_KAT = Object.freeze(["ayarlar", "harita"]);
 /** Başlık resminin srcset'i: 480w, 960w ve varsa 1920w. */
-export const bannerSrcset = (ad) => [`${ARAYUZ_KOK}banner.${ad}@sm.webp 480w`, `${ARAYUZ_KOK}banner.${ad}.webp 960w`, BANNER_IKI_KAT.includes(ad) ? `${ARAYUZ_KOK}banner.${ad}@2x.webp 1920w` : null].filter(Boolean).join(", ");
+export const bannerSrcset = (ad) => [`${ARAYUZ_KOK}banner.${ad}~sm.webp 480w`, `${ARAYUZ_KOK}banner.${ad}.webp 960w`, BANNER_IKI_KAT.includes(ad) ? `${ARAYUZ_KOK}banner.${ad}~2x.webp 1920w` : null].filter(Boolean).join(", ");
 
 /** Panel başlık resmi (3:1). Süs sayılır. */
 function banner(ad) {
-  return h("img", { class: "v2-banner", src: `${ARAYUZ_KOK}banner.${ad}@sm.webp`, srcset: bannerSrcset(ad), sizes: "(max-width: 599px) 100vw, 24rem", width: 480, height: 160, alt: "", decoding: "async", loading: "lazy", draggable: "false" });
+  return h("img", { class: "v2-banner", src: `${ARAYUZ_KOK}banner.${ad}~sm.webp`, srcset: bannerSrcset(ad), sizes: "(max-width: 599px) 100vw, 24rem", width: 480, height: 160, alt: "", decoding: "async", loading: "lazy", draggable: "false" });
 }
 
 /**

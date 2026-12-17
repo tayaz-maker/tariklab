@@ -2,7 +2,7 @@
 """FETRET: boyalı simge takımının küçük boy sürümü (optik boy).
 
 Takım (varlik/arayuz/ikonlar.webp, 96 px kare) 24 px ve üstünde iyi okunur; 16-20 px'te ince kalem çizgileri altı kat
-küçülünce silikleşir. Bu betik aynı takımdan küçük boy için ikinci bir dosya üretir (ikonlar@kucuk.webp, 64 px kare):
+küçülünce silikleşir. Bu betik aynı takımdan küçük boy için ikinci bir dosya üretir (ikonlar~kucuk.webp, 64 px kare):
 her simge kendi kutusuna yayılır, çizgiler kalınlaştırılır ve koyulaştırılır. Yeni çizim yoktur; kaynak takımın
 kendisidir (ham kaynaklar DONUSUM.json'da kayıtlı).
 
@@ -81,14 +81,14 @@ cikti = np.zeros((satir * KUCUK, sutun * KUCUK, 4), np.uint8)
 for i in range(adet):
     x, y = i % sutun, i // sutun
     cikti[y * KUCUK : (y + 1) * KUCUK, x * KUCUK : (x + 1) * KUCUK] = kucuk_hucre(atlas[y * HUCRE : (y + 1) * HUCRE, x * HUCRE : (x + 1) * HUCRE])
-hedef = os.path.join(KLASOR, "ikonlar@kucuk.webp")
+hedef = os.path.join(KLASOR, "ikonlar~kucuk.webp")
 Image.fromarray(cikti, "RGBA").save(hedef, "WEBP", quality=84, method=6, exact=False)
 ana = json.load(open(os.path.join(KLASOR, "DONUSUM.json"), encoding="utf-8"))["dosyalar"]["ikonlar.webp"]
 dokum = {
     "surum": 1,
     "aciklama": "FETRET boyalı simge takımının küçük boy (optik) sürümü: ikonlar.webp'ten türetildi; yeni ham kaynak yok.",
     "dosyalar": {
-        "ikonlar@kucuk.webp": {
+        "ikonlar~kucuk.webp": {
             "kaynak": ana["kaynak"],
             "kaynakSha256": ana["kaynakSha256"],
             "turetildi": {"dosya": "ikonlar.webp", "sha256": hashlib.sha256(open(kaynak, "rb").read()).hexdigest()},
@@ -104,7 +104,7 @@ dokum = {
 with open(os.path.join(KLASOR, "DONUSUM-kucuk.json"), "w", encoding="utf-8") as f:
     json.dump(dokum, f, ensure_ascii=False, indent=1)
     f.write("\n")
-print(json.dumps({"dosya": "ikonlar@kucuk.webp", "boyut": dokum["dosyalar"]["ikonlar@kucuk.webp"]["boyut"], "bayt": os.path.getsize(hedef)}))
+print(json.dumps({"dosya": "ikonlar~kucuk.webp", "boyut": dokum["dosyalar"]["ikonlar~kucuk.webp"]["boyut"], "bayt": os.path.getsize(hedef)}))
 
 if len(sys.argv) > 2:
     # Önizleme: her simge 16, 18, 20, 24 px'te; üstte eski (96 px takımdan), altta yeni (64 px takımdan); açık ve koyu zemin.

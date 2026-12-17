@@ -315,8 +315,8 @@ export function secimEkraniKur(A, { basla, yukle = null, onceki = null, dilDegis
   // konmaz. Resim süstür (alt boş); gelmeden ve gelmezse gün batımı tonlarında yer tutucu görünür, ad yine okunur.
   const kapakResim = h("img", {
     class: "v2-secim-kapak-resim",
-    src: `${KAPAK_KOK}kapak@sm.webp`,
-    srcset: `${KAPAK_KOK}kapak@sm.webp 800w, ${KAPAK_KOK}kapak.webp 1600w`,
+    src: `${KAPAK_KOK}kapak~sm.webp`,
+    srcset: `${KAPAK_KOK}kapak~sm.webp 800w, ${KAPAK_KOK}kapak.webp 1600w`,
     sizes: "(min-width: 90rem) 90rem, 100vw",
     width: 1600,
     height: 900,

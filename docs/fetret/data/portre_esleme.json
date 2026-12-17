@@ -1,6 +1,6 @@
 {
   "surum": 1,
-  "aciklama": "Kişi → portre kimliği eşlemesi. 'portre' oyunun kullandığı kimliktir; dosya adı <kimlik>.webp, küçük boyları <kimlik>@sm.webp ve <kimlik>@xs.webp (varlik/portre/). Kendi portresi olan kişide 'yedek', dosya yoksa kullanılacak tip portresidir. Tip portresi bir kişinin gerçek yüzü değildir; temsilîdir.",
+  "aciklama": "Kişi → portre kimliği eşlemesi. 'portre' oyunun kullandığı kimliktir; dosya adı <kimlik>.webp, küçük boyları <kimlik>~sm.webp ve <kimlik>~xs.webp (varlik/portre/). Kendi portresi olan kişide 'yedek', dosya yoksa kullanılacak tip portresidir. Tip portresi bir kişinin gerçek yüzü değildir; temsilîdir.",
   "kaynakDosyalar": "Ham görseller: PR #367 (varlik/ham/portre/*.png). Dönüştürülmüş set: PR #374 (varlik/portre/*.webp).",
   "tipler": [
     "alim",

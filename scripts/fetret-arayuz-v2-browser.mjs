@@ -451,7 +451,7 @@ try {
       const r = document.querySelector(".v2-secim-kapak-resim");
       return { ust: k.top, alt: k.bottom, boy: k.height, adAlt: a.bottom, adUst: a.top, adSol: a.left, adSag: a.right, sol: k.left, sag: k.right, senaryoUst: s.top, kaynak: r.currentSrc.split("/").pop(), alternatif: r.alt, ad: document.querySelector(".v2-secim-kapak .v2-secim-oyun").textContent };
     });
-    assert.equal(kapak.kaynak, gorunum.width < 600 ? "kapak@sm.webp" : "kapak.webp", `${ad}: kapak boyu ekrana göre seçilir`);
+    assert.equal(kapak.kaynak, gorunum.width < 600 ? "kapak~sm.webp" : "kapak.webp", `${ad}: kapak boyu ekrana göre seçilir`);
     assert.equal(kapak.alternatif, "", `${ad}: kapak resmi süstür, ad canlı metindir`);
     assert.match(kapak.ad, /FETRET/, `${ad}: kapakta oyunun adı`);
     assert.ok(kapak.adUst >= kapak.ust && kapak.adAlt <= kapak.ust + kapak.boy / 2, `${ad}: ad kapağın üst yarısında (${JSON.stringify(kapak)})`);

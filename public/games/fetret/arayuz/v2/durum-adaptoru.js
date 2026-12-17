@@ -114,7 +114,7 @@ export async function yukle({ oku = agOkuyucu, motor = MOTOR, sorgu = "", depo =
   }
   const veri = motor.veriHazirla({ tarih, oyun, kartlar });
   // Çevrilmiş görseller (kök klasöre göre ad, uzantısız, yalnız büyük boy): yalnız bunlar istenir, gelmeyen dosya 404 vermez.
-  const cevrilmis = (kok) => (gorselKaynak?.dosyalar ? new Set(Object.keys(gorselKaynak.dosyalar).filter((d) => d.startsWith(`${kok}/`) && !d.includes("@")).map((d) => d.slice(kok.length + 1, -5))) : null);
+  const cevrilmis = (kok) => (gorselKaynak?.dosyalar ? new Set(Object.keys(gorselKaynak.dosyalar).filter((d) => d.startsWith(`${kok}/`) && !d.includes("~")).map((d) => d.slice(kok.length + 1, -5))) : null);
   return adaptorKur({ veri, motor, cekirdek, depo, senaryo, olayGorselleri: cevrilmis("olay"), sonGorselleri: cevrilmis("son") });
 }
 

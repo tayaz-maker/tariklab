@@ -34,6 +34,8 @@ mkdirSync(cikti, { recursive: true });
 
 const HT = JSON.parse(readFileSync(join(kok, "games/fetret/veri/harita-tuval.json"), "utf8"));
 const OYUN = JSON.parse(readFileSync(join(kok, "games/fetret/veri/oyun_verisi.json"), "utf8"));
+/** Kasabalar: bir kök ilden kesilen küçük iller (`ana`). */
+const KASABA = new Set(OYUN.bolgeler.filter((b) => b.ana).map((b) => b.id));
 const SEHZADELER = OYUN.sehzadeler.map((s) => s.id);
 const TOPLA = process.argv.includes("--topla");
 const toplanan = new Map();
@@ -188,7 +190,7 @@ async function sinirlariDenetle(sayfa, s, ad) {
     for (const id of veri.bolgeSirasi) {
       const d = ilDurumu.get(id);
       const b = durum.bolgeler[id];
-      il[id] = { sahip: b.asi ? `asi:${id}` : (b.sahip ?? `bos:${id}`), iddia: Boolean(b.asi || !b.sahip || (d?.hakIddia ?? []).length), sehzade: Boolean(veri.sehzade[b.sahip]) };
+      il[id] = { sahip: b.asi ? `asi:${id}` : (b.sahip ?? `bos:${id}`), bos: !b.sahip && !b.asi, iddia: Boolean(b.asi || !b.sahip || (d?.hakIddia ?? []).length), sehzade: Boolean(veri.sehzade[b.sahip]) };
     }
     return il;
   });
@@ -196,7 +198,8 @@ async function sinirlariDenetle(sayfa, s, ad) {
     const [a, c] = [beklenen[b.a], beklenen[b.b]];
     const sa = a ? a.sahip : b.a;
     const sb = c ? c.sahip : b.b;
-    const tur = a?.iddia || c?.iddia ? "iddia" : sa === sb ? "ic" : "devlet";
+    // İki yanı da sahipsiz (isyansız) sınır iç sınırdır (ince düz çizgi); biri sahipsiz, isyanda ya da iddialıysa kesikli.
+    const tur = a?.bos && c?.bos ? "ic" : a?.iddia || c?.iddia ? "iddia" : sa === sb ? "ic" : "devlet";
     assert.equal(b.tur, tur, `${ad}: ${b.a}-${b.b} sınır türü`);
   }
   return beklenen;
@@ -287,9 +290,11 @@ try {
       const d = window.__fetretV2.A.hamDurum();
       return { bolgeler: Object.fromEntries(Object.entries(d.bolgeler).map(([id, b]) => [id, { sahip: b.sahip ?? null, kale: b.kale }])), sehzadeler: Object.fromEntries(Object.entries(d.sehzadeler).map(([p, x]) => [p, { hayatta: x.hayatta, konum: x.konum, durum: x.durum }])) };
     });
+    // Merkez illerin (kök) işareti her yakınlıkta görünür; kasabanınki (kökten kesilen küçük il) orta yakınlıkta belirir.
     for (const [id, b] of Object.entries(durum0.bolgeler)) {
       const isaret = s0.isaretler.find((i) => i.tur === "sehir" && i.il === id);
-      assert.ok(isaret?.gorunur, `${boy}: ${id} şehir işareti`);
+      assert.ok(isaret, `${boy}: ${id} şehir işareti kaydı`);
+      assert.equal(isaret.gorunur, !KASABA.has(id) || s0.gorunum.lod >= 1, `${boy}: ${id} şehir işareti (LOD ${s0.gorunum.lod})`);
       assert.equal(isaret.bayrak, Boolean(b.sahip), `${boy}: ${id} bayrağı`);
       assert.equal(s0.iller[id].guc, b.sahip ?? "", `${boy}: ${id} sahibi`);
       assert.ok(s0.yazilar.some((e) => e.tur === "il" && e.il === id), `${boy}: ${id} il yazısı kaydı`);
@@ -330,6 +335,15 @@ try {
     const say = (s, turler) => s.yazilar.filter((e) => e.gorunur && turler.includes(e.tur)).length;
     // Uzak (LOD 0): şehir, liman, yer, boğaz adı yok. Yakın (LOD 2): yazı kaydı düzeye açılır.
     if (lodlar.has(0)) assert.equal(say(lodlar.get(0), ["sehir", "liman", "yer", "bogaz", "baskent", "ada"]), 0, `${boy}: uzakta şehir / liman / yer adı gizli`);
+    // Kasabalar: uzakta (LOD 0) işaret de ad da yok; orta ve yakında her kasabanın işareti görünür.
+    for (const [lod, s] of lodlar) {
+      const kasabaIsareti = s.isaretler.filter((i) => i.tur === "sehir" && KASABA.has(i.il));
+      assert.equal(kasabaIsareti.length, KASABA.size, `${boy}: kasaba işareti kayıtları`);
+      assert.ok(kasabaIsareti.every((i) => i.gorunur === lod >= 1), `${boy}: LOD ${lod} görünümünde kasaba işaretleri ${lod >= 1 ? "görünür" : "gizli"}`);
+      if (lod === 0) assert.equal(s.yazilar.filter((e) => e.gorunur && e.tur === "il" && KASABA.has(e.il)).length, 0, `${boy}: uzakta kasaba adı gizli`);
+      // Kasabanın altında sahibinin adı yazılmaz (siyasi kip).
+      for (const id of KASABA) if (s.mod === "siyasi" && durum0.bolgeler[id].sahip && s.iller[id].boya?.r) assert.equal(s.iller[id].ek, "", `${boy}: ${id} kasabasında sahip adı yok`);
+    }
     for (const [lod, s] of lodlar) for (const e of s.yazilar) if (e.gorunur) assert.ok(e.lod <= lod, `${boy}: LOD ${lod} görünümünde ${e.tur} "${e.metin}" (LOD ${e.lod})`);
     // En yakın görünümde kaydırarak (klavye) dört yöne: yerleşim her durakta temiz; şehir ve liman adları görülür.
     let yakinAdlar = say(sonS, ["sehir", "liman", "yer", "baskent"]);
@@ -361,7 +375,8 @@ try {
       if (mod === "kale") assert.ok(ekler.every((ek) => /^sur \d/.test(ek)), `${boy}: kale kipinde ek`);
       if (mod === "arazi") assert.ok(ekler.every((ek) => ["ova", "kıyı", "dağlık"].includes(ek)), `${boy}: arazi kipinde ek`);
       if (mod !== "siyasi") {
-        assert.ok(Object.values(s.iller).every((il) => il.boya?.r && !il.desen), `${boy} ${mod}: ısı kipinde düz boya, desen yok`);
+        // Gelir kipinde sahibin deseni ve sınır bandı kalır (kimin geliri olduğu görülsün); öteki ısı kiplerinde desen yok.
+        assert.ok(Object.values(s.iller).every((il) => il.boya?.r && (mod === "gelir" || !il.desen)), `${boy} ${mod}: ısı kipinde düz boya, desen yok`);
         assert.equal(s.altin, 0, `${boy} ${mod}: altın çizgi yalnız siyasi kipte`);
         assert.equal(await sayfa.locator(".h3-kip-notu").isVisible(), true, `${boy} ${mod}: kip notu`);
       } else assert.ok(Object.values(s.iller).some((il) => il.desen), `${boy}: siyasi kipte desen`);
@@ -392,7 +407,8 @@ try {
         temizOlmali(yerlesimDenetle(s).sorun, `${sehzade} ${w}x${h} ${adim} ${gorunum}`);
         for (const e of s.yazilar) if (e.tur === "guc" && e.gorunur) gucAdlari.add(e.guc);
         // Güç adı görünen toprağın illerinde sahibin adı ayrıca yazılmaz; görünmeyenin illeri eki geri alır.
-        for (const e of s.yazilar.filter((y) => y.tur === "il" && y.gorunur && SEHZADELER.includes(y.guc))) {
+        // (Kasabada sahibin adı hiç yazılmaz: rengi, flaması ve Güçler listesi söyler.)
+        for (const e of s.yazilar.filter((y) => y.tur === "il" && y.gorunur && SEHZADELER.includes(y.guc) && !KASABA.has(y.il))) {
           const adVar = s.yazilar.some((g) => g.tur === "guc" && g.guc === e.guc && g.gorunur);
           const bolgeVar = s.yazilar.some((g) => g.tur === "guc" && g.guc === e.guc);
           if (bolgeVar && adVar) assert.ok(true);

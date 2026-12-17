@@ -33,7 +33,7 @@
    ],
    "kalite": 78
   },
-  "banner.aile@sm.webp": {
+  "banner.aile~sm.webp": {
    "kaynak": [
     "ham7/banner.aile.png"
    ],
@@ -65,7 +65,7 @@
    ],
    "kalite": 78
   },
-  "banner.ayarlar@2x.webp": {
+  "banner.ayarlar~2x.webp": {
    "kaynak": [
     "ham12/banner.ayarlar.png"
    ],
@@ -81,7 +81,7 @@
    ],
    "kalite": 78
   },
-  "banner.ayarlar@sm.webp": {
+  "banner.ayarlar~sm.webp": {
    "kaynak": [
     "ham12/banner.ayarlar.png"
    ],
@@ -113,7 +113,7 @@
    ],
    "kalite": 78
   },
-  "banner.diplomasi@sm.webp": {
+  "banner.diplomasi~sm.webp": {
    "kaynak": [
     "ham7/banner.diplomasi.png"
    ],
@@ -145,7 +145,7 @@
    ],
    "kalite": 78
   },
-  "banner.divan@sm.webp": {
+  "banner.divan~sm.webp": {
    "kaynak": [
     "ham7/banner.divan.png"
    ],
@@ -177,7 +177,7 @@
    ],
    "kalite": 78
   },
-  "banner.harita@2x.webp": {
+  "banner.harita~2x.webp": {
    "kaynak": [
     "ham12/banner.harita.png"
    ],
@@ -193,7 +193,7 @@
    ],
    "kalite": 80
   },
-  "banner.harita@sm.webp": {
+  "banner.harita~sm.webp": {
    "kaynak": [
     "ham12/banner.harita.png"
    ],
@@ -225,7 +225,7 @@
    ],
    "kalite": 78
   },
-  "banner.hazine@sm.webp": {
+  "banner.hazine~sm.webp": {
    "kaynak": [
     "ham7/banner.hazine.png"
    ],
@@ -257,7 +257,7 @@
    ],
    "kalite": 78
   },
-  "banner.kronik@sm.webp": {
+  "banner.kronik~sm.webp": {
    "kaynak": [
     "ham7/banner.kronik.png"
    ],
@@ -289,7 +289,7 @@
    ],
    "kalite": 78
   },
-  "banner.ordu@sm.webp": {
+  "banner.ordu~sm.webp": {
    "kaynak": [
     "ham7/banner.ordu.png"
    ],

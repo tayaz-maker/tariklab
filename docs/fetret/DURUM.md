@@ -337,6 +337,18 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   kullanır. Ahit + garnizon + çağrı birlikte ölçüm (300 oyun, `dogrulama`, tarihî): Süleyman %32,7 · Mehmed %36,7 ·
   Musa %13 · İsa %6,3 (bantlar 25–35 · 20–30 · 10–18 · 5–10). Mehmed bu işlerden önce de %36,7 idi; bandına çekmek
   ayrı bir denge işi olarak açık.
+- **Sade harita ve @'sız dosya adları (Aralık 2026):** proje sahibi 43 illik haritayı "bozuk gibi" buldu: her ilin
+  şehir işareti, flaması, adı ve sahibinin adı birden çizilince telefonda harita okunmuyordu. Değişenler
+  (`arayuz/harita-tuval.js`): **kasaba** (kökten kesilen küçük il) uzak görünümde (LOD 0) yalnız rengi ve sınırıyla
+  görünür; işareti (boy 17, merkez 22) ve adı orta yakınlıkta (LOD 1) belirir. Kasabanın altında sahibinin adı
+  yazılmaz. **İl sınırı** ince düz çizgidir (noktalıydı, telefonda kayboluyordu); iki yanı da sahipsiz sınır da iç
+  sınırdır (kesikli kalın çizgi değil). Güç deseni (tarama) daha silik (`DESEN_ALFA` 0,2; 0,4 idi). Parşömen zemin,
+  döşemeler ve kipler aynı. **Dosya adları:** boy eki `@` yerine `~` ile yazılır (`kapak~sm.webp`, `kisi.isa~xs.webp`,
+  `ikonlar~kucuk.webp`; 306 dosya). Cloudflare `@`li yolu `%40`lı adrese yönlendiriyordu (307): her görsel bir fazla
+  gidiş-dönüş istiyor, araya giren bazı vekillerde yönlendirme döngüye girip görsel hiç yüklenmiyordu. Test:
+  `fetret-gorsel.test.mjs` ("dosya adlarında @ yok"). `fetret-harita-tuval-browser.mjs` yeni kurallara uyarlandı (CI'da
+  koşmaz; 43 ille birlikte açılışta düşüyordu). O test hâlâ 1440×900 en yakın görünümde "TEKE" ile "Antalya" yazısının
+  bir piksel değmesinde durur; bu eski bir kusurdur (ana dalda da aynı), ayrı iş.
 - **Harita genişletmesi, 2. parça: Anadolu 8 → 19 il (Aralık 2026):** toplam 43 il (Rumeli 24, Anadolu 19). Yeni iller:
   Bursa → İznik; Kocaeli → Akyazı; Karesi → Biga, Bergama; Sultanönü → Söğüt; Bolu → Ereğli; Ankara → Kırşehir, Bozok;
   Amasya → Çorum, Canik; Sivas ili ikiye ayrıldı: `sivas` kimliği Tokat'ı (Niksar, Turhal) taşır, `sivaskent` Sivas

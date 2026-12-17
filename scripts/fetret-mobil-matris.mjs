@@ -50,7 +50,7 @@
 //      aria-label) ya da süstür (aria-hidden) ve adı yanındadır (içinde durduğu denetimin adı ya da yazısı; denetimin
 //      dışındaysa en yakın üç atasından birinin yazısı). 14 px'ten küçük simge yok.
 //  12) boyalı simge boyuna uyan takımdan çizilir: simgenin kendisi (madalyonda iç boy) eşiğin (tasarim/boyali-ikon.js
-//      BOYALI_KUCUK_ESIK) altındaysa küçük boy takım (ikonlar@kucuk.webp), değilse ana takım (ikonlar.webp)
+//      BOYALI_KUCUK_ESIK) altındaysa küçük boy takım (ikonlar~kucuk.webp), değilse ana takım (ikonlar.webp)
 //
 // Harita açılışı (her boyda, oyun açılınca): Güçler listesi haritayı örtmez. Harita bölmesi eşikten (arayuz/
 // harita-tuval.js GUCLER_ACIK_EN_AZ) dar ya da basıksa liste kapalı başlar (dikey tablet, 1024 piksellik pencere, yatay
@@ -461,7 +461,7 @@ function matrisDenetle({ oyun, simgeler, pikon, ustSatir = null }) {
     if (boy < 14 - 0.01) sorunlar.push(`14 px altı simge ${boy.toFixed(1)} px: ${yer}`);
     if (boyali) {
       const ic = r.width * (x.classList.contains("pikon-madalyon") ? pikon.oran : 1);
-      const kucukTakim = getComputedStyle(x).backgroundImage.includes("ikonlar@kucuk");
+      const kucukTakim = getComputedStyle(x).backgroundImage.includes("ikonlar~kucuk");
       if (ic < pikon.esik - 0.5 && !kucukTakim) sorunlar.push(`küçük simge ana takımdan (${ic.toFixed(1)} px < ${pikon.esik}): ${yer}`);
       if (ic >= pikon.esik + 0.5 && kucukTakim) sorunlar.push(`büyük simge küçük boy takımdan (${ic.toFixed(1)} px >= ${pikon.esik}): ${yer}`);
     }

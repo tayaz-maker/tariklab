@@ -229,7 +229,7 @@ Yöntem: tek geçiş, ajan yok. Her görsele 900 px genel görünümde, dört k�
 | `son.suleyman.taht` | geçti | — |
 | `son.suleyman.yas` | geçti | — |
 
-Dönüşüm: geçen 12 görsel olay kuralıyla (16:9, 1280x720 ≤ 180 KB ve `@sm` 640x360) `varlik/menu/`, `varlik/sahne/`, `varlik/son/` altına yazıldı: 24 dosya, en büyüğü 179 530 bayt. Kaynak, SHA-256 ve kalite `varlik/gorsel-kaynak.json`'da (`ham2/<dosya>`). Geçip dönüştürülmeyen: 0. Geçmeyip dönüştürülen: 0.
+Dönüşüm: geçen 12 görsel olay kuralıyla (16:9, 1280x720 ≤ 180 KB ve `~sm` 640x360) `varlik/menu/`, `varlik/sahne/`, `varlik/son/` altına yazıldı: 24 dosya, en büyüğü 179 530 bayt. Kaynak, SHA-256 ve kalite `varlik/gorsel-kaynak.json`'da (`ham2/<dosya>`). Geçip dönüştürülmeyen: 0. Geçmeyip dönüştürülen: 0.
 
 ## PARTİ 10 (Grok'a olduğu gibi yapıştırılacak metin)
 

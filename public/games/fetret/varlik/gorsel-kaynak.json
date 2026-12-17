@@ -23,7 +23,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "kapak/kapak@sm.webp": {
+  "kapak/kapak~sm.webp": {
    "kaynak": "ham6/yeniden/kapak.3.png",
    "kaynakSha256": "1dbb09b4eea0a643172e8ba81b65161f820f5d60b5a25f28feaad7163c1f55fd",
    "kaynakBoyut": [
@@ -85,7 +85,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "menu/menu.arkaplan@sm.webp": {
+  "menu/menu.arkaplan~sm.webp": {
    "kaynak": "ham2/menu.arkaplan.png",
    "kaynakSha256": "9ba5ab33cc4f87ae4e9fe31dc51739b3b528bcfe7ce3830d72e34389160b6e21",
    "kaynakBoyut": [
@@ -129,7 +129,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.akin@sm.webp": {
+  "olay/genel.akin~sm.webp": {
    "kaynak": "ham6/genel.akin.png",
    "kaynakSha256": "05c7ad8f552760b9f2ce18ba85d2a7662c70f43614b8d34cab729b9affa80979",
    "kaynakBoyut": [
@@ -173,7 +173,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.armagan@sm.webp": {
+  "olay/genel.armagan~sm.webp": {
    "kaynak": "ham3/genel.armagan.png",
    "kaynakSha256": "6e1a9aba0a59c755e3265034b59335d023d8a39a41698d135c720390f64c8ddb",
    "kaynakBoyut": [
@@ -217,7 +217,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.asik@sm.webp": {
+  "olay/genel.asik~sm.webp": {
    "kaynak": "ham10/genel.asik.png",
    "kaynakSha256": "03c85e493c33266ce6eefa8aa299fc278a952d5c7ccc969cf9b2495e2b3b0ba7",
    "kaynakBoyut": [
@@ -261,7 +261,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.av@sm.webp": {
+  "olay/genel.av~sm.webp": {
    "kaynak": "ham6/genel.av.png",
    "kaynakSha256": "3123185ee565577e0c8046741849e48b0076058c0acc590796cdca0bc6ef1995",
    "kaynakBoyut": [
@@ -305,7 +305,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.bayram@sm.webp": {
+  "olay/genel.bayram~sm.webp": {
    "kaynak": "ham10/genel.bayram.png",
    "kaynakSha256": "b94455fc4625ee550f0f1bf062fa09f4a6b2bd56540e49bd826fa8a3443bd810",
    "kaynakBoyut": [
@@ -349,7 +349,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.casus@sm.webp": {
+  "olay/genel.casus~sm.webp": {
    "kaynak": "ham6/genel.casus.png",
    "kaynakSha256": "9ce0b7079c698ef2ac0be31647db2b522aba9c396c81125ba427e892f8e285fe",
    "kaynakBoyut": [
@@ -393,7 +393,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/genel.cenaze@sm.webp": {
+  "olay/genel.cenaze~sm.webp": {
    "kaynak": "ham/olay/genel.cenaze.png",
    "kaynakSha256": "d3ff64b5942bf2631b866974c7450da6d3d25da236998c647eb01e7c3db05d9b",
    "kaynakBoyut": [
@@ -437,7 +437,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.cirit@sm.webp": {
+  "olay/genel.cirit~sm.webp": {
    "kaynak": "ham10/genel.cirit.png",
    "kaynakSha256": "028f26cdd870a4382b744d2ee0ea35a33f142712ba688d87cec64a10e2871b19",
    "kaynakBoyut": [
@@ -481,7 +481,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.demirci@sm.webp": {
+  "olay/genel.demirci~sm.webp": {
    "kaynak": "ham10/genel.demirci.png",
    "kaynakSha256": "52d4ccceaa7728b6a19252000ff1ca0632cd6311c5687f22ff5889bc0fd15f3d",
    "kaynakBoyut": [
@@ -525,7 +525,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.deprem@sm.webp": {
+  "olay/genel.deprem~sm.webp": {
    "kaynak": "ham10/genel.deprem.png",
    "kaynakSha256": "18276812afdfcffd6f97f2dec10be797be9b27c18e4f428226556adadf4a3a73",
    "kaynakBoyut": [
@@ -569,7 +569,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.dervis@sm.webp": {
+  "olay/genel.dervis~sm.webp": {
    "kaynak": "ham10/genel.dervis.png",
    "kaynakSha256": "c7e0fe99c4f6a4d3bbe4dfc88ce2062d71c066a358528f6493c4cbb08428501e",
    "kaynakBoyut": [
@@ -613,7 +613,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/genel.divan@sm.webp": {
+  "olay/genel.divan~sm.webp": {
    "kaynak": "ham/olay/genel.divan.png",
    "kaynakSha256": "3a6d73bb5f5aa0f9f3fa5339b2cbb82ae1f1f911ce177ab1957c77932382fad9",
    "kaynakBoyut": [
@@ -657,7 +657,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.dogum@sm.webp": {
+  "olay/genel.dogum~sm.webp": {
    "kaynak": "ham3/genel.dogum.png",
    "kaynakSha256": "d60c830a99b96633731322342198510fc2052b5db120d82c591fa577c2337403",
    "kaynakBoyut": [
@@ -701,7 +701,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.dugun@sm.webp": {
+  "olay/genel.dugun~sm.webp": {
    "kaynak": "ham6/genel.dugun.png",
    "kaynakSha256": "49c3e3d6b2859bfb1051121184274825df4c34bd901a7240b4dbb35f6dc06889",
    "kaynakBoyut": [
@@ -745,7 +745,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/genel.elci@sm.webp": {
+  "olay/genel.elci~sm.webp": {
    "kaynak": "ham/olay/genel.elci.png",
    "kaynakSha256": "4369062c7a8f78956af96f193dca762b7e25ea55bca4a5509b651854bdb9f651",
    "kaynakBoyut": [
@@ -789,7 +789,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.esir@sm.webp": {
+  "olay/genel.esir~sm.webp": {
    "kaynak": "ham3/genel.esir.png",
    "kaynakSha256": "cd096ec2660fdcc132444b9a89f880e577a703cfd1e3abe1a80a1c55d521855f",
    "kaynakBoyut": [
@@ -833,7 +833,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.esnaf@sm.webp": {
+  "olay/genel.esnaf~sm.webp": {
    "kaynak": "ham10/genel.esnaf.png",
    "kaynakSha256": "06f533018a375b405b8ac0d3ec9fe12819a2c9171077fed9c386e6438bb02c2f",
    "kaynakBoyut": [
@@ -877,7 +877,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.gece_nobet@sm.webp": {
+  "olay/genel.gece_nobet~sm.webp": {
    "kaynak": "ham10/genel.gece_nobet.png",
    "kaynakSha256": "5804bf5a161395837be4c0fae278e74cbede9dbb1650d1bd3845d01a69165006",
    "kaynakBoyut": [
@@ -921,7 +921,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.gocmen@sm.webp": {
+  "olay/genel.gocmen~sm.webp": {
    "kaynak": "ham10/genel.gocmen.png",
    "kaynakSha256": "3352e9636b1303db4c522d20762906a54fa9c74e9717254217b66c88d0596a1e",
    "kaynakBoyut": [
@@ -965,7 +965,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.hac@sm.webp": {
+  "olay/genel.hac~sm.webp": {
    "kaynak": "ham10/genel.hac.png",
    "kaynakSha256": "9e686e99eb18897a8783d220a97c797e09f2ce842ce8e26d00fb31caeccd0ce5",
    "kaynakBoyut": [
@@ -1009,7 +1009,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.hamam@sm.webp": {
+  "olay/genel.hamam~sm.webp": {
    "kaynak": "ham10/genel.hamam.png",
    "kaynakSha256": "c1d57248a73618edf897350562e8001de93cd6fad1a240ffa53f99d802b4223a",
    "kaynakBoyut": [
@@ -1053,7 +1053,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/genel.hasat@sm.webp": {
+  "olay/genel.hasat~sm.webp": {
    "kaynak": "ham/olay/genel.hasat.png",
    "kaynakSha256": "204f6e2f9039c368663c0720ca389f3ede993e39932361b9850fab21e88ec3e6",
    "kaynakBoyut": [
@@ -1097,7 +1097,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.hasta_cocuk@sm.webp": {
+  "olay/genel.hasta_cocuk~sm.webp": {
    "kaynak": "ham3/genel.hasta_cocuk.png",
    "kaynakSha256": "f1e1275901cd5359d2ab4807cf0e226f7dfcf36bcb04a86b2be3f350bb69fd4e",
    "kaynakBoyut": [
@@ -1141,7 +1141,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/genel.hazine@sm.webp": {
+  "olay/genel.hazine~sm.webp": {
    "kaynak": "ham/olay/genel.hazine.png",
    "kaynakSha256": "8104670dd9390bd86e2a260ad757fd491377782f0bc5d03bc9dec4a9efcd1af0",
    "kaynakBoyut": [
@@ -1185,7 +1185,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.iddiaci@sm.webp": {
+  "olay/genel.iddiaci~sm.webp": {
    "kaynak": "ham11/genel.iddiaci.png",
    "kaynakSha256": "f5c618bf2347cede89ad486f96d80aa529f595b20afb35de62ef67de705517b5",
    "kaynakBoyut": [
@@ -1229,7 +1229,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/genel.isyan@sm.webp": {
+  "olay/genel.isyan~sm.webp": {
    "kaynak": "ham/olay/genel.isyan.png",
    "kaynakSha256": "eb4f82d46e1cd037970a8f02789f5917453d9b4a9f25ad8ad18fa2ca9cfe6c55",
    "kaynakBoyut": [
@@ -1273,7 +1273,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.kadi@sm.webp": {
+  "olay/genel.kadi~sm.webp": {
    "kaynak": "ham10/genel.kadi.png",
    "kaynakSha256": "7a18de42ff8c7bf662160b7f37663b52e8d9b4d4a58e4dede0ff8bf97b8566a2",
    "kaynakBoyut": [
@@ -1317,7 +1317,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/genel.kis@sm.webp": {
+  "olay/genel.kis~sm.webp": {
    "kaynak": "ham/olay/genel.kis.png",
    "kaynakSha256": "e760274a245e3490185965d5b191361870d00087a10d95cf682c506bd320c24a",
    "kaynakBoyut": [
@@ -1361,7 +1361,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/genel.kitlik@sm.webp": {
+  "olay/genel.kitlik~sm.webp": {
    "kaynak": "ham/olay/genel.kitlik.png",
    "kaynakSha256": "3c66814e8fed3c233760dd384ab654d7d7a735e0d984d649fae9cb13a501488d",
    "kaynakBoyut": [
@@ -1405,7 +1405,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.kopru@sm.webp": {
+  "olay/genel.kopru~sm.webp": {
    "kaynak": "ham10/genel.kopru.png",
    "kaynakSha256": "07418648ab5833792d5ad07f6fa4e1e31c68a879b44b00d58c53aa64dbe27933",
    "kaynakBoyut": [
@@ -1449,7 +1449,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.kuraklik@sm.webp": {
+  "olay/genel.kuraklik~sm.webp": {
    "kaynak": "ham10/genel.kuraklik.png",
    "kaynakSha256": "ebdc0e7e21b936908830f3a5cb354558e1253ebe1e37d0174c5074f32c0d2334",
    "kaynakBoyut": [
@@ -1493,7 +1493,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.kusatma@sm.webp": {
+  "olay/genel.kusatma~sm.webp": {
    "kaynak": "ham11/genel.kusatma.png",
    "kaynakSha256": "e1e7f02fd51f16351b423b55bbda5fcc2ff5fe5e5259267c59c162aba444255b",
    "kaynakBoyut": [
@@ -1537,7 +1537,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/genel.liman@sm.webp": {
+  "olay/genel.liman~sm.webp": {
    "kaynak": "ham/olay/genel.liman.png",
    "kaynakSha256": "8489c1866a2e97d65e55c23fac3b3c34231e5b384f6d5b16904699ceba345127",
    "kaynakBoyut": [
@@ -1581,7 +1581,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.liman_yukleme@sm.webp": {
+  "olay/genel.liman_yukleme~sm.webp": {
    "kaynak": "ham11/genel.liman_yukleme.png",
    "kaynakSha256": "78512beb86888ac047682e10268e182050ad050c3001df2efe9ccdc279dd0415",
    "kaynakBoyut": [
@@ -1625,7 +1625,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.manastir@sm.webp": {
+  "olay/genel.manastir~sm.webp": {
    "kaynak": "ham10/genel.manastir.png",
    "kaynakSha256": "d01f898b8ab459ece506988c20dcb486c791cc011c4a6bf411e15dae263476e0",
    "kaynakBoyut": [
@@ -1669,7 +1669,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/genel.medrese@sm.webp": {
+  "olay/genel.medrese~sm.webp": {
    "kaynak": "ham/olay/genel.medrese.png",
    "kaynakSha256": "c4d87cfbb802054ba0fbb8ed0b40cda13ce22526be8fe1a19c8bac0430f7fabe",
    "kaynakBoyut": [
@@ -1713,7 +1713,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.ogut@sm.webp": {
+  "olay/genel.ogut~sm.webp": {
    "kaynak": "ham3/genel.ogut.png",
    "kaynakSha256": "a1a3118881bde05c7ca0afa4ccfea034fd8e885e6d6ece03eee0fb8f3fe5be5e",
    "kaynakBoyut": [
@@ -1757,7 +1757,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/genel.ordugah@sm.webp": {
+  "olay/genel.ordugah~sm.webp": {
    "kaynak": "ham/olay/genel.ordugah.png",
    "kaynakSha256": "bac8773cc1c9732c6ba2d60fda631803445ea0c430b0fcad432f7cee8c5c0947",
    "kaynakBoyut": [
@@ -1801,7 +1801,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.panayir@sm.webp": {
+  "olay/genel.panayir~sm.webp": {
    "kaynak": "ham10/genel.panayir.png",
    "kaynakSha256": "fcb6c5b09aa6851e72d536a47219fa0aeaa3d93abd7faaf59849673bcd85bd6f",
    "kaynakBoyut": [
@@ -1845,7 +1845,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/genel.pazar@sm.webp": {
+  "olay/genel.pazar~sm.webp": {
    "kaynak": "ham/olay/genel.pazar.png",
    "kaynakSha256": "8d716789d64a15e04a2b8f21ccb026a4e4435b0d14c96a6ad74a19415a9efc8d",
    "kaynakBoyut": [
@@ -1889,7 +1889,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.ruya@sm.webp": {
+  "olay/genel.ruya~sm.webp": {
    "kaynak": "ham3/genel.ruya.png",
    "kaynakSha256": "7862cbbfcda7dc4ee375c4e84db3accf7f45ad79ed41f94ad4526aa72398f695",
    "kaynakBoyut": [
@@ -1933,7 +1933,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.sair@sm.webp": {
+  "olay/genel.sair~sm.webp": {
    "kaynak": "ham3/genel.sair.png",
    "kaynakSha256": "da609f69abf2e51bcef96027b78091f67f696687f03e1d546d0c5febfe388bfe",
    "kaynakBoyut": [
@@ -1977,7 +1977,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/genel.salgin@sm.webp": {
+  "olay/genel.salgin~sm.webp": {
    "kaynak": "ham/olay/genel.salgin.png",
    "kaynakSha256": "7c79799a133e25148df70c47493dac199c4d355d5491d92559cc3fbdad7e840a",
    "kaynakBoyut": [
@@ -2021,7 +2021,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.sel@sm.webp": {
+  "olay/genel.sel~sm.webp": {
    "kaynak": "ham10/genel.sel.png",
    "kaynakSha256": "98880dd01db9d6168001d1a07c151d2a340caeb9e2783680241030d986133b0a",
    "kaynakBoyut": [
@@ -2065,7 +2065,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.sinir@sm.webp": {
+  "olay/genel.sinir~sm.webp": {
    "kaynak": "ham10/genel.sinir.png",
    "kaynakSha256": "a1ff760b8bfb51a13b32d095a525e2f7ef5b6fe26a79a15ab4fff762c04d90f3",
    "kaynakBoyut": [
@@ -2109,7 +2109,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.surgun@sm.webp": {
+  "olay/genel.surgun~sm.webp": {
    "kaynak": "ham3/genel.surgun.png",
    "kaynakSha256": "b6ddd2abf9bda165fea8ff248b6206fb2cbc3895b59582e9afd679132e7fa0f4",
    "kaynakBoyut": [
@@ -2153,7 +2153,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.tahta_cikis_hazirlik@sm.webp": {
+  "olay/genel.tahta_cikis_hazirlik~sm.webp": {
    "kaynak": "ham10/genel.tahta_cikis_hazirlik.png",
    "kaynakSha256": "71fd082099c71987a4270c507ccd23ddbcdde1aac4acd7c525faae54e7fc655e",
    "kaynakBoyut": [
@@ -2197,7 +2197,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.talim@sm.webp": {
+  "olay/genel.talim~sm.webp": {
    "kaynak": "ham10/genel.talim.png",
    "kaynakSha256": "fad6231150e03e748e8eef097bca76c6c71c1bc002418b74a8e7b4ff489af5bb",
    "kaynakBoyut": [
@@ -2241,7 +2241,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/genel.tekke@sm.webp": {
+  "olay/genel.tekke~sm.webp": {
    "kaynak": "ham/olay/genel.tekke.png",
    "kaynakSha256": "73ffc8f9069e72d6b0fd343ceea8607731812c98e151a3a99ed1c19c4369671e",
    "kaynakBoyut": [
@@ -2285,7 +2285,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.ulak@sm.webp": {
+  "olay/genel.ulak~sm.webp": {
    "kaynak": "ham3/genel.ulak.png",
    "kaynakSha256": "c5a8ac59b837dbffdc7fe50230a2dd47028fbab55522804bc3db715551435e53",
    "kaynakBoyut": [
@@ -2329,7 +2329,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.vergi@sm.webp": {
+  "olay/genel.vergi~sm.webp": {
    "kaynak": "ham10/genel.vergi.png",
    "kaynakSha256": "0a18edb930515593a6f3591bbd83c631a14fcea987f2709c3c8b57b921587726",
    "kaynakBoyut": [
@@ -2373,7 +2373,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.yangin@sm.webp": {
+  "olay/genel.yangin~sm.webp": {
    "kaynak": "ham10/genel.yangin.png",
    "kaynakSha256": "7e9c4e3b56b8ffdd4a2f2a22ec7ce910aa9c5863136c1f0fe92995651349ceb5",
    "kaynakBoyut": [
@@ -2417,7 +2417,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.yayla@sm.webp": {
+  "olay/genel.yayla~sm.webp": {
    "kaynak": "ham10/genel.yayla.png",
    "kaynakSha256": "0b4d5c5075c15b62e1be9803df9334be9690d43701851f20f8cfd73e1a1a45f8",
    "kaynakBoyut": [
@@ -2461,7 +2461,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/genel.zindan@sm.webp": {
+  "olay/genel.zindan~sm.webp": {
    "kaynak": "ham3/genel.zindan.png",
    "kaynakSha256": "da3c903778e2388aa19e05415f18376b495270419c3692b65880398e08af1b85",
    "kaynakBoyut": [
@@ -2505,7 +2505,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.ali_pasa_halefi@sm.webp": {
+  "olay/kr.ali_pasa_halefi~sm.webp": {
    "kaynak": "ham11/kr.ali_pasa_halefi.png",
    "kaynakSha256": "e6e71fdf1b799a61dd28c159263e51e938f8dd1307601ac6bdb167ba000e10f6",
    "kaynakBoyut": [
@@ -2549,7 +2549,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.ali_pasa_olumu@sm.webp": {
+  "olay/kr.ali_pasa_olumu~sm.webp": {
    "kaynak": "ham/olay/kr.ali_pasa_olumu.png",
    "kaynakSha256": "861d285aa519974957698d7170b303f4943f90ec3503e7cc934d61c1f05fcb51",
    "kaynakBoyut": [
@@ -2593,7 +2593,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.ali_pasa_vakfiyesi@sm.webp": {
+  "olay/kr.ali_pasa_vakfiyesi~sm.webp": {
    "kaynak": "ham3/kr.ali_pasa_vakfiyesi.png",
    "kaynakSha256": "0d5520ab456a01770bf798604567c0dd03d107656a372b8d836e2fa26a2ed5b8",
    "kaynakBoyut": [
@@ -2637,7 +2637,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.ankara_esirler@sm.webp": {
+  "olay/kr.ankara_esirler~sm.webp": {
    "kaynak": "ham3/kr.ankara_esirler.png",
    "kaynakSha256": "64de5c2b0f9908549005319e2257844f96280896f51730f0ff3e7493fbd53cdc",
    "kaynakBoyut": [
@@ -2681,7 +2681,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.ankara_savasi@sm.webp": {
+  "olay/kr.ankara_savasi~sm.webp": {
    "kaynak": "ham/olay/kr.ankara_savasi.png",
    "kaynakSha256": "0c5d61435932a095e53cd643d73449f3cc62f3f65c55e91fe03e03ceffc36003",
    "kaynakBoyut": [
@@ -2725,7 +2725,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.ankaranin_alinmasi@sm.webp": {
+  "olay/kr.ankaranin_alinmasi~sm.webp": {
    "kaynak": "ham3/kr.ankaranin_alinmasi.png",
    "kaynakSha256": "a1d1dadaba33836a80df10ed116a78cfd57dd5b4ef39baf72d00e7aadd159735",
    "kaynakBoyut": [
@@ -2769,7 +2769,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.bayezid_defni@sm.webp": {
+  "olay/kr.bayezid_defni~sm.webp": {
    "kaynak": "ham3/kr.bayezid_defni.png",
    "kaynakSha256": "ec6e8995ffc29074c79a7b4fbd821466ca22037430313c048eacd3aaae222252",
    "kaynakBoyut": [
@@ -2813,7 +2813,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.bayezid_olum_sebebi@sm.webp": {
+  "olay/kr.bayezid_olum_sebebi~sm.webp": {
    "kaynak": "ham3/kr.bayezid_olum_sebebi.png",
    "kaynakSha256": "d66d610bc3b799e2a51894d1a5af27430fac7147c53d10b8e971e86c2e701207",
    "kaynakBoyut": [
@@ -2857,7 +2857,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.bayezid_olumu@sm.webp": {
+  "olay/kr.bayezid_olumu~sm.webp": {
    "kaynak": "ham/olay/kr.bayezid_olumu.png",
    "kaynakSha256": "ab7c75eb246782ef18d0da1f89b49b148e6fe99ef6ad55f2e016e95b164d35d4",
    "kaynakBoyut": [
@@ -2901,7 +2901,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.beyliklerin_ihyasi@sm.webp": {
+  "olay/kr.beyliklerin_ihyasi~sm.webp": {
    "kaynak": "ham3/kr.beyliklerin_ihyasi.png",
    "kaynakSha256": "9a805460a78949bc34657b5b5c34e43f4c34eaf5ed56ddc6da77b902fff984a1",
    "kaynakBoyut": [
@@ -2945,7 +2945,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.bursa_yagmasi@sm.webp": {
+  "olay/kr.bursa_yagmasi~sm.webp": {
    "kaynak": "ham/olay/kr.bursa_yagmasi.png",
    "kaynakSha256": "dca90d44de41bdbf93e0c5aa4d898dab211cdde5e3a3976a6b72c2465b2d2caa",
    "kaynakBoyut": [
@@ -2989,7 +2989,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.camurlu@sm.webp": {
+  "olay/kr.camurlu~sm.webp": {
    "kaynak": "ham/olay/kr.camurlu.png",
    "kaynakSha256": "d0723bd3aff45c6ccbc4a432c1097a059ac759974d20e0ac775a77bffe8705b7",
    "kaynakBoyut": [
@@ -3033,7 +3033,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.cuneyd_aydin@sm.webp": {
+  "olay/kr.cuneyd_aydin~sm.webp": {
    "kaynak": "ham3/kr.cuneyd_aydin.png",
    "kaynakSha256": "0a6718ecf0308640f89b2c39f5077bd213a0e9c129afc9ec6705f06cdeaf53d3",
    "kaynakBoyut": [
@@ -3077,7 +3077,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.edirne_1410@sm.webp": {
+  "olay/kr.edirne_1410~sm.webp": {
    "kaynak": "ham6/kr.edirne_1410.png",
    "kaynakSha256": "6eb4759445f939d3acea6fc0dd4b3bd93c08c2f5294c34c9c61b1f363a789278",
    "kaynakBoyut": [
@@ -3121,7 +3121,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.fazlullah@sm.webp": {
+  "olay/kr.fazlullah~sm.webp": {
    "kaynak": "ham3/kr.fazlullah.png",
    "kaynakSha256": "b326826efbc32ef78290753bea521c92e24c70875d987983b1129508b66a2f3e",
    "kaynakBoyut": [
@@ -3165,7 +3165,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.gelibolu_antlasmasi@sm.webp": {
+  "olay/kr.gelibolu_antlasmasi~sm.webp": {
    "kaynak": "ham/olay/kr.gelibolu_antlasmasi.png",
    "kaynakSha256": "b3633d7b64e4684aef5cac206ff683c3275bdd375d2426f8392b098870d5fc8d",
    "kaynakBoyut": [
@@ -3209,7 +3209,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.gelibolu_hukumleri@sm.webp": {
+  "olay/kr.gelibolu_hukumleri~sm.webp": {
    "kaynak": "ham3/kr.gelibolu_hukumleri.png",
    "kaynakSha256": "83ed5c94e5ad54a1c4c7f0211cf33fe61011182eb7f722a1ee5f21a1ca5a1ad2",
    "kaynakBoyut": [
@@ -3253,7 +3253,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.hasan_aga@sm.webp": {
+  "olay/kr.hasan_aga~sm.webp": {
    "kaynak": "ham3/kr.hasan_aga.png",
    "kaynakSha256": "94c30a3eb6b633467d78d4e9976fc7a8a8d50fda7a51ed357ff57e6bc866e115",
    "kaynakBoyut": [
@@ -3297,7 +3297,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.incegiz@sm.webp": {
+  "olay/kr.incegiz~sm.webp": {
    "kaynak": "ham/olay/kr.incegiz.png",
    "kaynakSha256": "08bae87d1c54bea5a9ee05c6da76b7b2f69b11fa1eeb6369bae4f7d55a481521",
    "kaynakBoyut": [
@@ -3341,7 +3341,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.incegiz_sonrasi@sm.webp": {
+  "olay/kr.incegiz_sonrasi~sm.webp": {
    "kaynak": "ham3/kr.incegiz_sonrasi.png",
    "kaynakSha256": "efe595c809a23d7b69f3963082979da806570eec91ebeb38a25c3db76aa38a06",
    "kaynakBoyut": [
@@ -3385,7 +3385,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.isa_bursaya_yerlesir@sm.webp": {
+  "olay/kr.isa_bursaya_yerlesir~sm.webp": {
    "kaynak": "ham3/kr.isa_bursaya_yerlesir.png",
    "kaynakSha256": "7f4ef38dcc0c92de35aeb39ca651c015158c035b6b97042a0db188f81f5d2113",
    "kaynakBoyut": [
@@ -3429,7 +3429,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.isa_donusu@sm.webp": {
+  "olay/kr.isa_donusu~sm.webp": {
    "kaynak": "ham9/kr.isa_donusu.png",
    "kaynakSha256": "4d0aef0e1cff1e3ec54c2d0a176ae471df661b9b287075a89b26562196911a2d",
    "kaynakBoyut": [
@@ -3473,7 +3473,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.isa_olumu@sm.webp": {
+  "olay/kr.isa_olumu~sm.webp": {
    "kaynak": "ham/olay/kr.isa_olumu.png",
    "kaynakSha256": "c9f975971520d3b3dcc4bee7d2bb5adbc19babb36322e0fc49a88309187125f9",
    "kaynakBoyut": [
@@ -3517,7 +3517,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.istanbul_kusatmasi_1411@sm.webp": {
+  "olay/kr.istanbul_kusatmasi_1411~sm.webp": {
    "kaynak": "ham/olay/kr.istanbul_kusatmasi_1411.png",
    "kaynakSha256": "e59ab01eff8e0b85a7e4059036fd58acbdf6e32b1b1b3d20114b740acc0b4d5f",
    "kaynakBoyut": [
@@ -3561,7 +3561,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.ittifak_1413@sm.webp": {
+  "olay/kr.ittifak_1413~sm.webp": {
    "kaynak": "ham6/kr.ittifak_1413.png",
    "kaynakSha256": "9c9d813b244f444ba3d5bbaf5b9e1014944fa821e46eab73d3f0987c5da5b40b",
    "kaynakBoyut": [
@@ -3605,7 +3605,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.izmirin_alinmasi@sm.webp": {
+  "olay/kr.izmirin_alinmasi~sm.webp": {
    "kaynak": "ham11/kr.izmirin_alinmasi.png",
    "kaynakSha256": "2e4b086c8e619fae9f06a220b85e19246fcfb566f22b05c6a56165ea77334892",
    "kaynakBoyut": [
@@ -3649,7 +3649,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.karaman_bursa@sm.webp": {
+  "olay/kr.karaman_bursa~sm.webp": {
    "kaynak": "ham/olay/kr.karaman_bursa.png",
    "kaynakSha256": "6208d644004a451e18296c309c57ee937faeca38d0feaafca9b1685e0b4981bd",
    "kaynakBoyut": [
@@ -3693,7 +3693,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.kosmidion@sm.webp": {
+  "olay/kr.kosmidion~sm.webp": {
    "kaynak": "ham6/kr.kosmidion.png",
    "kaynakSha256": "a65e85e0d13a1ba439dc5f6b320f6defd505634b1130a72530e849f1621fb588",
    "kaynakBoyut": [
@@ -3737,7 +3737,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.manuel_doner@sm.webp": {
+  "olay/kr.manuel_doner~sm.webp": {
    "kaynak": "ham9/kr.manuel_doner.png",
    "kaynakSha256": "fadda02b3d0d3c7d87b85ec224d1519c38e85f885809595e43994abef8b63732",
    "kaynakBoyut": [
@@ -3781,7 +3781,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.mehmed_bursaya_girer@sm.webp": {
+  "olay/kr.mehmed_bursaya_girer~sm.webp": {
    "kaynak": "ham11/kr.mehmed_bursaya_girer.png",
    "kaynakSha256": "ffbbba3b5a09c7f8227266707dbcb65ed6fccfe1b5b87dec7c9402505ec0e95e",
    "kaynakBoyut": [
@@ -3825,7 +3825,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.mehmed_dulkadir_nisani@sm.webp": {
+  "olay/kr.mehmed_dulkadir_nisani~sm.webp": {
    "kaynak": "ham3/kr.mehmed_dulkadir_nisani.png",
    "kaynakSha256": "1fbe3ca6f82ea56d394c2e3016383457f8678d222a21194d9b13a64150a916ff",
    "kaynakBoyut": [
@@ -3869,7 +3869,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.mehmed_edirne_culus@sm.webp": {
+  "olay/kr.mehmed_edirne_culus~sm.webp": {
    "kaynak": "ham/olay/kr.mehmed_edirne_culus.png",
    "kaynakSha256": "07242ce84e296a7b91b65109315ab1b7bb987c2d58970bf820ca6c02ed3078de",
    "kaynakBoyut": [
@@ -3913,7 +3913,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.mehmed_germiyan@sm.webp": {
+  "olay/kr.mehmed_germiyan~sm.webp": {
    "kaynak": "ham3/kr.mehmed_germiyan.png",
    "kaynakSha256": "a3eaa17b5e462b78099e47a6ddd3a8249337e7cad6ad24aca3f854e1423dede1",
    "kaynakBoyut": [
@@ -3957,7 +3957,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.mehmed_karaman_germiyan@sm.webp": {
+  "olay/kr.mehmed_karaman_germiyan~sm.webp": {
    "kaynak": "ham3/kr.mehmed_karaman_germiyan.png",
    "kaynakSha256": "c52d2b4297a5ac464001d461000178eb0f192f478d3fcaf57ac4469d9fcb7a57",
    "kaynakBoyut": [
@@ -4001,7 +4001,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.mehmed_musa_anlasmasi@sm.webp": {
+  "olay/kr.mehmed_musa_anlasmasi~sm.webp": {
    "kaynak": "ham11/kr.mehmed_musa_anlasmasi.png",
    "kaynakSha256": "637426f6d9fd5c699901f4f6d9165fbacb72b6bd1b6b414cd2b382288a71fcae",
    "kaynakBoyut": [
@@ -4045,7 +4045,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.mehmed_ruma_cekilir@sm.webp": {
+  "olay/kr.mehmed_ruma_cekilir~sm.webp": {
    "kaynak": "ham3/kr.mehmed_ruma_cekilir.png",
    "kaynakSha256": "1a609537db0d7dfbed27d20c7d646fd950fe605ce7b809e88360df0830ab7255",
    "kaynakBoyut": [
@@ -4089,7 +4089,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.musa_adamlari@sm.webp": {
+  "olay/kr.musa_adamlari~sm.webp": {
    "kaynak": "ham3/kr.musa_adamlari.png",
    "kaynakSha256": "cb96ce0e5fb0ae8e7fd107f587f6a4fcbaeb0465ea5594a7d501fdf26c257790",
    "kaynakBoyut": [
@@ -4133,7 +4133,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.musa_culus@sm.webp": {
+  "olay/kr.musa_culus~sm.webp": {
    "kaynak": "ham9/kr.musa_culus.png",
    "kaynakSha256": "92fa76ef9389a19f61e8007353faac61162377f4d8e6abdb0b2c2029c7a4a2c8",
    "kaynakBoyut": [
@@ -4177,7 +4177,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.musa_defni@sm.webp": {
+  "olay/kr.musa_defni~sm.webp": {
    "kaynak": "ham3/kr.musa_defni.png",
    "kaynakSha256": "35667e2d96140d29d0563729961b7ca32726e6f23616c69d0f7358d8e3f5ca8d",
    "kaynakBoyut": [
@@ -4221,7 +4221,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.musa_eflaka_gecer@sm.webp": {
+  "olay/kr.musa_eflaka_gecer~sm.webp": {
    "kaynak": "ham/olay/kr.musa_eflaka_gecer.png",
    "kaynakSha256": "2ce3dcc999bc86c7e0b5b570805d88b359ac23397d46eda3084f7d30c5816efd",
    "kaynakBoyut": [
@@ -4265,7 +4265,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.musa_ilk_destekciler@sm.webp": {
+  "olay/kr.musa_ilk_destekciler~sm.webp": {
    "kaynak": "ham11/kr.musa_ilk_destekciler.png",
    "kaynakSha256": "f90cfd4d87fd4f9e5dfe38b569995b58e56a1b4b9313cf7bc4dbb073510c17d0",
    "kaynakBoyut": [
@@ -4309,7 +4309,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.musa_serbest@sm.webp": {
+  "olay/kr.musa_serbest~sm.webp": {
    "kaynak": "ham3/kr.musa_serbest.png",
    "kaynakSha256": "bfa617c9789bad8dcbd552c844f07f108ad18e04fbc6482359727aea59aeb9c4",
    "kaynakBoyut": [
@@ -4353,7 +4353,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.musa_siyaseti@sm.webp": {
+  "olay/kr.musa_siyaseti~sm.webp": {
    "kaynak": "ham3/kr.musa_siyaseti.png",
    "kaynakSha256": "214ab0c69b70abf0ad37ef7be5af4be23a846c3cbca9036e2041912cc627739a",
    "kaynakBoyut": [
@@ -4397,7 +4397,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.orhan_meselesi@sm.webp": {
+  "olay/kr.orhan_meselesi~sm.webp": {
    "kaynak": "ham3/kr.orhan_meselesi.png",
    "kaynakSha256": "0bff3c081e7088eec037c334849cb8ef5ef435bb0217a90113805f83bde64ff7",
    "kaynakBoyut": [
@@ -4441,7 +4441,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.rehineler@sm.webp": {
+  "olay/kr.rehineler~sm.webp": {
    "kaynak": "ham11/kr.rehineler.png",
    "kaynakSha256": "a81f1bfdf450f69d7fe123b8cf57cd773a1613a933f759ac34b9f2839478f892",
    "kaynakBoyut": [
@@ -4485,7 +4485,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.sehzadelerin_kacisi@sm.webp": {
+  "olay/kr.sehzadelerin_kacisi~sm.webp": {
    "kaynak": "ham/olay/kr.sehzadelerin_kacisi.png",
    "kaynakSha256": "5fae16b6814799d5df42aee10847700fc88870dcbc4584ffbed9ce01dfef79a3",
    "kaynakBoyut": [
@@ -4529,7 +4529,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.sikke_unvanlar@sm.webp": {
+  "olay/kr.sikke_unvanlar~sm.webp": {
    "kaynak": "ham3/kr.sikke_unvanlar.png",
    "kaynakSha256": "944be9f8cff6bbb10b1c1be800e2f09767d59b0bde23f43056e3589f557fce76",
    "kaynakBoyut": [
@@ -4573,7 +4573,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.silivri_antlasmasi@sm.webp": {
+  "olay/kr.silivri_antlasmasi~sm.webp": {
    "kaynak": "ham/olay/kr.silivri_antlasmasi.png",
    "kaynakSha256": "25ae133533d1e7713b844848d119fc5af1093917f87940f63a38cf0a6c3ebd85",
    "kaynakBoyut": [
@@ -4617,7 +4617,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.sirbistan_seferleri@sm.webp": {
+  "olay/kr.sirbistan_seferleri~sm.webp": {
    "kaynak": "ham3/kr.sirbistan_seferleri.png",
    "kaynakSha256": "10bc6a623a5c77b252ff2503ca0fcd2097e8403d293ced6b97ab38f182794cba",
    "kaynakBoyut": [
@@ -4661,7 +4661,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.son_gecis@sm.webp": {
+  "olay/kr.son_gecis~sm.webp": {
    "kaynak": "ham11/kr.son_gecis.png",
    "kaynakSha256": "27aeba82c2fd1e968f55c7807c1a97d811dcb5b0a31f207e6d9c505491e4c21e",
    "kaynakBoyut": [
@@ -4705,7 +4705,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.stefan_belgrad@sm.webp": {
+  "olay/kr.stefan_belgrad~sm.webp": {
    "kaynak": "ham3/kr.stefan_belgrad.png",
    "kaynakSha256": "d16dd4464523eaa86671b0892fdc3234266bac5110b4628d7c9473c9b83684f6",
    "kaynakBoyut": [
@@ -4749,7 +4749,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.suleyman_bati_anadolu@sm.webp": {
+  "olay/kr.suleyman_bati_anadolu~sm.webp": {
    "kaynak": "ham3/kr.suleyman_bati_anadolu.png",
    "kaynakSha256": "1279c8baae28b6ff41ceafeb607fb904d900379850f107421f7485766770ba4a",
    "kaynakBoyut": [
@@ -4793,7 +4793,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.suleyman_bursada@sm.webp": {
+  "olay/kr.suleyman_bursada~sm.webp": {
    "kaynak": "ham11/kr.suleyman_bursada.png",
    "kaynakSha256": "3980e842a5572fc14ce7fa41ef46adff9b0fbf93ba830807a685a58b47d41773",
    "kaynakBoyut": [
@@ -4837,7 +4837,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.suleyman_bursayi_alir@sm.webp": {
+  "olay/kr.suleyman_bursayi_alir~sm.webp": {
    "kaynak": "ham/olay/kr.suleyman_bursayi_alir.png",
    "kaynakSha256": "f554d9df3a3efa5ee6b51511bfacff4aae7b905875410cf7d2cec1669d8c377c",
    "kaynakBoyut": [
@@ -4881,7 +4881,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.suleyman_olumu@sm.webp": {
+  "olay/kr.suleyman_olumu~sm.webp": {
    "kaynak": "ham6/kr.suleyman_olumu.png",
    "kaynakSha256": "433fc270e4cbcb65332895de421f10e385fd98419c444f493b5b9b8705004e5a",
    "kaynakBoyut": [
@@ -4925,7 +4925,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.suleyman_rumeli_diplomasisi@sm.webp": {
+  "olay/kr.suleyman_rumeli_diplomasisi~sm.webp": {
    "kaynak": "ham3/kr.suleyman_rumeli_diplomasisi.png",
    "kaynakSha256": "ca3f55ef42a87d49e09d3844857f9777521f25d9b6b1c56d98460146a67b9440",
    "kaynakBoyut": [
@@ -4969,7 +4969,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.suleyman_rumeliye_doner@sm.webp": {
+  "olay/kr.suleyman_rumeliye_doner~sm.webp": {
    "kaynak": "ham11/kr.suleyman_rumeliye_doner.png",
    "kaynakSha256": "e4df14cb5463a6d5d689226bcdb7190e5fddd8bdff5bd77b698d078a0c21dfb9",
    "kaynakBoyut": [
@@ -5013,7 +5013,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.suleyman_rumeliye_gecer@sm.webp": {
+  "olay/kr.suleyman_rumeliye_gecer~sm.webp": {
    "kaynak": "ham/olay/kr.suleyman_rumeliye_gecer.png",
    "kaynakSha256": "f53e86042dc9ae5b15edc72412f07f1a1f991e15d78e5d0e789dd7fc8fce79d0",
    "kaynakBoyut": [
@@ -5057,7 +5057,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.timur_ayrilir@sm.webp": {
+  "olay/kr.timur_ayrilir~sm.webp": {
    "kaynak": "ham3/kr.timur_ayrilir.png",
    "kaynakSha256": "96c48bbeeecca3065055d0fe003b5173de726b1e1e3a7da938a22b46e63c5449",
    "kaynakBoyut": [
@@ -5101,7 +5101,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.timur_guzergahi@sm.webp": {
+  "olay/kr.timur_guzergahi~sm.webp": {
    "kaynak": "ham3/kr.timur_guzergahi.png",
    "kaynakSha256": "5c1be20f33c75ac972b24c12803bbff41a4a2f88c430091c777053becc015460",
    "kaynakBoyut": [
@@ -5145,7 +5145,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.timur_olumu@sm.webp": {
+  "olay/kr.timur_olumu~sm.webp": {
    "kaynak": "ham3/kr.timur_olumu.png",
    "kaynakSha256": "637e81da2c60b3f8d84191536a8492f6c1e637f27753ef6b8b3e46b267dac9da",
    "kaynakBoyut": [
@@ -5189,7 +5189,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.timur_yarliklari@sm.webp": {
+  "olay/kr.timur_yarliklari~sm.webp": {
    "kaynak": "ham6/kr.timur_yarliklari.png",
    "kaynakSha256": "be93a90a7641f2d362af094cc891147e0b7a6e2e513a5cbb5e6f4bdf5c02ffca",
    "kaynakBoyut": [
@@ -5233,7 +5233,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "olay/kr.ulubat@sm.webp": {
+  "olay/kr.ulubat~sm.webp": {
    "kaynak": "ham/olay/kr.ulubat.png",
    "kaynakSha256": "cd3ea844dc0c8d85d02b96069cfb8e7a8492120d0102e3c23b5ddda48f0495dd",
    "kaynakBoyut": [
@@ -5277,7 +5277,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.yanbolu@sm.webp": {
+  "olay/kr.yanbolu~sm.webp": {
    "kaynak": "ham3/kr.yanbolu.png",
    "kaynakSha256": "738a98c37092de1595125b7f1227e35114cf959fec5ffd33bb9bd479a4a2411a",
    "kaynakBoyut": [
@@ -5321,7 +5321,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "olay/kr.yenisehir@sm.webp": {
+  "olay/kr.yenisehir~sm.webp": {
    "kaynak": "ham6/kr.yenisehir.png",
    "kaynakSha256": "a22390d713c1672f83e1d1fc822bae2395c1fc2457784cdb73bbf0cb483c2ba9",
    "kaynakBoyut": [
@@ -5365,7 +5365,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.bayezid_i@sm.webp": {
+  "portre/kisi.bayezid_i~sm.webp": {
    "kaynak": "ham/portre/kisi.bayezid_i.png",
    "kaynakSha256": "fa7efcf439f75f8c19c4209f933afd1aae84995c1d91f1f16b828da33da6791b",
    "kaynakBoyut": [
@@ -5387,7 +5387,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.bayezid_i@xs.webp": {
+  "portre/kisi.bayezid_i~xs.webp": {
    "kaynak": "ham/portre/kisi.bayezid_i.png",
    "kaynakSha256": "fa7efcf439f75f8c19c4209f933afd1aae84995c1d91f1f16b828da33da6791b",
    "kaynakBoyut": [
@@ -5431,7 +5431,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.bayezid_pasa@sm.webp": {
+  "portre/kisi.bayezid_pasa~sm.webp": {
    "kaynak": "ham/portre/kisi.bayezid_pasa.png",
    "kaynakSha256": "e7a243080428128f302871e15ffc1b8056e3bc1de048f0d01fc0a6878f9f82c7",
    "kaynakBoyut": [
@@ -5453,7 +5453,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.bayezid_pasa@xs.webp": {
+  "portre/kisi.bayezid_pasa~xs.webp": {
    "kaynak": "ham/portre/kisi.bayezid_pasa.png",
    "kaynakSha256": "e7a243080428128f302871e15ffc1b8056e3bc1de048f0d01fc0a6878f9f82c7",
    "kaynakBoyut": [
@@ -5497,7 +5497,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.candarli_ali@sm.webp": {
+  "portre/kisi.candarli_ali~sm.webp": {
    "kaynak": "ham/portre/kisi.candarli_ali.png",
    "kaynakSha256": "1dd15cc89ae7e74d980b03725dbc55000cc5498e74f4c22ec77f89bbb32237f8",
    "kaynakBoyut": [
@@ -5519,7 +5519,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.candarli_ali@xs.webp": {
+  "portre/kisi.candarli_ali~xs.webp": {
    "kaynak": "ham/portre/kisi.candarli_ali.png",
    "kaynakSha256": "1dd15cc89ae7e74d980b03725dbc55000cc5498e74f4c22ec77f89bbb32237f8",
    "kaynakBoyut": [
@@ -5563,7 +5563,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.candarli_ibrahim@sm.webp": {
+  "portre/kisi.candarli_ibrahim~sm.webp": {
    "kaynak": "ham/portre/kisi.candarli_ibrahim.png",
    "kaynakSha256": "b085cd9a8578c2fe4c6eac3aaaba248df83fa4a6860227f5d50b4e55b5b48d34",
    "kaynakBoyut": [
@@ -5585,7 +5585,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.candarli_ibrahim@xs.webp": {
+  "portre/kisi.candarli_ibrahim~xs.webp": {
    "kaynak": "ham/portre/kisi.candarli_ibrahim.png",
    "kaynakSha256": "b085cd9a8578c2fe4c6eac3aaaba248df83fa4a6860227f5d50b4e55b5b48d34",
    "kaynakBoyut": [
@@ -5629,7 +5629,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.cuneyd@sm.webp": {
+  "portre/kisi.cuneyd~sm.webp": {
    "kaynak": "ham/portre/kisi.cuneyd.png",
    "kaynakSha256": "21a43c0685620dee323039aeee9ae1d3bd843f1305395a28c5a1881437360a76",
    "kaynakBoyut": [
@@ -5651,7 +5651,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.cuneyd@xs.webp": {
+  "portre/kisi.cuneyd~xs.webp": {
    "kaynak": "ham/portre/kisi.cuneyd.png",
    "kaynakSha256": "21a43c0685620dee323039aeee9ae1d3bd843f1305395a28c5a1881437360a76",
    "kaynakBoyut": [
@@ -5695,7 +5695,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-05"
   },
-  "portre/kisi.evrenos@sm.webp": {
+  "portre/kisi.evrenos~sm.webp": {
    "kaynak": "ham/portre/kisi.evrenos.png",
    "kaynakSha256": "d828171ca148134fb2eb457f6b1f9684586b39109412061c78d0c5abc405d59c",
    "kaynakBoyut": [
@@ -5717,7 +5717,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-05"
   },
-  "portre/kisi.evrenos@xs.webp": {
+  "portre/kisi.evrenos~xs.webp": {
    "kaynak": "ham/portre/kisi.evrenos.png",
    "kaynakSha256": "d828171ca148134fb2eb457f6b1f9684586b39109412061c78d0c5abc405d59c",
    "kaynakBoyut": [
@@ -5761,7 +5761,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-05"
   },
-  "portre/kisi.ioannes7@sm.webp": {
+  "portre/kisi.ioannes7~sm.webp": {
    "kaynak": "ham/portre/kisi.ioannes7.png",
    "kaynakSha256": "e2a2e014db503133b3bc827b4b893e7162272e617b835671edaa7aa2e7fdcb8a",
    "kaynakBoyut": [
@@ -5783,7 +5783,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-05"
   },
-  "portre/kisi.ioannes7@xs.webp": {
+  "portre/kisi.ioannes7~xs.webp": {
    "kaynak": "ham/portre/kisi.ioannes7.png",
    "kaynakSha256": "e2a2e014db503133b3bc827b4b893e7162272e617b835671edaa7aa2e7fdcb8a",
    "kaynakBoyut": [
@@ -5849,7 +5849,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.isa.yasli@sm.webp": {
+  "portre/kisi.isa.yasli~sm.webp": {
    "kaynak": "ham/portre/kisi.isa.yasli.png",
    "kaynakSha256": "e57544329c924ceab6772880bd3d0517f2bca0de33d2ee962f54011941207fa2",
    "kaynakBoyut": [
@@ -5871,7 +5871,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.isa.yasli@xs.webp": {
+  "portre/kisi.isa.yasli~xs.webp": {
    "kaynak": "ham/portre/kisi.isa.yasli.png",
    "kaynakSha256": "e57544329c924ceab6772880bd3d0517f2bca0de33d2ee962f54011941207fa2",
    "kaynakBoyut": [
@@ -5893,7 +5893,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.isa@sm.webp": {
+  "portre/kisi.isa~sm.webp": {
    "kaynak": "ham/portre/kisi.isa.png",
    "kaynakSha256": "02b9bc52ab03d04533e810ffe8a225dbb79b76fbf3354eb498b6ade42eead7c9",
    "kaynakBoyut": [
@@ -5915,7 +5915,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.isa@xs.webp": {
+  "portre/kisi.isa~xs.webp": {
    "kaynak": "ham/portre/kisi.isa.png",
    "kaynakSha256": "02b9bc52ab03d04533e810ffe8a225dbb79b76fbf3354eb498b6ade42eead7c9",
    "kaynakBoyut": [
@@ -5959,7 +5959,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.isfendiyar@sm.webp": {
+  "portre/kisi.isfendiyar~sm.webp": {
    "kaynak": "ham/portre/kisi.isfendiyar.png",
    "kaynakSha256": "be78711e1f1daa08add3c06bd76380f74db44c65fa53b75c7f5fc6a6bd3652b9",
    "kaynakBoyut": [
@@ -5981,7 +5981,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.isfendiyar@xs.webp": {
+  "portre/kisi.isfendiyar~xs.webp": {
    "kaynak": "ham/portre/kisi.isfendiyar.png",
    "kaynakSha256": "be78711e1f1daa08add3c06bd76380f74db44c65fa53b75c7f5fc6a6bd3652b9",
    "kaynakBoyut": [
@@ -6025,7 +6025,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.karamanoglu_mehmed@sm.webp": {
+  "portre/kisi.karamanoglu_mehmed~sm.webp": {
    "kaynak": "ham/portre/kisi.karamanoglu_mehmed.png",
    "kaynakSha256": "9a50be6de00a46658241b38b5e975f041396c2236bba1e38723dd86cbecf03e9",
    "kaynakBoyut": [
@@ -6047,7 +6047,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.karamanoglu_mehmed@xs.webp": {
+  "portre/kisi.karamanoglu_mehmed~xs.webp": {
    "kaynak": "ham/portre/kisi.karamanoglu_mehmed.png",
    "kaynakSha256": "9a50be6de00a46658241b38b5e975f041396c2236bba1e38723dd86cbecf03e9",
    "kaynakBoyut": [
@@ -6091,7 +6091,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.kor_sah_melik@sm.webp": {
+  "portre/kisi.kor_sah_melik~sm.webp": {
    "kaynak": "ham/portre/kisi.kor_sah_melik.png",
    "kaynakSha256": "05f3271819a9808a3aa576038262a08f8624d230be22618cb9ef54246543ccee",
    "kaynakBoyut": [
@@ -6113,7 +6113,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.kor_sah_melik@xs.webp": {
+  "portre/kisi.kor_sah_melik~xs.webp": {
    "kaynak": "ham/portre/kisi.kor_sah_melik.png",
    "kaynakSha256": "05f3271819a9808a3aa576038262a08f8624d230be22618cb9ef54246543ccee",
    "kaynakBoyut": [
@@ -6157,7 +6157,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.manuel2@sm.webp": {
+  "portre/kisi.manuel2~sm.webp": {
    "kaynak": "ham/portre/kisi.manuel2.png",
    "kaynakSha256": "e89759ab04b503e6d49796b332591315a126a61f3e4e0328802fe17fbc79a462",
    "kaynakBoyut": [
@@ -6179,7 +6179,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.manuel2@xs.webp": {
+  "portre/kisi.manuel2~xs.webp": {
    "kaynak": "ham/portre/kisi.manuel2.png",
    "kaynakSha256": "e89759ab04b503e6d49796b332591315a126a61f3e4e0328802fe17fbc79a462",
    "kaynakBoyut": [
@@ -6245,7 +6245,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.mehmed.yasli@sm.webp": {
+  "portre/kisi.mehmed.yasli~sm.webp": {
    "kaynak": "ham/portre/kisi.mehmed.yasli.png",
    "kaynakSha256": "5c4a8a0879fd2f1ad75e3f5ae6282f7ec60e07268e17481ec4dea216a28521e8",
    "kaynakBoyut": [
@@ -6267,7 +6267,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.mehmed.yasli@xs.webp": {
+  "portre/kisi.mehmed.yasli~xs.webp": {
    "kaynak": "ham/portre/kisi.mehmed.yasli.png",
    "kaynakSha256": "5c4a8a0879fd2f1ad75e3f5ae6282f7ec60e07268e17481ec4dea216a28521e8",
    "kaynakBoyut": [
@@ -6289,7 +6289,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.mehmed@sm.webp": {
+  "portre/kisi.mehmed~sm.webp": {
    "kaynak": "ham/portre/kisi.mehmed.png",
    "kaynakSha256": "2e6d427e9ec2adf5a4ff230d401b48cc1eac6296877dffff11bbcdfb89554612",
    "kaynakBoyut": [
@@ -6311,7 +6311,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.mehmed@xs.webp": {
+  "portre/kisi.mehmed~xs.webp": {
    "kaynak": "ham/portre/kisi.mehmed.png",
    "kaynakSha256": "2e6d427e9ec2adf5a4ff230d401b48cc1eac6296877dffff11bbcdfb89554612",
    "kaynakBoyut": [
@@ -6355,7 +6355,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.mihaloglu_mehmed@sm.webp": {
+  "portre/kisi.mihaloglu_mehmed~sm.webp": {
    "kaynak": "ham/portre/kisi.mihaloglu_mehmed.png",
    "kaynakSha256": "2d42e5dfea68e7771a4d8a207aea4b7ab8ddd488405624a704470356bc8ad45b",
    "kaynakBoyut": [
@@ -6377,7 +6377,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.mihaloglu_mehmed@xs.webp": {
+  "portre/kisi.mihaloglu_mehmed~xs.webp": {
    "kaynak": "ham/portre/kisi.mihaloglu_mehmed.png",
    "kaynakSha256": "2d42e5dfea68e7771a4d8a207aea4b7ab8ddd488405624a704470356bc8ad45b",
    "kaynakBoyut": [
@@ -6421,7 +6421,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.mircea@sm.webp": {
+  "portre/kisi.mircea~sm.webp": {
    "kaynak": "ham/portre/kisi.mircea.png",
    "kaynakSha256": "7847d46a1767dab213cbdc39e32f033c3d695e0675e12a28af4dbec85cf207b3",
    "kaynakBoyut": [
@@ -6443,7 +6443,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.mircea@xs.webp": {
+  "portre/kisi.mircea~xs.webp": {
    "kaynak": "ham/portre/kisi.mircea.png",
    "kaynakSha256": "7847d46a1767dab213cbdc39e32f033c3d695e0675e12a28af4dbec85cf207b3",
    "kaynakBoyut": [
@@ -6487,7 +6487,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.murad@sm.webp": {
+  "portre/kisi.murad~sm.webp": {
    "kaynak": "ham/portre/kisi.murad.png",
    "kaynakSha256": "12efcfce28a8e5ce08bb9ccef005aa485954ab0a34731fe58fb2f37cb1f021e8",
    "kaynakBoyut": [
@@ -6509,7 +6509,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.murad@xs.webp": {
+  "portre/kisi.murad~xs.webp": {
    "kaynak": "ham/portre/kisi.murad.png",
    "kaynakSha256": "12efcfce28a8e5ce08bb9ccef005aa485954ab0a34731fe58fb2f37cb1f021e8",
    "kaynakBoyut": [
@@ -6575,7 +6575,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.musa.yasli@sm.webp": {
+  "portre/kisi.musa.yasli~sm.webp": {
    "kaynak": "ham/portre/kisi.musa.yasli.png",
    "kaynakSha256": "63d2db7c48350450bc9a8a682460a11f0f94a2a62d833c0a10f32fc7a85117e1",
    "kaynakBoyut": [
@@ -6597,7 +6597,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.musa.yasli@xs.webp": {
+  "portre/kisi.musa.yasli~xs.webp": {
    "kaynak": "ham/portre/kisi.musa.yasli.png",
    "kaynakSha256": "63d2db7c48350450bc9a8a682460a11f0f94a2a62d833c0a10f32fc7a85117e1",
    "kaynakBoyut": [
@@ -6619,7 +6619,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.musa@sm.webp": {
+  "portre/kisi.musa~sm.webp": {
    "kaynak": "ham/portre/kisi.musa.png",
    "kaynakSha256": "be43f5c61dd1875cc23adc91d76a1de5a89f50785c216ae360ca1b35c8a4aa4e",
    "kaynakBoyut": [
@@ -6641,7 +6641,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.musa@xs.webp": {
+  "portre/kisi.musa~xs.webp": {
    "kaynak": "ham/portre/kisi.musa.png",
    "kaynakSha256": "be43f5c61dd1875cc23adc91d76a1de5a89f50785c216ae360ca1b35c8a4aa4e",
    "kaynakBoyut": [
@@ -6685,7 +6685,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.mustafa@sm.webp": {
+  "portre/kisi.mustafa~sm.webp": {
    "kaynak": "ham/portre/kisi.mustafa.png",
    "kaynakSha256": "467dc0f82f2234d02d21e47956c21534c07b7cf496caee609a7e6baa2c482a89",
    "kaynakBoyut": [
@@ -6707,7 +6707,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.mustafa@xs.webp": {
+  "portre/kisi.mustafa~xs.webp": {
    "kaynak": "ham/portre/kisi.mustafa.png",
    "kaynakSha256": "467dc0f82f2234d02d21e47956c21534c07b7cf496caee609a7e6baa2c482a89",
    "kaynakBoyut": [
@@ -6751,7 +6751,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.orhan@sm.webp": {
+  "portre/kisi.orhan~sm.webp": {
    "kaynak": "ham/portre/kisi.orhan.png",
    "kaynakSha256": "45f936a8f9945f80f13b3ceb52bcb6cc3f1b43c609d2ecaf178515d7f8de117d",
    "kaynakBoyut": [
@@ -6773,7 +6773,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.orhan@xs.webp": {
+  "portre/kisi.orhan~xs.webp": {
    "kaynak": "ham/portre/kisi.orhan.png",
    "kaynakSha256": "45f936a8f9945f80f13b3ceb52bcb6cc3f1b43c609d2ecaf178515d7f8de117d",
    "kaynakBoyut": [
@@ -6817,7 +6817,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.pasa_yigit@sm.webp": {
+  "portre/kisi.pasa_yigit~sm.webp": {
    "kaynak": "ham/portre/kisi.pasa_yigit.png",
    "kaynakSha256": "bee2ffbccff56d4a3751e3c673cb4f430b4b70ea523ec5912791b2eff9bf7f09",
    "kaynakBoyut": [
@@ -6839,7 +6839,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.pasa_yigit@xs.webp": {
+  "portre/kisi.pasa_yigit~xs.webp": {
    "kaynak": "ham/portre/kisi.pasa_yigit.png",
    "kaynakSha256": "bee2ffbccff56d4a3751e3c673cb4f430b4b70ea523ec5912791b2eff9bf7f09",
    "kaynakBoyut": [
@@ -6883,7 +6883,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.seyh_bedreddin@sm.webp": {
+  "portre/kisi.seyh_bedreddin~sm.webp": {
    "kaynak": "ham/portre/kisi.seyh_bedreddin.png",
    "kaynakSha256": "0b5ba6617925ba5095e6cfea2ff4191e37fa69eca5afd5d0a038c149243359fd",
    "kaynakBoyut": [
@@ -6905,7 +6905,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.seyh_bedreddin@xs.webp": {
+  "portre/kisi.seyh_bedreddin~xs.webp": {
    "kaynak": "ham/portre/kisi.seyh_bedreddin.png",
    "kaynakSha256": "0b5ba6617925ba5095e6cfea2ff4191e37fa69eca5afd5d0a038c149243359fd",
    "kaynakBoyut": [
@@ -6949,7 +6949,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.sigismund@sm.webp": {
+  "portre/kisi.sigismund~sm.webp": {
    "kaynak": "ham/portre/kisi.sigismund.png",
    "kaynakSha256": "415904021cce6938aec23495aa1814970581bd496cbe8345fd11a2528ebed817",
    "kaynakBoyut": [
@@ -6971,7 +6971,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.sigismund@xs.webp": {
+  "portre/kisi.sigismund~xs.webp": {
    "kaynak": "ham/portre/kisi.sigismund.png",
    "kaynakSha256": "415904021cce6938aec23495aa1814970581bd496cbe8345fd11a2528ebed817",
    "kaynakBoyut": [
@@ -7015,7 +7015,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.stefan@sm.webp": {
+  "portre/kisi.stefan~sm.webp": {
    "kaynak": "ham/portre/kisi.stefan.png",
    "kaynakSha256": "941e5d4946be26504905e98a3b61ca72acab8803b41da2171a7080736d44d9da",
    "kaynakBoyut": [
@@ -7037,7 +7037,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.stefan@xs.webp": {
+  "portre/kisi.stefan~xs.webp": {
    "kaynak": "ham/portre/kisi.stefan.png",
    "kaynakSha256": "941e5d4946be26504905e98a3b61ca72acab8803b41da2171a7080736d44d9da",
    "kaynakBoyut": [
@@ -7103,7 +7103,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-05"
   },
-  "portre/kisi.suleyman.yasli@sm.webp": {
+  "portre/kisi.suleyman.yasli~sm.webp": {
    "kaynak": "ham/portre/kisi.suleyman.yasli.png",
    "kaynakSha256": "26a234299b831b5e36c1bf4c35121efa759b2d2bd62188babc6d5989f0256328",
    "kaynakBoyut": [
@@ -7125,7 +7125,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-05"
   },
-  "portre/kisi.suleyman.yasli@xs.webp": {
+  "portre/kisi.suleyman.yasli~xs.webp": {
    "kaynak": "ham/portre/kisi.suleyman.yasli.png",
    "kaynakSha256": "26a234299b831b5e36c1bf4c35121efa759b2d2bd62188babc6d5989f0256328",
    "kaynakBoyut": [
@@ -7147,7 +7147,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-05"
   },
-  "portre/kisi.suleyman@sm.webp": {
+  "portre/kisi.suleyman~sm.webp": {
    "kaynak": "ham/portre/kisi.suleyman.png",
    "kaynakSha256": "6664bc16f1d4a726b13e094e64c5a9f8ca29d0021b2904e2fcd332d2383a80e2",
    "kaynakBoyut": [
@@ -7169,7 +7169,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.suleyman@xs.webp": {
+  "portre/kisi.suleyman~xs.webp": {
    "kaynak": "ham/portre/kisi.suleyman.png",
    "kaynakSha256": "6664bc16f1d4a726b13e094e64c5a9f8ca29d0021b2904e2fcd332d2383a80e2",
    "kaynakBoyut": [
@@ -7213,7 +7213,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.timur@sm.webp": {
+  "portre/kisi.timur~sm.webp": {
    "kaynak": "ham/portre/kisi.timur.png",
    "kaynakSha256": "8750b9d72b05fa6a3e1f752563d3d2c522693583bda02af1a2b0d6e365f40a31",
    "kaynakBoyut": [
@@ -7235,7 +7235,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.timur@xs.webp": {
+  "portre/kisi.timur~xs.webp": {
    "kaynak": "ham/portre/kisi.timur.png",
    "kaynakSha256": "8750b9d72b05fa6a3e1f752563d3d2c522693583bda02af1a2b0d6e365f40a31",
    "kaynakBoyut": [
@@ -7279,7 +7279,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.yakub2@sm.webp": {
+  "portre/kisi.yakub2~sm.webp": {
    "kaynak": "ham/portre/kisi.yakub2.png",
    "kaynakSha256": "1f91a6f2543cd7fead7f449fcf410d7354d69c80471adc2001eb6a8005da11ba",
    "kaynakBoyut": [
@@ -7301,7 +7301,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/kisi.yakub2@xs.webp": {
+  "portre/kisi.yakub2~xs.webp": {
    "kaynak": "ham/portre/kisi.yakub2.png",
    "kaynakSha256": "1f91a6f2543cd7fead7f449fcf410d7354d69c80471adc2001eb6a8005da11ba",
    "kaynakBoyut": [
@@ -7345,7 +7345,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "portre/tip.alim.1@sm.webp": {
+  "portre/tip.alim.1~sm.webp": {
    "kaynak": "ham6/yeniden/tip.alim.1.png",
    "kaynakSha256": "0da22480b89197176fb8515dde6866d2e3d7f945b9c1fd347dbb7ded17100feb",
    "kaynakBoyut": [
@@ -7367,7 +7367,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "portre/tip.alim.1@xs.webp": {
+  "portre/tip.alim.1~xs.webp": {
    "kaynak": "ham6/yeniden/tip.alim.1.png",
    "kaynakSha256": "0da22480b89197176fb8515dde6866d2e3d7f945b9c1fd347dbb7ded17100feb",
    "kaynakBoyut": [
@@ -7411,7 +7411,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.alim.2@sm.webp": {
+  "portre/tip.alim.2~sm.webp": {
    "kaynak": "ham/portre/tip.alim.2.png",
    "kaynakSha256": "46cca96a11809e873a8b870001eff3650d7d86f6583665eb721487116636fdd6",
    "kaynakBoyut": [
@@ -7433,7 +7433,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.alim.2@xs.webp": {
+  "portre/tip.alim.2~xs.webp": {
    "kaynak": "ham/portre/tip.alim.2.png",
    "kaynakSha256": "46cca96a11809e873a8b870001eff3650d7d86f6583665eb721487116636fdd6",
    "kaynakBoyut": [
@@ -7477,7 +7477,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.alim.3@sm.webp": {
+  "portre/tip.alim.3~sm.webp": {
    "kaynak": "ham/portre/tip.alim.3.png",
    "kaynakSha256": "929080c9dc25a01612c97d65484410139c7943ef3496c5ae1f7f524740d5655c",
    "kaynakBoyut": [
@@ -7499,7 +7499,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.alim.3@xs.webp": {
+  "portre/tip.alim.3~xs.webp": {
    "kaynak": "ham/portre/tip.alim.3.png",
    "kaynakSha256": "929080c9dc25a01612c97d65484410139c7943ef3496c5ae1f7f524740d5655c",
    "kaynakBoyut": [
@@ -7543,7 +7543,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.anadolu_beyi.1@sm.webp": {
+  "portre/tip.anadolu_beyi.1~sm.webp": {
    "kaynak": "ham/portre/tip.anadolu_beyi.1.png",
    "kaynakSha256": "ffc19104890d1c029fce724639342a8469116b951b90089a415a7646da01fdf0",
    "kaynakBoyut": [
@@ -7565,7 +7565,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.anadolu_beyi.1@xs.webp": {
+  "portre/tip.anadolu_beyi.1~xs.webp": {
    "kaynak": "ham/portre/tip.anadolu_beyi.1.png",
    "kaynakSha256": "ffc19104890d1c029fce724639342a8469116b951b90089a415a7646da01fdf0",
    "kaynakBoyut": [
@@ -7609,7 +7609,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.anadolu_beyi.2@sm.webp": {
+  "portre/tip.anadolu_beyi.2~sm.webp": {
    "kaynak": "ham/portre/tip.anadolu_beyi.2.png",
    "kaynakSha256": "663dfbd0d06854e7347e178b07fa41f006a94e06dab0eb1fb7f3220c8da3ecea",
    "kaynakBoyut": [
@@ -7631,7 +7631,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.anadolu_beyi.2@xs.webp": {
+  "portre/tip.anadolu_beyi.2~xs.webp": {
    "kaynak": "ham/portre/tip.anadolu_beyi.2.png",
    "kaynakSha256": "663dfbd0d06854e7347e178b07fa41f006a94e06dab0eb1fb7f3220c8da3ecea",
    "kaynakBoyut": [
@@ -7675,7 +7675,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.anadolu_beyi.3@sm.webp": {
+  "portre/tip.anadolu_beyi.3~sm.webp": {
    "kaynak": "ham/portre/tip.anadolu_beyi.3.png",
    "kaynakSha256": "07c03d49d108b5a8aa4eccfa6c11dfe17f79ff75d9c40974a3300f40c9e62d05",
    "kaynakBoyut": [
@@ -7697,7 +7697,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.anadolu_beyi.3@xs.webp": {
+  "portre/tip.anadolu_beyi.3~xs.webp": {
    "kaynak": "ham/portre/tip.anadolu_beyi.3.png",
    "kaynakSha256": "07c03d49d108b5a8aa4eccfa6c11dfe17f79ff75d9c40974a3300f40c9e62d05",
    "kaynakBoyut": [
@@ -7741,7 +7741,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.bizansli.1@sm.webp": {
+  "portre/tip.bizansli.1~sm.webp": {
    "kaynak": "ham/portre/tip.bizansli.1.png",
    "kaynakSha256": "2233b0a71231177755c2fbaf7fdfba6f3763c9c97bb69ee3496aac6106eb8583",
    "kaynakBoyut": [
@@ -7763,7 +7763,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.bizansli.1@xs.webp": {
+  "portre/tip.bizansli.1~xs.webp": {
    "kaynak": "ham/portre/tip.bizansli.1.png",
    "kaynakSha256": "2233b0a71231177755c2fbaf7fdfba6f3763c9c97bb69ee3496aac6106eb8583",
    "kaynakBoyut": [
@@ -7807,7 +7807,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.bizansli.2@sm.webp": {
+  "portre/tip.bizansli.2~sm.webp": {
    "kaynak": "ham/portre/tip.bizansli.2.png",
    "kaynakSha256": "d8cb43fd434f83d24fcf6acb206287e88e755937356802b7326bcedb32a85aed",
    "kaynakBoyut": [
@@ -7829,7 +7829,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.bizansli.2@xs.webp": {
+  "portre/tip.bizansli.2~xs.webp": {
    "kaynak": "ham/portre/tip.bizansli.2.png",
    "kaynakSha256": "d8cb43fd434f83d24fcf6acb206287e88e755937356802b7326bcedb32a85aed",
    "kaynakBoyut": [
@@ -7873,7 +7873,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.bizansli.3@sm.webp": {
+  "portre/tip.bizansli.3~sm.webp": {
    "kaynak": "ham/portre/tip.bizansli.3.png",
    "kaynakSha256": "f07f9b8cee2fafde61355a18d1c88bae873246eb81132fea349879508dd8c2fd",
    "kaynakBoyut": [
@@ -7895,7 +7895,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.bizansli.3@xs.webp": {
+  "portre/tip.bizansli.3~xs.webp": {
    "kaynak": "ham/portre/tip.bizansli.3.png",
    "kaynakSha256": "f07f9b8cee2fafde61355a18d1c88bae873246eb81132fea349879508dd8c2fd",
    "kaynakBoyut": [
@@ -7939,7 +7939,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.eflakli.1@sm.webp": {
+  "portre/tip.eflakli.1~sm.webp": {
    "kaynak": "ham/portre/tip.eflakli.1.png",
    "kaynakSha256": "e2f349c4c3c849234a5e0c01a0dbab92b5d3bfb3a0b659732b0d90ee93b9951d",
    "kaynakBoyut": [
@@ -7961,7 +7961,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.eflakli.1@xs.webp": {
+  "portre/tip.eflakli.1~xs.webp": {
    "kaynak": "ham/portre/tip.eflakli.1.png",
    "kaynakSha256": "e2f349c4c3c849234a5e0c01a0dbab92b5d3bfb3a0b659732b0d90ee93b9951d",
    "kaynakBoyut": [
@@ -8005,7 +8005,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.eflakli.2@sm.webp": {
+  "portre/tip.eflakli.2~sm.webp": {
    "kaynak": "ham/portre/tip.eflakli.2.png",
    "kaynakSha256": "0a354b2174daccf7820286e54a9f195d7715595f4020b8d7aba8ab76ffa71f7b",
    "kaynakBoyut": [
@@ -8027,7 +8027,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.eflakli.2@xs.webp": {
+  "portre/tip.eflakli.2~xs.webp": {
    "kaynak": "ham/portre/tip.eflakli.2.png",
    "kaynakSha256": "0a354b2174daccf7820286e54a9f195d7715595f4020b8d7aba8ab76ffa71f7b",
    "kaynakBoyut": [
@@ -8071,7 +8071,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.eflakli.3@sm.webp": {
+  "portre/tip.eflakli.3~sm.webp": {
    "kaynak": "ham/portre/tip.eflakli.3.png",
    "kaynakSha256": "e67e0e60330c3cd92d49f3227fa9c1478b2c3c465996998aad521c34dc78a493",
    "kaynakBoyut": [
@@ -8093,7 +8093,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.eflakli.3@xs.webp": {
+  "portre/tip.eflakli.3~xs.webp": {
    "kaynak": "ham/portre/tip.eflakli.3.png",
    "kaynakSha256": "e67e0e60330c3cd92d49f3227fa9c1478b2c3c465996998aad521c34dc78a493",
    "kaynakBoyut": [
@@ -8137,7 +8137,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.hatun.1@sm.webp": {
+  "portre/tip.hatun.1~sm.webp": {
    "kaynak": "ham/portre/tip.hatun.1.png",
    "kaynakSha256": "b26af7b3626d501e77ea24546fb9d2777bddffff3651c049156714dee796aeb4",
    "kaynakBoyut": [
@@ -8159,7 +8159,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.hatun.1@xs.webp": {
+  "portre/tip.hatun.1~xs.webp": {
    "kaynak": "ham/portre/tip.hatun.1.png",
    "kaynakSha256": "b26af7b3626d501e77ea24546fb9d2777bddffff3651c049156714dee796aeb4",
    "kaynakBoyut": [
@@ -8203,7 +8203,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-05"
   },
-  "portre/tip.hatun.2@sm.webp": {
+  "portre/tip.hatun.2~sm.webp": {
    "kaynak": "ham/portre/tip.hatun.2.png",
    "kaynakSha256": "c6330bcff9853cbfb826f979791df5045049c89be89cb000a93d5a0403428ebd",
    "kaynakBoyut": [
@@ -8225,7 +8225,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-05"
   },
-  "portre/tip.hatun.2@xs.webp": {
+  "portre/tip.hatun.2~xs.webp": {
    "kaynak": "ham/portre/tip.hatun.2.png",
    "kaynakSha256": "c6330bcff9853cbfb826f979791df5045049c89be89cb000a93d5a0403428ebd",
    "kaynakBoyut": [
@@ -8269,7 +8269,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.hatun.3@sm.webp": {
+  "portre/tip.hatun.3~sm.webp": {
    "kaynak": "ham/portre/tip.hatun.3.png",
    "kaynakSha256": "3aa628602b19b1ea9a69e99b0716c0e37e5902992ff4fd122ec23aad69efd9f7",
    "kaynakBoyut": [
@@ -8291,7 +8291,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.hatun.3@xs.webp": {
+  "portre/tip.hatun.3~xs.webp": {
    "kaynak": "ham/portre/tip.hatun.3.png",
    "kaynakSha256": "3aa628602b19b1ea9a69e99b0716c0e37e5902992ff4fd122ec23aad69efd9f7",
    "kaynakBoyut": [
@@ -8335,7 +8335,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.kadi.1@sm.webp": {
+  "portre/tip.kadi.1~sm.webp": {
    "kaynak": "ham/portre/tip.kadi.1.png",
    "kaynakSha256": "f979a27d56021ab2bc8913b90dc37313588dfa61375b6143abce3782d06aa05e",
    "kaynakBoyut": [
@@ -8357,7 +8357,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.kadi.1@xs.webp": {
+  "portre/tip.kadi.1~xs.webp": {
    "kaynak": "ham/portre/tip.kadi.1.png",
    "kaynakSha256": "f979a27d56021ab2bc8913b90dc37313588dfa61375b6143abce3782d06aa05e",
    "kaynakBoyut": [
@@ -8401,7 +8401,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.kadi.2@sm.webp": {
+  "portre/tip.kadi.2~sm.webp": {
    "kaynak": "ham/portre/tip.kadi.2.png",
    "kaynakSha256": "1cd9192243122c20911aefc75971a4be13839e31953500ca0216aac2d3280c3c",
    "kaynakBoyut": [
@@ -8423,7 +8423,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.kadi.2@xs.webp": {
+  "portre/tip.kadi.2~xs.webp": {
    "kaynak": "ham/portre/tip.kadi.2.png",
    "kaynakSha256": "1cd9192243122c20911aefc75971a4be13839e31953500ca0216aac2d3280c3c",
    "kaynakBoyut": [
@@ -8467,7 +8467,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.kadi.3@sm.webp": {
+  "portre/tip.kadi.3~sm.webp": {
    "kaynak": "ham/portre/tip.kadi.3.png",
    "kaynakSha256": "3f1e1803ec0a2f05abc5a84c55d8575ef773821964fc576673eedf9316c98273",
    "kaynakBoyut": [
@@ -8489,7 +8489,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.kadi.3@xs.webp": {
+  "portre/tip.kadi.3~xs.webp": {
    "kaynak": "ham/portre/tip.kadi.3.png",
    "kaynakSha256": "3f1e1803ec0a2f05abc5a84c55d8575ef773821964fc576673eedf9316c98273",
    "kaynakBoyut": [
@@ -8533,7 +8533,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.komutan.1@sm.webp": {
+  "portre/tip.komutan.1~sm.webp": {
    "kaynak": "ham/portre/tip.komutan.1.png",
    "kaynakSha256": "a7b4f79e01a678dbf48128d02ed16d5acd6fbe2058d769340834dbe74565b70c",
    "kaynakBoyut": [
@@ -8555,7 +8555,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.komutan.1@xs.webp": {
+  "portre/tip.komutan.1~xs.webp": {
    "kaynak": "ham/portre/tip.komutan.1.png",
    "kaynakSha256": "a7b4f79e01a678dbf48128d02ed16d5acd6fbe2058d769340834dbe74565b70c",
    "kaynakBoyut": [
@@ -8599,7 +8599,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.komutan.2@sm.webp": {
+  "portre/tip.komutan.2~sm.webp": {
    "kaynak": "ham/portre/tip.komutan.2.png",
    "kaynakSha256": "5c73e433012a27f5adf8f4875f5020119420fe259a14d34eb70f8fcfbe45d2db",
    "kaynakBoyut": [
@@ -8621,7 +8621,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.komutan.2@xs.webp": {
+  "portre/tip.komutan.2~xs.webp": {
    "kaynak": "ham/portre/tip.komutan.2.png",
    "kaynakSha256": "5c73e433012a27f5adf8f4875f5020119420fe259a14d34eb70f8fcfbe45d2db",
    "kaynakBoyut": [
@@ -8665,7 +8665,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.komutan.3@sm.webp": {
+  "portre/tip.komutan.3~sm.webp": {
    "kaynak": "ham/portre/tip.komutan.3.png",
    "kaynakSha256": "c79447f5fe353b230adf6a3714ec0e338760d994245c2d51fb3a4b2a32720bb1",
    "kaynakBoyut": [
@@ -8687,7 +8687,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.komutan.3@xs.webp": {
+  "portre/tip.komutan.3~xs.webp": {
    "kaynak": "ham/portre/tip.komutan.3.png",
    "kaynakSha256": "c79447f5fe353b230adf6a3714ec0e338760d994245c2d51fb3a4b2a32720bb1",
    "kaynakBoyut": [
@@ -8731,7 +8731,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.latin_elci.1@sm.webp": {
+  "portre/tip.latin_elci.1~sm.webp": {
    "kaynak": "ham/portre/tip.latin_elci.1.png",
    "kaynakSha256": "8b5a60753d19cc9c0b6022a474c97d1c087d8509021a417a34b537a484ee0628",
    "kaynakBoyut": [
@@ -8753,7 +8753,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.latin_elci.1@xs.webp": {
+  "portre/tip.latin_elci.1~xs.webp": {
    "kaynak": "ham/portre/tip.latin_elci.1.png",
    "kaynakSha256": "8b5a60753d19cc9c0b6022a474c97d1c087d8509021a417a34b537a484ee0628",
    "kaynakBoyut": [
@@ -8797,7 +8797,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.latin_elci.2@sm.webp": {
+  "portre/tip.latin_elci.2~sm.webp": {
    "kaynak": "ham/portre/tip.latin_elci.2.png",
    "kaynakSha256": "98bdcc541498a3264d4124a26d03fca00e647a3e6c209b8f01c98358b8e0ab79",
    "kaynakBoyut": [
@@ -8819,7 +8819,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.latin_elci.2@xs.webp": {
+  "portre/tip.latin_elci.2~xs.webp": {
    "kaynak": "ham/portre/tip.latin_elci.2.png",
    "kaynakSha256": "98bdcc541498a3264d4124a26d03fca00e647a3e6c209b8f01c98358b8e0ab79",
    "kaynakBoyut": [
@@ -8863,7 +8863,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.latin_elci.3@sm.webp": {
+  "portre/tip.latin_elci.3~sm.webp": {
    "kaynak": "ham/portre/tip.latin_elci.3.png",
    "kaynakSha256": "081c4ef9919158c1f6883a3620ee785dd549cdf32961dc28577f0381c709b1d0",
    "kaynakBoyut": [
@@ -8885,7 +8885,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.latin_elci.3@xs.webp": {
+  "portre/tip.latin_elci.3~xs.webp": {
    "kaynak": "ham/portre/tip.latin_elci.3.png",
    "kaynakSha256": "081c4ef9919158c1f6883a3620ee785dd549cdf32961dc28577f0381c709b1d0",
    "kaynakBoyut": [
@@ -8929,7 +8929,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.sehzade_cocuk.1@sm.webp": {
+  "portre/tip.sehzade_cocuk.1~sm.webp": {
    "kaynak": "ham/portre/tip.sehzade_cocuk.1.png",
    "kaynakSha256": "e13c4a0a43ca1f2f37ce7ce460e64937fe76d132f0c30b72c1c19f1eb8d0a3ff",
    "kaynakBoyut": [
@@ -8951,7 +8951,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.sehzade_cocuk.1@xs.webp": {
+  "portre/tip.sehzade_cocuk.1~xs.webp": {
    "kaynak": "ham/portre/tip.sehzade_cocuk.1.png",
    "kaynakSha256": "e13c4a0a43ca1f2f37ce7ce460e64937fe76d132f0c30b72c1c19f1eb8d0a3ff",
    "kaynakBoyut": [
@@ -8995,7 +8995,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.sehzade_cocuk.2@sm.webp": {
+  "portre/tip.sehzade_cocuk.2~sm.webp": {
    "kaynak": "ham/portre/tip.sehzade_cocuk.2.png",
    "kaynakSha256": "a3d1d95a4f50c60cb0e38a048234cabede2329d3397889a928d56ad41ae59f91",
    "kaynakBoyut": [
@@ -9017,7 +9017,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.sehzade_cocuk.2@xs.webp": {
+  "portre/tip.sehzade_cocuk.2~xs.webp": {
    "kaynak": "ham/portre/tip.sehzade_cocuk.2.png",
    "kaynakSha256": "a3d1d95a4f50c60cb0e38a048234cabede2329d3397889a928d56ad41ae59f91",
    "kaynakBoyut": [
@@ -9061,7 +9061,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.sehzade_cocuk.3@sm.webp": {
+  "portre/tip.sehzade_cocuk.3~sm.webp": {
    "kaynak": "ham/portre/tip.sehzade_cocuk.3.png",
    "kaynakSha256": "64b461d13b5c7846e1c4e1f3e641415edd76bbce1ef55c305ae7a1cf1f5e37d6",
    "kaynakBoyut": [
@@ -9083,7 +9083,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.sehzade_cocuk.3@xs.webp": {
+  "portre/tip.sehzade_cocuk.3~xs.webp": {
    "kaynak": "ham/portre/tip.sehzade_cocuk.3.png",
    "kaynakSha256": "64b461d13b5c7846e1c4e1f3e641415edd76bbce1ef55c305ae7a1cf1f5e37d6",
    "kaynakBoyut": [
@@ -9127,7 +9127,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.seyh.1@sm.webp": {
+  "portre/tip.seyh.1~sm.webp": {
    "kaynak": "ham/portre/tip.seyh.1.png",
    "kaynakSha256": "d5df700a0bca0edc65ffeb5ebd71345506ff1e65709dc53b3e8ecaceb1959206",
    "kaynakBoyut": [
@@ -9149,7 +9149,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.seyh.1@xs.webp": {
+  "portre/tip.seyh.1~xs.webp": {
    "kaynak": "ham/portre/tip.seyh.1.png",
    "kaynakSha256": "d5df700a0bca0edc65ffeb5ebd71345506ff1e65709dc53b3e8ecaceb1959206",
    "kaynakBoyut": [
@@ -9193,7 +9193,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.seyh.2@sm.webp": {
+  "portre/tip.seyh.2~sm.webp": {
    "kaynak": "ham/portre/tip.seyh.2.png",
    "kaynakSha256": "6b84de6ee7bb3ae049a06641665f34473e5d9759769bbb6fd53fb89e3769d2a2",
    "kaynakBoyut": [
@@ -9215,7 +9215,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.seyh.2@xs.webp": {
+  "portre/tip.seyh.2~xs.webp": {
    "kaynak": "ham/portre/tip.seyh.2.png",
    "kaynakSha256": "6b84de6ee7bb3ae049a06641665f34473e5d9759769bbb6fd53fb89e3769d2a2",
    "kaynakBoyut": [
@@ -9259,7 +9259,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-05"
   },
-  "portre/tip.seyh.3@sm.webp": {
+  "portre/tip.seyh.3~sm.webp": {
    "kaynak": "ham/portre/tip.seyh.3.png",
    "kaynakSha256": "9af0e3a601891125b0e4e69c83e29945b1c8309c6b6c8eaf6fc00c65884e0962",
    "kaynakBoyut": [
@@ -9281,7 +9281,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-05"
   },
-  "portre/tip.seyh.3@xs.webp": {
+  "portre/tip.seyh.3~xs.webp": {
    "kaynak": "ham/portre/tip.seyh.3.png",
    "kaynakSha256": "9af0e3a601891125b0e4e69c83e29945b1c8309c6b6c8eaf6fc00c65884e0962",
    "kaynakBoyut": [
@@ -9325,7 +9325,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.sirp.1@sm.webp": {
+  "portre/tip.sirp.1~sm.webp": {
    "kaynak": "ham/portre/tip.sirp.1.png",
    "kaynakSha256": "6ad82b4b6beed83112246c7422cb582ceaa230349ec43fe29f557008c7d0e42c",
    "kaynakBoyut": [
@@ -9347,7 +9347,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.sirp.1@xs.webp": {
+  "portre/tip.sirp.1~xs.webp": {
    "kaynak": "ham/portre/tip.sirp.1.png",
    "kaynakSha256": "6ad82b4b6beed83112246c7422cb582ceaa230349ec43fe29f557008c7d0e42c",
    "kaynakBoyut": [
@@ -9391,7 +9391,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "portre/tip.sirp.2@sm.webp": {
+  "portre/tip.sirp.2~sm.webp": {
    "kaynak": "ham6/yeniden/tip.sirp.2.png",
    "kaynakSha256": "62cc728c3655bd7f90b93ded91a8e08a8fc68d7aa78aa542c61a5c105257267b",
    "kaynakBoyut": [
@@ -9413,7 +9413,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-07"
   },
-  "portre/tip.sirp.2@xs.webp": {
+  "portre/tip.sirp.2~xs.webp": {
    "kaynak": "ham6/yeniden/tip.sirp.2.png",
    "kaynakSha256": "62cc728c3655bd7f90b93ded91a8e08a8fc68d7aa78aa542c61a5c105257267b",
    "kaynakBoyut": [
@@ -9457,7 +9457,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.sirp.3@sm.webp": {
+  "portre/tip.sirp.3~sm.webp": {
    "kaynak": "ham/portre/tip.sirp.3.png",
    "kaynakSha256": "59fb56c48b8f2206b5f3ff16da65637ed854f99fc6797bc7a79e6502737b31f5",
    "kaynakBoyut": [
@@ -9479,7 +9479,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.sirp.3@xs.webp": {
+  "portre/tip.sirp.3~xs.webp": {
    "kaynak": "ham/portre/tip.sirp.3.png",
    "kaynakSha256": "59fb56c48b8f2206b5f3ff16da65637ed854f99fc6797bc7a79e6502737b31f5",
    "kaynakBoyut": [
@@ -9523,7 +9523,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.timurlu.1@sm.webp": {
+  "portre/tip.timurlu.1~sm.webp": {
    "kaynak": "ham/portre/tip.timurlu.1.png",
    "kaynakSha256": "462781bb3bf569f3597250f6817a4f230fa2adf8655a6cfb69c7d97e46035edc",
    "kaynakBoyut": [
@@ -9545,7 +9545,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.timurlu.1@xs.webp": {
+  "portre/tip.timurlu.1~xs.webp": {
    "kaynak": "ham/portre/tip.timurlu.1.png",
    "kaynakSha256": "462781bb3bf569f3597250f6817a4f230fa2adf8655a6cfb69c7d97e46035edc",
    "kaynakBoyut": [
@@ -9589,7 +9589,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.timurlu.2@sm.webp": {
+  "portre/tip.timurlu.2~sm.webp": {
    "kaynak": "ham/portre/tip.timurlu.2.png",
    "kaynakSha256": "43e7b92889c7466e0faf7d11e18dd35c4b13f55efba7820b62db2b8a82d1fa1b",
    "kaynakBoyut": [
@@ -9611,7 +9611,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.timurlu.2@xs.webp": {
+  "portre/tip.timurlu.2~xs.webp": {
    "kaynak": "ham/portre/tip.timurlu.2.png",
    "kaynakSha256": "43e7b92889c7466e0faf7d11e18dd35c4b13f55efba7820b62db2b8a82d1fa1b",
    "kaynakBoyut": [
@@ -9655,7 +9655,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.timurlu.3@sm.webp": {
+  "portre/tip.timurlu.3~sm.webp": {
    "kaynak": "ham/portre/tip.timurlu.3.png",
    "kaynakSha256": "4d33c8e3d1c804a7e180595e68e8abc9d10d2d0bb44fa1e3f927f5774d2fff96",
    "kaynakBoyut": [
@@ -9677,7 +9677,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.timurlu.3@xs.webp": {
+  "portre/tip.timurlu.3~xs.webp": {
    "kaynak": "ham/portre/tip.timurlu.3.png",
    "kaynakSha256": "4d33c8e3d1c804a7e180595e68e8abc9d10d2d0bb44fa1e3f927f5774d2fff96",
    "kaynakBoyut": [
@@ -9721,7 +9721,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-05"
   },
-  "portre/tip.turkmen_beyi.1@sm.webp": {
+  "portre/tip.turkmen_beyi.1~sm.webp": {
    "kaynak": "ham/portre/tip.turkmen_beyi.1.png",
    "kaynakSha256": "b2e2c41a0f3b610161ce488f20f9bff79639e86ab829aab320dc8a821c0b3f30",
    "kaynakBoyut": [
@@ -9743,7 +9743,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-05"
   },
-  "portre/tip.turkmen_beyi.1@xs.webp": {
+  "portre/tip.turkmen_beyi.1~xs.webp": {
    "kaynak": "ham/portre/tip.turkmen_beyi.1.png",
    "kaynakSha256": "b2e2c41a0f3b610161ce488f20f9bff79639e86ab829aab320dc8a821c0b3f30",
    "kaynakBoyut": [
@@ -9787,7 +9787,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.turkmen_beyi.2@sm.webp": {
+  "portre/tip.turkmen_beyi.2~sm.webp": {
    "kaynak": "ham/portre/tip.turkmen_beyi.2.png",
    "kaynakSha256": "abaf39911f626bcb88486e2e9f94ef5191aa96747f87d224f45ae1d130c80a2d",
    "kaynakBoyut": [
@@ -9809,7 +9809,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.turkmen_beyi.2@xs.webp": {
+  "portre/tip.turkmen_beyi.2~xs.webp": {
    "kaynak": "ham/portre/tip.turkmen_beyi.2.png",
    "kaynakSha256": "abaf39911f626bcb88486e2e9f94ef5191aa96747f87d224f45ae1d130c80a2d",
    "kaynakBoyut": [
@@ -9853,7 +9853,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.turkmen_beyi.3@sm.webp": {
+  "portre/tip.turkmen_beyi.3~sm.webp": {
    "kaynak": "ham/portre/tip.turkmen_beyi.3.png",
    "kaynakSha256": "c249360ac2d074e12b006fd2923ff4bb487889d5cdd8abe680acdf13c274faa5",
    "kaynakBoyut": [
@@ -9875,7 +9875,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.turkmen_beyi.3@xs.webp": {
+  "portre/tip.turkmen_beyi.3~xs.webp": {
    "kaynak": "ham/portre/tip.turkmen_beyi.3.png",
    "kaynakSha256": "c249360ac2d074e12b006fd2923ff4bb487889d5cdd8abe680acdf13c274faa5",
    "kaynakBoyut": [
@@ -9919,7 +9919,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.uc_beyi.1@sm.webp": {
+  "portre/tip.uc_beyi.1~sm.webp": {
    "kaynak": "ham/portre/tip.uc_beyi.1.png",
    "kaynakSha256": "6cecac69208a72c81045049cf1f3f5eb686b4fe7648358c6e666a29030ab5a1b",
    "kaynakBoyut": [
@@ -9941,7 +9941,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.uc_beyi.1@xs.webp": {
+  "portre/tip.uc_beyi.1~xs.webp": {
    "kaynak": "ham/portre/tip.uc_beyi.1.png",
    "kaynakSha256": "6cecac69208a72c81045049cf1f3f5eb686b4fe7648358c6e666a29030ab5a1b",
    "kaynakBoyut": [
@@ -9985,7 +9985,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.uc_beyi.2@sm.webp": {
+  "portre/tip.uc_beyi.2~sm.webp": {
    "kaynak": "ham/portre/tip.uc_beyi.2.png",
    "kaynakSha256": "4bbf0299c0c3647f1819971fa2d93697525e09fe9bd674e530d99f91ebcba2a7",
    "kaynakBoyut": [
@@ -10007,7 +10007,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.uc_beyi.2@xs.webp": {
+  "portre/tip.uc_beyi.2~xs.webp": {
    "kaynak": "ham/portre/tip.uc_beyi.2.png",
    "kaynakSha256": "4bbf0299c0c3647f1819971fa2d93697525e09fe9bd674e530d99f91ebcba2a7",
    "kaynakBoyut": [
@@ -10051,7 +10051,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.uc_beyi.3@sm.webp": {
+  "portre/tip.uc_beyi.3~sm.webp": {
    "kaynak": "ham/portre/tip.uc_beyi.3.png",
    "kaynakSha256": "99b4ef81c5aa84eeaaa01ab91f34a91e4294d55432eeeab507afed3cfd32ce87",
    "kaynakBoyut": [
@@ -10073,7 +10073,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.uc_beyi.3@xs.webp": {
+  "portre/tip.uc_beyi.3~xs.webp": {
    "kaynak": "ham/portre/tip.uc_beyi.3.png",
    "kaynakSha256": "99b4ef81c5aa84eeaaa01ab91f34a91e4294d55432eeeab507afed3cfd32ce87",
    "kaynakBoyut": [
@@ -10117,7 +10117,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.vezir.1@sm.webp": {
+  "portre/tip.vezir.1~sm.webp": {
    "kaynak": "ham/portre/tip.vezir.1.png",
    "kaynakSha256": "f1881da8a7a076853948d30fd17024c228f8ecd929552420f0aea31d6045d3b1",
    "kaynakBoyut": [
@@ -10139,7 +10139,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.vezir.1@xs.webp": {
+  "portre/tip.vezir.1~xs.webp": {
    "kaynak": "ham/portre/tip.vezir.1.png",
    "kaynakSha256": "f1881da8a7a076853948d30fd17024c228f8ecd929552420f0aea31d6045d3b1",
    "kaynakBoyut": [
@@ -10183,7 +10183,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.vezir.2@sm.webp": {
+  "portre/tip.vezir.2~sm.webp": {
    "kaynak": "ham/portre/tip.vezir.2.png",
    "kaynakSha256": "017e31fb90b477a4cc9f77d795beb04794197101a9bd6ec48fcc50d852c2d3cf",
    "kaynakBoyut": [
@@ -10205,7 +10205,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.vezir.2@xs.webp": {
+  "portre/tip.vezir.2~xs.webp": {
    "kaynak": "ham/portre/tip.vezir.2.png",
    "kaynakSha256": "017e31fb90b477a4cc9f77d795beb04794197101a9bd6ec48fcc50d852c2d3cf",
    "kaynakBoyut": [
@@ -10249,7 +10249,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.vezir.3@sm.webp": {
+  "portre/tip.vezir.3~sm.webp": {
    "kaynak": "ham/portre/tip.vezir.3.png",
    "kaynakSha256": "7ce73d1aa8c1303ab0d7be36dfc299de861d3361d133f54d576213bf8234b04f",
    "kaynakBoyut": [
@@ -10271,7 +10271,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.vezir.3@xs.webp": {
+  "portre/tip.vezir.3~xs.webp": {
    "kaynak": "ham/portre/tip.vezir.3.png",
    "kaynakSha256": "7ce73d1aa8c1303ab0d7be36dfc299de861d3361d133f54d576213bf8234b04f",
    "kaynakBoyut": [
@@ -10315,7 +10315,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.yeniceri.1@sm.webp": {
+  "portre/tip.yeniceri.1~sm.webp": {
    "kaynak": "ham/portre/tip.yeniceri.1.png",
    "kaynakSha256": "6e40a330dc0bc640dffb387f71072900e0496d1962168d25a1d6b9309884f887",
    "kaynakBoyut": [
@@ -10337,7 +10337,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.yeniceri.1@xs.webp": {
+  "portre/tip.yeniceri.1~xs.webp": {
    "kaynak": "ham/portre/tip.yeniceri.1.png",
    "kaynakSha256": "6e40a330dc0bc640dffb387f71072900e0496d1962168d25a1d6b9309884f887",
    "kaynakBoyut": [
@@ -10381,7 +10381,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-09"
   },
-  "portre/tip.yeniceri.2@sm.webp": {
+  "portre/tip.yeniceri.2~sm.webp": {
    "kaynak": "ham12/tip.yeniceri.2.png",
    "kaynakSha256": "9e576945c0a526ef06b29632421a124bda97e8ed0910315b3d73e0d459ee9e7f",
    "kaynakBoyut": [
@@ -10403,7 +10403,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-09"
   },
-  "portre/tip.yeniceri.2@xs.webp": {
+  "portre/tip.yeniceri.2~xs.webp": {
    "kaynak": "ham12/tip.yeniceri.2.png",
    "kaynakSha256": "9e576945c0a526ef06b29632421a124bda97e8ed0910315b3d73e0d459ee9e7f",
    "kaynakBoyut": [
@@ -10447,7 +10447,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.yeniceri.3@sm.webp": {
+  "portre/tip.yeniceri.3~sm.webp": {
    "kaynak": "ham/portre/tip.yeniceri.3.png",
    "kaynakSha256": "6eff83c66d3586c8922adae0732200edd2b629d15b203e797fd7510bfa10f175",
    "kaynakBoyut": [
@@ -10469,7 +10469,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "portre/tip.yeniceri.3@xs.webp": {
+  "portre/tip.yeniceri.3~xs.webp": {
    "kaynak": "ham/portre/tip.yeniceri.3.png",
    "kaynakSha256": "6eff83c66d3586c8922adae0732200edd2b629d15b203e797fd7510bfa10f175",
    "kaynakBoyut": [
@@ -10513,7 +10513,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-06"
   },
-  "sahne/sahne.isa_bursa@sm.webp": {
+  "sahne/sahne.isa_bursa~sm.webp": {
    "kaynak": "ham2/sahne.isa_bursa.png",
    "kaynakSha256": "1620989fb7791a078d839064552161f770a0f2e0c63230049327f219c1d5fbfb",
    "kaynakBoyut": [
@@ -10557,7 +10557,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "sahne/sahne.musa_germiyan@sm.webp": {
+  "sahne/sahne.musa_germiyan~sm.webp": {
    "kaynak": "ham2/sahne.musa_germiyan.png",
    "kaynakSha256": "3c9cdd664605a450490e74a49fba40fac169d4025e1a2de01fd478dd68a40e2a",
    "kaynakBoyut": [
@@ -10601,7 +10601,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "son/son.isa.fetret@sm.webp": {
+  "son/son.isa.fetret~sm.webp": {
    "kaynak": "ham2/son.isa.fetret.png",
    "kaynakSha256": "6cc9ab4bb9fe077825a22973beb1601a5f9338310e5b04feaa4776356c1fc837",
    "kaynakBoyut": [
@@ -10645,7 +10645,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "son/son.isa.taht@sm.webp": {
+  "son/son.isa.taht~sm.webp": {
    "kaynak": "ham2/son.isa.taht.png",
    "kaynakSha256": "b46f2e7f0f86f2b4e1db29c69f893d7eb436b046773327b151116a8b61a5181b",
    "kaynakBoyut": [
@@ -10689,7 +10689,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "son/son.isa.yas@sm.webp": {
+  "son/son.isa.yas~sm.webp": {
    "kaynak": "ham2/son.isa.yas.png",
    "kaynakSha256": "be9e8f730badda5f6bd40d7dd510ad4e63b3b0b5c03827369375b63e2b2e7173",
    "kaynakBoyut": [
@@ -10733,7 +10733,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "son/son.mehmed.fetret@sm.webp": {
+  "son/son.mehmed.fetret~sm.webp": {
    "kaynak": "ham2/son.mehmed.fetret.png",
    "kaynakSha256": "335a24d7bab5580e9af0a4cb72918e45b9222a7015278d62cb997f2e4a3e6c07",
    "kaynakBoyut": [
@@ -10777,7 +10777,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "son/son.mehmed.taht@sm.webp": {
+  "son/son.mehmed.taht~sm.webp": {
    "kaynak": "ham2/son.mehmed.taht.png",
    "kaynakSha256": "994322bd4a77039557ac0d6ad16e3b89b4a5863c0027202723965a6cf58f2b64",
    "kaynakBoyut": [
@@ -10821,7 +10821,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "son/son.mehmed.yas@sm.webp": {
+  "son/son.mehmed.yas~sm.webp": {
    "kaynak": "ham2/son.mehmed.yas.png",
    "kaynakSha256": "12dce1b10ca788323264c60e8ab4607df5f4309cc81ff3230535711ad48f8f93",
    "kaynakBoyut": [
@@ -10865,7 +10865,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-06"
   },
-  "son/son.musa.fetret@sm.webp": {
+  "son/son.musa.fetret~sm.webp": {
    "kaynak": "ham2/son.musa.fetret.png",
    "kaynakSha256": "c988c99820b8e8bf59c82c7f261a8912065979739f3e99bad95939d6a4281127",
    "kaynakBoyut": [
@@ -10909,7 +10909,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-06"
   },
-  "son/son.musa.taht@sm.webp": {
+  "son/son.musa.taht~sm.webp": {
    "kaynak": "ham2/son.musa.taht.png",
    "kaynakSha256": "b7ac190371dbe71aaabae7a0b7259d8c91af13c04077b0c6fa0973562361814d",
    "kaynakBoyut": [
@@ -10953,7 +10953,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "son/son.musa.yas@sm.webp": {
+  "son/son.musa.yas~sm.webp": {
    "kaynak": "ham2/son.musa.yas.png",
    "kaynakSha256": "a5f6e6b99614251ddb3c73c7ac2104f1b371956fc74efe3f300802c4353c9112",
    "kaynakBoyut": [
@@ -10997,7 +10997,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "son/son.suleyman.fetret@sm.webp": {
+  "son/son.suleyman.fetret~sm.webp": {
    "kaynak": "ham2/son.suleyman.fetret.png",
    "kaynakSha256": "99e86f85ba5f9f09c213e730651987e80bbd9adea68ff88e3612fd3bf2a3ccf3",
    "kaynakBoyut": [
@@ -11041,7 +11041,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "son/son.suleyman.taht@sm.webp": {
+  "son/son.suleyman.taht~sm.webp": {
    "kaynak": "ham2/son.suleyman.taht.png",
    "kaynakSha256": "c1f3ae5ca2314095f0ac0482b256f34f14b1a9fb20f05caf78f516127477cfbd",
    "kaynakBoyut": [
@@ -11085,7 +11085,7 @@
    "arac": "Grok Imagine",
    "uretimTarihi": "2026-12-04"
   },
-  "son/son.suleyman.yas@sm.webp": {
+  "son/son.suleyman.yas~sm.webp": {
    "kaynak": "ham2/son.suleyman.yas.png",
    "kaynakSha256": "71c43e789415debf86a4ab138fcb2773cb0e5ac616016262f9fc3397d359d20c",
    "kaynakBoyut": [

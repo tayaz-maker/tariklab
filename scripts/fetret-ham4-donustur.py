@@ -10,7 +10,7 @@ Her dosya için:
      ama ayrı bir karışım katmanı açmaz (mobilde her karışım katmanı her karede yeniden boyanır).
   4. İsteğe bağlı dolgu: kartuşun içi, pusula gülü, gemi teknesi ve yelkeni, şehir çizimi opak kâğıt tonuyla doldurulur
      (altındaki rumba, dalga ya da boya görünmez; yazı okunur kalır).
-  5. Kırpma, küçültme, WebP (alfalı). Büyükler için @sm yarım boy.
+  5. Kırpma, küçültme, WebP (alfalı). Büyükler için ~sm yarım boy.
 Parşömen (harita.zemin.2) ayrı işlenir: kat izi ve lekeler giderilir, ton kodla üretilen kâğıdın tabanına çekilir; sonuç
 üreticiye --kagit ile verilir (scripts/fetret-harita-v3-uret.py), deniz ve dağ gölgesi onun üstüne basılır.
 
@@ -107,9 +107,9 @@ def kaydet(rgba, ad, genislik, kucuk=None):
     cikti = [{"dosya": f"varlik/harita/sus/{ad}.webp", "boyut": [genislik, yukseklik], "bayt": os.path.getsize(yol)}]
     if kucuk:
         k = im.resize((kucuk, round(yukseklik * kucuk / genislik)), Image.LANCZOS)
-        yol = os.path.join(CIKIS, f"{ad}@sm.webp")
+        yol = os.path.join(CIKIS, f"{ad}~sm.webp")
         k.save(yol, "WEBP", quality=84, method=6, alpha_quality=90)
-        cikti.append({"dosya": f"varlik/harita/sus/{ad}@sm.webp", "boyut": list(k.size), "bayt": os.path.getsize(yol)})
+        cikti.append({"dosya": f"varlik/harita/sus/{ad}~sm.webp", "boyut": list(k.size), "bayt": os.path.getsize(yol)})
     return cikti
 
 

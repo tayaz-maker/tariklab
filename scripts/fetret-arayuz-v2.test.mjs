@@ -25,7 +25,7 @@ const MOTOR = await import(pathToFileURL(join(OYUN, "motor/index.js")).href);
 const oku = async (yol) => JSON.parse(readFileSync(join(OYUN, yol), "utf8"));
 const kur = (ek = {}) => yukle({ oku, ...ek });
 /** Çevrilmiş son görselleri (varlik/gorsel-kaynak.json). */
-const cevrilmisSon = new Set(Object.keys(JSON.parse(readFileSync(join(OYUN, "varlik/gorsel-kaynak.json"), "utf8")).dosyalar ?? {}).filter((d) => d.startsWith("son/") && !d.includes("@")).map((d) => d.slice(4, -5)));
+const cevrilmisSon = new Set(Object.keys(JSON.parse(readFileSync(join(OYUN, "varlik/gorsel-kaynak.json"), "utf8")).dosyalar ?? {}).filter((d) => d.startsWith("son/") && !d.includes("~")).map((d) => d.slice(4, -5)));
 /** Bellekte localStorage yerine geçen depo. */
 const bellekDepo = (ilk = {}) => {
   const d = { ...ilk };

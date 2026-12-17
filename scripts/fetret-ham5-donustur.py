@@ -13,7 +13,7 @@ eşidir (piksel piksel aynı), ayrı dosya üretilmez; çizici aynı resmi dönd
 
 Kullanım (Python 3.11+, numpy, Pillow):
   python3 -I scripts/fetret-ham5-donustur.py <ham5-klasörü> public/games/fetret
-Çıktı: varlik/harita/sus/{deniz-yilani,kervan,ordugah-1,ordugah-2,serit,serit@sm}.webp, varlik/harita/sus/DONUSUM-ham5.json,
+Çıktı: varlik/harita/sus/{deniz-yilani,kervan,ordugah-1,ordugah-2,serit,serit~sm}.webp, varlik/harita/sus/DONUSUM-ham5.json,
 varlik/harita/madalyon/{tahtta-1,tahtta-2}.webp ve varlik/harita/madalyon/DONUSUM.json (kaynak SHA-256, kutu, boyut).
 """
 import hashlib
@@ -109,7 +109,7 @@ kayit["serit"] = {
     "kaynak": SERIT, "sha256": sha(SERIT), "tekrar": TEKRAR,
     "dikey": {"kaynak": "cerceve.serit.dikey.1.png", "sha256": sha("cerceve.serit.dikey.1.png"),
               "not": "Yatay şeridin saat yönünün tersine 90° döndürülmüşüyle piksel piksel aynı; ayrı dosya üretilmez, çizici yatay resmi döndürür."},
-    "cikti": [yaz(buyuk, SUS, "serit"), yaz(kucuk, SUS, "serit@sm")],
+    "cikti": [yaz(buyuk, SUS, "serit"), yaz(kucuk, SUS, "serit~sm")],
     "not": "Tekrar birimi uç uca eklenince dikiş görünmez (iki uç aynı sekiz köşeli yıldızın ortasından geçer).",
 }
 assert np.array_equal(np.rot90(np.asarray(Image.open(os.path.join(HAM, SERIT)).convert("RGB")), 1),

@@ -64,7 +64,7 @@ Kullanılanlar: `banner.aile`, `banner.diplomasi`, `banner.divan`, `banner.hazin
 
 `varlik/arayuz/` toplamı 582 KB (çerçeve 6 KB, mühür 8 KB ve küçük boy simge takımı 66 KB dahil; test sınırı 600 KB).
 Seçim ekranında yalnız küçük boy takım (66 KB) iner; oyun ekranında ana takım (121 KB) da iner. Başlık resimleri tembel
-yüklenir (`loading="lazy"`), telefonda 480 px'lik `@sm` sürümü seçilir (her biri 5-13 KB).
+yüklenir (`loading="lazy"`), telefonda 480 px'lik `~sm` sürümü seçilir (her biri 5-13 KB).
 
 ## 5. PARTİ 17 düzeltmeleri (ham9, PR #404): 6 arayüz parçası
 
@@ -116,7 +116,7 @@ istenmiyor; boş kalan yer yok. Sürgündeki şehzadenin "sürgün" simgesi de �
 32, 36 ve 40 px); madalyonda (koyu zeminde krem yuvarlak) 1,75-2,5 rem (28, 32, 36 ve 40 px), simgenin kendisi
 yuvarlağın %78'i (22-31 px). 14 px'ten küçük simge yok.
 
-**Küçük boy takım** (`varlik/arayuz/ikonlar@kucuk.webp`, 448x320, 64 px hücre, 66 KB). Boyalı takım 96 px'lik ince
+**Küçük boy takım** (`varlik/arayuz/ikonlar~kucuk.webp`, 448x320, 64 px hücre, 66 KB). Boyalı takım 96 px'lik ince
 kalem çizimlerinden oluşur; 26 px'in altında çizgiler silikleşiyordu (soy ağacı, başak, tuğ, kandil neredeyse
 görünmüyordu). Yeni çizim istenmedi: aynı takımdan koddan ikinci bir dosya türetildi
 (`scripts/fetret-simge-kucuk.py`). Her simge kendi kutusuna yayılır (kenar boşluğu atılır); ince çizimler
@@ -237,7 +237,7 @@ hesabı; DOKUM.json'da dokuzunda da `filigran: false`, köşe izi yok). Ham PR b
 | `ikon.ulak` | Kaftanlı, börklü atlı; omzunda deri çanta, dörtnala | Elçi işi (`diplomasi`nin yerine) |
 | `banner.ayarlar` | Mum ışığında rahlede çalışan sarıklı nakkaş; makine ve cam lamba yok | Ayarlar penceresinin başlığı |
 | `banner.harita` | Kaftanlı ve sarıklı iki kişi alçak masada parşömen haritaya eğilmiş; pergel ve kum saati; yazı okunmuyor | İller panelinin başlığı (haritayı süren panel; ayrı bir Harita paneli yok) |
-| `tip.yeniceri.2` | Düz ak keçe börk, koyu sade kaftan; püskül, sırma, cepken yok | `varlik/portre/tip.yeniceri.2{,@sm,@xs}.webp`; henüz kimseye verilmedi |
+| `tip.yeniceri.2` | Düz ak keçe börk, koyu sade kaftan; püskül, sırma, cepken yok | `varlik/portre/tip.yeniceri.2{,~sm,~xs}.webp`; henüz kimseye verilmedi |
 
 **Simgeler.** Altısının krem zemini hafif tonlu ve birbirinden farklıydı; her dosyanın zemini kendi kenar şeridinden
 kestirilip saydamlığa çevrildi (ham7 takımıyla aynı yöntem ve aynı betik, `--ham12`). Takımın sonuna eklendi (41
@@ -245,6 +245,6 @@ simge, 7 sütun, 96 px; 146 KB); küçük boy takım (64 px; 80 KB) aynı betikl
 bakıldı: kadırga, hançer-mektup, atlılar ve yaya okunuyor; `miras` yatay bir çizim olduğu için 16 px'te en zayıfı
 (isteyen ekran yok). Koyu zeminde öbür simgeler gibi krem madalyonla (parşömen rozet) gösterilir.
 
-**Başlık resimleri.** Ham 3072x1024 (tam 3:1): kırpılmadı. 960x320 (43 ve 39 KB), `@sm` 480x160 ve 2x ekran için
-`@2x` 1920x640 (kalite 78 ve 80; 139 ve 142 KB, sınır 150 KB). `@2x` yalnız bu ikisinde var; srcset'e `1920w` olarak girer.
+**Başlık resimleri.** Ham 3072x1024 (tam 3:1): kırpılmadı. 960x320 (43 ve 39 KB), `~sm` 480x160 ve 2x ekran için
+`~2x` 1920x640 (kalite 78 ve 80; 139 ve 142 KB, sınır 150 KB). `~2x` yalnız bu ikisinde var; srcset'e `1920w` olarak girer.
 `varlik/arayuz` klasör bütçesi 600 KB'tan 1100 KB'a çıktı (klasör 978 KB).

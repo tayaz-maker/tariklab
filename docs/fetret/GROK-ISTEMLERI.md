@@ -152,8 +152,8 @@ ORTAK ÜSLUP (bütün görsellerde aynı)
   benzetmeye çalışma.
 
 A) PORTRELER — klasör: varlik/portre/
-Biçim: WebP, dikey 4:5. Her portre için ÜÇ boy: 768x960, 384x480 (@sm), 192x240 (@xs).
-Dosya adı: <kimlik>.webp, <kimlik>@sm.webp, <kimlik>@xs.webp
+Biçim: WebP, dikey 4:5. Her portre için ÜÇ boy: 768x960, 384x480 (~sm), 192x240 (~xs).
+Dosya adı: <kimlik>.webp, <kimlik>~sm.webp, <kimlik>~xs.webp
 Kadraj: göğüsten yukarı, yüz üst üçte birde, hafif üç çeyrek dönük, HEPSİNDE AYNI kadraj ve
 aynı ışık yönü (sol üst). Arka plan: sade koyu lacivert (#16324A) üstüne çok hafif tezhip
 deseni; çerçeve ÇİZME (çerçeveyi kod çizer). 768x960 dosya en çok 120 KB.
@@ -194,7 +194,7 @@ Bunlar oyuna özgü simgelerdir; tarihî arma iddiası taşımaz.
   (Bunlar için de sade, geometrik, özgün simgeler çiz; gerçek armaların birebir kopyası olmasın.)
 
 C) OLAY RESİMLERİ — klasör: varlik/olay/
-Biçim: WebP, yatay 16:9, 1280x720 ve 640x360 (@sm). 1280x720 dosya en çok 180 KB.
+Biçim: WebP, yatay 16:9, 1280x720 ve 640x360 (~sm). 1280x720 dosya en çok 180 KB.
 Kompozisyon: sol üçte bir sakin kalsın (üstüne metin kutusu gelebilir). Kan, vahşet, kesik
 uzuv YOK; savaş sahneleri uzaktan ve toz-duman içinde.
   kr.ankara_savasi (bozkırda bozgun, filler uzakta), kr.sehzadelerin_kacisi (gece atlılar),
@@ -226,7 +226,7 @@ D) DOKULAR VE SÜSLER — klasör: varlik/doku/
   kartus.svg — harita başlığı için boş kartuş çerçevesi, tek renk, en çok 6 KB.
 
 E) KAPAK — klasör: varlik/kapak/
-  kapak.webp 1600x900 (en çok 220 KB) ve kapak@sm.webp 800x450: dört şehzade dört yönde,
+  kapak.webp 1600x900 (en çok 220 KB) ve kapak~sm.webp 800x450: dört şehzade dört yönde,
   ortada boş taht; alt üçte bir sakin (başlık kodla yazılır). YAZI YOK.
   og.webp 1200x630: aynı kompozisyonun sosyal paylaşım kırpması.
 

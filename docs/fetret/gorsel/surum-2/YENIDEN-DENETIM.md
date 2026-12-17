@@ -10,12 +10,12 @@ arması, klasik dönem kubbe ve minaresi yok; portrede göz çizgisi çıktını
 
 | Dosya | Parti | Karar | Gerekçe | Çıktı |
 |---|---|---|---|---|
-| `kapak.3` | ham6 | **Geçti, kullanılıyor** (kullanıcı seçimi) | Gün batımında dört sırtta dört süvari kolu, ortada surlu şehir, alt solda boş otağ. Yazı, imza, filigran yok. Ateşli silah yok; flamalar düz, arma yok. Uzaktaki şehirde tek kubbe ve ince bir kule seçiliyor: külliye ya da klasik dönem camisi olarak okunmuyor, kapak ölçüsünde ayrıntı yok | `varlik/kapak/kapak.webp`, `kapak@sm.webp`, `og.webp` |
+| `kapak.3` | ham6 | **Geçti, kullanılıyor** (kullanıcı seçimi) | Gün batımında dört sırtta dört süvari kolu, ortada surlu şehir, alt solda boş otağ. Yazı, imza, filigran yok. Ateşli silah yok; flamalar düz, arma yok. Uzaktaki şehirde tek kubbe ve ince bir kule seçiliyor: külliye ya da klasik dönem camisi olarak okunmuyor, kapak ölçüsünde ayrıntı yok | `varlik/kapak/kapak.webp`, `kapak~sm.webp`, `og.webp` |
 | `kapak.1` | ham6 | Kullanılmadı | Kullanıcı `kapak.3`'ü seçti | yok |
 | `kapak.2` | ham6 | Kullanılmadı | Aynı | yok |
 | `kapak.2` | ham9 | Kullanılmadı | Aynı (ham6 `kapak.2`'nin yeni çizimi) | yok |
-| `tip.alim.1` | ham6 | **Geçti** | Önceki iki red nedeni giderildi: göz çizgisi %36,5 (önce %41 ve %45), zemin düz lacivert (çatlak ağı yok). Beyaz sarık ve beyaz cübbe; sarığın üstünde boşluk var | `varlik/portre/tip.alim.1{,@sm,@xs}.webp` |
-| `tip.sirp.2` | ham6 | **Geçti** | İstenen miğfer kalktı: başı açık, kır saçlı, kürk yakalı yaşlı soylu; zemin düz lacivert. Göz çizgisi %30 | `varlik/portre/tip.sirp.2{,@sm,@xs}.webp` |
+| `tip.alim.1` | ham6 | **Geçti** | Önceki iki red nedeni giderildi: göz çizgisi %36,5 (önce %41 ve %45), zemin düz lacivert (çatlak ağı yok). Beyaz sarık ve beyaz cübbe; sarığın üstünde boşluk var | `varlik/portre/tip.alim.1{,~sm,~xs}.webp` |
+| `tip.sirp.2` | ham6 | **Geçti** | İstenen miğfer kalktı: başı açık, kır saçlı, kürk yakalı yaşlı soylu; zemin düz lacivert. Göz çizgisi %30 | `varlik/portre/tip.sirp.2{,~sm,~xs}.webp` |
 | `tip.yeniceri.2` | ham6 | **Ret** | Börk kadraja sığmış, göz çizgisi düzelmiş; ama kıyafet çağ dışı: börkün yanında sarkan sırma püskül ve lacivert bant, sırma işlemeli cepken, kırmızı yelek ve sivri yakalı gömlek 19. yüzyıl kıyafetini andırıyor. Takımın öbür iki yeniçerisi (`tip.yeniceri.1`, `.3`) düz ak börk ve zırhla çizilmiş; bu dosya onlarla da uyuşmuyor | yok |
 | `hayvan.deniz.1` | ham6 | **Geçti, kullanılıyor** | İstenen oldu: pullu, yüzgeçli, dişli ortaçağ deniz canavarı; çevresinde yıldız parıltısı ve süs çizgisi yok; zemin düz parşömen | `varlik/harita/sus/deniz-canavari.webp` |
 | `minyatur.tahtta.3` | ham6 | **Ret** | Tam boy ve tahtta, ama pelerin ve entari zambak (fleur-de-lis) desenli, asanın ucu haçlı: Fransız kral armasına benzeyen Batı arması. Kural gereği kullanılmaz | yok |

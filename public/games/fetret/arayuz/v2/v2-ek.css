@@ -1347,7 +1347,7 @@ p.v2-cip {
   .v2-cark-mevsim .pikon {
     --pikon-boy: 2rem;
 
-    background-image: url("../../varlik/arayuz/ikonlar@kucuk.webp"), linear-gradient(var(--renk-kagit), var(--renk-kagit));
+    background-image: url("../../varlik/arayuz/ikonlar~kucuk.webp"), linear-gradient(var(--renk-kagit), var(--renk-kagit));
   }
 
   .v2-cark .v2-tarih-alt {

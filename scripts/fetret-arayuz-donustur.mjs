@@ -8,7 +8,7 @@
 // Çıktılar (public/games/fetret/varlik/arayuz/):
 //   ikonlar.webp      boyalı simge takımı, tek dosya (7 sütun, 96 px kare; saydam zemin)
 //   ikonlar.json      takımdaki simgelerin sırası (tasarim/boyali-ikon.js bunu kaynak koduna gömülü tutar; test karşılaştırır)
-//   banner.<ad>.webp  panel başlık resimleri (960x320) ve @sm (480x160); ham12'dekilerde ayrıca @2x (1920x640, ≤ 150 KB)
+//   banner.<ad>.webp  panel başlık resimleri (960x320) ve ~sm (480x160); ham12'dekilerde ayrıca ~2x (1920x640, ≤ 150 KB)
 //   ayrac.1.webp      ayraç süsü (saydam)
 //   kose.webp         panel köşe süsü (saydam)
 //   DONUSUM.json      her çıktının ham kaynağı ve SHA-256 özeti
@@ -59,7 +59,7 @@ const IKONLAR_HAM12 = new Set(["gemi", "entrika", "miras", "piyade", "suvari", "
 const IKON_BOY = 96;
 const IKON_SUTUN = 7;
 // ham7'deki banner.ayarlar ve banner.harita denetimden geçmedi (19. yüzyıl atölyesi ve redingotlu figürler); ikisinin
-// yeniden çizimi ham12'den gelir (3072x1024, tam 3:1: kırpılmaz) ve 2x ekran için @2x boyu da üretilir.
+// yeniden çizimi ham12'den gelir (3072x1024, tam 3:1: kırpılmaz) ve 2x ekran için ~2x boyu da üretilir.
 const BANNERLAR = ["aile", "diplomasi", "divan", "hazine", "kronik", "ordu"];
 const BANNERLAR_HAM12 = ["ayarlar", "harita"];
 const BANNER_2X_SINIR = 150 * 1000;
@@ -284,21 +284,21 @@ try {
     );
   for (const ad of BANNERLAR) {
     const k = hamOku(`banner.${ad}.png`);
-    for (const [ek, g, y, kalite] of [["", 960, 320, 78], ["@sm", 480, 160, 74]]) kaydet(`banner.${ad}${ek}.webp`, [k], tampon(await bannerKodla(k, g, y, kalite)), { boyut: [g, y], kalite });
+    for (const [ek, g, y, kalite] of [["", 960, 320, 78], ["~sm", 480, 160, 74]]) kaydet(`banner.${ad}${ek}.webp`, [k], tampon(await bannerKodla(k, g, y, kalite)), { boyut: [g, y], kalite });
   }
-  // ham12: kaynak tam 3:1 (kırpma yok). @2x bayt sınırına sığana dek kalite iner.
+  // ham12: kaynak tam 3:1 (kırpma yok). ~2x bayt sınırına sığana dek kalite iner.
   for (const ad of BANNERLAR_HAM12) {
     const k = hamOku(`banner.${ad}.png`, "ham12");
     if (k.dokum.genislik !== k.dokum.yukseklik * 3) throw new Error(`banner.${ad}: kaynak 3:1 değil, kırpmak gerekir`);
-    for (const [ek, g, y, kalite] of [["", 960, 320, 78], ["@sm", 480, 160, 74]]) kaydet(`banner.${ad}${ek}.webp`, [k], tampon(await bannerKodla(k, g, y, kalite)), { boyut: [g, y], kalite });
+    for (const [ek, g, y, kalite] of [["", 960, 320, 78], ["~sm", 480, 160, 74]]) kaydet(`banner.${ad}${ek}.webp`, [k], tampon(await bannerKodla(k, g, y, kalite)), { boyut: [g, y], kalite });
     let kalite = 80;
     let veri = tampon(await bannerKodla(k, 1920, 640, kalite));
     while (veri.length > BANNER_2X_SINIR && kalite > 50) {
       kalite -= 2;
       veri = tampon(await bannerKodla(k, 1920, 640, kalite));
     }
-    if (veri.length > BANNER_2X_SINIR) throw new Error(`banner.${ad}@2x: ${veri.length} bayt, sınıra sığmadı`);
-    kaydet(`banner.${ad}@2x.webp`, [k], veri, { boyut: [1920, 640], kalite });
+    if (veri.length > BANNER_2X_SINIR) throw new Error(`banner.${ad}~2x: ${veri.length} bayt, sınıra sığmadı`);
+    kaydet(`banner.${ad}~2x.webp`, [k], veri, { boyut: [1920, 640], kalite });
   }
 
   // ---------------------------------------------------------------- saydam süsler: ayraç, köşe, mühür

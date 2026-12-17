@@ -31,14 +31,14 @@ export function webpBoyutu(veri) {
 
 // Kural tablosu dönüştürücüdekiyle aynıdır (KB = 1000 bayt).
 const KURAL = {
-  portre: { "": [768, 960, 120_000], "@sm": [384, 480], "@xs": [192, 240] },
-  olay: { "": [1280, 720, 180_000], "@sm": [640, 360] },
-  kapak: { "": [1600, 900, 220_000], "@sm": [800, 450], og: [1200, 630] },
+  portre: { "": [768, 960, 120_000], "~sm": [384, 480], "~xs": [192, 240] },
+  olay: { "": [1280, 720, 180_000], "~sm": [640, 360] },
+  kapak: { "": [1600, 900, 220_000], "~sm": [800, 450], og: [1200, 630] },
 };
 // İkinci ham partinin türleri (ham2/: sahne, son, menu) olayla aynı kuraldadır.
 // Sürüm 2 partileri (ham3, ham6, ham9, ham10, ham11) düz klasördür; genel.* ve kr.* dosyaları olay görselidir.
 for (const tur of ["sahne", "son", "menu"]) KURAL[tur] = KURAL.olay;
-const PORTRE_BUTCESI = 400_000; // BRIEF §11.4 ve 05-ui-kilavuzu §8.5: portre toplamı ≤ 400 KB (@xs takımı)
+const PORTRE_BUTCESI = 400_000; // BRIEF §11.4 ve 05-ui-kilavuzu §8.5: portre toplamı ≤ 400 KB (~xs takımı)
 
 const dosyalar = Object.fromEntries(
   Object.keys(KURAL).map((tur) => [
@@ -49,9 +49,17 @@ const dosyalar = Object.fromEntries(
 const toplam = Object.values(dosyalar).reduce((t, l) => t + l.length, 0);
 const ayir = (f) => {
   if (f === "og.webp") return ["kapak", "og"];
-  const m = /^(.+?)(@sm|@xs)?\.webp$/.exec(f);
+  const m = /^(.+?)(~sm|~xs)?\.webp$/.exec(f);
   return m ? [m[1], m[2] || ""] : [null, null];
 };
+
+test("yayınlanan dosya adlarında @ yok: boy eki ~ ile yazılır (ad~sm.webp)", () => {
+  // Cloudflare, yolunda @ olan isteği %40'lı adrese yönlendirir (307): her görsel bir fazla gidiş-dönüş ister, araya
+  // giren bazı vekil sunucularda da yönlendirme döngüye girer ve görsel hiç yüklenmez. ~ kodlanmayan bir harftir.
+  const gez = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? gez(join(d, e.name)) : [join(d, e.name)]));
+  const kotu = gez(OYUN).filter((f) => f.slice(OYUN.length).includes("@"));
+  assert.deepEqual(kotu.map((f) => f.slice(OYUN.length + 1)), []);
+});
 
 test("ham görseller yayına girmez: public/ altında varlik/ham yok", () => {
   assert.equal(existsSync(join(VARLIK, "ham")), false, "public/games/fetret/varlik/ham/ canlıda herkese açık servis edilir");
@@ -107,10 +115,10 @@ test("kaynak kaydı (gorsel-kaynak.json) her dosyayı ve ham kaynağını doğru
   }
 });
 
-test("portre bütçesi: @xs takımının toplamı ≤ 400 KB", { skip: dosyalar.portre.length === 0 && "portre yok" }, () => {
-  const xs = dosyalar.portre.filter((f) => f.endsWith("@xs.webp"));
+test("portre bütçesi: ~xs takımının toplamı ≤ 400 KB", { skip: dosyalar.portre.length === 0 && "portre yok" }, () => {
+  const xs = dosyalar.portre.filter((f) => f.endsWith("~xs.webp"));
   const bayt = xs.reduce((t, f) => t + statSync(join(VARLIK, "portre", f)).size, 0);
-  assert.ok(bayt <= PORTRE_BUTCESI, `@xs toplamı ${bayt} bayt`);
+  assert.ok(bayt <= PORTRE_BUTCESI, `~xs toplamı ${bayt} bayt`);
 });
 
 test("LICENSES.md boyalı görselleri ve doğrulanmamış kullanım koşulunu kaydeder", { skip: toplam === 0 && "görsel yok" }, () => {

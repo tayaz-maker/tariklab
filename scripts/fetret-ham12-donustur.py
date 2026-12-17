@@ -2,7 +2,7 @@
 """FETRET: PARTİ 20 (ham12, PR #410) yeniden çizimlerinden tip portresini oyunun dosyalarına çevirir.
 
 Ham dosyalar depoya girmez (PR birleştirilmez). Bu betik yalnız portreyi çevirir:
-  tip.yeniceri.2 -> varlik/portre/tip.yeniceri.2{,@sm,@xs}.webp (768x960 <= 120 KB, 384x480, 192x240)
+  tip.yeniceri.2 -> varlik/portre/tip.yeniceri.2{,~sm,~xs}.webp (768x960 <= 120 KB, 384x480, 192x240)
 ham12'nin altı simgesi ve iki başlık resmi scripts/fetret-arayuz-donustur.mjs ile çevrilir (--ham12).
 
 Yöntem öbür tip portreleriyle aynıdır (fetret-yeniden-donustur.py): 3:4 (1200x1600) -> 4:5, üstten kesilecek satır
@@ -43,7 +43,7 @@ def sigdir(resim, sinir):
 kayit_yolu = os.path.join(VARLIK, "gorsel-kaynak.json")
 kayit = json.load(open(kayit_yolu, encoding="utf-8"))
 KIRPMA = json.load(open(os.path.join(BURASI, "fetret-portre-kirpma.json"), encoding="utf-8"))["portre"]
-BOYLAR = [("", (768, 960), 120_000, None), ("@sm", (384, 480), None, 80), ("@xs", (192, 240), None, 72)]
+BOYLAR = [("", (768, 960), 120_000, None), ("~sm", (384, 480), None, 80), ("~xs", (192, 240), None, 72)]
 for kimlik in ("tip.yeniceri.2",):
     ad = f"{kimlik}.png"
     bayt = open(os.path.join(HAM12, ad), "rb").read()

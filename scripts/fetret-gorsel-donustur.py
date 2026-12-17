@@ -12,15 +12,15 @@ ve DOKUM.json kayıtları yalın dosya adıyla tutulur. Klasörün adı (ham, ha
 Sürüm 2 partileri (ham3, ham6, ham9, ham10) de düzdür ve olay görsellerini genel.* ve kr.* adıyla taşır: klasörde
 olay/ alt klasörü yoksa bu iki ön ekli dosyalar olay sayılır.
 Kurallar (docs/fetret/GROK-ISTEMLERI.md, BRIEF.md §10):
-  portre  4:5  768x960 (<= 120 KB), 384x480 (@sm), 192x240 (@xs)
-  olay    16:9 1280x720 (<= 180 KB), 640x360 (@sm)
-  kapak   16:9 1600x900 (<= 220 KB), 800x450 (@sm); og 1200x630 aynı kapaktan ortadan kırpılır
-  sahne, son, menu   olayla aynı: 16:9 1280x720 (<= 180 KB), 640x360 (@sm)
+  portre  4:5  768x960 (<= 120 KB), 384x480 (~sm), 192x240 (~xs)
+  olay    16:9 1280x720 (<= 180 KB), 640x360 (~sm)
+  kapak   16:9 1600x900 (<= 220 KB), 800x450 (~sm); og 1200x630 aynı kapaktan ortadan kırpılır
+  sahne, son, menu   olayla aynı: 16:9 1280x720 (<= 180 KB), 640x360 (~sm)
 (KB = 1000 bayt.) Grok'un ayrı og görseli kullanılmaz: og, kapakla aynı kompozisyon olmalıdır.
 Kırpma: portrede (3:4 -> 4:5) üstten kesilecek satır sayısı --kirpma dosyasından okunur (göz çizgisi çıktının üçte
 birinde, baş üstü kesilmeden); dosyada yoksa fazlalığın tamamı ALTTAN kesilir. Yatay görsellerde ortadan kesilir.
 Kalite: en büyük boy bayt sınırına sığana dek WebP kalitesi 88'den aşağı inilir (en az 60); küçük boylar aynı kaliteyi,
-en çok kendi tavanlarını (@sm 80, @xs 72) kullanır. Üst veri (EXIF, XMP, ICC dışı) yazılmaz. Her çıktı varlik/gorsel-kaynak.json'a kaynağıyla birlikte kaydedilir.
+en çok kendi tavanlarını (~sm 80, ~xs 72) kullanır. Üst veri (EXIF, XMP, ICC dışı) yazılmaz. Her çıktı varlik/gorsel-kaynak.json'a kaynağıyla birlikte kaydedilir.
 """
 import argparse
 import hashlib
@@ -31,12 +31,12 @@ import sys
 
 from PIL import Image
 
-# (ek, boy, bayt sınırı, kalite tavanı). Küçük boylarda kalite farkı gözle seçilmez; tavan, portrelerin @xs takımını
+# (ek, boy, bayt sınırı, kalite tavanı). Küçük boylarda kalite farkı gözle seçilmez; tavan, portrelerin ~xs takımını
 # BRIEF §11.4'teki "portre toplamı < 400 KB" bütçesine sığdırır.
 KURAL = {
-    "portre": {"oran": (4, 5), "kirp": "alt", "boylar": [("", (768, 960), 120_000, None), ("@sm", (384, 480), None, 80), ("@xs", (192, 240), None, 72)]},
-    "olay": {"oran": (16, 9), "kirp": "orta", "boylar": [("", (1280, 720), 180_000, None), ("@sm", (640, 360), None, 80)]},
-    "kapak": {"oran": (16, 9), "kirp": "orta", "boylar": [("", (1600, 900), 220_000, None), ("@sm", (800, 450), None, 80)]},
+    "portre": {"oran": (4, 5), "kirp": "alt", "boylar": [("", (768, 960), 120_000, None), ("~sm", (384, 480), None, 80), ("~xs", (192, 240), None, 72)]},
+    "olay": {"oran": (16, 9), "kirp": "orta", "boylar": [("", (1280, 720), 180_000, None), ("~sm", (640, 360), None, 80)]},
+    "kapak": {"oran": (16, 9), "kirp": "orta", "boylar": [("", (1600, 900), 220_000, None), ("~sm", (800, 450), None, 80)]},
 }
 OG = (1200, 630)
 # Düz klasördeki türler (ham2/): kuralları olayla aynıdır.
