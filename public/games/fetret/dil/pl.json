@@ -1247,7 +1247,7 @@
   "harita.isaret.secili": "Gruba złota ramka: wybrana prowincja",
   "harita.isaret.ustunde": "Cienka złota ramka: prowincja pod kursorem (kliknij, by wybrać)",
   "harita.isaret.sefer": "Przerywana czerwona: prowincja, na którą armia może wyruszyć",
-  "harita.isaret.intikal": "Przerywana niebieska: twoja prowincja, do której armia może przejść",
+  "harita.isaret.intikal": "Przerywana niebieska: twoja prowincja, do której armia może przejść (widoczna po wybraniu prowincji, w której stoi armia)",
   "harita.isaret.tehdit": "Ciągła czerwona: twoja zagrożona prowincja (brat lub urażony sąsiad)",
   "harita.isaret.kullanim": "Klik: wybierz prowincję · Prawy klik: rozkaz dla armii · Kółko, szczypanie lub + −: przybliż · Spacja: pauza",
   "harita.oldu": "nie żyje",

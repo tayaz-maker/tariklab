@@ -463,7 +463,7 @@ test("boyalı simge: arayüzün istediği her simge takımda var", async () => {
   for (const ad of ["entrika", "piyade", "suvari", "ulak"]) assert.ok(istenen.has(ad), `${ad} hiçbir ekranda istenmiyor`);
 });
 
-test("arayüz resimleri: başlık resimleri 3:1, iki boyda (ham12'dekiler ayrıca @2x) ve bütçe içinde; kayıtta ham kaynağı var", async () => {
+test("arayüz resimleri: başlık resimleri 3:1, iki boyda (ham12'dekiler ayrıca ~2x) ve bütçe içinde; kayıtta ham kaynağı var", async () => {
   const klasor = join(VARLIK, "arayuz");
   // Üç kayıt: ham7 takımı (DONUSUM.json), PARTİ 17 düzeltmelerinden eklenenler (DONUSUM-ham9.json) ve simge takımının
   // küçük boy sürümü (DONUSUM-kucuk.json).
@@ -477,30 +477,30 @@ test("arayüz resimleri: başlık resimleri 3:1, iki boyda (ham12'dekiler ayrıc
     assert.equal(kayit.bayt, statSync(join(klasor, f)).size, `${f}: kayıttaki boyut dosyayı tutmuyor`);
     assert.ok(kayit.kaynak.length && kayit.kaynak.length === kayit.kaynakSha256.length && kayit.kaynakSha256.every((h) => /^[0-9a-f]{64}$/.test(h)), `${f}: ham kaynak özeti eksik`);
   }
-  const bannerlar = dosyalar.filter((f) => f.startsWith("banner.") && !f.includes("@"));
+  const bannerlar = dosyalar.filter((f) => f.startsWith("banner.") && !f.includes("~"));
   assert.deepEqual(bannerlar.map((f) => f.slice(7, -5)).sort(), ["aile", "ayarlar", "diplomasi", "divan", "harita", "hazine", "kronik", "ordu"]);
   // 2x ekran boyu yalnız PARTİ 20 (ham12) başlık resimlerinde: 1920x640, ≤ 150 KB; kaynak 3072x1024 (tam 3:1, kırpma yok).
-  // Kod (paneller.js BANNER_IKI_KAT) yalnız var olan @2x dosyasını srcset'e koyar.
+  // Kod (paneller.js BANNER_IKI_KAT) yalnız var olan ~2x dosyasını srcset'e koyar.
   const { BANNER_IKI_KAT } = await import("../public/games/fetret/arayuz/v2/paneller.js");
-  assert.deepEqual(dosyalar.filter((f) => f.includes("@2x")).sort(), BANNER_IKI_KAT.map((ad) => `banner.${ad}@2x.webp`).sort());
+  assert.deepEqual(dosyalar.filter((f) => f.includes("~2x")).sort(), BANNER_IKI_KAT.map((ad) => `banner.${ad}~2x.webp`).sort());
   for (const ad of BANNER_IKI_KAT) {
-    const iki = readFileSync(join(klasor, `banner.${ad}@2x.webp`));
+    const iki = readFileSync(join(klasor, `banner.${ad}~2x.webp`));
     assert.deepEqual(webpBoyut(iki), { en: 1920, boy: 640 }, ad);
-    assert.ok(iki.length <= 150 * 1000, `banner.${ad}@2x ${iki.length} bayt > 150 KB`);
-    for (const ek of ["", "@sm", "@2x"]) assert.deepEqual(donusum.dosyalar[`banner.${ad}${ek}.webp`].kaynak, [`ham12/banner.${ad}.png`]);
+    assert.ok(iki.length <= 150 * 1000, `banner.${ad}~2x ${iki.length} bayt > 150 KB`);
+    for (const ek of ["", "~sm", "~2x"]) assert.deepEqual(donusum.dosyalar[`banner.${ad}${ek}.webp`].kaynak, [`ham12/banner.${ad}.png`]);
   }
-  assert.match(oku(join(OYUN, "arayuz/v2/pencere.js")), /banner\.ayarlar@2x\.webp 1920w/);
+  assert.match(oku(join(OYUN, "arayuz/v2/pencere.js")), /banner\.ayarlar~2x\.webp 1920w/);
   assert.match(oku(join(OYUN, "arayuz/v2/paneller.js")), /banner\("harita"\)/);
   for (const f of bannerlar) {
     const buyuk = readFileSync(join(klasor, f));
-    const kucuk = readFileSync(join(klasor, f.replace(".webp", "@sm.webp")));
+    const kucuk = readFileSync(join(klasor, f.replace(".webp", "~sm.webp")));
     assert.deepEqual(webpBoyut(buyuk), { en: 960, boy: 320 }, f);
     assert.deepEqual(webpBoyut(kucuk), { en: 480, boy: 160 }, f);
     assert.ok(buyuk.length <= 80 * 1024, `${f} ${buyuk.length} bayt > 80 KB`);
-    assert.ok(kucuk.length <= 20 * 1024, `${f} @sm ${kucuk.length} bayt > 20 KB`);
+    assert.ok(kucuk.length <= 20 * 1024, `${f} ~sm ${kucuk.length} bayt > 20 KB`);
   }
-  // Klasörün tamamı 1100 KB'ı geçmez (PARTİ 20'ye dek 600 KB'tı; iki yeni başlık resmi ve @2x boyları ~380 KB, altı
-  // yeni simge ~35 KB ekledi). @2x yalnız 2x ekranda ve yalnız o pencere ya da panel açılınca iner.
+  // Klasörün tamamı 1100 KB'ı geçmez (PARTİ 20'ye dek 600 KB'tı; iki yeni başlık resmi ve ~2x boyları ~380 KB, altı
+  // yeni simge ~35 KB ekledi). ~2x yalnız 2x ekranda ve yalnız o pencere ya da panel açılınca iner.
   const toplam = readdirSync(klasor).reduce((t, f) => t + statSync(join(klasor, f)).size, 0);
   assert.ok(toplam <= 1100 * 1024, `varlik/arayuz ${toplam} bayt > 1100 KB`);
 });
@@ -508,7 +508,7 @@ test("arayüz resimleri: başlık resimleri 3:1, iki boyda (ham12'dekiler ayrıc
 test("küçük boy simge takımı: ana takımdan türetilmiş, aynı sırada; eşik ve madalyon oranı kod ile stilde aynı", async () => {
   const { BOYALI_IKONLAR, BOYALI_SUTUN, BOYALI_KUCUK_ESIK, BOYALI_MADALYON_ORAN, boyaliIkon } = await import("../public/games/fetret/tasarim/boyali-ikon.js");
   const klasor = join(VARLIK, "arayuz");
-  const kayit = JSON.parse(oku(join(klasor, "DONUSUM-kucuk.json"))).dosyalar["ikonlar@kucuk.webp"];
+  const kayit = JSON.parse(oku(join(klasor, "DONUSUM-kucuk.json"))).dosyalar["ikonlar~kucuk.webp"];
   const ana = JSON.parse(oku(join(klasor, "DONUSUM.json"))).dosyalar["ikonlar.webp"];
   // Yeni ham kaynak yok: ham kaynaklar ana takımınkilerle aynı; türetildiği dosya bugünkü ikonlar.webp.
   assert.deepEqual(kayit.kaynak, ana.kaynak);
@@ -516,23 +516,23 @@ test("küçük boy simge takımı: ana takımdan türetilmiş, aynı sırada; e�
   assert.equal(kayit.turetildi.dosya, "ikonlar.webp");
   assert.equal(kayit.turetildi.sha256, createHash("sha256").update(readFileSync(join(klasor, "ikonlar.webp"))).digest("hex"), "ikonlar.webp değişti: python3 -I scripts/fetret-simge-kucuk.py public/games/fetret");
   // Aynı sıra ve sütun: hücre boyu küçük, satır ve sütun sayısı ana takımla aynı.
-  const b = readFileSync(join(klasor, "ikonlar@kucuk.webp"));
+  const b = readFileSync(join(klasor, "ikonlar~kucuk.webp"));
   const satir = Math.ceil(BOYALI_IKONLAR.length / BOYALI_SUTUN);
   assert.deepEqual(webpBoyut(b), { en: BOYALI_SUTUN * kayit.hucre, boy: satir * kayit.hucre });
   assert.deepEqual(kayit.boyut, [BOYALI_SUTUN * kayit.hucre, satir * kayit.hucre]);
-  assert.ok(b.length <= 80 * 1024, `ikonlar@kucuk.webp ${b.length} bayt > 80 KB`);
+  assert.ok(b.length <= 80 * 1024, `ikonlar~kucuk.webp ${b.length} bayt > 80 KB`);
   // Hücre, eşiğin altındaki en büyük gösterimi 2x ekranda büyütmeden karşılar (eşik 1,6 rem = 25,6 px; 2x = 51 px).
   assert.ok(kayit.hucre >= BOYALI_KUCUK_ESIK * 16 * 2, `küçük boy hücresi ${kayit.hucre} px, 2x ekranda bulanır`);
   // Stil: küçük boy sınıfı ikinci dosyayı gösterir; madalyonda takım yalnız iç kutuda boyanır (komşu hücre taşmaz).
   const stil = oku(join(OYUN, "tasarim/temel.css"));
-  assert.match(stil, /\.pikon-kucuk \{\s*background-image: url\("\.\.\/varlik\/arayuz\/ikonlar@kucuk\.webp"\);\s*\}/);
+  assert.match(stil, /\.pikon-kucuk \{\s*background-image: url\("\.\.\/varlik\/arayuz\/ikonlar~kucuk\.webp"\);\s*\}/);
   const madalyon = stil.match(/\.pikon-madalyon \{([^}]*)\}/)[1];
   assert.equal(Number(madalyon.match(/--pikon-ic: calc\(var\(--pikon-boy\) \* ([0-9.]+)\);/)[1]), BOYALI_MADALYON_ORAN);
   assert.match(madalyon, /background-clip: content-box, border-box;/);
   assert.match(madalyon, /background-origin: content-box, border-box;/);
   assert.match(madalyon, /padding: calc\(\(var\(--pikon-boy\) - var\(--pikon-ic\)\) \/ 2\);/);
   assert.match(madalyon, new RegExp(`calc\\(${BOYALI_SUTUN} \\* var\\(--pikon-ic\\)\\) auto`));
-  assert.match(stil, /\.pikon-madalyon\.pikon-kucuk \{\s*background-image: url\("\.\.\/varlik\/arayuz\/ikonlar@kucuk\.webp"\), linear-gradient\(var\(--renk-kagit\), var\(--renk-kagit\)\);\s*\}/);
+  assert.match(stil, /\.pikon-madalyon\.pikon-kucuk \{\s*background-image: url\("\.\.\/varlik\/arayuz\/ikonlar~kucuk\.webp"\), linear-gradient\(var\(--renk-kagit\), var\(--renk-kagit\)\);\s*\}/);
   // Kod: boy verilirse takım eşiğe göre seçilir (madalyonda iç boy sayılır); `kucuk` açıkça verilirse o geçerlidir.
   const onceki = globalThis.document;
   globalThis.document = { createElement: () => ({ className: "", style: { setProperty() {} }, dataset: {}, setAttribute() {} }) };
@@ -560,7 +560,7 @@ test("küçük boy simge takımı: ana takımdan türetilmiş, aynı sırada; e�
   assert.equal(mevsim.length, 3);
   for (const kural of mevsim) {
     const rem = Number(kural.match(/--pikon-boy: ([0-9.]+)rem;/)[1]);
-    const kucuk = /ikonlar@kucuk\.webp/.test(kural);
+    const kucuk = /ikonlar~kucuk\.webp/.test(kural);
     assert.equal(kucuk, rem * BOYALI_MADALYON_ORAN < BOYALI_KUCUK_ESIK, `mevsim madalyonu ${rem} rem: takım boya uymuyor`);
   }
 });

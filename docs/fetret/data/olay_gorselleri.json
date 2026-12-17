@@ -1,6 +1,6 @@
 {
   "surum": 1,
-  "aciklama": "Olay kartı görselleri. Kartın 'gorsel' alanı bu kimliklerden birini taşır; dosya adı <kimlik>.webp, küçük boyu <kimlik>@sm.webp (varlik/olay/). 'kr.*' bir kronoloji kaydının kendi sahnesidir; 'genel.*' döneme uygun genel sahnedir. 'kr' ve 'genel' listeleri yalnız dönüştürülmüş (dosyası olan) sahneleri taşır. Kart–sahne eşleşmesinin tablosu ve gerekçesi: docs/fetret/gorsel/KART-GORSEL-ESLESME.md.",
+  "aciklama": "Olay kartı görselleri. Kartın 'gorsel' alanı bu kimliklerden birini taşır; dosya adı <kimlik>.webp, küçük boyu <kimlik>~sm.webp (varlik/olay/). 'kr.*' bir kronoloji kaydının kendi sahnesidir; 'genel.*' döneme uygun genel sahnedir. 'kr' ve 'genel' listeleri yalnız dönüştürülmüş (dosyası olan) sahneleri taşır. Kart–sahne eşleşmesinin tablosu ve gerekçesi: docs/fetret/gorsel/KART-GORSEL-ESLESME.md.",
   "kaynakDosyalar": "Ham görseller: PR #367 (sürüm 1), PR #402, #401, #404, #405, #406 (sürüm 2; ham3, ham6, ham9, ham10, ham11). Dönüştürülmüş set: varlik/olay/*.webp; kaynak kaydı varlik/gorsel-kaynak.json; denetim kararları docs/fetret/gorsel/surum-2/SAHNE-DENETIM.md.",
   "kr": [
     "kr.ali_pasa_halefi",

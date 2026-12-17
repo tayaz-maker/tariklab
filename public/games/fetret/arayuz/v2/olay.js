@@ -40,7 +40,7 @@ function bant(karar) {
 }
 
 /**
- * 16:9 sahne bandı (olay ya da son görseli). Sahne KIRPILMAZ: bant her ekranda 16:9'dur (v2-ek.css); dar ekranda @sm
+ * 16:9 sahne bandı (olay ya da son görseli). Sahne KIRPILMAZ: bant her ekranda 16:9'dur (v2-ek.css); dar ekranda ~sm
  * boyu iner. Süs: alt metni boş. Resim gelene dek ve gelmezse (`v2-olay-bant-yok`) lacivert zeminde `simge` (tema
  * simgesi öğesi) görünür; pencerenin boyu resim gelince değişmez.
  */
@@ -50,7 +50,7 @@ function resimBandi(kok, ad, simge) {
     "div",
     { class: "v2-olay-bant v2-olay-bant-sahne" },
     h("span", { class: "v2-olay-bant-bekle", "aria-hidden": "true" }, simge),
-    h("picture", {}, h("source", { media: "(max-width: 700px)", srcset: `${kok}${ad}@sm.webp` }), resim),
+    h("picture", {}, h("source", { media: "(max-width: 700px)", srcset: `${kok}${ad}~sm.webp` }), resim),
   );
   resim.addEventListener("error", () => serit.classList.add("v2-olay-bant-yok"), { once: true });
   return serit;

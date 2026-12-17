@@ -1,5 +1,5 @@
 // FETRET arayüz v2: şehzade portresi ve kimlik işaretleri (renk + desen + sancak; 05-ui-kilavuzu §2.2, §7).
-// Portre dosyaları varlik/portre/kisi.<şehzade>{,@sm,@xs}.webp; yüklenemezse sancak simgesi gösterilir.
+// Portre dosyaları varlik/portre/kisi.<şehzade>{,~sm,~xs}.webp; yüklenemezse sancak simgesi gösterilir.
 // Her portrede "Hayalî portre" notu çıkar (§7): kartta görünür yazıyla, küçük boylarda erişilebilir adla.
 
 import { h } from "./dom.js";
@@ -36,8 +36,8 @@ export function portreResmi(id, { boy = "hud", ad = "" } = {}) {
   const dosya = OZEL_PORTRE[id] ?? `kisi.${id}`;
   const img = h("img", {
     class: "v2-portre-resim",
-    src: `${PORTRE_KOK}${dosya}@xs.webp`,
-    srcset: `${PORTRE_KOK}${dosya}@xs.webp 192w, ${PORTRE_KOK}${dosya}@sm.webp 384w, ${PORTRE_KOK}${dosya}.webp 768w`,
+    src: `${PORTRE_KOK}${dosya}~xs.webp`,
+    srcset: `${PORTRE_KOK}${dosya}~xs.webp 192w, ${PORTRE_KOK}${dosya}~sm.webp 384w, ${PORTRE_KOK}${dosya}.webp 768w`,
     sizes: b.sizes,
     width: 192,
     height: 240,
@@ -76,7 +76,7 @@ export function kimlikRozeti(id, ad) {
 }
 
 /**
- * Saray kişileri ve dış güçler için portre dosyası (varlik/portre/<ad>{,@sm,@xs}.webp). Kendi portresi olan kişi onu,
+ * Saray kişileri ve dış güçler için portre dosyası (varlik/portre/<ad>{,~sm,~xs}.webp). Kendi portresi olan kişi onu,
  * olmayan türüne uygun hayalî tip portresini alır; tüccar loncaları gibi topluluklar portresizdir (null).
  */
 const KISI_PORTRESI = Object.freeze({
@@ -98,8 +98,8 @@ export function kisiPortresi(id, { boy = "liste", ad = "" } = {}) {
   const alt = ad ? `${ad}, ${kucukHarf(m("secim.hayali"))}` : "";
   const img = h("img", {
     class: "v2-portre-resim",
-    src: `${PORTRE_KOK}${dosya}@xs.webp`,
-    srcset: `${PORTRE_KOK}${dosya}@xs.webp 192w, ${PORTRE_KOK}${dosya}@sm.webp 384w`,
+    src: `${PORTRE_KOK}${dosya}~xs.webp`,
+    srcset: `${PORTRE_KOK}${dosya}~xs.webp 192w, ${PORTRE_KOK}${dosya}~sm.webp 384w`,
     sizes: boy === "panel" ? "96px" : "40px",
     width: 192,
     height: 240,

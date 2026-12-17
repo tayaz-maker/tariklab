@@ -178,7 +178,7 @@
 
 /* Küçük boy (simgenin kendisi 26 px'in altında): çizgileri kalın ve koyu ikinci takım; sıra ve sütun sayısı aynı. */
 .pikon-kucuk {
-  background-image: url("../varlik/arayuz/ikonlar@kucuk.webp");
+  background-image: url("../varlik/arayuz/ikonlar~kucuk.webp");
 }
 
 /* Koyu zeminde: krem yuvarlak, yaldız halka. Simge yuvarlağın içinde %78 boyda durur.
@@ -203,5 +203,5 @@
 }
 
 .pikon-madalyon.pikon-kucuk {
-  background-image: url("../varlik/arayuz/ikonlar@kucuk.webp"), linear-gradient(var(--renk-kagit), var(--renk-kagit));
+  background-image: url("../varlik/arayuz/ikonlar~kucuk.webp"), linear-gradient(var(--renk-kagit), var(--renk-kagit));
 }

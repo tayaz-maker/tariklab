@@ -3,7 +3,7 @@
 //
 // scripts/fetret-gorsel-donustur.py ile aynı kuralları uygular; Pillow kurulu olmayan makineler içindir ve
 // kodlamayı Playwright'ın Chromium'una yaptırır (tuval -> WebP). Yalnız "olay" türünü bilir:
-//   16:9 ortadan kırpma, 1280x720 (<= 180 000 bayt; kalite 88'den 60'a ikişer iner), 640x360 (@sm, kalite <= 80).
+//   16:9 ortadan kırpma, 1280x720 (<= 180 000 bayt; kalite 88'den 60'a ikişer iner), 640x360 (~sm, kalite <= 80).
 // Ham klasör depo DIŞINDA durmalıdır (public/ altı canlı sunulur); yalnız dönüştürülmüş dosyalar yazılır.
 //
 // Kullanım:
@@ -31,7 +31,7 @@ const yalniz = new Set(arg("yalniz").split(",").filter(Boolean));
 
 const BOYLAR = [
   { ek: "", boy: [1280, 720], sinir: 180_000, tavan: null },
-  { ek: "@sm", boy: [640, 360], sinir: null, tavan: 80 },
+  { ek: "~sm", boy: [640, 360], sinir: null, tavan: 80 },
 ];
 const ON_EKLER = ["genel.", "kr."];
 

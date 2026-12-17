@@ -6,7 +6,7 @@ birebir aynıdır: v3 yalnız görünümü değiştirir (scripts/fetret-harita-v
 
 Çıktı:
   veri/harita-v3.json          v2'nin oyun alanları + "sanat" (statik vektör katmanları, el titremesi yola gömülü)
-  varlik/harita/zemin.webp     parşömen + suluboya deniz + dağ gölgesi (tek parça, döşeme yok); @sm yarım çözünürlük
+  varlik/harita/zemin.webp     parşömen + suluboya deniz + dağ gölgesi (tek parça, döşeme yok); ~sm yarım çözünürlük
 
 Parşömen kâğıdı şimdilik kodla üretilir (geçici). Grok'un harita.zemin.* görseli gelince --kagit <dosya> ile verilir:
 deniz yıkaması, dağ gölgesi ve kenar kararması o kâğıdın üstüne aynı kuralla basılır.
@@ -890,7 +890,7 @@ def oran(ad):
 def sus_kaydi(ad, kucuk=False):
     k = {"dosya": f"varlik/harita/sus/{ad}.webp", "oran": round(oran(ad), 4)}
     if kucuk:
-        k["kucuk"] = f"varlik/harita/sus/{ad}@sm.webp"
+        k["kucuk"] = f"varlik/harita/sus/{ad}~sm.webp"
     return k
 
 
@@ -1200,7 +1200,7 @@ os.makedirs(f"{KOK}/varlik/harita", exist_ok=True)
 if not ZEMIN_KORU:
     resim = Image.fromarray((img * 255 + 0.5).astype(np.uint8), "RGB")
     resim.save(f"{KOK}/varlik/harita/zemin.webp", "WEBP", quality=80, method=6)
-    resim.resize((RW // 2, RH // 2), Image.LANCZOS).save(f"{KOK}/varlik/harita/zemin@sm.webp", "WEBP", quality=80, method=6)
+    resim.resize((RW // 2, RH // 2), Image.LANCZOS).save(f"{KOK}/varlik/harita/zemin~sm.webp", "WEBP", quality=80, method=6)
 
 ATILAN = {"kiyi", "derinlik", "suCizgileri", "dalgalar", "dagAlani", "daglar", "adaciklar", "akarsular", "goller", "nehirler"}
 cikti = {k: v for k, v in H.items() if k not in ATILAN}
@@ -1211,7 +1211,7 @@ cikti["kaynak"] = (
     "Natural Earth'te olmayan yataklar (Yeşilırmak'ın yukarı yatağı, Gediz, Sakarya'nın yukarı yatağı, Porsuk, Tunca, Arda) yaklaşıktır."
 )
 cikti["sanat"] = {
-    "zemin": {"dosya": "varlik/harita/zemin.webp", "kucuk": "varlik/harita/zemin@sm.webp", "x": SX0, "y": SY0, "w": SW, "h": SH, "gecici": KAGIT is None and not ZEMIN_KORU},
+    "zemin": {"dosya": "varlik/harita/zemin.webp", "kucuk": "varlik/harita/zemin~sm.webp", "x": SX0, "y": SY0, "w": SW, "h": SH, "gecici": KAGIT is None and not ZEMIN_KORU},
     "kiyi": kiyi_seridi(),
     "suCizgileri": su_cizgileri(),
     "dalgalar": dalga_yolu,
@@ -1251,5 +1251,5 @@ ham = open(yol_, "rb").read()
 print(f"harita-v3.json {len(ham)} bayt, gzip {len(gzip.compress(ham, 9))}")
 print({k: len(json.dumps(v, ensure_ascii=False)) for k, v in cikti["sanat"].items()})
 print(f"{len(dag_damga)} dağ damgası, {len(orman_damga)} orman damgası, {len(tepeler)} gölge tepesi, {dalga_sayi} dalga, {nokta_sayi} nokta, {len(nehir_kayit)} nehir")
-for ad in ("zemin.webp", "zemin@sm.webp"):
+for ad in ("zemin.webp", "zemin~sm.webp"):
     print(ad, os.path.getsize(f"{KOK}/varlik/harita/{ad}"), "bayt")

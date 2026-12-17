@@ -216,6 +216,8 @@ const CIFT_DOKUNMA_MS = 320; // iki dokunuş arası en çok bu kadar sürerse ç
 const BASILI_TUT_MS = 480; // dokunmatikte basılı tutunca ipucu (arayuz/v2/ipucu.js ile aynı)
 const FARE_BEKLEME_MS = 220; // fare ilin üstünde bu kadar durunca ipucu
 const DURULMA_MS = 130; // son hareketten bu kadar sonra görünüm durulmuş sayılır
+const DESEN_ALFA = 0.2; // güç deseninin (tarama) görünürlüğü: renk asıl ipucudur, desen renk körlüğü için ikinci ipucu
+const KASABA_BOY = 17; // kasaba işaretinin boyu (merkez 22, payitaht 28)
 const SUS_EN_AZ_PX = 16; // kara süsü (kervan, ordugâh, han, köy) ekranda bundan dar ise çizilmez
 const KABA_OLC = 0.5; // kaba siyasi katmanın pikseli / harita birimi
 const HEDEF_KARE_MS = 8; // karenin ana iş parçacığı süresi (çizim + boyama + işleme) bunu aşmasın: 60 kare/sn'de pay kalır
@@ -802,8 +804,11 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     const tanim = veri.bolge[id];
     const merkez = il.merkez ?? il.sehir;
     const cizim = RS.sehir?.[A.sehirResimleri?.[id]] ?? null;
-    sehirIsareti[id] = sehirKaydi(merkez.nokta[0], merkez.nokta[1], tanim.payitaht ? "payitaht" : "sehir", cizim ? (cizim.boy ?? 26) : tanim.payitaht ? 28 : 22, { cizim, bayrak: true, ek: { il: id } });
-    ilYazisi[id] = yaziEkle("il", il.etiket[0], il.etiket[1], tanim.kisa, { boy: BOY.il, aralik: 0.02, oncelik: 2, belirsiz: Boolean(il.belirsiz), il: id, ek: { metin: "", renk: css(J["harita-yazi-ikincil"]) } });
+    // Kasaba (kökten kesilen küçük il) uzak görünümde yalnız rengi ve sınırıyla görünür: işareti ve adı orta
+    // yakınlıkta (LOD 1) belirir, işareti merkezinkinden küçüktür. 43 ilin hepsi birden çizilince harita okunmuyordu.
+    const kasaba = Boolean(tanim.kok && tanim.kok !== id);
+    sehirIsareti[id] = sehirKaydi(merkez.nokta[0], merkez.nokta[1], tanim.payitaht ? "payitaht" : "sehir", cizim ? (cizim.boy ?? 26) : tanim.payitaht ? 28 : kasaba ? KASABA_BOY : 22, { cizim, bayrak: true, ek: { il: id, lod: kasaba ? 1 : 0 } });
+    ilYazisi[id] = yaziEkle("il", il.etiket[0], il.etiket[1], tanim.kisa, { boy: BOY.il, aralik: 0.02, oncelik: kasaba ? 2.3 : 2, lod: kasaba ? 1 : 0, belirsiz: Boolean(il.belirsiz), il: id, kasaba, ek: { metin: "", renk: css(J["harita-yazi-ikincil"]) } });
     if (merkez.ad && merkez.ad !== tanim.kisa) yaziEkle("sehir", merkez.nokta[0], merkez.nokta[1] + 16, merkez.ad, { oncelik: 5, lod: 1, nokta: merkez.nokta });
   }
 
@@ -922,6 +927,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     gucBolgeleri = siyasiKip ? G.bolgeAdlari(durum).filter((b) => b.iller.length >= 3) : [];
     const adliIl = new Set(gucBolgeleri.flatMap((b) => b.iller));
     sahipEki = [];
+    const orduIli = durum.sehzadeler[durum.oyuncu]?.konum ?? null;
+    const intikalGoster = Boolean(seciliIl && seciliIl === orduIli);
     const sm = { mod, il: {}, sinir: [] };
     const um = { mod, seciliIl, il: {}, altin: [], konuk: [], baskent: {}, serit: {}, ordu: [], kusatma: [], yuruyus: [], ahit: [], guc: gucBolgeleri.map((b) => [b.p, b.iller.join(",")]) };
     for (const id of veri.bolgeSirasi) {
@@ -950,6 +957,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       } else if (mod === "arazi") ek = ["ova", "kiyi", "dag"].includes(veri.bolge[id].arazi) ? t(`harita.arazi.${veri.bolge[id].arazi}`) : "";
       else if (b.asi) ek = b.asi.ad;
       else if (b.sahip && kontrol && kontrol !== b.sahip) ek = t("harita.ek.elinde", { sahip: G.kisaAd(b.sahip), kontrol: G.kisaAd(kontrol) });
+      else if (b.sahip && ilYazisi[id].kasaba) ek = ""; // kasabada sahibin adı yazılmaz: rengi, flaması ve Güçler listesi söyler
       else if (b.sahip && !adliIl.has(id)) ek = G.kisaAd(b.sahip);
       else if (b.sahip) sahipEki.push([id, G.kisaAd(b.sahip)]);
       // Siyasi kipte sahibin adı onun renginin koyu tonunda (küçük yazıda AA için %45).
@@ -960,12 +968,16 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
       s.bayrakRenk = b.sahip ? renk(b.sahip) : null;
       s.guc = b.sahip ?? "";
       s.kale = Math.max(1, Math.min(4, Math.round(b.kale) || 1));
-      um.il[id] = [ek, ekRenk, b.sahip ?? "", s.kale, Boolean(durum.kusatmalar[id]), hedefler[id] ?? null, Boolean(tehdit?.[id])];
+      // İntikal çerçevesi (ordunun yürüyebileceği kendi illerin) yalnız ordunun durduğu il seçiliyken çizilir: yirmi
+      // dört illi şehzadede bütün ülke kesikli mavi ağla kaplanıyordu. Sefer hedefi (saldırılabilecek il) hep görünür.
+      const hedef = hedefler[id] === "intikal" && !intikalGoster ? null : (hedefler[id] ?? null);
+      um.il[id] = [ek, ekRenk, b.sahip ?? "", s.kale, Boolean(durum.kusatmalar[id]), hedef, Boolean(tehdit?.[id])];
     }
     // Sınır türü: iki yanın sahibi aynıysa iç sınır; biri isyanda ya da sahipsizse iddia (kesikli); değilse devlet sınırı.
     sinirGeo.forEach((b, i) => {
       const [sa, sb] = [sahibi(durum, b.a), sahibi(durum, b.b)];
-      const tur = iddiali(durum, b.a) || iddiali(durum, b.b) ? "iddia" : sa === sb ? "ic" : "devlet";
+      const bos = (id) => Boolean(H.iller[id] && !durum.bolgeler[id].sahip && !durum.bolgeler[id].asi);
+      const tur = bos(b.a) && bos(b.b) ? "ic" : iddiali(durum, b.a) || iddiali(durum, b.b) ? "iddia" : sa === sb ? "ic" : "devlet";
       const bant = [b.a, b.b].map((id) => {
         const dar = sahipTonu && tur !== "ic" ? bantRengi(durum, id, BANT_ORAN[0]) : null;
         return dar ? [css(dar), css(bantRengi(durum, id, BANT_ORAN[1])), H.iller[id] ? (durum.bolgeler[id].sahip ?? "") : id] : null;
@@ -1282,6 +1294,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     const baslik = d?.payitaht ? t("harita.kart.payitaht", { ad: veri.bolge[id].ad }) : veri.bolge[id].ad;
     const imza = JSON.stringify([baslik, satirlar]);
     ilKarti.hidden = false;
+    // Sade kart: ilin tek sahibi var, kuşatma, hak iddiası ve saray yok. Telefonda (v2) sade kart gizlenir: aynı
+    // bilgi alttaki il sayfasında yazar, kart küçük haritanın dörtte birini örtüyordu.
+    ilKarti.toggleAttribute("data-sade", Boolean(b.sahip && (!k || k === b.sahip) && !kus && !iddia.length && !saray.length));
     if (imza === kartImzasi) return;
     kartImzasi = imza;
     ilKarti.replaceChildren(
@@ -1562,7 +1577,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
     // Desen (kalem taraması gibi ince; renk tek başına da yeter, desen ikinci ipucudur).
     const desen = (geo, guc) => {
       const tur = G.GUC[guc]?.desen;
-      if (tur && DESEN[tur]) dolgu(geo, () => desenAl(tur, koyult(renk(guc), 72), s), soluk(guc) ? 0.2 : 0.4, 1.6);
+      if (tur && DESEN[tur]) dolgu(geo, () => desenAl(tur, koyult(renk(guc), 72), s), soluk(guc) ? 0.1 : DESEN_ALFA, 1.6);
     };
     if (siyasiKip && !q.kaba) {
       for (const id of Object.keys(H.ulkeler)) desen(ulkeGeo[id], id);
@@ -1591,14 +1606,16 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
             c.lineWidth = p(b.yaklasik ? 2 : 3.8);
             c.setLineDash(b.yaklasik ? [p(7), p(3), p(1), p(3)] : []);
           } else if (t.tur === "ic") {
-            c.globalAlpha = 0.75;
+            // İl sınırı: ince düz çizgi (noktalı çizgi telefonda kayboluyor, iller seçilmiyordu).
+            c.globalAlpha = 0.7;
             c.strokeStyle = icRenk;
-            c.lineWidth = p(0.9);
-            c.setLineDash([0, p(3)]);
+            c.lineWidth = p(1.1);
+            c.setLineDash([]);
           } else {
+            c.globalAlpha = 0.85;
             c.strokeStyle = koyu;
-            c.lineWidth = p(1.7);
-            c.setLineDash([p(6), p(4)]);
+            c.lineWidth = p(1.5);
+            c.setLineDash([p(5), p(3.5)]);
           }
           c.stroke(b.yol);
         },
@@ -2001,7 +2018,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
         c.lineJoin = "round";
         c.lineCap = "butt";
         c.strokeStyle = css(tehditte || hedef === "sefer" ? J["renk-sangar"] : J["renk-cini"]);
-        c.lineWidth = p(tehditte ? 2 : hedef === "sefer" ? 2.4 : 2);
+        c.lineWidth = p(tehditte ? 2 : hedef === "sefer" ? 2 : 1.8);
         c.setLineDash(hedef === "sefer" ? [p(6), p(3)] : hedef === "intikal" ? [p(5), p(3)] : []);
         c.stroke(ilGeo[id].yol);
         c.setLineDash([]);

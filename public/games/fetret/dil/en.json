@@ -1163,7 +1163,7 @@
   "harita.isaret.secili": "Thick gold frame: the selected province",
   "harita.isaret.ustunde": "Thin gold frame: the province under the pointer (click to select)",
   "harita.isaret.sefer": "Dashed red: a province your army can campaign against",
-  "harita.isaret.intikal": "Dashed blue: one of your provinces your army can march to",
+  "harita.isaret.intikal": "Dashed blue: one of your provinces your army can march to (shown when you select the province where the army stands)",
   "harita.isaret.tehdit": "Solid red: your province under threat (a brother or a resentful neighbour)",
   "harita.isaret.kullanim": "Click: select a province · Right-click: army order · Wheel, pinch or + −: zoom · Space: pause",
   "harita.oldu": "dead",

@@ -3,7 +3,7 @@
 // Simgeler tek dosyadadır (varlik/arayuz/ikonlar.webp; 7 sütun, 96 px kare, saydam zemin) ve arka plan konumu ile
 // seçilir. Krem kâğıt üstünde doğrudan durur; koyu zeminde `madalyon` ile krem bir yuvarlağın içine alınır.
 // Sıra, scripts/fetret-arayuz-donustur.mjs içindeki IKONLAR ile aynıdır (test karşılaştırır).
-// Küçük boyda (simgenin kendisi 26 px'in altında) ikinci dosya kullanılır (varlik/arayuz/ikonlar@kucuk.webp; aynı sıra,
+// Küçük boyda (simgenin kendisi 26 px'in altında) ikinci dosya kullanılır (varlik/arayuz/ikonlar~kucuk.webp; aynı sıra,
 // 64 px kare): ince kalem çizgileri altı kat küçülünce silikleştiği için orada her simge kutusuna yayılmış, çizgileri
 // kalınlaştırılmış ve koyulaştırılmıştır (scripts/fetret-simge-kucuk.py).
 

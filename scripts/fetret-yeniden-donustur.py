@@ -3,8 +3,8 @@
 
 Ham dosyalar depoya girmez (PR'lar birleştirilmez). Yalnız denetimden geçenler çevrilir
 (docs/fetret/gorsel/surum-2/YENIDEN-DENETIM.md):
-  kapak.3 (ham6)            -> varlik/kapak/kapak.webp 1600x900 (<= 220 KB), kapak@sm.webp 800x450, og.webp 1200x630
-  tip.alim.1, tip.sirp.2    -> varlik/portre/<kimlik>{,@sm,@xs}.webp (768x960 <= 120 KB, 384x480, 192x240)
+  kapak.3 (ham6)            -> varlik/kapak/kapak.webp 1600x900 (<= 220 KB), kapak~sm.webp 800x450, og.webp 1200x630
+  tip.alim.1, tip.sirp.2    -> varlik/portre/<kimlik>{,~sm,~xs}.webp (768x960 <= 120 KB, 384x480, 192x240)
   hayvan.deniz.1 (ham6)     -> varlik/harita/sus/deniz-canavari.webp (kâğıt saydam, 240 px)
   minyatur.tahtta.3 (ham9)  -> varlik/harita/madalyon/tahtta-3.webp (yuvarlak madalyon, 128 px)
 Çevrilmeyenler: kapak.1, kapak.2 (kullanıcı kapak.3'ü seçti), ham9 kapak.2 (aynı nedenle), ham6 minyatur.tahtta.3
@@ -12,7 +12,7 @@ Ham dosyalar depoya girmez (PR'lar birleştirilmez). Yalnız denetimden geçenle
 
 og görseli kapakla aynı kompozisyondur (ortadan 1200:630 kırpılır); üstüne oyunun kendi yazı tipiyle (Cormorant Garamond,
 OFL) yalnız ad ve yıl yazılır. Yazı ÜST GÖKYÜZÜNDEDİR: alt solda otağ vardır, oraya yazı konmaz (kullanıcı kararı).
-kapak.webp ve kapak@sm.webp yazısızdır; açılış ekranı başlığı canlı metin olarak üstüne koyar.
+kapak.webp ve kapak~sm.webp yazısızdır; açılış ekranı başlığı canlı metin olarak üstüne koyar.
 
 Yöntem öbür betiklerle aynıdır (fetret-gorsel-donustur.py: kırpma, bayt sınırına sığana dek kalite; fetret-ham5-donustur.py:
 kâğıt düzleme, beyazdan renk ayırma, madalyon). Betikler yerel içe aktarma olmadan (python3 -I) çalıştığı için yardımcılar
@@ -93,8 +93,8 @@ kaydet("kapak/kapak.webp", "ham6", KAPAK, bayt, kaynak, [0, 0, 2400, 1350], (160
 kucuk = kaynak.resize((800, 450), Image.LANCZOS)
 kk = min(kalite, 80)
 veri = webp(kucuk, kk)
-yaz("kapak", "kapak@sm.webp", veri)
-kaydet("kapak/kapak@sm.webp", "ham6", KAPAK, bayt, kaynak, [0, 0, 2400, 1350], (800, 450), veri, kk)
+yaz("kapak", "kapak~sm.webp", veri)
+kaydet("kapak/kapak~sm.webp", "ham6", KAPAK, bayt, kaynak, [0, 0, 2400, 1350], (800, 450), veri, kk)
 
 # og: ortadan 1200:630 (üstten ve alttan 45'er ham satır), üst gökyüzünde ad ve yıl.
 OG = (1200, 630)
@@ -142,7 +142,7 @@ kaydet("kapak/og.webp", "ham6", KAPAK, bayt, kaynak, "orta 1200:630", OG, veri, 
 
 # --- Portreler: 3:4 (1200x1600) -> 4:5; üstten kesilecek satır scripts/fetret-portre-kirpma.json'dan ---
 KIRPMA = json.load(open(os.path.join(BURASI, "fetret-portre-kirpma.json"), encoding="utf-8"))["portre"]
-BOYLAR = [("", (768, 960), 120_000, None), ("@sm", (384, 480), None, 80), ("@xs", (192, 240), None, 72)]
+BOYLAR = [("", (768, 960), 120_000, None), ("~sm", (384, 480), None, 80), ("~xs", (192, 240), None, 72)]
 for kimlik in ("tip.alim.1", "tip.sirp.2"):
     ad = f"{kimlik}.png"
     bayt = ham("ham6", ad)

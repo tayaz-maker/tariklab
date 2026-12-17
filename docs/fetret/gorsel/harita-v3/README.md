@@ -24,7 +24,7 @@ geometrik çizgi.
 | `scripts/fetret-harita-pisir.mjs` | Tuval haritası için pişirme: statik katmanları üç düzeyde 512 px döşemeye keser, önizlemeyi, işaret atlasını ve `veri/harita-tuval.json` dosyasını yazar |
 | `scripts/fetret-harita-yazi-uret.py` | Harita yazısını Fondamento'dan WOFF2 olarak, "Fetret Harita" adıyla üretir |
 | `public/games/fetret/veri/harita-v3.json` | Sürüm 2'nin oyun alanları ve `sanat` (statik katmanlar) |
-| `public/games/fetret/varlik/harita/zemin.webp`, `zemin@sm.webp` | Grok parşömeni, üstünde suluboya deniz ve dağ gölgesi |
+| `public/games/fetret/varlik/harita/zemin.webp`, `zemin~sm.webp` | Grok parşömeni, üstünde suluboya deniz ve dağ gölgesi |
 | `public/games/fetret/varlik/harita/sus/` | Çevrilmiş Grok süsleri, `DONUSUM.json` (PARTİ 12), `DONUSUM-ham5.json` (PARTİ 13) ve `DONUSUM-ham8.json` (PARTİ 16) |
 | `public/games/fetret/veri/harita-tuval.json` | Tuval haritasının verisi: oyun alanları, dinamik katmanların sanatı, döşeme dizini, yazı ölçüleri, sancak yolları, süs engelleri |
 | `public/games/fetret/varlik/harita/doseme/`, `onizleme.webp`, `isaret.webp` | Pişirilmiş döşemeler (164 dosya, üç düzey), bütün sayfanın yarı ölçekli önizlemesi, şehir ve kale işareti atlası |

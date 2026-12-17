@@ -2220,3 +2220,11 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Balance (300 games each):** historical Süleyman 21.4% · Mehmed 16.7% · Musa 8% · İsa 7.7% (İsa in band; the other three below their bands, open note; badges follow: Mehmed "Hard"); free scenario Süleyman 24.3% · Mehmed 18% · Musa 27.3% · İsa 20.7% (spread 9.3).
 - **UI:** province tooltip says when a town is "behind the fortress of …"; in the Powers list a pact note ("ahit, 8 mevsim") wraps under the province count so the list stays narrow.
 - Native follow-up: yes (new provinces, behind-the-fortress rule, seat defence, opening pact, rescaled goals and card conditions).
+
+## 2026-12-17 — FETRET: cleaner map at 43 provinces, asset names without "@"
+
+- **Map declutter (`arayuz/harita-tuval.js`):** towns (provinces cut from a root) show only colour and border in the far view; their city sign (smaller than a seat's) and name appear from the middle zoom level. No owner name under a town. Province borders are thin solid lines (were dotted); a border between two ownerless provinces is an interior border. Power hatching is fainter.
+- **Asset names:** size suffix is written with `~` instead of `@` (`kapak~sm.webp`, `kisi.isa~xs.webp`, `ikonlar~kucuk.webp`; 306 files renamed, references and generators updated). Cloudflare redirected `@` paths to `%40` (307): one extra round trip per image, and a redirect loop behind some proxies.
+- **Targets:** the dashed blue frame (own provinces the army can march to) is drawn only while the province holding the army is selected; attack targets stay visible.
+- **Phone:** the secondary order button in the province sheet ("march the army here") was dark text on the dark sheet; the plain province card (single owner, no siege, claim or court) is hidden on narrow screens because the sheet carries the same facts.
+- Native follow-up: yes if the native client mirrors map signs or loads these image files by name.

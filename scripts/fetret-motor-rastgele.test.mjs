@@ -100,7 +100,7 @@ test("görsel alanı: kimlik katalogdadır; kr.* görseli kartın kendi kaydıd�
   for (const id of katalog.kartBekleyen.kr) assert.ok(katalog.kr.includes(id), id);
   // Katalogdaki her sahnenin dosyası vardır; yeniden çizim bekleyenler katalogda değildir.
   for (const id of [...bilinen])
-    for (const ek of ["", "@sm"])
+    for (const ek of ["", "~sm"])
       assert.ok(existsSync(`public/games/fetret/varlik/olay/${id}${ek}.webp`), `${id}${ek}`);
   for (const id of [...katalog.istenen.kr, ...katalog.istenen.genel])
     assert.ok(!bilinen.has(id), id);
