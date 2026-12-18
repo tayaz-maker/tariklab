@@ -53,7 +53,7 @@ try {
     await newGame(page);
     await page.waitForTimeout(2500);
     const layout = await se(page, () => {
-      const off = [...document.querySelectorAll("#hud .card, #hud .keys, #hud .feed")].filter((e) => {
+      const off = [...document.querySelectorAll("#hud .card, #hud .keys, #hud .feed, #hud .zoom")].filter((e) => {
         const r = e.getBoundingClientRect();
         return r.width > 0 && (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight);
       }).length;
@@ -90,6 +90,36 @@ try {
   s0 = await state(page);
   assert.ok(s0.x - s0.y < s1.x - s1.y - 0.3, "A moves the player to the left of the screen");
   report.checks.keyboard = true;
+
+  // ---- zoom: the + and − keys, the buttons beside the map and the wheel; the choice is kept ----
+  {
+    const goal = () => se(page, () => window.__se.zoom().goal);
+    const at = await state(page);
+    assert.equal(await goal(), 1, "a new player starts at the normal zoom");
+    await page.keyboard.press("Equal"); // "=" on this layout; the game takes + and = alike
+    assert.ok(Math.abs((await goal()) - 1.15) < 1e-6, "+ zooms in");
+    await page.keyboard.press("Minus");
+    await page.keyboard.press("Minus");
+    assert.ok(Math.abs((await goal()) - 1 / 1.15) < 1e-6, "− zooms out");
+    await page.click('#zoom [data-z="in"]');
+    await page.click('#zoom [data-z="in"]');
+    assert.ok(Math.abs((await goal()) - 1.15) < 1e-6, "the buttons zoom too");
+    for (let i = 0; i < 30; i++) await page.click('#zoom [data-z="in"]');
+    assert.equal(await goal(), 2, "zoom in stops at its limit");
+    await page.mouse.move(700, 420);
+    await page.mouse.wheel(0, 100);
+    const wheeled = await goal();
+    assert.ok(wheeled < 2 && wheeled > 1.6, `a wheel notch zooms out a step (${wheeled})`);
+    await page.waitForTimeout(400);
+    const eased = await se(page, () => window.__se.zoom());
+    assert.ok(Math.abs(eased.user - eased.goal) < 0.02, "the camera eases to the chosen zoom");
+    assert.equal(Number(await se(page, () => localStorage.getItem("tariklab.social-engine.zoom"))).toFixed(2), wheeled.toFixed(2), "the zoom is kept on this device");
+    await page.keyboard.press("Digit0");
+    assert.equal(await goal(), 1, "0 goes back to the normal zoom");
+    const after = await state(page);
+    assert.ok(Math.hypot(after.x - at.x, after.y - at.y) < 0.05, "zooming does not move the player");
+    report.checks.zoom = true;
+  }
 
   // ---- sound: made in the browser, starts with the player's first input, and has an off switch ----
   {
