@@ -36,7 +36,7 @@ const expectedSHA = options['--expected-worker-sha'].toLowerCase();
 const proofRoot = resolve(process.env.RUNNER_TEMP || '/workspace', 'screenshots');
 const out = checkedOutputPath(resolve(options['--output-dir'] || resolve(proofRoot, `han-release-${target.hostname}`)), [proofRoot]);
 const report = { startedAt: new Date().toISOString(), origin, expectedWorkerSHA256: expectedSHA,
-  scope: 'Three fresh contexts: real campaign/farm/manual save/export/two reloads, exact worker and complete 23-file package. No offline claim or physical GPU claim.',
+  scope: 'Three fresh contexts: real campaign/farm/manual save/export/two reloads, exact worker and complete 26-file package. No offline claim or physical GPU claim.',
   status: 'running', browserVersion: null, cases: [], errors: [] };
 let browser;
 
@@ -93,7 +93,7 @@ async function checkpoint(page, entry, label) {
   assert.equal(state.finalURL, entry.initialCanonicalURL, `${label}: host's initial canonical navigation URL is preserved`);
   assert.equal(state.horizontalOverflow, 0, `${label}: no horizontal overflow`);
   assert.deepEqual(state.package.keys, [entry.buildVersion], `${label}: one exact game package`);
-  assert.equal(state.package.files.length, 23, `${label}: complete package`);
+  assert.equal(state.package.files.length, 26, `${label}: complete package`);
   assert.deepEqual(state.package.missing, [], `${label}: all package paths present`);
   assert.equal(state.package.html.status, 200, `${label}: cached HTML status`);
   assert.match(state.package.html.contentType || '', /text\/html/i, `${label}: cached HTML content type`);
