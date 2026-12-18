@@ -147,8 +147,8 @@ Poyraz Apartmanı'nda. Emlakçıda yeni bir ev tuttuğunda ya da kendi dairene t
 değişir: yeni evin kapısı açılır, eskisi kilitlenir, yatağın yeni evdedir. Başkasının dairesine
 girmeye kalkarsan kapı açılmaz ve oyun nedenini söyler.
 
-3B görünümde Çarşı Sokağı'nın taşıt yolu kaldırımdan bir bordür aşağıdadır; insanlar ve kediler
-inip çıkarken bu farkı adımlar.
+Çarşı Sokağı'nın taşıt yolu ile meydan arasında bir bordür çizgisi vardır. (3B görünümde yol
+bir bordür aşağıdaydı ve insanlar inip çıkarken adımlıyordu; 3B görünüm 18 Aralık 2026'da kaldırıldı.)
 
 ## Suç ve adalet (30 Kasım 2026)
 

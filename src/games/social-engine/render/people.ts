@@ -60,7 +60,7 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
   }
   c.scale(flip * 1.12, 1.12);
   c.lineJoin = "round";
-  // the same stylised build as the 3D figures: a large head, a stocky body, shorter legs
+  // a stylised build: a large head, a stocky body, shorter legs
   const HEAD = 0.96;
   const hip = p.sit ? -10 : -19.5 - bob * 0.4,
     sh = hip - 16,
