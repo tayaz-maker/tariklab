@@ -123,6 +123,81 @@
         font-size: 0.8rem;
         color: var(--subtle);
       }
+      /* Living page: the landscape breathes (public/brand/manzara.js), sections rise in order. */
+      main {
+        animation: cr-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        box-shadow: 0 0 60px -20px rgba(0, 0, 0, 0.9);
+      }
+      main::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(241, 207, 134, 0.75), transparent);
+        background-size: 50% 100%;
+        background-repeat: no-repeat;
+        animation: cr-line 9s ease-in-out infinite;
+        pointer-events: none;
+      }
+      main > h2,
+      main > p,
+      main > ul {
+        animation: cr-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        animation-delay: 0.18s;
+      }
+      main > h2:nth-of-type(2), main > h2:nth-of-type(2) ~ * { animation-delay: 0.28s; }
+      main > h2:nth-of-type(3), main > h2:nth-of-type(3) ~ * { animation-delay: 0.38s; }
+      main > h2:nth-of-type(4), main > h2:nth-of-type(4) ~ * { animation-delay: 0.48s; }
+      main > h2:nth-of-type(5), main > h2:nth-of-type(5) ~ * { animation-delay: 0.58s; }
+      .catalog li {
+        transition: background-color 0.3s ease, padding-left 0.3s ease;
+      }
+      .catalog li:hover {
+        background-color: rgba(241, 207, 134, 0.05);
+        padding-left: 0.4rem;
+      }
+      .catalog a {
+        background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+        transition: background-size 0.35s ease, color 0.2s ease;
+      }
+      .catalog a:hover,
+      .catalog a:focus-visible {
+        background-size: 100% 1px;
+        color: #f1cf86;
+      }
+      @keyframes cr-rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes cr-line {
+        0% {
+          background-position: -60% 0;
+        }
+        100% {
+          background-position: 160% 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        main,
+        main::before,
+        main > h2,
+        main > p,
+        main > ul {
+          animation: none;
+        }
+        .catalog li,
+        .catalog a {
+          transition: none;
+        }
+      }
       @media (max-width: 360px) {
         main {
           padding: 1.5rem 1rem 3rem;
@@ -259,6 +334,7 @@
         bildirimin kapsamı dışındadır.
       </p>
     </main>
+    <script src="/brand/manzara.js" data-auto="1" defer></script>
     <script src="/i18n/tlab-i18n.js"></script>
     <script src="/i18n/deep-en.js"></script>
     <script src="/i18n/deep-en-final.js"></script>
