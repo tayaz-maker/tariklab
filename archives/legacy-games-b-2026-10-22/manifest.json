@@ -7278,7 +7278,7 @@
     },
     {
       "path": "public/games/apartman/index.html",
-      "sha256": "1994ef404b55b2579f51420b6070ed5be80320153271d040d318bd621e4a8587"
+      "sha256": "4bf8bae5baa77bc785bf8fee9f73751c7de74b00b1fa32c46c8c1ec3caf59226"
     },
     {
       "path": "public/games/apartman/layout-check.html",
@@ -7490,7 +7490,7 @@
     },
     {
       "path": "public/games/hanedanian/index.html",
-      "sha256": "871f31aed7b6649d2590a0394a6a36be76ccdc0c8c15333bc068138b4e3dd8d4"
+      "sha256": "c1f0113510b0c05d89a83fd330c950947154950b23b374586b09973e4724b24a"
     },
     {
       "path": "public/games/hanedanian/manifest.webmanifest",
@@ -7534,7 +7534,7 @@
     },
     {
       "path": "public/games/hanedanian/sw.js",
-      "sha256": "0cede4304e84035c017f1121205b85fc197f046a3633f6b1eba68244385c22b4"
+      "sha256": "afe476523d321044dea19f41b0905d6bc48e7da0bf34543b514d2dae8b26f208"
     },
     {
       "path": "public/games/hanedanian/world.js",
@@ -7606,7 +7606,7 @@
     },
     {
       "path": "public/games/racon/index.html",
-      "sha256": "793f627636b1019ce0d8523bb41fdc22a2369c945bb0700ba32c270f2d30d7dd"
+      "sha256": "7b7af7ac5faf3a411cddbc68a118afccd96d8860cc182be252aed35cc5b936ae"
     },
     {
       "path": "public/games/racon/layout-check.html",
@@ -7686,7 +7686,7 @@
     },
     {
       "path": "public/games/son-kasaba/index.html",
-      "sha256": "7099d3c7a2c269d0c184639ad6478848f73af37c409a403d907b7e217f7cd647"
+      "sha256": "47b3cb18a3ca6644b3c42b698ad8c1faf0b330b446376f32f5997093eedd4f00"
     },
     {
       "path": "public/games/son-kasaba/presentation.js",
@@ -7734,7 +7734,7 @@
     },
     {
       "path": "public/games/tc-sim/index.html",
-      "sha256": "8cc04ff6782f0e74170c3a284a5120a93c1127dcbf6158020c8928d43361a8f7"
+      "sha256": "63fc87794c6b338038e6b6a8b735714faccdb3b44f3931287c2a8edef619bac8"
     },
     {
       "path": "public/games/tc-sim/js/adult-life-events.js",

@@ -23,6 +23,9 @@ const FILES = [
   "manifest.webmanifest",
 ].map((p) => ROOT + p).concat(
   '/games/shared/outcome-runtime.js',
+  '/games/shared/canlilik/canlilik.css',
+  '/games/shared/canlilik/motor.js',
+  '/games/shared/canlilik/hanedanian.js',
   '/i18n/pl-body.js',
   '/i18n/pl/hanedanian.json',
   '/games/shared/pixi-adapter.js',
