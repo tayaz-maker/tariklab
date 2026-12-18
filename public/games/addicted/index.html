@@ -694,6 +694,7 @@ img.pt.pxp{image-rendering:pixelated;image-rendering:crisp-edges;border-radius:0
 .bina.icmekan .acts{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 @media (max-width:860px){.bina.icmekan{max-height:88vh}.bina.icmekan .acts{grid-template-columns:1fr}}
 a.tbtn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+html.gomulu a[href="/"]{display:none!important}
 </style>
 </head>
 <body class="oyun">
@@ -6973,6 +6974,8 @@ a.tbtn{display:inline-flex;align-items:center;text-decoration:none;color:inherit
 
   S = null;
   // boş tabloyu göstermek için geçici durum
+  // Portalın içinde (çerçevede) açıldıysa portal kendi geri bağlantısını gösterir; oyununkini gizle.
+  try { if (window.self !== window.top) document.documentElement.classList.add('gomulu'); } catch (e) { document.documentElement.classList.add('gomulu'); }
   S = yukle(); if (S) A.rpgHazirla(S); else S = A.yeniOyun(1);
   ciz();
   giris();
