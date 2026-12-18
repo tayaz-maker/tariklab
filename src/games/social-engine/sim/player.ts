@@ -1,10 +1,11 @@
 import { tramArrive, tramMinute } from "./tram.ts";
 import { isWinter } from "../core/season.ts";
-import type { Cat, ConvoOpt, Npc, World } from "../core/types.ts";
+import type { Cat, ConvoOpt, Npc, Player, World } from "../core/types.ts";
 import { rnd, rint, pick } from "../core/rng.ts";
 import { DAY, TPM, dateOf, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
 import { q25, r2, tl } from "../core/money.ts";
 import { WEARY_DAYS, bump, unwind } from "./stats.ts";
+import { charm, grit as willGrit, payRate, tireRate, train, trainTalk, wageRate } from "./rpg.ts";
 import { earn } from "./finance.ts";
 import { hold, wired } from "./vice.ts";
 import { coldNight, hasFlu, heated, heatingSeason, winterAwake } from "./winter.ts";
@@ -116,8 +117,9 @@ export function playerTick(w: World): void {
   p.fy = my;
   p.moving = moved;
   if (moved && p.run) {
-    p.energy = Math.max(0, p.energy - 0.002);
+    p.energy = Math.max(0, p.energy - 0.002 * tireRate(p, false));
     bump(p, "guc", 0.0004);
+    train(w, "beden", 0.004);
   }
 }
 
@@ -166,13 +168,19 @@ export function playerMinute(w: World, m: number): void {
         const cold = coldNight(w, m);
         if (cold) w.toast = { text: `Günaydın.${cold}`, tick: w.tick };
       }
+      if (night) {
+        // a night in bed, and a whole day kept away from a habit that has its hooks in: both are will
+        train(w, "irade", 1.5);
+        for (const k in p.body.dep) if (p.body.dep[k] >= 15 && m - (p.body.last[k] ?? 0) >= DAY) train(w, "irade", 6);
+      }
     }
     return;
   }
   p.hunger = Math.min(100, p.hunger + 0.07);
   const fishing = !!p.seat && SPOTS[p.seat].t === "fish";
   // low spirits make everything heavier
-  p.energy = Math.max(0, Math.min(100, p.energy + (p.seat && !fishing ? 0.03 : -0.045 * (p.stats.moral < 25 ? 1.3 : 1))));
+  const nightTime = todOf(m) >= hm(21) || todOf(m) < hm(5);
+  p.energy = Math.max(0, Math.min(100, p.energy + (p.seat && !fishing ? 0.03 : -0.045 * (p.stats.moral < 25 ? 1.3 : 1) * tireRate(p, nightTime))));
   // deep winter: the street takes it out of you, faster when it snows; any roof with a stove under it puts it back
   const out = !venueAt(p.x, p.y);
   winterAwake(w, m, out);
@@ -195,17 +203,18 @@ export function playerMinute(w: World, m: number): void {
   p.done.restDay ??= day;
   const weary = day - p.done.restDay >= WEARY_DAYS;
   if (weary) {
-    bump(p, "moral", -0.004 * (p.stats.maneviyat >= 50 ? 0.7 : 1));
+    bump(p, "moral", -0.004 * (p.stats.maneviyat >= 50 ? 0.7 : 1) * willGrit(p));
     if (todOf(m) === hm(10)) w.toast = { text: `${day - p.done.restDay} gündür hiç soluklanmadın. Bir çay iç, biriyle iki laf et, kedi sev, hamama git; moralin eriyor.`, tick: w.tick };
   }
   // inner strength blunts hard days
-  const grit = p.stats.maneviyat >= 50 ? 0.7 : 1;
+  const grit = (p.stats.maneviyat >= 50 ? 0.7 : 1) * willGrit(p);
   if (p.hunger >= 75) bump(p, "moral", -0.008 * grit);
   if (p.energy <= 12) bump(p, "moral", -0.006 * grit);
   if (p.rent.owed) bump(p, "moral", -0.002 * grit);
   if (p.seat && !fishing && p.hunger < 60) bump(p, "moral", 0.004);
   if (fishing && p.fish < BUCKET && rnd(w) < (isRaining(w, m) ? 0.11 : 0.075)) {
     p.fish++;
+    train(w, "irade", 0.8); // patience at the rail
     bump(p, "moral", weary ? 0.03 : 0.15); // a worn-out angler hardly feels the tug
     w.toast = { text: p.fish >= BUCKET ? `Kova doldu (${p.fish}). Kaptan'ın tezgâhına götür.` : `${pick(w, CATCH)} çektin! Kovada ${p.fish} balık var.`, tick: w.tick };
   }
@@ -387,7 +396,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   if (n.id === LANDLORD && p.rent.owed) o.unshift({ id: "rent", label: `Kirayı öde · ${tl(Math.min(p.rent.owed, p.home.rent || p.rent.owed))}` });
   const m = minuteOf(w);
   if (atWork(n) && n.job?.sells)
-    for (const id of n.job.sells) if (!ITEMS[id].cold || heatingSeason(m)) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ${tl(priceFor(n, id))}` });
+    for (const id of n.job.sells) if (!ITEMS[id].cold || heatingSeason(m)) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ${tl(priceFor(n, id, w.player))}` });
   if (canShovel(w, n, m)) o.push({ id: "shovel", label: "Dükkânın önündeki karı küreyeyim mi?" });
   if (atWork(n) && canHelpAtMarket(n, m) && p.done.marketDay !== dayOf(m)) o.push({ id: "pazarIs", label: `Tezgâha yardım edeyim mi? · öğlene kadar, ${tl(MARKET_HAND.pay)}` });
   if (atWork(n) && groceryPrice(n)) o.push({ id: "erzak", label: `${groceryPrice(n) === GROCERY_PRICE.pazar ? "Haftalık pazar erzakı" : "Bir haftalık erzak"} (${GROCERY_MEALS} öğün) · ${tl(groceryPrice(n))}` });
@@ -402,9 +411,9 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
 const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
 const tillOf = (n: Npc): string => (n.job?.kind === "waiter" ? "lokanta" : (n.job?.spot ?? "").replace("w.", "").replace(/2$/, ""));
 /** Friends of the house pay a tenth less. */
-export const priceFor = (n: Npc, item: string): number => {
-  const price = ITEMS[item].price;
-  return (n.rel.player ?? 0) >= 20 ? Math.max(0.25, q25(price * 0.9)) : price;
+export const priceFor = (n: Npc, item: string, p?: Player): number => {
+  const price = ITEMS[item].price * (p ? payRate(p) : 1);
+  return (n.rel.player ?? 0) >= 20 ? Math.max(0.25, q25(price * 0.9)) : p ? q25(price) : price;
 };
 
 /** Dative ending for a title: "Rıza Usta'ya", "Songül'e", "Nurettin Bey'e". */
@@ -447,7 +456,7 @@ function offerJob(w: World, n: Npc, m: number): string {
   const to = pick(w, pool);
   const dist = Math.abs(to.x - n.x) + Math.abs(to.y - n.y);
   // a runner's tip in 2017: a few lira, more for a longer walk and for someone people trust
-  const pay = Math.round((4 + dist * 0.22 + rint(w, 0, 4)) * (p.stats.itibar >= 40 ? 1.15 : 1) * 2) / 2;
+  const pay = Math.round((4 + dist * 0.22 + rint(w, 0, 4)) * (p.stats.itibar >= 40 ? 1.15 : 1) * wageRate(p) * 2) / 2;
   p.errand = { from: n.id, to: to.id, what: L.PARCEL[tillOf(n)], pay, due: m + 120 };
   p.jobs++;
   return pick(w, L.JOB_OFFER).replace("{what}", p.errand.what).replace("{to}", dative(to.title)).replace("{pay}", tl(pay)).replace("{where}", areaName(to.x, to.y));
@@ -469,7 +478,7 @@ function shovel(w: World, n: Npc, m: number): string {
   }
   if (p.jobs >= JOBS_PER_DAY) return pick(w, L.JOB_TIRED);
   if (p.energy < 15) return "Hâline bak, kürek seni kaldırmaz. Git bir çay iç, dinlen.";
-  const pay = Math.round((10 + rint(w, 0, 5)) * (p.stats.itibar >= 40 ? 1.15 : 1) * 2) / 2;
+  const pay = Math.round((10 + rint(w, 0, 5)) * (p.stats.itibar >= 40 ? 1.15 : 1) * wageRate(p) * 2) / 2;
   met.shovel = day;
   p.jobs++;
   p.money = r2(p.money + earn(w, pay));
@@ -593,7 +602,17 @@ export function talkStart(w: World, id: string): boolean {
   return true;
 }
 
+/** Choose an option in a conversation; what came of it trains the attribute it used. */
 export function talkChoose(w: World, optId: string): boolean {
+  const p = w.player,
+    trace = (): string => JSON.stringify([p.money, p.done, p.met, p.errand, p.rent.owed]),
+    before = trace(),
+    ok = choose(w, optId);
+  // only what came of something teaches: a refused treat or an empty purse does not
+  if (ok && trace() !== before) trainTalk(w, optId);
+  return ok;
+}
+function choose(w: World, optId: string): boolean {
   const c = w.convo;
   if (!c || !c.opts.some((o) => o.id === optId)) return false;
   const n = w.npcs.find((x) => x.id === c.npc)!,
@@ -602,7 +621,7 @@ export function talkChoose(w: World, optId: string): boolean {
     day = dayOf(m),
     met = p.met[c.npc];
   // someone at ease with people is warmed to faster
-  const rel = (v: number) => (n.rel.player = Math.min(100, (n.rel.player ?? 0) + v * (1 + p.stats.sosyallik / 200)));
+  const rel = (v: number) => (n.rel.player = Math.min(100, (n.rel.player ?? 0) + v * (1 + p.stats.sosyallik / 200) * charm(p)));
   if (optId === "bye") {
     w.toast = { text: `${n.title}: ${fill(pick(w, L.BYE), w, n)}`, tick: w.tick };
     w.convo = null;
@@ -703,7 +722,7 @@ export function talkChoose(w: World, optId: string): boolean {
       text = pick(w, L.RENT_PAID);
     }
   } else if (optId.startsWith("buy:")) {
-    const item = { ...ITEMS[optId.slice(4)], price: priceFor(n, optId.slice(4)) };
+    const item = { ...ITEMS[optId.slice(4)], price: priceFor(n, optId.slice(4), p) };
     if (p.money < item.price) text = pick(w, L.BUY_POOR);
     else {
       p.money -= item.price;

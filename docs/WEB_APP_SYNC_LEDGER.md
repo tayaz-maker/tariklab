@@ -2288,3 +2288,11 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 ### 2026-12-19 — Publication note (#454 living home page and Sources)
 
 - Main `4610a80` (#452) published the liveliness layer (#447, #450) to both hosts; live `motor.js`/`sahne.js` bytes equal main and the Cloudflare production acceptance run for `4610a80` passed. #454 (`d2cd440`) routes the full CI, which outlasts the Workers build's release-wait budget, so this docs-only merge publishes the same verified tree; the release guard still requires this exact SHA's ci, TC job-start and Boardworld runs to pass.
+
+## 2026-12-18 — Social Engine: the player becomes a role-playing character (RPG part 1)
+
+- **What:** a character creator with two traits (of ten) and free attribute points; six attributes (İrade, Beden, Zihin, Karizma, Sokak, Maske, 1–10) that grow with what the player does and each change the game (tiredness, how fast habits take hold, how warmly people respond, odds on the street, proof and heat, prices and wages); a character level that gives a skill point each time; a skill tree of 6 × 3 steps; a bag with a weight limit, dropping, a rucksack and books from the existing bookseller (Nurettin Bey). HUD level badge, K key and a bar button, journal "Karakter" and "Yetenekler" tabs.
+- **Saves:** `SAVE_VERSION` 9. By the owner's choice older lives are not carried over; loading one says so in plain words.
+- **Kept:** HUD element IDs and the `index.html` head (liveliness layer) unchanged; desktop and phone both tested.
+- **Proof:** tsc, eslint, `node --test` (100/100, 10 new in `tests/rpg.test.ts`), `build.mjs --check`, `bot.mjs` (new `rpg` check, phone creator and tree fit 390 px).
+- Native follow-up: no.

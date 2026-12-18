@@ -23,6 +23,7 @@ eskisinin yerine geçti: `/oyna/social-engine` adresi bu oyunu açar, dosyaları
 - **Tramvay:** Çarşı Sokağı boyunca beş durak; bilet ₺2,30, yolculuk birkaç oyun dakikası sürer, gece yarısı–06:00 arası sefer yok (`sim/tram.ts`).
 - **Mevsimler:** takvimden hesaplanır (`core/season.ts`). Erguvan, sonbahar yaprağı, çıplak dal ve kar olarak görünür; kışın sokakta kalan oyuncu üşür.
 - **Fotoğraf modu:** mola menüsünden; oyun durur, saat/hava/mevsim seçilir, kare PNG olarak kaydedilir. Dünyayı değiştirmez.
+- **Karakter:** yaratıcıda isim, geçmiş, iki huy ve nitelik puanları; altı nitelik (İrade, Beden, Zihin, Karizma, Sokak, Maske) yaptığın işle büyür; seviye atladıkça yetenek ağacında bir basamak açılır (**K**); çanta Bedenin kadar taşır.
 - **Görünüm:** düz üstten 3/4, piksel sanatı, koyu neon gece; cam HUD; mekâna girince çatı yavaşça kaybolur ve içerisi üstten görünür (3D görünüm 18 Aralık 2026'da kaldırıldı). Yakınlaştırma: +/− tuşları, haritanın yanındaki düğmeler, tekerlek ve trackpad.
 - **Sınama anahtarları (yalnızca `?qa=1`):** `__se.season(ay, gün)`, `__se.portraits()`, `__se.zoom()`.
 - **Boyut:** oyunun betiği ~0,34 MB; resim, ses ya da font dosyası yok. Derleme JS'i ve CSS'i küçültür.

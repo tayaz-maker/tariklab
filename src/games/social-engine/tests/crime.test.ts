@@ -219,19 +219,16 @@ test("the counters describe themselves, and the lawyer's office works through th
   assert.match(serviceView(w, "avukat").lines.map((l) => l.join(" ")).join("|"), /Kasten yaralama/);
 });
 
-test("a save from before the justice system opens with a clean file", () => {
+test("a save from before the character update is refused with a clear word; a current one keeps a clean file", () => {
   const w = createWorld(5);
   const old = JSON.parse(JSON.stringify(w)) as World;
   old.v = 6;
-  for (const k of ["heat", "charges", "trial", "remand", "lawyer", "surrendered", "racon", "rackets", "arrests", "served", "sold"]) delete (old.player.law as Record<string, unknown>)[k];
-  old.player.law.sabika = 2;
   const body = JSON.stringify(old);
-  const back = decodeSave(JSON.stringify({ game: "social-engine", v: 6, sum: hashStr(body), body }));
-  assert.equal(back.v, SAVE_VERSION);
-  assert.equal(back.player.law.sabika, 2, "the record is kept");
-  assert.equal(back.player.law.heat, 0);
+  // the owner chose a clean start for the role-playing update: older lives are not carried over
+  assert.throws(() => decodeSave(JSON.stringify({ game: "social-engine", v: 6, sum: hashStr(body), body })), /karakter güncellemesinden önceki/);
+  assert.equal(SAVE_VERSION, 9);
+  const back = decodeSave(encodeSave(w));
+  assert.equal(back.player.law.racon, 0);
   assert.deepEqual(back.player.law.charges, []);
-  assert.deepEqual(back.player.law.rackets, {});
-  assert.equal(back.player.home.tier, w.player.home.tier, "and nothing else is reset");
-  assert.equal(decodeSave(encodeSave(w)).player.law.racon, 0);
+  assert.equal(back.player.home.tier, w.player.home.tier);
 });

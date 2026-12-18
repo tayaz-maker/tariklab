@@ -659,11 +659,11 @@ test("markets wander for years without breaking, and version 3 saves gain an acc
   delete old.player.fin;
   old.v = 3;
   const body = JSON.stringify(old);
-  const back = decodeSave(JSON.stringify({ game: "social-engine", v: 3, sum: hashStr(body), body }));
-  assert.equal(back.v, 8);
-  assert.equal(back.player.fin.bank, 0);
-  assert.equal(back.eco.usd, 3.65);
-  stepMany(back, 4 * 60 * TPM);
+  // older lives are not carried over the character update (owner's choice): a clear word, not a crash
+  assert.throws(() => decodeSave(JSON.stringify({ game: "social-engine", v: 3, sum: hashStr(body), body })), /karakter güncellemesinden/);
+  assert.equal(w.player.fin.bank, 0);
+  assert.equal(w.eco.usd, 3.65);
+  stepMany(w, 4 * 60 * TPM);
 });
 
 /** Jump the clock to a minute of the day without simulating the hours between. */
@@ -997,17 +997,17 @@ test("the back door, the nights, the gun licence and every counter's view", () =
   for (let day = 40; day < 80; day++) if (dealerIn(day * DAY + hm(23))) nights++;
   assert.ok(nights >= 24 && nights <= 38, `the dealer shows up most nights (${nights}/40)`);
 
-  // version 4 saves gain empty pockets and a clean record
-  const old = JSON.parse(JSON.stringify(createWorld(12)));
+  // version 4 saves are refused; a new life starts with empty pockets and a clean record
+  const fresh = createWorld(12);
+  const old = JSON.parse(JSON.stringify(fresh));
   for (const k of ["inv", "body", "law", "bets", "bj", "poker", "held"]) delete old.player[k];
   delete old.over;
   old.v = 4;
   const body = JSON.stringify(old);
-  const back = decodeSave(JSON.stringify({ game: "social-engine", v: 4, sum: hashStr(body), body }));
-  assert.equal(back.v, 8);
-  assert.deepEqual(back.player.inv, {});
-  assert.equal(back.over, null);
-  stepMany(back, 60 * TPM);
+  assert.throws(() => decodeSave(JSON.stringify({ game: "social-engine", v: 4, sum: hashStr(body), body })), /Yeni bir hayat başlat/);
+  assert.deepEqual(fresh.player.inv, {});
+  assert.equal(fresh.over, null);
+  stepMany(fresh, 60 * TPM);
 });
 
 test("a home is rented, bought on a mortgage, let, sold, and lost when the instalments stop", () => {
@@ -1287,19 +1287,18 @@ test("a business earns by its owner's standing, pays its costs and tax, and can 
   setClock(o, 1, hm(22));
   assert.match(lifeAct(o, "daire", "zarf", 0), /hafta içi/);
 
-  const old = JSON.parse(JSON.stringify(createWorld(12)));
+  const fresh = createWorld(12);
+  const old = JSON.parse(JSON.stringify(fresh));
   for (const k of ["home", "props", "love", "biz"]) delete old.player[k];
   delete old.player.stats.maneviyat;
   delete old.player.fin.mortgage;
   delete old.eco.emlak;
   old.v = 5;
   const body = JSON.stringify(old);
-  const back = decodeSave(JSON.stringify({ game: "social-engine", v: 5, sum: hashStr(body), body }));
-  assert.equal(back.v, 8);
-  assert.equal(back.player.home.rent, RENT);
-  assert.equal(back.player.stats.maneviyat, 30);
-  assert.equal(back.eco.emlak, 1);
-  stepMany(back, 20 * DAY * TPM);
+  assert.throws(() => decodeSave(JSON.stringify({ game: "social-engine", v: 5, sum: hashStr(body), body })), /Yeni bir hayat başlat/);
+  assert.equal(fresh.player.home.rent, RENT);
+  assert.equal(fresh.eco.emlak, 1);
+  stepMany(fresh, 20 * DAY * TPM);
   assert.ok(Object.keys(SALES).length >= 6);
 });
 

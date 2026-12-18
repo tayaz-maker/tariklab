@@ -5,6 +5,7 @@ import { r2, tl } from "../core/money.ts";
 import { isWinter } from "../core/season.ts";
 import { bump, unwind } from "./stats.ts";
 import { hold } from "./vice.ts";
+import { payRate, train, wageRate } from "./rpg.ts";
 import { joinGame, say, isRaining } from "./npc.ts";
 import type { View } from "./finance.ts";
 import { COAL_MAX, hasFlu, heatingSeason, usesStove } from "./winter.ts";
@@ -33,16 +34,17 @@ export function groceryPrice(n: Npc): number {
 }
 export function buyGroceries(w: World, n: Npc): string {
   const p = w.player,
-    price = groceryPrice(n),
+    price = r2(groceryPrice(n) * payRate(p)),
     have = p.inv.erzak ?? 0;
   if (!price) return "Burada erzak satılmıyor.";
   if (have + GROCERY_MEALS > GROCERY_MAX) return "Dolabın dolu; önce elindekini pişir.";
   if (p.money < price) return "Paran çıkışmıyor galiba; sonra gel, konuşuruz.";
   p.money = r2(p.money - price);
   p.inv.erzak = have + GROCERY_MEALS;
-  w.tills[price === GROCERY_PRICE.pazar ? "pazar" : "bakkal"] = (w.tills[price === GROCERY_PRICE.pazar ? "pazar" : "bakkal"] ?? 0) + price;
+  const till = groceryPrice(n) === GROCERY_PRICE.pazar ? "pazar" : "bakkal";
+  w.tills[till] = (w.tills[till] ?? 0) + price;
   p.done.groceries = (p.done.groceries ?? 0) + 1;
-  return price === GROCERY_PRICE.pazar
+  return till === "pazar"
     ? `Fileni doldurdum: bulgur, mercimek, domates, biraz peynir, bir paket makarna. Bir haftaya yeter, afiyet olsun. (${GROCERY_MEALS} öğünlük erzak)`
     : `Al bakalım: pirinç, salça, yumurta, bir kalıp peynir. Pazardan pahalı ama kapında. (${GROCERY_MEALS} öğünlük erzak)`;
 }
@@ -59,6 +61,7 @@ export function cook(w: World): string {
   p.done.cooked = (p.done.cooked ?? 0) + 1;
   p.done.ate = (p.done.ate ?? 0) + 1;
   bump(p, "moral", 1.5);
+  train(w, "irade", 1); // a pot on the stove instead of the lokanta: thrift is a kind of will
   if (isWinter(m)) p.cold = 0;
   hold(w, "yemek", COOKED.minutes);
   return `Ocakta bir tencere ${["mercimek çorbası", "bulgur pilavı", "menemen", "taze fasulye", "makarna"][dayOf(m) % 5]} pişirdin. Ev yemeği gibisi yok.`;
@@ -79,13 +82,14 @@ export function helpAtMarket(w: World, n: Npc): string {
   p.done.marketDay = day;
   p.done.marketWork = (p.done.marketWork ?? 0) + 1;
   p.energy = Math.max(0, p.energy - MARKET_HAND.energy);
-  p.money = r2(p.money + MARKET_HAND.pay);
+  const pay = r2(MARKET_HAND.pay * wageRate(p));
+  p.money = r2(p.money + pay);
   bump(p, "guc", 0.8);
   bump(p, "taninirlik", 0.6);
   n.rel.player = Math.min(100, (n.rel.player ?? 0) + 5);
   say(w, m, `${p.name} bu sabah Salı pazarında ${n.title} ile tezgâh başında.`);
   hold(w, "pazar", MARKET_HAND.minutes);
-  return `${n.title} önlüğü uzattı. Kasaları indirdin, tartıyı kurdun, öğlene kadar bağırdın. Eline ${tl(MARKET_HAND.pay)} ve bir torba domates tutuşturdu.`;
+  return `${n.title} önlüğü uzattı. Kasaları indirdin, tartıyı kurdun, öğlene kadar bağırdın. Eline ${tl(pay)} ve bir torba domates tutuşturdu.`;
 }
 
 // ---- the bath-house ------------------------------------------------------------------------

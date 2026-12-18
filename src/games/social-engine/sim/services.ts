@@ -5,6 +5,7 @@ import { LIFE, lifeAct, lifeView } from "./life.ts";
 import { crimeAct, crimeView } from "./crime.ts";
 import { tramAct, tramView } from "./tram.ts";
 import { SELVILI, selviliAct, selviliView } from "./selvili.ts";
+import { snap, trainService } from "./rpg.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
 // tote, a back room. Each one describes itself as plain data (a View) and answers one action
@@ -13,7 +14,7 @@ import { SELVILI, selviliAct, selviliView } from "./selvili.ts";
 const MONEY = new Set(["atm", "banka", "kuyumcu"]);
 const CRIME = new Set(["suc", "avukat", "karakol"]);
 /** Which counter a counter's "back" button returns to. */
-export const PARENT: Record<string, string> = { avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat" };
+export const PARENT: Record<string, string> = { avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
 
 export function serviceView(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
@@ -21,7 +22,14 @@ export function serviceView(w: World, id: string): View {
   return CRIME.has(id) ? crimeView(w, id) : MONEY.has(id) ? financeView(w, id) : LIFE.has(id) ? lifeView(w, id) : nightView(w, id);
 }
 
+/** Do one thing at a counter; whatever came of it trains the attribute it used. */
 export function serviceAct(w: World, id: string, action: string, amount: number): string {
+  const before = snap(w.player),
+    said = act(w, id, action, amount);
+  trainService(w, id, before);
+  return said;
+}
+function act(w: World, id: string, action: string, amount: number): string {
   if (w.over) return "Artık yapılacak bir şey yok.";
   if (w.player.sleepUntil > 0) return "Şu an hiçbir şey yapacak hâlde değilsin.";
   if (id === "tramvay") return tramAct(w, action);

@@ -4,7 +4,9 @@ import { hash, rnd } from "../core/rng.ts";
 import { DAY, dateText, dayOf, dowOf, hm, minuteOf, todOf, clockText } from "../core/time.ts";
 import { num, r2, tl } from "../core/money.ts";
 import type { Action, Group, View } from "./finance.ts";
-import { bump } from "./stats.ts";
+import { bump, unwind } from "./stats.ts";
+import { venueAt } from "../world/map.ts";
+import { capacity, drop, hasPerk, loadText, payRate, room, train, weightOf } from "./rpg.ts";
 import { STUFF, armed, bodyLine, bustRoll, buyStuff, consume, cure, has, hold, withdrawal } from "./vice.ts";
 import { strayed } from "./life.ts";
 import { RACE_TIMES, ROULETTE, betHorse, blackjack, cardName, cardsText, handName, poker, racesOf, roulette } from "./gamble.ts";
@@ -89,7 +91,8 @@ export function nightAct(w: World, svc: string, id: string, amount: number): str
   const p = w.player,
     m = minuteOf(w);
   amount = Number.isFinite(amount) ? amount : 0;
-  if (svc === "canta") return id.startsWith("use:") ? consume(w, id.slice(4)) : "Kullanılacak bir şey seç.";
+  if (svc === "canta") return id.startsWith("use:") ? consume(w, id.slice(4)) : id.startsWith("at:") ? drop(w, id.slice(3)) : id === "oku" ? read(w) : "Kullanılacak bir şey seç.";
+  if (svc === "sahaf") return shopOpen(m) ? sahaf(w, id) : "Dükkân kapalı.";
   if (svc === "tekel") return tekelOpen(m) ? buyStuff(w, id.slice(4), "tekel") : "Saat 22:00'den sonra içki satışı yasak; bayi kapalı.";
   if (svc === "eczane") {
     if (!pharmacyOpen(m)) return "Eczane kapalı.";
@@ -135,20 +138,79 @@ export function nightAct(w: World, svc: string, id: string, amount: number): str
   return "Bu işlem burada yapılmıyor.";
 }
 
+// ---- the bag, and the second-hand bookseller who also sells rucksacks --------------------------------
+export const BOOK = { price: 14, sittings: 5 };
+export const RUCKSACK = 95;
+/** Read a sitting of the book in the bag: once a day, a little wiser and a little calmer. */
+function read(w: World): string {
+  const p = w.player,
+    day = dayOf(minuteOf(w));
+  if (!has(p, "kitap")) return "Yanında kitap yok. Sahaf Pasajı'nda Nurettin Bey'de bulunur.";
+  if (p.rpg.readDay === day) return "Bugün yeterince okudun; aklın başka yerde.";
+  if (p.seat === null && !venueAt(p.x, p.y)) return "Ayakta, sokak ortasında okunmaz. Bir banka otur ya da içeri gir.";
+  p.rpg.readDay = day;
+  p.done.kitapPage = (p.done.kitapPage ?? 0) + 1;
+  bump(p, "moral", 2);
+  unwind(p, day);
+  train(w, "zihin", 10);
+  if (p.done.kitapPage % BOOK.sittings === 0) {
+    if (--p.inv.kitap <= 0) delete p.inv.kitap;
+    p.done.kitap = (p.done.kitap ?? 0) + 1;
+    train(w, "irade", 4);
+    return "Son sayfayı da çevirdin. Bir kitap daha bitti; içinde bir şey yerine oturdu.";
+  }
+  return "Bir saat kadar okudun. Kafan dinlendi.";
+}
+function sahaf(w: World, id: string): string {
+  const p = w.player;
+  if (id === "kitap") {
+    const price = r2(BOOK.price * payRate(p));
+    if (p.money < price) return `${tl(price)} tutuyor.`;
+    const full = room(p, "kitap", 1);
+    if (full) return full;
+    p.money = r2(p.money - price);
+    p.inv.kitap = has(p, "kitap") + 1;
+    return `Nurettin Bey kitabı gazete kâğıdına sardı: "İyi okumalar." ${tl(price)} ödedin.`;
+  }
+  if (id === "canta") {
+    if (p.rpg.canta) return "Sırtında zaten bir çanta var.";
+    const price = r2(RUCKSACK * payRate(p));
+    if (p.money < price) return `${tl(price)} tutuyor.`;
+    p.money = r2(p.money - price);
+    p.rpg.canta = true;
+    return `Kalın brandadan, sağlam fermuarlı bir sırt çantası. Artık ${capacity(p)} kilo taşıyabilirsin.`;
+  }
+  return "Nurettin Bey gözlüğünün üstünden baktı: \"Ne arıyordun?\"";
+}
+
 const buyRow = (id: string): Action => ({ id: `buy:${id}`, label: `${STUFF[id].label} · ${tl(STUFF[id].price)}` });
 const pocket = (w: World): [string, string][] => [["Cebindeki", tl(w.player.money)]];
+
+/** What a thing in the bag is called. */
+const name = (k: string): string => STUFF[k]?.label.split(" (")[0] ?? ({ kondom: "Prezervatif", erzak: "Erzak", kitap: "Roman", yuzuk: "Tektaş yüzük" } as Record<string, string>)[k] ?? k;
 
 export function nightView(w: World, svc: string): View {
   const p = w.player,
     m = minuteOf(w);
-  if (svc === "canta") {
-    const lines: [string, string][] = Object.keys(p.inv).map((k) => [STUFF[k]?.label.split(" (")[0] ?? (k === "kondom" ? "Prezervatif" : k === "erzak" ? "Erzak · evde ocakta pişer" : k), `${p.inv[k]} ${STUFF[k]?.verb ? "kullanımlık" : k === "erzak" ? "öğünlük" : "adet"}`]);
-    const habits = Object.keys(p.body.dep).filter((k) => p.body.dep[k] >= 5).map((k): [string, string] => [`Alışkanlık · ${{ alkol: "içki", sigara: "sigara", esrar: "esrar", amfetamin: "hap", kokain: "kokain", eroin: "eroin", kumar: "kumar" }[k] ?? k}`, `${Math.round(p.body.dep[k])}/100${withdrawal(p, k, m) ? " · kriz" : ""}`]);
+  if (svc === "sahaf")
     return {
-      title: "Üstündekiler", sub: bodyLine(p, m) || "Ayıksın, aklın başında.", lines: lines.length ? lines : [["Cebin boş", "—"]],
+      title: "Sahaf Nurettin", sub: "Sahaf Pasajı, zemin kat. Pazartesiden cumartesiye 10:00–19:00. Rafta romanlar, şiir, eski ansiklopediler; köşede birkaç çanta.", lines: [...pocket(w), ["Yük", loadText(p)]],
+      closed: shopOpen(m) ? undefined : "Kapalı",
+      groups: shopOpen(m)
+        ? [{ title: "Raf", note: `Bir kitap ${BOOK.sittings} oturuşta biter. Günde bir kez, otururken ya da bir çatı altında okunur; Zihni ve İradeyi besler.`, actions: [{ id: "kitap", label: `Roman · ${tl(r2(BOOK.price * payRate(p)))}` }, { id: "canta", label: `Sırt çantası · ${tl(r2(RUCKSACK * payRate(p)))} · +8 kg`, off: p.rpg.canta ? "sırtında var" : undefined }] }]
+        : [],
+    };
+  if (svc === "canta") {
+    const lines: [string, string][] = Object.keys(p.inv).map((k) => [k === "erzak" ? "Erzak · evde ocakta pişer" : name(k), `${p.inv[k]} ${STUFF[k]?.verb ? "kullanımlık" : k === "erzak" ? "öğünlük" : "adet"}`]);
+    const habits = Object.keys(p.body.dep).filter((k) => p.body.dep[k] >= 5).map((k): [string, string] => [`Alışkanlık · ${{ alkol: "içki", sigara: "sigara", esrar: "esrar", amfetamin: "hap", kokain: "kokain", eroin: "eroin", kumar: "kumar" }[k] ?? k}`, `${Math.round(p.body.dep[k])}/100${withdrawal(p, k, m) ? " · kriz" : ""}`]);
+    const items = Object.keys(p.inv);
+    return {
+      title: "Üstündekiler", sub: bodyLine(p, m) || "Ayıksın, aklın başında.",
+      lines: [["Yük", `${loadText(p)}${p.rpg.canta ? " · sırt çantası" : ""}${hasPerk(p, "hamal") ? " · hamal sırtı" : ""}`], ...(lines.length ? lines : [["Cebin boş", "—"] as [string, string]])],
       groups: [
         ...(habits.length ? [{ title: "Beden", note: "Alışkanlık kullandıkça artar, uzak durdukça yavaş yavaş azalır. Kriz moralini, gücünü, ağır olanlarda sağlığını yer.", lines: habits, actions: [] }] : []),
-        { title: "Kullan", actions: Object.keys(p.inv).filter((k) => STUFF[k]?.verb).map((k) => ({ id: `use:${k}`, label: `${STUFF[k].label.split(" (")[0]}: ${STUFF[k].verb!.toLocaleLowerCase("tr")}` })) },
+        { title: "Kullan", actions: [...items.filter((k) => STUFF[k]?.verb).map((k) => ({ id: `use:${k}`, label: `${STUFF[k].label.split(" (")[0]}: ${STUFF[k].verb!.toLocaleLowerCase("tr")}` })), ...(has(p, "kitap") ? [{ id: "oku", label: "Kitap oku", off: p.rpg.readDay === dayOf(m) ? "bugün okudun" : undefined }] : [])] },
+        ...(items.length ? [{ title: "Bırak", note: `Çantan Beden'e göre taşır; şu an ${loadText(p)}. Bıraktığın şey geri gelmez. Üstünde kaçak bir şey yoksa aramada da bir şey çıkmaz.`, actions: items.map((k) => ({ id: `at:${k}`, label: `${name(k)} · ${(Math.round(weightOf(k) * p.inv[k] * 10) / 10).toLocaleString("tr-TR")} kg` })) }] : []),
       ],
     };
   }
@@ -194,7 +256,7 @@ export function nightView(w: World, svc: string): View {
     return {
       title: "Sahaf Pasajı", sub: "Çarşı Sokağı No: 12.", lines: [],
       groups: [
-        { title: "Zemin kat", actions: [{ id: "go:kuyumcu", label: "Sarraf Agop · kuyumcu & döviz bürosu" }, { id: "go:ganyan", label: "Ganyan Bayii · at yarışı" }, { id: "go:tekel", label: "Tekel Bayii · içki, sigara" }] },
+        { title: "Zemin kat", actions: [{ id: "go:sahaf", label: "Sahaf Nurettin · kitap, sırt çantası" }, { id: "go:kuyumcu", label: "Sarraf Agop · kuyumcu & döviz bürosu" }, { id: "go:ganyan", label: "Ganyan Bayii · at yarışı" }, { id: "go:tekel", label: "Tekel Bayii · içki, sigara" }] },
         { title: "Birinci kat", actions: [{ id: "go:banka", label: "Daramcık Bankası · Çarşı Şubesi" }, { id: "go:av", label: "Avcı Kemal · av bayii, ruhsat işleri" }, { id: "go:avukat", label: "Av. Selim Bey · hukuk bürosu" }, { id: "go:emlak", label: "Emlakçı Nevzat · kiralık, satılık" }, { id: "go:ticaret", label: "Mali Müşavir Saadet Hanım · iş kurma" }] },
       ],
     };
