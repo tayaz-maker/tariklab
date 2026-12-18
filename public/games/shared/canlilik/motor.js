@@ -29,8 +29,18 @@
     ? W.matchMedia("(prefers-reduced-motion: reduce)")
     : { matches: false };
   const now = () => (W.performance && W.performance.now ? W.performance.now() : Date.now());
-  const rand = (a, b) => a + Math.random() * (b - a);
-  const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
+  // The layer keeps its own random stream: games (and their seeded tests) own
+  // Math.random, and a decorative particle must never shift a gameplay roll.
+  let seed = (Date.now() ^ Math.floor(now() * 1000)) >>> 0 || 0x9e3779b9;
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) >>> 0;
+    let t = seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const rand = (a, b) => a + random() * (b - a);
+  const pickOne = (list) => list[Math.floor(random() * list.length)];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   function safe(fn) {
@@ -663,7 +673,7 @@
             const n = Math.round(rand(3, 7));
             flock.style.setProperty("--y", rand(8, 60).toFixed(1) + "%");
             flock.style.setProperty("--d", rand(14, 24).toFixed(1) + "s");
-            if (Math.random() < 0.5) flock.classList.add("is-back");
+            if (random() < 0.5) flock.classList.add("is-back");
             for (let i = 0; i < n; i += 1) {
               const bird = own("i", "cl-bird");
               bird.style.setProperty(
@@ -838,7 +848,7 @@
       return;
     }
     let total = options.reduce((sum, o) => sum + o.weight, 0);
-    let roll = Math.random() * total;
+    let roll = random() * total;
     let chosen = options[0];
     for (const option of options) {
       roll -= option.weight;

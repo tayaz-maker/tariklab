@@ -241,6 +241,7 @@ test("the layer stays out of the way: no input, no text in the page, no storage 
   );
   assert.match(motorSource, /setAttribute\(["']aria-hidden["'], ["']true["']\)/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.doesNotMatch(motorSource, /Math\.random\(/, "games own Math.random; the layer has its own stream");
   for (const file of profileFiles) {
     const source = readFileSync(new URL(file, DIR), "utf8");
     assert.doesNotMatch(
