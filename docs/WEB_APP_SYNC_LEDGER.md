@@ -2295,4 +2295,9 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Saves:** `SAVE_VERSION` 9. By the owner's choice older lives are not carried over; loading one says so in plain words.
 - **Kept:** HUD element IDs and the `index.html` head (liveliness layer) unchanged; desktop and phone both tested.
 - **Proof:** tsc, eslint, `node --test` (100/100, 10 new in `tests/rpg.test.ts`), `build.mjs --check`, `bot.mjs` (new `rpg` check, phone creator and tree fit 390 px).
+## 2026-12-19 — ADDICTED joins the live catalogue (10th live game)
+
+- **What it is:** a new single-page HTML5 game at `public/games/addicted/index.html` (`/oyna/addicted`, shelf "life"): an 18+ thirty-day addiction RPG in pixel art. Resist each evening or keep a functional mask; eleven addictions (including online betting), six attributes with use-based growth, levels and 18 skills, inventory, dice-checked choices, six story chains, four walkable-feel interiors (home, tavern, support centre, grocery), 16 cross-run achievements, light vibration in place of sound.
+- **Safety line:** real substance names and street slang, but no dosing, use-method or supply information; mixing is shown only as risk. The game opens with an 18+ gate, a strong-language toggle and support lines (112, 115 YEDAM).
+- **Wiring:** `src/lib/games.ts` (catalogue, shelf, `HTML5_SLUGS`), portal icon, EN/PL catalogue copy in `src/lib/i18n.ts` and `public/i18n/tlab-i18n.js`, credits page. Catalogue-count tests move from 21/9 to 22/10; `scripts/addicted.test.mjs` checks the page is offline, gated and dose-free. Saves stay in the game's own `addicted_*` localStorage keys.
 - Native follow-up: no.

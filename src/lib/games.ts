@@ -23,7 +23,7 @@ export const GAME_CATEGORIES: ReadonlyArray<{ id: GameCategory; slugs: readonly 
   // Territory, turf and state power: you grow and hold something on a map.
   { id: "strategy", slugs: ["cete-savaslari", "hanedanian", "racon", "fetret", "bukucu", "tc-sim-devlet", "esik"] },
   // One life, one building, one village, one hundred days: running people over time.
-  { id: "life", slugs: ["social-engine", "tc-sim", "tc-sim-boardworld", "apartman", "son-kasaba", "son-100-gun"] },
+  { id: "life", slugs: ["social-engine", "tc-sim", "tc-sim-boardworld", "apartman", "addicted", "son-kasaba", "son-100-gun"] },
   // Read the record, connect the evidence, decide.
   { id: "dossier", slugs: ["kayip-telefon", "ihtilal"] },
   // Short table sessions: the two card duels and the four classic board and puzzle games.
@@ -50,6 +50,7 @@ export const HTML5_SLUGS = [
   "ihtilal",
   "esik",
   "fetret",
+  "addicted",
 ] as const;
 
 export type Html5Slug = (typeof HTML5_SLUGS)[number];
@@ -113,6 +114,15 @@ export const GAMES: CatalogGame[] = [
     href: "/oyna/fetret",
     icon: "fetret",
     meta: { genre: "Tarihî strateji", pace: "1-2 saat", accent: "#a8802a", badge: "Yeni" },
+  },
+  {
+    slug: "addicted",
+    title: "ADDICTED",
+    subtitle: "18+ · Otuz gün, bir bağımlılık. Direnecek misin, yoksa maskeyi mi taşıyacaksın? Kimse bilmeyecek; ta ki bilene kadar.",
+    status: "live",
+    href: "/oyna/addicted",
+    icon: "addicted",
+    meta: { genre: "Hayat · RPG · 18+", pace: "30 gün · 1-2 saat", accent: "#c95a9a", badge: "Yeni" },
   },
   {
     slug: "tc-sim",

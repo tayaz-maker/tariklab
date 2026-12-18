@@ -282,6 +282,7 @@ export const CATALOG_EN: Record<string, { title: string; subtitle: string }> = {
     title: "FETRET 1402-1413",
     subtitle: "After Ankara the throne stands empty. Four princes, eleven years; one remains. Game in Turkish.",
   },
+  addicted: { title: "ADDICTED", subtitle: "18+ · Thirty days, one addiction. Resist, or keep the mask on? Nobody will know, until they do. Game in Turkish." },
   "tc-sim": { title: "TC SIM", subtitle: "Classic TC SIM: one life that starts at 18 in Istanbul. Weekly choices, years of fallout." },
   "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Three cities, 31 real districts. Find work, rent a home, meet people; build a life hour by hour." },
   bukucu: {
@@ -330,6 +331,7 @@ export const CATALOG_PL: Record<string, { title: string; subtitle: string }> = {
   hanedanian: { title: "HANEDANIAN", subtitle: "Od jednej osady do wielkiej dynastii. Czytaj mapę, buduj przyszłość." },
   racon: { title: "Racon Manager", subtitle: "Ludzie umierają. Imię zostaje." },
   fetret: { title: "FETRET 1402-1413", subtitle: "Po Ankarze tron stoi pusty. Czterech książąt, jedenaście lat; zostaje jeden. Gra po turecku." },
+  addicted: { title: "ADDICTED", subtitle: "18+ · Trzydzieści dni, jedno uzależnienie. Opierać się czy nosić maskę? Nikt się nie dowie, dopóki się nie dowie. Gra po turecku." },
   "tc-sim": { title: "TC SIM", subtitle: "Klasyczny TC SIM: jedno życie od 18. roku życia w Stambule. Tygodniowe wybory, lata konsekwencji." },
   "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Trzy miasta, 31 prawdziwych dzielnic. Znajdź pracę, wynajmij dom, poznaj ludzi; buduj życie godzina po godzinie." },
   bukucu: { title: "Son Mahalle Bükücü", subtitle: "Stambułskie akty własności. Kto trzyma dzielnicę, ten nią rządzi. Pieniądze w TL." },
