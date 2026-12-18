@@ -2284,3 +2284,7 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Home menu:** cards rise in reading order once, a faint light passes over them now and then and on hover; the wordmark catches the sun; a single-line "Şu an / Right now / Teraz" line under the lab title rotates through the nine live games (TR source in `portal-home.tsx`, EN/PL in `i18n.ts`) and links to each; it pauses on hover/focus and stays still under reduced motion. Card routes moved into one `GameLink` helper; layout, categories and links are unchanged.
 - **Sources (`credits.html`):** the same living landscape (`data-auto`), the page and its sections rise in order, a gold line runs along the top edge, catalog rows and links answer hover. EN/PL repaint keeps working.
 - **Tests:** `scripts/portal-manzara.test.mjs` (presentation-only guarantees, wiring on both pages, TR/EN/PL completeness of the right-now line, one-line rule and reduced motion).
+
+### 2026-12-19 — Publication note (#454 living home page and Sources)
+
+- Main `4610a80` (#452) published the liveliness layer (#447, #450) to both hosts; live `motor.js`/`sahne.js` bytes equal main and the Cloudflare production acceptance run for `4610a80` passed. #454 (`d2cd440`) routes the full CI, which outlasts the Workers build's release-wait budget, so this docs-only merge publishes the same verified tree; the release guard still requires this exact SHA's ci, TC job-start and Boardworld runs to pass.
