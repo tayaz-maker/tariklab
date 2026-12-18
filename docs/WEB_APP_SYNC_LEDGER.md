@@ -2267,6 +2267,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** tsc, eslint, `node --test` (90/90), `build.mjs --check`, `bot.mjs` (all checks true) pass; before/after shots from the same spots in the PR; frame draw median 63 ms → 13 ms in headless Chrome; script 338,717 → 331,455 bytes.
 - Native follow-up: no.
 
+## 2026-12-18 — Liveliness 2.0: living scenes, speech, coins, mood ("canlılık 2.0")
+
+- **What it is:** the shared liveliness layer (`public/games/shared/canlilik/`) gains `sahne.js`, small canvas scenes painted behind existing page headers, and new feedback in `motor.js`/`canlilik.css`. Still presentation-only: no game state, save, text content or audio is written; every added node is `pointer-events:none` and `aria-hidden`. Layouts are unchanged: a scene is an absolutely positioned canvas under its host's content (`z-index:-1` inside an isolated host), never changes height, alignment or text; scenes stay off below each profile's `minWidth` (phones keep today's look) and under `prefers-reduced-motion` they only redraw when their state changes.
+- **Scenes:** Apartman (the estate at night: lit windows follow trust, weather follows the week), Son Köy (the village: season, wet months, lit houses follow population; masked away from the title), Racon (the street café: neon, wet nights, police heat), TC SIM (İstanbul/Ankara/İzmir by the week's season, weather and the hour), Çete Savaşları (a dim street under the HUD). People walk, birds and cars pass; scene people speak in short bubbles drawn inside the canvas, in the free part of the strip only.
+- **Feedback:** click sparks; coins fly in/out when money changes (akçe tone in FETRET); a soft red heartbeat vignette when a game's vital numbers run low and a warm glow when things go well; a short hit flash on big losses; resident/character speech bubbles in Apartman, Hanedanian and Boardworld anchored to their own cards. FETRET and Çete keep no bubbles over their text.
+- **Tests:** `scripts/canlilik.test.mjs` also checks scene types, bubble lines in TR/EN/PL and that `sahne.js` never touches game state or `Math.random`.
+
 ## 2026-12-18 — FETRET: livelier game (flowing time, moving map, visible rivals, more events)
 
 - **Time:** with no saved speed the clock opens at speed 2 (one day per second; speed 1 spread a season over three minutes). When the clock stopped for a decision, a battle report or an opened window, it resumes 0.7 s after that is done; the player's own pause, leaving the tab and attention stops (season summary, enemy at the border, siege result) do not resume. The play button pulses while the clock is paused and nothing blocks it.
