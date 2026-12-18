@@ -8,9 +8,9 @@ import { ferryAt } from "../sim/ferry.ts";
 import { tramCar } from "../sim/tram.ts";
 import type { Target } from "../sim/player.ts";
 import { PAL, daylight } from "./palette.ts";
-import { type Ctx, box, px, py, ellipse, rrect, rgba } from "./iso.ts";
+import { type Ctx, GY, TS, box, px, py, ellipse, rrect, rgba } from "./iso.ts";
 import { paintGround, paintFarGround } from "./ground.ts";
-import { AWNINGS, STYLES, type Sprite, backdropStyle, drawAwning, drawInterior, heightOf, paintBuilding, setRoofSnow } from "./buildings.ts";
+import { AWNINGS, STYLES, type Sprite, backdropStyle, chimneyTop, drawAwning, drawInterior, drawRoomSigns, heightOf, paintBuilding, setRoofSnow } from "./buildings.ts";
 import { FERRY, type Decor, drawBoat, drawBollard, drawDecor, drawFerry, drawPigeon, drawProp, drawRug, setMarket, setSeason } from "./props.ts";
 import { marketOpen } from "../sim/selvili.ts";
 import { drawCat, drawPerson } from "./people.ts";
@@ -31,24 +31,8 @@ export type Frame = {
   quiet?: boolean;
 };
 
-type Node = {
-  box: boolean;
-  x: number;
-  y: number;
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-  d: number;
-  under: boolean;
-  sx0: number;
-  sy0: number;
-  sx1: number;
-  sy1: number;
-  draw: () => void;
-  mark: number;
-  deps: Node[];
-};
+/** Something to draw, and how far down the screen its foot stands: the scene is drawn from the back (north) to the front. */
+type Node = { d: number; draw: () => void };
 
 const CHUNK = 512;
 const SHOP_HOURS: Record<string, [number, number]> = {
@@ -92,7 +76,7 @@ for (const gx of [-19, -12, -5]) for (const gy of [4, 11, 18]) BACKDROP.push({ i
 // east of Selvili: tall blocks behind the street, but only low sheds and workshops south of it, where the
 // camera looks across them at the square and the pitch (a tall block there hid the east end of the map)
 for (const gx of [W + 1, W + 8, W + 15]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `be${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: gy === 4 ? 4 + Math.floor(hash(gx, gy, 7) * 4) : 1 + Math.floor(hash(gx, gy, 7) * 2) });
-BACKDROP.sort((a, b) => a.x1 + a.y1 - b.x1 - b.y1);
+BACKDROP.sort((a, b) => a.y1 - b.y1);
 
 export const CRIES: Record<string, string[]> = {
   "w.simit": ["Simiiit! Taze simit!", "Sıcak simit, çıtır simit!", "Simitçi geldi!"],
@@ -104,18 +88,30 @@ export const CRIES: Record<string, string[]> = {
 
 const isSea = (x: number, y: number): boolean => (inMap(x, y) ? tileAt(x, y) === T.SEA : y >= 27 || (x >= CANAL[0] && x < CANAL[1]));
 
+/** One pixel of the picture is this many CSS pixels: the whole scene is drawn small and scaled up without smoothing. */
+export const PIXEL = 2;
+
 export function createRenderer(canvas: HTMLCanvasElement) {
-  // a canvas with alpha, although this view paints every pixel: the same canvas becomes the 3D view's
-  // transparent overlay if the player switches pictures mid-game, and a context's alpha cannot be changed later
-  const c = canvas.getContext("2d")! as Ctx;
+  // the scene is painted into a small canvas, one of its pixels to PIXEL × PIXEL CSS pixels, and laid on the page
+  // canvas without smoothing: pixel art, and a sixteenth of the pixels to fill on a Retina screen. Speech, prices
+  // and marks are lettered over it at the screen's own resolution so they stay readable.
+  const mc = canvas.getContext("2d")!,
+    art = document.createElement("canvas"),
+    c = art.getContext("2d")! as Ctx;
   const lm = document.createElement("canvas"),
     lc = lm.getContext("2d")!,
+    // the pools of light alone, on black: multiplied into the map below and also added to the picture
+    pm = document.createElement("canvas"),
+    pc = pm.getContext("2d")!,
     warm = document.createElement("canvas"),
     dusk = document.createElement("canvas");
   let grain: CanvasPattern | null = null;
   let Wp = 0,
     Hp = 0,
+    aw = 0,
+    ah = 0,
     dpr = 1,
+    K = 2,
     rs = 0;
   let lastSeason = "";
   const chunks = new Map<string, HTMLCanvasElement>(),
@@ -125,25 +121,32 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     ghost: Record<string, number> = {},
     treeFade: Record<number, number> = {};
   let lastT = 0;
+  // where the last frame put the world on the page: for turning a click into a place
+  let pickOx = 0,
+    pickOy = 0,
+    pickS = 1;
 
   function resize(): void {
     dpr = Math.min(2, window.devicePixelRatio || 1);
+    K = PIXEL * dpr;
     Wp = Math.max(320, Math.floor(canvas.clientWidth * dpr));
     Hp = Math.max(240, Math.floor(canvas.clientHeight * dpr));
     canvas.width = Wp;
     canvas.height = Hp;
-    lm.width = Math.ceil(Wp / 4);
-    lm.height = Math.ceil(Hp / 4);
+    aw = art.width = Math.ceil(Wp / K);
+    ah = art.height = Math.ceil(Hp / K);
+    pm.width = lm.width = Math.ceil(aw / 2);
+    pm.height = lm.height = Math.ceil(ah / 2);
     // the grade, painted once for this size: warm where the eye rests and cool towards the top and bottom...
-    warm.width = dusk.width = Math.ceil(Wp / 2);
-    warm.height = dusk.height = Math.ceil(Hp / 2);
+    warm.width = dusk.width = aw;
+    warm.height = dusk.height = ah;
     const gw = warm.width,
       gh = warm.height,
       wc = warm.getContext("2d")!,
       dc = dusk.getContext("2d")!;
     const lin = wc.createLinearGradient(0, 0, 0, gh);
-    lin.addColorStop(0, "rgba(40, 90, 120, 0.16)");
-    lin.addColorStop(1, "rgba(20, 40, 70, 0.2)");
+    lin.addColorStop(0, "rgba(70, 40, 140, 0.18)");
+    lin.addColorStop(1, "rgba(20, 40, 90, 0.2)");
     wc.fillStyle = lin;
     wc.fillRect(0, 0, gw, gh);
     const oval = (g: CanvasRenderingContext2D, rx: number, ry: number, stops: [number, string][]): void => {
@@ -156,9 +159,9 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       g.fillRect(-2, -2, 4, 4);
       g.restore();
     };
-    oval(wc, 1.2, 0.9, [[0, "rgba(255, 214, 160, 0.2)"], [0.55, "rgba(255, 214, 160, 0)"]]);
+    oval(wc, 1.2, 0.9, [[0, "rgba(255, 200, 170, 0.16)"], [0.55, "rgba(255, 200, 170, 0)"]]);
     // ...and corners that fall away
-    oval(dc, 0.7071, 0.7637, [[0, "rgba(8, 12, 22, 0)"], [0.55, "rgba(8, 12, 22, 0)"], [1, "rgba(8, 12, 22, 0.42)"]]);
+    oval(dc, 0.7071, 0.7637, [[0, "rgba(8, 6, 20, 0)"], [0.55, "rgba(8, 6, 20, 0)"], [1, "rgba(8, 6, 20, 0.5)"]]);
   }
 
   /**
@@ -168,17 +171,15 @@ export function createRenderer(canvas: HTMLCanvasElement) {
   function grade(): void {
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = "soft-light";
-    c.drawImage(warm, 0, 0, Wp, Hp);
+    c.drawImage(warm, 0, 0);
     c.globalCompositeOperation = "overlay";
-    c.globalAlpha = 0.16;
+    c.globalAlpha = 0.1;
     grain ??= c.createPattern(grainTile(), "repeat");
     c.fillStyle = grain ?? "#808080";
-    c.scale(dpr, dpr);
-    c.fillRect(0, 0, Wp / dpr + 1, Hp / dpr + 1);
-    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillRect(0, 0, aw, ah);
     c.globalAlpha = 1;
     c.globalCompositeOperation = "source-over";
-    c.drawImage(dusk, 0, 0, Wp, Hp);
+    c.drawImage(dusk, 0, 0);
   }
 
   function sprite(b: Building, backdrop: boolean): Sprite {
@@ -195,8 +196,9 @@ export function createRenderer(canvas: HTMLCanvasElement) {
 
   function draw(w: World, view: View, t: number, f: Frame): void {
     if (!Wp) resize();
-    const S = view.zoom * dpr;
-    const wantRs = Math.min(3, Math.max(1, Math.ceil(S * 2) / 2));
+    // world pixels to picture pixels; sprites and ground are painted at the next quarter step up and scaled down
+    const S = (view.zoom * dpr) / K;
+    const wantRs = Math.min(2, Math.max(0.5, Math.ceil(S * 4) / 4));
     if (wantRs !== rs) {
       rs = wantRs;
       chunks.clear();
@@ -222,13 +224,16 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       setRoofSnow(season[3]);
     }
     setSeason(season);
-    const camX = px(view.x, view.y),
-      camY = py(view.x, view.y) - 26;
-    const vx0 = camX - Wp / 2 / S,
-      vy0 = camY - Hp / 2 / S,
-      vw = Wp / S,
-      vh = Hp / S;
-    const world = () => c.setTransform(S, 0, 0, S, Wp / 2 - camX * S, Hp / 2 - camY * S);
+    // the camera keeps to whole picture pixels, so the pixels do not swim as it moves
+    const camX = Math.round(px(view.x) * S) / S,
+      camY = Math.round((py(0, view.y) - 22) * S) / S;
+    const vx0 = camX - aw / 2 / S,
+      vy0 = camY - ah / 2 / S,
+      vw = aw / S,
+      vh = ah / S;
+    const ox = Math.round(aw / 2 - camX * S),
+      oy = Math.round(ah / 2 - camY * S);
+    const world = () => c.setTransform(S, 0, 0, S, ox, oy);
     const onScreen = (x0: number, y0: number, x1: number, y1: number) => x1 > vx0 && x0 < vx0 + vw && y1 > vy0 && y0 < vy0 + vh;
 
     // ---- sea ----------------------------------------------------------------------------
@@ -239,18 +244,20 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     sea.addColorStop(0, PAL.seaMid);
     sea.addColorStop(1, PAL.seaDeep);
     c.fillStyle = sea;
-    c.fillRect(0, 0, Wp, Hp);
+    c.fillRect(0, 0, aw, ah);
     world();
-    const tx0 = Math.floor((vx0 / 32 + vy0 / 16) / 2) - 1,
-      tx1 = Math.ceil(((vx0 + vw) / 32 + (vy0 + vh) / 16) / 2) + 1;
+    const tx0 = Math.floor(vx0 / TS) - 1,
+      tx1 = Math.ceil((vx0 + vw) / TS) + 1,
+      ty0 = Math.floor(vy0 / GY) - 1,
+      ty1 = Math.ceil((vy0 + vh) / GY) + 2;
     c.lineWidth = 1.1;
     c.lineCap = "round";
     for (let i = tx0; i <= tx1; i++)
-      for (let j = Math.floor((vy0 / 16 - (vx0 + vw) / 32) / 2) - 1; j <= Math.ceil(((vy0 + vh) / 16 - vx0 / 32) / 2) + 1; j++) {
+      for (let j = ty0; j <= ty1; j++) {
         if ((i + j * 3) & 1 || !isSea(i, j)) continue;
         const hsh = hash(i, j, 11),
-          X = px(i + 0.5 + Math.sin(t / 2600 + hsh * 6) * 0.3, j + 0.5),
-          Y = py(i + 0.5, j + 0.5) + 14;
+          X = px(i + 0.5 + Math.sin(t / 2600 + hsh * 6) * 0.3),
+          Y = py(0, j + 0.5) + 14;
         if (X < vx0 - 20 || X > vx0 + vw + 20 || Y < vy0 - 10 || Y > vy0 + vh + 10) continue;
         c.strokeStyle = `rgba(214,240,238,${0.07 + 0.15 * (0.5 + 0.5 * Math.sin(t / 900 + hsh * 6.28))})`;
         c.beginPath();
@@ -271,7 +278,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         const k = ((i % 9) + (t % 90) / 90) / 9;
         c.strokeStyle = `rgba(225,236,246,${0.5 * (1 - k)})`;
         c.beginPath();
-        c.ellipse(px(gx, gy), py(gx, gy) + (isSea(Math.floor(gx), Math.floor(gy)) ? 14 : 0), 2 + k * 9, 1 + k * 4.5, 0, 0, Math.PI * 2);
+        c.ellipse(px(gx), py(0, gy) + (isSea(Math.floor(gx), Math.floor(gy)) ? 14 : 0), 2 + k * 9, 1.5 + k * 6.7, 0, 0, Math.PI * 2);
         c.stroke();
       }
     }
@@ -281,24 +288,17 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     for (const b of VENUES) {
       const goal = pv === b ? 1 : 0,
         cur = cut[b.id] ?? 0;
-      cut[b.id] = cur + Math.max(-dt / 260, Math.min(dt / 260, goal - cur));
+      // the roof lifts slowly as the player steps in, and settles back as slowly
+      cut[b.id] = cur + Math.max(-dt / 900, Math.min(dt / 900, goal - cur));
     }
-    // a block standing between the camera and the room the player is in turns to glass
+    // a block standing in front of the room the player is in, or of the player out of doors, turns to glass
     for (const b of BUILDINGS) {
-      let hides = !!pv && b !== pv && (b.y0 >= pv.y1 - 0.01 || b.x0 >= pv.x1 - 0.01) && px(b.x0, b.y1) < px(pv.x1, pv.y0) && px(b.x1, b.y0) > px(pv.x0, pv.y1) && py(b.x0, b.y0) - heightOf(b) - 60 < py(pv.x1, pv.y1);
-      // out of doors too: a player who walks behind a block (a back alley, a side street) must stay in sight
+      const top = py(0, b.y0) - heightOf(b) - 14;
+      let hides = !!pv && b !== pv && b.y1 > pv.y1 + 0.01 && b.x0 < pv.x1 && b.x1 > pv.x0 && top < py(0, pv.y1);
       if (!pv && f.showPlayer) {
         const X = w.player.x,
-          Y = w.player.y,
-          sx = px(X, Y),
-          h = heightOf(b);
-        if (X < b.x1 && Y < b.y1 && (X <= b.x0 + 0.01 || Y <= b.y0 + 0.01) && sx > px(b.x0, b.y1) && sx < px(b.x1, b.y0)) {
-          // the roof line at the player's column: the two back edges of the roof
-          const corner = px(b.x0, b.y0),
-            u = sx < corner ? (sx - px(b.x0, b.y1)) / (corner - px(b.x0, b.y1)) : (sx - corner) / (px(b.x1, b.y0) - corner),
-            top = sx < corner ? py(b.x0, b.y1, h) + (py(b.x0, b.y0, h) - py(b.x0, b.y1, h)) * u : py(b.x0, b.y0, h) + (py(b.x1, b.y0, h) - py(b.x0, b.y0, h)) * u;
-          hides = py(X, Y, 30) > top;
-        }
+          Y = w.player.y;
+        hides = Y < b.y1 - 0.02 && X > b.x0 - 0.3 && X < b.x1 + 0.3 && py(0, Y) - 36 > top;
       }
       const cur = ghost[b.id] ?? 0;
       ghost[b.id] = cur + Math.max(-dt / 260, Math.min(dt / 260, (hides ? 1 : 0) - cur));
@@ -319,7 +319,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       if (p.k !== "tree") continue;
       const tx = Math.floor(p.x) + 0.5,
         ty = Math.floor(p.y) + 0.5;
-      const hides = seen.some(([X, Y]) => tx + ty > X + Y + 0.2 && Math.abs(px(tx, ty) - px(X, Y)) < 50 && py(X, Y, 24) > py(tx, ty, 132) && py(X, Y, 24) < py(tx, ty, 34));
+      const hides = seen.some(([X, Y]) => ty > Y + 0.1 && Math.abs(tx - X) < 1.4 && py(0, Y, 24) > py(0, ty, 132) && py(0, Y, 24) < py(0, ty, 30));
       const cur = treeFade[i] ?? 0;
       treeFade[i] = cur + Math.max(-dt / 220, Math.min(dt / 220, (hides ? 1 : 0) - cur));
     }
@@ -327,7 +327,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     // ---- lit windows: painted with the building, kept bright by the light map -------------
     const tmNow = todOf(m),
       today = dayOf(m),
-      glows: [number, number, number, number][] = [];
+      glows: [number, number, number, number][] = [],
+      neons: [number, number, number, string, number][] = [];
     const home: Record<string, number> = {};
     if (dark > 0.08) for (const n of w.npcs) if (n.hidden && n.hidden !== "away" && n.hidden !== "tramvay" && n.act.type !== "sleep") home[n.hidden] = (home[n.hidden] ?? 0) + 1;
     const evening = tmNow >= hm(18) || tmNow < hm(0, 30) ? 0.22 : tmNow < hm(2) ? 0.07 : 0.02;
@@ -344,8 +345,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         const gx = (pts[0] + pts[4]) / 2,
           gy = (pts[1] + pts[5]) / 2;
         // no halo for a window that another block stands in front of
-        if (BUILDINGS.some((m2) => m2 !== b && (backdrop || m2.x0 >= b.x1 - 0.01 || m2.y0 >= b.y1 - 0.01) && gx > px(m2.x0, m2.y1) && gx < px(m2.x1, m2.y0) && gy < py(m2.x1, m2.y1) && gy > py(m2.x0, m2.y0) - heightOf(m2) - 40)) return;
-        glows.push([gx, gy, backdrop ? 15 : 24, k]);
+        if (BUILDINGS.some((m2) => m2 !== b && (backdrop || m2.y1 > b.y1 + 0.01) && gx > px(m2.x0) && gx < px(m2.x1) && gy < py(0, m2.y1) && gy > py(0, m2.y0) - heightOf(m2))) return;
+        glows.push([gx, gy, backdrop ? 12 : 18, k]);
       };
       const res = s.wins.filter((q) => !q.shop);
       const athome = isHome(b.id) && pv === b ? 0 : (home[b.id] ?? 0);
@@ -356,6 +357,19 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const hours = SHOP_HOURS[b.id];
       const open = b.venue ? b.id !== "marti" && isOpenAt(b.id, tmNow) : !!hours && tmNow >= hours[0] && tmNow < hours[1];
       for (const q of s.wins) if (q.shop && (open || q.k === 900)) shine(q.pts, q.k === 900 ? "#8dffb4" : "#ffdf9c");
+      // neon: the signs light up at dusk and burn all night; a closed shop's sign is off, the chemist's cross never
+      if (s.lit && !backdrop) {
+        const nk = Math.min(1, dark * 2.2);
+        c.globalAlpha = nk * (open || b.venue || !hours ? 1 : 0.18);
+        c.drawImage(s.lit, s.ox, s.oy, s.w, s.h);
+        // and again added on top, so the tubes burn brighter than anything painted
+        c.globalCompositeOperation = "lighter";
+        c.globalAlpha *= 0.6;
+        c.drawImage(s.lit, s.ox, s.oy, s.w, s.h);
+        c.globalCompositeOperation = "source-over";
+        c.globalAlpha = 1;
+        for (const n of s.neon) neons.push([n.x + n.w / 2, n.y + n.h / 2 + 24, Math.max(60, n.w * 1.1), n.col, nk * (open || b.venue || !hours || n.col === "#3ddc84" ? 1 : 0.18)]);
+      }
     };
 
     // shallows along the walls, sun glitter, far sails, buoys and lamp reflections
@@ -437,11 +451,11 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       for (const p of PROPS) {
         if (p.k !== "lamp" || !(p.y > 24 || p.x > 42)) continue;
         const south = p.y > 24,
-          rx = south ? p.x + 1.4 : 46.2,
-          ry = south ? 28.4 : p.y + 1.4;
+          rx = south ? p.x : 46.2,
+          ry = south ? 27.3 : p.y + 0.4;
         for (let k = 0; k < 5; k++) {
-          const X = px(rx + k * 0.42, ry + k * 0.42) + Math.sin(t / 300 + k * 1.9 + p.x) * 2.2,
-            Y = py(rx + k * 0.42, ry + k * 0.42) + 14;
+          const X = px(rx) + Math.sin(t / 300 + k * 1.9 + p.x) * 2.2,
+            Y = py(0, ry + k * 0.32) + 14;
           c.fillStyle = `rgba(255,205,130,${(0.5 - k * 0.08) * dark})`;
           c.fillRect(X - 7 + k, Y, 14 - k * 2, 1.6);
         }
@@ -451,14 +465,14 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     paintFarGround(c);
     for (const b of BACKDROP) {
       const hgt = heightOf(b) + 80;
-      if (!onScreen(px(b.x0, b.y1) - 30, py(b.x0, b.y0) - hgt, px(b.x1, b.y0) + 30, py(b.x1, b.y1) + 10)) continue;
+      if (!onScreen(px(b.x0) - 30, py(0, b.y0) - hgt, px(b.x1) + 30, py(0, b.y1) + 10)) continue;
       const s = sprite(b, true);
       c.drawImage(s.canvas, s.ox, s.oy, s.w, s.h);
       lightUp(b, s, true);
     }
     for (let gy = Math.floor(vy0 / CHUNK); gy <= Math.floor((vy0 + vh) / CHUNK); gy++)
       for (let gx = Math.floor(vx0 / CHUNK); gx <= Math.floor((vx0 + vw) / CHUNK); gx++) {
-        if (gx * CHUNK > px(W, 0) || (gx + 1) * CHUNK < px(0, H) || gy * CHUNK > py(W, H) + 20 || (gy + 1) * CHUNK < 0) continue;
+        if (gx * CHUNK > px(W) || (gx + 1) * CHUNK < 0 || gy * CHUNK > py(0, H) + 20 || (gy + 1) * CHUNK < 0) continue;
         const key = `${gx},${gy}`;
         let ch = chunks.get(key);
         if (!ch) {
@@ -481,9 +495,9 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         const u = i / n,
           x = ax + (bx - ax) * u,
           y = ay + (by - ay) * u;
-        const Y = py(x, y) + 16.5 + Math.sin(t / 620 + i * 1.3) * 1.3;
-        if (i) c.lineTo(px(x, y), Y);
-        else c.moveTo(px(x, y), Y);
+        const Y = py(0, y) + 14.5 + Math.sin(t / 620 + i * 1.3) * 1.3;
+        if (i) c.lineTo(px(x), Y);
+        else c.moveTo(px(x), Y);
       }
       c.stroke();
     };
@@ -498,9 +512,10 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     // ---- sun shadows: one path, filled once, so overlapping shadows never double up ----------
     const sunP = (tod - 360) / 825,
       sunK = Math.max(0, Math.min(1, Math.min(sunP, 1 - sunP) * 9)) * (raining ? 0.1 : w.weather.kind === "cloudy" ? 0.55 : 1);
+    // the sun stands in the south: shadows fall away from the camera, to the west in the morning and the east at evening
     const shLen = 0.011 + 0.03 * (2 * sunP - 1) ** 2,
       shX = (2 * sunP - 1) * shLen * 1.15,
-      shY = shLen * 0.55;
+      shY = -shLen * 0.45;
     const castBox = (x0: number, y0: number, x1: number, y1: number, hgt: number) => {
       const dx = shX * hgt,
         dy = shY * hgt;
@@ -519,18 +534,18 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         upper.push(p);
       }
       const hull = [...lower.slice(0, -1), ...upper.slice(0, -1)]; // counter-clockwise in tile space = clockwise on screen
-      hull.forEach(([x, y], i) => (i ? c.lineTo(px(x, y), py(x, y)) : c.moveTo(px(x, y), py(x, y))));
+      hull.forEach(([x, y], i) => (i ? c.lineTo(px(x), py(0, y)) : c.moveTo(px(x), py(0, y))));
       c.closePath();
     };
     const castDisc = (x: number, y: number, r: number, hgt: number) => {
-      const X = px(x + shX * hgt, y + shY * hgt),
-        Y = py(x + shX * hgt, y + shY * hgt);
-      c.moveTo(X + r * 45, Y);
-      c.ellipse(X, Y, r * 45, r * 22.6, 0, 0, Math.PI * 2);
+      const X = px(x + shX * hgt),
+        Y = py(0, y + shY * hgt);
+      c.moveTo(X + r * TS, Y);
+      c.ellipse(X, Y, r * TS, r * GY, 0, 0, Math.PI * 2);
     };
     if (sunK > 0.02) {
       c.beginPath();
-      for (const b of BACKDROP) if (onScreen(px(b.x0, b.y1) - 300, py(b.x0, b.y0) - 60, px(b.x1, b.y0) + 300, py(b.x1, b.y1) + 200)) castBox(b.x0, b.y0, b.x1, b.y1, heightOf(b));
+      for (const b of BACKDROP) if (onScreen(px(b.x0) - 300, py(0, b.y0) - 200, px(b.x1) + 300, py(0, b.y1) + 60)) castBox(b.x0, b.y0, b.x1, b.y1, heightOf(b));
       for (const b of BUILDINGS) castBox(b.x0, b.y0, b.x1, b.y1, heightOf(b) + (STYLES[b.id].roof === "tile" ? 14 : 0));
       for (const p of PROPS) {
         const cx = Math.floor(p.x),
@@ -554,25 +569,23 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       };
       for (const n of w.npcs) if (!n.hidden) walker(n.id, n.x, n.y);
       if (f.showPlayer && !w.player.sleepUntil) walker("player", w.player.x, w.player.y);
-      c.fillStyle = `rgba(28,30,58,${0.24 * sunK})`;
+      c.fillStyle = `rgba(16,10,40,${0.3 * sunK})`;
       c.fill();
     }
 
     // ---- scene nodes ---------------------------------------------------------------------
     const nodes: Node[] = [];
+    /** Something standing at (x, y), reaching `top` pixels up and `half` pixels to either side. */
     const pt = (x: number, y: number, top: number, half: number, fn: () => void, bias = 0) => {
-      const X = px(x, y),
-        Y = py(x, y);
+      const X = px(x),
+        Y = py(0, y);
       if (!onScreen(X - half, Y - top, X + half, Y + 14)) return;
-      nodes.push({ box: false, x, y, x0: x, y0: y, x1: x, y1: y, d: x + y + bias, under: false, sx0: X - half, sy0: Y - top, sx1: X + half, sy1: Y + 14, draw: fn, mark: 0, deps: [] });
+      nodes.push({ d: y + bias, draw: fn });
     };
+    /** Something on the rectangle x0..x1, y0..y1, up to `hgt` pixels tall; `under` is a room's floor, drawn before anything in it. */
     const bx = (x0: number, y0: number, x1: number, y1: number, hgt: number, under: boolean, fn: () => void) => {
-      const sx0 = px(x0, y1) - 26,
-        sy0 = py(x0, y0) - hgt,
-        sx1 = px(x1, y0) + 26,
-        sy1 = py(x1, y1) + 8;
-      if (!onScreen(sx0, sy0, sx1, sy1)) return;
-      nodes.push({ box: true, x: x1, y: y1, x0, y0, x1, y1, d: under ? x0 + y0 - 1 : x1 + y1, under, sx0, sy0, sx1, sy1, draw: fn, mark: 0, deps: [] });
+      if (!onScreen(px(x0) - 26, py(0, y0) - hgt, px(x1) + 26, py(0, y1) + 14)) return;
+      nodes.push({ d: under ? y0 - 0.5 : y1, draw: fn });
     };
     const alphaDraw = (a: number, fn: () => void) => () => {
       if (a <= 0.01) return;
@@ -583,10 +596,13 @@ export function createRenderer(canvas: HTMLCanvasElement) {
 
     for (const b of BUILDINGS) {
       const a = b.venue ? cut[b.id] : 0;
-      if (a > 0.01) bx(b.x0, b.y0, b.x1, b.y1, 60, true, alphaDraw(a, () => {
-        drawInterior(c, b);
-        for (const r of PROPS) if (r.k === "rug" && venueAt(r.x, r.y) === b) drawRug(c, r.x, r.y);
-      }));
+      if (a > 0.01) {
+        bx(b.x0, b.y0, b.x1, b.y1, 60, true, alphaDraw(a, () => {
+          drawInterior(c, b);
+          for (const r of PROPS) if (r.k === "rug" && venueAt(r.x, r.y) === b) drawRug(c, r.x, r.y);
+        }));
+        bx(b.x0, b.y0, b.x1, b.y0 + 0.5, 60, false, alphaDraw(a, () => drawRoomSigns(c, b.id)));
+      }
       const g = ghost[b.id] ?? 0;
       if (g > 0.01)
         bx(b.x0, b.y0, b.x1, b.y1, 20, true, alphaDraw(g, () => {
@@ -594,22 +610,18 @@ export function createRenderer(canvas: HTMLCanvasElement) {
           const col = STYLES[b.id].wall;
           const ring = (z: number) => {
             c.beginPath();
-            c.moveTo(px(b.x0, b.y0), py(b.x0, b.y0, z));
-            c.lineTo(px(b.x1, b.y0), py(b.x1, b.y0, z));
-            c.lineTo(px(b.x1, b.y1), py(b.x1, b.y1, z));
-            c.lineTo(px(b.x0, b.y1), py(b.x0, b.y1, z));
-            c.closePath();
+            c.rect(px(b.x0), py(0, b.y0, z), px(b.x1) - px(b.x0), py(0, b.y1) - py(0, b.y0));
           };
           ring(0);
-          c.fillStyle = "#57534d";
+          c.fillStyle = "#2a2632";
           c.fill();
           c.lineJoin = "round";
-          c.strokeStyle = "rgba(30,24,20,0.5)";
-          c.lineWidth = 5;
+          c.strokeStyle = "rgba(10,8,16,0.5)";
+          c.lineWidth = 2;
           c.stroke();
-          ring(4);
-          c.strokeStyle = col;
-          c.lineWidth = 4;
+          ring(2);
+          c.strokeStyle = rgba(col, 0.7);
+          c.lineWidth = 1.5;
           c.stroke();
         }));
       if (a < 0.99) bx(b.x0, b.y0, b.x1, b.y1, heightOf(b) + 80, false, alphaDraw((1 - a) * (1 - 0.86 * g), () => {
@@ -620,7 +632,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
     for (const a of AWNINGS) {
       const fade = (1 - (cut[a.bid] ?? 0) * 0.85) * (1 - 0.9 * (ghost[a.bid] ?? 0));
-      if (a.face === "y") bx(a.from, a.at, a.to, a.at + a.depth, 50, false, alphaDraw(fade, () => drawAwning(c, a)));
+      if (a.face === "y") bx(a.from, a.at - 0.3, a.to, a.at + a.depth, 50, false, alphaDraw(fade, () => drawAwning(c, a)));
       else bx(a.at, a.from, a.at + a.depth, a.to, 50, false, alphaDraw(fade, () => drawAwning(c, a)));
     }
     const tables = new Set<string>();
@@ -667,22 +679,12 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         drawProp(c, p, t, dark);
         if (p.k === "ttable" && tables.has(`${cx},${cy}`)) {
           // two friends at the same table: out comes the backgammon board
-          const X = px(cx + 0.5, cy + 0.5),
-            Y = py(cx + 0.5, cy + 0.5, 14.5);
+          const X = px(cx + 0.5),
+            Y = py(0, cy + 0.5, 14.5);
           c.fillStyle = "#6b4526";
-          c.beginPath();
-          c.moveTo(X - 7, Y);
-          c.lineTo(X, Y - 3.6);
-          c.lineTo(X + 7, Y);
-          c.lineTo(X, Y + 3.6);
-          c.fill();
+          c.fillRect(X - 7, Y - 3.5, 14, 7);
           c.fillStyle = "#e9d5a6";
-          c.beginPath();
-          c.moveTo(X - 5, Y);
-          c.lineTo(X, Y - 2.5);
-          c.lineTo(X + 5, Y);
-          c.lineTo(X, Y + 2.5);
-          c.fill();
+          c.fillRect(X - 5.5, Y - 2.5, 11, 5);
           c.fillStyle = "#a8321d";
           for (const dx of [-2.6, 0, 2.6]) c.fillRect(X + dx - 0.5, Y - 0.6, 1, 1.2);
         }
@@ -707,8 +709,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
             gx = ax + (bx2 - ax) * u,
             gy = ay + (by2 - ay) * u,
             gz = az + (bz - az) * u - Math.sin(u * Math.PI) * 7;
-          if (i) c.lineTo(px(gx, gy), py(gx, gy, gz));
-          else c.moveTo(px(gx, gy), py(gx, gy, gz));
+          if (i) c.lineTo(px(gx), py(0, gy, gz));
+          else c.moveTo(px(gx), py(0, gy, gz));
         }
         c.stroke();
         for (let i = 1; i < 12; i++) {
@@ -716,8 +718,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
             gx = ax + (bx2 - ax) * u,
             gy = ay + (by2 - ay) * u,
             gz = az + (bz - az) * u - Math.sin(u * Math.PI) * 7 - 2;
-          ellipse(c, px(gx, gy), py(gx, gy, gz), 1.9, 2.2, bulbsOn ? ["#ffe08a", "#ffb86a", "#fff2c2"][i % 3] : "#e9e2cf", "rgba(30,28,26,0.35)");
-          if (bulbsOn) glows.push([px(gx, gy), py(gx, gy, gz), 7, Math.min(1, dark * 1.3)]);
+          ellipse(c, px(gx), py(0, gy, gz), 1.9, 2.2, bulbsOn ? ["#ffe08a", "#ff9ad5", "#9ae8ff"][i % 3] : "#e9e2cf", "rgba(30,28,26,0.35)");
+          if (bulbsOn) glows.push([px(gx), py(0, gy, gz), 7, Math.min(1, dark * 1.3)]);
         }
       }, 0.3);
     }
@@ -767,7 +769,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         gx = b.mode === 2 ? b.fx + (b.tx - b.fx) * u : b.x,
         gy = b.mode === 2 ? b.fy + (b.ty - b.fy) * u : b.y,
         gz = b.mode === 2 ? Math.sin(u * Math.PI) * 46 : 0;
-      pt(gx, gy, 60, 12, () => drawPigeon(c, px(gx, gy), py(gx, gy, gz), b.dir, b.mode === 2 ? 2 : b.mode === 3 ? 0 : 1, t, i));
+      pt(gx, gy, 60, 12, () => drawPigeon(c, px(gx), py(0, gy, gz), b.dir, b.mode === 2 ? 2 : b.mode === 3 ? 0 : 1, t, i));
     }
 
     const fer = ferryAt(tod % 1440);
@@ -783,10 +785,10 @@ export function createRenderer(canvas: HTMLCanvasElement) {
           // boarding ramp from the pier to the bow
           c.fillStyle = "#8a6b48";
           c.beginPath();
-          c.moveTo(px(26.95, 31.25), py(26.95, 31.25, 1));
-          c.lineTo(px(27.7, 31.25), py(27.7, 31.25, 27));
-          c.lineTo(px(27.7, 31.75), py(27.7, 31.75, 27));
-          c.lineTo(px(26.95, 31.75), py(26.95, 31.75, 1));
+          c.moveTo(px(26.95), py(0, 31.25, 1));
+          c.lineTo(px(27.7), py(0, 31.25, 27));
+          c.lineTo(px(27.7), py(0, 31.75, 27));
+          c.lineTo(px(26.95), py(0, 31.75, 1));
           c.fill();
           c.strokeStyle = "#f3f0e6";
           c.lineWidth = 0.9;
@@ -811,14 +813,14 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const [dxp, dyp] = lie ? [bed.x, bed.y] : [ix, iy];
       const mark = f.marks?.[id];
       pt(dxp, dyp, 64, 22, alphaDraw(a, () => {
-        drawPerson(c, px(dxp, dyp), py(dxp, dyp, lie ? 11 : sit && spot && SPOTS[spot].t === "bench" ? 2 : 0), {
+        drawPerson(c, px(dxp), py(0, dyp, lie ? 11 : sit && spot && SPOTS[spot].t === "bench" ? 2 : 0), {
           look: n ? n.look : pl.look, fx: n ? n.fx : pl.fx, fy: n ? n.fy : pl.fy, moving, act, t, phase: (hashStr(id) % 997) / 997, sit, umbrella, talk, lie,
           winter: season[3] > 0.5 && !venueAt(ix, iy),
         });
         if (mark) {
           // a small pennant bobbing over the neighbour the player is looking for
-          const X = px(dxp, dyp),
-            Y = py(dxp, dyp, (sit ? 50 : 60) + Math.sin(t / 240) * 2.5);
+          const X = px(dxp),
+            Y = py(0, dyp, (sit ? 50 : 60) + Math.sin(t / 240) * 2.5);
           c.beginPath();
           c.moveTo(X, Y + 7);
           c.lineTo(X - 5.5, Y - 1);
@@ -855,45 +857,21 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
     for (const cat of w.cats) {
       const [ix, iy] = f.at(cat.id, cat.x, cat.y);
-      pt(ix, iy, 16, 12, () => drawCat(c, px(ix, iy), py(ix, iy), cat.coat, cat.fx, cat.act, cat.pi < cat.path.length, t), 0.005);
+      pt(ix, iy, 16, 12, () => drawCat(c, px(ix), py(0, iy), cat.coat, cat.fx, cat.act, cat.pi < cat.path.length, t), 0.005);
     }
 
-    // ---- order: things behind are drawn first --------------------------------------------
-    const pts = nodes.filter((n) => !n.box).sort((a, b) => a.d - b.d),
-      boxes = nodes.filter((n) => n.box);
-    const overlap = (a: Node, b: Node) => a.sx0 < b.sx1 && b.sx0 < a.sx1 && a.sy0 < b.sy1 && b.sy0 < a.sy1;
-    for (let i = 0; i < pts.length; i++)
-      for (let k = i - 1; k >= 0 && pts[i].d - pts[k].d < 7; k--) if (overlap(pts[i], pts[k])) pts[i].deps.push(pts[k]);
-    for (const b of boxes) {
-      for (const p of pts) {
-        if (!overlap(b, p)) continue;
-        const front = p.x >= b.x1 || p.y >= b.y1,
-          inside = !front && p.x >= b.x0 && p.y >= b.y0;
-        if (b.under ? front || inside : front) p.deps.push(b);
-        else b.deps.push(p);
-      }
-      for (const o of boxes) {
-        if (o === b || !overlap(b, o)) continue;
-        const same = o.x0 === b.x0 && o.y0 === b.y0 && o.x1 === b.x1 && o.y1 === b.y1;
-        if (same ? o.under : o.x1 <= b.x0 + 0.01 || o.y1 <= b.y0 + 0.01) b.deps.push(o);
-      }
-    }
-    const visit = (n: Node) => {
-      if (n.mark) return;
-      n.mark = 1;
-      for (const d of n.deps) visit(d);
-      n.draw();
-    };
+    // ---- order: whatever stands further north (higher up the screen) is drawn first ----------
     // target ring sits on the ground under everything
     if (f.target && f.target.kind !== "stand") {
       const [ix, iy] = f.target.kind === "npc" || f.target.kind === "cat" ? f.at(f.target.id, f.target.x, f.target.y) : [f.target.x, f.target.y];
       c.strokeStyle = rgba(PAL.accent, 0.85);
       c.lineWidth = 1.6;
       c.beginPath();
-      c.ellipse(px(ix, iy), py(ix, iy), 12 + Math.sin(t / 260) * 1.2, 6 + Math.sin(t / 260) * 0.6, 0, 0, Math.PI * 2);
+      c.ellipse(px(ix), py(0, iy), 13 + Math.sin(t / 260) * 1.2, 9.5 + Math.sin(t / 260) * 0.9, 0, 0, Math.PI * 2);
       c.stroke();
     }
-    for (const n of [...boxes, ...pts].sort((a, b) => a.d - b.d)) visit(n);
+    nodes.sort((a, b) => a.d - b.d);
+    for (const n of nodes) n.draw();
     c.globalAlpha = 1;
 
     // gulls wheel over the water
@@ -901,10 +879,10 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const ang = t / (5200 + i * 700) + i * 2.1,
         gx = 24 + (i % 3) * 9 + Math.cos(ang) * (6 + i),
         gy = 26 + (i % 2) * 4 + Math.sin(ang) * (4 + (i % 3)),
-        X = px(gx, gy),
-        Y = py(gx, gy, 96 + Math.sin(ang * 2) * 14);
-      if (!onScreen(X - 12, Y - 8, X + 12, py(gx, gy) + 6) || raining || dark > 0.7) continue;
-      ellipse(c, px(gx, gy), py(gx, gy), 7, 2.6, "rgba(10,20,30,0.10)");
+        X = px(gx),
+        Y = py(0, gy, 96 + Math.sin(ang * 2) * 14);
+      if (!onScreen(X - 12, Y - 8, X + 12, py(0, gy) + 6) || raining || dark > 0.7) continue;
+      ellipse(c, px(gx), py(0, gy) + 14, 7, 3.6, "rgba(10,20,30,0.10)");
       const flap = Math.sin(t / 130 + i) * 3.2;
       c.strokeStyle = "#f6f6f2";
       c.lineWidth = 1.7;
@@ -916,11 +894,14 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
 
     // kitchens at work: smoke from the lokanta and the tea house chimneys
-    for (const [sx, sy, sz, id] of [[36.8, 4.4, 131, "lokanta"], [6.8, 14.4, 131, "cay"]] as [number, number, number, string][]) {
-      if (!isOpenAt(id, todOf(m)) || !onScreen(px(sx, sy) - 60, py(sx, sy, sz) - 90, px(sx, sy) + 60, py(sx, sy, sz))) continue;
+    for (const id of ["lokanta", "cay", "kahve", "firin"]) {
+      const top = chimneyTop(BUILDINGS.find((q) => q.id === id)!);
+      if (!top || !isOpenAt(id, todOf(m))) continue;
+      const [sx, sy, sz] = top;
+      if (!onScreen(px(sx) - 60, py(0, sy, sz) - 90, px(sx) + 60, py(0, sy, sz))) continue;
       for (let i = 0; i < 5; i++) {
         const k = ((t / 4200 + i / 5) % 1 + 1) % 1;
-        ellipse(c, px(sx, sy) + k * 34 + Math.sin(k * 7 + i) * 4, py(sx, sy, sz) - k * 56, 4 + k * 12, 3.4 + k * 9, `rgba(226,226,222,${0.34 * (1 - k)})`);
+        ellipse(c, px(sx) + k * 34 + Math.sin(k * 7 + i) * 4, py(0, sy, sz) - k * 56, 4 + k * 12, 3.4 + k * 9, `rgba(${dark > 0.5 ? "120,116,150" : "226,226,222"},${0.34 * (1 - k)})`);
       }
     }
 
@@ -929,13 +910,13 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       for (let i = 0; i < 4; i++) {
         const cx2 = ((t / 1000) * 0.5 + i * 23) % 92 - 22,
           cy2 = 4 + ((i * 13) % 30) + Math.sin(t / 40000 + i) * 3,
-          X = px(cx2, cy2),
-          Y = py(cx2, cy2),
+          X = px(cx2),
+          Y = py(0, cy2),
           R = 230 + i * 40;
-        if (!onScreen(X - R, Y - R * 0.5, X + R, Y + R * 0.5)) continue;
+        if (!onScreen(X - R, Y - R * 0.75, X + R, Y + R * 0.75)) continue;
         c.save();
         c.translate(X, Y);
-        c.scale(1, 0.5);
+        c.scale(1, 0.75);
         const g = c.createRadialGradient(0, 0, R * 0.2, 0, 0, R);
         g.addColorStop(0, `rgba(30,40,70,${(w.weather.kind === "cloudy" ? 0.16 : 0.09) * sunK})`);
         g.addColorStop(1, "rgba(30,40,70,0)");
@@ -946,36 +927,40 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
 
     // ---- light ---------------------------------------------------------------------------
-    const toScreen = (X: number, Y: number): [number, number] => [(X - camX) * S + Wp / 2, (Y - camY) * S + Hp / 2];
+    const toScreen = (X: number, Y: number): [number, number] => [X * S + ox, Y * S + oy];
     if (dark > 0.02 || light.r < 250) {
       lc.setTransform(1, 0, 0, 1, 0, 0);
       lc.globalCompositeOperation = "source-over";
       lc.fillStyle = light.css;
       lc.fillRect(0, 0, lm.width, lm.height);
-      lc.globalCompositeOperation = "lighter";
+      pc.globalCompositeOperation = "source-over";
+      pc.fillStyle = "#000";
+      pc.fillRect(0, 0, pm.width, pm.height);
+      pc.globalCompositeOperation = "lighter";
+      /** A pool of light of radius r (picture pixels) at (sx, sy), on the half-size light map. */
+      const lightAt = (sx: number, sy: number, r: number, col: string, k: number) => {
+        if (k <= 0.02 || sx < -r || sx > aw + r || sy < -r || sy > ah + r) return;
+        const g = pc.createRadialGradient(sx / 2, sy / 2, 0, sx / 2, sy / 2, r / 2);
+        g.addColorStop(0, rgba(col, Math.min(1, 0.9 * k)));
+        g.addColorStop(1, rgba(col, 0));
+        pc.fillStyle = g;
+        pc.fillRect(sx / 2 - r / 2, sy / 2 - r / 2, r, r);
+      };
       const glow = (x: number, y: number, r: number, col: string, k: number) => {
         if (k <= 0.02) return;
-        const [sx, sy] = toScreen(px(x, y), py(x, y));
-        if (sx < -r * S || sx > Wp + r * S || sy < -r * S || sy > Hp + r * S) return;
-        const g = lc.createRadialGradient(sx / 4, sy / 4, 0, sx / 4, sy / 4, (r * S) / 4);
-        g.addColorStop(0, rgba(col, 0.9 * k));
-        g.addColorStop(1, rgba(col, 0));
-        lc.fillStyle = g;
-        lc.fillRect(sx / 4 - (r * S) / 4, sy / 4 - (r * S) / 4, (r * S) / 2, (r * S) / 2);
+        const [sx, sy] = toScreen(px(x), py(0, y));
+        lightAt(sx, sy, r * S, col, k);
       };
       const tm = tmNow;
       for (const p of PROPS) if (p.k === "lamp") glow(p.x, p.y, 118, "#ffcf8a", dark);
-      const spark = (X: number, Y: number, r: number, k: number) => {
+      const spark = (X: number, Y: number, r: number, k: number, col = "#ffdea0") => {
         const [sx, sy] = toScreen(X, Y);
-        if (sx < -40 || sx > Wp + 40 || sy < -40 || sy > Hp + 40) return;
-        const g = lc.createRadialGradient(sx / 4, sy / 4, 0, sx / 4, sy / 4, (r * S) / 4);
-        g.addColorStop(0, `rgba(255,222,160,${0.95 * k})`);
-        g.addColorStop(1, "rgba(255,222,160,0)");
-        lc.fillStyle = g;
-        lc.fillRect(sx / 4 - (r * S) / 4, sy / 4 - (r * S) / 4, (r * S) / 2, (r * S) / 2);
+        lightAt(sx, sy, r * S, col, k * 1.05);
       };
       for (const [X, Y, r, k] of glows) spark(X, Y, r, k);
-      if (dark > 0.08) for (const p of PROPS) if (p.k === "lamp") spark(px(p.x, p.y), py(p.x, p.y, 60), 30, dark);
+      // the neon throws its own colour on the pavement and the walls round it
+      for (const [X, Y, r, col, k] of neons) spark(X, Y, r, k * 0.95, col);
+      if (dark > 0.08) for (const p of PROPS) if (p.k === "lamp") spark(px(p.x), py(0, p.y, 60), 30, dark);
       for (const q of ferryWins) spark((q[0] + q[4]) / 2, (q[1] + q[5]) / 2, 22, dark);
       for (const b of VENUES) {
         const open = b.id === "marti" ? false : isOpenAt(b.id, tm);
@@ -992,31 +977,41 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       if (ferryPos) glow(ferryPos[0] + 6, ferryPos[1] + 1.5, 230, "#ffe0a8", dark * 0.8);
       const cemal = w.npcs.find((n) => n.id === "cemal");
       if (cemal && !cemal.hidden && (cemal.act.type === "patrol" || cemal.goal?.type === "patrol")) glow(cemal.x + cemal.fx * 2, cemal.y + cemal.fy * 2, 72, "#dfe8ff", dark);
+      lc.globalCompositeOperation = "lighter";
+      lc.drawImage(pm, 0, 0);
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.globalCompositeOperation = "multiply";
-      c.drawImage(lm, 0, 0, Wp, Hp);
+      c.drawImage(lm, 0, 0, aw, ah);
+      // on the dark neon ground a multiply alone leaves the lamp pools faint; the same map added back lifts the pools
+      // (and only faintly the night round them), so they read as bright as they did on the old pale stone
+      if (dark > 0.05) {
+        c.globalCompositeOperation = "lighter";
+        c.globalAlpha = 0.32 * dark;
+        c.drawImage(pm, 0, 0, aw, ah);
+        c.globalAlpha = 1;
+      }
       c.globalCompositeOperation = "source-over";
     }
     // air: distance pales towards the top of the screen, and the frame closes in a little at night
     c.setTransform(1, 0, 0, 1, 0, 0);
-    const haze = c.createLinearGradient(0, 0, 0, Hp * 0.42);
-    const hz = dark > 0.5 ? "20,28,60" : "214,226,236";
-    haze.addColorStop(0, `rgba(${hz},${dark > 0.5 ? 0.3 : 0.2})`);
+    const haze = c.createLinearGradient(0, 0, 0, ah * 0.42);
+    const hz = dark > 0.5 ? "30,16,70" : "190,200,236";
+    haze.addColorStop(0, `rgba(${hz},${dark > 0.5 ? 0.32 : 0.16})`);
     haze.addColorStop(1, `rgba(${hz},0)`);
     c.fillStyle = haze;
-    c.fillRect(0, 0, Wp, Hp * 0.42);
+    c.fillRect(0, 0, aw, ah * 0.42);
 
     // low sun: a warm wash from the side the light comes from
     const warm = Math.max(0, 1 - Math.abs(tod - 1140) / 120, 1 - Math.abs(tod - 405) / 75) * (raining ? 0 : w.weather.kind === "cloudy" ? 0.5 : 1);
     if (warm > 0.02) {
       const fromRight = tod > 720,
-        g = c.createRadialGradient(fromRight ? Wp : 0, 0, 0, fromRight ? Wp : 0, 0, Math.hypot(Wp, Hp));
+        g = c.createRadialGradient(fromRight ? aw : 0, 0, 0, fromRight ? aw : 0, 0, Math.hypot(aw, ah));
       g.addColorStop(0, `rgba(255,176,96,${0.3 * warm})`);
       g.addColorStop(0.6, `rgba(255,140,90,${0.08 * warm})`);
       g.addColorStop(1, "rgba(255,140,90,0)");
       c.globalCompositeOperation = "screen";
       c.fillStyle = g;
-      c.fillRect(0, 0, Wp, Hp);
+      c.fillRect(0, 0, aw, ah);
       c.globalCompositeOperation = "source-over";
     }
 
@@ -1027,53 +1022,58 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const sec = t / 1000;
       for (let i = 0; i < 170; i++) {
         // each flake falls at its own pace and drifts on the wind
-        const sp = 28 + hash(i, 7, 3) * 34,
-          size = (1 + hash(i, 7, 4) * 1.8) * dpr,
-          x = (((hash(i, 7, 1) * (Wp + 60) + Math.sin(sec * 0.9 + i) * 14 * dpr + sec * 9 * dpr) % (Wp + 60)) + Wp + 60) % (Wp + 60) - 30,
-          y = (hash(i, 7, 2) * Hp + sec * sp * dpr) % Hp;
-        c.beginPath();
-        c.arc(x, y, size, 0, Math.PI * 2);
-        c.fill();
+        const sp = 14 + hash(i, 7, 3) * 17,
+          size = hash(i, 7, 4) > 0.6 ? 2 : 1,
+          x = (((hash(i, 7, 1) * (aw + 30) + Math.sin(sec * 0.9 + i) * 7 + sec * 4.5) % (aw + 30)) + aw + 30) % (aw + 30) - 15,
+          y = (hash(i, 7, 2) * ah + sec * sp) % ah;
+        c.fillRect(Math.round(x), Math.round(y), size, size);
       }
     }
     // ---- rain ----------------------------------------------------------------------------
     if (raining && !snowing) {
       c.setTransform(1, 0, 0, 1, 0, 0);
-      c.strokeStyle = "rgba(210,225,240,0.32)";
-      c.lineWidth = 1.2 * dpr;
-      c.beginPath();
+      c.fillStyle = "rgba(190,210,250,0.42)";
       const fr = Math.floor(t / 33);
       for (let i = 0; i < 130; i++) {
-        const x = hash(i, fr, 1) * (Wp + 80) - 40,
-          y = hash(i, fr, 2) * Hp;
-        c.moveTo(x, y);
-        c.lineTo(x - 7 * dpr, y + 22 * dpr);
+        const x = Math.round(hash(i, fr, 1) * (aw + 40) - 20),
+          y = Math.round(hash(i, fr, 2) * ah);
+        // a pixel streak, slanting with the wind
+        for (let k = 0; k < 5; k++) c.fillRect(x - Math.floor(k / 2), y + k * 2, 1, 2);
       }
-      c.stroke();
     }
 
-    // ---- speech and labels (drawn last so the night never dims them) ---------------------
-    world();
+    grade();
+    // ---- the picture onto the page, pixel for pixel -----------------------------------------
+    mc.setTransform(1, 0, 0, 1, 0, 0);
+    mc.imageSmoothingEnabled = false;
+    mc.drawImage(art, 0, 0, aw * K, ah * K);
+    // ---- speech and labels, lettered at the screen's own resolution (the night never dims them) --
+    const Sd = S * K;
+    pickOx = ox * K;
+    pickOy = oy * K;
+    pickS = Sd;
+    const label = () => mc.setTransform(Sd, 0, 0, Sd, ox * K, oy * K);
+    label();
     const bubble = (x: number, y: number, text: string, a: number) => {
       if (f.quiet) return; // the title screen over a narrow window: no speech under the menu
-      const X = px(x, y),
-        Y = py(x, y, 56);
+      const X = px(x),
+        Y = py(0, y, 56);
       if (!onScreen(X - 70, Y - 30, X + 70, Y + 10)) return;
-      c.font = '600 8.5px "Trebuchet MS","Segoe UI",sans-serif';
-      const tw = c.measureText(text).width + 12;
-      c.globalAlpha = a;
-      rrect(c, X - tw / 2, Y - 15, tw, 15, 5, "rgba(246,239,220,0.96)", "rgba(17,26,43,0.35)");
-      c.beginPath();
-      c.moveTo(X - 3.5, Y - 0.5);
-      c.lineTo(X, Y + 5);
-      c.lineTo(X + 3.5, Y - 0.5);
-      c.fillStyle = "rgba(246,239,220,0.96)";
-      c.fill();
-      c.fillStyle = PAL.ink;
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      c.fillText(text, X, Y - 7);
-      c.globalAlpha = 1;
+      mc.font = '600 8.5px "Trebuchet MS","Segoe UI",sans-serif';
+      const tw = mc.measureText(text).width + 12;
+      mc.globalAlpha = a;
+      rrect(mc, X - tw / 2, Y - 15, tw, 15, 5, "rgba(246,239,220,0.96)", "rgba(17,26,43,0.35)");
+      mc.beginPath();
+      mc.moveTo(X - 3.5, Y - 0.5);
+      mc.lineTo(X, Y + 5);
+      mc.lineTo(X + 3.5, Y - 0.5);
+      mc.fillStyle = "rgba(246,239,220,0.96)";
+      mc.fill();
+      mc.fillStyle = PAL.ink;
+      mc.textAlign = "center";
+      mc.textBaseline = "middle";
+      mc.fillText(text, X, Y - 7);
+      mc.globalAlpha = 1;
     };
     for (const ch of w.chats) {
       const slot = (w.tick - (ch.start - 300) * TPM) / (3.4 * TPM),
@@ -1088,15 +1088,15 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     for (const fl of f.floats) {
       const k = (t - fl.born) / 1500;
       if (k < 0 || k > 1) continue;
-      c.globalAlpha = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
-      c.font = '700 10px "Trebuchet MS","Segoe UI",sans-serif';
-      c.textAlign = "center";
-      c.lineWidth = 2.4;
-      c.strokeStyle = "rgba(17,26,43,0.85)";
-      c.strokeText(fl.text, px(fl.x, fl.y), py(fl.x, fl.y, 58 + k * 22));
-      c.fillStyle = fl.col;
-      c.fillText(fl.text, px(fl.x, fl.y), py(fl.x, fl.y, 58 + k * 22));
-      c.globalAlpha = 1;
+      mc.globalAlpha = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
+      mc.font = '700 10px "Trebuchet MS","Segoe UI",sans-serif';
+      mc.textAlign = "center";
+      mc.lineWidth = 2.4;
+      mc.strokeStyle = "rgba(17,26,43,0.85)";
+      mc.strokeText(fl.text, px(fl.x), py(0, fl.y, 58 + k * 22));
+      mc.fillStyle = fl.col;
+      mc.fillText(fl.text, px(fl.x), py(0, fl.y, 58 + k * 22));
+      mc.globalAlpha = 1;
     }
     // street cries, and neighbours who know the player saying hello as they pass
     const busy = new Set<string>();
@@ -1124,32 +1124,32 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     if (ozan && ozan.act.type === "busk" && !ozan.hidden)
       for (let i = 0; i < 3; i++) {
         const k = ((t / 2200 + i / 3) % 1 + 1) % 1;
-        c.globalAlpha = 1 - k;
-        c.fillStyle = dark > 0.4 ? "#ffe2a0" : PAL.ink;
-        c.font = "700 11px serif";
-        c.fillText(i % 2 ? "♪" : "♫", px(ozan.x, ozan.y) + 10 + Math.sin(k * 5 + i) * 8, py(ozan.x, ozan.y, 44 + k * 26));
-        c.globalAlpha = 1;
+        mc.globalAlpha = 1 - k;
+        mc.fillStyle = dark > 0.4 ? "#ffe2a0" : PAL.ink;
+        mc.font = "700 11px serif";
+        mc.fillText(i % 2 ? "♪" : "♫", px(ozan.x) + 10 + Math.sin(k * 5 + i) * 8, py(0, ozan.y, 44 + k * 26));
+        mc.globalAlpha = 1;
       }
     if (f.showPlayer && w.player.sleepUntil) {
       const b = SPOTS[homeSpots(homeOfTier(w.player.home.tier)).bed];
       for (let i = 0; i < 3; i++) {
         const k = ((t / 2400 + i / 3) % 1 + 1) % 1;
-        c.globalAlpha = 1 - k;
-        c.fillStyle = "#f6efdc";
-        c.font = `700 ${8 + k * 6}px serif`;
-        c.fillText("z", px(b.x, b.y) - 6 + k * 14, py(b.x, b.y, 22 + k * 24));
-        c.globalAlpha = 1;
+        mc.globalAlpha = 1 - k;
+        mc.fillStyle = "#f6efdc";
+        mc.font = `700 ${8 + k * 6}px serif`;
+        mc.fillText("z", px(b.x) - 6 + k * 14, py(0, b.y, 22 + k * 24));
+        mc.globalAlpha = 1;
       }
     }
-    c.setTransform(1, 0, 0, 1, 0, 0);
+    mc.setTransform(1, 0, 0, 1, 0, 0);
   }
 
+  /** The ground point under a pointer at (devX, devY) device pixels on the canvas, in tiles. */
+  const pick = (devX: number, devY: number): [number, number] => [(devX - pickOx) / pickS / TS, (devY - pickOy) / pickS / GY];
   return {
     resize,
-    draw: (w: World, view: View, t: number, f: Frame): void => {
-      draw(w, view, t, f);
-      grade();
-    },
+    draw,
+    pick,
   };
 }
 

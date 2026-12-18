@@ -491,7 +491,7 @@ export function drawFerry(c: Ctx, bx: number, by: number, t: number, moving: boo
     poly3(c, [bx - 1.8 + inset * 2, mid, z(zz), bx + inset, by + inset, z(zz), bx + L - inset, by + inset, z(zz), bx + L + 0.5 - inset, mid, z(zz), bx + L - inset, by + Wd - inset, z(zz), bx + inset, by + Wd - inset, z(zz)], col, edge, 0.7);
   deck(13.5, 0, "#b9966a", "#7d5f3c");
   c.save();
-  c.transform(1, 0.5, 0, 1, px(bx + 0.6, by + Wd), py(bx + 0.6, by + Wd, z(5)));
+  c.translate(px(bx + 0.6, by + Wd), py(bx + 0.6, by + Wd, z(5)));
   c.fillStyle = white;
   c.font = '700 9px "Trebuchet MS",sans-serif';
   c.textAlign = "left";
@@ -624,12 +624,12 @@ export function drawDecor(c: Ctx, d: Decor, t: number): void {
       if (a % 3 === 0) for (let i = 0; i < 4; i++) ellipse(c, X + (hash(a, i, 3) - 0.5) * 9, Y - 14 - hash(a, i, 4) * 5, 1.7, 1.5, ["#e0546c", "#f0c24b", "#f4efe2"][a % 3 | 0] ?? "#e0546c");
     }
   } else if (d.k === "scooter" || d.k === "car") {
-    // parked along a wall: drawn side-on, sheared onto the street's own axis
+    // parked along a wall, side-on to the camera
     const dir = a % 2 ? -1 : 1,
       col = ["#c8372d", "#2f5f8a", "#e9e4d6", "#3b3b3f", "#d8a528", "#5d7f58"][Math.floor(a / 2) % 6];
     c.save();
     c.translate(X, Y);
-    c.transform(1, dir * 0.5, 0, 1, 0, 0);
+    c.scale(dir, 1);
     if (d.k === "scooter") {
       ellipse(c, 0, 1, 15, 3, "rgba(20,20,30,0.2)");
       for (const wx of [-9, 9]) {
