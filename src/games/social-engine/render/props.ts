@@ -21,7 +21,7 @@ const AUTUMN = ["#8a4a1c", "#b8611f", "#d08a2c", "#e3b347"];
 const BLOOM = ["#c45a9a", "#d77bb1", "#e9a3cb", "#f3c4de"];
 export function drawTree(c: Ctx, x: number, y: number, v: number, t: number): void {
   const [bloom, autumn, bare, snow] = SEASON,
-    // the same trees as in the 3D view are Judas trees, pink in spring before their leaves
+    // some trees are Judas trees, pink in spring before their leaves
     judas = hash(x * 31 + y, 21) < 0.23,
     // each tree turns and drops its leaves in its own time
     turn = Math.max(0, Math.min(1, autumn * (0.75 + hash(v, 61) * 0.5))),

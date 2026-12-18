@@ -2235,6 +2235,22 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **End screen:** on low screens (landscape phones, windows under 700 px tall) the scene was centred in a row as tall as the whole summary, so it sat far below the fold and the left column looked empty. The scene is now top-aligned and stays in place while the text scrolls.
 - Native follow-up: yes if the native client draws map names from `harita-v3.json`; it should read the same `harita.adlar` dictionary.
 
+## 2026-12-18 — SOCIAL ENGINE: the smooth 2D view by default; zoom controls
+
+- **Why:** on the owner's machine (Apple M2, Retina, Chrome) the lit 3D view held 29 frames a second with stalls up to 100 ms: about 22 ms of script per frame rebuilding every figure's mesh (a figure is ~3,650 triangles at Retina density), and about 20 ms of GPU even at half resolution, most of it the mirrored second pass of the whole city and the finishing passes. The painted 2D view on the same machine held a steady 60 (worst frame 17.7 ms, 9 ms of script).
+- **Graphics setting:** "Otomatik" now gives the 2D view; "Yüksek" and "Hafif" still give the 3D view on request (the 3D view is to be removed; see the owner's new direction, flat top-down 2D).
+- **Zoom:** + / − / ◎ buttons beside the map, the + and − keys (by the character typed, so a Turkish keyboard's own keys work; = and the keypad too), 0 for the normal zoom, the wheel and a trackpad's scroll and pinch in proportion to how far they move (a trackpad used to race through the range). Range 0.6–2× (was 0.7–1.6×), eased, kept on the device (`tariklab.social-engine.zoom`). Hidden during conversations and in photograph mode. The bot checks keys, buttons, wheel, limit, easing, persistence, and that zooming never moves the player.
+- Native follow-up: no.
+
+## 2026-12-18 — SOCIAL ENGINE: one picture; the 3D engine removed
+
+- **Owner-approved removal:** `src/games/social-engine/render3d/` (WebGL2 engine, ~4.7k lines), `tests/render3d.test.ts`, `scripts/social-engine/webkit-smoke.mjs`, the "Görüntü" pause-menu button with its Otomatik/Yüksek/Hafif/2B setting, the automatic speed watcher, the 3D-failure fallback, the `?r=` and `?fx=` test switches and the `gfx()`, `renderer()`, `colours()`, `break3d()` test hooks. A stored old choice (`tariklab.social-engine.gfx`) is removed at start.
+- **Dead code in the 2D painter:** the geometry "sink" the 3D view listened on (`iso.ts: capture`, `capturing`, `NULL_CTX`, and a check in every `poly3`/`box` call), flat façade textures (`buildings.ts: faceTexture`, `roofGeometry`, `bayGeometry`, the `flatFace` branches and window curtains only 3D showed), and the build's shader-minifying plugin. `setFlat` stays: the coming top-down view uses it. `FLOORS`/`WALLS` stay: the 2D interiors are painted with them.
+- **Size:** the game script is 338,717 bytes, down from 474,175 (−29%); gzip 132 KB, down from 183 KB.
+- **Same picture:** six fixed scenes (day, night, far night, rain, winter, near spring) drawn in photograph mode with a frozen clock and seeded randomness are pixel-identical (0 differing pixels) before and after.
+- **Docs:** `HANDOFF.md` describes the single view, the pixel-comparison method, the owner's new visual direction (flat top-down, dark neon, glass HUD) and quality rule. `TECHNICAL_SPEC.md`, `README.md` and `GAME_DESIGN.md` are updated to match.
+- Native follow-up: no.
+
 ## 2026-12-18 — FETRET: livelier game (flowing time, moving map, visible rivals, more events)
 
 - **Time:** with no saved speed the clock opens at speed 2 (one day per second; speed 1 spread a season over three minutes). When the clock stopped for a decision, a battle report or an opened window, it resumes 0.7 s after that is done; the player's own pause, leaving the tab and attention stops (season summary, enemy at the border, siege result) do not resume. The play button pulses while the clock is paused and nothing blocks it.

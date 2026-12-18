@@ -28,27 +28,12 @@ const sources = (await walk(src)).filter((f) => !f.includes("/tests/"));
 const digest = createHash("sha256");
 for (const file of sources) digest.update(relative(root, file)).update(await readFile(file));
 
-// Shaders travel as text inside the script, where the minifier cannot reach them: drop their comments and
-// indentation here. Line breaks stay, so the GLSL the driver compiles is the same program, line for line.
-const leanShaders = {
-  name: "lean-shaders",
-  setup(b) {
-    b.onLoad({ filter: /render3d[\\/]gl\.ts$/ }, async (args) => {
-      const text = await readFile(args.path, "utf8");
-      const lean = text.replace(/`([^`]*void main[^`]*)`/g, (_, glsl) =>
-        "`" + glsl.split("\n").map((line) => line.replace(/\s*\/\/.*$/, "").trim()).filter((line, i) => line || i === 0).join("\n") + "`");
-      return { contents: lean, loader: "ts" };
-    });
-  },
-};
-
 const bundle = await build({
   entryPoints: [join(src, "ui/app.ts")],
   bundle: true,
   format: "esm",
   target: "es2022",
   minify: !process.env.SE_DEBUG,
-  plugins: process.env.SE_DEBUG ? [] : [leanShaders],
   charset: "utf8",
   legalComments: "none",
   write: false,

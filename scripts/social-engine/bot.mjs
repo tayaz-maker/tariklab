@@ -53,7 +53,7 @@ try {
     await newGame(page);
     await page.waitForTimeout(2500);
     const layout = await se(page, () => {
-      const off = [...document.querySelectorAll("#hud .card, #hud .keys, #hud .feed")].filter((e) => {
+      const off = [...document.querySelectorAll("#hud .card, #hud .keys, #hud .feed, #hud .zoom")].filter((e) => {
         const r = e.getBoundingClientRect();
         return r.width > 0 && (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight);
       }).length;
@@ -90,6 +90,36 @@ try {
   s0 = await state(page);
   assert.ok(s0.x - s0.y < s1.x - s1.y - 0.3, "A moves the player to the left of the screen");
   report.checks.keyboard = true;
+
+  // ---- zoom: the + and − keys, the buttons beside the map and the wheel; the choice is kept ----
+  {
+    const goal = () => se(page, () => window.__se.zoom().goal);
+    const at = await state(page);
+    assert.equal(await goal(), 1, "a new player starts at the normal zoom");
+    await page.keyboard.press("Equal"); // "=" on this layout; the game takes + and = alike
+    assert.ok(Math.abs((await goal()) - 1.15) < 1e-6, "+ zooms in");
+    await page.keyboard.press("Minus");
+    await page.keyboard.press("Minus");
+    assert.ok(Math.abs((await goal()) - 1 / 1.15) < 1e-6, "− zooms out");
+    await page.click('#zoom [data-z="in"]');
+    await page.click('#zoom [data-z="in"]');
+    assert.ok(Math.abs((await goal()) - 1.15) < 1e-6, "the buttons zoom too");
+    for (let i = 0; i < 30; i++) await page.click('#zoom [data-z="in"]');
+    assert.equal(await goal(), 2, "zoom in stops at its limit");
+    await page.mouse.move(700, 420);
+    await page.mouse.wheel(0, 100);
+    const wheeled = await goal();
+    assert.ok(wheeled < 2 && wheeled > 1.6, `a wheel notch zooms out a step (${wheeled})`);
+    await page.waitForTimeout(400);
+    const eased = await se(page, () => window.__se.zoom());
+    assert.ok(Math.abs(eased.user - eased.goal) < 0.02, "the camera eases to the chosen zoom");
+    assert.equal(Number(await se(page, () => localStorage.getItem("tariklab.social-engine.zoom"))).toFixed(2), wheeled.toFixed(2), "the zoom is kept on this device");
+    await page.keyboard.press("Digit0");
+    assert.equal(await goal(), 1, "0 goes back to the normal zoom");
+    const after = await state(page);
+    assert.ok(Math.hypot(after.x - at.x, after.y - at.y) < 0.05, "zooming does not move the player");
+    report.checks.zoom = true;
+  }
 
   // ---- sound: made in the browser, starts with the player's first input, and has an off switch ----
   {
@@ -433,21 +463,14 @@ try {
   assert.equal(await se(page, () => document.body.classList.contains("in-photo")), false);
   report.checks.photo = true;
 
-  // ---- the picture setting: four choices on one button, applied at once, remembered -------------
+  // ---- one picture: the pause menu no longer offers a graphics choice -------------------------
   await page.keyboard.press("Escape");
-  const seen = [];
-  for (let i = 0; i < 4; i++) {
-    await page.click('#panel [data-a="gfx"]');
-    await page.waitForTimeout(400);
-    seen.push(await se(page, () => window.__se.gfx()));
-    assert.match(await page.textContent('#panel [data-a="gfx"]'), /^Görüntü: (Otomatik|Yüksek|Hafif|2B)/);
-  }
-  assert.deepEqual(seen, ["high", "lite", "2d", "auto"], "the button goes round all four and comes back");
-  assert.equal(await se(page, () => localStorage.getItem("tariklab.social-engine.gfx")), "auto");
+  await page.waitForSelector('#panel [data-a="close"]');
+  assert.equal(await page.locator('#panel [data-a="gfx"]').count(), 0, "no graphics button in the pause menu");
   await page.click('#panel [data-a="close"]');
   await page.waitForSelector("#panel", { state: "hidden" });
   await page.waitForTimeout(500);
-  report.checks.gfx = true;
+  report.checks.menu = true;
 
   // ---- the tram: a ticket at a stop, a journey that takes its time, off at the other end -------
   await se(page, () => {
@@ -487,7 +510,7 @@ try {
     const errs = [];
     tp.on("console", (m) => m.type() === "error" && errs.push(m.text()));
     tp.on("pageerror", (e) => errs.push(String(e.message)));
-    await tp.goto(`${base}?qa=1&r=2d`);
+    await tp.goto(`${base}?qa=1`);
     await tp.waitForFunction(() => window.__se, null, { timeout: 20000 });
     await tp.tap("#new");
     await tp.fill("#name", "Dokun");
@@ -539,35 +562,39 @@ try {
     await ctx.close();
   }
 
-  // ---- the lit 3D view: it must start, draw a real picture and play without an error -------------
+  // ---- a player who once chose the old 3D view: the choice is forgotten and the game draws as usual ----
   {
     const context3 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await context3.addInitScript(() => {
+      if (!sessionStorage.getItem("seeded")) {
+        localStorage.setItem("tariklab.social-engine.gfx", "high");
+        sessionStorage.setItem("seeded", "1");
+      }
+    });
     const page3 = await context3.newPage();
     const errors3 = [];
     page3.on("console", (m) => m.type() === "error" && errors3.push(m.text()));
     page3.on("pageerror", (e) => errors3.push(String(e.message)));
-    await page3.goto(`${base}?qa=1&r=3d`);
+    await page3.goto(`${base}?qa=1`);
     await page3.waitForFunction(() => window.__se, null, { timeout: 20000 });
-    if ((await se(page3, () => window.__se.renderer())) === "3d") {
-      await newGame(page3);
-      await page3.waitForTimeout(4000);
-      const colours = await se(page3, () => window.__se.colours());
-      await page3.screenshot({ path: join(out, "play-3d.png") });
-      assert.ok(colours > 200, `the 3D scene is actually drawn (${colours} colours sampled)`);
-      // indoors (the roof lifts) and after dark (lamps, lit windows)
-      await se(page3, () => window.__se.skipTo(1320));
-      await page3.waitForTimeout(2500);
-      await page3.screenshot({ path: join(out, "play-3d-b.png") });
-      assert.deepEqual([...errors3, ...(await se(page3, () => window.__se.errors()))], [], "no errors in the 3D view");
-      // a driver that gives up mid-game: play carries on in the 2D view
-      await se(page3, () => window.__se.break3d());
-      await page3.waitForTimeout(1500);
-      assert.equal(await se(page3, () => window.__se.renderer()), "2d", "the game falls back to the 2D view");
-      assert.equal(await se(page3, () => document.querySelectorAll("#view").length), 1);
-      await page3.screenshot({ path: join(out, "play-3d-fallback.png") });
-      assert.deepEqual([...errors3, ...(await se(page3, () => window.__se.errors()))], [], "no errors after falling back");
-      report.checks.view3d = true;
-    } else report.checks.view3d = "unavailable";
+    assert.equal(await se(page3, () => localStorage.getItem("tariklab.social-engine.gfx")), null, "the old graphics choice is forgotten");
+    await newGame(page3);
+    await page3.waitForTimeout(2500);
+    const drawn = await se(page3, () => {
+      const c = document.getElementById("view"),
+        px = c.getContext("2d").getImageData(0, 0, c.width, c.height).data,
+        seen = new Set();
+      for (let i = 0; i < px.length; i += 4 * 997) seen.add((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]);
+      return { colours: seen.size, webgl: [...document.querySelectorAll("canvas")].some((k) => k.getAttribute("aria-hidden") === "true" && k.style.position === "absolute") };
+    });
+    assert.ok(drawn.colours > 200, `the scene is drawn (${drawn.colours} colours sampled)`);
+    assert.equal(drawn.webgl, false, "no second (WebGL) canvas");
+    // after dark too: lamps and lit windows
+    await se(page3, () => window.__se.skipTo(1320));
+    await page3.waitForTimeout(1500);
+    await page3.screenshot({ path: join(out, "play-night.png") });
+    assert.deepEqual([...errors3, ...(await se(page3, () => window.__se.errors()))], [], "no errors");
+    report.checks.oldChoice = true;
     await context3.close();
   }
   report.ok = true;

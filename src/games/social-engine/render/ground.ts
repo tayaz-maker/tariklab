@@ -90,7 +90,7 @@ function tile(c: Ctx, x: number, y: number): void {
     Y = py(x, y),
     h = hash(x, y, 7),
     vary = (base: string, amt = 0.03) => shade(base, (h - 0.5) * 2 * amt);
-  // painted straight down for the 3D ground, a tile is simply its square
+  // painted straight down, a tile is simply its square
   const diamond = isFlat() ? [px(x, y) - 0.5, py(x, y) - 0.5, px(x + 1, y) + 0.5, py(x + 1, y) - 0.5, px(x + 1, y + 1) + 0.5, py(x + 1, y + 1) + 0.5, px(x, y + 1) - 0.5, py(x, y + 1) + 0.5] : [X, Y - 0.4, X + HW + 0.6, Y + HH, X, Y + HH * 2 + 0.4, X - HW - 0.6, Y + HH];
   if (solid(t)) {
     // dark under a building, plain asphalt in the back lanes between blocks
@@ -229,7 +229,7 @@ function tile(c: Ctx, x: number, y: number): void {
     c.lineWidth = 2;
     c.stroke();
   }
-  if (isFlat()) return; // the 3D ground builds its own walls
+  if (isFlat()) return; // seen straight down, a wall has no face to show
   // seawall and pier sides
   const wood = t === T.PIER;
   const face = wood ? PAL.pierJoint : PAL.quayWall;
@@ -247,7 +247,7 @@ function tile(c: Ctx, x: number, y: number): void {
 
 /**
  * Paint every ground tile that touches the given world-pixel rectangle. `season` ([blossom, autumn, bare, snow], from
- * core/season.ts) lays the time of year over it in the 2D view; the 3D ground has its own in the shader.
+ * core/season.ts) lays the time of year over it.
  */
 export function paintGround(c: Ctx, x0: number, y0: number, w: number, h: number, season?: readonly number[]): void {
   const shown: [number, number][] = [];

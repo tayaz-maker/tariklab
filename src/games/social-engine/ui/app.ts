@@ -18,8 +18,7 @@ import { BIO } from "../world/lines.ts";
 import { createRenderer, type View } from "../render/renderer.ts";
 import { heatStars, heatWord } from "../sim/crime.ts";
 import { TRAM_FARE, TRAM_STOPS, rideX } from "../sim/tram.ts";
-import { isWinter } from "../core/season.ts";
-import { createRenderer3d, showSeason } from "../render3d/renderer3d.ts";
+import { isWinter, showSeason } from "../core/season.ts";
 import { createAudio } from "./audio.ts";
 import { drawPerson, drawPortrait } from "../render/people.ts";
 import { HAIR, SKIN, TOPS, BOTTOMS, PAL } from "../render/palette.ts";
@@ -58,29 +57,13 @@ const store: Storage = {
 
 // ---- state -------------------------------------------------------------------------------
 const canvas = $<HTMLCanvasElement>("view");
-// the lit 3D view where the browser can draw it; the painted 2D view everywhere else
-const wantR = new URLSearchParams(location.search).get("r");
-// the player's own choice of picture: left to the machine, everything on, a lighter 3D, or the painted 2D view
-type Gfx = "auto" | "high" | "lite" | "2d";
-const GFX_KEY = "tariklab.social-engine.gfx";
-const GFX_LABEL: Record<Gfx, string> = { auto: "Otomatik", high: "Yüksek", lite: "Hafif", "2d": "2B" };
-let gfx: Gfx = (["auto", "high", "lite", "2d"] as Gfx[]).find((g) => g === store.getItem(GFX_KEY)) ?? "auto";
-const make3d = (): ReturnType<typeof createRenderer3d> => {
-  if (wantR === "2d" || (wantR !== "3d" && gfx === "2d")) return null;
-  const params = new URLSearchParams(location.search);
-  return createRenderer3d(canvas, gfx === "lite" || (params.get("qa") === "1" && params.get("fx") !== "1"), wantR === "3d" || gfx === "high" || gfx === "lite");
-};
-let renderer3d = make3d();
-let renderer: { resize(): void; draw: ReturnType<typeof createRenderer>["draw"] } = renderer3d ?? createRenderer(canvas);
-/** Change the picture while the game runs. Returns what the player actually got. */
-function setGfx(next: Gfx): string {
-  gfx = next;
-  store.setItem(GFX_KEY, next);
-  renderer3d?.dispose();
-  renderer3d = make3d();
-  renderer = renderer3d ?? createRenderer(canvas);
-  renderer.resize();
-  return renderer3d ? "3d" : "2d";
+// One picture: the painted 2D view. (A lit WebGL view was removed in December 2026: on the owner's Apple M2 it held
+// 29 frames a second with 100 ms stalls where this view holds 60.) The old graphics choice is forgotten.
+const renderer = createRenderer(canvas);
+try {
+  store.removeItem("tariklab.social-engine.gfx");
+} catch {
+  /* storage may be closed */
 }
 const attract: World = createWorld(20261129, "", DEFAULT_LOOK);
 for (let i = 0; i < 10.4 * 60 * TPM; i++) step(attract); // the title plays over an early evening
@@ -92,7 +75,20 @@ let speed = 1;
 let acc = 0;
 let last = performance.now();
 const view: View = { x: 24, y: 17, zoom: 1.4 };
-let zoomUser = 1;
+// the player's own zoom: the wheel, a trackpad pinch, the + and − keys and the buttons all move `zoomGoal`;
+// the camera eases towards it, and the choice is kept on this device
+const ZOOM_KEY = "tariklab.social-engine.zoom",
+  ZOOM_MIN = 0.6,
+  ZOOM_MAX = 2;
+const clampZoom = (z: number): number => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+let zoomGoal = clampZoom(Number(store.getItem(ZOOM_KEY)) || 1);
+let zoomUser = zoomGoal;
+let zoomSaveAt = 0;
+function zoomTo(z: number): void {
+  zoomGoal = clampZoom(z);
+  clearTimeout(zoomSaveAt);
+  zoomSaveAt = window.setTimeout(() => store.setItem(ZOOM_KEY, zoomGoal.toFixed(3)), 300);
+}
 let zoomMood = 1;
 // photograph mode: the game stands still while the player picks the hour, the weather, the season and the frame
 let photo: { tod: number; weather: "clear" | "cloudy" | "rain"; season: number; x: number; y: number; zoom: number; save: boolean; people: boolean } | null = null;
@@ -178,8 +174,7 @@ function photoSync(): void {
 
 /** Hand the player the picture on screen as a PNG file. Runs straight after a draw, while the frame is still there. */
 function photoSave(): void {
-  const shot = renderer3d ? renderer3d.snapshot() : canvas;
-  shot.toBlob((blob) => {
+  canvas.toBlob((blob) => {
     if (!blob) return;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -218,22 +213,6 @@ $("photo-exit").addEventListener("click", photoClose);
 document.addEventListener("keyup", (e) => photoKeys.delete(e.code));
 
 // ---- main loop -----------------------------------------------------------------------------
-// Left on Otomatik, the game looks after itself: if the full picture cannot be drawn smoothly on this machine
-// even after the engine has lowered its own resolution, it moves to Hafif once and says so.
-let slowMs = 0,
-  watchedMs = 0;
-function watchSpeed(dt: number): void {
-  if (qa || gfx !== "auto" || !renderer3d || mode !== "play" || paused || document.hidden) return;
-  watchedMs += dt;
-  if (watchedMs < 6000) return; // the first seconds are loading and warming up
-  slowMs = dt > 50 ? slowMs + dt : Math.max(0, slowMs - dt * 2);
-  if (slowMs > 9000) {
-    slowMs = 0;
-    setGfx("lite");
-    if (world) world.toast = { text: "Oyun bu cihazda ağır çalışıyordu; görüntüyü Hafif'e aldım. Mola menüsünden değiştirebilirsin.", tick: world.tick };
-  }
-}
-
 const audio = createAudio();
 // browsers only allow sound after the player has done something
 for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => audio.boot(), { passive: true });
@@ -241,7 +220,6 @@ for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => a
 function frame(now: number): void {
   const dt = Math.min(250, now - last);
   last = now;
-  watchSpeed(dt);
   const w = current();
   const sleeping = mode === "play" && w.player.sleepUntil > 0,
     riding = mode === "play" && rideX(w) !== null,
@@ -268,6 +246,8 @@ function frame(now: number): void {
     return [p[0] + (x - p[0]) * alpha, p[1] + (y - p[1]) * alpha];
   };
   const base = Math.max(1.05, Math.min(2.4, window.innerHeight / 620));
+  zoomUser += (zoomGoal - zoomUser) * (1 - Math.exp(-dt / 90));
+  if (Math.abs(zoomGoal - zoomUser) < 1e-3) zoomUser = zoomGoal;
   view.zoom = base * zoomUser;
   if (mode === "play") {
     let [x, y] = at("player", w.player.x, w.player.y);
@@ -326,17 +306,7 @@ function frame(now: number): void {
     });
     scene.showPlayer = scene.showPlayer && photo.people;
   }
-  try {
-    renderer.draw(shown, view, now, scene);
-  } catch (err) {
-    // a graphics driver that cannot keep the 3D view going must not cost the player the game
-    if (!renderer3d) throw err;
-    renderer3d.dispose();
-    renderer3d = null;
-    renderer = createRenderer(canvas);
-    renderer.resize();
-    renderer.draw(shown, view, now, scene);
-  }
+  renderer.draw(shown, view, now, scene);
   if (photo?.save) {
     photo.save = false;
     photoSave();
@@ -643,10 +613,11 @@ function openPanel(name: string, tab = "goals"): void {
     return;
   } else if (name === "pause") {
     el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
-      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="gfx" title="Görüntü kalitesi: Otomatik, Yüksek (bütün efektler), Hafif (yansımasız, daha hızlı) ya da 2B">Görüntü: ${GFX_LABEL[gfx]}${gfx !== "2d" && !renderer3d ? " (bu cihazda 2B)" : ""}</button><button data-a="photo">Fotoğraf modu</button><button data-a="help">Nasıl oynanır</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="quit">Ana menü</button></div></div>`;
+      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="photo">Fotoğraf modu</button><button data-a="help">Nasıl oynanır</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="quit">Ana menü</button></div></div>`;
   } else if (name === "help") {
     el.innerHTML = `<div class="sheet card"><h2>Nasıl oynanır</h2>
-      <h3>Hareket</h3><p><b>WASD</b> ya da ok tuşlarıyla yürü, <b>Shift</b> ile koş. Yere tıklarsan karakterin oraya kendisi yürür. Fare tekerleği yakınlaştırır.</p>
+      <h3>Hareket</h3><p><b>WASD</b> ya da ok tuşlarıyla yürü, <b>Shift</b> ile koş. Yere tıklarsan karakterin oraya kendisi yürür.</p>
+      <h3>Yakınlaştırma</h3><p>Fare tekerleği, trackpad'de iki parmakla kaydırma ya da sıkıştırma, <b>+</b> ve <b>−</b> tuşları ve haritanın yanındaki düğmeler görüntüyü yaklaştırıp uzaklaştırır. <b>0</b> ya da ortadaki düğme eski boyuna döndürür. Seçimin bu cihazda hatırlanır.</p>
       <h3>Mahalle</h3><p>Birinin yanına gelip <b>E</b>'ye bas: konuşur, tanışır, esnaftan alışveriş edersin. Sen konuşurken karşındaki bekler. Dükkânlara kapısından yürüyerek girersin.</p>
       <h3>Gün</h3><p>Acıkırsın ve yorulursun. Simit, çay, lokanta ya da bakkal işini görür. Banklara oturup dinlenebilir, akşam evindeki yatakta sabaha kadar uyuyabilirsin.</p>
       <h3>Geçim</h3><p>İş başındaki esnafa <b>“Yapılacak bir iş var mı?”</b> diye sor: sana bir emanet verir, iki saat içinde sahibine ulaştırırsan paranı alırsın. Aradığın kişinin başında sarı bir flama, haritada sarı bir halka olur. Rıhtımdaki boş olta yerlerinde <b>E</b> ile balık tut, kovan dolunca Kaptan'ın tezgâhına sat.</p>
@@ -655,7 +626,6 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Karanlık işler</h3><p><b>F</b> tuşu kimse bakmıyorken yapılanları açar: yankesicilik, tezgâhtan aşırma, kavga, gasp, haraç, mal satmak, gece dükkân soymak. Her biri iz bırakır. Tanık varsa aranırsın; yakalanırsan nezaret, duruşma ve belki hapis seni bekler. Sahaf Pasajı'ndaki avukat dosyana bakar.</p>
       <h3>Karakter</h3><p>İtibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık ve güç yaptıklarınla değişir; Defter'in <b>Karakter</b> sekmesinde görürsün. İtibarlıya daha çok para verilir, sosyal olan daha çabuk sevilir, morali bozuk olan çabuk yorulur.</p>
       <h3>Tramvay</h3><p>Çarşı Sokağı boyunca beş durak var: Martı, İskele Meydanı, Kanal, Değirmenaltı, Cami. Durak levhasının yanında <b>E</b> ile bin, ineceğin durağı seç. Bilet ${tl(TRAM_FARE)}; yolculuk birkaç dakika sürer, gece yarısından sabah altıya kadar sefer yok.</p>
-      <h3>Görüntü ayarı</h3><p>Mola menüsündeki <b>Görüntü</b> düğmesi dört seçenek arasında döner: <b>Otomatik</b> (cihazına göre), <b>Yüksek</b> (bütün efektler), <b>Hafif</b> (yansımasız, daha akıcı) ve <b>2B</b>. Oyun takılıyorsa Hafif'i dene. Otomatik’te bırakırsan ve cihazın zorlanırsa oyun kendiliğinden Hafif’e geçer. Seçimin hatırlanır.</p>
       <h3>Fotoğraf modu</h3><p>Mola menüsünden (<b>Esc</b>) açılır. Oyun durur; saati, havayı ve mevsimi seçer, <b>WASD</b> ile gezip tekerlekle yaklaşır, <b>Kaydet</b> ile gördüğünü PNG olarak indirirsin. Seçtiklerin yalnızca fotoğraf içindir; oyunun kendi saati ve havası değişmez.</p>
       <h3>Kış</h3><p>Aralık sonundan şubat sonuna kar yatar. Sokakta kaldıkça üşürsün: enerjin daha çabuk düşer, uzun kalırsan moralin ve sağlığın da. Herhangi bir dükkâna ya da evine gir; çabucak ısınırsın.</p>
       <h3>Vapur</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>
@@ -710,11 +680,6 @@ $("panel").addEventListener("click", (e) => {
     openPanel("pause");
   } else if (a === "quit") toTitle();
   else if (a === "photo") photoOpen();
-  else if (a === "gfx") {
-    const order: Gfx[] = ["auto", "high", "lite", "2d"];
-    setGfx(order[(order.indexOf(gfx) + 1) % order.length]);
-    openPanel("pause");
-  }
   else if (a) openPanel(a);
   else if (b.dataset.svc) {
     const id = b.dataset.svc,
@@ -924,6 +889,11 @@ document.addEventListener("keydown", (e) => {
     }
     return;
   }
+  if (e.key === "+" || e.key === "=" || e.code === "NumpadAdd" || e.key === "-" || e.key === "_" || e.code === "NumpadSubtract" || e.key === "0") {
+    e.preventDefault();
+    zoomTo(e.key === "0" ? 1 : zoomGoal * (e.key === "+" || e.key === "=" || e.code === "NumpadAdd" ? 1.15 : 1 / 1.15));
+    return;
+  }
   if (w.convo) {
     const n = Number(e.key);
     if (n >= 1 && n <= w.convo.opts.length) choose(w, w.convo.opts[n - 1].id);
@@ -947,9 +917,20 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("resize", () => renderer.resize());
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
-  if (photo) photo.zoom = Math.max(0.45, Math.min(2.6, photo.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
-  else zoomUser = Math.max(0.7, Math.min(1.6, zoomUser * (e.deltaY > 0 ? 0.92 : 1.08)));
+  // a mouse wheel notch is about 100 pixels; a trackpad sends many small steps; a pinch arrives as a
+  // wheel with the Ctrl key held and small steps that should count for more
+  const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1),
+    k = Math.max(0.8, Math.min(1.25, Math.exp(-px * (e.ctrlKey ? 0.01 : 0.0016))));
+  if (photo) photo.zoom = Math.max(0.45, Math.min(2.6, photo.zoom * k));
+  else zoomTo(zoomGoal * k);
 }, { passive: false });
+$("zoom").addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-z]");
+  if (!b) return;
+  b.blur();
+  const z = b.dataset.z;
+  zoomTo(z === "in" ? zoomGoal * 1.15 : z === "out" ? zoomGoal / 1.15 : 1);
+});
 canvas.addEventListener("click", (e) => {
   if (mode !== "play" || !world || panel || world.convo || photo) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1),
@@ -1018,10 +999,7 @@ if (qa) {
         const w = current();
         w.weather = on ? { kind: "rain", from: 0, to: 1e9 } : { kind: "clear", from: 0, to: 0 };
       },
-      renderer: () => (renderer3d ? "3d" : "2d"),
-      gfx: (g?: Gfx) => (g ? setGfx(g) : gfx),
-      colours: () => renderer3d?.colours() ?? 0,
-      break3d: () => renderer3d?.fail(),
+      zoom: () => ({ goal: zoomGoal, user: zoomUser, view: view.zoom }),
       sound: () => ({ on: audio.isOn(), state: audio.state() }),
       perf: () => {
         const sorted = [...drawMs].sort((a, b) => a - b);
