@@ -12,6 +12,7 @@ import { STUFF, armed, has, hold } from "./vice.ts";
 import { say, visible } from "./npc.ts";
 import { VENUES, isOpenAt, venueAt, isHome, homeOfTier } from "../world/map.ts";
 import type { View } from "./finance.ts";
+import { brawn, coolRate, foundRate, noticeRate, proofRate, sleight } from "./rpg.ts";
 
 export type Charge = { k: string; m: number; proof: number };
 export const CRIMES: Record<string, { label: string; days: [number, number]; fine: number; weight: number }> = {
@@ -58,9 +59,11 @@ const dark = (m: number): boolean => todOf(m) >= hm(21) || todOf(m) < hm(5, 30);
 const purse = (w: World, n: Npc): number => (n.job ? (shopkeeper(n) ? rint(w, 60, 240) : rint(w, 30, 150)) : rint(w, 15, 90));
 
 function record(w: World, k: string, proof: number, heat: number): void {
-  const l = w.player.law;
-  l.charges.push({ k, m: minuteOf(w), proof: clamp(proof, 0.05, 0.97) });
-  l.heat = clamp(l.heat + heat, 0, 100);
+  const p = w.player,
+    l = p.law;
+  // a face that gives nothing away is harder to describe and harder to pin down
+  l.charges.push({ k, m: minuteOf(w), proof: clamp(proof * proofRate(p), 0.05, 0.97) });
+  l.heat = clamp(l.heat + heat * noticeRate(p), 0, 100);
 }
 function hurt(n: Npc, by: number): void {
   n.rel.player = clamp((n.rel.player ?? 0) - by, -100, 100);
@@ -97,7 +100,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
     night = dark(m);
   if (id === "yankesici") {
     if (!n) return "Yakınında kimse yok.";
-    const chance = clamp(0.42 + l.racon / 200 + (seen >= 3 ? 0.12 : 0) + (night ? 0.08 : 0) - (w.convo ? 0.3 : 0) - (p.body.alkol >= 50 ? 0.2 : 0), 0.1, 0.85);
+    const chance = clamp(0.42 + l.racon / 200 + (seen >= 3 ? 0.12 : 0) + (night ? 0.08 : 0) - (w.convo ? 0.3 : 0) - (p.body.alkol >= 50 ? 0.2 : 0) + sleight(p), 0.1, 0.9);
     if (rnd(w) < chance) {
       const got = r2(Math.min(purse(w, n), 400, Math.max(0, n.money)));
       n.money = r2(n.money - got); // it comes out of their pocket, not out of thin air
@@ -117,7 +120,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
   }
   if (id === "tezgah") {
     if (!n || !shopkeeper(n) || !n.job?.sells?.length) return "Yakınında tezgâhı olan bir esnaf yok.";
-    const chance = clamp(0.5 + l.racon / 250 + (seen >= 2 ? 0.1 : -0.05), 0.15, 0.8);
+    const chance = clamp(0.5 + l.racon / 250 + (seen >= 2 ? 0.1 : -0.05) + sleight(p), 0.15, 0.88);
     if (rnd(w) < chance) {
       p.hunger = Math.max(0, p.hunger - 22);
       l.heat = clamp(l.heat + 1, 0, 100);
@@ -131,7 +134,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
   }
   if (id === "darp") {
     if (!n) return "Yakınında kimse yok.";
-    const win = rnd(w) * 100 < p.stats.guc + armed(p) * 12 - (p.body.alkol >= 50 ? 15 : 0);
+    const win = rnd(w) * 100 < p.stats.guc + armed(p) * 12 - (p.body.alkol >= 50 ? 15 : 0) + brawn(p) * 100;
     hurt(n, 55);
     bump(p, "itibar", -5);
     record(w, "darp", seen ? 0.85 : 0.5, seen ? 14 : 8);
@@ -163,7 +166,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
   if (id === "harac") {
     if (!n || !shopkeeper(n)) return "Yakınında işinin başında bir esnaf yok.";
     if (l.rackets[n.id]) return `${n.title} zaten sana ödüyor.`;
-    const power = l.racon + p.stats.guc * 0.4 + armed(p) * 12 + p.stats.nufuz * 0.3;
+    const power = l.racon + p.stats.guc * 0.4 + armed(p) * 12 + p.stats.nufuz * 0.3 + brawn(p) * 60;
     if (rnd(w) * 100 < power - 18) {
       l.rackets[n.id] = m;
       hurt(n, 40);
@@ -399,10 +402,10 @@ export function crimeMinute(w: World, m: number): void {
   // a quiet day takes the edge off; lying low at home helps more
   const inside = venueAt(p.x, p.y),
     atHome = !!inside && inside.id === homeOfTier(p.home.tier);
-  l.heat = Math.max(0, l.heat - (atHome ? 3.2 : 1.6) / DAY);
+  l.heat = Math.max(0, l.heat - ((atHome ? 3.2 : 1.6) * coolRate(p)) / DAY);
   if (l.heat < 25 || l.trial || p.sleepUntil > 0 || !l.charges.length) return;
   // a patrol car answers a description; the watchman knows faces
-  const chance = (l.heat / 2600) * (watchman(w, 7) ? 4 : 1) * (atHome ? (l.heat >= 70 ? 0.35 : 0.08) : inside ? 0.6 : 1);
+  const chance = (l.heat / 2600) * (watchman(w, 7) ? 4 : 1) * (atHome ? (l.heat >= 70 ? 0.35 : 0.08) : inside ? 0.6 : 1) * foundRate(p);
   if (rnd(w) < chance) w.toast = { text: arrest(w, atHome ? "Sabaha karşı kapı çalındı: polis." : "Bir ekip otosu yanında durdu: “Kimlik!”"), tick: w.tick };
 }
 

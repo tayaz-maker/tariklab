@@ -216,6 +216,8 @@ try {
           await surface.getByRole("heading", { name: "Mahalleye hoş geldin." }).waitFor();
           await surface.getByRole("button", { name: "Yeni hayat", exact: true }).click();
           await surface.getByLabel("Karakter adı").fill("Ada");
+          // the character creator asks for two traits and the free attribute points before the story starts
+          await surface.getByRole("button", { name: "Rastgele doldur", exact: true }).click();
           await surface.getByRole("button", { name: "Hikâyene başla" }).click();
           await surface.getByRole("navigation", { name: "Oyun araçları" }).waitFor();
           assert.equal(await surface.locator("#hud-district").innerText(), "DARAMCIK");

@@ -1,4 +1,5 @@
 import type { Player, Stats } from "../core/types.ts";
+import { hasPerk } from "./rpg.ts";
 
 export const STAT_KEYS: (keyof Stats)[] = ["itibar", "taninirlik", "sosyallik", "nufuz", "maneviyat", "moral", "saglik", "guc"];
 export const STAT_LABELS: Record<keyof Stats, [string, string]> = {
@@ -15,6 +16,9 @@ export const DEFAULT_STATS: Stats = { itibar: 5, taninirlik: 0, sosyallik: 12, n
 
 /** Move one value, kept inside 0–100. */
 export function bump(p: Player, key: keyof Stats, by: number): void {
+  // one who inspires trust is forgiven a little; one with a name has their good deeds spoken of more
+  if (key === "itibar" && by < 0 && hasPerk(p, "guven")) by *= 0.75;
+  if ((key === "itibar" || key === "taninirlik") && by > 0 && hasPerk(p, "nam")) by *= 1.25;
   p.stats[key] = Math.max(0, Math.min(100, p.stats[key] + by));
 }
 

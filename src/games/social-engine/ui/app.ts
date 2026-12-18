@@ -13,7 +13,7 @@ import { FERRIES } from "../sim/ferry.ts";
 import { LANDLORD, dative, findTarget, interact, talkChoose, talkEnd, type Target } from "../sim/player.ts";
 import { FAITHS, ORIGINS, PEOPLE, RENT } from "../world/people.ts";
 import { steerTo } from "../sim/autopilot.ts";
-import { listSlots, readSlot, writeSlot, type Storage } from "../sim/save.ts";
+import { OLD_SAVE, listSlots, readSlot, slotOk, writeSlot, type Storage } from "../sim/save.ts";
 import { BIO } from "../world/lines.ts";
 import { createRenderer, type View } from "../render/renderer.ts";
 import { heatStars, heatWord } from "../sim/crime.ts";
@@ -23,6 +23,8 @@ import { createAudio } from "./audio.ts";
 import { drawPerson, drawPortrait } from "../render/people.ts";
 import { HAIR, SKIN, TOPS, BOTTOMS, PAL } from "../render/palette.ts";
 import { STYLES } from "../render/buildings.ts";
+import { ATTRS, ATTR_LABELS, PERKS, START_CAP, TRAITS, TRAIT_COUNT, attrNeed, freePoints, learnPerk, levelNeed, loadText, perkBlock, startAttrs } from "../sim/rpg.ts";
+import type { Attr } from "../core/types.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
@@ -107,6 +109,10 @@ let toastUntil = 0;
 let typed = { text: "", shown: 0, at: 0, key: "" };
 let lastAutosaveHour = -1;
 let look: Look = { ...DEFAULT_LOOK };
+/** The creator's role-playing choices: two traits and where the free points went. */
+let picked: string[] = [];
+let spend: Record<Attr, number> = { irade: 0, beden: 0, zihin: 0, karizma: 0, sokak: 0, maske: 0 };
+const spent = (): number => ATTRS.reduce((s, a) => s + spend[a], 0);
 const errors: string[] = [];
 const drawMs: number[] = [];
 const floats: { text: string; x: number; y: number; born: number; col: string }[] = [];
@@ -354,6 +360,11 @@ function hud(w: World, now: number): void {
   minimap(w);
   $("mini-label").textContent = area;
   $("hud-name").textContent = p.name;
+  const lvl = `Seviye ${p.rpg.level}${p.rpg.points ? ` · ${p.rpg.points} puan` : ""}`;
+  if ($("hud-level").textContent !== lvl) {
+    $("hud-level").textContent = lvl;
+    $("hud-level").classList.toggle("has", p.rpg.points > 0);
+  }
   $("money").textContent = tl(p.money);
   const wanted = $("wanted");
   wanted.hidden = p.law.heat < 1 && !p.law.trial;
@@ -576,6 +587,8 @@ function heirs(w: World): string {
   return "Eşi ve çocuğu yoktu; mirası memleketteki ailesine kaldı.";
 }
 
+/** What the last try in the skill tree said. */
+let perkMsg = "";
 /** The counter the player is standing at, what the clerk last said and what is typed in the amount box. */
 const svc = { id: "", msg: "", amount: "" };
 function openService(id: string, msg = ""): void {
@@ -634,7 +647,10 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Selvili</h3><p>Caminin ötesinde, tramvayın son iki durağında Selvili var: salı günleri pazar kurulur, Çifte Hamam her gün açıktır, muhtarlık hafta içi dertlere bakar, akşamları halı sahada maç olur. Pazardan ya da bakkaldan haftalık erzak alıp evde ocağın başında <b>E</b> ile yemek pişirirsen lokantanın yarı fiyatına doyarsın.</p>
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
       <h3>Karanlık işler</h3><p><b>F</b> tuşu kimse bakmıyorken yapılanları açar: yankesicilik, tezgâhtan aşırma, kavga, gasp, haraç, mal satmak, gece dükkân soymak. Her biri iz bırakır. Tanık varsa aranırsın; yakalanırsan nezaret, duruşma ve belki hapis seni bekler. Sahaf Pasajı'ndaki avukat dosyana bakar.</p>
-      <h3>Karakter</h3><p>İtibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık ve güç yaptıklarınla değişir; Defter'in <b>Karakter</b> sekmesinde görürsün. İtibarlıya daha çok para verilir, sosyal olan daha çabuk sevilir, morali bozuk olan çabuk yorulur.</p>
+      <h3>Karakter</h3><p>Altı niteliğin var: <b>İrade, Beden, Zihin, Karizma, Sokak, Maske</b>. Yaptığın işle büyürler: koşmak ve yük taşımak Bedeni, sohbet ve ısmarlamak Karizmayı, banka, evrak ve kitap Zihni, alışkanlığa direnmek, kirayı vaktinde ödemek ve yatağında uyumak İradeyi, arka kapılar ve karanlık işler Sokağı, kimse fark etmeden iş çevirmek Maskeyi geliştirir. Her nitelik oyunda bir şeyi değiştirir: güçlü beden az yorulur, güçlü irade alışkanlığa geç yakalanır, maske dosyandaki delili zayıflatır.</p>
+      <p>Her şey deneyim de kazandırır; seviye atladıkça bir <b>yetenek puanı</b> alırsın. <b>K</b> tuşu ya da sağ üstteki seviye rozeti yetenek ağacını açar: her nitelikte üç basamak var, basamak için nitelik 3, 5 ya da 7 olmalı.</p>
+      <p>İtibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık ve güç de yaptıklarınla değişir; Defter'in <b>Karakter</b> sekmesinde görürsün.</p>
+      <h3>Çanta</h3><p><b>C</b> ile açılır. Bedenin kadar yük taşırsın; ağır bir şey sığmazsa bir şey bırakmalı ya da Sahaf Pasajı'nda Nurettin Bey'den sırt çantası almalısın. Kitap da ondan alınır: günde bir oturuş, bir bankta ya da bir çatı altında okunur.</p>
       <h3>Tramvay</h3><p>Çarşı Sokağı boyunca beş durak var: Martı, İskele Meydanı, Kanal, Değirmenaltı, Cami. Durak levhasının yanında <b>E</b> ile bin, ineceğin durağı seç. Bilet ${tl(TRAM_FARE)}; yolculuk birkaç dakika sürer, gece yarısından sabah altıya kadar sefer yok.</p>
       <h3>Fotoğraf modu</h3><p>Mola menüsünden (<b>Esc</b>) açılır. Oyun durur; saati, havayı ve mevsimi seçer, <b>WASD</b> ile gezip tekerlekle yaklaşır, <b>Kaydet</b> ile gördüğünü PNG olarak indirirsin. Seçtiklerin yalnızca fotoğraf içindir; oyunun kendi saati ve havası değişmez.</p>
       <h3>Kış</h3><p>Aralık sonundan şubat sonuna kar yatar. Sokakta kaldıkça üşürsün: enerjin daha çabuk düşer, uzun kalırsan moralin ve sağlığın da. Herhangi bir dükkâna ya da evine gir; çabucak ısınırsın.</p>
@@ -644,8 +660,9 @@ function openPanel(name: string, tab = "goals"): void {
     const metas = listSlots(store);
     const row = (slot: string, label: string) => {
       const meta = metas.find((x) => x.slot === slot);
-      const info = meta ? `${esc(meta.name)} · ${dateText(meta.minute)} ${clockText(meta.minute)}` : "boş";
-      return `<div class="slot"><span><b>${label}</b> · ${info}</span>${slot === "auto" ? "" : `<button data-save="${slot}">Kaydet</button>`}<button data-load="${slot}" ${meta ? "" : "disabled"}>Yükle</button></div>`;
+      const ok = !!meta && slotOk(store, slot),
+        info = meta ? `${esc(meta.name)} · ${dateText(meta.minute)} ${clockText(meta.minute)}${ok ? "" : " · eski sürüm, açılmaz"}` : "boş";
+      return `<div class="slot"><span><b>${label}</b> · ${info}</span>${slot === "auto" ? "" : `<button data-save="${slot}">Kaydet</button>`}<button data-load="${slot}" ${ok ? "" : "disabled"}>Yükle</button></div>`;
     };
     el.innerHTML = `<div class="sheet card"><h2>Kayıtlar</h2><p>Oyun her saat başı kendiliğinden kaydedilir. Kayıtlar yalnız bu tarayıcıda durur.</p>
       ${row("auto", "Otomatik")}${row("1", "1. kayıt")}${row("2", "2. kayıt")}${row("3", "3. kayıt")}
@@ -667,15 +684,26 @@ function openPanel(name: string, tab = "goals"): void {
     const origin = ORIGINS.find((o) => o.id === p.bio.origin)!,
       faith = FAITHS.find(([id]) => id === p.bio.faith)![1],
       born = dateOf(m0).y - p.bio.age;
-    const self = `<p>${esc(origin.label)} · ${p.bio.age} yaşında (${born} doğumlu) · ${esc(faith)}</p>${STAT_KEYS.map((k) => `<div class="stat"><b>${STAT_LABELS[k][0]}</b><span class="bar"><i style="width:${Math.max(2, Math.round(p.stats[k]))}%"></i></span><em>${Math.round(p.stats[k])} · ${grade(p.stats[k])}</em><small>${STAT_LABELS[k][1]}</small></div>`).join("")}`;
-    const body = tab === "self" ? self : tab === "people" ? `<div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına gidip E'ye bas.</p>"}</div>` : tab === "log" ? `<div class="list">${log}</div>` : `${goals}${purse}<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
+    const r = p.rpg,
+      traits = r.traits.map((id) => TRAITS.find((t) => t.id === id)?.label ?? id).join(", ");
+    const sheet = `<div class="sheet-lvl"><b>Seviye ${r.level}</b><span class="bar"><i style="width:${Math.round((100 * r.xp) / levelNeed(r.level))}%"></i></span><em>${Math.floor(r.xp)}/${levelNeed(r.level)} deneyim${r.points ? ` · <button data-tab="skills" class="link">${r.points} yetenek puanın var</button>` : ""}</em></div>
+      <p>Huyların: ${esc(traits || "—")} · Çanta: ${loadText(p)}</p>
+      ${ATTRS.map((a) => `<div class="stat attr"><b>${ATTR_LABELS[a][0]}</b><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < r.attr[a] ? "on" : ""}"></i>`).join("")}</span><em>${r.attr[a]}/10${r.attr[a] < 10 ? ` · ${Math.floor(r.axp[a])}/${attrNeed(r.attr[a])}` : ""}</em><small>${esc(ATTR_LABELS[a][1])}</small></div>`).join("")}<h3>Hâl ve şan</h3>`;
+    const tree = `<p class="note">Seviye atladıkça bir puan kazanırsın. Her nitelik kolunda üç basamak var; basamak için nitelik 3, 5 ya da 7 olmalı. Nitelikler yaptığın işle büyür.</p>${perkMsg ? `<p class="said" role="status">${esc(perkMsg)}</p>` : ""}
+      <div class="tree">${ATTRS.map((a) => `<div class="branch"><h4>${ATTR_LABELS[a][0]} <small>${r.attr[a]}</small></h4>${PERKS.filter((k) => k.attr === a).map((k) => { const got = r.perks.includes(k.id), why = perkBlock(p, k.id); return `<button data-perk="${k.id}" class="perk ${got ? "got" : why ? "locked" : "ready"}" ${got || why ? "aria-disabled=\"true\"" : ""}><b>${esc(k.label)}</b><small>${esc(k.text)}</small><em>${got ? "öğrenildi" : why ?? "öğren · 1 puan"}</em></button>`; }).join("")}</div>`).join("")}</div>`;
+    const self = `${sheet}<p>${esc(origin.label)} · ${p.bio.age} yaşında (${born} doğumlu) · ${esc(faith)}</p>${STAT_KEYS.map((k) => `<div class="stat"><b>${STAT_LABELS[k][0]}</b><span class="bar"><i style="width:${Math.max(2, Math.round(p.stats[k]))}%"></i></span><em>${Math.round(p.stats[k])} · ${grade(p.stats[k])}</em><small>${STAT_LABELS[k][1]}</small></div>`).join("")}`;
+    const body = tab === "skills" ? tree : tab === "self" ? self : tab === "people" ? `<div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına gidip E'ye bas.</p>"}</div>` : tab === "log" ? `<div class="list">${log}</div>` : `${goals}${purse}<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
     el.innerHTML = `<div class="sheet card"><h2>Defter</h2><p>${esc(p.name)} · Martı Apartmanı · ${Object.keys(p.met).length}/${PEOPLE.length} komşu</p>
-      <div class="tabs">${[["goals", "Hedefler"], ["self", "Karakter"], ["people", "Tanıdıklar"], ["log", "Mahalle"]].map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? "on" : ""}">${label}</button>`).join("")}</div>
+      <div class="tabs">${[["goals", "Hedefler"], ["self", "Karakter"], ["skills", `Yetenekler${p.rpg.points ? ` (${p.rpg.points})` : ""}`], ["people", "Tanıdıklar"], ["log", "Mahalle"]].map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? "on" : ""}">${label}</button>`).join("")}</div>
       ${body}<div class="menu"><button class="primary" data-a="close">Kapat</button><button data-svc="go:canta">Üstündekiler (C)</button><button data-svc="go:hayat">Hayat (H)</button></div></div>`;
   }
-  el.querySelector<HTMLButtonElement>("button.primary")?.focus();
+  el.querySelector<HTMLButtonElement>("button.primary")?.focus({ preventScroll: true });
 }
 
+$("hud-level").onclick = () => {
+  const w = ready();
+  if (w) press(w, "KeyK");
+};
 $("menu-button").onclick = () => {
   if (mode === "play" && !panel && !world?.convo) openPanel("pause");
 };
@@ -709,7 +737,13 @@ $("panel").addEventListener("click", (e) => {
         closePanel();
       } else openService(svc.id, said);
     }
-  } else if (b.dataset.tab) openPanel("journal", b.dataset.tab);
+  } else if (b.dataset.tab) {
+    perkMsg = "";
+    openPanel("journal", b.dataset.tab);
+  } else if (b.dataset.perk) {
+    perkMsg = learnPerk(world, b.dataset.perk);
+    openPanel("journal", "skills");
+  }
   else if (b.dataset.save) {
     writeSlot(store, b.dataset.save, world, minuteOf(world), Date.now());
     openPanel("saves");
@@ -771,8 +805,13 @@ function toTitle(): void {
   refreshContinue();
 }
 
+/** Lives this version can open, newest first. Older ones stay listed in the save panel but cannot be loaded. */
+const openable = () => listSlots(store).filter((m) => slotOk(store, m.slot)).sort((a, b) => b.savedAt - a.savedAt);
 function refreshContinue(): void {
-  $<HTMLButtonElement>("continue").disabled = listSlots(store).length === 0;
+  const ok = openable(),
+    old = listSlots(store).length - ok.length;
+  $<HTMLButtonElement>("continue").disabled = ok.length === 0;
+  if (old && !ok.length && mode === "title") $("boot").textContent = OLD_SAVE;
 }
 
 const STYLE_NAMES: [number, string][] = [[0, "Kısa"], [1, "Yana taralı"], [5, "Kıvırcık"], [2, "Uzun"], [8, "At kuyruğu"], [3, "Topuz"], [9, "Bere"]];
@@ -798,6 +837,7 @@ function creator(): void {
     originSel.onchange = () => creator();
   }
   $("origin-text").textContent = ORIGINS.find((o) => o.id === originSel.value)?.text ?? "Geçmişini, yaşını ve cebindeki parayı kader belirler. Her yeni hayat başka başlar.";
+  creatorRpg();
   const c = $<HTMLCanvasElement>("preview").getContext("2d")!;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, 220, 300);
@@ -811,6 +851,55 @@ function creator(): void {
   drawPerson(c, 0, 0, { look, fx: 1, fy: 0.5, moving: false, act: "idle", t: 0, phase: 0, sit: false });
 }
 
+/** The creator's traits and attribute points. A random background adds its own points when it is rolled. */
+function creatorRpg(): void {
+  const origin = $<HTMLSelectElement>("origin").value,
+    base = startAttrs(origin, picked),
+    free = freePoints(picked);
+  // a trait taken away can leave more points spent than there are, or an attribute over the cap
+  for (const a of ATTRS) spend[a] = Math.max(0, Math.min(spend[a], START_CAP - base[a]));
+  while (spent() > free) {
+    const a = ATTRS.filter((x) => spend[x] > 0).pop()!;
+    spend[a]--;
+  }
+  $("trait-left").textContent = `${picked.length}/${TRAIT_COUNT} seçildi`;
+  $("traits").innerHTML = TRAITS.map((t) => `<button type="button" data-trait="${t.id}" class="${picked.includes(t.id) ? "on" : ""}" aria-pressed="${picked.includes(t.id)}" title="${esc(t.text)}">${esc(t.label)}</button>`).join("");
+  $("trait-text").textContent = picked.length ? picked.map((id) => { const t = TRAITS.find((x) => x.id === id)!; return `${t.label}: ${t.text}`; }).join("  ·  ") : "İki huy seç. Her biri bir şey verir, bir şey alır.";
+  $("free-left").textContent = `${free - spent()} puan kaldı${origin ? "" : " · rastgele geçmiş kendi puanını ekler"}`;
+  $("attrs").innerHTML = ATTRS.map((a) => {
+    const v = base[a] + spend[a];
+    return `<div class="attr-row"><b title="${esc(ATTR_LABELS[a][1])}">${ATTR_LABELS[a][0]}</b><span class="pips" aria-label="${v}/10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < base[a] ? "on" : i < v ? "add" : ""}"></i>`).join("")}</span><button type="button" data-attr="${a}" data-d="-1" aria-label="${ATTR_LABELS[a][0]} azalt" ${spend[a] ? "" : "disabled"}>−</button><button type="button" data-attr="${a}" data-d="1" aria-label="${ATTR_LABELS[a][0]} artır" ${spent() < free && v < START_CAP ? "" : "disabled"}>+</button></div>`;
+  }).join("");
+}
+$("traits").onclick = (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-trait]");
+  if (!b) return;
+  const id = b.dataset.trait!;
+  picked = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id].slice(-TRAIT_COUNT);
+  creatorRpg();
+};
+$("attrs").onclick = (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-attr]");
+  if (!b || b.disabled) return;
+  spend[b.dataset.attr as Attr] += Number(b.dataset.d);
+  creatorRpg();
+};
+$("rpg-roll").onclick = () => {
+  const pool = [...TRAITS];
+  picked = [];
+  while (picked.length < TRAIT_COUNT) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id);
+  spend = { irade: 0, beden: 0, zihin: 0, karizma: 0, sokak: 0, maske: 0 };
+  const base = startAttrs($<HTMLSelectElement>("origin").value, picked);
+  for (let left = freePoints(picked), guard = 0; left > 0 && guard < 99; guard++) {
+    const a = ATTRS[Math.floor(Math.random() * ATTRS.length)];
+    if (base[a] + spend[a] < START_CAP) {
+      spend[a]++;
+      left--;
+    }
+  }
+  creatorRpg();
+};
+
 $("new").onclick = () => {
   $("menu").hidden = true;
   $("creator").hidden = false;
@@ -822,7 +911,7 @@ $("creator-back").onclick = () => {
   $("menu").hidden = false;
 };
 $("continue").onclick = () => {
-  const newest = listSlots(store).sort((a, b) => b.savedAt - a.savedAt)[0];
+  const newest = openable()[0];
   if (newest) load(newest.slot);
 };
 $<HTMLFormElement>("creator").onsubmit = (e) => {
@@ -832,12 +921,22 @@ $<HTMLFormElement>("creator").onsubmit = (e) => {
     $("creator-error").textContent = "Adın 2–16 harf ya da rakam olmalı.";
     return;
   }
+  if (picked.length !== TRAIT_COUNT) {
+    $("creator-error").textContent = `${TRAIT_COUNT} huy seç (ya da "Rastgele doldur"a bas).`;
+    return;
+  }
+  if (spent() < freePoints(picked)) {
+    $("creator-error").textContent = `${freePoints(picked) - spent()} nitelik puanın duruyor; dağıt.`;
+    return;
+  }
   $("creator-error").textContent = "";
   const age = Number($<HTMLInputElement>("age").value);
   begin(createWorld((Date.now() % 2147483000) + 1, name, look, true, {
     origin: $<HTMLSelectElement>("origin").value || undefined,
     faith: $<HTMLSelectElement>("faith").value,
     age: age >= 18 && age <= 70 ? age : undefined,
+    traits: picked,
+    spend,
   }));
   openPanel("intro");
 };
@@ -853,6 +952,10 @@ function press(w: World, code: string): boolean {
   }
   if (code === "KeyJ") {
     openPanel("journal");
+    return true;
+  }
+  if (code === "KeyK") {
+    openPanel("journal", "skills");
     return true;
   }
   if (code === "KeyC" || code === "KeyH" || code === "KeyF") {
@@ -952,8 +1055,8 @@ canvas.addEventListener("click", (e) => {
 // ---- boot ----------------------------------------------------------------------------------
 renderer.resize();
 $<HTMLButtonElement>("new").disabled = false;
-refreshContinue();
 $("boot").textContent = "";
+refreshContinue();
 requestAnimationFrame(frame);
 
 if (qa) {

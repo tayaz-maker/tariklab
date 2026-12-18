@@ -97,6 +97,8 @@ async function preparePlayable(page,game){
  }else if(game==='social-engine'){
   await frame.getByRole('button',{name:'Yeni hayat',exact:true}).click();
   await frame.getByLabel('Karakter adı').fill('Master QA');
+  // the character creator asks for two traits and the free attribute points before the story starts
+  await frame.getByRole('button',{name:'Rastgele doldur',exact:true}).click();
   await frame.getByRole('button',{name:'Hikâyene başla'}).click();
   await frame.getByRole('navigation',{name:'Oyun araçları'}).waitFor();
   assert.equal(await frame.locator('#hud-district').innerText(),'DARAMCIK');
