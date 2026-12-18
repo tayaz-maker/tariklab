@@ -56,6 +56,10 @@ button { cursor: pointer; font: inherit; }
 .mini { position: absolute; right: 18px; bottom: 58px; padding: 8px 8px 6px; width: 284px; }
 .mini canvas { width: 268px; height: 147px; display: block; border-radius: 8px; }
 .mini span { display: block; text-align: center; font-size: 11px; color: var(--muted); margin-top: 4px; letter-spacing: 0.06em; }
+.zoom { position: absolute; right: 312px; bottom: 58px; display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+.zoom button { all: unset; cursor: pointer; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: rgba(15, 23, 38, 0.72); border: 1px solid var(--line); color: var(--paper); font: 700 18px/1 var(--sans); }
+.zoom button[data-z="reset"] { font-size: 14px; }
+.zoom button:hover, .zoom button:focus-visible { border-color: var(--accent); background: rgba(15, 23, 38, 0.9); }
 .keys { position: absolute; right: 18px; bottom: 18px; display: flex; gap: 12px; font-size: 11.5px; color: var(--muted); background: rgba(15, 23, 38, 0.6); padding: 7px 12px; border-radius: 10px; }
 .keys { pointer-events: auto; }
 .keys button { all: unset; cursor: pointer; color: var(--paper); font: inherit; padding: 2px 4px; border-radius: 6px; }
@@ -155,7 +159,7 @@ button { cursor: pointer; font: inherit; }
 .error { color: #ff9c8a; min-height: 18px; margin: 4px 0 0; font-size: 12.5px; }
 @media (max-width: 1100px) { .keys span:nth-child(n + 4) { display: none; } .creator { width: min(560px, 60vw); } }
 @media (max-width: 860px) { .title { display: block; overflow-y: auto; padding: 18px; background: rgba(8, 12, 22, 0.82); } .title h1 { font-size: 46px; } .title .pitch { font-size: 13px; } .title footer { position: static; margin-top: 14px; } .creator { width: 100%; margin-top: 14px; padding: 16px; } .creator-grid, .past { grid-template-columns: 1fr; } .creator canvas { display: none; } .side, .mini, .keys span { display: none; } .keys { padding: 4px; } }
-@media (max-height: 640px) { .mini { display: none; } }
+@media (max-height: 640px) { .mini { display: none; } .zoom { right: 18px; } }
 
 .wanted { margin-top: 6px; font-size: 11.5px; font-weight: 700; color: #ff9c8a; letter-spacing: 0.02em; }
 
@@ -169,12 +173,12 @@ button:hover:not(:disabled) { filter: brightness(1.08); }
 button:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
 .bar i, .bar span { transition: width 0.5s ease; }
 /* without a keyboard: the bar's buttons and the prompt are the controls; tap the ground to walk there */
-@media (max-width: 860px) { .feed { left: 8px; right: 8px; bottom: 58px; max-width: none; } .feed div:not(:last-child) { display: none; } .area { top: auto; bottom: 170px; font-size: 18px; } .keys { left: 8px; right: 8px; bottom: 8px; justify-content: space-between; gap: 2px; flex-wrap: wrap; } .keys button { padding: 8px 6px; font-size: 12.5px; } .keys kbd { display: none; } .prompt { bottom: 116px; padding: 10px 18px; } .prompt kbd { display: none; } }
+@media (max-width: 860px) { .feed { left: 8px; right: 8px; bottom: 58px; max-width: none; } .feed div:not(:last-child) { display: none; } .area { top: auto; bottom: 170px; font-size: 18px; } .keys { left: 8px; right: 8px; bottom: 8px; justify-content: space-between; gap: 2px; flex-wrap: wrap; } .zoom { right: 8px; bottom: auto; top: 50%; transform: translateY(-50%); } .zoom button { width: 40px; height: 40px; } .keys button { padding: 8px 6px; font-size: 12.5px; } .keys kbd { display: none; } .prompt { bottom: 116px; padding: 10px 18px; } .prompt kbd { display: none; } }
 @media (pointer: coarse) { .keys kbd, .prompt kbd { display: none; } .keys span { display: none; } .keys button { padding: 8px 8px; } }
 @media (prefers-reduced-motion: reduce) { #panel > *, .talk, .prompt, .toast, .feed div { animation: none; } button, .bar i, .bar span { transition: none; } }
 /* a conversation has the bottom of the screen to itself */
-.keys, .feed { transition: opacity 0.25s ease; }
-body:has(#talk:not([hidden])) .keys, body:has(#talk:not([hidden])) .feed { opacity: 0; pointer-events: none; }
+.keys, .feed, .zoom { transition: opacity 0.25s ease; }
+body:has(#talk:not([hidden])) .keys, body:has(#talk:not([hidden])) .feed, body:has(#talk:not([hidden])) .zoom { opacity: 0; pointer-events: none; }
 /* on the tram the street stays in view: only a small plate says where you are bound */
 .sleep.ride { inset: 92px 0 auto 0; background: none; font: 600 15px var(--sans, system-ui); }
 .sleep.ride div { justify-self: center; padding: 8px 16px; border-radius: 999px; background: rgba(14, 20, 34, 0.86); border: 1px solid rgba(255, 255, 255, 0.12); }

@@ -65,8 +65,10 @@ type Gfx = "auto" | "high" | "lite" | "2d";
 const GFX_KEY = "tariklab.social-engine.gfx";
 const GFX_LABEL: Record<Gfx, string> = { auto: "Otomatik", high: "Yüksek", lite: "Hafif", "2d": "2B" };
 let gfx: Gfx = (["auto", "high", "lite", "2d"] as Gfx[]).find((g) => g === store.getItem(GFX_KEY)) ?? "auto";
+// "Otomatik" is the painted 2D view: measured on an Apple M2 the lit 3D view held 29 frames a second with
+// 100 ms stalls (the figures are rebuilt on the CPU every frame), the 2D view a steady 60
 const make3d = (): ReturnType<typeof createRenderer3d> => {
-  if (wantR === "2d" || (wantR !== "3d" && gfx === "2d")) return null;
+  if (wantR === "2d" || (wantR !== "3d" && (gfx === "2d" || gfx === "auto"))) return null;
   const params = new URLSearchParams(location.search);
   return createRenderer3d(canvas, gfx === "lite" || (params.get("qa") === "1" && params.get("fx") !== "1"), wantR === "3d" || gfx === "high" || gfx === "lite");
 };
@@ -92,7 +94,20 @@ let speed = 1;
 let acc = 0;
 let last = performance.now();
 const view: View = { x: 24, y: 17, zoom: 1.4 };
-let zoomUser = 1;
+// the player's own zoom: the wheel, a trackpad pinch, the + and − keys and the buttons all move `zoomGoal`;
+// the camera eases towards it, and the choice is kept on this device
+const ZOOM_KEY = "tariklab.social-engine.zoom",
+  ZOOM_MIN = 0.6,
+  ZOOM_MAX = 2;
+const clampZoom = (z: number): number => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+let zoomGoal = clampZoom(Number(store.getItem(ZOOM_KEY)) || 1);
+let zoomUser = zoomGoal;
+let zoomSaveAt = 0;
+function zoomTo(z: number): void {
+  zoomGoal = clampZoom(z);
+  clearTimeout(zoomSaveAt);
+  zoomSaveAt = window.setTimeout(() => store.setItem(ZOOM_KEY, zoomGoal.toFixed(3)), 300);
+}
 let zoomMood = 1;
 // photograph mode: the game stands still while the player picks the hour, the weather, the season and the frame
 let photo: { tod: number; weather: "clear" | "cloudy" | "rain"; season: number; x: number; y: number; zoom: number; save: boolean; people: boolean } | null = null;
@@ -268,6 +283,8 @@ function frame(now: number): void {
     return [p[0] + (x - p[0]) * alpha, p[1] + (y - p[1]) * alpha];
   };
   const base = Math.max(1.05, Math.min(2.4, window.innerHeight / 620));
+  zoomUser += (zoomGoal - zoomUser) * (1 - Math.exp(-dt / 90));
+  if (Math.abs(zoomGoal - zoomUser) < 1e-3) zoomUser = zoomGoal;
   view.zoom = base * zoomUser;
   if (mode === "play") {
     let [x, y] = at("player", w.player.x, w.player.y);
@@ -643,10 +660,11 @@ function openPanel(name: string, tab = "goals"): void {
     return;
   } else if (name === "pause") {
     el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
-      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="gfx" title="Görüntü kalitesi: Otomatik, Yüksek (bütün efektler), Hafif (yansımasız, daha hızlı) ya da 2B">Görüntü: ${GFX_LABEL[gfx]}${gfx !== "2d" && !renderer3d ? " (bu cihazda 2B)" : ""}</button><button data-a="photo">Fotoğraf modu</button><button data-a="help">Nasıl oynanır</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="quit">Ana menü</button></div></div>`;
+      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="gfx" title="Görüntü: Otomatik (akıcı 2B), Yüksek (3B, bütün efektler), Hafif (3B, yansımasız) ya da 2B">Görüntü: ${GFX_LABEL[gfx]}${gfx === "auto" ? " (2B)" : gfx !== "2d" && !renderer3d ? " (bu cihazda 2B)" : ""}</button><button data-a="photo">Fotoğraf modu</button><button data-a="help">Nasıl oynanır</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="quit">Ana menü</button></div></div>`;
   } else if (name === "help") {
     el.innerHTML = `<div class="sheet card"><h2>Nasıl oynanır</h2>
-      <h3>Hareket</h3><p><b>WASD</b> ya da ok tuşlarıyla yürü, <b>Shift</b> ile koş. Yere tıklarsan karakterin oraya kendisi yürür. Fare tekerleği yakınlaştırır.</p>
+      <h3>Hareket</h3><p><b>WASD</b> ya da ok tuşlarıyla yürü, <b>Shift</b> ile koş. Yere tıklarsan karakterin oraya kendisi yürür.</p>
+      <h3>Yakınlaştırma</h3><p>Fare tekerleği, trackpad'de iki parmakla kaydırma ya da sıkıştırma, <b>+</b> ve <b>−</b> tuşları ve haritanın yanındaki düğmeler görüntüyü yaklaştırıp uzaklaştırır. <b>0</b> ya da ortadaki düğme eski boyuna döndürür. Seçimin bu cihazda hatırlanır.</p>
       <h3>Mahalle</h3><p>Birinin yanına gelip <b>E</b>'ye bas: konuşur, tanışır, esnaftan alışveriş edersin. Sen konuşurken karşındaki bekler. Dükkânlara kapısından yürüyerek girersin.</p>
       <h3>Gün</h3><p>Acıkırsın ve yorulursun. Simit, çay, lokanta ya da bakkal işini görür. Banklara oturup dinlenebilir, akşam evindeki yatakta sabaha kadar uyuyabilirsin.</p>
       <h3>Geçim</h3><p>İş başındaki esnafa <b>“Yapılacak bir iş var mı?”</b> diye sor: sana bir emanet verir, iki saat içinde sahibine ulaştırırsan paranı alırsın. Aradığın kişinin başında sarı bir flama, haritada sarı bir halka olur. Rıhtımdaki boş olta yerlerinde <b>E</b> ile balık tut, kovan dolunca Kaptan'ın tezgâhına sat.</p>
@@ -655,7 +673,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Karanlık işler</h3><p><b>F</b> tuşu kimse bakmıyorken yapılanları açar: yankesicilik, tezgâhtan aşırma, kavga, gasp, haraç, mal satmak, gece dükkân soymak. Her biri iz bırakır. Tanık varsa aranırsın; yakalanırsan nezaret, duruşma ve belki hapis seni bekler. Sahaf Pasajı'ndaki avukat dosyana bakar.</p>
       <h3>Karakter</h3><p>İtibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık ve güç yaptıklarınla değişir; Defter'in <b>Karakter</b> sekmesinde görürsün. İtibarlıya daha çok para verilir, sosyal olan daha çabuk sevilir, morali bozuk olan çabuk yorulur.</p>
       <h3>Tramvay</h3><p>Çarşı Sokağı boyunca beş durak var: Martı, İskele Meydanı, Kanal, Değirmenaltı, Cami. Durak levhasının yanında <b>E</b> ile bin, ineceğin durağı seç. Bilet ${tl(TRAM_FARE)}; yolculuk birkaç dakika sürer, gece yarısından sabah altıya kadar sefer yok.</p>
-      <h3>Görüntü ayarı</h3><p>Mola menüsündeki <b>Görüntü</b> düğmesi dört seçenek arasında döner: <b>Otomatik</b> (cihazına göre), <b>Yüksek</b> (bütün efektler), <b>Hafif</b> (yansımasız, daha akıcı) ve <b>2B</b>. Oyun takılıyorsa Hafif'i dene. Otomatik’te bırakırsan ve cihazın zorlanırsa oyun kendiliğinden Hafif’e geçer. Seçimin hatırlanır.</p>
+      <h3>Görüntü ayarı</h3><p>Oyun akıcı 2B görünümde açılır (<b>Otomatik</b>). Mola menüsündeki <b>Görüntü</b> düğmesiyle eski 3B görünümü (<b>Yüksek</b> ya da daha hafif <b>Hafif</b>) deneyebilirsin; 3B görünüm çoğu bilgisayarda takılır. Seçimin hatırlanır.</p>
       <h3>Fotoğraf modu</h3><p>Mola menüsünden (<b>Esc</b>) açılır. Oyun durur; saati, havayı ve mevsimi seçer, <b>WASD</b> ile gezip tekerlekle yaklaşır, <b>Kaydet</b> ile gördüğünü PNG olarak indirirsin. Seçtiklerin yalnızca fotoğraf içindir; oyunun kendi saati ve havası değişmez.</p>
       <h3>Kış</h3><p>Aralık sonundan şubat sonuna kar yatar. Sokakta kaldıkça üşürsün: enerjin daha çabuk düşer, uzun kalırsan moralin ve sağlığın da. Herhangi bir dükkâna ya da evine gir; çabucak ısınırsın.</p>
       <h3>Vapur</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>
@@ -924,6 +942,11 @@ document.addEventListener("keydown", (e) => {
     }
     return;
   }
+  if (e.key === "+" || e.key === "=" || e.code === "NumpadAdd" || e.key === "-" || e.key === "_" || e.code === "NumpadSubtract" || e.key === "0") {
+    e.preventDefault();
+    zoomTo(e.key === "0" ? 1 : zoomGoal * (e.key === "+" || e.key === "=" || e.code === "NumpadAdd" ? 1.15 : 1 / 1.15));
+    return;
+  }
   if (w.convo) {
     const n = Number(e.key);
     if (n >= 1 && n <= w.convo.opts.length) choose(w, w.convo.opts[n - 1].id);
@@ -947,9 +970,20 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("resize", () => renderer.resize());
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
-  if (photo) photo.zoom = Math.max(0.45, Math.min(2.6, photo.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
-  else zoomUser = Math.max(0.7, Math.min(1.6, zoomUser * (e.deltaY > 0 ? 0.92 : 1.08)));
+  // a mouse wheel notch is about 100 pixels; a trackpad sends many small steps; a pinch arrives as a
+  // wheel with the Ctrl key held and small steps that should count for more
+  const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1),
+    k = Math.max(0.8, Math.min(1.25, Math.exp(-px * (e.ctrlKey ? 0.01 : 0.0016))));
+  if (photo) photo.zoom = Math.max(0.45, Math.min(2.6, photo.zoom * k));
+  else zoomTo(zoomGoal * k);
 }, { passive: false });
+$("zoom").addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-z]");
+  if (!b) return;
+  b.blur();
+  const z = b.dataset.z;
+  zoomTo(z === "in" ? zoomGoal * 1.15 : z === "out" ? zoomGoal / 1.15 : 1);
+});
 canvas.addEventListener("click", (e) => {
   if (mode !== "play" || !world || panel || world.convo || photo) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1),
@@ -1019,6 +1053,7 @@ if (qa) {
         w.weather = on ? { kind: "rain", from: 0, to: 1e9 } : { kind: "clear", from: 0, to: 0 };
       },
       renderer: () => (renderer3d ? "3d" : "2d"),
+      zoom: () => ({ goal: zoomGoal, user: zoomUser, view: view.zoom }),
       gfx: (g?: Gfx) => (g ? setGfx(g) : gfx),
       colours: () => renderer3d?.colours() ?? 0,
       break3d: () => renderer3d?.fail(),
