@@ -1,7 +1,7 @@
 import { hash, hashStr } from "../core/rng.ts";
 import type { Building } from "../world/map.ts";
 import { PAL } from "./palette.ts";
-import { type Ctx, NULL_CTX, capturing, px, py, poly, poly3, box, rrect, ellipse, line, shade, mix, rgba } from "./iso.ts";
+import { type Ctx, px, py, poly, poly3, box, rrect, ellipse, line, shade, mix, rgba } from "./iso.ts";
 
 // Procedural İstanbul apartment blocks: plaster façades, shop fronts with enamel signs,
 // bay windows, iron balconies, flat roofs with water tanks or hipped tile roofs.
@@ -205,36 +205,6 @@ function fitText(c: Ctx, text: string, cx: number, cy: number, maxW: number, siz
   c.restore();
 }
 
-/** Set while a façade is painted flat, as a texture for the 3D renderer, instead of sheared into the isometric view. */
-let flatFace = false;
-
-/** One façade as a flat texture, with its window panes as rectangles in the same pixels. */
-export function faceTexture(b: Building, st: Style, which: "x" | "y", rs: number): { canvas: HTMLCanvasElement; wins: Win[]; w: number; h: number } | null {
-  if (!(which === "y" ? st.fy : st.fx)) return null;
-  const w = (which === "y" ? b.x1 - b.x0 : b.y1 - b.y0) * 32,
-    h = heightOf(b),
-    canvas = document.createElement("canvas");
-  canvas.width = Math.ceil(w * rs);
-  canvas.height = Math.ceil(h * rs);
-  const c = canvas.getContext("2d")!,
-    wins: Win[] = [];
-  c.setTransform(rs, 0, 0, rs, 0, 0);
-  flatFace = true;
-  try {
-    paintFace(c, b, st, which, wins, hashStr(b.id) + (which === "x" ? 1 : 0));
-  } finally {
-    flatFace = false;
-  }
-  return { canvas, wins, w, h };
-}
-export function roofGeometry(b: Building, st: Style): void {
-  paintRoof(NULL_CTX, b, st, hashStr(b.id));
-}
-export function bayGeometry(b: Building, st: Style): void {
-  paintBays(NULL_CTX, b, st, "x", []);
-  paintBays(NULL_CTX, b, st, "y", []);
-}
-
 function paintFace(c: Ctx, b: Building, st: Style, which: "x" | "y", wins: Win[], seed: number): void {
   const fs = which === "y" ? st.fy : st.fx;
   if (!fs) return;
@@ -242,12 +212,11 @@ function paintFace(c: Ctx, b: Building, st: Style, which: "x" | "y", wins: Win[]
     Wd = n * 32,
     Ht = heightOf(b),
     dir = which === "y" ? 1 : -1;
-  const ox = flatFace ? 0 : which === "y" ? px(b.x0, b.y1) : px(b.x1, b.y1),
-    oy = flatFace ? Ht : which === "y" ? py(b.x0, b.y1) : py(b.x1, b.y1),
-    shear = flatFace ? 0 : dir * 0.5;
-  // lit by a real sun in 3D, the two faces start from the same paint
-  const wall = which === "y" || flatFace ? st.wall : shade(st.wall, -0.15),
-    trim = which === "y" || flatFace ? st.trim : shade(st.trim, -0.12);
+  const ox = which === "y" ? px(b.x0, b.y1) : px(b.x1, b.y1),
+    oy = which === "y" ? py(b.x0, b.y1) : py(b.x1, b.y1),
+    shear = dir * 0.5;
+  const wall = which === "y" ? st.wall : shade(st.wall, -0.15),
+    trim = which === "y" ? st.trim : shade(st.trim, -0.12);
   const R = (u: number, v: number, w: number, h: number, fill: string) => {
     c.fillStyle = fill;
     c.fillRect(u, -(v + h), w, h);
@@ -258,41 +227,12 @@ function paintFace(c: Ctx, b: Building, st: Style, which: "x" | "y", wins: Win[]
   };
   const glass = (u: number, v: number, w: number, h: number) => {
     R(u, v, w, h, PAL.glass);
-    if (flatFace) {
-      // in 3D the pane mirrors the real sky (the shader's work); what is painted here is its depth:
-      // set back in the wall, it lies in the shade of its lintel and of one jamb
-      const top = Math.min(3.4, h * 0.2),
-        side = Math.min(2.4, w * 0.17);
-      let g = c.createLinearGradient(0, -(v + h), 0, -(v + h) + top);
-      g.addColorStop(0, "rgba(6,11,18,0.62)");
-      g.addColorStop(1, "rgba(6,11,18,0)");
-      c.fillStyle = g;
-      c.fillRect(u, -(v + h), w, top);
-      g = c.createLinearGradient(u, 0, u + side, 0);
-      g.addColorStop(0, "rgba(6,11,18,0.5)");
-      g.addColorStop(1, "rgba(6,11,18,0)");
-      c.fillStyle = g;
-      c.fillRect(u, -(v + h), side, h);
-      return;
-    }
     c.fillStyle = rgba(PAL.glassHi, 0.35);
     c.beginPath();
     c.moveTo(u, -(v + h));
     c.lineTo(u + w * 0.55, -(v + h));
     c.lineTo(u, -(v + h * 0.35));
     c.fill();
-  };
-  /** Net curtains drawn back to the sides of a window, in soft folds (3D façades only). */
-  const curtains = (u: number, v: number, w: number, h: number, tint: string) => {
-    for (const side of [0, 1]) {
-      const cw = w * 0.27;
-      for (let q = 0; q < 4; q++) {
-        const x0 = side ? u + w - cw + (q * cw) / 4 : u + (q * cw) / 4;
-        R(x0, v, cw / 4 + 0.05, h, rgba(tint, q % 2 ? 0.5 : 0.36));
-      }
-      // gathered at the waist by a tie-back
-      R(side ? u + w - cw : u, v + h * 0.42, cw, 0.7, rgba(shade(tint, -0.3), 0.55));
-    }
   };
   c.save();
   c.transform(1, shear, 0, 1, ox, oy);
@@ -386,8 +326,7 @@ function paintFace(c: Ctx, b: Building, st: Style, which: "x" | "y", wins: Win[]
         R(u + 7, vb + 4, 18, 2, shade(trim, -0.18));
         R(u + 7, vb + 3.2, 18, 0.9, "rgba(0,0,0,0.16)");
         const cur = hash(seed, kk, 5);
-        if (flatFace && cur > 0.3 && cur <= 0.58) curtains(u + 9, vb + 7, 14, 19, cur > 0.45 ? "#f4ead2" : "#e3ebef");
-        else if (cur > 0.45) R(u + 9, vb + 19, 14, 7, rgba(cur > 0.75 ? "#f4ead2" : "#dfe9ee", 0.55));
+        if (cur > 0.45) R(u + 9, vb + 19, 14, 7, rgba(cur > 0.75 ? "#f4ead2" : "#dfe9ee", 0.55));
         if (st.shutter && hash(seed, kk, 6) > 0.35) {
           R(u + 4.5, vb + 6, 3.5, 21, st.shutter);
           R(u + 24, vb + 6, 3.5, 21, st.shutter);
@@ -542,12 +481,12 @@ function paintBays(c: Ctx, b: Building, st: Style, which: "x" | "y", wins: Win[]
   });
 }
 
-// snow lying on the roofs in the 2D view (0..1); the 3D view lays its own in the shader
+// snow lying on the roofs (0..1)
 let ROOF_SNOW = 0;
 export const setRoofSnow = (v: number): void => void (ROOF_SNOW = v);
 
 function paintRoof(c: Ctx, b: Building, st: Style, seed: number): void {
-  const snow = capturing() ? 0 : ROOF_SNOW;
+  const snow = ROOF_SNOW;
   const z = heightOf(b),
     { x0, y0, x1, y1 } = b;
   if (st.roof === "tile") {
@@ -679,14 +618,7 @@ function paintRoof(c: Ctx, b: Building, st: Style, seed: number): void {
   // flat roof: parapet, membrane, and the clutter every İstanbul roof collects
   const membrane = ["#9d6f5a", "#8f8a84", "#86908a", "#a68f72", "#94675a"][Math.floor(hash(seed, 31) * 5)];
   const i = 0.17;
-  if (capturing()) {
-    // in 3D the parapet is four low walls around the membrane, not a lid over it
-    const pc = shade(st.trim, -0.08);
-    box(c, x0, y0, x1, y0 + i, z - 3, z + 2, pc);
-    box(c, x0, y1 - i, x1, y1, z - 3, z + 2, pc);
-    box(c, x0, y0, x0 + i, y1, z - 3, z + 2, pc);
-    box(c, x1 - i, y0, x1, y1, z - 3, z + 2, pc);
-  } else poly3(c, [x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z], shade(st.trim, -0.08));
+  poly3(c, [x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z], shade(st.trim, -0.08));
   poly3(c, [x0 + i, y0 + i, z - 3, x1 - i, y0 + i, z - 3, x1 - i, y1 - i, z - 3, x0 + i, y1 - i, z - 3], membrane);
   poly3(c, [x0 + i, y0 + i, z - 3, x1 - i, y0 + i, z - 3, x1 - i, y0 + i + 0.22, z - 3, x0 + i, y0 + i + 0.22, z - 3], "rgba(20,16,12,0.2)");
   poly3(c, [x0 + i, y0 + i, z - 3, x0 + i + 0.22, y0 + i, z - 3, x0 + i + 0.22, y1 - i, z - 3, x0 + i, y1 - i, z - 3], "rgba(20,16,12,0.14)");

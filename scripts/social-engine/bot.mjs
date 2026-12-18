@@ -463,21 +463,14 @@ try {
   assert.equal(await se(page, () => document.body.classList.contains("in-photo")), false);
   report.checks.photo = true;
 
-  // ---- the picture setting: four choices on one button, applied at once, remembered -------------
+  // ---- one picture: the pause menu no longer offers a graphics choice -------------------------
   await page.keyboard.press("Escape");
-  const seen = [];
-  for (let i = 0; i < 4; i++) {
-    await page.click('#panel [data-a="gfx"]');
-    await page.waitForTimeout(400);
-    seen.push(await se(page, () => window.__se.gfx()));
-    assert.match(await page.textContent('#panel [data-a="gfx"]'), /^Görüntü: (Otomatik|Yüksek|Hafif|2B)/);
-  }
-  assert.deepEqual(seen, ["high", "lite", "2d", "auto"], "the button goes round all four and comes back");
-  assert.equal(await se(page, () => localStorage.getItem("tariklab.social-engine.gfx")), "auto");
+  await page.waitForSelector('#panel [data-a="close"]');
+  assert.equal(await page.locator('#panel [data-a="gfx"]').count(), 0, "no graphics button in the pause menu");
   await page.click('#panel [data-a="close"]');
   await page.waitForSelector("#panel", { state: "hidden" });
   await page.waitForTimeout(500);
-  report.checks.gfx = true;
+  report.checks.menu = true;
 
   // ---- the tram: a ticket at a stop, a journey that takes its time, off at the other end -------
   await se(page, () => {
@@ -517,7 +510,7 @@ try {
     const errs = [];
     tp.on("console", (m) => m.type() === "error" && errs.push(m.text()));
     tp.on("pageerror", (e) => errs.push(String(e.message)));
-    await tp.goto(`${base}?qa=1&r=2d`);
+    await tp.goto(`${base}?qa=1`);
     await tp.waitForFunction(() => window.__se, null, { timeout: 20000 });
     await tp.tap("#new");
     await tp.fill("#name", "Dokun");
@@ -569,35 +562,39 @@ try {
     await ctx.close();
   }
 
-  // ---- the lit 3D view: it must start, draw a real picture and play without an error -------------
+  // ---- a player who once chose the old 3D view: the choice is forgotten and the game draws as usual ----
   {
     const context3 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await context3.addInitScript(() => {
+      if (!sessionStorage.getItem("seeded")) {
+        localStorage.setItem("tariklab.social-engine.gfx", "high");
+        sessionStorage.setItem("seeded", "1");
+      }
+    });
     const page3 = await context3.newPage();
     const errors3 = [];
     page3.on("console", (m) => m.type() === "error" && errors3.push(m.text()));
     page3.on("pageerror", (e) => errors3.push(String(e.message)));
-    await page3.goto(`${base}?qa=1&r=3d`);
+    await page3.goto(`${base}?qa=1`);
     await page3.waitForFunction(() => window.__se, null, { timeout: 20000 });
-    if ((await se(page3, () => window.__se.renderer())) === "3d") {
-      await newGame(page3);
-      await page3.waitForTimeout(4000);
-      const colours = await se(page3, () => window.__se.colours());
-      await page3.screenshot({ path: join(out, "play-3d.png") });
-      assert.ok(colours > 200, `the 3D scene is actually drawn (${colours} colours sampled)`);
-      // indoors (the roof lifts) and after dark (lamps, lit windows)
-      await se(page3, () => window.__se.skipTo(1320));
-      await page3.waitForTimeout(2500);
-      await page3.screenshot({ path: join(out, "play-3d-b.png") });
-      assert.deepEqual([...errors3, ...(await se(page3, () => window.__se.errors()))], [], "no errors in the 3D view");
-      // a driver that gives up mid-game: play carries on in the 2D view
-      await se(page3, () => window.__se.break3d());
-      await page3.waitForTimeout(1500);
-      assert.equal(await se(page3, () => window.__se.renderer()), "2d", "the game falls back to the 2D view");
-      assert.equal(await se(page3, () => document.querySelectorAll("#view").length), 1);
-      await page3.screenshot({ path: join(out, "play-3d-fallback.png") });
-      assert.deepEqual([...errors3, ...(await se(page3, () => window.__se.errors()))], [], "no errors after falling back");
-      report.checks.view3d = true;
-    } else report.checks.view3d = "unavailable";
+    assert.equal(await se(page3, () => localStorage.getItem("tariklab.social-engine.gfx")), null, "the old graphics choice is forgotten");
+    await newGame(page3);
+    await page3.waitForTimeout(2500);
+    const drawn = await se(page3, () => {
+      const c = document.getElementById("view"),
+        px = c.getContext("2d").getImageData(0, 0, c.width, c.height).data,
+        seen = new Set();
+      for (let i = 0; i < px.length; i += 4 * 997) seen.add((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]);
+      return { colours: seen.size, webgl: [...document.querySelectorAll("canvas")].some((k) => k.getAttribute("aria-hidden") === "true" && k.style.position === "absolute") };
+    });
+    assert.ok(drawn.colours > 200, `the scene is drawn (${drawn.colours} colours sampled)`);
+    assert.equal(drawn.webgl, false, "no second (WebGL) canvas");
+    // after dark too: lamps and lit windows
+    await se(page3, () => window.__se.skipTo(1320));
+    await page3.waitForTimeout(1500);
+    await page3.screenshot({ path: join(out, "play-night.png") });
+    assert.deepEqual([...errors3, ...(await se(page3, () => window.__se.errors()))], [], "no errors");
+    report.checks.oldChoice = true;
     await context3.close();
   }
   report.ok = true;

@@ -38,13 +38,10 @@ tetiklenir.
 - `public/games/social-engine/` ESLint dışındadır (üretilmiş dosya).
 - QA kancası `?qa=1` ile açılır (`window.__se`); normal oyuncuya kapalıdır.
 
-## İki çizici, tek oyun
+## Tek çizici
 
-Simülasyon çizimden habersizdir. İki çizici aynı `World`'ü okur ve aynı `resize()` / `draw(world, view, time, frame)` çiftini sunar; kamera ve ekran-kare eşlemesi de aynıdır, bu yüzden girdi ve oynanış ikisi arasında değişmez.
+Simülasyon çizimden habersizdir. Çizici (`render/`, 2B tuval) `World`'ü okur ve `resize()` / `draw(world, view, time, frame)` çiftini sunar; kamera ve ekran-kare eşlemesi `ui/app.ts` içindedir.
 
-- `render/` — 2B tuval üzerinde boyanmış izometrik görünüm. Her zaman kullanılabilir.
-- `render3d/` — kütüphanesiz, WebGL2 üzerinde ışıklı görünüm: `geo.ts` köşe verisini üretir (düz ve yumuşak gölgeli şekiller), `gl.ts` motordur (gölge haritalı güneş, gök ve zemin ışığı, 24'e kadar nokta ışık, derinlikten ortam gölgesi, parlama, filmik ton eğrisi, gren), `city.ts` duran her şeyi kurar (cephe ve zemin dokuları 2B boyacılardan gelir; çatılar ve tenteler onlardan ağ olarak yakalanır), `props3d.ts` ve `actors.ts` elle kurulmuş modelleri tutar, `renderer3d.ts` kareyi birleştirir ve konuşma ile işaretleri sahnenin üstündeki saydam tuvale çizer.
+18 Aralık 2026'ya kadar bunun yanında kütüphanesiz bir WebGL2 görünümü (`render3d/`) da vardı. Sahibinin bilgisayarında (Apple M2) saniyede 29 kare ve 100 ms'lik takılmalar verdiği için sahibinin onayıyla kaldırıldı; 2B görünüm aynı makinede sabit 60 kare verir. Sıradaki iş, 2B görünümün düz üstten, koyu neon bir stile geçmesidir (`HANDOFF.md`, 6. bölüm).
 
-Hangisi çalışır: tarayıcı donanımsal WebGL2 sunuyorsa 3B; yazılımsal grafikte ya da `?r=2d` ile 2B; `?r=3d` 3B'yi zorlar. 3B görünüm çizim hedeflerini kuramazsa, bağlamını kaybederse ya da çizerken hata verirse oyun aynı karede 2B görünüme geçer ve sürer. 3B görünüm kareler uzadığında iç çözünürlüğünü kendisi düşürür.
-
-Tarayıcı botu ikisini de kapsar: bütün oyun oturumu 2B görünümde, ardından 3B görünümde bir başlangıç (gerçek bir resim çiziliyor, hata yok) ve zorla bozma (oyun 2B'de sürüyor).
+Tarayıcı botu bütün oyun oturumunu bu görünümde oynar; ayrıca eski "Görüntü" seçimini saklamış bir oyuncunun oyununun sorunsuz açıldığını denetler.
