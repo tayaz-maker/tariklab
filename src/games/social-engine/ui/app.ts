@@ -416,41 +416,43 @@ function hud(w: World, now: number): void {
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
 }
 
-// ---- minimap: the slice from above, painted once, with live dots on top -----------------------
-// the whole district fits the little canvas (372 × 204): its widest diagonal is W + H cells
-const MINI = { s: 356 / (W + H), ox: (H * 356) / (W + H) + 8, oy: 8 };
-const mm = (x: number, y: number): [number, number] => [(x - y) * MINI.s + MINI.ox, (x + y) * (MINI.s / 2) + MINI.oy];
+// ---- minimap: the district from above, painted once at MINI pixels a cell; the little canvas shows the part round
+// the player and slides with them
+const MINI = 6,
+  MARGIN = 20;
+const mm = (x: number, y: number): [number, number] => [(x + MARGIN) * MINI, (y + MARGIN) * MINI];
 let miniBase: HTMLCanvasElement | null = null;
 function minimap(w: World): void {
   const cv = $<HTMLCanvasElement>("mini"),
     c = cv.getContext("2d")!;
   const quad = (g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, col: string) => {
-    g.beginPath();
-    for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) g.lineTo(...mm(x, y));
-    g.closePath();
+    const [X0, Y0] = mm(x0, y0),
+      [X1, Y1] = mm(x1, y1);
     g.fillStyle = col;
-    g.fill();
+    g.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
   };
   if (!miniBase) {
     miniBase = document.createElement("canvas");
-    miniBase.width = cv.width;
-    miniBase.height = cv.height;
+    miniBase.width = (W + MARGIN * 2) * MINI;
+    miniBase.height = (H + MARGIN * 2) * MINI;
     const g = miniBase.getContext("2d")!;
     g.fillStyle = PAL.seaDeep;
-    g.fillRect(0, 0, cv.width, cv.height);
-    quad(g, -20, -20, 45, 27, "#3a4350");
-    quad(g, 48, -20, W + 20, 27, "#3a4350");
-    const cols: Record<number, string> = { [T.COBBLE]: "#8f867a", [T.ALLEY]: "#7b766c", [T.PLAZA]: "#d9cba9", [T.QUAY]: "#b9b2a3", [T.PIER]: "#a07a52", [T.GRASS]: "#7fae62", [T.BRIDGE]: "#c4bcab" };
+    g.fillRect(0, 0, miniBase.width, miniBase.height);
+    quad(g, -MARGIN, -MARGIN, 45, 27, PAL.yard);
+    quad(g, 48, -MARGIN, W + MARGIN, 27, PAL.yard);
+    const cols: Record<number, string> = { [T.COBBLE]: PAL.cobble[0], [T.ALLEY]: PAL.alley[0], [T.PLAZA]: PAL.plaza[1], [T.QUAY]: PAL.quay[1], [T.PIER]: PAL.pier[0], [T.GRASS]: "#2f6b52", [T.BRIDGE]: PAL.bridge };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const t = tileAt(x, y);
-      if (cols[t]) quad(g, x, y, x + 1.05, y + 1.05, x >= 9 && x < 16 && y >= 13 && y < 23 && t === T.PLAZA ? "#bf8a69" : cols[t]);
+      if (cols[t]) quad(g, x, y, x + 1, y + 1, x >= 9 && x < 16 && y >= 13 && y < 23 && t === T.PLAZA ? PAL.brick[0] : cols[t]);
     }
     for (const b of BUILDINGS) {
-      quad(g, b.x0, b.y0, b.x1, b.y1, STYLES[b.id].roof === "tile" ? PAL.roofTile : "#8d8882");
-      quad(g, b.x0 + 0.5, b.y0 + 0.5, b.x1 - 0.5, b.y1 - 0.5, STYLES[b.id].roof === "tile" ? "#c7694c" : STYLES[b.id].wall);
+      quad(g, b.x0, b.y0, b.x1, b.y1, STYLES[b.id].roof === "tile" ? PAL.roofTile : "#4a4556");
+      quad(g, b.x0 + 0.4, b.y0 + 0.4, b.x1 - 0.4, b.y1 - 0.4, STYLES[b.id].roof === "tile" ? "#b8584a" : "#575166");
+      // the shop front, in the building's own colour, along the street side
+      quad(g, b.x0, b.y1 - 0.5, b.x1, b.y1, STYLES[b.id].wall);
     }
-    // the tram line down the street, and a red dot at each stop
-    g.strokeStyle = "rgba(60,56,52,0.8)";
+    // the tram line down the street, and a pink dot at each stop
+    g.strokeStyle = "rgba(160,150,200,0.7)";
     g.lineWidth = 1;
     g.beginPath();
     g.moveTo(...mm(8, 11));
@@ -458,19 +460,26 @@ function minimap(w: World): void {
     g.stroke();
     for (const st of TRAM_STOPS) {
       const [X, Y] = mm(st.x, 10.2);
-      g.fillStyle = "#c23a30";
+      g.fillStyle = "#ff5fb0";
       g.fillRect(X - 2, Y - 2, 4, 4);
     }
     for (const p of PROPS) {
       if (p.k !== "tree" && p.k !== "statue") continue;
       const [X, Y] = mm(Math.floor(p.x) + 0.5, Math.floor(p.y) + 0.5);
-      g.fillStyle = p.k === "tree" ? "#57893f" : "#3f6b5c";
+      g.fillStyle = p.k === "tree" ? "#4f8f4a" : "#6fb0a0";
       g.beginPath();
-      g.arc(X, Y, p.k === "tree" ? 3.4 : 2.4, 0, Math.PI * 2);
+      g.arc(X, Y, p.k === "tree" ? 4 : 2.6, 0, Math.PI * 2);
       g.fill();
     }
   }
-  c.drawImage(miniBase, 0, 0);
+  // the window onto the base, centred on the player and kept inside the painted district
+  const [PX, PY] = mm(w.player.x, w.player.y),
+    sx = Math.max(0, Math.min(miniBase.width - cv.width, PX - cv.width / 2)),
+    sy = Math.max(0, Math.min(miniBase.height - cv.height, PY - cv.height / 2));
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.drawImage(miniBase, sx, sy, cv.width, cv.height, 0, 0, cv.width, cv.height);
+  c.setTransform(1, 0, 0, 1, -sx, -sy);
+
   for (const n of w.npcs) {
     if (n.hidden || venueAt(n.x, n.y)) continue;
     const [X, Y] = mm(n.x, n.y);
@@ -497,6 +506,7 @@ function minimap(w: World): void {
   c.beginPath();
   c.arc(X, Y, 4.6, 0, Math.PI * 2);
   c.fill();
+  c.setTransform(1, 0, 0, 1, 0, 0);
 }
 
 const relLabel = (v: number): string => (v >= 40 ? "dost" : v >= 20 ? "ahbap" : v >= 8 ? "selamlaşıyorsunuz" : "yeni tanıştınız");
@@ -934,12 +944,8 @@ $("zoom").addEventListener("click", (e) => {
 canvas.addEventListener("click", (e) => {
   if (mode !== "play" || !world || panel || world.convo || photo) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1),
-    S = view.zoom * dpr,
     r = canvas.getBoundingClientRect();
-  const X = ((e.clientX - r.left) * dpr - canvas.width / 2) / S + (view.x - view.y) * 32,
-    Y = ((e.clientY - r.top) * dpr - canvas.height / 2) / S + (view.x + view.y) * 16 - 26;
-  const tx = (X / 32 + Y / 16) / 2,
-    ty = (Y / 16 - X / 32) / 2;
+  const [tx, ty] = renderer.pick((e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr);
   if (isOpen(Math.floor(tx), Math.floor(ty))) auto = [tx, ty];
 });
 

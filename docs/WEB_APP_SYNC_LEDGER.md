@@ -2260,6 +2260,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Tests:** `scripts/canlilik.test.mjs` (number/date parsing in TR/EN/PL, profile shape, TR/EN/PL completeness of every line, page wiring, read-only guarantees, fade-only entrances).
 - Native follow-up: optional. A native client may mirror the same rules (deltas, turn band, ambient by season/hour/weather, condition-driven world lines) from the profiles; no save or content format changed.
 
+## 2026-12-18 — Social Engine: flat top-down pixel-art neon view
+
+- **What:** the isometric 2D view is replaced by a straight top-down 3/4 view in pixel art with a dark neon night palette and a glass HUD (owner's decision). Venue interiors are drawn fully from above; their wall texts moved onto signs and boards inside the rooms; the roof fades slowly on entry. The minimap is a top-down window that follows the player.
+- **Kept:** `sim/`, `world/` and `core/` untouched; `SAVE_VERSION` stays 8; all 90 sim tests pass unchanged; HUD element IDs and the `index.html` head unchanged.
+- **Proof:** tsc, eslint, `node --test` (90/90), `build.mjs --check`, `bot.mjs` (all checks true) pass; before/after shots from the same spots in the PR; frame draw median 63 ms → 13 ms in headless Chrome; script 338,717 → 331,455 bytes.
+- Native follow-up: no.
+
 ## 2026-12-18 — FETRET: livelier game (flowing time, moving map, visible rivals, more events)
 
 - **Time:** with no saved speed the clock opens at speed 2 (one day per second; speed 1 spread a season over three minutes). When the clock stopped for a decision, a battle report or an opened window, it resumes 0.7 s after that is done; the player's own pause, leaving the tab and attention stops (season summary, enemy at the border, siege result) do not resume. The play button pulses while the clock is paused and nothing blocks it.
