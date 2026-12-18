@@ -23,7 +23,8 @@ const dynamicDependencies = {
   '/i18n/pl-body.js': ['/i18n/pl/hanedanian.json'],
   '/games/shared/pixi-adapter.js': ['/vendor/pixi/pixi-8.21.0.min.mjs'],
 };
-const packagedShared = new Set(['/games/shared/outcome-runtime.js', ...Object.keys(dynamicDependencies), ...Object.values(dynamicDependencies).flat()]);
+const livelinessLayer = ['/games/shared/canlilik/canlilik.css', '/games/shared/canlilik/motor.js', '/games/shared/canlilik/hanedanian.js'];
+const packagedShared = new Set(['/games/shared/outcome-runtime.js', ...livelinessLayer, ...Object.keys(dynamicDependencies), ...Object.values(dynamicDependencies).flat()]);
 const localAsset = path => new URL('../public' + path, import.meta.url);
 const pathOf = request => new URL(typeof request === 'string' ? request : request.url, origin).pathname;
 
@@ -128,7 +129,7 @@ test('standalone package contains the complete real HTML/module/CSS/manifest dep
   for (const path of worker.files) assert.ok(existsSync(localAsset(path)), `Cached asset missing on disk: ${path}`);
   assert.ok(!worker.files.includes(root + 'sw.js'), 'Worker must update through its own lifecycle, not cache itself');
   for (const path of packagedShared) assert.ok(worker.files.includes(path), `Runtime closure missing from atomic package: ${path}`);
-  assert.equal(worker.files.length, 23, 'Complete game, locale and renderer-loader closure');
+  assert.equal(worker.files.length, 26, 'Complete game, locale, renderer-loader and liveliness-layer closure');
 });
 
 test('install fetches and caches all assets with reload policy, but never forces an upgrade on an open game', async () => {

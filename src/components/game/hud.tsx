@@ -75,7 +75,13 @@ export function Hud({
       .join(" · ") || t("cete.hud.emptyLoadout", "Üstün boş, elinde şişe bile yok.");
 
   return (
-    <header className="hud-header sticky top-0 z-30 border-b border-border bg-bg/95 px-3 py-2 backdrop-blur md:px-4">
+    <header
+      className="hud-header sticky top-0 z-30 border-b border-border bg-bg/95 px-3 py-2 backdrop-blur md:px-4"
+      // Read-only hooks for the shared liveliness layer (public/games/shared/canlilik).
+      data-cl-day={player.gun}
+      data-cl-hour={player.saat}
+      data-cl-hood={player.neighborhood}
+    >
       {/*
         Telefonda HUD tüm ilk ekranı yiyordu. Mobilde hayati olanlar (isim,
         nakit, saat, dört çubuk, uyarı) hep açık; künye/kutular/sıfırlama
@@ -96,12 +102,12 @@ export function Hud({
             </p>
             <p className="mt-1 hidden text-sm text-fg md:block">{loadout}</p>
           </div>
-          <p className="shrink-0 font-mono text-xl font-semibold tabular-nums text-accent md:text-2xl">
+          <p data-cl="cash" className="shrink-0 font-mono text-xl font-semibold tabular-nums text-accent md:text-2xl">
             {formatTRY(player.cash)}
           </p>
         </div>
 
-        <div className="order-2 grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-1 sm:gap-x-3 md:order-4 md:gap-3">
+        <div data-cl="bars" className="order-2 grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-1 sm:gap-x-3 md:order-4 md:gap-3">
           <StatBar label={t("cete.hud.energy", "Enerji")} value={player.energy} max={eMax} />
           <StatBar
             label={t("cete.hud.stamina", "Racon")}

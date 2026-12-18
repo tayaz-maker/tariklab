@@ -1,0 +1,946 @@
+/* TarikLab canlılık layer. Everything here is pointer-events:none and aria-hidden;
+ * text is drawn from data-cl-text with generated content, so it never enters the
+ * page's text. Colours follow html[data-canlilik-theme]: dark (default), light,
+ * parchment. See motor.js. */
+
+html[data-canlilik] {
+  --cl-bg: rgba(16, 19, 18, 0.9);
+  --cl-fg: #f4efe4;
+  --cl-muted: rgba(244, 239, 228, 0.62);
+  --cl-border: rgba(244, 239, 228, 0.16);
+  --cl-good: #7fdc9a;
+  --cl-bad: #ff8f7c;
+  --cl-flat: #d9cfb8;
+  --cl-accent: #e3b866;
+  --cl-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --cl-font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+html[data-canlilik-theme="light"] {
+  --cl-bg: rgba(255, 252, 244, 0.94);
+  --cl-fg: #2a241c;
+  --cl-muted: rgba(42, 36, 28, 0.6);
+  --cl-border: rgba(42, 36, 28, 0.16);
+  --cl-good: #23784a;
+  --cl-bad: #b23a28;
+  --cl-flat: #6b5d45;
+  --cl-shadow: 0 10px 26px rgba(60, 44, 20, 0.18);
+}
+html[data-canlilik-theme="parchment"] {
+  --cl-bg: rgba(246, 236, 212, 0.95);
+  --cl-fg: #2f2414;
+  --cl-muted: rgba(47, 36, 20, 0.62);
+  --cl-border: rgba(120, 88, 34, 0.35);
+  --cl-good: #2d6b39;
+  --cl-bad: #9c2a1c;
+  --cl-flat: #6e5a33;
+  --cl-accent: #a8802a;
+  --cl-shadow: 0 12px 28px rgba(60, 40, 10, 0.25);
+  --cl-font: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+}
+
+.cl-root,
+.cl-root * {
+  pointer-events: none !important;
+  user-select: none;
+  box-sizing: border-box;
+}
+.cl-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+  overflow: hidden;
+  contain: strict;
+}
+.cl-amb,
+.cl-fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.cl-amb {
+  container-type: size;
+}
+.cl-amb.is-off {
+  display: none;
+}
+.cl-region {
+  position: absolute;
+  overflow: hidden;
+  container-type: size;
+}
+.cl-region-inside,
+.cl-region-inside * {
+  pointer-events: none !important;
+  user-select: none;
+}
+/* Region layers are plain translucent veils, never blend modes: WebKit does
+   not blend a layer over a canvas (it paints a grey veil instead). */
+
+/* ------------------------------------------------------------ ambient layers */
+.cl-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 2.2s ease,
+    visibility 0s linear 2.2s;
+}
+.cl-layer.is-on {
+  opacity: var(--layer-o, 1);
+  visibility: visible;
+  transition:
+    opacity 2.2s ease,
+    visibility 0s;
+}
+.cl-layer:not(.is-on) .cl-p {
+  animation-play-state: paused;
+}
+.cl-p {
+  position: absolute;
+  display: block;
+  will-change: translate, opacity;
+}
+
+.cl-rain {
+  top: -40px;
+  left: var(--x);
+  width: 1px;
+  height: var(--len);
+  background: linear-gradient(to bottom, transparent, var(--c, rgba(196, 214, 232, 0.6)));
+  opacity: var(--o);
+  rotate: 11deg;
+  animation: cl-rain var(--d) linear var(--delay) infinite;
+}
+@keyframes cl-rain {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -26cqh 112cqh;
+  }
+}
+
+.cl-snow {
+  top: -12px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--c, rgba(255, 255, 255, 0.9));
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+  opacity: var(--o);
+  animation:
+    cl-fall var(--d) linear var(--delay) infinite,
+    cl-sway calc(var(--d) / 3) ease-in-out var(--delay) infinite alternate;
+}
+html[data-canlilik-theme="light"] .cl-snow,
+html[data-canlilik-theme="parchment"] .cl-snow {
+  box-shadow:
+    0 0 0 1px rgba(110, 100, 85, 0.22),
+    0 0 4px rgba(110, 100, 85, 0.3);
+}
+@keyframes cl-fall {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 108cqh;
+  }
+}
+@keyframes cl-sway {
+  from {
+    transform: translateX(calc(var(--sway) * -0.5));
+  }
+  to {
+    transform: translateX(calc(var(--sway) * 0.5));
+  }
+}
+
+.cl-leaf {
+  top: -20px;
+  left: var(--x);
+  width: var(--s);
+  height: calc(var(--s) * 0.62);
+  border-radius: 0 100% 0 100%;
+  background: hsl(var(--hue) 62% 42% / 0.85);
+  box-shadow: inset -1px -1px 0 hsl(var(--hue) 50% 28% / 0.5);
+  animation:
+    cl-fall var(--d) linear var(--delay) infinite,
+    cl-sway calc(var(--d) / 4) ease-in-out var(--delay) infinite alternate,
+    cl-spin var(--d) linear var(--delay) infinite;
+}
+@keyframes cl-spin {
+  to {
+    rotate: var(--r);
+  }
+}
+
+.cl-petal {
+  top: -10px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50% 0 50% 50%;
+  background: var(--c, rgba(255, 240, 246, 0.9));
+  opacity: var(--o);
+  animation:
+    cl-fall var(--d) linear var(--delay) infinite,
+    cl-sway calc(var(--d) / 4) ease-in-out var(--delay) infinite alternate,
+    cl-spin var(--d) linear var(--delay) infinite;
+  --r: 300deg;
+}
+
+.cl-mote,
+.cl-firefly {
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--c, rgba(255, 226, 170, 0.9));
+  box-shadow: 0 0 8px 1px var(--c, rgba(255, 226, 170, 0.55));
+  opacity: 0;
+  animation:
+    cl-drift var(--d) ease-in-out var(--delay) infinite alternate,
+    cl-twinkle calc(var(--d) / 2) ease-in-out var(--delay) infinite alternate;
+}
+.cl-firefly {
+  background: var(--c, rgba(214, 255, 120, 0.95));
+  box-shadow:
+    0 0 10px 3px var(--c, rgba(200, 255, 110, 0.55)),
+    0 0 2px 1px rgba(255, 255, 220, 0.9);
+  animation:
+    cl-drift var(--d) ease-in-out var(--delay) infinite alternate,
+    cl-blink calc(var(--d) / 2.5) ease-in-out var(--delay) infinite;
+}
+@keyframes cl-drift {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: var(--dx) var(--dy);
+  }
+}
+@keyframes cl-twinkle {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: calc(var(--o) * 0.9);
+  }
+  100% {
+    opacity: calc(var(--o) * 0.25);
+  }
+}
+@keyframes cl-blink {
+  0%,
+  55%,
+  100% {
+    opacity: 0;
+  }
+  70%,
+  85% {
+    opacity: var(--o);
+  }
+}
+
+.cl-star {
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.7);
+  animation: cl-star var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes cl-star {
+  from {
+    opacity: calc(var(--o) * 0.2);
+  }
+  to {
+    opacity: var(--o);
+  }
+}
+
+.cl-smoke {
+  bottom: calc(var(--s) * -0.6);
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c, rgba(210, 205, 196, 0.34)) 0%, transparent 66%);
+  opacity: 0;
+  animation: cl-smoke var(--d) ease-out var(--delay) infinite;
+}
+@keyframes cl-smoke {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.4;
+  }
+  18% {
+    opacity: var(--o);
+  }
+  100% {
+    opacity: 0;
+    translate: var(--dx) -46cqh;
+    scale: 1.9;
+  }
+}
+
+.cl-cloud {
+  top: var(--y);
+  left: 0;
+  width: var(--s);
+  aspect-ratio: 1.7;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      ellipse 55% 45% at 38% 52%,
+      var(--c, rgba(10, 16, 12, 0.32)) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 45% 40% at 66% 44%,
+      var(--c, rgba(10, 16, 12, 0.28)) 0%,
+      transparent 70%
+    );
+  opacity: var(--o);
+  animation: cl-cross var(--d) linear var(--delay) infinite;
+}
+.cl-mist {
+  top: var(--y);
+  left: 0;
+  width: var(--s);
+  height: 26cqh;
+  background: radial-gradient(
+    ellipse at center,
+    var(--c, rgba(240, 236, 226, 0.26)) 0%,
+    transparent 70%
+  );
+  opacity: var(--o);
+  animation: cl-cross var(--d) linear var(--delay) infinite;
+}
+@keyframes cl-cross {
+  from {
+    translate: -110% 0;
+  }
+  to {
+    translate: 112cqw 0;
+  }
+}
+
+.cl-flock {
+  position: absolute;
+  top: var(--y);
+  left: 0;
+  width: 1px;
+  height: 1px;
+  animation: cl-flock var(--d) linear forwards;
+}
+.cl-flock.is-back {
+  animation-name: cl-flock-back;
+}
+@keyframes cl-flock {
+  from {
+    translate: -60px 0;
+  }
+  to {
+    translate: calc(100cqw + 60px) -8cqh;
+  }
+}
+@keyframes cl-flock-back {
+  from {
+    translate: calc(100cqw + 60px) 0;
+    scale: -1 1;
+  }
+  to {
+    translate: -60px -8cqh;
+    scale: -1 1;
+  }
+}
+.cl-bird {
+  position: absolute;
+  left: var(--bx);
+  top: var(--by);
+  width: 14px;
+  height: 7px;
+  background: no-repeat center / contain
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M1 3 Q5 0 10 6 Q15 0 19 3' fill='none' stroke='%23111' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  opacity: 0.55;
+  animation: cl-flap var(--flap) ease-in-out infinite alternate;
+}
+html[data-canlilik-theme="dark"] .cl-bird {
+  filter: invert(0.85);
+  opacity: 0.4;
+}
+@keyframes cl-flap {
+  from {
+    scale: 1 1;
+  }
+  to {
+    scale: 1 -0.5;
+  }
+}
+
+.cl-beam {
+  position: absolute;
+  top: calc(var(--y) - 40cqh);
+  left: 0;
+  width: 26cqw;
+  height: 80cqh;
+  rotate: -18deg;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--c, rgba(255, 236, 190, 0.09)) 45%,
+    var(--c, rgba(255, 236, 190, 0.12)) 50%,
+    transparent
+  );
+  animation: cl-beam 5s ease-in-out forwards;
+}
+@keyframes cl-beam {
+  0% {
+    translate: -40cqw 0;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    translate: 120cqw 0;
+    opacity: 0;
+  }
+}
+
+.cl-lightning {
+  position: absolute;
+  inset: 0;
+  background: rgba(230, 238, 255, 0.5);
+  animation: cl-lightning 1.3s ease-out forwards;
+}
+@keyframes cl-lightning {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.55;
+  }
+  9% {
+    opacity: 0.05;
+  }
+  14% {
+    opacity: 0.35;
+  }
+  40% {
+    opacity: 0;
+  }
+}
+
+.cl-glow {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.cl-flicker {
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 100%,
+    var(--c, rgba(255, 170, 80, 0.1)),
+    transparent 70%
+  );
+  animation: cl-flicker 4.3s steps(1, end) infinite;
+}
+.cl-flicker.at-top {
+  background: radial-gradient(
+    ellipse 70% 50% at 50% 0%,
+    var(--c, rgba(255, 170, 80, 0.1)),
+    transparent 70%
+  );
+}
+.cl-flicker.at-left {
+  background: radial-gradient(
+    ellipse 45% 80% at 0% 60%,
+    var(--c, rgba(255, 170, 80, 0.1)),
+    transparent 70%
+  );
+}
+.cl-flicker.at-right {
+  background: radial-gradient(
+    ellipse 45% 80% at 100% 60%,
+    var(--c, rgba(255, 170, 80, 0.1)),
+    transparent 70%
+  );
+}
+@keyframes cl-flicker {
+  0% {
+    opacity: 0.85;
+  }
+  11% {
+    opacity: 1;
+  }
+  19% {
+    opacity: 0.7;
+  }
+  23% {
+    opacity: 0.95;
+  }
+  41% {
+    opacity: 0.8;
+  }
+  58% {
+    opacity: 1;
+  }
+  63% {
+    opacity: 0.6;
+  }
+  66% {
+    opacity: 0.92;
+  }
+  84% {
+    opacity: 0.78;
+  }
+}
+.cl-neon {
+  background: linear-gradient(to bottom, var(--c, rgba(255, 70, 90, 0.16)), transparent 18%);
+  animation: cl-neon 7s linear infinite;
+}
+.cl-neon.at-bottom {
+  background: linear-gradient(to top, var(--c, rgba(255, 70, 90, 0.16)), transparent 18%);
+}
+@keyframes cl-neon {
+  0%,
+  31%,
+  35%,
+  37%,
+  100% {
+    opacity: 1;
+  }
+  32%,
+  36% {
+    opacity: 0.15;
+  }
+  70% {
+    opacity: 0.85;
+  }
+}
+.cl-tint {
+  background: var(--c, rgba(12, 20, 48, 0.6));
+}
+.cl-vignette {
+  background: radial-gradient(
+    ellipse 85% 75% at 50% 50%,
+    transparent 60%,
+    var(--c, rgba(0, 0, 0, 0.22)) 100%
+  );
+  animation: cl-breath-o 9s ease-in-out infinite alternate;
+}
+@keyframes cl-breath-o {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------ value chips */
+.cl-chip {
+  position: fixed;
+  translate: -50% -100%;
+  padding: 3px 8px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--cl-border);
+  background: var(--cl-bg);
+  box-shadow: var(--cl-shadow);
+  color: var(--cl-flat);
+  font: 700 12px/1.1 var(--cl-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  animation: cl-chip 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.cl-chip::after {
+  content: attr(data-cl-text);
+}
+.cl-chip.is-good {
+  color: var(--cl-good);
+}
+.cl-chip.is-bad {
+  color: var(--cl-bad);
+}
+.cl-chip.is-still {
+  animation: cl-fade 1.6s linear forwards;
+}
+@keyframes cl-chip {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.85);
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.06);
+  }
+  26% {
+    transform: translateY(-6px) scale(1);
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.98);
+  }
+}
+@keyframes cl-fade {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Game elements get a short glow when their number moves. */
+.cl-bump-good,
+.cl-bump-bad,
+.cl-bump-flat {
+  animation: cl-bump 1s ease-out;
+  --cl-bump: var(--cl-good);
+}
+.cl-bump-bad {
+  --cl-bump: var(--cl-bad);
+}
+.cl-bump-flat {
+  --cl-bump: var(--cl-accent);
+}
+@keyframes cl-bump {
+  0% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  22% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cl-bump) 45%, transparent);
+    filter: brightness(1.18);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    filter: none;
+  }
+}
+
+/* ------------------------------------------------------------ turn band */
+.cl-band {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: min(320px, 86vw);
+  max-width: min(560px, 92vw);
+  padding: 12px 22px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--cl-border);
+  background: var(--cl-bg);
+  box-shadow: var(--cl-shadow);
+  color: var(--cl-fg);
+  font-family: var(--cl-font);
+  text-align: center;
+  backdrop-filter: blur(6px);
+  animation: cl-band-in 0.6s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+.cl-band.is-compact {
+  padding: 7px 16px 8px;
+  gap: 2px;
+}
+.cl-band.is-compact .cl-band-title {
+  font-size: 18px;
+}
+.cl-band.is-out {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+.cl-band.is-still {
+  animation: none;
+}
+.cl-band::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--cl-accent), transparent);
+}
+.cl-band-kicker::after,
+.cl-band-title::after,
+.cl-band-sub::after,
+.cl-band-delta::after,
+.cl-pulse-kicker::after,
+.cl-pulse-text::after {
+  content: attr(data-cl-text);
+}
+.cl-band-kicker {
+  font: 700 10px/1.2 var(--cl-font);
+  letter-spacing: 0.22em;
+  color: var(--cl-accent);
+}
+.cl-band-title {
+  font-size: 24px;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+.cl-band-sub {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--cl-muted);
+}
+.cl-band-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.cl-band-delta {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--cl-border);
+  font: 650 12px/1.2 var(--cl-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--cl-flat);
+  opacity: 0;
+  animation: cl-pop 0.45s ease-out forwards;
+}
+.cl-band-delta:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.cl-band-delta:nth-child(3) {
+  animation-delay: 0.2s;
+}
+.cl-band-delta:nth-child(4) {
+  animation-delay: 0.3s;
+}
+.cl-band.is-still .cl-band-delta {
+  animation: none;
+  opacity: 1;
+}
+.cl-band-delta.is-good {
+  color: var(--cl-good);
+}
+.cl-band-delta.is-bad {
+  color: var(--cl-bad);
+}
+@keyframes cl-band-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cl-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------ pulse card */
+.cl-pulse {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: max-content;
+  max-width: min(330px, 78vw);
+  padding: 9px 13px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--cl-border);
+  border-left: 3px solid var(--cl-accent);
+  background: var(--cl-bg);
+  box-shadow: var(--cl-shadow);
+  color: var(--cl-fg);
+  font-family: var(--cl-font);
+  opacity: 0.97;
+  backdrop-filter: blur(6px);
+  animation: cl-pulse-in 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+}
+/* Profiles may override any side with inline offsets. */
+.cl-pulse.at-bottom-center,
+.cl-pulse.at-top-center {
+  left: 50%;
+  translate: -50% 0;
+  --cl-from: 0;
+}
+.cl-pulse.at-bottom-center {
+  bottom: 16px;
+}
+.cl-pulse.at-top-center {
+  top: 16px;
+}
+.cl-pulse.at-bottom-left {
+  left: 16px;
+  bottom: 16px;
+}
+.cl-pulse.at-bottom-right {
+  right: 16px;
+  bottom: 16px;
+  border-left: 1px solid var(--cl-border);
+  border-right: 3px solid var(--cl-accent);
+  --cl-from: 18px;
+}
+.cl-pulse.at-top-left {
+  left: 16px;
+  top: 16px;
+}
+.cl-pulse.at-top-right {
+  right: 16px;
+  top: 16px;
+  border-left: 1px solid var(--cl-border);
+  border-right: 3px solid var(--cl-accent);
+  --cl-from: 18px;
+}
+.cl-pulse.is-out {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.cl-pulse.is-still {
+  animation: cl-fade-in 0.4s linear both;
+}
+.cl-pulse-kicker {
+  font: 700 10px/1.2 var(--cl-font);
+  letter-spacing: 0.16em;
+  color: var(--cl-accent);
+}
+.cl-pulse-text {
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+@keyframes cl-pulse-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--cl-from, -18px));
+  }
+  to {
+    opacity: 0.97;
+    transform: none;
+  }
+}
+@keyframes cl-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.97;
+  }
+}
+
+/* ------------------------------------------------------------ game elements */
+.cl-in {
+  animation: cl-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--cl-i, 0) * 55ms);
+}
+/* Opacity only: a translate would move getBoundingClientRect while it runs. */
+@keyframes cl-in {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.cl-flash {
+  animation: cl-flash 1.2s ease-out;
+}
+@keyframes cl-flash {
+  0% {
+    background-color: color-mix(in srgb, var(--cl-accent) 30%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+.cl-breathe {
+  animation: cl-breathe 2.6s ease-in-out infinite;
+}
+@keyframes cl-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--cl-accent) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--cl-accent) 32%, transparent);
+  }
+}
+
+/* Press feedback with zero specificity: a game's own rules always win. */
+:where(html[data-canlilik]) :where(button, [role="button"], summary):where(:not(:disabled)) {
+  transition-property: scale, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: 0.14s;
+}
+:where(html[data-canlilik]) :where(button, [role="button"], summary):where(:not(:disabled)):active {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-amb,
+  .cl-region-inside {
+    display: none;
+  }
+  .cl-in,
+  .cl-breathe,
+  .cl-bump-good,
+  .cl-bump-bad,
+  .cl-bump-flat {
+    animation: none;
+  }
+  :where(html[data-canlilik])
+    :where(button, [role="button"], summary):where(:not(:disabled)):active {
+    scale: none;
+  }
+}
+@media (max-width: 640px) {
+  .cl-band {
+    top: 54px;
+    padding: 10px 14px 12px;
+  }
+  .cl-band-title {
+    font-size: 20px;
+  }
+  .cl-pulse {
+    max-width: calc(100vw - 24px);
+  }
+  .cl-pulse-text {
+    font-size: 13px;
+  }
+}
+@media print {
+  .cl-root,
+  .cl-region-inside {
+    display: none;
+  }
+}

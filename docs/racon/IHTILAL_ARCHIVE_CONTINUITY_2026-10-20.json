@@ -3,6 +3,6 @@
   "sourceArchiveSha": "a31c85940f1fa5e54b68ca4887dfdc5631a072ff",
   "path": "public/games/racon/index.html",
   "originalSha256": "aa8e7fba1b2ce993a0d837b7c795f6b64e87e123c426f3f3d78b3f630ab0068b",
-  "currentSha256": "793f627636b1019ce0d8523bb41fdc22a2369c945bb0700ba32c270f2d30d7dd",
-  "change": "Racon C: render-only language closure, original source and persisted canonical story unchanged."
+  "currentSha256": "7b7af7ac5faf3a411cddbc68a118afccd96d8860cc182be252aed35cc5b936ae",
+  "change": "Racon C: render-only language closure, original source and persisted canonical story unchanged. Then the shared liveliness layer (games/shared/canlilik) is loaded from <head>; game source, rules and saves unchanged."
 }
