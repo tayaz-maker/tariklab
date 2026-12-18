@@ -8,6 +8,119 @@
   C.start({
     id: "racon",
     theme: "dark",
+    coins: ["kasa"],
+    vital: ["racon", "saygi"],
+    danger: (c) =>
+      Math.max(
+        c.m.dosya != null && c.m.dosya >= 75
+          ? 0.85
+          : c.m.dosya != null && c.m.dosya >= 55
+            ? 0.4
+            : 0,
+        c.m.racon != null && c.m.racon < 30 ? 0.6 : 0,
+        c.m.kasa != null && c.m.kasa < 500 ? 0.4 : 0,
+      ),
+    thrive: (c) => (c.m.saygi >= 50 || c.m.nam >= 25 ? 0.6 : 0),
+    scenes: [
+      {
+        host: "#stage > .card:first-child",
+        speakZone: [0.55, 0.96],
+        type: "street",
+        minWidth: 600,
+        mask: "linear-gradient(to right, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.45) 35%, #000 70%)",
+        state: (c) => ({ wet: c.wet, heat: c.m.dosya || 0, night: true, neon: "#ff5a4f" }),
+      },
+    ],
+    bubbles: {
+      first: 9,
+      every: [12, 22],
+      from: [{ scene: "street", tag: "scene" }],
+      lines: [
+        {
+          tr: "Abi bir sigara var mı?",
+          en: "Got a cigarette, brother?",
+          pl: "Masz papierosa, bracie?",
+        },
+        {
+          tr: "Kahvede bugün masa yok, kalabalık.",
+          en: "No free tables at the café today, it's packed.",
+          pl: "W kawiarni dziś ani jednego wolnego stolika.",
+        },
+        {
+          tr: "Köşedeki çocuklar kimin adamı?",
+          en: "Whose men are the kids on the corner?",
+          pl: "Czyi są ci chłopcy na rogu?",
+        },
+        {
+          tr: "Bu semtte iş bitmez, yeter ki iste.",
+          en: "There's always work here, if you want it.",
+          pl: "Tu zawsze jest robota, jeśli tylko chcesz.",
+        },
+        {
+          tr: "Yarın Cuma, alacaklılar kapıya dayanır.",
+          en: "It's Friday tomorrow; the creditors will be at the door.",
+          pl: "Jutro piątek; wierzyciele staną pod drzwiami.",
+        },
+        {
+          tr: "Çay ister misin? Demlik taze.",
+          en: "Want some tea? The pot is fresh.",
+          pl: "Herbaty? Świeżo zaparzona.",
+        },
+        {
+          tr: "Motor sesini duydun mu? Bizimkiler değil.",
+          en: "Hear that motorbike? Not one of ours.",
+          pl: "Słyszałeś ten motor? To nie nasi.",
+        },
+        {
+          when: (c) => c.m.dosya >= 40,
+          tr: "Polis seni sordu, haberin olsun.",
+          en: "The police asked about you, just so you know.",
+          pl: "Policja o ciebie pytała, żebyś wiedział.",
+        },
+        {
+          when: (c) => c.m.dosya >= 70,
+          tr: "Ortalık sıcak, bu gece sokağa çıkma.",
+          en: "Things are hot; don't go out tonight.",
+          pl: "Gorąco się zrobiło; nie wychodź dziś wieczorem.",
+        },
+        {
+          when: (c) => c.m.kasa > 30000,
+          tr: "Paralar konuşuluyor, dikkat et.",
+          en: "People are talking about your money; be careful.",
+          pl: "Ludzie gadają o twoich pieniądzach; uważaj.",
+        },
+        {
+          when: (c) => c.m.nam >= 25,
+          tr: "Seni artık herkes tanıyor.",
+          en: "Everyone knows you now.",
+          pl: "Teraz wszyscy cię znają.",
+        },
+        {
+          when: (c) => c.m.nam != null && c.m.nam <= 3,
+          tr: "Sen kimsin? Daha önce görmedim.",
+          en: "Who are you? Never seen you before.",
+          pl: "A ty kto? Pierwszy raz cię widzę.",
+        },
+        {
+          when: (c) => c.m.saygi >= 40,
+          tr: "Saygılar abi, buyur geç.",
+          en: "Respect, brother; after you.",
+          pl: "Szacunek, bracie; proszę przodem.",
+        },
+        {
+          when: (c) => c.m.racon != null && c.m.racon < 40,
+          tr: "Raconun bozuldu, laf ediyorlar.",
+          en: "Your racon is slipping; people are talking.",
+          pl: "Twój racon słabnie; ludzie gadają.",
+        },
+        {
+          when: (c) => c.wet,
+          tr: "Islandık be abi, gir içeri.",
+          en: "We're soaked, brother; come inside.",
+          pl: "Przemokliśmy, bracie; wejdź do środka.",
+        },
+      ],
+    },
     accent: "#d6b07a",
     bandBelow: ["header.top"],
     metrics: [{ sel: "#top-meta > span:nth-child(n+3)" }, { sel: "#side .barrow > .lbl" }],
@@ -90,8 +203,8 @@
       where: "bottom-right",
       offset: () => (window.innerWidth > 900 ? { right: 260 } : null),
       quiet: "#menu.open, .menu-layer.open",
-      first: 10,
-      every: [26, 44],
+      first: 5,
+      every: [16, 30],
       lines: [
         {
           icon: "🚬",

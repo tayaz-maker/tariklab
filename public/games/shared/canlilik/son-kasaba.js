@@ -43,6 +43,120 @@
   C.start({
     id: "son-kasaba",
     theme: "light",
+    coins: ["butce"],
+    vital: ["nufus"],
+    danger: (c) =>
+      Math.max(
+        c.m.butce != null && c.m.butce < 0 ? 1 : c.m.butce != null && c.m.butce < 15000 ? 0.5 : 0,
+        c.popTrend <= -15 ? 0.45 : 0,
+      ),
+    thrive: (c) => (c.popTrend > 0 ? 0.7 : c.m.butce > 200000 ? 0.4 : 0),
+    scenes: [
+      {
+        host: ".town-masthead",
+        speakZone: [0.37, 0.78],
+        type: "village",
+        minWidth: 720,
+        // The ledger's own lines stay clear at both ends; the village lives in between.
+        mask: "linear-gradient(to right, transparent 0%, transparent 22%, #000 34%, #000 80%, transparent 90%)",
+        state: (c) => ({
+          season: c.season,
+          wet: c.wet,
+          night: c.night,
+          houses: 18,
+          lit: c.m.nufus != null ? Math.max(0.15, Math.min(1, (c.m.nufus - 300) / 600)) : 0.9,
+        }),
+      },
+    ],
+    bubbles: {
+      first: 9,
+      every: [12, 22],
+      from: [{ scene: "village", tag: "scene" }],
+      lines: [
+        {
+          tr: "Muhtar, yol ne zaman yapılacak?",
+          en: "Headman, when will the road be fixed?",
+          pl: "Sołtysie, kiedy naprawicie drogę?",
+        },
+        {
+          tr: "Oğlum İstanbul'a gitti, dönmez artık.",
+          en: "My son went to Istanbul; he won't come back.",
+          pl: "Mój syn wyjechał do Stambułu; już nie wróci.",
+        },
+        {
+          tr: "Kahvede çay bitmiş, kimse ilgilenmiyor!",
+          en: "The café ran out of tea and nobody cares!",
+          pl: "W kawiarni skończyła się herbata, nikogo to nie obchodzi!",
+        },
+        {
+          tr: "Bu kış odun yeter mi bilmiyorum.",
+          en: "I don't know if the firewood will last this winter.",
+          pl: "Nie wiem, czy drewna starczy na tę zimę.",
+        },
+        {
+          tr: "Okul açılırsa torunlar döner.",
+          en: "If the school opens, the grandchildren will come back.",
+          pl: "Jak otworzą szkołę, wnuki wrócą.",
+        },
+        {
+          tr: "Traktörün lastiği yine patladı.",
+          en: "The tractor's tyre burst again.",
+          pl: "Znowu pękła opona w traktorze.",
+        },
+        {
+          tr: "Pazar günü düğün var, herkes davetli!",
+          en: "There's a wedding on Sunday, everyone's invited!",
+          pl: "W niedzielę wesele, wszyscy zaproszeni!",
+        },
+        {
+          tr: "Eczaneye ilaç gelmedi daha.",
+          en: "The medicine still hasn't reached the pharmacy.",
+          pl: "Lekarstwa wciąż nie dotarły do apteki.",
+        },
+        {
+          when: (c) => c.popTrend < 0,
+          tr: "Komşular da gidiyor, köy boşalıyor.",
+          en: "The neighbours are leaving too; the village is emptying.",
+          pl: "Sąsiedzi też wyjeżdżają; wieś pustoszeje.",
+        },
+        {
+          when: (c) => c.popTrend > 0,
+          tr: "Yeni gelenler var, hoş geldiler!",
+          en: "Newcomers are here, welcome to them!",
+          pl: "Przyjechali nowi, witamy!",
+        },
+        {
+          when: (c) => c.m.butce != null && c.m.butce < 40000,
+          tr: "Belediyenin kasası boş diyorlar.",
+          en: "They say the village coffers are empty.",
+          pl: "Mówią, że kasa gminy jest pusta.",
+        },
+        {
+          when: (c) => c.season === "winter",
+          tr: "Yollar buz, ayağınızı denk alın!",
+          en: "The roads are icy, watch your step!",
+          pl: "Drogi oblodzone, uważajcie!",
+        },
+        {
+          when: (c) => c.season === "summer",
+          tr: "Harman zamanı, eller iş başına!",
+          en: "Threshing time, everyone to work!",
+          pl: "Czas młocki, wszyscy do roboty!",
+        },
+        {
+          when: (c) => c.wet,
+          tr: "Bu yağmur ekine iyi gelir.",
+          en: "This rain will do the crops good.",
+          pl: "Ten deszcz dobrze zrobi zbożu.",
+        },
+        {
+          when: (c) => c.capacityFull,
+          tr: "Ekipler bu ay dolu, sıra bekleyeceğiz.",
+          en: "The crews are full this month; we'll have to wait.",
+          pl: "Ekipy mają komplet w tym miesiącu; poczekamy.",
+        },
+      ],
+    },
     accent: "#8a4b2a",
     metrics: [{ sel: ".town-command__metrics > div", label: "dt", value: "dd" }],
     ids: {
@@ -139,8 +253,8 @@
       title: { tr: "KÖYDE ŞU AN", en: "IN THE VILLAGE", pl: "WE WSI" },
       icon: "🏡",
       where: "bottom-right",
-      first: 9,
-      every: [26, 44],
+      first: 5,
+      every: [16, 30],
       lines: [
         {
           icon: "☕",
