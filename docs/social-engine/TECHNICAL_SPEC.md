@@ -49,4 +49,3 @@ Tarayıcı botu bütün oyun oturumunu bu görünümde oynar; ayrıca eski "Gör
 ## RPG katmanı (sürüm 9)
 
 `sim/rpg.ts` oyuncunun `rpg` alanını yönetir: `attr` (altı nitelik, 1–10), `axp` (her niteliğin bir sonraki puana biriktirdiği deneyim), `xp`/`level`/`points` (seviye ve harcanmamış yetenek puanı), `perks` (ağaçta alınan basamaklar), `traits` (iki huy), `canta` (sırt çantası) ve `readDay`. Hepsi düz JSON'dur; kayıt ve testler ekransız çalışır. Diğer modüller niteliği doğrudan okumaz, `rpg.ts`'deki küçük çarpanları sorar (yorulma, alışma, delil, aranma, fiyat, ücret). Sürüm 9 öncesi kayıtlar açılmaz ve oyuncuya düz bir cümleyle söylenir (sahibinin "temiz başlangıç" kararı).
-
