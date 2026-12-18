@@ -103,5 +103,5 @@ Hiçbiri görüntü motoruna dokunmayı gerektirmez.
    - **Tıklama:** `renderer.pick(cihazX, cihazY)` ekrandaki noktayı karoya çevirir; `ui/app.ts` yürümeyi buna bağlar.
    - **HUD** (`ui/styles.css`): koyu mor cam paneller (bulanıklık + ince ışıklı kenar), camgöbeği/pembe çubuklar. Kimlikler (`#money`, `#date`, `#weather` …) ve `index.html` başlığı değişmedi; başka sohbetlerin katmanları bunlara dayanıyor.
    - **Mini harita:** üstten, oyuncuyu ortalayan ve onunla kayan pencere.
-   - Ölçüm (başsız Chrome, aynı sahne): kare çizimi medyan 63 ms → 13 ms; oyun betiği 338.717 → 331.455 bayt. Aynı noktalardan önce/sonra görüntüleri PR #449'da.
+   - Ölçüm (başsız Chrome, aynı sahne): kare çizimi medyan 63 ms → 13 ms; oyun betiği 338.717 → 331.455 bayt. Aynı noktalardan önce/sonra görüntüleri PR #451’de.
    **Kalite kuralı (sahibinin isteği):** hafifleme çözünürlük, ayrıntı ya da efekt düşürerek değil, gereksiz işi silerek yapılır (her karede yeniden çizilen sabit katmanlar, tekrar eden hesaplar, kullanılmayan kod). Işık, gece atmosferi, canlandırmalar, insan ve araç çeşitliliği, mevsimler ve HUD aynı ya da daha iyi kalır. Her büyük değişiklikten önce ve sonra aynı noktadan ekran görüntüsü alınır (4. bölümdeki yöntem); gözle görülür kayıp varsa değişiklik geri alınır ya da başka yoldan çözülür.
