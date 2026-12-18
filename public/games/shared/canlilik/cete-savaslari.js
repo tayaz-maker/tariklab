@@ -11,6 +11,28 @@
   const profile = {
     id: "cete-savaslari",
     theme: "dark",
+    coins: ["nakit"],
+    vital: ["can"],
+    danger: (c) =>
+      Math.max(
+        c.m.can != null && c.m.can < 35 ? (35 - c.m.can) / 30 + 0.35 : 0,
+        c.m.emniyet != null && c.m.emniyet >= 70 ? 0.7 : c.m.emniyet >= 45 ? 0.3 : 0,
+      ),
+    thrive: (c) => (c.m.nakit > 20000 ? 0.6 : 0),
+    scenes: [
+      {
+        host: HUD,
+        type: "street",
+        opacity: 0.38,
+        mask: "linear-gradient(to right, rgba(0,0,0,0.25) 0%, #000 40%, #000 72%, rgba(0,0,0,0.3) 100%)",
+        state: (c) => ({
+          wet: c.wet && c.night,
+          heat: c.m.emniyet || 0,
+          night: c.night,
+          neon: "#ff3d7f",
+        }),
+      },
+    ],
     accent: "#e0a458",
     bandBelow: [HUD],
     metrics: [
@@ -64,8 +86,8 @@
       title: { tr: "SOKAKTAN", en: "FROM THE STREET", pl: "Z ULICY" },
       icon: "🌃",
       where: "bottom-left",
-      first: 12,
-      every: [28, 46],
+      first: 5,
+      every: [16, 30],
       active: (c) => c.turn != null,
       lines: [
         {

@@ -120,7 +120,9 @@ test("dates are read from Turkish, English, Polish and ISO stamps", () => {
   assert.equal(C.seeded(4), C.seeded(4), "weather is stable for the same week");
 });
 
-const profileFiles = readdirSync(DIR).filter((name) => name.endsWith(".js") && name !== "motor.js");
+const profileFiles = readdirSync(DIR).filter(
+  (name) => name.endsWith(".js") && name !== "motor.js" && name !== "sahne.js",
+);
 
 test("nine game profiles, one per active game", () => {
   assert.deepEqual(
@@ -158,6 +160,12 @@ for (const file of profileFiles) {
         assert.ok(line.icon, `pulse.lines[${index}] has an icon`);
       });
     }
+    if (profile.bubbles) {
+      assert.ok(profile.bubbles.lines.length >= 9, "enough bubble lines");
+      profile.bubbles.lines.forEach((line, index) => texts.push([line, `bubbles.lines[${index}]`]));
+      for (const source of profile.bubbles.from)
+        assert.ok(source.sel || source.scene, "bubble source");
+    }
     for (const [value, where] of texts) {
       for (const lang of ["tr", "en", "pl"]) {
         assert.equal(typeof value[lang], "string", `${where}.${lang}`);
@@ -170,6 +178,11 @@ for (const file of profileFiles) {
       }
       assert.notEqual(value.en, value.tr, `${where}: English is not a copy of Turkish`);
       assert.notEqual(value.pl, value.en, `${where}: Polish is not a copy of English`);
+    }
+    for (const scene of profile.scenes || []) {
+      assert.ok(["village", "estate", "street", "city"].includes(scene.type), scene.type);
+      assert.equal(typeof scene.host, "string");
+      assert.equal(typeof scene.state, "function");
     }
     for (const layer of profile.ambient || []) {
       assert.ok(
@@ -213,7 +226,10 @@ test("every page that hosts a game loads the stylesheet, the engine and then its
 });
 
 test("a page without the stylesheet link gets it from the engine before the layer starts", () => {
-  assert.match(motorSource, /const SELF = \(D\.currentScript && D\.currentScript\.src\) \|\| ["']{2}/);
+  assert.match(
+    motorSource,
+    /const SELF = \(D\.currentScript && D\.currentScript\.src\) \|\| ["']{2}/,
+  );
   assert.match(motorSource, /SELF\.replace\(\/motor\\\.js/);
   assert.match(motorSource, /const begin = \(\) => withStyles\(\(\) => start\(profile\)\)/);
 });
@@ -241,7 +257,11 @@ test("the layer stays out of the way: no input, no text in the page, no storage 
   );
   assert.match(motorSource, /setAttribute\(["']aria-hidden["'], ["']true["']\)/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
-  assert.doesNotMatch(motorSource, /Math\.random\(/, "games own Math.random; the layer has its own stream");
+  assert.doesNotMatch(
+    motorSource,
+    /Math\.random\(/,
+    "games own Math.random; the layer has its own stream",
+  );
   for (const file of profileFiles) {
     const source = readFileSync(new URL(file, DIR), "utf8");
     assert.doesNotMatch(
@@ -250,6 +270,13 @@ test("the layer stays out of the way: no input, no text in the page, no storage 
       `${file} stays read-only`,
     );
   }
+  const sceneSource = readFileSync(new URL("sahne.js", DIR), "utf8");
+  assert.doesNotMatch(
+    sceneSource,
+    /Math\.random\(|localStorage|fetch\(|XMLHttpRequest|\.innerHTML|textContent\s*=|querySelector|AudioContext|new Audio/,
+    "scenes only paint their own canvas",
+  );
+  assert.match(sceneSource, /registerScene\(/);
 });
 
 test("entrances only fade: no transform that would move a measured box", () => {

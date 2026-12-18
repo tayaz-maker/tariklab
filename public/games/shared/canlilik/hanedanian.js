@@ -24,6 +24,67 @@
   C.start({
     id: "hanedanian",
     theme: "dark",
+    vital: ["erzak"],
+    danger: (c) =>
+      c.m.erzak != null && c.m.erzak < 60 ? 0.7 : c.m.erzak != null && c.m.erzak < 120 ? 0.35 : 0,
+    thrive: (c) => (c.m.nufuz >= 100 ? 0.6 : 0),
+    bubbles: {
+      first: 9,
+      every: [12, 22],
+      from: [{ sel: "#settlement-rail .settlement-card", name: "strong", tag: "town" }],
+      lines: [
+        {
+          tr: "{name} ocakları tütüyor, beyim.",
+          en: "{name}'s hearths are smoking, my lord.",
+          pl: "W {name} dymią paleniska, panie.",
+        },
+        {
+          tr: "Ustalar iş bekliyor; yeni bir yapı emredin.",
+          en: "The masters await work; order a new building.",
+          pl: "Mistrzowie czekają na pracę; zleć nową budowlę.",
+        },
+        {
+          tr: "Gözcüler sınırdan döndü; yollar açık.",
+          en: "The scouts are back from the border; the roads are open.",
+          pl: "Zwiadowcy wrócili z granicy; drogi są otwarte.",
+        },
+        {
+          tr: "Kervancılar ikinci bir yurt soruyor.",
+          en: "The caravan masters ask about a second town.",
+          pl: "Karawaniarze pytają o drugą osadę.",
+        },
+        {
+          when: (c) => c.m.erzak > 700,
+          tr: "Ambarlar doldu taştı, beyim!",
+          en: "The granaries are overflowing, my lord!",
+          pl: "Spichlerze pękają w szwach, panie!",
+        },
+        {
+          when: (c) => c.m.erzak != null && c.m.erzak < 150,
+          tr: "Erzak azalıyor; halk söyleniyor.",
+          en: "Food is running low; the people grumble.",
+          pl: "Żywności ubywa; lud szemrze.",
+        },
+        {
+          when: (c) => c.m.demir != null && c.m.demir < 80,
+          tr: "Demir yetmiyor; ordu kılıç bekliyor.",
+          en: "There isn't enough iron; the army waits for swords.",
+          pl: "Brakuje żelaza; wojsko czeka na miecze.",
+        },
+        {
+          when: (c) => c.m.nufuz >= 80,
+          tr: "Komşu beyler adınızı anıyor.",
+          en: "The neighbouring lords speak your name.",
+          pl: "Sąsiedni panowie wymieniają twoje imię.",
+        },
+        {
+          when: (c) => c.night > 0.6,
+          tr: "Gece nöbeti başladı; meşaleler yandı.",
+          en: "The night watch has begun; the torches are lit.",
+          pl: "Zaczęła się nocna warta; zapłonęły pochodnie.",
+        },
+      ],
+    },
     accent: "#d4b26a",
     bandBelow: [".commandline", "header.topbar"],
     metrics: [{ sel: "#resources .resource", label: "span", value: "b", min: 20, minRel: 0.06 }],
@@ -118,8 +179,8 @@
           bottom: Math.round(window.innerHeight - r.bottom + 54),
         };
       },
-      first: 12,
-      every: [28, 48],
+      first: 6,
+      every: [16, 30],
       active: (c) => c.turn != null,
       lines: [
         {

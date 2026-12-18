@@ -19,6 +19,86 @@
   C.start({
     id: "tc-sim-boardworld",
     theme: "light",
+    coins: ["cep", "banka"],
+    vital: ["saglik", "enerji", "tokluk"],
+    danger: (c) =>
+      Math.max(
+        c.m.saglik != null && c.m.saglik < 30 ? 0.8 : 0,
+        c.m.tokluk != null && c.m.tokluk < 15 ? 0.6 : 0,
+        c.m.stres != null && c.m.stres > 80 ? 0.6 : 0,
+        c.m.cep != null && c.m.cep < 0 ? 0.7 : 0,
+      ),
+    thrive: (c) => (c.m.stres != null && c.m.stres < 15 && c.m.saglik > 85 ? 0.5 : 0),
+    bubbles: {
+      first: 9,
+      every: [12, 22],
+      from: [{ sel: ".character-summary", name: "h3", tag: "me" }],
+      lines: [
+        {
+          tr: "Bugün neye yetişirim?",
+          en: "What can I fit in today?",
+          pl: "Co dziś zdążę zrobić?",
+        },
+        {
+          tr: "Bir çay molası fena olmazdı.",
+          en: "A tea break wouldn't hurt.",
+          pl: "Przerwa na herbatę by nie zaszkodziła.",
+        },
+        {
+          tr: "Kira gününü unutmamalıyım.",
+          en: "Mustn't forget rent day.",
+          pl: "Nie mogę zapomnieć o dniu czynszu.",
+        },
+        {
+          when: (c) => c.m.tokluk != null && c.m.tokluk < 40,
+          tr: "Karnım zil çalıyor.",
+          en: "My stomach is growling.",
+          pl: "Burczy mi w brzuchu.",
+        },
+        {
+          when: (c) => c.m.enerji != null && c.m.enerji < 35,
+          tr: "Gözlerim kapanıyor…",
+          en: "My eyes are closing…",
+          pl: "Oczy mi się zamykają…",
+        },
+        {
+          when: (c) => c.m.stres != null && c.m.stres > 55,
+          tr: "Biraz nefes almam lazım.",
+          en: "I need to breathe a little.",
+          pl: "Muszę trochę odetchnąć.",
+        },
+        {
+          when: (c) => c.m.saglik > 85 && c.m.stres < 25,
+          tr: "Bugün kendimi iyi hissediyorum!",
+          en: "I feel good today!",
+          pl: "Dziś czuję się świetnie!",
+        },
+        {
+          when: (c) => c.m.cep != null && c.m.cep < 500,
+          tr: "Cüzdan inceldi.",
+          en: "My wallet's getting thin.",
+          pl: "Portfel robi się chudy.",
+        },
+        {
+          when: (c) => c.weather === "rain",
+          tr: "Yağmurda vapur iskelesine yetişmek zor.",
+          en: "Hard to make the ferry in this rain.",
+          pl: "W taki deszcz trudno zdążyć na prom.",
+        },
+        {
+          when: (c) => c.late,
+          tr: "Bu saatte sokaklar ne kadar sessiz.",
+          en: "How quiet the streets are at this hour.",
+          pl: "Jak cicho na ulicach o tej porze.",
+        },
+        {
+          when: (c) => c.morning,
+          tr: "Günaydın şehir!",
+          en: "Good morning, city!",
+          pl: "Dzień dobry, miasto!",
+        },
+      ],
+    },
     accent: "#2f6b57",
     bandBelow: [".obligation-rail", ".resource-bar", "header.topbar"],
     metrics: [
@@ -159,8 +239,8 @@
       icon: "🏙️",
       where: "bottom-left",
       quiet: ".dialog-inner, dialog[open]",
-      first: 11,
-      every: [26, 44],
+      first: 5,
+      every: [16, 30],
       lines: [
         {
           icon: "🚌",

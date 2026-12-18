@@ -300,6 +300,8 @@
     void el.offsetWidth;
     el.classList.add(bump);
     W.setTimeout(() => el.classList.remove(bump), 1000);
+    if (profile.coins && reading.id && profile.coins.includes(reading.id))
+      coins(rect, delta > 0, profile);
   }
 
   // ---------------------------------------------------------------- turn band
@@ -943,6 +945,430 @@
     );
   }
 
+  // ---------------------------------------------------------------- living scenes
+  const SCENES = {};
+  function registerScene(name, draw) {
+    if (typeof draw === "function") SCENES[name] = draw;
+  }
+
+  let sceneScript = null;
+  function loadScenes() {
+    if (sceneScript || !SELF) return;
+    sceneScript = D.createElement("script");
+    sceneScript.src = SELF.replace(/motor\.js(?:[?#].*)?$/, "sahne.js");
+    sceneScript.async = true;
+    sceneScript.setAttribute("data-canlilik-own", "");
+    (D.head || D.documentElement).appendChild(sceneScript);
+  }
+
+  function sceneEntries(profile) {
+    if (!STATE.scenes) {
+      STATE.scenes = (profile.scenes || []).map((spec) => {
+        const wrap = own("div", "cl-scene");
+        const canvas = D.createElement("canvas");
+        canvas.setAttribute(OWN, "");
+        wrap.appendChild(canvas);
+        if (spec.mask) {
+          wrap.style.webkitMaskImage = spec.mask;
+          wrap.style.maskImage = spec.mask;
+        }
+        if (spec.opacity != null) wrap.style.opacity = String(spec.opacity);
+        return {
+          spec,
+          wrap,
+          canvas,
+          g: canvas.getContext("2d"),
+          mem: {},
+          state: {},
+          host: null,
+          speakers: [],
+          dirty: true,
+        };
+      });
+    }
+    return STATE.scenes;
+  }
+
+  /** Puts each scene behind its host again; cheap, safe to run before every paint. */
+  function ensureScenes() {
+    const profile = STATE.profile;
+    if (!profile || !profile.scenes || !profile.scenes.length) return;
+    loadScenes();
+    for (const entry of sceneEntries(profile)) {
+      let host = null;
+      try {
+        // Scenes never resize or move the game's layout; on narrow screens some
+        // hosts are too crowded, so those scenes simply stay off there.
+        if (entry.spec.minWidth && W.innerWidth < entry.spec.minWidth) throw new Error("narrow");
+        host = Array.from(D.querySelectorAll(entry.spec.host)).find(
+          (node) => !node.closest("[" + OWN + "]") && node.getClientRects().length > 0,
+        );
+      } catch {
+        host = null;
+      }
+      if (!host) {
+        if (entry.wrap.parentNode) entry.wrap.remove();
+        entry.host = null;
+        continue;
+      }
+      if (host.firstChild !== entry.wrap) host.insertBefore(entry.wrap, host.firstChild);
+      if (entry.host !== host) {
+        entry.host = host;
+        entry.dirty = true;
+        host.classList.add("cl-scene-host");
+        if (W.getComputedStyle(host).position === "static") host.classList.add("cl-scene-rel");
+      }
+    }
+  }
+
+  function updateScenes(ctx) {
+    const profile = STATE.profile;
+    if (!profile || !profile.scenes) return;
+    for (const entry of sceneEntries(profile)) {
+      let next = {};
+      try {
+        next = entry.spec.state ? entry.spec.state(ctx) || {} : {};
+      } catch {
+        next = {};
+      }
+      const text = JSON.stringify(next);
+      if (text !== entry.stateText) {
+        entry.stateText = text;
+        entry.state = next;
+        entry.dirty = true;
+      }
+    }
+  }
+
+  let frameAt = 0;
+  function sceneFrame(stamp) {
+    STATE.raf = 0;
+    if (!STATE.profile) return;
+    STATE.raf = W.requestAnimationFrame(sceneFrame);
+    if (D.hidden || stamp - frameAt < 33) return;
+    frameAt = stamp;
+    const still = reduced() || disabled();
+    const t = still ? 12 : stamp / 1000;
+    for (const entry of STATE.scenes || []) {
+      if (!entry.host || !entry.wrap.isConnected) continue;
+      const draw = SCENES[entry.spec.type];
+      if (!draw) continue;
+      const rect = entry.wrap.getBoundingClientRect();
+      if (rect.width < 4 || rect.height < 4 || rect.bottom < 0 || rect.top > W.innerHeight)
+        continue;
+      if (still && !entry.dirty && !entry.talk) continue;
+      const dpr = Math.min(1.5, W.devicePixelRatio || 1);
+      const cw = Math.round(rect.width * dpr);
+      const ch = Math.round(rect.height * dpr);
+      if (entry.canvas.width !== cw || entry.canvas.height !== ch) {
+        entry.canvas.width = cw;
+        entry.canvas.height = ch;
+        entry.mem.key = null;
+      }
+      entry.mem.dpr = dpr;
+      const g = entry.g;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, rect.width, rect.height);
+      try {
+        const points = (draw(g, rect.width, rect.height, t, entry.state, entry.mem) || []).filter(
+          (p) => p && p.x >= 0 && p.x <= rect.width,
+        );
+        entry.points = points;
+        entry.width = rect.width;
+        entry.speakers = points.map((p) => ({ x: rect.left + p.x, y: rect.top + p.y }));
+        if (entry.talk) drawTalk(g, rect.width, rect.height, entry);
+      } catch {
+        entry.speakers = [];
+        entry.points = [];
+      }
+      entry.dirty = false;
+    }
+    followBubble();
+  }
+
+  // ---------------------------------------------------------------- sparks and coins
+  function sparks(event) {
+    if (!STATE.fx || reduced() || disabled()) return;
+    const target = event.target && event.target.closest ? event.target : null;
+    STATE.lastPointer = { x: event.clientX, y: event.clientY, at: now() };
+    if (!target || target.closest("[" + OWN + "]")) return;
+    const hit = target.closest(
+      'button, [role="button"], a[href], summary, [data-act], [data-issue], [data-proposal], [data-screen], .issue, .row',
+    );
+    if (!hit || hit.disabled || hit.getAttribute("aria-disabled") === "true") return;
+    const burst = own("i", "cl-burst");
+    burst.style.left = event.clientX + "px";
+    burst.style.top = event.clientY + "px";
+    for (let i = 0; i < 9; i += 1) {
+      const spark = own("i", "cl-spark");
+      const angle = (i / 9) * Math.PI * 2 + rand(-0.3, 0.3);
+      const dist = rand(16, 34);
+      spark.style.setProperty("--dx", (Math.cos(angle) * dist).toFixed(1) + "px");
+      spark.style.setProperty("--dy", (Math.sin(angle) * dist).toFixed(1) + "px");
+      burst.appendChild(spark);
+    }
+    const ring = own("i", "cl-ring");
+    burst.appendChild(ring);
+    STATE.fx.appendChild(burst);
+    W.setTimeout(() => burst.remove(), 700);
+  }
+
+  function coins(rect, gain, profile) {
+    if (!STATE.fx || reduced() || disabled()) return;
+    const tx = rect.left + rect.width / 2;
+    const ty = rect.top + rect.height / 2;
+    const pointer =
+      STATE.lastPointer && now() - STATE.lastPointer.at < 2500 ? STATE.lastPointer : null;
+    const sx = pointer ? pointer.x : clamp(tx + rand(-120, 120), 20, W.innerWidth - 20);
+    const sy = pointer ? pointer.y : clamp(ty + 160, 20, W.innerHeight - 20);
+    const n = gain ? 9 : 7;
+    for (let i = 0; i < n; i += 1) {
+      const coin = own(
+        "i",
+        "cl-coin " +
+          (gain ? "is-in" : "is-out") +
+          (profile.coinTone ? " is-" + profile.coinTone : ""),
+      );
+      coin.style.left = tx + "px";
+      coin.style.top = ty + "px";
+      if (gain) {
+        const fromX = sx - tx + rand(-26, 26);
+        const fromY = sy - ty + rand(-20, 20);
+        coin.style.setProperty("--fx", fromX.toFixed(1) + "px");
+        coin.style.setProperty("--fy", fromY.toFixed(1) + "px");
+        coin.style.setProperty("--mx", (fromX * 0.45 + rand(-40, 40)).toFixed(1) + "px");
+        coin.style.setProperty("--my", (Math.min(fromY, 0) * 0.5 - rand(30, 70)).toFixed(1) + "px");
+      } else {
+        coin.style.setProperty("--mx", rand(-60, 60).toFixed(1) + "px");
+        coin.style.setProperty("--my", rand(-46, -18).toFixed(1) + "px");
+        coin.style.setProperty("--fx", rand(-110, 110).toFixed(1) + "px");
+        coin.style.setProperty("--fy", rand(70, 150).toFixed(1) + "px");
+      }
+      coin.style.animationDelay = i * 45 + "ms";
+      STATE.fx.appendChild(coin);
+      W.setTimeout(() => coin.remove(), 1500 + i * 45);
+    }
+  }
+
+  // ---------------------------------------------------------------- mood: danger and good times
+  function mood(profile, ctx) {
+    if (!STATE.fx) return;
+    if (!STATE.moodEl || !STATE.moodEl.isConnected) {
+      STATE.moodEl = own("i", "cl-mood");
+      STATE.fx.insertBefore(STATE.moodEl, STATE.fx.firstChild);
+    }
+    let danger = 0;
+    let thrive = 0;
+    try {
+      danger = profile.danger ? clamp(Number(profile.danger(ctx)) || 0, 0, 1) : 0;
+      thrive = profile.thrive ? clamp(Number(profile.thrive(ctx)) || 0, 0, 1) : 0;
+    } catch {
+      danger = thrive = 0;
+    }
+    const el = STATE.moodEl;
+    el.classList.toggle("is-danger", danger > 0.05);
+    el.classList.toggle("is-thrive", danger <= 0.05 && thrive > 0.05);
+    el.classList.toggle("is-still", reduced());
+    el.style.setProperty("--danger", danger.toFixed(2));
+    el.style.setProperty("--thrive", thrive.toFixed(2));
+    el.style.setProperty("--beat", (1.5 - danger * 0.7).toFixed(2) + "s");
+  }
+
+  function hit() {
+    if (!STATE.fx || reduced() || disabled()) return;
+    const flash = own("i", "cl-hit");
+    STATE.fx.appendChild(flash);
+    W.setTimeout(() => flash.remove(), 800);
+  }
+
+  // ---------------------------------------------------------------- speech bubbles
+  /** A speech bubble drawn inside the scene, next to the person who speaks. */
+  function drawTalk(g, w, h, entry) {
+    const talk = entry.talk;
+    const t = now();
+    if (t > talk.until) {
+      entry.talk = null;
+      return;
+    }
+    const p = (entry.points || [])[talk.i];
+    if (!p) return;
+    const fade = Math.min(1, (t - talk.at) / 250, (talk.until - t) / 400);
+    let size = h < 70 ? 10.5 : 12;
+    g.save();
+    g.globalAlpha = Math.max(0, fade);
+    g.font = "600 " + size + "px Inter, ui-sans-serif, system-ui, sans-serif";
+    let lines = [talk.text];
+    const room = Math.min(w * 0.62, 300);
+    if (g.measureText(talk.text).width > room) {
+      const words = talk.text.split(" ");
+      const half = Math.ceil(words.length / 2);
+      lines = h >= 54 ? [words.slice(0, half).join(" "), words.slice(half).join(" ")] : [talk.text];
+      if (lines.length === 1) {
+        size = 9.5;
+        g.font = "600 " + size + "px Inter, ui-sans-serif, system-ui, sans-serif";
+      }
+    }
+    const lineH = size + 3;
+    const bw = Math.min(w - 8, Math.max(...lines.map((line) => g.measureText(line).width)) + 14);
+    const bh = lines.length * lineH + 7;
+    let bx = clamp(p.x - bw / 2, 4, w - bw - 4);
+    let by = p.y - bh - 7;
+    let tailUp = false;
+    if (by < 2) {
+      by = clamp(p.y + 6, 2, h - bh - 2);
+      tailUp = true;
+    }
+    g.fillStyle = "rgba(255, 253, 246, 0.96)";
+    g.strokeStyle = "rgba(40, 30, 20, 0.25)";
+    g.lineWidth = 1;
+    const r = 7;
+    g.beginPath();
+    g.moveTo(bx + r, by);
+    g.arcTo(bx + bw, by, bx + bw, by + bh, r);
+    g.arcTo(bx + bw, by + bh, bx, by + bh, r);
+    g.arcTo(bx, by + bh, bx, by, r);
+    g.arcTo(bx, by, bx + bw, by, r);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    const tx = clamp(p.x, bx + 8, bx + bw - 8);
+    g.beginPath();
+    if (tailUp) {
+      g.moveTo(tx - 4, by);
+      g.lineTo(tx, by - 5);
+      g.lineTo(tx + 4, by);
+    } else {
+      g.moveTo(tx - 4, by + bh);
+      g.lineTo(tx, by + bh + 5);
+      g.lineTo(tx + 4, by + bh);
+    }
+    g.closePath();
+    g.fill();
+    g.fillStyle = "#1f1a14";
+    g.textBaseline = "top";
+    lines.forEach((line, i) => g.fillText(line, bx + 7, by + 4 + i * lineH, bw - 12));
+    g.restore();
+  }
+
+  function bubbleAnchors(spec) {
+    const out = [];
+    for (const source of spec.from || []) {
+      if (source.scene) {
+        (STATE.scenes || []).forEach((entry, index) => {
+          if (!entry.host || (source.scene !== true && entry.spec.type !== source.scene)) return;
+          // People talk inside their own scene, and only where the scene is in
+          // full view: the host's own text stays uncovered.
+          const [from, to] = entry.spec.speakZone || [0.4, 0.94];
+          (entry.points || []).forEach((p, i) => {
+            const k = p.x / (entry.width || 1);
+            if (k >= from && k <= to) out.push({ scene: index, i, tag: source.tag || "scene" });
+          });
+        });
+        continue;
+      }
+      let nodes = [];
+      try {
+        nodes = Array.from(D.querySelectorAll(source.sel));
+      } catch {
+        nodes = [];
+      }
+      for (const el of nodes) {
+        if (el.closest("[" + OWN + "]") || !visible(el)) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top < 40 || rect.top > W.innerHeight - 20) continue;
+        const nameEl = source.name ? el.querySelector(source.name) : null;
+        const name = nameEl ? textOf(nameEl).split("·")[0].trim() : "";
+        out.push({
+          x: rect.left + Math.min(rect.width / 2, 90),
+          y: rect.top + 4,
+          name,
+          tag: source.tag || "person",
+        });
+      }
+    }
+    return out;
+  }
+
+  function showBubble(profile) {
+    const spec = profile.bubbles;
+    const ctx = STATE.ctx;
+    if (!spec || !ctx || !STATE.fx || disabled() || quiet(profile)) return;
+    let active = true;
+    try {
+      active = spec.active ? Boolean(spec.active(ctx)) : ctx.turn != null;
+    } catch {
+      active = false;
+    }
+    if (!active) return;
+    const anchors = bubbleAnchors(spec);
+    if (!anchors.length) return;
+    const anchor = pickOne(anchors);
+    const options = spec.lines.filter((line) => {
+      if (line.tag && line.tag !== anchor.tag) return false;
+      if (line.name && !anchor.name) return false;
+      if (STATE.recentBubbles && STATE.recentBubbles.includes(line)) return false;
+      if (!line.when) return true;
+      try {
+        return Boolean(line.when(ctx));
+      } catch {
+        return false;
+      }
+    });
+    if (!options.length) {
+      STATE.recentBubbles = [];
+      return;
+    }
+    const weighted = options.flatMap((line) => (line.when ? [line, line, line] : [line]));
+    const line = pickOne(weighted);
+    STATE.recentBubbles = (STATE.recentBubbles || []).concat(line).slice(-6);
+    const text = L(line, { name: anchor.name || "" }).trim();
+    if (!text) return;
+    const stay = spec.stay || 5200;
+    if (anchor.scene != null) {
+      const entry = (STATE.scenes || [])[anchor.scene];
+      if (!entry) return;
+      entry.talk = { text, i: anchor.i, at: now(), until: now() + stay };
+      entry.dirty = true;
+      return;
+    }
+    STATE.fx.querySelectorAll(".cl-bubble").forEach((node) => node.remove());
+    const bubble = own("div", "cl-bubble" + (reduced() ? " is-still" : ""));
+    setText(bubble, text);
+    bubble.style.left = clamp(anchor.x, 90, W.innerWidth - 90) + "px";
+    bubble.style.top = Math.max(26, anchor.y - 8) + "px";
+    STATE.fx.appendChild(bubble);
+    STATE.bubble = { el: bubble, follow: null };
+    W.setTimeout(() => bubble.classList.add("is-out"), stay);
+    W.setTimeout(() => {
+      bubble.remove();
+      if (STATE.bubble && STATE.bubble.el === bubble) STATE.bubble = null;
+    }, stay + 500);
+  }
+
+  function followBubble() {
+    const b = STATE.bubble;
+    if (!b || !b.follow || !b.el.isConnected) return;
+    const entry = (STATE.scenes || [])[b.follow.index];
+    const p = entry && entry.speakers[b.follow.i];
+    if (!p) return;
+    b.el.style.left = clamp(p.x, 90, W.innerWidth - 90) + "px";
+    b.el.style.top = Math.max(26, p.y - 8) + "px";
+  }
+
+  function scheduleBubbles(profile, first) {
+    const spec = profile.bubbles;
+    if (!spec) return;
+    W.clearTimeout(STATE.bubbleTimer);
+    const [a, b] = spec.every || [14, 26];
+    STATE.bubbleTimer = W.setTimeout(
+      safe(() => {
+        showBubble(profile);
+        scheduleBubbles(profile, false);
+      }),
+      first ? (spec.first || 6) * 1000 : rand(a, b) * 1000,
+    );
+  }
+
   // ---------------------------------------------------------------- scan
   const scan = safe(function scan() {
     const profile = STATE.profile;
@@ -979,6 +1405,12 @@
       const rel = before ? delta / Math.abs(before) : delta;
       deltas.push({ reading: r, delta, rel, label: r.label });
       chip(r, delta, profile);
+      if (
+        (profile.coins || []).concat(profile.vital || []).includes(r.id) &&
+        goodDirection(r, profile) * Math.sign(delta) < 0 &&
+        Math.abs(rel) >= 0.15
+      )
+        hit();
     }
     for (const key of Array.from(STATE.base.keys())) if (!seenKeys.has(key)) STATE.base.delete(key);
 
@@ -1040,6 +1472,9 @@
     flashes(profile);
     breathe(profile, ctx);
     updateAmbient(ctx);
+    ensureScenes();
+    updateScenes(ctx);
+    mood(profile, ctx);
   });
 
   function requestScan() {
@@ -1072,6 +1507,16 @@
     if (STATE.observer) STATE.observer.disconnect();
     STATE.observer = null;
     W.clearTimeout(STATE.pulseTimer);
+    W.clearTimeout(STATE.bubbleTimer);
+    if (STATE.raf && W.cancelAnimationFrame) W.cancelAnimationFrame(STATE.raf);
+    STATE.raf = 0;
+    (STATE.scenes || []).forEach((entry) => {
+      entry.wrap.remove();
+      if (entry.host) entry.host.classList.remove("cl-scene-host", "cl-scene-rel");
+    });
+    STATE.scenes = null;
+    STATE.moodEl = null;
+    STATE.bubble = null;
     W.clearTimeout(STATE.scanTimer);
     W.clearInterval(STATE.regionTimer);
     STATE.scanTimer = 0;
@@ -1108,6 +1553,13 @@
     const observer = new MutationObserver((records) => {
       for (const record of records) {
         if (!ownMutation(record)) {
+          // Re-seat scene backdrops in the same task as the game's re-render,
+          // before the browser paints, so a rebuilt page never flashes without them.
+          try {
+            ensureScenes();
+          } catch {
+            /* never break the game's own update */
+          }
           requestScan();
           return;
         }
@@ -1127,7 +1579,11 @@
     STATE.regionTimer = W.setInterval(() => {
       if (!D.hidden) syncRegions();
     }, 1500);
+    listen(D, "pointerdown", sparks, { capture: true, passive: true });
     schedulePulse(profile, true);
+    scheduleBubbles(profile, true);
+    if (profile.scenes && profile.scenes.length && W.requestAnimationFrame)
+      STATE.raf = W.requestAnimationFrame(sceneFrame);
     scan();
   });
 
@@ -1227,6 +1683,7 @@
     lang,
     dateParts,
     L,
+    registerScene,
     /** Console switch: TarikCanlilik.set(false) quiets the ambient and pulse layers on this device. */
     set(on) {
       try {

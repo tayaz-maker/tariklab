@@ -12,6 +12,147 @@
   C.start({
     id: "apartman",
     theme: "dark",
+    coins: ["kasa"],
+    vital: ["guven", "bina"],
+    danger: (c) =>
+      Math.max(
+        c.m.guven != null && c.m.guven < 35 ? (35 - c.m.guven) / 30 + 0.3 : 0,
+        c.m.kasa != null && c.m.kasa < 0 ? 1 : c.m.kasa != null && c.m.kasa < 1500 ? 0.45 : 0,
+        c.m.bina != null && c.m.bina < 35 ? (35 - c.m.bina) / 30 + 0.3 : 0,
+      ),
+    thrive: (c) => (c.m.guven >= 75 && c.m.kasa > 8000 ? 0.7 : c.m.guven >= 70 ? 0.4 : 0),
+    scenes: [
+      {
+        host: ".apt-head",
+        speakZone: [0.5, 0.95],
+        minWidth: 600,
+        type: "estate",
+        mask: "linear-gradient(to right, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 32%, #000 62%)",
+        state: (c) => ({
+          blocks: c.blocks,
+          weather: c.weather,
+          condition: c.m.bina,
+          trust: c.m.guven,
+        }),
+      },
+    ],
+    bubbles: {
+      first: 9,
+      every: [12, 22],
+      from: [
+        { sel: ".resident", name: "strong", tag: "person" },
+        { scene: "estate", tag: "scene" },
+      ],
+      lines: [
+        {
+          tag: "person",
+          tr: "Asansör yine mi bozuk?",
+          en: "Is the lift broken again?",
+          pl: "Winda znowu zepsuta?",
+        },
+        {
+          tag: "person",
+          tr: "Aidatı bu ay biraz geç yatıracağım, kusura bakmayın.",
+          en: "I'll pay the dues a little late this month, sorry.",
+          pl: "W tym miesiącu zapłacę czynsz trochę później, przepraszam.",
+        },
+        {
+          tag: "person",
+          tr: "Merdiven ışığı yanmıyor, biri düşecek!",
+          en: "The stair light is out, someone will fall!",
+          pl: "Światło na klatce nie działa, ktoś się przewróci!",
+        },
+        {
+          tag: "person",
+          tr: "Çatıdan su damlıyor, haberiniz olsun.",
+          en: "Water is dripping from the roof, just so you know.",
+          pl: "Z dachu kapie woda, żebyście wiedzieli.",
+        },
+        {
+          tag: "person",
+          tr: "Toplantıda ben de söz istiyorum.",
+          en: "I want to speak at the meeting too.",
+          pl: "Ja też chcę zabrać głos na zebraniu.",
+        },
+        {
+          tag: "person",
+          tr: "Kasada ne kadar var, açıklayın lütfen.",
+          en: "Please tell us how much is in the cash box.",
+          pl: "Proszę powiedzieć, ile jest w kasie.",
+        },
+        {
+          tag: "person",
+          tr: "Otoparka yine yabancı araba girmiş!",
+          en: "A stranger's car is in the car park again!",
+          pl: "Na parkingu znowu stoi obce auto!",
+        },
+        {
+          tag: "person",
+          when: (c) => c.m.guven != null && c.m.guven < 40,
+          tr: "Bu yönetimle olmaz, imza toplayacağız.",
+          en: "This can't go on; we're collecting signatures.",
+          pl: "Tak dalej nie można, zbieramy podpisy.",
+        },
+        {
+          tag: "person",
+          when: (c) => c.m.guven >= 70,
+          tr: "Eline sağlık, bina toparlandı.",
+          en: "Well done, the building is in shape again.",
+          pl: "Dobra robota, budynek wrócił do formy.",
+        },
+        {
+          tag: "person",
+          when: (c) => c.m.bina != null && c.m.bina < 50,
+          tr: "Bodrumdaki rutubet çocukları hasta edecek.",
+          en: "The damp in the basement will make the kids ill.",
+          pl: "Wilgoć w piwnicy rozchoruje dzieci.",
+        },
+        {
+          tag: "scene",
+          tr: "Kim çalıyor bu saatte zili?",
+          en: "Who's ringing the bell at this hour?",
+          pl: "Kto dzwoni o tej porze?",
+        },
+        {
+          tag: "scene",
+          tr: "Kısın şu televizyonun sesini!",
+          en: "Turn that TV down!",
+          pl: "Ściszcie ten telewizor!",
+        },
+        {
+          tag: "scene",
+          tr: "Çocuklar, eve girin artık!",
+          en: "Kids, come inside now!",
+          pl: "Dzieci, do domu!",
+        },
+        {
+          tag: "scene",
+          tr: "Köpeği gezdiriyorum, beş dakikaya dönerim.",
+          en: "Walking the dog, back in five.",
+          pl: "Wychodzę z psem, wrócę za pięć minut.",
+        },
+        {
+          tag: "scene",
+          tr: "Yarın pazara giden var mı?",
+          en: "Anyone going to the market tomorrow?",
+          pl: "Ktoś idzie jutro na targ?",
+        },
+        {
+          tag: "scene",
+          when: (c) => c.wet,
+          tr: "Yağmur başladı, çamaşırları toplayın!",
+          en: "It's raining, bring the washing in!",
+          pl: "Pada, zbierzcie pranie!",
+        },
+        {
+          tag: "scene",
+          when: (c) => c.weather === "storm",
+          tr: "Sizde de elektrik gitti mi?",
+          en: "Did your power go too?",
+          pl: "U was też nie ma prądu?",
+        },
+      ],
+    },
     bandBelow: [".apt-head", "header.topbar"],
     metrics: [{ sel: ".apt-head .apt-metrics .pill" }],
     ids: {
@@ -62,9 +203,10 @@
       ctx.open = $.$$(".desk .issue").length;
       ctx.weather = ctx.turn != null ? weekWeather(ctx.turn) : "clear";
       ctx.wet = ctx.weather !== "clear";
+      ctx.blocks = $.num($.text($.$(".apt-head .muted"))) || 2;
     },
     ambient: [
-      { kind: "star", count: 20, opacity: 0.8, when: (ctx) => !ctx.wet },
+      { kind: "star", count: 30, opacity: 0.8, when: (ctx) => !ctx.wet },
       {
         kind: "firefly",
         count: 6,
@@ -82,8 +224,8 @@
       icon: "🏢",
       above: [".apt-footer-actions"],
       quiet: ".meeting-scene",
-      first: 10,
-      every: [26, 44],
+      first: 5,
+      every: [16, 30],
       lines: [
         {
           icon: "🧹",

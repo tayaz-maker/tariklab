@@ -15,6 +15,8 @@
     theme: "dark",
     accent: "#f2b84b",
     bandTop: 12,
+    coins: ["para"],
+    danger: (c) => (c.m.para != null && c.m.para < 50 ? 0.4 : 0),
     metrics: [{ sel: "#hud #money", id: "para" }],
     turn: {
       sel: "#hud #date",

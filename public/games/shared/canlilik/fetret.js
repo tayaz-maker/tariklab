@@ -19,6 +19,22 @@
     id: "fetret",
     theme: "parchment",
     accent: "#8a5a14",
+    coins: ["hazine"],
+    coinTone: "akce",
+    vital: ["hanedan", "ulema", "gazi", "halk"],
+    danger: (c) => {
+      const rings = ["hanedan", "ulema", "gazi", "halk"]
+        .map((k) => c.m[k])
+        .filter((v) => v != null);
+      const low = rings.length ? Math.min(...rings) : 100;
+      return low < 20 ? 0.7 : low < 30 ? 0.35 : 0;
+    },
+    thrive: (c) => {
+      const rings = ["hanedan", "ulema", "gazi", "halk"]
+        .map((k) => c.m[k])
+        .filter((v) => v != null);
+      return rings.length && Math.min(...rings) >= 70 ? 0.6 : 0;
+    },
     metrics: [
       { sel: ".v2-kaynaklar .v2-kaynak", idAttr: "data-kaynak" },
       { sel: ".v2-mes[data-mesruiyet]", idAttr: "data-mesruiyet" },
