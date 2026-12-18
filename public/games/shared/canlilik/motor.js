@@ -1698,6 +1698,10 @@
     pulseNow() {
       if (STATE.profile) showPulse(STATE.profile);
     },
+    /** For QA: one speech bubble right away. */
+    talkNow() {
+      if (STATE.profile && STATE.profile.bubbles) showBubble(STATE.profile);
+    },
     get context() {
       return STATE.ctx;
     },
