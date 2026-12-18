@@ -167,6 +167,17 @@ export function sahteDepo() {
 }
 
 /** Bekleyen kararları ilk seçenekle (ya da verilen seçiciyle) kapatır. */
+/**
+ * Oyuncuya rastgele olay gelmez: bütün rastgele olaylar (`mtth` taşıyanlar) bugün görülmüş sayılır, tekrar kuralı
+ * kapar. Tarihî tetikli olaylar etkilenmez. Gelir, ulufe, tur sonu ve kart zinciri gibi mekanik ölçen testler için:
+ * tohum şansına bağlı kalmasınlar (oyuncunun olay tavanı sıklaştı, K-126).
+ */
+export function olaysiz(durum) {
+  const kayit = (durum.olayGunleri[durum.oyuncu] ??= {}); // tetikli olayların kaydı korunur (yeniden tetiklenmesinler)
+  for (const id of veri.olaySirasi) if (veri.kart[id].mtth) kayit[id] = durum.gun;
+  return durum;
+}
+
 export function kararlariKapat(durum, sec = (b) => b.secenekler[0]) {
   let d = durum;
   let guvenlik = 0;

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { M, veri } from "./fetret-veri.mjs";
-import { degismezler, hazirOyun, kararlariKapat, mevsimGecir, sahteDepo, tekrarSorunlari } from "./fetret-test-yardimci.mjs";
+import { degismezler, hazirOyun, kararlariKapat, mevsimGecir, olaysiz, sahteDepo, tekrarSorunlari } from "./fetret-test-yardimci.mjs";
 import { mesruiyetEkle, kinEkle, sarayaYerles } from "../public/games/fetret/motor/durum.js";
 import { GAZI_SEHZADE_UC, hafizaEkle, lutufEkle, sadakatGuncelle } from "../public/games/fetret/motor/sadakat.js";
 import { esirDus, hapset, kardesKani, saliver, sonucKontrol } from "../public/games/fetret/motor/kardes.js";
@@ -37,6 +37,21 @@ const sakin = (sehzade, ek = {}) => {
   d.ahitler = []; // senaryonun açılış ahdi fetret-motor-ahit.test.mjs içinde sınanır; burada kurallar yalın sınanır
   return d;
 };
+
+test("yapay zekâ aynı gün aynı kata ikinci elçi göndermez (hediye bedeli iki kez gitmez)", () => {
+  let elci = 0;
+  for (const [sehzade, tohum] of [["isa", "elci-1"], ["mehmed", "elci-2"]]) {
+    const d = M.botOyunu(veri, { sehzade, mod: "alternatif", tohum });
+    const gorulen = new Set();
+    for (const g of d.gunluk.filter((x) => x.tip === "elci" && x.kim !== d.oyuncu)) {
+      const anahtar = `${g.g ?? g.t}:${g.kim}:${g.hedef}:${g.metin}`;
+      assert.ok(!gorulen.has(anahtar), `aynı gün ikinci elçi: ${anahtar}`);
+      gorulen.add(anahtar);
+      elci++;
+    }
+  }
+  assert.ok(elci > 0, "rakipler elçi gönderir");
+});
 
 test("determinizm: aynı tohum aynı oyunu, farklı tohum farklı oyunu verir", () => {
   const a = M.botOyunu(veri, { sehzade: "mehmed", mod: "alternatif", tohum: "ayni" });
@@ -558,13 +573,13 @@ test("öldürmezsen o seni hedef alır: kin rakibin sefer hedefini, tertibini, s
   assert.ok(sarayPuani(kinsiz) < sarayPuani(kinli));
 
   // 3) Davranış: aynı oyunun iki kopyası, yalnız salıverilen İsa'nın kini farklı. Kinli İsa Mehmed'e daha çok yönelir.
-  // Kin tazeyken (ilk 6 mevsim) ve 48 oyunda ölçülür: uzun ufukta oyunun kendi gidişatı farkı gürültüye boğar.
+  // Kin tazeyken (ilk 6 mevsim) ve 96 oyunda ölçülür: uzun ufukta oyunun kendi gidişatı farkı gürültüye boğar.
   const CAGRISIZ = 40; // bu mevsimde verilmiş sayılan çağrı: bekleme süresi ölçümün sonunu aşar
   let kinliIs = 0;
   let kinsizIs = 0;
   let oyun = 0;
   const dusmanca = (d, bas) => d.gunluk.filter((g) => g.t >= bas && g.kim === "isa" && g.hedef === "mehmed" && ["sefer", "kusatma", "akin", "hucum", "tertip"].includes(g.tip)).length;
-  for (let i = 0; i < 48; i++) {
+  for (let i = 0; i < 96; i++) {
     // Yalnız kin ölçülsün: İsa'nın "beyleri çağır" kararı (ordusunu büyütür, beyliklerin hatırını harcar; kinsizken de
     // saldırganlaştırır, sürgünde sığınacak kapıyı daraltır) ön oynatmada ve ölçüm süresince beklemede tutulur.
     const bas = M.klon(hazirOyun({ sehzade: "mehmed", mod: "alternatif", tohum: `kinb-${i}` }));
@@ -584,9 +599,11 @@ test("öldürmezsen o seni hedef alır: kin rakibin sefer hedefini, tertibini, s
     oyun++;
   }
   t.diagnostic(`${oyun} oyunda salıverilen İsa'nın Mehmed'e yönelik işleri: kinli ${kinliIs}, kinsiz ${kinsizIs}`);
-  assert.ok(oyun >= 12, "karşılaştırma için yeterli oyun yok");
-  // Eşik 1,5 kat: Divan Gücü bedelleri (iade 2 puan) düşmanca iş sayısını azalttı, oran aynı yönde kaldı.
-  assert.ok(kinliIs >= kinsizIs * 1.5 && kinliIs >= 10, `kin davranışı değiştirmiyor (kinli ${kinliIs}, kinsiz ${kinsizIs})`);
+  assert.ok(oyun >= 24, "karşılaştırma için yeterli oyun yok");
+  // Eşik 1,3 kat, 96 oyun. Gerçek oran ~1,5'tir (144 oyunda: Aralık 2026 ana dalı 128/83 = 1,54; elçi düzeltmesi ve
+  // oyuncu olay tavanından sonra 126/84 = 1,50). 48 oyunluk örnek tohuma göre 1,1-1,5 arasında oynuyordu: 1,5 eşiği
+  // ana dalda bile sınırdaydı (42/28), motordaki her değişiklik testi kırıyordu.
+  assert.ok(kinliIs >= kinsizIs * 1.3 && kinliIs >= 20, `kin davranışı değiştirmiyor (kinli ${kinliIs}, kinsiz ${kinsizIs})`);
 });
 
 test("ahit ile kuşatma bir arada olmaz: kuşatma sürerken ahit konuşulmaz; kartla ya da anlaşmayla gelen ahit kuşatmayı kaldırır", () => {
@@ -1197,7 +1214,7 @@ test("gelir ve gider dökümü: kalemler toplamı verir; bey payı, vezir ve hal
   d.sehzadeler.suleyman.mesruiyet.halk = 5;
   assert.ok(M.gelirDokumu(d, veri, "suleyman").toplam < once);
   // Ulufe ödenemezse ordu dağılır.
-  const e = sakin("mehmed");
+  const e = olaysiz(sakin("mehmed"));
   e.sehzadeler.mehmed.akce = 0;
   e.sehzadeler.mehmed.asker = 150;
   e.bolgeler.amasya.yikim = 5;
@@ -1663,7 +1680,7 @@ test("sonuç: tek yaşayan oyuncu kazanır, ölen kaybeder, 1413 yazında taht p
   assert.equal(sonucKontrol(olum, veri).durum, "olum");
   assert.equal(olum.sonuc.olum.fail, "mehmed");
 
-  const fetret = sakin("isa");
+  const fetret = olaysiz(sakin("isa"));
   fetret.tur = 43;
   const sonra = M.turuBitir(fetret, veri).durum;
   assert.equal(sonra.tur, 44);

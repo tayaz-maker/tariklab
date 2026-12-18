@@ -38,7 +38,7 @@ export { AHIT_SURESI, AHIT_ADI, AHIT_KURALI, ahitDegerlendir, ahitleri, ittifakO
 export { DIVAN, divanArtisi, MALIYET, SALMA_CARPANI, kararBedeli, beklemeKalan, divanYeter, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduHarcanan, orduTavani, askerKotasi, REHINE_TARAFTARI, TARAFTAR_BOLUGU, CAGRI, cagriBeyleri } from "./eylemler.js";
 export { EKONOMI, UCRETLI, gelirDokumu, giderDokumu, dengeDestegi, ucretliSayisi, ucretliBedeli } from "./ekonomi.js";
 export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri, olayUygun } from "./kartlar.js";
-export { ETKEN_ALANLARI, OLAY, etkenCarpani, etkenEkle, etkenleri, etkenToplami, gunlukOlasilik, toplamOlasilik, olayOlasiligi, olayTohumu } from "./olay.js";
+export { ETKEN_ALANLARI, OLAY, etkenCarpani, etkenEkle, etkenleri, etkenToplami, gunlukOlasilik, toplamOlasilik, olayOlasiligi, olayTavani, olayTohumu } from "./olay.js";
 import { etkenleri as etkenListesi } from "./olay.js";
 export { HEDEF, etkinHedef, hedefDurumu, hedefIlerlemesi } from "./hedef.js";
 export { ROZETLER, rozetHesapla } from "./veri.js";

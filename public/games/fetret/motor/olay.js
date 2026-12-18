@@ -21,6 +21,13 @@ export const OLAY = {
   // Sıklık tavanı: havuz ne kadar büyürse büyüsün bir şehzadeye rastgele olay ortalama bu kadar günde birden sık
   // gelmez. Havuz küçükken (Σ 1/mtth tavanın altında) etkisizdir; olay sayısı arttıkça sıklık değil çeşit artar.
   tavanGun: 220,
+  // Oyuncunun tavanı daha sık: rakipler eski hızda yaşar (denge), oyuncu yılda ~3 rastgele olay görür (220 günle
+  // ~1,4'tü; 145 olayın çoğu hiç görülmüyor, oyun durgun geçiyordu).
+  oyuncuTavanGun: 110,
+  // Sessizlik koruması: oyuncu bu kadar gündür rastgele olay görmediyse tavan kısalır, olay yakında gelir (ölçümde bir
+  // buçuk yıl olaysız geçen oyunlar vardı).
+  sessizlikGun: 120,
+  sessizTavanGun: 30,
   gecikmeBekleme: 30, // koşulu tutmayan gecikmeli olay bu kadar gün daha bekler, sonra düşer
 };
 
@@ -55,6 +62,14 @@ export function olayOlasiligi(mtthler, tavanGun = OLAY.tavanGun) {
   let us = 0;
   for (const m of mtthler) us += 1 / m;
   return 1 - Math.pow(2, -Math.min(us, 1 / tavanGun));
+}
+
+/** Şehzadenin bugünkü sıklık tavanı (gün): rakiplerde sabit, oyuncuda daha sık; uzun sessizlikte iyice kısalır. */
+export function olayTavani(durum, p) {
+  if (p !== durum.oyuncu) return OLAY.tavanGun;
+  const gunler = Object.values(durum.olayGunleri?.[p] ?? {});
+  const son = gunler.length ? Math.max(...gunler) : 0;
+  return durum.gun - son >= OLAY.sessizlikGun ? OLAY.sessizTavanGun : OLAY.oyuncuTavanGun;
 }
 
 // --- Etkenler ---
@@ -163,7 +178,7 @@ export function olaylariIsle(durum, veri, { uygunMu, sun }) {
       .filter((k) => k.mtth && tekrarUygun(durum, p, k) && uygunMu(p, k));
     if (!uygun.length) continue;
     const z = olayZari(durum);
-    if (z >= olayOlasiligi(uygun.map((k) => k.mtth))) continue;
+    if (z >= olayOlasiligi(uygun.map((k) => k.mtth), olayTavani(durum, p))) continue;
     // Olay çıktı: hangisi olduğu ikinci bir olay zarıyla, 1/mtth ağırlığıyla seçilir.
     const agirlik = uygun.map((k) => 1 / k.mtth);
     const toplam = agirlik.reduce((a, b) => a + b, 0);

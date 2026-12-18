@@ -206,6 +206,8 @@ export function ustCubukKur(A, eylem) {
       el.oynat.setAttribute("aria-label", saat.calisiyor ? m("ust.duraklat") : m("ust.oynat"));
       el.oynat.setAttribute("aria-pressed", String(saat.calisiyor));
       el.oynat.disabled = engelli && !saat.calisiyor;
+      // Saat duruyor ve önünde engel yok: düğme hafifçe parlar (oyuncu zamanı akıtabileceğini görür).
+      el.oynat.dataset.bekliyor = String(!saat.calisiyor && !engelli);
       el.hizSayi.textContent = String(saat.hiz);
       el.hiz.setAttribute("aria-label", m("ust.hiz", { n: saat.hiz }));
     }

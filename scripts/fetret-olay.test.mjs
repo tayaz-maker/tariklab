@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { M, SEHZADELER, ham, veri } from "./fetret-veri.mjs";
-import { hazirOyun, kararlariKapat, rastgeleOyun } from "./fetret-test-yardimci.mjs";
+import { hazirOyun, kararlariKapat, olaysiz, rastgeleOyun } from "./fetret-test-yardimci.mjs";
 import { etkiUygula } from "../public/games/fetret/motor/kosul.js";
 import { kartSec, olayGunu } from "../public/games/fetret/motor/kartlar.js";
 import { kaydiGuncelle } from "../public/games/fetret/motor/kayit.js";
@@ -99,7 +99,8 @@ test("etken: geliri, bakımı ve Divan Gücü birikimini değiştirir; dökümde
 });
 
 test("etken: aynı etken yığılmaz, süresi uzar; günü dolunca kalkar ve günlüğe yazılır", () => {
-  let d = hazirOyun({ sehzade: "suleyman", mod: "alternatif", tohum: "etken-2" });
+  // Oyuncuya rastgele olay gelmez: olayın getirdiği başka etken sayımı bozmasın.
+  let d = olaysiz(M.klon(hazirOyun({ sehzade: "suleyman", mod: "alternatif", tohum: "etken-2" })));
   M.etkenEkle(d, veri, "suleyman", "guvenli_yollar", 20, "sınama");
   M.etkenEkle(d, veri, "suleyman", "guvenli_yollar", 40, "sınama");
   M.etkenEkle(d, veri, "suleyman", "guvenli_yollar", 10, "sınama");

@@ -740,6 +740,69 @@ test("saat (yalnız motor yığınında): oynat, hız, kare, açık pencere saat
   assert.ok(A.hamDurum().gun >= gun0);
 });
 
+test("canlılık: kayıtlı hız yoksa saat 2. kademede açılır; zamanAkisi günün geçen payını verir", async (t) => {
+  const A = await kur();
+  A.yeniOyun({ sehzade: "musa", tohum: "canli-hiz" });
+  if (!A.yigin) {
+    t.diagnostic("bugünkü motor: saat yok");
+    return;
+  }
+  assert.equal(A.saatDurumu().hiz, 2, "kayıtlı hız yokken saat 2. kademede (günde 1 sn)");
+  while (A.bekleyenKarar()) A.kararVer(A.bekleyenKarar().secenekler[0].id);
+  const z0 = A.zamanAkisi();
+  assert.equal(z0.akiyor, false);
+  assert.equal(z0.gun, A.hamDurum().gun, "duran saatte gün tamsayıdır");
+  assert.equal(A.oynatDuraklat(), true);
+  A.saatKare(300);
+  const z = A.zamanAkisi();
+  if (A.saatDurumu().calisiyor) {
+    assert.equal(z.akiyor, true);
+    assert.ok(z.gun > A.hamDurum().gun && z.gun < A.hamDurum().gun + 1, `akan saatte gün kesirli (${z.gun})`);
+    assert.equal(z.gunMs, 1000);
+  }
+});
+
+test("canlılık: kabuk, karar ve pencereden sonra saati kendiliğinden sürdürür; oyuncunun duraklatması sürdürmez", () => {
+  const k = kaynak["kabuk.js"];
+  assert.match(k, /OTO_SURDUR_NEDENLERI = new Set\(\["karar_olayi", "muharebe"\]\)/);
+  // Oynat düğmesi ve Boşluk oyuncunun kararıdır: otomatik sürdürme kapanır; sekme gizlenince de.
+  assert.match(k, /oynat: \(\) => \{\s*otoSurdur = false;/);
+  assert.match(k, /e\.preventDefault\(\);\s*otoSurdur = false;/);
+  assert.match(k, /if \(document\.hidden\) otoSurdur = false;/);
+  // Engel kalkınca, pencere ve karar kapalıyken ve sayfa görünürken sürer.
+  assert.match(k, /if \(!s\?\.gunluk \|\| s\.calisiyor \|\| s\.engel \|\| oyun\.olay\.acikMi\(\) \|\| oyun\.pencere\.acikMi\(\)\) return;/);
+  // Saat olayında harita yalnız canlı katmanını uyandırır (paneller yenilenmez).
+  assert.match(k, /\} else harita\.zaman\(\);/);
+  // Duraklamış saatte Oynat parlar.
+  assert.match(kaynak["ust-cubuk.js"], /el\.oynat\.dataset\.bekliyor = String\(!saat\.calisiyor && !engelli\)/);
+  const css = readFileSync(join(V2, "v2-ek.css"), "utf8");
+  assert.match(css, /\.v2-oynat\[data-bekliyor="true"\] \{[^}]*animation: v2-oynat-nabiz/);
+});
+
+test("canlılık: haber balonu yerini taşır, dokununca harita o ile kayar", async () => {
+  const A = await kur();
+  A.yeniOyun({ sehzade: "suleyman", tohum: "canli-haber" });
+  oyna(A, { adim: A.yigin ? 160 : 3 });
+  const yerli = A.gunluk({ sinir: 200 }).filter((g) => g.il);
+  assert.ok(yerli.length > 0, "il düşmesi, sefer ya da akın haberi ilini taşır");
+  for (const g of yerli) assert.ok(A.ilBilgisi(g.il), `haberin ili haritada var: ${g.il}`);
+  const k = kaynak["kabuk.js"];
+  assert.match(k, /g\.il \? \{ kim: g\.kim, tikla: \(\) => harita\.goster\(g\.il\) \} : \{\}/);
+  assert.match(k, /"v2-bildirim-yer"/);
+  assert.match(kaynak["harita-bolmesi.js"], /zaman: \(\) => A\.zamanAkisi\?\.\(\) \?\? null/);
+  for (const d of ["tr", "en", "pl"]) assert.ok(JSON.parse(readFileSync(join(OYUN, `dil/${d}.json`), "utf8"))["v2.bildirim.haritada"].includes("{metin}"), `${d}: v2.bildirim.haritada`);
+});
+
+test("canlılık: harita canlı katmanı tıklanmaz, yürüyen orduyu üst katmanda çizmez, az harekette efekt yok", () => {
+  const tuval = readFileSync(join(OYUN, "arayuz/harita-tuval.js"), "utf8");
+  const css = readFileSync(join(OYUN, "arayuz/harita-tuval.css"), "utf8");
+  assert.match(css, /\.ht-canli \{[^}]*pointer-events: none;/);
+  assert.match(tuval, /if \(o\.yolda \|\| !gorunuyor\(o\.x, o\.y, 80 \* k\)\) continue;/);
+  assert.match(tuval, /kok\.append\(dosemeKap, siyasiKap, ust\.kap, canliTuval, capaKap\)/);
+  assert.match(tuval, /if \(az\) canli\.efekt\.length = 0;/);
+  assert.match(tuval, /if \(ilerledi && !azHareketTercihi\(\)\)/, "yükleme ve yeni oyun efekt patlatmaz; az harekette efekt yok");
+});
+
 test("saat: eski arayüzün saklı \"tur\" biçimi v2'de Oynat'ı öldürmez ve ortak kayıtta korunur", async (t) => {
   const depo = bellekDepo({ "tariklab.fetret.saat": JSON.stringify({ bicim: "tur", hiz: 2 }) });
   const A = await kur({ depo });

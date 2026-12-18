@@ -365,6 +365,29 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   uzayınca resim ekranın çok altına düşüyor, sol sütun boş kalıyordu. Sahne artık üste yaslanır ve yazı kayarken
   yerinde durur (`v2-ek.css`). Testler: `fetret-arayuz-v2.test.mjs` ("harita yazılarının çevirisi", "oyun sonu, alçak
   ekran").
+- **Canlılık (Aralık 2026):** kullanıcı "daha canlı bir oyun" istedi; dört parça. **Zaman:** kayıtlı hız yoksa saat 2.
+  kademede açılır (günde 1 sn; 1. kademe bir mevsimi üç dakikaya yayıyordu). Saat karar, savaş raporu ya da açılan
+  pencere yüzünden durduysa iş bitince kendiliğinden sürer (`kabuk.js` `surdurGerekirse`, K-126); oyuncunun
+  duraklatması sürdürmez. Duraklamış saatte Oynat yaldızla nabız atar. **Harita hareketi:** `harita-tuval.js` "canlı
+  katman", üst katmanın üstünde ekran boyunda ayrı bir tuval. Yürüyen ordu (bütün şehzadelerin) kendi ilinde değil
+  yolda çizilir, günün payıyla kayar (`A.zamanAkisi()`), ardında toz kalkar; il düşünce yeni sahibin renginde halka
+  yayılıp sancak dikilir, savaşta kılıçlar çakışır, akın ve yağmada kor, isyanda kızıl halka; kuşatılan il saat
+  akarken nabız atar. Efektler günlüğe yeni düşen görünür kayıtlardan ve il sahibi farkından çıkar; yükleme ve yeni oyun
+  efekt patlatmaz, az hareket tercihinde efekt yok. Katman yalnız bir şey kıpırdarken kare ister. **Rakipler:**
+  oyuncuyla ilgisiz yürüyüşlerin kalan yolu da kesikli çizgiyle görünür. Yeri olan haber (il düştü, sefer, akın)
+  balonu sahibinin renginde kenar taşır, dokununca harita o ile kayar ve ilde yaldız halka atar. **Olaylar:**
+  oyuncunun rastgele olay tavanı 220 günden 110 güne indi, 120 gün olaysız geçerse 30 güne kısalır (`olayTavani`);
+  rakiplerin tavanı değişmedi. Ölçüm: oyuncu yılda 4,75 olay yerine 6 görür (rastgele 1,4 → 2,6), en uzun olaysız
+  aralık 549 günden 366 güne indi. Mekanik ölçen beş test (ulufe, tur sonu, ay başı geliri, etken süresi, Kırşehir
+  zinciri) oyuncuya olay gelmemesini tohum şansına bırakıyordu; bu artık `olaysiz()` (test yardımcısı) ile açıkça
+  sağlanır. Rakip yapay zekâ testinin tohum takımı 0, 1, 3 oldu (akın 8 oyunda bir görülür). Kin davranışı testi 48
+  yerine 96 oyunla, 1,5 yerine 1,3 kat eşikle ölçer: gerçek oran 144 oyunda ana dalda 1,54, bu dalda 1,50; 48 oyunluk
+  örnek tohuma göre 1,1-1,5 arasında oynuyordu, eşik ana dalda bile sınırdaydı. **Hata:** yapay zekâ Divan Gücü yettikçe aynı gün aynı kata ikinci hediyeli elçi
+  gönderiyordu (puan değişmediği için aynı eylem yeniden seçiliyordu; iki haber, iki bedel). Aynı gün aynı elçilik
+  artık seçilmez (`yzDivanEylemi` `haric`). **Denge** (300'er oyun, tohum `dogrulama`): Tarihî Süleyman %24,7, Mehmed
+  %23,7, Musa %10,4, İsa %6 (önce 21,4 / 16,7 / 8 / 7,7; Mehmed, Musa ve İsa bantta, Süleyman bandın hemen altında);
+  Alternatif 25,3 / 18 / 28 / 27,7 (fark 10, sınır 12). Testler: `fetret-arayuz-v2.test.mjs` ("canlılık"), `fetret-motor-rastgele.test.mjs`
+  ("oyuncunun olay tavanı"), `fetret-arayuz-v2-browser.mjs` (canlılık bölümü).
 - **Harita genişletmesi, 2. parça: Anadolu 8 → 19 il (Aralık 2026):** toplam 43 il (Rumeli 24, Anadolu 19). Yeni iller:
   Bursa → İznik; Kocaeli → Akyazı; Karesi → Biga, Bergama; Sultanönü → Söğüt; Bolu → Ereğli; Ankara → Kırşehir, Bozok;
   Amasya → Çorum, Canik; Sivas ili ikiye ayrıldı: `sivas` kimliği Tokat'ı (Niksar, Turhal) taşır, `sivaskent` Sivas

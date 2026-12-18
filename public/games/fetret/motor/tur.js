@@ -19,7 +19,7 @@ import { talepleriIsle } from "./hizip.js";
 import { haraclariDenetle } from "./diplomasi.js";
 import { dengeDestegi, ekonomiIsle, ucretliSayisi } from "./ekonomi.js";
 import { divanBirikimi, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduHarcanan, orduTavani } from "./eylemler.js";
-import { botKarar, yzDivanEylemi, yzKolKarari, yzOrduHamlesi, yzSerbestEylemler } from "./rakip.js";
+import { botKarar, eylemAnahtari, yzDivanEylemi, yzKolKarari, yzOrduHamlesi, yzSerbestEylemler } from "./rakip.js";
 import { sozleriDenetle } from "./soz.js";
 import { disGucHamleleri } from "./disguc.js";
 import { dogumlar } from "./aile.js";
@@ -633,10 +633,12 @@ export function yzOyna(durum, veri, p, ayar = {}) {
     kararlar();
   }
   let guvenlik = 0;
+  const elcilikler = new Set(); // bu gün gönderilen elçilikler: aynı kata ikinci elçi gitmez
   while (s.hayatta && !durum.sonuc && kalanEp(durum, veri, p) > 0 && guvenlik++ < 8) {
-    const e = yzDivanEylemi(durum, veri, p);
+    const e = yzDivanEylemi(durum, veri, p, elcilikler);
     if (!e) break;
     if (!eylemUygulaIc(durum, veri, p, e).tamam) break;
+    if (e.tip === "elci") elcilikler.add(eylemAnahtari(e));
     kararlar();
   }
 }

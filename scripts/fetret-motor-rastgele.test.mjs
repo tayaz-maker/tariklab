@@ -134,6 +134,21 @@ test("görsel alanı: kimlik katalogdadır; kr.* görseli kartın kendi kaydıd�
     );
 });
 
+test("oyuncunun olay tavanı: rakipler eski hızda, oyuncu daha sık; uzun sessizlikte olay yakında gelir", () => {
+  const d = M.yeniOyun(veri, { sehzade: "mehmed", tohum: "tavan" });
+  const rakip = veri.sehzadeSirasi.find((p) => p !== d.oyuncu);
+  assert.equal(M.olayTavani(d, rakip), M.OLAY.tavanGun, "rakibin tavanı değişmez (denge)");
+  assert.ok(M.OLAY.oyuncuTavanGun < M.OLAY.tavanGun && M.OLAY.sessizTavanGun < M.OLAY.oyuncuTavanGun);
+  d.gun = 40;
+  d.olayGunleri[d.oyuncu] = { x: 10 };
+  assert.equal(M.olayTavani(d, d.oyuncu), M.OLAY.oyuncuTavanGun);
+  d.gun = 10 + M.OLAY.sessizlikGun;
+  assert.equal(M.olayTavani(d, d.oyuncu), M.OLAY.sessizTavanGun, "sessizlik eşiğinde tavan kısalır");
+  // Tavan olasılığı sınırlar: sessizlikte günün olay olasılığı belirgin biçimde artar.
+  const hepsi = rastgele.filter((k) => k.mtth).map((k) => k.mtth);
+  assert.ok(M.olayOlasiligi(hepsi, M.OLAY.sessizTavanGun) > 3 * M.olayOlasiligi(hepsi, M.OLAY.oyuncuTavanGun));
+});
+
 test("sıklık tavanı: havuz büyüdükçe günün olay olasılığı tavanı aşmaz; küçük havuzda tavan etkisizdir", () => {
   const tavan = M.OLAY.tavanGun;
   // Küçük havuz: toplam hız tavanın altında, olasılık değişmez.

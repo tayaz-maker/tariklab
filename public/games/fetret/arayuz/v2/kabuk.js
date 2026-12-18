@@ -48,6 +48,14 @@ const BILDIRIM_ARALIK = 900;
 /** Bir günün ya da mevsimin haberlerinden en çok bu kadarı balon olur (gerisi Günlük'te); bir yazışta en çok bu kadar yüz tepki verir. */
 const BILDIRIM_HABER = 4;
 const BILDIRIM_YUZ = 2;
+/**
+ * Saat, oyuncunun bir iş görmesi için kendiliğinden durduysa (karar, savaş raporu, açılan pencere) iş bitince bu kadar
+ * sonra yeniden akar: Paradox oyunlarındaki gibi oyun karar verince kaldığı yerden sürer. Oyuncunun kendi duraklatması
+ * (düğme, Boşluk), sekmeden çıkış ve dikkat çeken duruşlar (mevsim özeti, sınırda düşman, kuşatma sonucu) saati durgun
+ * bırakır.
+ */
+export const OTO_SURDUR_MS = 700;
+const OTO_SURDUR_NEDENLERI = new Set(["karar_olayi", "muharebe"]);
 
 /**
  * Kısa bildirimler (karar sonrası haberler, uyarılar). Ekran okuyucuya kibarca okunur.
@@ -134,7 +142,15 @@ function bildirimAlaniKur(kok, { simdi = () => performance.now() } = {}) {
           h("span", { class: "v2-bildirim-portre" }, kisiPortresi(b.yuz.id, { boy: "liste", ad: b.yuz.ad }) ?? ikon("saray")),
           h("span", { class: "v2-bildirim-govde" }, h("strong", {}, b.yuz.ad), h("span", {}, b.metin)),
         )
-      : h("p", { class: ["v2-bildirim", `v2-bildirim-${b.tur}`] }, b.metin);
+      : b.tikla
+        ? // Yeri olan haber (il düştü, savaş, akın): dokununca harita o ile kayar. Kenarı haberin sahibinin renginde.
+          h(
+            "button",
+            { type: "button", class: ["v2-bildirim", "v2-bildirim-yer", `v2-bildirim-${b.tur}`], "data-kim": b.kim ?? "", "aria-label": m("bildirim.haritada", { metin: b.metin }), onclick: () => b.tikla?.() },
+            h("span", { class: "v2-bildirim-nokta", "aria-hidden": "true" }),
+            h("span", { class: "v2-bildirim-metin" }, b.metin),
+          )
+        : h("p", { class: ["v2-bildirim", `v2-bildirim-${b.tur}`] }, b.metin);
     alan.append(el);
     if (!pencereAcik()) sigdir();
     else if (icerikBoyu() > alan.clientHeight + 1) {
@@ -197,9 +213,9 @@ function bildirimAlaniKur(kok, { simdi = () => performance.now() } = {}) {
   if (typeof ResizeObserver === "function") new ResizeObserver(sigdir).observe(alan);
   window.addEventListener("resize", yerlestir);
 
-  const bildir = (metin, tur = "notr", { yuz = null, tikla = null } = {}) => {
+  const bildir = (metin, tur = "notr", { yuz = null, tikla = null, kim = null } = {}) => {
     if (!metin) return;
-    const b = { metin, tur, yuz, tikla };
+    const b = { metin, tur, yuz, tikla, kim };
     if (!pencereAcik()) yerlestir();
     // Sırada bekleyen eski balon varken yenisi öne geçmez (kısa yeni balon dar yere sığıp eskinin önüne düşüyordu).
     // Az önce bir balon çıktıysa yenisi sıraya girer: aynı ana yığılan haberler art arda, aralıkla görünür.
@@ -281,6 +297,8 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
   let sonAyar = null;
   let kare = 0;
   let sonZaman = 0;
+  let otoSurdur = false; // saat oyuncuyu beklemek için durdu: iş bitince yeniden akar
+  let otoZaman = 0;
 
   function secimEkrani() {
     oyunuKaldir();
@@ -319,6 +337,8 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     oyun?.cekmece?.birak();
     oyun?.harita?.birak();
     oyun = null;
+    otoSurdur = false;
+    clearTimeout(otoZaman);
     ipucuKapat();
     // Oyun ekranı kalkınca açık pencere de kalkar: bekleyen balonlar öbür oyuna taşınmaz.
     document.documentElement.dataset.pencere = "0";
@@ -392,6 +412,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     cekmece = cekmeceKur(sekmeler);
     const ust = ustCubukKur(A, {
       oynat: () => {
+        otoSurdur = false;
         A.oynatDuraklat();
         saatiYurut();
       },
@@ -422,6 +443,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       bildir.yerlestir();
       // Oyuncunun açtığı pencere karar penceresinin önündedir; açıkken karar penceresi de tıklanamaz.
       pencereKatmani.inert = pencere.acikMi();
+      surdurGerekirse();
     };
     document.documentElement.dataset.ekran = "oyun";
     doldur(kok, ekran);
@@ -443,7 +465,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       if (e.sebep !== "saat") {
         sekmeler.guncelle();
         harita.guncelle();
-      }
+      } else harita.zaman();
       olay.guncelle();
       if (e.sebep !== "saat") pencere.guncelle();
       pencereyiYansit();
@@ -453,7 +475,8 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
         // Koltuğun varise geçtiği haber kalabalıkta kaybolmaz: son haberlerin dışında kalsa da gösterilir.
         const haberler = e.yeniHaberler ?? [];
         const son = haberler.slice(-BILDIRIM_HABER);
-        for (const g of [...haberler.filter((x) => x.tip === "varis" && !son.includes(x)), ...son]) bildir(g.metin, g.tip === "varis" ? "uyari" : "notr");
+        for (const g of [...haberler.filter((x) => x.tip === "varis" && !son.includes(x)), ...son])
+          bildir(g.metin, g.tip === "varis" ? "uyari" : "notr", g.il ? { kim: g.kim, tikla: () => harita.goster(g.il) } : {});
       }
       // Meşruiyet değişti: sarayda o sütunun yüzü tepki verir (bildirim o kişiye düşer, portresi kızarır ya da aydınlanır).
       for (const t of [...(e.tepkiler ?? [])].sort((a, b) => Math.abs(b.n) - Math.abs(a.n)).slice(0, BILDIRIM_YUZ)) {
@@ -463,6 +486,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       // Oyuncunun taraf olduğu çarpışma: savaş raporu penceresi açılır (tek satırlık günlük yerine iki ordunun dökümü).
       const rapor = (e.yeniHaberler ?? []).findLast((g) => g.rapor)?.rapor;
       if (rapor && !A.ustCubuk()?.sonuc) pencere.ac("savas", rapor);
+      surdurGerekirse();
     });
     ekran.addEventListener("fetret-savas-raporu", (e) => pencere.ac("savas", e.detail?.id ?? null));
     oyun = { abonelik, boyGozlem, olay, ust, cekmece, harita, pencere };
@@ -482,7 +506,14 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       if (!oyun) return;
       const dt = simdi - sonZaman;
       sonZaman = simdi;
-      const r = A.saatKare(dt, { pencereAcik: oyun.olay.acikMi() || oyun.pencere.acikMi() });
+      const pencereAcik = oyun.olay.acikMi() || oyun.pencere.acikMi();
+      const r = A.saatKare(dt, { pencereAcik });
+      const s = A.saatDurumu();
+      if (r && !s?.calisiyor) {
+        // Saat bu karede durdu: oyuncuyu bekleyen bir neden mi (karar, savaş, açık pencere)?
+        otoSurdur = (r.neden === "oyuncu" && pencereAcik) || OTO_SURDUR_NEDENLERI.has(s?.durmaNedeni) || OTO_SURDUR_NEDENLERI.has(r.neden);
+        surdurGerekirse();
+      }
       // Bağdaştırıcı olağan günde abonelere haber vermez (ay başı, haber, kuşatma dışında); tarih ve sayılar her
       // işlenen günde burada tazelenir (açık ipucu da). Paneller ve pencere yalnız bildirimle yenilenir.
       if (r?.islenenGun && oyun) {
@@ -492,6 +523,19 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       if (A.saatDurumu()?.calisiyor) kare = requestAnimationFrame(adim);
     };
     kare = requestAnimationFrame(adim);
+  }
+
+  /** Saat oyuncuyu beklemek için durduysa ve iş bittiyse (karar verildi, pencere kapandı) kısa bir aralıkla yeniden akar. */
+  function surdurGerekirse() {
+    if (!otoSurdur || !oyun) return;
+    clearTimeout(otoZaman);
+    otoZaman = setTimeout(() => {
+      if (!otoSurdur || !oyun || document.hidden) return;
+      const s = A.saatDurumu();
+      if (!s?.gunluk || s.calisiyor || s.engel || oyun.olay.acikMi() || oyun.pencere.acikMi()) return;
+      otoSurdur = false;
+      if (A.oynatDuraklat()) saatiYurut();
+    }, OTO_SURDUR_MS);
   }
   // Sekme gizlenince saat durur (eski arayüzdeki gibi).
   // Klavye kısayolları (oyun ekranı): Boşluk saati başlatır/durdurur, + ve − hızı değiştirir. Yazı alanında, düğme
@@ -506,12 +550,14 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     if (e.key === " ") {
       if (t instanceof HTMLElement && /^(BUTTON|A|SUMMARY)$/.test(t.tagName)) return;
       e.preventDefault();
+      otoSurdur = false;
       A.oynatDuraklat();
       saatiYurut();
     } else if ((e.key === "+" || e.key === "=") && s.gunluk && s.hiz < s.enYuksekHiz) A.hizAyarla(s.hiz + 1);
     else if ((e.key === "-" || e.key === "_") && s.gunluk && s.hiz > 1) A.hizAyarla(s.hiz - 1);
   });
   document.addEventListener("visibilitychange", () => {
+    if (document.hidden) otoSurdur = false;
     if (document.hidden && A.saatDurumu()?.calisiyor) A.oynatDuraklat();
   });
 

@@ -596,6 +596,74 @@ try {
     await baglam.close();
   }
   console.log(`Olay sahnesi kırpılmıyor (16:9), gelmezse aynı boyda yer tutucu; mühür yazıya ve sahneye binmiyor: ${sahneOlcumleri.join("; ")}.`);
+  // Canlılık: duraklamış saatte Oynat parlar; akan saatte haritanın canlı katmanı yürüyen orduyu kendi ilinde değil
+  // yolda çizer, il düşünce ya da savaşta efekt patlar; karar verilince saat kendiliğinden sürer.
+  {
+    const { baglam, sayfa, hatalar } = await oyunAc("sehzade=mehmed&mod=esnek&tohum=canli");
+    await kararlariVer(sayfa);
+    assert.equal(await sayfa.locator('[data-is="oynat"]').getAttribute("data-bekliyor"), "true", "duraklamış saatte Oynat bekler (parlar)");
+    await sayfa.evaluate(() => window.__fetretV2.A.hizAyarla(4));
+    await sayfa.locator('[data-is="oynat"]').click();
+    assert.equal(await sayfa.locator('[data-is="oynat"]').getAttribute("data-bekliyor"), "false", "akan saatte Oynat parlamaz");
+    const anlik = () =>
+      sayfa.evaluate(() => {
+        const s = document.querySelector(".harita-tuval").__sahne();
+        const { A } = window.__fetretV2;
+        return { canli: s.canli, ordular: s.ordular, calisiyor: A.saatDurumu().calisiyor, karar: Boolean(A.bekleyenKarar()), gun: A.zamanAkisi().gun };
+      });
+    let yol = null;
+    let efekt = null;
+    let kararSonrasi = 0;
+    let kararSurdu = 0;
+    const bitis = Date.now() + 45000;
+    while (Date.now() < bitis && (!yol || !efekt || !kararSurdu)) {
+      await sayfa.waitForTimeout(120);
+      const c = await anlik();
+      if (!yol && c.canli.yuruyus.length) yol = c;
+      if (!efekt && c.canli.efekt.length) efekt = c.canli.efekt;
+      if (c.calisiyor) continue;
+      if (c.karar && (await pencereAcik(sayfa))) {
+        await kararlariVer(sayfa);
+        kararSonrasi++;
+        await sayfa.waitForTimeout(1300);
+        if (await sayfa.evaluate(() => window.__fetretV2.A.saatDurumu().calisiyor)) {
+          kararSurdu++;
+          continue;
+        }
+      }
+      // Savaş raporu, mevsim özeti, sınırda düşman: pencere kapanır, gerekirse oyuncu Oynat'a basar.
+      await sayfa.keyboard.press("Escape");
+      await sayfa.waitForTimeout(900);
+      const akiyor = await sayfa.evaluate(() => window.__fetretV2.A.saatDurumu().calisiyor);
+      if (!akiyor && !(await pencereAcik(sayfa))) await sayfa.locator('[data-is="oynat"]').click().catch(() => {});
+    }
+    assert.ok(yol, "akan saatte en az bir yürüyüş canlı katmana düşmeli");
+    for (const y of yol.canli.yuruyus) {
+      const o = yol.ordular.find((x) => x.tur === "ordu" && x.p === y.p);
+      if (o) assert.ok(o.yolda, `${y.p}: yürüyen ordu üst katmanda kendi ilinde çizilmez (${JSON.stringify(o)})`);
+      assert.ok(y.varis > y.cikis, `${y.p}: yürüyüşün çıkış ve varış günü var (${JSON.stringify(y)})`);
+    }
+    assert.ok(efekt, "il düşünce ya da savaşta canlı katmanda efekt patlamalı");
+    assert.ok(kararSonrasi > 0 && kararSurdu === kararSonrasi, `karar verilince saat kendiliğinden sürer (${kararSurdu}/${kararSonrasi})`);
+    const son = await anlik();
+    const kutu = await sayfa.locator(".harita-tuval").boundingBox();
+    const [tw, th] = son.canli.tuval;
+    assert.ok(Math.abs(tw - Math.round(kutu.width)) <= 2 && Math.abs(th - Math.round(kutu.height)) <= 2, `canlı tuval harita boyunda (${JSON.stringify({ tuval: son.canli.tuval, kutu })})`);
+    // Yeri olan haber balonu: dokununca harita o ile kayar.
+    const balon = sayfa.locator(".v2-bildirim-yer").first();
+    if (await balon.count()) {
+      const gorunum = () => sayfa.evaluate(() => document.querySelector(".harita-tuval").__sahne().gorunum);
+      const once = await gorunum();
+      await balon.click();
+      await sayfa.waitForTimeout(700);
+      const sonra = await gorunum();
+      assert.ok(sonra.x !== once.x || sonra.y !== once.y || sonra.w !== once.w, "yeri olan habere dokununca harita kayar");
+    }
+    if (cikti) await sayfa.screenshot({ path: resolve(cikti, "7-canli-harita.png") });
+    assert.deepEqual(hatalar.filter((h) => !/api\/ai\/fetret/.test(h)), [], "canlılık: sayfa hatası olmamalı");
+    console.log(`Canlılık: yürüyüş ${yol.canli.yuruyus.map((y) => y.p).join(",")} (gün ${Math.round(yol.gun)}), efekt ${efekt.join(",")}, karardan sonra ${kararSurdu}/${kararSonrasi} kez kendiliğinden sürdü.`);
+    await baglam.close();
+  }
   console.log("FETRET arayüz v2 tarayıcı testi geçti.");
 } finally {
   await tarayici.close();

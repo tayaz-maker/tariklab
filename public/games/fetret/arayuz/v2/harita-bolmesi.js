@@ -308,7 +308,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     const g = A.haritaGirdisi();
     if (birakildi || !g) return;
     doldur(kap);
-    nesne = HM.haritaKur(kap, { harita: null, veri: g.veri, olaylar, ...(A.haritaAdlari?.() ?? {}), yerel: yerel() });
+    nesne = HM.haritaKur(kap, { harita: null, veri: g.veri, olaylar, ...(A.haritaAdlari?.() ?? {}), yerel: yerel(), zaman: () => A.zamanAkisi?.() ?? null });
     kipleriKur();
     // Haritanın ipucu taşıyan öğeleri (iller, saraylar, İstanbul) v2 ipucu sistemine bağlanır.
     for (const el of kap.querySelectorAll(".ipuclu")) {
@@ -346,6 +346,14 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       nesne.odakla?.(id);
       const capa = capaBul(`[data-il="${CSS.escape(id)}"]`);
       if (capa) ipucuAc(capa);
+    },
+    /** Haber balonundan: harita haberin iline kayar, ilde yaldız halka atar. */
+    goster(il) {
+      if (nesne && il && A.ilBilgisi(il)) nesne.goster?.(il);
+    },
+    /** Saat başladı ya da durdu: haritanın canlı katmanı (yürüyen ordular, nabız) buna göre kare ister. */
+    zaman() {
+      nesne?.zamanDegisti?.();
     },
     birak() {
       birakildi = true;
