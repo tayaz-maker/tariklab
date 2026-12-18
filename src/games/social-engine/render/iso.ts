@@ -1,16 +1,19 @@
-// Isometric projection and small drawing helpers. World pixels: one tile is 64×32,
-// heights are plain pixels. Everything on screen is drawn with these calls; there are
-// no image files anywhere in the game.
+// The camera: a straight three-quarter view. The ground is seen from above, pitched towards
+// the viewer, so a tile is TS pixels wide and GY deep; anything that stands up (people, trees,
+// lamps, a box's front face) rises straight up the screen, one pixel a pixel of height. Nothing
+// is turned: the camera looks north, so only fronts (the +y faces) and tops are seen, and what is
+// nearer the bottom of the screen stands in front. Everything on screen is drawn with these calls;
+// there are no image files anywhere in the game.
 export type Ctx = CanvasRenderingContext2D;
 
-export const HW = 32;
-export const HH = 16;
-/** Pixels per tile when painting straight down (a top-down picture); 0 means the isometric view. */
-let flat = 0;
-export const setFlat = (scale: number): void => void (flat = scale);
-export const isFlat = (): boolean => flat > 0;
-export const px = (x: number, y: number): number => (flat ? x * flat : (x - y) * HW);
-export const py = (x: number, y: number, z = 0): number => (flat ? y * flat : (x + y) * HH - z);
+/** Pixels per tile across the screen (x). */
+export const TS = 40;
+/** Pixels per tile up the screen (y): the ground is foreshortened by the camera's pitch. */
+export const GY = 30;
+export const px = (x: number, _y = 0): number => x * TS;
+export const py = (_x: number, y: number, z = 0): number => y * GY - z;
+/** Screen back to the ground: which tile point is under (X, Y) world pixels. */
+export const toTile = (X: number, Y: number): [number, number] => [X / TS, Y / GY];
 
 export function poly(c: Ctx, pts: number[], fill?: string | CanvasGradient, stroke?: string, lw = 1): void {
   c.beginPath();
@@ -35,11 +38,10 @@ export function poly3(c: Ctx, p: number[], fill?: string | CanvasGradient, strok
   poly(c, out, fill, stroke, lw);
 }
 
-/** An axis-aligned box: top and the two faces the camera can see. */
+/** An axis-aligned box: its front (+y) face and its top, the two the camera sees. */
 export function box(c: Ctx, x0: number, y0: number, x1: number, y1: number, z0: number, z1: number, col: string, line?: string): void {
-  poly3(c, [x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1], shade(col, -0.06), line, 0.6);
-  poly3(c, [x1, y1, z0, x1, y0, z0, x1, y0, z1, x1, y1, z1], shade(col, -0.2), line, 0.6);
-  poly3(c, [x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1], shade(col, 0.1), line, 0.6);
+  poly3(c, [x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1], shade(col, -0.1), line, 0.6);
+  poly3(c, [x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1], shade(col, 0.08), line, 0.6);
 }
 
 export function line(c: Ctx, x0: number, y0: number, x1: number, y1: number, col: string, lw = 1): void {

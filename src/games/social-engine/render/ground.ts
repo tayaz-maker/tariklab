@@ -1,9 +1,10 @@
 import { hash } from "../core/rng.ts";
 import { BUILDINGS, PROPS, SPOTS, T, W, H, tileAt } from "../world/map.ts";
 import { PAL } from "./palette.ts";
-import { type Ctx, HW, HH, px, py, poly, ellipse, rgba, shade, isFlat } from "./iso.ts";
+import { type Ctx, GY, TS, px, py, poly, ellipse, rgba, shade } from "./iso.ts";
 
-const WALL = 15;
+/** How far the seawall drops to the water, in pixels. */
+const WALL = 14;
 const solid = (t: number): boolean => t === T.SOLID || t === T.FLOOR;
 const inGarden = (x: number, y: number): boolean => x >= 9 && x < 16 && y >= 13 && y < 23;
 
@@ -90,13 +91,12 @@ function tile(c: Ctx, x: number, y: number): void {
     Y = py(x, y),
     h = hash(x, y, 7),
     vary = (base: string, amt = 0.03) => shade(base, (h - 0.5) * 2 * amt);
-  // painted straight down, a tile is simply its square
-  const diamond = isFlat() ? [px(x, y) - 0.5, py(x, y) - 0.5, px(x + 1, y) + 0.5, py(x + 1, y) - 0.5, px(x + 1, y + 1) + 0.5, py(x + 1, y + 1) + 0.5, px(x, y + 1) - 0.5, py(x, y + 1) + 0.5] : [X, Y - 0.4, X + HW + 0.6, Y + HH, X, Y + HH * 2 + 0.4, X - HW - 0.6, Y + HH];
+  const diamond = [X - 0.3, Y - 0.3, X + TS + 0.3, Y - 0.3, X + TS + 0.3, Y + GY + 0.3, X - 0.3, Y + GY + 0.3];
   if (solid(t)) {
     // dark under a building, plain asphalt in the back lanes between blocks
     const inside = BUILDINGS.some((b) => x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1);
-    poly(c, diamond, inside ? "#8d8478" : vary("#a39a8b", 0.03));
-    if (!inside) joints(c, x, y, "#5b5348", 0.3, [0.5], [0.5], true); // back yards: plain concrete flags
+    poly(c, diamond, inside ? "#26222f" : vary(PAL.yard, 0.04));
+    if (!inside) joints(c, x, y, "#17151d", 0.35, [0.5], [0.5], true); // back yards: plain concrete flags
     if (inside) {
       // the rest of a house seen in section: plain masonry with a mason's hatch
       c.beginPath();
@@ -106,7 +106,7 @@ function tile(c: Ctx, x: number, y: number): void {
         c.moveTo(px(x + 1, y + u), py(x + 1, y + u));
         c.lineTo(px(x + u, y + 1), py(x + u, y + 1));
       }
-      c.strokeStyle = "rgba(60,52,44,0.22)";
+      c.strokeStyle = "rgba(10,8,16,0.3)";
       c.lineWidth = 0.7;
       c.stroke();
     }
@@ -123,7 +123,7 @@ function tile(c: Ctx, x: number, y: number): void {
       if (u > 0.5) continue;
       poly(c, [px(x + u, y + v), py(x + u, y + v), px(x + u + 0.5, y + v), py(x + u + 0.5, y + v), px(x + u + 0.5, y + v + 0.25), py(x + u + 0.5, y + v + 0.25), px(x + u, y + v + 0.25), py(x + u, y + v + 0.25)], i ? "rgba(255,255,255,0.055)" : "rgba(30,24,18,0.06)");
     }
-    if (t === T.COBBLE && hash(x, y, 3) > 0.985) ellipse(c, X, Y + HH, 9, 4.5, "#4b4a48", "#35342f");
+    if (t === T.COBBLE && hash(x, y, 3) > 0.985) ellipse(c, X + TS / 2, Y + GY / 2, 8, 6, "#25232c", "#17151d");
   } else if (t === T.PLAZA) {
     if (inGarden(x, y)) {
       const edge = x === 9 || x === 15 || y === 13 || y === 22;
@@ -139,15 +139,15 @@ function tile(c: Ctx, x: number, y: number): void {
         dy = y + 0.5 - 18,
         ring = Math.sqrt(dx * dx + dy * dy);
       const border = [tileAt(x, y - 1), tileAt(x, y + 1), tileAt(x - 1, y), tileAt(x + 1, y)].some((n) => n === T.COBBLE || n === T.QUAY || solid(n));
-      let base = "#d9cba9",
+      let base: string = PAL.plaza[0],
         fine = false;
-      if (ring < 1.9) base = "#e7ddc4";
-      else if (ring < 3.4) base = Math.floor((Math.atan2(dy, dx) + Math.PI) / (Math.PI / 6)) % 2 ? "#c7b28b" : "#e2d5b6";
+      if (ring < 1.9) base = PAL.plaza[1];
+      else if (ring < 3.4) base = Math.floor((Math.atan2(dy, dx) + Math.PI) / (Math.PI / 6)) % 2 ? PAL.plaza[2] : PAL.plaza[1];
       else if (border) {
-        base = "#b9a888";
+        base = PAL.plaza[3];
         fine = true;
       } else if (x % 6 === 1 || y % 6 === 0) {
-        base = "#c6b48f";
+        base = PAL.plaza[2];
         fine = true;
       }
       poly(c, diamond, base);
@@ -169,8 +169,8 @@ function tile(c: Ctx, x: number, y: number): void {
         uy = sp.y - sp.fy * 0.42;
       c.save();
       c.translate(px(ux, uy), py(ux, uy));
-      c.rotate(sp.fy ? 0.4636 : -0.4636);
-      c.fillStyle = "rgba(38,84,104,0.5)";
+      c.rotate(sp.fy ? Math.PI / 2 : 0);
+      c.fillStyle = "rgba(80,200,230,0.42)";
       c.beginPath();
       c.ellipse(0, 0, 6.5, 2.5, 0, 0, Math.PI * 2);
       c.moveTo(5.5, 0);
@@ -183,8 +183,9 @@ function tile(c: Ctx, x: number, y: number): void {
       c.restore();
     }
     // pale coping stones along the water's edge
-    if (tileAt(x, y + 1) === T.SEA) poly(c, [px(x, y + 0.74), py(x, y + 0.74), px(x + 1, y + 0.74), py(x + 1, y + 0.74), px(x + 1, y + 1), py(x + 1, y + 1), px(x, y + 1), py(x, y + 1)], "#d3ccbd", "rgba(90,84,70,0.45)", 0.6);
-    if (tileAt(x + 1, y) === T.SEA) poly(c, [px(x + 0.74, y), py(x + 0.74, y), px(x + 1, y), py(x + 1, y), px(x + 1, y + 1), py(x + 1, y + 1), px(x + 0.74, y + 1), py(x + 0.74, y + 1)], "#cbc4b4", "rgba(90,84,70,0.45)", 0.6);
+    if (tileAt(x, y + 1) === T.SEA) poly(c, [px(x, y + 0.78), py(x, y + 0.78), px(x + 1, y + 0.78), py(x + 1, y + 0.78), px(x + 1, y + 1), py(x + 1, y + 1), px(x, y + 1), py(x, y + 1)], PAL.coping, "rgba(10,12,20,0.5)", 0.6);
+    if (tileAt(x + 1, y) === T.SEA) poly(c, [px(x + 0.8, y), py(x + 0.8, y), px(x + 1, y), py(x + 1, y), px(x + 1, y + 1), py(x + 1, y + 1), px(x + 0.8, y + 1), py(x + 0.8, y + 1)], PAL.coping, "rgba(10,12,20,0.5)", 0.6);
+    if (tileAt(x - 1, y) === T.SEA) poly(c, [px(x, y), py(x, y), px(x + 0.2, y), py(x + 0.2, y), px(x + 0.2, y + 1), py(x + 0.2, y + 1), px(x, y + 1), py(x, y + 1)], PAL.coping, "rgba(10,12,20,0.5)", 0.6);
   } else if (t === T.PIER) {
     poly(c, diamond, vary(PAL.pier[0], 0.05));
     joints(c, x, y, PAL.pierJoint, 0.6, [0.2, 0.4, 0.6, 0.8], []);
@@ -194,18 +195,18 @@ function tile(c: Ctx, x: number, y: number): void {
     }
   } else if (t === T.BRIDGE) {
     // a stone bridge: dressed deck slabs between two low parapets
-    poly(c, diamond, vary("#c4bcab", 0.035));
-    joints(c, x, y, "#8f8777", 0.45, [0.5], [0.5], true);
-    for (const [v0, v1, col] of [[0, 0.16, "#a9a190"], [0.84, 1, "#b5ad9c"]] as [number, number, string][])
+    poly(c, diamond, vary(PAL.bridge, 0.035));
+    joints(c, x, y, "#2c303b", 0.45, [0.5], [0.5], true);
+    for (const [v0, v1, col] of [[0, 0.16, "#5d6472"], [0.84, 1, "#6a7180"]] as [number, number, string][])
       if (tileAt(x, y + (v0 ? 1 : -1)) === T.SEA) poly(c, [px(x, y + v0), py(x, y + v0), px(x + 1, y + v0), py(x + 1, y + v0), px(x + 1, y + v1), py(x + 1, y + v1), px(x, y + v1), py(x, y + v1)], col, "rgba(70,64,54,0.5)", 0.8);
   } else {
     // park lawn: mown in two tones, with a few daisies and a gravel edge where it meets paving
-    poly(c, diamond, vary((x + y) % 2 ? "#7fae62" : "#77a65b", 0.04));
+    poly(c, diamond, vary((x + y) % 2 ? PAL.grass : PAL.grass2, 0.04));
     for (let i = 0; i < 4; i++) {
       const u = hash(x, y, i + 20),
         v = hash(x, y, i + 30);
-      if (hash(x, y, i + 40) > 0.55) ellipse(c, px(x + u, y + v), py(x + u, y + v), 1.2, 0.8, i % 2 ? "#f4f1e4" : "#f0d35a");
-      else ellipse(c, px(x + u, y + v), py(x + u, y + v), 3.2, 1.4, "rgba(60,110,50,0.35)");
+      if (hash(x, y, i + 40) > 0.55) ellipse(c, px(x + u, y + v), py(x + u, y + v), 1.2, 1, i % 2 ? "#f4f1e4" : "#f0d35a");
+      else ellipse(c, px(x + u, y + v), py(x + u, y + v), 3.2, 2.2, "rgba(10,40,30,0.4)");
     }
   }
 
@@ -217,7 +218,7 @@ function tile(c: Ctx, x: number, y: number): void {
     if (!solid(tileAt(nx, ny))) continue;
     for (let k = 0; k < 3; k++) {
       const d = 0.12 * (k + 1);
-      poly(c, [px(ax, ay), py(ax, ay), px(bx, by), py(bx, by), px(bx + ox * d, by + oy * d), py(bx + ox * d, by + oy * d), px(ax + ox * d, ay + oy * d), py(ax + ox * d, ay + oy * d)], "rgba(30,24,20,0.10)");
+      poly(c, [px(ax, ay), py(ax, ay), px(bx, by), py(bx, by), px(bx + ox * d, by + oy * d), py(bx + ox * d, by + oy * d), px(ax + ox * d, ay + oy * d), py(ax + ox * d, ay + oy * d)], "rgba(6,4,14,0.16)");
     }
   }
   // kerb line between the cobbled street and the square
@@ -225,23 +226,18 @@ function tile(c: Ctx, x: number, y: number): void {
     c.beginPath();
     c.moveTo(px(x, y), py(x, y));
     c.lineTo(px(x + 1, y), py(x + 1, y));
-    c.strokeStyle = "#efe6cf";
+    c.strokeStyle = PAL.kerb;
     c.lineWidth = 2;
     c.stroke();
   }
-  if (isFlat()) return; // seen straight down, a wall has no face to show
-  // seawall and pier sides
+  // seawall and pier sides: only the faces towards the camera (south) show
   const wood = t === T.PIER;
   const face = wood ? PAL.pierJoint : PAL.quayWall;
   if (tileAt(x, y + 1) === T.SEA) {
-    poly(c, [X - HW, Y + HH, X, Y + HH * 2, X, Y + HH * 2 + WALL, X - HW, Y + HH + WALL], face);
-    poly(c, [X - HW, Y + HH + WALL - 4, X, Y + HH * 2 + WALL - 4, X, Y + HH * 2 + WALL, X - HW, Y + HH + WALL], "rgba(20,50,45,0.5)");
-    poly(c, [X - HW, Y + HH, X, Y + HH * 2, X, Y + HH * 2 + 3, X - HW, Y + HH + 3], wood ? PAL.pier[1] : shade(PAL.quay[1], 0.12));
-  }
-  if (tileAt(x + 1, y) === T.SEA) {
-    poly(c, [X, Y + HH * 2, X + HW, Y + HH, X + HW, Y + HH + WALL, X, Y + HH * 2 + WALL], shade(face, -0.18));
-    poly(c, [X, Y + HH * 2 + WALL - 4, X + HW, Y + HH + WALL - 4, X + HW, Y + HH + WALL, X, Y + HH * 2 + WALL], "rgba(15,40,40,0.5)");
-    poly(c, [X, Y + HH * 2, X + HW, Y + HH, X + HW, Y + HH + 3, X, Y + HH * 2 + 3], wood ? PAL.pier[0] : PAL.quay[2]);
+    poly(c, [X, Y + GY, X + TS, Y + GY, X + TS, Y + GY + WALL, X, Y + GY + WALL], face);
+    poly(c, [X, Y + GY + WALL - 4, X + TS, Y + GY + WALL - 4, X + TS, Y + GY + WALL, X, Y + GY + WALL], "rgba(10,30,40,0.55)");
+    poly(c, [X, Y + GY, X + TS, Y + GY, X + TS, Y + GY + 2, X, Y + GY + 2], wood ? PAL.pier[1] : shade(PAL.quay[1], 0.12));
+    if (wood) for (let i = 1; i < 4; i++) poly(c, [X + i * 10, Y + GY, X + i * 10 + 1, Y + GY, X + i * 10 + 1, Y + GY + WALL, X + i * 10, Y + GY + WALL], "rgba(0,0,0,0.3)");
   }
 }
 
@@ -255,12 +251,12 @@ export function paintGround(c: Ctx, x0: number, y0: number, w: number, h: number
     for (let x = 0; x < W; x++) {
       const X = px(x, y),
         Y = py(x, y);
-      if (X + HW < x0 || X - HW > x0 + w || Y + HH * 2 + WALL < y0 || Y > y0 + h) continue;
+      if (X + TS < x0 || X > x0 + w || Y + GY + WALL < y0 || Y > y0 + h) continue;
       tile(c, x, y);
       shown.push([x, y]);
     }
   pitchMarkings(c);
-  if (season && !isFlat()) for (const [x, y] of shown) seasonTile(c, x, y, season);
+  if (season) for (const [x, y] of shown) seasonTile(c, x, y, season);
 }
 
 const LEAF_FALL = ["#c8862a", "#a9541c", "#d9a441", "#8e5a2b", "#b96d22"];
@@ -269,7 +265,7 @@ function seasonTile(c: Ctx, x: number, y: number, s: readonly number[]): void {
   const t = tileAt(x, y);
   if (t === T.SEA || solid(t)) return;
   const [, autumn, bare, snow] = s,
-    d = [px(x, y), py(x, y) - 0.4, px(x + 1, y) + 0.6, py(x + 1, y), px(x + 1, y + 1), py(x + 1, y + 1) + 0.4, px(x, y + 1) - 0.6, py(x, y + 1)];
+    d = [px(x, y), py(x, y), px(x + 1, y), py(x + 1, y), px(x + 1, y + 1), py(x + 1, y + 1), px(x, y + 1), py(x, y + 1)];
   if (t === T.GRASS) {
     // the turf yellows in October and goes a tired straw colour in winter
     if (autumn > 0.05) poly(c, d, `rgba(196,160,64,${0.32 * autumn})`);
@@ -285,7 +281,7 @@ function seasonTile(c: Ctx, x: number, y: number, s: readonly number[]): void {
         v = hash(x, y, 400 + i),
         X = px(x + u, y + v),
         Y = py(x + u, y + v);
-      ellipse(c, X, Y, 1.9, 1.1, LEAF_FALL[Math.floor(hash(x, y, 500 + i) * LEAF_FALL.length)]);
+      ellipse(c, X, Y, 1.9, 1.5, LEAF_FALL[Math.floor(hash(x, y, 500 + i) * LEAF_FALL.length)]);
     }
   }
   if (snow > 0.02) {
@@ -297,9 +293,9 @@ function seasonTile(c: Ctx, x: number, y: number, s: readonly number[]): void {
         // slush and footprints
         const u = 0.15 + hash(x, y, 610 + i) * 0.7,
           v = 0.15 + hash(x, y, 620 + i) * 0.7;
-        ellipse(c, px(x + u, y + v), py(x + u, y + v), 3.2, 1.4, `rgba(120,124,130,${0.18 * snow})`);
+        ellipse(c, px(x + u, y + v), py(x + u, y + v), 3.2, 2.2, `rgba(120,124,130,${0.18 * snow})`);
       }
-    else if (hash(x, y, 630) > 0.7) ellipse(c, px(x + 0.5, y + 0.5), py(x + 0.5, y + 0.5), 5, 2.2, `rgba(255,255,255,${0.5 * snow})`);
+    else if (hash(x, y, 630) > 0.7) ellipse(c, px(x + 0.5, y + 0.5), py(x + 0.5, y + 0.5), 6, 4, `rgba(255,255,255,${0.5 * snow})`);
   }
 }
 
@@ -344,17 +340,18 @@ function pitchMarkings(c: Ctx): void {
   }
 }
 
-/** The city beyond the playable slice: flat ground under the backdrop blocks. */
+/** The city beyond the playable slice: flat ground under the backdrop blocks, and the quay running on. */
 export function paintFarGround(c: Ctx): void {
-  const far = -26;
-  poly(c, [px(far, far), py(far, far), px(45, far), py(45, far), px(45, 3), py(45, 3), px(0, 3), py(0, 3), px(0, 24), py(0, 24), px(far, 24), py(far, 24)], PAL.asphalt);
-  // the quay carries on to the west, with its seawall
-  poly(c, [px(far, 24), py(far, 24), px(0, 24), py(0, 24), px(0, 27), py(0, 27), px(far, 27), py(far, 27)], PAL.quay[0]);
-  poly(c, [px(far, 27), py(far, 27), px(0, 27), py(0, 27), px(0, 27), py(0, 27) + WALL, px(far, 27), py(far, 27) + WALL], PAL.quayWall);
-  poly(c, [px(45, far), py(45, far), px(45, 3), py(45, 3), px(45, 3), py(45, 3) + WALL, px(45, far), py(45, far) + WALL], shade(PAL.quayWall, -0.18));
-  // the far bank: the same city carries on beyond Değirmenaltı, and its quay runs east
-  const east = W + 24;
-  poly(c, [px(48, far), py(48, far), px(east, far), py(east, far), px(east, 24), py(east, 24), px(W, 24), py(W, 24), px(W, 3), py(W, 3), px(48, 3), py(48, 3)], PAL.asphalt);
-  poly(c, [px(W, 24), py(W, 24), px(east, 24), py(east, 24), px(east, 27), py(east, 27), px(W, 27), py(W, 27)], PAL.quay[0]);
-  poly(c, [px(W, 27), py(W, 27), px(east, 27), py(east, 27), px(east, 27), py(east, 27) + WALL, px(W, 27), py(W, 27) + WALL], PAL.quayWall);
+  const far = -26,
+    east = W + 24,
+    r = (x0: number, y0: number, x1: number, y1: number, col: string) => poly(c, [px(x0), py(0, y0), px(x1), py(0, y0), px(x1), py(0, y1), px(x0), py(0, y1)], col);
+  r(far, far, 45, 3, PAL.yard);
+  r(far, 3, 0, 24, PAL.yard);
+  r(48, far, east, 3, PAL.yard);
+  r(W, 3, east, 24, PAL.yard);
+  // the quay carries on to the west and to the east, with its seawall
+  for (const [x0, x1] of [[far, 0], [W, east]]) {
+    r(x0, 24, x1, 27, PAL.quay[0]);
+    poly(c, [px(x0), py(0, 27), px(x1), py(0, 27), px(x1), py(0, 27) + WALL, px(x0), py(0, 27) + WALL], PAL.quayWall);
+  }
 }
