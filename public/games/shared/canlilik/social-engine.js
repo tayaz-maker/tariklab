@@ -1,0 +1,39 @@
+/* SOCIAL ENGINE — Daramcık already lives on its own (people, weather, ferries,
+ * the feed). The layer only adds the two things the HUD lacked: the money in
+ * your pocket answers every purchase and wage with a +/- chip, and a new day
+ * gets a short band when you wake up or midnight passes. */
+(function () {
+  "use strict";
+  const C = window.TarikCanlilik;
+  if (!C) return;
+  const dayOf = (text) => {
+    const p = C.dateParts(text);
+    return p ? Math.floor(Date.UTC(p.y, p.m - 1, p.d) / 86400000) : null;
+  };
+  C.start({
+    id: "social-engine",
+    theme: "dark",
+    accent: "#f2b84b",
+    bandTop: 12,
+    metrics: [{ sel: "#hud #money", id: "para" }],
+    turn: {
+      sel: "#hud #date",
+      parse: (text) => dayOf(text),
+      maxStep: 1,
+      cooldown: 20,
+      kicker: {
+        tr: "DARAMCIK’TA YENİ GÜN",
+        en: "A NEW DAY IN DARAMCIK",
+        pl: "NOWY DZIEŃ W DARAMCIKU",
+      },
+      label: (_value, ctx) =>
+        (ctx && ctx.dateText) || { tr: "YENİ GÜN", en: "NEW DAY", pl: "NOWY DZIEŃ" },
+      sub: (ctx) => ctx.weatherText || "",
+    },
+    read(ctx, $) {
+      const stamp = $.text($.$("#hud #date"));
+      ctx.dateText = stamp.toLocaleUpperCase("tr");
+      ctx.weatherText = $.text($.$("#hud #weather"));
+    },
+  });
+})();
