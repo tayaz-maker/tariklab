@@ -16,6 +16,17 @@ const costs = {
   "boardworld-underworld.test.mjs": 120,
   "boardworld-lw2-simulation.test.mjs": 50,
   "duel-stress.test.mjs": 70,
+  // Measured on main CI (2026-12-19). At the default 5 s two of these shared one shard, which then ran
+  // past the 15-minute wait of the Cloudflare production build (scripts/release-wait.mjs).
+  "fetret-motor.test.mjs": 300,
+  "fetret-oyun.test.mjs": 235,
+  "fetret-motor-senaryo.test.mjs": 95,
+  "fetret-anlati.test.mjs": 70,
+  "fetret-ileti.test.mjs": 65,
+  "fetret-olay.test.mjs": 50,
+  "fetret-motor-ahit.test.mjs": 40,
+  "fetret-motor-oyunsonu.test.mjs": 40,
+  "fetret-arayuz-v2.test.mjs": 25,
 };
 export function workloads(files, { scope, full = true, routes = [] } = {}) {
   assert.ok(["general", "boardworld", "isolated"].includes(scope), "Unknown test scope");

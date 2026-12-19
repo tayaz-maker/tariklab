@@ -586,10 +586,20 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     } else if ((e.key === "+" || e.key === "=") && s.gunluk && s.hiz < s.enYuksekHiz) A.hizAyarla(s.hiz + 1);
     else if ((e.key === "-" || e.key === "_") && s.gunluk && s.hiz > 1) A.hizAyarla(s.hiz - 1);
   });
+  /**
+   * Sekme gizlenince ya da sayfa kapanınca saat durur ve oyun otomatik kayda yazılır: otomatik kayıt yalnız karar, emir
+   * ve mevsim başında yazılıyordu; saat akarken sayfayı kapatan oyuncu "Kaldığın yerden sürdür" deyince haftalar önceye
+   * dönüyordu (telefonda uygulama değiştirmek de sayfayı öldürebilir).
+   */
+  const gizlenince = () => {
+    otoSurdur = false;
+    if (A.saatDurumu()?.calisiyor) A.oynatDuraklat();
+    if (oyun && !A.ustCubuk()?.sonuc) A.gizlenirkenKaydet();
+  };
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) otoSurdur = false;
-    if (document.hidden && A.saatDurumu()?.calisiyor) A.oynatDuraklat();
+    if (document.hidden) gizlenince();
   });
+  window.addEventListener("pagehide", gizlenince);
 
   let surdur = false;
   try {

@@ -1,4 +1,5 @@
 import { zarAralik } from "./rng.js";
+import { ILK_YIL_AMANI } from "./kardes.js";
 import {
   ahitBul, bolgeleri, ulkeBuyuklugu, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis, KOL } from "./durum.js";
 import { askerKotasi, bedel, gecerliEylemler, orduTavani } from "./eylemler.js";
@@ -534,6 +535,8 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
     }
     case "infaz": {
       // İlk yıllarda zindandaki kardeşe dokunmaz; kin birikirse, yıllar geçerse ya da tahtın önündeki son engel oysa dokunur.
+      // İlk yıl amanı (kardes.js, K-128): Fetret'in ilk dört mevsiminde zindandaki oyuncu infaz edilmez.
+      if (e.hedef === durum.oyuncu && !durum.gozlemci && durum.tur < ILK_YIL_AMANI.mevsim) return 0;
       const kin = s.kin[e.hedef] ?? 0;
       if (gecOyun || c.yasayan <= 2) return 30;
       if (kin >= 45) return 12;

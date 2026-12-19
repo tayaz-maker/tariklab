@@ -38,6 +38,69 @@ const sakin = (sehzade, ek = {}) => {
   return d;
 };
 
+test("ilk yıl amanı: ilk dört mevsimde esir düşen oyuncu öldürülmez, salıverilir ve bir saraya sığınır (K-128)", async () => {
+  const { yzEsirKarari, esirDus } = await import("../public/games/fetret/motor/kardes.js");
+  const d = M.yeniOyun(veri, { sehzade: "mehmed", senaryo: "alternatif", mod: "alternatif", tohum: "aman" });
+  assert.equal(M.ILK_YIL_AMANI.mevsim, 4);
+  for (let i = 0; i < 40; i++) {
+    const k = M.klon(d);
+    k.rng = { ...k.rng, s: (k.rng?.s ?? 1) + i };
+    assert.equal(yzEsirKarari(k, veri, "isa", "mehmed"), "saliver", "ilk yıl: oyuncu salıverilir");
+  }
+  // Aman yalnız ilk yıl ve yalnız oyuncu içindir: sonrasında ve rakipler için karar zara bağlıdır (öldürme de çıkar).
+  const sonra = new Set();
+  const rakip = new Set();
+  for (let i = 0; i < 200; i++) {
+    const k = M.yeniOyun(veri, { sehzade: "mehmed", senaryo: "alternatif", mod: "alternatif", tohum: `aman-${i}` });
+    rakip.add(yzEsirKarari(k, veri, "isa", "musa"));
+    k.tur = 30;
+    sonra.add(yzEsirKarari(k, veri, "isa", "mehmed"));
+  }
+  assert.ok(sonra.has("oldur"), "ilk yıldan sonra aman yok");
+  assert.ok(rakip.has("oldur"), "rakipler için aman yok");
+  // Uçtan uca: ilk yıl esir düşen oyuncu yaşar, hükmü biter, bir saraya sığınır; toprağı galibe kalır.
+  const e = M.klon(d);
+  e.bekleyen = [];
+  esirDus(e, veri, "isa", "mehmed", "muharebe");
+  const s = e.sehzadeler.mehmed;
+  assert.equal(s.hayatta, true);
+  assert.notEqual(s.durum, "tutsak");
+  assert.ok(s.saray && veri.saray[s.saray], `sığındığı saray: ${s.saray}`);
+  assert.equal(Object.values(e.bolgeler).filter((b) => b.sahip === "mehmed").length, 0);
+  assert.equal(e.sonuc ?? null, null, "oyun bitmez");
+  // Zindandaki oyuncuya ilk yıl infaz da yok (rakip.js).
+  const rakipKaynak = readFileSync(new URL("../public/games/fetret/motor/rakip.js", import.meta.url), "utf8");
+  assert.match(rakipKaynak, /if \(e\.hedef === durum\.oyuncu && !durum\.gozlemci && durum\.tur < ILK_YIL_AMANI\.mevsim\) return 0;/);
+});
+
+test("zindandan kaçış: her başarısız deneme sonrakini kolaylaştırır; zindandan çıkınca sayaç silinir", async () => {
+  const { esirDus } = await import("../public/games/fetret/motor/kardes.js");
+  assert.deepEqual(M.KACIS, { taban: 0.15, denemePayi: 0.08, tavan: 0.75 });
+  let enUzun = 0;
+  for (let i = 0; i < 30; i++) {
+    let d = M.yeniOyun(veri, { sehzade: "mehmed", senaryo: "alternatif", mod: "alternatif", tohum: `zindan-${i}` });
+    d.bekleyen = [];
+    d.tur = 8; // ilk yıl amanı bitti: yapay zekâ zindana atabilir
+    d.sehzadeler.isa.kin.mehmed = 0;
+    esirDus(d, veri, "isa", "mehmed", "muharebe");
+    const s = () => d.sehzadeler.mehmed;
+    if (!s().hayatta || s().durum !== "tutsak") continue;
+    let deneme = 0;
+    while (s().hayatta && s().durum === "tutsak" && deneme < 40) {
+      const once = s().kacisDenemesi ?? 0;
+      d = yap(d, { tip: "kacis" }).durum;
+      deneme++;
+      if (s().durum === "tutsak") assert.equal(s().kacisDenemesi, once + 1, "başarısız deneme sayacı artırır");
+      else assert.equal(s().kacisDenemesi, undefined, "zindandan çıkınca sayaç silinir");
+      d.turKaydi = {}; // sonraki mevsim: yeniden denenebilir
+      d.sehzadeler.mehmed.divan = M.DIVAN.tavan ?? 4;
+    }
+    assert.notEqual(s().durum, "tutsak", `tohum ${i}: tavan %75'e varır, kaçış sonsuza kalmaz`);
+    enUzun = Math.max(enUzun, deneme);
+  }
+  assert.ok(enUzun > 0 && enUzun <= 14, `en uzun zindan ${enUzun} deneme`);
+});
+
 test("yapay zekâ aynı gün aynı kata ikinci elçi göndermez (hediye bedeli iki kez gitmez)", () => {
   let elci = 0;
   for (const [sehzade, tohum] of [["isa", "elci-1"], ["mehmed", "elci-2"]]) {

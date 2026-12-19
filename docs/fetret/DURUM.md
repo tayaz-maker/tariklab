@@ -388,6 +388,23 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   %23,7, Musa %10,4, İsa %6 (önce 21,4 / 16,7 / 8 / 7,7; Mehmed, Musa ve İsa bantta, Süleyman bandın hemen altında);
   Alternatif 25,3 / 18 / 28 / 27,7 (fark 10, sınır 12). Testler: `fetret-arayuz-v2.test.mjs` ("canlılık"), `fetret-motor-rastgele.test.mjs`
   ("oyuncunun olay tavanı"), `fetret-arayuz-v2-browser.mjs` (canlılık bölümü).
+- **Cila turu 2 (19 Aralık 2026):** oyuncu gözüyle ikinci tur; bulunan kusurlar. **Kayıt:** sayfa ay ortasında kapanınca
+  son günler kayboluyordu (40. günde kapanan oyun 31. günden açılıyordu); artık sekme gizlenince, sayfa kapanınca ve
+  saat her durduğunda da yazılır (`kabuk.js` `gizlenince`, adaptör `gizlenirkenKaydet` ve `saatKare`; ilk karardan
+  önce yazılmaz: açılış ekranında boş bir "sürdür" çıkmaz). **İlk yıl amanı (K-128):** ilk dört
+  mevsimde esir düşen oyuncu idam edilmez, zindana da atılmaz; salıverilir ve bir saraya sürgüne gider (Alternatif'te
+  oyuncu Mehmed 300 oyunun 41'inde 1403'te idam ediliyordu: oyun beş dakikada bitiyordu). **Zindandan kaçış:** her
+  boşa giden deneme şansa %8 ekler, tavan %75 (`KACIS`; oyuncu yıllarca yalnız "kaçmayı dene"ye basıyordu); eylem
+  kartı bunu yazar. **Sürgün danışmanı:** Divan'ın danışman kartı sürgündeki oyuncuya dönüş yolunun sıradaki adımını
+  söyler (adam topla → ev sahibinin gönlü → sınırdaki ile sefer; `danisman()` `tur: "surgun"`, üç dilde). **Denge**
+  (300'er oyun, tohum `dogrulama`): Tarihî Süleyman %25, Mehmed %23,3, Musa %10,7, İsa %6 (dördü de bantta; Süleyman
+  24,7 idi); Alternatif 26 / 19,7 / 26 / 27 (fark 7,3; önce 10). Alternatif'te Mehmed'in 1403 ölümü 41'den 0'a indi
+  (1404'te 22). Şehzade kartlarındaki oranlar buna göre. **CI:** FETRET test dosyalarının ölçülen süreleri
+  `scripts/ci-parallel.mjs` maliyet tablosunda (iki ağır dosya aynı kümeye düşüp ana dal CI'ını 15 dakikanın üstüne
+  çıkarıyor, Cloudflare yayını bekleme sınırını aşıp düşüyordu). Tarayıcı testi il çapalarını okumadan önce haritanın
+  boşa çıkmasını (`data-bosta`) bekler (yüklü makinede sabit bekleme yetmiyor, test ara sıra düşüyordu). Testler:
+  `fetret-motor.test.mjs` ("ilk yıl amanı", "zindandan kaçış"), `fetret-arayuz-v2.test.mjs` ("otomatik kayıt",
+  "sürgün danışmanı").
 - **Cila turu 1 (19 Aralık 2026):** oyun baştan bir oyuncu gözüyle oynandı; bulunan kusurlar. **Ortak canlılık katmanı
   (FETRET profili, `public/games/shared/canlilik/fetret.js`):** sayı rozetleri düğmenin ortasından çıkıyordu (meşruiyet
   düğmesi başlığın dörtte biri: rozetler ilgisiz yerlerde uçuşuyordu), artık sayının kendisinden çıkar; kar, yaprak ve

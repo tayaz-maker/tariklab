@@ -30,12 +30,12 @@ export { MESRUIYET, MESRUIYET_ADI, SEHZADELER, ETIKETLER, BECERILER, BECERI_ADI,
 export { TUR_SAYISI, MEVSIMLER, BASLANGIC_YILI, turBilgisi, turAdi, tarihtenTura } from "./takvim.js";
 export { OYUN_KIMLIGI, DURUM_SURUMU, MODLAR, AKIS, klon, yasayanlar, serbestler, bolgeleri, beyPayi, hamGelir, insanGucu, gucPuani, gucPayi, servetPayi, mesruiyetOrtalamasi, taraftarlar, makamSahibi, makamBecerisi, ahitBul, kusatmasi, icerde, ittifakli, siyasetCarpani, musaYolda, ilGeliri, ilVerimi } from "./durum.js";
 export { ESIK, sadakatDokumu, sadakatHedefi, erisir, bogazAcik, gemiDostu } from "./sadakat.js";
-export { KAN_BEDELI, FETVA_ESIGI, MERHAMET, TARIHI_FAIL, TARIHI_OLAY, VARIS, varisAdayi, sehzadeAdi, fetvaEsigi, olumEtiketi, iddiaciSuruyor, esirOngorusu } from "./kardes.js";
+export { ILK_YIL_AMANI, KAN_BEDELI, FETVA_ESIGI, MERHAMET, TARIHI_FAIL, TARIHI_OLAY, VARIS, varisAdayi, sehzadeAdi, fetvaEsigi, olumEtiketi, iddiaciSuruyor, esirOngorusu } from "./kardes.js";
 export { EN_AZ_SEFER_ASKERI, DURUSLAR, DURUS_ADI, AHIT_BOZMA, muharebeGucu, garnizonGucu, seferHedefleri, intikalHedefleri, intikalYollari, orduEmriPayi, INTIKAL_MENZILI, seferTahmini, yurtCarpani, tehditler, teslimOlacaklar, himayeMerkezi, kaleArdinda, HIMAYE, SEFER_MENZILI } from "./savas.js";
 export { tertipTanimi, tertipBeklemesi, casusVar, casusRaporu, tertipHizi, kesifOlasiligi, tertipBasariOlasiligi, tertipSecenekleri, tertipMetni, tertipIletisi, sucOrtaklari } from "./tertip.js";
 export { NIYET, SEFER_ONGORU, kardesNiyeti, seferOngorusu } from "./ongoru.js";
 export { AHIT_SURESI, AHIT_ADI, AHIT_KURALI, ahitDegerlendir, ahitleri, ittifakOrtagi, ahitCikariBitti } from "./ahit.js";
-export { DIVAN, divanArtisi, MALIYET, SALMA_CARPANI, kararBedeli, beklemeKalan, divanYeter, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduHarcanan, orduTavani, askerKotasi, REHINE_TARAFTARI, TARAFTAR_BOLUGU, CAGRI, cagriBeyleri } from "./eylemler.js";
+export { DIVAN, divanArtisi, KACIS, MALIYET, SALMA_CARPANI, kararBedeli, beklemeKalan, divanYeter, eylemMetni, eylemAyni, eylemBedeli, kalanEp, orduHakki, orduHarcanan, orduTavani, askerKotasi, REHINE_TARAFTARI, TARAFTAR_BOLUGU, CAGRI, cagriBeyleri } from "./eylemler.js";
 export { EKONOMI, UCRETLI, gelirDokumu, giderDokumu, dengeDestegi, ucretliSayisi, ucretliBedeli } from "./ekonomi.js";
 export { KART_OLASILIGI, TEKRAR_ARASI, uygunKartlar, kartSecenekleri, olayUygun } from "./kartlar.js";
 export { ETKEN_ALANLARI, OLAY, etkenCarpani, etkenEkle, etkenleri, etkenToplami, gunlukOlasilik, toplamOlasilik, olayOlasiligi, olayTavani, olayTohumu } from "./olay.js";

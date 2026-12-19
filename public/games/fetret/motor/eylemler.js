@@ -49,6 +49,8 @@ export function cagriBeyleri(durum, veri, p) {
 
 /** Rehinenin (emanet) gizlice topladığı taraftar: akçe istemez (haber ağızdan ağıza gider), mevsimde bir kez, bu kadar bölük. */
 export const REHINE_TARAFTARI = 2;
+/** Zindandan kaçış: taban olasılık, her başarısız denemenin eklediği pay ve tavan. */
+export const KACIS = { taban: 0.15, denemePayi: 0.08, tavan: 0.75 };
 /** Sürgünün bir divan eylemiyle topladığı taraftar (bölük). */
 export const TARAFTAR_BOLUGU = 4;
 export const SALMA_CARPANI = { olagan: 1.2, agir: 2.0 };
@@ -727,11 +729,15 @@ export function eylemUygulaIc(durum, veri, p, eylem) {
     case "kacis": {
       kayit.kacis = true;
       const tutan = s.tutan;
-      const olasilik = 0.15 + (durum.sehzadeler[tutan].mesruiyet.halk < 40 ? 0.1 : 0) + veri.sehzade[p].beceri.entrika * 0.01;
+      // Her başarısız deneme sonrakini kolaylaştırır (tutsak nöbet düzenini öğrenir): zindan yıllarca süren bir
+      // bekleyişe dönmez (ölçümde oyuncunun iki buçuk yıl "kaçmayı dene"den başka iş yapamadığı oyunlar vardı, K-128).
+      const deneme = s.kacisDenemesi ?? 0;
+      const olasilik = Math.min(KACIS.tavan, KACIS.taban + (durum.sehzadeler[tutan].mesruiyet.halk < 40 ? 0.1 : 0) + veri.sehzade[p].beceri.entrika * 0.01 + deneme * KACIS.denemePayi);
       if (sans(durum, olasilik)) {
         zindandanKac(durum, veri, p, tutan);
         sonuc.basari = true;
       } else {
+        s.kacisDenemesi = deneme + 1;
         sonuc.basari = false;
         yaz("kacis", ileti("g.kacis.basarisiz", { kim: ad }));
       }
