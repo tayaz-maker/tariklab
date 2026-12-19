@@ -575,13 +575,21 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
   }
 }
 
-/** En yüksek puanlı divan eylemini seçer; kayda değer bir şey yoksa null. */
-export function yzDivanEylemi(durum, veri, p) {
+/** Divan eyleminin kimliği: aynı gün aynı elçiliğin ikinci kez seçilmemesi için. */
+export const eylemAnahtari = (e) => [e.tip, e.guc ?? "", e.tur ?? "", e.hedef ?? "", e.uye ?? ""].join(":");
+
+/**
+ * En yüksek puanlı divan eylemini seçer; kayda değer bir şey yoksa null. `haric`: o gün zaten yapılmış elçilikler
+ * (anahtarları). Elçilik aynı gün aynı kata ikinci kez gitmez: puanı değişmediği için Divan Gücü yettikçe ikinci hediye
+ * de seçiliyordu (aynı gün iki "Venedik katına hediyeli elçi" haberi, iki kez bedel).
+ */
+export function yzDivanEylemi(durum, veri, p, haric = null) {
   let en = null;
   let enPuan = 4;
   const baglam = divanBaglami(durum, veri, p);
   for (const e of gecerliEylemler(durum, veri, p)) {
     if (veri.karar[e.tip].sinif !== "divan") continue;
+    if (haric?.has(eylemAnahtari(e))) continue;
     const puan = divanPuani(durum, veri, p, e, baglam) + talepPrimi(durum, veri, p, e) + zarAralik(durum, 0, 4);
     if (puan > enPuan) {
       enPuan = puan;

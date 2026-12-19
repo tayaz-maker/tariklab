@@ -90,6 +90,14 @@
   height: 0;
 }
 
+/* Canlı katman: ekran boyunda, dönüşümsüz; her karede görünüme göre çizilir (harita-tuval.js "canlı katman"). Tıklanmaz. */
+.ht-canli {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
 .ht-katman {
   position: absolute;
   left: 0;

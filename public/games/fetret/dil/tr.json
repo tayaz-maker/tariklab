@@ -527,6 +527,7 @@
   "v2.rehine.karar": "Önce önündeki kararı ver; taraftar işi ondan sonra açılır.",
   "v2.rehine.dolu": "Şimdilik yapılacak başka iş yok: {n} bölük seni bekliyor. Günü ilerlet.",
   "v2.tepki.dusus": "{alan} nezdinde itibarın düştü ({n}).",
+  "v2.bildirim.haritada": "{metin} (haritada göster)",
   "v2.tepki.artis": "{alan} nezdinde itibarın arttı ({n}).",
   "v2.tepki.neden": "Sebep: {neden}.",
   "v2.menu.hakkinda": "Hakkında",

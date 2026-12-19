@@ -385,8 +385,10 @@ function notKur(H) {
  * odakla(il), darEkranAcilisi(il), sahne() (testler için çizilenlerin dökümü).
  * olaylar: { ilSec(id), ulkeSec(id), ilIpucu(id) -> Node, ulkeIpucu(id) -> Node, ipucuGoster?(capa), ipucuBirak?(),
  * ipucuSabitle?(capa) }
+ * zaman: () => ({ gun, akiyor }) — canlı katman için (gün kesirli: yürüyen ordu iki gün arasında da kayar). Yoksa
+ * katman yalnız son durumun gününü kullanır, saat akmıyor sayılır.
  */
-export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilAsil = null, yerel = "tr" }) {
+export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilAsil = null, yerel = "tr", zaman = null }) {
   const H = HARITA ?? yedek;
   // Harita yazılarının çevirisi (v2, İngilizce ve Lehçe): `adlar` Türkçe addan çeviriye sözlüktür (denizler, ülkeler,
   // adalar, şehirler, limanlar); sözlükte olmayan ad Türkçe kalır. `ilAsil` ilin Türkçe kısa adıdır: il ile merkez
@@ -544,9 +546,14 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   // örtmediği kenarlarda görünür (kara boyasız, beyaz kalmaz). Keskin tuval mattır (deniz beyaz), kabayı örter.
   const kaba = katmanKur("kaba", 0, 0, (q) => siyasiAdimlari(q), { sabit: true });
   const katmanlar = [ust, siyasi, kaba];
+  // Canlı katman (aşağıda, "canlı katman"): üst katmanın üstünde, ekran boyunda; yürüyüş, fetih, savaş efektleri.
+  const canliTuval = hEl("canvas", { className: "ht-canli", ariaHidden: "true" });
+  const canliC = canliTuval.getContext("2d");
+  // yuruyus: yoldaki ordular; kusatma: kuşatılan iller; efekt: süren efektler; gunlukBoyu: okunan günlük kaydı sayısı.
+  const canli = { durum: null, yuruyus: [], kusatma: [], efekt: [], gunlukBoyu: -1, gun: -1, sahip: {}, kare: 0, sonCizim: 0, kirli: true };
   // Siyasi boya döşemelerle çarpılır (CSS mix-blend-mode); çarpım sarmalayıcıdadır, içindeki tuvaller olağan karışır.
   const siyasiKap = hEl("div", { className: "ht-siyasi-kap", ariaHidden: "true" }, kaba.kap, siyasi.kap);
-  kok.append(dosemeKap, siyasiKap, ust.kap, capaKap);
+  kok.append(dosemeKap, siyasiKap, ust.kap, canliTuval, capaKap);
   const siyasiKirlet = () => {
     siyasi.surum++;
     kaba.surum++;
@@ -599,6 +606,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     if (yeni.x === g.x && yeni.y === g.y && yeni.w === g.w) return;
     g = yeni;
     gorunumKirli = true;
+    canliIste();
     if (hareket) {
       sonHareket = performance.now();
       clearTimeout(durulmaZamani);
@@ -1054,10 +1062,15 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       const x = durum.sehzadeler[p];
       if (x.hayatta && x.durum === "hukumdar" && x.konum) (ildeki[x.konum] ??= []).push(p);
     }
+    // Yürüyen ordu (çıkış ve varış ili haritada) kendi ilinde çizilmez: canlı katman onu yolda, günün payıyla kaydırır.
+    const yolda = (p) => {
+      const y = durum.sehzadeler[p]?.yuruyus;
+      return Boolean(y?.nereden && H.iller[y.nereden] && H.iller[y.hedef]);
+    };
     for (const [il, liste] of Object.entries(ildeki)) {
       if (!H.iller[il]) continue;
       const [x, y] = merkezNoktasi(il);
-      orduDizisi(liste, x, y, (p) => ({ p, il, asker: Math.round(durum.sehzadeler[p].asker), oyuncu: p === durum.oyuncu }));
+      orduDizisi(liste, x, y, (p) => ({ p, il, asker: Math.round(durum.sehzadeler[p].asker), oyuncu: p === durum.oyuncu, yolda: yolda(p) }));
     }
     const saraydaki = {};
     for (const p of veri.sehzadeSirasi) {
@@ -1070,7 +1083,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       orduDizisi(liste, u.etiket[0], u.etiket[1] + 30, (p) => ({ p, saray, surgun: true, asker: null }));
       um.konuk.push(saray);
     }
-    um.ordu = orduIsaretleri.filter((o) => o.tur === "ordu").map((o) => [o.p, o.il ?? o.saray, o.asker, o.dx]);
+    um.ordu = orduIsaretleri.filter((o) => o.tur === "ordu").map((o) => [o.p, o.il ?? o.saray, o.asker, o.dx, o.yolda ? 1 : 0]);
     for (const p of veri.sehzadeSirasi) {
       const y = durum.sehzadeler[p].yuruyus;
       if (!y || !y.nereden || !H.iller[y.nereden] || !H.iller[y.hedef]) continue;
@@ -1099,6 +1112,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
 
     SM = sm;
     UM = um;
+    canliGuncelle(durum);
     const imza = { siyasi: JSON.stringify(sm), ust: JSON.stringify(um) };
     if (imza.siyasi !== sonImza.siyasi) siyasiKirlet();
     if (imza.ust !== sonImza.ust) ustKirlet();
@@ -2310,7 +2324,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     // Ordular ve kuşatmalar (ekranda sabit boy; aynı ilde yan yana). Kuşatma halkası orduların altında.
     const sirali = [...orduIsaretleri.filter((o) => o.tur === "kusatma"), ...orduIsaretleri.filter((o) => o.tur === "kol"), ...orduIsaretleri.filter((o) => o.tur === "ordu")];
     for (const o of sirali) {
-      if (!gorunuyor(o.x, o.y, 80 * k)) continue;
+      if (o.yolda || !gorunuyor(o.x, o.y, 80 * k)) continue;
       adim(3.5, () => {
         isarette(o);
         c.globalAlpha = 1;
@@ -2952,6 +2966,328 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   gozlem.observe(kap);
   for (const el of engelOgeleri) gozlem.observe(el);
 
+  // ---------------------------------------------------------------- canlı katman
+  /*
+   * Haritanın üstünde ekran boyunda hafif bir tuval. Saat akarken harita kıpırdar:
+   *   - Yürüyen ordular (bütün şehzadelerin) kendi ilinde değil, yolda çizilir; günün payıyla kayar, ardında toz kalkar.
+   *     Oyuncuyla ilgisiz yürüyüşün kalan yolu da kesikli çizgiyle görünür (rakibin nereye gittiği okunur).
+   *   - İl düşünce yeni sahibinin renginde halka yayılır, sancağı dikilir; savaşta kılıçlar çakışır, kıvılcım saçılır;
+   *     akın ve yağmada kor, isyanda kızıl halka; kuşatılan il nabız atar.
+   * Efektler günlüğe yeni düşen, oyuncunun görebildiği kayıtlardan çıkar (yükleme ya da yeni oyun efekt patlatmaz).
+   * Katman durumu değiştirmez ve tıklanmaz; yalnız bir şey kıpırdarken kare ister. Az hareket tercihinde yürüyen ordu
+   * yerinde durur (günün payıyla), efekt ve nabız çizilmez.
+   */
+  const CANLI_SURE = { fetih: 1900, muharebe: 2300, akin: 1900, isyan: 2100, isaret: 1700 };
+  const CANLI_EN_COK_EFEKT = 12;
+  const CANLI_EFEKT_OLC = 1.35; // efektler ordu işaretinden iri: kalabalık haritada göz kaçırmasın
+  const CANLI_GECIKME_GUN = 3; // daha eski kayıtlar (yükleme, toplu haber) haritada patlamaz
+  const CANLI_KARE_MS = 33; // yalnız yürüyüş ve nabız varken ~30 kare/sn yeter
+  const KOR = "#d8742a";
+  const KIZIL = "#b3261e";
+  const azHareketTercihi = () => azHareket() || document.documentElement.dataset.hareket === "az";
+  const kosul = (x) => Math.max(0, Math.min(1, x));
+  const yavaslayan = (x) => 1 - (1 - x) ** 3;
+
+  /** Günlük kaydının haritadaki efekti: [tür, il, kim] ya da null. */
+  function kayitEfekti(g) {
+    const il = g.veri?.bolge ?? g.veri?.rapor?.bolge ?? null;
+    if (!il || !H.iller[il]) return null;
+    if (g.tip === "il_dustu" || g.tip === "disguc_fetih") return ["fetih", il, g.kim];
+    if (g.tip === "sefer" || g.tip === "hucum") return ["muharebe", il, g.kim];
+    if (g.tip === "disguc_akin" || g.tip === "capul") return ["akin", il, g.kim];
+    if (g.tip === "isyan") return ["isyan", il, g.kim];
+    return null;
+  }
+
+  function efektEkle(tur, il, kim, gecikme = 0) {
+    const [x, y] = merkezNoktasi(il);
+    canli.efekt.push({ tur, il, kim, x, y, t0: performance.now() + gecikme, sure: CANLI_SURE[tur] });
+    while (canli.efekt.length > CANLI_EN_COK_EFEKT) canli.efekt.shift();
+  }
+
+  function canliGuncelle(durum) {
+    const oncekiGun = canli.gun;
+    canli.durum = durum;
+    canli.gun = durum.gun ?? durum.tur ?? 0;
+    // Yeni günlük kayıtları: oyun ilerlediyse (yükleme ya da yeni oyun değil) efekt olur.
+    const gunluk = durum.gunluk ?? [];
+    const ilerledi = canli.gunlukBoyu >= 0 && gunluk.length >= canli.gunlukBoyu && canli.gun >= oncekiGun && canli.gun - oncekiGun <= 30;
+    if (ilerledi && !azHareketTercihi()) {
+      const yerler = new Set();
+      for (const g of gunluk.slice(canli.gunlukBoyu)) {
+        if (g.gizli && g.kim !== durum.oyuncu) continue;
+        if ((g.g ?? canli.gun) < canli.gun - CANLI_GECIKME_GUN) continue;
+        const e = kayitEfekti(g);
+        if (!e) continue;
+        const [tur, il, kim] = e;
+        // Aynı ilde savaştan sonra fetih: sancak kılıçlar çakıştıktan sonra dikilir.
+        const gecikme = tur === "fetih" && yerler.has(`muharebe:${il}`) ? 700 : 0;
+        if (yerler.has(`${tur}:${il}`)) continue;
+        yerler.add(`${tur}:${il}`);
+        efektEkle(tur, il, kim, gecikme);
+      }
+      // Günlüğe "il düştü" diye yazılmayan el değiştirme (meydan savaşıyla alınan merkez, teslim): sahip farkından.
+      for (const id of veri.bolgeSirasi) {
+        const yeni = durum.bolgeler[id]?.sahip ?? null;
+        if (!yeni || yeni === canli.sahip[id] || !H.iller[id] || yerler.has(`fetih:${id}`)) continue;
+        yerler.add(`fetih:${id}`);
+        efektEkle("fetih", id, yeni, yerler.has(`muharebe:${id}`) ? 700 : 0);
+      }
+    }
+    canli.sahip = Object.fromEntries(veri.bolgeSirasi.map((id) => [id, durum.bolgeler[id]?.sahip ?? null]));
+    canli.gunlukBoyu = gunluk.length;
+    canli.yuruyus = [];
+    for (const p of veri.sehzadeSirasi) {
+      const x = durum.sehzadeler[p];
+      const y = x?.yuruyus;
+      if (!x?.hayatta || !y?.nereden || !H.iller[y.nereden] || !H.iller[y.hedef]) continue;
+      const [x1, y1] = merkezNoktasi(y.nereden);
+      const [x2, y2] = merkezNoktasi(y.hedef);
+      const cikis = y.cikis ?? canli.gun;
+      const varis = Math.max(cikis + 1, y.varis ?? cikis + 1);
+      // Oyuncunun ordusunun ya da oyuncunun iline yürüyenin oku üst katmanda zaten var; ötekilerin yolu burada çizilir.
+      const okVar = p === durum.oyuncu || durum.bolgeler[y.hedef]?.sahip === durum.oyuncu;
+      canli.yuruyus.push({ p, x1, y1, x2, y2, cikis, varis, asker: Math.round(x.asker), oyuncu: p === durum.oyuncu, yol: !okVar });
+    }
+    canli.kusatma = Object.keys(durum.kusatmalar ?? {}).filter((il) => H.iller[il]).map((il) => merkezNoktasi(il));
+    canli.kirli = true;
+    canliIste();
+  }
+
+  function canliIste() {
+    if (!canli.kare) canli.kare = requestAnimationFrame(canliKare);
+  }
+
+  function canliKare(t) {
+    canli.kare = 0;
+    if (!canliTuval.isConnected || !W || !Y) return;
+    const z = zaman?.() ?? null;
+    const akiyor = Boolean(z?.akiyor);
+    const az = azHareketTercihi();
+    canli.efekt = canli.efekt.filter((e) => t - e.t0 < e.sure);
+    if (az) canli.efekt.length = 0;
+    const kipirdiyor = canli.efekt.length > 0 || (akiyor && (canli.yuruyus.length > 0 || (!az && canli.kusatma.length > 0)));
+    const gorunumOynuyor = Boolean(animasyon) || t - sonHareket < DURULMA_MS + 40;
+    const seyrek = !canli.efekt.length && !gorunumOynuyor && !canli.kirli && t - canli.sonCizim < CANLI_KARE_MS;
+    if (!seyrek) {
+      canliCiz(t, z, az);
+      canli.sonCizim = t;
+      canli.kirli = false;
+    }
+    if (kipirdiyor || gorunumOynuyor) canli.kare = requestAnimationFrame(canliKare);
+  }
+
+  function canliCiz(t, z, az) {
+    const pw = Math.max(1, Math.round(W * dpr));
+    const ph = Math.max(1, Math.round(Y * dpr));
+    if (canliTuval.width !== pw || canliTuval.height !== ph) {
+      canliTuval.width = pw;
+      canliTuval.height = ph;
+      canliTuval.style.width = `${W}px`;
+      canliTuval.style.height = `${Y}px`;
+    }
+    const c = canliC;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, pw, ph);
+    const durum = canli.durum;
+    if (!durum) return;
+    const { olc, bx, by } = yerlesim();
+    const sc = olc / Math.max(0.35, Math.min(olc, 3)); // işaretlerin ekrandaki ölçeği (üst katmandaki gibi)
+    const ekran = (x, y) => [bx + (x - g.x) * olc, by + (y - g.y) * olc];
+    const gorunur = (sx, sy, pay = 90) => sx > -pay && sx < W + pay && sy > -pay && sy < Y + pay;
+    const yer = (sx, sy, o = sc) => c.setTransform(dpr * o, 0, 0, dpr * o, sx * dpr, sy * dpr);
+    const kagit = css(J["renk-kagit"]);
+    const murekkep = css(J["renk-murekkep"]);
+    const yaldiz = css(YALDIZ);
+    const gun = z?.gun ?? canli.gun;
+    const akiyor = Boolean(z?.akiyor);
+    c.lineJoin = "round";
+    c.lineCap = "round";
+
+    // Kuşatma nabzı: saat akarken kuşatılan ilin halkası dışa doğru atar.
+    if (akiyor && !az) {
+      const ph_ = (t % 1400) / 1400;
+      for (const [x, y] of canli.kusatma) {
+        const [sx, sy] = ekran(x, y);
+        if (!gorunur(sx, sy)) continue;
+        yer(sx, sy);
+        c.globalAlpha = 0.55 * (1 - ph_);
+        c.beginPath();
+        c.arc(0, 0, 14 + 16 * yavaslayan(ph_), 0, Math.PI * 2);
+        c.lineWidth = 2.4;
+        c.strokeStyle = css(J["renk-sangar"]);
+        c.stroke();
+      }
+    }
+
+    // Yürüyen ordular.
+    for (const y of canli.yuruyus) {
+      const f = kosul((gun - y.cikis) / (y.varis - y.cikis));
+      const [ax, ay] = ekran(y.x1, y.y1);
+      const [bx2, by2] = ekran(y.x2, y.y2);
+      const [sx, sy] = [ax + (bx2 - ax) * f, ay + (by2 - ay) * f];
+      const rc = css(renk(y.p));
+      if (y.yol) {
+        // Kalan yol: kesikli çizgi, varışta küçük ok.
+        yer(0, 0, 1);
+        c.globalAlpha = 0.75;
+        c.setLineDash([7 * sc, 5 * sc]);
+        c.lineDashOffset = akiyor && !az ? -((t / 60) % (12 * sc)) : 0;
+        c.beginPath();
+        c.moveTo(sx, sy);
+        c.lineTo(bx2, by2);
+        c.lineWidth = 4 * sc;
+        c.strokeStyle = kagit;
+        c.stroke();
+        c.lineWidth = 2 * sc;
+        c.strokeStyle = rc;
+        c.stroke();
+        c.setLineDash([]);
+        c.lineDashOffset = 0;
+      }
+      if (!gorunur(sx, sy)) continue;
+      const yon = Math.atan2(by2 - ay, bx2 - ax);
+      const yuruyor = akiyor && !az && f < 1;
+      // Toz: ordunun ardında, yürüyüş yönünün tersinde sönen küçük bulutlar.
+      if (yuruyor) {
+        for (let i = 0; i < 3; i++) {
+          const a = ((t / 520 + i / 3) % 1 + 1) % 1;
+          const geri = (8 + 16 * a) * sc;
+          yer(sx - Math.cos(yon) * geri, sy - Math.sin(yon) * geri + 2 * sc);
+          c.globalAlpha = 0.32 * (1 - a);
+          c.beginPath();
+          c.arc(0, 0, 3 + 4 * a, 0, Math.PI * 2);
+          c.fillStyle = "#b79f74";
+          c.fill();
+        }
+      }
+      const salinim = yuruyor ? Math.sin(t / 110) * 1.3 : 0;
+      yer(sx, sy);
+      c.translate(0, -22 + salinim);
+      c.globalAlpha = 1;
+      c.fillStyle = rc;
+      c.fill(KALKAN);
+      c.lineWidth = 1.4;
+      c.strokeStyle = kagit;
+      c.stroke(KALKAN);
+      sancakIsareti(c, G.GUC[y.p]?.sancak ?? y.p, -8, -10, 16, kagit);
+      c.beginPath();
+      yuvarlakKutu(c, -11, 12, 22, 11, 2);
+      c.fillStyle = kagit;
+      c.fill();
+      c.lineWidth = y.oyuncu ? 1.6 : 0.8;
+      c.strokeStyle = y.oyuncu ? css(J["renk-yaldiz-koyu"]) : murekkep;
+      c.stroke();
+      const yazi = sayi(y.asker);
+      yaziCiz(c, yazi, -yaziGenisligi(yazi, 9.5, 0, "govde600") / 2, 20.6, 9.5, 0, murekkep, null, 0, true);
+    }
+
+    // Efektler.
+    for (const e of canli.efekt) {
+      const ph_ = (t - e.t0) / e.sure;
+      if (ph_ < 0) continue;
+      const [sx, sy] = ekran(e.x, e.y);
+      if (!gorunur(sx, sy, 120)) continue;
+      const rc = e.kim ? css(renk(e.kim)) : murekkep;
+      const eo = sc * CANLI_EFEKT_OLC;
+      const halka = (r0, r1, a, gen, renk_, gec = 0) => {
+        const q = kosul((ph_ - gec) / (1 - gec));
+        if (q <= 0 || q >= 1) return;
+        c.globalAlpha = a * (1 - q);
+        c.beginPath();
+        c.arc(0, 0, r0 + (r1 - r0) * yavaslayan(q), 0, Math.PI * 2);
+        c.lineWidth = gen;
+        c.strokeStyle = renk_;
+        c.stroke();
+      };
+      yer(sx, sy, eo);
+      if (e.tur === "fetih") {
+        c.globalAlpha = 0.45 * (1 - ph_) ** 2;
+        c.beginPath();
+        c.arc(0, 0, 20, 0, Math.PI * 2);
+        c.fillStyle = rc;
+        c.fill();
+        halka(12, 70, 0.95, 4, kagit);
+        halka(12, 70, 0.95, 2.6, rc);
+        halka(10, 48, 0.8, 2, rc, 0.28);
+        // Sancak dikilir: kalkan büyüyerek iner, durur, sonra söner.
+        const buyume = ph_ < 0.22 ? 1.25 * yavaslayan(ph_ / 0.22) : ph_ < 0.32 ? 1.25 - 0.25 * ((ph_ - 0.22) / 0.1) : 1;
+        c.globalAlpha = ph_ > 0.7 ? 1 - (ph_ - 0.7) / 0.3 : 1;
+        c.translate(0, -30 - 10 * (1 - kosul(ph_ / 0.22)));
+        c.scale(buyume, buyume);
+        c.fillStyle = rc;
+        c.fill(KALKAN);
+        c.lineWidth = 1.6;
+        c.strokeStyle = yaldiz;
+        c.stroke(KALKAN);
+        sancakIsareti(c, G.GUC[e.kim]?.sancak ?? e.kim, -8, -10, 16, kagit);
+      } else if (e.tur === "muharebe") {
+        halka(10, 56, 0.9, 3, rc);
+        // Kıvılcımlar.
+        const q = yavaslayan(kosul(ph_ / 0.7));
+        c.globalAlpha = 1 - kosul(ph_ / 0.7);
+        c.lineWidth = 2;
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2 + 0.3;
+          const [r0, r1] = [12 + 26 * q, 18 + 34 * q];
+          c.beginPath();
+          c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+          c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+          c.strokeStyle = i % 2 ? yaldiz : KIZIL;
+          c.stroke();
+        }
+        // Çaprazlanan kılıçlar: önce açılıp çarpışır, sonra söner.
+        const kapan = kosul(ph_ / 0.18);
+        const aci = (Math.PI / 4) * (0.35 + 0.65 * yavaslayan(kapan));
+        const titre = ph_ > 0.18 && ph_ < 0.3 ? Math.sin(t / 18) * 1.5 : 0;
+        c.globalAlpha = ph_ > 0.75 ? 1 - (ph_ - 0.75) / 0.25 : 1;
+        c.translate(titre, -4);
+        c.scale(1.1, 1.1);
+        for (const yon of [-1, 1]) {
+          c.save();
+          c.rotate(yon * aci);
+          c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(0, 12);
+          c.lineTo(0, -14);
+          c.lineWidth = 4.4;
+          c.strokeStyle = murekkep;
+          c.stroke();
+          c.lineWidth = 2;
+          c.strokeStyle = "#e9e4d6";
+          c.stroke();
+          c.beginPath();
+          c.moveTo(-5, 7);
+          c.lineTo(5, 7);
+          c.lineWidth = 2.6;
+          c.strokeStyle = yaldiz;
+          c.stroke();
+          c.restore();
+        }
+      } else if (e.tur === "akin") {
+        halka(8, 50, 0.9, 3.2, KOR);
+        halka(8, 34, 0.7, 2, KIZIL, 0.25);
+        for (let i = 0; i < 7; i++) {
+          const a = (i / 7) * Math.PI * 2;
+          const q = kosul((ph_ - i * 0.04) / 0.8);
+          c.globalAlpha = 0.85 * (1 - q);
+          c.beginPath();
+          c.arc(Math.cos(a) * (8 + 14 * q), Math.sin(a) * (8 + 14 * q) - 22 * q, 2.4 * (1 - q * 0.5), 0, Math.PI * 2);
+          c.fillStyle = i % 2 ? KOR : yaldiz;
+          c.fill();
+        }
+      } else if (e.tur === "isyan") {
+        halka(10, 46, 0.95, 3.4, KIZIL);
+        halka(10, 46, 0.8, 2.4, KIZIL, 0.35);
+      } else if (e.tur === "isaret") {
+        halka(8, 40, 1, 3, yaldiz);
+        halka(8, 40, 0.9, 3, yaldiz, 0.4);
+      }
+    }
+    c.globalAlpha = 1;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
   // ---------------------------------------------------------------- yazı tipi ve ilk resimler
   const ilkResimler = [T.atlas.dosya, ...isaretler.flatMap((i) => (i.cizim ? [i.cizim.dosya] : i.dosya ? [i.dosya] : []))];
   const hazirlik = Promise.all([
@@ -3010,13 +3346,19 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       susler: karaSusleri.map((d) => ({ r: d.r, ad: d.ad, gorunur: susHazir && d.gorunur, ham: [d.x, d.y, d.x + d.w, d.y + d.h], kutu: [...ekran(d.x, d.y), ...ekran(d.x + d.w, d.y + d.h)] })),
       isaretler: isaretler.map((i) => ({ tur: i.tur, il: i.il ?? null, guc: i.guc ?? null, vinyet: i.vinyet ?? null, kale: i.kale ?? null, bayrak: Boolean(i.bayrak && i.bayrakRenk), metin: i.metin ?? null, gorunur: !isaretGizli(i, lod, olc), kutu: isaretKutusu(i), ham: isaretHam(i) })),
       ahitler: ahitIsaretleri.map((o) => ({ q: o.q, kalan: o.kalan, ittifak: o.ittifak, sinir: [sinirGeo[o.sinir].a, sinirGeo[o.sinir].b], kutu: isaretKutusu(o), ham: isaretHam(o) })),
-      ordular: orduIsaretleri.map((o) => ({ tur: o.tur, il: o.il ?? null, saray: o.saray ?? null, p: o.p ?? o.kim ?? null, asker: o.asker ?? null, oran: o.oran ?? null, kutu: isaretKutusu(o), ham: isaretHam(o) })),
+      ordular: orduIsaretleri.map((o) => ({ tur: o.tur, il: o.il ?? null, saray: o.saray ?? null, p: o.p ?? o.kim ?? null, asker: o.asker ?? null, oran: o.oran ?? null, kutu: isaretKutusu(o), ham: isaretHam(o), yolda: Boolean(o.yolda) })),
       sinirlar: SM ? SM.sinir.map((s, i) => ({ a: sinirGeo[i].a, b: sinirGeo[i].b, tur: s.tur, benim: s.benim, yaklasik: Boolean(sinirGeo[i].yaklasik), bant: s.bant.map(Boolean) })) : [],
       iller: SM ? Object.fromEntries(veri.bolgeSirasi.map((id) => [id, { ...SM.il[id], ek: ilYazisi[id].ek.metin, hedef: UM.il[id][5], tehdit: UM.il[id][6] }])) : {},
       altin: UM?.altin.length ?? 0,
       yuruyus: UM?.yuruyus ?? [],
       konuk: UM?.konuk ?? [],
       engeller: sayfaKutulari,
+      canli: {
+        yuruyus: canli.yuruyus.map((y) => ({ p: y.p, yol: y.yol, cikis: y.cikis, varis: y.varis })),
+        efekt: canli.efekt.map((e) => `${e.tur}:${e.il}`),
+        kusatma: canli.kusatma.length,
+        tuval: [canliTuval.width, canliTuval.height],
+      },
     };
   }
   kok.__sahne = sahne;
@@ -3043,6 +3385,22 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       const v = varilacak();
       if (v.w >= gw) return;
       canlandir({ ...v, x: x - v.w / 2, y: y - v.h / 2 });
+    },
+    /** Haberin yeri: harita ili ortaya alır (uzaksa iki kat yaklaşır) ve ilde yaldız halka atar. */
+    goster: (il) => {
+      if (!H.iller[il]) return;
+      const [x, y] = H.iller[il].etiket;
+      const v = varilacak();
+      const w = Math.max(enKucuk(), Math.min(v.w, gw / 2));
+      const h = (w * gh) / gw;
+      canlandir({ x: x - w / 2, y: y - h / 2, w, h }, 320);
+      if (!azHareketTercihi()) efektEkle("isaret", il, null, 250);
+      canliIste();
+    },
+    /** Saat başladı ya da durdu: canlı katman kare istemeye başlar ya da son kareyi çizip durur. */
+    zamanDegisti: () => {
+      canli.kirli = true;
+      canliIste();
     },
     sahne,
   };

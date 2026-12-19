@@ -1988,3 +1988,80 @@ html[data-hareket="az"] *::after {
   gap: 0 var(--bosluk-2);
   margin: 0;
 }
+
+/* ===================================================================== zaman akışı */
+/* Saat duruyor ve önünde engel yok: oynat düğmesi yaldızla nabız atar (oyuncu zamanı akıtabileceğini görür). Az
+   hareket tercihinde nabız yok, düğme durgun yaldız kenarla kalır. */
+.v2-oynat[data-bekliyor="true"] {
+  border-color: var(--renk-yaldiz);
+  animation: v2-oynat-nabiz 2.4s ease-in-out infinite;
+}
+
+@keyframes v2-oynat-nabiz {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(201 162 74 / 0);
+  }
+
+  50% {
+    box-shadow: 0 0 0 0.3rem rgb(201 162 74 / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-oynat[data-bekliyor="true"] {
+    animation: none;
+    box-shadow: 0 0 0 0.15rem rgb(201 162 74 / 0.55);
+  }
+}
+
+/* Yeri olan haber balonu: dokununca harita o ile kayar. Solunda haberin sahibinin renginde nokta ve kenar. */
+.v2-bildirim-yer {
+  --v2-bildirim-renk: var(--cerceve-yaldiz);
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+  width: 100%;
+  min-height: var(--dokunma);
+  border-inline-start: 0.3rem solid var(--v2-bildirim-renk);
+  font: inherit;
+  font-size: var(--boy-kucuk);
+  text-align: start;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.v2-bildirim-yer:hover {
+  border-color: var(--renk-yaldiz);
+  border-inline-start-color: var(--v2-bildirim-renk);
+}
+
+.v2-bildirim-yer:focus-visible {
+  outline: none;
+  box-shadow: var(--odak-halka);
+}
+
+.v2-bildirim-nokta {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--v2-bildirim-renk);
+  box-shadow: 0 0 0 1px var(--zemin-koyu), 0 0 0 2px var(--cerceve-yaldiz);
+}
+
+.v2-bildirim-yer[data-kim="suleyman"] {
+  --v2-bildirim-renk: var(--sehzade-suleyman);
+}
+
+.v2-bildirim-yer[data-kim="mehmed"] {
+  --v2-bildirim-renk: var(--sehzade-mehmed);
+}
+
+.v2-bildirim-yer[data-kim="musa"] {
+  --v2-bildirim-renk: var(--sehzade-musa);
+}
+
+.v2-bildirim-yer[data-kim="isa"] {
+  --v2-bildirim-renk: var(--sehzade-isa);
+}

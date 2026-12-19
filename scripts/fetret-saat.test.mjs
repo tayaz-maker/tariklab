@@ -351,7 +351,7 @@ test("çark: kayıt yalnız kalıcı ayarları taşır; yüklenen oyun duraklam�
 const { M, veri } = await import("./fetret-veri.mjs");
 const { seferHedefleri, yuruyusBaslat } = await import("../public/games/fetret/motor/savas.js");
 const { RAKIP_GUNU, RAKIP_ARDIL, rakipGunu } = await import("../public/games/fetret/motor/tur.js");
-const { hazirOyun, kararlariKapat, mevsimGecir, degismezler } =
+const { hazirOyun, kararlariKapat, mevsimGecir, degismezler, olaysiz } =
   await import("./fetret-test-yardimci.mjs");
 const { gundenTura, gunNedenleri, mevsimIzi, turBasiGunu, turSonGunu } =
   await import("../public/games/fetret/motor/cekirdek/mevsim-koprusu.js");
@@ -496,8 +496,8 @@ test("gün motoru: saatle (akan zaman ve tur tur) oynanan oyun aynı sonuca var�
 });
 
 test("gün motoru: gelir ve gider her ayın 1'inde, mevsimlik tutarın üçte biri olarak işlenir", () => {
-  // Tohum, ilk mevsimde oyuncuya rastgele olay çıkmayan bir tohumdur (olay hazineyi oynatır, ölçümü bozar).
-  let d = hazirOyun({ sehzade: "mehmed", mod: "tarihi", tohum: "ay-ekonomi-2" });
+  // Oyuncuya ilk mevsimde rastgele olay gelmez (olay hazineyi oynatır, ölçümü bozar).
+  let d = olaysiz(M.klon(hazirOyun({ sehzade: "mehmed", mod: "tarihi", tohum: "ay-ekonomi-2" })));
   const p = d.oyuncu;
   const net = M.gelirDokumu(d, veri, p).toplam - M.giderDokumu(d, veri, p).toplam;
   const bas = d.sehzadeler[p].akce;

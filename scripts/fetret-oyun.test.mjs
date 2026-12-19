@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { M, MODLAR, SEHZADELER, veri } from "./fetret-veri.mjs";
-import { degismezler, hazirOyun, kararlariKapat, rastgeleOyun, tekrarSorunlari } from "./fetret-test-yardimci.mjs";
+import { degismezler, hazirOyun, kararlariKapat, olaysiz, rastgeleOyun, tekrarSorunlari } from "./fetret-test-yardimci.mjs";
 import { turBasi } from "../public/games/fetret/motor/tur.js";
 
 const KOK = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -161,7 +161,9 @@ test("rakip yapay zekâ: cephe seçer, yürür, kuşatır, yardıma koşar, tert
     for (const mod of MODLAR) {
       // Akın gibi seyrek işler her tohumda çıkmaz; takım, hepsinin görüldüğü tohumlardan seçilmiştir.
       // (Aralık 2026: açılış olayları ve Timur elçisinin kışa alınması zar dizisini kaydırdı; 4 yerine 2.)
-      for (const i of [0, 2]) {
+      // (18 Aralık 2026: oyuncunun olay tavanı ve elçi düzeltmesi dizileri yine kaydırdı. Rakip akını 8 oyunda bir
+      // görülür: 0-4 tohumlarında 0, 1, 0, 1, 0. Takım 0, 1, 3; akın iki tohumda.)
+      for (const i of [0, 1, 3]) {
         const d = M.botOyunu(veri, { sehzade, mod, tohum: `rakip-${i}` });
         oyun++;
         // Yalnız rakiplerin (oyuncu olmayan şehzadelerin) işleri sayılır.
@@ -225,7 +227,8 @@ test("zorluk düzeyleri: üçü de baştan sona oynanır; zorluk geliri değişt
 
 test("Kırşehir zinciri (oyuncu Mehmed, tarihî mod): anlaşma, Musa'yı salıverme, İsfendiyar'a mektup, sonra geçiş", () => {
   // 1409 ilkbaharına atlanmış sınama durumu: kardeşler hayatta, Musa Germiyan'da konuk.
-  let d = M.klon(hazirOyun({ sehzade: "mehmed", mod: "tarihi", tohum: "zincir" }));
+  // Oyuncuya rastgele olay gelmez: olay saati mevsim ortasında durdurur, zincirin takvimini kaydırır.
+  let d = olaysiz(M.klon(hazirOyun({ sehzade: "mehmed", mod: "tarihi", tohum: "zincir" })));
   d.bayraklar.timurAnadoluda = false;
   d.bayraklar.timurHayatta = false;
   d.bayraklar.bayezidOldu = true;

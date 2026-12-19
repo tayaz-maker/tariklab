@@ -17,6 +17,8 @@ import { iletiCevir as hamIletiCevir, m, mVar } from "./metin.js";
 
 /** Saat tercihleri eski arayüzle aynı anahtarda durur (gün dışında: gün oyun kaydındadır). */
 const SAAT_ANAHTARI = "tariklab.fetret.saat";
+/** Kayıtlı hız ayarı yoksa saat bu kademede açılır. */
+export const VARSAYILAN_HIZ = 2;
 
 /**
  * Motorun yazısız gönderdiği karar seçenekleri (tutsak ve ahit kararları): yazıları kabukta "secenek." önekiyle
@@ -558,7 +560,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
   const dokumCevir = (d) => (d && Array.isArray(d.kalemler) ? { ...d, kalemler: d.kalemler.map(kalemCevir) } : d);
 
   function haberGorunumu(g) {
-    return { zaman: zamanYaz(g.zaman ?? null), gun: g.g ?? null, tip: g.tip ?? null, metin: hamIletiCevir(g.m, g.metin ?? "", { zaman: zamanYaz }), etiket: g.etiket ?? null, kim: g.kim ?? null, rapor: raporKimligi(g) };
+    return { zaman: zamanYaz(g.zaman ?? null), gun: g.g ?? null, tip: g.tip ?? null, metin: hamIletiCevir(g.m, g.metin ?? "", { zaman: zamanYaz }), etiket: g.etiket ?? null, kim: g.kim ?? null, il: g.veri?.bolge ?? g.veri?.rapor?.bolge ?? null, rapor: raporKimligi(g) };
   }
 
   /** Savaş raporu taşıyan günlük kaydının kimliği: gün, il ve saldıran (aynı gün aynı ile iki sefer olmaz). */
@@ -638,7 +640,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       return;
     }
     // v2 yalnız akan saati sürer: eski arayüzde "tur" biçimi seçilmişse Oynat ölü kalırdı.
-    saat = C.saat.saatYukle({ ...saatAyariOku(), bicim: "akan", gun: durum.gun });
+    // Kayıtlı hız yoksa 2 (günde 1 sn): 1. kademe (günde 2 sn) bir mevsimi üç dakikaya yayıyor, oyun durgun görünüyordu.
+    saat = C.saat.saatYukle({ hiz: VARSAYILAN_HIZ, ...saatAyariOku(), bicim: "akan", gun: durum.gun });
     const e = engel();
     if (e) C.saat.nedenleDurdur(saat, e);
   }
@@ -1201,6 +1204,18 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         engel: e,
         ilerlemeBirimi: "gun",
       };
+    },
+
+    /**
+     * Haritanın canlı katmanı için zaman: işlenen gün ve o günün geçen payı (saat akıyorsa yürüyen ordu iki gün
+     * arasında da kayar). Eski motorda gün tamsayıdır, akmaz.
+     */
+    zamanAkisi() {
+      if (!durum) return null;
+      if (!saat || !C) return { gun: durum.gun ?? 0, akiyor: false, gunMs: 0 };
+      const gunMs = C.saat.HIZ_MS[C.saat.gecerliHiz(saat)] || 0;
+      const pay = saat.calisiyor && gunMs ? Math.min(0.999, Math.max(0, saat.birikimMs / gunMs)) : 0;
+      return { gun: durum.gun + pay, akiyor: saat.calisiyor, gunMs };
     },
 
     /** Oynat / duraklat. Eski motorda saat yoktur: false döner. */
