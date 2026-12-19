@@ -39,6 +39,9 @@ function P(
   return { id, name, title, age, home, look: L(look), wake, bed, social, hobbies: hobbies.split(" "), job };
 }
 
+/** The people of the RPG's stories. They live only in Social Engine: the neighbourhood pack other games share keeps the 43 neighbours. */
+export const STORY_CAST = ["nuri", "kaan", "deniz", "cemo", "hasan", "sedat"];
+
 export const PEOPLE: PersonDef[] = [
   P("riza", "Rıza Demirkol", "Rıza Usta", 58, "cay", [2, 5, 0, 12, 1, 2, 9], hm(6), hm(22, 30), 0.9, "bench stroll home fish",
     vendor("çaycı", "w.cay", hm(7), hm(16), ALL, ["cay", "tost", "salep"])),

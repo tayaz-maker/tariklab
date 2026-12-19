@@ -126,6 +126,20 @@ export function createAudio() {
     open: () => tone(520, 0.07, 0.05, "triangle", 1.5),
     close: () => tone(420, 0.06, 0.04, "triangle", 0.7),
     pick: () => tone(660, 0.05, 0.04, "triangle"),
+    /** A blow that lands, and one that is taken. */
+    hit: () => {
+      thud(180, 0.12, 0.5, "lowpass", 1);
+      thud(1400, 0.04, 0.14, "bandpass", 2.5, 0.01);
+    },
+    hurt: () => {
+      thud(90, 0.2, 0.6, "lowpass", 0.9);
+      tone(220, 0.16, 0.05, "sawtooth", -90);
+    },
+    /** The dice: a short rattle, then how it fell. */
+    dice: (ok: boolean) => {
+      for (let i = 0; i < 4; i++) thud(1800 + i * 260, 0.03, 0.1, "bandpass", 4, i * 0.045);
+      tone(ok ? 660 : 300, 0.12, 0.05, "triangle", ok ? 220 : -80, 0.22);
+    },
     coin: () => {
       tone(1320, 0.12, 0.06, "sine");
       tone(1760, 0.2, 0.05, "sine", 0, 0.07);

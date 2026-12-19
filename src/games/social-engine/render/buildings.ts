@@ -199,19 +199,6 @@ export function drawAwning(c: Ctx, a: Awning): void {
 /** How tall a block stands, in pixels. */
 export const heightOf = (b: Building): number => GH + (b.floors - 1) * FLOOR_H + 5;
 
-function fitText(c: Ctx, text: string, cx: number, cy: number, maxW: number, size: number, col: string): void {
-  c.font = `700 ${size}px "Trebuchet MS","Segoe UI",Verdana,sans-serif`;
-  c.textAlign = "center";
-  c.textBaseline = "middle";
-  const w = c.measureText(text).width;
-  c.save();
-  c.translate(cx, cy);
-  if (w > maxW) c.scale(maxW / w, 1);
-  c.fillStyle = col;
-  c.fillText(text, 0, 0.5);
-  c.restore();
-}
-
 // snow lying on the roofs (0..1)
 let ROOF_SNOW = 0;
 export const setRoofSnow = (v: number): void => void (ROOF_SNOW = v);
@@ -672,8 +659,18 @@ export function drawRoomSigns(c: Ctx, id: string): void {
     if (s.z < 10) for (const lx of [X + 3, X + s.w * TS - 4]) line(c, lx, Y, lx, Y - s.z - 2, PAL.woodDark, 1.6);
     rrect(c, X - 1, Y - s.z - hgt - 1, s.w * TS + 2, hgt + 2, 1.5, shade(s.bg, -0.45));
     rrect(c, X, Y - s.z - hgt, s.w * TS, hgt, 1, s.bg);
-    lines.forEach(([text, col], i) => fitText(c, text, X + (s.w * TS) / 2, Y - s.z - hgt + 6 + i * 6.5, s.w * TS - 5, 5.4, col));
   }
+}
+/** The words on a room's boards, for the renderer to write at full resolution: [x, y, w, h, text, colour]. */
+export function roomSignWords(id: string): [number, number, number, number, string, string][] {
+  const out: [number, number, number, number, string, string][] = [];
+  for (const s of ROOM_SIGNS[id] ?? []) {
+    const hgt = 5 + s.lines.length * 6.5,
+      X = px(s.x),
+      Y = py(0, s.y);
+    s.lines.forEach(([text, col], i) => out.push([X + 2, Y - s.z - hgt + 2.6 + i * 6.5, s.w * TS - 4, 6.6, text, col]));
+  }
+  return out;
 }
 
 /** A thin line of the depth a tile is seen at: what the renderer offsets a ground-level ellipse by. */

@@ -9,7 +9,8 @@ import { stepMany } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct } from "../sim/services.ts";
 import { talkChoose, talkEnd, talkStart } from "../sim/player.ts";
-import { ENDINGS, MEETING, STORY_PEOPLE, chanceOf, dueScene, epilogue, isHarsh, setHarsh } from "../sim/story.ts";
+import { ENDINGS, MEETING, STORY_PEOPLE, chanceOf, dueScene, epilogue, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
+import { GOALS, goalMet } from "../sim/goals.ts";
 import { PEOPLE } from "../world/people.ts";
 import { fightAct, fightClose } from "../sim/fight.ts";
 
@@ -94,8 +95,12 @@ test("Nuri amca: a lease read well and a neighbourhood's names save the shop; th
   p.rpg.attr.zihin = 10;
   p.rpg.attr.karizma = 10;
   scene(w, "nuri", "sozlesme");
-  assert.equal(p.story.nuri.at, "nuri2");
+  assert.equal(p.story.nuri.at, "nuri15");
   assert.equal(dueScene(w, w.npcs.find((n) => n.id === "nuri")!), null, "the next scene waits");
+  later(w, "nuri", 11);
+  // the middle scene: the old credit book; what is gathered there is carried to the last scene
+  assert.match(scene(w, "nuri", "yak"), /Babam da böyle derdi/);
+  assert.equal(p.story.nuri.at, "nuri2");
   later(w, "nuri", 11);
   scene(w, "nuri", "pazarlik");
   assert.equal(p.story.nuri.end, "kurtuldu");
@@ -179,12 +184,17 @@ test("Deniz notices: a lie that does not hold drives her away; the truth keeps h
   lie.player.rpg.attr.maske = 1;
   scene(lie, "deniz", "cay");
   later(lie, "deniz", 20);
+  scene(lie, "deniz", "yok");
+  later(lie, "deniz", 20);
   lie.player.body.dep.alkol = 40;
   // a failed lie (Maske 1 against 5 is a 5% chance); retry the world until the roll fails, deterministically
   scene(lie, "deniz", "yalan");
   if (lie.player.story.deniz.end) assert.equal(lie.player.story.deniz.end, "gitti");
   const truth = createWorld(38, "Ece", undefined, true, START);
   scene(truth, "deniz", "sonra");
+  later(truth, "deniz", 20);
+  scene(truth, "deniz", "gezdir");
+  assert.equal(truth.player.story.deniz.at, "deniz2");
   later(truth, "deniz", 20);
   truth.player.body.dep.alkol = 40;
   assert.match(scene(truth, "deniz", "dogru"), /Gitmiyorum/);
@@ -267,4 +277,38 @@ test("a version 9 life is brought forward: the stories begin, the six move in", 
   assert.deepEqual(back.player.story, {});
   stepMany(back, DAY * TPM);
   assert.ok(back.npcs.every((n) => Number.isFinite(n.x) && Number.isFinite(n.y)));
+});
+
+test("the journal says where each story stands and what would move it on; looking does not start a story", () => {
+  const w = createWorld(31, "Ece", undefined, true, START);
+  const p = w.player;
+  // asking the journal about every story leaves the save untouched
+  for (const id of STORY_PEOPLE) storyLine(w, id);
+  for (const n of w.npcs) dueScene(w, n);
+  assert.deepEqual(p.story, {}, "nothing has begun by being looked at");
+  assert.deepEqual(storyLine(w, "nuri").head, "Seni bekliyor.");
+  assert.match(storyLine(w, "nuri").text, /Nuri Amca ile konuş/);
+  assert.equal(storyLine(w, "hasan").head, "Başlamadı.");
+  assert.match(storyLine(w, "hasan").text, /derdi olana/);
+  assert.match(storyLine(w, "sedat").text, /Racon ya da Sokak/);
+  const story = GOALS.find((g) => g.id === "story")!,
+    ended = GOALS.find((g) => g.id === "storyEnd")!;
+  assert.ok(!goalMet(w, story) && !goalMet(w, ended));
+  // a scene played: the journal counts the days, and the street's goal is met
+  scene(w, "nuri", "sozlesme");
+  assert.equal(storyLine(w, "nuri").head, "Sürüyor.");
+  assert.match(storyLine(w, "nuri").text, /yeniden uğra/);
+  assert.ok(goalMet(w, story) && !goalMet(w, ended));
+  // two things prepared (the clause and the credit book) turn Bora Bey away without a roll
+  p.story.nuri.f.law = 1;
+  later(w, "nuri", 11);
+  p.rpg.attr.karizma = 9;
+  assert.match(scene(w, "nuri", "tahsil"), /zarf doldu/);
+  assert.equal(p.story.nuri.f.help, 1);
+  later(w, "nuri", 11);
+  p.rpg.attr.karizma = 0;
+  assert.match(scene(w, "nuri", "pazarlik"), /maddeyi, peşin kirayı, mahallenin gözünü/);
+  assert.equal(p.story.nuri.end, "kurtuldu");
+  assert.equal(storyLine(w, "nuri").head, "Bitti.");
+  assert.ok(goalMet(w, ended));
 });

@@ -11,7 +11,7 @@ import type { Target } from "../sim/player.ts";
 import { PAL, daylight } from "./palette.ts";
 import { type Ctx, GY, TS, box, px, py, ellipse, rrect, rgba } from "./iso.ts";
 import { paintGround, paintFarGround } from "./ground.ts";
-import { AWNINGS, STYLES, type Sprite, backdropStyle, chimneyTop, drawAwning, drawInterior, drawRoomSigns, heightOf, paintBuilding, setRoofSnow } from "./buildings.ts";
+import { AWNINGS, STYLES, type Sprite, backdropStyle, chimneyTop, drawAwning, drawInterior, drawRoomSigns, heightOf, roomSignWords, paintBuilding, setRoofSnow } from "./buildings.ts";
 import { FERRY, type Decor, drawBoat, drawBollard, drawDecor, drawFerry, drawPigeon, drawProp, drawRug, setMarket, setSeason } from "./props.ts";
 import { marketOpen } from "../sim/selvili.ts";
 import { drawCat, drawPerson } from "./people.ts";
@@ -473,6 +473,16 @@ export function createRenderer(canvas: HTMLCanvasElement) {
 
     // ---- far city and ground -------------------------------------------------------------
     paintFarGround(c);
+    // by day the sun washes the dark stone light; the night keeps the ground's own deep colours
+    const sunWash = Math.max(0, 1 - dark * 2.4);
+    const wash = (x: number, y: number, ww: number, hh: number) => {
+      if (sunWash <= 0.02) return;
+      c.globalCompositeOperation = "screen";
+      c.fillStyle = `rgba(150,140,118,${0.6 * sunWash})`;
+      c.fillRect(x, y, ww, hh);
+      c.globalCompositeOperation = "source-over";
+    };
+    wash(vx0 - 2, vy0 - 2, vw + 4, vh + 4);
     for (const b of BACKDROP) {
       const hgt = heightOf(b) + 80;
       if (!onScreen(px(b.x0) - 30, py(0, b.y0) - hgt, px(b.x1) + 30, py(0, b.y1) + 10)) continue;
@@ -495,14 +505,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         }
         c.drawImage(ch, gx * CHUNK, gy * CHUNK, CHUNK, CHUNK);
       }
-    // by day the sun washes the dark stone light; the night keeps the ground's own deep colours
-    const sunWash = Math.max(0, 1 - dark * 2.4);
-    if (sunWash > 0.02) {
-      c.globalCompositeOperation = "screen";
-      c.fillStyle = `rgba(150,140,118,${0.6 * sunWash})`;
-      c.fillRect(vx0 - 2, vy0 - 2, vw + 4, vh + 4);
-      c.globalCompositeOperation = "source-over";
-    }
+    // the district's own ground, washed like the land round it (the blocks beyond the edge keep their paint)
+    wash(0, 0, px(W), py(0, H) + 20);
     // foam where the water meets the wall
     c.strokeStyle = rgba(PAL.foam, 0.55);
     c.lineWidth = 1.5;
@@ -620,6 +624,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
           for (const r of PROPS) if (r.k === "rug" && venueAt(r.x, r.y) === b) drawRug(c, r.x, r.y);
         }));
         bx(b.x0, b.y0, b.x1, b.y0 + 0.5, 60, false, alphaDraw(a, () => drawRoomSigns(c, b.id)));
+        // the boards' words are written sharp, once the roof is mostly gone
+        if (a > 0.6) for (const [x, y, ww, hh, text, col] of roomSignWords(b.id)) signs.push([x, y, ww, hh, text, col, col, -a]);
       }
       const g = ghost[b.id] ?? 0;
       if (g > 0.01)
@@ -1089,8 +1095,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         mc.shadowBlur = 6 * Sd * lit;
         mc.fillStyle = "#ffffff";
       } else mc.fillStyle = fg;
-      // a sign that is not lit goes dark with the street
-      mc.globalAlpha = lit > 0.3 ? 0.55 + 0.45 * lit : 1 - 0.62 * Math.min(1, dark * 1.6);
+      // a sign that is not lit goes dark with the street; a board in a room is under the room's own lamp
+      mc.globalAlpha = lit < 0 ? -lit : lit > 0.3 ? 0.55 + 0.45 * lit : 1 - 0.62 * Math.min(1, dark * 1.6);
       mc.fillText(text, 0, 0);
       mc.restore();
     }

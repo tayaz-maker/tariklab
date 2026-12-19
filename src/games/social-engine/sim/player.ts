@@ -146,7 +146,14 @@ export function playerMinute(w: World, m: number): void {
     }
     if (m >= p.sleepUntil) {
       if (p.held === "cezaevi" || p.held === "nezaret") p.done.freedAt = m;
-      w.toast = { text: p.held === "cezaevi" ? "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : p.held === "yemek" ? "Karnın doydu, bulaşık sonraya." : p.held === "hamam" ? "Hamamdan çıktın; tertemiz, yumuşacık, uykulu." : p.held === "halisaha" ? "Maç bitti. Bacakların titriyor ama yüzün gülüyor." : p.held === "idman" ? "İdman bitti. Ter içindesin; kolların ağır, kafan hafif." : p.held === "okey" ? "Masadan kalktın. Kulağında hâlâ taş sesi." : p.held === "pazar" ? "Öğle oldu; tezgâhı sahibine bıraktın. Sesin kısılmış ama cebin dolu." : "Sokağa geri döndün.", tick: w.tick };
+      w.toast = { text: p.held === "cezaevi" ? "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun; hastane karşıda, vapurla döndün. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : p.held === "yemek" ? "Karnın doydu, bulaşık sonraya." : p.held === "hamam" ? "Hamamdan çıktın; tertemiz, yumuşacık, uykulu." : p.held === "halisaha" ? "Maç bitti. Bacakların titriyor ama yüzün gülüyor." : p.held === "idman" ? "İdman bitti. Ter içindesin; kolların ağır, kafan hafif." : p.held === "okey" ? "Masadan kalktın. Kulağında hâlâ taş sesi." : p.held === "pazar" ? "Öğle oldu; tezgâhı sahibine bıraktın. Sesin kısılmış ama cebin dolu." : "Sokağa geri döndün.", tick: w.tick };
+      // the hospital is across the water: whoever leaves it steps off the ferry into the square
+      if (p.held === "hastane") {
+        p.x = 24.5;
+        p.y = 18;
+        p.fx = 0;
+        p.fy = 1;
+      }
       p.sleepUntil = 0;
       p.held = null;
     }

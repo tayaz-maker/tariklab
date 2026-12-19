@@ -74,6 +74,8 @@ const evening = (w: World): boolean => {
 };
 const dep = (p: Player): number => Math.max(0, ...Object.values(p.body.dep));
 const tale = (p: Player, id: string): Tale => (p.story[id] ??= { at: FIRST[id], wait: 0, end: "", f: {} });
+/** A story as it stands, without starting it: looking at somebody is not meeting them. */
+const peek = (p: Player, id: string): Tale => p.story[id] ?? { at: FIRST[id], wait: 0, end: "", f: {} };
 const rel = (w: World, id: string, by: number): void => {
   const n = w.npcs.find((q) => q.id === id);
   if (n) n.rel.player = Math.max(-100, Math.min(100, (n.rel.player ?? 0) + by));
@@ -93,21 +95,36 @@ const SCENES: Scene[] = [
     choices: [
       { id: "sozlesme", label: "Kira sözleşmesine bir bakalım.", check: { attr: "zihin", diff: 4 },
         run: (w, ok, t) => { t.f.law = ok ? 1 : 0; return ok ? "Sararmış sözleşmenin dördüncü maddesinde buldun: artış ancak yıllık enflasyon kadar olabilir. Nuri amca kâğıdı iki eliyle tuttu." : "Satırlar birbirine girdi. \"Avukata sormak lazım\" dedin; Nuri amca başını salladı, inanmadı."; },
-        next: () => "nuri2", after: 2 * DAY },
+        next: () => "nuri15", after: 1 * DAY },
       { id: "imza", label: "Mahalleyi toplayalım; imza kampanyası.", check: { attr: "karizma", diff: 4 },
         run: (w, ok, t) => { t.f.people = ok ? 1 : 0; if (ok) bump(w.player, "itibar", 3); return ok ? "Akşama kadar kırk iki imza topladın. Rıza Usta çay ocağına bile bir liste astı." : "Kapıları çaldın; çoğu \"haklısın ama\" deyip kapıyı kapadı. On bir imza."; },
-        next: () => "nuri2", after: 2 * DAY },
+        next: () => "nuri15", after: 1 * DAY },
       { id: "yok", label: "Elimden bir şey gelmez amca, kusura bakma.",
         run: () => "Nuri amca \"Sağ ol evladım, sordun ya\" dedi. Sesinde kırgınlık yoktu; o daha kötüydü.",
-        next: () => "nuri2", after: 3 * DAY },
+        next: () => "nuri15", after: 2 * DAY },
+    ],
+  },
+  {
+    id: "nuri15", who: "nuri", hook: "📖 O kalın defter ne, Nuri amca?",
+    say: () => "Nuri amca tezgâhın altından yıpranmış bir defter çıkardı. \"Veresiye. Kırk bir yılın hesabı burada; yarısı ödenmedi, ben de istemedim. Ama Bora Bey'in önüne para koymak lazım. Dizlerim de tutmuyor; dükkânı bir saat bırakıp kapı kapı dolaşamam.\"",
+    choices: [
+      { id: "tahsil", label: "Defteri ver amca, borçluları ben dolaşırım.", check: { attr: "karizma", diff: 5 },
+        run: (w, ok, t) => { t.f.help = ok ? 1 : 0; if (ok) bump(w.player, "itibar", 2); return ok ? "Kimseyi utandırmadan istedin: \"Nuri amcanın dükkânı için.\" Akşama zarf doldu. İsmet Bey borcundan fazlasını koydu, adını yazdırmadı." : "Kapılar açıldı, bahaneler de. \"Ay başında\" diyenlerin sayısını unuttun. Zarfta üç buruşuk banknot var."; },
+        next: () => "nuri2", after: 1 * DAY },
+      { id: "tezgah", label: "Sen dolaş amca, tezgâha ben bakarım.", check: { attr: "zihin", diff: 3 },
+        run: (w, ok, t) => { t.f.help = ok ? 1 : 0; pay(w.player, -40); return ok ? "Öğleden akşama tezgâhtaydın; kasa kuruşu kuruşuna tuttu. Nuri amca döndüğünde zarfı doluydu. Eline kırk lira sıkıştırdı, itiraz ettirmedi." : "Terazinin darasını unuttun, iki müşteriye eksik para üstü verdin. Nuri amca farkı cebinden kapattı; yine de eline kırk lira sıkıştırdı."; },
+        next: () => "nuri2", after: 1 * DAY },
+      { id: "yak", label: "O defteri kapat amca. Mahalle sana borçlu kalsın.",
+        run: (w) => { rel(w, "nuri", 6); return "Nuri amca defteri kapattı, uzun uzun güldü. \"Babam da böyle derdi. O yüzden zengin olamadık ya.\" Defteri yerine koydu."; },
+        next: () => "nuri2", after: 1 * DAY },
     ],
   },
   {
     id: "nuri2", who: "nuri", hook: "📖 Zincir marketin adamı yine mi geldi?",
-    say: (w, t) => `"Bora Bey bugün yine geldi. Bu sefer kâğıtla: üç gün süre." Nuri amca masaya bir zarf bıraktı.${t.f.law ? " Sözleşmedeki madde zarfın üstünde, kırmızı kalemle işaretli." : ""}${t.f.people ? " Yanında mahallenin imza listesi." : ""}`,
+    say: (w, t) => `"Bora Bey bugün yine geldi. Bu sefer kâğıtla: üç gün süre." Nuri amca masaya bir zarf bıraktı.${t.f.law ? " Sözleşmedeki madde zarfın üstünde, kırmızı kalemle işaretli." : ""}${t.f.people ? " Yanında mahallenin imza listesi." : ""}${t.f.help ? " Veresiyeden toplanan para da zarfın içinde." : ""}`,
     choices: [
       { id: "pazarlik", label: "Bora Bey'le ben konuşayım.", check: { attr: "karizma", diff: 6 },
-        run: (w, ok, t) => { t.f.win = ok || (t.f.law ?? 0) + (t.f.people ?? 0) >= 2 ? 1 : 0; return t.f.win ? `Bora Bey'e ${t.f.law ? "maddeyi, " : ""}${t.f.people ? "imzaları, " : ""}mahallenin gözünü gösterdin. "Başka köşe çok" dedi, kartvizitini geri aldı.` : "Bora Bey seni dinledi, saatine baktı. \"Kişisel değil, iş\" dedi."; },
+        run: (w, ok, t) => { t.f.win = ok || (t.f.law ?? 0) + (t.f.people ?? 0) + (t.f.help ?? 0) >= 2 ? 1 : 0; return t.f.win ? `Bora Bey'e ${t.f.law ? "maddeyi, " : ""}${t.f.people ? "imzaları, " : ""}${t.f.help ? "peşin kirayı, " : ""}mahallenin gözünü gösterdin. "Başka köşe çok" dedi, kartvizitini geri aldı.` : "Bora Bey seni dinledi, saatine baktı. \"Kişisel değil, iş\" dedi."; },
         next: () => null, end: (w, ok, t) => (t.f.win ? "kurtuldu" : "kapandi") },
       { id: "korkut", label: "Bora Bey'e bu mahallenin raconunu anlatayım.", check: { attr: "sokak", diff: 5 },
         run: (w, ok, t) => { t.f.win = ok ? 1 : 0; if (ok) { w.player.law.racon = Math.min(100, w.player.law.racon + 6); record(w, "harac", 0.25, 8); } else record(w, "harac", 0.6, 14); return ok ? "Bora Bey bir daha gelmedi. Mahallede adın biraz daha ağır anılır oldu; karakolda da." : "Bora Bey telefonu çıkardı, konuşmanı kaydettiğini gösterdi. Dükkân yine de kapanacak; sana da bir dosya açıldı."; },
@@ -237,9 +254,24 @@ const SCENES: Scene[] = [
     choices: [
       { id: "cay", label: "Olur, akşam rıhtımda.", check: { attr: "karizma", diff: 4 },
         run: (w, ok) => { rel(w, "deniz", ok ? 14 : 6); bump(w.player, "moral", 4); return ok ? "Akşam rıhtımda iki saat konuştunuz. Deniz defterine bir martı çizdi, sayfayı yırtıp sana verdi." : "Akşam çay içtiniz; biraz suskun geçti ama Deniz giderken \"Yine yaparız\" dedi."; },
-        next: () => "deniz2", after: 3 * DAY },
+        next: () => "deniz15", after: 2 * DAY },
       { id: "sonra", label: "Bu akşam işim var, başka zaman.",
         run: (w) => { rel(w, "deniz", 2); return "\"Tamam, merdivenler bir yere gitmiyor\" dedi gülerek."; },
+        next: () => "deniz15", after: 4 * DAY },
+    ],
+  },
+  {
+    id: "deniz15", who: "deniz", hook: "📖 Deniz: \"Bana mahalleyi gezdirir misin?\"",
+    say: () => "Deniz defterini açtı; sayfalar yarım kalmış sokaklarla dolu. \"Yeni kitap bir mahalleyi anlatıyor. Vapurdan inip çizmeye çalışıyorum ama dışarıdan bakan biri gibi çiziyorum. Bana buranın içini göster.\"",
+    choices: [
+      { id: "gezdir", label: "Gel, sana Daramcık'ın arka yüzünü göstereyim.", check: { attr: "sokak", diff: 3 },
+        run: (w, ok, t) => { rel(w, "deniz", ok ? 12 : 6); bump(w.player, "moral", 3); t.f.walk = 1; return ok ? "Çay ocağının arka penceresini, Müzeyyen Teyze'nin kedilere mama bıraktığı basamağı, bekçinin gece ıslık çaldığı köşeyi gösterdin. Deniz hiç konuşmadan altı sayfa doldurdu." : "İki kez aynı sokağa çıktınız; \"Burası da güzelmiş\" dedi Deniz gülerek. Yine de üç sayfa çizdi."; },
+        next: () => "deniz2", after: 3 * DAY },
+      { id: "anlat", label: "Çizdiklerine bakayım; eksik olanı söylerim.", check: { attr: "zihin", diff: 4 },
+        run: (w, ok, t) => { rel(w, "deniz", ok ? 10 : 3); t.f.walk = 1; return ok ? "\"İnsan yok\" dedin. \"Dükkânlar var, tabelalar var; kapının önünde oturan yok.\" Deniz bir süre sustu, sonra ilk sayfaya bir tabure, tabureye bir ihtiyar çizdi." : "Bir şeyler söyledin; perspektif, ışık. Deniz kibarca dinledi. \"Bunları okulda da söylemişlerdi\" dedi."; },
+        next: () => "deniz2", after: 3 * DAY },
+      { id: "yok", label: "Şu sıra kafam dolu, kusura bakma.",
+        run: (w) => { rel(w, "deniz", -2); return "\"Olsun\" dedi Deniz. Defteri kapatırken sayfanın köşesi kıvrıldı; düzeltmedi."; },
         next: () => "deniz2", after: 5 * DAY },
     ],
   },
@@ -307,13 +339,50 @@ export const ENDINGS: Record<string, Record<string, string>> = {
   sedat: { varis: "Sedat Reis'in tespihi senin cebinde; kıraathanede sana yer açılıyor.", sert: "Sedat Reis selamını kesmedi; ama masasına da çağırmıyor.", ders: "Sedat Reis'le arada bir çay içiyorsunuz. O da bir şey.", kovdu: "Sedat Reis'in masasından bir kez kalktın; bir daha çağrılmadın." },
 };
 
+// ---- the journal: where a story stands and where to look next ------------------------------------
+
+/** Where each of the six is usually found. */
+const WHERE: Record<string, string> = {
+  nuri: "Gündüzleri bakkalın oralarda olur.",
+  kaan: "Akşam olunca motoruyla mahallede dolaşır.",
+  cemo: "Gece çıkar; Tepe tarafında oturuyor.",
+  hasan: "Gündüz Değirmen Nalburiye'de, akşam Selvi tarafında.",
+  deniz: "Senin apartmanda oturuyor; sabah akşam kapıda rastlarsın.",
+  sedat: "Günü Değirmen Kıraathanesi'nin oralarda geçer.",
+};
+/** What a scene is waiting for, when it is not simply time. */
+const WAITS: Record<string, string> = {
+  kaan1: "Kaan'a akşam rastlarsın.",
+  kaan3: "Gece olunca Kaan'ı bul.",
+  cemo1: "Cemo gece ortaya çıkar.",
+  cemo2: "Cemo gece yine gelecek.",
+  hasan1: "Hasan abi derdi olana kapısını açar: başın derde girince ya da birini ona yollayınca.",
+  hasan2: "Önce bir perşembe toplantısına git: 20:00, muhtarlığın alt katı.",
+  sedat1: "Sedat Reis adı duyulmuş birini masasına çağırır. Racon ya da Sokak gerek.",
+};
+/** One line for the journal: how far a story has come and what would move it on. */
+export function storyLine(w: World, id: string): { head: string; text: string } {
+  const p = w.player,
+    t = peek(p, id),
+    n = w.npcs.find((q) => q.id === id),
+    began = !!p.story[id] && (t.at !== FIRST[id] || !!t.end);
+  if (t.end) return { head: "Bitti.", text: ENDINGS[id]?.[t.end] ?? "" };
+  if (!n) return { head: "Bitti.", text: "" };
+  if (dueScene(w, n)) return { head: "Seni bekliyor.", text: `${n.title} ile konuş. ${WHERE[id]}` };
+  const s = sceneOf(t.at);
+  if (minuteOf(w) < t.wait) {
+    const days = Math.max(1, Math.ceil((t.wait - minuteOf(w)) / 1440));
+    return { head: "Sürüyor.", text: days <= 1 ? "Yarın yeniden uğra." : `${days} gün kadar sonra yeniden uğra.` };
+  }
+  return { head: began ? "Sürüyor." : "Başlamadı.", text: (s && WAITS[s.id]) || WHERE[id] };
+}
+
 // ---- talking: a scene offered in a conversation, opened, decided -----------------------------------
 
 /** The scene this person has waiting for the player, if any. */
 export function dueScene(w: World, n: Npc): Scene | null {
   if (!(n.id in FIRST)) return null;
-  const p = w.player,
-    t = tale(p, n.id);
+  const t = peek(w.player, n.id);
   if (!t.at || minuteOf(w) < t.wait) return null;
   const s = sceneOf(t.at);
   return s && (!s.when || s.when(w)) ? s : null;

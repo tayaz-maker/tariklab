@@ -11,6 +11,8 @@ import { usesStove } from "./winter.ts";
 // next ones how to make a living on it, and the long ones what a life there can come to (a trade,
 // a home, a name). A goal, once met, stays met; finishing a chapter is noticed in the neighbourhood.
 
+/** The opening scene of each story: a story still on it has not begun. */
+const FIRST_SCENES = ["nuri1", "kaan1", "cemo1", "hasan1", "deniz1", "sedat1"];
 export type Goal = { id: string; chapter: string; text: (w: World) => string; done: (w: World) => boolean };
 
 /** Neighbours who count the player a friend. */
@@ -41,6 +43,7 @@ export const GOALS: Goal[] = [
   { id: "tram", chapter: "Mahalleli", text: () => "Tramvaya bin, mahallenin öbür ucunu gör", done: (w) => !!w.player.done.tram },
   { id: "friends", chapter: "Mahalleli", text: (w) => `Üç komşuyla ahbap ol ${count(ahbap(w), 3)}`, done: (w) => ahbap(w) >= 3 },
   { id: "rent", chapter: "Mahalleli", text: () => `Ayın biri kira günü: Şükran Hanım'a ${tl(RENT)} öde`, done: (w) => !!w.player.done.rent || w.player.home.kind === "mulk" },
+  { id: "story", chapter: "Mahalleli", text: () => "Başında sarı ünlem olan bir komşunun derdini dinle (Defter › Hikâyeler)", done: (w) => Object.values(w.player.story).some((t) => !!t.end || (!!t.at && !FIRST_SCENES.includes(t.at))) },
   // the middle of the road: a steady living
   { id: "errands", chapter: "Ayakta", text: (w) => `Esnafın işini gör, emanetleri ulaştır ${count(w.player.done.errand ?? 0, 12)}`, done: (w) => (w.player.done.errand ?? 0) >= 12 },
   { id: "bank", chapter: "Ayakta", text: () => `Bankada ${tl(1000)} biriktir (ATM ya da Sahaf Pasajı'ndaki şube)`, done: (w) => w.player.fin.bank + (w.player.fin.deposit?.amount ?? 0) >= 1000 },
@@ -48,6 +51,7 @@ export const GOALS: Goal[] = [
   { id: "word", chapter: "Ayakta", text: (w) => `Sözüne güvenilen biri ol: itibar 30 ${count(w.player.stats.itibar, 30)}`, done: (w) => w.player.stats.itibar >= 30 },
   { id: "cook", chapter: "Ayakta", text: () => "Salı pazarından ya da bakkaldan erzak al, evde ocakta yemek pişir", done: (w) => (w.player.done.cooked ?? 0) >= 1 },
   { id: "coal", chapter: "Ayakta", text: () => "Kışa hazırlan: kömürlüğe en az 250 kg kömür al (Hayat menüsü, H)", done: (w) => !usesStove(w.player) || (w.player.coal ?? 0) >= 250 || (w.player.done.coalBought ?? 0) >= 250 },
+  { id: "storyEnd", chapter: "Ayakta", text: () => "Bir hikâyeyi sonuna vardır: iyi ya da kötü, bir kapı kapansın", done: (w) => Object.values(w.player.story).some((t) => !!t.end) },
   // a trade of one's own
   { id: "biz", chapter: "Esnaf", text: () => "Kendi işini kur: Sahaf Pasajı'nda mali müşavire git, seyyar tezgâhla bile olsa başla", done: (w) => !!w.player.biz || !!w.player.done.bizOpened },
   { id: "bizProfit", chapter: "Esnaf", text: () => "İşin bir ayı, giderler ve vergi düştükten sonra kârla kapatsın", done: (w) => (w.player.done.bizProfit ?? 0) >= 1 },

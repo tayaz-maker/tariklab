@@ -2343,3 +2343,10 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Saves:** `SAVE_VERSION` 10; version 9 lives are brought forward.
 - **Proof:** tsc, eslint, `node --test` (120/120: 11 story tests and 9 fight tests are new), `build.mjs --check`, `bot.mjs` (new `story` and `fight` checks through the screen).
 - Native follow-up: no.
+
+## 2026-12-19 — Social Engine: polish before release (phone HUD, story hints, two middle scenes, feel)
+
+- **What:** On a phone held upright the clock and the character share one slim row and the current goal sits under them as a pill; a conversation is one column of full-width choices. The journal's story tab says where to find each person and what a waiting story needs. Nuri amca's and Deniz's stories each gain a middle scene; in Nuri's, two prepared things turn the buyer away without a roll. Two goals tie the stories into the chain. A roll and a blow are heard and seen (box pulse, panel shake). Room boards and shop names are written at full resolution. A hospital stay ends at the ferry square. The fight opens with who stands there.
+- **Shared pack untouched:** the six story people and their lines stay out of `src/games/daramcik-pack` (the generator filters `STORY_CAST` and `STORY_REMARKS`), so Apartman, TC SIM and Boardworld keep the same 43 neighbours byte for byte.
+- **Proof:** tsc, eslint, `node --test` (121/121), the fourteen repo tests that touch the game or the pack (112/112), `build.mjs --check`, `bot.mjs`, phone and desktop screenshots.
+- Native follow-up: no.

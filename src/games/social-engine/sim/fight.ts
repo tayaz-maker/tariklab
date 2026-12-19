@@ -40,7 +40,7 @@ export function startFight(w: World, foe: { id?: string; name: string; skill: nu
   p.mx = p.my = 0;
   w.convo = null;
   const hp = foe.hp ?? 34 + foe.skill * 9;
-  w.fight = { foe: foe.id ?? "", name: foe.name, hp, max: hp, skill: foe.skill, armed: foe.armed ?? 0, round: 0, log: [], why, seen, guard: false, dazed: false, done: "", took: 0 };
+  w.fight = { foe: foe.id ?? "", name: foe.name, hp, max: hp, skill: foe.skill, armed: foe.armed ?? 0, round: 0, log: [`${foe.name} karşında.${(foe.armed ?? 0) >= 2 ? " Elinde bıçak var." : foe.armed ? " Elinde sopa var." : ""}`], why, seen, guard: false, dazed: false, done: "", took: 0 };
 }
 
 /** The moves open to the player this round. */

@@ -41,11 +41,12 @@ test("a fight is fought in rounds: blows cost breath and take health, and a stro
     p = w.player;
   startFight(w, { name: "Biri", skill: 4 }, "darp", false);
   assert.deepEqual(fightMoves(w), ["vur", "agir", "savun", "kirli", "konus", "kac"]);
+  assert.deepEqual(w.fight!.log, ["Biri karşında."], "the fight opens with who stands there");
   const breath = p.energy;
   fightAct(w, "agir");
   assert.ok(p.energy < breath, "a heavy blow costs breath");
   assert.equal(w.fight!.round, 1);
-  assert.ok(w.fight!.log.length >= 1);
+  assert.ok(w.fight!.log.length >= 2);
   // the chance beside each move is the chance it is rolled against
   for (const mv of ["vur", "agir", "kirli", "konus", "kac"] as const) assert.ok((moveChance(w, mv) ?? 0) > 0 && (moveChance(w, mv) ?? 1) < 1);
   assert.equal(moveChance(w, "savun"), null);
@@ -156,6 +157,13 @@ test("a blade can end the life: the world stops, and the save says so", () => {
     assert.equal(w.over, null);
     fightClose(w);
     assert.equal(w.player.held, "hastane");
+    // a day on the ward, then the ferry back: the player steps into the square, not where they fell
+    w.player.x = 60;
+    w.player.y = 11;
+    stepMany(w, 25 * 60 * TPM);
+    assert.equal(w.player.held, null);
+    assert.deepEqual([w.player.x, w.player.y], [24.5, 18]);
+    assert.match(w.toast!.text, /vapurla döndün/);
   }
 });
 

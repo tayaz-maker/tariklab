@@ -71,10 +71,12 @@ test("finishing a chapter lifts the spirits and is announced; a long chapter get
   p.fin.bank = 1000;
   p.stats.itibar = 30;
   p.coal = 250;
+  // and one story brought to an end, whichever way it went
+  p.story.nuri = { at: "", wait: 0, end: "kurtuldu", f: {} };
   const known = p.stats.taninirlik,
     feed = w.feed.length;
   run(w, 6);
-  for (const id of ["errands", "bank", "rents", "word", "cook", "coal"]) assert.ok(p.done[`g:${id}`], id);
+  for (const id of ["errands", "bank", "rents", "word", "cook", "coal", "storyEnd"]) assert.ok(p.done[`g:${id}`], id);
   assert.match(w.toast!.text, /«Ayakta» tamam/);
   assert.ok(p.stats.taninirlik >= known + 1.9);
   assert.ok(w.feed.length > feed && /Çay ocağında Ada'nın adı/.test(w.feed[w.feed.length - 1].text));

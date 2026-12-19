@@ -267,3 +267,6 @@ export const REMARK: Record<string, string[]> = {
   fine: ["Tramvayda kontrolöre yakalanmışsın, duydum! Biletini bas be.", "Kaçak binmek ucuz değilmiş, gördün mü?"],
   shovel: ["Sabah kaldırımı sen mi kürüdün? Eline sağlık.", "Kar küremek yaraşır sana; mahalle sağ ol diyor."],
 };
+
+/** Remarks that belong to the RPG's stories; like the story cast, they stay out of the shared neighbourhood pack. */
+export const STORY_REMARKS = ["nuriSaved", "nuriLost", "kaanDead", "kaanClean", "cemoCrew", "cemoBeaten", "sedatHeir", "sober"];

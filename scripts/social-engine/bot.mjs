@@ -685,7 +685,7 @@ try {
     await p5.waitForFunction(() => /🎲 Zihin: (tuttu|tutmadı)/.test(window.__se.world().convo?.text ?? ""));
     await p5.click('#talk-opts [data-opt="bye"]');
     await p5.waitForSelector("#talk", { state: "hidden" });
-    assert.equal(await se(p5, () => window.__se.world().player.story.nuri.at), "nuri2");
+    assert.equal(await se(p5, () => window.__se.world().player.story.nuri.at), "nuri15");
     // the journal lists the six stories
     await p5.keyboard.press("KeyJ");
     await p5.click('#panel [data-tab="stories"]');
