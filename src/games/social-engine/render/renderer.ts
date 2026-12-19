@@ -477,10 +477,9 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     const sunWash = Math.max(0, 1 - dark * 2.4);
     const wash = (x: number, y: number, ww: number, hh: number) => {
       if (sunWash <= 0.02) return;
-      c.globalCompositeOperation = "screen";
-      c.fillStyle = `rgba(150,140,118,${0.6 * sunWash})`;
+      // a plain veil of warm white: the same lift a "screen" blend gives, by the cheapest blend there is
+      c.fillStyle = `rgba(255,255,222,${0.32 * sunWash})`;
       c.fillRect(x, y, ww, hh);
-      c.globalCompositeOperation = "source-over";
     };
     wash(vx0 - 2, vy0 - 2, vw + 4, vh + 4);
     for (const b of BACKDROP) {
