@@ -2318,3 +2318,11 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **What:** on a 390 px screen the "Niteliklerin" heading and its hint ("0 puan kaldı · rastgele geçmiş kendi puanını ekler") were drawn on top of each other in the character creator. The heading row now wraps, so the hint sits under the title when it does not fit beside it. Desktop is unchanged.
 - **Proof:** tsc, eslint, `social-engine-core` and `silence` tests, `build.mjs --check`, `bot.mjs` (desktop and 390×844 touch run), and a measured phone check (hint starts below the title, no overlap).
 - Native follow-up: no.
+
+## 2026-12-19 — ADDICTED v13: trial nights, Voice duel, first-day coach
+
+- **What:** a play-review round on `public/games/addicted/index.html`. New: trial nights on the 7th/14th/21st clean night, a Voice duel whose strong reply only works when it is true that day, a body ceiling on health recovery from the last seven nights, a first-day coach and quick start, context tips, a "why did I slip" breakdown, replay hints on the ending screen, a shorter how-to-play with collapsible sections, one new achievement.
+- **Fixed:** on phones the Voice figure covered the evening choices; notifications covered buttons (now a strip at the top); action results were easy to miss (now shown inside the building panel); floating numbers overlapped stat values; the bottom button row overflowed at 320 px.
+- **Unchanged:** safety line (no dosing, method or supply information), 18+ gate, silent build, save keys. Old saves continue.
+- **Proof:** game audit 0 issues, 440-run fuzz 0 errors, 66 old-save continuations 0 errors, 12-viewport overflow check 0 issues, full playthroughs on five addictions, `addicted`, `silence`, `duel-hotfix`, `duel-release`, `docs-catalog` tests.
+- Native follow-up: no.
