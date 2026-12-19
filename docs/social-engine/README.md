@@ -24,6 +24,10 @@ eskisinin yerine geçti: `/oyna/social-engine` adresi bu oyunu açar, dosyaları
 - **Mevsimler:** takvimden hesaplanır (`core/season.ts`). Erguvan, sonbahar yaprağı, çıplak dal ve kar olarak görünür; kışın sokakta kalan oyuncu üşür.
 - **Fotoğraf modu:** mola menüsünden; oyun durur, saat/hava/mevsim seçilir, kare PNG olarak kaydedilir. Dünyayı değiştirmez.
 - **Karakter:** yaratıcıda isim, geçmiş, iki huy ve nitelik puanları; altı nitelik (İrade, Beden, Zihin, Karizma, Sokak, Maske) yaptığın işle büyür; seviye atladıkça yetenek ağacında bir basamak açılır (**K**); çanta Bedenin kadar taşır.
+- **Hikâyeler:** altı kişinin zinciri (Nuri amca, Kaan, Deniz, Cemo, Hasan abi, Sedat Reis); seçeneklerde nitelik zarı ve şansı; sonları mahalle hatırlar.
+- **Kavga:** tur tur, hamle hamle; gece arka sokakta soygun; bıçak hayatı bitirebilir.
+- **Yeni yerler:** Değirmen Kıraathanesi (çay, tavla, okey, söylenti), halı sahada gündüz idman, perşembe toplantısı.
+- **Sert dil (18+):** Mola menüsünden açılıp kapanır; varsayılan kapalı.
 - **Görünüm:** düz üstten 3/4, piksel sanatı, koyu neon gece; cam HUD; mekâna girince çatı yavaşça kaybolur ve içerisi üstten görünür (3D görünüm 18 Aralık 2026'da kaldırıldı). Yakınlaştırma: +/− tuşları, haritanın yanındaki düğmeler, tekerlek ve trackpad.
 - **Sınama anahtarları (yalnızca `?qa=1`):** `__se.season(ay, gün)`, `__se.portraits()`, `__se.zoom()`.
 - **Boyut:** oyunun betiği ~0,34 MB; resim, ses ya da font dosyası yok. Derleme JS'i ve CSS'i küçültür.

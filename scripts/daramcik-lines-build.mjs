@@ -19,7 +19,10 @@ async function load(file) {
 export async function renderLines() {
   const people = await load("src/games/social-engine/world/people.ts");
   const lines = await load("src/games/social-engine/world/lines.ts");
-  const roster = people.PEOPLE.map((p) => ({
+  // Social Engine'in RPG hikâye kadrosu ve onlara ait satırlar pakete girmez; paket 43 komşuyla kalır.
+  const cast = new Set([...(people.STORY_CAST ?? []), ...(lines.STORY_REMARKS ?? [])]);
+  const own = (v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => !cast.has(k))) : v);
+  const roster = people.PEOPLE.filter((p) => !cast.has(p.id)).map((p) => ({
     id: p.id,
     name: p.name,
     title: p.title,
@@ -29,7 +32,7 @@ export async function renderLines() {
     ...(p.hobbies.includes("halisaha") ? { pitch: true } : {}),
   }));
   const keep = ["BIO", "FIRST_MEET", "SMALL", "LORE", "NEWS_LEAD", "NO_MORE", "BUY_OK", "BUY_POOR", "INTRO", "INTRO_FREE", "PARCEL", "JOB_OFFER", "JOB_NONE", "JOB_BUSY", "JOB_TIRED", "GIVE_OK", "FISH_SOLD", "TREAT_OK", "TREAT_AGAIN", "OWN", "SEASON_TALK", "REMARK"];
-  const data = Object.fromEntries(keep.filter((k) => lines[k] !== undefined).map((k) => [k, lines[k]]));
+  const data = Object.fromEntries(keep.filter((k) => lines[k] !== undefined).map((k) => [k, own(lines[k])]));
   const fold = (t) => t.replace(/[çğıöşüâÇĞİÖŞÜÂ]/g, (c) => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", Ç: "C", Ğ: "G", İ: "I", Ö: "O", Ş: "S", Ü: "U", Â: "A" })[c]);
   // İngilizce ve Lehçe metinde sakin adları Türkçeye özgü harfler olmadan yazılır.
   const names = roster.map((r) => r.title).filter((t) => fold(t) !== t).map((t) => [t, fold(t), fold(t)]);

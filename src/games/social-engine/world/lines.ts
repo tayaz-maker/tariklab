@@ -44,6 +44,12 @@ export const BIO: Record<string, [string, string, string]> = {
   erkan: ["Halı sahayı beş yıl önce kiraladım; akşamları burada, gündüzleri uykuda.", "Amatör ligde oynadım, dizim olmasa devam ederdim.", "Maç sonu çay benden; kaybeden takım çay parası öder ama, kural bu."],
   feride: ["Elli yıl önce bu pazar toprak bir meydandı, tezgâhlar sandıktandı.", "Salı günü pazara inmezsem hafta başlamış saymam.", "Kocam rahmetli bu hamama her cuma giderdi; ben de giderim, kadınlar günü."],
   baris: ["Kuryeyim; Daramcık'ın her kapısını bilirim, zillerin yarısı bozuktur.", "Bisikletle başladım, şimdi yürüyorum; mahalle küçük, merdiven çok.", "Akşam maç yoksa günüm eksik geçer; Erkan Abi'nin sahası ikinci evim."],
+  nuri: ["Çarşı Bakkalı'nı kırk bir yıl önce açtım; Hatice sonra geldi, dükkân ondan sonra güldü.", "Veresiye defterim var evladım; içinde mahallenin yarısının darda kaldığı günler yazılı.", "Emre torunum sayılır. Dükkânı ona bırakacaktım, bakalım zincir marketler bırakır mı."],
+  kaan: ["Motokuryeyim kanka; motor kiralık, yağmur bedava.", "Liseden beri buralardayım. Bu mahallede her kapının arkasını bilirim.", "Annem hâlâ \"oğlum ne iş yapıyorsun\" diye arıyor. Ne diyeyim?"],
+  deniz: ["Çocuk kitaplarına resim çiziyorum; karşıya her sabah vapurla geçiyorum.", "Martı'ya yeni taşındım, merdivenlerde karşılaşmışızdır.", "Babam denizci, adımı da o koymuş; başka çaresi yoktu herhalde."],
+  cemo: ["Ben iş adamıyım abi, ne iş olduğunu sorma.", "Gündüz uyurum, gece işlerim. Mahalle beni gece tanır.", "Değirmenaltı'nda büyüdüm. Bu sokaklar bana borçlu, ben onlara değil."],
+  hasan: ["Değirmen Nalburiye benim. Vida, menteşe, boya; insanın da tamire ihtiyacı olur bazen.", "On bir yıldır temizim evlat. Her sabah yeniden sayıyorum.", "Perşembe akşamları muhtarlığın alt katında birkaç kişi toplanıyoruz; kapı açık."],
+  sedat: ["Bu kıraathanede elli yıldır okey oynanır; ben kırkını gördüm.", "Eskiden bu mahallede söz senetti. Şimdi senet bile söz değil.", "Bir zamanlar Daramcık'ta kimin sözü geçerdi, bir sor bakalım; herkes aynı adı söyler."],
 };
 
 export const FIRST_MEET = [
@@ -216,6 +222,12 @@ export const OWN: Record<string, string[]> = {
   feride: ["Bugün pazarda maydanozu bağı bir liradan aldım; Bayram iyi çocuk.", "Kedilere Selvili'de ben bakarım, Daramcık'ta Müzeyyen; telefonla haberleşiriz.", "Hamamdan dönünce bir uyku çekerim; doktor gibi gelir."],
   baris: ["Bugün on yedi paket; birinin sahibi yine evde değildi.", "Tramvaya kaçak binmem; kontrolör beni tanıyor artık.", "Muhtar amca paketlerini bana emanet eder; resmi evrak gibi taşırım."],
   cansu: ["Kedi kitabının kapağını çizdim; Tekir kapakta, Pamuk kıskanacak.", "Çay bahçesinde çizerken insanlar omzumun üstünden bakıyor; seviyorum.", "Duvar resmine biri bıyık eklemiş; aslında yakışmış."],
+  nuri: ["Sabah ilk ekmeği kim alırsa o günün siftahı ondandır; bugün sen al.", "Zincir marketin adamı yine geldi, kartvizitini çay tabağının altına koydum.", "Hatice kasaya bakar, ben insanlara; kırk yıldır böyle."],
+  kaan: ["Bugün on dört paket attım, ikisinde zil çalışmıyordu.", "Akşam? Bizim ekip toplanıyor, gelirsen haber ver.", "Kira yine artmış kanka, ev sahibi \"piyasa böyle\" diyor. Piyasa kim lan?"],
+  deniz: ["Vapurda bir martı çizdim, sonra martı beni çizdi sanki.", "Akşam ışığı bu rıhtımda başka; çizim defterimi hep yanımda taşırım.", "Merdivendeki saksıları ben suluyorum, kimse bilmiyor."],
+  cemo: ["Sivil geziyormuş mahallede, dikkat et.", "Gece lazım olursa haberin olsun; bilen bilir.", "Bekçi Cemal'le aram iyi, sen merak etme."],
+  hasan: ["Sadece bugün. Yarını düşünme; o da bir gün bugün olacak.", "Menteşe gıcırdıyorsa yağlarsın; insan gıcırdıyorsa dinlersin.", "Çayını iç, acele etme. Burada kimse saat tutmuyor."],
+  sedat: ["Racon dediğin bağırmakla olmaz evlat; susmasını bileceksin.", "Okeyde de hayatta da eli sonuna kadar saklayan kazanır.", "Torbacıyla iş tutanla aynı masaya oturmam; bunu herkes bilir."],
 };
 
 // ---- the time of year and the sky, in small talk ------------------------------------------------
@@ -237,6 +249,15 @@ export const REMARK: Record<string, string[]> = {
   respected: ["Mahallede senden hep iyi söz ediliyor.", "Sözü dinlenen biri oldun; maşallah.", "Senin gibi komşu bulunmaz, herkes öyle diyor."],
   disliked: ["Hakkında pek iyi şeyler duymuyorum, ona göre.", "Biraz toparlan; mahalle konuşuyor."],
   famous: ["Herkes senden bahsediyor bu aralar.", "Adın çay ocağında sık geçer oldu."],
+  // what the neighbourhood remembers of how the stories went
+  nuriSaved: ["Nuri amcanın dükkânı için yaptığını unutmayız. Allah razı olsun.", "Bakkal ayaktaysa senin sayende; mahalle bunu biliyor."],
+  nuriLost: ["Çarşı Bakkalı'nın yerine market açıldı; içim sızlıyor her geçişte.", "Nuri amca dükkânı devretti. Kırk bir yıl... Kolay mı?"],
+  kaanDead: ["Kaan'ı duydun mu? Gencecik çocuk... Allah rahmet eylesin.", "Rüzgâr Apartmanı'nın önünden geçerken başım öne düşüyor. Kaan'a yazık oldu."],
+  kaanClean: ["Kaan toparlanmış diyorlar; yüzüne renk gelmiş çocuğun.", "Kaan'ı perşembeleri muhtarlığa giderken görüyorum. İyi olmuş."],
+  cemoCrew: ["Cemo'yla dolaştığını görenler olmuş. Ben bir şey demiyorum, sen bilirsin.", "Gece işlerine bulaşma evladım; o yolun sonu yok."],
+  cemoBeaten: ["Cemo'ya haddini bildirmişsin diyorlar. Sokak rahatladı.", "O gece ne olduysa olmuş; Cemo artık buralarda görünmüyor."],
+  sedatHeir: ["Sedat Reis senden övgüyle bahsediyor; bu kolay duyulan bir şey değil.", "Reis'in tespihi sendeymiş. Hayırlı olsun."],
+  sober: ["Yüzün açılmış; bıraktın galiba. Aferin sana.", "Hasan abiyle çay içtiğini gördüm. İyi adamdır, bırakma onu."],
   biz: ["İşler nasıl gidiyor? Kepenk erken açılıyor mu?", "Dükkânın hayırlı olsun; bereketli olsun.", "Esnaf olmak kolay değil; kolay gelsin."],
   married: ["Eşine selam söyle.", "Yuvanız şen olsun.", "Evlilik yakıştı sana."],
   flu: ["Sesin kısılmış; grip mi oldun? Bir ıhlamur iç.", "Hasta hasta dolaşma; git yat, terle."],
@@ -246,3 +267,6 @@ export const REMARK: Record<string, string[]> = {
   fine: ["Tramvayda kontrolöre yakalanmışsın, duydum! Biletini bas be.", "Kaçak binmek ucuz değilmiş, gördün mü?"],
   shovel: ["Sabah kaldırımı sen mi kürüdün? Eline sağlık.", "Kar küremek yaraşır sana; mahalle sağ ol diyor."],
 };
+
+/** Remarks that belong to the RPG's stories; like the story cast, they stay out of the shared neighbourhood pack. */
+export const STORY_REMARKS = ["nuriSaved", "nuriLost", "kaanDead", "kaanClean", "cemoCrew", "cemoBeaten", "sedatHeir", "sober"];

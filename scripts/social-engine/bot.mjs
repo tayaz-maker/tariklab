@@ -654,6 +654,74 @@ try {
     await context3.close();
   }
 
+  // ---- stories, dice, a fight and the kıraathane, played through the screen ------------------------
+  {
+    const ctx5 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const p5 = await ctx5.newPage();
+    const e5 = [];
+    p5.on("pageerror", (e) => e5.push(String(e.message)));
+    await p5.goto(`${base}?qa=1`);
+    await p5.waitForFunction(() => window.__se, null, { timeout: 20000 });
+    await newGame(p5, "Hikâye");
+    await p5.waitForSelector("#panel", { state: "hidden" });
+    // bring Nuri amca to the player's door: his story is open from the first day
+    const beside = (id) => se(p5, (who) => {
+      const w = window.__se.world(),
+        n = w.npcs.find((q) => q.id === who);
+      w.player.x = 24.5;
+      w.player.y = 17;
+      Object.assign(n, { hidden: null, x: 25.2, y: 17, path: [], pi: 0, goal: null, act: { type: "idle", until: window.__se.minute() + 240 } });
+      for (const o of w.npcs) if (o !== n && !o.hidden && Math.hypot(o.x - 24.5, o.y - 17) < 4) o.x += 9;
+    }, id);
+    await beside("nuri");
+    await p5.waitForFunction(() => window.__se.target()?.id === "nuri");
+    await p5.keyboard.press("KeyE");
+    await p5.waitForSelector('#talk-opts [data-opt="story:nuri1"]');
+    await p5.click('#talk-opts [data-opt="story:nuri1"]');
+    await p5.waitForSelector('#talk-opts [data-opt="pick:nuri1:sozlesme"]');
+    assert.match(await p5.textContent('#talk-opts [data-opt="pick:nuri1:sozlesme"]'), /🎲 Zihin 4 · %\d+/, "the roll and its chance are on the button");
+    await p5.screenshot({ path: join(out, "story.png") });
+    await p5.click('#talk-opts [data-opt="pick:nuri1:sozlesme"]');
+    await p5.waitForFunction(() => /🎲 Zihin: (tuttu|tutmadı)/.test(window.__se.world().convo?.text ?? ""));
+    await p5.click('#talk-opts [data-opt="bye"]');
+    await p5.waitForSelector("#talk", { state: "hidden" });
+    assert.equal(await se(p5, () => window.__se.world().player.story.nuri.at), "nuri15");
+    // the journal lists the six stories
+    await p5.keyboard.press("KeyJ");
+    await p5.click('#panel [data-tab="stories"]');
+    assert.equal(await p5.locator("#panel .row.story").count(), 6);
+    await p5.keyboard.press("Escape");
+    await p5.waitForSelector("#panel", { state: "hidden" });
+    // rough language is a switch in the pause menu, off by default
+    await p5.keyboard.press("Escape");
+    assert.match(await p5.textContent('#panel [data-a="harsh"]'), /Sert dil: kapalı/);
+    await p5.click('#panel [data-a="harsh"]');
+    assert.match(await p5.textContent('#panel [data-a="harsh"]'), /Sert dil: açık/);
+    await p5.click('#panel [data-a="harsh"]');
+    await p5.click('#panel [data-a="close"]');
+    await p5.waitForSelector("#panel", { state: "hidden" });
+    // a fight: the panel opens by itself, moves are buttons and number keys, and it ends
+    await se(p5, () => {
+      const w = window.__se.world();
+      w.player.stats.saglik = 100;
+      w.player.rpg.attr.beden = 9;
+    });
+    await se(p5, () => window.__se.fight({ name: "Deneme", skill: 2 }));
+    await p5.waitForSelector("#panel .fight");
+    assert.ok((await p5.locator("#panel .fight .moves button").count()) >= 6);
+    await p5.screenshot({ path: join(out, "fight.png") });
+    await p5.click('#panel .fight [data-move="savun"]');
+    for (let i = 0; i < 60 && !(await se(p5, () => window.__se.world().fight?.done)); i++) await p5.keyboard.press("1");
+    assert.equal(await se(p5, () => window.__se.world().fight.done), "yendi");
+    await p5.click('#panel [data-a="fightclose"]');
+    await p5.waitForSelector("#panel", { state: "hidden" });
+    assert.equal(await se(p5, () => window.__se.world().fight), null);
+    assert.deepEqual(e5, [], "no errors");
+    report.checks.story = true;
+    report.checks.fight = true;
+    await ctx5.close();
+  }
+
   // ---- a life saved before the character update: listed, not openable, and the title says why ----
   {
     const ctx4 = await browser.newContext({ viewport: { width: 1280, height: 800 } });

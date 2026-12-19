@@ -49,3 +49,20 @@ Tarayıcı botu bütün oyun oturumunu bu görünümde oynar; ayrıca eski "Gör
 ## RPG katmanı (sürüm 9)
 
 `sim/rpg.ts` oyuncunun `rpg` alanını yönetir: `attr` (altı nitelik, 1–10), `axp` (her niteliğin bir sonraki puana biriktirdiği deneyim), `xp`/`level`/`points` (seviye ve harcanmamış yetenek puanı), `perks` (ağaçta alınan basamaklar), `traits` (iki huy), `canta` (sırt çantası) ve `readDay`. Hepsi düz JSON'dur; kayıt ve testler ekransız çalışır. Diğer modüller niteliği doğrudan okumaz, `rpg.ts`'deki küçük çarpanları sorar (yorulma, alışma, delil, aranma, fiyat, ücret). Sürüm 9 öncesi kayıtlar açılmaz ve oyuncuya düz bir cümleyle söylenir (sahibinin "temiz başlangıç" kararı).
+
+## Hikâyeler, zar, kavga (sürüm 10)
+
+- `sim/story.ts`: sahneler veridir (`SCENES`); bir sahne konuşmada bir "kanca" seçeneği olarak görünür (`storyOptions`), açılınca seçenekleri konuşmanın seçeneklerinin yerine geçer (`storyChoose`). Zar: `chanceOf`, `roll` (dünyanın rastgele akışı). Oyuncuda `story` (zincir başına `{at, wait, end, f}`) ve `dice` (kişi başına son zar günü).
+- `sim/fight.ts`: `World.fight` (`Fight` tipi). `startFight`, `fightMoves`, `moveChance`, `fightAct`, `fightClose`, `fightMinute`. Kavga sürerken oyuncu yürüyemez; arayüz paneli kendiliğinden açılır ve oyun durur, turlar `fightAct` ile ilerler.
+- `sim/leisure.ts`: kıraathane tezgâhı (`LEISURE`, `leisureView`, `leisureAct`).
+- Kayıt: sürüm 9 → 10 ileri taşınır (`decodeSave`); `slotOk` ikisini de açılabilir sayar.
+
+### Son cila (19 Aralık 2026)
+
+- `world/people.ts` `STORY_CAST` ve `world/lines.ts` `STORY_REMARKS`: hikâye kadrosu ve satırları yalnız Social Engine'dedir. `scripts/daramcik-lines-build.mjs` bunları süzer; ortak Daramcık paketi 43 komşuyla, bayt bayt aynı kalır. Kadroya biri eklenirse bu iki listeye de eklenmelidir, yoksa `scripts/daramcik-pack.test.mjs` kırılır.
+- `sim/story.ts` `storyLine(w, id)`: defterdeki satır (nerede bulunur, neyi bekliyor). `dueScene` ve `storyLine` kayda dokunmaz (`peek`); hikâye ancak sahne açılınca başlar.
+- Ara sahneler: `nuri15` (veresiye defteri, `f.help`) ve `deniz15` (mahalleyi gezdirme). `nuri2`'de `law + people + help >= 2` zarsız kazandırır.
+- Hedefler: `story` (Mahalleli) ve `storyEnd` (Ayakta).
+- Tabela ve oda panosu yazıları tam çözünürlükte `mc` üstüne yazılır (`roomSignWords`); sprite içine yazı boyanmaz.
+- Hastaneden çıkan oyuncu İskele Meydanı'nda (24.5, 18) uyanır.
+- Telefon (≤520 px): `#hud` ızgaradır; saat ve karakter kartı tek sıra, hedef altında hap biçiminde; konuşma seçenekleri tek sütun.

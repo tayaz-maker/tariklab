@@ -1,3 +1,5 @@
+import { fightMinute } from "./fight.ts";
+import { storyMinute } from "./story.ts";
 import { isWinter } from "../core/season.ts";
 import type { World } from "../core/types.ts";
 import { TPM, minuteOf, todOf, dayOf, hm } from "../core/time.ts";
@@ -52,6 +54,8 @@ export function step(w: World): void {
   chatMinute(w, m);
   w.cats.forEach((c, i) => catMinute(w, c, i, m));
   playerMinute(w, m);
+  storyMinute(w);
+  fightMinute(w, m);
   marketMinute(w, m);
   financeMinute(w, m);
   viceMinute(w, m);

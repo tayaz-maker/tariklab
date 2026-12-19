@@ -1,3 +1,4 @@
+import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
 import type { Npc, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { START_MIN, TPM, dateOf, hm, minuteOf, todOf, dayOf } from "../core/time.ts";
@@ -10,7 +11,7 @@ import type { Target } from "../sim/player.ts";
 import { PAL, daylight } from "./palette.ts";
 import { type Ctx, GY, TS, box, px, py, ellipse, rrect, rgba } from "./iso.ts";
 import { paintGround, paintFarGround } from "./ground.ts";
-import { AWNINGS, STYLES, type Sprite, backdropStyle, chimneyTop, drawAwning, drawInterior, drawRoomSigns, heightOf, paintBuilding, setRoofSnow } from "./buildings.ts";
+import { AWNINGS, STYLES, type Sprite, backdropStyle, chimneyTop, drawAwning, drawInterior, drawRoomSigns, heightOf, roomSignWords, paintBuilding, setRoofSnow } from "./buildings.ts";
 import { FERRY, type Decor, drawBoat, drawBollard, drawDecor, drawFerry, drawPigeon, drawProp, drawRug, setMarket, setSeason } from "./props.ts";
 import { marketOpen } from "../sim/selvili.ts";
 import { drawCat, drawPerson } from "./people.ts";
@@ -328,12 +329,19 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     const tmNow = todOf(m),
       today = dayOf(m),
       glows: [number, number, number, number][] = [],
-      neons: [number, number, number, string, number][] = [];
+      neons: [number, number, number, string, number][] = [],
+      // the words on the signs, written over the picture at full resolution: board, text, colours, how lit
+      signs: [number, number, number, number, string, string, string, number][] = [];
     const home: Record<string, number> = {};
     if (dark > 0.08) for (const n of w.npcs) if (n.hidden && n.hidden !== "away" && n.hidden !== "tramvay" && n.act.type !== "sleep") home[n.hidden] = (home[n.hidden] ?? 0) + 1;
     const evening = tmNow >= hm(18) || tmNow < hm(0, 30) ? 0.22 : tmNow < hm(2) ? 0.07 : 0.02;
     const lightUp = (b: Building, s: Sprite, backdrop: boolean) => {
-      if (dark <= 0.08) return;
+      const named = !backdrop && (b.venue ? (cut[b.id] ?? 0) : 0) < 0.4;
+      if (dark <= 0.08) {
+        // by day the signs are only paint: their words are written in the sign's own colour
+        if (named) for (const n of s.neon) if (n.text) signs.push([n.x, n.y, n.w, n.h, n.text, n.fg ?? "#fff", n.col, 0]);
+        return;
+      }
       const k = Math.min(1, dark * 1.7);
       const shine = (pts: number[], col: string) => {
         c.beginPath();
@@ -357,6 +365,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const hours = SHOP_HOURS[b.id];
       const open = b.venue ? b.id !== "marti" && isOpenAt(b.id, tmNow) : !!hours && tmNow >= hours[0] && tmNow < hours[1];
       for (const q of s.wins) if (q.shop && (open || q.k === 900)) shine(q.pts, q.k === 900 ? "#8dffb4" : "#ffdf9c");
+      if (named)
+        for (const n of s.neon) if (n.text) signs.push([n.x, n.y, n.w, n.h, n.text, n.fg ?? "#fff", n.col, Math.min(1, dark * 2.2) * (open || b.venue || !hours ? 1 : 0.18)]);
       // neon: the signs light up at dusk and burn all night; a closed shop's sign is off, the chemist's cross never
       if (s.lit && !backdrop) {
         const nk = Math.min(1, dark * 2.2);
@@ -364,7 +374,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         c.drawImage(s.lit, s.ox, s.oy, s.w, s.h);
         // and again added on top, so the tubes burn brighter than anything painted
         c.globalCompositeOperation = "lighter";
-        c.globalAlpha *= 0.6;
+        c.globalAlpha *= 0.28;
         c.drawImage(s.lit, s.ox, s.oy, s.w, s.h);
         c.globalCompositeOperation = "source-over";
         c.globalAlpha = 1;
@@ -463,6 +473,15 @@ export function createRenderer(canvas: HTMLCanvasElement) {
 
     // ---- far city and ground -------------------------------------------------------------
     paintFarGround(c);
+    // by day the sun washes the dark stone light; the night keeps the ground's own deep colours
+    const sunWash = Math.max(0, 1 - dark * 2.4);
+    const wash = (x: number, y: number, ww: number, hh: number) => {
+      if (sunWash <= 0.02) return;
+      // a plain veil of warm white: the same lift a "screen" blend gives, by the cheapest blend there is
+      c.fillStyle = `rgba(255,255,222,${0.32 * sunWash})`;
+      c.fillRect(x, y, ww, hh);
+    };
+    wash(vx0 - 2, vy0 - 2, vw + 4, vh + 4);
     for (const b of BACKDROP) {
       const hgt = heightOf(b) + 80;
       if (!onScreen(px(b.x0) - 30, py(0, b.y0) - hgt, px(b.x1) + 30, py(0, b.y1) + 10)) continue;
@@ -485,6 +504,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         }
         c.drawImage(ch, gx * CHUNK, gy * CHUNK, CHUNK, CHUNK);
       }
+    // the district's own ground, washed like the land round it (the blocks beyond the edge keep their paint)
+    wash(0, 0, px(W), py(0, H) + 20);
     // foam where the water meets the wall
     c.strokeStyle = rgba(PAL.foam, 0.55);
     c.lineWidth = 1.5;
@@ -602,6 +623,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
           for (const r of PROPS) if (r.k === "rug" && venueAt(r.x, r.y) === b) drawRug(c, r.x, r.y);
         }));
         bx(b.x0, b.y0, b.x1, b.y0 + 0.5, 60, false, alphaDraw(a, () => drawRoomSigns(c, b.id)));
+        // the boards' words are written sharp, once the roof is mostly gone
+        if (a > 0.6) for (const [x, y, ww, hh, text, col] of roomSignWords(b.id)) signs.push([x, y, ww, hh, text, col, col, -a]);
       }
       const g = ghost[b.id] ?? 0;
       if (g > 0.01)
@@ -1054,6 +1077,29 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     pickS = Sd;
     const label = () => mc.setTransform(Sd, 0, 0, Sd, ox * K, oy * K);
     label();
+    // shop names: by day in the sign's own paint, after dark white inside its neon colour
+    mc.textAlign = "center";
+    mc.textBaseline = "middle";
+    for (const [x, y, w, h, text, fg, col, lit] of signs) {
+      if (!onScreen(x, y, x + w, y + h)) continue;
+      const size = Math.max(4.5, h * 0.72);
+      mc.font = `800 ${size}px "Trebuchet MS","Segoe UI",Verdana,sans-serif`;
+      const tw = mc.measureText(text).width,
+        k = Math.min(1, (w - 4) / tw);
+      mc.save();
+      mc.translate(x + w / 2, y + h / 2 + 0.4);
+      mc.scale(k, 1);
+      if (lit > 0.3) {
+        mc.shadowColor = col;
+        mc.shadowBlur = 6 * Sd * lit;
+        mc.fillStyle = "#ffffff";
+      } else mc.fillStyle = fg;
+      // a sign that is not lit goes dark with the street; a board in a room is under the room's own lamp
+      mc.globalAlpha = lit < 0 ? -lit : lit > 0.3 ? 0.55 + 0.45 * lit : 1 - 0.62 * Math.min(1, dark * 1.6);
+      mc.fillText(text, 0, 0);
+      mc.restore();
+    }
+    mc.globalAlpha = 1;
     const bubble = (x: number, y: number, text: string, a: number) => {
       if (f.quiet) return; // the title screen over a narrow window: no speech under the menu
       const X = px(x),
@@ -1120,6 +1166,27 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const age = t - (greeted.get(n.id) ?? -1e9);
       if (age < 2600) bubble(n.x, n.y, `${hello} ${w.player.name}!`, Math.min(1, age / 250, (2600 - age) / 400));
     }
+    // someone with a story waiting for the player wears a small amber mark over their head
+    if (f.showPlayer)
+      for (const n of w.npcs) {
+        if (n.hidden || busy.has(n.id) || !STORY_PEOPLE.includes(n.id) || !dueScene(w, n) || cutOf(n.x, n.y) < 0.5) continue;
+        const X = px(n.x),
+          Y = py(0, n.y, 52 + Math.sin(t / 260) * 3);
+        mc.globalAlpha = 0.95;
+        mc.fillStyle = "rgba(20,12,36,0.85)";
+        mc.beginPath();
+        mc.arc(X, Y, 9, 0, Math.PI * 2);
+        mc.fill();
+        mc.strokeStyle = "#ffcf5a";
+        mc.lineWidth = 2;
+        mc.stroke();
+        mc.fillStyle = "#ffcf5a";
+        mc.font = "800 13px system-ui, sans-serif";
+        mc.textAlign = "center";
+        mc.textBaseline = "middle";
+        mc.fillText("!", X, Y + 0.5);
+        mc.globalAlpha = 1;
+      }
     const ozan = w.npcs.find((n) => n.id === "ozan");
     if (ozan && ozan.act.type === "busk" && !ozan.hidden)
       for (let i = 0; i < 3; i++) {

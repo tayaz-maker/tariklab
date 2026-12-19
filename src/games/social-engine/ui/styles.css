@@ -246,3 +246,78 @@ button.link { background: none; border: 0; padding: 0; color: var(--neon); font:
 .perk.locked { opacity: 0.62; cursor: default; }
 @media (max-width: 860px) { .tree { grid-template-columns: repeat(2, 1fr); } .creator { max-height: none; } .sheet-lvl { grid-template-columns: 1fr; gap: 4px; } }
 @media (max-width: 480px) { .tree { grid-template-columns: 1fr; } .attr-row { grid-template-columns: 70px 1fr 40px 40px; } }
+.row.story { display: grid; grid-template-columns: 180px 1fr; gap: 10px; align-items: baseline; }
+.row.story em { font-style: normal; font-weight: 700; color: var(--cyan); margin-right: 4px; }
+.epi { font-size: 13.5px; margin: 6px 0; }
+.epi b { color: var(--accent); margin-right: 6px; }
+@media (max-width: 480px) { .row.story { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ---- a fight, round by round ---- */
+.fight { width: min(620px, calc(100vw - 24px)); }
+.fight h2 small { font: 700 11px var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--tea); margin-left: 8px; vertical-align: middle; }
+.fight .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 10px 0 12px; }
+.fight .vs b { display: block; font: 700 13px var(--sans); margin-bottom: 4px; }
+.fight .vs em { display: block; font-style: normal; font-size: 11.5px; color: var(--muted); margin: 2px 0 6px; }
+.fight .bar { display: block; height: 9px; }
+.fight .bar.hp i { background: linear-gradient(90deg, #ff5f6d, #ff9a6b); box-shadow: 0 0 8px rgba(255, 95, 109, 0.5); }
+.fight .bar.foe i { background: linear-gradient(90deg, #a98bff, var(--neon)); box-shadow: 0 0 8px rgba(255, 95, 176, 0.5); }
+.fight .log { min-height: 96px; max-height: 150px; overflow-y: auto; background: rgba(8, 4, 20, 0.45); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.fight .log p { margin: 3px 0; font-size: 13.5px; color: var(--muted); }
+.fight .log p:last-child { color: var(--paper); }
+.fight .moves { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.fight .moves button { display: grid; grid-template-columns: 22px 1fr auto; column-gap: 8px; text-align: left; align-items: baseline; min-height: 52px; padding: 8px 10px; }
+.fight .moves button i { font-style: normal; font: 700 11px var(--sans); color: var(--muted); border: 1px solid var(--line); border-radius: 5px; text-align: center; }
+.fight .moves button em { font-style: normal; font: 700 12px var(--sans); color: var(--cyan); }
+.fight .moves button small { grid-column: 2 / 4; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+@media (max-width: 520px) { .fight .moves { grid-template-columns: 1fr; } .fight .vs { gap: 10px; } }
+
+/* ---- a phone held upright: the clock and the character share one slim row, the goal sits under them, the street keeps the screen ---- */
+@media (max-width: 520px) {
+  #hud { display: grid; grid-template-columns: 122px 1fr; gap: 6px; padding: 8px; align-content: start; align-items: start; }
+  .leftcol { display: contents; }
+  .clock { grid-column: 1; grid-row: 1; padding: 8px 10px; min-width: 0; }
+  .clock .district { display: none; }
+  .clock .time { font-size: 24px; }
+  .clock .sub { font-size: 10.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .clock .ferry { display: none; }
+  .me { position: static; grid-column: 2; grid-row: 1; width: auto; padding: 8px 10px; }
+  .me .row { margin-bottom: 3px; }
+  .me .row b { font-size: 15px; }
+  .me label { margin-top: 2px; font-size: 10.5px; grid-template-columns: 42px 1fr; gap: 6px; }
+  .me .bar { height: 5px; }
+  #hud .lvl { margin: 0 0 3px; padding: 2px 8px; font-size: 9.5px; }
+  .side { display: flex; grid-column: 1 / -1; grid-row: 2; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .goal { padding: 5px 10px; font-size: 12px; border-radius: 999px; }
+  .goal small { display: inline; margin: 0 6px 0 0; font-size: 9.5px; }
+  .keys { gap: 0; flex-wrap: nowrap; }
+  .keys button { padding: 9px 0.8vw; font-size: min(12px, 3.05vw); flex: 1 1 auto; text-align: center; white-space: nowrap; min-width: 0; }
+  .sleep.ride { inset: 118px 0 auto 0; }
+  .area { bottom: 132px; }
+  .talk { width: calc(100vw - 16px); bottom: 8px; grid-template-columns: 56px 1fr; gap: 10px; padding: 12px; max-height: 72vh; overflow-y: auto; }
+  .talk canvas { width: 56px; height: 56px; }
+  .opts { grid-template-columns: 1fr; }
+  .opts button { padding: 9px 10px; }
+}
+.talk-body { min-width: 0; }
+
+/* ---- a roll and a blow are felt, not only read ---- */
+@keyframes rollok { 0% { box-shadow: 0 0 0 0 rgba(95, 242, 230, 0.9), 0 18px 50px rgba(0, 0, 0, 0.45); border-color: var(--cyan); } 100% { box-shadow: 0 0 0 16px rgba(95, 242, 230, 0), 0 18px 50px rgba(0, 0, 0, 0.45); } }
+@keyframes rollno { 0%, 100% { margin-left: 0; } 20% { margin-left: -6px; border-color: #ff5f6d; } 40% { margin-left: 5px; } 60% { margin-left: -3px; } 80% { margin-left: 2px; } }
+.talk[data-roll="ok"] { animation: rollok 0.7s ease-out; }
+.talk[data-roll="no"] { animation: rollno 0.42s ease-out; }
+@keyframes hurt { 0%, 100% { transform: none; } 15% { transform: translate(-7px, 2px) rotate(-0.4deg); } 35% { transform: translate(6px, -2px) rotate(0.3deg); } 55% { transform: translate(-4px, 1px); } 75% { transform: translate(2px, 0); } }
+@keyframes hurtglow { 0% { box-shadow: inset 0 0 0 2px rgba(255, 95, 109, 0.9), 0 0 40px rgba(255, 95, 109, 0.5); } 100% { box-shadow: inset 0 0 0 2px rgba(255, 95, 109, 0), 0 0 0 rgba(255, 95, 109, 0); } }
+@keyframes land { 0% { filter: brightness(2.2); transform: scaleY(1.6); } 100% { filter: none; transform: none; } }
+#panel > .fight.hurt { animation: hurt 0.36s ease-out, hurtglow 0.6s ease-out; }
+#panel > .fight.land .bar.foe { animation: land 0.4s ease-out; }
+#panel > .fight:not(.hurt) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .talk[data-roll], #panel > .fight.hurt, #panel > .fight.land .bar.foe { animation: none; } }
+.intro .mark { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--accent); color: var(--accent); font: 800 12px var(--sans); vertical-align: -3px; margin: 0 2px; }
+/* a short phone: the fight keeps its moves on the screen */
+@media (max-width: 520px) and (max-height: 720px) {
+  .fight .moves { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .fight .moves button { min-height: 0; padding: 8px 6px; column-gap: 5px; font-size: 13px; }
+  .fight .moves button small { display: none; }
+  .fight .log { min-height: 62px; max-height: 92px; }
+  .fight .vs { margin: 6px 0 8px; }
+}

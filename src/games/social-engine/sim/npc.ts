@@ -184,6 +184,15 @@ function freeSpot(w: World, n: Npc, type: string): string | null {
 }
 
 export function startAct(w: World, n: Npc, act: Act, m: number): void {
+  // set out for a bench or the quay before the rain came on, and arrived in it: nobody sits down in the wet
+  if (RAINED_OFF.has(act.type) && n.hidden === null && isRaining(w, m) && !isSheltered(n.x, n.y)) {
+    release(w, n);
+    n.goal = null;
+    n.path = [];
+    n.pi = 0;
+    n.act = { type: "idle", until: m };
+    return;
+  }
   const a: Act = { type: act.type, until: act.data !== undefined && act.data >= 0 ? m + act.data : act.until, spot: act.spot };
   n.goal = null;
   n.path = [];

@@ -430,6 +430,7 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "eczane", label: "Derman Eczanesi'ne gir", x: 8.5, y: 11.5 },
   { id: "keten", label: "Arka kapıyı çal", x: 15.5, y: 6.5 },
   { id: "gece", label: "Yıldız Pavyon'a gir", x: 54.5, y: 9.5 },
+  { id: "kahve", label: "Kıraathaneye gir", x: 59.5, y: 9.5 },
   { id: "karakol", label: "Polis Merkezi'ne gir", x: 55.5, y: 19.5 },
   { id: "ibadet", label: "Camiye gir", x: 77.5, y: 21.5 },
   { id: "atm", label: "ATM'yi kullan", x: 58.5, y: 25.35 },

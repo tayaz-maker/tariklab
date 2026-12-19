@@ -69,6 +69,8 @@ test("neighbours ride the tram: they board where the car stands, pay unless they
   const w = createWorld(41);
   const seen: Record<string, { board: number; off: number }> = {};
   const was: Record<string, string | null> = {};
+  // the world is handed over already running: someone may be aboard from the first minute
+  for (const n of w.npcs) was[n.id] = n.hidden;
   let boardings = 0,
     alightings = 0;
   const till0 = w.tills.tramvay ?? 0;
@@ -91,7 +93,7 @@ test("neighbours ride the tram: they board where the car stands, pay unless they
       }
       if (before === "tramvay" && n.hidden !== "tramvay") {
         alightings++;
-        seen[n.id].off++;
+        (seen[n.id] ??= { board: 0, off: 0 }).off++;
         const c = tramCar(m);
         assert.ok(c.stop >= 0, `${n.id} gets off at a stop`);
         assert.ok(Math.abs(n.x - c.x) < 0.6 && Math.abs(n.y - tramWait(c.stop)[1]) < 0.4, `${n.id} steps out beside the car`);

@@ -13,7 +13,9 @@ export const FLOOR_H = 13;
 
 export type Win = { pts: number[]; shop: boolean; k: number };
 /** A sign that glows after dark: its rectangle in world pixels and the colour of its light. */
-export type Neon = { x: number; y: number; w: number; h: number; col: string };
+/** A sign: where its board is, the colour it glows, and its lettering. The words are not painted into the
+ * sprite: the renderer writes them at full resolution over the picture, so a shop's name can be read. */
+export type Neon = { x: number; y: number; w: number; h: number; col: string; text?: string; fg?: string };
 export type Sprite = { canvas: HTMLCanvasElement; ox: number; oy: number; w: number; h: number; wins: Win[]; neon: Neon[]; lit: HTMLCanvasElement | null };
 
 type Sign = { from: number; to: number; text: string; bg: string; fg: string };
@@ -197,19 +199,6 @@ export function drawAwning(c: Ctx, a: Awning): void {
 /** How tall a block stands, in pixels. */
 export const heightOf = (b: Building): number => GH + (b.floors - 1) * FLOOR_H + 5;
 
-function fitText(c: Ctx, text: string, cx: number, cy: number, maxW: number, size: number, col: string): void {
-  c.font = `700 ${size}px "Trebuchet MS","Segoe UI",Verdana,sans-serif`;
-  c.textAlign = "center";
-  c.textBaseline = "middle";
-  const w = c.measureText(text).width;
-  c.save();
-  c.translate(cx, cy);
-  if (w > maxW) c.scale(maxW / w, 1);
-  c.fillStyle = col;
-  c.fillText(text, 0, 0.5);
-  c.restore();
-}
-
 // snow lying on the roofs (0..1)
 let ROOF_SNOW = 0;
 export const setRoofSnow = (v: number): void => void (ROOF_SNOW = v);
@@ -327,16 +316,14 @@ function paintFront(c: Ctx, b: Building, st: Style, wins: Win[], neon: Neon[], l
       h = 10;
     R(a - 1, z - 1, w + 2, h + 2, shade(s.bg, -0.4));
     R(a, z, w, h, s.bg);
-    fitText(c, s.text, a + w / 2, base - z - h / 2, w - 6, 8, s.fg);
     const col = neonOf(s.fg, s.bg);
-    neon.push({ x: a, y: base - z - h, w, h, col });
+    neon.push({ x: a, y: base - z - h, w, h, col, text: s.text, fg: s.fg });
     lit.save();
     lit.shadowColor = col;
-    lit.shadowBlur = 8;
+    lit.shadowBlur = 5;
     lit.strokeStyle = col;
     lit.lineWidth = 1.5;
     lit.strokeRect(a + 0.5, base - z - h + 0.5, w - 1, h - 1);
-    fitText(lit, s.text, a + w / 2, base - z - h / 2, w - 6, 8, "#ffffff");
     lit.globalCompositeOperation = "source-atop";
     lit.fillStyle = col;
     lit.globalAlpha = 0.55;
@@ -372,15 +359,13 @@ function paintRoofSign(c: Ctx, b: Building, s: { text: string; bg: string; fg: s
   c.fillRect(x - 1, yb - 6 - h - 1, w + 2, h + 2);
   c.fillStyle = s.bg;
   c.fillRect(x, yb - 6 - h, w, h);
-  fitText(c, s.text, x + w / 2, yb - 6 - h / 2, w - 6, 7, s.fg);
   const col = neonOf(s.fg, s.bg);
-  neon.push({ x, y: yb - 6 - h, w, h, col });
+  neon.push({ x, y: yb - 6 - h, w, h, col, text: s.text, fg: s.fg });
   lit.save();
   lit.shadowColor = col;
   lit.shadowBlur = 7;
   lit.strokeStyle = col;
   lit.strokeRect(x + 0.5, yb - 6 - h + 0.5, w - 1, h - 1);
-  fitText(lit, s.text, x + w / 2, yb - 6 - h / 2, w - 6, 7, "#ffffff");
   lit.globalCompositeOperation = "source-atop";
   lit.globalAlpha = 0.55;
   lit.fillStyle = col;
@@ -508,15 +493,13 @@ function paintHangs(c: Ctx, b: Building, wins: Win[], neon: Neon[], lit: Ctx): v
       g.fillStyle = h.bg;
       g.fillRect(X - w / 2, Y - z1, w, z1 - z0);
     }
-    fitText(c, h.text, X, Y - (z0 + z1) / 2, w - 3, 6, h.fg);
     const col = neonOf(h.fg, h.bg);
-    neon.push({ x: X - w / 2, y: Y - z1, w, h: z1 - z0, col });
+    neon.push({ x: X - w / 2, y: Y - z1, w, h: z1 - z0, col, text: h.text, fg: h.fg });
     lit.save();
     lit.shadowColor = col;
     lit.shadowBlur = 5;
     lit.strokeStyle = col;
     lit.strokeRect(X - w / 2 + 0.5, Y - z1 + 0.5, w - 1, z1 - z0 - 1);
-    fitText(lit, h.text, X, Y - (z0 + z1) / 2, w - 3, 6, "#ffffff");
     lit.restore();
     wins.push({ pts: [X - 1.5, Y - z0 + 1, X + 1.5, Y - z0 + 1, X + 1.5, Y - z0 + 4, X - 1.5, Y - z0 + 4], shop: true, k: 950 });
   }
@@ -676,8 +659,18 @@ export function drawRoomSigns(c: Ctx, id: string): void {
     if (s.z < 10) for (const lx of [X + 3, X + s.w * TS - 4]) line(c, lx, Y, lx, Y - s.z - 2, PAL.woodDark, 1.6);
     rrect(c, X - 1, Y - s.z - hgt - 1, s.w * TS + 2, hgt + 2, 1.5, shade(s.bg, -0.45));
     rrect(c, X, Y - s.z - hgt, s.w * TS, hgt, 1, s.bg);
-    lines.forEach(([text, col], i) => fitText(c, text, X + (s.w * TS) / 2, Y - s.z - hgt + 6 + i * 6.5, s.w * TS - 5, 5.4, col));
   }
+}
+/** The words on a room's boards, for the renderer to write at full resolution: [x, y, w, h, text, colour]. */
+export function roomSignWords(id: string): [number, number, number, number, string, string][] {
+  const out: [number, number, number, number, string, string][] = [];
+  for (const s of ROOM_SIGNS[id] ?? []) {
+    const hgt = 5 + s.lines.length * 6.5,
+      X = px(s.x),
+      Y = py(0, s.y);
+    s.lines.forEach(([text, col], i) => out.push([X + 2, Y - s.z - hgt + 2.6 + i * 6.5, s.w * TS - 4, 6.6, text, col]));
+  }
+  return out;
 }
 
 /** A thin line of the depth a tile is seen at: what the renderer offsets a ground-level ellipse by. */

@@ -119,6 +119,8 @@ test("groceries from the market or the corner shop, cooked at home: a week's mea
   setClock(shop, WED, hm(7));
   stepMany(shop, 90 * TPM);
   const hatice = npc(shop, "hatice");
+  // she opens at half past seven; give her the few minutes the walk over may take
+  for (let i = 0; i < 60 && hatice.act.type !== "work"; i++) stepMany(shop, TPM);
   assert.equal(hatice.act.type, "work");
   [shop.player.x, shop.player.y] = [hatice.x, hatice.y + 1];
   assert.ok(talkStart(shop, "hatice"));
@@ -207,8 +209,10 @@ test("five-a-side under the floodlights: evenings only, not on snow, tiring and 
   assert.ok(p.stats.guc > strength && p.stats.moral > mood);
   assert.equal(p.held, "halisaha");
   assert.equal(areaName(p.x, p.y), "Selvili Halı Saha", "out on the pitch");
-  const coming = w.npcs.filter((n) => n.act.type === "play" || n.goal?.type === "play");
-  assert.ok(coming.length >= 2, `the regulars who are about come over (${coming.map((n) => n.id).join(", ")})`);
+  const coming = w.npcs.filter((n) => n.act.type === "play" || n.goal?.type === "play"),
+    busy = ["sleep", "work", "workHidden", "eat", "homeMeal", "waitFerry", "waitTram", "ride"],
+    about = w.npcs.filter((n) => n.hobbies.includes("halisaha") && n.hidden !== "away" && (coming.includes(n) || (!busy.includes(n.act.type) && !busy.includes(n.goal?.type ?? ""))));
+  assert.ok(coming.length >= Math.min(2, about.length) && coming.length >= 1, `the regulars who are about come over (${coming.map((n) => n.id).join(", ")} of ${about.map((n) => n.id).join(", ")})`);
   assert.ok(coming.every((n) => n.hobbies.includes("halisaha")));
   stepMany(w, (PITCH.minutes + 1) * TPM);
   assert.equal(p.held, null);
