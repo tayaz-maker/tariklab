@@ -49,3 +49,11 @@ Tarayıcı botu bütün oyun oturumunu bu görünümde oynar; ayrıca eski "Gör
 ## RPG katmanı (sürüm 9)
 
 `sim/rpg.ts` oyuncunun `rpg` alanını yönetir: `attr` (altı nitelik, 1–10), `axp` (her niteliğin bir sonraki puana biriktirdiği deneyim), `xp`/`level`/`points` (seviye ve harcanmamış yetenek puanı), `perks` (ağaçta alınan basamaklar), `traits` (iki huy), `canta` (sırt çantası) ve `readDay`. Hepsi düz JSON'dur; kayıt ve testler ekransız çalışır. Diğer modüller niteliği doğrudan okumaz, `rpg.ts`'deki küçük çarpanları sorar (yorulma, alışma, delil, aranma, fiyat, ücret). Sürüm 9 öncesi kayıtlar açılmaz ve oyuncuya düz bir cümleyle söylenir (sahibinin "temiz başlangıç" kararı).
+
+## Hikâyeler, zar, kavga (sürüm 10)
+
+- `sim/story.ts`: sahneler veridir (`SCENES`); bir sahne konuşmada bir "kanca" seçeneği olarak görünür (`storyOptions`), açılınca seçenekleri konuşmanın seçeneklerinin yerine geçer (`storyChoose`). Zar: `chanceOf`, `roll` (dünyanın rastgele akışı). Oyuncuda `story` (zincir başına `{at, wait, end, f}`) ve `dice` (kişi başına son zar günü).
+- `sim/fight.ts`: `World.fight` (`Fight` tipi). `startFight`, `fightMoves`, `moveChance`, `fightAct`, `fightClose`, `fightMinute`. Kavga sürerken oyuncu yürüyemez; arayüz paneli kendiliğinden açılır ve oyun durur, turlar `fightAct` ile ilerler.
+- `sim/leisure.ts`: kıraathane tezgâhı (`LEISURE`, `leisureView`, `leisureAct`).
+- Kayıt: sürüm 9 → 10 ileri taşınır (`decodeSave`); `slotOk` ikisini de açılabilir sayar.
+

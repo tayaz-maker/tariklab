@@ -128,6 +128,19 @@ export const PEOPLE: PersonDef[] = [
     null),
   P("baris", "Barış Kaya", "Kurye Barış", 23, "cinar", [2, 0, 5, 3, 0, 0, 16], hm(8), hm(0, 30), 0.7, "halisaha watch stroll tea",
     { kind: "route", label: "kurye", start: hm(10), end: hm(19), days: SIX, route: "kurye" }),
+  // ADDICTED's people, moved into Daramcık (owner's decision, December 2026), and one of Daramcık's own
+  P("nuri", "Nuri Yalın", "Nuri Amca", 69, "bakkal", [1, 6, 1, 5, 1, 1, 73], hm(6), hm(22), 0.9, "tea bench home stroll",
+    null),
+  P("kaan", "Kaan Erdil", "Kaan", 27, "ruzgar", [2, 0, 5, 9, 0, 0, 16], hm(11), hm(1, 45), 0.9, "meet watch stroll halisaha",
+    { kind: "route", label: "motokurye", start: hm(12), end: hm(19), days: SIX, route: "kurye" }),
+  P("deniz", "Deniz Alkan", "Deniz", 30, "marti", [1, 3, 2, 4, 0, 0, 16], hm(7, 15), hm(0, 15), 0.8, "tea stroll bench watch cats",
+    commute("illüstratör", hm(8, 15), hm(18))),
+  P("cemo", "Cem Toprak", "Cemo", 31, "tepe", [3, 0, 0, 3, 0, 1, 0], hm(13), hm(2, 30), 0.6, "meet stroll watch bench",
+    null),
+  P("hasan", "Hasan Gürel", "Hasan Abi", 57, "selvi", [2, 5, 4, 8, 1, 1, 9], hm(6, 30), hm(22, 30), 0.8, "tea bench stroll home",
+    hiddenJob("nalbur", [70, 9], "nalbur", hm(9), hm(18))),
+  P("sedat", "Sedat Karaca", "Sedat Reis", 63, "kahve", [2, 5, 7, 1, 1, 2, 1], hm(8), hm(23, 30), 0.7, "tea tea bench home",
+    null),
 ];
 
 export const CATS: [string, string, number][] = [

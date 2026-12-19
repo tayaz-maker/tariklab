@@ -23,6 +23,8 @@ import { createAudio } from "./audio.ts";
 import { drawPerson, drawPortrait } from "../render/people.ts";
 import { HAIR, SKIN, TOPS, BOTTOMS, PAL } from "../render/palette.ts";
 import { STYLES } from "../render/buildings.ts";
+import { MOVE_LABELS, fightAct, fightClose, fightMoves, moveChance, startFight, type Move } from "../sim/fight.ts";
+import { ENDINGS, STORY_NAMES, STORY_PEOPLE, dueScene, epilogue, isHarsh, setHarsh } from "../sim/story.ts";
 import { ATTRS, ATTR_LABELS, PERKS, START_CAP, TRAITS, TRAIT_COUNT, attrNeed, freePoints, learnPerk, levelNeed, loadText, perkBlock, startAttrs } from "../sim/rpg.ts";
 import type { Attr } from "../core/types.ts";
 
@@ -108,6 +110,13 @@ let toastTick = -1;
 let toastUntil = 0;
 let typed = { text: "", shown: 0, at: 0, key: "" };
 let lastAutosaveHour = -1;
+/** Rough language (18+) is off unless the player turned it on. */
+const HARSH_KEY = "tariklab.social-engine.harsh";
+try {
+  setHarsh(localStorage.getItem(HARSH_KEY) === "1");
+} catch {
+  /* no storage: stays off */
+}
 let look: Look = { ...DEFAULT_LOOK };
 /** The creator's role-playing choices: two traits and where the free points went. */
 let picked: string[] = [];
@@ -423,7 +432,8 @@ function hud(w: World, now: number): void {
   $("sleep").hidden = !(p.sleepUntil > 0);
   $("sleep").classList.toggle("ride", p.held === "tramvay");
   $("sleep-label").textContent = p.held === "tramvay" && p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : p.held === "tramvay" ? `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}` : p.held === "nezaret" ? "İçeridesin…" : p.held === "hastane" ? "Hastanedesin…" : p.held === "gece" ? "Gece…" : p.held === "ibadet" ? "Huzur içinde…" : p.held === "dugun" ? "Düğün…" : p.held === "kurek" ? "Kar küreyorsun…" : p.held === "yemek" ? "Yemek pişiyor…" : p.held === "hamam" ? "Hamamdasın…" : p.held === "halisaha" ? "Maçtasın…" : p.held === "pazar" ? "Pazarda tezgâh başındasın…" : "Uyuyorsun…";
-  if (w.over && panel !== "over") openPanel("over");
+  if (w.fight && panel !== "fight") openPanel("fight");
+  else if (w.over && !w.fight && panel !== "over") openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
 }
 
@@ -619,6 +629,8 @@ function openPanel(name: string, tab = "goals"): void {
     el.innerHTML = `<div class="sheet card intro"><p class="eyebrow">Hayat bitti</p><h2>${esc(w.player.name)}</h2><p>${esc(w.over ?? "")}</p>
       <p>${Object.keys(w.player.met).length} komşu tanıdı, ${w.player.done.errand ?? 0} emanet taşıdı. Geride ${tl(netWorth(w))} bıraktı.</p>
       <p>${esc(heirs(w))}</p>
+      ${epilogue(w.player).map(([who, line]) => `<p class="epi"><b>${esc(who)}</b> ${esc(line)}</p>`).join("")}
+      ${/aşırı doz/.test(w.over ?? "") ? `<p class="note">Bu bir oyun. Gerçek hayatta yardım var ve işe yarıyor: acil durumda <b>112</b>, danışmak için <b>115 YEDAM</b> (Yeşilay).</p>` : ""}
       <div class="menu"><button class="primary" data-a="quit">Ana menü</button></div></div>`;
     return;
   } else if (name === "svc") {
@@ -634,9 +646,24 @@ function openPanel(name: string, tab = "goals"): void {
       <div class="menu foot">${PARENT[svc.id] ? `<button data-svc="go:${PARENT[svc.id]}">← Geri</button>` : ""}<button class="primary" data-a="close">Çık</button></div></div>`;
     if (needs) $<HTMLInputElement>("svc-amount").focus();
     return;
+  } else if (name === "fight") {
+    const f = w.fight;
+    if (!f) return closePanel();
+    const p = w.player,
+      moves = fightMoves(w),
+      bar = (v: number, max: number, cls: string) => `<span class="bar ${cls}"><i style="width:${Math.max(0, Math.min(100, Math.round((100 * v) / max)))}%"></i></span>`;
+    const result: Record<string, string> = { yendi: "Kazandın.", yenildi: w.over ? "Hayat bitti." : "Yere serildin.", kacti: "Kaçtın.", yatisti: "Yatıştı.", korkuttu: "Geri çekildi.", verdi: "Canını kurtardın." };
+    el.innerHTML = `<div class="sheet card fight" role="dialog" aria-label="Kavga"><p class="eyebrow">Kavga · ${f.round}. tur</p><h2>${esc(f.name)}${f.armed >= 2 ? " <small>bıçaklı</small>" : f.armed ? " <small>sopalı</small>" : ""}</h2>
+      <div class="vs"><div><b>${esc(p.name)}</b>${bar(p.stats.saglik, 100, "hp")}<em>Sağlık ${Math.round(p.stats.saglik)}</em>${bar(p.energy, 100, "en")}<em>Nefes ${Math.round(p.energy)}</em></div>
+      <div><b>${esc(f.name)}</b>${bar(f.hp, f.max, "foe")}<em>${f.hp <= 0 ? "yerde" : f.hp < f.max * 0.35 ? "sendeliyor" : f.hp < f.max * 0.7 ? "yaralı" : "ayakta"}</em></div></div>
+      <div class="log" aria-live="polite">${f.log.map((l) => `<p>${esc(l)}</p>`).join("")}</div>
+      ${f.done ? `<p class="said"><b>${result[f.done] ?? "Bitti."}</b>${f.hospital ? " Gözünü hastanede açacaksın." : ""}</p><div class="menu"><button class="primary" data-a="fightclose">Tamam</button></div>`
+        : `<div class="menu moves">${moves.map((mv, i) => { const ch = moveChance(w, mv); return `<button data-move="${mv}" title="${esc(MOVE_LABELS[mv][1])}"><i>${i + 1}</i><b>${esc(MOVE_LABELS[mv][0])}</b>${ch === null ? "" : `<em>%${Math.round(ch * 100)}</em>`}<small>${esc(MOVE_LABELS[mv][1])}</small></button>`; }).join("")}</div>`}
+      </div>`;
+    return;
   } else if (name === "pause") {
     el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
-      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="photo">Fotoğraf modu</button><button data-a="help">Nasıl oynanır</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="quit">Ana menü</button></div></div>`;
+      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="photo">Fotoğraf modu</button><button data-a="help">Nasıl oynanır</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="harsh" aria-pressed="${isHarsh()}" title="18+: Kaan, Cemo ve Sedat Reis küfürlü konuşur">Sert dil: ${isHarsh() ? "açık" : "kapalı"}</button><button data-a="quit">Ana menü</button></div></div>`;
   } else if (name === "help") {
     el.innerHTML = `<div class="sheet card"><h2>Nasıl oynanır</h2>
       <h3>Hareket</h3><p><b>WASD</b> ya da ok tuşlarıyla yürü, <b>Shift</b> ile koş. Yere tıklarsan karakterin oraya kendisi yürür.</p>
@@ -650,6 +677,10 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Karakter</h3><p>Altı niteliğin var: <b>İrade, Beden, Zihin, Karizma, Sokak, Maske</b>. Yaptığın işle büyürler: koşmak ve yük taşımak Bedeni, sohbet ve ısmarlamak Karizmayı, banka, evrak ve kitap Zihni, alışkanlığa direnmek, kirayı vaktinde ödemek ve yatağında uyumak İradeyi, arka kapılar ve karanlık işler Sokağı, kimse fark etmeden iş çevirmek Maskeyi geliştirir. Her nitelik oyunda bir şeyi değiştirir: güçlü beden az yorulur, güçlü irade alışkanlığa geç yakalanır, maske dosyandaki delili zayıflatır.</p>
       <p>Her şey deneyim de kazandırır; seviye atladıkça bir <b>yetenek puanı</b> alırsın. <b>K</b> tuşu ya da sağ üstteki seviye rozeti yetenek ağacını açar: her nitelikte üç basamak var, basamak için nitelik 3, 5 ya da 7 olmalı.</p>
       <p>İtibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık ve güç de yaptıklarınla değişir; Defter'in <b>Karakter</b> sekmesinde görürsün.</p>
+      <h3>Hikâyeler ve zar</h3><p>Mahallede altı kişinin hikâyesi var: Nuri amca, Kaan, Deniz, Cemo, Hasan abi ve Sedat Reis. Sırası gelenin başında sarı bir <b>!</b> görürsün; konuşunca sahne açılır. <b>🎲</b> işaretli seçenek bir niteliğe zar atar; şansın yanında yazar (ör. “Karizma 5 · %63”). Tutmasa da hikâye sürer, yalnız başka yöne gider. Tanıdığın herkese günde bir kez “gönlünü kazanmaya çalış” zarı atabilirsin. Hikâyelerin nasıl bittiğini mahalle hatırlar. Defter'in <b>Hikâyeler</b> sekmesinde hepsinin durumu yazar.</p>
+      <h3>Kavga</h3><p>Kavga tur tur oynanır: yumruk, ağır vuruş, gard, kirli oyun, yatıştırma, kaçma. Her hamlenin tutma şansı yanında yazar; düğmeye ya da <b>1–7</b> tuşlarına bas. Sağlığın 12'nin altına inerse yere serilirsin. Gece yarısından sonra arka sokaklarda cebinde parayla yalnız yürürsen önün kesilebilir; bıçaklıya parayı vermek çoğu zaman en akıllıcasıdır, çünkü bıçak hayatı bitirebilir.</p>
+      <h3>Yeni yerler</h3><p><b>Değirmen Kıraathanesi</b> (Değirmenaltı): çay içip etrafı dinlersin, tavla ve okey oynarsın. <b>Halı saha</b>: gündüz idman yapıp Beden'i büyütürsün. <b>Muhtarlığın alt katı</b>: perşembe 20:00'de toplantı; bir alışkanlığı bırakmak isteyenler için.</p>
+      <h3>Sert dil (18+)</h3><p>Mola menüsündeki <b>Sert dil</b> düğmesi kapalıyken kimse küfretmez. Açarsan Kaan, Cemo ve Sedat Reis sokakta konuşulduğu gibi konuşur.</p>
       <h3>Çanta</h3><p><b>C</b> ile açılır. Bedenin kadar yük taşırsın; ağır bir şey sığmazsa bir şey bırakmalı ya da Sahaf Pasajı'nda Nurettin Bey'den sırt çantası almalısın. Kitap da ondan alınır: günde bir oturuş, bir bankta ya da bir çatı altında okunur.</p>
       <h3>Tramvay</h3><p>Çarşı Sokağı boyunca beş durak var: Martı, İskele Meydanı, Kanal, Değirmenaltı, Cami. Durak levhasının yanında <b>E</b> ile bin, ineceğin durağı seç. Bilet ${tl(TRAM_FARE)}; yolculuk birkaç dakika sürer, gece yarısından sabah altıya kadar sefer yok.</p>
       <h3>Fotoğraf modu</h3><p>Mola menüsünden (<b>Esc</b>) açılır. Oyun durur; saati, havayı ve mevsimi seçer, <b>WASD</b> ile gezip tekerlekle yaklaşır, <b>Kaydet</b> ile gördüğünü PNG olarak indirirsin. Seçtiklerin yalnızca fotoğraf içindir; oyunun kendi saati ve havası değişmez.</p>
@@ -692,9 +723,15 @@ function openPanel(name: string, tab = "goals"): void {
     const tree = `<p class="note">Seviye atladıkça bir puan kazanırsın. Her nitelik kolunda üç basamak var; basamak için nitelik 3, 5 ya da 7 olmalı. Nitelikler yaptığın işle büyür.</p>${perkMsg ? `<p class="said" role="status">${esc(perkMsg)}</p>` : ""}
       <div class="tree">${ATTRS.map((a) => `<div class="branch"><h4>${ATTR_LABELS[a][0]} <small>${r.attr[a]}</small></h4>${PERKS.filter((k) => k.attr === a).map((k) => { const got = r.perks.includes(k.id), why = perkBlock(p, k.id); return `<button data-perk="${k.id}" class="perk ${got ? "got" : why ? "locked" : "ready"}" ${got || why ? "aria-disabled=\"true\"" : ""}><b>${esc(k.label)}</b><small>${esc(k.text)}</small><em>${got ? "öğrenildi" : why ?? "öğren · 1 puan"}</em></button>`; }).join("")}</div>`).join("")}</div>`;
     const self = `${sheet}<p>${esc(origin.label)} · ${p.bio.age} yaşında (${born} doğumlu) · ${esc(faith)}</p>${STAT_KEYS.map((k) => `<div class="stat"><b>${STAT_LABELS[k][0]}</b><span class="bar"><i style="width:${Math.max(2, Math.round(p.stats[k]))}%"></i></span><em>${Math.round(p.stats[k])} · ${grade(p.stats[k])}</em><small>${STAT_LABELS[k][1]}</small></div>`).join("")}`;
-    const body = tab === "skills" ? tree : tab === "self" ? self : tab === "people" ? `<div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına gidip E'ye bas.</p>"}</div>` : tab === "log" ? `<div class="list">${log}</div>` : `${goals}${purse}<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
+    const stories = STORY_PEOPLE.map((id) => {
+      const t = p.story[id],
+        n = w.npcs.find((q) => q.id === id);
+      const state = t?.end ? `<em>Bitti.</em> ${esc(ENDINGS[id][t.end] ?? "")}` : t && n && dueScene(w, n) ? `<em>Seni bekliyor.</em> ${esc(n.title)} ile konuş.` : t ? "<em>Sürüyor.</em> Biraz zaman geçmesi gerek." : `<em>Başlamadı.</em> ${esc(n?.title ?? "")} mahallede bir yerde.`;
+      return `<div class="row story"><b>${esc(STORY_NAMES[id])}</b><span>${state}</span></div>`;
+    }).join("");
+    const body = tab === "stories" ? `<p class="note">Altı kişinin hikâyesi var. Sırası gelen kişinin başında sarı bir ünlem görürsün; konuşunca sahne açılır. 🎲 işaretli seçenekler bir niteliğe zar atar; şansı yanında yazar.</p><div class="list">${stories}</div>` : tab === "skills" ? tree : tab === "self" ? self : tab === "people" ? `<div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına gidip E'ye bas.</p>"}</div>` : tab === "log" ? `<div class="list">${log}</div>` : `${goals}${purse}<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
     el.innerHTML = `<div class="sheet card"><h2>Defter</h2><p>${esc(p.name)} · Martı Apartmanı · ${Object.keys(p.met).length}/${PEOPLE.length} komşu</p>
-      <div class="tabs">${[["goals", "Hedefler"], ["self", "Karakter"], ["skills", `Yetenekler${p.rpg.points ? ` (${p.rpg.points})` : ""}`], ["people", "Tanıdıklar"], ["log", "Mahalle"]].map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? "on" : ""}">${label}</button>`).join("")}</div>
+      <div class="tabs">${[["goals", "Hedefler"], ["self", "Karakter"], ["skills", `Yetenekler${p.rpg.points ? ` (${p.rpg.points})` : ""}`], ["stories", "Hikâyeler"], ["people", "Tanıdıklar"], ["log", "Mahalle"]].map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? "on" : ""}">${label}</button>`).join("")}</div>
       ${body}<div class="menu"><button class="primary" data-a="close">Kapat</button><button data-svc="go:canta">Üstündekiler (C)</button><button data-svc="go:hayat">Hayat (H)</button></div></div>`;
   }
   el.querySelector<HTMLButtonElement>("button.primary")?.focus({ preventScroll: true });
@@ -712,9 +749,23 @@ $("panel").addEventListener("click", (e) => {
   if (!b || !world) return;
   const a = b.dataset.a;
   audio.ui.pick();
-  if (a === "close") closePanel();
+  if (b.dataset.move && world) {
+    fightAct(world, b.dataset.move as Move);
+    openPanel("fight");
+  } else if (a === "fightclose" && world) {
+    fightClose(world);
+    closePanel();
+  } else if (a === "close") closePanel();
   else if (a === "sound") {
     audio.setOn(!audio.isOn());
+    openPanel("pause");
+  } else if (a === "harsh") {
+    setHarsh(!isHarsh());
+    try {
+      localStorage.setItem(HARSH_KEY, isHarsh() ? "1" : "0");
+    } catch {
+      /* storage may be unavailable; the switch still holds for this visit */
+    }
     openPanel("pause");
   } else if (a === "quit") toTitle();
   else if (a === "photo") photoOpen();
@@ -990,9 +1041,27 @@ document.addEventListener("keydown", (e) => {
   }
   if (e.code === "Escape") {
     e.preventDefault();
-    if (w.convo) talkEnd(w);
+    if (panel === "fight") {
+      if (w.fight?.done) {
+        fightClose(w);
+        closePanel();
+      }
+    } else if (w.convo) talkEnd(w);
     else if (panel) closePanel();
     else openPanel("pause");
+    return;
+  }
+  if (panel === "fight" && w.fight) {
+    const moves = fightMoves(w),
+      n = Number(e.key);
+    if (w.fight.done && (e.code === "Enter" || e.code === "Space")) {
+      fightClose(w);
+      closePanel();
+    } else if (n >= 1 && n <= moves.length) {
+      fightAct(w, moves[n - 1]);
+      openPanel("fight");
+    }
+    e.preventDefault();
     return;
   }
   if (panel) {
@@ -1063,6 +1132,8 @@ if (qa) {
   Object.assign(window, {
     __se: {
       world: () => world,
+      /** Start a fight with a stranger, for the bot. */
+      fight: (foe: { name: string; skill: number; armed?: number }) => world && startFight(world, foe, "darp", false),
       mode: () => mode,
       errors: () => errors,
       target: () => (world ? findTarget(world) : null),

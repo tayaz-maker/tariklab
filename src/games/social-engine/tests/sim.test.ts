@@ -31,10 +31,10 @@ const snapshot = (w: World): string => JSON.stringify(w);
 const moving = (n: { path: number[]; pi: number }) => n.pi < n.path.length;
 
 test("the cast and the map are internally consistent", () => {
-  // thirty in the old slice, four in Değirmenaltı, nine in Selvili
-  assert.equal(PEOPLE.length, 43);
-  assert.equal(new Set(PEOPLE.map((p) => p.id)).size, 43);
-  assert.equal(new Set(PEOPLE.map((p) => p.name)).size, 43);
+  // thirty in the old slice, four in Değirmenaltı, nine in Selvili, and six who carry the stories
+  assert.equal(PEOPLE.length, 49);
+  assert.equal(new Set(PEOPLE.map((p) => p.id)).size, 49);
+  assert.equal(new Set(PEOPLE.map((p) => p.name)).size, 49);
   for (const p of PEOPLE) {
     assert.ok(p.age >= 18, `${p.id} is an adult`);
     const home = BUILDINGS.find((b) => b.id === p.home);
@@ -156,7 +156,7 @@ test("a save resumes exactly where it stopped, and a damaged save is refused", (
   const mem = new Map<string, string>();
   const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) };
   writeSlot(store, "1", a, minuteOf(a), 123);
-  assert.deepEqual(listSlots(store).map((s) => [s.slot, s.name]), [["1", "Deniz"]]);
+  assert.deepEqual(listSlots(store).map((s) => [s.slot, s.name]), [["1", "Ada"]]);
   assert.equal(snapshot(readSlot(store, "1")!), snapshot(a));
   assert.equal(readSlot(store, "2"), null);
 });

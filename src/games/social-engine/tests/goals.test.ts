@@ -77,7 +77,7 @@ test("finishing a chapter lifts the spirits and is announced; a long chapter get
   for (const id of ["errands", "bank", "rents", "word", "cook", "coal"]) assert.ok(p.done[`g:${id}`], id);
   assert.match(w.toast!.text, /«Ayakta» tamam/);
   assert.ok(p.stats.taninirlik >= known + 1.9);
-  assert.ok(w.feed.length > feed && /Çay ocağında Deniz'in adı/.test(w.feed[w.feed.length - 1].text));
+  assert.ok(w.feed.length > feed && /Çay ocağında Ada'nın adı/.test(w.feed[w.feed.length - 1].text));
   assert.equal(nextGoal(w)!.chapter, "Esnaf");
 });
 

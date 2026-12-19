@@ -195,6 +195,10 @@ export type Player = {
   love: Love;
   biz: Biz | null;
   rpg: Rpg;
+  /** Where each of the six stories stands (see sim/story.ts), keyed by the person who carries it. */
+  story: Record<string, { at: string; wait: number; end: string; f: Record<string, number> }>;
+  /** The day the player last rolled to win each person over. */
+  dice: Record<string, number>;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };
@@ -340,6 +344,31 @@ export type Poker = { ante: number; hand: number[]; drop: boolean[]; deck: numbe
 
 export type Weather = { kind: "clear" | "cloudy" | "rain"; from: number; to: number };
 
+/** A fight in progress (see sim/fight.ts): who it is with, what they have left, how it is going and, once
+ * over, how it ended. */
+export type Fight = {
+  foe: string;
+  name: string;
+  hp: number;
+  max: number;
+  skill: number;
+  /** 0 bare hands, 1 a stick or brass, 2 a blade. */
+  armed: number;
+  round: number;
+  log: string[];
+  why: "darp" | "cemo" | "soygun";
+  seen: boolean;
+  guard: boolean;
+  dazed: boolean;
+  /** "" while it lasts; then yendi, yenildi, kacti, yatisti, korkuttu or verdi. */
+  done: string;
+  took: number;
+  dirty?: boolean;
+  weapon?: number;
+  charged?: boolean;
+  hospital?: boolean;
+};
+
 export type World = {
   v: number;
   seed: number;
@@ -360,4 +389,5 @@ export type World = {
   eco: Market;
   /** Set when the life has ended; the world stops. */
   over: string | null;
+  fight: Fight | null;
 };

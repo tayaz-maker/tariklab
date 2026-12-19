@@ -13,7 +13,9 @@ export const FLOOR_H = 13;
 
 export type Win = { pts: number[]; shop: boolean; k: number };
 /** A sign that glows after dark: its rectangle in world pixels and the colour of its light. */
-export type Neon = { x: number; y: number; w: number; h: number; col: string };
+/** A sign: where its board is, the colour it glows, and its lettering. The words are not painted into the
+ * sprite: the renderer writes them at full resolution over the picture, so a shop's name can be read. */
+export type Neon = { x: number; y: number; w: number; h: number; col: string; text?: string; fg?: string };
 export type Sprite = { canvas: HTMLCanvasElement; ox: number; oy: number; w: number; h: number; wins: Win[]; neon: Neon[]; lit: HTMLCanvasElement | null };
 
 type Sign = { from: number; to: number; text: string; bg: string; fg: string };
@@ -327,16 +329,14 @@ function paintFront(c: Ctx, b: Building, st: Style, wins: Win[], neon: Neon[], l
       h = 10;
     R(a - 1, z - 1, w + 2, h + 2, shade(s.bg, -0.4));
     R(a, z, w, h, s.bg);
-    fitText(c, s.text, a + w / 2, base - z - h / 2, w - 6, 8, s.fg);
     const col = neonOf(s.fg, s.bg);
-    neon.push({ x: a, y: base - z - h, w, h, col });
+    neon.push({ x: a, y: base - z - h, w, h, col, text: s.text, fg: s.fg });
     lit.save();
     lit.shadowColor = col;
-    lit.shadowBlur = 8;
+    lit.shadowBlur = 5;
     lit.strokeStyle = col;
     lit.lineWidth = 1.5;
     lit.strokeRect(a + 0.5, base - z - h + 0.5, w - 1, h - 1);
-    fitText(lit, s.text, a + w / 2, base - z - h / 2, w - 6, 8, "#ffffff");
     lit.globalCompositeOperation = "source-atop";
     lit.fillStyle = col;
     lit.globalAlpha = 0.55;
@@ -372,15 +372,13 @@ function paintRoofSign(c: Ctx, b: Building, s: { text: string; bg: string; fg: s
   c.fillRect(x - 1, yb - 6 - h - 1, w + 2, h + 2);
   c.fillStyle = s.bg;
   c.fillRect(x, yb - 6 - h, w, h);
-  fitText(c, s.text, x + w / 2, yb - 6 - h / 2, w - 6, 7, s.fg);
   const col = neonOf(s.fg, s.bg);
-  neon.push({ x, y: yb - 6 - h, w, h, col });
+  neon.push({ x, y: yb - 6 - h, w, h, col, text: s.text, fg: s.fg });
   lit.save();
   lit.shadowColor = col;
   lit.shadowBlur = 7;
   lit.strokeStyle = col;
   lit.strokeRect(x + 0.5, yb - 6 - h + 0.5, w - 1, h - 1);
-  fitText(lit, s.text, x + w / 2, yb - 6 - h / 2, w - 6, 7, "#ffffff");
   lit.globalCompositeOperation = "source-atop";
   lit.globalAlpha = 0.55;
   lit.fillStyle = col;
@@ -508,15 +506,13 @@ function paintHangs(c: Ctx, b: Building, wins: Win[], neon: Neon[], lit: Ctx): v
       g.fillStyle = h.bg;
       g.fillRect(X - w / 2, Y - z1, w, z1 - z0);
     }
-    fitText(c, h.text, X, Y - (z0 + z1) / 2, w - 3, 6, h.fg);
     const col = neonOf(h.fg, h.bg);
-    neon.push({ x: X - w / 2, y: Y - z1, w, h: z1 - z0, col });
+    neon.push({ x: X - w / 2, y: Y - z1, w, h: z1 - z0, col, text: h.text, fg: h.fg });
     lit.save();
     lit.shadowColor = col;
     lit.shadowBlur = 5;
     lit.strokeStyle = col;
     lit.strokeRect(X - w / 2 + 0.5, Y - z1 + 0.5, w - 1, z1 - z0 - 1);
-    fitText(lit, h.text, X, Y - (z0 + z1) / 2, w - 3, 6, "#ffffff");
     lit.restore();
     wins.push({ pts: [X - 1.5, Y - z0 + 1, X + 1.5, Y - z0 + 1, X + 1.5, Y - z0 + 4, X - 1.5, Y - z0 + 4], shop: true, k: 950 });
   }

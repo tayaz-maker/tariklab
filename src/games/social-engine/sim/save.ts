@@ -1,6 +1,7 @@
 import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";
-import { SAVE_VERSION } from "./create.ts";
+import { SAVE_VERSION, makeNpc } from "./create.ts";
+import { PEOPLE } from "../world/people.ts";
 
 // A save is the whole world as JSON plus a checksum. Old SOCIAL ENGINE saves are a
 // different game and are deliberately not readable here.
@@ -22,18 +23,32 @@ export function decodeSave(text: string): World {
   if (outer.v === 1 || outer.v === 2) throw new Error("Bu kayıt Türkiye 2017 güncellemesinden öncesine ait. Yeni bir hayat başlat.");
   // Version 9 made the player a role-playing character (attributes, traits, level, skills, a bag with a
   // limit). The owner chose a clean start: older lives are not carried over.
-  if (typeof outer.v === "number" && outer.v < SAVE_VERSION) throw new Error(OLD_SAVE);
-  if (outer.v !== SAVE_VERSION) throw new Error("Kayıt başka bir sürüme ait.");
+  if (typeof outer.v === "number" && outer.v < 9) throw new Error(OLD_SAVE);
+  if (outer.v !== SAVE_VERSION && outer.v !== 9) throw new Error("Kayıt başka bir sürüme ait.");
   if (hashStr(outer.body) !== outer.sum) throw new Error("Kayıt bozulmuş.");
-  return JSON.parse(outer.body) as World;
+  const w = JSON.parse(outer.body) as World;
+  if (outer.v === 9) {
+    // version 10 brought the stories: six people move into Daramcık and every life starts with none told
+    w.player.story = {};
+    w.player.dice = {};
+    w.fight = null;
+    for (const d of PEOPLE) if (!w.npcs.some((n) => n.id === d.id)) {
+      const n = makeNpc(w, d);
+      w.npcs.push(n);
+      for (const o of w.npcs) if (o !== n) o.rel[n.id] ??= 0;
+    }
+    w.v = SAVE_VERSION;
+  }
+  return w;
 }
 export const OLD_SAVE = "Bu kayıt karakter güncellemesinden önceki bir hayata ait; o hayat bu sürümde açılmaz. Yeni bir hayat başlat.";
 
-/** Whether a stored slot holds a life this version can open. */
+/** Whether a stored slot holds a life this version can open (this one, or version 9, which is brought forward). */
 export function slotOk(store: Storage, slot: string): boolean {
   try {
     const text = store.getItem(KEY + slot);
-    return !!text && JSON.parse(text).v === SAVE_VERSION;
+    const v = text ? JSON.parse(text).v : 0;
+    return v === SAVE_VERSION || v === 9;
   } catch {
     return false;
   }

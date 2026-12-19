@@ -202,7 +202,7 @@ export function hook(p: Player): number {
   return Math.max(0.3, k);
 }
 /** How hard a craving bites. */
-export const crave = (p: Player): number => (hasPerk(p, "celik") ? 0.5 : 1) * Math.max(0.6, 1 - over(p, "irade") * 0.04);
+export const crave = (p: Player): number => (hasPerk(p, "celik") ? 0.5 : 1) * Math.max(0.6, 1 - over(p, "irade") * 0.04) * (p.story?.hasan?.f.sponsor ? 0.8 : 1);
 /** How hard tiredness, hunger and weariness weigh on the mood. */
 export const grit = (p: Player): number => (hasPerk(p, "inat") ? 0.8 : 1);
 /** Extra chance on the street's quiet jobs (pickpocketing, lifting from a stall). */

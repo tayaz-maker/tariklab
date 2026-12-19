@@ -12,6 +12,7 @@ import { STUFF, armed, has, hold } from "./vice.ts";
 import { say, visible } from "./npc.ts";
 import { VENUES, isOpenAt, venueAt, isHome, homeOfTier } from "../world/map.ts";
 import type { View } from "./finance.ts";
+import { mettle, startFight } from "./fight.ts";
 import { brawn, coolRate, foundRate, noticeRate, proofRate, sleight } from "./rpg.ts";
 
 export type Charge = { k: string; m: number; proof: number };
@@ -58,7 +59,7 @@ const dark = (m: number): boolean => todOf(m) >= hm(21) || todOf(m) < hm(5, 30);
 /** How much someone is likely to have on them, from what they do for a living. */
 const purse = (w: World, n: Npc): number => (n.job ? (shopkeeper(n) ? rint(w, 60, 240) : rint(w, 30, 150)) : rint(w, 15, 90));
 
-function record(w: World, k: string, proof: number, heat: number): void {
+export function record(w: World, k: string, proof: number, heat: number): void {
   const p = w.player,
     l = p.law;
   // a face that gives nothing away is harder to describe and harder to pin down
@@ -134,19 +135,14 @@ export function crimeAct(w: World, svc: string, id: string): string {
   }
   if (id === "darp") {
     if (!n) return "Yakınında kimse yok.";
-    const win = rnd(w) * 100 < p.stats.guc + armed(p) * 12 - (p.body.alkol >= 50 ? 15 : 0) + brawn(p) * 100;
-    hurt(n, 55);
-    bump(p, "itibar", -5);
+    // the first blow is the assault; how it goes from there is fought out round by round
+    hurt(n, 20);
     record(w, "darp", seen ? 0.85 : 0.5, seen ? 14 : 8);
     say(w, m, `${p.name}, ${n.title} ile kavgaya tutuşmuş. Araya girenler olmuş.`);
-    if (win) {
-      l.racon = clamp(l.racon + 2, 0, 100);
-      bump(p, "guc", 0.6);
-      return `${n.title} yerde kaldı. Kimse sana yaklaşmıyor ama herkes yüzünü ezberledi.`;
-    }
-    bump(p, "saglik", -9);
-    bump(p, "moral", -4);
-    return `${n.title} senden çevik çıktı; dudağın patladı, burnun kanıyor.`;
+    startFight(w, { id: n.id, name: n.title, skill: mettle(n) }, "darp", seen > 0);
+    w.fight!.charged = true;
+    w.fight!.log.push(`${n.title}'in yakasına yapıştın.`);
+    return `${n.title} ile kavgaya tutuştun.`;
   }
   if (id === "gasp") {
     if (!n) return "Yakınında kimse yok.";

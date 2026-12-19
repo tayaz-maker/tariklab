@@ -211,6 +211,7 @@ test("the counters describe themselves, and the lawyer's office works through th
   assert.match(serviceAct(w, "avukat", "baro", 0), /Açık bir davan yok/);
   w.player.law.charges = [{ k: "darp", m: 0, proof: 0.8 }];
   w.player.law.trial = minuteOf(w) + DAY;
+  w.player.money = 100; // the background is drawn at random; a short purse is what this line tests
   assert.match(serviceAct(w, "avukat", "tut", 0), /Vekâlet ücreti/);
   w.player.money = 9000;
   assert.match(serviceAct(w, "avukat", "tut", 0), /dosyayı aldı/);
@@ -226,7 +227,7 @@ test("a save from before the character update is refused with a clear word; a cu
   const body = JSON.stringify(old);
   // the owner chose a clean start for the role-playing update: older lives are not carried over
   assert.throws(() => decodeSave(JSON.stringify({ game: "social-engine", v: 6, sum: hashStr(body), body })), /karakter güncellemesinden önceki/);
-  assert.equal(SAVE_VERSION, 9);
+  assert.equal(SAVE_VERSION, 10);
   const back = decodeSave(encodeSave(w));
   assert.equal(back.player.law.racon, 0);
   assert.deepEqual(back.player.law.charges, []);

@@ -5,6 +5,7 @@ import { rnd, rint, pick } from "../core/rng.ts";
 import { DAY, TPM, dateOf, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
 import { q25, r2, tl } from "../core/money.ts";
 import { WEARY_DAYS, bump, unwind } from "./stats.ts";
+import { storyChoose, storyOptions } from "./story.ts";
 import { charm, grit as willGrit, payRate, tireRate, train, trainTalk, wageRate } from "./rpg.ts";
 import { earn } from "./finance.ts";
 import { hold, wired } from "./vice.ts";
@@ -80,7 +81,7 @@ function doorAssist(w: World, axis: "x" | "y", sign: number): void {
 export function playerTick(w: World): void {
   const p = w.player;
   p.moving = false;
-  if (p.sleepUntil || p.seat || w.convo) return;
+  if (p.sleepUntil || p.seat || w.convo || w.fight) return;
   let mx = p.mx,
     my = p.my;
   const len = Math.sqrt(mx * mx + my * my);
@@ -145,7 +146,7 @@ export function playerMinute(w: World, m: number): void {
     }
     if (m >= p.sleepUntil) {
       if (p.held === "cezaevi" || p.held === "nezaret") p.done.freedAt = m;
-      w.toast = { text: p.held === "cezaevi" ? "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : p.held === "yemek" ? "Karnın doydu, bulaşık sonraya." : p.held === "hamam" ? "Hamamdan çıktın; tertemiz, yumuşacık, uykulu." : p.held === "halisaha" ? "Maç bitti. Bacakların titriyor ama yüzün gülüyor." : p.held === "pazar" ? "Öğle oldu; tezgâhı sahibine bıraktın. Sesin kısılmış ama cebin dolu." : "Sokağa geri döndün.", tick: w.tick };
+      w.toast = { text: p.held === "cezaevi" ? "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : p.held === "yemek" ? "Karnın doydu, bulaşık sonraya." : p.held === "hamam" ? "Hamamdan çıktın; tertemiz, yumuşacık, uykulu." : p.held === "halisaha" ? "Maç bitti. Bacakların titriyor ama yüzün gülüyor." : p.held === "idman" ? "İdman bitti. Ter içindesin; kolların ağır, kafan hafif." : p.held === "okey" ? "Masadan kalktın. Kulağında hâlâ taş sesi." : p.held === "pazar" ? "Öğle oldu; tezgâhı sahibine bıraktın. Sesin kısılmış ama cebin dolu." : "Sokağa geri döndün.", tick: w.tick };
       p.sleepUntil = 0;
       p.held = null;
     }
@@ -404,6 +405,10 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   if (atWork(n) && L.PARCEL[tillOf(n)] && !p.errand) o.push({ id: "job", label: "Yapılacak bir iş var mı?" });
   if (n.act.type === "tea" && !moving(n)) o.push({ id: "treat", label: `Bir çay ısmarla · ${tl(ITEMS.cay.price)}` });
   o.push(...loveOptions(w, n));
+  // a story's scene goes first; the day's roll to win somebody over goes with the small talk
+  const told = storyOptions(w, n);
+  o.unshift(...told.filter((x) => x.id.startsWith("story:")));
+  o.push(...told.filter((x) => !x.id.startsWith("story:")));
   o.push({ id: "bye", label: "Görüşürüz." });
   return o;
 }
@@ -555,6 +560,17 @@ export function remark(w: World, n: Npc, m: number): string | null {
   if (p.stats.itibar >= 60) talk.push("respected");
   else if (p.stats.itibar < 10 && p.stats.taninirlik >= 20) talk.push("disliked");
   if (p.stats.taninirlik >= 60) talk.push("famous");
+  // how the stories went is neighbourhood knowledge: people who had no part in them bring them up
+  const st = p.story,
+    told = (id: string): string => (n.id === id ? "" : (st[id]?.end ?? ""));
+  if (told("nuri") === "kurtuldu") talk.push("nuriSaved");
+  if (told("nuri") === "kapandi") talk.push("nuriLost");
+  if (st.kaan?.end === "oldu") talk.push("kaanDead");
+  if (told("kaan") === "temiz") talk.push("kaanClean");
+  if (told("cemo") === "adami" && rel >= 15 && !isPolice(n)) talk.push("cemoCrew");
+  if (told("cemo") === "yendi") talk.push("cemoBeaten");
+  if (told("sedat") === "varis") talk.push("sedatHeir");
+  if (told("hasan") === "otuz") talk.push("sober");
   return talk.length ? pick(w, L.REMARK[pick(w, talk)]) : null;
 }
 
@@ -615,6 +631,7 @@ export function talkChoose(w: World, optId: string): boolean {
 function choose(w: World, optId: string): boolean {
   const c = w.convo;
   if (!c || !c.opts.some((o) => o.id === optId)) return false;
+  if (optId !== "bye" && storyChoose(w, optId)) return true;
   const n = w.npcs.find((x) => x.id === c.npc)!,
     p = w.player,
     m = minuteOf(w),

@@ -2335,3 +2335,11 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** safety line (no dosing, method or supply information), 18+ gate, silent build, save keys. Old saves continue.
 - **Proof:** game audit 0 issues, 440-run fuzz 0 errors, 66 old-save continuations 0 errors, 12-viewport overflow check 0 issues, full playthroughs on five addictions, `addicted`, `silence`, `duel-hotfix`, `duel-release`, `docs-catalog` tests.
 - Native follow-up: no.
+
+## 2026-12-19 — Social Engine: stories, dice, fights, new places, a death that can end the life (RPG parts 2–6)
+
+- **What:** ADDICTED's five people (Nuri amca, Kaan, Deniz, Cemo, Hasan abi) move into Daramcık with a sixth of its own (Sedat Reis); each carries a chain of scenes whose choices can roll an attribute, with the chance shown before the roll. A round-by-round fight system (moves with shown odds; a late-night mugging in back alleys; a blade can end the life). New places: Değirmen Kıraathanesi (tea and rumours, backgammon, okey), daytime training on the pitch, a Thursday meeting under the muhtarlık. A rough-language switch (18+, off by default). The neighbourhood remembers how stories ended; a life's end lists them.
+- **Content line:** no text says how much of a substance, how it is taken or where it is found (guarded by a test); intimacy and Kaan's death stay off-screen.
+- **Saves:** `SAVE_VERSION` 10; version 9 lives are brought forward.
+- **Proof:** tsc, eslint, `node --test` (120/120: 11 story tests and 9 fight tests are new), `build.mjs --check`, `bot.mjs` (new `story` and `fight` checks through the screen).
+- Native follow-up: no.

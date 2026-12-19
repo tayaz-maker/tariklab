@@ -12,7 +12,7 @@ import { RENT } from "../world/people.ts";
 import { rollWeather, stepMany } from "./engine.ts";
 import { emptyRpg, makeRpg } from "./rpg.ts";
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 /** Rent falls due at 20:00 on the 1st of every month; the game starts on 18 April 2017. */
 export const rentDueAfter = (day: number): number => nextMonthStart(day) * DAY + hm(20);
 /** How the player starts. Anything left out is rolled, so no two new lives need be alike. */
@@ -34,7 +34,7 @@ export function makeNpc(w: World, d: (typeof PEOPLE)[number]): Npc {
   };
 }
 
-export function createWorld(seed: number, name = "Deniz", look: Look = DEFAULT_LOOK, warm = true, start: Start = {}): World {
+export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOOK, warm = true, start: Start = {}): World {
   const w: World = {
     v: SAVE_VERSION,
     seed,
@@ -46,7 +46,7 @@ export function createWorld(seed: number, name = "Deniz", look: Look = DEFAULT_L
       errand: null, jobDay: -1, jobs: 0, fish: 0, rent: { due: rentDueAfter(0), owed: 0, since: 0 },
       bio: { age: 27, origin: "tasra", faith: "inancsiz", converted: false }, stats: { ...DEFAULT_STATS }, fin: emptyFin(),
       inv: {}, body: emptyBody(), law: emptyLaw(), bets: [], bj: null, poker: null, held: null,
-      home: { kind: "kira", tier: 1, rent: RENT, prop: null }, props: [], love: emptyLove(), biz: null, rpg: emptyRpg(),
+      home: { kind: "kira", tier: 1, rent: RENT, prop: null }, props: [], love: emptyLove(), biz: null, rpg: emptyRpg(), story: {}, dice: {},
     },
     npcs: [],
     cats: [],
@@ -60,6 +60,7 @@ export function createWorld(seed: number, name = "Deniz", look: Look = DEFAULT_L
     toast: null,
     eco: createMarket(),
     over: null,
+    fight: null,
   };
   for (const d of PEOPLE) w.npcs.push(makeNpc(w, d));
   CATS.forEach(([id, catName, coat], i) => {

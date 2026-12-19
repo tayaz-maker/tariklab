@@ -6,6 +6,7 @@ import { isWinter } from "../core/season.ts";
 import { bump, unwind } from "./stats.ts";
 import { hold } from "./vice.ts";
 import { payRate, train, wageRate } from "./rpg.ts";
+import { attendMeeting, meetingOpen } from "./story.ts";
 import { joinGame, say, isRaining } from "./npc.ts";
 import type { View } from "./finance.ts";
 import { COAL_MAX, hasFlu, heatingSeason, usesStove } from "./winter.ts";
@@ -202,6 +203,31 @@ function football(w: World): string {
   return goals ? `Işıklar altında yetmiş beş dakika koştun; ${goals} gol attın. Maç sonu çaylar Erkan'dan.` : "Gol atamadın ama kaleye geçtiğinde iki penaltı çıkardın; herkes sırtını sıvazladı.";
 }
 
+/** By day the pitch is empty: laps, push-ups, the heavy bag Erkan hung on the fence. */
+export const DRILL = { from: hm(7), to: hm(17, 30), minutes: 40, energy: 22, minEnergy: 35 };
+function drill(w: World): string {
+  const p = w.player,
+    m = minuteOf(w),
+    day = dayOf(m);
+  if (todOf(m) < DRILL.from || todOf(m) >= DRILL.to) return "İdman gündüz yapılır; akşam saha maçlara ayrılmış.";
+  if (isWinter(m) && isRaining(w, m)) return "Saha karla kaplı.";
+  if (p.done.idmanDay === day) return "Bugün idmanını yaptın; kasların yarını bekliyor.";
+  if (p.energy < DRILL.minEnergy) return "Bu yorgunlukla idman olmaz; önce dinlen.";
+  p.done.idmanDay = day;
+  p.done.idman = (p.done.idman ?? 0) + 1;
+  p.energy = Math.max(0, p.energy - DRILL.energy);
+  p.hunger = Math.min(100, p.hunger + 6);
+  bump(p, "guc", 1);
+  bump(p, "moral", 2);
+  train(w, "beden", 14);
+  train(w, "irade", 2);
+  unwind(p, day);
+  p.x = 111.5;
+  p.y = 18.5;
+  hold(w, "idman", DRILL.minutes);
+  return "On tur koştun, şınav çektin, tele asılı kum torbasına yumruk salladın. Nefesin açıldı.";
+}
+
 // ---- counters ----------------------------------------------------------------------------------
 export const SELVILI = new Set(["hamam", "muhtar", "halisaha"]);
 const pocket = (w: World): [string, string][] => [["Cebindeki", tl(w.player.money)]];
@@ -229,13 +255,18 @@ export function selviliView(w: World, svc: string): View {
     };
   }
   if (svc === "muhtar") {
-    const open = officeOpen(m);
+    const open = officeOpen(m),
+      meeting = meetingOpen(m),
+      meets = p.story.hasan?.f.meets ?? 0;
+    const lower = { title: "Alt kat · perşembe toplantısı", note: `Perşembe akşamları 20:00–21:30. Bir alışkanlıktan kurtulmak isteyenler halka olur, konuşur. Gitmek isteği azaltır, iradeyi büyütür.${meets ? ` Şimdiye kadar ${meets} kez geldin.` : ""}`, actions: [{ id: "toplanti", label: "Toplantıya katıl", off: meeting ? undefined : "perşembe 20:00" }] };
     return {
       title: "Selvili Muhtarlığı",
-      sub: "Muhtar Necdet Yalçın. Hafta içi 09:00–17:00.",
+      sub: "Muhtar Necdet Yalçın. Hafta içi 09:00–17:00. Perşembe akşamları alt katta toplantı var.",
       lines: [...pocket(w), ["Bankadaki", tl(p.fin.bank)]],
-      closed: open ? undefined : "Kapalı",
-      groups: open
+      closed: open || meeting ? undefined : "Kapalı",
+      groups: meeting
+        ? [lower]
+        : open
         ? [
             { title: "Muhtarla", note: "Haftada bir uğrayıp mahallenin derdini konuşan, dairelerde de sözü geçen biri olur.", actions: [{ id: "cay", label: "Bir çay iç, mahalleyi konuş" }] },
             {
@@ -243,26 +274,31 @@ export function selviliView(w: World, svc: string): View {
               note: `Eli dar olana (cebi ve hesabı ${tl(AID.poor)}'ün altında) ayda bir ${tl(AID.cash)} nakit; kışın sobalı evde oturup ${tl(AID.poorCoal)}'den azı olana bir kez ${AID.coal} kg kömür.`,
               actions: [{ id: "yardim", label: `Nakit yardım başvurusu · ${tl(AID.cash)}` }, { id: "komur", label: `Kömür yardımı · ${AID.coal} kg`, off: heatingSeason(m) ? undefined : "kasımla başlar" }],
             },
+            lower,
           ]
-        : [],
+        : [lower],
     };
   }
-  const open = pitchOpen(w, m);
+  const open = pitchOpen(w, m),
+    byDay = todOf(m) >= DRILL.from && todOf(m) < DRILL.to;
+  const drillGroup = { title: "İdman", note: `Gündüz saha boş: koşu, şınav, kum torbası. ${DRILL.minutes} dakika sürer, günde bir kez; Beden'i en hızlı büyüten şey bu.`, actions: [{ id: "idman", label: "İdman yap", off: !byDay ? "gündüz" : p.done.idmanDay === dayOf(m) ? "bugün yaptın" : p.energy < DRILL.minEnergy ? "çok yorgunsun" : undefined }] };
   return {
     title: "Selvili Halı Saha",
-    sub: "Işıklı suni çim; akşam 18:00'den gece yarısına kadar maç. İşletmeci Erkan.",
+    sub: "Işıklı suni çim; akşam 18:00'den gece yarısına kadar maç, gündüz idman. İşletmeci Erkan.",
     lines: [...pocket(w), ["Enerji", `${Math.round(p.energy)}/100`]],
-    closed: open ? undefined : todOf(m) >= hm(18) && todOf(m) < hm(23, 30) ? "Saha karla kaplı" : "Maçlar akşam başlar",
+    closed: open || byDay ? undefined : todOf(m) >= hm(18) && todOf(m) < hm(23, 30) ? "Saha karla kaplı" : "Maçlar akşam başlar",
     groups: open
       ? [{ title: "Maç", note: "Yetmiş beş dakika koşarsın: güç ve moral kazanır, enerjin düşer, birlikte oynadıklarınla kaynaşırsın.", actions: [{ id: "mac", label: `Maça katıl · ${tl(PITCH.price)}`, off: p.energy < PITCH.minEnergy ? "çok yorgunsun" : p.money < PITCH.price ? "paran yetmiyor" : undefined }] }]
+      : byDay
+      ? [drillGroup]
       : [],
   };
 }
 
 export function selviliAct(w: World, svc: string, id: string): string {
   if (svc === "hamam") return id === "yikan" || id === "kese" ? bathe(w, id) : "Bu işlem burada yapılmıyor.";
-  if (svc === "muhtar") return headman(w, id);
-  if (svc === "halisaha") return id === "mac" ? football(w) : "Bu işlem burada yapılmıyor.";
+  if (svc === "muhtar") return id === "toplanti" ? attendMeeting(w) : headman(w, id);
+  if (svc === "halisaha") return id === "mac" ? football(w) : id === "idman" ? drill(w) : "Bu işlem burada yapılmıyor.";
   return "Bu işlem burada yapılmıyor.";
 }
 
