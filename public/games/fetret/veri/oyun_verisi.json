@@ -4642,11 +4642,11 @@
           "ozet": "Rumeli'nin ve devlet erkânının sahibi; Edirne'de. En güçlü başlar, en çok düşmanı o toplar."
         },
         "mehmed": {
-          "rozet": "zor",
+          "rozet": "orta",
           "ozet": "Amasya-Tokat'ta, Rum vilayetinin Türkmen beyleri arasında. Küçük başlar, sağlam büyür."
         },
         "musa": {
-          "rozet": "cok_zor",
+          "rozet": "zor",
           "ozet": "Timur'un bıraktığı emanet şehzade; ne ili ne ordusu var. Yolu Germiyan, Candar ve Eflak'tan geçer."
         },
         "isa": {
@@ -4672,10 +4672,10 @@
         "tohum": "dogrulama",
         "komut": "node scripts/fetret-denge.mjs --senaryo tarihi --oyun 300 --tohum dogrulama",
         "zafer": {
-          "suleyman": 21.4,
-          "mehmed": 16.7,
-          "musa": 8,
-          "isa": 7.7
+          "suleyman": 24.7,
+          "mehmed": 23.7,
+          "musa": 10.4,
+          "isa": 6
         }
       }
     },
@@ -4809,15 +4809,15 @@
       },
       "olcum": {
         "oyun": 300,
-        "tohum": "bin",
+        "tohum": "dogrulama",
         "hedef": 25,
         "hedefTuttu": false,
-        "komut": "node scripts/fetret-denge.mjs --senaryo alternatif --oyun 300 --tohum bin",
+        "komut": "node scripts/fetret-denge.mjs --senaryo alternatif --oyun 300 --tohum dogrulama",
         "zafer": {
-          "suleyman": 24.3,
+          "suleyman": 25.3,
           "mehmed": 18,
-          "musa": 27.3,
-          "isa": 20.7
+          "musa": 28,
+          "isa": 27.7
         }
       }
     }

@@ -1061,7 +1061,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     /**
      * Haritanın girdisi. Harita modülü (harita-tuval.js) motorun yapılarını kendisi okur: ona ham durum ve veri verilir.
      * hedefler: ordunun yürüyebileceği iller (il → "intikal" | "sefer"); tehdit: tehdit altındaki iller (düşük olmayan);
-     * acilisIli: dar ekranda açılış görünümünün ortalanacağı il; sehzadeler: lejant için ad, renk ve hayatta mı.
+     * acilisIli: dar ekranda açılış görünümünün ortalanacağı il; acilisIlleri: oyuncunun illeri (açılışta hepsi görünür);
+     * sehzadeler: lejant için ad, renk ve hayatta mı.
      */
     haritaGirdisi() {
       if (!durum) return null;
@@ -1073,7 +1074,9 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       const ben = durum.sehzadeler[durum.oyuncu];
       const acilisIli = ben ? (ben.konum ?? motor.bolgeleri?.(durum, durum.oyuncu)?.[0] ?? veri.saray?.[ben.saray]?.komsu?.[0] ?? veri.sehzade[durum.oyuncu]?.yurt?.[0] ?? null) : null;
       const sehzadeler = veri.sehzadeSirasi.map((q) => ({ id: q, ad: ad(q), renk: veri.sehzade[q].renk ?? null, hayatta: Boolean(durum.sehzadeler[q]?.hayatta) }));
-      return { durum, veri, hedefler, tehdit, acilisIli, sehzadeler };
+      // Açılış görünümü oyuncunun ülkesini (bütün illerini) ekrana sığdırır; ülkesi yoksa yalnız açılış ili kullanılır.
+      const acilisIlleri = veri.bolgeSirasi.filter((id) => durum.bolgeler[id]?.sahip === durum.oyuncu);
+      return { durum, veri, hedefler, tehdit, acilisIli, acilisIlleri, sehzadeler };
     },
 
     /**

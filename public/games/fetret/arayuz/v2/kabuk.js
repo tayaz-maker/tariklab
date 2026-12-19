@@ -26,6 +26,13 @@ const HAREKET_ANAHTARI = "tariklab.fetret.v2.hareket";
 const TARIH_ROZETI_ANAHTARI = "tariklab.fetret.v2.tarihRozeti";
 /** Dil değişince sayfa yeniden açılır; bu oturum işareti varsa açılışta otomatik kayıttan sürdürülür. */
 const DIL_SURDUR_ANAHTARI = "tariklab.fetret.v2.dilSurdur";
+/**
+ * Karşılama balonu bu tarayıcıda bir kez çıkar: seçim ekranından ilk oyununu başlatan oyuncuya, açılış kararları
+ * bitince zamanı nasıl akıtacağını, emri nereden vereceğini söyler; dokununca "Nasıl oynanır" açılır (sayfa menünün
+ * içindeydi, ilk kez oynayan onu bulamıyordu). Adresten hızlı başlatılan oyunda (sınama, paylaşılan bağlantı) çıkmaz.
+ */
+const KARSILAMA_ANAHTARI = "tariklab.fetret.v2.karsilama";
+export const KARSILAMA_SURESI = 16000;
 
 function guvenliDepo() {
   try {
@@ -146,7 +153,7 @@ function bildirimAlaniKur(kok, { simdi = () => performance.now() } = {}) {
         ? // Yeri olan haber (il düştü, savaş, akın): dokununca harita o ile kayar. Kenarı haberin sahibinin renginde.
           h(
             "button",
-            { type: "button", class: ["v2-bildirim", "v2-bildirim-yer", `v2-bildirim-${b.tur}`], "data-kim": b.kim ?? "", "aria-label": m("bildirim.haritada", { metin: b.metin }), onclick: () => b.tikla?.() },
+            { type: "button", class: ["v2-bildirim", "v2-bildirim-yer", `v2-bildirim-${b.tur}`], "data-kim": b.kim ?? "", "aria-label": b.etiket ?? m("bildirim.haritada", { metin: b.metin }), onclick: () => b.tikla?.() },
             h("span", { class: "v2-bildirim-nokta", "aria-hidden": "true" }),
             h("span", { class: "v2-bildirim-metin" }, b.metin),
           )
@@ -157,7 +164,7 @@ function bildirimAlaniKur(kok, { simdi = () => performance.now() } = {}) {
       el.remove();
       return false;
     }
-    sureler.set(el, { b, zaman: setTimeout(() => kaldir(el), BILDIRIM_SURESI) });
+    sureler.set(el, { b, zaman: setTimeout(() => kaldir(el), b.sure ?? BILDIRIM_SURESI) });
     sonGosterim = simdi();
     return true;
   }
@@ -213,9 +220,9 @@ function bildirimAlaniKur(kok, { simdi = () => performance.now() } = {}) {
   if (typeof ResizeObserver === "function") new ResizeObserver(sigdir).observe(alan);
   window.addEventListener("resize", yerlestir);
 
-  const bildir = (metin, tur = "notr", { yuz = null, tikla = null, kim = null } = {}) => {
+  const bildir = (metin, tur = "notr", { yuz = null, tikla = null, kim = null, sure = null, etiket = null } = {}) => {
     if (!metin) return;
-    const b = { metin, tur, yuz, tikla, kim };
+    const b = { metin, tur, yuz, tikla, kim, sure, etiket };
     if (!pencereAcik()) yerlestir();
     // Sırada bekleyen eski balon varken yenisi öne geçmez (kısa yeni balon dar yere sığıp eskinin önüne düşüyordu).
     // Az önce bir balon çıktıysa yenisi sıraya girer: aynı ana yığılan haberler art arda, aralıkla görünür.
@@ -299,6 +306,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
   let sonZaman = 0;
   let otoSurdur = false; // saat oyuncuyu beklemek için durdu: iş bitince yeniden akar
   let otoZaman = 0;
+  let karsilamaBekliyor = false; // seçim ekranından başlayan ilk oyun: açılış kararları bitince karşılama balonu çıkar
 
   function secimEkrani() {
     oyunuKaldir();
@@ -307,7 +315,16 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       basla: (ayar) => {
         sonAyar = ayar;
         const r = A.yeniOyun(ayar);
-        if (r.tamam) oyunEkrani();
+        if (r.tamam) {
+          let goruldu = true;
+          try {
+            goruldu = !depo || depo.getItem(KARSILAMA_ANAHTARI) === "1";
+          } catch {
+            goruldu = true;
+          }
+          karsilamaBekliyor = !goruldu;
+          oyunEkrani();
+        }
         return r;
       },
       // Kayıtlı oyun açılış ekranından da açılır: otomatik kayıt ("otomatik") ya da dolu bir yuva.
@@ -487,6 +504,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       const rapor = (e.yeniHaberler ?? []).findLast((g) => g.rapor)?.rapor;
       if (rapor && !A.ustCubuk()?.sonuc) pencere.ac("savas", rapor);
       surdurGerekirse();
+      karsilamaGerekirse();
     });
     ekran.addEventListener("fetret-savas-raporu", (e) => pencere.ac("savas", e.detail?.id ?? null));
     oyun = { abonelik, boyGozlem, olay, ust, cekmece, harita, pencere };
@@ -523,6 +541,18 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       if (A.saatDurumu()?.calisiyor) kare = requestAnimationFrame(adim);
     };
     kare = requestAnimationFrame(adim);
+  }
+
+  /** İlk oyunun açılış kararları bitti, önünde pencere yok: karşılama balonu bir kez çıkar (dokununca Nasıl oynanır). */
+  function karsilamaGerekirse() {
+    if (!karsilamaBekliyor || !oyun || A.bekleyenKarar() || A.ustCubuk()?.sonuc || oyun.olay.acikMi() || oyun.pencere.acikMi()) return;
+    karsilamaBekliyor = false;
+    try {
+      depo?.setItem(KARSILAMA_ANAHTARI, "1");
+    } catch {
+      /* depo kapalı: balon bu oturumda bir kez çıkar */
+    }
+    bildir(m("karsilama.metin"), "notr", { sure: KARSILAMA_SURESI, etiket: m("karsilama.etiket"), tikla: () => oyun?.pencere.ac("nasil") });
   }
 
   /** Saat oyuncuyu beklemek için durduysa ve iş bittiyse (karar verildi, pencere kapandı) kısa bir aralıkla yeniden akar. */

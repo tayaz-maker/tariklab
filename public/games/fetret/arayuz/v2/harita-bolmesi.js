@@ -160,6 +160,18 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
   const kipAdi = (md) => (mVar(`harita.kipAd.${md.id}`) ? m(`harita.kipAd.${md.id}`) : md.ad);
   const kipAciklamasi = (md) => (mVar(`harita.kipAciklama.${md.id}`) ? m(`harita.kipAciklama.${md.id}`) : md.aciklama);
 
+  /**
+   * Kip çubuğu sığmayıp kayıyorsa hangi yanda devamı olduğunu işaretler (`data-devam`: "sol", "sag", ikisi ya da boş):
+   * o kenar solar, oyuncu çubuğun kaydığını görür (dar telefonda son kip görünmüyor, kaydığı da belli olmuyordu).
+   */
+  function kipDevami() {
+    const sol = kipler.scrollLeft > 2;
+    const sag = kipler.scrollLeft + kipler.clientWidth < kipler.scrollWidth - 2;
+    kipler.dataset.devam = [sol && "sol", sag && "sag"].filter(Boolean).join(" ");
+  }
+  kipler.addEventListener("scroll", kipDevami, { passive: true });
+  if (typeof ResizeObserver === "function") new ResizeObserver(kipDevami).observe(kipler);
+
   function kipleriKur() {
     doldur(
       kipler,
@@ -189,6 +201,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
   /** Kip düğmeleri yerinde güncellenir (yeniden kurulsa basılan düğme odağı yitirirdi); lejant yeniden yazılır. */
   function araclariCiz() {
     for (const d of kipler.children) d.setAttribute("aria-pressed", String(d.dataset.mod === kip));
+    kipDevami();
     const g = A.haritaGirdisi();
     // v3 haritası güçleri kendi lejantında (adı, rengi, deseni, il sayısıyla) gösterir: şehzade listesi yinelenmez.
     if (kip === "siyasi" && kap.querySelector(".h3-lejant")) doldur(lejant);
@@ -325,7 +338,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     yakinlik.hidden = false;
     guncelle();
     if (window.innerWidth < DAR_EKRAN && g.acilisIli) {
-      if (nesne.darEkranAcilisi) nesne.darEkranAcilisi(g.acilisIli);
+      if (nesne.darEkranAcilisi) nesne.darEkranAcilisi(g.acilisIli, g.acilisIlleri);
       else {
         nesne.yakinlas(2);
         nesne.odakla(g.acilisIli);

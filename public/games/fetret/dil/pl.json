@@ -628,6 +628,8 @@
   "v2.rehine.dolu": "Na razie nic więcej do zrobienia; chorągwie, które na ciebie czekają: {n}. Przesuń dzień.",
   "v2.tepki.dusus": "Twoja pozycja spadła ({n}) — {alan}.",
   "v2.bildirim.haritada": "{metin} (pokaż na mapie)",
+  "v2.karsilama.metin": "Pierwsza gra? Puść czas przyciskiem ▷ na dole; dotknij prowincji na mapie, aby wydać rozkaz. Dotknij tej notki, aby poznać zasady.",
+  "v2.karsilama.etiket": "Otwórz „Jak grać”",
   "v2.tepki.artis": "Twoja pozycja wzrosła ({n}) — {alan}.",
   "v2.tepki.neden": "Powód: {neden}.",
   "v2.menu.hakkinda": "O grze",

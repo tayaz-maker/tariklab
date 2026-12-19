@@ -793,6 +793,51 @@ test("canlılık: haber balonu yerini taşır, dokununca harita o ile kayar", as
   for (const d of ["tr", "en", "pl"]) assert.ok(JSON.parse(readFileSync(join(OYUN, `dil/${d}.json`), "utf8"))["v2.bildirim.haritada"].includes("{metin}"), `${d}: v2.bildirim.haritada`);
 });
 
+test("ilk oyun: karşılama balonu bir kez çıkar, Nasıl oynanır'ı açar; hızlı başlatmada çıkmaz", () => {
+  const k = kaynak["kabuk.js"];
+  // Yalnız seçim ekranından başlayan oyunda ve tarayıcıda daha önce görülmediyse beklenir.
+  assert.match(k, /goruldu = !depo \|\| depo\.getItem\(KARSILAMA_ANAHTARI\) === "1";/);
+  assert.match(k, /karsilamaBekliyor = !goruldu;\s*oyunEkrani\(\);/);
+  assert.equal((k.match(/karsilamaBekliyor = /g) ?? []).length, 3, "bayrak: tanım, seçim ekranından başlatma, gösterim");
+  // Açılış kararları ve pencere bitmeden çıkmaz; çıkınca kaydedilir ve uzun durur.
+  assert.match(k, /if \(!karsilamaBekliyor \|\| !oyun \|\| A\.bekleyenKarar\(\) \|\| A\.ustCubuk\(\)\?\.sonuc \|\| oyun\.olay\.acikMi\(\) \|\| oyun\.pencere\.acikMi\(\)\) return;/);
+  assert.match(k, /depo\?\.setItem\(KARSILAMA_ANAHTARI, "1"\)/);
+  assert.match(k, /sure: KARSILAMA_SURESI, etiket: m\("karsilama\.etiket"\), tikla: \(\) => oyun\?\.pencere\.ac\("nasil"\)/);
+  assert.match(k, /setTimeout\(\(\) => kaldir\(el\), b\.sure \?\? BILDIRIM_SURESI\)/);
+  for (const d of ["tr", "en", "pl"]) {
+    const sozluk = JSON.parse(readFileSync(join(OYUN, `dil/${d}.json`), "utf8"));
+    assert.ok(sozluk["v2.karsilama.metin"].includes("▷") && sozluk["v2.karsilama.etiket"], `${d}: karşılama metni`);
+  }
+});
+
+test("il kutusu haber balonlarının üstündedir; sahipsiz ilin kartı da sadedir (telefonda çift kart yok)", () => {
+  const css = readFileSync(join(V2, "v2.css"), "utf8");
+  assert.match(css, /\.v2-ipucu-katmani \{[^}]*z-index: calc\(var\(--katman-bildirim\) \+ 1\);/);
+  const tuval = readFileSync(join(OYUN, "arayuz/harita-tuval.js"), "utf8");
+  assert.match(tuval, /toggleAttribute\("data-sade", Boolean\(\(!k \|\| k === b\.sahip\) && !kus && !iddia\.length && !saray\.length\)\)/);
+});
+
+test("ortak canlılık katmanı (FETRET profili): rozet sayının üstünden çıkar, hava yalnız haritaya yağar", () => {
+  const profil = readFileSync(join(OYUN, "../shared/canlilik/fetret.js"), "utf8");
+  assert.match(profil, /sel: "\.v2-kaynaklar \.v2-kaynak:not\(\[hidden\]\)", idAttr: "data-kaynak", value: "\.v2-kaynak-deger"/);
+  assert.match(profil, /sel: "\.v2-mes\[data-mesruiyet\]", idAttr: "data-mesruiyet", value: "\.v2-mes-deger"/);
+  // Üst çubuk bu sınıfları gerçekten üretir (profil onlara bağlı).
+  assert.match(kaynak["ust-cubuk.js"], /v2-kaynak-deger/);
+  assert.match(kaynak["ust-cubuk.js"], /v2-mes-deger/);
+  const hava = profil.slice(profil.indexOf("ambient: ["));
+  const katmanlar = hava.match(/kind: "[a-z]+"/g) ?? [];
+  assert.ok(katmanlar.length >= 5);
+  assert.equal((hava.match(/region: MAP/g) ?? []).length, katmanlar.length, "her hava katmanı haritaya kırpılır");
+  assert.equal((hava.match(/inside: true/g) ?? []).length, katmanlar.length, "hava haritanın kendi düğmelerinin altında kalır");
+  assert.match(profil, /const MAP = '\[data-is="harita"\] \.harita-tuval';/);
+  // Tehlike uyarısı oyunun gerçek kuralını izler: dört halkanın ORTALAMASI çöküş çizgisine (10) yaklaşınca. Tek halkanın
+  // düşüklüğü olağandır (Süleyman gazilerle 34'te başlar): "en düşük halka 30'un altında" kuralı ekranı sürekli
+  // kırmızı attırıyordu.
+  assert.ok(MOTOR.OYUN_SONU.cokusEsigi < 14, "uyarı eşiği çöküş çizgisinin üstünde olmalı");
+  assert.match(profil, /return mean < 14 \? 0\.7 : mean < 20 \? 0\.35 : 0;/);
+  assert.ok(!/Math\.min\(\.\.\.rings\) : 100/.test(profil), "tehlike en düşük halkaya bağlı olmamalı");
+});
+
 test("canlılık: harita canlı katmanı tıklanmaz, yürüyen orduyu üst katmanda çizmez, az harekette efekt yok", () => {
   const tuval = readFileSync(join(OYUN, "arayuz/harita-tuval.js"), "utf8");
   const css = readFileSync(join(OYUN, "arayuz/harita-tuval.css"), "utf8");
