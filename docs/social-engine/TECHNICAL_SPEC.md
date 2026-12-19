@@ -56,4 +56,3 @@ Tarayıcı botu bütün oyun oturumunu bu görünümde oynar; ayrıca eski "Gör
 - `sim/fight.ts`: `World.fight` (`Fight` tipi). `startFight`, `fightMoves`, `moveChance`, `fightAct`, `fightClose`, `fightMinute`. Kavga sürerken oyuncu yürüyemez; arayüz paneli kendiliğinden açılır ve oyun durur, turlar `fightAct` ile ilerler.
 - `sim/leisure.ts`: kıraathane tezgâhı (`LEISURE`, `leisureView`, `leisureAct`).
 - Kayıt: sürüm 9 → 10 ileri taşınır (`decodeSave`); `slotOk` ikisini de açılabilir sayar.
-
