@@ -2312,3 +2312,9 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Safety line:** real substance names and street slang, but no dosing, use-method or supply information; mixing is shown only as risk. The game opens with an 18+ gate, a strong-language toggle and support lines (112, 115 YEDAM).
 - **Wiring:** `src/lib/games.ts` (catalogue, shelf, `HTML5_SLUGS`), portal icon, EN/PL catalogue copy in `src/lib/i18n.ts` and `public/i18n/tlab-i18n.js`, credits page. Catalogue-count tests move from 21/9 to 22/10; `scripts/addicted.test.mjs` checks the page is offline, gated and dose-free. Saves stay in the game's own `addicted_*` localStorage keys.
 - Native follow-up: no.
+
+## 2026-12-19 — Social Engine: character sheet heading no longer overlaps on phones
+
+- **What:** on a 390 px screen the "Niteliklerin" heading and its hint ("0 puan kaldı · rastgele geçmiş kendi puanını ekler") were drawn on top of each other in the character creator. The heading row now wraps, so the hint sits under the title when it does not fit beside it. Desktop is unchanged.
+- **Proof:** tsc, eslint, `social-engine-core` and `silence` tests, `build.mjs --check`, `bot.mjs` (desktop and 390×844 touch run), and a measured phone check (hint starts below the title, no overlap).
+- Native follow-up: no.
