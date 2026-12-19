@@ -247,6 +247,7 @@ export function hapset(durum, veri, tutan, esir) {
 /** Tutsağın zindandan çıkışı (salıverilme ya da kaçış): bir saraya sığınır, yanında bir avuç adam kalır. */
 export function zindandanCik(durum, veri, esir, tutan, asker = 3) {
   const s = durum.sehzadeler[esir];
+  delete s.kacisDenemesi;
   surguneGit(durum, veri, esir, tutan, true);
   s.asker = Math.max(s.asker, asker);
   return s.saray;
@@ -311,7 +312,17 @@ export function surguneGit(durum, veri, p, kovalayan, zorla = false) {
 export const ESIR_KOZU = { oran: 1, indirim: 0.4 };
 
 /** Yapay zekâ bir kardeşini ele geçirince ne yapar? Kişilik, kin, takvim ve güç dengesi belirler. */
+/**
+ * İlk yıl amanı: Fetret'in ilk yılında (ilk dört mevsim) esir düşen oyuncuyu yapay zekâ öldürmez ve zindanda da
+ * tutmaz; salıverir, oyuncu bir saraya sığınır (K-128). Ölçüm: Alternatif Tarih'te Mehmed'le oynayan 300 oyunun 41'inde
+ * daha 1403'te idam ediliyordu; ilk kuşatmasında yakalanan oyuncunun oyunu iki dakikada bitiyordu. Zindan da çare
+ * değildi (örnek oyunda oyuncu iki buçuk yıl "kaçmayı dene"den başka iş yapamadı). Toprağını yine yitirir; sürgünden
+ * dönüş yolu açıktır.
+ */
+export const ILK_YIL_AMANI = { mevsim: 4 };
+
 export function yzEsirKarari(durum, veri, galip, esir) {
+  if (esir === durum.oyuncu && !durum.gozlemci && durum.tur < ILK_YIL_AMANI.mevsim) return "saliver";
   const kisilik = veri.sehzade[galip].kisilik;
   const kin = durum.sehzadeler[galip].kin[esir] ?? 0;
   // İlk yıllarda kardeş kanına girmek ağır gelir; yıllar geçtikçe eller alışır.

@@ -287,6 +287,9 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       return null;
     }
   }
+  // Bu oyunun otomatik kaydı başladı mı? Karar verilmeden kayıt yazılmaz (açılış ekranı boş bir "sürdür" göstermesin,
+  // eski oyunun kaydı "önceki"ye boşuna taşınmasın): sekme gizlenince yazılan kayıt da bu kurala uyar.
+  let otoBasladi = false;
   function otomatikKaydet() {
     if (!depo || !durum || typeof motor.kayitMetni !== "function") return;
     try {
@@ -297,6 +300,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       }
       depo.setItem(OTOMATIK, motor.kayitMetni(durum));
       depo.setItem(`${OTOMATIK}.bilgi`, JSON.stringify({ etiket: ozet().zaman, oyuncu: durum.oyuncu }));
+      otoBasladi = true;
     } catch {
       /* depo dolu ya da kapalı: otomatik kayıt atlanır, oyun sürer */
     }
@@ -330,6 +334,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
   /** Kayıttan okunan durumu oyuna koyar (yuva ya da otomatik kayıt). */
   function yukleneniAc(yeni) {
     kararSakli = false;
+    otoBasladi = true;
     durumuDegistir(yeni, "yukle", {});
     saatKur();
     bildir("saat", {});
@@ -986,6 +991,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       oncekineTasi();
       nesil += 1;
       kararSakli = false;
+      otoBasladi = false;
       durum = yeni;
       onbellek = {};
       saatKur();
@@ -1254,7 +1260,12 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       }
       saat.tehlike = A.tehditler().some((t) => t.duzey === "yuksek");
       const r = C.saat.ilerlet(saat, dtMs, gunIsle);
-      if (r.durdu) bildir("saat", { neden: r.neden });
+      if (r.durdu) {
+        // Saat her durduğunda (karar, savaş, dikkat duruşu) geçen günler otomatik kayda yazılır: sayfa sonra
+        // beklenmedik biçimde kapansa da oyuncu en çok son duruşa döner.
+        otomatikKaydet();
+        bildir("saat", { neden: r.neden });
+      }
       return r;
     },
 
@@ -1291,6 +1302,16 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         const s = durum.sehzadeler[p];
         const liste = [];
         if (!s.hayatta) return liste;
+        // Sürgün: dönüş yolunun hangi adımında olduğunu söyler (asker topla → ev sahibinin gönlü → sınırdan sefer).
+        // Sürgün oyuncu Divan'da yalnız "Taraftar topla" ile "Saray değiştir"i görüyor, nasıl döneceğini bilmiyordu.
+        if (s.durum === "surgun" && !s.emanet && veri.saray?.[s.saray]) {
+          const gereken = motor.EN_AZ_SEFER_ASKERI ?? 6;
+          const baglilik = Math.round(durum.aktorler[s.saray]?.sadakat?.[p] ?? 0);
+          const hedefler = typeof motor.seferHedefleri === "function" ? motor.seferHedefleri(durum, veri, p).map((x) => ilAdi(x.bolge)) : [];
+          const sinir = (veri.saray[s.saray].komsu ?? []).length > 0;
+          const adim = s.asker < gereken ? "asker" : !sinir ? "sinirsiz" : baglilik < 40 ? "gonul" : hedefler.length ? "kapi" : "kapali";
+          liste.push({ tur: "surgun", adim, sarayAd: veri.aktor[s.saray]?.ad ?? s.saray, asker: Math.round(s.asker), gereken, baglilik, iller: hedefler.slice(0, 4).join(", ") });
+        }
         for (const q of veri.sehzadeSirasi) {
           const y = durum.sehzadeler[q].yuruyus;
           if (q === p || !durum.sehzadeler[q].hayatta || !y || y.tip !== "sefer" || durum.bolgeler[y.hedef]?.sahip !== p) continue;
@@ -1843,6 +1864,11 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     /** Yeni oyun açılmadan önceki oyunun otomatik kaydı (açılış ekranı "Önceki oyun"): özet ya da null. */
     oncekiKayit() {
       return kayitBilgisi(ONCEKI);
+    },
+
+    /** Sekme gizlenir ya da sayfa kapanırken: bu oyunun otomatik kaydı başladıysa son hâli yazılır (yoksa dokunulmaz). */
+    gizlenirkenKaydet() {
+      if (otoBasladi) otomatikKaydet();
     },
 
     /** Otomatik kaydı hemen yazar (dil değişiminden önce); kayıt durduysa true. */

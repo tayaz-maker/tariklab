@@ -210,8 +210,18 @@ export function panellerKur(A, B) {
               h(
                 "li",
                 { class: "v2-uyari-kutu", "data-uyari": d.tur },
-                boyaliIkon(d.tur === "yuruyus" ? "ordu" : d.tur === "divan" ? "divan_gucu" : "hazine", { boy: 1.75 }),
-                h("p", {}, d.tur === "yuruyus" ? m("panel.danisman.yuruyus", n_(d.gun, { kim: d.kimAd, il: d.bolgeAd })) : d.tur === "divan" ? m("panel.danisman.divan", { n: d.n }) : m("panel.danisman.akce", { n: d.n })),
+                boyaliIkon(d.tur === "yuruyus" || d.tur === "surgun" ? "ordu" : d.tur === "divan" ? "divan_gucu" : "hazine", { boy: 1.75 }),
+                h(
+                  "p",
+                  {},
+                  d.tur === "surgun"
+                    ? m(`panel.danisman.surgun.${d.adim}`, { saray: d.sarayAd, asker: d.asker, gereken: d.gereken, baglilik: d.baglilik, iller: d.iller })
+                    : d.tur === "yuruyus"
+                      ? m("panel.danisman.yuruyus", n_(d.gun, { kim: d.kimAd, il: d.bolgeAd }))
+                      : d.tur === "divan"
+                        ? m("panel.danisman.divan", { n: d.n })
+                        : m("panel.danisman.akce", { n: d.n }),
+                ),
               ),
             ),
           )

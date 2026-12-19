@@ -210,6 +210,7 @@ test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullan
     "sekme.": [...SEKMELER.map((x) => x.id), DAHA],
     "panel.sinif.": [...PANEL_SINIFLARI],
     "panel.hedef.": [...HEDEF_DURUMLARI],
+    "panel.danisman.surgun.": ["asker", "sinirsiz", "gonul", "kapi", "kapali"],
     "secenek.": [...METINSIZ_SECENEKLER],
     "son.": [...SONUC_DURUMLARI],
     "bitis.ozet.": [...SON_OZETLERI],
@@ -768,7 +769,7 @@ test("canlılık: kabuk, karar ve pencereden sonra saati kendiliğinden sürdür
   // Oynat düğmesi ve Boşluk oyuncunun kararıdır: otomatik sürdürme kapanır; sekme gizlenince de.
   assert.match(k, /oynat: \(\) => \{\s*otoSurdur = false;/);
   assert.match(k, /e\.preventDefault\(\);\s*otoSurdur = false;/);
-  assert.match(k, /if \(document\.hidden\) otoSurdur = false;/);
+  assert.match(k, /const gizlenince = \(\) => \{\s*otoSurdur = false;/);
   // Engel kalkınca, pencere ve karar kapalıyken ve sayfa görünürken sürer.
   assert.match(k, /if \(!s\?\.gunluk \|\| s\.calisiyor \|\| s\.engel \|\| oyun\.olay\.acikMi\(\) \|\| oyun\.pencere\.acikMi\(\)\) return;/);
   // Saat olayında harita yalnız canlı katmanını uyandırır (paneller yenilenmez).
@@ -777,6 +778,78 @@ test("canlılık: kabuk, karar ve pencereden sonra saati kendiliğinden sürdür
   assert.match(kaynak["ust-cubuk.js"], /el\.oynat\.dataset\.bekliyor = String\(!saat\.calisiyor && !engelli\)/);
   const css = readFileSync(join(V2, "v2-ek.css"), "utf8");
   assert.match(css, /\.v2-oynat\[data-bekliyor="true"\] \{[^}]*animation: v2-oynat-nabiz/);
+});
+
+test("otomatik kayıt: sekme gizlenince, sayfa kapanınca ve saat durunca yazılır (akan saatte gün kaybolmaz)", async (t) => {
+  const k = kaynak["kabuk.js"];
+  assert.match(k, /if \(A\.saatDurumu\(\)\?\.calisiyor\) A\.oynatDuraklat\(\);\s*if \(oyun && !A\.ustCubuk\(\)\?\.sonuc\) A\.gizlenirkenKaydet\(\);/);
+  assert.match(k, /if \(document\.hidden\) gizlenince\(\);/);
+  assert.match(k, /window\.addEventListener\("pagehide", gizlenince\);/);
+  // Akan saatte günler geçer; saat durunca (burada: karar ya da oyuncu duraklatması + kayıt) otomatik kayıt o günü taşır.
+  const depo = bellekDepo();
+  const A = await kur({ depo });
+  A.yeniOyun({ sehzade: "musa", tohum: "oto-kayit" });
+  if (!A.yigin) {
+    t.diagnostic("bugünkü motor: saat yok");
+    return;
+  }
+  // Karar verilmeden kayıt yazılmaz: sekme gizlense de açılış ekranında boş bir "sürdür" çıkmaz.
+  A.gizlenirkenKaydet();
+  assert.equal(A.otomatikKayit(), null, "ilk karardan önce gizlenince kayıt yazılmaz");
+  while (A.bekleyenKarar()) A.kararVer(A.bekleyenKarar().secenekler[0].id);
+  assert.ok(A.otomatikKayit(), "ilk karar otomatik kaydı başlatır");
+  const bas = A.hamDurum().gun;
+  A.hizAyarla(5);
+  A.oynatDuraklat();
+  for (let i = 0; i < 400 && A.saatDurumu().calisiyor && A.hamDurum().gun < bas + 12; i++) A.saatKare(100);
+  const gun = A.hamDurum().gun;
+  assert.ok(gun > bas, "saat aktı");
+  if (A.saatDurumu().calisiyor) {
+    A.oynatDuraklat();
+    A.gizlenirkenKaydet();
+  }
+  const B = await kur({ depo });
+  assert.equal(B.otomatikYukle().tamam, true);
+  assert.equal(B.hamDurum().gun, gun, "otomatik kayıt saatin durduğu günü taşır");
+});
+
+test("sürgün danışmanı: dönüş yolunun adımını söyler (asker topla, ev sahibinin gönlü, sınırdan sefer)", async (t) => {
+  const A = await kur();
+  assert.equal(A.yeniOyun({ senaryo: "alternatif", akis: "alternatif", seviye: "orta", sehzade: "mehmed", tohum: "surgun-danisman" }).tamam, true);
+  if (!A.yigin) {
+    t.diagnostic("bugünkü motor: sürgün danışmanı yığına bağlı");
+    return;
+  }
+  assert.equal(A.danisman().some((d) => d.tur === "surgun"), false, "hükümdarken sürgün uyarısı yok");
+  const { esirDus } = await import(pathToFileURL(join(OYUN, "motor/kardes.js")).href);
+  const d = structuredClone(A.hamDurum());
+  d.bekleyen = [];
+  esirDus(d, A.hamVeri(), "isa", "mehmed", "muharebe"); // ilk yıl amanı: salıverilir, bir saraya sığınır
+  A.durumYaz(d);
+  const s = A.hamDurum().sehzadeler.mehmed;
+  assert.equal(s.durum, "surgun");
+  const adim = () => A.danisman().find((x) => x.tur === "surgun");
+  assert.equal(adim().adim, s.asker < MOTOR.EN_AZ_SEFER_ASKERI ? "asker" : adim().adim);
+  assert.ok(adim().sarayAd && adim().gereken === MOTOR.EN_AZ_SEFER_ASKERI);
+  // Asker tamam, ev sahibi soğuk: gönül adımı. Ev sahibi sıcak ve sınırı var: kapı açık, iller yazılı.
+  const veri = A.hamVeri();
+  const sinirli = Object.keys(veri.saray).find((id) => veri.saray[id].komsu.length > 0 && d.aktorler[id].hayatta);
+  const e = structuredClone(A.hamDurum());
+  e.sehzadeler.mehmed.saray = sinirli;
+  e.sehzadeler.mehmed.asker = 12;
+  e.aktorler[sinirli].sadakat.mehmed = 20;
+  A.durumYaz(e);
+  assert.equal(adim().adim, "gonul");
+  const f = structuredClone(A.hamDurum());
+  f.aktorler[sinirli].sadakat.mehmed = 70;
+  A.durumYaz(f);
+  assert.ok(["kapi", "kapali"].includes(adim().adim));
+  if (adim().adim === "kapi") assert.ok(adim().iller.length > 0, "kapı açıksa sefer açılacak iller yazılır");
+  for (const dil of ["tr", "en", "pl"]) {
+    const sozluk = JSON.parse(readFileSync(join(OYUN, `dil/${dil}.json`), "utf8"));
+    for (const k of ["asker", "sinirsiz", "gonul", "kapi", "kapali"]) assert.ok(sozluk[`v2.panel.danisman.surgun.${k}`], `${dil}: surgun.${k}`);
+  }
+  assert.match(kaynak["paneller.js"], /m\(`panel\.danisman\.surgun\.\$\{d\.adim\}`/);
 });
 
 test("canlılık: haber balonu yerini taşır, dokununca harita o ile kayar", async () => {

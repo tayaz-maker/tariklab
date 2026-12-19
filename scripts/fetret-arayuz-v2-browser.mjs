@@ -669,8 +669,7 @@ try {
     const { baglam, sayfa } = await oyunAc(`sehzade=${sehzade}&mod=tarihi&tohum=acilis`, { width: 390, height: 844 });
     await kararlariVer(sayfa); // telefonda açılış kararı haritayı örter; harita karar bitince görünür
     await sayfa.waitForFunction(() => document.querySelectorAll(".harita-tuval .ht-capa[data-il]").length > 20, null, { timeout: 15000 });
-    await sayfa.waitForTimeout(600);
-    const disarida = await sayfa.evaluate(() => {
+    const disaridakiler = () => {
       const kok = document.querySelector(".harita-tuval");
       const kr = kok.getBoundingClientRect();
       const d = window.__fetretV2.A.hamDurum();
@@ -682,8 +681,12 @@ try {
           const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
           return x < kr.left + 6 || x > kr.right - 6 || y < kr.top + 6 || y > kr.bottom - 6;
         });
-    });
-    assert.deepEqual(disarida, [], `${sehzade}: telefonda açılışta ülkenin bütün illeri görünmeli`);
+    };
+    // İl çapaları harita boşa çıkınca (data-bosta) yerine konur: sabit bekleme yüklü makinede yetmiyordu, koşul beklenir.
+    await sayfa.waitForSelector('.harita-tuval[data-bosta="1"]', { timeout: 20000 }).catch(() => {});
+    await sayfa.waitForFunction(`(${disaridakiler})().length === 0`, null, { timeout: 15000 }).catch(() => {});
+    await sayfa.waitForTimeout(300); // görünüm yerinde kalıyor mu
+    assert.deepEqual(await sayfa.evaluate(disaridakiler), [], `${sehzade}: telefonda açılışta ülkenin bütün illeri görünmeli`);
     await baglam.close();
   }
 
@@ -712,20 +715,32 @@ try {
     // Varis: koltuğu oğul devraldı; il kartı "Sahip" satırında babanın adını yazmaz.
     await sayfa.evaluate(() => {
       const { A } = window.__fetretV2;
+      if (A.saatDurumu()?.calisiyor) A.oynatDuraklat(); // akan saat karar penceresi açıp haritayı örtmesin
       const d = structuredClone(A.hamDurum());
       d.bekleyen = [];
       d.sehzadeler.suleyman.varis = { uye: "orhan", ad: "Orhan Çelebi", baba: "Emir Süleyman", tur: d.tur, olum: null };
       A.durumYaz(d);
     });
-    await sayfa.waitForTimeout(500);
-    const edirne = await sayfa.evaluate(() => {
+    // İl çapaları harita boşa çıkınca (data-bosta) yerine konur; ondan önce çapanın yeri eskidir (yüklü makinede
+    // tıklama boşa gidiyordu). Kart açılana dek de denenir.
+    let kart = "";
+    for (let deneme = 0; deneme < 4 && !kart.trim(); deneme++) {
+      await sayfa.waitForTimeout(300);
+      await sayfa.waitForSelector('.harita-tuval[data-bosta="1"]', { timeout: 20000 }).catch(() => {});
+      const edirne = await sayfa.evaluate(() => {
+        const r = document.querySelector('.harita-tuval .ht-capa[data-il="edirne"]').getBoundingClientRect();
+        return [r.x + r.width / 2, r.y + r.height / 2];
+      });
+      await sayfa.mouse.click(edirne[0], edirne[1]);
+      await sayfa.waitForFunction(() => document.querySelector(".h3-il-kart")?.innerText.trim(), null, { timeout: 3000 }).catch(() => {});
+      kart = await sayfa.locator(".h3-il-kart").innerText().catch(() => "");
+    }
+    const ustte = await sayfa.evaluate(() => {
       const r = document.querySelector('.harita-tuval .ht-capa[data-il="edirne"]').getBoundingClientRect();
-      return [r.x + r.width / 2, r.y + r.height / 2];
+      const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return `${el?.tagName}.${el?.className} gün ${Math.round(window.__fetretV2.A.hamSaat()?.gun ?? -1)} karar ${Boolean(window.__fetretV2.A.bekleyenKarar())} nokta ${Math.round(r.x)},${Math.round(r.y)}`;
     });
-    await sayfa.mouse.click(edirne[0], edirne[1]);
-    await sayfa.waitForTimeout(600);
-    const kart = await sayfa.locator(".h3-il-kart").innerText();
-    assert.ok(kart.includes("Orhan Çelebi") && !kart.includes("Emir Süleyman"), `il kartı sahibi varisin adıyla yazar: ${kart.replaceAll("\n", " | ")}`);
+    assert.ok(kart.includes("Orhan Çelebi") && !kart.includes("Emir Süleyman"), `il kartı sahibi varisin adıyla yazar: ${kart.replaceAll("\n", " | ")} (tıklanan yerde: ${ustte})`);
     assert.deepEqual(hatalar, [], "ilk oyun: sayfa hatası olmamalı");
     await baglam.close();
   }

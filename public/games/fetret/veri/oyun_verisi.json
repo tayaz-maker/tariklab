@@ -4672,9 +4672,9 @@
         "tohum": "dogrulama",
         "komut": "node scripts/fetret-denge.mjs --senaryo tarihi --oyun 300 --tohum dogrulama",
         "zafer": {
-          "suleyman": 24.7,
-          "mehmed": 23.7,
-          "musa": 10.4,
+          "suleyman": 25,
+          "mehmed": 23.3,
+          "musa": 10.7,
           "isa": 6
         }
       }
@@ -4814,10 +4814,10 @@
         "hedefTuttu": false,
         "komut": "node scripts/fetret-denge.mjs --senaryo alternatif --oyun 300 --tohum dogrulama",
         "zafer": {
-          "suleyman": 25.3,
-          "mehmed": 18,
-          "musa": 28,
-          "isa": 27.7
+          "suleyman": 26,
+          "mehmed": 19.7,
+          "musa": 26,
+          "isa": 27
         }
       }
     }
