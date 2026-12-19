@@ -2281,11 +2281,12 @@ html:not([data-tarih-rozeti="goster"]) .v2-secenek .v2-secenek-etiket.guven {
 }
 
 /* ===================================================================== ipucu ve bildirim */
-/* İpucu katmanı pencerenin de üstündedir: karar penceresindeki seçeneklerin ipucu görünmeli. */
+/* İpucu katmanı pencerenin de, haber balonlarının da üstündedir: karar penceresindeki seçeneklerin ipucu görünmeli;
+   oyuncunun açtığı il kutusunu (emirler orada) birkaç saniyelik haber balonu örtmemeli. */
 .v2-ipucu-katmani {
   position: fixed;
   inset: 0;
-  z-index: calc(var(--katman-pencere) + 1);
+  z-index: calc(var(--katman-bildirim) + 1);
   pointer-events: none;
 }
 

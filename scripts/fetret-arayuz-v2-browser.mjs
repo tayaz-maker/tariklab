@@ -664,6 +664,80 @@ try {
     console.log(`Canlılık: yürüyüş ${yol.canli.yuruyus.map((y) => y.p).join(",")} (gün ${Math.round(yol.gun)}), efekt ${efekt.join(",")}, karardan sonra ${kararSurdu}/${kararSonrasi} kez kendiliğinden sürdü.`);
     await baglam.close();
   }
+  // Telefonda açılış: oyuncunun ülkesi (bütün illeri) haritanın içinde açılır; doğudaki Mehmed'in illeri kesilmez.
+  for (const sehzade of ["mehmed", "suleyman", "isa"]) {
+    const { baglam, sayfa } = await oyunAc(`sehzade=${sehzade}&mod=tarihi&tohum=acilis`, { width: 390, height: 844 });
+    await kararlariVer(sayfa); // telefonda açılış kararı haritayı örter; harita karar bitince görünür
+    await sayfa.waitForFunction(() => document.querySelectorAll(".harita-tuval .ht-capa[data-il]").length > 20, null, { timeout: 15000 });
+    await sayfa.waitForTimeout(600);
+    const disarida = await sayfa.evaluate(() => {
+      const kok = document.querySelector(".harita-tuval");
+      const kr = kok.getBoundingClientRect();
+      const d = window.__fetretV2.A.hamDurum();
+      return Object.keys(d.bolgeler)
+        .filter((id) => d.bolgeler[id].sahip === d.oyuncu)
+        .filter((id) => {
+          const r = kok.querySelector(`.ht-capa[data-il="${id}"]`)?.getBoundingClientRect();
+          if (!r) return true;
+          const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+          return x < kr.left + 6 || x > kr.right - 6 || y < kr.top + 6 || y > kr.bottom - 6;
+        });
+    });
+    assert.deepEqual(disarida, [], `${sehzade}: telefonda açılışta ülkenin bütün illeri görünmeli`);
+    await baglam.close();
+  }
+
+  // İlk oyun (seçim ekranından): açılış kararları bitince karşılama balonu bir kez çıkar, dokununca Nasıl oynanır açılır.
+  // İl kutusu haber balonlarının üstündedir. Koltuğu varis devraldıysa il kartı sahibi varisin adıyla yazar.
+  {
+    const baglam = await tarayici.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+    const sayfa = await baglam.newPage();
+    const hatalar = [];
+    sayfa.on("pageerror", (h) => hatalar.push(`sayfa: ${h.message}`));
+    await sayfa.goto(adres, { waitUntil: "load" });
+    await sayfa.locator('[data-is="senaryo-tarihi"]').click();
+    await sayfa.locator('[data-is="sec-mehmed"]').click();
+    await sayfa.locator('[data-is="basla"]').click();
+    await sayfa.waitForSelector('[data-is="harita"][data-hazir]', { timeout: 30000 });
+    assert.equal(await sayfa.locator(".v2-bildirim-yer").filter({ hasText: "▷" }).count(), 0, "karşılama, açılış kararı beklerken çıkmaz");
+    await kararlariVer(sayfa);
+    const karsilama = sayfa.locator(".v2-bildirim-yer").filter({ hasText: "▷" });
+    await karsilama.waitFor({ timeout: 15000 });
+    assert.equal(await sayfa.evaluate(() => localStorage.getItem("tariklab.fetret.v2.karsilama")), "1");
+    const [zIpucu, zBalon] = await sayfa.evaluate(() => [".v2-ipucu-katmani", ".v2-bildirimler"].map((sec) => Number(getComputedStyle(document.querySelector(sec)).zIndex)));
+    assert.ok(zIpucu > zBalon, `il kutusu katmanı balonların üstünde (${zIpucu} > ${zBalon})`);
+    await karsilama.click();
+    await sayfa.locator(".v2-nasil").waitFor({ timeout: 5000 });
+    await sayfa.keyboard.press("Escape");
+    // Varis: koltuğu oğul devraldı; il kartı "Sahip" satırında babanın adını yazmaz.
+    await sayfa.evaluate(() => {
+      const { A } = window.__fetretV2;
+      const d = structuredClone(A.hamDurum());
+      d.bekleyen = [];
+      d.sehzadeler.suleyman.varis = { uye: "orhan", ad: "Orhan Çelebi", baba: "Emir Süleyman", tur: d.tur, olum: null };
+      A.durumYaz(d);
+    });
+    await sayfa.waitForTimeout(500);
+    const edirne = await sayfa.evaluate(() => {
+      const r = document.querySelector('.harita-tuval .ht-capa[data-il="edirne"]').getBoundingClientRect();
+      return [r.x + r.width / 2, r.y + r.height / 2];
+    });
+    await sayfa.mouse.click(edirne[0], edirne[1]);
+    await sayfa.waitForTimeout(600);
+    const kart = await sayfa.locator(".h3-il-kart").innerText();
+    assert.ok(kart.includes("Orhan Çelebi") && !kart.includes("Emir Süleyman"), `il kartı sahibi varisin adıyla yazar: ${kart.replaceAll("\n", " | ")}`);
+    assert.deepEqual(hatalar, [], "ilk oyun: sayfa hatası olmamalı");
+    await baglam.close();
+  }
+  // Adresten hızlı başlatılan oyunda karşılama balonu çıkmaz.
+  {
+    const { baglam, sayfa } = await oyunAc("sehzade=isa&mod=tarihi&tohum=karsilamasiz");
+    await kararlariVer(sayfa);
+    await sayfa.waitForTimeout(2500);
+    assert.equal(await sayfa.locator(".v2-bildirim-yer").filter({ hasText: "▷" }).count(), 0, "hızlı başlatmada karşılama yok");
+    assert.equal(await sayfa.evaluate(() => localStorage.getItem("tariklab.fetret.v2.karsilama")), null);
+    await baglam.close();
+  }
   console.log("FETRET arayüz v2 tarayıcı testi geçti.");
 } finally {
   await tarayici.close();

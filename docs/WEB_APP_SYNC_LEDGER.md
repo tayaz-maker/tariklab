@@ -2246,6 +2246,15 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Balance** (300 games per prince, seed `dogrulama`): historical Süleyman 24.7%, Mehmed 23.7%, Musa 10.4%, İsa 6% (was 21.4 / 16.7 / 8 / 7.7); alternative 25.3 / 18 / 28 / 27.7 (spread 10, limit 12).
 - **Tests:** five mechanics tests left "no random event for the player" to seed luck; they now use the `olaysiz()` helper. The rival-AI test uses seeds 0, 1, 3 (rival raids appear once in eight games). The grudge-behaviour test measures 96 games at a 1.3× threshold instead of 48 at 1.5× (true ratio ~1.5 over 144 games on both main and this branch; the 48-game sample swung 1.1-1.5 by seed).
 - Native follow-up: yes; the native client should use the same clock default, auto-resume rule and event ceiling (`motor/olay.js`), and can draw the same map effects from the chronicle.
+
+## 2026-12-19 — FETRET: polish round 1 (played start to finish as a player)
+
+- **Shared liveliness layer, FETRET profile** (`public/games/shared/canlilik/fetret.js`): chips rise from the number itself (they rose from the middle of the whole button and floated over unrelated header parts); weather falls on the map only (it fell over the decision window and panels); the red "danger" frame follows the game's real rule, the average of the four legitimacy rings nearing the collapse line (it pulsed whenever one ring was under 30, i.e. most of Süleyman's game).
+- **Map:** the province box sits above news balloons (balloons covered the orders). The card of an unowned province is plain too, so phones no longer show the same facts twice. A province held by an heir names the heir as owner.
+- **Phone:** the opening view fits the player's whole realm first (Mehmed's eastern provinces were cut at the edge). The map-mode bar fits in English and Polish; when it still scrolls, the edge with more content fades.
+- **First game:** a one-time welcome note after the opening decisions (only for games started from the selection screen); tapping it opens How to play.
+- **Prince cards:** test-game win rates and difficulty badges follow the latest measurement (historical 24.7 / 23.7 / 10.4 / 6; Mehmed "Medium", Musa "Hard").
+- Native follow-up: no for the shared layer (web only); yes for the win rates and badges in `oyun_verisi.json`.
 ## 2026-12-18 — SOCIAL ENGINE: the smooth 2D view by default; zoom controls
 
 - **Why:** on the owner's machine (Apple M2, Retina, Chrome) the lit 3D view held 29 frames a second with stalls up to 100 ms: about 22 ms of script per frame rebuilding every figure's mesh (a figure is ~3,650 triangles at Retina density), and about 20 ms of GPU even at half resolution, most of it the mirrored second pass of the whole city and the finishing passes. The painted 2D view on the same machine held a steady 60 (worst frame 17.7 ms, 9 ms of script).

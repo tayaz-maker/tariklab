@@ -2065,3 +2065,35 @@ html[data-hareket="az"] *::after {
 .v2-bildirim-yer[data-kim="isa"] {
   --v2-bildirim-renk: var(--sehzade-isa);
 }
+
+/* ===================================================================== harita kipleri, dar ekran */
+/* İngilizce ve Lehçe kip adları uzundur (Political, Polityczna): dar ekranda yazı ve iç boşluk sıkışır, çubuk 390 px'lik
+   telefona sığar. Yine de sığmayıp kayıyorsa (320 px) devamı olan kenar solar (`data-devam`, harita-bolmesi.js). */
+@media (max-width: 899px) {
+  :root:lang(en) .v2-harita-kip,
+  :root:lang(pl) .v2-harita-kip {
+    min-width: 2.75rem; /* dokunma hedefi 44 px'ten dar olmaz */
+    padding-inline: 0.3rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* En dar telefonlarda (360 px'ten dar) Türkçe adlar da sığmaz: iç boşluk her dilde sıkışır. */
+@media (max-width: 359px) {
+  .v2-harita-kip {
+    min-width: 2.75rem;
+    padding-inline: 0.3rem;
+  }
+}
+
+.v2-harita-kipler[data-devam="sag"] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+}
+
+.v2-harita-kipler[data-devam="sol"] {
+  mask-image: linear-gradient(to left, #000 calc(100% - 2rem), transparent);
+}
+
+.v2-harita-kipler[data-devam="sol sag"] {
+  mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+}

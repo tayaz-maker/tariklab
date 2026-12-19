@@ -1305,7 +1305,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     const saray = G.sarayi(id);
     const adi = (x) => (x === "asi" ? (b.asi?.ad ?? d?.kontrol.kim ?? t("harita.asi")) : x ? G.gucAdi(x) : t("harita.yok"));
     const satirlar = [
-      [t("harita.kart.sahip"), b.sahip, b.sahip ? (d?.hukumdar ?? G.gucAdi(b.sahip)) : t("harita.kart.sahipsiz")],
+      // Şehzadenin adı güçler listesindeki addır (koltuğu varis devraldıysa varisin adı): motorun `hukumdar` alanı
+      // babanın adını veriyor, kart "Sahip: Emir Süleyman, Kontrol eden: Orhan Çelebi" diye iki ad yazıyordu.
+      [t("harita.kart.sahip"), b.sahip, b.sahip ? (veri.sehzade[b.sahip] ? G.gucAdi(b.sahip) : (d?.hukumdar ?? G.gucAdi(b.sahip))) : t("harita.kart.sahipsiz")],
       [t("harita.kart.kontrol"), k, adi(k)],
       kus ? [t("harita.kart.kusatan"), kus, G.gucAdi(kus)] : null,
       [t("harita.kart.iddia"), null, iddia.length ? iddia.join(", ") : t("harita.yok")],
@@ -1316,7 +1318,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     ilKarti.hidden = false;
     // Sade kart: ilin tek sahibi var, kuşatma, hak iddiası ve saray yok. Telefonda (v2) sade kart gizlenir: aynı
     // bilgi alttaki il sayfasında yazar, kart küçük haritanın dörtte birini örtüyordu.
-    ilKarti.toggleAttribute("data-sade", Boolean(b.sahip && (!k || k === b.sahip) && !kus && !iddia.length && !saray.length));
+    // Sahipsiz il de sadedir (kontrol eden, kuşatma, iddia ve saray yoksa): sayfa "Sahipsiz" diye zaten yazar.
+    ilKarti.toggleAttribute("data-sade", Boolean((!k || k === b.sahip) && !kus && !iddia.length && !saray.length));
     if (imza === kartImzasi) return;
     kartImzasi = imza;
     ilKarti.replaceChildren(
@@ -3366,16 +3369,36 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   olcuOku();
   return {
     /**
-     * Dar ekranda açılış görünümü: 1,5 kat yakın, iki payitahtın (Edirne, Bursa) ve oyuncunun ilinin ortasına. Üçünün
-     * sancağı ve ordusu birlikte görünür ("Edirne kimin, Bursa kimin" ilk bakışta), oyuncu kendi yöresini de görür.
+     * Dar ekranda açılış görünümü: 1,5 kat yakın. Önce oyuncunun ülkesi (illerinin tamamı, kenar payıyla) ekrana sığar;
+     * iki payitaht (Edirne, Bursa) yer kaldıkça görünür ("Edirne kimin, Bursa kimin" ilk bakışta). Eskiden görünüm üç
+     * noktanın tam ortasını alıyordu: ülkesi doğuda olan oyuncunun (Mehmed) illeri ve adı ekranın kenarında kesiliyordu.
+     * `iller`: oyuncunun illeri; yoksa (sürgün, rehine) yalnız `il`.
      */
-    darEkranAcilisi: (il) => {
-      const noktalar = [...veri.bolgeSirasi.filter((id) => veri.bolge[id]?.payitaht), il].filter((id) => H.iller[id]).map((id) => H.iller[id].etiket);
-      const xs = noktalar.map((n) => n[0]);
-      const ys = noktalar.map((n) => n[1]);
+    darEkranAcilisi: (il, iller = null) => {
+      const nokta = (id) => H.iller[id]?.etiket ?? null;
+      const ulke = (iller?.length ? iller : [il]).map(nokta).filter(Boolean);
+      const hepsi = [...veri.bolgeSirasi.filter((id) => veri.bolge[id]?.payitaht).map(nokta).filter(Boolean), ...ulke];
+      if (!hepsi.length) return;
       const w = gw / 1.5;
+      const h = (w * gh) / gw;
+      // Ekranda görünen dünya parçası: en sığar (yerlesim), boy ekranın oranı kadar uzar ya da kısalır.
+      const gorunenBoy = W && Y ? Math.max(h, (w * Y) / W) : h;
+      const pay = w * 0.1;
+      // Bir eksende orta: bütün noktaların ortası; ülke kenar payıyla içeride kalacak kadar kaydırılır.
+      const orta = (eksen, boy) => {
+        const tum = hepsi.map((n) => n[eksen]);
+        const ic = ulke.map((n) => n[eksen]);
+        const [a, b] = [Math.min(...ic), Math.max(...ic)];
+        let c = (Math.min(...tum) + Math.max(...tum)) / 2;
+        if (b - a >= boy - 2 * pay) return (a + b) / 2;
+        if (b > c + boy / 2 - pay) c = b - boy / 2 + pay;
+        if (a < c - boy / 2 + pay) c = a + boy / 2 - pay;
+        return c;
+      };
+      const cx = ulke.length ? orta(0, w) : (Math.min(...hepsi.map((n) => n[0])) + Math.max(...hepsi.map((n) => n[0]))) / 2;
+      const cy = ulke.length ? orta(1, gorunenBoy) : (Math.min(...hepsi.map((n) => n[1])) + Math.max(...hepsi.map((n) => n[1]))) / 2;
       animasyon = null;
-      gorunumVer({ x: (Math.min(...xs) + Math.max(...xs)) / 2 - w / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 - (w * gh) / gw / 2, w, h: (w * gh) / gw }, { hareket: false });
+      gorunumVer({ x: cx - w / 2, y: cy - h / 2, w, h }, { hareket: false });
     },
     guncelle,
     yakinlas: (carpan) => yakinlas(carpan),

@@ -388,6 +388,20 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   %23,7, Musa %10,4, İsa %6 (önce 21,4 / 16,7 / 8 / 7,7; Mehmed, Musa ve İsa bantta, Süleyman bandın hemen altında);
   Alternatif 25,3 / 18 / 28 / 27,7 (fark 10, sınır 12). Testler: `fetret-arayuz-v2.test.mjs` ("canlılık"), `fetret-motor-rastgele.test.mjs`
   ("oyuncunun olay tavanı"), `fetret-arayuz-v2-browser.mjs` (canlılık bölümü).
+- **Cila turu 1 (19 Aralık 2026):** oyun baştan bir oyuncu gözüyle oynandı; bulunan kusurlar. **Ortak canlılık katmanı
+  (FETRET profili, `public/games/shared/canlilik/fetret.js`):** sayı rozetleri düğmenin ortasından çıkıyordu (meşruiyet
+  düğmesi başlığın dörtte biri: rozetler ilgisiz yerlerde uçuşuyordu), artık sayının kendisinden çıkar; kar, yaprak ve
+  toz bütün ekrana (karar penceresine, panellere) yağıyordu, artık yalnız haritaya yağar; kırmızı "tehlike" çerçevesi
+  tek halka 30'un altına inince atıyordu (Süleyman'ın oyununun çoğu), artık oyunun gerçek kuralını izler (dört halkanın
+  ortalaması çöküş çizgisine yaklaşınca). **İl kutusu** haber balonlarının üstünde (balonlar emirleri örtüyordu).
+  **Telefon:** sahipsiz ilin kartı da sadedir (kart ve sayfa aynı bilgiyi iki kez gösteriyordu); açılış görünümü önce
+  oyuncunun ülkesini ekrana sığdırır (doğudaki Mehmed'in illeri kenarda kesiliyordu); İngilizce ve Lehçe kip çubuğu
+  sığar, sığmazsa devamı olan kenar solar. **İlk oyun:** seçim ekranından başlayan ilk oyunda açılış kararları bitince
+  bir kez karşılama balonu çıkar, dokununca Nasıl oynanır açılır (sayfa menüde saklıydı). **Varis:** il kartı sahibi
+  varisin adıyla yazar ("Sahip: Emir Süleyman, Kontrol eden: Orhan Çelebi" yazıyordu). **Şehzade kartları:** deneme
+  oyunu zafer oranları ve zorluk rozetleri son ölçüme göre (Tarihî 24,7 / 23,7 / 10,4 / 6; Mehmed "Orta", Musa "Zor";
+  Alternatif 25,3 / 18 / 28 / 27,7, tohum `dogrulama`). Testler: `fetret-arayuz-v2.test.mjs` ("ilk oyun", "il kutusu",
+  "ortak canlılık katmanı"), `fetret-arayuz-v2-browser.mjs` (telefonda açılış, ilk oyun, varis).
 - **Harita genişletmesi, 2. parça: Anadolu 8 → 19 il (Aralık 2026):** toplam 43 il (Rumeli 24, Anadolu 19). Yeni iller:
   Bursa → İznik; Kocaeli → Akyazı; Karesi → Biga, Bergama; Sultanönü → Söğüt; Bolu → Ereğli; Ankara → Kırşehir, Bozok;
   Amasya → Çorum, Canik; Sivas ili ikiye ayrıldı: `sivas` kimliği Tokat'ı (Niksar, Turhal) taşır, `sivaskent` Sivas

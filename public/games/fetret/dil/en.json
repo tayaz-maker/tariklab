@@ -578,6 +578,8 @@
   "v2.rehine.dolu": "Nothing more to do for now: {n} companies await you. Advance the day.",
   "v2.tepki.dusus": "Your standing with {alan} has fallen ({n}).",
   "v2.bildirim.haritada": "{metin} (show on map)",
+  "v2.karsilama.metin": "First game? Let time flow with ▷ below; tap a province on the map to give an order. Tap this note for the rules.",
+  "v2.karsilama.etiket": "Open How to play",
   "v2.tepki.artis": "Your standing with {alan} has risen ({n}).",
   "v2.tepki.neden": "Cause: {neden}.",
   "v2.menu.hakkinda": "About",
