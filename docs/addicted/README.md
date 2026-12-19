@@ -7,7 +7,11 @@
 - Picks an addiction (11: alcohol, cannabis, synthetic cannabinoids, cocaine, heroin, methamphetamine, ecstasy, ketamine, alprazolam, pregabalin, online betting), a life goal, a name, a background (office worker, courier, unemployed graduate, bar musician, neighbourhood kid) and two traits.
 - Each day: morning intention, daytime actions in a walkable pixel neighbourhood (home, office, tavern, support centre, park, back street, grocery) with four drawn interiors whose furniture are action hotspots; phone with messages, bank, jobs, shop and feed.
 - Each evening the inner Voice argues; the player resists, uses in a controlled way or uses (optionally mixing, shown only as risk).
-- RPG layer: six attributes that grow by use, levels, 18 skills, inventory, dice-checked choices, six story chains (grocer Nuri, Kaan, Deniz, barmaid Ece, dealer Cemo, twelve steps), fights, custody, 14 endings including death, 16 cross-run achievements.
+- Trial nights: the 7th, 14th and 21st clean night are announced in the morning; that evening the Voice plays its strongest excuse and passing weakens all of them.
+- The Voice duel offers three replies per excuse; the strong one only works if it is true that day (ate, worked, told someone), otherwise it backfires.
+- Body ceiling: use over the last seven nights caps how far health can recover.
+- First-day coach, quick start with a ready character, context tips, a "why did I slip" breakdown and replay hints on the ending screen.
+- RPG layer: six attributes that grow by use, levels, 18 skills, inventory, dice-checked choices, six story chains (grocer Nuri, Kaan, Deniz, barmaid Ece, dealer Cemo, twelve steps), fights, custody, 14 endings including death, 17 cross-run achievements.
 
 ## Safety line
 
