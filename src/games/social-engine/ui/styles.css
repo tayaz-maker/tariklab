@@ -208,8 +208,8 @@ body.in-photo #hud, body.in-photo #talk, body.in-photo #sleep { display: none; }
 /* ---- role-playing layer: the creator's traits and points, the level badge, the sheet and the tree ---- */
 .creator { max-height: calc(100vh - 40px); overflow-y: auto; }
 .rpg-pick { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 4px; }
-.rpg-pick h3, .sheet .rpg-pick h3 { font: 600 12px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 10px 0 6px; display: flex; justify-content: space-between; align-items: baseline; }
-.rpg-pick h3 small { color: var(--muted); letter-spacing: 0.02em; text-transform: none; font-weight: 500; }
+.rpg-pick h3, .sheet .rpg-pick h3 { font: 600 12px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 10px 0 6px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; }
+.rpg-pick h3 small { color: var(--muted); letter-spacing: 0.02em; text-transform: none; font-weight: 500; min-width: 0; }
 .traits { display: flex; flex-wrap: wrap; gap: 6px; }
 .traits button { min-height: 34px; padding: 6px 12px; border-radius: 999px; background: rgba(220, 200, 255, 0.08); color: var(--paper); border: 1px solid var(--line); font: 600 13px var(--sans); }
 .traits button.on { background: rgba(95, 242, 230, 0.18); border-color: var(--cyan); box-shadow: 0 0 10px rgba(95, 242, 230, 0.35); }
