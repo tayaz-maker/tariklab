@@ -204,3 +204,45 @@ body.in-photo #hud, body.in-photo #talk, body.in-photo #sleep { display: none; }
 .photo > button[aria-pressed="true"] { background: rgba(242, 184, 75, 0.22); border-color: #f2b84b; }
 /* on a phone the notebook's four tabs share one line */
 @media (max-width: 480px) { .tabs { gap: 4px; } .tabs button { padding: 8px 7px; font-size: 13px; flex: 1 1 auto; } }
+
+/* ---- role-playing layer: the creator's traits and points, the level badge, the sheet and the tree ---- */
+.creator { max-height: calc(100vh - 40px); overflow-y: auto; }
+.rpg-pick { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 4px; }
+.rpg-pick h3, .sheet .rpg-pick h3 { font: 600 12px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 10px 0 6px; display: flex; justify-content: space-between; align-items: baseline; }
+.rpg-pick h3 small { color: var(--muted); letter-spacing: 0.02em; text-transform: none; font-weight: 500; }
+.traits { display: flex; flex-wrap: wrap; gap: 6px; }
+.traits button { min-height: 34px; padding: 6px 12px; border-radius: 999px; background: rgba(220, 200, 255, 0.08); color: var(--paper); border: 1px solid var(--line); font: 600 13px var(--sans); }
+.traits button.on { background: rgba(95, 242, 230, 0.18); border-color: var(--cyan); box-shadow: 0 0 10px rgba(95, 242, 230, 0.35); }
+.trait-text { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); min-height: 2.6em; }
+.attrs { display: grid; gap: 4px; }
+.attr-row { display: grid; grid-template-columns: 82px 1fr 36px 36px; align-items: center; gap: 8px; }
+.attr-row b { font: 600 13.5px var(--sans); }
+.attr-row button { min-height: 34px; border-radius: 9px; background: rgba(220, 200, 255, 0.1); color: var(--paper); border: 1px solid var(--line); font: 700 17px/1 var(--sans); padding: 0; }
+.attr-row button:disabled { opacity: 0.3; }
+.pips { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.pips i { height: 10px; border-radius: 2px; background: rgba(220, 200, 255, 0.14); }
+.pips i.on { background: linear-gradient(180deg, var(--cyan), #3fb4ac); box-shadow: 0 0 6px rgba(95, 242, 230, 0.45); }
+.pips i.add { background: linear-gradient(180deg, var(--neon), #c4458a); box-shadow: 0 0 6px rgba(255, 95, 176, 0.5); }
+button.ghost { margin-top: 8px; background: none; border: 1px dashed var(--line); color: var(--muted); border-radius: 9px; padding: 7px 12px; }
+#hud .lvl { pointer-events: auto; cursor: pointer; display: block; width: 100%; margin: -2px 0 8px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--glass-edge); background: rgba(95, 242, 230, 0.08); color: var(--cyan); font: 700 11px var(--sans); letter-spacing: 0.1em; text-transform: uppercase; text-align: left; }
+#hud .lvl.has { color: var(--ink); background: linear-gradient(90deg, var(--cyan), var(--neon)); animation: lvlpulse 1.6s ease-in-out infinite; }
+@keyframes lvlpulse { 50% { box-shadow: 0 0 16px rgba(255, 95, 176, 0.65); } }
+.sheet-lvl { display: grid; grid-template-columns: 90px 1fr auto; align-items: center; gap: 12px; margin: 10px 0 4px; }
+.sheet-lvl b { font: 700 15px var(--sans); color: var(--cyan); }
+.sheet-lvl em { font-style: normal; font-size: 12px; color: var(--muted); }
+button.link { background: none; border: 0; padding: 0; color: var(--neon); font: 700 12px var(--sans); text-decoration: underline; cursor: pointer; }
+.stat.attr .pips { align-self: center; }
+.tree { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+.branch h4 { margin: 0 0 6px; font: 700 13px var(--sans); color: var(--paper); display: flex; justify-content: space-between; }
+.branch h4 small { color: var(--cyan); }
+.perk { display: block; width: 100%; text-align: left; margin-bottom: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(220, 200, 255, 0.06); border: 1px solid var(--line); color: var(--paper); min-height: 44px; }
+.perk b { display: block; font: 700 13px var(--sans); }
+.perk small { display: block; color: var(--muted); font-size: 11.5px; margin: 2px 0; }
+.perk em { display: block; font-style: normal; font-size: 11px; color: var(--muted); }
+.perk.ready { border-color: var(--cyan); box-shadow: 0 0 10px rgba(95, 242, 230, 0.3); }
+.perk.ready em { color: var(--cyan); }
+.perk.got { background: rgba(95, 242, 230, 0.14); border-color: rgba(95, 242, 230, 0.5); }
+.perk.got em { color: var(--cyan); }
+.perk.locked { opacity: 0.62; cursor: default; }
+@media (max-width: 860px) { .tree { grid-template-columns: repeat(2, 1fr); } .creator { max-height: none; } .sheet-lvl { grid-template-columns: 1fr; gap: 4px; } }
+@media (max-width: 480px) { .tree { grid-template-columns: 1fr; } .attr-row { grid-template-columns: 70px 1fr 40px 40px; } }

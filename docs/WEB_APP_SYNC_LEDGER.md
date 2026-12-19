@@ -2288,3 +2288,27 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 ### 2026-12-18 — Liveliness layer publication note (#447, #450)
 
 - Workers Builds refused publication for main `0f8dc50` (#447) and `bdabfb6` (#451): the exact-main `ci.yml` runs (full routing, queued behind other runs) finished after the build's 15-minute release-wait budget; they passed afterwards, as did `tc-job-start-outcome` and `boardworld-quality`. The GitHub proxy cannot re-run the Cloudflare check, so this docs-only main push publishes the verified tree including #447 and #450. No code changed; the release guard still requires this exact SHA's ci, TC job-start and Boardworld runs to pass.
+
+## 2026-12-18 — Living home page and Sources ("canlı manzara")
+
+- **What it is:** `public/brand/manzara.js` brings the painted cover of the home menu and Sources to life without replacing it: a slow camera drift with a light pointer parallax on desktop, a breathing sun with soft rays, valley mist in three bands, a passing cloud shade, golden motes, the odd leaf from the big tree and a flock of birds now and then. Anchors (sun, tree, mist bands) are measured on `menu-desktop.webp`/`menu-mobile.webp` and mapped through `background-size: cover`, so they stay on the painting at every viewport. One fixed `aria-hidden`, `pointer-events:none` layer under the content; the still cover stays underneath. `prefers-reduced-motion`, Save-Data and forced colours keep the still painting; a hidden tab pauses it. No text, storage or network.
+- **Home menu:** cards rise in reading order once, a faint light passes over them now and then and on hover; the wordmark catches the sun; a single-line "Şu an / Right now / Teraz" line under the lab title rotates through the nine live games (TR source in `portal-home.tsx`, EN/PL in `i18n.ts`) and links to each; it pauses on hover/focus and stays still under reduced motion. Card routes moved into one `GameLink` helper; layout, categories and links are unchanged.
+- **Sources (`credits.html`):** the same living landscape (`data-auto`), the page and its sections rise in order, a gold line runs along the top edge, catalog rows and links answer hover. EN/PL repaint keeps working.
+- **Tests:** `scripts/portal-manzara.test.mjs` (presentation-only guarantees, wiring on both pages, TR/EN/PL completeness of the right-now line, one-line rule and reduced motion).
+
+### 2026-12-19 — Publication note (#454 living home page and Sources)
+
+- Main `4610a80` (#452) published the liveliness layer (#447, #450) to both hosts; live `motor.js`/`sahne.js` bytes equal main and the Cloudflare production acceptance run for `4610a80` passed. #454 (`d2cd440`) routes the full CI, which outlasts the Workers build's release-wait budget, so this docs-only merge publishes the same verified tree; the release guard still requires this exact SHA's ci, TC job-start and Boardworld runs to pass.
+
+## 2026-12-18 — Social Engine: the player becomes a role-playing character (RPG part 1)
+
+- **What:** a character creator with two traits (of ten) and free attribute points; six attributes (İrade, Beden, Zihin, Karizma, Sokak, Maske, 1–10) that grow with what the player does and each change the game (tiredness, how fast habits take hold, how warmly people respond, odds on the street, proof and heat, prices and wages); a character level that gives a skill point each time; a skill tree of 6 × 3 steps; a bag with a weight limit, dropping, a rucksack and books from the existing bookseller (Nurettin Bey). HUD level badge, K key and a bar button, journal "Karakter" and "Yetenekler" tabs.
+- **Saves:** `SAVE_VERSION` 9. By the owner's choice older lives are not carried over; loading one says so in plain words.
+- **Kept:** HUD element IDs and the `index.html` head (liveliness layer) unchanged; desktop and phone both tested.
+- **Proof:** tsc, eslint, `node --test` (100/100, 10 new in `tests/rpg.test.ts`), `build.mjs --check`, `bot.mjs` (new `rpg` check, phone creator and tree fit 390 px).
+## 2026-12-19 — ADDICTED joins the live catalogue (10th live game)
+
+- **What it is:** a new single-page HTML5 game at `public/games/addicted/index.html` (`/oyna/addicted`, shelf "life"): an 18+ thirty-day addiction RPG in pixel art. Resist each evening or keep a functional mask; eleven addictions (including online betting), six attributes with use-based growth, levels and 18 skills, inventory, dice-checked choices, six story chains, four walkable-feel interiors (home, tavern, support centre, grocery), 16 cross-run achievements, light vibration in place of sound.
+- **Safety line:** real substance names and street slang, but no dosing, use-method or supply information; mixing is shown only as risk. The game opens with an 18+ gate, a strong-language toggle and support lines (112, 115 YEDAM).
+- **Wiring:** `src/lib/games.ts` (catalogue, shelf, `HTML5_SLUGS`), portal icon, EN/PL catalogue copy in `src/lib/i18n.ts` and `public/i18n/tlab-i18n.js`, credits page. Catalogue-count tests move from 21/9 to 22/10; `scripts/addicted.test.mjs` checks the page is offline, gated and dose-free. Saves stay in the game's own `addicted_*` localStorage keys.
+- Native follow-up: no.

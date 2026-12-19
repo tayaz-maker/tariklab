@@ -119,6 +119,23 @@ export type Stats = {
   guc: number;
 };
 
+/** The six role-playing attributes, each 1–10, raised by doing. */
+export type Attr = "irade" | "beden" | "zihin" | "karizma" | "sokak" | "maske";
+/** The role-playing layer: attributes and what each has learnt towards its next point, the character's
+ * level and experience towards the next, unspent skill points, the steps of the tree taken, the two
+ * traits chosen at the start, whether a rucksack is carried, and the last day a book was read. */
+export type Rpg = {
+  attr: Record<Attr, number>;
+  axp: Record<Attr, number>;
+  xp: number;
+  level: number;
+  points: number;
+  perks: string[];
+  traits: string[];
+  canta: boolean;
+  readDay: number;
+};
+
 /** A parcel the player has agreed to carry from one neighbour to another. */
 export type Errand = { from: string; to: string; what: string; pay: number; due: number };
 
@@ -177,6 +194,7 @@ export type Player = {
   props: Property[];
   love: Love;
   biz: Biz | null;
+  rpg: Rpg;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };

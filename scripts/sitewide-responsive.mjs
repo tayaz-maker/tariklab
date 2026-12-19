@@ -21,7 +21,7 @@ const catalog = readFileSync("src/lib/games.ts", "utf8").split("export const GAM
 const routes = [
   ...catalog.matchAll(/slug: "([^"]+)"[^}]*?status: "live",\s*href: "([^"]+)"/g),
 ].map((match) => ({ id: match[1], href: match[2] }));
-assert.equal(routes.length, 9);
+assert.equal(routes.length, 10);
 const requestedRoutes = new Set((process.env.SITEWIDE_ROUTE_IDS || "").split(",").filter(Boolean));
 const browserRoutes = requestedRoutes.size
   ? routes.filter((route) => requestedRoutes.has(route.id))
@@ -166,7 +166,8 @@ try {
         const entry = route.id === "social-engine" ? "/" : route.href;
         const response = await page.goto(`${origin}${entry}`, { waitUntil: "networkidle" });
         if (route.id === "social-engine") {
-          const card = page.locator('a[href="/oyna/social-engine"]');
+          // The header's rotating "right now" line also links to a game; the cards are the catalogue.
+          const card = page.locator('a[href="/oyna/social-engine"]:not(.portal-now-text)');
           await card.getByText(lang === "en" ? /Game in Turkish/ : /DARAMCIK’ta işini/).waitFor();
           await card.click();
           await page.waitForURL(`${origin}${route.href}`);
@@ -204,7 +205,9 @@ try {
         await measure("entry");
         if (route.id === "portal") {
           const links = await page
-            .locator('a[href^="/oyna/"], a[href="/cete-savaslari"], a[href="/games/bukucu/index.html"]')
+            .locator(
+              'a[href^="/oyna/"]:not(.portal-now-text), a[href="/cete-savaslari"]:not(.portal-now-text), a[href="/games/bukucu/index.html"]',
+            )
             .evaluateAll((anchors) => anchors.map((a) => a.getAttribute("href")));
           assert.deepEqual(links.sort(), routes.map((r) => r.href).sort());
         }
@@ -213,6 +216,8 @@ try {
           await surface.getByRole("heading", { name: "Mahalleye hoş geldin." }).waitFor();
           await surface.getByRole("button", { name: "Yeni hayat", exact: true }).click();
           await surface.getByLabel("Karakter adı").fill("Ada");
+          // the character creator asks for two traits and the free attribute points before the story starts
+          await surface.getByRole("button", { name: "Rastgele doldur", exact: true }).click();
           await surface.getByRole("button", { name: "Hikâyene başla" }).click();
           await surface.getByRole("navigation", { name: "Oyun araçları" }).waitFor();
           assert.equal(await surface.locator("#hud-district").innerText(), "DARAMCIK");

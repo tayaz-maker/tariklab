@@ -4,6 +4,7 @@ import { DAY, dateText, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { venueAt } from "../world/map.ts";
 import { WEARY_DAYS, bump } from "./stats.ts";
+import { crave, hook, payRate, room } from "./rpg.ts";
 
 // Drink, smoke and the harder things, with what they give and what they take. Nothing here is
 // a manual: amounts are "a glass", "a line", "a packet", and effects are the game's own
@@ -84,12 +85,15 @@ export function buyStuff(w: World, id: string, shop: string): string {
     s = STUFF[id];
   if (!s || s.shop !== shop) return "Burada satılmıyor.";
   if (id === "ruhsatli" && p.law.ruhsat !== 2) return "Ruhsatın olmadan tabanca satamam.";
-  if (p.money < s.price) return `${tl(s.price)} tutuyor; cebinde ${tl(p.money)} var.`;
+  const price = r2(s.price * payRate(p));
+  if (p.money < price) return `${tl(price)} tutuyor; cebinde ${tl(p.money)} var.`;
   if (s.weapon && has(p, id)) return "Zaten bir tane taşıyorsun.";
-  p.money = r2(p.money - s.price);
+  const full = room(p, id, s.uses);
+  if (full) return full;
+  p.money = r2(p.money - price);
   p.inv[id] = has(p, id) + s.uses;
   if (s.shop === "torbaci" && bustRoll(w, 0.035)) return bust(w, "satın alırken");
-  return `${s.label} aldın, ${tl(s.price)} ödedin.`;
+  return `${s.label} aldın, ${tl(price)} ödedin.`;
 }
 
 /** Use one unit of something carried. Returns what happened, in the game's own words. */
@@ -105,7 +109,7 @@ export function consume(w: World, id: string): string {
   const key = drink(id),
     wd = withdrawal(p, key, m),
     tol = 1 - Math.min(0.6, (b.dep[key] ?? 0) / 160); // the more used to it, the less it gives
-  b.dep[key] = Math.min(100, (b.dep[key] ?? 0) + (s.dep ?? 0));
+  b.dep[key] = Math.min(100, (b.dep[key] ?? 0) + (s.dep ?? 0) * hook(p));
   b.last[key] = m;
   // stacking on top of itself, on drink or on a weak body is what kills
   if (s.od) {
@@ -258,14 +262,14 @@ export function viceMinute(w: World, m: number): void {
   for (const k in b.dep) {
     const d = withdrawal(p, k, m);
     if (d) {
-      const hard = k === "eroin" ? 3 : k === "alkol" || k === "kokain" || k === "amfetamin" ? 1.4 : 0.5;
+      const hard = (k === "eroin" ? 3 : k === "alkol" || k === "kokain" || k === "amfetamin" ? 1.4 : 0.5) * crave(p);
       bump(p, "moral", -0.00016 * d * hard);
       if (k === "eroin" || k === "alkol") bump(p, "saglik", -0.00004 * d * hard);
       p.energy = Math.max(0, p.energy - 0.00012 * d * hard);
     }
     // staying off it slowly loosens its grip
     if (m - (b.last[k] ?? 0) > (k === "alkol" ? 2 * DAY : (STUFF[k]?.onset ?? DAY)) && todOf(m) === 0) {
-      b.dep[k] = Math.max(0, b.dep[k] - (k === "eroin" ? 1.2 : 2));
+      b.dep[k] = Math.max(0, b.dep[k] - (k === "eroin" ? 1.2 : 2) / hook(p));
       if (b.dep[k] <= 0) delete b.dep[k];
     }
   }

@@ -102,23 +102,17 @@ test("the police walk their beat on both banks, and neighbours cross the bridge 
   assert.ok(todOf(minuteOf(w)) >= 0 && hm(1) > 0);
 });
 
-test("a save from before Değirmenaltı gains its four residents and keeps everyone else", () => {
+test("a save from before the character update is refused; every resident is in a new world from the start", () => {
   const w = createWorld(5);
   stepMany(w, 2 * 60 * TPM);
   const old = JSON.parse(JSON.stringify(w)) as World;
   old.v = 7;
-  // version 7 knew neither Değirmenaltı nor Selvili: their people were not in it
-  const later = new Set(["kenan", "derya", "cemil", "yildiz", ...PEOPLE.slice(34).map((p) => p.id)]);
-  old.npcs = old.npcs.filter((n) => !later.has(n.id));
-  assert.equal(old.npcs.length, 30);
   const body = JSON.stringify(old);
-  const back = decodeSave(JSON.stringify({ game: "social-engine", v: 7, sum: hashStr(body), body }));
-  assert.equal(back.v, SAVE_VERSION);
-  assert.equal(back.npcs.length, PEOPLE.length);
-  assert.deepEqual(back.npcs.slice(0, 30).map((n) => [n.id, n.x, n.y]), old.npcs.map((n) => [n.id, n.x, n.y]));
-  // and the world goes on: the newcomers wake up and go about their day
-  stepMany(back, DAY * TPM);
-  assert.ok(back.npcs.filter((n) => later.has(n.id)).every((n) => Number.isFinite(n.x) && Number.isFinite(n.y)));
+  assert.throws(() => decodeSave(JSON.stringify({ game: "social-engine", v: 7, sum: hashStr(body), body })), /Yeni bir hayat başlat/);
+  assert.equal(w.v, SAVE_VERSION);
+  assert.equal(w.npcs.length, PEOPLE.length);
+  stepMany(w, DAY * TPM);
+  assert.ok(w.npcs.every((n) => Number.isFinite(n.x) && Number.isFinite(n.y)));
 });
 
 test("the tram is a paid ride from stop to stop: every stop can be stood at, the fare is charged, the hours are kept", () => {

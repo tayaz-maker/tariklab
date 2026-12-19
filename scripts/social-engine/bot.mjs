@@ -27,6 +27,19 @@ async function open(width, height) {
 async function newGame(page, name = "Deniz") {
   await page.click("#new");
   await page.fill("#name", name);
+  // the creator wants two traits and every free point spent before the story starts
+  await page.click("#start");
+  assert.match(await page.textContent("#creator-error"), /huy/);
+  await page.click("#traits button >> nth=0");
+  await page.click("#traits button >> nth=4");
+  await page.click("#start");
+  assert.match(await page.textContent("#creator-error"), /puan/);
+  for (let i = 0; i < 6; i++) {
+    const plus = page.locator('#attrs button[data-d="1"]:not([disabled])').first();
+    if (!(await plus.count())) break;
+    await plus.click();
+  }
+  assert.match(await page.textContent("#free-left"), /^0 puan/);
   await page.click("#start");
   await page.waitForSelector("#hud:not([hidden])");
   await page.waitForFunction(() => window.__se.world());
@@ -472,6 +485,37 @@ try {
   await page.waitForTimeout(500);
   report.checks.menu = true;
 
+  // ---- the character: a level badge, the sheet, the tree (K), a point spent, the bag's weight --------
+  {
+    assert.match(await page.textContent("#hud-level"), /Seviye 1/);
+    const chosen = await se(page, () => window.__se.world().player.rpg.traits);
+    assert.equal(chosen.length, 2, "the two traits reached the world");
+    await se(page, () => {
+      const r = window.__se.world().player.rpg;
+      r.points = 1;
+      r.attr.karizma = Math.max(r.attr.karizma, 3);
+    });
+    await page.waitForFunction(() => /1 puan/.test(document.querySelector("#hud-level").textContent));
+    await page.keyboard.press("KeyK");
+    await page.waitForSelector("#panel .tree");
+    assert.equal(await page.locator("#panel .perk").count(), 18, "six branches of three steps");
+    await page.click('#panel .perk[data-perk="tatlidil"]');
+    await page.waitForSelector('#panel .perk.got[data-perk="tatlidil"]');
+    assert.match(await page.textContent("#panel .said"), /Tatlı dil/);
+    await page.screenshot({ path: join(out, "skills.png") });
+    await page.click('#panel [data-tab="self"]');
+    await page.waitForSelector("#panel .stat.attr");
+    assert.equal(await page.locator("#panel .stat.attr").count(), 6, "six attributes on the sheet");
+    await page.click('#panel [data-a="close"]');
+    await page.waitForSelector("#panel", { state: "hidden" });
+    await page.keyboard.press("KeyC");
+    await page.waitForSelector("#panel .svc");
+    assert.match(await page.textContent("#panel .svc"), /Yük\s*[\d,]+\/\d+ kg/);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#panel", { state: "hidden" });
+    report.checks.rpg = { traits: chosen, perk: "tatlidil" };
+  }
+
   // ---- the tram: a ticket at a stop, a journey that takes its time, off at the other end -------
   await se(page, () => {
     const p = window.__se.world().player;
@@ -514,6 +558,10 @@ try {
     await tp.waitForFunction(() => window.__se, null, { timeout: 20000 });
     await tp.tap("#new");
     await tp.fill("#name", "Dokun");
+    await tp.tap("#rpg-roll");
+    const creatorWide = await se(tp, () => document.documentElement.scrollWidth);
+    assert.ok(creatorWide <= 390, `the creator fits a phone (${creatorWide}px)`);
+    await tp.screenshot({ path: join(out, "touch-creator.png"), fullPage: true });
     await tp.tap("#start");
     await tp.waitForSelector("#hud:not([hidden])");
     await tp.tap('#panel [data-a="close"]');
@@ -549,6 +597,14 @@ try {
     await tp.tap('.keys button[data-key="KeyJ"]');
     await tp.waitForSelector("#panel:not([hidden])");
     assert.match(await tp.textContent("#panel h2"), /Defter/);
+    await tp.tap('#panel [data-a="close"]');
+    await tp.waitForSelector("#panel", { state: "hidden" });
+    // the level badge opens the tree with a tap
+    await tp.tap("#hud-level");
+    await tp.waitForSelector("#panel .tree");
+    const treeWide = await se(tp, () => Math.max(document.documentElement.scrollWidth, document.querySelector("#panel .sheet").scrollWidth - document.querySelector("#panel .sheet").clientWidth + 390));
+    assert.ok(treeWide <= 390, `the tree fits a phone (${treeWide}px)`);
+    await tp.screenshot({ path: join(out, "touch-skills.png") });
     await tp.tap('#panel [data-a="close"]');
     await tp.waitForSelector("#panel", { state: "hidden" });
     await tp.tap('.keys button[data-key="KeyH"]');
@@ -596,6 +652,28 @@ try {
     assert.deepEqual([...errors3, ...(await se(page3, () => window.__se.errors()))], [], "no errors");
     report.checks.oldChoice = true;
     await context3.close();
+  }
+
+  // ---- a life saved before the character update: listed, not openable, and the title says why ----
+  {
+    const ctx4 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx4.addInitScript(() => {
+      if (sessionStorage.getItem("seeded")) return;
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem("tariklab.social-engine.auto", JSON.stringify({ game: "social-engine", v: 8, sum: 0, body: "{}" }));
+      localStorage.setItem("tariklab.social-engine.auto.meta", JSON.stringify({ slot: "auto", name: "Eski", minute: 420, savedAt: 1 }));
+    });
+    const p4 = await ctx4.newPage();
+    const e4 = [];
+    p4.on("pageerror", (e) => e4.push(String(e.message)));
+    await p4.goto(`${base}?qa=1`);
+    await p4.waitForFunction(() => window.__se, null, { timeout: 20000 });
+    assert.equal(await p4.isDisabled("#continue"), true, "an old life cannot be continued");
+    assert.match(await p4.textContent("#boot"), /karakter güncellemesinden önceki/);
+    await newGame(p4, "Yeni");
+    assert.deepEqual(e4, [], "no errors");
+    report.checks.oldSave = true;
+    await ctx4.close();
   }
   report.ok = true;
 } catch (err) {
