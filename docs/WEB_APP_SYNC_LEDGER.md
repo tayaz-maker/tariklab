@@ -2376,4 +2376,10 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **What:** passing trigger doors (tavern, back street, grocery for alcohol/betting) raises craving once a day; the park and support centre calm it; map auto-walk avoids trigger doors when the detour is short. HUD reveals tolerance, stock and HALT only once they matter. On phones the minimap is hidden (map button stays) and goals fold into one chip. Work result text now says why performance dipped.
 - **Unchanged:** safety line, 18+ gate, silent build, save keys; old saves continue.
 - **Proof:** game audit 0 issues, 440-run fuzz 0 errors, 66 old-save continuations 0 errors, 12-viewport overflow check 0 issues, route test (auto-walk avoids tavern and back street), playthroughs, interiors desktop and phone, 60 fps.
+
+## 2026-12-20 — Social Engine: longer stories, fights on the street, a score
+
+- **What:** Twenty-four story scenes (seven new) with six new endings; a choice can belong to one branch of a scene only. Fights are drawn on the street (guard, punches, knockback, a spark where blows land, the loser on the pavement, Cemo's two men at his shoulders); the camera frames both fighters and the fight panel steps aside (right on desktop, bottom on phones). A score generated in the browser: Uşşak saz by day, Hicaz synth at night, a drum pulse in fights, with its own switch in the pause menu.
+- **Shared pack untouched:** no new residents; `src/games/daramcik-pack` is unchanged.
+- **Proof:** tsc, eslint, `node --test` (123/123), related repo tests, `build.mjs --check`, `bot.mjs` (new checks: fight panel leaves the fighters in view, music switch, music turns to the fight), desktop and phone screenshots of a fight, measured music level against the street.
 - Native follow-up: no.

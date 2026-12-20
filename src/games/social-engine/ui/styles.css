@@ -321,3 +321,26 @@ button.link { background: none; border: 0; padding: 0; color: var(--neon); font:
   .fight .log { min-height: 62px; max-height: 92px; }
   .fight .vs { margin: 6px 0 8px; }
 }
+
+/* ---- a fight happens on the street: the panel steps aside so both can be seen ---- */
+#panel:has(> .fight) { background: linear-gradient(90deg, rgba(8, 12, 22, 0) 40%, rgba(8, 12, 22, 0.55)); -webkit-backdrop-filter: none; backdrop-filter: none; place-items: center end; padding-right: 22px; }
+#panel > .fight { width: min(470px, calc(100vw - 24px)); max-height: calc(100vh - 40px); }
+@media (max-width: 860px) {
+  #panel:has(> .fight) { background: linear-gradient(180deg, rgba(8, 12, 22, 0) 30%, rgba(8, 12, 22, 0.6)); place-items: end center; padding: 0 0 8px; }
+  #panel > .fight { max-height: 60vh; padding: 14px 14px 12px; }
+  #panel > .fight h2 { font-size: 20px; margin: 0; }
+  #panel > .fight .vs { margin: 6px 0 8px; }
+  #panel > .fight .log { min-height: 0; max-height: 78px; }
+  #panel > .fight .moves { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin-top: 8px; }
+  #panel > .fight .moves button { min-height: 0; padding: 7px 6px; column-gap: 5px; font-size: 13px; }
+  #panel > .fight .moves button small { display: none; }
+}
+/* on a phone the fight panel carries the health and breath bars, so the HUD's cards step away for it */
+@media (max-width: 860px) {
+  body:has(#panel > .fight) #hud .leftcol, body:has(#panel > .fight) #hud .me, body:has(#panel > .fight) #hud .side, body:has(#panel > .fight) .keys, body:has(#panel > .fight) .feed { display: none; }
+}
+@media (max-width: 860px) and (max-height: 700px) {
+  #panel > .fight { max-height: 64vh; }
+  #panel > .fight .log { max-height: 46px; }
+  #panel > .fight .vs em { display: none; }
+}

@@ -137,7 +137,7 @@ try {
   // ---- sound: made in the browser, starts with the player's first input, and has an off switch ----
   {
     const fresh = await open(900, 600);
-    assert.deepEqual(await se(fresh.page, () => window.__se.sound()), { on: true, state: "none" }, "no audio context exists before the player does anything");
+    assert.deepEqual(await se(fresh.page, () => window.__se.sound()), { on: true, state: "none", music: true, mood: "day" }, "no audio context exists before the player does anything");
     await fresh.context.close();
     const first = await se(page, () => window.__se.sound());
     assert.equal(first.on, true);
@@ -150,6 +150,13 @@ try {
     assert.match(await page.textContent('#panel [data-a="sound"]'), /Ses: kapalı/);
     await page.click('#panel [data-a="sound"]');
     assert.equal((await se(page, () => window.__se.sound())).on, true, "and back on");
+    // the score has its own switch, remembered apart from the sound
+    await page.click('#panel [data-a="music"]');
+    assert.equal((await se(page, () => window.__se.sound())).music, false, "the pause menu switches the music off");
+    assert.equal(await se(page, () => localStorage.getItem("tariklab.social-engine.music")), "off");
+    assert.match(await page.textContent('#panel [data-a="music"]'), /Müzik: kapalı/);
+    await page.click('#panel [data-a="music"]');
+    assert.equal((await se(page, () => window.__se.sound())).music, true, "and back on");
     await page.click('#panel [data-a="close"]');
     report.checks.sound = true;
   }
@@ -710,6 +717,13 @@ try {
     await p5.waitForSelector("#panel .fight");
     assert.ok((await p5.locator("#panel .fight .moves button").count()) >= 6);
     await p5.screenshot({ path: join(out, "fight.png") });
+    // the fight is on the street: no dimming veil over the middle of the screen, the panel stands aside
+    const box = await p5.locator("#panel .fight").boundingBox(),
+      vp = p5.viewportSize();
+    assert.ok(box.x + box.width / 2 > vp.width * 0.55 || box.y + box.height / 2 > vp.height * 0.55, "the fight panel leaves the fighters in view");
+    // the score turns to the fight's pulse
+    await p5.waitForFunction(() => window.__se.sound().mood === "fight", null, { timeout: 4000 }).catch(() => {});
+    assert.equal(await se(p5, () => window.__se.sound().mood), "fight", "the music follows the fight");
     await p5.click('#panel .fight [data-move="savun"]');
     for (let i = 0; i < 60 && !(await se(p5, () => window.__se.world().fight?.done)); i++) await p5.keyboard.press("1");
     assert.equal(await se(p5, () => window.__se.world().fight.done), "yendi");
