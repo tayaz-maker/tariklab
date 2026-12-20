@@ -2255,6 +2255,7 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Phone load:** only the source dictionary and the chosen language are downloaded (the other two were about 65 KB), and phones use the small parchment ground (372 KB to 107 KB).
 - **News balloons:** at most two at a time on phones; three covered half the map.
 - Native follow-up: yes for the engine rule (`ILK_YIL_AMANI.olumsuz`) and the two map-title strings; the rest is web only.
+- Release note: the production build for the merge commit `7b2b132` stopped at the CI wait (main CI sat in the runner queue for about nine minutes and finished after the 15-minute budget). This docs-only follow-up re-triggers the build; no guard was changed.
 
 ## 2026-12-19 — FETRET: polish round 2 (saves, first-year mercy, exile guidance)
 
