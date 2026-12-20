@@ -11,6 +11,8 @@
 - The Voice duel offers three replies per excuse; the strong one only works if it is true that day (ate, worked, told someone), otherwise it backfires.
 - Body ceiling: use over the last seven nights caps how far health can recover.
 - First-day coach, quick start with a ready character, context tips, a "why did I slip" breakdown and replay hints on the ending screen.
+- Walking matters: passing the tavern, the back street or (for alcohol and betting) the grocery raises craving once a day; the park and support centre calm it. Map auto-walk steers clear of trigger doors unless they are the destination.
+- Progressive HUD: tolerance, stock and HALT appear once they matter; on phones the minimap is folded into the map button and goals collapse into one chip.
 - RPG layer: six attributes that grow by use, levels, 18 skills, inventory, dice-checked choices, six story chains (grocer Nuri, Kaan, Deniz, barmaid Ece, dealer Cemo, twelve steps), fights, custody, 14 endings including death, 17 cross-run achievements.
 
 ## Safety line
