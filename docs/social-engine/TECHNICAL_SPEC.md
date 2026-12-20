@@ -66,3 +66,10 @@ Tarayıcı botu bütün oyun oturumunu bu görünümde oynar; ayrıca eski "Gör
 - Tabela ve oda panosu yazıları tam çözünürlükte `mc` üstüne yazılır (`roomSignWords`); sprite içine yazı boyanmaz.
 - Hastaneden çıkan oyuncu İskele Meydanı'nda (24.5, 18) uyanır.
 - Telefon (≤520 px): `#hud` ızgaradır; saat ve karakter kartı tek sıra, hedef altında hap biçiminde; konuşma seçenekleri tek sütun.
+
+### Hikâyeler genişledi, kavga sokakta, müzik (20 Aralık 2026)
+
+- Hikâyeler 24 sahne. Yeni sahneler: `nuri3` (dükkânın sonrası: anahtar ya da terazi), `kaan4` (nalburda iş ya da Hasan abiyle tanışma), `cemo15` (kardeşi Baran), `cemo3` (depo baskını: üstlen, kaç ya da ihbar et; yakalanan ihbar kavgaya döner), `hasan4` (sponsorun zor akşamı), `deniz3` (kitap ve imza günü), `sedat15` (okey masasında hile). Yeni sonlar: `cirak`, `terazi`, `nalbur`, `vefa`, `dost`, `kitap`.
+- Bir seçenek `show(t)` ile yalnız hikâyenin bir koluna ait olabilir; o kolda değilse hiç gösterilmez.
+- Kavga sokakta çizilir (`render/renderer.ts` `brawlPose`): rakip oyuncunun baktığı yönde bir adım önde durur. Darbe atan yumruğunu uzatır, darbe alan geri savrulur, temas noktasında bir yıldız parlar. Yenilen yere düşer. Cemo'nun iki adamı omuzlarında durur. Rakip bir komşuysa o komşu kendi yerinde çizilmez. Kamera ikisini birlikte çerçeveler; kavga paneli masaüstünde sağa, telefonda alta çekilir.
+- Müzik (`ui/audio.ts` `score`) tarayıcıda üretilir. Üç havası var: gündüz Uşşak'ta saz ve pad, gece Hicaz'da neon synth ve bas, kavgada davul ve ostinato. Hava, ölçü başında değişir; kavga beklemez. Kendi düğmesi var (Mola › Müzik), `tariklab.social-engine.music` anahtarında saklanır. Seviyeler karışım ölçülerek ayarlandı: sokak sesinin biraz altında.

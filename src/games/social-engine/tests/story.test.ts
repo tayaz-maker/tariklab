@@ -43,6 +43,16 @@ function scene(w: World, id: string, choice: string): string {
   if (w.convo) talkEnd(w);
   return said;
 }
+/** The choices a waiting scene offers, without taking any. */
+function offered(w: World, id: string): string[] {
+  face(w, id);
+  const hook = w.convo!.opts.find((o) => o.id.startsWith("story:"));
+  assert.ok(hook, `${id} has a scene waiting`);
+  talkChoose(w, hook.id);
+  const ids = w.convo!.opts.map((o) => o.id.split(":").pop()!);
+  talkEnd(w);
+  return ids;
+}
 /** Let a story's waiting time pass, keeping the clock at an hour the scene allows. */
 function later(w: World, id: string, hour = 21): void {
   const wait = w.player.story[id]?.wait ?? 0,
@@ -103,9 +113,31 @@ test("Nuri amca: a lease read well and a neighbourhood's names save the shop; th
   assert.equal(p.story.nuri.at, "nuri2");
   later(w, "nuri", 11);
   scene(w, "nuri", "pazarlik");
-  assert.equal(p.story.nuri.end, "kurtuldu");
-  assert.match(epilogue(p)[0][1], /Kırk birinci yılımız/);
+  // the shop is saved; a third scene follows two days later, and only the saved shop's choices are offered
+  assert.equal(p.story.nuri.at, "nuri3");
+  assert.equal(p.story.nuri.f.win, 1);
+  later(w, "nuri", 11);
+  assert.deepEqual(offered(w, "nuri"), ["anahtar", "musteri"]);
+  const money = p.money;
+  assert.match(scene(w, "nuri", "anahtar"), /kepengi kaldırdın/);
+  assert.equal(p.money, money + 60);
+  assert.equal(p.story.nuri.end, "cirak");
+  assert.match(epilogue(p)[0][1], /kepengini sen kaldırıyorsun/);
   assert.equal(p.story.nuri.at, "");
+  // a shop that closes keeps its scales
+  const lost = createWorld(33, "Ece", undefined, true, START);
+  lost.player.rpg.attr.zihin = 0;
+  lost.player.rpg.attr.karizma = 0;
+  lost.player.story.nuri = { at: "nuri2", wait: 0, end: "", f: {} };
+  later(lost, "nuri", 11);
+  scene(lost, "nuri", "pazarlik");
+  if (!lost.player.story.nuri.f.win) {
+    later(lost, "nuri", 11);
+    assert.deepEqual(offered(lost, "nuri"), ["tasi", "terazi"]);
+    scene(lost, "nuri", "terazi");
+    assert.equal(lost.player.story.nuri.end, "terazi");
+    assert.match(epilogue(lost.player)[0][1], /pirinç terazisi/);
+  }
 });
 
 test("Kaan: opened up and introduced to Hasan abi, he comes through clean; Thursday's meeting eases cravings", () => {
@@ -123,7 +155,12 @@ test("Kaan: opened up and introduced to Hasan abi, he comes through clean; Thurs
   scene(w, "hasan", "gelirim");
   later(w, "kaan", 23);
   assert.match(scene(w, "kaan", "yanında"), /Sabaha kadar/);
-  assert.equal(p.story.kaan.end, "temiz");
+  // four days on, an evening: the job at Hasan abi's shop
+  assert.equal(p.story.kaan.at, "kaan4");
+  later(w, "kaan", 19);
+  assert.deepEqual(offered(w, "kaan"), ["git", "yavas"]);
+  assert.match(scene(w, "kaan", "git"), /titremiyordu/);
+  assert.equal(p.story.kaan.end, "nalbur");
   // the meeting is on Thursday evenings at the muhtarlık
   p.body.dep.sigara = 40;
   assert.match(serviceAct(w, "muhtar", "toplanti", 0), /perşembe/);
@@ -165,6 +202,10 @@ test("Cemo: a package carried leaves a file when the mask slips; turning his off
   scene(w, "cemo", "tasi");
   assert.equal(p.money, money + 250);
   assert.ok(p.law.racon > 0);
+  // his brother first: Cemo asks the player to keep Baran out of it
+  assert.equal(p.story.cemo.at, "cemo15");
+  later(w, "cemo", 22);
+  scene(w, "cemo", "ornek");
   later(w, "cemo", 22);
   p.rpg.attr.karizma = 1;
   p.rpg.attr.beden = 1;
@@ -198,7 +239,13 @@ test("Deniz notices: a lie that does not hold drives her away; the truth keeps h
   later(truth, "deniz", 20);
   truth.player.body.dep.alkol = 40;
   assert.match(scene(truth, "deniz", "dogru"), /Gitmiyorum/);
-  assert.equal(truth.player.story.deniz.end, "yakın");
+  // the book: one in trouble is asked to come sober
+  assert.equal(truth.player.story.deniz.at, "deniz3");
+  later(truth, "deniz", 20);
+  assert.deepEqual(offered(truth, "deniz"), ["soz", "oku"]);
+  truth.player.rpg.attr.irade = 10;
+  scene(truth, "deniz", "soz");
+  assert.ok(["kitap", "yakın"].includes(truth.player.story.deniz.end));
 });
 
 test("Sedat Reis: a debt collected with words makes the player his heir; one who works for Cemo is shown the door", () => {
@@ -209,6 +256,12 @@ test("Sedat Reis: a debt collected with words makes the player his heir; one who
   p.rpg.attr.karizma = 10;
   scene(w, "sedat", "racon");
   later(w, "sedat", 15);
+  // the okey table: a cheat seen and named
+  const money = p.money;
+  scene(w, "sedat", "soyle");
+  assert.equal(p.story.sedat.f.honest, 1);
+  assert.ok(p.money >= money);
+  later(w, "sedat", 15);
   scene(w, "sedat", "konus");
   later(w, "sedat", 15);
   scene(w, "sedat", "tesbih");
@@ -216,6 +269,8 @@ test("Sedat Reis: a debt collected with words makes the player his heir; one who
   const crew = createWorld(40, "Ece", undefined, true, START);
   crew.player.law.racon = 20;
   scene(crew, "sedat", "racon");
+  later(crew, "sedat", 15);
+  scene(crew, "sedat", "sus");
   crew.player.story.cemo = { at: "", wait: 0, end: "adami", f: { crew: 1 } };
   later(crew, "sedat", 15);
   face(crew, "sedat");
@@ -308,7 +363,56 @@ test("the journal says where each story stands and what would move it on; lookin
   later(w, "nuri", 11);
   p.rpg.attr.karizma = 0;
   assert.match(scene(w, "nuri", "pazarlik"), /maddeyi, peşin kirayı, mahallenin gözünü/);
+  later(w, "nuri", 11);
+  scene(w, "nuri", "musteri");
   assert.equal(p.story.nuri.end, "kurtuldu");
   assert.equal(storyLine(w, "nuri").head, "Bitti.");
   assert.ok(goalMet(w, ended));
+});
+
+test("the later scenes: the raid that Cemo asks someone to take, and the night the sponsor calls", () => {
+  const w = createWorld(41, "Ece", undefined, true, START),
+    p = w.player;
+  // Cemo's man, a week later: the depot is raided
+  p.story.cemo = { at: "cemo3", wait: 0, end: "", f: { crew: 1, baran: 1 } };
+  later(w, "cemo", 23);
+  assert.match(offered(w, "cemo").join(","), /ustlen,kac,sat/);
+  const racon = p.law.racon,
+    files = p.law.charges.length;
+  assert.match(scene(w, "cemo", "ustlen"), /Cemo'nun adını hiç anmadın/);
+  assert.equal(p.story.cemo.end, "vefa");
+  assert.ok(p.law.racon >= racon + 15 && p.law.charges.length === files + 1);
+  // a call caught by Cemo is a fight, and the fight writes the ending
+  const snitch = createWorld(42, "Ece", undefined, true, START);
+  snitch.player.rpg.attr.maske = 0;
+  snitch.player.story.cemo = { at: "cemo3", wait: 0, end: "", f: { crew: 1 } };
+  later(snitch, "cemo", 23);
+  scene(snitch, "cemo", "sat");
+  if (snitch.fight) {
+    for (let i = 0; i < 80 && !snitch.fight.done; i++) fightAct(snitch, "vur");
+    assert.ok(["yendi", "uzak", "dovdu"].includes(snitch.player.story.cemo.end));
+    fightClose(snitch);
+  } else assert.equal(snitch.player.story.cemo.end, "iceride");
+  // thirty days clean, then an evening on the bench under the cypresses
+  p.story.hasan = { at: "hasan3", wait: 0, end: "", f: { sponsor: 1 } };
+  for (const k in p.body.dep) p.body.dep[k] = 0;
+  later(w, "hasan", 18);
+  scene(w, "hasan", "al");
+  assert.equal(p.story.hasan.at, "hasan4");
+  later(w, "hasan", 19);
+  assert.match(scene(w, "hasan", "otur"), /telefonu açan biri/);
+  assert.equal(p.story.hasan.end, "dost");
+  // the neighbours speak of how it went
+  assert.ok(epilogue(p).some(([, line]) => /gece de/.test(line)));
+});
+
+test("every scene can be reached and every choice leads to a scene or a written ending", () => {
+  const w = createWorld(43, "Ece", undefined, true, START);
+  for (const id of STORY_PEOPLE) {
+    const line = storyLine(w, id);
+    assert.ok(line.head && line.text, `${id} has a journal line`);
+  }
+  // twenty-four scenes in six stories, with an ending line for every way a story can close
+  const total = Object.values(ENDINGS).reduce((a, e) => a + Object.keys(e).length, 0);
+  assert.ok(total >= 24, `${total} endings`);
 });

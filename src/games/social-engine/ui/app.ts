@@ -15,7 +15,7 @@ import { FAITHS, ORIGINS, PEOPLE, RENT } from "../world/people.ts";
 import { steerTo } from "../sim/autopilot.ts";
 import { OLD_SAVE, listSlots, readSlot, slotOk, writeSlot, type Storage } from "../sim/save.ts";
 import { BIO } from "../world/lines.ts";
-import { createRenderer, type View } from "../render/renderer.ts";
+import { brawlPose, createRenderer, type View } from "../render/renderer.ts";
 import { heatStars, heatWord } from "../sim/crime.ts";
 import { TRAM_FARE, TRAM_STOPS, rideX } from "../sim/tram.ts";
 import { isWinter, showSeason } from "../core/season.ts";
@@ -273,10 +273,15 @@ function frame(now: number): void {
     const talkTo = w.convo ? w.npcs.find((q) => q.id === w.convo!.npc) : undefined,
       inside = !!venueAt(w.player.x, w.player.y),
       onTram = rideX(w),
-      mood = onTram !== null ? 1.12 : talkTo ? 1.17 : inside ? 1.09 : 1;
+      fightPose = w.fight ? brawlPose(w, x, y, now) : null,
+      mood = fightPose ? 1.55 : onTram !== null ? 1.12 : talkTo ? 1.17 : inside ? 1.09 : 1;
     zoomMood += (mood - zoomMood) * (1 - Math.exp(-dt / 420));
     view.zoom *= zoomMood;
-    if (onTram !== null) {
+    if (fightPose) {
+      // a fight is framed between the two; on a phone the panel takes the lower half, so the street sits higher
+      x = (x + fightPose.foe[0]) / 2;
+      y = (y + fightPose.foe[1]) / 2 + (innerWidth <= 520 ? 2.6 / zoomMood : 0);
+    } else if (onTram !== null) {
       // on the tram the camera rides with the car and the street goes by
       x = onTram;
       y = 10.8;
@@ -290,7 +295,7 @@ function frame(now: number): void {
     const k = 1 - Math.exp(-dt / (onTram !== null ? 90 : talkTo ? 260 : 150));
     view.x += (x - view.x) * k;
     view.y += (y - view.y) * k;
-    target = findTarget(w);
+    target = w.fight ? null : findTarget(w);
   } else if (cam) {
     [view.x, view.y] = cam;
     view.zoom = base * cam[2];
@@ -681,7 +686,7 @@ function openPanel(name: string, tab = "goals"): void {
     return;
   } else if (name === "pause") {
     el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
-      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="photo">Fotoğraf modu</button><button data-a="help">Nasıl oynanır</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="harsh" aria-pressed="${isHarsh()}" title="18+: Kaan, Cemo ve Sedat Reis küfürlü konuşur">Sert dil: ${isHarsh() ? "açık" : "kapalı"}</button><button data-a="quit">Ana menü</button></div></div>`;
+      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="photo">Fotoğraf modu</button><button data-a="help">Nasıl oynanır</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="music" aria-pressed="${audio.musicOn()}">Müzik: ${audio.musicOn() ? "açık" : "kapalı"}</button><button data-a="harsh" aria-pressed="${isHarsh()}" title="18+: Kaan, Cemo ve Sedat Reis küfürlü konuşur">Sert dil: ${isHarsh() ? "açık" : "kapalı"}</button><button data-a="quit">Ana menü</button></div></div>`;
   } else if (name === "help") {
     el.innerHTML = `<div class="sheet card"><h2>Nasıl oynanır</h2>
       <h3>Hareket</h3><p><b>WASD</b> ya da ok tuşlarıyla yürü, <b>Shift</b> ile koş. Yere tıklarsan karakterin oraya kendisi yürür.</p>
@@ -775,6 +780,9 @@ $("panel").addEventListener("click", (e) => {
   } else if (a === "close") closePanel();
   else if (a === "sound") {
     audio.setOn(!audio.isOn());
+    openPanel("pause");
+  } else if (a === "music") {
+    audio.setMusic(!audio.musicOn());
     openPanel("pause");
   } else if (a === "harsh") {
     setHarsh(!isHarsh());
@@ -1197,7 +1205,7 @@ if (qa) {
         w.weather = on ? { kind: "rain", from: 0, to: 1e9 } : { kind: "clear", from: 0, to: 0 };
       },
       zoom: () => ({ goal: zoomGoal, user: zoomUser, view: view.zoom }),
-      sound: () => ({ on: audio.isOn(), state: audio.state() }),
+      sound: () => ({ on: audio.isOn(), state: audio.state(), music: audio.musicOn(), mood: audio.mood() }),
       perf: () => {
         const sorted = [...drawMs].sort((a, b) => a - b);
         return { frames: sorted.length, median: sorted[Math.floor(sorted.length / 2)] ?? 0, p95: sorted[Math.floor(sorted.length * 0.95)] ?? 0 };

@@ -18,6 +18,11 @@ export type Pose = {
   lie?: boolean;
   /** Out of doors in deep winter: a coat and a scarf. */
   winter?: boolean;
+  /** In a fight: how far the near fist is thrown (0..1), how far the body is knocked back (0..1). */
+  strike?: number;
+  reel?: number;
+  /** Knocked down on the pavement: lying where they fell, in their own clothes. */
+  down?: boolean;
 };
 
 const ink = (col: string): string => shade(col, -0.5);
@@ -50,9 +55,10 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
   ellipse(c, X, Y, p.lie ? 14 : 7.5, p.lie ? 5 : 3.2, "rgba(20,20,30,0.16)");
   c.save();
   c.translate(X, Y);
-  if (p.lie) {
-    // asleep: a head on the pillow and a rise under the blanket
-    part(c, "#4f9ca5", () => c.ellipse(3, -9, 13, 5, 0, 0, Math.PI * 2));
+  if (p.lie || p.down) {
+    // asleep: a head on the pillow and a rise under the blanket; knocked down: legs, a body and a head on the stones
+    if (p.down) part(c, bottom, () => c.ellipse(10, -6, 8, 3.6, 0.1, 0, Math.PI * 2));
+    part(c, p.down ? top : "#4f9ca5", () => c.ellipse(3, -9, 13, 5, 0, 0, Math.PI * 2));
     part(c, skin, () => c.ellipse(-10, -11, 5, 4.6, 0, 0, Math.PI * 2));
     ellipse(c, -11.5, -12.5, 5, 3.4, hair);
     c.restore();
@@ -60,6 +66,12 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
   }
   c.scale(flip * 1.12, 1.12);
   c.lineJoin = "round";
+  // a blow taken: the body leans back from the feet and gives a step
+  const reel = p.reel ?? 0;
+  if (reel > 0.01) {
+    c.translate(-reel * 3, 0);
+    c.rotate(-reel * 0.24);
+  }
   // a stylised build: a large head, a stocky body, shorter legs
   const HEAD = 0.96;
   const hip = p.sit ? -10 : -19.5 - bob * 0.4,
@@ -105,17 +117,21 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
   }
 
   // ---- arms ----------------------------------------------------------------------------
-  const arm = (side: number, swing: number, raise: number, col: string) => {
+  const arm = (side: number, swing: number, raise: number, col: string, len = 1) => {
     c.save();
     c.translate(side * (wd / 2 - 0.4), sh + 2.2);
     c.rotate(side * -0.1 + swing * 0.32 - raise);
-    part(c, col, () => c.roundRect(-1.7, -0.6, 3.4, 13.4, 1.7));
-    part(c, skin, () => c.ellipse(0, 13.8, 1.75, 1.85, 0, 0, Math.PI * 2), 0.5);
+    part(c, col, () => c.roundRect(-1.7, -0.6, 3.4, 13.4 * len, 1.7));
+    part(c, skin, () => c.ellipse(0, 13.8 * len, len > 1 ? 2.3 : 1.75, len > 1 ? 2.3 : 1.85, 0, 0, Math.PI * 2), 0.5);
     c.restore();
   };
+  const fight = p.act === "fight",
+    strike = p.strike ?? 0;
   const sip = p.act === "tea" ? Math.max(0, Math.sin(p.t / 2600 + p.phase * 20)) ** 6 : 0;
   const gest = p.talk ? Math.sin(p.t / 260 + p.phase * 4) * 0.5 + 0.6 : 0;
-  arm(-1, -sw, 0, shade(top, -0.14));
+  // a guard: the far fist up by the chin
+  if (fight) arm(-1, 0, 2.1, shade(top, -0.14), 0.72);
+  else arm(-1, -sw, 0, shade(top, -0.14));
 
   // ---- torso ---------------------------------------------------------------------------
   part(c, top, () => {
@@ -189,7 +205,10 @@ export function drawPerson(c: Ctx, X: number, Y: number, p: Pose): void {
   }
 
   // ---- near arm and whatever the hands are doing -------------------------------------------
-  if (p.act === "fish") {
+  if (fight) {
+    // guard, and the near fist thrown straight out at the one in front
+    arm(1, 0, 1.9 - strike * 0.45, top, 0.74 + strike * 0.58);
+  } else if (p.act === "fish") {
     arm(1, 0, 1.0, top);
     line(c, wd / 2 + 6, sh - 2, wd / 2 + 30, sh - 26, "#3a2a20", 1.2);
     line(c, wd / 2 + 30, sh - 26, wd / 2 + 33 + Math.sin(p.t / 800) * 1.5, 16, "rgba(240,240,240,0.7)", 0.6);

@@ -8,6 +8,25 @@ import { ferryAt } from "../sim/ferry.ts";
 import { T, CANAL, tileAt, venueAt } from "../world/map.ts";
 
 const STORE = "tariklab.social-engine.sound";
+const MUSIC = "tariklab.social-engine.music";
+
+// The score: made on the spot, never the same twice, and quiet under the street. Three moods share
+// one clock: by day a saz picking through Uşşak over a warm pad; after dark a slow neon synth with a
+// round bass in Hicaz; in a fight a tight pulse with a low drum. A mood fades into the next at a bar line.
+type Mood = "day" | "night" | "fight";
+const MAKAM: Record<Mood, number[]> = {
+  // semitone steps from the tonic: Uşşak (a touch sad, a touch hopeful), Hicaz (the night's colour)
+  day: [0, 1.5, 3, 5, 7, 8, 10, 12, 13.5, 15],
+  night: [0, 1, 4, 5, 7, 8, 10, 12, 13, 16],
+  fight: [0, 1, 4, 5, 7, 8, 10, 12],
+};
+const CHORDS: Record<Mood, number[][]> = {
+  day: [[0, 7, 15], [-2, 5, 12], [-4, 3, 10], [-2, 5, 14]],
+  night: [[0, 7, 16], [1, 8, 13], [-2, 5, 13], [0, 7, 12]],
+  fight: [[0, 7], [1, 8], [0, 7], [-2, 5]],
+};
+const TEMPO: Record<Mood, number> = { day: 76, night: 84, fight: 132 };
+const ROOT: Record<Mood, number> = { day: 146.8, night: 130.8, fight: 110 };
 type Bed = { gain: GainNode; want: number };
 
 export function createAudio() {
@@ -32,7 +51,18 @@ export function createAudio() {
     lastHeld: string | null = null,
     lastToast = 0,
     stepFoot = 0,
-    noteIdx = 0;
+    noteIdx = 0,
+    musicOn = true,
+    music: GainNode | null = null,
+    mood: Mood = "day",
+    nextBeat = 0,
+    beat = 0,
+    walk = 4;
+  try {
+    musicOn = localStorage.getItem(MUSIC) !== "off";
+  } catch {
+    /* default: on */
+  }
 
   function boot(): void {
     if (ctx || !on) return;
@@ -47,6 +77,9 @@ export function createAudio() {
       comp.threshold.value = -14;
       comp.ratio.value = 6;
       master.connect(comp).connect(ctx.destination);
+      music = ctx.createGain();
+      music.gain.value = 0;
+      music.connect(master);
       const len = ctx.sampleRate * 3;
       noise = ctx.createBuffer(1, len, ctx.sampleRate);
       const d = noise.getChannelData(0);
@@ -122,6 +155,101 @@ export function createAudio() {
     src.start(t, Math.random() * 2, dur + 0.05);
   }
 
+  /** A note of the score: an oscillator, a soft filter, its own envelope, into the music's gain. */
+  function note(at: number, freq: number, dur: number, vol: number, type: OscillatorType, attack = 0.01, cut = 2400, pan = 0, detune = 0): void {
+    if (!ctx || !music) return;
+    const o = ctx.createOscillator(),
+      f = ctx.createBiquadFilter(),
+      g = ctx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    o.detune.value = detune;
+    f.type = "lowpass";
+    f.frequency.value = cut;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), at + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    let out: AudioNode = g;
+    if (pan && ctx.createStereoPanner) {
+      const pn = ctx.createStereoPanner();
+      pn.pan.value = pan;
+      g.connect(pn);
+      out = pn;
+    }
+    o.connect(f).connect(g);
+    out.connect(music);
+    o.start(at);
+    o.stop(at + dur + 0.05);
+  }
+  /** A drum of the fight's pulse: a pitched thump that drops. */
+  function drum(at: number, freq: number, vol: number): void {
+    if (!ctx || !music) return;
+    const o = ctx.createOscillator(),
+      g = ctx.createGain();
+    o.frequency.setValueAtTime(freq, at);
+    o.frequency.exponentialRampToValueAtTime(freq * 0.45, at + 0.16);
+    g.gain.setValueAtTime(vol, at);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+    o.connect(g).connect(music);
+    o.start(at);
+    o.stop(at + 0.25);
+  }
+  const hz = (root: number, st: number): number => root * 2 ** (st / 12);
+  /** Schedule the score a little ahead of the clock, a beat at a time. */
+  function score(want: Mood, level: number): void {
+    if (!ctx || !music) return;
+    music.gain.setTargetAtTime(musicOn ? level : 0, ctx.currentTime, 0.9);
+    if (!musicOn || level < 0.01) {
+      nextBeat = 0;
+      return;
+    }
+    const now = ctx.currentTime;
+    if (nextBeat < now) nextBeat = now + 0.1;
+    while (nextBeat < now + 0.35) {
+      // a new mood waits for the bar line, except a fight, which does not wait
+      if (want !== mood && (beat % 4 === 0 || want === "fight")) {
+        mood = want;
+        beat = 0;
+      }
+      const spb = 60 / TEMPO[mood],
+        bar = Math.floor(beat / 4),
+        inBar = beat % 4,
+        root = ROOT[mood],
+        chord = CHORDS[mood][bar % CHORDS[mood].length],
+        sc = MAKAM[mood],
+        at = nextBeat;
+      if (mood === "day") {
+        // a warm pad every two bars, a saz picking eighths now and then, a low drone on the one
+        if (inBar === 0 && bar % 2 === 0) for (const [i, st] of chord.entries()) note(at, hz(root, st), spb * 8.4, 0.018, "triangle", 1.4, 1300, (i - 1) * 0.35, i * 4);
+        if (inBar === 0) note(at, hz(root / 2, chord[0]), spb * 3.6, 0.03, "sine", 0.08, 500);
+        for (const half of [0, 0.5])
+          if (Math.random() < (half ? 0.32 : 0.55)) {
+            walk = Math.max(0, Math.min(sc.length - 1, walk + Math.round((Math.random() - 0.5) * 3)));
+            const fr = hz(root * 2, sc[walk]),
+              t0 = at + half * spb;
+            note(t0, fr, 0.55, 0.035, "triangle", 0.004, 3200, 0.25);
+            note(t0, fr * 2.003, 0.22, 0.012, "sawtooth", 0.004, 2600, 0.25);
+          }
+      } else if (mood === "night") {
+        // a slow neon pad, a round bass walking the chord, and a bell now and then
+        if (inBar === 0 && bar % 2 === 0) for (const [i, st] of chord.entries()) note(at, hz(root, st), spb * 8.6, 0.016, "sawtooth", 1.8, 900, (i - 1) * 0.4, (i - 1) * 7);
+        if (inBar === 0 || inBar === 2) note(at, hz(root / 2, chord[inBar === 0 ? 0 : 1] - (inBar === 2 ? 12 : 0)), spb * 1.7, 0.05, "sine", 0.02, 380);
+        if (Math.random() < 0.28) {
+          walk = Math.max(0, Math.min(sc.length - 1, walk + Math.round((Math.random() - 0.5) * 4)));
+          note(at + (Math.random() < 0.5 ? 0 : spb / 2), hz(root * 2, sc[walk]), 1.4, 0.022, "sine", 0.005, 4000, Math.sin(beat) * 0.5);
+        }
+        if (inBar === 1 || inBar === 3) note(at, 2200, 0.05, 0.006, "square", 0.002, 6000, 0.3);
+      } else {
+        // the fight: a drum on every beat, a low ostinato on eighths, a sting on the bar
+        drum(at, inBar === 0 ? 92 : 70, inBar === 0 ? 0.32 : 0.2);
+        for (const half of [0, 0.5]) note(at + half * spb, hz(root / 2, chord[(beat * 2 + half * 2) % 2 ? 1 : 0]), spb * 0.42, 0.05, "sawtooth", 0.004, 700);
+        if (inBar === 0) note(at, hz(root * 2, sc[(bar * 3) % sc.length]), spb * 1.8, 0.02, "square", 0.01, 1800);
+      }
+      beat++;
+      nextBeat += spb;
+    }
+  }
+
   const ui = {
     open: () => tone(520, 0.07, 0.05, "triangle", 1.5),
     close: () => tone(420, 0.06, 0.04, "triangle", 0.7),
@@ -176,6 +304,15 @@ export function createAudio() {
       toSea = Math.min(Math.max(0, 27 - p.y), Math.abs(p.x - (CANAL[0] + CANAL[1]) / 2)),
       sea = Math.max(0.12, 1 - toSea / 14),
       near = w.npcs.filter((n) => n.hidden === null && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 60).length;
+    // the score: by mood, quieter indoors and near the busker, the pavyon or the title screen's street
+    {
+      const ozan = w.npcs.find((n) => n.id === "ozan"),
+        busk = ozan && ozan.act.type === "busk" && ozan.hidden === null && Math.hypot(ozan.x - p.x, ozan.y - p.y) < 16,
+        pavyon = (tod >= hm(20, 30) || tod < hm(2, 30)) && Math.hypot(54 - p.x, 8 - p.y) < 14,
+        want: Mood = w.fight && !w.fight.done ? "fight" : tod >= hm(20) || tod < hm(5, 30) ? "night" : "day";
+      // levels found by measuring the mix: the score sits a little under the street, never over it
+      score(want, (want === "fight" ? 3 : busk || pavyon ? 1 : (want === "night" ? 5 : 3.6) * (inside ? 0.72 : 1)) * (playing ? 1 : 0.7));
+    }
     const set = (name: string, v: number) => {
       const b = beds[name];
       if (b) b.gain.gain.setTargetAtTime(v, ctx!.currentTime, 0.6);
@@ -274,9 +411,19 @@ export function createAudio() {
     if (v) boot();
     if (ctx && master) master.gain.setTargetAtTime(v ? 0.9 : 0, ctx.currentTime, 0.08);
   }
+  function setMusic(v: boolean): void {
+    musicOn = v;
+    try {
+      localStorage.setItem(MUSIC, v ? "on" : "off");
+    } catch {
+      /* not remembered */
+    }
+  }
   return {
-    boot, update, ui, setOn,
+    boot, update, ui, setOn, setMusic,
     isOn: () => on,
+    musicOn: () => musicOn,
+    mood: () => mood,
     state: () => (ctx ? ctx.state : "none"),
   };
 }

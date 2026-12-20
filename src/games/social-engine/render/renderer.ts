@@ -5,11 +5,12 @@ import { START_MIN, TPM, dateOf, hm, minuteOf, todOf, dayOf } from "../core/time
 import { seasonShown } from "../core/season.ts";
 import { BUILDINGS, CANAL, PROPS, SPOTS, VENUES, type Building, type Prop, T, W, H, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { AMBIENT } from "../world/lines.ts";
+import { PEOPLE } from "../world/people.ts";
 import { ferryAt } from "../sim/ferry.ts";
 import { tramCar } from "../sim/tram.ts";
 import type { Target } from "../sim/player.ts";
 import { PAL, daylight } from "./palette.ts";
-import { type Ctx, GY, TS, box, px, py, ellipse, rrect, rgba } from "./iso.ts";
+import { type Ctx, GY, TS, box, px, py, ellipse, line, rrect, rgba } from "./iso.ts";
 import { paintGround, paintFarGround } from "./ground.ts";
 import { AWNINGS, STYLES, type Sprite, backdropStyle, chimneyTop, drawAwning, drawInterior, drawRoomSigns, heightOf, roomSignWords, paintBuilding, setRoofSnow } from "./buildings.ts";
 import { FERRY, type Decor, drawBoat, drawBollard, drawDecor, drawFerry, drawPigeon, drawProp, drawRug, setMarket, setSeason } from "./props.ts";
@@ -34,6 +35,43 @@ export type Frame = {
 
 /** Something to draw, and how far down the screen its foot stands: the scene is drawn from the back (north) to the front. */
 type Node = { d: number; draw: () => void };
+
+/** The fight as the street last showed it: which round, when it changed, and who landed a blow. */
+const brawl = { round: -1, at: 0, me: false, them: false, hp: 0, foe: 0, who: "" };
+/** Where a fight stands on the street: the player's feet, the foe's, and how each is moving now. */
+export function brawlPose(w: World, x: number, y: number, t: number): { fx: number; fy: number; foe: [number, number]; strike: number; reel: number; fStrike: number; fReel: number; spark: number; me: boolean } | null {
+  const f = w.fight;
+  if (!f) {
+    brawl.round = -1;
+    return null;
+  }
+  const p = w.player;
+  if (brawl.who !== f.foe + f.name) Object.assign(brawl, { who: f.foe + f.name, round: f.round, at: -1e9, hp: p.stats.saglik, foe: f.hp });
+  if (f.round !== brawl.round) {
+    Object.assign(brawl, { round: f.round, at: t, me: f.hp < brawl.foe - 0.5, them: p.stats.saglik < brawl.hp - 0.5, hp: p.stats.saglik, foe: f.hp });
+  }
+  // the foe stands a step in front of the player, the way the player faces
+  const len = Math.hypot(p.fx, p.fy) || 1,
+    fx = p.fx / len || 0,
+    fy = p.fy / len || 1;
+  const k = t - brawl.at,
+    // the player's blow first, then the answer: each a quick throw and a slower return
+    bell = (from: number) => (k < from ? 0 : k < from + 110 ? (k - from) / 110 : Math.max(0, 1 - (k - from - 110) / 230)),
+    mine = brawl.me ? bell(0) : 0,
+    theirs = brawl.them ? bell(brawl.me ? 300 : 0) : 0,
+    // between rounds both keep bouncing on their feet
+    idle = Math.max(0, Math.sin(t / 170)) * 0.08;
+  return {
+    fx, fy,
+    foe: [x + fx * 0.95, y + fy * 0.95],
+    strike: Math.max(mine, idle),
+    reel: theirs * 0.9,
+    fStrike: Math.max(theirs, Math.max(0, Math.sin(t / 170 + 2)) * 0.08),
+    fReel: mine * 0.9,
+    spark: Math.max(brawl.me ? bell(0) : 0, theirs) * (k < 700 ? 1 : 0),
+    me: brawl.me && k < 300,
+  };
+}
 
 const CHUNK = 512;
 const SHOP_HOURS: Record<string, [number, number]> = {
@@ -820,12 +858,17 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       });
     }
 
+    const fightNow = w.fight,
+      [pfx, pfy] = f.at("player", w.player.x, w.player.y),
+      bp = fightNow ? brawlPose(w, pfx, pfy, t) : null;
     const person = (id: string, x: number, y: number, n: Npc | null) => {
       const a = cutOf(x, y);
       if (a <= 0.01) return;
+      // a neighbour in a fight with the player is drawn where the fight is, below
+      if (n && bp && n.id === fightNow!.foe) return;
       const [ix, iy] = f.at(id, x, y);
       const pl = w.player,
-        act = n ? n.act.type : pl.seat && SPOTS[pl.seat].t === "fish" ? "fish" : pl.errand ? "carry" : "idle",
+        act = n ? n.act.type : bp ? "fight" : pl.seat && SPOTS[pl.seat].t === "fish" ? "fish" : pl.errand ? "carry" : "idle",
         spot = n ? n.act.spot : pl.seat,
         sit = !!(spot && SPOTS[spot]?.sit) && !(n && n.pi < n.path.length);
       const lie = !n && pl.sleepUntil > 0;
@@ -836,9 +879,11 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const [dxp, dyp] = lie ? [bed.x, bed.y] : [ix, iy];
       const mark = f.marks?.[id];
       pt(dxp, dyp, 64, 22, alphaDraw(a, () => {
+        const me = !n && bp;
         drawPerson(c, px(dxp), py(0, dyp, lie ? 11 : sit && spot && SPOTS[spot].t === "bench" ? 2 : 0), {
-          look: n ? n.look : pl.look, fx: n ? n.fx : pl.fx, fy: n ? n.fy : pl.fy, moving, act, t, phase: (hashStr(id) % 997) / 997, sit, umbrella, talk, lie,
+          look: n ? n.look : pl.look, fx: n ? n.fx : me ? bp.fx : pl.fx, fy: n ? n.fy : me ? bp.fy : pl.fy, moving: me ? false : moving, act, t, phase: (hashStr(id) % 997) / 997, sit, umbrella: me ? false : umbrella, talk: me ? false : talk, lie,
           winter: season[3] > 0.5 && !venueAt(ix, iy),
+          strike: me ? bp.strike : 0, reel: me ? bp.reel : 0, down: !!me && fightNow!.done === "yenildi",
         });
         if (mark) {
           // a small pennant bobbing over the neighbour the player is looking for
@@ -860,6 +905,60 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     };
     for (const n of w.npcs) if (!n.hidden) person(n.id, n.x, n.y, n);
     if (f.showPlayer) person("player", w.player.x, w.player.y, null);
+    // the one the player fights, a step in front, facing back; Cemo brings two of his men
+    if (bp && f.showPlayer) {
+      const fg = fightNow!,
+        nb = w.npcs.find((q) => q.id === fg.foe),
+        h = hashStr(fg.foe + fg.name),
+        look = nb ? nb.look : { ...PEOPLE[h % PEOPLE.length].look, build: 2, top: 3 + (h % 3) },
+        gone = fg.done === "kacti" || fg.done === "korkuttu" || fg.done === "verdi";
+      const one = (x: number, y: number, lk: typeof look, main: boolean, ph: number) =>
+        pt(x, y, 64, 22, () => {
+          drawPerson(c, px(x), py(0, y, 0), {
+            look: lk, fx: -bp.fx, fy: -bp.fy, moving: false, act: "fight", t, phase: ph, sit: false,
+            strike: main ? bp.fStrike : Math.max(0, Math.sin(t / 190 + ph * 6)) * 0.1, reel: main ? bp.fReel : 0,
+            down: main && fg.done === "yendi", winter: season[3] > 0.5,
+          });
+          // a knife catches the light in a hand that holds one
+          if (main && fg.armed >= 2 && !fg.done) {
+            const X = px(x) - bp.fx * 9,
+              Y = py(0, y, 22 + bp.fStrike * 6);
+            line(c, X, Y, X - bp.fx * 7, Y - 3, "#dfe6ee", 1.3);
+          }
+        }, 0.012);
+      if (!gone) {
+        const [ex, ey] = bp.foe;
+        one(ex, ey, look, true, 0.3);
+        if (/iki adamı/.test(fg.name)) {
+          // the two men stand at his shoulders, a little back
+          const sx = -bp.fy * 0.85,
+            sy = bp.fx * 0.85;
+          one(ex + sx + bp.fx * 0.35, ey + sy + bp.fy * 0.35, { ...PEOPLE[(h + 7) % PEOPLE.length].look, build: 2 }, false, 0.6);
+          one(ex - sx + bp.fx * 0.35, ey - sy + bp.fy * 0.35, { ...PEOPLE[(h + 13) % PEOPLE.length].look, build: 2 }, false, 0.9);
+        }
+        // where a blow lands: a white star that grows and fades
+        if (bp.spark > 0.05) {
+          const mx = (pfx + ex) / 2,
+            my = (pfy + ey) / 2;
+          pt(mx, my + 0.05, 40, 40, () => {
+            const X = px(mx) + (bp.me ? bp.fx : -bp.fx) * 4,
+              Y = py(0, my, 30),
+              r = 3 + bp.spark * 7;
+            c.save();
+            c.globalAlpha = Math.min(1, bp.spark * 1.6);
+            c.fillStyle = "#fff6d8";
+            c.beginPath();
+            for (let i = 0; i < 16; i++) {
+              const ang = (i / 16) * Math.PI * 2 + t / 400,
+                rr = i % 2 ? r * 0.38 : r;
+              c.lineTo(X + Math.cos(ang) * rr, Y + Math.sin(ang) * rr * 0.8);
+            }
+            c.fill();
+            c.restore();
+          }, 0.02);
+        }
+      }
+    }
     // the tram, where its timetable has it (sim/tram.ts): the same car the rules put people on
     {
       const tx = tramCar(START_MIN + (w.tick + f.alpha) / TPM).x,

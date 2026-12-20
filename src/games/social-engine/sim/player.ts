@@ -570,14 +570,14 @@ export function remark(w: World, n: Npc, m: number): string | null {
   // how the stories went is neighbourhood knowledge: people who had no part in them bring them up
   const st = p.story,
     told = (id: string): string => (n.id === id ? "" : (st[id]?.end ?? ""));
-  if (told("nuri") === "kurtuldu") talk.push("nuriSaved");
-  if (told("nuri") === "kapandi") talk.push("nuriLost");
+  if (told("nuri") === "kurtuldu" || told("nuri") === "cirak") talk.push("nuriSaved");
+  if (told("nuri") === "kapandi" || told("nuri") === "terazi") talk.push("nuriLost");
   if (st.kaan?.end === "oldu") talk.push("kaanDead");
-  if (told("kaan") === "temiz") talk.push("kaanClean");
-  if (told("cemo") === "adami" && rel >= 15 && !isPolice(n)) talk.push("cemoCrew");
+  if (told("kaan") === "temiz" || told("kaan") === "nalbur") talk.push("kaanClean");
+  if ((told("cemo") === "adami" || told("cemo") === "vefa") && rel >= 15 && !isPolice(n)) talk.push("cemoCrew");
   if (told("cemo") === "yendi") talk.push("cemoBeaten");
   if (told("sedat") === "varis") talk.push("sedatHeir");
-  if (told("hasan") === "otuz") talk.push("sober");
+  if (told("hasan") === "otuz" || told("hasan") === "dost") talk.push("sober");
   return talk.length ? pick(w, L.REMARK[pick(w, talk)]) : null;
 }
 
