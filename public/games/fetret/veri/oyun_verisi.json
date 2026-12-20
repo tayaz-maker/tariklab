@@ -4814,8 +4814,8 @@
         "hedefTuttu": false,
         "komut": "node scripts/fetret-denge.mjs --senaryo alternatif --oyun 300 --tohum dogrulama",
         "zafer": {
-          "suleyman": 26,
-          "mehmed": 19.7,
+          "suleyman": 25.3,
+          "mehmed": 21,
           "musa": 26,
           "isa": 27
         }

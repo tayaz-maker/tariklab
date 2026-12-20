@@ -388,6 +388,17 @@ Oyun koduna (`public/games/fetret/`) dokunulmadı.
   %23,7, Musa %10,4, İsa %6 (önce 21,4 / 16,7 / 8 / 7,7; Mehmed, Musa ve İsa bantta, Süleyman bandın hemen altında);
   Alternatif 25,3 / 18 / 28 / 27,7 (fark 10, sınır 12). Testler: `fetret-arayuz-v2.test.mjs` ("canlılık"), `fetret-motor-rastgele.test.mjs`
   ("oyuncunun olay tavanı"), `fetret-arayuz-v2-browser.mjs` (canlılık bölümü).
+- **Son cila (20 Aralık 2026):** **Kartuş:** "Rumeli ve Anadolu" başlığı döşemeye pişmişti (EN/PL'de de Türkçe
+  görünüyor, iç çerçeveye de değiyordu). Pişirme betiği yazıyı artık çıkarır (`fetret-harita-pisir.mjs`); yalnız
+  kartuşu taşıyan dört döşeme ile önizleme yenilendi, başlık ve alt başlık siyasi tuvalde oyunun diliyle yazılır
+  (`harita.kartus.baslik`, `harita.kartus.alt`; kartuşun olmadığı en yakın düzeyde yazılmaz). **İkinci yıl (K-129):**
+  oyuncu 5.–8. mevsimlerde de idam edilmez (zindana atılabilir); Alternatif'te Mehmed'in 1404 idamı 22'den 0'a indi.
+  **Denge** (300'er oyun, tohum `dogrulama`): Tarihî aynı (25 / 23,3 / 10,7 / 6); Alternatif 25,3 / 21 / 26 / 27
+  (fark 6; Mehmed hâlâ 22–29 bandının bir puan altında). **Açılış yükü (telefon):** yalnız kaynak dil ve seçilen dil
+  sözlüğü iner (`dil.js`; öbür ikisi ~65 KB idi), telefonda küçük parşömen zemini kullanılır (372 → 107 KB).
+  **Haber balonları:** telefonda aynı anda en çok iki balon (üçü haritanın yarısını örtüyordu). Testler:
+  `fetret-harita-tuval.test.mjs` ("kartuş yazısı"), `fetret-dil.test.mjs` ("dil yükleme"),
+  `fetret-arayuz-v2.test.mjs` ("haber balonları"), `fetret-motor.test.mjs` ("ilk yıl amanı").
 - **Cila turu 2 (19 Aralık 2026):** oyuncu gözüyle ikinci tur; bulunan kusurlar. **Kayıt:** sayfa ay ortasında kapanınca
   son günler kayboluyordu (40. günde kapanan oyun 31. günden açılıyordu); artık sekme gizlenince, sayfa kapanınca ve
   saat her durduğunda da yazılır (`kabuk.js` `gizlenince`, adaptör `gizlenirkenKaydet` ve `saatKare`; ilk karardan

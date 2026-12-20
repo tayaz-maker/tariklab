@@ -2247,6 +2247,15 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Tests:** five mechanics tests left "no random event for the player" to seed luck; they now use the `olaysiz()` helper. The rival-AI test uses seeds 0, 1, 3 (rival raids appear once in eight games). The grudge-behaviour test measures 96 games at a 1.3× threshold instead of 48 at 1.5× (true ratio ~1.5 over 144 games on both main and this branch; the 48-game sample swung 1.1-1.5 by seed).
 - Native follow-up: yes; the native client should use the same clock default, auto-resume rule and event ceiling (`motor/olay.js`), and can draw the same map effects from the chronicle.
 
+## 2026-12-20 — FETRET: final polish (translated map title, second-year mercy, lighter phone load)
+
+- **Map title:** the cartouche title was baked into the map tiles, so it stayed Turkish in EN/PL and touched the inner frame. The bake script now leaves the cartouche empty; the four tiles that carry it and the preview were refreshed, and the title and subtitle are drawn at runtime in the game language.
+- **Second-year mercy (K-129):** a player captured in seasons 5–8 is not executed (may be jailed), and a jailed player is not executed in the first two years. Alternative scenario, player as Mehmed: executions in 1404 went from 22 of 300 games to 0.
+- **Balance** (300 games each, seed `dogrulama`): historical unchanged (25 / 23.3 / 10.7 / 6); alternative 25.3 / 21 / 26 / 27 (spread 6).
+- **Phone load:** only the source dictionary and the chosen language are downloaded (the other two were about 65 KB), and phones use the small parchment ground (372 KB to 107 KB).
+- **News balloons:** at most two at a time on phones; three covered half the map.
+- Native follow-up: yes for the engine rule (`ILK_YIL_AMANI.olumsuz`) and the two map-title strings; the rest is web only.
+
 ## 2026-12-19 — FETRET: polish round 2 (saves, first-year mercy, exile guidance)
 
 - **Autosave:** closing the page mid-month lost the days since the last monthly save (a game closed on day 40 resumed on day 31). The game now also saves when the tab is hidden, when the page closes and whenever the clock stops.

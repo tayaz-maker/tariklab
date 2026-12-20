@@ -41,7 +41,7 @@ const sakin = (sehzade, ek = {}) => {
 test("ilk yıl amanı: ilk dört mevsimde esir düşen oyuncu öldürülmez, salıverilir ve bir saraya sığınır (K-128)", async () => {
   const { yzEsirKarari, esirDus } = await import("../public/games/fetret/motor/kardes.js");
   const d = M.yeniOyun(veri, { sehzade: "mehmed", senaryo: "alternatif", mod: "alternatif", tohum: "aman" });
-  assert.equal(M.ILK_YIL_AMANI.mevsim, 4);
+  assert.deepEqual(M.ILK_YIL_AMANI, { mevsim: 4, olumsuz: 8 });
   for (let i = 0; i < 40; i++) {
     const k = M.klon(d);
     k.rng = { ...k.rng, s: (k.rng?.s ?? 1) + i };
@@ -56,7 +56,16 @@ test("ilk yıl amanı: ilk dört mevsimde esir düşen oyuncu öldürülmez, sal
     k.tur = 30;
     sonra.add(yzEsirKarari(k, veri, "isa", "mehmed"));
   }
-  assert.ok(sonra.has("oldur"), "ilk yıldan sonra aman yok");
+  assert.ok(sonra.has("oldur"), "ilk iki yıldan sonra aman yok");
+  // İkinci yıl (K-129): oyuncu öldürülmez ama zindana atılabilir.
+  const ikinci = new Set();
+  for (let i = 0; i < 200; i++) {
+    const k = M.yeniOyun(veri, { sehzade: "mehmed", senaryo: "alternatif", mod: "alternatif", tohum: `aman2-${i}` });
+    k.tur = 4 + (i % 4);
+    k.sehzadeler.isa.kin.mehmed = 40;
+    ikinci.add(yzEsirKarari(k, veri, "isa", "mehmed"));
+  }
+  assert.ok(!ikinci.has("oldur") && ikinci.has("hapset"), `ikinci yıl: ölüm yok, zindan var (${[...ikinci]})`);
   assert.ok(rakip.has("oldur"), "rakipler için aman yok");
   // Uçtan uca: ilk yıl esir düşen oyuncu yaşar, hükmü biter, bir saraya sığınır; toprağı galibe kalır.
   const e = M.klon(d);
@@ -70,7 +79,7 @@ test("ilk yıl amanı: ilk dört mevsimde esir düşen oyuncu öldürülmez, sal
   assert.equal(e.sonuc ?? null, null, "oyun bitmez");
   // Zindandaki oyuncuya ilk yıl infaz da yok (rakip.js).
   const rakipKaynak = readFileSync(new URL("../public/games/fetret/motor/rakip.js", import.meta.url), "utf8");
-  assert.match(rakipKaynak, /if \(e\.hedef === durum\.oyuncu && !durum\.gozlemci && durum\.tur < ILK_YIL_AMANI\.mevsim\) return 0;/);
+  assert.match(rakipKaynak, /if \(e\.hedef === durum\.oyuncu && !durum\.gozlemci && durum\.tur < ILK_YIL_AMANI\.olumsuz\) return 0;/);
 });
 
 test("zindandan kaçış: her başarısız deneme sonrakini kolaylaştırır; zindandan çıkınca sayaç silinir", async () => {

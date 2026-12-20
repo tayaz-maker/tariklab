@@ -141,6 +141,8 @@ await sayfa.evaluate(
     // Kara süsleri (kervan, ordugâh, han, köy: .h3-damga-sus) döşemeye pişmez: tuval haritası onları yazıya ve işarete
     // değmeyeceği yakınlıkta kendisi çizer.
     for (const el of svg.querySelectorAll(".h3-carpim, .h3-kat-altin, .h3-kat-sehir, .h3-kat-yazi, .h3-kat-ordu, .h3-kat-secim, [data-yuruyus], .h3-damga-sus")) el.remove();
+    // Kartuşun yazısı (başlık, alt başlık) döşemeye pişmez: tuval haritası onu oyunun diliyle kendisi yazar.
+    for (const el of svg.querySelectorAll(".h3-kartus-baslik, .h3-kartus-alt")) el.remove();
     svg.removeAttribute("style");
     svg.removeAttribute("tabindex");
     svg.classList.remove("h3-hareket", "suruklenir");

@@ -319,7 +319,9 @@ export const ESIR_KOZU = { oran: 1, indirim: 0.4 };
  * değildi (örnek oyunda oyuncu iki buçuk yıl "kaçmayı dene"den başka iş yapamadı). Toprağını yine yitirir; sürgünden
  * dönüş yolu açıktır.
  */
-export const ILK_YIL_AMANI = { mevsim: 4 };
+// İkinci yıl (K-129): oyuncu yine öldürülmez ama zindana atılabilir (kaçış yolu açık). Ölçümde aman ilk yılla
+// sınırlıyken Alternatif'te oyuncu Mehmed'in idamı 1403'ten 1404'e kaymıştı (300 oyunda 22).
+export const ILK_YIL_AMANI = { mevsim: 4, olumsuz: 8 };
 
 export function yzEsirKarari(durum, veri, galip, esir) {
   if (esir === durum.oyuncu && !durum.gozlemci && durum.tur < ILK_YIL_AMANI.mevsim) return "saliver";
@@ -334,7 +336,9 @@ export function yzEsirKarari(durum, veri, galip, esir) {
   const guc = (q) => ulkeBuyuklugu(durum, veri, q) + durum.sehzadeler[q].asker / 12;
   const gucluUcuncu = yasayanlar(durum).some((q) => q !== galip && q !== esir && durum.sehzadeler[q].durum === "hukumdar" && guc(q) > guc(galip) * ESIR_KOZU.oran);
   if (gucluUcuncu && durum.tur < 36) olasilik -= ESIR_KOZU.indirim;
-  if (sans(durum, Math.min(0.98, olasilik))) return "oldur";
+  const kanaGirer = sans(durum, Math.min(0.98, olasilik));
+  if (kanaGirer && esir === durum.oyuncu && !durum.gozlemci && durum.tur < ILK_YIL_AMANI.olumsuz) return "hapset";
+  if (kanaGirer) return "oldur";
   return sans(durum, 0.7) ? "hapset" : "saliver";
 }
 

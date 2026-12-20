@@ -780,6 +780,13 @@ test("canlılık: kabuk, karar ve pencereden sonra saati kendiliğinden sürdür
   assert.match(css, /\.v2-oynat\[data-bekliyor="true"\] \{[^}]*animation: v2-oynat-nabiz/);
 });
 
+test("haber balonları: telefonda aynı anda en çok iki balon görünür, fazlası kuyrukta bekler", () => {
+  const kabuk = kaynak["kabuk.js"];
+  assert.match(kabuk, /const bildirimEnCok = \(\) => \(window\.innerWidth < 600 \? BILDIRIM_EN_COK_DAR : BILDIRIM_EN_COK\);/);
+  assert.match(kabuk, /const BILDIRIM_EN_COK_DAR = 2;/);
+  assert.equal((kabuk.match(/bildirimEnCok\(\)/g) ?? []).length, 2, "hem kuyruk boşaltma hem anında gösterme sınırı kullanır");
+});
+
 test("otomatik kayıt: sekme gizlenince, sayfa kapanınca ve saat durunca yazılır (akan saatte gün kaybolmaz)", async (t) => {
   const k = kaynak["kabuk.js"];
   assert.match(k, /if \(A\.saatDurumu\(\)\?\.calisiyor\) A\.oynatDuraklat\(\);\s*if \(oyun && !A\.ustCubuk\(\)\?\.sonuc\) A\.gizlenirkenKaydet\(\);/);

@@ -15,6 +15,7 @@
 // fiilî kontrol ayrıysa iki renkli şerit; hak iddiası kesikli sınır; "Güçler" listesi ve il kartı.
 // Kaydırma ve yakınlaştırma hareket boyunca yalnız CSS dönüşümüyle yapılır (çizim yinelenmez); hareket bitince
 // viewBox bir kez güncellenir, yazılar o ölçeğe göre yeniden boyutlanır ve çakışan yazılar gizlenir.
+import { t } from "./dil.js";
 import { s, bosalt, sayi, doldur } from "./parcalar.js";
 import { ilGeliri } from "../motor/durum.js";
 import * as motor from "../motor/index.js";
@@ -635,7 +636,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar }) {
   // Kartuş: Grok kartuşu (içi opak kâğıt); başlık, dönem ve noktalı mil ölçeği içinde.
   const K = SUS.kartus;
   const kartusResmi = R.kartus ? { dosya: resimSec(R.kartus), w: K.w, h: K.w * R.kartus.oran, dx: 0, dy: (K.h - K.w * R.kartus.oran) / 2 } : null;
-  kat.sus.append(kartusCiz(K, "Rumeli ve Anadolu", "Fetret Devri · 1402–1413", H.izdusum?.kmBirim ?? 1.47, { resim: kartusResmi, adres: (x) => x }));
+  kat.sus.append(kartusCiz(K, t("harita.kartus.baslik"), t("harita.kartus.alt"), H.izdusum?.kmBirim ?? 1.47, { resim: kartusResmi, adres: (x) => x }));
   ertele(kat.sus);
   ertele(kat.sehir);
   // Tezhipli çift çerçeve ve köşe süsleri (derece cetveli yok: çağ dışı): gövdenin kırpmasının dışında, en üstte.
