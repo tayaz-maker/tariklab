@@ -268,3 +268,20 @@ test("boyut ve kaynak: veri dosyası sıkıştırılmış 100 KB'ın altında; m
   assert.deepEqual(kipler(KAYNAK), kipler(ham("arayuz/harita-v3.js").toString("utf8")));
   assert.deepEqual(kipler(KAYNAK), ["siyasi", "sadakat", "gelir", "kale", "arazi"]);
 });
+
+test("kartuş yazısı: döşemeye pişmez, harita onu oyunun diliyle yazar (üç dilde başlık ve alt başlık)", () => {
+  const pisir = readFileSync(join(KOK, "scripts/fetret-harita-pisir.mjs"), "utf8");
+  assert.match(pisir, /svg\.querySelectorAll\("\.h3-kartus-baslik, \.h3-kartus-alt"\)\) el\.remove\(\);/, "pişirme betiği kartuş yazısını çıkarır");
+  const kaynak = readFileSync(join(OYUN_KOK, "arayuz/harita-tuval.js"), "utf8");
+  assert.match(kaynak, /if \(K && duzeyOf\(olc\) < 2 && kesisim\(/, "kartuşun olmadığı en yakın döşeme düzeyinde yazı da yazılmaz");
+  assert.match(kaynak, /yaz\(t\("harita\.kartus\.baslik"\), 15, K\.y \+ 51, 0, 158\);/);
+  assert.match(kaynak, /yaz\(t\("harita\.kartus\.alt"\), 8, K\.y \+ 62, 0\.08, 150\);/);
+  assert.match(readFileSync(join(OYUN_KOK, "arayuz/harita-v3.js"), "utf8"), /kartusCiz\(K, t\("harita\.kartus\.baslik"\), t\("harita\.kartus\.alt"\),/);
+  const basliklar = new Set();
+  for (const dil of ["tr", "en", "pl"]) {
+    const s = JSON.parse(readFileSync(join(OYUN_KOK, `dil/${dil}.json`), "utf8"));
+    assert.ok(s["harita.kartus.baslik"] && s["harita.kartus.alt"].includes("1402–1413"), dil);
+    basliklar.add(s["harita.kartus.baslik"]);
+  }
+  assert.equal(basliklar.size, 3, "başlık her dilde ayrıdır");
+});

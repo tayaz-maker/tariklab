@@ -45,6 +45,8 @@ function guvenliDepo() {
 }
 
 const BILDIRIM_EN_COK = 3; // aynı anda görünen balon
+const BILDIRIM_EN_COK_DAR = 2; // telefonda: üç balon haritanın yarısını örtüyordu; fazlası kuyrukta bekler
+const bildirimEnCok = () => (window.innerWidth < 600 ? BILDIRIM_EN_COK_DAR : BILDIRIM_EN_COK);
 const BILDIRIM_KUYRUK = 6; // bekleyen balon; fazlası gelirse en eskisi düşer
 const BILDIRIM_KENAR = 12; // balon ile pencere ve ekran kenarı arasındaki boşluk (CSS pikseli)
 const BILDIRIM_EN_AZ_EN = 224; // pencerenin yanında balona yetecek en dar yer
@@ -172,7 +174,7 @@ function bildirimAlaniKur(kok, { simdi = () => performance.now() } = {}) {
   function bosalt() {
     clearTimeout(aralikZamani);
     aralikZamani = null;
-    while (kuyruk.length && alan.dataset.yer !== "yok" && alan.children.length < BILDIRIM_EN_COK) {
+    while (kuyruk.length && alan.dataset.yer !== "yok" && alan.children.length < bildirimEnCok()) {
       // Zamana yayma: bir önceki balonun üstünden BILDIRIM_ARALIK geçmeden sıradaki görünmez.
       const bekle = sonGosterim + BILDIRIM_ARALIK - simdi();
       if (bekle > 0) {
@@ -231,7 +233,7 @@ function bildirimAlaniKur(kok, { simdi = () => performance.now() } = {}) {
       return bosalt();
     }
     // Yer var: yeni balon hemen görünür, üçten fazlaysa en eskisi kalkar.
-    while (alan.children.length >= BILDIRIM_EN_COK) kaldir(alan.firstElementChild, false);
+    while (alan.children.length >= bildirimEnCok()) kaldir(alan.firstElementChild, false);
     if (!goster(b)) beklet(b);
   };
   bildir.yerlestir = yerlestir;

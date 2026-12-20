@@ -210,3 +210,23 @@ test("ipucu kalıpları: etki dilindeki her anahtarın üç dilde kalıbı vard�
   );
   dilKur(sozlukler, "tr");
 });
+
+test("dil yükleme: yalnız kaynak dil ve seçilen dil indirilir (öbür sözlük boşuna inmez)", async () => {
+  const { dilYukle, t, dilKur } = await import("../public/games/fetret/arayuz/dil.js");
+  const okunan = [];
+  const oku = async (ad) => {
+    okunan.push(ad);
+    return sozlukler[ad.replace(".json", "")];
+  };
+  assert.equal(await dilYukle(oku, { sorgu: "" }), "tr");
+  assert.deepEqual(okunan, ["tr.json"], "Türkçe oyunda yalnız Türkçe");
+  okunan.length = 0;
+  assert.equal(await dilYukle(oku, { sorgu: "?dil=pl" }), "pl");
+  assert.deepEqual(okunan, ["tr.json", "pl.json"]);
+  assert.equal(t("harita.kartus.baslik"), "Rumelia i Anatolia");
+  okunan.length = 0;
+  const depo = { getItem: (k) => (k === "tariklab.fetret.dil" ? "en" : null), setItem() {} };
+  assert.equal(await dilYukle(oku, { sorgu: "", depo }), "en");
+  assert.deepEqual(okunan, ["tr.json", "en.json"]);
+  dilKur(sozlukler, "tr");
+});

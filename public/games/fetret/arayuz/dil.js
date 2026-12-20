@@ -20,8 +20,6 @@ let cevirici = ceviriciOlustur(sozlukler, KAYNAK_DIL);
 
 /** Sözlükleri yükler ve etkin dili seçer. `oku(ad)` bir sözlük dosyasını JSON olarak döndürür. */
 export async function dilYukle(oku, { sorgu = "", depo = null } = {}) {
-  const yuklenen = await Promise.all(DILLER.map((d) => oku(`${d}.json`)));
-  sozlukler = Object.fromEntries(DILLER.map((d, i) => [d, yuklenen[i]]));
   const istenen = new URLSearchParams(sorgu).get("dil");
   let kayitli = null;
   let portal = null;
@@ -32,7 +30,13 @@ export async function dilYukle(oku, { sorgu = "", depo = null } = {}) {
     kayitli = null;
   }
   // Oyunda dil hiç seçilmediyse sitenin (TarikLab üst çubuğu) dili geçerlidir.
-  dilSec(dilGecerli(istenen) ? istenen : dilGecerli(kayitli) ? kayitli : dilGecerli(portal) ? portal : KAYNAK_DIL);
+  const secilen = dilGecerli(istenen) ? istenen : dilGecerli(kayitli) ? kayitli : dilGecerli(portal) ? portal : KAYNAK_DIL;
+  // Yalnız kaynak dil (eksik anahtarın yedeği) ve seçilen dil indirilir: dil değişince sayfa yeniden yüklenir
+  // (kabuk.js diliDegistir), öbür sözlükler boşuna iniyordu (Türkçe oyunda ~65 KB).
+  const gereken = [...new Set([KAYNAK_DIL, secilen])];
+  const yuklenen = await Promise.all(gereken.map((d) => oku(`${d}.json`)));
+  sozlukler = Object.fromEntries(gereken.map((d, i) => [d, yuklenen[i]]));
+  dilSec(secilen);
   return cevirici.dil;
 }
 

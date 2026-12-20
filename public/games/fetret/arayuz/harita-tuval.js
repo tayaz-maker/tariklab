@@ -496,7 +496,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   };
   const RS = A.susResimleri ?? {};
   // Parşömen (kara için): küçük ekranda küçük boy. Gelene kadar düz kâğıt rengi.
-  const zeminDosya = innerWidth * (devicePixelRatio || 1) < 900 ? T.zemin.kucuk : T.zemin.dosya;
+  // Telefonda küçük zemin (parşömen dokusu; ayrıntısı yok): büyük dosya 372 KB, küçüğü 107 KB.
+  const zeminDosya = innerWidth < 700 || innerWidth * (devicePixelRatio || 1) < 900 ? T.zemin.kucuk : T.zemin.dosya;
   const KAGIT = "#e8dcb6";
 
   // ---------------------------------------------------------------- sayfa öğeleri
@@ -1607,6 +1608,24 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       for (const a of adaGeo) if (a.ada.sahip) desen(a, a.ada.sahip);
       for (const id of veri.bolgeSirasi) if (m.il[id].desen) desen(ilGeo[id], m.il[id].desen);
     } else if (gelirKipi && !q.kaba) for (const id of veri.bolgeSirasi) if (m.il[id].desen) desen(ilGeo[id], m.il[id].desen);
+    // Kartuşun yazısı: döşemede kartuşun içi boştur (pişirme betiği yazıyı çıkarır), başlık oyunun diliyle burada
+    // yazılır ve haritayla büyür. Kartuş en yakın döşeme düzeyinde yoktur; yazı da o zaman yazılmaz. İç çerçeveye
+    // değmesin diye genişliğe sığdırılır.
+    const K = A.sus?.kartus;
+    if (K && duzeyOf(olc) < 2 && kesisim([K.x, K.y, K.x + K.w, K.y + K.h], q.kutu)) {
+      liste.push([
+        0.6,
+        () => {
+          c.globalAlpha = 1;
+          const yaz = (metin, enCokBoy, y, aralikEm, genislik) => {
+            const boy = Math.min(enCokBoy, (enCokBoy * genislik) / yaziGenisligi(metin, enCokBoy, aralikEm));
+            yaziCiz(c, metin, K.x + K.w / 2 - yaziGenisligi(metin, boy, aralikEm) / 2, y, boy, aralikEm * boy, css(H3_MUREKKEP), null, 0);
+          };
+          yaz(t("harita.kartus.baslik"), 15, K.y + 51, 0, 158);
+          yaz(t("harita.kartus.alt"), 8, K.y + 62, 0.08, 150);
+        },
+      ]);
+    }
     // Kaba katmanda sınır çizgisi yoktur (ekran sabiti kalınlık bu çözünürlükte kalın ve bulanık çıkar).
     if (q.kaba) return liste;
     // Sınırlar: devlet sınırı kalın koyu çift çizgi (ortası beyaz: arada boya görünür), iç sınır ince noktalı, iddia
