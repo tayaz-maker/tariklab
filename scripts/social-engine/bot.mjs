@@ -722,6 +722,7 @@ try {
       vp = p5.viewportSize();
     assert.ok(box.x + box.width / 2 > vp.width * 0.55 || box.y + box.height / 2 > vp.height * 0.55, "the fight panel leaves the fighters in view");
     // the score turns to the fight's pulse
+    await p5.waitForFunction(() => window.__se.sound().mood === "fight", null, { timeout: 4000 }).catch(() => {});
     assert.equal(await se(p5, () => window.__se.sound().mood), "fight", "the music follows the fight");
     await p5.click('#panel .fight [data-move="savun"]');
     for (let i = 0; i < 60 && !(await se(p5, () => window.__se.world().fight?.done)); i++) await p5.keyboard.press("1");

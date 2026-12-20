@@ -280,7 +280,15 @@ function frame(now: number): void {
     if (fightPose) {
       // a fight is framed between the two; on a phone the panel takes the lower half, so the street sits higher
       x = (x + fightPose.foe[0]) / 2;
-      y = (y + fightPose.foe[1]) / 2 + (innerWidth <= 520 ? 2.6 / zoomMood : 0);
+      y = (y + fightPose.foe[1]) / 2;
+      // the fighters sit in the middle of what the panel and the HUD leave open: beside the panel on a wide
+      // screen, between the HUD and the panel on a phone (one CSS pixel is view.zoom world pixels)
+      const card = document.querySelector("#panel > .fight")?.getBoundingClientRect(),
+        hudLow = document.querySelector(".side")?.getBoundingClientRect().bottom ?? 0;
+      if (card && card.height > 0) {
+        if (card.left > innerWidth * 0.4) x += (innerWidth / 2 - card.left / 2) / (40 * view.zoom);
+        else y += (innerHeight / 2 - (Math.max(0, hudLow) + card.top) / 2) / (30 * view.zoom);
+      }
     } else if (onTram !== null) {
       // on the tram the camera rides with the car and the street goes by
       x = onTram;

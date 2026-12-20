@@ -1,21 +1,21 @@
 {
   "game": "social-engine",
-  "sourceDigest": "d5c5c2f570197bc7b1935bc6c7bd38f4505159b9475deaedc125bee988054744",
+  "sourceDigest": "60d8af8f0b4a91231347e98c8911b24dc5846134f4f4f297738c843c7a1655e1",
   "files": [
     {
       "file": "index.html",
       "bytes": 8147,
-      "sha256": "6b1aacfa6d51c1104d86428ca56eeda8361541e512a908e1d2a0cbb4a885ce2a"
+      "sha256": "54ab3e4ca1556aadb3237ce51dd7668993c2e8c74c064ec328c407b021535295"
     },
     {
-      "file": "app-e8d35dbc6e9e.js",
-      "bytes": 420774,
-      "sha256": "e8d35dbc6e9e084bc50f3ae6e44c8ff589adffe0822c93ae15e481875e59a74c"
+      "file": "app-c11dd5448281.js",
+      "bytes": 421072,
+      "sha256": "c11dd544828196a85cf06fcd0126d9d4d3481227a5e1ac55d3e0682e24185222"
     },
     {
-      "file": "styles-cf45f18a8015.css",
-      "bytes": 26128,
-      "sha256": "cf45f18a8015028be8e19d96036e7123abb567542fe40e354c643739c9f5b12a"
+      "file": "styles-08a04c7189a6.css",
+      "bytes": 26478,
+      "sha256": "08a04c7189a684cff80513416db6694d2a4351b4381efea755df72a209478722"
     }
   ]
 }

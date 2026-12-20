@@ -203,6 +203,11 @@ export function createAudio() {
       nextBeat = 0;
       return;
     }
+    // a fight does not wait for the bar line (nor for a clock that a browser has not started yet)
+    if (want === "fight" && mood !== "fight") {
+      mood = "fight";
+      beat = 0;
+    }
     const now = ctx.currentTime;
     if (nextBeat < now) nextBeat = now + 0.1;
     while (nextBeat < now + 0.35) {
