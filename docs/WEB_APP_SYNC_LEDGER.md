@@ -2370,3 +2370,10 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Shared pack untouched:** the six story people and their lines stay out of `src/games/daramcik-pack` (the generator filters `STORY_CAST` and `STORY_REMARKS`), so Apartman, TC SIM and Boardworld keep the same 43 neighbours byte for byte.
 - **Proof:** tsc, eslint, `node --test` (121/121), the fourteen repo tests that touch the game or the pack (112/112), `build.mjs --check`, `bot.mjs`, phone and desktop screenshots.
 - Native follow-up: no.
+
+## 2026-12-20 — ADDICTED v14: walking matters, calmer phone screen
+
+- **What:** passing trigger doors (tavern, back street, grocery for alcohol/betting) raises craving once a day; the park and support centre calm it; map auto-walk avoids trigger doors when the detour is short. HUD reveals tolerance, stock and HALT only once they matter. On phones the minimap is hidden (map button stays) and goals fold into one chip. Work result text now says why performance dipped.
+- **Unchanged:** safety line, 18+ gate, silent build, save keys; old saves continue.
+- **Proof:** game audit 0 issues, 440-run fuzz 0 errors, 66 old-save continuations 0 errors, 12-viewport overflow check 0 issues, route test (auto-walk avoids tavern and back street), playthroughs, interiors desktop and phone, 60 fps.
+- Native follow-up: no.
