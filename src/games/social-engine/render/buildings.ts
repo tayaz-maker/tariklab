@@ -407,20 +407,36 @@ export const WALLS: Record<string, [string, string]> = {
   lale: ["#ffd8dc", "#d0607a"],
 };
 const PLANKED = new Set(["marti", "fener", "poyraz", "lale"]);
-/** How high a room's back wall stands. */
-export const BACK = 30;
+/** How thick a wall is from above, and how far the floor runs on behind the furniture that stands against the north one. */
+const WALL = 7,
+  REACH = 12;
+/** Where the room's picture goes from the corner of its first cell. */
+export const ROOM = { x: -(WALL + 1), y: -(REACH + WALL + 1) };
+/** How many picture pixels a room takes, walls and all. */
+export const roomSize = (b: Building): [number, number] => [(b.x1 - b.x0) * CW + WALL * 2 + 2, (b.y1 - b.y0) * CH + REACH + WALL * 2 + 2];
+/** The windows in a room's north wall: how far along it each begins. Daylight falls through them on to the floor. */
+export const roomWindows = (b: Building): number[] => {
+  const W = (b.x1 - b.x0) * CW;
+  return (W > 90 ? [0.16, 0.74] : [0.6]).map((u) => Math.round(W * u) - 9);
+};
+/** Words set into the floor, as old shops had them at the threshold: which room, the cell they are centred on, the ink. */
+const MOSAIC: Record<string, [number, number, string, string]> = {
+  cay: [3, 3, "DEMLİ ÇAY", "#a8432a"],
+};
 
-/** A room with its roof off: floor, back wall and the low rim of the others. */
+/** A room with its roof off, seen straight from above: the floor from wall to wall, the tops of the walls, the doorway. */
 export function paintRoom(b: Building): Pix {
   const W = (b.x1 - b.x0) * CW,
-    D = (b.y1 - b.y0) * CH,
-    g = new Pix(W + 10, D + BACK + 8),
+    D = (b.y1 - b.y0) * CH + REACH,
+    [gw, gh] = roomSize(b),
+    g = new Pix(gw, gh),
     [f0, f1] = FLOORS[b.id].map(hex),
     [w0, w1] = WALLS[b.id].map(hex),
-    x0 = 5,
-    y0 = BACK;
-  for (let y = 0; y < D; y++)
+    x0 = WALL + 1,
+    y0 = WALL + 1;
+  for (let j = 0; j < D; j++)
     for (let x = 0; x < W; x++) {
+      const y = j - REACH + 60; // so that the boards and tiles keep to the cells
       let k: Ink;
       if (PLANKED.has(b.id)) {
         const r = Math.floor(y / 5),
@@ -429,40 +445,77 @@ export function paintRoom(b: Building): Pix {
         if (e === 4 || (x + r * 13) % 26 === 25) k = dk(f1, 1.1);
         else if (e === 0) k = lt(k, 0.6);
       } else {
-        const i = Math.floor(x / 10),
-          j = Math.floor(y / 10);
-        k = (i + j) % 2 ? f0 : f1;
+        const u = Math.floor(x / 10),
+          v = Math.floor(y / 10);
+        k = (u + v) % 2 ? f0 : f1;
         if (x % 10 === 9 || y % 10 === 9) k = dk(k, 0.6);
         else if (x % 10 === 0 || y % 10 === 0) k = lt(k, 0.5);
       }
-      g.p(x0 + x, y0 + y, k);
+      g.p(x0 + x, y0 + j, k);
     }
-  // the back wall: papered above, panelled below
-  g.r(x0, 4, W, BACK - 4, w0);
-  for (let x = 0; x < W; x += 8) g.r(x0 + x, 6, 1, 14, dk(w0, 0.35)).p(x0 + x + 4, 9 + ((x / 8) % 2) * 5, lt(w1, 1.4));
-  g.r(x0, 20, W, 10, w1).r(x0, 20, W, 1, lt(w1, 1.8)).r(x0, 29, W, 1, dk(w1, 2));
-  for (let x = 5; x < W; x += 12) g.r(x0 + x, 22, 1, 7, dk(w1));
-  // light from two windows in it
-  for (const u of W > 90 ? [0.42, 0.68] : [0.55]) {
-    const X = x0 + Math.round(W * u) - 8;
-    g.r(X - 1, 6, 18, 13, hex("#ffffff")).r(X, 7, 16, 11, hex("#8fdcf8")).r(X, 7, 5, 11, hex("#d8f6ff")).r(X + 7, 7, 1, 11, hex("#ffffff")).r(X - 4, 5, 4, 15, w1).r(X + 16, 5, 4, 15, dk(w1)).r(X - 5, 4, 26, 2, hex("#8a5230"));
+  const word = MOSAIC[b.id];
+  if (word) {
+    const [cx, cy, text, ink] = word,
+      w = wordWidth(text),
+      X = x0 + Math.round((cx + 0.5) * CW - w / 2),
+      Y = y0 + REACH + cy * CH + 1;
+    g.r(X - 4, Y - 2, w + 8, LINE + 4, hex(ink)).r(X - 3, Y - 1, w + 6, LINE + 2, lt(f0, 1.2));
+    write(g, X, Y, text, hex(ink));
   }
-  // the rim: cut walls, and a gap where the door is
-  const rim = hex("#fff2d0");
-  g.r(x0 - 3, 2, W + 6, 3, rim).r(x0 - 3, 2, 3, D + BACK + 1, rim).r(x0 + W, 2, 3, D + BACK + 1, dk(rim)).r(x0 - 3, y0 + D, W + 6, 4, dk(rim, 0.6)).r(x0 - 3, y0 + D, W + 6, 1, rim);
-  const d = b.door!;
+  // the walls from above: their tops lit from the north-west, their paint showing as a line at the foot
+  const top = lt(w0, 0.4);
+  g.r(1, 1, W + WALL * 2, WALL, top).r(1, y0 + D, W + WALL * 2, WALL, top).r(1, 1, WALL, D + WALL * 2, top).r(x0 + W, 1, WALL, D + WALL * 2, top);
+  g.r(1, 1, W + WALL * 2, 1, lt(top, 2)).r(1, 1, 1, D + WALL * 2, lt(top, 2)).r(1, y0 + D + WALL - 1, W + WALL * 2, 1, dk(top, 1.4)).r(x0 + W + WALL - 1, 1, 1, D + WALL * 2, dk(top, 1.4));
+  for (let x = 6; x < W + WALL * 2; x += 9) g.p(1 + x, 4, dk(top, 0.7)).p(1 + x + 4, y0 + D + 3, dk(top, 0.7));
+  for (let y = 6; y < D + WALL * 2; y += 9) g.p(4, 1 + y, dk(top, 0.7)).p(x0 + W + 3, 1 + y, dk(top, 0.7));
+  g.r(x0, y0 - 2, W, 2, w1).r(x0 - 2, y0 - 2, 2, D + 4, w1).r(x0 + W, y0 - 2, 2, D + 4, dk(w1)).r(x0, y0 + D, W, 2, dk(w1));
+  // windows are slots of glass in the wall's thickness
+  for (const u of roomWindows(b)) {
+    const X = x0 + u;
+    g.r(X - 1, 1, 20, WALL, hex("#ffffff")).r(X, 2, 18, WALL - 2, hex("#8fdcf8")).r(X, 2, 7, 2, hex("#e4fbff")).r(X + 8, 2, 2, WALL - 2, hex("#ffffff")).r(X - 1, WALL, 20, 1, dk(hex("#ffffff"), 1.4));
+  }
+  // the doorway, with a worn sill
+  const d = b.door!,
+    sill = hex("#c98f52");
   if (d.out[1] === b.y1) {
     const X = x0 + (d.out[0] - b.x0) * CW;
-    g.r(X, y0 + D, CW, 4, f0).r(X, y0 + D, CW, 1, lt(f0)).r(X - 1, y0 + D - 1, 1, 6, OUT).r(X + CW, y0 + D - 1, 1, 6, OUT);
+    g.r(X, y0 + D, CW, WALL, sill).r(X, y0 + D, CW, 1, lt(sill, 1.4)).r(X, y0 + D + 4, CW, 1, dk(sill)).r(X - 1, y0 + D - 1, 1, WALL + 1, OUT).r(X + CW, y0 + D - 1, 1, WALL + 1, OUT);
   } else {
-    const Y = y0 + (d.out[1] - b.y0) * CH;
-    g.r(x0 + W, Y, 3, CH, f0).r(x0 + W - 1, Y - 1, 5, 1, OUT).r(x0 + W - 1, Y + CH, 5, 1, OUT);
+    const Y = y0 + REACH + (d.out[1] - b.y0) * CH;
+    g.r(x0 + W, Y, WALL, CH, sill).r(x0 + W, Y, 1, CH, lt(sill, 1.4)).r(x0 + W + 4, Y, 1, CH, dk(sill)).r(x0 + W - 1, Y - 1, WALL + 1, 1, OUT).r(x0 + W - 1, Y + CH, WALL + 1, 1, OUT);
   }
-  // shade under the back wall and along the left
-  g.over(x0, y0, W, 3, (k) => dk(k, 0.8)).over(x0 + W - 2, y0, 2, D, (k) => dk(k, 0.6));
+  // the walls' shade on the floor: the light comes from the north-west
+  g.over(x0, y0, W, 4, (k) => dk(k, 0.9)).over(x0, y0 + 4, W, 2, (k) => dk(k, 0.4)).over(x0, y0 + 4, 3, D - 4, (k) => dk(k, 0.8));
   return g.line(OUT);
 }
-export const ROOM = { x: -5, y: -BACK };
+
+/** Boards and plates in a room: the cell and the offset their middle hangs at, how near they stand, and the words. */
+export type Board = { x: number; y: number; d: number; text: (day: number) => string; bg: string; fg: string };
+const DISH = ["MERCİMEK", "EZOGELİN", "İŞKEMBE", "KURU", "NOHUT", "TAVUK", "BALIK"];
+export const BOARDS: Record<string, Board[]> = {
+  cay: [{ x: 3, y: -1.05, d: 8, text: () => "KARABATAK", bg: "#7a2438", fg: "#ffe9a8" }],
+  bakkal: [
+    { x: 3, y: -1.05, d: 8, text: () => "ÇARŞI BAKKALI", bg: "#1f6a44", fg: "#fff2d0" },
+    { x: 5, y: 3.72, d: 3 * CH + 14, text: () => "PEŞİN", bg: "#241640", fg: "#fff2d0" },
+  ],
+  lokanta: [
+    { x: 3.5, y: -1.05, d: 8, text: () => "RIHTIM LOKANTASI", bg: "#a32a2a", fg: "#fff2d0" },
+    // the day's soup is chalked up afresh every morning
+    { x: 1.5, y: 2.72, d: 2 * CH + 14, text: (day) => DISH[((day % 7) + 7) % 7], bg: "#1d3a34", fg: "#e8fff2" },
+  ],
+  firin: [
+    { x: 2, y: -1.05, d: 8, text: () => "HAS FIRIN", bg: "#a8562a", fg: "#fff2d0" },
+    { x: 2, y: 3.72, d: 3 * CH + 14, text: () => "SICAK", bg: "#241640", fg: "#ffd27a" },
+  ],
+};
+export function plate(text: string, bg: string, fg: string): Pix {
+  const w = wordWidth(text) + 8,
+    g = new Pix(w + 2, LINE + 5),
+    k = hex(bg);
+  g.r(1, 1, w, LINE + 3, k).r(1, 1, w, 1, lt(k, 2)).r(1, LINE + 3, w, 1, dk(k, 1.6)).p(2, 2, hex("#ffc93f")).p(w - 1, 2, hex("#ffc93f"));
+  write(g, 5, 2, text, hex(fg));
+  return g.line(OUT);
+}
 
 /** The mat before a door: the word everyone looks for. */
 export function mat(text: string, ink = "#3a1f6a"): Pix {

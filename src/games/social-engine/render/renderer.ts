@@ -14,7 +14,7 @@ import { tramCar } from "../sim/tram.ts";
 import { marketOpen } from "../sim/selvili.ts";
 import type { Target } from "../sim/player.ts";
 import { TOPS, daylight } from "./palette.ts";
-import { CH, CW, DOORS, type House, ROOM, STYLES, mat, paintHouse, paintRoom, strangerStyle } from "./buildings.ts";
+import { BOARDS, CH, CW, DOORS, type House, ROOM, STYLES, mat, paintHouse, paintRoom, plate, roomWindows, strangerStyle } from "./buildings.ts";
 import { BX, BY, WAVE, isSea, paintBlock, quayWall, sea } from "./ground.ts";
 import { type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, halo, person, pigeon, sleeper } from "./folk.ts";
 import { type Thing, bunting, ferry, thing, tram, treeFor } from "./things.ts";
@@ -373,7 +373,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     let inside = 0;
     for (const b of VENUES) {
       const cur = cut[b.id] ?? 0;
-      cut[b.id] = Math.max(0, Math.min(1, cur + Math.max(-dt / 240, Math.min(dt / 240, (pv === b ? 1 : 0) - cur))));
+      cut[b.id] = Math.max(0, Math.min(1, cur + Math.max(-dt / 420, Math.min(dt / 760, (pv === b ? 1 : 0) - cur)))); // the roof lifts slowly, and is quicker to come back
       inside = Math.max(inside, cut[b.id]);
     }
     const openRoom = VENUES.find((b) => cut[b.id] > 0.01 && (pv === b || !pv || cut[pv.id] < 0.02)) ?? pv;
@@ -814,6 +814,21 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       c.globalAlpha = a;
       c.drawImage(room, X(openRoom.x0) + ROOM.x, Y(openRoom.y0) + ROOM.y);
       c.globalAlpha = 1;
+      // daylight through the windows lies on the floor and leans over as the day goes by
+      if (!raining && dark < 0.5) {
+        const lean = (now - hm(13)) / hm(8);
+        c.fillStyle = `rgba(255,246,214,${(0.26 * a * (1 - dark * 2)).toFixed(3)})`;
+        for (const u of roomWindows(openRoom)) for (const half of [0, 9]) for (let j = 0; j < 34; j++) c.fillRect(X(openRoom.x0) + u + half + 1 + Math.round(j * lean), Y(openRoom.y0) + ROOM.y + 8 + j, 7, 1);
+      }
+      for (const q of BOARDS[openRoom.id] ?? []) {
+        const text = q.text(dayOf(m)),
+          cv = pic(`plate${text}`, () => plate(text, q.bg, q.fg));
+        within.push({ d: openRoom.y0 * CH + q.d, draw: () => {
+          c.globalAlpha = a;
+          c.drawImage(cv, X(openRoom.x0 + q.x) - (cv.width >> 1), Y(openRoom.y0 + q.y) - (cv.height >> 1));
+          c.globalAlpha = 1;
+        } });
+      }
       within.sort((p, q) => p.d - q.d);
       for (const n of within) n.draw();
     }

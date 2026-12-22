@@ -19,7 +19,9 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   ve dış hat, `font.ts` tabela harfleri (Türkçe), `folk.ts` insan, kedi, portre, `things.ts` eşya, ağaç, tramvay,
   vapur, `buildings.ts` evler ve odalar, `ground.ts` zemin ve deniz, `renderer.ts` sahne ve ışık. Her görüntü
   bir kez üretilir, sonra önbellekten basılır. Işık sol üstten; gece ikinci bir küçük tuval çarpılarak konur,
-  tabela ve pencere kendi ışığını korur. Oda açılınca dışarısı kararır ve oda ekranı doldurur. Oyuncunun
+  tabela ve pencere kendi ışığını korur. Mekâna girince çatı yavaşça (0,76 sn) kalkar, dışarısı kararır ve oda
+  ekranı doldurur; oda **tamamen üstten** çizilir: arka duvar şeridi yok, duvarların yalnız üstü görünür, adlar ve
+  yazılar duvarın üstündeki levhada, tezgâhtaki panoda ya da zemindeki karoda (`BOARDS`, `MOSAIC`). Oyuncunun
   çevresinde her ışıkta beyaz çizgi, başında pembe ok durur. `tests/picture.test.ts` tabelaların çakışmadığını,
   her insanın dış hatlı ve sınırlı paletli olduğunu, çizimde eğri ve dosya bulunmadığını sınar; bot ekranın
   gerçekten tam piksel olduğunu ölçer. Ölçümler: öğle meydanı doygunluğu 38 → 118, masaüstü kare süresi (ekran
@@ -29,9 +31,8 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   malların adında miktar ve kullanım biçimi geçiyordu.
 
 Bu not, oyunu bundan sonra sürdürecek kişi ya da model içindir. 18 Aralık 2026'da 3B (WebGL)
-görünüm kaldırıldı; oyun tek bir 2B görünümle çizilir. Sıradaki büyük iş, görünümün düz üstten,
-koyu neon bir stile geçmesidir (6. bölüm, 10. madde). Buradaki her şey depoda doğrulanabilir;
-doğrulanamayanlar ayrıca yazıldı.
+görünüm kaldırıldı; oyun tek bir 2B görünümle çizilir: düz üstten, piksel sanatı, gece neon. Buradaki
+her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 
 ## 1. Sahibinin değişmez kuralları
 
@@ -126,15 +127,10 @@ Hiçbiri görüntü motoruna dokunmayı gerektirmez.
 7. ~~**Erişilebilirlik ve dokunmatik**~~ — yapıldı (Aralık 2026): oyun klavyesiz oynanır. Yere dokun/tıkla → oraya yürür; ekrandaki istem ("Rıza Usta ile konuş") bir düğmedir; alt çubuktaki etkileş/defter/cep/hayat/karanlık işler düğmeleri tuşlarla aynı işi yapar (`ui/app.ts: press`). Telefonda (≤860 px) çubuk tam genişlikte, akış tek satır, bölge adı ve istem üst üste binmez. Tarayıcı botu telefon görünümünde dokunarak yürür, konuşur, defteri ve Hayat'ı açar (`checks.touch`). Koşmak dokunmatikte yoktur (yere dokununca zaten koşarak gider).
 8. **Tarayıcı sınaması:** Açık kalan: gerçek Safari'de (Mac/iPhone) ve Firefox'ta elle bir tur.
 9. ~~**Gerçekçilik**~~ — vazgeçildi (18 Aralık 2026). Sahibi "GTA gerçekçiliği" yönünü bıraktı; 3B görünüm kaldırıldı.
-10. ~~**Yeni görsel yön**~~ — yapıldı (18 Aralık 2026). Sahibinin kararları: düz üstten 3/4 görünüm, **piksel sanatı** ("son kararım"), koyu neon gece paleti, cam HUD; mekân içleri **tamamen üstten** (arka duvar şeridi yok), duvar yazıları odanın içindeki tabela ve panolarda, girişte çatı **yavaşça** kaybolur. Nasıl çalışır:
-   - **İzdüşüm** (`render/iso.ts`): bir karo yatayda `TS` = 40, dikeyde `GY` = 30 piksel; yükseklik 1:1 dikey piksel. `px(x) = x·TS`, `py(x, y, z) = y·GY − z`, ekrandan karoya `toTile`. Yalnız +y (sokağa bakan) yüzler ve tepeler görünür; çizim sırası yalnız y'ye göredir.
-   - **Piksel sanatı** (`render/renderer.ts`): sahne küçük bir "sanat tuvaline" çizilir (1 sanat pikseli = `PIXEL` = 2 CSS pikseli) ve sayfaya yumuşatmasız büyütülür; kamera tam sanat pikseline oturur, böylece kayarken titreme olmaz. Konuşma balonları, adlar ve yazılar sayfa tuvaline tam çözünürlükte çizilir (okunur kalsın diye). Işık haritası sanat tuvalinin yarısıdır; lamba havuzları çarpma ile ve ayrıca az miktar toplama ile işlenir (koyu zeminde havuzlar eski açık taştaki kadar okunsun diye).
-   - **Binalar** (`render/buildings.ts`): sokak cephesi (dükkân camı, kapılar, kepenk, balkonlar, tabela) + üstten çatı (kiremit ya da düz dam: su deposu, güneş paneli, klima, anten, çanak, karda kar). Tabelaların yanık hâli ayrı bir tuvalde (`lit`); gece açık dükkânın tabelası yanar ve rengini kaldırıma döker. Çay ocağı ve eczane tabelası damdadır.
-   - **Mekân içi:** girince çatı `dt/900` hızıyla söner; zemin üstten (evde tahta, dükkânda dama), kalın duvarlar, kapı boşluğu, sokak duvarında pencereler. Eski duvar yazıları `ROOM_SIGNS` ile odanın içindeki tabela/panolara taşındı (çay ocağı "DEMLİ ÇAY", lokanta günün yemeği panosu, bakkal "TAZE YUMURTA" ve veresiye notu).
-   - **Tıklama:** `renderer.pick(cihazX, cihazY)` ekrandaki noktayı karoya çevirir; `ui/app.ts` yürümeyi buna bağlar.
-   - **HUD** (`ui/styles.css`): koyu mor cam paneller (bulanıklık + ince ışıklı kenar), camgöbeği/pembe çubuklar. Kimlikler (`#money`, `#date`, `#weather` …) ve `index.html` başlığı değişmedi; başka sohbetlerin katmanları bunlara dayanıyor.
-   - **Mini harita:** üstten, oyuncuyu ortalayan ve onunla kayan pencere.
-   - Ölçüm (başsız Chrome, aynı sahne): kare çizimi medyan 63 ms → 13 ms; oyun betiği 338.717 → 331.455 bayt. Aynı noktalardan önce/sonra görüntüleri PR #451'de.
+10. ~~**Yeni görsel yön**~~ — yapıldı (18 Aralık 2026). Sahibinin kararları: düz üstten 3/4 görünüm, **piksel sanatı** ("son kararım"), koyu neon gece paleti, cam HUD; mekân içleri **tamamen üstten** (arka duvar şeridi yok), duvar yazıları odanın içindeki tabela ve panolarda, girişte çatı **yavaşça** kaybolur. Bugün nasıl çalıştığı 0. bölümde (B aşaması)
+   ve `TECHNICAL_SPEC.md`'de yazar; ilk çizim (eğrili, `iso.ts`/`props.ts`/`people.ts`) 23 Aralık 2026'da silindi. Değişmeyenler:
+   karo yatayda 20, dikeyde 15 resim pikseli; `renderer.pick(cihazX, cihazY)` ekrandaki noktayı karoya çevirir; HUD kimlikleri
+   (`#money`, `#date`, `#weather` …) ve `index.html` başlığı başka sohbetlerin katmanlarınca okunur, adları değiştirilmez.
    **Kalite kuralı (sahibinin isteği):** hafifleme çözünürlük, ayrıntı ya da efekt düşürerek değil, gereksiz işi silerek yapılır (her karede yeniden çizilen sabit katmanlar, tekrar eden hesaplar, kullanılmayan kod). Işık, gece atmosferi, canlandırmalar, insan ve araç çeşitliliği, mevsimler ve HUD aynı ya da daha iyi kalır. Her büyük değişiklikten önce ve sonra aynı noktadan ekran görüntüsü alınır (4. bölümdeki yöntem); gözle görülür kayıp varsa değişiklik geri alınır ya da başka yoldan çözülür.
 11. **RPG genişlemesi (sahibinin planı, 18 Aralık 2026).** SOCIAL ENGINE; GTA 6, Sanalika, The Sims, TC SIM, TC SIM Boardworld, Racon Manager ve ADDICTED'ın harmanı, gerçekçi ve oyun içi akıllı sistemle (canlı yapay zekâ yok; sahibinin seçimi) yürüyen bir RPG olur. Sahibinin kararları: eski kayıtlar taşınmaz (temiz başlangıç, `SAVE_VERSION` 9); ADDICTED'ın karakterleri (Nuri amca, Kaan, Deniz, Cemo, Hasan abi) Daramcık'a taşınır. Parçalar sırayla:
    - ~~**1. Karakter**~~ — yapıldı. Yaratıcıda isim, geçmiş, iki huy (`TRAITS`, 10 tane) ve 3 serbest nitelik puanı. Altı nitelik (`sim/rpg.ts`: İrade, Beden, Zihin, Karizma, Sokak, Maske; 1–10) **yapılan işle** büyür: koşu, emanet, kürek, pazar → Beden; sohbet, ısmarlama, gönül → Karizma; banka, evrak, kitap → Zihin; yatakta uyku, vaktinde kira, alışkanlıktan uzak geçen gün, yemek pişirmek → İrade; racon kazandıran işler → Sokak; iz bırakmadan yapılan işler → Maske. Eğitim iki noktadan bağlanır: `talkChoose` (seçenekten bir sonuç çıktıysa) ve `serviceAct` (tezgâhta bir şey değiştiyse); koşu `playerTick`, sabah İrade `playerMinute`'ta. Her nitelik bir şeyi gerçekten değiştirir (`tireRate`, `charm`, `hook`, `crave`, `sleight`, `brawn`, `proofRate`, `noticeRate`, `coolRate`, `foundRate`, `payRate`, `wageRate`, `raconRate`). Seviye her atlayışta 1 yetenek puanı verir; ağaç 6 × 3 basamak (`PERKS`), basamak için nitelik 3/5/7. Çanta Bedene göre kilo taşır (`capacity`, `room`, `WEIGHT`); erzak evdeki dolaptadır, çantaya sayılmaz. Sahaf Nurettin (Sahaf Pasajı) kitap ve sırt çantası satar; kitap günde bir oturuş okunur. Arayüz: seviye rozeti (HUD), **K** tuşu ve alt çubukta "yetenek" düğmesi, Defter'de "Karakter" ve "Yetenekler" sekmeleri, çantada "Yük" ve "Bırak".
