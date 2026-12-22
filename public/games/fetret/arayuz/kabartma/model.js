@@ -71,13 +71,15 @@ export function modelKur(B) {
     const sinir = sinirlar.map((s, i) => ({ tur: s.tur, yaklasik: s.yaklasik, altin: altinYan.get(i) ?? 0 }));
 
     // ---- yazılar
+    // Şehzadenin oturduğu şehir (sancağının dikildiği yer): adı payitaht gibi her yakınlıkta öncelik alır.
+    const sancakli = new Set(isaretler.filter((i) => i.tur === "sancak" && i.lod <= 2 && i.il).map((i) => i.il));
     const ilYazi = {};
     for (const id of veri.bolgeSirasi) {
       const { ad, sehir, belirsiz } = B.ilAdi(id);
       const [x, y] = B.merkez(id);
       const payitaht = Boolean(veri.bolge[id].payitaht);
       const kucuk = kasaba(id);
-      ilYazi[id] = { ad, sehir, belirsiz, ek: ekler[id] ?? "", x, y, payitaht, kasaba: kucuk, maket: payitaht ? BOY.payitaht : kucuk ? BOY.kasaba : BOY.sehir };
+      ilYazi[id] = { ad, sehir, belirsiz, ek: ekler[id] ?? "", x, y, payitaht, konak: sancakli.has(id), kasaba: kucuk, maket: payitaht ? BOY.payitaht : kucuk ? BOY.kasaba : BOY.sehir };
     }
 
     // ---- işaretler
@@ -111,7 +113,6 @@ export function modelKur(B) {
     const maketler = [];
     const maket = (tur, x, y, boy, guc, o = {}) => maketler.push({ tur, x, y, boy, don: 0, renk: taban(guc ? B.renk(guc) : [190, 180, 160]), evre: (sayilas(`${tur}${x}`) % 100) / 100, ...o });
     // Şehzade başkentinin üstünde sancağı durur; öteki şehirlerin yanında sahibinin bayrağı dalgalanır.
-    const sancakli = new Set(isaretler.filter((i) => i.tur === "sancak" && i.lod <= 2 && i.il).map((i) => i.il));
     for (const id of veri.bolgeSirasi) {
       const b = durum.bolgeler[id];
       const { x, y, payitaht, kasaba: kucuk, maket: boy } = ilYazi[id];

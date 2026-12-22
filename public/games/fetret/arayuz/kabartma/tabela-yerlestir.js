@@ -47,7 +47,8 @@ const carpar = (a, l, pay = 0) => {
 };
 
 /**
- * adaylar: [{ k: kayıt, sx, sy, r }] — kayıt: { anahtar, w, h, oncelik, sabit?, ox?, oy? }; r: noktanın yarıçapı. Dönen:
+ * adaylar: [{ k: kayıt, sx, sy, r, binmez? }] — kayıt: { anahtar, w, h, oncelik, sabit?, ox?, oy? }; r: noktanın yarıçapı;
+ * binmez: yer bulamazsa ülke adının üstüne binmek ya da uzağa kaymak yerine gizlenir. Dönen:
  * yerleşenler [{ k, aday, dx, dy, kutu }]. engeller: sayfadaki düğme ve kutular (yazı altlarına girmez); adKutulari: ülke
  * adlarının harfleri (yazılar kaçar; en önemli adlar yer bulamazsa üstüne biner).
  */
@@ -55,7 +56,7 @@ export function yerlestir(adaylar, { W, Y, engeller = [], adKutulari = [], oncek
   const dolu = [];
   const sonuc = [];
   const sirali = [...adaylar].sort((a, b) => Number(Boolean(b.k.sabit)) - Number(Boolean(a.k.sabit)) || a.k.oncelik - b.k.oncelik || (a.k.anahtar < b.k.anahtar ? -1 : 1));
-  for (const { k, sx, sy, r } of sirali) {
+  for (const { k, sx, sy, r, binmez = false } of sirali) {
     if (k.sabit) {
       const kutu = [sx + k.ox, sy + k.oy, sx + k.ox + k.w, sy + k.oy + k.h];
       // Ordu ve kuşatma işaretleri (öncelik 0) hep görünür; süs sayılanlar (sancak, madalyon, arma) dolu yere çizilmez.
@@ -65,10 +66,10 @@ export function yerlestir(adaylar, { W, Y, engeller = [], adKutulari = [], oncek
       continue;
     }
     const eski = onceki(k.anahtar);
-    const hepsi = k.oncelik < 2 ? [...ADAYLAR, ...UZAK_ADAYLAR] : ADAYLAR;
+    const hepsi = k.oncelik < 2 && !binmez ? [...ADAYLAR, ...UZAK_ADAYLAR] : ADAYLAR;
     const sira = eski && eski !== "sabit" ? [eski, ...hepsi.filter((a) => a !== eski)] : hepsi;
     let secilen = null;
-    for (const adlardanKac of k.oncelik < 2 && adKutulari.length ? [true, false] : [true]) {
+    for (const adlardanKac of k.oncelik < 2 && !binmez && adKutulari.length ? [true, false] : [true]) {
       for (const aday of sira) {
         const [dx, dy] = adayYeri(aday, k, r ?? 4, yukari);
         const kutu = [sx + dx, sy + dy, sx + dx + k.w, sy + dy + k.h];

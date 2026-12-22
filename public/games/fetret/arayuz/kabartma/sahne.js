@@ -16,6 +16,8 @@ const DILIM_MS = 9; // ad arama dilimi: oyun akarken kare atlanmasın
 export const MAKET_BAS = 1.42;
 /** Yer adı ve işaretlerin düzeyleri; düz haritanın yakınlık düzeyleriyle aynı eşikler. */
 export const DUZEY = [0, 0.9, 1.9];
+/** Boğaz adları ağızlarında, denizin üstünde durur: boğaz boyunca yazılınca şehirlerin altında kalıyorlar. */
+const BOGAZ_AGZI = { "İstanbul Boğazı": "M619 416.5L651 419.5", "Çanakkale Boğazı": "M395 534L428 537" };
 const SEHIR_BAS = 1.3; // ilin merkez şehrinin adı bu ölçekten sonra yazılır
 
 /**
@@ -71,7 +73,7 @@ export function sahneKur(KB, B) {
   };
   const suAdlari = () => [
     ...H.denizler.map((d) => (d.ad === "Marmara" ? suAdi(d.ad, d.yol, 11, 0.1, { enAz: 9 }) : suAdi(d.ad, d.yol, { Karadeniz: 34, Akdeniz: 27, "Ege Denizi": 21, Adriyatik: 17 }[d.ad] ?? 18, 0.34))),
-    ...H.bogazEtiketleri.map((b) => suAdi(b.ad, b.yol, 4.3, 0.04, { alfa: 0.95, enAz: 9.5 })),
+    ...H.bogazEtiketleri.map((b) => suAdi(b.ad, BOGAZ_AGZI[b.ad] ?? b.yol, 4.3, 0.04, { alfa: 0.95, enAz: 9.5 })),
   ];
 
   // ---------------------------------------------------------------- ülke ve şehzade adları
@@ -82,8 +84,11 @@ export function sahneKur(KB, B) {
   let sular = null;
   let adIstegi = 0;
   const nefes = () => new Promise((tamam) => setTimeout(tamam, 0));
-  /** `yer`: toprağı iki adla anılan ülkede bu adın noktası, `oteki`: öbür adlarınki (hücre en yakın adındır). */
-  function gucAdlari(guc, metin, bolgeleri, { kacin = [], yer = null, oteki = [] } = {}) {
+  /**
+   * `yer`: toprağı iki adla anılan ülkede bu adın noktası, `oteki`: öbür adlarınki (hücre en yakın adındır).
+   * `oyuk`: yazılmayan daire [x, y, yarıçap] (İstanbul'un maketi Bizans'ın küçük toprağının çoğunu kaplar).
+   */
+  function gucAdlari(guc, metin, bolgeleri, { kacin = [], yer = null, oteki = [], oyuk = null, enAz = 6 } = {}) {
     const prens = Boolean(veri.sehzade[guc]);
     const dahil = new Uint8Array(bolgeler.length);
     for (const id of bolgeleri) dahil[bolgeNo[id]] = 1;
@@ -105,19 +110,20 @@ export function sahneKur(KB, B) {
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
         const ic = dahil[izgara[(y + y0) * iw + x + x0]];
-        etiket[y * w + x] = ic && (!yer || oteki.every((o) => uzak(yer, x, y) <= uzak(o, x, y))) ? 1 : 0;
+        const bos = oyuk && uzak(oyuk, x, y) < oyuk[2] ** 2;
+        etiket[y * w + x] = ic && !bos && (!yer || oteki.every((o) => uzak(yer, x, y) <= uzak(o, x, y))) ? 1 : 0;
       }
     const uz = uzaklikHaritasi(etiket, w, h);
     const harf = [...metin].length;
     const oran = KB.adOrani(metin, AD_YAZI) + 0.07 * (harf - 1);
     const sonuc = [];
     let enBuyuk = 0;
-    for (const p of parcalar(etiket, w, h, 40)) {
+    for (const p of parcalar(etiket, w, h, oyuk ? 14 : 40)) {
       if (!p.etiket) continue;
       // Küçük kopuk parçada ad yinelenmez (Karaman'ın Beypazarı adacığı gibi).
       if (enBuyuk && p.hucreler.length < enBuyuk * 0.2) continue;
       enBuyuk ||= p.hucreler.length;
-      const y = adYeri(p, uz, w, h, { oran, harf, hucre: HUCRE, ox: gx + x0 * HUCRE, oy: gy + y0 * HUCRE, enCok: prens ? 86 : 52, enAz: 6, kacin });
+      const y = adYeri(p, uz, w, h, { oran, harf, hucre: HUCRE, ox: gx + x0 * HUCRE, oy: gy + y0 * HUCRE, enCok: prens ? 86 : 52, enAz, kacin });
       if (y) sonuc.push({ boy: y.boy, ek: y.ek + 0.07, noktalar: y.noktalar });
     }
     return sonuc;
@@ -142,7 +148,7 @@ export function sahneKur(KB, B) {
       const ad = (x) => B.buyuk(B.adCevir(x).replace(/oğulları$/u, ""));
       // Toprağı iki adla anılan beylik (Hamid ve Teke): her ad kendi yarısına yazılır.
       if (u.etiketler?.length > 1) for (const e of u.etiketler) isler.push([g, ad(e.ad), [g], { yer: e.nokta, oteki: u.etiketler.filter((o) => o !== e).map((o) => o.nokta) }]);
-      else isler.push([g, ad(u.gorunenAd ?? u.ad), [g], {}]);
+      else isler.push([g, ad(u.gorunenAd ?? u.ad), [g], g === "bizans" && u.sehir ? { oyuk: [...u.sehir.nokta, 17], enAz: 4 } : {}]);
     }
     const koy = () => {
       adlar = isler.flatMap(([g, metin, b]) =>
@@ -274,9 +280,11 @@ export function sahneKur(KB, B) {
     for (const a of H.adalar) if (a.etiket && !baskentAdlari.has(a.ad)) ekle("ada", B.adCevir(a.ad), a.etiket, 1.15, 6, { belirsiz: Boolean(a.belirsiz) });
     for (const [id, g] of Object.entries(G.GUC)) if (id !== "bizans" && g.baskent?.yeni) ekle("baskent", B.adCevir(g.baskent.ad), g.baskent.nokta, 1.05, 4.5, { boy: 12, yari: 5, maket: 6.5 });
     // Adı zaten yazılan yer (il, merkez şehir, ada) liman ya da yer diye bir daha yazılmaz.
-    const yazili = new Set([...iller.flatMap((id) => [H.iller[id].sehir?.ad, H.iller[id].merkez?.ad, veri.bolge[id].kisa]), ...H.adalar.map((a) => a.ad), "İstanbul"].filter(Boolean));
-    for (const p of (H.sanat.limanlar ?? []).filter((x) => !yazili.has(x.ad))) ekle("liman", B.adCevir(p.ad), p.nokta, p.onem ? 2.1 : 2.7, p.onem ? 6.5 : 7.5, { boy: 11, renk: "#d5ebef" });
-    for (const y of (H.yerler ?? []).filter((x) => !yazili.has(x.ad))) ekle("yer", B.adCevir(y.ad), y.nokta, DUZEY[2], 7, { boy: 11 });
+    // Aynı adı taşıyan uzak yerler ayrıdır (Teselya'daki Yenişehir ile Bursa'nın Yenişehir'i).
+    const yazili = [...iller.flatMap((id) => [H.iller[id].sehir?.ad, H.iller[id].merkez?.ad, veri.bolge[id].kisa].map((ad) => [ad, B.merkez(id)])), ...H.adalar.map((a) => [a.ad, a.etiket])];
+    const yeni = (x) => x.ad !== "İstanbul" && !yazili.some(([ad, n]) => ad === x.ad && n && Math.hypot(n[0] - x.nokta[0], n[1] - x.nokta[1]) < 40);
+    for (const p of (H.sanat.limanlar ?? []).filter(yeni)) ekle("liman", B.adCevir(p.ad), p.nokta, p.onem ? 2.1 : 2.7, p.onem ? 6.5 : 7.5, { boy: 11, renk: "#d5ebef" });
+    for (const y of (H.yerler ?? []).filter(yeni)) ekle("yer", B.adCevir(y.ad), y.nokta, DUZEY[2], 7, { boy: 11 });
     return l;
   }
 
@@ -286,7 +294,7 @@ export function sahneKur(KB, B) {
   let sonKar = -1;
   /**
    * Durumu uygular. m: { mod, vurgu, kar, sahip: { il: güç|null }, boyalar, sinirlar, cerceveler, ilYazi: { il: { ad, ek,
-   * ekTon, sehir, payitaht, kasaba, x, y, maket, belirsiz } }, istanbul: { ad, x, y, maket }, isaretler: [{ tur, anahtar, x, y, kutu, ciz, oncelik,
+   * sehir, payitaht, konak, kasaba, x, y, maket, belirsiz } }, istanbul: { ad, x, y, maket }, isaretler: [{ tur, anahtar, x, y, kutu, ciz, oncelik,
    * bas, son, z, alfa, kat, sec }], maketler: [{ tur, x, y, boy, don, renk }] }
    */
   function durum(m) {
@@ -311,7 +319,8 @@ export function sahneKur(KB, B) {
           y: y.y,
           bas: a,
           son: b,
-          oncelik: y.payitaht ? 1 : y.kasaba ? 3.4 : 2.4,
+          oncelik: y.payitaht ? 1 : y.konak ? 1.2 : y.kasaba ? 3.4 : 2.4,
+          konak: y.konak && !y.payitaht,
           yari: y.payitaht ? 8 : 5.5,
           maket: y.maket,
           sec: { il: id },
@@ -389,7 +398,9 @@ export function sahneKur(KB, B) {
   function adKutulari(olc) {
     const l = [];
     for (const a of adlar) {
-      if (a.boy * olc < AD_EN_AZ || a.boy * olc > a.enCok[1]) continue;
+      // Okunmayacak kadar küçük ya da yaklaştıkça solmuş ad şehir adlarını itmez.
+      const solma = (a.boy * olc - a.enCok[0]) / (a.enCok[1] - a.enCok[0]);
+      if (a.boy * olc < AD_EN_AZ || solma > 0.45) continue;
       const r = a.boy * 0.36;
       for (const [x, y] of a.noktalar) {
         const [sx, sy, o] = KB.ekran(x, y);
@@ -416,7 +427,8 @@ export function sahneKur(KB, B) {
         if (sx < -120 || sy < -80 || sx > W + 120 || sy > Y + 80) continue;
         // Maketli şehirde yazı maketin önüne (güneyine) iner.
         const r = maketVar && k.maket ? Math.max(k.yari, maketOlcegi(k.maket, olc) * olc * 0.8) : k.yari;
-        adaylar.push({ k, sx, sy, r });
+        // Şehzadenin oturduğu şehir önceliklidir ama şehzadenin adını bozmaz: ad solana dek yer yoksa bekler.
+        adaylar.push({ k, sx, sy, r, binmez: k.konak });
       }
       yerlesim = yerlestir(adaylar, {
         W,

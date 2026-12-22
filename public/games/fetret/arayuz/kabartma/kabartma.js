@@ -135,6 +135,9 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     if (!olu) kayip();
     olu = true;
   });
+  // Düz (flat) değerler bir parçanın bütün köşelerinde aynıdır: ilk köşeden okutmak Direct3D ve Metal'de ek işi kaldırır.
+  const ilkKose = gl.getExtension("WEBGL_provoking_vertex");
+  ilkKose?.provokingVertexWEBGL(ilkKose.FIRST_VERTEX_CONVENTION_WEBGL);
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
   const enAniso = aniso ? Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;
 
