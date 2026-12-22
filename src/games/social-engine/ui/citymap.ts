@@ -7,7 +7,7 @@ import { TRAM_STOPS } from "../sim/tram.ts";
 import { iconUrl } from "./icons.ts";
 
 export type Mark = { x: number; y: number; col: string };
-const COL = { sea: "#1f4f8f", deep: "#173a6e", yard: "#2a2144", cobble: "#6f6690", alley: "#5a5279", plaza: "#8a7fae", quay: "#7b86a8", pier: "#a87848", grass: "#4fa35a", bridge: "#9a8a78", tea: "#b07a5e", rail: "#cfc4f0" };
+const COL = { sea: "#2380d8", deep: "#4aa4ea", yard: "#5f9a5a", cobble: "#e0c79a", road: "#6a5f94", alley: "#8f80b4", plaza: "#e6b880", quay: "#a4b8e4", pier: "#c4864a", grass: "#5cc052", bridge: "#d8c6a0", tea: "#d8704a", rail: "#e8e4fa" };
 const MARGIN = 6;
 const TOP = 1; // the hills behind the street hold nothing to walk to
 
@@ -30,12 +30,13 @@ function paint(k: number): HTMLCanvasElement {
       const t = tileAt(x, y);
       if (cols[t]) box(x, y, x + 1, y + 1, x >= 9 && x < 16 && y >= 13 && y < 23 && t === T.PLAZA ? COL.tea : cols[t]);
     }
-  box(8, 10.75, 45, 11.05, COL.rail);
-  box(45, 10.75, W, 11.05, COL.rail);
+  box(8, 10, 45, 12, COL.road);
+  box(51, 10, W, 12, COL.road);
+  box(8, 10.85, W, 11.15, COL.rail);
   for (const b of BUILDINGS) {
     const st = STYLES[b.id];
     box(b.x0, b.y0, b.x1, b.y1, "#130b1b");
-    box(b.x0 + 0.25, b.y0 + 0.25, b.x1 - 0.25, b.y1 - 0.25, st.roof === "tile" ? "#c4523f" : "#6a5f8e");
+    box(b.x0 + 0.25, b.y0 + 0.25, b.x1 - 0.25, b.y1 - 0.25, st.top);
     box(b.x0 + 0.25, b.y1 - 1.4, b.x1 - 0.25, b.y1 - 0.25, st.wall);
   }
   for (const p of PROPS) {

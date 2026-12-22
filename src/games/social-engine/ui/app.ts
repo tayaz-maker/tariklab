@@ -14,7 +14,7 @@ import { LANDLORD, dative, findTarget, interact, talkChoose, talkEnd, talkStart,
 import { FAITHS, ORIGINS, PEOPLE, RENT } from "../world/people.ts";
 import { mountCreator } from "./creator.ts";
 import { cityAt, cityX, drawCity, drawMini, placeIcon, places, type Mark } from "./citymap.ts";
-import { icon, iconUrl, paintIcons } from "./icons.ts";
+import { icon, iconUrl, logo, paintIcons } from "./icons.ts";
 import { createStick, hostInsets, watchHand, watchPicture } from "./touch.ts";
 import { steerTo } from "../sim/autopilot.ts";
 import { OLD_SAVE, listSlots, readSlot, slotOk, writeSlot, type Storage } from "../sim/save.ts";
@@ -24,7 +24,7 @@ import { heatStars, heatWord } from "../sim/crime.ts";
 import { TRAM_FARE, TRAM_STOPS, rideX } from "../sim/tram.ts";
 import { isWinter, showSeason } from "../core/season.ts";
 import { createAudio } from "./audio.ts";
-import { drawPortrait } from "../render/people.ts";
+import { FACE, drawFace, portrait } from "../render/folk.ts";
 import { MOVE_LABELS, fightAct, fightClose, fightMoves, moveChance, startFight, type Move } from "../sim/fight.ts";
 import { STORY_NAMES, STORY_PEOPLE, epilogue, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
 import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, learnPerk, levelNeed, loadText, perkBlock } from "../sim/rpg.ts";
@@ -388,7 +388,8 @@ function frame(now: number): void {
     if (!p || Math.abs(p[0] - x) + Math.abs(p[1] - y) > 1.5) return [x, y];
     return [p[0] + (x - p[0]) * alpha, p[1] + (y - p[1]) * alpha];
   };
-  const base = Math.max(1.05, Math.min(2.4, window.innerHeight / 620));
+  // a phone shows about ten cells across, a desk as many as its height allows
+  const base = Math.max(1, Math.min(2.4, window.innerHeight / 620, window.innerWidth / 390));
   zoomUser += (zoomGoal - zoomUser) * (1 - Math.exp(-dt / 90));
   if (Math.abs(zoomGoal - zoomUser) < 1e-3) zoomUser = zoomGoal;
   view.zoom = base * zoomUser;
@@ -397,10 +398,11 @@ function frame(now: number): void {
     // the camera has a mind: it leans in on a conversation and frames both speakers, comes closer indoors,
     // and looks a little ahead of someone walking
     const talkTo = w.convo ? w.npcs.find((q) => q.id === w.convo!.npc) : undefined,
-      inside = !!venueAt(w.player.x, w.player.y),
+      room = venueAt(w.player.x, w.player.y),
+      inside = !!room,
       onTram = rideX(w),
       fightPose = w.fight ? brawlPose(w, x, y, now) : null,
-      mood = fightPose ? 1.55 : onTram !== null ? 1.12 : talkTo ? 1.17 : inside ? 1.09 : 1;
+      mood = fightPose ? 1.4 : 1;
     zoomMood += (mood - zoomMood) * (1 - Math.exp(-dt / 420));
     view.zoom *= zoomMood;
     if (fightPose) {
@@ -412,16 +414,24 @@ function frame(now: number): void {
       const card = document.querySelector("#panel > .fight")?.getBoundingClientRect(),
         hudLow = document.querySelector(".side")?.getBoundingClientRect().bottom ?? 0;
       if (card && card.height > 0) {
-        if (card.left > innerWidth * 0.4) x += (innerWidth / 2 - card.left / 2) / (40 * view.zoom);
-        else y += (innerHeight / 2 - (Math.max(0, hudLow) + card.top) / 2) / (30 * view.zoom);
+        const [tw, th] = renderer.tile();
+        if (card.left > innerWidth * 0.4) x += (innerWidth / 2 - card.left / 2) / tw;
+        else y += (innerHeight / 2 - (Math.max(0, hudLow) + card.top) / 2) / th;
       }
     } else if (onTram !== null) {
       // on the tram the camera rides with the car and the street goes by
       x = onTram;
       y = 10.8;
+    } else if (room) {
+      // indoors the whole room is the picture: it fills the screen, and the camera stands still in its middle
+      const px = (room.x1 - room.x0) * 20 + 10,
+        py = (room.y1 - room.y0) * 15 + 38;
+      view.zoom = Math.max(view.zoom, (Math.min((innerWidth * 0.95) / px, (innerHeight * (innerWidth < 700 ? 0.5 : 0.78)) / py) / 2) * zoomUser);
+      x = (room.x0 + room.x1) / 2;
+      y = (room.y0 + room.y1) / 2 - 0.2 + (talkTo && innerWidth < 700 ? 2.4 : 0);
     } else if (talkTo) {
       x = (x + talkTo.x) / 2;
-      y = (y + talkTo.y) / 2;
+      y = (y + talkTo.y) / 2 + (innerWidth < 700 ? 3 : 1.4);
     } else if (w.player.moving && !inside) {
       x += w.player.fx * 0.55;
       y += w.player.fy * 0.55;
@@ -440,7 +450,7 @@ function frame(now: number): void {
     target = null;
   }
   const t0 = qa ? performance.now() : 0;
-  const scene = { at, alpha, target: photo ? null : target, showPlayer: mode === "play" && rideX(w) === null, floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined, quiet: mode !== "play" && innerWidth <= 860 };
+  const scene = { at, alpha, target: photo ? null : target, showPlayer: mode === "play" && rideX(w) === null, floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined, going: auto && !auto.aim ? ([auto.x, auto.y] as [number, number]) : null, quiet: mode !== "play" && innerWidth <= 860 };
   // in photograph mode the same world is shown at another hour and under another sky, without touching it
   let shown = w;
   if (photo && mode === "play") {
@@ -510,6 +520,7 @@ function hud(w: World, now: number): void {
   $("ferry").textContent = dock === undefined ? "Bugünün son vapuru kalktı" : dock <= tod ? "Vapur iskelede, kalkmak üzere" : `Sıradaki vapur ${clockText(dock)}`;
   drawMini($<HTMLCanvasElement>("mini"), w, mapMarks(w), now);
   $("mini-label").textContent = area;
+  $("mini-open").hidden = !!inside && touching(); // a phone's screen belongs to the room
   $("hud-name").textContent = p.name;
   const lvl = `<span>Seviye</span> ${p.rpg.level}${p.rpg.points ? ` · ${p.rpg.points} puan` : ""}`;
   if ($("hud-level").dataset.h !== lvl) {
@@ -645,7 +656,7 @@ function talkUi(w: World, now: number): void {
     $("talk-name").textContent = n.title;
     $("talk-role").textContent = n.job ? n.job.label : "mahalleli";
     $("talk-rel").textContent = relLabel(n.rel.player ?? 0);
-    drawPortrait($<HTMLCanvasElement>("portrait").getContext("2d")!, n.look, 144);
+    drawFace($<HTMLCanvasElement>("portrait"), n.look);
     $("talk-opts").classList.toggle("long", c.opts.some((o) => o.label.length > 32));
     $("talk-opts").innerHTML = c.opts.map((o, i) => `<button type="button" data-opt="${esc(o.id)}"><i class="n">${i + 1}</i>${esc(o.label)}</button>`).join("");
   }
@@ -1157,7 +1168,7 @@ $("zoom").addEventListener("click", (e) => {
 // ---- fingers and the mouse on the picture ------------------------------------------------------
 function tapAt(clientX: number, clientY: number): void {
   if (mode !== "play" || !world || panel || world.convo || photo || world.fight) return;
-  const dpr = Math.min(2, window.devicePixelRatio || 1),
+  const dpr = renderer.dpr(),
     r = canvas.getBoundingClientRect(),
     [tx, ty] = renderer.pick((clientX - r.left) * dpr, (clientY - r.top) * dpr);
   tapWorld(world, tx, ty);
@@ -1172,8 +1183,9 @@ watchPicture(canvas, {
   drag: (dx, dy) => {
     // in photograph mode a finger moves the frame
     if (!photo) return;
-    photo.x -= dx / (40 * view.zoom);
-    photo.y -= dy / (30 * view.zoom);
+    const [tw, th] = renderer.tile();
+    photo.x -= dx / tw;
+    photo.y -= dy / th;
   },
 });
 watchHand((touch) => {
@@ -1181,6 +1193,7 @@ watchHand((touch) => {
   $("prompt").dataset.h = "";
 });
 paintIcons(document);
+logo($<HTMLCanvasElement>("logo"));
 hostInsets();
 window.addEventListener("resize", hostInsets);
 canvas.addEventListener("gesturestart", (e) => e.preventDefault()); // on the picture a pinch is the game's; anywhere else it is the browser's
@@ -1220,7 +1233,10 @@ if (qa) {
         return true;
       },
       /** Where a spot on the ground is on the screen, in CSS pixels. */
-      toScreen: (x: number, y: number) => [innerWidth / 2 + (x - view.x) * 40 * view.zoom, innerHeight / 2 + (y - view.y) * 30 * view.zoom],
+      toScreen: (x: number, y: number) => {
+        const [tw, th] = renderer.tile();
+        return [innerWidth / 2 + (x - view.x) * tw, innerHeight / 2 + (y - view.y) * th + (11 * tw) / 20];
+      },
       speed: (v: number) => {
         speed = Math.max(0.25, Math.min(16, v));
       },
@@ -1231,16 +1247,12 @@ if (qa) {
       portraits: () => {
         const cv = document.createElement("canvas"),
           cols = 9,
-          px = 144;
+          px = FACE * 4;
         cv.width = cols * px;
         cv.height = Math.ceil(PEOPLE.length / cols) * px;
-        const c2 = cv.getContext("2d")!,
-          one = document.createElement("canvas");
-        one.width = one.height = px;
-        PEOPLE.forEach((q, i) => {
-          drawPortrait(one.getContext("2d")!, q.look, px);
-          c2.drawImage(one, (i % cols) * px, Math.floor(i / cols) * px);
-        });
+        const c2 = cv.getContext("2d")!;
+        c2.imageSmoothingEnabled = false;
+        PEOPLE.forEach((q, i) => c2.drawImage(portrait(q.look).canvas(), (i % cols) * px, Math.floor(i / cols) * px, px, px));
         return cv.toDataURL("image/png");
       },
       attractTo: (tod: number) => {
@@ -1260,6 +1272,7 @@ if (qa) {
       },
       zoom: () => ({ goal: zoomGoal, user: zoomUser, view: view.zoom }),
       sound: () => ({ on: audio.isOn(), state: audio.state(), music: audio.musicOn(), mood: audio.mood() }),
+      grid: () => renderer.grid(),
       perf: () => {
         const sorted = [...drawMs].sort((a, b) => a - b);
         return { frames: sorted.length, median: sorted[Math.floor(sorted.length / 2)] ?? 0, p95: sorted[Math.floor(sorted.length * 0.95)] ?? 0 };

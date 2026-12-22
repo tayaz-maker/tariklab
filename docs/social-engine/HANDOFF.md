@@ -14,6 +14,16 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   (kod olarak yazılmış piksel çerçeveler). Dokunulan insana, dükkâna, banka yürünür ve iş kendiliğinden
   yapılır. `scripts/social-engine/phone.mjs` bütün ekranları altı telefon boyunda ölçer: her dokunma hedefi
   en az 44×44, giriş yazısı en az 16 piksel, yana taşma yok; bot bunu her seferinde koşar.
+- **B bitti.** Çizim katmanı baştan yazıldı; eski eğrili çizim (`iso.ts`, `props.ts`, `people.ts`) silindi. Sokak
+  küçük bir tuvale bire bir pikselle çizilir, sayfaya tam sayı katıyla ve yumuşatmasız konur. `pix.ts` ızgara
+  ve dış hat, `font.ts` tabela harfleri (Türkçe), `folk.ts` insan, kedi, portre, `things.ts` eşya, ağaç, tramvay,
+  vapur, `buildings.ts` evler ve odalar, `ground.ts` zemin ve deniz, `renderer.ts` sahne ve ışık. Her görüntü
+  bir kez üretilir, sonra önbellekten basılır. Işık sol üstten; gece ikinci bir küçük tuval çarpılarak konur,
+  tabela ve pencere kendi ışığını korur. Oda açılınca dışarısı kararır ve oda ekranı doldurur. Oyuncunun
+  çevresinde her ışıkta beyaz çizgi, başında pembe ok durur. `tests/picture.test.ts` tabelaların çakışmadığını,
+  her insanın dış hatlı ve sınırlı paletli olduğunu, çizimde eğri ve dosya bulunmadığını sınar; bot ekranın
+  gerçekten tam piksel olduğunu ölçer. Ölçümler: öğle meydanı doygunluğu 38 → 118, masaüstü kare süresi (ekran
+  kartsız makinede) 39 → 17 ms, 4 kat yavaş işlemcide 170 → 35 ms.
 - Bu aşamada düzeltilen hatalar: W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
@@ -45,7 +55,7 @@ doğrulanamayanlar ayrıca yazıldı.
 | `core/` | Zaman (`time.ts`), para, rastgelelik, tipler, mevsim takvimi (`season.ts`) |
 | `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 43 kişi) |
 | `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 10`), `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (altı hikâye zinciri, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
-| `render/` | 2B görünüm (canvas) ve portre çizimi (`people.ts: drawPortrait`) |
+| `render/` | Piksel üretimi ve sahne: `pix.ts`, `font.ts`, `folk.ts`, `things.ts`, `buildings.ts`, `ground.ts`, `renderer.ts`, `palette.ts` |
 | `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `index.html`, `styles.css` |
 | `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `selvili.test.ts`, `mood.test.ts` |
 

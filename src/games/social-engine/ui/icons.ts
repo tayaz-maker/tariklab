@@ -1,5 +1,6 @@
 // The game's icons, sixteen pixels square, drawn on the same grids as everything else in Daramcık.
-import { Pix, dk, hex, lt, type Ink } from "../render/pix.ts";
+import { CLEAR, OUT, Pix, dk, hex, lt, type Ink } from "../render/pix.ts";
+import { word } from "../render/font.ts";
 
 const C = { cream: hex("#fff2d0"), gold: hex("#ffc93f"), pink: hex("#ff4fa3"), red: hex("#f2445a"), cyan: hex("#4fe3e0"), blue: hex("#4a8dff"), green: hex("#5fd07a"), violet: hex("#8d63ea"), brown: hex("#a8693c"), grey: hex("#a79fc4"), skin: hex("#eeb48a"), ink: hex("#241640") };
 
@@ -155,4 +156,29 @@ export function paintIcons(root: ParentNode): void {
     el.style.backgroundImage = `url(${iconUrl(el.dataset.i!)})`;
     el.removeAttribute("data-i");
   });
+}
+
+/** The game's name, in the lettering of its own shop signs: lit from above, burning pink at the foot. */
+export function logo(cv: HTMLCanvasElement): void {
+  const lines = ["SOCIAL", "ENGINE"].map((t) => word(t, 1, CLEAR, 1)),
+    w = Math.max(...lines.map((l) => l.w)) * 2,
+    g = new Pix(w, 46),
+    ramp = ["#ffffff", "#fff2d0", "#ffe08a", "#ffc93f", "#ffa23c", "#ff7a5a", "#ff5f8f", "#ff4fa3"].map(hex);
+  lines.forEach((l, i) => {
+    const y0 = 1 + i * 20;
+    for (const [dy, deep] of [[4, true], [3, true], [2, true], [1, true], [0, false]] as [number, boolean][])
+      for (let y = 0; y < l.h * 2; y++)
+        for (let x = 0; x < l.w * 2; x++) if (l.at(x >> 1, y >> 1) !== CLEAR) g.p(x - 1, y0 + y + dy, deep ? hex(dy > 2 ? "#5a1f6a" : "#a3225f") : ramp[Math.max(0, Math.min(ramp.length - 1, (y - 3) >> 1))]);
+  });
+  g.line(OUT, true);
+  cv.width = g.w;
+  cv.height = g.h;
+  cv.getContext("2d")!.drawImage(g.canvas(), 0, 0);
+  const fit = (): void => {
+    const k = Math.max(3, Math.min(8, Math.floor(Math.min(window.innerWidth * (window.innerWidth < 860 ? 0.8 : 0.42), window.innerHeight * 0.72) / g.w)));
+    cv.style.width = `${g.w * k}px`;
+    cv.style.height = `${g.h * k}px`;
+  };
+  fit();
+  window.addEventListener("resize", fit);
 }

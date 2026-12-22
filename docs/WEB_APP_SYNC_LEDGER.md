@@ -2463,3 +2463,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Fixed:** W/A/S/D walked diagonally (a leftover of the old isometric view); walking to a cramped spot never ended; the Thursday meeting was held on Fridays; goods in the back room no longer carry quantities or methods in their names.
 - **Proof:** `scripts/social-engine/phone.mjs` (run by the bot) measures every screen at six phone sizes; `node scripts/social-engine/bot.mjs`.
 - Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: a real pixel-art street (upgrade, stage B)
+
+- **What:** the drawing layer of `/oyna/social-engine` is rewritten; rules, saves, controls and the address are unchanged.
+- **Look:** people, houses, trees, furniture, the tram and the ferry are drawn pixel by pixel with a dark outline, one light from the upper left and small palettes, made once and stamped from a cache. Every building has its own colour, one large sign in a Turkish pixel alphabet and a marked entrance; signs never overlap.
+- **Light:** warm days, violet nights with neon; shop windows and signs keep their own light. Indoors the street darkens and the room fills the screen. The player has a bright outline and an arrow in every light.
+- **Speed:** on a machine without a graphics card the desktop frame went from 39 to 17 ms, and from 170 to 35 ms with a four-times slower CPU.
+- **Proof:** `tests/picture.test.ts`; the bot checks that the page canvas really is whole pixels.
+- Native follow-up: no.

@@ -152,13 +152,18 @@ export async function phoneChecks(browser, base, out) {
   const who = await se(() => {
     const w = window.__se.world(),
       n = w.npcs.find((q) => !q.hidden && q.pi >= q.path.length && q.x > 18 && q.x < 40 && q.y > 13 && q.y < 24) ?? w.npcs.find((q) => q.id === "ilyas");
-    n.hidden = false;
+    n.hidden = null;
+    n.act = { type: "idle", until: window.__se.minute() + 40 }; // standing about, not on the way somewhere
     n.x = 27.5; n.y = 21.5; n.path = []; n.pi = 0;
     w.player.x = 24.5; w.player.y = 21.5;
     return { id: n.id, x: n.x, y: n.y };
   });
   await page.waitForTimeout(900);
-  const spot = await se((n) => window.__se.toScreen(n.x, n.y), who);
+  // (neighbours have lives of their own: look where this one is at the moment of the tap)
+  const spot = await se((id) => {
+    const n = window.__se.world().npcs.find((q) => q.id === id);
+    return window.__se.toScreen(n.x, n.y);
+  }, who.id);
   await page.touchscreen.tap(spot[0], spot[1] - 34);
   await page.waitForSelector("#talk:not([hidden])", { timeout: 9000 });
   await look("conversation");
@@ -173,15 +178,20 @@ export async function phoneChecks(browser, base, out) {
     p.y = 11.5;
   });
   await page.waitForTimeout(700);
+  // (the corner map opens the big one; indoors it makes room for the room, and the bar's button does the same)
+  await page.tap("#mini-open");
+  await page.waitForSelector("#city");
+  await page.screenshot({ path: join(out, "phone-map.png") });
+  await page.tap("#panel .x");
+  await page.waitForTimeout(300);
   const front = await se(() => window.__se.toScreen(23.2, 8.7));
   await page.touchscreen.tap(front[0], front[1]);
   await page.waitForFunction(() => window.__se.venue() === "bakkal", null, { timeout: 9000 });
 
-  // ---- the map opens from the corner; a place on it is somewhere to walk ----
+  // ---- a place on the map is somewhere to walk ----
   await page.waitForTimeout(400);
-  await page.tap("#mini-open");
+  await page.tap('.keys button[data-key="KeyM"]');
   await page.waitForSelector("#city");
-  await page.screenshot({ path: join(out, "phone-map.png") });
   await page.locator('[data-place="cay"]').tap();
   await se(() => window.__se.speed(4));
   await page.waitForFunction(() => window.__se.venue() === "cay", null, { timeout: 30000 });

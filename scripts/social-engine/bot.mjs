@@ -75,6 +75,40 @@ try {
     await page.screenshot({ path: join(out, `title-${w}.png`) });
     await newGame(page);
     await page.waitForTimeout(2500);
+    // pixel art: at rest a picture pixel is a whole number of the screen's, and almost every one of them is one flat
+    // colour (the few that are not lie under lettering)
+    const grid = await se(page, () => {
+      const g = window.__se.grid(),
+        c = document.getElementById("view"),
+        d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+      let flat = 0,
+        all = 0;
+      for (let y = g.y; y + g.k <= c.height; y += g.k)
+        for (let x = g.x; x + g.k <= c.width; x += g.k) {
+          const o = (y * c.width + x) * 4;
+          let same = true;
+          for (let j = 0; j < g.k && same; j++)
+            for (let i = 0; i < g.k; i++) {
+              const q = ((y + j) * c.width + x + i) * 4;
+              if (d[q] !== d[o] || d[q + 1] !== d[o + 1] || d[q + 2] !== d[o + 2]) {
+                same = false;
+                break;
+              }
+            }
+          all++;
+          if (same) flat++;
+        }
+      return { k: g.k, flat: flat / all };
+    });
+    assert.ok(Number.isInteger(grid.k) && grid.k >= 2, `a picture pixel is a whole number of screen pixels (${grid.k})`);
+    assert.ok(grid.flat > 0.985, `the picture keeps its pixels at ${w}px (${(grid.flat * 100).toFixed(1)}% flat)`);
+    // out on the main street: people, shops, the tram line
+    await se(page, () => {
+      const p = window.__se.world().player;
+      p.x = 24.5;
+      p.y = 11.3;
+    });
+    await page.waitForTimeout(1500);
     const layout = await se(page, () => {
       const off = [...document.querySelectorAll("#hud .card, #hud .keys, #hud .feed, #hud .zoom")].filter((e) => {
         const r = e.getBoundingClientRect();
