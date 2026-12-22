@@ -1248,6 +1248,7 @@
   "v2.harita.kipAd.arazi": "Teren",
   "v2.harita.kipAciklama.arazi": "Teren prowincji: równina, wybrzeże lub góry. W górach przewagę ma obrońca.",
   "harita.notBaslik": "Granice są przybliżone",
+  "harita.araziKaynagi": "Teren namalowano na podstawie prawdziwych danych: Copernicus EU-DEM (Unia Europejska), SRTM i GMTED2010 (Służba Geologiczna USA), ETOPO1 (NOAA), austriacki DGM (offene Daten Österreichs), Natural Earth; ©︎ projekt ESA WorldCover / zawiera zmodyfikowane dane Copernicus Sentinel (2021) przetworzone przez konsorcjum ESA WorldCover, CC BY 4.0.",
   "harita.lejant.devlet": "Granica państwa: gruba ciemna linia; barwa ciemnieje wzdłuż granicy",
   "harita.lejant.ic": "Granica wewnętrzna: między prowincjami tego samego pana, cienka",
   "harita.lejant.altin": "Złota linia: granica twoich ziem",

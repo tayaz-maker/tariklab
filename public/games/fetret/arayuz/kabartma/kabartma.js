@@ -16,6 +16,7 @@ import { maketleriKur } from "./maket.js";
 const EN_COK_DOSEME = 64; // bellekte tutulan ışık döşemesi (512x512 gri, küçülmeleriyle 350 KB)
 const EN_COK_ISTEK = 6; // aynı anda inen döşeme
 const GECIS_MS = 220; // yeni inen döşeme bu sürede belirir
+const BOYA_GECIS_MS = 480; // el değiştiren ilin (ya da değişen kipin) boyası bu sürede eskisinden yenisine geçer
 const IZGARA = 48; // arazi yaması: kenar başına dörtgen
 const KENAR_YARICAP = 15; // sınırdan içeri koyulaşan boyanın genişliği (birim)
 const YAZILIM = /swiftshader|llvmpipe|softpipe|software|basic render/i;
@@ -120,7 +121,7 @@ async function resimAl(url) {
  */
 export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = () => {}, uyandir = () => {} }) {
   const yogun = (window.devicePixelRatio || 1) >= 1.75;
-  const gl = kanvas.getContext("webgl2", { alpha: false, antialias: !yogun, depth: true, stencil: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !zorla });
+  const gl = kanvas.getContext("webgl2", { alpha: false, antialias: !yogun, depth: true, stencil: true, failIfMajorPerformanceCaveat: !zorla });
   if (!gl) throw new Error("WebGL2 yok");
   const bilgi = gl.getExtension("WEBGL_debug_renderer_info");
   const surucu = String(gl.getParameter(bilgi ? bilgi.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
@@ -254,6 +255,9 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   gl.generateMipmap(gl.TEXTURE_2D);
   if (enAniso > 1) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, enAniso);
 
+  // Kurulum birkaç görevdir: tarayıcı aralarda dokunuşa ve kareye cevap verir.
+  const ara = () => new Promise((tamam) => setTimeout(tamam, 0));
+  await ara();
   // Dalga ve pürüz dokusu: kenarları birleşen gürültü (kırmızı ve yeşil eğim, mavi değer).
   const tDalga = (() => {
     const n = 256;
@@ -314,6 +318,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   };
 
   // ---------------------------------------------------------------- geometri
+  await ara();
   const kimlikler = [...Object.keys(H.iller), ...Object.keys(H.ulkeler), ...H.adalar.map((a, i) => `ada:${i}`)];
   const no = Object.fromEntries(kimlikler.map((k, i) => [k, i]));
   const bolgeHalkalari = {};
@@ -350,6 +355,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   const golHalkalari = halkalar(V.goller);
   const golDolgu = dolgu([[0, golHalkalari]]);
 
+  await ara();
   /** Çizgi takımı: parçalar tek tamponda; her çizginin aralığı `aralik[i] = [ilk, sayı]`. */
   const kose = tampon(new Float32Array([0, -1, 1, -1, 0, 1, 1, 1]));
   const cizgiTakimi = (cizgiler) => {
@@ -396,6 +402,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   const sinirNoktalari = H.sinirlar.map((s) => halkalar(s.yol)[0]);
   const sinirCizgi = cizgiTakimi(sinirNoktalari.map((noktalar) => ({ noktalar })));
   const bolgeCizgi = cizgiTakimi(kimlikler.map((k) => ({ noktalar: [].concat(...bolgeHalkalari[k].map((h) => [...h, h[0]])), atla: null })));
+  await ara();
   // Sınırın hangi yanında `a` bölgesi var? Orta parçanın solundaki nokta a'nın içindeyse +1 (soyut: ekranda y aşağı).
   const sinirYani = H.sinirlar.map((s, i) => {
     const n = sinirNoktalari[i];
@@ -426,6 +433,8 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     gl.bindVertexArray(null);
     return { v, n: u.length };
   })();
+
+  if (olu) throw new Error("bağlam yitti");
 
   // ---------------------------------------------------------------- hedef dokular
   const hedefKur = ({ ornek = 0 } = {}) => ({ w: 0, h: 0, t: null, f: gl.createFramebuffer(), ornek, rf: ornek ? gl.createFramebuffer() : null, r: null });
@@ -473,7 +482,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
 
   // ---------------------------------------------------------------- durum
   let [W, Y, dpr] = [1, 1, 1];
-  const ayar = { egim: true, su: true, mevsim: true, maket: true };
+  const ayar = { egim: true, su: true, mevsim: true, maket: true, gecis: true };
   let M = { boyalar: {}, sinirlar: [], cerceveler: [], dogal: 0 };
   let boyaKirli = true; // boya dokusu yeniden çizilmeli
   let kenarKirli = true;
@@ -487,19 +496,46 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   let kirli = true;
   const KARE = { cizim: 0, boya: 0 };
 
+  let gecis = null; // süren boya geçişi: { bas, son, t0 }
+  function paletYukle() {
+    gl.bindTexture(gl.TEXTURE_2D, tPalet);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 2, gl.RGBA, gl.UNSIGNED_BYTE, palet);
+    boyaKirli = kirli = true;
+  }
+  /** Boya geçişinin bir adımı: renk ve güç yumuşar, desen yarı yolda değişir. */
+  function paletAdimi(t) {
+    if (!gecis) return;
+    const u = Math.min(1, Math.max(0, (t - gecis.t0) / BOYA_GECIS_MS));
+    const e = u * u * (3 - 2 * u);
+    const { bas, son } = gecis;
+    for (let i = 0; i < 1024; i += 4) {
+      const [a0, a1] = [bas[i + 3], son[i + 3]];
+      for (let k = 0; k < 3; k++) palet[i + k] = !a0 ? son[i + k] : !a1 ? bas[i + k] : bas[i + k] + (son[i + k] - bas[i + k]) * e;
+      palet[i + 3] = a0 + (a1 - a0) * e;
+    }
+    palet.set((u < 0.5 ? bas : son).subarray(1024), 1024);
+    if (u >= 1) gecis = null;
+    paletYukle();
+  }
+
   /** Güçlerin boyası ve sınırlar. boyalar: { bölge: { r: [r,g,b], g: 0-1, desen?: 1|2, r2?: [r,g,b] } };
    *  sinirlar: H.sinirlar ile aynı sırada { tur: "ic"|"iddia"|"devlet", yaklasik, altin: 0|1|-1 }; cerceveler: [{ bolge, tur }]. */
   function siyasi(m) {
     const oncekiKenar = JSON.stringify(M.sinirlar.map((s) => s.tur));
+    const ilk = !Object.keys(M.boyalar).length;
     M = m;
-    palet.fill(0);
+    const yeni = new Uint8Array(palet.length);
     for (const [k, b] of Object.entries(m.boyalar)) {
       const i = no[k] * 4;
-      palet.set([b.r[0], b.r[1], b.r[2], Math.round(b.g * 255)], i);
-      if (b.desen) palet.set([b.r2[0], b.r2[1], b.r2[2], b.desen], 256 * 4 + i);
+      yeni.set([b.r[0], b.r[1], b.r[2], Math.round(b.g * 255)], i);
+      if (b.desen) yeni.set([b.r2[0], b.r2[1], b.r2[2], b.desen], 256 * 4 + i);
     }
-    gl.bindTexture(gl.TEXTURE_2D, tPalet);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 2, gl.RGBA, gl.UNSIGNED_BYTE, palet);
+    const son = gecis?.son ?? palet;
+    if (ilk || !ayar.gecis) {
+      gecis = null;
+      palet.set(yeni);
+      paletYukle();
+    } else if (yeni.some((x, i) => x !== son[i])) gecis = { bas: palet.slice(), son: yeni, t0: performance.now() };
     if (JSON.stringify(m.sinirlar.map((s) => s.tur)) !== oncekiKenar) kenarKirli = true;
     boyaKirli = kirli = true;
   }
@@ -1074,6 +1110,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   function ciz(v, t, { durgun = true } = {}) {
     if (olu) return { surer: false };
     kam = kameraOf(v);
+    paletAdimi(t);
     if (kenarKirli) kenarCiz();
     boyaCiz(durgun);
     if (cerceveKirli) cerceveCiz();
@@ -1094,6 +1131,8 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     gl.uniform4fv(u.uSayfa, SAYFA);
     gl.uniform1f(u.uKat, kat);
     gl.uniform4f(u.uBolge, bolge.x, bolge.y, bolge.w, bolge.h);
+    gl.uniform1f(u.uPus, kam.s > 0.02 ? 1 / kam.D : 0);
+    gl.uniform1f(u.uPusGuc, 0.24 * Math.min(1, kam.s / 0.7));
     gl.uniform4f(u.uGorunum, 0.84, 0.95, kam.olc, M.dogal ?? 0);
     const duzey = (birimPiksel) => Math.max(0, Math.log2(birimPiksel / (kam.olc * dpr)));
     // Dalga dokusu ekranda sabit boydadır (256 pikselin karosu ~96-192 CSS pikseli).
@@ -1137,7 +1176,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     gl.bindVertexArray(null);
     KARE.cizim++;
     kirli = false;
-    return { surer: gecisVar || inen > 0 || eksik > 0 };
+    return { surer: gecisVar || Boolean(gecis) || inen > 0 || eksik > 0 };
   }
 
   return {

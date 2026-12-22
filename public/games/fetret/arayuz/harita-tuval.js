@@ -275,6 +275,10 @@ const KABARTMA_UYGUN = kabartmaUygunMu();
 const kabartmaModulleri = () => Promise.all([import("./kabartma/kabartma.js"), import("./kabartma/sahne.js"), import("./kabartma/model.js")]);
 if (KABARTMA_UYGUN && gorunumAyari.kabartma) kabartmaModulleri().catch(() => {});
 
+/** Sekme yeniden görününce kare isteyen harita (tek dinleyici: yeni oyunlarda dinleyici birikmez). */
+let gorunurOlunca = null;
+document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && gorunurOlunca?.());
+
 const DAR_EKRAN = 900;
 /**
  * Güçler listesi, harita bölmesi bu ölçülerden küçükse kapalı başlar (başlığına dokununca açılır). Ölçü pencerenin
@@ -404,6 +408,7 @@ function notKur(H) {
           ]),
         ),
       );
+    govde.append(hEl("p", { className: "h3-arazi-kaynagi", textContent: t("harita.araziKaynagi") }));
   });
   return not;
 }
@@ -3705,6 +3710,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       KS.cerceveler(cerceveListesi());
     }
     KB.karVer(kabartmaModeli.karPayi(canli.gun));
+    KB.ayar.gecis = !az;
     // Yoldaki ordular: yolları araziye serilir, askerleri günün payıyla yürür.
     const gun = z?.gun ?? canli.gun;
     const pay = (y) => Math.max(0, Math.min(1, (gun - y.cikis) / (y.varis - y.cikis)));
@@ -3719,7 +3725,10 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         return { tur: "asker", x, y: yy, don, boy: 6.6, renk: kayan(y.p), evre: 0.3 };
       }),
     );
+    const tanit = globalThis.__kbTani; // ölçüm betiği açar: karenin ana iş parçacığındaki süreleri
+    const t1 = tanit ? performance.now() : 0;
     const { surer } = KS.kare(g, t, { durgun: !oynak, kutular: kb.kutular, W, Y });
+    if (tanit) tanit.push({ oynak, model: Math.round((t1 - t) * 10) / 10, kare: Math.round((performance.now() - t1) * 10) / 10 });
     kb.surer = surer;
     // Üstteki canlı tuval: yürüyenlerin kalkanları, savaş ve fetih efektleri, kuşatma nabzı.
     const doluluk = canli.yuruyus.length > 0 || canli.efekt.length > 0 || (akiyor && !az && canli.kusatma.length > 0);
@@ -3796,7 +3805,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       KB = KS = kabartmaModeli = kabartmaTuvali = null;
       kok.dataset.cizim = "duz";
       kok.dataset.kabartmaHata = String(hata?.message ?? hata).slice(0, 160);
-      if (KABARTMA_ZORLA) console.error("kabartma haritası açılmadı:", hata);
+      if (KABARTMA_ZORLA && nesil === kb.nesil) console.error("kabartma haritası açılmadı:", hata);
     } finally {
       clearTimeout(sure);
       kb.aciliyor = kb.bekle = false;
@@ -3828,7 +3837,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     kabartmaBirak();
     if (++kb.deneme <= 3) setTimeout(() => kok.isConnected && gorunumAyari.kabartma && kabartmayiAc(), 1500);
   }
-  document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && kok.isConnected && iste());
+  const uyan = () => kok.isConnected && iste();
+  gorunurOlunca = uyan;
 
   // ---------------------------------------------------------------- yazı tipi ve ilk resimler
   const ilkResimler = [T.atlas.dosya, ...isaretler.flatMap((i) => (i.dosya ? [i.dosya] : []))];
@@ -3936,7 +3946,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   /** Testler ve görüntü betikleri için: görünümü geçişsiz verir ({ x, y, w }: orta nokta ve genişlik). */
   kok.__git = ({ x, y, w }) => gorunumVer({ x: x - w / 2, y: y - (w * gh) / gw / 2, w, h: (w * gh) / gw }, { hareket: false });
 
-  /** Testler için: harita noktası ↔ haritanın köşesine göre ekran pikseli. */
+  /** Testler için: harita noktası / haritanın köşesine göre ekran pikseli. */
   kok.__yer = (x, y) => {
     const { olc, bx, by } = yerlesim();
     return KB ? KB.ekran(x, y, g).slice(0, 2) : [bx + (x - g.x) * olc, by + (y - g.y) * olc];
@@ -4014,6 +4024,15 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     zamanDegisti: () => {
       canli.kirli = true;
       canliIste();
+    },
+    /** Harita sayfadan kalkıyor (yeni oyun): ekran kartı belleği ve gözlemci bırakılır. */
+    birak: () => {
+      kb.nesil++;
+      gozlem.disconnect();
+      cancelAnimationFrame(kareId);
+      KB?.birak();
+      KB = KS = kabartmaModeli = null;
+      if (gorunurOlunca === uyan) gorunurOlunca = null;
     },
     /** Görünüm ayarları: { uygun: kabartma bu aygıtta açılabilir mi, acik: şu an kabartma mı çiziliyor, ayar }. */
     gorunum: () => ({ uygun: KABARTMA_UYGUN, acik: Boolean(KB), ayar: { ...gorunumAyari } }),

@@ -92,7 +92,7 @@ export function modelKur(B) {
         // Bütün haritanın küçük ekrana sığdığı görünümde yalnız payitahtların noktası kalır.
         const enUzak = i.vinyet === "sehir" ? Math.max(bas, 0.6) : bas;
         ekle({ ...i, kutu }, "sehir", `sehir|${i.il ?? i.baskent ?? "istanbul"}|${i.vinyet}|${i.r}|${rozet ? i.kale : 0}|${i.atlasHazir}`, {
-          bas,
+          bas: enUzak,
           kutu,
           maketsiz: !rozet,
           sec: i.il ? { il: i.il } : i.istanbul ? { ulke: "bizans" } : i.baskent ? { ulke: i.baskent } : null,

@@ -35,15 +35,20 @@ export const ARAZI_VS = `${BAS}${YUKSEKLIK}
 layout(location = 0) in vec2 aI;
 uniform vec4 uKare;
 uniform mat4 uPV;
+uniform float uPus; // eğik bakışta uzağın pusu (0: kuşbakışı); 1 / kameranın bakılan yere uzaklığı ile ölçeklenir
 out vec2 vM;
+out float vPus;
 void main() {
   vM = uKare.xy + aI * uKare.zw;
   gl_Position = uPV * vec4(vM, yukseklik(vM), 1.0);
+  vPus = uPus > 0.0 ? smoothstep(1.02, 1.36, gl_Position.w * uPus) : 0.0;
 }`;
 
 export const ARAZI_FS = `${BAS}${RENK}
 in vec2 vM;
+in float vPus;
 out vec4 o;
+uniform float uPusGuc;
 uniform vec4 uSayfa;
 uniform vec4 uIsikKare; // bağlı ışık döşemesinin harita kutusu
 uniform vec4 uBolge;
@@ -165,6 +170,9 @@ void main() {
     r = mix(r, murekkep, var.r * (1.0 - smoothstep(2.4, 3.3, d.r)) * 0.9);
     r = mix(r, vec3(1.0, 0.655, 0.155), var.r * (1.0 - smoothstep(1.2, 2.0, d.r)));
   }
+
+  // --- eğik bakışta uzak hafif puslanır: derinlik
+  r = mix(r, vec3(0.360, 0.470, 0.560), vPus * uPusGuc);
 
   // --- sayfanın kenarı masaya söner
   vec2 u = max(max(-vM, vM - vec2(1200.0, 900.0)) - vec2(55.0, 28.0), 0.0) / vec2(140.0, 88.0);

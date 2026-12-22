@@ -546,7 +546,10 @@ try {
           for (let j = 1; j < 12; j++)
             for (let i = 1; i < 12; i++) {
               const [mx, my] = [a + ((c - a) * i) / 12, b + ((d - b) * j) / 12];
-              if (!ctx.isPointInPath(capa.__geo.yol, mx, my)) continue;
+              // Sınıra yapışık nokta olmasın: tıklamanın koordinatı tam piksele yuvarlanır.
+              const pay = 3 / olc;
+              const icte = (px, py) => ctx.isPointInPath(capa.__geo.yol, mx + px, my + py);
+              if (!icte(0, 0) || !icte(pay, 0) || !icte(-pay, 0) || !icte(0, pay) || !icte(0, -pay)) continue;
               const [ex, ey] = [kx + bx + (mx - x) * olc, ky + by + (my - y) * olc];
               if (ex < kx + 4 || ey < ky + 4 || ex > kx + W - 4 || ey > ky + Y - 4) continue;
               if (document.elementFromPoint(ex, ey) === kok) return [ex, ey];
@@ -853,12 +856,12 @@ try {
     const katman = await sayfa.evaluate(() => {
       const kok = document.querySelector(".harita-tuval");
       const boy = (sec) => [...kok.querySelectorAll(sec)].map((c) => c.width * c.height);
-      return { siyasi: boy(".ht-siyasi canvas"), kaba: boy(".ht-kaba canvas"), ust: boy(".ht-ust canvas"), karisim: getComputedStyle(kok.querySelector(".ht-siyasi-kap")).mixBlendMode, doseme: kok.querySelectorAll(".ht-duzey img").length };
+      return { siyasi: boy(".ht-siyasi canvas"), kaba: boy(".ht-kaba canvas"), ust: boy(".ht-ust canvas"), saydamlik: Number(getComputedStyle(kok.querySelector(".ht-siyasi-kap")).opacity), doseme: kok.querySelectorAll(".ht-duzey img").length };
     });
     assert.ok(katman.siyasi.length >= 2 && katman.siyasi.every((p) => p <= 0.95e6), `siyasi katman parçaları: ${katman.siyasi}`);
     assert.equal(katman.kaba.length, 1, "kaba siyasi katman");
     assert.equal(katman.ust.length, 1, "üst katman");
-    assert.equal(katman.karisim, "multiply", "siyasi boya döşemelerle çarpılır");
+    assert.ok(katman.saydamlik > 0.6 && katman.saydamlik < 0.95, `siyasi boya arazinin üstüne yarı saydam serilir (${katman.saydamlik})`);
     assert.ok(katman.doseme > 0 && katman.doseme <= 48, `bellekteki döşeme sayısı ${katman.doseme}`);
     const dom = await sayfa.evaluate(() => document.querySelectorAll('[data-is="harita"] *').length);
     assert.ok(dom <= DOM_BUTCESI, `telefonda harita DOM öğesi ${dom} (bütçe ${DOM_BUTCESI})`);

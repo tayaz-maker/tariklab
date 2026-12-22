@@ -270,7 +270,8 @@ export function sahneKur(KB, B) {
     const l = [];
     const ekle = (tur, metin, [x, y], bas, oncelik, { boy = 11.5, renk = "#f3ead2", yari = 3, belirsiz = false, maket = 0 } = {}) =>
       l.push({ tur, metin, x, y, bas, son: 99, oncelik, yari, maket, ...yaziTabelasi(`${tur}|${x}`, [[metin, SEHIR(boy), boy, renk]], belirsiz) });
-    for (const a of H.adalar) if (a.etiket) ekle("ada", B.adCevir(a.ad), a.etiket, 1.15, 6, { belirsiz: Boolean(a.belirsiz) });
+    const baskentAdlari = new Set(Object.values(G.GUC).map((g) => g.baskent?.yeni && g.baskent.ad));
+    for (const a of H.adalar) if (a.etiket && !baskentAdlari.has(a.ad)) ekle("ada", B.adCevir(a.ad), a.etiket, 1.15, 6, { belirsiz: Boolean(a.belirsiz) });
     for (const [id, g] of Object.entries(G.GUC)) if (id !== "bizans" && g.baskent?.yeni) ekle("baskent", B.adCevir(g.baskent.ad), g.baskent.nokta, 1.05, 4.5, { boy: 12, yari: 5, maket: 6.5 });
     // Adı zaten yazılan yer (il, merkez şehir, ada) liman ya da yer diye bir daha yazılmaz.
     const yazili = new Set([...iller.flatMap((id) => [H.iller[id].sehir?.ad, H.iller[id].merkez?.ad, veri.bolge[id].kisa]), ...H.adalar.map((a) => a.ad), "İstanbul"].filter(Boolean));
