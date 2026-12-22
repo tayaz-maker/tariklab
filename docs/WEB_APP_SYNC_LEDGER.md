@@ -2453,3 +2453,14 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Screen:** on short laptop screens the window sits beside the scene, so the three evening choices are never cut off, and a room shows its picture on the left and its actions on the right. A phone held sideways gets the same layout, and the whole map fits one screen there; a room panel always opens at its top. Phone and status tabs fit one row, the support line is visible on the title screen without scrolling, pedestrians wait at the kerb.
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `araclar/gercek.js`, `araclar/tutarlilik.js` and `test/v15c.py`, `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
 - Native follow-up: no.
+
+## 2026-12-23 — ADDICTED v15.3: the result card as a moving GIF
+
+- **What:** the result card of `public/games/addicted/index.html` gains `GIF olarak paylaş / indir`: a 3.2 second seamless loop at 1080x1350 in which the ending tableau lives, the thirty night boxes light up in order, the numbers settle and the logo flickers a little. The PNG card is unchanged (compared pixel by pixel for all twelve endings).
+- **Endless night:** the same window and code make a card for a run or a record; no extra work is done unless the button is pressed.
+- **Phone:** frames are drawn in short slices, compression runs in a background worker; progress is visible and can be cancelled. Without file sharing the GIF is downloaded, and if it cannot be made the PNG stays.
+- **Size:** 0.9 to 1.5 MB for the endings, about 2.2 MB for the endless night.
+- **Third party:** gifenc 1.0.3 (MIT, Matt DesLauriers) is vendored unmodified in `src/games/addicted/kutuphane/` and embedded with its licence text; nothing is loaded from the network.
+- **Unchanged:** balance, save format, 18+ gate, support lines, silence. The card carries no dose, method or supply information.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15d.py` (window and files, in Chrome and in WebKit), `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
+- Native follow-up: no.

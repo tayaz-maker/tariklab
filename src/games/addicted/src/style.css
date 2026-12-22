@@ -810,7 +810,16 @@ body.giris .ov.sah .modal{width:min(620px,100%);background:linear-gradient(180de
 .ov.sah .mg canvas{max-height:24vh;width:auto;max-width:100%;margin:0 auto;display:block}
 .ov.sah .mg canvas.ritim,.mg canvas.ritim{width:100%;height:auto;max-height:none;max-width:620px;image-rendering:pixelated;border:0;touch-action:manipulation;cursor:pointer}
 .gmenu.uc{grid-template-columns:repeat(3,1fr);margin-top:8px}@media (max-width:560px){.gmenu.uc{grid-template-columns:1fr 1fr}.gmenu.uc>:last-child{grid-column:1/-1}}
-.kartw{text-align:center}.kartw img{width:min(100%,46vh);height:auto;display:block;margin:0 auto 10px;border:2px solid #a678ff;image-rendering:pixelated}.kartw a.ghost{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.kartw{text-align:center}.kartw img{width:min(100%,46vh);height:auto;display:block;margin:0 auto 10px;border:2px solid #a678ff;image-rendering:pixelated}.kartw a{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.gifk{margin-top:8px}.gifk>button{width:100%;margin:0}.gifk .kipucu{margin:2px 0 8px}.gmenu.tek{grid-template-columns:1fr}
+.gifk.is{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.gifk.is>button{width:auto;padding-left:16px;padding-right:16px}
+.gifb{position:relative;min-height:44px;background:#0c0620;border:2px solid #5a3a9a;overflow:hidden}.gifb i{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(90deg,#7a4ad8 0 6px,#6a3cc4 6px 8px)}
+.gifb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;text-shadow:0 1px 0 #12061e;font-variant-numeric:tabular-nums}
+/* kısa dikey ekran: resim biraz küçülür, düğmeler kaydırmadan görünür */
+@media (max-height:700px) and (orientation:portrait){.kartw img{width:min(100%,40vh)}}
+@media (max-width:400px){.gifk .gmenu>*{padding-left:2px;padding-right:2px;letter-spacing:0;font-size:12.5px}}
+/* yatay telefon: resim solda, düğmeler sağda */
+@media (max-height:480px) and (orientation:landscape){.kartw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}.kartw img{width:auto;height:calc(100vh - 84px);margin:0}.kartw .kipucu{margin:4px 0}}
 @media (max-width:600px){.dr-ust>b{display:none}}
 .gmenu .genis{grid-column:1/-1}@media (min-width:641px){.end.title .gmenu{grid-template-columns:repeat(3,1fr)}}
 .alb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}@media (max-width:760px){.alb{grid-template-columns:1fr 1fr}}
