@@ -1,5 +1,6 @@
 import pathlib, os; KOK=pathlib.Path(__file__).resolve().parents[1]; os.chdir(KOK)
 from playwright.sync_api import sync_playwright
+from ortak import sec
 url=(KOK/'dist'/'index.html').as_uri(); errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox'])
@@ -7,8 +8,8 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
     pg.goto(url); pg.wait_for_timeout(1200); pg.screenshot(path='test/e0_18.png')
     pg.click('#ov.on [data-x=evet]'); pg.wait_for_timeout(400)
-    pg.click('[data-a=yeni]'); pg.click('#ov.on [data-k=sokak]'); pg.wait_for_timeout(150); pg.click('#ov.on [data-m=kokain]'); pg.locator('#ov.on [data-h]').first.click(); pg.wait_for_timeout(200)
-    pg.fill('#kad','Deneme'); pg.click('#ov.on [data-g=muzisyen]'); pg.click('#ov.on [data-hi=okur]'); pg.click('#ov.on [data-hk=kaygili]'); pg.click('#ov.on [data-x=basla]'); pg.wait_for_timeout(300)
+    pg.click('[data-a=yeni]'); sec(pg, '[data-m=kokain]'); sec(pg, '[data-h]'); pg.wait_for_timeout(200)
+    pg.fill('#kad','Deneme'); sec(pg, '[data-g=muzisyen]'); pg.click('#ov.on [data-hi=okur]'); pg.click('#ov.on [data-hk=kaygili]'); pg.click('#ov.on [data-x=basla]'); pg.wait_for_timeout(300)
     for i in range(40):
         if not pg.locator('#ov.on').count(): break
         bt=pg.locator('#ov.on [data-a=gunbasla]'); (bt if bt.count() else pg.locator('#ov.on button').first).click(); pg.wait_for_timeout(150)

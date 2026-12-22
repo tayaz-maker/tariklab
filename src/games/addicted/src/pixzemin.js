@@ -41,7 +41,7 @@
         let col = grout ? PAg : PA[Math.floor(R(bx * 11.1 + band * 5.3) * 3)];
         if (!grout && (y & 7) === 1) col = PAi;
         put(x, y, col);
-      } else if (v === G.PARK || v === G.AGAC || ((v === G.CIM || v === G.ENGEL) && bahce(tx, ty))) {
+      } else if (v === G.PARK || v === G.SU || v === G.AGAC || ((v === G.CIM || v === G.ENGEL) && bahce(tx, ty))) {
         let col = CI[Math.floor(lf(x, y, 3) * 4)];
         if (n > 0.93) col = CIi; else if (n < 0.04) col = CIk;
         if (R(x * 3.3 + (y + 1) * 7.7) > 0.93) col = CIi;
@@ -51,8 +51,7 @@
         if (lf(x, y, 9, 3) < 0.15) col = SOk;
         if (n > 0.985) col = SOy;
         put(x, y, col);
-      } else if (v === G.SU) put(x, y, SU);
-      else if (v === G.BINA) put(x, y, BI);
+      } else if (v === G.BINA) put(x, y, BI);
       else {
         const lx = x & 15, ly = y & 15;
         let col = lx === 0 || ly === 0 ? BEg : BE[Math.floor(lf(x, y, 8) * 3)];

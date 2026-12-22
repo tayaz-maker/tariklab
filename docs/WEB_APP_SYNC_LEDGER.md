@@ -2407,3 +2407,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Left out:** build output. Machine-specific paths in the test tools became relative.
 - **Config:** the folder is excluded from `tsc` and ESLint so the source stays byte-for-byte.
 - Native follow-up: no.
+
+## 2026-12-22 — ADDICTED v15: a stage for every moment, a real-time duel, a character select screen
+
+- **What:** `public/games/addicted/index.html` is rebuilt from `src/games/addicted/`. Resisting is now a real-time duel (dodge the words of tonight's excuse, collect breaths, answer) instead of the hold-to-balance bar; 13 excuses attack with their own pattern, three trial nights have phases, `Sakin` slows it without a penalty, skipping still gives x0.80. Evenings, mornings, nights, all 71 events, conversations, rhythm jobs and 12 endings play on full-screen pixel scenes. New title screen, a five-shot opening film, week cards, an endless duel with a local record, an album of endings, a shareable result card, a copyable feedback text, four new achievements.
+- **Character creation** is four short steps on a live stage: a roster of eleven faces, a scene per goal, an outfit and a place per background, a mirror for the traits. The evening decision fits one screen on phones.
+- **Neighbourhood:** day palette, sun shadows, snow, puddles and reflections; as craving rises the world loses colour while lit signs keep theirs.
+- **Unchanged:** safety line (no dosing, method or supply information; support lines stay), 18+ gate, silent build, balance scale of the duel result (0.6 to 1.4), save keys. Saves from v14 continue. New optional local keys: `addicted_film`, `addicted_duello`, `addicted_sakin`, `addicted_rekor`.
+- **Art:** everything is drawn in code by this game; no external assets, no network calls.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` (38 checks: content audit, 440 random games, 66 v14 saves continued, duel balance with three bots, 31 browser runs on desktop and phone sizes, frame rate), `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
+- Native follow-up: no.

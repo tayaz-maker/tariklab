@@ -1,5 +1,6 @@
 import pathlib, os; KOK=pathlib.Path(__file__).resolve().parents[1]; os.chdir(KOK)
 from playwright.sync_api import sync_playwright
+from ortak import sec
 import sys
 url=(KOK/'dist'/'index.html').as_uri(); errs=[]
 W,H=(int(sys.argv[1]),int(sys.argv[2])) if len(sys.argv)>2 else (1440,900)
@@ -8,9 +9,9 @@ with sync_playwright() as p:
     mob=W<600
     pg=b.new_page(viewport={'width':W,'height':H},device_scale_factor=2 if mob else 1,is_mobile=mob,has_touch=mob)
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-    pg.add_init_script("try{localStorage.setItem('addicted_18','1')}catch(e){}"); pg.goto(url); pg.wait_for_timeout(1000)
-    pg.click('[data-a=yeni]'); pg.click('#ov.on [data-m=alkol]'); pg.locator('#ov.on [data-h]').first.click(); pg.wait_for_timeout(200)
-    pg.click('#ov.on [data-g=muzisyen]'); pg.click('#ov.on [data-hi=okur]'); pg.click('#ov.on [data-hk=kaygili]'); pg.click('#ov.on [data-x=basla]'); pg.wait_for_timeout(300)
+    pg.add_init_script("try{localStorage.setItem('addicted_18','1');localStorage.setItem('addicted_film','1')}catch(e){}"); pg.goto(url); pg.wait_for_timeout(1000)
+    pg.click('[data-a=yeni]'); sec(pg, '[data-m=alkol]'); sec(pg, '[data-h]'); pg.wait_for_timeout(200)
+    sec(pg, '[data-g=muzisyen]'); pg.click('#ov.on [data-hi=okur]'); pg.click('#ov.on [data-hk=kaygili]'); pg.click('#ov.on [data-x=basla]'); pg.wait_for_timeout(300)
     for i in range(40):
         if not pg.locator('#ov.on').count(): break
         bt=pg.locator('#ov.on [data-a=gunbasla]'); (bt if bt.count() else pg.locator('#ov.on button').first).click(); pg.wait_for_timeout(150)

@@ -1,6 +1,7 @@
 import pathlib, os; KOK=pathlib.Path(__file__).resolve().parents[1]; os.chdir(KOK)
 import sys, random
 from playwright.sync_api import sync_playwright
+from ortak import sec
 url = (KOK/'dist'/'index.html').as_uri()
 errs = []
 strategy = sys.argv[1] if len(sys.argv) > 1 else 'mix'
@@ -10,15 +11,13 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 1440, 'height': 900})
     pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))
     pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
-    pg.add_init_script("try{localStorage.setItem('addicted_18','1')}catch(e){}"); pg.goto(url)
+    pg.add_init_script("try{localStorage.setItem('addicted_18','1');localStorage.setItem('addicted_film','1')}catch(e){}"); pg.goto(url)
     pg.wait_for_timeout(300)
     if shots: pg.screenshot(path='test/01_intro.png')
     pg.click('[data-a=yeni]')
     madde = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith('--') else 'esrar'
     if shots: pg.wait_for_timeout(300); pg.screenshot(path='test/11_madde.png')
-    kat = pg.evaluate(f"(window.ADX.IC.MADDELER['{madde}'].kat)||'sokak'")
-    pg.click(f'#ov.on [data-k={kat}]'); pg.wait_for_timeout(150)
-    pg.click(f'#ov.on [data-m={madde}]')
+    sec(pg, f'[data-m={madde}]')
     rnd = random.Random(3)
     steps = 0; days = set(); ends = None
     while steps < 900:
@@ -26,8 +25,13 @@ with sync_playwright() as p:
         ov = pg.locator('#ov.on .modal')
         if ov.count():
             txt = ov.inner_text()
+            for kare in ('data-h', 'data-g'):
+                L = pg.locator(f'#ov.on .kd[{kare}]')
+                if L.count(): sec(pg, f"[{kare}={L.nth(rnd.randrange(L.count())).get_attribute(kare)}]"); break
+            else: kare = None
+            if kare: continue
             if pg.locator('#ov.on [data-hi]').count():
-                pg.locator('#ov.on [data-g]').nth(rnd.randrange(5)).click(); pg.locator('#ov.on [data-hi]').nth(rnd.randrange(5)).click(); pg.locator('#ov.on [data-hk]').nth(rnd.randrange(5)).click()
+                pg.locator('#ov.on [data-hi]').nth(rnd.randrange(5)).click(); pg.locator('#ov.on [data-hk]').nth(rnd.randrange(5)).click()
                 if shots: pg.screenshot(path='test/13_karakter.png')
                 pg.locator('#ov.on [data-x=basla]').click(); continue
             if shots and pg.locator('#ov.on .zar').count() and 'zar' not in days: pg.wait_for_timeout(300); pg.screenshot(path='test/14_zar.png'); days.add('zar')
@@ -37,11 +41,11 @@ with sync_playwright() as p:
                 ends = pg.locator('#ov.on .end h1').inner_text(); break
             # mini-game skip
             if pg.locator('#ov.on #skip').count():
-                if shots and 'dalga' in txt.lower() and 'd1' not in days:
-                    # play dalga a little by holding
-                    pg.locator('#ov.on #hold').dispatch_event('pointerdown'); pg.wait_for_timeout(700)
-                    pg.screenshot(path='test/04_dalga.png'); days.add('d1')
-                    pg.mouse.up(); pg.dispatch_event('body','pointerup')
+                if 'd1' not in days and pg.locator('#ov.duel').count():
+                    # ilk düelloyu kısa süre gerçekten oyna
+                    for tus in ('ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'): pg.keyboard.down(tus); pg.wait_for_timeout(260); pg.keyboard.up(tus)
+                    if shots: pg.screenshot(path='test/04_duello.png')
+                    days.add('d1')
                 pg.click('#ov.on #skip'); continue
             if pg.locator('#ov.on [data-s]').count():
                 if shots and 'konus' not in days: pg.wait_for_timeout(1200); pg.screenshot(path='test/12_aksam_konus.png'); days.add('konus')
@@ -51,9 +55,10 @@ with sync_playwright() as p:
                 o = pg.locator('#ov.on .rep[data-i]'); o.nth(rnd.randrange(o.count())).click(); continue
             if pg.locator('#ov.on [data-c]').count():
                 dk = pg.locator('#day').inner_text()
-                if dk not in days and pg.locator('#ov.on [data-mk]').count() > 1:
+                if dk not in days and pg.locator('#ov.on [data-x=ne]').count():
                     days.add(dk)
                     if rnd.random() < 0.35:
+                        if not pg.locator('#ov.on [data-mk]').count(): pg.click('#ov.on [data-x=ne]'); pg.wait_for_timeout(100)
                         mk = pg.locator('#ov.on [data-mk]'); mk.nth(1 + rnd.randrange(mk.count() - 1)).click(); pg.wait_for_timeout(150)
                         if shots and 'mix' not in days: pg.screenshot(path='test/15_karisim.png'); days.add('mix')
                         continue
@@ -98,8 +103,8 @@ with sync_playwright() as p:
     # mobile
     if shots:
         m = b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
-        m.add_init_script("try{localStorage.setItem('addicted_18','1')}catch(e){}"); m.goto(url); m.wait_for_timeout(300); m.click('[data-a=yeni]'); m.wait_for_timeout(200); m.click('#ov.on [data-k=sokak]'); m.wait_for_timeout(150); m.click('#ov.on [data-m=kokain]'); m.wait_for_timeout(200)
-        m.locator('#ov.on [data-h]').first.click(); m.wait_for_timeout(200); m.locator('#ov.on [data-hi]').first.click(); m.locator('#ov.on [data-hk]').first.click(); m.locator('#ov.on [data-x=basla]').click(); m.wait_for_timeout(200); m.click('#ov.on .primary'); m.wait_for_timeout(200)
+        m.add_init_script("try{localStorage.setItem('addicted_18','1');localStorage.setItem('addicted_film','1')}catch(e){}"); m.goto(url); m.wait_for_timeout(300); m.click('[data-a=yeni]'); m.wait_for_timeout(200); sec(m, '[data-m=kokain]')
+        sec(m, '[data-h]'); sec(m, '[data-g]'); m.locator('#ov.on [data-hi]').first.click(); m.locator('#ov.on [data-hk]').first.click(); m.locator('#ov.on [data-x=basla]').click(); m.wait_for_timeout(200); m.click('#ov.on .primary'); m.wait_for_timeout(200)
         m.wait_for_timeout(300)
         m.screenshot(path='test/08_mobil.png', full_page=True)
     print('ERRORS:', errs[:20] if errs else 'none')

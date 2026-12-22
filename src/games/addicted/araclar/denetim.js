@@ -31,4 +31,18 @@ for (const md of Object.keys(A.IC.MADDELER)) for (let t = 1; t <= 40; t++) {
   }
   if (s.bitti) { (s.bitti.metin || []).forEach((x) => kontrol(s, x, 'son ' + s.bitti.id)); (s.bitti.epilog || []).forEach((x) => kontrol(s, Array.isArray(x) ? x[1] : x, 'epilog')); }
 }
+// v15: her olayın, konuşmanın ve sonun çizilmiş bir sahnesi olmalı
+{ const oku = (f) => require('fs').readFileSync(require('path').join(__dirname, '..', 'src', f), 'utf8'), ui = oku('ui.js'), yer = oku('yerler.js'), son = oku('sonlar.js');
+  const kes = (m, bas, bit) => { const i = m.indexOf(bas); return i < 0 ? '' : m.slice(i, m.indexOf(bit, i)); };
+  const OS = kes(ui, 'const OLAY_SAHNE = {', '\n  };'), KS = kes(ui, 'const KONUSMA_SAHNE = {', '};'), var_ = (blok, k) => new RegExp('[{,\\s]' + k + ':').test(blok);
+  for (const o of A.OLAYLAR) if (o.id !== 'madde_kaymasi' && !var_(OS, o.id)) ekle('sahnesiz olay ' + o.id, 'ui.js OLAY_SAHNE');
+  for (const e of A.EYLEMLER) if (e.mini === 'diyalog' && !var_(KS, e.kisi)) ekle('sahnesiz konuşma ' + e.kisi, 'ui.js KONUSMA_SAHNE');
+  for (const m of (OS + KS).matchAll(/yer: '(\w+)'/g)) if (!new RegExp('\\n    ' + m[1] + '\\(g, P, c, d\\)').test(yer)) ekle('çizilmemiş mekân ' + m[1], 'yerler.js');
+  for (const id of Object.keys(A.SON_METIN)) if (!new RegExp('\\n    ' + id + '\\(g, P, c, d\\)').test(son)) ekle('tablosuz son ' + id, 'sonlar.js');
+  // seçim ekranları: her bağımlılığın yüzü, her hedefin ve geçmişin sahnesi
+  const YZ = kes(oku('secim.js'), 'const YUZ = {', '\n  };'), HS = kes(ui, 'const HEDEF_SAHNE = {', '};\n'), GS = kes(ui, 'const GECMIS_SAHNE = {', '};\n');
+  for (const id of Object.keys(A.IC.MADDELER)) if (!var_(YZ, id)) ekle('yüzsüz bağımlılık ' + id, 'secim.js YUZ');
+  for (const h of A.HAYAT) if (!var_(HS, h.id)) ekle('sahnesiz hedef ' + h.id, 'ui.js HEDEF_SAHNE');
+  for (const id of Object.keys(A.GECMISLER)) if (!var_(GS, id)) ekle('sahnesiz geçmiş ' + id, 'ui.js GECMIS_SAHNE');
+  for (const m of (HS + GS).matchAll(/yer: '(\w+)'/g)) if (!new RegExp('\\n    ' + m[1] + '\\(g, P, c, d\\)').test(yer)) ekle('çizilmemiş mekân ' + m[1], 'yerler.js'); }
 console.log('sorun', sorun.size); for (const [k, v] of sorun) console.log('-', k, '=>', v);
