@@ -1,9 +1,10 @@
 // The game on screen: holds one campaign, hands orders to the engine and paints
 // the answers. Rules live in engine.js, words in the text files.
 import { generateWorld } from "./world.js";
-import { CountryMap } from "./map.js";
+import { CountryMap, CHANGE_MS, VOTE_SPREAD_MS, VOTE_FLIGHT_MS } from "./map.js";
+import { Motion, DEATH_MS, CROWN_MS } from "./motion.js";
 import { createGame, dispatch, threats, nextChore, advise } from "./engine.js";
-import { PLAYER, NEEDED_VOTES, land, rivals, neighboursOf, gateTo, isCapital, bond, ledger, menGrowth, menCap, prestigeGain, tally, standings, sight } from "./state.js";
+import { PLAYER, NEEDED_VOTES, land, rivals, neighboursOf, gateTo, isCapital, bond, ledger, menGrowth, menCap, prestigeGain, tally, standings, sight, votesOf } from "./state.js";
 import { check, free } from "./engine.js";
 import { LAST_YEAR, RANKS, VOTE_ORDER, BUILDINGS, MALE, FEMALE } from "./rules.js";
 import { randomGenes } from "./portrait.js";
@@ -18,25 +19,26 @@ import { heroSVG } from "./scenes.js";
 import { SaveManager, oldSaves } from "./save.js";
 
 const $ = (id) => document.getElementById(id);
-const dom = Object.fromEntries(["game", "welcome", "topbar", "stage", "panel", "board", "hand", "turn", "tabs", "feed", "banner", "map-note", "world-map", "dialog", "dialog-title", "dialog-body", "dialog-notice", "toast", "map-tools", "save-status", "welcome-actions", "welcome-art"].map((id) => [id.replace(/-(\w)/g, (_, c) => c.toUpperCase()), $(id)]));
+const dom = Object.fromEntries(["game", "welcome", "topbar", "stage", "panel", "board", "hand", "turn", "tabs", "feed", "map-note", "world-map", "dialog", "dialog-title", "dialog-body", "dialog-notice", "toast", "map-tools", "save-status", "welcome-actions", "welcome-art"].map((id) => [id.replace(/-(\w)/g, (_, c) => c.toUpperCase()), $(id)]));
 const saves = new SaveManager();
 const quiet = window.matchMedia("(prefers-reduced-motion: reduce)");
 const narrow = window.matchMedia("(max-width: 860px), (max-height: 520px)");
 
 let s = null; // the campaign
 let map = null;
-let busy = false;
+let scene = 0; // the timer of the scene that is playing
+const motion = new Motion($("motion"));
 let offline = false;
 let slots = null;
-const freshUi = () => ({ panel: { type: "council" }, open: false, board: null, window: null, mode: null, actor: null, battles: [], result: null, peek: false, last: null, feed: [], hideQuests: false, sortName: false });
+const freshUi = () => ({ panel: { type: "council" }, open: false, board: null, window: null, mode: null, actor: null, battles: [], result: null, peek: false, last: null, feed: [], hold: false, hideQuests: false, sortName: false });
 let ui = freshUi();
 
 /* ---- saving ---- */
 let saveTimer = 0;
-function queueSave() {
+function queueSave(wait = 350) {
   clearTimeout(saveTimer);
   dom.saveStatus.textContent = t("menu.saving");
-  saveTimer = setTimeout(() => void persist(), 350);
+  saveTimer = setTimeout(() => void persist(), wait);
 }
 async function persist(slot = "auto") {
   clearTimeout(saveTimer);
@@ -80,10 +82,11 @@ function say(text, tone = "plain") {
   say.timer = setTimeout(() => (dom.toast.hidden = true), 3200 + text.length * 32);
 }
 /** Runs one command and paints what came of it. */
-async function give(action) {
-  if (busy || !s) return null;
+function give(action) {
+  if (!s) return null;
   const from = action.type === "war" ? gateTo(s, PLAYER, action.to) : null,
-    title = action.type === "choose" ? eventTexts(s, s.pending[0]).title : "";
+    title = action.type === "choose" ? eventTexts(s, s.pending[0]).title : "",
+    before = moment();
   const out = dispatch(s, action);
   if (!out.ok) {
     say(refusal(out), "bad");
@@ -92,16 +95,8 @@ async function give(action) {
   }
   ui.window = null;
   ui.mode = null;
-  if (out.kind === "battle") {
-    render();
-    if (from !== null) {
-      busy = true;
-      map.focus(action.to);
-      await map.march(from, action.to, s.houses[PLAYER].color, 900);
-      busy = false;
-    }
-    ui.battles.push(out.report);
-  } else if (out.kind === "event") {
+  if (out.kind === "battle") ui.battles.push(out.report);
+  else if (out.kind === "event") {
     if (out.result) ui.result = { ...out, title };
     else say(effects(s, out.fx, out.ctx).map((c) => c.text).join(" · "), "plain");
   } else {
@@ -111,58 +106,112 @@ async function give(action) {
   }
   remember();
   queueSave();
-  render();
+  unfold(before, { moves: from === null ? [] : [{ from, to: action.to, color: s.houses[PLAYER].color }] });
+  if (from !== null && !map.sees([from, action.to])) map.focus(action.to);
   return out;
 }
 
-async function endYear() {
-  if (busy || !s) return;
+/* ---- scenes: short, over a screen that is already up to date ---- */
+const MARCH_MS = 640;
+/** What an order may change and a scene may show; taken before the order is carried out. */
+function moment() {
+  const home = Object.values(s.people).filter((p) => p.house === PLAYER && p.at === "home" && !p.died);
+  return { home: home.map((p) => p.id), ruler: s.houses[PLAYER].ruler, lands: s.ils.map((il) => il.owner), call: s.call, bars, purse: purses() };
+}
+const purses = () => [...dom.topbar.querySelectorAll(".coin > b")].map((b) => b.textContent);
+/** Every province whose vote goes to this house, through its own lord or a sworn one. */
+function voters(house) {
+  const { choices } = tally(s);
+  return s.ils.filter((il) => votesOf(s, il) && choices[il.owner]?.end === house).map((il) => ({ from: il.id, n: votesOf(s, il), color: s.houses[il.owner].color }));
+}
+/**
+ * Paints the new state at once; a scene runs over it and shows how it came about.
+ * Nothing but the next window waits for the end, and any touch or key ends it.
+ */
+function unfold(before, { moves = [], year = false } = {}) {
+  endScene();
+  if (quiet.matches || document.hidden || !map) return render();
+  const dead = before.home.filter((id) => s.people[id]?.died),
+    ruler = s.houses[PLAYER].ruler,
+    crowned = ruler && ruler !== before.ruler,
+    caller = s.call && !before.call ? s.call.by : before.call && ["kurultay", "rival"].includes(s.result?.how) ? before.call.by : null,
+    walk = moves.length ? MARCH_MS : 0,
+    borders = s.ils.some((il, i) => il.owner !== before.lands[i]);
+  let time = Math.max(walk + (borders ? CHANGE_MS + 240 : 0), year ? 520 : 0, dead.length ? DEATH_MS : 0, crowned ? CROWN_MS : 0);
+  const count = caller ? time : 0;
+  if (caller) time += VOTE_SPREAD_MS + VOTE_FLIGHT_MS + 500;
+  const cards = dead.length || crowned ? motion.measure(dom.hand) : null;
+  ui.hold = time > 0;
+  render({ wait: walk, by: new Map(moves.map((m) => [m.to, m.from])) });
+  for (const m of moves) map.march(m.from, m.to, m.color, MARCH_MS);
+  motion.bar(dom.topbar.querySelector(".track .own"), before.bars.own, bars.own);
+  motion.bar(dom.topbar.querySelector(".track .foe"), before.bars.foe, bars.foe);
+  if (year) {
+    const r = dom.stage.getBoundingClientRect(),
+      free = map.insets;
+    motion.year({ left: r.left, top: r.top, width: r.width - free.right, height: r.height - free.bottom }, t("end.turning", { year: s.year }));
+    dom.topbar.querySelectorAll(".coin > b").forEach((b, i) => b.textContent !== before.purse[i] && motion.tick(b));
+    motion.tick(dom.topbar.querySelector(".date b"));
+  }
+  if (crowned) dom.hand.scrollLeft = 0;
+  // The crown is measured first: once the gap closes, the cards are still on their way.
+  if (crowned) motion.crown(dom.hand, cards, before.ruler, ruler);
+  if (dead.length) motion.death(dom.hand, cards, dead);
+  if (caller) {
+    map.showAll({ glide: false });
+    map.vote(voters(caller), { need: NEEDED_VOTES, wait: count });
+  }
+  if (!ui.hold) return;
+  document.body.classList.add("turning");
+  scene = setTimeout(openWaiting, time);
+  // Writing the save can wait until nothing moves; closing the page still keeps everything.
+  queueSave(time + 250);
+}
+/** The window that waited for the scene opens now. */
+function openWaiting() {
+  if (!ui.hold) return;
+  clearTimeout(scene);
+  ui.hold = false;
+  document.body.classList.remove("turning");
+  renderDialog();
+}
+/** Every scene ends at once and everything stands where it belongs. */
+function endScene() {
+  motion.clear();
+  map?.finish();
+  openWaiting();
+}
+
+function endYear() {
+  if (!s) return;
   if (s.pending.length || s.result) {
     ui.peek = false;
     render();
     return;
   }
-  busy = true;
-  document.body.classList.add("turning");
   ui.mode = null;
   const plans = new Map(rivals(s).filter((h) => h.intent).map((h) => [h.id, { from: gateTo(s, h.id, h.intent.to) ?? h.capital, to: h.intent.to }])),
-    known = new Set(s.battles);
+    known = new Set(s.battles),
+    before = moment();
   const out = dispatch(s, { type: "endYear" });
   if (!out.ok) {
-    busy = false;
-    document.body.classList.remove("turning");
     say(refusal(out), "bad");
     return;
   }
   ui.last = null;
-  banner(t("end.turning", { year: s.year }));
-  // The marches that were drawn as arrows now happen before the borders move.
-  const moves = s.news.filter((n) => plans.get(n.house)?.to === n.il && (["rivalTook", "rivalSettled"].includes(n.key) || n.key.startsWith("battle.theirs"))).slice(0, 5);
-  await Promise.all([pause(520), ...moves.map((n) => map.march(plans.get(n.house).from, n.il, s.houses[n.house].color, 850))]);
+  // The marches that were drawn as arrows happen before the borders move.
+  const moves = s.news.filter((n) => plans.get(n.house)?.to === n.il && (["rivalTook", "rivalSettled"].includes(n.key) || n.key.startsWith("battle.theirs"))).slice(0, 5).map((n) => ({ from: plans.get(n.house).from, to: n.il, color: s.houses[n.house].color }));
   ui.battles = s.battles.filter((b) => !known.has(b) && b.owner === PLAYER).slice(0, 3).reverse();
   ui.result = null;
   ui.peek = false;
   ui.feed = s.news.filter((n) => n.big || n.tone !== "plain").slice(0, 3);
-  busy = false;
-  document.body.classList.remove("turning");
   // A new year starts at the council, where the news is.
   ui.panel = { type: "council" };
   ui.open = false;
   remember();
   queueSave();
-  render();
+  unfold(before, { moves, year: true });
   live(t("live.yearDone", { year: s.year }));
-}
-const pause = (ms) => new Promise((resolve) => setTimeout(resolve, quiet.matches ? 0 : ms));
-function banner(text) {
-  if (quiet.matches) return;
-  dom.banner.textContent = text;
-  dom.banner.hidden = false;
-  dom.banner.classList.remove("show");
-  void dom.banner.offsetWidth;
-  dom.banner.classList.add("show");
-  clearTimeout(banner.timer);
-  banner.timer = setTimeout(() => (dom.banner.hidden = true), 1300);
 }
 function live(text) {
   $("live").textContent = text;
@@ -170,7 +219,7 @@ function live(text) {
 
 /** Idle hands do the quiet work at home. */
 function chores() {
-  if (busy || !s) return;
+  if (!s) return;
   let count = 0;
   for (let action = nextChore(s); action && count < 20; action = nextChore(s)) {
     if (!dispatch(s, action).ok) break;
@@ -214,7 +263,7 @@ function startJob(job, who) {
   if (narrow.matches && !quiet.matches) map.showAll();
 }
 function pickIl(id) {
-  if (!s || busy) return;
+  if (!s) return;
   if (ui.mode) {
     const { job, who, targets } = ui.mode;
     if (id === null) return cancelMode();
@@ -301,12 +350,14 @@ function mapView() {
 }
 
 const purse = (key, value, gain, cap = "") => `<div class="coin" title="${tx(`top.${key}`)}">${icon(key, 22)}<span class="sr">${tx(`top.${key}`)}</span><b>${num(value)}${cap ? `<small>/${num(cap)}</small>` : ""}</b><em class="${gain < 0 ? "badtext" : ""}">${signed(gain)}</em></div>`;
+let bars = { own: 0, foe: 0 }; // how far the two vote bars reach
 function voteBar() {
   const { totals } = tally(s),
     mine = totals[PLAYER] || 0,
     best = standings(s).find(([id]) => id !== PLAYER),
     top = Math.max(NEEDED_VOTES * 1.25, mine, best?.[1] || 0),
-    at = (v) => `${Math.min(100, (v / top) * 100).toFixed(2)}%`;
+    share = (v) => Math.min(1, v / top),
+    at = (v) => `${(share(v) * 100).toFixed(2)}%`;
   const own = s.houses[PLAYER],
     foe = best ? s.houses[best[0]] : null,
     call = s.call,
@@ -317,8 +368,9 @@ function voteBar() {
       : `<strong class="badtext" data-short="${tx("top.rivalCallingShort", { house: s.houses[call.by].name, n: left })}">${tx("top.rivalCalling", { house: s.houses[call.by].name, n: left })}</strong>`
     : `<strong>${mine >= NEEDED_VOTES ? tx("top.enough", { n: mine }) : tx("top.voteLine", { n: mine, need: NEEDED_VOTES })}</strong>${foe ? `<span class="foe">${tx(narrow.matches ? "top.rivalShort" : "top.rival", { house: foe.name, n: best[1] })}</span>` : ""}`;
   const ready = mine >= NEEDED_VOTES && !call && !s.free && !s.result;
+  bars = { own: Math.max(0.012, share(mine)), foe: foe ? share(best[1]) : 0 };
   // The whole strip answers a tap; the button inside is the one for keyboards and readers.
-  return `<div class="votes${ready ? " ready" : ""}" data-action="board" data-board="houses"><button type="button" class="vote-line" data-action="board" data-board="houses" data-key="votes" title="${tx("houses.title")}">${line}</button><div class="track" aria-hidden="true"><i class="own" style="width:${at(mine)};--c:${own.color}"></i>${foe ? `<i class="foe" style="width:${at(best[1])};--c:${foe.color}"></i>` : ""}${RANKS.slice(1, -1).map((v) => `<u style="left:${at(v)}"></u>`).join("")}<span class="goal" style="left:${at(NEEDED_VOTES)}">${icon("otag", 18)}</span></div>${ready ? `<button type="button" class="primary callit" data-action="draft" data-type="call" data-key="call">${tx("top.call")}</button>` : ""}</div>`;
+  return `<div class="votes${ready ? " ready" : ""}" data-action="board" data-board="houses"><button type="button" class="vote-line" data-action="board" data-board="houses" data-key="votes" title="${tx("houses.title")}">${line}</button><div class="track" aria-hidden="true"><span class="fill"><i class="own" style="transform:scaleX(${bars.own});--c:${own.color}"></i>${foe ? `<i class="foe" style="transform:scaleX(${bars.foe});--c:${foe.color}"></i>` : ""}</span>${RANKS.slice(1, -1).map((v) => `<u style="left:${at(v)}"></u>`).join("")}<span class="goal" style="left:${at(NEEDED_VOTES)}">${icon("otag", 18)}</span></div>${ready ? `<button type="button" class="primary callit" data-action="draft" data-type="call" data-key="call">${tx("top.call")}</button>` : ""}</div>`;
 }
 function renderTop() {
   const own = s.houses[PLAYER],
@@ -394,7 +446,8 @@ function renderNote() {
   if (m) dom.mapNote.innerHTML = `<p>${icon("target", 20)}<span>${tx(`map.choose${m.job[0].toUpperCase()}${m.job.slice(1)}`)}</span></p><button type="button" data-action="cancel-mode" data-key="cancel-mode">${tx("map.cancel")}</button>`;
 }
 
-function render() {
+/** way: how the map gets from the old borders to the new ones. */
+function render(way) {
   if (!s) return;
   const key = document.activeElement?.dataset?.key,
     scroll = dom.panel.querySelector(".panel-body")?.scrollTop || 0,
@@ -414,7 +467,7 @@ function render() {
     if (body) body.scrollTop = scroll;
   }
   render.type = type;
-  if (map) map.setView(mapView());
+  if (map) map.setView(mapView(), way);
   renderDialog();
   if (key && document.activeElement === document.body) document.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
 }
@@ -430,7 +483,7 @@ function currentSheet() {
     }
     return { marriage: () => marriageSheet(s, w.id), menu: () => menuSheet({ playing: !!s, offline }), saves: () => savesSheet(slots), export: () => exportSheet(w.raw), import: () => importSheet(), create: () => createSheet(w.form, { replacing: !!s && !s.result }), help: () => helpSheet(), intro: () => introSheet(w.step, s) }[w.type]();
   }
-  if (!s || dom.game.hidden) return null;
+  if (!s || dom.game.hidden || ui.hold) return null;
   if (ui.battles.length) return battleSheet(s, ui.battles[0]);
   if (ui.result) return resultSheet(s, ui.result);
   if (s.pending.length && !ui.peek) return eventSheet(s);
@@ -762,6 +815,8 @@ const ACTIONS = {
   "map-home": () => map.focus(s.houses[PLAYER].capital, { zoom: 0.8 }),
   "map-all": () => map.showAll(),
 };
+// A scene never holds anybody up: the first touch or key ends it and is then carried out as always.
+for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, () => s && endScene(), true);
 // Safari shows the pressed look of a button only on pages that listen for touches.
 document.addEventListener("touchstart", () => {}, { passive: true });
 document.addEventListener("click", (event) => {
@@ -769,7 +824,6 @@ document.addEventListener("click", (event) => {
   if (loader) return void open(loader.dataset.load);
   const el = event.target.closest("[data-action]");
   if (!el || el.disabled) return;
-  if (busy && !["map-in", "map-out"].includes(el.dataset.action)) return;
   ACTIONS[el.dataset.action]?.(el);
 });
 document.addEventListener("change", async (event) => {
@@ -801,9 +855,9 @@ document.addEventListener("submit", async (event) => {
 });
 dom.dialog.addEventListener("cancel", (event) => {
   event.preventDefault();
-  if (!busy) leaveDialog();
+  leaveDialog();
 });
-$("dialog-close").addEventListener("click", () => !busy && leaveDialog());
+$("dialog-close").addEventListener("click", leaveDialog);
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape" || dom.dialog.open || !s) return;
   if (ui.mode) cancelMode();

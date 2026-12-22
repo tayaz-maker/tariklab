@@ -14,6 +14,7 @@ const FILES = [
   "i18n.js",
   "icons.js",
   "map.js",
+  "motion.js",
   "orders.js",
   "panels.js",
   "people.js",
