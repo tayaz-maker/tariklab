@@ -2453,3 +2453,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Screen:** on short laptop screens the window sits beside the scene, so the three evening choices are never cut off, and a room shows its picture on the left and its actions on the right. A phone held sideways gets the same layout, and the whole map fits one screen there; a room panel always opens at its top. Phone and status tabs fit one row, the support line is visible on the title screen without scrolling, pedestrians wait at the kerb.
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `araclar/gercek.js`, `araclar/tutarlilik.js` and `test/v15c.py`, `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
 - Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: made for a phone (upgrade, stage A)
+
+- **What:** the interface of `/oyna/social-engine` is rebuilt for a finger; the simulation, its saves and the address are unchanged.
+- **Controls:** a thumb stick, one large button that names what it will do (talk, sit, enter), five icons along the bottom, a corner map that opens into the whole district. Tapping a neighbour, a bench or a shop front walks there and does it. Pinching zooms.
+- **Starting:** the character is made in six short steps, and "Rastgele başla" starts a life with one tap.
+- **Fit:** safe areas, dynamic viewport height, 16 px inputs, hover only for a mouse, no tap flash or pull-to-refresh; the page can still be zoomed. The way back in the page's own strip is 44 px on touch screens.
+- **Fixed:** W/A/S/D walked diagonally (a leftover of the old isometric view); walking to a cramped spot never ended; the Thursday meeting was held on Fridays; goods in the back room no longer carry quantities or methods in their names.
+- **Proof:** `scripts/social-engine/phone.mjs` (run by the bot) measures every screen at six phone sizes; `node scripts/social-engine/bot.mjs`.
+- Native follow-up: no.

@@ -1,0 +1,192 @@
+// The phone's own examination, run by bot.mjs: on every screen of the game, at every size of phone, held either way,
+// each thing a finger can press is at least 44 by 44, no box to type in is small enough to make the page zoom, and
+// nothing spills off the side. Then the stick, taps on people and shop fronts, the map and the one-tap start are used
+// the way a hand uses them.
+import assert from "node:assert/strict";
+import { join } from "node:path";
+
+const SIZES = [[320, 568], [360, 740], [390, 844], [430, 932], [844, 390], [667, 375]];
+const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay".split(" ");
+
+/** Everything wrong with the page as it stands. */
+const audit = () => {
+  const bad = [],
+    seen = (e) => {
+      const r = e.getBoundingClientRect(),
+        s = getComputedStyle(e);
+      return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && Number(s.opacity) > 0 && s.pointerEvents !== "none";
+    },
+    name = (e) => `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ""}${e.className && typeof e.className === "string" ? `.${e.className.split(" ")[0]}` : ""} "${(e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 24)}"`;
+  for (const e of document.querySelectorAll("button, a[href], select, input, [role=button]")) {
+    if (!seen(e)) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width < 43.9 || r.height < 43.9) bad.push(`${name(e)} is ${r.width.toFixed(1)}×${r.height.toFixed(1)}`);
+    if (/^(INPUT|SELECT)$/.test(e.tagName) && e.type !== "range" && parseFloat(getComputedStyle(e).fontSize) < 16) bad.push(`${name(e)} has ${getComputedStyle(e).fontSize} type`);
+  }
+  const wide = document.documentElement.scrollWidth;
+  if (wide > innerWidth) bad.push(`the page is ${wide}px wide`);
+  for (const e of document.querySelectorAll("#hud *, #panel *, #talk *, #title *, #photo *")) {
+    if (!seen(e) || e.closest(".city-scroll") || e.closest(".toast")) continue;
+    const r = e.getBoundingClientRect();
+    if (r.left < -1 || r.right > innerWidth + 1) bad.push(`${name(e)} runs off the side (${Math.round(r.left)}…${Math.round(r.right)} of ${innerWidth})`);
+  }
+  for (const box of document.querySelectorAll(".sheet, .creator-body, .talk")) if (seen(box) && box.scrollWidth > box.clientWidth + 1) bad.push(`${name(box)} scrolls sideways`);
+  return bad;
+};
+
+export async function phoneChecks(browser, base, out) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }),
+    page = await ctx.newPage(),
+    cdp = await ctx.newCDPSession(page),
+    errs = [];
+  page.on("pageerror", (e) => errs.push(String(e.message)));
+  page.on("console", (m) => m.type() === "error" && !/favicon|404/.test(m.text()) && errs.push(m.text()));
+  const se = (fn, arg) => page.evaluate(fn, arg);
+  await page.goto(`${base}?qa=1`);
+  await page.waitForFunction(() => window.__se);
+  const meta = await page.getAttribute('meta[name="viewport"]', "content");
+  assert.match(meta, /viewport-fit=cover/);
+  assert.doesNotMatch(meta, /user-scalable|maximum-scale/, "zooming the page is never blocked");
+  let looked = 0;
+  const problems = [];
+  const look = async (label) => {
+    await page.waitForTimeout(260); // let a pressed button spring back before it is measured
+    for (const [width, height] of SIZES) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(60);
+      looked++;
+      for (const b of await se(audit)) problems.push(`${label} at ${width}×${height}: ${b}`);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+  };
+
+  // ---- every screen, at every size ----
+  await look("title");
+  await page.tap("#new");
+  await look("creator: name");
+  await page.fill("#name", "Dokun");
+  await page.tap("#rpg-roll");
+  await look("creator: summary");
+  for (const step of ["points", "traits", "past", "face"]) {
+    await page.tap("#creator-back");
+    await look(`creator: ${step}`);
+  }
+  await page.screenshot({ path: join(out, "phone-creator.png") });
+  await page.tap("#creator-back");
+  // one tap and the player is in the street
+  await page.tap("#quick");
+  await page.waitForFunction(() => window.__se.world());
+  assert.equal(await se(() => window.__se.world().player.name), "Dokun", "the quick start keeps the name that was typed");
+  await look("welcome");
+  await page.tap('#panel [data-a="close"]');
+  await se(() => {
+    const p = window.__se.world().player;
+    p.x = 20.5;
+    p.y = 16.5;
+    p.money = 1234567.5; // a rich, tired player with everything on show
+    p.rpg.points = 3;
+    p.hunger = 97;
+    p.law.heat = 60;
+    p.fish = 7;
+    p.rent.owed = 1100;
+  });
+  await page.waitForTimeout(500);
+  await look("street");
+  await page.screenshot({ path: join(out, "phone-street.png") });
+  for (const tab of ["goals", "self", "skills", "stories", "people", "log"]) {
+    await se((t) => window.__se.open("journal", t), tab);
+    await look(`notebook: ${tab}`);
+  }
+  for (const name of ["pause", "help", "saves", "map", ...COUNTERS.map((c) => `svc:${c}`)]) {
+    if (!(await se((n) => window.__se.open(n), name))) continue;
+    await look(name);
+  }
+  await page.tap("#panel .x");
+  await se(() => window.__se.fight({ name: "Uzun İsimli Sarhoş Herif", skill: 3 }));
+  await page.waitForSelector("#panel > .fight");
+  await look("fight");
+  await se(() => {
+    const w = window.__se.world();
+    w.fight.done = "kacti";
+  });
+  await se(() => window.__se.open("fight"));
+  await page.tap('[data-a="fightclose"]');
+  await se(() => window.__se.open("photo"));
+  await look("photograph");
+  await page.tap("#photo-exit");
+  assert.deepEqual(problems, [], `every target is 44×44 and nothing spills (${looked} looks)`);
+
+  // ---- the stick: it steers, it stops, pushed to the end it runs ----
+  await se(() => {
+    const w = window.__se.world(),
+      p = w.player;
+    p.x = 26.5;
+    p.y = 22.5;
+    p.law.heat = p.hunger = 0;
+    p.energy = 90;
+  });
+  const at = () => se(() => { const p = window.__se.world().player; return { x: p.x, y: p.y, run: p.run, moving: p.moving }; });
+  const ring = await page.locator("#stick .ring").boundingBox(),
+    cx = ring.x + ring.width / 2,
+    cy = ring.y + ring.height / 2;
+  const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
+  let a = await at();
+  await touch("touchStart", cx, cy);
+  await touch("touchMove", cx + 24, cy);
+  await touch("touchMove", cx + 40, cy);
+  await page.waitForTimeout(700);
+  let b = await at();
+  assert.ok(b.x > a.x + 0.8 && Math.abs(b.y - a.y) < 0.05, `the stick pushed right walks straight right (${JSON.stringify([a, b])})`);
+  assert.equal(b.run, false, "a short push walks");
+  await touch("touchMove", cx + 80, cy);
+  await page.waitForTimeout(200);
+  assert.equal((await at()).run, true, "a full push runs");
+  await touch("touchEnd");
+  await page.waitForTimeout(200);
+  a = await at();
+  await page.waitForTimeout(400);
+  b = await at();
+  assert.ok(Math.hypot(b.x - a.x, b.y - a.y) < 0.02, "letting go stops");
+
+  // ---- a tap on a person walks up and opens the conversation ----
+  const who = await se(() => {
+    const w = window.__se.world(),
+      n = w.npcs.find((q) => !q.hidden && q.pi >= q.path.length && q.x > 18 && q.x < 40 && q.y > 13 && q.y < 24) ?? w.npcs.find((q) => q.id === "ilyas");
+    n.hidden = false;
+    n.x = 27.5; n.y = 21.5; n.path = []; n.pi = 0;
+    w.player.x = 24.5; w.player.y = 21.5;
+    return { id: n.id, x: n.x, y: n.y };
+  });
+  await page.waitForTimeout(900);
+  const spot = await se((n) => window.__se.toScreen(n.x, n.y), who);
+  await page.touchscreen.tap(spot[0], spot[1] - 34);
+  await page.waitForSelector("#talk:not([hidden])", { timeout: 9000 });
+  await look("conversation");
+  assert.deepEqual(problems, [], "a conversation fits every phone");
+  await page.locator("#talk-opts button").last().tap();
+  await page.waitForSelector("#talk", { state: "hidden" });
+
+  // ---- a tap on a shop's front goes in at its door ----
+  await se(() => {
+    const p = window.__se.world().player;
+    p.x = 24.5;
+    p.y = 11.5;
+  });
+  await page.waitForTimeout(700);
+  const front = await se(() => window.__se.toScreen(23.2, 8.7));
+  await page.touchscreen.tap(front[0], front[1]);
+  await page.waitForFunction(() => window.__se.venue() === "bakkal", null, { timeout: 9000 });
+
+  // ---- the map opens from the corner; a place on it is somewhere to walk ----
+  await page.waitForTimeout(400);
+  await page.tap("#mini-open");
+  await page.waitForSelector("#city");
+  await page.screenshot({ path: join(out, "phone-map.png") });
+  await page.locator('[data-place="cay"]').tap();
+  await se(() => window.__se.speed(4));
+  await page.waitForFunction(() => window.__se.venue() === "cay", null, { timeout: 30000 });
+  await se(() => window.__se.speed(1));
+  assert.deepEqual([...errs, ...(await se(() => window.__se.errors()))], [], "no errors on a phone");
+  await ctx.close();
+  return { looks: looked, sizes: SIZES.length };
+}
