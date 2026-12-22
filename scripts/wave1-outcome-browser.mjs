@@ -21,12 +21,11 @@ const results=[],errors=[];let browser,page;
 const transfer=p=>p.evaluate(()=>{const rows=[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')];return {transferBytes:rows.reduce((n,r)=>n+(r.transferSize||0),0),requestCount:rows.length,pixiRequests:rows.filter(r=>/pixi/i.test(r.name)).length};});
 const readRacon=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('tariklab::racon:1')));
 const readBasin=p=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)).state,SOLO_KEY);
-async function hanSave(p){await p.locator('#menu-button').click();await p.locator('[data-action="export"]').click();const state=JSON.parse(await p.locator('#export-text').inputValue()).state;await p.locator('#dialog').press('Escape');return state;}
 async function layout(tag){const m=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,stage:[...document.querySelectorAll('#stage')].map(e=>({width:e.clientWidth,scroll:e.scrollWidth})),cards:[...document.querySelectorAll('[data-outcome-moment]')].map(e=>({width:e.clientWidth,scroll:e.scrollWidth})),canvases:document.querySelectorAll('canvas').length}));assert.ok(m.scroll<=m.width+1,`${tag}: ${JSON.stringify(m)}`);for(const r of [...m.stage,...m.cards])assert.ok(r.scroll<=r.width+1,`${tag}: ${JSON.stringify(r)}`);results.push({tag,layout:m});}
 async function screenshot(tag){await page.screenshot({path:`${out}/${tag}.png`,fullPage:true,scale:'css'});}
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--no-sandbox']});
- for(const game of ['hanedanian','ihtilal','racon'])for(const option of [{width:1440},{width:390},{width:320},...(!baseline&&game!=='hanedanian'?[{width:390,memory:1},{width:1440,dpr:4}]:[])]){
+ for(const game of ['ihtilal','racon'])for(const option of [{width:1440},{width:390},{width:320},...(!baseline?[{width:390,memory:1},{width:1440,dpr:4}]:[])]){
   const {width,memory,dpr}=option,limited=!!memory||!!dpr;
   const mode=width===320||limited?'svg':'pixi',motion=width===1440?'no-preference':'reduce',tag=`${game}-${width}-${mode}${memory?'-low-memory':dpr?'-pixel-budget':''}`;
   const context=await browser.newContext({viewport:{width,height:width===1440?960:844},deviceScaleFactor:dpr||1,isMobile:width<500,hasTouch:width<500,reducedMotion:motion});
@@ -45,45 +44,34 @@ try{
   const opened=performance.now();await page.goto(`${base}/games/${game}/index.html`);
   await page.waitForFunction(()=>document.body.innerText.trim().length>60);
   const firstRenderMs=Math.round(performance.now()-opened),menuTransfer=await transfer(page),mapStarted=performance.now();
-  if(game==='hanedanian'){
-   await page.locator('[data-action="new"]').first().click();await page.locator('#new-form input[name="seed"]').fill('WAVE1-PROOF');await page.locator('#new-form button').click();await page.locator('#welcome').waitFor({state:'hidden'});
-   if(await page.locator('[data-guide="dismiss"]').isVisible())await page.locator('[data-guide="dismiss"]').click();
-   await page.locator('#navigation [data-view="settlement"]').click();
-  }else if(game==='ihtilal')await page.getByRole('button',{name:'Dosyayı aç',exact:true}).click();
+  if(game==='ihtilal')await page.getByRole('button',{name:'Dosyayı aç',exact:true}).click();
   else{await page.locator('#btn-devam').click();await page.locator('.rm-node[data-id="st_aksem"]').click();await page.locator('[data-act="ag-sec"][data-kind="cekil"]').click();await page.locator('[data-act="ag-target"][data-id="st_fevzi"]').click();}
-  if(game!=='hanedanian')await page.waitForFunction(({selector,mode})=>document.querySelector(selector)?.dataset.renderer===mode,{selector:game==='ihtilal'?'.basin-surface':'.rm-surface',mode});
+  await page.waitForFunction(({selector,mode})=>document.querySelector(selector)?.dataset.renderer===mode,{selector:game==='ihtilal'?'.basin-surface':'.rm-surface',mode});
   const surfaceMs=Math.round(performance.now()-mapStarted),mapTransfer=await transfer(page);
   if(limited)assert.equal(mapTransfer.pixiRequests,0,'memory/pixel guard avoids Pixi download');
   results.push({tag,performance:{firstRenderMs,surfaceMs,...mapTransfer,lazyTransferBytes:mapTransfer.transferBytes-menuTransfer.transferBytes,lazyRequests:mapTransfer.requestCount-menuTransfer.requestCount,pixiAtMenu:menuTransfer.pixiRequests}});
   assert.equal(await page.locator('[data-outcome-moment]').count(),0,'no hydration replay');
   await layout(`${tag}:before`);await screenshot(`${tag}-before`);
   const before=game==='racon'?await readRacon(page):game==='ihtilal'?await readBasin(page):null;
-  const action=page.locator(game==='hanedanian'?'[data-build="farm"]':game==='ihtilal'?'[data-move="tut"]':'[data-act="ag"][data-kind="cekil"]');
+  const action=page.locator(game==='ihtilal'?'[data-move="tut"]':'[data-act="ag"][data-kind="cekil"]');
   await action.click();
   if(!baseline){
    const card=page.locator('[data-outcome-moment]');await card.waitFor();
    const close=card.locator('[data-outcome-close]');await close.focus();
    await card.scrollIntoViewIfNeeded();await layout(`${tag}:outcome`);await screenshot(`${tag}-after`);
-   assert.ok(await page.locator('[role="status"]').filter({hasText:game==='hanedanian'?'FERMAN':game==='ihtilal'?'Tut':'kararı kabul'}).count()>0,'polite outcome message');
+   assert.ok(await page.locator('[role="status"]').filter({hasText:game==='ihtilal'?'Tut':'kararı kabul'}).count()>0,'polite outcome message');
    assert.equal(await card.locator('canvas,img,audio,video').count(),0,'light original artwork');
    if(motion==='reduce')assert.equal(await card.evaluate(e=>e.getAnimations({subtree:true}).filter(a=>a.playState==='running').length),0,'static reduced motion');
    await page.waitForTimeout(2400);assert.equal(await card.count(),1,'focus/reduced does not time out');
    if(game==='racon'){const after=await readRacon(page);assert.equal(after.kasa-before.kasa,-250);assert.match(await card.innerText(),/250/);assert.equal(after.ag.flow.queue[0].left,2);assert.match(await card.innerText(),/2 kapanış/);}
    if(game==='ihtilal'){const after=await readBasin(page);assert.equal(after.capacity,before.capacity-1);assert.match(await card.innerText(),/3 → 2/);}
    if(motion==='no-preference'){
-    await page.locator(game==='hanedanian'?'#menu-button':game==='ihtilal'?'[data-focus-key="menu"]':'.top [data-act="menu"]').focus();
+    await page.locator(game==='ihtilal'?'[data-focus-key="menu"]':'.top [data-act="menu"]').focus();
     await page.mouse.move(0,0);const start=Date.now();await card.waitFor({state:'detached',timeout:3000});assert.ok(Date.now()-start>=1500&&Date.now()-start<2700,'bounded 2.2s dismissal');
    }else{await close.press('Escape');await card.waitFor({state:'detached'});}
    assert.notEqual(await page.evaluate(()=>document.activeElement?.tagName),'BODY','focus remains in game');
   }else await screenshot(`${tag}-after`);
-  if(game==='hanedanian'){
-   const saved=await hanSave(page);assert.equal(saved.settlements[0].queue.length,1);
-   await page.locator('#navigation [data-view="map"]').click();await page.locator('#world-map').focus();await page.locator('#world-map').press('Home');
-   if(!baseline)assert.equal(await page.locator('.han-work-trace progress').count(),1,'map explains current queue mark');
-   await screenshot(`${tag}-map`);
-   if(!baseline){await page.locator('[data-map="accessible"]').click();await page.locator('.map-directory').waitFor();assert.ok(await page.locator('.atlas-place-list progress').count()>0,'DOM fallback shares queue progress');assert.equal(await page.locator('.has-pixi-terrain').count(),0,'DOM switch releases Pixi');await layout(`${tag}:dom-fallback`);}
-   await page.reload();await page.locator('[data-load="auto"]').first().click();await page.locator('#welcome').waitFor({state:'hidden'});const restored=await hanSave(page);assert.deepEqual(restored.settlements[0].queue,saved.settlements[0].queue);
-  }else if(game==='ihtilal'){
+  if(game==='ihtilal'){
    const saved=await readBasin(page);await page.locator('[data-layer="trust"]').click();if(!baseline)assert.ok(await page.locator('.basin-metric-band').count()>0);await screenshot(`${tag}-map`);
    await page.reload();await page.getByRole('button',{name:'Dosyayı aç',exact:true}).click();assert.deepEqual(await readBasin(page),saved);
   }else{
@@ -91,7 +79,7 @@ try{
    await page.reload();await page.locator('#btn-devam').click();assert.deepEqual((await readRacon(page)).ag,saved.ag);
   }
   assert.equal(await page.locator('[data-outcome-moment]').count(),0,'save reload does not replay');
-  if(game!=='hanedanian'){
+  {
    const surfaceSelector=game==='ihtilal'?'.basin-surface':'.rm-surface',markSelector=game==='ihtilal'?'.basin-metric-band':'[data-street-mark]';
    await page.evaluate(({surfaceSelector,markSelector})=>{
     const surface=document.querySelector(surfaceSelector);window.__mapCost={removed:0,samples:[]};
@@ -107,7 +95,7 @@ try{
    results.push({tag,interaction});
   }
   await page.setViewportSize({width:720,height:390});await layout(`${tag}:resize`);await page.setViewportSize({width,height:width===1440?960:844});
-  if(!baseline&&game!=='hanedanian'){
+  if(!baseline){
    const surface=page.locator(game==='ihtilal'?'.basin-surface':'.rm-surface');
    await page.waitForFunction(({selector,mode})=>document.querySelector(selector)?.dataset.renderer===mode,{selector:game==='ihtilal'?'.basin-surface':'.rm-surface',mode});
    if(mode==='pixi'){
@@ -124,7 +112,7 @@ try{
  }
  if(!baseline){
   // Record actual served game presentation bytes on preview and both production hosts.
-  const served={};for(const path of ['hanedanian/outcome-moment.js','ihtilal/outcome-moment.js','racon/outcome-moment.js','shared/outcome-runtime.js']){const response=await fetch(`${base}/games/${path}`);assert.equal(response.status,200);const body=Buffer.from(await response.arrayBuffer());assert.deepEqual(body,await readFile(resolve('public/games',path)),`${path}: deployed/source parity`);served[path]=createHash('sha256').update(body).digest('hex');}results.push({served});
+  const served={};for(const path of ['ihtilal/outcome-moment.js','racon/outcome-moment.js','shared/outcome-runtime.js']){const response=await fetch(`${base}/games/${path}`);assert.equal(response.status,200);const body=Buffer.from(await response.arrayBuffer());assert.deepEqual(body,await readFile(resolve('public/games',path)),`${path}: deployed/source parity`);served[path]=createHash('sha256').update(body).digest('hex');}results.push({served});
  }
 }catch(e){errors.push(e.stack);if(page&&!page.isClosed())await page.screenshot({path:`${out}/failure.png`,fullPage:true,scale:'css'}).catch(()=>{});throw e;}
 finally{await writeFile(`${out}/results.json`,JSON.stringify({label,baseline,base,results,errors},null,2));await browser?.close();if(server)await new Promise(r=>server.close(r));}

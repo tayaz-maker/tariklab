@@ -399,14 +399,15 @@ test('activation claims clients and only retires old versions of its own package
 
 test('the first edition is replaced at once and its open game reloads; later versions wait their turn', async () => {
   const visits = [];
-  const window = (url) => ({ url: origin + url, async navigate(to) { visits.push(to); } });
+  // The browser holds the reload back until activation is over, so waiting for it would never end.
+  const window = (url) => ({ url: origin + url, navigate(to) { visits.push(to); return new Promise(() => {}); } });
   const windows = [window(root), window(root + 'index.html'), window('/oyna/hanedanian'), window('/games/ihtilal/index.html')];
   const first = harness({ windows });
   const old = await first.caches.open('hanedanian-package-0123456789abcdef');
   await old.put(root + 'campaign.js', new Response('the first edition'));
   await first.lifecycle('install');
   assert.equal(first.skippedWaiting, 1);
-  await first.lifecycle('activate');
+  await Promise.race([first.lifecycle('activate'), new Promise((_, reject) => setTimeout(() => reject(new Error('activation waits for the reload it holds back')), 2000).unref())]);
   assert.deepEqual(await first.caches.keys(), [first.version]);
   assert.deepEqual(visits, [origin + root, origin + root + 'index.html'], 'only pages of this game are reloaded');
 

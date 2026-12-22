@@ -1,3 +1,5 @@
+> First edition (until December 2026). The current game is described in [OYUN.md](OYUN.md).
+
 # HANEDANIAN scoped offline dependency closure — 2026-10-21
 
 The real wrapper/manual-save offline check passed core gameplay but failed two requests: `/i18n/pl-body.js` and `/games/shared/pixi-adapter.js`. The root worker cannot serve these after the more-specific game worker owns the iframe. Polish story text therefore lost its existing dictionary coverage offline, and the capability loader fell back after a failed request.

@@ -581,7 +581,7 @@ textarea { width: 100%; border: 1.5px solid var(--ink2); border-radius: 6px; bac
 .hall small { color: var(--cream-soft); margin-left: auto; }
 .hall .win span { color: var(--good-d); }
 .hall .loss span { color: var(--bad-d); }
-.old-note { border-left: 4px solid var(--saffron); padding: 4px 0 4px 14px; font-size: 16px; }
+.old-note { max-width: 500px; border-left: 4px solid var(--saffron); padding: 4px 0 4px 14px; font-size: 16px; }
 .old-note button { min-height: 40px; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
 .welcome-foot { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; color: var(--cream-soft); margin-top: 8px; }
 .welcome-foot a { color: inherit; min-height: 28px; }

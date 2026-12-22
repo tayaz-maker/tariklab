@@ -93,8 +93,10 @@ self.addEventListener("activate", (event) => {
       await Promise.all(old.map((key) => caches.delete(key)));
       await self.clients.claim();
       if (!first) return;
+      // Not awaited: the reload itself is answered by this worker, which only
+      // starts answering once activation is over.
       for (const client of await self.clients.matchAll({ type: "window" })) {
-        if (new URL(client.url).pathname.startsWith(ROOT)) await client.navigate(client.url).catch(() => {});
+        if (new URL(client.url).pathname.startsWith(ROOT)) client.navigate(client.url).catch(() => {});
       }
     })(),
   );
