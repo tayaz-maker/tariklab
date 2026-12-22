@@ -2439,3 +2439,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Art and data:** terrain painted by `scripts/fetret-arazi/` from AWS Terrain Tiles, ESA WorldCover 2021 (CC BY 4.0) and Natural Earth; models are built in code; `earcut` 3.2.3 (ISC) is vendored in `public/vendor/earcut/`. Register rows A038, A041 and A042; attributions in `docs/fetret/LICENSES.md` and in the game under the map note.
 - **Proof:** `scripts/fetret-harita-kabartma.test.mjs`, `scripts/fetret-harita-kabartma-browser.mjs` (desktop, phone, three languages, flat fallback, context loss), `scripts/fetret-harita-tuval-browser.mjs`, the FETRET browser games and the phone matrix in TR, EN and PL.
 - Native follow-up: yes, if FETRET gets a standalone build (needs WebGL2 in the web view, or it shows the flat map).
+
+## 2026-12-23 — FETRET: the clock no longer freezes the map
+
+- **What:** game days are computed ahead in a web worker (`arayuz/gun-isci.js`, logic in `gun-zinciri.js`) and the page only adopts the finished day; the news, the map, the brother strip and the side panel refresh in separate frames (`arayuz/v2/is-kuyrugu.js`). The search for country name positions runs in its own worker (`arayuz/kabartma/ad-isci.js`).
+- **Panel:** patched in place (only changed rows), at most every 0.9 s while the clock runs, not drawn at all while the phone drawer is closed.
+- **Autosave:** written when the browser is idle; every reader and the page-hide handler write the pending save first.
+- **Measured on a MacBook with an M2, 3D map:** at clock speed 3 the longest frame went from 65 ms to 21 ms, at top speed from 194 ms to 75-99 ms (what is left are decision windows opening).
+- **Unchanged:** game rules and outcomes (day-by-day identical states are tested for all four princes), saves, save format, texts, sound (none). Without workers, or with `?isci=0`, the old path runs.
+- **Proof:** `scripts/fetret-gun-zinciri.test.mjs`, `scripts/fetret-akicilik-browser.mjs` (in CI).
+- Native follow-up: yes, if FETRET gets a standalone build (the web view must allow module workers, or the old path runs).
