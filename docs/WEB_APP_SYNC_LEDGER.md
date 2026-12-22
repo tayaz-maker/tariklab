@@ -2454,6 +2454,17 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `araclar/gercek.js`, `araclar/tutarlilik.js` and `test/v15c.py`, `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
 - Native follow-up: no.
 
+## 2026-12-23 — ADDICTED v15.3: the result card as a moving GIF
+
+- **What:** the result card of `public/games/addicted/index.html` gains `GIF olarak paylaş / indir`: a 3.2 second seamless loop at 1080x1350 in which the ending tableau lives, the thirty night boxes light up in order, the numbers settle and the logo flickers a little. The PNG card is unchanged (compared pixel by pixel for all twelve endings).
+- **Endless night:** the same window and code make a card for a run or a record; no extra work is done unless the button is pressed.
+- **Phone:** frames are drawn in short slices, compression runs in a background worker; progress is visible and can be cancelled. Without file sharing the GIF is downloaded, and if it cannot be made the PNG stays.
+- **Size:** 0.9 to 1.5 MB for the endings, about 2.2 MB for the endless night.
+- **Third party:** gifenc 1.0.3 (MIT, Matt DesLauriers) is vendored unmodified in `src/games/addicted/kutuphane/` and embedded with its licence text; nothing is loaded from the network.
+- **Unchanged:** balance, save format, 18+ gate, support lines, silence. The card carries no dose, method or supply information.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15d.py` (window and files, in Chrome and in WebKit), `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
+- Native follow-up: no.
+
 ## 2026-12-23 — HANEDANIAN: a new game under the same name
 
 - **What:** the settlement and queue game is replaced by a turn-based dynasty game. One turn is a year, a campaign a hundred years. The aim is on the screen all the time: 28 of the 54 votes of the Kurultai, held for three years. Forty-two provinces with real borders on a generated country map, seven rival houses, a family that is born, marries, ages and dies (faces are inherited), marches with the true odds shown, envoys, secret work, 50 written events with their consequences listed, land for relatives, three levels, a saga that can be kept, an ending for the win and for each way to lose.

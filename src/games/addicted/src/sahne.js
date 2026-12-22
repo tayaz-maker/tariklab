@@ -42,7 +42,7 @@
     dur: [[-22, 30], [22, 30], [7, -4]], kucak: [[-31, 40], [31, 40], [15, 13]], uzan: [[-24, 36], [29, 44], [11, 6]], omuz: [[-26, 37], [26, 37], [9, 2]], dusun: [[-20, 32], [8, 70], [9, -10]],
     yuksel: [[-36, 86], [36, 86], [6, -8]], fisilda: [[-18, 32], [14, 76], [12, -8]], cagir: [[-20, 34], [27, 74], [8, -10]], tut: [[-40, 8], [40, 8], [8, 12]],
   };
-  function SesFig(w, h) {
+  function SesFig(w, h, hiz) { // hiz 1: kollar beklemeden yerinde (kart kareleri birbirinden bağımsız çizilir)
     const c = tuval(w, h), q = c.getContext('2d'), im = q.createImageData(w, h), px = new Uint32Array(im.data.buffer), w2 = (w >> 1) + 2, h2 = (h >> 1) + 2, F = new Float32Array(w2 * h2);
     let son = -1; const el = POZ.dur.slice(0, 2).map((a) => a.slice()), dk = POZ.dur[2].slice(); const bas = { x: w / 2, y: 20 };
     function kemik(x1, y1, x2, y2, r1, r2) {
@@ -65,10 +65,10 @@
       k(0, 2, sal * 0.3, 32, 18, 12); k(sal * 0.3, 32, ox, 58 + nf * 0.6, 12, 11.5); k(ox - 11, oy - 2, ox + 11, oy - 2, 6, 6); k(ox, 58, hx, 74, 11, 7.5); k(hx, hy - 4, hx, hy + 3, 8.6, 9.6);
       // sönmüş mum: başından ince ince tüter
       { const u = o.tut == null ? 1 : o.tut, a1 = Math.sin(t * 1.5) * 2.4, a2 = Math.sin(t * 1.9 + 1.1) * 4.6, a3 = Math.sin(t * 2.3 + 2.3) * 7; k(hx, hy + 7, hx + a1 + 1, hy + 7 + 9 * u, 7, 4.4); k(hx + a1 + 1, hy + 7 + 9 * u, hx + a2 - 1, hy + 7 + 18 * u, 4.4, 2.5); k(hx + a2 - 1, hy + 7 + 18 * u, hx + a3, hy + 7 + 28 * u, 2.5, 0.9); k(hx - 4, hy + 6, hx - 7 + a1, hy + 7 + 11 * u, 3.4, 0.8); k(hx + 5, hy + 5, hx + 8 + a2 * 0.5, hy + 7 + 13 * u, 3.2, 0.7); }
-      const hd = o.eller || POZ[o.poz] || POZ.dur, hk = hd[2] || [7, -4]; for (let j = 0; j < 2; j++) dk[j] += (hk[j] - dk[j]) * 0.22;
+      const hd = o.eller || POZ[o.poz] || POZ.dur, hk = hd[2] || [7, -4]; for (let j = 0; j < 2; j++) dk[j] += (hk[j] - dk[j]) * (hiz || 0.22);
       for (let i = 0; i < 2; i++) { const kv = Math.sin(t * 1.1 + i * 3); k(i ? 8 : -8, 0, (i ? 17 : -17) + kv * 2, 13 + kv, 5, 1.6); }
       for (let i = 0; i < 2; i++) {
-        for (let j = 0; j < 2; j++) el[i][j] += (hd[i][j] - el[i][j]) * 0.22;
+        for (let j = 0; j < 2; j++) el[i][j] += (hd[i][j] - el[i][j]) * (hiz || 0.22);
         const yn = i ? 1 : -1, ex = el[i][0] + ox * 0.5, ey = el[i][1] + Math.sin(t * 1.3 + i * 2) * 1.2, sx = ox + yn * 15, dx = (sx + ex) / 2 + yn * dk[0], dy = (oy + ey) / 2 + dk[1];
         k(sx, oy, dx, dy, 5.2, 4); k(dx, dy, ex, ey, 4, 3);
         const ay = ey > oy + 6 ? 1 : -1;
