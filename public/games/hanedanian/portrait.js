@@ -59,7 +59,7 @@ function clothes(p) {
 }
 
 function headgear(p) {
-  const { sex, rank, fine, child, age, house, coat, trim, top, half, hair } = p,
+  const { sex, rank, fine, child, age, house, top, half } = p,
     color = house || "#7a4a2a",
     deep = dark(color, 0.28),
     L = 50 - half,
@@ -122,8 +122,7 @@ export function portraitSVG(person, { age = 30, rank = "kin", fine = "tongue", c
   const grey = child ? 0 : greyness(age, g.curl),
     hair = blend(ramp(HAIR, g.hair), "#e9e4da", grey * 0.92),
     hairDeep = dark(hair, 0.3);
-  const small = child ? 1 : 0,
-    young = Math.max(0, Math.min(1, (18 - age) / 14));
+  const young = Math.max(0, Math.min(1, (18 - age) / 14));
   const half = (sex === "f" ? 18.2 : 19.4) + g.width * 3.2 + young * 1.2,
     jaw = (sex === "f" ? 10.6 : 13) + g.jaw * (sex === "f" ? 3.6 : 5.6) + young * 2.4,
     cheek = half + 0.3 + g.cheek * 1.5,
@@ -191,5 +190,3 @@ export function portraitSVG(person, { age = 30, rank = "kin", fine = "tongue", c
   const bg = plain ? "" : `<rect width="100" height="122" fill="${blend(color, "#20160e", 0.52)}"/><path d="M0 0H100V122H0Z" fill="url(#${id}g)"/><path d="M50-6 116 58 50 122-16 58ZM50 12 98 58 50 104 2 58Z" fill="none" stroke="${light(color, 0.3)}" stroke-opacity=".16" stroke-width="5"/>`;
   return `<svg class="portrait" viewBox="0 0 100 122" width="${size}" height="${Math.round(size * 1.22)}"${label ? ` role="img" aria-label="${label}"` : ' aria-hidden="true"'}${dead ? ' data-dead="true"' : ""} focusable="false"><defs><radialGradient id="${id}g" cx=".5" cy=".36" r=".75"><stop offset="0" stop-color="${light(color, 0.36)}" stop-opacity=".75"/><stop offset="1" stop-color="${dark(color, 0.6)}" stop-opacity="0"/></radialGradient><clipPath id="${id}c"><path d="${head}"/></clipPath></defs>${bg}<g${grow < 1 ? ` transform="translate(${n(50 - 50 * grow)} ${n(122 - 122 * grow)}) scale(${grow})"` : ""}>${back}<path d="M41 74H59V92Q50 101 41 92Z" fill="${shadeSkin}"/><path d="M41 82Q50 92 59 82V88Q50 97 41 88Z" fill="${dark(skin, 0.36)}" opacity=".6"/>${clothes(p)}${age < 3 ? `<path d="M16 122C14 96 30 88 50 88S86 96 84 122Z" fill="${light(color, 0.45)}"/><path d="M18 108Q50 92 82 108M17 117Q50 101 83 117" fill="none" stroke="${color}" stroke-width="2.4"/>` : ears}<path d="${head}" fill="${skin}"/><g clip-path="url(#${id}c)"><path d="M50 ${top - 4}H90V100H58C66 84 66 60 60 44Z" fill="${shadeSkin}" opacity=".34"/><ellipse cx="${n(50 - half * 0.62)}" cy="${n(eyeY + 11)}" rx="5.4" ry="3.6" fill="#d8684a" opacity="${child || sex === "f" ? 0.26 : 0.13}"/><ellipse cx="${n(50 + half * 0.62)}" cy="${n(eyeY + 11)}" rx="5.4" ry="3.6" fill="#d8684a" opacity="${child || sex === "f" ? 0.26 : 0.13}"/></g>${wrinkles}${eye(-1)}${eye(1)}${brow(-1)}${brow(1)}${nose}${beard(p)}${mouth}${scar}${front}${headgear(p)}</g></svg>`.replace(/\s{2,}/g, " ");
 }
-
-export const smallAge = (age) => (age < 3 ? "baby" : age < 14 ? "child" : age < 16 ? "youth" : "adult");

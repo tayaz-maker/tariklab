@@ -246,7 +246,7 @@ test("whole campaigns stay valid from the first year to the last", () => {
 
 test("a broken save is named, never repaired in silence", () => {
   const good = plain(createGame({ seed: "TL-BROKEN" }));
-  const breaks = [(s) => (s.schemaVersion = 1), (s) => s.ils.pop(), (s) => (s.houses.h1.gold = NaN), (s) => (s.houses.h0.ruler = "k999"), (s) => (s.people.k1.pot.war = 99), (s) => (s.ils[3].owner = "h77"), (s) => (s.year = -4), (s) => s.pending.push({ id: "constructor", ctx: {} }), (s) => (s.houses.h1.color = "javascript:"), (s) => (s.quests = null), (s) => (s.rank = 40)];
+  const breaks = [(s) => (s.schemaVersion = 1), (s) => s.ils.pop(), (s) => (s.houses.h1.gold = NaN), (s) => (s.houses.h0.ruler = "k999"), (s) => (s.people.k1.pot.war = 99), (s) => (s.ils[3].owner = "h77"), (s) => (s.year = -4), (s) => s.pending.push({ id: "constructor", ctx: {} }), (s) => (s.houses.h1.color = "javascript:"), (s) => (s.quests = null), (s) => (s.rank = 40), (s) => s.news.push({ key: "born", params: {}, tone: '"><img src=x>' }), (s) => (s.people.k2.name = "<b>x</b>"), (s) => (s.founder = "a&b")];
   for (const spoil of breaks) {
     const s = plain(good);
     spoil(s);

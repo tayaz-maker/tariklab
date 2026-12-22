@@ -1,23 +1,23 @@
 // What stands beside and over the map: the council, a province, a house, a
 // person, and the four boards. Every function returns markup and changes nothing.
-import { t, num, signed, list } from "./i18n.js";
+import { t, num, signed } from "./i18n.js";
 import { icon } from "./icons.js";
-import { SKILLS, LAND, BUILDINGS, PLACES, VOTE_ORDER, VOTE_LOVE, LAST_YEAR, YARD_MEN, FORT_GARRISON, MARKET_GOLD } from "./rules.js";
+import { LAND, BUILDINGS, VOTE_ORDER, YARD_MEN, FORT_GARRISON, MARKET_GOLD } from "./rules.js";
 import {
-  PLAYER, NEEDED_VOTES, TOTAL_VOTES, land, ilsOf, person, ageOf, isAdult, householdOf, adultsOf, skill, bestSkill, headOf, spouseOf, livingHouses, rivals, neighboursOf, orderGoal, ilGold, ilMen, menCap, menGrowth,
-  ledger, prestigeGain, garrison, defenceFactor, bond, bound, votesOf, ownVotes, tally, standings, grip, gripRows, isCapital, placeOf, sight, traditions, standing, gateTo, kin, vassalsOf,
+  PLAYER, NEEDED_VOTES, TOTAL_VOTES, land, ilsOf, person, ageOf, isAdult, skill, bestSkill, neighboursOf, orderGoal, ilGold, ilMen, menCap, menGrowth, ledger, garrison, defenceFactor, bond,
+  votesOf, ownVotes, tally, standings, grip, gripRows, isCapital, placeOf, sight, kin,
 } from "./state.js";
-import { check, free, readiness, threats, advise, heirOf, heirsInLine, canMarry, HEIR_COST } from "./engine.js";
+import { check, free, readiness, threats, advise, heirOf, canMarry } from "./engine.js";
 import { birthChance } from "./people.js";
-import { newsText, sagaText, adviceText, refusal, relationKey, traitNote, epithetName, warmth } from "./describe.js";
-import { esc, tx, pct, face, crest, swatch, chip, chips, meter, orderTone, bondBar, bondText, skillRow, traitList, ageText, command } from "./ui.js";
+import { newsText, sagaText, adviceText, refusal, relationKey, epithetName } from "./describe.js";
+import { esc, tx, pct, face, crest, swatch, chip, meter, orderTone, bondBar, bondText, skillRow, traitList, ageText, command } from "./ui.js";
 
 const TALKS = ["gift", "peace", "ally", "vassal", "pledge", "break"];
 const PLOTS = ["steal", "discord", "revolt", "kill"];
 export const SKILL_FOR = { war: "war", build: "mind", calm: "tongue", woo: "tongue", envoy: "tongue", plot: "shadow" };
 
 /** The free family member who does this kind of work best. */
-export function bestFor(s, type) {
+function bestFor(s, type) {
   const team = free(s);
   if (!team.length) return null;
   const key = SKILL_FOR[type];
@@ -28,7 +28,7 @@ export function bestFor(s, type) {
   });
 }
 /** What an order would cost and how likely it is, with the best person at hand. */
-export function quote(s, action, who = null) {
+function quote(s, action, who = null) {
   const actor = who || bestFor(s, action.type);
   if (!actor) return { ok: false, reason: "idle", params: {} };
   return { ...check(s, { ...action, who: actor.id }), who: actor };
@@ -66,7 +66,7 @@ export function councilPanel(s, ui) {
   return out;
 }
 
-export function questRows(s) {
+function questRows(s) {
   const wed = s.saga.some((r) => ["wedLocal", "wedHouse", "wedAway"].includes(r.key));
   return [
     { key: "land", done: s.stats.taken > 0 },
@@ -77,7 +77,7 @@ export function questRows(s) {
   ];
 }
 
-export function newsList(s, max = 40) {
+function newsList(s, max = 40) {
   if (!s.news.length) return `<p class="soft">${tx(s.year === 1 ? "council.first" : "council.noNews")}</p>`;
   const rows = [...s.news].sort((a, b) => (b.big ? 1 : 0) - (a.big ? 1 : 0)).slice(0, max);
   return `<ul class="news">${rows
@@ -134,7 +134,7 @@ export function ilPanel(s, id) {
 }
 
 /* ---- a house ---- */
-export function bondStatus(s, id) {
+function bondStatus(s, id) {
   const h = s.houses[id],
     link = bond(s, PLAYER, id);
   if (h.liege === PLAYER) return { text: t("bonds.vassal"), tone: "good" };
@@ -144,7 +144,7 @@ export function bondStatus(s, id) {
   if (h.liege) return { text: t("bonds.liege", { house: s.houses[h.liege]?.name || "" }), tone: "plain" };
   return { text: t("bonds.none"), tone: "plain" };
 }
-export function voteLine(s, id) {
+function voteLine(s, id) {
   const { choices } = tally(s),
     c = choices[id];
   if (!c) return "";
@@ -186,7 +186,7 @@ export const weakIl = (s, h) => ilsOf(s, h).sort((a, b) => a.order - b.order || 
 
 /* ---- a person ---- */
 const kinButton = (s, p) => `<button type="button" class="kinlink" data-action="person" data-id="${p.id}" data-key="kin-${p.id}">${face(s, p, { size: 40 })}<span>${esc(p.name)}${p.died ? ` <small>${tx("family.diedAt", { n: ageOf(s, p) })}</small>` : ""}</span></button>`;
-export function personState(s, p) {
+function personState(s, p) {
   if (p.died) return t("status.dead", { year: p.died, age: ageOf(s, p) });
   if (p.at === "away" || p.at === "captive") return t(`status.${p.at}`, { house: s.houses[p.gone?.house]?.name || "" });
   if (p.at === "branch" || p.at === "gone" || p.house !== PLAYER) return t(p.at === "gone" ? "status.gone" : "status.branch");
@@ -243,7 +243,7 @@ export function personPanel(s, id) {
 }
 
 /* ---- family strip under the map ---- */
-export function handOrder(s) {
+function handOrder(s) {
   const house = s.houses[PLAYER],
     ruler = house.ruler,
     mate = person(s, ruler)?.spouse,
@@ -355,7 +355,7 @@ export function realmBoard(s, ui) {
 }
 
 /** Chapters of the saga: one for each head of the house. */
-export function chapters(s) {
+function chapters(s) {
   const out = [];
   for (const row of s.saga) {
     if (["founded", "crowned", "usurped"].includes(row.key)) {
@@ -382,5 +382,3 @@ export function sagaPlain(s) {
   }
   return lines.join("\n");
 }
-
-export { LAST_YEAR, SKILLS, PLACES, VOTE_LOVE, standing, traditions, vassalsOf, warmth, traitNote, adultsOf, spouseOf, livingHouses, rivals, householdOf, headOf, heirsInLine, HEIR_COST, prestigeGain, list, chips, bound };

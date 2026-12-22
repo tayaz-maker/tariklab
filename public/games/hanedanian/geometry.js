@@ -6,7 +6,7 @@ import { CELL, GRID_W, GRID_H, SEA, LAKE, WORLD_W, WORLD_H, stream } from "./wor
 const ISLET = 254;
 
 /** Border arcs between different labels, cut at junctions. */
-export function traceArcs(cells) {
+function traceArcs(cells) {
   const W = GRID_W,
     H = GRID_H,
     V = W + 1;
@@ -98,7 +98,7 @@ function thin(points, every) {
   return out;
 }
 
-export function smoothArc(arc, rounds = 5) {
+function smoothArc(arc, rounds = 5) {
   const V = GRID_W + 1;
   const points = arc.points.map((v) => [(v % V) * CELL, ((v / V) | 0) * CELL]);
   const soft = relax(points, arc.closed, rounds);

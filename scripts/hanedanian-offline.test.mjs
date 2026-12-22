@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { versionGameWorker } from './offline-sw-plugin.mjs';
 
@@ -17,18 +17,12 @@ const contentType = path => /\.m?js$/.test(path) ? 'text/javascript; charset=utf
   : path.endsWith('.svg') ? 'image/svg+xml'
   : path.endsWith('.json') ? 'application/json'
   : path.endsWith('.webmanifest') ? 'application/manifest+json'
+  : path.endsWith('.woff2') ? 'font/woff2'
   : 'application/octet-stream';
-// Runtime URLs assembled dynamically by the locale and Pixi loaders.
-const dynamicDependencies = {
-  '/i18n/pl-body.js': ['/i18n/pl/hanedanian.json'],
-  '/games/shared/pixi-adapter.js': ['/vendor/pixi/pixi-8.21.0.min.mjs'],
-};
-const livelinessLayer = ['/games/shared/canlilik/canlilik.css', '/games/shared/canlilik/motor.js', '/games/shared/canlilik/hanedanian.js'];
-const packagedShared = new Set(['/games/shared/outcome-runtime.js', ...livelinessLayer, ...Object.keys(dynamicDependencies), ...Object.values(dynamicDependencies).flat()]);
 const localAsset = path => new URL('../public' + path, import.meta.url);
 const pathOf = request => new URL(typeof request === 'string' ? request : request.url, origin).pathname;
 
-function harness({ networkResponse, onCachePut } = {}) {
+function harness({ networkResponse, onCachePut, windows = [] } = {}) {
   const listeners = new Map(), stores = new Map(), networkCalls = [];
   let offline = false, claimed = 0, skippedWaiting = 0;
   const keyOf = request => new URL(typeof request === 'string' ? request : request.url, origin).href;
@@ -61,7 +55,7 @@ function harness({ networkResponse, onCachePut } = {}) {
     self: {
       location: { origin },
       addEventListener(name, listener) { listeners.set(name, listener); },
-      clients: { async claim() { claimed++; } },
+      clients: { async claim() { claimed++; }, async matchAll() { return windows; } },
       async skipWaiting() { skippedWaiting++; },
     },
   });
@@ -98,7 +92,7 @@ function dependencyGraph() {
     found.add(path);
     const local = localAsset(path);
     assert.ok(existsSync(local), `Missing local package dependency: ${path}`);
-    const source = readFileSync(local, 'utf8'), links = [...(dynamicDependencies[path] || [])];
+    const source = readFileSync(local, 'utf8'), links = [];
     if (path.endsWith('.html')) for (const match of source.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=["']([^"']+)["']/g)) links.push(match[1]);
     if (/\.m?js$/.test(path)) {
       // JSDoc type imports (for example import("pixi.js")) are not runtime dependencies.
@@ -115,8 +109,8 @@ function dependencyGraph() {
       if (!link || link.startsWith('data:') || link.startsWith('#')) continue;
       const url = new URL(link, origin + path);
       assert.equal(url.origin, origin, `Offline game unexpectedly depends on a remote asset: ${link}`);
-      assert.ok(url.pathname.startsWith(root) || packagedShared.has(url.pathname), `Game dependency falls outside its scoped package: ${link}`);
-      pending.push(url.pathname);
+      assert.ok(url.pathname.startsWith(root) || url.pathname === '/', `Game dependency falls outside its own folder: ${link}`);
+      if (url.pathname !== '/') pending.push(url.pathname);
     }
   }
   return found;
@@ -128,8 +122,9 @@ test('standalone package contains the complete real HTML/module/CSS/manifest dep
   assert.deepEqual([...worker.files].sort(), [...graph].sort());
   for (const path of worker.files) assert.ok(existsSync(localAsset(path)), `Cached asset missing on disk: ${path}`);
   assert.ok(!worker.files.includes(root + 'sw.js'), 'Worker must update through its own lifecycle, not cache itself');
-  for (const path of packagedShared) assert.ok(worker.files.includes(path), `Runtime closure missing from atomic package: ${path}`);
-  assert.equal(worker.files.length, 26, 'Complete game, locale, renderer-loader and liveliness-layer closure');
+  // The folder is the package: nothing in it is forgotten and nothing outside it is needed.
+  const shipped = readdirSync(gameDirectory).filter(name => !['sw.js', 'OFL.txt'].includes(name)).map(name => root + name).sort();
+  assert.deepEqual([...worker.files].sort(), shipped);
 });
 
 test('install fetches and caches all assets with reload policy, but never forces an upgrade on an open game', async () => {
@@ -292,7 +287,7 @@ test('installation drains a three-slot response pool before writing any of the c
 });
 
 test('a late body-read failure rejects installation without overwriting a complete same-version package', async () => {
-  const failPath = '/games/shared/outcome-runtime.js';
+  const failPath = root + 'text-pl.js';
   const network = bodyLimitedNetwork({ failPath });
   let writes = 0;
   const worker = harness({ networkResponse: path => network.response(path), onCachePut() { writes++; } });
@@ -337,7 +332,7 @@ test('a failed refresh does not overwrite an already complete package of the sam
 test('every package asset rejects a successful 200 response with an incompatible content type', async () => {
   for (const wrongPath of harness().files) {
     const worker = harness({ networkResponse: path => new Response('Wrong content cannot become an offline dependency', {
-      headers: { 'content-type': path === wrongPath ? 'application/octet-stream' : contentType(path) },
+      headers: { 'content-type': path === wrongPath ? 'text/plain' : contentType(path) },
     }) });
     await assert.rejects(worker.lifecycle('install'), /Invalid game module/, wrongPath);
     assert.deepEqual(await worker.caches.keys(), [], wrongPath);
@@ -400,6 +395,30 @@ test('activation claims clients and only retires old versions of its own package
   assert.equal(worker.claimed, 1);
   assert.deepEqual((await worker.caches.keys()).sort(), [...unrelatedNames, worker.version].sort());
   assert.equal((await worker.message())[0].ok, true);
+});
+
+test('the first edition is replaced at once and its open game reloads; later versions wait their turn', async () => {
+  const visits = [];
+  const window = (url) => ({ url: origin + url, async navigate(to) { visits.push(to); } });
+  const windows = [window(root), window(root + 'index.html'), window('/oyna/hanedanian'), window('/games/ihtilal/index.html')];
+  const first = harness({ windows });
+  const old = await first.caches.open('hanedanian-package-0123456789abcdef');
+  await old.put(root + 'campaign.js', new Response('the first edition'));
+  await first.lifecycle('install');
+  assert.equal(first.skippedWaiting, 1);
+  await first.lifecycle('activate');
+  assert.deepEqual(await first.caches.keys(), [first.version]);
+  assert.deepEqual(visits, [origin + root, origin + root + 'index.html'], 'only pages of this game are reloaded');
+
+  visits.length = 0;
+  const later = harness({ windows });
+  const second = await later.caches.open('hanedanian-package-fedcba9876543210');
+  await second.put(root + 'app.js', new Response('the second edition, one version earlier'));
+  await later.lifecycle('install');
+  assert.equal(later.skippedWaiting, 0);
+  await later.lifecycle('activate');
+  assert.deepEqual(visits, []);
+  assert.deepEqual(await later.caches.keys(), [later.version]);
 });
 
 test('content-version generation is deterministic across dependency insertion order and supports build buffers', () => {

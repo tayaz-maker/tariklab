@@ -3,8 +3,8 @@
 // same answer. A refused order never changes anything.
 import { SKILLS, BUILDINGS, PLACES, CALL_YEARS } from "./rules.js";
 import {
-  PLAYER, NEEDED_VOTES, rand, chance, clamp, land, ilsOf, person, ageOf, isAdult, skill, bestSkill, holds, headOf, menCap, neighboursOf, bond, setBond, addScore, shield, tally,
-  ownVotes, traditions, traitSum, news, chronicle, gainPrestige, gainGold, gainMen, shiftLoyalty, gateTo, livingHouses, bound, freshMen, allyLimit, alliesOf,
+  PLAYER, NEEDED_VOTES, rand, chance, clamp, land, ilsOf, person, ageOf, isAdult, skill, bestSkill, holds, menCap, neighboursOf, bond, setBond, addScore, shield, tally, ownVotes, traditions,
+  traitSum, news, chronicle, gainPrestige, gainGold, gainMen, shiftLoyalty, gateTo, livingHouses, bound, freshMen, allyLimit, alliesOf,
 } from "./state.js";
 import { planWar, fight, transfer } from "./war.js";
 import { matchesFor, canMarry, performWedding, heirOf, heirsInLine, kill } from "./people.js";
@@ -16,8 +16,8 @@ const SHARES = [0.25, 0.5, 0.75, 1];
 /** Bread, horseshoes and pay for a march. A raid lives off the land. */
 export const warCost = (men, raid = false) => Math.max(3, Math.round((men / 8.5) * (raid ? 0.55 : 1)));
 export const HEIR_COST = 15;
-export const vassalCost = (s, house) => 28 + ownVotes(s, house) * 6;
-export const CALL_COST = 60;
+const vassalCost = (s, house) => 28 + ownVotes(s, house) * 6;
+const CALL_COST = 60;
 
 /** Free family member who can be sent, or the reason they cannot. */
 export function readiness(s, p) {
@@ -37,7 +37,7 @@ export function buildCost(s, il, what, who) {
 }
 
 /** Odds of a talk with another house, with the reasons behind them. */
-export function talkOdds(s, who, house, what) {
+function talkOdds(s, who, house, what) {
   const other = s.houses[house],
     link = bond(s, PLAYER, house),
     tongue = skill(s, who, "tongue"),
@@ -53,11 +53,11 @@ export function talkOdds(s, who, house, what) {
   if (what === "pledge") odds = 0.12 + tongue * 0.05 + link.score / 160 + clamp((ownVotes(s, PLAYER) / NEEDED_VOTES - 0.4) * 0.5, -0.1, 0.3);
   return clamp(odds + extra, 0.03, 0.96);
 }
-export function sharedFoe(s, house) {
+function sharedFoe(s, house) {
   return livingHouses(s).find((o) => o.id !== PLAYER && o.id !== house && bond(s, house, o.id).status === "war" && (bond(s, PLAYER, o.id).status === "war" || bond(s, PLAYER, o.id).score < -10)) || null;
 }
 
-export function plotOdds(s, who, house, what) {
+function plotOdds(s, who, house, what) {
   const guard = Math.max(skill(s, person(s, s.houses[house].ruler), "shadow"), 2),
     base = PLOTS[what].odds;
   return clamp(base + skill(s, who, "shadow") * 0.055 - guard * 0.03 + traditions(s, "plot"), 0.04, 0.95);
@@ -428,5 +428,3 @@ export function perform(s, a) {
   }
   return no("unknown");
 }
-
-export { headOf };

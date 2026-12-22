@@ -5,10 +5,10 @@
 import { SKILLS, TRADITIONS, HOUSE_EXTRA } from "./events-data.js";
 import {
   PLAYER, NEEDED_VOTES, rand, chance, int, pick, clamp, land, ilsOf, person, ageOf, isAdult, householdOf, adultsOf, skill, bestSkill, headOf, spouseOf, livingHouses, rivals, bond, setBond,
-  addScore, bound, shield, neighboursOf, tally, ownVotes, menCap, traditions, news, chronicle, gainPrestige, gainGold, gainMen, shiftLoyalty, isCapital, holds, kin,
+  addScore, bound, shield, neighboursOf, tally, ownVotes, news, chronicle, gainPrestige, gainGold, gainMen, shiftLoyalty, kin,
 } from "./state.js";
-import { addPerson, wed, kill, heirOf, closeness, canMarry, matchesFor, performWedding, newborn } from "./people.js";
-import { transfer, endHouse } from "./war.js";
+import { addPerson, kill, heirOf, canMarry, matchesFor, performWedding } from "./people.js";
+import { transfer } from "./war.js";
 import { BUILDINGS, ADULT, BIRTH_TRAITS } from "./rules.js";
 
 const head = (s) => headOf(s);
@@ -35,7 +35,7 @@ export const EVENTS = {
   delikanli: {
     w: 1, cool: 7,
     when: (s) => { const p = some(s, children(s, 14, 18)); return p && { a: p.id }; },
-    options: (s, c) => [
+    options: () => [
       { id: "dinle", fx: [["loyal", "a", 14], ["prestige", -2]] },
       { id: "azarla", fx: [["loyal", "a", -12], ["skill", "a", "war", 1]] },
       { id: "gonder", roll: { p: 0.72, good: [["skill", "a", "war", 1], ["loyal", "a", 8], ["prestige", 3]], bad: [["trait", "a", "yarali"], ["loyal", "a", -4]] } },
@@ -326,7 +326,7 @@ export const EVENTS = {
   deprem: {
     w: 0.5, cool: 26,
     when: (s) => { const il = some(s, myIls(s).filter((k) => k.fort + k.market > 0)); return il && { il: il.id }; },
-    options: (s) => [
+    options: () => [
       { id: "kos", need: { gold: 18 }, fx: [["gold", -18], ["order", "il", 14], ["prestige", 6]] },
       { id: "asker", need: { men: 40 }, fx: [["men", -24], ["order", "il", 6]] },
       { id: "sus", fx: [["build", "il", "fort", -1], ["order", "il", -18]] },
@@ -335,7 +335,7 @@ export const EVENTS = {
   isyan: {
     now: true, cool: 0, forced: true,
     when: () => null,
-    options: (s, c) => [
+    options: (s) => [
       { id: "bastir", need: { men: 40 }, roll: { p: odds(s, headOf(s), "war", 0.46, 0.05), good: [["men", -22], ["order", "il", 30]], bad: [["men", -40], ["loseIl", "il"]] } },
       { id: "dinle", need: { gold: 14 }, roll: { p: odds(s, headOf(s), "tongue", 0.42, 0.055), good: [["gold", -14], ["order", "il", 28]], bad: [["gold", -14], ["loseIl", "il"]] } },
       { id: "birak", fx: [["loseIl", "il"], ["orderAll", 3]] },
@@ -454,7 +454,7 @@ export const EVENTS = {
   kuyruklu: {
     w: 0.5, cool: 34,
     when: (s) => ({ a: s.houses[PLAYER].ruler }),
-    options: (s) => [
+    options: () => [
       { id: "mujde", fx: [["prestige", 12], ["orderAll", 4]] },
       { id: "uyari", fx: [["men", 40], ["orderAll", -2]] },
       { id: "umursama", fx: [["gold", 8]] },
@@ -642,7 +642,7 @@ function houseWedding(s, p, h, leave) {
   performWedding(s, p, match, leave);
 }
 
-export function leaveHome(s, p, why, to = null) {
+function leaveHome(s, p, why, to = null) {
   if (!p || p.died) return;
   const mate = spouseOf(s, p),
     house = s.houses[PLAYER];
@@ -659,7 +659,7 @@ export function leaveHome(s, p, why, to = null) {
 }
 
 /** A branch of the family becomes a house of its own, usually under your banner. */
-export function foundCadet(s, p, count, hostile) {
+function foundCadet(s, p, count, hostile) {
   const seat = s.houses[PLAYER].capital,
     mine = myIls(s).filter((il) => il.id !== seat);
   if (!mine.length) return;
@@ -749,5 +749,3 @@ export function drawEvents(s) {
     }
   }
 }
-
-export { closeness, holds, isCapital, menCap, traditions, wed, newborn, endHouse };

@@ -3,8 +3,8 @@ import { stream } from "./world.js";
 import { randomGenes, childGenes } from "./portrait.js";
 import { SKILLS, TRAITS, BIRTH_TRAITS, OPPOSITES, TRADITIONS, MALE, FEMALE, ADULT, mortality } from "./rules.js";
 import {
-  PLAYER, rand, chance, int, pick, shuffled, clamp, person, ageOf, isAdult, householdOf, adultsOf, kin, skill, bestSkill, traitSum, traitProduct,
-  traditions, headOf, spouseOf, livingHouses, rivals, ilsOf, bond, setBond, addScore, shield, news, chronicle, gainPrestige, shiftLoyalty, vassalsOf,
+  PLAYER, rand, chance, int, pick, shuffled, clamp, person, ageOf, isAdult, householdOf, adultsOf, kin, skill, traitSum, traitProduct, traditions, headOf, spouseOf, rivals, ilsOf, bond,
+  setBond, addScore, shield, news, chronicle, gainPrestige, shiftLoyalty, vassalsOf,
 } from "./state.js";
 
 const compatible = (traits, t) => !traits.includes(t) && !OPPOSITES.some((pair) => pair.includes(t) && pair.some((o) => o !== t && traits.includes(o)));
@@ -59,7 +59,7 @@ export function wed(s, a, b) {
 }
 
 /** How close someone is to the head of the house: 1 child, 2 sibling or parent, 4 cousin. */
-export function closeness(s, p) {
+function closeness(s, p) {
   const head = person(s, s.houses[PLAYER].ruler);
   if (!head || p.id === head.id) return 0;
   if (p.id === head.spouse) return 1;
@@ -172,7 +172,7 @@ export function performWedding(s, p, match, leave) {
 }
 
 /* ---- death and the throne ---- */
-export function epithetOf(s, ruler) {
+function epithetOf(s, ruler) {
   const d = ruler.deeds || {},
     years = (ruler.died || s.year) - (ruler.crowned || ruler.born);
   if (ruler.traits.includes("kardes_katili")) return "katil";
@@ -215,7 +215,7 @@ function regentFor(s) {
   return mother && skill(s, mother, "mind") >= 3 ? mother : wise;
 }
 
-export function succeed(s, old) {
+function succeed(s, old) {
   const house = s.houses[PLAYER],
     next = heirOf(s);
   old.epithet = epithetOf(s, old);
@@ -253,7 +253,7 @@ export function succeed(s, old) {
   s.pending.unshift(...queue);
 }
 
-export function traditionOffer(s) {
+function traditionOffer(s) {
   return shuffled(s, Object.keys(TRADITIONS).filter((t) => !s.traditions.includes(t))).slice(0, 3);
 }
 
@@ -420,5 +420,3 @@ function branchOff(s) {
   news(s, "branch", { who: p.name }, { who: p.id });
   chronicle(s, "branch", { who: p.name });
 }
-
-export { compatible, bestSkill, livingHouses };

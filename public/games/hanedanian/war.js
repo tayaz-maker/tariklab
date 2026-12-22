@@ -1,6 +1,6 @@
 // Battles. plan() gives the exact odds and losses the screen shows; fight()
 // rolls against the very same numbers, so a shown 70% is a real 70%.
-import { PLACES, TRAITS, DIFFICULTY, WAR_WEARY } from "./rules.js";
+import { PLACES, DIFFICULTY, WAR_WEARY } from "./rules.js";
 import {
   PLAYER, rand, chance, clamp, land, ilsOf, person, skill, champion, holds, isCapital, garrison, defenceFactor, helpFor, levyFrom, traditions, traitProduct,
   bond, setBond, addScore, news, chronicle, gainPrestige, gainGold, gainMen, shiftLoyalty, livingHouses, ilGold, vassalsOf,
@@ -78,7 +78,7 @@ export function transfer(s, il, to, { order = 40, wreck = true } = {}) {
   return from;
 }
 
-export function endHouse(s, id, by) {
+function endHouse(s, id, by) {
   const house = s.houses[id];
   if (!house.alive) return;
   house.alive = false;
@@ -194,5 +194,3 @@ export function fight(s, plan) {
   } else if (won && !raid) news(s, owner ? "rivalTook" : "rivalSettled", { a: attacker.name, b: defender?.name || "", il: name }, { il: to, house: by });
   return report;
 }
-
-export { TRAITS };

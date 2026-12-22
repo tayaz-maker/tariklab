@@ -10,11 +10,11 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const mix = (a, b, t) => a + (b - a) * t;
 const TAU = Math.PI * 2;
 
-export function hexToRgb(hex) {
+function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
-export function shade(hex, amount) {
+function shade(hex, amount) {
   const rgb = hexToRgb(hex).map((v) => Math.round(amount < 0 ? v * (1 + amount) : v + (255 - v) * amount));
   return `rgb(${rgb.join(",")})`;
 }

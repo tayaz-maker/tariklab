@@ -3,25 +3,25 @@
 import { t, num, signed, list, dateText } from "./i18n.js";
 import { icon } from "./icons.js";
 import { BUILDINGS, FOUNDERS, DIFFICULTY, WAR_WEARY, MARKET_GOLD, YARD_MEN, FORT_GARRISON } from "./rules.js";
-import { PLAYER, NEEDED_VOTES, land, person, ageOf, isAdult, householdOf, skill, bestSkill, ilsOf, freshMen, tally, votesOf, placeOf } from "./state.js";
+import { PLAYER, NEEDED_VOTES, land, person, ageOf, isAdult, householdOf, skill, bestSkill, ilsOf, freshMen, tally } from "./state.js";
 import { check, free, matchesFor, heirOf, optionsOf } from "./engine.js";
 import { refusal, eventTexts, optionLabel, outcomeText, effects, SKILL_ICON, epithetName } from "./describe.js";
-import { esc, tx, pct, face, crest, meter, orderTone, potRow, traitChips, ageText, chips, command } from "./ui.js";
+import { esc, tx, pct, face, crest, meter, orderTone, potRow, traitChips, ageText, chips } from "./ui.js";
 import { sceneSVG } from "./scenes.js";
 import { portraitSVG } from "./portrait.js";
 import { TAMGA_KEYS, HOUSE_COLORS, tamgaSVG, crestSVG } from "./tamga.js";
-import { SKILL_FOR, weakIl, votesChart, sagaPlain } from "./panels.js";
+import { SKILL_FOR, weakIl, votesChart } from "./panels.js";
 
 const SHARES = [0.25, 0.5, 0.75, 1];
 
 /* ---- order paper ---- */
 /** Everyone who could do it, best first. */
-export function team(s, draft) {
+function team(s, draft) {
   const key = SKILL_FOR[draft.type];
   return free(s).sort((a, b) => (key ? skill(s, b, key) - skill(s, a, key) : skill(s, b, bestSkill(s, b)) - skill(s, a, bestSkill(s, a))) || a.born - b.born);
 }
 /** Fills what the player has not chosen yet with the sensible choice. */
-export function complete(s, draft) {
+function complete(s, draft) {
   const d = { ...draft },
     people = team(s, d);
   if (!["hire", "call"].includes(d.type) && !people.some((p) => p.id === d.who)) d.who = people[0]?.id;
@@ -273,8 +273,6 @@ export function createSheet(f, { replacing }) {
   return {
     title: t("create.title"),
     kind: "wide create",
-    body: `<form id="new-form" autocomplete="off"><div class="create-top"><div class="create-face">${show(f.founder, 132)}${crestSVG({ color: f.color, tamga: f.tamga }, 46)}</div><div class="create-names"><p>${tx("create.lead")}</p><label>${tx("create.house")}<span class="withbutton"><input name="name" maxlength="18" value="${esc(f.name)}" required/><button type="button" data-action="dice" data-key="dice" aria-label="${tx("create.dice")}" title="${tx("create.dice")}">${icon("dice", 22)}</button></span></label><label>${tx("create.founder")}<input name="founderName" maxlength="16" value="${esc(f.founderName)}" required/></label><div class="radios inline" role="radiogroup" aria-label="${tx("create.sex")}">${radio("sex", "f", tx("create.f"))}${radio("sex", "m", tx("create.m"))}</div></div></div><fieldset><legend>${tx("create.kind")}</legend><div class="radios kinds">${Object.keys(FOUNDERS).map((k) => radio("founder", k, `${show(k, 62)}<b>${tx(`founders.${k}.n`)}</b><small>${tx(`founders.${k}.d`)}</small>`, "", "kind")).join("")}</div></fieldset><div class="twin"><fieldset><legend>${tx("create.tamga")}</legend><div class="radios marks">${TAMGA_KEYS.map((k) => radio("tamga", k, tamgaSVG(k, { size: 26 }), k, "mark")).join("")}</div></fieldset><fieldset><legend>${tx("create.color")}</legend><div class="radios marks">${HOUSE_COLORS.map((c, i) => radio("color", c, `<i style="background:${c}"></i>`, `${t("create.color")} ${i + 1}`, "mark colour")).join("")}</div></fieldset></div><fieldset><legend>${tx("create.level")}</legend><div class="radios levels">${Object.keys(DIFFICULTY).map((k) => radio("difficulty", k, `<b>${tx(`levels.${k}.n`)}</b><small>${tx(`levels.${k}.d`)}</small>`, "", "level")).join("")}</div></fieldset><label class="seed">${tx("create.seed")}<input name="seed" maxlength="32" value="${esc(f.seed)}" spellcheck="false"/><small>${tx("create.seedHint")}</small></label>${replacing ? `<p class="notice">${icon("help", 18)}<span>${tx("create.replace")}</span></p>` : ""}<footer class="dialog-foot"><button type="button" data-action="close-dialog" data-key="close-create">${tx("create.cancel")}</button><button type="submit" class="primary" data-key="start">${icon("ocak", 18)}${tx("create.start")}</button></footer></form>`,
+    body: `<form id="new-form" autocomplete="off"><div class="create-top"><div class="create-face">${show(f.founder, 132)}${crestSVG({ color: f.color, tamga: f.tamga }, 46)}</div><div class="create-names"><p>${tx("create.lead")}</p><label>${tx("create.house")}<span class="withbutton"><input name="name" maxlength="18" value="${esc(f.name)}" required/><button type="button" data-action="dice" data-key="dice" aria-label="${tx("create.dice")}" title="${tx("create.dice")}">${icon("dice", 22)}</button></span></label><label>${tx("create.founder")}<input name="founderName" maxlength="16" value="${esc(f.founderName)}" required/></label><div class="radios inline" role="radiogroup" aria-label="${tx("create.sex")}">${radio("sex", "f", tx("create.f"))}${radio("sex", "m", tx("create.m"))}</div></div></div><fieldset><legend>${tx("create.kind")}</legend><div class="radios kinds">${Object.keys(FOUNDERS).map((k) => radio("founder", k, `${show(k, 62)}<b>${tx(`founders.${k}.n`)}</b><small>${tx(`founders.${k}.d`)}</small>`, "", "kind")).join("")}</div></fieldset><div class="twin"><fieldset><legend>${tx("create.tamga")}</legend><div class="radios marks">${TAMGA_KEYS.map((k, i) => radio("tamga", k, tamgaSVG(k, { size: 26 }), `${t("create.tamga")} ${i + 1}`, "mark")).join("")}</div></fieldset><fieldset><legend>${tx("create.color")}</legend><div class="radios marks">${HOUSE_COLORS.map((c, i) => radio("color", c, `<i style="background:${c}"></i>`, `${t("create.color")} ${i + 1}`, "mark colour")).join("")}</div></fieldset></div><fieldset><legend>${tx("create.level")}</legend><div class="radios levels">${Object.keys(DIFFICULTY).map((k) => radio("difficulty", k, `<b>${tx(`levels.${k}.n`)}</b><small>${tx(`levels.${k}.d`)}</small>`, "", "level")).join("")}</div></fieldset><label class="seed">${tx("create.seed")}<input name="seed" maxlength="32" value="${esc(f.seed)}" spellcheck="false"/><small>${tx("create.seedHint")}</small></label>${replacing ? `<p class="notice">${icon("help", 18)}<span>${tx("create.replace")}</span></p>` : ""}<footer class="dialog-foot"><button type="button" data-action="close-dialog" data-key="close-create">${tx("create.cancel")}</button><button type="submit" class="primary" data-key="start">${icon("ocak", 18)}${tx("create.start")}</button></footer></form>`,
   };
 }
-
-export { command, votesOf, placeOf, sagaPlain };

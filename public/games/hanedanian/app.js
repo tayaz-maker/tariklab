@@ -1,14 +1,14 @@
 // The game on screen: holds one campaign, hands orders to the engine and paints
 // the answers. Rules live in engine.js, words in the text files.
-import { generateWorld, WORLD_W, WORLD_H } from "./world.js";
+import { generateWorld } from "./world.js";
 import { CountryMap } from "./map.js";
 import { createGame, dispatch, threats, nextChore, advise } from "./engine.js";
-import { PLAYER, NEEDED_VOTES, land, ilsOf, person, rivals, neighboursOf, gateTo, isCapital, bond, headOf, ledger, menGrowth, menCap, prestigeGain, tally, standings, sight, freshMen } from "./state.js";
+import { PLAYER, NEEDED_VOTES, land, rivals, neighboursOf, gateTo, isCapital, bond, ledger, menGrowth, menCap, prestigeGain, tally, standings, sight } from "./state.js";
 import { check, free } from "./engine.js";
 import { LAST_YEAR, RANKS, VOTE_ORDER, BUILDINGS, MALE, FEMALE } from "./rules.js";
 import { randomGenes } from "./portrait.js";
 import { HOUSE_COLORS, TAMGA_KEYS } from "./tamga.js";
-import { t, num, signed, getLang, installLanguage } from "./i18n.js";
+import { t, num, signed, installLanguage } from "./i18n.js";
 import { icon, iconPath } from "./icons.js";
 import { newsText, deedText, refusal, eventTexts, effects } from "./describe.js";
 import { esc, tx, pct, crest } from "./ui.js";
@@ -832,5 +832,3 @@ void boot().catch((error) => {
   console.error(error);
   dom.welcomeActions.innerHTML = `<p class="notice bad">${tx("errors.start")}</p>`;
 });
-
-export { WORLD_W, WORLD_H, ilsOf, person, headOf, freshMen, getLang };

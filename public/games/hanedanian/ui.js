@@ -1,10 +1,10 @@
 // Small building blocks shared by every panel: safe text, faces, meters, chips.
-import { t, num, signed } from "./i18n.js";
+import { t, signed } from "./i18n.js";
 import { icon } from "./icons.js";
 import { portraitSVG } from "./portrait.js";
 import { crestSVG } from "./tamga.js";
 import { SKILLS } from "./rules.js";
-import { PLAYER, ageOf, bestSkill, person, skill, isAdult } from "./state.js";
+import { PLAYER, ageOf, bestSkill, person, skill } from "./state.js";
 import { SKILL_ICON, traitNote, warmth } from "./describe.js";
 
 export const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -15,7 +15,7 @@ export const pct = (v) => t("pct", { n: Math.round(v * 100) });
 /* ---- faces ---- */
 let serial = 0;
 const faces = new Map();
-export function rankOf(s, p) {
+function rankOf(s, p) {
   const house = s.houses[p.house];
   if (house?.ruler === p.id || p.crowned) return "ruler";
   if (p.house === PLAYER && person(s, house?.ruler)?.spouse === p.id) return "spouse";
@@ -65,11 +65,9 @@ export const traitChips = (traits) => traits.map((k) => `<span class="trait" tit
 export const traitList = (traits) => `<ul class="traits">${traits.map((k) => `<li><b>${tx(`traits.${k}`)}</b><span>${esc(traitNote(k))}</span></li>`).join("")}</ul>`;
 
 export const ageText = (s, p) => t("person.age", { n: ageOf(s, p) });
-export const adult = (s, p) => isAdult(s, p);
 
 /** One command: sign, name, a line of facts, and the reason when it cannot be given. */
 export function command({ action, data = {}, sign, label, note = "", off = "", tone = "", key }) {
   const attrs = Object.entries(data).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("");
   return `<button type="button" class="command ${tone}" data-action="${action}"${attrs} data-key="${esc(key || `${action}-${Object.values(data).join("-")}`)}"${off ? ' aria-disabled="true"' : ""}>${icon(sign, 22)}<span class="command-text"><b>${esc(label)}</b>${off ? `<small class="off">${esc(off)}</small>` : note ? `<small>${note}</small>` : ""}</span></button>`;
 }
-export { icon, num, signed, t };

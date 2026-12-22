@@ -35,7 +35,7 @@ export function deedText(s, out) {
 export const adviceText = (row) => t(`advice.${row.key}`, row.params || {});
 
 /* ---- events ---- */
-export function eventNames(s, ctx) {
+function eventNames(s, ctx) {
   const p = {};
   for (const role of ["a", "b"]) if (ctx[role]) p[role] = person(s, ctx[role])?.name || "";
   for (const role of ["h", "g"]) if (ctx[role]) p[role] = s.houses[ctx[role]]?.name || "";

@@ -198,8 +198,6 @@ const SCENES = {
   loss: () => sky("dusk") + ground.ash + yurt(150, 204, 1.3) + `<path d="M480 206l-26-44M480 206l30-36M480 206v-50" stroke="#1d130c" stroke-width="7" stroke-linecap="round"/>` + smoke(480, 140, 0.7),
 };
 
-export const sceneKeys = Object.keys(SCENES);
-
 /**
  * people: portrait SVG strings drawn without their own background.
  * Two people stand left and right, one stands in the middle or on the free side.

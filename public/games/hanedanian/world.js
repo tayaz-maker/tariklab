@@ -48,7 +48,7 @@ const GRAD = Array.from({ length: 16 }, (_, i) => [
 ]);
 
 /** Gradient noise in about -1..1. */
-export function noise(x, y, salt) {
+function noise(x, y, salt) {
   const ix = Math.floor(x),
     iy = Math.floor(y),
     fx = x - ix,
@@ -66,7 +66,7 @@ export function noise(x, y, salt) {
   return (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v) * 1.55;
 }
 
-export function fbm(x, y, salt, octaves = 4) {
+function fbm(x, y, salt, octaves = 4) {
   let sum = 0,
     amp = 0.5,
     total = 0;
@@ -160,10 +160,10 @@ function flood(mask, value, start, out) {
   return cells;
 }
 
-export const TERRAINS = ["ova", "orman", "dag", "bozkir", "kiyi"];
+const TERRAINS = ["ova", "orman", "dag", "bozkir", "kiyi"];
 
 /** Place names fit the land they sit on. All invented or generic. */
-export const IL_NAMES = {
+const IL_NAMES = {
   ova: ["Yeşilova", "Akpınar", "Kırkgöz", "Uluçınar", "Derebağ", "Söğütlü", "Kavaklı", "Başakköy", "Yedisu", "Karasu", "Akdere", "Değirmenönü", "Çayırbağı", "Üçoluk", "Balpınar", "Gülderesi"],
   orman: ["Karaorman", "Sarıçam", "Ardıçlı", "Cevizdibi", "Meşelik", "Kızılağaç", "Tilkidere", "Geyikgeçidi", "Kurtboğazı", "Çamlıbel", "Palamut", "Ihlamur", "Domuzdere", "Sedirlik"],
   dag: ["Göktepe", "Boztepe", "Demirkapı", "Kartalkaya", "Dumanlı", "Taşköprü", "Balkaya", "Karabel", "Yıldızdağı", "Çatalkaya", "Buzluca", "Kemerkaya", "Sarpkale", "Ayıini"],
@@ -184,7 +184,7 @@ export const SPECIALS = {
   divan: { terrain: null },
 };
 
-export const HOUSE_COUNT = 8;
+const HOUSE_COUNT = 8;
 
 function shuffle(list, random) {
   const out = [...list];
@@ -331,7 +331,7 @@ function tidyLand(land, base) {
 }
 
 /** Chamfer distance (in cells) from every cell to the nearest cell where source is set. */
-export function distanceField(source) {
+function distanceField(source) {
   const d = new Float32Array(source.length).fill(1e6);
   for (let i = 0; i < d.length; i++) if (source[i]) d[i] = 0;
   const pass = (y0, y1, ys, x0, x1, xs, offsets) => {

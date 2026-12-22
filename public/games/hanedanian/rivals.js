@@ -3,8 +3,8 @@
 // before they do it.
 import { ARCHETYPES, BUILDINGS, CALL_YEARS, DIFFICULTY, LAND } from "./rules.js";
 import {
-  PLAYER, NEEDED_VOTES, rand, chance, clamp, land, ilsOf, rivals, livingHouses, shield, gateTo, champion, menCap, bond, setBond, addScore, tally, standings, ownVotes, placeOf,
-  neighboursOf, gainGold, gainMen, news, chronicle, shuffled, bound, garrison, person,
+  PLAYER, NEEDED_VOTES, rand, chance, clamp, land, ilsOf, rivals, livingHouses, shield, gateTo, champion, menCap, bond, setBond, addScore, tally, standings, placeOf, neighboursOf, gainGold,
+  gainMen, news, chronicle, shuffled, bound, garrison,
 } from "./state.js";
 import { planWar, fight } from "./war.js";
 import { warCost } from "./orders.js";
@@ -14,7 +14,7 @@ const RAID_SHARE = 0.5;
 const shareFor = (type) => (type === "kalebeyi" || type === "tuccar" ? 0.7 : 0.85);
 
 /** Provinces a house could march on next year, with its odds. */
-export function targetsFor(s, h, share) {
+function targetsFor(s, h, share) {
   const house = s.houses[h],
     leader = champion(s, h),
     out = new Map();
@@ -29,7 +29,7 @@ export function targetsFor(s, h, share) {
   return [...out.values()];
 }
 
-export function intend(s, house) {
+function intend(s, house) {
   const type = ARCHETYPES[house.type],
     share = shareFor(house.type),
     { totals } = tally(s),
@@ -201,6 +201,3 @@ export function threats(s) {
     })
     .sort((a, b) => b.chance - a.chance);
 }
-
-export const strength = (s, h) => s.houses[h].men * (1 + 0.05 * (champion(s, h) ? 5 : 0)) + ownVotes(s, h) * 12;
-export { person };

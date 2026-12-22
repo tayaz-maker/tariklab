@@ -15,8 +15,8 @@ import { t } from "./i18n.js";
  * The first edition of the game kept another kind of world under its own
  * database name. That database is only ever read here (oldSaves), never written.
  */
-export const SAVE_FORMAT = "tariklab-hanedanian";
-export const SAVE_VERSION = SCHEMA_VERSION;
+const SAVE_FORMAT = "tariklab-hanedanian";
+const SAVE_VERSION = SCHEMA_VERSION;
 export const SAVE_DB = "tariklab-hanedanian-2";
 export const JOURNAL_KEY = "tariklab::hanedanian:emergency:v2";
 const OLD_DB = "tariklab-hanedanian";
@@ -25,7 +25,7 @@ const SLOTS = ["auto", "previous", "manual"];
 const MAX_SAVE_LENGTH = 4 * 1024 * 1024;
 const MAX_JOURNAL_LENGTH = 1024 * 1024;
 
-export class SaveError extends Error {
+class SaveError extends Error {
   constructor(code, message = t(`save.${code}`)) {
     super(message);
     this.name = "SaveError";

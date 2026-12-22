@@ -3,18 +3,18 @@
 import { generateWorld, hashSeed, stream, IL_COUNT, WORLD_VERSION } from "./world.js";
 import { randomGenes, childGenes, GENE_KEYS } from "./portrait.js";
 import { HOUSE_COLORS, TAMGAS } from "./tamga.js";
-import { SCHEMA_VERSION, LAST_YEAR, SKILLS, RIVALS, FOUNDERS, DIFFICULTY, BIRTH_TRAITS, TRAITS, BUILDINGS, TRADITIONS, ARCHETYPES, ADULT, CALL_YEARS, RANKS } from "./rules.js";
+import { SCHEMA_VERSION, LAST_YEAR, SKILLS, RIVALS, FOUNDERS, DIFFICULTY, BIRTH_TRAITS, TRAITS, BUILDINGS, TRADITIONS, ARCHETYPES, CALL_YEARS, RANKS } from "./rules.js";
 import {
-  PLAYER, NEEDED_VOTES, TOTAL_VOTES, rand, chance, int, pick, shuffled, clamp, land, ilsOf, person, ageOf, isAdult, adultsOf, householdOf, kin, skill, bestSkill, headOf, spouseOf, livingHouses, rivals,
-  neighboursOf, orderGoal, ledger, prestigeGain, menGrowth, menCap, bond, setBond, addScore, bound, vassalsOf, tally, standings, ownVotes, news, chronicle, gainGold, gainMen, gainPrestige, shield, gateTo, placeOf, traditions,
+  PLAYER, NEEDED_VOTES, TOTAL_VOTES, rand, chance, int, pick, clamp, land, ilsOf, person, ageOf, isAdult, householdOf, skill, bestSkill, livingHouses, rivals, neighboursOf, orderGoal, ledger,
+  prestigeGain, menGrowth, menCap, bond, setBond, addScore, bound, tally, standings, ownVotes, news, chronicle, gainGold, gainMen, gainPrestige, shield, placeOf,
 } from "./state.js";
-import { addPerson, childYears, wed, peopleYear, heirOf, heirsInLine, canMarry, matchesFor, closeness, epithetOf } from "./people.js";
+import { addPerson, childYears, wed, peopleYear, heirOf, heirsInLine, canMarry, matchesFor } from "./people.js";
 import { transfer } from "./war.js";
-import { check, perform, free, readiness, buildCost, HEIR_COST } from "./orders.js";
+import { check, perform, free, readiness, buildCost } from "./orders.js";
 import { rivalsYear, rivalsPlan, rivalCall, threats } from "./rivals.js";
 import { drawEvents, stillStands, choose, optionsOf, EVENTS } from "./events.js";
 
-export { PLAYER, NEEDED_VOTES, TOTAL_VOTES, LAST_YEAR, CALL_YEARS, check, perform, free, readiness, threats, optionsOf, tally, standings, heirOf, heirsInLine, matchesFor, canMarry, HEIR_COST };
+export { PLAYER, NEEDED_VOTES, TOTAL_VOTES, LAST_YEAR, CALL_YEARS, check, free, readiness, threats, optionsOf, tally, standings, heirOf, heirsInLine, matchesFor, canMarry };
 
 export function createGame({ seed = "TL-YAZHISAR", name = "Yazhan", founder = "akinci", founderName = "Aybars", sex = "m", tamga = "ocak", color = HOUSE_COLORS[0], difficulty = "normal", genes = null } = {}) {
   seed = String(seed).trim().slice(0, 48) || "TL";
@@ -220,7 +220,7 @@ function endCheck(s) {
   }
 }
 
-export function endYear(s) {
+function endYear(s) {
   if (s.result) return { ok: false, reason: "over", params: {} };
   if (s.pending.length) return { ok: false, reason: "pending", params: {} };
   s.news = [];
@@ -434,10 +434,10 @@ export function validateState(s) {
     need(Number.isInteger(s.rank) && num(s.rank, 0, RANKS.length - 1), "rank");
     need(s.quests && Object.values(s.quests).every((v) => num(v, 0, 5000)), "quests");
     need(s.stats && Object.values(s.stats).every((v) => num(v, 0, 1e6)), "stats");
+    // A save can come from anybody: no text in it may carry markup into the page.
+    need(!/[<>&`]|\\"/.test(JSON.stringify(s)), "text");
   } catch (error) {
     errors.push(String(error?.message || error));
   }
   return { ok: errors.length === 0, errors };
 }
-
-export { gainMen, addScore, shuffled, closeness, epithetOf, ADULT, spouseOf, headOf, kin, adultsOf, traditions, vassalsOf, gateTo };

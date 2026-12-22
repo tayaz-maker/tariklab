@@ -197,7 +197,7 @@ export function levyFrom(s, h, against = null) {
 export const votesOf = (s, il) => (il.owner && il.order >= VOTE_ORDER ? placeOf(s, il).votes || 1 : 0);
 export const ownVotes = (s, h) => ilsOf(s, h).reduce((n, il) => n + votesOf(s, il), 0);
 /** How heavy a house stands in others' eyes: its votes, and the player's prestige. */
-export const standing = (s, h) => ownVotes(s, h) + (h === PLAYER ? s.houses[h].prestige / 22 : 0);
+const standing = (s, h) => ownVotes(s, h) + (h === PLAYER ? s.houses[h].prestige / 22 : 0);
 export const allyLimit = (s) => 2 + Math.floor(skill(s, headOf(s), "tongue") / 3) + (traditions(s, "talk") ? 1 : 0);
 export const alliesOf = (s, h = PLAYER) => livingHouses(s).filter((o) => o.id !== h && bond(s, h, o.id).status === "ally");
 /** Soldiers who have not marched yet this year. */
@@ -265,4 +265,3 @@ export function gainMen(s, h, amount) {
 export function shiftLoyalty(s, p, amount) {
   if (p) p.loyal = clamp(Math.round(p.loyal + amount), 0, 100);
 }
-export const nameOf = (p) => p?.name || "";
