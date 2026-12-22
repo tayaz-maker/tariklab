@@ -232,10 +232,11 @@ function birGun(saat, gunIsle) {
 }
 
 /**
- * Gerçek zamanı ilerletir. Arayüz her karede çağırır.
+ * Gerçek zamanı ilerletir. Arayüz her karede çağırır. `enCokGun`: bu karede işlenebilecek en çok gün (arayüz günleri
+ * önden hazırlatıyorsa kare başına bir gün ister).
  * Dönen değer: { islenenGun, durdu, neden }.
  */
-export function ilerlet(saat, dtMs, gunIsle) {
+export function ilerlet(saat, dtMs, gunIsle, { enCokGun = KARE_GUN_SINIRI } = {}) {
   const sonuc = { islenenGun: 0, durdu: false, neden: null };
   if (!saat.calisiyor) return sonuc;
   if (oyunBitti(saat)) {
@@ -244,7 +245,7 @@ export function ilerlet(saat, dtMs, gunIsle) {
   }
   const gecen = Number.isFinite(dtMs) && dtMs > 0 ? Math.min(dtMs, KARE_SURE_SINIRI_MS) : 0;
   saat.birikimMs += gecen;
-  while (saat.calisiyor && sonuc.islenenGun < KARE_GUN_SINIRI) {
+  while (saat.calisiyor && sonuc.islenenGun < enCokGun) {
     const gunMs = HIZ_MS[gecerliHiz(saat)];
     if (saat.birikimMs < gunMs) break;
     saat.birikimMs -= gunMs;

@@ -382,7 +382,11 @@ export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () 
   }
   document.addEventListener("keydown", tusa);
 
-  function guncelle() {
+  /**
+   * Bekleyen karar ya da oyun sonu varsa pencereyi açar, yoksa kapatır. `odakSonra(odakla)`: saat akarken açılan
+   * pencerenin odağı sonraki kareye bırakılır (odaklanmak tarayıcıya sayfanın düzenini hemen, bir kez daha hesaplatır).
+   */
+  function guncelle({ odakSonra = null } = {}) {
     const son = A.oyunSonu();
     const karar = son ? null : A.bekleyenKarar();
     const goster = son ? { tip: "son" } : karar && !karar.sakli ? karar : null;
@@ -406,8 +410,9 @@ export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () 
     katman.append(pencere);
     document.documentElement.classList.add("v2-pencere-acik");
     acikAnahtar = anahtar;
-    pencere.scrollTop = 0;
-    pencere.querySelector(".v2-olay-baslik")?.focus({ preventScroll: true });
+    const odakla = () => pencere?.querySelector(".v2-olay-baslik")?.focus({ preventScroll: true });
+    if (odakSonra) odakSonra(odakla);
+    else odakla();
   }
 
   /** Oyun ekranı kaldırılınca belge dinleyicisini bırakır. */

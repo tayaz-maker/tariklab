@@ -29,9 +29,13 @@ export function cekmeceKur(sekmeler) {
     sekmeler.govde,
   );
 
+  /** Panel ekranda mı: telefonda çekmece kapalıyken içi görünmez. */
+  const gorunurMu = () => durum !== "kapali" || !telefon();
+
   function ayarla(yeni) {
     if (!DURUMLAR.includes(yeni)) return;
     durum = yeni;
+    sekmeler.tazele();
     kok.dataset.cekmece = yeni;
     kok.style.removeProperty("--v2-cekmece-surukle");
     tutamak.setAttribute("aria-expanded", String(yeni !== "kapali"));
@@ -117,5 +121,5 @@ export function cekmeceKur(sekmeler) {
   }
 
   ayarla("kapali");
-  return { kok, ayarla, durum: () => durum, altSecildi, birak: sorgulariBirak };
+  return { kok, ayarla, durum: () => durum, gorunurMu, altSecildi, birak: sorgulariBirak };
 }
