@@ -196,7 +196,9 @@ const ilNoktasi = (sayfa, il) =>
     const el = document.querySelector(`svg.harita-v3 .h3-il[data-il="${il}"]`);
     const kap = el.closest(".harita-kap").getBoundingClientRect();
     for (let y = kap.top + 4; y < kap.bottom; y += 4)
-      for (let x = kap.left + 4; x < kap.right; x += 4) if (document.elementFromPoint(x, y) === el) return { x, y };
+      for (let x = kap.left + 4; x < kap.right; x += 4)
+        // Sınıra yapışık nokta olmasın: parmağın dokunduğu yer komşu ile yuvarlanabilir.
+        if ([[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]].every(([dx, dy]) => document.elementFromPoint(x + dx, y + dy) === el)) return { x, y };
     return null;
   }, il);
 

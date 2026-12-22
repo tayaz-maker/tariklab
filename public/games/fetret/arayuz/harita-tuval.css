@@ -106,12 +106,46 @@
   will-change: transform;
 }
 
-/* Siyasi boya döşemelerle çarpılır: kabartma, deniz ve kıyı mürekkebi rengin altından görünür. Çarpım sarmalayıcıda
-   durur; içindeki tuvaller kendi aralarında olağan karışır (keskin tuval mattır, bulanık kaba katmanı örter). */
+/* Kabartma haritası (WebGL): düz haritanın katmanları yerine tek tuval. Açılırken önizlemenin üstünde belirir. */
+.ht-kabartma {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.harita-tuval[data-cizim="kabartma"] > .ht-kabartma {
+  opacity: 1;
+  transition: opacity 0.45s ease-out;
+}
+
+/* Bölmenin kenarında ince karartı: harita çerçevenin içinde derin durur. */
+.harita-tuval[data-cizim="kabartma"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 56px rgb(6 14 24 / 0.34);
+}
+
+.harita-tuval[data-cizim="kabartma"] > :is(.ht-siyasi-kap, .ht-ust),
+.harita-tuval[data-kabartma="acik"] > .ht-doseme {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .harita-tuval[data-cizim="kabartma"] > .ht-kabartma {
+    transition: none;
+  }
+}
+
+/* Siyasi boya döşemenin üstüne yarı saydam serilir: arazinin kabartması rengin altından görünür. Saydamlık sarmalayıcıda
+   durur; içindeki tuvaller kendi aralarında örter (üst üste binince renk koyulaşmaz). */
 .ht-siyasi-kap {
   position: absolute;
   inset: 0;
-  mix-blend-mode: multiply;
+  opacity: 0.8;
 }
 
 /* Erişilebilirlik çapaları: görünmez düğmeler (klavye odağı, ekran okuyucu adı, ipucunun bağlandığı kutu). Odak
@@ -152,8 +186,7 @@
   max-width: min(24rem, calc(100% - 16px));
   /* Açıkken haritanın içinde kalır (kısa telefon haritasında üst çubuğa taşmasın); başlık yapışık kalır. */
   max-height: calc(100% - 12px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
   font: italic 400 var(--harita-yazi-en-kucuk) / 1.3 var(--yazi-govde);
   color: var(--renk-murekkep);
   background: rgb(244 234 208 / 0.94);
@@ -163,13 +196,17 @@
 /* Açıkken harita araçlarının (mod çubuğu, yakınlık, şehzade lejantı) üstüne çıkar; bildirimlerin (5) altında kalır. */
 .h3-not[open] {
   z-index: 4;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
 }
 
+/* Zemin açıkça yazılır: <summary> tarayıcının yuvasından miras alır, "inherit" saydam kalır ve kaydırınca metin görünür. */
 .h3-not summary {
   position: sticky;
   top: 0;
   padding: 1px 6px;
-  background: inherit;
+  background: rgb(244 234 208);
   cursor: pointer;
   list-style: none;
 }
@@ -183,6 +220,10 @@
   content: "";
   position: absolute;
   inset: -14px -8px -10px;
+}
+
+.h3-not[open] summary::before {
+  inset: 0;
 }
 
 .h3-not summary:focus-visible {
@@ -224,6 +265,13 @@
 .h3-tarih-notlari small {
   display: block;
   font-style: italic;
+}
+
+/* Arazinin veri kaynakları (CC BY 4.0 atfı burada durur). */
+.h3-arazi-kaynagi {
+  margin: 8px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid rgb(58 42 26 / 0.2);
 }
 
 /* Lejant örnekleri: tek <span>, çizgi türü kenarlıkla gösterilir. */
@@ -450,8 +498,7 @@
 .h3-gucler {
   min-height: 0;
   max-height: min(48vh, 27rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
   /* Yapışık başlık kaydırılan satırı örtmesin (odakla ya da klavyeyle kaydırınca). */
   scroll-padding-top: 34px;
 }
@@ -475,7 +522,7 @@
   top: 0;
   z-index: 1;
   min-height: 24px;
-  background: inherit;
+  background: rgb(244 234 208);
 }
 
 /* Dokunma alanı büyür (yukarı ve yanlara; aşağıda listenin ilk satırı var); görünen kutu küçük kalır. */
@@ -483,6 +530,18 @@
   content: "";
   position: absolute;
   inset: -12px -6px 0;
+}
+
+/* Kaydırma yalnız açıkken: kapalı kutuda büyütülmüş dokunma alanı (yukarıda) kaydırma çubuğu çıkarıyordu. Kapalı kutu
+   taşanı keser: çok basık ekranda (480x320) kutular sıkışınca başlıkları birbirine binmesin. */
+.h3-gucler[open] {
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+
+.h3-gucler[open] > summary::before {
+  inset: 0;
 }
 
 .h3-gucler > summary:focus-visible,
