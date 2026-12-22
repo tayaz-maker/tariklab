@@ -2565,8 +2565,10 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   // Kendi işi (katman birleştirme) ağır olan tarayıcıda (Safari, eski telefon) çizimsiz kare bile 15–30 ms sürer; süre
   // çizime yazılınca dilim karede tek adıma iniyor, haritanın boyanması dakika sürüyor ve kara beyaz kalıyordu. Harita
   // dururken çizim SABIR_MS'yi aşarsa hem dilim hem de çizimsiz kareye tanınan pay büyür. gecikme: 0 (yok) – 1 (tam).
+  // Bir kez tam geciken aygıt yavaş sayılır ve bir dahaki çizimde sabredilmez; çizim yeniden çabuk bitince unutulur.
   let gecikme = 0;
   let bekleyisBasi = 0;
+  let yavasAygit = false;
   let olcum = null;
   const kanal = new MessageChannel();
   kanal.port1.onmessage = () => {
@@ -2726,7 +2728,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     } else if (dosemeKirli) dosemeleriGuncelle();
     const hareketli = Boolean(animasyon) || t0 - sonHareket < DURULMA_MS;
     if (hareketli) bekleyisBasi = t0;
-    gecikme = Math.min(1, Math.max(0, (t0 - (bekleyisBasi ||= t0) - SABIR_MS) / SABIR_MS));
+    const beklenen = t0 - (bekleyisBasi ||= t0);
+    gecikme = yavasAygit && !hareketli ? 1 : Math.min(1, Math.max(0, (beklenen - SABIR_MS) / SABIR_MS));
+    if (gecikme === 1) yavasAygit = true;
     const butceMs = Math.max(EN_AZ_BUTCE_MS, HEDEF_KARE_MS - tabanMs, GECIKME_BUTCE_MS * gecikme);
     const kalan = butceMs / birimMs;
     // Tanı (yalnız ölçüm betiği açar: window.__htTani = []): karede yapılan işler ve süreleri.
@@ -2796,6 +2800,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     if (bekleyen || animasyon || dosemeKirli) return iste();
     if (hareketli) return; // durulma zamanlayıcısı yeniden çağırır
     if (katmanlar.some((kt) => gerekli(kt, false))) return iste();
+    if (beklenen > 0 && beklenen < SABIR_MS) yavasAygit = false;
     bekleyisBasi = 0;
     if (!ustHazir) return; // yazı tipi ve atlas bekleniyor
     capalariYerlestir();
