@@ -23,7 +23,7 @@ export default {
     hall: "Past houses",
     loading: "Drawing the map…",
   },
-  hall: { win: "Became Khagan", loss: "Passed into history", row: "Year {year} · {votes} votes" },
+  hall: { win: "Became Khagan", loss: "Passed into history", row: "Year {year} · {votes} {votes?vote:votes}" },
 
   /* ---- new game ---- */
   create: {
@@ -82,15 +82,15 @@ export default {
   /* ---- top bar ---- */
   top: {
     year: "Year {year}",
-    left: "{n} years left",
+    left: "{n} {n?year:years} left",
     free: "Years of the Khagan",
     gold: "Gold", men: "Soldiers", prestige: "Prestige",
-    voteLine: "You have {n} votes, you need {need}",
+    voteLine: "You have {n} {n?vote:votes}, you need {need}",
     enough: "The majority is yours: {n} votes",
     rival: "Closest rival {house}: {n}", rivalShort: "{house}: {n}",
     call: "Call the Kurultai",
-    calling: "The Kurultai is called. Keep the majority for {n} more years.",
-    rivalCalling: "{house} has called the Kurultai. Break its majority within {n} years!",
+    calling: "The Kurultai is called. Keep the majority for {n} more {n?year:years}.", callingShort: "Kurultai: hold it {n} more {n?year:years}",
+    rivalCalling: "{house} has called the Kurultai. Break its majority within {n} {n?year:years}!", rivalCallingShort: "{house} will be Khagan in {n} {n?year:years}!",
     menu: "Menu", help: "How to play",
   },
   ranks: ["Hearth", "Camp", "Clan", "Principality", "Great principality", "Claimant"],
@@ -98,7 +98,7 @@ export default {
   nav: { council: "Council", family: "Family", houses: "Houses", realm: "Realm", saga: "Saga" },
   end: {
     button: "End the year", idle: "{n} idle", none: "Everyone has worked", pending: "A decision waits", chores: "Put the idle to work",
-    choresDone: "{n} jobs done", choresNone: "There is no work left at home. Marches and envoys are up to you.",
+    choresDone: "{n} {n?job:jobs} done", choresNone: "There is no work left at home. Marches and envoys are up to you.",
     turning: "Year {year}",
   },
   map: {
@@ -202,17 +202,17 @@ export default {
     yard: "Let us build a training yard in {il}. We will need soldiers.",
     woo: "{il} may join without a fight, your odds are {n}%. Send {who}.",
     ally: "We get along with {house}. Let us offer an alliance.",
-    vassal: "{house} might bind itself to us. That means {n} votes.",
+    vassal: "{house} might bind itself to us. That means {n} {n?vote:votes}.",
     gift: "{house} is right next door and cold towards us. A gift would help.",
     teach: "Let {who} teach {child}.",
-    grant: "{n} provinces are on their own. Give {who} land and keep their votes.",
+    grant: "{n} {n?province is:provinces are} on {n?its:their} own. Give {who} land and keep the {n?vote:votes}.",
     loose: "Provinces on their own, casting no vote: {n}. A wise head and loyal relatives can govern more.",
   },
 
   /* ---- province ---- */
   il: {
     free: "Free province", mine: "Your province", capital: "Seat",
-    votes: "Votes", order: "Order", gold: "Gold a year", men: "Soldiers", defence: "Defence", guard: "Guards",
+    votes: "Votes", order: "Order", gold: "Gold a year", men: "Soldiers", defence: "Defence",
     votesNow: "Counts at the Kurultai", votesNo: "Order below 45, does not count", votesFree: "Counts once it is yours",
     goal: "Heading for {n}",
     loose: "Out of reach: the house can govern {n} provinces at most. Order falls here, there is no vote, and in the end the province breaks away.",
@@ -234,11 +234,11 @@ export default {
   /* ---- person ---- */
   person: {
     age: "aged {n}", loyalty: "Loyalty", noTraits: "Their character does not show yet.",
-    spouse: "Married to", parents: "Parents", children: "Children", assign: "What should they do this year?", reigned: "Ruled for {years} years",
+    spouse: "Married to", parents: "Parents", children: "Children", assign: "What should they do this year?", reigned: "Ruled for {years} {years?year:years}",
     marry: "Arrange a marriage", heir: "Name as heir", heirNext: "{n} prestige. Next in line; naming them quiets the others.", heirOther: "{n} prestige. Breaks the line and hurts whoever is passed over.", ransom: "Pay the ransom",
     loyalLow: "Deeply hurt. May claim the throne when it falls empty.", loyalMid: "Going along with it.", loyalHigh: "You can count on them.",
     birth: "{n}% chance of a child this year",
-    grant: "Give land", grantNote: "Takes {n} provinces, founds a house bound to you · {p} prestige",
+    grant: "Give land", grantNote: "Takes {n} {n?province:provinces}, founds a house bound to you · {p} prestige",
   },
   jobs: { war: "March", build: "Build", calm: "Calm", woo: "Invite", envoy: "Envoy", plot: "Secret", teach: "Teach" },
 
@@ -249,7 +249,7 @@ export default {
     chance: "Chance", cost: "Cost", free: "Free", gold: "{n} gold", prestige: "{n} prestige",
     war: "March on {il}", ours: "Us", theirs: "Them", winLine: "If we win we lose {n} soldiers.", loseLine: "If we fail we lose {n} soldiers.",
     danger: "The commander's risk of death is {n}%", weary: "A march tires the people: order {n} in all your provinces.", exposed: "Soldiers on the march cannot fully guard home this year.",
-    parts: "Guards {guard}, soldiers {pool}, help {help}", levy: "{n} friendly soldiers join",
+    force: { men: "{n} soldiers", levy: "{n} from friends", command: "command {n}", guard: "Guards {n}", pool: "soldiers {n}", help: "help {n}", ground: "ground and command {n}", surprise: "surprise {n}" },
     go: "March", goRaid: "Ride out",
     woo: "Inviting {il}", wooText: "If they agree, the province joins without a sword drawn and votes at once.", goWoo: "Set out",
     build: "{il}: {what}", goBuild: "Build", calm: "Calm {il}", calmText: "Order {a} → {b}", goCalm: "Go and talk",
@@ -283,7 +283,7 @@ export default {
   },
 
   /* ---- boards ---- */
-  family: { title: "Family", living: "{n} people alive", rulers: "Heads of the house", legend: "Tap a person to see skills, character and the work they can do.", grip: "Rule: {used} of {max} provinces", gripHint: "The rest are on their own and cast no vote.", gripBase: "Base {n}", gripMind: "mind of the head {n}", gripSpouse: "mind of the spouse {n}", gripKin: "loyal adults {n}", gripCustom: "custom {n}", diedAt: "d. {n}", traditions: "Customs of the hearth", noTraditions: "Every new head leaves the hearth a custom.", heir: "Next in line: {who}", noHeir: "Nobody is next in line!" },
+  family: { title: "Family", living: "{n} {n?person:people} alive", rulers: "Heads of the house", legend: "Tap a person to see skills, character and the work they can do.", grip: "Rule: {used} of {max} provinces", gripHint: "The rest are on their own and cast no vote.", gripBase: "Base {n}", gripMind: "mind of the head {n}", gripSpouse: "mind of the spouse {n}", gripKin: "loyal adults {n}", gripCustom: "custom {n}", diedAt: "d. {n}", traditions: "Customs of the hearth", noTraditions: "Every new head leaves the hearth a custom.", heir: "Next in line: {who}", noHeir: "Nobody is next in line!" },
   houses: { title: "Houses and Kurultai", need: "You need {n} votes to become Khagan. There are {all}.", chart: "Votes over the years", goalLine: "Khagan {n}", house: "House", votes: "Votes", total: "Behind it", for: "Votes for", relation: "Relations", men: "Soldiers", status: "Pact", fallen: "Fallen houses", rule: "Every province with order of 45 or more votes. Bound houses vote with their liege; close allies vote for a friend stronger than themselves." },
   realm: { title: "Realm", ils: "Provinces", ledger: "Yearly accounts", land: "From the land", trade: "Custom of the caravan", tribute: "From bound houses", army: "Upkeep of the army", crowd: "Upkeep of the family", habit: "Habits of the head", total: "A year", men: "Soldiers: {men} of {cap}, {n} a year.", hire: "Hire soldiers", sort: "Restless first", loose: "The house can govern {max} at most, {n} are on their own. Give a relative land or raise more loyal adults.", looseTag: "On its own" },
 
@@ -350,15 +350,15 @@ export default {
     "battle.theirs.take.won": "{house} took {il}.", "battle.theirs.take.lost": "{house} attacked {il} and was beaten back.", "battle.theirs.raid.won": "{house} raided {il}.", "battle.theirs.raid.lost": "Raiders of {house} left {il} empty-handed.",
     rivalTook: "{a} took {il} from {b}.", rivalSettled: "{a} settled {il}.", ransomed: "{who} is home again.", backedOff: "{house} gave up its march on {il}.", rivalsAllied: "{a} and {b} are allies now.", rivalCall: "{house} has called the Kurultai! Break its majority within {n} years or it names the Khagan.",
     hostage: "{who} went to House {house} as a pledge of peace.", stranger: "{who} joined the family.", foster: "{who} is our child now.", ilBroke: "{il} is lost.", usurped: "{who} took the throne, {old} is gone.", eloped: "{who} ran away for love.", exiled: "{who} left home.", defected: "{who} went over to {house}.",
-    cadet: "{who} founded a house: {house}. It holds {n} provinces and is bound to you.", cadetFoe: "{who} rose up and founded House {house}.", broke: "The treasury is empty. {n} soldiers went home.", rivalRevolt: "{il} broke away from {house}.", truceOver: "The truce with {house} is over.", allyLeft: "{house} left the alliance.",
-    callGoes: "The Kurultai goes on. {house} leads with {votes} votes, {n} years to go.", callBroke: "{house} lost its majority. The Kurultai broke up.",
+    cadet: "{who} founded a house: {house}. It holds {n} {n?province:provinces} and is bound to you.", cadetFoe: "{who} rose up and founded House {house}.", broke: "The treasury is empty. {n} soldiers went home.", rivalRevolt: "{il} broke away from {house}.", truceOver: "The truce with {house} is over.", allyLeft: "{house} left the alliance.",
+    callGoes: "The Kurultai goes on. {house} leads with {votes} votes, {n} {n?year:years} to go.", callBroke: "{house} lost its majority. The Kurultai broke up.",
     "rank.1": "{house} is a camp now.", "rank.2": "{house} is a clan now.", "rank.3": "{house} is a principality now.", "rank.4": "{house} is a great principality now.", "rank.5": "{house} has reached the majority. Now for the Kurultai.",
   },
 
   /* ---- saga ---- */
   saga: {
     title: "Saga", years: "Years {a}–{b}", copy: "Copy the saga", copied: "Saga copied.", save: "Download the saga",
-    founded: "{who} lit the hearth of {house} in {il}.", crowned: "{old} passed away after {years} years. {who}, aged {age}, took over.",
+    founded: "{who} lit the hearth of {house} in {il}.", crowned: "{old} passed away after {years} {years?year:years}. {who}, aged {age}, took over.",
     pactBroken: "We went back on our word to {house}.", peace: "Peace was made with {house}.", allied: "An alliance was made with {house}.", vassal: "{house} bound itself to us.", pledged: "{house} gave its word for the Kurultai.", joined: "{il} joined without a sword drawn. {who} found the words.", revoltMade: "{il} broke away from {house} at the word of {who}.",
     murder: "{who}, ruler of {house}, was killed in the dark.", heirNamed: "{who} was named heir.", called: "{house} called the Kurultai.", callBroke: "{house} lost its majority and the Kurultai broke up.",
     "battle.ours.take.won": "{who} took {il}.", "battle.ours.take.lost": "{who} turned back before {il}.", "battle.theirs.take.won": "{house} took {il} from us.", "battle.theirs.take.lost": "{house} was beaten before {il}.",
@@ -371,7 +371,7 @@ export default {
     gold: "{n} gold", men: "{n} soldiers", menShare: "about {n}% of the army is lost", prestige: "{n} prestige", loyal: "{who}: loyalty {n}", loyalAll: "family loyalty {n}", order: "{il}: order {n}", orderAll: "order everywhere {n}", score: "{house}: relations {n}", scoreAll: "relations with all houses {n}",
     skill: "{who}: {skill} {n}", trait: "{who}: {trait}", die: "{who} dies", truce: "{n} years of truce with {house}", ally: "{house} becomes your ally", pledge: "{house} votes for you for {n} years", build: "{il}: {what} {n}", guard: "guards of {il} {n}", houseMen: "{house} loses about {n}% of its army",
     wedLocal: "{who} marries", wedHouse: "{who} marries someone of House {house}", wedAway: "{who} moves to House {house}, the houses grow closer", elope: "{who} runs away", exile: "{who} leaves home", defect: "{who} goes over to {house}", hostage: "{who} grows up with House {house}", captive: "{who} is taken captive", free: "{who} comes home", stranger: "an adult joins the family", foster: "a child joins the family",
-    loseIl: "{il} is lost", usurp: "{who} takes the throne", cadet: "{who} takes {n} provinces and founds a house bound to you", cadetFoe: "{who} takes {n} provinces and becomes your enemy", none: "Nothing changes",
+    loseIl: "{il} is lost", usurp: "{who} takes the throne", cadet: "{who} takes {n} {n?province:provinces} and founds a house bound to you", cadetFoe: "{who} takes {n} {n?province:provinces} and becomes your enemy", none: "Nothing changes",
   },
 
   /* ---- events ---- */

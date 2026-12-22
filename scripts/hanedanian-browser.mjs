@@ -125,6 +125,19 @@ try {
     assert.match(await page.locator("#dialog .odds").first().innerText(), /%\s?\d+|\d+\s?%/);
     await check(`${width}:order paper`, touch);
     await shot(`paper-${width}`);
+    // Whoever is chosen from the row of faces stays in sight, first or last.
+    const faces = page.locator('#dialog .who-row .pick:not([disabled])');
+    for (const face of [faces.last(), page.locator(`#dialog .who-row [data-value="${who}"]`)]) {
+      const value = await face.getAttribute("data-value");
+      await face.click();
+      const seen = await page.evaluate(() => {
+        const row = document.querySelector("#dialog .who-row"),
+          a = row.getBoundingClientRect(),
+          b = row.querySelector(".pick.on").getBoundingClientRect();
+        return { value: row.querySelector(".pick.on").dataset.value, inside: b.left >= a.left - 1 && b.right <= a.right + 1 };
+      });
+      assert.deepEqual(seen, { value, inside: true }, "the chosen face is out of sight");
+    }
     await page.locator('#dialog [data-action="confirm"]').click();
     await page.locator('#dialog [data-action="next"]').waitFor();
     await check(`${width}:battle`, touch);

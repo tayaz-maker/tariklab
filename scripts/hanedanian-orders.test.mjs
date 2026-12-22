@@ -2,7 +2,7 @@
 // protections of a truce, a friendship and an oath.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createGame, dispatch, check, free, optionsOf, PLAYER } from "../public/games/hanedanian/engine.js";
+import { createGame, dispatch, check, free, optionsOf, validateState, PLAYER } from "../public/games/hanedanian/engine.js";
 import { setBond, bond, gateTo, person, skill, freshMen, isAdult, ageOf } from "../public/games/hanedanian/state.js";
 import { planWar, winChance, homeMen } from "../public/games/hanedanian/war.js";
 import { EVENTS } from "../public/games/hanedanian/events.js";
@@ -134,6 +134,21 @@ test("a wedding costs what it says; the ruler and the heir never marry out", () 
   assert.ok(house, "a friendly house offers a match");
   assert.equal(check(lone, { type: "marry", who: ruler.id, match: house }).ok, true);
   assert.equal(check(lone, { type: "marry", who: ruler.id, match: house, leave: true }).reason, "stays");
+});
+
+test("a full treasury takes a dowry and still fits into a save", () => {
+  for (const leave of [false, true]) {
+    const s = open({ seed: "TL-DOWRY" }),
+      house = s.houses[PLAYER],
+      single = Object.values(s.people).find((p) => p.house === PLAYER && !p.died && isAdult(s, p) && !p.spouse && ![house.ruler, house.heir].includes(p.id));
+    for (const h of ["h1", "h2", "h3"]) setBond(s, PLAYER, h, { score: 60 });
+    let match = null;
+    for (; !match && s.year < 20; s.year++) match = matchesFor(s, single).find((m) => m.house)?.house || null;
+    s.year--;
+    Object.assign(house, { gold: 9999, prestige: 999 });
+    assert.equal(dispatch(s, { type: "marry", who: single.id, match, leave }).ok, true);
+    assert.deepEqual(validateState(plain(s)), { ok: true, errors: [] });
+  }
 });
 
 test("a teacher passes on the best skill, at most three times, and only to a child", () => {

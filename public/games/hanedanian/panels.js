@@ -4,14 +4,15 @@ import { t, num, signed } from "./i18n.js";
 import { icon } from "./icons.js";
 import { LAND, BUILDINGS, VOTE_ORDER, YARD_MEN, FORT_GARRISON, MARKET_GOLD, LAST_YEAR } from "./rules.js";
 import {
-  PLAYER, NEEDED_VOTES, TOTAL_VOTES, land, ilsOf, person, ageOf, isAdult, skill, bestSkill, neighboursOf, orderGoal, ilGold, ilMen, menCap, menGrowth, ledger, garrison, defenceFactor,
+  PLAYER, NEEDED_VOTES, TOTAL_VOTES, land, ilsOf, person, ageOf, isAdult, skill, bestSkill, neighboursOf, orderGoal, ilGold, ilMen, menCap, menGrowth, ledger,
   bond, votesOf, ownVotes, tally, standings, grip, gripRows, isCapital, placeOf, sight, kin, looseIls,
 } from "./state.js";
 import { check, free, readiness, threats, advise, heirOf, canMarry } from "./engine.js";
 import { birthChance } from "./people.js";
 import { GRANT_LANDS } from "./orders.js";
+import { standAt } from "./war.js";
 import { newsText, sagaText, adviceText, refusal, relationKey, epithetName } from "./describe.js";
-import { esc, tx, pct, face, crest, swatch, chip, meter, orderTone, bondBar, bondText, skillRow, traitList, ageText, command } from "./ui.js";
+import { esc, tx, pct, face, crest, nameTag, swatch, chip, meter, orderTone, bondBar, bondText, skillRow, traitList, ageText, command } from "./ui.js";
 
 const TALKS = ["gift", "peace", "ally", "vassal", "pledge", "break"];
 const PLOTS = ["steal", "discord", "revolt", "kill"];
@@ -103,7 +104,7 @@ export function ilPanel(s, id) {
     mine = il.owner === PLAYER,
     place = spot.special ? `places.${spot.special}` : null,
     votes = placeOf(s, il).votes || 1;
-  const sub = `${owner ? `${swatch(owner)}${mine ? tx("il.mine") : esc(owner.name)}${isCapital(s, il) ? ` · ${tx("il.capital")}` : ""}` : tx("il.free")} · ${tx(`terrains.${spot.terrain}`)}`;
+  const sub = `${owner ? `${swatch(owner)}${mine ? tx("il.mine") : esc(owner.name)}${isCapital(s, il) ? `&nbsp;· ${tx("il.capital")}` : ""}` : tx("il.free")}&nbsp;· ${tx(`terrains.${spot.terrain}`)}`;
   let out = head(esc(spot.name), { sub, color: owner?.color, mark: owner ? crest(owner, 34) : `<span class="panel-sign">${icon(spot.special || "otag", 26)}</span>` });
   out += `<div class="panel-body">`;
   if (place) out += `<p class="placeline">${icon(spot.special, 22)}<span><b>${tx(`${place}.n`)}</b>${tx(`${place}.d`)}</span></p>`;
@@ -111,8 +112,7 @@ export function ilPanel(s, id) {
   if (danger) out += `<p class="notice bad">${icon("danger", 18)}<span>${tx("il.threat", { house: s.houses[danger.house].name, n: Math.round(danger.chance * 100) })}</span></p>`;
   const loose = mine && looseIls(s, PLAYER).some((k) => k.id === id);
   if (loose) out += `<p class="notice">${icon("order", 18)}<span>${tx("il.loose", { n: grip(s, PLAYER) })}</span></p>`;
-  const guard = Math.round((garrison(s, il) + (owner && !mine ? owner.men * (isCapital(s, il) ? 0.75 : 0.5) : 0)) * defenceFactor(s, il));
-  out += `<div class="stats">${stat("votes", tx("il.votes"), votes, tx(il.owner ? (votesOf(s, il) ? "il.votesNow" : "il.votesNo") : "il.votesFree"))}${stat("fort", tx(il.owner ? "il.defence" : "il.guard"), num(guard), il.owner ? tx(il.fort ? "il.fortNow" : "il.fortNone", { n: il.fort }) : "")}`;
+  out += `<div class="stats">${stat("votes", tx("il.votes"), votes, tx(il.owner ? (votesOf(s, il) ? "il.votesNow" : "il.votesNo") : "il.votesFree"))}${stat("fort", tx("il.defence"), num(standAt(s, il, mine ? null : PLAYER).strength), il.owner ? tx(il.fort ? "il.fortNow" : "il.fortNone", { n: il.fort }) : "")}`;
   if (il.owner) {
     const goal = Math.round(orderGoal(s, il.owner, il));
     out += `<div class="stat wide">${icon("order", 18)}<span class="stat-label">${tx("il.order")}</span><b>${Math.round(il.order)}</b>${meter(il.order, 100, orderTone(il.order), VOTE_ORDER)}<small>${mine && il.order < 25 ? tx("il.restless") : tx("il.goal", { n: goal })}</small></div>`;
@@ -207,7 +207,7 @@ export function personPanel(s, id) {
     heir = heirOf(s),
     regent = house.regent === p.id;
   const role = p.died && p.crowned ? t("person.reigned", { years: Math.max(1, p.died - Math.max(p.crowned, 0)) }) : p.house !== PLAYER ? "" : t(`relations.${regent ? "regent" : heir?.id === p.id && p.id !== house.ruler ? "heir" : relationKey(s, p)}`);
-  let out = head(esc(p.crowned && p.epithet ? epithetName(p) : p.name), { sub: [role, p.died ? "" : ageText(s, p)].filter(Boolean).map(esc).join(" · "), color: s.houses[p.house]?.color });
+  let out = head(esc(p.crowned && p.epithet ? epithetName(p) : p.name), { sub: [role, p.died ? "" : ageText(s, p)].filter(Boolean).map(esc).join("&nbsp;· "), color: s.houses[p.house]?.color });
   out += `<div class="panel-body"><div class="bust">${face(s, p, { size: 128 })}<div><p class="state">${esc(personState(s, p))}</p>${skillRow(s, p, { big: true })}</div></div>`;
   if (home && isAdult(s, p) && p.id !== house.ruler) {
     const mood = p.loyal < 38 ? "loyalLow" : p.loyal < 65 ? "loyalMid" : "loyalHigh";
@@ -347,7 +347,7 @@ export function housesBoard(s, view = {}) {
       mine = id === PLAYER,
       status = mine ? null : bondStatus(s, id),
       link = bond(s, PLAYER, id);
-    return `<tr class="${mine ? "mine" : ""}"><th scope="row"><button type="button" class="housecell" data-action="${mine ? "board" : "house"}" ${mine ? 'data-board="family"' : `data-id="${id}"`} data-key="row-${id}">${crest(h, 26)}<span><b>${esc(h.name)}</b><small>${esc(person(s, h.ruler)?.name || "")}</small>${status ? `<span class="tiny">${chip(status)}</span>` : ""}</span></button></th><td class="n">${ownVotes(s, id)}</td><td class="n strong">${totals[id] || 0}</td><td>${mine ? "" : esc(voteLine(s, id))}</td><td class="wide">${mine ? "" : `${bondBar(link.score)}<small>${signed(link.score)}</small>`}</td><td class="n wide">${num(h.men)}</td><td class="wide">${status ? chip(status) : ""}</td></tr>`;
+    return `<tr class="${mine ? "mine" : ""}"><th scope="row"><button type="button" class="housecell" data-action="${mine ? "board" : "house"}" ${mine ? 'data-board="family"' : `data-id="${id}"`} data-key="row-${id}">${crest(h, 26)}<span>${nameTag(h.name)}<small>${esc(person(s, h.ruler)?.name || "")}</small>${status ? `<span class="tiny">${chip(status)}</span>` : ""}</span></button></th><td class="n">${ownVotes(s, id)}</td><td class="n strong">${totals[id] || 0}</td><td>${mine ? "" : esc(voteLine(s, id))}</td><td class="wide">${mine ? "" : `${bondBar(link.score)}<small>${signed(link.score)}</small>`}</td><td class="n wide">${num(h.men)}</td><td class="wide">${status ? chip(status) : ""}</td></tr>`;
   };
   const fallen = Object.values(s.houses).filter((h) => !h.alive);
   return `${boardHead("houses")}<div class="board-body"><p class="lead">${tx("houses.need", { n: NEEDED_VOTES, all: TOTAL_VOTES })}</p><p class="soft">${tx("houses.rule")}</p>${s.history.length > 1 ? `<section><h3 class="rule">${tx("houses.chart")}</h3>${votesChart(s, view)}</section>` : ""}<div class="table-scroll" tabindex="0" role="group" aria-label="${tx("houses.title")}"><table class="ledger"><thead><tr><th scope="col">${tx("houses.house")}</th><th scope="col" class="n">${tx("houses.votes")}</th><th scope="col" class="n">${tx("houses.total")}</th><th scope="col">${tx("houses.for")}</th><th scope="col" class="wide">${tx("houses.relation")}</th><th scope="col" class="n wide">${tx("houses.men")}</th><th scope="col" class="wide">${tx("houses.status")}</th></tr></thead><tbody>${rows.map(line).join("")}</tbody></table></div>${fallen.length ? `<h3 class="rule">${tx("houses.fallen")}</h3><ul class="fallen">${fallen.map((h) => `<li>${crest(h, 22)}<b>${esc(h.name)}</b><small>${tx("house.fell", { year: h.fell || "?" })}</small></li>`).join("")}</ul>` : ""}</div>`;

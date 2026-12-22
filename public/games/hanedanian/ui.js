@@ -35,6 +35,8 @@ export function face(s, p, { size = 72, plain = false } = {}) {
   return faces.get(key).replaceAll("@@", `f${++serial}`);
 }
 export const crest = (house, size = 30) => crestSVG(house, size);
+/** A house name; a long one is set smaller so it stays on one line on a phone. */
+export const nameTag = (name) => `<b${name.length > 12 ? ' class="long"' : ""}>${esc(name)}</b>`;
 export const swatch = (house) => `<span class="swatch" style="--c:${esc(house?.color || "#777")}"></span>`;
 
 /* ---- pieces ---- */

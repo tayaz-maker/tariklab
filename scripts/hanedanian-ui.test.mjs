@@ -8,9 +8,10 @@ import { readFileSync, readdirSync } from "node:fs";
 let lang = "tr";
 globalThis.localStorage = { getItem: () => lang, setItem() {}, removeItem() {} };
 const base = "../public/games/hanedanian/";
-const { createGame, dispatch, optionsOf, PLAYER } = await import(`${base}engine.js`);
+const { createGame, dispatch, optionsOf, check, free, PLAYER } = await import(`${base}engine.js`);
 const { ilsOf, person } = await import(`${base}state.js`);
-const { allTexts } = await import(`${base}i18n.js`);
+const { allTexts, num } = await import(`${base}i18n.js`);
+const { RAID_SURPRISE } = await import(`${base}rules.js`);
 const panels = await import(`${base}panels.js`);
 const sheets = await import(`${base}sheets.js`);
 const { heroSVG } = await import(`${base}scenes.js`);
@@ -104,8 +105,8 @@ function drawAll(s, where, step) {
   for (const p of [kin[step % kin.length], person(s, s.houses[PLAYER].ruler)].filter(Boolean)) say(`person ${p.name}`, () => panels.personPanel(s, p.id));
   if (s.pending.length) say(`event ${s.pending[0].id}`, () => sheets.eventSheet(s).body);
   if (s.battles.length) say("battle", () => sheets.battleSheet(s, s.battles[0]).body);
-  const free = kin.find((p) => p.at === "home" && !p.died && s.year - p.born >= 16);
-  if (free) say("marriage", () => sheets.marriageSheet(s, free.id).body);
+  const grown = kin.find((p) => p.at === "home" && !p.died && s.year - p.born >= 16);
+  if (grown) say("marriage", () => sheets.marriageSheet(s, grown.id).body);
   const home = ilsOf(s, PLAYER)[0]?.id ?? 0,
     foe = Object.values(s.houses).find((h) => h.alive && h.id !== PLAYER);
   if (!s.pending.length)
@@ -139,6 +140,40 @@ test("every panel, board and window is sound markup in three languages, all camp
     lang = "tr";
   }
   assert.ok(kinds.size >= 10, `only ${kinds.size} events drawn`);
+});
+
+test("the odds paper adds up, and the province panel names the very same defence", () => {
+  const s = createGame({ seed: "TL-SUM", founder: "akinci" }),
+    random = stream("sum"),
+    log = { orders: 0, choices: 0, refused: 0 },
+    seen = { free: 0, rival: 0, raid: 0, help: 0, levy: 0 };
+  while (!s.result && s.year < 70) {
+    if (s.pending.length) {
+      dispatch(s, { type: "choose", option: optionsOf(s, s.pending[0]).find((o) => o.ok).id });
+      continue;
+    }
+    const who = free(s)[0]?.id;
+    if (who && s.year % 3 === 0)
+      for (const il of s.ils.filter((x) => x.owner !== PLAYER))
+        for (const raid of [false, true]) {
+          const order = check(s, { type: "war", who, to: il.id, share: 1, raid });
+          if (!order.ok) continue;
+          const { plan: p } = order,
+            body = sheets.orderSheet(s, { type: "war", who, to: il.id, share: 1, raid }).body;
+          assert.equal(p.attack, Math.round((p.men + p.levy) * (1 + p.command)));
+          assert.equal(p.defence, Math.round(Math.max(12, (p.guard + p.pool + p.help) * (1 + p.ground) * (raid ? RAID_SURPRISE : 1))));
+          for (const n of [p.men, p.levy, p.attack, p.guard, p.pool, p.help, p.defence]) if (n) assert.ok(body.includes(num(n)), `${num(n)} is not on the paper`);
+          assert.equal(body.includes("baskın"), raid);
+          if (!raid) assert.ok(panels.ilPanel(s, il.id).includes(`<b>${num(p.defence)}</b>`), "the panel shows another defence");
+          seen[il.owner ? "rival" : "free"]++;
+          if (raid) seen.raid++;
+          if (p.help) seen.help++;
+          if (p.levy) seen.levy++;
+        }
+    playYear(s, "human", random, log);
+    if (!s.pending.length && !s.result) dispatch(s, { type: "endYear" });
+  }
+  for (const [kind, n] of Object.entries(seen)) assert.ok(n > 0, `never seen: ${kind} ${JSON.stringify(seen)}`);
 });
 
 test("the windows outside a campaign: new house, help, menu, saves, texts to carry", () => {

@@ -11,7 +11,7 @@ import { HOUSE_COLORS, TAMGA_KEYS } from "./tamga.js";
 import { t, num, signed, installLanguage } from "./i18n.js";
 import { icon, iconPath } from "./icons.js";
 import { newsText, deedText, refusal, eventTexts, effects } from "./describe.js";
-import { esc, tx, pct, crest } from "./ui.js";
+import { esc, tx, pct, crest, nameTag } from "./ui.js";
 import { councilPanel, ilPanel, housePanel, personPanel, handCards, familyBoard, housesBoard, realmBoard, sagaBoard, sagaPlain } from "./panels.js";
 import { orderSheet, actionOf, marriageSheet, eventSheet, resultSheet, battleSheet, endSheet, introSheet, helpSheet, menuSheet, savesSheet, exportSheet, importSheet, createSheet } from "./sheets.js";
 import { heroSVG } from "./scenes.js";
@@ -309,21 +309,25 @@ function voteBar() {
     at = (v) => `${Math.min(100, (v / top) * 100).toFixed(2)}%`;
   const own = s.houses[PLAYER],
     foe = best ? s.houses[best[0]] : null,
-    call = s.call;
+    call = s.call,
+    left = call ? Math.max(1, call.ends - s.year) : 0;
   const line = call
     ? call.by === PLAYER
-      ? `<strong class="goodtext">${tx("top.calling", { n: Math.max(0, call.ends - s.year) })}</strong>`
-      : `<strong class="badtext">${tx("top.rivalCalling", { house: s.houses[call.by].name, n: Math.max(0, call.ends - s.year) })}</strong>`
+      ? `<strong class="goodtext" data-short="${tx("top.callingShort", { n: left })}">${tx("top.calling", { n: left })}</strong>`
+      : `<strong class="badtext" data-short="${tx("top.rivalCallingShort", { house: s.houses[call.by].name, n: left })}">${tx("top.rivalCalling", { house: s.houses[call.by].name, n: left })}</strong>`
     : `<strong>${mine >= NEEDED_VOTES ? tx("top.enough", { n: mine }) : tx("top.voteLine", { n: mine, need: NEEDED_VOTES })}</strong>${foe ? `<span class="foe">${tx(narrow.matches ? "top.rivalShort" : "top.rival", { house: foe.name, n: best[1] })}</span>` : ""}`;
   const ready = mine >= NEEDED_VOTES && !call && !s.free && !s.result;
   // The whole strip answers a tap; the button inside is the one for keyboards and readers.
-  return `<div class="votes${ready ? " ready" : ""}" data-action="board" data-board="houses"><button type="button" class="vote-line" data-action="board" data-board="houses" data-key="votes" aria-label="${tx("houses.title")}">${line}</button><div class="track" aria-hidden="true"><i class="own" style="width:${at(mine)};--c:${own.color}"></i>${foe ? `<i class="foe" style="width:${at(best[1])};--c:${foe.color}"></i>` : ""}${RANKS.slice(1, -1).map((v) => `<u style="left:${at(v)}"></u>`).join("")}<span class="goal" style="left:${at(NEEDED_VOTES)}">${icon("otag", 18)}</span></div>${ready ? `<button type="button" class="primary callit" data-action="draft" data-type="call" data-key="call">${tx("top.call")}</button>` : ""}</div>`;
+  return `<div class="votes${ready ? " ready" : ""}" data-action="board" data-board="houses"><button type="button" class="vote-line" data-action="board" data-board="houses" data-key="votes" title="${tx("houses.title")}">${line}</button><div class="track" aria-hidden="true"><i class="own" style="width:${at(mine)};--c:${own.color}"></i>${foe ? `<i class="foe" style="width:${at(best[1])};--c:${foe.color}"></i>` : ""}${RANKS.slice(1, -1).map((v) => `<u style="left:${at(v)}"></u>`).join("")}<span class="goal" style="left:${at(NEEDED_VOTES)}">${icon("otag", 18)}</span></div>${ready ? `<button type="button" class="primary callit" data-action="draft" data-type="call" data-key="call">${tx("top.call")}</button>` : ""}</div>`;
 }
 function renderTop() {
   const own = s.houses[PLAYER],
     book = ledger(s, PLAYER),
     left = LAST_YEAR - s.year + 1;
-  dom.topbar.innerHTML = `<button type="button" class="house" data-action="board" data-board="family" data-key="own-house">${crest(own, 34)}<span><b>${esc(own.name)}</b><small>${esc(t(`ranks.${s.rank}`))}</small></span></button><div class="date"><b>${tx("top.year", { year: Math.min(s.year, s.free ? 9999 : LAST_YEAR) })}</b><small>${s.free ? tx("top.free") : tx("top.left", { n: Math.max(0, left) })}</small></div><div class="purse">${purse("gold", own.gold, book.total)}${purse("men", own.men, menGrowth(s, PLAYER), menCap(s, PLAYER))}${purse("prestige", own.prestige, prestigeGain(s))}</div>${voteBar()}<div class="top-actions"><button type="button" class="round" data-action="help" data-key="help" aria-label="${tx("top.help")}">${icon("help", 22)}</button><button type="button" class="round" id="menu-button" data-action="menu" data-key="menu" aria-label="${tx("top.menu")}">${icon("menu", 22)}</button></div>`;
+  dom.topbar.innerHTML = `<button type="button" class="house" data-action="board" data-board="family" data-key="own-house">${crest(own, 34)}<span>${nameTag(own.name)}<small>${esc(t(`ranks.${s.rank}`))}</small></span></button><div class="date"><b>${tx("top.year", { year: Math.min(s.year, s.free ? 9999 : LAST_YEAR) })}</b><small>${s.free ? tx("top.free") : tx("top.left", { n: Math.max(0, left) })}</small></div><div class="purse">${purse("gold", own.gold, book.total)}${purse("men", own.men, menGrowth(s, PLAYER), menCap(s, PLAYER))}${purse("prestige", own.prestige, prestigeGain(s))}</div>${voteBar()}<div class="top-actions"><button type="button" class="round" data-action="help" data-key="help" aria-label="${tx("top.help")}">${icon("help", 22)}</button><button type="button" class="round" id="menu-button" data-action="menu" data-key="menu" aria-label="${tx("top.menu")}">${icon("menu", 22)}</button></div>`;
+  // The alarm of the Kurultai is never cut off: where the long line has no room, the short one stands.
+  const line = dom.topbar.querySelector(".vote-line strong[data-short]");
+  if (line && line.scrollWidth > line.clientWidth + 1) line.textContent = line.dataset.short;
 }
 function renderPanel() {
   const p = ui.panel;
@@ -443,7 +447,8 @@ function renderDialog({ keep = false } = {}) {
   }
   const key = document.activeElement?.dataset?.key,
     fresh = renderDialog.title !== sheet.title || !d.open,
-    top = dom.dialogBody.scrollTop;
+    top = dom.dialogBody.scrollTop,
+    rows = fresh ? [] : [...dom.dialogBody.querySelectorAll(".who-row")].map((row) => row.scrollLeft);
   d.className = sheet.kind || "";
   dom.dialogTitle.textContent = sheet.title;
   if (!keep) dom.dialogBody.innerHTML = sheet.body;
@@ -457,6 +462,18 @@ function renderDialog({ keep = false } = {}) {
     dom.dialogBody.scrollTop = top;
     if (key) d.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
   }
+  dom.dialogBody.querySelectorAll(".who-row").forEach((row, i) => showChosen(row, rows[i] || 0));
+}
+/** A row of people keeps its place, and whoever is chosen is never out of sight. */
+function showChosen(row, left) {
+  row.scrollLeft = left;
+  const chosen = row.querySelector(".pick.on");
+  if (!chosen) return;
+  const a = row.getBoundingClientRect(),
+    b = chosen.getBoundingClientRect(),
+    room = 34;
+  if (b.right + room > a.right) row.scrollLeft += b.right + room - a.right;
+  else if (b.left - room < a.left) row.scrollLeft -= a.left + room - b.left;
 }
 /** The X button and the Escape key: step out without deciding anything. */
 function leaveDialog() {

@@ -65,9 +65,10 @@ export function trSuffix(word, kind) {
   return "";
 }
 
-/** Fills {name} and, in Turkish, {name|ending}. Unknown names stay visible for the tests. */
+/** Fills {name}, in Turkish {name|ending}, in English {n?year:years}. Unknown names stay visible for the tests. */
 export function fill(text, params = {}, lang = getLang()) {
-  return text.replace(/\{(\w+)(?:\|(\w+))?\}/g, (all, key, ending) => {
+  const counted = text.replace(/\{(\w+)\?([^:{}]*):([^{}]*)\}/g, (all, key, one, many) => (params[key] === undefined || params[key] === null ? all : String(params[key]) === "1" ? one : many));
+  return counted.replace(/\{(\w+)(?:\|(\w+))?\}/g, (all, key, ending) => {
     const value = params[key];
     if (value === undefined || value === null) return all;
     return ending && lang === "tr" ? `${value}'${trSuffix(value, ending)}` : String(value);

@@ -1,6 +1,6 @@
 // Battles. plan() gives the exact odds and losses the screen shows; fight()
 // rolls against the very same numbers, so a shown 70% is a real 70%.
-import { PLACES, DIFFICULTY, WAR_WEARY } from "./rules.js";
+import { PLACES, DIFFICULTY, WAR_WEARY, RAID_SURPRISE } from "./rules.js";
 import {
   PLAYER, rand, chance, clamp, land, ilsOf, person, skill, champion, holds, isCapital, garrison, defenceFactor, helpFor, levyFrom, traditions, traitProduct,
   bond, setBond, addScore, news, chronicle, gainPrestige, gainGold, gainMen, shiftLoyalty, livingHouses, ilGold, vassalsOf,
@@ -15,6 +15,17 @@ export const winChance = (ratio) => {
 /** Soldiers who can answer an attack: whoever marched this year is only half back. */
 export const homeMen = (s, h) => s.houses[h].men - (s.houses[h].tired === s.year ? Math.min(s.houses[h].men, s.houses[h].spent || 0) * 0.55 : 0);
 
+/** What waits in a province: guards, soldiers at home, sent help, and the strength ground, walls and command make of them. */
+export function standAt(s, il, by = null) {
+  const owner = il.owner,
+    guard = garrison(s, il),
+    pool = owner ? Math.round(homeMen(s, owner) * (isCapital(s, il) ? 0.75 : 0.5)) : 0,
+    help = owner ? helpFor(s, owner, by) : 0,
+    marshal = owner ? champion(s, owner) : null,
+    strength = (guard + pool + help) * (1 + 0.05 * skill(s, marshal, "war")) * defenceFactor(s, il) * (owner && owner !== PLAYER ? DIFFICULTY[s.difficulty].foe : 1);
+  return { guard, pool, help, marshal, strength };
+}
+
 /** Everything known about a march before it starts. */
 export function planWar(s, { by, who, to, men, raid = false }) {
   const il = s.ils[to],
@@ -23,11 +34,8 @@ export function planWar(s, { by, who, to, men, raid = false }) {
     foe = by === PLAYER ? 1 : DIFFICULTY[s.difficulty].foe,
     levy = levyFrom(s, by, owner);
   const attack = (men + levy) * (1 + 0.05 * skill(s, leader, "war")) * (1 + (holds(s, by, "damar") ? PLACES.damar.attack : 0) + (by === PLAYER ? traditions(s, "attack") : 0)) * foe;
-  const guard = garrison(s, il),
-    pool = owner ? Math.round(homeMen(s, owner) * (isCapital(s, il) ? 0.75 : 0.5)) : 0,
-    help = owner ? helpFor(s, owner, by) : 0,
-    marshal = owner ? champion(s, owner) : null;
-  const defence = Math.max(12, (guard + pool + help) * (1 + 0.05 * skill(s, marshal, "war")) * defenceFactor(s, il) * (owner && owner !== PLAYER ? DIFFICULTY[s.difficulty].foe : 1) * (raid ? 0.72 : 1));
+  const { guard, pool, help, marshal, strength } = standAt(s, il, by),
+    defence = Math.max(12, strength * (raid ? RAID_SURPRISE : 1));
   const ratio = attack / defence,
     odds = clamp(winChance(ratio), 0.02, 0.98);
   const scale = raid ? 0.6 : 1,
@@ -36,6 +44,7 @@ export function planWar(s, { by, who, to, men, raid = false }) {
   const risk = traitProduct(leader, "risk");
   return {
     to, owner, by, who, men, raid, levy, attack: Math.round(attack), defence: Math.round(defence), guard, pool, help, marshal: marshal?.id || null, ratio, chance: odds,
+    command: attack / (men + levy) - 1, ground: strength / (guard + pool + help) - 1,
     lossWin: Math.round(men * lossWin), lossLose: Math.round(men * lossLose),
     danger: clamp((0.012 * odds + 0.07 * (1 - odds)) * risk * scale, 0.002, 0.3),
   };

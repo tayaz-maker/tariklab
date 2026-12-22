@@ -72,6 +72,7 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; }
 .topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; background: var(--kilim) center / auto 9px; }
 .topbar .house { display: flex; align-items: center; gap: 9px; min-height: 44px; border-radius: 6px; }
 .house b { display: block; font: 800 21px/1.05 var(--head); }
+.house .crest, .housecell .crest { flex: none; }
 .house small { color: var(--cream-soft); }
 .house > span { min-width: 0; }
 .date { line-height: 1.1; white-space: nowrap; }
@@ -135,7 +136,7 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; }
 .panel-head::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: var(--band); }
 .panel-title { flex: 1; min-width: 0; }
 .panel-title h2, .board-head h2, .dialog-head h2 { font: 800 25px/1.08 var(--head); overflow-wrap: anywhere; }
-.panel-title p { color: var(--ink2); display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; }
+.panel-title p { color: var(--ink2); text-wrap: pretty; }
 .panel-sign { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--saffron); flex: none; }
 .panel .round:hover, .board .round:hover, #dialog .round:hover { background: rgba(33, 23, 13, 0.1); }
 .panel-body, .board-body, .dialog-body { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(93, 74, 51, 0.55) transparent; }
@@ -181,7 +182,8 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; }
 /* ---- facts and meters ---- */
 .stats { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 6px; background: rgba(255, 255, 255, 0.3); overflow: hidden; }
 .stats.six { grid-template-columns: repeat(3, 1fr); }
-.stat { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1px 7px; padding: 7px 10px; border-top: 1px solid var(--line); min-width: 0; }
+/* Words are never cut: the box with the longer word takes more of the row. */
+.stat { display: grid; grid-template-columns: auto minmax(min-content, 1fr) auto; align-items: center; gap: 1px 7px; padding: 7px 10px; border-top: 1px solid var(--line); }
 .stat:nth-child(-n + 2) { border-top: 0; }
 .stat:nth-child(even) { border-left: 1px solid var(--line); }
 .stat.wide { grid-column: 1 / -1; border-left: 0; }
@@ -194,7 +196,7 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; }
 .stat b { font-size: 19px; font-variant-numeric: tabular-nums; }
 .stat small { grid-column: 1 / -1; color: var(--ink2); }
 .stat .meter { grid-column: 1 / -1; margin: 3px 0; }
-.stat-label { color: var(--ink2); overflow: hidden; text-overflow: ellipsis; }
+.stat-label { color: var(--ink2); }
 .meter { position: relative; display: block; height: 9px; border-radius: 5px; background: rgba(33, 23, 13, 0.16); overflow: hidden; }
 .meter i { display: block; height: 100%; background: var(--ink2); border-radius: inherit; }
 .meter.good i { background: #5c8a3c; }
@@ -277,7 +279,7 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; }
 .hand::-webkit-scrollbar { display: none; }
 .card.card { position: relative; display: block; width: 84px; flex: none; border-radius: 8px; padding: 4px 4px 2px; transition: transform 0.16s, background 0.16s; }
 .card-face { position: relative; display: block; height: 86px; overflow: hidden; border-radius: 6px; box-shadow: 0 0 0 2px rgba(240, 225, 190, 0.24); }
-.card-name { display: block; font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-top: 2px; text-align: center; }
+.card-name { display: block; font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 -4px; padding-top: 2px; text-align: center; }
 .card .card-age { right: 0; bottom: 0; background: rgba(20, 14, 9, 0.72); color: var(--cream); font: 700 14px/1 var(--text); padding: 5px 6px 4px 7px; border-radius: 6px 0 6px 0; }
 .card.ready .card-face { box-shadow: 0 0 0 2.5px var(--saffron); }
 .card.busy .portrait { filter: grayscale(0.75) brightness(0.72); }
@@ -376,8 +378,9 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; }
 .ledger td small { margin-left: 7px; color: var(--ink2); }
 .ledger .mine { background: #f6dfa2; }
 .housecell.housecell { display: flex; align-items: center; gap: 9px; min-height: 44px; }
+.housecell > span { min-width: 88px; overflow-wrap: anywhere; }
 .housecell b { display: block; font: 800 18px/1.1 var(--head); }
-.housecell small { color: var(--ink2); font-weight: 400; }
+.housecell small { display: block; color: var(--ink2); font-weight: 400; line-height: 1.2; }
 .housecell.housecell:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .fallen { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .fallen li { display: flex; align-items: center; gap: 8px; color: var(--ink2); }
@@ -477,6 +480,7 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; }
 .forces > div { display: grid; grid-template-columns: 82px 1fr 52px; align-items: center; gap: 9px; }
 .forces > div > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .forces b { text-align: right; font-variant-numeric: tabular-nums; }
+.forces p { grid-column: 1 / -1; margin: -4px 0 0; font-size: 15px; line-height: 1.2; }
 .forces .meter { height: 13px; }
 .points { display: grid; gap: 3px; color: var(--ink2); }
 .points li { padding-left: 18px; position: relative; }
@@ -619,7 +623,7 @@ textarea { width: 100%; border: 1.5px solid var(--ink2); border-radius: 6px; bac
   .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 3px 10px; padding: 4px 6px 12px 10px; }
   .topbar .house .crest { width: 30px; height: auto; }
   .house b, .date b { font-size: 19px; }
-  .house b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .house b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: -5px; padding-top: 5px; }
   .topbar .house { gap: 8px; }
   .date { text-align: right; align-self: center; }
   .top-actions { grid-column: 3; grid-row: 1; }
@@ -653,10 +657,11 @@ textarea { width: 100%; border: 1.5px solid var(--ink2); border-radius: 6px; bac
   .card.card { width: 66px; padding: 3px 3px 1px; }
   .card-face { height: 62px; }
   .card .portrait { width: 60px; height: auto; }
-  .card.young { width: 56px; }
+  .card.young { width: 60px; }
   .card.young .card-face { height: 54px; margin-top: 8px; }
-  .card.young .portrait { width: 50px; }
-  .card-name { font-size: 14.5px; }
+  .card.young .portrait { width: 54px; }
+  .card-name { margin: 0 -3px; font-size: 14.5px; }
+  .card.young .card-name { font-size: 14px; }
   .card .card-age { font-size: 13px; padding: 4px 4px 3px 5px; }
   .knack { font-size: 14px; padding: 3px 5px 3px 4px; }
   .crown { width: 19px; height: 19px; left: 2px; top: 2px; }
@@ -694,7 +699,13 @@ textarea { width: 100%; border: 1.5px solid var(--ink2); border-radius: 6px; bac
   .illist button { grid-template-columns: minmax(0, 1.2fr) minmax(74px, 0.8fr) 38px; gap: 10px; }
   .il-works { display: none; }
   .chapter ol { font-size: 18px; }
-  .ledger th, .ledger td { padding: 5px 6px; }
+  .ledger th, .ledger td { padding: 5px 5px; }
+  .ledger thead th { white-space: normal; vertical-align: bottom; line-height: 1.15; }
+  .ledger th:first-child { width: 100%; }
+  .ledger th:nth-child(4) { min-width: 64px; }
+  .housecell b { font-size: 17px; }
+  .house b.long, .housecell b.long { font-size: 15.5px; }
+  .housecell.housecell { gap: 7px; }
 
   #dialog, #dialog.wide, #dialog.finale { width: 100vw; max-width: 100vw; max-height: calc(100dvh - 18px); margin: auto 0 0; border-width: 2px 0 0; border-radius: 14px 14px 0 0; }
   .dialog-head { padding: 9px 6px 14px 16px; }

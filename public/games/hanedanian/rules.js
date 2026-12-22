@@ -13,6 +13,8 @@ export const RANKS = [0, 6, 11, 17, 23, 28];
 export const VOTE_ORDER = 45;
 /** Every march wears the people out: order lost in all provinces of the marching house. */
 export const WAR_WEARY = { take: 5, raid: 3 };
+/** Raiders come at night: this share of the defence is all they meet. */
+export const RAID_SURPRISE = 0.72;
 /** An ally names you at the Kurultay only while the friendship is this warm. */
 export const VOTE_LOVE = 65;
 

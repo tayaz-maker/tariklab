@@ -730,8 +730,7 @@ export class CountryMap {
 
   drawTowns(ctx) {
     const { view, camera, dpr } = this,
-      size = this.townSize(),
-      names = camera.scale > 0.56 || (this.w > 900 && camera.scale > 0.5);
+      size = this.townSize();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
@@ -759,17 +758,28 @@ export class CountryMap {
         p = this.toScreen(il.x, il.y);
       if (p.x < -60 || p.y < -60 || p.x > this.w + 60 || p.y > this.h + 60) continue;
       this.drawTown(ctx, p.x, p.y, size, il, v);
-      if (!names && !v.capital && il.special !== "otag") continue;
-      const font = clamp(12.4 * Math.sqrt(camera.scale / 0.8), 10.5, 17),
-        y = p.y + size * 0.62 + font;
-      ctx.font = `${v.capital || il.special === "otag" ? 800 : 700} ${font}px "Alegreya Sans", "Segoe UI", sans-serif`;
-      ctx.lineWidth = 3.4;
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = "rgba(250,241,218,.86)";
-      ctx.strokeText(v.name, p.x, y);
-      ctx.fillStyle = INK;
-      ctx.fillText(v.name, p.x, y);
+      this.drawName(ctx, il.id);
     }
+  }
+
+  drawName(ctx, id) {
+    const il = this.world.ils[id],
+      v = this.view.ils[id],
+      { scale } = this.camera,
+      strong = v.capital || il.special === "otag";
+    if (!strong && scale <= (this.w > 900 ? 0.5 : 0.56)) return;
+    const p = this.toScreen(il.x, il.y),
+      font = clamp(12.4 * Math.sqrt(scale / 0.8), 10.5, 17),
+      y = p.y + this.townSize() * 0.62 + font;
+    ctx.font = `${strong ? 800 : 700} ${font}px "Alegreya Sans", "Segoe UI", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.lineWidth = 3.4;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(250,241,218,.86)";
+    ctx.strokeText(v.name, p.x, y);
+    ctx.fillStyle = INK;
+    ctx.fillText(v.name, p.x, y);
   }
 
   drawTown(ctx, x, y, size, il, v) {
@@ -969,6 +979,14 @@ export class CountryMap {
     }
     for (const a of view.arrows || []) this.drawArrow(ctx, a, t);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // The bright outline must not run over the names beside it.
+    const chosen = world.ils[this.selected];
+    if (chosen) {
+      const p = this.toScreen(chosen.x, chosen.y);
+      for (const id of chosen.neighbors) this.drawName(ctx, id);
+      this.drawTown(ctx, p.x, p.y, size, chosen, view.ils[chosen.id]);
+      this.drawName(ctx, chosen.id);
+    }
     for (const il of world.ils) {
       const v = view.ils[il.id],
         p = this.toScreen(il.x, il.y);

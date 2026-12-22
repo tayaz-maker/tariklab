@@ -90,8 +90,8 @@ export default {
     enough: "Çoğunluk sende: {n} oy",
     rival: "En yakın rakip {house}: {n}", rivalShort: "{house}: {n}",
     call: "Kurultay'ı topla",
-    calling: "Kurultay toplandı. Çoğunluğu {n} yıl daha koru.",
-    rivalCalling: "{house} Kurultay'ı topladı. {n} yıl içinde çoğunluğunu boz!",
+    calling: "Kurultay toplandı. Çoğunluğu {n} yıl daha koru.", callingShort: "Kurultay: {n} yıl daha koru",
+    rivalCalling: "{house} Kurultay'ı topladı. {n} yıl içinde çoğunluğunu boz!", rivalCallingShort: "{house} {n} yıl sonra Hakan olacak!",
     menu: "Menü", help: "Nasıl oynanır?",
   },
   ranks: ["Ocak", "Oba", "Boy", "Beylik", "Ulu Beylik", "Hakan adayı"],
@@ -213,7 +213,7 @@ export default {
   /* ---- il ---- */
   il: {
     free: "Sahipsiz il", mine: "Senin ilin", capital: "Merkez",
-    votes: "Oy", order: "Huzur", gold: "Yıllık altın", men: "Asker payı", defence: "Savunma", guard: "Muhafız",
+    votes: "Oy", order: "Huzur", gold: "Yıllık altın", men: "Asker payı", defence: "Savunma",
     votesNow: "Kurultay'da sayılıyor", votesNo: "Huzur 45'in altında, sayılmıyor", votesFree: "Senin olursa sayılır",
     goal: "Böyle giderse {n} olur",
     loose: "İdarenin dışında: hane en çok {n} il idare edebiliyor. Burada huzur düşer, oy çıkmaz, sonunda il kopar.",
@@ -250,7 +250,7 @@ export default {
     chance: "Şans", cost: "Masraf", free: "Masrafsız", gold: "{n} altın", prestige: "{n} itibar",
     war: "{il} seferi", ours: "Biz", theirs: "Onlar", winLine: "Kazanırsak {n} asker kaybederiz.", loseLine: "Kaybedersek {n} asker kaybederiz.",
     danger: "Komutanın ölüm tehlikesi %{n}", weary: "Sefer halkı yorar: bütün illerinde huzur {n}.", exposed: "Yürüyen asker bu yıl evi tam koruyamaz.",
-    parts: "Muhafız {guard}, asker {pool}, yardım {help}", levy: "{n} dost asker katılır",
+    force: { men: "{n} asker", levy: "{n} dost asker", command: "komuta {n}", guard: "Muhafız {n}", pool: "asker {n}", help: "yardım {n}", ground: "yer ve komuta {n}", surprise: "baskın {n}" },
     go: "Sefere çık", goRaid: "Akına çık",
     woo: "{il} davet ediliyor", wooText: "Kabul ederlerse il kılıç çekilmeden katılır ve hemen oy verir.", goWoo: "Yola çık",
     build: "{il}: {what}", goBuild: "Yap", calm: "{il|i} yatıştır", calmText: "Huzur {a} → {b}", goCalm: "Git, konuş",

@@ -90,8 +90,8 @@ export default {
     enough: "Większość jest twoja, głosy: {n}",
     rival: "Najbliższy rywal {house}: {n}", rivalShort: "{house}: {n}",
     call: "Zwołaj kurułtaj",
-    calling: "Kurułtaj zwołany. Utrzymaj większość, zostało lat: {n}.",
-    rivalCalling: "{house} zwołuje kurułtaj. Odbierz mu większość, zostało lat: {n}!",
+    calling: "Kurułtaj zwołany. Utrzymaj większość, zostało lat: {n}.", callingShort: "Kurułtaj trwa, zostało lat: {n}",
+    rivalCalling: "{house} zwołuje kurułtaj. Odbierz mu większość, zostało lat: {n}!", rivalCallingShort: "{house} sięga po tron, zostało lat: {n}!",
     menu: "Menu", help: "Jak grać",
   },
   ranks: ["Ognisko", "Obozowisko", "Klan", "Księstwo", "Wielkie księstwo", "Pretendent"],
@@ -213,7 +213,7 @@ export default {
   /* ---- prowincja ---- */
   il: {
     free: "Wolna prowincja", mine: "Twoja prowincja", capital: "Siedziba",
-    votes: "Głosy", order: "Ład", gold: "Złoto rocznie", men: "Żołnierze", defence: "Obrona", guard: "Straż",
+    votes: "Głosy", order: "Ład", gold: "Złoto rocznie", men: "Żołnierze", defence: "Obrona",
     votesNow: "Liczy się na kurułtaju", votesNo: "Ład poniżej 45, nie liczy się", votesFree: "Będzie się liczyć, gdy ją zdobędziesz",
     goal: "Zmierza do {n}",
     loose: "Poza zasięgiem: ród może rządzić najwyżej tyloma prowincjami: {n}. Ład tu spada, głosu nie ma, a w końcu ziemia odpadnie.",
@@ -250,7 +250,7 @@ export default {
     chance: "Szansa", cost: "Koszt", free: "Bez kosztów", gold: "{n} złota", prestige: "{n} sławy",
     war: "Wyprawa: {il}", ours: "My", theirs: "Oni", winLine: "Przy zwycięstwie stracimy żołnierzy: {n}.", loseLine: "Przy porażce stracimy żołnierzy: {n}.",
     danger: "Ryzyko śmierci dowódcy {n}%", weary: "Wyprawa męczy ludzi: ład {n} we wszystkich twoich prowincjach.", exposed: "Żołnierze w marszu nie obronią w tym roku w pełni domu.",
-    parts: "Straż {guard}, żołnierze {pool}, pomoc {help}", levy: "przyjaciele przysyłają żołnierzy: {n}",
+    force: { men: "Żołnierze {n}", levy: "od przyjaciół {n}", command: "dowodzenie {n}", guard: "Straż {n}", pool: "żołnierze {n}", help: "pomoc {n}", ground: "teren i dowodzenie {n}", surprise: "zaskoczenie {n}" },
     go: "Ruszaj", goRaid: "Na łupy",
     woo: "Zaproszenie: {il}", wooText: "Jeśli się zgodzą, prowincja dołączy bez dobycia miecza i od razu da głos.", goWoo: "W drogę",
     build: "{il}: {what}", goBuild: "Buduj", calm: "Uspokój: {il}", calmText: "Ład {a} → {b}", goCalm: "Idź i porozmawiaj",

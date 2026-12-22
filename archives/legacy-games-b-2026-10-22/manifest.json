@@ -7494,7 +7494,7 @@
     },
     {
       "path": "public/games/hanedanian/app.js",
-      "sha256": "75f54d65d16614d354371a71baf57bfef4c2fda3282394be19f55317ada9523e"
+      "sha256": "37b0bfad6ebfed8a4fb88b955c80cd227b33a289aabd430bc6d0f32af0f3559c"
     },
     {
       "path": "public/games/hanedanian/describe.js",
@@ -7518,7 +7518,7 @@
     },
     {
       "path": "public/games/hanedanian/i18n.js",
-      "sha256": "8c7d5df1cecf41e6e7aa6401c0123e1de415961ba299e54b6021249baf51a685"
+      "sha256": "4df005a291298ade95792e1f93af4c307cd90e18eb61f63f64484b5db602ccc2"
     },
     {
       "path": "public/games/hanedanian/icon.svg",
@@ -7538,7 +7538,7 @@
     },
     {
       "path": "public/games/hanedanian/map.js",
-      "sha256": "7c183bb210c10b8d3cca191c33a728072109b30f4c877c5f4b6b6b251e7db8a3"
+      "sha256": "b2c4585a25c1d1820d14705b66307ad704b903a3f2cf0ab6ffaaec45a6997ca5"
     },
     {
       "path": "public/games/hanedanian/orders.js",
@@ -7546,11 +7546,11 @@
     },
     {
       "path": "public/games/hanedanian/panels.js",
-      "sha256": "79e2d0cd2dbb619527ad06fb17279f4a6e884f6da628b07ddf33950407069a3f"
+      "sha256": "cffbae4b880202cd5473b31b1f769d0e7107f3d31bd9f5c745840e4348fa3153"
     },
     {
       "path": "public/games/hanedanian/people.js",
-      "sha256": "3f13394e8b47ea8018b488c934d8cc4695028e3590bf7fea40dc4c3e082e107e"
+      "sha256": "73846c52b16ee5c1f91d43ce75ebd2506af5ba77b191cf3bbec21274753df204"
     },
     {
       "path": "public/games/hanedanian/portrait.js",
@@ -7562,7 +7562,7 @@
     },
     {
       "path": "public/games/hanedanian/rules.js",
-      "sha256": "0f5aacc914089a59985df6d7eb12fd43af445b98ed947212be06b42facd3082c"
+      "sha256": "1dfc0c8ed21860ef316b3ce9239362cfeb05b69a5608224cde3d0b87e62bd79a"
     },
     {
       "path": "public/games/hanedanian/save.js",
@@ -7574,7 +7574,7 @@
     },
     {
       "path": "public/games/hanedanian/sheets.js",
-      "sha256": "807cbebd8c66d6da0237241a2326320320df61532f21a607df12bf48e0b6603e"
+      "sha256": "bd1ec95c62a0fcee195e353b8e394e7bcafd8b0f15555f42740b90d58e1d3d51"
     },
     {
       "path": "public/games/hanedanian/state.js",
@@ -7582,7 +7582,7 @@
     },
     {
       "path": "public/games/hanedanian/style.css",
-      "sha256": "396883886cdbc8ba6ecfda65b5699768b77c9893a3b708594b4243f35c064ed9"
+      "sha256": "060638d6910b0663970da287f976098a836a4eb497c5864c610cdad5f2efa5ae"
     },
     {
       "path": "public/games/hanedanian/sw.js",
@@ -7594,23 +7594,23 @@
     },
     {
       "path": "public/games/hanedanian/text-en.js",
-      "sha256": "742ebfb8f7d8d154ca80b129e94fa279c96f3206f2d4d776989a368eedbb89c5"
+      "sha256": "50b47e174bd704cae45ead70764a7af2b4f9b98421676aae7d43e57589833f06"
     },
     {
       "path": "public/games/hanedanian/text-pl.js",
-      "sha256": "76f5761b7d07ad77d74f7555adaf054922a28e018cb17e029b767e09245b3469"
+      "sha256": "1cd2dd34cb7a42553b63a363eef88ef609609f29d4378ae2a797525b080e509b"
     },
     {
       "path": "public/games/hanedanian/text-tr.js",
-      "sha256": "2d7a78362435c3714b0caeb03c09c146fa63b3c90a440e54046a0a670d3c0362"
+      "sha256": "fecc8bf3dd2a6b88f5c52c6c349887f104b3809c7cf4938666f25c16742d7ed7"
     },
     {
       "path": "public/games/hanedanian/ui.js",
-      "sha256": "dce043ca734e5f3e1eab293372f07fce5a7667359aa53fb3c7ae4145a5e365b3"
+      "sha256": "1d15c700b9728ee24c9f54de06eac46ec4ff7409d30fef0499abd06bd39b86d1"
     },
     {
       "path": "public/games/hanedanian/war.js",
-      "sha256": "e35d26b3987c9e0ec01b8b8d3126a1f3b0254331713deee53e82bb3ec7324999"
+      "sha256": "083597540ba707968da3e1fcb8b750ef1e5efa899129480682e49344e1d9b914"
     },
     {
       "path": "public/games/hanedanian/world.js",

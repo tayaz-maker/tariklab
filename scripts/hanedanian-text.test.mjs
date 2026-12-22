@@ -30,7 +30,7 @@ test("gaps in a sentence are the same in every language and well formed", () => 
   const gaps = (text) => new Set([...text.matchAll(/\{(\w+)(?:\|\w+)?\}/g)].map((m) => m[1]));
   for (const l of LANGS)
     for (const [key, text] of allTexts(l)) {
-      const rest = text.replace(/\{\w+(?:\|\w+)?\}/g, "");
+      const rest = text.replace(/\{\w+(?:\|\w+)?\}/g, "").replace(/\{(\w+)\?[^:{}]+:[^{}]+\}/g, (all, gap) => (l === "en" && gaps(text).has(gap) ? "" : all));
       assert.doesNotMatch(rest, /[{}]/, `${l}: ${key}`);
       if (l !== "tr") assert.doesNotMatch(text, /\{\w+\|/, `${l}: ${key} asks for a Turkish ending`);
       else for (const [, ending] of text.matchAll(/\{\w+\|(\w+)\}/g)) assert.ok(["i", "e", "de", "den", "in", "le"].includes(ending), key);
@@ -39,6 +39,19 @@ test("gaps in a sentence are the same in every language and well formed", () => 
       const known = gaps(allTexts("tr").get(key));
       for (const gap of gaps(text)) assert.ok(known.has(gap) || gap === "n" || (key.startsWith("ev.") && ["a", "b", "h", "g", "il"].includes(gap)), `${l}: ${key} wants {${gap}}`);
     }
+});
+
+test("English counts one year and two years", () => {
+  assert.equal(fill("{n} {n?year:years} left", { n: 1 }, "en"), "1 year left");
+  assert.equal(fill("{n} {n?year:years} left", { n: "1" }, "en"), "1 year left");
+  assert.equal(fill("{n} {n?year:years} left", { n: 12 }, "en"), "12 years left");
+  assert.equal(fill("{n} {n?year:years} left", {}, "en"), "{n} {n?year:years} left", "a missing number stays visible");
+  // Where the rules allow a one, the sentence must be ready for it. These never see one:
+  const never = /soldiers|at most|You need|It takes|Keep the majority for 1 years and|Keep the majority for 1 years\.|Break its majority within 1 years or|leads with 1 votes|have 1 votes\. Call|yours: 1 votes|already have 1 branch|years of truce|votes for you for|of 1 provinces/;
+  for (const [key, text] of allTexts("en")) {
+    const one = fill(text, new Proxy({}, { get: () => 1 }), "en");
+    if (/\b1 (?:more )?(?:years|votes|provinces|jobs|people|soldiers|houses|children|days)\b/.test(one)) assert.match(one, never, `en: ${key}: ${one}`);
+  }
 });
 
 test("English and Polish texts are not left in Turkish", () => {

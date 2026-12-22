@@ -4,7 +4,7 @@ import { randomGenes, childGenes } from "./portrait.js";
 import { SKILLS, TRAITS, BIRTH_TRAITS, OPPOSITES, TRADITIONS, MALE, FEMALE, ADULT, mortality } from "./rules.js";
 import {
   PLAYER, rand, chance, int, pick, shuffled, clamp, person, ageOf, isAdult, householdOf, adultsOf, kin, skill, traitSum, traitProduct, traditions, headOf, spouseOf, rivals, ilsOf, bond,
-  setBond, addScore, shield, news, chronicle, gainPrestige, shiftLoyalty, vassalsOf,
+  setBond, addScore, shield, news, chronicle, gainPrestige, gainGold, shiftLoyalty, vassalsOf,
 } from "./state.js";
 
 const compatible = (traits, t) => !traits.includes(t) && !OPPOSITES.some((pair) => pair.includes(t) && pair.some((o) => o !== t && traits.includes(o)));
@@ -148,7 +148,7 @@ export function performWedding(s, p, match, leave) {
     p.house = PLAYER;
     p.gone = { house: match.house, year: s.year };
     gainPrestige(s, PLAYER, 8);
-    s.houses[PLAYER].gold += match.gold + 10;
+    gainGold(s, PLAYER, match.gold + 10);
     addScore(s, PLAYER, match.house, 38);
     if (bond(s, PLAYER, match.house).score >= 0) setBond(s, PLAYER, match.house, { status: "ally", until: 0 });
     if (s.houses[PLAYER].heir === p.id) s.houses[PLAYER].heir = null;
@@ -163,7 +163,7 @@ export function performWedding(s, p, match, leave) {
   shiftLoyalty(s, p, 10);
   if (other) {
     addScore(s, PLAYER, match.house, 22);
-    s.houses[PLAYER].gold += match.gold;
+    gainGold(s, PLAYER, match.gold);
     if (bond(s, PLAYER, match.house).score >= 20) setBond(s, PLAYER, match.house, { status: "ally", until: 0 });
     gainPrestige(s, PLAYER, 5);
   }

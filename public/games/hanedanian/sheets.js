@@ -2,7 +2,7 @@
 // battles, the end, the menu and the new-house form. Markup only.
 import { t, num, signed, list, dateText } from "./i18n.js";
 import { icon } from "./icons.js";
-import { BUILDINGS, FOUNDERS, DIFFICULTY, WAR_WEARY, MARKET_GOLD, YARD_MEN, FORT_GARRISON } from "./rules.js";
+import { BUILDINGS, FOUNDERS, DIFFICULTY, WAR_WEARY, RAID_SURPRISE, MARKET_GOLD, YARD_MEN, FORT_GARRISON } from "./rules.js";
 import { PLAYER, NEEDED_VOTES, land, person, ageOf, isAdult, householdOf, skill, bestSkill, ilsOf, freshMen, tally, placeOf, grip } from "./state.js";
 import { check, free, matchesFor, heirOf, optionsOf } from "./engine.js";
 import { refusal, eventTexts, optionLabel, outcomeText, effects, SKILL_ICON, epithetName } from "./describe.js";
@@ -42,6 +42,12 @@ function complete(s, draft) {
   return d;
 }
 export const actionOf = (d) => Object.fromEntries(Object.entries(d).filter(([k, v]) => v !== undefined && ["type", "who", "to", "il", "house", "what", "child", "share", "raid"].includes(k)));
+
+/** The line under each side of the odds: soldiers first, then what makes them count for more or less. */
+const shift = (v) => (Math.abs(v) < 0.005 ? "" : `${v < 0 ? "−" : "+"}${pct(Math.abs(v))}`);
+const force = (rows) => rows.filter(([, n]) => n).map(([key, n]) => tx(`sheet.force.${key}`, { n })).join(" · ");
+const ourForce = (p) => force([["men", num(p.men)], ["levy", p.levy && num(p.levy)], ["command", shift(p.command)]]);
+const theirForce = (p) => force([["guard", num(p.guard)], ["pool", p.pool && num(p.pool)], ["help", p.help && num(p.help)], ["ground", shift(p.ground)], ["surprise", p.raid && shift(RAID_SURPRISE - 1)]]);
 
 const pick = (name, value, on, body, label = "") => `<button type="button" class="pick${on ? " on" : ""}" data-action="set" data-name="${name}" data-value="${esc(value)}" data-key="set-${name}-${esc(value)}" aria-pressed="${on}"${label ? ` aria-label="${esc(label)}"` : ""}>${body}</button>`;
 
@@ -86,7 +92,7 @@ export function orderSheet(s, draft) {
     if (q.ok) {
       const p = q.plan,
         big = Math.max(p.attack, p.defence);
-      body += `<div class="forecast">${oddsDial(p.chance)}<div class="forces"><div><span>${tx("sheet.ours")}</span>${meter(p.attack, big, "mine")}<b>${num(p.attack)}</b></div><div><span>${foe ? esc(foe.name) : tx("sheet.theirs")}</span>${meter(p.defence, big, "foe")}<b>${num(p.defence)}</b></div><p class="soft">${tx("sheet.parts", { guard: num(p.guard), pool: num(p.pool), help: num(p.help) })}${p.levy ? ` · ${tx("sheet.levy", { n: num(p.levy) })}` : ""}</p></div></div>`;
+      body += `<div class="forecast">${oddsDial(p.chance)}<div class="forces"><div><span>${tx("sheet.ours")}</span>${meter(p.attack, big, "mine")}<b>${num(p.attack)}</b><p class="soft">${ourForce(p)}</p></div><div><span>${foe ? esc(foe.name) : tx("sheet.theirs")}</span>${meter(p.defence, big, "foe")}<b>${num(p.defence)}</b><p class="soft">${theirForce(p)}</p></div></div></div>`;
       body += `<ul class="points"><li>${tx("sheet.winLine", { n: num(p.lossWin) })}</li><li>${tx("sheet.loseLine", { n: num(p.lossLose) })}</li><li>${tx("sheet.danger", { n: num(Math.max(1, p.danger * 100)) })}</li><li>${tx("sheet.weary", { n: signed(-(d.raid ? WAR_WEARY.raid : WAR_WEARY.take)) })} ${tx("sheet.exposed")}</li>${!d.raid && !placeOf(s, il).votes && ilsOf(s, PLAYER).length >= grip(s, PLAYER) ? `<li class="warn">${tx("sheet.beyond", { n: grip(s, PLAYER) })}</li>` : ""}</ul>`;
     }
   } else if (d.type === "woo") {

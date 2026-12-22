@@ -23,7 +23,7 @@ Bir tur bir yıldır. On altısını dolduran her aile ferdi yılda bir iş yapa
 1. **Huzur ve oy.** Huzuru 45 ve üstünde olan il oy verir. 25'in altındaki il isyan edebilir. Merkeze uzaklık huzuru düşürür, her sefer bütün illeri yorar.
 2. **İdare.** Hane kaç ili idare edebilir: 4 + reisin aklı + eşinin aklının yarısı + sadakati 45 ve üstü yetişkin akrabalar + töre. Önce merkez, sonra özel yerler, sonra yakın iller sayılır. Sınırın dışında kalan il başıboştur: huzuru düşer, oy vermez, sonunda kopar. Geri kalan iller bundan zarar görmez.
 3. **Yurt verme.** Yetişkin bir akraba 2–7 il alıp sana bağlı bir hane kurar (20 itibar, en çok üç kol hane). Oyları sana gelir, o kişi evden ayrılır.
-4. **Gösterilen şans gerçek şanstır.** Ekrandaki yüzde ile zar aynı sayıyı kullanır (testli).
+4. **Gösterilen şans gerçek şanstır.** Ekrandaki yüzde ile zar aynı sayıyı kullanır (testli). Emir kâğıdı iki tarafın gücünün nereden geldiğini yazar: asker, dost asker, komuta; muhafız, asker, yardım, yer. İl panelindeki savunma aynı sayıdır.
 
 ## Oy dışarıdan nasıl gelir
 
