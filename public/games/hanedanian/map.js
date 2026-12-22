@@ -302,7 +302,7 @@ export class CountryMap {
   /** Ends every scene at once; called when the player does anything. */
   finish() {
     this.endChange();
-    for (const m of this.marches.splice(0)) m.resolve();
+    this.marches.length = 0;
     this.ballot = null;
     this.lastLive = 0;
   }

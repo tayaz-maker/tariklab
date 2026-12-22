@@ -816,7 +816,34 @@ const ACTIONS = {
   "map-all": () => map.showAll(),
 };
 // A scene never holds anybody up: the first touch or key ends it and is then carried out as always.
-for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, () => s && endScene(), true);
+// Only when a window was due it stops there, or the same finger would press a button of that window unread.
+let spent = false;
+for (const type of ["pointerdown", "keydown"])
+  document.addEventListener(
+    type,
+    (event) => {
+      spent = false;
+      if (!s) return;
+      const due = ui.hold;
+      endScene();
+      if (!due || !dom.dialog.open) return;
+      spent = true;
+      event.stopPropagation();
+      if (type === "keydown") event.preventDefault();
+    },
+    true,
+  );
+for (const type of ["pointerup", "pointercancel", "keyup"]) document.addEventListener(type, () => spent && setTimeout(() => (spent = false), 400), true);
+document.addEventListener(
+  "click",
+  (event) => {
+    if (!spent) return;
+    spent = false;
+    event.stopPropagation();
+    event.preventDefault();
+  },
+  true,
+);
 // Safari shows the pressed look of a button only on pages that listen for touches.
 document.addEventListener("touchstart", () => {}, { passive: true });
 document.addEventListener("click", (event) => {

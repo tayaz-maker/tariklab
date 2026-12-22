@@ -6,6 +6,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
 import { decodeSave, encodeSave } from "../public/games/hanedanian/save.js";
+import { createGame, PLAYER } from "../public/games/hanedanian/engine.js";
 import { runCampaign } from "./hanedanian-campaign-probe.mjs";
 import { GAME, SAVE_DB, JOURNAL, ready, drawn, settle, startHouse, resume, exportState, manualSave, importText, placeOf, tapPlace, endYear, layout, targets } from "./hanedanian-page.mjs";
 
@@ -306,6 +307,125 @@ try {
     await shot("offline");
     results.push({ label: "offline, saves and recovery", passed: true });
     await context.close();
+  }
+
+  /* ---- scenes: short, over a screen that is already final, and never in the way ---- */
+  {
+    // A strong house with an old ruler, able to win a march and to call the Kurultai.
+    const stage = () => {
+      const s = createGame({ seed: "TL-SCENES-2", difficulty: "easy", founder: "akinci" });
+      s.pending = [];
+      Object.assign(s.houses[PLAYER], { gold: 4000, men: 4000, prestige: 300 });
+      for (const il of s.ils) if (!il.owner) Object.assign(il, { owner: PLAYER, order: 95 });
+      return s;
+    };
+    const watch = () =>
+      page.evaluate(() => {
+        const map = window.hanedanianMap,
+          draw = map.drawStatic;
+        window.scene = { full: 0, moved: new Set() };
+        map.drawStatic = function (...sheet) {
+          window.scene.full++;
+          return draw.apply(this, sheet);
+        };
+        const look = () => {
+          for (const a of document.getAnimations()) for (const frame of a.effect.getKeyframes()) for (const name of Object.keys(frame)) window.scene.moved.add(name);
+          window.scene.raf = requestAnimationFrame(look);
+        };
+        look();
+      });
+    const seen = () => page.evaluate(() => ({ full: window.scene.full, moved: [...window.scene.moved].filter((n) => !["offset", "easing", "composite", "computedOffset", "transform", "opacity", "visibility"].includes(n)) }));
+    const running = () => page.evaluate(() => ({ scenes: document.getAnimations().filter((a) => a.playState === "running" && a.effect.getComputedTiming().iterations !== Infinity && a.effect.getComputedTiming().duration > 20).length + document.querySelector("#motion").children.length, map: !!(window.hanedanianMap.next || window.hanedanianMap.change || window.hanedanianMap.ballot || window.hanedanianMap.marches.length), waiting: document.body.classList.contains("turning") }));
+    for (const still of [false, true]) {
+      const context = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: still ? "reduce" : "no-preference" });
+      const load = async (state) => {
+        await page.goto(origin + GAME + "index.html");
+        await ready(page);
+        await importText(page, encodeSave(state));
+        await drawn(page);
+        await page.waitForTimeout(300);
+        await watch();
+      };
+      /** A touch on the open sea, far from every button. */
+      const touch = () => page.touchscreen.tap(12, 420);
+      const over = async (what, windowOpens) => {
+        if (still) {
+          assert.deepEqual(await running(), { scenes: 0, map: false, waiting: false }, `${what}: something moves although motion is reduced`);
+          assert.equal(await page.locator("#dialog").evaluate((n) => n.open), windowOpens, `${what}: the window opens at once`);
+          return;
+        }
+        assert.ok((await running()).waiting, `${what}: no scene`);
+        await page.waitForTimeout(260);
+        assert.ok((await running()).scenes + (await running()).map > 0, `${what}: nothing moves`);
+        const cost = await seen();
+        assert.deepEqual(cost.moved, [], `${what}: moves something a slow phone cannot keep up with`);
+        assert.ok(cost.full <= 3, `${what}: the whole country is painted ${cost.full} times`);
+        await touch();
+        assert.deepEqual(await running(), { scenes: 0, map: false, waiting: false }, `${what}: a touch does not end the scene`);
+        assert.equal(await page.locator("#dialog").evaluate((n) => n.open), windowOpens, `${what}: the waiting window`);
+      };
+
+      // A march, and the colour that runs over the province it wins.
+      await load(stage());
+      await page.locator('#hand [data-action="person"]').first().click();
+      await page.locator('#panel [data-action="job"][data-job="war"]').click();
+      const goal = await page.evaluate(() => [...window.hanedanianMap.view.tags].map(([id, tag]) => [id, Number(tag.text.replace(/\D/g, ""))]).sort((a, b) => b[1] - a[1])[0][0]),
+        lord = (id) => page.evaluate((n) => window.hanedanianMap.view.ils[n].owner, id);
+      await page.evaluate((id) => window.hanedanianMap.onSelect(id), goal);
+      const foe = await lord(goal);
+      await page.waitForTimeout(500);
+      await page.evaluate(() => (window.scene.full = 0));
+      await page.locator('#dialog [data-action="confirm"]').click();
+      if (!still) assert.equal(await lord(goal), foe, "the old borders stand while the host is on the road");
+      await over("march", true);
+      assert.equal(await lord(goal), PLAYER, "the province is ours");
+      if (!still) await shot("scene-march");
+
+      // The old ruler dies: a card fades, the crown changes heads, then the window of the new ruler.
+      const old = stage();
+      old.people[old.houses[PLAYER].ruler].born = old.year - 118;
+      await load(old);
+      const before = await page.locator("#hand .card").first().getAttribute("data-id");
+      await page.locator("#end-year").click();
+      if (!still) {
+        await page.locator("#motion .ghost").waitFor({ state: "attached" });
+        await page.locator("#motion .flying").waitFor({ state: "attached" });
+        await page.waitForTimeout(140);
+        await shot("scene-crown");
+      }
+      assert.notEqual(await page.locator("#hand .card").first().getAttribute("data-id"), before, "the hand already shows the new ruler");
+      await over("succession", true);
+
+      // The Kurultai: every vote travels to the tent.
+      await load(stage());
+      await page.locator('#topbar [data-action="draft"][data-type="call"]').click();
+      await page.locator('#dialog [data-action="confirm"]').click();
+      if (!still) {
+        const tokens = await page.evaluate(() => window.hanedanianMap.ballot.row.reduce((n, token) => n + token.n, 0));
+        assert.ok(tokens >= 28, `${tokens} votes travel`);
+      }
+      await over("Kurultai", false);
+      if (!still) {
+        // Nobody waits: three years follow one another as fast as a finger taps.
+        const quiet = createGame({ seed: "TL-FAST", difficulty: "easy" });
+        await load(quiet);
+        await settle(page);
+        const box = await page.locator("#end-year").boundingBox(),
+          years = () => page.locator("#topbar .date b").innerText().then(parseFloat),
+          open = () => page.locator("#dialog").evaluate((n) => n.open),
+          first = await years();
+        for (let i = 0; i < 12 && (await years()) < first + 3; i++) {
+          if (await open()) await settle(page);
+          const was = await years();
+          await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+          // Either the year went by or a window that was due is open now; the finger pressed nothing in it.
+          if (!(await open())) assert.equal(await years(), was + 1, "a tap was swallowed by a scene");
+        }
+        assert.ok((await years()) >= first + 3);
+      }
+      results.push({ label: still ? "reduced motion: no scenes" : "scenes", passed: true });
+      await context.close();
+    }
   }
 
   /* ---- a finished century still opens, and its ending can be read ---- */
