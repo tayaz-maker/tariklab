@@ -3822,6 +3822,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       setTimeout(() => KB && (kok.dataset.kabartma = "acik"), 700);
       if (T.atlas) resim(T.atlas.dosya);
     } catch (hata) {
+      KS?.birak();
       yeni?.birak();
       kabartmaTuvali?.remove();
       KB = KS = kabartmaModeli = kabartmaTuvali = null;
@@ -3840,6 +3841,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   function kabartmaBirak() {
     kb.nesil++;
     const eski = KB;
+    KS?.birak();
     KB = KS = kabartmaModeli = null;
     kabartmaTuvali?.remove();
     kabartmaTuvali = null;
@@ -4062,6 +4064,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       kb.nesil++;
       gozlem.disconnect();
       cancelAnimationFrame(kareId);
+      KS?.birak();
       KB?.birak();
       KB = KS = kabartmaModeli = null;
       if (gorunurOlunca === uyan) gorunurOlunca = null;
