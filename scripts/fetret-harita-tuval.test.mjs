@@ -9,6 +9,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { canliTon, sakinTon } from "../public/games/fetret/arayuz/kabartma/renkler.js";
 
 const KOK = fileURLToPath(new URL("..", import.meta.url));
 const OYUN_KOK = join(KOK, "public/games/fetret");
@@ -82,7 +83,8 @@ test("pişirme güncel: döşemeler şimdiki harita verisinden; oyunun okuduğu 
     assert.deepEqual(HT[alan], V3[alan], `${alan}: SVG harita verisiyle aynı olmalı`);
   for (const alan of ["sus", "bantlar", "bantUzaklik", "bolgeYazilari", "sehirResimleri", "limanlar", "gucler", "gucKomsu", "ilMoment"]) assert.deepEqual(HT.sanat[alan], V3.sanat[alan], `sanat.${alan}`);
   // Statik vektör sanat döşemelerdedir: veri dosyasında durmaz (kıyı, su çizgileri, nehir… yaklaşık 390 KB).
-  for (const alan of ["zemin", "kiyi", "suCizgileri", "dalgalar", "rumbalar", "noktalar", "bogazlar", "goller", "golIc", "nehirler", "akarsular"]) assert.equal(HT.sanat[alan], undefined, `sanat.${alan} veri dosyasına girmemeli`);
+  for (const alan of ["zemin", "kiyi", "suCizgileri", "dalgalar", "rumbalar", "noktalar", "bogazlar", "goller", "golIc", "nehirler", "akarsular"])
+    assert.equal(HT.sanat[alan], undefined, `sanat.${alan} veri dosyasına girmemeli`);
   assert.deepEqual(OYUN.bolgeler.map((b) => b.id).sort(), Object.keys(HT.iller).sort(), "oyunun her ili haritada");
 });
 
@@ -105,10 +107,11 @@ test("ülke adları: oyun metniyle aynı yazım; komşu ülkelerin adları birbi
   for (const { id, nokta } of noktalar) assert.ok(nokta[0] > gx + 20 && nokta[0] < gx + gw - 20 && nokta[1] > gy + 20 && nokta[1] < gy + gh - 20, `${id} adının noktası görünen alanda (${nokta})`);
 });
 
-test("döşemeler: üç düzey eksiksiz, 512 px WebP, bütçede; fazladan dosya yok", () => {
+test("döşemeler: düz haritanın iki düzeyi eksiksiz, 512 px WebP, bütçede; fazladan dosya yok", () => {
+  // Düz harita, ekran kartı olmayan aygıtın haritasıdır: iki düzey yeter (kabartmanın döşemeleri kendi testinde).
   const { boy, klasor, seviyeler } = T.doseme;
   assert.equal(boy, 512);
-  assert.equal(seviyeler.length, 3);
+  assert.equal(seviyeler.length, 2);
   const [sx, sy, sw, sh] = T.sayfa;
   // Sayfa (çerçeve ve masa payıyla) görünümü kapsar; her düzey sayfayı örter.
   const [gx, gy, gw, gh] = HT.gorunum;
@@ -130,14 +133,14 @@ test("döşemeler: üç düzey eksiksiz, 512 px WebP, bütçede; fazladan dosya 
       toplam += veri.length;
     }
   });
-  assert.deepEqual(readdirSync(join(OYUN_KOK, klasor)).sort(), ["0", "1", "2"]);
-  // Telefonda açılışta yalnız görünen döşemeler iner (düzey 0'ın tamamı 0,25 MB'ın altında); bütün takım 3 MB'ı aşmaz.
+  assert.deepEqual(readdirSync(join(OYUN_KOK, klasor)).sort(), ["0", "1"]);
+  // Telefonda açılışta yalnız görünen döşemeler iner (düzey 0'ın tamamı 0,25 MB'ın altında); bütün takım 0,8 MB'ı aşmaz.
   const duzey0 = readdirSync(join(OYUN_KOK, klasor, "0")).reduce((t, d) => t + statSync(join(OYUN_KOK, klasor, "0", d)).size, 0);
   assert.ok(duzey0 <= 250_000, `düzey 0 toplamı ${duzey0} bayt`);
-  assert.ok(toplam <= 3_000_000, `döşeme toplamı ${toplam} bayt`);
+  assert.ok(toplam <= 800_000, `döşeme toplamı ${toplam} bayt`);
 });
 
-test("önizleme, işaret atlası ve parşömen: dosyalar var, WebP, bütçede; atlas parçaları resmin içinde", () => {
+test("önizleme ve işaret atlası: dosyalar var, WebP, bütçede; atlas parçaları resmin içinde", () => {
   const onizleme = ham(T.onizleme);
   const [ow, oh] = webpBoyutu(onizleme);
   // Önizleme bütün sayfanın yarı ölçekli resmidir (0,5 piksel / harita birimi; harita-tuval.js ONIZLEME_OLC).
@@ -153,8 +156,6 @@ test("önizleme, işaret atlası ve parşömen: dosyalar var, WebP, bütçede; a
   for (const [x, y, w, h] of kutular) assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= aw && y + h <= ah, `atlas parçası resmin dışında: ${[x, y, w, h]}`);
   for (const a of kutular) for (const b of kutular) if (a !== b) assert.ok(!kesisir([a[0], a[1], a[0] + a[2], a[1] + a[3]], [b[0], b[1], b[0] + b[2], b[1] + b[3]]), "atlas parçaları üst üste");
 
-  for (const dosya of [T.zemin.dosya, T.zemin.kucuk]) assert.ok(existsSync(join(OYUN_KOK, dosya)), dosya);
-  assert.ok(statSync(join(OYUN_KOK, T.zemin.kucuk)).size < statSync(join(OYUN_KOK, T.zemin.dosya)).size, "küçük parşömen daha hafif");
   assert.match(T.masa, /^#[0-9a-f]{6}$/);
 });
 
@@ -170,7 +171,9 @@ test("yazı ölçüleri: haritadaki her harfin genişliği pişirilmiş; çıkı
   const metinler = [
     ...OYUN.bolgeler.map((b) => b.kisa),
     ...Object.values(HT.iller).flatMap((il) => [il.sehir?.ad, il.merkez?.ad]),
-    ...Object.values(HT.ulkeler).flatMap((u) => [u.ad, u.gorunenAd, u.sehir?.ad, ...(u.etiketler ?? []).map((e) => e.ad)]).map((ad) => ad?.toLocaleUpperCase("tr")),
+    ...Object.values(HT.ulkeler)
+      .flatMap((u) => [u.ad, u.gorunenAd, u.sehir?.ad, ...(u.etiketler ?? []).map((e) => e.ad)])
+      .map((ad) => ad?.toLocaleUpperCase("tr")),
     ...Object.values(HT.ulkeler).map((u) => u.sehir?.ad),
     ...Object.values(HT.sanat.gucler).flatMap((guc) => [guc.ad, guc.kisa, guc.baskent?.ad, guc.ad?.toLocaleUpperCase("tr"), guc.kisa?.toLocaleUpperCase("tr")]),
     ...OYUN.sehzadeler.flatMap((s) => [s.ad, s.ad.toLocaleUpperCase("tr")]),
@@ -211,8 +214,6 @@ test("kara süsleri (PARTİ 16): veride kalır, döşemeye pişmez; sınırdan, 
   const kara = HT.sanat.damgalar.kara;
   assert.deepEqual(kara, V3.sanat.damgalar.kara);
   assert.deepEqual(Object.keys(HT.sanat.susResimleri.damga).sort(), kara.map((d) => d.r).sort(), "yalnız kara süslerinin resim kaydı kalmalı");
-  const pisirme = readFileSync(join(KOK, "scripts/fetret-harita-pisir.mjs"), "utf8");
-  assert.match(pisirme, /\.h3-damga-sus/, "pişirme betiği kara süslerini döşemeden çıkarmalı");
   const [gx, gy, gw, gh] = HT.gorunum;
   const sinirlar = HT.sinirlar.flatMap((s) => yolNoktalari(s.yol).map((yol) => ({ ad: `${s.a}-${s.b}`, yol })));
   const nehirler = V3.sanat.nehirler.flatMap((n) => yolNoktalari(n.serit).map((yol) => ({ ad: n.ad, yol })));
@@ -240,26 +241,27 @@ test("kara süsleri (PARTİ 16): veride kalır, döşemeye pişmez; sınırdan, 
   }
 });
 
-test("sade zemin: döşemeye süs pişmez (gemi, deniz hayvanı, rüzgâr gülü, kartuş, rumba, ağaç); engel kutusu kalmaz", () => {
-  const pisir = readFileSync(join(KOK, "scripts/fetret-harita-pisir.mjs"), "utf8");
+test("sade zemin: döşemede yalnız arazi vardır (gemi, deniz hayvanı, rüzgâr gülü, kartuş yok); engel kutusu kalmaz", () => {
+  // Döşemeleri arazi betiği yükseklik ve örtü verisinden boyar; SVG haritanın süsleri hiç girmez.
+  const arazi = readFileSync(join(KOK, "scripts/fetret-arazi/disari.py"), "utf8");
+  assert.match(arazi, /doseme/);
+  assert.doesNotMatch(readFileSync(join(KOK, "scripts/fetret-harita-pisir.mjs"), "utf8"), /doseme[^\n]*writeFileSync|screenshot\(\{ clip/, "pişirme betiği döşeme çizmez");
   assert.deepEqual(T.engeller, [], "zeminde süs yok: yazının kaçacağı kutu da yok");
-  for (const sinif of [".h3-kat-sus", ".h3-kat-deniz", ".h3-damga-orman", ".h3-tarihi-yol"]) assert.ok(pisir.includes(sinif), `${sinif} pişirmede çıkarılmalı`);
   // Sayfanın dışı (masa) ile haritanın kabı aynı renktir: kenarda iki ton görünmez.
   const css = ham("arayuz/harita-tuval.css").toString("utf8");
   assert.match(css, new RegExp(`\\.harita-tuval \\{[^}]*background: ${T.masa};`));
 });
 
 test("siyasi renkler: şehzadeler canlı, komşular soluk; komşu iki soluk ton birbirinden ve şehzadelerden ayrışır", () => {
-  // sakinTon modülün içindedir (modül açılışta veri getirdiği için Node'da içe alınamaz): işlev kaynaktan alınır.
-  const govde = /export function sakinTon\(\[r, g, b\]\) (\{[\s\S]*?\n\})/.exec(KAYNAK)?.[1];
-  assert.ok(govde, "sakinTon bulunamadı");
-  const sakinTon = new Function("[r, g, b]", govde.slice(1, -1));
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const doygunluk = ([r, g, b]) => (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
   const jeton = ham("tasarim/jetonlar.css").toString("utf8");
-  const oran = Number(/const SEHZADE_ORAN = (\d+);/.exec(KAYNAK)[1]) / 100;
-  const sehzade = ["sangar", "cini", "zumrut", "safran"].map((ad) => rgb(new RegExp(`--renk-${ad}: (#[0-9a-f]{6});`).exec(jeton)[1]).map((x) => 255 + (x - 255) * oran));
-  const komsu = Object.entries(HT.sanat.gucler).filter(([, guc]) => guc.renk).map(([id, guc]) => [id, sakinTon(rgb(guc.renk)).slice(0, 3)]);
+  const sehzade = ["sangar", "cini", "zumrut", "safran"].map((ad) => canliTon(rgb(new RegExp(`--renk-${ad}: (#[0-9a-f]{6});`).exec(jeton)[1])).slice(0, 3));
+  // Dört şehzade birbirinden de ilk bakışta ayrılır.
+  for (const [i, a] of sehzade.entries()) for (const b of sehzade.slice(i + 1)) assert.ok(Math.hypot(...a.map((x, k) => x - b[k])) > 70, "iki şehzadenin rengi yakın");
+  const komsu = Object.entries(HT.sanat.gucler)
+    .filter(([, guc]) => guc.renk)
+    .map(([id, guc]) => [id, sakinTon(rgb(guc.renk)).slice(0, 3)]);
   const enSoluk = Math.min(...sehzade.map(doygunluk));
   for (const [id, renk] of komsu) assert.ok(doygunluk(renk) < enSoluk * 0.9, `${id}: şehzade renkleri kadar canlı (${doygunluk(renk).toFixed(2)} / ${enSoluk.toFixed(2)})`);
   const uzaklik = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
