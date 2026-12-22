@@ -131,7 +131,10 @@ const MAKE: Record<string, Make> = {
           kind = Math.floor(hash(a, s, 5) * 3);
         if (kind === 0) bottle(g, 3 + i * 3, y + 2, k);
         else if (kind === 1) g.r(2 + i * 3, y + 3, 3, 6, k).r(2 + i * 3, y + 5, 3, 1, c.cream).r(4 + i * 3, y + 3, 1, 6, dk(k));
-        else fruit(g, 2 + i * 3, y + 6, k), fruit(g, 3 + i * 3, y + 3, k);
+        else {
+          fruit(g, 2 + i * 3, y + 6, k);
+          fruit(g, 3 + i * 3, y + 3, k);
+        }
       }
       g.r(1, y + 9, 20, 2, lt(c.wood, 0.6)).r(1, y + 10, 20, 1, dk(c.wood));
     }

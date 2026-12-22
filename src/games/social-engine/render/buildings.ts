@@ -346,7 +346,10 @@ export function paintHouse(b: Building, st: Style, snow = 0): House {
     if (st.awning) stripes(g, x0 + 3, base - 19, W - 6, st.awning[0], st.awning[1]);
     if (b.id === "berber") for (let j = 0; j < 14; j++) g.r(x0 + W - 5, base - 16 + j, 3, 1, [hex("#e0303a"), hex("#ffffff"), hex("#3b7be0"), hex("#ffffff")][(j >> 1) % 4]);
     if (b.id === "pavyon") for (let i = 0; i < W - 4; i += 5) n.r(x0 + 2 + i, ft + 3, 2, 2, i % 10 ? hex("#ff5fc0") : hex("#4fe3e0"));
-    if (b.id === "karakol") g.r(dx - 12, base - 13, 3, 4, hex("#3b7be0")).r(dx + 9, base - 13, 3, 4, hex("#e0303a")), n.r(dx - 12, base - 13, 3, 4, hex("#7fb8ff")).r(dx + 9, base - 13, 3, 4, hex("#ff7f8a"));
+    if (b.id === "karakol") {
+      g.r(dx - 12, base - 13, 3, 4, hex("#3b7be0")).r(dx + 9, base - 13, 3, 4, hex("#e0303a"));
+      n.r(dx - 12, base - 13, 3, 4, hex("#7fb8ff")).r(dx + 9, base - 13, 3, 4, hex("#ff7f8a"));
+    }
   }
   g.r(x0, base - 2, W, 2, dk(wall, 1.8));
   if (snow > 0.35) {

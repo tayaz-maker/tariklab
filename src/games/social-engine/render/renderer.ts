@@ -439,7 +439,10 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const gx = X(f.going[0]),
         gy = Y(f.going[1]);
       c.fillStyle = "#ffffff";
-      for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) c.fillRect(gx + u * (6 + beat) - 1, gy + v * (4 + beat), 3, 1), c.fillRect(gx + u * (6 + beat) + (u > 0 ? 1 : -1), gy + v * (3 + beat), 1, 2);
+      for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        c.fillRect(gx + u * (6 + beat) - 1, gy + v * (4 + beat), 3, 1);
+        c.fillRect(gx + u * (6 + beat) + (u > 0 ? 1 : -1), gy + v * (3 + beat), 1, 2);
+      }
     }
     if (f.target && f.target.kind !== "stand") {
       const [ax, ay] = f.target.kind === "npc" || f.target.kind === "cat" ? f.at(f.target.id, f.target.x, f.target.y) : [f.target.x, f.target.y],
@@ -596,7 +599,10 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       if (on && p.k === "lamp") {
         bright.push([tx + 3, ty + 4, 7, 8]);
         glows.push([tx + 6, ty + 44, 62, "#ffb45a", dark], [tx + 6, ty + 8, 20, "#ffe0a0", dark]);
-      } else if (on) glows.push([tx + (th.cv.width >> 1), ty + 22, 30, "#8fd8ff", dark * 0.8]), bright.push([tx + 4, ty + 13, 14, 9]);
+      } else if (on) {
+        glows.push([tx + (th.cv.width >> 1), ty + 22, 30, "#8fd8ff", dark * 0.8]);
+        bright.push([tx + 4, ty + 13, 14, 9]);
+      }
     });
     if (openRoom) for (const p of PROPS) if (p.k === "rug" && venueAt(p.x, p.y) === openRoom) within.push({ d: -1, draw: () => {
       const th = thing("rug");
@@ -643,7 +649,10 @@ export function createRenderer(canvas: HTMLCanvasElement) {
             const col = ["#ffe08a", "#ff9ad5", "#9ae8ff"][Math.floor(i / 9) % 3];
             c.fillStyle = bulbs ? col : "#f0e6d0";
             c.fillRect(sx - 1, sy + 1, 3, 3);
-            if (bulbs) bright.push([sx - 1, sy + 1, 3, 3]), glows.push([sx, sy + 3, 14, col, dark]);
+            if (bulbs) {
+              bright.push([sx - 1, sy + 1, 3, 3]);
+              glows.push([sx, sy + 3, 14, col, dark]);
+            }
           }
         }
       } });
@@ -686,7 +695,10 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         sy = Y(11.5) + th.oy;
       if (seen(sx, sy, th.cv.width, th.cv.height)) {
         nodes.push({ d: 11.5 * CH, draw: () => c.drawImage(th.cv, sx, sy) });
-        if (dark > 0.3) bright.push([sx + 13, sy + 11, 50, 11]), glows.push([sx + 38, sy + 26, 52, "#ffd27a", dark]);
+        if (dark > 0.3) {
+          bright.push([sx + 13, sy + 11, 50, 11]);
+          glows.push([sx + 38, sy + 26, 52, "#ffd27a", dark]);
+        }
       }
     }
 
