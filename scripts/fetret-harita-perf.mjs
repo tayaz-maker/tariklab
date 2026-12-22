@@ -233,8 +233,8 @@ for (const [ad, hareket] of Object.entries(hareketler)) {
     const o = await ac();
     await pencereyiKapat(o.sayfa);
     if (ad === "kaydirma") {
-      await o.sayfa.locator('[data-is="yakinlas"]').click();
-      await o.sayfa.locator('[data-is="yakinlas"]').click();
+      await o.sayfa.locator('[data-is="yakinlas"]').dispatchEvent("click"); // telefonda düğme gizli: işleyicisi çağrılır
+      await o.sayfa.locator('[data-is="yakinlas"]').dispatchEvent("click"); // telefonda düğme gizli: işleyicisi çağrılır
       await o.sayfa.waitForTimeout(600);
     }
     const r = await olc(o.sayfa, () => hareket(o.sayfa, o.cdp));

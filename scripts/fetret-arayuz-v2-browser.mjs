@@ -372,6 +372,8 @@ try {
       sayfa
         .waitForFunction((n) => [...document.querySelector('[data-is="bildirimler"]').children].filter((b) => b.getClientRects().length).length >= n, n, { timeout: 5000 })
         .catch(() => {});
+    // Telefonda balonlar tek tek görünür (kabuk.js BILDIRIM_EN_COK_DAR = 1): önce ilki, süresi dolunca sıradaki.
+    const gorunen = gorunum.width < 600 ? BALONLAR.slice(0, 1) : BALONLAR;
     await sayfa.evaluate((l) => l.forEach((m, i) => window.__fetretV2.bildir(m, i ? "uyari" : "notr")), BALONLAR);
     if (gorunum.width >= 1900) await balonBekle(BALONLAR.length);
     else await sayfa.waitForTimeout(1200);
@@ -396,14 +398,14 @@ try {
     // Pencere kapanınca bekleyenler sırayla gösterilir; görünenler olağan yerine döner.
     await sayfa.getByRole("button", { name: /haritaya bak/i }).first().click();
     await pencereBekle(false);
-    await balonBekle(BALONLAR.length);
+    await balonBekle(gorunen.length);
     const kapali = await durum();
     // Pencere yokken balonlar haritanın kenarında durur (harita ekranı doldurmuyorsa); telefonda olağan yerinde.
     assert.equal(kapali.yer, gorunum.width >= 1200 ? "kenar" : kapali.yer === "kenar" ? "kenar" : "olagan", `${ad}: pencere kapanınca balonlar haritanın kenarında (telefonda olağan yerinde)`);
     if (kapali.yer === "kenar")
       for (const b of kapali.balonlar)
         assert.ok(b.sol >= kapali.harita.sol - 0.5 && b.sag <= kapali.harita.sag + 0.5 && b.ust >= kapali.harita.ust - 0.5 && b.alt <= kapali.harita.alt + 0.5, `${ad}: balon haritanın içinde, kenarında durur ${JSON.stringify({ b, harita: kapali.harita })}`);
-    assert.deepEqual(kapali.balonlar.map((b) => b.metin), BALONLAR, `${ad}: pencere kapanınca bütün balonlar sırayla görünür`);
+    assert.deepEqual(kapali.balonlar.map((b) => b.metin), gorunen, `${ad}: pencere kapanınca bütün balonlar sırayla görünür`);
     serbest(kapali, "pencere kapalı");
     if (cikti && gorunum.width < 600) await sayfa.screenshot({ path: resolve(cikti, `4-bildirim-${gorunum.width}-kapaninca.png`) });
     // Pencere yeniden açılınca görünen balonlar yine pencereyi örtmez (yer yoksa kuyruğa döner), kapanınca geri gelir.
@@ -416,8 +418,12 @@ try {
     assert.equal(yine.balonlar.length, acik.balonlar.length, `${ad}: pencere yeniden açılınca görünen balon sayısı aynı`);
     await sayfa.getByRole("button", { name: /haritaya bak/i }).first().click();
     await pencereBekle(false);
-    await balonBekle(BALONLAR.length);
-    assert.deepEqual((await durum()).balonlar.map((b) => b.metin), BALONLAR, `${ad}: ikinci kapanışta balonlar yine görünür`);
+    await balonBekle(gorunen.length);
+    assert.deepEqual((await durum()).balonlar.map((b) => b.metin), gorunen, `${ad}: ikinci kapanışta balonlar yine görünür`);
+    if (gorunen.length < BALONLAR.length) {
+      await sayfa.waitForFunction((m) => [...document.querySelector('[data-is="bildirimler"]').children].map((b) => b.textContent).join() === m, BALONLAR[1], { timeout: 6000 });
+      serbest(await durum(), "sıradaki balon");
+    }
     // Oyuncunun açtığı pencere (menü) için de aynı kural.
     await sayfa.locator('[data-is="menu"]').click();
     await pencereBekle(true);

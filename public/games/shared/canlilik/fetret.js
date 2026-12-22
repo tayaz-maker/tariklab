@@ -1,24 +1,11 @@
 /* FETRET 1402-1413 — only the light touch: the treasury, the army, the divan's
  * strength and the four legitimacy rings answer every change with a small seal
- * of ink (+/-) rising from the number itself, and the season on the time wheel
- * sets the air over the map: snow in winter, leaves in autumn, blossom in spring,
- * warm dust in summer. The weather stays on the map (it was falling over the
- * decision window and the panels like specks of dirt). FETRET's own season
- * summary, notices and map stay exactly as they are. */
+ * of ink (+/-) rising from the number itself. Nothing falls or drifts over the
+ * page. FETRET's own season summary, notices and map stay exactly as they are. */
 (function () {
   "use strict";
   const C = window.TarikCanlilik;
   if (!C) return;
-  const seasonOf = (text) => {
-    const t = String(text || "").toLocaleLowerCase("tr");
-    if (/kış|winter|zima/.test(t)) return "winter";
-    if (/ilkbahar|bahar|spring|wiosn/.test(t)) return "spring";
-    if (/yaz\b|summer|lato/.test(t)) return "summer";
-    if (/güz|sonbahar|autumn|jesie/.test(t)) return "autumn";
-    return "";
-  };
-  // The weather falls on the map only, under the map's own controls.
-  const MAP = '[data-is="harita"] .harita-tuval';
   C.start({
     id: "fetret",
     theme: "parchment",
@@ -53,32 +40,10 @@
       { sel: ".v2-mes[data-mesruiyet]", idAttr: "data-mesruiyet", value: ".v2-mes-deger" },
     ],
     read(ctx, $) {
-      const wheel = $.$(".v2-cark");
-      ctx.season = seasonOf(wheel ? wheel.textContent : "");
       ctx.inGame = Boolean($.$(".v2-kaynaklar"));
     },
-    ambient: [
-      { kind: "snow", count: 22, opacity: 0.9, region: MAP, inside: true, when: (c) => c.inGame && c.season === "winter" },
-      { kind: "leaf", count: 8, opacity: 0.85, region: MAP, inside: true, when: (c) => c.inGame && c.season === "autumn" },
-      {
-        kind: "petal",
-        count: 9,
-        region: MAP,
-        inside: true,
-        opacity: 0.8,
-        color: "rgba(236, 176, 190, 0.85)",
-        when: (c) => c.inGame && c.season === "spring",
-      },
-      {
-        kind: "mote",
-        count: 12,
-        region: MAP,
-        inside: true,
-        opacity: 0.7,
-        color: "rgba(214, 160, 70, 0.75)",
-        when: (c) => c.inGame && c.season === "summer",
-      },
-      { kind: "flicker", opacity: 0.8, region: MAP, inside: true, color: "rgba(255, 176, 80, 0.06)" },
-    ],
+    // No weather over the map: leaves, petals, snow and dust read as dirt on a strategy map (owner's call, 22 Dec 2026).
+    // The map moves with the game itself: marching armies, sieges, conquests (arayuz/harita-tuval.js, live layer).
+    ambient: [],
   });
 })();

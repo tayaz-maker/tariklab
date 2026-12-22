@@ -780,10 +780,10 @@ test("canlılık: kabuk, karar ve pencereden sonra saati kendiliğinden sürdür
   assert.match(css, /\.v2-oynat\[data-bekliyor="true"\] \{[^}]*animation: v2-oynat-nabiz/);
 });
 
-test("haber balonları: telefonda aynı anda en çok iki balon görünür, fazlası kuyrukta bekler", () => {
+test("haber balonları: telefonda aynı anda tek balon görünür, fazlası kuyrukta bekler", () => {
   const kabuk = kaynak["kabuk.js"];
   assert.match(kabuk, /const bildirimEnCok = \(\) => \(window\.innerWidth < 600 \? BILDIRIM_EN_COK_DAR : BILDIRIM_EN_COK\);/);
-  assert.match(kabuk, /const BILDIRIM_EN_COK_DAR = 2;/);
+  assert.match(kabuk, /const BILDIRIM_EN_COK_DAR = 1;/);
   assert.equal((kabuk.match(/bildirimEnCok\(\)/g) ?? []).length, 2, "hem kuyruk boşaltma hem anında gösterme sınırı kullanır");
 });
 
@@ -883,7 +883,7 @@ test("ilk oyun: karşılama balonu bir kez çıkar, Nasıl oynanır'ı açar; h�
   assert.match(k, /if \(!karsilamaBekliyor \|\| !oyun \|\| A\.bekleyenKarar\(\) \|\| A\.ustCubuk\(\)\?\.sonuc \|\| oyun\.olay\.acikMi\(\) \|\| oyun\.pencere\.acikMi\(\)\) return;/);
   assert.match(k, /depo\?\.setItem\(KARSILAMA_ANAHTARI, "1"\)/);
   assert.match(k, /sure: KARSILAMA_SURESI, etiket: m\("karsilama\.etiket"\), tikla: \(\) => oyun\?\.pencere\.ac\("nasil"\)/);
-  assert.match(k, /setTimeout\(\(\) => kaldir\(el\), b\.sure \?\? BILDIRIM_SURESI\)/);
+  assert.match(k, /setTimeout\(\(\) => kaldir\(el\), b\.sure \?\? \(window\.innerWidth < 600 \? BILDIRIM_SURESI_DAR : BILDIRIM_SURESI\)\)/);
   for (const d of ["tr", "en", "pl"]) {
     const sozluk = JSON.parse(readFileSync(join(OYUN, `dil/${d}.json`), "utf8"));
     assert.ok(sozluk["v2.karsilama.metin"].includes("▷") && sozluk["v2.karsilama.etiket"], `${d}: karşılama metni`);
@@ -897,19 +897,16 @@ test("il kutusu haber balonlarının üstündedir; sahipsiz ilin kartı da saded
   assert.match(tuval, /toggleAttribute\("data-sade", Boolean\(\(!k \|\| k === b\.sahip\) && !kus && !iddia\.length && !saray\.length\)\)/);
 });
 
-test("ortak canlılık katmanı (FETRET profili): rozet sayının üstünden çıkar, hava yalnız haritaya yağar", () => {
+test("ortak canlılık katmanı (FETRET profili): rozet sayının üstünden çıkar, ekranda hiçbir şey uçuşmaz", () => {
   const profil = readFileSync(join(OYUN, "../shared/canlilik/fetret.js"), "utf8");
   assert.match(profil, /sel: "\.v2-kaynaklar \.v2-kaynak:not\(\[hidden\]\)", idAttr: "data-kaynak", value: "\.v2-kaynak-deger"/);
   assert.match(profil, /sel: "\.v2-mes\[data-mesruiyet\]", idAttr: "data-mesruiyet", value: "\.v2-mes-deger"/);
   // Üst çubuk bu sınıfları gerçekten üretir (profil onlara bağlı).
   assert.match(kaynak["ust-cubuk.js"], /v2-kaynak-deger/);
   assert.match(kaynak["ust-cubuk.js"], /v2-mes-deger/);
-  const hava = profil.slice(profil.indexOf("ambient: ["));
-  const katmanlar = hava.match(/kind: "[a-z]+"/g) ?? [];
-  assert.ok(katmanlar.length >= 5);
-  assert.equal((hava.match(/region: MAP/g) ?? []).length, katmanlar.length, "her hava katmanı haritaya kırpılır");
-  assert.equal((hava.match(/inside: true/g) ?? []).length, katmanlar.length, "hava haritanın kendi düğmelerinin altında kalır");
-  assert.match(profil, /const MAP = '\[data-is="harita"\] \.harita-tuval';/);
+  // Yaprak, kar, çiçek ve toz kaldırıldı (22 Aralık 2026): strateji haritasında kir gibi duruyordu.
+  assert.match(profil, /ambient: \[\],/);
+  assert.ok(!/kind: "/.test(profil), "profilde uçuşan katman kalmamalı");
   // Tehlike uyarısı oyunun gerçek kuralını izler: dört halkanın ORTALAMASI çöküş çizgisine (10) yaklaşınca. Tek halkanın
   // düşüklüğü olağandır (Süleyman gazilerle 34'te başlar): "en düşük halka 30'un altında" kuralı ekranı sürekli
   // kırmızı attırıyordu.

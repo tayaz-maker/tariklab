@@ -2097,3 +2097,202 @@ html[data-hareket="az"] *::after {
 .v2-harita-kipler[data-devam="sol sag"] {
   mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
 }
+
+/* ===================================================================== telefon: sıkı üst çubuk, sade harita (Aralık 2026)
+   Üst çubuk üç satır ve 170 pikseldi; harita ekranın yarısından azına kalıyordu. Şimdi iki satır: kimlik, tehdit, bekleyen
+   karar ve menü; altında yedi sayı (simge üstte, değer altta) tek sırada. */
+@media (max-width: 599.98px) and (min-height: 480.02px), (max-width: 599.98px) and (orientation: portrait) {
+  .v2-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+    padding-block: max(2px, var(--guvenli-ust)) 2px;
+  }
+
+  .v2-ust-satir,
+  .v2-kaynaklar,
+  .v2-mesruiyet {
+    display: contents;
+  }
+
+  /* Satır sonu: bundan önceki sıralar (order 0-3) ilk satırda, sayılar ikinci satırda. */
+  .v2-ust::before {
+    content: "";
+    order: 4;
+    flex: 0 0 100%;
+    height: 0;
+  }
+
+  .v2-kimlik {
+    flex: 1 1 5rem;
+    padding: 0;
+  }
+
+  .v2-kimlik .v2-portre-hud {
+    --v2-portre-en: 2.125rem;
+  }
+
+  .v2-kimlik-ad {
+    font-size: 1.125rem;
+  }
+
+  .v2-kaynak.v2-tehdit {
+    order: 1;
+    flex: none;
+    flex-direction: row;
+  }
+
+  .v2-karar-cip {
+    order: 2;
+    flex: 0 1 auto;
+    margin-inline-start: var(--bosluk-1);
+    padding: 0 var(--bosluk-2);
+    font-size: var(--boy-etiket);
+  }
+
+  .v2-menu-ac {
+    order: 3;
+    margin-inline-start: var(--bosluk-1);
+  }
+
+  .v2-kaynak,
+  .v2-mes {
+    order: 5;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    min-width: var(--dokunma);
+    min-height: 2.875rem;
+    padding: 0;
+  }
+
+  .v2-mes {
+    order: 6;
+  }
+
+  .v2-kaynak .pikon {
+    --pikon-boy: 1.625rem;
+  }
+
+  .v2-mes-halka {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .v2-mes-halka::before {
+    inset: 0.1875rem;
+  }
+
+  .v2-mes-halka .pikon {
+    --pikon-boy: 1.375rem;
+  }
+
+  .v2-kaynak-deger,
+  .v2-mes-deger {
+    font-size: 0.875rem;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  /* Kardeş şeridi: ad, il ve asker. Kin ve niyet karta dokununca açılır; niyet yalnız sana yönelikse kartta yazar. */
+  .v2-serit {
+    padding-block: 3px;
+  }
+
+  .v2-serit-kart {
+    align-content: center;
+    padding: 0 var(--bosluk-2);
+  }
+
+  .v2-serit-ad {
+    flex: 1 1 100%;
+  }
+
+  .v2-serit-sayi + .v2-serit-sayi,
+  .v2-serit-ahit,
+  .v2-serit-kart[data-durum="sag"] .v2-serit-niyet,
+  .v2-serit-kart[data-durum="tehdit"] .v2-serit-sayi {
+    display: none;
+  }
+
+  /* Harita araçları: yakınlaştırma çimdikle ve çift dokunuşla; + ve − düğmeleri oyuncunun toprağını örtüyordu. */
+  .v2-harita-yakinlik :is([data-is="yakinlas"], [data-is="uzaklas"]) {
+    display: none;
+  }
+
+  .v2-harita-kip {
+    padding-inline: 0.55rem;
+  }
+
+  /* Güçler ve İşaretler yan yana; "Sınırlar yaklaşıktır" notu İşaretler listesinden açılır. */
+  .v2-harita .h3-sol-alt {
+    flex-flow: row wrap;
+    align-items: flex-end;
+    max-width: calc(100% - 16px);
+  }
+
+  .v2-harita .h3-sol-alt > :is(.h3-il-kart, .h3-kip-notu) {
+    order: -1;
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+
+  .v2-harita .h3-sol-alt > .h3-gucler {
+    max-width: 16rem;
+  }
+
+  .v2-harita-kap .h3-not:not([open]) {
+    display: none;
+  }
+
+  /* Kipin açıklaması kip çubuğunun altında yazar; sol alttaki ikinci kopyası telefonda gizlenir. */
+  .v2-harita .h3-kip-notu {
+    display: none;
+  }
+
+  /* Balonlar haritanın üst kenarında, kip çubuğunun altında durur: alttaki kardeş kartlarını, saati ve düğmeleri örtmez. */
+  .v2-bildirimler[data-yer="olagan"] {
+    --v2-bildirim-tepe: calc(var(--v2-ust-yukseklik, 0px) + var(--dokunma) + 1.25rem);
+
+    top: var(--v2-bildirim-tepe);
+    bottom: auto;
+    left: max(var(--bosluk-2), var(--guvenli-sol));
+    align-content: start;
+    width: calc(100vw - var(--dokunma) - 3 * var(--bosluk-2) - var(--guvenli-sol) - var(--guvenli-sag));
+    /* İl kartı (alt sayfa) açıkken onun üst kenarında biter. */
+    max-height: min(7rem, calc(100dvh - var(--v2-sayfa-yukseklik, 0px) - var(--v2-bildirim-tepe) - var(--bosluk-1)));
+    transform: none;
+    clip-path: none;
+  }
+
+  .v2-bildirim {
+    padding: 0.3rem var(--bosluk-2);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+
+  .v2-bildirim-portre {
+    width: 2rem;
+    height: 2.5rem;
+  }
+}
+
+/* En dar telefon (320 px): yedi sayı 44 piksellik hedefleriyle tek sıraya sığsın; bekleyen karar düğmesinin simgesi kalkar. */
+@media (max-width: 359.98px) and (min-height: 480.02px) {
+  .v2-ust {
+    padding-inline: 4px;
+  }
+
+  .v2-karar-cip .ikon {
+    display: none;
+  }
+}
+
+/* Çizgi anahtarının düğmesi yalnız telefonda: geniş ekranda not köşede hep görünür. */
+@media (min-width: 600px) {
+  .v2-harita .h3-isaret-not {
+    display: none;
+  }
+}
