@@ -289,6 +289,13 @@ function yuvarlakKutu(c, x, y, w, h, r) {
 // Komşu adı daha uzağa da kayabilir (yalnız kendi toprağında kalır): ortada konuk ordunun kalkanı durabiliyor.
 const ADAYLAR_ULKE = [...ADAYLAR, [0, -48], [0, 48], [-30, 48], [30, 48], [0, 60]];
 
+const KOMSU_4 = [
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1],
+];
+
 const RAMPA_SADAKAT = [
   [0, "rampa-sadakat-0"],
   [25, "rampa-sadakat-25"],
@@ -1719,6 +1726,15 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     const [px, py] = [Math.floor((x - gx) / 2), Math.floor((y - gy) / 2)];
     return px < 0 || py < 0 || px >= w || py >= h ? null : toprakAdlari[a[py * w + px]];
   };
+  /** Ülkenin toprağındaki noktalar (6 birim aralıkla), adının yerinden uzağa doğru. Bir kez çıkarılır, saklanır. */
+  const toprakNoktaDizisi = {};
+  function toprakNoktalari(id, [ex, ey]) {
+    if (toprakNoktaDizisi[id]) return toprakNoktaDizisi[id];
+    const [x0, y0, x1, y1] = ulkeGeo[id].kutu;
+    const l = [];
+    for (let y = y0 + 3; y < y1; y += 6) for (let x = x0 + 3; x < x1; x += 6) if (toprak(x, y) === id) l.push([x, y]);
+    return (toprakNoktaDizisi[id] = l.sort((a, b) => Math.hypot(a[0] - ex, a[1] - ey) - Math.hypot(b[0] - ex, b[1] - ey)));
+  }
   /** Komşu adının yedi örnek noktasından kaçı başka bir ülkenin ya da ilin toprağına düşüyor (denize taşma sayılmaz). */
   function yabanciPay(e, b, dx, dy) {
     let n = 0;
@@ -1971,15 +1987,18 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         const adli = new Set(etiketler.filter((e) => e.tur === "ulke" && e.gorunur).map((e) => e.ulke));
         for (const [id, u] of Object.entries(H.ulkeler)) {
           if (u.tur !== "saray" || adli.has(id) || !sancakYolu[G.GUC[id]?.sancak]) continue;
-          for (const [ax, ay] of ADAYLAR_ULKE) {
-            const [x, y] = [u.etiket[0] + ax * k, u.etiket[1] + ay * k];
-            if (toprak(x, y) !== id) continue;
+          // Adın yerine en yakın boş nokta; önce sancağın kenarı da komşuya taşmayan yerler, yoksa beyliğin herhangi bir yeri.
+          let secilen = null;
+          for (const [x, y] of toprakNoktalari(id, u.etiket)) {
             const kutu = { x: x - 9 * k, y: y - 9 * k, x2: x + 9 * k, y2: y + 9 * k };
             if (carpar(kutu)) continue;
-            engeller.push(kutu);
-            rozetler.push({ tur: "rozet", guc: id, x, y, kutu });
-            break;
+            const icerde = KOMSU_4.every(([a, b]) => [id, null].includes(toprak(x + a * 7 * k, y + b * 7 * k) ?? null));
+            if (icerde || !secilen) secilen = { tur: "rozet", guc: id, x, y, kutu };
+            if (icerde) break;
           }
+          if (!secilen) continue;
+          engeller.push(secilen.kutu);
+          rozetler.push(secilen);
         }
       }
       // Kara süsleri en son: yerleşmiş hiçbir şeye değmeyen ve okunacak kadar büyük olan görünür.

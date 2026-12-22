@@ -87,7 +87,8 @@ export async function tasimaSinamasi(tarayici, kokAdres, { motor = "chromium", c
   await pc.sayfa.waitForSelector('[data-is="harita"][data-hazir="1"]', { timeout: 60000 });
   assert.deepEqual(await ozet(pc.sayfa), telOzet, "bilgisayarda telefondaki oyun açılır");
   await cek(pc.sayfa, "bilgisayar");
-  // Sayfa yenilenince oyun durur (otomatik kayıt).
+  // Sayfa yenilenince oyun durur (otomatik kayıt). Harita otursun: WebKit yarım kalan resim yüklemesini hata diye yazar.
+  await pc.sayfa.waitForFunction(() => ["bosta", "doseme"].every((x) => document.querySelector(".harita-tuval")?.dataset[x] === "1"), null, { timeout: 60000 });
   await pc.sayfa.goto(adres, { waitUntil: "load" });
   await pc.sayfa.locator('[data-yuva="otomatik"] [data-is="kayit-yukle"]').click();
   await pc.sayfa.waitForSelector('[data-is="harita"][data-hazir="1"]', { timeout: 60000 });
