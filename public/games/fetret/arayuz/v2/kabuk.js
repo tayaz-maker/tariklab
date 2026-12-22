@@ -540,8 +540,13 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
      * (is-kuyrugu.js). Hepsi günün işlendiği kareye yığılınca harita ve yürüyen ordular her haberde takılıyordu.
      */
     const gunuYansit = (e) => {
-      olay.guncelle();
-      if (olay.acikMi()) pencereyiYansit();
+      olay.guncelle({
+        odakSonra: (odakla) =>
+          isler.ekle("pencere-acildi", () => {
+            pencereyiYansit();
+            odakla();
+          }),
+      });
       bekleyenHaber.push(e);
       isler.ekle("haber", haberleriBosalt);
       isler.ekle("harita", () => harita.guncelle());

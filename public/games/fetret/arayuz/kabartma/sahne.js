@@ -1,7 +1,7 @@
 // FETRET kabartma haritası: oyunun durumundan çizim listeleri. Boyalar, sınır türleri, ülke adları, yer adları ve
 // işaretler (tabela), şehir ve ordu maketleri burada kurulur; çizimi kabartma.js yapar. Kurallar düz haritayla aynıdır:
 // renk sahibi söyler, altın çizgi oyuncunun toprağıdır, ad başkasının toprağına yazılmaz.
-import { adYeri, parcalar, uzaklikHaritasi } from "./ad-yerlestir.js";
+import { gucAdYerleri } from "./ad-yerlestir.js";
 import { yerlestir } from "./tabela-yerlestir.js";
 
 const HUCRE = 3; // ad arama ızgarası (harita birimi)
@@ -11,7 +11,9 @@ const KREM = [1, 0.965, 0.878];
 const KOYU = [0.075, 0.045, 0.03];
 /** Ülke adı ekranda bu boydan (em, piksel) küçükse yazılmaz; yerine gücün küçük arması durur. */
 const AD_EN_AZ = 8;
-const DILIM_MS = 9; // ad arama dilimi: oyun akarken kare atlanmasın
+const DILIM_MS = 9; // işçisiz ad aramasının dilimi: oyun akarken kare atlanmasın
+/** Ad işçisi bu kadar sürede yanıt vermezse adlar ana iş parçacığında aranır. */
+const AD_ISCISI_SABRI_MS = 4000;
 /** Şehir ve ordu maketleri bu ölçekten (piksel / birim) sonra görünür; altında nokta ve kalkan yeter. */
 export const MAKET_BAS = 1.42;
 /** Yer adı ve işaretlerin düzeyleri; düz haritanın yakınlık düzeyleriyle aynı eşikler. */
@@ -78,7 +80,7 @@ export function sahneKur(KB, B) {
 
   // ---------------------------------------------------------------- ülke ve şehzade adları
   // Her gücün adı kendi topraklarının ızgarasında ayrı aranır ve saklanır: bir il el değiştirince yalnız iki güç yeniden
-  // hesaplanır. Arama dilimlidir (güç başına bir adım): oyun akarken kare atlamaz.
+  // hesaplanır. Arama ad işçisinde yapılır (ad-isci.js); işçi yoksa burada, dilim dilim (güç başına bir adım).
   const adOnbellek = new Map(); // "güç|metin|bölgeler" → [{ boy, ek, noktalar }]
   let adlar = [];
   let sular = null;
@@ -86,51 +88,56 @@ export function sahneKur(KB, B) {
   let adSozu = null; // süren ad hesabı
   let adImzasi = null; // son hesabın girdisi
   const nefes = () => new Promise((tamam) => setTimeout(tamam, 0));
-  /**
-   * `yer`: toprağı iki adla anılan ülkede bu adın noktası, `oteki`: öbür adlarınki (hücre en yakın adındır).
-   * `oyuk`: yazılmayan daire [x, y, yarıçap] (İstanbul'un maketi Bizans'ın küçük toprağının çoğunu kaplar).
-   */
-  function gucAdlari(guc, metin, bolgeleri, { kacin = [], yer = null, oteki = [], oyuk = null, enAz = 6 } = {}) {
-    const prens = Boolean(veri.sehzade[guc]);
-    const dahil = new Uint8Array(bolgeler.length);
-    for (const id of bolgeleri) dahil[bolgeNo[id]] = 1;
-    // Kutu: gücün hücreleri ve bir hücre pay.
-    let [x0, y0, x1, y1] = [iw, ih, -1, -1];
-    for (let y = 0, i = 0; y < ih; y++)
-      for (let x = 0; x < iw; x++, i++)
-        if (dahil[izgara[i]]) {
-          if (x < x0) x0 = x;
-          if (x > x1) x1 = x;
-          if (y < y0) y0 = y;
-          if (y > y1) y1 = y;
-        }
-    if (x1 < 0) return [];
-    [x0, y0, x1, y1] = [Math.max(0, x0 - 1), Math.max(0, y0 - 1), Math.min(iw - 1, x1 + 1), Math.min(ih - 1, y1 + 1)];
-    const [w, h] = [x1 - x0 + 1, y1 - y0 + 1];
-    const etiket = new Uint8Array(w * h);
-    const uzak = ([px, py], x, y) => (gx + (x + x0) * HUCRE - px) ** 2 + (gy + (y + y0) * HUCRE - py) ** 2;
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) {
-        const ic = dahil[izgara[(y + y0) * iw + x + x0]];
-        const bos = oyuk && uzak(oyuk, x, y) < oyuk[2] ** 2;
-        etiket[y * w + x] = ic && !bos && (!yer || oteki.every((o) => uzak(yer, x, y) <= uzak(o, x, y))) ? 1 : 0;
-      }
-    const uz = uzaklikHaritasi(etiket, w, h);
+  const alan = { izgara, iw, ih, gx, gy, hucre: HUCRE };
+  /** Aramanın düz veri girdisi (adYeri ve gucAdYerleri): işçiye olduğu gibi gider. */
+  function adGirdisi(guc, metin, bolgeleri, secenek) {
     const harf = [...metin].length;
-    const oran = KB.adOrani(metin, AD_YAZI) + 0.07 * (harf - 1);
-    const sonuc = [];
-    let enBuyuk = 0;
-    for (const p of parcalar(etiket, w, h, oyuk ? 14 : 40)) {
-      if (!p.etiket) continue;
-      // Küçük kopuk parçada ad yinelenmez (Karaman'ın Beypazarı adacığı gibi).
-      if (enBuyuk && p.hucreler.length < enBuyuk * 0.2) continue;
-      enBuyuk ||= p.hucreler.length;
-      const y = adYeri(p, uz, w, h, { oran, harf, hucre: HUCRE, ox: gx + x0 * HUCRE, oy: gy + y0 * HUCRE, enCok: prens ? 86 : 52, enAz, kacin });
-      if (y) sonuc.push({ boy: y.boy, ek: y.ek + 0.07, noktalar: y.noktalar });
-    }
-    return sonuc;
+    return { ...secenek, dahil: bolgeleri.map((id) => bolgeNo[id]), harf, oran: KB.adOrani(metin, AD_YAZI) + 0.07 * (harf - 1), enCok: veri.sehzade[guc] ? 86 : 52 };
   }
-  /** sahip: { il: güç|null }. Bilinen adlar hemen, yenileri dilim dilim gelir. */
+  let isci = null; // { ara(istekler) → Promise<yerler[]>, kapat() }; false: işçi yok ya da bozuldu
+  function isciyiAc() {
+    if (isci !== null) return isci;
+    isci = false;
+    if (typeof Worker !== "function") return isci;
+    try {
+      const w = new Worker(new URL("./ad-isci.js", import.meta.url), { type: "module", name: "fetret-ad" });
+      const bekleyen = new Map(); // istek no → { tamam, hata }
+      let no = 0;
+      const boz = () => {
+        isci = false;
+        w.terminate();
+        for (const b of bekleyen.values()) b.hata(new Error("ad işçisi"));
+        bekleyen.clear();
+      };
+      w.onmessage = ({ data }) => {
+        bekleyen.get(data.no)?.tamam(data.yerler);
+        bekleyen.delete(data.no);
+      };
+      w.onerror = (e) => {
+        e.preventDefault?.();
+        boz();
+      };
+      w.postMessage({ alan });
+      isci = {
+        ara: (istekler) =>
+          new Promise((tamam, hata) => {
+            const n = ++no;
+            const sure = setTimeout(boz, AD_ISCISI_SABRI_MS);
+            const bitir = (is) => (x) => {
+              clearTimeout(sure);
+              is(x);
+            };
+            bekleyen.set(n, { tamam: bitir(tamam), hata: bitir(hata) });
+            w.postMessage({ no: n, istekler });
+          }),
+        kapat: boz,
+      };
+    } catch {
+      /* işçi açılamadı: adlar burada aranır */
+    }
+    return isci;
+  }
+  /** sahip: { il: güç|null }. Bilinen adlar hemen, yenileri aranınca gelir. */
   async function adlariKur(sahip, { alfa, vurgu }) {
     const istek = ++adIstegi;
     const isler = [];
@@ -179,14 +186,27 @@ export function sahneKur(KB, B) {
     if (adOnbellek.size > 160) for (const k of [...adOnbellek.keys()].slice(0, 80)) adOnbellek.delete(k);
     koy();
     if (!eksik.length) return;
+    const yaz = ([g, metin, b], yerler) => adOnbellek.set(`${g}|${metin}|${b}`, yerler);
+    const girdi = ([g, metin, b, secenek]) => adGirdisi(g, metin, b, secenek);
+    const arayan = isciyiAc();
+    if (arayan) {
+      try {
+        const yerler = await arayan.ara(eksik.map(girdi));
+        eksik.forEach((x, i) => yaz(x, yerler[i]));
+        if (istek === adIstegi) koy();
+        return;
+      } catch {
+        if (istek !== adIstegi) return;
+      }
+    }
     let t0 = performance.now();
-    for (const [g, metin, b, secenek] of eksik) {
+    for (const x of eksik) {
       if (performance.now() - t0 > DILIM_MS) {
         await nefes();
         if (istek !== adIstegi) return;
         t0 = performance.now();
       }
-      adOnbellek.set(`${g}|${metin}|${b}`, gucAdlari(g, metin, b, secenek));
+      yaz(x, gucAdYerleri(alan, girdi(x)));
     }
     koy();
   }
@@ -514,6 +534,12 @@ export function sahneKur(KB, B) {
       }
       return false;
     },
+    /** Harita kalkıyor: ad işçisi kapanır. */
+    birak() {
+      adIstegi++;
+      if (isci) isci.kapat();
+      isci = false;
+    },
     /** Ülke adlarının hesabı bitince çözülür (açılış, adlar hazırken belirsin). */
     adlarHazir: () => adSozu,
     /** Yalnız çerçeveler değişti (seçim, farenin altı). */
@@ -543,6 +569,7 @@ export function sahneKur(KB, B) {
     yaziTipiGeldi() {
       olcOnbellek = new Map();
       adOnbellek.clear();
+      adImzasi = null;
       sular = sabitler = null;
       KB.resimleriBosalt();
     },
