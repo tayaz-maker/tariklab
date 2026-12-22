@@ -429,7 +429,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
         nesne.yakinlas(2);
         nesne.odakla(g.acilisIli);
       }
-    }
+    } else if (g.acilisIli) nesne.uzunBolmeAcilisi?.(g.acilisIli, g.acilisIlleri);
     kok.dataset.hazir = "1";
   }
 

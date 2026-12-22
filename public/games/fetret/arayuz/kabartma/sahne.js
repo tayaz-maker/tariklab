@@ -83,6 +83,7 @@ export function sahneKur(KB, B) {
   let adlar = [];
   let sular = null;
   let adIstegi = 0;
+  let adSozu = null; // süren ad hesabı
   const nefes = () => new Promise((tamam) => setTimeout(tamam, 0));
   /**
    * `yer`: toprağı iki adla anılan ülkede bu adın noktası, `oteki`: öbür adlarınki (hücre en yakın adındır).
@@ -270,6 +271,7 @@ export function sahneKur(KB, B) {
   // ---------------------------------------------------------------- kayıtlar
   // { anahtar, tur, x, y, w, h, ciz, ox, oy, oncelik, bas, son (ölçek aralığı), yari, maket (birim), z, sabit, alfa, sec }
   let kayitlar = [];
+  let hazirlanan = 0; // boş zaman işinin sırası (onHazirla)
   let sabitler = null;
   /** Değişmeyen yer adları: adalar, komşu başkentler, limanlar, küçük yerler. */
   function sabitleriKur() {
@@ -300,7 +302,7 @@ export function sahneKur(KB, B) {
   function durum(m) {
     KB.siyasi({ boyalar: m.boyalar, sinirlar: m.sinirlar, cerceveler: m.cerceveler, konuklar: m.konuklar, dogal: m.mod === "arazi" ? 1 : 0 });
     if (m.kar !== sonKar) KB.karVer((sonKar = m.kar));
-    adlariKur(m.sahip, { alfa: m.mod === "siyasi" ? 1 : 0.62, vurgu: m.vurgu });
+    adSozu = adlariKur(m.sahip, { alfa: m.mod === "siyasi" ? 1 : 0.62, vurgu: m.vurgu });
     sabitler ??= sabitleriKur();
     kayitlar = [];
     for (const i of m.isaretler) kayitlar.push({ ...i, ...isaretTabelasi(i.anahtar, i.kutu, i.ciz), sabit: true });
@@ -350,6 +352,7 @@ export function sahneKur(KB, B) {
     // Adı sığmayan ya da çok küçük kalan ülkenin yerine küçük arması (uzak görünüm).
     for (const r of m.armalar) kayitlar.push({ ...r, ...isaretTabelasi(r.anahtar, r.kutu, r.ciz), tur: "arma", sabit: true, oncelik: 5, bas: 0, son: DUZEY[1], arma: r.guc });
     kayitlar.push(...sabitler);
+    hazirlanan = 0;
     maketTemel = m.maketler;
     maketImzasi = "";
     yerlesim = null;
@@ -475,17 +478,37 @@ export function sahneKur(KB, B) {
     }
     // Kuzeydeki (uzaktaki) önce çizilir; kalkanlar yazıların üstünde.
     l.sort((p, q) => (p.k.kat ?? 0) - (q.k.kat ?? 0) || p.k.y - q.k.y);
-    KB.tabelalar(
+    const resimle = () =>
       l.map((g) => {
         const [x, y, z] = kayitYeri(g.k, olc);
         return { x, y, z, dx: g.dx, dy: g.dy, alfa: g.alfa * (g.k.alfa ?? 1), resim: KB.resimYeri(g.k.anahtar, g.k.w, g.k.h, g.k.ciz) };
-      }),
-    );
+      });
+    const { nesil } = KB.atlas();
+    let tabelalar = resimle();
+    if (KB.atlas().nesil !== nesil) tabelalar = resimle(); // atlas bu karede doldu, ilk konanların yeri değişti
+    KB.tabelalar(tabelalar);
     return surer;
   }
 
   return {
     durum,
+    /**
+     * Boş zaman işi: sonraki yakınlıkların yazı ve işaret resimleri `ms` boyunca hazırlanır ki yakınlaştırırken kare
+     * atlanmasın. Atlasın bir payı oyun sürerken değişen kalkanlara kalır. Dönen: iş kaldı mı?
+     */
+    onHazirla(ms) {
+      const t0 = performance.now();
+      for (; hazirlanan < kayitlar.length; hazirlanan++) {
+        const k = kayitlar[hazirlanan];
+        if (KB.resimVar(k.anahtar)) continue;
+        if (KB.atlas().dolu > 0.7) return false;
+        if (performance.now() - t0 > ms) return true;
+        KB.resimYeri(k.anahtar, k.w, k.h, k.ciz);
+      }
+      return false;
+    },
+    /** Ülke adlarının hesabı bitince çözülür (açılış, adlar hazırken belirsin). */
+    adlarHazir: () => adSozu,
     /** Yalnız çerçeveler değişti (seçim, farenin altı). */
     cerceveler: (l) => KB.cerceveler(l),
     /** Yoldaki ordular: maketleri her karede yer değiştirir. [{ tur, x, y, boy, don, renk }] */

@@ -415,7 +415,7 @@ function notKur(H) {
 
 /**
  * Haritayı kurar. Dönen nesne: guncelle(durum, { mod, seciliIl, hedefler, tehdit }), yakinlas(carpan), sifirla(),
- * odakla(il), darEkranAcilisi(il), sahne() (testler için çizilenlerin dökümü).
+ * odakla(il), darEkranAcilisi(il), uzunBolmeAcilisi(il), sahne() (testler için çizilenlerin dökümü).
  * olaylar: { ilSec(id), ulkeSec(id), ilIpucu(id) -> Node, ulkeIpucu(id) -> Node, ipucuGoster?(capa), ipucuBirak?(),
  * ipucuSabitle?(capa) }
  * zaman: () => ({ gun, akiyor }) — canlı katman için (gün kesirli: yürüyen ordu iki gün arasında da kayar). Yoksa
@@ -3643,6 +3643,20 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     });
     m.cerceveler = cerceveListesi();
     KS.durum(m);
+    bosZamanda();
+  }
+  /** Tarayıcı boşken sonraki yakınlıkların yazı resimleri hazırlanır; harita oynarken bekler. */
+  const bosIs = window.requestIdleCallback?.bind(window) ?? ((is) => setTimeout(() => is({ timeRemaining: () => 5 }), 50));
+  let bosIstendi = false;
+  function bosZamanda() {
+    if (bosIstendi) return;
+    bosIstendi = true;
+    bosIs((d) => {
+      bosIstendi = false;
+      if (!KS) return;
+      if (animasyon || savrulma || performance.now() - sonHareket < 250) setTimeout(() => KS && bosZamanda(), 300);
+      else if (KS.onHazirla(Math.max(3, Math.min(8, d.timeRemaining() - 2)))) bosZamanda();
+    });
   }
   const kabartmaYogunlugu = () => Math.min(dpr, Math.sqrt(KABARTMA_EN_COK_PIKSEL / Math.max(1, W * Y))) * KABARTMA_OLCEKLER[kb.olcek];
   function kabartmaBoyu() {
@@ -3795,6 +3809,14 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       kb.kirli = true;
       kabartmaBoyu();
       if (g.w >= gw) g = sinirla(tamGorunum());
+      // Harita adlarıyla birlikte belirir: ülke adlarının yeri 0,1-0,2 saniyede bulunur, uzarsa beklenmez.
+      if (SM && UM) {
+        kb.kirli = false;
+        kabartmaDurumu();
+        iste();
+        await Promise.race([KS.adlarHazir(), new Promise((tamam) => setTimeout(tamam, 450))]);
+        if (nesil !== kb.nesil || !kok.isConnected) throw new Error("harita kapandı");
+      }
       kok.dataset.cizim = "kabartma";
       // Önizleme, kabartma belirene dek altta durur; sonra kaldırılır.
       setTimeout(() => KB && (kok.dataset.kabartma = "acik"), 700);
@@ -3966,6 +3988,16 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
      * noktanın tam ortasını alıyordu: ülkesi doğuda olan oyuncunun (Mehmed) illeri ve adı ekranın kenarında kesiliyordu.
      * `iller`: oyuncunun illeri; yoksa (sürgün, rehine) yalnız `il`.
      */
+    /**
+     * Uzun bölmede (yarım pencere, dikey tablet) haritanın tamamı üstte ve altta boş şerit bırakır: açılış telefondaki
+     * gibi bölmeyi boyuna doldurur. Bölme zaten doluyorsa false. "Haritanın tamamı" düğmesi yine bütün haritayı gösterir.
+     */
+    uzunBolmeAcilisi(il, iller = null) {
+      olcuOku();
+      if (!W || !Y || (W * gh) / Y > gw * 0.7) return false;
+      this.darEkranAcilisi(il, iller);
+      return true;
+    },
     darEkranAcilisi: (il, iller = null) => {
       olcuOku(); // kardeş şeridi harita kurulduktan sonra çizilir: bölmenin son boyu okunur
       const nokta = (id) => H.iller[id]?.etiket ?? null;

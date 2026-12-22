@@ -24,6 +24,8 @@ body {
   font: var(--kalinlik-normal) var(--boy-govde) / var(--satir-govde) var(--yazi-govde);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Fare takılı bilgisayarda kaydırma çubukları hep görünür: beyaz ray yerine parşömene uyan sepya. */
+  scrollbar-color: color-mix(in srgb, var(--renk-sepya) 65%, transparent) transparent;
 }
 
 button,
@@ -1762,6 +1764,7 @@ html[data-ekran="oyun"] body {
 }
 
 .v2-panel-govde {
+  scrollbar-width: thin;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;

@@ -11,7 +11,7 @@
 import earcut from "/vendor/earcut/earcut-3.2.3.min.mjs";
 import * as GL from "./golgelendirici.js";
 import { araziye, capali, egimAcisi, ekrana, gorunenKutu, kameraKur, KM_BIRIM } from "./kamera.js";
-import { maketleriKur } from "./maket.js";
+import { MAKETLER, maketleriKur } from "./maket.js";
 
 const EN_COK_DOSEME = 64; // bellekte tutulan ışık döşemesi (512x512 gri, küçülmeleriyle 350 KB)
 const EN_COK_ISTEK = 6; // aynı anda inen döşeme
@@ -965,8 +965,10 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   const tAtlas = doku({ w: ATLAS, h: ATLAS, ic: gl.RGBA8, bicim: gl.RGBA });
   const resimler = new Map(); // anahtar → { x, y, w, h (aygıt pikseli) }
   let raf = { x: 1, y: 1, h: 0 };
+  let atlasNesli = 0; // atlas her boşaltılışında artar: o karede daha önce konan resimlerin yeri değişmiştir
   const cizimTuvali = document.createElement("canvas");
-  const cizimC = cizimTuvali.getContext("2d");
+  // Resim hemen geri okunup atlasa yüklenir: ekran kartında çizdirilirse her okuma kareyi bekletir.
+  const cizimC = cizimTuvali.getContext("2d", { willReadFrequently: true });
   /** İşaretin resmi atlasta yoksa çizilip yüklenir. boy: CSS pikseli; ciz(c): sol üst köşe (0, 0). Atlas dolarsa boşaltılır. */
   function resimYeri(anahtar, w, h, ciz) {
     const a = `${anahtar}@${dpr}`;
@@ -977,6 +979,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     if (raf.y + ph + 1 > ATLAS) {
       resimler.clear();
       raf = { x: 1, y: 1, h: 0 };
+      atlasNesli++;
     }
     r = { x: raf.x, y: raf.y, w: pw, h: ph };
     raf.x += pw + 1;
@@ -1064,10 +1067,8 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     }
     kirli = true;
   }
-  function maketleriCiz(t) {
-    if (!maketListesi.length || !ayar.maket) return;
-    const alfa = Math.min(1, Math.max(0, (kam.olc - 1.36) / 0.16));
-    if (alfa <= 0) return;
+  function maketleriCiz(t, alfa = Math.min(1, Math.max(0, (kam.olc - 1.36) / 0.16))) {
+    if (!maketListesi.length || !ayar.maket || alfa <= 0) return;
     if (leke.sayi) {
       const y = kullan(PR.leke);
       gl.uniformMatrix4fv(y.uPV, false, kam.pv);
@@ -1099,6 +1100,33 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     gl.depthMask(true);
     gl.uniform1f(u.uGolge, 0);
     maketler.ciz(maketListesi, false);
+  }
+
+  // İlk çizimde sürücü programı derler, maketin köşeleri kurulur (20-40 ms). Açılışta her karede biri, görünmeyen sıfır
+  // boylu bir örnekle hazırlanır: yakınlaştırırken kare atlanmaz.
+  const isinma = [...MAKETLER, "yol"];
+  function isitAdimi(t) {
+    const ne = isinma.shift();
+    if (ne === "yol") {
+      const l = yolListesi;
+      yolListesi = [
+        {
+          noktalar: [
+            [-4000, -4000],
+            [-3990, -4000],
+          ],
+          renk: [1, 1, 1],
+        },
+      ];
+      gl.disable(gl.DEPTH_TEST);
+      yollariCiz(t);
+      gl.enable(gl.DEPTH_TEST);
+      yolListesi = l;
+    } else if (!maketListesi.length) {
+      maketleriVer([{ tur: ne, x: GX, y: GY, olcek: 0, leke: 1 }]);
+      maketleriCiz(t, 1);
+      maketleriVer([]);
+    }
   }
 
   // ---------------------------------------------------------------- kare
@@ -1173,13 +1201,14 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     yollariCiz(t);
     gl.enable(gl.DEPTH_TEST);
     maketleriCiz(t);
+    if (isinma.length) isitAdimi(t);
     gl.disable(gl.DEPTH_TEST);
     tabelalariCiz();
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
     KARE.cizim++;
     kirli = false;
-    return { surer: gecisVar || Boolean(gecis) || inen > 0 || eksik > 0 };
+    return { surer: gecisVar || Boolean(gecis) || inen > 0 || eksik > 0 || isinma.length > 0 };
   }
 
   return {
@@ -1195,6 +1224,9 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     adlar,
     adOrani,
     resimYeri,
+    /** Yazı atlası: kaçıncı kez dolduğu ve doluluk payı; resimVar: bu resim hazır mı? */
+    atlas: () => ({ nesil: atlasNesli, dolu: (raf.y + raf.h) / ATLAS }),
+    resimVar: (anahtar) => resimler.has(`${anahtar}@${dpr}`),
     tabelalar: (l) => (tabelaListesi = l),
     /** maketler: [{ tur, x, y, don, olcek, renk, evre, leke? (yerleşim zemininin yarıçapı, ölçeğin katı) }] */
     maketler: maketleriVer,
