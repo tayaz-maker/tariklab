@@ -81,22 +81,31 @@ with sync_playwright() as p:
         bak(f'nöbet uyarısı, {ad}: {"var" if var else "yok"}', d.count() == 1 and ('nöbet' in d.inner_text()) == var)
         pg.close()
 
-    # --- dizüstü boyu: karar düğmeleri ve bina işleri kaydırmadan görünür
-    for w, h in ((1210, 603), (1280, 720), (1440, 789)):
-        pg = sayfa(b, errs, w=w, h=h)
+    # --- dizüstü ve yatay telefon: karar düğmeleri ve bina işleri kaydırmadan görünür
+    for w, h, m in ((1210, 603, False), (1280, 720, False), (1440, 789, False), (844, 390, True), (932, 430, True)):
+        pg = sayfa(b, errs, mobil=m, w=w, h=h)
         kayitla_ac(pg, kayit(uret, 's.bag.alkol = 85; s.tolerans = 80; s.enerji = 0; A.gunBasla(s); A.aksamBasla(s); s.sesTur = 2;'))
         pg.wait_for_timeout(1500)
         n = pg.evaluate("() => { const m = document.querySelector('#ov.on .modal').getBoundingClientRect(); const L = [...document.querySelectorAll('#ov.on .karar .ch')].map((e) => e.getBoundingClientRect()); return [L.length, L.filter((r) => r.bottom > m.bottom + 1 || r.bottom > innerHeight || r.top < m.top).length]; }")
         bak(f'{w}x{h}: üç karar düğmesi de kesilmeden görünüyor', n == [3, 0], n)
         pg.close()
-        pg = sayfa(b, errs, w=w, h=h)
+        pg = sayfa(b, errs, mobil=m, w=w, h=h)
         kayitla_ac(pg, kayit(uret, ''))
         kapat(pg)
         git(pg, 'ev', 300)
         pg.keyboard.press('e')
         pg.wait_for_timeout(600)
         n = pg.evaluate("() => { const m = document.querySelector('#bina.on').getBoundingClientRect(); return [...document.querySelectorAll('#bina.on .act')].map((e) => e.getBoundingClientRect()).filter((r) => r.bottom <= Math.min(m.bottom, innerHeight) && r.top >= m.top).length; }")
-        bak(f'{w}x{h}: evde en az üç iş ilk bakışta görünüyor', n >= 3, n)
+        en_az = 2 if m else 3
+        bak(f'{w}x{h}: evde en az {en_az} iş ilk bakışta görünüyor', n >= en_az, n)
+        if m:
+            pg.evaluate("() => { const e = document.querySelector('#bina'); e.scrollTop = 0; document.querySelector('#bina .icsag').scrollTop = 0; }")
+            pg.click('#bina [data-x=kapat]')
+            pg.wait_for_timeout(200)
+            pg.click('[data-a=harita]')
+            pg.wait_for_timeout(700)
+            r = pg.evaluate("() => { const r = document.querySelector('#bigmap').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), Math.round(r.width), innerHeight]; }")
+            bak(f'{w}x{h}: harita tek ekrana sığıyor', r[0] >= 0 and r[1] <= r[3] and r[2] >= 380, r)
         pg.close()
 
     # --- hayattan çıkan kişi haritadan da çıkar

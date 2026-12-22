@@ -244,7 +244,7 @@
   function binaAc(yer) {
     if (S.faz !== 'gun') return;
     if (sonSonuc && sonSonuc.yer !== yer) sonSonuc = null;
-    bina = yer; S.konum = yer; cizEylemler(); kilitle();
+    bina = yer; S.konum = yer; cizEylemler(); $('#bina').scrollTop = 0; kilitle();
   }
   const IC = window.ADX_IC;
   let icDongu = 0, icVurgu = null;
