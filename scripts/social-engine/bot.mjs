@@ -687,6 +687,8 @@ try {
     await page3.waitForFunction(() => window.__se, null, { timeout: 20000 });
     assert.equal(await se(page3, () => localStorage.getItem("tariklab.social-engine.gfx")), null, "the old graphics choice is forgotten");
     await newGame(page3);
+    // out on the main street, where the picture is at its fullest
+    await se(page3, () => Object.assign(window.__se.world().player, { x: 24.5, y: 11.3 }));
     await page3.waitForTimeout(2500);
     const drawn = await se(page3, () => {
       const c = document.getElementById("view"),
