@@ -6,7 +6,7 @@ VP=[(320,568),(360,640),(375,667),(390,844),(412,915),(540,720),(768,1024),(1024
 JS="""() => { const w=innerWidth; const bad=[]; for(const el of document.querySelectorAll('#ov.on .modal *, #bina.on *, .hud *, #toast.on')){ const r=el.getBoundingClientRect(); if(r.width<1||r.height<1) continue; if(r.right>w+1.5||r.left<-1.5){ const cs=getComputedStyle(el); if(cs.position==='fixed'&&cs.pointerEvents==='none') continue; bad.push((el.className||el.tagName)+':'+Math.round(r.left)+'-'+Math.round(r.right)); } } return {sw:document.documentElement.scrollWidth,w,bad:bad.slice(0,5)}; }"""
 out=[]; errs=[]
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox'])
     for (W,H) in VP:
         mob=W<700
         pg=b.new_page(viewport={'width':W,'height':H},device_scale_factor=2 if mob else 1,is_mobile=mob,has_touch=mob)

@@ -2,7 +2,7 @@ import pathlib, os; KOK=pathlib.Path(__file__).resolve().parents[1]; os.chdir(KO
 from playwright.sync_api import sync_playwright
 url=(KOK/'dist'/'index.html').as_uri(); errs=[]
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox'])
     m=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True)
     m.on('pageerror',lambda e:errs.append(str(e)))
     m.add_init_script("try{localStorage.setItem('addicted_18','1')}catch(e){}"); m.goto(url); m.wait_for_timeout(1200)

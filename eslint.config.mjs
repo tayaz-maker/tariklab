@@ -21,6 +21,7 @@ export default tseslint.config(
       "artifacts/social-engine/**",
       // ADDICTED source is kept byte-for-byte so its build.py output matches the published file.
       "src/games/addicted/**",
+      "docs/addicted/cevrimdisi/**",
       "public/atlas/3d/vendor/**",
     ],
   },
