@@ -73,7 +73,7 @@
       yoks: [1.1, 0.75, 0.5, 0.35, 0.25, 0.15, 0.1], seyir: 'Çöküş ilk gün en ağırdır, birkaç günde hafifler; istek dalgaları haftalarca gelebilir.',
       p: { fiyat: 1.55, tol: 1.05, yok: 0.7, sag: 0.85, gor: 0.8, tick: 1, kontrolluGor: 1, asiriDoz: 0.1 },
       dil: {
-        sabahK: 'Toplantıdan önce tuvalette biraz. Kendini keskin sandın.',
+        sabahK: 'Evden çıkmadan biraz. Kendini keskin sandın.',
         ysg: ['Çöküş: bitkinlik, bir gün boyu uyku isteği.', 'Her şey gri; hiçbir şeyden zevk alamıyorsun.', 'Huzursuzluk ve yoğun istek dalgaları.', 'Enerjin biraz döndü; sinirlerin hâlâ açıkta.', 'Bir şarkı, bir mekân yetiyor: istek kapıda.', 'Uykun düzeliyor, keyif ağır ağır geliyor.', 'Beden toparlandı; istek haftalarca yoklayabilir.'],
         mal: '[[kar]]', stokEylem: 'Bağlantıyı ara', stokAc: 'Pahalı bir [[paket]]. Gece bulmaktan biraz ucuz.',
         stokAl: 'Bir bar tuvaletinde el sıkıştınız. Pahalı bir [[paket]].', gece: 'Bağlantıya yazdın, kapıya kadar geldi',
@@ -99,7 +99,7 @@
         stokAl: 'Eski sokaktaki tanıdıktan aldın. Ellerin titriyordu.', gece: 'Gecenin bir yarısı eski sokağa indin',
         kulU: 'Sıcak bir dalga, sonra hiçbir şey. Sessizlik.', kulK: 'Az aldın. "Sadece [[krize girmemek]] için."',
         hang: 'Gözler ağır, konuşmak bile zor.', yoksun: '[[Kriz]]: kemiklerin sızlıyor, burnun akıyor, uyku yok.',
-        kaanTeklif: 'bir şey buldum, gel', kaanMal: 'Abi [[kriz]] fena, sende bir şey var mı?',
+        kaanTeklif: 'bir şey buldum, gel', kaanMal: 'Abi [[kriz]] fena geçti, bulmuşlar. Sana da ayırayım mı?',
         satici: '"Bulunuyor. Akşam."', saticiAd: 'Bilinmeyen numara',
         yerAlt: 'Eski çevre', fis: ['Krize girmeden önce…', 'Acıyı sadece ben dindiririm.'],
         ozelAd: 'Aşırı doz', ozelAc: 'Birkaç gece ara verdikten sonra "Kullan" seçersen hayati risk var.',
@@ -117,7 +117,7 @@
         ysg: ['Bitkinlik: bütün gün uyumak istiyorsun.', 'Derin bir boşluk; iştah patlaması.', 'Odaklanamıyorsun, ruh hali çok düşük.', 'Uyuyorsun, uyuyorsun, yine de yorgunsun.', 'Yavaş toparlanma; istek dalgalar hâlinde geliyor.', 'Konuşmalar yeniden anlam kazanıyor.', 'Renkler hâlâ soluk; ama yataktan kalktın.', 'Keyif ağır ağır dönüyor; haftalar sürebilir.'],
         mal: '[[buz]]', stokEylem: '[[Torbacı]]yla buluş', stokAc: 'Küçük bir paket [[kristal]]. Az görünüyor, değil.',
         stokAl: 'Küçük bir paket [[kristal]] aldın.', gece: '[[Torbacı]]ya yazdın, hemen cevap geldi',
-        kulU: 'Saatlerce uyumadın. Evi üç kez temizledin, kafanda yüz plan.', kulK: 'Biraz. "Sadece mesaiyi çıkarmak için."',
+        kulU: 'Saatlerce uyumadın. Evi üç kez temizledin, kafanda yüz plan.', kulK: 'Biraz. "Sadece bu geceyi çıkarmak için."',
         hang: 'Uykusuz bir gece daha. Gözlerin kum dolu, ama ayaktasın.', yoksun: 'Uyku, uyku, uyku… ve dipsiz bir boşluk.',
         kaanTeklif: '[[buz]] var, sabaha kadar ayaktayız', kaanMal: '[[Kristal]] geldi, saf 💎',
         satici: '"[[Buz]] var. Saf."', saticiAd: 'Bilinmeyen numara',
@@ -139,7 +139,7 @@
         stokAl: 'Cemo avucuna renkli [[hap]]lar bıraktı: "Bunlar temiz, [[parti malı]]."', gece: 'Eski ekibin bildiği bir adrese uğradın',
         kulU: 'Müzik derine işledi, çenen kasıldı, herkese sarılmak istedin.', kulK: 'Az. "Sadece dans etmek için" dedin.',
         hang: 'Gözlerin kum dolu, çenen ağrıyor. İçinde koca bir boşluk var.', yoksun: 'Her şey gri. Geçen haftaki o mutluluk başkasınınmış gibi.',
-        kaanTeklif: 'cumartesi [[parti]] var, [[hap]] da var 💊🎶', kaanMal: 'Bu sefer pembe [[hap]]lar geldi [[kanka]], uçuruyor 🦋',
+        kaanTeklif: '[[parti]] var, [[hap]] da var 💊🎶', kaanMal: 'Bu sefer pembe [[hap]]lar geldi [[kanka]], uçuruyor 🦋',
         satici: '"Hafta sonu için [[parti malı]] ayırdım. Haber ver."', saticiAd: 'Cemo',
         yerAlt: 'Parti ve kulüp', fis: ['Hafta sonu herkes yapıyor.', 'Sadece bir gecelik.', 'Kimseye zararın yok, sadece mutlu oluyorsun.'],
         ozelAd: 'Salı çöküşü', ozelAc: 'Kullandığın geceden iki gün sonra mood sert düşer; hafta sonları istek artar.',
@@ -199,7 +199,7 @@
         stokAl: 'Cemo bir kutu [[lirika]] attı cebine: "Bundan bir şey olmaz, ilaç bu."', gece: 'Arka sokakta bir şerit el değiştirdi',
         kulU: 'Sarhoşluk gibi ama değil; ayakların yere basmıyor, sözler ağzında yuvarlanıyor.', kulK: 'Az. "Ağrı için."',
         hang: 'Başın dönüyor, gözlerin bulanık. Merdivenleri sayarak indin.', yoksun: 'İçinde bir şey kaşınıyor gibi; huzur yok.',
-        kaanTeklif: '[[lirika]] var, rakıyla iyi gider 😵‍💫', kaanMal: 'Ucuz [[kafa]] [[kanka]], [[lirika]] 💊',
+        kaanTeklif: '[[lirika]] var, gel takılalım 😵‍💫', kaanMal: 'Ucuz [[kafa]] [[kanka]], [[lirika]] 💊',
         satici: '"[[Lirika]] var, kutu kutu."', saticiAd: 'Cemo',
         yerAlt: 'Mahalle ve sokak', fis: ['İlaç bu, uyuşturucu değil.', 'Doktorlar bile yazıyor.', 'Bundan bir şey olmaz.'],
         ozelAd: 'Masum maske', ozelAc: 'Ucuz ve "ilaç" diye hafife alınır. Alkol ya da afyon türeviyle karışım nefesi keser.',
@@ -219,7 +219,7 @@
         stokAl: 'Hesaba yükledin; ekranda "%100 yatırım [[bonus]]u" parladı.', gece: '[[Kaçak site]]ye yatırım yaptın, [[kombine]] kurdun',
         kulU: 'Bir [[kombine]], sonra [[canlı bahis]], sonra bir tane daha. Gece üçte bilmediğin bir ligde [[korner]] sayıyordun.', kulK: 'Tek maç, küçük kupon. "Maç daha zevkli oluyor."',
         hang: 'Gece dörde kadar ekran. Gözlerin kan çanağı, kalbin hâlâ dakika sayıyor.', yoksun: 'Maç yayınlarına bakamıyorsun; bakmadan da duramıyorsun.',
-        kaanTeklif: 'bu akşam derbi, [[kupon]] yapalım mı ⚽💸', kaanMal: 'Bende [[vip grup]] var [[kanka]], [[şike]] maç bilgisi 🤫',
+        kaanTeklif: 'derbi var, [[kupon]] yapalım mı ⚽💸', kaanMal: 'Bende [[vip grup]] var [[kanka]], [[şike]] maç bilgisi 🤫',
         satici: '"[[Deneme bonusu]] tanımlandı, hemen kullan! 🎁"', saticiAd: 'Bahis sitesi',
         yerAlt: 'Telefon ve iddaa bayii', fis: ['Bu sefer tutacak.', 'Kaybettiğini geri alman lazım.', 'Sen futbolu biliyorsun, onlar bilmiyor.'],
         ozelAd: 'Kayıp kovalama', ozelAc: 'Kaybettiğin her gece ertesi akşam isteği büyütür. Para eksiye düşerse kart faizi ve icra başlar.',
@@ -315,14 +315,15 @@
     const c = s.kisiler[kisi];
     const kul = s.dunKullandi;
     const seri = s.seri;
+    const bg = (s.gun - 1) % 7, isten = s.isVar && bg >= 1 && bg <= 5; // dün iş günü müydü?
     if (kisi === 'partner') {
       if (!c.biliyor && kul && c.suphe >= 25) return [
         { id: 'a', soz: 'Dün gece neredeydin? Saat üçte geldin. Gözlerin hâlâ bir tuhaf.', sec: [
-          { ad: '"Ofisten çıktık, biraz oturduk."', puan: 0, etki: { yalan: 1, suphe: -6 }, git: 'b' },
+          { ad: isten ? '"Ofisten çıktık, biraz oturduk."' : '"Arkadaşlarla oturduk biraz."', puan: 0, etki: { yalan: 1, suphe: -6 }, git: 'b' },
           { ad: '"Kötüydüm. Konuşmamız lazım."', puan: 2, git: 'c' },
           { ad: '"Sorgulama beni."', puan: -1, etki: { bag: -5, suphe: 6 }, cevap: 'Deniz sustu. Tabakları sert bir sesle lavaboya bıraktı.' },
         ] },
-        { id: 'b', soz: 'Hep aynı ofis, hep aynı "biraz". Bana dürüst ol.', sec: [
+        { id: 'b', soz: isten ? 'Hep aynı ofis, hep aynı "biraz". Bana dürüst ol.' : 'Hep aynı arkadaşlar, hep aynı "biraz". Bana dürüst ol.', sec: [
           { ad: '"Uykusuzum, o kadar."', puan: 0, etki: { yalan: 1, suphe: -2 }, cevap: '"Peki." İnanmadığını ikiniz de biliyorsunuz.' },
           { ad: '"Tamam… biraz fazla kaçırdım."', puan: 1, etki: { suphe: 4, bag: 2 }, cevap: '"Bu ilk değil ama, değil mi?"' },
         ] },
@@ -354,7 +355,7 @@
           { ad: '"Yorgunum."', puan: 0, cevap: '"Ben de." Sessizce yemek yediniz.' },
           { ad: 'Bir şaka patlat', puan: 1, etki: { mood: 3 }, cevap: 'Deniz kahkahayı bastı. "Salaksın."' },
         ] },
-        { id: 'b', soz: 'Patron yine sinir etti. Ama boşver… Hafta sonu bir yere kaçalım mı?', sec: [
+        { id: 'b', soz: 'Galerici yine sinir etti. Ama boşver… Bir ara bir yere kaçalım mı?', sec: [
           { ad: '"Kaçalım. Deniz kenarı."', puan: 2, etki: { bag: 2, mood: 3 }, cevap: '"Söz mü?"' },
           { ad: '"Bakarız."', puan: 0, cevap: '"Hep bakarız."' },
         ] },
@@ -364,7 +365,7 @@
       if (c.biliyor) return [
         { id: 'a', soz: 'Oğlum, o toplantılara gidiyor musun? Bir şey lazım mı?', sec: [
           { ad: '"Gidiyorum anne. İyiyim."', puan: seri >= 1 ? 2 : 0, etki: seri >= 1 ? { bag: 3, istek: -3 } : { bag: -1 }, cevap: seri >= 1 ? '"Allah\'ım sana kuvvet versin."' : 'Annen sesinden anladı. Bir şey demedi.' },
-          { ad: '"Zor anne. Çok zor."', puan: 2, etki: { bag: 4, istek: -4 }, cevap: '"Pazar gel. Bir tabak yemek, biraz uyku. Başka bir şey sorma."' },
+          { ad: '"Zor anne. Çok zor."', puan: 2, etki: { bag: 4, istek: -4 }, cevap: '"{Pzr} gel. Bir tabak yemek, biraz uyku. Başka bir şey sorma."' },
         ] },
       ];
       return [
@@ -373,7 +374,7 @@
           { ad: '"Biraz zor günler. Anlatırım."', puan: 2, etki: { bag: 3, suphe: 3 }, git: 'b' },
           { ad: '"Ya anne, başlama yine."', puan: -1, etki: { bag: -4 }, cevap: '"Tamam, kapatıyorum." Telefon kapandı.' },
         ] },
-        { id: 'b', soz: 'Teyzen de seni soruyor. Pazar gel, kuru fasulye yaparım.', sec: [
+        { id: 'b', soz: 'Teyzen de seni soruyor. {Pzr} gel, kuru fasulye yaparım.', sec: [
           { ad: '"Gelirim."', puan: 2, etki: { bag: 3, mood: 2 }, cevap: '"Pilav da yaparım o zaman."' },
           { ad: '"Bakarız anne."', puan: 0, cevap: '"Hep bakarız."' },
         ] },
@@ -382,7 +383,7 @@
     if (kisi === 'kaan') {
       if (s.kaanAyik && seri === 0) return [
         { id: 'a', soz: 'Gözlerin kızarık. Yine mi lan? …Kızmıyorum. Ben de dün kapıya kadar gittim, geri döndüm.', sec: [
-          { ad: '"Kaydım. Utanıyorum."', puan: 2, etki: { istek: -5, bag: 4 }, cevap: '"Utanma. Perşembe yanıma otur, o kadar."' },
+          { ad: '"Kaydım. Utanıyorum."', puan: 2, etki: { istek: -5, bag: 4 }, cevap: '"Utanma. {Prs} yanıma otur, o kadar."' },
           { ad: '"Yok bir şey, uykusuzum."', puan: -1, etki: { bag: -3 }, cevap: '"Bana yapma onu. O cümleyi ben icat ettim."' },
           { ad: '"Sen nasıl döndün o kapıdan?"', puan: 2, etki: { istek: -4, bag: 3 }, cevap: '"Annemi aradım. Ne diyeceğimi bilemedim, domates dolması sordum. Yarım saat anlattı."' },
         ] },
@@ -390,7 +391,7 @@
       if (s.kaanAyik) return [
         { id: 'a', soz: 'Elim ayağım titriyor lan. Ama dün gece uyudum. Vallahi uyudum.', sec: [
           { ad: '"Geçiyor o titreme. Bende geçti."', puan: 2, etki: { istek: -4, bag: 4 }, git: 'b' },
-          { ad: '"Perşembe birlikte gidelim."', puan: 2, etki: { istek: -3, bag: 3 }, cevap: '"Gelirim. Poğaçayı sen alırsan."' },
+          { ad: '"{Prs} birlikte gidelim."', puan: 2, etki: { istek: -3, bag: 3 }, cevap: '"Gelirim. Poğaçayı sen alırsan."' },
           { ad: '"Eski günleri özlemiyor musun?"', puan: -1, etki: { istek: 4 }, cevap: 'Kaan yere baktı: "Özlüyorum. O yüzden sorma."' },
         ] },
         { id: 'b', soz: 'Akşamları ne yapıyorsun sen? Ben duvarlara bakıyorum.', sec: [

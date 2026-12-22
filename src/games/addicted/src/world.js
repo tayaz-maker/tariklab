@@ -554,7 +554,7 @@
     let en = null, ed = 1e9;
     for (const k of KAPILAR) {
       const p = kapiDurak(k), r = k.yer === 'park' || k.yer === 'riskli' ? 56 : 30, d = Math.hypot(p.x - oyuncu.x, p.y - oyuncu.y);
-      if (d < r && d < ed) { ed = d; en = { tip: 'kapi', yer: k.yer, ad: k.ad, alt: (W.durum.yerAlt && W.durum.yerAlt[k.yer]) || YER_BILGI[k.yer][2], x: p.x, y: p.y }; }
+      if (d < r && d < ed) { ed = d; en = { tip: 'kapi', yer: k.yer, ad: (W.durum.yerAd && W.durum.yerAd[k.yer]) || k.ad, alt: (W.durum.yerAlt && W.durum.yerAlt[k.yer]) || YER_BILGI[k.yer][2], x: p.x, y: p.y }; }
     }
     for (const n of npcler) { const d = Math.hypot(n.x - oyuncu.x, n.y - oyuncu.y); if (d < 42 && d < ed) { ed = d; en = { tip: 'npc', id: n.id, ad: `${n.ad} ile konuş`, alt: n.rol, x: n.x, y: n.y - 30 }; } }
     // tetik bölgeleri: kapı önünden geçmek de bir şey yapar

@@ -7,8 +7,18 @@ const KURAL = [
   ['Deniz gitti', (s) => s.partnerGitti, /Deniz/, /Deniz de gitti|Deniz giderken|Deniz'in kupası|Deniz'le bir fotoğraf|On iki sayfa/],
   ['Kaan öldü', (s) => s.kaanOldu, /Kaan/, /Kaan'ın (annesi|numarası|eski numarası)|son giden mesaj|On iki sayfa/],
   ['bakkal kapandı', (s) => s.bakkalKapali, /Nuri/, /Nuri amca kutuyu|son kez kepengin|On iki sayfa/],
-  ['iş yok', (s) => !s.isVar, /Selin Hanım|Emre\b|patron|mesai(ye|den|de|n)\b/, /On iki sayfa/],
+  ['iş yok', (s) => !s.isVar, /Selin Hanım|Emre\b|patron|mesai(ye|den|de|n)\b|Toplantıdaydım|[Oo]fisten çıktık|aynı ofis|performans −|maaşla|Sunum geçti|sabah toplantısı/, /On iki sayfa/],
+  ['hiç işi olmadı', (s) => !s.isVar && !s.isCikis, /[Ee]ski iş yeri|gidecek bir ofis|İşten çıkarıldın/, /xxxx/],
+  // gün adları: "Perşembe gel" perşembe günü, "cuma" cuma günü söylenmez; daireler hafta sonu çalışmaz
+  ['bugünün adı', (s) => gn(s) === 3, /[Pp]erşembe (birlikte|yanıma|19|doğum günüm)/, /xxxx/],
+  ['bugünün adı', (s) => gn(s) === 4, /[Cc]uma (açılış|ofis partisi|yatar)|"Cuma(\.|ya kadar\.")/, /xxxx/],
+  ['bugünün adı', (s) => gn(s) === 6, /[Pp]azar (gel|yemeğe)/, /xxxx/],
+  ['iki gün adı', () => true, /[Bb]u akşam (bu |cumartesi|cuma |pazar )|Akşam\? (bu |cumartesi)/, /xxxx/],
+  ['yanlış gün', (s) => gn(s) !== 4, /Hayırlı Cumalar|Cuma akşamı ofiste|Cuma akşamı, Karaköy/, /xxxx/],
+  ['kapalı daire', () => true, /MHRS\W* randevusu alındı: (Cumartesi|Pazar),|(cumartesi|pazar) günü kontrole/, /xxxx/],
+  ['hafta sonu iş', (s) => gn(s) >= 5, /Toplantıdaydım|Emre telefonu masaya|İnsan kaynaklarından bir zarf|Şirketten e-posta|Polikliniğe gittin|Doktor tahlillere baktı|\(Cuma yatar\)/, /xxxx/],
 ];
+const gn = (s) => (s.gun - 1) % 7;
 const BOZUK = /undefined|NaN|\[object|\bnull\b|\{[a-zA-ZçğıöşüİÇĞÖŞÜ]+\}/;
 const sorun = new Map(); let metin = 0, oyun = 0;
 function bak(s, t, yer) {
@@ -26,7 +36,7 @@ for (const md of Object.keys(A.IC.MADDELER)) for (let t = 1; t <= N; t++) {
   const tur = t % 4, gun0 = 3 + (t % 6);
   const olaylar = () => { while (s.bekleyen.length && !s.bitti) { const o = A.siradakiOlay(s); bak(s, o.baslik, 'olay ' + o.id); bak(s, o.metin, 'olay ' + o.id); o.sec.forEach((x) => { if (!x.kapali) { bak(s, x.ad, 'seçenek ' + o.id); bak(s, x.ac, 'seçenek ' + o.id); } });
     const acik = o.sec.map((x, i) => (x.kapali ? -1 : i)).filter((i) => i >= 0); if (!acik.length) { ekle('açık seçenek yok', o.id, o.metin); A.olayCoz(s, 0); continue; } bak(s, A.olayCoz(s, acik[Math.floor(r() * acik.length)]), 'sonuç ' + o.id); } };
-  const mesajlar = () => { for (const m of s.gelen) if (m.cevap == null) { bak(s, m.metin, 'mesaj ' + m.id); const op = A.mesajSecenek(s, m), acik = op.map((x, i) => (x.kapali ? -1 : i)).filter((i) => i >= 0); op.forEach((x) => bak(s, x.ad, 'cevap ' + m.id)); bak(s, A.mesajCevapla(s, m.no, acik[Math.floor(r() * acik.length)]), 'mesaj sonucu ' + m.id); } };
+  const mesajlar = () => { for (const m of s.gelen) if (m.cevap == null) { bak(s, m.metin, 'mesaj ' + m.mid); const op = A.mesajSecenek(s, m), acik = op.map((x, i) => (x.kapali ? -1 : i)).filter((i) => i >= 0); op.forEach((x) => bak(s, x.ad, 'cevap ' + m.mid)); bak(s, A.mesajCevapla(s, m.no, acik[Math.floor(r() * acik.length)]), 'mesaj sonucu ' + m.mid); } };
   let g = 0;
   while (!s.bitti && g++ < 40) {
     s.saglik = Math.max(s.saglik, 35); if (s.para < -1500) s.para = 200; // uzun yaşasın

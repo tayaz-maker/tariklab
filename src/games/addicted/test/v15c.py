@@ -126,6 +126,39 @@ with sync_playwright() as p:
     t, L = istem("s.gun = 2; s.madde = 'esrar'; A.cemoGider(s);", 'riskli')
     bak('Cemo gidince köşede Sami var', 'Cemo' not in t, t.replace('\n', ' / '))
 
+    # --- hafta sonu ve iş durumu: poliklinik kapanır, ofiste çalışmamış kişiye "eski iş yerin" denmez
+    def panel(js, yer, gecmis='plaza'):
+        q = sayfa(b, errs, w=1210, h=603)
+        kayitla_ac(q, kayit(uret, js, 'alkol', gecmis))
+        kapat(q)
+        git(q, yer, 500)
+        t = q.locator('#prompt').inner_text()
+        q.keyboard.press('e')
+        q.wait_for_timeout(500)
+        t += ' ## ' + q.locator('#bina.on').inner_text()
+        q.close()
+        return t
+
+    t = panel('s.gun = 6;', 'destek')
+    bak('cumartesi AMATEM ve aile hekimi kapalı, gruplar açık', 'hekimine git' not in t and "AMATEM'e başvur" not in t and 'Grup toplantısı' in t and 'kapalı' in t)
+    t = panel('s.gun = 3;', 'destek')
+    bak('çarşamba AMATEM ve aile hekimi açık', 'hekimine git' in t and "AMATEM'e başvur" in t and 'kapalı' not in t)
+    t = panel('s.gun = 7;', 'is')
+    bak('pazar günü ofis kapalı', 'Hafta sonu: ofis kapalı' in t and 'Fazla mesai' not in t)
+    t = panel('', 'is', 'kurye')
+    bak('kuryeye "eski iş yerin" denmiyor', 'iş panosu' in t and 'Eski iş' not in t, t.split(' ## ')[0].replace('\n', ' / '))
+    t = panel("A.ayrildi(s, 'is');", 'is')
+    bak('işten çıkana eski iş yeri deniyor', 'Eski iş yerin' in t)
+
+    # --- gün adları bugüne göre söylenir
+    r = uret.evaluate("""() => { const A = ADX, L = []; for (let g = 1; g <= 14; g++) { const s = A.yeniOyun(g, 'ekstazi'); s.bekleyen = []; s.gun = g; A.gunBasla(s); const e = A.EYLEMLER.find((x) => x.id === 'mhrs'); L.push([g, s.randevu === undefined ? '' : '', e.f(s), (s.randevu - 1) % 7, A.coz(s, 'Akşam? {kaanTeklif}'), A.coz(s, '{Cum} açılış')]); } return L; }""")
+    bak('aile hekimi randevusu hep hafta içine', all(x[3] < 5 for x in r), sorted({x[3] for x in r}))
+    bak('davetlerde iki gün adı yok', not any(re.search('cumartesi|bu akşam|bu gece', x[4]) for x in r))
+    bak('cuma günü "cuma" denmiyor', all(('Bu akşam' in x[5]) == ((x[0] - 1) % 7 == 4) for x in r))
+    # --- afişi çıkan sergi o cuma açılır
+    r = uret.evaluate("""() => { const A = ADX; let n = 0; for (let t = 1; t <= 12; t++) { const s = A.yeniOyun(t * 7, 'alkol'); s.bekleyen = []; s.gun = 12; s.mesajSon.p_story = 9; s.kisiler.partner.bag = 60; A.gunBasla(s); A.aksamBasla(s); A.aksam(s, 'd', 1); A.gece(s); if (s.bekleyen.some((x) => x.olay === 'deniz_sergi')) n++; } return n; }""")
+    bak('afişi çıkan sergi o cuma açılıyor', r == 12, r)
+
     # --- temizlenen Kaan mal teklif etmez
     pg = uret
     d = pg.evaluate("() => { const s = ADX.yeniOyun(7, 'alkol'); s.kaanAyik = true; return [0, 4].map((n) => { s.seri = n; return JSON.stringify(ADX.diyalogAgaci(s, 'kaan')); }); }")
