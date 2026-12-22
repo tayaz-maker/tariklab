@@ -182,7 +182,7 @@
   /* ---------- Vinyet (istek), fısıltılar, uçan sayılar ---------- */
   L.vinyet = function (istek) {
     const el = document.getElementById('vig'); if (!el) return;
-    el.style.setProperty('--vo', Math.max(0, (istek - 20) / 110).toFixed(3));
+    el.style.setProperty('--vo', Math.max(0, (istek - 58) / 70).toFixed(3)); // istek yükselmeden sahne kararmaz
     el.style.setProperty('--vb', (Math.max(0.55, 1.3 - istek / 110)).toFixed(2) + 's');
     el.classList.toggle('beat', istek >= 62);
   };

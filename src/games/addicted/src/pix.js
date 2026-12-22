@@ -270,58 +270,89 @@
   }
 
   /* ================= ARAÇLAR ================= */
-  const ARAC_BOY = { sedan: [22, 11], taksi: [22, 11], polis: [23, 11], ambulans: [26, 12], otobus: [46, 13], minibus: [28, 12], eski: [21, 11], motor: [12, 6] };
+  /* Araçlar insanlarla aynı açıdan görünür: yandan giderken yan yüzü ve tavanı, bize gelirken önü, uzaklaşırken arkası.
+     ARAC_BOY: [boy, yan yükseklik, ön genişlik, ön yükseklik] sanat pikseli. */
+  const ARAC_BOY = { sedan: [27, 15, 16, 25], taksi: [27, 17, 16, 27], polis: [27, 17, 16, 27], eski: [26, 15, 16, 25], minibus: [33, 19, 17, 29], ambulans: [33, 20, 17, 30], otobus: [58, 23, 19, 40], motor: [19, 23, 11, 25] };
+  const ARAC_RENK = { taksi: '#f2bd18', polis: '#eef1f6', ambulans: '#f4f6fa', minibus: '#ecd9a4' };
   const aracOnbellek = new Map();
-  function aracIz(tip, renk) {
-    const [L, Wd] = ARAC_BOY[tip] || ARAC_BOY.sedan;
-    const G = new Iz(L + 2, Wd + 2), n = (x, y, c) => G.n(x + 1, y + 1, c);
+  function aracYan(tip, renk) {
+    const [L, H] = ARAC_BOY[tip] || ARAC_BOY.sedan, G = new Iz(L + 2, H + 2), n = (x, y, c) => G.n(x + 1, y + 1, c), r = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) n(x + i, y + j, c); };
+    const teker = (cx, cy, b) => { for (let y = -b; y <= b; y++) for (let x = -b; x <= b; x++) { const dd = x * x + y * y; if (dd <= b * b + 1) n(cx + x, cy + y, dd <= 1 ? '#c9ccd6' : dd <= (b - 1) * (b - 1) ? '#4a4a55' : '#17171d'); } };
+    const cam = '#26405e', camI = '#7fb0d8', isikOn = [], isikArka = [];
     if (tip === 'motor') {
-      const kutu = renk || '#e8483b';
-      for (let x = 0; x <= 2; x++) { n(x, 2, '#16161c'); n(x, 3, '#16161c'); } for (let x = 9; x <= 11; x++) { n(x, 2, '#16161c'); n(x, 3, '#16161c'); }
-      for (let x = 3; x <= 9; x++) { n(x, 2, '#3a3a44'); n(x, 3, '#2a2a33'); }
-      for (let y = 0; y <= 5; y++) for (let x = 0; x <= 3; x++) n(x, y, x === 3 || y === 5 ? gol(kutu, 0.3) : y === 0 ? isk(kutu, 0.25) : kutu);
-      n(5, 1, '#3a3f55'); n(6, 1, '#3a3f55'); n(5, 4, '#3a3f55'); n(6, 4, '#3a3f55');
-      for (let y = 1; y <= 4; y++) for (let x = 5; x <= 8; x++) if (!((y === 1 || y === 4) && (x === 5 || x === 8))) n(x, y, x >= 7 ? '#d9d6de' : '#f4f4f6');
-      n(11, 2, '#fff3c4'); n(11, 3, '#fff3c4');
-      G.hat(OUT); return G;
-    }
-    const govde = tip === 'taksi' ? '#f0c419' : tip === 'polis' || tip === 'ambulans' ? '#eef1f6' : tip === 'minibus' ? '#e9c13b' : renk || '#4a5a7a';
-    const gG = gol(govde, 0.3), gI = isk(govde, 0.22), cam = '#1c2a3c', camI = '#4d6a90';
-    for (let y = 0; y < Wd; y++) for (let x = 0; x < L; x++) {
-      if ((x === 0 || x === L - 1) && (y === 0 || y === Wd - 1)) continue;
-      n(x, y, y === 0 ? gI : y >= Wd - 2 ? gG : govde);
-    }
-    if (tip === 'otobus') {
-      for (let x = 2; x < L - 3; x++) { n(x, 1, x % 6 === 1 ? gG : cam); n(x, Wd - 2, x % 6 === 1 ? gG : cam); if (x % 6 === 3) { n(x, 1, camI); } }
-      for (let x = 3; x < L - 4; x++) for (let y = 3; y <= Wd - 4; y++) n(x, y, y === 3 ? '#f4f6f8' : '#e2e6ea');
-      for (let x = 8; x < L - 8; x += 10) { n(x, 5, '#9aa4ae'); n(x + 1, 5, '#9aa4ae'); n(x, 6, '#9aa4ae'); n(x + 1, 6, '#9aa4ae'); }
-      for (let y = 1; y < Wd - 1; y++) { n(L - 2, y, cam); n(L - 3, y, y === 2 ? camI : cam); }
-      n(L - 1, Math.floor(Wd / 2), '#ff9f3a'); n(L - 1, Math.floor(Wd / 2) - 1, '#ff9f3a');
+      const kutu = renk || '#e8483b'; teker(4, H - 4, 3); teker(14, H - 4, 3);
+      r(4, H - 7, 10, 2, '#3a3a46'); r(6, H - 9, 6, 2, '#d8dae2'); r(12, H - 11, 2, 5, '#8a8c98'); r(12, H - 12, 3, 1, '#23232c'); // gövde, gidon
+      r(7, H - 17, 5, 8, '#2f3a55'); r(7, H - 17, 1, 8, '#445274'); r(11, H - 15, 3, 2, '#2f3a55'); r(9, H - 10, 4, 2, '#23293a'); r(11, H - 8, 2, 4, '#23293a'); // sürücü
+      r(7, H - 23, 6, 6, '#f0f1f5'); r(7, H - 23, 6, 1, '#ffffff'); r(10, H - 21, 3, 2, '#2a3a52'); // kask
+      r(0, H - 18, 7, 9, kutu); r(0, H - 18, 7, 1, isk(kutu, 0.4)); r(6, H - 17, 1, 8, gol(kutu, 0.3)); r(1, H - 14, 4, 2, '#fff4e0'); // yemek kutusu
+      isikOn.push([L - 1, H - 9]); isikArka.push([1, H - 8]);
     } else {
-      const ws = L - 8, rs = tip === 'minibus' ? 3 : 4, roofA = rs + 2, roofB = ws - 1;
-      for (let y = 2; y <= Wd - 3; y++) { n(ws, y, cam); n(ws + 1, y, cam); n(rs, y, cam); n(rs + 1, y, cam); }
-      n(ws + 1, 2, camI); n(ws, 3, camI); n(rs + 1, 2, camI);
-      for (let x = roofA; x < roofB; x++) for (let y = 2; y <= Wd - 3; y++) n(x, y, y === 2 ? isk(govde, 0.32) : y === Wd - 3 ? gol(govde, 0.15) : isk(govde, 0.1));
-      if (tip === 'minibus') for (let x = roofA; x < roofB; x += 4) { n(x, 1, cam); n(x + 1, 1, cam); n(x, Wd - 2, cam); n(x + 1, Wd - 2, cam); }
-      if (tip === 'taksi') { const m = Math.floor((roofA + roofB) / 2), c = Math.floor(Wd / 2); n(m - 1, c - 1, '#1a1a1a'); n(m, c - 1, '#fff3a0'); n(m + 1, c - 1, '#1a1a1a'); n(m - 1, c, '#1a1a1a'); n(m, c, '#fff3a0'); n(m + 1, c, '#1a1a1a'); for (let x = 3; x < L - 3; x += 2) { n(x, Wd - 2, x % 4 === 1 ? '#1a1a1a' : '#f0c419'); } }
-      if (tip === 'polis') { for (let x = 1; x < L - 1; x++) { n(x, 1, '#2350b0'); n(x, Wd - 2, '#2350b0'); } const m = Math.floor((roofA + roofB) / 2); for (let y = 2; y <= Wd - 3; y++) n(m, y, '#1c1c24'); }
-      if (tip === 'ambulans') { for (let x = 1; x < L - 1; x++) n(x, Math.floor(Wd / 2), '#d8302f'); const m = Math.floor((roofA + roofB) / 2), c = Math.floor(Wd / 2); for (let i = -2; i <= 2; i++) { n(m + i, c, '#d8302f'); n(m, c + i, '#d8302f'); } }
-      if (tip === 'eski') { for (let y = 1; y < Wd - 1; y++) { n(0, y, '#b8b8c0'); n(L - 1, y, '#c8c8d0'); } }
+      const gv = ARAC_RENK[tip] || renk || '#4a5a7a', gI = isk(gv, 0.35), gG = gol(gv, 0.3), gK = gol(gv, 0.5);
+      const kutuTip = tip === 'minibus' || tip === 'ambulans' || tip === 'otobus', ust = tip === 'taksi' || tip === 'polis' || tip === 'ambulans' ? 2 : 0, tb = H - 3;
+      if (tip === 'otobus') {
+        r(0, 1, L, tb - 1, gv); r(1, 0, L - 2, 3, '#f2f5f8'); r(1, 0, L - 2, 1, '#ffffff'); r(0, 3, L, 1, gI);
+        r(2, 5, L - 4, 7, cam); for (let x = 2; x < L - 3; x += 8) { r(x + 6, 5, 2, 7, gG); r(x + 1, 6, 1, 3, camI); r(x + 2, 6, 1, 2, camI); }
+        for (const x of [14, 38]) { r(x, 5, 8, tb - 6, gK); r(x + 1, 6, 3, tb - 8, camI); r(x + 4, 6, 3, tb - 8, '#5f94c0'); } // kapılar
+        r(0, 13, L, 2, '#f2f5f8'); r(0, tb - 1, L, 1, gK); r(L - 8, 3, 7, 2, '#ffb03a'); teker(9, H - 4, 3); teker(L - 10, H - 4, 3);
+      } else if (kutuTip) {
+        r(0, ust + 1, L - 2, tb - ust - 1, gv); r(L - 2, ust + 6, 2, tb - ust - 6, gv); r(1, ust, L - 5, 2, gI); r(1, ust, L - 5, 1, '#ffffff');
+        if (tip === 'minibus') { r(2, ust + 4, L - 6, 5, cam); for (const x of [8, 15, 22]) r(x, ust + 4, 2, 5, gG); for (const x of [3, 10, 17, 24]) { n(x, ust + 5, camI); n(x + 1, ust + 5, camI); n(x, ust + 6, camI); } r(0, ust + 10, L, 2, '#c8483c'); }
+        else { r(L - 10, ust + 4, 8, 5, cam); n(L - 8, ust + 5, camI); n(L - 7, ust + 5, camI); r(0, ust + 10, L, 2, '#d8302f'); r(6, ust + 4, 2, 5, '#d8302f'); r(4, ust + 5, 6, 2, '#d8302f'); r(15, ust + 4, 5, 4, '#ffffff'); n(17, ust + 5, '#2350b0'); r(18, 0, 4, 2, '#3a7bff'); r(14, 0, 4, 2, '#ff2b4a'); }
+        r(0, tb - 1, L, 1, gK); teker(7, H - 4, 3); teker(L - 8, H - 4, 3);
+      } else {
+        const ka = tip === 'eski'; // kasa: tavan, cam kuşağı, omuz çizgisi, kapılar
+        r(ka ? 6 : 7, ust, 11, 1, gI); r(ka ? 5 : 6, ust + 1, 13, 2, gv); r(ka ? 5 : 6, ust + 1, 13, 1, gI);
+        for (let y = 0; y < 4; y++) { const sol = (ka ? 5 : 6) - Math.floor(y / 2), sag = (ka ? 19 : 19) + Math.floor(y * 0.8); for (let x = sol; x < sag; x++) n(x, ust + 3 + y, x === sol || x === sag - 1 || x === 12 ? gG : cam); }
+        for (const x of [ka ? 7 : 8, 14]) { n(x, ust + 3, camI); n(x + 1, ust + 3, camI); n(x, ust + 4, camI); }
+        r(0, ust + 7, L, tb - ust - 7, gv); r(1, ust + 6, 4, 1, gI); r(21, ust + 6, L - 23, 1, gI); r(0, ust + 7, L, 1, gI); r(0, tb - 2, L, 2, gG); r(12, ust + 8, 1, 4, gG); n(10, ust + 8, gK); n(18, ust + 8, gK);
+        r(0, tb - 1, L, 1, '#23232c'); if (ka) { r(0, tb - 1, 3, 1, '#c8c8d0'); r(L - 3, tb - 1, 3, 1, '#c8c8d0'); }
+        if (tip === 'taksi') { r(9, 0, 7, 2, '#1c1c22'); r(10, 0, 5, 1, '#fff3a0'); for (let x = 0; x < L; x += 2) { n(x, ust + 9, '#1c1c22'); n(x + 1, ust + 10, '#1c1c22'); } }
+        if (tip === 'polis') { r(9, 0, 4, 2, '#3a7bff'); r(13, 0, 4, 2, '#ff2b4a'); r(0, ust + 9, L, 2, '#2350b0'); }
+        teker(6, H - 4, 3); teker(L - 7, H - 4, 3);
+      }
+      const ly = kutuTip ? tb - 5 : ust + 8; r(L - 2, ly, 2, 2, '#fff6d0'); r(0, ly, 2, 2, '#d8303a'); isikOn.push([L, ly + 1]); isikArka.push([1, ly + 1]);
     }
-    for (const x of [3, 4, L - 6, L - 5]) { n(x, 0, '#121218'); n(x, Wd - 1, '#121218'); }
-    n(L - 1, 1, '#fff6d0'); n(L - 1, Wd - 2, '#fff6d0'); n(0, 1, '#b3202b'); n(0, Wd - 2, '#b3202b');
-    G.hat(OUT);
-    return G;
+    G.hat(OUT); const c = G.tuval(); c.on = isikOn; c.arka = isikArka; return c;
+  }
+  function aracDik(tip, renk, on) {
+    const [, , W, H] = ARAC_BOY[tip] || ARAC_BOY.sedan, G = new Iz(W + 2, H + 2), n = (x, y, c) => G.n(x + 1, y + 1, c), r = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) n(x + i, y + j, c); };
+    const cam = '#26405e', camI = '#7fb0d8'; let isik = [];
+    if (tip === 'motor') {
+      const kutu = renk || '#e8483b', o = Math.floor(W / 2);
+      r(o - 1, H - 7, 3, 7, '#17171d'); r(o, H - 6, 1, 5, '#4a4a55'); r(o - 3, H - 11, 7, 4, on ? '#d8dae2' : '#3a3a46'); r(0, H - 13, W, 1, '#23232c');
+      r(o - 3, H - 19, 7, 8, '#2f3a55'); r(o - 3, H - 19, 1, 8, '#445274');
+      if (on) { r(o - 3, 0, 7, 7, '#f0f1f5'); r(o - 2, 2, 5, 3, '#2a3a52'); n(o - 1, 2, camI); isik = [[o + 1, H - 9]]; r(o - 1, H - 10, 3, 2, '#fff6d0'); }
+      else { r(o - 3, 0, 7, 6, '#f0f1f5'); r(o - 4, H - 19, 9, 10, kutu); r(o - 4, H - 19, 9, 1, isk(kutu, 0.4)); r(o - 2, H - 15, 5, 3, '#fff4e0'); isik = [[o + 1, H - 8]]; r(o - 1, H - 9, 3, 1, '#d8303a'); }
+    } else {
+      const gv = ARAC_RENK[tip] || renk || '#4a5a7a', gI = isk(gv, 0.35), gG = gol(gv, 0.3), gK = gol(gv, 0.5), kutuTip = tip === 'minibus' || tip === 'ambulans' || tip === 'otobus', ust = tip === 'taksi' || tip === 'polis' || tip === 'ambulans' ? 2 : 0;
+      r(0, H - 4, 4, 4, '#17171d'); r(W - 4, H - 4, 4, 4, '#17171d'); // tekerler
+      const tabanY = H - 3;
+      if (kutuTip) { // uzun tavan, dik burun
+        const yuz = tip === 'otobus' ? 15 : 13, ty = tabanY - yuz; r(0, ust, W, tabanY - ust, gv); r(1, ust, W - 2, ty - ust, tip === 'otobus' ? '#f2f5f8' : gI); r(0, ust, 1, ty - ust, gG); r(W - 1, ust, 1, ty - ust, gG);
+        if (tip === 'otobus') { for (const y of [6, 15]) { r(5, y, W - 10, 5, '#c3ccd8'); r(6, y + 1, W - 12, 3, '#9aa6b6'); } } else for (let y = ust + 3; y < ty - 1; y += 4) r(3, y, W - 6, 1, gG);
+        r(0, ty, W, 1, gK); r(1, ty + 2, W - 2, 6, cam); for (let i = 0; i < 4; i++) { n(3 + i, ty + 6 - i, camI); n(4 + i, ty + 6 - i, camI); }
+        if (tip === 'otobus') r(3, ty + 1, W - 6, 2, on ? '#ffb03a' : gK); if (tip === 'minibus') r(0, tabanY - 5, W, 1, '#c8483c'); if (tip === 'ambulans') { r(0, tabanY - 5, W, 1, '#d8302f'); const o = Math.floor(W / 2), cy = ust + 6; r(o - 3, cy - 1, 7, 3, '#d8302f'); r(o - 1, cy - 3, 3, 7, '#d8302f'); r(o - 4, 0, 4, 2, '#ff2b4a'); r(o + 1, 0, 4, 2, '#3a7bff'); }
+      } else { // bagaj ya da kaput, cam, tavan, cam, burun
+        r(1, ust, W - 2, tabanY - ust, gv); r(0, ust + 3, W, tabanY - ust - 3, gv); r(1, ust, W - 2, 1, gI);
+        r(2, ust + 3, W - 4, 2, cam); r(2, ust + 5, W - 4, 7, gI); r(2, ust + 11, W - 4, 1, gG); r(1, ust + 5, 1, 7, gG); r(W - 2, ust + 5, 1, 7, gG);
+        r(1, ust + 12, W - 2, 4, cam); r(0, ust + 12, 1, 4, gG); r(W - 1, ust + 12, 1, 4, gG); for (let i = 0; i < 3; i++) { n(3 + i, ust + 15 - i, camI); n(4 + i, ust + 15 - i, camI); }
+        r(0, ust + 16, W, 1, gI); r(1, ust + 17, W - 2, 2, on ? isk(gv, 0.18) : gv);
+        const o = Math.floor(W / 2); if (tip === 'taksi') { r(o - 4, ust + 6, 8, 4, '#1c1c22'); r(o - 3, ust + 7, 6, 2, '#fff3a0'); } if (tip === 'polis') { r(o - 4, ust + 7, 4, 2, '#ff2b4a'); r(o, ust + 7, 4, 2, '#3a7bff'); r(0, ust + 19, W, 1, '#2350b0'); }
+      }
+      r(0, tabanY - 1, W, 1, gK); r(4, tabanY - 1, W - 8, 2, '#23232c');
+      if (on) { r(1, tabanY - 4, 3, 2, '#fff6d0'); r(W - 4, tabanY - 4, 3, 2, '#fff6d0'); r(5, tabanY - 4, W - 10, 2, '#23232c'); } else { r(0, tabanY - 4, 3, 2, '#d8303a'); r(W - 3, tabanY - 4, 3, 2, '#d8303a'); r(5, tabanY - 3, W - 10, 2, '#f4f6fa'); }
+      isik = [[2, tabanY - 2], [W - 2, tabanY - 2]];
+    }
+    G.hat(OUT); const c = G.tuval(); c.on = on ? isik : []; c.arka = on ? [] : isik; return c;
   }
   function aracSprite(tip, renk, yon) {
     const k = tip + '|' + renk + '|' + yon;
     if (aracOnbellek.has(k)) return aracOnbellek.get(k);
-    const taban = aracIz(tip, renk).tuval();
-    let c = taban;
-    if (yon !== 'sag') {
-      c = document.createElement('canvas'); const g = c.getContext('2d');
-      if (yon === 'sol') { c.width = taban.width; c.height = taban.height; g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(taban, 0, 0); }
-      else { c.width = taban.height; c.height = taban.width; g.translate(c.width / 2, c.height / 2); g.rotate(yon === 'asagi' ? Math.PI / 2 : -Math.PI / 2); g.drawImage(taban, -taban.width / 2, -taban.height / 2); }
+    let c;
+    if (yon === 'asagi' || yon === 'yukari') c = aracDik(tip, renk, yon === 'asagi');
+    else {
+      c = aracYan(tip, renk);
+      if (yon === 'sol') { const t = c; c = document.createElement('canvas'); c.width = t.width; c.height = t.height; const g = c.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(t, 0, 0); const cev = (L) => L.map(([x, y]) => [t.width - 1 - x, y]); c.on = cev(t.on); c.arka = cev(t.arka); }
     }
     aracOnbellek.set(k, c);
     return c;
@@ -445,7 +476,8 @@
       if (tip === 'cicek' && v > 0.55 && R(x * 3.7 + y * 9.1 + tohum) > 0.82) G.n(x, y, R(x + y) > 0.5 ? '#f6b8d0' : '#f28ab0');
     }
     G.hat(tip === 'servi' ? '#0b1d12' : '#10241a');
-    const c = G.tuval(); agacOnbellek.set(k, c); return c;
+    const c = G.tuval(); c.dip = h - 1; while (c.dip > 0 && !G.c.slice(c.dip * w, c.dip * w + w).some(Boolean)) c.dip--; // tacın en alt satırı: gövde buna değer
+    agacOnbellek.set(k, c); return c;
   }
 
   /* ================= PİKSEL FONT ================= */
