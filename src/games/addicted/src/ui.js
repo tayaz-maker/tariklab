@@ -464,7 +464,7 @@
     const ov = $('#ov');
     ov.innerHTML = `<div class="modal ${wide ? 'wide' : 'vn'}" role="dialog" aria-modal="true">${html}</div>`;
     const sahAcik = !!(sah && SH && SH.ac(sah.ad, sah)); if (!sahAcik && SH) SH.kapat();
-    if (sahAcik) { const tt = $('#toast'); if (tt.classList.contains('on')) { tt.classList.remove('on'); if (toastSon) toastKuyruk.push(toastSon); } }
+    if (sahAcik || $('.kartw')) { const tt = $('#toast'); if (tt.classList.contains('on')) { tt.classList.remove('on'); if (toastSon) toastKuyruk.push(toastSon); } }
     ov.classList.remove('duel'); ov.classList.add('on'); ov.classList.toggle('sah', sahAcik); ov.classList.toggle('mid', !!wide);
     const gec = sahAcik && sah.gecik && !SH.azHareket(); ov.classList.toggle('gecik', !!gec); if (gec) { ov.style.setProperty('--gc', sah.gecik + 's'); const hz = (e) => { if (e.target.closest && e.target.closest('.modal')) return; ov.classList.remove('gecik'); ov.removeEventListener('pointerdown', hz); }; ov.addEventListener('pointerdown', hz); }
     $('#drawer').classList.remove('on'); $('#tel').classList.remove('on');
@@ -504,7 +504,7 @@
   let toastT = 0, toastSon = null; const toastKuyruk = [];
   function toast(t) {
     // sahne açıkken bildirim Ses'in yüzünü kapatmasın: sıraya girer, mahalleye dönünce çıkar
-    if (SH && SH.acikMi()) { toastKuyruk.push(t); if (toastKuyruk.length > 3) toastKuyruk.shift(); return; }
+    if (SH && (SH.acikMi() || $('.kartw'))) { toastKuyruk.push(t); if (toastKuyruk.length > 3) toastKuyruk.shift(); return; }
     const el = $('#toast'); toastSon = t; el.innerHTML = dil(t); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => { el.classList.remove('on'); toastSon = null; }, 3200);
   }
 
@@ -870,22 +870,40 @@
     m.querySelector('[data-a=kart]').onclick = () => sonucKarti(e);
     m.querySelector('[data-a=gb]').onclick = (ev) => geriBildirim(e, ev.currentTarget);
   }
-  // paylaşılabilir resim: son tablosu, otuz gecenin izi, sayılar
-  const SURUM = 'v15', ADRES = 'tariklab.com/oyna/addicted', buyukH = (t) => duzMetin(t).toLocaleUpperCase('tr-TR').replace(/[·’]/g, (x) => (x === '·' ? '.' : "'"));
+  /* ---------- paylaşım kartı ---------- */
+  const KT = window.ADX_KART, SURUM = 'v15.3', ADRES = 'tariklab.com/oyna/addicted', buyukH = (t) => duzMetin(t).toLocaleUpperCase('tr-TR').replace(/[·’]/g, (x) => (x === '·' ? '.' : "'")), kartAdres = () => buyukH(ADRES).replace(/İ/g, 'I');
+  // son tablosu, otuz gecenin izi, sayılar
   function sonucKarti(e) {
-    const W = 216, H = 270, K = 5, c = SH.tuval(W, H), g = c.getContext('2d'); g.imageSmoothingEnabled = false; const P = SH.boya(g), n = e.sayilar, ad = buyukH(e.baslik);
-    g.drawImage(SH.resim('son', W, 118, { ...SH.veri({}), yazi: null, bolum: null }, 6), 0, 0); P.gec(0, 118, W, H - 118, '#0c0620', '#1c1038'); P.r(0, 118, W, 1, '#a678ff'); P.r(0, 119, W, 1, '#3a2468');
-    const k = Math.min(2, SH.sigdir(ad, W)); SH.buyuk(g, ad, W / 2, 120 + (2 - k) * 6, k, '#fff2dc', '#3a1040'); SH.yaziOrta(g, buyukH(`${e.gun}. gün - ${md().ad}`), W / 2, 151, '#c8b0f0', '#080412', 34);
-    const G = S.geceler || [], R0 = { d: '#6fe0a0', k: '#ffb547', u: '#ff5a7a' }, gy = 162; for (let i = 0; i < 30; i++) { const x = W / 2 - 15 * 6.6 + (i % 15) * 13.2, y = gy + Math.floor(i / 15) * 13; P.kutu(x + 1, y, 11, 11, G[i] ? R0[G[i]] || '#4a3a7a' : '#241640', '#080412'); }
-    [['DİRENDİ', n.diren, '#6fe0a0'], ['KULLANDI', n.kullanim, '#ff5a7a'], ['KAYDI', n.kayma, '#ffb547'], ['YALAN', n.yalan, '#c8b0f0']].forEach(([t, v, r], i) => { const x = W / 2 - 78 + i * 52; SH.buyuk(g, String(v), x, 187, 2, r, '#080412'); PXR.yaz(g, t, Math.round(x - PXR.yaziGenislik(t, true) / 2), 212, '#a898d0', true); });
-    SH.logo(g, W / 2, 226, 1, 3.2); SH.yaziOrta(g, buyukH(ADRES).replace(/İ/g, 'I'), W / 2, 260, '#8a7ab8', '#080412', 40);
-    const b = SH.tuval(W * K, H * K), q = b.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(c, 0, 0, W * K, H * K); const url = b.toDataURL('image/png');
-    const m = modal(`<div class="kartw"><img src="${url}" alt="ADDICTED sonuç kartı: ${esc(duzMetin(e.baslik))}"><div class="gmenu"><button class="primary" data-x="paylas">Paylaş</button><a class="ghost" data-x="indir" download="addicted-sonuc.png" href="${url}">İndir</a></div>${dokunmatik() ? '<p class="kipucu">Resme basılı tutarak da kaydedebilirsin.</p>' : ''}<button class="ghost" data-x="geri">Geri</button></div>`, true);
-    m.querySelector('[data-x=geri]').onclick = sonGoster;
-    // dosya önceden hazırlanır: paylaşım penceresi dokunuşla aynı anda açılmak zorunda
-    let dosya = null; b.toBlob((bl) => { try { dosya = new File([bl], 'addicted-sonuc.png', { type: 'image/png' }); } catch (x) { /* eski tarayıcı */ } });
-    const indir = () => m.querySelector('[data-x=indir]').click();
-    m.querySelector('[data-x=paylas]').onclick = () => { const y = { files: [dosya], title: 'ADDICTED', text: `${duzMetin(e.baslik)} · ${ADRES}` }; if (dosya && navigator.canShare && navigator.canShare(y)) navigator.share(y).catch((x) => { if (!x || x.name !== 'AbortError') indir(); }); else indir(); };
+    const n = e.sayilar, ad = duzMetin(e.baslik);
+    kartAc({ dosya: 'addicted-sonuc', aciklama: `ADDICTED sonuç kartı: ${ad}`, yazi: `${ad} · ${ADRES}`, baslik: buyukH(e.baslik), alt: buyukH(`${e.gun}. gün - ${md().ad}`), kutu: S.geceler || [], adres: kartAdres(), sahne: 'son', veri: { ...SH.veri({}), yazi: null, bolum: null }, sakin: e.id === 'olum',
+      sayilar: [['DİRENDİ', n.diren, '#6fe0a0'], ['KULLANDI', n.kullanim, '#ff5a7a'], ['KAYDI', n.kayma, '#ffb547'], ['YALAN', n.yalan, '#c8b0f0']] }, sonGoster);
+  }
+  // Durağan resim (PNG) pencereyle birlikte hazırdır. Hareketlisi (GIF) düğmeye basılınca üretilir, yarıda bırakılabilir; olmazsa resim yerinde durur
+  function kartAc(v, geri) {
+    const b = KT.resim(v), url = b.toDataURL('image/png');
+    const m = modal(`<div class="kartw"><img src="${url}" alt="${esc(v.aciklama)}"><div class="kartd"><div class="gmenu"><button class="primary" data-x="paylas">Paylaş</button><a class="ghost" data-x="indir" download="${v.dosya}.png" href="${url}">İndir</a></div><div class="gifk"></div>${dokunmatik() ? '<p class="kipucu">Resme basılı tutarak da kaydedebilirsin.</p>' : ''}<button class="ghost" data-x="geri">Geri</button></div></div>`, true);
+    const $k = (a) => m.querySelector(`[data-x=${a}]`), kutu = m.querySelector('.gifk'), img = m.querySelector('img'); let is = null, gUrl = '';
+    const dosyaYap = (bl, ad) => { try { return new File([bl], ad, { type: bl.type }); } catch (x) { return null; } }; // eski tarayıcı
+    // dosya önceden hazırlanır: paylaşım penceresi dokunuşla aynı anda açılmak zorunda. Paylaşım yoksa ya da olmazsa indirilir
+    const paket = (f) => ({ files: [f], title: 'ADDICTED', text: v.yazi }), olur = (f) => { try { return !!(f && navigator.canShare && navigator.canShare(paket(f))); } catch (x) { return false; } };
+    const paylas = (f, indir) => { if (olur(f)) navigator.share(paket(f)).catch((x) => { if (!x || x.name !== 'AbortError') indir(); }); else indir(); };
+    let png = null; b.toBlob((bl) => { png = bl && dosyaYap(bl, v.dosya + '.png'); });
+    $k('paylas').onclick = () => paylas(png, () => $k('indir').click());
+    const birak = () => { if (is) is.dur(); is = null; };
+    $k('geri').onclick = () => { birak(); if (gUrl) URL.revokeObjectURL(gUrl); geri(); };
+    const bosta = (not, ad) => { kutu.className = 'gifk'; kutu.innerHTML = `${not ? `<p class="kipucu" role="status">${not}</p>` : ''}<button class="ghost" data-x="gif">${ad || 'GIF olarak paylaş / indir'}</button>`; $k('gif').onclick = uret; };
+    function uret() {
+      kutu.className = 'gifk is'; kutu.innerHTML = '<div class="gifb" role="progressbar" aria-label="GIF hazırlanıyor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><span>GIF hazırlanıyor %0</span></div><button class="ghost" data-x="vazgec">Vazgeç</button>';
+      const cb = kutu.firstChild; let en = 0;
+      const bu = is = KT.gif(v, (u) => { const y = Math.min(99, Math.floor(u * 100)); if (!m.isConnected) bu.dur(); if (y <= en) return; en = y; cb.firstChild.style.width = y + '%'; cb.lastChild.textContent = `GIF hazırlanıyor %${y}`; cb.setAttribute('aria-valuenow', y); });
+      $k('vazgec').onclick = () => { birak(); bosta(); $k('gif').focus(); }; $k('vazgec').focus();
+      bu.soz.then((r) => {
+        if (is !== bu) return; is = null; const f = dosyaYap(r.blob, v.dosya + '.gif'), p = olur(f); gUrl = URL.createObjectURL(r.blob); if (!SH.azHareket()) img.src = gUrl;
+        kutu.className = 'gifk'; kutu.innerHTML = `<p class="kipucu" role="status">Hareketli kart hazır: ${(r.blob.size / 1e6).toFixed(1).replace('.', ',')} MB${p ? '' : '. İndirip gönderebilirsin.'}</p><div class="gmenu${p ? '' : ' tek'}">${p ? '<button class="primary" data-x="gpaylas">GIF\'i paylaş</button>' : ''}<a class="${p ? 'ghost' : 'primary'}" data-x="gindir" download="${v.dosya}.gif" href="${gUrl}">GIF'i indir</a></div>`;
+        $k('paylas').textContent = 'Resmi paylaş'; $k('paylas').className = 'ghost'; $k('indir').textContent = 'Resmi indir'; if (p) $k('gpaylas').onclick = () => paylas(f, () => $k('gindir').click()); $k(p ? 'gpaylas' : 'gindir').focus();
+      }, () => { if (is !== bu) return; is = null; bosta('GIF bu cihazda üretilemedi. Resim olarak paylaşabilirsin.', 'GIF için yeniden dene'); });
+    }
+    bosta();
   }
   function geriBildirim(e, bt) {
     const q = S.duello || { n: 0, top: 0, atla: 0, vurus: 0 }, n = e.sayilar, t = [`ADDICTED ${SURUM} · geri bildirim`, `Son: ${duzMetin(e.baslik)} (${e.gun}. gün) · ${md().ad} · ${window.innerWidth}x${window.innerHeight}${dokunmatik() ? ' dokunmatik' : ''}`, `Direnilen ${n.diren} · kullanılan ${n.kullanim} · kayma ${n.kayma} · yalan ${n.yalan}`, `Düello: ${q.n} oynandı${q.n ? `, ortalama x${(q.top / q.n).toFixed(2)}, ${(q.vurus / q.n).toFixed(1)} isabet` : ''} · ${q.atla} atlandı${depo('addicted_sakin') === '1' ? ' · sakin mod' : ''}`, '', 'En iyi an: ', 'Sıkıldığım yer: ', 'Anlamadığım şey: ', 'Bir şeyi değiştirsem: '].join('\n');
@@ -955,16 +973,21 @@
     document.body.classList.remove('giris'); WD.sinema(false);
     const L = A.BAHANELER.map((b) => ({ id: b.id, soz: SOZ_DUZ(b.soz) })), ilk = L[Math.floor(Math.random() * L.length)], MD = Object.keys(DL.TANE), sec1 = () => MD[Math.floor(Math.random() * MD.length)], R = rekorOku(), dk = dokunmatik(); let md2 = sec1();
     const D = DL.kur({ sonsuz: L, bahane: ilk.id, soz: ilk.soz, zor: 30, madde: md2, sakin: depo('addicted_sakin') === '1' }), hx = (k) => PXR.hex(...SH.sesRenk(k));
+    const sah = (ek) => ({ ad: 'duello', anahtar: Math.random(), D, hava: 'acik', madde: md2, renk: SH.sesRenk(md2), hex: hx(md2), cevaplar: ['HAYIR.', 'BU GECE DEĞİL.', 'GEÇECEK.', 'BURADAYIM.'], cevN: -1, baslaYazi: dk ? 'DOKUN VE BAŞLA' : 'TIKLA YA DA OKA BAS', yardim: ['SONSUZ GECE', 'SÖZLERDEN KAÇ', 'ÜÇ NEFES = CEVABIN'], ...ek });
     const m = modal(`<div class="mg dl"><div class="dlm"><h2>Sonsuz gece</h2><div class="sub">Dört canın var, her dalga biraz daha sert. İki cevap bir can geri verir.${R.skor ? ` Rekorun <b>${R.skor}</b>, ${R.dalga}. dalga.` : ''}</div></div>
-      <div class="dlt"><button class="ghost" id="sakin" aria-pressed="${D.sakin}">Sakin: ${D.sakin ? 'açık' : 'kapalı'}</button><button class="ghost" id="skip">Bırak</button></div></div>`, false,
-    { ad: 'duello', anahtar: Math.random(), D, hava: 'acik', madde: md2, renk: SH.sesRenk(md2), hex: hx(md2), cevaplar: ['HAYIR.', 'BU GECE DEĞİL.', 'GEÇECEK.', 'BURADAYIM.'], cevN: -1, baslaYazi: dk ? 'DOKUN VE BAŞLA' : 'TIKLA YA DA OKA BAS', yardim: ['SONSUZ GECE', 'SÖZLERDEN KAÇ', 'ÜÇ NEFES = CEVABIN'] });
+      <div class="dlt"><button class="ghost" id="sakin" aria-pressed="${D.sakin}">Sakin: ${D.sakin ? 'açık' : 'kapalı'}</button><button class="ghost" id="skip">Bırak</button></div></div>`, false, sah());
     $('#ov').classList.add('duel'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    const d = SH.veri({}); let bitmis = false; const temizle = isikGirisi(D, d, () => { if (!bitmis) d.basladi = true; });
-    d.olayFn = (e) => { dueloTitret(e); if (e.ad === 'faz') { md2 = sec1(); D.madde = md2; d.renk = SH.sesRenk(md2); d.hex = hx(md2); } if (e.ad === 'bitti') setTimeout(bitir, 1200); };
+    const d = SH.veri({}), iz = [hx(md2)]; let bitmis = false; const temizle = isikGirisi(D, d, () => { if (!bitmis) d.basladi = true; });
+    d.olayFn = (e) => { dueloTitret(e); if (e.ad === 'faz') { md2 = sec1(); D.madde = md2; d.renk = SH.sesRenk(md2); d.hex = hx(md2); iz.push(d.hex); } if (e.ad === 'bitti') setTimeout(bitir, 1200); };
     function bitir() {
       if (bitmis) return; bitmis = true; temizle(); D.bitti = true; D.M.length = 0; D.N.length = 0; const yeni = D.skor > (R.skor || 0); if (yeni) depo('addicted_rekor', JSON.stringify({ skor: D.skor, dalga: D.faz + 1, sure: Math.floor(D.t) }));
-      m.innerHTML = `<h2>Sonsuz gece</h2><div class="res ${yeni ? 'up' : ''}">${D.skor}</div><p style="text-align:center">${Math.floor(D.t)} saniye · ${D.faz + 1}. dalga · ${D.cevap} cevap${yeni ? '<br><b>Yeni rekor.</b>' : R.skor ? `<br>Rekorun ${R.skor}.` : ''}${basarimSatir(basarimKontrol())}</p><div class="gmenu"><button class="primary" data-x="yine">Bir daha</button><button class="ghost" data-x="geri">Menü</button></div>`;
-      m.querySelector('[data-x=yine]').onclick = sonsuzGece; m.querySelector('[data-x=geri]').onclick = giris;
+      const ic = `<h2>Sonsuz gece</h2><div class="res ${yeni ? 'up' : ''}">${D.skor}</div><p style="text-align:center">${Math.floor(D.t)} saniye · ${D.faz + 1}. dalga · ${D.cevap} cevap${yeni ? '<br><b>Yeni rekor.</b>' : R.skor ? `<br>Rekorun ${R.skor}.` : ''}${basarimSatir(basarimKontrol())}</p><div class="gmenu"><button class="primary" data-x="yine">Bir daha</button><button class="ghost" data-x="geri">Menü</button>${D.skor ? `<button class="ghost genis" data-x="kart">${yeni ? 'Rekor kartı' : 'Bu gecenin kartı'}</button>` : ''}</div>`;
+      const goster = (p) => {
+        p.innerHTML = ic; p.querySelector('[data-x=yine]').onclick = sonsuzGece; p.querySelector('[data-x=geri]').onclick = giris; const kb = p.querySelector('[data-x=kart]');
+        if (kb) kb.onclick = () => kartAc({ dosya: 'addicted-sonsuz-gece', aciklama: `ADDICTED Sonsuz gece kartı: ${D.skor} puan`, yazi: `Sonsuz gece: ${D.skor} puan, ${D.faz + 1}. dalga · ${ADRES}`, baslik: `${D.skor} PUAN`, alt: yeni ? 'SONSUZ GECE - YENİ REKOR' : 'SONSUZ GECE', kutu: iz, adres: kartAdres(), sahne: 'rekor', veri: { hex: hx(md2), renk: SH.sesRenk(md2) },
+          sayilar: [['DALGA', D.faz + 1, '#c8b0f0'], ['SANİYE', Math.floor(D.t), '#ffb547'], ['NEFES', D.toplam, '#8ff6ff'], ['CEVAP', D.cevap, '#6fe0a0']] }, () => goster(modal('', false, sah({ basladi: true }))));
+      };
+      goster(m);
     }
     m.querySelector('#skip').onclick = bitir; m.querySelector('#sakin').onclick = sakinDugme(D);
   }
