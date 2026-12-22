@@ -2419,6 +2419,16 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `hanedanian-ui.test.mjs` (rules), `hanedanian-browser.mjs` (a real tap: nothing stays lit, a trembling finger still picks the province). Only a phone can confirm the grey flash, the long press and the feel of the press.
 - Native follow-up: no.
 
+## 2026-12-23 — HANEDANIAN: five short scenes
+
+- **What:** the year that passes (light goes over the country, the year is named), a province that changes hands (the new colour spreads from the side it was taken from to its town), a death (the card loses its colour and sinks, the family closes the gap), a crown that leaves the old head and lands on the new one, and the Kurultai (every vote travels to the Altın Otağ and is counted).
+- **Nobody waits:** the screen is final the moment a button is pressed and the scene plays over it; only the next window waits for the end. Any touch or key ends the scene and still does its work. If a window was due, that same touch presses nothing in it.
+- **Cost:** no library. On the page only `transform` and `opacity` move; on the map the new country is painted once, off screen, and uncovered. At a processor four times slower the middle frame stays at 16.7 ms.
+- **Reduced motion:** no scene at all, windows open at once.
+- **Unchanged:** rules, texts, saves. The old year banner is gone.
+- **Proof:** `hanedanian-ui.test.mjs` (kinds of movement), `hanedanian-browser.mjs` (each scene moves, costs at most three paintings of the map, ends at a touch; fast taps on "End the year" lose nothing; reduced motion).
+- Native follow-up: no.
+
 ## 2026-12-22 — ADDICTED source added to the repository
 
 - **What:** the game source, build script, simulator, tests and audit tools now live in `src/games/addicted/`. Until now only the built file `public/games/addicted/index.html` was here.
