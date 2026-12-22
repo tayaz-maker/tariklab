@@ -21,7 +21,14 @@ Real substance names and street slang appear; dosing, use methods and supply inf
 
 ## Technical
 
-- One self-contained offline HTML page (no remote scripts, styles or network calls). Source is built outside this repo into the single file.
+- One self-contained offline HTML page (no remote scripts, styles or network calls).
+- Source: `src/games/addicted/` (`src/` game modules, `build.py`, `sim/` balance simulator, `test/` fuzz and browser scripts, `araclar/` content audit and balance tools). It is excluded from `tsc` and ESLint and is never served.
+- Build: `SESSIZ=1 python3 src/games/addicted/build.py` writes `src/games/addicted/dist/index.html` (git-ignored). Check it with `cmp src/games/addicted/dist/index.html public/games/addicted/index.html`, which must print nothing. To publish a change, edit the source, build, then copy the output over the public file; never edit the public file by hand.
+- All checks in one command: `python3 src/games/addicted/test/hepsi.py`. It builds both variants, compares the site build with the published file, then runs the content audit, 440 random games, old-save continuation and 30 browser runs (about 17 minutes; `--hizli` skips the browser and takes seconds). Browser runs need Python Playwright and Chrome; set `CHROME` if it is not `/usr/bin/google-chrome`.
+- Balance tools: `sim/sim.js`, `araclar/egri.js` (day-by-day tension), `araclar/sinav.js` (trial nights), `araclar/tekrar.js` (event repetition), `araclar/hikaye.js` (story steps), `araclar/iz.js` (one game day by day). Text tools: `araclar/metin.js`, `araclar/sozluk.js`.
+- Before changing the save format, run `araclar/eskikayit.js` with the previous engine; the file header shows how.
+- Standalone offline copy: `python3 src/games/addicted/build.py` (without `SESSIZ`) writes `dist/ADDICTED.html`, the same game with vibration. It is for personal use and must never go under `public/`. Its vibration block lives in `docs/addicted/cevrimdisi/live-titresim.js`, outside the shipped trees that `scripts/silence.test.mjs` guards.
+- Screenshots: `src/games/addicted/ekran/` holds 112 development screenshots as lossless WebP. New runs of the browser scripts write PNG files that git ignores.
 - The TarikLab build is silent: no audio and no vibration (site policy); feedback is a light screen shake.
 - Saves: `localStorage` keys `addicted_kayit_v3`, `addicted_18`, `addicted_sert`, `addicted_titresim`, `addicted_basarim`.
 - Test: `scripts/addicted.test.mjs` (offline single file, 18+ gate and support lines, no dosing quantities).

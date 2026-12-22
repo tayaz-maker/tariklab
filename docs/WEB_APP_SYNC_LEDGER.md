@@ -2397,3 +2397,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** game rules, save format and version, save slots, drawing order on fast browsers.
 - **Proof:** `scripts/fetret-kayit-tasi.test.mjs`, `scripts/fetret-kayit-tasi-browser.mjs` (Chromium in CI through `fetret-browser.mjs`; WebKit with `--motor webkit`), slow-browser case in `scripts/fetret-harita-tuval-browser.mjs`.
 - Native follow-up: yes, if FETRET gets a standalone build (code import and export).
+
+## 2026-12-22 — ADDICTED source added to the repository
+
+- **What:** the game source, build script, simulator, tests and audit tools now live in `src/games/addicted/`. Until now only the built file `public/games/addicted/index.html` was here.
+- **Unchanged:** the published game. `SESSIZ=1 python3 src/games/addicted/build.py` gives a file byte-identical to `public/games/addicted/index.html` and to the live page.
+- **Offline copy:** `python3 src/games/addicted/build.py` without `SESSIZ` builds the standalone copy with vibration. Its vibration block is kept in `docs/addicted/cevrimdisi/`, outside every shipped tree; the site stays silent.
+- **Screenshots:** 112 development screenshots in `src/games/addicted/ekran/` as lossless WebP (104 MB of PNG became 52 MB, pixels verified identical). Three were retaken with a neutral character name.
+- **Left out:** build output. Machine-specific paths in the test tools became relative.
+- **Config:** the folder is excluded from `tsc` and ESLint so the source stays byte-for-byte.
+- Native follow-up: no.

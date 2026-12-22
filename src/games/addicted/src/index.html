@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ADDICTED · TarikLab</title>
+<meta name="description" content="ADDICTED: 30 günlük bağımlılık simülasyonu. Direnecek misin, yoksa maskeni mi koruyacaksın?">
+<meta name="theme-color" content="#0b0816">
+<style>/*CSS*/</style>
+</head>
+<body class="oyun">
+<div id="game">
+  <canvas id="world" aria-label="Mahalle haritası"></canvas>
+
+  <!-- HUD -->
+  <div class="hud hud-tl">
+    <div class="logo">ADDICTED</div>
+    <div class="hgun"><span id="day"></span><span class="mchip" id="mchip"></span></div>
+    <div class="clock" id="clock"></div>
+    <div class="phases" id="phases"></div>
+    <div class="mstrip" id="mstrip"></div>
+  </div>
+  <div class="hud hud-tr">
+    <div id="stats"></div>
+    <canvas id="mini" width="192" height="120" title="Harita ve Atlas (M)"></canvas>
+    <div id="gorevler" class="gorev"></div>
+  </div>
+  <div class="hud hud-l" id="hudl"></div>
+  <div class="hud hud-bl">
+    <div class="prompt" id="prompt"></div>
+    <div class="ticker" id="ticker"></div>
+  </div>
+  <div class="hud hud-br">
+    <button class="hb" data-a="karakter" id="karbtn" title="Karakter (C)">🧍<i id="karbadge"></i></button>
+    <button class="hb" data-a="phone" id="phonebtn" title="Telefon (P)">📱<i id="phonebadge"></i></button>
+    <button class="hb" data-a="harita" title="Harita ve Atlas (M)">🗺</button>
+    <button class="hb" data-a="drawer" title="Durum (Tab)">☰</button>
+    <button class="hb wide" id="go" title="Eve dön ve günü bitir">🌙 Günü bitir</button>
+  </div>
+  <div class="hud hud-help">WASD / oklar: yürü · tıkla: git · E: gir / konuş · M: harita · Tab: durum · P: telefon</div>
+  <button class="hb mob-e" id="mobe">E</button>
+  <div class="joy" id="joy"><i></i></div>
+
+  <!-- Bina paneli -->
+  <div class="bina" id="bina"></div>
+
+  <!-- Telefon -->
+  <div class="tel" id="tel"><div class="tel-ust"><span>Telefon</span><button data-a="phone">✕</button></div><div class="tel-ic" id="phone"></div></div>
+
+  <!-- Durum çekmecesi -->
+  <aside class="drawer" id="drawer">
+    <div class="dr-ust"><b>Durum</b><div class="tabs" id="tabs">
+      <button data-t="ben" class="on">Ben</button><button data-t="bag">Bağımlılık</button><button data-t="insan">İnsanlar</button><button data-t="ses">Ses</button><button data-t="gun">Günlük</button>
+    </div><button data-a="drawer" class="x">✕</button></div>
+    <div class="dr-ic">
+      <section data-p="ben" class="on"><div class="card rank" id="rank"></div><div class="card" id="beden"></div><div class="card goal" id="goal"></div></section>
+      <section data-p="bag"><div class="card" id="maddeler"></div><div class="card" id="atlas"></div></section>
+      <section data-p="insan"><div class="card" id="people"></div></section>
+      <section data-p="ses"><div class="card ses" id="ses"></div></section>
+      <section data-p="gun"><div class="card"><h3>Günlük</h3><div class="log" id="log"></div></div></section>
+      <div class="dr-alt"><button class="tbtn" data-a="sozluk" id="szbtn">Sözlük</button><button class="tbtn" data-a="codex">Rütbeler</button><button class="tbtn" data-a="basarim">Başarımlar</button><a class="tbtn" href="/" target="_top">← Oyunlara dön</a><button class="tbtn" data-a="help">Nasıl oynanır</button><button class="tbtn" data-a="restart">Yeni oyun</button><button class="tbtn" data-a="titresim" id="titbtn">Titreşim</button><button class="tbtn" data-a="sert" id="sertbtn">Dil: Sert (18+)</button></div>
+      <footer class="help">Bu bir oyundur. Gerçek madde adları ve sokak argosu geçer; doz, kullanım yöntemi ya da tedarik bilgisi yoktur. Bağımlılıkla ilgili ücretsiz destek: <b>115 YEDAM Danışma Hattı</b> (Yeşilay).</footer>
+    </div>
+  </aside>
+</div>
+<div class="vig" id="vig"></div>
+<div class="ov" id="ov"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>/*ENGINE*/</script>
+<script>/*LIVE*/</script>
+<script>/*WORLD*/</script>
+<script>/*UI*/</script>
+</body>
+</html>
