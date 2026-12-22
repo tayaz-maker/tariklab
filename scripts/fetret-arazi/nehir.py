@@ -30,7 +30,7 @@ num,lb,st,_=cv2.connectedComponentsWithStats(su,connectivity=8)
 kabul=np.zeros(num,bool); yokmu=[]
 for ad,(la,lo) in GOL.items():
     y,x=int((48.4-la)*500),int((lo-15)*500); r=22
-    p=lb[max(0,y-r):y+r+1,max(0,x-r):x+r+1]; u=np.unique(p[p>0]); 
+    p=lb[max(0,y-r):y+r+1,max(0,x-r):x+r+1]; u=np.unique(p[p>0])
     if len(u): u=u[np.argmax(st[u,4])]; kabul[u]=True
     else: yokmu.append(ad)
 print("bulunamayan göl",yokmu)
@@ -43,8 +43,8 @@ for b in buyuk[1:]:
 golham=(kabul[lb]).astype(np.uint8)*255
 gol=cv2.resize(golham,(W*2,H_*2),interpolation=cv2.INTER_AREA).astype(np.float32)/255 # 4 px/birim
 # Tuz Gölü: tuz çanağı (yazın çıplak): su + çıplak sınıfı birlikte
-y0,x0=int((48.4-39.15)*500),int((33.0-15)*500); t=o[y0:y0+350,x0:x0+350]; 
-tz=((t==60)|(t==80)|(t==70)).astype(np.uint8); n_,l_,s_,_=cv2.connectedComponentsWithStats(cv2.morphologyEx(tz,cv2.MORPH_OPEN,np.ones((5,5),np.uint8))); 
+y0,x0=int((48.4-39.15)*500),int((33.0-15)*500); t=o[y0:y0+350,x0:x0+350]
+tz=((t==60)|(t==80)|(t==70)).astype(np.uint8); n_,l_,s_,_=cv2.connectedComponentsWithStats(cv2.morphologyEx(tz,cv2.MORPH_OPEN,np.ones((5,5),np.uint8)))
 k_=1+np.argmax(s_[1:,4]); tuz=np.zeros_like(golham); tuz[y0:y0+350,x0:x0+350]=(l_==k_)*255
 tuz=cv2.resize(cv2.GaussianBlur(tuz,(0,0),3),(W*2,H_*2),interpolation=cv2.INTER_AREA).astype(np.float32)/255
 np.savez_compressed("goller4.npz",gol=(gol*255).astype(np.uint8),tuz=(tuz*255).astype(np.uint8)); print("tuz alanı",tuz.sum()/16)

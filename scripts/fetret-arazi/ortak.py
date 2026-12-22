@@ -75,7 +75,7 @@ def zincirler(bol):
         uclar=[p for p in adj if len(adj[p])!=2 or len(kom[p])>2]
         for p in uclar:
             while any(((p,q) if p<q else (q,p)) in kalan for q in adj[p]): Z.append((a,b,git(p)))
-        while kalan: 
+        while kalan:
             e=next(iter(kalan)); Z.append((a,b,git(e[0])))
     return ken,kom,Z
 import shapely

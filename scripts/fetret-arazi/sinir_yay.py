@@ -116,7 +116,7 @@ np.savez_compressed("etiket.npz",izin=np.array(sorted(izin)),et=et,E=E,kara=kara
 E2=E.copy()
 print("değişen kara payı", ((et!=E)&(E>0)).sum()/(E>0).sum())
 rn=np.random.default_rng(5).integers(90,235,(len(adlar)+1,3)); rn[0]=(150,110,70)
-im=rn[et].astype(np.uint8); 
+im=rn[et].astype(np.uint8)
 kn=np.zeros((H_,W),bool); kn[:,1:]|=E[:,1:]!=E[:,:-1]; kn[1:]|=E[1:]!=E[:-1]
 im[kn&(E>0)]=(0,0,255); im[nehir>0.35]=(im[nehir>0.35]*0.5+np.array([200,90,20])*0.5).astype(np.uint8)
 gol=np.clip(G(D,1)-G(D,3),-60,60)/60; im=np.clip(im*(1+0.25*gol[...,None]),0,255).astype(np.uint8)

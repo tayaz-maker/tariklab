@@ -40,7 +40,7 @@ if __name__=="__main__":
             print("deniz",yaz(o["dn"],f"{CK}/deniz.webp",80)//1024)
         if s==2:
             kr=o["kara"].astype(np.float32)/255; z=o["zem"].astype(np.float32); ag=np.where(kr>0.6,1,0).astype(np.float32); f=z*ag[...,None]; w=ag.copy(); d=f.copy()
-            for sg in (2,6,18): 
+            for sg in (2,6,18):
                 b=G(w,sg); c=G(f,sg)/np.maximum(b,1e-4)[...,None]; y=(ag<1)&(b>2e-3)&(d.sum(-1)==0); d[y]=c[y]
             d[d.sum(-1)==0]=(170,160,110); r=cv2.resize(d,(2048,1459),interpolation=cv2.INTER_AREA); print("renk",yaz(np.clip(r+.5,0,255).astype(np.uint8),f"{CK}/renk.webp",84)//1024)
         del o

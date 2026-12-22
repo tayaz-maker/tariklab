@@ -1,4 +1,4 @@
-"""6. adım: etiket ızgarasından ortak kenarlı çokgenler. Sınır yayları bir kez yumuşatılır, iki bölge aynı köşeleri paylaşır;
+"""6. adım: etiket ızgarasından ortak kenarlı çokgenler. Sınır yayları bir kez yumuşatılır, iki bölge aynı köşeleri paylaşır
 sonuçtaki komşuluk oyun verisiyle (oyun_verisi.json) karşılaştırılır.
 """
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,7 +19,7 @@ def cogunluk(L,n=2):
     for _ in range(n):
         en=np.zeros(L.shape,np.float32); y=L.copy()
         for k in range(1,len(adlar)+1):
-            m=(L==k); 
+            m=(L==k)
             if not m.any(): continue
             b=cv2.blur(m.astype(np.float32),(5,5)); s=b>en; y[s]=k; en[s]=b[s]
         L=y
@@ -117,7 +117,7 @@ def cozum(kara_g,cerceve):
     # yüz etiketi: raster çoğunluğu
     lab=[]
     for f in yuz:
-        x0,y0,x1,y1=f.bounds; 
+        x0,y0,x1,y1=f.bounds
         X=np.arange(int((x0-OX)*S),int((x1-OX)*S)+1); Y=np.arange(int((y0-OY)*S),int((y1-OY)*S)+1)
         gx,gy=np.meshgrid(X,Y); px,py=(gx.ravel()+.5)/S+OX,(gy.ravel()+.5)/S+OY
         ic=shapely.contains_xy(f.buffer(-0.15) if f.area>4 else f,px,py)
@@ -198,7 +198,7 @@ for g in('iller','ulkeler'):
     for k,v in H[g].items():
         p=pol(B[k])
         for s in('sehir','merkez','etiket'):
-            q=v.get(s); 
+            q=v.get(s)
             if q is None: continue
             q=q['nokta'] if isinstance(q,dict) else q
             if not p.contains(Point(q)): print("dışarıda",k,s,q,round(p.distance(Point(q)),2))

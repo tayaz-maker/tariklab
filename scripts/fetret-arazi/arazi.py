@@ -100,7 +100,7 @@ def nehirciz(s):
         # kaynakta ince başlar
         yolu=np.r_[0,np.cumsum(np.hypot(*np.diff(xy,axis=0).T))]; w=w*np.clip(0.35+0.65*(yolu-yolu[i0])/14,0.35,1)
         for i in range(i0,n-1,2):
-            j=min(n-1,i+2); c.set_line_width(float(w[i])); c.move_to(*xy[i].tolist()); 
+            j=min(n-1,i+2); c.set_line_width(float(w[i])); c.move_to(*xy[i].tolist())
             if j>i+1: c.line_to(*xy[i+1].tolist())
             c.line_to(*xy[j].tolist()); c.stroke()
     yz.flush(); a=np.frombuffer(yz.get_data(),np.uint8).reshape(H,yz.get_stride())[:,:W]

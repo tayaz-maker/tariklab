@@ -22,7 +22,7 @@ def yol(g,tol=0,enaz=0.25):
         if p.geom_type!='Polygon' or p.area<enaz: continue
         if tol: p=p.simplify(tol)
         for r in [p.exterior,*p.interiors]:
-            h=sade(tam(r.coords)); 
+            h=sade(tam(r.coords))
             if len(h)>2: out.append(yaz(h))
     return "".join(out)
 # kara: çerçeve içinde oyunun kıyısı, dışında Natural Earth (hafif sadeleştirilmiş)
@@ -66,7 +66,7 @@ m2=np.zeros((1140*4,1600*4),np.uint8)
 for p in shapely.get_parts(kara):
     for j,r in enumerate([p.exterior,*p.interiors]): cv2.fillPoly(m2,[((np.asarray(r.coords)-[SX,SY])*4*16-8).round().astype(np.int32)],0 if j else 1,cv2.LINE_8,4)
 gm*=cv2.erode(m2,np.ones((3,3)))
-g=Polygon(); 
+g=Polygon()
 for c in measure.find_contours(np.pad(cv2.GaussianBlur(gm,(0,0),1.3),1),0.5):
     if len(c)<10: continue
     q=Polygon(np.column_stack([(c[:,1]-0.5)/4+SX,(c[:,0]-0.5)/4+SY])).buffer(0)
@@ -87,9 +87,9 @@ for xy,q in NEH:
     while a<len(xy)-1:
         b=a+1
         while b<len(xy)-1 and k[b]==k[a]: b+=1
-        c=LineString(xy[a:b+1]).simplify(0.16); 
+        c=LineString(xy[a:b+1]).simplify(0.16)
         if c.length>0.8:
-            h=sade(tam(c.coords)); 
+            h=sade(tam(c.coords))
             if len(h)>1: sn[k[a]].append(yaz(h,False)); top+=len(h)
         a=b
 print("nehir köşe",top,[len(s) for s in sn])

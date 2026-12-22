@@ -26,7 +26,7 @@ export function readPackage(root, name) {
     repository: typeof pkg.repository === "string" ? pkg.repository : (pkg.repository?.url ?? ""),
     author: author ?? "",
     file: file ?? null,
-    text: file ? readFileSync(join(dir, file), "utf8").trim() : null,
+    text: file ? readFileSync(join(dir, file), "utf8").replace(/\r\n?/g, "\n").trim() : null,
   };
 }
 
