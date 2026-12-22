@@ -246,6 +246,7 @@ const KABA_OLC = 0.5; // kaba siyasi katmanın pikseli / harita birimi
 const HEDEF_KARE_MS = 8; // karenin ana iş parçacığı süresi (çizim + boyama + işleme) bunu aşmasın: 60 kare/sn'de pay kalır
 const EN_AZ_BUTCE_MS = 2; // aygıt ne kadar yavaş olursa olsun kare başına ayrılan çizim dilimi
 const SABIR_MS = 600; // harita dururken çizim bundan uzun sürerse dilim büyümeye başlar, bir bu kadar sonra en büyüğüdür
+const YAVAS_MS = 2500; // çizim bundan uzun sürdüyse aygıt yavaştır; sonraki çizimde sabredilmez
 const GECIKME_BUTCE_MS = 24; // geciken çizimin kare başına en büyük dilimi (50 ms'lik uzun görev olmasın)
 const EN_COK_YENI_DOSEME = 4; // bir karede en çok bu kadar yeni döşeme istenir
 const EN_COK_DPR = 3; // telefonda (3 kat yoğun ekran) yazı ve sınır keskin çizilir
@@ -2584,7 +2585,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   // Kendi işi (katman birleştirme) ağır olan tarayıcıda (Safari, eski telefon) çizimsiz kare bile 15–30 ms sürer; süre
   // çizime yazılınca dilim karede tek adıma iniyor, haritanın boyanması dakika sürüyor ve kara beyaz kalıyordu. Harita
   // dururken çizim SABIR_MS'yi aşarsa hem dilim hem de çizimsiz kareye tanınan pay büyür. gecikme: 0 (yok) – 1 (tam).
-  // Bir kez tam geciken aygıt yavaş sayılır ve bir dahaki çizimde sabredilmez; çizim yeniden çabuk bitince unutulur.
+  // Çizimi YAVAS_MS'yi aşan aygıtta bir dahaki çizimde sabredilmez; çizim yeniden çabuk bitince bu unutulur.
   let gecikme = 0;
   let bekleyisBasi = 0;
   let yavasAygit = false;
@@ -2749,7 +2750,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     if (hareketli) bekleyisBasi = t0;
     const beklenen = t0 - (bekleyisBasi ||= t0);
     gecikme = yavasAygit && !hareketli ? 1 : Math.min(1, Math.max(0, (beklenen - SABIR_MS) / SABIR_MS));
-    if (gecikme === 1) yavasAygit = true;
+    if (beklenen > YAVAS_MS) yavasAygit = true;
     const butceMs = Math.max(EN_AZ_BUTCE_MS, HEDEF_KARE_MS - tabanMs, GECIKME_BUTCE_MS * gecikme);
     const kalan = butceMs / birimMs;
     // Tanı (yalnız ölçüm betiği açar: window.__htTani = []): karede yapılan işler ve süreleri.
