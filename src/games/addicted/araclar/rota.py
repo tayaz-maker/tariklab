@@ -9,7 +9,7 @@ with sync_playwright() as p:
     while pg.locator('#ov.on').count(): pg.locator('#ov.on button').first.click(); pg.wait_for_timeout(250)
     pg.evaluate("window.__b=[]; const o=WORLD.cb.bolge; WORLD.cb.bolge=(y)=>{window.__b.push(y); o(y);}")
     for hedef in ['is','destek','park','ev','sosyal','ev','riskli','ev']:
-        pg.evaluate(f"WORLD.git('{hedef}', ()=>{{window.__v='{hedef}'}})"); 
+        pg.evaluate(f"WORLD.git('{hedef}', ()=>{{window.__v='{hedef}'}})");
         for i in range(60):
             pg.wait_for_timeout(500)
             if pg.evaluate("window.__v")==hedef: break
