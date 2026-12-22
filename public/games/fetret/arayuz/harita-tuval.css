@@ -378,6 +378,16 @@
   border: 2px solid var(--renk-sangar);
 }
 
+.ht-isaret-rozet {
+  width: 16px;
+  height: 16px;
+  margin-inline: 7px;
+  border: 1.5px solid var(--renk-kagit, #f4ead0);
+  border-radius: 50%;
+  background: var(--renk-sepya, #5a4129);
+  box-shadow: 0 0 0 1px var(--renk-murekkep);
+}
+
 /* Güç örneği: yıkama, desen ve sancak işareti küçük bir tuvalde çizilip zemine konur. */
 .ht-guc-ornek {
   flex: none;

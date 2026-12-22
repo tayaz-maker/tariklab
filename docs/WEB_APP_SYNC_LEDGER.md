@@ -2391,10 +2391,19 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Artwork:** map tiles re-baked by `scripts/fetret-harita-pisir.mjs` (2.8 MB to about 1 MB).
 - Native follow-up: yes, if FETRET gets a standalone build (map look and phone layout).
 
+## 2026-12-22 — FETRET: carry a game to another device, map colours on Safari, badges for small principalities
+
+- **What:** "Save and load" gives the running game as a short code to copy or a `.txt` file to share; the same window and the opening screen on the other device take it back. No account and no server call. The game already on that device moves to "Previous game". On browsers that deliver frames slowly (seen with WebKit) the political colours no longer starve: they come first and the drawing slice grows when the map has been still for 0.6 s. At full zoom-out, principalities whose name does not fit show a small round banner on their land.
+- **Unchanged:** game rules, save format and version, save slots, drawing order on fast browsers.
+- **Proof:** `scripts/fetret-kayit-tasi.test.mjs`, `scripts/fetret-kayit-tasi-browser.mjs` (Chromium in CI through `fetret-browser.mjs`; WebKit with `--motor webkit`), slow-browser case in `scripts/fetret-harita-tuval-browser.mjs`.
+- Native follow-up: yes, if FETRET gets a standalone build (code import and export).
+
 ## 2026-12-22 — ADDICTED source added to the repository
 
 - **What:** the game source, build script, simulator, tests and audit tools now live in `src/games/addicted/`. Until now only the built file `public/games/addicted/index.html` was here.
 - **Unchanged:** the published game. `SESSIZ=1 python3 src/games/addicted/build.py` gives a file byte-identical to `public/games/addicted/index.html` and to the live page.
-- **Left out:** the vibration block of the standalone offline copy (site silence policy), screenshots and build output. Machine-specific paths in the test tools became relative.
+- **Offline copy:** `python3 src/games/addicted/build.py` without `SESSIZ` builds the standalone copy with vibration. Its vibration block is kept in `docs/addicted/cevrimdisi/`, outside every shipped tree; the site stays silent.
+- **Screenshots:** 112 development screenshots in `src/games/addicted/ekran/` as lossless WebP (104 MB of PNG became 52 MB, pixels verified identical). Three were retaken with a neutral character name.
+- **Left out:** build output. Machine-specific paths in the test tools became relative.
 - **Config:** the folder is excluded from `tsc` and ESLint so the source stays byte-for-byte.
 - Native follow-up: no.

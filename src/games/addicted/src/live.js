@@ -175,7 +175,7 @@
      Seviye: 0 kapalı · 1 hafif · 2 güçlü. Android'de tarayıcının titreşim arayüzü; iPhone'da (iOS 18+) deneysel "switch" dokunuşu;
      hiçbiri yoksa önemli anlarda çok hafif ekran sarsıntısı. */
   /*TIT-BASLA*/
-  // Bu bölümü build.py live-sessiz.js ile doldurur.
+  // build.py doldurur: site için live-sessiz.js, çevrimdışı sürüm için docs/addicted/cevrimdisi/live-titresim.js
   /*TIT-BITIS*/
   L.ses = { acik: () => false, degistir: bos, baslat: bos, tik: () => L.titres('tik'), ping: () => L.titres('mesaj'), iyi: () => L.titres('iyi'), kotu: () => L.titres('kotu'), fisilti: bos, istek: bos };
 
