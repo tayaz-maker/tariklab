@@ -2440,6 +2440,20 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/fetret-harita-kabartma.test.mjs`, `scripts/fetret-harita-kabartma-browser.mjs` (desktop, phone, three languages, flat fallback, context loss), `scripts/fetret-harita-tuval-browser.mjs`, the FETRET browser games and the phone matrix in TR, EN and PL.
 - Native follow-up: yes, if FETRET gets a standalone build (needs WebGL2 in the web view, or it shows the flat map).
 
+## 2026-12-22 — ADDICTED v15.2: realism and consistency
+
+- **What:** a realism pass on `public/games/addicted/index.html` after the question "is it realistic enough?".
+- **Withdrawal:** each of the eleven addictions has its own calendar and day-by-day symptoms instead of one shared curve; the total load is the same, so the balance holds. Seizure warnings now come before the decision, not after the seizure.
+- **Money:** amounts are shown at the 2026 price level (start 12.000₺, monthly salary share about 30.000 to 70.000₺, simit 30₺). Engine units and saves are unchanged. Everyday items cost what they should; card interest is about 1% a week instead of 3%.
+- **Support and law:** ALO 191 (Ministry of Health, day and night) next to 112 and 115 YEDAM; a note that asking for treatment before an investigation is not punished (TCK 192/4).
+- **Consistency:** when Deniz leaves, Kaan dies or gets clean, the grocery closes, the job ends or the dealer is arrested, the texts, quests, debts, messages and map labels follow. Kaan can no longer die twice, a promise given at night holds the next evening, a slip inside an event no longer looks like a clean night, people who never had an office job are no longer "fired" in the epilogue or told about "the meeting".
+- **Calendar:** the office, the family doctor and the AMATEM clinic are closed at weekends (groups and helplines stay open), clinic appointments and check-ups land on weekdays, an announced exhibition opens on the announced Friday, a birthday is on the day it was announced, day-bound quests close the same night, and nobody says "Friday" on a Friday. The 115 line is shown with its real hours (08.30 to midnight); at night the game points to ALO 191.
+- **Variety:** the most frequent texts and action results now rotate through three to six variants (repeated messages per game fell from about 67% to 23%); a promise to visit the mother on Sunday became a small quest; replies fit the message they answer; two cats no longer share one name.
+- **Safety:** nobody near drugs is a minor; tablet counts and a messaging app name were removed from the narration.
+- **Screen:** on short laptop screens the window sits beside the scene, so the three evening choices are never cut off, and a room shows its picture on the left and its actions on the right. A phone held sideways gets the same layout, and the whole map fits one screen there; a room panel always opens at its top. Phone and status tabs fit one row, the support line is visible on the title screen without scrolling, pedestrians wait at the kerb.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `araclar/gercek.js`, `araclar/tutarlilik.js` and `test/v15c.py`, `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
+- Native follow-up: no.
+
 ## 2026-12-23 — HANEDANIAN: a new game under the same name
 
 - **What:** the settlement and queue game is replaced by a turn-based dynasty game. One turn is a year, a campaign a hundred years. The aim is on the screen all the time: 28 of the 54 votes of the Kurultai, held for three years. Forty-two provinces with real borders on a generated country map, seven rival houses, a family that is born, marries, ages and dies (faces are inherited), marches with the true odds shown, envoys, secret work, 50 written events with their consequences listed, land for relatives, three levels, a saga that can be kept, an ending for the win and for each way to lose.

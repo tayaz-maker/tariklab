@@ -17,6 +17,7 @@ test("ADDICTED keeps its 18+ gate, support lines and language toggle", () => {
   assert.match(html, /addicted_18/);
   assert.match(html, /18 yaşından büyüğüm/);
   assert.match(html, /115 YEDAM/);
+  assert.match(html, /ALO 191/);
   assert.match(html, /112/);
   assert.match(html, /addicted_sert/);
 });

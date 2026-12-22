@@ -68,15 +68,18 @@ with sync_playwright() as p:
     pg.evaluate("() => WORLD.asil({ faz: 'gun', saat: 13, hava: 'acik', istek: 50 })")
 
     # --- kavşak: farklı yönden gelen iki araç aynı anda ortada değil
-    cakisma = 0
-    for _ in range(90):
+    cakisma = ezilen = 0
+    for _ in range(140):
         pg.wait_for_timeout(200)
         T = pg.evaluate("() => WORLD.trafik()")
+        for y in pg.evaluate("() => WORLD.yayalar()"):
+            ezilen += any(abs(y['x'] - a['x']) < a['w'] / 2 - 5 and abs(y['y'] - a['y']) < (8 if a['yatay'] else a['h'] / 2 - 6) for a in T)
         for i, a in enumerate(T):
             for c in T[i + 1:]:
                 if a['yatay'] != c['yatay'] and abs(a['x'] - c['x']) < (a['w'] + c['w']) / 2 - 8 and abs(a['y'] - c['y']) < (a['h'] + c['h']) / 2 - 10:
                     cakisma += 1
     bak('kavşakta araçlar üst üste binmiyor', cakisma == 0, cakisma)
+    bak('yayalar araçların içinden geçmiyor', ezilen == 0, ezilen)
     bak('trafik kilitlenmiyor', pg.evaluate("() => new Promise((r) => { const a = WORLD.trafik().map((q) => q.x + q.y); setTimeout(() => { const c = WORLD.trafik().map((q) => q.x + q.y); r(a.length !== c.length || c.filter((v, i) => Math.abs(v - a[i]) > 6).length >= 2); }, 6000); })"))
 
     # --- yakınlık: tekerlek, sınırlar ve kayıt

@@ -28,6 +28,8 @@ print('BİLGİ  yayındaki dosyayla ' + ('bayt bayt aynı' if ayni else 'FARKLI 
 sonuc += [
     kos('derleme (çevrimdışı)', py('build.py'), '', SESSIZ=''),
     kos('içerik denetimi', node('araclar/denetim.js'), 'sorun 0'),
+    kos('gerçekçilik', node('araclar/gercek.js'), 'sorun 0'),
+    kos('tutarlılık', node('araclar/tutarlilik.js', '40'), 'sorun 0'),
     kos('440 rastgele oyun', node('test/fuzz.js'), 'hata 0'),
     kos('eski kayıt', node('araclar/eskikayit.js'), 'hata 0'),
     kos('örnek kayıtlar', node('araclar/kayit.js'), 'cuma'),
@@ -35,7 +37,7 @@ sonuc += [
 ]
 if '--hizli' not in sys.argv:
     L = [('gezi', []), ('mood', []), ('vn', []), ('v7', []), ('v7b', []), ('v7c', []), ('v7d', []), ('v8', []), ('v8c', []), ('v8m', []), ('v9', []), ('v9m', []),
-         ('v10', []), ('v10b', []), ('v10m', []), ('v11', []), ('v12', []), ('v12', ['390', '844']), ('v15', []), ('v15b', []), ('play', ['mix', 'alkol']), ('play', ['diren', 'kokain']), ('play', ['maske', 'bahis'])]
+         ('v10', []), ('v10b', []), ('v10m', []), ('v11', []), ('v12', []), ('v12', ['390', '844']), ('v15', []), ('v15b', []), ('v15c', []), ('play', ['mix', 'alkol']), ('play', ['diren', 'kokain']), ('play', ['maske', 'bahis'])]
     A = [('hizli', []), ('mobil', ['390', '844', 'm']), ('mobil', ['1440', '900', 'd']), ('durum', ['1440', '900']), ('durum', ['390', '844']), ('cuma', []), ('rota', []), ('tasma', [])]
     isler = [(f"test/{a} {' '.join(k)}".strip(), py(f'test/{a}.py', *k), 'none') for a, k in L]
     isler += [(f"araclar/{a} {' '.join(k)}".strip(), py(f'araclar/{a}.py', *k), 'sorunlu: 0' if a == 'tasma' else 'none') for a, k in A]
