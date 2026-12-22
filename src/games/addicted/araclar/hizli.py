@@ -5,7 +5,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox'])
     pg=b.new_page(viewport={'width':1440,'height':900})
     pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.add_init_script("try{localStorage.setItem('addicted_18','1')}catch(e){}"); pg.goto(url); pg.wait_for_timeout(900)
+    pg.add_init_script("try{localStorage.setItem('addicted_18','1');localStorage.setItem('addicted_film','1')}catch(e){}"); pg.goto(url); pg.wait_for_timeout(900)
     pg.screenshot(path='araclar/cikti/h1_menu.png')
     pg.click('[data-a=hizli]'); pg.wait_for_timeout(700)
     pg.click('#ov.on [data-a=gunbasla]'); pg.wait_for_timeout(600)

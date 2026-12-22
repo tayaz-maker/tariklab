@@ -19,3 +19,5 @@ function gunOyna(s,ak){ while(s.bekleyen.length)A.olayCoz(s,0); if(s.bitti)retur
 for(let t=1;t<60;t++){ const s=A.yeniOyun(t,'alkol','deniz',{ad:'Deneme',gecmis:'plaza',huylar:['okur','kaygili']}); let g=0; while(!s.bitti&&g++<20){ if(A.dow(s)===4&&s.seri>=3&&!s.sinav&&s.faz==='sabah'&&!s.bekleyen.length&&Object.values(s.ses).filter(x=>x.cevap).length>=4) break; gunOyna(s,'d'); }
   if(!s.bitti&&A.dow(s)===4&&s.seri>=3&&!s.sinav){ for(const k of Object.keys(s.ses)) s.ses[k].cevap=true; fs.writeFileSync(path.join(CK,'cuma.json'),JSON.stringify(s)); console.log('cuma: tohum',t,'gün',s.gun,'seri',s.seri); break; } }
 }
+// 6) bitmiş bir hayat (son ekranı ve sonuç kartı için)
+{ const s=JSON.parse(fs.readFileSync(path.join(CK,'son.json'),'utf8')); let g=0; while(!s.bitti&&g++<3) gunOyna(s,'d'); if(s.bitti){ fs.writeFileSync(path.join(CK,'bitti.json'),JSON.stringify(s)); console.log('bitti:',s.bitti.id); } }

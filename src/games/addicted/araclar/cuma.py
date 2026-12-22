@@ -7,7 +7,7 @@ with sync_playwright() as p:
     pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True)
     pg.on('pageerror',lambda e:errs.append(str(e)))
     data=open('araclar/cikti/cuma.json').read()
-    pg.add_init_script("try{localStorage.setItem('addicted_18','1');localStorage.setItem('addicted_kayit_v3',%s)}catch(e){}" % json.dumps(data))
+    pg.add_init_script("try{localStorage.setItem('addicted_18','1');localStorage.setItem('addicted_film','1');localStorage.setItem('addicted_kayit_v3',%s)}catch(e){}" % json.dumps(data))
     pg.goto(url); pg.wait_for_timeout(900); pg.click('[data-a=devam]'); pg.wait_for_timeout(700)
     pg.click('#ov.on [data-a=gunbasla]'); pg.wait_for_timeout(600)
     while pg.locator('#ov.on').count(): pg.locator('#ov.on button').first.click(); pg.wait_for_timeout(300)

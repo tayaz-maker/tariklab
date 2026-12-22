@@ -9,7 +9,7 @@ def ac(b, kayit):
     pg=b.new_page(viewport={'width':W,'height':H},device_scale_factor=2 if mob else 1,is_mobile=mob,has_touch=mob)
     pg.on('pageerror',lambda e:errs.append(str(e)))
     data=open(f'araclar/cikti/{kayit}.json').read()
-    pg.add_init_script("try{localStorage.setItem('addicted_18','1');localStorage.setItem('addicted_kayit_v3',%s)}catch(e){}" % json.dumps(data))
+    pg.add_init_script("try{localStorage.setItem('addicted_18','1');localStorage.setItem('addicted_film','1');localStorage.setItem('addicted_kayit_v3',%s)}catch(e){}" % json.dumps(data))
     pg.goto(url); pg.wait_for_timeout(900); pg.click('[data-a=devam]'); pg.wait_for_timeout(700)
     return pg
 def bitir(pg):
@@ -57,6 +57,6 @@ with sync_playwright() as p:
     pg.wait_for_timeout(800); pg.screenshot(path=f'araclar/cikti/{pre}7_son.png')
     pg.evaluate("document.querySelector('#ov .modal').scrollTop=99999"); pg.wait_for_timeout(300); pg.screenshot(path=f'araclar/cikti/{pre}8_son_alt.png'); pg.close()
     # yardım
-    pg=b.new_page(viewport={'width':W,'height':H}); pg.add_init_script("try{localStorage.setItem('addicted_18','1')}catch(e){}"); pg.goto(url); pg.wait_for_timeout(800); pg.click('[data-a=nasil]'); pg.wait_for_timeout(500); pg.screenshot(path=f'araclar/cikti/{pre}9_yardim.png')
+    pg=b.new_page(viewport={'width':W,'height':H}); pg.add_init_script("try{localStorage.setItem('addicted_18','1');localStorage.setItem('addicted_film','1')}catch(e){}"); pg.goto(url); pg.wait_for_timeout(800); pg.click('[data-a=nasil]'); pg.wait_for_timeout(500); pg.screenshot(path=f'araclar/cikti/{pre}9_yardim.png')
     pg.locator('details.yg summary').first.click(); pg.wait_for_timeout(300); pg.screenshot(path=f'araclar/cikti/{pre}9b_yardim.png')
     print('ERR',errs[:5] or 'none'); b.close()

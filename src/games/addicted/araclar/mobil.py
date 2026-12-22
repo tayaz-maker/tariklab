@@ -14,9 +14,9 @@ with sync_playwright() as p:
     def shot(name):
         n[0]+=1; pg.screenshot(path=f'araclar/cikti/{pre}{n[0]:02d}_{name}.png')
     shot('18'); pg.click('[data-x=evet]'); pg.wait_for_timeout(400); shot('menu')
-    pg.click('[data-a=yeni]'); pg.wait_for_timeout(300); shot('madde'); pg.click('#ov.on [data-m=alkol]'); pg.wait_for_timeout(300); shot('hedef')
-    pg.locator('#ov.on [data-h]').first.click(); pg.wait_for_timeout(300); shot('karakter')
-    pg.click('#ov.on [data-g=plaza]'); pg.click('#ov.on [data-hi=okur]'); pg.click('#ov.on [data-hk=kaygili]'); pg.wait_for_timeout(200); shot('karakter2'); pg.click('#ov.on [data-x=basla]'); pg.wait_for_timeout(500)
+    pg.click('[data-a=yeni]'); pg.wait_for_timeout(300); shot('madde'); pg.click('#ov.on [data-m=kokain]'); pg.wait_for_timeout(300); shot('madde2'); pg.click('#ov.on [data-x=sec]'); pg.wait_for_timeout(300); shot('hedef')
+    pg.click('#ov.on [data-x=sec]'); pg.wait_for_timeout(300); shot('gecmis')
+    pg.click('#ov.on [data-g=kurye]'); pg.wait_for_timeout(200); shot('gecmis2'); pg.click('#ov.on [data-x=sec]'); pg.wait_for_timeout(300); shot('karakter'); pg.click('#ov.on [data-hi=okur]'); pg.click('#ov.on [data-hk=kaygili]'); pg.wait_for_timeout(200); shot('karakter2'); pg.click('#ov.on [data-x=basla]'); pg.wait_for_timeout(500)
     shot('sabah');
     while pg.locator('#ov.on').count():
         bt=pg.locator('#ov.on [data-a=gunbasla]'); (bt if bt.count() else pg.locator('#ov.on button').first).click(); pg.wait_for_timeout(300)

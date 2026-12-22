@@ -29,6 +29,7 @@
     if (gece) for (let i = 0; i < 7; i++) if (Math.sin(t * 2 + i * 3) > -0.4) B.p(x + 2 + R(i) * (w - 4), y + 2 + R(i + 9) * (h * 0.6), '#fff8d0');
     // karşı binalar silueti
     for (let i = 0; i < w; i += 5) { const bh = 4 + Math.floor(R(i + x) * (h * 0.45)); B.r(x + i, y + h - bh, 5, bh, gece ? '#1a1430' : '#5a5a7a'); if (gece && R(i * 3) > 0.5) B.p(x + i + 2, y + h - bh + 2, '#ffd070'); }
+    if (d.hava === 'kar') for (let i = 0; i < 12; i++) B.p(x + ((i * 7 + Math.sin(t + i) * 2 + 40) % w), y + ((i * 9 + t * 8) % h), '#f0f4ff');
     if (d.hava === 'yagmur') for (let i = 0; i < 10; i++) { const rx = x + ((i * 7 + t * 40) % w), ry = y + ((i * 13 + t * 90) % h); B.p(rx, ry, '#c0d0ff'); B.p(rx, ry + 1, '#8090c0'); }
     B.r(x + w / 2 - 0.5, y, 1, h, '#e8e0d4'); B.r(x, y + h / 2 - 0.5, w, 1, '#e8e0d4');
   }

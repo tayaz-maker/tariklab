@@ -1,18 +1,18 @@
 import pathlib, os; KOK=pathlib.Path(__file__).resolve().parents[1]; os.chdir(KOK)
 from playwright.sync_api import sync_playwright
+from ortak import sec
 import sys
 url=(KOK/'dist'/'index.html').as_uri(); errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox'])
     pg=b.new_page(viewport={'width':1440,'height':900})
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-    pg.add_init_script("try{localStorage.setItem('addicted_18','1')}catch(e){}"); pg.goto(url); pg.wait_for_timeout(1500)
+    pg.add_init_script("try{localStorage.setItem('addicted_18','1');localStorage.setItem('addicted_film','1')}catch(e){}"); pg.goto(url); pg.wait_for_timeout(1500)
     pg.click('[data-a=yeni]'); pg.wait_for_timeout(300); pg.screenshot(path='test/a0_kat_yasal.png')
-    pg.click('#ov.on [data-k=sokak]'); pg.wait_for_timeout(250); pg.screenshot(path='test/a1_kat_sokak.png')
-    pg.click('#ov.on [data-k=recete]'); pg.wait_for_timeout(250); pg.screenshot(path='test/a2_kat_recete.png')
-    pg.click('#ov.on [data-k=davranis]'); pg.wait_for_timeout(250)
-    pg.click('#ov.on [data-m=bahis]'); pg.wait_for_timeout(200); pg.screenshot(path='test/a3_hedef.png')
-    pg.click('#ov.on [data-h=borcsuz]'); pg.wait_for_timeout(300); pg.click('#ov.on [data-hi=tutumlu]'); pg.click('#ov.on [data-hk=kaygili]'); pg.click('#ov.on [data-x=basla]'); pg.wait_for_timeout(300)
+    pg.click('#ov.on [data-m=kokain]'); pg.wait_for_timeout(250); pg.screenshot(path='test/a1_kadro_kokain.png')
+    pg.click('#ov.on [data-m=xanax]'); pg.wait_for_timeout(250); pg.screenshot(path='test/a2_kadro_xanax.png')
+    sec(pg, '[data-m=bahis]'); pg.wait_for_timeout(200); pg.screenshot(path='test/a3_hedef.png')
+    sec(pg, '[data-h=borcsuz]'); pg.wait_for_timeout(300); sec(pg, '[data-g]'); pg.click('#ov.on [data-hi=tutumlu]'); pg.click('#ov.on [data-hk=kaygili]'); pg.click('#ov.on [data-x=basla]'); pg.wait_for_timeout(300)
     # intro / sabah ekranına kadar ilerle; niyet kartı görünürse seç
     for i in range(30):
         if pg.locator('#ov.on [data-ny]').count():

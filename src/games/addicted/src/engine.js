@@ -337,7 +337,7 @@
     sosyal: { ad: 'Sosyal', ac: 'İlişkiler daha yavaş zayıflar', esik: 5 },
     destek: { ad: 'Destek', ac: 'İstek artışı −1', esik: 5 },
     riskli: { ad: 'Riskli', ac: 'Stok %20 ucuz', esik: 4 },
-    park: { ad: 'Park', ac: 'Dalga mini-oyunu kolaylaşır', esik: 5 },
+    park: { ad: 'Park', ac: 'Düelloda sözler seyrekleşir', esik: 5 },
   };
 
   /* ---------- Yerler ve eylemler ---------- */
@@ -438,7 +438,7 @@
     { id: 'kos', yer: 'park', ad: 'Koş', ac: 'Sağlık, mood ve güçlü bir istek düşüşü. Bronşit varsa yapamazsın.', mini: null, kosul: (s) => !s.durumlar.akciger && s.saglik >= 35,
       f(s) { d(s, 'saglik', 4); d(s, 'mood', 7); d(s, 'istek', -6); return 'Sahil boyunca koştun. Ciğerlerin yandı, kafan boşaldı.'; } },
     { id: 'yuruyus', yer: 'park', ad: 'Yürüyüş', ac: 'Mood ve sağlık, istek biraz düşer.', mini: null,
-      f(s) { const y = s.hava === 'yagmur'; d(s, 'mood', y ? 4 : 8); d(s, 'saglik', 3); d(s, 'istek', -2); return y ? 'Yağmurda ıslana ıslana yürüdün. Yine de iyi geldi.' : 'Ağaçların arasında uzun bir yürüyüş.'; } },
+      f(s) { const y = s.hava === 'yagmur'; d(s, 'mood', y ? 4 : 8); d(s, 'saglik', 3); d(s, 'istek', -2); return y ? 'Yağmurda ıslana ıslana yürüdün. Yine de iyi geldi.' : s.hava === 'kar' ? 'Karda yürüdün. Ayak sesinden başka ses yoktu; içindeki bile sustu.' : 'Ağaçların arasında uzun bir yürüyüş.'; } },
     { id: 'dalga', yer: 'park', ad: 'Dalgayı izle', ac: 'İsteği bastırmadan izleme egzersizi. Başarı = büyük düşüş.', mini: 'dalga',
       f(s, m) { const v = r1(12 * m); d(s, 'istek', -v); d(s, 'mood', 2); return `Bir bankta oturup isteğin yükselip inişini izledin. İstek −${v}`; } },
   ];
@@ -1015,8 +1015,9 @@
     s.ozet = {};
     s.bugun = []; s.isGitti = false; s.sabahNot = []; s.saat = 8; s.mesajBugun = []; s.kaanSoz = false;
     s.gunOfke = false; s.sosyalTemas = false; s.gunKullanim = false; s.sabahKullandi = false;
-    const hv = rnd(s); s.hava = hv < 0.55 ? 'acik' : hv < 0.75 ? 'bulut' : hv < 0.92 ? 'yagmur' : 'sis';
+    const hv = rnd(s); s.hava = hv < 0.55 ? 'acik' : hv < 0.75 ? 'bulut' : hv < 0.81 ? 'kar' : hv < 0.92 ? 'yagmur' : 'sis';
     if (s.hava === 'yagmur') { d(s, 'mood', -2); s.sabahNot.push('Yağmur yağıyor. Şehir gri.'); }
+    if (s.hava === 'kar') { d(s, 'mood', 1); s.sabahNot.push('Kar yağmış. Şehir bir süreliğine sustu.'); }
     if (s.hava === 'sis') s.sabahNot.push('Sis var. Her şey biraz uzak.');
     const m = modlar(s);
     if (s.detoks > 0) s.detoks--;
@@ -1681,7 +1682,7 @@
     { id: 'iddaa', yer: 'bakkal', ad: 'Gündüz kuponu yap', ac: 'İstek düşer; ama kaybedersen akşam [[kayıp kovalama]] başlar.', mini: null, kosul: (s) => s.madde === 'bahis' && s.para > 0,
       f(s) { const st = r1(geceFiyat(s, 'k', 'bahis') * 0.6); d(s, 'para', -st); d(s, 'istek', -8); bagEkle(s, 'bahis', 2); return `Nuri amcanın tezgâhında [[iddaa]] kuponu: −${st}₺. ` + kumarSonuc(s, st, false); } },
     { id: 'kurye', yer: 'tel', ad: 'Kurye vardiyası', ac: '1 enerji. Motorla paket taşı: hızlı para, yağmurda daha çok para ve daha çok risk.', mini: null,
-      f(s) { const y = s.hava === 'yagmur'; const g = r1((170 + rnd(s) * 90) * (y ? 1.3 : 1) * enf(s)); d(s, 'para', g); d(s, 'saglik', -2); d(s, 'mood', -2);
+      f(s) { const y = s.hava === 'yagmur' || s.hava === 'kar'; const g = r1((170 + rnd(s) * 90) * (y ? 1.3 : 1) * enf(s)); d(s, 'para', g); d(s, 'saglik', -2); d(s, 'mood', -2);
         if (rnd(s) < (y ? 0.14 : 0.07)) { d(s, 'saglik', -10); const t = r1(200 * enf(s)); d(s, 'para', -t); return `Islak zeminde motor kaydı. Dirsek kanadı, ayna kırıldı. Kazanç +${g}₺, tamir −${t}₺.`; }
         return sec(s, [`Dört saat, on yedi paket, bir sürü "kapıya bırakın". +${g}₺`, `Yağmur, trafik, asansörsüz beşinci kat. +${g}₺ ve sırtında bir ağrı.`, `Bir müşteri bahşiş bıraktı, biri yıldız kırdı. +${g}₺`]); } },
     { id: 'bakiye', yer: 'tel', enerji: 0, ad: 'Bahis hesabına bakiye yükle', ac: 'Üç kuponluk bakiye. Gece kartı kullanmana gerek kalmaz; ama bakiye seni çağırır.', mini: null, kosul: (s) => s.madde === 'bahis' && s.para >= stokFiyat(s),
@@ -1815,9 +1816,9 @@
 
   /* ================= RPG: nitelikler, deneyim, seviye, yetenekler, geçmiş, huylar, çanta ================= */
   const NITELIK = {
-    irade: { ad: 'İrade', ikon: '▲', ac: 'Direnmek, kaymamak, isteğin daha yavaş büyümesi.' },
-    beden: { ad: 'Beden', ikon: '●', ac: 'Sağlığın daha az hasar alması, koşu, kavga, kurye.' },
-    zihin: { ad: 'Zihin', ikon: '◈', ac: 'İş geliri ve performans, satranç, hesap kitap.' },
+    irade: { ad: 'İrade', ikon: '▲', ac: 'Direnmek, kaymamak, isteğin daha yavaş büyümesi. Düelloda darbeden sonra daha uzun toparlanırsın.' },
+    beden: { ad: 'Beden', ikon: '●', ac: 'Sağlığın daha az hasar alması, koşu, kavga, kurye. Düelloda ışığın daha hızlı.' },
+    zihin: { ad: 'Zihin', ikon: '◈', ac: 'İş geliri ve performans, satranç, hesap kitap. Düelloda nefesler daha sık gelir.' },
     karizma: { ad: 'Karizma', ikon: '✦', ac: 'İlişkilerde bağın daha hızlı büyümesi, ikna, sahne.' },
     sokak: { ad: 'Sokak', ikon: '◆', ac: 'Daha ucuz fiyatlar, polis ve dolandırıcıdan sıyrılmak.' },
     maske: { ad: 'Maske', ikon: '◐', ac: 'Şüphenin daha yavaş artması, yalanların tutması.' },
@@ -1997,7 +1998,7 @@
     { id: 'oku', yer: 'ev', ad: 'Kitap oku', ac: '"Ayık Kalmak"tan bir bölüm. Zihin ve İrade, istek −4.', mini: null, kosul: (s) => s.canta.kitap > 0, xp: [['zihin', 2], ['irade', 2]],
       f(s) { d(s, 'istek', -4); d(s, 'mood', 3); return sec(s, ['Bir bölüm: "İstek bir dalgadır; tepeye çıkar, sonra iner. Her seferinde."', 'Altını çizdiğin cümle: "Bağımlılık yalnızlıkta büyür, bağlantıda küçülür."', 'Kitabı göğsüne koyup tavana baktın. Yazar da senin gibiymiş.']); } },
     // ---- park ----
-    { id: 'satranc', yer: 'park', ad: 'Dayılarla satranç', ac: 'Bankta iki emekli: Remzi dayı ve Hikmet bey. Zihin zarı; kaybetsen de mood ve sohbet.', mini: null, kosul: (s) => s.hava !== 'yagmur' && s.saat < 18,
+    { id: 'satranc', yer: 'park', ad: 'Dayılarla satranç', ac: 'Bankta iki emekli: Remzi dayı ve Hikmet bey. Zihin zarı; kaybetsen de mood ve sohbet.', mini: null, kosul: (s) => s.hava !== 'yagmur' && s.hava !== 'kar' && s.saat < 18,
       f(s) { s.sosyalTemas = true; const ok = zar(s, 'zihin', 5 - (s.canta.satranc ? 1 : 0));
         if (ok) { d(s, 'mood', 6); d(s, 'istek', -4); return sec(s, ['Remzi dayının şahını filinle sıkıştırdın. "Vay be! Bu çocukta iş var Hikmet!"', 'Hikmet bey yenilgiyi sigarasını yakarak kabullendi: "Rövanş yarın. Kaçmak yok."']); }
         d(s, 'mood', 2); return sec(s, ['Remzi dayı seni on beş hamlede bitirdi: "Acele ediyorsun evlat. Satrançta da hayatta da."', 'Hikmet bey vezirini aldı, çayını yudumladı: "Kafan başka yerde senin."']); } },
@@ -2137,7 +2138,7 @@
     { id: 'cemo_cocuk', baslik: 'Barış', metin: 'Cemo: "İşler büyüyor, sana adam lazım. Şu Barış var, okulun önünde takılıyor. Sen ona öğret." Barış on altı yaşında. Annesi Nuri amcadan veresiye alıyor; babası yok.', tekSefer: true,
       kosul: (s) => (s.hik.cemo === 1 && (s.cemoIsSay || 0) >= 3 && !s.cemoYok ? 5 : 0),
       sec: [
-        { ad: '"Hayır. Çocuğa dokunmayacağız."', ac: 'Cemo\'ya kafa tutmak.', kontrol: ['karizma', 6], f: (s, ok) => { if (ok) { s.hik.cemo3 = 'ret'; dc(s, 'satici', 'bag', -4); xpVer(s, 'irade', 4); return 'Cemo uzun süre yüzüne baktı. "Tamam. Çocuk kalsın." Ertesi gün Barış\'ı Nuri amcanın önünde gördün; kızlara laf atıyordu, çocuk gibiydi. İyi.'; } s.hik.cemo = -1; dc(s, 'satici', 'bag', -20); s.bekleyen.push({ olay: 'cemo_intikam' }); return 'Cemo gülümsemedi: "Bana akıl veren adamla çalışmam. Sen de yoksun artık. Ama bil: borç biter, hesap bitmez."'; } },
+        { ad: '"Hayır. Çocuğa dokunmayacağız."', ac: 'Cemo\'ya kafa tutmak.', kontrol: ['karizma', 6], f: (s, ok) => { if (ok) { s.hik.cemo3 = 'ret'; dc(s, 'satici', 'bag', -4); xpVer(s, 'irade', 4); return 'Cemo uzun süre yüzüne baktı. "Tamam. Çocuk kalsın." Ertesi gün Barış\'ı Nuri amcanın önünde gördün; arkadaşlarıyla top peşindeydi, çocuk gibiydi. İyi.'; } s.hik.cemo = -1; dc(s, 'satici', 'bag', -20); s.bekleyen.push({ olay: 'cemo_intikam' }); return 'Cemo gülümsemedi: "Bana akıl veren adamla çalışmam. Sen de yoksun artık. Ama bil: borç biter, hesap bitmez."'; } },
         { ad: '"Ben bu işten çıkıyorum."', ac: 'Tek yol çıkış.', f: (s) => { s.hik.cemo = -1; dc(s, 'satici', 'bag', -15); xpVer(s, 'irade', 3); if (rnd(s) < 0.4) s.bekleyen.push({ olay: 'cemo_intikam' }); return 'Telefonu çıkardın, Cemo\'nun hattını önünde sildin. "Bitti." Cemo omuz silkti. Arkanı dönünce sırtında bir bakış hissettin.'; } },
       ] },
     { id: 'gozalti', baslik: 'Gözaltı', metin: 'Teslimat noktasında iki sivil. "Narkotik! Yere yat, eller arkada!" Asfalt yüzünde, kelepçe bileklerinde. Karakolda soğuk bir oda, bir masa, bir lamba.', kosul: () => 0,

@@ -1,8 +1,30 @@
 """Tarayıcı testlerinin ortak adımları: aç, yeni oyun kur, ekranları kapat, günü bitir."""
-import json, os, pathlib
+import functools, http.server, json, os, pathlib, threading
 KOK = pathlib.Path(__file__).resolve().parents[1]
 os.chdir(KOK)
-URL = (KOK / 'dist' / 'index.html').as_uri()
+
+
+class Sunucu(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == '/favicon.ico':
+            self.send_response(204)
+            self.end_headers()
+        else:
+            super().do_GET()
+
+    def log_message(self, *a):
+        pass
+
+
+def sun():
+    """dist klasörünü yayındaki gibi http üzerinden sunar. file:// sayfası yenilenince Chrome kaydı ara sıra
+    kaybediyor (60 denemede 9), http'de kaybetmiyor. Çevrimdışı dosyayı play, v8c, v9 ve v10 file:// ile açar."""
+    s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Sunucu, directory=str(KOK / 'dist')))
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    return f'http://127.0.0.1:{s.server_port}/index.html'
+
+
+URL = sun()
 KAYIT = 'addicted_kayit_v3'
 SURE = 8000  # bir düğme bu kadar ms içinde bulunmazsa test beklemez, hata verir
 
@@ -19,7 +41,7 @@ def sayfa(b, errs, mobil=False, w=None, h=None):
     pg.set_default_timeout(SURE)
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
-    pg.add_init_script("try{localStorage.setItem('addicted_18','1')}catch(e){}")
+    pg.add_init_script("try{localStorage.setItem('addicted_18','1');localStorage.setItem('addicted_film','1')}catch(e){}")
     return pg
 
 
@@ -37,21 +59,26 @@ def kapat(pg, adim=80, bekle=130):
     raise SystemExit('ERR takıldı: ' + pg.locator('#ov.on').inner_text()[:160])
 
 
+def sec(pg, kare):
+    """Seçim ekranı: kareye dokunmak gösterir, Devam onaylar. Zaten seçili kareye dokunmak da onaylar, o yüzden atlanır."""
+    d = pg.locator('#ov.on ' + kare).first
+    if d.get_attribute('aria-pressed') != 'true':
+        d.click()
+        pg.wait_for_timeout(80)
+    pg.click('#ov.on [data-x=sec]')
+    pg.wait_for_timeout(200)
+
+
 def madde_sec(pg, madde):
     pg.goto(URL)
     pg.wait_for_timeout(400)
     pg.click('[data-a=yeni]')
-    kat = pg.evaluate("m => window.ADX.IC.MADDELER[m].kat || 'sokak'", madde)
-    pg.click(f'#ov.on [data-k={kat}]')
-    pg.wait_for_timeout(150)
-    pg.click(f'#ov.on [data-m={madde}]')
-    pg.wait_for_timeout(250)
+    sec(pg, f'[data-m={madde}]')
 
 
 def karakter(pg, hedef=None, gecmis='plaza', iyi='okur', kotu='kaygili'):
-    (pg.locator(f'#ov.on [data-h={hedef}]') if hedef else pg.locator('#ov.on [data-h]').first).click()
-    pg.wait_for_timeout(200)
-    pg.click(f'#ov.on [data-g={gecmis}]')
+    sec(pg, f'[data-h={hedef}]' if hedef else '[data-h]')
+    sec(pg, f'[data-g={gecmis}]')
     pg.click(f'#ov.on [data-hi={iyi}]')
     pg.click(f'#ov.on [data-hk={kotu}]')
     pg.click('#ov.on [data-x=basla]')
