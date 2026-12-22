@@ -240,6 +240,21 @@ test("silent, self-contained and without borrowed scripts", () => {
   assert.ok(manifest.icons.length);
 });
 
+test("on a phone nothing stays lit, nothing flashes grey, no button text is selected and zooming is free", () => {
+  const mouse = [...css.matchAll(/@media \(hover: hover\) and \(pointer: fine\) \{\n([^]*?)\n\}/g)].map((m) => m[1]).join("\n"),
+    count = (text) => (text.match(/:hover/g) || []).length;
+  assert.ok(count(mouse) > 15);
+  assert.equal(count(css.replace(/\/\*[^]*?\*\//g, "")), count(mouse), "a hover rule outside the mouse block stays lit after a tap");
+  assert.match(css, /html \{[^}]*-webkit-tap-highlight-color: transparent/);
+  assert.match(css, /\nbutton,[^{}]*\{ user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; \}/);
+  assert.doesNotMatch(css, /\n(?:html|body|\*)[^{}]*\{[^}]*user-select: none/, "the texts of the story stay copyable");
+  assert.match(css, /button:active:not\(:disabled, \[aria-disabled="true"\]\)[^{}]*\{ transform: /, "without the grey flash the press needs its own look");
+  assert.match(app, /addEventListener\("touchstart", \(\) => \{\}, \{ passive: true \}\)/, "Safari needs a touch listener to show :active");
+  const viewport = html.match(/<meta name="viewport" content="([^"]+)"/)[1];
+  assert.match(viewport, /viewport-fit=cover/);
+  assert.doesNotMatch(viewport + app, /user-scalable|maximum-scale|gesturestart/, "zooming is never blocked");
+});
+
 test("the style respects reduced motion, focus and the notch", () => {
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css, /:focus-visible/);

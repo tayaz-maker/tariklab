@@ -762,6 +762,8 @@ const ACTIONS = {
   "map-home": () => map.focus(s.houses[PLAYER].capital, { zoom: 0.8 }),
   "map-all": () => map.showAll(),
 };
+// Safari shows the pressed look of a button only on pages that listen for touches.
+document.addEventListener("touchstart", () => {}, { passive: true });
 document.addEventListener("click", (event) => {
   const loader = event.target.closest("[data-load]");
   if (loader) return void open(loader.dataset.load);

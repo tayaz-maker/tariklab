@@ -441,11 +441,11 @@ export class CountryMap {
       if (event.button > 0) return;
       try { el.setPointerCapture(event.pointerId); } catch { /* A synthetic pointer has nothing to capture. */ }
       this.glide = null;
-      this.pointers.set(event.pointerId, { ...local(event), start: local(event), moved: 0 });
+      this.pointers.set(event.pointerId, { ...local(event), start: local(event), slop: event.pointerType === "mouse" ? 5 : 12, moved: false });
       if (this.pointers.size === 2) {
         const [a, b] = [...this.pointers.values()];
         this.pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y) };
-        for (const p of this.pointers.values()) p.moved = 99;
+        for (const p of this.pointers.values()) p.moved = true;
       }
     }, options);
     el.addEventListener("pointermove", (event) => {
@@ -455,9 +455,11 @@ export class CountryMap {
         if (event.pointerType === "mouse") this.setHover(this.pick(here.x, here.y), here);
         return;
       }
-      const dx = here.x - p.x,
-        dy = here.y - p.y;
-      p.moved += Math.abs(dx) + Math.abs(dy);
+      // A finger trembles: only a real move away from the first touch drags the map.
+      if (!p.moved && Math.hypot(here.x - p.start.x, here.y - p.start.y) < p.slop) return;
+      const dx = p.moved ? here.x - p.x : 0,
+        dy = p.moved ? here.y - p.y : 0;
+      p.moved = true;
       p.x = here.x;
       p.y = here.y;
       if (this.pointers.size === 2) {
@@ -468,7 +470,6 @@ export class CountryMap {
         this.pinch = { distance };
         return;
       }
-      if (p.moved < 7) return;
       el.classList.add("dragging");
       this.camera.x -= dx / this.camera.scale;
       this.camera.y -= dy / this.camera.scale;
@@ -481,7 +482,7 @@ export class CountryMap {
       this.pointers.delete(event.pointerId);
       if (this.pointers.size < 2) this.pinch = null;
       el.classList.remove("dragging");
-      if (event.type === "pointerup" && p && p.moved < 7) this.onSelect(this.pick(p.x, p.y));
+      if (event.type === "pointerup" && p && !p.moved) this.onSelect(this.pick(p.x, p.y));
     };
     el.addEventListener("pointerup", end, options);
     el.addEventListener("pointercancel", end, options);
@@ -1093,7 +1094,9 @@ export class CountryMap {
     const w = ctx.measureText(text).width + 16,
       h = 23;
     ctx.beginPath();
-    ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
+    // Phones from before 2022 have no rounded boxes on a canvas; a plain one reads as well.
+    if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
+    else ctx.rect(x - w / 2, y - h / 2, w, h);
     ctx.fillStyle = { good: "#3f6a2a", warn: "#9a6a12", bad: "#8f2b22" }[tone] || "#2c3b32";
     ctx.fill();
     ctx.strokeStyle = "#fff1c8";

@@ -38,6 +38,51 @@ async function fingers(points, type) {
   await client.send("Input.dispatchTouchEvent", { type, touchPoints: points.map((p, id) => ({ ...p, id, radiusX: 4, radiusY: 4, force: 1 })) });
 }
 const mapData = (key) => page.locator("#world-map").getAttribute(`data-${key}`);
+/** What tells an app from a web page: it answers at once, nothing stays lit, nothing gets selected, a trembling finger counts. */
+async function phoneFeel() {
+  const spot = '#map-tools [data-action="map-all"]',
+    look = () => page.locator(spot).evaluate((n) => ((c) => [c.backgroundColor, c.transform, c.filter, c.boxShadow].join(" "))(getComputedStyle(n))),
+    resting = await look(),
+    box = await page.locator(spot).boundingBox();
+  assert.equal(await page.evaluate(() => matchMedia("(hover: hover)").matches), false, "this is a finger, not a mouse");
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator(spot).evaluate((n) => n.matches(":hover")), true, "the tap leaves :hover behind, as on a real phone");
+  assert.equal(await look(), resting, "a tapped button stays lit after the finger is gone");
+  // The pressed look, held by the browser's own switch: a test finger cannot hold a button down.
+  const client = await page.context().newCDPSession(page);
+  await client.send("DOM.enable");
+  await client.send("CSS.enable");
+  const { root } = await client.send("DOM.getDocument", { depth: 0 }),
+    { nodeId } = await client.send("DOM.querySelector", { nodeId: root.nodeId, selector: spot });
+  await client.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: ["active"] });
+  await page.waitForTimeout(260);
+  assert.notEqual(await look(), resting, "a pressed button shows that it is pressed");
+  await client.detach();
+  // The words of a control cannot be selected and no grey flash is painted; the story itself can be copied.
+  const words = await page.evaluate(() => {
+    const pick = (n) => (getSelection().selectAllChildren(n), String(getSelection()).trim()),
+      buttons = [...document.querySelectorAll("button")].filter((n) => n.checkVisibility({ visibilityProperty: true }) && n.textContent.trim()),
+      out = {
+        buttons: buttons.length,
+        chosen: buttons.filter((n) => pick(n) || getComputedStyle(n).userSelect !== "none").map((n) => n.textContent),
+        flash: buttons.filter((n) => getComputedStyle(n).webkitTapHighlightColor !== "rgba(0, 0, 0, 0)").length,
+        story: getComputedStyle(document.querySelector("#panel .panel-body")).userSelect,
+      };
+    getSelection().removeAllRanges();
+    return out;
+  });
+  assert.ok(words.buttons >= 10 && words.story !== "none", JSON.stringify(words));
+  assert.deepEqual([words.chosen, words.flash], [[], 0], "button texts that a long press would select");
+  // A finger that trembles by a few pixels still chooses a province.
+  const home = (await exportState(page)).houses.h0.capital,
+    at = await placeOf(page, home);
+  await fingers([at], "touchStart");
+  for (const [dx, dy] of [[4, 3], [-3, 5], [2, -4], [5, 1]]) await fingers([{ x: at.x + dx, y: at.y + dy }], "touchMove");
+  await fingers([], "touchEnd");
+  await page.waitForFunction((id) => document.querySelector("#world-map").dataset.selected === String(id), home);
+  await page.locator('#panel [data-action="close-panel"]').click();
+}
 
 try {
   let up = false;
@@ -100,6 +145,7 @@ try {
     assert.equal(await mapData("selected"), chosen, "dragging does not choose a province");
     const start = await exportState(page),
       home = start.houses.h0.capital;
+    if (touch) await phoneFeel();
     await tapPlace(page, home, touch);
     await page.waitForFunction((id) => document.querySelector("#world-map").dataset.selected === String(id), home);
     assert.match(await page.locator("#panel").innerText(), /Senin ilin/);
