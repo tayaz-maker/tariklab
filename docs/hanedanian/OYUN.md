@@ -56,13 +56,23 @@ Hiçbir şey yapmayan bot hiçbir zorlukta kazanamaz.
 | `state.js` | Durumu okuyan hesaplar: oy, huzur, idare, gelir, asker |
 | `people.js`, `war.js`, `orders.js`, `rivals.js`, `events.js`, `events-data.js` | Aile, savaş, emirler, rakipler, olaylar |
 | `engine.js` | Oyunu kurar, yılı çevirir, divanın önerileri, kayıt denetimi |
-| `map.js` | Harita çizimi ve dokunma (Canvas 2D) |
+| `map.js` | Harita çizimi, sınırın ve oyların hareketi, dokunma (Canvas 2D) |
+| `motion.js` | Haritanın dışındaki kısa sahneler: yıl, ölüm, taç |
 | `portrait.js`, `tamga.js`, `icons.js`, `scenes.js` | Yüzler, tamgalar, simgeler, sahneler (hepsi koddan) |
 | `app.js`, `panels.js`, `sheets.js`, `ui.js`, `describe.js` | Ekran |
 | `text-tr.js`, `text-en.js`, `text-pl.js` | Bütün yazılar, üç dilde elle yazıldı |
 | `save.js`, `sw.js` | Kayıt ve çevrimdışı kopya |
 
 Oyun motoru saat, `Math.random` ve sayfa kullanmaz: aynı harita kodu ve aynı emirler hep aynı hikâyeyi verir.
+
+## Hareket
+
+Beş sahne vardır ve her biri bir şey anlatır: yıl geçer, il el değiştirir (renk şehre doğru yayılır), biri ölür, taç yeni reise geçer, oylar Altın Otağ'a yürür.
+
+- Ekran tıklandığı anda son hâlini alır; sahne onun üstünde oynar. Yalnız sıradaki pencere sahnenin sonunu bekler.
+- Dokunmak veya bir tuşa basmak sahneyi bitirir ve o basış işini yapar. Pencere bekliyorsa aynı parmak o pencerede bir düğmeye basmaz.
+- Sayfada yalnız `transform` ve `opacity` oynar. Haritada yeni ülke bir kez çizilir, sonra daire daire açılır.
+- Hareketi azalt ayarında sahne yoktur, pencere hemen açılır.
 
 ## Kayıt
 

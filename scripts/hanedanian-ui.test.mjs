@@ -255,6 +255,24 @@ test("on a phone nothing stays lit, nothing flashes grey, no button text is sele
   assert.doesNotMatch(viewport + app, /user-scalable|maximum-scale|gesturestart/, "zooming is never blocked");
 });
 
+test("everything that moves is something a slow phone keeps up with, and every scene can be ended", () => {
+  const motion = read("motion.js"),
+    names = (frames) => [...frames.matchAll(/(?:^|[{;,])\s*([a-zA-Z-]+):/g)].map((m) => m[1]);
+  const keyframes = [...css.matchAll(/@keyframes [\w-]+ \{((?:[^{}]*\{[^{}]*\})+)\s*\}/g)];
+  assert.equal(keyframes.length, css.match(/@keyframes/g).length);
+  for (const [whole, body] of keyframes) for (const name of names(body)) assert.ok(["transform", "opacity"].includes(name), `${name} in ${whole}`);
+  // Colours may fade on a button; sizes and places never run.
+  for (const [, list] of css.matchAll(/[;{]\s*transition: ([^;]+);/g))
+    for (const part of list.replace(/\([^)]*\)/g, "").split(",")) assert.ok(["transform", "opacity", "visibility", "background", "background-color", "border-color"].includes(part.trim().split(" ")[0]), part);
+  const scenes = [...motion.matchAll(/this\.play\([^[]+(\[[^]*?\]), \{ duration/g)];
+  assert.ok(scenes.length >= 9);
+  for (const [, frames] of scenes) for (const name of names(frames)) assert.ok(["transform", "opacity", "offset", "easing"].includes(name), `${name} in ${frames}`);
+  // One door for all of them, so that clear() ends every one.
+  assert.equal(motion.match(/\.animate\(/g).length, 1);
+  assert.doesNotMatch(app, /\.animate\(/);
+  assert.match(motion, /clear\(\) \{\s*for \(const a of this\.running\) a\.cancel\(\);/);
+});
+
 test("the style respects reduced motion, focus and the notch", () => {
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css, /:focus-visible/);
