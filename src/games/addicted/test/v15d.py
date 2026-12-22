@@ -143,7 +143,7 @@ def dene(ad, b, yavas=None):
     bak(f'{ad}: GIF dosya olarak paylaşılır', len(p) == 1 and p[0][:3] == ['addicted-sonuc.gif', 'image/gif', len(d)] and 'tariklab.com/oyna/addicted' in p[0][3], p)
     pg.click('[data-x=paylas]')
     p = pg.evaluate("__s.pay")
-    bak(f'{ad}: resim de eskisi gibi paylaşılır', len(p) == 2 and p[1][:2] == ['addicted-sonuc.png', 'image/png'], p[1][:2] if len(p) > 1 else p)
+    bak(f'{ad}: resim de eskisi gibi paylaşılır', len(p) == 2 and p[1][:3] == ['addicted-sonuc.png', 'image/png', len(png)], p[1][:3] if len(p) > 1 else p)
     # vazgeçilen paylaşım indirme başlatmaz, bozulan başlatır
     pg.evaluate("document.querySelector('[data-x=gindir]').addEventListener('click', (e) => { e.preventDefault(); __s.indir++; })")
     for h, n in (('AbortError', 0), ('NotAllowedError', 1)):

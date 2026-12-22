@@ -8975,14 +8975,14 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
   }
   // Durağan resim (PNG) pencereyle birlikte hazırdır. Hareketlisi (GIF) düğmeye basılınca üretilir, yarıda bırakılabilir; olmazsa resim yerinde durur
   function kartAc(v, geri) {
-    const b = KT.resim(v), url = b.toDataURL('image/png');
+    const url = KT.resim(v).toDataURL('image/png');
     const m = modal(`<div class="kartw"><img src="${url}" alt="${esc(v.aciklama)}"><div class="kartd"><div class="gmenu"><button class="primary" data-x="paylas">Paylaş</button><a class="ghost" data-x="indir" download="${v.dosya}.png" href="${url}">İndir</a></div><div class="gifk"></div>${dokunmatik() ? '<p class="kipucu">Resme basılı tutarak da kaydedebilirsin.</p>' : ''}<button class="ghost" data-x="geri">Geri</button></div></div>`, true);
     const $k = (a) => m.querySelector(`[data-x=${a}]`), kutu = m.querySelector('.gifk'), img = m.querySelector('img'); let is = null, gUrl = '';
     const dosyaYap = (bl, ad) => { try { return new File([bl], ad, { type: bl.type }); } catch (x) { return null; } }; // eski tarayıcı
-    // dosya önceden hazırlanır: paylaşım penceresi dokunuşla aynı anda açılmak zorunda. Paylaşım yoksa ya da olmazsa indirilir
+    // dosya pencereyle birlikte hazırdır: paylaşım penceresi dokunuşla aynı anda açılmak zorunda. Paylaşım yoksa ya da olmazsa indirilir
     const paket = (f) => ({ files: [f], title: 'ADDICTED', text: v.yazi }), olur = (f) => { try { return !!(f && navigator.canShare && navigator.canShare(paket(f))); } catch (x) { return false; } };
     const paylas = (f, indir) => { if (olur(f)) navigator.share(paket(f)).catch((x) => { if (!x || x.name !== 'AbortError') indir(); }); else indir(); };
-    let png = null; b.toBlob((bl) => { png = bl && dosyaYap(bl, v.dosya + '.png'); });
+    const png = dosyaYap(new Blob([Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c) => c.charCodeAt(0))], { type: 'image/png' }), v.dosya + '.png');
     $k('paylas').onclick = () => paylas(png, () => $k('indir').click());
     const birak = () => { if (is) is.dur(); is = null; };
     $k('geri').onclick = () => { birak(); if (gUrl) URL.revokeObjectURL(gUrl); geri(); };
