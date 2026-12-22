@@ -17,8 +17,9 @@
     const a = ANAHTAR[i], b = ANAHTAR[i + 1], u = (s - a[0]) / (b[0] - a[0]), l = (x, y) => x + (y - x) * u, l3 = (x, y) => x.map((v, k) => Math.round(l(v, y[k])));
     let k = l(a[1], b[1]), tint = l3(a[2], b[2]), isik = l3(a[3], b[3]), g = l(a[4], b[4]);
     const kapali = d.hava === 'yagmur' ? 1 : d.hava === 'sis' ? 0.8 : d.hava === 'bulut' ? 0.55 : d.hava === 'kar' ? 0.4 : 0;
-    k = kis(k + kapali * 0.1, 0, 0.77); if (kapali) { isik = isik.map((v, j) => Math.round(v + ([130, 150, 200][j] - v) * kapali * 0.75)); g *= 1 - kapali * 0.25; }
-    return { s, k, tint: tint.join(','), grade: `rgba(${isik.join(',')},${g.toFixed(3)})`, gunduz: kis(1 - (k - 0.02) / 0.42, 0, 1) * (1 - kapali * 0.42) };
+    const k0 = k, gun = kis(1 - (k0 - 0.1) / 0.36, 0, 1); // 1: güneş tepede, 0: gece
+    k = kis(k + kapali * 0.08, 0, 0.77); if (kapali) { isik = isik.map((v, j) => Math.round(v + ([150, 165, 200][j] - v) * kapali * 0.75)); g *= 1 - kapali * 0.25; tint = tint.map((v, j) => Math.round(v + ([58, 66, 92][j] - v) * kapali * gun * 0.8)); }
+    return { s, k, tint: tint.join(','), grade: `rgba(${isik.join(',')},${g.toFixed(3)})`, gunduz: gun * (1 - kapali * 0.08) };
   }
 
   /* ---------- gündüz paleti: gece için boyanan zemin, güneşte yeniden renklenir ---------- */
@@ -26,8 +27,8 @@
     const c = tuval(st.width, st.height), q = c.getContext('2d'); q.drawImage(st, 0, 0); const im = q.getImageData(0, 0, c.width, c.height), a = im.data;
     for (let i = 0; i < a.length; i += 4) {
       let r = a[i], g = a[i + 1], b = a[i + 2]; const l = (r * 0.3 + g * 0.59 + b * 0.11) / 255; if (l < 0.02) continue;
-      const kn = kis((l - 0.05) / 0.12, 0, 1), k = 1 + ((Math.pow(l, 0.69) * 1.02) / l - 1) * kn; r = r * k * (1 + 0.05 * kn) + 5 * kn; g = g * k * (1 + 0.03 * kn) + 2 * kn; b = b * k * (1 - 0.1 * kn);
-      const m = r * 0.3 + g * 0.59 + b * 0.11, fark = Math.max(r, g, b) - Math.min(r, g, b); if (fark < 46) { const u = 0.78 * kn * (1 - kis((fark - 26) / 20, 0, 1)); r += (m * 1.035 - r) * u; g += (m * 1.005 - g) * u; b += (m * 0.95 - b) * u; } /* taş ve asfalt güneşte mor değil açık gri */ const dy = 1 + 0.1 * kn; a[i] = kis(m + (r - m) * dy, 0, 255); a[i + 1] = kis(m + (g - m) * dy, 0, 255); a[i + 2] = kis(m + (b - m) * dy, 0, 255);
+      const kn = kis((l - 0.05) / 0.12, 0, 1), k = 1 + ((Math.pow(l, 0.75) * 1.02) / l - 1) * kn; r = r * k * (1 + 0.05 * kn) + 5 * kn; g = g * k * (1 + 0.03 * kn) + 2 * kn; b = b * k * (1 - 0.1 * kn);
+      const m = r * 0.3 + g * 0.59 + b * 0.11, fark = Math.max(r, g, b) - Math.min(r, g, b); if (fark < 46) { const u = 0.78 * kn * (1 - kis((fark - 26) / 20, 0, 1)); r += (m * 1.035 - r) * u; g += (m * 1.005 - g) * u; b += (m * 0.95 - b) * u; } /* taş ve asfalt güneşte mor değil açık gri */ const dy = 1 - 0.05 * kn; a[i] = kis(m + (r - m) * dy, 0, 255); a[i + 1] = kis(m + (g - m) * dy, 0, 255); a[i + 2] = kis(m + (b - m) * dy, 0, 255);
     }
     q.putImageData(im, 0, 0); return c;
   }
@@ -35,8 +36,10 @@
   function karKatman(gd, M) {
     const c = tuval(gd.width, gd.height), q = c.getContext('2d'); q.drawImage(gd, 0, 0); const im = q.getImageData(0, 0, c.width, c.height), a = im.data, W = c.width, H = c.height, G = M.G;
     const gur = (x, y) => { const u = x / 11, v = y / 9, i = Math.floor(u), j = Math.floor(v), fx = u - i, fy = v - j, n = (p, r2) => R(p * 7.13 + r2 * 31.7), s = (z) => z * z * (3 - 2 * z); return (n(i, j) * (1 - s(fx)) + n(i + 1, j) * s(fx)) * (1 - s(fy)) + (n(i, j + 1) * (1 - s(fx)) + n(i + 1, j + 1) * s(fx)) * s(fy); };
-    const yazili = (x, y) => M.ESYALAR.some((e) => e.tip === 'tabela' && Math.abs(x - e.x * 16) < 46 && Math.abs(y - e.y * 16) < 13);
-    const cati = (x, y) => { for (const b of M.TUM_BINALAR) { const X = b.x * 16, Y = b.y * 16, w = b.w * 16, h = b.h * 16, cp = (b.cephe == null ? 32 : b.cephe) / 2; if (x >= X && x < X + w && y >= Y && y < Y + h) { if (b.ustKapi) return y - Y < 3 ? 0.9 : y - Y < cp + 26 ? 0 : 0.86; return y > Y + h - cp - 14 ? 0 : 0.86; } } return null; };
+    // yazılı ve üstü örtülü eşyalar kar tutmaz (tam kendi pikselleri kadar)
+    const temizAlan = []; for (const e of M.ESYALAR) { const X = Math.round(e.x * 16), Y = Math.round(e.y * 16); if (e.tip === 'tabela') { const w = PX.yaziGenislik(e.yazi, true) + 6; temizAlan.push([X - Math.floor(w / 2), Y - 24, w, 9]); } else if (e.tip === 'paspas') temizAlan.push([X - 14, Y, 28, 12]); else if (e.tip === 'bank') temizAlan.push([X - 14, Y - 10, 28, 4], [X - 14, Y - 5, 28, 4]); else if (e.tip === 'durak') temizAlan.push([X - 1, Y, 50, 13]); }
+    const yazili = (x, y) => temizAlan.some(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h);
+    const cati = (x, y) => { for (const b of M.TUM_BINALAR) { const X = b.x * 16, Y = b.y * 16, w = b.w * 16, h = b.h * 16, cp = b.F || 0; if (x >= X && x < X + w && y >= Y && y < Y + h) { if (b.ustKapi && y - Y < 14 && Math.abs(x - X - w / 2 - 8) < 62) return 0; return y > Y + h - cp - 3 ? 0 : 0.86; } } return null; };
     for (let ty = 0; ty < H / 16; ty++) for (let tx = 0; tx < W / 16; tx++) {
       const z = (M.zemin[ty] || [])[tx]; let s = z === G.CIM || z === G.PARK || z === G.AGAC ? 0.92 : z === G.PATIKA ? 0.5 : z === G.KALDIRIM || z === G.KAPI ? 0.56 : z === G.YOL || z === G.CIZGI ? 0.2 : z === G.SOKAK ? 0.46 : z === G.SU ? 0.42 : 0.5;
       for (let y = ty * 16; y < ty * 16 + 16 && y < H; y++) for (let x = tx * 16; x < tx * 16 + 16 && x < W; x++) {
@@ -45,6 +48,18 @@
         const i = (y * W + x) * 4, u = 0.8 + 0.1 * R(x * 3 + y * 7), l = (a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11) / 255, g = 205 + 44 * Math.min(1, l * 1.8);
         a[i] = a[i] * (1 - u) + g * u; a[i + 1] = a[i + 1] * (1 - u) + (g + 5) * u; a[i + 2] = Math.min(255, a[i + 2] * (1 - u) + (g + 12) * u);
       }
+    }
+    q.putImageData(im, 0, 0); return c;
+  }
+
+  // çevrenin karı: çatı ve toprak beyazlar, yol ve pencere koyu kalır
+  function karCevre(gd) {
+    const c = tuval(gd.width, gd.height), q = c.getContext('2d'); q.drawImage(gd, 0, 0); const im = q.getImageData(0, 0, c.width, c.height), a = im.data, W = c.width;
+    const n = (p, r2) => R(p * 7.13 + r2 * 31.7), sm = (z) => z * z * (3 - 2 * z), gur = (x, y) => { const u = x / 11, v = y / 9, i = Math.floor(u), j = Math.floor(v), fx = sm(u - i), fy = sm(v - j); return (n(i, j) * (1 - fx) + n(i + 1, j) * fx) * (1 - fy) + (n(i, j + 1) * (1 - fx) + n(i + 1, j + 1) * fx) * fy; };
+    for (let i = 0; i < a.length; i += 4) {
+      const p = i >> 2, x = p % W, y = (p / W) | 0, l = (a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11) / 255, yesil = a[i + 1] > a[i] + 8; if (l < 0.04) continue;
+      const v = (yesil ? 0.95 : l > 0.36 ? 0.7 : 0.16) + (gur(x, y) - 0.5) * 0.7; if (v < PX.bayer(x, y) * 0.16 + 0.42) continue;
+      const u = 0.84, b = 215 * Math.min(1, 0.25 + l * 1.7); a[i] += (b - a[i]) * u; a[i + 1] += (b + 4 - a[i + 1]) * u; a[i + 2] += (Math.min(255, b + 12) - a[i + 2]) * u;
     }
     q.putImageData(im, 0, 0); return c;
   }
@@ -62,7 +77,8 @@
   function golgeler(lc, BL, T2, gun) {
     if (gun.gunduz < 0.15) return; const dx = Math.round((13 - gun.s) * 2.5), dy = 5, al = 0.24 * gun.gunduz; lc.fillStyle = `rgba(26,18,58,${al.toFixed(3)})`;
     for (const b of BL) { const X = b.x * 16, Y = b.y * 16, W = b.w * 16, H = b.h * 16; for (let j = 0; j < dy; j++) lc.fillRect(X + Math.round((dx * (j + 1)) / dy), Y + H + j, W, 1); if (dx > 0) for (let i = 0; i < dx; i++) lc.fillRect(X + W + i, Y + 8 + Math.round(i * 0.4), 1, H - 8 - Math.round(i * 0.4)); else for (let i = 0; i < -dx; i++) lc.fillRect(X - 1 - i, Y + 8 + Math.round(i * 0.4), 1, H - 8 - Math.round(i * 0.4)); }
-    for (const [x, y, tip] of T2) { const X = x * 16 + 8, Y = y * 16 + 12, r = tip === 'cinar' ? 15 : tip === 'servi' ? 6 : 11, uz = tip === 'servi' ? 1.5 : 1; for (let j = -4; j <= 4; j++) { const w = Math.round(r * Math.sqrt(1 - (j / 5) ** 2)); lc.fillRect(Math.round(X + dx * uz * 0.8 - w), Y + j + 1, w * 2, 1); } }
+    // ağaç gölgesi gövdeden başlar, güneşin tersine uzar; ayrı bir leke gibi durmaz
+    for (const [x, y, tip] of T2) { const X = x * 16 + 8, Y = y * 16 + 13, r = tip === 'cinar' ? 12 : tip === 'servi' ? 5 : 9, uz = dx * (tip === 'servi' ? 1.3 : 1), cx = X + uz * 0.5, ry = tip === 'servi' ? 2 : 3; for (let j = -ry; j <= ry; j++) { const w = Math.round((r + Math.abs(uz) * 0.5) * Math.sqrt(1 - (j / (ry + 0.6)) ** 2)); lc.fillRect(Math.round(cx - w), Y + j, w * 2, 1); } }
   }
 
   /* ---------- su birikintileri ---------- */
@@ -94,5 +110,5 @@
   // karanlık pencerede bir an görünen gözler
   const gozVar = (p, istek, t) => istek > 64 && p.w >= 4 && R(Math.floor(t / 3.4 + p.r * 11) * 7.7 + p.r * 131) > 1 - (istek - 60) / 520;
 
-  window.ADX_MEVSIM = { ton, gunduzKatman, karKatman, karAgac, golgeler, suCiz, yansima, ampuller, ayart, gozVar, AYART };
+  window.ADX_MEVSIM = { karCevre, ton, gunduzKatman, karKatman, karAgac, golgeler, suCiz, yansima, ampuller, ayart, gozVar, AYART };
 })();
