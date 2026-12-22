@@ -2418,6 +2418,17 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` (38 checks: content audit, 440 random games, 66 v14 saves continued, duel balance with three bots, 31 browser runs on desktop and phone sizes, frame rate), `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
 - Native follow-up: no.
 
+## 2026-12-22 — ADDICTED v15.1: a neighbourhood you can read, Karamcık Apartmanı
+
+- **What:** the map of `public/games/addicted/index.html` is redrawn for clarity after player feedback ("I can't tell what is what, buildings don't stand out"). New ground, roofs, facades, person-sized doors and vehicles; one colour and a dark outline per building; name boards right above the doors and the same GİRİŞ mat at every door. The home building is now Karamcık Apartmanı. Mornings are bright in every weather; the craving vignette starts at 58 and no longer covers the panels.
+- **People and traffic:** fewer and muted passers-by, coloured outline for the player and for people you can talk to, no street lamps in front of doors, cars take turns at crossings.
+- **Screen:** the two left panels became one compact block, the first-day list shows only the next step on short screens, the prompt moved to the bottom centre, touch screens have one button that says what it does. Wheel and `+` `-` `0` zoom the map. The big map has readable, uncut Turkish labels and a close button at the top.
+- **Fixes:** Turkish capital İ on map and dialogue labels, Tab no longer opens the drawer behind a dialog, "Rekorun undefined" in the endless duel, a double tap can no longer process the same evening twice, Escape closes the map, character, achievement and shop windows, speech bubbles no longer cover the player on narrow phones, tree crowns no longer float above their trunks.
+- **Unchanged:** rules, balance, texts of events, saves. New optional local key: `addicted_yakin`.
+- **Art:** drawn in code by this game; no external assets, no network calls.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15b.py` (name boards and player clear of panels at six screen sizes, bright mornings, free doors, no overlapping cars, bubbles beside the player, keyboard closing), `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
+- Native follow-up: no.
+
 ## 2026-12-22 — FETRET: relief map with real terrain, natural borders and small 3D cities
 
 - **What:** the FETRET map is now drawn by the graphics card (own WebGL2 renderer in `public/games/fetret/arayuz/kabartma/`). Mountains, plains, forests, rivers and sea depth come from real elevation and land cover data. Zoomed out it is a flat, easy to read political map with each power's name written across its own land; zooming in tilts the camera, raises the mountains and shows towns as small 3D models, castles for walled towns, the walls of İstanbul, army camps, marching troops, sieges with engines, and snow in winter.
