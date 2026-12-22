@@ -2464,3 +2464,7 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** balance, save format, 18+ gate, support lines, silence. The card carries no dose, method or supply information.
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15d.py` (window and files, in Chrome and in WebKit), `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
 - Native follow-up: no.
+
+### 2026-12-23 — Publication note (#472, #474)
+
+- Workers Builds refused publication for main `f790964` (#472, ADDICTED v15.2) and `38ff291` (#474, ADDICTED v15.3): the exact-main `ci.yml` runs waited behind other branches and finished, all green, minutes and then seconds after the 15-minute release-wait budget. No code changed since; this docs-only main push publishes the verified tree with both. The release guard still requires this exact SHA's ci, TC job-start and Boardworld runs to pass.
