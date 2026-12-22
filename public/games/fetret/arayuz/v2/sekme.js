@@ -4,10 +4,10 @@
 // Panellerin asıl içeriği motor yığını birleşince bağlanır (Fable'ın panelleri); bugün Divan (salt okunur karar kartları),
 // Hedefler ve Günlük bağdaştırıcıdan okunur, öbürleri boş durum yazısı gösterir.
 
-import { doldur, h, kimlik, sayi } from "./dom.js";
+import { doldur, h, kimlik, oznitelik, sayi, yaz, yenile } from "./dom.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
-import { ipucu } from "./ipucu.js";
+import { ipucu, ipucuDevral } from "./ipucu.js";
 import { eylemKarti, kucukHarf, m } from "./metin.js";
 
 export const SEKMELER = Object.freeze([
@@ -166,10 +166,11 @@ const PANELLER = { divan: divanPaneli, hedefler: hedefPaneli, gunluk: gunlukPane
 // Sürüm 2: kabuk `paneller` verirse (paneller.js) o paneller buradakilerin önüne geçer; Hedefler ve Günlük burada kalır.
 
 /**
- * Sekme çubuğu ve panel gövdesi. `degisti(id)` sekme değişince çağrılır (çekmece için).
- * Dönen: { sekmeCubugu, altGezinti, govde, baslik, sec(id), etkin(), guncelle() }.
+ * Sekme çubuğu ve panel gövdesi. `degisti(id)` sekme değişince çağrılır (çekmece için). `gorunur()`: panel ekranda mı
+ * (telefonda kapalı çekmecenin içi görünmez; görünmeyen panel çizilmez, açılınca `tazele()` ile güncellenir).
+ * Dönen: { sekmeCubugu, altGezinti, govde, baslik, sec(id), etkin(), guncelle(), tazele() }.
  */
-export function sekmeleriKur(A, { degisti = () => {}, altSecildi = () => {}, paneller = {} } = {}) {
+export function sekmeleriKur(A, { degisti = () => {}, altSecildi = () => {}, gorunur = () => true, paneller = {} } = {}) {
   const P = { ...PANELLER, ...paneller };
   let etkin = "divan";
   const govdeId = kimlik("panel");
@@ -235,8 +236,10 @@ export function sekmeleriKur(A, { degisti = () => {}, altSecildi = () => {}, pan
   }
 
   let dahaAcik = false;
+  let bayat = false; // panel gizliyken oyun ilerledi: açılınca yeniden çizilir
 
   function ciz() {
+    bayat = false;
     const sekme = SEKMELER.find((s) => s.id === etkin);
     if (dahaAcik) {
       baslik.textContent = m("sekme.daha");
@@ -245,41 +248,44 @@ export function sekmeleriKur(A, { degisti = () => {}, altSecildi = () => {}, pan
       govde.dataset.panel = DAHA;
       doldur(govde, dahaListesi());
     } else {
-      baslik.textContent = m(`sekme.${sekme.id}`);
+      yaz(baslik, m(`sekme.${sekme.id}`));
       govde.removeAttribute("aria-label");
-      govde.setAttribute("aria-labelledby", sekmeDugmeleri[etkin].id);
-      // Yeniden çizimde kaydırma konumu ve odaktaki iş düğmesi korunur (bir karar verince panel baştan kurulur).
+      oznitelik(govde, "aria-labelledby", sekmeDugmeleri[etkin].id);
+      // Aynı panel yeniden çizilirken yalnız değişen bölümler değişir: kaydırma konumu ve odaktaki iş düğmesi korunur.
       const ayniPanel = govde.dataset.panel === etkin;
-      const kaydirma = ayniPanel ? govde.scrollTop : 0;
       const odak = ayniPanel && govde.contains(document.activeElement) ? document.activeElement : null;
       const odakAnahtari = odak?.dataset?.anahtar ?? null;
       const odakTipi = odak?.dataset?.tip ?? null;
       govde.dataset.panel = etkin;
-      doldur(govde, A.oyunVar() ? (P[etkin]?.(A) ?? bosDurum()) : null);
-      govde.scrollTop = kaydirma;
+      const icerik = A.oyunVar() ? (P[etkin]?.(A) ?? bosDurum()) : null;
+      if (ayniPanel) yenile(govde, icerik, ipucuDevral);
+      else {
+        doldur(govde, icerik);
+        govde.scrollTop = 0;
+      }
       if (odak && !odak.isConnected) {
         const ayni = odakAnahtari ? [...govde.querySelectorAll("[data-anahtar]")].find((d) => d.dataset.anahtar === odakAnahtari) : null;
         (ayni ?? (odakTipi ? govde.querySelector(`[data-tip="${odakTipi}"]`) : null) ?? govde).focus({ preventScroll: true });
       }
     }
     for (const [id, d] of Object.entries(sekmeDugmeleri)) {
-      d.setAttribute("aria-selected", String(id === etkin));
-      d.tabIndex = id === etkin ? 0 : -1;
+      oznitelik(d, "aria-selected", id === etkin);
+      oznitelik(d, "tabindex", id === etkin ? 0 : -1);
     }
     const altEtkin = dahaAcik || !SEKMELER.find((s) => s.id === etkin)?.telefon ? DAHA : etkin;
     for (const [id, d] of Object.entries(altDugmeler)) {
-      if (id === altEtkin) d.setAttribute("aria-current", "page");
-      else d.removeAttribute("aria-current");
+      if (id === altEtkin) oznitelik(d, "aria-current", "page");
+      else if (d.hasAttribute("aria-current")) d.removeAttribute("aria-current");
     }
   }
 
+  const sayacOgeleri = [...Object.entries(sekmeDugmeleri), ...Object.entries(altDugmeler)].map(([id, d]) => [id, d.querySelector(".v2-sekme-sayac")]);
   function sayaclar() {
     const s = A.sekmeSayaclari();
-    for (const [id, d] of [...Object.entries(sekmeDugmeleri), ...Object.entries(altDugmeler)]) {
+    for (const [id, el] of sayacOgeleri) {
       const n = s[id];
-      const el = d.querySelector(".v2-sekme-sayac");
-      el.hidden = !n;
-      el.textContent = n ? (n > 99 ? "99+" : sayi(n)) : "";
+      if (el.hidden !== !n) el.hidden = !n;
+      yaz(el, n ? (n > 99 ? "99+" : sayi(n)) : "");
     }
   }
 
@@ -299,7 +305,13 @@ export function sekmeleriKur(A, { degisti = () => {}, altSecildi = () => {}, pan
     etkin: () => (dahaAcik ? DAHA : etkin),
     guncelle() {
       sayaclar();
-      if (!dahaAcik) ciz();
+      if (dahaAcik) return;
+      if (gorunur()) ciz();
+      else bayat = true;
+    },
+    /** Panel ekrana geliyor (çekmece açıldı, düzen değişti): gizliyken eskidiyse şimdi çizilir. */
+    tazele() {
+      if (bayat && !dahaAcik && gorunur()) ciz();
     },
   };
 }

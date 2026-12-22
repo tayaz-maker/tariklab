@@ -3,7 +3,7 @@
 // A.oyna ile motora verilir. Sayılar ve adlar da bağdaştırıcının görünüm nesnelerinden okunur.
 // Her panel güncel durumdan yeniden kurulur; açılıp kapanan grupların hâli ve kaydırma konumu sekme.js'te korunur.
 
-import { h, isaretli, sayi } from "./dom.js";
+import { h, isaretli, sayi, yerindeYenilenir } from "./dom.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { ipucu } from "./ipucu.js";
@@ -58,35 +58,28 @@ function kapaliYaz() {
   }
 }
 const bolumKimligi = (baslik) => String(baslik).replace(/\s*\(\d+\)|\d+/g, "").trim();
+/** Bölüm başlığına tıklanınca açar ya da kapatır. Bölümü ve gövdesini tıklama anında bulur (panel yerinde yenilenir). */
+function bolumuAcKapat(e) {
+  const dugme = e.currentTarget;
+  const bolumEl = dugme.closest(".v2-panel-bolum");
+  const govde = bolumEl.querySelector(":scope > .v2-bolum-govde");
+  const kimlik = bolumKimligi(dugme.textContent);
+  const ac = govde.hidden;
+  govde.hidden = !ac;
+  dugme.setAttribute("aria-expanded", String(ac));
+  bolumEl.toggleAttribute("data-kapali", !ac);
+  if (ac) kapalilar().delete(kimlik);
+  else kapalilar().add(kimlik);
+  kapaliYaz();
+}
 
 function bolum(baslik, ...icerik) {
   const dolu = icerik.flat(Infinity).filter(Boolean);
   if (!dolu.length) return null;
   if (!baslik) return h("section", { class: "v2-panel-bolum" }, dolu);
-  const kimlik = bolumKimligi(baslik);
-  const acik = !kapalilar().has(kimlik);
-  const govde = h("div", { class: "v2-bolum-govde", hidden: !acik }, dolu);
-  const dugme = h(
-    "button",
-    {
-      type: "button",
-      class: "v2-bolum-ac",
-      "aria-expanded": String(acik),
-      onclick: () => {
-        const ac = govde.hidden;
-        govde.hidden = !ac;
-        dugme.setAttribute("aria-expanded", String(ac));
-        bolumEl.toggleAttribute("data-kapali", !ac);
-        if (ac) kapalilar().delete(kimlik);
-        else kapalilar().add(kimlik);
-        kapaliYaz();
-      },
-    },
-    h("span", { class: "v2-bolum-ok", "aria-hidden": "true" }),
-    h("span", {}, baslik),
-  );
-  const bolumEl = h("section", { class: "v2-panel-bolum", "data-kapali": !acik }, h("h3", {}, dugme), govde);
-  return bolumEl;
+  const acik = !kapalilar().has(bolumKimligi(baslik));
+  const dugme = yerindeYenilenir(h("button", { type: "button", class: "v2-bolum-ac", "aria-expanded": String(acik), onclick: bolumuAcKapat }, h("span", { class: "v2-bolum-ok", "aria-hidden": "true" }), h("span", {}, baslik)));
+  return h("section", { class: "v2-panel-bolum", "data-kapali": !acik }, h("h3", {}, dugme), h("div", { class: "v2-bolum-govde", hidden: !acik }, dolu));
 }
 
 /** Ölçek çubuğu (0-100). `ton`: iyi | kotu | notr. Değer yazıyla da görünür; çubuk süs sayılır. */
@@ -108,12 +101,12 @@ export function panellerKur(A, B) {
     const dolu = [icerik].flat(Infinity).filter(Boolean);
     if (!dolu.length) return null;
     const hal = B.gruplar.get(id) ?? acik;
-    return h(
+    return yerindeYenilenir(h(
       "details",
       { class: "v2-grup", "data-grup": id, open: hal, ontoggle: (e) => B.gruplar.set(id, e.target.open) },
       h("summary", { class: "v2-grup-baslik" }, h("span", { class: "v2-grup-ad" }, baslik), ozet ? h("span", { class: "v2-grup-ozet" }, ozet) : null, ikon("asagi", { sinif: "ikon-kucuk v2-grup-ok" })),
       h("div", { class: "v2-grup-govde" }, dolu),
-    );
+    ));
   }
 
   const ONAY_SURESI = 5000; // ms: onay kipindeki düğme bu süre içinde ikinci tıkı bekler
