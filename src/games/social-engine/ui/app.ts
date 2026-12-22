@@ -425,10 +425,10 @@ function frame(now: number): void {
     } else if (room) {
       // indoors the whole room is the picture: it fills the screen, and the camera stands still in its middle
       const px = (room.x1 - room.x0) * 20 + 10,
-        py = (room.y1 - room.y0) * 15 + 38;
+        py = (room.y1 - room.y0) * 15 + 32;
       view.zoom = Math.max(view.zoom, (Math.min((innerWidth * 0.95) / px, (innerHeight * (innerWidth < 700 ? 0.5 : 0.78)) / py) / 2) * zoomUser);
       x = (room.x0 + room.x1) / 2;
-      y = (room.y0 + room.y1) / 2 - 0.2 + (talkTo && innerWidth < 700 ? 2.4 : 0);
+      y = (room.y0 + room.y1) / 2 - 0.4 + (talkTo && innerWidth < 700 ? 2.4 : 0);
     } else if (talkTo) {
       x = (x + talkTo.x) / 2;
       y = (y + talkTo.y) / 2 + (innerWidth < 700 ? 3 : 1.4);

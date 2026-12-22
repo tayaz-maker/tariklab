@@ -110,45 +110,54 @@ const MAKE: Record<string, Make> = {
     return { g: g.line(), ox: 3, oy: 0, sh: [11, 13, 6, 2] };
   },
   counter: (a) => {
-    const g = new Pix(22, 26),
+    const g = new Pix(22, 28),
       ink = [c.woodD, hex("#2f7d54"), hex("#a8482f")][a % 3];
-    block(g, 0, 7, 22, 6, 12, ink);
-    g.r(3, 16, 16, 6, dk(ink)).r(3, 16, 16, 1, lt(ink));
-    if (a === 1) g.r(3, 1, 9, 7, c.steel).r(4, 2, 7, 3, hex("#7dffb0")).r(3, 7, 9, 1, dk(c.steel)).r(15, 5, 4, 3, c.gold);
-    else if (a === 2) g.r(1, 3, 20, 6, hex("#c9f1f6")).r(1, 3, 20, 1, c.white).r(3, 5, 5, 3, c.orange).r(9, 5, 5, 3, c.gold).r(15, 5, 4, 3, c.green);
-    else g.r(4, 5, 2, 3, c.red).r(8, 5, 2, 3, c.red).r(12, 5, 2, 3, c.red).r(4, 4, 2, 1, c.cream).r(8, 4, 2, 1, c.cream).r(12, 4, 2, 1, c.cream);
-    return { g: g.line(OUT), ox: -1, oy: -11 };
+    block(g, 0, 7, 22, 11, 9, ink);
+    g.r(2, 9, 18, 7, lt(ink, 1.8)).r(2, 15, 18, 1, lt(ink, 0.8)).r(3, 21, 16, 4, dk(ink)).r(3, 21, 16, 1, lt(ink));
+    if (a === 1) g.r(3, 4, 9, 9, c.steel).r(4, 5, 7, 4, hex("#7dffb0")).r(3, 12, 9, 1, dk(c.steel)).r(5, 10, 5, 1, c.dark).r(14, 10, 5, 4, c.gold).r(14, 10, 5, 1, lt(c.gold, 2));
+    else if (a === 2) g.r(1, 5, 20, 10, hex("#c9f1f6")).r(1, 5, 20, 1, c.white).r(3, 8, 5, 5, c.orange).r(3, 8, 5, 1, lt(c.orange, 2)).r(9, 8, 5, 5, c.gold).r(9, 8, 5, 1, lt(c.gold, 2)).r(15, 8, 4, 5, c.green).r(15, 8, 4, 1, lt(c.green, 2));
+    else for (const x of [4, 9, 14]) g.e(x + 1, 13, 2.6, 1.8, c.white).r(x, 9, 3, 4, c.red).r(x, 8, 3, 1, c.cream).p(x, 10, lt(c.red, 2));
+    return { g: g.line(OUT), ox: -1, oy: -12 };
   },
   shelf: (a) => {
-    const g = new Pix(22, 36),
-      ink = [c.red, c.gold, c.teal, c.blue, c.green, c.orange, c.pink, c.violet];
-    g.r(1, 1, 20, 34, c.woodD).r(1, 1, 1, 34, lt(c.woodD));
-    for (let s = 0; s < 3; s++) {
-      const y = 3 + s * 11;
-      g.r(2, y, 18, 9, dk(c.woodD, 2));
+    // from above: boxes and jars on the top board, and under its lip the front of two rows of goods
+    const g = new Pix(22, 32),
+      ink = [c.red, c.gold, c.teal, c.blue, c.green, c.orange, c.pink, c.violet],
+      any = (i: number, s: number): Ink => ink[Math.floor(hash(i, s, a + 3) * ink.length)];
+    g.r(1, 1, 20, 12, lt(c.wood, 0.5)).r(1, 1, 20, 1, lt(c.wood, 2)).r(1, 1, 1, 12, lt(c.wood, 1.6)).r(20, 2, 1, 11, dk(c.wood)).r(1, 12, 20, 1, dk(c.wood, 1.4));
+    for (let i = 0; i < 3; i++) {
+      const k = any(i, 9),
+        x = 2 + i * 6;
+      if (hash(i, a, 7) > 0.45) g.r(x, 3, 6, 7, k).r(x, 3, 6, 1, lt(k, 2)).r(x + 5, 3, 1, 7, dk(k)).r(x, 9, 6, 1, dk(k)).r(x + 2, 3, 1, 7, c.cream);
+      else for (const [u, v] of [[0, 3], [3, 3], [1, 6]]) g.e(x + u + 1.5, v + 1.5, 1.6, 1.6, k).p(x + u + 1, v + 1, lt(k, 2));
+    }
+    for (let s = 0; s < 2; s++) {
+      const y = 13 + s * 9;
+      g.r(1, y, 20, 9, c.woodD).r(2, y, 18, 8, dk(c.woodD, 2));
+      const kind = Math.floor(hash(a, s, 5) * 3);
       for (let i = 0; i < 6; i++) {
-        const k = ink[Math.floor(hash(i, s, a + 3) * ink.length)],
-          kind = Math.floor(hash(a, s, 5) * 3);
-        if (kind === 0) bottle(g, 3 + i * 3, y + 2, k);
-        else if (kind === 1) g.r(2 + i * 3, y + 3, 3, 6, k).r(2 + i * 3, y + 5, 3, 1, c.cream).r(4 + i * 3, y + 3, 1, 6, dk(k));
+        const k = any(i, s);
+        if (kind === 0) bottle(g, 3 + i * 3, y + 1, k);
+        else if (kind === 1) g.r(2 + i * 3, y + 2, 3, 6, k).r(2 + i * 3, y + 4, 3, 1, c.cream).r(4 + i * 3, y + 2, 1, 6, dk(k));
         else {
-          fruit(g, 2 + i * 3, y + 6, k);
-          fruit(g, 3 + i * 3, y + 3, k);
+          fruit(g, 2 + i * 3, y + 5, k);
+          fruit(g, 3 + i * 3, y + 2, k);
         }
       }
-      g.r(1, y + 9, 20, 2, lt(c.wood, 0.6)).r(1, y + 10, 20, 1, dk(c.wood));
+      g.r(1, y + 8, 20, 1, lt(c.wood, 0.6));
     }
-    return { g: g.line(OUT), ox: -1, oy: -21 };
+    return { g: g.line(OUT), ox: -1, oy: -17 };
   },
   fridge: () => {
-    const g = new Pix(20, 38);
-    g.r(1, 1, 18, 36, c.white).r(17, 1, 2, 36, dk(c.white)).r(1, 1, 18, 5, c.red).r(3, 2, 10, 2, c.white).r(3, 8, 13, 25, hex("#5fd0ee")).r(3, 8, 3, 25, hex("#c4f3ff"));
-    for (let s = 0; s < 3; s++) {
-      for (let i = 0; i < 5; i++) bottle(g, 5 + i * 2, 9 + s * 8, [c.red, c.green, c.orange, c.white, c.violet][(i + s) % 5]);
-      g.r(3, 16 + s * 8, 13, 1, c.steel);
+    const g = new Pix(20, 34);
+    g.r(1, 1, 18, 10, lt(c.white, 0.6)).r(1, 1, 18, 1, hex("#ffffff")).r(17, 2, 2, 9, dk(c.white, 0.6)).r(4, 4, 11, 1, dk(c.white, 0.9)).r(4, 6, 11, 1, dk(c.white, 0.9)).r(4, 8, 11, 1, dk(c.white, 0.9));
+    g.r(1, 11, 18, 22, c.white).r(17, 11, 2, 22, dk(c.white)).r(1, 11, 18, 4, c.red).r(3, 12, 10, 2, c.white).r(3, 16, 13, 14, hex("#5fd0ee")).r(3, 16, 3, 14, hex("#c4f3ff"));
+    for (let s = 0; s < 2; s++) {
+      for (let i = 0; i < 5; i++) bottle(g, 5 + i * 2, 16 + s * 7, [c.red, c.green, c.orange, c.white, c.violet][(i + s) % 5]);
+      g.r(3, 23 + s * 7, 13, 1, c.steel);
     }
-    g.r(16, 18, 1, 6, c.steel).r(1, 35, 18, 2, dk(c.steel, 2));
-    return { g: g.line(OUT), ox: 0, oy: -23 };
+    g.r(16, 20, 1, 5, c.steel).r(1, 31, 18, 2, dk(c.steel, 2));
+    return { g: g.line(OUT), ox: 0, oy: -19 };
   },
   bed: () => {
     const g = new Pix(42, 34);
@@ -169,24 +178,29 @@ const MAKE: Record<string, Make> = {
     return { g: g.line(OUT), ox: -1, oy: -12 };
   },
   wardrobe: () => {
-    const g = new Pix(22, 42);
-    g.r(1, 1, 20, 38, c.wood).r(1, 1, 20, 3, lt(c.wood, 1.4)).r(19, 1, 2, 38, dk(c.wood)).r(3, 6, 7, 28, lt(c.wood, 0.6)).r(12, 6, 7, 28, lt(c.wood, 0.6)).r(9, 6, 1, 28, dk(c.wood)).r(18, 6, 1, 28, dk(c.wood)).r(10, 4, 2, 32, c.woodD).p(9, 20, c.gold).p(12, 20, c.gold).r(2, 38, 3, 3, c.woodD).r(17, 38, 3, 3, c.woodD);
-    return { g: g.line(OUT), ox: -1, oy: -27 };
+    // a suitcase on top of it, as in every flat in the district
+    const g = new Pix(22, 36);
+    g.r(1, 1, 20, 11, lt(c.wood, 1)).r(1, 1, 20, 1, lt(c.wood, 2.2)).r(20, 2, 1, 10, dk(c.wood)).r(1, 11, 20, 1, dk(c.wood));
+    g.r(4, 3, 11, 7, c.teal).r(4, 3, 11, 1, lt(c.teal, 2)).r(4, 9, 11, 1, dk(c.teal, 1.4)).r(6, 3, 1, 7, c.woodD).r(12, 3, 1, 7, c.woodD).r(8, 5, 3, 2, c.gold);
+    g.r(1, 12, 20, 21, c.wood).r(19, 12, 2, 21, dk(c.wood)).r(3, 14, 7, 16, lt(c.wood, 0.6)).r(12, 14, 7, 16, lt(c.wood, 0.6)).r(9, 14, 1, 16, dk(c.wood)).r(18, 14, 1, 16, dk(c.wood)).r(10, 12, 2, 20, c.woodD).p(9, 22, c.gold).p(12, 22, c.gold).r(2, 32, 3, 3, c.woodD).r(17, 32, 3, 3, c.woodD);
+    return { g: g.line(OUT), ox: -1, oy: -21 };
   },
   stove: () => {
-    const g = new Pix(22, 34);
-    block(g, 1, 11, 19, 6, 16, c.steel);
-    g.r(3, 12, 6, 3, c.dark).r(11, 12, 6, 3, c.dark).r(3, 20, 13, 9, c.dark).r(4, 21, 11, 5, hex("#ff8a2a")).r(4, 24, 11, 2, c.gold).r(3, 18, 2, 1, c.red).r(7, 18, 2, 1, c.red).r(11, 18, 2, 1, c.red);
-    g.r(3, 4, 8, 8, c.red).r(3, 4, 8, 1, lt(c.red, 2)).r(2, 6, 1, 2, c.iron).r(11, 6, 1, 2, c.iron).r(5, 2, 4, 2, dk(c.red)).r(9, 5, 2, 7, dk(c.red));
-    return { g: g.line(OUT), ox: -1, oy: -19 };
+    const g = new Pix(22, 32);
+    block(g, 1, 3, 19, 14, 14, c.steel);
+    g.e(6, 13, 3.4, 2.6, c.dark).e(15, 13, 3.4, 2.6, c.dark).e(15, 7, 3.4, 2.4, c.dark).e(15, 13, 1.6, 1.2, c.red);
+    g.e(6.5, 8, 5, 4, dk(c.red)).e(6.5, 7, 4.6, 3.6, c.red).e(6.5, 7, 3, 2.2, hex("#ffb35a")).p(4, 5, lt(c.red, 2)).p(5, 5, lt(c.red, 2)).r(0, 7, 2, 1, c.iron).r(11, 7, 2, 1, c.iron);
+    g.r(3, 18, 2, 1, c.red).r(7, 18, 2, 1, c.red).r(11, 18, 2, 1, c.red).r(3, 20, 13, 9, c.dark).r(4, 21, 11, 6, hex("#ff8a2a")).r(4, 25, 11, 2, c.gold).r(3, 20, 13, 1, c.steel);
+    return { g: g.line(OUT), ox: -1, oy: -17 };
   },
   kitchen: (a) => {
-    const g = new Pix(22, 34);
-    block(g, 0, 11, 22, 6, 16, hex("#cdd6e4"));
-    if (a) g.r(4, 2, 12, 10, c.steel).r(4, 2, 12, 2, lt(c.steel, 2)).r(14, 2, 2, 10, dk(c.steel)).r(2, 5, 2, 2, c.iron).r(16, 5, 2, 2, c.iron);
-    else g.r(2, 12, 7, 3, c.dark).r(12, 12, 7, 3, c.dark).r(3, 7, 6, 6, c.orange).r(3, 7, 6, 1, lt(c.orange, 2)).r(13, 8, 7, 4, c.dark).r(19, 9, 3, 1, c.woodD);
-    g.r(3, 20, 7, 10, dk(hex("#cdd6e4"), 0.7)).r(12, 20, 7, 10, dk(hex("#cdd6e4"), 0.7)).r(5, 21, 3, 1, c.iron).r(14, 21, 3, 1, c.iron);
-    return { g: g.line(OUT), ox: -1, oy: -19 };
+    const g = new Pix(22, 32),
+      k = hex("#cdd6e4");
+    block(g, 0, 3, 22, 14, 14, k);
+    if (a) g.r(3, 5, 15, 9, dk(c.steel)).r(4, 6, 13, 7, hex("#8fdcf0")).r(4, 6, 13, 1, dk(c.steel, 1.6)).r(9, 2, 2, 6, c.white).r(9, 2, 4, 1, c.white).r(6, 9, 4, 2, hex("#d8f6ff"));
+    else g.e(6, 8, 4.4, 3.6, dk(c.orange)).e(6, 7, 4, 3.2, c.orange).e(6, 7, 2.4, 1.8, hex("#ffe08a")).r(12, 5, 8, 9, lt(c.wood, 1)).r(12, 5, 8, 1, lt(c.wood, 2)).r(13, 7, 3, 3, c.red).r(16, 10, 3, 2, c.green).l(18, 6, 15, 12, c.steel);
+    g.r(3, 20, 7, 9, dk(k, 0.7)).r(12, 20, 7, 9, dk(k, 0.7)).r(5, 21, 3, 1, c.iron).r(14, 21, 3, 1, c.iron);
+    return { g: g.line(OUT), ox: -1, oy: -17 };
   },
   samovar: () => {
     const g = new Pix(20, 34),
@@ -196,14 +210,19 @@ const MAKE: Record<string, Make> = {
     return { g: g.line(OUT), ox: 0, oy: -18 };
   },
   oven: () => {
-    const g = new Pix(44, 44);
-    for (let y = 1; y < 42; y++) for (let x = 1; x < 43; x++) {
+    const g = new Pix(44, 42);
+    for (let y = 1; y < 40; y++) for (let x = 1; x < 43; x++) {
       const row = Math.floor(y / 4),
-        k = hash(Math.floor((x + (row % 2) * 4) / 8), row, 2) > 0.5 ? hex("#c4714a") : hex("#b0603f");
-      g.p(x, y, y % 4 === 3 || (x + (row % 2) * 4) % 8 === 7 ? hex("#7e3d2c") : k);
+        k = hash(Math.floor((x + (row % 2) * 4) / 8), row, 2) > 0.5 ? hex("#c4714a") : hex("#b0603f"),
+        top = y < 15;
+      g.p(x, y, y % 4 === 3 || (x + (row % 2) * 4) % 8 === 7 ? (top ? hex("#9a5238") : hex("#7e3d2c")) : top ? lt(k, 1) : k);
     }
-    g.r(1, 1, 42, 3, hex("#e6d3b0")).r(1, 3, 42, 1, hex("#b89f78")).e(22, 26, 13, 10, c.dark).r(9, 26, 26, 11, c.dark).e(22, 30, 10, 6, hex("#ff6a1f")).e(22, 32, 7, 4, c.gold).r(9, 37, 26, 2, c.steel);
-    return { g: g.line(OUT), ox: -1, oy: -29 };
+    // the top of it: warm bricks, the flue, a tray of loaves set there to rise
+    g.r(1, 1, 42, 1, hex("#ffd9b0")).r(1, 14, 42, 2, hex("#e6d3b0")).r(1, 15, 42, 1, hex("#b89f78")).r(29, 3, 10, 9, dk(hex("#7e3d2c"))).r(31, 5, 6, 5, c.dark);
+    g.r(4, 4, 20, 8, c.steel).r(4, 4, 20, 1, c.white);
+    for (let i = 0; i < 4; i++) g.e(6.5 + i * 5, 8, 2, 2.6, hex("#e8a04a")).p(6 + i * 5, 7, hex("#ffd98a"));
+    g.e(22, 27, 13, 9, c.dark).r(9, 27, 26, 9, c.dark).e(22, 30, 10, 6, hex("#ff6a1f")).e(22, 32, 7, 4, c.gold).r(9, 36, 26, 2, c.steel);
+    return { g: g.line(OUT), ox: -1, oy: -27 };
   },
   booth: () => {
     const draw = (on: boolean): Pix => {
