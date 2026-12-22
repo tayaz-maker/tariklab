@@ -1,0 +1,198 @@
+import type { Npc, World } from "../core/types.ts";
+import { dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { BUILDINGS, SERVICES, SPOTS, homeOfTier, homeSpots, isOpenAt, venueAt } from "../world/map.ts";
+import { ITEMS } from "../world/people.ts";
+import { GOALS, goalMet, nextGoal, type Goal } from "./goals.ts";
+import { moving, visible } from "./npc.ts";
+import { openingLead } from "./opening.ts";
+import { BUCKET, LANDLORD, atWork, homeId, priceFor, tillOf, wantsRunner } from "./player.ts";
+import { groceryPrice } from "./selvili.ts";
+import { dueScene } from "./story.ts";
+import { tramRuns } from "./tram.ts";
+
+// What to do next, and where. The goals say it in words; this says it as a place on the ground, a neighbour to walk up
+// to or a counter to open, so that the interface can point at it: a ring and a trail on the street, an arrow at the edge
+// of the screen, a mark on both maps. Nothing here changes the world: it only reads it.
+
+export type Lead = {
+  id: string;
+  /** The heading and the line of the goal card. */
+  chapter: string;
+  text: string;
+  /** Where to go; missing when there is nowhere to be sent just now. */
+  at?: [number, number];
+  /** The neighbour to talk to there, or the counter to open. */
+  npc?: string;
+  svc?: string;
+  /** Beginnings of the conversation options that move it on. */
+  opts?: string[];
+};
+
+type Place = Pick<Lead, "at" | "npc" | "svc" | "opts">;
+const far = (w: World, x: number, y: number): number => Math.abs(x - w.player.x) + Math.abs(y - w.player.y);
+/** The nearest neighbour out and about whom `fit` accepts. */
+function nearest(w: World, fit: (n: Npc) => boolean, opts: string[] = []): Place | null {
+  let best: Npc | null = null,
+    bd = 1e9;
+  for (const n of w.npcs) {
+    if (!visible(n) || !fit(n)) continue;
+    // somebody standing still is easier to walk up to than somebody on their way
+    const d = far(w, n.x, n.y) + (moving(n) ? 12 : 0);
+    if (d < bd) {
+      bd = d;
+      best = n;
+    }
+  }
+  return best && { at: [best.x, best.y], npc: best.id, opts };
+}
+const spot = (w: World, type: string): Place | null => {
+  let best: Place | null = null,
+    bd = 1e9;
+  for (const id in SPOTS) {
+    const s = SPOTS[id];
+    if (s.t !== type || w.spots[id]) continue;
+    const d = far(w, s.x, s.y);
+    if (d < bd) {
+      bd = d;
+      best = { at: [s.x, s.y] };
+    }
+  }
+  return best;
+};
+const counter = (w: World, id: string): Place => {
+  const s = SERVICES.filter((q) => q.id === id).sort((a, b) => far(w, a.x, a.y) - far(w, b.x, b.y))[0];
+  return { at: [s.x, s.y], svc: id };
+};
+const at = (id: string): Place => ({ at: [SPOTS[id].x, SPOTS[id].y] });
+/** Whoever is at a counter now with something the purse can pay for that does `what` ("ate", "tea"). */
+const seller = (w: World, what: string): Place | null => {
+  const m = minuteOf(w),
+    wares = (n: Npc): string[] => (atWork(n) ? (n.job?.sells ?? []).filter((i) => ITEMS[i].done === what && (!ITEMS[i].cold || dayOf(m) > 170) && priceFor(n, i, w.player) <= w.player.money) : []),
+    found = nearest(w, (n) => wares(n).length > 0);
+  if (!found) return null;
+  const n = w.npcs.find((q) => q.id === found.npc)!;
+  // the most filling of what they have
+  const dish = wares(n).sort((a, b) => ITEMS[a].hunger - ITEMS[b].hunger)[0];
+  return { ...found, opts: [`buy:${dish}`] };
+};
+const isNight = (w: World): boolean => {
+  const t = todOf(minuteOf(w));
+  return t >= hm(20) || t < hm(5);
+};
+const jobs = (w: World): Place | null => (w.player.errand || !wantsRunner(w) ? null : nearest(w, (n) => atWork(n) && !!wantsRunner(w, n), ["job"]));
+const scene = (w: World): Place | null => nearest(w, (n) => !!dueScene(w, n), ["story:"]);
+/** Someone met but not yet a friend, and not already spoken to today. */
+const friend = (w: World): Place | null => {
+  const day = dayOf(minuteOf(w));
+  return nearest(w, (n) => !!w.player.met[n.id] && (n.rel.player ?? 0) < 20 && w.player.met[n.id].small !== day, ["dice:gonul", "treat", "small"]) ?? nearest(w, (n) => !w.player.met[n.id]);
+};
+const stranger = (w: World): Place | null => nearest(w, (n) => !w.player.met[n.id]);
+const rent = (w: World): Place | null => (w.player.rent.owed && w.player.money >= Math.min(w.player.rent.owed, w.player.home.rent) ? nearest(w, (n) => n.id === LANDLORD, ["rent"]) : null);
+
+/** Where each goal is to be had. A goal that is only a matter of time, or of many small things, has no place. */
+const WHERE: Record<string, (w: World) => Place | null> = {
+  out: (w) => {
+    const [x, y] = BUILDINGS.find((b) => b.id === homeId(w))!.door!.out;
+    return { at: [x + 0.5, y + 0.5] };
+  },
+  met: stranger,
+  known: stranger,
+  tea: (w) => seller(w, "tea"),
+  ate: (w) => seller(w, "ate"),
+  errand: jobs,
+  errands: jobs,
+  fish: (w) => {
+    const p = w.player,
+      full = p.fish >= Math.min(5, BUCKET),
+      kaptan = nearest(w, (n) => atWork(n) && tillOf(n) === "balik", ["sell"]);
+    if (p.fish && (full || !p.seat) && kaptan) return kaptan;
+    if (p.seat && SPOTS[p.seat].t === "fish") return {}; // at the rail already: wait for a bite
+    return kaptan ? spot(w, "fish") : null;
+  },
+  treat: (w) => nearest(w, (n) => n.act.type === "tea" && !moving(n) && w.player.met[n.id]?.treat !== dayOf(minuteOf(w)), ["treat"]),
+  slept: (w) => (isNight(w) ? at(homeSpots(homeId(w)).bed) : null),
+  tram: (w) => (tramRuns(minuteOf(w)) ? counter(w, "tramvay") : null),
+  friends: friend,
+  friends8: friend,
+  rent,
+  rents: rent,
+  story: scene,
+  storyEnd: scene,
+  bank: (w) => (w.player.money > 100 ? counter(w, "atm") : null),
+  cook: (w) => ((w.player.inv.erzak ?? 0) > 0 ? at(homeSpots(homeId(w)).cook) : nearest(w, (n) => atWork(n) && groceryPrice(n) > 0, ["erzak"])),
+  biz: (w) => counter(w, "pasaj"),
+  home: (w) => counter(w, "pasaj"),
+};
+
+const place = (w: World, g: Goal): Place | null => WHERE[g.id]?.(w) ?? null;
+
+/** What to do next: the first morning, then something being carried, then the goals in their order. */
+export function leadOf(w: World): Lead | null {
+  const p = w.player,
+    m = minuteOf(w),
+    morning = openingLead(w),
+    e = p.errand;
+  const carry = (): Lead | null => {
+    const to = e && w.npcs.find((n) => n.id === e.to);
+    return to && visible(to) ? { id: "is", chapter: "Emanet", text: "", at: [to.x, to.y], npc: to.id, opts: ["give"] } : null;
+  };
+  // an errand about to run out goes before a visit
+  if (e && e.due - m < 60) {
+    const now = carry();
+    if (now) return now;
+  }
+  if (morning) {
+    const n = w.npcs.find((q) => q.id === morning.id)!;
+    return { id: "sabah", chapter: GOALS[0].chapter, text: morning.text, ...(visible(n) ? { at: [n.x, n.y] as [number, number], npc: n.id } : {}), opts: ["give", "story:"] };
+  }
+  const load = carry();
+  if (load) return load;
+  const first = nextGoal(w);
+  if (!first) return null;
+  // a goal that cannot be had just now (the bed at noon, a shut shop) gives way to the next one that can
+  const from = GOALS.indexOf(first),
+    chapter = GOALS.slice(from).filter((g) => g.chapter === first.chapter && !goalMet(w, g));
+  for (const g of chapter) {
+    const where = place(w, g);
+    if (where) return { id: g.id, chapter: g.chapter, text: g.text(w), ...where };
+  }
+  return { id: first.id, chapter: first.chapter, text: first.text(w) };
+}
+
+export type Need = { id: "aclik" | "yorgun" | "hasta" | "moral" | "soguk"; text: string; at?: [number, number]; npc?: string; svc?: string; opts?: string[] };
+/** The one thing the body cannot wait for, if there is one: what it is and where it is put right. */
+export function needOf(w: World): Need | null {
+  const p = w.player;
+  if (p.held || p.sleepUntil) return null;
+  if (p.hunger >= 75) return { id: "aclik", text: p.hunger >= 92 ? "Açlıktan başın dönüyor" : "Karnın acıktı", ...(seller(w, "ate") ?? {}) };
+  if ((p.cold ?? 0) >= 45) {
+    // the nearest open door with a stove behind it
+    const tod = todOf(minuteOf(w)),
+      open = BUILDINGS.filter((b) => b.door && (b.id === homeOfTier(p.home.tier) || (isOpenAt(b.id, tod) && !/^(marti|fener|poyraz|lale)$/.test(b.id)))).sort((a, b) => far(w, a.door!.in[0], a.door!.in[1]) - far(w, b.door!.in[0], b.door!.in[1]))[0];
+    if (!venueAt(p.x, p.y)) return { id: "soguk", text: "Üşüyorsun", ...(open ? { at: [open.door!.in[0] + 0.5, open.door!.in[1] + 0.5] as [number, number] } : {}) };
+  }
+  if (p.energy <= 15) {
+    const bed = at(homeSpots(homeId(w)).bed),
+      bench = p.seat ? {} : spot(w, "bench");
+    return { id: "yorgun", text: p.energy <= 5 ? "Ayakta duramıyorsun" : "Yoruldun", ...(isNight(w) || !bench ? bed : bench) };
+  }
+  if (p.stats.saglik < 25) return { id: "hasta", text: "Sağlığın kötü", ...counter(w, "eczane") };
+  if (p.stats.moral < 20) return { id: "moral", text: "Moralin dipte", ...(seller(w, "tea") ?? {}) };
+  return null;
+}
+
+/** Which options in the open conversation move the next goal, or a pressing need, along. */
+export function leadOpts(w: World, lead: Lead | null, need: Need | null): Set<string> {
+  const out = new Set<string>(),
+    c = w.convo;
+  if (!c) return out;
+  const want = [...(lead && (!lead.npc || lead.npc === c.npc) ? (lead.opts ?? []) : []), ...(need && need.npc === c.npc ? (need.opts ?? []) : []), "give"];
+  for (const k of want) {
+    const o = c.opts.find((q) => q.id === k || (k.endsWith(":") && q.id.startsWith(k)));
+    if (o) {
+      out.add(o.id);
+      break; // one finger points at one thing
+    }
+  }
+  return out;
+}

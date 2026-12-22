@@ -6,6 +6,7 @@ import { DAY, TPM, dateOf, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf
 import { q25, r2, tl } from "../core/money.ts";
 import { WEARY_DAYS, bump, unwind } from "./stats.ts";
 import { storyChoose, storyOptions } from "./story.ts";
+import { openingAfter, openingChoose, openingTalk } from "./opening.ts";
 import { charm, grit as willGrit, payRate, tireRate, train, trainTalk, wageRate } from "./rpg.ts";
 import { earn } from "./finance.ts";
 import { hold, wired } from "./vice.ts";
@@ -388,7 +389,7 @@ function pet(w: World, c: Cat): boolean {
 const fill = (s: string, w: World, n: Npc): string =>
   s.replaceAll("{p}", w.player.name).replaceAll("{t}", n.title).replaceAll("{n}", n.name).replaceAll("{job}", n.job?.label ?? "");
 
-function atWork(n: Npc): boolean {
+export function atWork(n: Npc): boolean {
   return (n.act.type === "work" || n.act.type === "busk") && !moving(n) && visible(n);
 }
 
@@ -421,7 +422,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
 }
 
 const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
-const tillOf = (n: Npc): string => (n.job?.kind === "waiter" ? "lokanta" : (n.job?.spot ?? "").replace("w.", "").replace(/2$/, ""));
+export const tillOf = (n: Npc): string => (n.job?.kind === "waiter" ? "lokanta" : (n.job?.spot ?? "").replace("w.", "").replace(/2$/, ""));
 /** Friends of the house pay a tenth less. */
 export const priceFor = (n: Npc, item: string, p?: Player): number => {
   const price = ITEMS[item].price * (p ? payRate(p) : 1);
@@ -446,6 +447,11 @@ export function genitive(title: string): string {
   return `${title}'${"aıoueiöü".includes(low.slice(-1)) ? "n" : ""}${vowel}n`;
 }
 
+/** Whether there are still errands to be had today, and whether this shopkeeper is one who gives them. */
+export function wantsRunner(w: World, n?: Npc): boolean {
+  if (w.player.jobDay === dayOf(minuteOf(w)) && w.player.jobs >= JOBS_PER_DAY) return false;
+  return !n || !!L.PARCEL[tillOf(n)];
+}
 function offerJob(w: World, n: Npc, m: number): string {
   const p = w.player,
     day = dayOf(m);
@@ -622,6 +628,7 @@ export function talkStart(w: World, id: string): boolean {
   p.fy = (n.y - p.y) / d;
   p.mx = p.my = 0;
   w.convo = { npc: id, text: fill(text, w, n), opts: options(w, n, hurry), turns: 0, start: m, hurry };
+  openingTalk(w, n);
   return true;
 }
 
@@ -638,6 +645,7 @@ export function talkChoose(w: World, optId: string): boolean {
 function choose(w: World, optId: string): boolean {
   const c = w.convo;
   if (!c || !c.opts.some((o) => o.id === optId)) return false;
+  if (optId.startsWith("acilis:")) return openingChoose(w, optId);
   if (optId !== "bye" && storyChoose(w, optId)) return true;
   const n = w.npcs.find((x) => x.id === c.npc)!,
     p = w.player,
@@ -767,6 +775,7 @@ function choose(w: World, optId: string): boolean {
   c.text = fill(text, w, n);
   c.turns++;
   c.opts = options(w, n, false);
+  openingAfter(w, optId);
   return true;
 }
 

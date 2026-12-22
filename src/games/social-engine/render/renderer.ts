@@ -34,11 +34,15 @@ export type Frame = {
   marks?: Record<string, string>;
   /** Where the player is walking to of their own accord. */
   going?: [number, number] | null;
-  /** The next thing to do, on the ground. */
-  goal?: { x: number; y: number } | null;
+  /** The next thing to do, on the ground: a ring, and an arrow over it (`id` if it is a neighbour). */
+  goal?: { x: number; y: number; id?: string } | null;
+  /** The way there, a cell at a time. */
+  trail?: [number, number][];
   /** No speech bubbles or street cries (the title menu covers a phone's screen). */
   quiet?: boolean;
 };
+
+const goalSpot = (f: Frame): [number, number] => (f.goal!.id ? f.at(f.goal!.id, f.goal!.x, f.goal!.y) : [f.goal!.x, f.goal!.y]);
 
 /** Something to draw, and how far down the picture its foot stands: the scene is drawn from the back to the front. */
 type Node = { d: number; draw: () => void };
@@ -427,12 +431,26 @@ export function createRenderer(canvas: HTMLCanvasElement) {
 
     // ---- marks on the ground: where you are going, what to do next, who you would speak to ----
     const beat = Math.floor(t / 240) % 2;
-    if (f.goal) {
-      const gx = X(f.goal.x),
-        gy = Y(f.goal.y);
-      for (const [r, col] of [[13 + beat * 2, "#ffc93f"], [9 + beat, "#fff2d0"]] as [number, string][]) {
+    const goalAt = f.goal ? goalSpot(f) : null;
+    if (f.trail) {
+      // studs of light along the pavement, and one running ahead of the rest
+      const lead = Math.floor(t / 130) % 9;
+      f.trail.forEach(([x, y], i) => {
+        const hot = i === lead,
+          gx = X(x),
+          gy = Y(y);
+        c.fillStyle = "#130b1b";
+        c.fillRect(gx - 2, gy - 2, 5, 4);
+        c.fillStyle = hot ? "#fff6d8" : i < 5 ? "#ffc93f" : "#d99a3a";
+        c.fillRect(gx - 1, gy - 1, 3, 2);
+      });
+    }
+    if (goalAt) {
+      const gx = X(goalAt[0]),
+        gy = Y(goalAt[1]);
+      for (const [r, col] of [[14 + beat * 2, "#130b1b"], [13 + beat * 2, "#ffc93f"], [9 + beat, "#fff2d0"]] as [number, string][]) {
         c.fillStyle = col;
-        for (let a = 0; a < 24; a++) c.fillRect(gx + Math.round(Math.cos(a * 0.2618) * r) - 1, gy + Math.round(Math.sin(a * 0.2618) * r * 0.6), 2, 1);
+        for (let a = 0; a < 28; a++) c.fillRect(gx + Math.round(Math.cos(a * 0.2244) * r) - 1, gy + Math.round(Math.sin(a * 0.2244) * r * 0.6), 2, 1);
       }
     }
     if (f.going) {
@@ -564,6 +582,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const n = w.npcs.find((q) => q.id === id);
       if (n && !n.hidden) watch.push([n.x, n.y]);
     }
+    if (goalAt) watch.push(goalAt);
     PROPS.forEach((p, i) => {
       const q = propAt(p);
       if (!q) return;
@@ -993,7 +1012,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         if (n.hidden || !shown(n.x, n.y)) continue;
         const [ax, ay] = f.at(n.id, n.x, n.y);
         if (off(sx(ax), sy(ay))) continue;
-        const aim = f.target?.kind === "npc" && f.target.id === n.id;
+        const aim = (f.target?.kind === "npc" && f.target.id === n.id) || f.goal?.id === n.id;
         if (f.marks?.[n.id]) tag(ax, ay, -8, n.title, "#ffc93f");
         else if (w.convo?.npc !== n.id && (aim || w.player.met[n.id])) tag(ax, ay, -8, w.player.met[n.id] ? n.title : "?", aim ? "#ffc93f" : "#f6efff");
       }
@@ -1001,7 +1020,15 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       for (const n of w.npcs) {
         if (n.hidden || w.convo?.npc === n.id || !shown(n.x, n.y) || !STORY_PEOPLE.includes(n.id) || !dueScene(w, n)) continue;
         const [ax, ay] = f.at(n.id, n.x, n.y);
-        mc.drawImage(due, Math.round(sx(ax) - (due.width / 2) * K), sy(ay, 56 - (Math.floor(t / 280) % 2)), due.width * K, due.height * K);
+        if (n.id !== f.goal?.id) mc.drawImage(due, Math.round(sx(ax) - (due.width / 2) * K), sy(ay, 56 - (Math.floor(t / 280) % 2)), due.width * K, due.height * K);
+      }
+      // the next thing to do has an arrow over it that nothing hides, day or night
+      const goalAt = f.goal ? goalSpot(f) : null;
+      if (goalAt && (!f.goal!.id || w.convo?.npc !== f.goal!.id) && shown(goalAt[0], goalAt[1])) {
+        const a = arrow("#ffc93f"),
+          up = (f.goal!.id ? 62 : 34) + [0, 1, 2, 2, 1, 0][Math.floor(t / 110) % 6];
+        mc.imageSmoothingEnabled = false;
+        mc.drawImage(a, Math.round(sx(goalAt[0]) - 13 * 0.75 * K), sy(goalAt[1], up), 13 * 1.5 * K, 11 * 1.5 * K);
       }
     }
     for (const ch of w.chats) {
