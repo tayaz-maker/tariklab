@@ -125,7 +125,7 @@
     K = w < h ? kis(Math.floor(w / 128), 2, 5) : kis(Math.floor(h / 200), 2, 6);
     W = Math.ceil(w / K); H = Math.ceil(h / K);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; cv.style.width = W * K + 'px'; cv.style.height = H * K + 'px'; g = cv.getContext('2d'); g.imageSmoothingEnabled = false; B = boya(g); }
-    V.w = W; V.h = H; V.cx = Math.round(W / 2); V.dar = W < 200; V.k = K;
+    V.w = W; V.h = H; V.cx = Math.round(W / 2); V.gen = W; V.dar = W < 200; V.k = K;
   }
   let cxS = 0, cxH = 0; // yatay telefonda pencere sağda durur; sahnenin ortası boş kalan alana kayar
   function altCizgi() {
@@ -137,7 +137,7 @@
     raf = requestAnimationFrame(kare);
     if (document.hidden) { son = now; return; }
     const dt = Math.min(0.05, (now - (son || now)) / 1000); son = now; const t = (now - t0) / 1000;
-    olcek(); altCizgi(); alt += (altH - alt) * Math.min(1, dt * 7); if (Math.abs(alt - altH) < 0.6) alt = altH; V.alt = Math.round(alt); cxS += (cxH - cxS) * Math.min(1, dt * 7); if (Math.abs(cxS - cxH) < 0.6) cxS = cxH; V.cx = Math.round(cxS);
+    olcek(); altCizgi(); alt += (altH - alt) * Math.min(1, dt * 7); if (Math.abs(alt - altH) < 0.6) alt = altH; V.alt = Math.round(alt); cxS += (cxH - cxS) * Math.min(1, dt * 7); if (Math.abs(cxS - cxH) < 0.6) cxS = cxH; V.cx = Math.round(cxS); V.gen = Math.min(W, 2 * Math.min(V.cx, W - V.cx)); // pencere yandayken yazıya kalan genişlik
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     if (sars > 0.2 && !azHareket()) { g.translate(Math.round((Math.random() * 2 - 1) * sars), Math.round((Math.random() * 2 - 1) * sars)); sars *= Math.pow(0.02, dt); } else sars = 0;
     // çizim hatası oyunu kilitlemesin: hata bir kez bildirilir, sahne kapanır, pencere çalışmaya devam eder

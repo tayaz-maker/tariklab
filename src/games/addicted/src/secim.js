@@ -37,7 +37,7 @@
       const c = F.ciz({ t: T, renk: SH.sesRenk(id), olcek: s, poz: y.poz, agiz: (y.agiz || 0.05) * (0.8 + 0.2 * Math.sin(T * 3)), gul: y.gul, kizgin: y.kizgin, titre: SH.azHareket() ? 0 : y.titre, kirp: Math.max(y.kirp || 0, (T * 0.29) % 2.7 < 0.09 ? 1 : 0), bak: [Math.sin(T * 0.4) * 0.6, 0.7], egil: Math.sin(T * 0.5) * 3 });
       g.drawImage(c, Math.round(cx - F.w / 2), Math.round(b + 3 - F.h));
       if (!SH.azHareket() && SH.ETKI[id]) SH.ETKI[id](g, w, h, t + 1, 0.5);
-      const k = Math.min(b > 120 ? 3 : 2, SH.sigdir(d.yazi || '', w - 8)), yy = b - 16 - 10 * k; g.globalAlpha = kis(u * 2, 0, 1); SH.buyuk(g, d.yazi || '', cx, yy, k, '#fff6e6', '#12061f'); g.globalAlpha = 1;
+      const k = Math.min(b > 120 ? 3 : 2, SH.sigdir(d.yazi || '', v.gen - 8)), yy = b - 16 - 10 * k; g.globalAlpha = kis(u * 2, 0, 1); SH.buyuk(g, d.yazi || '', cx, yy, k, '#fff6e6', '#12061f'); g.globalAlpha = 1;
       for (let i = 0; i < 5; i++) P.kutu(cx - 23 + i * 9, b - 12, 8, 5, i < (d.zor || 0) ? hex : '#241640', '#080412');
     },
   };

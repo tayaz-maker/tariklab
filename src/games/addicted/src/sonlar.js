@@ -148,8 +148,8 @@
   SAHNE.son = {
     ciz(g, P, v, t, dt, d) {
       // başlık tablonun altındaki boşluğa yazılır; pencere gelince tablo yukarı kayar
-      const k = d.yazi ? Math.min(v.dar ? 2 : 4, sigdir(d.yazi, v.w)) : 0, sn = Math.floor((v.w - 8) / 6), aS = d.alt ? SH.satirla(d.alt, sn).length : 0, tH = k ? 13 * k + 16 + 11 * aS : 0, c = { w: v.w, h: v.h, b: Math.min(v.alt - 8, v.h - 8 - tH), cx: v.cx, t }; (SON[d.id] || SON.yaruyolda)(g, P, c, d);
-      const a = kis((t - 0.5) / 0.7, 0, 1) * kis((3.6 - t) / 0.4, 0, 1); if (a > 0 && k) { const y = v.h - tH - 3; g.globalAlpha = a * 0.72; P.r(0, y, v.w, tH + 3, '#05020c'); g.globalAlpha = a; P.r(v.cx - v.w * 0.36 * a, y, v.w * 0.72 * a, 1, SH.aura(d.madde)); const yh = buyuk(g, d.yazi, v.cx, y + 2, k, d.id === 'olum' ? '#c8c8d4' : '#fff2dc', '#2a1030'); if (d.alt) SH.yaziOrta(g, d.alt, v.cx, y + yh + 4, '#c8b0f0', null, sn); g.globalAlpha = 1; }
+      const k = d.yazi ? Math.min(v.dar ? 2 : 4, sigdir(d.yazi, v.gen - 6)) : 0, sn = Math.floor((v.gen - 8) / 6), aS = d.alt ? SH.satirla(d.alt, sn).length : 0, tH = k ? 13 * k + 16 + 11 * aS : 0, c = { w: v.w, h: v.h, b: Math.min(v.alt - 8, v.h - 8 - tH), cx: v.cx, t }; (SON[d.id] || SON.yaruyolda)(g, P, c, d);
+      const a = kis((t - 0.5) / 0.7, 0, 1) * kis((3.6 - t) / 0.4, 0, 1); if (a > 0 && k) { const y = v.h - tH - 3; g.globalAlpha = a * 0.72; P.r(0, y, v.w, tH + 3, '#05020c'); g.globalAlpha = a; P.r(v.cx - v.gen * 0.36 * a, y, v.gen * 0.72 * a, 1, SH.aura(d.madde)); const yh = buyuk(g, d.yazi, v.cx, y + 2, k, d.id === 'olum' ? '#c8c8d4' : '#fff2dc', '#2a1030'); if (d.alt) SH.yaziOrta(g, d.alt, v.cx, y + yh + 4, '#c8b0f0', null, sn); g.globalAlpha = 1; }
     },
   };
   SH.SON = SON;
@@ -160,7 +160,7 @@
   SAHNE.sabah = {
     ciz(g, P, v, t, dt, d) {
       SH.YER.sabah(g, P, { w: v.w, h: v.h, b: v.alt - 9, cx: v.cx, t }, d);
-      const B = d.bolum; if (B && t < 3.4) { const a = kis(t / 0.3, 0, 1) * kis((2.75 - t) / 0.45, 0, 1), y = Math.round(v.h * 0.3), k = sigdir(B[1], v.w); g.globalAlpha = a * 0.74; P.r(0, y - 22, v.w, 13 * k + 38, '#07030f'); g.globalAlpha = a; P.r(v.cx - 60 * a, y - 22, 120 * a, 1, '#a678ff'); P.r(v.cx - 60 * a, y + 13 * k + 15, 120 * a, 1, '#a678ff'); SH.yaziOrta(g, B[0], v.cx, y - 13, '#c8a8ff'); buyuk(g, B[1], v.cx, y, k, '#ffe2b0', '#5a1f4a'); g.globalAlpha = 1; }
+      const B = d.bolum; if (B && t < 3.4) { const a = kis(t / 0.3, 0, 1) * kis((2.75 - t) / 0.45, 0, 1), y = Math.round(v.h * 0.3), k = sigdir(B[1], v.gen - 6); g.globalAlpha = a * 0.74; P.r(0, y - 22, v.w, 13 * k + 38, '#07030f'); g.globalAlpha = a; P.r(v.cx - 60 * a, y - 22, 120 * a, 1, '#a678ff'); P.r(v.cx - 60 * a, y + 13 * k + 15, 120 * a, 1, '#a678ff'); SH.yaziOrta(g, B[0], v.cx, y - 13, '#c8a8ff'); buyuk(g, B[1], v.cx, y, k, '#ffe2b0', '#5a1f4a'); g.globalAlpha = 1; }
     },
   };
 })();
