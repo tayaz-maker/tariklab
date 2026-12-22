@@ -171,6 +171,8 @@ function yerlesimDenetle(s) {
   const sayfa = s.engeller.map((r, i) => ({ ad: `sayfa kutusu ${i}`, kutu: { x: x + (r.l - bx) / olc, y: y + (r.t - by) / olc, x2: x + (r.r - bx) / olc, y2: y + (r.b - by) / olc } }));
   const susler = s.susler.filter((d) => d.gorunur).map((d) => ({ ad: `süs ${d.r}`, kutu: kutu4(d.ham), sus: d }));
 
+  // Beylik rozeti (adı uzakta sığmayan beylik) hiçbir yazıya, işarete, orduya ya da sayfa kutusuna değmez.
+  for (const r of s.rozetler) for (const o of [...yazilar, ...isaretler, ...ordular, ...sayfa]) if (kesisir(r.ham, o.kutu)) sorun.push(`rozet ${r.guc} ~ ${o.ad}`);
   // Yazı ~ yazı (kutular 2 px paylıdır: değmeyen iki yazının arasında en az 4 px vardır).
   for (let i = 0; i < yazilar.length; i++) for (let j = i + 1; j < yazilar.length; j++) if (kesisir(yazilar[i].kutu, yazilar[j].kutu)) sorun.push(`${yazilar[i].ad} ~ ${yazilar[j].ad}`);
   // Yazı ~ işaret, ordu, pişmiş süs, sayfa kutusu.
@@ -374,6 +376,14 @@ try {
       const sancaklar = s.isaretler.filter((i) => i.tur === "sancak" && !SEHZADELER.includes(i.guc));
       assert.ok(sancaklar.length > 5 && sancaklar.every((i) => i.gorunur === lod >= 1), `${boy}: LOD ${lod} görünümünde komşu sancakları`);
     }
+    // Uzakta sarayı olan beyliklerin çoğu ya adıyla ya yuvarlak sancağıyla tanınır; yakında rozet yoktur.
+    if (tam.gorunum.lod === 0) {
+      const adli = new Set(tam.yazilar.filter((e) => e.tur === "ulke" && e.gorunur).map((e) => e.guc));
+      const saraylar = Object.entries(HT.ulkeler).filter(([, u]) => u.tur === "saray").map(([id]) => id);
+      const adsiz = saraylar.filter((id) => !adli.has(id) && !tam.rozetler.some((r) => r.guc === id));
+      assert.ok(adsiz.length <= 3, `${boy}: uzakta kimliksiz beylikler: ${adsiz}`);
+    }
+    assert.deepEqual(sonS.rozetler, [], `${boy}: yakında rozet yok`);
     // Uzakta her şehzade ülkesinin adı toprağının üstünde yazar (Musa oyuna ilsiz başlar).
     if (lodlar.has(0)) assert.ok(say(tam, ["guc"]) >= 3, `${boy}: uzakta şehzade ülkelerinin adı`);
 
@@ -855,6 +865,39 @@ try {
     assert.deepEqual(hatalar, [], "dokunma: hata olmamalı");
     await baglam.close();
     yaz(`Dokunma: tek dokunuş seçimi, basılı tutma ipucu, çift dokunma, sürükleme, çimdik; siyasi katman ${katman.siyasi.length} parça; DOM ${dom}.`);
+  }
+
+  // ---------------------------------------------------------------- yavaş tarayıcı: harita beyaz kalmaz
+  // Safari'nin motorunda ve eski telefonda çizimsiz kare bile uzun sürer. Zamanlayıcı bu süreyi çizime yazınca karede
+  // tek adıma iniyor, siyasi boya hiç gelmiyordu (kara beyaz). Saniyede ~15 kare, karede 18 ms yabancı iş taklit edilir.
+  {
+    const baglam = await tarayici.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true, locale: "tr-TR" });
+    const sayfa = await baglam.newPage();
+    await sayfa.addInitScript(() => {
+      const kare = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (f) =>
+        kare(() =>
+          setTimeout(
+            () =>
+              kare((t) => {
+                f(t);
+                const bas = performance.now();
+                while (performance.now() - bas < 18);
+              }),
+            35,
+          ),
+        );
+    });
+    await sayfa.goto(adres("sehzade=mehmed&mod=esnek&zorluk=sehzade&tohum=yavas"), { waitUntil: "load" });
+    await sayfa.waitForSelector('[data-is="harita"][data-hazir="1"]', { timeout: 30000 });
+    const bas = Date.now();
+    const cizildi = (secici) => sayfa.waitForFunction((s) => [...document.querySelectorAll(s)].every((k) => k.width > 300), secici, { timeout: 15000 }).then(() => Date.now() - bas);
+    const renk = await cizildi(".ht-kaba canvas").catch(() => Infinity);
+    const butun = await cizildi(".ht-katman").catch(() => Infinity);
+    assert.ok(renk < 6000, `yavaş tarayıcıda siyasi boya ${renk} ms'de gelmeli (< 6000)`);
+    assert.ok(butun < 15000, `yavaş tarayıcıda bütün katmanlar ${butun} ms'de çizilmeli (< 15000)`);
+    await baglam.close();
+    yaz(`Yavaş tarayıcı (saniyede ~15 kare): renkler ${renk} ms, bütün katmanlar ${butun} ms.`);
   }
 
   if (toplanan.size) {

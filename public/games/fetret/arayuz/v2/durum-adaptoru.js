@@ -1906,6 +1906,30 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       }
     },
 
+    /** Süren oyunun kaydı, başka cihaza taşımak için: { metin, sehzade, yil } ya da null (oyun yok ya da bitti). */
+    disaAktar() {
+      if (!durum || durum.sonuc || typeof motor.kayitMetni !== "function") return null;
+      return { metin: motor.kayitMetni(durum), sehzade: durum.oyuncu, yil: String(ozet().zaman).match(/\d{4}/)?.[0] ?? "oyun" };
+    },
+
+    /**
+     * Başka cihazdan gelen kaydı açar. Bu cihazda süren oyun silinmez: son hâliyle "Önceki oyun" olur. Gelen oyun hemen
+     * otomatik kayda yazılır. Bozuk ya da başka sürümün kaydı reddedilir, süren oyuna dokunulmaz.
+     */
+    iceAktar(metin) {
+      let gelen;
+      try {
+        gelen = motor.kayittanYukle(metin, veri);
+      } catch (e) {
+        return { tamam: false, hata: m(/sürüm/.test(e?.message ?? "") ? "tasi.hataSurum" : "tasi.hataKod") };
+      }
+      if (otoBasladi) otomatikKaydet();
+      oncekineTasi();
+      const r = yukleneniAc(gelen);
+      otomatikKaydet();
+      return r;
+    },
+
     kayitSil(n) {
       if (!depo) return { tamam: false };
       return motor.yuvayiSil(depo, n);

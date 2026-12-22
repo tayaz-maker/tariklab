@@ -245,6 +245,9 @@ const SUS_EN_AZ_PX = 16; // kara süsü (kervan, ordugâh, han, köy) ekranda bu
 const KABA_OLC = 0.5; // kaba siyasi katmanın pikseli / harita birimi
 const HEDEF_KARE_MS = 8; // karenin ana iş parçacığı süresi (çizim + boyama + işleme) bunu aşmasın: 60 kare/sn'de pay kalır
 const EN_AZ_BUTCE_MS = 2; // aygıt ne kadar yavaş olursa olsun kare başına ayrılan çizim dilimi
+const SABIR_MS = 600; // harita dururken çizim bundan uzun sürerse dilim büyümeye başlar, bir bu kadar sonra en büyüğüdür
+const YAVAS_MS = 2500; // çizim bundan uzun sürdüyse aygıt yavaştır; sonraki çizimde sabredilmez
+const GECIKME_BUTCE_MS = 24; // geciken çizimin kare başına en büyük dilimi (50 ms'lik uzun görev olmasın)
 const EN_COK_YENI_DOSEME = 4; // bir karede en çok bu kadar yeni döşeme istenir
 const EN_COK_DPR = 3; // telefonda (3 kat yoğun ekran) yazı ve sınır keskin çizilir
 // Katman sunumu: ekran dışı tuval + bitmaprenderer (varsa). "?tuval=2d" eski yolu zorlar (sınamak için).
@@ -286,6 +289,13 @@ function yuvarlakKutu(c, x, y, w, h, r) {
 }
 // Komşu adı daha uzağa da kayabilir (yalnız kendi toprağında kalır): ortada konuk ordunun kalkanı durabiliyor.
 const ADAYLAR_ULKE = [...ADAYLAR, [0, -48], [0, 48], [-30, 48], [30, 48], [0, 60]];
+
+const KOMSU_4 = [
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1],
+];
 
 const RAMPA_SADAKAT = [
   [0, "rampa-sadakat-0"],
@@ -1198,6 +1208,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         satir("ht-isaret-sefer", "sefer"),
         satir("ht-isaret-intikal", "intikal"),
         satir("ht-isaret-tehdit", "tehdit"),
+        satir("ht-isaret-rozet", "rozet"),
         hEl("li", { className: "h3-isaret-kullanim", textContent: t("harita.isaret.kullanim") }),
         hEl("li", { className: "h3-isaret-not" }, notDugmesi),
       );
@@ -1716,6 +1727,15 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     const [px, py] = [Math.floor((x - gx) / 2), Math.floor((y - gy) / 2)];
     return px < 0 || py < 0 || px >= w || py >= h ? null : toprakAdlari[a[py * w + px]];
   };
+  /** Ülkenin toprağındaki noktalar (6 birim aralıkla), adının yerinden uzağa doğru. Bir kez çıkarılır, saklanır. */
+  const toprakNoktaDizisi = {};
+  function toprakNoktalari(id, [ex, ey]) {
+    if (toprakNoktaDizisi[id]) return toprakNoktaDizisi[id];
+    const [x0, y0, x1, y1] = ulkeGeo[id].kutu;
+    const l = [];
+    for (let y = y0 + 3; y < y1; y += 6) for (let x = x0 + 3; x < x1; x += 6) if (toprak(x, y) === id) l.push([x, y]);
+    return (toprakNoktaDizisi[id] = l.sort((a, b) => Math.hypot(a[0] - ex, a[1] - ey) - Math.hypot(b[0] - ex, b[1] - ey)));
+  }
   /** Komşu adının yedi örnek noktasından kaçı başka bir ülkenin ya da ilin toprağına düşüyor (denize taşma sayılmaz). */
   function yabanciPay(e, b, dx, dy) {
     let n = 0;
@@ -1845,6 +1865,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   let sayfaKutulari = []; // haritanın üstünde duran kutular (ekran pikseli, kökün köşesine göre)
   let gucYazilari = [];
   let kilavuzlar = [];
+  let rozetler = []; // uzakta adı sığmayan beyliklerin yuvarlak sancakları
   let sonYerlesim = null;
   /**
    * Çakışma: yazılar öncelik sırasıyla yerleşir; önce yerleşen yazıya ya da işarete değen yazı önce aday yerlere
@@ -1961,6 +1982,26 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         }
       }
       for (const e of gucSirasi) gucYerlestir(e);
+      // Uzakta adı sığmayan beylik kimliksiz kalmaz: toprağına küçük yuvarlak sancağı konur (aynı işaret Güçler listesinde).
+      rozetler = [];
+      if (lod === 0 && !yalnizGuc) {
+        const adli = new Set(etiketler.filter((e) => e.tur === "ulke" && e.gorunur).map((e) => e.ulke));
+        for (const [id, u] of Object.entries(H.ulkeler)) {
+          if (u.tur !== "saray" || adli.has(id) || !sancakYolu[G.GUC[id]?.sancak]) continue;
+          // Adın yerine en yakın boş nokta; önce sancağın kenarı da komşuya taşmayan yerler, yoksa beyliğin herhangi bir yeri.
+          let secilen = null;
+          for (const [x, y] of toprakNoktalari(id, u.etiket)) {
+            const kutu = { x: x - 9 * k, y: y - 9 * k, x2: x + 9 * k, y2: y + 9 * k };
+            if (carpar(kutu)) continue;
+            const icerde = KOMSU_4.every(([a, b]) => [id, null].includes(toprak(x + a * 7 * k, y + b * 7 * k) ?? null));
+            if (icerde || !secilen) secilen = { tur: "rozet", guc: id, x, y, kutu };
+            if (icerde) break;
+          }
+          if (!secilen) continue;
+          engeller.push(secilen.kutu);
+          rozetler.push(secilen);
+        }
+      }
       // Kara süsleri en son: yerleşmiş hiçbir şeye değmeyen ve okunacak kadar büyük olan görünür.
       for (const d of karaSusleri) {
         d.gorunur = lod === 2 && d.w * olc >= SUS_EN_AZ_PX && !carpar({ x: d.x - pay, y: d.y - pay, x2: d.x + d.w + pay, y2: d.y + d.h + pay });
@@ -2359,6 +2400,22 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       });
     }
 
+    adim(1.5, () => {
+      for (const r of rozetler) {
+        isarette(r);
+        c.globalAlpha = solukAlfa(r.guc);
+        c.setLineDash([]);
+        c.beginPath();
+        c.arc(0, 0, 7.4, 0, Math.PI * 2);
+        c.fillStyle = css(koyult(renk(r.guc), 70));
+        c.fill();
+        c.lineWidth = 1.2;
+        c.strokeStyle = kagit;
+        c.stroke();
+        sancakIsareti(c, G.GUC[r.guc].sancak, -4.8, -4.8, 9.6, kagit);
+      }
+    });
+
     // Ordular ve kuşatmalar (ekranda sabit boy; aynı ilde yan yana). Kuşatma halkası orduların altında.
     const sirali = [...orduIsaretleri.filter((o) => o.tur === "kusatma"), ...orduIsaretleri.filter((o) => o.tur === "kol"), ...orduIsaretleri.filter((o) => o.tur === "ordu")];
     for (const o of sirali) {
@@ -2525,6 +2582,13 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   // bütün katman bir iki karede biter.
   let birimMs = 0.2; // iş birimi başına ms (çizim + boyama); ölçümle düzeltilir
   let tabanMs = 3; // çizim yapılmayan karenin süresi (görünüm, biçim, işleme)
+  // Kendi işi (katman birleştirme) ağır olan tarayıcıda (Safari, eski telefon) çizimsiz kare bile 15–30 ms sürer; süre
+  // çizime yazılınca dilim karede tek adıma iniyor, haritanın boyanması dakika sürüyor ve kara beyaz kalıyordu. Harita
+  // dururken çizim SABIR_MS'yi aşarsa hem dilim hem de çizimsiz kareye tanınan pay büyür. gecikme: 0 (yok) – 1 (tam).
+  // Çizimi YAVAS_MS'yi aşan aygıtta bir dahaki çizimde sabredilmez; çizim yeniden çabuk bitince bu unutulur.
+  let gecikme = 0;
+  let bekleyisBasi = 0;
+  let yavasAygit = false;
   let olcum = null;
   const kanal = new MessageChannel();
   kanal.port1.onmessage = () => {
@@ -2536,9 +2600,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     if (o.olcme) return; // bellek ayırma ve aktarım ölçüye katılmaz (tek seferlik işler)
     // Pahalı kare hemen, ucuz kare yavaş yavaş hesaba katılır: dilim çabuk küçülür, ağır ağır büyür.
     if (o.birim > 0) {
-      const olculen = Math.max(0.1, sure - tabanMs) / o.birim;
+      const olculen = Math.max(0.1, sure - Math.min(tabanMs, 8 + 32 * gecikme)) / o.birim;
       birimMs = Math.min(3, Math.max(0.003, olculen > birimMs ? birimMs * 0.4 + olculen * 0.6 : birimMs * 0.85 + olculen * 0.15));
-    } else tabanMs = Math.min(8, tabanMs * 0.8 + sure * 0.2);
+    } else tabanMs = Math.min(40, tabanMs * 0.8 + sure * 0.2);
   };
 
   let ustHazir = false; // yazı tipi ve işaret atlası gelmeden üst katman çizilmez (yazılar bir kez, doğru tiple çıkar)
@@ -2683,7 +2747,11 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       dosemeleriGuncelle();
     } else if (dosemeKirli) dosemeleriGuncelle();
     const hareketli = Boolean(animasyon) || t0 - sonHareket < DURULMA_MS;
-    const butceMs = Math.max(EN_AZ_BUTCE_MS, HEDEF_KARE_MS - tabanMs);
+    if (hareketli) bekleyisBasi = t0;
+    const beklenen = t0 - (bekleyisBasi ||= t0);
+    gecikme = yavasAygit && !hareketli ? 1 : Math.min(1, Math.max(0, (beklenen - SABIR_MS) / SABIR_MS));
+    if (beklenen > YAVAS_MS) yavasAygit = true;
+    const butceMs = Math.max(EN_AZ_BUTCE_MS, HEDEF_KARE_MS - tabanMs, GECIKME_BUTCE_MS * gecikme);
     const kalan = butceMs / birimMs;
     // Tanı (yalnız ölçüm betiği açar: window.__htTani = []): karede yapılan işler ve süreleri.
     const tani = globalThis.__htTani ? { t: Math.round(t0), hareketli, isler: [] } : null;
@@ -2697,7 +2765,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     let yapilan = 0;
     let bekleyen = false;
     let doldu = false; // bu karede tek başına yapılması gereken bir iş (bellek ayırma, aktarım) yapıldı
-    for (const kt of katmanlar) {
+    // İlk açılış gecikirse önce kaba siyasi katman: harita birkaç karede renklenir, yazılar ve keskin boya ardından gelir.
+    for (const kt of kaba.ev || !gecikme ? katmanlar : [kaba, ust, siyasi]) {
       if (kt.is && kt.is.surum !== kt.surum) kt.is = null; // içerik değişti: baştan
       if (doldu) {
         bekleyen ||= Boolean(kt.is) || gerekli(kt, hareketli);
@@ -2751,6 +2820,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     if (bekleyen || animasyon || dosemeKirli) return iste();
     if (hareketli) return; // durulma zamanlayıcısı yeniden çağırır
     if (katmanlar.some((kt) => gerekli(kt, false))) return iste();
+    if (beklenen > 0 && beklenen < SABIR_MS) yavasAygit = false;
+    bekleyisBasi = 0;
     if (!ustHazir) return; // yazı tipi ve atlas bekleniyor
     capalariYerlestir();
     if (tani) not_("çapalar");
@@ -3386,6 +3457,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         genislik: e.tur === "guc" ? null : genislik(e),
       })),
       kilavuz: kilavuzlar.length,
+      rozetler: rozetler.map((r) => ({ guc: r.guc, ham: r.kutu })),
       susler: karaSusleri.map((d) => ({ r: d.r, ad: d.ad, gorunur: susHazir && d.gorunur, ham: [d.x, d.y, d.x + d.w, d.y + d.h], kutu: [...ekran(d.x, d.y), ...ekran(d.x + d.w, d.y + d.h)] })),
       isaretler: isaretler.map((i) => ({
         tur: i.tur,

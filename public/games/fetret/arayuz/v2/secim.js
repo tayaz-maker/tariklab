@@ -14,6 +14,7 @@ import { ikon, sancak } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { ipucu } from "./ipucu.js";
 import { portreCercevesi } from "./portre.js";
+import { getirAlani } from "./kayit-tasi.js";
 import { m } from "./metin.js";
 import { dilSecici } from "./dil-secici.js";
 
@@ -23,9 +24,9 @@ const BASLANGIC_SIMGE_BOYU = 1.25;
 
 /**
  * Seçim ekranını kurar. `basla(ayar)` oyunu başlatır; hata dönerse ekranda gösterilir. `yukle(yuva)` kayıtlı oyunu
- * açar ("otomatik" ya da yuva numarası): verilirse ve kayıt varsa 1. adımın üstünde "Kayıtlı oyunlar" çıkar.
+ * açar ("otomatik" ya da yuva numarası), `getir(metin)` başka cihazdan gelen kaydı: verilirse ve kayıt varsa 1. adımın üstünde "Kayıtlı oyunlar" çıkar.
  */
-export function secimEkraniKur(A, { basla, yukle = null, onceki = null, dilDegistir = null } = {}) {
+export function secimEkraniKur(A, { basla, yukle = null, getir = null, onceki = null, dilDegistir = null } = {}) {
   const sehzadeler = A.sehzadeler();
   const S = A.senaryolar();
   const once = A.senaryoSecimi(onceki);
@@ -112,7 +113,13 @@ export function secimEkraniKur(A, { basla, yukle = null, onceki = null, dilDegis
     );
   }
 
-  const senaryoAdimi = h("section", { class: "v2-secim-adimi", "data-is": "senaryo-adim", "aria-label": m("secim.senaryolar") }, kayitBolumu(), h("div", { class: "v2-senaryolar" }, S.liste.map(senaryoKarti)));
+  /** Yeni cihazda kayıt yoktur: başka cihazda başlayan oyun buradan, kodla ya da dosyayla açılır. Kapalı başlar. */
+  function getirBolumu() {
+    if (!getir) return null;
+    return h("details", { class: "v2-tasi v2-secim-getir", "data-is": "secim-getir" }, h("summary", {}, m("tasi.getirBaslik")), getirAlani({ ac: getir }));
+  }
+
+  const senaryoAdimi = h("section", { class: "v2-secim-adimi", "data-is": "senaryo-adim", "aria-label": m("secim.senaryolar") }, kayitBolumu(), h("div", { class: "v2-senaryolar" }, S.liste.map(senaryoKarti)), getirBolumu());
 
   // ------------------------------------------------------------------ 2. adım: şehzade
   /**
