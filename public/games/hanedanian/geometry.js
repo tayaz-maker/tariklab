@@ -210,7 +210,16 @@ export function buildGeometry(world) {
     // Distance to land: the generator stores distance to water, so grow from land here.
     return maskRings((c) => world.offshore[c] <= limit);
   });
+  // The part of the sheet that holds the provinces: left, top, right, bottom.
+  const box = [WORLD_W, WORLD_H, 0, 0];
+  for (const [x, y] of rings.flat(2)) {
+    box[0] = Math.min(box[0], x);
+    box[1] = Math.min(box[1], y);
+    box[2] = Math.max(box[2], x);
+    box[3] = Math.max(box[3], y);
+  }
   return {
+    box,
     arcs: arcs.map((a) => ({ left: a.left, right: a.right, line: a.line, coast: isLand(a.left) !== isLand(a.right) })),
     rings,
     islets: ringsOf(ISLET, arcs),

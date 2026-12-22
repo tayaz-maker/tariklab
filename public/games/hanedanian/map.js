@@ -326,6 +326,24 @@ export class CountryMap {
     const wide = this.w > 760;
     this.camera.scale = wide ? Math.max(this.fitScale(), 0.72) : Math.max(this.fitScale() * 1.75, 0.62);
     this.centreOn(id);
+    this.keepLand();
+  }
+
+  /** The first view shows no open sea on one side while land is cut off on the other. */
+  keepLand() {
+    const c = this.camera,
+      i = this.insets,
+      [left, top, right, bottom] = this.geo.box,
+      room = 22 / c.scale;
+    const hold = (value, low, high, size, before, after) => {
+      const from = low - room + (size / 2 - before) / c.scale,
+        to = high + room - (size / 2 - after) / c.scale;
+      return from > to ? (from + to) / 2 : clamp(value, from, to);
+    };
+    c.x = hold(c.x, left, right, this.w, i.left, i.right);
+    c.y = hold(c.y, top, bottom, this.h, i.top, i.bottom);
+    this.settle();
+    this.invalidate();
   }
 
   centreOn(id) {

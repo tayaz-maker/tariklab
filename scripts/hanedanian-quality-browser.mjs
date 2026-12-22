@@ -62,6 +62,17 @@ const faint = (page) =>
     return [...new Set(bad)];
   });
 
+/** The first view: no strip of open sea on one side while land is cut off on the other. */
+const wasted = (page) =>
+  page.evaluate(() => {
+    const m = window.hanedanianMap,
+      [left, top, right, bottom] = m.geo.box,
+      a = m.toScreen(left, top),
+      z = m.toScreen(right, bottom),
+      room = [[a.x - m.insets.left, m.w - m.insets.right - z.x], [a.y - m.insets.top, m.h - m.insets.bottom - z.y]];
+    return room.filter((pair) => Math.min(...pair) < 0 && Math.max(...pair) > 30);
+  });
+
 const server = createStaticGameServer(new URL("../.output/public", import.meta.url).pathname);
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -102,6 +113,7 @@ try {
     await page.locator('[data-action="new"]').first().click();
     await look("new house");
     await open(story);
+    assert.deepEqual(await wasted(page), [], `${width}x${height}: the first view shows sea instead of land`);
     await page.locator("#dialog.event").waitFor();
     await look("decision");
     await page.screenshot({ path: `${out}/decision-${width}x${height}.png` });

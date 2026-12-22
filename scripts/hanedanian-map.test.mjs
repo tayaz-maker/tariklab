@@ -75,6 +75,9 @@ test("each province is one closed outline and neighbours share the very same bor
       assert.ok(outer.length >= 1, `${seed}: ${world.ils[id].name} has no outline`);
       for (const ring of rings) for (const [x, y] of ring) assert.ok(x >= -4 && y >= -4 && x <= WORLD_W + 4 && y <= WORLD_H + 4, "outline leaves the sheet");
     });
+    const xs = geo.rings.flat(2).map((p) => p[0]),
+      ys = geo.rings.flat(2).map((p) => p[1]);
+    assert.deepEqual(geo.box, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], "the first view needs the true edges of the land");
     const inner = geo.arcs.filter((a) => !a.coast);
     const pairs = new Set(inner.map((a) => [a.left, a.right].sort((p, q) => p - q).join("-")));
     for (const il of world.ils) for (const n of il.neighbors) if (n > il.id) assert.ok(pairs.has(`${il.id + 1}-${n + 1}`), `${seed}: no drawn border between ${il.name} and ${world.ils[n].name}`);
