@@ -2418,6 +2418,28 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` (38 checks: content audit, 440 random games, 66 v14 saves continued, duel balance with three bots, 31 browser runs on desktop and phone sizes, frame rate), `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
 - Native follow-up: no.
 
+## 2026-12-22 — ADDICTED v15.1: a neighbourhood you can read, Karamcık Apartmanı
+
+- **What:** the map of `public/games/addicted/index.html` is redrawn for clarity after player feedback ("I can't tell what is what, buildings don't stand out"). New ground, roofs, facades, person-sized doors and vehicles; one colour and a dark outline per building; name boards right above the doors and the same GİRİŞ mat at every door. The home building is now Karamcık Apartmanı. Mornings are bright in every weather; the craving vignette starts at 58 and no longer covers the panels.
+- **People and traffic:** fewer and muted passers-by, coloured outline for the player and for people you can talk to, no street lamps in front of doors, cars take turns at crossings.
+- **Screen:** the two left panels became one compact block, the first-day list shows only the next step on short screens, the prompt moved to the bottom centre, touch screens have one button that says what it does. Wheel and `+` `-` `0` zoom the map. The big map has readable, uncut Turkish labels and a close button at the top.
+- **Fixes:** Turkish capital İ on map and dialogue labels, Tab no longer opens the drawer behind a dialog, "Rekorun undefined" in the endless duel, a double tap can no longer process the same evening twice, Escape closes the map, character, achievement and shop windows, speech bubbles no longer cover the player on narrow phones, tree crowns no longer float above their trunks.
+- **Unchanged:** rules, balance, texts of events, saves. New optional local key: `addicted_yakin`.
+- **Art:** drawn in code by this game; no external assets, no network calls.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15b.py` (name boards and player clear of panels at six screen sizes, bright mornings, free doors, no overlapping cars, bubbles beside the player, keyboard closing), `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
+- Native follow-up: no.
+
+## 2026-12-22 — FETRET: relief map with real terrain, natural borders and small 3D cities
+
+- **What:** the FETRET map is now drawn by the graphics card (own WebGL2 renderer in `public/games/fetret/arayuz/kabartma/`). Mountains, plains, forests, rivers and sea depth come from real elevation and land cover data. Zoomed out it is a flat, easy to read political map with each power's name written across its own land; zooming in tilts the camera, raises the mountains and shows towns as small 3D models, castles for walled towns, the walls of İstanbul, army camps, marching troops, sieges with engines, and snow in winter.
+- **Borders:** province and state borders now follow ridges and rivers. Province ids, neighbours and every field the rules read are the same; the "Borders are approximate" note stays and now also names the data sources.
+- **Controls:** zoom stays anchored under the cursor or fingers, drags glide, and the resolution lowers itself when a device is slow. A new "Map appearance" button turns the 3D map, tilt, waves, winter snow and models on or off (kept on the device only: local key `fetret.harita.gorunum`).
+- **Fallback:** without a usable graphics card the same terrain is shown as a flat 2D map; a lost graphics context falls back and reopens. Return paths `?harita=v3` and `?harita=v2` still work; `?harita=tuval` forces the flat map.
+- **Unchanged:** game rules, saves, save format, event texts, sound (none).
+- **Art and data:** terrain painted by `scripts/fetret-arazi/` from AWS Terrain Tiles, ESA WorldCover 2021 (CC BY 4.0) and Natural Earth; models are built in code; `earcut` 3.2.3 (ISC) is vendored in `public/vendor/earcut/`. Register rows A038, A041 and A042; attributions in `docs/fetret/LICENSES.md` and in the game under the map note.
+- **Proof:** `scripts/fetret-harita-kabartma.test.mjs`, `scripts/fetret-harita-kabartma-browser.mjs` (desktop, phone, three languages, flat fallback, context loss), `scripts/fetret-harita-tuval-browser.mjs`, the FETRET browser games and the phone matrix in TR, EN and PL.
+- Native follow-up: yes, if FETRET gets a standalone build (needs WebGL2 in the web view, or it shows the flat map).
+
 ## 2026-12-23 — HANEDANIAN: a new game under the same name
 
 - **What:** the settlement and queue game is replaced by a turn-based dynasty game. One turn is a year, a campaign a hundred years. The aim is on the screen all the time: 28 of the 54 votes of the Kurultai, held for three years. Forty-two provinces with real borders on a generated country map, seven rival houses, a family that is born, marries, ages and dies (faces are inherited), marches with the true odds shown, envoys, secret work, 50 written events with their consequences listed, land for relatives, three levels, a saga that can be kept, an ending for the win and for each way to lose.

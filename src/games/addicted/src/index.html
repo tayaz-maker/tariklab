@@ -11,21 +11,22 @@
 <body class="oyun">
 <div id="game">
   <canvas id="world" aria-label="Mahalle haritası"></canvas>
+  <div class="vig" id="vig"></div>
 
   <!-- HUD -->
   <div class="hud hud-tl">
-    <div class="logo">ADDICTED</div>
-    <div class="hgun"><span id="day"></span><span class="mchip" id="mchip"></span></div>
-    <div class="clock" id="clock"></div>
-    <div class="phases" id="phases"></div>
-    <div class="mstrip" id="mstrip"></div>
+    <div class="hust">
+      <div class="hgun"><span id="day"></span><span class="mchip" id="mchip"></span></div>
+      <div class="clock" id="clock"></div>
+      <div class="mstrip" id="mstrip"></div>
+    </div>
+    <div class="hud-l" id="hudl"></div>
   </div>
   <div class="hud hud-tr">
     <div id="stats"></div>
     <canvas id="mini" width="192" height="120" title="Harita ve Atlas (M)"></canvas>
     <div id="gorevler" class="gorev"></div>
   </div>
-  <div class="hud hud-l" id="hudl"></div>
   <div class="hud hud-bl">
     <div class="prompt" id="prompt"></div>
     <div class="ticker" id="ticker"></div>
@@ -37,7 +38,7 @@
     <button class="hb" data-a="drawer" title="Durum (Tab)">☰</button>
     <button class="hb wide" id="go" title="Eve dön ve günü bitir">🌙 Günü bitir</button>
   </div>
-  <div class="hud hud-help">WASD / oklar: yürü · tıkla: git · E: gir / konuş · M: harita · Tab: durum · P: telefon</div>
+  <div class="hud hud-help">WASD / oklar: yürü · tıkla: git · E: gir, konuş · M: harita · Tab: durum · P: telefon · tekerlek: yakınlaş</div>
   <button class="hb mob-e" id="mobe">E</button>
   <div class="joy" id="joy"><i></i></div>
 
@@ -63,7 +64,6 @@
     </div>
   </aside>
 </div>
-<div class="vig" id="vig"></div>
 <canvas id="sahne" aria-hidden="true"></canvas>
 <div class="ov" id="ov"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
