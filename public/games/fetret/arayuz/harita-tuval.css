@@ -186,6 +186,7 @@
   max-width: min(24rem, calc(100% - 16px));
   /* Açıkken haritanın içinde kalır (kısa telefon haritasında üst çubuğa taşmasın); başlık yapışık kalır. */
   max-height: calc(100% - 12px);
+  overflow: hidden;
   font: italic 400 var(--harita-yazi-en-kucuk) / 1.3 var(--yazi-govde);
   color: var(--renk-murekkep);
   background: rgb(244 234 208 / 0.94);
@@ -497,6 +498,7 @@
 .h3-gucler {
   min-height: 0;
   max-height: min(48vh, 27rem);
+  overflow: hidden;
   /* Yapışık başlık kaydırılan satırı örtmesin (odakla ya da klavyeyle kaydırınca). */
   scroll-padding-top: 34px;
 }
@@ -530,7 +532,8 @@
   inset: -12px -6px 0;
 }
 
-/* Kaydırma yalnız açıkken: kapalı kutuda büyütülmüş dokunma alanı (yukarıda) kaydırma çubuğu çıkarıyordu. */
+/* Kaydırma yalnız açıkken: kapalı kutuda büyütülmüş dokunma alanı (yukarıda) kaydırma çubuğu çıkarıyordu. Kapalı kutu
+   taşanı keser: çok basık ekranda (480x320) kutular sıkışınca başlıkları birbirine binmesin. */
 .h3-gucler[open] {
   overflow: hidden auto;
   scrollbar-width: thin;
