@@ -91,7 +91,7 @@ const yieldOf = (il) => 0.4 + (0.6 * il.order) / 100;
 /** How many provinces a house can keep in hand: a wise head, a wise spouse, loyal grown kin. */
 export function gripRows(s, h = PLAYER) {
   const head = headOf(s, h),
-    base = 5,
+    base = 4,
     mind = skill(s, head, "mind");
   if (h !== PLAYER) return { base, mind, spouse: 0, kin: Math.min(6, 2 + Math.floor(s.year / 14)), custom: 0 };
   const mate = spouseOf(s, person(s, s.houses[h].ruler));
@@ -107,7 +107,7 @@ export const grip = (s, h = PLAYER) => Object.values(gripRows(s, h)).reduce((a, 
 export function orderGoal(s, h) {
   const head = headOf(s, h),
     over = Math.max(0, ilsOf(s, h).length - grip(s, h));
-  return clamp(72 + traitSum(head, "order") + (h === PLAYER ? traditions(s, "order") + DIFFICULTY[s.difficulty].order : 0) - over * 3, 12, 95);
+  return clamp(72 + traitSum(head, "order") + (h === PLAYER ? traditions(s, "order") + DIFFICULTY[s.difficulty].order : 0) - over * 4, 12, 95);
 }
 export function ilGold(s, il) {
   return (LAND[land(s)[il.id].terrain].gold + il.market * MARKET_GOLD + (placeOf(s, il).gold || 0)) * yieldOf(il) + (isCapital(s, il) ? 4 : 0);
@@ -119,7 +119,7 @@ export const menCap = (s, h) => Math.round(ilsOf(s, h).reduce((n, il) => n + ilM
 export const menGrowth = (s, h) => {
   const house = s.houses[h],
     cap = menCap(s, h);
-  return house.men > cap ? -Math.ceil((house.men - cap) * 0.15) : Math.min(cap - house.men, Math.round(cap * 0.078 + 6));
+  return house.men > cap ? -Math.ceil((house.men - cap) * 0.15) : Math.min(cap - house.men, Math.round(cap * 0.07 + 6));
 };
 export const vassalsOf = (s, h) => livingHouses(s).filter((o) => o.liege === h);
 /** Yearly gold, line by line, so the screen can show where it comes from. */
@@ -238,6 +238,9 @@ export function standings(s) {
   const { totals } = tally(s);
   return Object.entries(totals).sort((a, b) => b[1] - a[1] || (a[0] === PLAYER ? -1 : b[0] === PLAYER ? 1 : a[0].localeCompare(b[0])));
 }
+
+/** The shadow founder and the watchtower see every house's plans and chests. */
+export const sight = (s) => s.founder === "golge" || holds(s, PLAYER, "kule");
 
 /* ---- writers ---- */
 export function news(s, key, params = {}, { tone = "plain", il = null, house = null, who = null, big = false } = {}) {

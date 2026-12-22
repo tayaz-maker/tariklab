@@ -9,6 +9,8 @@ import {
 import { planWar, fight } from "./war.js";
 import { warCost } from "./orders.js";
 
+/** A raid rides out with half the men. */
+const RAID_SHARE = 0.5;
 const shareFor = (type) => (type === "kalebeyi" || type === "tuccar" ? 0.7 : 0.85);
 
 /** Provinces a house could march on next year, with its odds. */
@@ -43,14 +45,23 @@ export function intend(s, house) {
   if (urgent) will = 0.92;
   if (!chance(s, will)) return;
   let best = null;
-  for (const plan of targetsFor(s, house.id, share)) {
+  for (let plan of targetsFor(s, house.id, share)) {
     const il = s.ils[plan.to],
       owner = il.owner;
-    let sure = type.sure;
+    let sure = type.sure,
+      raid = false;
     if (urgent && owner === calling) sure = 0.44;
     if (owner === PLAYER) sure += (1 - anger) * 0.12;
-    if (plan.chance < sure) continue;
-    let score = plan.chance * 9 + (placeOf(s, il).votes || 1) * 2 + LAND[land(s)[il.id].terrain].gold * 0.5 + il.market + rand(s) * 4;
+    // Whoever nears the majority is attacked even at poor odds: waiting only makes it worse.
+    if (owner && top && owner === top[0]) sure -= clamp((top[1] / NEEDED_VOTES - 0.35) * 0.4, 0, 0.2) * (owner === PLAYER ? anger : 1);
+    if (plan.chance < sure) {
+      // Too strong to take, but its herds can still be driven off.
+      if (!owner || !chance(s, type.raid * 1.3)) continue;
+      plan = planWar(s, { by: house.id, who: plan.who, to: plan.to, men: Math.round(house.men * RAID_SHARE), raid: true });
+      if (plan.chance < sure) continue;
+      raid = true;
+    }
+    let score = plan.chance * 9 + (raid ? 0.5 : placeOf(s, il).votes || 1) * 2 + LAND[land(s)[il.id].terrain].gold * 0.5 + il.market + rand(s) * 4;
     if (!owner) score += 2.4;
     else {
       score -= bond(s, house.id, owner).score / 14;
@@ -60,15 +71,15 @@ export function intend(s, house) {
       // Kicking a house that is already down brings little glory.
       if (ilsOf(s, owner).length <= 1) score -= 3;
     }
-    if (!best || score > best.score) best = { score, plan };
+    if (!best || score > best.score) best = { score, plan, raid };
   }
   if (!best) return;
   const owner = s.ils[best.plan.to].owner;
   house.intent = {
     to: best.plan.to,
     from: gateTo(s, house.id, best.plan.to),
-    share,
-    raid: !!owner && chance(s, type.raid) && !(urgent && owner === calling),
+    share: best.raid ? RAID_SHARE : share,
+    raid: best.raid || (!!owner && chance(s, type.raid * 0.6) && !(urgent && owner === calling)),
     owner,
   };
 }
@@ -84,7 +95,7 @@ function act(s, house) {
     gold = warCost(men, it.raid);
   if (!leader || men < 30 || house.gold < gold) return;
   const plan = planWar(s, { by: house.id, who: leader.id, to: it.to, men, raid: it.raid });
-  const nerve = ARCHETYPES[house.type].sure - (s.call?.by === il.owner ? 0.28 : 0.14);
+  const nerve = ARCHETYPES[house.type].sure - (s.call?.by === il.owner ? 0.28 : 0.2);
   if (plan.chance < nerve) {
     if (il.owner === PLAYER) news(s, "backedOff", { house: house.name, il: land(s)[it.to].name }, { tone: "good", house: house.id, il: it.to });
     return;

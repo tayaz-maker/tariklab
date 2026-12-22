@@ -3,7 +3,7 @@
 import { generateWorld, hashSeed, stream, IL_COUNT, WORLD_VERSION } from "./world.js";
 import { randomGenes, childGenes } from "./portrait.js";
 import { HOUSE_COLORS, TAMGAS } from "./tamga.js";
-import { SCHEMA_VERSION, LAST_YEAR, SKILLS, RIVALS, FOUNDERS, DIFFICULTY, BIRTH_TRAITS, TRAITS, BUILDINGS, TRADITIONS, ARCHETYPES, ADULT, CALL_YEARS } from "./rules.js";
+import { SCHEMA_VERSION, LAST_YEAR, SKILLS, RIVALS, FOUNDERS, DIFFICULTY, BIRTH_TRAITS, TRAITS, BUILDINGS, TRADITIONS, ARCHETYPES, ADULT, CALL_YEARS, RANKS } from "./rules.js";
 import {
   PLAYER, NEEDED_VOTES, TOTAL_VOTES, rand, chance, int, pick, shuffled, clamp, land, ilsOf, person, ageOf, isAdult, adultsOf, householdOf, kin, skill, bestSkill, headOf, spouseOf, livingHouses, rivals,
   neighboursOf, orderGoal, ledger, prestigeGain, menGrowth, menCap, bond, setBond, addScore, bound, vassalsOf, tally, standings, ownVotes, news, chronicle, gainGold, gainMen, gainPrestige, shield, gateTo, placeOf, traditions,
@@ -24,7 +24,7 @@ export function createGame({ seed = "TL-YAZHISAR", name = "Yazhan", founder = "a
     clean = (v, fallback, max = 24) => String(v || "").replace(/[<>&"'`\\]/g, "").replace(/\s+/g, " ").trim().slice(0, max) || fallback;
   const s = {
     schemaVersion: SCHEMA_VERSION, world: WORLD_VERSION, seed, rng: hashSeed(`${seed}:${founder}:${level}`), year: 1, difficulty: level, founder: FOUNDERS[founder] ? founder : "akinci",
-    ils: [], houses: {}, people: {}, bonds: {}, traditions: [], pending: [], news: [], saga: [], battles: [], history: [], seen: {}, call: null, callBan: 0, result: null, nextId: 1, free: false,
+    ils: [], houses: {}, people: {}, bonds: {}, traditions: [], pending: [], news: [], saga: [], battles: [], history: [], seen: {}, call: null, callBan: 0, result: null, nextId: 1, free: false, rank: 0,
     stats: { orders: 0, taken: 0, lost: 0, built: 0, births: 0, rulers: 1, events: 0 },
     quests: {},
   };
@@ -49,20 +49,20 @@ export function createGame({ seed = "TL-YAZHISAR", name = "Yazhan", founder = "a
 
   // The founder's household: a father already buried, a restless sibling, small children.
   const roll = () => rand(s);
-  const elder = addPerson(s, { name: own, sex: "m", born: -70, blood: true });
+  const elder = addPerson(s, { name: own, sex: "m", born: -76, blood: true });
   elder.died = -2;
   elder.cause = "age";
   elder.at = "dead";
   const mother = randomGenes(roll);
-  const chief = addPerson(s, { name: clean(founderName, "Aybars", 18), sex: sex === "f" ? "f" : "m", born: 1 - int(s, 38, 41), father: elder.id, genes: childGenes(elder.genes, mother, roll), pot: { ...start.skills }, traits: [...start.traits], loyal: 100 });
+  const chief = addPerson(s, { name: clean(founderName, "Aybars", 18), sex: sex === "f" ? "f" : "m", born: 1 - int(s, 44, 47), father: elder.id, genes: childGenes(elder.genes, mother, roll), pot: { ...start.skills }, traits: [...start.traits], loyal: 100 });
   chief.crowned = -1;
   chief.deeds = {};
-  const mate = addPerson(s, { sex: sex === "f" ? "m" : "f", born: 1 - int(s, 34, 36), blood: false, loyal: 80, pot: Object.fromEntries(SKILLS.map((k) => [k, int(s, 3, 6)])), traits: [pick(s, ["zeki", "hatip", "vefali", "adil", "comert", "bereketli"])] });
+  const mate = addPerson(s, { sex: sex === "f" ? "m" : "f", born: 1 - int(s, 38, 40), blood: false, loyal: 80, pot: Object.fromEntries(SKILLS.map((k) => [k, int(s, 3, 6)])), traits: [pick(s, ["zeki", "hatip", "vefali", "adil", "comert", "bereketli"])] });
   wed(s, chief, mate);
-  const sibling = addPerson(s, { born: 1 - int(s, 27, 31), father: elder.id, genes: childGenes(elder.genes, mother, roll), pot: Object.fromEntries(SKILLS.map((k) => [k, int(s, 3, 7)])), traits: [pick(s, ["yigit", "hirsli", "kurnaz", "dikbasli", "vefali", "ozan"])], loyal: 58 });
+  const sibling = addPerson(s, { born: 1 - int(s, 30, 34), father: elder.id, genes: childGenes(elder.genes, mother, roll), pot: Object.fromEntries(SKILLS.map((k) => [k, int(s, 3, 7)])), traits: [pick(s, ["yigit", "hirsli", "kurnaz", "dikbasli", "vefali", "ozan"])], loyal: 58 });
   sibling.loyal = clamp(sibling.loyal + (TRAITS[sibling.traits[0]].loyal || 0) / 2, 20, 90);
   const [ma, pa] = mate.sex === "f" ? [mate, chief] : [chief, mate];
-  for (const age of [int(s, 14, 15), int(s, 9, 11), int(s, 4, 6)]) {
+  for (const age of [int(s, 17, 19), int(s, 11, 13), int(s, 6, 8)]) {
     const pot = Object.fromEntries(SKILLS.map((k) => [k, clamp(Math.round((ma.pot[k] + pa.pot[k]) / 2 + (rand(s) - 0.4) * 5), 1, 9)]));
     const child = addPerson(s, { born: 1 - age, mother: ma.id, father: pa.id, genes: childGenes(ma.genes, pa.genes, roll), pot, loyal: 70 });
     if (age >= 9) child.bent = "none";
@@ -112,7 +112,7 @@ function economy(s) {
 function orderYear(s) {
   for (const il of s.ils) {
     if (!il.owner) {
-      il.guard = Math.min(land(s)[il.id].special === "otag" ? 760 : 260, il.guard + (land(s)[il.id].special === "otag" ? 5 : 1.8));
+      il.guard = Math.min(land(s)[il.id].special === "otag" ? 760 : 300, il.guard + (land(s)[il.id].special === "otag" ? 5 : 2.4));
       continue;
     }
     const goal = orderGoal(s, il.owner);
@@ -163,6 +163,18 @@ function bondsYear(s) {
   }
 }
 
+/** A greater name for a house with more votes behind it than ever before. */
+function rankYear(s) {
+  const votes = tally(s).totals[PLAYER] || 0;
+  let reached = 0;
+  for (let i = 1; i < RANKS.length; i++) if (votes >= RANKS[i]) reached = i;
+  if (reached <= s.rank) return;
+  s.rank = reached;
+  gainPrestige(s, PLAYER, 5);
+  news(s, `rank.${reached}`, { house: s.houses[PLAYER].name, votes }, { tone: "good", house: PLAYER, big: true });
+  chronicle(s, `rank.${reached}`, { house: s.houses[PLAYER].name, votes });
+}
+
 function callYear(s) {
   if (!s.call) return;
   const by = s.houses[s.call.by],
@@ -187,7 +199,7 @@ function finish(s, type, how, extra = {}) {
   s.result = { type, how, year: Math.min(s.year, LAST_YEAR), votes: votes[PLAYER] || 0, best: standings(s)[0] || null, ...extra };
   s.pending = [];
   const ruler = person(s, s.houses[PLAYER].ruler);
-  chronicle(s, `end.${how}`, { house: s.houses[PLAYER].name, who: ruler?.name || "", other: extra.house ? s.houses[extra.house].name : "" });
+  chronicle(s, `end.${type}.${how}`, { house: s.houses[PLAYER].name, who: ruler?.name || "", other: extra.house ? s.houses[extra.house].name : "" });
 }
 
 function endCheck(s) {
@@ -217,6 +229,7 @@ export function endYear(s) {
   s.year++;
   if (person(s, s.houses[PLAYER].ruler)) peopleYear(s);
   bondsYear(s);
+  rankYear(s);
   callYear(s);
   endCheck(s);
   if (!s.result) {
@@ -253,8 +266,37 @@ export function dispatch(s, action) {
     return { ok: true, kind: "say", key: "did.stay", params: {}, tone: "good" };
   }
   const out = perform(s, action);
-  if (out.ok) endCheck(s);
+  if (out.ok) {
+    s.quests[action.type] ||= s.year;
+    endCheck(s);
+  }
   return out;
+}
+
+/** The next piece of quiet work for someone idle, or null when nothing useful is left. */
+export function nextChore(s) {
+  const team = free(s);
+  if (!team.length || s.result || s.pending.length) return null;
+  const by = (key) => team.reduce((a, b) => (skill(s, b, key) > skill(s, a, key) ? b : a));
+  const mine = ilsOf(s, PLAYER),
+    gold = s.houses[PLAYER].gold;
+  const tries = [];
+  const restless = [...mine].sort((a, b) => a.order - b.order || a.id - b.id)[0];
+  if (restless && restless.order < 50) tries.push({ type: "calm", who: by("tongue").id, il: restless.id });
+  for (const child of householdOf(s).filter((k) => !isAdult(s, k) && ageOf(s, k) >= 5 && k.taught !== s.year).sort((a, b) => a.born - b.born)) {
+    const tutor = team.filter((p) => skill(s, p, bestSkill(s, p)) >= 4 && (child.learn[bestSkill(s, p)] || 0) < 3).sort((a, b) => skill(s, b, bestSkill(s, b)) - skill(s, a, bestSkill(s, a)))[0];
+    if (tutor) tries.push({ type: "teach", who: tutor.id, child: child.id });
+  }
+  const mason = by("mind"),
+    spots = [];
+  for (const il of mine) for (const what of ["market", "yard", "fort"]) {
+    const cost = buildCost(s, il, what, mason);
+    if (cost !== null && gold >= cost + 12) spots.push({ cost: cost + (what === "fort" ? 9 : what === "yard" ? 3 : 0), il: il.id, what });
+  }
+  spots.sort((a, b) => a.cost - b.cost || a.il - b.il);
+  if (spots[0]) tries.push({ type: "build", who: mason.id, il: spots[0].il, what: spots[0].what });
+  if (restless && restless.order < 78) tries.push({ type: "calm", who: by("tongue").id, il: restless.id });
+  return tries.find((a) => check(s, a).ok) || null;
 }
 
 /* ---- advice: the council's three best ideas, ready to carry out ---- */
@@ -386,6 +428,8 @@ export function validateState(s) {
     for (const row of [...s.news, ...s.saga]) need(str(row.key, 60) && row.params && Object.values(row.params).every((v) => v === undefined || v === null || typeof v === "number" || (typeof v === "string" && v.length <= 60)), "story");
     need(s.call === null || (Object.hasOwn(houses, s.call.by) && num(s.call.ends, 1, 5000)), "call");
     need(s.result === null || ["win", "loss"].includes(s.result.type), "result");
+    need(Number.isInteger(s.rank) && num(s.rank, 0, RANKS.length - 1), "rank");
+    need(s.quests && Object.values(s.quests).every((v) => num(v, 0, 5000)), "quests");
     need(s.stats && Object.values(s.stats).every((v) => num(v, 0, 1e6)), "stats");
   } catch (error) {
     errors.push(String(error?.message || error));

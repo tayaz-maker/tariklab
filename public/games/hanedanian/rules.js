@@ -7,6 +7,8 @@ export const CALL_YEARS = 3;
 export const ADULT = 16;
 export const OTAG_VOTES = 5;
 export const PLACE_VOTES = 2;
+/** Votes behind the house at which it earns a greater name: hearth, camp, clan, principality, great principality, claimant. */
+export const RANKS = [0, 6, 11, 17, 23, 28];
 /** A province sends its voter only once it is calm. */
 export const VOTE_ORDER = 45;
 /** Every march wears the people out: order lost in all provinces of the marching house. */
@@ -82,9 +84,9 @@ export const OPPOSITES = [["yigit", "urkek"], ["saf", "kurnaz"], ["comert", "cim
 /** Rival temperaments: how often they march, how sure they want to be, what they build. */
 export const ARCHETYPES = {
   akinci: { march: 0.8, sure: 0.54, build: "yard", raid: 0.45, talk: 0.25 },
-  yayilmaci: { march: 0.74, sure: 0.57, build: "yard", raid: 0.1, talk: 0.35 },
-  hirsli: { march: 0.7, sure: 0.58, build: "yard", raid: 0.1, talk: 0.45 },
-  firsatci: { march: 0.6, sure: 0.66, build: "market", raid: 0.25, talk: 0.45 },
+  yayilmaci: { march: 0.74, sure: 0.57, build: "yard", raid: 0.2, talk: 0.35 },
+  hirsli: { march: 0.7, sure: 0.58, build: "yard", raid: 0.2, talk: 0.45 },
+  firsatci: { march: 0.6, sure: 0.66, build: "market", raid: 0.4, talk: 0.45 },
   kalebeyi: { march: 0.46, sure: 0.68, build: "fort", raid: 0.05, talk: 0.4 },
   tuccar: { march: 0.48, sure: 0.7, build: "market", raid: 0, talk: 0.7 },
 };

@@ -12,6 +12,9 @@ export const winChance = (ratio) => {
   return k / (1 + k);
 };
 
+/** Soldiers who can answer an attack: whoever marched this year is only half back. */
+export const homeMen = (s, h) => s.houses[h].men - (s.houses[h].tired === s.year ? Math.min(s.houses[h].men, s.houses[h].spent || 0) * 0.55 : 0);
+
 /** Everything known about a march before it starts. */
 export function planWar(s, { by, who, to, men, raid = false }) {
   const il = s.ils[to],
@@ -21,7 +24,7 @@ export function planWar(s, { by, who, to, men, raid = false }) {
     levy = levyFrom(s, by, owner);
   const attack = (men + levy) * (1 + 0.05 * skill(s, leader, "war")) * (1 + (holds(s, by, "damar") ? PLACES.damar.attack : 0) + (by === PLAYER ? traditions(s, "attack") : 0)) * foe;
   const guard = garrison(s, il),
-    pool = owner ? Math.round(s.houses[owner].men * (isCapital(s, il) ? 0.75 : 0.5)) : 0,
+    pool = owner ? Math.round(homeMen(s, owner) * (isCapital(s, il) ? 0.75 : 0.5)) : 0,
     help = owner ? helpFor(s, owner, by) : 0,
     marshal = owner ? champion(s, owner) : null;
   const defence = Math.max(12, (guard + pool + help) * (1 + 0.05 * skill(s, marshal, "war")) * defenceFactor(s, il) * (owner && owner !== PLAYER ? DIFFICULTY[s.difficulty].foe : 1) * (raid ? 0.72 : 1));

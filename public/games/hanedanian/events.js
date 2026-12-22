@@ -310,7 +310,7 @@ export const EVENTS = {
     when: (s) => { const h = some(s, rivals(s).filter((o) => !bound(s, PLAYER, o.id))); return h && s.year > 5 && { h: h.id }; },
     options: (s) => [
       { id: "as", fx: [["prestige", 3], ["score", "h", -12]] },
-      { id: "cevir", roll: { p: odds(s, head(s), "shadow", 0.3, 0.06), good: [["houseMen", "h", -0.2], ["score", "h", 0]], bad: [["score", "h", -16]] } },
+      { id: "cevir", roll: { p: odds(s, head(s), "shadow", 0.3, 0.06), good: [["houseMen", "h", -0.2]], bad: [["score", "h", -16]] } },
       { id: "sat", fx: [["gold", 18], ["score", "h", 4]] },
     ],
   },
@@ -457,7 +457,7 @@ export const EVENTS = {
     options: (s) => [
       { id: "mujde", fx: [["prestige", 12], ["orderAll", 4]] },
       { id: "uyari", fx: [["men", 40], ["orderAll", -2]] },
-      { id: "umursama", fx: [["skillHead", "mind", 0], ["gold", 8]] },
+      { id: "umursama", fx: [["gold", 8]] },
     ],
   },
   kara_kis: {
@@ -570,7 +570,6 @@ const APPLY = {
   score: (s, c, [, h, n]) => n && addScore(s, PLAYER, c[h], n),
   scoreAll: (s, c, [, n]) => rivals(s).forEach((h) => addScore(s, PLAYER, h.id, n)),
   skill: (s, c, [, who, k, n]) => { const p = person(s, c[who]); if (p) p.learn[k] = (p.learn[k] || 0) + n; },
-  skillHead: () => {},
   bent: (s, c, [, who, k]) => { person(s, c[who]).bent = k; },
   tested: (s, c, [, who]) => { person(s, c[who]).tested = true; },
   willed: (s, c, [, who]) => { person(s, c[who]).willed = true; },
