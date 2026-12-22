@@ -2409,6 +2409,16 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `node --test scripts/hanedanian-*.test.mjs`, `hanedanian-browser.mjs` (two desktops, two phones, languages, offline, damaged save), `hanedanian-quality-browser.mjs` (14 sizes on the built site), campaign probe on 24 countries and three levels, a real upgrade from the installed first edition.
 - Native follow-up: yes, if HANEDANIAN gets a standalone build (it is a different game now).
 
+## 2026-12-23 — HANEDANIAN: it feels right under a finger
+
+- **What:** only the way the game answers a finger; no rule, text or save changed.
+- **Tap:** no grey flash. Every hover look now lives in one `(hover: hover) and (pointer: fine)` block, so nothing stays lit after the finger is gone. In its place every button has a pressed look of its own, the same one everywhere.
+- **Long press:** button labels, the bar above the map, the tabs and the family row are not selected and open no callout. The words of the story stay selectable.
+- **Map:** a finger may tremble 12 px before a tap becomes a drag (a mouse 5 px), measured from the first touch. Phones without `roundRect` (iOS 15 and older) draw plain boxes behind the odds instead of stopping.
+- **Zoom:** never blocked; the text field for saves is 16 px so iOS does not zoom by itself.
+- **Proof:** `hanedanian-ui.test.mjs` (rules), `hanedanian-browser.mjs` (a real tap: nothing stays lit, a trembling finger still picks the province). Only a phone can confirm the grey flash, the long press and the feel of the press.
+- Native follow-up: no.
+
 ## 2026-12-22 — ADDICTED source added to the repository
 
 - **What:** the game source, build script, simulator, tests and audit tools now live in `src/games/addicted/`. Until now only the built file `public/games/addicted/index.html` was here.
