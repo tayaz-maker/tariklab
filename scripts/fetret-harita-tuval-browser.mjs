@@ -12,7 +12,7 @@
 //      doğruluğu ?tuval=2d yolunda piksel okunarak sınanır (her görünen yazının ve süsün kutusunda mürekkep var).
 //   3) kara süsleri (PARTİ 16: kervan, ordugâh, han, köy): hiçbir görünümde yazıya, işarete, orduya, pişmiş süse ya
 //      da kutuya değmez; ekranda 16 pikselden dar ise çizilmez; yakınlaşınca en az üçü görünür
-//   4) ayrıntı düzeyi: uzakta şehir, liman ve yer adları gizli; yakında görünür; komşu sancakları çok uzakta gizli
+//   4) ayrıntı düzeyi: uzakta şehir, liman ve yer adları gizli; yakında görünür; sancaklar uzakta gizli
 //   5) sahiplik: her ilin şehir işaretinde sahibinin bayrağı; şehzade sancakları başkentlerinde; sınır türleri
 //      (iç, devlet, iddia) durumdan yeniden hesaplananla aynı; kuşatma ve isyan işaretleri durum değişince çizilir
 //   6) etkileşim: fareyle üzerine gelince ipucu, tıklayınca seçim + il kartı + ipucu, sürükleme, tekerlek, çift
@@ -36,6 +36,7 @@ const HT = JSON.parse(readFileSync(join(kok, "games/fetret/veri/harita-tuval.jso
 const OYUN = JSON.parse(readFileSync(join(kok, "games/fetret/veri/oyun_verisi.json"), "utf8"));
 /** Kasabalar: bir kök ilden kesilen küçük iller (`ana`). */
 const KASABA = new Set(OYUN.bolgeler.filter((b) => b.ana).map((b) => b.id));
+const PAYITAHT = new Set(OYUN.bolgeler.filter((b) => b.payitaht).map((b) => b.id));
 const SEHZADELER = OYUN.sehzadeler.map((s) => s.id);
 const TOPLA = process.argv.includes("--topla");
 const toplanan = new Map();
@@ -85,6 +86,13 @@ async function durul(sayfa) {
     { timeout: 20000 },
   );
   await kareBekle(sayfa, 2);
+}
+/** Bir adım yakınlaştırır: düğmeyle; telefonda düğme yoktur (çimdik, çift dokunma), klavye yolu kullanılır. */
+async function yakinlastir(sayfa) {
+  const dugme = sayfa.locator('[data-is="yakinlas"]');
+  if (await dugme.isVisible()) return dugme.click();
+  await sayfa.locator(".harita-tuval").focus();
+  await sayfa.keyboard.press("+");
 }
 const sahne = (sayfa) => sayfa.evaluate(() => document.querySelector(".harita-tuval").__sahne());
 
@@ -227,7 +235,7 @@ try {
       await y2d.sayfa.locator('[data-is="yakinlas"]').click();
       await durul(y2d.sayfa);
     }
-    const olcum = await y2d.sayfa.evaluate(() => {
+    const olc2d = () => y2d.sayfa.evaluate(() => {
       const kok = document.querySelector(".harita-tuval");
       const s = kok.__sahne();
       const tuval = kok.querySelector(".ht-ust canvas.ht-katman");
@@ -251,6 +259,13 @@ try {
         susler: s.susler.filter((d) => ekranda(d.kutu)).map((d) => ({ ad: d.r, gorunur: d.gorunur, oran: dolu(d.kutu) })),
       };
     });
+    const olcum = await olc2d();
+    // Kara süsleri yalnız en yakın düzeyde (LOD 2) çizilir.
+    for (let n = 0; n < 2; n++) {
+      await y2d.sayfa.locator('[data-is="yakinlas"]').click();
+      await durul(y2d.sayfa);
+    }
+    olcum.susler = (await olc2d()).susler;
     assert.equal(olcum.baglam, "2d", "?tuval=2d: görünen tuval 2D olmalı");
     assert.ok(olcum.yazilar.length >= 20, `?tuval=2d: ekranda yazı ${olcum.yazilar.length}`);
     for (const e of olcum.yazilar) assert.ok(e.oran > 0.04, `?tuval=2d: ${e.ad} kutusunda mürekkep yok (${e.oran})`);
@@ -290,11 +305,11 @@ try {
       const d = window.__fetretV2.A.hamDurum();
       return { bolgeler: Object.fromEntries(Object.entries(d.bolgeler).map(([id, b]) => [id, { sahip: b.sahip ?? null, kale: b.kale }])), sehzadeler: Object.fromEntries(Object.entries(d.sehzadeler).map(([p, x]) => [p, { hayatta: x.hayatta, konum: x.konum, durum: x.durum }])) };
     });
-    // Merkez illerin (kök) işareti her yakınlıkta görünür; kasabanınki (kökten kesilen küçük il) orta yakınlıkta belirir.
+    // Merkez illerin (kök) işareti her yakınlıkta görünür (telefonda uzakta yalnız payitahtlar); kasabanınki (kökten kesilen küçük il) orta yakınlıkta belirir.
     for (const [id, b] of Object.entries(durum0.bolgeler)) {
       const isaret = s0.isaretler.find((i) => i.tur === "sehir" && i.il === id);
       assert.ok(isaret, `${boy}: ${id} şehir işareti kaydı`);
-      assert.equal(isaret.gorunur, !KASABA.has(id) || s0.gorunum.lod >= 1, `${boy}: ${id} şehir işareti (LOD ${s0.gorunum.lod})`);
+      assert.equal(isaret.gorunur, s0.gorunum.lod >= 1 || (w < 900 ? PAYITAHT.has(id) : !KASABA.has(id)), `${boy}: ${id} şehir işareti (LOD ${s0.gorunum.lod})`);
       assert.equal(isaret.bayrak, Boolean(b.sahip), `${boy}: ${id} bayrağı`);
       assert.equal(s0.iller[id].guc, b.sahip ?? "", `${boy}: ${id} sahibi`);
       assert.ok(s0.yazilar.some((e) => e.tur === "il" && e.il === id), `${boy}: ${id} il yazısı kaydı`);
@@ -302,14 +317,14 @@ try {
     for (const p of SEHZADELER) {
       const sancak = s0.isaretler.find((i) => i.tur === "sancak" && i.guc === p);
       const ilSayisi = Object.values(durum0.bolgeler).filter((b) => b.sahip === p).length;
-      assert.equal(Boolean(sancak?.gorunur), ilSayisi > 0 && durum0.sehzadeler[p].hayatta, `${boy}: ${p} sancağı`);
+      assert.equal(Boolean(sancak?.gorunur), ilSayisi > 0 && durum0.sehzadeler[p].hayatta && s0.gorunum.lod >= 1, `${boy}: ${p} sancağı`);
       if (sancak?.gorunur) assert.equal(durum0.bolgeler[sancak.il]?.sahip, p, `${boy}: ${p} sancağı kendi ilinde`);
       // Ordu işareti: hükümdar şehzade bulunduğu ilde, asker sayısıyla.
       const x = durum0.sehzadeler[p];
       if (x.hayatta && x.durum === "hukumdar" && x.konum) assert.ok(s0.ordular.some((o) => o.tur === "ordu" && o.p === p && o.il === x.konum && o.asker > 0), `${boy}: ${p} ordusu ${x.konum} ilinde`);
     }
     await sinirlariDenetle(sayfa, s0, `${boy} açılış`);
-    assert.ok(s0.altin > 0, `${boy}: altın hanedan çizgisi`);
+    assert.ok(s0.altin > 0, `${boy}: oyuncunun altın sınırı`);
     await sayfa.screenshot({ path: join(cikti, `${boy}-acilis.png`) });
 
     // Yakınlık merdiveni: bütün haritadan en yakına. Her adımda yerleşim; ayrıntı düzeyi kuralları.
@@ -319,7 +334,7 @@ try {
     const lodlar = new Map([[tam.gorunum.lod, tam]]);
     let onceki = tam.gorunum.w;
     for (let n = 1; n <= 9; n++) {
-      await sayfa.locator('[data-is="yakinlas"]').click();
+      await yakinlastir(sayfa);
       const s = await denetle(`yakın ${n}`);
       assert.ok(s.gorunum.w <= onceki + 1e-6, `${boy}: yakınlaşınca görünüm daralır`);
       if (s.gorunum.w > onceki - 1e-6) break; // en yakın
@@ -354,16 +369,17 @@ try {
       yakinAdlar = Math.max(yakinAdlar, say(s, ["sehir", "liman", "yer", "baskent"]));
     }
     assert.ok(yakinAdlar >= 2, `${boy}: yakında şehir / liman / yer adı görünür (${yakinAdlar})`);
-    // Çok uzakta (ölçek 0,4'ün altı: telefonda bütün harita) komşu sancakları gizli; şehzade sancakları hep görünür.
-    if (tam.gorunum.olc < 0.4) {
-      const komsu = tam.isaretler.filter((i) => i.tur === "sancak" && !SEHZADELER.includes(i.guc));
-      assert.ok(komsu.length > 5 && komsu.every((i) => !i.gorunur), `${boy}: çok uzakta komşu sancakları gizli`);
-      assert.ok(tam.isaretler.some((i) => i.tur === "sancak" && SEHZADELER.includes(i.guc) && i.gorunur), `${boy}: şehzade sancağı uzakta da görünür`);
-    } else assert.ok(tam.isaretler.filter((i) => i.tur === "sancak" && !SEHZADELER.includes(i.guc) && i.gorunur).length > 5, `${boy}: komşu sancakları görünür`);
+    // Sancaklar uzakta (LOD 0) gizli: orada toprağın rengi ve adı konuşur; orta yakınlıkta (LOD 1) belirir.
+    for (const [lod, s] of lodlar) {
+      const sancaklar = s.isaretler.filter((i) => i.tur === "sancak" && !SEHZADELER.includes(i.guc));
+      assert.ok(sancaklar.length > 5 && sancaklar.every((i) => i.gorunur === lod >= 1), `${boy}: LOD ${lod} görünümünde komşu sancakları`);
+    }
+    // Uzakta her şehzade ülkesinin adı toprağının üstünde yazar (Musa oyuna ilsiz başlar).
+    if (lodlar.has(0)) assert.ok(say(tam, ["guc"]) >= 3, `${boy}: uzakta şehzade ülkelerinin adı`);
 
     // Beş kip: boya ve il adının altındaki ek değişir; yerleşim temiz kalır.
     await sayfa.locator('[data-is="tamami"]').click();
-    await sayfa.locator('[data-is="yakinlas"]').click();
+    await yakinlastir(sayfa);
     for (const mod of ["sadakat", "gelir", "kale", "arazi", "siyasi"]) {
       await sayfa.locator(`.v2-harita-kip[data-mod="${mod}"]`).click();
       const s = await denetle(mod);
@@ -375,11 +391,11 @@ try {
       if (mod === "kale") assert.ok(ekler.every((ek) => /^sur \d/.test(ek)), `${boy}: kale kipinde ek`);
       if (mod === "arazi") assert.ok(ekler.every((ek) => ["ova", "kıyı", "dağlık"].includes(ek)), `${boy}: arazi kipinde ek`);
       if (mod !== "siyasi") {
-        // Gelir kipinde sahibin deseni ve sınır bandı kalır (kimin geliri olduğu görülsün); öteki ısı kiplerinde desen yok.
-        assert.ok(Object.values(s.iller).every((il) => il.boya?.r && (mod === "gelir" || !il.desen)), `${boy} ${mod}: ısı kipinde düz boya, desen yok`);
+        assert.ok(Object.values(s.iller).every((il) => il.boya?.r), `${boy} ${mod}: ısı kipinde düz boya`);
         assert.equal(s.altin, 0, `${boy} ${mod}: altın çizgi yalnız siyasi kipte`);
-        assert.equal(await sayfa.locator(".h3-kip-notu").isVisible(), true, `${boy} ${mod}: kip notu`);
-      } else assert.ok(Object.values(s.iller).some((il) => il.desen), `${boy}: siyasi kipte desen`);
+        // Kipin açıklaması: telefonda kip çubuğunun altında, geniş ekranda sol altta.
+        assert.ok((await sayfa.locator(".h3-kip-notu:visible, .v2-harita-lejant:visible").count()) >= 1, `${boy} ${mod}: kip notu`);
+      }
       if (mod === "arazi") {
         const renkler = new Set(Object.values(s.iller).map((il) => il.boya.r));
         assert.equal(renkler.size, 3, `${boy}: arazi kipinde üç renk (ova, kıyı, dağlık)`);
@@ -401,7 +417,7 @@ try {
       let gorunum = 0;
       const gucAdlari = new Set();
       for (const adim of ["tamami", "yakinlas", "yakinlas", "yakinlas", "yakinlas"]) {
-        await sayfa.locator(`[data-is="${adim}"]`).click();
+        await (adim === "yakinlas" ? yakinlastir(sayfa) : sayfa.locator(`[data-is="${adim}"]`).click());
         await durul(sayfa);
         const s = await sahne(sayfa);
         temizOlmali(yerlesimDenetle(s).sorun, `${sehzade} ${w}x${h} ${adim} ${gorunum}`);
@@ -562,8 +578,8 @@ try {
     await sayfa.keyboard.press("Escape");
 
     // Sürükleme: görünüm kayar, seçim değişmez, tıklama sayılmaz. (Önce yakınlaş: bütün haritada kaydırılacak yer yok.)
-    await sayfa.locator('[data-is="yakinlas"]').click();
-    await sayfa.locator('[data-is="yakinlas"]').click();
+    await yakinlastir(sayfa);
+    await yakinlastir(sayfa);
     await durul(sayfa);
     const g1 = (await sahne(sayfa)).gorunum;
     const [mx, my] = [kr.x + kr.width / 2, kr.y + kr.height / 2];
@@ -725,10 +741,12 @@ try {
         [kr.x, kr.y],
       );
 
-    // Açılış: telefonda 1,5 kat yakın (iki payitaht ve oyuncunun yöresi); payitaht şeritleri uzak düzeyde görünür.
+    // Açılış: dik telefonda harita bölmeyi boyuna doldurur (altta ve üstte boş şerit yok), en az 1,5 kat yakındır.
     const s0 = await sahne(sayfa);
-    assert.ok(Math.abs(s0.gorunum.w - HT.gorunum[2] / 1.5) < 1, `telefonda açılış 1,5 kat yakın (${s0.gorunum.w})`);
-    if (s0.gorunum.lod === 0) assert.ok(s0.isaretler.some((i) => i.tur === "serit" && i.gorunur && i.metin), "telefonda payitaht şeridi");
+    const beklenenEn = Math.min(HT.gorunum[2] / 1.5, (s0.gorunum.W * HT.gorunum[3]) / s0.gorunum.Y);
+    assert.ok(Math.abs(s0.gorunum.w - beklenenEn) < 1, `telefonda açılış görünümü ${beklenenEn.toFixed(0)} birim (${s0.gorunum.w})`);
+    assert.ok(s0.gorunum.olc * HT.gorunum[3] >= s0.gorunum.Y - 1, "açılışta harita bölmenin boyunu doldurmalı");
+    if (s0.gorunum.lod === 0) assert.ok(s0.yazilar.some((e) => e.tur === "guc" && e.gorunur), "telefonda açılışta ülke adı");
 
     // Tek dokunuş: kısa bir beklemeden sonra seçer (çift dokunma olabilir), ipucu açılır.
     const hedef = await ilNoktasi();

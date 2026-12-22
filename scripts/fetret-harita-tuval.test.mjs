@@ -240,16 +240,35 @@ test("kara süsleri (PARTİ 16): veride kalır, döşemeye pişmez; sınırdan, 
   }
 });
 
-test("süs engelleri: pişmiş gemi, deniz hayvanı, rüzgâr gülü ve kartuş kutuları sayfanın içinde, birbirinden ayrı", () => {
-  const [sx, sy, sw, sh] = T.sayfa;
-  const S = HT.sanat.sus;
-  assert.equal(T.engeller.length, S.gemiler.length + S.hayvanlar.length + 3, "gemiler + hayvanlar + iki rüzgâr gülü + kartuş");
-  assert.equal(T.engeller.filter((e) => e[4] === 1).length, 1, "kartuş kutusu işaretli (yakında gizlenir)");
-  for (const e of T.engeller) assert.ok(e[0] < e[2] && e[1] < e[3] && e[0] >= sx && e[1] >= sy && e[2] <= sx + sw && e[3] <= sy + sh, `engel kutusu: ${e}`);
-  for (const a of T.engeller) for (const b of T.engeller) if (a !== b) assert.ok(!kesisir(a, b), `engeller üst üste: ${a} ~ ${b}`);
-  // Her gemi ve deniz hayvanı bir engel kutusunun içindedir (yazı üstüne yerleşmesin).
-  for (const g of [...S.gemiler, ...S.hayvanlar.map((h) => ({ x: h.x + h.w / 2, y: h.y + h.h / 2 }))])
-    assert.ok(T.engeller.some((e) => g.x >= e[0] - 20 && g.x <= e[2] + 20 && g.y >= e[1] - 20 && g.y <= e[3] + 20), `engel kutusu yok: ${JSON.stringify(g)}`);
+test("sade zemin: döşemeye süs pişmez (gemi, deniz hayvanı, rüzgâr gülü, kartuş, rumba, ağaç); engel kutusu kalmaz", () => {
+  const pisir = readFileSync(join(KOK, "scripts/fetret-harita-pisir.mjs"), "utf8");
+  assert.deepEqual(T.engeller, [], "zeminde süs yok: yazının kaçacağı kutu da yok");
+  for (const sinif of [".h3-kat-sus", ".h3-kat-deniz", ".h3-damga-orman", ".h3-tarihi-yol"]) assert.ok(pisir.includes(sinif), `${sinif} pişirmede çıkarılmalı`);
+  // Sayfanın dışı (masa) ile haritanın kabı aynı renktir: kenarda iki ton görünmez.
+  const css = ham("arayuz/harita-tuval.css").toString("utf8");
+  assert.match(css, new RegExp(`\\.harita-tuval \\{[^}]*background: ${T.masa};`));
+});
+
+test("siyasi renkler: şehzadeler canlı, komşular soluk; komşu iki soluk ton birbirinden ve şehzadelerden ayrışır", () => {
+  // sakinTon modülün içindedir (modül açılışta veri getirdiği için Node'da içe alınamaz): işlev kaynaktan alınır.
+  const govde = /export function sakinTon\(\[r, g, b\]\) (\{[\s\S]*?\n\})/.exec(KAYNAK)?.[1];
+  assert.ok(govde, "sakinTon bulunamadı");
+  const sakinTon = new Function("[r, g, b]", govde.slice(1, -1));
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const doygunluk = ([r, g, b]) => (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
+  const jeton = ham("tasarim/jetonlar.css").toString("utf8");
+  const oran = Number(/const SEHZADE_ORAN = (\d+);/.exec(KAYNAK)[1]) / 100;
+  const sehzade = ["sangar", "cini", "zumrut", "safran"].map((ad) => rgb(new RegExp(`--renk-${ad}: (#[0-9a-f]{6});`).exec(jeton)[1]).map((x) => 255 + (x - 255) * oran));
+  const komsu = Object.entries(HT.sanat.gucler).filter(([, guc]) => guc.renk).map(([id, guc]) => [id, sakinTon(rgb(guc.renk)).slice(0, 3)]);
+  const enSoluk = Math.min(...sehzade.map(doygunluk));
+  for (const [id, renk] of komsu) assert.ok(doygunluk(renk) < enSoluk * 0.9, `${id}: şehzade renkleri kadar canlı (${doygunluk(renk).toFixed(2)} / ${enSoluk.toFixed(2)})`);
+  const uzaklik = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+  for (const [id, renk] of komsu) for (const z of sehzade) assert.ok(uzaklik(renk, z) > 45, `${id}: bir şehzadenin rengine yakın`);
+  const ton = Object.fromEntries(komsu);
+  for (const cift of HT.sanat.gucKomsu) {
+    const [a, b] = Array.isArray(cift) ? cift : String(cift).split("-");
+    if (HT.ulkeler[a] && HT.ulkeler[b]) assert.ok(uzaklik(ton[a], ton[b]) >= 12, `${a} ile ${b}: komşu tonlar ayrışmıyor (${uzaklik(ton[a], ton[b]).toFixed(1)})`);
+  }
 });
 
 test("boyut ve kaynak: veri dosyası sıkıştırılmış 100 KB'ın altında; modül ölçüm yapmaz, arayüzü SVG haritayla aynı", () => {
@@ -267,21 +286,4 @@ test("boyut ve kaynak: veri dosyası sıkıştırılmış 100 KB'ın altında; m
   const kipler = (kaynak) => [...kaynak.matchAll(/\{ id: "(\w+)", ad: "/g)].map((m) => m[1]);
   assert.deepEqual(kipler(KAYNAK), kipler(ham("arayuz/harita-v3.js").toString("utf8")));
   assert.deepEqual(kipler(KAYNAK), ["siyasi", "sadakat", "gelir", "kale", "arazi"]);
-});
-
-test("kartuş yazısı: döşemeye pişmez, harita onu oyunun diliyle yazar (üç dilde başlık ve alt başlık)", () => {
-  const pisir = readFileSync(join(KOK, "scripts/fetret-harita-pisir.mjs"), "utf8");
-  assert.match(pisir, /svg\.querySelectorAll\("\.h3-kartus-baslik, \.h3-kartus-alt"\)\) el\.remove\(\);/, "pişirme betiği kartuş yazısını çıkarır");
-  const kaynak = readFileSync(join(OYUN_KOK, "arayuz/harita-tuval.js"), "utf8");
-  assert.match(kaynak, /if \(K && duzeyOf\(olc\) < 2 && kesisim\(/, "kartuşun olmadığı en yakın döşeme düzeyinde yazı da yazılmaz");
-  assert.match(kaynak, /yaz\(t\("harita\.kartus\.baslik"\), 15, K\.y \+ 51, 0, 158\);/);
-  assert.match(kaynak, /yaz\(t\("harita\.kartus\.alt"\), 8, K\.y \+ 62, 0\.08, 150\);/);
-  assert.match(readFileSync(join(OYUN_KOK, "arayuz/harita-v3.js"), "utf8"), /kartusCiz\(K, t\("harita\.kartus\.baslik"\), t\("harita\.kartus\.alt"\),/);
-  const basliklar = new Set();
-  for (const dil of ["tr", "en", "pl"]) {
-    const s = JSON.parse(readFileSync(join(OYUN_KOK, `dil/${dil}.json`), "utf8"));
-    assert.ok(s["harita.kartus.baslik"] && s["harita.kartus.alt"].includes("1402–1413"), dil);
-    basliklar.add(s["harita.kartus.baslik"]);
-  }
-  assert.equal(basliklar.size, 3, "başlık her dilde ayrıdır");
 });

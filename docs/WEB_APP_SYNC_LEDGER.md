@@ -2383,3 +2383,10 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Shared pack untouched:** no new residents; `src/games/daramcik-pack` is unchanged.
 - **Proof:** tsc, eslint, `node --test` (123/123), related repo tests, `build.mjs --check`, `bot.mjs` (new checks: fight panel leaves the fighters in view, music switch, music turns to the fight), desktop and phone screenshots of a fight, measured music level against the street.
 - Native follow-up: no.
+
+## 2026-12-22 — FETRET: readable map, tighter phone layout, no falling leaves
+
+- **What:** The map base is repainted plain (flat sea, shallow bands, faint relief; no ships, sea beasts, compass, cartouche or trees). Political colours: the four princes strong, neighbouring states muted, masterless provinces unpainted; one clean border line; the gold line marks only the player's land. City castles and pennants became dots, realm names sit on their own land. On phones the header is two rows instead of three, the seven numbers share one row, notices appear one at a time at the top of the map, the map fills its pane. Season particles over the map (leaves, snow, petals, dust) are gone.
+- **Unchanged:** game rules, saves, texts of events, the `?harita=v3` return path.
+- **Artwork:** map tiles re-baked by `scripts/fetret-harita-pisir.mjs` (2.8 MB to about 1 MB).
+- Native follow-up: yes, if FETRET gets a standalone build (map look and phone layout).

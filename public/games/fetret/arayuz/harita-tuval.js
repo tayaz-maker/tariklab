@@ -22,7 +22,7 @@ import { t } from "./dil.js";
 import { ilGeliri } from "../motor/durum.js";
 import * as motor from "../motor/index.js";
 import * as savas from "../motor/savas.js";
-import { gucYardimcilari, el as hEl, YIKAMA } from "./harita-v3-guc.js";
+import { gucYardimcilari, el as hEl } from "./harita-v3-guc.js";
 
 const KOK = new URL("../", import.meta.url);
 const adres = (yol) => new URL(yol, KOK).href;
@@ -56,9 +56,9 @@ function stilYukle() {
 const [HARITA] = await Promise.all([getir("veri/harita-tuval.json"), stilYukle()]);
 
 export const HARITA_MODLARI = [
-  { id: "siyasi", ad: "Siyasi", aciklama: "İller sahibinin rengiyle boyanır; her gücün ayrıca deseni vardır." },
+  { id: "siyasi", ad: "Siyasi", aciklama: "Dört şehzade canlı renkte, komşu devletler soluk; sahipsiz iller boyasız." },
   { id: "sadakat", ad: "Sadakat", aciklama: "İlin beyi sana ne kadar bağlı? Kızıl soğuk, çini mavisi sadık." },
-  { id: "gelir", ad: "Gelir", aciklama: "İlin vergi geliri; yıkım geliri düşürür. Kenar boyası ve desen ilin sahibini gösterir." },
+  { id: "gelir", ad: "Gelir", aciklama: "İlin vergi geliri; yıkım geliri düşürür. Kenar boyası ilin sahibini gösterir." },
   { id: "kale", ad: "Kale", aciklama: "Sur düzeyi, huzursuzluk ve kuşatmalar." },
   { id: "arazi", ad: "Arazi", aciklama: "İlin arazisi: ova, kıyı ya da dağlık. Dağlık ilde savunan üstündür." },
 ];
@@ -103,6 +103,33 @@ const YALDIZ = R("#b8913a");
 const SANCAK_ACIK = R("#f2e6c6");
 /** Rengi beyazla karıştırır (oran: rengin yüzdesi): parşömenle çarpılınca suluboya yıkama olur. */
 const yika = (renk, oran) => karis(BEYAZ, renk, oran / 100);
+/**
+ * Komşu gücün zemin rengi: kendi tonu kalır, doygunluğu ve açıklığı sabitlenir. Haritada yalnız dört şehzade canlı
+ * renktedir; "hangi toprak kimin" sorusu ilk bakışta okunur, komşular geri planda kalır.
+ */
+export function sakinTon([r, g, b]) {
+  const [R1, G1, B1] = [r / 255, g / 255, b / 255];
+  const [en, az] = [Math.max(R1, G1, B1), Math.min(R1, G1, B1)];
+  const f = en - az;
+  let h = 0;
+  if (f) h = en === R1 ? ((G1 - B1) / f + 6) % 6 : en === G1 ? (B1 - R1) / f + 2 : (R1 - G1) / f + 4;
+  // Açık ve koyu asıllar iki ayrı açıklığa oturur: tonu yakın iki komşu yine ayrışır.
+  const [S, L] = [f < 0.08 ? 0.06 : 0.24, (en + az) / 2 < 0.4 ? 0.68 : 0.76];
+  const c = (1 - Math.abs(2 * L - 1)) * S;
+  const x = c * (1 - Math.abs((h % 2) - 1));
+  const m = L - c / 2;
+  const [a1, a2, a3] = [
+    [c, x, 0],
+    [x, c, 0],
+    [0, c, x],
+    [0, x, c],
+    [x, 0, c],
+    [c, 0, x],
+  ][Math.floor(h) % 6];
+  return [(a1 + m) * 255, (a2 + m) * 255, (a3 + m) * 255, 1];
+}
+/** Rengin algılanan parlaklığı (0-1): üstündeki yazının açık mı koyu mu olacağını seçer. */
+const parlak = ([r, g, b]) => (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 /** Rengin koyu tonu (mürekkeple karışım). */
 const koyult = (renk, oran = 55) => karis(KOYU, renk, oran / 100);
 
@@ -190,12 +217,8 @@ export function yolOlcer(d) {
 const YAZI = HARITA.tuval.yazi;
 const HARITA_YAZI = '"Fetret Harita", "Spectral", Georgia, serif';
 const GOVDE_YAZI = '"Spectral", Georgia, serif';
-// Yazı kutusunun yüksekliği (em): yazı tipinin kendi çıkış ve iniş ölçüsü (SVG haritadaki getBBox ile aynı kutu;
-// yerleşim onunla aynı sonucu versin).
-const CIK = YAZI.harita.cik;
-const IN = YAZI.harita.in;
 /** dominant-baseline: middle = taban çizgisi, yazı tipinin x yüksekliğinin yarısı kadar aşağıda (pişirilmiş ölçü). */
-const ortaKayma = (boy) => (YAZI.harita.orta ?? YAZI.harita.x / 2) * boy;
+const ortaKayma = (boy, tur = "harita") => (YAZI[tur].orta ?? YAZI[tur].x / 2) * boy;
 
 /** Yazının genişliği (px): harf ilerleme genişlikleri + harf aralığı. */
 export function yaziGenisligi(metin, boy, aralikEm = 0, tur = "harita") {
@@ -210,20 +233,20 @@ export function yaziGenisligi(metin, boy, aralikEm = 0, tur = "harita") {
 }
 
 // Ekranda yazı ve işaret büyüklüğü sabit kalsın diye ölçek (ekran pikseli / harita birimi) eşikleri.
-const BANT_ORAN = [90, 68]; // dar (sınıra yapışık) ve geniş şeridin renk oranı; il içi yıkamadan koyu
+const BANT_ORAN = [80, 91]; // sınır boyunca koyulaşan kenar: dar ve geniş şeritte zemin renginin payı (kalanı mürekkep)
+const SEHZADE_ORAN = 84; // şehzade toprağının boyası: rengin payı (kalanı beyaz)
 const LOD_ESIK = [0.9, 1.9]; // altı: uzak (0); arası: orta (1); üstü: yakın (2)
 const CIFT_DOKUNMA_MS = 320; // iki dokunuş arası en çok bu kadar sürerse çift dokunmadır
 const BASILI_TUT_MS = 480; // dokunmatikte basılı tutunca ipucu (arayuz/v2/ipucu.js ile aynı)
 const FARE_BEKLEME_MS = 220; // fare ilin üstünde bu kadar durunca ipucu
 const DURULMA_MS = 130; // son hareketten bu kadar sonra görünüm durulmuş sayılır
-const DESEN_ALFA = 0.2; // güç deseninin (tarama) görünürlüğü: renk asıl ipucudur, desen renk körlüğü için ikinci ipucu
-const KASABA_BOY = 17; // kasaba işaretinin boyu (merkez 22, payitaht 28)
+const NOKTA = { kasaba: 2.6, sehir: 3.5, payitaht: 5, istanbul: 5 }; // şehir noktasının yarıçapı (px)
 const SUS_EN_AZ_PX = 16; // kara süsü (kervan, ordugâh, han, köy) ekranda bundan dar ise çizilmez
 const KABA_OLC = 0.5; // kaba siyasi katmanın pikseli / harita birimi
 const HEDEF_KARE_MS = 8; // karenin ana iş parçacığı süresi (çizim + boyama + işleme) bunu aşmasın: 60 kare/sn'de pay kalır
 const EN_AZ_BUTCE_MS = 2; // aygıt ne kadar yavaş olursa olsun kare başına ayrılan çizim dilimi
 const EN_COK_YENI_DOSEME = 4; // bir karede en çok bu kadar yeni döşeme istenir
-const EN_COK_DPR = 2;
+const EN_COK_DPR = 3; // telefonda (3 kat yoğun ekran) yazı ve sınır keskin çizilir
 // Katman sunumu: ekran dışı tuval + bitmaprenderer (varsa). "?tuval=2d" eski yolu zorlar (sınamak için).
 const AKTARIM =
   typeof OffscreenCanvas === "function" &&
@@ -256,39 +279,13 @@ const ADAYLAR = [
   [0, 38],
 ];
 
-// Desenler: [döşeme boyu, dönüş (derece), çizim]. harita-v3-guc.js DESEN_CIZ ile aynı biçimler.
-const DESEN = {
-  yatay: [6, 0, (c) => cizgi(c, [0, 3, 6, 3])],
-  capraz: [6, 45, (c) => cizgi(c, [3, 0, 3, 6])],
-  nokta: [6, 0, (c) => daire(c, 3, 3, 1.05, true)],
-  dikey: [6, 0, (c) => cizgi(c, [3, 0, 3, 6])],
-  izgara: [9, 0, (c) => (cizgi(c, [0, 4.5, 9, 4.5]), cizgi(c, [4.5, 0, 4.5, 9]))],
-  kafes: [9, 45, (c) => (cizgi(c, [0, 4.5, 9, 4.5]), cizgi(c, [4.5, 0, 4.5, 9]))],
-  dalga: [10, 0, (c) => c.stroke(new Path2D("M0 5Q2.5 2.6 5 5T10 5"))],
-  halka: [9, 0, (c) => daire(c, 4.5, 4.5, 1.7, false)],
-  arti: [10, 0, (c) => (cizgi(c, [5, 3.2, 5, 6.8]), cizgi(c, [3.2, 5, 6.8, 5]))],
-  zikzak: [10, 0, (c) => c.stroke(new Path2D("M0 6L2.5 3.6L5 6L7.5 3.6L10 6"))],
-};
 /** Köşesi yuvarlak kutu yolu (roundRect olmayan tarayıcıda düz kutu). */
 function yuvarlakKutu(c, x, y, w, h, r) {
   if (c.roundRect) c.roundRect(x, y, w, h, r);
   else c.rect(x, y, w, h);
 }
-function cizgi(c, [x1, y1, x2, y2]) {
-  c.beginPath();
-  c.moveTo(x1, y1);
-  c.lineTo(x2, y2);
-  c.stroke();
-}
-function daire(c, x, y, r, dolu) {
-  c.beginPath();
-  c.arc(x, y, r, 0, Math.PI * 2);
-  if (dolu) c.fill();
-  else {
-    c.lineWidth = 0.7;
-    c.stroke();
-  }
-}
+// Komşu adı daha uzağa da kayabilir (yalnız kendi toprağında kalır): ortada konuk ordunun kalkanı durabiliyor.
+const ADAYLAR_ULKE = [...ADAYLAR, [0, -48], [0, 48], [-30, 48], [30, 48], [0, 60]];
 
 const RAMPA_SADAKAT = [
   [0, "rampa-sadakat-0"],
@@ -364,7 +361,6 @@ function notKur(H) {
       satir("ht-lejant-bos", t("harita.lejant.sahipsiz")),
       satir("ht-lejant-yaklasik", t("harita.lejant.yaklasik")),
       satir("ht-lejant-belirsiz", t("harita.lejant.belirsiz")),
-      satir("ht-lejant-yol", t("harita.lejant.gecis")),
       satir("ht-lejant-ahit", t("harita.lejant.ahit")),
     );
     const notlar = H.tarihNotlari ?? [];
@@ -373,7 +369,10 @@ function notKur(H) {
         hEl(
           "dl",
           { className: "h3-tarih-notlari" },
-          ...notlar.flatMap((n) => [hEl("dt", { textContent: n.konu }), hEl("dd", { textContent: n.metin }, n.kaynak || n.guven ? hEl("small", { textContent: [n.kaynak, n.guven && t("harita.guven", { n: n.guven })].filter(Boolean).join("; ") }) : null)]),
+          ...notlar.flatMap((n) => [
+            hEl("dt", { textContent: n.konu }),
+            hEl("dd", { textContent: n.metin }, n.kaynak || n.guven ? hEl("small", { textContent: [n.kaynak, n.guven && t("harita.guven", { n: n.guven })].filter(Boolean).join("; ") }) : null),
+          ]),
         ),
       );
   });
@@ -423,9 +422,18 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   const BOY = { kucuk: boyOku("--harita-yazi-en-kucuk", 11), il: boyOku("--harita-yazi-il", 13), ulke: boyOku("--harita-yazi-ulke", 12), deniz: boyOku("--harita-yazi-deniz", 14) };
   const ARALIK_ULKE = parseFloat(kokStil.getPropertyValue("--harita-harf-araligi")) || 0.08;
   const HALE = css(J["harita-yazi-hale"]);
-  const DENIZ_HALE = "rgba(236,229,208,0.85)";
+  const DENIZ_HALE = "rgba(181,204,210,0.7)";
+  const DENIZ_YAZI = "#27505f";
 
   const renk = (id) => (veri.sehzade[id] ? J[`sehzade-${id}`] : (R(G.GUC[id]?.renk) ?? R("#8a8070")));
+  /** Gücün haritadaki zemin rengi: şehzade canlı, komşu güç soluk. */
+  const zeminOnbellek = {};
+  const zeminRengi = (id) => (zeminOnbellek[id] ??= veri.sehzade[id] ? yika(renk(id), SEHZADE_ORAN) : sakinTon(renk(id)));
+  /** Zeminin üstündeki yazı: koyu zeminde açık harf ve zeminin koyu tonunda kenar, açık zeminde mürekkep. */
+  const yaziTonu = (id) => {
+    const z = zeminRengi(id);
+    return parlak(z) < 0.56 ? { renk: "#fffaf0", hale: css(koyult(z, 45), 0.9) } : { renk: css(KOYU), hale: css(karis(z, BEYAZ, 0.45), 0.85) };
+  };
   const rampa = (deger, duraklar) => {
     if (!Number.isFinite(deger) || deger <= duraklar[0][0]) return J[duraklar[0][1]];
     for (let i = 1; i < duraklar.length; i++) {
@@ -495,10 +503,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     return r.hazir ? r.kaynak : null;
   };
   const RS = A.susResimleri ?? {};
-  // Parşömen (kara için): küçük ekranda küçük boy. Gelene kadar düz kâğıt rengi.
-  // Telefonda küçük zemin (parşömen dokusu; ayrıntısı yok): büyük dosya 372 KB, küçüğü 107 KB.
-  const zeminDosya = innerWidth < 700 || innerWidth * (devicePixelRatio || 1) < 900 ? T.zemin.kucuk : T.zemin.dosya;
-  const KAGIT = "#e8dcb6";
+  // Boyasız kara (sahipsiz, isyanda): düz açık kâğıt.
+  const KAGIT = "#f1e9d3";
 
   // ---------------------------------------------------------------- sayfa öğeleri
   const kok = hEl("div", { className: "harita harita-tuval", tabIndex: 0 });
@@ -560,9 +566,6 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     kaba.surum++;
     iste();
   };
-  // Parşömen baştan istenir: ilk siyasi çizime yetişirse katman bir kez çizilir (yetişmezse düz kâğıt rengiyle çizilir,
-  // resim gelince yenilenir).
-  resim(zeminDosya, siyasiKirlet);
   function ustKirlet() {
     ust.surum++;
     iste();
@@ -578,7 +581,14 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   const sinirla = (v) => {
     const w = Math.max(enKucuk(), Math.min(gw, v.w));
     const h = (w * gh) / gw;
-    return { x: Math.max(gx, Math.min(gx + gw - w, v.x)), y: Math.max(gy, Math.min(gy + gh - h, v.y)), w, h };
+    // Ekranda görünen parça (bölmenin oranı haritanınkinden farklıdır) haritanın dışına kaymaz; haritadan büyükse ortalanır:
+    // telefonda haritanın altında ve üstünde boş masa şeridi kalmasın.
+    const olc = Math.min(W / w, Y / h) || 1;
+    const eksen = (bas, boy, kose, en, gorunen) => {
+      const yari = Math.min(boy, (gorunen || boy * olc) / olc) / 2;
+      return Math.max(bas + yari, Math.min(bas + boy - yari, kose + en / 2)) - en / 2;
+    };
+    return { x: eksen(gx, gw, v.x, w, W), y: eksen(gy, gh, v.y, h, Y), w, h };
   };
   const yerlesim = (v = g) => {
     const olc = Math.min(W / v.w, Y / v.h) || 1;
@@ -620,7 +630,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     const { olc, bx, by } = yerlesim();
     const [tx, ty] = [r2(bx + (SAYFA[0] - g.x) * olc), r2(by + (SAYFA[1] - g.y) * olc)];
     const donusum = (carpan) => `translate(${tx}px,${ty}px) scale(${Math.round(olc * gdpr * carpan * 1e5) / 1e5})`;
-    if (onizlemeAcik) onizleme.style.transform = donusum(1 / ONIZLEME_OLC);
+    onizleme.style.transform = donusum(1 / ONIZLEME_OLC);
     T.doseme.seviyeler.forEach((sv, L) => {
       if (duzeySayi[L]) duzeyKap[L].style.transform = donusum(1 / sv.olc);
     });
@@ -640,7 +650,6 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   const ONIZLEME_OLC = 0.5; // önizlemenin piksel / harita birimi (pişirme betiğiyle aynı)
   let gdpr = window.devicePixelRatio || 1; // gerçek aygıt oranı (tuvallerin 2 ile sınırlı dpr'sinden ayrı)
   const duzeySayi = T.doseme.seviyeler.map(() => 0);
-  let onizlemeAcik = true;
   const onizlemeyiDiz = () => (onizleme.style.cssText = `width:${(SAYFA[2] * ONIZLEME_OLC) / gdpr}px;height:${(SAYFA[3] * ONIZLEME_OLC) / gdpr}px`);
   onizlemeyiDiz();
   const dosemeler = new Map(); // "düzey/i-j" → { img, duzey, i, j, hazir }
@@ -684,7 +693,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         const img = hEl("img", { alt: "", decoding: "async", draggable: false });
         // Kendi pikselinde: döşemeler aygıt pikseli sınırında yan yana gelir (arada kıl payı aralık kalmaz).
         const P = DB / gdpr;
-        img.style.cssText = `left:${i * P}px;top:${j * P}px;width:${P}px;height:${P}px`;
+        // Bir aygıt pikseli taşar: komşu döşemeyle arasında ölçeklemeden doğan kıl çizgi görünmez.
+        const E = P + 1 / gdpr;
+        img.style.cssText = `left:${i * P}px;top:${j * P}px;width:${E}px;height:${E}px`;
         const d = { img, duzey: L, i, j, hazir: false };
         img.addEventListener("load", () => {
           d.hazir = true;
@@ -720,13 +731,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       duzeySayi[d.duzey]--;
       dosemeler.delete(anahtar);
     }
-    // Önizleme yalnız etkin düzeyin döşemeleri gelene kadar görünür (sonra altta boşuna birleştirilmesin).
-    const acik = eksik > 0;
-    if (acik !== onizlemeAcik) {
-      onizlemeAcik = acik;
-      onizleme.style.visibility = acik ? "" : "hidden";
-      if (acik) donusumleriUygula();
-    }
+    // Önizleme hep altta kalır: tarayıcı büyük katmanı parçalara bölerek boyar, parçaların ek yerinden arkadaki koyu masa
+    // kıl çizgi gibi sızıyordu; şimdi aynı resmin küçüğü görünür (tek 800x570 katman, bedeli önemsiz).
     const tamam = eksik ? "0" : "1";
     if (kok.dataset.doseme !== tamam) kok.dataset.doseme = tamam;
   }
@@ -739,12 +745,10 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     dosemeler.clear();
     duzeySayi.fill(0);
     onizlemeyiDiz();
-    onizlemeAcik = true;
-    onizleme.style.visibility = "";
   }
 
   // ---------------------------------------------------------------- işaretler (ekranda sabit boyda)
-  // Kayıt: { tur, x, y, kutu [x0, y0, x1, y1] (işaretin kendi pikseli), lod?, enAz?, enCokLod?, darEkran?, bos?, guc? }
+  // Kayıt: { tur, x, y, kutu [x0, y0, x1, y1] (işaretin kendi pikseli), lod?, enAz?, enCokLod?, darLod? (telefonda en az bu düzeyde görünür), bos?, guc? }
   const isaretler = [];
   let orduIsaretleri = [];
   // Ahit işaretleri ("kılıç kınında"): oyuncunun ahitli kardeşiyle en uzun ortak sınırının ortasında, kalan mevsimle.
@@ -754,18 +758,13 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     if (!sinirOlcerleri.has(i)) sinirOlcerleri.set(i, yolOlcer(H.sinirlar[i].yol));
     return sinirOlcerleri.get(i);
   };
-  const isaretGizli = (i, lod, olc) =>
-    (i.lod ?? 0) > lod || Boolean(i.enAz && olc < i.enAz) || (i.enCokLod !== undefined && lod > i.enCokLod) || Boolean(i.darEkran && !darEkran()) || Boolean(i.bos);
-  /** Şehir işareti: atlas vinyeti ya da Grok şehir çizimi; kutu ve bayrak direğinin yeri SVG haritadakiyle aynı. */
-  const sehirKaydi = (x, y, vinyet, boy, { cizim = null, bayrak = false, ayna = false, ek = {} } = {}) => {
-    const r = boy * 0.62;
-    const k = { tur: "sehir", x, y, vinyet, boy, cizim, bayrak, ayna, kutu: [-r, -r * 0.8, r, r * 0.7], ust: -boy * 0.4, yari: r, ...ek };
-    if (cizim) {
-      const w = boy * 1.9;
-      const h = w * cizim.oran;
-      Object.assign(k, { w, h, kutu: [Math.min(-w * 0.48, -9.5), -h * 0.8, Math.max(w * 0.48, 9.5), Math.max(h * 0.22, 9.5)], ust: -h * 0.62, yari: w * 0.42 });
-    }
-    if (bayrak) k.kutu = [k.kutu[0], Math.min(k.kutu[1], k.ust - 11), Math.max(k.kutu[2], 8), k.kutu[3]];
+  const isaretGizli = (i, lod, olc) => (i.lod ?? 0) > lod || Boolean(i.enAz && olc < i.enAz) || (i.enCokLod !== undefined && lod > i.enCokLod) || Boolean(i.darLod && lod < i.darLod && darEkran()) || Boolean(i.bos);
+  /**
+   * Şehir işareti: küçük nokta (payitahtta çift halka). Kale resimleri, flamalar ve büyük şehir çizimleri telefonda ordu
+   * kalkanlarıyla ve yazılarla üst üste gelip haritayı okunmaz yapıyordu; sahip zeminin renginden okunur.
+   */
+  const sehirKaydi = (x, y, vinyet, r, { bayrak = false, ek = {} } = {}) => {
+    const k = { tur: "sehir", x, y, vinyet, r, bayrak, kutu: [-r - 1, -r - 1, r + 1, r + 1], yari: r, ...ek };
     isaretler.push(k);
     return k;
   };
@@ -775,9 +774,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   // yazılar ve işaretler ekranda sabit boydadır, uzak görünümde süsün üstüne gelir. Süs, yazılar yerleştikten sonra
   // hiçbirine (il ve güç adı, şehir, sancak, ordu, kuşatma, haritanın üstündeki kutular) değmiyorsa ve ekranda en az
   // SUS_EN_AZ_PX genişse çizilir; yoksa o görünümde gizlidir (yakınlaşınca görünür).
-  const karaSusleri = (A.damgalar?.kara ?? [])
-    .map((d) => ({ ...d, dosya: RS.damga?.[d.r]?.dosya ?? null, gorunur: false }))
-    .filter((d) => d.dosya);
+  const karaSusleri = (A.damgalar?.kara ?? []).map((d) => ({ ...d, dosya: RS.damga?.[d.r]?.dosya ?? null, gorunur: false })).filter((d) => d.dosya);
   let susHazir = false;
 
   // ---------------------------------------------------------------- etiketler
@@ -785,20 +782,44 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   //          taban ("orta" | "alfabe"), egri?, ek?, guc?, belirsiz? } + yerleşim sonucu { gorunur, dx, dy, kutu }
   const etiketler = [];
   const yaziEkle = (tur, x, y, metin, o = {}) => {
-    const e = { tur, x, y, metin, boy: BOY.kucuk, aralik: 0, oncelik: 5, lod: 0, renk: css(J["harita-yazi"]), hale: HALE, haleKalin: 3, taban: "orta", hiza: "orta", ...o };
+    const e = { tur, x, y, metin, boy: BOY.kucuk, aralik: 0, oncelik: 5, lod: 0, renk: css(J["harita-yazi"]), hale: HALE, haleKalin: 3, taban: "orta", hiza: "orta", tip: "govde600", ...o };
     etiketler.push(e);
     return e;
   };
   H.denizler.forEach((d) =>
-    yaziEkle("deniz", d.etiket[0], d.etiket[1], adCevir(d.ad), { boy: BOY.deniz, aralik: 0.32, oncelik: 1, lod: d.ad === "Marmara" ? 1 : 0, sabit: true, egri: yolOlcer(d.yol), taban: "alfabe", renk: css(J["renk-turkuaz-metin"]), hale: DENIZ_HALE, haleKalin: 2.5 }),
+    yaziEkle("deniz", d.etiket[0], d.etiket[1], adCevir(d.ad), {
+      boy: BOY.deniz,
+      aralik: 0.32,
+      oncelik: 1,
+      lod: d.ad === "Marmara" ? 1 : 0,
+      sabit: true,
+      egri: yolOlcer(d.yol),
+      taban: "alfabe",
+      tip: "harita",
+      renk: DENIZ_YAZI,
+      hale: DENIZ_HALE,
+      haleKalin: 2.5,
+    }),
   );
-  H.bogazEtiketleri.forEach((b) => yaziEkle("bogaz", 0, 0, adCevir(b.ad), { aralik: 0.12, oncelik: 7, lod: 2, sabit: true, egri: yolOlcer(b.yol), taban: "alfabe", renk: css(J["renk-turkuaz-metin"]), hale: DENIZ_HALE, haleKalin: 2.5 }));
+  H.bogazEtiketleri.forEach((b) =>
+    yaziEkle("bogaz", 0, 0, adCevir(b.ad), { aralik: 0.12, oncelik: 7, lod: 2, sabit: true, egri: yolOlcer(b.yol), taban: "alfabe", tip: "harita", renk: DENIZ_YAZI, hale: DENIZ_HALE, haleKalin: 2.5 }),
+  );
   // Bölge (ülke) adları: büyük harf, aralıklı, üreticideki hafif yay boyunca; güç adı kendi renginin koyu tonunda.
   for (const [id, u] of Object.entries(H.ulkeler)) {
     const saray = u.tur === "saray";
     (u.etiketler ?? [{ ad: u.gorunenAd ?? u.ad, nokta: u.etiket }]).forEach((e, i) => {
       const yay = A.bolgeYazilari?.[id]?.[i];
-      yaziEkle("ulke", e.nokta[0], e.nokta[1], buyuk(adCevir(e.ad)), { boy: BOY.ulke, aralik: ARALIK_ULKE, oncelik: saray ? 3 : 4, egri: yay ? yolOlcer(yay) : null, belirsiz: Boolean(e.belirsiz), renk: css(koyult(renk(id), 50)), guc: id, ulke: id });
+      yaziEkle("ulke", e.nokta[0], e.nokta[1], buyuk(adCevir(e.ad).replace(/oğulları$/u, "")), {
+        boy: BOY.ulke,
+        aralik: ARALIK_ULKE,
+        oncelik: saray ? 3 : 4,
+        egri: yay ? yolOlcer(yay) : null,
+        belirsiz: Boolean(e.belirsiz),
+        renk: yaziTonu(id).renk,
+        hale: yaziTonu(id).hale,
+        guc: id,
+        ulke: id,
+      });
     });
   }
   for (const a of H.adalar) if (a.etiket) yaziEkle("ada", a.etiket[0], a.etiket[1] + 12, adCevir(a.ad), { oncelik: 6, lod: 1, nokta: a.etiket, belirsiz: Boolean(a.belirsiz) });
@@ -807,7 +828,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   const ist = H.ulkeler.bizans?.sehir;
   let istanbulKaydi = null;
   if (ist) {
-    istanbulKaydi = sehirKaydi(ist.nokta[0], ist.nokta[1], "istanbul", 44, { bayrak: true, ek: { istanbul: true, bayrakRenk: renk("bizans"), guc: "bizans" } });
+    istanbulKaydi = sehirKaydi(ist.nokta[0], ist.nokta[1], "istanbul", NOKTA.istanbul, { bayrak: true, ek: { istanbul: true, bayrakRenk: renk("bizans"), guc: "bizans" } });
     yaziEkle("istanbul", ist.etiket[0], ist.etiket[1] - 4, adCevir(ist.ad), { boy: BOY.il, aralik: 0.03, oncelik: 2.5, nokta: ist.nokta });
   }
 
@@ -818,12 +839,23 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     const il = H.iller[id];
     const tanim = veri.bolge[id];
     const merkez = il.merkez ?? il.sehir;
-    const cizim = RS.sehir?.[A.sehirResimleri?.[id]] ?? null;
     // Kasaba (kökten kesilen küçük il) uzak görünümde yalnız rengi ve sınırıyla görünür: işareti ve adı orta
     // yakınlıkta (LOD 1) belirir, işareti merkezinkinden küçüktür. 43 ilin hepsi birden çizilince harita okunmuyordu.
     const kasaba = Boolean(tanim.kok && tanim.kok !== id);
-    sehirIsareti[id] = sehirKaydi(merkez.nokta[0], merkez.nokta[1], tanim.payitaht ? "payitaht" : "sehir", cizim ? (cizim.boy ?? 26) : tanim.payitaht ? 28 : kasaba ? KASABA_BOY : 22, { cizim, bayrak: true, ek: { il: id, lod: kasaba ? 1 : 0 } });
-    ilYazisi[id] = yaziEkle("il", il.etiket[0], il.etiket[1], tanim.kisa, { boy: BOY.il, aralik: 0.02, oncelik: kasaba ? 2.3 : 2, lod: kasaba ? 1 : 0, belirsiz: Boolean(il.belirsiz), il: id, kasaba, ek: { metin: "", renk: css(J["harita-yazi-ikincil"]) } });
+    sehirIsareti[id] = sehirKaydi(merkez.nokta[0], merkez.nokta[1], tanim.payitaht ? "payitaht" : "sehir", tanim.payitaht ? NOKTA.payitaht : kasaba ? NOKTA.kasaba : NOKTA.sehir, {
+      bayrak: true,
+      ek: { il: id, darLod: tanim.payitaht ? 0 : 1, lod: kasaba ? 1 : 0 },
+    });
+    ilYazisi[id] = yaziEkle("il", il.etiket[0], il.etiket[1], tanim.kisa, {
+      boy: BOY.il,
+      aralik: 0.02,
+      oncelik: kasaba ? 2.3 : 2,
+      lod: kasaba ? 1 : 0,
+      belirsiz: Boolean(il.belirsiz),
+      il: id,
+      kasaba,
+      ek: { metin: "", renk: css(J["harita-yazi-ikincil"]) },
+    });
     if (merkez.ad && merkez.ad !== (ilAsil?.[id] ?? tanim.kisa)) yaziEkle("sehir", merkez.nokta[0], merkez.nokta[1] + 16, adCevir(merkez.ad), { oncelik: 5, lod: 1, nokta: merkez.nokta });
   }
 
@@ -842,7 +874,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     isaretler.push(sancak);
     let madalyon = null;
     if (G.GUC[id]?.madalyon) {
-      madalyon = { tur: "madalyon", guc: id, x, y, kutu: null, lod: 1, yari, dosya: G.GUC[id].madalyon };
+      madalyon = { tur: "madalyon", guc: id, x, y, kutu: null, lod: 2, yari, dosya: G.GUC[id].madalyon };
       isaretler.push(madalyon);
     }
     baskentKaydi[id] = { sancak, madalyon };
@@ -854,15 +886,14 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     if (!b) continue;
     const [x, y] = b.nokta;
     let yari = 4;
-    if (id === "bizans") yari = 27;
+    if (id === "bizans") yari = 6;
     else if (b.yeni) {
-      const cizim = b.resim ? RS.sehir?.[b.resim] : null;
-      const k = sehirKaydi(x, y, "sehir", cizim ? 24 : 17, { cizim, ayna: Boolean(cizim), ek: { enAz: 0.4, baskent: id } });
+      const k = sehirKaydi(x, y, "sehir", NOKTA.sehir, { ek: { lod: 1, baskent: id } });
       yari = k.yari;
       yaziEkle("baskent", x, y + 14, adCevir(b.ad), { oncelik: 5.8, lod: 1, nokta: [x, y] });
     }
-    // Komşu güçlerin sancağı telefonda bütün harita sığdırılınca (çok küçük ölçek) gizlenir: yer adlarına yer kalsın.
-    baskentKur(id, x, y, yari).sancak.enAz = 0.4;
+    // Komşu güçlerin sancağı uzak görünümde gizlidir: adları toprağın üstünde yazar.
+    baskentKur(id, x, y, yari).sancak.lod = 1;
   }
   // Şehzade başkentleri: oyun sırasında yeri değişir; başta gizli.
   for (const p of veri.sehzadeSirasi) {
@@ -873,32 +904,12 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
 
   // Liman adları (portolan usulü): kıyıya dik, iç kesime doğru; önemli limanlar zinober. Yeri sabit; çakışan gizlenir.
   for (const l of A.limanlar ?? [])
-    yaziEkle("liman", l.nokta[0], l.nokta[1], adCevir(l.ad), { oncelik: l.onem ? 5.6 : 6.8, lod: l.onem ? 1 : 2, aci: l.aci, hiza: l.son ? "son" : "bas", sabit: true, renk: css(l.onem ? ZINOBER : KOYU) });
+    yaziEkle("liman", l.nokta[0], l.nokta[1], adCevir(l.ad), { oncelik: l.onem ? 5.6 : 6.8, lod: 2, aci: l.aci, hiza: l.son ? "son" : "bas", sabit: true, renk: css(l.onem ? ZINOBER : KOYU) });
   // Yer adları (tarih denetimi): küçük nokta ve ad; uzakta gizli.
   for (const y of H.yerler ?? []) {
-    isaretler.push({ tur: "yer", ad: y.ad, x: y.nokta[0], y: y.nokta[1], kutu: [-4, -4, 4, 4], lod: y.lod ?? 1 });
-    yaziEkle("yer", y.nokta[0], y.nokta[1] + 11, adCevir(y.ad), { oncelik: 6.5, lod: y.lod ?? 1, nokta: y.nokta });
+    isaretler.push({ tur: "yer", ad: y.ad, x: y.nokta[0], y: y.nokta[1], kutu: [-4, -4, 4, 4], lod: 2 });
+    yaziEkle("yer", y.nokta[0], y.nokta[1] + 11, adCevir(y.ad), { oncelik: 6.5, lod: 2, nokta: y.nokta });
   }
-  for (const y of H.tarihiYollar ?? []) {
-    const [a, b] = [y.cizgi[0], y.cizgi[y.cizgi.length - 1]];
-    const orta = y.cizgi.length > 2 ? y.cizgi[1] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    // Yalın yıl ("1402") haritada sahipsiz bir sayı gibi okunuyordu: yanına geçişi yapanın adı yazılır ("1402 · Süleyman").
-    const kim = String(y.ad ?? "").split(":")[1]?.split(",")[0]?.trim();
-    yaziEkle("yol", orta[0], orta[1] - 9, kim ? `${y.yil} · ${kim}` : y.yil, { oncelik: 6, lod: 1 }); // uzak görünümde gizli: açılışta geleceği söylemesin
-  }
-
-  // Dar ekranda payitaht şeridi: telefonda uzak görünümde (LOD 0) payitaht il adının yerine sahibi gücün kısa adı,
-  // şehir işaretinin altında küçük bir şeritte. Yakınlaşınca şerit söner, il adı döner. Şerit işarettir.
-  const SERIT_YUKSEKLIK = 12;
-  const payitahtSeritleri = veri.bolgeSirasi
-    .filter((id) => veri.bolge[id]?.payitaht)
-    .map((id) => {
-      const [x, y] = merkezNoktasi(id);
-      const ustKenar = sehirIsareti[id].kutu[3] + 2;
-      const kayit = { tur: "serit", il: id, x, y, ust: ustKenar, kutu: [-20, ustKenar, 20, ustKenar + SERIT_YUKSEKLIK], lod: 0, enCokLod: 0, darEkran: true, bos: true, metin: "", renk: null };
-      isaretler.push(kayit);
-      return kayit;
-    });
 
   // ---------------------------------------------------------------- durum → çizim modeli
   let SM = null; // siyasi katmanın modeli
@@ -920,12 +931,11 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     return id; // ülke kendi kendinin sahibi
   };
   const iddiali = (durum, id) => Boolean(H.iller[id] && (durum.bolgeler[id].asi || !durum.bolgeler[id].sahip || G.iddiaEdenler(durum, id).length));
-  const hanedan = (durum, id) => Boolean(H.iller[id] && veri.sehzade[durum.bolgeler[id].sahip]);
   const bantRengi = (durum, id, oran) => {
-    if (!H.iller[id]) return yika(renk(id), oran);
+    if (!H.iller[id]) return koyult(zeminRengi(id), oran);
     const b = durum.bolgeler[id];
     if (b.asi || !b.sahip) return null;
-    return yika(renk(b.sahip), oran);
+    return koyult(zeminRengi(b.sahip), oran);
   };
 
   function guncelle(durum, { mod = "siyasi", seciliIl = null, hedefler = {}, tehdit = {} } = {}) {
@@ -939,17 +949,16 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     const sahipTonu = siyasiKip || mod === "gelir";
     // Güç adı alan topraklar (aynı şehzadenin en az üç bitişik ili): bu illerde sahibin adı il adının altına ayrıca
     // yazılmaz; güç adı sığmazsa yine il adlarının altına döner (yerleşim sonu).
-    gucBolgeleri = siyasiKip ? G.bolgeAdlari(durum).filter((b) => b.iller.length >= 3) : [];
+    gucBolgeleri = siyasiKip ? G.bolgeAdlari(durum).filter((b) => b.iller.length >= 2) : [];
     const adliIl = new Set(gucBolgeleri.flatMap((b) => b.iller));
     sahipEki = [];
     const orduIli = durum.sehzadeler[durum.oyuncu]?.konum ?? null;
     const intikalGoster = Boolean(seciliIl && seciliIl === orduIli);
     const sm = { mod, il: {}, sinir: [] };
-    const um = { mod, seciliIl, il: {}, altin: [], konuk: [], baskent: {}, serit: {}, ordu: [], kusatma: [], yuruyus: [], ahit: [], guc: gucBolgeleri.map((b) => [b.p, b.iller.join(",")]) };
+    const um = { mod, seciliIl, il: {}, altin: [], konuk: [], baskent: {}, ordu: [], kusatma: [], yuruyus: [], ahit: [], guc: gucBolgeleri.map((b) => [b.p, b.iller.join(",")]) };
     for (const id of veri.bolgeSirasi) {
       const b = durum.bolgeler[id];
       const kontrol = G.kontrolEden(durum, id);
-      const tekElde = b.sahip && (!kontrol || kontrol === b.sahip);
       let boya = null;
       if (mod === "sadakat") {
         const bey = veri.beyBolgesi[id];
@@ -958,10 +967,10 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       else if (mod === "kale") boya = { r: css(rampa(b.kale, RAMPA_KALE)) };
       else if (mod === "arazi") boya = { r: css(J[{ ova: "arazi-ova", kiyi: "arazi-kiyi", dag: "arazi-dag" }[veri.bolge[id].arazi] ?? "arazi-ova"]) };
       // Sahip ile fiilî kontrol ayrıysa iki renkli şerit (geniş şerit sahibin, dar şerit kontrol edenin).
-      else if (b.sahip && kontrol && kontrol !== b.sahip) boya = { serit: [css(yika(renk(b.sahip), YIKAMA.il)), css(yika(kontrol === "asi" ? J["renk-sangar"] : renk(kontrol), YIKAMA.il + 10))] };
+      else if (b.sahip && kontrol && kontrol !== b.sahip) boya = { serit: [css(zeminRengi(b.sahip)), css(kontrol === "asi" ? J["renk-sangar"] : zeminRengi(kontrol))] };
       else if (b.asi) boya = { asi: 1 };
-      else if (b.sahip) boya = { r: css(yika(renk(b.sahip), YIKAMA.il)) };
-      sm.il[id] = { boya, desen: sahipTonu && tekElde && !b.asi && G.GUC[b.sahip]?.desen ? b.sahip : null, guc: b.sahip ?? "" };
+      else if (b.sahip) boya = { r: css(zeminRengi(b.sahip)) };
+      sm.il[id] = { boya, guc: b.sahip ?? "" };
 
       let ek = "";
       if (mod === "gelir") ek = [t("harita.ek.gelir", { n: sayi(ilGeliri(durum, veri, id)) }), b.yikim ? t("harita.ek.yikim", { n: sayi(b.yikim) }) : null].filter(Boolean).join(" · ");
@@ -972,11 +981,14 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       } else if (mod === "arazi") ek = ["ova", "kiyi", "dag"].includes(veri.bolge[id].arazi) ? t(`harita.arazi.${veri.bolge[id].arazi}`) : "";
       else if (b.asi) ek = b.asi.ad;
       else if (b.sahip && kontrol && kontrol !== b.sahip) ek = t("harita.ek.elinde", { sahip: G.kisaAd(b.sahip), kontrol: G.kisaAd(kontrol) });
-      else if (b.sahip && ilYazisi[id].kasaba) ek = ""; // kasabada sahibin adı yazılmaz: rengi, flaması ve Güçler listesi söyler
+      else if (b.sahip && ilYazisi[id].kasaba)
+        ek = ""; // kasabada sahibin adı yazılmaz: rengi, flaması ve Güçler listesi söyler
       else if (b.sahip && !adliIl.has(id)) ek = G.kisaAd(b.sahip);
       else if (b.sahip) sahipEki.push([id, G.kisaAd(b.sahip)]);
-      // Siyasi kipte sahibin adı onun renginin koyu tonunda (küçük yazıda AA için %45).
-      const ekRenk = css(siyasiKip && b.sahip && !b.asi ? koyult(renk(b.sahip), 45) : J["harita-yazi-ikincil"]);
+      // Siyasi kipte il adı ve eki zemine göre açık ya da koyu yazılır; ısı kiplerinde hep mürekkep.
+      const ton = siyasiKip && b.sahip && !b.asi ? yaziTonu(b.sahip) : { renk: css(J["harita-yazi"]), hale: HALE };
+      const ekRenk = ton.renk;
+      Object.assign(ilYazisi[id], ton);
       ilYazisi[id].ek = { metin: ek, renk: ekRenk };
       ilYazisi[id].guc = b.sahip ?? "";
       const s = sehirIsareti[id];
@@ -998,9 +1010,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         return dar ? [css(dar), css(bantRengi(durum, id, BANT_ORAN[1])), H.iller[id] ? (durum.bolgeler[id].sahip ?? "") : id] : null;
       });
       sm.sinir.push({ tur, benim: tur === "devlet" && (sa === durum.oyuncu || sb === durum.oyuncu), bant });
-      // Altın hanedan çizgisi: hanedan toprağı ile yabancı toprak arasında, hanedan yanında (yalnız siyasi kip).
+      // Altın çizgi: oyuncunun toprağının bütün dış sınırı, içeriden (yalnız siyasi kip).
       [b.a, b.b].forEach((id, k) => {
-        if (siyasiKip && tur !== "ic" && b.bant[k]?.[1] && hanedan(durum, id) && !hanedan(durum, k ? b.a : b.b)) um.altin.push(i * 2 + k);
+        if (siyasiKip && tur !== "ic" && b.bant[k]?.[1] && sahibi(durum, id) === durum.oyuncu && sahibi(durum, k ? b.a : b.b) !== durum.oyuncu) um.altin.push(i * 2 + k);
       });
     });
 
@@ -1012,8 +1024,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       const yer = il && H.iller[il] ? merkezNoktasi(il) : null;
       if (yer) baskentKonumla(k, sehirIsareti[il]?.yari ?? 14);
       for (const [kayit, lod] of [
-        [k.sancak, 0],
-        [k.madalyon, 1],
+        [k.sancak, 1],
+        [k.madalyon, 2],
       ]) {
         if (!kayit) continue;
         kayit.lod = yer ? lod : 99;
@@ -1022,18 +1034,6 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       }
       um.baskent[p] = yer ? il : null;
     }
-    // Payitaht şeridi: yazısı payitahtın sahibidir (isyanda ya da sahipsizse şerit yok); kenarı sahibin rengi.
-    for (const p of payitahtSeritleri) {
-      const b = durum.bolgeler[p.il];
-      const sahip = b && !b.asi ? b.sahip : null;
-      p.bos = !sahip;
-      p.metin = sahip ? buyuk(G.kisaAd(sahip)) : "";
-      p.renk = sahip ? renk(sahip) : null;
-      const w = Math.ceil(yaziGenisligi(p.metin, 8.5, 0.08, "govde600")) + 8;
-      p.kutu = [-w / 2, p.ust, w / 2, p.ust + SERIT_YUKSEKLIK];
-      um.serit[p.il] = p.metin;
-    }
-
     // Ordular, kuşatmalar, yürüyüşler, sürgünler.
     orduIsaretleri = [];
     const ARALIK = 30;
@@ -1128,7 +1128,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
 
   // ---------------------------------------------------------------- sayfa üstü kutular: not, güçler, il kartı
   const not = notKur(H);
-  // Güç örneği (yıkama + desen + sancak işareti) küçük bir tuvalde çizilip tek <span>'in zemini olur (SVG yok).
+  // Güç örneği (zemin rengi + sancak işareti) küçük bir tuvalde çizilip tek <span>'in zemini olur (SVG yok).
   const ornekOnbellek = new Map();
   const ornekResmi = (id) => {
     if (!ornekOnbellek.has(id)) {
@@ -1142,18 +1142,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         yuvarlakKutu(c, 0.5, 0.5, 29, 17, 2);
       };
       kutuCiz();
-      c.fillStyle = css(yika(r, YIKAMA.il + 8));
+      c.fillStyle = css(zeminRengi(id));
       c.fill();
-      const tur = G.GUC[id]?.desen;
-      if (tur && DESEN[tur]) {
-        c.save();
-        kutuCiz();
-        c.clip();
-        c.fillStyle = desenAl(tur, koyult(r, 72), 2);
-        c.globalAlpha = 0.5;
-        c.fillRect(0, 0, 30, 18);
-        c.restore();
-      }
       kutuCiz();
       c.strokeStyle = css(koyult(r, 60));
       c.lineWidth = 1;
@@ -1162,7 +1152,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       if (sn) {
         c.translate(17, 2);
         c.scale(12 / sn.kutu[2], 12 / sn.kutu[3]);
-        c.fillStyle = css(koyult(r, 35));
+        c.fillStyle = yaziTonu(id).renk;
         c.fill(sn.yol, sn.cift ? "evenodd" : "nonzero");
       }
       ornekOnbellek.set(id, `url(${t.toDataURL("image/png")})`);
@@ -1185,12 +1175,19 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   const kipNotu = hEl("p", { className: "h3-kip-notu", hidden: true });
   // İşaretler: haritadaki rozet, çerçeve ve çizgilerin anahtarı ve fare/dokunma kullanımı. Kapalı başlar; açılınca
   // Güçler listesi kapanır (ikisi aynı köşeyi paylaşır, dar ekranda ikisi birden sığmaz).
+  // Telefonda köşedeki "Sınırlar yaklaşıktır" notu yer kaplamaz: çizgi anahtarı ve tarih notları buradan açılır.
+  const notDugmesi = hEl("button", { type: "button", className: "h3-guc-dugme", textContent: `${t("harita.notBaslik")} ›` });
+  notDugmesi.addEventListener("click", () => {
+    isaretKutusu.open = false;
+    not.open = true;
+  });
   const isaretListe = hEl("ul", { className: "h3-guc-liste h3-isaret-liste" });
   const isaretKutusu = hEl("details", { className: "h3-gucler h3-isaretler" }, hEl("summary", { textContent: t("harita.isaret.baslik") }), isaretListe);
   isaretKutusu.dataset.is = "harita-isaretler";
   isaretKutusu.addEventListener("toggle", () => {
     if (isaretKutusu.open && !isaretListe.firstChild) {
-      const satir = (sinif, anahtar) => hEl("li", { className: "h3-isaret-satir" }, hEl("span", { className: `ht-isaret ${sinif}`, ariaHidden: "true", textContent: "" }), hEl("span", { textContent: t(`harita.isaret.${anahtar}`) }));
+      const satir = (sinif, anahtar) =>
+        hEl("li", { className: "h3-isaret-satir" }, hEl("span", { className: `ht-isaret ${sinif}`, ariaHidden: "true", textContent: "" }), hEl("span", { textContent: t(`harita.isaret.${anahtar}`) }));
       isaretListe.append(
         satir("ht-isaret-ordu", "ordu"),
         satir("ht-isaret-kol", "kol"),
@@ -1202,6 +1199,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         satir("ht-isaret-intikal", "intikal"),
         satir("ht-isaret-tehdit", "tehdit"),
         hEl("li", { className: "h3-isaret-kullanim", textContent: t("harita.isaret.kullanim") }),
+        hEl("li", { className: "h3-isaret-not" }, notDugmesi),
       );
     }
     if (isaretKutusu.open && gucler.open) gucler.open = false;
@@ -1325,7 +1323,13 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     kartImzasi = imza;
     ilKarti.replaceChildren(
       hEl("strong", { className: "h3-il-kart-ad", textContent: baslik }),
-      hEl("dl", {}, ...satirlar.map(([et, guc, metin]) => hEl("div", { className: "h3-il-kart-satir" }, hEl("dt", { textContent: et }), hEl("dd", {}, guc && guc !== "asi" ? gucOrnegi(guc) : null, hEl("span", { textContent: metin }))))),
+      hEl(
+        "dl",
+        {},
+        ...satirlar.map(([et, guc, metin]) =>
+          hEl("div", { className: "h3-il-kart-satir" }, hEl("dt", { textContent: et }), hEl("dd", {}, guc && guc !== "asi" ? gucOrnegi(guc) : null, hEl("span", { textContent: metin }))),
+        ),
+      ),
     );
   }
 
@@ -1428,7 +1432,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
 
   kap.replaceChildren(kok, not, solAlt);
 
-  // ---------------------------------------------------------------- desenler (renk körlüğü için ikinci kanal)
+  // ---------------------------------------------------------------- desenler (çekişmeli ve isyandaki iller)
   const desenOnbellek = new Map();
   const desenKur = (anahtar, boy, don, n, ciz) => {
     let d = desenOnbellek.get(anahtar);
@@ -1446,17 +1450,6 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     return d;
   };
   const desenBoyu = (boy, s) => Math.max(2, Math.round(boy * s));
-  /** Güç deseni: s, harita birimi başına aygıt pikseli. Döşeme tam piksele yuvarlanır (ek yeri görünmez). */
-  function desenAl(tur, renkDizi, s) {
-    const [boy, don, ciz] = DESEN[tur];
-    const n = desenBoyu(boy, s);
-    return desenKur(`${tur}|${css(renkDizi)}|${n}`, boy, don, n, (c) => {
-      c.strokeStyle = c.fillStyle = css(renkDizi);
-      c.lineWidth = 0.75;
-      c.lineCap = "round";
-      ciz(c);
-    });
-  }
   /** Sahip ile fiilî kontrol ayrıysa iki renkli çapraz şerit: geniş şerit sahibin, dar şerit kontrol edenin. */
   const seritDeseni = (a, b, s) =>
     desenKur(`serit|${a}|${b}|${desenBoyu(12, s)}`, 12, -35, desenBoyu(12, s), (c) => {
@@ -1528,7 +1521,6 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       liste.push([
         0.3 + (tx1 - tx0) * (sy1 - sy0) * birim * (q.kaba ? 0 : 0.2) + karada * birim * 0.55,
         () => {
-          const z = resim(zeminDosya, siyasiKirlet);
           c.globalAlpha = 1;
           c.save();
           c.beginPath();
@@ -1542,13 +1534,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
             c.beginPath();
             c.rect(gx, gy, gw, gh);
             c.clip();
-            if (z) {
-              c.clip(karaYolu);
-              c.drawImage(z, T.sayfa[0], T.sayfa[1], T.sayfa[2], T.sayfa[3]);
-            } else {
-              c.fillStyle = KAGIT;
-              c.fill(karaYolu);
-            }
+            c.fillStyle = KAGIT;
+            c.fill(karaYolu);
           }
           c.restore();
         },
@@ -1563,8 +1550,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       },
     ]);
     // Boya: komşu ülkeler, adalar, iller.
-    for (const [id, u] of Object.entries(H.ulkeler)) dolgu(ulkeGeo[id], css(yika(renk(id), u.tur === "saray" ? YIKAMA.saray : YIKAMA.cevre)), ulkeAlfa(id));
-    for (const a of adaGeo) dolgu(a, a.ada.sahip ? css(yika(renk(a.ada.sahip), YIKAMA.ada)) : css(J["dis-cevre"]), a.ada.sahip ? ulkeAlfa(a.ada.sahip) : siyasiKip ? 1 : 0.4);
+    for (const id of Object.keys(H.ulkeler)) dolgu(ulkeGeo[id], css(zeminRengi(id)), ulkeAlfa(id));
+    for (const a of adaGeo) dolgu(a, a.ada.sahip ? css(zeminRengi(a.ada.sahip)) : css(J["dis-cevre"]), a.ada.sahip ? ulkeAlfa(a.ada.sahip) : siyasiKip ? 1 : 0.4);
     for (const id of veri.bolgeSirasi) {
       const il = m.il[id];
       const b = il.boya;
@@ -1598,105 +1585,48 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
           }
         });
       });
-    // Desen (kalem taraması gibi ince; renk tek başına da yeter, desen ikinci ipucudur).
-    const desen = (geo, guc) => {
-      const tur = G.GUC[guc]?.desen;
-      if (tur && DESEN[tur]) dolgu(geo, () => desenAl(tur, koyult(renk(guc), 72), s), soluk(guc) ? 0.1 : DESEN_ALFA, 1.6);
-    };
-    if (siyasiKip && !q.kaba) {
-      for (const id of Object.keys(H.ulkeler)) desen(ulkeGeo[id], id);
-      for (const a of adaGeo) if (a.ada.sahip) desen(a, a.ada.sahip);
-      for (const id of veri.bolgeSirasi) if (m.il[id].desen) desen(ilGeo[id], m.il[id].desen);
-    } else if (gelirKipi && !q.kaba) for (const id of veri.bolgeSirasi) if (m.il[id].desen) desen(ilGeo[id], m.il[id].desen);
-    // Kartuşun yazısı: döşemede kartuşun içi boştur (pişirme betiği yazıyı çıkarır), başlık oyunun diliyle burada
-    // yazılır ve haritayla büyür. Kartuş en yakın döşeme düzeyinde yoktur; yazı da o zaman yazılmaz. İç çerçeveye
-    // değmesin diye genişliğe sığdırılır.
-    const K = A.sus?.kartus;
-    if (K && duzeyOf(olc) < 2 && kesisim([K.x, K.y, K.x + K.w, K.y + K.h], q.kutu)) {
-      liste.push([
-        0.6,
-        () => {
-          c.globalAlpha = 1;
-          const yaz = (metin, enCokBoy, y, aralikEm, genislik) => {
-            const boy = Math.min(enCokBoy, (enCokBoy * genislik) / yaziGenisligi(metin, enCokBoy, aralikEm));
-            yaziCiz(c, metin, K.x + K.w / 2 - yaziGenisligi(metin, boy, aralikEm) / 2, y, boy, aralikEm * boy, css(H3_MUREKKEP), null, 0);
-          };
-          yaz(t("harita.kartus.baslik"), 15, K.y + 51, 0, 158);
-          yaz(t("harita.kartus.alt"), 8, K.y + 62, 0.08, 150);
-        },
-      ]);
-    }
     // Kaba katmanda sınır çizgisi yoktur (ekran sabiti kalınlık bu çözünürlükte kalın ve bulanık çıkar).
     if (q.kaba) return liste;
-    // Sınırlar: devlet sınırı kalın koyu çift çizgi (ortası beyaz: arada boya görünür), iç sınır ince noktalı, iddia
-    // kesikli, yaklaşık devlet sınırı kesik-noktalı. Önce bütün alt çizgiler, sonra beyaz orta çizgiler.
+    // Sınırlar: devlet sınırı tek ve net koyu çizgi (yaklaşıksa kesik), iç sınır ince ve soluk, iddia kesikli. İç
+    // sınırlar altta: devlet sınırıyla buluştukları yerde onu kesmezler.
     const p = (x) => x / olc;
     const koyu = css(KOYU);
-    const benimRenk = css(J["renk-yaldiz-koyu"]);
-    const icRenk = css(H3_MUREKKEP);
-    const gorunenSinir = sinirGeo.map((b, i) => (kesisim([b.kutu[0] - 4, b.kutu[1] - 4, b.kutu[2] + 4, b.kutu[3] + 4], q.kutu) ? i : -1)).filter((i) => i >= 0);
-    for (const i of gorunenSinir) {
-      const b = sinirGeo[i];
-      const t = m.sinir[i];
-      liste.push([
-        sinirAgirligi(b.kutu, 3.8 * q.dpr),
-        () => {
-          c.globalAlpha = 1;
-          c.lineCap = "round";
-          if (t.tur === "devlet") {
-            c.strokeStyle = t.benim ? benimRenk : koyu;
-            c.lineWidth = p(b.yaklasik ? 2 : 3.8);
-            c.setLineDash(b.yaklasik ? [p(7), p(3), p(1), p(3)] : []);
-          } else if (t.tur === "ic") {
-            // İl sınırı: ince düz çizgi (noktalı çizgi telefonda kayboluyor, iller seçilmiyordu).
-            c.globalAlpha = 0.7;
-            c.strokeStyle = icRenk;
-            c.lineWidth = p(1.1);
-            c.setLineDash([]);
-          } else {
-            c.globalAlpha = 0.85;
+    const cizgiler = { ic: [], iddia: [], devlet: [] };
+    sinirGeo.forEach((b, i) => {
+      if (kesisim([b.kutu[0] - 4, b.kutu[1] - 4, b.kutu[2] + 4, b.kutu[3] + 4], q.kutu)) cizgiler[m.sinir[i].tur].push(b);
+    });
+    const uzak = lodOf(olc) === 0;
+    for (const tur of ["ic", "iddia", "devlet"])
+      for (const b of cizgiler[tur])
+        liste.push([
+          sinirAgirligi(b.kutu, 2.2 * q.dpr),
+          () => {
+            c.lineCap = tur === "ic" ? "butt" : "round";
             c.strokeStyle = koyu;
-            c.lineWidth = p(1.5);
-            c.setLineDash([p(5), p(3.5)]);
-          }
-          c.stroke(b.yol);
-        },
-      ]);
-    }
-    for (const i of gorunenSinir) {
-      const b = sinirGeo[i];
-      if (m.sinir[i].tur !== "devlet" || b.yaklasik) continue;
-      liste.push([
-        sinirAgirligi(b.kutu, q.dpr),
-        () => {
-          c.globalAlpha = 1;
-          c.lineCap = "round";
-          c.setLineDash([]);
-          c.strokeStyle = "#fff";
-          c.lineWidth = p(1);
-          c.stroke(b.yol);
-        },
-      ]);
-    }
+            c.globalAlpha = tur === "ic" ? (uzak ? 0.22 : 0.36) : tur === "iddia" ? 0.7 : 0.92;
+            c.lineWidth = p(tur === "ic" ? 0.9 : tur === "iddia" ? 1.4 : uzak ? 1.8 : 2.2);
+            c.setLineDash(tur === "iddia" ? [p(5), p(4)] : tur === "devlet" && b.yaklasik ? [p(8), p(4)] : []);
+            c.stroke(b.yol);
+          },
+        ]);
     return liste;
   }
 
   // ---------------------------------------------------------------- yazı yerleşimi (ölçüm yok; salt aritmetik)
-  const harfler = YAZI.harita.g;
   /** Yazının ekrandaki genişliği (px). Belirsiz ada soru işareti eklenmez (altı noktalı çizilir), genişlik aynıdır. */
   const genislik = (e) => {
     if (e._gMetin !== e.metin) {
       e._gMetin = e.metin;
-      e._g = yaziGenisligi(e.metin, e.boy, e.aralik);
+      e._g = yaziGenisligi(e.metin, e.boy, e.aralik, e.tip);
     }
     return e._g;
   };
   // Sahip eki il adının harf aralığını (piksel olarak) alır: SVG'de tspan aralığı üst yazıdan miras kalır.
   const ekAraligi = (e) => (e.aralik ?? 0) * e.boy;
-  const ekGenisligi = (e) => (e.ekMetin ? yaziGenisligi(e.ekMetin, BOY.kucuk, ekAraligi(e) / BOY.kucuk) : 0);
+  const ekGenisligi = (e) => (e.ekMetin ? yaziGenisligi(e.ekMetin, BOY.kucuk, ekAraligi(e) / BOY.kucuk, e.tip) : 0);
   // Yazı tipinin çıkışı ve inişi ekran pikseline yuvarlanır (tarayıcının SVG yazı kutusu böyle hesaplanır).
-  const cikis = (boy) => Math.round(CIK * boy);
-  const inis = (boy) => Math.round(IN * boy);
+  const cikis = (boy, tip) => Math.round(YAZI[tip].cik * boy);
+  const inis = (boy, tip) => Math.round(YAZI[tip].in * boy);
   /** Yazının harita birimindeki kutusu: { x, y, width, height } (+ döndürülmüşse obb). */
   function etiketKutusu(e, olc, pay) {
     const fs = e.boy / olc;
@@ -1712,12 +1642,12 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         y0 = Math.min(y0, y);
         y1 = Math.max(y1, y);
       }
-      const [ust, alt] = e.taban === "orta" ? [(cikis(e.boy) - ortaKayma(e.boy)) / olc, (inis(e.boy) + ortaKayma(e.boy)) / olc] : [cikis(e.boy) / olc, inis(e.boy) / olc];
+      const [ust, alt] = e.taban === "orta" ? [(cikis(e.boy, e.tip) - ortaKayma(e.boy, e.tip)) / olc, (inis(e.boy, e.tip) + ortaKayma(e.boy, e.tip)) / olc] : [cikis(e.boy, e.tip) / olc, inis(e.boy, e.tip) / olc];
       return { x: x0 - fs * 0.2, y: y0 - ust, width: x1 - x0 + fs * 0.4, height: y1 - y0 + ust + alt };
     }
     const sol = e.hiza === "orta" ? -w / 2 : e.hiza === "bas" ? 0 : -w;
-    const taban = e.taban === "orta" ? ortaKayma(e.boy) / olc : 0;
-    const b = { x: e.x + sol, y: e.y + taban - cikis(e.boy) / olc, width: w, height: (cikis(e.boy) + inis(e.boy)) / olc };
+    const taban = e.taban === "orta" ? ortaKayma(e.boy, e.tip) / olc : 0;
+    const b = { x: e.x + sol, y: e.y + taban - cikis(e.boy, e.tip) / olc, width: w, height: (cikis(e.boy, e.tip) + inis(e.boy, e.tip)) / olc };
     if (e.ekMetin) {
       // Ek satırı: kendi boyunun orta çizgisine göre 1,15 em aşağıda (SVG'de tspan dy="1.15em").
       const fe = BOY.kucuk / olc;
@@ -1726,7 +1656,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       const x1 = Math.max(b.x + b.width, e.x + we / 2);
       b.x = x0;
       b.width = x1 - x0;
-      b.height = e.y + (e.taban === "orta" ? ortaKayma(BOY.kucuk) / olc : 0) + 1.15 * fe + inis(BOY.kucuk) / olc - b.y;
+      b.height = e.y + (e.taban === "orta" ? ortaKayma(BOY.kucuk, e.tip) / olc : 0) + 1.15 * fe + inis(BOY.kucuk, e.tip) / olc - b.y;
     }
     if (!e.aci) return b;
     // Döndürülmüş yazı (liman adı): köşeler döndürülüp sarmalayan kutu alınır; çakışma döndürülmüş kutuyla sınanır.
@@ -1753,11 +1683,64 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     };
   }
 
+  /**
+   * Toprak dizini: 2 harita birimlik ızgarada her noktanın hangi il ya da ülke olduğu. Bir kez kurulur; yazı
+   * yerleşimi binlerce noktayı yol içi sınaması yerine tek dizi okumasıyla sorar (yakınlaşırken kare bütçesi).
+   * Kenar piksellerinde iki toprağın rengi karışır: ikinci kanaldaki sağlama tutmayan piksel "belirsiz" (0) sayılır.
+   */
+  const toprakAdlari = [null, ...veri.bolgeSirasi, ...Object.keys(ulkeGeo)];
+  const saglama = (n) => (n * 73 + 41) % 251;
+  let toprakDizini = null;
+  function toprakDiziniKur() {
+    const t = document.createElement("canvas");
+    [t.width, t.height] = [Math.ceil(gw / 2), Math.ceil(gh / 2)];
+    const c = t.getContext("2d", { willReadFrequently: true });
+    c.scale(0.5, 0.5);
+    c.translate(-gx, -gy);
+    toprakAdlari.forEach((id, n) => {
+      if (!n) return;
+      c.fillStyle = `rgb(${n},${saglama(n)},0)`;
+      c.fill((ilGeo[id] ?? ulkeGeo[id]).yol);
+    });
+    const p = c.getImageData(0, 0, t.width, t.height).data;
+    const a = new Uint8Array(t.width * t.height);
+    for (let i = 0; i < a.length; i++) {
+      const n = p[i * 4];
+      if (n && n < toprakAdlari.length && p[i * 4 + 3] === 255 && p[i * 4 + 1] === saglama(n)) a[i] = n;
+    }
+    toprakDizini = { a, w: t.width, h: t.height };
+  }
+  /** Noktadaki il ya da ülke kimliği; deniz, ada ve belirsiz kenarda null. */
+  const toprak = (x, y) => {
+    const { a, w, h } = toprakDizini;
+    const [px, py] = [Math.floor((x - gx) / 2), Math.floor((y - gy) / 2)];
+    return px < 0 || py < 0 || px >= w || py >= h ? null : toprakAdlari[a[py * w + px]];
+  };
+  /** Komşu adının yedi örnek noktasından kaçı başka bir ülkenin ya da ilin toprağına düşüyor (denize taşma sayılmaz). */
+  function yabanciPay(e, b, dx, dy) {
+    let n = 0;
+    const w = e._g / yerlesimOlc;
+    for (let i = 0; i < 7; i++) {
+      const oran = (i + 0.5) / 7;
+      const [x, y] = e.egri ? e.egri.konum(e.egri.uzunluk / 2 + w * (oran - 0.5)) : [b.x + b.width * oran, b.y + b.height / 2];
+      const yer = toprak(x + dx, y + dy);
+      if (yer && yer !== e.ulke) n++;
+    }
+    return n;
+  }
+  /** Nokta, sahibi `guc` olmayan bir ilin ya da bir komşu ülkenin toprağında mı? */
+  const baskasinda = (guc, x, y) => {
+    const yer = toprak(x, y);
+    return Boolean(yer && (!ilYazisi[yer] || ilYazisi[yer].guc !== guc));
+  };
+  let yerlesimOlc = 1; // yerleşimi süren görünümün ölçeği
+
   // Güç adı (şehzade toprağı): büyük harf, aralıklı, toprağın asal ekseni boyunca; koyu tonda. Yeri ve boyu
   // yerleşimde seçilir. İç nokta sınaması toprağın maskesiyle yapılır (harita biriminde 1 piksel; pikselin yarısından
   // çoğu toprağın içindeyse nokta içeridedir): binlerce aday için yol içi sınamasından kat kat ucuzdur (yerleşim,
   // yakınlaşırken kare bütçesine sığar). Fark en çok yarım birimdir; adın yeri için önemsizdir.
-  const GUC_ARALIK = 0.2;
+  const GUC_ARALIK = 0.16;
+  const GUC_TIP = "govde600";
   const maskeOnbellek = new Map();
   const maskeTuvali = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   const toprakMaskesi = (iller) => {
@@ -1807,44 +1790,55 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
    * null). Merkezi ekran kutusunun dışına düşen aday sayılmaz; carpar(kutu) yerleşmiş yazı ve işaretlerle çakışmadır.
    */
   function gucYeriBul(ad, b, olcekE, ekran, carpar) {
-    const mw = yaziGenisligi(ad, 1, GUC_ARALIK);
-    const mh = YAZI.harita.cik + YAZI.harita.in;
+    const mw = yaziGenisligi(ad, 1, GUC_ARALIK, GUC_TIP);
+    const mh = YAZI[GUC_TIP].cik + YAZI[GUC_TIP].in;
     const m = (b.maske ??= toprakMaskesi(b.iller));
-    const temel = Math.max(13, Math.min(22, b.kisa * olcekE * 0.3));
-    const boylar = [temel, Math.max(12, temel * 0.8), 12];
-    for (let i = 0; i < boylar.length; i++) {
-      const fe = boylar[i];
-      if (boylar.indexOf(fe) !== i) continue;
-      const fs = fe / olcekE;
-      const dogal = mw * fs;
-      const yuk = mh * fs;
-      const gergin = Math.max(dogal, Math.min(b.uzun * 0.8, dogal * 1.6));
-      for (const L of gergin === dogal ? [dogal] : [gergin, dogal])
-        for (const derece of b.aci ? [b.aci, 0] : [0]) {
-          const aci = (derece * Math.PI) / 180;
-          const [co, sn] = [Math.cos(aci), Math.sin(aci)];
-          // Döndürülmüş kutu; eğik yazıda 4 px pay (eğik harflerin kutusu yazının kutusundan taşar), düzde 2 px.
-          const pay = (derece ? 4 : 2) / olcekE;
-          const hw = L / 2 + pay;
-          const hh = yuk / 2 + pay;
-          const ex = Math.abs(hw * co) + Math.abs(hh * sn);
-          const ey = Math.abs(hw * sn) + Math.abs(hh * co);
-          const kayma = Math.min(b.kisa * 0.22, 40 / olcekE);
-          const boyuna = b.uzun * 0.12;
-          const [ux, uy] = [co * L * 0.3, sn * L * 0.3];
-          for (const [px, py] of b.noktalar)
-            for (const [ke, kd] of KAYMALAR) {
-              const [e, d] = [ke * boyuna, kd * kayma];
-              const cx = px + co * e - sn * d;
-              const cy = py + sn * e + co * d;
-              if (cx < ekran[0] || cx > ekran[2] || cy < ekran[1] || cy > ekran[3]) continue;
-              if (!maskede(m, cx, cy) || !maskede(m, cx + ux, cy + uy) || !maskede(m, cx - ux, cy - uy)) continue;
-              const kutu = { x: cx - ex, y: cy - ey, x2: cx + ex, y2: cy + ey, obb: { cx, cy, hw, hh, c: co, s: sn } };
-              if (carpar(kutu)) continue;
-              return { kutu, cizim: { cx, cy, fe, L, dogal, derece } };
-            }
-        }
-    }
+    const temel = Math.max(14, Math.min(34, b.kisa * olcekE * 0.34));
+    const boylar = [temel, Math.max(13, temel * 0.8), Math.max(12, temel * 0.62), 12, 10.5];
+    // Önce iki ucu da toprağın içinde kalan yer aranır (ad komşuya taşmasın); hiç yoksa yalnız ortası içeride olan.
+    // İlk turda ad bütünüyle ekrandadır; adaylara toprağın görünen illeri de katılır (ülke yarım görünürken ad ortada kalsın).
+    const gorunen = b.iller.map((id) => H.iller[id].etiket).filter(([x, y]) => x > ekran[0] && x < ekran[2] && y > ekran[1] && y < ekran[3]);
+    const orta = gorunen.length ? [[0, 1].map((i) => gorunen.reduce((t, n) => t + n[i], 0) / gorunen.length)] : [];
+    // Aday merkez sayısı sınırlıdır (yirmi dört illi ülkede yerleşim kare bütçesini aşmasın).
+    const seyrek = gorunen.filter((_, i) => i % Math.ceil(gorunen.length / 5) === 0);
+    const noktalar = [...orta, ...b.noktalar, ...seyrek];
+    for (const uc of [0.53, 0.42, 0.3])
+      for (let i = 0; i < boylar.length; i++) {
+        const fe = boylar[i];
+        if (boylar.indexOf(fe) !== i) continue;
+        const fs = fe / olcekE;
+        const dogal = mw * fs;
+        const yuk = mh * fs;
+        const gergin = Math.max(dogal, Math.min(b.uzun * 0.8, dogal * 1.6));
+        for (const L of gergin === dogal ? [dogal] : [gergin, dogal])
+          for (const derece of b.aci ? [b.aci, 0] : [0]) {
+            const aci = (derece * Math.PI) / 180;
+            const [co, sn] = [Math.cos(aci), Math.sin(aci)];
+            // Döndürülmüş kutu; eğik yazıda 4 px pay (eğik harflerin kutusu yazının kutusundan taşar), düzde 2 px.
+            const pay = (derece ? 4 : 2) / olcekE;
+            const hw = L / 2 + pay;
+            const hh = yuk / 2 + pay;
+            const ex = Math.abs(hw * co) + Math.abs(hh * sn);
+            const ey = Math.abs(hw * sn) + Math.abs(hh * co);
+            const kayma = Math.min(b.kisa * 0.22, 40 / olcekE);
+            const boyuna = b.uzun * 0.12;
+            const [ux, uy] = [co * L * uc, sn * L * uc];
+            for (const [px, py] of noktalar)
+              for (const [ke, kd] of KAYMALAR) {
+                const [e, d] = [ke * boyuna, kd * kayma];
+                const cx = px + co * e - sn * d;
+                const cy = py + sn * e + co * d;
+                if (cx < ekran[0] || cx > ekran[2] || cy < ekran[1] || cy > ekran[3]) continue;
+                if (!maskede(m, cx, cy) || !maskede(m, cx + ux, cy + uy) || !maskede(m, cx - ux, cy - uy)) continue;
+                // Harflerin üstü ve altı da toprakta kalsın (uçlar içeride, gövde komşuda olmasın).
+                if (uc > 0.4 && [-0.8, 0, 0.8].some((q) => !maskede(m, cx + ux * q - sn * hh * 0.6, cy + uy * q + co * hh * 0.6) || !maskede(m, cx + ux * q + sn * hh * 0.6, cy + uy * q - co * hh * 0.6))) continue;
+                if (uc > 0.4 && (cx - ex < ekran[0] || cx + ex > ekran[2] || cy - ey < ekran[1] || cy + ey > ekran[3])) continue;
+                const kutu = { x: cx - ex, y: cy - ey, x2: cx + ex, y2: cy + ey, obb: { cx, cy, hw, hh, c: co, s: sn } };
+                if (carpar(kutu)) continue;
+                return { kutu, cizim: { cx, cy, fe, L, dogal, derece } };
+              }
+          }
+      }
     return null;
   }
 
@@ -1854,17 +1848,21 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   let sonYerlesim = null;
   /**
    * Çakışma: yazılar öncelik sırasıyla yerleşir; önce yerleşen yazıya ya da işarete değen yazı önce aday yerlere
-   * kayar, sığmazsa gizlenir. v: yerleşimin yapıldığı görünüm { x, y, olc, bx, by }.
+   * kayar, sığmazsa gizlenir. v: yerleşimin yapıldığı görünüm { x, y, olc, bx, by }. `yalnizGuc` (1, 2…): yalnız ilk n
+   * güç adının yeri aranır ve saklanır; arama pahalı olduğundan her ad ayrı çizim adımında (ayrı karede) aranır.
    */
-  function yaziYerlesimi(v) {
-    const olc = v.olc;
+  function yaziYerlesimi(v, yalnizGuc = 0) {
+    if (!toprakDizini) toprakDiziniKur();
+    const olc = (yerlesimOlc = v.olc);
     const lod = lodOf(olc);
     const pay = 2 / olc;
     const k = 1 / Math.max(0.35, Math.min(olc, 3));
     const dar = darEkran();
-    for (const s of payitahtSeritleri) ilYazisi[s.il].lodEtkin = !s.bos && dar ? 1 : 0;
+    // Telefonda uzak görünümde yalnız payitahtların adı yazılır; öteki iller yakınlaşınca.
+    for (const id of veri.bolgeSirasi) ilYazisi[id].lodEtkin = Math.max(ilYazisi[id].lod, dar && !veri.bolge[id].payitaht ? 1 : 0);
     for (const id of veri.bolgeSirasi) ilYazisi[id].ekMetin = ilYazisi[id].ek.metin;
-    gucYazilari = gucBolgeleri.map((b) => ({ tur: "guc", guc: b.p, metin: buyuk(G.kisaAd(b.p)), b, iller: b.iller, oncelik: 2.6, lod: 0, gorunur: false, cizim: null, kutu: null }));
+    if (yalnizGuc <= 1 && !(yalnizGuc === 0 && gucYazilari.hazir === v))
+      gucYazilari = gucBolgeleri.map((b) => ({ tur: "guc", guc: b.p, metin: buyuk(G.kisaAd(b.p)), b, iller: b.iller, oncelik: 0.5, lod: 0, gorunur: false, cizim: null, kutu: null }));
     const lodu = (e) => e.lodEtkin ?? e.lod;
     const ekran = [v.x - v.bx / olc, v.y - v.by / olc, v.x + (W - v.bx) / olc, v.y + (Y - v.by) / olc];
     const kutuYap = (b, dx = 0, dy = 0) => ({ x: b.x + dx - pay, y: b.y + dy - pay, x2: b.x + b.width + dx + pay, y2: b.y + b.height + dy + pay });
@@ -1892,11 +1890,13 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       // engeldir. Kartuş yakında (LOD 2) gizlidir.
       for (const [x, y, x2, y2, kartus] of T.engeller) if (!(kartus && lod === 2)) engeller.push({ x: x - pay, y: y - pay, x2: x2 + pay, y2: y2 + pay });
       for (const r of sayfaKutulari) engeller.push({ x: v.x + (r.l - v.bx) / olc - pay, y: v.y + (r.t - v.by) / olc - pay, x2: v.x + (r.r - v.bx) / olc + pay, y2: v.y + (r.b - v.by) / olc + pay });
-      const sirali = [...etiketler, ...gucYazilari].sort((a, b) => a.oncelik - b.oncelik);
+      const sirali = (yalnizGuc ? gucYazilari.slice(0, yalnizGuc) : [...etiketler, ...gucYazilari]).sort((a, b) => a.oncelik - b.oncelik);
       const gucSirasi = sirali.filter((e) => e.tur === "guc");
       // Ekranın dışına düşen aday sayılmaz: ad görünmüyorsa illeri sahip ekini geri alır (yakında da sahip okunur).
       const gucYerlestir = (e) => {
-        const yer = e.sigmadi ? null : gucYeriBul(e.metin, e.b, olc, ekran, carpar);
+        // Güç adları ilk yerleşen yazılardır: önlerinde yalnız işaretler durur, sonraki turlarda yerleri değişmez.
+        if (e.yer === undefined) e.yer = gucYeriBul(e.metin, e.b, olc, ekran, carpar);
+        const yer = e.sigmadi ? null : e.yer;
         e.gorunur = Boolean(yer);
         if (!yer) return;
         engeller.push(yer.kutu);
@@ -1909,32 +1909,69 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         e.gorunur = false;
         if (lodu(e) > lod) continue;
         while (gucSirasi.length && gucSirasi[0].oncelik <= e.oncelik) gucYerlestir(gucSirasi.shift());
-        const b = etiketKutusu(e, olc, pay);
-        // Yerleşim adayları (ekran pikseli): kendi yeri, sonra yukarı, aşağı, sola, sağa (yalnız kayabilen yazılar).
-        for (const [ax, ay] of e.sabit ? [[0, 0]] : ADAYLAR) {
-          const a = kutuYap(b, ax * k, ay * k);
-          if (b.obb) a.obb = b.obb; // döndürülmüş yazı sabittir (aday yalnız kendi yeri)
-          if (carpar(a)) continue;
-          engeller.push(a);
-          [e.gorunur, e.dx, e.dy, e.kutu] = [true, ax * k, ay * k, a];
-          // Uzağa kayan yer adına kılavuz: yerin noktasından yazının kutusunun en yakın noktasına.
-          if (e.nokta && Math.hypot(e.dx, e.dy) >= 30 * k) {
-            const [nx, ny] = e.nokta;
-            const hx = Math.max(a.x + pay, Math.min(a.x2 - pay, nx));
-            const hy = Math.max(a.y + pay, Math.min(a.y2 - pay, ny));
-            const uz = Math.hypot(hx - nx, hy - ny);
-            if (uz > 8 * k) kilavuzlar.push([nx + ((hx - nx) / uz) * 5 * k, ny + ((hy - ny) / uz) * 5 * k, hx, hy]);
+        // Komşu adı kendi toprağından çıkmaz: yer kalmadıysa bir boy küçülür, yine sığmazsa gizlenir (yanlış toprağa
+        // yazılan ad, adsız topraktan kötüdür).
+        const topragi = e.tur === "ulke" ? ulkeGeo[e.ulke] : null;
+        const [ox, oy] = e.egri ? e.egri.konum(e.egri.uzunluk / 2) : [e.x, e.y];
+        for (const [boy, sinirPay] of topragi
+          ? [
+              [BOY.ulke, 0],
+              [BOY.ulke - 1.5, 0],
+              [BOY.ulke - 2.5, 0],
+              [BOY.ulke - 1.5, 1],
+            ]
+          : [[e.boy, 0]]) {
+          if (e.boy !== boy) [e.boy, e._gMetin] = [boy, null];
+          const b = etiketKutusu(e, olc, pay);
+          // Yerleşim adayları (ekran pikseli): kendi yeri, sonra yukarı, aşağı, sola, sağa (yalnız kayabilen yazılar).
+          for (const [ax, ay] of e.sabit ? [[0, 0]] : topragi ? ADAYLAR_ULKE : ADAYLAR) {
+            if (topragi && (toprak(ox + ax * k, oy + ay * k) !== e.ulke || yabanciPay(e, b, ax * k, ay * k) > sinirPay)) continue;
+            // İl adı başkasının toprağına kaymaz ("Bursa" sahipsiz Eskişehir'in üstünde okunuyordu); denize kayabilir.
+            if (e.tur === "il" && (ax || ay) && baskasinda(e.guc, e.x + ax * k, e.y + ay * k)) continue;
+            const a = kutuYap(b, ax * k, ay * k);
+            if (b.obb) {
+              // Sarmalayan kutu paylı döndürülmüş kutununkidir (köşesi düz paylı kutudan biraz taşar).
+              const o = (a.obb = b.obb);
+              const [ex, ey] = [o.hw * Math.abs(o.c) + o.hh * Math.abs(o.s), o.hw * Math.abs(o.s) + o.hh * Math.abs(o.c)];
+              Object.assign(a, { x: o.cx - ex, y: o.cy - ey, x2: o.cx + ex, y2: o.cy + ey });
+            } // döndürülmüş yazı sabittir (aday yalnız kendi yeri)
+            if (carpar(a)) continue;
+            engeller.push(a);
+            [e.gorunur, e.dx, e.dy, e.kutu] = [true, ax * k, ay * k, a];
+            // Uzağa kayan yer adına kılavuz: yerin noktasından yazının kutusunun en yakın noktasına.
+            if (e.nokta && Math.hypot(e.dx, e.dy) >= 30 * k) {
+              const [nx, ny] = e.nokta;
+              const hx = Math.max(a.x + pay, Math.min(a.x2 - pay, nx));
+              const hy = Math.max(a.y + pay, Math.min(a.y2 - pay, ny));
+              const uz = Math.hypot(hx - nx, hy - ny);
+              if (uz > 8 * k) kilavuzlar.push([nx + ((hx - nx) / uz) * 5 * k, ny + ((hy - ny) / uz) * 5 * k, hx, hy]);
+            }
+            break;
           }
-          break;
+          if (e.gorunur && e.tur === "il" && e.guc) {
+            // Ad sahibinin toprağından denize ya da komşuya kaydıysa zeminin açık yazısı orada okunmaz: mürekkeple yazılır.
+            const [ox2, oy2] = [e.x + e.dx, e.y + e.dy];
+            const icte = [-0.4, 0, 0.4].filter((o) => {
+              const px = ox2 + (o * e._g) / olc;
+              return ilYazisi[toprak(px, oy2)]?.guc === e.guc;
+            }).length;
+            e.disarida = icte < 2;
+          }
+          if (e.gorunur) break;
         }
       }
       for (const e of gucSirasi) gucYerlestir(e);
       // Kara süsleri en son: yerleşmiş hiçbir şeye değmeyen ve okunacak kadar büyük olan görünür.
       for (const d of karaSusleri) {
-        d.gorunur = d.w * olc >= SUS_EN_AZ_PX && !carpar({ x: d.x - pay, y: d.y - pay, x2: d.x + d.w + pay, y2: d.y + d.h + pay });
+        d.gorunur = lod === 2 && d.w * olc >= SUS_EN_AZ_PX && !carpar({ x: d.x - pay, y: d.y - pay, x2: d.x + d.w + pay, y2: d.y + d.h + pay });
         if (d.gorunur) engeller.push({ x: d.x, y: d.y, x2: d.x + d.w, y2: d.y + d.h });
       }
     };
+    if (yalnizGuc) {
+      yerlestir();
+      gucYazilari.hazir = v;
+      return;
+    }
     // Sığmayan güç adının illeri sahip ekini geri alır; yazılar bir kez daha yerleşir (ek il adının boyunu değiştirir).
     for (let tur = 0; tur < 4; tur++) {
       yerlestir();
@@ -1999,7 +2036,6 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   const BAYRAK = new Path2D("M0.6 -27H17L13.2 -21.6L17 -16.2H0.6Z");
   const KALKAN = new Path2D("M-12 -12 H12 V6 L0 12 L-12 6 Z");
   const OK = new Path2D("M0 0 L-9 -5 L-9 5 Z");
-  const VINYET_HALE = "rgba(244,234,208,0.72)";
 
   function ustAdimlari(q) {
     const m = UM;
@@ -2026,6 +2062,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     const gorunuyor = (x, y, pay) => x > q.kutu[0] - pay && x < q.kutu[2] + pay && y > q.kutu[1] - pay && y < q.kutu[3] + pay;
     const adim = (agirlik, ciz) => liste.push([agirlik, ciz]);
 
+    // Yazı yerleşimi dilimlidir: önce güç adları (her biri ayrı adım), sonra bütün öteki yazılar.
+    gucBolgeleri.forEach((_, i) => adim(14, () => yaziYerlesimi(q.gorunum, i + 1)));
     adim(30, () => {
       yaziYerlesimi(q.gorunum);
       haritada();
@@ -2044,8 +2082,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         c.globalAlpha = 1;
         c.setLineDash([]);
         c.lineJoin = c.lineCap = "round";
-        c.lineWidth = p(1.3);
-        c.strokeStyle = yaldiz;
+        c.lineWidth = p(1.9);
+        c.strokeStyle = "#ffd873";
         c.stroke(yolu.yol);
       });
     }
@@ -2110,7 +2148,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       });
     }
 
-    // İşaretler: şehir vinyeti (ya da şehir çizimi), flama, başkent sancağı, madalyon, yer noktası, payitaht şeridi.
+    // İşaretler: şehir noktası, başkent sancağı, madalyon, yer noktası.
     const sehirCiz = (i) => {
       const ilSehri = Boolean(i.il);
       c.globalAlpha = 1;
@@ -2128,41 +2166,20 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         atlasCiz(c, `kale-${i.kale ?? 1}`, -7.5, -7.5, 15);
         return;
       }
-      if (!(kaleKipi && i.istanbul)) {
-        c.beginPath();
-        if (i.cizim) c.ellipse(0, -i.h * 0.28, i.w * 0.46, i.h * 0.4, 0, 0, Math.PI * 2);
-        else c.ellipse(0, i.boy * 0.06, i.boy * 0.5, i.boy * 0.36, 0, 0, Math.PI * 2);
-        c.fillStyle = VINYET_HALE;
-        c.fill();
-      }
-      const im = i.cizim ? resim(i.cizim.dosya) : null;
-      if (im) {
-        if (i.ayna) c.scale(-1, 1);
-        c.drawImage(im, -i.w / 2, -i.h * 0.78, i.w, i.h);
-        if (i.ayna) c.scale(-1, 1);
-      } else atlasCiz(c, `v-${i.vinyet}`, -i.boy / 2, -i.boy / 2, i.boy);
-      // Şehir flaması sahibin renginde; sahipsiz ilde ve kale kipinde yok.
-      if (i.bayrak && i.bayrakRenk && !kaleKipi) {
-        c.setLineDash([]);
-        c.lineCap = "round";
-        c.lineJoin = "round";
-        c.beginPath();
-        c.moveTo(0, i.ust);
-        c.lineTo(0, i.ust - 11);
-        c.lineWidth = 1;
-        c.strokeStyle = koyu;
-        c.stroke();
-        c.beginPath();
-        c.moveTo(0, i.ust - 10.5);
-        c.lineTo(8, i.ust - 8);
-        c.lineTo(0, i.ust - 5.6);
-        c.closePath();
-        c.fillStyle = css(i.bayrakRenk);
-        c.fill();
-        c.lineWidth = 0.6;
-        c.strokeStyle = css(koyult(i.bayrakRenk, 50));
-        c.stroke();
-      }
+      // Nokta: açık dolgu, koyu kenar; payitahtta dışta ikinci halka, İstanbul Bizans'ın renginde.
+      c.setLineDash([]);
+      c.beginPath();
+      c.arc(0, 0, i.r, 0, Math.PI * 2);
+      c.fillStyle = i.istanbul ? css(renk("bizans")) : "#fffaf0";
+      c.fill();
+      c.lineWidth = i.vinyet === "sehir" ? 1.1 : 1.5;
+      c.strokeStyle = i.istanbul ? "#fffaf0" : koyu;
+      c.stroke();
+      if (i.vinyet !== "payitaht") return;
+      c.beginPath();
+      c.arc(0, 0, i.r * 0.42, 0, Math.PI * 2);
+      c.fillStyle = koyu;
+      c.fill();
     };
     const sancakCiz = (i) => {
       const r = renk(i.guc);
@@ -2215,20 +2232,6 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       c.strokeStyle = kagit;
       c.stroke();
     };
-    const seritCiz = (i) => {
-      const [x0, y0, x1] = i.kutu;
-      c.globalAlpha = 1;
-      c.setLineDash([]);
-      c.beginPath();
-      yuvarlakKutu(c, x0, y0, x1 - x0, SERIT_YUKSEKLIK, 2);
-      c.fillStyle = kagit;
-      c.fill();
-      c.lineWidth = 1.6;
-      c.strokeStyle = css(i.renk ?? J["renk-murekkep"]);
-      c.stroke();
-      const w = yaziGenisligi(i.metin, 8.5, 0.08, "govde600");
-      yaziCiz(c, i.metin, -w / 2 + 0.34, y0 + 8.8, 8.5, 0.68, murekkep, null, 0, true);
-    };
     // Kara süsleri (yerleşimde görünür bulunanlar): harita biriminde, işaretlerin ve yazıların altında.
     if (susHazir)
       for (const sd of karaSusleri) {
@@ -2245,7 +2248,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
           } else c.drawImage(im, sd.x, sd.y, sd.w, sd.h);
         });
       }
-    const CIZ = { sehir: sehirCiz, sancak: sancakCiz, madalyon: madalyonCiz, yer: yerCiz, serit: seritCiz };
+    const CIZ = { sehir: sehirCiz, sancak: sancakCiz, madalyon: madalyonCiz, yer: yerCiz };
     for (const i of isaretler) {
       if (isaretGizli(i, lod, olc) || !gorunuyor(i.x, i.y, 70 * k)) continue;
       adim(i.tur === "sehir" ? 1.6 : 1.2, () => {
@@ -2255,7 +2258,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     }
 
     // Yazılar: güç adları en altta, sonra kılavuz çizgileri, sonra öteki yazılar.
-    const hale = (e) => e.hale;
+    const hale = (e) => (e.disarida ? HALE : e.hale);
     adim(1.5, () => {
       for (const e of gucYazilari) {
         if (!e.gorunur) continue;
@@ -2266,7 +2269,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         c.globalAlpha = solukAlfa(e.guc);
         const n = [...e.metin].length;
         const Lpx = L * olc;
-        yaziCiz(c, e.metin, -Lpx / 2, ((YAZI.harita.cik - YAZI.harita.in) / 2) * fe, fe, GUC_ARALIK * fe + ((L - dogal) * olc) / n, css(koyult(renk(e.guc), 50)), HALE, 3);
+        yaziCiz(c, e.metin, -Lpx / 2, ((YAZI[GUC_TIP].cik - YAZI[GUC_TIP].in) / 2) * fe, fe, GUC_ARALIK * fe + ((L - dogal) * olc) / n, yaziTonu(e.guc).renk, yaziTonu(e.guc).hale, Math.max(3, fe * 0.16), true);
       }
       haritada();
       c.globalAlpha = 0.7;
@@ -2284,8 +2287,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     const egriCiz = (e) => {
       // Eğri yazı: her harf yolun kendi noktasında, teğet doğrultusunda. Önce bütün haleler, sonra dolgular.
       const toplam = genislik(e);
-      const kayma = e.taban === "orta" ? ortaKayma(e.boy) : 0;
-      c.font = yaziTipi(e.boy, false);
+      const kayma = e.taban === "orta" ? ortaKayma(e.boy, e.tip) : 0;
+      const harfler = YAZI[e.tip].g;
+      c.font = yaziTipi(e.boy, e.tip !== "harita");
       c.textAlign = "left";
       c.textBaseline = "alphabetic";
       if (aralikVar) c.letterSpacing = "0px";
@@ -2323,8 +2327,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         } else c.setTransform(d, 0, 0, d, px * d, py * d);
         const w = genislik(e);
         const x0 = e.hiza === "orta" ? -w / 2 : e.hiza === "bas" ? 0 : -w;
-        const yb = e.taban === "orta" ? ortaKayma(e.boy) : 0;
-        yaziCiz(c, e.metin, x0, yb, e.boy, e.aralik * e.boy, e.renk, hale(e), e.haleKalin);
+        const yb = e.taban === "orta" ? ortaKayma(e.boy, e.tip) : 0;
+        yaziCiz(c, e.metin, x0, yb, e.boy, e.aralik * e.boy, e.disarida ? css(KOYU) : e.renk, hale(e), e.haleKalin, e.tip !== "harita");
         if (e.belirsiz) {
           // Belirsiz ad (tarih denetimi): soru işareti yerine adın altına noktalı çizgi (lejantta açıklanır).
           const yc = yb + 0.2 * e.boy; // yb taban çizgisidir (orta tabanda da)
@@ -2339,7 +2343,19 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
           c.stroke();
           c.restore();
         }
-        if (e.ekMetin) yaziCiz(c, e.ekMetin, -ekGenisligi(e) / 2, (e.taban === "orta" ? ortaKayma(BOY.kucuk) : 0) + 1.15 * BOY.kucuk, BOY.kucuk, ekAraligi(e), e.ek.renk, hale(e), 3);
+        if (e.ekMetin)
+          yaziCiz(
+            c,
+            e.ekMetin,
+            -ekGenisligi(e) / 2,
+            (e.taban === "orta" ? ortaKayma(BOY.kucuk, e.tip) : 0) + 1.15 * BOY.kucuk,
+            BOY.kucuk,
+            ekAraligi(e),
+            e.disarida ? css(KOYU) : e.ek.renk,
+            hale(e),
+            3,
+            e.tip !== "harita",
+          );
       });
     }
 
@@ -2716,7 +2732,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         is.i++;
         yapilan += agirlik;
       }
-      if (is.i < is.adimlar.length || yapilan > 0) bekleyen = true; // aktarım, çizim yapılmayan bir sonraki karede
+      if (is.i < is.adimlar.length || yapilan > 0)
+        bekleyen = true; // aktarım, çizim yapılmayan bir sonraki karede
       else if (agirErtele) {
         ertelendi = true;
         bekleyen = true;
@@ -3071,7 +3088,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       const okVar = p === durum.oyuncu || durum.bolgeler[y.hedef]?.sahip === durum.oyuncu;
       canli.yuruyus.push({ p, x1, y1, x2, y2, cikis, varis, asker: Math.round(x.asker), oyuncu: p === durum.oyuncu, yol: !okVar });
     }
-    canli.kusatma = Object.keys(durum.kusatmalar ?? {}).filter((il) => H.iller[il]).map((il) => merkezNoktasi(il));
+    canli.kusatma = Object.keys(durum.kusatmalar ?? {})
+      .filter((il) => H.iller[il])
+      .map((il) => merkezNoktasi(il));
     canli.kirli = true;
     canliIste();
   }
@@ -3173,7 +3192,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       // Toz: ordunun ardında, yürüyüş yönünün tersinde sönen küçük bulutlar.
       if (yuruyor) {
         for (let i = 0; i < 3; i++) {
-          const a = ((t / 520 + i / 3) % 1 + 1) % 1;
+          const a = (((t / 520 + i / 3) % 1) + 1) % 1;
           const geri = (8 + 16 * a) * sc;
           yer(sx - Math.cos(yon) * geri, sy - Math.sin(yon) * geri + 2 * sc);
           c.globalAlpha = 0.32 * (1 - a);
@@ -3311,7 +3330,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   }
 
   // ---------------------------------------------------------------- yazı tipi ve ilk resimler
-  const ilkResimler = [T.atlas.dosya, ...isaretler.flatMap((i) => (i.cizim ? [i.cizim.dosya] : i.dosya ? [i.dosya] : []))];
+  const ilkResimler = [T.atlas.dosya, ...isaretler.flatMap((i) => (i.dosya ? [i.dosya] : []))];
   const hazirlik = Promise.all([
     document.fonts?.load?.(`13px "Fetret Harita"`, "İş").catch(() => {}),
     document.fonts?.load?.(`600 10px "Spectral"`, "0A").catch(() => {}),
@@ -3347,7 +3366,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       mod: sonSecenek.mod,
       secili: sonSecenek.seciliIl,
       vurgu,
-      katmanlar: Object.fromEntries(katmanlar.map((kt) => [kt.ad, { cizim: kt.cizimSayisi, olc: kt.ev?.olc ?? null, parca: kt.parcalar.length, piksel: kt.parcalar.reduce((t, p) => t + p.goster.width * p.goster.height, 0) }])),
+      katmanlar: Object.fromEntries(
+        katmanlar.map((kt) => [kt.ad, { cizim: kt.cizimSayisi, olc: kt.ev?.olc ?? null, parca: kt.parcalar.length, piksel: kt.parcalar.reduce((t, p) => t + p.goster.width * p.goster.height, 0) }]),
+      ),
       doseme: { duzey: dosemeGorunum?.L ?? null, sayi: dosemeler.size, eksik: [...dosemeler.values()].filter((d) => !d.hazir && !d.bozuk).length + (dosemeGorunum?.istenmeyen ?? 0) },
       yerlesim: sonYerlesim,
       yazilar: [...etiketler, ...gucYazilari].map((e) => ({
@@ -3366,9 +3387,30 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       })),
       kilavuz: kilavuzlar.length,
       susler: karaSusleri.map((d) => ({ r: d.r, ad: d.ad, gorunur: susHazir && d.gorunur, ham: [d.x, d.y, d.x + d.w, d.y + d.h], kutu: [...ekran(d.x, d.y), ...ekran(d.x + d.w, d.y + d.h)] })),
-      isaretler: isaretler.map((i) => ({ tur: i.tur, il: i.il ?? null, guc: i.guc ?? null, vinyet: i.vinyet ?? null, kale: i.kale ?? null, bayrak: Boolean(i.bayrak && i.bayrakRenk), metin: i.metin ?? null, gorunur: !isaretGizli(i, lod, olc), kutu: isaretKutusu(i), ham: isaretHam(i) })),
+      isaretler: isaretler.map((i) => ({
+        tur: i.tur,
+        il: i.il ?? null,
+        guc: i.guc ?? null,
+        vinyet: i.vinyet ?? null,
+        kale: i.kale ?? null,
+        bayrak: Boolean(i.bayrak && i.bayrakRenk),
+        metin: i.metin ?? null,
+        gorunur: !isaretGizli(i, lod, olc),
+        kutu: isaretKutusu(i),
+        ham: isaretHam(i),
+      })),
       ahitler: ahitIsaretleri.map((o) => ({ q: o.q, kalan: o.kalan, ittifak: o.ittifak, sinir: [sinirGeo[o.sinir].a, sinirGeo[o.sinir].b], kutu: isaretKutusu(o), ham: isaretHam(o) })),
-      ordular: orduIsaretleri.map((o) => ({ tur: o.tur, il: o.il ?? null, saray: o.saray ?? null, p: o.p ?? o.kim ?? null, asker: o.asker ?? null, oran: o.oran ?? null, kutu: isaretKutusu(o), ham: isaretHam(o), yolda: Boolean(o.yolda) })),
+      ordular: orduIsaretleri.map((o) => ({
+        tur: o.tur,
+        il: o.il ?? null,
+        saray: o.saray ?? null,
+        p: o.p ?? o.kim ?? null,
+        asker: o.asker ?? null,
+        oran: o.oran ?? null,
+        kutu: isaretKutusu(o),
+        ham: isaretHam(o),
+        yolda: Boolean(o.yolda),
+      })),
       sinirlar: SM ? SM.sinir.map((s, i) => ({ a: sinirGeo[i].a, b: sinirGeo[i].b, tur: s.tur, benim: s.benim, yaklasik: Boolean(sinirGeo[i].yaklasik), bant: s.bant.map(Boolean) })) : [],
       iller: SM ? Object.fromEntries(veri.bolgeSirasi.map((id) => [id, { ...SM.il[id], ek: ilYazisi[id].ek.metin, hedef: UM.il[id][5], tehdit: UM.il[id][6] }])) : {},
       altin: UM?.altin.length ?? 0,
@@ -3388,21 +3430,29 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   olcuOku();
   return {
     /**
-     * Dar ekranda açılış görünümü: 1,5 kat yakın. Önce oyuncunun ülkesi (illerinin tamamı, kenar payıyla) ekrana sığar;
+     * Dar ekranda açılış görünümü: en az 1,5 kat yakın, dik telefonda harita bölmenin boyunu doldurur. Önce oyuncunun ülkesi (illerinin tamamı, kenar payıyla) ekrana sığar;
      * iki payitaht (Edirne, Bursa) yer kaldıkça görünür ("Edirne kimin, Bursa kimin" ilk bakışta). Eskiden görünüm üç
      * noktanın tam ortasını alıyordu: ülkesi doğuda olan oyuncunun (Mehmed) illeri ve adı ekranın kenarında kesiliyordu.
      * `iller`: oyuncunun illeri; yoksa (sürgün, rehine) yalnız `il`.
      */
     darEkranAcilisi: (il, iller = null) => {
+      olcuOku(); // kardeş şeridi harita kurulduktan sonra çizilir: bölmenin son boyu okunur
       const nokta = (id) => H.iller[id]?.etiket ?? null;
       const ulke = (iller?.length ? iller : [il]).map(nokta).filter(Boolean);
-      const hepsi = [...veri.bolgeSirasi.filter((id) => veri.bolge[id]?.payitaht).map(nokta).filter(Boolean), ...ulke];
+      const hepsi = [
+        ...veri.bolgeSirasi
+          .filter((id) => veri.bolge[id]?.payitaht)
+          .map(nokta)
+          .filter(Boolean),
+        ...ulke,
+      ];
       if (!hepsi.length) return;
-      const w = gw / 1.5;
+      // Harita bölmeyi boyuna doldurur: dik telefonda alt ve üstte boşluk kalmaz.
+      const w = Math.min(gw / 1.5, W && Y ? (W * gh) / Y : gw);
       const h = (w * gh) / gw;
       // Ekranda görünen dünya parçası: en sığar (yerlesim), boy ekranın oranı kadar uzar ya da kısalır.
       const gorunenBoy = W && Y ? Math.max(h, (w * Y) / W) : h;
-      const pay = w * 0.1;
+      const pay = w * 0.04;
       // Bir eksende orta: bütün noktaların ortası; ülke kenar payıyla içeride kalacak kadar kaydırılır.
       const orta = (eksen, boy) => {
         const tum = hepsi.map((n) => n[eksen]);

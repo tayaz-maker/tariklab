@@ -965,10 +965,13 @@ const davranis = [];
     return k;
   };
   const kart = await denetle("il kartı açık");
-  assert.equal(kart.balonlar.length, 3, "davranış: il kartı açıkken üç balon da sığmalı");
+  // Telefonda tek balon gösterilir (kabuk.js BILDIRIM_EN_COK_DAR); il kartı açıkken en az o bir balon sığar.
+  assert.ok(kart.balonlar.length >= 1, "davranış: il kartı açıkken balon sığmalı");
+  // Balon haritanın üst kenarındadır: kardeş şeridini, saati ve alt gezintiyi örtmez.
+  const seritUst = await sayfa.evaluate(() => document.querySelector("[data-is=kardes-seridi]").getBoundingClientRect().top);
+  assert.ok(kapali.balonlar[0].alt < seritUst, "davranış: balon kardeş şeridini örtüyor");
   await sayfa.screenshot({ path: resolve(cikti, "390x844-il-karti-bildirim.png") });
-  // Sayfa uzarsa balonlar onunla birlikte yükselir; üst çubukla arada yer kalmayınca (70dvh) yalnız en yeni balon
-  // kalır ve üst çubuğun alt kenarına biner, sayfaya değil.
+  // Sayfa uzarsa (70dvh) sığmayan eski balonlar kalkar, yalnız en yeni balon kalır; sayfaya binmez.
   await sayfa.$eval(".v2-ipucu-sayfa .v2-ipucu-icerik", (el) => el.append(Object.assign(document.createElement("div"), { style: "height:900px" })));
   const uzun = await denetle("uzun sayfa", true);
   assert.ok(uzun.sayfa[0].boy >= 844 * 0.69, `davranış: uzun sayfa 70dvh'ye ulaşmadı (${uzun.sayfa[0].boy})`);
@@ -977,7 +980,7 @@ const davranis = [];
   await sayfa.waitForSelector(".v2-ipucu-sayfa", { state: "detached", timeout: 3000 });
   await otur(sayfa);
   const sonra = await kutular();
-  assert.ok(Math.abs(sonra.alan.alt - kapali.alan.alt) < 1, `davranış: sayfa kapanınca balon yerine dönmedi (${sonra.alan.alt}, önce ${kapali.alan.alt})`);
+  assert.ok(Math.abs(sonra.alan.ust - kapali.alan.ust) < 1, `davranış: sayfa kapanınca balon yerine dönmedi (${sonra.alan.ust}, önce ${kapali.alan.ust})`);
   assert.equal(await sayfa.evaluate(() => document.documentElement.style.getPropertyValue("--v2-sayfa-yukseklik")), "", "davranış: sayfa kapanınca boy değişkeni kalktı mı");
   davranis.push("bildirim balonu il kartını örtmüyor");
   await baglam.close();

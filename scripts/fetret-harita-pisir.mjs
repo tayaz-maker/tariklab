@@ -1,6 +1,6 @@
 // FETRET harita pişirme betiği (sürüm 2, Faz 1): tuval haritasının (arayuz/harita-tuval.js) önceden üretilmiş katmanları.
 // El çizimi atlasın STATİK katmanları (parşömen, suluboya deniz, kıyı mürekkebi, su çizgileri, kabartma damgaları, nehir
-// ve göller, süsler, tezhipli çerçeve, kartuş) çalışma anında çizilmez: burada, haritanın SVG sürümü (arayuz/harita-v3.js,
+// ve göller) çalışma anında çizilmez: burada, haritanın SVG sürümü (arayuz/harita-v3.js,
 // ?harita=v3) başsız Chromium'da üç yakınlık düzeyinde çizdirilir ve 512 px WebP döşemelere kesilir.
 // KARA BEYAZDIR: il, ülke ve ada alanlarının içi döşemede beyaz kâğıt + mürekkeptir (kıyı, nehir, dağ damgası). Siyasi
 // tuval döşemeyle çarpıldığında (multiply) boya rengini aynen verir, mürekkep altından görünür: SVG sürümünün yayındaki
@@ -30,7 +30,15 @@ const OYUN = join(kok, "games/fetret");
 const KALITE = Number(arg("kalite", "0.8"));
 const DOSEME = 512;
 const DUZEYLER = [1, 2, 4]; // piksel / harita birimi
-const MASA = "#4b3826"; // sayfanın dışı (harita-v3.css ile aynı)
+const MASA = "#14263a"; // sayfanın dışı (harita-tuval.css .harita-tuval zeminiyle aynı)
+// Sade zemin (Aralık 2026): düz ve sakin deniz, kıyıda açılan üç basamaklı sığlık, ince kıyı mürekkebi, soluk dağlar.
+// Gemi, deniz hayvanı, rüzgâr gülü, kartuş, rumba, dalga, ağaç ve süslü çerçeve pişmez: harita önce okunmalı.
+const DENIZ = "#8fb0bd";
+const SIGLIK = [
+  [30, "#98b7c2"],
+  [17, "#a4c0c9"],
+  [7, "#b5ccd2"],
+];
 // Ekranda sabit kalınlıkta çizilen ince çizgiler (rumbalar, su çizgileri, tarihî yollar) döşemede piksel ölçüsünde
 // pişer. Döşeme ekranda telefonda (2 aygıt pikseli / CSS pikseli) 0,7–1,4 kat, masaüstünde 0,5–1 kat ölçeklenir
 // (harita-tuval.js duzeyOf): 1,6 kat kalın pişen çizgi telefonda 0,56–1,12, masaüstünde 0,8–1,6 CSS pikseli görünür.
@@ -91,20 +99,6 @@ const olcum = await sayfa.evaluate(async (H) => {
     yazi.harita.orta = Math.round(dene("middle") - dene("alphabetic")) / 100;
   }
   const yuklu = { harita: document.fonts.check('100px "Fetret Harita"'), govde: document.fonts.check('600 100px "Spectral"') };
-  // Süs engelleri (yazı bunların üstüne yerleşmez): kartuş (yakında gizli), rüzgâr gülleri, gemiler, deniz hayvanları.
-  const engeller = [];
-  for (const el of svg.querySelectorAll(".h3-kat-sus .h3-kartus-grup, .h3-kat-sus .h3-pusula, .h3-kat-sus .h3-gemi, .h3-kat-sus .h3-deniz-hayvani")) {
-    const b = el.getBBox();
-    const m = el.transform?.baseVal.consolidate()?.matrix;
-    let [x, y, x2, y2] = [b.x, b.y, b.x + b.width, b.y + b.height];
-    if (m) {
-      const k1 = new DOMPoint(x, y).matrixTransform(m);
-      const k2 = new DOMPoint(x2, y2).matrixTransform(m);
-      [x, y, x2, y2] = [Math.min(k1.x, k2.x), Math.min(k1.y, k2.y), Math.max(k1.x, k2.x), Math.max(k1.y, k2.y)];
-    }
-    const r = (v) => Math.round(v * 10) / 10;
-    engeller.push(el.classList.contains("h3-kartus-grup") ? [r(x), r(y), r(x2), r(y2), 1] : [r(x), r(y), r(x2), r(y2)]);
-  }
   // İşaret parçaları: vinyet sembolleri (satır içi renkli) ve sur simgeleri; ayrı bir sayfada atlasa basılır.
   const parca = {};
   for (const ad of ["sehir", "payitaht", "istanbul"]) {
@@ -116,13 +110,13 @@ const olcum = await sayfa.evaluate(async (H) => {
     parca[`kale-${n}`] = { kutu: sem.getAttribute("viewBox"), ic: sem.innerHTML, stil: sem.getAttribute("style") ?? "", oz: Object.fromEntries([...sem.attributes].filter((a) => !["id", "viewBox"].includes(a.name)).map((a) => [a.name, a.value])) };
   }
   const murekkep = getComputedStyle(svg.querySelector(".h3-isaret")).color;
-  return { yazi, yuklu, engeller, parca, murekkep, harfSayisi: harfler.length, il: Object.keys(H.iller).length };
+  return { yazi, yuklu, parca, murekkep, harfSayisi: harfler.length, il: Object.keys(H.iller).length };
 }, H);
 if (!olcum.yuklu.harita) throw new Error("Fetret Harita yazı tipi yüklenmedi: ölçüler güvenilmez");
 
 // ---------------------------------------------------------------- statik katmanlar: SVG'nin kopyası, dinamikler çıkarılmış
 await sayfa.evaluate(
-  async ({ SAYFA, MASA }) => {
+  async ({ SAYFA, MASA, DENIZ, SIGLIK, GORUNUM }) => {
     const asil = document.querySelector("svg.harita-v3");
     // Ertelenmiş süs resimleri yüklenmiş olmalı.
     for (const im of asil.querySelectorAll("image[data-gec]")) if (!im.getAttribute("href")) im.setAttribute("href", im.dataset.gec);
@@ -137,12 +131,27 @@ await sayfa.evaluate(
       kara.append(y);
     }
     if (kara.childElementCount < 30) throw new Error(`kara beyazı için alan bulunamadı (${kara.childElementCount})`);
-    svg.querySelector(".h3-govde").prepend(kara);
+    const NS = "http://www.w3.org/2000/svg";
+    const yap = (ad, oz) => {
+      const e = document.createElementNS(NS, ad);
+      for (const [k, v] of Object.entries(oz)) e.setAttribute(k, v);
+      return e;
+    };
+    // Deniz ve sığlık: kara alanlarının kenarı, kalından inceye üç kat çizilir; karanın beyazı içeride kalanı örter.
+    const [gx, gy, gw, gh] = GORUNUM;
+    const deniz = yap("g", { class: "pisir-deniz" });
+    deniz.append(yap("rect", { x: gx, y: gy, width: gw, height: gh, style: `fill:${DENIZ}` }));
+    const karaYolu = [...kara.children].map((y) => y.getAttribute("d")).join("");
+    for (const [kalin, renk] of SIGLIK) deniz.append(yap("path", { d: karaYolu, style: `fill:none;stroke:${renk};stroke-width:${kalin};stroke-linejoin:round` }));
+    svg.querySelector(".h3-govde").prepend(deniz, kara);
+    // Sayfanın dışı düz masa rengi, haritanın kenarı ince yaldız çizgi.
+    svg.querySelector(".h3-sayfa").replaceChildren(yap("rect", { x: SAYFA[0], y: SAYFA[1], width: SAYFA[2], height: SAYFA[3], style: `fill:${MASA}` }));
+    svg.append(yap("rect", { x: gx, y: gy, width: gw, height: gh, style: "fill:none;stroke:#b8913a;stroke-width:2" }));
     // Kara süsleri (kervan, ordugâh, han, köy: .h3-damga-sus) döşemeye pişmez: tuval haritası onları yazıya ve işarete
     // değmeyeceği yakınlıkta kendisi çizer.
     for (const el of svg.querySelectorAll(".h3-carpim, .h3-kat-altin, .h3-kat-sehir, .h3-kat-yazi, .h3-kat-ordu, .h3-kat-secim, [data-yuruyus], .h3-damga-sus")) el.remove();
-    // Kartuşun yazısı (başlık, alt başlık) döşemeye pişmez: tuval haritası onu oyunun diliyle kendisi yazar.
-    for (const el of svg.querySelectorAll(".h3-kartus-baslik, .h3-kartus-alt")) el.remove();
+    // Sade zemin: süsler, rumbalar, su çizgileri, dalgalar, ağaçlar ve tarihî güzergâhlar çıkar.
+    for (const el of svg.querySelectorAll(".h3-kat-sus, .h3-kat-deniz, .h3-damga-orman, .h3-tarihi-yol")) el.remove();
     svg.removeAttribute("style");
     svg.removeAttribute("tabindex");
     svg.classList.remove("h3-hareket", "suruklenir");
@@ -151,7 +160,16 @@ await sayfa.evaluate(
     svg.id = "pisir";
     const stil = document.createElement("style");
     stil.textContent = `html,body{margin:0!important;padding:0!important;background:${MASA}!important;overflow:hidden!important}
-      #pisir{position:fixed!important;left:0;top:0;transform-origin:0 0;will-change:auto!important;max-width:none!important;max-height:none!important;outline:none!important}`;
+      #pisir{position:fixed!important;left:0;top:0;transform-origin:0 0;will-change:auto!important;max-width:none!important;max-height:none!important;outline:none!important}
+      #pisir .h3-damga{opacity:.3}
+      #pisir .h3-kiyi{fill:#33485a;stroke:#33485a;opacity:.85}
+      #pisir .h3-gol{stroke:#4d7183}
+      #pisir .h3-gol-ic{display:none}
+      #pisir :is(.h3-nehir){fill:#5b8597;opacity:.8}
+      #pisir :is(.h3-nehir-orta,.h3-akarsu){stroke:#5b8597;opacity:.7}
+      #pisir[data-lod="0"] .h3-akarsu{display:none}
+      #pisir .h3-bogaz-su{stroke:#b5ccd2}
+      #pisir .h3-bogaz-kenar{stroke:#33485a}`;
     document.head.append(stil);
     document.body.replaceChildren(svg);
     await Promise.all(
@@ -164,7 +182,7 @@ await sayfa.evaluate(
       }),
     );
   },
-  { SAYFA, MASA },
+  { SAYFA, MASA, DENIZ, SIGLIK, GORUNUM: H.gorunum },
 );
 
 const kodlayici = await baglam.newPage();
@@ -302,14 +320,14 @@ const cikti = {
     atlas,
     yazi: olcum.yazi,
     sancak,
-    engeller: olcum.engeller,
+    engeller: [], // zeminde süs yok: yazının kaçacağı pişmiş kutu da yok
     // Döşemelerin hangi harita verisinden piştiği: veri yeniden üretilip pişirme unutulursa test bunu yakalar.
     pisirme: { harita: createHash("sha256").update(readFileSync(join(OYUN, "veri/harita-v3.json"))).digest("hex") },
   },
 };
 const metin = JSON.stringify(cikti);
 writeFileSync(join(OYUN, "veri/harita-tuval.json"), metin + "\n");
-console.log(`veri/harita-tuval.json: ${Math.round(metin.length / 1024)} KB (harita-v3.json ${Math.round(JSON.stringify(H).length / 1024)} KB); döşemeler ${Math.round(toplamKB)} KB; ${olcum.harfSayisi} harf ölçüldü; ${olcum.engeller.length} süs engeli`);
+console.log(`veri/harita-tuval.json: ${Math.round(metin.length / 1024)} KB (harita-v3.json ${Math.round(JSON.stringify(H).length / 1024)} KB); döşemeler ${Math.round(toplamKB)} KB; ${olcum.harfSayisi} harf ölçüldü`);
 if (hatalar.length) console.warn("sayfa hataları:", hatalar);
 await tarayici.close();
 sunucu.close();
