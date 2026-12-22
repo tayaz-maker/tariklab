@@ -118,6 +118,7 @@ export class CountryMap {
     this.hover = null;
     this.captures = [];
     this.marches = [];
+    this.insets = { top: 0, right: 0, bottom: 0, left: 0 };
     this.pointers = new Map();
     this.motion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
     this.dirty = true;
@@ -285,24 +286,32 @@ export class CountryMap {
     this.invalidate();
   }
 
-  /** Fraction of the map the interface covers, so "centre" means the free part. */
+  /** Pixels the interface covers on each side, so "centre" means the free part. */
   setInsets({ top = 0, right = 0, bottom = 0, left = 0 } = {}) {
     this.insets = { top, right, bottom, left };
   }
 
   fitScale() {
-    return Math.min(this.w / (WORLD_W * 0.98), this.h / (WORLD_H * 0.98));
+    const { left, right } = this.insets;
+    return Math.min(Math.max(120, this.w - left - right) / (WORLD_W * 0.98), this.h / (WORLD_H * 0.98));
   }
 
   settle() {
     const c = this.camera,
       min = Math.min(this.fitScale() * 0.96, 0.9);
     c.scale = clamp(c.scale, min, 3.4);
-    const vw = this.w / c.scale / 2,
+    const i = this.insets,
+      vw = this.w / c.scale / 2,
       vh = this.h / c.scale / 2,
       margin = 90;
-    c.x = vw * 2 > WORLD_W + margin ? WORLD_W / 2 : clamp(c.x, vw - margin, WORLD_W - vw + margin);
-    c.y = vh * 2 > WORLD_H + margin ? WORLD_H / 2 : clamp(c.y, vh - margin, WORLD_H - vh + margin);
+    // Covered edges get extra room, so every coast can be pulled into the open.
+    const hold = (value, half, size, before, after) => {
+      const low = half - margin - before / c.scale,
+        high = size - half + margin + after / c.scale;
+      return low > high ? (low + high) / 2 : clamp(value, low, high);
+    };
+    c.x = hold(c.x, vw, WORLD_W, i.left, i.right);
+    c.y = hold(c.y, vh, WORLD_H, i.top, i.bottom);
   }
 
   invalidate() {
@@ -321,7 +330,7 @@ export class CountryMap {
 
   centreOn(id) {
     const il = this.world.ils[id],
-      i = this.insets || { top: 0, right: 0, bottom: 0, left: 0 };
+      i = this.insets;
     this.camera.x = il.x + (i.right - i.left) / 2 / this.camera.scale;
     this.camera.y = il.y + (i.bottom - i.top) / 2 / this.camera.scale;
     this.settle();
@@ -343,7 +352,8 @@ export class CountryMap {
 
   showAll() {
     const from = { ...this.camera };
-    this.camera = { x: WORLD_W / 2, y: WORLD_H / 2, scale: this.fitScale() };
+    const scale = this.fitScale();
+    this.camera = { x: WORLD_W / 2 + (this.insets.right - this.insets.left) / 2 / scale, y: WORLD_H / 2, scale };
     this.settle();
     const to = { ...this.camera };
     if (!this.motion.matches) {
@@ -949,6 +959,10 @@ export class CountryMap {
       if (v.unrest) this.drawUnrest(ctx, p.x, p.y, size, t + il.id);
       if (v.badge) this.drawBadge(ctx, p.x, p.y, size, v.badge);
     }
+    if (view.tags) for (const [id, tag] of view.tags) {
+      const p = this.toScreen(world.ils[id].x, world.ils[id].y);
+      this.drawTag(ctx, p.x, p.y - size * 1.05, tag);
+    }
     for (const m of [...this.marches]) {
       const k = clamp((now - m.start) / m.time, 0, 1);
       this.drawMarch(ctx, m, k, t);
@@ -1033,6 +1047,25 @@ export class CountryMap {
     ctx.lineJoin = "round";
     ctx.stroke(badge.path);
     ctx.restore();
+  }
+
+  /** The number that matters for the order being given: a chance, a mood. */
+  drawTag(ctx, x, y, { text, tone }) {
+    ctx.font = '800 15px "Alegreya Sans", "Segoe UI", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const w = ctx.measureText(text).width + 16,
+      h = 23;
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
+    ctx.fillStyle = { good: "#3f6a2a", warn: "#9a6a12", bad: "#8f2b22" }[tone] || "#2c3b32";
+    ctx.fill();
+    ctx.strokeStyle = "#fff1c8";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.fillStyle = "#fff6de";
+    ctx.fillText(text, x, y + 1);
+    ctx.textBaseline = "alphabetic";
   }
 
   curve(from, to) {

@@ -283,7 +283,7 @@ test("every playable catalog game ships teaching content", () => {
   const sources = {
     "social-engine": ["src/games/social-engine/ui/app.ts"],
     "cete-savaslari": ["src/components/game/help-panel.tsx", "src/components/game"],
-    hanedanian: ["public/games/hanedanian/app.js"],
+    hanedanian: ["public/games/hanedanian/text-tr.js"],
     racon: ["public/games/racon/index.html"],
     "tc-sim": ["public/games/tc-sim/js/help.js"],
     "tc-sim-boardworld": ["public/games/tc-sim-boardworld/app.mjs"],

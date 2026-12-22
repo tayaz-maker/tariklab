@@ -1,167 +1,181 @@
-// Order preview parity, period summary and the map overlay's atlas contract.
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import * as engine from '../public/games/hanedanian/engine.js';
-import { previewOrder, orderDelta, snapshot, summarizePeriod, rowTone, orderStep } from '../public/games/hanedanian/orders.js';
+// What the paper promises is what happens: shown odds, prices, losses, and the
+// protections of a truce, a friendship and an oath.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createGame, dispatch, check, free, optionsOf, PLAYER } from "../public/games/hanedanian/engine.js";
+import { setBond, bond, gateTo, person, skill, freshMen, isAdult, ageOf } from "../public/games/hanedanian/state.js";
+import { planWar, winChance, homeMen } from "../public/games/hanedanian/war.js";
+import { EVENTS } from "../public/games/hanedanian/events.js";
+import { matchesFor } from "../public/games/hanedanian/people.js";
 
-const fresh = (seed = 'TL-ORDERS') => {
-  const state = engine.createGame({ seed, size: 49, aiCount: 8, dynastyName: 'Sedir Hanedanı' });
-  engine.dispatch(state, { type: 'setSpeed', speed: 12 });
-  engine.advance(state, 900);
-  engine.dispatch(state, { type: 'setSpeed', speed: 0 });
-  return state;
+const plain = (s) => JSON.parse(JSON.stringify(s));
+const open = (options) => {
+  const s = createGame(options);
+  s.pending = [];
+  return s;
 };
-const json = (value) => JSON.stringify(value);
-
-function ordersFor(state) {
-  const town = engine.getPlayerSettlements(state)[0];
-  const out = [];
-  for (const building of ['farm', 'lumber', 'quarry', 'mine', 'hall', 'barracks', 'market', 'wall'])
-    out.push({ type: 'build', settlementId: town.id, building });
-  for (const unit of ['scout', 'spear']) for (const count of [1, 5, 400]) out.push({ type: 'train', settlementId: town.id, unit, count });
-  out.push({ type: 'demobilize', settlementId: town.id, unit: 'spear', count: 1 });
-  const empty = state.world.tiles.filter((t) => !t.poi && state.settlements.every((s) => Math.hypot(s.x - t.x, s.y - t.y) >= 3));
-  for (const tile of [empty[0], empty.find((t) => Math.hypot(t.x - town.x, t.y - town.y) <= 8)].filter(Boolean)) {
-    out.push({ type: 'expand', settlementId: town.id, x: tile.x, y: tile.y, name: 'Test Yurdu' });
-    out.push({ type: 'scout', settlementId: town.id, x: tile.x, y: tile.y, count: 1 });
+const RUNS = 1200;
+/** Plays the same order from the same state with many different dice. */
+function measure(s, action, won) {
+  const raw = JSON.stringify(s);
+  let good = 0;
+  for (let i = 0; i < RUNS; i++) {
+    const copy = JSON.parse(raw);
+    copy.rng = (Math.imul(i + 1, 2654435761) ^ 0x5bd1e995) >>> 0;
+    const out = dispatch(copy, action);
+    assert.equal(out.ok, true, out.reason);
+    if (won(out)) good++;
   }
-  const poi = state.world.tiles.find((t) => t.poi && !t.poi.ownerId && Math.hypot(t.x - town.x, t.y - town.y) <= 7);
-  if (poi) out.push({ type: 'claim', settlementId: town.id, x: poi.x, y: poi.y, troops: { spear: 3 } });
-  const rival = state.settlements.find((s) => s.ownerId !== state.playerId);
-  out.push({ type: 'attack', settlementId: town.id, x: rival.x, y: rival.y, troops: { spear: 2 } });
-  out.push({ type: 'trade', settlementId: town.id, targetId: rival.id, cargo: { food: 20 } });
-  return out;
+  return good / RUNS;
 }
+const near = (real, shown, what) => assert.ok(Math.abs(real - shown) < 4 * Math.sqrt((shown * (1 - shown)) / RUNS) + 0.005, `${what}: shown ${shown.toFixed(3)}, real ${real.toFixed(3)}`);
 
-test('order preview equals the committed order for every order type, and never touches live state', () => {
-  let checked = 0, ok = 0;
-  for (const seed of ['TL-ORDERS', 'TL-ORDERS-2', 'TL-ORDERS-3']) {
-    const base = fresh(seed);
-    for (const action of ordersFor(base)) {
-      const live = structuredClone(base);
-      const before = json(live);
-      const preview = previewOrder(live, action);
-      assert.equal(json(live), before, `preview of ${action.type} must not mutate the live state`);
-      const snapshotBefore = structuredClone(live);
-      const result = engine.dispatch(live, action);
-      assert.equal(preview.ok, result.ok, `${action.type}: preview and commit agree on legality`);
-      assert.equal(preview.message, result.message, `${action.type}: same engine message`);
-      if (result.ok) {
-        ok++;
-        assert.deepEqual({ cost: preview.cost, outcome: preview.outcome }, orderDelta(snapshotBefore, live, action), `${action.type}: same cost and result`);
+test("a shown chance is the real chance: marches, words, plots and choices", () => {
+  const s = open({ seed: "TL-ODDS", founder: "akinci" }),
+    who = free(s).sort((a, b) => skill(s, b, "tongue") - skill(s, a, "tongue"))[0].id;
+  s.houses[PLAYER].gold = 500;
+  setBond(s, PLAYER, "h1", { score: 45 });
+  const target = s.ils.find((il) => !il.owner && check(s, { type: "war", who, to: il.id, share: 0.75 }).ok);
+  const war = { type: "war", who, to: target.id, share: 0.75 };
+  near(measure(s, war, (o) => o.report.won), check(s, war).plan.chance, "march");
+  const woo = { type: "woo", who, il: target.id };
+  near(measure(s, woo, (o) => o.key.endsWith("yes")), check(s, woo).chance, "woo");
+  const ally = { type: "envoy", who, house: "h1", what: "ally" };
+  near(measure(s, ally, (o) => o.key.endsWith("yes")), check(s, ally).chance, "alliance");
+  const steal = { type: "plot", who, house: "h2", what: "steal" };
+  near(measure(s, steal, (o) => o.key === "did.steal"), check(s, steal).chance, "theft");
+  // One choice with a risk, taken from a real campaign event.
+  const ruler = s.houses[PLAYER].ruler,
+    heir = Object.values(s.people).find((p) => p.house === PLAYER && p.father === ruler && isAdult(s, p)).id;
+  s.pending = [{ id: "taht", ctx: { a: heir, b: ruler } }];
+  const risky = optionsOf(s, s.pending[0]).find((o) => o.roll && o.ok);
+  near(measure(s, { type: "choose", option: risky.id }, (o) => o.result === "good"), risky.roll.p, "choice");
+});
+
+test("a march takes exactly the soldiers and the gold that the paper names", () => {
+  const s = open({ seed: "TL-PAPER" }),
+    who = free(s)[0].id,
+    to = s.ils.find((il) => check(s, { type: "war", who, to: il.id, share: 1 }).ok).id,
+    paper = check(s, { type: "war", who, to, share: 1 }),
+    before = plain(s.houses[PLAYER]);
+  const { report } = dispatch(s, { type: "war", who, to, share: 1 });
+  assert.equal(before.gold - s.houses[PLAYER].gold, paper.gold);
+  assert.equal(report.lost, report.won ? paper.plan.lossWin : paper.plan.lossLose);
+  assert.equal(before.men - s.houses[PLAYER].men, report.lost);
+  assert.equal(s.ils[to].owner === PLAYER, report.won);
+  // Nobody works twice a year, and those who marched rest.
+  assert.equal(check(s, { type: "calm", who, il: s.houses[PLAYER].capital }).reason, "who.busy");
+  assert.ok(freshMen(s) < before.men - report.lost);
+  assert.ok(homeMen(s, PLAYER) < s.houses[PLAYER].men, "a marching army defends only half as well");
+});
+
+test("strength decides, and an even fight is a coin toss", () => {
+  assert.equal(winChance(1), 0.5);
+  for (let r = 0.4; r < 2.4; r += 0.2) assert.ok(winChance(r + 0.2) > winChance(r));
+  const s = open({ seed: "TL-FORT" }),
+    who = free(s)[0].id,
+    to = s.ils.find((il) => !il.owner).id,
+    plan = (men) => planWar(s, { by: PLAYER, who, to, men }).chance;
+  assert.ok(plan(300) > plan(150));
+  const base = plan(250);
+  s.ils[to].fort = 3;
+  assert.ok(plan(250) < base, "walls help the defender");
+});
+
+test("a truce, an alliance and an oath stop a march until they are broken", () => {
+  const s = open({ seed: "TL-SHIELD" }),
+    foe = s.houses.h1,
+    who = free(s)[0].id,
+    spot = s.ils.find((il) => !il.owner && gateTo(s, PLAYER, il.id) !== null);
+  // Their village next to ours, an army and a treasury large enough to try.
+  spot.owner = foe.id;
+  Object.assign(s.houses[PLAYER], { men: 900, gold: 500, prestige: 60 });
+  const march = { type: "war", who, to: spot.id, share: 1 };
+  setBond(s, PLAYER, foe.id, { status: null, until: 0 });
+  assert.equal(check(s, march).ok, true);
+  setBond(s, PLAYER, foe.id, { status: "truce", until: s.year + 5 });
+  assert.equal(check(s, march).reason, "shield.truce");
+  setBond(s, PLAYER, foe.id, { status: "ally", until: 0 });
+  assert.equal(check(s, march).reason, "shield.ally");
+  setBond(s, PLAYER, foe.id, { status: null, until: 0 });
+  foe.liege = PLAYER;
+  assert.equal(check(s, march).reason, "shield.vassal");
+  foe.liege = null;
+  setBond(s, PLAYER, foe.id, { status: "ally", until: 0, score: 40 });
+  const before = s.houses[PLAYER].prestige;
+  assert.equal(dispatch(s, { type: "envoy", who, house: foe.id, what: "break" }).ok, true);
+  assert.equal(bond(s, PLAYER, foe.id).status, null);
+  assert.equal(before - s.houses[PLAYER].prestige, Math.min(before, 15), "breaking a pact costs respect");
+});
+
+test("a wedding costs what it says; the ruler and the heir never marry out", () => {
+  const s = open({ seed: "TL-WED" });
+  s.houses[PLAYER].gold = 100;
+  const single = Object.values(s.people).find((p) => p.house === PLAYER && !p.died && isAdult(s, p) && !p.spouse);
+  const q = check(s, { type: "marry", who: single.id, match: "oba1" });
+  assert.equal(q.ok, true);
+  const count = Object.values(s.people).filter((p) => p.house === PLAYER).length;
+  assert.equal(dispatch(s, { type: "marry", who: single.id, match: "oba1" }).ok, true);
+  assert.equal(s.houses[PLAYER].gold, 100 - q.gold);
+  assert.equal(Object.values(s.people).filter((p) => p.house === PLAYER).length, count + 1);
+  const mate = person(s, person(s, single.id).spouse);
+  assert.equal(mate.spouse, single.id);
+  assert.equal(mate.blood, false, "someone who marries in cannot inherit");
+  assert.equal(check(s, { type: "marry", who: single.id, match: "oba2" }).reason, "cannotMarry");
+  // A house that likes us offers a match; the ruler may bring one in but never follow one out.
+  const lone = open({ seed: "TL-WED-2" }),
+    ruler = person(lone, lone.houses[PLAYER].ruler);
+  person(lone, ruler.spouse).died = lone.year;
+  for (const h of ["h1", "h2", "h3"]) setBond(lone, PLAYER, h, { score: 60 });
+  lone.houses[PLAYER].gold = 100;
+  let house = null;
+  for (; !house && lone.year < 12; lone.year++) house = matchesFor(lone, ruler).find((m) => m.house)?.house || null;
+  lone.year--;
+  assert.ok(house, "a friendly house offers a match");
+  assert.equal(check(lone, { type: "marry", who: ruler.id, match: house }).ok, true);
+  assert.equal(check(lone, { type: "marry", who: ruler.id, match: house, leave: true }).reason, "stays");
+});
+
+test("a teacher passes on the best skill, at most three times, and only to a child", () => {
+  const s = open({ seed: "TL-TEACH" }),
+    who = free(s).find((p) => skill(s, p, "war") >= 4 || skill(s, p, "mind") >= 4 || skill(s, p, "tongue") >= 4).id,
+    child = Object.values(s.people).find((p) => p.house === PLAYER && !isAdult(s, p) && ageOf(s, p) >= 5).id;
+  let given = 0;
+  for (let i = 0; i < 6; i++) {
+    const c = check(s, { type: "teach", who, child });
+    if (!c.ok) {
+      assert.equal(c.reason, "fullPupil");
+      break;
+    }
+    assert.equal(dispatch(s, { type: "teach", who, child }).ok, true);
+    given++;
+    assert.equal(check(s, { type: "teach", who, child }).ok, false, "one lesson a year");
+    person(s, who).busy = 0;
+    person(s, child).taught = 0;
+  }
+  assert.equal(given, 3);
+});
+
+test("every event has an open way out, whatever the treasury holds", () => {
+  const seen = new Set();
+  for (let i = 0; i < 6; i++) {
+    const s = createGame({ seed: `TL-EXIT-${i}`, difficulty: i % 2 ? "hard" : "normal", founder: ["akinci", "imarci", "hatip", "golge"][i % 4] });
+    while (!s.result && s.year < 70) {
+      for (const e of s.pending) {
+        seen.add(e.id);
+        const poor = plain(s);
+        Object.assign(poor.houses[PLAYER], { gold: 0, men: 0, prestige: 0 });
+        assert.ok(Object.hasOwn(EVENTS, e.id));
+        assert.ok(optionsOf(poor, e).some((o) => o.ok), `${e.id}: a poor house is locked in`);
+        for (const o of optionsOf(s, e)) if (o.roll) assert.ok(o.roll.p > 0 && o.roll.p < 1 && o.roll.good.length && o.roll.bad.length, `${e.id}.${o.id}`);
       }
-      checked++;
+      if (s.pending.length) {
+        const o = optionsOf(s, s.pending[0]).filter((k) => k.ok);
+        assert.equal(dispatch(s, { type: "choose", option: o[(s.year + i) % o.length].id }).ok, true);
+        continue;
+      }
+      assert.equal(dispatch(s, { type: "endYear" }).ok, true);
     }
   }
-  assert.ok(checked >= 40, `checked ${checked} orders`);
-  assert.ok(ok >= 15, `at least 15 legal orders compared (${ok})`);
-});
-
-test('preview reports cost and a concrete, timed result', () => {
-  const state = fresh();
-  const town = engine.getPlayerSettlements(state)[0];
-  const p = previewOrder(state, { type: 'build', settlementId: town.id, building: 'farm' });
-  assert.equal(p.ok, true);
-  assert.ok(Object.values(p.cost).every((n) => n > 0) && Object.keys(p.cost).length >= 2);
-  assert.equal(p.outcome.kind, 'queue');
-  assert.ok(p.outcome.completeAt > state.time);
-  const blocked = previewOrder(state, { type: 'train', settlementId: town.id, unit: 'spear', count: 100000 });
-  assert.equal(blocked.ok, false);
-  assert.match(blocked.message, /\S/);
-});
-
-test('period summary lists what changed while time ran, and nothing when it did not', () => {
-  const state = fresh();
-  const start = snapshot(state);
-  assert.equal(summarizePeriod(start, snapshot(state), state.reports), null, 'no time passed');
-  engine.dispatch(state, { type: 'setSpeed', speed: 12 });
-  engine.advance(state, 240);
-  const summary = summarizePeriod(start, snapshot(state), state.reports);
-  assert.equal(summary.minutes, state.time - start.time);
-  assert.ok(summary.rows.some((r) => ['food', 'wood', 'stone', 'iron'].includes(r.key)), 'resources moved');
-  for (const row of summary.rows) {
-    assert.notEqual(row.from, row.to);
-    assert.ok(['good', 'bad', 'neutral'].includes(rowTone(row)));
-  }
-  assert.ok(summary.news.every((n) => !start.reportIds.includes(n.id)), 'only new reports');
-  assert.ok(json(snapshot(state)).length < 2000, 'snapshot stays small; it is never saved');
-});
-
-test('step indicator follows target → order → confirm → watch', () => {
-  assert.equal(orderStep({ selected: false, dialog: false, paused: true, pending: false }), 'target');
-  assert.equal(orderStep({ selected: true, dialog: false, paused: true, pending: false }), 'order');
-  assert.equal(orderStep({ selected: true, dialog: true, paused: true, pending: false }), 'confirm');
-  assert.equal(orderStep({ selected: true, dialog: false, paused: true, pending: true }), 'watch');
-  assert.equal(orderStep({ selected: false, dialog: false, paused: false, pending: false }), 'target');
-});
-
-test('save schema is unchanged: previews and summaries add nothing to the campaign', () => {
-  const state = fresh();
-  const keys = Object.keys(state).sort();
-  const town = engine.getPlayerSettlements(state)[0];
-  previewOrder(state, { type: 'build', settlementId: town.id, building: 'farm' });
-  snapshot(state);
-  assert.deepEqual(Object.keys(state).sort(), keys);
-  assert.equal(engine.validateState(state).ok, true);
-});
-
-// ---- Map overlay: a vector layer over the finished atlas, never a rebuild ----
-function stubContext(canvas) {
-  const target = { canvas, createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }), createLinearGradient: () => ({ addColorStop() {} }), createPattern: () => ({}), measureText: (t) => ({ width: String(t).length * 6 }) };
-  return new Proxy(target, { get: (obj, key) => (key in obj ? obj[key] : () => {}), set: (obj, key, value) => { obj[key] = value; return true; } });
-}
-globalThis.document ??= { hidden: false, createElement() { const c = { width: 0, height: 0 }; c.context = stubContext(c); c.getContext = () => c.context; return c; } };
-globalThis.Path2D ??= class { ellipse() {} moveTo() {} lineTo() {} };
-const { StrategyMap } = await import('../public/games/hanedanian/map.js');
-
-function mapFor(state, zoom) {
-  const map = Object.create(StrategyMap.prototype);
-  Object.assign(map, { width: 800, height: 600, zoom, center: { x: 24.5, y: 24.5 }, options: {}, dpr: 1, disposed: false, overlayOn: true, territoryKey: null, territoryGrid: null, selected: null, hover: null });
-  map.canvas = { dataset: {} };
-  map.ctx = stubContext(map.canvas);
-  map.invalidate = () => {};
-  map.pumpAtlas = () => {};
-  map.updateAccessibleLabel = () => {};
-  map.clampView = () => {};
-  map.resetTerrainCaches();
-  map.setState(state);
-  return map;
-}
-
-test('overlay draws on every zoom without touching the terrain atlas', () => {
-  const state = fresh();
-  for (const zoom of [0.12, 0.5, 1.2]) {
-    const map = mapFor(state, zoom);
-    map.ensureTerrainCache();
-    while (map.atlasJobs.size) map.runAtlasSlice();
-    const caches = map.terrainCaches, sizeBefore = caches.size;
-    let resets = 0;
-    const reset = map.resetTerrainCaches;
-    map.resetTerrainCaches = function () { resets++; return reset.call(this); };
-    map.select(state.settlements[0].x, state.settlements[0].y, { notify: false });
-    map.draw();
-    map.setOverlay(false); map.draw();
-    map.setOverlay(true); map.draw();
-    // Settlements change (a new owner): territory recomputes, atlas stays.
-    const next = structuredClone({ ...state, world: null }); next.world = state.world;
-    next.settlements[1].ownerId = state.playerId;
-    map.setState(next); map.draw();
-    assert.equal(resets, 0, `zoom ${zoom}: overlay never resets the atlas`);
-    assert.equal(map.terrainCaches, caches);
-    assert.equal(map.terrainCaches.size, sizeBefore);
-    assert.equal(map.atlasJobs.size, 0, 'no atlas job was queued by the overlay');
-  }
-});
-
-test('territory is cached until settlements change and marks each settlement tile', () => {
-  const state = fresh();
-  const map = mapFor(state, 1);
-  const grid = map.territory();
-  assert.equal(map.territory(), grid, 'same settlements → same grid object');
-  const size = state.world.size;
-  state.settlements.forEach((town, i) => assert.equal(grid[town.y * size + town.x], i));
-  const next = structuredClone({ ...state, world: null }); next.world = state.world;
-  next.settlements[1].ownerId = state.playerId;
-  map.setState(next);
-  assert.notEqual(map.territory(), grid, 'owner change → recomputed');
+  assert.ok(seen.size >= 14, `only ${seen.size} different events came up`);
 });

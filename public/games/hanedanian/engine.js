@@ -1,14 +1,14 @@
 // HANEDANIAN campaign: set-up, the turn of the year, advice and save checks.
 // One seeded stream drives everything; the same seed and orders give the same story.
 import { generateWorld, hashSeed, stream, IL_COUNT, WORLD_VERSION } from "./world.js";
-import { randomGenes, childGenes } from "./portrait.js";
+import { randomGenes, childGenes, GENE_KEYS } from "./portrait.js";
 import { HOUSE_COLORS, TAMGAS } from "./tamga.js";
 import { SCHEMA_VERSION, LAST_YEAR, SKILLS, RIVALS, FOUNDERS, DIFFICULTY, BIRTH_TRAITS, TRAITS, BUILDINGS, TRADITIONS, ARCHETYPES, ADULT, CALL_YEARS, RANKS } from "./rules.js";
 import {
   PLAYER, NEEDED_VOTES, TOTAL_VOTES, rand, chance, int, pick, shuffled, clamp, land, ilsOf, person, ageOf, isAdult, adultsOf, householdOf, kin, skill, bestSkill, headOf, spouseOf, livingHouses, rivals,
   neighboursOf, orderGoal, ledger, prestigeGain, menGrowth, menCap, bond, setBond, addScore, bound, vassalsOf, tally, standings, ownVotes, news, chronicle, gainGold, gainMen, gainPrestige, shield, gateTo, placeOf, traditions,
 } from "./state.js";
-import { addPerson, wed, peopleYear, heirOf, heirsInLine, canMarry, matchesFor, closeness, epithetOf } from "./people.js";
+import { addPerson, childYears, wed, peopleYear, heirOf, heirsInLine, canMarry, matchesFor, closeness, epithetOf } from "./people.js";
 import { transfer } from "./war.js";
 import { check, perform, free, readiness, buildCost, HEIR_COST } from "./orders.js";
 import { rivalsYear, rivalsPlan, rivalCall, threats } from "./rivals.js";
@@ -16,7 +16,7 @@ import { drawEvents, stillStands, choose, optionsOf, EVENTS } from "./events.js"
 
 export { PLAYER, NEEDED_VOTES, TOTAL_VOTES, LAST_YEAR, CALL_YEARS, check, perform, free, readiness, threats, optionsOf, tally, standings, heirOf, heirsInLine, matchesFor, canMarry, HEIR_COST };
 
-export function createGame({ seed = "TL-YAZHISAR", name = "Yazhan", founder = "akinci", founderName = "Aybars", sex = "m", tamga = "ocak", color = HOUSE_COLORS[0], difficulty = "normal" } = {}) {
+export function createGame({ seed = "TL-YAZHISAR", name = "Yazhan", founder = "akinci", founderName = "Aybars", sex = "m", tamga = "ocak", color = HOUSE_COLORS[0], difficulty = "normal", genes = null } = {}) {
   seed = String(seed).trim().slice(0, 48) || "TL";
   const world = generateWorld(seed),
     start = FOUNDERS[founder] || FOUNDERS.akinci,
@@ -53,8 +53,11 @@ export function createGame({ seed = "TL-YAZHISAR", name = "Yazhan", founder = "a
   elder.died = -2;
   elder.cause = "age";
   elder.at = "dead";
-  const mother = randomGenes(roll);
-  const chief = addPerson(s, { name: clean(founderName, "Aybars", 18), sex: sex === "f" ? "f" : "m", born: 1 - int(s, 44, 47), father: elder.id, genes: childGenes(elder.genes, mother, roll), pot: { ...start.skills }, traits: [...start.traits], loyal: 100 });
+  const mother = randomGenes(roll),
+    chosen = genes && GENE_KEYS.every((k) => typeof genes[k] === "number" && genes[k] >= 0 && genes[k] <= 1) ? Object.fromEntries(GENE_KEYS.map((k) => [k, genes[k]])) : null;
+  // The face picked on the first screen; the late father is drawn to match it.
+  if (chosen) elder.genes = childGenes(chosen, elder.genes, roll);
+  const chief = addPerson(s, { name: clean(founderName, "Aybars", 18), sex: sex === "f" ? "f" : "m", born: 1 - int(s, 44, 47), father: elder.id, genes: chosen || childGenes(elder.genes, mother, roll), pot: { ...start.skills }, traits: [...start.traits], loyal: 100 });
   chief.crowned = -1;
   chief.deeds = {};
   const mate = addPerson(s, { sex: sex === "f" ? "m" : "f", born: 1 - int(s, 38, 40), blood: false, loyal: 80, pot: Object.fromEntries(SKILLS.map((k) => [k, int(s, 3, 6)])), traits: [pick(s, ["zeki", "hatip", "vefali", "adil", "comert", "bereketli"])] });
@@ -74,7 +77,7 @@ export function createGame({ seed = "TL-YAZHISAR", name = "Yazhan", founder = "a
     lord.pot[pick(s, SKILLS)] = int(s, 6, 8);
     lord.crowned = -int(s, 0, 9);
     h.ruler = lord.id;
-    h.heir = addPerson(s, { house: h.id, born: 1 - int(s, 3, 17), father: lord.id, genes: childGenes(lord.genes, randomGenes(roll), roll), traits: [pick(s, BIRTH_TRAITS)] }).id;
+    h.heir = addPerson(s, { house: h.id, born: 1 - childYears(s, lord, 3, 17), father: lord.id, genes: childGenes(lord.genes, randomGenes(roll), roll), traits: [pick(s, BIRTH_TRAITS)] }).id;
   }
   chronicle(s, "founded", { who: chief.name, house: own, il: world.ils[world.capitals[0]].name });
   rivalsPlan(s);
@@ -115,7 +118,7 @@ function orderYear(s) {
       il.guard = Math.min(land(s)[il.id].special === "otag" ? 760 : 300, il.guard + (land(s)[il.id].special === "otag" ? 5 : 2.4));
       continue;
     }
-    const goal = orderGoal(s, il.owner);
+    const goal = orderGoal(s, il.owner, il);
     il.order = clamp(il.order + clamp(goal - il.order, -4, il.order < 45 ? 6 : 4), 0, 100);
     if (il.order >= 25 || il.id === s.houses[il.owner].capital || !chance(s, (27 - il.order) * 0.016)) continue;
     if (il.owner === PLAYER) {
@@ -351,7 +354,7 @@ export function advise(s, limit = 3) {
   const ruler = person(s, mine.ruler),
     heir = heirOf(s);
   if (!heir) add(90, "noHeir", { who: ruler?.name }, null);
-  else if (!mine.heir && ageOf(s, ruler) > 44 && isAdult(s, heir)) add(50, "nameHeir", { who: heir.name }, null);
+  else if (!mine.heir && ageOf(s, ruler) > 46 && isAdult(s, heir)) add(50, "nameHeir", { who: heir.name }, { type: "heir", who: heir.id });
   for (const p of householdOf(s).filter((k) => canMarry(s, k) && ageOf(s, k) < 42)) {
     const best = matchesFor(s, p).filter((m) => (m.house ? 12 : 6) <= mine.gold).sort((a, b) => (b.house ? 2 : 0) + Math.max(...SKILLS.map((k) => b.pot[k])) - (a.house ? 2 : 0) - Math.max(...SKILLS.map((k) => a.pot[k])))[0];
     if (best) add(p.blood ? 62 - (p.id === heir?.id ? 0 : 6) : 30, "marry", { who: p.name }, { type: "marry", who: p.id, match: best.key, leave: false });

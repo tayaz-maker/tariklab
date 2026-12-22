@@ -1,36 +1,62 @@
-/* A complete standalone game version installs together. Failed installs retain
- * the previous working package; running sessions don't mix lazy module versions. */
+/* One complete copy of the game is installed together, so a session never mixes
+ * files of two versions. A failed install leaves the working copy in place. */
 const VERSION = /* HANEDANIAN_BUILD_VERSION */ "hanedanian-package-dev-1";
 const ROOT = "/games/hanedanian/";
 const FILES = [
   "index.html",
   "style.css",
   "app.js",
-  "data.js",
-  "world.js",
+  "describe.js",
   "engine.js",
-  "campaign.js",
+  "events-data.js",
+  "events.js",
+  "geometry.js",
   "i18n.js",
+  "icons.js",
   "map.js",
-  "map-pixi.js",
-  "map-factory.js",
-  "map-dom.js",
-  "mapintel.js",
   "orders.js",
-  "outcome-moment.js",
+  "panels.js",
+  "people.js",
+  "portrait.js",
+  "rivals.js",
+  "rules.js",
   "save.js",
+  "scenes.js",
+  "sheets.js",
+  "state.js",
+  "tamga.js",
+  "text-en.js",
+  "text-pl.js",
+  "text-tr.js",
+  "ui.js",
+  "war.js",
+  "world.js",
+  "alegreya.woff2",
+  "alegreya-italic.woff2",
+  "alegreya-sans-regular.woff2",
+  "alegreya-sans-medium.woff2",
+  "alegreya-sans-bold.woff2",
+  "alegreya-sans-extrabold.woff2",
   "icon.svg",
   "manifest.webmanifest",
-].map((p) => ROOT + p).concat(
-  '/games/shared/outcome-runtime.js',
-  '/games/shared/canlilik/canlilik.css',
-  '/games/shared/canlilik/motor.js',
-  '/games/shared/canlilik/hanedanian.js',
-  '/i18n/pl-body.js',
-  '/i18n/pl/hanedanian.json',
-  '/games/shared/pixi-adapter.js',
-  '/vendor/pixi/pixi-8.21.0.min.mjs',
-);
+].map((path) => ROOT + path);
+// A file only the first edition of the game had.
+const FIRST_EDITION = ROOT + "campaign.js";
+
+const expectedType = (path) =>
+  /\.m?js$/.test(path) ? /javascript/
+  : path.endsWith(".css") ? /text\/css/
+  : path.endsWith(".svg") ? /image\/svg\+xml/
+  : path.endsWith(".woff2") ? /font\/woff2|application\/(?:font-woff2|octet-stream)/
+  : path.endsWith(".webmanifest") ? /(?:manifest\+json|application\/json)/
+  : /text\/html/;
+
+const oldPackages = async () => (await caches.keys()).filter((key) => key.startsWith("hanedanian-package-") && key !== VERSION);
+async function holdsFirstEdition(keys) {
+  for (const key of keys) if (await (await caches.open(key)).match(FIRST_EDITION)) return true;
+  return false;
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
@@ -39,71 +65,50 @@ self.addEventListener("install", (event) => {
           const response = await fetch(new Request(path, { cache: "reload" }));
           if (!response.ok) throw new Error(`Game package incomplete: ${path}`);
           const contentType = response.headers.get("content-type") || "";
-          const expected = /\.m?js$/.test(path)
-            ? /javascript/
-            : path.endsWith(".css")
-              ? /text\/css/
-              : path.endsWith(".svg")
-                ? /image\/svg\+xml/
-                : path.endsWith(".json")
-                  ? /application\/json/
-                  : path.endsWith(".webmanifest")
-                  ? /(?:manifest\+json|application\/json)/
-                  : /text\/html/;
-          if (!expected.test(contentType)) throw new Error(`Invalid game module: ${path}`);
-          // Fetch resolves at headers. Finish each body before awaiting the
+          if (!expectedType(path).test(contentType)) throw new Error(`Invalid game module: ${path}`);
+          // Fetch resolves at the headers. Finish each body before awaiting the
           // complete package, so install-time request limits can release slots.
-          // Drain a clone to retain the original response's native metadata.
           await response.clone().arrayBuffer();
-          // Canonical HTML hosts may redirect index.html to the directory URL.
-          // Navigation reloads cannot consume a cached redirected response.
-          // Preserve the payload and HTTP metadata, without its redirect history.
-          const cachedResponse = path.endsWith(".html") && response.redirected
-            ? new Response(response.body, {
-                status: response.status,
-                statusText: response.statusText,
-                headers: response.headers,
-              })
+          // Hosts may redirect index.html to the directory URL, and a reload cannot
+          // use a cached redirected response. Keep the page, drop its redirect history.
+          const cached = path.endsWith(".html") && response.redirected
+            ? new Response(response.body, { status: response.status, statusText: response.statusText, headers: response.headers })
             : response;
-          return [path, cachedResponse];
+          return [path, cached];
         }),
       );
       const cache = await caches.open(VERSION);
       await Promise.all(responses.map(([path, response]) => cache.put(path, response)));
-      // First installation activates immediately. Upgrades wait for existing game
-      // clients to close, so their module graph remains one complete version.
+      // Later versions wait until every open game is closed. The first edition is
+      // a different game with files that no longer exist, so it is replaced at once.
+      if (await holdsFirstEdition(await oldPackages())) await self.skipWaiting();
     })(),
   );
 });
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
+      const old = await oldPackages(),
+        first = await holdsFirstEdition(old);
+      await Promise.all(old.map((key) => caches.delete(key)));
       await self.clients.claim();
-      const keys = await caches.keys();
-      await Promise.all(
-        keys
-          .filter((k) => k.startsWith("hanedanian-package-") && k !== VERSION)
-          .map((k) => caches.delete(k)),
-      );
+      if (!first) return;
+      for (const client of await self.clients.matchAll({ type: "window" })) {
+        if (new URL(client.url).pathname.startsWith(ROOT)) await client.navigate(client.url).catch(() => {});
+      }
     })(),
   );
 });
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  if (
-    event.request.method !== "GET" ||
-    url.origin !== self.location.origin ||
-    !(url.pathname === ROOT || FILES.includes(url.pathname))
-  )
-    return;
+  if (event.request.method !== "GET" || url.origin !== self.location.origin || !(url.pathname === ROOT || FILES.includes(url.pathname))) return;
   if (url.pathname === ROOT + "sw.js") return;
   event.respondWith(
     (async () => {
-      const cache = await caches.open(VERSION);
-      const path = url.pathname === ROOT ? ROOT + "index.html" : url.pathname;
-      const hit = await cache.match(path);
-      if (hit) return hit;
-      return fetch(event.request);
+      const cache = await caches.open(VERSION),
+        path = url.pathname === ROOT ? ROOT + "index.html" : url.pathname,
+        hit = await cache.match(path);
+      return hit || fetch(event.request);
     })(),
   );
 });
@@ -111,13 +116,9 @@ self.addEventListener("message", (event) => {
   if (event.data?.type !== "CACHE_HANEDANIAN") return;
   event.waitUntil(
     (async () => {
-      const cache = await caches.open(VERSION);
-      const results = await Promise.all(FILES.map((path) => cache.match(path)));
-      event.ports[0]?.postMessage({
-        type: "HANEDANIAN_OFFLINE_READY",
-        ok: results.every(Boolean),
-        version: VERSION,
-      });
+      const cache = await caches.open(VERSION),
+        results = await Promise.all(FILES.map((path) => cache.match(path)));
+      event.ports[0]?.postMessage({ type: "HANEDANIAN_OFFLINE_READY", ok: results.every(Boolean), version: VERSION });
     })(),
   );
 });

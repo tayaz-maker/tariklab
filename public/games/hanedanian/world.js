@@ -796,6 +796,11 @@ export function generateWorld(seed = "TL-YAZHISAR") {
 }
 
 /** Shortest number of provinces between two provinces. */
-export function hops(world, from, to) {
-  return graphDistances(world.ils.map((il) => il.neighbors), from)[to];
+const reach = new WeakMap();
+/** Steps from one province to every other, worked out once per world. */
+export function hopsFrom(world, from) {
+  if (!reach.has(world)) reach.set(world, []);
+  const known = reach.get(world);
+  known[from] ||= graphDistances(world.ils.map((il) => il.neighbors), from);
+  return known[from];
 }

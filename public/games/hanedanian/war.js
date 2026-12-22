@@ -127,7 +127,7 @@ export function fight(s, plan) {
   } else if (!won) {
     il.guard = Math.round(il.guard * clamp(1 - 0.4 * plan.ratio, 0.55, 0.92));
     foeLost = Math.round(plan.guard - il.guard);
-  }
+  } else foeLost = Math.round(plan.guard * 0.55);
   const report = { by, owner, to, raid, won, chance: plan.chance, men: plan.men, levy: plan.levy, lost, foe: plan.guard + plan.pool + plan.help, foeLost, who: plan.who, marshal: plan.marshal, gold: 0, fate: null, fell: false, year: s.year };
   if (won && raid) {
     const loot = Math.round(7 + ilGold(s, il) * 1.5 + (defender ? Math.min(14, Math.max(0, defender.gold) * 0.2) : 0));

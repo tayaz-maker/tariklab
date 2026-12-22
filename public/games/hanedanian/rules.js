@@ -134,7 +134,7 @@ export const TRADITIONS = {
   atli: { men: 0.15 },
 };
 
-export const MALE = ["Aybars", "Kutlu", "Tuğrul", "Alp", "Börü", "Kayra", "Bozan", "Sungur", "Turgay", "Alptekin", "Kubat", "Oğuz", "Tarkan", "Temir", "Yağız", "Çağrı", "Kılıç", "Arslan", "Saltuk", "Gündoğdu", "Karaca", "Dündar", "Orhun", "Ilgaz", "Batu", "Barlas", "Altan", "Ongun", "Tunga", "Korkut", "Uruz", "Kazan", "Yigenek", "Basat", "Beyrek", "Ayaz", "Toygar", "Sencer", "Ediz", "Bilge", "Tolga", "Erdem", "Kağan", "Savaş", "Yaman", "Doruk", "Atlıhan", "Umur", "Aydın", "Taylan"];
+export const MALE = ["Aybars", "Kutlu", "Tuğrul", "Alp", "Börü", "Kayra", "Bozan", "Sungur", "Turgay", "Alptekin", "Kubat", "Oğuz", "Tarkan", "Temir", "Yağız", "Çağrı", "Tayfur", "Arslan", "Saltuk", "Gündoğdu", "Karaca", "Dündar", "Orhun", "Ilgaz", "Batu", "Barlas", "Altan", "Ongun", "Tunga", "Korkut", "Uruz", "Salur", "Yigenek", "Basat", "Beyrek", "Ayaz", "Toygar", "Sencer", "Ediz", "Berke", "Tolga", "Erdem", "Kağan", "Göktuğ", "Yaman", "Doruk", "Atlıhan", "Umur", "Aydın", "Taylan"];
 export const FEMALE = ["Umay", "Aybüke", "Tomris", "Banu", "Selcen", "Burla", "Gökçe", "İlbilge", "Asena", "Ayça", "Almıla", "Bengü", "Çiçek", "Günay", "İpek", "Ceren", "Yıldız", "Aysuda", "Bige", "Törehan", "Sırma", "Kumru", "Nazlı", "Esen", "Ayla", "Özge", "Günçiçek", "Karaçiçek", "Selvi", "Gülce", "Turna", "Defne", "Sevinç", "Meral", "Ceylan", "Aytolun", "Ülgen", "Pınar", "Sedef", "Yağmur", "Dilek", "Menekşe", "Elçin", "Suna", "Balkız", "Hüma", "Lale", "Zümrüt", "Aslı", "Nergis"];
 
 /** Yearly chance of dying of age or illness. */

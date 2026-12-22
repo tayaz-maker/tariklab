@@ -23,6 +23,7 @@ export function playYear(s, policy, random, log) {
     const out = dispatch(s, action);
     if (out.ok) log.orders++;
     else log.refused++;
+    log.seen?.(out);
     return out.ok;
   };
   while (s.pending.length && !s.result) {
@@ -92,7 +93,9 @@ export function runCampaign(seed, { policy = 'council', difficulty = 'normal', f
   }
   const verdict = validateState(s);
   if (!verdict.ok) throw new Error(`${seed}: ${verdict.errors.join('; ')}`);
-  return { ...log, result: s.result.type, how: s.result.how, year: s.result.year, votes: s.result.votes, rulers: s.stats.rulers, births: s.stats.births, taken: s.stats.taken, lost: s.stats.lost, events: s.stats.events, houses: livingHouses(s).length };
+  const row = { ...log, result: s.result.type, how: s.result.how, year: s.result.year, votes: s.result.votes, rulers: s.stats.rulers, births: s.stats.births, taken: s.stats.taken, lost: s.stats.lost, events: s.stats.events, houses: livingHouses(s).length };
+  // The finished campaign itself, kept out of the written report.
+  return Object.defineProperty(row, 'state', { value: s });
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

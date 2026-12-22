@@ -594,7 +594,7 @@ const APPLY = {
   stranger: (s) => {
     const r = rulerOf(s) || headOf(s),
       t = pick(s, BIRTH_TRAITS);
-    const p = addPerson(s, { born: r.born + int(s, -3, 4), father: r.father, mother: r.mother, pot: Object.fromEntries(SKILLS.map((k) => [k, int(s, 2, 7)])), traits: [t], loyal: 46, blood: true, genes: r.genes ? { ...r.genes, nose: rand(s), chin: rand(s), eye: rand(s) } : undefined });
+    const p = addPerson(s, { born: Math.max(r.born + int(s, -3, 4), ...[r.father, r.mother].map((q) => (person(s, q)?.born ?? -999) + 17)), father: r.father, mother: r.mother, pot: Object.fromEntries(SKILLS.map((k) => [k, int(s, 2, 7)])), traits: [t], loyal: 46, blood: true, genes: r.genes ? { ...r.genes, nose: rand(s), chin: rand(s), eye: rand(s) } : undefined });
     news(s, "stranger", { who: p.name }, { tone: "good", who: p.id });
     chronicle(s, "stranger", { who: p.name });
   },

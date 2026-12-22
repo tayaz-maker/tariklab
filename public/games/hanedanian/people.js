@@ -47,6 +47,12 @@ export function addPerson(s, data) {
   return s.people[id];
 }
 
+/** A believable age for somebody's child: the parent was at least seventeen. Null when there cannot be one. */
+export function childYears(s, parent, low, high) {
+  const most = Math.min(high, ageOf(s, parent) - 17);
+  return most < low ? null : int(s, low, most);
+}
+
 export function wed(s, a, b) {
   a.spouse = b.id;
   b.spouse = a.id;
@@ -238,7 +244,9 @@ export function succeed(s, old) {
   // Those who feel passed over or were never loyal may want the seat themselves.
   const elder = heirsInLine(s).filter((p) => isAdult(s, p) && p.id !== next.id);
   for (const p of elder) if (closeness(s, p) <= 2 && p.born < next.born && wasNamed) shiftLoyalty(s, p, -18);
-  const claimants = elder.filter((p) => p.loyal < 38 || (p.traits.includes("hirsli") && p.loyal < 52)).sort((a, b) => skill(s, b, "war") + (100 - b.loyal) / 12 - skill(s, a, "war") - (100 - a.loyal) / 12);
+  // An heir the whole house has already sworn to meets fewer rivals.
+  const calm = wasNamed ? 12 : 0;
+  const claimants = elder.filter((p) => p.loyal < 38 - calm || (p.traits.includes("hirsli") && p.loyal < 52 - calm)).sort((a, b) => skill(s, b, "war") + (100 - b.loyal) / 12 - skill(s, a, "war") - (100 - a.loyal) / 12);
   const queue = [];
   if (claimants.length) queue.push({ id: "taht", ctx: { a: claimants[0].id, b: next.id } });
   queue.push({ id: "tore", ctx: { a: next.id }, options: traditionOffer(s) });
@@ -249,13 +257,22 @@ export function traditionOffer(s) {
   return shuffled(s, Object.keys(TRADITIONS).filter((t) => !s.traditions.includes(t))).slice(0, 3);
 }
 
+/** The next in line of a rival house: a child of the lord, or a small brother or sister of a very young one. */
+function rivalHeir(s, house, lord, oldest) {
+  const age = childYears(s, lord, 0, oldest);
+  return addPerson(s, { house: house.id, born: s.year - (age ?? int(s, 1, Math.max(1, ageOf(s, lord) - 1))), genes: childGenes(lord.genes, randomGenes(() => rand(s)), () => rand(s)), father: age === null ? null : lord.id, traits: [pick(s, BIRTH_TRAITS)] });
+}
+
 function rivalSuccession(s, house, old) {
   let next = person(s, house.heir);
-  if (!next || next.died) next = addPerson(s, { house: house.id, born: s.year - int(s, 18, 34), genes: childGenes(old.genes, randomGenes(() => rand(s)), () => rand(s)), father: old.id, traits: [pick(s, BIRTH_TRAITS)] });
+  if (!next || next.died) {
+    // A grown child if there can be one, otherwise a younger relative of the dead lord.
+    const age = childYears(s, old, 18, 34);
+    next = addPerson(s, { house: house.id, born: s.year - (age ?? int(s, 18, 30)), genes: childGenes(old.genes, randomGenes(() => rand(s)), () => rand(s)), father: age === null ? null : old.id, traits: [pick(s, BIRTH_TRAITS)] });
+  }
   house.ruler = next.id;
   next.crowned = s.year;
-  const heir = addPerson(s, { house: house.id, born: s.year - int(s, 1, 14), genes: childGenes(next.genes, randomGenes(() => rand(s)), () => rand(s)), father: next.id, traits: [pick(s, BIRTH_TRAITS)] });
-  house.heir = heir.id;
+  house.heir = rivalHeir(s, house, next, 14).id;
   if (house.liege && chance(s, 0.3)) house.liege = null;
   const quarrel = chance(s, 0.28);
   if (quarrel) {
@@ -294,7 +311,7 @@ export function peopleYear(s) {
       heir.died = s.year;
       h.heir = null;
     }
-    if (!h.heir) h.heir = addPerson(s, { house: h.id, born: s.year - int(s, 0, 10), father: h.ruler, genes: childGenes(person(s, h.ruler).genes, randomGenes(() => rand(s)), () => rand(s)), traits: [pick(s, BIRTH_TRAITS)] }).id;
+    if (!h.heir) h.heir = rivalHeir(s, h, person(s, h.ruler), 10).id;
   }
   for (const p of kin(s)) {
     if (p.died) continue;

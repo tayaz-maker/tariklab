@@ -1,7 +1,7 @@
 // Shared readings of the campaign state: who owns what, who stands with whom,
 // what a province yields and how the votes fall. Nothing here changes the state
 // except the small writers at the end (random stream, news, chronicle, bonds).
-import { generateWorld, IL_COUNT } from "./world.js";
+import { generateWorld, hopsFrom, IL_COUNT } from "./world.js";
 import { SKILLS, LAND, PLACES, TRAITS, TRADITIONS, DIFFICULTY, MARKET_GOLD, YARD_MEN, FORT_GARRISON, OTAG_VOTES, PLACE_VOTES, VOTE_ORDER, VOTE_LOVE, ADULT } from "./rules.js";
 
 export const PLAYER = "h0";
@@ -104,16 +104,18 @@ export function gripRows(s, h = PLAYER) {
   };
 }
 export const grip = (s, h = PLAYER) => Object.values(gripRows(s, h)).reduce((a, b) => a + b, 0);
-export function orderGoal(s, h) {
+/** Where the order of a province is heading: the head's hand, the size of the realm, the way from the seat. */
+export function orderGoal(s, h, il = null) {
   const head = headOf(s, h),
-    over = Math.max(0, ilsOf(s, h).length - grip(s, h));
-  return clamp(72 + traitSum(head, "order") + (h === PLAYER ? traditions(s, "order") + DIFFICULTY[s.difficulty].order : 0) - over * 4, 12, 95);
+    over = Math.max(0, ilsOf(s, h).length - grip(s, h)),
+    far = il ? Math.min(7, hopsFrom(generateWorld(s.seed), s.houses[h].capital)[il.id]) : 2;
+  return clamp(78 - far * 3 + traitSum(head, "order") + (h === PLAYER ? traditions(s, "order") + DIFFICULTY[s.difficulty].order : 0) - over * 4, 12, 95);
 }
 export function ilGold(s, il) {
   return (LAND[land(s)[il.id].terrain].gold + il.market * MARKET_GOLD + (placeOf(s, il).gold || 0)) * yieldOf(il) + (isCapital(s, il) ? 4 : 0);
 }
 export function ilMen(s, il) {
-  return (LAND[land(s)[il.id].terrain].men + il.yard * YARD_MEN + (placeOf(s, il).men || 0)) * yieldOf(il) + (isCapital(s, il) ? 50 : 0);
+  return (LAND[land(s)[il.id].terrain].men + il.yard * YARD_MEN + (placeOf(s, il).men || 0)) * yieldOf(il) + (isCapital(s, il) ? 78 : 0);
 }
 export const menCap = (s, h) => Math.round(ilsOf(s, h).reduce((n, il) => n + ilMen(s, il), 0) * (1 + (h === PLAYER ? traditions(s, "men") : 0)));
 export const menGrowth = (s, h) => {

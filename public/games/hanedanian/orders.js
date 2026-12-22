@@ -10,6 +10,8 @@ import { planWar, fight, transfer } from "./war.js";
 import { matchesFor, canMarry, performWedding, heirOf, heirsInLine, kill } from "./people.js";
 
 const no = (reason, params = {}) => ({ ok: false, reason, params });
+const ilAt = (s, id) => (Number.isInteger(id) ? s.ils[id] : undefined);
+const PLOTS = { steal: { gold: 3, odds: 0.5 }, discord: { gold: 6, odds: 0.42 }, revolt: { gold: 8, odds: 0.36 }, kill: { gold: 14, odds: 0.12 } };
 const SHARES = [0.25, 0.5, 0.75, 1];
 /** Bread, horseshoes and pay for a march. A raid lives off the land. */
 export const warCost = (men, raid = false) => Math.max(3, Math.round((men / 8.5) * (raid ? 0.55 : 1)));
@@ -57,7 +59,7 @@ export function sharedFoe(s, house) {
 
 export function plotOdds(s, who, house, what) {
   const guard = Math.max(skill(s, person(s, s.houses[house].ruler), "shadow"), 2),
-    base = { steal: 0.5, discord: 0.42, revolt: 0.36, kill: 0.12 }[what];
+    base = PLOTS[what].odds;
   return clamp(base + skill(s, who, "shadow") * 0.055 - guard * 0.03 + traditions(s, "plot"), 0.04, 0.95);
 }
 
@@ -75,7 +77,7 @@ export function check(s, a) {
     if (busy) return no(`who.${busy}`, { who: who?.name || "" });
   }
   if (a.type === "war") {
-    const il = s.ils[a.to];
+    const il = ilAt(s, a.to);
     if (!il) return no("place");
     if (il.owner === PLAYER) return no("ownLand");
     if (gateTo(s, PLAYER, il.id) === null) return no("far", { il: land(s)[il.id].name });
@@ -89,7 +91,7 @@ export function check(s, a) {
     return { ok: true, gold, men, plan: planWar(s, { by: PLAYER, who: who.id, to: il.id, men, raid: !!a.raid }) };
   }
   if (a.type === "build") {
-    const il = s.ils[a.il];
+    const il = ilAt(s, a.il);
     if (!il || il.owner !== PLAYER || !Object.hasOwn(BUILDINGS, a.what)) return no("place");
     const gold = buildCost(s, il, a.what, who);
     if (gold === null) return no("maxed");
@@ -97,7 +99,7 @@ export function check(s, a) {
     return { ok: true, gold };
   }
   if (a.type === "calm") {
-    const il = s.ils[a.il];
+    const il = ilAt(s, a.il);
     if (!il || il.owner !== PLAYER) return no("place");
     if (il.order >= 92) return no("calmAlready");
     if (mine.gold < 4) return no("gold", { need: 4 });
@@ -105,7 +107,7 @@ export function check(s, a) {
   }
   if (a.type === "woo") {
     // A free province may join without a fight, if the words and the gifts are right.
-    const il = s.ils[a.il];
+    const il = ilAt(s, a.il);
     if (!il || il.owner) return no("place");
     if (gateTo(s, PLAYER, il.id) === null) return no("far", { il: land(s)[il.id].name });
     if (il.wooed === s.year) return no("wooed", { il: land(s)[il.id].name });
@@ -161,9 +163,9 @@ export function check(s, a) {
     const other = s.houses[a.house];
     if (!other?.alive || a.house === PLAYER) return no("place");
     if (bound(s, PLAYER, a.house) && a.what !== "steal") return no("shield.vassal", { house: other.name });
-    const gold = { steal: 3, discord: 6, revolt: 8, kill: 14 }[a.what];
-    if (!gold) return no("unknown");
-    if (a.what === "revolt" && (!s.ils[a.il] || s.ils[a.il].owner !== a.house)) return no("place");
+    if (!Object.hasOwn(PLOTS, a.what)) return no("unknown");
+    const { gold } = PLOTS[a.what];
+    if (a.what === "revolt" && ilAt(s, a.il)?.owner !== a.house) return no("place");
     if (a.what === "discord" && !friendOf(s, a.house)) return no("noFriend", { house: other.name });
     if (mine.gold < gold) return no("gold", { need: gold });
     return { ok: true, gold, chance: plotOdds(s, who, a.house, a.what), friend: a.what === "discord" ? friendOf(s, a.house) : null };
@@ -192,8 +194,8 @@ export function check(s, a) {
   if (a.type === "heir") {
     const next = person(s, a.who);
     if (!next || !next.blood || next.died || next.at !== "home" || next.id === mine.ruler) return no("notHeir");
-    if (heirOf(s)?.id === next.id) return no("alreadyHeir", { who: next.name });
-    const cost = heirsInLine(s)[0]?.id === next.id ? 0 : HEIR_COST;
+    if (mine.heir === next.id) return no("alreadyHeir", { who: next.name });
+    const cost = heirsInLine(s)[0]?.id === next.id ? 5 : HEIR_COST;
     return mine.prestige < cost ? no("prestige", { need: cost }) : { ok: true, prestige: cost };
   }
   if (a.type === "hire") {
@@ -213,7 +215,7 @@ export function check(s, a) {
   }
   if (a.type === "ransom") {
     const p = person(s, a.who);
-    if (!p || p.at !== "captive") return no("gone");
+    if (!p || p.at !== "captive") return no("who.gone");
     const gold = 16 + skill(s, p, bestSkill(s, p)) * 3;
     return mine.gold < gold ? no("gold", { need: gold }) : { ok: true, gold };
   }
