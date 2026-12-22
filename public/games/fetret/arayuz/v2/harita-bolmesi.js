@@ -276,11 +276,17 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     );
   }
 
-  /** Kip düğmeleri yerinde güncellenir (yeniden kurulsa basılan düğme odağı yitirirdi); lejant yeniden yazılır. */
-  function araclariCiz() {
+  /**
+   * Kip düğmeleri yerinde güncellenir (yeniden kurulsa basılan düğme odağı yitirirdi); lejant yalnız kip ya da
+   * şehzadelerin hâli değişince yeniden yazılır (saat akarken harita her haberde yenilenir).
+   */
+  let aracImzasi = "";
+  function araclariCiz(g) {
+    const imza = `${kip}|${g ? g.sehzadeler.map((z) => (z.hayatta ? 1 : 0)).join("") : ""}`;
+    if (imza === aracImzasi) return;
+    aracImzasi = imza;
     for (const d of kipler.children) d.setAttribute("aria-pressed", String(d.dataset.mod === kip));
     kipDevami();
-    const g = A.haritaGirdisi();
     // v3 haritası güçleri kendi lejantında (adı, rengi, deseni, il sayısıyla) gösterir: şehzade listesi yinelenmez.
     if (kip === "siyasi" && kap.querySelector(".h3-lejant")) doldur(lejant);
     else if (kip === "siyasi" && g) {
@@ -322,7 +328,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
   const kartlar = new Map();
   function seridiCiz() {
     const liste = A.kardesSeridi();
-    serit.hidden = !liste.length;
+    if (serit.hidden !== !liste.length) serit.hidden = !liste.length;
     for (const k of liste) {
       let kart = kartlar.get(k.id);
       if (!kart) {
@@ -334,6 +340,10 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       }
       kart.veri = k;
       const { el } = kart;
+      // Kart yalnız gösterdiği değişince yeniden kurulur (saat akarken kardeşlerin çoğu günlerce aynı kalır).
+      const imza = JSON.stringify(k);
+      if (kart.imza === imza) continue;
+      kart.imza = imza;
       el.dataset.durum = k.hayatta ? (k.niyet?.sana ? "tehdit" : "sag") : "olu";
       el.style.setProperty("--renk", k.renk ?? "currentColor");
       const niyet = niyetYazisi(k.niyet);
@@ -353,8 +363,12 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
 
   function rehineyiCiz() {
     const r = A.rehine();
-    rehine.hidden = !r;
-    if (!r) return doldur(rehine);
+    if (rehine.hidden !== !r) rehine.hidden = !r;
+    if (!r) {
+      if (rehine.childElementCount) doldur(rehine);
+      delete rehine.dataset.hal;
+      return;
+    }
     // Düğme yerinde kalır (odak yitmesin); yalnız durum değişince yeniden kurulur.
     const hal = r.karar ? "karar" : r.eylem ? "eylem" : r.yapildi ? "yapildi" : "dolu";
     if (rehine.dataset.hal === hal && rehine.dataset.asker === String(r.asker)) return;
@@ -391,7 +405,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     const g = A.haritaGirdisi();
     if (!g) return;
     nesne.guncelle(g.durum, { mod: kip, seciliIl, hedefler: g.hedefler, tehdit: g.tehdit });
-    araclariCiz();
+    araclariCiz(g);
   }
 
   async function kur() {

@@ -116,6 +116,7 @@ function odagiGeriVer(capa) {
  * çapası kopardı. Yazı aynıysa DOM'a dokunulmaz.
  */
 export function ipucuYenile() {
+  if (!acik.length) return;
   const kopuk = acik.findIndex((a) => !a.capa.isConnected || !a.capa.getClientRects().length);
   if (kopuk >= 0) kapatDuzeyden(kopuk);
   acik.forEach((a, i) => {
@@ -369,6 +370,15 @@ export function ipucu(capa, icerik, { tetik = "uzerine", etiket = null } = {}) {
   capa.setAttribute("data-ipucu", tetik);
   if (tetik === "tik") capa.setAttribute("aria-expanded", "false");
   return capa;
+}
+
+/** Panel yerinde yenilenirken (dom.js yenile) olduğu gibi kalan çapalar yeni içeriğin ipucunu devralır: sayılar eskimez. */
+export function ipucuDevral(eski, yeni, butun) {
+  if (yeni.nodeType !== 1) return;
+  if (kayit.has(yeni)) kayit.set(eski, kayit.get(yeni));
+  if (!butun) return;
+  const [a, b] = [eski.querySelectorAll("[data-ipucu]"), yeni.querySelectorAll("[data-ipucu]")];
+  b.forEach((y, i) => a[i] && kayit.has(y) && kayit.set(a[i], kayit.get(y)));
 }
 
 /** Bir çapanın ipucunu elle açar, sabit olarak (dışarı dokununca ya da Escape ile kapanır). Haritada il seçilince. */

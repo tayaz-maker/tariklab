@@ -84,6 +84,7 @@ export function sahneKur(KB, B) {
   let sular = null;
   let adIstegi = 0;
   let adSozu = null; // süren ad hesabı
+  let adImzasi = null; // son hesabın girdisi
   const nefes = () => new Promise((tamam) => setTimeout(tamam, 0));
   /**
    * `yer`: toprağı iki adla anılan ülkede bu adın noktası, `oteki`: öbür adlarınki (hücre en yakın adındır).
@@ -302,7 +303,13 @@ export function sahneKur(KB, B) {
   function durum(m) {
     KB.siyasi({ boyalar: m.boyalar, sinirlar: m.sinirlar, cerceveler: m.cerceveler, konuklar: m.konuklar, dogal: m.mod === "arazi" ? 1 : 0 });
     if (m.kar !== sonKar) KB.karVer((sonKar = m.kar));
-    adSozu = adlariKur(m.sahip, { alfa: m.mod === "siyasi" ? 1 : 0.62, vurgu: m.vurgu });
+    // Adların yeri yalnız topraklar, kip ya da vurgu değişince aranır (ordular her gün değişir, adlar değişmez).
+    const alfa = m.mod === "siyasi" ? 1 : 0.62;
+    const imza = [iller.map((id) => m.sahip[id] ?? "").join(), alfa, m.vurgu ?? ""].join("|");
+    if (imza !== adImzasi) {
+      adImzasi = imza;
+      adSozu = adlariKur(m.sahip, { alfa, vurgu: m.vurgu });
+    }
     sabitler ??= sabitleriKur();
     kayitlar = [];
     for (const i of m.isaretler) kayitlar.push({ ...i, ...isaretTabelasi(i.anahtar, i.kutu, i.ciz), sabit: true });
