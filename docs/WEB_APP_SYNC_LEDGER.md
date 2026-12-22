@@ -2390,3 +2390,11 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** game rules, saves, texts of events, the `?harita=v3` return path.
 - **Artwork:** map tiles re-baked by `scripts/fetret-harita-pisir.mjs` (2.8 MB to about 1 MB).
 - Native follow-up: yes, if FETRET gets a standalone build (map look and phone layout).
+
+## 2026-12-22 — ADDICTED source added to the repository
+
+- **What:** the game source, build script, simulator, tests and audit tools now live in `src/games/addicted/`. Until now only the built file `public/games/addicted/index.html` was here.
+- **Unchanged:** the published game. `SESSIZ=1 python3 src/games/addicted/build.py` gives a file byte-identical to `public/games/addicted/index.html` and to the live page.
+- **Left out:** the vibration block of the standalone offline copy (site silence policy), screenshots and build output. Machine-specific paths in the test tools became relative.
+- **Config:** the folder is excluded from `tsc` and ESLint so the source stays byte-for-byte.
+- Native follow-up: no.

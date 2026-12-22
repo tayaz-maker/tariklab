@@ -19,6 +19,8 @@ export default tseslint.config(
       // SOCIAL ENGINE source is linted; generated bundles and captured evidence are not source.
       "public/games/social-engine/**",
       "artifacts/social-engine/**",
+      // ADDICTED source is kept byte-for-byte so its build.py output matches the published file.
+      "src/games/addicted/**",
       "public/atlas/3d/vendor/**",
     ],
   },

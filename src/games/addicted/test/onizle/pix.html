@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#2a2638">
+<canvas id="c" width="1400" height="900" style="image-rendering:pixelated"></canvas>
+<script src="../../src/pix.js"></script>
+<script>
+const P = window.ADX_PIX, c = document.getElementById('c'), g = c.getContext('2d');
+g.imageSmoothingEnabled = false;
+const kisiler = [
+ { ten:'#e3b08c', sac:'#2a1b12', sacTip:'daginik', ust:'#c9b0ff', ceket:'#3a2c66', alt:'#252a3a', ayak:'#e8e4da', aks:[] },
+ { ten:'#d39b78', sac:'#1d1511', sacTip:'bere', bere:'#24242a', ust:'#3a3a40', ceket:'#d8703c', alt:'#2a2f3d', ayak:'#e8e4da', aks:['sigara','sakal'] },
+ { ten:'#e3b08c', sac:'#2a1b12', sacTip:'kisa', ust:'#a9c2ea', alt:'#2b3550', ayak:'#3a2a22', aks:['kravat','gozluk','telefon'], kravat:'#5a3fc0' },
+ { ten:'#f1cab0', sac:'#6e3c22', sacTip:'topuz', ust:'#f2efe8', ceket:'#2b3550', alt:'#22283a', ayak:'#1a1a22', aks:['kahve'], kas:'catik' },
+ { ten:'#d8a98a', sac:'#cfcfd6', sacTip:'kel', ust:'#d9cdb4', ceket:'#3f6b52', alt:'#3a3a44', ayak:'#2a2018', aks:['biyik','tespih'], biyik:'#b8b8c0', kambur:true, yelek:true },
+ { ten:'#c9926e', sac:'#0f0b09', sacTip:'kapson', kapson:'#1d1d22', ust:'#1d1d22', alt:'#18181d', ayak:'#f2f2f2', desen:'yanserit', seritRenk:'#ff5d7a', cep:true, aks:['sakal'], kas:'catik' },
+ { ten:'#e8b796', sac:'#3b2419', sacTip:'uzun', ust:'#f2d9e6', ceket:'#c9508f', alt:'#2d3b52', ayak:'#efe7dc', aks:['tote'], toteRenk:'#e8d9b5' },
+ { ten:'#e3b08c', sac:'#1d1511', sacTip:'kisa', ust:'#f2efe8', ceket:'#1a1a1f', alt:'#1a1a1f', ayak:'#111', aks:['tepsi','onluk','biyik'] },
+ { ten:'#a8734f', sac:'#3b2419', sacTip:'kivircik', ust:'#8a4a4a', alt:'#2a3042', ayak:'#7a2a2a', aks:['canta','kulaklik'], desen:'serit' },
+];
+let y = 6;
+kisiler.forEach((o, r) => {
+  const s = P.kisiSayfa(o);
+  P.KARELER.forEach((ad, i) => { const m = s.meta[ad]; g.drawImage(s.c, m.i*P.KW, 0, P.KW, P.KH, 6 + i*(P.KW*4+4), y, P.KW*4, P.KH*4); });
+  y += P.KH*4 + 4;
+});
+
+</script></body></html>

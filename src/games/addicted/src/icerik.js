@@ -1,0 +1,427 @@
+/* ADDICTED — içerik: maddeler, argo sözlüğü, Ses konuşmaları, karakter diyalogları.
+   Metinlerde {anahtar} maddeye göre doldurulur, [[kelime]] argo sözlüğüne bağlanır.
+   Bu metinler doz, kullanım yöntemi ya da tedarik bilgisi içermez. */
+(function (root) {
+  'use strict';
+
+  const MADDELER = {
+    alkol: {
+      sinif: 'depresan', bagim: 0.9, kat: 'yasal', yasal: true,
+      ad: 'Alkol', kisa: 'içki', zor: 2,
+      ac: 'Yasal, ucuz, her köşede. Kimse "bir tek"e laf etmez; ta ki her akşam olana kadar. Uzun süreli kullanımda yoksunluk tehlikeli olabilir.',
+      ozellik: ['Maskelemesi kolay', 'Ucuz', 'Yoksunluk ağır'],
+      p: { fiyat: 0.45, tol: 1.0, yok: 1.25, sag: 1.05, gor: 0.85, tick: 0, kontrolluGor: 0.6, asiriDoz: 0 },
+      dil: {
+        sabahK: 'Kahvaltıdan önce bir duble. Titreme durdu; utanç durmadı.',
+        ysg: ['Eller titriyor, terliyorsun, kalbin çarpıyor.', 'Titreme artıyor, uyku yok, her ses batıyor.', 'En riskli gün: bilinç bulanıklaşabilir, olmayan şeyler görebilirsin.', 'Fırtına diniyor; geriye yorgunluk ve kaygı kalıyor.'],
+        mal: 'içki', stokEylem: "Tekel'e uğra", stokAc: 'Üç akşamlık şişe. Gece kapanmadan almaktan ucuz. Deniz poşeti görebilir.',
+        stokAl: '[[Tekel]]den üç şişe aldın, poşet çift kat.', gece: '[[Tekel]] kapanmadan son anda yetiştin',
+        kulU: 'Önce bir tek, sonra şişenin dibi. [[Kafayı buldun]].', kulK: 'İki kadeh. "[[Demlenmek]] başka, sarhoşluk başka" dedin kendine.',
+        hang: '[[Akşamdan kalma]]sın. Ağzın kuru, başın zonkluyor.', yoksun: 'Ellerin titriyor. Uyandığında aklına ilk gelen şişe.',
+        kaanTeklif: 'meyhaneye çıkıyoruz, [[demleniyoruz]] 🍻', kaanMal: 'Rakıyı buzluğa koydum moruk, buz gibi 😏',
+        satici: "Tekel'deki Rıza abi: \"Senin markadan geldi, bir tane ayırdım.\"", saticiAd: 'Rıza abi (Tekel)',
+        yerAlt: 'Tekel ve meyhane', fis: ['Bir tek bir şey yapmaz.', 'Akşamcılık ayıp değil.', 'Muhabbet ediyorsun, içmiyorsun.'],
+        ozelAd: 'Titreme', ozelAc: 'Uzun süre içip bırakınca yoksunluk sert gelir.',
+      },
+    },
+    esrar: {
+      sinif: 'kannabis', bagim: 0.7, kat: 'sokak',
+      ad: 'Esrar', kisa: 'ot', zor: 1,
+      ac: '"Doğal, zararsız" diye anlatılır. Bedene vurduğu daha yavaştır, ama kokusu ele verir ve sabahları seni uyuşturur.',
+      ozellik: ['Sağlığa zararı yavaş', 'Kokusu ele verir', 'Sabah uyuşukluğu'],
+      p: { fiyat: 0.6, tol: 0.7, yok: 0.5, sag: 0.6, gor: 1.12, tick: -1, kontrolluGor: 0.9, asiriDoz: 0 },
+      dil: {
+        sabahK: 'Kahveyle birlikte yarım bir [[cigara]]. Gün biraz yumuşadı.',
+        ysg: ['Huzursuzluk ve sinirlilik.', 'Uyku zor geliyor, rüyalar çok canlı.', 'İştahsızlık ve gerginlik.', 'Belirtiler hafifliyor.'],
+        mal: '[[ot]]', stokEylem: '[[Torbacı]]yla buluş', stokAc: 'Üç gecelik [[torba]]. Kokusu evin içine siner.',
+        stokAl: 'Parkın arkasında [[torbacı]]dan bir [[torba]] aldın.', gece: '[[Torbacı]]yı aradın, köşede buluştunuz',
+        kulU: 'Bir tane [[sardın]], sonra bir tane daha. [[Kafa]] ağır, tavan yavaşça dönüyor.', kulK: 'Yarım bir [[cigara]]. "Sadece uyumak için" dedin.',
+        hang: 'Kafan hâlâ bulanık; sabahki [[uyuşukluk]] geçmiyor.', yoksun: 'Uyku gelmiyor, her şey sinirine dokunuyor.',
+        kaanTeklif: 'bizde [[sarıyoruz]], gel 🌿', kaanMal: '[[Mal]] süper geldi [[kanka]], böylesi görülmedi 😏',
+        satici: '"[[Mal]] geldi. Eski yer, eski saat."', saticiAd: 'Bilinmeyen numara',
+        yerAlt: 'Eski çevre', fis: ['Bir fırt. Rahatla.', 'Ot zaten doğal.', 'Herkes içiyor, sen mi abartacaksın?'],
+        ozelAd: 'Uyuşukluk', ozelAc: 'Kullandığın gecenin sabahı bazen 1 enerji eksik başlarsın.',
+      },
+    },
+    bonzai: {
+      sinif: 'sentetik', bagim: 1.1, kat: 'sokak',
+      ad: 'Bonzai', kisa: 'bonzai', zor: 4,
+      ac: 'Ucuz ve her yerde. İçinde ne olduğunu kimse bilmez. Her paket bir kumar: bazen sadece [[kafa]], bazen acil servis.',
+      ozellik: ['Çok ucuz', 'Sağlığa çok zararlı', 'Kötü kafa riski'],
+      p: { fiyat: 0.35, tol: 1.1, yok: 0.9, sag: 1.3, gor: 1.1, tick: 1, kontrolluGor: 1, asiriDoz: 0.12 },
+      dil: {
+        sabahK: 'Sabah bir nefes. Gerginlik kesildi, yerine sis çöktü.',
+        ysg: ['Kaygı, terleme, çarpıntı.', 'Uyku bozuk, bulantı, sinirlilik.', 'Kaygı dalga dalga geliyor.', 'Yavaş yavaş hafifliyor.'],
+        mal: '[[bonzai]]', stokEylem: '[[Torbacı]]yla buluş', stokAc: 'Bir paket [[jamaika]]. Ucuz. Fazla ucuz.',
+        stokAl: 'Bir paket [[jamaika]] aldın. Üstünde ne yazdığını okumadın bile.', gece: 'Mahalledeki çocuğa para uzattın',
+        kulU: 'İki nefes ve dünya kayboldu. Saatler sonra yerde uyandın.', kulK: 'Tek nefes. Yine de kalbin küt küt.',
+        hang: 'Kafan boş, ağzın kum gibi. Dün geceden aklında bir şey yok.', yoksun: 'Kaygı dalga dalga geliyor, terliyorsun.',
+        kaanTeklif: '[[bonzai]] var, [[kafa]] yapalım', kaanMal: 'Yeni [[sentetik]] geldi moruk, uçuruyor 😵',
+        satici: '"[[Jamaika]] var. Ucuz."', saticiAd: 'Bilinmeyen numara',
+        yerAlt: 'Eski çevre', fis: ['Ucuz zaten, ne kaybedersin?', 'Bir nefes. Sadece bir nefes.'],
+        ozelAd: 'Kötü kafa', ozelAc: 'Her kullanımda küçük ama gerçek bir zehirlenme ihtimali var.',
+      },
+    },
+    kokain: {
+      sinif: 'uyarici', bagim: 1.1, kat: 'sokak',
+      ad: 'Kokain', kisa: 'kar', zor: 3,
+      ac: 'Toplantıların, gece hayatının, "başarılı" insanların maddesi. Seni keskin hissettirir, cüzdanını boşaltır, ertesi gün dünyayı griye boyar.',
+      ozellik: ['Çok pahalı', 'Ertesi gün işte keskin', 'Sabah çöküşü'],
+      p: { fiyat: 1.55, tol: 1.05, yok: 0.7, sag: 0.85, gor: 0.8, tick: 1, kontrolluGor: 1, asiriDoz: 0.1 },
+      dil: {
+        sabahK: 'Toplantıdan önce tuvalette biraz. Kendini keskin sandın.',
+        ysg: ['Çöküş: bitkinlik, bir gün boyu uyku isteği.', 'Her şey gri; hiçbir şeyden zevk alamıyorsun.', 'Huzursuzluk ve yoğun istek dalgaları.', 'Enerji yavaş yavaş dönüyor.'],
+        mal: '[[kar]]', stokEylem: 'Bağlantıyı ara', stokAc: 'Pahalı bir [[paket]]. Gece bulmaktan biraz ucuz.',
+        stokAl: 'Bir bar tuvaletinde el sıkıştınız. Pahalı bir [[paket]].', gece: 'Bağlantıya yazdın, kapıya kadar geldi',
+        kulU: 'Gece uzadı; konuştun, güldün, herkesi sevdin. Sabaha karşı kalbin hâlâ hızlı.', kulK: 'Biraz. Kendini keskin, hızlı hissettin.',
+        hang: '[[Çöküş]]: her şey gri, hiçbir şeyin tadı yok.', yoksun: 'Enerjin yok, dünyanın rengi solmuş.',
+        kaanTeklif: 'parti var, [[beyaz]] da var ❄️', kaanMal: '[[Kar]] yağdı [[kanka]] ❄️❄️',
+        satici: '"Taze geldi. Bugün teslim."', saticiAd: 'Bilinmeyen numara',
+        yerAlt: 'Gece hayatı', fis: ['Onunla daha hızlı, daha iyi olursun.', 'Bu toplantıyı onsuz nasıl atlatacaksın?'],
+        ozelAd: 'Çöküş', ozelAc: 'Kullandığın gecenin sabahı mood düşer; o gün işte biraz daha verimli olursun.',
+      },
+    },
+    eroin: {
+      sinif: 'opioid', bagim: 1.35, kat: 'sokak',
+      ad: 'Eroin', kisa: 'eroin', zor: 5,
+      ac: 'Bedeni en hızlı esir alan madde. Tolerans çok hızlı yükselir, yoksunluk ([[kriz]]) acı verir. Ara verdikten sonra eski miktara dönmek ölümcül olabilir.',
+      ozellik: ['Tolerans çok hızlı', 'Kriz çok ağır', 'Aşırı doz riski'],
+      p: { fiyat: 1.2, tol: 1.3, yok: 1.6, sag: 1.1, gor: 0.95, tick: 2, kontrolluGor: 1, asiriDoz: 0.4 },
+      dil: {
+        sabahK: '[[Kriz]]i kesmek için az aldın. Ağrı geçti; gün başlamadan teslim oldun.',
+        ysg: ['Burun akıyor, esniyorsun, içinde bir huzursuzluk.', '[[Kriz]] başladı: kas ve kemik ağrısı, soğuk terleme, ishal.', 'Krizin zirvesi: uyku yok, mide kramp, tüylerin diken diken.', 'Ağrı azalıyor; halsizlik ve istek ise haftalarca sürecek.'],
+        mal: '[[mal]]', stokEylem: 'Eski sokağa in', stokAc: 'Üç gecelik. Eski çevreye inmek her seferinde biraz daha zor.',
+        stokAl: 'Eski sokaktaki tanıdıktan aldın. Ellerin titriyordu.', gece: 'Gecenin bir yarısı eski sokağa indin',
+        kulU: 'Sıcak bir dalga, sonra hiçbir şey. Sessizlik.', kulK: 'Az aldın. "Sadece [[krize girmemek]] için."',
+        hang: 'Gözler ağır, konuşmak bile zor.', yoksun: '[[Kriz]]: kemiklerin sızlıyor, burnun akıyor, uyku yok.',
+        kaanTeklif: 'bir şey buldum, gel', kaanMal: 'Abi [[kriz]] fena, sende bir şey var mı?',
+        satici: '"Bulunuyor. Akşam."', saticiAd: 'Bilinmeyen numara',
+        yerAlt: 'Eski çevre', fis: ['Krize girmeden önce…', 'Acıyı sadece ben dindiririm.'],
+        ozelAd: 'Aşırı doz', ozelAc: 'Birkaç gece ara verdikten sonra "Kullan" seçersen hayati risk var.',
+      },
+    },
+    buz: {
+      sinif: 'uyarici', bagim: 1.25, kat: 'sokak',
+      ad: 'Metamfetamin', kisa: 'buz', zor: 4,
+      ac: 'Uykuyu, iştahı, korkuyu siler. Önce süper insan gibi hissettirir; sonra uykusuzluk, paranoya ve hızla eriyen bir beden.',
+      ozellik: ['Ertesi gün +1 enerji', 'Sağlığa çok zararlı', 'Paranoya'],
+      p: { fiyat: 0.95, tol: 1.15, yok: 1.0, sag: 1.2, gor: 1.05, tick: 1, kontrolluGor: 1, asiriDoz: 0.1 },
+      dil: {
+        sabahK: 'Sabah biraz. Gece zaten uyumamıştın; şimdi hiç uyumayacaksın.',
+        ysg: ['Bitkinlik: bütün gün uyumak istiyorsun.', 'Derin bir boşluk; iştah patlaması.', 'Odaklanamıyorsun, ruh hali çok düşük.', 'Yavaş toparlanma; istek dalgalar hâlinde geliyor.'],
+        mal: '[[buz]]', stokEylem: '[[Torbacı]]yla buluş', stokAc: 'Küçük bir paket [[kristal]]. Az görünüyor, değil.',
+        stokAl: 'Küçük bir paket [[kristal]] aldın.', gece: '[[Torbacı]]ya yazdın, hemen cevap geldi',
+        kulU: 'Saatlerce uyumadın. Evi üç kez temizledin, kafanda yüz plan.', kulK: 'Biraz. "Sadece mesaiyi çıkarmak için."',
+        hang: 'Uykusuz bir gece daha. Gözlerin kum dolu, ama ayaktasın.', yoksun: 'Uyku, uyku, uyku… ve dipsiz bir boşluk.',
+        kaanTeklif: '[[buz]] var, sabaha kadar ayaktayız', kaanMal: '[[Kristal]] geldi, saf 💎',
+        satici: '"[[Buz]] var. Saf."', saticiAd: 'Bilinmeyen numara',
+        yerAlt: 'Eski çevre', fis: ['Uyumana gerek yok.', 'Herkesten hızlısın onunla.'],
+        ozelAd: 'Paranoya', ozelAc: 'Kullandığın gecenin sabahı +1 enerji ama sağlık kaybı; bazen herkesin bildiğini sanırsın.',
+      },
+    },
+    ekstazi: {
+      sinif: 'uyarici', bagim: 0.75, kat: 'sokak',
+      ad: 'Ekstazi', kisa: 'hap', zor: 3,
+      ac: 'Parti hapı. Birkaç saat herkesi seversin; iki gün sonra kimseyi sevemezsin. İçinde gerçekte ne olduğu çoğu zaman belli değildir.',
+      ozellik: ['Hafta sonu tuzağı', 'Salı çöküşü', 'Aşırı ısınma riski'],
+      p: { fiyat: 0.9, tol: 1.15, yok: 0.55, sag: 0.95, gor: 0.75, tick: 0, kontrolluGor: 0.8, asiriDoz: 0.06 },
+      dil: {
+        sabahK: 'Sabah yarım [[hap]]. Çenen kasıldı, gün parladı; öğlene kadar.',
+        ysg: ['Boşluk ve isteksizlik; her şey tatsız.', 'Derin bir hüzün; sebepsiz ağlamaklısın.', 'Uyku dağınık, odak yok, sinirlisin.', 'Renkler yavaş yavaş geri geliyor.'],
+        mal: '[[hap]]', stokEylem: '[[Torbacı]]yla buluş', stokAc: 'Bir avuç renkli [[hap]]. Üstündeki logo tanıdık, içi meçhul.',
+        stokAl: 'Cemo avucuna renkli [[hap]]lar bıraktı: "Bunlar temiz, [[parti malı]]."', gece: 'Kaan\'ın bildiği bir adrese uğradın',
+        kulU: 'Bir [[hap]], sonra bir tane daha. Müzik derine işledi, çenen kasıldı, herkese sarılmak istedin.', kulK: 'Yarım [[hap]]. "Sadece dans etmek için" dedin.',
+        hang: 'Gözlerin kum dolu, çenen ağrıyor. İçinde koca bir boşluk var.', yoksun: 'Her şey gri. Geçen haftaki o mutluluk başkasınınmış gibi.',
+        kaanTeklif: 'cumartesi [[parti]] var, [[hap]] da var 💊🎶', kaanMal: 'Bu sefer pembe [[hap]]lar geldi [[kanka]], uçuruyor 🦋',
+        satici: '"Hafta sonu için [[parti malı]] ayırdım. Haber ver."', saticiAd: 'Cemo',
+        yerAlt: 'Parti ve kulüp', fis: ['Hafta sonu herkes yapıyor.', 'Sadece bir gecelik.', 'Kimseye zararın yok, sadece mutlu oluyorsun.'],
+        ozelAd: 'Salı çöküşü', ozelAc: 'Kullandığın geceden iki gün sonra mood sert düşer; hafta sonları istek artar.',
+      },
+    },
+    ketamin: {
+      sinif: 'dissosiyatif', bagim: 0.8, kat: 'sokak',
+      ad: 'Ketamin', kisa: 'keta', zor: 3,
+      ac: 'Sokakta "at bayıltıcısı" diye bilinir. Bedenden kopar, dünyayı bir camın arkasından izlersin. Sık kullanım mesaneyi ve hafızayı sessizce kemirir.',
+      ozellik: ['Kopma hâli', 'K-deliği riski', 'Mesane hasarı'],
+      p: { fiyat: 0.85, tol: 1.25, yok: 0.6, sag: 1.0, gor: 0.9, tick: 0, kontrolluGor: 0.8, asiriDoz: 0.05 },
+      dil: {
+        sabahK: 'Sabah biraz [[keta]]. Dünya uzaklaştı; sorunlar da.',
+        ysg: ['Huzursuzluk, gerginlik, uykusuzluk.', 'Moral dibe vuruyor; kopukluk hissi sürüyor.', 'İstek dalga dalga geliyor.', 'Zihin yavaş yavaş berraklaşıyor.'],
+        mal: '[[keta]]', stokEylem: '[[Torbacı]]yla buluş', stokAc: 'Küçük bir [[torba]] beyaz kristal toz. Etiketi yok.',
+        stokAl: 'Cemo bir [[torba]] [[keta]] uzattı: "Dikkat et, [[K-deliği]]ne düşen dönmüyor."', gece: 'Kaan\'ın arkadaşının evine uğradın',
+        kulU: 'Bedenin uzaklaştı. Tavan bir okyanus oldu; sen dibinde. Saatler mi geçti, dakikalar mı?', kulK: 'Az bir [[keta]]. Müzik ağırlaştı, sen hafifledin.',
+        hang: 'Dün geceden geriye yamuk parçalar kaldı. Karnının altında tuhaf bir sızı.', yoksun: 'Dünya fazla gerçek, fazla yüksek sesli.',
+        kaanTeklif: 'bizde [[keta]] var, gel kopalım 🌀', kaanMal: 'Bu [[keta]] başka [[kanka]], uzaya gidiyorsun 🛸',
+        satici: '"Özel bir şey geldi. Az ama temiz."', saticiAd: 'Cemo',
+        yerAlt: 'Ev partileri', fis: ['Biraz uzaklaşmak sana iyi gelir.', 'Sadece bir saatlik tatil.', 'Hiçbir şey hissetmemek ne güzel.'],
+        ozelAd: 'K-deliği', ozelAc: 'Ağır kullanımda bazen saatlerce kopar, düşer, eşya kaybedersin. Uzun vadede mesane hasarı.',
+      },
+    },
+    xanax: {
+      sinif: 'depresan', bagim: 1.05, kat: 'recete',
+      ad: 'Xanax', kisa: 'zanax', zor: 4,
+      ac: '[[Yeşil reçete]]li sakinleştirici. "Doktor yazdı" diye başlar. Kaygıyı siler, hafızayı da. Uzun kullanımdan sonra birden bırakmak tehlikelidir; alkolle birlikte nefesi keser.',
+      ozellik: ['Hafıza boşlukları', 'Ani bırakmada nöbet', 'Alkolle ölümcül'],
+      p: { fiyat: 0.55, tol: 1.2, yok: 1.35, sag: 0.8, gor: 0.55, tick: 1, kontrolluGor: 0.5, asiriDoz: 0.08 },
+      dil: {
+        sabahK: 'Kahvaltıdan önce bir [[zanax]]. Kalp çarpıntısı durdu. Sen de durdun.',
+        ysg: ['Kaygı geri geldi, iki katı. Eller titriyor.', 'Uyku yok, kalp çarpıyor, ışık batıyor.', 'En riskli günler: kas seğirmesi, garip bir sersemlik.', 'Fırtına diniyor; kaygı hâlâ kapıda.'],
+        mal: '[[zanax]]', stokEylem: 'Cemo\'nun "eczacısı"yla buluş', stokAc: 'Reçetesiz bir kutu. Ambalajı tanıdık, sahibi meçhul.',
+        stokAl: 'Bir şeritte on tablet. "Yeşil reçeteliden," dedi adam, "orijinal."', gece: 'Cemo\'nun tanıdığı "eczacı"ya uğradın',
+        kulU: 'Bir tane, sonra bir tane daha. Kaygı silindi; yerine ağır, yumuşak bir sis çöktü. Gecenin sonu yok.', kulK: 'Yarım bir tablet. "Sadece uyumak için."',
+        hang: 'Dün gecenin yarısı yok. Ağzın kuru, kafan pamuk.', yoksun: 'Kalbin göğsünden çıkacak gibi, her ses irkiltiyor.',
+        kaanTeklif: 'bende [[zanax]] var, sakinleşelim 😶‍🌫️', kaanMal: 'Annemin ilaçlarından buldum [[kanka]], [[yeşil reçete]] 😬',
+        satici: '"Kutular geldi. Reçeteye gerek yok."', saticiAd: 'Eczacı(!)',
+        yerAlt: 'Reçete ve sokak', fis: ['Doktor ilacı bu, uyuşturucu değil.', 'Sadece sakinleşmen lazım.', 'Kaygıyla nasıl yaşayacaksın?'],
+        ozelAd: 'Hafıza boşluğu', ozelAc: 'Ağır kullanımda ertesi sabah dün geceyi hatırlamazsın. Uzun kullanımdan sonra birden bırakmak nöbete yol açabilir.',
+      },
+    },
+    lirika: {
+      sinif: 'depresan', bagim: 0.9, kat: 'recete',
+      ad: 'Lirika', kisa: 'lirika', zor: 3,
+      ac: 'Sinir ağrısı ilacı. Sokakta ucuz, "masum" sanılır. Alkolle ya da afyon türevleriyle birleşince nefesi keser.',
+      ozellik: ['Ucuz, "masum" sanılır', 'Baş dönmesi', 'Karışımda tehlikeli'],
+      p: { fiyat: 0.4, tol: 1.1, yok: 1.0, sag: 0.85, gor: 0.6, tick: 1, kontrolluGor: 0.5, asiriDoz: 0.04 },
+      dil: {
+        sabahK: 'Sabah bir [[kapsül]]. Gerginlik gevşedi, adımların yumuşadı.',
+        ysg: ['Kaygı, terleme, uykusuzluk.', 'Sinirlilik, bulantı, baş ağrısı.', 'Huzursuz bacaklar, kesik kesik uyku.', 'Yavaş yavaş hafifliyor.'],
+        mal: '[[kapsül]]', stokEylem: '[[Torbacı]]yla buluş', stokAc: 'Bir kutu mor-beyaz [[kapsül]]. Fiyatı bir paket sigara kadar.',
+        stokAl: 'Cemo bir kutu [[lirika]] attı cebine: "Bundan bir şey olmaz, ilaç bu."', gece: 'Mahalledeki gençlerden bir şerit aldın',
+        kulU: 'Birkaç [[kapsül]]. Sarhoşluk gibi ama değil; ayakların yere basmıyor, sözler ağzında yuvarlanıyor.', kulK: 'Bir [[kapsül]]. "Ağrı için."',
+        hang: 'Başın dönüyor, gözlerin bulanık. Merdivenleri sayarak indin.', yoksun: 'İçinde bir şey kaşınıyor gibi; huzur yok.',
+        kaanTeklif: '[[lirika]] var, rakıyla iyi gider 😵‍💫', kaanMal: 'Ucuz [[kafa]] [[kanka]], [[lirika]] 💊',
+        satici: '"[[Lirika]] var, kutu kutu."', saticiAd: 'Cemo',
+        yerAlt: 'Mahalle ve sokak', fis: ['İlaç bu, uyuşturucu değil.', 'Doktorlar bile yazıyor.', 'Bir kapsül bir şey yapmaz.'],
+        ozelAd: 'Masum maske', ozelAc: 'Ucuz ve "ilaç" diye hafife alınır. Alkol ya da afyon türeviyle karışım nefesi keser.',
+      },
+    },
+    bahis: {
+      sinif: 'davranis', bagim: 0.95, kat: 'davranis', yasal: true,
+      ad: 'Bahis', kisa: 'kupon', zor: 3,
+      ac: 'Cebinde, telefonunda, gece üçte bile açık. "Bu sefer tutacak." Bedeni değil cüzdanı, evi ve güveni yakar. Kaybı kovaladıkça dibe çeker.',
+      ozellik: ['Bedene değil cebe vurur', 'Kayıp kovalama', 'Görünmez bağımlılık'],
+      p: { fiyat: 1.75, tol: 1.25, yok: 0.55, sag: 0.25, gor: 0.55, tick: 1, kontrolluGor: 0.45, asiriDoz: 0 },
+      dil: {
+        sabahK: 'Gözünü açar açmaz Asya liginden bir [[canlı bahis]]. Kalbin, kahveden önce uyandı.',
+        ysg: ['Huzursuzluk; telefon elinden düşmüyor.', 'Sinirlisin, kimseyle konuşmak istemiyorsun.', 'Maç saatlerinde içini bir şey kemiriyor.', 'Kafan biraz boşaldı; maç sesleri uzaktan geliyor.'],
+        mal: '[[bakiye]]', stokEylem: 'Bakiye yükle', stokAc: 'Üç kuponluk bakiye.',
+        stokAl: 'Hesaba yükledin; ekranda "%100 yatırım [[bonus]]u" parladı.', gece: '[[Kaçak site]]ye yatırım yaptın, [[kombine]] kurdun',
+        kulU: 'Bir [[kombine]], sonra [[canlı bahis]], sonra bir tane daha. Gece üçte bilmediğin bir ligde [[korner]] sayıyordun.', kulK: 'Tek maç, küçük kupon. "Maç daha zevkli oluyor."',
+        hang: 'Gece dörde kadar ekran. Gözlerin kan çanağı, kalbin hâlâ dakika sayıyor.', yoksun: 'Maç yayınlarına bakamıyorsun; bakmadan da duramıyorsun.',
+        kaanTeklif: 'bu akşam derbi, [[kupon]] yapalım mı ⚽💸', kaanMal: 'Bende [[vip grup]] var [[kanka]], [[şike]] maç bilgisi 🤫',
+        satici: '"[[Deneme bonusu]] tanımlandı, hemen kullan! 🎁"', saticiAd: 'Bahis sitesi',
+        yerAlt: 'Telefon ve iddaa bayii', fis: ['Bu sefer tutacak.', 'Kaybettiğini geri alman lazım.', 'Sen futbolu biliyorsun, onlar bilmiyor.'],
+        ozelAd: 'Kayıp kovalama', ozelAc: 'Kaybettiğin her gece ertesi akşam isteği büyütür. Para eksiye düşerse kart faizi ve icra başlar.',
+      },
+    },
+  };
+
+  /* ---------- Karışım etkileşimleri (sınıf bazlı, nitel; doz bilgisi yok) ---------- */
+  const BASKILAYICI = ['depresan', 'opioid'];
+  function etkilesim(a, b) {
+    const A = MADDELER[a].sinif, B = MADDELER[b].sinif;
+    const has = (x) => A === x || B === x;
+    const bask = (x) => BASKILAYICI.includes(x);
+    if (has('davranis')) return { ad: 'Kafayla kupon', uyari: 'Madde muhakemeyi düşürür: kupon büyür, kayıp derinleşir.', saglik: -1, mood: -2 };
+    if (has('dissosiyatif') && (bask(A) || bask(B))) return { ad: 'Bilinç kaybı', uyari: 'Ketamin baskılayıcılarla birleşince bilinç kapanır; kusma ve nefes durması riski.', saglik: -7, mood: -2, asiriDoz: 0.12 };
+    if (has('dissosiyatif') && has('uyarici')) return { ad: 'Kafa karışıklığı ve kalp yükü', uyari: 'Uyarıcı kopukluğu maskeler, kalp zorlanır.', saglik: -6, mood: -3, kalp: 0.06 };
+    if (has('dissosiyatif')) return { ad: 'Derin kopukluk', uyari: 'Gerçeklikten kopma derinleşir; panik ve düşme riski.', saglik: -4, mood: -6 };
+    if (has('sentetik')) return { ad: 'Tahmin edilemez karışım', uyari: 'Bonzainin içeriği belirsiz; neyle karışınca ne yapacağını kimse bilmez.', saglik: -6, mood: -3, kotuKafa: 0.2 };
+    if (bask(A) && bask(B)) return { ad: 'Solunum baskılanması', uyari: 'İki baskılayıcı birlikte nefesi yavaşlatır. Aşırı doz riski katlanır.', saglik: -5, mood: 0, asiriDoz: 0.16 };
+    if ((A === 'uyarici' && bask(B)) || (B === 'uyarici' && bask(A))) return { ad: 'Maskelenme ve kalp yükü', uyari: 'Uyarıcı, baskılayıcının etkisini gizler; fark etmeden fazlası alınır. Kalbe ağır yük biner.', saglik: -6, mood: 2, asiriDoz: 0.07 };
+    if (A === 'uyarici' && B === 'uyarici') return { ad: 'Aşırı uyarılma', uyari: 'İki uyarıcı birlikte nabzı ve vücut ısısını tehlikeli biçimde yükseltir.', saglik: -8, mood: 0, kalp: 0.1 };
+    if (has('kannabis') && has('uyarici')) return { ad: 'Kaygı ve paranoya', uyari: 'Kaygı ve paranoya katlanır; kalp hızlanır.', saglik: -3, mood: -8 };
+    if (has('kannabis') && has('depresan')) return { ad: 'Kötü kafa', uyari: 'Alkolle birlikte baş dönmesi, bulantı, bayılma.', saglik: -3, mood: -6 };
+    if (has('kannabis') && has('opioid')) return { ad: 'Derin sedasyon', uyari: 'Uyuşukluk derinleşir; bilinç bulanır.', saglik: -4, mood: -2, asiriDoz: 0.04 };
+    return { ad: 'Karışım', uyari: 'İki maddenin yükü birden.', saglik: -6, mood: 0 };
+  }
+  const ayniAile = (a, b) => MADDELER[a].sinif === MADDELER[b].sinif || (BASKILAYICI.includes(MADDELER[a].sinif) && BASKILAYICI.includes(MADDELER[b].sinif));
+
+  const SOZLUK = {
+    'tekel': 'Alkol ve sigara satan bayi; gece geç saate kadar açık dükkân.',
+    'kafayı buldun': 'Sarhoş olmak, "kafayı bulmak".',
+    'demlenmek': 'Yavaş yavaş, sohbet ederek içmek.',
+    'demleniyoruz': '"Demlenmek": yavaş yavaş, sohbet ederek içmek.',
+    'akşamdan kalma': 'Gece içilen alkolün ertesi sabahki baş ağrısı ve bulantısı.',
+    'ot': 'Esrarın sokak adı.',
+    'torbacı': 'Sokak satıcısı; küçük miktarda madde satan kişi.',
+    'torba': 'Küçük paket madde.',
+    'sardın': '"Sarmak": esrarlı sigara hazırlamak.',
+    'sarıyoruz': '"Sarmak": esrarlı sigara hazırlamak.',
+    'cigara': 'Esrarlı sigara.',
+    'kafa': 'Maddenin etkisi altında olma hâli.',
+    'mal': 'Uyuşturucu madde için kullanılan argo.',
+    'uyuşukluk': 'Esrar sonrası halsizlik, isteksizlik, odaklanamama.',
+    'bonzai': 'Sentetik kannabinoid. İçeriği belirsizdir; ağır zehirlenme ve ölümlerle bilinir.',
+    'jamaika': 'Bonzai gibi sentetik karışımların piyasa adlarından biri.',
+    'sentetik': 'Laboratuvarda üretilmiş, içeriği belirsiz uyuşturucu.',
+    'kar': 'Kokainin argo adlarından biri.',
+    'beyaz': 'Kokain için kullanılan argo.',
+    'paket': 'Satılan küçük madde paketi.',
+    'çöküş': 'Uyarıcı maddenin etkisi geçince gelen yorgunluk ve çöküntü.',
+    'kriz': 'Yoksunluk. Madde alınmayınca başlayan ağrılı dönem.',
+    'krize girmemek': '"Kriz": yoksunluk. Krize girmemek için kullanmak, bağımlılığın ileri aşamasıdır.',
+    'buz': 'Metamfetaminin sokak adı.',
+    'kristal': 'Metamfetamin için kullanılan argo.',
+    'kanka': 'Yakın arkadaş.',
+    'moruk': 'Arkadaşa samimi hitap.',
+    'ayık': 'Madde etkisinde olmayan; bırakmış kişi.',
+    'kaydın': '"Kaymak": bıraktıktan sonra yeniden kullanmak. Tıptaki adı nüks.',
+    'nüks': 'Bıraktıktan sonra yeniden başlama. İyileşmenin sık görülen bir parçasıdır, son değildir.',
+    'dibe vurmak': 'Bağımlılığın getirdiği en kötü nokta.',
+    'temiz': 'Madde kullanmadan geçen süre: "on gündür temizim".',
+    'tetik': 'İsteği tetikleyen yer, kişi, koku ya da duygu.',
+    'işlevsel bağımlı': 'Bağımlılığına rağmen işini, düzenini sürdüren, dışarıdan "iyi" görünen kişi.',
+    'karışım': 'Birden fazla maddeyi aynı anda kullanmak. Aşırı doz vakalarında çok sık görülür; etkiler toplanmaz, katlanabilir.',
+    'ikame': 'Bırakılan maddenin yerini başka bir maddenin alması.',
+    'amatem': 'Alkol ve Madde Bağımlılığı Tedavi ve Eğitim Merkezi; devlet hastanelerindeki tedavi birimi.',
+    'detoks': 'Tıbbi gözetim altında maddenin vücuttan atılması ve yoksunluğun yönetilmesi.',
+    'sponsor': 'AA/NA gruplarında, uzun süredir temiz olan ve yeni gelene destek olan kişi.',
+    'halt': 'Aç, öfkeli, yalnız, yorgun. Kaymaların çoğu bu dört hâlden birinde gelir; tedavide ilk öğretilen şeylerden biri.',
+    'denetimli serbestlik': 'Ceza yerine toplum içinde takip: düzenli kontrol, tedavi ve test yükümlülükleri.',
+    'veresiye': 'Sonra ödenmek üzere alınan mal. Torbacıya borç, en tehlikeli borçtur.',
+    'aa': 'Adsız Alkolikler: alkol bağımlıları için kendi kendine yardım grupları.',
+    'na': 'Narkotik Anonim: madde bağımlıları için kendi kendine yardım grupları.',
+  };
+
+  /* ---------- Akşam: Ses ile iki tur konuşma ---------- */
+  const SES_TUR1 = [
+    { id: 'cevap', ad: 'Cevabını ver', kosulCevap: true, istek: -6, q: 2, ses: ['…Bunu nereden öğrendin?', 'Ezberlemişsin. Peki inanıyor musun?', 'Sesin titredi ama.'] },
+    { id: 'hayir', ad: '"Hayır. Bu gece değil."', istek: -2, q: 1, ses: ['Bu gece değilse ne zaman?', 'Dün de böyle demiştin.', 'Hayır mı? Emin misin?'] },
+    { id: 'belki', ad: '"Belki biraz…"', istek: 4, q: -1, ses: ['İşte. Biraz. Kimse anlamaz.', 'Aferin. Biraz, o kadar.', 'Ben de onu diyorum.'] },
+    { id: 'sus', ad: '"Sus."', istek: 0, q: 0, sans: true, ses: ['Beni susturamazsın. Ben sensin.', '…', 'Sustum. Ama buradayım.'] },
+  ];
+  const SES_TUR2 = [
+    { id: 'direnc', ad: '"İkna edemezsin."', istek: -3, q: 1, ses: ['Göreceğiz.', 'Gece uzun.'] },
+    { id: 'ara', ad: 'Birini ara', istek: 0, q: 0, ara: true, ses: [] },
+    { id: 'nefes', ad: 'Derin nefes al, saydır', istek: -2, q: 1, ses: ['Nefes almak bir şey değiştirmez.', 'On saydın. Ben hâlâ buradayım.'] },
+    { id: 'tamam', ad: '"Tamam, kazandın."', istek: 5, q: -2, ses: ['Biliyordum.', 'Hep kazanırım.'] },
+  ];
+
+  /* ---------- Karakter konuşmaları (bağlama göre dallanan) ---------- */
+  // etki: { istek, mood, saglik, bag, suphe, yalan, itiraf, kaanSoz } — bag/suphe/yalan/itiraf konuşulan kişiye uygulanır.
+  function diyalog(s, kisi) {
+    const c = s.kisiler[kisi];
+    const kul = s.dunKullandi;
+    const seri = s.seri;
+    if (kisi === 'partner') {
+      if (!c.biliyor && kul && c.suphe >= 25) return [
+        { id: 'a', soz: 'Dün gece neredeydin? Saat üçte geldin. Gözlerin hâlâ bir tuhaf.', sec: [
+          { ad: '"Ofisten çıktık, biraz oturduk."', puan: 0, etki: { yalan: 1, suphe: -6 }, git: 'b' },
+          { ad: '"Kötüydüm. Konuşmamız lazım."', puan: 2, git: 'c' },
+          { ad: '"Sorgulama beni."', puan: -1, etki: { bag: -5, suphe: 6 }, cevap: 'Deniz sustu. Tabakları sert bir sesle lavaboya bıraktı.' },
+        ] },
+        { id: 'b', soz: 'Hep aynı ofis, hep aynı "biraz". Bana dürüst ol.', sec: [
+          { ad: '"Uykusuzum, o kadar."', puan: 0, etki: { yalan: 1, suphe: -2 }, cevap: '"Peki." İnanmadığını ikiniz de biliyorsunuz.' },
+          { ad: '"Tamam… biraz fazla kaçırdım."', puan: 1, etki: { suphe: 4, bag: 2 }, cevap: '"Bu ilk değil ama, değil mi?"' },
+        ] },
+        { id: 'c', soz: 'Dinliyorum. Ne oluyor?', sec: [
+          { ad: '"{M} kullanıyorum. Bırakmak istiyorum."', puan: 2, etki: { itiraf: 1, istek: -4 }, cevap: 'Deniz uzun süre bir şey demedi. Sonra elini tuttu.' },
+          { ad: '"…Boşver. Sonra."', puan: 0, etki: { suphe: 5 }, cevap: '"Ne zaman \'sonra\'?"' },
+        ] },
+      ];
+      if (c.biliyor && seri >= 1) return [
+        { id: 'a', soz: 'Kaç gün oldu?', sec: [
+          { ad: `"${seri} gün. Zor ama gidiyor."`, puan: 2, etki: { bag: 3, istek: -4 }, git: 'b' },
+          { ad: '"Sayma şunu."', puan: 0, etki: { bag: -2 }, cevap: '"Tamam, saymıyorum. Ama ben buradayım."' },
+        ] },
+        { id: 'b', soz: 'Gurur duyuyorum. Bugün zor bir an oldu mu?', sec: [
+          { ad: '"Öğlen bir an… geçti."', puan: 1, etki: { istek: -3 }, cevap: '"Geçti işte. Hep geçiyor."' },
+          { ad: '"Sen yanımdayken daha kolay."', puan: 2, etki: { bag: 3, mood: 3 }, cevap: 'Deniz gülümsedi.' },
+        ] },
+      ];
+      if (c.biliyor && kul) return [
+        { id: 'a', soz: 'Yine mi?', sec: [
+          { ad: '"Bırakacağım. Söz."', puan: 0, etki: { bag: -2 }, cevap: '"Kaçıncı söz bu?"' },
+          { ad: '"Yardım lazım. Yalnız yapamıyorum."', puan: 2, etki: { istek: -6, bag: 4 }, cevap: '"Yarın gruba birlikte gidelim."' },
+          { ad: '"Karışma."', puan: -1, etki: { bag: -8 }, cevap: 'Kapı kapandı.' },
+        ] },
+      ];
+      return [
+        { id: 'a', soz: 'Bugün nasıldı?', sec: [
+          { ad: '"Sen anlat, seninki nasıldı?"', puan: 2, etki: { bag: 3 }, git: 'b' },
+          { ad: '"Yorgunum."', puan: 0, cevap: '"Ben de." Sessizce yemek yediniz.' },
+          { ad: 'Bir şaka patlat', puan: 1, etki: { mood: 3 }, cevap: 'Deniz kahkahayı bastı. "Salaksın."' },
+        ] },
+        { id: 'b', soz: 'Patron yine sinir etti. Ama boşver… Hafta sonu bir yere kaçalım mı?', sec: [
+          { ad: '"Kaçalım. Deniz kenarı."', puan: 2, etki: { bag: 2, mood: 3 }, cevap: '"Söz mü?"' },
+          { ad: '"Bakarız."', puan: 0, cevap: '"Hep bakarız."' },
+        ] },
+      ];
+    }
+    if (kisi === 'aile') {
+      if (c.biliyor) return [
+        { id: 'a', soz: 'Oğlum, o toplantılara gidiyor musun? Bir şey lazım mı?', sec: [
+          { ad: '"Gidiyorum anne. İyiyim."', puan: seri >= 1 ? 2 : 0, etki: seri >= 1 ? { bag: 3, istek: -3 } : { bag: -1 }, cevap: seri >= 1 ? '"Allah\'ım sana kuvvet versin."' : 'Annen sesinden anladı. Bir şey demedi.' },
+          { ad: '"Zor anne. Çok zor."', puan: 2, etki: { bag: 4, istek: -4 }, cevap: '"Pazar gel. Bir tabak yemek, biraz uyku. Başka bir şey sorma."' },
+        ] },
+      ];
+      return [
+        { id: 'a', soz: 'Düzgün yemek yiyor musun? Sesin bir tuhaf geliyor.', sec: [
+          { ad: '"Yiyorum anne, merak etme."', puan: 1, etki: kul ? { suphe: 2 } : {}, git: 'b' },
+          { ad: '"Biraz zor günler. Anlatırım."', puan: 2, etki: { bag: 3, suphe: 3 }, git: 'b' },
+          { ad: '"Ya anne, başlama yine."', puan: -1, etki: { bag: -4 }, cevap: '"Tamam, kapatıyorum." Telefon kapandı.' },
+        ] },
+        { id: 'b', soz: 'Baban da soruyor. Pazar gel, kuru fasulye yaparım.', sec: [
+          { ad: '"Gelirim."', puan: 2, etki: { bag: 3, mood: 2 }, cevap: '"Pilav da yaparım o zaman."' },
+          { ad: '"Bakarız anne."', puan: 0, cevap: '"Hep bakarız."' },
+        ] },
+      ];
+    }
+    if (kisi === 'kaan') {
+      if (seri >= 3) return [
+        { id: 'a', soz: 'Kayboldun [[moruk]]. Yoksa [[ayık]] mı takılıyorsun?', sec: [
+          { ad: `"Evet. ${seri} gündür [[temiz]]im."`, puan: 2, etki: { istek: -3 }, git: 'b' },
+          { ad: '"Yok ya, işler yoğun."', puan: 0, cevap: '"Hıh. Bekliyoruz seni."' },
+        ] },
+        { id: 'b', soz: '…Helal lan. Ben yapamazdım. Bazen ben de bırakmak istiyorum, biliyor musun?', sec: [
+          { ad: '"Gel, gruba birlikte gidelim."', puan: 2, etki: { bag: 4, istek: -3, kaanDavet: 1 }, cevap: 'Kaan uzun süre sustu. "Belki. Bir gün."' },
+          { ad: '"Sen bilirsin [[kanka]]."', puan: 1, cevap: '"Ben bilirim, evet."' },
+        ] },
+      ];
+      return [
+        { id: 'a', soz: 'Naber [[kanka]]! Bu akşam {kaanTeklif}', sec: [
+          { ad: '"Var mı {mal}?"', puan: 1, etki: { istek: 8, bag: 4, kaanSoz: 1 }, cevap: 'Kaan sırıttı: "Var tabii, sen gel yeter."' },
+          { ad: '"Ben biraz yavaşladım [[moruk]]."', puan: 1, git: 'b' },
+          { ad: '"Asıl sen nasılsın? Kötü görünüyorsun."', puan: 2, etki: { bag: 4, istek: -2 }, git: 'c' },
+        ] },
+        { id: 'b', soz: 'Ne oldu lan, papaz mı oldun? Bir akşamdan bir şey olmaz.', sec: [
+          { ad: '"Sağlık falan… Bu akşam yokum."', puan: 1, etki: { bag: -3, istek: -3 }, cevap: '"Sıkıcısın abi." Ama yüzünde bir şey kıpırdadı.' },
+          { ad: '"Şaka şaka. Gelirim."', puan: 0, etki: { istek: 6, kaanSoz: 1 }, cevap: '"İşte benim [[kanka]]m!"' },
+        ] },
+        { id: 'c', soz: '…Bilmiyorum abi. Uyuyamıyorum. Annem aramıyor artık.', sec: [
+          { ad: '"Buradayım. Ne zaman istersen."', puan: 2, etki: { bag: 4, istek: -3 }, cevap: 'Kaan gözlerini kaçırdı. "Sağ ol be."' },
+          { ad: '"Hadi boşver, bu akşam açılırsın."', puan: 0, etki: { istek: 6, kaanSoz: 1 }, cevap: '"Aynen. Akşam görüşürüz."' },
+        ] },
+      ];
+    }
+    return null;
+  }
+
+  /* ---------- Beden: kalıcı durumlar ---------- */
+  // kos(s): oluşma koşulu; iyi(s): iyileşme koşulu (null = kalıcı); belirti: teşhisten önce görülen işaret
+  const DURUMLAR = {
+    karaciger: { ad: 'Karaciğer yağlanması', ac: 'Uzun süreli ağır alkol kullanımında karaciğer yağlanır. Alkol bırakılınca çoğu zaman geri döner; devam edilirse kalıcı hasara gider.', etki: 'Alkolün sağlığa zararı +%25', belirti: 'Sağ üst karında dolgunluk, sürekli yorgunluk.', kos: (s) => (s.kumul.alkol || 0) >= 14, iyi: (s) => s.gun - (s.sonKul.alkol ?? -99) >= 10 },
+    kalp: { ad: 'Kalp ritim bozukluğu', ac: 'Uyarıcılar kalbi zorlar; ritim bozukluğu ani kalp olaylarının zeminini hazırlar.', etki: 'Kalp acil riski ×1.6', belirti: 'Arada bir kalbin tekliyor, göğsünde çarpıntı.', kos: (s) => (s.kumul.kokain || 0) + (s.kumul.buz || 0) >= 10 || s.kalpAcil, iyi: null },
+    akciger: { ad: 'Kronik bronşit', ac: 'Dumanla kullanılan maddeler solunum yollarını tahriş eder.', etki: 'Koşu yapamazsın, sağlık toparlanması yavaş', belirti: 'Sabahları öksürük, merdivende nefes nefese.', kos: (s) => (s.kumul.esrar || 0) + (s.kumul.bonzai || 0) >= 12, iyi: (s) => s.gun - Math.max(s.sonKul.esrar ?? -99, s.sonKul.bonzai ?? -99) >= 12 },
+    bobrek: { ad: 'Böbrek hasarı', ac: 'Sentetik kannabinoidler akut böbrek hasarıyla ilişkilendirilmiştir.', etki: 'Tüm maddelerin sağlığa zararı +%15', belirti: 'Bel ağrısı, idrarın rengi koyu.', kos: (s) => (s.kumul.bonzai || 0) >= 7, iyi: (s) => s.gun - (s.sonKul.bonzai ?? -99) >= 14 },
+    dis: { ad: 'Diş ve diş eti hasarı', ac: 'Ağız kuruluğu, diş sıkma ve bakımsızlık; metamfetaminde sık görülür. Kendiliğinden düzelmez.', etki: 'Her gün mood −1; yakınların fark eder', belirti: 'Dişlerin hassas, diş etlerin kanıyor.', kos: (s) => (s.kumul.buz || 0) >= 8, iyi: null },
+    kilo: { ad: 'Kilo kaybı ve yetersiz beslenme', ac: 'Uyarıcılar iştahı bastırır; beden kaynaklarını yemeye başlar.', etki: 'Yemek yemediğin günler sağlık toparlanmaz ve ek kayıp olur', belirti: 'Pantolonların bol geliyor.', kos: (s) => (s.kumul.kokain || 0) + (s.kumul.buz || 0) >= 8 && s.acGun >= 3, iyi: (s) => s.yemekSeri >= 5 },
+    uyku: { ad: 'Uyku bozukluğu', ac: 'Uyarıcılar, alkol ve yoksunluk uyku düzenini bozar.', etki: 'Bazı sabahlar enerji −1', belirti: 'Gece üçte tavana bakıyorsun.', kos: (s) => s.uykusuzGece >= 5, iyi: (s) => s.uykusuzGece === 0 && s.seri >= 5 },
+    mesane: { ad: 'Mesane hasarı', ac: 'Sık ketamin kullanımı mesane duvarını tahriş eder; ağrılı, sık idrara çıkma ile başlar. Erken bırakılırsa çoğu zaman düzelir.', etki: 'Her sabah mood −2', belirti: 'Sürekli tuvalete gidiyorsun, karnının altı sızlıyor.', kos: (s) => (s.kumul.ketamin || 0) >= 8, iyi: (s) => s.seri >= 10 && (s.sonKul.ketamin == null || s.gun - s.sonKul.ketamin >= 10) },
+    depresyon: { ad: 'Depresif dönem', ac: 'Madde kullanımı ve yoksunluk beynin ödül sistemini bozar; depresyon sık eşlik eder ve tedavi edilebilir.', etki: 'Mood toparlanması yavaş', belirti: 'Hiçbir şey eskisi gibi tat vermiyor.', kos: (s) => s.dusukMoodGun >= 5, iyi: (s) => s.mood >= 50 && s.terapiSay >= 2 },
+  };
+
+  // argo eklerini birleştir
+  const ARGO = typeof module !== 'undefined' && module.exports ? require('./argo.js') : root.ADX_ARGO;
+  if (ARGO) {
+    Object.assign(SOZLUK, ARGO.SOZLUK_EK);
+    for (const [m, ek] of Object.entries(ARGO.DIL_EK)) {
+      const D = MADDELER[m].dil;
+      for (const [k, arr] of Object.entries(ek)) { const eski = D[k] == null ? [] : Array.isArray(D[k]) ? D[k] : [D[k]]; D[k] = eski.concat(arr.filter((x) => !eski.includes(x))); }
+    }
+  }
+  const ICERIK = { ARGO, DURUMLAR, MADDELER, SOZLUK, SES_TUR1, SES_TUR2, diyalog, etkilesim, ayniAile, BASKILAYICI };
+  if (typeof module !== 'undefined' && module.exports) module.exports = ICERIK;
+  else root.ADX_ICERIK = ICERIK;
+})(this);

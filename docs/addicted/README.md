@@ -21,7 +21,11 @@ Real substance names and street slang appear; dosing, use methods and supply inf
 
 ## Technical
 
-- One self-contained offline HTML page (no remote scripts, styles or network calls). Source is built outside this repo into the single file.
+- One self-contained offline HTML page (no remote scripts, styles or network calls).
+- Source: `src/games/addicted/` (`src/` game modules, `build.py`, `sim/` balance simulator, `test/` fuzz and browser scripts, `araclar/` content audit and balance tools). It is excluded from `tsc` and ESLint and is never served.
+- Build: `SESSIZ=1 python3 src/games/addicted/build.py` writes `src/games/addicted/dist/index.html` (git-ignored). Check it with `cmp src/games/addicted/dist/index.html public/games/addicted/index.html`, which must print nothing. To publish a change, edit the source, build, then copy the output over the public file; never edit the public file by hand.
+- Engine checks: `node src/games/addicted/test/fuzz.js`, `node src/games/addicted/araclar/denetim.js`, `node src/games/addicted/sim/sim.js 150`. Browser scripts need Python Playwright and Chrome, and a finished build. Current ones: `test/play.py`, `v9`-`v12` (except `v9m`), `v8c`, `perf`, `araclar/tasma.py`, `araclar/rota.py`. The other `test/*.py` files target older screens, no longer finish and are kept for history.
+- Only the silent variant lives here: the vibration block of the standalone offline copy is left out of `src/live.js`, because `scripts/silence.test.mjs` bans it. `build.py` stops without `SESSIZ=1`.
 - The TarikLab build is silent: no audio and no vibration (site policy); feedback is a light screen shake.
 - Saves: `localStorage` keys `addicted_kayit_v3`, `addicted_18`, `addicted_sert`, `addicted_titresim`, `addicted_basarim`.
 - Test: `scripts/addicted.test.mjs` (offline single file, 18+ gate and support lines, no dosing quantities).
