@@ -13,11 +13,19 @@ import { m, mVar, yerel } from "./metin.js";
 
 export { haritaModuluYukle };
 
+/** Harita görünümünün anahtarları (harita-tuval.js GORUNUM_VARSAYILAN); adları sözlükte `harita.gorunum.<ad>`. */
+export const GORUNUM = Object.freeze(["kabartma", "egim", "su", "mevsim", "maket"]);
+
 /** Eski arayüzle aynı eşik: bundan dar ekranda açılışta iki payitahta ve oyuncunun yöresine yakınlaşılır. */
 const DAR_EKRAN = 900;
 
 /** Lejantta şehzadenin kısa adı (eski arayüzdeki gibi unvansız): `harita.unvanlar` sözlükte "|" ile ayrılmış unvanlardır. */
-const kisaAd = (ad) => m("harita.unvanlar").split("|").reduce((s, u) => (u ? s.replace(u, "") : s), ad).replace(/\s+/g, " ").trim();
+const kisaAd = (ad) =>
+  m("harita.unvanlar")
+    .split("|")
+    .reduce((s, u) => (u ? s.replace(u, "") : s), ad)
+    .replace(/\s+/g, " ")
+    .trim();
 
 /**
  * Harita bölmesini kurar. Dönen: { kok, kur(), guncelle(), birak() }. `kur()` bölme sayfaya eklendikten sonra çağrılır:
@@ -46,6 +54,59 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
 
   const capaBul = (secici) => kap.querySelector(secici);
 
+  // ---- Harita görünümü (üç boyut, eğim, deniz, kar, maketler): yalnız kabartma haritayı açabilen aygıtta düğmesi vardır.
+  const gorunumKutusu = h("div", { class: "v2-harita-gorunum", id: "v2-harita-gorunum", role: "group", "aria-label": m("harita.gorunumBaslik"), "data-is": "harita-gorunum", hidden: true });
+  const gorunumDugmesi = h(
+    "button",
+    {
+      type: "button",
+      class: "dgm dgm-simge",
+      "aria-label": m("harita.gorunumBaslik"),
+      "aria-expanded": "false",
+      "aria-controls": "v2-harita-gorunum",
+      "data-is": "harita-gorunum-ac",
+      hidden: true,
+      onclick: () => gorunumAc(gorunumKutusu.hidden),
+    },
+    ikon("katman"),
+  );
+  function gorunumCiz() {
+    const g = nesne?.gorunum?.();
+    gorunumDugmesi.hidden = !g?.uygun;
+    if (!g?.uygun) return;
+    if (!gorunumKutusu.firstChild)
+      doldur(
+        gorunumKutusu,
+        h("p", { class: "v2-harita-gorunum-baslik" }, m("harita.gorunumBaslik")),
+        GORUNUM.map((ad) =>
+          h(
+            "label",
+            { class: "v2-harita-gorunum-satir" },
+            h("input", { type: "checkbox", "data-ayar": ad, onchange: (e) => (nesne?.gorunumVer?.(ad, e.target.checked), gorunumCiz()) }),
+            h("span", {}, m(`harita.gorunum.${ad}`)),
+          ),
+        ),
+        h("p", { class: "v2-harita-gorunum-not" }, m("harita.gorunumNot")),
+      );
+    for (const el of gorunumKutusu.querySelectorAll("input")) {
+      el.checked = g.ayar[el.dataset.ayar];
+      el.disabled = el.dataset.ayar !== "kabartma" && !g.ayar.kabartma;
+    }
+  }
+  function gorunumAc(acik) {
+    if (acik) gorunumCiz();
+    gorunumKutusu.hidden = !acik;
+    gorunumDugmesi.setAttribute("aria-expanded", String(acik));
+  }
+  // Dışına basınca ya da Esc ile kapanır; Esc odağı düğmeye verir.
+  document.addEventListener("pointerdown", (e) => !gorunumKutusu.hidden && !gorunumKutusu.contains(e.target) && !gorunumDugmesi.contains(e.target) && gorunumAc(false), true);
+  gorunumKutusu.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    e.stopPropagation();
+    gorunumAc(false);
+    gorunumDugmesi.focus();
+  });
+
   // ---- Haritadan ordu emri: il ipucundaki düğmeler ve sağ tık. Ahdi bozan sefer ikinci onayı ister.
   const ONAY_SURESI = 5000;
   const emirOnayi = new Map(); // il → onayın bittiği an
@@ -71,11 +132,26 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       { class: "v2-harita-emirler", "data-is": "harita-emirler" },
       emirler.map((e) => {
         const ton = e.oran === null ? "" : e.oran >= 1.15 ? "iyi" : e.oran >= 0.9 ? "notr" : "kotu";
-        const ek = [e.oran !== null ? m("panel.ordu.oran", { n: sayi(e.oran) }) : null, e.kusatma ? m("panel.ordu.kusatmaGerekir") : null, e.gun ? m("harita.emir.gun", { n: sayi(e.gun) }) : null, e.yarim ? m("harita.emir.yarim") : null].filter(Boolean).join(" · ");
+        const ek = [
+          e.oran !== null ? m("panel.ordu.oran", { n: sayi(e.oran) }) : null,
+          e.kusatma ? m("panel.ordu.kusatmaGerekir") : null,
+          e.gun ? m("harita.emir.gun", { n: sayi(e.gun) }) : null,
+          e.yarim ? m("harita.emir.yarim") : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
         return h(
           "button",
-          { type: "button", class: ["dgm", e.tip === "sefer" ? "dgm-birincil" : "", "v2-harita-emir"], "data-is": "harita-emir", "data-tip": e.tip, "data-ton": ton, "data-onay": onayda && e.ahitBozar ? "1" : null, onclick: () => emirVer(id, e) },
-          h("span", { class: "v2-harita-emir-ad" }, onayda && e.ahitBozar ? m("panel.ordu.ahitOnay") : e.metin ?? m(`harita.emir.${e.tip}`)),
+          {
+            type: "button",
+            class: ["dgm", e.tip === "sefer" ? "dgm-birincil" : "", "v2-harita-emir"],
+            "data-is": "harita-emir",
+            "data-tip": e.tip,
+            "data-ton": ton,
+            "data-onay": onayda && e.ahitBozar ? "1" : null,
+            onclick: () => emirVer(id, e),
+          },
+          h("span", { class: "v2-harita-emir-ad" }, onayda && e.ahitBozar ? m("panel.ordu.ahitOnay") : (e.metin ?? m(`harita.emir.${e.tip}`))),
           ek ? h("span", { class: "v2-harita-emir-ek sayi" }, ek) : null,
           e.yipranma ? h("span", { class: "v2-harita-emir-uyari sayi" }, m("harita.emir.yipranma", { n: sayi(e.yipranma) })) : null,
           e.ahitBozar ? h("span", { class: "v2-harita-emir-uyari" }, m("panel.ordu.ahitBozar", { kardes: e.ahitBozar.kardesAd, hanedan: sayi(e.ahitBozar.hanedan), ulema: sayi(e.ahitBozar.ulema) })) : null,
@@ -154,6 +230,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     ipucuGoster,
     ipucuBirak,
     ipucuSabitle: ipucuAc,
+    gorunumDegisti: () => gorunumCiz(),
   };
 
   // Kip adları ve açıklamaları haritanın kendi listesinden (Türkçe) gelir; sözlükte karşılığı olan dilde o yazılır.
@@ -209,7 +286,12 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       doldur(
         lejant,
         g.sehzadeler.map((z) =>
-          h("span", { class: ["v2-harita-lejant-kalem", z.hayatta ? "" : "v2-harita-lejant-olu"] }, h("span", { class: "v2-harita-nokta", style: { "--renk": z.renk ?? "currentColor" }, "aria-hidden": "true" }), kisaAd(z.ad)),
+          h(
+            "span",
+            { class: ["v2-harita-lejant-kalem", z.hayatta ? "" : "v2-harita-lejant-olu"] },
+            h("span", { class: "v2-harita-nokta", style: { "--renk": z.renk ?? "currentColor" }, "aria-hidden": "true" }),
+            kisaAd(z.ad),
+          ),
         ),
       );
     } else {
@@ -332,8 +414,11 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("harita.yakinlas"), "data-is": "yakinlas", onclick: () => nesne.yakinlas(1.4) }, ikon("arti")),
       h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("harita.uzaklas"), "data-is": "uzaklas", onclick: () => nesne.yakinlas(1 / 1.4) }, ikon("eksi")),
       h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("harita.tamami"), "data-is": "tamami", onclick: () => nesne.sifirla() }, ikon("tamami")),
+      gorunumDugmesi,
       atlasAc ? ipucu(h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("atlas.baslik"), "data-is": "atlas-ac", onclick: atlasAc }, boyaliIkon("harita", { boy: 1.5 })), m("atlas.baslik")) : null,
     );
+    yakinlik.append(gorunumKutusu);
+    gorunumCiz();
     arac.hidden = false;
     yakinlik.hidden = false;
     guncelle();

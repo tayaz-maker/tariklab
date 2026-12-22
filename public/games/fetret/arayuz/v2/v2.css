@@ -1294,6 +1294,66 @@ html[data-ekran="oyun"] body {
   box-shadow: var(--golge-1);
 }
 
+/* Harita görünümü: düğmelerin solunda açılan küçük kutu. */
+.v2-harita-yakinlik {
+  position: relative;
+}
+
+.v2-harita-gorunum {
+  position: absolute;
+  top: 0;
+  right: calc(100% + var(--bosluk-1));
+  width: max-content;
+  max-width: min(17rem, calc(100vw - 5rem));
+  padding: var(--bosluk-1) var(--bosluk-2) var(--bosluk-2);
+  background: var(--zemin-panel);
+  border: 1px solid var(--renk-yaldiz-koyu);
+  border-radius: 6px;
+  box-shadow: var(--golge-2);
+}
+
+.v2-harita-gorunum[hidden] {
+  display: none;
+}
+
+.v2-harita-gorunum p {
+  margin: 0;
+}
+
+.v2-harita-gorunum-baslik {
+  padding-block: var(--bosluk-1);
+  font: 600 1.0625rem / 1.3 var(--yazi-baslik);
+}
+
+.v2-harita-gorunum-satir {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+  min-height: 44px;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.v2-harita-gorunum-satir input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--renk-yaldiz-koyu);
+}
+
+.v2-harita-gorunum-satir:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.v2-harita-gorunum-not {
+  max-width: 15rem;
+  font-size: 0.8125rem;
+  font-style: italic;
+  color: var(--metin-ikincil, inherit);
+}
+
 /* Harita v3'ün kendi HTML katmanları (Güçler listesi, "Sınırlar yaklaşıktır" notu, il kartı) v2 kurallarına uyar:
    yazı en az 12 px, her dokunma hedefinin görünen kutusu 44 px. Eski arayüzde harita küçük kutu ve ::before ile
    büyütülmüş dokunma alanı kullanır; bu kurallar yalnız v2'nin harita bölmesinde geçerlidir. */

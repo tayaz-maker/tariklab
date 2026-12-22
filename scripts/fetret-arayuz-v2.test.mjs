@@ -174,6 +174,7 @@ test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullan
   const { ARAZI_TURLERI, KISI_TURLERI } = await import(pathToFileURL(join(V2, "paneller.js")).href);
   const { NASIL } = await import(pathToFileURL(join(V2, "pencere.js")).href);
   const { SECILEBILIR_DILLER } = await import(pathToFileURL(join(V2, "dil-secici.js")).href);
+  const { GORUNUM } = await import(pathToFileURL(join(V2, "harita-bolmesi.js")).href);
   const { MEVSIMLER } = await import(pathToFileURL(join(OYUN, "motor/cekirdek/gun.js")).href);
   const senaryoJson = JSON.parse(readFileSync(join(V2, "senaryo.json"), "utf8"));
   const oyunVerisi = JSON.parse(readFileSync(join(OYUN, "veri/oyun_verisi.json"), "utf8"));
@@ -205,6 +206,7 @@ test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullan
     "rehine.": ["karar", "yapildi", "dolu"],
     "serit.niyet.": ["olu", "tutsak", "rehine", "surgun", "yuruyus", "kusatma", "kapali", "sefer", "toplaniyor", "bekliyor"],
     "harita.emir.": ["sefer", "intikal"],
+    "harita.gorunum.": [...GORUNUM],
     "atlas.levha.": ["1402_9", "1403_5", "1403_9", "1404_3", "1406_1", "1409_10", "1411_2", "1413_7"],
     "tertip.": ["casusluk", "hizip", "suikast", "ayartma", "isyan", "iftira", "kacirma"],
     "sekme.": [...SEKMELER.map((x) => x.id), DAHA],

@@ -106,12 +106,38 @@
   will-change: transform;
 }
 
-/* Siyasi boya döşemelerle çarpılır: kabartma, deniz ve kıyı mürekkebi rengin altından görünür. Çarpım sarmalayıcıda
-   durur; içindeki tuvaller kendi aralarında olağan karışır (keskin tuval mattır, bulanık kaba katmanı örter). */
+/* Kabartma haritası (WebGL): düz haritanın katmanları yerine tek tuval. Açılırken önizlemenin üstünde belirir. */
+.ht-kabartma {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.harita-tuval[data-cizim="kabartma"] > .ht-kabartma {
+  opacity: 1;
+  transition: opacity 0.45s ease-out;
+}
+
+.harita-tuval[data-cizim="kabartma"] > :is(.ht-siyasi-kap, .ht-ust),
+.harita-tuval[data-kabartma="acik"] > .ht-doseme {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .harita-tuval[data-cizim="kabartma"] > .ht-kabartma {
+    transition: none;
+  }
+}
+
+/* Siyasi boya döşemenin üstüne yarı saydam serilir: arazinin kabartması rengin altından görünür. Saydamlık sarmalayıcıda
+   durur; içindeki tuvaller kendi aralarında örter (üst üste binince renk koyulaşmaz). */
 .ht-siyasi-kap {
   position: absolute;
   inset: 0;
-  mix-blend-mode: multiply;
+  opacity: 0.8;
 }
 
 /* Erişilebilirlik çapaları: görünmez düğmeler (klavye odağı, ekran okuyucu adı, ipucunun bağlandığı kutu). Odak
