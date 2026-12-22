@@ -99,8 +99,8 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     gorunumDugmesi.setAttribute("aria-expanded", String(acik));
   }
   // Dışına basınca ya da Esc ile kapanır; Esc odağı düğmeye verir.
-  const kapanis = new AbortController();
-  document.addEventListener("pointerdown", (e) => !gorunumKutusu.hidden && !gorunumKutusu.contains(e.target) && !gorunumDugmesi.contains(e.target) && gorunumAc(false), { capture: true, signal: kapanis.signal });
+  const disaDokunma = (e) => !gorunumKutusu.hidden && !gorunumKutusu.contains(e.target) && !gorunumDugmesi.contains(e.target) && gorunumAc(false);
+  document.addEventListener("pointerdown", disaDokunma, true);
   gorunumKutusu.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     e.stopPropagation();
@@ -456,7 +456,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     },
     birak() {
       birakildi = true;
-      kapanis.abort();
+      document.removeEventListener("pointerdown", disaDokunma, true);
       nesne?.birak?.();
       nesne = null;
     },
