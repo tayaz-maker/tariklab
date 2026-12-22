@@ -54,7 +54,7 @@ export default {
   },
   levels: {
     easy: { n: "Spokojny", d: "Więcej żołnierzy i złota. Przez sześć lat nikt cię nie atakuje." },
-    normal: { n: "Wyrównany", d: "Wszyscy grają według tych samych zasad." },
+    normal: { n: "Wyrównany", d: "Rywale są twardzi, ale nie niepokonani." },
     hard: { n: "Surowy", d: "Rywale są silni, bogaci i drażliwi." },
   },
 
@@ -88,7 +88,7 @@ export default {
     gold: "Złoto", men: "Żołnierze", prestige: "Sława",
     voteLine: "Masz głosów: {n}, potrzeba {need}",
     enough: "Większość jest twoja, głosy: {n}",
-    rival: "Najbliższy rywal {house}: {n}",
+    rival: "Najbliższy rywal {house}: {n}", rivalShort: "{house}: {n}",
     call: "Zwołaj kurułtaj",
     calling: "Kurułtaj zwołany. Utrzymaj większość, zostało lat: {n}.",
     rivalCalling: "{house} zwołuje kurułtaj. Odbierz mu większość, zostało lat: {n}!",
@@ -206,6 +206,8 @@ export default {
     vassal: "Ród {house} może uznać nasze zwierzchnictwo. To głosy: {n}.",
     gift: "{house} mieszka tuż obok i jest wobec nas chłodny. Pomoże podarunek.",
     teach: "Niech {who} da lekcję. Uczy się {child}.",
+    grant: "Prowincje bez opieki: {n}. Ziemię może dostać {who}, a głosy zostaną przy nas.",
+    loose: "Prowincje bez opieki i bez głosu: {n}. Mądra głowa rodu i lojalni krewni zdołają rządzić większym krajem.",
   },
 
   /* ---- prowincja ---- */
@@ -214,6 +216,7 @@ export default {
     votes: "Głosy", order: "Ład", gold: "Złoto rocznie", men: "Żołnierze", defence: "Obrona", guard: "Straż",
     votesNow: "Liczy się na kurułtaju", votesNo: "Ład poniżej 45, nie liczy się", votesFree: "Będzie się liczyć, gdy ją zdobędziesz",
     goal: "Zmierza do {n}",
+    loose: "Poza zasięgiem: ród może rządzić najwyżej tyloma prowincjami: {n}. Ład tu spada, głosu nie ma, a w końcu ziemia odpadnie.",
     restless: "Poniżej 25 grozi bunt.",
     act: "Co robimy?", house: "Otwórz ród {house}",
     threat: "Za rok ruszy tu {house}. Szansa {n}%.",
@@ -236,6 +239,7 @@ export default {
     marry: "Zaaranżuj małżeństwo", heir: "Ogłoś następstwo", heirNext: "{n} sławy. Kolej się nie zmienia, a sprzeciw maleje.", heirOther: "{n} sławy. Łamie kolejność i rani pominiętych.", ransom: "Zapłać okup",
     loyalLow: "Głęboka uraza. Gdy tron opustoszeje, może po niego sięgnąć.", loyalMid: "Godzi się na to, co jest.", loyalHigh: "Można na tym polegać.",
     birth: "Szansa na dziecko w tym roku: {n}%",
+    grant: "Nadaj ziemię", grantNote: "Prowincje: {n}, powstanie ród zależny od ciebie · sława {p}",
   },
   jobs: { war: "Wyprawa", build: "Budowa", calm: "Uspokój", woo: "Zaproś", envoy: "Poselstwo", plot: "Tajne", teach: "Lekcja" },
 
@@ -262,6 +266,8 @@ export default {
     call: "Zwołaj kurułtaj", callText: "Utrzymaj większość, lat: {n}, a {who} zostanie kaganem. Rody, które nie głosują na ciebie, będą zagniewane.", goCall: "Zwołaj",
     marry: "Małżeństwo: {who}", marryText: "Co roku pojawiają się nowe osoby.", none: "W tym roku nie ma nikogo odpowiedniego.",
     comes: "Dołącza do nas", goes: "{who} jedzie tam", local: "z obozowiska", ofHouse: "z rodu {house}", dowry: "posag: {n} złota", tie: "stosunki +22", tieAway: "Stosunki rosną o 38; przyjaciele zostają sojusznikami",
+    beyond: "Ród może rządzić najwyżej tyloma prowincjami: {n}. Ta zostanie bez opieki i nie odda głosu.",
+    grant: "Ziemia, dostaje ją {who}", grantText: "{who} bierze te prowincje i zakłada własny ród. Ród pozostaje od ciebie zależny i na kurułtaju wymienia twoje imię.", grantLands: "Nadawane prowincje", grantRisk: "Odejdą też małżonek i dzieci oraz niewielka część armii. Gdy stosunki się popsują, nowy ród może zerwać więź.", goGrant: "Nadaj ziemię",
     chooseChild: "Kto się uczy?", chooseWhat: "Co budujemy?",
     revoltWhere: "Która prowincja?",
   },
@@ -278,9 +284,9 @@ export default {
   },
 
   /* ---- tablice ---- */
-  family: { title: "Rodzina", living: "Żyjący: {n}", rulers: "Głowy rodu", legend: "Dotknij osoby, by zobaczyć umiejętności, charakter i możliwe zadania.", grip: "Rządy: {used} z {max} prowincji", gripHint: "Powyżej tej liczby ład spada.", gripBase: "Podstawa {n}", gripMind: "rozum głowy rodu {n}", gripSpouse: "rozum współmałżonka {n}", gripKin: "lojalni dorośli {n}", gripCustom: "zwyczaj {n}", diedAt: "zm. {n}", traditions: "Zwyczaje ogniska", noTraditions: "Każda nowa głowa rodu zostawia ognisku jeden zwyczaj.", heir: "Następstwo: {who}", noHeir: "Nie ma nikogo w kolejce!" },
-  houses: { title: "Rody i kurułtaj", need: "By zostać kaganem, trzeba głosów: {n}. Wszystkich jest {all}.", chart: "Głosy na przestrzeni lat", house: "Ród", votes: "Głosy", total: "Razem", for: "Głosuje na", relation: "Stosunki", men: "Żołnierze", status: "Układ", fallen: "Upadłe rody", rule: "Głosuje każda prowincja, w której ład wynosi co najmniej 45. Rody zależne głosują jak ich zwierzchnik, bliscy sojusznicy na silniejszego przyjaciela." },
-  realm: { title: "Kraj", ils: "Prowincje", ledger: "Rachunki roczne", land: "Z ziemi", trade: "Zwyczaj karawany", tribute: "Od rodów zależnych", army: "Utrzymanie armii", crowd: "Utrzymanie rodziny", habit: "Przyzwyczajenia głowy rodu", total: "Rocznie", men: "Żołnierze: {men} z {cap}, rocznie {n}.", hire: "Zbierz żołnierzy", sort: "Najpierw niespokojne" },
+  family: { title: "Rodzina", living: "Żyjący: {n}", rulers: "Głowy rodu", legend: "Dotknij osoby, by zobaczyć umiejętności, charakter i możliwe zadania.", grip: "Rządy: {used} z {max} prowincji", gripHint: "Reszta zostaje bez opieki i nie głosuje.", gripBase: "Podstawa {n}", gripMind: "rozum głowy rodu {n}", gripSpouse: "rozum współmałżonka {n}", gripKin: "lojalni dorośli {n}", gripCustom: "zwyczaj {n}", diedAt: "zm. {n}", traditions: "Zwyczaje ogniska", noTraditions: "Każda nowa głowa rodu zostawia ognisku jeden zwyczaj.", heir: "Następstwo: {who}", noHeir: "Nie ma nikogo w kolejce!" },
+  houses: { title: "Rody i kurułtaj", need: "By zostać kaganem, trzeba głosów: {n}. Wszystkich jest {all}.", chart: "Głosy na przestrzeni lat", goalLine: "Kagan {n}", house: "Ród", votes: "Głosy", total: "Razem", for: "Głosuje na", relation: "Stosunki", men: "Żołnierze", status: "Układ", fallen: "Upadłe rody", rule: "Głosuje każda prowincja, w której ład wynosi co najmniej 45. Rody zależne głosują jak ich zwierzchnik, bliscy sojusznicy na silniejszego przyjaciela." },
+  realm: { title: "Kraj", ils: "Prowincje", ledger: "Rachunki roczne", land: "Z ziemi", trade: "Zwyczaj karawany", tribute: "Od rodów zależnych", army: "Utrzymanie armii", crowd: "Utrzymanie rodziny", habit: "Przyzwyczajenia głowy rodu", total: "Rocznie", men: "Żołnierze: {men} z {cap}, rocznie {n}.", hire: "Zbierz żołnierzy", sort: "Najpierw niespokojne", loose: "Ród może rządzić najwyżej tyloma prowincjami: {max}. Bez opieki: {n}. Nadaj ziemię krewnym albo wychowaj więcej lojalnych dorosłych.", looseTag: "Bez opieki" },
 
   /* ---- koniec ---- */
   finish: {
@@ -293,7 +299,7 @@ export default {
   /* ---- menu ---- */
   menu: {
     title: "Menu", save: "Zapisz", saved: "Zapisano.", saving: "Zapisuję", autosaved: "Zapisano", unsaved: "Nie zapisano", load: "Zapisy", export: "Eksportuj zapis", import: "Importuj zapis", fresh: "Załóż nowy ród", help: "Jak grać", home: "Powrót do gier", resume: "Wróć do gry",
-    slotAuto: "Ostatni zapis", slotPrevious: "Poprzedni zapis", slotManual: "Zapis ręczny", slotJournal: "Zapis przy zamknięciu", empty: "Puste", open: "Otwórz", broken: "Nie da się odczytać", at: "rok {year} · {date}",
+    slotAuto: "Ostatni zapis", slotPrevious: "Poprzedni zapis", slotManual: "Zapis ręczny", slotJournal: "Zapis przy zamknięciu", empty: "Puste", open: "Otwórz", broken: "Nie da się odczytać", reading: "Sprawdzam zapisy…", at: "rok {year} · {date}",
     exportHint: "Ten tekst to cały twój zapis. Możesz go zaimportować na innym urządzeniu.", copy: "Kopiuj", copied: "Skopiowano.", download: "Pobierz jako plik", importHint: "Wklej tekst zapisu albo wybierz jego plik.", file: "Wybierz plik", importGo: "Importuj", imported: "Zapis wczytany.", autoNote: "Gra zapisuje się sama po każdym roku i każdym rozkazie.",
     offline: "Można grać bez internetu",
   },
@@ -304,7 +310,8 @@ export default {
       ["Głosy", "Każda prowincja, w której ład wynosi co najmniej 45, daje jeden głos. Miejsca szczególne dają 2, Złoty Namiot 5. Głosują na ciebie także rody zależne i najbliżsi sojusznicy."],
       ["Rodzina", "Każdy, kto skończył szesnaście lat, robi w roku jedną rzecz. Małżeństwa, następstwo i zbieranie żołnierzy nie liczą się jako praca. Krewni o niskiej lojalności sprawią kłopot, gdy tron opustoszeje."],
       ["Wyprawa", "Podana szansa jest prawdziwa. Żołnierze ruszają raz w roku; kosztuje to złoto i męczy ludzi. Żołnierze w marszu nie obronią w tym roku w pełni domu."],
-      ["Ład", "Prowincje dalekie od siedziby są bardziej niespokojne. Rozum głowy rodu i lojalni dorośli decydują, iloma możesz rządzić; nadmiar obniża ład. Poniżej 25 prowincja może się zbuntować."],
+      ["Ład", "Prowincje dalekie od siedziby są bardziej niespokojne. Poniżej 25 prowincja może się zbuntować."],
+      ["Rządy", "Rozum głowy rodu i współmałżonka oraz lojalni dorośli decydują, iloma prowincjami możesz rządzić. Reszta zostaje bez opieki i nie głosuje. Gdy nadasz ziemię krewnym, te prowincje utworzą ród zależny od ciebie i znów będą głosować na ciebie."],
       ["Rywale", "Strzałki na mapie to przyszłoroczne wyprawy. Buduj mury, zbieraj żołnierzy, proś o pokój albo szukaj sojusznika, a strzałka może zniknąć."],
     ],
   },
@@ -317,6 +324,7 @@ export default {
     share: "Wybierz, ilu żołnierzy ruszy.", tired: "Żołnierze już w tym roku maszerowali. Za rok ruszą znowu.", fewMen: "Potrzeba co najmniej 20 wypoczętych żołnierzy.", gold: "Potrzeba {need} złota.", prestige: "Potrzeba {need} sławy.", men: "Potrzeba żołnierzy: {need}.", maxed: "To już najwyższy poziom.", calmAlready: "Ludzie są już spokojni.", wooed: "Prowincja {il} wysłuchała już w tym roku posła. Spróbuj za rok.", bestFriends: "Stosunki nie mogą być lepsze.", noWar: "Nie ma między wami wojny.", alreadyBound: "Łączy was już więź.", atWar: "Nie w czasie wojny.",
     allyLimit: "Możesz mieć najwyżej tylu sojuszników: {n}.", coldHeart: "Stosunki muszą wynosić co najmniej {need}, teraz {now}.", hasLiege: "Jest zależny od rodu {house}.", tooSmall: "Potrzebujesz prawie dwa razy tylu głosów co oni.", notNear: "Nie sąsiadujecie, a stosunki są zbyt chłodne.", alreadyVotes: "Już głosuje na ciebie.", noPact: "Nie ma układu do zerwania.", noFriend: "Ród {house} nie ma przyjaciół.",
     noPupil: "Nie ma dziecka do nauki.", taught: "{who} ma już za sobą tegoroczną lekcję.", fullPupil: "{who} umie już wszystko, czego można tu nauczyć.", poorTeacher: "{who} umie za mało, by uczyć.", cannotMarry: "Teraz nie można zawrzeć małżeństwa: {who}.", noMatch: "Tej osoby już nie ma wśród kandydatów.", stays: "{who} nie może opuścić rodu.", notHeir: "Ta osoba nie może objąć następstwa.", alreadyHeir: "{who} jest już w kolejce do tronu.", hired: "W tym roku już zebrano żołnierzy.", tooMany: "Nie wykarmisz tylu żołnierzy.",
+    grantWho: "Ziemię można nadać tylko dorosłym krewnym, którzy mieszkają w domu.", grantFew: "Aby nadać ziemię, trzeba mieć prowincje: {need}.", grantLimit: "Masz już rody boczne: {n}. Więcej się nie utrzyma.",
     called: "Kurułtaj jest już zwołany.", callBan: "Kurułtaj nie zbierze się przed rokiem {until}.", votes: "Potrzeba głosów: {need}, teraz {now}.",
   },
 
@@ -327,7 +335,7 @@ export default {
     "peace.yes": "Rozejm z rodem {house} do roku {until}.", "peace.no": "{house} nie chce pokoju.", "ally.yes": "{house} to teraz twój sojusznik.", "ally.no": "{house} odrzuca propozycję.", "vassal.yes": "Ród {house} uznaje twoje zwierzchnictwo.", "vassal.no": "{house} uznał to za obelgę.", "pledge.yes": "{house} obiecuje ci głosy do roku {until}.", "pledge.no": "{house} niczego nie obiecał. Część złota wróciła.",
     "plot.dead": "Wpadka i śmierć: {who}.", "plot.captive": "Wpadka. {who} trafia do niewoli, ród {house}.", "plot.fail": "Wpadka, ale {who} ucieka.", steal: "{who} wraca ze złotem: {n}. Skarbiec rodu {house} jest lżejszy.", discord: "Rody {house} i {other} są skłócone.", "revolt.free": "Bunt! Prowincja {il} odrywa się od rodu {house}.", "revolt.weak": "Prowincja {il} wrze, ale jeszcze się nie oderwała.", kill: "Głowa rodu {house}, {lord}, nie dożywa poranka.",
     teach: "{who} daje lekcję, uczy się {child}. {skill} rośnie.", wedAway: "Ślub: {who} przenosi się do rodu {house}.", wedAwayM: "Ślub: {who} przenosi się do rodu {house}.", wedHouse: "Ślub: {who} oraz {mate} z rodu {house}.", wedLocal: "Ślub: {who} oraz {mate}.",
-    heir: "Następstwo ogłoszone: {who}.", hire: "Dołączyli żołnierze: {n}.", ransom: "{who} wraca do domu.", call: "Kurułtaj zwołany. Utrzymaj większość, lat: {n}.", stay: "Zaczynają się lata kagana. Czas już nie goni.",
+    heir: "Następstwo ogłoszone: {who}.", hire: "Dołączyli żołnierze: {n}.", grant: "{who} ma własną ziemię. Powstał ród {house}, zależny od ciebie, prowincje: {n}.", ransom: "{who} wraca do domu.", call: "Kurułtaj zwołany. Utrzymaj większość, lat: {n}.", stay: "Zaczynają się lata kagana. Czas już nie goni.",
   },
 
   /* ---- wieści roku ---- */

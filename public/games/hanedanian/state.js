@@ -88,6 +88,8 @@ export function champion(s, h, key = "war", { free = false } = {}) {
 
 /* ---- order, income, soldiers ---- */
 const yieldOf = (il) => 0.4 + (0.6 * il.order) / 100;
+/** From this loyalty on a grown relative helps to govern. */
+export const KIN_LOYAL = 45;
 /** How many provinces a house can keep in hand: a wise head, a wise spouse, loyal grown kin. */
 export function gripRows(s, h = PLAYER) {
   const head = headOf(s, h),
@@ -99,18 +101,33 @@ export function gripRows(s, h = PLAYER) {
     base,
     mind,
     spouse: mate && mate.at === "home" && mate.id !== head?.id ? Math.floor(skill(s, mate, "mind") / 2) : 0,
-    kin: adultsOf(s, h).filter((p) => p.id !== head?.id && p.id !== mate?.id && p.loyal >= 45).length,
+    kin: adultsOf(s, h).filter((p) => p.id !== head?.id && p.id !== mate?.id && p.loyal >= KIN_LOYAL).length,
     custom: traditions(s, "grip"),
   };
 }
 export const grip = (s, h = PLAYER) => Object.values(gripRows(s, h)).reduce((a, b) => a + b, 0);
-/** Where the order of a province is heading: the head's hand, the size of the realm, the way from the seat. */
-export function orderGoal(s, h, il = null) {
-  const head = headOf(s, h),
-    over = Math.max(0, ilsOf(s, h).length - grip(s, h)),
-    far = il ? Math.min(7, hopsFrom(generateWorld(s.seed), s.houses[h].capital)[il.id]) : 2;
-  return clamp(78 - far * 3 + traitSum(head, "order") + (h === PLAYER ? traditions(s, "order") + DIFFICULTY[s.difficulty].order : 0) - over * 4, 12, 95);
+/** The provinces of a house in the order it looks after them: the seat, the named places, then whatever is nearest. */
+export function careOrder(s, h) {
+  const seat = s.houses[h].capital,
+    steps = hopsFrom(generateWorld(s.seed), seat),
+    worth = (il) => placeOf(s, il).votes || 0;
+  return ilsOf(s, h).sort((a, b) => (b.id === seat) - (a.id === seat) || worth(b) - worth(a) || steps[a.id] - steps[b.id] || a.id - b.id);
 }
+/** Provinces beyond the reach of the house. They keep their own counsel: little order, no vote, revolt in the end. */
+export const looseIls = (s, h) => careOrder(s, h).slice(Math.max(1, grip(s, h)));
+/** Where the order of every province of a house is heading. */
+export function orderGoals(s, h) {
+  const steps = hopsFrom(generateWorld(s.seed), s.houses[h].capital),
+    base = 78 + traitSum(headOf(s, h), "order") + (h === PLAYER ? traditions(s, "order") + DIFFICULTY[s.difficulty].order : 0),
+    reach = Math.max(1, grip(s, h));
+  return new Map(
+    careOrder(s, h).map((il, rank) => {
+      const calm = base - Math.min(7, steps[il.id]) * 3;
+      return [il.id, clamp(rank < reach ? calm : Math.min(calm, 40) - (rank - reach) * 2.5, 8, 95)];
+    }),
+  );
+}
+export const orderGoal = (s, h, il) => orderGoals(s, h).get(il.id);
 export function ilGold(s, il) {
   return (LAND[land(s)[il.id].terrain].gold + il.market * MARKET_GOLD + (placeOf(s, il).gold || 0)) * yieldOf(il) + (isCapital(s, il) ? 4 : 0);
 }

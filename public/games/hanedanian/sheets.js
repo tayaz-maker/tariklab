@@ -3,7 +3,7 @@
 import { t, num, signed, list, dateText } from "./i18n.js";
 import { icon } from "./icons.js";
 import { BUILDINGS, FOUNDERS, DIFFICULTY, WAR_WEARY, MARKET_GOLD, YARD_MEN, FORT_GARRISON } from "./rules.js";
-import { PLAYER, NEEDED_VOTES, land, person, ageOf, isAdult, householdOf, skill, bestSkill, ilsOf, freshMen, tally } from "./state.js";
+import { PLAYER, NEEDED_VOTES, land, person, ageOf, isAdult, householdOf, skill, bestSkill, ilsOf, freshMen, tally, placeOf, grip } from "./state.js";
 import { check, free, matchesFor, heirOf, optionsOf } from "./engine.js";
 import { refusal, eventTexts, optionLabel, outcomeText, effects, SKILL_ICON, epithetName } from "./describe.js";
 import { esc, tx, pct, face, crest, meter, orderTone, potRow, traitChips, ageText, chips } from "./ui.js";
@@ -24,7 +24,7 @@ function team(s, draft) {
 function complete(s, draft) {
   const d = { ...draft },
     people = team(s, d);
-  if (!["hire", "call"].includes(d.type) && !people.some((p) => p.id === d.who)) d.who = people[0]?.id;
+  if (!["hire", "call", "grant"].includes(d.type) && !people.some((p) => p.id === d.who)) d.who = people[0]?.id;
   if (d.type === "war") {
     d.raid = !!d.raid;
     if (!SHARES.includes(d.share)) {
@@ -87,7 +87,7 @@ export function orderSheet(s, draft) {
       const p = q.plan,
         big = Math.max(p.attack, p.defence);
       body += `<div class="forecast">${oddsDial(p.chance)}<div class="forces"><div><span>${tx("sheet.ours")}</span>${meter(p.attack, big, "mine")}<b>${num(p.attack)}</b></div><div><span>${foe ? esc(foe.name) : tx("sheet.theirs")}</span>${meter(p.defence, big, "foe")}<b>${num(p.defence)}</b></div><p class="soft">${tx("sheet.parts", { guard: num(p.guard), pool: num(p.pool), help: num(p.help) })}${p.levy ? ` · ${tx("sheet.levy", { n: num(p.levy) })}` : ""}</p></div></div>`;
-      body += `<ul class="points"><li>${tx("sheet.winLine", { n: num(p.lossWin) })}</li><li>${tx("sheet.loseLine", { n: num(p.lossLose) })}</li><li>${tx("sheet.danger", { n: num(Math.max(1, p.danger * 100)) })}</li><li>${tx("sheet.weary", { n: signed(-(d.raid ? WAR_WEARY.raid : WAR_WEARY.take)) })} ${tx("sheet.exposed")}</li></ul>`;
+      body += `<ul class="points"><li>${tx("sheet.winLine", { n: num(p.lossWin) })}</li><li>${tx("sheet.loseLine", { n: num(p.lossLose) })}</li><li>${tx("sheet.danger", { n: num(Math.max(1, p.danger * 100)) })}</li><li>${tx("sheet.weary", { n: signed(-(d.raid ? WAR_WEARY.raid : WAR_WEARY.take)) })} ${tx("sheet.exposed")}</li>${!d.raid && !placeOf(s, il).votes && ilsOf(s, PLAYER).length >= grip(s, PLAYER) ? `<li class="warn">${tx("sheet.beyond", { n: grip(s, PLAYER) })}</li>` : ""}</ul>`;
     }
   } else if (d.type === "woo") {
     title = t("sheet.woo", { il: places[d.il].name });
@@ -121,6 +121,12 @@ export function orderSheet(s, draft) {
     go = t("sheet.goTeach");
     const pupils = householdOf(s).filter((p) => !isAdult(s, p) && ageOf(s, p) >= 5).sort((a, b) => a.born - b.born);
     body += `<fieldset class="who"><legend>${tx("sheet.chooseChild")}</legend><div class="who-row">${pupils.map((p) => pick("child", p.id, d.child === p.id, `${face(s, p, { size: 60 })}<b>${esc(p.name)}</b><small>${esc(ageText(s, p))}</small>`)).join("")}</div></fieldset>${whoRow(s, d)}${q.ok ? `<p class="big">${tx("sheet.teachText", { skill: t(`skills.${q.skill}`) })}</p>` : ""}`;
+  } else if (d.type === "grant") {
+    const p = person(s, d.who);
+    title = t("sheet.grant", { who: p?.name || "" });
+    go = t("sheet.goGrant");
+    body += `<div class="gift">${p ? face(s, p, { size: 84 }) : ""}<p>${tx("sheet.grantText", { who: p?.name || "" })}</p></div>`;
+    if (q.ok) body += `<fieldset><legend>${tx("sheet.grantLands")}</legend><ul class="lands">${q.ils.map((n) => `<li>${places[n].special ? icon(places[n].special, 17) : ""}<b>${esc(places[n].name)}</b><small>${icon("votes", 14)}${placeOf(s, s.ils[n]).votes || 1}</small></li>`).join("")}</ul></fieldset><p class="soft">${tx("sheet.grantRisk")}</p>`;
   } else if (d.type === "hire") {
     title = t("sheet.hire");
     go = t("sheet.goHire");
@@ -213,7 +219,7 @@ export function battleSheet(s, r) {
 }
 
 /* ---- the end ---- */
-export function endSheet(s) {
+export function endSheet(s, view = {}) {
   const r = s.result,
     win = r.type === "win",
     own = s.houses[PLAYER],
@@ -225,7 +231,7 @@ export function endSheet(s) {
   return {
     title: t(`finish.${win ? "win" : "loss"}${key}`),
     kind: `finale ${win ? "good" : "bad"}`,
-    body: `${sceneSVG(win ? "win" : "loss", { me: own, h: r.house ? s.houses[r.house] : null, people: ruler ? [face(s, ruler, { size: 160, plain: true })] : [] })}<div class="story"><p class="outcome">${tx(`finish.${win ? "d" : "l"}${key}`, { who: ruler?.name || "", house: own.name, other })}</p><div class="stats six">${fact("votes", tx("finish.votes"), r.votes)}${fact("year", tx("finish.year"), r.year)}${fact("heir", tx("finish.rulers"), s.stats.rulers)}${fact("baby", tx("finish.births"), s.stats.births)}${fact("realm", tx("finish.taken"), s.stats.taken)}${fact("envoy", tx("finish.orders"), s.stats.orders)}</div><h3 class="rule">${tx("family.rulers")}</h3><ul class="rulers">${rulers.map((p) => `<li>${face(s, p, { size: 58 })}<b>${esc(p.epithet ? epithetName(p) : p.name)}</b><small>${Math.max(1, p.crowned)}–${p.died || (p.id === own.ruler ? r.year : "?")}</small></li>`).join("")}</ul>${s.history.length > 2 ? `<h3 class="rule">${tx("houses.chart")}</h3>${votesChart(s)}` : ""}</div><footer class="dialog-foot wrap"><button type="button" data-action="board" data-board="saga" data-key="end-saga">${icon("saga", 18)}${tx("finish.read")}</button><button type="button" data-action="peek" data-key="end-map">${icon("realm", 18)}${tx("finish.map")}</button>${win ? `<button type="button" data-action="do" data-type="stay" data-key="stay">${tx("finish.stay")}</button>` : ""}<button type="button" class="primary" data-action="new" data-key="end-new">${tx("finish.again")}</button></footer>`,
+    body: `${sceneSVG(win ? "win" : "loss", { me: own, h: r.house ? s.houses[r.house] : null, people: ruler ? [face(s, ruler, { size: 160, plain: true })] : [] })}<div class="story"><p class="outcome">${tx(`finish.${win ? "d" : "l"}${key}`, { who: ruler?.name || "", house: own.name, other })}</p><div class="stats six">${fact("votes", tx("finish.votes"), r.votes)}${fact("year", tx("finish.year"), r.year)}${fact("heir", tx("finish.rulers"), s.stats.rulers)}${fact("baby", tx("finish.births"), s.stats.births)}${fact("realm", tx("finish.taken"), s.stats.taken)}${fact("envoy", tx("finish.orders"), s.stats.orders)}</div><h3 class="rule">${tx("family.rulers")}</h3><ul class="rulers">${rulers.map((p) => `<li>${face(s, p, { size: 58 })}<b>${esc(p.epithet ? epithetName(p) : p.name)}</b><small>${Math.max(1, p.crowned)}–${p.died || (p.id === own.ruler ? r.year : "?")}</small></li>`).join("")}</ul>${s.history.length > 2 ? `<h3 class="rule">${tx("houses.chart")}</h3>${votesChart(s, view)}` : ""}</div><footer class="dialog-foot wrap"><button type="button" data-action="board" data-board="saga" data-key="end-saga">${icon("saga", 18)}${tx("finish.read")}</button><button type="button" data-action="peek" data-key="end-map">${icon("realm", 18)}${tx("finish.map")}</button>${win ? `<button type="button" data-action="do" data-type="stay" data-key="stay">${tx("finish.stay")}</button>` : ""}<button type="button" class="primary" data-action="new" data-key="end-new">${tx("finish.again")}</button></footer>`,
   };
 }
 
@@ -250,6 +256,7 @@ export function menuSheet({ playing, offline }) {
   };
 }
 export function savesSheet(slots) {
+  if (!slots) return { title: t("menu.load"), body: `<p class="soft">${tx("menu.reading")}</p>` };
   const names = { auto: "slotAuto", previous: "slotPrevious", manual: "slotManual", journal: "slotJournal" };
   return {
     title: t("menu.load"),

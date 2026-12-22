@@ -2,11 +2,11 @@
 // changes nothing, and the Kurultai decides the way the first screen promises.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createGame, dispatch, validateState, tally, check, free, threats, nextChore, advise, NEEDED_VOTES, TOTAL_VOTES, PLAYER, LAST_YEAR, CALL_YEARS } from "../public/games/hanedanian/engine.js";
-import { ilsOf, ownVotes, choiceOf, setBond, ledger, menGrowth, orderGoal, skill, placeOf, votesOf } from "../public/games/hanedanian/state.js";
+import { createGame, dispatch, validateState, tally, heirOf, check, free, threats, nextChore, advise, NEEDED_VOTES, TOTAL_VOTES, PLAYER, LAST_YEAR, CALL_YEARS } from "../public/games/hanedanian/engine.js";
+import { ilsOf, ownVotes, choiceOf, setBond, ledger, menGrowth, orderGoal, careOrder, looseIls, grip, skill, placeOf, votesOf } from "../public/games/hanedanian/state.js";
 import { FOUNDERS, DIFFICULTY, RANKS, VOTE_ORDER, VOTE_LOVE } from "../public/games/hanedanian/rules.js";
 import { runCampaign, playYear } from "./hanedanian-campaign-probe.mjs";
-import { stream, generateWorld } from "../public/games/hanedanian/world.js";
+import { stream, generateWorld, hopsFrom } from "../public/games/hanedanian/world.js";
 
 const plain = (s) => JSON.parse(JSON.stringify(s));
 const quiet = (s) => {
@@ -198,14 +198,56 @@ test("a greater name is earned once for each new height of votes", () => {
   assert.equal(s.news.filter((n) => n.key.startsWith("rank.")).length, 0);
 });
 
-test("land beyond the reach of the family loses order, far provinces first", () => {
+test("land beyond the reach of the family casts no vote, and never drags the rest down", () => {
   const s = createGame({ seed: "TL-GRIP" }),
-    small = orderGoal(s, PLAYER);
-  for (const il of s.ils.slice(0, 30)) if (!Object.values(s.houses).some((h) => h.capital === il.id)) il.owner = PLAYER;
-  assert.ok(orderGoal(s, PLAYER) < small - 15);
-  const seat = s.ils[s.houses[PLAYER].capital],
-    goals = ilsOf(s, PLAYER).map((il) => orderGoal(s, PLAYER, il));
-  assert.equal(Math.max(...goals), orderGoal(s, PLAYER, seat));
+    reach = grip(s, PLAYER),
+    seats = new Set(Object.values(s.houses).map((h) => h.capital));
+  const small = Math.min(...ilsOf(s, PLAYER).map((il) => orderGoal(s, PLAYER, il)));
+  for (const il of s.ils) if (!seats.has(il.id) && ilsOf(s, PLAYER).length < reach + 5) il.owner = PLAYER;
+  assert.equal(ilsOf(s, PLAYER).length, reach + 5);
+  const order = careOrder(s, PLAYER),
+    loose = looseIls(s, PLAYER);
+  assert.equal(order[0].id, s.houses[PLAYER].capital, "the seat comes first");
+  assert.equal(loose.length, 5);
+  assert.ok(loose.every((il) => !placeOf(s, il).votes), "named places are looked after before plain land");
+  const steps = hopsFrom(generateWorld(s.seed), s.houses[PLAYER].capital);
+  for (const il of order.slice(0, reach)) assert.ok(orderGoal(s, PLAYER, il) >= VOTE_ORDER + 8, "governed land keeps its vote");
+  for (const il of loose) assert.ok(orderGoal(s, PLAYER, il) < VOTE_ORDER, "the rest loses it");
+  const plain = order.slice(0, reach).filter((il) => il.id !== order[0].id && !placeOf(s, il).votes);
+  assert.ok(Math.max(...plain.map((il) => steps[il.id])) <= Math.min(...loose.map((il) => steps[il.id])), "the farthest is let go first");
+  assert.ok(small > 45);
+});
+
+test("a relative who is given land founds a bound house, and its votes stay with us", () => {
+  const s = quiet(createGame({ seed: "TL-GRANT" })),
+    seats = new Set(Object.values(s.houses).map((h) => h.capital)),
+    world = generateWorld(s.seed);
+  const cousin = Object.values(s.people).find((p) => p.house === PLAYER && !p.died && p.blood && s.year - p.born > 25 && p.id !== s.houses[PLAYER].ruler);
+  assert.equal(check(s, { type: "grant", who: cousin.id }).reason, "grantFew");
+  while (ilsOf(s, PLAYER).length < grip(s, PLAYER) + 4) {
+    const next = s.ils.find((il) => il.owner !== PLAYER && !seats.has(il.id) && world.ils[il.id].neighbors.some((n) => s.ils[n].owner === PLAYER));
+    next.owner = PLAYER;
+  }
+  for (const il of ilsOf(s, PLAYER)) il.order = 80;
+  s.houses[PLAYER].prestige = 60;
+  const paper = check(s, { type: "grant", who: cousin.id }),
+    before = tally(s).totals[PLAYER],
+    lands = ilsOf(s, PLAYER).length,
+    loose = looseIls(s, PLAYER).length;
+  assert.equal(paper.ok, true);
+  assert.ok(paper.ils.length >= 2 && paper.ils.length <= 7);
+  assert.ok(paper.ils.every((id) => s.ils[id].owner === PLAYER && id !== s.houses[PLAYER].capital));
+  for (const who of [s.houses[PLAYER].ruler, heirOf(s).id]) assert.equal(check(s, { type: "grant", who }).ok, false);
+  assert.equal(dispatch(s, { type: "grant", who: cousin.id }).ok, true);
+  const branch = Object.values(s.houses).find((h) => h.cadet);
+  assert.equal(branch.liege, PLAYER);
+  assert.equal(branch.ruler, cousin.id);
+  assert.deepEqual(ilsOf(s, branch.id).map((il) => il.id).sort((a, b) => a - b), [...paper.ils].sort((a, b) => a - b));
+  assert.equal(ilsOf(s, PLAYER).length, lands - paper.ils.length);
+  assert.ok(looseIls(s, PLAYER).length < loose);
+  assert.equal(tally(s).totals[PLAYER], before, "not one vote is lost");
+  assert.equal(s.houses[PLAYER].prestige, 40);
+  assert.equal(validateState(plain(s)).ok, true);
 });
 
 test("the yearly account adds up to what the treasury really gains", () => {

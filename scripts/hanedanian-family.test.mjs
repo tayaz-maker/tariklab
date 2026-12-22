@@ -132,7 +132,7 @@ test("a century of a careful house: several heads, many births, nobody beyond na
   let rulers = 0,
     births = 0;
   for (const seed of ["TL-CENT-1", "TL-CENT-2", "TL-CENT-3"]) {
-    const row = runCampaign(seed, { policy: "passive" }),
+    const row = runCampaign(seed, { policy: "council" }),
       s = row.state;
     rulers += row.rulers;
     births += row.births;
@@ -145,7 +145,7 @@ test("a century of a careful house: several heads, many births, nobody beyond na
     }
     assert.equal(validateState(JSON.parse(JSON.stringify(s))).ok, true);
   }
-  assert.ok(births >= 3);
+  assert.ok(births >= 12, `${births} births`);
   assert.ok(rulers >= 3);
 });
 

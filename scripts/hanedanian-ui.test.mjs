@@ -109,7 +109,7 @@ function drawAll(s, where, step) {
   const home = ilsOf(s, PLAYER)[0]?.id ?? 0,
     foe = Object.values(s.houses).find((h) => h.alive && h.id !== PLAYER);
   if (!s.pending.length)
-    for (const [i, draft] of [{ type: "war", to: (step * 7) % 42 }, { type: "woo", il: (step * 3) % 42 }, { type: "build", il: home, what: "fort" }, { type: "calm", il: home }, { type: "teach" }, { type: "hire" }, { type: "call" }, ...(foe ? [...["gift", "peace", "ally", "vassal", "pledge", "break"].map((what) => ({ type: "envoy", house: foe.id, what })), ...["steal", "discord", "revolt", "kill"].map((what) => ({ type: "plot", house: foe.id, what }))] : [])].entries())
+    for (const [i, draft] of [{ type: "war", to: (step * 7) % 42 }, { type: "woo", il: (step * 3) % 42 }, { type: "build", il: home, what: "fort" }, { type: "calm", il: home }, { type: "teach" }, { type: "grant", who: kin.find((p) => p.at === "home" && !p.died && p.blood)?.id }, { type: "hire" }, { type: "call" }, ...(foe ? [...["gift", "peace", "ally", "vassal", "pledge", "break"].map((what) => ({ type: "envoy", house: foe.id, what })), ...["steal", "discord", "revolt", "kill"].map((what) => ({ type: "plot", house: foe.id, what }))] : [])].entries())
       if (i % 3 === step % 3) say(`paper ${draft.type} ${draft.what || ""}`, () => sheets.orderSheet(s, { ...draft }).body);
 }
 
@@ -151,6 +151,7 @@ test("the windows outside a campaign: new house, help, menu, saves, texts to car
     inspect(sheets.helpSheet().body, "help");
     for (const playing of [true, false]) inspect(sheets.menuSheet({ playing, offline: playing }).body, "menu");
     for (const step of [1, 2, 3]) inspect(sheets.introSheet(step, s).body, `intro ${step}`);
+    inspect(sheets.savesSheet(null).body, "saves loading");
     inspect(sheets.savesSheet({}).body, "no saves");
     inspect(sheets.savesSheet({ auto: { slot: "auto", valid: true, savedAt: 1e12, seed: "x", year: 4, house: "Yazhan", over: false }, previous: { slot: "previous", valid: false, code: "corrupt", message: "?" }, manual: null, journal: null }).body, "saves");
     inspect(sheets.exportSheet('{"a":"<b>"}').body, "export");

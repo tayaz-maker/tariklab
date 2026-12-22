@@ -54,7 +54,7 @@ export default {
   },
   levels: {
     easy: { n: "Rahat", d: "Fazladan asker ve altın. İlk altı yıl kimse saldırmaz." },
-    normal: { n: "Dengeli", d: "Herkes aynı kurallarla oynar." },
+    normal: { n: "Dengeli", d: "Rakipler dişli ama yıkılmaz değil." },
     hard: { n: "Çetin", d: "Rakipler güçlü, zengin ve sinirli." },
   },
 
@@ -88,7 +88,7 @@ export default {
     gold: "Altın", men: "Asker", prestige: "İtibar",
     voteLine: "Senin oyun {n}, gereken {need}",
     enough: "Çoğunluk sende: {n} oy",
-    rival: "En yakın rakip {house}: {n}",
+    rival: "En yakın rakip {house}: {n}", rivalShort: "{house}: {n}",
     call: "Kurultay'ı topla",
     calling: "Kurultay toplandı. Çoğunluğu {n} yıl daha koru.",
     rivalCalling: "{house} Kurultay'ı topladı. {n} yıl içinde çoğunluğunu boz!",
@@ -206,6 +206,8 @@ export default {
     vassal: "{house} bize bağlanabilir. {n} oy demek.",
     gift: "{house} yanı başımızda ve aramız soğuk. Bir hediye iyi gelir.",
     teach: "{who}, {child|e} ders versin.",
+    grant: "{n} il başıboş kaldı. {who|e} yurt ver, oyları bizde kalsın.",
+    loose: "{n} il başıboş, oy vermiyor. Akıllı bir reis ve sadık akrabalar daha çok ili idare eder.",
   },
 
   /* ---- il ---- */
@@ -214,6 +216,7 @@ export default {
     votes: "Oy", order: "Huzur", gold: "Yıllık altın", men: "Asker payı", defence: "Savunma", guard: "Muhafız",
     votesNow: "Kurultay'da sayılıyor", votesNo: "Huzur 45'in altında, sayılmıyor", votesFree: "Senin olursa sayılır",
     goal: "Böyle giderse {n} olur",
+    loose: "İdarenin dışında: hane en çok {n} il idare edebiliyor. Burada huzur düşer, oy çıkmaz, sonunda il kopar.",
     restless: "25'in altına düşerse isyan çıkar.",
     act: "Ne yapalım?", house: "{house} hanesini aç",
     threat: "{house} gelecek yıl buraya yürüyecek. Şansı %{n}.",
@@ -236,6 +239,7 @@ export default {
     marry: "Evlendir", heir: "Veliaht ilan et", heirNext: "{n} itibar. Sıradaki o, ilan edilirse itiraz azalır.", heirOther: "{n} itibar. Sırayı bozar, geçilen kırılır.", ransom: "Fidyeyi öde",
     loyalLow: "Çok kırgın. Taht boşalırsa hak iddia edebilir.", loyalMid: "İdare ediyor.", loyalHigh: "Gözü arkada kalmaz.",
     birth: "Bu yıl çocuk ihtimali %{n}",
+    grant: "Yurt ver", grantNote: "{n} il alır, sana bağlı hane kurar · {p} itibar",
   },
   jobs: { war: "Sefer", build: "İmar", calm: "Yatıştır", woo: "Davet", envoy: "Elçilik", plot: "Gizli iş", teach: "Ders ver" },
 
@@ -262,6 +266,8 @@ export default {
     call: "Kurultay'ı topla", callText: "Çoğunluğu {n} yıl korursan {who} Hakan olur. Oy vermeyen haneler sana kızar.", goCall: "Topla",
     marry: "{who} için adaylar", marryText: "Yılda herkes için yeni adaylar çıkar.", none: "Bu yıl uygun aday yok.",
     comes: "Bize gelsin", goes: "{who} oraya gitsin", local: "Obadan", ofHouse: "{house} hanesinden", dowry: "{n} altın çeyiz", tie: "Aranız 22 puan ısınır", tieAway: "Aranız 38 puan ısınır, dostsanız ittifak olur",
+    beyond: "Hane en çok {n} il idare edebiliyor. Burası başıboş kalır, oy vermez.",
+    grant: "{who} için yurt", grantText: "{who} bu illeri alıp kendi hanesini kurar. Hane sana bağlı kalır, Kurultay'da senin adını söyler.", grantLands: "Alacağı iller", grantRisk: "Eşi ve çocukları da onunla gider, askerin küçük bir kısmını götürür. Aranız bozulursa bağını koparabilir.", goGrant: "Yurdu ver",
     chooseChild: "Kime ders versin?", chooseWhat: "Ne kurulsun?",
     revoltWhere: "Hangi il?",
   },
@@ -278,9 +284,9 @@ export default {
   },
 
   /* ---- panolar ---- */
-  family: { title: "Aile", living: "{n} kişi yaşıyor", rulers: "Reisler", legend: "Bir kişiye dokun: becerileri, huyları ve yapabileceği işler açılır.", grip: "İdare: {used} / {max} il", gripHint: "Bundan fazlasında huzur düşer.", gripBase: "Temel {n}", gripMind: "reisin aklı {n}", gripSpouse: "eşinin aklı {n}", gripKin: "sadık yetişkinler {n}", gripCustom: "töre {n}", diedAt: "ö. {n}", traditions: "Ocağın töreleri", noTraditions: "Her yeni reis ocağa bir töre bırakır.", heir: "Sıradaki: {who}", noHeir: "Sırada kimse yok!" },
-  houses: { title: "Haneler ve Kurultay", need: "Hakan olmak için {n} oy gerekir. Toplam {all}.", chart: "Yıllara göre oylar", house: "Hane", votes: "Oy", total: "Arkasında", for: "Kime oy veriyor", relation: "Aranız", men: "Asker", status: "Durum", fallen: "Yıkılan haneler", rule: "Huzuru 45 ve üstünde olan her il oy verir. Bağlı haneler efendisine, yakın müttefikler kendilerinden güçlü dostlarına oy verir." },
-  realm: { title: "Ülke", ils: "İller", ledger: "Yıllık hesap", land: "Topraktan", trade: "Kervan töresinden", tribute: "Bağlı hanelerden", army: "Askerin masrafı", crowd: "Evin masrafı", habit: "Reisin huyundan", total: "Yılda", men: "Asker: {men} / {cap}. Yılda {n}.", hire: "Asker topla", sort: "Huzursuzlar önce" },
+  family: { title: "Aile", living: "{n} kişi yaşıyor", rulers: "Reisler", legend: "Bir kişiye dokun: becerileri, huyları ve yapabileceği işler açılır.", grip: "İdare: {used} / {max} il", gripHint: "Fazlası başıboş kalır, oy vermez.", gripBase: "Temel {n}", gripMind: "reisin aklı {n}", gripSpouse: "eşinin aklı {n}", gripKin: "sadık yetişkinler {n}", gripCustom: "töre {n}", diedAt: "ö. {n}", traditions: "Ocağın töreleri", noTraditions: "Her yeni reis ocağa bir töre bırakır.", heir: "Sıradaki: {who}", noHeir: "Sırada kimse yok!" },
+  houses: { title: "Haneler ve Kurultay", need: "Hakan olmak için {n} oy gerekir. Toplam {all}.", chart: "Yıllara göre oylar", goalLine: "Hakanlık {n}", house: "Hane", votes: "Oy", total: "Arkasında", for: "Kime oy veriyor", relation: "Aranız", men: "Asker", status: "Durum", fallen: "Yıkılan haneler", rule: "Huzuru 45 ve üstünde olan her il oy verir. Bağlı haneler efendisine, yakın müttefikler kendilerinden güçlü dostlarına oy verir." },
+  realm: { title: "Ülke", ils: "İller", ledger: "Yıllık hesap", land: "Topraktan", trade: "Kervan töresinden", tribute: "Bağlı hanelerden", army: "Askerin masrafı", crowd: "Evin masrafı", habit: "Reisin huyundan", total: "Yılda", men: "Asker: {men} / {cap}. Yılda {n}.", hire: "Asker topla", sort: "Huzursuzlar önce", loose: "Hane en çok {max} il idare edebiliyor, {n} il başıboş. Bir akrabaya yurt ver ya da sadık yetişkinlerini çoğalt.", looseTag: "Başıboş" },
 
   /* ---- son ---- */
   finish: {
@@ -293,7 +299,7 @@ export default {
   /* ---- menü ---- */
   menu: {
     title: "Menü", save: "Kaydet", saved: "Kaydedildi.", saving: "Kaydediliyor", autosaved: "Kayıtlı", unsaved: "Kaydedilemedi", load: "Kayıtlar", export: "Kaydı dışa aktar", import: "Kayıt içe aktar", fresh: "Yeni hane kur", help: "Nasıl oynanır?", home: "Oyunlara dön", resume: "Oyuna dön",
-    slotAuto: "Son kayıt", slotPrevious: "Bir önceki kayıt", slotManual: "Elle kayıt", slotJournal: "Kapanış kaydı", empty: "Boş", open: "Aç", broken: "Okunamıyor", at: "{year}. yıl · {date}",
+    slotAuto: "Son kayıt", slotPrevious: "Bir önceki kayıt", slotManual: "Elle kayıt", slotJournal: "Kapanış kaydı", empty: "Boş", open: "Aç", broken: "Okunamıyor", reading: "Kayıtlara bakılıyor…", at: "{year}. yıl · {date}",
     exportHint: "Bu metin kaydının tamamıdır. Başka bir cihazda içe aktarabilirsin.", copy: "Kopyala", copied: "Kopyalandı.", download: "Dosya olarak indir", importHint: "Kayıt metnini yapıştır ya da dosyasını seç.", file: "Dosya seç", importGo: "İçe aktar", imported: "Kayıt yüklendi.", autoNote: "Oyun her yıl ve her emirden sonra kendini kaydeder.",
     offline: "Çevrimdışı oynanabilir",
   },
@@ -304,7 +310,8 @@ export default {
       ["Oylar", "Huzuru 45 ve üstünde olan her il 1 oy verir. Özel yerler 2, Altın Otağ 5 oydur. Sana bağlı haneler ve sana çok yakın müttefikler de sana oy verir."],
       ["Aile", "On altısını dolduran herkes yılda bir iş yapar. Evlilik, veliaht ilanı ve asker toplama iş sayılmaz. Sadakati düşen akraba taht boşalınca başına dert olur."],
       ["Sefer", "Gösterilen şans gerçek şanstır. Asker yılda bir kez yürür, masrafı altındır ve halkı yorar. Yürüyen asker o yıl evi tam koruyamaz."],
-      ["Huzur", "Merkeze uzak iller daha huzursuzdur. Reisin aklı ve sadık yetişkinler kaç ili idare edebileceğini belirler, fazlası huzuru düşürür. Huzuru 25'in altına inen il isyan edebilir."],
+      ["Huzur", "Merkeze uzak iller daha huzursuzdur. Huzuru 25'in altına inen il isyan edebilir."],
+      ["İdare", "Reisin aklı, eşinin aklı ve sadık yetişkinler kaç ili idare edebileceğini belirler. Fazlası başıboş kalır, oy vermez. Bir akrabaya yurt verirsen o iller sana bağlı bir hane olur ve oyları yine sana gelir."],
       ["Rakipler", "Haritadaki oklar gelecek yılın seferleridir. Sur yap, asker topla, barış iste ya da müttefik bul; ok kaybolabilir."],
     ],
   },
@@ -317,6 +324,7 @@ export default {
     share: "Kaç asker gideceğini seç.", tired: "Askerin bu yıl yürüdü, seneye yürür.", fewMen: "En az 20 dinç asker gerekir.", gold: "{need} altın gerekir.", prestige: "{need} itibar gerekir.", men: "{need} asker gerekir.", maxed: "Son katında.", calmAlready: "Halk zaten huzurlu.", wooed: "{il} bu yıl elçi dinledi, seneye dene.", bestFriends: "Aranız daha iyi olamaz.", noWar: "Savaşta değilsiniz.", alreadyBound: "Zaten bağınız var.", atWar: "Savaş sürerken olmaz.",
     allyLimit: "En çok {n} müttefik tutabilirsin.", coldHeart: "Aranız en az {need} olmalı, şimdi {now}.", hasLiege: "{house} hanesine bağlılar.", tooSmall: "Oyların onlarınkinin iki katına yakın olmalı.", notNear: "Komşu değilsiniz ve aranız sıcak değil.", alreadyVotes: "Zaten sana oy veriyor.", noPact: "Bozulacak anlaşma yok.", noFriend: "{house} hanesinin dostu yok.",
     noPupil: "Ders alacak çocuk yok.", taught: "{who} bu yıl ders aldı.", fullPupil: "{who} bu konuda öğreneceğini öğrendi.", poorTeacher: "{who} öğretecek kadar bilmiyor.", cannotMarry: "{who} şu an evlenemez.", noMatch: "Bu aday artık yok.", stays: "{who} haneden ayrılamaz.", notHeir: "Bu kişi veliaht olamaz.", alreadyHeir: "{who} zaten veliaht.", hired: "Bu yıl asker topladın.", tooMany: "Bu kadar askeri besleyemezsin.",
+    grantWho: "Yurt ancak evdeki yetişkin bir akrabaya verilir.", grantFew: "Yurt vermek için {need} ilin olmalı.", grantLimit: "{n} kol hanen var, fazlası dağılır.",
     called: "Kurultay zaten toplandı.", callBan: "Kurultay {until}. yıldan önce toplanmaz.", votes: "{need} oy gerekir, şimdi {now}.",
   },
 
@@ -327,7 +335,7 @@ export default {
     "peace.yes": "{house} ile {until}. yıla kadar ateşkes var.", "peace.no": "{house} barış istemedi.", "ally.yes": "{house} artık müttefikin.", "ally.no": "{house} teklifi geri çevirdi.", "vassal.yes": "{house} sana bağlandı.", "vassal.no": "{house} bunu hakaret saydı.", "pledge.yes": "{house} {until}. yıla kadar sana oy sözü verdi.", "pledge.no": "{house} söz vermedi. Altının bir kısmı geri döndü.",
     "plot.dead": "{who} yakalandı ve öldürüldü.", "plot.captive": "{who} yakalandı. {house} hanesinin elinde esir.", "plot.fail": "{who} fark edildi ama kaçmayı başardı.", steal: "{who} {house} hazinesinden {n} altınla döndü.", discord: "{house} ile {other} birbirine düştü.", "revolt.free": "{il} ayaklandı ve {house} hanesinden koptu.", "revolt.weak": "{il} kaynıyor ama henüz kopmadı.", kill: "{house} beyi {lord} sabaha çıkmadı.",
     teach: "{who}, {child|e} ders verdi. {skill} becerisi arttı.", wedAway: "{who}, {house} yurduna gelin gitti.", wedAwayM: "{who}, {house} yurduna damat gitti.", wedHouse: "{who} ile {house} hanesinden {mate} evlendi.", wedLocal: "{who} ile {mate} evlendi.",
-    heir: "{who} veliaht ilan edildi.", hire: "{n} asker katıldı.", ransom: "{who} eve döndü.", call: "Kurultay toplandı. {n} yıl çoğunluğu koru.", stay: "Hakanlık yılları başladı. Artık süre yok.",
+    heir: "{who} veliaht ilan edildi.", hire: "{n} asker katıldı.", grant: "{who} yurdunu aldı. {house} kuruldu, {n} il ile sana bağlı.", ransom: "{who} eve döndü.", call: "Kurultay toplandı. {n} yıl çoğunluğu koru.", stay: "Hakanlık yılları başladı. Artık süre yok.",
   },
 
   /* ---- yılın haberleri ---- */

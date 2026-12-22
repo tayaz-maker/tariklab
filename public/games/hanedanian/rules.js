@@ -114,8 +114,8 @@ export const FOUNDERS = {
 
 export const DIFFICULTY = {
   easy: { men: 60, gold: 25, foe: 0.88, foeGold: 1, anger: 0.6, order: 6 },
-  normal: { men: 0, gold: 0, foe: 1, foeGold: 1.2, anger: 1, order: 0 },
-  hard: { men: -20, gold: -5, foe: 1.1, foeGold: 1.45, anger: 1.35, order: -4 },
+  normal: { men: 0, gold: 0, foe: 1.07, foeGold: 1.42, anger: 1.15, order: -2 },
+  hard: { men: -30, gold: -8, foe: 1.25, foeGold: 1.9, anger: 1.6, order: -8 },
 };
 
 /** One lasting house tradition is chosen each time a new head takes over. */

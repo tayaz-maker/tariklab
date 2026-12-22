@@ -59,7 +59,7 @@ export function wed(s, a, b) {
 }
 
 /** How close someone is to the head of the house: 1 child, 2 sibling or parent, 4 cousin. */
-function closeness(s, p) {
+export function closeness(s, p) {
   const head = person(s, s.houses[PLAYER].ruler);
   if (!head || p.id === head.id) return 0;
   if (p.id === head.spouse) return 1;
@@ -313,6 +313,9 @@ export function peopleYear(s) {
     }
     if (!h.heir) h.heir = rivalHeir(s, h, person(s, h.ruler), 10).id;
   }
+  // So does everybody who left with a new branch or outlived a fallen house.
+  const leading = new Set(rivals(s).flatMap((h) => [h.ruler, h.heir]));
+  for (const p of Object.values(s.people)) if (!p.died && p.house !== PLAYER && !leading.has(p.id) && chance(s, mortality(ageOf(s, p)))) Object.assign(p, { died: s.year, cause: "age" });
   for (const p of kin(s)) {
     if (p.died) continue;
     const age = ageOf(s, p);

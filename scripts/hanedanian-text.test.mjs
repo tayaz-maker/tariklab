@@ -158,7 +158,7 @@ test("campaigns read whole: every report, choice, advice, refusal and saga line 
         house = `h${1 + (s.year % 7)}`;
       for (const action of [
         { type: "war", who, to: (s.year * 7) % 42, share: 1 }, { type: "woo", who, il: (s.year * 5) % 42 }, { type: "calm", who, il: (s.year * 3) % 42 }, { type: "build", who, il: ilsOf(s, PLAYER)[0]?.id, what: "market" },
-        { type: "heir", who }, { type: "ransom", who }, { type: "hire" }, { type: "call" }, { type: "teach", who, child: people.at(-1).id }, { type: "marry", who, match: "oba1" },
+        { type: "heir", who }, { type: "grant", who }, { type: "ransom", who }, { type: "hire" }, { type: "call" }, { type: "teach", who, child: people.at(-1).id }, { type: "marry", who, match: "oba1" },
         ...["gift", "peace", "ally", "vassal", "pledge", "break"].map((what) => ({ type: "envoy", who, house, what })),
         ...["steal", "discord", "revolt", "kill"].map((what) => ({ type: "plot", who, house, what, il: ilsOf(s, house)[0]?.id })),
       ]) {

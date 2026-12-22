@@ -5,10 +5,10 @@ import { randomGenes, childGenes, GENE_KEYS } from "./portrait.js";
 import { HOUSE_COLORS, TAMGAS } from "./tamga.js";
 import { SCHEMA_VERSION, LAST_YEAR, SKILLS, RIVALS, FOUNDERS, DIFFICULTY, BIRTH_TRAITS, TRAITS, BUILDINGS, TRADITIONS, ARCHETYPES, CALL_YEARS, RANKS } from "./rules.js";
 import {
-  PLAYER, NEEDED_VOTES, TOTAL_VOTES, rand, chance, int, pick, clamp, land, ilsOf, person, ageOf, isAdult, householdOf, skill, bestSkill, livingHouses, rivals, neighboursOf, orderGoal, ledger,
+  PLAYER, NEEDED_VOTES, TOTAL_VOTES, rand, chance, int, pick, clamp, land, ilsOf, person, ageOf, isAdult, householdOf, skill, bestSkill, livingHouses, rivals, neighboursOf, orderGoals, looseIls, ledger,
   prestigeGain, menGrowth, menCap, bond, setBond, addScore, bound, tally, standings, ownVotes, news, chronicle, gainGold, gainMen, gainPrestige, shield, placeOf,
 } from "./state.js";
-import { addPerson, childYears, wed, peopleYear, heirOf, heirsInLine, canMarry, matchesFor } from "./people.js";
+import { addPerson, childYears, wed, peopleYear, heirOf, heirsInLine, canMarry, matchesFor, closeness } from "./people.js";
 import { transfer } from "./war.js";
 import { check, perform, free, readiness, buildCost } from "./orders.js";
 import { rivalsYear, rivalsPlan, rivalCall, threats } from "./rivals.js";
@@ -113,12 +113,13 @@ function economy(s) {
 }
 
 function orderYear(s) {
+  const goals = Object.fromEntries(livingHouses(s).map((h) => [h.id, orderGoals(s, h.id)]));
   for (const il of s.ils) {
     if (!il.owner) {
       il.guard = Math.min(land(s)[il.id].special === "otag" ? 760 : 300, il.guard + (land(s)[il.id].special === "otag" ? 5 : 2.4));
       continue;
     }
-    const goal = orderGoal(s, il.owner, il);
+    const goal = goals[il.owner].get(il.id) ?? 60;
     il.order = clamp(il.order + clamp(goal - il.order, -4, il.order < 45 ? 6 : 4), 0, 100);
     if (il.order >= 25 || il.id === s.houses[il.owner].capital || !chance(s, (27 - il.order) * 0.016)) continue;
     if (il.owner === PLAYER) {
@@ -303,6 +304,9 @@ export function nextChore(s) {
 }
 
 /* ---- advice: the council's three best ideas, ready to carry out ---- */
+/** Grown relatives who could light a hearth of their own, the most loyal first. */
+const relativesFor = (s) => householdOf(s).filter((p) => p.blood && isAdult(s, p) && p.loyal >= 40).sort((a, b) => closeness(s, b) - closeness(s, a) || b.loyal - a.loyal);
+
 export function bestMarch(s, { raid = false } = {}) {
   const team = free(s),
     mine = s.houses[PLAYER];
@@ -359,8 +363,18 @@ export function advise(s, limit = 3) {
     const best = matchesFor(s, p).filter((m) => (m.house ? 12 : 6) <= mine.gold).sort((a, b) => (b.house ? 2 : 0) + Math.max(...SKILLS.map((k) => b.pot[k])) - (a.house ? 2 : 0) - Math.max(...SKILLS.map((k) => a.pot[k])))[0];
     if (best) add(p.blood ? 62 - (p.id === heir?.id ? 0 : 6) : 30, "marry", { who: p.name }, { type: "marry", who: p.id, match: best.key, leave: false });
   }
+  const loose = looseIls(s, PLAYER).length,
+    leader = standings(s).find(([id]) => id !== PLAYER);
+  if (loose) {
+    // Land nobody looks after is worth nothing to us, but it can be given to somebody of our own blood.
+    const cousin = relativesFor(s).find((p) => check(s, { type: "grant", who: p.id }).ok);
+    if (cousin && loose > 1) add(63, "grant", { who: cousin.name, n: loose }, { type: "grant", who: cousin.id });
+    else add(loose > 1 ? 48 : 30, "loose", { n: loose }, null);
+  }
   const march = bestMarch(s);
-  if (march && mine.men > menCap(s, PLAYER) * 0.55 && !risk.some((t) => t.chance > 0.55)) add(58 + march.plan.chance * 16, "march", { il: names[march.action.to].name, n: Math.round(march.plan.chance * 100), who: person(s, march.action.who).name }, march.action);
+  // Beyond our reach only a named place is worth a march, or a bite out of the strongest rival.
+  const useful = march && (loose < 2 || placeOf(s, s.ils[march.action.to]).votes || (leader && leader[1] > votes && s.ils[march.action.to].owner === leader[0]));
+  if (useful && mine.men > menCap(s, PLAYER) * 0.55 && !risk.some((t) => t.chance > 0.55)) add(58 + march.plan.chance * 16, "march", { il: names[march.action.to].name, n: Math.round(march.plan.chance * 100), who: person(s, march.action.who).name }, march.action);
   const restless = ilsOf(s, PLAYER).filter((il) => il.order < 34).sort((a, b) => a.order - b.order)[0];
   if (restless && by("tongue")) add(66 - restless.order * 0.4, "calm", { il: names[restless.id].name, n: Math.round(restless.order) }, { type: "calm", who: by("tongue").id, il: restless.id });
   const mason = by("mind");

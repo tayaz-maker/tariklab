@@ -207,7 +207,7 @@ export function sceneSVG(id, { h = null, g = null, me = null, won = null, people
     size = 168;
   const spots = people.length > 1 ? [150, 490] : [id === "kacis" || id === "esir" || id === "yaban_atlari" ? 330 : id === "sevda" || id === "av" || id === "rehine" || id === "kahin" ? 250 : 320];
   const stand = people.slice(0, 2).map((svg, i) => svg.replace("<svg ", `<svg x="${spots[i] - size / 2}" y="${H - size * 1.2}" `).replace(/width="[\d.]+" height="[\d.]+"/, `width="${size}" height="${size * 1.22}"`)).join("");
-  return `<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">${draw({ h, g, me, won })}${stand}<rect width="${W}" height="${H}" fill="none" stroke="rgba(28,21,15,.5)" stroke-width="2"/></svg>`;
+  return `<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${draw({ h, g, me, won })}${stand}<rect width="${W}" height="${H}" fill="none" stroke="rgba(28,21,15,.5)" stroke-width="2"/></svg>`;
 }
 
 /** The first screen: four generations before the golden tent at sunset. */

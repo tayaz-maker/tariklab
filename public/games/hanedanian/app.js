@@ -314,9 +314,10 @@ function voteBar() {
     ? call.by === PLAYER
       ? `<strong class="goodtext">${tx("top.calling", { n: Math.max(0, call.ends - s.year) })}</strong>`
       : `<strong class="badtext">${tx("top.rivalCalling", { house: s.houses[call.by].name, n: Math.max(0, call.ends - s.year) })}</strong>`
-    : `<strong>${mine >= NEEDED_VOTES ? tx("top.enough", { n: mine }) : tx("top.voteLine", { n: mine, need: NEEDED_VOTES })}</strong>${foe ? `<span class="foe">${tx("top.rival", { house: foe.name, n: best[1] })}</span>` : ""}`;
+    : `<strong>${mine >= NEEDED_VOTES ? tx("top.enough", { n: mine }) : tx("top.voteLine", { n: mine, need: NEEDED_VOTES })}</strong>${foe ? `<span class="foe">${tx(narrow.matches ? "top.rivalShort" : "top.rival", { house: foe.name, n: best[1] })}</span>` : ""}`;
   const ready = mine >= NEEDED_VOTES && !call && !s.free && !s.result;
-  return `<div class="votes${ready ? " ready" : ""}"><button type="button" class="vote-line" data-action="board" data-board="houses" data-key="votes" aria-label="${tx("houses.title")}">${line}</button><div class="track" aria-hidden="true"><i class="own" style="width:${at(mine)};--c:${own.color}"></i>${foe ? `<i class="foe" style="width:${at(best[1])};--c:${foe.color}"></i>` : ""}${RANKS.slice(1, -1).map((v) => `<u style="left:${at(v)}"></u>`).join("")}<span class="goal" style="left:${at(NEEDED_VOTES)}">${icon("otag", 18)}</span></div>${ready ? `<button type="button" class="primary callit" data-action="draft" data-type="call" data-key="call">${tx("top.call")}</button>` : ""}</div>`;
+  // The whole strip answers a tap; the button inside is the one for keyboards and readers.
+  return `<div class="votes${ready ? " ready" : ""}" data-action="board" data-board="houses"><button type="button" class="vote-line" data-action="board" data-board="houses" data-key="votes" aria-label="${tx("houses.title")}">${line}</button><div class="track" aria-hidden="true"><i class="own" style="width:${at(mine)};--c:${own.color}"></i>${foe ? `<i class="foe" style="width:${at(best[1])};--c:${foe.color}"></i>` : ""}${RANKS.slice(1, -1).map((v) => `<u style="left:${at(v)}"></u>`).join("")}<span class="goal" style="left:${at(NEEDED_VOTES)}">${icon("otag", 18)}</span></div>${ready ? `<button type="button" class="primary callit" data-action="draft" data-type="call" data-key="call">${tx("top.call")}</button>` : ""}</div>`;
 }
 function renderTop() {
   const own = s.houses[PLAYER],
@@ -358,15 +359,25 @@ function renderBoard() {
   if (!open) return;
   const same = dom.board.dataset.type === ui.board,
     at = same ? [...dom.board.querySelectorAll(".board-body,.tree-scroll")].map((n) => [n.scrollLeft, n.scrollTop]) : [];
-  dom.board.innerHTML = { family: () => familyBoard(s), houses: () => housesBoard(s), realm: () => realmBoard(s, ui), saga: () => sagaBoard(s) }[ui.board]();
+  dom.board.innerHTML = { family: () => familyBoard(s), houses: () => housesBoard(s, { small: narrow.matches }), realm: () => realmBoard(s, ui), saga: () => sagaBoard(s) }[ui.board]();
   dom.board.dataset.type = ui.board;
   const boxes = dom.board.querySelectorAll(".board-body,.tree-scroll");
   if (same) boxes.forEach((n, i) => at[i] && ([n.scrollLeft, n.scrollTop] = at[i]));
-  else if (ui.board === "family") {
-    const box = dom.board.querySelector(".tree-scroll"),
-      leaf = box?.querySelector(".leaf.head");
-    if (leaf) box.scrollLeft = leaf.offsetLeft - box.clientWidth / 2 + leaf.offsetWidth / 2;
-  }
+  else if (ui.board === "family") showHead();
+}
+/** Opens the family tree where the living are: the head of the house, and the founder too when both fit. */
+function showHead() {
+  const box = dom.board.querySelector(".tree-scroll"),
+    page = dom.board.querySelector(".board-body"),
+    leaf = box?.querySelector(".leaf.head"),
+    first = box?.querySelector(".leaf");
+  if (!leaf) return;
+  const frame = box.getBoundingClientRect(),
+    at = (node) => node.getBoundingClientRect().left - frame.left + node.offsetWidth / 2,
+    apart = Math.abs(at(first) - at(leaf)) < box.clientWidth - 110;
+  box.scrollLeft += (apart ? (at(first) + at(leaf)) / 2 : at(leaf)) - box.clientWidth / 2;
+  const below = leaf.getBoundingClientRect().bottom - page.getBoundingClientRect().bottom + 18;
+  if (below > 0) page.scrollTop += below;
 }
 function renderFeed() {
   const rows = ui.feed.length && !ui.mode ? ui.feed : [];
@@ -413,13 +424,13 @@ function currentSheet() {
       w.draft = sheet.draft;
       return sheet;
     }
-    return { marriage: () => marriageSheet(s, w.id), menu: () => menuSheet({ playing: !!s, offline }), saves: () => savesSheet(slots || {}), export: () => exportSheet(w.raw), import: () => importSheet(), create: () => createSheet(w.form, { replacing: !!s && !s.result }), help: () => helpSheet(), intro: () => introSheet(w.step, s) }[w.type]();
+    return { marriage: () => marriageSheet(s, w.id), menu: () => menuSheet({ playing: !!s, offline }), saves: () => savesSheet(slots), export: () => exportSheet(w.raw), import: () => importSheet(), create: () => createSheet(w.form, { replacing: !!s && !s.result }), help: () => helpSheet(), intro: () => introSheet(w.step, s) }[w.type]();
   }
   if (!s || dom.game.hidden) return null;
   if (ui.battles.length) return battleSheet(s, ui.battles[0]);
   if (ui.result) return resultSheet(s, ui.result);
   if (s.pending.length && !ui.peek) return eventSheet(s);
-  if (s.result && !ui.peek) return endSheet(s);
+  if (s.result && !ui.peek) return endSheet(s, { small: narrow.matches });
   return null;
 }
 function renderDialog({ keep = false } = {}) {
@@ -653,7 +664,7 @@ const ACTIONS = {
     const d = el.dataset,
       n = (v) => (v === undefined ? undefined : +v);
     if (el.getAttribute("aria-disabled") === "true") return say(el.querySelector(".off")?.textContent || "", "bad");
-    openWindow({ type: "draft", draft: { type: d.type, to: n(d.to), il: n(d.il), house: d.house, what: d.what, who: ui.actor || undefined } });
+    openWindow({ type: "draft", draft: { type: d.type, to: n(d.to), il: n(d.il), house: d.house, what: d.what, who: d.who || ui.actor || undefined } });
   },
   set: (el) => {
     const w = ui.window;
@@ -678,10 +689,10 @@ const ACTIONS = {
   advice: (el) => {
     const idea = advise(s, 4)[+el.dataset.index];
     if (!idea?.action) return;
-    // Marches and matches are shown first, the rest is done at once.
+    // What cannot be taken back is shown as a paper first, the rest is done at once.
     if (idea.action.type === "war") return openWindow({ type: "draft", draft: { ...idea.action } });
     if (idea.action.type === "marry") return openWindow({ type: "marriage", id: idea.action.who });
-    if (idea.action.type === "call" || idea.action.type === "envoy" || idea.action.type === "woo") return openWindow({ type: "draft", draft: { ...idea.action } });
+    if (["call", "envoy", "woo", "grant"].includes(idea.action.type)) return openWindow({ type: "draft", draft: { ...idea.action } });
     void give(idea.action);
   },
   choose: (el) => void give({ type: "choose", option: el.dataset.option }),
@@ -701,9 +712,12 @@ const ACTIONS = {
     notice(out.ok ? t("menu.saved") : out.message, out.ok ? "good" : "bad");
   },
   load: async () => {
+    const mine = { type: "saves" };
+    slots = null;
+    openWindow(mine);
     if (s) await persist();
     slots = await saves.list();
-    openWindow({ type: "saves" });
+    if (ui.window === mine) renderDialog();
   },
   export: () => openWindow({ type: "export", raw: saves.export(s) }),
   import: () => openWindow({ type: "import" }),
@@ -784,6 +798,67 @@ window.addEventListener("pagehide", () => {
   if (s) saves.checkpoint(s);
 });
 narrow.addEventListener("change", () => s && render());
+
+/* ---- reading the votes chart: point at a year, or step through the years with the arrows ---- */
+function readChart(box, year) {
+  const svg = box.querySelector("svg"),
+    tip = box.querySelector(".chart-tip"),
+    cross = svg.querySelector(".cross"),
+    d = svg.dataset;
+  const row = s && s.history.reduce((a, b) => (Math.abs(b.y - year) < Math.abs(a.y - year) ? b : a), s.history[0]);
+  if (!row) return;
+  box.dataset.year = row.y;
+  const x = +d.from + ((row.y - 1) / (d.last - 1)) * (d.to - d.from);
+  cross.setAttribute("transform", `translate(${x.toFixed(1)} 0)`);
+  cross.setAttribute("visibility", "visible");
+  const title = document.createElement("b");
+  title.textContent = t("top.year", { year: s.free ? row.y : Math.min(row.y, LAST_YEAR) });
+  const lines = Object.entries(row.v)
+    .filter(([id, v]) => v > 0 && s.houses[id])
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([id, v]) => {
+      const line = document.createElement("span"),
+        key = document.createElement("i"),
+        value = document.createElement("strong"),
+        name = document.createElement("small");
+      key.style.background = s.houses[id].color;
+      value.textContent = num(v);
+      name.textContent = s.houses[id].name;
+      line.append(key, value, name);
+      return line;
+    });
+  tip.replaceChildren(title, ...lines);
+  tip.hidden = false;
+  const at = (x / d.w) * box.clientWidth;
+  tip.style.left = `${at > box.clientWidth * 0.5 ? Math.max(0, at - tip.offsetWidth - 12) : at + 12}px`;
+}
+function closeChart(box) {
+  box.querySelector(".chart-tip").hidden = true;
+  box.querySelector(".cross").setAttribute("visibility", "hidden");
+}
+for (const type of ["pointermove", "pointerdown"])
+  document.addEventListener(type, (event) => {
+    const box = event.target.closest?.(".chart-box");
+    for (const other of document.querySelectorAll(".chart-box")) if (other !== box) closeChart(other);
+    if (!box) return;
+    const svg = box.querySelector("svg"),
+      frame = svg.getBoundingClientRect(),
+      d = svg.dataset,
+      at = ((event.clientX - frame.left) / frame.width) * d.w;
+    readChart(box, 1 + ((at - d.from) / (d.to - d.from)) * (d.last - 1));
+  });
+document.addEventListener("keydown", (event) => {
+  const box = event.target.closest?.(".chart-box"),
+    step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+  if (!box || !step) return;
+  event.preventDefault();
+  readChart(box, (+box.dataset.year || +box.querySelector("svg").dataset.last) + step);
+});
+document.addEventListener("focusout", (event) => {
+  const box = event.target.closest?.(".chart-box");
+  if (box) closeChart(box);
+});
 
 /* ---- offline copy ---- */
 async function prepareOffline() {

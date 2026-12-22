@@ -2,13 +2,14 @@
 // person, and the four boards. Every function returns markup and changes nothing.
 import { t, num, signed } from "./i18n.js";
 import { icon } from "./icons.js";
-import { LAND, BUILDINGS, VOTE_ORDER, YARD_MEN, FORT_GARRISON, MARKET_GOLD } from "./rules.js";
+import { LAND, BUILDINGS, VOTE_ORDER, YARD_MEN, FORT_GARRISON, MARKET_GOLD, LAST_YEAR } from "./rules.js";
 import {
-  PLAYER, NEEDED_VOTES, TOTAL_VOTES, land, ilsOf, person, ageOf, isAdult, skill, bestSkill, neighboursOf, orderGoal, ilGold, ilMen, menCap, menGrowth, ledger, garrison, defenceFactor, bond,
-  votesOf, ownVotes, tally, standings, grip, gripRows, isCapital, placeOf, sight, kin,
+  PLAYER, NEEDED_VOTES, TOTAL_VOTES, land, ilsOf, person, ageOf, isAdult, skill, bestSkill, neighboursOf, orderGoal, ilGold, ilMen, menCap, menGrowth, ledger, garrison, defenceFactor,
+  bond, votesOf, ownVotes, tally, standings, grip, gripRows, isCapital, placeOf, sight, kin, looseIls,
 } from "./state.js";
 import { check, free, readiness, threats, advise, heirOf, canMarry } from "./engine.js";
 import { birthChance } from "./people.js";
+import { GRANT_LANDS } from "./orders.js";
 import { newsText, sagaText, adviceText, refusal, relationKey, epithetName } from "./describe.js";
 import { esc, tx, pct, face, crest, swatch, chip, meter, orderTone, bondBar, bondText, skillRow, traitList, ageText, command } from "./ui.js";
 
@@ -42,12 +43,15 @@ const orderButton = (s, action, sign, label, extra = {}) => {
 const head = (title, { sub = "", mark = "", color = "", close = true } = {}) =>
   `<header class="panel-head"${color ? ` style="--band:${esc(color)}"` : ""}>${mark}<div class="panel-title"><h2 tabindex="-1">${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div>${close ? `<button type="button" class="round" data-action="close-panel" data-key="close-panel" aria-label="${tx("dialog.close")}">${icon("close", 20)}</button>` : ""}</header>`;
 
+/** The year on the calendar: the hundredth is the last, unless the Khagan rules on. */
+const yearNow = (s) => (s.free ? s.year : Math.min(s.year, LAST_YEAR));
+
 /* ---- council: what threatens, what to do, what happened ---- */
 export function councilPanel(s, ui) {
   const danger = threats(s),
     ideas = advise(s, 4),
     places = land(s);
-  let out = head(tx("council.title"), { sub: esc(t("top.year", { year: s.year })), mark: `<span class="panel-sign">${icon("council", 26)}</span>` });
+  let out = head(tx("council.title"), { sub: esc(t("top.year", { year: yearNow(s) })), mark: `<span class="panel-sign">${icon("council", 26)}</span>` });
   out += `<div class="panel-body">`;
   if (ui.last) out += `<p class="last ${ui.last.tone}" role="status">${esc(ui.last.text)}</p>`;
   const steps = questRows(s).filter((q) => s.year < 6 || !q.done);
@@ -105,6 +109,8 @@ export function ilPanel(s, id) {
   if (place) out += `<p class="placeline">${icon(spot.special, 22)}<span><b>${tx(`${place}.n`)}</b>${tx(`${place}.d`)}</span></p>`;
   const danger = threats(s).find((d) => d.to === id);
   if (danger) out += `<p class="notice bad">${icon("danger", 18)}<span>${tx("il.threat", { house: s.houses[danger.house].name, n: Math.round(danger.chance * 100) })}</span></p>`;
+  const loose = mine && looseIls(s, PLAYER).some((k) => k.id === id);
+  if (loose) out += `<p class="notice">${icon("order", 18)}<span>${tx("il.loose", { n: grip(s, PLAYER) })}</span></p>`;
   const guard = Math.round((garrison(s, il) + (owner && !mine ? owner.men * (isCapital(s, il) ? 0.75 : 0.5) : 0)) * defenceFactor(s, il));
   out += `<div class="stats">${stat("votes", tx("il.votes"), votes, tx(il.owner ? (votesOf(s, il) ? "il.votesNow" : "il.votesNo") : "il.votesFree"))}${stat("fort", tx(il.owner ? "il.defence" : "il.guard"), num(guard), il.owner ? tx(il.fort ? "il.fortNow" : "il.fortNone", { n: il.fort }) : "")}`;
   if (il.owner) {
@@ -221,6 +227,10 @@ export function personPanel(s, id) {
       const q = check(s, { type: "heir", who: p.id });
       family.push(command({ action: "do", data: { type: "heir", who: p.id }, sign: "heir", label: t("person.heir"), note: q.ok ? tx(heir?.id === p.id ? "person.heirNext" : "person.heirOther", { n: q.prestige }) : "", off: q.ok ? "" : refusal(q) }));
     }
+    if (p.blood && isAdult(s, p) && p.id !== house.ruler && p.id !== heir?.id && ilsOf(s, PLAYER).length >= GRANT_LANDS) {
+      const q = check(s, { type: "grant", who: p.id });
+      family.push(command({ action: "draft", data: { type: "grant", who: p.id }, sign: "houses", label: t("person.grant"), note: q.ok ? tx("person.grantNote", { n: q.ils.length, p: q.prestige }) : "", off: q.ok ? "" : refusal(q) }));
+    }
     if (family.length) out += `<div class="commands">${family.join("")}</div>`;
     if (isAdult(s, p)) {
       out += `<h3 class="rule">${tx("person.assign")}</h3>${busy ? `<p class="soft">${esc(busy)}</p>` : `<div class="jobs">${["war", "build", "calm", "woo", "envoy", "plot", "teach"].map((job) => `<button type="button" class="job" data-action="job" data-job="${job}" data-who="${p.id}" data-key="job-${job}">${icon({ war: "war", build: "market", calm: "calm", woo: "woo", envoy: "envoy", plot: "plot", teach: "teach" }[job], 24)}<span>${tx(`jobs.${job}`)}</span></button>`).join("")}</div>`}`;
@@ -290,41 +300,46 @@ export function familyBoard(s) {
   };
   const tree = node(root),
     rows = gripRows(s, PLAYER);
-  return `${boardHead("family")}<div class="board-body"><div class="family-facts"><p class="fact">${icon("family", 20)}<span>${tx("family.living", { n: kin(s).filter((p) => p.at === "home").length })}</span></p><p class="fact">${icon("heir", 20)}<span>${heir ? tx("family.heir", { who: heir.name }) : `<b class="badtext">${tx("family.noHeir")}</b>`}</span></p><p class="fact" title="${tx("family.gripHint")}">${icon("realm", 20)}<span class="${used > max ? "badtext" : ""}">${tx("family.grip", { used, max })}</span><small>${["base", "mind", "spouse", "kin", "custom"].filter((k) => rows[k]).map((k) => tx(`family.grip${k[0].toUpperCase()}${k.slice(1)}`, { n: rows[k] })).join(" · ")}. ${tx("family.gripHint")}</small></p></div><section><h3 class="rule">${tx("family.traditions")}</h3>${s.traditions.length ? `<ul class="customs">${s.traditions.map((k) => `<li><b>${tx(`traditions.${k}.n`)}</b><span>${tx(`traditions.${k}.d`)}</span></li>`).join("")}</ul>` : `<p class="soft">${tx("family.noTraditions")}</p>`}</section><p class="soft">${tx("family.legend")}</p><div class="tree-scroll" tabindex="0" role="group" aria-label="${tx("family.title")}"><ul class="tree">${tree}</ul></div></div>`;
+  return `${boardHead("family")}<div class="board-body"><div class="family-facts"><p class="fact">${icon("family", 20)}<span>${tx("family.living", { n: kin(s).filter((p) => p.at === "home").length })}</span></p><p class="fact">${icon("heir", 20)}<span>${heir ? tx("family.heir", { who: heir.name }) : `<b class="badtext">${tx("family.noHeir")}</b>`}</span></p><p class="fact" title="${tx("family.gripHint")}">${icon("realm", 20)}<span class="${used > max ? "badtext" : ""}">${tx("family.grip", { used, max })}</span><small>${["base", "mind", "spouse", "kin", "custom"].filter((k) => rows[k]).map((k) => tx(`family.grip${k[0].toUpperCase()}${k.slice(1)}`, { n: rows[k] })).join(" · ")}. ${tx("family.gripHint")}</small></p></div><div class="tree-scroll" tabindex="0" role="group" aria-label="${tx("family.title")}"><ul class="tree">${tree}</ul></div><p class="soft">${tx("family.legend")}</p><section><h3 class="rule">${tx("family.traditions")}</h3>${s.traditions.length ? `<ul class="customs">${s.traditions.map((k) => `<li><b>${tx(`traditions.${k}.n`)}</b><span>${tx(`traditions.${k}.d`)}</span></li>`).join("")}</ul>` : `<p class="soft">${tx("family.noTraditions")}</p>`}</section></div>`;
 }
 
-export function votesChart(s) {
-  const W = 640,
-    H = 250,
-    L = 34,
-    R = 96,
-    T = 14,
-    B = 26,
+/**
+ * Votes of every house over the years. The own house stands out, the three
+ * strongest rivals carry their colour and name, the rest stay in the background.
+ * small: drawn for a phone, so the words keep their size.
+ */
+export function votesChart(s, { small = false } = {}) {
+  const [W, H, L, R, T, B] = small ? [352, 232, 26, 92, 16, 24] : [640, 250, 34, 112, 16, 26],
     last = Math.max(10, s.history.length ? s.history[s.history.length - 1].y : 1),
-    top = Math.max(NEEDED_VOTES + 6, ...s.history.map((h) => Math.max(...Object.values(h.v))));
+    top = Math.max(NEEDED_VOTES + 5, ...s.history.map((h) => Math.max(...Object.values(h.v))));
   const x = (y) => L + ((y - 1) / (last - 1)) * (W - L - R),
     y = (v) => T + (1 - v / top) * (H - T - B);
-  const ids = [...new Set(s.history.flatMap((h) => Object.keys(h.v)))];
-  const lines = ids.map((id) => {
+  const lines = [...new Set(s.history.flatMap((h) => Object.keys(h.v)))].map((id) => {
     const points = s.history.filter((h) => h.v[id] !== undefined).map((h) => [x(h.y), y(h.v[id]), h.v[id]]);
     return { id, points, end: points[points.length - 1], now: s.houses[id]?.alive ? points[points.length - 1]?.[2] ?? 0 : -1 };
   });
-  const labelled = lines.filter((l) => l.now >= 0).sort((a, b) => (b.id === PLAYER) - (a.id === PLAYER) || b.now - a.now).slice(0, 4);
-  // Labels keep a line of distance from one another.
-  const spots = labelled.map((l) => ({ l, y: l.end[1] })).sort((a, b) => a.y - b.y);
-  for (let i = 1; i < spots.length; i++) spots[i].y = Math.max(spots[i].y, spots[i - 1].y + 15);
-  const over = spots.length ? spots[spots.length - 1].y - (H - B) : 0;
-  if (over > 0) spots.forEach((p) => (p.y -= over));
-  const ticks = [1, Math.round(last / 2), last];
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx("houses.chart")}"><path d="M${L} ${y(0)}H${W - R}" class="axis"/><path d="M${L} ${y(NEEDED_VOTES)}H${W - R}" class="need"/><text x="${L - 6}" y="${y(NEEDED_VOTES) + 4}" text-anchor="end">${NEEDED_VOTES}</text><text x="${L - 6}" y="${y(0) + 4}" text-anchor="end">0</text>${ticks.map((k) => `<text x="${x(k)}" y="${H - 6}" text-anchor="middle">${k}</text>`).join("")}${lines
-    .filter((l) => l.id !== PLAYER)
-    .map((l) => `<polyline points="${l.points.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")}" stroke="${esc(s.houses[l.id]?.color || "#777")}" class="line${s.houses[l.id]?.alive ? "" : " fallen"}"/>`)
-    .join("")}<polyline points="${(lines.find((l) => l.id === PLAYER)?.points || []).map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")}" stroke="${esc(s.houses[PLAYER].color)}" class="line mine"/>${spots
-    .map((p) => `<circle cx="${p.l.end[0]}" cy="${p.l.end[1]}" r="4" fill="${esc(s.houses[p.l.id].color)}"/><text x="${W - R + 10}" y="${p.y + 4}" class="tag${p.l.id === PLAYER ? " mine" : ""}">${esc(s.houses[p.l.id].name)} ${p.l.now}</text>`)
-    .join("")}</svg>`;
+  const named = lines.filter((l) => l.now >= 0 || l.id === PLAYER).sort((a, b) => (b.id === PLAYER) - (a.id === PLAYER) || b.now - a.now).slice(0, 4),
+    isNamed = new Set(named.map((l) => l.id));
+  // The names and the goal keep a line of distance; a thin lead shows where a moved name belongs.
+  const goal = { goal: true, at: y(NEEDED_VOTES) },
+    spots = [goal, ...named.map((l) => ({ l, at: l.end[1] }))].map((p) => ({ ...p, y: p.at })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < spots.length; i++) spots[i].y = Math.max(spots[i].y, spots[i - 1].y + 16);
+  const over = spots[spots.length - 1].y - (H - B + 4);
+  if (over > 0) for (let i = spots.length - 1, limit = H - B + 4; i >= 0; i--, limit -= 16) spots[i].y = Math.min(spots[i].y, limit);
+  const path = (l) => l.points.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" "),
+    edge = W - R;
+  const line = (l) => `<polyline points="${path(l)}" class="line${l.id === PLAYER ? " mine" : isNamed.has(l.id) ? "" : " rest"}"${l.id === PLAYER || isNamed.has(l.id) ? ` stroke="${esc(s.houses[l.id]?.color || "#777")}"` : ""}/>`;
+  const label = (p) => {
+    const moved = Math.abs(p.y - p.at) > 3 ? `<path d="M${edge + 6} ${p.at.toFixed(1)}L${edge + 11} ${p.y.toFixed(1)}" class="lead"/>` : "";
+    if (p.goal) return `${moved}<text x="${edge + 13}" y="${(p.y + 4).toFixed(1)}" class="tag goal">${tx("houses.goalLine", { n: NEEDED_VOTES })}</text>`;
+    const h = s.houses[p.l.id];
+    return `${moved}<circle cx="${p.l.end[0].toFixed(1)}" cy="${p.l.end[1].toFixed(1)}" r="4.5" fill="${esc(h.color)}" class="dot"/><text x="${edge + 13}" y="${(p.y + 4).toFixed(1)}" class="tag${p.l.id === PLAYER ? " mine" : ""}">${esc(h.name)} ${Math.max(0, p.l.now)}</text>`;
+  };
+  const order = [...lines].sort((a, b) => (a.id === PLAYER) - (b.id === PLAYER) || isNamed.has(a.id) - isNamed.has(b.id));
+  return `<div class="chart-box" tabindex="0" role="group" aria-label="${tx("houses.chart")}"><svg class="chart" viewBox="0 0 ${W} ${H}" data-w="${W}" data-from="${L}" data-to="${edge}" data-last="${last}" role="img" aria-label="${tx("houses.chart")}"><path d="M${L} ${y(0).toFixed(1)}H${edge}" class="axis"/><path d="M${L} ${goal.at.toFixed(1)}H${edge}" class="need"/><text x="${L - 6}" y="${(y(0) + 4).toFixed(1)}" text-anchor="end">0</text>${[1, Math.round(last / 2), last].map((k) => `<text x="${x(k).toFixed(1)}" y="${H - 6}" text-anchor="middle">${s.free ? k : Math.min(k, LAST_YEAR)}</text>`).join("")}${order.map(line).join("")}<path d="M0 ${T}V${H - B}" class="cross" visibility="hidden"/>${spots.map(label).join("")}</svg><div class="chart-tip" role="status" hidden></div></div>`;
 }
 
-export function housesBoard(s) {
+export function housesBoard(s, view = {}) {
   const { totals } = tally(s),
     rows = standings(s);
   const line = ([id]) => {
@@ -332,10 +347,10 @@ export function housesBoard(s) {
       mine = id === PLAYER,
       status = mine ? null : bondStatus(s, id),
       link = bond(s, PLAYER, id);
-    return `<tr class="${mine ? "mine" : ""}"><th scope="row"><button type="button" class="housecell" data-action="${mine ? "board" : "house"}" ${mine ? 'data-board="family"' : `data-id="${id}"`} data-key="row-${id}">${crest(h, 26)}<span><b>${esc(h.name)}</b><small>${esc(person(s, h.ruler)?.name || "")}</small></span></button></th><td class="n">${ownVotes(s, id)}</td><td class="n strong">${totals[id] || 0}</td><td>${mine ? "" : esc(voteLine(s, id))}</td><td class="wide">${mine ? "" : `${bondBar(link.score)}<small>${signed(link.score)}</small>`}</td><td class="n wide">${num(h.men)}</td><td>${status ? chip(status) : ""}</td></tr>`;
+    return `<tr class="${mine ? "mine" : ""}"><th scope="row"><button type="button" class="housecell" data-action="${mine ? "board" : "house"}" ${mine ? 'data-board="family"' : `data-id="${id}"`} data-key="row-${id}">${crest(h, 26)}<span><b>${esc(h.name)}</b><small>${esc(person(s, h.ruler)?.name || "")}</small>${status ? `<span class="tiny">${chip(status)}</span>` : ""}</span></button></th><td class="n">${ownVotes(s, id)}</td><td class="n strong">${totals[id] || 0}</td><td>${mine ? "" : esc(voteLine(s, id))}</td><td class="wide">${mine ? "" : `${bondBar(link.score)}<small>${signed(link.score)}</small>`}</td><td class="n wide">${num(h.men)}</td><td class="wide">${status ? chip(status) : ""}</td></tr>`;
   };
   const fallen = Object.values(s.houses).filter((h) => !h.alive);
-  return `${boardHead("houses")}<div class="board-body"><p class="lead">${tx("houses.need", { n: NEEDED_VOTES, all: TOTAL_VOTES })}</p><p class="soft">${tx("houses.rule")}</p>${s.history.length > 1 ? `<section><h3 class="rule">${tx("houses.chart")}</h3>${votesChart(s)}</section>` : ""}<div class="table-scroll" tabindex="0" role="group" aria-label="${tx("houses.title")}"><table class="ledger"><thead><tr><th scope="col">${tx("houses.house")}</th><th scope="col" class="n">${tx("houses.votes")}</th><th scope="col" class="n">${tx("houses.total")}</th><th scope="col">${tx("houses.for")}</th><th scope="col" class="wide">${tx("houses.relation")}</th><th scope="col" class="n wide">${tx("houses.men")}</th><th scope="col">${tx("houses.status")}</th></tr></thead><tbody>${rows.map(line).join("")}</tbody></table></div>${fallen.length ? `<h3 class="rule">${tx("houses.fallen")}</h3><ul class="fallen">${fallen.map((h) => `<li>${crest(h, 22)}<b>${esc(h.name)}</b><small>${tx("house.fell", { year: h.fell || "?" })}</small></li>`).join("")}</ul>` : ""}</div>`;
+  return `${boardHead("houses")}<div class="board-body"><p class="lead">${tx("houses.need", { n: NEEDED_VOTES, all: TOTAL_VOTES })}</p><p class="soft">${tx("houses.rule")}</p>${s.history.length > 1 ? `<section><h3 class="rule">${tx("houses.chart")}</h3>${votesChart(s, view)}</section>` : ""}<div class="table-scroll" tabindex="0" role="group" aria-label="${tx("houses.title")}"><table class="ledger"><thead><tr><th scope="col">${tx("houses.house")}</th><th scope="col" class="n">${tx("houses.votes")}</th><th scope="col" class="n">${tx("houses.total")}</th><th scope="col">${tx("houses.for")}</th><th scope="col" class="wide">${tx("houses.relation")}</th><th scope="col" class="n wide">${tx("houses.men")}</th><th scope="col" class="wide">${tx("houses.status")}</th></tr></thead><tbody>${rows.map(line).join("")}</tbody></table></div>${fallen.length ? `<h3 class="rule">${tx("houses.fallen")}</h3><ul class="fallen">${fallen.map((h) => `<li>${crest(h, 22)}<b>${esc(h.name)}</b><small>${tx("house.fell", { year: h.fell || "?" })}</small></li>`).join("")}</ul>` : ""}</div>`;
 }
 
 export function realmBoard(s, ui) {
@@ -346,10 +361,12 @@ export function realmBoard(s, ui) {
   const sorted = [...mine].sort((a, b) => (ui.sortName ? places[a.id].name.localeCompare(places[b.id].name, "tr") : a.order - b.order || a.id - b.id));
   const line = (key, value) => (Math.round(value) ? `<div><dt>${tx(`realm.${key}`)}</dt><dd class="${value < 0 ? "badtext" : ""}">${signed(value)}</dd></div>` : "");
   const hire = check(s, { type: "hire" });
-  return `${boardHead("realm")}<div class="board-body split"><section><h3 class="rule">${tx("realm.ledger")}</h3><dl class="book">${["land", "trade", "tribute", "army", "crowd", "habit"].map((k) => line(k, book[k])).join("")}<div class="sum"><dt>${tx("realm.total")}</dt><dd>${signed(book.total)}</dd></div></dl><p>${icon("men", 18)} ${tx("realm.men", { men: num(house.men), cap: num(menCap(s, PLAYER)), n: signed(menGrowth(s, PLAYER)) })}</p><div class="commands">${command({ action: "draft", data: { type: "hire" }, sign: "hire", label: t("realm.hire"), note: hire.ok ? esc(`+${num(hire.men)} · ${t("sheet.gold", { n: hire.gold })}`) : "", off: hire.ok ? "" : refusal(hire) })}</div></section><section><h3 class="rule">${tx("realm.ils")}<button type="button" class="link" data-action="sort" data-key="sort" aria-pressed="${ui.sortName ? "false" : "true"}">${icon("sort", 15)}${tx("realm.sort")}</button></h3><ul class="illist">${sorted
+  const loose = new Set(looseIls(s, PLAYER).map((il) => il.id)),
+    max = grip(s, PLAYER);
+  return `${boardHead("realm")}<div class="board-body split"><section><h3 class="rule">${tx("realm.ledger")}</h3><dl class="book">${["land", "trade", "tribute", "army", "crowd", "habit"].map((k) => line(k, book[k])).join("")}<div class="sum"><dt>${tx("realm.total")}</dt><dd>${signed(book.total)}</dd></div></dl><p>${icon("men", 18)} ${tx("realm.men", { men: num(house.men), cap: num(menCap(s, PLAYER)), n: signed(menGrowth(s, PLAYER)) })}</p><div class="commands">${command({ action: "draft", data: { type: "hire" }, sign: "hire", label: t("realm.hire"), note: hire.ok ? esc(`+${num(hire.men)} · ${t("sheet.gold", { n: hire.gold })}`) : "", off: hire.ok ? "" : refusal(hire) })}</div></section><section><h3 class="rule">${tx("realm.ils")}<button type="button" class="link" data-action="sort" data-key="sort" aria-pressed="${ui.sortName ? "false" : "true"}">${icon("sort", 15)}${tx("realm.sort")}</button></h3><p class="${loose.size ? "notice" : "soft"}">${icon("order", 18)}<span>${loose.size ? tx("realm.loose", { max, n: loose.size }) : tx("family.grip", { used: mine.length, max })}</span></p><ul class="illist">${sorted
     .map((il) => {
       const spot = places[il.id];
-      return `<li><button type="button" data-action="il" data-id="${il.id}" data-key="ilrow-${il.id}"><span class="il-name">${spot.special ? icon(spot.special, 18) : ""}<b>${esc(spot.name)}</b><small>${tx(`terrains.${spot.terrain}`)}</small></span><span class="il-order">${meter(il.order, 100, orderTone(il.order), VOTE_ORDER)}<b>${Math.round(il.order)}</b></span><span class="il-works">${["market", "yard", "fort"].map((k) => `<i class="${il[k] ? "" : "none"}">${icon(k, 16)}${il[k]}</i>`).join("")}</span><span class="il-vote ${votesOf(s, il) ? "" : "none"}">${icon("votes", 16)}${votesOf(s, il)}</span></button></li>`;
+      return `<li${loose.has(il.id) ? ' class="loose"' : ""}><button type="button" data-action="il" data-id="${il.id}" data-key="ilrow-${il.id}"><span class="il-name">${spot.special ? icon(spot.special, 18) : ""}<b>${esc(spot.name)}</b><small>${tx(loose.has(il.id) ? "realm.looseTag" : `terrains.${spot.terrain}`)}</small></span><span class="il-order">${meter(il.order, 100, orderTone(il.order), VOTE_ORDER)}<b>${Math.round(il.order)}</b></span><span class="il-works">${["market", "yard", "fort"].map((k) => `<i class="${il[k] ? "" : "none"}">${icon(k, 16)}${il[k]}</i>`).join("")}</span><span class="il-vote ${votesOf(s, il) ? "" : "none"}">${icon("votes", 16)}${votesOf(s, il)}</span></button></li>`;
     })
     .join("")}</ul></section></div>`;
 }
@@ -369,14 +386,14 @@ function chapters(s) {
 export function sagaBoard(s) {
   const parts = chapters(s);
   return `${boardHead("saga", `<span class="board-tools"><button type="button" class="link" data-action="copy-saga" data-key="copy-saga">${tx("saga.copy")}</button><button type="button" class="link" data-action="save-saga" data-key="save-saga">${tx("saga.save")}</button></span>`)}<div class="board-body saga">${parts
-    .map((c) => `<section class="chapter"><header>${c.who ? face(s, c.who, { size: 74 }) : ""}<div><h3>${esc(c.who ? (c.who.epithet ? epithetName(c.who) : c.who.name) : c.name)}</h3><p>${tx("saga.years", { a: c.from, b: c.to || Math.min(s.year, 9999) })}</p></div></header><ol>${c.rows.map((r) => `<li><span class="when">${r.year}</span><span>${esc(sagaText(r))}</span></li>`).join("")}</ol></section>`)
+    .map((c) => `<section class="chapter"><header>${c.who ? face(s, c.who, { size: 74 }) : ""}<div><h3>${esc(c.who ? (c.who.epithet ? epithetName(c.who) : c.who.name) : c.name)}</h3><p>${tx("saga.years", { a: c.from, b: c.to || yearNow(s) })}</p></div></header><ol>${c.rows.map((r) => `<li><span class="when">${r.year}</span><span>${esc(sagaText(r))}</span></li>`).join("")}</ol></section>`)
     .join("")}</div>`;
 }
 /** The same saga as plain text, for keeping. */
 export function sagaPlain(s) {
   const lines = [`${s.houses[PLAYER].name} — HANEDANIAN`, ""];
   for (const c of chapters(s)) {
-    lines.push((c.who?.epithet ? epithetName(c.who) : c.name).toLocaleUpperCase("tr"), t("saga.years", { a: c.from, b: c.to || s.year }), "");
+    lines.push((c.who?.epithet ? epithetName(c.who) : c.name).toLocaleUpperCase("tr"), t("saga.years", { a: c.from, b: c.to || yearNow(s) }), "");
     for (const r of c.rows) lines.push(`${r.year}. ${sagaText(r)}`);
     lines.push("");
   }

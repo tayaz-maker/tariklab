@@ -3,10 +3,12 @@
 // same answer. A refused order never changes anything.
 import { SKILLS, BUILDINGS, PLACES, CALL_YEARS } from "./rules.js";
 import {
-  PLAYER, NEEDED_VOTES, rand, chance, clamp, land, ilsOf, person, ageOf, isAdult, skill, bestSkill, holds, menCap, neighboursOf, bond, setBond, addScore, shield, tally, ownVotes, traditions,
-  traitSum, news, chronicle, gainPrestige, gainGold, gainMen, shiftLoyalty, gateTo, livingHouses, bound, freshMen, allyLimit, alliesOf,
+  PLAYER, NEEDED_VOTES, rand, chance, clamp, land, ilsOf, person, ageOf, isAdult, skill, bestSkill, holds, menCap, neighboursOf, bond, setBond, addScore, shield, tally, ownVotes,
+  traditions, traitSum, news, chronicle, gainPrestige, gainGold, gainMen, shiftLoyalty, gateTo, livingHouses, bound, freshMen, allyLimit, alliesOf, careOrder, placeOf, spouseOf, grip,
+  KIN_LOYAL,
 } from "./state.js";
 import { planWar, fight, transfer } from "./war.js";
+import { foundCadet } from "./events.js";
 import { matchesFor, canMarry, performWedding, heirOf, heirsInLine, kill } from "./people.js";
 
 const no = (reason, params = {}) => ({ ok: false, reason, params });
@@ -18,6 +20,33 @@ export const warCost = (men, raid = false) => Math.max(3, Math.round((men / 8.5)
 export const HEIR_COST = 15;
 const vassalCost = (s, house) => 28 + ownVotes(s, house) * 6;
 const CALL_COST = 60;
+const GRANT_COST = 20;
+export const GRANT_LANDS = 6;
+const GRANT_LIMIT = 3;
+
+/**
+ * The provinces a new branch would take: joined to one another, first of all
+ * those the house cannot look after once the relative and the spouse are gone.
+ */
+export function branchLand(s, who) {
+  const order = careOrder(s, PLAYER).slice(1).reverse(),
+    leaving = [who, spouseOf(s, who)].filter((p) => p && p.at === "home" && p.loyal >= KIN_LOYAL).length,
+    want = clamp(Math.max(order.length + 1 - Math.max(1, grip(s, PLAYER) - leaving), Math.ceil((order.length + 1) / 6)), 2, 7),
+    loose = new Set(order.slice(0, want).map((il) => il.id)),
+    count = (list) => list.filter((il) => loose.has(il.id)).length;
+  let best = [];
+  for (const start of order.slice(0, want)) {
+    const take = [start];
+    while (take.length < want) {
+      const near = order.filter((il) => !take.includes(il) && take.some((t) => land(s)[t.id].neighbors.includes(il.id)));
+      const next = near.find((il) => loose.has(il.id)) || near.find((il) => !placeOf(s, il).votes);
+      if (!next) break;
+      take.push(next);
+    }
+    if (count(take) > count(best) || (count(take) === count(best) && take.length > best.length)) best = take;
+  }
+  return best.map((il) => il.id);
+}
 
 /** Free family member who can be sent, or the reason they cannot. */
 export function readiness(s, p) {
@@ -197,6 +226,15 @@ export function check(s, a) {
     if (mine.heir === next.id) return no("alreadyHeir", { who: next.name });
     const cost = heirsInLine(s)[0]?.id === next.id ? 5 : HEIR_COST;
     return mine.prestige < cost ? no("prestige", { need: cost }) : { ok: true, prestige: cost };
+  }
+  if (a.type === "grant") {
+    // A grown relative lights a hearth under our banner. Free of a year's work, but the relative is gone for good.
+    if (!who || who.house !== PLAYER || who.died || who.at !== "home" || !who.blood || !isAdult(s, who)) return no("grantWho");
+    if ([mine.ruler, mine.regent, heirOf(s)?.id].includes(who.id)) return no("stays", { who: who.name });
+    if (ilsOf(s, PLAYER).length < GRANT_LANDS) return no("grantFew", { need: GRANT_LANDS });
+    if (livingHouses(s).filter((h) => h.cadet && h.liege === PLAYER).length >= GRANT_LIMIT) return no("grantLimit", { n: GRANT_LIMIT });
+    if (mine.prestige < GRANT_COST) return no("prestige", { need: GRANT_COST });
+    return { ok: true, prestige: GRANT_COST, ils: branchLand(s, who) };
   }
   if (a.type === "hire") {
     if (mine.hired === s.year) return no("hired");
@@ -412,6 +450,11 @@ export function perform(s, a) {
     mine.hired = s.year;
     gainMen(s, PLAYER, c.men);
     return { ok: true, kind: "say", key: "did.hire", params: { n: c.men }, tone: "good" };
+  }
+  if (a.type === "grant") {
+    const id = foundCadet(s, who, c.ils.length, false, c.ils);
+    deed(s, "pacts");
+    return { ok: true, kind: "say", key: "did.grant", params: { who: who.name, house: s.houses[id].name, n: c.ils.length }, tone: "good" };
   }
   if (a.type === "ransom") {
     who.at = "home";

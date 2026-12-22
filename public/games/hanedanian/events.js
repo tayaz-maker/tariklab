@@ -658,16 +658,16 @@ function leaveHome(s, p, why, to = null) {
   chronicle(s, why, { who: p.name, house: s.houses[to]?.name || "" });
 }
 
-/** A branch of the family becomes a house of its own, usually under your banner. */
-function foundCadet(s, p, count, hostile) {
+/** A branch of the family becomes a house of its own, usually under your banner. given: the provinces it takes. */
+export function foundCadet(s, p, count, hostile, given = null) {
   const seat = s.houses[PLAYER].capital,
     mine = myIls(s).filter((il) => il.id !== seat);
-  if (!mine.length) return;
+  if (!mine.length) return null;
   // Take joined provinces, farthest from the seat first.
   const far = (il) => Math.hypot(land(s)[il.id].x - land(s)[seat].x, land(s)[il.id].y - land(s)[seat].y);
   mine.sort((a, b) => far(b) - far(a) || a.id - b.id);
-  const take = [mine[0]];
-  while (take.length < count) {
+  const take = given ? given.map((n) => s.ils[n]) : [mine[0]];
+  while (!given && take.length < count) {
     const next = mine.find((il) => !take.includes(il) && take.some((t) => land(s)[t.id].neighbors.includes(il.id)));
     if (!next) break;
     take.push(next);
@@ -690,6 +690,7 @@ function foundCadet(s, p, count, hostile) {
   p.crowned = s.year;
   news(s, hostile ? "cadetFoe" : "cadet", { who: p.name, house: s.houses[id].name, n: take.length }, { tone: hostile ? "bad" : "plain", house: id, big: true });
   chronicle(s, hostile ? "cadetFoe" : "cadet", { who: p.name, house: s.houses[id].name, n: take.length });
+  return id;
 }
 
 /** Resolve the first waiting event with one of its options. */
