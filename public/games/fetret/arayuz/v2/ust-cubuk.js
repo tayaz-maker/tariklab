@@ -4,7 +4,7 @@
 // çubuk, telefonda halka. Erzak ve Prestij motorda yok: bağdaştırıcı null döndürür, burada çizilmez.
 // Bütün veriler durum-adaptoru.js üzerinden gelir.
 
-import { doldur, h, isaretli, sayi } from "./dom.js";
+import { doldur, h, isaretli, oznitelik, sayi, yaz } from "./dom.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { ipucu } from "./ipucu.js";
@@ -38,6 +38,23 @@ function dokumTablosu(baslik, dokum, { birim = "" } = {}) {
     ),
   );
 }
+
+// Yalnız değişeni yazan küçük yardımcılar (saat akarken üst çubuk her gün güncellenir).
+const gizle = (el, gizli) => {
+  if (el.hidden !== gizli) el.hidden = gizli;
+};
+const veriYaz = (el, ad, deger) => {
+  if (el.dataset[ad] !== String(deger)) el.dataset[ad] = String(deger);
+};
+const degisken = (el, ad, deger) => {
+  if (el.style.getPropertyValue(ad) !== String(deger)) el.style.setProperty(ad, String(deger));
+};
+const degerler = new WeakMap(); // düğme → değerinin yazıldığı öge
+const deger = (dugme) => {
+  let el = degerler.get(dugme);
+  if (!el) degerler.set(dugme, (el = dugme.querySelector(".v2-kaynak-deger, .v2-mes-deger")));
+  return el;
+};
 
 function satir(etiket, deger) {
   return h("div", { class: "v2-ipucu-satir" }, h("span", {}, etiket), h("span", { class: "sayi" }, deger));
@@ -177,16 +194,17 @@ export function ustCubukKur(A, eylem) {
         h("span", { class: "v2-kimlik-yazi" }, (el.ad = h("span", { class: "v2-kimlik-ad" })), (el.durum = h("span", { class: "v2-kimlik-durum" }))),
       );
     }
-    el.ad.textContent = s.ad;
-    el.durum.textContent = durumSatiri(s);
+    // Saat akarken burası her gün çalışır: yalnız değişen yazı ve öznitelik yazılır (dom.js yaz, oznitelik).
+    yaz(el.ad, s.ad);
+    yaz(el.durum, durumSatiri(s));
     el.kimlik.classList.toggle("v2-olu", !s.hayatta);
-    el.kimlik.setAttribute("aria-label", `${s.ad}. ${durumSatiri(s)}`);
+    oznitelik(el.kimlik, "aria-label", `${s.ad}. ${durumSatiri(s)}`);
 
     // Zaman
     const t = u.tarih;
-    el.tarihAna.textContent = t.gunAd ?? t.zaman;
-    el.tarihAlt.textContent = t.gunluk ? t.zaman : m("ust.mevsimNo", { n: t.turNo, toplam: t.turSayisi });
-    el.tarih.setAttribute("aria-label", `${t.gunAd ?? t.zaman}, ${m("ust.mevsimNo", { n: t.turNo, toplam: t.turSayisi })}`);
+    yaz(el.tarihAna, t.gunAd ?? t.zaman);
+    yaz(el.tarihAlt, t.gunluk ? t.zaman : m("ust.mevsimNo", { n: t.turNo, toplam: t.turSayisi }));
+    oznitelik(el.tarih, "aria-label", `${t.gunAd ?? t.zaman}, ${m("ust.mevsimNo", { n: t.turNo, toplam: t.turSayisi })}`);
     const engelli = Boolean(saat.engel);
     // Çark: mevsimin simgesi yalnız mevsim değişince kurulur; şerit oyunun geçen payını gösterir.
     const mevsimKodu = MEVSIM_SIMGESI[t.mevsim] ?? "zaman";
@@ -194,44 +212,44 @@ export function ustCubukKur(A, eylem) {
       el.mevsim.dataset.mevsim = mevsimKodu;
       doldur(el.mevsim, boyaliIkon(mevsimKodu, { madalyon: true }));
     }
-    el.carkSerit.style.setProperty("--ilerleme", String(Math.max(0, Math.min(1, t.gunluk && t.sonGun ? t.gun / t.sonGun : (t.turNo - 1) / Math.max(1, t.turSayisi)))));
-    el.cark.dataset.calisiyor = String(Boolean(saat.calisiyor));
-    el.oynat.hidden = !saat.gunluk;
-    el.hiz.hidden = !saat.gunluk;
+    degisken(el.carkSerit, "--ilerleme", Math.max(0, Math.min(1, t.gunluk && t.sonGun ? t.gun / t.sonGun : (t.turNo - 1) / Math.max(1, t.turSayisi))).toFixed(3));
+    veriYaz(el.cark, "calisiyor", Boolean(saat.calisiyor));
+    gizle(el.oynat, !saat.gunluk);
+    gizle(el.hiz, !saat.gunluk);
     if (saat.gunluk) {
       if (el.oynat.dataset.calisiyor !== String(saat.calisiyor)) {
         el.oynat.dataset.calisiyor = String(saat.calisiyor);
         doldur(el.oynat, ikon(saat.calisiyor ? "duraklat" : "oynat"));
       }
-      el.oynat.setAttribute("aria-label", saat.calisiyor ? m("ust.duraklat") : m("ust.oynat"));
-      el.oynat.setAttribute("aria-pressed", String(saat.calisiyor));
+      oznitelik(el.oynat, "aria-label", saat.calisiyor ? m("ust.duraklat") : m("ust.oynat"));
+      oznitelik(el.oynat, "aria-pressed", saat.calisiyor);
       el.oynat.disabled = engelli && !saat.calisiyor;
       // Saat duruyor ve önünde engel yok: düğme hafifçe parlar (oyuncu zamanı akıtabileceğini görür).
-      el.oynat.dataset.bekliyor = String(!saat.calisiyor && !engelli);
-      el.hizSayi.textContent = String(saat.hiz);
-      el.hiz.setAttribute("aria-label", m("ust.hiz", { n: saat.hiz }));
+      veriYaz(el.oynat, "bekliyor", !saat.calisiyor && !engelli);
+      yaz(el.hizSayi, saat.hiz);
+      oznitelik(el.hiz, "aria-label", m("ust.hiz", { n: saat.hiz }));
     }
     const ilerleEtiket = saat.ilerlemeBirimi === "gun" ? m("ust.ilerleGun") : m("ust.ilerleMevsim");
     if (el.ilerle.dataset.birim !== saat.ilerlemeBirimi) {
       el.ilerle.dataset.birim = saat.ilerlemeBirimi;
       doldur(el.ilerle, ikon(saat.ilerlemeBirimi === "gun" ? "adim" : "ileri"), h("span", { class: "v2-ilerle-yazi" }, ilerleEtiket));
     }
-    el.ilerle.setAttribute("aria-label", ilerleEtiket);
+    oznitelik(el.ilerle, "aria-label", ilerleEtiket);
     el.ilerle.disabled = engelli;
 
     // Kaynaklar
-    el.hazine.querySelector(".v2-kaynak-deger").textContent = sayi(u.hazine.akce);
-    el.hazine.setAttribute("aria-label", `${m("ust.hazine")}: ${m("ust.akce", { n: sayi(u.hazine.akce) })}`);
+    yaz(deger(el.hazine), sayi(u.hazine.akce));
+    oznitelik(el.hazine, "aria-label", `${m("ust.hazine")}: ${m("ust.akce", { n: sayi(u.hazine.akce) })}`);
     el.hazine.classList.toggle("v2-eksi", u.hazine.akce < 0);
-    el.asker.querySelector(".v2-kaynak-deger").textContent = sayi(u.ordu.asker);
-    el.asker.setAttribute("aria-label", `${m("ust.asker")}: ${m("ust.bolukBirim", { n: sayi(u.ordu.asker) })}`);
-    el.divan.querySelector(".v2-kaynak-deger").textContent = `${u.divan.ep}/${u.divan.epToplam}`;
-    el.divan.setAttribute("aria-label", `${m("ust.divan")}: ${u.divan.ep}/${u.divan.epToplam}`);
-    el.tehdit.hidden = u.tehdit.sayi === 0;
+    yaz(deger(el.asker), sayi(u.ordu.asker));
+    oznitelik(el.asker, "aria-label", `${m("ust.asker")}: ${m("ust.bolukBirim", { n: sayi(u.ordu.asker) })}`);
+    yaz(deger(el.divan), `${u.divan.ep}/${u.divan.epToplam}`);
+    oznitelik(el.divan, "aria-label", `${m("ust.divan")}: ${u.divan.ep}/${u.divan.epToplam}`);
+    gizle(el.tehdit, u.tehdit.sayi === 0);
     el.tehdit.classList.toggle("v2-yuksek", u.tehdit.yuksek);
-    el.tehdit.querySelector(".v2-kaynak-deger").textContent = String(u.tehdit.sayi);
-    el.tehdit.setAttribute("aria-label", m("ust.tehdit", { n: u.tehdit.sayi }));
-    el.karar.hidden = !u.kararSakli;
+    yaz(deger(el.tehdit), u.tehdit.sayi);
+    oznitelik(el.tehdit, "aria-label", m("ust.tehdit", { n: u.tehdit.sayi }));
+    gizle(el.karar, !u.kararSakli);
 
     // Meşruiyet: düğmeler bir kez kurulur, değerler güncellenir.
     for (const x of u.mesruiyet) {
@@ -249,11 +267,11 @@ export function ustCubukKur(A, eylem) {
         el.mesruiyetDugmeleri[x.id] = d;
         el.mesruiyet.append(d);
       }
-      const deger = Math.max(0, Math.min(100, x.deger));
-      d.style.setProperty("--deger", String(deger));
       // Motor meşruiyeti kesirli tutar (60,2); oyuncuya hep tam sayı gösterilir (önce 50, sonra 60,2 tutarsız okunuyordu).
-      d.querySelector(".v2-mes-deger").textContent = sayi(Math.round(x.deger));
-      d.setAttribute("aria-label", `${x.ad}: ${sayi(Math.round(x.deger))}/100`);
+      const tam = sayi(Math.round(x.deger));
+      degisken(d, "--deger", Math.max(0, Math.min(100, x.deger)));
+      yaz(deger(d), tam);
+      oznitelik(d, "aria-label", `${x.ad}: ${tam}/100`);
     }
   }
 

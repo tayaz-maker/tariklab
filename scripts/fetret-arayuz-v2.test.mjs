@@ -77,7 +77,7 @@ const coz = (yol) => new URL(yol, "file:///k/arayuz/v2/").pathname;
 
 test("yalnız bağdaştırıcı motoru ve eski arayüz modüllerini içe alır", () => {
   // Harita modülleri (tuval varsayılan, ?harita=v3 SVG, ?harita=v2 eski) yalnız bağdaştırıcıdan yüklenir: motorun yapılarını okurlar.
-  const izinli = new Set(["/k/arayuz/anlati.js", "/k/motor/index.js", "/k/arayuz/parcalar.js", "/k/motor/cekirdek/gun.js", "/k/motor/cekirdek/mevsim-koprusu.js", "/k/motor/cekirdek/saat.js", "/k/arayuz/dil.js", "/k/arayuz/harita-tuval.js", "/k/arayuz/harita-v3.js", "/k/arayuz/harita-v2.js"]);
+  const izinli = new Set(["/k/arayuz/anlati.js", "/k/motor/index.js", "/k/arayuz/parcalar.js", "/k/motor/cekirdek/gun.js", "/k/motor/cekirdek/mevsim-koprusu.js", "/k/motor/cekirdek/saat.js", "/k/arayuz/gun-zinciri.js", "/k/arayuz/dil.js", "/k/arayuz/harita-tuval.js", "/k/arayuz/harita-v3.js", "/k/arayuz/harita-v2.js"]);
   let sayi = 0;
   for (const [ad, metin] of Object.entries(kaynak)) {
     for (const yol of iceAlmalar(metin)) {
@@ -777,7 +777,7 @@ test("canlılık: kabuk, karar ve pencereden sonra saati kendiliğinden sürdür
   // Saat olayında harita yalnız canlı katmanını uyandırır (paneller yenilenmez).
   assert.match(k, /\} else harita\.zaman\(\);/);
   // Duraklamış saatte Oynat parlar.
-  assert.match(kaynak["ust-cubuk.js"], /el\.oynat\.dataset\.bekliyor = String\(!saat\.calisiyor && !engelli\)/);
+  assert.match(kaynak["ust-cubuk.js"], /veriYaz\(el\.oynat, "bekliyor", !saat\.calisiyor && !engelli\)/);
   const css = readFileSync(join(V2, "v2-ek.css"), "utf8");
   assert.match(css, /\.v2-oynat\[data-bekliyor="true"\] \{[^}]*animation: v2-oynat-nabiz/);
 });

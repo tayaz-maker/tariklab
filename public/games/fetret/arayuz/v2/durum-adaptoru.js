@@ -12,11 +12,14 @@
 // Sözleşme: docs/fetret/gorsel/ARAYUZ-V2.md §3.
 
 import * as MOTOR from "../../motor/index.js";
+import { gunIscisiKur, gunuHesapla } from "../gun-zinciri.js";
 import { etkiParcalari } from "../parcalar.js";
 import { iletiCevir as hamIletiCevir, m, mVar } from "./metin.js";
 
 /** Saat tercihleri eski arayüzle aynı anahtarda durur (gün dışında: gün oyun kaydındadır). */
 const SAAT_ANAHTARI = "tariklab.fetret.saat";
+/** Gün işçisinden (gun-zinciri.js) beklenen gün bu kadar (ms) gecikirse o gün ana iş parçacığında işlenir. */
+const ISCI_SABRI = 600;
 /** Kayıtlı hız ayarı yoksa saat bu kademede açılır. */
 export const VARSAYILAN_HIZ = 2;
 
@@ -96,7 +99,7 @@ export async function cekirdekYukle(motor = MOTOR) {
  * Veriyi yükler ve bağdaştırıcıyı kurar.
  * `oku(yol)`: oyun köküne göre yol (ör. "veri/kartlar.json") alır, JSON döndürür.
  */
-export async function yukle({ oku = agOkuyucu, motor = MOTOR, sorgu = "", depo = null } = {}) {
+export async function yukle({ oku = agOkuyucu, motor = MOTOR, sorgu = "", depo = null, isciAc = tarayiciIscisi(sorgu), ertele = null } = {}) {
   const [tarih, oyun, kartlar, senaryo, cekirdek, gorselKaynak] = await Promise.all([
     oku("veri/tarih_verisi.json"),
     oku("veri/oyun_verisi.json"),
@@ -117,10 +120,19 @@ export async function yukle({ oku = agOkuyucu, motor = MOTOR, sorgu = "", depo =
     if (cv) icerikCevirisiUygula({ oyun, tarih, kartlar }, cv);
     haritaAdlari.adlar = cv?.harita?.adlar ?? null;
   }
-  const veri = motor.veriHazirla({ tarih, oyun, kartlar });
+  const ham = { tarih, oyun, kartlar };
+  const veri = motor.veriHazirla(ham);
   // Çevrilmiş görseller (kök klasöre göre ad, uzantısız, yalnız büyük boy): yalnız bunlar istenir, gelmeyen dosya 404 vermez.
   const cevrilmis = (kok) => (gorselKaynak?.dosyalar ? new Set(Object.keys(gorselKaynak.dosyalar).filter((d) => d.startsWith(`${kok}/`) && !d.includes("~")).map((d) => d.slice(kok.length + 1, -5))) : null);
-  return adaptorKur({ veri, motor, cekirdek, depo, senaryo, olayGorselleri: cevrilmis("olay"), sonGorselleri: cevrilmis("son"), haritaAdlari });
+  // Gün işçisi de aynı veriyi (çevirisi bindirilmiş hâliyle) kullanır: iki yerde hesaplanan gün aynı çıkar.
+  const isci = cekirdek && isciAc ? gunIscisiKur(ham, isciAc) : null;
+  return adaptorKur({ veri, motor, cekirdek, depo, senaryo, olayGorselleri: cevrilmis("olay"), sonGorselleri: cevrilmis("son"), haritaAdlari, isci, ertele });
+}
+
+/** Tarayıcıda gün işçisini açan işlev; Worker yoksa (Node sınamaları, eski tarayıcı) ya da `?isci=0` ile null. */
+function tarayiciIscisi(sorgu) {
+  if (typeof Worker !== "function" || typeof document === "undefined" || new URLSearchParams(sorgu).get("isci") === "0") return null;
+  return () => new Worker(new URL("../gun-isci.js", import.meta.url), { type: "module", name: "fetret-gun" });
 }
 
 /**
@@ -200,10 +212,12 @@ export const MESRUIYET_YUZU = Object.freeze({
 });
 
 /**
- * Bağdaştırıcıyı kurar. `veri` motorun veriHazirla çıktısıdır; `cekirdek` cekirdekYukle çıktısı ya da null.
+ * Bağdaştırıcıyı kurar. `veri` motorun veriHazirla çıktısıdır; `cekirdek` cekirdekYukle çıktısı ya da null. `isci`:
+ * sıradaki günleri önden hesaplayan gün işçisi (gun-zinciri.js) ya da null. `ertele(is)`: işi tarayıcının boş anına
+ * bırakır (otomatik kayıt); verilmezse iş hemen yapılır.
  * Dönen nesnenin bütün okuma işlevleri düz nesne döndürür; yazma işlevleri {tamam, hata?, ...} döndürür.
  */
-export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, senaryo = null, olayGorselleri = null, sonGorselleri = null, haritaAdlari = null }) {
+export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, senaryo = null, olayGorselleri = null, sonGorselleri = null, haritaAdlari = null, isci = null, ertele = null }) {
   const C = cekirdek;
   let durum = null;
   let saat = null;
@@ -306,8 +320,23 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     }
   }
 
+  // Kayıt metni oyun uzadıkça yarım MB'ye yaklaşır: oyuncunun tıkladığı ya da saatin aktığı kareye bindirilmez, tarayıcı
+  // boşken yazılır (`ertele`). Kaydı okuyan ya da oyunu değiştiren her iş önce bekleyen kaydı yazar (bekleyeniYaz).
+  let kayitBekliyor = false;
+  function kaydiPlanla() {
+    if (!ertele) return otomatikKaydet();
+    if (kayitBekliyor) return;
+    kayitBekliyor = true;
+    ertele(bekleyeniYaz);
+  }
+  function bekleyeniYaz() {
+    if (!kayitBekliyor) return;
+    kayitBekliyor = false;
+    otomatikKaydet();
+  }
+
   function bildir(sebep, ek = {}) {
-    if (OTOMATIK_SEBEP.has(sebep)) otomatikKaydet();
+    if (OTOMATIK_SEBEP.has(sebep)) kaydiPlanla();
     for (const fn of [...aboneler]) {
       try {
         fn({ sebep, ...ek });
@@ -331,13 +360,20 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     return durum !== null;
   }
 
+  /** Oyun açılınca, tarayıcı boşken gün işçisi açılır: oyuncu saati başlatana dek motoru ve veriyi yüklemiş olur. */
+  function isciyiHazirla() {
+    if (isci && ertele) ertele(() => isci.hazirla());
+  }
+
   /** Kayıttan okunan durumu oyuna koyar (yuva ya da otomatik kayıt). */
   function yukleneniAc(yeni) {
+    bekleyeniYaz(); // kapanan oyunun son hâli
     kararSakli = false;
     otoBasladi = true;
     durumuDegistir(yeni, "yukle", {});
     saatKur();
     bildir("saat", {});
+    isciyiHazirla();
     return { tamam: true };
   }
 
@@ -651,28 +687,55 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     if (e) C.saat.nedenleDurdur(saat, e);
   }
 
+  /**
+   * Hesaplanmış günü duruma koyar, aboneleri haberdar eder; saati durduracak nedenleri döndürür. `g` ya burada
+   * (gunIsle) ya da gün işçisinde hesaplanmıştır (gun-zinciri.js): { durum, nedenler, mevsimBitti, hazir? }.
+   */
+  function gunuUygula(g) {
+    const once = durum;
+    const yeniHaberler = gorunenler(g.durum.gunluk.slice(once.gunluk.length), g.durum.oyuncu).map(haberGorunumu);
+    const ritim = C.gun.gunRitmi(g.durum.gun);
+    const kusatmaVar = Object.keys(g.durum.kusatmalar ?? {}).length > 0;
+    // Olağan günde abonelere haber verilmez: ay başında, haber gelince ve kuşatmada haftada bir verilir.
+    const tepkiler = mesruiyetTepkileri(once, g.durum);
+    const ciz = g.mevsimBitti || yeniHaberler.length || tepkiler.length || g.nedenler.length || ritim.ayBasi || (g.durum.gun % 7 === 0 && kusatmaVar);
+    durum = g.durum;
+    // İşçi görünümün ağır sorgularını da hazırlar: bugünün özeti, yapılabilecek işler, tehditler.
+    onbellek = g.hazir ? { ozet: g.hazir.ozet, eylemMetni: g.hazir.eylemler, hamTehdit: g.hazir.tehditler } : {};
+    saat.gun = durum.gun;
+    if (ciz) bildir(g.mevsimBitti ? "mevsim" : "gun", { nedenler: g.nedenler, yeniHaberler, tepkiler });
+    return g.nedenler;
+  }
+
   /** Saatin bir günü: motor bir gün ilerler, durduracak nedenler döner (eski arayüzdeki gunuIsle). */
   function gunIsle() {
-    const once = C.kopru.mevsimIzi(durum);
-    const onceki = durum.gunluk.length;
-    const r = motor.gunuIlerlet(durum, veri);
-    if (!r.sonuc.tamam) {
-      saat.gun = durum.gun;
-      return [durum.sonuc ? "oyun_sonu" : "karar_olayi"];
-    }
-    const nedenler = C.kopru.gunNedenleri(once, C.kopru.mevsimIzi(r.durum));
-    const yeniHaberler = gorunenler(r.durum.gunluk.slice(onceki), r.durum.oyuncu).map(haberGorunumu);
-    const mevsimBitti = r.durum.tur !== once.tur || Boolean(r.durum.sonuc);
-    const ritim = C.gun.gunRitmi(r.durum.gun);
-    const kusatmaVar = Object.keys(r.durum.kusatmalar ?? {}).length > 0;
-    // Olağan günde abonelere haber verilmez: ay başında, haber gelince ve kuşatmada haftada bir verilir.
-    const tepkiler = mesruiyetTepkileri(durum, r.durum);
-    const ciz = mevsimBitti || yeniHaberler.length || tepkiler.length || nedenler.length || ritim.ayBasi || (r.durum.gun % 7 === 0 && kusatmaVar);
-    durum = r.durum;
-    onbellek = {};
+    const g = gunuHesapla(motor, C.kopru, durum, veri);
+    if (g) return gunuUygula(g);
     saat.gun = durum.gun;
-    if (ciz) bildir(mevsimBitti ? "mevsim" : "gun", { nedenler, yeniHaberler, tepkiler });
-    return nedenler;
+    return [durum.sonuc ? "oyun_sonu" : "karar_olayi"];
+  }
+
+  /**
+   * Akan saatin karesi, gün işçisiyle: günü gelen hazır sonuç duruma konur, karede en çok bir gün işlenir. Sonuç henüz
+   * gelmediyse saat günün sonunda bekler (harita ve düğmeler akmaya sürer); ISCI_SABRI kadar gelmezse gün burada işlenir.
+   */
+  let isciBekleme = 0;
+  function ondenKare(dtMs) {
+    if (!isci.esle(durum)) return C.saat.ilerlet(saat, dtMs, gunIsle, { enCokGun: 1 });
+    const gunMs = C.saat.HIZ_MS[C.saat.gecerliHiz(saat)];
+    const gecen = Number.isFinite(dtMs) && dtMs > 0 ? Math.min(dtMs, C.saat.KARE_SURE_SINIRI_MS) : 0;
+    if (saat.birikimMs + gecen >= gunMs && !isci.hazirMi(durum)) {
+      isciBekleme += gecen;
+      if (isciBekleme < ISCI_SABRI) {
+        saat.birikimMs = Math.max(saat.birikimMs, gunMs - 1);
+        return { islenenGun: 0, durdu: false, neden: null };
+      }
+      isciBekleme = 0;
+      isci.gecikti();
+      return C.saat.ilerlet(saat, dtMs, gunIsle, { enCokGun: 1 });
+    }
+    isciBekleme = 0;
+    return C.saat.ilerlet(saat, dtMs, () => gunuUygula(isci.al()), { enCokGun: 1 });
   }
 
   // ---------------------------------------------------------------- tarih
@@ -816,7 +879,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
   }
 
   /** Motorun ham eylem listesi (intikal ve seferin hedef iliyle); bir durum için bir kez hesaplanır. */
-  const hamEylemler = () => (onbellek.hamEylem ??= motor.eylemler(durum, veri));
+  const hamEylemler = () => (onbellek.hamEylem ??= onbellek.eylemMetni ? JSON.parse(onbellek.eylemMetni) : motor.eylemler(durum, veri));
 
   /** Divan kartının bekleme süresi: yığında karar verisinden (gün), bugünkü motorda yalnız salma (mevsim). */
   function bekleme(tip) {
@@ -988,6 +1051,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       } catch (hata) {
         return { tamam: false, hata: hata.message };
       }
+      bekleyeniYaz();
       oncekineTasi();
       nesil += 1;
       kararSakli = false;
@@ -996,6 +1060,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       onbellek = {};
       saatKur();
       bildir("oyun", { nesil });
+      isciyiHazirla();
       return { tamam: true };
     },
 
@@ -1060,7 +1125,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
 
     tehditler() {
       if (!durum) return [];
-      return (onbellek.tehdit ??= motor.tehditler(durum, veri).map((t) => ({ tur: t.tur, kim: t.kim, kimAd: ad(t.kim), bolge: t.bolge, bolgeAd: ilAdi(t.bolge), duzey: t.duzey, oran: t.oran ?? null })));
+      return (onbellek.tehdit ??= (onbellek.hamTehdit ?? motor.tehditler(durum, veri)).map((t) => ({ tur: t.tur, kim: t.kim, kimAd: ad(t.kim), bolge: t.bolge, bolgeAd: ilAdi(t.bolge), duzey: t.duzey, oran: t.oran ?? null })));
     },
 
     // ------------------------------------------------ harita
@@ -1236,6 +1301,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         return false;
       }
       C.saat.duraklatDegistir(saat);
+      if (saat.calisiyor) isci?.esle(durum); // ilk gün dolana dek işçi önden başlasın
       saatAyariYaz();
       bildir("saat", {});
       return saat.calisiyor;
@@ -1249,8 +1315,11 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       return h;
     },
 
-    /** Her karede çağrılır (yalnız yığında). `pencereAcik` kabuktan gelir: açık pencere saati durdurur. */
-    saatKare(dtMs, { pencereAcik = false } = {}) {
+    /**
+     * Her karede çağrılır (yalnız yığında). `pencereAcik` kabuktan gelir: açık pencere saati durdurur. `onden`: günler
+     * gün işçisinden hazır alınır (kabuğun kare döngüsü); verilmezse gün burada, çağrı içinde işlenir.
+     */
+    saatKare(dtMs, { pencereAcik = false, onden = false } = {}) {
       if (!saat || !C || !saat.calisiyor) return null;
       const e = engel() || (pencereAcik ? "oyuncu" : false);
       if (e) {
@@ -1259,11 +1328,11 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         return { islenenGun: 0, durdu: true, neden: e };
       }
       saat.tehlike = A.tehditler().some((t) => t.duzey === "yuksek");
-      const r = C.saat.ilerlet(saat, dtMs, gunIsle);
+      const r = onden && isci?.calisiyor() ? ondenKare(dtMs) : C.saat.ilerlet(saat, dtMs, gunIsle);
       if (r.durdu) {
         // Saat her durduğunda (karar, savaş, dikkat duruşu) geçen günler otomatik kayda yazılır: sayfa sonra
         // beklenmedik biçimde kapansa da oyuncu en çok son duruşa döner.
-        otomatikKaydet();
+        kaydiPlanla();
         bildir("saat", { neden: r.neden });
       }
       return r;
@@ -1858,21 +1927,25 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
 
     /** Otomatik kaydın özeti (açılış ekranı için): { zaman, sehzade, sehzadeAd } ya da null. */
     otomatikKayit() {
+      bekleyeniYaz();
       return kayitBilgisi(OTOMATIK);
     },
 
     /** Yeni oyun açılmadan önceki oyunun otomatik kaydı (açılış ekranı "Önceki oyun"): özet ya da null. */
     oncekiKayit() {
+      bekleyeniYaz();
       return kayitBilgisi(ONCEKI);
     },
 
     /** Sekme gizlenir ya da sayfa kapanırken: bu oyunun otomatik kaydı başladıysa son hâli yazılır (yoksa dokunulmaz). */
     gizlenirkenKaydet() {
-      if (otoBasladi) otomatikKaydet();
+      if (kayitBekliyor) bekleyeniYaz();
+      else if (otoBasladi) otomatikKaydet();
     },
 
     /** Otomatik kaydı hemen yazar (dil değişiminden önce); kayıt durduysa true. */
     otomatikKaydetSimdi() {
+      kayitBekliyor = false;
       otomatikKaydet();
       try {
         return Boolean(depo?.getItem(OTOMATIK));
@@ -1883,6 +1956,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
 
     otomatikYukle(onceki = false) {
       if (!depo || typeof motor.kayittanYukle !== "function") return { tamam: false, hata: m("kayit.okunamiyor") };
+      bekleyeniYaz();
       try {
         const metin = depo.getItem(onceki ? ONCEKI : OTOMATIK);
         if (!metin) return { tamam: false, hata: m("kayit.otomatikYok") };
@@ -1923,7 +1997,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       } catch (e) {
         return { tamam: false, hata: m(/sürüm/.test(e?.message ?? "") ? "tasi.hataSurum" : "tasi.hataKod") };
       }
-      if (otoBasladi) otomatikKaydet();
+      A.gizlenirkenKaydet();
       oncekineTasi();
       const r = yukleneniAc(gelen);
       otomatikKaydet();
