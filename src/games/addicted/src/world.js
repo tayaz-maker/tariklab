@@ -204,6 +204,16 @@
     if (y.o.kambur) y.hiz *= 0.6;
     return y;
   }
+  // yola inmeden önce bakar: geçitte duran ya da yaklaşan araç varsa kaldırımda bekler
+  const YOL_Y = [[13 * T, 15 * T]], YOL_X = [[12 * T, 14 * T], [33 * T, 35 * T]];
+  function yolBekle(y, adim) {
+    for (const [a, b] of y.yatay ? YOL_X : YOL_Y) {
+      const kenar = y.dir > 0 ? a - 5 : b + 5;
+      if ((y.pos - kenar) * y.dir > 0 || (y.pos + y.dir * adim - kenar) * y.dir <= 0) continue;
+      return araclar.some((c) => { if (c.yatay === y.yatay || c.bos > 0 || c.x == null || c.sabit < a || c.sabit > b) return false; const L = aracBoy(c.tip, !c.yatay) / 2, d = (y.sabit - c.pos) * c.dir; return d > -(L + 18) && d < L + 24 + Math.max(30, c.hiz) * 1.7; });
+    }
+    return false;
+  }
   // araçlar
   const SERIT = [{ yatay: true, sabit: 13.5 * T, dir: -1 }, { yatay: true, sabit: 14.5 * T, dir: 1 }, { yatay: false, sabit: 12.5 * T, dir: 1 }, { yatay: false, sabit: 13.5 * T, dir: -1 }, { yatay: false, sabit: 33.5 * T, dir: 1 }, { yatay: false, sabit: 34.5 * T, dir: -1 }];
   const ARABA_RENK = ['#4a5a7a', '#7a2a2a', '#d9d6de', '#2a2a30', '#3a6a5a', '#8a8a92', '#5a3a6a', '#b85a2a', '#2f4f7f'];
@@ -347,6 +357,7 @@
   W.oyuncuEkran = () => W.ekranKonum(oyuncu.x, oyuncu.y - 40);
   // denetim için: bir mekânın tabelası ekranda nerede, yoldaki araçlar nerede (dünya birimi)
   W.tabelaEkran = (yer) => { const tb = [...TABELALAR, parkTabela].find((q) => q.yer === yer); if (!tb) return null; const c = tabelaTuval(tb, false), a = W.ekranKonum(tb.x * 2 - c.width, tb.y * 2 - c.height); return { x: a.x, y: a.y, w: c.width * 2 * kam.z, h: c.height * 2 * kam.z }; };
+  W.yayalar = () => yayalar.filter((y) => y.alfa > 0.5 && y.x != null).map((y) => ({ x: y.x, y: y.y, yatay: y.yatay }));
   W.trafik = () => araclar.filter((a) => a.x != null && !(a.bos > 0)).map((a) => { const b = PX.ARAC_BOY[a.tip] || PX.ARAC_BOY.sedan; return { x: a.x, y: a.y, w: (a.yatay ? b[0] : b[2]) * 2, h: a.yatay ? 20 : b[3] * 2, yatay: a.yatay, tip: a.tip }; });
   // ayakucunda durur: tabelayı ve yüzleri örtmez; önceki fısıltının üstüne binmez
   W.fisilti = (metin) => { let y = oyuncu.y + 50 + Math.random() * 14; while (fis.some((f) => Math.abs(f.y - y) < 24)) y += 26; fis.push({ t: metin, x: oyuncu.x + (Math.random() * 120 - 60), y, b: performance.now() }); };
@@ -421,8 +432,10 @@
       const gorunur = y.sira < yogun;
       y.alfa = Math.max(0, Math.min(1, y.alfa + (gorunur ? dt : -dt) * 0.8));
       if (y.bekle > 0) { y.bekle -= dt; y.hareket = false; continue; }
+      if (yolBekle(y, y.hiz * dt)) { y.bekle = 0.25; y.hareket = false; continue; }
       y.pos += y.dir * y.hiz * dt; y.adim += dt * (y.hiz / 4); y.hareket = true;
-      if (Math.random() < dt * 0.05) { y.bekle = 1.5 + Math.random() * 3; if (!y.o.aks.includes('telefon') && Math.random() < 0.5) { y.o.aks.push('telefon'); y.telT = y.bekle + 4; } }
+      const yolda = (y.yatay ? YOL_X : YOL_Y).some(([a, b]) => y.pos > a - 8 && y.pos < b + 8);
+      if (!yolda && Math.random() < dt * 0.05) { y.bekle = 1.5 + Math.random() * 3; if (!y.o.aks.includes('telefon') && Math.random() < 0.5) { y.o.aks.push('telefon'); y.telT = y.bekle + 4; } }
       if (y.telT != null) { y.telT -= dt; if (y.telT < 0) { y.o.aks = y.o.aks.filter((a) => a !== 'telefon'); y.telT = null; } }
       const boy = (y.yatay ? MW : MH) * T;
       if (y.pos < -30 || y.pos > boy + 30) { const yeni = yayaYeni(y.sira); Object.assign(y, yeni, { pos: y.dir > 0 ? -25 : boy + 25, dir: y.dir, yatay: y.yatay, sabit: y.sabit, alfa: y.alfa }); }
@@ -450,7 +463,7 @@
       for (const p of insanlar) { const along = a.yatay ? p.x : p.y, perp = a.yatay ? p.y : p.x; if (Math.abs(perp - a.sabit) > 15) continue; const d = (along - a.pos) * a.dir; if (d > 0 && d < L / 2 + 44) hedef = Math.min(hedef, Math.max(0, (d - L / 2 - 14) * 2)); }
       for (const K of KAVSAK) {
         if (!a.yatay && !(a.sabit > K.x0 && a.sabit < K.x1)) continue; const g0 = a.yatay ? (a.dir > 0 ? K.x0 : K.x1) : a.dir > 0 ? K.y0 : K.y1, d = (g0 - (a.pos + a.dir * L / 2)) * a.dir;
-        if (d < -2 || d > 80) continue; if (K.yon == null && d < 34) { K.yon = a.yatay; K.bos = 0; } if (K.yon != null && K.yon !== a.yatay) hedef = Math.min(hedef, Math.max(0, (d - 20) * 1.8));
+        if (d < -2 || d > 112) continue; if (K.yon == null && d < 60) { K.yon = a.yatay; K.bos = 0; } if (K.yon != null && K.yon !== a.yatay && d > 30) hedef = Math.min(hedef, Math.max(0, (d - 44) * 1.8));
       }
       if (a.tip === 'otobus' && a.yatay && a.dir < 0 && !gece) { const dur = 29.6 * T, d = (dur - a.pos) * a.dir; if (!a.durdu && d > -6 && d < 90) { hedef = Math.min(hedef, Math.max(0, d * 1.6)); if (Math.abs(d) < 8 && a.hiz < 6) { a.durT += dt; if (a.durT > 4) { a.durdu = true; a.durT = 0; } } } }
       a.hiz += (hedef - a.hiz) * Math.min(1, dt * (hedef < a.hiz ? 4 : 1.4));
@@ -541,7 +554,7 @@
     let en = null, ed = 1e9;
     for (const k of KAPILAR) {
       const p = kapiDurak(k), r = k.yer === 'park' || k.yer === 'riskli' ? 56 : 30, d = Math.hypot(p.x - oyuncu.x, p.y - oyuncu.y);
-      if (d < r && d < ed) { ed = d; en = { tip: 'kapi', yer: k.yer, ad: k.ad, alt: YER_BILGI[k.yer][2], x: p.x, y: p.y }; }
+      if (d < r && d < ed) { ed = d; en = { tip: 'kapi', yer: k.yer, ad: k.ad, alt: (W.durum.yerAlt && W.durum.yerAlt[k.yer]) || YER_BILGI[k.yer][2], x: p.x, y: p.y }; }
     }
     for (const n of npcler) { const d = Math.hypot(n.x - oyuncu.x, n.y - oyuncu.y); if (d < 42 && d < ed) { ed = d; en = { tip: 'npc', id: n.id, ad: `${n.ad} ile konuş`, alt: n.rol, x: n.x, y: n.y - 30 }; } }
     // tetik bölgeleri: kapı önünden geçmek de bir şey yapar

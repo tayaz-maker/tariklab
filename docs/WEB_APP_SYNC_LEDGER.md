@@ -2428,3 +2428,15 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Art:** drawn in code by this game; no external assets, no network calls.
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15b.py` (name boards and player clear of panels at six screen sizes, bright mornings, free doors, no overlapping cars, bubbles beside the player, keyboard closing), `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
 - Native follow-up: no.
+
+## 2026-12-22 — ADDICTED v15.2: realism and consistency
+
+- **What:** a realism pass on `public/games/addicted/index.html` after the question "is it realistic enough?".
+- **Withdrawal:** each of the eleven addictions has its own calendar and day-by-day symptoms instead of one shared curve; the total load is the same, so the balance holds. Seizure warnings now come before the decision, not after the seizure.
+- **Money:** amounts are shown at the 2026 price level (start 12.000₺, monthly salary share about 30.000 to 70.000₺, simit 30₺). Engine units and saves are unchanged. Everyday items cost what they should; card interest is about 1% a week instead of 3%.
+- **Support and law:** ALO 191 (Ministry of Health, day and night) next to 112 and 115 YEDAM; a note that asking for treatment before an investigation is not punished (TCK 192/4).
+- **Consistency:** when Deniz leaves, Kaan dies or gets clean, the grocery closes, the job ends or the dealer is arrested, the texts, quests, debts, messages and map labels follow. Kaan can no longer die twice, a promise given at night holds the next evening, a slip inside an event no longer looks like a clean night, people who never had an office job are no longer "fired" in the epilogue.
+- **Safety:** nobody near drugs is a minor; tablet counts and a messaging app name were removed from the narration.
+- **Screen:** on short laptop screens the window sits beside the scene, so the three evening choices are never cut off, and a room shows its picture on the left and its actions on the right. Phone and status tabs fit one row, the support line is visible on the title screen without scrolling, pedestrians wait at the kerb.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `araclar/gercek.js`, `araclar/tutarlilik.js` and `test/v15c.py`, `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
+- Native follow-up: no.

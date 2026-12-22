@@ -85,6 +85,7 @@
     'kopmak': 'Ortamdan, gerçeklikten ya da gülmekten kopmak. Bağlam her şeyi değiştirir.',
     // --- destek ve iyileşme ---
     '115': 'Yeşilay Danışmanlık Merkezi (YEDAM) hattı. Bağımlılıkla ilgili ücretsiz danışmanlık için aranır.',
+    '191': 'Uyuşturucu ile Mücadele Danışma ve Destek Hattı. Sağlık Bakanlığı\'nın ücretsiz hattı; yedi gün yirmi dört saat açık.',
     'yedam': 'Yeşilay Danışmanlık Merkezi. Bağımlı kişilere ve yakınlarına ücretsiz psikososyal destek verir.',
     '112': 'Acil çağrı numarası. Aşırı doz, nöbet ya da bilinç kaybında vakit kaybetmeden aranır.',
     'ayıklık': 'Madde ya da kumar olmadan geçen süre ve o süreyi taşıyan yeni yaşam düzeni.',
@@ -178,14 +179,14 @@
     esrar: {
       kulU: ['Bir tane [[sardın]], sonra bir tane daha. [[Kafa]] ağır, tavan yavaşça dönüyor.', '[[Skunk]] sert çıktı. Yarım saat koltuğa yapıştın, sonra buzdolabını boşalttın.', 'Balkonda, [[dumanlı]] bir gece; kafanda bin düşünce, hiçbiri bitmedi.'],
       kulK: ['Yarım bir [[cigara]]. "Sadece uyumak için" dedin.', 'İki [[fırt]] çekip söndürdün. Yine de gözlerin kızardı.', 'Biraz. Pencere açık, havlu kapının altında.'],
-      gece: ['[[Torbacı]]yı aradın, köşede buluştunuz', 'Parkın arkasında el sıkıştınız', 'Kaan\'ın tanıdığına yazdın, motorla getirdi'],
+      gece: ['[[Torbacı]]yı aradın, köşede buluştunuz', 'Parkın arkasında el sıkıştınız', 'Eski bir tanıdığa yazdın, kapıya geldi'],
       kaanTeklif: ['bizde [[sarıyoruz]], gel 🌿', 'balkon boş, [[dumanlı]] bir akşam?', '[[skunk]] geldi kanka, efsane'],
       kaanMal: ['[[Mal]] süper geldi [[kanka]], böylesi görülmedi 😏', 'Bi [[fırt]] yapalım mı akşam? 🌿', 'Moruk yeni [[torba]] var, gel bak'],
     },
     bonzai: {
       kulU: ['İki nefes ve dünya kayboldu. Saatler sonra yerde uyandın.', 'Bir nefes. Sonra duvarlar nefes almaya başladı; [[kafayı yemek]] üzereydin.', 'Gözünü açtığında ayakkabıların ayağındaydı, saat dört. Arada ne oldu bilmiyorsun.'],
       kulK: ['Tek nefes. Yine de kalbin küt küt.', 'Az. Ama "az" bonzaide bir şey ifade etmiyor; içinde ne olduğunu kimse bilmiyor.'],
-      gece: ['Mahalledeki çocuğa para uzattın', 'Merdiven altında bir paket değişti el'],
+      gece: ['Arka sokakta para uzattın, kimse kimsenin yüzüne bakmadı', 'Merdiven altında bir paket değişti el'],
       kaanTeklif: ['[[bonzai]] var, [[kafa]] yapalım', '[[jamaika]] buldum, ucuz moruk'],
       kaanMal: ['Yeni [[sentetik]] geldi moruk, [[uçmak]] garanti 😵', 'Abi dün biri [[zombi]] gibi kaldı parkta, mal sert dikkat 😅'],
     },
@@ -194,7 +195,7 @@
       kulK: ['Biraz. Kendini keskin, hızlı hissettin.', 'Küçük bir [[çizgi]]. "Sadece toplantı için" dedin; toplantı yarın.'],
       gece: ['Bağlantıya yazdın, kapıya kadar geldi', 'Bir barın tuvaletinde el sıkıştınız'],
       kaanTeklif: ['[[parti]] var, [[beyaz]] da var ❄️', 'Nişantaşı\'nda bir ev partisi, gel', 'bu gece [[kar]] yağıyor 😏'],
-      kaanMal: ['[[Kar]] yağdı [[kanka]] ❄️❄️', 'Taze geldi, [[parti]] bizde', 'Emre\'nin tanıdığı getirdi, temiz diyorlar ❄️'],
+      kaanMal: ['[[Kar]] yağdı [[kanka]] ❄️❄️', 'Taze geldi, [[parti]] bizde', 'Bizim Serkan getirdi, temiz diyorlar ❄️'],
     },
     eroin: {
       kulU: ['Sıcak bir dalga, sonra hiçbir şey. Sessizlik.', 'Ağrı gitti, dünya gitti, sen de gittin. Saatler sonra koltukta, ağzın kurumuş.', 'Pencereden sokak lambasına baktın; bir saat mi, üç saat mi, bilmiyorsun.'],
@@ -206,35 +207,35 @@
     buz: {
       kulU: ['Saatlerce uyumadın. Evi üç kez temizledin, kafanda yüz plan.', 'Sabaha kadar konuştun, kimse dinlemiyordu. Dişlerini sıktığını sabah fark ettin.', 'Üç gündür uyumadın mı, iki mi? Hesap tutmuyor.'],
       kulK: ['Biraz. "Sadece mesaiyi çıkarmak için."', 'Az. Yine de saat dörtte tavana bakıyordun.'],
-      gece: ['[[Torbacı]]ya yazdın, hemen cevap geldi', 'Sanayi tarafındaki çocuktan aldın'],
+      gece: ['[[Torbacı]]ya yazdın, hemen cevap geldi', 'Sanayi tarafında bir araba yavaşladı, camı indi'],
       kaanTeklif: ['[[buz]] var, sabaha kadar ayaktayız', '[[met]] buldum, uyumak yok bu gece'],
       kaanMal: ['[[Kristal]] geldi, saf 💎', 'Abi üç gündür uyumadım ama kafam jilet 😵'],
     },
     ekstazi: {
       kulU: ['Müzik bedenine girdi; yabancılara sarıldın, herkese "seni seviyorum" dedin. Sabah ışığında çenen kaskatıydı.', 'Kulübün tuvaletinde aynaya baktın: göz bebeklerin kocaman, kalbin göğsünü dövüyor. Dans pistine geri döndün.', 'Saat beş, ev partisi. Biri halıya uzanmış tavanı izliyor, sen de yanına uzandın. Hiçbir şey konuşmadan saatler geçti.'],
-      kulK: ['Yarım bir [[hap]]. "Sadece müzik için" dedin; müzik bitmedi.', 'Az. Su içmeyi unutmadın, ama kalbin yine de hızlıydı.'],
-      gece: ['Kaan\'ın arkadaşının partisine uğradın', 'Karaköy\'de bir kulübün arka kapısında el sıkıştınız', 'Telegram\'daki "etkinlik" grubundan biri buldu'],
+      kulK: ['Az. "Sadece müzik için" dedin; müzik bitmedi.', 'Az. Su içmeyi unutmadın, ama kalbin yine de hızlıydı.'],
+      gece: ['Eski ekipten birinin partisine uğradın', 'Karaköy\'de bir kulübün arka kapısında el sıkıştınız', 'Kulübün önünde tanıdık bir yüz gülümsedi'],
       kaanTeklif: ['bu hafta sonu [[ortam]] çok iyi, [[hap]] da var 🎧', 'cumartesi depoda techno, gel kopalım', '[[vibe]] efsane olacak abi, kaçırma'],
       kaanMal: ['Bu seferki [[hap]]lar pembe [[kanka]], logolu 😏', 'Cuma için ayırdım, haber ver 🎶', 'Dün gece sabahladık, bugün [[salı çöküşü]] erkenden geldi 😅'],
     },
     ketamin: {
       kulU: ['Bedenin uzaklaştı; odanın köşesinden kendini izledin. Biri seslendi, cevap vermek bir saat sürdü.', 'Müzik yavaşladı, ışıklar sıvılaştı. Kalkmaya çalıştın, bacakların başkasınındı.', 'Banyonun soğuk fayansında, zamanın dışında. Kapıyı kim çaldı, kaç kere çaldı, bilmiyorsun.'],
       kulK: ['Az. Dünya biraz uzaklaştı, sen biraz hafifledin.', 'Biraz [[keta]]. "Sadece kafamı susturmak için."'],
-      gece: ['Ev partisinde biri tabak uzattı', 'Kaan\'ın "özel" tanıdığına yazdın'],
+      gece: ['Ev partisinde biri tabak uzattı', 'Eski ekipten bir "özel" tanıdığa yazdın'],
       kaanTeklif: ['bizde [[keta]] var, gel biraz kopalım 🌀', 'evde loş ışık, ağır müzik, [[keta]] 🛸'],
       kaanMal: ['Bu [[keta]] başka [[kanka]], uzaya gidiyorsun 🛸', 'Abi dün [[K-deliği]]ne düştüm, iki saat halıyla konuştum 😂'],
     },
     xanax: {
-      kulU: ['Bir tane, sonra bir tane daha. Kaygı silindi, yerine pamuktan bir duvar ördü.', 'Rakının yanına bir [[zanax]]. Gecenin ortasından sonrası yok; hiç yok.', 'Koltukta kıvrıldın. Telefon çaldı, çaldı, çaldı. Elini uzatmak çok uzaktı.'],
-      kulK: ['Yarım tablet. "Sadece uyumak için." Uyudun; sabah dalgın kalktın.', 'Toplantı kaygısı için bir tane. Sunum geçti, ne anlattığını hatırlamıyorsun.'],
-      gece: ['"Eczacı" dediği adamdan kutu aldın', 'Kaan\'ın annesinin dolabından bir şerit geldi', 'Bir Telegram kanalına yazdın; kutu kapıya bırakıldı'],
+      kulU: ['Kaygı silindi, yerine pamuktan bir duvar ördü. Duvarın arkasında sen de yoktun.', 'Rakının yanına bir [[zanax]]. Gecenin ortasından sonrası yok; hiç yok.', 'Koltukta kıvrıldın. Telefon çaldı, çaldı, çaldı. Elini uzatmak çok uzaktı.'],
+      kulK: ['Az. "Sadece uyumak için." Uyudun; sabah dalgın kalktın.', '"Sadece toplantı kaygısı için." Sunum geçti, ne anlattığını hatırlamıyorsun.'],
+      gece: ['"Eczacı" dediği adamdan kutu aldın', 'Bir tanıdığın dolabından bir şerit geldi', 'Kutu kapıya bırakıldı; kimin bıraktığını sormadın'],
       kaanTeklif: ['bende [[zanax]] var, bu gece kafamız rahat olsun 😶‍🌫️', 'stresli misin? bende ilaç var, [[yeşil reçete]]li'],
       kaanMal: ['Annemin ilaçlarından buldum [[kanka]] 😬', 'Abi [[zanax]] + rakı efsane, dün hiçbir şey hatırlamıyorum 😅'],
     },
     lirika: {
-      kulU: ['Birkaç [[kapsül]]. Yürürken yerin dalgalandığını hissettin, sözler ağzında eridi.', 'Lirikanın üstüne iki bira. Kafan karıncalandı, gözlerin kapandı, bir an nefesin yavaşladı.', 'Mahallede duvar dibinde, gençlerle. Kimse konuşmuyor; herkes kendi sisinde.'],
-      kulK: ['Bir [[kapsül]]. "Bel ağrısı için" dedin. Belin ağrımıyordu.', 'Bir tane. Ellerin karıncalandı, kaygı biraz uzaklaştı.'],
-      gece: ['Mahalledeki gençlerden bir şerit aldın', 'Eczane önünde "reçetesi varmış gibi" bekleyen çocuktan aldın'],
+      kulU: ['Yürürken yerin dalgalandığını hissettin, sözler ağzında eridi.', 'Lirikanın üstüne bira. Kafan karıncalandı, gözlerin kapandı, bir an nefesin yavaşladı.', 'Duvar dibinde üç beş kişi. Kimse konuşmuyor; herkes kendi sisinde.'],
+      kulK: ['Az. "Bel ağrısı için" dedin. Belin ağrımıyordu.', 'Az. Ellerin karıncalandı, kaygı biraz uzaklaştı.'],
+      gece: ['Arka sokakta bir şerit el değiştirdi', 'Kahvenin arkasında bir şerit cebine girdi'],
       kaanTeklif: ['[[lirika]] var, ucuz [[kafa]] 😵‍💫', 'rakıyla [[lirika]] yapalım mı?'],
       kaanMal: ['Kutu kutu geldi [[kanka]], fiyatı sigara parası 💊', 'Abi dün [[lirika]] yaptım, merdivenden yuvarlanıyordum 😂'],
     },
@@ -250,29 +251,29 @@
   // ---------- Karakter replikleri (duruma göre) ----------
   const NPC_SOZ = {
     kaan: {
-      kullanan: ['"Naber [[kanka]], [[hayırdır]], kayboldun?"', '"Lan bu akşam [[dağıtmak]] lazım, eski ekip toplanıyor."', '"Valla bugün kafam çok bozuk moruk."', '"Annem yine aradı, \'oğlum ne iş yapıyorsun\' diyor. Ne diyeyim?"', '"[[Sivil]] geziyormuş mahallede, dikkat et."', '"Cemo\'ya [[hesap]] var, ortalıkta görünmüyorum."', '"Abi bırakacağım diyorum, sonra akşam oluyor."', '"Kira yine artmış [[aga]], ev sahibi \'piyasa böyle\' diyor. Piyasa kim lan?"', '"Kuryelik yapıyorum bu ara, motor kiralık. Yağmurda ölüyorum."', '"Dün gece [[story]] attım, sabah sildim. [[Cringe]] olmuş."', '"Abi bizim mahallede herkes ya kupon yapıyor ya coin alıyor."', '"Sen hep \'yarın\' diyorsun, ben hep \'bugün\'. Hangimiz daha kötüyüz?"', '"Kafam iyi değil [[kanka]], ayıkken dünya çok gürültülü."'],
+      kullanan: ['"Naber [[kanka]], [[hayırdır]], kayboldun?"', '"Lan bu akşam [[dağıtmak]] lazım, eski ekip toplanıyor."', '"Valla bugün kafam çok bozuk moruk."', '"Annem yine aradı, \'oğlum ne iş yapıyorsun\' diyor. Ne diyeyim?"', '"[[Sivil]] geziyormuş mahallede, dikkat et."', '"Arka sokağa [[hesap]] var, ortalıkta görünmüyorum."', '"Abi bırakacağım diyorum, sonra akşam oluyor."', '"Kira yine artmış [[aga]], ev sahibi \'piyasa böyle\' diyor. Piyasa kim lan?"', '"Kuryelik yapıyorum bu ara, motor kiralık. Yağmurda ölüyorum."', '"Dün gece [[story]] attım, sabah sildim. [[Cringe]] olmuş."', '"Abi bizim mahallede herkes ya kupon yapıyor ya coin alıyor."', '"Sen hep \'yarın\' diyorsun, ben hep \'bugün\'. Hangimiz daha kötüyüz?"', '"Kafam iyi değil [[kanka]], ayıkken dünya çok gürültülü."'],
       ayik: ['"Sekizinci gün kanka. Ellerim titriyor ama sekiz."', '"Toplantıda ilk kez konuştum lan. Sesim titredi."', '"Hasan abi bana da [[çip]] verecekmiş otuzuncu günde."', '"Eski ekip aradı, açmadım. Gururlandım mı korktum mu bilmiyorum."', '"Uyuyabiliyorum abi. Sekiz saat. Bunun ne demek olduğunu bilemezsin."', '"Annemle kahvaltı ettim. Yüzüme uzun uzun baktı, bir şey demedi."', '"Kuryelikten para biriktiriyorum. İlk defa hesabımda bir şey kalıyor."'],
       hastane: ['"Bir daha olmaz dedim. Dün gece yine oldu."', '"Doktor \'bir dahakine şanslı olmayabilirsin\' dedi. Çok dramatik adam."', '"Serumun ucu hâlâ kolumda iz yaptı. Bakıyorum, bakıyorum."'],
     },
     emre: {
-      genel: ['"Selin Hanım bugün gergin, sunuma kafa yorma."', '"Abi şu Excel beni bitirdi."', '"Hafta sonu Kadıköy\'e akmak lazım, gel."', '"Öğlen döner mi, lahmacun mu?"', '"Kahve makinesi yine bozuk, bu şirket batar."', '"Bunu [[ASAP]] check edip [[feedback]] verir misin? Şaka şaka, ben de nefret ediyorum bu dilden."', '"Abi bu coin bu hafta uçacak, bin lira at, ay sonu tatil."', '"Q4 hedefleri gelmiş, [[deadline]] dün. Klasik."', '"Selin Hanım\'ın [[story]]sine kalp attım, sonra pişman oldum. [[Cringe]] mi?"', '"Toplantı toplantıyı doğuruyor kardeşim, iş yapan yok."', '"Zam geldi diye sevindim, markete girdim, geçti."'],
+      genel: ['"Selin Hanım bugün gergin, sunuma kafa yorma."', '"Abi şu Excel beni bitirdi."', '"Hafta sonu Kadıköy\'e akmak lazım, gel."', '"Öğlen döner mi, lahmacun mu?"', '"Kahve makinesi yine bozuk, bu şirket batar."', '"Bunu [[ASAP]] check edip [[feedback]] verir misin? Şaka şaka, ben de nefret ediyorum bu dilden."', '"Abi bu coin bu hafta uçacak, on bin at, ay sonu tatil."', '"Q4 hedefleri gelmiş, [[deadline]] dün. Klasik."', '"Selin Hanım\'ın [[story]]sine kalp attım, sonra pişman oldum. [[Cringe]] mi?"', '"Toplantı toplantıyı doğuruyor kardeşim, iş yapan yok."', '"Zam geldi diye sevindim, markete girdim, geçti."'],
       parti: ['"Cuma ofis partisi var, kaçırma. [[Parti]] dediğin öyle olur."', '"İki bira bir şey yapmaz abi, gel işte."', '"Bebek\'te bir mekân açılmış, [[vibe]] efsane diyorlar."'],
     },
     sponsor: {
       genel: ['"[[Sadece bugün]]. Yarın, yarının işi."', '"İlk yıl zordur; ama bir yılın içinde bir sürü \'sadece bugün\' var."', '"[[HALT]]\'ı unutma: aç, öfkeli, yalnız, yorgun. Dördünden biri varsa beni ara."', '"On bir yıl önce ben de senin yerindeydim. Daha da aşağıdaydım."', '"Toplantılar perşembe yedide. Gelmeyi bırakan, içmeye başlar."', '"[[İnkâr]] en tatlı yalan. Önce ona inanırsın, sonra ona çalışırsın."', '"Ses sana \'bir kere\' der. Bir kere diye bir şey yok evlat; bir kere hep ikinciyi doğurur."', '"Telefonunu ver bakayım. Kimleri silmen lazım, birlikte bakalım."', '"Para, insan ve zaman: bağımlılık üçünü de yer. Sen hangisini geri almak istiyorsun?"', '"Çay söyledim, otur. Konuşmak zorunda değilsin, otur yeter."'],
       kayma: ['"Kaydın mı? Kalk. Utanç, Ses\'in en sevdiği yemek."', '"Düşmek ayıp değil. Yerde kalmak, yerde kalmayı seçmek ayıp."', '"Sayacın sıfırlandı, öğrendiklerin sıfırlanmadı."'],
     },
-    partner: { genel: ['"Bugün atölyede bütün gün boya kokusu soludum, kafam güzel... boya kafası yani, gülme."', '"Akşam yemeği bende mi sende mi?"', '"Telefonun hep sessizde son günlerde, fark ettin mi?"', '"Sergiye geleceksin değil mi? Söz ver."', '"Annen aradı, \'oğlum iyi mi\' diye sordu. Ne diyeyim?"', '"Bu akşam erken yatalım mı, ikimiz de yorgunuz."', '"Ev sahibi yine mesaj attı. Kirayı konuşmamız lazım."', '"Markete girdim, bir poşet 600 lira. Gülsem mi ağlasam mı?"', '"[[Story]]\'ime bakmışsın ama yazmamışsın. Küs müyüz?"', '"Bana bir şey söylemen gereken bir şey var mı?"', '"Seninle sessiz oturmayı seviyorum. Son zamanlarda sessizlik başka türlü ama."'] },
+    partner: { genel: ['"Bugün atölyede bütün gün boya kokusu soludum, kafam güzel... boya kafası yani, gülme."', '"Akşama ne yapsak? Makarna mı, makarna mı?"', '"Telefonun hep sessizde son günlerde, fark ettin mi?"', '"Sergiye geleceksin değil mi? Söz ver."', '"Annen aradı, \'oğlum iyi mi\' diye sordu. Ne diyeyim?"', '"Bu akşam erken yatalım mı, ikimiz de yorgunuz."', '"Ev sahibi yine mesaj attı. Kirayı konuşmamız lazım."', '"Markete girdim, bir poşet 600 lira. Gülsem mi ağlasam mı?"', '"[[Story]]\'ime bakmışsın ama yazmamışsın. Küs müyüz?"', '"Bana bir şey söylemen gereken bir şey var mı?"', '"Seninle sessiz oturmayı seviyorum. Son zamanlarda sessizlik başka türlü ama."'] },
     is: { genel: ['"Rapor öğlene kadar masamda olsun lütfen."', '"Çeyrek sonu yaklaşıyor, herkes biraz fazla mesai."', '"Toplantıda telefonla oynamayalım arkadaşlar."', '"Müşteri sunumu cuma, hazırlıklı gel."', '"Bunu bir aksiyon maddesi olarak alalım."', '"Herkes [[deadline]]ı biliyor değil mi?"', '"Yönetim bütçeyi kıstı, hepimiz biraz daha fazlasını yapacağız."'], suphe: ['"Son günlerde dalgınsın. Bir sorun mu var?"', '"İK\'dan bir form gelecek, doldurursun."', '"Gözlerin kızarık, iyi uyuyor musun?"', '"Pazartesi sabahları seni hiç göremiyorum."', '"Ekipten şikâyet geldi. Açık konuşalım mı?"'] },
-    satici: { genel: ['"Ne bakıyon? İşin varsa söyle."', '"[[Mal]] temiz, sorun çıkarmaz. Sen [[hesap]]ını düzgün tut yeter."', '"[[Narko]] bu hafta mahallede; telefonla yazma, yüz yüze."', '"Bu sokakta herkes her şeyi görür. [[Racon]] bu."', '"Her şeye [[zam]] geldi kardeşim, bana gelmesin mi?"', '"Çaktırma, sakin yürü. Köşede [[sivil]] var."', '"Ben kimseyi zorlamam. Herkes kendi ayağıyla gelir."', '"Kaan seni soruyordu. Selam söyle."'], borc: ['"[[Hesap]]ın kabarık. Faiz işliyor, haberin olsun."', '"Ben bekletmeyi sevmem kardeşim."', '"Cuma dedik. Bugün ne?"', '"Telefonlarıma çıkmıyorsun. Ayıp oluyor."'] },
-    aile: { genel: ['"Oğlum yemek yiyor musun? Sesin ince geliyor."', '"Teyzenlerin oğlu nişanlanıyor. Sen ne zaman… neyse, kendine iyi bak."', '"Baban sormadı ama sordu, anlarsın ya."', '"Domates dolması yaptım, gel al. Kabını da getir."', '"Kira çok mu artırdı? Gerekirse bize gelin."', '"Bir şey olursa önce bana söyle, olur mu? Ana yüreği."'] },
-    nuri: { genel: ['"Ekmek dört lira olsun, beş olsun, mesele değil. Mesele ekmeği kiminle yediğin."', '"Gel evlat, bir çay iç. Bu mahallede kimse durmuyor."', '"Eskiden iddaa kâğıtla oynanırdı. Şimdi herkesin cebinde bir kumarhane."', '"Veresiye defteri kırk yıllık. Adın yazılı ama silinir, merak etme."', '"Yağmur yağacak, belli. Dizim söylüyor."', '"Kedi yine tezgâha çıktı. Kovamıyorum ki, emektar."'] },
+    satici: { genel: ['"Ne bakıyon? İşin varsa söyle."', '"[[Mal]] temiz, sorun çıkarmaz. Sen [[hesap]]ını düzgün tut yeter."', '"[[Narko]] bu hafta mahallede; telefonla yazma, yüz yüze."', '"Bu sokakta herkes her şeyi görür. [[Racon]] bu."', '"Her şeye [[zam]] geldi kardeşim, bana gelmesin mi?"', '"Çaktırma, sakin yürü. Köşede [[sivil]] var."', '"Ben kimseyi zorlamam. Herkes kendi ayağıyla gelir."', '"Bu sokakta kimse kimseyi tanımaz. Sen de beni."'], borc: ['"[[Hesap]]ın kabarık. Faiz işliyor, haberin olsun."', '"Ben bekletmeyi sevmem kardeşim."', '"Cuma dedik. Bugün ne?"', '"Telefonlarıma çıkmıyorsun. Ayıp oluyor."'] },
+    aile: { genel: ['"Oğlum yemek yiyor musun? Sesin ince geliyor."', '"Teyzenlerin oğlu nişanlanıyor. Sen ne zaman… neyse, kendine iyi bak."', '"Babanın fotoğrafının tozunu aldım bugün. Sana ne kadar benziyormuş."', '"Domates dolması yaptım, gel al. Kabını da getir."', '"Kira çok mu artırdı? Gerekirse bize gelin."', '"Bir şey olursa önce bana söyle, olur mu? Ana yüreği."'] },
+    nuri: { genel: ['"Ekmek on beş lira olsun, yirmi olsun, mesele değil. Mesele ekmeği kiminle yediğin."', '"Gel evlat, bir çay iç. Bu mahallede kimse durmuyor."', '"Eskiden iddaa kâğıtla oynanırdı. Şimdi herkesin cebinde bir kumarhane."', '"Veresiye defteri kırk yıllık. Adın yazılı ama silinir, merak etme."', '"Yağmur yağacak, belli. Dizim söylüyor."', '"Kedi yine tezgâha çıktı. Kovamıyorum ki, emektar."'] },
   };
 
   // ---------- Sokakta kulak misafiri olunan konuşmalar ----------
   const YAYA_SOZ = {
-    gun: ['"Kira yine yüzde elli artmış, inanır mısın?"', '"Dün maçı izledin mi? Rezil olduk."', '"Metrobüs yine tıklım tıklım."', '"Bizim apartmanda dün gece polis vardı."', '"Şu köşedeki çocuklar hep aynı saatte orada…"', '"Maaş bu ay da geç yatacakmış."', '"Kafede yeni barista var, kahve berbat."', '"Annemler bayramda geliyor, ev darmadağın."', '"Simit sıcak mı abi?"', '"Servis yine kaçtı."', '"Kuzenim AMATEM\'e yatmış, kimse konuşmuyor."', '"Bir kahve yüz elli lira olmuş, kahveyi bıraktım."', '"Ev sahibi \'oğlum gelecek\' dedi. Oğlu yok adamın."', '"Kur yine uçmuş, telefonu şimdi almasaydım yandım."', '"[[Asgari]]ye ara zam gelecek mi, duydun mu?"', '"Deprem olursa bu bina ilk gider abi, bak çatlaklara."', '"Kentsel dönüşüme girdik, üç yıldır kirada sürünüyoruz."', '"Bu hafta [[banko]] maç var, kuponu kaçırma."', '"Kuzenimin oğlu kuryelik yapıyor, motordan düşmüş."', '"Abi [[e-Devlet]]\'ten bir bildirim geldi, korkudan açamadım."', '"Sahte kargo mesajı geldi, annem az kalsın ödüyordu."', '"Coin\'e girdim, yüzde seksen düştü. Uzun vade, diyorum."', '"Yapay zekâ işimizi alacakmış. Alsın, al benim işimi."', '"[[Story]]\'sine kalp atmış, mesaj atmamış. [[Red flag]]."', '"Beni ghostladı lan, üç gündür [[görüldü]]."', '"Market fişine bak: üç poşet, bin iki yüz lira."', '"[[MHRS]]\'den randevu yok, iki ay sonraya."'],
-    gece: ['"Abi dün gece [[zom]] olmuşuz, hiçbir şey hatırlamıyorum."', '"[[Narko]] [[sivil]] geziyormuş, telefonla konuşma."', '"Bu saatte [[Tekel]] açık mı ya?"', '"[[Kanka]] bi [[fırt]]?"', '"Taksi bulamıyoruz yine."', '"Eve nasıl gideceğim ben şimdi…"', '"[[GBT]] yaptılar, kimliğim evde kalmış."', '"Şu çocuğa bak, [[zombi]] gibi duruyor."', '"Kupon son maçta yattı lan, doksan üçte!"', '"Bizim çocuk bütün maaşı [[canlı bahis]]e basmış."', '"Kadıköy\'e akıyoruz, gelen?"', '"[[Vibe]] öldü burada, başka yere geçelim."', '"Abi şu [[kapsül]] işi ne, herkes ondan bahsediyor."', '"Dün gece biri [[K-deliği]]ne düştü partide, ambulans geldi."', '"Taksi yüz kırk liraya Beşiktaş\'a, ne biçim iş bu."', '"Kurye motorları gece de bitmiyor, şehir hiç uyumuyor."', '"Bir dakika, ev sahibine kirayı attım mı ben?"', '"Hafta sonu [[hap]] vardı, bugün herkes ağlıyor."'],
+    gun: ['"Kira yine yüzde elli artmış, inanır mısın?"', '"Dün maçı izledin mi? Rezil olduk."', '"Metrobüs yine tıklım tıklım."', '"Bizim apartmanda dün gece polis vardı."', '"Şu köşedeki adamlar hep aynı saatte orada…"', '"Maaş bu ay da geç yatacakmış."', '"Kafede yeni barista var, kahve berbat."', '"Annemler bayramda geliyor, ev darmadağın."', '"Simit sıcak mı abi?"', '"Servis yine kaçtı."', '"Kuzenim AMATEM\'e yatmış, kimse konuşmuyor."', '"Bir kahve yüz elli lira olmuş, kahveyi bıraktım."', '"Ev sahibi \'oğlum gelecek\' dedi. Oğlu yok adamın."', '"Kur yine uçmuş, telefonu şimdi almasaydım yandım."', '"[[Asgari]] kaç olacak, duydun mu?"', '"Deprem olursa bu bina ilk gider abi, bak çatlaklara."', '"Kentsel dönüşüme girdik, üç yıldır kirada sürünüyoruz."', '"Bu hafta [[banko]] maç var, kuponu kaçırma."', '"Kuzenimin oğlu kuryelik yapıyor, motordan düşmüş."', '"Abi [[e-Devlet]]\'ten bir bildirim geldi, korkudan açamadım."', '"Sahte kargo mesajı geldi, annem az kalsın ödüyordu."', '"Coin\'e girdim, yüzde seksen düştü. Uzun vade, diyorum."', '"Yapay zekâ işimizi alacakmış. Alsın, al benim işimi."', '"[[Story]]\'sine kalp atmış, mesaj atmamış. [[Red flag]]."', '"Beni ghostladı lan, üç gündür [[görüldü]]."', '"Market fişine bak: üç poşet, bin iki yüz lira."', '"[[MHRS]]\'den randevu yok, iki ay sonraya."'],
+    gece: ['"Abi dün gece [[zom]] olmuşuz, hiçbir şey hatırlamıyorum."', '"[[Narko]] [[sivil]] geziyormuş, telefonla konuşma."', '"Bu saatte [[Tekel]] açık mı ya?"', '"[[Kanka]] bi [[fırt]]?"', '"Taksi bulamıyoruz yine."', '"Eve nasıl gideceğim ben şimdi…"', '"[[GBT]] yaptılar, kimliğim evde kalmış."', '"Şu adama bak, [[zombi]] gibi duruyor."', '"Kupon son maçta yattı lan, doksan üçte!"', '"Bizim çocuk bütün maaşı [[canlı bahis]]e basmış."', '"Kadıköy\'e akıyoruz, gelen?"', '"[[Vibe]] öldü burada, başka yere geçelim."', '"Abi şu [[kapsül]] işi ne, herkes ondan bahsediyor."', '"Dün gece biri [[K-deliği]]ne düştü partide, ambulans geldi."', '"Taksi Beşiktaş\'a altı yüz lira yazdı, ne biçim iş bu."', '"Kurye motorları gece de bitmiyor, şehir hiç uyumuyor."', '"Bir dakika, ev sahibine kirayı attım mı ben?"', '"Hafta sonu [[hap]] vardı, bugün herkes ağlıyor."'],
   };
 
   // ---------- 18+ sert dil (Durum menüsünden kapatılabilir) ----------
@@ -281,7 +282,7 @@
     satici: ['"Paran yoksa siktir git, burası hayır kurumu değil."', '"Bana bak, ağzını açarsan o ağzı kapatırım."', '"Orospu çocukları bu hafta her köşede, dikkat et."', '"Borcunu ödemeyen adamın ben ta…" (cümleyi bitirmedi, gülümsedi)'],
     emre: ['"Selin yine sikko bir mail atmış, okudun mu?"', '"Abi bu şirketin amına koyayım, Q4 hedefi diye bir şey uydurmuşlar."', '"Cuma akşamı ofiste rezil olduk lan, kimse hatırlamıyor değil mi?"'],
     ece: ['"Bu barda adam gibi adam kalmadı, bir sen varsın, o da içmiyor. Hassiktir."', '"Patron yine bahşişleri kesti, şerefsiz."', '"Gülme lan, ciddiyim."'],
-    yaya: ['"Kira yüzde yüz artmış lan, ev sahibinin ta amına…"', '"Siktir git kardeşim, sıra var görmüyor musun?"', '"Maç yine rezalet, hakem sikti bizi."', '"Bu metrobüsün de bu şehrin de…"', '"Ananı da al, babanı da al, git!" (biri telefonla kavga ediyor)', '"Lan bu çocuk yine mi uçmuş, şu haline bak."'],
+    yaya: ['"Kira yüzde yüz artmış lan, ev sahibinin ta amına…"', '"Siktir git kardeşim, sıra var görmüyor musun?"', '"Maç yine rezalet, hakem sikti bizi."', '"Bu metrobüsün de bu şehrin de…"', '"Ananı da al, babanı da al, git!" (biri telefonla kavga ediyor)', '"Lan bu herif yine mi uçmuş, şu haline bak."'],
   };
 
   const ARGO = { SOZLUK_EK, DIL_EK, NPC_SOZ, YAYA_SOZ, SERT_SOZ };
