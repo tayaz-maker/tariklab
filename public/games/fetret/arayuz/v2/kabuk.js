@@ -330,6 +330,15 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
         }
         return r;
       },
+      getir: (metin) => {
+        const r = A.iceAktar(metin);
+        if (r.tamam) {
+          sonAyar = null;
+          oyunEkrani();
+          bildir(m("tasi.geldi"));
+        }
+        return r;
+      },
       // Kayıtlı oyun açılış ekranından da açılır: otomatik kayıt ("otomatik") ya da dolu bir yuva.
       dilDegistir: diliDegistir,
       yukle: (yuva) => {

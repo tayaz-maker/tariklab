@@ -2390,3 +2390,10 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** game rules, saves, texts of events, the `?harita=v3` return path.
 - **Artwork:** map tiles re-baked by `scripts/fetret-harita-pisir.mjs` (2.8 MB to about 1 MB).
 - Native follow-up: yes, if FETRET gets a standalone build (map look and phone layout).
+
+## 2026-12-22 — FETRET: carry a game to another device, map colours on Safari, badges for small principalities
+
+- **What:** "Save and load" gives the running game as a short code to copy or a `.txt` file to share; the same window and the opening screen on the other device take it back. No account and no server call. The game already on that device moves to "Previous game". On browsers that deliver frames slowly (seen with WebKit) the political colours no longer starve: they come first and the drawing slice grows when the map has been still for 0.6 s. At full zoom-out, principalities whose name does not fit show a small round banner on their land.
+- **Unchanged:** game rules, save format and version, save slots, drawing order on fast browsers.
+- **Proof:** `scripts/fetret-kayit-tasi.test.mjs`, `scripts/fetret-kayit-tasi-browser.mjs` (Chromium in CI through `fetret-browser.mjs`; WebKit with `--motor webkit`), slow-browser case in `scripts/fetret-harita-tuval-browser.mjs`.
+- Native follow-up: yes, if FETRET gets a standalone build (code import and export).

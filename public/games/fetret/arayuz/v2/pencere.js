@@ -4,6 +4,7 @@
 // düğmeye döner. Oyun kuralı yoktur; veriler bağdaştırıcıdan gelir.
 
 import { doldur, h, kimlik, odaklanabilirler, sayi, isaretli } from "./dom.js";
+import { getirAlani, gonderBolumu } from "./kayit-tasi.js";
 import { m } from "./metin.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
@@ -127,6 +128,24 @@ export function pencereKur(A, katman, B) {
             ),
           ),
         ),
+      ),
+      // Başka cihaza taşıma (kayit-tasi.js): kayıt bu tarayıcıdadır; kod ya da dosya ile telefondan bilgisayara geçer.
+      gonderBolumu(A, B),
+      h(
+        "section",
+        { class: "v2-tasi", "data-is": "tasi-getir" },
+        h("h3", {}, m("tasi.getirBaslik")),
+        getirAlani({
+          ac: (metin) => {
+            const r = A.iceAktar(metin);
+            if (r.tamam) {
+              kapat();
+              B.yuklendi();
+              B.bildir(m("tasi.geldi"));
+            }
+            return r;
+          },
+        }),
       ),
     ];
   }

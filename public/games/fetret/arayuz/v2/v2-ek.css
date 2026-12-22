@@ -2296,3 +2296,92 @@ html[data-hareket="az"] *::after {
     display: none;
   }
 }
+
+/* ===================================================================== oyunu başka cihaza taşıma (kayit-tasi.js) */
+.v2-tasi {
+  display: grid;
+  gap: var(--bosluk-2);
+  margin-top: var(--bosluk-4);
+  padding-top: var(--bosluk-3);
+  border-top: var(--cizgi-ince) solid var(--cerceve-yaldiz);
+}
+
+.v2-tasi > h3,
+.v2-tasi p {
+  margin: 0;
+}
+
+.v2-tasi-dugmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-2);
+}
+
+.v2-tasi-dugmeler .dgm {
+  min-height: var(--dokunma);
+  padding: 0 var(--bosluk-3);
+}
+
+.v2-tasi-durum {
+  min-height: 1.4em;
+  font-style: italic;
+}
+
+.v2-tasi-getir {
+  display: grid;
+  gap: var(--bosluk-2);
+}
+
+/* Yazı 16 px: iPhone daha küçük yazılı alana dokununca sayfayı yakınlaştırır. */
+.v2-tasi-alan {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: var(--bosluk-2);
+  border: var(--cizgi-ince) solid var(--dugme-ikincil-kenar);
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-kart);
+  color: var(--metin);
+  font: 400 1rem / 1.3 ui-monospace, Menlo, Consolas, monospace;
+  resize: vertical;
+}
+
+.v2-tasi-alan:focus-visible,
+.v2-secim-getir > summary:focus-visible {
+  outline: none;
+  box-shadow: var(--odak-halka);
+}
+
+.v2-tasi-alan::placeholder {
+  color: var(--metin-ikincil);
+  opacity: 1;
+}
+
+/* Açılış ekranında senaryo kartlarıyla aynı genişlikte ve ortada durur. */
+.v2-secim-getir {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+}
+
+.v2-secim-getir > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--dokunma);
+  font-weight: var(--kalinlik-yari);
+  cursor: pointer;
+}
+
+.v2-secim-getir > summary::before {
+  content: "▸";
+  margin-inline-end: var(--bosluk-2);
+}
+
+.v2-secim-getir[open] > summary::before {
+  content: "▾";
+}
+
+.v2-secim-getir > summary::-webkit-details-marker {
+  display: none;
+}

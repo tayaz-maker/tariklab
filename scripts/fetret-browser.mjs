@@ -9,6 +9,7 @@ import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
 import { M, veri } from "./fetret-veri.mjs";
 import { esirDus, hapset, kardesKani } from "../public/games/fetret/motor/kardes.js";
+import { tasimaSinamasi } from "./fetret-kayit-tasi-browser.mjs";
 import { sahteAnlatiKur } from "./fetret-sahte-anlati.mjs";
 
 const arg = (ad, varsayilan) => {
@@ -587,6 +588,7 @@ try {
   for (const oyun of OYUNLAR) await oyunuOyna(oyun);
   if (OYUNLAR.length === 4 || arg("kucuk")) await kucukEkranlar();
   if (OYUNLAR.length === 4 || arg("zafer")) await zaferVeBozukKayit();
+  if (OYUNLAR.length === 4 || arg("tasi")) await tasimaSinamasi(tarayici, new URL(adres).origin);
   // Dört oyunun toplamında temel eylem türlerinin her birine düğmeyle basılmış olmalı.
   if (OYUNLAR.length === 4) {
     for (const tip of ["sefer", "intikal", "asker", "vergi", "divan", "lutuf", "elci", "imar", "tertip", "siyaset", "ata", "durus"]) {
