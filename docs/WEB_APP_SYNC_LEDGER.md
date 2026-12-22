@@ -2454,12 +2454,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `araclar/gercek.js`, `araclar/tutarlilik.js` and `test/v15c.py`, `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
 - Native follow-up: no.
 
-## 2026-12-23 — FETRET: the clock no longer freezes the map
+## 2026-12-23 — ADDICTED v15.3: the result card as a moving GIF
 
-- **What:** game days are computed ahead in a web worker (`arayuz/gun-isci.js`, logic in `gun-zinciri.js`) and the page only adopts the finished day; the news, the map, the brother strip and the side panel refresh in separate frames (`arayuz/v2/is-kuyrugu.js`). The search for country name positions runs in its own worker (`arayuz/kabartma/ad-isci.js`).
-- **Panel:** patched in place (only changed rows), at most every 0.9 s while the clock runs, not drawn at all while the phone drawer is closed.
-- **Autosave:** written when the browser is idle; every reader and the page-hide handler write the pending save first.
-- **Measured on a MacBook with an M2, 3D map:** at clock speed 3 the longest frame went from 65 ms to 21 ms, at top speed from 194 ms to 75-99 ms (what is left are decision windows opening).
-- **Unchanged:** game rules and outcomes (day-by-day identical states are tested for all four princes), saves, save format, texts, sound (none). Without workers, or with `?isci=0`, the old path runs.
-- **Proof:** `scripts/fetret-gun-zinciri.test.mjs`, `scripts/fetret-akicilik-browser.mjs` (in CI).
-- Native follow-up: yes, if FETRET gets a standalone build (the web view must allow module workers, or the old path runs).
+- **What:** the result card of `public/games/addicted/index.html` gains `GIF olarak paylaş / indir`: a 3.2 second seamless loop at 1080x1350 in which the ending tableau lives, the thirty night boxes light up in order, the numbers settle and the logo flickers a little. The PNG card is unchanged (compared pixel by pixel for all twelve endings).
+- **Endless night:** the same window and code make a card for a run or a record; no extra work is done unless the button is pressed.
+- **Phone:** frames are drawn in short slices, compression runs in a background worker; progress is visible and can be cancelled. Without file sharing the GIF is downloaded, and if it cannot be made the PNG stays.
+- **Size:** 0.9 to 1.5 MB for the endings, about 2.2 MB for the endless night.
+- **Third party:** gifenc 1.0.3 (MIT, Matt DesLauriers) is vendored unmodified in `src/games/addicted/kutuphane/` and embedded with its licence text; nothing is loaded from the network.
+- **Unchanged:** balance, save format, 18+ gate, support lines, silence. The card carries no dose, method or supply information.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15d.py` (window and files, in Chrome and in WebKit), `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
+- Native follow-up: no.
