@@ -110,6 +110,21 @@ test("ceremony: a new rank opens it once, any next step closes it, a running sce
   assert.ok(!g.localStorage.getItem("tariklab::racon:1").includes('"toren"'), "the ceremony is never saved");
 });
 
+test("ceremony: a rank won inside a job waits until the player leaves the job's last page", () => {
+  const g = oyun("S.week=6;S.stage='serseri';S.flags.completedJobs=2;S.streets[0].heat=10;");
+  g.ev(
+    'S.jobs=[{id:"son-is",kind:"tahsilat",streetId:S.streetHome,prepLeft:0,assigned:[S.men[0].id],tags:[],phase:"running",tickIndex:0}];UI.sahne=true;UI.jobId="son-is";UI.jobOrders=[];finishJob();UI.jobDone=true;',
+  );
+  assert.equal(g.ev("S.stage"), "delikanli", "the third job brings the first rank");
+  assert.notEqual(g.ev("kipBul()"), "toren", "the job's own page is still open");
+  g.ev('act("job-tamam",{})');
+  assert.equal(g.ev("kipBul()"), "toren");
+  g.ev('act("toren-tamam",{})');
+  assert.notEqual(g.ev("kipBul()"), "toren");
+  g.ev("UI.toren={kademe:S.stage,geldi:[],gelmedi:[]};enterPlay()");
+  assert.notEqual(g.ev("kipBul()"), "toren", "another life starts without it");
+});
+
 test("last page: victory and both defeats say what happened, with no raw ids", () => {
   const g = oyun("S.stage='hanedan';S.men[0].durum='olu';depthRecordDecision('kuyum','ates',[],'para 1 · baskı 2 · tanık 0');");
   for (const [son, bas] of [["zafer", "Hanedan kuruldu"], ["hanedan", "Halef seçilmedi"], ["amca", "Amca desteğini çekti"]]) {
