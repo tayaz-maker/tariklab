@@ -8,7 +8,7 @@ const DOWN = `varying vec2 vUv; uniform sampler2D t; uniform vec2 px; uniform fl
 vec3 s(vec2 o) { vec3 c = texture2D(t, vUv + o * px).rgb; if (first < 0.5) return c; return any(isnan(c)) ? vec3(0.0) : clamp(c, 0.0, 9.0); } // one bad pixel must never spread through the glow
 void main() { vec3 a = s(vec2(0.0)) * 4.0 + s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0)) + s(vec2(1.0, 1.0)); gl_FragColor = vec4(a / 8.0, 1.0); }`;
 const UP = `varying vec2 vUv; uniform sampler2D t, low; uniform vec2 px; uniform float mixIn;
-void main() { vec3 c = vec3(0.0); 
+void main() { vec3 c = vec3(0.0);
   c += texture2D(low, vUv + vec2(-2.0, 0.0) * px).rgb + texture2D(low, vUv + vec2(2.0, 0.0) * px).rgb + texture2D(low, vUv + vec2(0.0, -2.0) * px).rgb + texture2D(low, vUv + vec2(0.0, 2.0) * px).rgb;
   c += 2.0 * (texture2D(low, vUv + vec2(-1.0, 1.0) * px).rgb + texture2D(low, vUv + vec2(1.0, 1.0) * px).rgb + texture2D(low, vUv + vec2(-1.0, -1.0) * px).rgb + texture2D(low, vUv + vec2(1.0, -1.0) * px).rgb);
   gl_FragColor = vec4(mix(texture2D(t, vUv).rgb, c / 12.0, mixIn), 1.0); }`;
