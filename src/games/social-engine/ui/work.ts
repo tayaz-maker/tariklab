@@ -69,8 +69,8 @@ export function jobPage(w: World, act: Act, rows: (r: [string, string][]) => str
     c = p.career,
     j = c.job,
     m = minuteOf(w),
-    paid: [string, string][] = [["Sigorta günü", `${count(c.days)}${c.days >= PENSION.days ? "" : ` / ${count(PENSION.days)}`}`], ["Sigorta", insured(p) ? "ilacın ve hastanen karşılanıyor" : "yok"], ...Object.entries(c.exp).filter(([, v]) => v >= 1).map(([k, v]): [string, string] => [`${WAYS[k as Post["way"]]} deneyimi`, `${Math.floor(v)} hafta`])],
-    old = `${c.days >= PENSION.days * 0.8 || ageOf(w) >= PENSION.age ? act("emekli", "Emekli ol", c.pension ? "emeklisin" : c.days < PENSION.days ? `${count(PENSION.days - c.days)} gün eksik` : ageOf(w) < PENSION.age ? `${PENSION.age} yaşında` : "") : ""}`;
+    paid: [string, string][] = [["Sigorta günü", `${count(c.days)}${c.days >= PENSION.days ? "" : ` / ${count(PENSION.days)}`}`], ["Sigorta", insured(p) ? "ilacın ve hastanen karşılanıyor" : "yok"], ...Object.entries(c.exp).filter(([, v]) => v >= 1).map(([k, v]): [string, string] => [`${WAYS[k as Post["way"]]} deneyimi`, `${count(Math.floor(v))} hafta`])],
+    old = `${c.days >= PENSION.days * 0.8 || ageOf(w) >= PENSION.age ? act("emekli", "Emekli ol", c.pension ? "emeklisin" : c.days < PENSION.days ? `${count(PENSION.days - c.days)} gün eksik` : ageOf(w) < PENSION.age ? `${PENSION.age} yaşında olabilirsin` : "") : ""}`;
   if (!j)
     return `<p class="ph-none">${c.pension ? `Emeklisin; ayda ${tl(c.pension)} yatıyor.` : "Kadrolu bir işin yok. Kadrolu iş her ayın beşinde maaş, sigorta günü ve bankada itibar demek."}</p>
       ${c.dole ? rows([["İşsizlik ödeneği", `${tl(c.dole.pay)}/ay · ${dateText(c.dole.until, false)} gününe dek`]]) : c.f.issiz > m ? act("odenek", "İşsizlik ödeneğine başvur", "", "go") : ""}
@@ -81,7 +81,7 @@ export function jobPage(w: World, act: Act, rows: (r: [string, string][]) => str
     sev = severance(w),
     next = nextShift(w);
   return `<div class="ph-job on"><b>${esc(rungOf(c).title)} · ${esc(post.name)}</b><small>${esc(terms(post, j.rung).replace(/₺[\d.,]+/, tl(j.pay)))}${j.off ? " · elden, sigortasız" : ""}</small>${bar(j.note)}<small>${esc(bossOf(w, post).name)}: ${j.note >= 80 ? "sana güveniyor" : j.note >= 60 ? "senden memnun" : j.note >= 40 ? "seni izliyor" : j.note >= 20 ? "canı sıkkın" : "sabrı bitti"}${j.miss ? ` · bu ay ${j.miss} gün gelmedin` : ""}</small></div>
-    ${rows([["Sıradaki mesai", next ? whenWord(w, next) : "—"], ...(m < j.trial ? [["Deneme", `${dateText(j.trial, false)} gününe dek`] as [string, string]] : []), ["Bu ay çalıştığın", `${Math.floor(j.worked)} gün`], ["Sıradaki basamak", up ? `${up.title} · ${tl(up.pay)}${why ? ` · ${why}` : j.note < 70 ? " · patron 70 puan bekliyor" : " · koltuk boşalınca"}` : "en üstteyim"], ["Yanındaki", mateOf(w, post).name], ...paid])}
+    ${rows([["Sıradaki mesai", next ? whenWord(w, next) : "—"], ...(m < j.trial ? [["Deneme", `${dateText(j.trial, false)} gününe dek`] as [string, string]] : []), ["Bu ay çalıştığın", `${Math.floor(j.worked)} gün`], ["Sıradaki basamak", up ? `${up.title} · ${tl(up.pay)}${why ? ` · ${why}` : j.note < 70 ? " · patron 70 puan bekliyor" : " · koltuk boşalınca"}` : "en üsttesin"], ["Yanındaki", mateOf(w, post).name], ...paid])}
     <h4>İzin</h4>${act("izin:1", j.leave ? "Bir gün izin kullan" : "Bir gün izin iste · ücretsiz", j.away > dayOf(m) ? "izindesin" : "")}${j.leave >= 7 ? act("izin:7", `Bir hafta yıllık izin · ${j.leave} gün hakkın var`, j.away > dayOf(m) ? "izindesin" : "") : ""}
     <h4>Ayrılmak</h4><p class="ph-none">${sev.sum ? `Çıkarılırsan ${tl(sev.sum)} tazminat alırsın; kendin ayrılırsan almazsın.` : "Kendin ayrılırsan yalnız çalıştığın günlerin parasını alırsın."}</p>${old}${act(asking ? "istifa:evet" : "istifa:sor", asking ? "Eminim, istifa ediyorum" : "İstifa et", "", asking ? "hang" : "")}`;
 }

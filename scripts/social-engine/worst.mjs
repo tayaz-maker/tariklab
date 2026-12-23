@@ -64,6 +64,8 @@ export const LIVES = {
     p.props = Array.from({ length: 6 }, (_, i) => ({ id: `daire${(i % 3) + 1}`, kind: "daire", label: "3+1 daire", base: 690000, paid: 690000, let: i % 2 === 0 }));
     for (const k of ["errand", "gig", "rent", "met", "fishSold", "meals", "treat", "wish", "guest", "elden", "tram", "cooked", "raidWon", "bets"]) p.done[k] = 12345;
     p.done.gambleNet = -987654321.5;
+    p.career.job = { post: "cagri", rung: 2, m: m - 90000, up: m - 9000, trial: 0, note: 100, off: false, pay: 1234567.89, day: 0, in: 0, miss: 0, worked: 31, since: 100, leave: 26, away: 0, mate: 60 };
+    p.career.days = 7300;
     p.pets = 99999;
     p.fish = 8;
     p.coal = 750;
@@ -89,6 +91,7 @@ export const LIVES = {
     p.cars = [];
     p.inv = {};
     p.done = { adim: 1 };
+    Object.assign(p.career, { job: null, at: null, seek: null, exp: {}, days: 0, past: [] });
     p.rpg.perks = [];
     p.rpg.traits = [];
     p.story = {};
@@ -112,6 +115,7 @@ export const LIVES = {
     Object.assign(p.elden, { n: 1, made: 1, stars: [1], ads: [{ id: 7100, k: "radyo", who: "nuri", ask: 5, cond: 30, told: 31, flaw: true, why: 0, since: m, until: m + 61, bak: 0, paz: false }], items: [{ id: 7200, k: "radyo", paid: 1, cond: 8, flaw: true, known: true, fixed: false, ask: 0, since: m }] });
     p.crew.hands = [{ id: "baris", sadik: 1, ucret: 1, job: "nobet", turf: "carsi", since: 1, usta: 0, out: 0, why: "", borc: 1, goz: 0 }];
     p.cars = [{ id: 70, k: "scooter", x: 30.5, y: 22, a: 0, v: 0, fuel: 0, cond: 1, col: 0, how: "own", tax: 0 }];
+    p.career.seek = { post: "eczane", m: m + 61, ref: "nuri" };
     p.fish = 1;
     p.coal = 1;
     p.rent.owed = 1;

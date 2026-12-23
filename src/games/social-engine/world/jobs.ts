@@ -73,7 +73,7 @@ export const POSTS: Post[] = [
     id: "buro", way: "buro", place: "daramcik/han", name: "Terazi Muhasebe", at: "Terazi Muhasebe'de", x: 119.5, y: 9.6, boss: { name: "Mürvet Hanım", look: L(1, 5, 3, 1, 5, 1, 68) }, mate: { name: "Serkan", look: L(2, 0, 1, 9, 1, 0, 4) },
     from: hm(9), to: hm(18), days: WEEK, tired: 24, smart: true, clean: true, open: 35,
     rungs: [{ title: "Ofis asistanı", pay: 1997, weeks: 0, need: ["zihin", 4] }, { title: "Muhasebe elemanı", pay: 2309, weeks: 24, need: ["zihin", 5] }, { title: "Muhasebeci", pay: 2933, weeks: 52, need: ["zihin", 6], school: "ticaret" }, { title: "Büro müdürü", pay: 4056, weeks: 120, need: ["karizma", 6], school: "ticaret" }],
-    card: "Ofis asistanı. Fotokopi makinesiyle iyi geçinen tercih edilir.",
+    card: "Yokuş Han üçüncü kata ofis asistanı. Asansör yok; fotokopi makinesiyle iyi geçinen tercih edilir.",
   },
   {
     id: "bakkal", way: "market", place: "daramcik/bakkal", name: "Çarşı Bakkalı", at: "Çarşı Bakkalı'nda", x: 27.5, y: 9.6, boss: "hatice", mate: "emre",

@@ -8,6 +8,7 @@ import { eyesOnly } from "./eyes.mjs";
 import { momentChecks } from "./moments.mjs";
 import { roadChecks } from "./road.mjs";
 import { flatChecks } from "./flat.mjs";
+import { careerChecks } from "./career.mjs";
 import { crewChecks } from "./crew.mjs";
 import { eldenChecks } from "./elden.mjs";
 import { shareChecks } from "./share.mjs";
@@ -705,6 +706,8 @@ try {
   report.checks.crew = await crewChecks(browser, base, out);
   // the second-hand trade, from the advertisement to the money
   report.checks.elden = await eldenChecks(browser, base, out);
+  // a wage: the interview, a day in every post, whatever comes up, and the way out
+  report.checks.career = await careerChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over
