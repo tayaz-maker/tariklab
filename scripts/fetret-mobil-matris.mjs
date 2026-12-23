@@ -85,12 +85,14 @@ export const BOYLAR = [
   [844, 390],
 ];
 /**
- * İncelemeden eklenen boylar: 600 px'ten dar yatay telefonlar (telefon ve yatay düzen kırılımlarının kesiştiği yer).
+ * İncelemeden eklenen boylar: 600 px'ten dar yatay telefonlar (telefon ve yatay düzen kırılımlarının kesiştiği yer) ve
+ * tarayıcı çubukları açık yatay iPhone (haritaya 240 px kalır).
  * Üçüncü öğe şehzade: üst çubuğu en geniş olanlar (yığında sayıları uzun) seçildi.
  */
 export const EK_BOYLAR = [
   [568, 320, "mehmed"],
   [480, 320, "suleyman"],
+  [750, 342, "suleyman"],
 ];
 const TUM_BOYLAR = [...BOYLAR, ...EK_BOYLAR];
 const SEHZADELER = ["mehmed", "musa", "isa", "suleyman"];

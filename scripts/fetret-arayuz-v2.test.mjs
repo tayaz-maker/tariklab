@@ -846,7 +846,8 @@ test("canlılık: kabuk, karar ve pencereden sonra saati kendiliğinden sürdür
 
 test("haber balonları: telefonda aynı anda tek balon görünür, fazlası kuyrukta bekler", () => {
   const kabuk = kaynak["kabuk.js"];
-  assert.match(kabuk, /const bildirimEnCok = \(\) => \(window\.innerWidth < 600 \? BILDIRIM_EN_COK_DAR : BILDIRIM_EN_COK\);/);
+  assert.match(kabuk, /const bildirimEnCok = \(\) => \(telefonMu\(\) \? BILDIRIM_EN_COK_DAR : BILDIRIM_EN_COK\);/);
+  assert.match(kabuk, /const telefonMu = \(\) => window\.innerWidth < 600 \|\| window\.matchMedia\("\(max-height: 480px\) and \(orientation: landscape\)"\)\.matches;/, "yatay telefon da telefondur");
   assert.match(kabuk, /const BILDIRIM_EN_COK_DAR = 1;/);
   assert.equal((kabuk.match(/bildirimEnCok\(\)/g) ?? []).length, 2, "hem kuyruk boşaltma hem anında gösterme sınırı kullanır");
 });
@@ -947,7 +948,7 @@ test("ilk oyun: karşılama balonu bir kez çıkar, Nasıl oynanır'ı açar; h�
   assert.match(k, /if \(!karsilamaBekliyor \|\| !oyun \|\| A\.bekleyenKarar\(\) \|\| A\.ustCubuk\(\)\?\.sonuc \|\| oyun\.olay\.acikMi\(\) \|\| oyun\.pencere\.acikMi\(\)\) return;/);
   assert.match(k, /depo\?\.setItem\(KARSILAMA_ANAHTARI, "1"\)/);
   assert.match(k, /sure: KARSILAMA_SURESI, etiket: m\("karsilama\.etiket"\), tikla: \(\) => oyun\?\.pencere\.ac\("nasil"\)/);
-  assert.match(k, /setTimeout\(\(\) => kaldir\(el\), b\.sure \?\? \(window\.innerWidth < 600 \? BILDIRIM_SURESI_DAR : BILDIRIM_SURESI\)\)/);
+  assert.match(k, /setTimeout\(\(\) => kaldir\(el\), b\.sure \?\? \(telefonMu\(\) \? BILDIRIM_SURESI_DAR : BILDIRIM_SURESI\)\)/);
   for (const d of ["tr", "en", "pl"]) {
     const sozluk = JSON.parse(readFileSync(join(OYUN, `dil/${d}.json`), "utf8"));
     assert.ok(sozluk["v2.karsilama.metin"].includes("▷") && sozluk["v2.karsilama.etiket"], `${d}: karşılama metni`);

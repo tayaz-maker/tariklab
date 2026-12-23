@@ -48,7 +48,9 @@ function guvenliDepo() {
 const BILDIRIM_EN_COK = 3; // aynı anda görünen balon
 const BILDIRIM_EN_COK_DAR = 1; // telefonda tek balon: üst üste binen balonlar haritayı örtüyordu; fazlası kuyrukta bekler
 const BILDIRIM_SURESI_DAR = 3400; // telefonda balonlar sırayla görünür: kuyruk uzamasın diye daha kısa
-const bildirimEnCok = () => (window.innerWidth < 600 ? BILDIRIM_EN_COK_DAR : BILDIRIM_EN_COK);
+/** Telefon, dik ya da yatay (v2.css'teki koşullar). */
+const telefonMu = () => window.innerWidth < 600 || window.matchMedia("(max-height: 480px) and (orientation: landscape)").matches;
+const bildirimEnCok = () => (telefonMu() ? BILDIRIM_EN_COK_DAR : BILDIRIM_EN_COK);
 const BILDIRIM_KUYRUK = 6; // bekleyen balon; fazlası gelirse en eskisi düşer
 const BILDIRIM_KENAR = 12; // balon ile pencere ve ekran kenarı arasındaki boşluk (CSS pikseli)
 const BILDIRIM_EN_AZ_EN = 224; // pencerenin yanında balona yetecek en dar yer
@@ -170,7 +172,7 @@ function bildirimAlaniKur(kok, { simdi = () => performance.now() } = {}) {
       el.remove();
       return false;
     }
-    sureler.set(el, { b, zaman: setTimeout(() => kaldir(el), b.sure ?? (window.innerWidth < 600 ? BILDIRIM_SURESI_DAR : BILDIRIM_SURESI)) });
+    sureler.set(el, { b, zaman: setTimeout(() => kaldir(el), b.sure ?? (telefonMu() ? BILDIRIM_SURESI_DAR : BILDIRIM_SURESI)) });
     sonGosterim = simdi();
     return true;
   }
