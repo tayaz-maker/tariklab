@@ -7,7 +7,7 @@
     <meta name="color-scheme" content="dark" />
     <meta name="robots" content="noindex" />
     <title>SOCIAL ENGINE · DARAMCIK</title>
-    <link rel="stylesheet" href="./styles-2472f89eab1c.css" />
+    <link rel="stylesheet" href="./styles-cdb06b12b715.css" />
     <link rel="stylesheet" href="../shared/canlilik/canlilik.css" />
     <script src="../shared/canlilik/motor.js" defer></script>
     <script src="../shared/canlilik/social-engine.js" defer></script>
@@ -28,7 +28,11 @@
               <div class="sub ferry" id="ferry"></div>
             </div>
           </div>
-          <div class="side"><div class="card goal" id="goal"></div><div class="card goal job" id="job" hidden></div></div>
+          <div class="side">
+            <button type="button" class="card need-chip" id="need" hidden></button>
+            <button type="button" class="card goal" id="goal" title="Oraya yürü (G)"></button>
+            <div class="card goal job" id="job" hidden></div>
+          </div>
           <div id="feed" class="feed" aria-live="polite"></div>
         </div>
         <div class="rightcol">
@@ -36,25 +40,25 @@
             <div class="row"><b id="hud-name">Deniz</b><span id="money">₺850</span></div>
             <button type="button" class="lvl" id="hud-level" data-key="KeyK" title="Yetenekler (K)"></button>
             <div class="needs">
-              <label class="need" title="Tokluk"><i data-i="tokluk"></i><em>Tokluk</em><span class="bar"><i id="bar-food"></i></span></label>
-              <label class="need" title="Enerji"><i data-i="enerji"></i><em>Enerji</em><span class="bar"><i id="bar-energy"></i></span></label>
-              <label class="need" title="Sağlık"><i data-i="saglik"></i><em>Sağlık</em><span class="bar"><i id="bar-health"></i></span></label>
-              <label class="need" title="Moral"><i data-i="moral"></i><em>Moral</em><span class="bar"><i id="bar-mood"></i></span></label>
+              <span class="need" role="img" title="Tokluk"><i data-i="tokluk"></i><span class="bar"><i id="bar-food"></i></span></span>
+              <span class="need" role="img" title="Enerji"><i data-i="enerji"></i><span class="bar"><i id="bar-energy"></i></span></span>
+              <span class="need" role="img" title="Sağlık"><i data-i="saglik"></i><span class="bar"><i id="bar-health"></i></span></span>
+              <span class="need" role="img" title="Moral"><i data-i="moral"></i><span class="bar"><i id="bar-mood"></i></span></span>
             </div>
             <div class="wanted" id="wanted" role="status" hidden></div>
             <div class="bag" id="bag" hidden></div>
           </div>
           <button type="button" class="card mini" id="mini-open" data-key="KeyM" aria-label="Haritayı aç" title="Harita (M)"><canvas id="mini" aria-hidden="true"></canvas><span id="mini-label">İskele Meydanı</span></button>
         </div>
+        <div id="way" class="way" aria-hidden="true" hidden><i></i><b></b></div>
         <div id="area" class="area" aria-live="polite"></div>
         <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
         <div class="zoom" id="zoom" role="group" aria-label="Yakınlaştırma"><button type="button" data-z="in" title="Yaklaş (+)" aria-label="Yaklaş">+</button><button type="button" data-z="reset" title="Eski boyu (0)" aria-label="Eski boyuna döndür">◎</button><button type="button" data-z="out" title="Uzaklaş (−)" aria-label="Uzaklaş">−</button></div>
         <div id="stick" class="stick" aria-hidden="true"><div class="ring"><b></b></div></div>
+        <div id="coach" class="coach" hidden><span class="caps"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span id="coach-text">Yürü</span></div>
         <button type="button" id="prompt" class="prompt" hidden></button>
         <nav class="keys" aria-label="Oyun araçları">
           <button type="button" data-key="KeyJ"><i data-i="defter"></i><span>Defter</span><kbd>J</kbd></button>
-          <button type="button" data-key="KeyC"><i data-i="cep"></i><span>Cep</span><kbd>C</kbd></button>
-          <button type="button" data-key="KeyH"><i data-i="hayat"></i><span>Hayat</span><kbd>H</kbd></button>
           <button type="button" data-key="KeyM"><i data-i="harita"></i><span>Harita</span><kbd>M</kbd></button>
           <button type="button" id="menu-button" data-a="pause"><i data-i="menu"></i><span>Menü</span><kbd>Esc</kbd></button>
         </nav>
@@ -140,6 +144,6 @@
         <footer>Yetişkin, kurgusal karakterler · Tek oyunculu · Kayıtlar bu tarayıcıda saklanır</footer>
       </section>
     </main>
-    <script type="module" src="./app-6e6897936c09.js"></script>
+    <script type="module" src="./app-e2f999562b46.js"></script>
   </body>
 </html>
