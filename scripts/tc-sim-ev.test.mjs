@@ -19,8 +19,10 @@ import { gameplayText, kardesinAdi } from "../public/games/tc-sim/js/gameplay-la
 import { METIN_IDLERI, olayMetni, tumMetin } from "../public/games/tc-sim/ekran/metin.js?v=10";
 import { konusan, olayYerAdi } from "../public/games/tc-sim/ekran/olay.js?v=10";
 import { KARAR_IDLERI, kararMetni } from "../public/games/tc-sim/ekran/karar.js?v=10";
-import { oneriler, rutinUygula } from "../public/games/tc-sim/ekran/oner.js?v=10";
-import { evinTarifi, posterYolu } from "../public/games/tc-sim/ekran/sahne.js?v=10";
+import { oneriler, rutinUygula, sureliKararlar } from "../public/games/tc-sim/ekran/oner.js?v=10";
+import { evinTarifi, kucukYol, posterYolu } from "../public/games/tc-sim/ekran/sahne.js?v=10";
+import { BINALAR, binaAdi, binaLevhasi, ilanBinasi, mahalleBinasi, mulkBinasi, oturulanBina } from "../public/games/tc-sim/ekran/bina.js?v=10";
+import { sade } from "../public/games/tc-sim/ekran/ara.js?v=10";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -205,4 +207,46 @@ test("a player called Deniz does not have a sister called Deniz", () => {
   const other = life(3);
   ensureLifeEchoState(other);
   assert.equal(sister(kardesiAyir(other)), "Deniz");
+});
+
+test("every building has a name in three languages, and a home keeps the name it was offered under", () => {
+  assert.deepEqual(BINALAR.map(([ad]) => ad), ["Otuzbirler", "Döllük", "Yaraklı", "Dalıyarak", "Domalan", "Yarakaltı", "Götaltı"]);
+  const names = ["tr", "en", "pl"].map((language) => inLanguage(language, () => BINALAR.map((_, n) => binaAdi(n))));
+  for (const list of names) assert.equal(new Set(list).size, BINALAR.length);
+  BINALAR.forEach(([ad], n) => { for (const list of names) assert.ok(list[n].includes(ad)); assert.ok(binaLevhasi(n).startsWith(ad.toLocaleUpperCase("tr"))); });
+  // The three neighbourhoods always on the page never share a building with each other or with the chosen district.
+  const fixed = ["sirt", "kiyi", "ceper"].map(mahalleBinasi);
+  assert.equal(new Set(fixed).size, 3);
+  for (const id of ["region:kadikoy", "region:uskudar", "region:cankaya", "region:balcova", "anything"]) assert.ok(!fixed.includes(mahalleBinasi(id)));
+  for (const week of [0, 1, 13, 400]) for (const occupancy of ["owner", "tenant"]) assert.equal(mulkBinasi({ acquiredWeek: week, occupancy }), ilanBinasi(week, occupancy === "owner" ? "owner" : "rental"));
+  const state = createNewGame({ seed: 9, now: "2027-01-01T00:00:00Z" });
+  assert.equal(oturulanBina(state), -1, "the parents' flat has no plate");
+  const before = JSON.stringify(state); oturulanBina(state);
+  assert.equal(JSON.stringify(state), before, "a name is read, never stored");
+});
+
+test("every still picture has a small twin for the cards, and the search does not mind missing marks", () => {
+  const dir = new URL("public/games/tc-sim/assets/ev/", root), files = readdirSync(dir).filter((name) => name.endsWith(".webp"));
+  const big = files.filter((name) => !name.startsWith("k-"));
+  for (const name of big) { assert.ok(files.includes(`k-${name}`), name); assert.ok(statSync(new URL(name, dir)).size > 4000, `${name} is empty`); assert.ok(statSync(new URL(`k-${name}`, dir)).size < 16000, `k-${name} is too heavy`); }
+  assert.equal(files.length, big.length * 2);
+  assert.ok(files.reduce((sum, name) => sum + statSync(new URL(name, dir)).size, 0) < 2_000_000, "all pictures together stay under two megabytes");
+  assert.equal(typeof kucukYol, "function");
+  assert.equal(sade("Şoför İĞDIR ılık Łódź"), "sofor igdir ilik lodz");
+});
+
+test("a month forward stops at an offer that would be gone afterwards", () => {
+  const app = read("public/games/tc-sim/js/app.js");
+  assert.match(app, /dur\(state\) \|\| sureliKararlar\(state\)\.some\(\(id\) => !known\.has\(id\)\)/);
+  // Offers with a deadline are recognised by name in the rules themselves; each family must still exist there.
+  const rules = readdirSync(new URL("public/games/tc-sim/js/", root)).filter((name) => name.endsWith(".js")).map((name) => read(`public/games/tc-sim/js/${name}`)).join("\n");
+  for (const family of ["asker-", "hatir-", "icra-", "march-", "parent-care", "partner-file", "body-care"]) assert.ok(rules.includes(`"${family}`) || rules.includes(`\`${family}`) || rules.includes(`'${family}`), family);
+  // Over a long life the list only ever names decisions that can really be taken.
+  const state = createNewGame({ seed: 31, now: "2027-01-01T00:00:00Z" });
+  for (let week = 0; week < 160; week += 1) {
+    for (let guard = 0; state.world?.scenario?.pendingEvent && guard < 5; guard += 1) resolveScenarioChoice(state, state.world.scenario.pendingEvent.choices[0].id);
+    for (let guard = 0; state.events.active && guard < 20; guard += 1) { const event = getEventDefinition(state.events.active.eventId); resolveEvent(state, event.choices.find((choice) => getEventChoiceAvailability(state, choice.id).ok).id); }
+    for (const id of sureliKararlar(state)) assert.equal(canApplyDecision(state, id).ok, true);
+    advanceWeek(state);
+  }
 });
