@@ -481,8 +481,10 @@ export function pigeon(pose: number, flip: boolean): HTMLCanvasElement {
 
 // ---- portraits ----------------------------------------------------------------------------------
 export const FACE = 36;
-/** A neighbour's face for the conversation box: head and shoulders on a coloured ground. */
-export function portrait(L: Look): Pix {
+/** What a face shows: at ease, glad, cross, sad, startled. */
+export type Mood = "calm" | "glad" | "cross" | "sad" | "startled";
+/** A neighbour's face for the conversation box: head and shoulders on a coloured ground. `mouth` opens as they speak. */
+export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false): Pix {
   const g = new Pix(FACE, FACE),
     s = SK[L.skin],
     sd = dk(s),
@@ -510,12 +512,36 @@ export function portrait(L: Look): Pix {
   f.r(11, 7, 14, 18, s).r(10, 10, 16, 12, s).r(12, 25, 12, 1, s).r(13, 26, 10, 1, sd).r(24, 9, 2, 13, sd).r(22, 22, 3, 3, sd).r(11, 9, 2, 3, sl);
   f.r(9, 14, 1, 4, s).r(26, 14, 1, 4, sd); // ears
   // eyes, brows, nose, mouth
-  for (const x of [13, 20]) f.r(x, 14, 3, 3, hex("#fff8ee")).r(x + 1, 14, 2, 3, hex(["#3a2414", "#2f5a86", "#3f6b3a"][(L.skin + L.hair) % 3])).p(x + 1, 14, hex("#ffffff")).r(x, 13, 3, 1, EYE);
-  f.r(12, 11, 4, 1, hd).r(20, 11, 4, 1, hd);
+  const iris = hex(["#3a2414", "#2f5a86", "#3f6b3a"][(L.skin + L.hair) % 3]);
+  for (const x of [13, 20]) {
+    if (shut) f.r(x, 15, 3, 1, EYE).r(x, 14, 3, 1, sd);
+    else if (mood === "glad") f.r(x, 14, 3, 2, hex("#fff8ee")).r(x + 1, 14, 2, 2, iris).p(x + 1, 14, hex("#ffffff")).r(x, 13, 3, 1, EYE).r(x, 16, 3, 1, blend(s, hex("#e2566a"), 0.25));
+    else if (mood === "cross") f.r(x, 14, 3, 2, hex("#fff8ee")).r(x + 1, 14, 2, 2, iris).r(x, 13, 3, 1, EYE).p(x === 13 ? 15 : 20, 14, EYE);
+    else if (mood === "startled") f.r(x, 13, 3, 4, hex("#fff8ee")).r(x + 1, 14, 1, 2, iris).r(x, 12, 3, 1, EYE);
+    else f.r(x, 14, 3, 3, hex("#fff8ee")).r(x + 1, 14, 2, 3, iris).p(x + 1, 14, hex("#ffffff")).r(x, 13, 3, 1, EYE);
+  }
+  // the brows say most of it
+  if (mood === "glad") f.r(12, 11, 1, 1, hd).r(13, 10, 3, 1, hd).r(20, 10, 3, 1, hd).r(23, 11, 1, 1, hd);
+  else if (mood === "cross") f.r(12, 10, 2, 1, hd).r(14, 11, 2, 1, hd).p(16, 12, hd).r(22, 10, 2, 1, hd).r(20, 11, 2, 1, hd).p(19, 12, hd);
+  else if (mood === "sad") f.r(12, 12, 2, 1, hd).r(14, 11, 2, 1, hd).r(20, 11, 2, 1, hd).r(22, 12, 2, 1, hd);
+  else if (mood === "startled") f.r(12, 9, 4, 1, hd).r(20, 9, 4, 1, hd);
+  else f.r(12, 11, 4, 1, hd).r(20, 11, 4, 1, hd);
   f.r(17, 16, 2, 4, sd).p(16, 19, sd).p(17, 16, s);
-  f.r(15, 22, 6, 1, hex("#9c3b3f")).r(16, 23, 4, 1, blend(s, hex("#d8606a"), 0.5));
+  const lip = hex("#9c3b3f"),
+    gums = hex("#5a1f2c");
+  const say = (): void => {
+    if (mouth === 2) f.r(15, 21, 6, 4, lip).r(16, 22, 4, 2, gums).r(16, 21, 4, 1, hex("#fff8ee"));
+    else if (mouth === 1) f.r(15, 22, 6, 2, lip).r(16, 22, 4, 1, gums);
+    else if (mood === "glad") f.p(14, 21, lip).r(15, 22, 6, 1, lip).p(21, 21, lip).r(16, 23, 4, 1, blend(s, hex("#d8606a"), 0.5));
+    else if (mood === "sad") f.p(15, 23, lip).r(16, 22, 4, 1, lip).p(20, 23, lip);
+    else if (mood === "cross") f.r(15, 22, 6, 1, lip).p(14, 23, sd).p(21, 23, sd);
+    else if (mood === "startled") f.r(16, 21, 4, 3, lip).r(17, 22, 2, 1, gums);
+    else f.r(15, 22, 6, 1, lip).r(16, 23, 4, 1, blend(s, hex("#d8606a"), 0.5));
+  };
+  say();
   f.r(11, 19, 2, 2, blend(s, hex("#e2566a"), 0.3)).r(23, 19, 2, 2, blend(s, hex("#e2566a"), 0.3));
-  if (L.extra & 2) f.r(10, 18, 2, 6, h).r(24, 18, 2, 6, hd).r(11, 21, 14, 5, h).r(13, 26, 10, 2, hd).r(15, 22, 6, 1, hex("#9c3b3f")).r(13, 20, 10, 1, h);
+  if (L.extra & 2) f.r(10, 18, 2, 6, h).r(24, 18, 2, 6, hd).r(11, 21, 14, 5, h).r(13, 26, 10, 2, hd).r(13, 20, 10, 1, h);
+  if (L.extra & 2) say();
   if (L.extra & 1) f.r(13, 20, 10, 2, h).p(12, 21, h).p(23, 21, h).r(17, 20, 2, 1, hd);
   const crown = (c: Ink, low: number): void => {
     f.r(13, 3, 10, 1, c).r(11, 4, 14, 1, c).r(10, 5, 16, 4, c).r(9, 7, 2, low, c).r(25, 7, 2, low, dk(c)).r(23, 5, 3, 3, dk(c)).r(12, 5, 5, 1, lt(c, 1.4)).r(11, 6, 2, 1, lt(c, 1.4));
@@ -576,11 +602,28 @@ export function portrait(L: Look): Pix {
   return g.put(f, 0, 0);
 }
 const faces = new Map<string, HTMLCanvasElement>();
-export function drawFace(cv: HTMLCanvasElement, L: Look): void {
-  const key = JSON.stringify(L);
+export function drawFace(cv: HTMLCanvasElement, L: Look, mood: Mood = "calm", mouth = 0, shut = false): void {
+  const key = `${L.skin},${L.hair},${L.style},${L.top},${L.bottom},${L.build},${L.extra}|${mood}${mouth}${shut}`;
+  if (cv.dataset.face === key) return;
+  cv.dataset.face = key;
   let p = faces.get(key);
-  if (!p) faces.set(key, (p = portrait(L).canvas()));
-  cv.width = cv.height = FACE;
-  cv.getContext("2d")!.drawImage(p, 0, 0);
+  if (!p) faces.set(key, (p = portrait(L, mood, mouth, shut).canvas()));
+  if (cv.width !== FACE) cv.width = cv.height = FACE;
+  const c = cv.getContext("2d")!;
+  c.clearRect(0, 0, FACE, FACE);
+  c.drawImage(p, 0, 0);
+}
+/** The whole figure in one colour: the instant a blow lands, the one who takes it flares white. */
+export function flare(L: Look, o: Figure, flip: boolean): HTMLCanvasElement {
+  const key = `w|${L.skin},${L.hair},${L.style},${L.top},${L.bottom},${L.build},${L.extra}|${o.dir}${o.pose}${o.step}${o.winter ? "w" : ""}${flip ? "f" : ""}`;
+  let cv = kept.get(key);
+  if (!cv) {
+    const f = figure(L, o),
+      g = new Pix(FW, FH);
+    g.put(flip ? f.flip() : f, 0, 0).over(0, 0, FW, FH, () => hex("#ffffff"));
+    cv = g.canvas();
+    kept.set(key, cv);
+  }
+  return cv;
 }
 export const inkOf = css;

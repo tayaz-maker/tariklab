@@ -38,7 +38,8 @@ html, body { margin: 0; height: 100%; background: var(--ink); color: var(--paper
 [hidden] { display: none !important; }
 button, input, select { font: inherit; color: inherit; }
 button, select, label, [role="button"] { touch-action: manipulation; }
-button { cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* the shared layer fades a button's colours and shrinks it a little when pressed; a pixel frame does neither: it drops two pixels */
+button { cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform 90ms ease-out; scale: none; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--gold); outline-offset: 0; }
 #game { position: fixed; inset: 0; -webkit-user-select: none; user-select: none; }
 #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
@@ -149,6 +150,7 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; background: #2a164
 .talk-head span { color: var(--muted); font-size: 13px; }
 .talk-head em { margin-left: auto; font-style: normal; font-size: 12.5px; color: var(--pink-soft); }
 #talk-text { margin: 6px 0 10px; font-size: 16px; line-height: 1.5; min-height: 48px; }
+#talk-text i { font-style: normal; visibility: hidden; } /* the words still to come hold their place: nothing moves under a finger */
 .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .opts button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 1px 6px 1px 2px; font-weight: 600; line-height: 1.3; }
 .opts button .ico { width: 24px; height: 24px; }
@@ -334,7 +336,10 @@ body.in-photo #hud, body.in-photo #talk, body.in-photo #sleep { display: none; }
 .fight .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0 10px; }
 .fight .vs b { display: block; font-size: 14px; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fight .vs em { display: block; font-style: normal; font-size: 12.5px; color: var(--muted); margin: 2px 0 6px; }
-.fight .bar { height: 14px; }
+.fight .bar { position: relative; height: 14px; }
+.fight .bar u, .fight .bar i { position: absolute; inset: 2px; width: auto; height: auto; transform-origin: 0 50%; }
+.fight .bar u { background: #fff2d0; transition: transform 0.55s ease-in calc(var(--late) + 260ms); }
+.fight .bar i { transition: transform 0.12s ease-out var(--late); }
 .fight .bar.hp i { background: linear-gradient(180deg, #ffb3bd 0 34%, var(--red) 34%); }
 .fight .bar.foe i { background: linear-gradient(180deg, #ffc0dd 0 34%, var(--pink) 34%); }
 .fight .log { min-height: 92px; max-height: 140px; overflow-y: auto; overscroll-behavior: contain; background: var(--hole); padding: 6px 10px; }
@@ -348,6 +353,30 @@ body.in-photo #hud, body.in-photo #talk, body.in-photo #sleep { display: none; }
 
 body:has(#panel > .fight) .rightcol, body:has(#panel > .fight) .keys, body:has(#panel > .fight) .zoom, body:has(#panel > .fight) .stick { visibility: hidden; }
 
+/* ---- the die, thrown over the conversation; a line across the screen; a blow taken; the end ---- */
+.die { position: absolute; left: 50%; bottom: 200px; z-index: 1; width: 0; height: 128px; pointer-events: none; }
+.die canvas { position: absolute; image-rendering: pixelated; }
+.die > canvas:first-child { left: -51px; bottom: 4px; width: 102px; height: 102px; }
+.die .verdict { left: 0; bottom: 110px; opacity: 0; transform: translateX(-50%) scale(1.8); transition: transform 0.16s ease-out, opacity 0.1s linear; }
+.die.landed .verdict { opacity: 1; transform: translateX(-50%); }
+.die.landed.no > canvas:first-child { animation: shudder 0.3s ease-out; }
+.die.landed.ok > canvas:first-child { animation: hop 0.34s ease-out; }
+@keyframes shudder { 25% { transform: translateX(-6px); } 55% { transform: translateX(5px); } 80% { transform: translateX(-2px); } }
+@keyframes hop { 40% { transform: translateY(-12px); } }
+.banner { position: absolute; left: 50%; top: 24%; display: grid; justify-items: center; gap: 6px; pointer-events: none; opacity: 0; transform: translateX(-50%); }
+.banner canvas { display: block; image-rendering: pixelated; }
+.banner span { padding: 3px 12px; background: rgba(13, 7, 24, 0.86); font-weight: 800; }
+.banner.in { animation: herald 2.5s ease-out both; }
+@keyframes herald { 0% { opacity: 0; transform: translateX(-50%) scale(1.5); } 9% { opacity: 1; transform: translateX(-50%) scale(0.96); } 14% { transform: translateX(-50%); } 84% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%) translateY(-14px); } }
+.sting { position: absolute; inset: 0; pointer-events: none; opacity: 0; --k: 0.5; background: radial-gradient(ellipse at center, rgba(216, 24, 48, 0) 46%, rgba(216, 24, 48, 0.9)); }
+.sting.on { animation: sting 0.42s ease-out; }
+@keyframes sting { from { opacity: var(--k); } to { opacity: 0; } }
+/* the colour goes out of the street: a filter is costly, so it is only there when it is needed and only its opacity moves */
+.pall { display: none; position: absolute; inset: 0; pointer-events: none; }
+body.dying .pall { display: block; backdrop-filter: grayscale(1) contrast(1.08); -webkit-backdrop-filter: grayscale(1) contrast(1.08); animation: fade 1.6s ease-out both; }
+body.dying #hud { opacity: 0; transition: opacity 0.8s ease-out; }
+@keyframes fade { from { opacity: 0; } }
+
 /* ---- arriving, a roll and a blow ---- */
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes pop { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%); } }
@@ -360,8 +389,10 @@ body:has(#panel > .fight) .rightcol, body:has(#panel > .fight) .keys, body:has(#
 @keyframes hurt { 0%, 100% { transform: none; } 15% { transform: translate(-8px, 2px); } 35% { transform: translate(7px, -2px); } 55% { transform: translate(-4px, 1px); } 75% { transform: translate(2px, 0); } }
 @keyframes land { 0% { transform: scaleY(1.7); } 100% { transform: none; } }
 #panel > .fight { animation: none; }
-#panel > .fight.hurt { animation: hurt 0.34s ease-out; border-image-source: var(--f-red); }
-#panel > .fight.land .bar.foe { animation: land 0.3s ease-out; }
+#panel > .fight { --k: 0.5; }
+#panel > .fight.hurt { animation: hurt 0.34s ease-out var(--late); }
+#panel > .fight.hurt::after { content: ""; position: absolute; inset: 0; background: #e02444; opacity: 0; pointer-events: none; animation: sting 0.5s ease-out var(--late); }
+#panel > .fight.land .bar.foe { animation: land 0.3s ease-out 90ms; }
 .keys, .feed, .zoom, .stick, .prompt { transition: opacity 0.2s ease; }
 body:has(#talk:not([hidden])) .keys, body:has(#talk:not([hidden])) .feed, body:has(#talk:not([hidden])) .zoom, body:has(#talk:not([hidden])) .stick { opacity: 0; pointer-events: none; }
 body:has(#talk:not([hidden])) .keys button, body:has(#talk:not([hidden])) .zoom button { pointer-events: none !important; }
@@ -493,7 +524,9 @@ body[data-touch] .sleep.ride { inset: 150px 0 auto 0; }
   .fight .log { max-height: 48px; }
   .title:has(#creator:not([hidden])) { padding: 6px calc(6px + var(--sar)) 6px calc(6px + var(--sal)); }
 }
+/* whoever asked their device for less motion: everything is simply there, at once. One rule for the whole game, so that
+   nothing added later can forget it (the shared layer outside #game has its own) */
 @media (prefers-reduced-motion: reduce) {
-  #panel > *, #panel > .fight.hurt, #panel > .fight.land .bar.foe, .talk, .talk[data-roll], .toast, .feed div, .need:has(.low) .ico, .need-chip, .goal.fresh, .coach, .stick.teach b { animation: none; }
-  button, .bar i, .area, .keys, .feed, .zoom, .stick, .prompt { transition: none; }
+  #game, #game *, #game *::before, #game *::after { animation: none !important; transition: none !important; }
+  .banner.in { opacity: 1; }
 }
