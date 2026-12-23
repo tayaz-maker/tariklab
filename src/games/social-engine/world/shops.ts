@@ -202,6 +202,17 @@ export const FIX: Record<string, Fix> = {
   kepenk: { name: "Çelik kepenk", price: 480, w: 0, h: 0, up: 1, not: "Gece gelen, sabah gider." },
   kamera: { name: "Kamera", price: 390, w: 0, h: 0, up: 1, not: "Cebe girmeden önce iki kere düşünülür." },
 };
+/** What a customer says at the counter, loud enough for the shop: {w} is the thing it is about. */
+export const SAYS: Record<string, string[]> = {
+  ilk: ["Hayırlı olsun komşu!", "Hayırlı uğurlu olsun.", "Bir bakayım dedim. Güzel olmuş."],
+  yok: ["{w} kalmadı mı?", "{w} yokmuş. Neyse.", "Bir tek {w} için gelmiştim."],
+  pahali: ["Öbür dükkânda elli kuruş ucuz.", "{w} altın kaplama mı?", "Fiyatı okudum, gözlüğümü sildim, yine aynı."],
+  ucuz: ["Bu fiyata iki tane alayım.", "Yanlış yazmadın, değil mi?", "Kimseye söylemem. Söylerim."],
+  iyi: ["Eline sağlık.", "Bereketli olsun.", "Yarın yine uğrarım.", "Üstü kalsın. Yok, kalmasın.", "Kolay gelsin.", "Buranın kokusu bile iyi."],
+  deftere: ["Sen yaz, ben unutmam.", "Ay başında tamam."],
+  hazir: ["Çalışıyor! Eskisinden de sessiz.", "Bunu atacaktım, düşün."],
+  gec: ["Bugün demiştin.", "Hangi bugündü o?"],
+};
 /** What a machine is needed for: without it these are not to be had. */
 export const NEEDS: Record<string, string> = { tost: "tostcu", kahve: "makine", sutlu: "makine", sicakcik: "makine", cikti: "fotokopi" };
 /** The steps in which a price can be set beside the fair one. */

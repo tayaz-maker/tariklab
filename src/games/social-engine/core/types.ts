@@ -432,6 +432,8 @@ export type Shop = {
   month: { sales: number; cost: number; out: number };
   last: number;
   boost: number;
+  /** What was said at the counter last: by whom, which kind of thing (world/shops.ts: SAYS) and about what. */
+  said?: { who: string; k: string; ware: string; m: number };
   f: Record<string, number>;
 };
 export type Player = {

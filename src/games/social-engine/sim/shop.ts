@@ -538,7 +538,7 @@ export function callShop(w: World, n: Npc, m: number, hungry = false): boolean {
     } else s.due[n.id] = m + rint2(w, 20, 70);
     return false;
   }
-  return goSpot(w, n, spot, dur("dukkan", spot.startsWith("dk") ? rint2(w, t.sit![0], t.sit![1]) : Math.max(2, Math.round((rint2(w, 2, 4) + toMake(t)) * (1.55 - quickness(w))))));
+  return goSpot(w, n, spot, dur("dukkan", spot.startsWith("dk") ? rint2(w, t.sit![0], t.sit![1]) : Math.max(3, Math.round((rint2(w, 5, 9) + toMake(t)) * (1.55 - quickness(w))))));
 }
 /** At the counter, or at a table: what they take, what they do not find, and what they pay. */
 export function serve(w: World, n: Npc, m: number, minutes: number, spot: string): void {
@@ -555,17 +555,21 @@ export function serve(w: World, n: Npc, m: number, minutes: number, spot: string
     cost = 0,
     glad = 0,
     took = 0,
-    short = 0; // what they came for and went without
+    short = 0, // what they came for and went without
+    k = s.habit[n.id] === undefined && m - s.ready < 9 * DAY ? "ilk" : "",
+    about = "";
   if (fetched) {
     if (fetched.st === "hazir") {
       const late = m > fetched.due + DAY;
       sum += late ? r2(fetched.price * 0.85) : fetched.price;
       cost += fetched.parts;
       glad += late ? 0 : 2;
+      k = late ? "gec" : "hazir";
       took++;
       s.jobs.splice(s.jobs.indexOf(fetched), 1);
       p0(w).done.tamir = (p0(w).done.tamir ?? 0) + 1;
     } else {
+      k = "gec";
       glad -= 3;
       s.habit[n.id] = Math.max(0, (s.habit[n.id] ?? 0) - 10);
       fetched.due = m + 2 * DAY;
@@ -598,6 +602,8 @@ export function serve(w: World, n: Npc, m: number, minutes: number, spot: string
       s.today.miss[q.id] = (s.today.miss[q.id] ?? 0) + 1;
       glad -= 0.4;
       short++;
+      k ||= "yok";
+      about ||= q.id;
       continue;
     }
     const step = STEPS[s.price[q.id] ?? 2],
@@ -607,6 +613,8 @@ export function serve(w: World, n: Npc, m: number, minutes: number, spot: string
     if (step > 1 && rnd2(w) < (step - 1) * 1.5) {
       glad -= 0.8; // put back on the shelf, with a look
       short++;
+      k ||= "pahali";
+      about ||= q.id;
       continue;
     }
     if (sum + price > n.money && !(took === 0 && writes(s, n) && sum + price <= 40)) continue;
@@ -627,6 +635,7 @@ export function serve(w: World, n: Npc, m: number, minutes: number, spot: string
     if (sum > cash) {
       const old = s.book[n.id];
       s.book[n.id] = { sum: r2((old?.sum ?? 0) + sum - cash), since: old?.since ?? m };
+      k = "deftere";
     }
     s.today.sales = r2(s.today.sales + sum);
     s.today.cost = r2(s.today.cost + cost);
@@ -638,6 +647,7 @@ export function serve(w: World, n: Npc, m: number, minutes: number, spot: string
   }
   s.today.n++;
   if (!took) s.today.lost++;
+  if (k || hash(m, hashStr(n.id), 88) < 0.5) s.said = { who: n.id, k: k || (dearness(s) < 0.93 ? "ucuz" : "iyi"), ware: about, m };
   const by = handsOn(w).reduce((v, h) => Math.max(v, HANDS[h.id]?.guler ?? 0.6), w.player.held === "dukkan" ? 0.55 + w.player.rpg.attr.karizma * 0.05 : 0);
   s.today.glad += Math.max(0, Math.min(100, 26 + 44 * Math.max(-0.6, Math.min(1.15, glad / Math.max(1, took + short))) + 22 * by + Math.min(8, lookOf(s) * 0.6)));
   s.habit[n.id] = Math.max(0, Math.min(100, (s.habit[n.id] ?? 0) + (took ? 6 : -5)));
@@ -1122,8 +1132,9 @@ function chooseMoment(w: World, m: number): void {
     s = p.shop!,
     mo = dateOf(m).mo,
     day = dayOf(m),
+    held = w.turf[turfAt(...outOf(s))]?.who ?? "",
     fits = (q: Counter): boolean =>
-      (!q.only || q.only.includes(s.kind)) && (!q.months || q.months.includes(mo)) && (q.if !== "defter" || s.trust > 0) && (q.if !== "el" || s.hands.length > 0) && (q.if !== "kepenksiz" || !s.up.kamera) &&
+      (!q.only || q.only.includes(s.kind)) && (!q.months || q.months.includes(mo)) && (q.if !== "defter" || s.trust > 0) && (q.if !== "harac" || !["", "sen"].includes(held)) && (q.if !== "tayfa" || held === "sen") && (q.if !== "el" || s.hands.length > 0) && (q.if !== "kepenksiz" || !s.up.kamera) &&
       (q.if !== "rakip" || (!!kindOf(s.kind).rival && day - dayOf(s.since) > 20)) && !(s.f[`an:${q.id}`] > m),
     list = COUNTER.filter(fits);
   if (!list.length) return;

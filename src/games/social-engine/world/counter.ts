@@ -6,7 +6,7 @@ import type { Attr } from "../core/types.ts";
 import type { Moment, Way } from "./moments.ts";
 /** `who`: "komsu" any neighbour who comes to the shop, "rakip" whoever lives by the same thing, "el" the one who works for
  *  you, or a stranger with a name and a face of their own. `only`: in which trades; `if`: what must be so. */
-export type Counter = Moment & { who: "komsu" | "rakip" | "el" | { name: string; look?: number }; only?: string[]; months?: number[]; if?: "defter" | "el" | "kepenksiz" | "rakip" };
+export type Counter = Moment & { who: "komsu" | "rakip" | "el" | { name: string; look?: number }; only?: string[]; months?: number[]; if?: "defter" | "el" | "kepenksiz" | "rakip" | "harac" | "tayfa" };
 const M = (id: string, who: Counter["who"], text: string, more: Partial<Counter>, ...ways: Way[]): Counter => ({ id, who, text, ways, ...more });
 const roll = (a: Attr, d: number): [Attr, number] => [a, d];
 
@@ -84,6 +84,13 @@ export const COUNTER: Counter[] = [
   M("soru", { name: "Ön sıradaki", look: 3 }, "Parmak kaldırdı, soruyu sordu. Soru güzel. Cevabını sen de merak ediyorsun.", { only: ["ders"] },
     ["\"Bilmiyorum, birlikte bakalım\"", null, "Birlikte bulmanız yirmi dakika sürdü. Ders o yirmi dakikaymış.", "g4 m3"],
     ["Bir şey uydur", roll("maske", 5), "İnandılar. Eve gidip sen de baktın; doğruymuş.", "g1 m2", "Arka sıra telefondan baktı. Sessizlik uzun sürdü.", "g-5 m-4"]),
+  M("harac", { name: "Kapıda bir adam", look: 9 }, "\"Camın güzelmiş\" dedi, parmağıyla iki kere vurdu. \"Camlar bu mahallede çabuk kırılır. Biz bakarız istersen. Haftalık küçük bir şey.\"", { if: "harac" },
+    ["Ver", null, "Saymadan cebine koydu. \"Gözümüz üstünde\" dedi. Bunun iki anlamı vardı.", "t-60 i-1"],
+    ["\"Camcı kuzenim var\"", roll("sokak", 5), "Güldü, gerçekten güldü. \"Seni sevdim\" dedi, kapıyı yavaş kapattı.", "i3 m4", "Gece cam çabuk kırıldı. Sabah gelen camcı kuzenin değildi.", "t-130 m-5 s2"],
+    ["Karakola git", null, "Tutanak tuttular. Memur kalemi aradı, sen camı kontrol ettin. Adam gelmedi, selamı geldi.", "t-20 g1 e-4"]),
+  M("tayfa", { name: "Köşedeki çocuk", look: 5 }, "Tayfadan biri tezgâha yaslandı. \"Bir ihtiyaç var mı?\" Üç müşteri aynı anda rafı okumaya başladı.", { if: "tayfa" },
+    ["\"Kapıda dur, yeter\"", null, "Çıktı. Müşteriler önce nefes aldı, sonra alışveriş yaptı.", "g1 t4"],
+    ["Bir gazoz ver", null, "Ayakta içti, boşunu yerine koydu, rafın önünü de süpürdü. Kimse ona süpürge verdiğini görmedi.", "t-3 g-1 m3"]),
   M("cekirdek", "komsu", "{n} üç saattir aynı masada, aynı bardakta. Bardakta bir yudum var, onu da koruyor.", { only: ["kafe"] },
     ["\"Tazeleyeyim mi?\"", null, "\"Olur\" dedi. Yarım saat sonra yine bir yudum kaldı.", "t5 b1"],
     ["Bırak otursun", null, "Kalkarken masayı sildi, sandalyeyi düzeltti. Kimsesi yokmuş gibi değil, dükkân onunmuş gibi.", "g2 b4 m2"],

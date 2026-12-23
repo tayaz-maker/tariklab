@@ -24,7 +24,7 @@ import { LAMPS, SEAT, SIZE, beam, sight, turnOf } from "./wheels.ts";
 import { FURN, catOn, cellsOf } from "../sim/house.ts";
 import { ridden } from "../sim/wheels.ts";
 import { isOpenNow, shopFills, shopName } from "../sim/shop.ts";
-import { FIX, SHOPS, kindOf } from "../world/shops.ts";
+import { FIX, SAYS, SHOPS, kindOf } from "../world/shops.ts";
 import { handOf, rivalLook, standers } from "../sim/crew.ts";
 import { TURFS, colourOf } from "../world/turf.ts";
 import { EMBLEM, emblem } from "./turf.ts";
@@ -355,7 +355,8 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     const s = w.player.shop;
     return !s || s.at !== id ? { st: "bos" } : { st: minuteOf(w) < s.ready ? "usta" : isOpenNow(w) ? "acik" : "kapali", kind: s.kind, name: s.name ? shopName(s) : "" };
   };
-  const dressed: Record<string, string> = {}; // how each of them was painted last
+  const dressed: Record<string, string> = {}, // how each of them was painted last
+    heard: { word: unknown; at: number } = { word: null, at: -1e9 };
   function houseOf(b: Building, stranger: boolean, snow: number, w?: World): House {
     if (w && isShopRoom(b.id)) {
       const f = frontNow(w, b.id),
@@ -1567,7 +1568,20 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       bubble(who.x, who.y, lines[Math.floor(hash(ch.seed, idx) * lines.length)], Math.min(1, frac * 8, (0.82 - frac) * 8));
     }
     // street cries, and neighbours who know the player saying hello as they pass
-    const busy = new Set<string>();
+    const busy = new Set<string>(),
+      word = w.player.shop?.said;
+    // what was just said at the player's counter, for as long as it takes to read it, however fast the day goes by
+    if (word && word !== heard.word) Object.assign(heard, { word, at: minuteOf(w) - word.m < 90 ? t : -1e9 });
+    if (word && t - heard.at < 2600) {
+      const n = w.npcs.find((q) => q.id === word.who),
+        list = SAYS[word.k] ?? SAYS.iyi,
+        what = word.ware ? (kindOf(w.player.shop!.kind).wares.find((q) => q.id === word.ware)?.name ?? "") : "",
+        age = t - heard.at;
+      if (n && !n.hidden && shown(n.x, n.y)) {
+        busy.add(n.id);
+        bubble(n.x, n.y, list[Math.floor(hash(word.m, hashStr(n.id), 3) * list.length)].replace("{w}", what.replace(/ \(.*/, "")), Math.min(1, age / 200, (2600 - age) / 400));
+      }
+    }
     for (const ch of w.chats) busy.add(ch.a).add(ch.b);
     if (w.convo) busy.add(w.convo.npc);
     const hello = tod < hm(11) ? "Günaydın" : tod < hm(18) ? "Merhaba" : "İyi akşamlar";

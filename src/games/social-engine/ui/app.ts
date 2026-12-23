@@ -10,8 +10,7 @@ import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
 import { bodyLine } from "../sim/vice.ts";
 import { doing, handOver } from "../sim/routine.ts";
 import { beginPass, endPass, passMinute, passWhy, resumePass, type Go, type Stop } from "../sim/pass.ts";
-import { desk, workPage, workPress } from "./work.ts";
-import { type Run, passPage, passStep, runPress, spotOf, timePage, timePress, zaman } from "./time.ts";
+import type { Run } from "./time.ts";
 import { netWorth } from "../sim/finance.ts";
 import { BUILDINGS, SERVICES, SHOP_ROOMS, SPOTS, W, H, areaName, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/map.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
@@ -22,22 +21,23 @@ import { FAITHS, ORIGINS, PEOPLE, RENT, WOMEN } from "../world/people.ts";
 import { type Lead, type Need, leadOf, leadOpts, needOf } from "../sim/guide.ts";
 import { openingStart } from "../sim/opening.ts";
 import { findPath } from "../sim/path.ts";
-import { mountCreator } from "./creator.ts";
-import { cityAt, cityX, drawCity, drawMini, placeIcon, places, type Mark } from "./citymap.ts";
+import type { Mark } from "./citymap.ts";
 import { icon, iconCanvas, iconUrl, logo, paintIcons } from "./icons.ts";
 import { createStick, hostInsets, watchHand, watchPicture } from "./touch.ts";
 import { wayPoint } from "./way.ts";
 import { driveTo, steerTo } from "../sim/autopilot.ts";
 import { hangUp, sender, unread } from "../sim/phone.ts";
+import { whenHere } from "../core/late.ts";
+import {
+  ROLL_MS, cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, face as faceTag, goodPic, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, placeIcon, places, rollDie, runPress,
+  sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, zaman,
+} from "./pages.ts";
 import { KINDS, horn, rideOf, roadNear } from "../sim/wheels.ts";
-import { face as faceTag, phonePage, phonePress, tel } from "./phone.ts";
-import { goodPic } from "./elden.ts";
 import { aimShort } from "../sim/aims.ts";
 import { bondWord, memoryShort } from "../sim/memory.ts";
 import { reach } from "../sim/gossip.ts";
 import { handOf } from "../sim/crew.ts";
 import { ware } from "./wares.ts";
-import { closet, closetPage, closetPress } from "./closet.ts";
 import { decor, decorBar, decorFrame, decorPress, decorTap } from "./decor.ts";
 import { atShop, handsOn, shopName, stepOut, tend } from "../sim/shop.ts";
 import { atHome, stepClear } from "../sim/house.ts";
@@ -50,10 +50,7 @@ import { TRAM_FARE, TRAM_STOPS, rideX } from "../sim/tram.ts";
 import { isWinter, showSeason } from "../core/season.ts";
 import { createAudio } from "./audio.ts";
 import { FACE, LADY, type Mood, drawFace, faceLook, portrait } from "../render/folk.ts";
-import { ROLL_MS, rollDie } from "./die.ts";
 import { createFeel } from "./feel.ts";
-import { lifeCard, lifeReel } from "./share.ts";
-import { sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork } from "./send.ts";
 import { MOVE_LABELS, fightAct, fightClose, fightMoves, moveChance, startFight, type Move } from "../sim/fight.ts";
 import { STORY_NAMES, STORY_PEOPLE, epilogue, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
 import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, learnPerk, levelNeed, perkBlock } from "../sim/rpg.ts";
@@ -921,7 +918,7 @@ function hud(w: World, now: number): void {
 
 // ---- behind one's own counter: the day goes by in front of it, and what is sold can be seen -----------------------------
 /** How many minutes to a second, by the button: to watch, to let it go by, and to have it over with. */
-const PACE = [8, 28, 90];
+const PACE = [4, 14, 80];
 let pace = 1,
   sold = -1;
 function counterStrip(w: World, now: number): void {
@@ -1628,6 +1625,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Kadrolu iş</h3><p>Telefondaki <b>İş Kapısı</b>'nın <b>Kadrolu</b> sayfasında o hafta adam arayan yerler var; dükkânın sahibine yüz yüze de sorabilirsin. Görüşme iste, saatinde git, sorulara cevap ver. İşe girince mesai saati yaklaşınca sol üstteki kart seni çağırır. Maaş ayın beşinde yatar. Zamanında ve temiz git: patronun gözüne girersen, üstündeki koltuk boşalınca terfi edersin. Haber vermeden üç gün gelmezsen kovulursun. Sigortalıysan ilacın ucuzlar, banka sana daha çok borç verir, ${count(PENSION.days)} günün dolunca emekli olursun. İzin ve istifa <b>İşim</b> sayfasında.</p>
       <h3>Okul</h3><p>Telefondaki <b>Okul</b> sayfasından yazılırsın: dışarıdan lise, meslek ve sağlık kursları, ustalık belgesi, memurluk sınavı, ön lisans, üniversite. Akşam dersleri Sahaf Pasajı'nın üst katında; üniversite karşı yakada, vapurla. Dersine git, evde kitabını aç; sınava ne kadar hazır olduğun sayfada yazar. Harç ayın onunda çekilir. Diploma yeni işlerin kapısını açar, işe yukarıdan başlatır ve terfini yaklaştırır.</p>
       <h3>Askerlik</h3><p>Yirmili yaşlarda bir erkeksen şubeden bir gün haber gelir: okuyorsan tecil edersin, bir kez mazeret bildirebilirsin ya da sevkini alırsın. On iki ay sürer, üniversite bitirene altı ay; 2018 güzünde ve 2019 yazından sonra parası olan bedelliyle üç dört haftada döner. Gittiğinde <b>Terhise geç</b> ile zamanı geçirirsin; ayda bir bir şey olur ve sana sorulur. Geride kiran, borcun ve bekleyenin kalır; yola çıkmadan evini, işini düzenle.</p>
+      <h3>Dükkân</h3><p>Mahallede üç boş dükkân var: ikisi Pazar Caddesi'nde, biri İskele Meydanı'nda. Kapısında <b>Bak</b> de; büfe, bakkal, kahve, lokanta, kırtasiye, tamirci, internet kafe ya da ders stüdyosu açarsın. Ertesi sabah kepengi sen kaldırırsın; tezgâhın arkasındayken gün önünden akar, <b>Hız</b> ile hızlanır. Gelen komşudur, parayı kendi cebinden verir: fiyata, çeşide, adına, yakınlığına bakar. Telefondaki <b>Dükkân</b> sayfasından fiyat koyar, mal ısmarlar, eleman alır, içini düzenlersin. Ayın birinde kira, fatura, prim ve vergi birlikte gelir. Açılmayan dükkânı mahalle unutur; altmış günde batar.</p>
       <h3>Selvili</h3><p>Caminin ötesinde, tramvayın son iki durağında Selvili var: salı günleri pazar kurulur, Çifte Hamam her gün açıktır, muhtarlık hafta içi dertlere bakar, akşamları halı sahada maç olur. Pazardan ya da bakkaldan haftalık erzak alıp evde ocağın başında <b>E</b> ile yemek pişirirsen lokantanın yarı fiyatına doyarsın.</p>
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
       <h3>Komşular</h3><p>Herkesin bir derdi, bir niyeti var; ahbap olunca "Aklın bir yerde. Hayırdır?" diye sor. Para, araya girmek ya da bir çift laf işe yarar. Yaptığını görenler anlatır, duyanlar da anlatır: adın böyle yayılır. Hakkında kötü bir laf dolaşıyorsa birine doğrusunu anlat, o da başkasına anlatsın.</p>
@@ -1890,7 +1888,15 @@ function refreshContinue(): void {
   else if (old && !ok.length) $("boot").textContent = OLD_SAVE;
 }
 
-const creator = mountCreator({
+/** The pages of the game come after the first screen; whoever is quicker than they are waits a moment. */
+const onceHere = (then: () => void): void =>
+  whenHere(
+    then,
+    () => ($("boot").textContent = "Mahalle toparlanıyor…"),
+    () => ($("boot").textContent = "Bağlantı koptu. Sayfayı yenileyip yeniden dene."),
+  );
+let creator: ReturnType<typeof mountCreator> | null = null;
+const theCreator = (): ReturnType<typeof mountCreator> => (creator ??= mountCreator({
   leave: () => {
     $("creator").hidden = true;
     $("menu").hidden = false;
@@ -1903,19 +1909,20 @@ const creator = mountCreator({
     if (moved) w.toast = { text: `Önceki hayatın ${moved}. kayda alındı.`, tick: w.tick };
     caption(`Daramcık'ta ilk sabah`, `${dateText(minuteOf(w))} · ${DAY_NAMES[dowOf(minuteOf(w))]}`);
   },
-});
-$("new").onclick = () => {
+}));
+$("new").onclick = () => onceHere(() => {
+  $("boot").textContent = "";
   $("menu").hidden = true;
   $("creator").hidden = false;
   const lost = atStake();
   $("creator-risk").hidden = !lost;
   if (lost) $("creator-risk").textContent = `Kayıt yerlerin dolu: yeni hayat, otomatik kayıttaki ${lost.name} (${dateText(lost.minute)}) üstüne yazılır. Saklamak istersen önce ona dön, Kayıtlar'dan dosyaya al.`;
-  creator.open();
+  theCreator().open();
   if (!touching()) $<HTMLInputElement>("name").focus();
-};
-$("continue").onclick = () => {
+});
+$("continue").onclick = () => onceHere(() => {
   for (const m of openable()) if (load(m.slot)) return;
-};
+});
 /** A life from a file takes the street at once and is written down like any other. */
 const openFile = (refuse: (why: string) => void): void =>
   fromFile((w) => {
@@ -1924,7 +1931,7 @@ const openFile = (refuse: (why: string) => void): void =>
     keep(w);
     w.toast = { text: `${w.player.name} kaldığı yerden devam ediyor.${moved ? ` Önceki hayat ${moved}. kayda alındı.` : ""}`, tick: w.tick };
   }, refuse);
-$("open-file").onclick = () => openFile((why) => ($("boot").textContent = why));
+$("open-file").onclick = () => onceHere(() => openFile((why) => ($("boot").textContent = why)));
 // ---- input ---------------------------------------------------------------------------------
 /** The game's own actions, by the key that does them: the keyboard, the bar's buttons and the prompt all come here. */
 function press(w: World, code: string): boolean {
