@@ -12,6 +12,8 @@ export const drawn = (page) => page.waitForFunction(() => document.querySelector
 /** Steps out of the introduction and answers whatever is waiting, first open choice first. */
 export async function settle(page, limit = 40) {
   for (let i = 0; i < limit; i++) {
+    // A window may wait for a scene to end (ui.hold in app.js); until then the page only looks settled.
+    await page.waitForFunction(() => !document.body.classList.contains("turning"));
     const open = await page.evaluate(() => {
       const dialog = document.querySelector("#dialog");
       if (!dialog.open) return null;

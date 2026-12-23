@@ -76,9 +76,29 @@ export type Npc = {
   flu?: number;
   /** Just over a flu: not caught again before this minute. */
   fluSafe?: number;
+  /** Knocked down: laid up at home until this minute. */
+  hurt?: number;
+  /** Out on their scooter just now; and the tick until which they will not jump aside again. */
+  rides?: boolean;
+  dodge?: number;
   /** A tram journey under way: waiting at stop `a` (or aboard, once `on`), bound for stop `b`, and the walk to finish after. */
   tram?: { a: number; b: number; x: number; y: number; goal: Act; exact: boolean; on: boolean } | null;
+  /** What they remember of the player: what it was, when, and how it weighs (−10 to 10). */
+  mem?: Mem[];
+  /** The rumours that have reached them, by number. */
+  knows?: number[];
+  /** What they are after in their own life. */
+  aim?: Aim;
+  /** What they ask of the player for a thing, against what they ask of others. */
+  deal?: number;
+  /** Times the player has bought something from them today (day × 100 + times). */
+  custom?: number;
 };
+export type Mem = { k: string; m: number; v: number };
+/** Something being said: about whom ("sen" for the player), when it began, and what it does to their name. */
+export type Rumour = { id: number; k: string; who: string; text: string; m: number; v: number; /** Who began it, if it was the player. */ mine?: boolean };
+/** A purpose: which (`aims.ts`), how near it is, and what has been done about it. */
+export type Aim = { k: string; p: number; st: "yolda" | "oldu" | "olmadi"; since: number; /** The player has been told; has given so many times; has offered to speak for them. */ told: number; given: number; spoke: number };
 
 export type Cat = {
   id: string;
@@ -95,7 +115,11 @@ export type Cat = {
   until: number;
 };
 
-export type Met = { n: number; day: number; facts: number; small: number; news: number; treat?: number; shovel?: number };
+export type Met = {
+  n: number; day: number; facts: number; small: number; news: number; treat?: number; shovel?: number;
+  /** The day small talk was made a second time, and the day the player was told only what everybody knows. */
+  again?: number; lore?: number;
+};
 
 /** Who the player was before the ferry: chosen or rolled when the game starts. */
 export type Bio = { age: number; origin: string; faith: string; converted: boolean };
@@ -144,6 +168,128 @@ export type Rent = { due: number; owed: number; since: number };
 
 /** Where the first morning has got to: at the door, on the way to the tea house, with an envelope on offer, then Nuri amca. */
 export type Opening = { at: "kapi" | "cay" | "zarf" | "nuri" | ""; since: number; f: Record<string, number> };
+
+// ---- the telephone (sim/phone.ts) -----------------------------------------------------------------
+/** One message: who it is from (a neighbour's id, or an office's), what it says, what can be answered until when, and
+ * what was. `kind` and `ref`/`n` tell the rules what an answer does. */
+export type Msg = { id: number; from: string; m: number; text: string; kind: string; ref?: string; n?: number; opts?: ConvoOpt[]; until?: number; mine?: string; read?: boolean };
+/** A place to be on a job, and what it is called. */
+export type Stop = { x: number; y: number; name: string };
+/** Work offered on the telephone, and under way once taken: where to be, in order, and by when. */
+export type Gig = {
+  id: number; kind: string; from: string; what: string; pay: number;
+  /** What it takes: nothing, two wheels, or a car. */
+  need: "" | "teker" | "araba";
+  stops: Stop[]; at: number;
+  /** Minutes allowed once taken (deliveries), or how long the work itself lasts (shifts). */
+  mins: number;
+  /** A shift's starting minute. */
+  start?: number;
+  /** The offer lapses, and once taken the job is due. */
+  until: number; due: number;
+};
+/** Somebody the player has agreed to meet: when, where, and whether they have set out, arrived or been met. */
+export type Meet = { who: string; m: number; place: string; x: number; y: number; st: "soz" | "yolda" | "bekliyor"; /** At the player's own flat. */ home?: boolean; /** The minute they sat down to wait. */ at?: number; /** They have written that they are running late. */ late?: boolean; /** How often the player has put it off. */ put?: number };
+/** Money between the player and a neighbour: above zero they owe the player, below it the player owes them. */
+export type Iou = { who: string; v: number; due: number };
+export type Phone = {
+  /** The plan is paid up to this minute; after it the telephone only receives. */
+  plan: number;
+  /** Neighbours whose numbers are in it, in the order they were given. */
+  who: string[];
+  msgs: Msg[];
+  next: number;
+  /** The day each was last rung, and until when each has said where they are. */
+  rang: Record<string, number>;
+  seen: Record<string, number>;
+  /** A call under way. */
+  call: { who: string; text: string; opts: ConvoOpt[]; n: number } | null;
+  offers: Gig[];
+  gig: Gig | null;
+  /** Marks for the last jobs, one to five. */
+  stars: number[];
+  meets: Meet[];
+  ious: Iou[];
+  /** Which story scene each person has already written about, and small counters the rules keep. */
+  told: Record<string, string>;
+  f: Record<string, number>;
+};
+
+// ---- wheels (sim/wheels.ts) --------------------------------------------------------------------------
+/** A vehicle: where it stands or goes, which way it points (radians, clockwise from east), what is left in its tank
+ * (0–1) and of it (0–100), and whose it is. */
+export type Wheels = {
+  id: number; k: string; x: number; y: number; a: number; v: number; fuel: number; cond: number; col: number;
+  how: "own" | "rent" | "stolen" | "other";
+  /** A hired one goes back at this minute. */
+  until?: number;
+  /** The neighbour it belongs to. */
+  from?: string;
+  /** Insured until this minute; a good lock; up for sale since, at this price. */
+  tax: number;
+  lock?: boolean;
+  sale?: { ask: number; since: number };
+  /** Taken away by the tow truck. */
+  towed?: boolean;
+};
+
+/** Something bought for the flat, and the cell its near corner stands on. */
+export type Placed = { id: number; k: string; x: number; y: number };
+/** What the player has made of their flat (sim/house.ts): what stands there, what is still in its box, what is better
+ * than it was, what is on its way, and who is visiting. */
+export type House = {
+  items: Placed[];
+  box: string[];
+  up: Record<string, number>;
+  next: number;
+  rev: number;
+  orders: { k: string; m: number }[];
+  /** The day each thing was last used: the first time in a day does the most good. */
+  used: Record<string, number>;
+  doing: string | null;
+  guest: { who: string; until: number; did: string[] } | null;
+};
+export type Garment = { id: number; k: string; col: number };
+/** The player's clothes (sim/wear.ts): all of them, what is on, how dirty it is; the person under them. */
+export type Closet = {
+  has: Garment[];
+  on: { ust: number; dis: number | null; alt: number; bas: number | null };
+  kir: number;
+  next: number;
+  base: Look;
+  /** Who has already remarked on the present clothes; how often they have been changed; the last visit to the barber. */
+  seen: Record<string, number>;
+  rev: number;
+  trim: number;
+};
+
+// ---- the day as the player would have it (sim/routine.ts) ---------------------------------------------
+/** What each day is made of, and whether the character is living by it just now. */
+export type Routine = {
+  /** The character goes by it; the player's own hand on the stick takes the wheel back. */
+  on: boolean;
+  /** Minutes of the day: when the alarm rings and when the light goes out. */
+  wake: number;
+  bed: number;
+  /** What for, between which hours, on which days (bit 0 = Monday). */
+  work: { k: "cikar" | "kapi" | "balik" | "yok"; from: number; to: number; days: number };
+  food: "ev" | "disari" | "ucuz";
+  sport: { k: "idman" | "mac" | "kosu" | "halter" | "yok"; days: number };
+  free: "dost" | "kahve" | "sahil" | "ev";
+  /** What is said to an invitation: the player is asked, the character goes if they can, or says it will not do. */
+  invite: "sor" | "git" | "yok";
+  /** Rent, bills, medicine and groceries are seen to without asking, as long as there is money. */
+  pays: boolean;
+  /** What does not stop the passing of time: "selam", "mesaj", "para" or "saglik". */
+  quiet: string[];
+  /** What they are at. */
+  at: Chore | null;
+  /** When things were last done or last failed, by a short key. */
+  f: Record<string, number>;
+};
+/** One thing being done: what, how far along, until when it is worth trying, and where or with whom. */
+export type Chore = { k: string; st: number; until: number; x?: number; y?: number; who?: string; n?: number; /** The tick to wait for before the next word or move. */ t?: number; /** Ticks without getting anywhere, and where that was. */ still?: number; lx?: number; ly?: number; /** What is left of the way there, and the cell it leads to. */ way?: number[]; to?: number };
+
 export type Player = {
   name: string;
   look: Look;
@@ -203,6 +349,18 @@ export type Player = {
   dice: Record<string, number>;
   /** The first morning (see sim/opening.ts); lives begun before it was written have none. */
   opening?: Opening;
+  phone: Phone;
+  /** The player's vehicles, and the one being driven. */
+  cars: Wheels[];
+  on: number | null;
+  /** Driving licence: 0 none, 1 on the course, 2 waiting for the exam, 3 held; the minute the present step ends. */
+  licence: { st: 0 | 1 | 2 | 3; at: number };
+  house: House;
+  closet: Closet;
+  /** Buying and selling second hand. */
+  elden: Elden;
+  crew: Crew;
+  routine: Routine;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };
@@ -218,6 +376,47 @@ export type Convo = {
   turns: number;
   start: number;
   hurry: boolean;
+  /** What has been asked and answered in this conversation: it is not asked twice. */
+  asked?: string[];
+  /** The second-hand thing being talked about, by its number. */
+  ad?: number;
+  /** At somebody's street door rather than wherever they stand. */
+  door?: boolean;
+};
+
+/** Something put up for sale by a neighbour (sim/trade.ts). */
+export type Ad = {
+  id: number; k: string; who: string; ask: number;
+  /** Its true state, what is written about it, and whether something is wrong with it. */
+  cond: number; told: number; flaw: boolean;
+  why: number; since: number; until: number;
+  /** Looked over: 0 not yet, 1 to no avail, 2 seen for what it is. */
+  bak: 0 | 1 | 2;
+  /** The price has been talked about. */
+  paz: boolean;
+  seen?: boolean;
+  /** Whose it really is, if it was never the seller's. */
+  hot?: string;
+};
+/** Something bought to be sold on: what went into it, its state, and what has been agreed about it. */
+export type Item = {
+  id: number; k: string; paid: number; cond: number; flaw: boolean;
+  /** Whether the player knows its state. */
+  known: boolean; fixed: boolean;
+  /** The asking price, or 0 while it is not up for sale. */
+  ask: number; since: number;
+  hot?: string;
+  deal?: { who: string; price: number; by: number; told: boolean };
+};
+export type Elden = {
+  ads: Ad[]; items: Item[]; next: number; stars: number[];
+  /** Things sold, and what was made on them all told. */
+  n: number; made: number;
+  /** The advertisement the player is on the way to see. */
+  go: number;
+  /** Things sold with something wrong that has not come out yet. */
+  late: { who: string; k: string; m: number }[];
+  f: Record<string, number>;
 };
 
 /** Prices that move once every trading day. Lira per unit, except `ons` (dollars per ounce of
@@ -341,6 +540,12 @@ export type Law = {
   served: number;
   /** Deals done. */
   sold: number;
+  /** What the player had on when they were last reported. */
+  worn?: string;
+  /** When each shop was last broken into: it has a new lock since, and nothing is left in the till overnight. */
+  shops?: Record<string, number>;
+  /** When each buyer last bought: nobody buys twice in a row. */
+  buyers?: Record<string, number>;
 };
 export type Bet = { day: number; race: number; horse: number; stake: number };
 export type Blackjack = { stake: number; me: number[]; dealer: number[] };
@@ -350,6 +555,46 @@ export type Weather = { kind: "clear" | "cloudy" | "rain"; from: number; to: num
 
 /** A fight in progress (see sim/fight.ts): who it is with, what they have left, how it is going and, once
  * over, how it ended. */
+/** Somebody who works for the player on the street. */
+export type Hand = {
+  id: string;
+  /** How far they would go for the player, 0–100. */
+  sadik: number;
+  /** Lira a week. */
+  ucret: number;
+  job: "bos" | "nobet" | "topla" | "baski";
+  /** The quarter they work in. */
+  turf: string;
+  since: number;
+  /** What they have learnt at it, 0–10. */
+  usta: number;
+  /** Out of it until this minute: laid up or in a cell. */
+  out: number;
+  why: "" | "yara" | "icerde";
+  /** Weeks of pay owed. */
+  borc: number;
+  /** How far the other side has got with them, 0–100; and whether somebody has told the player. */
+  goz: number;
+  sezildi?: boolean;
+};
+/** Men on their way to take a quarter off the player. */
+export type Raid = { turf: string; by: string; m: number; men: number; st: "yolda" | "burada"; told: boolean; come: boolean };
+export type Crew = {
+  name: string;
+  hands: Hand[];
+  kasa: number;
+  raid: Raid | null;
+  /** How the player keeps each quarter: looks after it, or bleeds it. */
+  how: Record<string, "koru" | "harac">;
+  log: { m: number; text: string }[];
+  /** When things were last done, by a short key. */
+  f: Record<string, number>;
+};
+/** Whose a quarter is ("" nobody's, "sen" the player's, or a rival) and how firmly it is held, 0–100. */
+export type Turf = { who: string; grip: number };
+/** Another crew: how many there are, how angry they are with the player, and until when there is peace. */
+export type Rival = { men: number; kin: number; sulh: number };
+
 export type Fight = {
   foe: string;
   name: string;
@@ -360,7 +605,13 @@ export type Fight = {
   armed: number;
   round: number;
   log: string[];
-  why: "darp" | "cemo" | "soygun";
+  why: "darp" | "cemo" | "soygun" | "hirsiz" | "kose" | "baskin" | "hesap";
+  /** Which quarter it is over, and who stands with the player. */
+  turf?: string;
+  with?: string[];
+  /** Whose people they are, and how many have come. */
+  by?: string;
+  men?: number;
   seen: boolean;
   guard: boolean;
   dazed: boolean;
@@ -371,6 +622,8 @@ export type Fight = {
   weapon?: number;
   charged?: boolean;
   hospital?: boolean;
+  /** The first week in the district: whatever happens in this one, the ambulance comes in time. */
+  early?: boolean;
 };
 
 export type World = {
@@ -394,4 +647,13 @@ export type World = {
   /** Set when the life has ended; the world stops. */
   over: string | null;
   fight: Fight | null;
+  /** The second stream of dice: whatever came with the telephone rolls here, so that the street's own days fall as they did. */
+  rng2: number;
+  /** Other people's vehicles, standing about or ridden by their owners. */
+  street: Wheels[];
+  /** The four quarters and the crews that want them. */
+  turf: Record<string, Turf>;
+  rivals: Record<string, Rival>;
+  /** What is being said in the neighbourhood, the next number, what the player has heard, and what they have tried to set right with whom. */
+  talk: { list: Rumour[]; next: number; heard: number[]; tried: string[] };
 };

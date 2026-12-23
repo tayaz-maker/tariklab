@@ -14,24 +14,24 @@ concurrency:
   group: social-engine-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  # The same twenty consecutive runs as before, on four runners at once instead of one after another.
+  # Twenty consecutive runs, on five runners at once instead of one after another.
   repeat:
-    name: repeat (${{ matrix.shard }} of 4)
+    name: repeat (${{ matrix.shard }} of 5)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/ci-node
-      - name: Five consecutive runs must all pass (four shards make twenty; no flaky tests)
+      - name: Four consecutive runs must all pass (five shards make twenty; no flaky tests)
         run: |
-          for run in $(seq 1 5); do
+          for run in $(seq 1 4); do
             node --experimental-strip-types --test src/games/social-engine/tests/*.test.ts > "$RUNNER_TEMP/repeat.log" 2>&1 || { cat "$RUNNER_TEMP/repeat.log"; echo "shard ${{ matrix.shard }}, run $run failed"; exit 1; }
           done
-          echo "shard ${{ matrix.shard }}: 5/5 runs passed"
+          echo "shard ${{ matrix.shard }}: 4/4 runs passed"
   static:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

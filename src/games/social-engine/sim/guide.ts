@@ -8,6 +8,9 @@ import { openingLead } from "./opening.ts";
 import { BUCKET, LANDLORD, atWork, dative, homeId, priceFor, tillOf, wantsRunner } from "./player.ts";
 import { groceryPrice } from "./selvili.ts";
 import { dueScene } from "./story.ts";
+import { NUMBER_AT, hasNumber, phoneLead } from "./phone.ts";
+import { crewLead } from "./crew.ts";
+import { eldenLead } from "./trade.ts";
 import { tramRuns } from "./tram.ts";
 
 // What to do next, and where. The goals say it in words; this says it as a place on the ground, a neighbour to walk up
@@ -21,6 +24,8 @@ export type Lead = {
   text: string;
   /** Where to go; missing when there is nowhere to be sent just now. */
   at?: [number, number];
+  /** Not a place but a page of the telephone. */
+  app?: string;
   /** The neighbour to talk to there, or the counter to open. */
   npc?: string;
   svc?: string;
@@ -28,7 +33,7 @@ export type Lead = {
   opts?: string[];
 };
 
-type Place = Pick<Lead, "at" | "npc" | "svc" | "opts">;
+type Place = Pick<Lead, "at" | "npc" | "svc" | "opts" | "app">;
 const far = (w: World, x: number, y: number): number => Math.abs(x - w.player.x) + Math.abs(y - w.player.y);
 /** The nearest neighbour out and about whom `fit` accepts. */
 function nearest(w: World, fit: (n: Npc) => boolean, opts: string[] = []): Place | null {
@@ -80,7 +85,23 @@ const isNight = (w: World): boolean => {
   return t >= hm(20) || t < hm(5);
 };
 const jobs = (w: World): Place | null => (w.player.errand || !wantsRunner(w) ? null : nearest(w, (n) => atWork(n) && !!wantsRunner(w, n), ["job"]));
-const scene = (w: World): Place | null => nearest(w, (n) => !!dueScene(w, n), ["story:"]);
+/** Whoever has something to tell; if none of them is out just now, the nearest door one of them is behind. */
+const scene = (w: World): Place | null => {
+  const out = nearest(w, (n) => !!dueScene(w, n), ["story:"]);
+  if (out) return out;
+  let best: Place | null = null,
+    bd = 1e9;
+  for (const n of w.npcs) {
+    const b = n.hidden && dueScene(w, n) ? BUILDINGS.find((q) => q.id === n.hidden) : undefined,
+      d = b?.door ?? null,
+      to: [number, number] | null = d ? [d.out[0] + 0.5, d.out[1] + 0.5] : b?.res ? [b.res[0] + 0.5, b.res[1] + 0.5] : null;
+    if (to && far(w, to[0], to[1]) < bd) {
+      bd = far(w, to[0], to[1]);
+      best = { at: to };
+    }
+  }
+  return best;
+};
 /** Someone met but not yet a friend, and not already spoken to today. */
 const friend = (w: World): Place | null => {
   const day = dayOf(minuteOf(w));
@@ -107,13 +128,22 @@ const WHERE: Record<string, (w: World) => Place | null> = {
       kaptan = nearest(w, (n) => atWork(n) && tillOf(n) === "balik", ["sell"]);
     if (p.fish && (full || !p.seat) && kaptan) return kaptan;
     if (p.seat && SPOTS[p.seat].t === "fish") return {}; // at the rail already: wait for a bite
-    return kaptan ? spot(w, "fish") : null;
+    // Kaptan's tea break is no reason to send anybody away from the water: he is back before the bucket is full
+    return kaptan || (!full && todOf(minuteOf(w)) >= hm(6) && todOf(minuteOf(w)) < hm(16)) ? spot(w, "fish") : null;
   },
   treat: (w) => nearest(w, (n) => n.act.type === "tea" && !moving(n) && w.player.met[n.id]?.treat !== dayOf(minuteOf(w)), ["treat"]),
   slept: (w) => (isNight(w) ? at(homeSpots(homeId(w)).bed) : null),
   tram: (w) => (tramRuns(minuteOf(w)) ? counter(w, "tramvay") : null),
   friends: friend,
   friends8: friend,
+  number: (w) => nearest(w, (n) => !hasNumber(w, n.id) && (n.rel.player ?? 0) >= NUMBER_AT, ["numara"]) ?? friend(w),
+  gig: () => ({ app: "is" }),
+  elden: () => ({ app: "elden" }),
+  nest: () => ({ app: "esya" }),
+  // somebody who has something on their mind, and would say so
+  wish: (w) => nearest(w, (n) => n.aim?.st === "yolda" && (n.rel.player ?? 0) >= 10 && !(n.aim.spoke === 1), ["dert:"]) ?? friend(w),
+  guest: () => ({ app: "rehber" }),
+  drive: (w) => counter(w, "kiralik"),
   rent,
   rents: rent,
   story: scene,
@@ -126,8 +156,9 @@ const WHERE: Record<string, (w: World) => Place | null> = {
 
 const place = (w: World, g: Goal): Place | null => WHERE[g.id]?.(w) ?? null;
 
-/** What to do next: the first morning, then something being carried, then the goals in their order. */
-export function leadOf(w: World): Lead | null {
+/** What to do next: the first morning, then something being carried, then the goals in their order. `held` is the goal the
+ *  player is already on the way to: as long as it can be had it stays, so that nobody is sent back and forth. */
+export function leadOf(w: World, held = ""): Lead | null {
   const p = w.player,
     m = minuteOf(w),
     morning = openingLead(w),
@@ -141,6 +172,9 @@ export function leadOf(w: World): Lead | null {
     const now = carry();
     if (now) return now;
   }
+  // work taken on the telephone, or somebody waiting at a table
+  const told = crewLead(w) ?? phoneLead(w) ?? eldenLead(w);
+  if (told) return told;
   if (morning) {
     const n = w.npcs.find((q) => q.id === morning.id)!;
     return { id: "sabah", chapter: GOALS[0].chapter, text: morning.text, ...(visible(n) ? { at: [n.x, n.y] as [number, number], npc: n.id } : {}), opts: ["give", "story:"] };
@@ -151,7 +185,7 @@ export function leadOf(w: World): Lead | null {
   if (!first) return null;
   // a goal that cannot be had just now (the bed at noon, a shut shop) gives way to the next one that can
   const from = GOALS.indexOf(first),
-    chapter = GOALS.slice(from).filter((g) => g.chapter === first.chapter && !goalMet(w, g));
+    chapter = GOALS.slice(from).filter((g) => g.chapter === first.chapter && !goalMet(w, g)).sort((a, b) => Number(b.id === held) - Number(a.id === held));
   for (const g of chapter) {
     const where = place(w, g);
     if (where) return { id: g.id, chapter: g.chapter, text: g.text(w), ...where };

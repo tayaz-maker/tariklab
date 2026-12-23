@@ -13,6 +13,15 @@ export function tl(n: number): string {
   return `${neg ? "−" : ""}₺${whole}${frac ? `,${String(frac).padStart(2, "0")}` : ""}`;
 }
 
+/** The same where there is little room: from ten million up the kuruş go, from a billion up it is said in words. */
+export function tlShort(n: number): string {
+  const v = Math.abs(n),
+    say = (unit: number, word: string): string => `${n < 0 ? "−" : ""}₺${(Math.floor((v / unit) * 100) / 100).toFixed(2).replace(".", ",")} ${word}`;
+  return v >= 1e12 ? say(1e12, "trilyon") : v >= 1e9 ? say(1e9, "milyar") : v >= 1e7 ? tl(Math.trunc(n)) : tl(n);
+}
+/** A count of things: "1", "850", "12.345". */
+export const count = (n: number): string => num(Math.round(n), 0);
+
 /** Round to the kuruş. Used wherever a rate, a spread or interest produces fractions. */
 export const r2 = (n: number): number => Math.round(n * 100) / 100;
 

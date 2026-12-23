@@ -1,24 +1,32 @@
 // The picture. The street is composed on a small canvas, one of its pixels to a whole number of the screen's, and laid
 // on the page without smoothing: every pixel of every person, roof and paving stone keeps its edges. Light is a second
 // small canvas multiplied over the first. Speech and prices are lettered on top at the screen's own sharpness.
+import { calledBy } from "../core/name.ts";
 import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
-import type { Look, Npc, World } from "../core/types.ts";
+import type { Look, Npc, Wheels, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { START_MIN, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { seasonShown } from "../core/season.ts";
 import { BUILDINGS, CANAL, PROPS, SPOTS, T, TRAM_XS, VENUES, W, H, type Building, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
-import { AMBIENT } from "../world/lines.ts";
+import { AMBIENT, BICKER } from "../world/lines.ts";
 import { PEOPLE } from "../world/people.ts";
 import { ferryAt } from "../sim/ferry.ts";
 import { tramCar } from "../sim/tram.ts";
 import { marketOpen } from "../sim/selvili.ts";
 import type { Target } from "../sim/player.ts";
 import { TOPS, daylight } from "./palette.ts";
-import { BOARDS, CH, CW, DOORS, type House, ROOM, STYLES, mat, paintHouse, paintRoom, plate, roomWindows, strangerStyle } from "./buildings.ts";
+import { BOARDS, CH, CW, DOORS, type House, ROOM, STYLES, mat, paintHouse, paintRoom, plate, roomWindows, beyond } from "./buildings.ts";
 import { BX, BY, WAVE, isSea, paintBlock, quayWall, sea } from "./ground.ts";
 import { type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, flare, halo, person, pigeon, sleeper } from "./folk.ts";
 import { type Thing, bunting, ferry, thing, tram, treeFor } from "./things.ts";
 import { type Fx, createFx } from "./fx.ts";
+import { LAMPS, SEAT, SIZE, beam, sight, turnOf } from "./wheels.ts";
+import { FURN, catOn, cellsOf } from "../sim/house.ts";
+import { ridden } from "../sim/wheels.ts";
+import { handOf, rivalLook, standers } from "../sim/crew.ts";
+import { TURFS, colourOf } from "../world/turf.ts";
+import { EMBLEM, emblem } from "./turf.ts";
+import { BIT } from "../sim/wear.ts";
 import { OUT, Pix, css, dk, hex, lt } from "./pix.ts";
 
 export type View = { x: number; y: number; zoom: number };
@@ -41,8 +49,15 @@ export type Frame = {
   trail?: [number, number][];
   /** No speech bubbles or street cries (the title menu covers a phone's screen). */
   quiet?: boolean;
+  /** A photograph: the player is one of the people in it, with no line round them and no arrow overhead. */
+  plain?: boolean;
   /** The picture closed down to a hole round the player: 1 is wide open, 0 is shut. */
   iris?: number;
+  /** A picture set up for its own sake (ui/share.ts): no tram or ferry to jump about in it, a lamp on whoever is posing, and a
+   *  bright line round the one it is about. */
+  posed?: { x: number; y: number; r: number; who: string };
+  /** The flat being arranged: which cells are free for the thing in hand, the thing itself where it would go, and the one picked up. */
+  decor?: { cells: [number, number, boolean][]; ghost: { k: string; x: number; y: number; ok: boolean } | null; held: number | null };
 };
 
 const goalSpot = (f: Frame): [number, number] => (f.goal!.id ? f.at(f.goal!.id, f.goal!.x, f.goal!.y) : [f.goal!.x, f.goal!.y]);
@@ -89,6 +104,7 @@ export function brawlPose(w: World, x: number, y: number, t: number): Brawl | nu
 const SHOP_HOURS: Record<string, [number, number]> = {
   balik: [hm(8), hm(18, 30)], sahaf: [hm(10), hm(19)], fener: [hm(9, 30), hm(18, 30)], eczane: [hm(9), hm(19)], poyraz: [hm(10), hm(20)],
   kahve: [hm(7, 30), hm(23, 59)], berber: [hm(9), hm(19, 30)], nalbur: [hm(8, 30), hm(19)], karakol: [0, hm(23, 59)], pavyon: [hm(20, 30), hm(23, 59)],
+  ruzgar: [hm(10), hm(21)], tepe: [hm(10), hm(20)],
 };
 const BOATS: [number, number, number][] = [[45.95, 20.5, 0], [46.1, 23.2, 1], [20.2, 28.6, 2], [8.4, 28.5, 3], [46.2, 7.2, 4], [60.5, 28.5, 5], [74.2, 28.6, 0], [46.6, 15.4, 2], [96.5, 28.5, 1], [113.4, 28.6, 6]];
 const BOLLARDS: [number, number][] = [];
@@ -100,7 +116,6 @@ const DECOR: Decor[] = [
   { k: "pot", x: 73.6, y: 9.45, a: 1 }, { k: "pot", x: 82.4, y: 9.45, a: 3 }, { k: "pot", x: 100.6, y: 9.45, a: 5 }, { k: "pot", x: 105.4, y: 9.45, a: 0 }, { k: "pot", x: 111.6, y: 9.45, a: 2 },
   { k: "bin", x: 9.5, y: 12.8 }, { k: "bin", x: 27.4, y: 24.4 }, { k: "bin", x: 41.2, y: 13.4 }, { k: "bin", x: 20.4, y: 24.4 }, { k: "bin", x: 63.2, y: 12.8 }, { k: "bin", x: 98.8, y: 24.4 },
   { k: "board", x: 35.4, y: 9.8, a: 0 }, { k: "board", x: 9.15, y: 19.3, a: 1 }, { k: "board", x: 61.4, y: 9.8, a: 1 }, { k: "notice", x: 43.6, y: 10.2 }, { k: "notice", x: 86.4, y: 14.2 },
-  { k: "scooter", x: 15.2, y: 12.75, a: 0 }, { k: "scooter", x: 9.4, y: 12.1, a: 3 }, { k: "scooter", x: 67.2, y: 12.75, a: 4 }, { k: "scooter", x: 108.4, y: 12.75, a: 1 },
   { k: "car", x: -3.2, y: 25.4, a: 2 }, { k: "car", x: -8.4, y: 25.4, a: 6 }, { k: "car", x: 123.4, y: 25.4, a: 1 }, { k: "car", x: 128.6, y: 25.4, a: 3 },
   { k: "flowers", x: 34.4, y: 23.25, a: 0 }, { k: "flowers", x: 35.25, y: 23.6, a: 1 }, { k: "flowers", x: 34.95, y: 22.7, a: 2 }, { k: "flowers", x: 35.8, y: 22.95, a: 0 },
   ...TRAM_XS.map((x) => ({ k: "stop", x: x + 1.7, y: 9.84 })),
@@ -119,7 +134,7 @@ const birdSpot = (): [number, number] => {
 };
 
 // The city beyond the slice: rows to the north, columns to the west and the east.
-const BACKDROP: Building[] = [];
+export const BACKDROP: Building[] = [];
 for (const gy of [-18, -11, -4]) for (let gx = -26; gx + 6 <= W + 18; gx += 7) if (gx + 6 <= CANAL[0] || gx >= CANAL[1]) BACKDROP.push({ id: `bn${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 6, floors: 3 });
 for (const gx of [-26, -19, -12, -5]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `bw${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
 for (const gx of [W + 1, W + 8, W + 15]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `be${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
@@ -223,11 +238,65 @@ const gull = (up: boolean): HTMLCanvasElement =>
     return g.r(7, 5, 7, 3, k).r(14, 6, 2, 1, hex("#ffb03a")).line(OUT);
   });
 
+/** Somebody on two wheels, as one picture, with the bright line that goes round the player; the middle of the machine
+ * on the ground is at (`HX`, `HY`). */
+const HX = 38,
+  HY = 62;
+const riders = new Map<string, { cv: HTMLCanvasElement; ring: HTMLCanvasElement | null }>();
+function riding(look: Look, k: string, col: number, a: number, winter: boolean, load: boolean, me: boolean): { cv: HTMLCanvasElement; ring: HTMLCanvasElement | null } {
+  const turn = turnOf(a),
+    key = `${Object.values(look).join()}|${k}${col}|${turn}|${winter}${load}${me}`;
+  let r = riders.get(key);
+  if (r) return r;
+  if (riders.size > 160) riders.clear();
+  const cv = document.createElement("canvas"),
+    s = sight(k, col, a, load),
+    at = (turn / 24) * Math.PI * 2,
+    cos = Math.cos(at),
+    sin = Math.sin(at),
+    [along] = SEAT[k],
+    dir: Dir = Math.abs(cos) > 0.55 ? 2 : sin > 0 ? 0 : 1,
+    who = person(look, { dir, pose: "ride", step: 0, winter }, dir === 2 && cos < 0);
+  cv.width = HX * 2;
+  cv.height = HY + 26;
+  const g = cv.getContext("2d")!,
+    rear = () => g.drawImage(s.rear, HX + s.ox, HY + s.oy),
+    front = () => g.drawImage(s.front, HX + s.ox, HY + s.oy),
+    body = () => g.drawImage(who, HX - (FW >> 1) + Math.round(along * cos), HY - FEET - 7 + Math.round(along * sin * 0.75));
+  // whatever is further from us goes first
+  if (sin > 0.3) {
+    rear();
+    body();
+    front();
+  } else if (sin < -0.3) {
+    front();
+    body();
+    rear();
+  } else {
+    rear();
+    front();
+    body();
+  }
+  let ring: HTMLCanvasElement | null = null;
+  if (me) {
+    const im = g.getImageData(0, 0, cv.width, cv.height).data,
+      o = new Pix(cv.width, cv.height);
+    for (let i = 0; i < o.d.length; i++) if (im[i * 4 + 3] > 0) o.d[i] = 1;
+    o.line(hex("#ffffff"));
+    for (let i = 0; i < o.d.length; i++) if (o.d[i] === 1) o.d[i] = -1;
+    ring = o.canvas();
+  }
+  r = { cv, ring };
+  riders.set(key, r);
+  return r;
+}
+
 /** The largest and the smallest one picture pixel may be, in CSS pixels. */
 const MIN = 1.5,
   MAX = 6;
 
-export function createRenderer(canvas: HTMLCanvasElement) {
+/** `studio`: a picture of so many of the game's own pixels, one to one, for whoever wants to frame it. */
+export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, number]) {
   const mc = canvas.getContext("2d")!,
     make = () => {
       const cv = document.createElement("canvas");
@@ -259,9 +328,9 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     treeFade: Record<number, number> = {};
 
   function resize(): void {
-    dpr = Math.min(3, window.devicePixelRatio || 1);
-    Wp = Math.max(320, Math.floor(canvas.clientWidth * dpr));
-    Hp = Math.max(240, Math.floor(canvas.clientHeight * dpr));
+    dpr = studio ? 1 : Math.min(3, window.devicePixelRatio || 1);
+    Wp = studio?.[0] ?? Math.max(320, Math.floor(canvas.clientWidth * dpr));
+    Hp = studio?.[1] ?? Math.max(240, Math.floor(canvas.clientHeight * dpr));
     canvas.width = Wp;
     canvas.height = Hp;
     aw = 0;
@@ -271,7 +340,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
 
   function houseOf(b: Building, stranger: boolean, snow: number): House {
     let h = houses.get(b.id);
-    if (!h) houses.set(b.id, (h = paintHouse(b, stranger ? strangerStyle(hashStr(b.id)) : STYLES[b.id], snow)));
+    if (!h) houses.set(b.id, (h = paintHouse(b, stranger ? beyond(b, hashStr(b.id)) : STYLES[b.id], snow)));
     return h;
   }
 
@@ -281,7 +350,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     lastT = t;
     fx.tick(t);
     // the zoom glides, and always comes to rest on a whole number
-    const goal = wanted(view.zoom);
+    const goal = studio ? 1 : wanted(view.zoom);
     if (!K || Math.abs(goal - K) > 6) K = goal;
     else if (K !== goal) {
       K += (goal - K) * (1 - Math.exp(-dt / 70));
@@ -437,7 +506,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
 
     // ---- which room is open ----
-    const pv = f.showPlayer ? venueAt(w.player.x, w.player.y) : null;
+    const pv = f.showPlayer || f.decor ? venueAt(w.player.x, w.player.y) : null;
     let inside = 0;
     for (const b of VENUES) {
       const cur = cut[b.id] ?? 0;
@@ -469,10 +538,12 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       s.fillRect(X(b.x0), by, (b.x1 - b.x0) * CW, 4);
       for (let i = 0; i < 12; i++) s.fillRect(bx + i, Y(b.y0) + i, 1, bh - i + 4 > 0 ? bh - i + 4 : 0);
     }
+    const own = homeOfTier(w.player.home.tier),
+      better = w.player.house.up;
     const propAt = (p: { k: string; x: number; y: number; a?: number }): [Thing, number, number] | null => {
-      if (p.k === "rug" || (p.k === "statue" && p.a !== 3) || (p.k === "bed" && p.a) || (p.k === "sofa" && p.a) || (p.k === "oven" && p.a)) return null;
+      if (p.k === "rug" || (p.k === "statue" && p.a !== 3) || (p.a && (p.k === "bed" || p.k === "sofa" || p.k === "oven" || p.k === "rack"))) return null;
       const free = p.k === "lamp",
-        th = p.k === "tree" ? treeFor((p.a ?? 0) + Math.floor(p.x) * 3, season) : p.k === "stall" && !marketOpen(m) ? thing("tarp") : thing(p.k === "chair" ? "stool" : p.k, p.a ?? 0);
+        th = p.k === "tree" ? treeFor((p.a ?? 0) + Math.floor(p.x) * 3, season) : p.k === "stall" && !marketOpen(m) ? thing("tarp") : thing(p.k === "chair" ? "stool" : p.k === "bed" && better.yatak && venueAt(p.x, p.y)?.id === own ? "yatak2" : p.k === "sofa" && better.kanepe && venueAt(p.x, p.y)?.id === own ? "kanepe2" : p.k, p.a ?? 0);
       return [th, (free ? X(p.x) : X(Math.floor(p.x))) + th.ox, (free ? Y(p.y) : Y(Math.floor(p.y))) + th.oy];
     };
     for (const p of PROPS) {
@@ -486,9 +557,29 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const [ax, ay] = f.at(id, x, y);
       blob(X(ax) + 1, Y(ay), 8, 3);
     };
-    for (const n of w.npcs) if (!n.hidden) foot(n.id, n.x, n.y);
+    for (const n of w.npcs) if (!n.hidden && !n.rides) foot(n.id, n.x, n.y);
     for (const q of w.cats) blob(X(f.at(q.id, q.x, q.y)[0]), Y(f.at(q.id, q.x, q.y)[1]), 6, 2);
-    if (f.showPlayer && !w.player.sleepUntil) foot("player", w.player.x, w.player.y);
+    if (f.showPlayer && !w.player.sleepUntil && w.player.on === null) foot("player", w.player.x, w.player.y);
+    /** Every vehicle on the street and whoever is on it: where it is just now, and which way it points. */
+    const traffic: { c: Wheels; x: number; y: number; a: number; who: Look | null; me: boolean; load: boolean }[] = [];
+    for (const q of w.player.cars) {
+      if (q.towed) continue;
+      const me = f.showPlayer && w.player.on === q.id,
+        [qx, qy] = me ? f.at("player", q.x, q.y) : [q.x, q.y];
+      traffic.push({ c: q, x: qx, y: qy, a: q.a, who: me ? w.player.look : null, me, load: me && !!w.player.phone.gig && w.player.phone.gig.at > 0 });
+    }
+    for (const q of w.street) {
+      const n = ridden(w, q) ? w.npcs.find((o) => o.id === q.from) : undefined;
+      if (n?.hidden) continue;
+      const [qx, qy] = n ? f.at(n.id, n.x, n.y) : [q.x, q.y];
+      traffic.push({ c: q, x: qx, y: qy, a: n ? Math.atan2(n.fy, n.fx) : q.a, who: n ? n.look : null, me: false, load: !!q.from });
+    }
+    for (const q of traffic) {
+      const [l2, w2] = SIZE[q.c.k],
+        cos = Math.abs(Math.cos(q.a)),
+        sin = Math.abs(Math.sin(q.a));
+      blob(X(q.x) + 3, Y(q.y) + 1, l2 * cos + w2 * sin + 1, (l2 * sin + w2 * cos) * 0.75 + 1);
+    }
     c.globalAlpha = raining ? 0.2 : 0.34;
     c.drawImage(S.cv, 0, 0);
     c.globalAlpha = 1;
@@ -499,6 +590,15 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       goalAt = f.goal ? goalSpot(f) : null,
       indoors = inside > 0.01 && !!openRoom;
     const marks = (): void => {
+      // whose corner it is, sprayed on the ground
+      for (const q of TURFS) {
+        const ex = X(q.corner[0]) - (EMBLEM[0] >> 1),
+          ey = Y(q.corner[1]) - (EMBLEM[1] >> 1);
+        if (!seen(ex, ey, EMBLEM[0], EMBLEM[1])) continue;
+        c.globalAlpha = w.turf[q.id].who ? 0.85 : 0.5;
+        c.drawImage(emblem(w.turf[q.id].who), ex, ey);
+        c.globalAlpha = 1;
+      }
       if (f.trail) {
         // studs of light along the pavement, and one running ahead of the rest
         const lead = Math.floor(t / 130) % 9;
@@ -547,7 +647,42 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       glows: [number, number, number, string, number][] = [], // x, y, radius, colour, strength
       bright: [number, number, number, number][] = [], // what shines by itself: the night leaves it alone
       late: (() => void)[] = []; // drawn over the light
-    const mine = (x: number, y: number): boolean => !!openRoom && venueAt(x, y) === openRoom;
+    // paint like that takes the light at night
+    if (dark > 0.15) for (const q of TURFS) if (w.turf[q.id].who) glows.push([X(q.corner[0]), Y(q.corner[1]), 34, colourOf(w.turf[q.id].who), dark * 0.7]);
+    const mine = (x: number, y: number): boolean => !!openRoom && venueAt(x, y) === openRoom,
+      headlamps: [number, number, number, number, number][] = []; // x, y, heading, reach, strength
+    for (const q of traffic) {
+      const vx = X(q.x),
+        vy = Y(q.y),
+        two = q.c.k in SEAT,
+        s = sight(q.c.k, q.c.col, q.a, q.load);
+      if (!seen(vx - 170, vy - 170, 340, 340)) continue;
+      const r = q.who && two ? riding(q.who, q.c.k, q.c.col, q.a, season[3] > 0.5, q.load, q.me) : null,
+        shake = q.who && q.c.v < 0.2 && Math.floor(t / 90) % 2 ? 1 : 0, // an engine turning over
+        paint = (): void => c.drawImage(r ? r.cv : s.all, r ? vx - HX : vx + s.ox, (r ? vy - HY : vy + s.oy) - shake);
+      nodes.push({ d: q.y * CH + 2, draw: paint });
+      if (q.who && (dark > 0.22 || raining)) {
+        const [along, half, up] = LAMPS[q.c.k],
+          cos = Math.cos(q.a),
+          sin = Math.sin(q.a),
+          lx = vx + along * cos,
+          ly = vy + along * sin * 0.75;
+        headlamps.push([lx, ly, q.a, two ? 118 : 150, Math.max(dark, 0.35)]);
+        for (const h of half ? [-half, half] : [0]) if (sin > -0.6) bright.push([Math.round(lx - h * sin) - 1, Math.round(ly + h * cos * 0.75 - up) - 1, 3, 3]);
+        glows.push([lx, ly - up, 22, "#fff0c0", dark * 0.9]);
+        if (wet > 0) mirrors.push([lx, ly + 6, 9, 40, "#fff0c0", wet * Math.max(0.4, dark)]);
+      }
+      if (q.me) late.push(() => {
+        if (dark > 0.05) {
+          c.globalAlpha = 0.5 * dark;
+          paint();
+          c.globalAlpha = 1;
+        }
+        if (r?.ring) c.drawImage(r.ring, vx - HX, vy - HY - shake);
+        else c.drawImage(s.ring, vx + s.ox - 1, vy + s.oy - 1 - shake);
+        c.drawImage(arrow("#ff4fa3"), vx - 6, vy - (two ? 62 : 46) + (Math.floor(t / 320) % 2));
+      });
+    }
     const home: Record<string, number> = {};
     if (dark > 0.08) for (const n of w.npcs) if (n.hidden && n.hidden !== "away" && n.hidden !== "tramvay" && n.act.type !== "sleep") home[n.hidden] = (home[n.hidden] ?? 0) + 1;
     const evening = now >= hm(18) || now < hm(0, 30) ? 0.4 : now < hm(2) ? 0.14 : 0.05;
@@ -696,11 +831,87 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         if (wet > 0) mirrors.push([tx + 6, ty + 46, 7, 34, "#ffd48a", wet * dark]);
         // the lamps along the quay stand in the sea as well
         if (p.y > 23.5) mirrors.push([tx + 6, Y(27) + 13, 8, 52, "#ffd48a", dark * 0.9]);
+      } else if (on && p.k === "pump") {
+        bright.push([tx + 4, ty + 2, 11, 11]);
+        glows.push([tx + 9, ty + 8, 34, "#ffe0a0", dark], [tx + 9, ty + 42, 46, "#ffb45a", dark * 0.8]);
       } else if (on) {
         glows.push([tx + (th.cv.width >> 1), ty + 22, 30, "#8fd8ff", dark * 0.8]);
         bright.push([tx + 4, ty + 13, 14, 9]);
       }
     });
+    // ---- what the player has put in their own flat ----
+    if (openRoom && homeOfTier(w.player.home.tier) === openRoom.id) {
+      const h = w.player.house,
+        a = cut[openRoom.id],
+        // the thing being used is on; so is the set while a guest watches it
+        busy = w.player.held === "ev" ? (h.doing === "film" ? "tv" : h.doing) : null,
+        naps = catOn(w),
+        halo: [number, number, number, string, number][] = [],
+        show = (k: string, x: number, y: number, o: { d?: number; alpha?: number; v?: number } = {}): void => {
+          const f = FURN[k],
+            on = busy === k,
+            v = o.v ?? (k === "akvaryum" ? Math.floor(t / 700) % 2 : k === "camasir" ? (on ? Math.floor(t / 90) % 2 : 0) : k === "kedi" ? (naps ? 1 : 0) : k === "pikap" || k === "tv" ? (on ? 1 : 0) : 0),
+            th = thing(k, v),
+            tx = X(x) + th.ox,
+            ty = Y(y) + th.oy;
+          within.push({ d: o.d ?? (f?.flat ? -0.9 + (k === "kedi" ? 0.2 : 0) : y * CH + 13), draw: () => {
+            c.globalAlpha = a * (o.alpha ?? 1);
+            c.drawImage(dark > 0.2 && th.lit ? th.lit : th.cv, tx, ty);
+            c.globalAlpha = 1;
+          } });
+          if (dark > 0.1 && (o.alpha ?? 1) === 1) {
+            if (k === "lamba") {
+              glows.push([tx + 9, ty + 12, 60, "#ffcf7a", dark], [tx + 9, ty + 38, 74, "#ffb45a", dark * 0.8]);
+              halo.push([tx + 9, ty + 14, 46, "#ffb84a", 0.34 * dark]);
+              bright.push([tx + 3, ty + 4, 13, 11]);
+            } else if (k === "akvaryum") {
+              glows.push([tx + 10, ty + 14, 40, "#6fe0ff", dark * 0.9]);
+              halo.push([tx + 10, ty + 14, 30, "#4fd0f0", 0.24 * dark]);
+              bright.push([tx + 2, ty + 7, 18, 14]);
+            } else if (k === "tv" && on) {
+              glows.push([tx + 11, ty + 16, 64, Math.floor(t / 260) % 5 ? "#8fc4ff" : "#ffe0c0", dark]);
+              halo.push([tx + 11, ty + 18, 52, Math.floor(t / 260) % 5 ? "#5f9fff" : "#ffb080", 0.36 * dark]);
+              bright.push([tx + 3, ty + 4, 16, 10]);
+            }
+          }
+        };
+      for (const i of h.items) if (f.decor?.held !== i.id) show(i.k, i.x, i.y);
+      // a lamp in a lit room still colours the air round it
+      late.push(() => {
+        c.globalCompositeOperation = "lighter";
+        for (const [x, y, r, col, k] of halo) {
+          const p = pool(r, col);
+          c.globalAlpha = k * a;
+          c.drawImage(p, Math.round(x - p.width / 2), Math.round(y - p.height / 2));
+        }
+        c.globalCompositeOperation = "source-over";
+        c.globalAlpha = 1;
+      });
+      if (h.box.length) {
+        const d = openRoom.door!.in;
+        show("koli", d[0] + (openRoom.id === "poyraz" ? 0 : 1), d[1] + (openRoom.id === "poyraz" ? 1 : 0), { v: Math.min(3, h.box.length), d: d[1] * CH + 6 });
+      }
+      if (f.decor) {
+        const { cells, ghost } = f.decor;
+        // the free floor is lit; what is taken stays as it is
+        within.push({ d: -0.4, draw: () => {
+          for (const [x, y, ok] of cells) {
+            if (!ok) continue;
+            c.fillStyle = "rgba(79,227,224,0.34)";
+            c.fillRect(X(x) + 1, Y(y) + 1, CW - 2, CH - 2);
+            c.fillStyle = "rgba(200,255,252,0.7)";
+            for (const [u, v, uu, vv] of [[1, 1, 4, 1], [1, 1, 1, 4], [CW - 5, CH - 2, 4, 1], [CW - 2, CH - 5, 1, 4]]) c.fillRect(X(x) + u, Y(y) + v, uu, vv);
+          }
+        } });
+        within.push({ d: 1e6, draw: () => {
+          if (ghost) for (const [x, y] of cellsOf(ghost.k, ghost.x, ghost.y)) {
+            c.fillStyle = ghost.ok ? "#4fe3e0" : "#f2445a";
+            for (const [u, v, uu, vv] of [[0, 0, CW, 1], [0, CH - 1, CW, 1], [0, 0, 1, CH], [CW - 1, 0, 1, CH]]) c.fillRect(X(x) + u, Y(y) + v, uu, vv);
+          }
+        } });
+        if (ghost) show(ghost.k, ghost.x, ghost.y, { d: 1e6 + 1, alpha: ghost.ok ? 0.92 : 0.5 });
+      }
+    }
     if (openRoom) for (const p of PROPS) if (p.k === "rug" && venueAt(p.x, p.y) === openRoom) within.push({ d: -1, draw: () => {
       const th = thing("rug");
       c.globalAlpha = cut[openRoom.id];
@@ -768,7 +979,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
 
     // ---- the ferry and the tram ----
     const fer = ferryAt(tod % 1440);
-    if (fer.phase) {
+    if (fer.phase && !f.posed) {
       const ease = fer.phase === 1 ? 1 - (1 - fer.k) ** 2 : fer.phase === 3 ? 1 - fer.k ** 2 : 1,
         th = ferry(dark > 0.3),
         sx = Math.round((27.4 + (1 - ease) * 34) * CW) - ix,
@@ -785,7 +996,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         }
       }
     }
-    {
+    if (!f.posed) {
       const tx = tramCar(START_MIN + (w.tick + f.alpha) / TPM).x,
         th = tram(dark > 0.3),
         sx = Math.round(tx * CW) + th.ox - ix,
@@ -825,7 +1036,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
     const stand = (id: string, look: Look, x: number, y: number, fx: number, fy: number, o: { pose: Pose; step: number; me?: boolean; mark?: string; umb?: boolean; blink?: boolean; low?: number; flare?: boolean }): void => {
       const [dir, flip] = facing(fx, fy),
-        fig: Figure = { dir, pose: o.pose, step: o.step, winter: season[3] > 0.5 && !venueAt(x, y), blink: o.blink },
+        fig: Figure = { dir, pose: o.pose, step: o.step, winter: season[3] > 0.5 && !venueAt(x, y) && !(o.me && w.player.closet.on.dis), blink: o.blink },
         sx = X(x) - (FW >> 1),
         sy = Y(y) - FEET + (o.low ?? 0);
       if (!seen(sx - 6, sy - 10, FW + 12, FH + 12)) return;
@@ -841,12 +1052,13 @@ export function createRenderer(canvas: HTMLCanvasElement) {
           c.drawImage(cv, sx, sy);
           c.globalAlpha = 1;
         }
+        if (f.plain) return;
         c.drawImage(halo(look, { ...fig, blink: false }, flip, hex("#ffffff")), sx - 1, sy - 1);
         const a = arrow("#ff4fa3");
         c.drawImage(a, X(x) - 6, sy - (o.umb ? 20 : 11) + (Math.floor(t / 320) % 2));
       });
+      else if (f.posed?.who === id) late.push(() => c.drawImage(halo(look, { ...fig, blink: false }, flip, hex("#ffffff")), sx - 1, sy - 1));
       else if (o.mark) late.push(() => c.drawImage(pennant(o.mark!), X(x) - 6, sy - 13 + (Math.floor(t / 260) % 2)));
-      void id;
     };
     const poseOf = (n: Npc | null, moving: boolean, sit: boolean, talk: boolean, ph: number): [Pose, number] => {
       const act = n ? n.act.type : w.player.seat && SPOTS[w.player.seat].t === "fish" ? "fish" : w.player.errand ? "carry" : "idle",
@@ -861,7 +1073,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       return ["idle", Math.floor(t / 900 + ph * 7) % 2];
     };
     for (const n of w.npcs) {
-      if (n.hidden || (bp && n.id === fight!.foe)) continue;
+      // whoever has opened their door to the player stands in it, though they are still at home
+      if ((n.hidden && !(w.convo?.door && w.convo.npc === n.id)) || n.rides || (bp && n.id === fight!.foe)) continue;
       const room = venueAt(n.x, n.y);
       if (room && room !== openRoom) continue;
       const [ax, ay] = f.at(n.id, n.x, n.y),
@@ -871,8 +1084,11 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         sit = !!spot?.sit && !moving,
         talk = w.convo?.npc === n.id || w.chats.some((q) => q.a === n.id || q.b === n.id),
         [pose, step] = poseOf(n, moving, sit, talk, ph);
-      stand(n.id, n.look, ax, ay, n.fx, n.fy, { pose, step, mark: f.marks?.[n.id], umb: raining && !isSheltered(ax, ay) && !sit && pose !== "fish", blink: (t / 3300 + ph * 9) % 1 < 0.045, low: sit ? 8 : 0 });
+      // whoever stands at a corner for the player wears a red scarf, so that they are known from across the square
+      const look = n.act.type === "nobet" && handOf(w.player, n.id) ? { ...n.look, extra: n.look.extra | BIT.atki } : n.look;
+      stand(n.id, look, ax, ay, n.fx, n.fy, { pose, step, mark: f.marks?.[n.id], umb: raining && !isSheltered(ax, ay) && !sit && pose !== "fish", blink: (t / 3300 + ph * 9) % 1 < 0.045, low: sit ? 8 : 0 });
     }
+    if (!openRoom) for (const q of standers(w)) if (!(bp && q.id.startsWith(fight!.why === "kose" ? "kose" : "baskin") && q.id.endsWith(":0") && Math.hypot(q.x - w.player.x, q.y - w.player.y) < 6)) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: "idle", step: 0, blink: (t / 3300 + q.x) % 1 < 0.045, umb: raining, low: 0 });
     if (f.showPlayer) {
       const p = w.player;
       if (p.sleepUntil > 0) {
@@ -885,7 +1101,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         if (down) nodes.push({ d: ppy * CH, draw: () => c.drawImage(fallen(p.look, season[3] > 0.5), X(ppx) - 21, Y(ppy) - 20) });
         else stand("player", p.look, ppx + bp.fx * (bp.strike * 0.22 - bp.reel * (0.12 + bp.theirs * 0.3)), ppy, bp.fx, 0, { pose: bp.reel > 0.3 ? "hurt" : bp.strike > 0.3 ? "punch" : "guard", step: Math.floor(t / 260) % 2, me: true, flare: bp.flash > 0 });
       } else if (w.over) (mine(ppx, ppy) ? within : nodes).push({ d: ppy * CH, draw: () => c.drawImage(fallen(p.look, season[3] > 0.5), X(ppx) - 21, Y(ppy) - 20) });
-      else {
+      else if (p.on === null) {
         const sit = !!(p.seat && SPOTS[p.seat].sit),
           [pose, step] = poseOf(null, p.moving, sit, !!w.convo, 0.3);
         stand("player", p.look, ppx, ppy, p.fx, p.fy, { pose, step, me: true, umb: raining && !isSheltered(ppx, ppy) && !sit && pose !== "fish", blink: (t / 3300) % 1 < 0.045, low: sit ? 8 : 0 });
@@ -895,7 +1111,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const fg = fight!,
         nb = w.npcs.find((q) => q.id === fg.foe),
         h = hashStr(fg.foe + fg.name),
-        look: Look = nb ? nb.look : { ...PEOPLE[h % PEOPLE.length].look, build: 2, top: 3 + (h % 3) },
+        look: Look = nb ? nb.look : fg.by ? rivalLook(fg.by) : /^(Maskeli|Kapüşonlu)/.test(fg.name) ? { skin: 2, hair: 0, style: 0, top: 1, bottom: 0, build: 1, extra: BIT.kapuson } : { ...PEOPLE[h % PEOPLE.length].look, build: 2, top: 3 + (h % 3) },
         [ex, ey] = bp.foe;
       if (fg.done === "yendi" && brawl.told > 2) nodes.push({ d: ey * CH, draw: () => c.drawImage(fallen(look, season[3] > 0.5), X(ex) - 21, Y(ey) - 20) });
       else if (fg.done !== "kacti" && fg.done !== "korkuttu" && fg.done !== "verdi") {
@@ -904,6 +1120,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
           c.fillStyle = fg.armed >= 2 ? "#eef4ff" : "#a8693c";
           c.fillRect(X(ex) - bp.fx * 12 - 3, Y(ey) - 22 - Math.round(bp.fStrike * 4), 6, 2);
         } });
+        // whoever else has come with him, and whoever stands with the player, each a step behind their own
+        if (fg.by) for (let i = 1; i < Math.min(3, fg.men ?? 1); i++) stand(`foe${i}`, rivalLook(fg.by, i), ex + bp.fx * (0.7 + i * 0.35), ey + (i % 2 ? -0.7 : 0.7), -bp.fx, 0, { pose: "guard", step: Math.floor(t / 260 + i * 7) % 2 });
         if (/iki adamı/.test(fg.name))
           for (const [u, q] of [[-0.7, 7], [0.7, 13]]) stand(`foe${q}`, { ...PEOPLE[(h + q) % PEOPLE.length].look, build: 2 }, ex + bp.fx * 0.8, ey + u, -bp.fx, 0, { pose: "guard", step: Math.floor(t / 260 + q) % 2 });
         if (bp.spark > 0.55) late.push(() => {
@@ -1006,11 +1224,17 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         l.drawImage(p, Math.round(x - p.width / 2), Math.round(y - p.height / 2));
       };
       for (const [x, y, r, col, k] of glows) shine(x, y, r, col, k);
+      for (const [x, y, a, reach, k] of headlamps) {
+        const b = beam(a, reach);
+        l.globalAlpha = Math.min(1, k);
+        l.drawImage(b, Math.round(x - reach), Math.round(y - reach));
+      }
       if (dark > 0.05) {
         for (const b of VENUES) if (b.id !== "marti" && isOpenAt(b.id, now)) shine(X(b.door!.out[0] + 0.5), Y(b.door!.out[1] + 0.4), 46, "#ffb870", dark * 0.8);
         shine(X(25), Y(18), 60, "#7fd8ff", dark * 0.5);
         // a little light of the player's own, so that the way ahead can always be made out
         if (f.showPlayer) shine(X(ppx), Y(ppy) - 12, 52, "#b8a4ff", dark * 0.55);
+        if (f.posed) shine(X(f.posed.x), Y(f.posed.y) - 14, f.posed.r, "#fff0d4", dark * 0.95);
         const guard = w.npcs.find((n) => n.id === "cemal");
         if (guard && !guard.hidden && (guard.act.type === "patrol" || guard.goal?.type === "patrol")) shine(X(guard.x + guard.fx * 1.6), Y(guard.y + guard.fy * 1.6), 36, "#dfe8ff", dark);
       }
@@ -1026,6 +1250,16 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       }
       c.globalCompositeOperation = "multiply";
       c.drawImage(L.cv, 0, 0);
+      c.globalCompositeOperation = "source-over";
+    }
+    if (headlamps.length && dark > 0.1) {
+      // the beam hangs in the air as well, and falling water catches it
+      c.globalCompositeOperation = "lighter";
+      for (const [x, y, a, reach, k] of headlamps) {
+        c.globalAlpha = Math.min(1, k) * dark * (raining ? 0.34 : 0.2);
+        c.drawImage(beam(a, reach), Math.round(x - reach), Math.round(y - reach));
+      }
+      c.globalAlpha = 1;
       c.globalCompositeOperation = "source-over";
     }
     for (const fn of late) fn();
@@ -1161,25 +1395,40 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       mc.fillText(text, bx, by + th / 2 + u * 0.5);
       mc.globalAlpha = 1;
     };
+    const named: [number, number, number][] = [];
+    /** A name under somebody's feet; when two stand close together the second goes a line lower, and a fourth goes without. */
     const tag = (x: number, y: number, up: number, text: string, ink: string): void => {
       mc.font = `800 ${11.5 * u}px system-ui, "Segoe UI", sans-serif`;
+      const half = mc.measureText(text).width / 2 + 3 * u,
+        line = 13 * u,
+        X = sx(x);
+      let Y = sy(y, up),
+        k = 0;
+      while (named.some(([a, b, h]) => Math.abs(a - X) < h + half && Math.abs(b - Y) < line - 1)) {
+        if (++k > 2) return;
+        Y += line;
+      }
+      named.push([X, Y, half]);
       mc.lineJoin = "round";
       mc.lineWidth = 3.5 * u;
       mc.strokeStyle = "#130b1b";
-      mc.strokeText(text, sx(x), sy(y, up));
+      mc.strokeText(text, X, Y);
       mc.fillStyle = ink;
-      mc.fillText(text, sx(x), sy(y, up));
+      mc.fillText(text, X, Y);
     };
     // whoever you could speak to now, and whoever you are looking for, by name
     if (f.showPlayer && !f.quiet) {
-      for (const n of w.npcs) {
-        if (n.hidden || !shown(n.x, n.y)) continue;
-        const [ax, ay] = f.at(n.id, n.x, n.y);
-        if (off(sx(ax), sy(ay))) continue;
-        const aim = (f.target?.kind === "npc" && f.target.id === n.id) || f.goal?.id === n.id;
-        if (f.marks?.[n.id]) tag(ax, ay, -8, n.title, "#ffc93f");
-        else if (w.convo?.npc !== n.id && (aim || w.player.met[n.id])) tag(ax, ay, -8, w.player.met[n.id] ? n.title : "?", aim ? "#ffc93f" : "#f6efff");
-      }
+      // whoever matters now is named first, so that nobody takes their line
+      for (const first of [true, false])
+        for (const n of w.npcs) {
+          if (n.hidden || !shown(n.x, n.y)) continue;
+          const [ax, ay] = f.at(n.id, n.x, n.y);
+          if (off(sx(ax), sy(ay))) continue;
+          const aim = (f.target?.kind === "npc" && f.target.id === n.id) || f.goal?.id === n.id;
+          if ((aim || !!f.marks?.[n.id]) !== first) continue;
+          if (f.marks?.[n.id]) tag(ax, ay, -8, n.title, "#ffc93f");
+          else if (w.convo?.npc !== n.id && (aim || w.player.met[n.id])) tag(ax, ay, -8, w.player.met[n.id] ? n.title : "?", aim ? "#ffc93f" : "#f6efff");
+        }
       const due = badge();
       for (const n of w.npcs) {
         if (n.hidden || w.convo?.npc === n.id || !shown(n.x, n.y) || !STORY_PEOPLE.includes(n.id) || !dueScene(w, n)) continue;
@@ -1202,7 +1451,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       if (idx < 0 || frac > 0.82) continue;
       const who = w.npcs.find((n) => n.id === (idx % 2 ? ch.b : ch.a));
       if (!who || who.hidden || !shown(who.x, who.y)) continue;
-      const lines = AMBIENT[ch.topic % AMBIENT.length];
+      const lines = (who.rel[who.id === ch.a ? ch.b : ch.a] ?? 0) <= -20 ? BICKER : AMBIENT[ch.topic % AMBIENT.length];
       bubble(who.x, who.y, lines[Math.floor(hash(ch.seed, idx) * lines.length)], Math.min(1, frac * 8, (0.82 - frac) * 8));
     }
     // street cries, and neighbours who know the player saying hello as they pass
@@ -1225,7 +1474,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         last = greeted.get(n.id) ?? -1e9;
       if (d < 5.5 && t - last > 100000) greeted.set(n.id, t);
       const age = t - (greeted.get(n.id) ?? -1e9);
-      if (age < 2600) bubble(n.x, n.y, `${hello} ${w.player.name}!`, Math.min(1, age / 250, (2600 - age) / 400));
+      if (age < 2600) bubble(n.x, n.y, `${hello} ${calledBy(w.player.name)}!`, Math.min(1, age / 250, (2600 - age) / 400));
     }
     for (const fl of f.floats) {
       const k = (t - fl.born) / 1500;

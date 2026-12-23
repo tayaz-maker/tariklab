@@ -1,0 +1,280 @@
+// The worst realistic lives, looked at on every screen: run by bot.mjs. The street was drawn for "Deniz", with a few
+// hundred lira and four friends. Here somebody with a forty-letter name owns half the district and owes for the other
+// half; somebody called "J" has nothing at all; and somebody with a fox in their name has one of everything. The lives
+// are changed through the world itself, never through the page: what breaks here can break for a player.
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { SIZES, audit } from "./phone.mjs";
+import { life } from "./road.mjs";
+
+const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber kose".split(" ");
+const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda"];
+const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
+
+/** What each of the three has, written into the world. */
+export const LIVES = {
+  // everything there is, and as much of it as the rules allow
+  dolu: () => {
+    const w = window.__se.world(),
+      p = w.player;
+    if (window.__se.minute() < 1440 * 300) w.tick += 1440 * 400 * 20; // more than a year in
+    const m = window.__se.minute(),
+      ids = w.npcs.map((n) => n.id),
+      long = (n) => "Aylardır bundan arıyordum, inanmazsın; üst komşunun ablasının kaynı söyledi de öyle duydum. ".repeat(n).trim();
+    p.name = "Aleksandra Wiśniewska-Kowalczyk Öztürkeş";
+    p.money = 9876543210.99;
+    Object.assign(p.fin, { bank: 12345678901.5, usd: 1234567.89, eur: 7654321.01, altin: 98765.4, sicil: 100 });
+    p.fin.deposit = { kind: "mevduat", amount: 1234567890.12, rate: 11.25, since: m, until: m + 9000 };
+    p.fin.bonds = Array.from({ length: 9 }, (_, i) => ({ amount: 1000000 * (i + 1), rate: 10.8, until: m + 90000 * (i + 1) }));
+    for (const k of Object.keys(w.eco.stocks)) p.fin.stocks[k] = 123456;
+    p.fin.loan = { principal: 40000, rate: 1.39, months: 36, paid: 1, instalment: 1234567.89, nextDue: m + 9000, missed: 2 };
+    Object.assign(p.stats, { itibar: 100, taninirlik: 100, sosyallik: 100, nufuz: 100, maneviyat: 100, moral: 100, saglik: 100, guc: 100 });
+    Object.assign(p.rpg, { level: 99, points: 42, xp: 9 });
+    for (const k of Object.keys(p.rpg.attr)) p.rpg.attr[k] = 10;
+    for (const id of ids) {
+      p.met[id] = { n: 99, day: 0, facts: 3, small: 0, news: 0 };
+      w.npcs.find((n) => n.id === id).rel.player = id.length % 3 ? 95 : -95;
+    }
+    p.phone.who = [...ids];
+    p.phone.msgs = [];
+    ids.slice(0, 40).forEach((id, i) => {
+      for (let k = 0; k < 4; k++) p.phone.msgs.push({ id: p.phone.next++, from: id, m: m - 500 * i - k, text: k === 3 ? long(3) : "Neredesin?", kind: "bilgi" });
+    });
+    p.phone.msgs.push({ id: p.phone.next++, from: "muzeyyen", m, text: long(2), kind: "para", n: 1234567.89, until: m + 900, opts: [{ id: "ok", label: "Olur · ₺1.234.567,89 gönder" }, { id: "dogru", label: "Olur ama üstünde bir çizik var, onu da söyleyeyim" }, { id: "son", label: "Son ₺1.234.567,89" }, { id: "yok", label: "Olmaz" }] });
+    p.phone.ious = ids.slice(0, 8).map((who, i) => ({ who, v: (i % 2 ? -1 : 1) * 1234567.89, due: m + 900 * i }));
+    p.phone.offers = Array.from({ length: 6 }, (_, i) => ({ id: 6000 + i, kind: ["paket", "kurye", "nakliye", "vardiya", "gece", "kurye"][i], from: "is", what: "Üç çekmeceli ceviz komodin ile beş kutu kitap · Tepe Mobilya → Selvili Muhtarlığı", pay: 1234567, need: ["", "teker", "araba", "", "", "teker"][i], stops: [{ x: 30, y: 20, name: "Tepe Mobilya'nın arka kapısı" }, { x: 40, y: 20, name: "Selvili Muhtarlığı" }], at: 0, mins: 240, ...(i === 3 ? { start: m + 300 } : {}), until: m + 900, due: 0 }));
+    Object.assign(p.law, { sabika: 12, heat: 100, racon: 100, arrests: 44, served: 1234, trial: m + 5000, lawyer: 2, sold: 999 });
+    p.law.charges = "yankesici tezgah darp soygun harac gasp ticaret madde silah rusvet arac trafik kacak calinti".split(" ").map((k, i) => ({ k, m: m - i * 1000, proof: 0.9 }));
+    for (const id of ids.slice(0, 12)) p.law.rackets[id] = m + 100;
+    p.cars = ["scooter", "motor", "araba", "panelvan", "araba", "motor"].map((k, i) => ({ id: 70 + i, k, x: 20 + i * 3, y: 22, a: 0, v: 0, fuel: 1, cond: 100, col: i, how: ["own", "own", "own", "own", "stolen", "rent"][i], tax: m + 1000, until: m + 5000, lock: true, ...(i === 2 ? { sale: { ask: 1234567, since: m } } : {}), ...(i === 3 ? { towed: true } : {}) }));
+    p.licence = { st: 3, at: 0 };
+    p.house.box = ["tv", "kanepe", "akvaryum", "hali", "pikap", "bitki", "lamba"];
+    p.house.orders = [{ k: "tv", m: m + 900 }, { k: "bitki", m: m + 900 }];
+    const e = p.elden;
+    Object.assign(e, { n: 12345, made: 987654321.5, stars: [5, 4, 5, 5] });
+    e.ads = [["kamera", "muzeyyen", 1234565], ["camasir", "nurettin", 99995], ["dizustu", "songul", 1450], ["hali", "ilyas", 1400], ["tablo", "yildiz", 1250]].map(([k, who, ask], i) => ({ id: 7100 + i, k, who, ask, cond: 60, told: 70, flaw: true, why: 0, since: m, until: m + 900, bak: 0, paz: false }));
+    e.items = [["gitar", { flaw: true }], ["buzdolabi", { deal: { who: "muzeyyen", price: 1234565, by: m + 1300, told: false } }], ["akordeon", { known: false }], ["seker", { hot: "nurettin" }], ["konsol", { ask: 1234565 }]].map(([k, x], i) => ({ id: 7200 + i, k, paid: 1234567, cond: 58, flaw: false, known: true, fixed: false, ask: 0, since: m, ...x }));
+    p.crew.name = "Değirmenaltı Selvi Yokuşu Çocukları";
+    p.crew.kasa = 987654321.5;
+    p.crew.hands = "baris mahmut ferhat kamil erkan".split(" ").map((id, i) => ({ id, sadik: 90 - i * 20, ucret: 1234, job: ["nobet", "topla", "baski", "bos", "nobet"][i], turf: "carsi", since: 100, usta: 10, out: i === 3 ? m + 9000 : 0, why: i === 3 ? "icerde" : "", borc: i, goz: 60 }));
+    p.crew.log = Array.from({ length: 30 }, (_, i) => ({ m: m - i * 700, text: `Değirmenaltı: ${long(1)}` }));
+    for (const t of Object.keys(w.turf)) w.turf[t] = { who: "sen", grip: 100 };
+    p.love = { ...p.love, who: "songul", stage: 4, huzur: 100, kids: ["Muhammed Emirhan", "Zeynep Sudenaz", "Ömer Asaf Efe", "Elif Naz", "Alparslan"].map((name) => ({ name, born: m - 90000 })), exes: ["selin", "meltem"], nafaka: 1234567.89, expecting: m + 9000 };
+    p.biz = { kind: "sirket", since: m - 90000, cash: 123456789.5, month: -98765432.1, red: 2, total: -987654321 };
+    p.props = Array.from({ length: 6 }, (_, i) => ({ id: `daire${(i % 3) + 1}`, kind: "daire", label: "3+1 daire", base: 690000, paid: 690000, let: i % 2 === 0 }));
+    for (const k of ["errand", "gig", "rent", "met", "fishSold", "meals", "treat", "wish", "guest", "elden", "tram", "cooked", "raidWon", "bets"]) p.done[k] = 12345;
+    p.done.gambleNet = -987654321.5;
+    p.pets = 99999;
+    p.fish = 8;
+    p.coal = 750;
+    p.rent.owed = 123456.78;
+    p.hunger = 97;
+    p.energy = 3;
+    w.feed = Array.from({ length: 60 }, (_, i) => ({ m: m - i * 50, text: `${p.name}, Müzeyyen Teyze'nin dükkânının önündeki karı kürüyor; ${long(1)}` }));
+  },
+  // one letter, not a lira, not a friend, not a word on the telephone
+  bos: () => {
+    const w = window.__se.world(),
+      p = w.player;
+    p.name = "J";
+    p.money = 0;
+    Object.assign(p.fin, { bank: 0 });
+    for (const k of Object.keys(p.stats)) p.stats[k] = k === "saglik" ? 12 : 0;
+    p.hunger = 100;
+    p.energy = 0;
+    p.met = {};
+    Object.assign(p.phone, { who: [], msgs: [], offers: [], ious: [], meets: [], plan: 0, gig: null });
+    p.elden.ads = [];
+    p.elden.items = [];
+    p.cars = [];
+    p.inv = {};
+    p.done = { adim: 1 };
+    p.rpg.perks = [];
+    p.rpg.traits = [];
+    p.story = {};
+    w.feed = [];
+    for (const n of w.npcs) n.rel.player = 0;
+  },
+  // exactly one of everything, a fox, and a debt
+  bir: () => {
+    const w = window.__se.world(),
+      p = w.player,
+      m = window.__se.minute();
+    p.name = "🦊 Fox";
+    p.money = 1;
+    p.fin.bank = 0.01;
+    p.fin.icra = { debt: 1234567.89, since: m - 1440, stage: 2 };
+    p.met = { nuri: { n: 1, day: 0, facts: 1, small: 0, news: 0 } };
+    w.npcs.find((n) => n.id === "nuri").rel.player = 25;
+    Object.assign(p.phone, { who: ["nuri"], msgs: [{ id: 1, from: "nuri", m, text: "?", kind: "bilgi" }], next: 2, offers: [], ious: [{ who: "nuri", v: -1, due: m + 60 }] });
+    Object.assign(p.law, { sabika: 1, arrests: 1, served: 1, heat: 1, charges: [{ k: "tezgah", m, proof: 0.05 }] });
+    p.done = { adim: 1, errand: 1, gig: 1, rent: 1, met: 1, elden: 1, wish: 1, guest: 1 };
+    Object.assign(p.elden, { n: 1, made: 1, stars: [1], ads: [{ id: 7100, k: "radyo", who: "nuri", ask: 5, cond: 30, told: 31, flaw: true, why: 0, since: m, until: m + 61, bak: 0, paz: false }], items: [{ id: 7200, k: "radyo", paid: 1, cond: 8, flaw: true, known: true, fixed: false, ask: 0, since: m }] });
+    p.crew.hands = [{ id: "baris", sadik: 1, ucret: 1, job: "nobet", turf: "carsi", since: 1, usta: 0, out: 0, why: "", borc: 1, goz: 0 }];
+    p.cars = [{ id: 70, k: "scooter", x: 30.5, y: 22, a: 0, v: 0, fuel: 0, cond: 1, col: 0, how: "own", tax: 0 }];
+    p.fish = 1;
+    p.coal = 1;
+    p.rent.owed = 1;
+    w.feed = [{ m, text: "Vapur yanaştı." }];
+  },
+};
+
+/** What can be read on the page that nobody wrote: a value that is not there, a sum with two signs, letters cut in half. */
+export const misread = () => {
+  const bad = [],
+    seen = (e) => {
+      const r = e.getBoundingClientRect(),
+        s = getComputedStyle(e);
+      return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && Number(s.opacity) > 0;
+    },
+    walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const e = n.parentElement,
+      t = n.data.trim();
+    if (!t || !e || !seen(e) || /^(SCRIPT|STYLE)$/.test(e.tagName)) continue;
+    if (/\b(undefined|NaN|null|Infinity|true|false)\b|\[object|₺-|−₺?-|--/.test(t)) bad.push(`“${t.slice(0, 60)}” is not something to read`);
+    if (/(^|\s)[1Bb]ir? gün(ler)\b/.test(t)) bad.push(`“${t.slice(0, 60)}”`);
+    // cut off without saying so: the box hides what does not fit and shows no sign of it
+    for (let q = e; q && q !== document.body; q = q.parentElement) {
+      const s = getComputedStyle(q);
+      if (s.overflowX === "visible") continue;
+      if ((s.overflowX === "hidden" || s.overflowX === "clip") && q.scrollWidth > q.clientWidth + 1 && s.textOverflow !== "ellipsis" && !q.closest(".city-scroll, .toast, .send, #die")) bad.push(`“${t.slice(0, 40)}” is cut off in ${q.tagName.toLowerCase()}.${String(q.className).split(" ")[0]} (${q.scrollWidth} of ${q.clientWidth})`);
+      break;
+    }
+  }
+  // what is written on a plate stays on the plate
+  for (const plate of document.querySelectorAll("#hud .hud, #hud-id, #hud .clock, #goal, #need, #talk")) {
+    if (!seen(plate)) continue;
+    const box = plate.getBoundingClientRect(),
+      inside = document.createTreeWalker(plate, NodeFilter.SHOW_TEXT);
+    for (let n = inside.nextNode(); n; n = inside.nextNode()) {
+      if (!n.data.trim() || !n.parentElement || !seen(n.parentElement) || parseFloat(getComputedStyle(n.parentElement).fontSize) < 1) continue;
+      const r = document.createRange();
+      r.selectNodeContents(n);
+      for (const q of r.getClientRects()) if (q.width && (q.left < box.left - 1 || q.right > box.right + 1)) bad.push(`“${n.data.trim().slice(0, 30)}” sticks out of ${plate.id || plate.className} (${Math.round(q.left)}…${Math.round(q.right)} of ${Math.round(box.left)}…${Math.round(box.right)})`);
+    }
+  }
+  // one thing on top of another in the corners of the screen
+  const boxes = ["#hud-id", "#hud .clock", "#goal", "#way", "#mini", "#need", "#bag"].map((q) => [q, document.querySelector(q)]).filter(([, e]) => e && seen(e)).map(([q, e]) => [q, e.getBoundingClientRect()]);
+  if (document.querySelector("#panel")?.hidden) for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const [a, r] = boxes[i],
+      [b, s] = boxes[j],
+      ox = Math.min(r.right, s.right) - Math.max(r.left, s.left),
+      oy = Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top);
+    if (ox > 2 && oy > 2 && !document.querySelector(a).contains(document.querySelector(b)) && !document.querySelector(b).contains(document.querySelector(a))) bad.push(`${a} and ${b} lie on top of each other (${Math.round(ox)}×${Math.round(oy)})`);
+  }
+  return [...new Set(bad)];
+};
+
+/** Text that ends in three dots because there was no room: not wrong, but each one must be readable somewhere else. */
+export const cutShort = () =>
+  [...document.querySelectorAll("#hud *, #panel *, #talk *, #title *, #fight *")]
+    .filter((e) => e.getClientRects().length && getComputedStyle(e).textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth + 1 && !e.title && !e.closest("[title]"))
+    .map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(" ")[0]} “${e.textContent.trim().slice(0, 50)}”`);
+
+/** A tablet and a desk, besides the phones. */
+const WIDE = [[768, 1024], [1440, 810]];
+
+export async function worstChecks(browser, base, out, only = Object.keys(LIVES), sizes = [...SIZES, ...WIDE]) {
+  const report = {};
+  for (const name of only) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }),
+      { page, errs, se } = await life(ctx, base, true),
+      problems = new Set(),
+      short = new Set();
+    let looked = 0;
+    const shot = (what) => page.screenshot({ path: join(out, `worst-${name}-${what}.png`) }),
+      look = async (label, picture = label) => {
+        await page.waitForTimeout(420); // the HUD looks at the world a few times a second, and may have something new to slide in
+        for (const [width, height] of sizes) {
+          await page.setViewportSize({ width, height });
+          await page.waitForTimeout(60);
+          looked++;
+          for (const b of [...(await se(audit)), ...(await se(misread))]) problems.add(`${label} at ${width}×${height}: ${b}`);
+          for (const b of await se(cutShort)) short.add(`${label} at ${width}×${height}: ${b}`);
+        }
+        await page.setViewportSize({ width: 390, height: 844 });
+        await shot(picture);
+      };
+    // the change is made again before every look: a day in this life moves on, and its worst moment should not
+    const again = () => se(LIVES[name]);
+    await again();
+    await page.waitForTimeout(500);
+    await look("street");
+    for (const tab of TABS) {
+      await again();
+      await se((t) => window.__se.open("journal", t), tab);
+      await look(`notebook: ${tab}`, `book-${tab}`);
+    }
+    for (const c of ["pause", "help", "saves", "map", "over", ...COUNTERS.map((c) => `svc:${c}`)]) {
+      await again();
+      if (await se((n) => window.__se.open(n), c)) await look(c, c.replace(":", "-"));
+    }
+    // the page of time, a day that is let go by, and whatever stops it first
+    for (const leaf of ["gec", "duzen", "ajanda"]) {
+      await again();
+      if (await se((l) => window.__se.open("zaman", l), leaf)) await look(`time: ${leaf}`, `zaman-${leaf}`);
+    }
+    await again();
+    await se(() => window.__se.open("zaman", "gec"));
+    if (await page.locator('#panel [data-t="gec:hafta"]').isEnabled()) {
+      await page.locator('#panel [data-t="gec:hafta"]').tap();
+      await page.waitForSelector("#panel > .gecis.dur, #panel > .gecis.bitti, #panel > .fight, #panel > .intro", { timeout: 90000 });
+      await look("days going by, and what stopped them", "gecis");
+      if (await page.locator('#panel [data-t="surdur"]').count()) {
+        await page.locator('#panel [data-t="surdur"]').first().tap();
+        await page.waitForTimeout(150);
+        if (await page.locator('#panel [data-t="dur"]').count()) await page.locator('#panel [data-t="dur"]').tap({ timeout: 4000 }).catch(() => 0);
+        await page.waitForSelector("#panel > .gecis.dur, #panel > .gecis.bitti, #panel > .fight, #panel > .intro", { timeout: 90000 });
+        await look("the story of them", "gecis-son");
+      }
+      await page.keyboard.press("Escape");
+    }
+    for (const app of PAGES) {
+      await again();
+      await se((a) => window.__se.phone(a, a === "bende" ? "1" : ""), app);
+      await look(`telephone: ${app}`, `phone-${app}`);
+    }
+    for (const [verb, arg] of [["konu", "muzeyyen"], ["kisi", "nuri"], ["adam", "baris"], ["bolge", "carsi"], ["ilanbak", "7100"], ["mal", "7200"], ["mal", "7201"]]) {
+      await again();
+      await se(([v, a]) => window.__se.phone(v, a), [verb, arg]);
+      await look(`telephone: ${verb} ${arg}`, `phone-${verb}-${arg}`);
+    }
+    // this life shown to others: the card and its film are drawn with the same name and the same sums
+    await again();
+    await se(() => window.__se.open("pause"));
+    await page.locator('#panel [data-a="share"]').first().tap();
+    await page.waitForSelector(".sheet.send img", { timeout: 20000 });
+    await look("the share sheet", "send");
+    await page.keyboard.press("Escape");
+    await se(() => window.__se.open("pause"));
+    await page.keyboard.press("Escape");
+    // somebody to talk to: the landlady about the rent, and a neighbour
+    for (const id of ["muzeyyen", "nuri"]) {
+      await again();
+      if (!(await se((q) => window.__se.talk(q), id))) continue;
+      await page.waitForSelector("#talk:not([hidden])");
+      await page.waitForTimeout(2500);
+      await look(`talking to ${id}`, `talk-${id}`);
+      await page.locator('#talk-opts [data-opt="bye"]').tap();
+      await page.waitForSelector("#talk", { state: "hidden" });
+    }
+    // and a fight, blow by blow
+    await again();
+    await se(() => window.__se.fight({ name: "Rıhtımın Eski Kabadayısı Kürekçi Şaban", skill: 3 }));
+    await page.waitForTimeout(900);
+    await look("a fight", "fight");
+    report[name] = { looked, problems: [...problems], short: [...short], errs: [...new Set(errs)] };
+    await ctx.close();
+  }
+  return report;
+}
+/** The same, for the bot: any problem at all is a failure. A few very different sizes are enough there. */
+export async function worstMust(browser, base, out) {
+  const r = await worstChecks(browser, base, out, undefined, [[320, 568], [667, 375], [1440, 810]]);
+  for (const [name, q] of Object.entries(r)) {
+    assert.deepEqual(q.problems, [], `${name}, ${q.problems.length} things in ${q.looked} looks: ${q.problems.slice(0, 5).join(" | ")}`);
+    assert.deepEqual(q.errs, [], `${name}: ${q.errs.join(" | ")}`);
+  }
+  return Object.fromEntries(Object.entries(r).map(([k, q]) => [k, q.looked]));
+}

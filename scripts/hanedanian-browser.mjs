@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
 import { decodeSave, encodeSave } from "../public/games/hanedanian/save.js";
-import { createGame, PLAYER } from "../public/games/hanedanian/engine.js";
+import { createGame, dispatch, nextChore, optionsOf, PLAYER } from "../public/games/hanedanian/engine.js";
 import { runCampaign } from "./hanedanian-campaign-probe.mjs";
 import { GAME, SAVE_DB, JOURNAL, ready, drawn, settle, startHouse, resume, exportState, manualSave, importText, placeOf, tapPlace, endYear, layout, targets } from "./hanedanian-page.mjs";
 
@@ -326,6 +326,22 @@ try {
       for (const il of s.ils) if (!il.owner) Object.assign(il, { owner: PLAYER, order: 95 });
       return s;
     };
+    // The last decision of a year ends in a death while somebody is still idle at home.
+    const fever = () => {
+      for (let n = 0; n < 60; n++) {
+        const s = createGame({ seed: `TL-FEVER-${n}`, difficulty: "easy" });
+        for (let step = 0; step < 400 && !s.result; step++) {
+          const [next, more] = s.pending;
+          if (next?.id === "hasta_cocuk" && !more) {
+            const after = structuredClone(s);
+            dispatch(after, { type: "choose", option: "hekim" });
+            if (after.people[next.ctx.a].died && nextChore(after)) return s;
+          }
+          dispatch(s, next ? { type: "choose", option: optionsOf(s, next).find((o) => o.ok).id } : { type: "endYear" });
+        }
+      }
+      return assert.fail("no such moment in sixty campaigns");
+    };
     const watch = () =>
       page.evaluate(() => {
         const map = window.hanedanianMap,
@@ -412,6 +428,15 @@ try {
         assert.ok(tokens >= 28, `${tokens} votes travel`);
       }
       await over("Kurultai", false);
+
+      // A window that waits for a scene is answered too: settle() must not walk past it.
+      await load(fever());
+      const date = () => page.locator("#topbar .date b").innerText().then(parseFloat),
+        then = await date();
+      await settle(page);
+      await page.locator('[data-action="chores"]').click();
+      await page.locator("#end-year").click();
+      assert.equal(await date(), then + 1, "the year ends after a death");
       if (!still) {
         // Nobody waits: three years follow one another as fast as a finger taps.
         const quiet = createGame({ seed: "TL-FAST", difficulty: "easy" });

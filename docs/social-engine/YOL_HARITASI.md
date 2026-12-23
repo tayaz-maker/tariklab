@@ -1,0 +1,412 @@
+# SOCIAL ENGINE: yol haritası
+
+**Yeni sohbet önce bunu okur.** Oyunun nereye gittiği, bugün ne olduğu, ne eksik olduğu ve sıradaki iş burada yazar.
+Her işin ayrıntısı [PAKETLER.md](PAKETLER.md)'de, kodun nasıl çalıştığı [HANDOFF.md](HANDOFF.md)'dedir. Çelişirlerse: yön için bu
+belge, teknik gerçek için kod ve HANDOFF geçerlidir. Son güncelleme: 23 Aralık 2026.
+
+İşaretler: **[Karar]** sahibinin sözüdür, değiştirilmez. **[Öneri]** geliştiricinin tasarımıdır; daha iyisi varsa
+gerekçesiyle değiştirilir ve buraya yazılır.
+
+## 0. Bir bakışta
+
+**Oyun:** Gerçekçi bir Türkiye hayat simülasyonu RPG'si. GTA 6, Racon Manager, TC SIM, TC SIM: Boardworld, The Sims, Sanalika ve
+ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
+**Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
+
+> **Şu an neredeyiz (23 Aralık 2026):** **D1 bitti ve canlıda** (PR #511): günlük düzen, "yarına / haftaya / aya geç", ajanda, geçen sürenin
+> hikâyesi. Sıradaki iş **D2 Kariyer**. Yarım kalmış dal yoktur; D2'ye main'den yeni dal açarak başla.
+
+| Paket | Ne | Durum | 12. bölümdeki satırları |
+|---|---|---|---|
+| Aşama 0 | Büyük yükseltme (A–H) | **Bitti, canlıda** | hazır 51 mekanik |
+| D1 | Zaman ve düzen, ajanda | **Bitti, canlıda** | 2 var |
+| **D2** | Kariyer | **Sırada** | 1 yarım, 3 yok |
+| D3 | Eğitim ve askerlik | Başlamadı | 2 yok |
+| D4 | Esnaflık ve mülk | Başlamadı | 2 yarım, 2 yok |
+| D5 | Aile ve kuşak | Başlamadı | 1 yarım, 6 yok |
+| D6 | Yıllar, zam, fatura, bayram | Başlamadı | 4 yok |
+| D7 | Suçun devamı | Başlamadı | 4 yarım, 6 yok |
+| D8 | Çevre ve ün | Başlamadı | 3 yarım, 3 yok |
+| D9 | Beden ve boş zaman | Başlamadı | 1 yarım, 3 yok |
+| D10 | "Daramcık tamam" kapısı | Başlamadı | |
+| W1–W3 | İkinci mahalle, taşınma, uzaktan mülk | Kapı açılınca | 4 yok |
+| W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | |
+
+**Sayıyla:** listedeki 99 mekaniğin 53'ü çalışıyor, 12'si yarım, 34'ü yok. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+
+### Yeni sohbet nasıl başlar
+
+1. Bu belgenin **0. ve 1. bölümünü** oku. Sırada hangi paket var, buradan gör; başka işe atlama.
+2. [PAKETLER.md](PAKETLER.md)'nin **0. bölümünü ve yalnız o paketin bölümünü** oku: kurallar, sayılar, bakılacak kod, kanıt orada.
+3. [HANDOFF.md](HANDOFF.md)'nin 0–5. bölümlerini oku: kod nasıl çalışıyor, nasıl denenir, nasıl yayınlanır.
+4. `git fetch` yap; `git log origin/main -15 -- src/games/social-engine docs/social-engine` ile yazılanın doğru olduğunu, `git branch -r | grep
+   social-engine` ile yarım kalmış bir dal olup olmadığını denetle. Yarım dal varsa **oradan sürdür**, baştan yazma.
+5. Oyunu masaüstünde ve 390×700 telefonda aç, yarım saat oyna. Sonra koda dokun.
+6. İşi bitirince bu bölümü ve durum tablolarını **aynı PR'da** güncelle.
+
+**Hangi belge ne işe yarar?** Bu üçü yeter: *YOL_HARITASI* yön ve sıra, *PAKETLER* her işin ayrıntısı, *HANDOFF* kod. BALANCE ölçüm tablosudur.
+GAME_DESIGN, SOCIETY_ENGINE, TECHNICAL_SPEC ve ACCEPTANCE_TESTS ilk sürümün belgeleridir; bunlarla çelişirse bu üçü geçerlidir.
+
+## 1. Oyun nedir
+
+Gerçekçi bir **Türkiye hayat simülasyonu RPG'si**. Daramcık'ta bir odada, cebinde birkaç yüz lirayla başlarsın. Çalışır,
+okur, âşık olur, borca girer, dükkân açar, suça bulaşır, taşınırsın. İstersen bütün ömrün Daramcık'ta geçer, istersen
+Ankara'da memur, İzmir'de kafe sahibi, Ümraniye'de atölyeci olursun. Dünya sana uymaz, sen dünyada yer açarsın.
+
+### Sahibinin kararları
+
+- **[Karar]** Asıl hedef gerçekçi Türkiye simülasyonudur. Yön TC SIM ve TC SIM: Boardworld'e kayar (23 Aralık 2026).
+- **[Karar]** Oyun GTA 6, Racon Manager, TC SIM, Boardworld, The Sims, Sanalika ve ADDICTED'ın **harmanıdır**: onlardan ayrı bir şey olmaya
+  çalışmaz, hepsinin mekaniğini tek hayatta birleştirir. Ağırlık TC SIM ile Boardworld'dedir. Mekanik ve fikir alınır; hiçbir oyunun adı,
+  resmi, metni ya da haritası kopyalanmaz.
+- **[Karar]** **Önce Daramcık kusursuz.** Bütün mekanikler Daramcık haritasında eksiksiz çalışmadan dünya büyümez.
+- **[Karar]** Daramcık, İstanbul Kadıköy'ün **hayalî bir mahallesidir** ve oyunun başlangıcıdır.
+- **[Karar]** Oyun başladıktan sonra oyuncu başka ilçeye ya da şehre taşınabilir; birçok şehirde ev, konut, mal, mülk alabilir.
+- **[Karar]** Tamamen serbest ama **mantıklı** bir RPG. Her şey yapılabilir, her şeyin yeri, süresi, bedeli ve sonucu vardır.
+- **[Karar]** Oyun **2017'de** başlar. 1980'ler ya da 1999 gibi başka başlangıç yılları dünya tamamlanınca düşünülür.
+- **[Karar]** Görünüm aynı kalır: piksel sanatı, düz üstten, neon. Sahibi bu biçimi beğeniyor; ara geliştirmeler olabilir, yön değişmez.
+- **[Karar]** Haritalar da bu yöne göre kurulur: Türkiye → şehir → ilçe → mahalle (6. bölüm).
+- **[Karar]** Canlı yapay zekâ yok; oyun içi akıllı sistem var. 18+ sınırları HANDOFF.md 1. bölümdedir.
+
+> **Eskiyen kural:** GAME_DESIGN.md "gerçek yer adı yoktur" der. Yeni yönle değişti: **şehir ve ilçe adları gerçek**, mahalle,
+> sokak, dükkân ve insanlar **kurgudur**. Gerçek marka, gerçek kişi ve gerçek parti yine yoktur. [Öneri]
+
+## 2. Bugün oyunda ne var
+
+Yükseltmenin son koduna bakılarak yazıldı (23 Aralık 2026; sayılar E–H birleşirken yeniden sayıldı). "Bulunamadı", kod
+taramasında izi çıkmadı demektir; işe başlarken bir kez daha doğrula.
+
+| Alan | Durum | Nerede, ne var | Eksik |
+|---|---|---|---|
+| Karakter, nitelik, yetenek, çanta | Var | `rpg.ts`: 6 nitelik, 10 huy, 6×3 ağaç | |
+| Konuşma, ilişki, hafıza, dedikodu | Var | `memory.ts`, `gossip.ts`, `aims.ts`, `group.ts` | |
+| Hikâyeler | Var | `story.ts`, `tales.ts`: 11 hikâye zinciri | Daramcık dışına uzanan hikâye |
+| Telefon | Var | `phone.ts`: arama, mesaj, buluşma ve misafir, iş, banka, harita, dolandırıcı, mahalle grubu | Sosyal akış (profil, takipçi) bulunamadı |
+| Araç | Kısmen | `wheels.ts`: sürme, yakıt, sigorta, ehliyet, çevirme, çalma | Araçlı kovalamaca bulunamadı; uzun yol |
+| Ev içi | Var | `house.ts`: 14 eşya, yerleştirme, rahatlık, misafir, hırsız | |
+| Kiralık ve satılık | Kısmen | `life.ts`: 5 kiralık, 13 satılık, konut kredisi, kiraya verme; yedi adlı apartman sokağın arkasında görünür (`map.ts: REAR`) | Eski üç daire, dükkân, ofis ve arsanın haritada yeri yok |
+| Kıyafet | Var | `wear.ts`: 16 parça; tarz zara, ada ve kışa işler; suçtan sonra kılık değiştirme | |
+| Tayfa ve bölge | Var | `crew.ts`, `turf.ts`: 4 bölge, 2 rakip, 11 işe alınabilir kişi | |
+| Suç ve adalet | Kısmen | `crime.ts`, `fight.ts`: tanık, delil, dava, ceza | Planlı büyük iş; cezaevi günleri özet geçiyor |
+| Gece, kumar, alışkanlık | Kısmen | `night.ts`, `vice.ts`, `gamble.ts` | ADDICTED'ın iç sesi ve akşam yüzleşmesi |
+| Banka, piyasa, borç, icra | Var | `finance.ts`, `market.ts` | |
+| İkinci el ticaret | Var | `trade.ts`: Elden, onarım, pazarlık | |
+| İşletme | Kısmen | `life.ts: TRADES`: 5 iş türü, akşam kasası, vergi | İçine girilen dükkân, eleman, stok bulunamadı |
+| Çalışma | Kısmen | Emanet, paket, kurye, nakliye, saatlik vardiya | Kadrolu iş, terfi, sigorta, emeklilik bulunamadı |
+| Eğitim | Kısmen | Ehliyet kursu, kitap | Lise, üniversite, meslek kursu, diploma bulunamadı |
+| Askerlik | Yok | | Bulunamadı |
+| Aşk, evlilik, boşanma | Var | `life.ts`: flört, nikâh, huzur, nafaka | |
+| Çocuk ve kuşak | Kısmen | Çocuk doğar, masrafı işler | Büyümesi, okulu, onunla devam etmek; anne baba |
+| Sağlık | Kısmen | Hastane, eczane, grip, soğuk | Sağlık güvencesi, uzun hastalık, yaşlanmanın etkisi |
+| Mahalle siyaseti | Kısmen | Muhtar, dernek, nüfuz | Muhtarlık seçimi |
+| Hayvan | Kısmen | Sokak kedileri | Sahiplenmek |
+| Yıllar ve enflasyon | Kısmen | Piyasa ve emlak endeksi oynar | Ücret ve fiyatların yıldan yıla artışı |
+| Zamanı ilerletme | Var | `routine.ts` günlük düzen, `pass.ts` geçirme ve durma, `diary.ts` hikâye, `ui/time.ts` ekran | D2 gelince düzene "işim" seçeneği |
+| Ajanda ve söz | Var | `agenda.ts`: söz, saat önerme, erteleme, iptal, gelmeme, çakışma uyarısı | Birlikte dışarı çıkma (D9) |
+| Dünya | Kısmen | Tek harita, üç mahalle | Başka ilçe ve şehir yok |
+| Ses, fotoğraf, kart, GIF | Var | `audio.ts`, `share.ts`, `gif.ts`, `send.ts` | |
+| Denge | Var | `lives.ts`, BALANCE.md: 5 yol ve "yalnız zaman geçirme" × 200 tohum × 180 gün; GitHub'da elle başlatılan ölçüm | Kariyer ve esnaf yolları (D2, D4) |
+| Kayıt | Var | `save.ts`, `keep.ts`: sürüm 9, 10 ve 11 açılır; dolu, kapalı ve bozuk depo; dosyaya alma, dosyadan açma | |
+| Telefon ekranı ve tarayıcılar | Var | `phone.mjs` (8 boy), `worst.mjs` (en kötü veri), `tour.mjs` (WebKit, Firefox, Chromium) | Gerçek iPhone'da elle tur |
+| Dil | Türkçe | | İngilizce, Lehçe |
+
+**Ölçüler:** harita 120×36 karo, 25 bina (8'ine girilir), 49 komşu. Yeni kayıt 65 KB. Bir oyun günü gerçek zamanda 24
+dakika; aynı günü ekransız hesaplamak bu makinede yaklaşık 0,3 saniye. Oyun betiği 808 KB. Denge:
+[BALANCE.md](BALANCE.md).
+
+## 3. Hangi oyundan ne alınıyor
+
+Aynı depodaki oyunların **kuralı ve verisi okunur, kodu taşınmaz**; Social Engine'in dakikalık, deterministik dünyasına göre
+yeniden yazılır.
+
+| İlham | Alınan | Depoda nereye bakılır |
+|---|---|---|
+| TC SIM | Kariyer, eğitim, askerlik, sigorta, aile, kuşak, yıl ekonomisi, ilçe katsayıları | `public/games/tc-sim/js/`: `catalog`, `education`, `askerlik`, `social-insurance`, `parenthood`, `lifetime`, `period-economy`, `locations`, `quarters`, `mortgage` |
+| Boardworld | Şehir, ilçe, yol süreleri, yerel iş piyasası, kurumlar, ajanda | `public/games/tc-sim-boardworld/`: `expansion-geography`, `expansion-economy`, `expansion-districts`, `expansion-institutions`, `calendar`, `masa/geo-*` |
+| Racon Manager | Adam, itibar, husumet, emlak, mahalle haritası | `public/games/racon/` |
+| ADDICTED | İç ses, akşam yüzleşmesi, yoksunluk takvimi, temiz gün | `src/games/addicted/src/` ve `docs/addicted/README.md` |
+| GTA tarzı | Serbest dolaşım, araç, aranma, planlı iş, farklı semt havası | Yalnız fikir |
+| The Sims tarzı | Ev kurma, ihtiyaç, ev halkı, kuşak | Yalnız fikir |
+| Sanalika tarzı | Tarz, ev gezme, sosyal çevre, ortak mekân | Yalnız fikir |
+
+## 4. Kapı: "Daramcık tamam" ne demek
+
+Dünya bu listenin **hepsi** işaretlenmeden büyümez.
+
+- [ ] 2. bölümdeki her satır ve 12. bölümde D paketlerine bağlı her mekanik "Var".
+- [ ] Her sistem para, zaman, itibar ya da ilişkiden en az ikisine bağlı. Yalnız menüden ibaret sistem yok.
+- [ ] Beş yaşam yolu (dürüst iş, ticaret, suç, kumar, karışık) ve yeni **kariyer** ile **esnaf** yolları 200 tohum × 180
+      günde dengeli; bir yol ikinciyi iki kattan fazla geçmiyor.
+- [ ] En az 30 tohum × 5 oyun yılı takılmadan, hatasız, sonsuz para olmadan akıyor.
+- [ ] Yeni oyuncu açıklama okumadan ilk günü bitiriyor (`eyes.mjs`).
+- [ ] Masaüstü ve telefonda her ekran geçiyor; Chromium, WebKit ve Firefox turu temiz (`tour.mjs`).
+- [ ] Sahibi oyunu kendi telefonunda oynayıp "Daramcık tamam" dedi.
+
+## 5. Aşamalar
+
+Her paket bir ya da iki PR'dır ve canlıya çıkar. **Ayrıntılı plan [PAKETLER.md](PAKETLER.md)'dedir;** eksiksizlik listesi 12. bölümdeki envanterdir. Sırayı bozma: sonraki paketler öncekine yaslanır.
+
+### Aşama 0: yükseltmeyi bitir (bitti)
+- [x] A telefon, B görüntü, C ilk on dakika, D his: canlıda.
+- [x] E derinlik, F denge, G paylaşım, H sağlamlık: tek PR ile canlıda. Aşama aşama ne yapıldığı HANDOFF.md 0. bölümdedir.
+
+### Aşama 1: Daramcık'ı tamamla [Öneri: paketler ve sıra]
+
+| Paket | İçerik | Kabul |
+|---|---|---|
+| **D1 Zaman ve düzen** ✓ | Günlük düzen kur (iş, yemek, uyku, spor); "yarına", "haftaya", "aya" geç. Önemli bir şey olunca durur: mesaj, baskın, fatura, hastalık, davet. Geçen günler gerçekten simüle edilir | Aynı tohumda elle oynanan ve geçilen hafta aynı kurallara uyar; bir hafta telefonda 5 saniyeden kısa; hiçbir önemli olay atlanmaz |
+| **D2 Kariyer** | Kadrolu iş: ilan, görüşme, deneme süresi, maaş günü, izin, terfi, kovulma, kıdem, sigorta günü, emeklilik. En az 8 iş, 3 meslek yolu | Kariyer yolu denge tablosunda; işini ihmal eden kovulur, iyi çalışan yükselir; her işin haritada yeri var |
+| **D3 Eğitim ve askerlik** | Açık lise, meslek kursu, üniversite; ders, sınav, diploma, harç. Askerlik: yoklama, tecil, sevk, dönüş | Diploma gerçekten iş açar; askerlik kariyeri, aşkı ve borcu etkiler; yaş ve cinsiyete göre mantıklı |
+| **D4 Esnaflık** | Dükkân haritada bir kapıdır: içine girilir, mal alınır, fiyat konur, eleman tutulur, komşular gerçekten alışveriş eder, zabıta gelir. Satılık mallar da haritadaki yerine kavuşur | Dükkânın cirosu gelen müşteriden çıkar; bırakılan dükkân batar; iki basışlık para döngüsü yok |
+| **D5 Aile ve kuşak** | Anne baba ve memleket, çocuğun büyümesi, okulu, huyu; yaşlanma; hayat bitince yetişkin çocukla devam | Üç kuşak art arda oynanır; miras, borç ve itibar mantıklı devrolur |
+| **D6 Yıllar** | Ücret, kira, fatura ve fiyat yıldan yıla artar; asgari ücret ve zam ayı; yılbaşı ve bayram | 2017–2025 fiyat düzeyi 7. bölümdeki tabloya uyar; hiçbir fiyat elle iki yerde yazılmaz |
+| **D7 Suçun devamı** | Hazırlıklı büyük iş (keşif, ekip, alet, kaçış), araçla kovalamaca, cezaevinde yaşanan günler | Suç hızlı ama bedelli kalır; 18+ sınırları aynı |
+| **D8 Çevre ve ün** | Sosyal akış ve ün, sır ve iyilik borcu, ev partisi, hayvan sahiplenme, bağımlılığın iç sesi ve temiz günler, muhtarlık seçimi | Her biri en az iki başka sistemi değiştirir |
+| **D9 Beden ve boş zaman** | Spor salonu, bedenin görünüşe yansıması, hobiler, birlikte dışarı çıkma, oyunlar ve turnuvalar | Hiçbiri yalnız menü değil: yeri, süresi, bedeli ve getirisi var |
+| **D10 Kusursuzluk** | 4. bölümdeki kapı listesi: denge, uzun ömür, üç tarayıcı, telefon, metin | Listenin hepsi işaretli |
+
+### Aşama 2: dünyanın iskeleti [Öneri]
+
+| Paket | İçerik | Kabul |
+|---|---|---|
+| **W1 Bölge altyapısı** | 6. bölümdeki yapı. Oyuncu için **hiçbir şey değişmez**; Daramcık yeni düzende ilk bölge olur | Eski ve yeni sürümde aynı tohumun 30 günü aynı; aynı noktadan görüntü piksel piksel aynı; eski kayıt açılır |
+| **W2 İlk yolculuk** | Kadıköy ilçe haritası ve ikinci oynanan mahalle. Yürüyerek, tramvayla, araçla geçiş | Geçiş 1,5 saniyeden kısa; iki mahallenin insanı ve olayları ayrı yaşar |
+| **W3 Taşınma ve mülk** | 7. bölümdeki kurallar: taşınma, birden çok ev, kiracı, uzaktan yönetim | Taşınan oyuncunun işi, davası, borcu ve ilişkisi mantıklı sonuç verir |
+
+### Aşama 3: İstanbul [Öneri]
+- **W4:** Üsküdar, Beşiktaş, Fatih, Ümraniye. Beş ilçede beş ayrı geçim: kültür, iskele, ofis, çarşı, sanayi.
+- **W5:** Kalan on ilçe, ikişer ikişer.
+
+### Aşama 4: Türkiye [Öneri]
+- **W6 Ankara**, sonra **W7 İzmir**: önce merkez ilçe, sonra diğerleri. Otogar, tren, uçak, uzun yol.
+- **W8:** Diğer şehirler. Önerilen sıra: Bursa, Antalya, Adana, Trabzon, Gaziantep, Eskişehir. Sahibi değiştirebilir.
+
+## 6. Dünya nasıl kurulur
+
+### Dört kat harita [Öneri]
+
+| Kat | Oyuncu ne görür | Ne yapar |
+|---|---|---|
+| Türkiye | Şehirler | Otobüs, tren, uçak, araç; şehirler arası taşınma |
+| Şehir | Gerçek ilçeler | İlçeye gitme, kira ve iş karşılaştırma |
+| İlçe | Oynanan mahalleler ve kapıları | Mahalle seçme, emlak bakma |
+| **Mahalle** | Bugünkü oyun ekranı | Yürüme, yaşama, her şey |
+
+Her ilçede en az bir **oynanan mahalle** olur ve adı kurgudur. Gerçek ilçenin tamamı karo karo çizilmez.
+
+### İlçeler
+Boardworld'deki 31 ilçe temel alınır: **İstanbul 15** (Kadıköy, Beşiktaş, Şişli, Üsküdar, Ümraniye, Fatih, Beyoğlu, Bakırköy,
+Ataşehir, Maltepe, Kartal, Pendik, Sarıyer, Eyüpsultan, Beylikdüzü), **Ankara 8** (Çankaya, Altındağ, Keçiören, Yenimahalle, Mamak,
+Etimesgut, Sincan, Gölbaşı), **İzmir 8** (Konak, Karşıyaka, Bornova, Buca, Bayraklı, Balçova, Karabağlar, Gaziemir).
+Yol süreleri de oradan başlar: Kadıköy–Üsküdar 25, Kadıköy–Ataşehir 30, Üsküdar–Beşiktaş 35 dakika, şehirler arası 6 saat.
+İlçe ve şehir haritasının çizimi için `masa/geo-*.mjs` kullanılabilir. O veri OpenStreetMap'tendir (ODbL): kaynak yazısı
+oyunda görünür, varlık kaydına işlenir.
+
+### Bir mahalle en az neyi taşır
+Kopyala yapıştır mahalle yapılmaz. Her yeni mahallede:
+- 60–120 × 36 karo, en az 12 bina, en az 4 girilen mekân, en az 18 komşu (her biri isim, huy, iş, kendi lafı).
+- **Kendi imzası:** bir meydan ya da yapı, bir ses, bir renk havası, yılda bir gün, başka yerde olmayan bir geçim.
+- En az 3 yerel iş, 3 kiralık, 2 satılık ev, 1 satılık dükkân; en az 1 hikâye zinciri (3 sahne).
+- Polis, tayfa ve esnaf düzeni Daramcık'tan **farklı**.
+
+### Teknik yapı [Öneri]
+Bugünkü engel: `world/map.ts` tek ve sabit bir harita (`W`, `H`, `BUILDINGS`, `SPOTS`, `PROPS`) ve onlarca dosya onu
+doğrudan okuyor. `World` içinde "neredeyim" bilgisi yok. W1 bunu çözer:
+
+```ts
+type AreaDef = { id: string; city: string; district: string; name: string; w: number; h: number;
+  build(): AreaMap;            // karo, bina, yer, eşya; bugün map.ts'te olan her şey
+  people: PersonDef[]; services: Service[]; gates: Gate[]; mood: Mood };
+// World'e eklenenler
+place: { area: string };                    // oyuncu nerede
+areas: Record<string, AreaState>;           // uyuyan mahallelerin özeti
+```
+
+- Daramcık'ın kadrosu ve sözleri TC SIM ile Boardworld'deki ortak Daramcık paketine de gider (`scripts/daramcik-lines-build.mjs`).
+  Kadro değişince `daramcik-pack.test.mjs` de geçmelidir.
+- Aynı anda **tek mahalle** dakika dakika yaşar. Diğerleri uyur; günde bir kez özetle ilerler (kira, iş, haber, ilişki).
+- Uyuyan mahalleye dönünce aradaki günler kurallarla kapanır; oyuncunun tanıdıkları kaybolmaz.
+- Her mahallenin **kendi zar akışı** olur. Bir yere gitmek başka yerin gününü değiştirmez.
+- Rakam yerine kimlik saklanır: evler, dükkânlar ve kapılar `alan/id` biçiminde (`daramcik/marti`).
+- Her mahalle ayrı dosyaya derlenir, gidilince iner. Sesler yalnız `app-*` içinde kalır (`silence.test.mjs`).
+- Kayıt sürümü artar; 9 ve sonrası `bringForward` ile açılmaya devam eder.
+
+| Bütçe | Sınır |
+|---|---|
+| Açılışta inen betik | 900 KB |
+| Bir mahallenin dosyası | 80 KB |
+| Kayıt (10 yıl, 5 mahalle) | 1 MB |
+| Mahalle geçişi | 1,5 saniye, 4 kat yavaş işlemcide 3 saniye |
+| Kare süresi | Bugünkünden kötü değil |
+
+## 7. Ekonomi, taşınma, mülk
+
+### Fiyatın tek formülü [Öneri]
+`fiyat = 2017 taban fiyatı × ilçe katsayısı × yıl katsayısı × konfor`. Emlakta buna endeks eklenir. Sayı tek yerde durur.
+
+**Yıl katsayısı** (yıllık ortalama tüketici fiyatı, 2017 = 1; Dünya Bankası FP.CPI.TOTL, TC SIM `period-economy.js`):
+
+| 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1,00 | 1,16 | 1,34 | 1,50 | 1,80 | 3,10 | 4,77 | 7,56 | 10,20 |
+
+2025'ten sonrasını oyunun kendi modeli yürütür. 1999–2025 net asgari ücret çizelgesi kaynağıyla TC SIM'de vardır
+(`js/period-economy.js`). Kira tavanı ve vergi gibi diğer gerçek sayılar D6'da **resmî kaynaktan bakılıp
+kaynağıyla** yazılır; akıldan yazılmaz.
+
+**İlçe katsayısı** (Kadıköy = 1; TC SIM `locations.js`'teki oyun katsayılarından çevrildi, gerçek piyasa ölçümü değildir):
+
+| Şehir | İlçe | Kira | Satın alma | Geçim |
+|---|---|---:|---:|---:|
+| İstanbul | Kadıköy | 1,00 | 1,00 | 1,00 |
+| İstanbul | Şişli | 1,12 | 1,09 | 1,05 |
+| İstanbul | Beşiktaş | 1,09 | 1,12 | 1,02 |
+| İstanbul | Beyoğlu | 0,94 | 0,87 | 0,98 |
+| İstanbul | Üsküdar | 0,85 | 0,86 | 0,91 |
+| İstanbul | Ümraniye | 0,79 | 0,79 | 0,92 |
+| İstanbul | Fatih | 0,78 | 0,77 | 0,89 |
+| Ankara | Çankaya | 0,81 | 0,91 | 0,89 |
+| Ankara | Yenimahalle | 0,65 | 0,62 | 0,83 |
+| Ankara | Keçiören | 0,61 | 0,60 | 0,82 |
+| Ankara | Etimesgut | 0,58 | 0,58 | 0,81 |
+| Ankara | Mamak | 0,55 | 0,55 | 0,79 |
+| İzmir | Konak | 0,77 | 0,75 | 0,91 |
+| İzmir | Karşıyaka | 0,90 | 0,95 | 0,97 |
+| İzmir | Bornova | 0,69 | 0,70 | 0,86 |
+| İzmir | Buca | 0,60 | 0,59 | 0,82 |
+| İzmir | Balçova | 0,78 | 0,82 | 0,90 |
+
+Tabloda olmayan ilçeler açılırken aynı ölçekle belirlenir.
+
+### Taşınınca ne olur [Öneri]
+
+| Seninle gelir | Geride kalır, sürer | Kopar ya da değişir |
+|---|---|---|
+| Para, borç, sicil, sabıka, nitelik, eş ve çocuk (razıysa), telefon, araç | Mülk, kiracı, ortaklık, açık dava, husumet | Yerel iş, bölge ve tayfa, dükkânla günlük bağ, mahalle itibarı |
+
+- Taşınma bir gün sürer; nakliye, depozito, komisyon ister. Eşyan kamyonla gelir, yerleştirirsin.
+- Eşin işi, çocuğun okulu, süren davan ve denetimli serbestliğin taşınmayı zorlaştırır ya da engeller.
+- Yeni yerde itibarın sıfırdan başlar ama ünün ve dosyan önden gider.
+- Eski dostlar arar, ziyarete gelir. Hiç aranmayan dostluk zamanla soğur.
+
+### Birçok şehirde mülk [Öneri]
+- Ev, dükkân, ofis ve arsa haritadaki **gerçek bir yerdir**. Alınan yere gidilir, girilir, döşenir, kiralanır, satılır.
+- Her mülkün aidatı, vergisi, bakımı ve kiracısı vardır. Uzaktaki dükkân müdür ister; müdür çalabilir.
+- Aynı anda tek yerde yaşarsın. İkinci ev rahatlık değil, masraf ve fırsattır.
+
+## 8. Değişmez kurallar (özet; tamamı HANDOFF.md 1. bölümde)
+
+- Tek adres: `tariklab.com/oyna/social-engine`. Ana sayfaya ve diğer oyunlara dokunulmaz.
+- Testler sahibinin açık onayı olmadan atlanmaz, kapatılmaz, gevşetilmez.
+- Bütün görseller kodla çizilir, sesler tarayıcıda üretilir. Resim, ses, font dosyası ve telifli varlık yok.
+- Kalite düşürülmez; hız gereksiz iş silinerek kazanılır.
+- Aynı tohum aynı sonucu verir. Eski kayıtlar (9 ve sonrası) açılır.
+- Masaüstü ve telefon birlikte biter. Biri eksikse iş bitmemiştir.
+
+## 9. Çalışma düzeni
+
+- Bir sohbet, bir aşama paketi. Aynı anda iki sohbet Social Engine'e dokunmaz.
+- Aynı depoda başka oyunların sohbetleri de çalışır. Birleştirmeden önce main alınır; başkasının testi ya da yayını iptal edilmez.
+- Pakete başlarken 12 sabit noktadan "önce" görüntüsü, bitince aynı noktalardan "sonra" görüntüsü alınır.
+- Denenmeyene "bitti" denmez. Gerçek iPhone'da bakılması gerekenler sahibine kısa liste olarak verilir.
+- Paket bitince: 0. bölümdeki "Şu an neredeyiz" ve paket tablosu, 2. bölümdeki tablo, 12. bölümdeki envanter, PAKETLER.md'deki kendi bölümü ve en
+  alttaki günlük güncellenir.
+
+## 10. Sahibinin karar vereceği konular
+
+Cevap gelene kadar parantezdeki varsayılanla ilerle.
+
+1. 2017'den sonraki yıllarda fiyatlar gerçek enflasyonla artsın mı? (Evet.)
+2. Salgın, deprem gibi gerçek felaketler oyunda olsun mu? (Hayır. Ekonomi etkisi yıl katsayısında zaten var.)
+3. İstanbul, Ankara ve İzmir'den sonra hangi şehirler, hangi sırayla? (5. bölümdeki sıra.)
+4. İngilizce ve Lehçe ne zaman? (Aşama 2 bitince.)
+5. Portal kartındaki "Prototip" yazısı kalksın mı? (Aşama 0 canlıya çıkınca sahibine sorulur.)
+
+## 11. Yeni sohbetin ilk mesajı
+
+```
+SOCIAL ENGINE'e devam. Repo: github.com/tayaz-maker/tariklab
+docs/social-engine/YOL_HARITASI.md 0. bölümü oku ve oradaki sırayı izle; sıradaki paketi yap.
+Tam yetkin var: tasarla, yaz, test et, PR aç, birleştir, canlıya çıkar. Testler atlanmaz.
+Başlamadan bana en fazla 8 satır yaz: sırada ne var, ne yapacaksın, nasıl kanıtlayacaksın. Onay bekleme, başla.
+```
+
+## 12. Mekanik envanteri
+
+"Bütün mekanikler" derken neyin kastedildiği burada tek tek yazar. Her satır bir pakete bağlıdır; **paket, kendi satırlarının
+hepsi "Var" olmadan bitmiş sayılmaz.** Durumlar 23 Aralık 2026'da kod taramasıyla çıkarıldı: "Yok", izi bulunamadı demektir.
+GTA 6 satırları oyunun 19 Kasım 2026 çıkışından sonraki listelerden alındı. Sims ve Sanalika satırları türün bilinen özelliklerinden
+yazıldı. Yalnız fikir alınır; ad, metin, resim ve harita alınmaz. Listede olmayan iyi bir fikir çıkarsa satır olarak eklenir.
+
+**Hazır olanlar (korunur, bozulmaz):** ihtiyaçlar, üst baş temizliği, kıyafet, ev yerleştirme, misafir, ev hırsızı, yemek pişirme,
+soba ve doğalgaz, flört, nikâh, boşanma, nafaka, dedikodu, komşu hafızası, komşunun kendi derdi, zarlı konuşma, hikâye zincirleri, telefon,
+mahalle grubu, ikinci el pazarlık, banka, kredi, konut kredisi, vadeli, hisse, tahvil, döviz, altın, icra, vergi, tanık, delil, dava,
+avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, okey, balık, hamam, halı saha, tramvay, araç sürme, ehliyet, çevirme.
+
+| Mekanik | İlham | Bugün | Paket |
+|---|---|---|---|
+| Günlük düzen kurma, haftayı ve ayı geçirme | TC SIM, Boardworld | **Var** | D1 |
+| Ajanda: söz verme, erteleme, karşı teklif, gelmeme | Boardworld | **Var** | D1 |
+| Meslekler ve basamakları (TC SIM'de 60'a yakın iş) | TC SIM | Yok | D2 |
+| İlan, görüşme, deneme süresi, terfi, kovulma, tazminat | TC SIM | Yok | D2 |
+| Sigorta günü, işsizlik, emeklilik | TC SIM | Yok | D2 |
+| Tanıdık aracılığıyla iş bulma | TC SIM | Kısmen | D2 |
+| Okul, kurs, sınav, diploma, harç | TC SIM | Yok | D3 |
+| Askerlik: yoklama, tecil, sevk, dönüş | TC SIM | Yok | D3 |
+| İçine girilen dükkân, stok, fiyat, eleman, reklam | Boardworld | Yok | D4 |
+| Mahalledeki arzın fiyatı ve seçenekleri değiştirmesi | Boardworld | Kısmen | D4 |
+| Mülkün haritada yeri; kiracı, bakım, arıza, tamir | TC SIM, Sims | Kısmen | D4 |
+| Ev tadilatı: duvar, zemin, oda | Sims | Yok | D4 |
+| Anne baba, kardeş, aile türü, memleket | TC SIM | Yok | D5 |
+| Çocuğun büyümesi, okulu, huyu; bakım yükü | TC SIM, Sims | Yok | D5 |
+| Eşin kendi işi, parası ve sırrı | TC SIM | Kısmen | D5 |
+| Ev arkadaşı | TC SIM, Sims | Yok | D5 |
+| Yaşlanma, uzun hastalık, tedavi, kontrol | TC SIM | Yok | D5 |
+| Miras ve yetişkin çocukla devam | TC SIM, Boardworld, Sims | Yok | D5 |
+| Komşuların evlenmesi, taşınması, ölmesi, yerine yenisinin gelmesi | Boardworld, Sims | Yok | D5 |
+| Yıllık zam, asgari ücret, fiyat artışı | TC SIM | Yok | D6 |
+| Elektrik, su, internet faturası; kredi kartı | TC SIM | Yok | D6 |
+| Bayram, Ramazan, yılbaşı, doğum günü, düğün, cenaze | Türkiye | Yok | D6 |
+| Kripto (dönemi gelince) | TC SIM | Yok | D6 |
+| Hazırlıklı büyük iş: keşif, yaklaşma, temas, tepki, kaçış, iz; iş sırasında emir | Racon, GTA 6 | Yok | D7 |
+| Araçla kovalamaca, polisten saklanma | GTA 6 | Yok | D7 |
+| Çalıntı aracı boyatma, plaka değiştirme, parçacıya satma | GTA 6 | Yok | D7 |
+| Suç unvanı ve basamak töreni | Racon, GTA 6 | Kısmen (racon puanı) | D7 |
+| Adamın yaralanması, içeri düşmesi, askere gitmesi, izni | Racon | Kısmen | D7 |
+| Rakiple masa, ittifak, bozulan söz | Racon | Kısmen (iki haftalık barış) | D7 |
+| Kara parayı aklama; rehinci ve tefeci | Racon | Yok | D7 |
+| Örgüte girme, yükselme, ayrılıp temiz hayata dönme | Boardworld | Kısmen (Cemo'nun hikâyesi) | D7 |
+| Cezaevinde yaşanan günler | Racon | Yok | D7 |
+| Arkadaşını yanına alıp gezme ve iş yapma | GTA 6 | Yok | D7 |
+| Sosyal akış, paylaşım, takipçi, canlı yayın, ün | GTA 6, Sanalika | Yok | D8 |
+| Sır, iyilik borcu, söz tutma | TC SIM | Kısmen | D8 |
+| Bağımlılığın iç sesi, akşam yüzleşmesi, temiz gün, destek | ADDICTED | Yok | D8 |
+| Ev partisi, ev gezdirme, tarz yarışması | Sanalika, Sims | Kısmen (misafir) | D8 |
+| Hayvan sahiplenme ve bakımı | Sims, TC SIM | Yok | D8 |
+| Muhtarlık seçimi, dernek, belediye | Boardworld | Kısmen | D8 |
+| Spor salonu; kilo, kas ve uykunun görünüşe yansıması | GTA 6, Sims | Kısmen (idman) | D9 |
+| Hobi ve el becerisi: müzik, resim, tamir, bahçe | Sims | Yok | D9 |
+| Birlikte dışarı çıkma: yemek, sinema, konser | GTA 6, Sims | Yok | D9 |
+| Bilardo, basketbol, turnuva, sokak yarışı, yüzme, piknik | GTA 6, Sanalika | Yok | D9 |
+| Bölgeye göre ayrı aranma ve ün | GTA 6, Boardworld | Yok | W3 |
+| Taksi, dolmuş, vapurla karşıya geçme | GTA 6, Türkiye | Yok | W2 |
+| Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
+| Başka ilçeye ve şehre taşınma, uzaktan mülk | TC SIM, Boardworld | Yok | W3 |
+| Başka yıldan başlama (1980'ler, 1999) | TC SIM | Yok | Dünya tamamlanınca |
+
+Eski ilhamlar da geçerlidir: Sleeping Dogs'un sokak havası ve Bully'nin sosyal grupları. Karşılığı bugün tayfa, dedikodu ve hafıza
+sistemleridir; okul grupları D3'e, semt havası W4'e girer.
+
+## 13. Günlük
+
+- **23 Aralık 2026:** D1 bitti (PR #511). Karakter kurulan düzeni kendi yaşar; gün, hafta ve ay gerçekten simüle edilerek geçer, önemli bir
+  şey olunca durur ve nedenini söyler. 200 hayatta atlanan olay yok; hafta 4 kat yavaş işlemcide 2–3,5 sn, ay 9–14,5 sn. Yalnız zaman
+  geçiren, elle dürüst oynayanın gerisinde kalır (BALANCE.md).
+- **23 Aralık 2026:** Sahibi yönü yineledi: oyun ilham aldığı oyunların harmanıdır, önce Daramcık eksiksiz, sonra ilçeler ve şehirler. Bütün
+  paketlerin ayrıntılı planı PAKETLER.md'ye yazıldı; bu belgenin başına tek bakışlık durum eklendi.
+- **23 Aralık 2026:** Yedi adlı apartman canlıda (PR #508): görünür, satın alınır, içine taşınılır.
+- **23 Aralık 2026:** Aşama 0 kapandı: E–H tek PR'da birleşti. Oyun baştan sona elle oynandı, çıkanlar düzeltildi (HANDOFF.md, "Baştan sona
+  oynama turu"); beş yol 200 tohum × 180 günde ölçüldü (BALANCE.md).
+- **23 Aralık 2026:** Sahibi kararı: oyun 2017'de başlar, diğer başlangıç yılları dünya tamamlanınca.
+- **23 Aralık 2026:** Mekanik envanteri eklendi (12. bölüm); D paketleri dokuzdan ona çıktı.
+- **23 Aralık 2026:** Belge açıldı. Yön Türkiye simülasyonuna çevrildi; Daramcık, Kadıköy'ün hayalî mahallesi ve başlangıç yeri oldu.

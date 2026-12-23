@@ -1,0 +1,240 @@
+// The telephone and the road, used the way a hand uses them: run by bot.mjs. Every page of the telephone is measured at
+// every size of phone; a message is answered from the banner it arrives in; a job is taken and shows up as the next
+// thing to do; a scooter is hired, mounted, driven by a tap and by the keys, sounded and left at the kerb.
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { SIZES, audit } from "./phone.mjs";
+
+const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "ajanda"];
+
+/** A life past its first morning, in a page of its own. */
+export async function life(ctx, base, touch) {
+  const page = await ctx.newPage(),
+    errs = [];
+  page.on("pageerror", (e) => errs.push(String(e.message)));
+  page.on("console", (m) => m.type() === "error" && !/favicon|404/.test(m.text()) && errs.push(m.text()));
+  await page.goto(`${base}?qa=1`);
+  await page.waitForFunction(() => window.__se);
+  const hit = (q) => (touch ? page.tap(q) : page.click(q));
+  await hit("#new");
+  await page.fill("#name", "Yolcu");
+  await hit("#quick");
+  await page.waitForFunction(() => window.__se.world());
+  // past the first morning, into a working day with a few friends
+  await page.evaluate(() => {
+    const w = window.__se.world(),
+      p = w.player;
+    p.opening.at = "";
+    w.convo = null;
+    window.__se.skipTo(660);
+    w.convo = null;
+    p.hunger = 10;
+    p.energy = 95;
+    p.done.adim = 1;
+    p.x = 33.5;
+    p.y = 22.5;
+    p.money = 900;
+    p.fin.bank = 12345678.9;
+    for (const [id, r] of [["cemil", 70], ["nuri", 40], ["cansu", 20], ["muzeyyen", 12]]) {
+      w.npcs.find((n) => n.id === id).rel.player = r;
+      if (!p.phone.who.includes(id)) p.phone.who.push(id);
+    }
+  });
+  await page.waitForTimeout(400);
+  return { page, errs, hit, se: (fn, arg) => page.evaluate(fn, arg) };
+}
+const message = (from, text, more = {}) => {
+  const w = window.__se.world(),
+    ph = w.player.phone;
+  ph.msgs.push({ id: ph.next++, from, m: window.__se.minute(), text, kind: "bilgi", ...more });
+};
+
+export async function roadChecks(browser, base, out) {
+  const report = {};
+  // ---- a phone in the hand ----
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }),
+      { page, errs, se } = await life(ctx, base, true),
+      problems = [];
+    let looked = 0;
+    const look = async (label) => {
+      await page.waitForTimeout(260);
+      for (const [width, height] of SIZES) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(60);
+        looked++;
+        for (const b of await se(audit)) problems.push(`${label} at ${width}×${height}: ${b}`);
+        // nothing on the screen covers a thing a thumb is meant for
+        for (const b of await se(() => {
+          const ids = ["#prompt", "#horn", "#dash", "#stick .ring", ".keys", "#ping", "#goal", "#mini-open"].map((q) => [q, document.querySelector(q)]).filter(([, e]) => e && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden");
+          const bad = [];
+          for (let i = 0; i < ids.length; i++)
+            for (let j = i + 1; j < ids.length; j++) {
+              const a = ids[i][1].getBoundingClientRect(),
+                c = ids[j][1].getBoundingClientRect(),
+                w = Math.min(a.right, c.right) - Math.max(a.left, c.left),
+                h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
+              if (w > 4 && h > 4) bad.push(`${ids[i][0]} and ${ids[j][0]} overlap by ${Math.round(w)}×${Math.round(h)}`);
+            }
+          return document.querySelector("#panel").hidden ? bad : [];
+        })) problems.push(`${label} at ${width}×${height}: ${b}`);
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+    };
+    // the telephone, full of everything it can hold
+    await se(() => {
+      const w = window.__se.world(),
+        p = w.player,
+        m = window.__se.minute(),
+        ph = p.phone;
+      p.cars.push({ id: 71, k: "motor", x: 36, y: 23, a: 0, v: 0, fuel: 0.4, cond: 55, col: 2, how: "own", tax: m + 9000, sale: { ask: 6400, since: m } }, { id: 72, k: "panelvan", x: 90, y: 11.5, a: 0, v: 0, fuel: 0, cond: 5, col: 4, how: "own", tax: 0 });
+      ph.ious.push({ who: "cemil", v: 150, due: m + 4000 }, { who: "nuri", v: -80, due: m + 9000 });
+      ph.meets.push({ who: "nuri", m: m + 120, place: "Karabatak Çay Ocağı", x: 11.5, y: 16.5, st: "soz" });
+      ph.seen.cansu = m + 500;
+      p.fin.loan = null;
+      ph.offers.push({ id: 5001, kind: "kurye", from: "is", what: "3 teslimat · ciltli kitaplar", pay: 41.5, need: "teker", stops: [{ x: 17.5, y: 10.2, name: "Sahaf Pasajı" }, { x: 88.5, y: 9.5, name: "Lale Apartmanı" }, { x: 60.5, y: 9.5, name: "Rüzgâr Apartmanı" }], at: 0, mins: 70, due: 0, until: m + 100 }, { id: 5002, kind: "tasima", from: "is", what: "buzdolabı ve çamaşır makinesi · Poyraz Apartmanı → Selvi Apartmanı", pay: 60, need: "araba", stops: [{ x: 8, y: 9, name: "a" }, { x: 90, y: 9, name: "b" }], at: 0, mins: 150, due: 0, until: m + 100 });
+    });
+    await se(message.toString().replace(/^/, "window.__msg = "));
+    await se(() => {
+      window.__msg("cansu", "ya sence kedi sahibini mi seçer sahibi kediyi mi", { kind: "selam", ref: "genc:2", opts: [{ id: "0", label: "Kedi seçer" }, { id: "1", label: "Bu saatte bunu mu düşünüyorsun" }], until: 1e9 });
+    });
+    // it knocks at the top of the street, and one tap answers it
+    await page.waitForSelector("#ping:not([hidden])", { timeout: 5000 });
+    await look("a message arriving");
+    await page.waitForSelector("#ping:not([hidden])", { timeout: 5000 });
+    assert.equal(await page.textContent("#tel-badge"), "1");
+    await page.tap("#ping");
+    await page.waitForSelector(".phone .ph-act.reply");
+    await look("telephone: a conversation");
+    await page.screenshot({ path: join(out, "phone-message.png") });
+    await page.locator(".ph-act.reply").first().tap();
+    assert.equal(await page.textContent(".ph-bub.me p"), "Kedi seçer");
+    assert.match(await page.locator(".ph-bub.them p").last().textContent(), /DOĞRU CEVAP/);
+    await page.waitForSelector("#tel-badge", { state: "hidden", timeout: 2000 }); // read is read
+    for (const app of PAGES) {
+      await se((a) => window.__se.phone(a), app);
+      await look(`telephone: ${app}`);
+    }
+    await se(() => window.__se.phone("home"));
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: join(out, "phone-home.png") });
+    await se(() => window.__se.phone("kisi", "nuri"));
+    await look("telephone: a contact");
+    for (let k = 0; k < 40 && !(await page.locator("#ph-face").count()); k++) {
+      await page.locator('[data-ph="ara:nuri"]').tap();
+      await page.waitForTimeout(90);
+    }
+    assert.equal(await page.locator("#ph-face").count(), 1, "he picks up in the end");
+    await page.waitForTimeout(500);
+    await look("telephone: a call");
+    await page.screenshot({ path: join(out, "phone-call.png") });
+    await page.locator(".ph-choice button").first().tap();
+    assert.match(await page.textContent(".ph-says"), /\S/);
+    await page.locator(".ph-choice .hang").tap();
+    // a job taken here is the next thing to do out there
+    await se(() => window.__se.phone("is"));
+    await page.tap('[data-ph="al:5001"]');
+    await page.waitForTimeout(800); // the card outside slides in with the new task
+    await look("telephone: a job in hand");
+    await page.tap('.ph-nav [data-ph="kapa"]');
+    assert.equal(await page.locator("#panel").isHidden(), true);
+    await page.waitForTimeout(400);
+    assert.match(await page.textContent("#goal"), /Paketi al: Sahaf Pasajı/);
+    assert.deepEqual(problems, [], `the telephone fits every phone (${looked} looks)`);
+
+    // ---- a scooter hired over the counter, and away on it ----
+    await se(() => {
+      const p = window.__se.world().player;
+      p.cars = [];
+      p.phone.gig = null;
+      p.phone.offers = [];
+      const s = window.__se.world();
+      s.weather = { kind: "clear", from: 0, to: 0 };
+      p.x = 34.9;
+      p.y = 25.3;
+    });
+    await page.waitForFunction(() => window.__se.target()?.id === "kiralik", null, { timeout: 5000 });
+    await page.tap("#prompt");
+    await page.tap('[data-svc="kirala:scooter"]');
+    await page.locator('.svc [data-a="close"], #panel .x').first().tap();
+    const mine = await se(() => {
+      const w = window.__se.world(),
+        c = w.player.cars[0];
+      w.npcs.forEach((n) => (n.hidden = "away"));
+      Object.assign(c, { x: 31.5, y: 20.5, a: 0 });
+      w.player.x = 30.4;
+      w.player.y = 20.5;
+      return { how: c.how, money: w.player.money };
+    });
+    assert.deepEqual(mine, { how: "rent", money: 860 });
+    await page.waitForFunction(() => window.__se.target()?.kind === "wheels");
+    await page.waitForTimeout(200);
+    await page.tap("#prompt");
+    await page.waitForFunction(() => window.__se.world().player.on !== null);
+    await look("in the saddle");
+    assert.deepEqual(problems, [], "the dash, the horn and the stick keep out of each other's way");
+    await page.waitForTimeout(600); // the window has just been six sizes: let the camera come to rest before aiming at the ground
+    const to = await se(() => window.__se.toScreen(35.5, 18.5));
+    await page.touchscreen.tap(to[0], to[1]);
+    await page.waitForTimeout(700);
+    assert.ok(Number(await page.textContent("#dash-v")) > 8, "a tap on the square drives there");
+    await page.screenshot({ path: join(out, "phone-ride.png") });
+    await page.waitForFunction(() => {
+      const p = window.__se.world().player;
+      return Math.hypot(p.x - 35.5, p.y - 18.5) < 2 && p.cars[0].v < 0.4;
+    }, null, { timeout: 8000 });
+    await page.tap("#horn");
+    assert.ok(await se(() => window.__se.world().player.phone.f.horn > 0), "and it has a horn");
+    await page.waitForFunction(() => window.__se.target()?.kind === "off");
+    await page.waitForTimeout(200);
+    await page.tap("#prompt");
+    await page.waitForFunction(() => window.__se.world().player.on === null);
+    await page.waitForSelector("#dash", { state: "hidden", timeout: 2000 });
+    assert.deepEqual([...errs, ...(await se(() => window.__se.errors()))], [], "no errors on the road");
+    report.looks = looked;
+    await ctx.close();
+  }
+  // ---- a keyboard ----
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 810 } }),
+      { page, errs, se } = await life(ctx, base, false);
+    await page.keyboard.press("KeyT");
+    await page.waitForSelector(".phone");
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: join(out, "desk-phone.png") });
+    await page.keyboard.press("KeyT");
+    await page.waitForSelector(".phone", { state: "detached" });
+    assert.equal(await page.locator("#panel").isHidden(), true, `T opens it and T puts it away (${(await page.textContent("#panel")).slice(0, 80)})`);
+    await se(() => {
+      const w = window.__se.world(),
+        p = w.player;
+      window.__se.skipTo(1290);
+      w.convo = null;
+      w.npcs.forEach((n) => (n.hidden = "away"));
+      window.__se.rain(true);
+      p.licence = { st: 3, at: 0 };
+      p.cars.push({ id: 9, k: "motor", x: 27, y: 12.4, a: 0, v: 0, fuel: 0.9, cond: 90, col: 0, how: "own", tax: 1e9 });
+      p.x = 26;
+      p.y = 12.4;
+      p.hunger = 10;
+      p.energy = 95;
+    });
+    await page.waitForFunction(() => window.__se.target()?.kind === "wheels");
+    await page.keyboard.press("KeyE");
+    await page.waitForFunction(() => window.__se.world().player.on === 9);
+    await page.keyboard.down("KeyD");
+    await page.waitForFunction(() => window.__se.world().player.x > 32, null, { timeout: 8000 });
+    const far = await se(() => window.__se.world().player.x);
+    await page.screenshot({ path: join(out, "desk-ride.png") });
+    await page.keyboard.up("KeyD");
+    await page.keyboard.press("Space");
+    assert.ok(await se(() => window.__se.world().player.phone.f.horn > 0));
+    await page.waitForFunction(() => window.__se.world().player.cars[0].v === 0, null, { timeout: 8000 });
+    await page.keyboard.press("KeyE");
+    await page.waitForFunction(() => window.__se.world().player.on === null);
+    assert.deepEqual([...errs, ...(await se(() => window.__se.errors()))], []);
+    report.rode = Number((far - 27).toFixed(1));
+    await ctx.close();
+  }
+  return report;
+}

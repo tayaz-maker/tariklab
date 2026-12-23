@@ -1,11 +1,13 @@
-import { buildingById, comfortOf, homeOfTier } from "../world/map.ts";
+import { REAR, buildingById, homeName, homeOfTier } from "../world/map.ts";
+import { homeComfort, packUp } from "./house.ts";
 import type { Love, Npc, Property, World } from "../core/types.ts";
 import { rint, rnd } from "../core/rng.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { pct, r2, tl } from "../core/money.ts";
+import { dative, genitive, locative } from "../core/suffix.ts";
 import type { Group, View } from "./finance.ts";
 import { instalmentOf, mortgageLeft, netWorth } from "./finance.ts";
-import { bump } from "./stats.ts";
+import { bump, inch } from "./stats.ts";
 import { hold } from "./vice.ts";
 import { FAITHS } from "../world/people.ts";
 import { heatAct, heatGroup } from "./winter.ts";
@@ -23,10 +25,20 @@ export const RENTALS = [
   // added later, so last in the list; its comfort is the sea-view 2+1's (map.ts: comfortOf)
   { label: "Selvili'de 2+1 · Lale Apartmanı", rent: 1450 },
 ];
-export const SALES: Record<string, { label: string; price: number; kind: string; tier?: number }> = {
+type Sale = { label: string; price: number; kind: string; tier?: number; /** What Nevzat has to say about it as he hands over the deed. */ say?: string };
+/** A flat in one of the blocks behind the street (map.ts: REAR). */
+const rear = (id: string, rooms: string, price: number, say: string): Record<string, Sale> => ({ [id]: { label: `${REAR[id].name} · ${rooms}`, price, kind: "daire", tier: REAR[id].tier, say } });
+export const SALES: Record<string, Sale> = {
   daire1: { label: "1+1 daire", price: 285000, kind: "daire", tier: 1 },
   daire2: { label: "2+1 daire", price: 460000, kind: "daire", tier: 2 },
   daire3: { label: "3+1 daire", price: 690000, kind: "daire", tier: 3 },
+  ...rear("otuzbirler", "1+1", 310000, "\"Kapı numarası da 31,\" dedi Nevzat; tapuyu yüzüne bakmadan uzattı."),
+  ...rear("gotalti", "bodrum", 215000, "\"Kot altı yazsak kimse gelmiyordu,\" dedi Nevzat. \"Böyle yazdık, herkes arıyor.\""),
+  ...rear("domalan", "2+1", 445000, "\"Domalan bir mantardır, toprağın altından çıkar,\" dedi Nevzat. Bunu iki kere söyledi."),
+  ...rear("daliyarak", "2+1", 470000, "\"Eski sahibi dalgıçmış, denize dalıyarak kazanmış,\" dedi Nevzat. Kendisi de inanmıyor."),
+  ...rear("dolluk", "3+1", 675000, "\"Bahçesi bereketli diye koymuşlar adını,\" dedi Nevzat. \"Kargocuya hecelersin.\""),
+  ...rear("yarakli", "2+1", 365000, "\"Yarak eski dilde silahtır, yaraklı da silahlı,\" dedi Nevzat. \"Tapuda gülen olursa böyle anlat.\""),
+  ...rear("yarakalti", "2+1", 340000, "\"Değirmenaltı oluyor da bu niye olmasın, demiş müteahhit,\" dedi Nevzat."),
   dukkan: { label: "Cadde üstü dükkân", price: 520000, kind: "dukkan" },
   ofis: { label: "Han katında ofis", price: 310000, kind: "ofis" },
   arsa: { label: "Şile'de arsa", price: 95000, kind: "arsa" },
@@ -61,6 +73,7 @@ function estateAct(w: World, id: string): string {
     if (p.rent.owed) return "Önce eski ev sahibine borcunu kapat; referans soruyorlar.";
     // a deposit and the agent's fee: one month's rent each
     if (!pay(w, r.rent * 2)) return `Depozito ve komisyon ${tl(r.rent * 2)} tutuyor.`;
+    packUp(w);
     p.home = { kind: "kira", tier: Number(arg), rent: r.rent, prop: null };
     bump(p, "moral", Number(arg) >= 2 ? 6 : 1);
     return `${r.label} tutuldu: ${buildingById(homeOfTier(Number(arg))).name}. Aylık kira ${tl(r.rent)}; depozito ve komisyon olarak ${tl(r.rent * 2)} ödedin. Anahtar sende, eşyaların taşındı.`;
@@ -86,17 +99,21 @@ function estateAct(w: World, id: string): string {
     p.props.push({ id: arg, kind: s.kind, label: s.label, base: s.price, paid: price, let: false });
     bump(p, "itibar", 4);
     bump(p, "moral", 8);
-    w.feed.push({ m, text: `${p.name} tapu dairesinden çıkmış: ${s.label.toLocaleLowerCase("tr")} almış diyorlar.` });
-    return verb === "al" ? `Tapu senin: ${s.label}, ${tl(price)}. Harç ve komisyon ${tl(fees)}.` : `Tapu senin, ipoteği bankanın: ${s.label}. Taksit ${tl(p.fin.mortgage!.instalment)}, ${MORTGAGE_MONTHS} ay.`;
+    const what = REAR[arg] ? `${REAR[arg].name}'ndan ${s.label.split(" · ")[1]} daire` : s.label.toLocaleLowerCase("tr"),
+      told = s.say ? ` ${s.say}` : "";
+    w.feed.push({ m, text: `${p.name} tapu dairesinden çıkmış: ${what} almış diyorlar.` });
+    return (verb === "al" ? `Tapu senin: ${s.label}, ${tl(price)}. Harç ve komisyon ${tl(fees)}.` : `Tapu senin, ipoteği bankanın: ${s.label}. Taksit ${tl(p.fin.mortgage!.instalment)}, ${MORTGAGE_MONTHS} ay.`) + told;
   }
   const own = p.props.find((x) => x.id === arg);
   if (!own) return "O mülk senin değil.";
   if (verb === "otur") {
     if (own.kind !== "daire") return "Orada oturulmaz.";
     own.let = false;
+    packUp(w);
     p.home = { kind: "mulk", tier: SALES[arg].tier ?? 1, rent: 0, prop: arg };
     bump(p, "moral", 6);
-    return `Kendi evine taşındın: ${own.label}, ${buildingById(homeOfTier(SALES[arg].tier ?? 1)).name}. Artık kira ödemiyorsun.`;
+    const front = buildingById(homeOfTier(p.home.tier)).name;
+    return `Kendi evine taşındın: ${REAR[arg] ? `${own.label}. Arka sırada; girişi ${front}'nın kapısından` : `${own.label}, ${homeName(p.home)}`}. Artık kira ödemiyorsun.`;
   }
   if (verb === "kirala") {
     if (own.kind === "arsa") return "Arsaya kiracı bulunmaz.";
@@ -160,7 +177,7 @@ function faithAct(w: World, id: string, amount: number): string {
     if (p.money < amount) return `Cebinde ${tl(p.money)} var.`;
     p.money = r2(p.money - amount);
     bump(p, "maneviyat", Math.min(3, 0.4 + amount / 60));
-    bump(p, "itibar", Math.min(2.5, amount / 120));
+    inch(p, "itibar", Math.min(2.5, amount / 120), 85);
     bump(p, "moral", Math.min(2, amount / 100));
     return `${tl(amount)} verdin. Kimse görmedi; sen biliyorsun.`;
   }
@@ -344,7 +361,7 @@ function endMarriage(w: World, m: number): void {
   Object.assign(l, { who: null, stage: 0, divorce: null, wantKids: false, expecting: 0, caught: false, huzur: 70 });
   bump(p, "moral", -12);
   bump(p, "itibar", d.fault ? -5 : -1);
-  w.feed.push({ m, text: `${p.name} ile ${ex.title} boşandı.${d.fault ? " Mahkeme kusuru " + p.name + "'de buldu." : ""}` });
+  w.feed.push({ m, text: `${p.name} ile ${ex.title} boşandı.${d.fault ? ` Mahkeme kusuru ${locative(p.name)} buldu.` : ""}` });
   w.toast = { text: `Boşandınız. Mal paylaşımı ${tl(share)}${damages ? `, tazminat ${tl(damages)}` : ""}${l.nafaka ? `; aylık nafaka ${tl(l.nafaka)}` : ""}.`, tick: w.tick };
 }
 
@@ -424,7 +441,7 @@ export function lifeMinute(w: World, m: number): void {
     if (rnd(w) < 0.004) {
       const sum = rint(w, 20, 120) * 1000;
       p.fin.bank = r2(p.fin.bank + sum);
-      w.feed.push({ m, text: `${p.name}'e memleketten miras kalmış.` });
+      w.feed.push({ m, text: `${dative(p.name)} memleketten miras kalmış.` });
       w.toast = { text: `Memleketteki bir büyüğün vefat etmiş. Veraset ilamı çıktı; payına ${tl(sum)} düştü, hesabına yattı.`, tick: w.tick };
     }
     const b = p.biz;
@@ -447,7 +464,7 @@ export function lifeMinute(w: World, m: number): void {
           else p.fin.icra = { debt, since: m, stage: 1 };
           bump(p, "itibar", -8);
           bump(p, "moral", -15);
-          w.feed.push({ m, text: `${p.name}'in işi batmış; kepenk indi, alacaklılar kapıda.` });
+          w.feed.push({ m, text: `${genitive(p.name)} işi batmış; kepenk indi, alacaklılar kapıda.` });
           w.toast = { text: `İş battı. Kalan ${tl(debt)} borç icraya düştü.`, tick: w.tick };
         }
       } else b.red = 0;
@@ -468,12 +485,12 @@ export function lifeMinute(w: World, m: number): void {
     b.cash = r2(b.cash + gain);
     b.month = r2(b.month + gain);
     b.total = r2(b.total + gain);
-    bump(p, "itibar", 0.02);
+    inch(p, "itibar", 0.02, 75);
   }
   if (l.stage === 4 && tod === hm(23)) {
     // a marriage is kept up daily: a word, a roof, a sober head
     const spouse = w.npcs.find((x) => x.id === l.who)!;
-    l.huzur = Math.max(0, Math.min(100, l.huzur + (p.met[spouse.id]?.day === dayOf(m) ? 0.4 : -0.15) - (p.body.alkol >= 50 ? 1 : 0) - (p.fin.icra ? 0.5 : 0) + comfortOf(p.home.tier) * 0.05));
+    l.huzur = Math.max(0, Math.min(100, l.huzur + (p.met[spouse.id]?.day === dayOf(m) ? 0.4 : -0.15) - (p.body.alkol >= 50 ? 1 : 0) - (p.fin.icra ? 0.5 : 0) + homeComfort(p) * 0.05));
     bump(p, "moral", l.huzur >= 60 ? 0.6 : l.huzur < 30 ? -0.8 : 0);
     if (l.wantKids && !l.expecting && l.huzur >= 50 && rnd(w) < 0.02) {
       l.expecting = m + 270 * DAY;
@@ -491,7 +508,7 @@ export function lifeMinute(w: World, m: number): void {
     l.wantKids = false;
     bump(p, "moral", 14);
     bump(p, "itibar", 1.5);
-    w.feed.push({ m, text: `${p.name}'in bir çocuğu olmuş; adını ${name} koymuşlar.` });
+    w.feed.push({ m, text: `${genitive(p.name)} bir çocuğu olmuş; adını ${name} koymuşlar.` });
     w.toast = { text: `${name} dünyaya geldi. Hayırlı olsun.`, tick: w.tick };
   }
   if (l.divorce && m >= l.divorce.until) endMarriage(w, m);
@@ -570,7 +587,7 @@ export function lifeView(w: World, svc: string): View {
         ...(l.expecting ? [["Bebek", `${dateText(l.expecting)} dolaylarında`] as [string, string]] : []),
         ...(l.divorce ? [["Boşanma davası", `${l.divorce.contested ? "çekişmeli" : "anlaşmalı"} · ${dateText(l.divorce.until)}`] as [string, string]] : []),
         ...(l.nafaka ? [["Aylık nafaka", tl(l.nafaka)] as [string, string]] : []),
-        ["Mülk", p.props.length ? p.props.map((x) => x.label).join(", ") : "yok"],
+        ["Mülk", [...new Set(p.props.map((x) => x.label))].map((label) => [label, p.props.filter((x) => x.label === label).length] as const).map(([label, n]) => (n > 1 ? `${label} (${n} tane)` : label)).join(", ") || "yok"],
         ["İş", p.biz ? TRADES[p.biz.kind].label : "yok"],
       ],
       groups: [heatGroup(w, m), { title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],
@@ -582,7 +599,7 @@ export function lifeView(w: World, svc: string): View {
     const groups: Group[] = [
       { title: "Kiralık", note: "Taşınırken bir kira depozito, bir kira komisyon ödenir. Ev büyüdükçe uykun, keyfin ve yuvan düzelir.", lines: RENTALS.map((r, i): [string, string] => [r.label + (p.home.kind === "kira" && p.home.tier === i ? " · oturduğun" : ""), `${tl(r.rent)}/ay`]), actions: RENTALS.map((r, i) => ({ id: `tasin:${i}`, label: `${r.label} tut`, off: p.home.kind === "kira" && p.home.tier === i ? "buradasın" : undefined })) },
       {
-        title: "Satılık", note: `Tapu harcı ve komisyon yüzde 4. Konut kredisi: dörtte bir peşin, ${MORTGAGE_MONTHS} ay, aylık ${pct(MORTGAGE_RATE * 100, 2)}; üç taksit gecikirse banka evi satar.`,
+        title: "Satılık", note: `Tapu harcı ve komisyon yüzde 4. Konut kredisi: dörtte bir peşin, ${MORTGAGE_MONTHS} ay, aylık ${pct(MORTGAGE_RATE * 100, 2)}; üç taksit gecikirse banka evi satar. Arka sıradaki apartmanların adı kendi kapısında yazar, girişi öndeki apartmandandır.`,
         lines: Object.keys(SALES).map((k): [string, string] => [SALES[k].label, `${tl(Math.round((SALES[k].price * idx) / 500) * 500)} · kredili taksit ${tl(instalmentMortgage(SALES[k].price * idx))}`]),
         actions: Object.keys(SALES).filter((k) => !p.props.some((x) => x.id === k)).flatMap((k) => [{ id: `al:${k}`, label: `${SALES[k].label} · peşin` }, ...(SALES[k].kind === "arsa" ? [] : [{ id: `kredi:${k}`, label: `${SALES[k].label} · krediyle`, off: p.fin.mortgage ? "kredin var" : undefined }])]),
       },

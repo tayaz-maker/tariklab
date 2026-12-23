@@ -73,7 +73,8 @@ test("six people of ADDICTED and Daramcık live in the neighbourhood and each ca
     assert.ok(PEOPLE.some((p) => p.id === id), `${id} is a resident`);
     assert.ok(w.npcs.some((n) => n.id === id), `${id} is in the world`);
   }
-  assert.deepEqual([...STORY_PEOPLE].sort(), ["cemo", "deniz", "hasan", "kaan", "nuri", "sedat"]);
+  // the six who moved in with the stories, and five who were always there and turned out to have one
+  assert.deepEqual([...STORY_PEOPLE].sort(), ["cansu", "cemo", "deniz", "emre", "feride", "hasan", "kaan", "nuri", "sedat", "songul", "yildiz"]);
   // Nuri amca's story is open from the start; Hasan abi waits until the player has a reason to come
   assert.ok(dueScene(w, w.npcs.find((n) => n.id === "nuri")!));
   assert.equal(dueScene(w, w.npcs.find((n) => n.id === "hasan")!), null);
@@ -165,7 +166,10 @@ test("Kaan: opened up and introduced to Hasan abi, he comes through clean; Thurs
   // the meeting is on Thursday evenings at the muhtarlık
   p.body.dep.sigara = 40;
   assert.match(serviceAct(w, "muhtar", "toplanti", 0), /perşembe/);
-  while (!(dowOf(minuteOf(w)) === MEETING.dow && minuteOf(w) % DAY >= hm(20, 15))) stepMany(w, 15 * TPM);
+  while (!(dowOf(minuteOf(w)) === MEETING.dow && minuteOf(w) % DAY >= hm(20, 15))) {
+    stepMany(w, 15 * TPM);
+    Object.assign(p, { hunger: 20, energy: 80 }); // the days in between are lived, not starved through
+  }
   const dep = p.body.dep.sigara;
   assert.match(serviceAct(w, "muhtar", "toplanti", 0), /sandalye/);
   assert.ok(p.body.dep.sigara < dep);
@@ -428,4 +432,95 @@ test("every scene can be reached and every choice leads to a scene or a written 
   // twenty-four scenes in six stories, with an ending line for every way a story can close
   const total = Object.values(ENDINGS).reduce((a, e) => a + Object.keys(e).length, 0);
   assert.ok(total >= 24, `${total} endings`);
+});
+
+test("the five later stories: what is done in one scene decides what can be said in the next, and what is left at the end", () => {
+  const live = (seed: number): World => {
+    const w = createWorld(seed, "Ece", undefined, true, START),
+      p = w.player;
+    for (const n of w.npcs) n.rel.player = Math.max(30, n.rel.player ?? 0);
+    p.money = 5000;
+    for (const k of Object.keys(p.rpg.attr) as (keyof typeof p.rpg.attr)[]) p.rpg.attr[k] = 10;
+    return w;
+  };
+  // Emre: money for the guitar, his mother in the front row
+  {
+    const w = live(61),
+      p = w.player;
+    scene(w, "emre", "borc");
+    assert.equal(p.money, 4400);
+    later(w, "emre", 16);
+    assert.ok(!offered(w, "emre").includes("canta"), "there is no bag if there was no Cemo");
+    scene(w, "emre", "hatice");
+    later(w, "emre", 16);
+    scene(w, "emre", "alkis");
+    assert.ok(["anne", "rihtim"].includes(p.story.emre.end));
+    const before = p.story.emre.f.odendi ?? 0;
+    p.sleepUntil = 0;
+    stepMany(w, 8 * DAY * TPM);
+    assert.ok((p.story.emre.f.odendi ?? 0) > before, "and he pays it off, twenty a week");
+  }
+  // Songül: half a napkin is a share, and a share is an envelope on Sundays
+  {
+    const w = live(62),
+      p = w.player;
+    scene(w, "songul", "ortak");
+    later(w, "songul", 16);
+    scene(w, "songul", "bulasik");
+    later(w, "songul", 16);
+    scene(w, "songul", "otur");
+    assert.equal(p.story.songul.end, "ortak");
+    const bank = p.fin.bank;
+    stepMany(w, 8 * DAY * TPM);
+    assert.ok(p.fin.bank > bank + 20);
+  }
+  // Cansu: a cat bought off the wall hangs in the flat
+  {
+    const w = live(63),
+      p = w.player;
+    scene(w, "cansu", "sergi");
+    later(w, "cansu", 16);
+    scene(w, "cansu", "cerceve");
+    later(w, "cansu", 16);
+    scene(w, "cansu", "al");
+    assert.ok(p.house.box.includes("sovale"));
+    assert.equal(p.story.cansu.end, "sergi");
+  }
+  // Feride Teyze: a trail in the doorway leads to a boy, not to a thief
+  {
+    const w = live(64),
+      p = w.player;
+    later(w, "feride", 11);
+    for (let k = 0; k < 5 && !dueScene(w, w.npcs.find((n) => n.id === "feride")!); k++) stepMany(w, DAY * TPM);
+    later(w, "feride", 11);
+    scene(w, "feride", "iz");
+    if (p.story.feride.f.iz) {
+      later(w, "feride", 11);
+      assert.ok(offered(w, "feride").includes("cocuk"));
+      scene(w, "feride", "cocuk");
+      later(w, "feride", 11);
+      assert.ok(offered(w, "feride").includes("oku"));
+      scene(w, "feride", "oku");
+      assert.equal(p.story.feride.end, "mektup");
+    }
+  }
+  // Yıldız Hanım: Necmi's book, and the quarter it is kept in
+  {
+    const w = live(65),
+      p = w.player;
+    p.law.racon = 20;
+    later(w, "yildiz", 22);
+    scene(w, "yildiz", "sor");
+    later(w, "yildiz", 22);
+    const kasa = p.money;
+    scene(w, "yildiz", "kabul");
+    assert.equal(p.money, kasa + 300);
+    assert.ok(w.rivals.keten.sulh > minuteOf(w) + 40 * DAY, "a bargain keeps his men at home");
+    later(w, "yildiz", 22);
+    assert.ok(!offered(w, "yildiz").includes("hesap"), "without the page there is nothing to add up");
+    scene(w, "yildiz", "ode");
+    later(w, "yildiz", 22);
+    scene(w, "yildiz", "dinle");
+    assert.equal(p.story.yildiz.end, "ozgur");
+  }
 });

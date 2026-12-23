@@ -1,11 +1,12 @@
 import { isWinter } from "../core/season.ts";
 import type { Act, Job, Npc, World } from "../core/types.ts";
 import { rnd, rint, pick } from "../core/rng.ts";
-import { DAY, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
+import { DAY, TPM, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
 import { SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } from "../world/map.ts";
 import { findPath } from "./path.ts";
 import { nextFerry } from "./ferry.ts";
 import { marketOpen } from "./selvili.ts";
+import { pass } from "./gossip.ts";
 import { TRAM_FARE, TRAM_LAP, TRAM_STOPS, nextRide, tramCar, tramRuns, tramStopAt, tramWait } from "./tram.ts";
 
 // Each resident runs the same small loop: when the current activity ends, pick the next
@@ -20,6 +21,22 @@ export const say = (w: World, m: number, text: string): void => {
   if (w.feed.length > 40) w.feed.shift();
 };
 
+/** Whoever is on their way somewhere. It is looked over once a minute, and again when somebody sets out in between and says
+ * so (`stir`): most of the neighbourhood is standing still at any moment, and need not be asked twenty times a minute. */
+let afoot: Npc[] = [],
+  afootIn: World | null = null;
+export const stir = (): void => void (afootIn = null);
+export function walkers(w: World): Npc[] {
+  if (afootIn !== w || w.tick % TPM === 1) {
+    afoot = w.npcs.filter((n) => n.pi < n.path.length && !n.hidden);
+    afootIn = w;
+  }
+  return afoot;
+}
+/** The places of each kind, in the order of the map. */
+const KIND: Record<string, string[]> = {};
+for (const id in SPOTS) (KIND[SPOTS[id].t] ??= []).push(id);
+
 const MEALS: [number, number, number][] = [
   [hm(6), hm(9, 45), 22],
   [hm(12), hm(14, 30), 30],
@@ -27,8 +44,20 @@ const MEALS: [number, number, number][] = [
 ];
 const mealSlot = (tod: number): number => MEALS.findIndex(([a, b]) => tod >= a && tod < b);
 
+/** What somebody is doing or means to do. Always the same four fields in the same order, whether there is anything in them
+ * or not: the browser keeps one shape of record for all of them, and a street of fifty people goes by in half the time. */
 const dur = (type: string, minutes: number, spot?: string): Act => ({ type, until: 0, data: minutes, spot });
-const till = (type: string, until: number, spot?: string): Act => ({ type, until, spot });
+export const till = (type: string, until: number, spot?: string): Act => ({ type, until, data: undefined, spot });
+/** The same for the people themselves: a place for everything that may ever be written about them. Nothing of it is saved
+ * while it is empty. */
+export const fitNpc = (n: Npc): Npc => ({
+  id: n.id, name: n.name, title: n.title, age: n.age, look: n.look, home: n.home,
+  job: n.job && { kind: n.job.kind, label: n.job.label, spot: n.job.spot, door: n.job.door, place: n.job.place, start: n.job.start, end: n.job.end, days: n.job.days, route: n.job.route, sells: n.job.sells, alt: n.job.alt },
+  wake: n.wake, bed: n.bed, hobbies: n.hobbies, social: n.social, x: n.x, y: n.y, fx: n.fx, fy: n.fy, hidden: n.hidden, path: n.path, pi: n.pi, speed: n.speed, ox: n.ox, oy: n.oy,
+  act: fitAct(n.act)!, goal: fitAct(n.goal), hunger: n.hunger, money: n.money, rel: n.rel, chatCd: n.chatCd, commuted: n.commuted, wp: n.wp, meals: n.meals, mealDay: n.mealDay, mealMask: n.mealMask,
+  aim: n.aim, tram: n.tram, deal: n.deal, custom: n.custom, rides: n.rides, dodge: n.dodge, mem: n.mem, knows: n.knows, flu: n.flu, fluSafe: n.fluSafe, hurt: n.hurt,
+});
+const fitAct = (a: Act | null): Act | null => a && { type: a.type, until: a.until, data: a.data, spot: a.spot };
 
 /** Give up whatever place they were holding or had claimed. */
 export function release(w: World, n: Npc): void {
@@ -83,7 +112,8 @@ function goTo(w: World, n: Npc, x: number, y: number, goal: Act, exact = false):
   n.path = path;
   n.pi = 0;
   n.goal = goal;
-  n.act = { type: "walk", until: 0 };
+  n.act = till("walk", 0);
+  stir();
   return true;
 }
 
@@ -120,7 +150,8 @@ function tramLeg(w: World, n: Npc, x: number, y: number, goal: Act, exact: boole
   n.path = path;
   n.pi = 0;
   n.goal = till("waitTram", ride.m0 + TRAM_LAP + 4);
-  n.act = { type: "walk", until: 0 };
+  n.act = till("walk", 0);
+  stir();
   return true;
 }
 
@@ -133,7 +164,7 @@ function tramStep(w: World, n: Npc, m: number): void {
       if (!ridesFree(n)) pay(w, n, "tramvay", TRAM_FARE);
       n.hidden = "tramvay";
       t.on = true;
-      n.act = { type: "ride", until: m + TRAM_LAP + 4 };
+      n.act = till("ride", m + TRAM_LAP + 4);
       return;
     }
     // the car never came (the last one had gone, or someone kept them talking): walk it after all
@@ -151,7 +182,7 @@ function finishTram(w: World, n: Npc, m: number, aboard: boolean): void {
     n.hidden = null;
   }
   n.tram = null;
-  if (!goTo(w, n, t.x, t.y, t.goal, t.exact)) n.act = { type: "idle", until: m + 2 };
+  if (!goTo(w, n, t.x, t.y, t.goal, t.exact)) n.act = till("idle", m + 2);
 }
 
 function goSpot(w: World, n: Npc, id: string, goal: Act): boolean {
@@ -166,15 +197,15 @@ function goHome(w: World, n: Npc, goal: Act): void {
     return;
   }
   const [x, y] = buildingById(n.home).res!;
-  if (!goTo(w, n, x + 0.5, y + 0.5, goal)) n.act = { type: "idle", until: 0 };
+  if (!goTo(w, n, x + 0.5, y + 0.5, goal)) n.act = till("idle", 0);
 }
 
 /** A free spot of a type; sociable people prefer the seat next to someone already there. */
 function freeSpot(w: World, n: Npc, type: string): string | null {
   const free: string[] = [],
     paired: string[] = [];
-  for (const id in SPOTS) {
-    if (SPOTS[id].t !== type || w.spots[id]) continue;
+  for (const id of KIND[type] ?? []) {
+    if (w.spots[id]) continue;
     free.push(id);
     const last = id[id.length - 1];
     const partner = last === "a" ? id.slice(0, -1) + "b" : last === "b" ? id.slice(0, -1) + "a" : "";
@@ -191,10 +222,10 @@ export function startAct(w: World, n: Npc, act: Act, m: number): void {
     n.goal = null;
     n.path = [];
     n.pi = 0;
-    n.act = { type: "idle", until: m };
+    n.act = till("idle", m);
     return;
   }
-  const a: Act = { type: act.type, until: act.data !== undefined && act.data >= 0 ? m + act.data : act.until, spot: act.spot };
+  const a = till(act.type, act.data !== undefined && act.data >= 0 ? m + act.data : act.until, act.spot);
   n.goal = null;
   n.path = [];
   n.pi = 0;
@@ -315,13 +346,13 @@ function goWork(w: World, n: Npc, m: number, left: number): void {
   const until = m + Math.min(left, 35 + rint(w, 0, 20));
   if (j.kind === "hidden") {
     if (n.hidden === j.place && n.act.type === "work") n.act.until = until;
-    else if (!goTo(w, n, j.door![0] + 0.5, j.door![1] + 0.5, till("workHidden", until))) n.act = { type: "idle", until: m + 5 };
+    else if (!goTo(w, n, j.door![0] + 0.5, j.door![1] + 0.5, till("workHidden", until))) n.act = till("idle", m + 5);
     return;
   }
   if (j.kind === "route") {
     const route = ROUTES[j.route!];
     const [x, y] = route[n.wp++ % route.length];
-    if (!goTo(w, n, x + 0.5, y + 0.5, dur(j.route === "sweep" ? "sweep" : "patrol", rint(w, 2, 5)))) n.act = { type: "idle", until: m + 3 };
+    if (!goTo(w, n, x + 0.5, y + 0.5, dur(j.route === "sweep" ? "sweep" : "patrol", rint(w, 2, 5)))) n.act = till("idle", m + 3);
     return;
   }
   if (j.kind === "waiter") {
@@ -329,7 +360,7 @@ function goWork(w: World, n: Npc, m: number, left: number): void {
       const id = `w.garson${rint(w, 0, 4)}`;
       if (!w.spots[id] && goSpot(w, n, id, dur("work", rint(w, 3, 8)))) return;
     }
-    n.act = { type: "idle", until: m + 3 };
+    n.act = till("idle", m + 3);
     return;
   }
   // vendors and the busker hold one station
@@ -341,7 +372,7 @@ function goWork(w: World, n: Npc, m: number, left: number): void {
     return;
   }
   if (w.spots[id] && w.spots[id] !== n.id) id = SPOTS[id + "2"] && !w.spots[id + "2"] ? id + "2" : "";
-  if (!id || !goSpot(w, n, id, till(type, until))) n.act = { type: "idle", until: m + 6 };
+  if (!id || !goSpot(w, n, id, till(type, until))) n.act = till("idle", m + 6);
 }
 
 function planLeisure(w: World, n: Npc, m: number): void {
@@ -417,7 +448,8 @@ function planLeisure(w: World, n: Npc, m: number): void {
 function planCommute(w: World, n: Npc, m: number): boolean {
   const j = n.job!,
     tod = todOf(m);
-  if (n.commuted === dayOf(m) || !(j.days & (1 << dowOf(m))) || tod >= j.start + 125) return false;
+  // (somebody still up after midnight has a night's sleep before the morning ferry, not a very long wait for it)
+  if (n.commuted === dayOf(m) || !(j.days & (1 << dowOf(m))) || tod >= j.start + 125 || tod < n.wake) return false;
   // their own ferry while it can still be caught, otherwise the next one
   const dock = tod <= j.start + 4 ? j.start : nextFerry(tod);
   if (dock < 0) return false;
@@ -425,7 +457,7 @@ function planCommute(w: World, n: Npc, m: number): boolean {
   if (wait > 34) {
     // too early for the pier: breakfast, a few more minutes at home, or head back there
     if (n.hunger >= 22 && !(n.mealMask & 1) && wait >= 58) planMeal(w, n, m);
-    else if (n.hidden === n.home) n.act = { type: "rest", until: m + wait - 32 };
+    else if (n.hidden === n.home) n.act = till("rest", m + wait - 32);
     else if (wait > 70) goHome(w, n, dur("rest", wait - 45));
     else return goPier(w, n, m, dock);
     return true;
@@ -450,6 +482,33 @@ export function joinGame(w: World, n: Npc, minutes: number): boolean {
   return !!s && goSpot(w, n, s, dur("play", minutes));
 }
 
+/** Called over by a friend: drop what can be dropped, take a free place of that kind and settle there. */
+export function callOver(w: World, n: Npc, spotType: string, act: string, minutes: number): boolean {
+  const busy = ["sleep", "work", "workHidden", "waitFerry", "ride"];
+  if (n.hidden === "away" || n.tram || w.convo?.npc === n.id || busy.includes(n.act.type) || busy.includes(n.goal?.type ?? "")) return false;
+  const s = freeSpot(w, n, spotType);
+  if (!s) return false;
+  release(w, n);
+  return goSpot(w, n, s, dur(act, minutes));
+}
+
+/** Asked round to somebody's flat: the same, but to the place kept for a guest there. */
+export function visitHome(w: World, n: Npc, home: string, minutes: number): boolean {
+  const busy = ["sleep", "work", "workHidden", "waitFerry", "ride"];
+  if (n.hidden === "away" || n.tram || w.convo?.npc === n.id || busy.includes(n.act.type) || busy.includes(n.goal?.type ?? "") || w.spots[`${home}.misafir`]) return false;
+  release(w, n);
+  return goSpot(w, n, `${home}.misafir`, dur("visit", minutes));
+}
+
+/** Sent to stand somewhere in the evening by whoever they work for: only if nothing of their own is in the way. */
+export function postAt(w: World, n: Npc, x: number, y: number, minutes: number): boolean {
+  const busy = ["sleep", "work", "workHidden", "waitFerry", "ride", "visit", "nobet"],
+    m = minuteOf(w);
+  if (n.hidden === "away" || n.tram || w.convo?.npc === n.id || busy.includes(n.act.type) || busy.includes(n.goal?.type ?? "") || (n.flu ?? 0) > m || (n.hurt ?? 0) > m || n.hunger >= 62) return false;
+  release(w, n);
+  return goTo(w, n, x, y, dur("nobet", minutes), true);
+}
+
 export function decide(w: World, n: Npc, m: number): void {
   release(w, n);
   const tod = todOf(m),
@@ -459,8 +518,8 @@ export function decide(w: World, n: Npc, m: number): void {
     n.mealMask = 0;
   }
   if (inWindow(tod, n.bed, n.wake)) return goHome(w, n, till("sleep", m + ((n.wake - tod + DAY) % DAY || DAY)));
-  // down with the flu: at home, in bed or at the table, until it passes
-  if ((n.flu ?? 0) > m) return goHome(w, n, n.hunger >= 45 ? dur("homeMeal", 20) : dur("rest", 60));
+  // down with the flu, or knocked down: at home, in bed or at the table, until it passes
+  if ((n.flu ?? 0) > m || (n.hurt ?? 0) > m) return goHome(w, n, n.hunger >= 45 ? dur("homeMeal", 20) : dur("rest", 60));
   const j = n.job;
   let soon = 0;
   if (j && j.kind !== "commute") {
@@ -501,7 +560,7 @@ export function npcTick(w: World, n: Npc, rain: boolean, winter = false): void {
     dy = ty - n.y,
     d = Math.sqrt(dx * dx + dy * dy),
     // on the pitch they run after the ball, not stroll
-    step = n.speed * (rain && !isSheltered(n.x, n.y) ? 1.18 : 1) * (winter ? 1.07 : 1) * (n.goal?.type === "play" && n.x > 106 ? 2.3 : 1);
+    step = n.speed * (rain && !isSheltered(n.x, n.y) ? 1.18 : 1) * (winter ? 1.07 : 1) * (n.goal?.type === "play" && n.x > 106 ? 2.3 : 1) * (n.rides ? 2.1 : 1);
   if (d <= step) {
     n.x = tx;
     n.y = ty;
@@ -522,12 +581,12 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   if (w.convo && w.convo.npc === n.id) return;
   if (n.tram && (n.act.type === "waitTram" || n.act.type === "ride")) return tramStep(w, n, m);
   // feeling the flu coming on out of doors: whatever it was can wait, home
-  if ((n.flu ?? 0) > m && n.hidden === null && !n.tram) return decide(w, n, m);
+  if (((n.flu ?? 0) > m || (n.hurt ?? 0) > m) && n.hidden === null && !n.tram) return decide(w, n, m);
   // on the pitch nobody stands still: run to where the ball is going
   if (n.act.type === "play" && m < n.act.until && rnd(w) < 0.6) {
     const until = n.act.until;
     release(w, n); // the place they took at kick-off is free again; otherwise eight runs filled the pitch for good
-    if (goTo(w, n, 107.5 + rnd(w) * 9, 15.2 + rnd(w) * 5.6, { type: "play", until })) return;
+    if (goTo(w, n, 107.5 + rnd(w) * 9, 15.2 + rnd(w) * 5.6, till("play", until))) return;
   }
   // caught out by the rain: nobody sits it out on a bench, on the terrace or over a fishing line
   if (m < n.act.until - 2 && RAINED_OFF.has(n.act.type) && n.hidden === null && isRaining(w, m) && !isSheltered(n.x, n.y)) n.act.until = m + 2;
@@ -537,7 +596,7 @@ export function npcMinute(w: World, n: Npc, m: number): void {
     const calm = n.act.type === "eat" || n.act.type === "homeMeal" || asleep || n.act.type === "waitFerry";
     if (n.hunger < 66 || calm) return;
   }
-  const chat = w.chats.find((c) => c.a === n.id || c.b === n.id);
+  const chat = inChat(w, n.id);
   if (chat && n.hunger < 66) {
     n.act.until = chat.until;
     return;
@@ -545,10 +604,17 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   decide(w, n, m);
 }
 
+/** The conversation somebody is in, if any. */
+function inChat(w: World, id: string): World["chats"][number] | undefined {
+  for (const c of w.chats) if (c.a === id || c.b === id) return c;
+  return undefined;
+}
 /** What people give up when the rain comes on and they have no roof over them. */
 const RAINED_OFF = new Set(["sit", "tea", "fish", "feed", "watch"]);
-const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "waitTram", "browse", "work", "busk", "pazar"]);
+const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "waitTram", "browse", "work", "busk", "pazar", "nobet", "visit"]);
 
+/** Two who have fallen out: when they do stop beside each other it is not to chat. */
+export const feuding = (a: Npc, b: Npc): boolean => (a.rel[b.id] ?? 0) <= -20;
 export function chatMinute(w: World, m: number): void {
   for (let i = w.chats.length - 1; i >= 0; i--) {
     const c = w.chats[i];
@@ -560,17 +626,18 @@ export function chatMinute(w: World, m: number): void {
     }
     const broken = !visible(a) || !visible(b) || moving(a) || moving(b) || w.convo?.npc === a.id || w.convo?.npc === b.id;
     if (m < c.until && !broken) continue;
-    if (!broken) {
+    if (!broken && !feuding(a, b)) {
       a.rel[b.id] = Math.min(100, (a.rel[b.id] ?? 0) + 2);
       b.rel[a.id] = Math.min(100, (b.rel[a.id] ?? 0) + 2);
+      pass(w, a, b);
     }
     a.chatCd = m + rint(w, 15, 45);
     b.chatCd = m + rint(w, 15, 45);
     w.chats.splice(i, 1);
   }
-  const free = w.npcs.filter(
-    (n) => visible(n) && !moving(n) && CHATTY.has(n.act.type) && n.chatCd <= m && w.convo?.npc !== n.id && !w.chats.some((c) => c.a === n.id || c.b === n.id),
-  );
+  const free: Npc[] = [];
+  for (const n of w.npcs) if (n.chatCd <= m && !moving(n) && CHATTY.has(n.act.type) && visible(n) && w.convo?.npc !== n.id && !inChat(w, n.id)) free.push(n);
+  if (free.length < 2) return;
   const taken = new Set<string>();
   for (let i = 0; i < free.length; i++) {
     const a = free[i];

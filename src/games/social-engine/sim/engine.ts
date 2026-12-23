@@ -5,7 +5,7 @@ import { isWinter } from "../core/season.ts";
 import type { World } from "../core/types.ts";
 import { TPM, minuteOf, todOf, dayOf, hm } from "../core/time.ts";
 import { rnd, rint } from "../core/rng.ts";
-import { chatMinute, isRaining, npcMinute, npcTick, say } from "./npc.ts";
+import { chatMinute, isRaining, npcMinute, npcTick, say, walkers } from "./npc.ts";
 import { ferryMinute } from "./ferry.ts";
 import { playerMinute, playerTick } from "./player.ts";
 import { catMinute, catTick } from "./cats.ts";
@@ -18,6 +18,15 @@ import { crimeMinute } from "./crime.ts";
 import { winterMinute } from "./winter.ts";
 import { goalsMinute } from "./goals.ts";
 import { selviliMinute } from "./selvili.ts";
+import { phoneMinute } from "./phone.ts";
+import { wheelsMinute } from "./wheels.ts";
+import { furnish, houseMinute } from "./house.ts";
+import { crewMinute } from "./crew.ts";
+import { aimsMinute } from "./aims.ts";
+import { talesMinute } from "./tales.ts";
+import { gossipMinute } from "./gossip.ts";
+import { eldenMinute } from "./trade.ts";
+import { routineTick } from "./routine.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -33,13 +42,22 @@ export function rollWeather(w: World, m: number): void {
 /** Advance the world by one tick (50 ms at 1× speed, three seconds of game time). */
 export function step(w: World): void {
   if (w.over) return; // a life that has ended does not go on
+  if (w.player.routine.on) routineTick(w);
   w.tick++;
-  const rain = w.weather.kind === "rain" && isRaining(w, minuteOf(w));
-  const winter = isWinter(minuteOf(w));
+  furnish(w);
   playerTick(w);
-  for (const n of w.npcs) npcTick(w, n, rain, winter);
+  const afoot = walkers(w);
+  if (afoot.length) {
+    const rain = w.weather.kind === "rain" && isRaining(w, minuteOf(w)),
+      winter = isWinter(minuteOf(w));
+    for (const n of afoot) npcTick(w, n, rain, winter);
+  }
   for (const c of w.cats) catTick(c);
-  if (w.tick % TPM) return;
+  if (w.tick % TPM === 0) minute(w);
+}
+/** What happens once a minute. It stands on its own because a tick is small and always the same, and this is neither: kept
+ * together, the browser's compiler threw away its work on both every time something new happened in the street. */
+function minute(w: World): void {
   const m = minuteOf(w),
     tod = todOf(m);
   if (tod === 0) {
@@ -66,6 +84,14 @@ export function step(w: World): void {
   crimeMinute(w, m);
   winterMinute(w, m);
   selviliMinute(w, m);
+  phoneMinute(w, m);
+  wheelsMinute(w, m);
+  houseMinute(w, m);
+  crewMinute(w, m);
+  aimsMinute(w, m);
+  talesMinute(w, m);
+  gossipMinute(w, m);
+  eldenMinute(w, m);
   goalsMinute(w, m);
 }
 

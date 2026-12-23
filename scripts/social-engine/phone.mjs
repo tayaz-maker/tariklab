@@ -1,15 +1,22 @@
 // The phone's own examination, run by bot.mjs: on every screen of the game, at every size of phone, held either way,
-// each thing a finger can press is at least 44 by 44, no box to type in is small enough to make the page zoom, and
-// nothing spills off the side. Then the stick, taps on people and shop fronts, the map and the one-tap start are used
+// each thing a finger can press is at least 44 by 44 and can be got to, no box to type in is small enough to make the page
+// zoom, and nothing spills off the side. Then the stick, taps on people and shop fronts, the map and the one-tap start are used
 // the way a hand uses them.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 
-const SIZES = [[320, 568], [360, 740], [390, 844], [430, 932], [844, 390], [667, 375]];
-const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay".split(" ");
+// the two in the middle are what Safari leaves of an SE and of an ordinary iPhone while its own bars are showing
+export const SIZES = [[320, 568], [360, 740], [375, 553], [390, 664], [390, 844], [430, 932], [844, 390], [667, 375]];
+const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber".split(" ");
 
-/** Everything wrong with the page as it stands. */
-const audit = () => {
+/** Everything wrong with the page as it stands, once whatever is sliding in has arrived. */
+export const audit = async () => {
+  for (let i = 0; i < 5; i++) {
+    void document.body.offsetWidth; // a class set a moment ago counts too: WebKit does not work its styles out by itself here
+    const moving = document.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime));
+    if (!moving.length) break;
+    await Promise.race([Promise.all(moving.map((a) => a.finished.catch(() => 0))), new Promise((ok) => setTimeout(ok, 2500))]);
+  }
   const bad = [],
     seen = (e) => {
       const r = e.getBoundingClientRect(),
@@ -21,6 +28,13 @@ const audit = () => {
     if (!seen(e)) continue;
     const r = e.getBoundingClientRect();
     if (r.width < 43.9 || r.height < 43.9) bad.push(`${name(e)} is ${r.width.toFixed(1)}×${r.height.toFixed(1)}`);
+    // below or above the screen it has to be in something that scrolls, and that has to be on the screen itself
+    if (r.bottom > innerHeight + 1.5 || r.top < -1.5) {
+      let box = e.parentElement;
+      while (box && !(/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight + 1)) box = box.parentElement;
+      const b = box?.getBoundingClientRect();
+      if (!b || b.bottom > innerHeight + 1.5 || b.top < -1.5) bad.push(`${name(e)} cannot be reached (${Math.round(r.top)}…${Math.round(r.bottom)} of ${innerHeight})`);
+    }
     if (/^(INPUT|SELECT)$/.test(e.tagName) && e.type !== "range" && parseFloat(getComputedStyle(e).fontSize) < 16) bad.push(`${name(e)} has ${getComputedStyle(e).fontSize} type`);
   }
   const wide = document.documentElement.scrollWidth;
@@ -31,13 +45,38 @@ const audit = () => {
     if (r.left < -1 || r.right > innerWidth + 1) bad.push(`${name(e)} runs off the side (${Math.round(r.left)}…${Math.round(r.right)} of ${innerWidth})`);
   }
   for (const box of document.querySelectorAll(".sheet, .creator-body, .talk")) if (seen(box) && box.scrollWidth > box.clientWidth + 1) bad.push(`${name(box)} scrolls sideways`);
+  // what says that something is missing stands in full above the buttons
+  for (const e of document.querySelectorAll(".error")) {
+    const after = e.nextElementSibling;
+    if (!e.textContent.trim() || !after || !seen(e) || !seen(after)) continue;
+    const words = document.createRange();
+    words.selectNodeContents(e);
+    const low = words.getBoundingClientRect().bottom,
+      top = after.getBoundingClientRect().top;
+    if (low > top + 1) bad.push(`${name(e)} runs under what follows it (${Math.round(low)} of ${Math.round(top)})`);
+  }
+  // what comes and goes over the street: the arrow keeps clear of what is being said, the name of a street clear of the cards
+  if (document.body.hasAttribute("data-touch") && document.querySelector("#panel").hidden && document.querySelector("#talk").hidden) {
+    const there = (q) => {
+      const e = document.querySelector(q);
+      if (!e || e.closest("[hidden]")) return null;
+      const r = e.getBoundingClientRect(),
+        s = getComputedStyle(e);
+      return r.width > 0 && s.visibility !== "hidden" && Number(s.opacity) > 0.3 ? r : null;
+    };
+    for (const [a, b] of [["#way i", "#toast"], ["#way b", "#toast"], ["#way i", "#coach"], ["#way b", "#coach"], ...["#goal", "#job", "#need", "#ping", "#mini-open", "#hud .me", "#hud .clock"].map((q) => ["#area.show", q])]) {
+      const r = there(a),
+        s = there(b);
+      if (r && s && Math.min(r.right, s.right) - Math.max(r.left, s.left) > 2 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 2) bad.push(`${a} and ${b} lie on top of each other`);
+    }
+  }
   return bad;
 };
 
 export async function phoneChecks(browser, base, out) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }),
     page = await ctx.newPage(),
-    cdp = await ctx.newCDPSession(page),
+    cdp = await ctx.newCDPSession(page).catch(() => null), // only Chromium has one
     errs = [];
   page.on("pageerror", (e) => errs.push(String(e.message)));
   page.on("console", (m) => m.type() === "error" && !/favicon|404/.test(m.text()) && errs.push(m.text()));
@@ -70,6 +109,13 @@ export async function phoneChecks(browser, base, out) {
   for (const step of ["points", "traits", "past", "face"]) {
     await page.tap("#creator-back");
     await look(`creator: ${step}`);
+    if (step !== "traits") continue;
+    // one trait too few: the page says so, in words that can be read
+    await page.locator('#traits [aria-pressed="true"]').first().tap();
+    await page.tap("#creator-next");
+    assert.ok((await page.textContent("#creator-error")).length > 5, "the creator says what is missing");
+    await look("creator: a trait is missing");
+    await page.locator('#traits [aria-pressed="false"]').first().tap();
   }
   await page.screenshot({ path: join(out, "phone-creator.png") });
   await page.tap("#creator-back");
@@ -78,6 +124,12 @@ export async function phoneChecks(browser, base, out) {
   await page.waitForFunction(() => window.__se.world());
   assert.equal(await se(() => window.__se.world().player.name), "Dokun", "the quick start keeps the name that was typed");
   await look("first steps");
+  // a goal out of sight below, and three lines being said right there
+  await se(() => {
+    const w = window.__se.world();
+    w.toast = { text: "Kapının kilidi değişmiş. Kira borcun icrada; eşyaların kutularla bodrum kata indi. Orası ayda yedi yüz elli.", tick: w.tick };
+  });
+  await look("something said on the way");
   // the landlady comes to the door by herself, and wants an answer
   await page.waitForSelector("#talk:not([hidden])", { timeout: 20000 });
   await page.waitForTimeout(3500);
@@ -138,7 +190,14 @@ export async function phoneChecks(browser, base, out) {
   const ring = await page.locator("#stick .ring").boundingBox(),
     cx = ring.x + ring.width / 2,
     cy = ring.y + ring.height / 2;
-  const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
+  // a finger that stays down: the browser's own in Chromium, and elsewhere the events a browser makes of one
+  const touch = (type, x = 0, y = 0) =>
+    cdp
+      ? cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] })
+      : se(([type, x, y]) => {
+          if (type === "touchStart") window.__under = document.elementFromPoint(x, y);
+          window.__under.dispatchEvent(new PointerEvent({ touchStart: "pointerdown", touchMove: "pointermove", touchEnd: "pointerup" }[type], { pointerId: 9, pointerType: "touch", isPrimary: true, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+        }, [type, x, y]);
   let a = await at();
   await touch("touchStart", cx, cy);
   await touch("touchMove", cx + 24, cy);
@@ -208,7 +267,18 @@ export async function phoneChecks(browser, base, out) {
   await page.waitForSelector("#city");
   await page.locator('[data-place="cay"]').tap();
   await se(() => window.__se.speed(4));
+  // on the way there the big button stops the walk, whoever and whatever is walked past
+  await page.waitForTimeout(400);
+  const offered = await se(async () => {
+    const verbs = new Set();
+    for (let i = 0; i < 1200 && window.__se.venue() !== "cay"; i++) {
+      verbs.add(document.querySelector("#prompt b")?.textContent ?? "");
+      await new Promise((ok) => setTimeout(ok, 25));
+    }
+    return [...verbs];
+  });
   await page.waitForFunction(() => window.__se.venue() === "cay", null, { timeout: 30000 });
+  assert.deepEqual(offered, ["Dur"], "nothing takes the big button over during a walk");
   await se(() => window.__se.speed(1));
   assert.deepEqual([...errs, ...(await se(() => window.__se.errors()))], [], "no errors on a phone");
   await ctx.close();

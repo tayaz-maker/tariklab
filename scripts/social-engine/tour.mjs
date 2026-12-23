@@ -1,0 +1,57 @@
+// From the title page to the last card in all three browsers. The bot (bot.mjs) plays in Chromium; this takes the same
+// checks through WebKit, which is what every browser on an iPhone is, and through Firefox. Run it before a release:
+//   node scripts/social-engine/tour.mjs [webkit,firefox,chromium] [phone,firstDay,moments,road,flat,crew,elden,time,share,saves,worst]
+// It serves the committed build itself, or uses SE_URL. A line for every check; the exit code is 1 if one of them failed.
+import * as playwright from "playwright";
+import { spawn } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { stripVTControlCharacters } from "node:util";
+import { crewChecks } from "./crew.mjs";
+import { eldenChecks } from "./elden.mjs";
+import { eyesOnly } from "./eyes.mjs";
+import { flatChecks } from "./flat.mjs";
+import { momentChecks } from "./moments.mjs";
+import { phoneChecks } from "./phone.mjs";
+import { roadChecks } from "./road.mjs";
+import { saveChecks } from "./saves.mjs";
+import { shareChecks } from "./share.mjs";
+import { timeChecks } from "./time.mjs";
+import { worstMust } from "./worst.mjs";
+
+const CHECKS = { phone: phoneChecks, firstDay: eyesOnly, moments: momentChecks, road: roadChecks, flat: flatChecks, crew: crewChecks, elden: eldenChecks, time: timeChecks, share: shareChecks, saves: saveChecks, worst: worstMust },
+  [engines = "webkit,firefox,chromium", names = Object.keys(CHECKS).join()] = process.argv.slice(2),
+  PORT = "8096",
+  server = process.env.SE_URL ? null : spawn(process.execPath, [fileURLToPath(new URL("serve.mjs", import.meta.url))], { env: { ...process.env, SE_PORT: PORT }, stdio: "ignore" }),
+  base = process.env.SE_URL || `http://127.0.0.1:${PORT}/games/social-engine/index.html`;
+for (let i = 0; i < 40 && !(await fetch(base).then((r) => r.ok, () => false)); i++) await new Promise((ok) => setTimeout(ok, 250));
+
+let failed = 0;
+for (const engine of engines.split(",")) {
+  const exe = engine === "chromium" && process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+    browser = await playwright[engine].launch({ headless: true, ...(exe ? { executablePath: exe } : {}) }),
+    out = join(process.env.SE_OUT || join(tmpdir(), "social-engine-tour"), engine);
+  mkdirSync(out, { recursive: true });
+  if (engine === "firefox") {
+    // Firefox plays a small touch screen, but has no "mobile" switch
+    const plain = browser.newContext.bind(browser);
+    browser.newContext = (o = {}) => plain(Object.fromEntries(Object.entries(o).filter(([k]) => k !== "isMobile")));
+  }
+  for (const name of names.split(",")) {
+    const from = Date.now();
+    let line;
+    try {
+      line = `ok      ${JSON.stringify(await CHECKS[name](browser, base, out)).slice(0, 160)}`;
+    } catch (err) {
+      failed++;
+      line = `FAILED  ${stripVTControlCharacters(String(err.stack || err)).replace(/data:[^"\s]{200,}/g, "data:…").slice(0, 1800)}`;
+    }
+    for (const left of browser.contexts()) await left.close(); // a check that failed leaves its page running
+    console.log(`${engine.padEnd(8)} ${name.padEnd(9)} ${String(Math.round((Date.now() - from) / 1000)).padStart(4)} s  ${line}`);
+  }
+  await browser.close();
+}
+server?.kill();
+process.exit(failed ? 1 : 0);

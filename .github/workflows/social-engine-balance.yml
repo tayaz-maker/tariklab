@@ -1,0 +1,70 @@
+# Started by hand (Actions, "SOCIAL ENGINE balance", Run workflow) and never by a push: how the five ways of living pay, over
+# two hundred seeds of half a year. Ten machines share the lives, and the last job puts them together and draws the table that
+# docs/social-engine/BALANCE.md shows. About half an hour, instead of most of a day on one machine.
+name: SOCIAL ENGINE balance
+on:
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: "Lives of each way"
+        default: "200"
+      days:
+        description: "Days in a life; under 60 the table goes by the week"
+        default: "180"
+permissions:
+  contents: read
+concurrency:
+  group: social-engine-balance-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  SEEDS: ${{ inputs.seeds }}
+  DAYS: ${{ inputs.days }}
+jobs:
+  lives:
+    name: lives (${{ matrix.part }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: A tenth of the lives
+        env:
+          SE_PART: ${{ matrix.part }}/10
+        run: node scripts/social-engine/balance.mjs all "$SEEDS" "$DAYS" "$RUNNER_TEMP/lives-${{ matrix.part }}.jsonl"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lives-${{ matrix.part }}
+          path: ${{ runner.temp }}/lives-${{ matrix.part }}.jsonl
+          if-no-files-found: error
+  table:
+    needs: lives
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lives-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/parts
+      - name: All of them on one table
+        run: |
+          cat "$RUNNER_TEMP"/parts/*.jsonl > "$RUNNER_TEMP/lives.jsonl"
+          wc -l "$RUNNER_TEMP/lives.jsonl"
+          node scripts/social-engine/balance.mjs all "$SEEDS" "$DAYS" "$RUNNER_TEMP/lives.jsonl" "$RUNNER_TEMP/table.md"
+          cat "$RUNNER_TEMP/table.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: social-engine-balance
+          path: |
+            ${{ runner.temp }}/lives.jsonl
+            ${{ runner.temp }}/table.md
