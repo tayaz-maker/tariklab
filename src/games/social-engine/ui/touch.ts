@@ -120,14 +120,18 @@ export function watchPicture(
 
 /** Whether the hand on the game is a finger or a mouse: known from the device at first, then from what is actually used. */
 export function watchHand(changed: (touch: boolean) => void): void {
-  let touch = matchMedia("(pointer: coarse)").matches;
+  let finger = matchMedia("(pointer: coarse)").matches;
   const set = (t: boolean): void => {
-    if (t === touch && document.body.hasAttribute("data-touch") === t) return;
-    touch = t;
-    document.body.toggleAttribute("data-touch", t);
-    changed(t);
+    finger = t;
+    // a window too narrow for the desk's layout gets the phone's, whatever is pointing at it
+    const on = t || window.innerWidth < 700;
+    if (document.body.hasAttribute("data-touch") === on && document.body.dataset.hand) return;
+    document.body.dataset.hand = "1";
+    document.body.toggleAttribute("data-touch", on);
+    changed(on);
   };
-  set(touch);
+  set(finger);
+  window.addEventListener("resize", () => set(finger));
   window.addEventListener("pointerdown", (e) => set(e.pointerType !== "mouse"), { capture: true, passive: true });
 }
 

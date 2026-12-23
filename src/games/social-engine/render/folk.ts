@@ -1,0 +1,586 @@
+// The people and the cats of Daramcık, pixel by pixel. A person is thirty-odd pixels tall and is drawn for the way they
+// face (towards you, away, or to the side) and for what they are doing; each picture is made once and kept.
+import type { Look } from "../core/types.ts";
+import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, type Ink } from "./pix.ts";
+import { BOTTOMS, COATS, HAIR, SKIN, TOPS } from "./palette.ts";
+
+/** A figure's frame, and where its feet stand in it. */
+export const FW = 30,
+  FH = 44,
+  FEET = 40;
+const M = 15; // the middle: the figure is as wide to its left as to its right
+export type Pose = "idle" | "walk" | "sit" | "tea" | "talk" | "carry" | "fish" | "sweep" | "busk" | "feed" | "guard" | "punch" | "hurt" | "phone" | "work" | "ride";
+/** Which way: 0 towards the camera, 1 away, 2 to the right (the left is its mirror). */
+export type Dir = 0 | 1 | 2;
+
+const SK = SKIN.map(hex),
+  HR = HAIR.map(hex),
+  TP = TOPS.map(hex),
+  BT = BOTTOMS.map(hex),
+  CT = COATS.map(hex);
+const EYE = hex("#1b1024"),
+  SHOE = hex("#2a1c2e");
+
+/** A limb: a strip `w` wide whose rows lean from (x0,y0) to (x1,y1). */
+function limb(g: Pix, x0: number, y0: number, x1: number, y1: number, w: number, c: Ink): void {
+  const up = Math.abs(y1 - y0) >= Math.abs(x1 - x0);
+  if (up) {
+    const n = Math.abs(y1 - y0) || 1,
+      s = Math.sign(y1 - y0) || 1;
+    for (let i = 0; i <= n; i++) {
+      const x = Math.round(x0 + ((x1 - x0) * i) / n);
+      for (let k = 0; k < w; k++) g.p(x + k, y0 + i * s, k === w - 1 ? dk(c) : k === 0 ? lt(c, 0.6) : c);
+    }
+  } else {
+    const n = Math.abs(x1 - x0),
+      s = Math.sign(x1 - x0);
+    for (let i = 0; i <= n; i++) {
+      const y = Math.round(y0 + ((y1 - y0) * i) / n);
+      for (let k = 0; k < w; k++) g.p(x0 + i * s, y + k, k === w - 1 ? dk(c) : k === 0 ? lt(c, 0.6) : c);
+    }
+  }
+}
+
+function head(g: Pix, L: Look, dir: Dir, y: number, o: { blink?: boolean; winter?: boolean; hurt?: boolean }): void {
+  const s = SK[L.skin],
+    h = HR[L.hair],
+    x = M - 5; // the head is ten wide
+  const hd = dk(h),
+    hl = lt(h, 1.2),
+    sd = dk(s);
+  const face = dir === 0,
+    back = dir === 1;
+  // the skull
+  g.r(x + 1, y, 8, 11, s).r(x, y + 2, 10, 8, s);
+  if (!back) {
+    g.r(x + 9, y + 3, 1, 6, sd).r(x + 2, y + 10, 6, 1, sd);
+    if (face) {
+      if (o.blink || o.hurt) g.r(x + 2, y + 7, 2, 1, EYE).r(x + 6, y + 7, 2, 1, EYE);
+      else g.r(x + 2, y + 6, 1, 2, EYE).r(x + 7, y + 6, 1, 2, EYE).p(x + 3, y + 6, hex("#fff6ea")).p(x + 6, y + 6, hex("#fff6ea"));
+      g.p(x + 1, y + 8, blend(s, hex("#e2566a"), 0.35)).p(x + 8, y + 8, blend(s, hex("#e2566a"), 0.35));
+      g.r(x + 4, y + 9, 2, 1, dk(s, 2));
+    } else {
+      // in profile, looking right
+      if (o.blink) g.r(x + 6, y + 7, 2, 1, EYE);
+      else g.r(x + 7, y + 6, 1, 2, EYE);
+      g.r(x + 10, y + 7, 1, 2, s).p(x + 8, y + 9, dk(s, 2)).r(x + 3, y + 6, 1, 2, sd);
+    }
+  }
+  if (L.extra & 2 && !back) {
+    // a beard
+    if (face) g.r(x, y + 7, 1, 3, h).r(x + 9, y + 7, 1, 3, hd).r(x + 1, y + 9, 8, 2, h).r(x + 2, y + 11, 6, 1, hd).r(x + 4, y + 9, 2, 1, dk(s, 2));
+    else g.r(x + 4, y + 8, 6, 3, h).r(x + 5, y + 11, 4, 1, hd).p(x + 8, y + 9, dk(s, 2));
+  }
+  if (L.extra & 1 && !back) {
+    if (face) g.r(x + 2, y + 8, 6, 1, h).p(x + 2, y + 9, h).p(x + 7, y + 9, h);
+    else g.r(x + 6, y + 8, 4, 1, h);
+  }
+  if (L.extra & 4 && !back) {
+    const f = hex("#2b2036"),
+      lens = hex("#bfe6f2");
+    if (face) g.r(x + 1, y + 5, 3, 1, f).r(x + 6, y + 5, 3, 1, f).r(x + 4, y + 6, 2, 1, f).p(x + 1, y + 7, lens).p(x + 8, y + 7, lens).r(x + 1, y + 8, 3, 1, f).r(x + 6, y + 8, 3, 1, f);
+    else g.r(x + 6, y + 5, 3, 1, f).r(x + 6, y + 8, 3, 1, f).r(x + 3, y + 6, 3, 1, f).p(x + 8, y + 6, lens);
+  }
+  const crown = (c: Ink, low: number, d = dk(c), l = lt(c, 1.2)): void => {
+    // everything above the brow, and round the back of the head
+    g.r(x + 2, y - 2, 6, 1, c).r(x + 1, y - 1, 8, 1, c).r(x, y, 10, 3, c);
+    if (face) g.r(x, y + 3, 1, low, c).r(x + 9, y + 3, 1, low, d);
+    else if (back) g.r(x, y + 3, 10, 6, c).r(x + 1, y + 9, 8, 1, d).r(x + 9, y + 1, 1, 8, d);
+    else g.r(x, y + 3, 3, low + 2, c).r(x, y + 3, 1, low + 2, d);
+    g.r(x + 2, y - 1, 3, 1, l).r(x + 1, y, 2, 1, l);
+  };
+  switch (L.style) {
+    case 0:
+      crown(h, 2);
+      if (face) g.p(x + 1, y + 3, h).p(x + 8, y + 3, h).p(x + 4, y + 3, h);
+      break;
+    case 1:
+      crown(h, 3);
+      if (face) g.r(x + 1, y + 3, 5, 1, h).r(x + 1, y + 4, 2, 1, h).p(x + 6, y - 1, hd).p(x + 6, y, hd);
+      else if (!back) g.r(x + 5, y + 3, 4, 1, h);
+      break;
+    case 2:
+    case 8:
+      crown(h, 5);
+      if (face) g.r(x + 1, y + 3, 3, 1, h).r(x + 6, y + 3, 3, 1, h);
+      if (L.style === 2) {
+        if (face) g.r(x - 1, y + 2, 2, 12, h).r(x + 9, y + 2, 2, 12, hd);
+        else if (back) g.r(x - 1, y + 2, 12, 12, h).r(x + 9, y + 2, 2, 12, hd).r(x, y + 14, 10, 1, hd);
+        else g.r(x - 1, y + 2, 4, 12, h).r(x - 1, y + 3, 1, 11, hd);
+      } else if (face) g.r(x + 10, y + 1, 2, 3, h).r(x + 11, y + 4, 1, 5, hd);
+      else if (back) g.r(x + 4, y + 1, 3, 11, hd).r(x + 4, y + 1, 1, 10, h).r(x + 3, y + 1, 4, 1, hex("#ff4fa3"));
+      else g.r(x - 3, y + 1, 3, 3, h).r(x - 3, y + 4, 2, 6, hd).p(x - 1, y + 2, hex("#ff4fa3"));
+      break;
+    case 3:
+      crown(h, 3);
+      if (face || back) g.r(x + 3, y - 7, 4, 1, h).r(x + 2, y - 6, 6, 2, h).r(x + 3, y - 4, 4, 1, hd).r(x + 3, y - 6, 2, 1, hl).r(x + 7, y - 6, 1, 2, hd).r(x + 4, y - 3, 2, 1, hex("#ff4fa3"));
+      else g.r(x - 1, y - 3, 4, 4, h).p(x, y - 3, hl).r(x + 2, y - 1, 1, 2, hd);
+      break;
+    case 4:
+      g.r(x + 1, y - 1, 8, 1, s).r(x + 2, y - 1, 3, 1, lt(s, 2));
+      if (face) g.r(x, y + 4, 1, 4, h).r(x + 9, y + 4, 1, 4, hd);
+      else if (back) g.r(x, y + 5, 10, 4, h).r(x + 1, y + 9, 8, 1, hd);
+      else g.r(x, y + 5, 3, 4, h);
+      break;
+    case 5:
+      crown(h, 3);
+      for (const [i, j] of [[0, -2], [3, -3], [6, -3], [9, -2], [-1, 1], [10, 1], [-1, 4], [10, 4]]) if (face || back || i < 8) g.r(x + i - (i > 5 ? 1 : 0), y + j, 2, 2, h);
+      g.p(x + 2, y - 2, hl).p(x + 5, y - 3, hl).p(x + 7, y - 1, hd).p(x + 3, y + 1, hd).p(x + 6, y + 1, hd);
+      if (face) g.p(x + 1, y + 3, h).p(x + 3, y + 3, h).p(x + 6, y + 3, h).p(x + 8, y + 3, h);
+      break;
+    case 6: {
+      const c = TP[(L.top + 5) % TP.length];
+      g.r(x + 1, y - 2, 8, 1, c).r(x, y - 1, 10, 4, c).r(x - 1, y + 1, 1, 11, c).r(x + 10, y + 1, 1, 11, dk(c));
+      if (face) g.r(x, y + 2, 2, 11, c).r(x + 8, y + 2, 2, 11, dk(c)).r(x + 1, y + 10, 8, 3, c).r(x + 2, y + 12, 6, 1, dk(c));
+      else if (back) g.r(x, y + 2, 10, 11, c).r(x + 8, y + 2, 2, 11, dk(c));
+      else g.r(x - 1, y + 2, 6, 11, c).r(x + 5, y + 10, 4, 3, c).r(x + 10, y + 1, 1, 11, CLEAR).r(x + 10, y + 7, 1, 2, s);
+      g.r(x + 2, y - 1, 3, 1, lt(c, 1.4));
+      break;
+    }
+    case 7:
+      crown(h, 3);
+      g.r(x + 1, y - 3, 8, 1, hex("#6e6a78")).r(x, y - 2, 10, 3, hex("#6e6a78")).r(x + 2, y - 2, 3, 1, hex("#918da0"));
+      if (face) g.r(x, y + 1, 10, 1, hex("#3c3848"));
+      else if (!back) g.r(x + 5, y + 1, 7, 1, hex("#3c3848"));
+      break;
+    case 9: {
+      const c = TP[(L.top + 3) % TP.length];
+      if (face) g.r(x, y + 3, 1, 3, h).r(x + 9, y + 3, 1, 3, hd);
+      g.r(x + 2, y - 4, 6, 1, c).r(x + 1, y - 3, 8, 2, c).r(x, y - 1, 10, 2, c).r(x, y + 1, 10, 2, lt(c, 1.6)).r(x + 8, y - 2, 2, 5, dk(c)).r(x + 2, y - 3, 3, 1, lt(c, 1.4));
+      if (back) g.r(x, y + 3, 10, 5, h).r(x + 1, y + 8, 8, 1, hd);
+      break;
+    }
+  }
+  if (L.extra & 128) {
+    const c = hex("#22409a");
+    g.r(x + 1, y - 3, 8, 1, c).r(x - 1, y - 2, 12, 2, c).r(x, y, 10, 1, dk(c, 2)).r(x + 2, y - 2, 3, 1, lt(c, 1.4)).r(x + 4, y - 1, 2, 1, hex("#ffd23f"));
+    if (face) g.r(x, y + 1, 10, 1, hex("#0f1430"));
+    else if (!back) g.r(x + 5, y + 1, 7, 1, hex("#0f1430"));
+  }
+}
+
+export type Figure = { dir: Dir; pose: Pose; step: number; winter?: boolean; blink?: boolean };
+
+/** One picture of a person. `step` is the frame of whatever they are doing. */
+export function figure(L: Look, o: Figure): Pix {
+  const g = new Pix(FW, FH),
+    { dir, pose, step } = o,
+    side = dir === 2,
+    back = dir === 1,
+    walk = pose === "walk",
+    sit = pose === "sit" || pose === "ride";
+  const jacket = (L.extra & 64) !== 0,
+    skirt = (L.extra & 512) !== 0;
+  const shirt = TP[L.top],
+    top = o.winter ? CT[(L.top + L.bottom) % CT.length] : jacket ? CT[L.top % CT.length] : shirt,
+    legs = BT[L.bottom],
+    skin = SK[L.skin];
+  const core = side ? [6, 7, 9][L.build] : [6, 8, 10][L.build], // the trunk without the arms
+    lw = L.build === 2 ? 5 : 4,
+    bob = walk ? (step % 2 ? -1 : 0) : pose === "idle" && step === 1 ? 1 : 0,
+    low = sit ? 4 : 0,
+    x0 = M - Math.floor(core / 2),
+    ty = FEET - 18 + bob + low, // the shoulders
+    hip = FEET - 9 + low;
+  const lean = pose === "hurt" ? -2 : pose === "punch" ? 1 : 0;
+
+  // ---- legs, behind the trunk ----
+  if (sit) {
+    if (dir === 0) {
+      for (const s of [0, 1]) {
+        const lx = M - lw + s * lw;
+        g.r(lx, hip - 1, lw, 3, lt(legs, 0.7)).r(lx, hip + 2, lw, FEET - hip - 4, s ? dk(legs) : legs).r(lx - (s ? 0 : 1), FEET - 2, lw + 1, 2, SHOE);
+      }
+      if (skirt) g.r(M - lw - 1, hip - 1, lw * 2 + 2, 4, legs).r(M + 1, hip - 1, lw, 4, dk(legs));
+    } else if (side) {
+      g.r(x0 + 1, hip - 2, 9, 4, legs).r(x0 + 1, hip + 1, 9, 1, dk(legs)).r(x0 + 6, hip + 2, 4, FEET - hip - 4, dk(legs, 0.7)).r(x0 + 6, FEET - 2, 6, 2, SHOE);
+    }
+  } else if (side) {
+    const sw = walk ? [4, 0, -4, 0][step] : pose === "guard" || pose === "punch" ? 3 : 0,
+      lift = walk && step % 2 ? 2 : 0;
+    const hx = M - 2;
+    // far leg, then near leg
+    limb(g, hx, hip, hx - sw, FEET - 3 - (step === 1 ? lift : 0), lw, dk(legs, 1.4));
+    g.r(hx - sw - (sw > 0 ? 0 : 0), FEET - 2 - (step === 1 ? lift : 0), lw + 1, 2, dk(SHOE));
+    limb(g, hx, hip, hx + sw, FEET - 3 - (step === 3 ? lift : 0), lw, legs);
+    g.r(hx + sw, FEET - 2 - (step === 3 ? lift : 0), lw + 2, 2, SHOE);
+    if (skirt) for (let j = 0; j < 6; j++) g.r(x0 - (j >> 2), hip - 2 + j, core + (j >> 1), 1, j === 5 ? dk(legs) : legs);
+  } else {
+    for (const s of [0, 1]) {
+      const up = walk && ((step === 0 && s === 1) || (step === 2 && s === 0)) ? 2 : 0,
+        lx = M - lw + s * lw,
+        c = skirt ? skin : s ? dk(legs, 0.8) : legs;
+      g.r(lx, hip, lw, FEET - 2 - up - hip, c).r(lx, hip, 1, FEET - 2 - up - hip, s ? c : lt(c, 0.8)).r(lx + lw - 1, hip, 1, FEET - 2 - up - hip, dk(c));
+      g.r(lx - (s ? 0 : 1), FEET - 2 - up, lw + 1, 2, SHOE).r(lx + (s ? 1 : 0), FEET - 2 - up, 2, 1, lt(SHOE, 1.4));
+    }
+    if (skirt) for (let j = 0; j < 7; j++) {
+      const w = lw * 2 + (j >> 1) * 2;
+      g.r(M - w / 2, hip - 2 + j, w, 1, j === 6 ? dk(legs) : legs).r(M + w / 2 - 2, hip - 2 + j, 2, 1, dk(legs));
+    }
+  }
+
+  // ---- the far arm of someone seen from the side ----
+  const sh = ty + 1,
+    swing = walk ? [3, 0, -3, 0][step] : 0;
+  const hand = (x: number, y: number): void => {
+    g.r(x, y, 3, 2, skin).p(x + 2, y + 1, dk(skin));
+  };
+  if (side && (walk || pose === "guard" || pose === "punch" || pose === "carry")) {
+    const hx = pose === "walk" ? M - 1 - swing : M + 5,
+      hy = pose === "walk" ? ty + 8 : ty + 3;
+    limb(g, M, sh, hx, hy, 3, dk(top, 1.6));
+    hand(hx, hy + 1);
+  }
+
+  // ---- the trunk ----
+  const long = o.winter ? 3 : 0,
+    bh = 10 + long;
+  g.r(x0 + 1 + lean, ty - 1, core - 2, 1, top).r(x0 + lean, ty, core, bh, top);
+  g.r(x0 + lean, ty, 1, bh, lt(top, 0.9)).r(x0 + core - 2 + lean, ty, 2, bh, dk(top)).r(x0 + lean, ty + bh - 1, core, 1, dk(top, 1.4));
+  if (dir === 0) {
+    g.r(M - 1, ty - 1, 2, 1, skin).p(M - 1, ty, skin);
+    if (jacket || o.winter) {
+      const inner = o.winter ? dk(top) : hex("#fff4de");
+      g.r(M - 1, ty, 2, bh - 1, inner).p(M - 2, ty + 1, dk(top, 1.5)).p(M + 1, ty + 1, dk(top, 1.5)).p(M - 2, ty + 2, dk(top, 1.5)).p(M + 1, ty + 2, dk(top, 1.5));
+      if (jacket && !o.winter) g.r(M - 1, ty + 1, 1, 5, shirt);
+    } else if (L.top % 3 === 0) g.r(x0 + 1, ty + 4, core - 2, 1, lt(top, 2));
+    else if (L.top % 3 === 1) for (let j = 1; j < 8; j += 2) g.p(M, ty + j, dk(top, 1.6));
+  }
+  if (L.extra & 32) {
+    const v = hex("#ff8a1f"),
+      y = hex("#fff06a");
+    g.r(x0 + lean, ty, core, 9, v).r(x0 + core - 2 + lean, ty, 2, 9, dk(v)).r(x0 + lean, ty + 3, core, 1, y).r(x0 + lean, ty + 6, core, 1, y);
+  }
+  if (o.winter) {
+    const wool = TP[(L.top + 3) % TP.length];
+    g.r(x0 + 1, ty - 2, core - 2, 2, wool).r(x0 + 1, ty - 1, core - 2, 1, dk(wool));
+    if (!back) g.r(M + 1, ty, 2, 4, wool);
+  }
+  if (L.extra & 8 && !back && !o.winter) {
+    const a = hex("#fbf0dc");
+    if (dir === 0) g.r(x0 + 1, ty + 3, core - 2, 9, a).r(x0 + core - 2, ty + 3, 1, 9, dk(a)).r(x0 + 2, ty + 8, core - 4, 1, dk(a)).p(x0 + 1, ty + 1, a).p(x0 + core - 2, ty + 1, a).p(x0 + 1, ty + 2, a).p(x0 + core - 2, ty + 2, a);
+    else g.r(x0 + core - 3, ty + 3, 3, 9, a).r(x0 + core - 1, ty + 3, 1, 9, dk(a));
+  }
+  if (L.extra & 16) {
+    const b = hex("#8a5230");
+    if (dir !== 2) g.l(x0, ty, x0 + core - 1, ty + 8, dk(b));
+    else g.l(x0 + 1, ty, x0 + core - 2, ty + 8, dk(b));
+    g.r(x0 + core - 1, ty + 7, 5, 5, b).r(x0 + core - 1, ty + 7, 5, 1, lt(b)).r(x0 + core + 3, ty + 8, 1, 4, dk(b));
+  }
+
+  // ---- the head ----
+  head(g, L, dir, ty - 12 + (pose === "hurt" ? 1 : 0), { blink: o.blink, winter: o.winter, hurt: pose === "hurt" });
+
+  // ---- arms and what the hands are doing ----
+  const slv = L.extra & 32 ? shirt : top;
+  if (side) {
+    if (walk) {
+      limb(g, M - 2, sh, M - 2 + swing, ty + 8, 3, lt(slv, 0.4));
+      hand(M - 2 + swing, ty + 9);
+    } else if (pose === "guard" || pose === "punch") {
+      const hx = pose === "punch" ? M + 9 : M + 3;
+      limb(g, M - 1, sh, hx, ty + (pose === "punch" ? 1 : 3), 3, slv);
+      g.r(hx + 1, ty + (pose === "punch" ? 0 : -1), 3, 3, skin).r(hx + 1, ty + (pose === "punch" ? 2 : 1), 3, 1, dk(skin));
+    } else if (pose === "tea" || pose === "phone" || pose === "talk" || pose === "feed" || pose === "work") {
+      const lifted = step === 1,
+        hx = pose === "phone" ? M + 1 : M + 5,
+        hy = pose === "phone" ? ty - 4 : lifted ? ty - 1 : ty + 4;
+      limb(g, M - 2, sh, hx - (pose === "phone" ? 0 : 1), hy + 1, 3, slv);
+      hand(hx, hy);
+      if (pose === "tea") g.r(hx + 2, hy - 3, 2, 3, hex("#c8371f")).r(hx + 2, hy - 4, 2, 1, hex("#ffe9d0"));
+      if (pose === "phone") g.r(hx + 2, hy - 2, 2, 4, hex("#201a38")).p(hx + 3, hy - 1, hex("#4fe3e0"));
+      if (pose === "feed") g.p(hx + 3, hy + 2, hex("#e8c06a")).p(hx + 4, hy + 4, hex("#e8c06a"));
+    } else if (pose === "carry") {
+      limb(g, M - 2, sh, M + 4, ty + 5, 3, slv);
+      parcel(g, M + 3, ty + 1);
+      hand(M + 4, ty + 6);
+    } else if (pose === "fish" || pose === "sweep" || pose === "busk") tool(g, pose, M, ty, step, slv, skin, true);
+    else if (sit) {
+      limb(g, M - 2, sh, M + 3, ty + 7, 3, slv);
+      hand(M + 4, ty + 7);
+    } else {
+      limb(g, M - 2, sh, M - 2, ty + 8, 3, slv);
+      hand(M - 2, ty + 9);
+    }
+  } else {
+    const ax = x0 - 3,
+      bx = x0 + core;
+    const arm = (x: number, hx: number, hy: number, c: Ink): void => {
+      limb(g, x, sh, hx, hy, 3, c);
+      hand(hx, hy + 1);
+    };
+    const sw = walk ? [1, 0, -1, 0][step] : 0;
+    const L0: [number, number] = [ax, ty + 7 + sw],
+      R0: [number, number] = [bx, ty + 7 - sw];
+    const right = dk(slv, 0.8);
+    if (pose === "guard") {
+      arm(ax, ax + 2, ty + (step ? 1 : 2), slv);
+      arm(bx, bx - 2, ty + (step ? 2 : 1), right);
+    } else if (pose === "punch") {
+      arm(ax, ax + 2, ty + 2, slv);
+      limb(g, bx, sh, bx - 1, ty + 10, 3, right);
+      g.r(bx - 2, ty + 9, 5, 4, skin).r(bx - 2, ty + 12, 5, 1, dk(skin));
+    } else if (pose === "tea" || pose === "talk" || pose === "feed" || pose === "work") {
+      arm(ax, L0[0], L0[1], slv);
+      const hy = step === 1 ? ty - 1 : ty + 3,
+        hx = step === 1 ? bx - 2 : bx;
+      limb(g, bx, sh, bx, ty + 5, 3, right);
+      if (step === 1) limb(g, bx, ty + 4, hx, hy + 2, 3, right);
+      hand(hx, hy);
+      if (pose === "tea" && !back) g.r(hx, hy - 3, 2, 3, hex("#c8371f")).r(hx, hy - 4, 2, 1, hex("#ffe9d0"));
+      if (pose === "work" && !back) g.r(hx - 1, hy - 1, 3, 1, hex("#fff2d0"));
+    } else if (pose === "phone") {
+      arm(ax, L0[0], L0[1], slv);
+      limb(g, bx, sh, bx, ty + 4, 3, right);
+      limb(g, bx, ty + 3, bx - 1, ty - 3, 3, right);
+      hand(bx - 1, ty - 5);
+      if (!back) g.r(bx, ty - 7, 2, 4, hex("#201a38"));
+    } else if (pose === "carry") {
+      if (!back) parcel(g, M - 5, ty + 3, 10);
+      arm(ax, ax + 1, ty + 5, slv);
+      arm(bx, bx - 1, ty + 5, right);
+    } else if (pose === "fish" || pose === "sweep" || pose === "busk") {
+      arm(ax, L0[0], L0[1], slv);
+      tool(g, pose, M, ty, step, right, skin, false, bx);
+    } else if (sit) {
+      arm(ax, ax + 1, ty + 7, slv);
+      arm(bx, bx - 1, ty + 7, right);
+    } else {
+      arm(ax, L0[0], L0[1], slv);
+      arm(bx, R0[0], R0[1], right);
+    }
+  }
+  return g.line(OUT);
+}
+
+function parcel(g: Pix, x: number, y: number, w = 8): void {
+  const b = hex("#c98d4e");
+  g.r(x, y, w, 7, b).r(x, y, w, 1, lt(b, 1.4)).r(x + w - 1, y + 1, 1, 6, dk(b)).r(x, y + 6, w, 1, dk(b)).r(x + (w >> 1) - 1, y, 2, 7, hex("#f2e0b8"));
+}
+/** What needs both hands: a rod, a broom, a guitar. */
+function tool(g: Pix, pose: Pose, m: number, ty: number, step: number, slv: Ink, skin: Ink, side: boolean, bx = m + 4): void {
+  const wood = hex("#a8693c");
+  if (pose === "fish") {
+    const x = side ? m : bx;
+    g.l(x + 2, ty + 6, side ? 29 : x + 7, ty - 11, wood);
+    limb(g, side ? m - 2 : bx, ty + 1, x + 1, ty + 5, 3, slv);
+    g.r(x + 1, ty + 5, 3, 2, skin);
+  } else if (pose === "sweep") {
+    const d = step ? 3 : 0,
+      x = side ? m + 4 + d : bx + d - 1;
+    g.l(x - 2, ty - 2, x + 2, FEET - 5, wood).r(x, FEET - 5, 5, 4, hex("#e0b04a")).r(x, FEET - 2, 5, 1, dk(hex("#e0b04a")));
+    limb(g, side ? m - 2 : bx, ty + 1, x - 1, ty + 5, 3, slv);
+    g.r(x - 1, ty + 5, 3, 2, skin);
+  } else {
+    const w = hex("#d98a3a"),
+      x = side ? m - 1 : m - 2;
+    g.e(x + 1, ty + 7, 5, 4, w).e(x + 1, ty + 7, 1.6, 1.6, hex("#3a1c0c")).l(x + 6, ty + 5, Math.min(28, x + 13), ty + 1, dk(w, 2)).l(x + 6, ty + 6, Math.min(28, x + 13), ty + 2, dk(w)).r(x - 3, ty + 10, 8, 1, dk(w));
+    g.r(x + 1, ty + 5 + (step ? 1 : 0), 3, 3, skin);
+    limb(g, side ? m - 2 : bx, ty + 1, x + 3, ty + 4 + (step ? 1 : 0), 3, slv);
+  }
+}
+
+const kept = new Map<string, HTMLCanvasElement>();
+/** A person's picture, ready to stamp. */
+export function person(L: Look, o: Figure, flip = false): HTMLCanvasElement {
+  const key = `${L.skin},${L.hair},${L.style},${L.top},${L.bottom},${L.build},${L.extra}|${o.dir}${o.pose}${o.step}${o.winter ? "w" : ""}${o.blink ? "b" : ""}${flip ? "f" : ""}`;
+  let cv = kept.get(key);
+  if (!cv) {
+    const g = figure(L, o);
+    cv = (flip ? g.flip() : g).canvas();
+    kept.set(key, cv);
+  }
+  return cv;
+}
+/** The same shape in one flat colour, a pixel bigger all round: for the line that tells the player from everyone else. */
+export function halo(L: Look, o: Figure, flip: boolean, c: Ink): HTMLCanvasElement {
+  const key = `h${c}|${L.skin},${L.hair},${L.style},${L.top},${L.bottom},${L.build},${L.extra}|${o.dir}${o.pose}${o.step}${o.winter ? "w" : ""}${flip ? "f" : ""}`;
+  let cv = kept.get(key);
+  if (!cv) {
+    const f = figure(L, o),
+      g = new Pix(FW + 2, FH + 2);
+    g.put(flip ? f.flip() : f, 1, 1);
+    const inner = g.d.slice();
+    g.line(c);
+    for (let i = 0; i < inner.length; i++) if (inner[i] !== CLEAR) g.d[i] = CLEAR;
+    cv = g.canvas();
+    kept.set(key, cv);
+  }
+  return cv;
+}
+/** Someone lying down: the same person, turned on their side. */
+export function fallen(L: Look, winter = false): HTMLCanvasElement {
+  const key = `d${JSON.stringify(L)}${winter}`;
+  let cv = kept.get(key);
+  if (!cv) {
+    const f = figure(L, { dir: 0, pose: "idle", step: 0, winter, blink: true }),
+      g = new Pix(FH, FW);
+    for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) g.p(y, FW - 1 - x, f.at(x, y));
+    cv = g.canvas();
+    kept.set(key, cv);
+  }
+  return cv;
+}
+/** A sleeper's head on the pillow. */
+export function sleeper(L: Look): HTMLCanvasElement {
+  const key = `s${JSON.stringify(L)}`;
+  let cv = kept.get(key);
+  if (!cv) {
+    const g = new Pix(20, 20),
+      p = new Pix(FW, FH);
+    head(p, { ...L, style: L.style === 6 || L.style === 9 || L.style === 7 ? 0 : L.style, extra: L.extra & 3 }, 0, 10, { blink: true });
+    for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) g.p(x, y, p.at(x + 5, y + 3));
+    cv = g.line(OUT).canvas();
+    kept.set(key, cv);
+  }
+  return cv;
+}
+
+// ---- cats -------------------------------------------------------------------------------------
+const FUR = ["#a98d5e", "#a6a6b4", "#f0a040", "#3a3442", "#fbf4e6", "#2a2430"].map(hex);
+export function cat(coat: number, act: "walk" | "sit" | "nap" | "eat", step: number, flip: boolean): HTMLCanvasElement {
+  const key = `c${coat}${act}${step}${flip}`;
+  let cv = kept.get(key);
+  if (cv) return cv;
+  const g = new Pix(20, 16),
+    f = FUR[coat],
+    d = dk(f),
+    eye = coat === 3 || coat === 5 ? hex("#ffd23f") : hex("#3a8f4a");
+  if (act === "nap") {
+    g.e(9, 11, 6, 3, f).e(14, 10, 2.6, 2.4, f).p(13, 7, f).p(15, 7, f).r(4, 13, 9, 1, d).l(3, 12, 8, 13, d).r(13, 10, 1, 1, d).r(15, 10, 1, 1, d);
+  } else if (act === "sit") {
+    g.e(9, 11, 3.6, 4, f).e(12, 6, 3, 2.8, f).p(10, 2, f).p(10, 3, f).p(14, 2, f).p(14, 3, f).r(8, 13, 6, 2, f).l(4, 14, 6, 10 + step, f).p(11, 6, eye).p(13, 6, eye).p(12, 7, hex("#ff8fa0")).r(6, 11, 1, 3, d);
+  } else {
+    const y = act === "eat" ? 3 : 0;
+    g.r(4, 7, 9, 4, f).r(4, 10, 9, 1, d).e(14.5, 6 + y, 2.8, 2.6, f).p(13, 3 + y, f).p(16, 3 + y, f).p(15, 6 + y, eye).p(17, 7 + y, hex("#ff8fa0"));
+    g.l(3, 7, 1, step ? 3 : 4, f).p(1, 2, f);
+    const a = step ? 1 : 0;
+    g.r(5 - a, 11, 1, 3, f).r(7 + a, 11, 1, 3, d).r(10 - a, 11, 1, 3, d).r(12 + a, 11, 1, 3, f);
+  }
+  if (coat === 0) for (const x of [6, 8, 10]) g.over(x, 6, 1, 5, () => dk(f, 2));
+  if (coat === 5) g.over(8, 9, 4, 4, () => hex("#fbf4e6"));
+  g.line(OUT);
+  cv = (flip ? g.flip() : g).canvas();
+  kept.set(key, cv);
+  return cv;
+}
+export function pigeon(pose: number, flip: boolean): HTMLCanvasElement {
+  const key = `p${pose}${flip}`;
+  let cv = kept.get(key);
+  if (cv) return cv;
+  const g = new Pix(11, 9),
+    b = hex("#8f9ac0"),
+    n = hex("#5fbf9a");
+  if (pose < 2) g.r(2, 4, 5, 3, b).r(1, 5, 2, 1, dk(b)).r(6, pose ? 4 : 2, 2, 3, n).p(8, pose ? 5 : 3, hex("#ffb03a")).p(4, 7, hex("#ff6a6a")).p(6, 7, hex("#ff6a6a")).r(3, 5, 3, 1, dk(b));
+  else g.r(3, 4, 5, 2, b).p(8, 4, hex("#ffb03a")).r(pose === 2 ? 4 : 3, pose === 2 ? 1 : 6, 3, 3, lt(b));
+  g.line(OUT);
+  cv = (flip ? g.flip() : g).canvas();
+  kept.set(key, cv);
+  return cv;
+}
+
+// ---- portraits ----------------------------------------------------------------------------------
+export const FACE = 36;
+/** A neighbour's face for the conversation box: head and shoulders on a coloured ground. */
+export function portrait(L: Look): Pix {
+  const g = new Pix(FACE, FACE),
+    s = SK[L.skin],
+    sd = dk(s),
+    sl = lt(s, 1.2),
+    h = HR[L.hair],
+    hd = dk(h),
+    hl = lt(h, 1.4),
+    t = L.extra & 64 ? CT[L.top % CT.length] : TP[L.top];
+  const sky = [hex("#3b2a78"), hex("#4a2f86"), hex("#2f3b86"), hex("#5a2a6e")][(L.top + L.hair) % 4];
+  g.r(0, 0, FACE, FACE, sky);
+  for (let y = 0; y < FACE; y += 2) for (let x = (y / 2) % 2; x < FACE; x += 2) if (y > 20 || (x + y) % 6 === 0) g.p(x, y, dk(sky, 0.7));
+  g.r(0, 0, FACE, 1, lt(sky, 0.8));
+  const f = new Pix(FACE, FACE);
+  // shoulders
+  const w = [22, 26, 30][L.build];
+  f.r(18 - w / 2 + 2, 29, w - 4, 1, t).r(18 - w / 2 + 1, 30, w - 2, 1, t).r(18 - w / 2, 31, w, 5, t).r(18 + w / 2 - 4, 30, 4, 6, dk(t)).r(18 - w / 2, 31, 1, 5, lt(t));
+  f.r(15, 26, 6, 5, sd).r(15, 26, 6, 2, dk(s, 1.6)).r(16, 30, 4, 1, s);
+  if (L.extra & 64) f.l(14, 30, 17, 35, dk(t, 2)).l(21, 30, 18, 35, dk(t, 2)).r(16, 31, 4, 5, hex("#fff4de")).r(17, 32, 2, 4, TP[L.top]);
+  if (L.extra & 8) f.r(13, 32, 10, 4, hex("#fbf0dc")).r(12, 29, 2, 4, hex("#fbf0dc")).r(22, 29, 2, 4, dk(hex("#fbf0dc")));
+  if (L.extra & 32) f.r(18 - w / 2, 31, w, 5, hex("#ff8a1f")).r(18 - w / 2, 33, w, 1, hex("#fff06a"));
+  // long hair hangs behind the face
+  if (L.style === 2) f.r(8, 10, 20, 20, h).r(25, 10, 3, 20, hd).r(9, 30, 4, 1, hd).r(23, 30, 4, 1, hd);
+  if (L.style === 8) f.r(26, 9, 4, 5, h).r(27, 14, 3, 11, hd);
+  // the head
+  f.r(11, 7, 14, 18, s).r(10, 10, 16, 12, s).r(12, 25, 12, 1, s).r(13, 26, 10, 1, sd).r(24, 9, 2, 13, sd).r(22, 22, 3, 3, sd).r(11, 9, 2, 3, sl);
+  f.r(9, 14, 1, 4, s).r(26, 14, 1, 4, sd); // ears
+  // eyes, brows, nose, mouth
+  for (const x of [13, 20]) f.r(x, 14, 3, 3, hex("#fff8ee")).r(x + 1, 14, 2, 3, hex(["#3a2414", "#2f5a86", "#3f6b3a"][(L.skin + L.hair) % 3])).p(x + 1, 14, hex("#ffffff")).r(x, 13, 3, 1, EYE);
+  f.r(12, 11, 4, 1, hd).r(20, 11, 4, 1, hd);
+  f.r(17, 16, 2, 4, sd).p(16, 19, sd).p(17, 16, s);
+  f.r(15, 22, 6, 1, hex("#9c3b3f")).r(16, 23, 4, 1, blend(s, hex("#d8606a"), 0.5));
+  f.r(11, 19, 2, 2, blend(s, hex("#e2566a"), 0.3)).r(23, 19, 2, 2, blend(s, hex("#e2566a"), 0.3));
+  if (L.extra & 2) f.r(10, 18, 2, 6, h).r(24, 18, 2, 6, hd).r(11, 21, 14, 5, h).r(13, 26, 10, 2, hd).r(15, 22, 6, 1, hex("#9c3b3f")).r(13, 20, 10, 1, h);
+  if (L.extra & 1) f.r(13, 20, 10, 2, h).p(12, 21, h).p(23, 21, h).r(17, 20, 2, 1, hd);
+  const crown = (c: Ink, low: number): void => {
+    f.r(13, 3, 10, 1, c).r(11, 4, 14, 1, c).r(10, 5, 16, 4, c).r(9, 7, 2, low, c).r(25, 7, 2, low, dk(c)).r(23, 5, 3, 3, dk(c)).r(12, 5, 5, 1, lt(c, 1.4)).r(11, 6, 2, 1, lt(c, 1.4));
+  };
+  switch (L.style) {
+    case 0:
+      crown(h, 6);
+      f.r(11, 9, 3, 1, h).r(16, 9, 4, 1, h).r(22, 9, 3, 1, h);
+      break;
+    case 1:
+      crown(h, 8);
+      f.r(11, 9, 9, 1, h).r(11, 10, 5, 1, h).r(20, 4, 1, 5, hd);
+      break;
+    case 2:
+    case 8:
+      crown(h, 9);
+      f.r(11, 9, 5, 1, h).r(20, 9, 5, 1, h).r(11, 10, 2, 2, h).r(23, 10, 2, 2, hd);
+      break;
+    case 3:
+      crown(h, 7);
+      f.r(14, 0, 8, 4, h).r(15, 0, 3, 1, hl).r(20, 1, 2, 3, hd).r(11, 9, 4, 1, h).r(21, 9, 4, 1, h);
+      break;
+    case 4:
+      f.r(12, 5, 12, 2, s).r(13, 4, 10, 1, s).r(14, 5, 4, 1, lt(s, 2)).r(9, 11, 2, 7, h).r(25, 11, 2, 7, hd);
+      break;
+    case 5:
+      crown(h, 8);
+      for (const [x, y] of [[9, 3], [12, 1], [16, 0], [20, 1], [24, 3], [7, 7], [26, 7], [7, 11], [26, 11]]) f.e(x + 1.5, y + 2, 2.4, 2.4, h);
+      for (const [x, y] of [[11, 3], [17, 2], [22, 4], [13, 6], [20, 7]]) f.p(x, y, hl).p(x + 2, y + 2, hd);
+      f.r(12, 9, 2, 1, h).r(16, 9, 2, 1, h).r(20, 9, 3, 1, h);
+      break;
+    case 6: {
+      const c = TP[(L.top + 5) % TP.length];
+      f.r(12, 2, 12, 2, c).r(9, 4, 18, 5, c).r(7, 8, 4, 20, c).r(25, 8, 4, 20, dk(c)).r(9, 25, 18, 6, c).r(20, 27, 7, 4, dk(c)).r(13, 24, 10, 2, sd).r(12, 4, 6, 1, lt(c, 1.4)).l(11, 27, 18, 30, dk(c, 1.6)).r(11, 9, 14, 1, dk(c));
+      break;
+    }
+    case 7:
+      crown(h, 8);
+      f.r(11, 2, 14, 2, hex("#6e6a78")).r(9, 4, 18, 4, hex("#6e6a78")).r(12, 3, 6, 1, hex("#918da0")).r(8, 8, 20, 2, hex("#3c3848"));
+      break;
+    case 9: {
+      const c = TP[(L.top + 3) % TP.length];
+      f.r(9, 9, 2, 6, h).r(25, 9, 2, 6, hd).r(13, 1, 10, 1, c).r(11, 2, 14, 2, c).r(10, 4, 16, 3, c).r(9, 7, 18, 3, lt(c, 1.6)).r(23, 3, 3, 7, dk(c));
+      for (let x = 10; x < 27; x += 2) f.p(x, 8, dk(c, 0.7));
+      break;
+    }
+  }
+  if (L.extra & 128) {
+    const c = hex("#22409a");
+    f.r(10, 0, 16, 2, c).r(7, 2, 22, 4, c).r(9, 6, 18, 2, dk(c, 2)).r(8, 8, 20, 2, hex("#0f1430")).r(16, 3, 4, 3, hex("#ffd23f")).r(10, 2, 6, 1, lt(c, 1.4));
+  }
+  if (L.extra & 4) {
+    const k = hex("#2b2036");
+    for (const x of [12, 19]) f.r(x, 13, 5, 1, k).r(x, 17, 5, 1, k).r(x, 13, 1, 5, k).r(x + 4, 13, 1, 5, k).p(x + 3, 14, hex("#e8fbff"));
+    f.r(17, 14, 2, 1, k);
+  }
+  f.line(OUT);
+  return g.put(f, 0, 0);
+}
+const faces = new Map<string, HTMLCanvasElement>();
+export function drawFace(cv: HTMLCanvasElement, L: Look): void {
+  const key = JSON.stringify(L);
+  let p = faces.get(key);
+  if (!p) faces.set(key, (p = portrait(L).canvas()));
+  cv.width = cv.height = FACE;
+  cv.getContext("2d")!.drawImage(p, 0, 0);
+}
+export const inkOf = css;
