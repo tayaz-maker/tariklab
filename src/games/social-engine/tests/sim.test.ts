@@ -1314,3 +1314,25 @@ test("the rejected district name and foreign assets stay out of the new game", (
     assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(text), `${file} loads nothing from the network`);
   }
 });
+
+test("whoever is let out, or wakes up inside something, can walk away", () => {
+  // from the ward, the prison and the station, in every direction the ground allows
+  for (const held of ["hastane", "cezaevi", "nezaret"]) {
+    const w = createWorld(5),
+      p = w.player;
+    Object.assign(p, { held, sleepUntil: minuteOf(w) + 2, x: 12.5, y: 11.5 });
+    stepMany(w, 3 * TPM);
+    assert.equal(p.held, null, held);
+    const from = [p.x, p.y];
+    assert.ok(isOpen(Math.floor(p.x), Math.floor(p.y)), held);
+    p.mx = 1;
+    stepMany(w, 20);
+    assert.ok(p.x > from[0] + 0.5, `${held}: from ${from} to ${p.x},${p.y}`);
+  }
+  // a life saved in the middle of the monument steps out of it at the first try
+  const w = createWorld(6),
+    p = w.player;
+  Object.assign(p, { x: 24.5, y: 18, mx: 0, my: 1 });
+  stepMany(w, 30);
+  assert.ok(isOpen(Math.floor(p.x), Math.floor(p.y)) && Math.hypot(p.x - 24.5, p.y - 18) > 1, `${p.x},${p.y}`);
+});

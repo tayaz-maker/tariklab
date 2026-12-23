@@ -162,8 +162,13 @@ test("a blade can end the life: the world stops, and the save says so", () => {
     w.player.y = 11;
     stepMany(w, 25 * 60 * TPM);
     assert.equal(w.player.held, null);
-    assert.deepEqual([w.player.x, w.player.y], [24.5, 18]);
+    assert.deepEqual([w.player.x, w.player.y], [24.5, 19.6]);
     assert.match(w.toast!.text, /vapurla döndün/);
+    // and can walk away from there (the ward once let people out inside the monument)
+    w.convo = null;
+    w.player.mx = 1;
+    stepMany(w, 20);
+    assert.ok(w.player.x > 25, `${w.player.x}`);
   }
 });
 
