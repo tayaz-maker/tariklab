@@ -3,22 +3,16 @@
 # docs/social-engine/BALANCE.md shows. About half an hour, instead of most of a day on one machine.
 name: SOCIAL ENGINE balance
 on:
-  workflow_dispatch:
-    inputs:
-      seeds:
-        description: "Lives of each way"
-        default: "200"
-      days:
-        description: "Days in a life; under 60 the table goes by the week"
-        default: "180"
+  push:
+    branches: [social-engine-balance-try]
 permissions:
   contents: read
 concurrency:
   group: social-engine-balance-${{ github.ref }}
   cancel-in-progress: false
 env:
-  SEEDS: ${{ inputs.seeds }}
-  DAYS: ${{ inputs.days }}
+  SEEDS: "12"
+  DAYS: "14"
 jobs:
   lives:
     name: lives (${{ matrix.part }})
