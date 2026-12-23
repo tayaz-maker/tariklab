@@ -582,6 +582,17 @@ textarea { width: 100%; border: 1.5px solid var(--ink2); border-radius: 6px; bac
 .toast.good { border-color: var(--good-d); }
 .toast.bad { border-color: var(--bad-d); }
 
+/* ---- pictures to show around ---- */
+#dialog.sharing { width: min(600px, calc(100vw - 28px)); }
+.kindrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tabline.tabline { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 5px 10px; border: 1.5px solid rgba(33, 23, 13, 0.42); border-radius: 7px; background: #fbf4e0; font-weight: 800; line-height: 1.15; }
+.tabline[aria-pressed="true"] { border-color: var(--madder); box-shadow: 0 0 0 2px var(--madder); background: #fffaf0; }
+.tabline .icon { color: var(--madder); flex: none; }
+.picture { --room: min(58dvh, 600px); display: grid; place-content: center; justify-items: center; gap: 14px; height: var(--room); padding: 0 20px; background: var(--weave), var(--felt); color: var(--cream); border-radius: 8px; text-align: center; overflow: hidden; }
+.picture img { display: block; width: auto; height: auto; max-width: calc(100vw - 40px); max-height: var(--room); }
+.later { visibility: hidden; }
+.picture progress { width: min(240px, 60vw); height: 10px; accent-color: var(--saffron); }
+
 /* ---- the mouse ----
    Every hover rule lives here. A finger leaves :hover behind on the last thing it touched. */
 @media (hover: hover) and (pointer: fine) {
@@ -721,7 +732,7 @@ button:active:not(:disabled, [aria-disabled="true"]), .radio:active > span, .car
   .house b.long, .housecell b.long { font-size: 15.5px; }
   .housecell.housecell { gap: 7px; }
 
-  #dialog, #dialog.wide, #dialog.finale { width: 100vw; max-width: 100vw; max-height: calc(100dvh - 18px); margin: auto 0 0; border-width: 2px 0 0; border-radius: 14px 14px 0 0; }
+  #dialog, #dialog.wide, #dialog.finale, #dialog.sharing { width: 100vw; max-width: 100vw; max-height: calc(100dvh - 18px); margin: auto 0 0; border-width: 2px 0 0; border-radius: 14px 14px 0 0; }
   .dialog-head { padding: 9px 6px 14px 16px; }
   .dialog-head h2 { font-size: 23px; }
   .dialog-body { padding: 14px 16px 0; }
@@ -790,7 +801,7 @@ button:active:not(:disabled, [aria-disabled="true"]), .radio:active > span, .car
   .panel { left: auto; right: 0; top: 0; bottom: 0; width: min(390px, 58%); max-height: none; border-width: 0 0 0 2px; border-radius: 0; transform: translateX(104%); }
   .map-tools { grid-auto-flow: column; }
   .feed { right: auto; max-width: 46%; }
-  #dialog, #dialog.wide, #dialog.finale { width: min(740px, 100vw); margin: auto; border-width: 2px; border-radius: 10px; }
+  #dialog, #dialog.wide, #dialog.finale, #dialog.sharing { width: min(740px, 100vw); margin: auto; border-width: 2px; border-radius: 10px; }
   .scene { height: 104px; }
   .toast { bottom: 70px; }
   .welcome-art { position: absolute; inset: 0; height: auto; }

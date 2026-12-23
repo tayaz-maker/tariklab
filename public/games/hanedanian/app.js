@@ -14,20 +14,28 @@ import { icon, iconPath } from "./icons.js";
 import { newsText, deedText, refusal, eventTexts, effects } from "./describe.js";
 import { esc, tx, pct, crest, nameTag } from "./ui.js";
 import { councilPanel, ilPanel, housePanel, personPanel, handCards, familyBoard, housesBoard, realmBoard, sagaBoard, sagaPlain } from "./panels.js";
-import { orderSheet, actionOf, marriageSheet, eventSheet, resultSheet, battleSheet, endSheet, introSheet, helpSheet, menuSheet, savesSheet, exportSheet, importSheet, createSheet } from "./sheets.js";
+import { orderSheet, actionOf, marriageSheet, eventSheet, resultSheet, battleSheet, endSheet, introSheet, helpSheet, menuSheet, savesSheet, exportSheet, importSheet, createSheet, shareSheet } from "./sheets.js";
 import { heroSVG } from "./scenes.js";
 import { SaveManager, oldSaves } from "./save.js";
+import { Gallery } from "./gallery.js";
 
 const $ = (id) => document.getElementById(id);
 const dom = Object.fromEntries(["game", "welcome", "topbar", "stage", "panel", "board", "hand", "turn", "tabs", "feed", "map-note", "world-map", "dialog", "dialog-title", "dialog-body", "dialog-notice", "toast", "map-tools", "save-status", "welcome-actions", "welcome-art"].map((id) => [id.replace(/-(\w)/g, (_, c) => c.toUpperCase()), $(id)]));
 const saves = new SaveManager();
 const quiet = window.matchMedia("(prefers-reduced-motion: reduce)");
 const narrow = window.matchMedia("(max-width: 860px), (max-height: 520px)");
+const finger = window.matchMedia("(pointer: coarse)");
 
 let s = null; // the campaign
 let map = null;
 let scene = 0; // the timer of the scene that is playing
 const motion = new Motion($("motion"));
+const gallery = new Gallery((kind, ready) => {
+  if (ui.window?.type !== "share" || ui.window.kind !== kind) return;
+  if (ready) return renderDialog();
+  const bar = $("share-progress");
+  if (bar) bar.value = gallery.shot(s, kind).progress;
+});
 let offline = false;
 let slots = null;
 const freshUi = () => ({ panel: { type: "council" }, open: false, board: null, window: null, mode: null, actor: null, battles: [], result: null, peek: false, last: null, feed: [], hold: false, hideQuests: false, sortName: false });
@@ -481,7 +489,7 @@ function currentSheet() {
       w.draft = sheet.draft;
       return sheet;
     }
-    return { marriage: () => marriageSheet(s, w.id), menu: () => menuSheet({ playing: !!s, offline }), saves: () => savesSheet(slots), export: () => exportSheet(w.raw), import: () => importSheet(), create: () => createSheet(w.form, { replacing: !!s && !s.result }), help: () => helpSheet(), intro: () => introSheet(w.step, s) }[w.type]();
+    return { marriage: () => marriageSheet(s, w.id), menu: () => menuSheet({ playing: !!s, offline }), saves: () => savesSheet(slots), export: () => exportSheet(w.raw), import: () => importSheet(), create: () => createSheet(w.form, { replacing: !!s && !s.result }), help: () => helpSheet(), intro: () => introSheet(w.step, s), share: () => pictureSheet(w.kind) }[w.type]();
   }
   if (!s || dom.game.hidden || ui.hold) return null;
   if (ui.battles.length) return battleSheet(s, ui.battles[0]);
@@ -489,6 +497,14 @@ function currentSheet() {
   if (s.pending.length && !ui.peek) return eventSheet(s);
   if (s.result && !ui.peek) return endSheet(s, { small: narrow.matches });
   return null;
+}
+/** The window with the pictures; whatever is asked for and not there yet is drawn now. */
+function pictureSheet(kind) {
+  const years = s.history.filter((h) => h.o),
+    none = kind === "film" && years.length < 2;
+  if (!none && !gallery.shot(s, kind)) queueMicrotask(() => void gallery.make(s, map, kind));
+  const picture = gallery.shot(s, kind);
+  return shareSheet({ kind, picture, none, from: years[0]?.y, canSend: gallery.canSend(picture), touch: finger.matches });
 }
 function renderDialog({ keep = false } = {}) {
   const sheet = currentSheet(),
@@ -534,6 +550,7 @@ function leaveDialog() {
     const type = ui.window.type;
     ui.window = null;
     if (type === "intro") markIntro();
+    if (type === "share") gallery.stop();
   } else if (ui.battles.length) ui.battles.shift();
   else if (ui.result) ui.result = null;
   else ui.peek = true;
@@ -669,6 +686,10 @@ async function copy(text, done) {
   }
   say(done, "good");
 }
+function saveShot() {
+  const { file } = gallery.shot(s, ui.window.kind);
+  download(file.name, file, file.type);
+}
 const fileName = (part) => `hanedanian-${part}-${s ? `${s.year}` : "kayit"}`.toLowerCase().replace(/[^a-z0-9-]/g, "");
 
 /* ---- clicks ---- */
@@ -795,6 +816,21 @@ const ACTIONS = {
   "download-save": () => download(`${fileName("kayit")}.json`, $("export-text").value),
   "copy-saga": () => void copy(sagaPlain(s), t("saga.copied")),
   "save-saga": () => download(`${fileName("destan")}.txt`, sagaPlain(s), "text/plain"),
+  share: () => openWindow({ type: "share", kind: "card" }),
+  "share-kind": (el) => {
+    gallery.stop();
+    ui.window.kind = el.dataset.kind;
+    renderDialog();
+  },
+  "share-again": () => {
+    const { kind } = ui.window;
+    void gallery.make(s, map, kind);
+    renderDialog();
+  },
+  "share-save": () => saveShot(),
+  "share-send": async () => {
+    if (!(await gallery.send(gallery.shot(s, ui.window.kind)))) saveShot();
+  },
   "old-save": () => download("hanedanian-eski-kayit.json", $("old-note").dataset.raw),
   new: () => openWindow({ type: "create", form: newForm() }),
   dice: () => {

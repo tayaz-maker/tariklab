@@ -295,6 +295,14 @@ export default {
     votes: "Votes", year: "Year", rulers: "Heads", births: "Births", taken: "Provinces won", orders: "Orders given", stay: "Keep ruling", again: "Found a new house", read: "Read the saga", map: "Look at the map",
   },
 
+  /* ---- sharing the story ---- */
+  share: {
+    open: "Share your story", openHint: "A card, or the map of all hundred years in motion (GIF)", title: "Share your story", card: "Card", film: "The century as a film", filmTitle: "A hundred years of my house",
+    cardAlt: "Card of the campaign: the last map, the ending and the heads of the house", filmAlt: "Short film of the map changing colour year by year", making: "Drawing…", failed: "That did not work, the picture could not be drawn.", again: "Try again",
+    send: "Share", save: "Download", hold: "You can also hold the picture to save it.", late: "This save keeps the map since year {year}, so the film starts there.", none: "This campaign ended before the maps of the years were kept. There is no film, but there is a card.",
+    try: "Try the same country: {code}", score: "{votes} {votes?vote:votes} · {ils} {ils?province:provinces}", sum: "House {house}, year {year}",
+  },
+
   /* ---- menu ---- */
   menu: {
     title: "Menu", save: "Save", saved: "Saved.", saving: "Saving", autosaved: "Saved", unsaved: "Not saved", load: "Saves", export: "Export save", import: "Import save", fresh: "Found a new house", help: "How to play", home: "Back to games", resume: "Back to the game",

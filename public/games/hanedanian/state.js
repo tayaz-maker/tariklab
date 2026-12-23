@@ -49,6 +49,18 @@ export function gateTo(s, h, target) {
   return doors.includes(capital) ? capital : doors.sort((a, b) => s.ils[b].order - s.ils[a].order || a - b)[0];
 }
 
+/* ---- the yearly record: one letter per province, the houses in the order they were founded, a dot for free land ---- */
+const MARKS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+export function landRow(s) {
+  const ids = Object.keys(s.houses);
+  return s.ils.map((il) => (il.owner && MARKS[ids.indexOf(il.owner)]) || ".").join("");
+}
+/** The owners of one such row, province by province. */
+export function ownersIn(s, row) {
+  const ids = Object.keys(s.houses);
+  return [...row].map((mark) => ids[MARKS.indexOf(mark)] || null);
+}
+
 /* ---- people ---- */
 export const person = (s, id) => (id ? s.people[id] || null : null);
 export const ageOf = (s, p) => (p.died || s.year) - p.born;

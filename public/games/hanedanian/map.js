@@ -42,8 +42,8 @@ function field(values, x, y) {
   return mix(mix(values[c], values[c + 1], fx), mix(values[c + GRID_W], values[c + GRID_W + 1], fx), fy);
 }
 
-/** Painted ground: relief light, dry and green land, shallow water. */
-function paintBase(world, scale) {
+/** Painted ground: relief light, dry and green land, shallow water. grain: the grit of the paper. */
+function paintBase(world, scale, grain = 1) {
   const w = Math.round(WORLD_W * scale),
     h = Math.round(WORLD_H * scale);
   const canvas = document.createElement("canvas");
@@ -57,7 +57,7 @@ function paintBase(world, scale) {
     dry = [208, 187, 134],
     high = [176, 160, 138],
     peak = [214, 205, 190];
-  const grain = hashSeed(world.seed) | 0;
+  const salt = hashSeed(world.seed) | 0;
   let i = 0;
   for (let py = 0; py < h; py++) {
     const y = (py + 0.5) / scale;
@@ -66,7 +66,7 @@ function paintBase(world, scale) {
       const cell = Math.min(GRID_H - 1, (y / CELL) | 0) * GRID_W + Math.min(GRID_W - 1, (x / CELL) | 0),
         l = label[cell];
       let r, g, b;
-      const n = ((Math.imul(px * 374761393 + py * 668265263, 1274126177) ^ grain) >>> 24) / 255 - 0.5;
+      const n = ((Math.imul(px * 374761393 + py * 668265263, 1274126177) ^ salt) >>> 24) / 255 - 0.5;
       const off = field(offshore, x, y);
       if (off > 0.9 && (l === SEA || l === LAKE) && !islets[cell]) {
         // The painted sheet ends in plain deep water, so its edge never shows.
@@ -88,7 +88,7 @@ function paintBase(world, scale) {
         g = mix(mix(mix(dry[1], wet[1], m), high[1], rise), peak[1], top) * light;
         b = mix(mix(mix(dry[2], wet[2], m), high[2], rise), peak[2], top) * light;
       }
-      const grit = off > 0.9 ? 1.2 : 5;
+      const grit = (off > 0.9 ? 1.2 : 5) * grain;
       out[i] = r + n * grit;
       out[i + 1] = g + n * grit;
       out[i + 2] = b + n * grit;
@@ -706,33 +706,14 @@ export class CountryMap {
     const started = performance.now(),
       { camera, dpr, paths, view } = this,
       px = 1 / camera.scale;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = `rgb(${SEA_DEEP.join(",")})`;
-    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    this.transform(ctx);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(this.base, 0, 0, WORLD_W, WORLD_H);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
-
-    // Wave lines hug the coast and fade outwards.
-    paths.waves.forEach((path, i) => {
-      ctx.strokeStyle = `rgba(214,236,232,${[0.3, 0.17, 0.09][i]})`;
-      ctx.lineWidth = px * 1.1;
-      ctx.stroke(path);
-    });
+    this.drawGround(ctx);
 
     // Land without a lord stays the colour of the land; every house is one flat, clear colour.
     for (const realm of this.realms.values()) {
       ctx.fillStyle = alpha(this.ownerColor(realm.id), 0.66);
       ctx.fill(realm.fill, "nonzero");
-    }
-
-    for (const river of paths.rivers) {
-      ctx.strokeStyle = "rgba(52,96,112,.75)";
-      ctx.lineWidth = river.width;
-      ctx.stroke(river.path);
     }
 
     this.drawRelief(ctx);
@@ -781,9 +762,82 @@ export class CountryMap {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  /** Mountains and trees in the tone of the ground: texture, not decoration. */
+  /**
+   * A sheet of its own with the whole land on it, for pictures that leave the game.
+   * It borrows the lines of this map; nothing drawn on it touches the screen.
+   */
+  sheet(w, h, dpr = 1) {
+    const canvas = document.createElement("canvas"),
+      still = Object.create(this),
+      [left, top, right, bottom] = this.geo.box,
+      room = 14,
+      scale = Math.min(w / (right - left + room * 2), h / (bottom - top + room * 2));
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const ctx = canvas.getContext("2d", { alpha: false });
+    // Without the grit equal ground stays equal, which keeps a film small.
+    Object.assign(still, { canvas, w, h, dpr, camera: { x: (left + right) / 2, y: (top + bottom) / 2, scale }, base: paintBase(this.world, scale * dpr, 0) });
+    // What never changes from year to year is painted once and laid down again.
+    for (const part of ["drawGround", "drawRelief"]) {
+      const layer = document.createElement("canvas"),
+        pen = layer.getContext("2d");
+      layer.width = canvas.width;
+      layer.height = canvas.height;
+      still.transform(pen);
+      pen.lineJoin = pen.lineCap = "round";
+      this[part].call(still, pen);
+      still[part] = (to) => {
+        to.setTransform(1, 0, 0, 1, 0, 0);
+        to.drawImage(layer, 0, 0);
+        still.transform(to);
+      };
+    }
+    still.show = (view) => {
+      still.view = view;
+      still.realms = still.buildRealms(view);
+      still.drawStatic(ctx);
+    };
+    /** Lights provinces up on a picture that has this sheet at the given height. */
+    still.light = (to, ids, y) => {
+      still.transform(to);
+      to.translate(0, y / dpr / scale);
+      to.fillStyle = "rgba(255,247,220,.55)";
+      to.strokeStyle = "#fffaf0";
+      to.lineWidth = 4;
+      to.lineJoin = "round";
+      for (const id of ids) {
+        to.fill(this.paths.il[id]);
+        to.stroke(this.paths.il[id]);
+      }
+    };
+    return still;
+  }
+
+  /** Sea and bare land. */
+  drawGround(ctx) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = `rgb(${SEA_DEEP.join(",")})`;
+    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    this.transform(ctx);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(this.base, 0, 0, WORLD_W, WORLD_H);
+    // Wave lines hug the coast and fade outwards.
+    this.paths.waves.forEach((path, i) => {
+      ctx.strokeStyle = `rgba(214,236,232,${[0.3, 0.17, 0.09][i]})`;
+      ctx.lineWidth = 1.1 / this.camera.scale;
+      ctx.stroke(path);
+    });
+  }
+
+  /** Rivers, mountains and trees in the tone of the ground: texture, not decoration. */
   drawRelief(ctx) {
     const { peaks, trees } = this.geo;
+    for (const river of this.paths.rivers) {
+      ctx.strokeStyle = "rgba(52,96,112,.75)";
+      ctx.lineWidth = river.width;
+      ctx.stroke(river.path);
+    }
     ctx.lineWidth = 1;
     for (const p of peaks) {
       const s = p.size,

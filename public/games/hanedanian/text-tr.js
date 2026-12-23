@@ -296,6 +296,14 @@ export default {
     votes: "Oy", year: "Yıl", rulers: "Reis", births: "Doğum", taken: "Alınan il", orders: "Verilen emir", stay: "Yönetmeye devam et", again: "Yeni hane kur", read: "Destanı oku", map: "Haritaya bak",
   },
 
+  /* ---- hikâyeyi paylaşmak ---- */
+  share: {
+    open: "Hikâyeni paylaş", openHint: "Kart ya da yüz yılın hareketli haritası (GIF)", title: "Hikâyeni paylaş", card: "Kart", film: "Yüz yılın filmi", filmTitle: "Yüz yılda hanedanım",
+    cardAlt: "Kampanyanın kartı: son harita, sonuç ve reisler", filmAlt: "Haritanın yıl yıl renk değiştirdiği kısa film", making: "Hazırlanıyor…", failed: "Olmadı, resim çizilemedi.", again: "Yeniden dene",
+    send: "Paylaş", save: "İndir", hold: "Resme basılı tutarak da kaydedebilirsin.", late: "Bu kayıtta harita {year}. yıldan beri tutuluyor, film oradan başlar.", none: "Bu kampanya, yılların haritası tutulmaya başlamadan bitmiş. Filmi yok ama kartı var.",
+    try: "Aynı ülkede sen dene: {code}", score: "{votes} oy · {ils} il", sum: "{house} hanesi, {year}. yıl",
+  },
+
   /* ---- menü ---- */
   menu: {
     title: "Menü", save: "Kaydet", saved: "Kaydedildi.", saving: "Kaydediliyor", autosaved: "Kayıtlı", unsaved: "Kaydedilemedi", load: "Kayıtlar", export: "Kaydı dışa aktar", import: "Kayıt içe aktar", fresh: "Yeni hane kur", help: "Nasıl oynanır?", home: "Oyunlara dön", resume: "Oyuna dön",
