@@ -463,7 +463,7 @@ html.embedded .start-wrap .start-exit { display: none; }
   .workspace:has(> .sekmeler) { margin-top: 0; padding-top: 58px; }
   .workspace > .sekmeler { left: 0; right: 0; top: 0; bottom: auto; background: var(--duvar); }
   .workspace:not([data-screen="dashboard"]) > .workspace-head { align-items: center; gap: 12px; padding-bottom: 12px; }
-  .workspace-head h1 { font-size: 25px; }
+  .workspace-head h1 { font-size: 25px; min-width: 0; overflow-wrap: break-word; }
   .tc-page-regions:has(> .management-inspector) { display: block; }
   .management-inspector { display: none; }
   .management-inspector.is-open { display: block; position: fixed; inset: auto 0 0; top: auto; z-index: 70; max-height: 88dvh; padding: 0 18px max(24px, env(safe-area-inset-bottom)); border: 0; border-radius: 16px 16px 0 0; box-shadow: 0 0 0 100vmax rgb(28 27 25 / .55); overscroll-behavior: contain; }
@@ -534,8 +534,8 @@ html.embedded .start-wrap .start-exit { display: none; }
   .kunye-ust { flex-wrap: wrap; gap: 12px; }
   .kunye-simge { width: 48px; height: 48px; } .kunye-simge .ikon { width: 26px; height: 26px; }
   .kunye-ad h2 { font-size: 21px; }
-  .kunye-tutar { flex-basis: 100%; display: flex; align-items: baseline; gap: 10px; text-align: left; }
-  .kunye-tutar strong { font-size: 27px; }
+  .kunye-tutar { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; text-align: left; }
+  .kunye-tutar strong { font-size: 27px; white-space: normal; }
   .satirlar details > div { padding-left: 0; }
 }
 
@@ -596,3 +596,9 @@ html.embedded .start-wrap .start-exit { display: none; }
 .satir > .button { flex: none; }
 .tc-body-information { order: 0; }
 @media (max-width: 999px) { .tc-body-information { order: -1; } .tc-body-map { width: 100%; } }
+/* the narrowest phones: the heading keeps its word whole, the calendar tab says it in two short lines */
+@media (max-width: 374px) {
+  .workspace:not([data-screen="dashboard"]) .workspace-head h1 { font-size: 22px; }
+  .panel-head { flex-wrap: wrap; }
+  .workspace:not([data-screen="dashboard"]) .yaprak-emir { width: min-content; padding: 0 9px; white-space: normal; text-align: left; line-height: 1.15; }
+}

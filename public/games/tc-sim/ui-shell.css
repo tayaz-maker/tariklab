@@ -134,7 +134,7 @@
 .yaprak-ust { justify-self: stretch; padding: .42em .3em .36em; background: var(--kirmizi); color: #fff; font: 800 1em/1.1 var(--baslik); text-align: center; }
 .yaprak-ust > span + span { display: none; }
 .yaprak-gun { align-self: center; font: 900 4.1em/.9 var(--baslik); letter-spacing: -.03em; font-variant-numeric: lining-nums; }
-.yaprak-ad { font: 700 .95em/1.15 var(--govde); padding-bottom: .35em; }
+.yaprak-ad { font: 700 max(12px, .95em)/1.15 var(--govde); padding-bottom: .35em; }
 .yaprak-yil { position: absolute; top: 2.6em; right: .6em; font: 700 .82em/1 var(--govde); color: var(--murekkep-2); }
 .yaprak-emir { justify-self: stretch; padding: .6em .2em; background: var(--murekkep); color: #fff; font: 700 1em/1.15 var(--govde); text-align: center; }
 .yaprak:active { transform: rotate(-1.6deg) translateY(2px); }
@@ -172,7 +172,9 @@
   .life-status { margin-left: auto; }
   .life-status > div { justify-items: end; }
   .life-status > div:not(:nth-child(2)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .life-status > div:nth-child(2) dd { font-size: 20px; }
+  /* old lira runs to nine digits: the sum shrinks to the room it has (--harf: its length) */
+  .life-status > div:nth-child(2) dd { font-size: max(12px, min(20px, calc((100vw - 150px) * 1.72 / var(--harf, 10)))); }
+  .kimlik, .kimlik-ad { min-width: 0; }
   .side-nav { position: fixed; inset: auto 0 0 auto; width: 20%; height: var(--alt); padding: 0 0 env(safe-area-inset-bottom, 0px); z-index: 41; }
   .nav-more { flex-direction: column; justify-content: center; gap: 3px; width: 100%; height: 58px; min-height: 0; padding: 0; border-radius: 0; font-size: 12px; font-weight: 600; background: var(--kagit); }
   .nav-more .ikon { width: 23px; height: 23px; }
@@ -244,7 +246,7 @@
   .igne { min-height: 30px; font-size: 12.500px; }
 }
 @media (max-width: 999px) and (min-height: 760px) { .workspace[data-screen="dashboard"] { --kagit-boy: 332px; } .workspace[data-screen="dashboard"] .yaprak { width: 108px; height: 128px; font-size: 14px; } .oneri { min-height: 54px; } }
-@media (max-width: 360px) { .ev-alt .button { padding: 0 7px; font-size: 13px; } .oneri-etki .etki:nth-child(n + 2) { display: none; } .kimlik-ad b { max-width: 9ch; } }
+@media (max-width: 360px) { .game-frame:not([data-ekran="dashboard"]) .kimlik-ad { display: none; } .ev-alt .button { padding: 0 7px; font-size: 13px; } .oneri-etki .etki:nth-child(n + 2) { display: none; } .kimlik-ad b { max-width: 9ch; } }
 @media (min-width: 600px) and (max-width: 999px) { .ev-kagit { max-width: 620px; margin: 0 auto; } .workspace[data-screen="dashboard"] > .workspace-head { right: max(12px, calc(50% - 298px)); } .beden { left: max(14px, calc(50% - 300px)); } }
 /* the question of the year needs a taller sheet and no calendar to tear */
 .workspace[data-screen="dashboard"]:has(.yil-acik) > .workspace-head { visibility: hidden; }
