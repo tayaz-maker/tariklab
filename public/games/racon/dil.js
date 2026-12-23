@@ -18,15 +18,16 @@
     return I && typeof I.getLang === "function" ? I.getLang() : "tr";
   }
   function compile(row) {
-    var parts = row[0].split(/\{(\d+)(#?)\}/), src = "^", order = [];
+    var parts = row[0].split(/\{(\d+)(#?)\}/), src = "^", order = [], piece = "";
     for (var i = 0; i < parts.length; i += 3) {
+      if (parts[i].length > piece.length) piece = parts[i]; // must occur before the expression is tried
       src += parts[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       if (i + 1 < parts.length) {
         src += parts[i + 2] ? "([\\d.,]+)" : "(.+?)";
         order.push(Number(parts[i + 1]));
       }
     }
-    return { re: new RegExp(src + "$"), order: order, to: row[1] };
+    return { re: new RegExp(src + "$"), order: order, to: row[1], piece: piece };
   }
   function find(text, depth) {
     if (Object.prototype.hasOwnProperty.call(dict, text)) return dict[text];
@@ -41,7 +42,7 @@
       if (changed) return parts.join(" · ");
     }
     for (var i = 0; i < patterns.length; i++) {
-      var p = patterns[i], m = p.re.exec(text);
+      var p = patterns[i], m = text.indexOf(p.piece) < 0 ? null : p.re.exec(text);
       if (!m) continue;
       var args = [];
       for (var k = 0; k < p.order.length; k++) {

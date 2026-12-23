@@ -4,7 +4,7 @@
   var NPCS = [
     { id: "m_hasan", ad: "Hasan Kısa", rol: "ayakçı", yas: "kırkına yakın", motivasyon: "Kuzenini karakolda tutmak, kendini sokakta.", sadakat: "Korkudan değil, hesap defterinden.", korku: "Kuzeninin adı dosyaya yazılırsa", para: "orta — yevmiye aksamasın yeter", statu: "düşük; sözü kısa", aile: "karakol kuzeni Nedim'in yeğeni değil, başka bir Nedim", beklenti: "Sessiz iş, açık pay.", kirmizi: "Kuzenini muhbire çevirmek.", kirginlik: "Bir kez payı kesildi, unutmadı.", gizli: "Kuzeni aracılığıyla küçük ihbarları yumuşatmak.", yuz: "Az konuşur, tespih çevirir.", baski: "Sıkışınca kuzenine koşar, ekibe değil.", iliskiler: { m_sabri: "eski mahalle", m_cevdet: "çekinir", p_cavus: "kuzen kapısı" }, unutmaz: ["pay kesmek", "kuzeni satmak", "ateş emri"], yakin: ["kontrollu", "sadik"], uzak: ["fevri", "hain"] },
     { id: "m_muharrem", ad: "Muharrem", rol: "şoför", yas: "otuz beş", motivasyon: "Son Kepenk'teki evin taksiti.", sadakat: "Direksiyon elindeyken durur; ateş duyunca kaçar.", korku: "Plaka deftere yazılır.", para: "yüksek — çocuklar okulda", statu: "yok; araba onun yüzü", aile: "eşi ve iki çocuk, Son Kepenk arka sokak", beklenti: "İş bitince evine bırakılsın.", kirmizi: "Çocukların önünde silah.", kirginlik: "Bir gece geç bırakıldı, kapı sürgülendi.", gizli: "Sessizler'e araba kiralamış, bir kez.", yuz: "Sigara içer, ayna ayarlar, susar.", baski: "Aile adı geçince direksiyonu bırakır.", iliskiler: { m_hasan: "iş", m_sabri: "selam", m_riza: "inşaat tanıdık" }, unutmaz: ["ates", "gec kalmak", "aile"], yakin: ["merhametli", "kontrollu"], uzak: ["fevri", "korkulan"] },
-    { id: "m_sabri", ad: "Sabri", rol: "gözcü", yas: "elliye yakın", motivasyon: "Çarşamba esnafının selamı.", sadakat: "Mahalle sözü; para ikinci.", korku: "Esnafın yüz çevirmesi.", para: "düşük — yevmiyesi yetiyor", statu: "eski göz, mahalle bilir", aile: "bekâr, kahvede yerı sabit", beklenti: "Söz tutulsun, gürültü olmasın.", kirmizi: "Esnafa hakaret, cami önünde kavga.", kirginlik: "Bir düğüne çağrılmadı.", gizli: "Kartallar'ın bir adamını tanır, söylemez.", yuz: "Tespih, kısa cümle, uzun bakış.", baski: "Sessizce çekilir, ihbar etmez.", iliskiler: { m_hasan: "eski", p_kahveci: "masa", p_esnaf_st_carsamba: "koruma" }, unutmaz: ["soz", "esnaf", "cekil"], yakin: ["merhametli", "sadik"], uzak: ["paraOdakli", "fevri"] },
+    { id: "m_sabri", ad: "Sabri", rol: "gözcü", yas: "elliye yakın", motivasyon: "Çift Kandil esnafının selamı.", sadakat: "Mahalle sözü; para ikinci.", korku: "Esnafın yüz çevirmesi.", para: "düşük — yevmiyesi yetiyor", statu: "eski göz, mahalle bilir", aile: "bekâr, kahvede yeri sabit", beklenti: "Söz tutulsun, gürültü olmasın.", kirmizi: "Esnafa hakaret, cami önünde kavga.", kirginlik: "Bir düğüne çağrılmadı.", gizli: "Kartallar'ın bir adamını tanır, söylemez.", yuz: "Tespih, kısa cümle, uzun bakış.", baski: "Sessizce çekilir, ihbar etmez.", iliskiler: { m_hasan: "eski", p_kahveci: "masa", p_esnaf_st_carsamba: "koruma" }, unutmaz: ["soz", "esnaf", "cekil"], yakin: ["merhametli", "sadik"], uzak: ["paraOdakli", "fevri"] },
     { id: "m_riza", ad: "Rıza", rol: "kırıcı", yas: "kırk", motivasyon: "İnşaat payı, kalfa hakkı.", sadakat: "Pay gelince durur.", korku: "Kol kırığı, işsiz kalmak.", para: "yüksek — hakkı yensin istemez", statu: "kalfa; Cevdet'i çekemez", aile: "kardeşleri Üsküdar'da", beklenti: "Ağır işte ekstra.", kirmizi: "Payı Cevdet'le bölüşmek.", kirginlik: "Bir inşaatta adı geçmedi.", gizli: "Kendi kalfalarını sokmak.", yuz: "Güler, sonra faturayı uzatır.", baski: "Gürültü çıkarır, ekibi böler.", iliskiler: { m_cevdet: "kıskançlık", m_muharrem: "tanıdık", m_fazil: "hesap" }, unutmaz: ["pay", "Cevdet kayırma"], yakin: ["pragmatik", "paraOdakli"], uzak: ["merhametli"] },
     { id: "m_cevdet", ad: "Cevdet Sivri", rol: "tetikçi", yas: "otuz", motivasyon: "Adı korkuyla ansın.", sadakat: "Güç kimdeyse.", korku: "Sönük ölmek.", para: "orta — nam daha pahalı", statu: "yüksek ister, şimdi yok", aile: "yok sayar", beklenti: "Ağır iş, açık emir.", kirmizi: "Geri çekil emri, alay.", kirginlik: "Hasan'ın kuzeni yüzünden bir iş durdu.", gizli: "Taht boşalırsa oturmak.", yuz: "İnce, hızlı, şaka gibi tehdit.", baski: "Ateş eder, sonra sorar.", iliskiler: { m_hasan: "hor görür", m_riza: "rakip pay", m_nuri: "kullanır" }, unutmaz: ["cekil", "alay", "kuzen"], yakin: ["fevri", "korkulan"], uzak: ["merhametli", "kontrollu"] },
     { id: "m_nuri", ad: "Nuri", rol: "ağız", yas: "yirmi beş", motivasyon: "İsmail'in masasında yer.", sadakat: "Kahve evlatlığı; İsmail söyler o gider.", korku: "Kapıdan kovulmak.", para: "düşük", statu: "yok; dili var", aile: "yok, kahve yatak", beklenti: "Sözü taşınsın, pay küçük olsun.", kirmizi: "İsmail'e hakaret.", kirginlik: "Bir haber için para almadı.", gizli: "Duyduğunu iki tarafa satmak.", yuz: "Güler, çay koyar, dinler.", baski: "Ağzı açılır, sonra pişman.", iliskiler: { p_kahveci: "baba yerinde", m_zeki: "kulak ortağı", m_cevdet: "korkar" }, unutmaz: ["kovulmak", "İsmail"], yakin: ["pragmatik"], uzak: ["sadik"] },
@@ -61,7 +61,7 @@
         var m = H.manBy(id);
         if (!m) return;
         m.gonul = H.clamp(m.gonul + effects.gonul[id], 0, 100);
-        if (effects.gonul[id] < 0 && H.nedenEkle) H.nedenEkle(m, cause || "zincir");
+        if (effects.gonul[id] < 0 && H.nedenEkle) H.nedenEkle(m, chainName(cause));
       });
     }
     if (effects.husumet && S.rivals && S.rivals[0]) {
@@ -199,7 +199,7 @@
         ] },
       { id: "ct-4", minWeek: 16, cooldown: 12, requireMan: "m_cevdet", title: "Sivri geri döndü",
         requireMemory: { who: "m_cevdet", type: "dur-denildi" },
-        body: "Cevdet bir kâğıt bıraktı. 'O gece durdugum için Kartallar bana güldü. Hesap duruyor.'",
+        body: "Cevdet bir kâğıt bıraktı. 'O gece durduğum için Kartallar bana güldü. Hesap duruyor.'",
         choices: [
           { id: "hesap", label: "Hesabı kapat, para ver", effects: { cash: -3000, gonul: { m_cevdet: 6 }, flags: { sivriHesap: 1 }, schedule: { due: 2, next: "done" } } },
           { id: "gül", label: "Gülsünler", effects: { gonul: { m_cevdet: -10 }, husumet: 4, schedule: { due: 2, next: "done" } } },
@@ -207,7 +207,7 @@
         ] }
     ]},
     { id: "sabri-esnaf", family: "mahalle", exclusive: ["riza-pay"], npc: "m_sabri", stages: [
-      { id: "se-1", minWeek: 1, maxWeek: 7, cooldown: 7, title: "Sabri Çarşamba'dan geldi",
+      { id: "se-1", minWeek: 1, maxWeek: 7, cooldown: 7, title: "Sabri Çift Kandil'den geldi",
         body: "Sabri tespihi cebine koydu. 'Kemal'in vitrini çizik. Kartallar değil, bizim çocuklar geçmiş. Esnaf yüzünü çeviriyor.'",
         idBody: { paraOdakli: "Sabri kısa kesti. 'Kemal ödemeyi kesti. Vitrin bahane.'", merhametli: "Sabri bakmadı. 'Kemal yaşlı. Vitrin onun yüzü. Bir selam yeter.'" },
         choices: [
