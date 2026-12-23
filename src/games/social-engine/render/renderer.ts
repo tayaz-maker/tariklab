@@ -20,6 +20,7 @@ import { type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, flare, hal
 import { type Thing, bunting, ferry, thing, tram, treeFor } from "./things.ts";
 import { type Fx, createFx } from "./fx.ts";
 import { LAMPS, SEAT, SIZE, beam, sight, turnOf } from "./wheels.ts";
+import { FURN, catOn, cellsOf } from "../sim/house.ts";
 import { ridden } from "../sim/wheels.ts";
 import { OUT, Pix, css, dk, hex, lt } from "./pix.ts";
 
@@ -45,6 +46,8 @@ export type Frame = {
   quiet?: boolean;
   /** The picture closed down to a hole round the player: 1 is wide open, 0 is shut. */
   iris?: number;
+  /** The flat being arranged: which cells are free for the thing in hand, the thing itself where it would go, and the one picked up. */
+  decor?: { cells: [number, number, boolean][]; ghost: { k: string; x: number; y: number; ok: boolean } | null; held: number | null };
 };
 
 const goalSpot = (f: Frame): [number, number] => (f.goal!.id ? f.at(f.goal!.id, f.goal!.x, f.goal!.y) : [f.goal!.x, f.goal!.y]);
@@ -91,6 +94,7 @@ export function brawlPose(w: World, x: number, y: number, t: number): Brawl | nu
 const SHOP_HOURS: Record<string, [number, number]> = {
   balik: [hm(8), hm(18, 30)], sahaf: [hm(10), hm(19)], fener: [hm(9, 30), hm(18, 30)], eczane: [hm(9), hm(19)], poyraz: [hm(10), hm(20)],
   kahve: [hm(7, 30), hm(23, 59)], berber: [hm(9), hm(19, 30)], nalbur: [hm(8, 30), hm(19)], karakol: [0, hm(23, 59)], pavyon: [hm(20, 30), hm(23, 59)],
+  ruzgar: [hm(10), hm(21)], tepe: [hm(10), hm(20)],
 };
 const BOATS: [number, number, number][] = [[45.95, 20.5, 0], [46.1, 23.2, 1], [20.2, 28.6, 2], [8.4, 28.5, 3], [46.2, 7.2, 4], [60.5, 28.5, 5], [74.2, 28.6, 0], [46.6, 15.4, 2], [96.5, 28.5, 1], [113.4, 28.6, 6]];
 const BOLLARDS: [number, number][] = [];
@@ -491,7 +495,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
 
     // ---- which room is open ----
-    const pv = f.showPlayer ? venueAt(w.player.x, w.player.y) : null;
+    const pv = f.showPlayer || f.decor ? venueAt(w.player.x, w.player.y) : null;
     let inside = 0;
     for (const b of VENUES) {
       const cur = cut[b.id] ?? 0;
@@ -523,10 +527,12 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       s.fillRect(X(b.x0), by, (b.x1 - b.x0) * CW, 4);
       for (let i = 0; i < 12; i++) s.fillRect(bx + i, Y(b.y0) + i, 1, bh - i + 4 > 0 ? bh - i + 4 : 0);
     }
+    const own = homeOfTier(w.player.home.tier),
+      better = w.player.house.up;
     const propAt = (p: { k: string; x: number; y: number; a?: number }): [Thing, number, number] | null => {
       if (p.k === "rug" || (p.k === "statue" && p.a !== 3) || (p.a && (p.k === "bed" || p.k === "sofa" || p.k === "oven" || p.k === "rack"))) return null;
       const free = p.k === "lamp",
-        th = p.k === "tree" ? treeFor((p.a ?? 0) + Math.floor(p.x) * 3, season) : p.k === "stall" && !marketOpen(m) ? thing("tarp") : thing(p.k === "chair" ? "stool" : p.k, p.a ?? 0);
+        th = p.k === "tree" ? treeFor((p.a ?? 0) + Math.floor(p.x) * 3, season) : p.k === "stall" && !marketOpen(m) ? thing("tarp") : thing(p.k === "chair" ? "stool" : p.k === "bed" && better.yatak && venueAt(p.x, p.y)?.id === own ? "yatak2" : p.k === "sofa" && better.kanepe && venueAt(p.x, p.y)?.id === own ? "kanepe2" : p.k, p.a ?? 0);
       return [th, (free ? X(p.x) : X(Math.floor(p.x))) + th.ox, (free ? Y(p.y) : Y(Math.floor(p.y))) + th.oy];
     };
     for (const p of PROPS) {
@@ -811,6 +817,79 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         bright.push([tx + 4, ty + 13, 14, 9]);
       }
     });
+    // ---- what the player has put in their own flat ----
+    if (openRoom && homeOfTier(w.player.home.tier) === openRoom.id) {
+      const h = w.player.house,
+        a = cut[openRoom.id],
+        // the thing being used is on; so is the set while a guest watches it
+        busy = w.player.held === "ev" ? (h.doing === "film" ? "tv" : h.doing) : null,
+        naps = catOn(w),
+        halo: [number, number, number, string, number][] = [],
+        show = (k: string, x: number, y: number, o: { d?: number; alpha?: number; v?: number } = {}): void => {
+          const f = FURN[k],
+            on = busy === k,
+            v = o.v ?? (k === "akvaryum" ? Math.floor(t / 700) % 2 : k === "camasir" ? (on ? Math.floor(t / 90) % 2 : 0) : k === "kedi" ? (naps ? 1 : 0) : k === "pikap" || k === "tv" ? (on ? 1 : 0) : 0),
+            th = thing(k, v),
+            tx = X(x) + th.ox,
+            ty = Y(y) + th.oy;
+          within.push({ d: o.d ?? (f?.flat ? -0.9 + (k === "kedi" ? 0.2 : 0) : y * CH + 13), draw: () => {
+            c.globalAlpha = a * (o.alpha ?? 1);
+            c.drawImage(dark > 0.2 && th.lit ? th.lit : th.cv, tx, ty);
+            c.globalAlpha = 1;
+          } });
+          if (dark > 0.1 && (o.alpha ?? 1) === 1) {
+            if (k === "lamba") {
+              glows.push([tx + 9, ty + 12, 60, "#ffcf7a", dark], [tx + 9, ty + 38, 74, "#ffb45a", dark * 0.8]);
+              halo.push([tx + 9, ty + 14, 46, "#ffb84a", 0.34 * dark]);
+              bright.push([tx + 3, ty + 4, 13, 11]);
+            } else if (k === "akvaryum") {
+              glows.push([tx + 10, ty + 14, 40, "#6fe0ff", dark * 0.9]);
+              halo.push([tx + 10, ty + 14, 30, "#4fd0f0", 0.24 * dark]);
+              bright.push([tx + 2, ty + 7, 18, 14]);
+            } else if (k === "tv" && on) {
+              glows.push([tx + 11, ty + 16, 64, Math.floor(t / 260) % 5 ? "#8fc4ff" : "#ffe0c0", dark]);
+              halo.push([tx + 11, ty + 18, 52, Math.floor(t / 260) % 5 ? "#5f9fff" : "#ffb080", 0.36 * dark]);
+              bright.push([tx + 3, ty + 4, 16, 10]);
+            }
+          }
+        };
+      for (const i of h.items) if (f.decor?.held !== i.id) show(i.k, i.x, i.y);
+      // a lamp in a lit room still colours the air round it
+      late.push(() => {
+        c.globalCompositeOperation = "lighter";
+        for (const [x, y, r, col, k] of halo) {
+          const p = pool(r, col);
+          c.globalAlpha = k * a;
+          c.drawImage(p, Math.round(x - p.width / 2), Math.round(y - p.height / 2));
+        }
+        c.globalCompositeOperation = "source-over";
+        c.globalAlpha = 1;
+      });
+      if (h.box.length) {
+        const d = openRoom.door!.in;
+        show("koli", d[0] + (openRoom.id === "poyraz" ? 0 : 1), d[1] + (openRoom.id === "poyraz" ? 1 : 0), { v: Math.min(3, h.box.length), d: d[1] * CH + 6 });
+      }
+      if (f.decor) {
+        const { cells, ghost } = f.decor;
+        // the free floor is lit; what is taken stays as it is
+        within.push({ d: -0.4, draw: () => {
+          for (const [x, y, ok] of cells) {
+            if (!ok) continue;
+            c.fillStyle = "rgba(79,227,224,0.34)";
+            c.fillRect(X(x) + 1, Y(y) + 1, CW - 2, CH - 2);
+            c.fillStyle = "rgba(200,255,252,0.7)";
+            for (const [u, v, uu, vv] of [[1, 1, 4, 1], [1, 1, 1, 4], [CW - 5, CH - 2, 4, 1], [CW - 2, CH - 5, 1, 4]]) c.fillRect(X(x) + u, Y(y) + v, uu, vv);
+          }
+        } });
+        within.push({ d: 1e6, draw: () => {
+          if (ghost) for (const [x, y] of cellsOf(ghost.k, ghost.x, ghost.y)) {
+            c.fillStyle = ghost.ok ? "#4fe3e0" : "#f2445a";
+            for (const [u, v, uu, vv] of [[0, 0, CW, 1], [0, CH - 1, CW, 1], [0, 0, 1, CH], [CW - 1, 0, 1, CH]]) c.fillRect(X(x) + u, Y(y) + v, uu, vv);
+          }
+        } });
+        if (ghost) show(ghost.k, ghost.x, ghost.y, { d: 1e6 + 1, alpha: ghost.ok ? 0.92 : 0.5 });
+      }
+    }
     if (openRoom) for (const p of PROPS) if (p.k === "rug" && venueAt(p.x, p.y) === openRoom) within.push({ d: -1, draw: () => {
       const th = thing("rug");
       c.globalAlpha = cut[openRoom.id];
@@ -935,7 +1014,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
     const stand = (id: string, look: Look, x: number, y: number, fx: number, fy: number, o: { pose: Pose; step: number; me?: boolean; mark?: string; umb?: boolean; blink?: boolean; low?: number; flare?: boolean }): void => {
       const [dir, flip] = facing(fx, fy),
-        fig: Figure = { dir, pose: o.pose, step: o.step, winter: season[3] > 0.5 && !venueAt(x, y), blink: o.blink },
+        fig: Figure = { dir, pose: o.pose, step: o.step, winter: season[3] > 0.5 && !venueAt(x, y) && !(o.me && w.player.closet.on.dis), blink: o.blink },
         sx = X(x) - (FW >> 1),
         sy = Y(y) - FEET + (o.low ?? 0);
       if (!seen(sx - 6, sy - 10, FW + 12, FH + 12)) return;

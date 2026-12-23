@@ -170,7 +170,7 @@ export type Gig = {
   until: number; due: number;
 };
 /** Somebody the player has agreed to meet: when, where, and whether they have set out, arrived or been met. */
-export type Meet = { who: string; m: number; place: string; x: number; y: number; st: "soz" | "yolda" | "bekliyor" };
+export type Meet = { who: string; m: number; place: string; x: number; y: number; st: "soz" | "yolda" | "bekliyor"; /** At the player's own flat. */ home?: boolean };
 /** Money between the player and a neighbour: above zero they owe the player, below it the player owes them. */
 export type Iou = { who: string; v: number; due: number };
 export type Phone = {
@@ -212,6 +212,36 @@ export type Wheels = {
   sale?: { ask: number; since: number };
   /** Taken away by the tow truck. */
   towed?: boolean;
+};
+
+/** Something bought for the flat, and the cell its near corner stands on. */
+export type Placed = { id: number; k: string; x: number; y: number };
+/** What the player has made of their flat (sim/house.ts): what stands there, what is still in its box, what is better
+ * than it was, what is on its way, and who is visiting. */
+export type House = {
+  items: Placed[];
+  box: string[];
+  up: Record<string, number>;
+  next: number;
+  rev: number;
+  orders: { k: string; m: number }[];
+  /** The day each thing was last used: the first time in a day does the most good. */
+  used: Record<string, number>;
+  doing: string | null;
+  guest: { who: string; until: number; did: string[] } | null;
+};
+export type Garment = { id: number; k: string; col: number };
+/** The player's clothes (sim/wear.ts): all of them, what is on, how dirty it is; the person under them. */
+export type Closet = {
+  has: Garment[];
+  on: { ust: number; dis: number | null; alt: number; bas: number | null };
+  kir: number;
+  next: number;
+  base: Look;
+  /** Who has already remarked on the present clothes; how often they have been changed; the last visit to the barber. */
+  seen: Record<string, number>;
+  rev: number;
+  trim: number;
 };
 
 export type Player = {
@@ -279,6 +309,8 @@ export type Player = {
   on: number | null;
   /** Driving licence: 0 none, 1 on the course, 2 waiting for the exam, 3 held; the minute the present step ends. */
   licence: { st: 0 | 1 | 2 | 3; at: number };
+  house: House;
+  closet: Closet;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };
@@ -417,6 +449,8 @@ export type Law = {
   served: number;
   /** Deals done. */
   sold: number;
+  /** What the player had on when they were last reported. */
+  worn?: string;
 };
 export type Bet = { day: number; race: number; horse: number; stake: number };
 export type Blackjack = { stake: number; me: number[]; dealer: number[] };
@@ -436,7 +470,7 @@ export type Fight = {
   armed: number;
   round: number;
   log: string[];
-  why: "darp" | "cemo" | "soygun";
+  why: "darp" | "cemo" | "soygun" | "hirsiz";
   seen: boolean;
   guard: boolean;
   dazed: boolean;

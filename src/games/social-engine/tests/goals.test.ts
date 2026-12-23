@@ -67,7 +67,7 @@ test("finishing a chapter lifts the spirits and is announced; a long chapter get
   // the middle chapter, met by its numbers
   finish(w, GOALS.filter((g) => ["Geçim", "Mahalleli"].includes(g.chapter)).map((g) => g.id));
   const p = w.player;
-  Object.assign(p.done, { errand: 12, rent: 3, cooked: 1, gig: 3, drive: 1 });
+  Object.assign(p.done, { errand: 12, rent: 3, cooked: 1, gig: 3, drive: 1, furnished: 1 });
   p.fin.bank = 1000;
   p.stats.itibar = 30;
   p.coal = 250;
@@ -76,7 +76,7 @@ test("finishing a chapter lifts the spirits and is announced; a long chapter get
   const known = p.stats.taninirlik,
     feed = w.feed.length;
   run(w, 6);
-  for (const id of ["errands", "bank", "rents", "word", "cook", "coal", "storyEnd", "gig", "drive"]) assert.ok(p.done[`g:${id}`], id);
+  for (const id of ["errands", "bank", "rents", "word", "cook", "coal", "storyEnd", "gig", "drive", "nest"]) assert.ok(p.done[`g:${id}`], id);
   assert.match(w.toast!.text, /«Ayakta» tamam/);
   assert.ok(p.stats.taninirlik >= known + 1.9);
   assert.ok(w.feed.length > feed && /Çay ocağında Ada'nın adı/.test(w.feed[w.feed.length - 1].text));
@@ -116,6 +116,9 @@ test("a home of one's own, eight friends and a family make the home chapter; the
   p.home.tier = 2;
   for (const n of w.npcs.slice(0, 8)) n.rel.player = 30;
   p.love.stage = 3;
+  run(w, 6);
+  assert.equal(nextGoal(w)!.id, "guest", "a home is a place people come to");
+  p.done.guest = 3;
   run(w, 6);
   assert.match(w.toast!.text, /«Yuva» tamam/);
   assert.equal(nextGoal(w)!.id, "known");

@@ -6,15 +6,16 @@ import type { ConvoOpt, Gig, Msg, Npc, Phone, Player, Stop, World } from "../cor
 import { DAY, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { hash, pick2, rint2, rnd2 } from "../core/rng.ts";
-import { BUILDINGS, SPOTS, areaName, buildingById } from "../world/map.ts";
+import { BUILDINGS, SPOTS, areaName, buildingById, homeOfTier } from "../world/map.ts";
 import { PEOPLE } from "../world/people.ts";
 import { isWinter } from "../core/season.ts";
 import { bump, unwind } from "./stats.ts";
 import { earn } from "./finance.ts";
 import { hold } from "./vice.ts";
 import { train, wageRate } from "./rpg.ts";
-import { callOver, isRaining, moving, say, visible } from "./npc.ts";
-import { LANDLORD } from "./player.ts";
+import { callOver, isRaining, moving, say, visible, visitHome } from "./npc.ts";
+import { VISIT_AT, atHome, welcome } from "./house.ts";
+import { LANDLORD, talkStart } from "./player.ts";
 import { atTime, dative, genitive } from "../core/suffix.ts";
 import { dueScene } from "./story.ts";
 import { record } from "./crime.ts";
@@ -25,7 +26,7 @@ export const PLAN = { price: 25, days: 30 };
 export const OFFICES: Record<string, { name: string; pic: string }> = {
   gsm: { name: "Daram Cell", pic: "telefon" }, banka: { name: "Daramcık Bankası", pic: "atm" }, is: { name: "İş Kapısı", pic: "is" }, galeri: { name: "Yokuş Oto Galeri", pic: "arac" },
   kiralik: { name: "Rasim · Kiralık Scooter", pic: "arac" }, karakol: { name: "Polis Merkezi", pic: "polis" }, kurs: { name: "Selvili Sürücü Kursu", pic: "arac" }, alici: { name: "0532 ··· 41 17", pic: "kisi" },
-  gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" },
+  gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" },
 };
 const KEEP = 60;
 
@@ -275,7 +276,10 @@ function callOpts(w: World, n: Npc): ConvoOpt[] {
     out: ConvoOpt[] = [];
   if (ph.rang[`${n.id}:hal`] !== day) out.push({ id: "hal", label: "Nasılsın, ne var ne yok?" });
   out.push({ id: "nerede", label: "Neredesin?" });
-  if (!ph.meets.some((x) => x.who === n.id)) out.push({ id: "bulus", label: "Bir çay içelim mi?" });
+  if (!ph.meets.some((x) => x.who === n.id)) {
+    out.push({ id: "bulus", label: "Bir çay içelim mi?" });
+    if (r >= VISIT_AT && !ph.meets.some((x) => x.home)) out.push({ id: "misafir", label: "Bana gelsene." });
+  }
   if (n.job?.kind === "vendor" && !ph.gig) out.push({ id: "is", label: "Yapılacak bir iş var mı?" });
   if (owe) out.push({ id: "ode", label: `Borcumu göndereyim · ${tl(-owe.v)}` });
   else if (r >= 30) out.push({ id: "borc", label: "Biraz borç versen?" });
@@ -329,7 +333,7 @@ export function callChoose(w: World, opt: string): string {
   } else if (opt === "nerede") {
     ph.seen[n.id] = m + 60;
     words = n.hidden === "away" ? "Karşıdayım, akşam vapuruyla dönerim." : n.hidden && n.hidden !== "tramvay" ? `${buildingById(n.hidden)?.name ?? "Ev"}'ndeyim, içerideyim.` : `${areaName(n.x, n.y)} taraflarındayım.${y === "genc" ? " konum attım" : ""}`;
-  } else if (opt === "bulus") {
+  } else if (opt === "bulus" || opt === "misafir") {
     const at = Math.ceil((m + 45) / 30) * 30,
       t = todOf(at);
     if (t < hm(8) || t >= hm(22)) words = "Bu saatte mi? Yarın ara, bakarız.";
@@ -337,8 +341,15 @@ export function callChoose(w: World, opt: string): string {
     else if (n.job && n.job.kind !== "commute" && t >= n.job.start && t < n.job.end && n.job.kind !== "route") words = `İşteyim o saatte. ${clockText(dayOf(m) * DAY + n.job.end)} sonrası olur.`;
     else if (n.hidden === "away" || (n.flu ?? 0) > m || (n.hurt ?? 0) > m) words = "Bugün gelemem; halim yok dışarı çıkmaya.";
     else {
-      ph.meets.push({ who: n.id, m: at, place: "Karabatak Çay Ocağı", x: 11.5, y: 16.5, st: "soz" });
-      words = `Olur. ${atTime(clockText(at))} çay ocağında. ${y === "genc" ? "geç kalma" : "Beklerim."}`;
+      const home = homeOfTier(p.home.tier),
+        s = SPOTS[`${home}.misafir`];
+      if (opt === "misafir") {
+        ph.meets.push({ who: n.id, m: at, place: "Evin", x: s.x, y: s.y, st: "soz", home: true });
+        words = `${atTime(clockText(at))} oradayım. ${y === "genc" ? "çay var di mi" : y === "yasli" ? "Eli boş gelmem, börek var." : "Bir şey lazım mı gelirken?"}`;
+      } else {
+        ph.meets.push({ who: n.id, m: at, place: "Karabatak Çay Ocağı", x: 11.5, y: 16.5, st: "soz" });
+        words = `Olur. ${atTime(clockText(at))} çay ocağında. ${y === "genc" ? "geç kalma" : "Beklerim."}`;
+      }
     }
   } else if (opt === "is") {
     const g = ph.offers.length < 4 && tod >= hm(8) && tod < hm(19) ? makeGig(w, m, "paket", n.id) : null;
@@ -382,7 +393,7 @@ function meetMinute(w: World, m: number): void {
     if (t.st === "soz" && m >= t.m - 14) {
       const indoors = isRaining(w, m) || isWinter(m) || todOf(m) >= hm(21, 30);
       // they set out in time; whoever cannot come says so
-      if (n.hidden === "away" || (n.flu ?? 0) > m || (n.hurt ?? 0) > m || !(callOver(w, n, indoors ? "teaIn" : "teaOut", "tea", 60) || callOver(w, n, indoors ? "teaOut" : "teaIn", "tea", 60))) {
+      if (n.hidden === "away" || (n.flu ?? 0) > m || (n.hurt ?? 0) > m || !(t.home ? visitHome(w, n, homeOfTier(w.player.home.tier), 75) : callOver(w, n, indoors ? "teaIn" : "teaOut", "tea", 60) || callOver(w, n, indoors ? "teaOut" : "teaIn", "tea", 60))) {
         if (m < t.m) continue;
         text(w, t.who, "Çıkamıyorum bugün, kusura bakma. Telafi ederiz.");
         ph.meets = ph.meets.filter((x) => x !== t);
@@ -392,10 +403,12 @@ function meetMinute(w: World, m: number): void {
       if (s && SPOTS[s]) [t.x, t.y] = [SPOTS[s].x, SPOTS[s].y];
       t.st = "yolda";
     }
-    if (t.st === "yolda" && !moving(n) && n.act.type === "tea") {
+    if (t.st === "yolda" && !moving(n) && n.act.type === (t.home ? "visit" : "tea")) {
       t.st = "bekliyor";
       n.act.until = Math.max(n.act.until, t.m + 36);
     }
+    // whoever comes to the flat and finds somebody in speaks first
+    if (t.home && t.st === "bekliyor" && atHome(w) && !w.convo && !w.fight && !w.player.sleepUntil && !w.player.held && talkStart(w, n.id, true)) return;
     if (m >= t.m + 35) {
       ph.meets = ph.meets.filter((x) => x !== t);
       like(w, t.who, -7);
@@ -419,6 +432,10 @@ export function meetTalk(w: World, n: Npc): void {
   unwind(p, dayOf(minuteOf(w)));
   train(w, "karizma", 4);
   p.done.kept = (p.done.kept ?? 0) + 1;
+  if (t.home) {
+    w.convo.text = welcome(w, n);
+    return;
+  }
   w.convo.text = `"${pick2(w, HERE)}" ${n.title} karşısındaki tabureyi ayağıyla itti.`;
 }
 

@@ -7,6 +7,7 @@ import { phoneChecks } from "./phone.mjs";
 import { eyesOnly } from "./eyes.mjs";
 import { momentChecks } from "./moments.mjs";
 import { roadChecks } from "./road.mjs";
+import { flatChecks } from "./flat.mjs";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -686,6 +687,8 @@ try {
   report.checks.firstDay = await eyesOnly(browser, base, out);
   report.checks.moments = await momentChecks(browser, base, out);
   report.checks.road = await roadChecks(browser, base, out);
+  // a flat made into a home, and the clothes one goes about in
+  report.checks.flat = await flatChecks(browser, base, out);
 
   // ---- a player who once chose the old 3D view: the choice is forgotten and the game draws as usual ----
   {

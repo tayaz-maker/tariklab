@@ -7,6 +7,7 @@ import type { Npc, World } from "../core/types.ts";
 import { DAY, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { accusative, genitive } from "../core/suffix.ts";
+import { changed, described } from "./wear.ts";
 import { rint, rnd } from "../core/rng.ts";
 import { bump } from "./stats.ts";
 import { STUFF, armed, has, hold } from "./vice.ts";
@@ -70,6 +71,7 @@ export function record(w: World, k: string, proof: number, heat: number): void {
   // a face that gives nothing away is harder to describe and harder to pin down
   l.charges.push({ k, m: minuteOf(w), proof: clamp(proof * proofRate(p), 0.05, 0.97) });
   l.heat = clamp(l.heat + heat * noticeRate(p), 0, 100);
+  l.worn = described(p); // what the witnesses will say the player had on
 }
 function hurt(n: Npc, by: number): void {
   n.rel.player = clamp((n.rel.player ?? 0) - by, -100, 100);
@@ -408,10 +410,10 @@ export function crimeMinute(w: World, m: number): void {
   // a quiet day takes the edge off; lying low at home helps more
   const inside = venueAt(p.x, p.y),
     atHome = !!inside && inside.id === homeOfTier(p.home.tier);
-  l.heat = Math.max(0, l.heat - ((atHome ? 3.2 : 1.6) * coolRate(p)) / DAY);
+  l.heat = Math.max(0, l.heat - ((atHome ? 3.2 : 1.6) * coolRate(p) * (changed(p) ? 1.6 : 1)) / DAY);
   if (l.heat < 25 || l.trial || p.sleepUntil > 0 || !l.charges.length) return;
   // a patrol car answers a description; the watchman knows faces
-  const chance = (l.heat / 2600) * (watchman(w, 7) ? 4 : 1) * (atHome ? (l.heat >= 70 ? 0.35 : 0.08) : inside ? 0.6 : 1) * foundRate(p);
+  const chance = (l.heat / 2600) * (watchman(w, 7) ? 4 : 1) * (atHome ? (l.heat >= 70 ? 0.35 : 0.08) : inside ? 0.6 : 1) * foundRate(p) * (changed(p) ? 0.6 : 1);
   if (rnd(w) < chance) w.toast = { text: arrest(w, atHome ? "Sabaha karşı kapı çalındı: polis." : "Bir ekip otosu yanında durdu: “Kimlik!”"), tick: w.tick };
 }
 

@@ -12,9 +12,10 @@ import { OFFICES, PLAN, answer, callChoose, canDo, gigStop, hangUp, open, planOn
 import { groupChat } from "../sim/group.ts";
 import { KINDS, LICENCE, advertise, callTow, enrol, insure, nameOf, worthOf } from "../sim/wheels.ts";
 import { portrait } from "../render/folk.ts";
-import { sight } from "../render/wheels.ts";
 import { Pix, hex, blend, type Ink } from "../render/pix.ts";
 import { icon, iconUrl } from "./icons.ts";
+import { carPic, thingPic } from "./wares.ts";
+import { BETTER, FURN, SECOND_HAND, atHome, nameOfThing, order, sellThing, sumOf, tasteWord } from "../sim/house.ts";
 
 const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 /** Where the telephone was left: which page, about whom, and what it last said. */
@@ -29,18 +30,6 @@ const faceOf = (w: World, id: string): string => {
   return u;
 };
 const face = (w: World, id: string): string => `<img class="${OFFICES[id] ? "face office" : "face"}" alt="" src="${faceOf(w, id)}" />`;
-const cars = new Map<string, string>();
-export const carPic = (k: string, col: number): string => {
-  const key = `${k}${col}`;
-  let u = cars.get(key);
-  if (!u) {
-    // whole multiples of its own pixels, like everything else
-    const cv = sight(k, col, 0.4).all;
-    cars.set(key, (u = `<img class="car" alt="" width="${cv.width * 2}" height="${cv.height * 2}" src="${cv.toDataURL()}" />`));
-  }
-  return u;
-};
-
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 /** The picture behind the home screen: the ferry crossing, by day, at sunset and under the moon. */
 const walls = new Map<string, string>();
@@ -84,7 +73,7 @@ const act = (id: string, label: string, off = "", cls = ""): string => `<button 
 const rows = (list: [string, string][]): string => `<div class="ph-rows">${list.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>`;
 const starText = (v: number): string => "★★★★★".slice(0, Math.round(v)) + "☆☆☆☆☆".slice(0, 5 - Math.round(v));
 
-const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["arac", "Araç", "arac"], ["grup", "Mahalle", "konus"], ["harita", "Harita", "harita"], ["defter", "Defter", "defter"]];
+const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["arac", "Araç", "arac"], ["esya", "Eşya", "koltuk"], ["grup", "Mahalle", "konus"], ["harita", "Harita", "harita"]];
 function home(w: World): string {
   const ph = w.player.phone,
     m = minuteOf(w),
@@ -181,6 +170,21 @@ function garage(w: World): string {
     <div class="ph-two">${act("yol:34.9:25.4", "Kiralık scooter", "", "go")}${act("yol:117.5:9.6", "Oto galeri", "", "go")}${act("yol:66.7:9.6", "Benzinci")}</div>
     <h4>Ehliyet</h4>${st === 3 ? `<p class="ph-none">Cebinde. Fotoğrafta gözün kapalı.</p>` : act("kurs", `Sürücü kursuna yazıl · ${tl(LICENCE.course)}`, st ? (st === 1 ? "kurs sürüyor" : "sınavını bekliyor") : "")}</div>`;
 }
+/** The furniture shop, and what one has: everything for the flat. */
+function things(w: World): string {
+  const p = w.player,
+    h = p.house,
+    pips = (v: number, k: string): string => (v ? `${k} ${"●".repeat(Math.min(5, v))}` : ""),
+    mine = tel.arg === "ev",
+    row = (k: string, f: { name: string; price: number; rahat: number; zevk: number; not: string }, off: string): string =>
+      `<div class="ph-ware">${thingPic(k)}<div><b>${esc(f.name)}</b><small>${esc(f.not)}</small><small class="pips">${esc([pips(f.rahat, "Rahat"), pips(f.zevk, "Zevk")].filter(Boolean).join("  "))}</small></div>${act(`esya:${k}`, tl(f.price), off, "go")}</div>`;
+  return `${head("Tepe Mobilya", `Evin ${tasteWord(sumOf(p, "zevk"))} · cebin ve hesabın ${tl(p.money + p.fin.bank)}`)}<div class="ph-tabs"><button data-ph="app:esya" class="${mine ? "" : "on"}">Mağaza</button><button data-ph="esyam:ev" class="${mine ? "on" : ""}">Evdekiler${h.box.length ? ` · ${h.box.length} kutu` : ""}</button></div><div class="ph-body">
+    ${mine
+      ? `${h.orders.length ? `<p class="ph-none">Yolda: ${esc(h.orders.map((o) => nameOfThing(o.k)).join(", "))}. Yarın 10:30'da kapında.</p>` : ""}${atHome(w) ? act("duzenle", "Evi düzenle", "", "go") : `<p class="ph-none">Yerleştirmek için evde olman gerek.</p>`}
+        ${Object.keys(h.up).length ? rows(Object.keys(h.up).map((k) => [nameOfThing(k), "takılı"])) : ""}
+        ${[...h.items.map((i) => ({ k: i.k, id: i.id })), ...h.box.map((k) => ({ k, id: -1 }))].map((i) => `<div class="ph-ware">${thingPic(i.k)}<div><b>${esc(FURN[i.k].name)}</b><small>${i.id < 0 ? "kutusunda" : "yerinde"}</small></div>${act(`esyasat:${i.k}:${i.id}`, `Sat ${tl(Math.round(FURN[i.k].price * SECOND_HAND))}`)}</div>`).join("") || `<p class="ph-none">Ev çıplak. Yankı bile sıkılmış.</p>`}`
+      : `${Object.entries(FURN).map(([k, f]) => row(k, f, "")).join("")}<h4>Yenisiyle değiştir</h4>${Object.entries(BETTER).map(([k, f]) => row(k, f, h.up[k] ? "var" : h.orders.some((o) => o.k === k) ? "yolda" : "")).join("")}`}</div>`;
+}
 function group(w: World): string {
   return `${head("Daramcık Sakinleri", `${w.npcs.length} kişi`)}<div class="ph-body talk-thread" data-end><p class="ph-none added">Şükran Hanım seni gruba ekledi.</p>${groupChat(w).map((q) => `<div class="ph-bub them"><b>${esc(q.who)}</b><p>${esc(q.text)}</p><small>${stamp(w, q.m)}</small></div>`).join("")}</div><footer class="ph-foot"><p class="ph-none">Sen yalnız okuyabiliyorsun. Yönetici: Müzeyyen Teyze. Nasıl yönetici olduğunu kimse bilmiyor.</p></footer>`;
 }
@@ -189,7 +193,7 @@ function group(w: World): string {
 export function phonePage(w: World): string {
   const p = w.player,
     m = minuteOf(w),
-    page = p.phone.call ? call(w) : tel.app === "mesaj" ? messages(w) : tel.app === "konu" ? thread(w, tel.arg) : tel.app === "rehber" ? contacts(w) : tel.app === "kisi" ? card(w, tel.arg) : tel.app === "is" ? jobs(w) : tel.app === "banka" ? bank(w) : tel.app === "arac" ? garage(w) : tel.app === "grup" ? group(w) : home(w);
+    page = p.phone.call ? call(w) : tel.app === "mesaj" ? messages(w) : tel.app === "konu" ? thread(w, tel.arg) : tel.app === "rehber" ? contacts(w) : tel.app === "kisi" ? card(w, tel.arg) : tel.app === "is" ? jobs(w) : tel.app === "banka" ? bank(w) : tel.app === "arac" ? garage(w) : tel.app === "esya" ? things(w) : tel.app === "grup" ? group(w) : home(w);
   return `<div class="phone" role="group" aria-label="Telefon"><div class="ph-bar"><b>${clockText(m)}</b><span>${planOn(w) ? "Daram Cell" : "servis yok"}</span><i class="sig ${planOn(w) ? "" : "off"}"><u></u><u></u><u></u><u></u></i><i class="bat"><u></u></i></div>
     <div class="ph-screen" data-app="${p.phone.call ? "call" : tel.app}">${page}</div>
     ${tel.said ? `<p class="ph-said" role="status">${esc(tel.said)}</p>` : ""}
@@ -197,7 +201,7 @@ export function phonePage(w: World): string {
 }
 
 /** What a press asks of the game beyond the telephone itself. */
-export type Ask = { close?: boolean; panel?: string; walk?: [number, number] } | null;
+export type Ask = { close?: boolean; panel?: string; walk?: [number, number]; decor?: boolean } | null;
 /** A button on the telephone. */
 export function phonePress(w: World, code: string): Ask {
   const [verb, a = "", b = ""] = code.split(":");
@@ -218,6 +222,8 @@ export function phonePress(w: World, code: string): Ask {
     return go(a);
   }
   if (verb === "konu" || verb === "kisi") return go(verb, a);
+  if (verb === "esyam") return go("esya", "ev");
+  if (verb === "duzenle") return { decor: true };
   if (verb === "yol") return { walk: [Number(a), Number(b)] };
   if (verb === "cevap") tel.said = answer(w, Number(a), b);
   else if (verb === "ara") {
@@ -232,6 +238,8 @@ export function phonePress(w: World, code: string): Ask {
   else if (verb === "kurs") tel.said = enrol(w);
   else if (verb === "sigorta") tel.said = insure(w, Number(a));
   else if (verb === "cekici") tel.said = callTow(w, Number(a));
+  else if (verb === "esya") tel.said = order(w, a);
+  else if (verb === "esyasat") tel.said = sellThing(w, a, Number(b));
   else if (verb === "ilan") tel.said = advertise(w, Number(a), Number(b));
   return null;
 }

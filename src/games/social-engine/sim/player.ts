@@ -15,13 +15,15 @@ import { hold, wired } from "./vice.ts";
 import { coldNight, hasFlu, heated, heatingSeason, winterAwake } from "./winter.ts";
 import { buyGroceries, canHelpAtMarket, cook, groceryPrice, helpAtMarket, GROCERY_MEALS, GROCERY_PRICE, MARKET_HAND } from "./selvili.ts";
 import { loveAct, loveOptions } from "./life.ts";
-import { SERVICES, SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName, venueAt, isHome, homeOfTier, homeSpots, comfortOf } from "../world/map.ts";
+import { SERVICES, SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
 import * as L from "../world/lines.ts";
 import { isRaining, moving, say, visible } from "./npc.ts";
 import { nextFerry } from "./ferry.ts";
 import { gigDo, gigStop, meetTalk, numberOption, shiftOver, takeNumber } from "./phone.ts";
 import { dismount, mount, nameOf, rideOf, rideTick, roadChoose, wheelsNear } from "./wheels.ts";
+import { guestChoose, guestOptions, homeComfort, houseDone, thingNear, doThing } from "./house.ts";
+import { clothesRemark, coldRate, wearMinute } from "./wear.ts";
 
 const R = 0.2;
 export const BUCKET = 8;
@@ -150,6 +152,12 @@ export function playerMinute(w: World, m: number): void {
       p.held = null;
       return;
     }
+    if (m >= p.sleepUntil && p.held === "ev") {
+      p.sleepUntil = 0;
+      p.held = null;
+      w.toast = { text: houseDone(w), tick: w.tick };
+      return;
+    }
     if (m >= p.sleepUntil && p.held === "vardiya") {
       p.sleepUntil = 0;
       p.held = null;
@@ -178,7 +186,8 @@ export function playerMinute(w: World, m: number): void {
     if (isWinter(m)) p.cold = warm ? 0 : Math.max(p.cold ?? 0, 40);
     p.hunger = Math.min(100, p.hunger + 0.02);
     if (p.hunger < 80) bump(p, "saglik", 0.004);
-    bump(p, "moral", 0.0015 * comfortOf(p.home.tier)); // a better home is a better night
+    bump(p, "moral", 0.0015 * homeComfort(p)); // a better home is a better night
+    if (p.house.up.yatak) p.energy = Math.min(100, p.energy + 0.03);
     if (m >= p.sleepUntil) {
       const night = p.sleepUntil % DAY === hm(7);
       p.sleepUntil = 0;
@@ -204,11 +213,12 @@ export function playerMinute(w: World, m: number): void {
   // deep winter: the street takes it out of you, faster when it snows; any roof with a stove under it puts it back
   const out = !venueAt(p.x, p.y);
   winterAwake(w, m, out);
+  wearMinute(w, out, isRaining(w, m));
   if (isWinter(m)) {
     const before = p.cold ?? 0,
       // your own flat with the stove out (or the gas cut) is no colder than a stairwell, and no warmer
       bleak = !out && venueAt(p.x, p.y)!.id === homeId(w) && !heated(p, m);
-    p.cold = Math.max(0, Math.min(100, bleak ? before + (50 - before) * 0.05 : before + (out ? (isRaining(w, m) ? 1.6 : 1) : -4)));
+    p.cold = Math.max(0, Math.min(100, bleak ? before + (50 - before) * 0.05 : before + (out ? (isRaining(w, m) ? 1.6 : 1) * coldRate(p) : -4)));
     if (out) p.energy = Math.max(0, p.energy - 0.02);
     if (p.cold >= 45) bump(p, "moral", -0.004);
     if (p.cold >= 90) bump(p, "saglik", -0.006);
@@ -263,7 +273,7 @@ export function playerMinute(w: World, m: number): void {
 }
 
 // ---- what the player can do right now ---------------------------------------------------
-export type Target = { kind: "npc" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off"; id: string; label: string; x: number; y: number };
+export type Target = { kind: "npc" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off" | "use" | "dolap"; id: string; label: string; x: number; y: number };
 
 const SEATS = new Set(["bench", "teaOut", "teaIn", "lok", "home"]);
 
@@ -299,7 +309,9 @@ export function findTarget(w: World): Target | null {
     if (!visible(n) || roomAt(Math.floor(n.x), Math.floor(n.y)) !== room) continue;
     const d = Math.sqrt((n.x - p.x) ** 2 + (n.y - p.y) ** 2);
     // someone walking past can be hailed from a little further away
-    offer({ kind: "npc", id: n.id, label: `${n.title} ile konuş`, x: n.x, y: n.y }, d - 0.25, moving(n) ? 2.0 : 1.45);
+    // and a guest across the room comes before the furniture between
+    const guest = p.house.guest?.who === n.id;
+    offer({ kind: "npc", id: n.id, label: `${n.title} ile konuş`, x: n.x, y: n.y }, d - (guest ? 1.4 : 0.25), moving(n) ? 2.0 : 1.45);
   }
   for (const c of w.cats) {
     const d = Math.sqrt((c.x - p.x) ** 2 + (c.y - p.y) ** 2);
@@ -313,9 +325,13 @@ export function findTarget(w: World): Target | null {
     } else if (s.t === "cook") {
       if (id === homeSpots(homeId(w)).cook && (p.inv.erzak ?? 0) > 0) offer({ kind: "cook", id, label: `Ocakta yemek pişir · ${p.inv.erzak} öğünlük erzak`, x: s.x, y: s.y }, d, 1.3);
     }
-    else if (SEATS.has(s.t) && !w.spots[id]) offer({ kind: "seat", id, label: "Otur", x: s.x, y: s.y }, d + 0.1, 1.2);
+    else if (s.t === "dolap") {
+      if (id === `${homeId(w)}.dolap`) offer({ kind: "dolap", id, label: "Dolabı aç · üstünü değiştir", x: s.x, y: s.y }, d + 0.1, 0.75);
+    } else if (SEATS.has(s.t) && !w.spots[id]) offer({ kind: "seat", id, label: "Otur", x: s.x, y: s.y }, d + 0.1, 1.2);
     else if (s.t === "fish" && !w.spots[id]) offer({ kind: "fish", id, label: p.fish >= BUCKET ? "Kova dolu · önce balıkları sat" : "Olta at", x: s.x, y: s.y }, d + 0.25, 1.1);
   }
+  const thing = thingNear(w);
+  if (thing) offer({ kind: "use", id: String(thing.i.id), label: thing.label, x: thing.i.x + 0.5, y: thing.i.y + 0.5 }, thing.d, 0.75);
   for (const s of SERVICES) {
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
     // standing right at a counter or a stop means that's what the player is there for: someone
@@ -347,7 +363,7 @@ export function interact(w: World): boolean {
     }
     return best ? talkStart(w, best) : false;
   }
-  if (t.kind === "svc" || t.kind === "steal") return false; // a counter: the interface opens its panel, the world does not change
+  if (t.kind === "svc" || t.kind === "steal" || t.kind === "dolap") return false; // a counter: the interface opens its panel, the world does not change
   if (t.kind === "job") {
     w.toast = { text: gigDo(w), tick: w.tick };
     return true;
@@ -358,6 +374,11 @@ export function interact(w: World): boolean {
     return p.on !== null;
   }
   if (t.kind === "off") return dismount(w);
+  if (t.kind === "use") {
+    const said = doThing(w, Number(t.id));
+    if (said) w.toast = { text: said, tick: w.tick };
+    return p.held !== null;
+  }
   if (t.kind === "cook") {
     w.toast = { text: cook(w), tick: w.tick };
     return true;
@@ -450,6 +471,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   if (atWork(n) && L.PARCEL[tillOf(n)] && !p.errand) o.push({ id: "job", label: "Yapılacak bir iş var mı?" });
   if (n.act.type === "tea" && !moving(n)) o.push({ id: "treat", label: `Bir çay ısmarla · ${tl(ITEMS.cay.price)}` });
   o.push(...loveOptions(w, n));
+  o.unshift(...guestOptions(w, n));
   // a story's scene goes first; the day's roll to win somebody over goes with the small talk
   const told = storyOptions(w, n);
   o.unshift(...told.filter((x) => x.id.startsWith("story:")));
@@ -606,10 +628,10 @@ export function remark(w: World, n: Npc, m: number): string | null {
   return talk.length ? pick(w, L.REMARK[pick(w, talk)]) : null;
 }
 
-export function talkStart(w: World, id: string): boolean {
+export function talkStart(w: World, id: string, acrossRoom = false): boolean {
   const n = w.npcs.find((x) => x.id === id),
     p = w.player;
-  if (!n || !visible(n) || (n.x - p.x) ** 2 + (n.y - p.y) ** 2 > 7.3) return false;
+  if (!n || !visible(n) || (!acrossRoom && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 > 7.3)) return false;
   const m = minuteOf(w),
     tod = todOf(m),
     day = dayOf(m);
@@ -634,6 +656,8 @@ export function talkStart(w: World, id: string): boolean {
     // and a word about how the player is getting on, now and then
     const said = remark(w, n, m);
     if (said && rnd(w) < 0.5) text += ` ${said}`;
+    const looks = clothesRemark(w, n);
+    if (looks) text += ` ${looks}`;
   }
   if (id === LANDLORD && p.rent.owed && met.n > 0) text = pick(w, L.RENT_ASK).replace("{owed}", tl(p.rent.owed));
   met.n++;
@@ -648,6 +672,7 @@ export function talkStart(w: World, id: string): boolean {
   p.mx = p.my = 0;
   w.convo = { npc: id, text: fill(text, w, n), opts: options(w, n, hurry), turns: 0, start: m, hurry };
   meetTalk(w, n);
+  if (p.house.guest?.who === n.id) w.convo.opts = options(w, n, false);
   openingTalk(w, n);
   return true;
 }
@@ -667,6 +692,11 @@ function choose(w: World, optId: string): boolean {
   if (!c || !c.opts.some((o) => o.id === optId)) return false;
   if (optId.startsWith("acilis:")) return openingChoose(w, optId);
   if (optId.startsWith("yol:")) return roadChoose(w, optId);
+  if (optId.startsWith("misafir:")) {
+    const ok = guestChoose(w, optId.slice(8));
+    if (ok && w.convo) w.convo.opts = options(w, w.npcs.find((x) => x.id === c.npc)!, false);
+    return ok;
+  }
   if (optId !== "bye" && storyChoose(w, optId)) return true;
   const n = w.npcs.find((x) => x.id === c.npc)!,
     p = w.player,

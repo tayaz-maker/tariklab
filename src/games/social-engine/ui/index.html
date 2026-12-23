@@ -33,6 +33,7 @@
             <button type="button" class="card goal" id="goal" title="Oraya yürü (G)"></button>
             <div class="card goal job" id="job" hidden></div>
             <button type="button" id="ping" class="ping" hidden></button>
+            <button type="button" id="arrange" class="btn arrange" hidden><i data-i="koltuk"></i>Evi düzenle</button>
           </div>
           <div id="feed" class="feed" aria-live="polite"></div>
         </div>
@@ -86,6 +87,8 @@
         <div id="sleep-label">Uyuyorsun…</div>
         <b id="sleep-clock">00:00</b>
       </section>
+
+      <section id="decor" class="decor card" hidden aria-label="Evi düzenle"></section>
 
       <section id="photo" class="photo" hidden aria-label="Fotoğraf modu">
         <label>Saat <input id="photo-tod" type="range" min="0" max="1435" step="5" aria-label="Günün saati" /><b id="photo-clock">12:00</b></label>

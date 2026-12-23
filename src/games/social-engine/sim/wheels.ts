@@ -19,6 +19,7 @@ import { tramCar, tramRuns } from "./tram.ts";
 import type { Group, View } from "./finance.ts";
 import { text as sms } from "./phone.ts";
 import { dative, genitive } from "../core/suffix.ts";
+import { airs, changed, soil } from "./wear.ts";
 
 export type Kind = {
   label: string;
@@ -246,6 +247,7 @@ function knock(w: World, c: Wheels, by: number): void {
   c.cond = Math.max(0, c.cond - by);
   const hurt = by * k.soft * 0.4;
   if (hurt >= 1) bump(p, "saglik", -hurt);
+  if (k.two) soil(p, by);
   p.phone.f.crash = w.tick;
   w.toast = { text: hurt >= 6 ? "Fena çarptın; dizin kanıyor." : by > 12 ? "Çarptın! Bir şeyler çatırdadı." : "Tosladın.", tick: w.tick };
   if (p.stats.saglik <= 3) {
@@ -378,7 +380,7 @@ function stopCheck(w: World, m: number): void {
   const cop = w.npcs.find((n) => (n.job?.route === "devriye" || n.job?.route === "patrol") && visible(n) && n.act.type !== "rest" && Math.hypot(n.x - p.x, n.y - p.y) < 5.5);
   if (!cop) return;
   const f = p.phone.f.fast ?? 0,
-    chance = 0.05 + (c.how === "stolen" ? 0.2 : 0) + (f > SPEEDING ? 0.14 : 0) + (p.body.alkol >= 25 ? 0.16 : 0) + (p.law.heat >= 40 ? 0.25 : 0);
+    chance = 0.05 + (c.how === "stolen" ? 0.2 : 0) + (f > SPEEDING ? 0.14 : 0) + (p.body.alkol >= 25 ? 0.16 : 0) + (p.law.heat >= 40 ? (changed(p) ? 0.1 : 0.25) : 0) + (airs(p).gizli && !c.towed && todOf(m) >= hm(22) ? 0.04 : 0);
   if (rnd2(w) >= chance) return;
   p.phone.f.stopped = m;
   c.v = 0;

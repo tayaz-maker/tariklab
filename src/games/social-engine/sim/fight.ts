@@ -5,6 +5,8 @@ import { r2, tl } from "../core/money.ts";
 import { bump } from "./stats.ts";
 import { brawn, train } from "./rpg.ts";
 import { hold } from "./vice.ts";
+import { burglarOver } from "./house.ts";
+import { soil } from "./wear.ts";
 import { T, tileAt, venueAt } from "../world/map.ts";
 
 // A fight, round by round. The player picks a move; the other side answers. The body is the
@@ -166,7 +168,7 @@ function end(w: World, how: string): true {
     if (f.why === "darp") bump(p, "itibar", -5);
     if (f.why === "soygun") bump(p, "itibar", 2);
     f.log.push(f.why === "soygun" ? "Soyguncu yerde kaldı; bıçağı kaldırıma düştü." : `${f.name} yerde kaldı.`);
-    feed(f.why === "soygun" ? `${p.name} gece yolunu kesen soyguncuyu yere sermiş.` : `${p.name}, ${f.name} ile kavga etmiş; ayakta kalan o olmuş.`);
+    if (f.why !== "hirsiz") feed(f.why === "soygun" ? `${p.name} gece yolunu kesen soyguncuyu yere sermiş.` : `${p.name}, ${f.name} ile kavga etmiş; ayakta kalan o olmuş.`);
   } else if (how === "yenildi") {
     bump(p, "moral", -8);
     const dead = f.armed >= 2 && p.stats.saglik <= 4;
@@ -181,7 +183,7 @@ function end(w: World, how: string): true {
       f.took = lost;
     }
     f.log.push(f.took ? `Yere yığıldın. Cebinden ${tl(f.took)} eksilmiş.` : "Yere yığıldın.");
-    feed(`${p.name} ${f.why === "soygun" ? "gece soyulmuş" : "kavgada fena dayak yemiş"}; ambulans gelmiş.`);
+    feed(`${p.name} ${f.why === "soygun" ? "gece soyulmuş" : f.why === "hirsiz" ? "evine giren hırsızdan dayak yemiş" : "kavgada fena dayak yemiş"}; ambulans gelmiş.`);
     f.hospital = true;
   } else if (how === "kacti") {
     bump(p, "moral", -2);
@@ -198,6 +200,8 @@ function end(w: World, how: string): true {
   const proof = (f.seen ? 0.8 : 0.45) + (f.dirty ? 0.08 : 0);
   if (f.why === "darp" && !f.charged) charge(w, "darp", proof, f.seen ? 14 : 8);
   if (f.weapon) charge(w, f.weapon >= 3 && !p.inv.ruhsatli ? "silah" : "darp", f.seen ? 0.85 : 0.5, 16);
+  soil(p, 12);
+  if (f.why === "hirsiz") f.log.push(burglarOver(w, how === "yendi" || how === "korkuttu"));
   // how the stories that led here turn out
   if (f.why === "cemo") {
     const t = (p.story.cemo ??= { at: "", wait: 0, end: "", f: {} });

@@ -19,7 +19,7 @@ export type Style = {
   /** Stripes of the awning. */
   awning?: [string, string];
   /** What stands in the shop window. */
-  goods?: "food" | "books" | "tea" | "bread" | "cloth" | "tools" | "drug" | "hair" | "stars" | "paper" | "plain";
+  goods?: "food" | "books" | "tea" | "bread" | "cloth" | "tools" | "drug" | "hair" | "stars" | "paper" | "home" | "plain";
   shutter?: string;
   balcony?: boolean;
   chimney?: boolean;
@@ -44,8 +44,8 @@ export const STYLES: Record<string, Style> = {
   kahve: { wall: "#e0b478", trim: "#fff2d0", roof: "tile", top: "#a85a34", chimney: true, sign: ["KIRAATHANE", "#5a3018", "#ffe0a0"], awning: ["#8a4a24", "#fff2d0"], goods: "tea" },
   berber: { wall: "#7fd0e4", trim: "#ffffff", roof: "flat", top: "#4a7fc0", shutter: "#2a5fa8", sign: ["BERBER", "#ffffff", "#d0202c"], awning: ["#e0303a", "#ffffff"], goods: "hair" },
   nalbur: { wall: "#f0c05a", trim: "#fff2d0", roof: "tile", top: "#c46a2a", sign: ["NALBUR", "#a8431a", "#fff0c8"], awning: ["#e07a2a", "#fff6df"], goods: "tools" },
-  ruzgar: { wall: "#9ad8b0", trim: "#ffffff", roof: "flat", top: "#4f9a9a", shutter: "#2f7f6a", balcony: true, sign: ["RÜZGAR APT", "#1f5f50", "#d8ffe4"] },
-  tepe: { wall: "#f7b48a", trim: "#fff2d0", roof: "tile", top: "#d0506a", shutter: "#a83a5a", balcony: true, sign: ["TEPE APT", "#7a2a44", "#ffe0d0"] },
+  ruzgar: { wall: "#9ad8b0", trim: "#ffffff", roof: "flat", top: "#4f9a9a", shutter: "#2f7f6a", balcony: true, sign: ["GİYİM", "#d8246a", "#fff2d0"], awning: ["#ff5f9f", "#fff6df"], goods: "cloth" },
+  tepe: { wall: "#f7b48a", trim: "#fff2d0", roof: "tile", top: "#d0506a", shutter: "#a83a5a", balcony: true, sign: ["MOBİLYA", "#1f6f8a", "#fff2d0"], awning: ["#2fa8b8", "#fff6df"], goods: "home" },
   karakol: { wall: "#dfe6f7", trim: "#ffffff", roof: "flat", top: "#3a5fb8", sign: ["POLİS", "#1f4fc0", "#ffffff"], goods: "plain" },
   cami: { wall: "#f4e6c0", trim: "#ffffff", roof: "flat", top: "#c9b98e", arch: true, sign: ["CAMİ", "#1f7a62", "#fff2d0"] },
   // Selvili, along Pazar Caddesi
@@ -158,7 +158,12 @@ function goods(g: Pix, x: number, y: number, w: number, h: number, kind: Style["
     else if (kind === "drug") g.r(X, floor - 3, 4, 4, hex("#ffffff")).r(X + 1, floor - 2, 2, 1, hex("#2fbf5a")).r(X, floor - 8, 3, 3, k);
     else if (kind === "hair") g.r(X, floor - 8, 4, 6, steel).r(X + 1, floor - 7, 1, 4, hex("#ffffff"));
     else if (kind === "stars") g.p(X + 1, y + 3 + (i % 3), hex("#ffd23f")).p(X + 3, y + 7 - (i % 2), hex("#ff5fc0")).r(X, floor - 1, 4, 1, hex("#ff5fc0"));
-    else if (kind === "paper") g.r(X, floor - 6, 4, 6, k).r(X + 1, floor - 5, 2, 1, hex("#ffffff")).r(X + 1, floor - 3, 2, 1, hex("#ffffff"));
+    else if (kind === "home") {
+      const q = (i / 5) % 3;
+      if (q === 0) g.r(X, floor - 8, 4, 3, hex("#ffd98a")).r(X + 1, floor - 9, 2, 1, hex("#fff2d0")).r(X + 1, floor - 5, 1, 5, hex("#b5713f")).r(X, floor, 3, 1, hex("#7a4a24"));
+      else if (q === 1) g.r(X, floor - 5, 4, 3, k).r(X, floor - 2, 4, 2, lt(k, 1)).r(X, floor, 1, 1, hex("#7a4a24")).r(X + 3, floor, 1, 1, hex("#7a4a24"));
+      else g.r(X, floor - 3, 4, 1, hex("#e0a05a")).r(X, floor - 2, 1, 3, hex("#b5713f")).r(X + 3, floor - 2, 1, 3, hex("#b5713f")).r(X + 1, floor - 6, 2, 3, hex("#5fd07a"));
+    } else if (kind === "paper") g.r(X, floor - 6, 4, 6, k).r(X + 1, floor - 5, 2, 1, hex("#ffffff")).r(X + 1, floor - 3, 2, 1, hex("#ffffff"));
     else g.r(X, floor - 2, 3, 3, k).p(X, floor - 2, lt(k, 2)).r(X + 1, floor - 5, 3, 3, ink[(i + 2) % 6]);
   }
   g.r(x + 1, y + 1, 2, h - 3, hex("#7fc8ee")).p(x + 3, y + 1, hex("#7fc8ee"));

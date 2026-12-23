@@ -59,6 +59,18 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   Kayıt sürümü 11'dir; 9 ve 10 açılır (`sim/save.ts: bringForward` eksik ne varsa verir). `tests/fixtures/life-v10.json`
   eski kodla üretilmiş gerçek bir sürüm 10 hayatıdır. `scripts/social-engine/road.mjs` telefonu ve yolu elle kullanır gibi sınar.
   Ek ve saat ekleri tek yerdedir: `core/suffix.ts` ("Tarık'ı", "18:30'da").
+- **E2 bitti (ev ve kıyafet).** `sim/house.ts` evin eşyasıdır: 14 eşya (`FURN`) ve eskisinin yerine geçen dört şey (`BETTER`:
+  yatak, kanepe, kilit, alarm). Alınan ertesi sabah 10:30'da kutuyla gelir, oyuncu yerleştirir (`ui/decor.ts`; dünya o
+  sırada durur). Yere konan eşya yürümeyi gerçekten kapatır (`world/map.ts: setFurniture, blockAt`); `canPut` kapıya, yatağa,
+  ocağa, dolaba ve misafir yerine giden yolu kapatacak yeri kabul etmez. Rahatlık uykuyu ve günlük morali, zevk misafiri,
+  göz alıcılık hırsızı etkiler. Ahbap telefonla eve çağrılır, gelir ve sözü o açar; ev için ne düşündüğünü söyler, çay,
+  sofra, film ve plak ayrı ayrı işler. Hırsız gece ev boşken ya da uyurken girer (kilit, alarm ve sokaktaki ad caydırır);
+  evde yakalanırsa kavga olur, yenilen eşyayı bırakır. `sim/wear.ts` kıyafettir: 16 parça (`CLOTHES`), dört yer (üst, dış,
+  alt, baş). `player.look` artık dolaptan çıkar (`lookIn`); doğrudan `look` yazma, `closet.base`i değiştirip `dress` çağır.
+  Şıklık Karizma zarına, sokak Sokak zarına, kapüşon ve gözlük Maskeye işler; sıcaklık kışı keser; üst baş kirlenir ve
+  yıkanır. Suçtan sonra üstünü değiştiren, tarifteki kişi değildir (`law.worn`, `changed`): takip daha çabuk soğur. Dükkânlar
+  Değirmenaltı'nda: Değirmen Giyim, Tepe Mobilya, Berber Cemil; takım elbise Terzi Arif'te. `scripts/social-engine/flat.mjs`
+  yerleştirmeyi, dolabı ve misafiri elle kullanır gibi sınar.
 - Bu aşamalarda düzeltilen hatalar: W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
@@ -88,7 +100,7 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 |---|---|
 | `core/` | Zaman (`time.ts`), para, rastgelelik, tipler, mevsim takvimi (`season.ts`) |
 | `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 43 kişi) |
-| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `phone.ts`, `group.ts`, `wheels.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (altı hikâye zinciri, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
+| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (altı hikâye zinciri, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
 | `render/` | Piksel üretimi ve sahne: `pix.ts`, `font.ts`, `folk.ts`, `things.ts`, `buildings.ts`, `ground.ts`, `renderer.ts`, `palette.ts` |
 | `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `index.html`, `styles.css` |
 | `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `selvili.test.ts`, `mood.test.ts` |

@@ -320,6 +320,15 @@ export function createAudio() {
         for (let i = 0; i < 5; i++) tone(84 + i * 3, 0.07, 0.05, "square", 0.9, 0.2 + i * 0.08);
       }
     },
+    /** Something set down on the boards; and a hanger pushed along its rail. */
+    put: () => {
+      thud(110, 0.16, 0.6, "lowpass", 1.1);
+      thud(900, 0.04, 0.14, "bandpass", 3, 0.02);
+    },
+    cloth: () => {
+      thud(3400, 0.12, 0.07, "highpass", 0.6);
+      tone(1900, 0.05, 0.016, "triangle", 1.2, 0.03);
+    },
     getoff: () => {
       thud(150, 0.1, 0.34, "lowpass", 1.4);
       thud(1900, 0.03, 0.1, "bandpass", 5, 0.09); // the stand goes down

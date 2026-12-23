@@ -135,6 +135,8 @@ const WHERE: Record<string, (w: World) => Place | null> = {
   friends8: friend,
   number: (w) => nearest(w, (n) => !hasNumber(w, n.id) && (n.rel.player ?? 0) >= NUMBER_AT, ["numara"]) ?? friend(w),
   gig: () => ({ app: "is" }),
+  nest: () => ({ app: "esya" }),
+  guest: () => ({ app: "rehber" }),
   drive: (w) => counter(w, "kiralik"),
   rent,
   rents: rent,

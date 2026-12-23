@@ -3,6 +3,7 @@
 import type { Look } from "../core/types.ts";
 import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, type Ink } from "./pix.ts";
 import { BOTTOMS, COATS, HAIR, SKIN, TOPS } from "./palette.ts";
+import { BIT } from "../sim/wear.ts";
 
 /** A figure's frame, and where its feet stand in it. */
 export const FW = 30,
@@ -80,6 +81,11 @@ function head(g: Pix, L: Look, dir: Dir, y: number, o: { blink?: boolean; winter
       lens = hex("#bfe6f2");
     if (face) g.r(x + 1, y + 5, 3, 1, f).r(x + 6, y + 5, 3, 1, f).r(x + 4, y + 6, 2, 1, f).p(x + 1, y + 7, lens).p(x + 8, y + 7, lens).r(x + 1, y + 8, 3, 1, f).r(x + 6, y + 8, 3, 1, f);
     else g.r(x + 6, y + 5, 3, 1, f).r(x + 6, y + 8, 3, 1, f).r(x + 3, y + 6, 3, 1, f).p(x + 8, y + 6, lens);
+  }
+  if (L.extra & BIT.gozluk && !back) {
+    const f = hex("#15101f");
+    if (face) g.r(x + 1, y + 6, 3, 2, f).r(x + 6, y + 6, 3, 2, f).r(x, y + 5, 10, 1, f).p(x + 1, y + 6, hex("#8f7fd8")).p(x + 6, y + 6, hex("#8f7fd8"));
+    else g.r(x + 6, y + 6, 4, 2, f).r(x + 2, y + 5, 8, 1, f).p(x + 7, y + 6, hex("#8f7fd8"));
   }
   const crown = (c: Ink, low: number, d = dk(c), l = lt(c, 1.2)): void => {
     // everything above the brow, and round the back of the head
@@ -159,6 +165,39 @@ function head(g: Pix, L: Look, dir: Dir, y: number, o: { blink?: boolean; winter
   }
 }
 
+const LEATHER = hex("#3a2b40");
+/** What is particular about the player's own clothes: collars, zips, quilting, stripes, strings, a scarf. */
+function garments(g: Pix, L: Look, dir: Dir, x: number, y: number, w: number, h: number, top: Ink): void {
+  const face = dir === 0,
+    e = L.extra,
+    cream = hex("#fff6ea");
+  if (e & BIT.forma) for (let i = 1; i < w - 1; i += 3) g.r(x + i, y, 1, h - 1, cream);
+  if (e & BIT.forma && dir === 1) g.r(M - 2, y + 3, 1, 5, cream).r(M, y + 3, 3, 5, cream).r(M + 1, y + 4, 1, 3, top);
+  if (e & BIT.gomlek && face && !(e & BIT.ceket)) {
+    g.r(M - 2, y - 1, 1, 2, lt(top, 2.4)).r(M + 1, y - 1, 1, 2, lt(top, 2.4)).r(M, y + 1, 1, h - 2, lt(top, 1.4));
+    for (let j = 2; j < h - 1; j += 2) g.p(M, y + j, dk(top, 1.4));
+  }
+  if (e & BIT.kapuson && !(dir === 1)) {
+    g.r(x + 1, y - 2, w - 2, 2, dk(top, 0.8)).r(x + 1, y - 2, w - 2, 1, top).r(x + 1, y + h - 4, w - 2, 2, dk(top, 0.7));
+    if (face) g.r(M - 2, y, 1, 3, cream).r(M + 1, y, 1, 4, cream);
+  }
+  if (e & BIT.deri) {
+    g.r(x, y, 1, h, lt(LEATHER, 2)).r(x + 1, y + 2, 1, 3, lt(LEATHER, 1.6)).r(x, y + h - 2, w, 1, hex("#1c1424"));
+    if (face) g.r(M, y, 1, h - 1, hex("#c9d2e4")).p(M - 2, y, lt(LEATHER, 2)).p(M + 2, y, lt(LEATHER, 1.4)).p(M - 3, y + 1, lt(LEATHER, 2)).p(M, y + h - 2, hex("#ffc93f"));
+  }
+  if (e & BIT.mont) {
+    // blown up like a duvet, stitched across
+    g.r(x - 1, y + 1, 1, h - 2, top).r(x + w, y + 1, 1, h - 2, dk(top)).r(x + 1, y - 2, w - 2, 2, lt(top, 0.8));
+    for (let j = 2; j < h - 1; j += 3) g.r(x - 1, y + j, w + 2, 1, dk(top, 1.1)).r(x, y + j + 1, w - 2, 1, lt(top, 1.2));
+    if (face) g.r(M, y - 1, 1, h, dk(top, 1.8));
+  }
+  if (e & BIT.atki) {
+    const k = hex("#d8323e");
+    g.r(x + 1, y - 2, w - 2, 2, k).r(x + 1, y - 1, w - 2, 1, dk(k));
+    if (dir !== 1) g.r(M + 1, y, 2, 6, k).r(M + 1, y + 2, 2, 1, cream).r(M + 1, y + 5, 2, 1, cream);
+  }
+}
+
 export type Figure = { dir: Dir; pose: Pose; step: number; winter?: boolean; blink?: boolean };
 
 /** One picture of a person. `step` is the frame of whatever they are doing. */
@@ -171,8 +210,8 @@ export function figure(L: Look, o: Figure): Pix {
     sit = pose === "sit" || pose === "ride";
   const jacket = (L.extra & 64) !== 0,
     skirt = (L.extra & 512) !== 0;
-  const shirt = TP[L.top],
-    top = o.winter ? CT[(L.top + L.bottom) % CT.length] : jacket ? CT[L.top % CT.length] : shirt,
+  const shirt = TP[L.top % TP.length],
+    top = o.winter ? CT[(L.top + L.bottom) % CT.length] : L.extra & BIT.deri ? LEATHER : jacket ? CT[L.top % CT.length] : shirt,
     legs = BT[L.bottom],
     skin = SK[L.skin];
   const core = side ? [6, 7, 9][L.build] : [6, 8, 10][L.build], // the trunk without the arms
@@ -219,6 +258,12 @@ export function figure(L: Look, o: Figure): Pix {
     }
   }
 
+  if (L.extra & BIT.esofman && !sit) {
+    // the white stripe down the leg
+    if (side) g.over(0, hip, FW, FEET - 3 - hip, (q, x) => (q === legs && x % 4 === 1 ? hex("#fff6ea") : q));
+    else g.r(M - lw, hip, 1, FEET - 3 - hip, hex("#fff6ea")).r(M + lw - 1, hip, 1, FEET - 3 - hip, hex("#fff6ea"));
+  }
+
   // ---- the far arm of someone seen from the side ----
   const sh = ty + 1,
     swing = walk ? [3, 0, -3, 0][step] : 0;
@@ -246,6 +291,7 @@ export function figure(L: Look, o: Figure): Pix {
     } else if (L.top % 3 === 0) g.r(x0 + 1, ty + 4, core - 2, 1, lt(top, 2));
     else if (L.top % 3 === 1) for (let j = 1; j < 8; j += 2) g.p(M, ty + j, dk(top, 1.6));
   }
+  if (!o.winter) garments(g, L, dir, x0 + lean, ty, core, bh, top);
   if (L.extra & 32) {
     const v = hex("#ff8a1f"),
       y = hex("#fff06a");
@@ -268,6 +314,7 @@ export function figure(L: Look, o: Figure): Pix {
     g.r(x0 + core - 1, ty + 7, 5, 5, b).r(x0 + core - 1, ty + 7, 5, 1, lt(b)).r(x0 + core + 3, ty + 8, 1, 4, dk(b));
   }
 
+  if (L.extra & BIT.kapuson && back && !o.winter) g.e(M, ty + 2, core / 2 - 0.5, 3.4, dk(top, 0.6)).e(M, ty + 1, core / 2 - 1.5, 2, dk(top, 1.6));
   // ---- the head ----
   head(g, L, dir, ty - 12 + (pose === "hurt" ? 1 : 0), { blink: o.blink, winter: o.winter, hurt: pose === "hurt" });
 
@@ -492,7 +539,7 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
     h = HR[L.hair],
     hd = dk(h),
     hl = lt(h, 1.4),
-    t = L.extra & 64 ? CT[L.top % CT.length] : TP[L.top];
+    t = L.extra & BIT.deri ? LEATHER : L.extra & 64 ? CT[L.top % CT.length] : TP[L.top % TP.length];
   const sky = [hex("#3b2a78"), hex("#4a2f86"), hex("#2f3b86"), hex("#5a2a6e")][(L.top + L.hair) % 4];
   g.r(0, 0, FACE, FACE, sky);
   for (let y = 0; y < FACE; y += 2) for (let x = (y / 2) % 2; x < FACE; x += 2) if (y > 20 || (x + y) % 6 === 0) g.p(x, y, dk(sky, 0.7));
@@ -502,7 +549,13 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
   const w = [22, 26, 30][L.build];
   f.r(18 - w / 2 + 2, 29, w - 4, 1, t).r(18 - w / 2 + 1, 30, w - 2, 1, t).r(18 - w / 2, 31, w, 5, t).r(18 + w / 2 - 4, 30, 4, 6, dk(t)).r(18 - w / 2, 31, 1, 5, lt(t));
   f.r(15, 26, 6, 5, sd).r(15, 26, 6, 2, dk(s, 1.6)).r(16, 30, 4, 1, s);
-  if (L.extra & 64) f.l(14, 30, 17, 35, dk(t, 2)).l(21, 30, 18, 35, dk(t, 2)).r(16, 31, 4, 5, hex("#fff4de")).r(17, 32, 2, 4, TP[L.top]);
+  if (L.extra & 64) f.l(14, 30, 17, 35, dk(t, 2)).l(21, 30, 18, 35, dk(t, 2)).r(16, 31, 4, 5, hex("#fff4de")).r(17, 32, 2, 4, TP[(L.top + 3) % TP.length]);
+  if (L.extra & BIT.forma) for (let x = 18 - w / 2 + 2; x < 18 + w / 2 - 1; x += 4) f.r(x, 31, 2, 5, hex("#fff6ea"));
+  if (L.extra & BIT.gomlek && !(L.extra & 64)) f.l(14, 30, 17, 33, lt(t, 2.4)).l(21, 30, 18, 33, lt(t, 2.4)).l(13, 30, 16, 33, lt(t, 2)).l(22, 30, 19, 33, lt(t, 1.6)).p(18, 34, dk(t, 1.6));
+  if (L.extra & BIT.kapuson) f.r(10, 27, 4, 5, dk(t, 0.7)).r(22, 27, 4, 5, dk(t, 1.2)).r(12, 30, 12, 2, dk(t, 0.7)).r(15, 32, 1, 4, hex("#fff6ea")).r(20, 32, 1, 3, hex("#fff6ea"));
+  if (L.extra & BIT.deri) f.r(18, 31, 1, 5, hex("#c9d2e4")).r(12, 29, 3, 4, lt(LEATHER, 1.6)).r(21, 29, 3, 4, lt(LEATHER, 1)).r(18 - w / 2, 31, 1, 5, lt(LEATHER, 2));
+  if (L.extra & BIT.mont) f.r(18 - w / 2, 33, w, 1, dk(t, 1.1)).r(18 - w / 2 + 1, 34, w - 2, 1, lt(t, 1.2)).r(13, 27, 10, 3, lt(t, 0.8)).r(13, 29, 10, 1, dk(t)).r(18, 30, 1, 6, dk(t, 1.8));
+  if (L.extra & BIT.atki) f.r(12, 26, 12, 4, hex("#d8323e")).r(12, 29, 12, 1, dk(hex("#d8323e"))).r(20, 30, 3, 6, hex("#d8323e")).r(20, 33, 3, 1, hex("#fff6ea"));
   if (L.extra & 8) f.r(13, 32, 10, 4, hex("#fbf0dc")).r(12, 29, 2, 4, hex("#fbf0dc")).r(22, 29, 2, 4, dk(hex("#fbf0dc")));
   if (L.extra & 32) f.r(18 - w / 2, 31, w, 5, hex("#ff8a1f")).r(18 - w / 2, 33, w, 1, hex("#fff06a"));
   // long hair hangs behind the face
@@ -593,6 +646,7 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
     const c = hex("#22409a");
     f.r(10, 0, 16, 2, c).r(7, 2, 22, 4, c).r(9, 6, 18, 2, dk(c, 2)).r(8, 8, 20, 2, hex("#0f1430")).r(16, 3, 4, 3, hex("#ffd23f")).r(10, 2, 6, 1, lt(c, 1.4));
   }
+  if (L.extra & BIT.gozluk) f.r(10, 13, 16, 1, hex("#15101f")).r(11, 13, 6, 5, hex("#15101f")).r(19, 13, 6, 5, hex("#15101f")).r(12, 14, 2, 1, hex("#8f7fd8")).r(20, 14, 2, 1, hex("#8f7fd8")).p(12, 15, hex("#5f4fa8")).p(20, 15, hex("#5f4fa8"));
   if (L.extra & 4) {
     const k = hex("#2b2036");
     for (const x of [12, 19]) f.r(x, 13, 5, 1, k).r(x, 17, 5, 1, k).r(x, 13, 1, 5, k).r(x + 4, 13, 1, 5, k).p(x + 3, 14, hex("#e8fbff"));

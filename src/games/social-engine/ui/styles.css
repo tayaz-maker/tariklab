@@ -222,6 +222,55 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; background: #2a164
 .svc .rows b { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .svc .menu { margin-top: 8px; }
 .svc .menu.foot { margin-top: 20px; }
+/* the wardrobe, and pictures of what is for sale */
+.pic { display: block; image-rendering: pixelated; }
+.closet .mirror { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; margin: 8px 0; }
+.closet .mirror .fig { padding: 6px 10px 0; background: linear-gradient(180deg, #33265f 0 62%, #5a3a2c 62%); box-sizing: content-box; box-shadow: inset 0 0 0 3px #7d5bd8; }
+.closet .airs { margin: 0 0 6px; color: var(--gold); font-weight: 800; font-size: 16px; }
+.closet .stat { grid-template-columns: 84px 1fr; padding: 4px 0; }
+.bar.street i { background: linear-gradient(180deg, #ffc0dd 0 34%, var(--pink) 34%); }
+.bar.warm i { background: linear-gradient(180deg, #ffe6b0 0 34%, #ff9a3a 34%); }
+.bar.dirty i { background: linear-gradient(180deg, #ffb3bd 0 34%, var(--red) 34%); }
+@media (max-width: 374px) {
+  .closet .stat { grid-template-columns: 1fr; gap: 2px; padding: 2px 0; }
+  .svc .menu .ware { flex-basis: 116px; font-size: 13px; }
+}
+.closet .menu { margin-top: 0; }
+.closet .menu.foot { margin-top: 14px; }
+.closet .ware, .svc .ware { font-size: 13.5px; }
+.closet .ware { display: grid; justify-items: center; align-content: end; gap: 2px; flex: 0 1 104px; min-height: 116px; padding: 2px 4px; }
+.closet .ware.on { border-image-source: var(--f-pink); }
+.ph-tabs { flex: none; display: flex; gap: 4px; padding: 6px 8px 0; background: #1b1235; }
+.ph-tabs button { flex: 1; min-height: 44px; margin: 0; padding: 0 6px; background: none; border: 0; border-bottom: 4px solid var(--line); color: var(--muted); font-weight: 700; }
+.ph-tabs button.on { border-bottom-color: var(--pink); color: #fff; }
+.ph-ware { display: grid; grid-template-columns: 88px minmax(0, 1fr) 84px; align-items: center; gap: 8px; min-height: 92px; padding: 6px 0; border-bottom: 2px solid #1f1540; }
+.ph-ware .pic { justify-self: center; max-width: 88px; max-height: 92px; object-fit: contain; }
+.ph-ware b { display: block; font-size: 15px; line-height: 1.2; }
+.ph-ware small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.35; margin-top: 2px; }
+.ph-ware small.pips { color: var(--gold); letter-spacing: 0.02em; }
+.ph-ware .ph-act { margin: 0; padding: 0 2px; font-size: 14px; }
+/* arranging the flat */
+body.in-decor #hud { display: none; }
+.decor { position: absolute; left: 50%; bottom: max(8px, var(--sab)); transform: translateX(-50%); z-index: 6; width: min(640px, calc(100vw - 12px)); padding: 2px 8px 4px; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .decor { left: auto; right: max(8px, var(--sar)); transform: none; width: min(300px, 44vw); }
+  .decor .decor-list { flex-wrap: wrap; overflow: hidden auto; max-height: 150px; touch-action: pan-y; }
+}
+.decor-top { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; align-items: baseline; }
+.decor-top b { color: var(--gold); font-size: 16px; }
+.decor-top span { grid-column: 1 / -1; color: var(--paper); font-size: 13.5px; min-height: 20px; }
+.decor-top em { grid-row: 1; grid-column: 2; font-style: normal; font-weight: 800; font-size: 13px; color: var(--cyan); }
+.decor-list { display: flex; gap: 4px; overflow-x: auto; overscroll-behavior: contain; padding: 4px 0; scrollbar-width: thin; scrollbar-color: #6a4fc0 #150d2a; touch-action: pan-x; }
+.decor-list:empty { display: none; }
+.decor-list button { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; margin: 0; padding: 0; background: none; border: calc(3 * var(--u)) solid transparent; border-image: var(--f-btn) 3 fill / calc(3 * var(--u)) stretch; }
+.decor-list button.on { border-image-source: var(--f-gold); }
+.decor-list i { position: absolute; right: -4px; top: -4px; min-width: 20px; background: var(--pink); color: #fff; font: 800 12px/18px var(--num); text-align: center; }
+.decor .menu { margin-top: 2px; flex-wrap: nowrap; }
+.decor .menu button { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: 14px; }
+.decor .menu .ico { vertical-align: middle; margin-right: 4px; }
+.arrange { display: flex; align-items: center; gap: 6px; padding: 0 10px 0 4px; font-size: 14px; }
+.arrange .ico { width: 24px; height: 24px; }
+.arrange.lead { border-image-source: var(--f-gold); color: #2a1604; }
 .svc .menu .ware { display: grid; justify-items: center; align-content: end; gap: 2px; flex: 1 1 150px; min-height: 116px; padding: 4px 6px; }
 .svc .ware .car { display: block; image-rendering: pixelated; }
 .svc .amount { margin-top: 14px; max-width: 280px; }
@@ -350,7 +399,7 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .keys button { position: relative; }
 .keys em { top: -6px; right: -2px; }
 .ph-head { flex: none; display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 2px 8px 2px 0; background: #1b1235; border-bottom: 3px solid var(--line); }
-.ph-head button { display: grid; place-items: center; width: 48px; height: 48px; margin: 0; padding: 0; border: 0; background: none; color: var(--paper); }
+.ph-head button { flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin: 0; padding: 0; border: 0; background: none; color: var(--paper); }
 .ph-head div { min-width: 0; }
 .ph-head b { display: block; font-size: 17px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ph-head small { display: block; color: var(--muted); font-size: 12.5px; }
@@ -615,7 +664,8 @@ body[data-touch] .dash span { width: 56px; }
   body:has(#panel > .fight) #hud { visibility: hidden; }
 }
 @media (max-width: 480px) {
-  .opts.long { grid-template-columns: 1fr; }
+  .opts.long button { grid-column: 1 / -1; }
+  .opts.long button[data-opt^="misafir:"] { grid-column: auto; }
   .tree, .row.story { grid-template-columns: 1fr; }
   .stat { grid-template-columns: 104px 1fr 96px; }
   .tabs button { flex: 1 1 28%; padding: 0 2px; font-size: 14px; }

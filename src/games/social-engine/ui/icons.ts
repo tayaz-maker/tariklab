@@ -159,6 +159,24 @@ const DRAW: Record<string, (g: Pix) => void> = {
   arac: (g) => {
     g.e(4, 12, 2.6, 2.6, C.grey).e(12.5, 12, 2.6, 2.6, C.grey).r(3, 7, 6, 4, C.red).r(3, 6, 5, 1, C.ink).r(8, 9, 3, 2, dk(C.red)).r(10, 5, 2, 6, C.red).r(9, 3, 3, 1, C.cream).r(11, 3, 1, 2, C.cream);
   },
+  koltuk: (g) => {
+    g.r(3, 3, 10, 6, C.cyan).r(3, 3, 10, 1, lt(C.cyan, 2)).r(1, 7, 3, 6, C.cyan).r(12, 7, 3, 6, dk(C.cyan)).r(4, 8, 8, 3, lt(C.cyan, 1.4)).r(4, 11, 8, 2, dk(C.cyan)).r(2, 13, 2, 1, C.brown).r(12, 13, 2, 1, C.brown);
+  },
+  dolap: (g) => {
+    g.r(7, 2, 2, 1, C.grey).r(8, 3, 1, 2, C.grey).l(8, 5, 2, 9, C.grey).l(8, 5, 14, 9, C.grey).r(3, 8, 10, 6, C.pink).r(2, 8, 2, 3, C.pink).r(12, 8, 2, 3, dk(C.pink)).r(7, 8, 2, 2, C.cream).r(3, 8, 3, 1, lt(C.pink, 2));
+  },
+  kilit: (g) => {
+    g.r(5, 2, 6, 1, C.grey).r(4, 3, 2, 4, C.grey).r(10, 3, 2, 4, C.grey).r(3, 7, 10, 7, C.gold).r(3, 7, 10, 1, lt(C.gold, 2)).r(7, 9, 2, 3, C.ink);
+  },
+  alarm: (g) => {
+    g.r(4, 6, 8, 6, C.red).r(5, 4, 6, 2, C.red).r(5, 5, 2, 5, lt(C.red, 2)).r(3, 12, 10, 2, C.grey).p(2, 3, C.gold).p(13, 3, C.gold).p(8, 1, C.gold).p(1, 7, C.gold).p(14, 7, C.gold);
+  },
+  film: (g) => {
+    g.r(2, 4, 12, 9, C.ink).r(3, 5, 10, 7, C.blue).r(3, 5, 10, 1, lt(C.blue, 2)).r(6, 7, 1, 4, C.cream).r(7, 7, 1, 3, C.cream).r(8, 8, 1, 2, C.cream).r(4, 13, 2, 1, C.grey).r(10, 13, 2, 1, C.grey).l(8, 3, 5, 1, C.grey).l(8, 3, 11, 1, C.grey);
+  },
+  plak: (g) => {
+    g.e(8, 8, 6.4, 6.4, C.ink).e(8, 8, 4.4, 4.4, dk(C.violet, 2)).e(8, 8, 2.2, 2.2, C.pink).p(8, 8, C.cream).p(4, 5, C.grey).p(5, 4, C.grey).p(12, 11, C.grey);
+  },
   benzin: (g) => {
     g.r(3, 2, 7, 12, C.red).r(4, 3, 5, 4, C.cream).r(3, 14, 8, 1, C.grey).r(11, 5, 1, 7, C.grey).r(12, 6, 1, 3, C.grey).r(10, 11, 2, 1, C.grey);
   },

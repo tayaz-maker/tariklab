@@ -20,6 +20,7 @@ import { goalsMinute } from "./goals.ts";
 import { selviliMinute } from "./selvili.ts";
 import { phoneMinute } from "./phone.ts";
 import { wheelsMinute } from "./wheels.ts";
+import { furnish, houseMinute } from "./house.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -38,6 +39,7 @@ export function step(w: World): void {
   w.tick++;
   const rain = w.weather.kind === "rain" && isRaining(w, minuteOf(w));
   const winter = isWinter(minuteOf(w));
+  furnish(w);
   playerTick(w);
   for (const n of w.npcs) npcTick(w, n, rain, winter);
   for (const c of w.cats) catTick(c);
@@ -70,6 +72,7 @@ export function step(w: World): void {
   selviliMinute(w, m);
   phoneMinute(w, m);
   wheelsMinute(w, m);
+  houseMinute(w, m);
   goalsMinute(w, m);
 }
 

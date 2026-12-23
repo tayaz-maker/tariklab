@@ -4,6 +4,8 @@ import { SAVE_VERSION, makeNpc } from "./create.ts";
 import { PEOPLE } from "../world/people.ts";
 import { fitPhone } from "./phone.ts";
 import { streetAtStart } from "./wheels.ts";
+import { emptyHouse } from "./house.ts";
+import { emptyCloset } from "./wear.ts";
 
 // A save is the whole world as JSON plus a checksum. Old SOCIAL ENGINE saves are a
 // different game and are deliberately not readable here.
@@ -54,6 +56,8 @@ export function bringForward(w: World): World {
   p.on ??= null;
   p.licence ??= { st: 0, at: 0 };
   w.street ??= streetAtStart(w);
+  p.house ??= emptyHouse();
+  p.closet ??= emptyCloset(p.look);
   w.v = SAVE_VERSION;
   return w;
 }

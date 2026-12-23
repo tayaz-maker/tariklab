@@ -461,6 +461,14 @@ export function callOver(w: World, n: Npc, spotType: string, act: string, minute
   return goSpot(w, n, s, dur(act, minutes));
 }
 
+/** Asked round to somebody's flat: the same, but to the place kept for a guest there. */
+export function visitHome(w: World, n: Npc, home: string, minutes: number): boolean {
+  const busy = ["sleep", "work", "workHidden", "waitFerry", "ride"];
+  if (n.hidden === "away" || n.tram || w.convo?.npc === n.id || busy.includes(n.act.type) || busy.includes(n.goal?.type ?? "") || w.spots[`${home}.misafir`]) return false;
+  release(w, n);
+  return goSpot(w, n, `${home}.misafir`, dur("visit", minutes));
+}
+
 export function decide(w: World, n: Npc, m: number): void {
   release(w, n);
   const tod = todOf(m),

@@ -1,4 +1,5 @@
-import { buildingById, comfortOf, homeOfTier } from "../world/map.ts";
+import { buildingById, homeOfTier } from "../world/map.ts";
+import { homeComfort, packUp } from "./house.ts";
 import type { Love, Npc, Property, World } from "../core/types.ts";
 import { rint, rnd } from "../core/rng.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
@@ -61,6 +62,7 @@ function estateAct(w: World, id: string): string {
     if (p.rent.owed) return "Önce eski ev sahibine borcunu kapat; referans soruyorlar.";
     // a deposit and the agent's fee: one month's rent each
     if (!pay(w, r.rent * 2)) return `Depozito ve komisyon ${tl(r.rent * 2)} tutuyor.`;
+    packUp(w);
     p.home = { kind: "kira", tier: Number(arg), rent: r.rent, prop: null };
     bump(p, "moral", Number(arg) >= 2 ? 6 : 1);
     return `${r.label} tutuldu: ${buildingById(homeOfTier(Number(arg))).name}. Aylık kira ${tl(r.rent)}; depozito ve komisyon olarak ${tl(r.rent * 2)} ödedin. Anahtar sende, eşyaların taşındı.`;
@@ -94,6 +96,7 @@ function estateAct(w: World, id: string): string {
   if (verb === "otur") {
     if (own.kind !== "daire") return "Orada oturulmaz.";
     own.let = false;
+    packUp(w);
     p.home = { kind: "mulk", tier: SALES[arg].tier ?? 1, rent: 0, prop: arg };
     bump(p, "moral", 6);
     return `Kendi evine taşındın: ${own.label}, ${buildingById(homeOfTier(SALES[arg].tier ?? 1)).name}. Artık kira ödemiyorsun.`;
@@ -473,7 +476,7 @@ export function lifeMinute(w: World, m: number): void {
   if (l.stage === 4 && tod === hm(23)) {
     // a marriage is kept up daily: a word, a roof, a sober head
     const spouse = w.npcs.find((x) => x.id === l.who)!;
-    l.huzur = Math.max(0, Math.min(100, l.huzur + (p.met[spouse.id]?.day === dayOf(m) ? 0.4 : -0.15) - (p.body.alkol >= 50 ? 1 : 0) - (p.fin.icra ? 0.5 : 0) + comfortOf(p.home.tier) * 0.05));
+    l.huzur = Math.max(0, Math.min(100, l.huzur + (p.met[spouse.id]?.day === dayOf(m) ? 0.4 : -0.15) - (p.body.alkol >= 50 ? 1 : 0) - (p.fin.icra ? 0.5 : 0) + homeComfort(p) * 0.05));
     bump(p, "moral", l.huzur >= 60 ? 0.6 : l.huzur < 30 ? -0.8 : 0);
     if (l.wantKids && !l.expecting && l.huzur >= 50 && rnd(w) < 0.02) {
       l.expecting = m + 270 * DAY;
