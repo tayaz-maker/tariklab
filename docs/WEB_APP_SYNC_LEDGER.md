@@ -2398,6 +2398,16 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/fetret-kayit-tasi.test.mjs`, `scripts/fetret-kayit-tasi-browser.mjs` (Chromium in CI through `fetret-browser.mjs`; WebKit with `--motor webkit`), slow-browser case in `scripts/fetret-harita-tuval-browser.mjs`.
 - Native follow-up: yes, if FETRET gets a standalone build (code import and export).
 
+## 2026-12-23 — Shared liveliness layer: the news card finds free ground on phones
+
+- **What:** on phones (up to 640 px wide, or a touch screen up to 500 px high) the small "right now" card looks for the free place nearest to its usual corner: nothing that is pressed (buttons, links, fields, tabs, menus, anything with a hand cursor) and no words under it. It may become narrower for that. Without room it is not shown and tries again a few seconds later.
+- **While it stands:** it fades in where it is instead of sliding over its neighbours, and leaves when the page scrolls, turns or opens something under it.
+- **Why:** at 390×844 the old corner covered a button or a menu on 76 of 155 screens of Racon, TC SIM, Boardworld, Apartman and Son Köy, and words on 130.
+- **Unchanged:** every wider screen (same corner, size and look, compared point by point at 768, 1024, 1280 and 1920), the lines, how often they come at a desk, all game files.
+- **Files:** `public/games/shared/canlilik/motor.js`; new `scripts/canlilik-haber-browser.mjs` with its workflow `canlilik-haber`, two tests in `canlilik.test.mjs`.
+- **Proof:** 218 screens of the six games at 390×844 and the same tour at 360×640, 320×568 and 844×390: no control, menu or word covered; card shown on 4 of 5 screens at 390×844.
+- Native follow-up: no.
+
 ## 2026-12-22 — ADDICTED source added to the repository
 
 - **What:** the game source, build script, simulator, tests and audit tools now live in `src/games/addicted/`. Until now only the built file `public/games/addicted/index.html` was here.
