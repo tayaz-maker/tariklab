@@ -22,6 +22,10 @@ export function bump(p: Player, key: keyof Stats, by: number): void {
   p.stats[key] = Math.max(0, Math.min(100, p.stats[key] + by));
 }
 
+/** A small deed done again and again carries a name only so far, and less the nearer it comes to there: nobody becomes the
+ *  elder of a quarter by carrying parcels. */
+export const inch = (p: Player, key: keyof Stats, by: number, upTo: number): void => bump(p, key, by * Math.max(0, Math.min(1, (upTo - p.stats[key]) / 20)));
+
 /** A moment for oneself today: a chat, a glass of tea, a cat, a bench, the bath-house, a game. */
 export function unwind(p: Player, day: number): void {
   p.done.restDay = day;

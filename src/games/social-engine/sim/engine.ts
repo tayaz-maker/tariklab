@@ -18,6 +18,14 @@ import { crimeMinute } from "./crime.ts";
 import { winterMinute } from "./winter.ts";
 import { goalsMinute } from "./goals.ts";
 import { selviliMinute } from "./selvili.ts";
+import { phoneMinute } from "./phone.ts";
+import { wheelsMinute } from "./wheels.ts";
+import { furnish, houseMinute } from "./house.ts";
+import { crewMinute } from "./crew.ts";
+import { aimsMinute } from "./aims.ts";
+import { talesMinute } from "./tales.ts";
+import { gossipMinute } from "./gossip.ts";
+import { eldenMinute } from "./trade.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -36,8 +44,9 @@ export function step(w: World): void {
   w.tick++;
   const rain = w.weather.kind === "rain" && isRaining(w, minuteOf(w));
   const winter = isWinter(minuteOf(w));
+  furnish(w);
   playerTick(w);
-  for (const n of w.npcs) npcTick(w, n, rain, winter);
+  for (const n of w.npcs) if (n.pi < n.path.length && !n.hidden) npcTick(w, n, rain, winter); // most of them are standing still
   for (const c of w.cats) catTick(c);
   if (w.tick % TPM) return;
   const m = minuteOf(w),
@@ -66,6 +75,14 @@ export function step(w: World): void {
   crimeMinute(w, m);
   winterMinute(w, m);
   selviliMinute(w, m);
+  phoneMinute(w, m);
+  wheelsMinute(w, m);
+  houseMinute(w, m);
+  crewMinute(w, m);
+  aimsMinute(w, m);
+  talesMinute(w, m);
+  gossipMinute(w, m);
+  eldenMinute(w, m);
   goalsMinute(w, m);
 }
 

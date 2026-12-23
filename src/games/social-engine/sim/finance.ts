@@ -2,6 +2,7 @@ import type { Fin, World } from "../core/types.ts";
 import { rnd } from "../core/rng.ts";
 import { DAY, dateText, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { num, pct, r2, tl } from "../core/money.ts";
+import { genitive } from "../core/suffix.ts";
 import { STOCKS, changeOf, priceOf } from "./market.ts";
 import { bump } from "./stats.ts";
 import { TRADES, valueOf } from "./life.ts";
@@ -138,7 +139,7 @@ export function financeMinute(w: World, m: number): void {
       else f.icra = { debt: r2((f.icra?.debt ?? 0) - left), since: f.icra?.since ?? m, stage: f.icra?.stage ?? 1 };
       bump(p, "itibar", -8);
       bump(p, "moral", -15);
-      w.feed.push({ m, text: `Banka ${p.name}'in evini icradan sattırmış.` });
+      w.feed.push({ m, text: `Banka ${genitive(p.name)} evini icradan sattırmış.` });
       w.toast = { text: "Üç taksit gecikti: banka ipoteği paraya çevirdi, ev elinden gitti.", tick: w.tick };
     } else {
       f.sicil = Math.max(0, f.sicil - 15);
@@ -168,7 +169,7 @@ export function financeMinute(w: World, m: number): void {
       ic.debt = r2(ic.debt - goods);
       bump(p, "itibar", -6);
       bump(p, "moral", -10);
-      w.feed.push({ m, text: `Haciz memurları Martı Apartmanı'na geldi; ${p.name}'in evinden eşya çıkarıldı.` });
+      w.feed.push({ m, text: `Haciz memurları Martı Apartmanı'na geldi; ${genitive(p.name)} evinden eşya çıkarıldı.` });
       w.toast = { text: `Haciz geldi: evdeki eşya ${tl(goods)} karşılığı götürüldü. Kazancının dörtte biri kesilecek.`, tick: w.tick };
       if (ic.debt <= 0) closeIcra(w);
     }

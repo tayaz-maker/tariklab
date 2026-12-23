@@ -64,8 +64,13 @@ export function leisureAct(w: World, id: string): string {
     if (p.money < KAHVE.tea) return "Bir çay parası bile yok cebinde.";
     p.money = r2(p.money - KAHVE.tea);
     w.tills.kahve = (w.tills.kahve ?? 0) + KAHVE.tea;
-    bump(p, "moral", 1.5);
-    bump(p, "sosyallik", 0.3);
+    // the first glasses are company; after that it is only tea
+    const had = p.done.kahveN && p.done.kahveDay === day ? p.done.kahveN : 0;
+    if (had < 3) {
+      bump(p, "moral", 1.5);
+      bump(p, "sosyallik", 0.3);
+    }
+    p.done.kahveN = had + 1;
     unwind(p, day);
     if (p.done.kahveDay === day) return "Çayını içtin. Tavla zarlarının sesi, bir de sobanın çıtırtısı.";
     p.done.kahveDay = day;

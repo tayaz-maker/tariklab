@@ -1,11 +1,13 @@
-import { buildingById, comfortOf, homeOfTier } from "../world/map.ts";
+import { buildingById, homeOfTier } from "../world/map.ts";
+import { homeComfort, packUp } from "./house.ts";
 import type { Love, Npc, Property, World } from "../core/types.ts";
 import { rint, rnd } from "../core/rng.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { pct, r2, tl } from "../core/money.ts";
+import { dative, genitive, locative } from "../core/suffix.ts";
 import type { Group, View } from "./finance.ts";
 import { instalmentOf, mortgageLeft, netWorth } from "./finance.ts";
-import { bump } from "./stats.ts";
+import { bump, inch } from "./stats.ts";
 import { hold } from "./vice.ts";
 import { FAITHS } from "../world/people.ts";
 import { heatAct, heatGroup } from "./winter.ts";
@@ -61,6 +63,7 @@ function estateAct(w: World, id: string): string {
     if (p.rent.owed) return "Önce eski ev sahibine borcunu kapat; referans soruyorlar.";
     // a deposit and the agent's fee: one month's rent each
     if (!pay(w, r.rent * 2)) return `Depozito ve komisyon ${tl(r.rent * 2)} tutuyor.`;
+    packUp(w);
     p.home = { kind: "kira", tier: Number(arg), rent: r.rent, prop: null };
     bump(p, "moral", Number(arg) >= 2 ? 6 : 1);
     return `${r.label} tutuldu: ${buildingById(homeOfTier(Number(arg))).name}. Aylık kira ${tl(r.rent)}; depozito ve komisyon olarak ${tl(r.rent * 2)} ödedin. Anahtar sende, eşyaların taşındı.`;
@@ -94,6 +97,7 @@ function estateAct(w: World, id: string): string {
   if (verb === "otur") {
     if (own.kind !== "daire") return "Orada oturulmaz.";
     own.let = false;
+    packUp(w);
     p.home = { kind: "mulk", tier: SALES[arg].tier ?? 1, rent: 0, prop: arg };
     bump(p, "moral", 6);
     return `Kendi evine taşındın: ${own.label}, ${buildingById(homeOfTier(SALES[arg].tier ?? 1)).name}. Artık kira ödemiyorsun.`;
@@ -160,7 +164,7 @@ function faithAct(w: World, id: string, amount: number): string {
     if (p.money < amount) return `Cebinde ${tl(p.money)} var.`;
     p.money = r2(p.money - amount);
     bump(p, "maneviyat", Math.min(3, 0.4 + amount / 60));
-    bump(p, "itibar", Math.min(2.5, amount / 120));
+    inch(p, "itibar", Math.min(2.5, amount / 120), 85);
     bump(p, "moral", Math.min(2, amount / 100));
     return `${tl(amount)} verdin. Kimse görmedi; sen biliyorsun.`;
   }
@@ -344,7 +348,7 @@ function endMarriage(w: World, m: number): void {
   Object.assign(l, { who: null, stage: 0, divorce: null, wantKids: false, expecting: 0, caught: false, huzur: 70 });
   bump(p, "moral", -12);
   bump(p, "itibar", d.fault ? -5 : -1);
-  w.feed.push({ m, text: `${p.name} ile ${ex.title} boşandı.${d.fault ? " Mahkeme kusuru " + p.name + "'de buldu." : ""}` });
+  w.feed.push({ m, text: `${p.name} ile ${ex.title} boşandı.${d.fault ? ` Mahkeme kusuru ${locative(p.name)} buldu.` : ""}` });
   w.toast = { text: `Boşandınız. Mal paylaşımı ${tl(share)}${damages ? `, tazminat ${tl(damages)}` : ""}${l.nafaka ? `; aylık nafaka ${tl(l.nafaka)}` : ""}.`, tick: w.tick };
 }
 
@@ -424,7 +428,7 @@ export function lifeMinute(w: World, m: number): void {
     if (rnd(w) < 0.004) {
       const sum = rint(w, 20, 120) * 1000;
       p.fin.bank = r2(p.fin.bank + sum);
-      w.feed.push({ m, text: `${p.name}'e memleketten miras kalmış.` });
+      w.feed.push({ m, text: `${dative(p.name)} memleketten miras kalmış.` });
       w.toast = { text: `Memleketteki bir büyüğün vefat etmiş. Veraset ilamı çıktı; payına ${tl(sum)} düştü, hesabına yattı.`, tick: w.tick };
     }
     const b = p.biz;
@@ -447,7 +451,7 @@ export function lifeMinute(w: World, m: number): void {
           else p.fin.icra = { debt, since: m, stage: 1 };
           bump(p, "itibar", -8);
           bump(p, "moral", -15);
-          w.feed.push({ m, text: `${p.name}'in işi batmış; kepenk indi, alacaklılar kapıda.` });
+          w.feed.push({ m, text: `${genitive(p.name)} işi batmış; kepenk indi, alacaklılar kapıda.` });
           w.toast = { text: `İş battı. Kalan ${tl(debt)} borç icraya düştü.`, tick: w.tick };
         }
       } else b.red = 0;
@@ -468,12 +472,12 @@ export function lifeMinute(w: World, m: number): void {
     b.cash = r2(b.cash + gain);
     b.month = r2(b.month + gain);
     b.total = r2(b.total + gain);
-    bump(p, "itibar", 0.02);
+    inch(p, "itibar", 0.02, 75);
   }
   if (l.stage === 4 && tod === hm(23)) {
     // a marriage is kept up daily: a word, a roof, a sober head
     const spouse = w.npcs.find((x) => x.id === l.who)!;
-    l.huzur = Math.max(0, Math.min(100, l.huzur + (p.met[spouse.id]?.day === dayOf(m) ? 0.4 : -0.15) - (p.body.alkol >= 50 ? 1 : 0) - (p.fin.icra ? 0.5 : 0) + comfortOf(p.home.tier) * 0.05));
+    l.huzur = Math.max(0, Math.min(100, l.huzur + (p.met[spouse.id]?.day === dayOf(m) ? 0.4 : -0.15) - (p.body.alkol >= 50 ? 1 : 0) - (p.fin.icra ? 0.5 : 0) + homeComfort(p) * 0.05));
     bump(p, "moral", l.huzur >= 60 ? 0.6 : l.huzur < 30 ? -0.8 : 0);
     if (l.wantKids && !l.expecting && l.huzur >= 50 && rnd(w) < 0.02) {
       l.expecting = m + 270 * DAY;
@@ -491,7 +495,7 @@ export function lifeMinute(w: World, m: number): void {
     l.wantKids = false;
     bump(p, "moral", 14);
     bump(p, "itibar", 1.5);
-    w.feed.push({ m, text: `${p.name}'in bir çocuğu olmuş; adını ${name} koymuşlar.` });
+    w.feed.push({ m, text: `${genitive(p.name)} bir çocuğu olmuş; adını ${name} koymuşlar.` });
     w.toast = { text: `${name} dünyaya geldi. Hayırlı olsun.`, tick: w.tick };
   }
   if (l.divorce && m >= l.divorce.until) endMarriage(w, m);
@@ -570,7 +574,7 @@ export function lifeView(w: World, svc: string): View {
         ...(l.expecting ? [["Bebek", `${dateText(l.expecting)} dolaylarında`] as [string, string]] : []),
         ...(l.divorce ? [["Boşanma davası", `${l.divorce.contested ? "çekişmeli" : "anlaşmalı"} · ${dateText(l.divorce.until)}`] as [string, string]] : []),
         ...(l.nafaka ? [["Aylık nafaka", tl(l.nafaka)] as [string, string]] : []),
-        ["Mülk", p.props.length ? p.props.map((x) => x.label).join(", ") : "yok"],
+        ["Mülk", [...new Set(p.props.map((x) => x.label))].map((label) => [label, p.props.filter((x) => x.label === label).length] as const).map(([label, n]) => (n > 1 ? `${label} (${n} tane)` : label)).join(", ") || "yok"],
         ["İş", p.biz ? TRADES[p.biz.kind].label : "yok"],
       ],
       groups: [heatGroup(w, m), { title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],

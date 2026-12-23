@@ -1,5 +1,6 @@
 // Making a character, a small question at a time: a name, a face, a past, two traits, a few points. "Rastgele başla"
 // skips all of it: one tap and the player is in the street.
+import { isName, tidyName } from "../core/name.ts";
 import type { Attr, Look } from "../core/types.ts";
 import { tl } from "../core/money.ts";
 import { FAITHS, ORIGINS, PEOPLE } from "../world/people.ts";
@@ -80,19 +81,18 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     for (const a of ATTRS) spend[a] = Math.max(0, Math.min(spend[a], START_CAP - base[a]));
     while (spent() > free) spend[ATTRS.filter((x) => spend[x] > 0).pop()!]--;
     $("trait-left").textContent = `${picked.length}/${TRAIT_COUNT} seçildi`;
-    $("traits").innerHTML = TRAITS.map((t) => `<button type="button" data-trait="${t.id}" class="${picked.includes(t.id) ? "on" : ""}" aria-pressed="${picked.includes(t.id)}" title="${esc(t.text)}">${esc(t.label)}</button>`).join("");
-    $("trait-text").innerHTML = picked.length ? picked.map((id) => { const t = TRAITS.find((x) => x.id === id)!; return `<b>${esc(t.label)}:</b> ${esc(t.text)}`; }).join("<br>") : "İki huy seç. Her biri bir şey verir, bir şey alır.";
+    $("traits").innerHTML = TRAITS.map((t) => `<button type="button" data-trait="${t.id}" class="${picked.includes(t.id) ? "on" : ""}" aria-pressed="${picked.includes(t.id)}"><b>${esc(t.label)}</b><small>${esc(t.text)}</small></button>`).join("");
     $("free-left").textContent = `${free - spent()} puan kaldı${origin ? "" : " · rastgele geçmiş kendi puanını ekler"}`;
     $("attrs").innerHTML = ATTRS.map((a) => {
       const v = base[a] + spend[a];
-      return `<div class="attr-row"><b title="${esc(ATTR_LABELS[a][1])}">${ATTR_LABELS[a][0]}</b><span class="pips" aria-label="${v}/10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < base[a] ? "on" : i < v ? "add" : ""}"></i>`).join("")}</span><button type="button" data-attr="${a}" data-d="-1" aria-label="${ATTR_LABELS[a][0]} azalt" ${spend[a] ? "" : "disabled"}>−</button><button type="button" data-attr="${a}" data-d="1" aria-label="${ATTR_LABELS[a][0]} artır" ${spent() < free && v < START_CAP ? "" : "disabled"}>+</button></div>`;
+      return `<div class="attr-row"><b>${ATTR_LABELS[a][0]}</b><small>${esc(ATTR_LABELS[a][1].split(". ")[0])}</small><span class="pips" aria-label="${v}/10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < base[a] ? "on" : i < v ? "add" : ""}"></i>`).join("")}</span><button type="button" data-attr="${a}" data-d="-1" aria-label="${ATTR_LABELS[a][0]} azalt" ${spend[a] ? "" : "disabled"}>−</button><button type="button" data-attr="${a}" data-d="1" aria-label="${ATTR_LABELS[a][0]} artır" ${spent() < free && v < START_CAP ? "" : "disabled"}>+</button></div>`;
     }).join("");
   }
 
   function summary(): void {
     const o = ORIGINS.find((x) => x.id === originSel.value),
       base = startAttrs(originSel.value, picked);
-    $("creator-sum").innerHTML = `<p><b>${esc(nameBox.value.trim() || "İsimsiz")}</b>${ageBox.value ? `, ${esc(ageBox.value)} yaşında` : ""}</p>
+    $("creator-sum").innerHTML = `<p><b>${esc(tidyName(nameBox.value) || "İsimsiz")}</b>${ageBox.value ? `, ${esc(ageBox.value)} yaşında` : ""}</p>
       <p>${esc(o?.text ?? "Geçmişini kader belirleyecek.")}</p>
       <p>Huyların: <b>${picked.map((id) => esc(TRAITS.find((t) => t.id === id)!.label)).join(", ") || "—"}</b></p>
       <p>${ATTRS.map((a) => `${ATTR_LABELS[a][0]} <b>${base[a] + spend[a]}</b>`).join(" · ")}</p>`;
@@ -100,7 +100,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
 
   /** What is still missing on a step, or nothing. */
   function lacking(id: string): string {
-    if (id === "ad" && !/^[\p{L}\p{N} '-]{2,16}$/u.test(nameBox.value.trim())) return "Adın 2–16 harf ya da rakam olmalı.";
+    if (id === "ad" && !isName(nameBox.value)) return "Adın boş kalmasın; tek harf de olur.";
     if (id === "huy" && picked.length !== TRAIT_COUNT) return `${TRAIT_COUNT} huy seç (ya da ilk adımda "Rastgele doldur"a bas).`;
     if (id === "nitelik" && spent() < freePoints(picked)) return `${freePoints(picked) - spent()} nitelik puanın duruyor; dağıt.`;
     return "";
@@ -154,7 +154,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     }
     say("");
     const age = Number(ageBox.value);
-    on.start({ name: nameBox.value.trim(), look, origin: originSel.value || undefined, faith: faithSel.value, age: age >= 18 && age <= 70 ? age : undefined, traits: picked, spend });
+    on.start({ name: tidyName(nameBox.value), look, origin: originSel.value || undefined, faith: faithSel.value, age: age >= 18 && age <= 70 ? age : undefined, traits: picked, spend });
   }
 
   originSel.onchange = () => show(step);

@@ -6,6 +6,7 @@ import { SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } fr
 import { findPath } from "./path.ts";
 import { nextFerry } from "./ferry.ts";
 import { marketOpen } from "./selvili.ts";
+import { pass } from "./gossip.ts";
 import { TRAM_FARE, TRAM_LAP, TRAM_STOPS, nextRide, tramCar, tramRuns, tramStopAt, tramWait } from "./tram.ts";
 
 // Each resident runs the same small loop: when the current activity ends, pick the next
@@ -417,7 +418,8 @@ function planLeisure(w: World, n: Npc, m: number): void {
 function planCommute(w: World, n: Npc, m: number): boolean {
   const j = n.job!,
     tod = todOf(m);
-  if (n.commuted === dayOf(m) || !(j.days & (1 << dowOf(m))) || tod >= j.start + 125) return false;
+  // (somebody still up after midnight has a night's sleep before the morning ferry, not a very long wait for it)
+  if (n.commuted === dayOf(m) || !(j.days & (1 << dowOf(m))) || tod >= j.start + 125 || tod < n.wake) return false;
   // their own ferry while it can still be caught, otherwise the next one
   const dock = tod <= j.start + 4 ? j.start : nextFerry(tod);
   if (dock < 0) return false;
@@ -450,6 +452,33 @@ export function joinGame(w: World, n: Npc, minutes: number): boolean {
   return !!s && goSpot(w, n, s, dur("play", minutes));
 }
 
+/** Called over by a friend: drop what can be dropped, take a free place of that kind and settle there. */
+export function callOver(w: World, n: Npc, spotType: string, act: string, minutes: number): boolean {
+  const busy = ["sleep", "work", "workHidden", "waitFerry", "ride"];
+  if (n.hidden === "away" || n.tram || w.convo?.npc === n.id || busy.includes(n.act.type) || busy.includes(n.goal?.type ?? "")) return false;
+  const s = freeSpot(w, n, spotType);
+  if (!s) return false;
+  release(w, n);
+  return goSpot(w, n, s, dur(act, minutes));
+}
+
+/** Asked round to somebody's flat: the same, but to the place kept for a guest there. */
+export function visitHome(w: World, n: Npc, home: string, minutes: number): boolean {
+  const busy = ["sleep", "work", "workHidden", "waitFerry", "ride"];
+  if (n.hidden === "away" || n.tram || w.convo?.npc === n.id || busy.includes(n.act.type) || busy.includes(n.goal?.type ?? "") || w.spots[`${home}.misafir`]) return false;
+  release(w, n);
+  return goSpot(w, n, `${home}.misafir`, dur("visit", minutes));
+}
+
+/** Sent to stand somewhere in the evening by whoever they work for: only if nothing of their own is in the way. */
+export function postAt(w: World, n: Npc, x: number, y: number, minutes: number): boolean {
+  const busy = ["sleep", "work", "workHidden", "waitFerry", "ride", "visit", "nobet"],
+    m = minuteOf(w);
+  if (n.hidden === "away" || n.tram || w.convo?.npc === n.id || busy.includes(n.act.type) || busy.includes(n.goal?.type ?? "") || (n.flu ?? 0) > m || (n.hurt ?? 0) > m || n.hunger >= 62) return false;
+  release(w, n);
+  return goTo(w, n, x, y, dur("nobet", minutes), true);
+}
+
 export function decide(w: World, n: Npc, m: number): void {
   release(w, n);
   const tod = todOf(m),
@@ -459,8 +488,8 @@ export function decide(w: World, n: Npc, m: number): void {
     n.mealMask = 0;
   }
   if (inWindow(tod, n.bed, n.wake)) return goHome(w, n, till("sleep", m + ((n.wake - tod + DAY) % DAY || DAY)));
-  // down with the flu: at home, in bed or at the table, until it passes
-  if ((n.flu ?? 0) > m) return goHome(w, n, n.hunger >= 45 ? dur("homeMeal", 20) : dur("rest", 60));
+  // down with the flu, or knocked down: at home, in bed or at the table, until it passes
+  if ((n.flu ?? 0) > m || (n.hurt ?? 0) > m) return goHome(w, n, n.hunger >= 45 ? dur("homeMeal", 20) : dur("rest", 60));
   const j = n.job;
   let soon = 0;
   if (j && j.kind !== "commute") {
@@ -501,7 +530,7 @@ export function npcTick(w: World, n: Npc, rain: boolean, winter = false): void {
     dy = ty - n.y,
     d = Math.sqrt(dx * dx + dy * dy),
     // on the pitch they run after the ball, not stroll
-    step = n.speed * (rain && !isSheltered(n.x, n.y) ? 1.18 : 1) * (winter ? 1.07 : 1) * (n.goal?.type === "play" && n.x > 106 ? 2.3 : 1);
+    step = n.speed * (rain && !isSheltered(n.x, n.y) ? 1.18 : 1) * (winter ? 1.07 : 1) * (n.goal?.type === "play" && n.x > 106 ? 2.3 : 1) * (n.rides ? 2.1 : 1);
   if (d <= step) {
     n.x = tx;
     n.y = ty;
@@ -522,7 +551,7 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   if (w.convo && w.convo.npc === n.id) return;
   if (n.tram && (n.act.type === "waitTram" || n.act.type === "ride")) return tramStep(w, n, m);
   // feeling the flu coming on out of doors: whatever it was can wait, home
-  if ((n.flu ?? 0) > m && n.hidden === null && !n.tram) return decide(w, n, m);
+  if (((n.flu ?? 0) > m || (n.hurt ?? 0) > m) && n.hidden === null && !n.tram) return decide(w, n, m);
   // on the pitch nobody stands still: run to where the ball is going
   if (n.act.type === "play" && m < n.act.until && rnd(w) < 0.6) {
     const until = n.act.until;
@@ -547,8 +576,10 @@ export function npcMinute(w: World, n: Npc, m: number): void {
 
 /** What people give up when the rain comes on and they have no roof over them. */
 const RAINED_OFF = new Set(["sit", "tea", "fish", "feed", "watch"]);
-const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "waitTram", "browse", "work", "busk", "pazar"]);
+const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "waitTram", "browse", "work", "busk", "pazar", "nobet", "visit"]);
 
+/** Two who have fallen out: when they do stop beside each other it is not to chat. */
+export const feuding = (a: Npc, b: Npc): boolean => (a.rel[b.id] ?? 0) <= -20;
 export function chatMinute(w: World, m: number): void {
   for (let i = w.chats.length - 1; i >= 0; i--) {
     const c = w.chats[i];
@@ -560,9 +591,10 @@ export function chatMinute(w: World, m: number): void {
     }
     const broken = !visible(a) || !visible(b) || moving(a) || moving(b) || w.convo?.npc === a.id || w.convo?.npc === b.id;
     if (m < c.until && !broken) continue;
-    if (!broken) {
+    if (!broken && !feuding(a, b)) {
       a.rel[b.id] = Math.min(100, (a.rel[b.id] ?? 0) + 2);
       b.rel[a.id] = Math.min(100, (b.rel[a.id] ?? 0) + 2);
+      pass(w, a, b);
     }
     a.chatCd = m + rint(w, 15, 45);
     b.chatCd = m + rint(w, 15, 45);

@@ -8,6 +8,16 @@ export function rnd(w: World): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
+/** The second stream (see World.rng2). */
+export function rnd2(w: World): number {
+  let t = (w.rng2 = (w.rng2 + 0x6d2b79f5) >>> 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+export const rint2 = (w: World, lo: number, hi: number): number => lo + Math.floor(rnd2(w) * (hi - lo + 1));
+export const pick2 = <T>(w: World, list: readonly T[]): T => list[Math.floor(rnd2(w) * list.length)];
+
 export const rint = (w: World, lo: number, hi: number): number =>
   lo + Math.floor(rnd(w) * (hi - lo + 1));
 
