@@ -818,9 +818,16 @@ html[data-ekran="oyun"] body {
   }
 }
 
-/* Çizgi anahtarının düğmesi yalnız telefonda: geniş ekranda not köşede hep görünür. */
+/* "Sınırlar yaklaşıktır" notu geniş ekranda köşede hep görünür; dar ekranda (dik ya da yatay telefon) köşeyi Güçler ve
+   İşaretler doldurur, not İşaretler listesindeki düğmeden açılır. */
 @media (min-width: 600px) {
   .v2-harita .h3-isaret-not {
+    display: none;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .v2-harita-kap .h3-not:not([open]) {
     display: none;
   }
 }
@@ -1733,7 +1740,7 @@ html[data-ekran="oyun"] body {
     padding-inline: 0.55rem;
   }
 
-  /* Güçler ve İşaretler yan yana; "Sınırlar yaklaşıktır" notu İşaretler listesinden açılır. */
+  /* Güçler ve İşaretler yan yana. */
   .v2-harita .h3-sol-alt {
     left: max(var(--bosluk-2), var(--guvenli-sol));
     bottom: var(--bosluk-2);
@@ -1750,10 +1757,6 @@ html[data-ekran="oyun"] body {
 
   .v2-harita .h3-sol-alt > .h3-gucler {
     max-width: 16rem;
-  }
-
-  .v2-harita-kap .h3-not:not([open]) {
-    display: none;
   }
 
   /* Kipin açıklaması kip çubuğunun altında yazar; sol alttaki ikinci kopyası telefonda gizlenir. */

@@ -144,7 +144,13 @@ try {
     assert.equal((await sahne(p)).secili, "edirne", "kalkana tıklayınca ordunun ili seçilir");
 
     // Tekerlek: farenin altındaki yer kaymaz, harita eğilir.
-    const [mx, my] = await yeri(p, 470, 400);
+    // Fare olayları tam pikseldir: imleç tam piksele konur ve o pikselin altındaki yer tutulur (kesirli bırakılırsa
+    // yarım piksellik fark altı kat yakınlaşınca birkaç piksele büyür ve kayma sanılır).
+    const [kx, ky] = await yeri(p, 470, 400);
+    const [kx1] = await yeri(p, 480, 400);
+    const [, ky1] = await yeri(p, 470, 410);
+    const [mx, my] = [Math.round(kx), Math.round(ky)];
+    const tutulan = [470 + ((mx - kx) * 10) / (kx1 - kx), 400 + ((my - ky) * 10) / (ky1 - ky)];
     await p.mouse.move(mx, my);
     for (let i = 0; i < 9; i++) {
       await p.mouse.wheel(0, -120);
@@ -154,7 +160,7 @@ try {
     s = await sahne(p);
     assert.ok(s.gorunum.olc > 2.2, `yakınlaşmalı: ${s.gorunum.olc}`);
     assert.ok(s.kabartma.kamera.egim > 0.4, "yakında eğik bakış");
-    const [mx2, my2] = await yeri(p, 470, 400);
+    const [mx2, my2] = await yeri(p, ...tutulan);
     assert.ok(Math.hypot(mx2 - mx, my2 - my) < 3, `farenin altındaki yer kaydı: ${Math.hypot(mx2 - mx, my2 - my).toFixed(1)} px`);
     assert.ok(s.kabartma.maketler > 60, "şehir maketleri");
     yerlesimDenetle(s, "yakın");
