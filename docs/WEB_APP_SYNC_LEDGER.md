@@ -2569,6 +2569,7 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Rank ceremony:** a rank won at the end of a job was swallowed by the job's own "Tamam"; it now waits and opens after the job's page. On phones the whole ceremony fits above its button.
 - **Job tickets:** a closed "İş günü" writes its reason on its own line instead of squeezing the crew's names into one word per line; pressure on the receipt is green only when it falls; job names are written in sentence case.
 - **Phone header:** six figures in the till, a full file and "Sahne sürüyor" no longer run under the "İlerlet" button on phones from 320 px up; the narrowest phones read "DOSYA 46%" instead of the ring.
+- **In the portal:** the site's film overlays (dark edges and grain) no longer lie over Racon's frame; they dimmed its buttons in the corners. Same exception as Boardworld, in `src/styles.css`.
 - **Late game:** the side menu with its three extra screens fits as well; "Çoklu mahalle" is called "Semtler" (it did not fit the phone menu); an empty desk says so and offers a job or the map.
 - **Life screen:** when both errands were used, the long reason under every button left one letter per line for the errand's name; the reason now stands once at the top and a button never takes more than two fifths of a row.
 - **English and Polish:** nine reasons and notices that only closed buttons show and two words on the plain map were still Turkish; an English count of one is singular ("1 job queued"). A test now reads every such sentence from the code.
