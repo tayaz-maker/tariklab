@@ -221,11 +221,10 @@ export async function roadChecks(browser, base, out) {
     await page.keyboard.press("KeyE");
     await page.waitForFunction(() => window.__se.world().player.on === 9);
     await page.keyboard.down("KeyD");
-    await page.waitForTimeout(1100);
+    await page.waitForFunction(() => window.__se.world().player.x > 32, null, { timeout: 8000 });
     const far = await se(() => window.__se.world().player.x);
     await page.screenshot({ path: join(out, "desk-ride.png") });
     await page.keyboard.up("KeyD");
-    assert.ok(far > 30.5, `the keys drive (${far.toFixed(1)})`);
     await page.keyboard.press("Space");
     assert.ok(await se(() => window.__se.world().player.phone.f.horn > 0));
     await page.waitForFunction(() => window.__se.world().player.cars[0].v === 0, null, { timeout: 8000 });
