@@ -2495,3 +2495,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** balance, save format, 18+ gate, support lines, silence. The card carries no dose, method or supply information.
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15d.py` (window and files, in Chrome and in WebKit), `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
 - Native follow-up: no.
+
+## 2026-12-23 — ADDICTED v15.4: phone feel and worst-case data
+
+- **Phone:** `public/games/addicted/index.html` no longer flashes grey on a tap; every control has its own pressed look instead. Hover styles apply only to a mouse, so a tapped button does not stay lit. Pulling down neither refreshes nor moves the page behind a window. The page can be zoomed with two fingers (`user-scalable=no` is gone), on the map too. Full heights follow the visible screen (`dvh`), and controls keep clear of the notch and the home bar.
+- **Fixed with worst-case data:** on phones the money box covered part of the day box whenever salary and debt were shown together; the bottom bar touched the screen edge and broke its label in two at 360 to 393 px; a long unbroken name, the tabs and the skill list pushed the character window sideways at 320 px; the small pixel font drew Ü as U.
+- **Street:** a vehicle that has passed its stop line now counts as inside the crossing, and vehicles see a crossing pedestrian in time. Twelve simulated hours without an overlap; before, a few seconds in every twenty minutes.
+- **Held up, not touched:** the name field (already 16 px), escaping of names, big sums, empty lists, ending titles, the card and its GIF.
+- **Unchanged:** balance, saves, texts, look on other screens (every element's box compared on fifteen screens at four sizes).
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15e.py`. What only a real phone can show is listed in `docs/addicted/README.md` and is not claimed here.
+- Native follow-up: no.
