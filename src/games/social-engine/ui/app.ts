@@ -1,7 +1,7 @@
 import type { World } from "../core/types.ts";
 import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/goals.ts";
 import { DAY, DAY_NAMES, START_MIN, TPM, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { count, tl, tlShort } from "../core/money.ts";
+import { count, r2, tl, tlShort } from "../core/money.ts";
 import { PENSION } from "../sim/career.ts";
 import { LEVELS } from "../world/schools.ts";
 import { serviceAtStart } from "../sim/service.ts";
@@ -13,7 +13,7 @@ import { beginPass, endPass, passMinute, passWhy, resumePass, type Go, type Stop
 import { desk, workPage, workPress } from "./work.ts";
 import { type Run, passPage, passStep, runPress, spotOf, timePage, timePress, zaman } from "./time.ts";
 import { netWorth } from "../sim/finance.ts";
-import { BUILDINGS, SERVICES, SPOTS, W, H, areaName, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/map.ts";
+import { BUILDINGS, SERVICES, SHOP_ROOMS, SPOTS, W, H, areaName, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/map.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/ferry.ts";
@@ -39,6 +39,7 @@ import { handOf } from "../sim/crew.ts";
 import { ware } from "./wares.ts";
 import { closet, closetPage, closetPress } from "./closet.ts";
 import { decor, decorBar, decorFrame, decorPress, decorTap } from "./decor.ts";
+import { atShop, handsOn, shopName, stepOut, tend } from "../sim/shop.ts";
 import { atHome, stepClear } from "../sim/house.ts";
 import { OLD_SAVE, listSlots, readSlot, setAside, slotState } from "../sim/save.ts";
 import { NO_ROOM, atStake, damaged, fromFile, heldOnly, keep, openable, store, toFile } from "./keep.ts";
@@ -367,7 +368,7 @@ function tapWorld(w: World, tx: number, ty: number): void {
 
 // ---- arranging the flat: the street stands still, the floor shows where a thing may go ------------------
 function decorOpen(): void {
-  if (!world || !atHome(world)) return;
+  if (!world || !(atHome(world) || (atShop(world) && !!venueAt(world.player.x, world.player.y)))) return;
   closePanel();
   decor.on = true;
   decor.hand = decor.at = null;
@@ -526,6 +527,8 @@ function frame(now: number): void {
     waiting = mode === "play" && w.player.held === "tramvay" && !riding,
     // a match is worth watching: it runs at ten times, not at the ninety of a night's sleep
     playing = mode === "play" && w.player.held === "halisaha",
+    // and so is one's own shop: as fast as whoever stands behind the counter likes
+    minding = mode === "play" && w.player.held === "dukkan",
     flowing = !!run && !run.stops && !run.end && mode === "play";
   if (flowing) {
     // days going by: the sums come first, and the street is glimpsed now and then
@@ -534,7 +537,7 @@ function frame(now: number): void {
     remember(w);
   }
   if (!paused || mode === "title") {
-    acc += dt * (riding ? 2 : waiting ? 20 : playing ? 10 : sleeping ? 90 : speed);
+    acc += dt * (riding ? 2 : waiting ? 20 : playing ? 10 : minding ? PACE[pace] : sleeping ? 90 : speed);
     let n = 0;
     while (acc >= TICK_MS && n < 240) {
       remember(w);
@@ -721,7 +724,7 @@ function hud(w: World, now: number): void {
   const m = minuteOf(w),
     p = w.player,
     inside = venueAt(p.x, p.y),
-    area = inside && inside.id === homeOfTier(p.home.tier) ? `Evin · ${homeName(p.home)}` : areaName(p.x, p.y);
+    area = inside && inside.id === homeOfTier(p.home.tier) ? `Evin · ${homeName(p.home)}` : inside && p.shop?.at === inside.id ? shopName(p.shop) : areaName(p.x, p.y);
   $("clock").textContent = clockText(m);
   $("date").textContent = `${dateText(m)} · ${DAY_NAMES[dowOf(m)]}`;
   const raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to;
@@ -852,9 +855,11 @@ function hud(w: World, now: number): void {
   }
   $("ping").hidden = now > pingUntil || !!w.convo || !!panel || !!w.fight;
   // at home with something to arrange
-  const home = atHome(w) && !w.convo && !p.sleepUntil && (p.house.box.length > 0 || p.house.items.length > 0);
+  const mine = !!p.shop && atShop(w) && !!venueAt(p.x, p.y),
+    home = (mine || (atHome(w) && (p.house.box.length > 0 || p.house.items.length > 0))) && !w.convo && !p.sleepUntil;
   $("arrange").hidden = !home;
-  $("arrange").classList.toggle("lead", p.house.box.length > 0);
+  $("arrange").classList.toggle("lead", mine ? p.shop!.box.length > 0 : p.house.box.length > 0);
+  if (home && $("arrange").lastChild!.textContent !== (mine ? "Dükkânı düzenle" : "Evi düzenle")) $("arrange").lastChild!.textContent = mine ? "Dükkânı düzenle" : "Evi düzenle";
   // at the wheel
   const c = rideOf(w);
   $("dash").hidden = !c || !!w.convo;
@@ -902,7 +907,8 @@ function hud(w: World, now: number): void {
       foot = touching() && innerHeight >= 480 ? Math.round(Math.max(left, right)) : 0;
     $("area").style.top = foot ? `${foot + 12}px` : "";
   }
-  $("sleep").hidden = !(p.sleepUntil > 0);
+  $("sleep").hidden = !(p.sleepUntil > 0) || p.held === "dukkan";
+  counterStrip(w, now);
   $("sleep").classList.toggle("ride", p.held === "tramvay");
   $("sleep-label").textContent = p.held === "tramvay" ? (p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}`) : (AWAY[p.held ?? ""] ?? "Uyuyorsun…");
   if (w.fight && panel !== "fight") openPanel("fight");
@@ -911,6 +917,51 @@ function hud(w: World, now: number): void {
   else if (!p.bio.sex && !w.over && !panel && !w.convo && !run && !photo) openPanel("kimlik");
   else if (w.over && !w.fight && panel !== "over" && panel !== "send" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
+}
+
+// ---- behind one's own counter: the day goes by in front of it, and what is sold can be seen -----------------------------
+/** How many minutes to a second, by the button: to watch, to let it go by, and to have it over with. */
+const PACE = [8, 28, 90];
+let pace = 1,
+  sold = -1;
+function counterStrip(w: World, now: number): void {
+  const p = w.player,
+    s = p.shop,
+    on = !!s && p.held === "dukkan" && !w.convo && !w.fight;
+  $("counter").hidden = !on;
+  document.body.classList.toggle("in-shop", on);
+  if (!s) return void (sold = -1);
+  // what goes into the till rises over it, for whoever is there to see
+  if (sold >= 0 && s.today.sales > sold + 0.01 && (on || atShop(w)) && !run) {
+    const [x, y] = SHOP_ROOMS[s.at].counter;
+    floats.push({ text: `+${tl(r2(s.today.sales - sold))}`, x: x + 1, y: y - 0.4, born: now, col: "#9be7a8" });
+    if (pace < 2 || !on) audio.ui.coin(1);
+  }
+  sold = s.today.sales;
+  if (!on) return;
+  const put = (id: string, t: string): void => {
+      if ($(id).textContent !== t) $(id).textContent = t;
+    },
+    help = handsOn(w).map((n) => n.title);
+  put("counter-name", shopName(s));
+  put("counter-clock", clockText(minuteOf(w)));
+  put("counter-now", `${s.today.n} müşteri · ${tl(s.today.sales)}${help.length ? ` · ${help.join(", ")} yanında` : ""}`);
+  put("counter-speed", ["Hız ▸", "Hız ▸▸", "Hız ▸▸▸"][pace]);
+}
+$("counter").addEventListener("click", (e) => {
+  const k = (e.target as HTMLElement).closest<HTMLElement>("[data-k]")?.dataset.k,
+    w = world;
+  if (!k || !w) return;
+  audio.ui.pick();
+  if (k === "hiz") pace = (pace + 1) % PACE.length;
+  else if (k === "birak") w.toast = { text: stepOut(w), tick: w.tick };
+  else openShopBook();
+});
+/** The shop's own page on the telephone. */
+function openShopBook(): void {
+  tel.app = "dukkan";
+  tel.said = "";
+  openPanel("phone");
 }
 
 /** What is on the dark while the player is out of the world for a while. */
@@ -944,6 +995,8 @@ function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.kind === "wheels") return { icon: "arac", verb: "Bin", of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "steal") return { icon: "cal", verb: "Zorla", of: touching() ? t.label.split(" · ")[0] : t.label };
   if (t.kind === "off") return { icon: "kalk", verb: "İn", of: touching() ? "" : t.label };
+  if (t.id.startsWith("yer:")) return { icon: "dukkan", verb: "Bak", of: touching() ? "boş dükkân" : t.label };
+  if (t.id === "dukkan") return { icon: "defter", verb: "Defter", of: touching() ? "dükkânın" : t.label };
   const svcDeed: Record<string, [string, string]> = { benzin: ["benzin", "Benzin"], kiralik: ["arac", "Kirala"], galeri: ["arac", "Gir"], giyim: ["dolap", "Gir"], mobilya: ["koltuk", "Gir"], terzi: ["dolap", "Gir"], berber: ["otur", "Otur"], atm: ["atm", "ATM"], tramvay: ["bin", "Bin"], keten: ["cal", "Çal"], halisaha: ["hedef", "Git"], kose: ["tayfa", "Köşe"] };
   const [ic, verb] = svcDeed[t.id] ?? ["gir", "Gir"];
   return { icon: ic, verb, of: touching() ? (SVC_SHORT[t.id] ?? "") : t.label };
@@ -1341,6 +1394,7 @@ let perkMsg = "";
 /** The counter the player is standing at, what the clerk last said and what is typed in the amount box. */
 const svc = { id: "", msg: "", amount: "" };
 function openService(id: string, msg = ""): void {
+  if (id === "dukkan") return openShopBook();
   svc.id = id;
   svc.msg = msg;
   if (id === "canta" || id === "hayat") openPanel("journal", id === "canta" ? "bag" : "life");
@@ -1653,7 +1707,15 @@ $("panel").addEventListener("click", (e) => {
     return openPanel("closet");
   }
   if (b.dataset.ph) {
-    const ask = phonePress(world, b.dataset.ph);
+    const ask = phonePress(world, b.dataset.ph, document.querySelector<HTMLInputElement>("#dk-ad")?.value ?? "");
+    if (ask?.shop === "tezgah") {
+      closePanel();
+      return void (world.toast = { text: tend(world), tick: world.tick });
+    }
+    if (ask?.shop === "birak") {
+      closePanel();
+      return void (world.toast = { text: stepOut(world), tick: world.tick });
+    }
     if (ask?.close) return closePanel();
     if (ask?.decor) return decorOpen();
     if (ask?.panel) return ask.panel === "journal" ? openPanel("journal", page) : openPanel(ask.panel);

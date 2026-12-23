@@ -1,7 +1,8 @@
 // The houses and shops of Daramcık. Seen from straight above and a little in front: a roof, and under it the front with
 // its windows, one big sign and one plain door. Every house has a colour of its own, so a street is known at a glance.
 import { hash, hashStr } from "../core/rng.ts";
-import { BUILDINGS, REAR, SERVICES, type Building } from "../world/map.ts";
+import { BUILDINGS, REAR, SERVICES, isShopRoom, type Building } from "../world/map.ts";
+import { SHOPS } from "../world/shops.ts";
 import { LINE, wordWidth, write } from "./font.ts";
 import { CLEAR, OUT, Pix, blend, dk, hex, lt, type Ink } from "./pix.ts";
 
@@ -26,6 +27,8 @@ export type Style = {
   arch?: boolean;
   /** The front faces the street to the east: the sign stands on the roof and the awning leans over the pavement. */
   side?: boolean;
+  /** What hangs before the window: newspaper while the room is empty or being fitted, a steel shutter after hours. */
+  shut?: "gazete" | "demir";
 };
 
 export const STYLES: Record<string, Style> = {
@@ -53,10 +56,22 @@ export const STYLES: Record<string, Style> = {
   hamam: { wall: "#e4cfa0", trim: "#fff6df", roof: "flat", top: "#b8a27a", arch: true, sign: ["HAMAM", "#7a4a24", "#ffe9b8"] },
   muhtar: { wall: "#f0eada", trim: "#ffffff", roof: "tile", top: "#3f7fb8", sign: ["MUHTAR", "#1f5a9c", "#ffffff"], goods: "paper" },
   lale: { wall: "#f58fa0", trim: "#fff2d0", roof: "flat", top: "#a84a7a", shutter: "#a8304f", balcony: true, sign: ["LALE APT", "#7a1f3f", "#ffd8e0"] },
-  selvi: { wall: "#8fd08a", trim: "#ffffff", roof: "tile", top: "#2f8a6a", shutter: "#1f6f4a", sign: ["KIRTASİYE", "#ffc93f", "#3a1f6a"], awning: ["#ffb52a", "#fff6df"], goods: "paper" },
-  cinar: { wall: "#e8d070", trim: "#fff6df", roof: "flat", top: "#8a9a3a", balcony: true, shutter: "#6a7a2a", sign: ["ÇINAR APT", "#4f5a1a", "#fff6c0"] },
+  // the ground floors of these two are to let, and so is the pavilion on the square: frontOfShop() dresses them
+  selvi: { wall: "#8fd08a", trim: "#ffffff", roof: "tile", top: "#2f8a6a", shutter: "#1f6f4a" },
+  cinar: { wall: "#e8d070", trim: "#fff6df", roof: "flat", top: "#8a9a3a", balcony: true, shutter: "#6a7a2a" },
+  kosk: { wall: "#fbe6c4", trim: "#ffffff", roof: "tile", top: "#2f8fb8", chimney: true },
   han: { wall: "#c9a0e0", trim: "#f6eaff", roof: "flat", top: "#7a5ab0", sign: ["OTO GALERİ", "#43257a", "#ffe9a8"], awning: ["#7f4fd0", "#fff6df"], goods: "tools" },
 };
+
+/** The room under a house that can be let: empty, with the fitters in, open, or shut for the night. */
+export type Front = { st: "bos" | "usta" | "acik" | "kapali"; kind?: string; name?: string };
+/** The house as it looks with that behind its window. */
+export function frontOfShop(id: string, f: Front): Style {
+  const st = STYLES[id],
+    t = SHOPS.find((q) => q.id === f.kind);
+  if (!t || f.st === "bos") return { ...st, sign: ["DEVREN", "#fff2d0", "#c22a2a"], goods: "plain", shut: "gazete", awning: ["#b8a890", "#d8ccb8"] };
+  return { ...st, sign: [f.name || t.board, ...t.ink], goods: t.goods, awning: t.awning, shut: f.st === "usta" ? "gazete" : f.st === "kapali" ? "demir" : undefined };
+}
 
 export type Lit = { x: number; y: number; w: number; h: number; shop: boolean };
 export type House = {
@@ -204,7 +219,7 @@ export function signSpot(b: Building, st: Style): { x: number; y: number; w: num
   const W = (b.x1 - b.x0) * CW,
     left = b.x0 * CW,
     foot = b.y1 * CH,
-    w = wordWidth(st.sign[0]) + 10,
+    w = Math.min(W - 4, wordWidth(st.sign[0]) + 10),
     h = LINE + 4,
     d = DOORS[b.id] ?? b.res;
   if (st.side) return { x: left + W - w - 6, y: b.y0 * CH + Math.round(((b.y1 - b.y0) * CH - frontOf(b, st)) * 0.34), w, h };
@@ -221,6 +236,23 @@ const frontOf = (b: Building, st: Style): number => {
   for (let i = 1; i < Math.min(4, b.floors); i++) if (f + 16 <= deep - 16) f += 16;
   return f;
 };
+
+/** Newspaper over the glass, or slats of steel over glass and door alike; the way up to the flats stays free. */
+function curtain(g: Pix, x: number, w: number, base: number, dx: number, up: number | null, how: "gazete" | "demir"): void {
+  const free = (X: number): boolean => up !== null && Math.abs(X - up) < 10;
+  for (let X = x; X < x + w; X++) {
+    if (free(X)) continue;
+    if (how === "demir") {
+      for (let j = 0; j < 14; j++) g.p(X, base - 15 + j, [hex("#aab4cc"), hex("#d3dbea"), hex("#7c86a4")][j % 3]);
+      if ((X - x) % 26 === 0) g.r(X, base - 15, 1, 14, hex("#5f6884"));
+    } else if (Math.abs(X - dx) > 9)
+      for (let j = 0; j < 12; j++) {
+        const sheet = Math.floor((X - x) / 11);
+        g.p(X, base - 14 + j, (X - x) % 11 === 10 ? hex("#b8a888") : j % 3 === 1 && hash(X >> 1, j, sheet) > 0.35 ? hex("#8d8474") : sheet % 2 ? hex("#efe6d0") : hex("#e2d6bc"));
+      }
+  }
+  if (how === "demir") g.r(x, base - 2, w, 1, hex("#4a5270")).r(Math.round(dx) - 2, base - 5, 4, 2, hex("#ffc93f"));
+}
 
 export function paintHouse(b: Building, st: Style, snow = 0): House {
   const W = (b.x1 - b.x0) * CW,
@@ -282,8 +314,10 @@ export function paintHouse(b: Building, st: Style, snow = 0): House {
   const board = (legs: number): void => {
     const at = signSpot(b, st);
     if (!at || !st.sign) return;
-    const [text, bg, fg] = st.sign,
-      X = at.x - (b.x0 * CW - pad),
+    const [words, bg, fg] = st.sign;
+    let text = words;
+    while (wordWidth(text) + 8 > at.w) text = text.slice(0, -1); // no longer than the front is wide
+    const X = at.x - (b.x0 * CW - pad),
       Y = at.y - (b.y0 * CH - lift - y0),
       { w, h } = at,
       G2 = hex(bg),
@@ -347,7 +381,11 @@ export function paintHouse(b: Building, st: Style, snow = 0): House {
         windows.push({ x: X, y: base - 14, w: 8, h: 9, shop: b.id === "karakol" });
       }
     }
+    // the way up to the flats, beside the shop's own door
+    const up = isShopRoom(b.id) && b.res ? cellX(b.res[0]) : null;
+    if (up !== null) door(g, up, base - 17, 17, dk(hex(st.top), 0.5), { ...st, awning: undefined }, false);
     if (b.id !== "balik") door(g, dx, base - 17, 17, dk(hex(st.awning?.[0] ?? st.shutter ?? st.top), 0.6), st, !!st.arch);
+    if (st.shut) curtain(g, x0 + 5, W - 11, base, dx, up, st.shut);
     if (st.awning) stripes(g, x0 + 3, base - 19, W - 6, st.awning[0], st.awning[1]);
     if (b.id === "berber") for (let j = 0; j < 14; j++) g.r(x0 + W - 5, base - 16 + j, 3, 1, [hex("#e0303a"), hex("#ffffff"), hex("#3b7be0"), hex("#ffffff")][(j >> 1) % 4]);
     if (b.id === "pavyon") for (let i = 0; i < W - 4; i += 5) n.r(x0 + 2 + i, ft + 3, 2, 2, i % 10 ? hex("#ff5fc0") : hex("#4fe3e0"));
@@ -419,6 +457,18 @@ export const WALLS: Record<string, [string, string]> = {
   lale: ["#ffd8dc", "#d0607a"],
 };
 const PLANKED = new Set(["marti", "fener", "poyraz", "lale"]);
+/** The inside of a shop by its trade: the two colours of the floor, the wall and its line, and whether the floor is of boards. */
+const SHOP_LOOK: Record<string, { f: [string, string]; w: [string, string]; boards?: 1 }> = {
+  "": { f: ["#b9b1aa", "#aaa19a"], w: ["#d6cec2", "#8f867c"] },
+  bufe: { f: ["#fff0c4", "#f2b84a"], w: ["#fff2d0", "#e0303a"] },
+  bakkal: { f: ["#dfe8ee", "#a9c4b4"], w: ["#fff6df", "#2f9f5a"] },
+  kafe: { f: ["#a8683c", "#94582f"], w: ["#f0d2a0", "#5a3018"], boards: 1 },
+  lokanta: { f: ["#ffeccc", "#e8845a"], w: ["#fff6e4", "#d8322f"] },
+  kirtasiye: { f: ["#e0b070", "#cc9a5c"], w: ["#e8dcff", "#6a4ac0"], boards: 1 },
+  tamir: { f: ["#c4c0c8", "#a8a4b0"], w: ["#ffd9a0", "#e07a2a"] },
+  internet: { f: ["#3a4478", "#2f3866"], w: ["#5a68b0", "#4fe3e0"] },
+  ders: { f: ["#c48a54", "#b07a48"], w: ["#d4f0dc", "#1f7a62"], boards: 1 },
+};
 /** How thick a wall is from above, and how far the floor runs on behind the furniture that stands against the north one. */
 const WALL = 7,
   REACH = 12;
@@ -437,20 +487,21 @@ const MOSAIC: Record<string, [number, number, string, string]> = {
 };
 
 /** A room with its roof off, seen straight from above: the floor from wall to wall, the tops of the walls, the doorway. */
-export function paintRoom(b: Building): Pix {
+export function paintRoom(b: Building, kind = ""): Pix {
   const W = (b.x1 - b.x0) * CW,
     D = (b.y1 - b.y0) * CH + REACH,
     [gw, gh] = roomSize(b),
     g = new Pix(gw, gh),
-    [f0, f1] = FLOORS[b.id].map(hex),
-    [w0, w1] = WALLS[b.id].map(hex),
+    own = isShopRoom(b.id) ? SHOP_LOOK[kind] ?? SHOP_LOOK[""] : null,
+    [f0, f1] = (own?.f ?? FLOORS[b.id]).map(hex),
+    [w0, w1] = (own?.w ?? WALLS[b.id]).map(hex),
     x0 = WALL + 1,
     y0 = WALL + 1;
   for (let j = 0; j < D; j++)
     for (let x = 0; x < W; x++) {
       const y = j - REACH + 60; // so that the boards and tiles keep to the cells
       let k: Ink;
-      if (PLANKED.has(b.id)) {
+      if (own ? own.boards : PLANKED.has(b.id)) {
         const r = Math.floor(y / 5),
           e = y % 5;
         k = hash(Math.floor((x + r * 13) / 26), r, 3) > 0.5 ? f0 : f1;

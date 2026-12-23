@@ -3,7 +3,7 @@
 // remembered by the person at the other end. What is said about the player's word comes from here.
 import type { ConvoOpt, Meet, Npc, Player, World } from "../core/types.ts";
 import { DAY, DAY_NAMES, clockText, dateOf, dateText, dayOf, dowOf, hm, inWindow, minuteOf, nextMonthStart, todOf } from "../core/time.ts";
-import { tl } from "../core/money.ts";
+import { r2, tl } from "../core/money.ts";
 import { atTime } from "../core/suffix.ts";
 import { pick2, rnd2 } from "../core/rng.ts";
 import { bump } from "./stats.ts";
@@ -17,6 +17,8 @@ import { SPOTS, homeOfTier } from "../world/map.ts";
 import { text, voice } from "./phone.ts";
 import { atWorkAt, engaged } from "./career.ts";
 import { nextClass, schoolAt } from "./school.ts";
+import { fixedCost, keepsShopAt, ownsRoom, shopName } from "./shop.ts";
+import { kindOf } from "../world/shops.ts";
 import { schoolOf } from "../world/schools.ts";
 import { postOf } from "../world/jobs.ts";
 
@@ -53,6 +55,7 @@ export function clash(w: World, at: number, but = ""): string {
   if (post) return `O saatte iştesin: ${post.name}, ${clockText(post.from)}–${clockText(post.to)}.`;
   const lesson = schoolAt(w, at);
   if (lesson) return `O saatte ${lesson}.`;
+  if (keepsShopAt(w, at)) return `O saatte dükkân açık: ${clockText(p.shop!.open[0])}–${clockText(p.shop!.open[1])}.`;
   if (p.service.st === "sevk" && at > p.service.due - 60) return `${dateText(p.service.due, false)} günü askere gidiyorsun.`;
   if (p.career.seek && Math.abs(p.career.seek.m - at) < 70) return `Aynı saatlerde iş görüşmen var: ${whenWord(w, p.career.seek.m)}.`;
   if (t) return `Aynı saatlerde ${who(w, t.who)?.title ?? "biri"} ile sözün var: ${whenWord(w, t.m)}.`;
@@ -235,6 +238,15 @@ export function agenda(w: World, days = 31): Entry[] {
       five = (d.d < 5 || (d.d === 5 && todOf(m) < hm(9)) ? day + 5 - d.d : nextMonthStart(day) + 4) * DAY + hm(9);
     add("maas", five, "para", "Maaş günü", postOf(c.job.post).name);
     if (c.job.away > day) add("izin", c.job.away * DAY + postOf(c.job.post).from, "is", "İzin bitiyor", "iş başı");
+  }
+  const s = p.shop;
+  if (s) {
+    if (m < s.ready) add("dukkan", s.ready, "is", "Dükkân açılıyor", shopName(s), { heavy: true });
+    for (const c of s.coming) add(`kamyon:${c.m}`, Math.max(m, c.m), "arac", "Toptancının kamyonu", `${tl(c.sum)}${s.onTab ? " · deftere" : " · kapıda ödenir"}`);
+    for (const j of s.jobs) add(`tamir:${j.id}`, Math.max(m, j.due), "is", `Söz verdiğin ${kindOf(s.kind).mends!.find((q) => q.id === j.k)!.name}`, `${who(w, j.who)?.title ?? "Biri"} · ${j.st === "hazir" ? "hazır" : "tezgâhta"}`, { heavy: j.st !== "hazir" && j.due - m < DAY });
+    const bill = r2(fixedCost(s, ownsRoom(p, s.at)) - s.hands.reduce((v, h) => v + h.pay * (h.ins ? 1.487 : 1), 0) + s.owe);
+    add("dukkanay", nextMonthStart(day) * DAY + hm(9, 30), "para", "Dükkânın kirası, faturası, primi", tl(bill), { heavy: s.till + f.bank + p.money < bill });
+    if (s.tab) add("defter", s.tabDue, "para", "Toptancının vadesi", tl(s.tab), { heavy: true });
   }
   const a = p.school.at;
   if (a) {

@@ -6,6 +6,7 @@ import { word, wordWidth, write } from "./font.ts";
 import { still } from "./wheels.ts";
 import { block, c, planks } from "./kit.ts";
 import { FURNITURE } from "./furniture.ts";
+import { SHOPFIT } from "./shopfit.ts";
 
 /** A picture, where its top left corner goes from the corner of its cell, and the shadow it throws (x, y, rx, ry from there). */
 export type Thing = { cv: HTMLCanvasElement; g: Pix; ox: number; oy: number; sh?: [number, number, number, number]; lit?: HTMLCanvasElement };
@@ -20,6 +21,7 @@ const bottle = (g: Pix, x: number, y: number, ink: Ink): void => {
 type Make = (a: number) => Omit<Thing, "cv" | "lit"> & { lit?: Pix };
 const MAKE: Record<string, Make> = {
   ...FURNITURE,
+  ...SHOPFIT,
   bench: (a) => {
     if (a) {
       // facing the water, seen along its side

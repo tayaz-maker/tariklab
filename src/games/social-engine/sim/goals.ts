@@ -60,7 +60,7 @@ export const GOALS: Goal[] = [
   { id: "coal", chapter: "Ayakta", text: () => "Kışa hazırlan: kömürlüğe en az 250 kg kömür al (Defter › Hayat)", done: (w) => !usesStove(w.player) || (w.player.coal ?? 0) >= 250 || (w.player.done.coalBought ?? 0) >= 250 },
   { id: "storyEnd", chapter: "Ayakta", text: () => "Bir hikâyeyi sonuna vardır: iyi ya da kötü, bir kapı kapansın", done: (w) => Object.values(w.player.story).some((t) => !!t.end) },
   // a trade of one's own
-  { id: "biz", chapter: "Esnaf", text: () => "Kendi işini kur: Sahaf Pasajı'nda mali müşavire git, seyyar tezgâhla bile olsa başla", done: (w) => !!w.player.biz || !!w.player.done.bizOpened },
+  { id: "biz", chapter: "Esnaf", text: () => "Kendi işini kur: boş dükkânlardan birine bak, tut, kepengini sen kaldır", done: (w) => !!w.player.biz || !!w.player.done.bizOpened },
   { id: "bizProfit", chapter: "Esnaf", text: () => "İşin bir ayı, giderler ve vergi düştükten sonra kârla kapatsın", done: (w) => (w.player.done.bizProfit ?? 0) >= 1 },
   { id: "worth", chapter: "Esnaf", text: (w) => `Net varlığın ${tl(25000)}'e çıksın (şu an ${tl(Math.round(netWorth(w)))})`, done: (w) => netWorth(w) >= 25000 },
   // a home

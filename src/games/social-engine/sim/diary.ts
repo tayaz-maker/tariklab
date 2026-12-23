@@ -9,6 +9,7 @@ import { tl } from "../core/money.ts";
 import { genitive } from "../core/suffix.ts";
 import { hash } from "../core/rng.ts";
 import { ATTR_LABELS } from "./rpg.ts";
+import { shopName } from "./shop.ts";
 import { bondWord } from "./memory.ts";
 import type { Pass } from "./pass.ts";
 import type { Attr } from "../core/types.ts";
@@ -18,9 +19,9 @@ const count = (n: number): string => NUM[n] ?? String(n);
 const join = (l: string[]): string => (l.length < 3 ? l.join(" ve ") : `${l.slice(0, -1).join(", ")} ve ${l[l.length - 1]}`);
 const cap = (s: string): string => s.charAt(0).toLocaleUpperCase("tr") + s.slice(1);
 /** Where the money came from, as part of a sentence: "çoğu emanetten". */
-const FROM: Record<string, string> = { emanet: "emanetten", paket: "paketten", vardiya: "vardiyadan", maaş: "maaştan", balık: "balıktan", pazar: "pazar tezgâhından", "kar küreme": "kar küremekten", tavla: "tavladan", gelen: "kendiliğinden gelenden", misafir: "misafirden" };
+const FROM: Record<string, string> = { emanet: "emanetten", paket: "paketten", vardiya: "vardiyadan", maaş: "maaştan", dükkân: "dükkândan", balık: "balıktan", pazar: "pazar tezgâhından", "kar küreme": "kar küremekten", tavla: "tavladan", gelen: "kendiliğinden gelenden", misafir: "misafirden" };
 /** And where it went: "₺96'sı yemeğe". */
-const TO: Record<string, string> = { yemek: "yemeğe", kira: "kiraya", kahve: "kıraathaneye", tavla: "tavlaya", spor: "halı sahaya", telefon: "telefona", kömür: "kömüre", gaz: "gaza", sağlık: "ilaca", ikram: "çay ısmarlamaya", sıcak: "sıcak bir şeylere", giden: "faturalara ve borçlara" };
+const TO: Record<string, string> = { yemek: "yemeğe", dükkân: "dükkâna", kira: "kiraya", kahve: "kıraathaneye", tavla: "tavlaya", spor: "halı sahaya", telefon: "telefona", kömür: "kömüre", gaz: "gaza", sağlık: "ilaca", ikram: "çay ısmarlamaya", sıcak: "sıcak bir şeylere", giden: "faturalara ve borçlara" };
 
 /** "Bir gün", "üç gün", "bir hafta", "bir ay". */
 export function span(from: number, to: number): string {
@@ -64,6 +65,14 @@ export function tell(w: World, pass: Pass): string[] {
   if (bits.length) out.push(`${cap(bits.join(", "))}${beden.length ? `; ${grew}` : ""}.`);
   else if (beden.length) out.push(`${cap(grew)}.`);
   if (p.rpg.level > s.level) out.push(p.rpg.level - s.level > 1 ? `${count(p.rpg.level - s.level)} seviye atladın; yetenek puanların seni bekliyor.`.replace(/^./, (c) => c.toLocaleUpperCase("tr")) : "Seviye atladın; bir yetenek puanın var.");
+  // ---- the shop
+  const shop = p.shop,
+    kept0 = shop ? shop.log.filter((q) => q.d >= dayOf(s.m)) : [];
+  if (shop && kept0.length) {
+    const sales = kept0.reduce((v, q) => v + q.sales, 0),
+      came2 = kept0.reduce((v, q) => v + q.n, 0);
+    out.push(came2 ? `${shopName(shop)} ${kept0.length === 1 ? "açıktı" : `${count(kept0.length)} gün açıktı`}: ${came2} müşteri, ${tl(Math.round(sales))} satış.` : `${shopName(shop)} açıktı; kapıyı en çok rüzgâr açtı.`);
+  } else if (shop && m > shop.ready && long >= 2 * DAY) out.push(`${shopName(shop)} açılmadı; kepenkte el ilanları birikti.`);
   // ---- school and service
   const more = (k: string): number => (p.done[k] ?? 0) - (s.done[k] ?? 0),
     lessons = more("ders");

@@ -180,7 +180,7 @@ function table(w: World, fine: boolean): { n: Npc; id: string } | null {
     for (const id of n.job.sells) {
       const i = ITEMS[id];
       if (i.hunger > -20 || (i.cold && !heatingSeason(minuteOf(w)))) continue;
-      const cost = priceFor(n, id, p);
+      const cost = priceFor(n, id, p, w);
       if (cost > p.money) continue;
       const v = (fine ? -i.hunger : (-i.hunger / cost) * 3) - dist(p, n.x, n.y) * 0.35;
       if (v > top) {

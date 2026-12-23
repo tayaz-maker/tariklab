@@ -1,7 +1,8 @@
 import type { Npc, World } from "../core/types.ts";
 import { clockText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { BUILDINGS, SERVICES, SPOTS, homeOfTier, homeSpots, isOpenAt, venueAt } from "../world/map.ts";
+import { BUILDINGS, SERVICES, SPOTS, buildingById, homeOfTier, homeSpots, isOpenAt, venueAt } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
+import { ROOMS } from "../world/shops.ts";
 import { GOALS, goalMet, nextGoal, type Goal } from "./goals.ts";
 import { moving, visible } from "./npc.ts";
 import { openingLead } from "./opening.ts";
@@ -75,7 +76,7 @@ const at = (id: string): Place => ({ at: [SPOTS[id].x, SPOTS[id].y] });
 /** Whoever is at a counter now with something the purse can pay for that does `what` ("ate", "tea"). */
 const seller = (w: World, what: string): Place | null => {
   const m = minuteOf(w),
-    wares = (n: Npc): string[] => (atWork(n) ? (n.job?.sells ?? []).filter((i) => ITEMS[i].done === what && (!ITEMS[i].cold || dayOf(m) > 170) && priceFor(n, i, w.player) <= w.player.money) : []),
+    wares = (n: Npc): string[] => (atWork(n) ? (n.job?.sells ?? []).filter((i) => ITEMS[i].done === what && (!ITEMS[i].cold || dayOf(m) > 170) && priceFor(n, i, w.player, w) <= w.player.money) : []),
     found = nearest(w, (n) => wares(n).length > 0);
   if (!found) return null;
   const n = w.npcs.find((q) => q.id === found.npc)!;
@@ -154,7 +155,11 @@ const WHERE: Record<string, (w: World) => Place | null> = {
   kadro: () => ({ app: "is", tab: "kadro" }),
   bank: (w) => (w.player.money > 100 ? counter(w, "atm") : null),
   cook: (w) => ((w.player.inv.erzak ?? 0) > 0 ? at(homeSpots(homeId(w)).cook) : nearest(w, (n) => atWork(n) && groceryPrice(n) > 0, ["erzak"])),
-  biz: (w) => counter(w, "pasaj"),
+  // the nearest of the rooms that stand empty
+  biz: (w) => {
+    const [x, y] = ROOMS.map((r) => buildingById(r.id).door!.out).sort((a, b) => far(w, a[0], a[1]) - far(w, b[0], b[1]))[0];
+    return { at: [x + 0.5, y + 0.6], svc: "yer" };
+  },
   home: (w) => counter(w, "pasaj"),
 };
 

@@ -361,8 +361,9 @@ export type Career = {
     mate?: number;
   } | null;
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
-   *  an examination (sim/school.ts); something about military service (sim/service.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+   *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
+   *  (sim/shop.ts), with the neighbour it is about for its id. */
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -378,6 +379,61 @@ export type Career = {
   f: Record<string, number>;
 };
 
+/** Goods that came on one day, and how many of them are left. */
+export type Batch = [n: number, day: number];
+/** Somebody who works for the player: the wage in the hand, on the books or not, how they get on (0..100), and the work and
+ * the hours they had before. */
+export type ShopHand = { who: string; pay: number; ins: boolean; note: number; since: number; off: number; old: { job: Job | null; wake: number; bed: number } };
+/** Something left to be mended: what it is, for how much, how much work is still in it, and the day it was promised for. */
+export type Repair = { id: number; who: string; k: string; price: number; parts: number; left: number; due: number; st: "bekliyor" | "hazir" };
+/** A shop of the player's own (sim/shop.ts): where it is, what it sells, what stands in it and how it goes. */
+export type Shop = {
+  at: string;
+  kind: string;
+  name: string;
+  since: number;
+  /** The minute from which it can open. */
+  ready: number;
+  open: [number, number];
+  days: number;
+  fix: Placed[];
+  up: Record<string, 1>;
+  box: string[];
+  next: number;
+  rev: number;
+  stock: Record<string, Batch[]>;
+  /** The step of its price beside the fair one (world/shops.ts: STEPS). */
+  price: Record<string, number>;
+  /** How many are made or brought in every morning. */
+  pots: Record<string, number>;
+  /** Orders and mornings looked after without being asked. */
+  auto: boolean;
+  coming: { m: number; goods: Record<string, number>; sum: number }[];
+  /** What is owed to the wholesaler and since when; whether orders go on the tab. */
+  tab: number;
+  tabDue: number;
+  onTab: boolean;
+  till: number;
+  /** Bills that could not be paid, and how many months in a row. */
+  owe: number;
+  red: number;
+  book: Record<string, { sum: number; since: number }>;
+  /** Who is written down in the book: nobody, friends, anybody. */
+  trust: 0 | 1 | 2;
+  /** The good name of the shop, 0..100. */
+  ad: number;
+  habit: Record<string, number>;
+  /** When each neighbour next thinks of coming. */
+  due: Record<string, number>;
+  hands: ShopHand[];
+  jobs: Repair[];
+  today: { sales: number; cost: number; n: number; lost: number; /** What those who came thought of it, added up (0–100 each). */ glad: number; waste: number; sold: Record<string, number>; miss: Record<string, number> };
+  log: { d: number; sales: number; cost: number; n: number; lost: number; sold: Record<string, number>; miss: Record<string, number> }[];
+  month: { sales: number; cost: number; out: number };
+  last: number;
+  boost: number;
+  f: Record<string, number>;
+};
 export type Player = {
   name: string;
   look: Look;
@@ -432,6 +488,8 @@ export type Player = {
   props: Property[];
   love: Love;
   biz: Biz | null;
+  /** A shop one can go into, if the player has one. */
+  shop: Shop | null;
   rpg: Rpg;
   /** Where each of the six stories stands (see sim/story.ts), keyed by the person who carries it. */
   story: Record<string, { at: string; wait: number; end: string; f: Record<string, number> }>;
@@ -522,6 +580,8 @@ export type Market = {
   /** Property price index, 1 on 18 April 2017. */
   emlak: number;
   stocks: Record<string, number>;
+  /** What is scarce or plenty in the street just now (sim/shop.ts: street). */
+  arz?: Partial<Record<"gida" | "cay" | "yemek", { k: number; until: number }>>;
   /** Last closes, oldest first, for the little charts. */
   hist: Record<string, number[]>;
 };

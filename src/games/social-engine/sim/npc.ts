@@ -7,6 +7,7 @@ import { findPath } from "./path.ts";
 import { nextFerry } from "./ferry.ts";
 import { marketOpen } from "./selvili.ts";
 import { pass } from "./gossip.ts";
+import { callShop, serve, street } from "./shop.ts";
 import { TRAM_FARE, TRAM_LAP, TRAM_STOPS, nextRide, tramCar, tramRuns, tramStopAt, tramWait } from "./tram.ts";
 
 // Each resident runs the same small loop: when the current activity ends, pick the next
@@ -46,7 +47,7 @@ const mealSlot = (tod: number): number => MEALS.findIndex(([a, b]) => tod >= a &
 
 /** What somebody is doing or means to do. Always the same four fields in the same order, whether there is anything in them
  * or not: the browser keeps one shape of record for all of them, and a street of fifty people goes by in half the time. */
-const dur = (type: string, minutes: number, spot?: string): Act => ({ type, until: 0, data: minutes, spot });
+export const dur = (type: string, minutes: number, spot?: string): Act => ({ type, until: 0, data: minutes, spot });
 export const till = (type: string, until: number, spot?: string): Act => ({ type, until, data: undefined, spot });
 /** The same for the people themselves: a place for everything that may ever be written about them. Nothing of it is saved
  * while it is empty. */
@@ -185,7 +186,7 @@ function finishTram(w: World, n: Npc, m: number, aboard: boolean): void {
   if (!goTo(w, n, t.x, t.y, t.goal, t.exact)) n.act = till("idle", m + 2);
 }
 
-function goSpot(w: World, n: Npc, id: string, goal: Act): boolean {
+export function goSpot(w: World, n: Npc, id: string, goal: Act): boolean {
   const s = SPOTS[id];
   goal.spot = id;
   return goTo(w, n, s.x, s.y, goal, true);
@@ -216,6 +217,8 @@ function freeSpot(w: World, n: Npc, type: string): string | null {
 }
 
 export function startAct(w: World, n: Npc, act: Act, m: number): void {
+  // the chair they were making for is gone: a shop has closed for good
+  if (act.spot && !SPOTS[act.spot]) act = till("idle", m);
   // set out for a bench or the quay before the rain came on, and arrived in it: nobody sits down in the wet
   if (RAINED_OFF.has(act.type) && n.hidden === null && isRaining(w, m) && !isSheltered(n.x, n.y)) {
     release(w, n);
@@ -242,7 +245,7 @@ export function startAct(w: World, n: Npc, act: Act, m: number): void {
     case "homeMeal":
       n.hidden = n.home;
       n.hunger = rint(w, 6, 14);
-      pay(w, n, "bakkal", 3.5);
+      pay(w, n, "bakkal", 3.5 * street(w, "gida"));
       ate();
       break;
     case "workHidden":
@@ -251,7 +254,7 @@ export function startAct(w: World, n: Npc, act: Act, m: number): void {
       break;
     case "eat":
       n.hunger = rint(w, 6, 12);
-      pay(w, n, "lokanta", 14);
+      pay(w, n, "lokanta", 14 * street(w, "yemek"));
       ate();
       break;
     case "buySimit":
@@ -261,18 +264,22 @@ export function startAct(w: World, n: Npc, act: Act, m: number): void {
       break;
     case "buyFood":
       n.hunger = Math.max(0, n.hunger - 46);
-      pay(w, n, "bakkal", 6);
+      pay(w, n, "bakkal", 6 * street(w, "gida"));
       ate();
       break;
     case "buy":
-      pay(w, n, "bakkal", rint(w, 3, 9));
+      pay(w, n, "bakkal", rint(w, 3, 9) * street(w, "gida"));
       break;
     case "tea":
-      pay(w, n, "cay", 1.5);
+      pay(w, n, "cay", 1.5 * street(w, "cay"));
+      break;
+    case "dukkan":
+      // into the player's own shop (sim/shop.ts)
+      if (a.spot && act.data !== undefined) serve(w, n, m, act.data, a.spot);
       break;
     case "pazar":
       // a bag of whatever is cheap this week
-      pay(w, n, "pazar", rint(w, 6, 22));
+      pay(w, n, "pazar", rint(w, 6, 22) * street(w, "gida"));
       break;
     case "play":
       if (act.data !== undefined) pay(w, n, "saha", 15); // once at kick-off, not every run after the ball
@@ -313,6 +320,7 @@ const vendorAt = (w: World, id: string): boolean => {
 };
 
 function planMeal(w: World, n: Npc, m: number, hurry = false): void {
+  if (!hurry && w.player.shop && callShop(w, n, m, true)) return;
   const tod = todOf(m),
     opts: [string, number][] = [];
   const breakfast = mealSlot(tod) === 0;
@@ -382,6 +390,7 @@ function planLeisure(w: World, n: Npc, m: number): void {
     winter = isWinter(m);
   const toBed = (n.bed - tod + DAY) % DAY;
   if (toBed <= 45) return goHome(w, n, dur("rest", toBed + 1));
+  if (w.player.shop && callShop(w, n, m)) return;
   const weights: [string, number][] = [];
   n.hobbies.forEach((h, i) => weights.push([h, Math.max(1, 5 - i)]));
   weights.push(["stroll", 1], ["home", rain ? 6 : winter ? 3 : tod >= hm(22) ? 4 : 1]);
@@ -611,7 +620,7 @@ function inChat(w: World, id: string): World["chats"][number] | undefined {
 }
 /** What people give up when the rain comes on and they have no roof over them. */
 const RAINED_OFF = new Set(["sit", "tea", "fish", "feed", "watch"]);
-const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "waitTram", "browse", "work", "busk", "pazar", "nobet", "visit"]);
+const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "waitTram", "browse", "work", "busk", "pazar", "nobet", "visit", "dukkan"]);
 
 /** Two who have fallen out: when they do stop beside each other it is not to chat. */
 export const feuding = (a: Npc, b: Npc): boolean => (a.rel[b.id] ?? 0) <= -20;

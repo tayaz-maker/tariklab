@@ -983,3 +983,47 @@ html:has(#panel:not([hidden]), #talk:not([hidden])) .cl-band { visibility: hidde
 /* woman or man, side by side */
 .swatches.sexes { display: grid; grid-template-columns: 1fr 1fr; }
 .swatches.sexes button { min-height: 44px; }
+
+/* ---- one's own shop: the strip while standing at the counter, and its pages on the telephone ---- */
+.tezgah { position: absolute; left: 50%; bottom: max(10px, var(--sab)); transform: translateX(-50%); z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; width: min(440px, calc(100vw - 16px)); padding: 6px 10px 8px; }
+.tezgah b { display: block; color: var(--gold); font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+.tezgah small { display: block; color: var(--paper); font-size: 13px; line-height: 1.35; min-height: 18px; font-variant-numeric: tabular-nums; }
+.tezgah strong { font: 800 28px/1 var(--num); }
+.tezgah-is { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+.tezgah-is .btn { min-height: 46px; margin: 0; padding: 0 4px; font-size: 15px; }
+body.in-shop #prompt, body.in-shop #stick, body.in-shop #act, body.in-shop .keys { display: none; }
+.dk-gunler { display: flex; align-items: flex-end; gap: 3px; height: 52px; margin: 12px 2px 0; border-bottom: 2px solid #3a2a6e; }
+.dk-gunler i { flex: 1; background: #6a4fc0; }
+.dk-gunler i.on { background: var(--gold); }
+.dk-gun-ad { display: flex; justify-content: space-between; margin: 2px 2px 8px; color: var(--muted); font-size: 12px; }
+.dk-neden { display: grid; grid-template-columns: 64px minmax(0, 1fr) 92px; gap: 8px; align-items: center; min-height: 28px; font-size: 13.5px; }
+.dk-neden span { color: var(--muted); }
+.dk-neden i { height: 10px; background: var(--hole); }
+.dk-neden u { display: block; height: 100%; background: var(--cyan); }
+.dk-neden em { font-style: normal; font-weight: 700; text-align: right; }
+.dk-mal { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; padding: 6px 0; border-bottom: 2px solid #1f1540; }
+.dk-mal.yok { opacity: 0.72; }
+.dk-mal b { display: block; font-size: 15px; line-height: 1.2; }
+.dk-mal small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.dk-mal > em { grid-column: 2; justify-self: center; font-style: normal; font-size: 12px; font-weight: 800; }
+.dk-mal > em.iyi { color: var(--cyan); }
+.dk-mal > em.kotu { color: #ff9aa4; }
+.dk-sabah { grid-column: 1 / -1; justify-self: end; }
+.dk-adim { display: grid; grid-template-columns: 46px minmax(62px, auto) 46px; align-items: center; }
+.dk-adim b { font: 800 14.5px var(--num); text-align: center; }
+.dk-adim button { min-height: 46px; margin: 0; padding: 0; background: none; color: var(--paper); font: 800 20px var(--sans); border: calc(3 * var(--u)) solid transparent; border-image: var(--f-btn) 3 fill / calc(3 * var(--u)) stretch; }
+.dk-sec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.dk-sec button { min-height: 46px; margin: 0; padding: 0 4px; background: none; color: var(--paper); font-weight: 700; font-size: 14px; border: calc(3 * var(--u)) solid transparent; border-image: var(--f-btn) 3 fill / calc(3 * var(--u)) stretch; }
+.dk-sec button.on { border-image-source: var(--f-pink); color: #fff; }
+.dk-ad { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 6px; align-items: center; }
+.dk-ad input { min-width: 0; min-height: 46px; padding: 0 10px; background: var(--hole); color: var(--paper); border: 2px solid #6a4fc0; font: 700 16px var(--sans); }
+.ph-body .dk-ad .ph-act { margin: 0; }
+.dk-saat { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; color: var(--muted); font-size: 14px; }
+.dk-saat .dk-adim b { color: var(--paper); }
+.ph-body .gunler button { min-height: 46px; margin: 0; background: none; color: var(--paper); font-weight: 700; border: calc(3 * var(--u)) solid transparent; border-image: var(--f-btn) 3 fill / calc(3 * var(--u)) stretch; }
+.ph-body .gunler { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.ph-body .gunler button { padding: 0; font-size: 12.5px; }
+.ph-body .gunler button.on { border-image-source: var(--f-pink); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .dk-adim button:hover, .dk-sec button:hover:not(.on) { border-image-source: var(--f-hot); } }
+body[data-touch] .tezgah { bottom: max(14px, var(--sab)); }
+@media (max-height: 420px) and (orientation: landscape) { .tezgah { left: auto; right: max(8px, var(--sar)); transform: none; width: min(330px, 46vw); } }

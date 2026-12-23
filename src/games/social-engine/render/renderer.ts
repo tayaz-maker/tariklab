@@ -7,7 +7,7 @@ import type { Look, Npc, Wheels, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { START_MIN, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { seasonShown } from "../core/season.ts";
-import { BUILDINGS, CANAL, PROPS, SPOTS, T, TRAM_XS, VENUES, W, H, type Building, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
+import { BUILDINGS, CANAL, PROPS, SPOTS, T, TRAM_XS, VENUES, W, H, type Building, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots, isShopRoom, SHOP_ROOMS } from "../world/map.ts";
 import { AMBIENT, BICKER } from "../world/lines.ts";
 import { PEOPLE } from "../world/people.ts";
 import { ferryAt } from "../sim/ferry.ts";
@@ -15,7 +15,7 @@ import { tramCar } from "../sim/tram.ts";
 import { marketOpen } from "../sim/selvili.ts";
 import type { Target } from "../sim/player.ts";
 import { TOPS, daylight } from "./palette.ts";
-import { BOARDS, CH, CW, DOORS, type House, ROOM, STYLES, mat, paintHouse, paintRoom, plate, roomWindows, beyond } from "./buildings.ts";
+import { BOARDS, type Board, CH, CW, DOORS, type Front, type House, ROOM, STYLES, frontOfShop, mat, paintHouse, paintRoom, plate, roomWindows, beyond } from "./buildings.ts";
 import { BX, BY, WAVE, isSea, paintBlock, quayWall, sea } from "./ground.ts";
 import { type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, flare, halo, person, pigeon, sleeper } from "./folk.ts";
 import { type Thing, bunting, ferry, thing, tram, treeFor } from "./things.ts";
@@ -23,6 +23,8 @@ import { type Fx, createFx } from "./fx.ts";
 import { LAMPS, SEAT, SIZE, beam, sight, turnOf } from "./wheels.ts";
 import { FURN, catOn, cellsOf } from "../sim/house.ts";
 import { ridden } from "../sim/wheels.ts";
+import { isOpenNow, shopFills, shopName } from "../sim/shop.ts";
+import { FIX, SHOPS, kindOf } from "../world/shops.ts";
 import { handOf, rivalLook, standers } from "../sim/crew.ts";
 import { TURFS, colourOf } from "../world/turf.ts";
 import { EMBLEM, emblem } from "./turf.ts";
@@ -30,6 +32,16 @@ import { BIT } from "../sim/wear.ts";
 import { OUT, Pix, css, dk, hex, lt } from "./pix.ts";
 
 export type View = { x: number; y: number; zoom: number };
+/** The name over a shop's own back wall. */
+const shopBoards = (w: World, b: Building): Board[] => {
+  const s = w.player.shop,
+    mid = (b.x1 - b.x0) / 2;
+  if (!isShopRoom(b.id)) return [];
+  if (s?.at !== b.id) return [{ x: mid, y: -1.05, d: 8, text: () => "KİRALIK", bg: "#c22a2a", fg: "#fff2d0" }];
+  // over the shelves, which stand taller than the wall
+  const t = kindOf(s.kind);
+  return [{ x: mid, y: -2.45, d: 1e4, text: () => s.name || t.board, bg: t.ink[0], fg: t.ink[1] }];
+};
 export type Frame = {
   /** Interpolated position of a moving thing, by id. */
   at: (id: string, x: number, y: number) => [number, number];
@@ -338,7 +350,26 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
   /** How many device pixels a picture pixel should take at this zoom: always a whole number. */
   const wanted = (zoom: number): number => Math.max(Math.ceil(MIN * dpr), Math.min(Math.floor(MAX * dpr), Math.round(zoom * 2 * dpr)));
 
-  function houseOf(b: Building, stranger: boolean, snow: number): House {
+  /** What is behind the window of a room that can be let. */
+  const frontNow = (w: World, id: string): Front => {
+    const s = w.player.shop;
+    return !s || s.at !== id ? { st: "bos" } : { st: minuteOf(w) < s.ready ? "usta" : isOpenNow(w) ? "acik" : "kapali", kind: s.kind, name: s.name ? shopName(s) : "" };
+  };
+  const dressed: Record<string, string> = {}; // how each of them was painted last
+  function houseOf(b: Building, stranger: boolean, snow: number, w?: World): House {
+    if (w && isShopRoom(b.id)) {
+      const f = frontNow(w, b.id),
+        key = `${b.id}|${f.st}|${f.kind}|${f.name}`;
+      if (dressed[b.id] !== key || !houses.has(b.id)) {
+        // open and shut are kept side by side: twice a day is no reason to paint a house
+        const was = houses.get(b.id);
+        if (was && dressed[b.id]) houses.set(dressed[b.id], was);
+        dressed[b.id] = key;
+        const kept = houses.get(key) ?? paintHouse(b, frontOfShop(b.id, f), snow);
+        houses.set(b.id, kept);
+        return kept;
+      }
+    }
     let h = houses.get(b.id);
     if (!h) houses.set(b.id, (h = paintHouse(b, stranger ? beyond(b, hashStr(b.id)) : STYLES[b.id], snow)));
     return h;
@@ -691,7 +722,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       const hx = h.x - ix,
         hy = h.y - iy,
         hours = SHOP_HOURS[b.id],
-        open = b.venue ? b.id !== "marti" && isOpenAt(b.id, now) : !!hours && now >= hours[0] && now < hours[1],
+        open = isShopRoom(b.id) ? w.player.shop?.at === b.id && isOpenNow(w) : b.venue ? b.id !== "marti" && isOpenAt(b.id, now) : !!hours && now >= hours[0] && now < hours[1],
         k = Math.min(1, dark * 1.6),
         res = h.windows.filter((q) => !q.shop),
         lit = stranger ? Math.round(res.length * evening) : Math.min(res.length, (isHome(b.id) && pv === b ? 0 : (home[b.id] ?? 0) * 2) + Math.round(res.length * evening * 0.7)),
@@ -717,7 +748,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         bright.push([hx + q.x - 1, hy + q.y - 1, q.w + 2, q.h + 2]);
         for (let u = 12; u < q.w; u += 34) glows.push([hx + q.x + u, hy + q.y + q.h + 4, 34, "#ffb45a", k * 0.8]);
       }
-      const burns = open || b.venue || !hours || b.id === "eczane" ? 1 : 0.22;
+      const burns = isShopRoom(b.id) ? (open || (w.player.shop?.at === b.id && w.player.shop.up.tabela) ? 1 : 0.12) : open || b.venue || !hours || b.id === "eczane" ? 1 : 0.22;
       if (h.neon) {
         c.globalAlpha = Math.min(1, dark * 2) * burns;
         c.drawImage(h.neon, hx, hy);
@@ -748,11 +779,11 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     }
     for (const b of BUILDINGS) {
       if (!seen(X(b.x0) - 14, Y(b.y0) - 20, (b.x1 - b.x0) * CW + 28, (b.y1 - b.y0) * CH + 34)) continue;
-      const h = houseOf(b, false, season[3]),
+      const h = houseOf(b, false, season[3], w),
         a = b.venue ? cut[b.id] : 0;
       if (wet > 0 && dark > 0.12 && h.neon && h.sign && a < 0.5) {
         const hours = SHOP_HOURS[b.id];
-        if (b.venue || !hours || b.id === "eczane" || (now >= hours[0] && now < hours[1])) mirrors.push([h.x - ix + h.sign.x + h.sign.w / 2, Y(b.y1) + 5, h.sign.w * 0.9, 62, h.sign.ink, wet * Math.min(1, dark * 1.8)]);
+        if (isShopRoom(b.id) ? w.player.shop?.at === b.id && isOpenNow(w) : b.venue || !hours || b.id === "eczane" || (now >= hours[0] && now < hours[1])) mirrors.push([h.x - ix + h.sign.x + h.sign.w / 2, Y(b.y1) + 5, h.sign.w * 0.9, 62, h.sign.ink, wet * Math.min(1, dark * 1.8)]);
       }
       nodes.push({ d: b.y1 * CH, draw: () => {
         if (a >= 0.99) return;
@@ -776,7 +807,8 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       if (d && (!isHome(b.id) || homeOfTier(w.player.home.tier) === b.id)) {
         const side = !!STYLES[b.id].side,
           own = isHome(b.id),
-          cv = pic(own ? "matHome" : "mat", () => mat(own ? "EVİN" : "GİRİŞ"));
+          mine = isShopRoom(b.id) && w.player.shop?.at !== b.id,
+          cv = pic(own ? "matHome" : mine ? "matBos" : "mat", () => mat(own ? "EVİN" : mine ? "BOŞ" : "GİRİŞ"));
         nodes.push({ d: 0, draw: () => put(cv, side ? X(d[0]) + 7 : X(d[0] + 0.5) - (cv.width >> 1), side ? Y(d[1]) + 1 : Y(b.y1) + 2) });
       }
     }
@@ -839,6 +871,27 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         bright.push([tx + 4, ty + 13, 14, 9]);
       }
     });
+    /** The room while it is being arranged: the free floor lit, and the thing in the hand where it would stand. */
+    const arranging = (d: NonNullable<Frame["decor"]>, show: (k: string, x: number, y: number, o: { d?: number; alpha?: number }) => void, over: (k: string, x: number, y: number) => [number, number][]): void => {
+      const { cells, ghost } = d;
+      // the free floor is lit; what is taken stays as it is
+      within.push({ d: -0.4, draw: () => {
+        for (const [x, y, ok] of cells) {
+          if (!ok) continue;
+          c.fillStyle = "rgba(79,227,224,0.34)";
+          c.fillRect(X(x) + 1, Y(y) + 1, CW - 2, CH - 2);
+          c.fillStyle = "rgba(200,255,252,0.7)";
+          for (const [u, v, uu, vv] of [[1, 1, 4, 1], [1, 1, 1, 4], [CW - 5, CH - 2, 4, 1], [CW - 2, CH - 5, 1, 4]]) c.fillRect(X(x) + u, Y(y) + v, uu, vv);
+        }
+      } });
+      within.push({ d: 1e6, draw: () => {
+        if (ghost) for (const [x, y] of over(ghost.k, ghost.x, ghost.y)) {
+          c.fillStyle = ghost.ok ? "#4fe3e0" : "#f2445a";
+          for (const [u, v, uu, vv] of [[0, 0, CW, 1], [0, CH - 1, CW, 1], [0, 0, 1, CH], [CW - 1, 0, 1, CH]]) c.fillRect(X(x) + u, Y(y) + v, uu, vv);
+        }
+      } });
+      if (ghost) show(ghost.k, ghost.x, ghost.y, { d: 1e6 + 1, alpha: ghost.ok ? 0.92 : 0.5 });
+    };
     // ---- what the player has put in their own flat ----
     if (openRoom && homeOfTier(w.player.home.tier) === openRoom.id) {
       const h = w.player.house,
@@ -891,26 +944,83 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         const d = openRoom.door!.in;
         show("koli", d[0] + (openRoom.id === "poyraz" ? 0 : 1), d[1] + (openRoom.id === "poyraz" ? 1 : 0), { v: Math.min(3, h.box.length), d: d[1] * CH + 6 });
       }
-      if (f.decor) {
-        const { cells, ghost } = f.decor;
-        // the free floor is lit; what is taken stays as it is
-        within.push({ d: -0.4, draw: () => {
-          for (const [x, y, ok] of cells) {
-            if (!ok) continue;
-            c.fillStyle = "rgba(79,227,224,0.34)";
-            c.fillRect(X(x) + 1, Y(y) + 1, CW - 2, CH - 2);
-            c.fillStyle = "rgba(200,255,252,0.7)";
-            for (const [u, v, uu, vv] of [[1, 1, 4, 1], [1, 1, 1, 4], [CW - 5, CH - 2, 4, 1], [CW - 2, CH - 5, 1, 4]]) c.fillRect(X(x) + u, Y(y) + v, uu, vv);
-          }
+      if (f.decor) arranging(f.decor, show, cellsOf);
+    }
+    // ---- what stands in the player's shop ----
+    const shop = w.player.shop;
+    if (openRoom && shop && shop.at === openRoom.id) {
+      const a = cut[openRoom.id],
+        t0 = SHOPS.findIndex((q) => q.id === shop.kind) * 4,
+        fill = shopFills(shop),
+        lit: [number, number, number, string, number][] = [];
+      const show = (k: string, x: number, y: number, o: { d?: number; alpha?: number; at?: number } = {}): void => {
+        const f = FIX[k],
+          plain = !["bitki", "lamba", "radyo", "akvaryum"].includes(k),
+          busy = k === "ekran" && !!w.spots[`dk.${o.at ?? 0}`],
+          th = thing(plain ? `dk.${k}` : k, plain ? t0 + (k === "ekran" ? (busy ? 1 : 0) : k === "dolap" ? fill.soguk : k === "ocak" ? fill.tencere : fill.raf) : k === "akvaryum" ? Math.floor(t / 700) % 2 : 0),
+          tx = X(x) + th.ox,
+          ty = Y(y) + th.oy;
+        within.push({ d: o.d ?? y * CH + (f?.seats ? 4 : 13), draw: () => {
+          c.globalAlpha = a * (o.alpha ?? 1);
+          c.drawImage((dark > 0.2 || busy) && th.lit ? th.lit : th.cv, tx, ty);
+          c.globalAlpha = 1;
         } });
-        within.push({ d: 1e6, draw: () => {
-          if (ghost) for (const [x, y] of cellsOf(ghost.k, ghost.x, ghost.y)) {
-            c.fillStyle = ghost.ok ? "#4fe3e0" : "#f2445a";
-            for (const [u, v, uu, vv] of [[0, 0, CW, 1], [0, CH - 1, CW, 1], [0, 0, 1, CH], [CW - 1, 0, 1, CH]]) c.fillRect(X(x) + u, Y(y) + v, uu, vv);
-          }
-        } });
-        if (ghost) show(ghost.k, ghost.x, ghost.y, { d: 1e6 + 1, alpha: ghost.ok ? 0.92 : 0.5 });
+        if (dark > 0.1 && (o.alpha ?? 1) === 1) {
+          if (k === "lamba") {
+            glows.push([tx + 9, ty + 12, 60, "#ffcf7a", dark], [tx + 9, ty + 38, 74, "#ffb45a", dark * 0.8]);
+            lit.push([tx + 9, ty + 14, 46, "#ffb84a", 0.34 * dark]);
+            bright.push([tx + 3, ty + 4, 13, 11]);
+          } else if (k === "dolap" || k === "vitrin") glows.push([tx + 11, ty + 24, 34, "#8fe0ff", dark * 0.8]);
+          else if (busy) {
+            glows.push([tx + 11, ty + 8, 40, "#6fa8ff", dark]);
+            bright.push([tx + 5, ty + 4, 12, 8]);
+          } else if (k === "ocak") glows.push([tx + 11, ty + 28, 30, "#ff9a3c", dark * 0.8]);
+          else if (k === "akvaryum") glows.push([tx + 10, ty + 14, 40, "#6fe0ff", dark * 0.9]);
+        }
+      };
+      let seat = 0;
+      for (const q of shop.fix) {
+        if (f.decor?.held !== q.id) show(q.k, q.x, q.y, { at: seat });
+        seat += FIX[q.k].seats?.length ?? 0;
       }
+      // the machines that stand on the counter, and the eye over the door
+      const [cx, cy] = SHOP_ROOMS[shop.at].counter;
+      (["makine", "tostcu", "fotokopi"] as const).filter((k) => shop.up[k]).forEach((k) => {
+        const th = thing(`dk.${k}`);
+        within.push({ d: cy * CH + 13.5, draw: () => {
+          c.globalAlpha = a;
+          c.drawImage(th.cv, X(cx) + 3, Y(cy) + 1 - (th.cv.height - 8));
+          c.globalAlpha = 1;
+        } });
+      });
+      if (shop.up.kamera) {
+        const th = thing("dk.kamera");
+        within.push({ d: 8, draw: () => {
+          c.globalAlpha = a;
+          c.drawImage(th.cv, X(openRoom.x0) + 1, Y(openRoom.y0) - 14);
+          c.globalAlpha = 1;
+        } });
+      }
+      if (shop.box.length || m < shop.ready) {
+        const d = openRoom.door!.in,
+          th = thing("koli", Math.min(3, Math.max(1, shop.box.length)));
+        within.push({ d: d[1] * CH + 6, draw: () => {
+          c.globalAlpha = a;
+          c.drawImage(th.cv, X(d[0] + 1) + th.ox, Y(d[1]) + th.oy);
+          c.globalAlpha = 1;
+        } });
+      }
+      late.push(() => {
+        c.globalCompositeOperation = "lighter";
+        for (const [x, y, r, col, k] of lit) {
+          const p = pool(r, col);
+          c.globalAlpha = k * a;
+          c.drawImage(p, Math.round(x - p.width / 2), Math.round(y - p.height / 2));
+        }
+        c.globalCompositeOperation = "source-over";
+        c.globalAlpha = 1;
+      });
+      if (f.decor) arranging(f.decor, show, (k, x, y) => Array.from({ length: FIX[k].w * FIX[k].h }, (_, i): [number, number] => [x + (i % FIX[k].w), y + Math.floor(i / FIX[k].w)]));
     }
     if (openRoom) for (const p of PROPS) if (p.k === "rug" && venueAt(p.x, p.y) === openRoom) within.push({ d: -1, draw: () => {
       const th = thing("rug");
@@ -1091,7 +1201,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     if (!openRoom) for (const q of standers(w)) if (!(bp && q.id.startsWith(fight!.why === "kose" ? "kose" : "baskin") && q.id.endsWith(":0") && Math.hypot(q.x - w.player.x, q.y - w.player.y) < 6)) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: "idle", step: 0, blink: (t / 3300 + q.x) % 1 < 0.045, umb: raining, low: 0 });
     if (f.showPlayer) {
       const p = w.player;
-      if (p.sleepUntil > 0) {
+      if (p.sleepUntil > 0 && p.held !== "dukkan") {
         const spot = SPOTS[homeSpots(homeOfTier(p.home.tier)).bed],
           sx = X(Math.floor(spot.x)) - 1,
           sy = Y(Math.floor(spot.y)) - 9;
@@ -1150,8 +1260,10 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       const a = cut[openRoom.id];
       c.fillStyle = `rgba(11,6,22,${0.8 * a})`;
       c.fillRect(0, 0, aw, ah);
-      let room = rooms.get(openRoom.id);
-      if (!room) rooms.set(openRoom.id, (room = paintRoom(openRoom).canvas()));
+      const trade = w.player.shop?.at === openRoom.id ? w.player.shop.kind : "",
+        roomKey = isShopRoom(openRoom.id) ? `${openRoom.id}|${trade}` : openRoom.id;
+      let room = rooms.get(roomKey);
+      if (!room) rooms.set(roomKey, (room = paintRoom(openRoom, trade).canvas()));
       c.globalAlpha = a;
       c.drawImage(room, X(openRoom.x0) + ROOM.x, Y(openRoom.y0) + ROOM.y);
       c.globalAlpha = 1;
@@ -1168,9 +1280,9 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         }
       }
       within.push({ d: -0.5, draw: marks }); // on the floor, over the rug, and on out through the door
-      for (const q of BOARDS[openRoom.id] ?? []) {
+      for (const q of BOARDS[openRoom.id] ?? shopBoards(w, openRoom)) {
         const text = q.text(dayOf(m)),
-          cv = pic(`plate${text}`, () => plate(text, q.bg, q.fg));
+          cv = pic(`plate${text}${q.bg}`, () => plate(text, q.bg, q.fg));
         within.push({ d: openRoom.y0 * CH + q.d, draw: () => {
           c.globalAlpha = a;
           c.drawImage(cv, X(openRoom.x0 + q.x) - (cv.width >> 1), Y(openRoom.y0 + q.y) - (cv.height >> 1));

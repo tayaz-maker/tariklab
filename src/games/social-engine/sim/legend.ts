@@ -30,6 +30,8 @@ const SORRY = new Set(["kapandi", "kopuk", "gitti", "kovdu", "dovdu", "sessiz", 
 const SHOP: Record<string, [string, string]> = {
   tezgah: ["Seyyar satıcı", "Kendi tezgâhını açtı; zabıtayı uzaktan tanırdı."], bufe: ["Büfeci", "Bir büfesi oldu; tost sırası köşeyi döndü."], bakkal: ["Bakkal", "Bakkal oldu; veresiye defterini kendi tuttu."],
   kafe: ["Kafeci", "Kafe açtı; internet şifresini kimseye söylemedi."], sirket: ["Patron", "Şirket kurdu; ne sattığını kendi de tam bilmedi."],
+  lokanta: ["Aşçı", "Lokanta açtı; akşama kalan tencereyi kapıdakilere dağıttı."], kirtasiye: ["Kırtasiyeci", "Kırtasiye açtı; her eylülde bir yaş gençleşti."],
+  tamir: ["Tamirci", "Tamirci oldu; attıkları her şey ona geri geldi, o da onardı."], internet: ["Kafe abi", "İnternet kafe açtı; kimin ödevi kimin maçı, hepsini bildi."], ders: ["Hoca", "Ders verdi; sokakta hocam deyince dönüp bakardı."],
 };
 const DRIVES: Record<string, string> = { scooter: "Altında bir scooter, önünde yokuş.", motor: "Motorunun sesini üç sokak öteden tanırlardı.", araba: "Araba sahibi oldu; park yeri sahibi olamadı.", panelvan: "Bütün mahalle onun panelvanıyla taşındı." };
 
@@ -83,7 +85,8 @@ export function legendOf(w: World): Legend {
   call(p.law.served >= 60, 70, "Ranzanın eski sakini");
   call(worth >= 100000, 68, "Cüzdanı kalın komşu");
   call(p.elden.n >= 28, 66, "Antikacı");
-  call(!!p.biz, p.biz?.kind === "tezgah" ? 46 : 64, SHOP[p.biz?.kind ?? ""]?.[0] ?? "Esnaf");
+  const trade = p.shop?.kind ?? p.biz?.kind ?? "";
+  call(!!trade, trade === "tezgah" ? 46 : (p.shop?.ad ?? 0) >= 70 ? 70 : 64, SHOP[trade]?.[0] ?? "Esnaf");
   call(n("gambleNet") <= -3000, 62, "Masaların sevgilisi");
   call(ends.length >= 5, 60, "Mahallenin dert ortağı");
   call(!!spouse, 55, p.home.kind === "kira" ? "Evli, mutlu, kirada" : "Evli, mutlu, ev sahibi");
@@ -120,7 +123,7 @@ export function legendOf(w: World): Legend {
   tell(n("maas") >= 2, n("maas") >= 12 ? 8 : 6, 3, `${count(n("maas"))} maaş aldı${n("terfi") ? `, ${times(n("terfi")).toLocaleLowerCase("tr")} kere terfi etti` : ""}; ayın beşini hep bildi.`);
   tell(n("fishSold") >= 20, 4, 3, `${count(n("fishSold"))} balık tuttu. Balıklar başka anlatıyor.`);
   tell(p.elden.n >= 5, p.elden.n >= 28 ? 7 : 6, 4, `${count(p.elden.n)} eşyaya ikinci bir ev buldu.`);
-  tell(!!p.biz, 7, 4, SHOP[p.biz?.kind ?? ""]?.[1] ?? "Kendi işini kurdu.");
+  tell(!!trade, 7, 4, SHOP[trade]?.[1] ?? "Kendi işini kurdu.");
   tell(n("marketWork") >= 5, 4, 3, `${times(n("marketWork"))} salı pazarda bağırdı.`);
   tell(!!car, 5, 4, DRIVES[car?.k ?? ""] ?? "Bir aracı vardı.");
   tell(p.home.kind === "mulk", 8, 6, "Kendi evini aldı; ilk gece uyuyamadı.");
