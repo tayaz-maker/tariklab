@@ -430,45 +430,51 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     c.globalAlpha = 1;
 
     // ---- marks on the ground: where you are going, what to do next, who you would speak to ----
-    const beat = Math.floor(t / 240) % 2;
-    const goalAt = f.goal ? goalSpot(f) : null;
-    if (f.trail) {
-      // studs of light along the pavement, and one running ahead of the rest
-      const lead = Math.floor(t / 130) % 9;
-      f.trail.forEach(([x, y], i) => {
-        const hot = i === lead,
-          gx = X(x),
-          gy = Y(y);
-        c.fillStyle = "#130b1b";
-        c.fillRect(gx - 2, gy - 2, 5, 4);
-        c.fillStyle = hot ? "#fff6d8" : i < 5 ? "#ffc93f" : "#d99a3a";
-        c.fillRect(gx - 1, gy - 1, 3, 2);
-      });
-    }
-    if (goalAt) {
-      const gx = X(goalAt[0]),
-        gy = Y(goalAt[1]);
-      for (const [r, col] of [[14 + beat * 2, "#130b1b"], [13 + beat * 2, "#ffc93f"], [9 + beat, "#fff2d0"]] as [number, string][]) {
-        c.fillStyle = col;
-        for (let a = 0; a < 28; a++) c.fillRect(gx + Math.round(Math.cos(a * 0.2244) * r) - 1, gy + Math.round(Math.sin(a * 0.2244) * r * 0.6), 2, 1);
+    const beat = Math.floor(t / 240) % 2,
+      goalAt = f.goal ? goalSpot(f) : null,
+      indoors = inside > 0.01 && !!openRoom;
+    const marks = (): void => {
+      if (f.trail) {
+        // studs of light along the pavement, and one running ahead of the rest
+        const lead = Math.floor(t / 130) % 9;
+        f.trail.forEach(([x, y], i) => {
+          const hot = i === lead,
+            gx = X(x),
+            gy = Y(y);
+          c.fillStyle = "#130b1b";
+          c.fillRect(gx - 3, gy - 2, 7, 5);
+          c.fillRect(gx - 2, gy - 3, 5, 7);
+          c.fillStyle = hot ? "#fff6d8" : i < 5 ? "#ffc93f" : "#e0a03a";
+          c.fillRect(gx - 2, gy - 1, 5, 3);
+          c.fillRect(gx - 1, gy - 2, 3, 5);
+        });
       }
-    }
-    if (f.going) {
-      const gx = X(f.going[0]),
-        gy = Y(f.going[1]);
-      c.fillStyle = "#ffffff";
-      for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-        c.fillRect(gx + u * (6 + beat) - 1, gy + v * (4 + beat), 3, 1);
-        c.fillRect(gx + u * (6 + beat) + (u > 0 ? 1 : -1), gy + v * (3 + beat), 1, 2);
+      if (goalAt) {
+        const gx = X(goalAt[0]),
+          gy = Y(goalAt[1]);
+        for (const [r, col] of [[14 + beat * 2, "#130b1b"], [13 + beat * 2, "#ffc93f"], [9 + beat, "#fff2d0"]] as [number, string][]) {
+          c.fillStyle = col;
+          for (let a = 0; a < 28; a++) c.fillRect(gx + Math.round(Math.cos(a * 0.2244) * r) - 1, gy + Math.round(Math.sin(a * 0.2244) * r * 0.6), 2, 1);
+        }
       }
-    }
-    if (f.target && f.target.kind !== "stand") {
-      const [ax, ay] = f.target.kind === "npc" || f.target.kind === "cat" ? f.at(f.target.id, f.target.x, f.target.y) : [f.target.x, f.target.y],
-        gx = X(ax),
-        gy = Y(ay);
-      c.fillStyle = "#ffc93f";
-      for (let a = 0; a < 20; a++) if ((a + Math.floor(t / 140)) % 5) c.fillRect(gx + Math.round(Math.cos(a * 0.314) * 12), gy + Math.round(Math.sin(a * 0.314) * 7), 2, 1);
-    }
+      if (f.going) {
+        const gx = X(f.going[0]),
+          gy = Y(f.going[1]);
+        c.fillStyle = "#ffffff";
+        for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          c.fillRect(gx + u * (6 + beat) - 1, gy + v * (4 + beat), 3, 1);
+          c.fillRect(gx + u * (6 + beat) + (u > 0 ? 1 : -1), gy + v * (3 + beat), 1, 2);
+        }
+      }
+      if (f.target && f.target.kind !== "stand") {
+        const [ax, ay] = f.target.kind === "npc" || f.target.kind === "cat" ? f.at(f.target.id, f.target.x, f.target.y) : [f.target.x, f.target.y],
+          gx = X(ax),
+          gy = Y(ay);
+        c.fillStyle = "#ffc93f";
+        for (let a = 0; a < 20; a++) if ((a + Math.floor(t / 140)) % 5) c.fillRect(gx + Math.round(Math.cos(a * 0.314) * 12), gy + Math.round(Math.sin(a * 0.314) * 7), 2, 1);
+      }
+    };
+    if (!indoors) marks();
 
     // ---- everything that stands up ----
     const nodes: Node[] = [],
@@ -837,8 +843,15 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       if (!raining && dark < 0.5) {
         const lean = (now - hm(13)) / hm(8);
         c.fillStyle = `rgba(255,246,214,${(0.26 * a * (1 - dark * 2)).toFixed(3)})`;
-        for (const u of roomWindows(openRoom)) for (const half of [0, 9]) for (let j = 0; j < 34; j++) c.fillRect(X(openRoom.x0) + u + half + 1 + Math.round(j * lean), Y(openRoom.y0) + ROOM.y + 8 + j, 7, 1);
+        const left = X(openRoom.x0),
+          right = X(openRoom.x1);
+        for (const u of roomWindows(openRoom)) for (const half of [0, 9]) for (let j = 0; j < 34; j++) {
+          const x0 = Math.max(left, left + u + half + 1 + Math.round(j * lean)),
+            x1 = Math.min(right, left + u + half + 8 + Math.round(j * lean));
+          if (x1 > x0) c.fillRect(x0, Y(openRoom.y0) + ROOM.y + 8 + j, x1 - x0, 1);
+        }
       }
+      within.push({ d: -0.5, draw: marks }); // on the floor, over the rug, and on out through the door
       for (const q of BOARDS[openRoom.id] ?? []) {
         const text = q.text(dayOf(m)),
           cv = pic(`plate${text}`, () => plate(text, q.bg, q.fg));

@@ -103,7 +103,6 @@ async function preparePlayable(page,game){
   await frame.getByRole('navigation',{name:'Oyun araçları'}).waitFor();
   assert.equal(await frame.locator('#hud-district').innerText(),'DARAMCIK');
   assert.equal(await frame.locator('#hud-name').innerText(),'Master QA');
-  await frame.getByRole('button',{name:'Kapıyı aç',exact:true}).click();
   await frame.locator('#menu-button').click();
   await frame.getByRole('button',{name:'Kaydet / Yükle',exact:true}).click();
   await frame.locator('[data-save="1"]').click();

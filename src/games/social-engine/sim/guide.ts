@@ -5,7 +5,7 @@ import { ITEMS } from "../world/people.ts";
 import { GOALS, goalMet, nextGoal, type Goal } from "./goals.ts";
 import { moving, visible } from "./npc.ts";
 import { openingLead } from "./opening.ts";
-import { BUCKET, LANDLORD, atWork, homeId, priceFor, tillOf, wantsRunner } from "./player.ts";
+import { BUCKET, LANDLORD, atWork, dative, homeId, priceFor, tillOf, wantsRunner } from "./player.ts";
 import { groceryPrice } from "./selvili.ts";
 import { dueScene } from "./story.ts";
 import { tramRuns } from "./tram.ts";
@@ -134,7 +134,7 @@ export function leadOf(w: World): Lead | null {
     e = p.errand;
   const carry = (): Lead | null => {
     const to = e && w.npcs.find((n) => n.id === e.to);
-    return to && visible(to) ? { id: "is", chapter: "Emanet", text: "", at: [to.x, to.y], npc: to.id, opts: ["give"] } : null;
+    return to && visible(to) ? { id: "is", chapter: "Emanet", text: `${e.what.charAt(0).toLocaleUpperCase("tr")}${e.what.slice(1)} ${dative(to.title)} götür`, at: [to.x, to.y], npc: to.id, opts: ["give"] } : null;
   };
   // an errand about to run out goes before a visit
   if (e && e.due - m < 60) {

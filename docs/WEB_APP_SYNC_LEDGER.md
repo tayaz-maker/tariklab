@@ -2472,3 +2472,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Speed:** on a machine without a graphics card the desktop frame went from 39 to 17 ms, and from 170 to 35 ms with a four-times slower CPU.
 - **Proof:** `tests/picture.test.ts`; the bot checks that the page canvas really is whole pixels.
 - Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: a first day that is played, not read (upgrade, stage C)
+
+- **What:** the welcome page of `/oyna/social-engine` is gone. A new life opens with a knock at the door: the landlady speaks first, her pot goes to the tea house, a stranger offers an envelope, and the grocer's story follows. Each step is somebody to talk to and something to decide.
+- **Guidance:** the next thing to do is shown as lights on the pavement, an arrow over the person or place, an arrow at the edge of the screen and a mark on both maps. The card (or `G`) walks there. It can be switched off in the pause menu.
+- **Interface:** four needs as four small pictures; one that becomes critical turns into a red notice that leads to its remedy. Notebook, bag, life and skills are six pages of one book; three buttons along the bottom.
+- **Saves:** unchanged format; older lives open as before and simply have no first morning.
+- **Proof:** `tests/opening.test.ts` (every path through the morning, the guide for every goal), and `scripts/social-engine/eyes.mjs`, run by the bot: a player that reads no text finishes the first day's goals from the marks alone.
+- Native follow-up: no.

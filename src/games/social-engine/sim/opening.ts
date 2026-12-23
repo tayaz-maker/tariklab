@@ -7,7 +7,7 @@ import { checkLabel, roll, type Check } from "./story.ts";
 import { findPath } from "./path.ts";
 import { release, visible } from "./npc.ts";
 import { talkStart } from "./player.ts";
-import { SPOTS } from "../world/map.ts";
+import { SPOTS, isOpen, roomAt } from "../world/map.ts";
 
 // The first morning. A new life does not begin with a page to read: the landlady is at the door before the player has
 // found their feet, and what she says leads to the tea house, to an offer that is not quite clean, and to the first of
@@ -42,6 +42,7 @@ export function openingStart(w: World): void {
   const m = minuteOf(w),
     tea = SPOTS["w.cay"];
   w.player.opening = { at: "kapi", since: m, f: {} };
+  w.feed.pop(); // "your first morning": the morning will say so itself
   stage(w, LADY, 11.5, 9.5, m + 4 * 60);
   stage(w, TEA, tea.x, tea.y, m + 9 * 60, tea.id);
   stage(w, GROCER, 22.5, 10.5, m + 6 * 60);
@@ -79,17 +80,27 @@ export function openingMinute(w: World, m: number): void {
     o.at = "";
   }
 }
-/** Walk up to the player and, once there and the player has stopped, begin the conversation. */
+/** Walk up to the player's side and, once there and the player has stopped, begin the conversation. */
 function come(w: World, n: Npc): void {
-  const p = w.player;
-  if (Math.hypot(n.x - p.x, n.y - p.y) <= 1.6) {
+  const p = w.player,
+    cx = Math.floor(p.x),
+    cy = Math.floor(p.y);
+  let way: number[] | null = null;
+  for (const s of [-1, 1]) {
+    if (!isOpen(cx + s, cy) || roomAt(cx + s, cy) !== roomAt(cx, cy)) continue;
+    const there = Math.floor(n.x) === cx + s && Math.floor(n.y) === cy,
+      path = there ? [] : findPath(n.x, n.y, cx + s, cy);
+    if ((there || path.length) && (!way || path.length < way.length)) way = path;
+  }
+  // nowhere to stand beside them: in front will do
+  if (!way) way = Math.hypot(n.x - p.x, n.y - p.y) <= 1.6 ? [] : findPath(n.x, n.y, p.x, p.y).slice(0, -2);
+  if (!way.length && Math.hypot(n.x - p.x, n.y - p.y) <= 2.4) {
     n.path = [];
     n.pi = 0;
     if (!p.moving) talkStart(w, n.id);
     return;
   }
-  const way = findPath(n.x, n.y, p.x, p.y);
-  n.path = way.slice(0, Math.max(0, way.length - 2)); // stop a step short
+  n.path = way;
   n.pi = 0;
 }
 /** Carrying Cemo's envelope past a policeman: once, he looks twice. */
