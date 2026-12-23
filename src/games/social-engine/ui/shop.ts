@@ -6,7 +6,7 @@ import { r2, tl } from "../core/money.ts";
 import { genitive } from "../core/suffix.ts";
 import { ATTR_LABELS } from "../sim/rpg.ts";
 import {
-  ADS, ON_BOOKS, advertise, atShop, billOf, buyFix, choice, countTill, daily, fixedCost, freeRoom, handOver, handsFor, handsOn, have, isOpenNow, lookOf, moveOff, nameShop, needs, nextTruck, order, ownsRoom, pace, payTab,
+  ADS, ON_BOOKS, advertise, atShop, billOf, buyFix, choice, countTill, daily, eyeOf, fixedCost, freeRoom, handOver, handsFor, handsOn, have, isOpenNow, lookOf, moveOff, nameShop, needs, nextTruck, order, ownsRoom, pace, payTab,
   priceOf, pulls, quickness, raise, sellable, sendOff, setDay, setOpen, setPot, setPrice, setTab, setTrust, shelfRoom, shopName, shopWorth, tabLimit, takeOn, till, wareOf, wholesale,
 } from "../sim/shop.ts";
 import { FIX, ROOMS, SHOPS, STEPS, kindOf, roomOf, type Ware } from "../world/shops.ts";
@@ -44,7 +44,8 @@ function why(w: World, s: Shop): string {
     ${bar("Fiyat", (p.fiyat - 0.35) / 1, WORD(p.fiyat, [[1.12, "ucuz"], [0.93, "olağan"], [0.7, "pahalı"], [0, "çok pahalı"]]))}
     ${bar("Çeşit", (p.cesit - 0.3) / 0.7, WORD(choice(w, s), [[0.93, "ne ararsan"], [0.7, "yeterli"], [0.4, "eksik"], [0, "boş raf"]]))}
     ${bar("Görünüş", lookOf(s) / 16, WORD(lookOf(s), [[12, "göz alıcı"], [6, "hoş"], [2, "sade"], [0, "çıplak"]]))}
-    ${bar("Hız", quickness(w) / 1.1, WORD(quickness(w), [[0.95, "şimşek"], [0.7, "çabuk"], [0.5, "idare eder"], [0, "ağır"]]))}`;
+    ${bar("Hız", quickness(w) / 1.1, WORD(quickness(w), [[0.95, "şimşek"], [0.7, "çabuk"], [0.5, "idare eder"], [0, "ağır"]]))}
+    ${s.hands.length || eyeOf(s) < 0.99 ? bar("Sahibin gözü", eyeOf(s), WORD(eyeOf(s), [[0.9, "hep üstünde"], [0.6, "uğruyorsun"], [0.3, "iş gevşiyor"], [0, "dükkân sahipsiz"]])) : ""}`;
 }
 function today(w: World, s: Shop, act: Act, rows: Rows): string {
   const m = minuteOf(w),

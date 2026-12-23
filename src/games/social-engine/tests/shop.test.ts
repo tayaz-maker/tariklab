@@ -19,7 +19,7 @@ import { SHOP_ROOMS, buildingById, furnished, solid, W, venueAt } from "../world
 import { FIX, HANDS, ROOMS, SHOPS, STEPS, kindOf } from "../world/shops.ts";
 import { COUNTER } from "../world/counter.ts";
 import {
-  ON_BOOKS, buyFix, canFit, choice, daily, fixedCost, fitShop, handOver, handsFor, handsOn, have, isOpenNow, needs, nextTruck, order, placeFor, profitOf, pulls, putFix, seatsOf, sellFix, sellable, sendOff, serve, setDay, setOpen, setPrice, setUpCost,
+  EYE, ON_BOOKS, buyFix, canFit, choice, daily, fixedCost, fitShop, handOver, handsFor, handsOn, have, isOpenNow, needs, nextTruck, order, placeFor, profitOf, pulls, putFix, seatsOf, sellFix, sellable, sendOff, serve, setDay, setOpen, setPrice, setUpCost,
   shopWhy, shopWorth, soldOut, stepOut, street, takeOn, tend, wareOf, wishes,
 } from "../sim/shop.ts";
 
@@ -176,6 +176,36 @@ test("a shop nobody opens is bust in sixty days, and what was owed stays owed", 
   assert.equal(p.shop, null, "the shutters are down for good");
   assert.ok(p.done.batti);
   assert.ok(!Object.keys(w.spots).some((k) => /^(w|c)\.dk|^dk\./.test(k)), "nobody is left standing in it");
+});
+
+test("no fortune for nothing: a shop left to others keeps itself at best, one that is looked in on pays a little, and standing there pays most", () => {
+  const months: number[] = [],
+    cost: number[] = [];
+  for (const stay of [0, EYE.look, 720]) {
+    const w = start(9),
+      own = stay > 200 ? keeper(w) : null;
+    cost.push(setUpCost(w, "selvi", "kafe").reduce((v, [, n]) => v + n, 0));
+    open(w, "kafe");
+    const s = w.player.shop!;
+    if (!own) {
+      by(w, "elif").rel.player = 45;
+      assert.match(takeOn(w, "elif", true), /tezgâhta/);
+    }
+    until(w, 100 * DAY, (m) => {
+      if (own) return own(m);
+      if (w.player.career.at) momentAct(w, momentView(w)!.ways.find((q) => !q.check)?.id ?? "0");
+      // whoever looks in does so before the shutters come down
+      const d = buildingById(s.at).door!,
+        [x, y] = stay && todOf(m) >= s.open[1] - stay - 3 && todOf(m) < s.open[1] ? [d.in[0] + 0.5, d.in[1] + 0.5] : [8.5, 12.5];
+      Object.assign(w.player, { x, y });
+    });
+    months.push(profitOf(s));
+  }
+  const [alone, looked, stood] = months;
+  assert.ok((alone * 12) / cost[0] < 0.7, `nobody there: ${alone} a month for ${cost[0]}`);
+  assert.ok(alone > -1500, `and it does not sink at once: ${alone}`);
+  assert.ok(looked > alone + 400, `looked in on: ${looked} against ${alone}`);
+  assert.ok(stood > looked * 1.4 && stood < 4800, `standing there: ${stood} against ${looked}`);
 });
 
 test("price, shelves and distance decide who comes", () => {

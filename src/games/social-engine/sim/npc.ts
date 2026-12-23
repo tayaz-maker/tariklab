@@ -530,10 +530,22 @@ export function decide(w: World, n: Npc, m: number): void {
   // down with the flu, or knocked down: at home, in bed or at the table, until it passes
   if ((n.flu ?? 0) > m || (n.hurt ?? 0) > m) return goHome(w, n, n.hunger >= 45 ? dur("homeMeal", 20) : dur("rest", 60));
   const j = n.job;
-  let soon = 0;
+  let soon = 0,
+    way = 12;
   if (j && j.kind !== "commute") {
     const left = shift(j, tod, dow);
     soon = left ? 0 : untilShift(j, tod, dow);
+    if (j.spot === "w.dk") {
+      // whoever stands behind the player's counter eats there, between two customers
+      if (left > 0) {
+        if (n.hunger >= 34) n.hunger = 14;
+        return goWork(w, n, m, left);
+      }
+      // ... and stays at home of a morning until it is time to set off, however far away they live
+      const s = SPOTS["w.dk"];
+      way = Math.round(Math.max(12, Math.min(85, 6 + (Math.abs(n.x - s.x) + Math.abs(n.y - s.y)) / (n.speed * TPM))));
+      if (soon > way && n.hidden === n.home) return goHome(w, n, n.hunger >= 26 ? dur("homeMeal", Math.min(20, soon - way)) : dur("rest", Math.min(40, soon - way)));
+    }
     if (n.hunger < 62) {
       if (left > 0) {
         const slot = mealSlot(tod);
@@ -541,7 +553,7 @@ export function decide(w: World, n: Npc, m: number): void {
         return goWork(w, n, m, left);
       }
       // nearly time: set off now and open up a few minutes early
-      if (soon > 0 && soon <= 12) return goWork(w, n, m, soon + ((j.end - j.start + DAY) % DAY));
+      if (soon > 0 && soon <= way) return goWork(w, n, m, soon + ((j.end - j.start + DAY) % DAY));
     }
   }
   if (n.hunger >= 62) planMeal(w, n, m);
@@ -553,7 +565,7 @@ export function decide(w: World, n: Npc, m: number): void {
   }
   if (soon > 0) {
     // whatever was chosen must end in time to walk to work
-    const limit = Math.max(2, soon - 8);
+    const limit = Math.max(2, soon - way + 4);
     if (n.goal) {
       if (n.goal.data !== undefined && n.goal.data > limit) n.goal.data = limit;
     } else if (n.act.type !== "sleep" && n.act.until > m + limit) n.act.until = m + limit;

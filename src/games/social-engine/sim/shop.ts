@@ -462,7 +462,7 @@ export function choice(w: World, s: Shop): number {
   return list.reduce((v, q) => v + (sellable(s, q, mo) && (q.hour || have(s, q.id) > 0) ? q.w : 0), 0) / Math.max(1, all);
 }
 /** What draws people here, one by one: for the page that explains it, and multiplied for the visits themselves. */
-export function pulls(w: World, s: Shop): { ad: number; fiyat: number; cesit: number; goz: number; yer: number; tabela: number } {
+export function pulls(w: World, s: Shop): { ad: number; fiyat: number; cesit: number; goz: number; yer: number; tabela: number; sahip: number } {
   const d = dearness(s),
     m = minuteOf(w);
   return {
@@ -472,8 +472,13 @@ export function pulls(w: World, s: Shop): { ad: number; fiyat: number; cesit: nu
     goz: 0.94 + Math.min(0.2, lookOf(s) / 70),
     yer: roomOf(s.at).pass,
     tabela: 1 + (s.up.tabela ? 0.07 : 0) + (s.boost > m ? 0.16 : 0),
+    sahip: 0.6 + 0.4 * eyeOf(s),
   };
 }
+/** The master's eye: with an owner who is there for some hours it runs as it should, with one who looks in once a day it gets along, and
+ *  one that is left to others slackens within a fortnight. */
+export const EYE = { look: 45, stay: 180, looked: 70 };
+export const eyeOf = (s: Shop): number => (s.f.goz ?? 100) / 100;
 const age3 = (n: Npc): 0 | 1 | 2 => (n.age <= 30 ? 0 : n.age < 60 ? 1 : 2);
 /** How much one neighbour cares for such a place at all: it is theirs, and does not change. */
 export const taste = (n: Npc, kind: string): number => 0.55 + hash(hashStr(n.id), hashStr(kind), 23) * 0.95 + (kind === "kafe" && n.hobbies.includes("tea") ? 0.2 : 0);
@@ -484,7 +489,7 @@ export function wishes(w: World, s: Shop, n: Npc): number {
     home = n.home ? buildingById(n.home).x0 : 60,
     near = 1.22 - Math.min(0.5, Math.abs(home - buildingById(s.at).x0) / 160),
     rel = 1 + Math.max(-0.5, Math.min(0.3, (n.rel.player ?? 0) / 150));
-  return (t.season?.[dateOf(minuteOf(w)).mo] ?? 1) * t.rate[age3(n)] * taste(n, s.kind) * p.ad * p.fiyat * p.cesit * p.goz * p.yer * p.tabela * ((s.f.savas ?? 0) > minuteOf(w) ? 0.86 : 1) * near * rel * (0.72 + (s.habit[n.id] ?? 0) / 180);
+  return (t.season?.[dateOf(minuteOf(w)).mo] ?? 1) * t.rate[age3(n)] * taste(n, s.kind) * p.ad * p.fiyat * p.cesit * p.goz * p.yer * p.tabela * p.sahip * ((s.f.savas ?? 0) > minuteOf(w) ? 0.86 : 1) * near * rel * (0.72 + (s.habit[n.id] ?? 0) / 180);
 }
 /** When a neighbour will next think of coming: counted from when they last meant to, for they do not come less often just
  *  because it took them until the evening to get away. */
@@ -1215,6 +1220,7 @@ export function shopMinute(w: World, m: number): void {
   }
   if (m < s.ready) return;
   const on = tending(w);
+  if (inHours(s, m) && (p.held === "dukkan" || atShop(w))) s.f.bas = (s.f.bas ?? 0) + 1;
   if (on && inHours(s, m)) {
     if (s.last !== day) s.last = day;
     if (s.f.sabah !== day) morning(w, m);
@@ -1312,6 +1318,13 @@ function night(w: World, s: Shop, m: number, day: number): void {
     text(w, "nevzat", `Gece dükkânına girmişler. Kasadan ${tl(got)}, raftan eline geleni. ${s.up.kepenk ? "Kepenk eğilmiş ama tutmuş." : "Kepengin tenekeymiş, söylemesi ayıp."}`, { kind: "bilgi" });
     bump(w.player, "moral", -6);
   }
+  if (open) {
+    const bas = s.f.bas ?? 0,
+      to = bas >= EYE.stay ? 100 : bas >= EYE.look ? EYE.looked : 0,
+      now = s.f.goz ?? 100;
+    s.f.goz = to > now ? Math.min(to, now + 20) : Math.max(to, now - 8);
+  }
+  s.f.bas = 0;
   hands(w, s, m, day);
 }
 const outOf = (s: Shop): [number, number] => buildingById(s.at).door!.out;
