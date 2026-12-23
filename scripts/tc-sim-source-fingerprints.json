@@ -33,7 +33,7 @@
   "public/games/tc-sim/js/intimacy.js": "9c187394954e08466e1939ba3630c0b2f90837eba22fe9a0a569d440ed1cca50",
   "public/games/tc-sim/js/job-start-outcome-ui.js": "75d810abc1cd6a6bd22a5ce54368a727129589888e91a1030a773b58a86ebeec",
   "public/games/tc-sim/js/job-start-outcome.js": "47fe74924c558f227bb569886fc41e20af78fa69ce062280972173f6a47fab14",
-  "public/games/tc-sim/js/life-content.js": "e56f87d71b4f23b1c5180355a4ba372be9d223f9256059ca32e588acafac64de",
+  "public/games/tc-sim/js/life-content.js": "6bee0c1e8d0d725f52a4e2790c0646ef4d32ad29cfb75b8ab69f8abd6850f754",
   "public/games/tc-sim/js/life-depth.js": "cf08b7fa3b7ecc3fd050979784c642fbe2cadabae9facd27485b81129117e617",
   "public/games/tc-sim/js/life-echo-events.js": "ecd56d683444c0c43394e7c851c3f8ca81f117cba135b7d66d63d8ee760be589",
   "public/games/tc-sim/js/life.js": "f25a7dc65ea04ad27831a3b5000184961d9c7e2be678291286d3dedbfb26ecab",
@@ -70,6 +70,6 @@
   "public/games/tc-sim/js/weekly-feedback.js": "d00937d91648e6b3c1062b3f8358ac1a6510c72977f819b8f173e9b880c2fe64",
   "public/games/tc-sim/js/yas-alma.js": "2641a8122fe190bb39139d90f1a2b25b43743bd511f33a05618421b82b2f6c51",
   "public/games/tc-sim/js/yearly-goals.js": "dbbcfd193710f5f8a43651b7535639657c916ba8e8da1be4c6e86227f27597b4",
-  "public/games/tc-sim/styles.css": "e57f847ab06d44152454e5a0f6c765207efb94e80ffe955f8c3d9926cb16d145",
+  "public/games/tc-sim/styles.css": "f56c07d585ddd7043d5968f2fd494c63576b898962d1330c29de96a721404617",
   "public/games/tc-sim/ui-shell.css": "58533cddb8f4ec48d7d0e028ed3b7d6a219bd2742a1c245de90645f9066a5e74"
 }

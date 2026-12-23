@@ -7914,7 +7914,7 @@
     },
     {
       "path": "public/games/tc-sim/bank.css",
-      "sha256": "ea24b64a4149e2da6f84642883a0f4a9210a038a82395bf7aab2ed18f14d5c13"
+      "sha256": "e6fb078ec7af365ee5c55243b55efe6ed25fba6740e3545ec18dcd818f6e587e"
     },
     {
       "path": "public/games/tc-sim/data/market-history.js",
@@ -8074,7 +8074,7 @@
     },
     {
       "path": "public/games/tc-sim/js/life-content.js",
-      "sha256": "e56f87d71b4f23b1c5180355a4ba372be9d223f9256059ca32e588acafac64de"
+      "sha256": "6bee0c1e8d0d725f52a4e2790c0646ef4d32ad29cfb75b8ab69f8abd6850f754"
     },
     {
       "path": "public/games/tc-sim/js/life-depth.js",
@@ -8218,7 +8218,7 @@
     },
     {
       "path": "public/games/tc-sim/styles.css",
-      "sha256": "e57f847ab06d44152454e5a0f6c765207efb94e80ffe955f8c3d9926cb16d145"
+      "sha256": "f56c07d585ddd7043d5968f2fd494c63576b898962d1330c29de96a721404617"
     },
     {
       "path": "public/games/tc-sim/ui-shell.css",
