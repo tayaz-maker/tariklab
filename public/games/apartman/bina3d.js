@@ -152,7 +152,7 @@ void main(){ if(vP.z>uKes) discard;
     else if(slot==10){ if(dk<0.){ vec3 ic=giris(vec2(q.x,q.y+1.16),normalize(rl))*(.5+.8*uNight)*(.4+.6*uGuc); vec3 R=reflect(V,n); float fr=.05+.95*pow(1.-max(dot(-V,n),0.),5.); c=mix(ic,cevre(R,0.),fr); float cv=max(smoothstep(-.1,-.07,dk),max(smoothstep(.045+px*.4,.03,abs(q.x)),smoothstep(.04+px*.4,.03,abs(q.y-.62)))); float kol=smoothstep(.03+px*.3,.015,abs(abs(q.x)-.14))*step(abs(q.y+.1),.5); vec3 pr=vec3(.62,.4,.15); c=mix(c,pr*isik*.7+cevre(R,2.5)*pr*1.4,max(cv,kol)); isima=.75; } }
     else if(dk<.0){ maske=1.;
       float id=blok*131.+kat*17.+merkez*3.3+float(yuz)*61.; float h=h11(id), h2=h11(id+7.7), h3=h11(id+3.1);
-      vec4 dr; 
+      vec4 dr;
       if(yuz==0&&blok<.5&&slot<8){ int f=int(kat+.5)*2+(u>0.?1:0); dr=uDaire[f]; float s1=h11(id+1.9); dr.x*=step(.22,s1+dr.x*.25); dr.z*=step(.55,s1); dr.w*=step(.35,h2); }
       else if(slot==9) dr=vec4(step(kat,uMerdiven)*1.15,1.,0.,0.);
       else if(slot==8) dr=vec4(uDaire[u>0.?1:0].x*1.35,.8,0.,uDaire[u>0.?1:0].w);
@@ -225,7 +225,7 @@ float dik(vec2 p, vec4 r){ vec2 d=max(r.xy-p,p-r.zw); return max(d.x,d.y); }
 void main(){ vec2 p=vP.xz; vec3 V=normalize(vP-cameraPosition); float px=length(fwidth(p)); float ince=clamp(.22/px,0.,1.);
   bool uzak=dot(vP-cameraPosition,vP-cameraPosition)>16900.; float g1=uKalite<.5||uzak?gur(p*.8):fbm(p*.7), g2=ince>.03?gur(p*9.):.5; float ici=dik(p,uAlan); vec3 c; float islak=uIslak; float cim=0.;
   /* the city: blocks of pavement cut by streets */
-  float cad=abs(p.x-uYol); vec2 ad=abs(fract((p-vec2(uYol,0.))/vec2(74.,68.)+.5)-.5)*vec2(74.,68.); float yol=min(min(ad.x,ad.y)-4.6,cad-5.2); 
+  float cad=abs(p.x-uYol); vec2 ad=abs(fract((p-vec2(uYol,0.))/vec2(74.,68.)+.5)-.5)*vec2(74.,68.); float yol=min(min(ad.x,ad.y)-4.6,cad-5.2);
   vec3 asf=vec3(.105,.108,.118)*(.8+.3*g1)*(.92+.16*g2*ince); vec3 kal=vec3(.2,.188,.172)*(.85+.2*g1);
   vec2 kt=fract(p/vec2(1.2,.6)+vec2(step(1.,mod(p.y/.6,2.))*.5,0.)); kal*=mix(1.,.86+.14*step(.05,kt.x)*step(.08,kt.y),ince);
   c=mix(asf,kal,smoothstep(-.02,.12,yol));
@@ -233,7 +233,7 @@ void main(){ vec2 p=vP.xz; vec3 V=normalize(vP-cameraPosition); float px=length(
   if(ici<0.){ /* inside the walls */
     c=kal*1.25; float pk=dik(p,uPark); float cm=dik(p,uCim);
     if(pk<0.){ c=asf*1.15; vec2 q=p-uPark.xy; float s=abs(fract(q.y/2.7)-.5)*2.7; float kol=min(q.x,uPark.z-uPark.x-q.x); float ciz=step(abs(s-1.35),.06)*step(kol,5.); c=mix(c,vec3(.72,.7,.62),ciz*(.35+.6*uBozuk)*(.7+.3*g2));
-      float cuk=smoothstep(.62+.2*uBozuk,.7+.2*uBozuk,fbm(p*.55+11.)); c=mix(c,vec3(.05,.045,.04)*(1.+g2),cuk); islak=max(islak,cuk*.5*uIslak); 
+      float cuk=smoothstep(.62+.2*uBozuk,.7+.2*uBozuk,fbm(p*.55+11.)); c=mix(c,vec3(.05,.045,.04)*(1.+g2),cuk); islak=max(islak,cuk*.5*uIslak);
       float yag=smoothstep(.7,.78,fbm(p*.8+31.)); c*=1.-.35*yag; }
     if(cm<0.){ /* lawn with paths: a cross and a ring around the fountain */ float yl=min(abs(p.x)-1.1,abs(p.y)-1.1); float hk=abs(length(p*vec2(1.,1.))-5.4)-1.2; float pat=min(yl,hk); cim=smoothstep(.0,.12,pat)*smoothstep(.0,-.3,cm);
       vec3 ot=uCimC*(.62+.5*fbm(p*2.2))*(.86+.28*g2*ince); vec3 tas=vec3(.36,.325,.275)*(.85+.3*g1); vec2 tk=fract(p/.9); tas*=mix(1.,.8+.2*step(.04,tk.x)*step(.04,tk.y),ince); c=mix(tas,ot,cim); islak*=1.-cim*.8; }

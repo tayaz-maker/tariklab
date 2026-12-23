@@ -145,7 +145,7 @@ def r5(r):
     m = ten('dba47c', .3, benek=True); T = dict(boy=.98, cene=.44, en=.92, yanak=.3, burun=(.13, .24, .2), kas=('4a2816', .045, .32), iris='5a7a4a', kirpik=1, goz_r=.29, agiz_w=.28, dudak='b5564a', boyun=.84)
     _, Y = yuz(T, r, m); k = KUM('b8712a', tur='noise', olcek=16, bump=.9, sheen=.7); govde('b8712a', .93, k); halka('yaka', 0, .12, -1.62, .6, .16, k, (.22, 0, 0))
     h = sac_mat('4a2614', '6e3d20', .38); hamur('tabaka', [(0, .34, .56, 1.04, 1.0, 1.04)], h, .05, 5); q = random.Random(8); b = []
-    def bukle(p, d, L, R, f): 
+    def bukle(p, d, L, R, f):
         u = Vector((d[1], -d[0], .2)).normalized(); v = Vector(d).cross(u).normalized(); return [tuple(Vector(p) + Vector(d) * L * i / 13 + (u * C(i * f) + v * S(i * f)) * R * (.6 + .4 * i / 13)) for i in range(14)]
     for i in range(120):
         az = q.uniform(-112, 112); el = q.uniform(30 - abs(az) * .3, 86); p = Vector(kure(az, el, 1.02)); d = (p - Vector((0, .3, .3))).normalized() * .4 + Vector((S(math.radians(az)) * .7, .1, -.45 + q.random() * .3)); b.append(bukle(p, d.normalized(), q.uniform(.34, .55), q.uniform(.08, .13), q.uniform(.85, 1.2)))
@@ -163,7 +163,7 @@ def r6(r):
     teller('sac', b, h, .08, 12)
     s = mat('sari', 'd99a1c', .3, coat=.8); k = mat('kaucuk', '17181a', .6); boru('kafabant', [[(-.98, -.2, -1.78, .07), (-.5, -.62, -1.96, .07), (0, -.78, -2.02, .07), (.5, -.62, -1.96, .07), (.98, -.2, -1.78, .07)]], k)
     for a in (-1, 1): silindir('kulaklik', a * 1.02, -.24, -1.74, .34, .3, .24, s, (0, PI / 2 * a, a * .4), .06); silindir('yastik', a * .86, -.2, -1.74, .32, .32, .14, k, (0, PI / 2 * a, a * .4), .06)
-    al = mat('alci', 'f3efe6', .9); 
+    al = mat('alci', 'f3efe6', .9);
     for i in range(16): p = kure(q.uniform(-60, 60), q.uniform(45, 85), 1.36); bpy.ops.mesh.primitive_ico_sphere_add(radius=q.uniform(.02, .045), location=p); bpy.context.object.data.materials.append(al)
 def r7(r):
     m = ten('d8a88a', .2); T = dict(boy=1.06, cene=.42, en=.88, yanak=.22, burun=(.13, .32, .3), kas=('77787e', .036, .32), iris='4c5c68', kirpik=1, goz_r=.24, kapak=2, agiz_w=.24, agiz_z=-.66, dudak='8f3b3c', ruj=.2, boyun=.84)
@@ -244,7 +244,7 @@ def r15(r):
     teller('sac', [akis((az, el, 1.0), (az * 1.02, el + 7, 1.09), 3) for az, el in [(az, q.uniform(cizgi_sac(az, 44), 88)) for az in [q.uniform(-116, 116) for _ in range(900)]]], h, .032, 2, 3); biyik(Y, h, z=-.42, w=.44, sark=.13, kalin=.05, n=40)
     boru('kalem', [[(1.14, -.62, .22, .05), (1.2, .42, .5, .05)]], mat('kalem', 'e0a526', .35, coat=.7)); silindir('uc', 1.137, -.7, .2, .012, .05, .17, mat('agacuc', 'e8c79b', .6), (PI / 2 + .26, 0, .05), 0)
     yama('cep', [(.86, -2.86), (1.5, -2.86), (1.46, -3.6), (.88, -3.6)], G, KUM('47525e', bump=.4), .07, .05)
-    for i, x in enumerate((1.02, 1.18, 1.34)): silindir('tornavida', x, G.y(x, -2.8, .12), -2.66, .06, .07, .42, mat('sap' + str(i), ('b0301f', 'c98f1c', '1f2a33')[i], .3, coat=.7)); 
+    for i, x in enumerate((1.02, 1.18, 1.34)): silindir('tornavida', x, G.y(x, -2.8, .12), -2.66, .06, .07, .42, mat('sap' + str(i), ('b0301f', 'c98f1c', '1f2a33')[i], .3, coat=.7));
 KISI = {f: globals()[f] for f in ['r%d' % i for i in range(16)]}
 def ciz(kim, ruh, yol, **k): temizle(); _mat.clear(); KISI[kim](ruh); isik(); cek(yol, **k)
 if __name__ == '__main__':
