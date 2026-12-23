@@ -97,7 +97,7 @@ yeniden yazılır.
 
 Dünya bu listenin **hepsi** işaretlenmeden büyümez.
 
-- [ ] 2. bölümdeki her satır "Var".
+- [ ] 2. bölümdeki her satır ve 12. bölümde D paketlerine bağlı her mekanik "Var".
 - [ ] Her sistem para, zaman, itibar ya da ilişkiden en az ikisine bağlı. Yalnız menüden ibaret sistem yok.
 - [ ] Beş yaşam yolu (dürüst iş, ticaret, suç, kumar, karışık) ve yeni **kariyer** ile **esnaf** yolları 200 tohum × 180
       günde dengeli; bir yol ikinciyi iki kattan fazla geçmiyor.
@@ -108,7 +108,7 @@ Dünya bu listenin **hepsi** işaretlenmeden büyümez.
 
 ## 5. Aşamalar
 
-Her paket bir ya da iki PR'dır ve canlıya çıkar. Sırayı bozma: sonraki paketler öncekine yaslanır.
+Her paket bir ya da iki PR'dır ve canlıya çıkar. Paketin tam içeriği 12. bölümdeki envanterdir. Sırayı bozma: sonraki paketler öncekine yaslanır.
 
 ### Aşama 0: yükseltmeyi bitir (sürüyor)
 - [x] A telefon, B görüntü, C ilk on dakika, D his: canlıda.
@@ -125,8 +125,9 @@ Her paket bir ya da iki PR'dır ve canlıya çıkar. Sırayı bozma: sonraki pak
 | **D5 Aile ve kuşak** | Anne baba ve memleket, çocuğun büyümesi, okulu, huyu; yaşlanma; hayat bitince yetişkin çocukla devam | Üç kuşak art arda oynanır; miras, borç ve itibar mantıklı devrolur |
 | **D6 Yıllar** | Ücret, kira, fatura ve fiyat yıldan yıla artar; asgari ücret ve zam ayı; yılbaşı ve bayram | 2017–2025 fiyat düzeyi 7. bölümdeki tabloya uyar; hiçbir fiyat elle iki yerde yazılmaz |
 | **D7 Suçun devamı** | Hazırlıklı büyük iş (keşif, ekip, alet, kaçış), araçla kovalamaca, cezaevinde yaşanan günler | Suç hızlı ama bedelli kalır; 18+ sınırları aynı |
-| **D8 Hayatın rengi** | Sosyal akış ve ün, hayvan sahiplenme, bağımlılığın iç sesi ve temiz günler, muhtarlık seçimi | Her biri en az iki başka sistemi değiştirir |
-| **D9 Kusursuzluk** | 4. bölümdeki kapı listesi: denge, uzun ömür, üç tarayıcı, telefon, metin | Listenin hepsi işaretli |
+| **D8 Çevre ve ün** | Sosyal akış ve ün, sır ve iyilik borcu, ev partisi, hayvan sahiplenme, bağımlılığın iç sesi ve temiz günler, muhtarlık seçimi | Her biri en az iki başka sistemi değiştirir |
+| **D9 Beden ve boş zaman** | Spor salonu, bedenin görünüşe yansıması, hobiler, birlikte dışarı çıkma, oyunlar ve turnuvalar | Hiçbiri yalnız menü değil: yeri, süresi, bedeli ve getirisi var |
+| **D10 Kusursuzluk** | 4. bölümdeki kapı listesi: denge, uzun ömür, üç tarayıcı, telefon, metin | Listenin hepsi işaretli |
 
 ### Aşama 2: dünyanın iskeleti [Öneri]
 
@@ -185,6 +186,8 @@ place: { area: string };                    // oyuncu nerede
 areas: Record<string, AreaState>;           // uyuyan mahallelerin özeti
 ```
 
+- Daramcık'ın kadrosu ve sözleri TC SIM ile Boardworld'deki ortak Daramcık paketine de gider (`scripts/daramcik-lines-build.mjs`).
+  Kadro değişince `daramcik-pack.test.mjs` de geçmelidir.
 - Aynı anda **tek mahalle** dakika dakika yaşar. Diğerleri uyur; günde bir kez özetle ilerler (kira, iş, haber, ilişki).
 - Uyuyan mahalleye dönünce aradaki günler kurallarla kapanır; oyuncunun tanıdıkları kaybolmaz.
 - Her mahallenin **kendi zar akışı** olur. Bir yere gitmek başka yerin gününü değiştirmez.
@@ -211,8 +214,9 @@ areas: Record<string, AreaState>;           // uyuyan mahallelerin özeti
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1,00 | 1,16 | 1,34 | 1,50 | 1,80 | 3,10 | 4,77 | 7,56 | 10,20 |
 
-2025'ten sonrasını oyunun kendi modeli yürütür. Asgari ücret, kira tavanı ve vergi gibi gerçek sayılar D6'da **resmî
-kaynaktan bakılıp kaynağıyla** yazılır; akıldan yazılmaz.
+2025'ten sonrasını oyunun kendi modeli yürütür. 1999–2025 net asgari ücret çizelgesi kaynağıyla TC SIM'de vardır
+(`js/period-economy.js`). Kira tavanı ve vergi gibi diğer gerçek sayılar D6'da **resmî kaynaktan bakılıp
+kaynağıyla** yazılır; akıldan yazılmaz.
 
 **İlçe katsayısı** (Kadıköy = 1; TC SIM `locations.js`'teki oyun katsayılarından çevrildi, gerçek piyasa ölçümü değildir):
 
@@ -269,7 +273,7 @@ Tabloda olmayan ilçeler açılırken aynı ölçekle belirlenir.
 - Aynı depoda başka oyunların sohbetleri de çalışır. Birleştirmeden önce main alınır; başkasının testi ya da yayını iptal edilmez.
 - Pakete başlarken 12 sabit noktadan "önce" görüntüsü, bitince aynı noktalardan "sonra" görüntüsü alınır.
 - Denenmeyene "bitti" denmez. Gerçek iPhone'da bakılması gerekenler sahibine kısa liste olarak verilir.
-- Paket bitince: 0. bölümdeki "Şu an neredeyiz", 2. bölümdeki tablo, 5. bölümdeki kutu ve en alttaki günlük güncellenir.
+- Paket bitince: 0. bölümdeki "Şu an neredeyiz", 2. bölümdeki tablo, 12. bölümdeki envanter ve en alttaki günlük güncellenir.
 
 ## 10. Sahibinin karar vereceği konular
 
@@ -279,7 +283,8 @@ Cevap gelene kadar parantezdeki varsayılanla ilerle.
 2. Salgın, deprem gibi gerçek felaketler oyunda olsun mu? (Hayır. Ekonomi etkisi yıl katsayısında zaten var.)
 3. İstanbul, Ankara ve İzmir'den sonra hangi şehirler, hangi sırayla? (5. bölümdeki sıra.)
 4. İngilizce ve Lehçe ne zaman? (Aşama 2 bitince.)
-5. Portal kartındaki "Prototip" yazısı kalksın mı? (Aşama 0 canlıya çıkınca sahibine sorulur.)
+5. 1980'ler ya da 1999'dan başlama seçeneği olsun mu? (Şimdilik hayır; dünya tamamlanınca.)
+6. Portal kartındaki "Prototip" yazısı kalksın mı? (Aşama 0 canlıya çıkınca sahibine sorulur.)
 
 ## 11. Yeni sohbetin ilk mesajı
 
@@ -290,6 +295,73 @@ SOCIAL ENGINE'e devam ediyoruz. Repo: github.com/tayaz-maker/tariklab
 Başlamadan bana en fazla 8 satır yaz: sırada ne var, ne yapacaksın, nasıl kanıtlayacaksın. Onay bekleme, başla.
 ```
 
-## 12. Günlük
+## 12. Mekanik envanteri
 
+"Bütün mekanikler" derken neyin kastedildiği burada tek tek yazar. Her satır bir pakete bağlıdır; **paket, kendi satırlarının
+hepsi "Var" olmadan bitmiş sayılmaz.** Durumlar 23 Aralık 2026'da kod taramasıyla çıkarıldı: "Yok", izi bulunamadı demektir.
+GTA 6 satırları oyunun 19 Kasım 2026 çıkışından sonraki listelerden alındı. Sims ve Sanalika satırları türün bilinen özelliklerinden
+yazıldı. Yalnız fikir alınır; ad, metin, resim ve harita alınmaz. Listede olmayan iyi bir fikir çıkarsa satır olarak eklenir.
+
+**Hazır olanlar (korunur, bozulmaz):** ihtiyaçlar, üst baş temizliği, kıyafet, ev yerleştirme, misafir, ev hırsızı, yemek pişirme,
+soba ve doğalgaz, flört, nikâh, boşanma, nafaka, dedikodu, komşu hafızası, komşunun kendi derdi, zarlı konuşma, hikâye zincirleri, telefon,
+mahalle grubu, ikinci el pazarlık, banka, kredi, konut kredisi, vadeli, hisse, tahvil, döviz, altın, icra, vergi, tanık, delil, dava,
+avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, okey, balık, hamam, halı saha, tramvay, araç sürme, ehliyet, çevirme.
+
+| Mekanik | İlham | Bugün | Paket |
+|---|---|---|---|
+| Günlük düzen kurma, haftayı ve ayı geçirme | TC SIM, Boardworld | Yok | D1 |
+| Ajanda: söz verme, erteleme, karşı teklif, gelmeme | Boardworld | Kısmen (telefonda buluşma) | D1 |
+| Meslekler ve basamakları (TC SIM'de 60'a yakın iş) | TC SIM | Yok | D2 |
+| İlan, görüşme, deneme süresi, terfi, kovulma, tazminat | TC SIM | Yok | D2 |
+| Sigorta günü, işsizlik, emeklilik | TC SIM | Yok | D2 |
+| Tanıdık aracılığıyla iş bulma | TC SIM | Kısmen | D2 |
+| Okul, kurs, sınav, diploma, harç | TC SIM | Yok | D3 |
+| Askerlik: yoklama, tecil, sevk, dönüş | TC SIM | Yok | D3 |
+| İçine girilen dükkân, stok, fiyat, eleman, reklam | Boardworld | Yok | D4 |
+| Mahalledeki arzın fiyatı ve seçenekleri değiştirmesi | Boardworld | Kısmen | D4 |
+| Mülkün haritada yeri; kiracı, bakım, arıza, tamir | TC SIM, Sims | Kısmen | D4 |
+| Ev tadilatı: duvar, zemin, oda | Sims | Yok | D4 |
+| Anne baba, kardeş, aile türü, memleket | TC SIM | Yok | D5 |
+| Çocuğun büyümesi, okulu, huyu; bakım yükü | TC SIM, Sims | Yok | D5 |
+| Eşin kendi işi, parası ve sırrı | TC SIM | Kısmen | D5 |
+| Ev arkadaşı | TC SIM, Sims | Yok | D5 |
+| Yaşlanma, uzun hastalık, tedavi, kontrol | TC SIM | Yok | D5 |
+| Miras ve yetişkin çocukla devam | TC SIM, Boardworld, Sims | Yok | D5 |
+| Komşuların evlenmesi, taşınması, ölmesi, yerine yenisinin gelmesi | Boardworld, Sims | Yok | D5 |
+| Yıllık zam, asgari ücret, fiyat artışı | TC SIM | Yok | D6 |
+| Elektrik, su, internet faturası; kredi kartı | TC SIM | Yok | D6 |
+| Bayram, Ramazan, yılbaşı, doğum günü, düğün, cenaze | Türkiye | Yok | D6 |
+| Kripto (dönemi gelince) | TC SIM | Yok | D6 |
+| Hazırlıklı büyük iş: keşif, yaklaşma, temas, tepki, kaçış, iz; iş sırasında emir | Racon, GTA 6 | Yok | D7 |
+| Araçla kovalamaca, polisten saklanma | GTA 6 | Yok | D7 |
+| Çalıntı aracı boyatma, plaka değiştirme, parçacıya satma | GTA 6 | Yok | D7 |
+| Suç unvanı ve basamak töreni | Racon, GTA 6 | Kısmen (racon puanı) | D7 |
+| Adamın yaralanması, içeri düşmesi, askere gitmesi, izni | Racon | Kısmen | D7 |
+| Rakiple masa, ittifak, bozulan söz | Racon | Kısmen (iki haftalık barış) | D7 |
+| Kara parayı aklama; rehinci ve tefeci | Racon | Yok | D7 |
+| Örgüte girme, yükselme, ayrılıp temiz hayata dönme | Boardworld | Kısmen (Cemo'nun hikâyesi) | D7 |
+| Cezaevinde yaşanan günler | Racon | Yok | D7 |
+| Arkadaşını yanına alıp gezme ve iş yapma | GTA 6 | Yok | D7 |
+| Sosyal akış, paylaşım, takipçi, canlı yayın, ün | GTA 6, Sanalika | Yok | D8 |
+| Sır, iyilik borcu, söz tutma | TC SIM | Kısmen | D8 |
+| Bağımlılığın iç sesi, akşam yüzleşmesi, temiz gün, destek | ADDICTED | Yok | D8 |
+| Ev partisi, ev gezdirme, tarz yarışması | Sanalika, Sims | Kısmen (misafir) | D8 |
+| Hayvan sahiplenme ve bakımı | Sims, TC SIM | Yok | D8 |
+| Muhtarlık seçimi, dernek, belediye | Boardworld | Kısmen | D8 |
+| Spor salonu; kilo, kas ve uykunun görünüşe yansıması | GTA 6, Sims | Kısmen (idman) | D9 |
+| Hobi ve el becerisi: müzik, resim, tamir, bahçe | Sims | Yok | D9 |
+| Birlikte dışarı çıkma: yemek, sinema, konser | GTA 6, Sims | Yok | D9 |
+| Bilardo, basketbol, turnuva, sokak yarışı, yüzme, piknik | GTA 6, Sanalika | Yok | D9 |
+| Bölgeye göre ayrı aranma ve ün | GTA 6, Boardworld | Yok | W3 |
+| Taksi, dolmuş, vapurla karşıya geçme | GTA 6, Türkiye | Yok | W2 |
+| Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
+| Başka ilçeye ve şehre taşınma, uzaktan mülk | TC SIM, Boardworld | Yok | W3 |
+| Başka yıldan başlama (1980'ler, 1999) | TC SIM | Yok | Karar bekliyor |
+
+Eski ilhamlar da geçerlidir: Sleeping Dogs'un sokak havası ve Bully'nin sosyal grupları. Karşılığı bugün tayfa, dedikodu ve hafıza
+sistemleridir; okul grupları D3'e, semt havası W4'e girer.
+
+## 13. Günlük
+
+- **23 Aralık 2026:** Mekanik envanteri eklendi (12. bölüm); D paketleri dokuzdan ona çıktı.
 - **23 Aralık 2026:** Belge açıldı. Yön Türkiye simülasyonuna çevrildi; Daramcık, Kadıköy'ün hayalî mahallesi ve başlangıç yeri oldu.
