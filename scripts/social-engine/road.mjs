@@ -173,6 +173,7 @@ export async function roadChecks(browser, base, out) {
     await page.waitForFunction(() => window.__se.world().player.on !== null);
     await look("in the saddle");
     assert.deepEqual(problems, [], "the dash, the horn and the stick keep out of each other's way");
+    await page.waitForTimeout(600); // the window has just been six sizes: let the camera come to rest before aiming at the ground
     const to = await se(() => window.__se.toScreen(35.5, 18.5));
     await page.touchscreen.tap(to[0], to[1]);
     await page.waitForTimeout(700);

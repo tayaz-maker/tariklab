@@ -117,7 +117,7 @@ export function rollDie(box: HTMLElement, ok: boolean): void {
   const t0 = performance.now(),
     step = (now: number): void => {
       if (cv.parentElement !== box) return; // another roll has taken the table
-      const k = (now - t0) / ROLL_MS;
+      const k = Math.max(0, now - t0) / ROLL_MS; // a frame may carry a time a hair older than the press that began the roll
       if (k >= 1) return land();
       show(Math.min(TUMBLE, Math.floor(k * TUMBLE)));
       // in from the left, three knocks on the table, each lower than the last
