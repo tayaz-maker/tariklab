@@ -10,7 +10,6 @@ import { ipucu } from "./ipucu.js";
 import { kisiPortresi, portreCercevesi } from "./portre.js";
 import { buyukHarf as harfBuyut, kucukHarf, m, mVar } from "./metin.js";
 
-const ARAYUZ_KOK = new URL("../../varlik/arayuz/", import.meta.url).href;
 /** Arazi türleri; adları `panel.arazi.<tür>` anahtarlarında (bilinmeyen tür olduğu gibi yazılır). */
 export const ARAZI_TURLERI = Object.freeze(["ova", "dag", "kiyi"]);
 /** Saray panelindeki kişi grupları (sırasıyla); başlıkları `panel.kisiTur.<tür>` anahtarlarında. */
@@ -24,16 +23,6 @@ const EYLEM_SIMGESI = {
   elci: "ulak", ahit: "ittifak", tertip: "entrika", tertipUygula: "entrika", tertipBirak: "entrika", tedbir: "kale", sefer: "ordu", hucum: "kusatma",
   akin: "suvari", intikal: "harita", iade: "esir", infaz: "olum", saliver: "esir", siginma: "kale", kacis: "esir", ata: "divan_gucu", siyaset: "ilim",
 };
-
-/** 2x ekran boyu (1920x640) da olan başlık resimleri (PARTİ 20, ham12). */
-export const BANNER_IKI_KAT = Object.freeze(["ayarlar", "harita"]);
-/** Başlık resminin srcset'i: 480w, 960w ve varsa 1920w. */
-export const bannerSrcset = (ad) => [`${ARAYUZ_KOK}banner.${ad}~sm.webp 480w`, `${ARAYUZ_KOK}banner.${ad}.webp 960w`, BANNER_IKI_KAT.includes(ad) ? `${ARAYUZ_KOK}banner.${ad}~2x.webp 1920w` : null].filter(Boolean).join(", ");
-
-/** Panel başlık resmi (3:1). Süs sayılır. */
-function banner(ad) {
-  return h("img", { class: "v2-banner", src: `${ARAYUZ_KOK}banner.${ad}~sm.webp`, srcset: bannerSrcset(ad), sizes: "(max-width: 599px) 100vw, 24rem", width: 480, height: 160, alt: "", decoding: "async", loading: "lazy", draggable: "false" });
-}
 
 /**
  * Panel bölümü. Başlığı olan bölüm açılır kapanır: başlık düğmedir, kapalı bölümler tarayıcıda hatırlanır (başlığın
@@ -142,8 +131,8 @@ export function panellerKur(A, B) {
       },
       simge ? boyaliIkon(simge, { boy: 1.5 }) : null,
       h("span", { class: "v2-is-metin" }, onay && (onayBekleyen.get(anahtar) ?? 0) > Date.now() ? onay : metin),
-      e.divanGucu > 0 ? h("span", { class: "v2-is-bedel" }, boyaliIkon("divan_gucu", { boy: 1.1 }), h("span", { class: "sayi" }, String(e.divanGucu)), h("span", { class: "v2-gizli" }, ` ${m("panel.is.divanGucu")}`)) : null,
-      e.akce ? h("span", { class: "v2-is-bedel" }, boyaliIkon("hazine", { boy: 1.1 }), h("span", { class: "sayi" }, sayi(e.akce)), h("span", { class: "v2-gizli" }, ` ${m("panel.is.akce")}`)) : null,
+      e.divanGucu > 0 ? h("span", { class: "v2-is-bedel" }, boyaliIkon("divan_gucu", { boy: 1.375 }), h("span", { class: "sayi" }, String(e.divanGucu)), h("span", { class: "v2-gizli" }, ` ${m("panel.is.divanGucu")}`)) : null,
+      e.akce ? h("span", { class: "v2-is-bedel" }, boyaliIkon("hazine", { boy: 1.375 }), h("span", { class: "sayi" }, sayi(e.akce)), h("span", { class: "v2-gizli" }, ` ${m("panel.is.akce")}`)) : null,
     );
     if (onay && (onayBekleyen.get(anahtar) ?? 0) > Date.now()) d.dataset.onay = "1";
     const k = A.kararBilgisi(e.tip);
@@ -180,18 +169,17 @@ export function panellerKur(A, B) {
     const yeniTertip = tip("tertip").length;
     /** Hep açık iş yuvası. `bos`: iş verilebilir ama verilmemiş; Divan Gücü doluyken böyle yuva dikkat çeker. */
     const yuva = (id, simge, baslik, icerik, bos) =>
-      h("div", { class: "v2-yuva", "data-divan-yuva": id, "data-dikkat": dolu && bos ? "1" : null }, h("span", { class: "v2-yuva-baslik" }, boyaliIkon(simge, { boy: 1.4 }), baslik), icerik);
+      h("div", { class: "v2-yuva", "data-divan-yuva": id, "data-dikkat": dolu && bos ? "1" : null }, boyaliIkon(simge, { boy: 2.25 }), h("div", { class: "v2-yuva-govde" }, h("span", { class: "v2-yuva-baslik" }, baslik), icerik));
     const yuvaNotu = (metin) => h("p", { class: "v2-panel-not v2-yuva-not" }, metin);
     const taht = tip("divan", "ilan", "kacis");
     const siginma = tip("siginma");
     const tehditler = A.tehditler();
     const salma = A.kararBilgisi("vergi");
     return [
-      banner("divan"),
       h(
         "div",
         { class: "v2-divan-gucu", "data-is": "divan-gucu" },
-        boyaliIkon("divan_gucu", { boy: 2.25 }),
+        boyaliIkon("divan_gucu", { boy: 2.75 }),
         h("div", {}, h("strong", { class: "sayi" }, m("panel.divanOzet", { ep: u.divan.ep, toplam: u.divan.epToplam })), h("span", { class: "v2-noktalar", "aria-hidden": "true" }, Array.from({ length: u.divan.epToplam }, (_, i) => h("span", { class: ["v2-nokta", i < u.divan.ep ? "v2-nokta-dolu" : ""] }))), h("p", { class: "v2-panel-ozet-alt" }, u.divan.divanArtisi !== null ? `${m("panel.divan.artis", { n: isaretli(u.divan.divanArtisi) })} ${m("panel.divan.bedel")}` : m("panel.divan.bedel"))),
       ),
       engelNotu(),
@@ -320,7 +308,6 @@ export function panellerKur(A, B) {
       );
     };
     return [
-      banner("harita"),
       engelNotu(),
       benim.length ? bolum(m("panel.illerin", { n: benim.length }), h("ul", { class: "v2-pano" }, benim.map(ilKarti))) : h("p", { class: "v2-panel-not" }, m("panel.il.yok")),
       grup(
@@ -399,7 +386,6 @@ export function panellerKur(A, B) {
     const hane = A.hane();
     const kardesler = A.kardesler();
     return [
-      banner("aile"),
       engelNotu(),
       bolum(
         m("panel.kardesler"),
@@ -474,11 +460,10 @@ export function panellerKur(A, B) {
     const digerOrdu = tip("hucum", "akin");
     const yol = tip("yuruyusIptal");
     return [
-      banner("ordu"),
       h(
         "div",
         { class: "v2-divan-gucu" },
-        boyaliIkon("ordu", { boy: 2.25 }),
+        boyaliIkon("ordu", { boy: 2.75 }),
         h("div", {}, h("strong", { class: "sayi" }, m("panel.boluk", n_(sayi(o.asker), { adet: o.asker }))), o.tavan ? h("p", { class: "v2-panel-ozet-alt" }, m("panel.ordu.tavan", { n: sayi(o.tavan) })) : null, o.tavan ? olcek(Math.min(o.asker, o.tavan), { enCok: o.tavan, ton: "notr" }) : null, h("p", { class: "v2-panel-ozet-alt" }, [o.konumAd ? m("panel.ordu.konum", { il: o.konumAd }) : m("panel.ordu.konumYok"), o.ucretli ? m("panel.ordu.ucretli", n_(o.ucretli)) : null, o.bezginlik ? m("panel.ordu.bezginlik", { n: sayi(o.bezginlik) }) : null].filter(Boolean).join(" · "))),
       ),
       engelNotu(),
@@ -524,7 +509,6 @@ export function panellerKur(A, B) {
     const L = A.eylemListesi();
     const gucler = A.disGucler();
     return [
-      banner("diplomasi"),
       engelNotu(),
       bolum(
         m("panel.dip.baslik"),
@@ -627,8 +611,7 @@ export function panellerKur(A, B) {
     const d = A.hazineDokumu();
     const x = A.defter();
     return [
-      banner("hazine"),
-      h("div", { class: "v2-divan-gucu" }, boyaliIkon("hazine", { boy: 2.25 }), h("div", {}, h("strong", { class: "sayi" }, m("ust.akce", { n: sayi(u.hazine.akce) })), h("p", { class: ["v2-panel-ozet-alt", "sayi", u.hazine.net < 0 ? "etki-eksi" : "etki-arti"] }, m("panel.defter.net", { n: isaretli(u.hazine.net) })))),
+      h("div", { class: "v2-divan-gucu" }, boyaliIkon("hazine", { boy: 2.75 }), h("div", {}, h("strong", { class: "sayi" }, m("ust.akce", { n: sayi(u.hazine.akce) })), h("p", { class: ["v2-panel-ozet-alt", "sayi", u.hazine.net < 0 ? "etki-eksi" : "etki-arti"] }, m("panel.defter.net", { n: isaretli(u.hazine.net) })))),
       bolum(m("ust.hazine"), dokum(m("panel.defter.gelir"), d.gelir), dokum(m("panel.defter.gider"), d.gider)),
       bolum(
         m("ust.mesruiyet"),
@@ -653,5 +636,5 @@ export function panellerKur(A, B) {
     ];
   }
 
-  return { divan, iller, saray, aile, ordu, diplomasi, entrika, defter, is, banner, olcek, cip, sadakatTonu };
+  return { divan, iller, saray, aile, ordu, diplomasi, entrika, defter, is, olcek, cip, sadakatTonu };
 }

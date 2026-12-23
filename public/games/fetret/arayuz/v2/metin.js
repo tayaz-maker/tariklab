@@ -60,3 +60,11 @@ export const kucukHarf = (s) => String(s ?? "").toLocaleLowerCase(yerel());
 export const buyukHarf = (s) => String(s ?? "").toLocaleUpperCase(yerel());
 /** Sözlüğün sayı biçimi (tipografik eksi). */
 export const msayi = (n) => dilSayi(n);
+
+/** Şehzadenin unvansız kısa adı ("Çelebi Mehmed" → "Mehmed"): `harita.unvanlar` sözlükte "|" ile ayrılmış unvanlardır. */
+export const kisaAd = (ad) =>
+  m("harita.unvanlar")
+    .split("|")
+    .reduce((s, u) => (u ? s.replace(u, "") : s), ad)
+    .replace(/\s+/g, " ")
+    .trim();

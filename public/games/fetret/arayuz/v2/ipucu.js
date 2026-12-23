@@ -40,6 +40,15 @@ function kutuDuzeyi(el) {
   return kutu ? Number(kutu.dataset.duzey) : 0;
 }
 
+/** Telefondaki ipucu sayfasında içeriğin kendi başlığı sayfanın başlığı olur: aynı ad iki kez yazmaz. */
+function basligiTasi(kutu, govde = kutu.querySelector(".v2-ipucu-icerik")) {
+  const ust = kutu.querySelector(".v2-ipucu-sayfa-baslik");
+  const ic = govde.firstElementChild;
+  if (!ust || !ic?.classList.contains("v2-ipucu-baslik")) return;
+  ust.textContent = ic.textContent;
+  ic.remove();
+}
+
 function icerikUret(k) {
   const c = typeof k.icerik === "function" ? k.icerik() : k.icerik;
   return Array.isArray(c) ? c : [c];
@@ -125,6 +134,7 @@ export function ipucuYenile() {
     if (!k || typeof k.icerik !== "function") return;
     const govde = a.kutu.querySelector(".v2-ipucu-icerik");
     const yeni = h("div", { class: "v2-ipucu-icerik" }, icerikUret(k));
+    basligiTasi(a.kutu, yeni);
     if (!govde || govde.textContent === yeni.textContent) return;
     const kaydirma = a.kutu.scrollTop;
     govde.replaceWith(yeni);
@@ -189,6 +199,7 @@ function ac(capa, { sabit = false } = {}) {
       : null,
     h("div", { class: "v2-ipucu-icerik" }, icerikUret(k)),
   );
+  basligiTasi(kutu);
   katman.append(kutu);
   konumla(kutu, capa);
   capa.setAttribute("aria-describedby", id);

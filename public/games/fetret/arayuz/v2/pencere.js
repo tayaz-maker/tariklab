@@ -39,7 +39,7 @@ export function pencereKur(A, katman, B) {
   const kutu = h(
     "section",
     { class: "v2-pencere", role: "dialog", "aria-modal": "true", "aria-labelledby": baslikId, "data-is": "pencere" },
-    h("header", { class: "v2-pencere-ust" }, h("img", { class: "v2-pencere-kose", src: `${ARAYUZ_KOK}kose.webp`, alt: "", width: 64, height: 46, decoding: "async" }), baslik, h("button", { type: "button", class: "dgm dgm-simge v2-pencere-kapat", "aria-label": m("pencere.kapat"), "data-is": "pencere-kapat", onclick: () => kapat() }, ikon("kapat"))),
+    h("header", { class: "v2-pencere-ust" }, baslik, h("button", { type: "button", class: "dgm dgm-simge v2-pencere-kapat", "aria-label": m("pencere.kapat"), "data-is": "pencere-kapat", onclick: () => kapat() }, ikon("kapat"))),
     govde,
   );
   katman.append(kutu);
@@ -65,7 +65,6 @@ export function pencereKur(A, katman, B) {
     }
   });
 
-  const ayrac = () => h("img", { class: "v2-ayrac", src: `${ARAYUZ_KOK}ayrac.1.webp`, alt: "", width: 360, height: 30, decoding: "async", loading: "lazy" });
   const satir = (etiket, deger) => h("div", { class: "v2-pencere-satir" }, h("span", {}, etiket), h("span", { class: "sayi" }, deger));
 
   // ------------------------------------------------------------------ içerikler
@@ -153,7 +152,6 @@ export function pencereKur(A, katman, B) {
   function nasil() {
     return [
       h("ol", { class: "v2-nasil" }, NASIL.map(([simge, a]) => h("li", {}, boyaliIkon(simge, { boy: 2.5 }), h("div", {}, h("strong", {}, m(`nasil.baslik.${a}`)), h("p", {}, m(`nasil.metin.${a}`)))))),
-      ayrac(),
       h("p", { class: "v2-panel-not" }, m("nasil.not")),
     ];
   }
@@ -266,7 +264,7 @@ export function pencereKur(A, katman, B) {
     return h(
       "section",
       { class: "v2-soz", "data-soz-bolumu": id },
-      h("h3", { class: "v2-soz-baslik" }, boyaliIkon("diplomasi", { boy: 1.4 }), m("kisi.soz.baslik"), h("span", { class: "v2-is-bedel" }, boyaliIkon("divan_gucu", { boy: 1.1 }), h("span", { class: "sayi" }, "1"), h("span", { class: "v2-gizli" }, ` ${m("panel.is.divanGucu")}`))),
+      h("h3", { class: "v2-soz-baslik" }, boyaliIkon("diplomasi", { boy: 1.4 }), m("kisi.soz.baslik"), h("span", { class: "v2-is-bedel" }, boyaliIkon("divan_gucu", { boy: 1.375 }), h("span", { class: "sayi" }, "1"), h("span", { class: "v2-gizli" }, ` ${m("panel.is.divanGucu")}`))),
       h("p", { class: "v2-panel-not" }, m("kisi.soz.aciklama", { n: s.guven })),
       s.acik
         ? h(
@@ -343,32 +341,37 @@ export function pencereKur(A, katman, B) {
     const yasYazisi = (z) => (!z.yas ? m("soy.yasBilinmiyor") : z.yas.en === z.yas.son ? m("soy.yas", { n: z.yas.en }) : m("soy.yasAralik", { a: z.yas.en, b: z.yas.son }));
     return [
       h("p", { class: "v2-panel-not" }, m("soy.not")),
+      // Ağaç dar ekrana sığmaz: yalnız kendisi yatay kayar, üstündeki not yerinde durur.
       h(
         "div",
-        { class: "v2-soy", "data-is": "soy-agaci" },
-        h("div", { class: ["v2-soy-kart", "v2-soy-ata", a.ata.hayatta ? "" : "v2-soy-olu"] }, yuz(a.ata.id, m("soy.ata")), h("strong", {}, m("soy.ata")), h("span", { class: "v2-soy-not" }, a.ata.hayatta ? m("soy.ataTutsak") : m("soy.ataOldu"))),
+        { class: "v2-soy-kap", "data-yatay-kaydirma": "", tabindex: "0", role: "group", "aria-label": m("soy.baslik") },
         h(
-          "ul",
-          { class: "v2-soy-dal" },
-          a.sehzadeler.map((z) =>
-            h(
-              "li",
-              { class: "v2-soy-kol", "data-sehzade": z.id },
+          "div",
+          { class: "v2-soy", "data-is": "soy-agaci" },
+          h("div", { class: ["v2-soy-kart", "v2-soy-ata", a.ata.hayatta ? "" : "v2-soy-olu"] }, yuz(a.ata.id, m("soy.ata")), h("strong", {}, m("soy.ata")), h("span", { class: "v2-soy-not" }, a.ata.hayatta ? m("soy.ataTutsak") : m("soy.ataOldu"))),
+          h(
+            "ul",
+            { class: "v2-soy-dal" },
+            a.sehzadeler.map((z) =>
               h(
-                "div",
-                { class: ["v2-soy-kart", z.hayatta ? "" : "v2-soy-olu", z.oyuncu ? "v2-soy-oyuncu" : ""] },
-                portreCercevesi(z.id, { boy: "panel", ad: z.ad }),
-                h("strong", {}, z.ad),
-                h("span", { class: "v2-soy-not" }, durumYazisi(z)),
-                z.hayatta ? h("span", { class: "v2-soy-yas", "data-is": "soy-yas" }, yasYazisi(z)) : null,
-                z.oyuncu ? h("span", { class: "v2-cip v2-cip-vurgu" }, m("soy.sen")) : null,
-                z.ilan && z.hayatta ? h("span", { class: "v2-cip" }, m("panel.kardes.ilan")) : null,
-                z.esler.map((e) => h("span", { class: "v2-cip", "data-is": "soy-es" }, boyaliIkon("evlilik", { boy: 1.1 }), m("soy.es", { kim: e }))),
+                "li",
+                { class: "v2-soy-kol", "data-sehzade": z.id },
+                h(
+                  "div",
+                  { class: ["v2-soy-kart", z.hayatta ? "" : "v2-soy-olu", z.oyuncu ? "v2-soy-oyuncu" : ""] },
+                  portreCercevesi(z.id, { boy: "panel", ad: z.ad }),
+                  h("strong", {}, z.ad),
+                  h("span", { class: "v2-soy-not" }, durumYazisi(z)),
+                  z.hayatta ? h("span", { class: "v2-soy-yas", "data-is": "soy-yas" }, yasYazisi(z)) : null,
+                  z.oyuncu ? h("span", { class: "v2-cip v2-cip-vurgu" }, m("soy.sen")) : null,
+                  z.ilan && z.hayatta ? h("span", { class: "v2-cip" }, m("panel.kardes.ilan")) : null,
+                  z.esler.map((e) => h("span", { class: "v2-cip", "data-is": "soy-es" }, boyaliIkon("evlilik", { boy: 1.1 }), m("soy.es", { kim: e }))),
+                ),
+                z.cocuklar.length ? h("ul", { class: "v2-soy-dal v2-soy-alt" }, z.cocuklar.map(uyeKarti)) : null,
               ),
-              z.cocuklar.length ? h("ul", { class: "v2-soy-dal v2-soy-alt" }, z.cocuklar.map(uyeKarti)) : null,
             ),
+            a.kardesler.map((u, i) => h("li", { class: "v2-soy-kol" }, h("ul", { class: "v2-soy-tek" }, uyeKarti(u, i)))),
           ),
-          a.kardesler.map((u, i) => h("li", { class: "v2-soy-kol" }, h("ul", { class: "v2-soy-tek" }, uyeKarti(u, i)))),
         ),
       ),
     ];
@@ -397,6 +400,8 @@ export function pencereKur(A, katman, B) {
     const iz = odakta ? [odakta.dataset.is, odakta.closest("[data-yuva]")?.dataset.yuva] : null;
     baslik.textContent = t.baslik(acik.veri);
     kutu.dataset.tur = acik.tur;
+    // Vakayiname okunan belgedir: gövdesi kâğıttır (tasarim/gece.css).
+    govde.classList.toggle("v2-kagit", acik.tur === "vakayiname");
     doldur(govde, t.icerik(acik.veri));
     govde.scrollTop = kaydirma;
     if (iz) {
@@ -413,8 +418,13 @@ export function pencereKur(A, katman, B) {
     govde.scrollTop = 0;
     ciz();
     B.degisti();
-    // Kişi penceresinin ilk düğmesi ipuçlu bir iştir: odak ona verilirse ipucu pencerenin üstüne açılır. Gövde odaklanır.
-    (tur === "kisi" ? govde : (odaklanabilirler(govde)[0] ?? govde)).focus();
+    // Kişi penceresinin ilk düğmesi ipuçlu bir iştir: odak ona verilirse ipucu pencerenin üstüne açılır. Vakayinamenin tek
+    // düğmesi yazının altında, soy ağacının kaydırma kabı notun altındadır: odak onlara verilirse pencere aşağı kayar.
+    // Üçünde gövde odaklanır.
+    (["kisi", "vakayiname", "soy"].includes(tur) ? govde : (odaklanabilirler(govde)[0] ?? govde)).focus();
+    // Soy ağacı dar ekrana sığmaz: kök (Bayezid) ortada açılır, iki yana kaydırılır.
+    const agac = govde.querySelector(".v2-soy-kap");
+    if (agac) agac.scrollLeft = (agac.scrollWidth - agac.clientWidth) / 2;
   }
 
   function kapat({ odak = true } = {}) {

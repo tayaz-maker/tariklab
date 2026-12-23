@@ -359,7 +359,8 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     document.documentElement.dataset.ekran = "secim";
     doldur(kok, s.kok);
     window.scrollTo(0, 0);
-    kok.querySelector("h1")?.focus?.();
+    // Her adımın kendi başlığı var; görünen adımınki odaklanır.
+    [...kok.querySelectorAll("h1")].find((x) => x.getClientRects().length)?.focus();
   }
 
   function oyunuKaldir() {
@@ -493,8 +494,10 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     // Üst çubuğun ve alt gezintinin boyu CSS'e: pencere ve çekmece bunların arasına oturur.
     const boyGozlem = new ResizeObserver(() => {
       const kokStil = document.documentElement.style;
-      kokStil.setProperty("--v2-ust-yukseklik", `${Math.ceil(ust.kok.getBoundingClientRect().height)}px`);
-      kokStil.setProperty("--v2-alt-yukseklik", `${Math.ceil(alt.getBoundingClientRect().height)}px`);
+      const [ustKutu, altKutu] = [ust.kok.getBoundingClientRect(), alt.getBoundingClientRect()];
+      kokStil.setProperty("--v2-ust-yukseklik", `${Math.ceil(ustKutu.height)}px`);
+      // Geniş ekranda Zaman Çarkı üst çubuğun sağındadır: ekranın altında şerit yoktur.
+      kokStil.setProperty("--v2-alt-yukseklik", `${altKutu.top < ustKutu.bottom - 1 ? 0 : Math.ceil(altKutu.height)}px`);
       // Çubukların boyu değişince pencere katmanı, onunla da açık pencere yer değiştirir (boyu değişmeden): balon
       // alanı eski yerinde kalıp pencereyi örtmesin diye yeniden ölçülür.
       bildir.yerlestir();
