@@ -6,6 +6,7 @@
  * id: [title, text, { choice: label }] for tr, en and pl.
  */
 import { dil } from "./dil.js?v=10";
+import { SIK } from "./metin-sik.js?v=10";
 
 const O = {
   criminal_hearing: [["Kavga dosyasında duruşma", "Hâkim dosyayı açtı. Şimdi kabul edersen karar bir hafta sonra çıkar. İtiraz edersen dosyaya bir kez daha bakılır, o da iki hafta sürer. İkinci kez ceza alan iki hafta içeride kalır.", { accept: "Karar verilsin", review: "İtiraz et, bir daha baksınlar" }], ["Hearing about the fight", "The judge has opened your file. Accept now and the ruling comes in a week. Object and they look at it once more, which takes two weeks. A second conviction means two weeks inside.", { accept: "Let them decide", review: "Object and ask for another look" }], ["Rozprawa w sprawie bójki", "Sędzia otworzył akta. Jeśli się zgodzisz, wyrok zapadnie za tydzień. Jeśli się odwołasz, sprawa zostanie sprawdzona jeszcze raz, co potrwa dwa tygodnie. Drugi wyrok skazujący oznacza dwa tygodnie w areszcie.", { accept: "Niech zapadnie wyrok", review: "Odwołaj się, niech sprawdzą ponownie" }]],
@@ -110,8 +111,19 @@ const Y = {
 };
 const SIRA = { tr: 0, en: 1, pl: 2 };
 /** [title, text, labels] in the language on screen, or null when the event file speaks for itself. */
-export const olayMetni = (id) => O[id]?.[SIRA[dil()]] || null;
+const HEPSI = { ...O, ...SIK };
+/** “…” instead of "…"; Polish opens low. */
+const tirnak = (text, polish) => String(text).replace(/"([^"]*)"/g, polish ? "„$1”" : "“$1”");
+const HAZIR = new Map();
+/** [title, text, { choice: label }]. `kacinci`: how many times this story was already told; the next telling follows. */
+export function olayMetni(id, kacinci = 0) {
+  const row = HEPSI[id]?.[SIRA[dil()]];
+  if (!row) return null;
+  const texts = Array.isArray(row[1]) ? row[1] : [row[1]], text = texts[kacinci % texts.length], key = `${dil()} ${id} ${kacinci % texts.length}`;
+  if (!HAZIR.has(key)) { const t = (value) => tirnak(value, dil() === "pl"); HAZIR.set(key, [t(row[0]), t(text), Object.fromEntries(Object.entries(row[2] || {}).map(([k, v]) => [k, t(v)]))]); }
+  return HAZIR.get(key);
+}
 export const yilMetni = (event) => Y[`${event.year}|${event.title}`]?.[SIRA[dil()]] || null;
-export const METIN_IDLERI = Object.keys(O);
+export const METIN_IDLERI = Object.keys(HEPSI);
 export const YIL_METINLERI = Object.keys(Y);
-export const tumMetin = { O, Y };
+export const tumMetin = { O: HEPSI, Y };

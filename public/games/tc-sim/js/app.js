@@ -1112,7 +1112,8 @@ function eventTitle(definition) {
   return gameplayText(phraseText(definition.title));
 }
 function eventBody(definition) {
-  const own = olayMetni(definition.id);
+  // A story that comes back is told another way the next time.
+  const own = olayMetni(definition.id, state.events.history.filter((entry) => entry.eventId === definition.id).length);
   if (own) return withMoney(own[1]);
   if (window.tlabI18n?.contentLang?.() === "en" && definition.en?.text) return definition.en.text;
   return gameplayText(phraseText(definition.text));
