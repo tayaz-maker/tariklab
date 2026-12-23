@@ -2,10 +2,11 @@
 // keyboard, an order, years, saves, a broken save, and the game without network.
 // No request interception, no fake storage. HANEDANIAN_SOAK_MS adds a long run.
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
 import { decodeSave, encodeSave } from "../public/games/hanedanian/save.js";
+import { createGame, PLAYER } from "../public/games/hanedanian/engine.js";
 import { runCampaign } from "./hanedanian-campaign-probe.mjs";
 import { GAME, SAVE_DB, JOURNAL, ready, drawn, settle, startHouse, resume, exportState, manualSave, importText, placeOf, tapPlace, endYear, layout, targets } from "./hanedanian-page.mjs";
 
@@ -304,8 +305,134 @@ try {
     assert.equal((await exportState(page)).year, saved.year);
     await layout(page, "offline: back online");
     await shot("offline");
+    // The pictures are drawn on the device, so they need no network either.
+    await context.setOffline(true);
+    await importText(page, encodeSave(runCampaign("TL-FILM-2", { policy: "council" }).state));
+    await page.locator('#dialog [data-action="share"]').click();
+    await page.locator("#dialog.sharing .picture img").waitFor();
+    await page.locator('#dialog [data-kind="film"]').click();
+    await page.locator('#dialog.sharing .picture img[height="600"]').waitFor({ timeout: 90000 });
     results.push({ label: "offline, saves and recovery", passed: true });
     await context.close();
+  }
+
+  /* ---- scenes: short, over a screen that is already final, and never in the way ---- */
+  {
+    // A strong house with an old ruler, able to win a march and to call the Kurultai.
+    const stage = () => {
+      const s = createGame({ seed: "TL-SCENES-2", difficulty: "easy", founder: "akinci" });
+      s.pending = [];
+      Object.assign(s.houses[PLAYER], { gold: 4000, men: 4000, prestige: 300 });
+      for (const il of s.ils) if (!il.owner) Object.assign(il, { owner: PLAYER, order: 95 });
+      return s;
+    };
+    const watch = () =>
+      page.evaluate(() => {
+        const map = window.hanedanianMap,
+          draw = map.drawStatic;
+        window.scene = { full: 0, moved: new Set() };
+        map.drawStatic = function (...sheet) {
+          window.scene.full++;
+          return draw.apply(this, sheet);
+        };
+        const look = () => {
+          for (const a of document.getAnimations()) for (const frame of a.effect.getKeyframes()) for (const name of Object.keys(frame)) window.scene.moved.add(name);
+          window.scene.raf = requestAnimationFrame(look);
+        };
+        look();
+      });
+    const seen = () => page.evaluate(() => ({ full: window.scene.full, moved: [...window.scene.moved].filter((n) => !["offset", "easing", "composite", "computedOffset", "transform", "opacity", "visibility"].includes(n)) }));
+    const running = () => page.evaluate(() => ({ scenes: document.getAnimations().filter((a) => a.playState === "running" && a.effect.getComputedTiming().iterations !== Infinity && a.effect.getComputedTiming().duration > 20).length + document.querySelector("#motion").children.length, map: !!(window.hanedanianMap.next || window.hanedanianMap.change || window.hanedanianMap.ballot || window.hanedanianMap.marches.length), waiting: document.body.classList.contains("turning") }));
+    for (const still of [false, true]) {
+      const context = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: still ? "reduce" : "no-preference" });
+      const load = async (state) => {
+        await page.goto(origin + GAME + "index.html");
+        await ready(page);
+        await importText(page, encodeSave(state));
+        await drawn(page);
+        await page.waitForTimeout(300);
+        await watch();
+      };
+      /** A touch on the open sea, far from every button. */
+      const touch = () => page.touchscreen.tap(12, 420);
+      const over = async (what, windowOpens) => {
+        if (still) {
+          assert.deepEqual(await running(), { scenes: 0, map: false, waiting: false }, `${what}: something moves although motion is reduced`);
+          assert.equal(await page.locator("#dialog").evaluate((n) => n.open), windowOpens, `${what}: the window opens at once`);
+          return;
+        }
+        assert.ok((await running()).waiting, `${what}: no scene`);
+        await page.waitForTimeout(260);
+        assert.ok((await running()).scenes + (await running()).map > 0, `${what}: nothing moves`);
+        const cost = await seen();
+        assert.deepEqual(cost.moved, [], `${what}: moves something a slow phone cannot keep up with`);
+        assert.ok(cost.full <= 3, `${what}: the whole country is painted ${cost.full} times`);
+        await touch();
+        assert.deepEqual(await running(), { scenes: 0, map: false, waiting: false }, `${what}: a touch does not end the scene`);
+        assert.equal(await page.locator("#dialog").evaluate((n) => n.open), windowOpens, `${what}: the waiting window`);
+      };
+
+      // A march, and the colour that runs over the province it wins.
+      await load(stage());
+      await page.locator('#hand [data-action="person"]').first().click();
+      await page.locator('#panel [data-action="job"][data-job="war"]').click();
+      const goal = await page.evaluate(() => [...window.hanedanianMap.view.tags].map(([id, tag]) => [id, Number(tag.text.replace(/\D/g, ""))]).sort((a, b) => b[1] - a[1])[0][0]),
+        lord = (id) => page.evaluate((n) => window.hanedanianMap.view.ils[n].owner, id);
+      await page.evaluate((id) => window.hanedanianMap.onSelect(id), goal);
+      const foe = await lord(goal);
+      await page.waitForTimeout(500);
+      await page.evaluate(() => (window.scene.full = 0));
+      await page.locator('#dialog [data-action="confirm"]').click();
+      if (!still) assert.equal(await lord(goal), foe, "the old borders stand while the host is on the road");
+      await over("march", true);
+      assert.equal(await lord(goal), PLAYER, "the province is ours");
+      if (!still) await shot("scene-march");
+
+      // The old ruler dies: a card fades, the crown changes heads, then the window of the new ruler.
+      const old = stage();
+      old.people[old.houses[PLAYER].ruler].born = old.year - 118;
+      await load(old);
+      const before = await page.locator("#hand .card").first().getAttribute("data-id");
+      await page.locator("#end-year").click();
+      if (!still) {
+        await page.locator("#motion .ghost").waitFor({ state: "attached" });
+        await page.locator("#motion .flying").waitFor({ state: "attached" });
+        await page.waitForTimeout(140);
+        await shot("scene-crown");
+      }
+      assert.notEqual(await page.locator("#hand .card").first().getAttribute("data-id"), before, "the hand already shows the new ruler");
+      await over("succession", true);
+
+      // The Kurultai: every vote travels to the tent.
+      await load(stage());
+      await page.locator('#topbar [data-action="draft"][data-type="call"]').click();
+      await page.locator('#dialog [data-action="confirm"]').click();
+      if (!still) {
+        const tokens = await page.evaluate(() => window.hanedanianMap.ballot.row.reduce((n, token) => n + token.n, 0));
+        assert.ok(tokens >= 28, `${tokens} votes travel`);
+      }
+      await over("Kurultai", false);
+      if (!still) {
+        // Nobody waits: three years follow one another as fast as a finger taps.
+        const quiet = createGame({ seed: "TL-FAST", difficulty: "easy" });
+        await load(quiet);
+        await settle(page);
+        const box = await page.locator("#end-year").boundingBox(),
+          years = () => page.locator("#topbar .date b").innerText().then(parseFloat),
+          open = () => page.locator("#dialog").evaluate((n) => n.open),
+          first = await years();
+        for (let i = 0; i < 12 && (await years()) < first + 3; i++) {
+          if (await open()) await settle(page);
+          const was = await years();
+          await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+          // Either the year went by or a window that was due is open now; the finger pressed nothing in it.
+          if (!(await open())) assert.equal(await years(), was + 1, "a tap was swallowed by a scene");
+        }
+        assert.ok((await years()) >= first + 3);
+      }
+      results.push({ label: still ? "reduced motion: no scenes" : "scenes", passed: true });
+      await context.close();
+    }
   }
 
   /* ---- a finished century still opens, and its ending can be read ---- */
@@ -320,6 +447,167 @@ try {
     await check("saga of a century", true);
     results.push({ label: "ending", passed: true });
     await context.close();
+  }
+
+  /* ---- the pictures of a finished campaign: drawn and loaded only when somebody asks ---- */
+  {
+    const made = async () => {
+      await page.locator("#dialog.sharing .picture img").waitFor({ timeout: 90000 });
+      return page.evaluate(async () => {
+        const img = document.querySelector("#dialog .picture img");
+        await img.decode();
+        const bytes = new Uint8Array(await (await fetch(img.src)).arrayBuffer());
+        let text = "";
+        for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+        return { size: [img.naturalWidth, img.naturalHeight], data: btoa(text) };
+      });
+    };
+    const isCard = ({ size, data }, name) => {
+      const bytes = Buffer.from(data, "base64");
+      writeFileSync(`${out}/card-${name}.png`, bytes);
+      assert.deepEqual(size, [1080, 1350]);
+      assert.equal(bytes.subarray(1, 4).toString(), "PNG");
+      assert.ok(bytes.length < 3e6, `${bytes.length} bytes`);
+    };
+    /** Read by the browser's own decoder: every year, then the end, over and over. */
+    const isFilm = async ({ size, data }, name, state) => {
+      const bytes = Buffer.from(data, "base64");
+      writeFileSync(`${out}/film-${name}.gif`, bytes);
+      assert.equal(bytes.subarray(0, 6).toString(), "GIF89a");
+      assert.ok(bytes.length <= 2e6, `the film weighs ${bytes.length} bytes`);
+      assert.equal(size[0] / size[1], 0.8);
+      const track = await page.evaluate(async (text) => {
+        const decoder = new ImageDecoder({ type: "image/gif", data: Uint8Array.from(atob(text), (c) => c.charCodeAt(0)) });
+        await decoder.tracks.ready;
+        await decoder.completed;
+        const { frameCount, repetitionCount } = decoder.tracks.selectedTrack;
+        const seen = [],
+          sheet = new OffscreenCanvas(48, 60),
+          pen = sheet.getContext("2d", { willReadFrequently: true });
+        let time = 0;
+        for (let i = 0; i < frameCount; i++) {
+          const { image } = await decoder.decode({ frameIndex: i });
+          time += image.duration / 1000;
+          pen.drawImage(image, 0, 0, 48, 60);
+          // The country in the middle of the picture.
+          seen.push(Array.from(pen.getImageData(0, 6, 48, 40).data).join());
+          image.close();
+        }
+        return { frameCount, loops: repetitionCount === Infinity, time, maps: new Set(seen).size };
+      }, data);
+      assert.equal(track.frameCount, state.history.filter((h) => h.o && h.y <= state.result.year).length + 1, "a picture for every year and one for the end");
+      assert.ok(track.loops);
+      assert.ok(track.time > 8000 && track.time < 32000, `${track.time} ms`);
+      assert.ok(track.maps > track.frameCount / 5, `the map changes only ${track.maps} times`);
+    };
+    const finished = async (options, state) => {
+      const context = await open(options),
+        asked = [];
+      page.on("request", (r) => asked.push(new URL(r.url(), origin).pathname.split("/").pop()));
+      await importText(page, encodeSave(state));
+      await page.locator("#dialog.finale").waitFor();
+      assert.ok(!asked.some((name) => /share\.js|gifenc/.test(name)), "nothing is loaded before somebody asks");
+      return { context, asked };
+    };
+    const won = runCampaign("TL-FILM-1", { policy: "council" }).state,
+      lost = runCampaign("TL-FILM-3", { policy: "human" }).state;
+    assert.deepEqual([won.result.type, lost.result.type], ["win", "loss"]);
+
+    // On a phone: the share menu.
+    {
+      const { context, asked } = await finished({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true }, won);
+      await page.evaluate(() => {
+        window.sent = [];
+        navigator.canShare = ({ files }) => files.length === 1 && files[0] instanceof File;
+        navigator.share = async ({ files, title, text }) => {
+          if (window.refuse) throw new DOMException("no", window.refuse);
+          window.sent.push({ name: files[0].name, type: files[0].type, size: files[0].size, title, text });
+        };
+      });
+      await page.locator('#dialog [data-action="share"]').click();
+      isCard(await made(), "win");
+      await check("card", true);
+      await shot("share-card");
+      assert.ok(!asked.some((name) => name.includes("gifenc")), "the card needs no encoder");
+      assert.equal(await page.locator("#dialog .dialog-foot .primary").getAttribute("data-action"), "share-send", "on a phone the share menu comes first");
+      await page.locator('#dialog [data-action="share-send"]').click();
+      // Left in the middle, the film is given up; asked for again, it is made.
+      await page.locator('#dialog [data-kind="film"]').click();
+      await page.locator("#share-progress").waitFor();
+      await shot("share-making");
+      await page.locator("#dialog-close").click();
+      await page.locator("#dialog.finale").waitFor();
+      await page.locator('#dialog [data-action="share"]').click();
+      await page.locator('#dialog [data-kind="film"]').click();
+      await isFilm(await made(), "win", won);
+      await check("film", true);
+      await shot("share-film");
+      assert.equal(asked.filter((name) => name.includes("gifenc")).length, 1);
+      await page.locator('#dialog [data-action="share-send"]').click();
+      const sent = await page.evaluate(() => window.sent);
+      assert.deepEqual(sent.map((f) => [f.name, f.type]), [["hanedanian-yazhan-kart.png", "image/png"], ["hanedanian-yazhan-100-yil.gif", "image/gif"]]);
+      for (const f of sent) assert.ok(f.size > 1e5 && f.text.includes("/oyna/hanedanian") && f.text.includes("TL-FILM-1"), f.text);
+      // Closing the menu is an answer; a menu that refuses the file is not.
+      let saved = 0;
+      page.on("download", () => saved++);
+      await page.evaluate(() => (window.refuse = "AbortError"));
+      await page.locator('#dialog [data-action="share-send"]').click();
+      await page.waitForTimeout(300);
+      assert.equal(saved, 0);
+      await page.evaluate(() => (window.refuse = "NotAllowedError"));
+      const [file] = await Promise.all([page.waitForEvent("download"), page.locator('#dialog [data-action="share-send"]').click()]);
+      assert.equal(file.suggestedFilename(), "hanedanian-yazhan-100-yil.gif");
+      results.push({ label: "pictures on a phone", passed: true });
+      await context.close();
+    }
+
+    // At a desk: a file.
+    {
+      const { context } = await finished({ viewport: { width: 1280, height: 800 }, acceptDownloads: true }, lost);
+      await page.locator('#dialog [data-action="share"]').click();
+      const card = await made();
+      isCard(card, "loss");
+      await check("card at a desk", false);
+      assert.equal(await page.locator('#dialog [data-action="share-send"]').count(), 0, "no share menu, no button for it");
+      const save = async () => {
+        const [file] = await Promise.all([page.waitForEvent("download"), page.locator('#dialog [data-action="share-save"]').click()]);
+        return [file.suggestedFilename(), readFileSync(await file.path()).toString("base64")];
+      };
+      assert.deepEqual(await save(), ["hanedanian-yazhan-kart.png", card.data]);
+      await page.locator('#dialog [data-kind="film"]').click();
+      const film = await made();
+      await isFilm(film, "loss", lost);
+      assert.deepEqual(await save(), ["hanedanian-yazhan-100-yil.gif", film.data]);
+      // The words on the pictures follow the language.
+      await page.evaluate(() => {
+        localStorage.setItem("tariklab.language", "en");
+        window.dispatchEvent(new CustomEvent("tlab-language"));
+      });
+      assert.equal(await page.locator("#dialog-title").innerText(), "Share your story");
+      const english = await made();
+      assert.notEqual(english.data, film.data, "the film speaks the new language");
+      await isFilm(english, "loss-en", lost);
+      results.push({ label: "pictures at a desk", passed: true });
+      await context.close();
+    }
+
+    // A campaign that ended before the years were on record has a card and says why there is no film.
+    {
+      const old = JSON.parse(JSON.stringify(won));
+      for (const row of old.history) {
+        delete row.o;
+        delete row.r;
+      }
+      const { context, asked } = await finished({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, old);
+      await page.locator('#dialog [data-action="share"]').click();
+      isCard(await made(), "older");
+      await page.locator('#dialog [data-kind="film"]').click();
+      await page.locator("#dialog .picture > p:only-child").waitFor();
+      assert.ok(await page.locator('#dialog [data-action="share-save"]').isDisabled());
+      assert.ok(!asked.some((name) => name.includes("gifenc")));
+      results.push({ label: "pictures of an older save", passed: true });
+      await context.close();
+    }
   }
 
   /* ---- a long sitting ---- */

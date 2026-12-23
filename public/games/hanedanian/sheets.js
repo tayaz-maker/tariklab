@@ -225,19 +225,58 @@ export function battleSheet(s, r) {
 }
 
 /* ---- the end ---- */
-export function endSheet(s, view = {}) {
+/** Everybody who led the house, in order, with the years of each. */
+export function reignsOf(s) {
+  const all = Object.values(s.people).filter((p) => p.crowned !== undefined && (p.house === PLAYER || p.at === "gone")).sort((a, b) => a.crowned - b.crowned);
+  return all.map((p, i) => ({ p, from: Math.max(1, p.crowned), to: Math.min(p.died || Infinity, all[i + 1]?.crowned ?? Infinity, s.result?.year ?? s.year) }));
+}
+/** How the story ended, in words: for the last window and for the pictures. */
+export function endWords(s) {
   const r = s.result,
     win = r.type === "win",
     own = s.houses[PLAYER],
     ruler = person(s, own.ruler) || Object.values(s.people).filter((p) => p.house === PLAYER && p.crowned !== undefined).sort((a, b) => b.crowned - a.crowned)[0],
-    key = r.how[0].toUpperCase() + r.how.slice(1),
-    other = r.house ? s.houses[r.house].name : "";
-  const rulers = Object.values(s.people).filter((p) => p.crowned !== undefined && (p.house === PLAYER || p.at === "gone")).sort((a, b) => a.crowned - b.crowned);
+    key = r.how[0].toUpperCase() + r.how.slice(1);
+  return { win, ruler, title: t(`finish.${win ? "win" : "loss"}${key}`), line: t(`finish.${win ? "d" : "l"}${key}`, { who: ruler?.name || "", house: own.name, other: r.house ? s.houses[r.house].name : "" }) };
+}
+export function endSheet(s, view = {}) {
+  const r = s.result,
+    { win, ruler, title, line } = endWords(s),
+    own = s.houses[PLAYER];
   const fact = (sign, label, value) => `<div class="stat">${icon(sign, 18)}<span class="stat-label">${label}</span><b>${value}</b></div>`;
   return {
-    title: t(`finish.${win ? "win" : "loss"}${key}`),
+    title,
     kind: `finale ${win ? "good" : "bad"}`,
-    body: `${sceneSVG(win ? "win" : "loss", { me: own, h: r.house ? s.houses[r.house] : null, people: ruler ? [face(s, ruler, { size: 160, plain: true })] : [] })}<div class="story"><p class="outcome">${tx(`finish.${win ? "d" : "l"}${key}`, { who: ruler?.name || "", house: own.name, other })}</p><div class="stats six">${fact("votes", tx("finish.votes"), r.votes)}${fact("year", tx("finish.year"), r.year)}${fact("heir", tx("finish.rulers"), s.stats.rulers)}${fact("baby", tx("finish.births"), s.stats.births)}${fact("realm", tx("finish.taken"), s.stats.taken)}${fact("envoy", tx("finish.orders"), s.stats.orders)}</div><h3 class="rule">${tx("family.rulers")}</h3><ul class="rulers">${rulers.map((p) => `<li>${face(s, p, { size: 58 })}<b>${esc(p.epithet ? epithetName(p) : p.name)}</b><small>${Math.max(1, p.crowned)}–${p.died || (p.id === own.ruler ? r.year : "?")}</small></li>`).join("")}</ul>${s.history.length > 2 ? `<h3 class="rule">${tx("houses.chart")}</h3>${votesChart(s, view)}` : ""}</div><footer class="dialog-foot wrap"><button type="button" data-action="board" data-board="saga" data-key="end-saga">${icon("saga", 18)}${tx("finish.read")}</button><button type="button" data-action="peek" data-key="end-map">${icon("realm", 18)}${tx("finish.map")}</button>${win ? `<button type="button" data-action="do" data-type="stay" data-key="stay">${tx("finish.stay")}</button>` : ""}<button type="button" class="primary" data-action="new" data-key="end-new">${tx("finish.again")}</button></footer>`,
+    body: `${sceneSVG(win ? "win" : "loss", { me: own, h: r.house ? s.houses[r.house] : null, people: ruler ? [face(s, ruler, { size: 160, plain: true })] : [] })}<div class="story"><p class="outcome">${esc(line)}</p><div class="stats six">${fact("votes", tx("finish.votes"), r.votes)}${fact("year", tx("finish.year"), r.year)}${fact("heir", tx("finish.rulers"), s.stats.rulers)}${fact("baby", tx("finish.births"), s.stats.births)}${fact("realm", tx("finish.taken"), s.stats.taken)}${fact("envoy", tx("finish.orders"), s.stats.orders)}</div><button type="button" class="command" data-action="share" data-key="share">${icon("share", 24)}<span class="command-text"><b>${tx("share.open")}</b><small>${tx("share.openHint")}</small></span></button><h3 class="rule">${tx("family.rulers")}</h3><ul class="rulers">${reignsOf(s).map(({ p, from, to }) => `<li>${face(s, p, { size: 58 })}<b>${esc(p.epithet ? epithetName(p) : p.name)}</b><small>${from}–${to}</small></li>`).join("")}</ul>${s.history.length > 2 ? `<h3 class="rule">${tx("houses.chart")}</h3>${votesChart(s, view)}` : ""}</div><footer class="dialog-foot wrap"><button type="button" data-action="board" data-board="saga" data-key="end-saga">${icon("saga", 18)}${tx("finish.read")}</button><button type="button" data-action="peek" data-key="end-map">${icon("realm", 18)}${tx("finish.map")}</button>${win ? `<button type="button" data-action="do" data-type="stay" data-key="stay">${tx("finish.stay")}</button>` : ""}<button type="button" class="primary" data-action="new" data-key="end-new">${tx("finish.again")}</button></footer>`,
+  };
+}
+
+/**
+ * The window of the pictures. picture: { url, w, h } or { progress } or { failed }; none: this save has no map of
+ * the years; from: the first year on record; canSend: the device has a share menu that takes this file.
+ */
+export function shareSheet({ kind, picture = null, none = false, from = 1, canSend = false, touch = false }) {
+  const ready = !!picture?.url,
+    tab = (key, sign) => `<button type="button" class="tabline" data-action="share-kind" data-kind="${key}" data-key="kind-${key}" aria-pressed="${key === kind}">${icon(sign, 20)}<span>${tx(`share.${key}`)}</span></button>`;
+  const inside = none
+    ? `<p>${tx("share.none")}</p>`
+    : ready
+      ? `<img src="${esc(picture.url)}" alt="${tx(`share.${kind}Alt`)}" width="${picture.w}" height="${picture.h}"/>`
+      : picture?.failed
+        ? `<p role="alert">${tx("share.failed")}</p><button type="button" class="small" data-action="share-again" data-key="share-again">${tx("share.again")}</button>`
+        : `<p role="status">${tx("share.making")}</p><progress id="share-progress" max="1" value="${picture?.progress || 0}" aria-label="${tx("share.making")}"></progress>`;
+  // The hint keeps its place while the picture is drawn, so the window does not jump.
+  const late = kind === "film" && !none && from > 1 ? `<p class="soft">${tx("share.late", { year: from })}</p>` : "",
+    hold = touch && !none ? `<p class="soft${ready ? "" : " later"}">${tx("share.hold")}</p>` : "";
+  // The likelier button is the strong one: the share menu on a phone, the file at a desk.
+  const first = canSend && touch ? "send" : "save",
+    button = (name, action, sign) => `<button type="button"${name === first ? ' class="primary"' : ""} data-action="share-${action}" data-key="share-${action}"${ready ? "" : " disabled"}>${icon(sign, 18)}${tx(`share.${name}`)}</button>`,
+    save = button("save", "save", "down"),
+    send = canSend ? button("send", "send", "share") : "";
+  return {
+    title: t("share.title"),
+    kind: "sharing",
+    body: `<div class="kindrow">${tab("card", "saga")}${tab("film", "realm")}</div><figure class="picture">${inside}</figure>${late}${hold}<footer class="dialog-foot">${first === "send" ? save + send : send + save}</footer>`,
   };
 }
 

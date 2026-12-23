@@ -143,6 +143,17 @@ try {
     await open(ending);
     await page.locator("#dialog.finale").waitFor();
     await look("ending");
+    // The window with the pictures: while it draws, and with the card in it, whole and not wider than the window.
+    await page.locator('#dialog [data-action="share"]').click();
+    await page.locator("#dialog.sharing .picture img").waitFor();
+    await look("card");
+    const shown = await page.evaluate(() => {
+      const img = document.querySelector("#dialog .picture img").getBoundingClientRect(),
+        box = document.querySelector("#dialog .picture").getBoundingClientRect();
+      return { inside: img.left >= box.left - 0.5 && img.right <= box.right + 0.5 && img.top >= box.top - 0.5 && img.bottom <= box.bottom + 0.5, ratio: img.width / img.height, height: img.height };
+    });
+    assert.ok(shown.inside && Math.abs(shown.ratio - 0.8) < 0.01 && shown.height > 110, `${width}x${height}: ${JSON.stringify(shown)}`);
+    await page.screenshot({ path: `${out}/card-${width}x${height}.png` });
     await context.close();
   }
   assert.deepEqual(errors, []);

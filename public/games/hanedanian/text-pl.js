@@ -296,6 +296,14 @@ export default {
     votes: "Głosy", year: "Rok", rulers: "Głowy rodu", births: "Narodziny", taken: "Zdobyte prowincje", orders: "Wydane rozkazy", stay: "Rządź dalej", again: "Załóż nowy ród", read: "Czytaj sagę", map: "Spójrz na mapę",
   },
 
+  /* ---- dzielenie się historią ---- */
+  share: {
+    open: "Pokaż swoją historię", openHint: "Karta albo mapa stu lat w ruchu (GIF)", title: "Pokaż swoją historię", card: "Karta", film: "Film o stu latach", filmTitle: "Sto lat mojego rodu",
+    cardAlt: "Karta kampanii: ostatnia mapa, zakończenie i głowy rodu", filmAlt: "Krótki film, w którym mapa rok po roku zmienia kolory", making: "Rysuję…", failed: "Nie udało się narysować obrazka.", again: "Spróbuj ponownie",
+    send: "Udostępnij", save: "Pobierz", hold: "Obrazek zapiszesz też, przytrzymując go palcem.", late: "Ten zapis przechowuje mapę od {year}. roku i tam zaczyna się film.", none: "Ta kampania skończyła się, zanim zaczęto zapisywać mapy kolejnych lat. Filmu nie ma, ale jest karta.",
+    try: "Spróbuj w tym samym kraju: {code}", score: "głosy: {votes} · prowincje: {ils}", sum: "Ród {house}, rok {year}",
+  },
+
   /* ---- menu ---- */
   menu: {
     title: "Menu", save: "Zapisz", saved: "Zapisano.", saving: "Zapisuję", autosaved: "Zapisano", unsaved: "Nie zapisano", load: "Zapisy", export: "Eksportuj zapis", import: "Importuj zapis", fresh: "Załóż nowy ród", help: "Jak grać", home: "Powrót do gier", resume: "Wróć do gry",

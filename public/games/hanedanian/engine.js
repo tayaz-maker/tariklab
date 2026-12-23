@@ -6,7 +6,7 @@ import { HOUSE_COLORS, TAMGAS } from "./tamga.js";
 import { SCHEMA_VERSION, LAST_YEAR, SKILLS, RIVALS, FOUNDERS, DIFFICULTY, BIRTH_TRAITS, TRAITS, BUILDINGS, TRADITIONS, ARCHETYPES, CALL_YEARS, RANKS } from "./rules.js";
 import {
   PLAYER, NEEDED_VOTES, TOTAL_VOTES, rand, chance, int, pick, clamp, land, ilsOf, person, ageOf, isAdult, householdOf, skill, bestSkill, livingHouses, rivals, neighboursOf, orderGoals, looseIls, ledger,
-  prestigeGain, menGrowth, menCap, bond, setBond, addScore, bound, tally, standings, ownVotes, news, chronicle, gainGold, gainMen, gainPrestige, shield, placeOf,
+  prestigeGain, menGrowth, menCap, bond, setBond, addScore, bound, tally, standings, ownVotes, news, chronicle, gainGold, gainMen, gainPrestige, shield, placeOf, landRow,
 } from "./state.js";
 import { addPerson, childYears, wed, peopleYear, heirOf, heirsInLine, canMarry, matchesFor, closeness } from "./people.js";
 import { transfer } from "./war.js";
@@ -88,7 +88,8 @@ export function createGame({ seed = "TL-YAZHISAR", name = "Yazhan", founder = "a
 
 function remember(s) {
   const { totals } = tally(s);
-  s.history.push({ y: s.year, v: totals });
+  // v: votes, o: who owns which province, r: who rules our house. Saves from before December 23 have rows with votes only.
+  s.history.push({ y: s.year, v: totals, o: landRow(s), r: s.houses[PLAYER].ruler });
 }
 
 /* ---- the turn of the year ---- */
@@ -442,6 +443,7 @@ export function validateState(s) {
     need(Array.isArray(s.traditions) && s.traditions.every((t) => Object.hasOwn(TRADITIONS, t)), "traditions");
     need(Array.isArray(s.pending) && s.pending.length <= 8 && s.pending.every((e) => Object.hasOwn(EVENTS, e.id) && e.ctx && typeof e.ctx === "object"), "pending");
     for (const list of ["news", "saga", "battles", "history"]) need(Array.isArray(s[list]) && s[list].length <= 5200, list);
+    for (const h of s.history) need(num(h.y, 1, s.year) && (h.o === undefined || (typeof h.o === "string" && /^[.0-9a-zA-Z]+$/.test(h.o) && h.o.length === IL_COUNT)) && (!h.r || Object.hasOwn(people, h.r)), "history row");
     for (const row of [...s.news, ...s.saga]) need(str(row.key, 60) && row.params && Object.values(row.params).every((v) => v === undefined || v === null || typeof v === "number" || (typeof v === "string" && v.length <= 60)), "story");
     need(s.call === null || (Object.hasOwn(houses, s.call.by) && num(s.call.ends, 1, 5000)), "call");
     need(s.result === null || ["win", "loss"].includes(s.result.type), "result");

@@ -2423,6 +2423,26 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `hanedanian-ui.test.mjs` (rules), `hanedanian-browser.mjs` (a real tap: nothing stays lit, a trembling finger still picks the province). Only a phone can confirm the grey flash, the long press and the feel of the press.
 - Native follow-up: no.
 
+## 2026-12-23 — HANEDANIAN: five short scenes
+
+- **What:** the year that passes (light goes over the country, the year is named), a province that changes hands (the new colour spreads from the side it was taken from to its town), a death (the card loses its colour and sinks, the family closes the gap), a crown that leaves the old head and lands on the new one, and the Kurultai (every vote travels to the Altın Otağ and is counted).
+- **Nobody waits:** the screen is final the moment a button is pressed and the scene plays over it; only the next window waits for the end. Any touch or key ends the scene and still does its work. If a window was due, that same touch presses nothing in it.
+- **Cost:** no library. On the page only `transform` and `opacity` move; on the map the new country is painted once, off screen, and uncovered. At a processor four times slower the middle frame stays at 16.7 ms.
+- **Reduced motion:** no scene at all, windows open at once.
+- **Unchanged:** rules, texts, saves. The old year banner is gone.
+- **Proof:** `hanedanian-ui.test.mjs` (kinds of movement), `hanedanian-browser.mjs` (each scene moves, costs at most three paintings of the map, ends at a touch; fast taps on "End the year" lose nothing; reduced motion).
+- Native follow-up: no.
+
+## 2026-12-23 — HANEDANIAN: a card and a film of the finished campaign
+
+- **What:** the last window opens "Share your story": a card (1080×1350 PNG: last map, ending, votes and provinces, every ruler with the years of the reign, the map code) and "A hundred years of my house" (480×600 GIF: one picture a year with that year's borders, the year, the ruler and a bar of votes that fills towards the crown; the last picture is the ending). For a win and for every way to lose.
+- **Out:** share menu where the device takes the file, download everywhere; a share menu that refuses the file ends in a download. Drawn on the device, nothing is uploaded, works offline.
+- **Save:** each yearly row of `history` now also keeps the owners (`o`, one letter per province) and the ruler (`r`); about 5 KB in a hundred years. Schema 2 stays: older rows remain valid, a film starts at the first year on record, and a campaign that ended before the record has a card and says why it has no film.
+- **Weight:** `share.js` and `gifenc-1.0.3.esm.js` are requested only when somebody asks; the installed copy keeps them for offline play. Films measured between 0.2 and 0.8 MB; above 2 MB the film would shrink.
+- **Third party:** gifenc 1.0.3 (MIT, Matt DesLauriers), unmodified, SHA-256 pinned in `hanedanian-ui.test.mjs`, licence beside it. Register row A051.
+- **Proof:** `hanedanian-share.test.mjs`, `hanedanian-browser.mjs` (card and film read by the browser's own decoder; share menu, refused menu, download, older save, offline, language), looked at in Chromium, WebKit and Firefox.
+- Native follow-up: no.
+
 ## 2026-12-22 — ADDICTED source added to the repository
 
 - **What:** the game source, build script, simulator, tests and audit tools now live in `src/games/addicted/`. Until now only the built file `public/games/addicted/index.html` was here.
