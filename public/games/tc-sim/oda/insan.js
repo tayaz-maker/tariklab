@@ -80,7 +80,7 @@ function build(T, material, look) {
       b.ball("ten", skin, 0.031, [x * 0.12 * (look.genis ? 1.04 : 1), 0.135, -0.006], { w: 14, h: 10, scale: [0.42, 1, 0.72], ...J0 }); b.ball("ten", tint(skin, 0.82), 0.017, [x * 0.127 * (look.genis ? 1.04 : 1), 0.136, 0.004], { w: 10, h: 7, scale: [0.42, 1, 0.7], ...J0 });
       if (woman && !child) b.ball("isik", 0xe9c46a, 0.0052, [x * 0.122, 0.1, 0.006], { w: 8, h: 6, ...J0 });
     }
-    { const egri = look.ruh === "gergin" ? 0.0004 : look.ruh === "dusuk" ? -0.0056 : 0.0062, my = look.ruh === "dusuk" ? -0.064 : -0.068, W = woman ? 0.022 : 0.026, M = [-1, -0.5, 0, 0.5, 1].map((u) => [u * W, C[1] + my + egri * u * u, on(u * W, my + egri * u * u) + 0.0004]); if (look.biyik) { const c = look.biyik === true ? hair : look.biyik; for (const x of [-1, 1]) b.ball("sac", c, 0.022, [x * 0.016, C[1] - 0.052, on(0.016, -0.052) + 0.002], { w: 12, h: 8, scale: [1.25, 0.5, 0.5], rot: [0, x * 0.3, x * -0.22], ...J0 }); } b.bar("ten", woman ? 0xb8443f : 0x8f4a3e, M, woman ? 0.0044 : 0.0028, { sides: 6 }); if (woman) b.bar("ten", 0xc65a52, M.slice(1, 4).map(([x, y, z]) => [x, y - 0.0045, z]), 0.0036, { sides: 6 }); }
+    { const egri = look.ruh === "gergin" ? 0.0004 : look.ruh === "dusuk" ? -0.0056 : 0.0062, my = look.ruh === "dusuk" ? -0.064 : -0.068, W = woman ? 0.022 : 0.026, M = [-1, -0.5, 0, 0.5, 1].map((u) => [u * W, C[1] + my + egri * u * u, on(u * W, my + egri * u * u) + 0.0004]); if (look.biyik || look.sakal) { const c = !look.biyik || look.biyik === true ? hair : look.biyik; for (const x of [-1, 1]) b.ball("sac", c, 0.022, [x * 0.016, C[1] - 0.052, on(0.016, -0.052) + 0.002], { w: 12, h: 8, scale: [1.25, 0.5, 0.5], rot: [0, x * 0.3, x * -0.22], ...J0 }); } b.bar("ten", woman ? 0xb8443f : 0x8f4a3e, M, woman ? 0.0044 : 0.0028, { sides: 6 }); if (woman) b.bar("ten", 0xc65a52, M.slice(1, 4).map(([x, y, z]) => [x, y - 0.0045, z]), 0.0036, { sides: 6 }); }
     const over = (k, extra = 0, groove = 0, sweep = 0) => (dx, dy, dz, t) => {
       // `sweep` lifts the front and combs it to one side; the grooves follow the comb.
       const q = face(dx, dy, Math.min(dz, 0.5)), comb = ramp(0.25, 0.8, dy) * ramp(-0.35, 0.55, dz), side = 0.62 + 0.55 * dx, g = 1 + groove * Math.sin(t * 15 + dx * 13 * comb + dy * 7) * (0.5 + comb), up = sweep * comb * side;
@@ -88,7 +88,7 @@ function build(T, material, look) {
     };
     const line = (front, back, side) => (t) => { const f = Math.max(0, Math.sin(t)), r = Math.max(0, -Math.sin(t)), c = Math.abs(Math.cos(t)); return Math.PI * (front * f ** 1.6 + back * r ** 1.2 + side * c ** 2.2) / Math.max(0.001, f ** 1.6 + r ** 1.2 + c ** 2.2); };
     const cap = (k, extra, groove, l, sweep = 0) => b.add(form(over(k, extra, groove, sweep), 96, 26, 0, (t) => l(t) - (sweep ? 0.2 * ramp(0.2, 1, Math.sin(t)) * Math.sin(Math.cos(t) * 2.2 + 0.4) : 0)), "sac", hair, C, J0);
-    if (look.sakal) b.add(form((dx, dy, dz) => { const q = face(dx, dy, dz); return [q[0] * 1.045, q[1] * 1.045, q[2] * 1.028]; }, 60, 16, (t) => { const f = Math.max(0, Math.sin(t)), mouth = bell(Math.cos(t), 0.2) * f; return Math.PI * (0.52 + 0.1 * f ** 2 + 0.085 * mouth); }, () => Math.PI * 0.99), "sac", hair, C, J0);
+    if (look.sakal) b.add(form((dx, dy, dz) => { const q = face(dx, dy, dz); return [q[0] * 1.045, q[1] * 1.045, q[2] * 1.028]; }, 60, 16, (t) => { const f = Math.max(0, Math.sin(t)), mouth = ramp(0.5, 0.24, Math.abs(Math.cos(t))) * f; return Math.PI * (0.52 + 0.095 * f ** 2 + 0.07 * mouth); }, () => Math.PI * 0.99), "sac", hair, C, J0);
     if (look.gozluk) { for (const x of [-1, 1]) { const p = []; for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI * 2; p.push([x * ex + Math.cos(a) * 0.032, C[1] + ey - 0.002 + Math.sin(a) * 0.028, on(x * ex, ey) + 0.016]); } b.bar("goz", 0x241d1a, p, 0.0032, { sides: 6 }); b.bar("goz", 0x241d1a, [[x * 0.078, C[1] + ey + 0.004, on(0.07, ey) + 0.012], [x * 0.122, C[1] + 0.012, 0.0]], 0.0028, { sides: 5 }); } b.bar("goz", 0x241d1a, [[-0.015, C[1] + ey + 0.004, on(0.012, ey) + 0.018], [0.015, C[1] + ey + 0.004, on(0.012, ey) + 0.018]], 0.0028, { sides: 5 }); }
     const style = look.sapka ? "sapkali" : look.tarz || "kisa";
     if (style === "kel") b.add(form(over(1.035, 0, 0.004), 50, 8, Math.PI * 0.4, (t) => Math.PI * (0.4 + 0.27 * ramp(0.3, -0.15, Math.sin(t)))), "sac", hair, C, J0);
@@ -165,12 +165,19 @@ export function insanMalzemesi(T) {
 const D = (c) => { const m = (v, w, k) => Math.round(v + (w - v) * k); return (m((c >> 16) & 255, 226, 0.5) << 16) | (m((c >> 8) & 255, 128, 0.4) << 8) | m(c & 255, 108, 0.4); };
 /** Hair falling behind the ears. */
 function fall(l) {
-  const pos = [], nor = [], uv = [], idx = [], W = 40, H = 10;
-  for (let i = 0; i <= H; i++) for (let j = 0; j <= W; j++) {
-    const u = j / W, t = Math.PI * (0.87 + 1.26 * u), v = i / H, edge = Math.abs(2 * u - 1) ** 5, wave = 1 + 0.02 * Math.sin(u * 46), r = 0.139 * (1 + 0.12 * Math.sin(v * 2.2)) * (1 - 0.1 * v * v) * wave * (1 - 0.2 * edge * (0.25 + v)), tip = 0.05 * Math.sin(u * Math.PI);
-    pos.push(Math.cos(t) * r, 0.03 - v * (l + tip), Math.sin(t) * r * 1.02); nor.push(Math.cos(t) - 0.2 * Math.cos(u * 46) * Math.sin(t), 0.12, Math.sin(t) + 0.2 * Math.cos(u * 46) * Math.cos(t)); uv.push(0, 0);
+  // A closed curtain of hair: the outside, a rounded front lock on each side and the inside against the neck.
+  const pos = [], nor = [], uv = [], idx = [], N = 40, E = 5, H = 12, W = (N + E) * 2;
+  const ring = (v, k) => {
+    const out = k <= N, inner = k >= N + E && k <= 2 * N + E, u = out ? k / N : inner ? 1 - (k - N - E) / N : k < N + E ? 1 : 0, turn = out ? 0 : inner ? 1 : k < N + E ? (k - N) / E : 1 - (k - 2 * N - E) / E;
+    const side = 2 * u - 1, edge = Math.abs(side) ** 4, t = Math.PI * (0.83 + 1.34 * u), wave = 1 + 0.022 * Math.sin(u * 46) * (turn < 0.5 ? 1 : 0), thick = (0.034 - 0.014 * edge) * (1 - 0.72 * v * v);
+    const r = 0.138 * (0.84 + 0.16 * ramp(0, 0.34, v)) * (1 + 0.11 * Math.sin(v * 2.3)) * (1 - 0.13 * v * v) * (1 - edge * (0.1 + 0.16 * v)) * wave, bulge = Math.sin(turn * Math.PI) * thick * 0.42, a = t + (out || inner ? 0 : Math.sign(side) * bulge / r), q = r - thick * turn, tip = 0.05 * Math.sin(u * Math.PI);
+    return [Math.cos(a) * q, 0.03 - v * (l + tip), Math.sin(a) * q * 1.02, a, turn, side];
+  };
+  for (let i = 0; i <= H; i++) for (let k = 0; k <= W; k++) {
+    const [x, y, z, a, turn, side] = ring(i / H, k % W), out = Math.cos(turn * Math.PI), along = Math.sin(turn * Math.PI) * Math.sign(side);
+    pos.push(x, y, z); nor.push(Math.cos(a) * out - Math.sin(a) * along, 0.12, Math.sin(a) * out + Math.cos(a) * along); uv.push(0, 0);
   }
-  for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) { const p = i * (W + 1) + j, q = p + W + 1; idx.push(p, p + 1, q, p + 1, q + 1, q, p, q, p + 1, p + 1, q, q + 1); }
+  for (let i = 0; i < H; i++) for (let k = 0; k < W; k++) { const p = i * (W + 1) + k, q = p + W + 1; idx.push(p, p + 1, q, p + 1, q + 1, q); }
   return { pos, nor, uv, idx };
 }
 
