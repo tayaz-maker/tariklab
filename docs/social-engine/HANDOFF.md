@@ -136,6 +136,9 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - Zarın sonucu ayrı bir levhada durur (`#talk-cast`); ekranda cihazın kendi zar resmi yerine oyununki çıkar.
   - Telefonda sokak adı ve yön oku kartların bittiği yerin altında durur (`app.ts: cardsEnd`); mola menüsü eş düğmelerden, tek sayıda kalmayan
     sıralardan oluşur (`.menu.even`).
+  - *Canlıda, ilk dakika:* yön okunun yeri ayrı bir hesaptır (`ui/way.ts`, `tests/way.test.ts`): kartlarla düğmeler arasında kalır, hedefin olmadığı
+    yana çıkmaz; orada bir şey söylenirken üç saniye çekilir. Kendi kendine yürürken büyük düğme hep "Dur"dur, yanından geçilen scooter ya da
+    komşu onu değiştirmez (`app.ts: inHand`). Bunlara ve eksik seçim uyarısının okunduğuna `phone.mjs` bakar.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

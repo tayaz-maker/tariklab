@@ -2749,3 +2749,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Measured:** five ways of living, two hundred seeds each, half a year (`docs/social-engine/BALANCE.md`), on ten machines at once: `.github/workflows/social-engine-balance.yml`, started by hand only. 772 of the lives were played on a second machine as well and came out the same to the last kuruş.
 - **Saves:** unchanged format (version 11); versions 9 and 10 open.
 - Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: the first minute on a phone, seen on the live page
+
+- **Arrow:** the arrow to the goal no longer lies over what is being said or over the first hint; on a short screen with many cards it could come out on the side the goal is not on. Its place is worked out in `ui/way.ts` now, with a test on seven sizes of screen.
+- **Big button:** while the player walks by themselves it always says "Dur". Before, a scooter that was walked past turned it into "Zorla", and a thumb landed on the page of dark deeds.
+- **Creator:** the words that say a trait is missing are no longer half under the buttons when Safari's bars are showing.
+- **Names of streets** keep clear of the cards from the first morning on; "selamlaşıyorsunuz" became "tanıdık", which fits beside a name.
+- **Proof:** `scripts/social-engine/phone.mjs` looks for each of these and fails on the previous build.
+- **Unchanged:** rules, balance, saves.
+- Native follow-up: no.

@@ -19,6 +19,7 @@ import { mountCreator } from "./creator.ts";
 import { cityAt, cityX, drawCity, drawMini, placeIcon, places, type Mark } from "./citymap.ts";
 import { icon, iconCanvas, iconUrl, logo, paintIcons } from "./icons.ts";
 import { createStick, hostInsets, watchHand, watchPicture } from "./touch.ts";
+import { wayPoint } from "./way.ts";
 import { driveTo, steerTo } from "../sim/autopilot.ts";
 import { hangUp, sender, unread } from "../sim/phone.ts";
 import { KINDS, horn, rideOf, roadNear } from "../sim/wheels.ts";
@@ -728,7 +729,13 @@ function hud(w: World, now: number): void {
     if (lastArea || now >= areaUntil) caption(area);
     lastArea = area;
   }
-  $("area").classList.toggle("show", now < areaUntil && !w.convo && !panel);
+  const named = now < areaUntil && !w.convo && !panel;
+  $("area").classList.toggle("show", named);
+  if (named) {
+    const { left, right } = cardsEnd(now),
+      foot = touching() && innerHeight >= 480 ? Math.round(Math.max(left, right)) : 0;
+    $("area").style.top = foot ? `${foot + 12}px` : "";
+  }
   const e = p.errand,
     job = $("job"),
     goal = $<HTMLButtonElement>("goal"),
@@ -845,6 +852,7 @@ function hud(w: World, now: number): void {
     toastTick = w.toast.tick;
     toastUntil = now + 3200;
     $("toast").innerHTML = rich(w.toast.text);
+    cards.at = -1e9; // it may be one line or three
   }
   $("toast").hidden = now > toastUntil || !!w.convo;
   $("sleep").hidden = !(p.sleepUntil > 0);
@@ -864,6 +872,7 @@ const AWAY: Record<string, string> = {
  *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
 let spoke: { id: string; x: number; y: number } | null = null;
 const inHand = (w: World, t: Target | null): Target | null => {
+  if (touching() && auto) return null; // on one's way: what is walked past does not take the button over
   if (!t || !touching() || !lead?.at || lead.npc === t.id) return t;
   if (t.kind === "npc" && spoke?.id === t.id && Math.hypot(w.player.x - spoke.x, w.player.y - spoke.y) < 1.2) return null;
   return t.kind === "fish" && w.player.fish >= BUCKET ? null : t; // the bucket is full: there is nothing more to do at the rail
@@ -923,15 +932,16 @@ function goWhere(w: World): string {
   return n ? (w.player.met[n.id] ? n.title : "hedefe") : lead?.svc ? (SVC_SHORT[lead.svc] ?? "hedefe") : "hedefe";
 }
 /** How far down the cards reach on either side of a phone held upright: what is drawn over the street keeps clear of them. */
-let cards = { at: -1e9, left: 0, right: 0 };
-function cardsEnd(now: number): { left: number; right: number } {
+let cards = { at: -1e9, left: 0, right: 0, toast: 0 };
+function cardsEnd(now: number): { left: number; right: number; toast: number } {
   if (now - cards.at > 300) {
     const foot = (id: string): number => ($(id).hidden ? 0 : $(id).getBoundingClientRect().bottom);
-    cards = { at: now, left: Math.max(...["need", "goal", "job", "ping", "arrange", "feed"].map(foot)), right: foot("mini-open") };
+    cards = { at: now, left: Math.max(...["need", "goal", "job", "ping", "arrange", "feed"].map(foot)), right: foot("mini-open"), toast: $("toast").offsetHeight };
   }
   return cards;
 }
-/** An arrow at the edge of the picture towards the next goal, while it is out of sight. */
+addEventListener("resize", () => (cards.at = -1e9));
+/** An arrow at the edge of the picture towards the next goal, while it is out of sight (ui/way.ts). */
 function pointWay(w: World, now: number): void {
   const el = $("way"),
     to = showWay && !panel && !photo && !w.convo && !w.fight && !w.player.sleepUntil ? lead?.at : undefined;
@@ -943,23 +953,20 @@ function pointWay(w: World, now: number): void {
     [tw, th] = renderer.tile(),
     dx = ((n ? n.x : to[0]) - view.x) * tw,
     dy = ((n ? n.y : to[1]) - view.y) * th - 14,
-    touch = touching(),
-    low = innerHeight < 480,
-    // the middle of the screen the cards and buttons leave free
-    [l, r, t, b] = touch ? (low ? [190, 130, 40, 70] : [34, 34, Math.max(190, 30 + cardsEnd(now)[dx > innerWidth * 0.1 ? "right" : "left"]), 262]) : [60, 60, 70, 110],
-    x0 = l - innerWidth / 2,
-    x1 = innerWidth / 2 - r,
-    y0 = t - innerHeight / 2,
-    y1 = innerHeight / 2 - b;
-  if (dx > x0 && dx < x1 && dy > y0 && dy < y1) {
-    el.hidden = true;
-    return;
-  }
-  const k = Math.min(dx > 0 ? x1 / dx : dx < 0 ? x0 / dx : 9, dy > 0 ? y1 / dy : dy < 0 ? y0 / dy : 9),
+    end = cardsEnd(now),
+    free = !touching()
+      ? { l: 60, r: 60, t: 70, b: 110 }
+      : innerHeight < 480
+        ? { l: 190, r: 130, t: 40, b: 70 }
+        : { l: 34, r: 34, t: Math.max(190, 30 + (dx > innerWidth * 0.1 ? end.right : end.left)), b: $("coach").hidden ? 262 : 300 },
+    spot = wayPoint(dx, dy, innerWidth, innerHeight, free),
+    // where something is being said just now, it is the words that are read; the arrow is back in three seconds
+    said = touching() && !$("toast").hidden && !!spot && spot.y > innerHeight - free.b - end.toast - 44,
     turn = Math.round((Math.atan2(dy, dx) / Math.PI) * 4),
     slant = Math.abs(turn) % 2 === 1;
-  el.hidden = false;
-  el.style.transform = `translate(${Math.round(innerWidth / 2 + dx * Math.min(1, k))}px, ${Math.round(innerHeight / 2 + dy * Math.min(1, k))}px)`;
+  el.hidden = !spot || said;
+  if (!spot || said) return;
+  el.style.transform = `translate(${Math.round(spot.x)}px, ${Math.round(spot.y)}px)`;
   const ar = el.firstElementChild as HTMLElement;
   setIcon(ar, slant ? "okc" : "ok");
   ar.style.transform = `rotate(${(slant ? turn - 1 : turn) * 45}deg)`;
@@ -969,12 +976,8 @@ function pointWay(w: World, now: number): void {
 
 /** Words across the top of the picture for a moment: a new street, a first morning. */
 function caption(text: string, over = ""): void {
-  const el = $("area"),
-    now = performance.now(),
-    { left, right } = cardsEnd(now);
-  el.innerHTML = `${over ? `<small>${esc(over)}</small>` : ""}${esc(text)}`;
-  el.style.top = touching() && innerHeight >= 480 && right > 0 ? `${Math.round(Math.max(left, right)) + 12}px` : "";
-  areaUntil = now + (over ? 4200 : 2600);
+  $("area").innerHTML = `${over ? `<small>${esc(over)}</small>` : ""}${esc(text)}`;
+  areaUntil = performance.now() + (over ? 4200 : 2600);
 }
 
 function talkUi(w: World, now: number): void {

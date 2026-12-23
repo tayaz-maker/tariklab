@@ -1,21 +1,21 @@
 {
   "game": "social-engine",
-  "sourceDigest": "a22d0d3d85582e47f302ef66725ba12ae4ea832cc5e67be2aafc917f93770190",
+  "sourceDigest": "bfb0151163c35f9e02ac9dab897adc78bb5988e15300e0d66471490c3c0c3037",
   "files": [
     {
       "file": "index.html",
       "bytes": 11380,
-      "sha256": "a8f0a038efe09c7bebf205b83aea344e1b52bbe7fc716822c5729a9b0577b79e"
+      "sha256": "a3708b47c8937a1f1c783a04935aac83827b687e818f5fca0645ad4fa5b0070c"
     },
     {
-      "file": "app-4647eff193e0.js",
-      "bytes": 827278,
-      "sha256": "4647eff193e0cdf50dfeff7de696c69d68655e82bdf48524d0423f45781a6be3"
+      "file": "app-bb0febc70c0e.js",
+      "bytes": 827603,
+      "sha256": "bb0febc70c0ee6377bc0890a0f3ba6a62890a6fd0e0e826a01f8defc10000ea2"
     },
     {
-      "file": "styles-17c6c46461f9.css",
-      "bytes": 65278,
-      "sha256": "17c6c46461f9dc0f943bdb76123b1c76fae2fe343af11368ac4ddbce490eddb4"
+      "file": "styles-e8c0272628d1.css",
+      "bytes": 65298,
+      "sha256": "e8c0272628d12c0c6cb42d4b209f40156cd98580617f0142f853298fabbf427f"
     },
     {
       "file": "gif-DMKVBHTI.js",
