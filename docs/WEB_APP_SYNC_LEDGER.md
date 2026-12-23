@@ -2766,3 +2766,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** rents, the flats that were for sale before, saves.
 - **Proof:** `tests/sim.test.ts` buys, moves into, sleeps in and sells every one; `tests/picture.test.ts` looks for the boards.
 - Native follow-up: no.
+<<<<<<< HEAD
+=======
+
+## 2026-12-23 — SOCIAL ENGINE: the whole plan written down (documents only)
+
+- **What:** `docs/social-engine/YOL_HARITASI.md` opens with a one-look summary now: where the work stands, what each package still lacks, how a new session starts. The new `docs/social-engine/PAKETLER.md` holds the detailed plan of every package from D1 to W8: what the player lives through, rules, numbers, places on the map, which code of TC SIM and Boardworld to read, how it is proved, and the sources for Turkish law, wages and prices.
+- **Owner's decision recorded:** the game is a blend of the games that inspired it, TC SIM and Boardworld above all; Daramcık first, complete, then the districts of İstanbul, then other cities. The look stays.
+- **Unchanged:** the game itself; nothing in `public/` or `src/` is touched.
+- Native follow-up: no.
+>>>>>>> origin/main
