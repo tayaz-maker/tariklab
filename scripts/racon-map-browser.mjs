@@ -386,7 +386,9 @@ try {
       await page
         .waitForFunction(() => document.querySelector(".mh-agiz").style.display !== "none", null, { timeout: 15000 })
         .catch(() => {});
-      const talk = await page.evaluate(() => {
+      const talk = await page.evaluate(async () => {
+        // the title slides in when a screen opens; it is measured where it comes to rest
+        await Promise.all([...document.querySelectorAll("#stage h1")].flatMap((e) => e.getAnimations()).map((a) => a.finished));
         document.querySelectorAll(".cl-pulse,.cl-band").forEach((e) => e.remove());
         window.TarikCanlilik.talkNow();
         const bubble = document.querySelector(".cl-bubble");

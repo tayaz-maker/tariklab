@@ -196,7 +196,10 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
     for (const e of document.querySelectorAll("#stage :is(.ust,.harita-bas) > *")) {
       yazi.selectNodeContents(e);
       const r = yazi.getBoundingClientRect();
-      if (r.width) L.push(kutu(r, 4 + parseFloat(getComputedStyle(e).fontSize) * 0.1)); // tall letters leave their line box
+      const st = getComputedStyle(e);
+      const { m41, m42 } = new DOMMatrixReadOnly(st.transform); // the title may still be sliding in: its resting place counts
+      const durak_ = { left: r.left - m41, right: r.right - m41, top: r.top - m42, bottom: r.bottom - m42 };
+      if (r.width) L.push(kutu(durak_, 4 + parseFloat(st.fontSize) * 0.1)); // tall letters leave their line box
     }
     if (durum.kip === "harita") for (const o of etiketler.values()) L.push(kutu(o.b.getBoundingClientRect(), 10));
     return L;
@@ -690,7 +693,7 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
     gorunur = durum.kip !== "yok";
     s.el.parentElement?.setAttribute("data-kip", durum.kip);
     if (once.ekran !== durum.ekran) {
-      agizZaman = 0; // another page has other words over the block
+      agizZaman = performance.now() + 700; // another page has other words over the block
       agiz.style.display = "none";
     }
     const m = durum.model;
