@@ -13,19 +13,23 @@
  * Çıkış kodu: 0 = temiz, 1 = en az bir sorun.
  */
 import { chromium } from "playwright";
+import { createStaticGameServer } from "./static-game-server.mjs";
 import path from "node:path";
 import fs from "node:fs";
 import process from "node:process";
 
-const file = process.env.RACON_FILE || "public/games/racon/index.html";
-const url = process.env.RACON_URL || "file://" + path.resolve(file);
+/* Modüller file:// üzerinden yüklenmez; adres verilmezse yerel sunucudan okunur. */
+const file = process.env.RACON_FILE || "";
+const server = process.env.RACON_URL || file ? null : createStaticGameServer("public");
+if (server) await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const url = process.env.RACON_URL || (file ? "file://" + path.resolve(file) : `http://127.0.0.1:${server.address().port}/games/racon/index.html`);
 const sorunlar = [];
 const not = (m) => sorunlar.push(m);
 
-const exe = process.env.RACON_CHROME || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const exe = process.env.RACON_CHROME || process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || "";
 const browser = await chromium.launch({
   headless: true,
-  ...(fs.existsSync(exe) ? { executablePath: exe } : {}),
+  ...(exe && fs.existsSync(exe) ? { executablePath: exe } : {}),
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -61,8 +65,53 @@ async function oyunaDon(pg) {
   if (!nav) not("oyuna dönülemedi (menüde takılı)");
 }
 
+/* Yeni kademe töreni bütün ekranı kaplar; önce o kapanır. */
+async function toreniKapat(pg) {
+  const t = pg.locator('[data-act="toren-tamam"]').first();
+  if (await t.count()) {
+    await t.click({ force: true }).catch(() => {});
+    await pg.waitForTimeout(120);
+  }
+}
+async function ilerle(pg) {
+  await toreniKapat(pg);
+  await pg.locator("#btn-ilerlet").click({ force: true, timeout: 3000 }).catch(() => {});
+}
+
+/* Kuyruktaki işler bitmeden ekip randevuya yazılamaz. */
+async function isleriBitir(pg) {
+  for (let i = 0; i < 4; i++) {
+    await toreniKapat(pg);
+    await pg.locator('.navbtn[data-id="isler"]').click().catch(() => {});
+    await pg.waitForTimeout(150);
+    const hazir = pg.locator('[data-act="sahne"]:not([disabled])').first();
+    const iptal = pg.locator('[data-act="job-cancel"]:not([disabled])').first();
+    if (await hazir.count()) {
+      await hazir.click().catch(() => {});
+      await pg.waitForTimeout(250);
+      await sahneyiBitir(pg);
+    } else if (await iptal.count()) await iptal.click().catch(() => {});
+    else break;
+    await pg.waitForTimeout(150);
+  }
+  await toreniKapat(pg);
+}
+/* Randevuya ancak günü gelince gidilir. */
+async function gununeGel(pg, cal) {
+  await isleriBitir(pg);
+  for (let i = 0; i < 9; i++) {
+    const j = await pg.evaluate(() => JSON.parse(localStorage.getItem("tariklab::racon:1")));
+    if (j.week * 7 + j.day >= cal.week * 7 + cal.day) break;
+    await ilerle(pg);
+    await pg.waitForTimeout(460);
+    await acikKarariCoz(pg, 6);
+  }
+  await toreniKapat(pg);
+}
+
 async function acikKarariCoz(pg, max = 16) {
   for (let i = 0; i < max; i++) {
+    await toreniKapat(pg);
     const rnd = pg.locator('[data-act="rnd-karar"]').first();
     if (await rnd.count()) {
       await rnd.click({ force: true }).catch(() => {});
@@ -89,7 +138,7 @@ async function acikKarariCoz(pg, max = 16) {
 }
 
 async function sahneyiBitir(pg) {
-  return acikKarariCoz(pg);
+  return acikKarariCoz(pg, 40);
 }
 
 async function oyunaGir(pg) {
@@ -161,17 +210,17 @@ if (dikey.yatayKaydi) not("360x640 dikey: sayfa yatay kayıyor");
 // 4) gezinti — bütün ekranlar
 await page.setViewportSize({ width: 1280, height: 800 });
 await page.waitForTimeout(150);
-const navlar = await page.locator(".navbtn:not([disabled])").count();
+const navlar = await page.locator(".navbtn[data-id]:not([disabled])").count(); // Kaydet ve yardım ekran değildir
 if (navlar < 8) not(`sol nav'da ${navlar} açık düğme var, 8 bekleniyordu`);
 for (let i = 0; i < navlar; i++) {
-  await page.locator(".navbtn:not([disabled])").nth(i).click().catch(() => {});
+  await page.locator(".navbtn[data-id]:not([disabled])").nth(i).click().catch(() => {});
   await page.waitForTimeout(80);
   const bos = await page.evaluate(() => (document.querySelector(".stage")?.textContent || "").trim().length < 3);
   if (bos) not(`nav ${i}: orta sahne boş kaldı`);
 }
 
 // 5) çift İlerlet tek gün (durum localStorage'dan okunur)
-const gun = () => page.evaluate(() => { try { const j = JSON.parse(localStorage.getItem("racon_v1")); return j ? j.week * 7 + j.day : null; } catch (e) { return null; } });
+const gun = () => page.evaluate(() => { try { const j = JSON.parse(localStorage.getItem("tariklab::racon:1")); return j ? j.week * 7 + j.day : null; } catch (e) { return null; } });
 await page.locator(".navbtn:not([disabled])").first().click().catch(() => {});
 const gunOnce = await gun();
 if (gunOnce === null) not("kayıttan gün okunamadı (çift İlerlet testi yapılamadı)");
@@ -197,7 +246,7 @@ for (let i = 0; i < 80; i++) {
   await page.waitForTimeout(40);
   if (i % 10 === 9) {
     const bozuk = await page.evaluate(() => {
-      try { const j = JSON.parse(localStorage.getItem("racon_v1")); if (!j) return null;
+      try { const j = JSON.parse(localStorage.getItem("tariklab::racon:1")); if (!j) return null;
         const d = [];
         if (j.dosya < 0 || j.dosya > 100) d.push("dosya " + j.dosya);
         for (const k of ["korku", "saygi", "nam", "racon"]) if (j.rep[k] < 0 || j.rep[k] > 100) d.push(k + " " + j.rep[k]);
@@ -214,10 +263,10 @@ for (let i = 0; i < 80; i++) {
 
 // 7) uzun koşu — RACON_LONG=1 ile 150 gün ilerlet, tıkanma/patlama ara
 if (process.env.RACON_LONG) {
-  const oku = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem("racon_v1")); } catch (e) { return null; } });
+  const oku = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem("tariklab::racon:1")); } catch (e) { return null; } });
   let sonGun = null, takili = 0;
   for (let t = 0; t < 150; t++) {
-    await page.locator("#btn-ilerlet").click({ force: true }).catch(() => {});
+    await ilerle(page);
     await page.waitForTimeout(220);
     // sahne veya modal açıldıysa kapat / ilk seçeneği seç
     for (let k = 0; k < 12; k++) {
@@ -251,18 +300,18 @@ if (process.env.RACON_LONG) {
 // 8) modül testi — kaydı üst kademeye çek, ekonomi/hayat/sezon kâğıtlarını sına
 if (process.env.RACON_LONG) {
   await page.evaluate(() => {
-    const j = JSON.parse(localStorage.getItem("racon_v1"));
+    const j = JSON.parse(localStorage.getItem("tariklab::racon:1"));
     j.stage = "baba"; j.kasa = 300000; j.rep.nam = 40; j.week = 11;
-    localStorage.setItem("racon_v1", JSON.stringify(j));
+    localStorage.setItem("tariklab::racon:1", JSON.stringify(j));
   });
   await page.reload();
   await page.waitForTimeout(250);
   await page.locator('button:has-text("Devam")').first().click().catch(() => {});
   await page.waitForTimeout(250);
 
-  const oku2 = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem("racon_v1")); } catch (e) { return null; } });
+  const oku2 = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem("tariklab::racon:1")); } catch (e) { return null; } });
   for (let t = 0; t < 32; t++) {
-    await page.locator("#btn-ilerlet").click({ force: true }).catch(() => {});
+    await ilerle(page);
     await page.waitForTimeout(460);
     for (let k = 0; k < 6; k++) {
       const modal = await page.evaluate(() => !!document.querySelector("#modal button"));
@@ -307,7 +356,8 @@ for (const [w, h, ad] of [[390, 800, "dikey 390x800"], [844, 346, "yatay 844x346
     const nav = q(".nav");
     const side = q(".side");
     return {
-      metaWrap: meta ? meta.getBoundingClientRect().height > 30 : false,
+      // künye kutuları tek sırada durmalı
+      metaWrap: meta ? new Set([...meta.children].filter((c) => c.offsetParent).map((c) => Math.round(c.getBoundingClientRect().top))).size > 1 : false,
       navH: nav ? Math.round(nav.getBoundingClientRect().height) : 0,
       navBos: nav ? nav.children.length : 0,
       sideY: side ? Math.round(side.getBoundingClientRect().y) : null,
@@ -329,29 +379,18 @@ for (const [w, h, ad] of [[390, 800, "dikey 390x800"], [844, 346, "yatay 844x346
   if (!sideGizli) not(ad + ": kapalı yan panel ekrana sızıyor (x=" + m.sideX + " y=" + m.sideY + ")");
   if (m.kucukHedef) not(ad + ": " + m.kucukHedef + " menü düğmesi 32px altında");
 
-  // Mobilde toggle gizlidir: etiketler erişilebilir kalır. Geniş görünümde toggle çalışır.
-  const navSunumu = await page.evaluate(() => {
-    const toggle = document.querySelector('[data-act="navdetay"]');
-    const label = document.querySelector(".navbtn span");
-    return {
-      toggleVisible: !!toggle && getComputedStyle(toggle).display !== "none",
-      labelVisible: !!label && getComputedStyle(label).display !== "none",
-    };
-  });
-  if (navSunumu.toggleVisible) {
-    const etiketOnce = navSunumu.labelVisible;
-    await page.locator('[data-act="navdetay"]').first().click();
-    await page.waitForTimeout(250);
-    const etiketSonra = await page.evaluate(() => {
-      const sp = document.querySelector(".navbtn span");
-      return sp ? getComputedStyle(sp).display !== "none" : null;
-    });
-    if (etiketOnce === etiketSonra) not(ad + ": detay/kısa geçişi etiketleri değiştirmedi");
-    await page.locator('[data-act="navdetay"]').first().click();
-    await page.waitForTimeout(200);
-  } else if (!navSunumu.labelVisible) {
-    not(ad + ": mobil nav etiketleri görünmüyor");
-  }
+  // Telefonda beş ana düğme durur; "Dahası" bütün ekranları açar, ikinci basış kapatır.
+  const gorunen = () => page.evaluate(() => [...document.querySelectorAll(".navbtn[data-id]")].filter((b) => b.offsetParent !== null).length);
+  const kapali = await gorunen();
+  await page.locator('[data-act="navdetay"]').first().click();
+  await page.waitForTimeout(250);
+  const acik = await gorunen();
+  if (acik <= kapali) not(ad + ": 'Dahası' yeni ekran göstermedi (" + kapali + " -> " + acik + ")");
+  const etiketsiz = await page.evaluate(() => [...document.querySelectorAll(".navbtn[data-id]")].filter((b) => b.offsetParent !== null && !b.innerText.trim()).length);
+  if (etiketsiz) not(ad + ": " + etiketsiz + " menü düğmesinin adı görünmüyor");
+  await page.locator('[data-act="navdetay"]').first().click();
+  await page.waitForTimeout(200);
+  if ((await gorunen()) !== kapali) not(ad + ": 'Dahası' kapanmadı");
 }
 await page.setViewportSize({ width: 1280, height: 800 });
 await page.waitForTimeout(200);
@@ -359,7 +398,7 @@ await page.waitForTimeout(200);
 // 10) lig / fikstür / kâğıt eylemleri
 await oyunaDon(page);
 {
-  const oku = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem("racon_v1")); } catch (e) { return null; } });
+  const oku = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem("tariklab::racon:1")); } catch (e) { return null; } });
   let j = await oku();
   if (!j || !j.lig) not("lig: state yok");
   else {
@@ -370,7 +409,7 @@ await oyunaDon(page);
   // randevu haftasına ilerle
   let randevu = null;
   for (let t = 0; t < 24 && !randevu; t++) {
-    await page.locator("#btn-ilerlet").click({ force: true }).catch(() => {});
+    await ilerle(page);
     await page.waitForTimeout(460);
     await acikKarariCoz(page, 6);
     j = await oku();
@@ -378,9 +417,10 @@ await oyunaDon(page);
   }
   if (!randevu) not("lig: 24 günde takvime randevu düşmedi");
   else {
+    await gununeGel(page, randevu);
     await page.locator('.navbtn[data-id="olaylar"]').click().catch(() => {});
     await page.waitForTimeout(200);
-    const satir = page.locator(".list button.row").filter({ hasText: /randevu verdi/i }).first();
+    const satir = page.locator('[data-act="inbox"]').filter({ hasText: /randevu verdi/i }).first();
     if (!(await satir.count())) not("lig: randevu kâğıdı olaylarda yok");
     else {
       await satir.click().catch(() => {});
@@ -388,7 +428,7 @@ await oyunaDon(page);
       const tarz = await page.evaluate(() => [...document.querySelectorAll('[data-act="randevu-git"]')].length);
       if (tarz !== 4) not("lig: randevu kâğıdında " + tarz + " gidiş tarzı var (4 bekleniyor)");
       const once = await oku();
-      await page.locator('[data-act="randevu-git"][data-tarz="kapi"]').first().click().catch(() => {});
+      await page.locator('[data-act="randevu-git"][data-tarz="kapi"]').first().click({ timeout: 4000 }).catch(() => {});
       if (!(await sahneyiBitir(page))) not("lig: randevu sahnesi kapanmadı");
       const sonra = await oku();
       const fikstur = (sonra.lig.fikstur || []).find((f) => f.calId === randevu.id);
@@ -416,12 +456,13 @@ await oyunaDon(page);
   await page.locator('.navbtn[data-id="olaylar"]').click().catch(() => {});
   await page.waitForTimeout(200);
   const bos = await page.evaluate(() => {
-    const j2 = JSON.parse(localStorage.getItem("racon_v1"));
+    const j2 = JSON.parse(localStorage.getItem("tariklab::racon:1"));
     const it = (j2.inbox || []).filter((x) => !x.kapali && !x.href && !x.calId && !x.siparis && !x.kind)[0];
     return it ? it.id : null;
   });
-  if (bos) {
-    await page.locator(`.list button.row[data-id="${bos}"]`).first().click().catch(() => {});
+  // üçten çok haber birikince kâğıt tek tek değil, mahalle gazetesinde durur
+  if (bos && (await page.locator(`[data-act="inbox"][data-id="${bos}"]`).count())) {
+    await page.locator(`[data-act="inbox"][data-id="${bos}"]`).first().click().catch(() => {});
     await page.waitForTimeout(200);
     const dugme = await page.evaluate(() =>
       [...document.querySelectorAll(".sheet .acts button")].map((b) => b.textContent.trim()));
@@ -430,7 +471,7 @@ await oyunaDon(page);
       await page.locator(".sheet .acts button").first().click().catch(() => {});
       await page.waitForTimeout(200);
       const kaldiMi = await page.evaluate((id) => {
-        const j3 = JSON.parse(localStorage.getItem("racon_v1"));
+        const j3 = JSON.parse(localStorage.getItem("tariklab::racon:1"));
         const x = (j3.inbox || []).filter((y) => y.id === id)[0];
         return x ? !!x.kapali : null;
       }, bos);
@@ -443,11 +484,11 @@ await oyunaDon(page);
 
 // 11) FM halkaları: haftalık hazırlık, süreli sipariş, kadro seçimi, rakip raporu
 {
-  const oku = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem("racon_v1")); } catch (e) { return null; } });
+  const oku = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem("tariklab::racon:1")); } catch (e) { return null; } });
   const kagitAc = async (re) => {
     await page.locator('.navbtn[data-id="olaylar"]').click().catch(() => {});
     await page.waitForTimeout(150);
-    const r = page.locator(".list button.row").filter({ hasText: re }).first();
+    const r = page.locator('[data-act="inbox"]').filter({ hasText: re }).first();
     if (!(await r.count())) return false;
     await r.click().catch(() => {});
     await page.waitForTimeout(200);
@@ -458,7 +499,7 @@ await oyunaDon(page);
   let haz = false;
   for (let t = 0; t < 10 && !haz; t++) {
     haz = await kagitAc(/Haftanın hazırlığı/);
-    if (!haz) { await page.locator("#btn-ilerlet").click({ force: true }).catch(() => {}); await page.waitForTimeout(460); }
+    if (!haz) { await ilerle(page); await page.waitForTimeout(460); }
   }
   if (!haz) not("hazırlık: haftalık hazırlık kâğıdı gelmedi");
   else {
@@ -477,7 +518,7 @@ await oyunaDon(page);
   let j = await oku();
   let sip = (j.calendar || []).filter((c) => c.ref && c.ref.siparis)[0];
   for (let t = 0; t < 12 && !sip; t++) {
-    await page.locator("#btn-ilerlet").click({ force: true }).catch(() => {});
+    await ilerle(page);
     await page.waitForTimeout(460);
     j = await oku();
     sip = (j.calendar || []).filter((c) => c.ref && c.ref.siparis)[0];
@@ -491,16 +532,17 @@ await oyunaDon(page);
     j = await oku();
     rnd = (j.calendar || []).filter((c) => c.strip === "randevu" && c.status === "bekler")[0];
     if (rnd) break;
-    await page.locator("#btn-ilerlet").click({ force: true }).catch(() => {});
+    await ilerle(page);
     await page.waitForTimeout(460);
     await acikKarariCoz(page, 6);
   }
+  if (rnd) await gununeGel(page, rnd);
   if (!rnd) not("randevu: 24 günde randevu çıkmadı");
   else if (!(await kagitAc(/randevu verdi/))) not("randevu: kâğıt olaylarda yok");
   else {
     const rapor = await page.evaluate(() => document.querySelector(".sheet")?.textContent || "");
     if (!/güçlü|denk|zayıf/.test(rapor)) not("randevu: rakip raporu yok");
-    if (!/Senin gücün \d+ · onlarınki \d+/.test(rapor)) not("randevu: güç kıyası yazmıyor");
+    if (!/Senin gücün\s*\d+\s*Onlarınki\s*\d+/.test(rapor)) not("randevu: güç kıyası yazmıyor");
     const kutu = await page.locator("[data-rman]").count();
     if (!kutu) not("randevu: kadro seçimi yok");
     const tercih = page.locator('[data-act="randevu-git"]:not([disabled])').first();
@@ -519,11 +561,11 @@ await oyunaDon(page);
 
 // 12) kadro derinliği · randevu sahnesi · emniyet · rozet
 {
-  const oku = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem("racon_v1")); } catch (e) { return null; } });
+  const oku = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem("tariklab::racon:1")); } catch (e) { return null; } });
   const kagitAc = async (re) => {
     await page.locator('.navbtn[data-id="olaylar"]').click().catch(() => {});
     await page.waitForTimeout(140);
-    const r = page.locator(".list button.row").filter({ hasText: re }).first();
+    const r = page.locator('[data-act="inbox"]').filter({ hasText: re }).first();
     if (!(await r.count())) return false;
     await r.click().catch(() => {});
     await page.waitForTimeout(180);
@@ -532,9 +574,9 @@ await oyunaDon(page);
 
   // KADRO: kahvede ara -> aday kâğıdı -> pazarlık -> tut
   await page.evaluate(() => {
-    const x = JSON.parse(localStorage.getItem("racon_v1"));
+    const x = JSON.parse(localStorage.getItem("tariklab::racon:1"));
     x.kasa = 40000;
-    localStorage.setItem("racon_v1", JSON.stringify(x));
+    localStorage.setItem("tariklab::racon:1", JSON.stringify(x));
   });
   await page.reload();
   await page.waitForTimeout(250);
@@ -551,7 +593,7 @@ await oyunaDon(page);
     const acikId = await page.evaluate(() => {
       const b = document.querySelector('[data-act="aday-pazarlik"]');
       if (!b) return null;
-      const j = JSON.parse(localStorage.getItem("racon_v1"));
+      const j = JSON.parse(localStorage.getItem("tariklab::racon:1"));
       const it = (j.inbox || []).filter((x) => x.id === b.dataset.id)[0];
       return it ? it.aday : null;
     });
@@ -573,7 +615,7 @@ await oyunaDon(page);
 
   // RANDEVU SAHNESİ — fikstürü bugüne çekip tek ilerletmede randevuyu aç
   await page.evaluate(() => {
-    const x = JSON.parse(localStorage.getItem("racon_v1"));
+    const x = JSON.parse(localStorage.getItem("tariklab::racon:1"));
     const f = (x.lig.fikstur || []).filter((y) => !y.sonuc)[0];
     if (f) {
       (x.lig.fikstur || []).forEach((y) => { if (y !== f && y.week === x.week) y.week = x.week + 1; });
@@ -581,7 +623,7 @@ await oyunaDon(page);
       f.day = Math.min(7, x.day + 1);
       f.calId = "";
     }
-    localStorage.setItem("racon_v1", JSON.stringify(x));
+    localStorage.setItem("tariklab::racon:1", JSON.stringify(x));
   });
   await page.reload();
   await page.waitForTimeout(250);
@@ -589,15 +631,16 @@ await oyunaDon(page);
   await page.waitForTimeout(300);
   let rnd = null, j = await oku();
   for (let t = 0; t < 3 && !rnd; t++) {
-    await page.locator("#btn-ilerlet").click({ force: true }).catch(() => {});
+    await ilerle(page);
     await page.waitForTimeout(460);
     j = await oku();
     rnd = (j.calendar || []).filter((c) => c.strip === "randevu" && c.status === "bekler")[0];
   }
+  if (rnd) await gununeGel(page, rnd);
   if (!rnd) not("sahne: randevu çıkmadı");
   else if (!(await kagitAc(/randevu verdi/))) not("sahne: randevu kâğıdı yok");
   else {
-    await page.locator('[data-act="randevu-git"][data-tarz="kapi"]').first().click().catch(() => {});
+    await page.locator('[data-act="randevu-git"][data-tarz="kapi"]').first().click({ timeout: 4000 }).catch(() => {});
     await page.waitForTimeout(1300);
     const kararlar = await page.evaluate(() => [...document.querySelectorAll('[data-act="rnd-karar"]')].length);
     const satir = await page.evaluate(() => document.querySelectorAll(".log p").length);
@@ -613,9 +656,9 @@ await oyunaDon(page);
 
   // EMNİYET: komiser, baskın, iddianame
   await page.evaluate(() => {
-    const x = JSON.parse(localStorage.getItem("racon_v1"));
+    const x = JSON.parse(localStorage.getItem("tariklab::racon:1"));
     for (let i = 0; i < 34; i++) x.evidence.push({ id: "ev_qa" + i, kind: "kamera", streetId: x.streetHome, week: x.week, weight: 3 });
-    localStorage.setItem("racon_v1", JSON.stringify(x));
+    localStorage.setItem("tariklab::racon:1", JSON.stringify(x));
   });
   await page.reload();
   await page.waitForTimeout(250);
@@ -623,7 +666,7 @@ await oyunaDon(page);
   await page.waitForTimeout(300);
   let baskin = false, kom = null;
   for (let t = 0; t < 22; t++) {
-    await page.locator("#btn-ilerlet").click({ force: true }).catch(() => {});
+    await ilerle(page);
     await page.waitForTimeout(430);
     await acikKarariCoz(page, 6);
     j = await oku();
@@ -649,13 +692,14 @@ await oyunaDon(page);
 
 // 6) kayıt
 const kayit = await page.evaluate(() => {
-  try { const s = localStorage.getItem("racon_v1"); return s ? JSON.parse(s).kind : null; } catch (e) { return "bozuk"; }
+  try { const s = localStorage.getItem("tariklab::racon:1"); return s ? JSON.parse(s).kind : null; } catch (e) { return "bozuk"; }
 });
 if (kayit !== "racon_v1") not("localStorage racon_v1 yazılmadı (bulunan: " + kayit + ")");
 
 konsol.forEach((k) => not("konsol: " + k));
 
 await browser.close();
+if (server) await new Promise((r) => server.close(r));
 if (sorunlar.length) {
   console.log("SORUN (" + sorunlar.length + "):");
   sorunlar.forEach((s) => console.log(" - " + s));

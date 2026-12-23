@@ -1,0 +1,71 @@
+# Racon Manager: living neighbourhood, screens and rules (since 2026-12-23)
+
+How the current version is put together, for whoever changes it next. The original rules are in
+[SPEC-V1-ORIJINAL.md](SPEC-V1-ORIJINAL.md); this file covers what was added on top.
+
+## Files (`public/games/racon/`, flat folder, no build step)
+
+| File | Job |
+|---|---|
+| `index.html` | Engine, screens and saves in one inline script. Single source of truth. |
+| `arayuz.css` | Every screen's look. |
+| `kopru.js` | Bridge (`window.RaconMahalle`): decides whether the 3D block can run, loads it after the page is usable, falls back to the plain map, plays short motions. |
+| `mahalle.js` | Conductor: camera stands, street plates, time of day, job scenes, ceremony. |
+| `mahalle-yapi.js`, `mahalle-isci.js` | The block's geometry, built from code in a worker. |
+| `mahalle-malzeme.js`, `mahalle-sahne.js`, `mahalle-canli.js` | Shaders, renderer, people, traffic, boats, weather, fireworks. |
+| `portre.js`, `cizim.js` | Vector portraits; icons, shop items, properties, badges. |
+| `content.js` | Story chains and choices. |
+| `network.js`, `map-model.js`, `map-view.js` | Street orders and the plain map (PixiJS or SVG). |
+| `dil.js`, `dil-en.json` | English layer. Built, see below. |
+
+`#app` carries the state the stylesheet and the block read: `data-mod` (menu, oyun), `data-kip`
+(menu, bant, harita, sahne, toren, son), `data-menu`, `data-sinema`, `data-kaydi`.
+
+## Which map a player sees
+
+3D when WebGL2 runs on a real graphics card; otherwise, or by choice ("Sade harita"), the plain map.
+The choice is stored per browser in `tariklab::racon:gorunum`, never in the save. To force a view:
+
+```js
+localStorage.setItem("tariklab::racon:gorunum", JSON.stringify({ kip: "canli" })); // or "sade"
+```
+
+A lost graphics context falls back to the plain map at once. Slow devices lower the resolution, then
+drop shadows, then redraw only on change. Motion follows two rules: page elements animate only
+`transform` and `opacity`, and `prefers-reduced-motion` stops camera flights, fireworks and card motion.
+
+## Rules worth knowing before changing numbers (`---- DENGE ----` in `index.html`)
+
+- **Crew fit** (`IS_BECERI`, `isUyumu`): each job asks for two skills; the best man sent carries each.
+  Fit moves pay between ×0.75 and ×1.3 and trouble between 2 % and 40 %. Whether a job goes wrong is a
+  fixed roll per job, so reopening a save cannot change it.
+- **Streets** (`SOKAK_BEDEL`, `SOKAK_IS`): price and jobs needed grow with every street, one a week.
+- **File**: evidence fades from week 3 to 14, a raid uses up the two heaviest pieces, a week without jobs cools it.
+- **Money sinks**: envelope price grows with rank (two a week), heavy jobs rest two weeks, table costs (`SOFRA`).
+- **Ranks** (`KADEME_YOLU`): one table read by both the engine and the screen.
+- **Stories**: at most two new ones a week, order fixed by the save's seed.
+
+Measured with a bot that plays well every day (60 to 80 weeks, three origins): third rank after 4 to 7
+weeks, fourth usually 11 to 27, dynasty 25 to 72.
+
+## Texts and languages
+
+The game is written and saved in Turkish. New text in code goes through `tx(tr, en, pl)`. Everything
+else is translated on screen from one table: add a row to `scripts/racon-dil/*.tsv`
+(Turkish, English, Polish; `{0}` any text, `{0#}` a number), then
+
+```
+node scripts/racon-dil/build.mjs && node scripts/pl/build.mjs
+```
+
+## Libraries
+
+`node scripts/racon-vendor-build.mjs` rebuilds the three.js and anime.js subsets; add a class to
+`THREE_EXPORTS` when the block starts using it.
+
+## Checks
+
+`node --test scripts/racon-*.test.mjs`, `node scripts/racon-longrun.mjs`, the `racon-*-browser.mjs`
+scripts (source and build) and `node scripts/racon-qa.mjs`, which clicks through a whole game.
+After editing a file in the folder, update its hash under `protectedFiles` in
+`archives/legacy-games-b-2026-10-22/manifest.json`.
