@@ -2,7 +2,7 @@
 // their own building at the start; the rest hang on the neighbouring blocks.
 // Names are proper names: they stay the same in every language.
 
-export const BINALAR = ["Daramcık", "Otuzbirler", "Döllük", "Yaraklı", "Dalıyarak"];
+export const BINALAR = ["Daramcık", "Otuzbirler", "Döllük", "Yaraklı", "Dalıyarak", "Domalan", "Yarakaltı", "Götaltı"];
 /** Only used to fill the signs of the ten-block estate. */
 const DOLGU = ["Huzur", "Manzara", "Saadet", "Çınar", "Kardeşler"];
 

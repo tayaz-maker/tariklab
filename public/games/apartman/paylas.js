@@ -1,37 +1,35 @@
 // Apartman · things worth sending to somebody: the week's cover, the report card
 // and the whole year as a flip-book of front pages. Loaded only when asked for.
-import { yuz } from "./yuzler.js";
+import { yuzDosya, yuzZemin } from "./yuzler.js";
 import { kapakYuzu, mansetMetni } from "./gazete.js";
 import { DERSLER, HOCA_NOTU, NOTLAR, notu, unvan } from "./karne.js";
 import { AYLAR, takvim } from "./takvim.js";
-import { gazeteBasi, tamAd } from "./isimler.js";
+import { tamAd } from "./isimler.js";
 import { L, para } from "./dil.js";
 import { ad } from "./ekran.js";
 
 const W = 1080;
 const H = 1350;
-const MUREKKEP = "#15161c";
-const UI = '"Sofia Sans Semi Condensed", "Arial Narrow", sans-serif';
-const SES = '"Shantell Sans", "Segoe Print", cursive';
+const MUREKKEP = "#17120d";
+const KEMIK = "#ece3d2";
+const UI = '"Hanken Grotesk", "Helvetica Neue", Arial, sans-serif';
+const BAS = '"Bodoni Moda", Didot, "Bodoni MT", Georgia, serif';
 const ADRES = "tariklab.com/oyna/apartman";
 
-const yazilar = () => Promise.all([`900 40px ${UI}`, `700 40px ${UI}`, `800 40px ${SES}`, `500 40px ${SES}`].map((f) => document.fonts?.load?.(f, "Aığşİ").catch(() => null)));
+const yazilar = () => Promise.all([`500 40px ${UI}`, `600 40px ${UI}`, `600 40px ${BAS}`, `italic 500 40px ${BAS}`].map((f) => document.fonts?.load?.(f, "Aığşİ").catch(() => null)));
 
-const cizilmis = new Map();
+const cekilmis = new Map();
 function yuzResmi(id, m) {
-  const k = `${id}${m}`;
-  if (!cizilmis.has(k)) {
-    const ham = yuz(id, m);
-    const ten = /--ten:(#[0-9a-f]+)/i.exec(ham)?.[1] || "#e8b68c";
-    const svg = ham.replaceAll("var(--ten)", ten).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="720" height="804" ');
-    cizilmis.set(k, new Promise((coz, red) => {
-      const img = new Image();
-      img.onload = () => coz(img);
-      img.onerror = red;
-      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    }));
-  }
-  return cizilmis.get(k);
+  const k = yuzDosya(id, m, true);
+  if (!cekilmis.has(k)) cekilmis.set(k, new Promise((coz, red) => { const img = new Image(); img.onload = () => coz(img); img.onerror = red; img.src = k; }));
+  return cekilmis.get(k);
+}
+/** The studio wall behind a sitter, light falling from the upper right. */
+function duvar(g, id, x, y, w, h) {
+  const [acik, koyu] = yuzZemin(id);
+  const d = g.createRadialGradient(x + w * 0.66, y + h * 0.28, 0, x + w * 0.6, y + h * 0.36, Math.max(w, h) * 0.78);
+  d.addColorStop(0, acik); d.addColorStop(1, koyu);
+  g.fillStyle = d; g.fillRect(x, y, w, h);
 }
 function satirlar(g, t, en) {
   const sonuc = [];
@@ -60,70 +58,70 @@ function zemin(renk, w = W, h = H) {
   g.textBaseline = "top"; g.fillStyle = MUREKKEP;
   return [c, g];
 }
-function nokta(g, renk, adim) {
-  g.fillStyle = renk;
-  for (let y = 0; y < H; y += adim) for (let x = (y / adim) % 2 ? adim / 2 : 0; x < W; x += adim) g.fillRect(x, y, 2, 2);
-}
 
 export async function kapakTuvali(s, k) {
   await yazilar();
-  const [c, g] = zemin("#e7e6de");
-  nokta(g, "#00000010", 9);
-  g.fillStyle = MUREKKEP;
-  g.textAlign = "center";
-  const bas = sigdir(g, L(gazeteBasi(s.apt.bina)), (p) => `800 ${p}px ${SES}`, W - 110, 150, 134, 46);
-  yaz(g, { s: bas.s.slice(0, 1), p: bas.p }, W / 2, 58 + (134 - bas.p) / 2);
+  const [c, g] = zemin("#100e0c");
+  const [kim, ruh] = kapakYuzu(k);
+  duvar(g, kim, 0, 0, W, H);
+  g.fillStyle = KEMIK; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  // The building's name fills the width behind the sitter's head.
+  let p = 420; do { p -= 4; g.font = `500 ${p}px ${BAS}`; } while (g.measureText(s.apt.bina).width > W - 84);
+  const olcu = g.measureText(s.apt.bina);
+  g.fillText(s.apt.bina, W / 2, 84 + Math.max(olcu.actualBoundingBoxAscent, 150));
+  const en = 1190; const boy = (en * 804) / 720;
+  g.drawImage(await yuzResmi(kim, ruh), (W - en) / 2, H - boy + 34, en, boy);
+  const golge = g.createLinearGradient(0, H * 0.46, 0, H);
+  golge.addColorStop(0, "#0a070600"); golge.addColorStop(0.62, "#0a0706d9"); golge.addColorStop(1, "#0a0706f2");
+  g.fillStyle = golge; g.fillRect(0, H * 0.46, W, H);
+  g.textBaseline = "top"; g.fillStyle = "#f8f0e1"; g.font = `500 27px ${UI}`;
   const t = takvim(k.w);
-  g.fillRect(56, 208, W - 112, 6); g.fillRect(56, 266, W - 112, 6);
-  g.font = `700 34px ${UI}`; g.textAlign = "left"; g.fillText(L(["Sayı {n}", "No. {n}", "Nr {n}"]).replace("{n}", k.w), 60, 224);
-  g.textAlign = "right"; g.fillText(`${L(AYLAR[t.ay])}, ${L(["{n}. hafta", "week {n}", "tydzień {n}"]).replace("{n}", t.ayHafta)}`, W - 60, 224);
+  g.textAlign = "left"; g.fillText(L(["Sayı {n}", "No. {n}", "Nr {n}"]).replace("{n}", k.w), 44, 30);
+  g.textAlign = "right"; g.fillText(`${L(AYLAR[t.ay])}, ${L(["{n}. hafta", "week {n}", "tydzień {n}"]).replace("{n}", t.ayHafta)}`, W - 44, 30);
   const [b, alt] = mansetMetni(k, ad);
   g.textAlign = "left";
-  const m = sigdir(g, L(b), (p) => `900 ${p}px ${UI}`, W - 116, 390, 176, 66, 0.94);
-  let y = yaz(g, m, 58, 300, 0.94) + 26;
-  const [kim, ruh] = kapakYuzu(k);
-  const boy = Math.min(690, H - 128 - y);
-  const en = (boy * 120) / 134;
-  const x = W - 58 - en;
-  g.drawImage(await yuzResmi(kim, ruh), x, y, en, boy);
-  g.lineWidth = 9; g.strokeStyle = MUREKKEP; g.strokeRect(x, y, en, boy);
-  const d = sigdir(g, L(alt), (p) => `500 ${p}px ${SES}`, x - 58 - 34, boy - 60, 50, 28, 1.28);
-  y = yaz(g, d, 58, y + 4, 1.28);
-  g.fillRect(56, H - 100, W - 112, 5);
-  g.font = `700 34px ${UI}`; g.fillText(L(tamAd(s.apt.bina)), 58, H - 76);
-  g.textAlign = "right"; g.fillText(ADRES, W - 58, H - 76);
+  const d = sigdir(g, L(alt), (q) => `italic 500 ${q}px ${BAS}`, W - 120, 150, 42, 28, 1.32);
+  const m = sigdir(g, L(b), (q) => `600 ${q}px ${BAS}`, W - 108, 290, 146, 62, 0.98);
+  const altY = H - 104 - d.s.length * d.p * 1.32;
+  g.fillStyle = "#f8f0e1"; g.font = `600 ${m.p}px ${BAS}`; yaz(g, m, 54, altY - 26 - m.s.length * m.p * 0.98, 0.98);
+  g.font = `italic 500 ${d.p}px ${BAS}`; yaz(g, d, 56, altY, 1.32);
+  g.font = `500 27px ${UI}`; g.globalAlpha = 0.86; g.fillText(ad(kim), 56, H - 58); g.textAlign = "right"; g.fillText(ADRES, W - 54, H - 58); g.globalAlpha = 1;
   return c;
 }
 
 export async function karneTuvali(s, k) {
   await yazilar();
-  const [c, g] = zemin("#f7f4ea");
-  g.strokeStyle = "#a3301c"; g.lineWidth = 12; g.strokeRect(24, 24, W - 48, H - 48); g.lineWidth = 4; g.strokeRect(42, 42, W - 84, H - 84);
-  g.textAlign = "center"; g.fillStyle = "#a3301c"; g.font = `900 132px ${UI}`; g.fillText(L(["KARNE", "REPORT CARD", "ŚWIADECTWO"]), W / 2, 66, W - 170);
-  g.fillStyle = MUREKKEP; g.font = `700 38px ${UI}`; g.fillText([L(tamAd(s.apt.bina)), s.apt.ad].filter(Boolean).join(" · "), W / 2, 202, W - 150);
+  const [c, g] = zemin(KEMIK);
+  g.strokeStyle = "#9b7534"; g.lineWidth = 2; g.strokeRect(30, 30, W - 60, H - 60); g.strokeRect(40, 40, W - 80, H - 80);
+  g.textAlign = "center"; g.font = `500 28px ${UI}`; g.fillText(L(["T.C. Apartman Yönetimi İlkokulu", "Primary School of Building Management", "Szkoła Podstawowa Zarządzania Kamienicą"]), W / 2, 82);
+  if ("letterSpacing" in g) g.letterSpacing = "10px";
+  g.font = `500 112px ${BAS}`; g.fillText(L(["KARNE", "REPORT CARD", "ŚWIADECTWO"]), W / 2, 136, W - 190);
+  if ("letterSpacing" in g) g.letterSpacing = "0px";
+  g.font = `500 30px ${UI}`; g.fillText([L(tamAd(s.apt.bina)), s.apt.ad].filter(Boolean).join(" · "), W / 2, 256, W - 190);
   const u = unvan(k.unvan);
-  g.fillStyle = "#123f93"; g.fillRect(78, 262, W - 156, 188); g.fillStyle = "#fff";
-  const ub = sigdir(g, L(u.ad), (p) => `900 ${p}px ${UI}`, W - 210, 92, 88, 40); yaz(g, ub, W / 2, 276);
-  const ua = sigdir(g, L(u.alt), (p) => `500 ${p}px ${SES}`, W - 210, 66, 33, 22, 1.15); yaz(g, ua, W / 2, 374, 1.15);
-  let y = 474;
-  const satir = (a, n, not, kalin) => {
-    if (kalin) { g.fillStyle = "#ffe9b0"; g.fillRect(78, y, W - 156, 62); }
-    g.strokeStyle = "#15161c66"; g.lineWidth = 2; g.strokeRect(78, y, W - 156, 62);
-    g.textAlign = "left"; g.fillStyle = MUREKKEP; g.font = `${kalin ? 900 : 700} 37px ${UI}`; g.fillText(a, 100, y + 14);
-    const r = notu(kalin ? n : n) >= 4 ? "#1c7a52" : notu(n) === 3 ? "#8a5a12" : "#b8321e";
-    g.fillStyle = r; g.font = `900 42px ${UI}`; g.textAlign = "center"; g.fillText(kalin ? n : notu(n), 690, y + 11);
-    g.textAlign = "right"; g.font = `800 35px ${UI}`; g.fillText(L(NOTLAR[notu(n) - 1]), W - 100, y + 15);
-    y += 62;
+  g.fillStyle = "#17382e"; g.fillRect(90, 318, W - 180, 190); g.fillStyle = "#ecd3a0";
+  const ub = sigdir(g, L(u.ad), (p) => `600 ${p}px ${BAS}`, W - 250, 86, 80, 40); yaz(g, { s: ub.s.slice(0, 1), p: ub.p }, W / 2, 344);
+  g.fillStyle = KEMIK; const ua = sigdir(g, L(u.alt), (p) => `italic 500 ${p}px ${BAS}`, W - 250, 64, 34, 22, 1.2); yaz(g, ua, W / 2, 438, 1.2);
+  let y = 534;
+  const satir = (a, n, genel) => {
+    const not = notu(n);
+    g.fillStyle = genel ? MUREKKEP : "#17120d2e"; g.fillRect(90, y, W - 180, 2);
+    g.textAlign = "left"; g.fillStyle = MUREKKEP; g.font = `${genel ? 700 : 500} 33px ${UI}`; g.fillText(a, 96, y + 15);
+    g.fillStyle = not >= 4 ? "#1f6a4c" : not === 3 ? "#8a5a12" : "#a3301f"; g.textAlign = "center"; g.font = `600 45px ${BAS}`; g.fillText(genel ? n : not, 742, y + 9);
+    g.fillStyle = MUREKKEP; g.textAlign = "left"; g.font = `${genel ? 700 : 500} 31px ${UI}`; g.fillText(L(NOTLAR[not - 1]), 814, y + 16, 170);
+    y += 60;
   };
   for (const d of DERSLER) satir(L(d.ad), k.puanlar[d.id]);
-  satir(L(["Genel", "Overall", "Ogólnie"]), k.puan, null, true);
+  satir(L(["Genel", "Overall", "Ogólnie"]), k.puan, true);
+  g.fillStyle = MUREKKEP; g.fillRect(90, y, W - 180, 2);
   const ort = notu(k.puan);
-  g.drawImage(await yuzResmi("r7", ort >= 4 ? 3 : ort >= 3 ? 2 : 0), 78, 938, 224, 250);
-  g.strokeStyle = MUREKKEP; g.lineWidth = 7; g.strokeRect(78, 938, 224, 250);
-  g.textAlign = "left"; g.fillStyle = MUREKKEP; g.font = `800 36px ${UI}`; g.fillText(L(["Öğretmenin görüşü", "Teacher's note", "Uwagi nauczycielki"]), 332, 940);
-  yaz(g, sigdir(g, L(HOCA_NOTU[ort - 1]), (p) => `500 ${p}px ${SES}`, W - 332 - 82, 196, 38, 22, 1.28), 332, 988, 1.28);
-  g.font = `700 33px ${UI}`; g.textAlign = "center"; g.fillText(`${k.hafta} ${L(["hafta", "weeks", "tyg."])} · ${k.istat.kabul}/${k.istat.toplanti} ${L(["kabul", "passed", "przyjętych"])} · ${k.istat.cay} ${L(["çay", "teas", "herbat"])} · ${para(k.kasa)}`, W / 2, 1212, W - 170);
-  g.fillText(ADRES, W / 2, 1256);
+  y = 982;
+  duvar(g, "r7", 90, y, 206, 230);
+  g.drawImage(await yuzResmi("r7", ort >= 4 ? 3 : ort >= 3 ? 2 : 0), 90, y, 206, 230);
+  g.textAlign = "left"; g.fillStyle = "#7d5518"; g.font = `500 28px ${UI}`; g.fillText(L(["Öğretmenin görüşü", "Teacher's note", "Uwagi nauczycielki"]), 330, y + 8);
+  g.fillStyle = MUREKKEP; yaz(g, sigdir(g, L(HOCA_NOTU[ort - 1]), (p) => `italic 500 ${p}px ${BAS}`, W - 330 - 92, 176, 40, 24, 1.3), 330, y + 50, 1.3);
+  g.font = `500 28px ${UI}`; g.textAlign = "center"; g.fillText(`${k.hafta} ${L(["hafta", "weeks", "tyg."])}, ${k.istat.kabul}/${k.istat.toplanti} ${L(["kabul", "passed", "przyjętych"])}, ${k.istat.cay} ${L(["çay", "teas", "herbat"])}, ${para(k.kasa)}`, W / 2, 1234, W - 190);
+  g.fillStyle = "#7d5518"; g.fillText(ADRES, W / 2, 1272);
   return c;
 }
 
@@ -139,8 +137,8 @@ async function yilGifi(s, ilerle) {
   for (const [i, k] of kapaklar.entries()) {
     g.drawImage(await kapakTuvali(s, k), 0, 0, w, h);
     const { data } = g.getImageData(0, 0, w, h);
-    const palet = quantize(data, 64, { format: "rgb444" });
-    gif.writeFrame(applyPalette(data, palet, "rgb444"), w, h, { palette: palet, delay: i === kapaklar.length - 1 ? 2600 : 850 });
+    const palet = quantize(data, 200, { format: "rgb565" });
+    gif.writeFrame(applyPalette(data, palet, "rgb565"), w, h, { palette: palet, delay: i === kapaklar.length - 1 ? 2600 : 850 });
     ilerle(Math.round(((i + 1) / kapaklar.length) * 100));
     await new Promise((r) => setTimeout(r));
   }

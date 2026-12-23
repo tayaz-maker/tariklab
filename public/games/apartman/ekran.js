@@ -4,7 +4,7 @@ import { escapeHtml as h } from "../next-wave/shared/runtime.js";
 import { CHAINS } from "../next-wave/apartman-chains.js";
 import { baslik, dil, hikayeMetni, L, para, paraFark, secimMetni } from "./dil.js";
 import { ikon } from "./cizim.js";
-import { yuz } from "./yuzler.js";
+import { yuz, yuzZemin } from "./yuzler.js";
 import { bant, KAPI_NO, KAPI_SONUC, KAT, KISILER, NEDEN } from "./kisiler.js";
 import { BUTCE, ETKI, SOZLESME, TUR } from "./cozumler.js";
 import { ETIKET, MEVSIM_OLAY } from "./mevsim.js";
@@ -50,7 +50,7 @@ export function kunye(s) {
   const secim = M.secimHaftasi(s) - s.week;
   const tahmin = M.guvenOyu(s);
   return `<div class="kunye">
-    <div class="plaka" title="${h(L(tamAd(s.apt.bina)))}"><b>${h(s.apt.bina)}</b><i>Apt.</i></div>
+    <div class="plaka plaket" title="${h(L(tamAd(s.apt.bina)))}"><b>${h(s.apt.bina)}</b><i>Apt.</i></div>
     <div class="tarih"><b>${h(L(AYLAR[t.ay]))}</b><span>${h(L(["{n}. hafta", "week {n}", "tydzień {n}"]).replace("{n}", t.ayHafta))}</span><em title="${h(L(HAVA[h0]))}">${ikon(h0)}<span>${h(L(HAVA[h0]))}</span></em></div>
     <div class="gostergeler">
       <button type="button" class="gosterge ${s.finance.cash < 0 ? "kotu" : s.finance.cash < 2500 * M.yuk(s) ? "orta" : "iyi"}" data-pane="ledger"><small>${h(L(["Kasa", "Cash", "Kasa"]))}</small><b>${para(s.finance.cash)}</b><i>${paraFark(net)}/${h(L(["hf", "wk", "tydz."]))}</i></button>
@@ -95,7 +95,7 @@ function hikayeKarti(s) {
   if (!ev || ev.resolved) return "";
   const o = hikayeOku(s, ev);
   if (!o) return "";
-  return `<section class="kapida" data-chain="${h(ev.chainId)}"><header><div class="kapida-yuz">${o.kim.map((id, i) => `<span style="--i:${i}">${surat(s, id)}</span>`).join("")}</div><div><p class="ust-yazi">${ikon("zil")}${h(L(["Kapıda", "At the door", "Pod drzwiami"]))}</p><h2>${h(o.b)}</h2></div></header><p class="ses">${h(o.g)}</p>
+  return `<section class="kapida" data-chain="${h(ev.chainId)}"><header><div class="kapida-yuz n${o.kim.length}" style="--z1:${yuzZemin(o.kim[0])[0]};--z2:${yuzZemin(o.kim[0])[1]}">${o.kim.map((id, i) => `<span style="--i:${i}">${surat(s, id, { sade: true, buyuk: true })}</span>`).join("")}</div><div><p class="ust-yazi">${ikon("zil")}${h(L(["Kapıda", "At the door", "Pod drzwiami"]))}</p><h2>${h(o.b)}</h2></div></header><p class="ses">${h(o.g)}</p>
     <div class="secenekler">${o.sec.map((c) => dgm(`data-event-choice="${h(`${ev.chainId}:${ev.nodeId}:${c.id}`)}"`, `<span>${h(c.ad)}</span>${etkiYuzleri(s, c)}`, "secenek")).join("")}</div></section>`;
 }
 
@@ -144,12 +144,12 @@ function ilkHafta(s) {
 
 export function masa(s, ui, gosterilen, acik) {
   const rakip = s.apt.rakip && !s.apt.rakip.bitti ? s.apt.rakip : null;
-  return `${ilkHafta(s)}${s.week === 1 ? "" : hedefKarti(s, ui)}
+  return `${hikayeKarti(s)}${ilkHafta(s)}
     ${s.apt.olaganustu ? `<p class="serit-uyari">${ikon("imza")}${h(L(["Olağanüstü toplantı {n} hafta sonra. Kapı kapı dolaşma vakti.", "Extraordinary assembly in {n} weeks. Time to knock on doors.", "Nadzwyczajne zebranie za {n} tyg. Czas pukać do drzwi."]).replace("{n}", Math.max(0, s.apt.olaganustu - s.week)))}</p>` : rakip ? `<p class="serit-uyari ince">${ikon("imza")}${h(L(["{a} imza topluyor: {n}/5", "{a} is collecting signatures: {n}/5", "{a} zbiera podpisy: {n}/5"]).replace("{a}", ad(rakip.kim)).replace("{n}", rakip.imza.length))}</p>` : ""}
-    ${hikayeKarti(s)}
     <section class="pano-tahta" data-pane="queue"><h3>${ikon("pano")}${h(L(["İlan panosu", "Notice board", "Tablica ogłoszeń"]))}<small>${acik.length} ${h(L(["açık mesele", "open", "otwarte"]))}</small></h3>
       <div class="dilekceler">${gosterilen.map((i) => dilekce(s, i, s.flags.focusIssue === i.id)).join("") || `<p class="bos-not">${h(L(["Pano boş. Bu binada bu bir mucize; tadını çıkar.", "The board is empty. In this building that's a miracle; enjoy it.", "Tablica pusta. W tym budynku to cud, ciesz się chwilą."]))}</p>`}</div>
-      ${acik.length > gosterilen.length ? `<button type="button" class="digerleri" data-digerleri>${h(ui.hepsi ? L(["Kısalt", "Show fewer", "Zwiń"]) : L(["Altta {n} kâğıt daha var", "{n} more underneath", "Pod spodem jeszcze {n}"]).replace("{n}", acik.length - gosterilen.length))}</button>` : ""}</section>`;
+      ${acik.length > gosterilen.length ? `<button type="button" class="digerleri" data-digerleri>${h(ui.hepsi ? L(["Kısalt", "Show fewer", "Zwiń"]) : L(["Altta {n} kâğıt daha var", "{n} more underneath", "Pod spodem jeszcze {n}"]).replace("{n}", acik.length - gosterilen.length))}</button>` : ""}</section>
+    ${s.week === 1 ? "" : hedefKarti(s, ui)}`;
 }
 
 // ---- the doorbells ---------------------------------------------------------------------
@@ -204,7 +204,7 @@ export function kapiEkrani(s, id, ui, konus) {
   const yok = !M.aksamVar(s);
   const biliyor = r && M.biliniyor(s, r, issue);
   return `<div class="perde kapi-ekrani" role="dialog" aria-modal="true" aria-labelledby="kapi-ad"><section class="kapi-sahne m${m}">
-    <div class="sahanlik"><b class="kat-no">${KAT[id] ? KAT[id] : "Z"}</b><i class="aplik"></i><div class="kasa-cerceve"><div class="kapi-ici"><div class="ic-isik"></div><div class="kapidaki">${yuz(id, m, { sade: true })}</div></div><div class="kanat"><b>${no}</b><i class="durbun"></i><i class="kol"></i></div></div><div class="paspas">${h(L(["HOŞ GELDİNİZ", "WELCOME", "WITAMY"]))}</div></div>
+    <div class="sahanlik"><div class="kapidaki">${yuz(id, m, { sade: true, buyuk: true })}</div><b class="kapi-no">${no}</b></div>
     <div class="kapi-ic"><button type="button" class="kapat" data-kapat aria-label="${h(L(["Kapat", "Close", "Zamknij"]))}">${ikon("kapat")}</button>
       <p class="ust-yazi">${h(L(["Kapı", "Door", "Drzwi"]))} ${no}${r ? ` · ${h(r.owner ? L(["ev sahibi", "owner", "właściciel"]) : L(["kiracı", "tenant", "najemca"]))}` : ""}</p><h2 id="kapi-ad">${h(ad(id))}</h2>
       ${r ? `<div class="guven-cizgi g${m}"><i class="cubuk"><u style="width:${Math.round(r.trust)}%"></u></i><span>${h(L(BANT_AD[m]))} · ${Math.round(r.trust)}</span></div>` : ""}
@@ -267,10 +267,10 @@ export function toplantiEkrani(s, ui) {
     const n = sira.indexOf(id);
     const kart = m.kart?.[id];
     const isaret = s.apt.lobi[id]?.soz ? "soz" : s.apt.lobi[id] ? "el" : s.apt.rakip && !s.apt.rakip.bitti && (s.apt.rakip.imza.includes(id) || s.apt.rakip.kim === id) ? "imza" : null;
-    return `<button type="button" class="koltuk ${o ? (o.evet ? "evet" : "hayir") : "belirsiz"} ${ui.koltuk === id ? "secili" : ""}" style="--n:${n}" data-koltuk="${id}" aria-label="${h(ad(id))}: ${h(o ? (o.evet ? L(["evet", "for", "za"]) : L(["hayır", "against", "przeciw"])) : L(["bilinmiyor", "unknown", "nieznane"]))}"><span class="kol-el">${ikon("el")}</span>${surat(s, id, { sade: true })}<b>${h(ad(id))}</b>${isaret && !oylar ? `<i class="isaret">${ikon(isaret)}</i>` : ""}${kart ? `<i class="isaret kart">${ikon(KART[kart][0])}</i>` : ""}${!o ? `<em class="${t?.sez[id] > 0 ? "me" : t?.sez[id] < 0 ? "mh" : ""}">?</em>` : ""}</button>`;
+    return `<button type="button" class="koltuk ${o ? (o.evet ? "evet" : "hayir") : "belirsiz"} ${ui.koltuk === id ? "secili" : ""}" style="--n:${n}" data-koltuk="${id}" aria-label="${h(ad(id))}: ${h(o ? (o.evet ? L(["evet", "for", "za"]) : L(["hayır", "against", "przeciw"])) : L(["bilinmiyor", "unknown", "nieznane"]))}"><span class="kol-el">${ikon(o && !o.evet ? "hayir" : "evet")}</span>${surat(s, id, { sade: true })}<b>${h(ad(id))}</b>${isaret && !oylar ? `<i class="isaret">${ikon(isaret)}</i>` : ""}${kart ? `<i class="isaret kart">${ikon(KART[kart][0])}</i>` : ""}${!o ? `<em class="${t?.sez[id] > 0 ? "me" : t?.sez[id] < 0 ? "mh" : ""}">?</em>` : ""}</button>`;
   };
   const etiket = s.apt.etiket ? ETIKET[s.apt.etiket.renk].renk : "#3d7fd1";
-  const sahne = `<div class="hol ${oylar ? "oylandi" : ""}" style="--etiket:${etiket}"><div class="hol-arka"><i class="kutular"></i><i class="hol-pano"></i><i class="asansor-kapi"></i><i class="hol-saat"></i><span class="hol-tabela">${h(s.apt.bina)} Apt.</span></div>${SIRALAR.map((x, i) => `<div class="sira s${i}">${x.map(koltuk).join("")}</div>`).join("")}</div>`;
+  const sahne = `<div class="hol ${oylar ? "oylandi" : ""}" style="--etiket:${etiket}"><span class="hol-tabela plaket"><b>${h(s.apt.bina)}</b><i>Apt.</i></span>${s.apt.etiket ? `<i class="hol-etiket"></i>` : ""}${SIRALAR.map((x, i) => `<div class="sira s${i}">${x.map(koltuk).join("")}</div>`).join("")}</div>`;
   const ikna = ui.koltuk && !bitti && t ? iknaPaneli(s, ui.koltuk, issue, m, t) : "";
   const sag = bitti ? sonucPaneli(s, lm) : `<div class="gundem"><p class="ust-yazi">${ikon("dosya")}${h(L(["Gündem", "Agenda", "Porządek obrad"]))}</p>
       <div class="gundem-sec">${acik.slice(0, 6).map((i) => `<button type="button" data-gundem="${h(i.id)}" aria-pressed="${issue?.id === i.id}">${h(baslik(i))}</button>`).join("")}<button type="button" data-gundem="butce" aria-pressed="${Boolean(butce)}">${h(L(["Aidat bütçesi", "Dues budget", "Budżet opłat"]))}</button></div>
@@ -402,7 +402,7 @@ export function kisaHaber(s, o) {
 function puntolar(b) {
   const kelime = Math.max(...b.split(/\s+/).map((x) => x.length));
   const sigan = (en, boy, ust, alt) => Math.round(Math.max(alt, Math.min(ust, (en / kelime) * 1.86, Math.sqrt((en * boy) / b.length) * 1.24)));
-  return `--genis:${sigan(540, 205, 112, 42)}px;--dar:${sigan(196, 132, 54, 23)}px`;
+  return `--genis:${sigan(400, 190, 74, 34)}px;--dar:${sigan(300, 130, 50, 28)}px`;
 }
 const KALEM = { aidat: ["Aidat", "Dues", "Opłaty"], taksit: ["Taksit", "Instalments", "Raty"], isletme: ["Işık, su, temizlik", "Light, water, cleaning", "Światło, woda, sprzątanie"], yakit: ["Yakıt", "Fuel", "Opał"], sozlesme: ["Sözleşme", "Contracts", "Umowy"], karar: ["Toplantı kararı", "Meeting decision", "Uchwała"], acil: ["Acil onarım", "Emergency repair", "Naprawa awaryjna"], kriz: ["Kriz masrafı", "Crisis bill", "Koszt kryzysu"], ceza: ["Ceza", "Fines", "Kary"], tahsilat: ["Tahsilat", "Collected debts", "Odzyskane długi"], "hikaye-gider": ["Kapıdaki iş", "At the door", "Pod drzwiami"], "hikaye-gelir": ["Kapıdaki iş", "At the door", "Pod drzwiami"], "ek-gider": ["Ufak tefek", "Odds and ends", "Drobiazgi"], "ek-gelir": ["Ufak tefek", "Odds and ends", "Drobiazgi"] };
 export function gazete(s, kapak, { rapor = null, sade = false } = {}) {
@@ -413,12 +413,15 @@ export function gazete(s, kapak, { rapor = null, sade = false } = {}) {
   const haber = rapor ? rapor.olay.map((o) => kisaHaber(s, o)).filter(Boolean).slice(-7) : [];
   const kalem = {};
   if (rapor) for (const k of rapor.kalem) kalem[k.k] = (kalem[k.k] || 0) + k.v;
-  return `<article class="gazete"><header><h1>${h(L(gazeteBasi(s.apt.bina)))}</h1><p><span>${h(L(["Sayı {n}", "No. {n}", "Nr {n}"]).replace("{n}", kapak.w))}</span><span>${h(L(AYLAR[t.ay]))}, ${h(L(["{n}. hafta", "week {n}", "tydzień {n}"]).replace("{n}", t.ayHafta))}</span><span>${h(L(["Fiyatı: bir bardak çay", "Price: one glass of tea", "Cena: szklanka herbaty"]))}</span></p></header>
-    <div class="manset"><div><h2 style="${puntolar(L(b))}">${h(L(b))}</h2><p>${h(L(alt))}</p></div><figure>${yuz(kim, m)}<figcaption>${h(ad(kim))}</figcaption></figure></div>
-    ${sade ? "" : `<div class="gazete-alt">${haber.length ? `<section><h3>${h(L(["Kısa kısa", "In brief", "W skrócie"]))}</h3><ul>${haber.map((x) => `<li class="${x.iyi ? "e" : "h"}">${h(x.t)}</li>`).join("")}</ul></section>` : ""}
+  const [z1, z2] = yuzZemin(kim);
+  const sayfaNo = h(L(["Sayı {n}", "No. {n}", "Nr {n}"]).replace("{n}", kapak.w));
+  const tarih = `${h(L(AYLAR[t.ay]))}, ${h(L(["{n}. hafta", "week {n}", "tydzień {n}"]).replace("{n}", t.ayHafta))}`;
+  return `<article class="gazete ${sade || !rapor ? "yalniz" : ""}"><header class="kapak" style="--z1:${z1};--z2:${z2}"><h1 style="--harf:${Math.max(6, [...s.apt.bina].length)}"><span class="gizli">${h(L(gazeteBasi(s.apt.bina)))}</span><span aria-hidden="true">${h(s.apt.bina)}</span></h1>
+      <p class="kapak-ust"><span>${sayfaNo}</span><span>${tarih}</span></p>${yuz(kim, m, { sade: true, buyuk: true, sinif: "kapak-yuz" })}
+      <div class="manset"><h2 style="${puntolar(L(b))}">${h(L(b))}</h2><p>${h(L(alt))}</p></div><p class="kapak-alt"><span>${h(ad(kim))}</span><span>${h(L(["Fiyatı: bir bardak çay", "Price: one glass of tea", "Cena: szklanka herbaty"]))}</span></p></header>
+    ${sade || !rapor ? "" : `<div class="gazete-alt">${haber.length ? `<section><h3>${h(L(["Kısa kısa", "In brief", "W skrócie"]))}</h3><ul>${haber.map((x) => `<li class="${x.iyi ? "e" : "h"}">${h(x.t)}</li>`).join("")}</ul></section>` : ""}
       ${rapor ? `<section class="hesap-kutu"><h3>${h(L(["Kasa defteri", "The books", "Rachunki"]))}</h3><ul class="hesap">${Object.entries(kalem).filter(([, v]) => v).map(([k, v]) => `<li><span>${h(L(KALEM[k] || k))}</span><b class="${v > 0 ? "arti" : "eksi"}">${paraFark(v)}</b></li>`).join("")}<li class="toplam"><span>${h(L(["Kasada", "In the box", "W kasie"]))}</span><b>${para(rapor.kasa1)}</b></li></ul><p class="uclu"><span>${h(L(["Güven", "Trust", "Zaufanie"]))} <b>${rapor.guven1}</b> ${ok(rapor.guven1 - rapor.guven0)}</span><span>${h(L(["Bina", "Building", "Budynek"]))} <b>${rapor.bina1}</b> ${ok(rapor.bina1 - rapor.bina0)}</span></p></section>` : ""}
-      <section class="ilanlar"><h3>${h(L(["Küçük ilanlar", "Classifieds", "Ogłoszenia drobne"]))}</h3><p>${h(L(i1))}</p><p>${h(L(i2))}</p></section></div>`}
-    <footer>${h(L(["Çıkaranlar: Selin ve ev arkadaşları, 12 numara. Haberler doğrudur, Kemal Bey hariç.", "Published by Selin and her flatmates, flat 12. All news is true, except about Kemal.", "Wydają: Selin i współlokatorki, nr 12. Wszystko prawda, oprócz wieści o Kemalu."]))}</footer></article>`;
+      <section class="ilanlar"><h3>${h(L(["Küçük ilanlar", "Classifieds", "Ogłoszenia drobne"]))}</h3><p>${h(L(i1))}</p><p>${h(L(i2))}</p></section><footer>${h(L(["Çıkaranlar: Selin ve ev arkadaşları, 12 numara. Haberler doğrudur, Kemal Bey hariç.", "Published by Selin and her flatmates, flat 12. All news is true, except about Kemal.", "Wydają: Selin i współlokatorki, nr 12. Wszystko prawda, oprócz wieści o Kemalu."]))}</footer></div>`}</article>`;
 }
 const ok = (n) => (n > 0 ? `<i class="arti">▲${n}</i>` : n < 0 ? `<i class="eksi">▼${-n}</i>` : "<i>=</i>");
 

@@ -10,7 +10,7 @@ import {
 import * as motor from "./motor.js";
 import { baslik, dil, L, para } from "./dil.js";
 import { ikon, logo } from "./cizim.js";
-import { yuz } from "./yuzler.js";
+import { yuz, yuzleriIsit } from "./yuzler.js";
 import { KAT } from "./kisiler.js";
 import { AD_SINIR, BINALAR, tabelaTemizle } from "./isimler.js";
 import { hava } from "./takvim.js";
@@ -99,10 +99,10 @@ function fon(bina, blok, gorunum) {
 /** 2D fallback of the map, also a player option. */
 function courtyardSvg(parts) {
   const c = (id) => Math.round(parts.find((item) => item.id === id)?.condition || 0);
-  const renk = (n) => (n >= 60 ? "#5fb3a8" : n >= 45 ? "#ffc94d" : "#d9533b");
-  const kutu = (id, x, y, w, hh) => `<g><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="5" fill="#17302f" stroke="${renk(c(id))}" stroke-width="2.4" ${c(id) < 45 ? 'stroke-dasharray="5 4"' : ""}/><text x="${x + w / 2}" y="${y + hh / 2 - 2}" text-anchor="middle" fill="#f3efe2" font-size="13" font-weight="700">${h(L(E.SISTEM[id]))}</text><text x="${x + w / 2}" y="${y + hh / 2 + 16}" text-anchor="middle" fill="${renk(c(id))}" font-size="15" font-weight="800">${c(id)}</text></g>`;
-  return `<svg class="courtyard" viewBox="0 0 360 280" role="img" aria-label="${h(L(["Avlu planı", "Courtyard plan", "Plan dziedzińca"]))}"><rect width="360" height="280" fill="#0f1d24"/>
-    ${kutu("cati", 60, 14, 240, 42)}${kutu("asansor", 60, 64, 76, 96)}${kutu("su", 224, 64, 76, 96)}<rect x="144" y="64" width="72" height="96" rx="5" fill="#243c2c" stroke="#5fb3a8"/><circle cx="180" cy="112" r="14" fill="#2f6f8f"/>${kutu("temizlik", 12, 64, 40, 96).replace('font-size="13"', 'font-size="9"')}
+  const renk = (n) => (n >= 60 ? "#8cc4a3" : n >= 45 ? "#dcb565" : "#e07d66");
+  const kutu = (id, x, y, w, hh) => `<g><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="2" fill="#191613" stroke="${renk(c(id))}" stroke-width="1.6" ${c(id) < 45 ? 'stroke-dasharray="5 4"' : ""}/><text x="${x + w / 2}" y="${y + hh / 2 - 2}" text-anchor="middle" fill="#ece3d2" font-size="13" font-weight="600">${h(L(E.SISTEM[id]))}</text><text x="${x + w / 2}" y="${y + hh / 2 + 16}" text-anchor="middle" fill="${renk(c(id))}" font-size="15" font-weight="800">${c(id)}</text></g>`;
+  return `<svg class="courtyard" viewBox="0 0 360 280" role="img" aria-label="${h(L(["Avlu planı", "Courtyard plan", "Plan dziedzińca"]))}"><rect width="360" height="280" fill="#100e0c"/>
+    ${kutu("cati", 60, 14, 240, 42)}${kutu("asansor", 60, 64, 76, 96)}${kutu("su", 224, 64, 76, 96)}<rect x="144" y="64" width="72" height="96" rx="2" fill="#17382e" stroke="#7a5a26"/><circle cx="180" cy="112" r="14" fill="#cda25a"/>${kutu("temizlik", 12, 64, 40, 96).replace('font-size="13"', 'font-size="9"')}
     ${kutu("elektrik", 12, 172, 80, 44)}${kutu("isitma", 98, 172, 80, 44)}${kutu("guvenlik", 184, 172, 80, 44)}${kutu("otopark", 12, 224, 336, 44)}</svg>`;
 }
 
@@ -164,7 +164,7 @@ function setup(session) {
   const bina = ozel ? tabelaTemizle(kurulum.ozel) : kurulum.bina;
   root.innerHTML = `<main class="game-root giris-ekrani kurulum-ekrani"><div class="fon"><div data-map-slot></div></div>${ustSerit()}
     <section class="kurulum"><h1 class="gizli">APARTMAN</h1>
-      <fieldset><legend>${h(L(["Tabelanı as", "Hang your sign", "Powieś szyld"]))}</legend><div class="tabelalar">${BINALAR.map((ad) => `<button type="button" class="tabela" data-bina="${h(ad)}" aria-pressed="${!ozel && ad === kurulum.bina}"><b>${h(ad)}</b><i>Apt.</i></button>`).join("")}<label class="tabela kendin ${ozel ? "secili" : ""}"><span class="gizli">${h(L(["Kendi tabelanı yaz", "Write your own sign", "Własny szyld"]))}</span><input id="bina-ozel" maxlength="${AD_SINIR}" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="${h(L(["Kendin yaz", "Write your own", "Wpisz własny"]))}" value="${h(kurulum.ozel)}"><i>Apt.</i></label></div></fieldset>
+      <fieldset><legend>${h(L(["Tabelanı as", "Hang your sign", "Powieś szyld"]))}</legend><div class="tabelalar">${BINALAR.map((ad) => `<button type="button" class="tabela plaket" data-bina="${h(ad)}" aria-pressed="${!ozel && ad === kurulum.bina}"><b>${h(ad)}</b><i>Apt.</i></button>`).join("")}<label class="tabela plaket kendin ${ozel ? "secili" : ""}"><span class="gizli">${h(L(["Kendi tabelanı yaz", "Write your own sign", "Własny szyld"]))}</span><input id="bina-ozel" maxlength="${AD_SINIR}" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="${h(L(["Kendin yaz", "Write your own", "Wpisz własny"]))}" value="${h(kurulum.ozel)}"><i>Apt.</i></label></div></fieldset>
       <fieldset><legend>${h(L(["Kaç blok?", "How many blocks?", "Ile bloków?"]))}</legend><div class="olcekler">${[2,4,10].map((n) => `<button type="button" data-scale="${n}" aria-pressed="${siteScale === n}"><b>${n} ${h(L(["blok", "blocks", n === 10 ? "bloków" : "bloki"]))}</b><small>${n * 16} ${h(L(["daire", "flats", "mieszkań"]))} · ${h(L(n === 2 ? ["sakin", "gentle", "spokojnie"] : n === 4 ? ["kalabalık", "crowded", "tłoczno"] : ["belalı", "brutal", "ostro"]))}</small></button>`).join("")}</div></fieldset>
       <fieldset><legend>${h(L(["Neden sen?", "Why you?", "Dlaczego ty?"]))}</legend><div class="nedenler">${NEDEN_SEN.map((x) => `<button type="button" data-neden="${x.id}" aria-pressed="${kurulum.neden === x.id}">${yuz(x.kim, x.id === "kavga" ? 0 : 3)}<span><b>${h(L(x.ad))}</b><small>${h(L(x.alt))}</small></span></button>`).join("")}</div></fieldset>
       <label class="yonetici-adi"><span>${h(L(["Kapıdaki isim (boş kalabilir)", "Name on your door (optional)", "Nazwisko na drzwiach (opcjonalnie)"]))}</span><input id="yonetici-adi" maxlength="18" autocomplete="off" spellcheck="false" value="${h(kurulum.ad)}"></label>
@@ -350,4 +350,5 @@ document.addEventListener("keydown", (e) => {
   if (ui.koltuk) { ui.koltuk = null; cizilen.render(); } else if (ui.ekran) kapat();
 });
 
+setTimeout(yuzleriIsit, 900);
 bootGame("apartman", draw, { safe: true, create: motor.create, normalize: motor.normalize, applyAction: motor.applyAction });

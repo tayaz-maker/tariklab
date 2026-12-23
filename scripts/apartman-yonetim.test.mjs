@@ -66,7 +66,7 @@ const sayilar = (x, yer = "s") => {
 // ---- the signs over the door -----------------------------------------------------
 
 test("the owner's four signs hang exactly as written, next to the old one", () => {
-  assert.deepEqual(BINALAR, ["Daramcık", "Otuzbirler", "Döllük", "Yaraklı", "Dalıyarak"]);
+  assert.deepEqual(BINALAR, ["Daramcık", "Otuzbirler", "Döllük", "Yaraklı", "Dalıyarak", "Domalan", "Yarakaltı", "Götaltı"]);
   for (const bina of BINALAR) {
     const s = yeni({ bina });
     assert.equal(s.apt.bina, bina);

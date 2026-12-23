@@ -47,7 +47,7 @@ about them in the chat and the report card closes with what is left standing.
 
 ## The names over the door
 
-`isimler.js`: Daramcık, Otuzbirler, Döllük, Yaraklı, Dalıyarak, or a sign of the player's own. The chosen
+`isimler.js`: Daramcık, Otuzbirler, Döllük, Yaraklı, Dalıyarak, Domalan, Yarakaltı, Götaltı, or a sign of the player's own. The chosen
 one hangs on block A, its gable, the entrance, the estate gate, the meeting hall, the chat, the newspaper
 masthead, the report card and the shared pictures; the others hang on the neighbouring blocks. The
 ten-block estate needs five more and takes them from a short filler list.

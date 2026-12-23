@@ -249,7 +249,7 @@ function deviceEnv() {
 function fontlar() {
   if (!document.fonts?.load) return Promise.resolve();
   const wait = new Promise((done) => setTimeout(done, 1500));
-  return Promise.race([Promise.all([document.fonts.load('900 40px "Sofia Sans Semi Condensed"', "ŞIĞİ"), document.fonts.load('600 40px "Sofia Sans Semi Condensed"', "ŞIĞİ")]).catch(() => null), wait]);
+  return Promise.race([Promise.all([document.fonts.load('700 40px "Bodoni Moda"', "ŞIĞİ"), document.fonts.load('700 40px "Hanken Grotesk"', "ŞIĞİ")]).catch(() => null), wait]);
 }
 
 const esc = (value) =>

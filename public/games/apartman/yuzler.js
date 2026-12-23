@@ -1,170 +1,26 @@
-// Apartman · the neighbours, drawn in code. Ink caricatures in the hand of the
-// wall newspaper: one heavy outline, two or three flat inks, a slightly
-// misregistered shadow. Moods: 0 angry, 1 cold, 2 fair, 3 warm.
+// Apartman · the neighbours. Sixteen sculpted heads, lit and photographed like a
+// portrait sitting; the studio that builds them is scripts/apartman-studyo/.
+// Moods: 0 angry, 1 cold, 2 fair, 3 warm.
 
-const INK = "#15161c";
-const yol = (d, dolgu = "none", kalin = 2.4, ek = "") => `<path d="${d}" fill="${dolgu}" stroke="${INK}" stroke-width="${kalin}" stroke-linecap="round" stroke-linejoin="round" ${ek}/>`;
-const duz = (d, dolgu, ek = "") => `<path d="${d}" fill="${dolgu}" ${ek}/>`;
-const cizgi = (d, kalin = 2, renk = INK) => `<path d="${d}" fill="none" stroke="${renk}" stroke-width="${kalin}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const daire = (x, y, r, dolgu = INK, ek = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${dolgu}" ${ek}/>`;
-const elips = (x, y, a, b, dolgu, kalin = 0) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${dolgu}"${kalin ? ` stroke="${INK}" stroke-width="${kalin}"` : ""}/>`;
-
-/** One eye. s = size, side -1 left, 1 right. */
-function goz(m, x, y, s, yan) {
-  if (m === 3) return cizgi(`M${x - 5 * s} ${y + 1.5 * s}Q${x} ${y - 5.5 * s} ${x + 5 * s} ${y + 1.5 * s}`, 2.6);
-  const ak = elips(x, y, 5.4 * s, m === 1 ? 3.6 * s : 4.9 * s, "#fffdf6", 1.7);
-  const bebek = daire(x + (m === 1 ? 1.8 * s : 0.7), y + (m === 0 ? 0.6 : 0.2), 2.3 * s) + daire(x + 1.6 * s, y - 1.1 * s, 0.75 * s, "#fff");
-  const kapak = m === 1 ? duz(`M${x - 6.4 * s} ${y - 4.6 * s}H${x + 6.4 * s}V${y - 0.7 * s}H${x - 6.4 * s}Z`, "var(--ten)") + cizgi(`M${x - 5.8 * s} ${y - 0.8 * s}H${x + 5.8 * s}`, 2.1)
-    : m === 0 ? duz(`M${x - 6.6 * s} ${y - (yan < 0 ? 7 : 1.6) * s}L${x + 6.6 * s} ${y - (yan < 0 ? 1.6 : 7) * s}L${x + 6.6 * s} ${y - 9 * s}H${x - 6.6 * s}Z`, "var(--ten)") : "";
-  return ak + bebek + kapak;
-}
-/** Brow over an eye: anger slopes it, warmth lifts it. w = half width. */
-function kas(m, x, y, w, kalin, renk, yan) {
-  const ic = yan < 0 ? 1 : -1;
-  const [a, b, orta] = m === 0 ? [-3.5, 4.5, 0] : m === 1 ? [0, 0.5, -0.6] : m === 2 ? [0.5, -0.8, -2.6] : [1.5, -2.6, -4.6];
-  const dis = `${x - ic * w} ${y + a}`;
-  const ici = `${x + ic * w} ${y + b}`;
-  return cizgi(`M${dis}Q${x} ${y + orta - 1} ${ici}`, kalin + 1.6, INK) + (renk === INK ? "" : cizgi(`M${dis}Q${x} ${y + orta - 1} ${ici}`, kalin - 0.8, renk));
-}
-function agiz(m, x, y, w, dudak = null) {
-  if (m === 3) return yol(`M${x - w} ${y - 2}Q${x} ${y + w * 1.15} ${x + w} ${y - 2}Q${x} ${y + 2.6} ${x - w} ${y - 2}Z`, "#7a1f22", 2.2) + duz(`M${x - w * 0.72} ${y - 0.6}Q${x} ${y + 2.4} ${x + w * 0.72} ${y - 0.6}L${x + w * 0.6} ${y + 2.6}Q${x} ${y + 5} ${x - w * 0.6} ${y + 2.6}Z`, "#fffdf6");
-  const d = m === 0 ? `M${x - w} ${y + 3.4}Q${x} ${y - 4.6} ${x + w} ${y + 3.4}` : m === 1 ? `M${x - w * 0.8} ${y + 0.6}L${x + w * 0.8} ${y - 0.4}` : `M${x - w} ${y - 1}Q${x} ${y + 4.4} ${x + w} ${y - 1.6}`;
-  return (dudak ? cizgi(d, 5.4, dudak) : "") + cizgi(d, 2.5) + (m === 0 ? cizgi(`M${x - w * 0.5} ${y + 7.4}Q${x} ${y + 5.4} ${x + w * 0.5} ${y + 7.4}`, 1.5) : "");
-}
-const yanak = (m, x1, x2, y, r = 5) => (m >= 2 ? elips(x1, y, r, r * 0.66, "#e2604a55") + elips(x2, y, r, r * 0.66, "#e2604a55") : "");
-const tarama = (x, y, n, dx, dy, u, v) => Array.from({ length: n }, (_, i) => cizgi(`M${x + dx * i} ${y + dy * i}l${u} ${v}`, 1.15)).join("");
-const omuz = (renk, y = 104) => yol(`M8 134C10 ${y + 9} 30 ${y + 2} 45 ${y - 2}H75C90 ${y + 2} 110 ${y + 9} 112 134Z`, renk, 3);
-const boyun = (ten, y = 92, w = 11) => yol(`M${60 - w} ${y - 8}V${y + 14}Q60 ${y + 25} ${60 + w} ${y + 14}V${y - 8}Z`, ten, 2.4) + duz(`M${60 - w + 1} ${y - 4}Q60 ${y + 12} ${60 + w - 1} ${y - 6}V${y}Q60 ${y + 16} ${60 - w + 1} ${y + 3}Z`, "#15161c33");
-const golge = (d) => duz(d, "#b2522c33");
-
-const CIZ = {
-  // Hasan: flat cap, white walrus moustache, long nose.
-  r0: { ten: "#e8b68c", zemin: "#c9d6c0", ciz: (m) => omuz("#7d5a3c") + yol("M45 102L60 122L75 102L82 106L74 134H46L38 106Z", "#e9e3d2", 2.2) + cizgi("M60 122V134", 2) + tarama(18, 116, 5, 5, -2, 3, 14) + boyun("#e8b68c")
-    + yol("M29 58C22 54 19 62 22 69C24 75 29 77 32 74", "#e8b68c") + yol("M91 58C98 54 101 62 98 69C96 75 91 77 88 74", "#e8b68c")
-    + yol("M31 50C29 78 38 101 60 102C82 101 91 78 89 50C88 34 76 30 60 30C44 30 32 34 31 50Z", "#e8b68c", 3) + golge("M70 34C84 38 88 50 88 60C88 82 78 98 62 101C80 88 82 60 70 34Z")
-    + duz("M31 52C28 60 30 70 34 76C36 66 35 58 36 50Z", "#f4f1e8") + duz("M89 52C92 60 90 70 86 76C84 66 85 58 84 50Z", "#f4f1e8")
-    + goz(m, 46, 60, 0.95, -1) + goz(m, 74, 60, 0.95, 1) + kas(m, 46, 50, 8, 4.6, "#f4f1e8", -1) + kas(m, 74, 50, 8, 4.6, "#f4f1e8", 1)
-    + agiz(m, 60, 90, 8) + yol("M57 58C54 68 49 74 52 79C56 83 64 83 68 79C71 74 66 68 64 58", "#dfa074", 2.4) + yol("M60 80C48 76 36 82 33 92C44 92 52 90 60 86C68 90 76 92 87 92C84 82 72 76 60 80Z", "#f4f1e8", 2.6) + tarama(42, 84, 4, 4, -0.8, 0, 5) + tarama(66, 81, 4, 4, 0.8, 0, 5)
-    + yol("M26 43C24 26 42 15 62 16C84 16 96 28 95 41C78 34 46 34 26 43Z", "#5f6f63", 3) + yol("M24 44C36 35 82 33 97 42C99 47 92 49 84 47C66 42 46 43 32 49C26 50 22 48 24 44Z", "#4b5a50", 2.6) + daire(61, 17, 2.4) + tarama(38, 26, 6, 8, -1, -3, 9) },
-  // Sevim: lace-edged headscarf, round glasses, a cat that never leaves.
-  r1: { ten: "#f1c9a5", zemin: "#d9c7dd", ciz: (m) => omuz("#8a6d93") + yol("M31 104C26 116 30 126 60 130C90 126 94 116 89 104Z", "#f3eef5", 2.6) + cizgi("M46 112Q60 122 74 112", 1.6)
-    + yol("M60 14C30 14 20 40 23 66C25 90 40 108 60 109C80 108 95 90 97 66C100 40 90 14 60 14Z", "#f3eef5", 3.2) + tarama(30, 40, 7, -0.6, 6, 6, 2) + tarama(90, 40, 7, 0.6, 6, -6, 2)
-    + yol("M34 58C33 82 42 101 60 102C78 101 87 82 86 58C85 40 74 33 60 33C46 33 35 40 34 58Z", "#f1c9a5", 2.6) + golge("M72 38C84 44 86 58 85 66C83 84 76 97 62 101C76 86 80 60 72 38Z")
-    + duz("M36 50C42 38 52 35 60 36C70 35 79 39 84 50C76 43 68 41 60 42C50 41 43 44 36 50Z", "#d8d5da") + cizgi("M37 49C44 41 52 40 60 41C68 40 76 42 83 49", 1.4)
-    + goz(m, 47, 64, 0.85, -1) + goz(m, 73, 64, 0.85, 1) + kas(m, 47, 53, 6, 2.4, "#c4bfc6", -1) + kas(m, 73, 53, 6, 2.4, "#c4bfc6", 1)
-    + `<circle cx="47" cy="65" r="10" fill="#ffffff44" stroke="${INK}" stroke-width="2"/><circle cx="73" cy="65" r="10" fill="#ffffff44" stroke="${INK}" stroke-width="2"/>` + cizgi("M57 64Q60 61 63 64", 2)
-    + yanak(m, 41, 79, 80) + cizgi("M60 66C58 72 56 76 60 77.5Q63 78 64 75.5", 2.1) + agiz(m, 60, 88, 9, "#c96a62") + cizgi("M42 84Q40 88 43 92M78 84Q80 88 77 92", 1.3)
-    + yol("M86 134C82 118 84 110 88 106L87 97L94 102Q100 100 105 102L112 97L112 106C117 112 117 124 114 134Z", "#d98b3a", 2.6) + daire(95, 111, 1.7) + daire(106, 111, 1.7) + cizgi("M99 115.5l1.6 1.6l1.6-1.6M100.6 117.2v2", 1.5) + cizgi("M88 114l-6-1M88 117l-6 1.5M112 114l6-1M112 117l6 1.5", 1) },
-  // Murat: no sleep, stubble, ears that hear every drip.
-  r2: { ten: "#d9a077", zemin: "#c3d4dc", ciz: (m) => omuz("#2f6a77") + cizgi("M42 104L52 134M78 104L68 134", 3.4, "#f3efe2") + boyun("#d9a077")
-    + yol("M30 54C18 48 14 58 18 68C21 77 29 79 33 74", "#d9a077") + yol("M90 54C102 48 106 58 102 68C99 77 91 79 87 74", "#d9a077") + cizgi("M24 59Q21 64 25 69M96 59Q99 64 95 69", 1.5)
-    + yol("M32 48C30 72 34 90 46 99Q60 107 74 99C86 90 90 72 88 48C86 34 74 28 60 28C46 28 34 34 32 48Z", "#d9a077", 3) + golge("M72 32C86 38 88 54 86 66C84 84 76 96 62 103C80 86 82 58 72 32Z")
-    + duz("M34 74C36 90 46 102 60 103C74 102 84 90 86 74C80 84 72 82 60 82C48 82 40 84 34 74Z", "#5b4334aa")
-    + goz(m, 46, 60, 1, -1) + goz(m, 74, 60, 1, 1) + cizgi("M39 67.5Q46 72 53 68M67 68Q74 72 81 67.5", 1.5) + kas(m, 46, 49, 8, 3.4, INK, -1) + kas(m, 74, 49, 8, 3.4, INK, 1)
-    + cizgi("M61 58C60 66 54 73 57 76.5Q61 79 66 75.5", 2.3) + agiz(m, 60, 89, 10)
-    + yol("M29 46C24 30 32 18 44 20C46 13 58 11 64 17C74 11 86 16 86 25C94 28 94 40 91 47C86 40 82 36 78 37C74 31 68 35 64 34C56 38 52 33 46 36C38 35 34 40 29 46Z", "#2a2320", 2.8) + cizgi("M46 24q4 4 2 9M62 21q4 5 2 10M76 24q3 5 0 9", 1.4, "#ffffff55") },
-  // Elif: a pencil in the bun and a number for everything.
-  r3: { ten: "#efc29d", zemin: "#cfe0d6", ciz: (m) => yol("M60 6C46 4 42 18 50 26H72C80 18 74 4 60 6Z", "#4a2a20", 2.8) + cizgi("M36 6L88 24", 4.6) + cizgi("M37 6.4L87 23.6", 2.4, "#ffc94d") + cizgi("M34 5l4 1.4", 2.6, "#e2604a")
-    + omuz("#28514f") + yol("M44 102L60 126L76 102L84 105L72 134H48L36 105Z", "#f3efe2", 2.4) + boyun("#efc29d", 90, 9)
-    + yol("M34 54C33 78 42 99 60 102C78 99 87 78 86 54C85 38 74 32 60 32C46 32 35 38 34 54Z", "#efc29d", 2.8) + golge("M72 36C84 42 86 56 85 64C82 84 74 96 61 101C76 86 80 58 72 36Z")
-    + goz(m, 47, 62, 0.95, -1) + goz(m, 73, 62, 0.95, 1) + kas(m, 47, 50.5, 7, 2.6, INK, -1) + kas(m, 73, 50.5, 7, 2.6, INK, 1)
-    + `<rect x="35.5" y="54.5" width="22" height="15" rx="3.4" fill="#ffffff3a" stroke="${INK}" stroke-width="2.8"/><rect x="62.5" y="54.5" width="22" height="15" rx="3.4" fill="#ffffff3a" stroke="${INK}" stroke-width="2.8"/>` + cizgi("M57.5 60.5h5M35.5 60L31 57.5M84.5 60L89 57.5", 2.4) + cizgi("M39 66l5-8M66 66l5-8", 1.4, "#ffffffcc")
-    + cizgi("M60 64C59 70 57 75 60.5 77Q63 77.6 64.4 75.6", 2) + agiz(m, 60, 87, 8, "#b8493f")
-    + yol("M32 62C24 34 40 20 60 21C80 20 96 34 88 62C88 48 84 42 76 38C62 44 44 42 38 40C34 46 33 52 32 62Z", "#4a2a20", 2.8) + cizgi("M46 27Q58 22 74 28M42 34Q56 28 78 33", 1.3, "#ffffff44") },
-  // Kemal: silver waves, a jaw like a safe, a tie at breakfast.
-  r4: { ten: "#e9b48e", zemin: "#c7cddb", ciz: (m) => omuz("#26324a", 102) + yol("M42 100L60 124L78 100L70 98H50Z", "#f7f4ea", 2.4) + yol("M56 112L60 108L64 112L67 134H53Z", "#a63a2e", 2.2) + cizgi("M55 122l10 6M54 129l8 5", 1.5, "#ffc94d") + cizgi("M42 100L50 134M78 100L70 134", 2.4) + boyun("#e9b48e", 90, 13)
-    + yol("M29 58C22 55 20 64 23 70C25 75 29 76 32 73", "#e9b48e") + yol("M91 58C98 55 100 64 97 70C95 75 91 76 88 73", "#e9b48e")
-    + yol("M31 46C29 66 28 82 36 94Q46 106 60 106T84 94C92 82 91 66 89 46C86 32 74 28 60 28C46 28 34 32 31 46Z", "#e9b48e", 3.1) + golge("M74 32C88 40 89 56 88 70C88 90 78 102 62 105C82 90 84 58 74 32Z")
-    + goz(m, 45, 60, 0.86, -1) + goz(m, 75, 60, 0.86, 1) + cizgi("M38 66.5Q45 70 51 67M69 67Q75 70 82 66.5", 1.6) + kas(m, 45, 50, 9, 5.2, "#c9ccd2", -1) + kas(m, 75, 50, 9, 5.2, "#c9ccd2", 1)
-    + yol("M57 58C54 66 50 72 53 76Q60 81 67 76C70 72 66 66 63 58", "#dc9d75", 2.3) + agiz(m, 60, 90, 12) + cizgi("M44 78Q40 86 45 92M76 78Q80 86 75 92M56 100Q60 102 64 100", 1.5)
-    + yol("M28 50C22 28 38 14 58 15C64 9 92 14 93 34C94 42 92 48 90 52C88 42 84 36 76 35C62 38 46 30 36 38C32 42 30 46 28 50Z", "#d5d8dd", 3) + cizgi("M36 34C48 22 66 24 84 30M42 24C54 18 70 18 82 24M31 44C34 36 40 33 44 32", 1.6) },
-  // Ayşe: freckles, curls, a note folded in her hand.
-  r5: { ten: "#efbf97", zemin: "#f0dcc0", ciz: (m) => yol("M84 40C100 34 112 48 106 62C114 72 106 88 94 86C90 78 88 60 84 40Z", "#5d3220", 2.8) + cizgi("M94 50q8 4 4 12M98 66q4 6-2 12", 1.4, "#ffffff44")
-    + omuz("#d9822b") + yol("M46 101Q60 118 74 101L79 104Q60 128 41 104Z", "#f7e6c4", 2.2) + boyun("#efbf97", 90, 9)
-    + yol("M34 56C34 78 42 98 60 101C78 98 86 78 86 56C85 40 74 33 60 33C46 33 35 40 34 56Z", "#efbf97", 2.8) + golge("M72 38C84 44 86 58 84 68C81 86 74 96 61 100C76 84 80 60 72 38Z")
-    + goz(m, 47, 63, 1.12, -1) + goz(m, 73, 63, 1.12, 1) + kas(m, 47, 50.5, 7, 2.5, "#5d3220", -1) + kas(m, 73, 50.5, 7, 2.5, "#5d3220", 1)
-    + [[41, 75], [45, 77], [43, 79.5], [75, 77], [79, 75], [77, 79.5], [56, 73], [64, 73]].map(([x, y]) => daire(x, y, 0.95, "#a35a34")).join("") + yanak(m, 41, 79, 78)
-    + cizgi("M59 67Q57 74 61 75.4Q63.6 75.6 64.4 73.6", 2) + agiz(m, 60, 87, 9, "#c2564b")
-    + yol("M32 62C22 46 30 28 42 28C44 16 60 14 66 20C78 14 92 26 88 38C92 46 90 56 88 60C86 50 82 46 78 46C74 38 66 42 62 38C56 44 48 38 44 44C38 44 35 52 32 62Z", "#5d3220", 2.8) + cizgi("M42 34q6-6 12-1M60 26q8-3 13 3M76 36q6 1 7 7", 1.5, "#ffffff44") + daire(87, 43, 4.4, "#1f8f8a", `stroke="${INK}" stroke-width="2"`) },
-  // Okan: ear defenders as jewellery, plaster in his hair.
-  r6: { ten: "#d79f74", zemin: "#ead2b4", ciz: (m) => omuz("#5b6b3a") + yol("M44 102L60 116L76 102L72 134H48Z", "#d8d2c2", 2.2) + [[24, 118], [31, 126], [94, 120], [88, 128], [55, 126]].map(([x, y], i) => daire(x, y, 1.6 + (i % 2), "#f7f4ea")).join("") + boyun("#d79f74")
-    + yol("M22 104C20 92 30 88 36 92L40 104C36 110 26 112 22 104Z", "#e8b11f", 2.6) + yol("M98 104C100 92 90 88 84 92L80 104C84 110 94 112 98 104Z", "#e8b11f", 2.6) + cizgi("M34 92Q60 112 86 92", 3.6)
-    + yol("M32 50C30 74 36 92 48 99Q60 105 72 99C84 92 90 74 88 50C86 36 74 30 60 30C46 30 34 36 32 50Z", "#d79f74", 3) + golge("M72 34C86 40 88 54 86 66C84 84 76 96 62 102C80 86 82 58 72 34Z")
-    + goz(m, 46, 60, 1.02, -1) + goz(m, 74, 60, 1.02, 1) + kas(m, 46, 49, 8.5, 4, INK, -1) + kas(m, 74, 49, 8.5, 4, INK, 1)
-    + yol("M34 68C34 92 46 107 60 107C74 107 86 92 86 68C82 78 76 79 71 78Q60 72 49 78C44 79 38 78 34 68Z", "#3a251b", 2.6) + duz("M50 84Q60 78 70 84Q68 95 60 95Q52 95 50 84Z", "#d79f74") + agiz(m, 60, 88, 7) + tarama(38, 84, 4, 2.4, 4, 4, 3) + tarama(80, 84, 4, -2.4, 4, -4, 3)
-    + cizgi("M60 58C59 65 54 71 57 74Q61 76 65 73.4", 2.3)
-    + yol("M30 48C24 34 34 26 36 16C44 20 48 14 54 8C58 16 66 12 74 8C74 16 84 16 90 22C86 28 96 38 90 50C86 40 78 38 72 40C62 34 44 36 30 48Z", "#3a251b", 2.8) + daire(50, 22, 2, "#f7f4ea") + daire(70, 26, 1.6, "#f7f4ea") + daire(62, 18, 1.2, "#f7f4ea") },
-  // Nuran: thirty years of teaching, glasses on a chain, a brooch like a full stop.
-  r7: { ten: "#f0c8a8", zemin: "#d5dbc4", ciz: (m) => yol("M60 5C47 4 42 16 48 25H72C78 16 73 4 60 5Z", "#b9bcc4", 2.8) + cizgi("M50 14q10-5 20 0M50 20q10-4 20 0", 1.3)
-    + omuz("#5a2f3d") + yol("M46 98L60 108L74 98L80 104L60 118L40 104Z", "#f7f4ea", 2.4) + daire(60, 114, 4.2, "#ffc94d", `stroke="${INK}" stroke-width="2.2"`) + boyun("#f0c8a8", 88, 9)
-    + yol("M36 54C35 76 44 98 60 102C76 98 85 76 84 54C83 38 73 32 60 32C47 32 37 38 36 54Z", "#f0c8a8", 2.8) + golge("M71 36C82 42 84 56 83 64C80 84 73 96 61 101C74 86 79 58 71 36Z")
-    + goz(m, 48, 60, 0.82, -1) + goz(m, 72, 60, 0.82, 1) + kas(m, 48, 49, 7, 2.2, "#8c8f98", -1) + kas(m, 72, 49, 7, 2.2, "#8c8f98", 1)
-    + cizgi("M60 60C59 67 57 72 60.5 74Q63 74.5 64 72.6", 2) + yol("M38 68Q48 63 58 69Q57 77 48 77Q39 77 38 68Z", "#ffffff55", 2.2) + yol("M62 69Q72 63 82 68Q81 77 72 77Q63 77 62 69Z", "#ffffff55", 2.2) + cizgi("M58 69.5h4", 2) + cizgi("M38 68C30 72 30 88 38 102M82 68C90 72 90 88 82 102", 1.5, "#c79a2e")
-    + agiz(m, 60, 89, m === 3 ? 8 : 6.4, "#a8514b") + cizgi("M47 84Q45 88 47 92M73 84Q75 88 73 92M56 96h8", 1.3)
-    + yol("M34 60C28 36 40 22 60 22C80 22 92 36 86 60C86 46 80 38 60 37C40 38 34 46 34 60Z", "#b9bcc4", 2.8) + cizgi("M42 34Q60 24 78 34M38 44Q48 32 60 31M82 44Q72 32 60 31", 1.4) },
-  // Barış: the helmet comes off for nobody.
-  r8: { ten: "#e2ab80", zemin: "#c9dcef", ciz: (m) => omuz("#1c2430") + yol("M16 122L42 108L46 118L22 134H12Z", "#cdeb3c", 2.2) + yol("M104 122L78 108L74 118L98 134H108Z", "#cdeb3c", 2.2) + yol("M46 100L60 112L74 100L78 108L60 124L42 108Z", "#2f3b4c", 2.4) + boyun("#e2ab80", 90, 10)
-    + yol("M34 52C33 78 42 98 60 101C78 98 87 78 86 52Z", "#e2ab80", 2.8) + golge("M76 52C84 58 86 62 84 70C81 86 74 96 61 100C76 86 80 66 76 52Z")
-    + goz(m, 47, 64, 1.05, -1) + goz(m, 73, 64, 1.05, 1) + kas(m, 47, 53.5, 7.5, 3, INK, -1) + kas(m, 73, 53.5, 7.5, 3, INK, 1)
-    + cizgi("M60 63C59 69 55 74 58 76.6Q61.5 78 65 75.6", 2.2) + agiz(m, 60, 88, 10) + duz("M52 82.5Q60 79.5 68 82.5L66 84.5Q60 82.4 54 84.5Z", "#2a2320cc")
-    + yol("M24 58C18 26 36 9 60 9C84 9 102 26 96 58L88 57C88 48 84 44 78 43H42C36 44 32 48 32 57Z", "#d9402f", 3.2) + yol("M30 46C40 36 80 36 90 46L89 53C78 44 42 44 31 53Z", "#1a2230", 2.4) + cizgi("M36 45Q58 38 78 41", 1.8, "#ffffff88") + yol("M56 9.4H64V37H56Z", "#f7f4ea", 1.8) + cizgi("M27 60C27 82 36 96 46 101M93 60C93 82 84 96 74 101", 3.2) + tarama(78, 18, 4, 3, 4, 5, 4) },
-  // Fatma: patterned scarf, gold hoops, every vote in her head.
-  r9: { ten: "#efc09a", zemin: "#ecd0cd", ciz: (m) => omuz("#2f5d50") + yol("M40 102C46 116 74 116 80 102L88 108C78 128 42 128 32 108Z", "#d64f5f", 2.6)
-    + yol("M60 12C32 11 22 34 26 60C28 80 36 96 46 104H74C84 96 92 80 94 60C98 34 88 11 60 12Z", "#d64f5f", 3.2) + [[38, 30], [52, 21], [68, 21], [82, 30], [30, 46], [90, 46], [30, 64], [90, 64], [36, 80], [84, 80], [60, 28], [48, 114], [60, 118], [72, 114]].map(([x, y]) => daire(x, y, 2.5, "#ffe2a8") + daire(x, y, 1, "#2f5d50")).join("")
-    + yol("M34 58C32 82 42 102 60 103C78 102 88 82 86 58C85 42 74 36 60 36C46 36 35 42 34 58Z", "#efc09a", 2.6) + golge("M73 41C85 47 87 60 85 70C82 88 75 98 62 102C77 86 81 62 73 41Z")
-    + goz(m, 47, 63, 0.92, -1) + goz(m, 73, 63, 0.92, 1) + cizgi("M53 60l3-2M67 60l-3-2", 1.3) + kas(m, 47, 52.5, 7.5, 3, "#4a3328", -1) + kas(m, 73, 52.5, 7.5, 3, "#4a3328", 1)
-    + elips(41, 80, 6.4, 5, "#e2604a66") + elips(79, 80, 6.4, 5, "#e2604a66") + yol("M56 68C53 74 54 78 60 78.4C66 78 67 74 64 68", "#e6ab82", 2.1) + agiz(m, 60, 89, 11, "#b8423c") + daire(70, 84, 1.3, "#5d3220")
-    + cizgi("M36 56C40 42 50 39 60 40C70 39 80 42 84 56", 1.5) + `<circle cx="33" cy="82" r="4.4" fill="none" stroke="#ffc94d" stroke-width="2.6"/><circle cx="87" cy="82" r="4.4" fill="none" stroke="#ffc94d" stroke-width="2.6"/>` },
-  // Cemal: tall hat, coal moustache, cheeks from the oven.
-  r10: { ten: "#e0a075", zemin: "#f1d9a8", ciz: (m) => omuz("#f3efe2") + cizgi("M44 104L48 134M76 104L72 134", 2.2) + yol("M45 104Q60 120 75 104V134H45Z", "#f7f4ea", 2.4) + [[52, 122], [68, 122], [52, 131], [68, 131]].map(([x, y]) => daire(x, y, 1.7)).join("") + duz("M86 116q7-3 10 3q-5 5-10 1Z", "#c65a2e88") + boyun("#e0a075", 92, 14)
-    + yol("M28 60C20 56 18 66 21 72C23 77 28 78 31 75", "#e0a075") + yol("M92 60C100 56 102 66 99 72C97 77 92 78 89 75", "#e0a075")
-    + yol("M30 54C26 76 30 96 44 103Q60 110 76 103C90 96 94 76 90 54C88 42 76 38 60 38C44 38 32 42 30 54Z", "#e0a075", 3.1) + golge("M74 42C88 48 90 60 90 70C90 90 78 104 62 107C82 90 84 62 74 42Z")
-    + goz(m, 46, 63, 0.9, -1) + goz(m, 74, 63, 0.9, 1) + kas(m, 46, 53, 9, 5, INK, -1) + kas(m, 74, 53, 9, 5, INK, 1)
-    + elips(38, 79, 7.4, 6, "#d8452e66") + elips(82, 79, 7.4, 6, "#d8452e66") + yol("M55 64C50 72 50 80 60 81C70 80 70 72 65 64", "#cf8357", 2.4) + agiz(m, 60, 95, 9)
-    + yol("M60 81C54 76 42 78 38 87C33 86 31 83 30 80C28 92 38 97 48 94Q56 92 60 87Q64 92 72 94C82 97 92 92 90 80C89 83 87 86 82 87C78 78 66 76 60 81Z", INK, 1.6) + cizgi("M44 88q6-4 12-2M76 88q-6-4-12-2", 1.2, "#ffffff55")
-    + yol("M34 44C22 40 22 20 38 20C40 6 58 2 66 10C82 4 94 16 88 26C98 32 94 44 86 44Z", "#fbf8ee", 3) + yol("M32 38C46 32 74 32 88 38L87 50C74 43 46 43 33 50Z", "#f3efe2", 2.8) + cizgi("M46 16Q44 26 48 32M66 12Q64 24 66 31M80 22Q76 28 77 33", 1.6) },
-  // Leyla: pride in the chin, the bill in her bag.
-  r11: { ten: "#e5ae86", zemin: "#d3c5b6", ciz: (m) => yol("M60 16C28 14 20 44 24 74C26 94 20 108 28 118C38 124 44 112 42 100H78C76 112 82 124 92 118C100 108 94 94 96 74C100 44 92 14 60 16Z", "#1f1a1d", 3) + cizgi("M30 70q-3 20 2 40M90 70q3 20-2 40M36 84q-2 14 0 26M84 84q2 14 0 26", 1.4, "#ffffff3d")
-    + omuz("#6b2f45", 106) + boyun("#e5ae86", 90, 9) + yol("M42 100C50 112 70 112 78 100L84 108C72 122 48 122 36 108Z", "#c98a4b", 2.4) + yol("M70 114L78 134H64Z", "#c98a4b", 2.2)
-    + yol("M35 56C35 78 44 100 60 103C76 100 85 78 85 56C84 40 74 33 60 33C46 33 36 40 35 56Z", "#e5ae86", 2.8) + golge("M72 38C83 44 85 58 83 68C80 86 73 98 61 102C75 86 79 60 72 38Z")
-    + goz(m, 47, 62, 1, -1) + goz(m, 73, 62, 1, 1) + cizgi("M41 58l-3.4-2.4M79 58l3.4-2.4", 2) + cizgi("M41 69Q47 73 53 69.6M67 69.6Q73 73 79 69", 1.4) + kas(m, 47, 50, 8, 2.8, INK, -1) + kas(m, 73, 50, 8, 2.8, INK, 1)
-    + cizgi("M59 62C57 70 55 75 59.4 77Q63 78 65 75", 2.1) + agiz(m, 60, 89, 8.6, "#a03a42") + cizgi("M57 98.4Q60 99.6 63 98.4", 1.4)
-    + yol("M33 66C26 40 38 22 58 22C84 20 94 42 87 68C87 52 80 42 62 34C50 42 38 46 33 66Z", "#1f1a1d", 2.8) + cizgi("M44 34Q54 26 66 27M70 32Q80 38 83 48", 1.5, "#ffffff4d") },
-  // Selin: editor in chief, never seen before noon.
-  r12: { ten: "#f3cba9", zemin: "#cfe9e4", ciz: (m) => omuz("#6c5bb0") + yol("M34 104C38 92 50 96 60 104C70 96 82 92 86 104C84 118 72 116 60 112C48 116 36 118 34 104Z", "#8373c6", 2.6) + cizgi("M50 114V130M70 114V128", 2.4) + daire(50, 131, 1.6) + daire(70, 129, 1.6) + boyun("#f3cba9", 88, 8.4)
-    + yol("M35 54C35 78 45 97 60 100C75 97 85 78 85 54C84 40 74 34 60 34C46 34 36 40 35 54Z", "#f3cba9", 2.8) + golge("M72 38C83 44 85 57 83 66C80 84 73 95 61 99C75 84 79 60 72 38Z")
-    + goz(m, 47, 63, 1.18, -1) + goz(m, 73, 63, 1.18, 1) + cizgi("M40.4 59l-3-2.4M79.6 59l3-2.4", 2.2) + kas(m, 47, 50, 6.6, 2.2, "#241f2b", -1) + kas(m, 73, 50, 6.6, 2.2, "#241f2b", 1)
-    + yanak(m, 41, 79, 77, 4.6) + cizgi("M59.4 68Q58 73 61 74.4Q63 74.8 64 73", 1.9) + daire(56.6, 74.4, 1.1, "#c7ccd4", `stroke="${INK}" stroke-width=".8"`) + agiz(m, 60, 86, 8, "#cf5b6f")
-    + yol("M30 70C20 40 34 16 62 18C90 16 100 42 90 70C94 78 90 84 86 86C88 70 86 56 80 46C66 50 48 48 42 42C36 50 34 62 34 86C28 84 26 76 30 70Z", "#241f2b", 2.9) + yol("M80 46C88 36 86 26 78 21C92 26 98 44 90 70C94 78 90 84 86 86C88 70 86 56 80 46Z", "#20b7ab", 2.2) + cizgi("M44 28Q58 22 72 27", 1.6, "#ffffff55")
-    + yol("M27 62C22 62 21 76 27 77C31 77 32 63 27 62Z", "#f7f4ea", 2.2) },
-  // Rıza: the seventh floor, a pair of binoculars, a diary of rain.
-  r13: { ten: "#e6b18a", zemin: "#c2d0d9", ciz: (m) => omuz("#4d5b6b") + yol("M46 102L60 120L74 102L80 106L70 134H50L40 106Z", "#e8dfc6", 2.4) + tarama(20, 114, 5, 4, -1.6, 0, 16) + tarama(84, 108, 5, 4, 1.6, 0, 16) + boyun("#e6b18a", 94, 10)
-    + yol("M31 60C24 57 22 65 25 71C27 76 31 77 34 74", "#e6b18a") + yol("M89 60C96 57 98 65 95 71C93 76 89 77 86 74", "#e6b18a")
-    + yol("M35 40C31 62 33 90 46 102Q60 110 74 102C87 90 89 62 85 40C82 20 72 12 60 12C48 12 38 20 35 40Z", "#e6b18a", 3.1) + golge("M71 18C84 30 86 48 85 64C84 88 76 102 62 106C78 88 82 48 71 18Z") + cizgi("M46 28Q60 23 74 28M44 35Q60 30 76 35", 1.5) + cizgi("M50 17q6-3 11-2", 1.8, "#ffffffaa")
-    + goz(m, 47, 60, 0.9, -1) + goz(m, 73, 60, 0.9, 1) + kas(m, 47, 48.5, 9, 5.6, "#4c4038", -1) + kas(m, 73, 48.5, 9, 5.6, "#4c4038", 1)
-    + yol("M57 58C54 70 48 78 53 82Q60 86 67 82C72 78 66 70 63 58", "#d99a70", 2.3) + agiz(m, 60, 94, 9) + cizgi("M44 82Q42 90 47 96M76 82Q78 90 73 96", 1.5) + duz("M35 58C32 50 33 44 36 40L38 58ZM85 58C88 50 87 44 84 40L82 58Z", "#8d8a86")
-    + cizgi("M44 104C40 114 44 118 48 120M76 104C80 114 76 118 72 120", 2) + yol("M44 118H56V132H42ZM64 118H76L78 132H64Z", "#20242c", 2.4) + cizgi("M56 124h8", 3) + elips(49, 131, 6, 3, "#5fb3a8", 1.8) + elips(71, 131, 6, 3, "#5fb3a8", 1.8) },
-  // Melis: her lawyer is reading this.
-  r14: { ten: "#f2ccb0", zemin: "#dcd3cb", ciz: (m) => yol("M60 14C30 12 24 40 27 72C28 92 28 104 34 112H86C92 104 92 92 93 72C96 40 90 12 60 14Z", "#b98a4e", 3) + cizgi("M32 60q-1 26 4 46M88 60q1 26-4 46", 1.4, "#ffffff66")
-    + omuz("#22252d", 106) + yol("M30 112C28 98 36 92 44 98L58 118L46 134H20C20 124 26 116 30 112Z", "#2e323c", 2.6) + yol("M90 112C92 98 84 92 76 98L62 118L74 134H100C100 124 94 116 90 112Z", "#2e323c", 2.6) + boyun("#f2ccb0", 90, 8)
-    + yol("M37 54C37 76 46 98 60 102C74 98 83 76 83 54C82 40 73 34 60 34C47 34 38 40 37 54Z", "#f2ccb0", 2.7) + golge("M71 38C81 44 83 58 81 68C78 86 72 97 61 101C74 86 78 60 71 38Z")
-    + kas(m, 48, 49, 7, 2.2, "#7c5526", -1) + kas(m, 72, 49, 7, 2.2, "#7c5526", 1) + yol("M35 57Q48 53 58.5 58Q59 71 47 71Q36 71 35 57Z", "#1c1d24", 2.6) + yol("M85 57Q72 53 61.5 58Q61 71 73 71Q84 71 85 57Z", "#1c1d24", 2.6) + cizgi("M58 58.5h4", 2.4) + cizgi("M41 66l6-8M46 68l5-7M68 66l6-8", 1.6, "#ffffff77")
-    + cizgi("M59.6 70Q58 75 61 76.6Q63.4 77 64.4 75", 1.9) + agiz(m, 60, 88, 7.4, "#c23b46")
-    + yol("M34 66C26 38 40 20 62 21C84 20 94 40 86 66C86 48 78 40 64 33C54 42 38 44 34 66Z", "#b98a4e", 2.8) + cizgi("M46 32Q56 25 70 27M72 32Q82 40 84 52", 1.5, "#ffffff77") },
-  // Hakan: the hardware shop, weighing screws.
-  r15: { ten: "#dfa77d", zemin: "#d6d2c6", ciz: (m) => omuz("#6b7583") + yol("M46 102L60 114L74 102L70 134H50Z", "#e6dfca", 2.2) + yol("M80 114H96V130H80Z", "#7c8795", 2) + cizgi("M84 110V120M88 108V120M92 111V120", 2.2, "#c9ccd2") + cizgi("M84 110V119M88 108V119M92 111V119", 1) + boyun("#dfa77d", 92, 12)
-    + yol("M30 58C22 55 20 64 23 71C25 76 30 77 33 74", "#dfa77d") + yol("M90 58C98 55 100 64 97 71C95 76 90 77 87 74", "#dfa77d")
-    + yol("M32 48C30 72 34 92 47 100Q60 106 73 100C86 92 90 72 88 48C86 34 74 30 60 30C46 30 34 34 32 48Z", "#dfa77d", 3) + golge("M72 34C86 40 88 54 86 66C84 84 76 98 62 103C80 88 82 58 72 34Z")
-    + goz(m, 46, 61, 0.9, -1) + goz(m, 74, 61, 0.9, 1) + kas(m, 46, 50.5, 8, 4, "#4a4139", -1) + kas(m, 74, 50.5, 8, 4, "#4a4139", 1)
-    + yol("M57 60C55 68 52 73 54 76Q60 80 66 76C68 73 65 68 63 60", "#d2946a", 2.2) + yol("M44 85Q60 74 76 85Q68 88 60 86Q52 88 44 85Z", "#6d6258", 2.2) + agiz(m, 60, 92, 8)
-    + yol("M30 52C26 32 38 20 60 20C82 20 94 32 90 52C86 42 82 38 60 38C38 38 34 42 30 52Z", "#6d6258", 2.8) + tarama(40, 28, 7, 6.4, 0, -1.6, 7)
-    + cizgi("M92 44L112 62", 6.4) + cizgi("M92.6 44.6L111 61.2", 4, "#e8b11f") + cizgi("M110 60l3 2.8", 3.4, "#f3d9b1") },
+/** The colour behind each sitter: [where the light falls, where it ends]. */
+const ZEMIN = {
+  r0: ["#6d6a45", "#1b1b12"], r1: ["#7d6583", "#221828"], r2: ["#2f6270", "#0b1a20"], r3: ["#2f6455", "#0a1b17"],
+  r4: ["#8a3033", "#240b0e"], r5: ["#a8662a", "#2a1609"], r6: ["#767032", "#1c1b0d"], r7: ["#7c2f45", "#210a12"],
+  r8: ["#8f2a24", "#220909"], r9: ["#1f6a58", "#071e18"], r10: ["#a07a3a", "#281b0b"], r11: ["#6a2a45", "#1b0913"],
+  r12: ["#4a3f93", "#120e29"], r13: ["#3f6078", "#0d161e"], r14: ["#6a5f55", "#161311"], r15: ["#56687a", "#11171d"],
 };
+export const YUZLER = Object.keys(ZEMIN);
+const taban = (id) => (ZEMIN[id] ? id : "r12");
+export const yuzZemin = (id) => ZEMIN[taban(id)];
+/** `buyuk` is the 720 px print, otherwise the 256 px one. */
+export const yuzDosya = (id, m = 2, buyuk = false) => `./gorsel/yuz/${buyuk ? "b" : "k"}/${taban(id)}-${Math.max(0, Math.min(3, m | 0))}.webp`;
 
-/** Head-and-shoulders portrait. `sade` drops the coloured ground for use on scenes. */
-export function yuz(id, m = 2, { sade = false, sinif = "", etiket = "" } = {}) {
-  const c = CIZ[id] || CIZ.r12;
-  return `<svg class="yuz ${sinif}" viewBox="0 0 120 134" style="--ten:${c.ten}" ${etiket ? `role="img" aria-label="${etiket}"` : 'aria-hidden="true"'} focusable="false">${sade ? "" : `<rect width="120" height="134" fill="${c.zemin}"/><path d="M0 0H120V134Z" fill="#ffffff2e"/>`}${c.ciz(m)}</svg>`;
+/** Head-and-shoulders portrait. `sade` leaves out the studio backdrop for use on scenes. */
+export function yuz(id, m = 2, { sade = false, sinif = "", etiket = "", buyuk = false } = {}) {
+  const [a, b] = yuzZemin(id);
+  return `<span class="yuz ${sade ? "sade" : ""} ${sinif}" style="--z1:${a};--z2:${b}"><img src="${yuzDosya(id, m, buyuk)}" alt="${etiket}" width="120" height="134" decoding="${buyuk ? "async" : "sync"}" draggable="false"></span>`;
 }
-export const yuzZemin = (id) => (CIZ[id] || CIZ.r12).zemin;
-export const YUZLER = Object.keys(CIZ);
+/** Fetch the small prints early, so a change of mood never flashes. */
+export function yuzleriIsit() {
+  for (const m of [2, 3, 1, 0]) for (const id of YUZLER) { const i = new Image(); i.decoding = "async"; i.src = yuzDosya(id, m); }
+}

@@ -1,7 +1,9 @@
-// Apartman · small drawings: line icons and the title spelled in lit windows.
+// Apartman · small drawings: line icons and the wordmark.
 const P = {
   lamba: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.2 1.1 2.2h5c0-1 .4-1.6 1.1-2.2A6 6 0 0 0 12 3Z",
   cay: "M8 4h8c-.4 2-1.6 3-1.6 5.2 0 2.6 2.2 3.6 2.2 6.6 0 3-2 4.2-4.6 4.2s-4.6-1.2-4.6-4.2c0-3 2.2-4 2.2-6.6C9.6 7 8.4 6 8 4ZM5 21.5h14M9.2 8.6h5.6",
+  evet: "M5 12.500l4.500 4.500L19 7",
+  hayir: "M7 7l10 10M17 7 7 17",
   dosya: "M5 4h7l2 3h5v13H5ZM8.5 12h7M8.5 15.5h5",
   el: "M8 12V6.2a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V5.8a1.5 1.5 0 0 1 3 0V14c0 4-2.2 7-6 7-3.2 0-4.6-1.6-6.2-4.6L3.4 13.6a1.6 1.6 0 0 1 2.7-1.7L8 14.5",
   fener: "M4 9.5 9.5 4l3 1.2L18 10.8 15 14l-5.6-5.4ZM9.4 8.6 15 14l-.6.8L20.5 20.5M14.2 3.2l.6-1.7M18.6 5l1.4-1.3M20.6 9.3l1.8-.4",
@@ -47,22 +49,5 @@ const P = {
 };
 export const ikon = (ad, sinif = "") => `<svg class="ikon ${sinif}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${P[ad] || P.pano}"/></svg>`;
 
-const HARF = {
-  A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"], P: ["11110", "10001", "10001", "11110", "10000", "10000", "10000"], R: ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
-  T: ["11111", "00100", "00100", "00100", "00100", "00100", "00100"], M: ["10001", "11011", "10101", "10101", "10001", "10001", "10001"], N: ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
-};
-/** The title on the front of a long block: whoever is awake spells it. */
-export function logo(ad = "APARTMAN") {
-  const harfler = [...ad];
-  const sutun = harfler.length * 6 + 1;
-  const W = 12; const H = 15; const x0 = 10; const y0 = 26;
-  let pencere = "";
-  for (let r = 0; r < 9; r += 1) for (let c = 0; c < sutun; c += 1) {
-    const h = HARF[harfler[Math.floor((c - 1) / 6)]];
-    const yan = c > 0 && (c - 1) % 6 < 5 && r > 0 && r < 8 && h?.[r - 1]?.[(c - 1) % 6] === "1";
-    const z = Math.abs(Math.sin(r * 91.7 + c * 37.3) * 4375.5) % 1;
-    pencere += `<rect x="${x0 + c * W}" y="${y0 + r * H}" width="${W - 3.6}" height="${H - 4.6}" rx=".8" class="${yan ? "y" : z > 0.93 ? "u" : "s"}"${yan && z > 0.86 ? ` style="animation:kirp ${4 + z * 6}s ${z * 5}s infinite"` : ""}/>`;
-  }
-  const en = sutun * W + x0 * 2 - 3;
-  return `<svg class="logo" viewBox="0 0 ${en} ${y0 + 9 * H + 12}" role="img" aria-label="${ad}"><path class="d" d="M2 ${y0 + 9 * H + 10}V18H${en - 2}V${y0 + 9 * H + 10}Z"/><path class="c" d="M0 18H${en}V12H0Z"/><path class="t" d="M40 12V2M34 5h12M36 8.500h8M${en - 70} 12V4h14v8M${en * 0.62} 12v-6h22v6M${en * 0.3} 12a6 6 0 0 1 10-7"/>${pencere}<path class="c" d="M0 ${y0 + 9 * H + 8}H${en}V${y0 + 9 * H + 12}H0Z"/></svg>`;
-}
+/** The wordmark. */
+export const logo = (ad = "Apartman") => `<span class="marka" role="img" aria-label="${ad}">${ad}</span>`;
