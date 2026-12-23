@@ -795,6 +795,11 @@ function jobMinute(w: World, j: NonNullable<Career["job"]>, m: number, tod: numb
   }
   if (tod !== hm(9)) return;
   const d = dateOf(m);
+  if (p.held === "asker") {
+    // away for a few weeks by law: what was earned is paid, and nobody may send them off meanwhile
+    if (d.d === 5) payDay(w, m);
+    return;
+  }
   j.note += (50 - j.note) * 0.008; // yesterday's good work is yesterday's
   if (d.d === 1) j.miss = 0;
   if (years(w) >= 1 && (c.f.izinYil ?? 0) < Math.floor(years(w)) && c.f.izinIs === j.m) {
@@ -837,7 +842,6 @@ export function terms(post: Post, rung = 0): string {
     list = names.filter((_d, i) => post.days & (1 << i));
   return `${clockText(post.from)}–${clockText(post.to)} · ${list[0]}–${list[list.length - 1]} · ${tl(post.rungs[rung].pay)}/ay`;
 }
-/** Whether an hour some day is spoken for by work, by the working days as they stand now. */
 /** What the player has undertaken to be at between two minutes: work, a lesson, an examination. Nothing: "". */
 export function engaged(w: World, from: number, to = from): string {
   for (let at = from; ; at = Math.min(to, at + 30)) {

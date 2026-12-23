@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { SCHOOLS } from "../../src/games/social-engine/world/schools.ts";
-import { BARRACKS } from "../../src/games/social-engine/world/barracks.ts";
+import { BARRACKS, PAID } from "../../src/games/social-engine/world/barracks.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";
@@ -170,7 +170,7 @@ export async function schoolChecks(browser, base, out) {
 
   // everything that comes up there, on the smallest screens
   let moments = 0;
-  for (const what of [...BARRACKS.map((b) => b.id), "kontrol"]) {
+  for (const what of [...BARRACKS.map((b) => b.id), ...PAID.map((b) => b.id), "kontrol"]) {
     await se((what) => {
       const w = window.__se.world();
       w.player.career.at = { k: "asker", id: "", what, m: window.__se.minute() };

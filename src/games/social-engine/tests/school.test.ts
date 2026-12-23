@@ -7,13 +7,13 @@ import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import { beginPass, endPass, passMinute, resumePass } from "../sim/pass.ts";
 import { DOCS, SCHOOLS, schoolOf } from "../world/schools.ts";
-import { BARRACKS } from "../world/barracks.ts";
+import { BARRACKS, PAID, PRICE } from "../world/barracks.ts";
 import { POSTS, postOf } from "../world/jobs.ts";
 import { isOpen } from "../world/map.ts";
 import { findPath } from "../sim/path.ts";
 import { entryRung, hire, lacks, momentAct, momentView, nextCall, quietWay, workDo, workStop } from "../sim/career.ts";
 import { cannot, enrol, holds, how, leaveSchool, nextClass, readAtHome, ready, schoolAt } from "../sim/school.ts";
-import { EXCUSE, FINE, choices, office, serviceWord, term } from "../sim/service.ts";
+import { EXCUSE, FINE, choices, office, price, serviceWord, term } from "../sim/service.ts";
 import { agenda, clash } from "../sim/agenda.ts";
 import { decodeSave } from "../sim/save.ts";
 
@@ -315,6 +315,79 @@ test("from the end of June 2019 it is half a year; a degree makes it so before",
   assert.equal(dateOf(820 * DAY).y, 2019);
   w.player.school.level = 3;
   assert.equal(term(w), 182);
+});
+/** The first minute of a date, in days since the first morning. */
+const dayNo = (y: number, mo: number, d: number): number => {
+  for (let i = 0; ; i++) {
+    const q = dateOf(i * DAY);
+    if (q.y === y && q.mo === mo && q.d === d) return i;
+  }
+};
+const jump = (w: World, day: number, tod = hm(9, 30)): void => void (w.tick = 0, w.tick = (day * DAY + tod - minuteOf(w)) * 20);
+test("paying one's way out: not before there is a law for it, by age while that lasts, and a post is there when one is back", () => {
+  for (let i = 1; i < PRICE.length; i++) assert.ok(PRICE[i][0] > PRICE[i - 1][0], "in the order of the calendar");
+  const w = man(3),
+    p = w.player;
+  p.bio.age = 25;
+  p.service.st = "tecil";
+  p.service.due = 1e9;
+  assert.equal(price(w), 0, "in 2017 there is nothing to pay for");
+  jump(w, dayNo(2018, 8, 2));
+  live(w, 2);
+  assert.equal(price(w), 15000);
+  assert.ok(p.phone.msgs.some((q) => q.kind === "celp" && /Bedelli çıktı/.test(q.text)), "it is told on the day");
+  assert.equal(price(w, dayNo(2018, 11, 10) * DAY), 0, "three months, and it is over");
+  const age = p.bio.age;
+  p.bio.age = 21;
+  assert.equal(price(w), 0, "for those born before 1994");
+  assert.equal(price(w, dayNo(2019, 6, 27) * DAY), 31343, "and for everybody from June 2019");
+  p.bio.age = age;
+  Object.assign(p, { money: 20 });
+  p.fin.bank = 100;
+  assert.equal(choices(w).find((q) => q[0] === "bedelli")![2], "paran yetmiyor");
+  assert.match(office(w, "bedelli"), /Olmadı/);
+  p.fin.bank = 15500;
+  hire(w, postOf("lokanta"), 0, false);
+  Object.assign(p.career.job!, { trial: 0, note: 70, tried: true });
+  assert.match(office(w, "bedelli"), /Dekont/);
+  assert.equal(Math.round(p.money + p.fin.bank), 520, "paid at once");
+  assert.equal(term(w), 21);
+  assert.deepEqual(choices(w), [], "nothing more to say to the office");
+  // gone and back in three weeks, with the post kept
+  p.career.at = { k: "asker", id: "", m: minuteOf(w), what: "gidis" };
+  const from = minuteOf(w),
+    seen: string[] = [];
+  p.love.stage = 0;
+  momentAct(w, "birak");
+  assert.equal(p.service.st, "gorevde");
+  assert.ok(p.career.job, "on leave, not out of a post");
+  live(w, 25, () => {
+    const at = p.career.at;
+    if (at?.k === "asker" && !seen.includes(at.what!)) seen.push(at.what!);
+  });
+  assert.equal(p.service.st, "yapti");
+  assert.deepEqual(seen, PAID.map((q) => q.id), "three things came up, in their order");
+  assert.ok(p.career.job && p.career.job.miss === 0 && (p.career.job.note ?? 0) > 50, "nobody was missed at work");
+  assert.ok(minuteOf(w) - from >= 25 * DAY - 1);
+});
+test("whoever is away on the day the year becomes half a year is home as soon as they have done that much", () => {
+  for (const [y, mo, d, home] of [[2018, 11, 6, [2019, 6, 28]], [2019, 2, 5, [2019, 8, 6]]] as [number, number, number, [number, number, number]][]) {
+    const w = man(5),
+      p = w.player;
+    jump(w, dayNo(y, mo, d));
+    p.service.st = "sevk";
+    p.service.due = minuteOf(w);
+    p.career.at = { k: "asker", id: "", m: minuteOf(w), what: "gidis" };
+    p.fin.bank = 9000;
+    momentAct(w, "ode");
+    assert.equal(p.service.st, "gorevde");
+    jump(w, dayNo(2019, 6, 25));
+    p.service.next = minuteOf(w) + 400 * DAY;
+    live(w, 60);
+    assert.equal(p.service.st, "yapti");
+    const back = p.service.until / DAY;
+    assert.ok(Math.abs(back - dayNo(...home)) < 2, `${y}: back on day ${back}, not ${dayNo(...home)}`);
+  }
 });
 test("an old life opens with what it came with, and is asked nothing before it has said who it is", () => {
   const w = decodeSave(readFileSync(new URL("./fixtures/life-v9.json", import.meta.url), "utf8"));

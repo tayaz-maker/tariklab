@@ -47,8 +47,25 @@ export const BARRACKS: Moment[] = [
     ["\"Bakarım\" de", roll("beden", 5), "İki gün sürdü. Sıcak su geldi; koğuşta adın bir hafta Usta kaldı.", "b4 k3 u1", "Biraz daha patlattın. Soğuk suyla tıraş herkese iyi geldi, sana gelmedi.", "m-5 i2"],
     ["Bakmaya devam et", null, "Bir hafta soğuk suyla yıkandınız. Bağırmak ısıtıyormuş.", "b2 m-1"]),
   M("safak", "Terhise otuz gün. Dolap kapağının içi çentik dolu. Yeni gelenler sana \"abi\" diyor.",
-    ["Bir çentik de onlara at", null, "Üç yüz altmış beş çentik uzun bir çizgi. Sonuna bir çay bardağı çizdin.", "m6 i2"],
+    ["Bir çentik de onlara at", null, "Çentikler kapağı doldurdu. Sonuna bir çay bardağı çizdin.", "m6 i2"],
     ["Botlarını yeniye ver", null, "Bir numara büyüktü. \"Ayağın büyür\" dedin.", "m5 k2"]),
+];
+/** The three or four weeks of whoever has paid their way: early on, in the middle, at the end. */
+export const PAID: Moment[] = [
+  M("bedel", "Bedelli koğuşu: bir dişçi, iki avukat, bir kuaför, bir de sen. Herkes parayı nereden bulduğunu anlatıyor.",
+    ["Sen de anlat", null, "En uzun hikâye kuaförünkiydi; içinde bir düğün, bir traktör vardı. Alkışladınız.", "k2 l5 m3"],
+    ["Dinle, sus", null, "Kimse kimseye ne kadar borcu kaldığını söylemedi. Sessizlik aynıydı.", "i2 m1"]),
+  M("adim", "Uygun adım. Dişçi hep ters ayakla başlıyor, bütün bölük ona uyuyor.",
+    ["Kulağına ritim say", roll("zihin", 3), "Üçüncü turda düzeldi. Çavuş ilk defa gülümsedi, sonra sakladı.", "m5 l3", "Sen de şaştın. Artık iki kişi ters.", "m-2 b1"],
+    ["Uy, git", null, "Meydanda bir tur daha attınız. Bir tur daha. Ayakların öğrendi.", "b3"]),
+  M("yemin", "Yemin töreni. Aileler tellerin ötesinde, herkesin elinde telefon.",
+    ["Dik dur", null, "Fotoğrafta gözün kapalı çıkmış. Yine de çerçevelenir.", "m6 w5"],
+    ["Birine el salla", null, "Yanlış aileye salladın. Onlar da sana salladı.", "m7 k1"]),
+];
+/** From when it can be paid for, and how much: until 2019 by one law for three months, for good since (7179). */
+export const PRICE: [from: string, lira: number][] = [
+  ["2018-08-03", 15000], ["2018-11-04", 0], ["2019-06-26", 31343], ["2019-07-01", 33230], ["2020-01-01", 35054], ["2020-07-01", 37070], ["2021-01-01", 39788],
+  ["2021-07-01", 43150], ["2022-01-01", 56507], ["2022-07-01", 80064], ["2023-01-01", 104084], ["2023-07-01", 122351], ["2024-01-01", 182609], ["2024-07-01", 217871], ["2025-01-01", 243031], ["2025-07-01", 280850],
 ];
 /** Months in which a thing can come up at all, where that matters. */
 export const IN_MONTHS: Record<string, number[]> = { kar: [12, 1, 2], bayram: [6, 8, 9], kaynak: [10, 11, 12, 1, 2, 3] };

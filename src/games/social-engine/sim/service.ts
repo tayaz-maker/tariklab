@@ -1,12 +1,13 @@
 // Military service, as it was asked of men in 2017: a letter, a postponement or a day to leave, a year away with something
 // coming up about once a month, and the way back. What is left behind goes on: the rent, the debts, whoever said they would
-// wait. In June 2019 the year became six months. Women are not asked, and nobody past forty-one.
+// wait. In June 2019 the year became six months. Whoever has the money can pay for all but a few weeks of it: in the autumn
+// of 2018 those born before 1994, and everybody since June 2019. Women are not asked, and nobody past forty-one.
 import type { Service, World } from "../core/types.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf, clockText } from "../core/time.ts";
 import { hash, hashStr, pick2, rnd2 } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { atTime } from "../core/suffix.ts";
-import { BARRACKS, BUNKS, IN_MONTHS } from "../world/barracks.ts";
+import { BARRACKS, BUNKS, IN_MONTHS, PAID, PRICE } from "../world/barracks.ts";
 import { schoolOf } from "../world/schools.ts";
 import { POSTS } from "../world/jobs.ts";
 import { train } from "./rpg.ts";
@@ -40,32 +41,50 @@ export function serviceAtStart(w: World): void {
   }
 }
 const ageNow = (w: World): number => w.player.bio.age + Math.floor(dayOf(minuteOf(w)) / 365);
+const ymd = (m: number): string => {
+  const q = dateOf(m);
+  return `${q.y}-${String(q.mo).padStart(2, "0")}-${String(q.d).padStart(2, "0")}`;
+};
+const NEW_LAW = "2019-06-26";
+/** What paying one's way costs on a day, or 0 if that cannot be done. */
+export function price(w: World, at = minuteOf(w)): number {
+  const day = ymd(at),
+    lira = PRICE.filter(([from]) => from <= day).at(-1)?.[1] ?? 0;
+  return lira && (day >= NEW_LAW || ageNow(w) >= 25) ? lira : 0;
+}
+/** In words, as people say it. */
+const long = (days: number): string => (days > 200 ? "On iki ay" : days > 100 ? "Altı ay" : days > 25 ? "Bir ay" : "Yirmi bir gün");
 /** The days it takes: a year, half of it for whoever has a degree; half for everybody from 26 June 2019. */
 export function term(w: World, at = minuteOf(w)): number {
-  const d = dateOf(at);
-  return d.y > 2019 || (d.y === 2019 && (d.mo > 6 || (d.mo === 6 && d.d >= 26))) || w.player.school.level >= 3 ? 182 : 365;
+  return w.player.service.f.bed || (ymd(at) >= NEW_LAW || w.player.school.level >= 3 ? 182 : 365);
 }
 /** Somebody who studies is not called away from it, up to an age. */
 const studying = (w: World): boolean => {
   const a = w.player.school.at;
   return !!a && !a.frozen && (schoolOf(a.id).level ?? 0) >= 1 && ageNow(w) < ((schoolOf(a.id).level ?? 0) >= 2 ? 29 : 23);
 };
-/** The next day on which men are sent: early in February, May, August and November. */
+/** The next day on which men are sent: early in February, May, August and November; for those who have paid, early in any month. */
 function nextDraft(w: World): number {
   let d = dayOf(minuteOf(w)) + 20;
   for (; ; d++) {
     const q = dateOf(d * DAY);
-    if ([2, 5, 8, 11].includes(q.mo) && q.d >= 3 && q.d <= 9 && dowOf(d * DAY) === 1) return d * DAY + hm(10);
+    if ((w.player.service.f.bed || [2, 5, 8, 11].includes(q.mo)) && q.d >= 3 && q.d <= 9 && dowOf(d * DAY) === 1) return d * DAY + hm(10);
   }
 }
+const PAID_DAYS = (w: World): number => (ymd(minuteOf(w)) >= NEW_LAW ? 30 : 21);
 /** What can be said to the office now: id, label, and why not. */
 export function choices(w: World): [string, string, string][] {
   const p = w.player,
-    a = p.service;
+    a = p.service,
+    cost = a.f.bed ? 0 : price(w),
+    sum = cost + (a.st === "kacak" ? FINE : 0),
+    paid: [string, string, string][] = cost ? [["bedelli", `Bedelli · ${long(PAID_DAYS(w)).toLocaleLowerCase("tr")} · ${tl(sum)}`, p.money + p.fin.bank < sum ? "paran yetmiyor" : ""]] : [];
+  if (a.st === "sevk") return paid;
   if (a.st !== "cagri" && a.st !== "tecil" && a.st !== "kacak") return [];
   return [
     ...(a.st === "tecil" ? [] : [["okul", "Okuyorum, tecil", studying(w) ? "" : "öğrenci değilsin"] as [string, string, string]]),
     ...(a.st === "cagri" ? [["mazeret", `Mazeret tecili · bir yıl · ${tl(EXCUSE)}`, a.put ? "bir kez olur" : ageNow(w) > 28 ? "bu yaşta olmaz" : p.money + p.fin.bank < EXCUSE ? "paran yetmiyor" : ""] as [string, string, string]] : []),
+    ...paid,
     ["sevk", a.st === "kacak" ? `Teslim ol, sevkini al · ${tl(FINE)} ceza` : "Sevkimi alın", ""],
   ];
 }
@@ -95,9 +114,14 @@ export function office(w: World, id: string): string {
     spend(w, FINE);
     p.law.heat = Math.max(0, p.law.heat - 4);
   }
+  if (id === "bedelli") {
+    spend(w, price(w));
+    a.f.bed = PAID_DAYS(w);
+  }
   a.st = "sevk";
   a.due = nextDraft(w);
-  return `Sevk günün ${dateText(a.due, false)}, ${clockText(a.due)}, iskele. ${term(w, a.due) > 200 ? "On iki ay" : "Altı ay"}. Yanına az eşya al; çok eşya alan ilk gün pişman olur.`;
+  if (id === "bedelli") return `Dekont dosyaya girdi. ${dateText(a.due, false)}, ${clockText(a.due)}, iskele: ${long(a.f.bed).toLocaleLowerCase("tr")}. İşin seni ücretsiz izinli sayacak.`;
+  return `Sevk günün ${dateText(a.due, false)}, ${clockText(a.due)}, iskele. ${long(term(w, a.due))}. Yanına az eşya al; çok eşya alan ilk gün pişman olur.`;
 }
 function spend(w: World, sum: number): void {
   const p = w.player,
@@ -120,6 +144,7 @@ export function serviceDo(w: World): string {
 }
 
 // ---- what comes up --------------------------------------------------------------------------------------------------------------------
+const momentOf = (id = ""): (typeof BARRACKS)[number] => [...BARRACKS, ...PAID].find((q) => q.id === id)!;
 const owns = (w: World): boolean => !(w.player.home.rent > 0);
 export function serviceView(w: World): View {
   const p = w.player,
@@ -151,7 +176,7 @@ export function serviceView(w: World): View {
       ways: [{ id: "ver", label: "\"Biliyorum memur bey\"" }, { id: "kac", label: "Yan sokağa sap", check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) }],
     };
   }
-  const q = BARRACKS.find((x) => x.id === at.what)!,
+  const q = momentOf(at.what),
     said = (t: string): string => t.replaceAll("{pal}", a.pal.split(" ")[1] ?? "arkadaşın");
   return {
     k: "asker", title: `Askerde · ${Math.max(1, Math.ceil((a.until - minuteOf(w)) / DAY))} gün kaldı`, who: man(a.pal, 0), text: said(q.text),
@@ -181,7 +206,7 @@ export function serviceAct(w: World, id: string, ok: boolean): string {
     rumour(w, "is", "sen", `${p.name} asker kaçağıymış; kimlik kontrolünde almışlar, iskeleden bindirmişler.`, -4);
     return `${id === "kac" ? "Sokak çıkmazdı. " : ""}Ceza yazıldı, ifade alındı, aynı gün iki memurla iskeleye indin. ${depart(w, "birak")}`;
   }
-  const q = BARRACKS.find((x) => x.id === at.what)!,
+  const q = momentOf(at.what),
     way = q.ways[Number(id)];
   weigh(w, ok ? way[3] : way[5] ?? "");
   return (ok ? way[2] : way[4] ?? way[2]).replaceAll("{pal}", a.pal.split(" ")[1] ?? "arkadaşın");
@@ -213,8 +238,9 @@ function depart(w: World, home: Service["home"]): string {
     days = term(w);
   Object.assign(a, { st: "gorevde", home, until: m + days * DAY, next: m + 2 * DAY, pal: pick2(w, BUNKS), rent: p.home.rent, wait: p.love.stage >= 1 && p.love.stage < 4 ? p.love.who ?? "" : "", job: c.job ? { post: c.job.post, rung: c.job.rung, note: c.job.note } : null });
   a.f = { ...a.f, pal: 0, wait: 0, n: 0, sent: m };
-  // whoever leaves for this is owed for the years they have worked, as if sent away
-  const owed = c.job ? closeFor(w, "asker") : 0;
+  // whoever leaves for this is owed for the years they have worked, as if sent away; whoever has paid is on leave without pay
+  const owed = c.job && !a.f.bed ? closeFor(w, "asker") : 0;
+  if (c.job) c.job.away = dayOf(a.until) + 1;
   c.seek = null;
   if (p.phone.gig) p.phone.gig = null;
   p.errand = null;
@@ -222,13 +248,14 @@ function depart(w: World, home: Service["home"]): string {
   if (home === "bosalt") p.home.rent = 0;
   hold(w, "asker", days * DAY);
   w.feed.push({ m, text: `${p.name} askere uğurlandı. İskelede davul çaldı, Nuri Amca suyu arkasından döktü.` });
-  return `Vapur ayrıldı. ${owed ? `Kıdemin ödendi: ${tl(owed)}. ` : ""}Daramcık küçüldü, küçüldü, bir ışık oldu. ${days > 200 ? "On iki ay" : "Altı ay"}.`;
+  return `Vapur ayrıldı. ${owed ? `Kıdemin ödendi: ${tl(owed)}. ` : ""}Daramcık küçüldü, küçüldü, bir ışık oldu. ${long(days)}.`;
 }
 /** Off the ferry again. */
 export function serviceOver(w: World): string {
   const p = w.player,
     a = p.service,
-    m = minuteOf(w);
+    m = minuteOf(w),
+    paid = !!a.f.bed;
   a.st = "yapti";
   if (a.home === "bosalt") {
     p.home.rent = a.rent;
@@ -239,23 +266,23 @@ export function serviceOver(w: World): string {
   p.fy = -1;
   p.hunger = 45;
   p.energy = 85;
-  bump(p, "moral", 14);
-  bump(p, "saglik", 6);
-  inch(p, "itibar", 5, 85);
+  bump(p, "moral", paid ? 8 : 14);
+  bump(p, "saglik", paid ? 2 : 6);
+  inch(p, "itibar", paid ? 1 : 5, 85);
   inch(p, "taninirlik", 2, 80);
-  train(w, "beden", 40);
-  train(w, "irade", 40);
+  train(w, "beden", paid ? 6 : 40);
+  train(w, "irade", paid ? 6 : 40);
   p.done.asker = 1;
-  w.feed.push({ m, text: `${p.name} tezkereyi aldı, sabah vapuruyla döndü. Rıza Usta ilk çayı kendi elleriyle getirdi.` });
-  rumour(w, "is", "sen", `${p.name} askerden dönmüş, omuzları genişlemiş. "Bir çay ısmarlayalım" diyorlar.`, 4);
-  for (const n of w.npcs) if ((n.rel.player ?? 0) >= 25) n.rel.player = Math.min(100, (n.rel.player ?? 0) + 3);
+  w.feed.push({ m, text: `${p.name} tezkereyi aldı, ${paid ? "saçı uzamadan döndü. Rıza Usta çayı getirdi, parasını aldı" : "sabah vapuruyla döndü. Rıza Usta ilk çayı kendi elleriyle getirdi"}.` });
+  rumour(w, "is", "sen", paid ? `${p.name} bedelli yapmış. "Benim zamanımda yirmi aydı" diyen diyene.` : `${p.name} askerden dönmüş, omuzları genişlemiş. "Bir çay ısmarlayalım" diyorlar.`, paid ? 0 : 4);
+  if (!paid) for (const n of w.npcs) if ((n.rel.player ?? 0) >= 25) n.rel.player = Math.min(100, (n.rel.player ?? 0) + 3);
   const friend = w.npcs.filter((n) => (n.rel.player ?? 0) >= 25 && hasNumber(w, n.id)).sort((x, y) => (y.rel.player ?? 0) - (x.rel.player ?? 0))[0];
   p.phone.plan = Math.max(p.phone.plan, m + 7 * DAY); // the first thing anybody does
   if (friend) text(w, friend.id, "Hoş geldin! Akşam çay ocağındayız, masayı büyüttük. Gelmezsen masayı sana getiririz.", { kind: "bilgi" });
   text(w, "sube", `Terhis belgen işlendi. Bundan sonra soran olursa: yaptın.${(a.f.pal ?? 0) >= 12 ? ` ${a.pal} de selam yolladı; adresi arkasında.` : ""}`, { kind: "bilgi", read: true });
   // whoever had the post last may have it still
   if (a.job && a.job.note >= 65 && POSTS.some((q) => q.id === a.job!.post)) a.f.is = m + 2 * DAY;
-  return `Döndün. ${a.home === "bosalt" ? "Oda seni beklemiş; Şükran Hanım çarşafı bile değiştirmiş. " : p.rent.owed ? `Kapıda biriken kira ${tl(p.rent.owed)}. ` : ""}Sokak aynı, sen biraz daha dik yürüyorsun.`;
+  return `${a.f.erken ? "Kanun değişti: on iki ay altıya indi, dolduran evine. " : ""}Döndün. ${a.home === "bosalt" ? "Oda seni beklemiş; Şükran Hanım çarşafı bile değiştirmiş. " : p.rent.owed ? `Kapıda biriken kira ${tl(p.rent.owed)}. ` : ""}Sokak aynı, ${paid ? "sen de öylesin; saçın kısa" : "sen biraz daha dik yürüyorsun"}.`;
 }
 
 // ---- the minute -------------------------------------------------------------------------------------------------------------------------
@@ -279,7 +306,13 @@ export function serviceMinute(w: World, m: number): void {
     p.hunger += (25 - p.hunger) * 0.02;
     p.energy += (80 - p.energy) * 0.01;
     if (m % 10 === 0) bump(p, "moral", (52 - p.stats.moral) * 0.0002);
-    if (!p.career.at && m >= a.next && a.until - m > DAY) {
+    if (a.f.bed) {
+      if (!p.career.at && m >= a.next && a.until - m > DAY && PAID[a.f.n ?? 0]) {
+        a.next = m + 8 * DAY;
+        p.career.at = { k: "asker", id: "", m, what: PAID[a.f.n ?? 0].id };
+        a.f.n = (a.f.n ?? 0) + 1;
+      }
+    } else if (!p.career.at && m >= a.next && a.until - m > DAY) {
       const seen = a.f,
         left = BARRACKS.filter((q) => !seen[`g:${q.id}`] && (q.id !== "sac" || !a.f.n) && (q.id !== "safak" || a.until - m < 40 * DAY) && (!IN_MONTHS[q.id] || IN_MONTHS[q.id].includes(dateOf(m).mo))),
         q = !a.f.n ? BARRACKS[0] : a.until - m < 40 * DAY && !seen["g:safak"] ? BARRACKS.at(-1)! : left[Math.floor(rnd2(w) * left.length)];
@@ -296,7 +329,13 @@ export function serviceMinute(w: World, m: number): void {
       p.rent.owed = 0;
       p.done.rent = (p.done.rent ?? 0) + 1;
     }
-    if (dateOf(m).d === 1 && todOf(m) === hm(9)) {
+    // the day the year became half a year: whoever has done that much goes home, the others when they have
+    if (!a.f.bed && todOf(m) === hm(9) && ymd(m) === NEW_LAW && a.until > Math.max(a.f.sent + 182 * DAY, m + 2 * DAY)) {
+      a.until = Math.max(a.f.sent + 182 * DAY, m + 2 * DAY);
+      a.f.erken = 1;
+      p.sleepUntil = a.until;
+    }
+    if (!a.f.bed && dateOf(m).d === 1 && todOf(m) === hm(9)) {
       p.money = r2(p.money + 45); // what a private is paid
       waiting(w, m);
     }
@@ -307,6 +346,11 @@ export function serviceMinute(w: World, m: number): void {
   if (ageNow(w) > 41) {
     a.st = "yapti";
     return;
+  }
+  // a law that lets one pay is news for everybody it is about
+  if (tod === hm(12) && a.st && !a.f.bed && (ymd(m) === PRICE[0][0] || ymd(m) === NEW_LAW) && price(w)) {
+    const can = choices(w).find((q) => q[0] === "bedelli");
+    text(w, "sube", ymd(m) === NEW_LAW ? `Kanun değişti: er için askerlik altı ay. Bedelli de kalıcı oldu: ${tl(price(w))} ve bir ay.` : `Bedelli çıktı: 1994'ten önce doğanlara ${tl(price(w))} ve yirmi bir gün. Son başvuru 3 Kasım.`, { kind: "celp", ...(can && !can[2] ? { opts: [{ id: "bedelli", label: can[1] }], until: m + 30 * DAY } : {}) });
   }
   if (a.st === "" && a.due && m >= a.due && tod === hm(10) && !p.held) {
     a.st = "cagri";
