@@ -3,6 +3,7 @@ import { emptyCrew, rivalsAtStart, turfAtStart } from "./crew.ts";
 import { emptyTalk } from "./gossip.ts";
 import { emptyElden } from "./trade.ts";
 import { emptyRoutine } from "./routine.ts";
+import { emptyCareer } from "./career.ts";
 import { giveAims } from "./aims.ts";
 import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";
@@ -68,6 +69,7 @@ export function bringForward(w: World): World {
   p.crew ??= emptyCrew();
   p.elden ??= emptyElden();
   p.routine ??= emptyRoutine();
+  p.career ??= emptyCareer(); // out of work, with nothing paid in
   w.turf ??= turfAtStart();
   w.rivals ??= rivalsAtStart();
   w.talk ??= emptyTalk();

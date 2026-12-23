@@ -7,6 +7,7 @@ import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
 import { bodyLine } from "../sim/vice.ts";
 import { doing, handOver } from "../sim/routine.ts";
 import { beginPass, endPass, passMinute, passWhy, resumePass, type Go, type Stop } from "../sim/pass.ts";
+import { desk, workPage, workPress } from "./work.ts";
 import { type Run, passPage, passStep, runPress, spotOf, timePage, timePress, zaman } from "./time.ts";
 import { netWorth } from "../sim/finance.ts";
 import { BUILDINGS, SERVICES, SPOTS, W, H, areaName, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/map.ts";
@@ -52,9 +53,9 @@ import { sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork } fr
 import { MOVE_LABELS, fightAct, fightClose, fightMoves, moveChance, startFight, type Move } from "../sim/fight.ts";
 import { STORY_NAMES, STORY_PEOPLE, epilogue, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
 import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, learnPerk, levelNeed, perkBlock } from "../sim/rpg.ts";
+import { esc } from "./esc.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
-const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 /** The same, with the die drawn as this game draws it and not as the device would. */
 const rich = (s: string): string => esc(s).replace(/🎲 ?/gu, `${icon("zar", 1)}<span class="hush">🎲</span> `);
 /** A line one can press, with the odds of its roll in a box of their own at the end. */
@@ -901,6 +902,8 @@ function hud(w: World, now: number): void {
   $("sleep").classList.toggle("ride", p.held === "tramvay");
   $("sleep-label").textContent = p.held === "tramvay" ? (p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}`) : (AWAY[p.held ?? ""] ?? "Uyuyorsun…");
   if (w.fight && panel !== "fight") openPanel("fight");
+  // something has come up at work, or somebody is asking the questions; while the character lives by the routine, small things are theirs
+  else if (p.career.at && !panel && !w.convo && !(p.routine.on && p.career.at.k === "an" && p.routine.quiet.includes("is"))) openPanel("mesai");
   else if (w.over && !w.fight && panel !== "over" && panel !== "send" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
 }
@@ -908,7 +911,7 @@ function hud(w: World, now: number): void {
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
-  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…",
+  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…",
 };
 /** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
  *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
@@ -1288,6 +1291,11 @@ function timeButton(w: World, code: string): void {
   openPanel("gecis");
 }
 
+/** An answer given at work or across a desk. */
+function deskPress(w: World, code: string): void {
+  if (workPress(w, code)) openPanel("mesai");
+  else closePanel();
+}
 /** A life in figures, for the page that closes it: what there was none of is said in words. */
 function balance(w: World): string {
   const met = Object.keys(w.player.met).length,
@@ -1457,6 +1465,11 @@ function openPanel(name: string, tab = "goals"): void {
     el.firstElementChild!.scrollTop = low;
     if (dayOf(minuteOf(w)) >= 1) w.player.done.zaman = 1; // introduced
     return;
+  } else if (name === "mesai") {
+    if (!w.player.career.at && !desk.over) return closePanel();
+    el.innerHTML = workPage(w, withOdds, rich);
+    if (!touching()) el.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+    return;
   } else if (name === "gecis") {
     if (!run) return closePanel();
     el.innerHTML = passPage(w, run);
@@ -1603,6 +1616,7 @@ $("panel").addEventListener("click", (e) => {
   audio.ui.pick();
   if (b.dataset.z) return zoomBy(b.dataset.z);
   if (b.dataset.t) return timeButton(world, b.dataset.t);
+  if (b.dataset.w) return deskPress(world, b.dataset.w);
   if (b.dataset.wear) {
     closetPress(world, b.dataset.wear);
     if (/^\d+$/.test(b.dataset.wear)) audio.ui.cloth();
@@ -1961,8 +1975,19 @@ document.addEventListener("keydown", (e) => {
     } else if (w.convo && panel !== "gecis") talkEnd(w);
     else if (panel === "gecis" && run && !run.stops && !run.end) endRun(w, run, "dur");
     else if (panel === "gecis") leaveRun(w);
-    else if (panel) closePanel();
+    else if (panel === "mesai") {
+      if (desk.over) deskPress(w, "kapat"); // a question put to one's face does not go away by itself
+    } else if (panel) closePanel();
     else openPanel("pause");
+    return;
+  }
+  if (panel === "mesai" && e.code !== "Tab" && e.code !== "Escape") {
+    const all = $("panel").querySelectorAll<HTMLButtonElement>("[data-w]"),
+      n = desk.over ? (e.code === "Enter" || e.code === "Space" || e.code === "KeyE" ? 1 : 0) : Number(e.key);
+    if (n >= 1 && n <= all.length) {
+      e.preventDefault();
+      deskPress(w, all[n - 1].dataset.w!);
+    }
     return;
   }
   if (panel === "fight" && w.fight) {

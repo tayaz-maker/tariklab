@@ -3,8 +3,8 @@ import type { World } from "../core/types.ts";
 import { minuteOf } from "../core/time.ts";
 import { CLOTHES, SLOT_NAME, airs, airsWord, giveAway, soil, wear, type Slot } from "../sim/wear.ts";
 import { clothPic, figurePic } from "./wares.ts";
+import { esc } from "./esc.ts";
 
-const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 export const closet = { said: "", giving: false };
 export function closetPage(w: World): string {
   const p = w.player,

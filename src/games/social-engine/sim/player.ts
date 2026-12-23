@@ -12,6 +12,7 @@ import { storyChoose, storyOptions } from "./story.ts";
 import { openingAfter, openingChoose, openingTalk } from "./opening.ts";
 import { charm, grit as willGrit, payRate, tireRate, train, trainTalk, wageRate } from "./rpg.ts";
 import { earn } from "./finance.ts";
+import { apply, lacks, postAt, workDo, workOver, workStop } from "./career.ts";
 import { hold, wired } from "./vice.ts";
 import { coldNight, hasFlu, heated, heatingSeason, winterAwake } from "./winter.ts";
 import { buyGroceries, canHelpAtMarket, cook, groceryPrice, helpAtMarket, GROCERY_MEALS, GROCERY_PRICE, MARKET_HAND } from "./selvili.ts";
@@ -220,6 +221,12 @@ export function playerMinute(w: World, m: number): void {
       w.toast = { text: how(w), tick: w.tick };
       return;
     }
+    if (m >= p.sleepUntil && p.held === "mesai") {
+      p.sleepUntil = 0;
+      p.held = null;
+      w.toast = { text: workOver(w), tick: w.tick };
+      return;
+    }
     if (m >= p.sleepUntil && p.held === "vardiya") {
       p.sleepUntil = 0;
       p.held = null;
@@ -390,6 +397,7 @@ export function findTarget(w: World): Target | null {
   if (p.seat) return { kind: "stand", id: p.seat, label: SPOTS[p.seat].t === "fish" ? `Oltayı topla · kovada ${p.fish} balık` : "Kalk", x: p.x, y: p.y };
   const room = roomAt(Math.floor(p.x), Math.floor(p.y)),
     stop = gigStop(w),
+    work = workStop(w),
     at = stop ? Math.hypot(stop.x - p.x, stop.y - p.y) : 99,
     on = rideOf(w);
   // at the wheel there are two things to do: the job, without getting off, and getting off
@@ -407,6 +415,7 @@ export function findTarget(w: World): Target | null {
   };
   const bell = room === 0 ? doorTrade(w) : null;
   if (bell) offer({ kind: "zil", ...bell }, Math.hypot(bell.x - p.x, bell.y - p.y) - 1.2, 0.2);
+  if (work && room === 0) offer({ kind: "job", id: "kariyer", label: `${work.label} · ${work.name}`, x: work.x, y: work.y }, Math.hypot(work.x - p.x, work.y - p.y) - 1.1, 0.7);
   if (stop && room === 0) offer({ kind: "job", id: "is", label: `${stop.label} · ${stop.name}`, x: stop.x, y: stop.y }, at - 1, 0.7);
   const wh = room === 0 ? wheelsNear(w, 1.15) : null;
   if (wh) {
@@ -478,7 +487,8 @@ export function interact(w: World): boolean {
   }
   if (t.kind === "svc" || t.kind === "steal" || t.kind === "dolap") return false; // a counter: the interface opens its panel, the world does not change
   if (t.kind === "job") {
-    w.toast = { text: gigDo(w), tick: w.tick };
+    const said = t.id === "kariyer" ? workDo(w) : gigDo(w);
+    if (said) w.toast = { text: said, tick: w.tick };
     return true;
   }
   if (t.kind === "wheels") {
@@ -608,6 +618,8 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   // whoever has a great deal against somebody sells them nothing
   if (atWork(n) && n.job?.sells && heart(n, m) > -9)
     for (const id of n.job.sells) if (!ITEMS[id].cold || heatingSeason(m)) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ${tl(priceFor(n, id, w.player))}` });
+  const post = atWork(n) || n.hidden ? postAt(w, n.id) : undefined;
+  if (post && !p.career.seek && !lacks(w, post)) o.push({ id: "kadro", label: `Kadrolu eleman arıyormuşsun: ${post.rungs[0].title.toLocaleLowerCase("tr")}` });
   if (canShovel(w, n, m)) o.push({ id: "shovel", label: "Dükkânın önündeki karı küreyeyim mi?" });
   if (atWork(n) && canHelpAtMarket(n, m) && p.done.marketDay !== dayOf(m)) o.push({ id: "pazarIs", label: `Tezgâha yardım edeyim mi? · öğlene kadar, ${tl(MARKET_HAND.pay)}` });
   if (atWork(n) && groceryPrice(n)) o.push({ id: "erzak", label: `${groceryPrice(n) === GROCERY_PRICE.pazar ? "Haftalık pazar erzakı" : "Bir haftalık erzak"} (${GROCERY_MEALS} öğün) · ${tl(groceryPrice(n))}` });
@@ -913,6 +925,9 @@ function choose(w: World, optId: string): boolean {
     }
     if (heard || item || met.lore !== day) rel(1);
     if (!heard && !item) met.lore = day;
+  } else if (optId === "kadro") {
+    const post = postAt(w, n.id);
+    text = post ? `"${post.card}" ${apply(w, post.id)}` : `"Doldu" dedi ${n.title}.`;
   } else if (optId === "numara") {
     text = takeNumber(w, n);
     rel(1);

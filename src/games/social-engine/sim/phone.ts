@@ -17,6 +17,7 @@ import { bump, inch, unwind } from "./stats.ts";
 import { earn } from "./finance.ts";
 import { hold } from "./vice.ts";
 import { train, wageRate } from "./rpg.ts";
+import { apply } from "./career.ts";
 import { callOver, isRaining, moving, say, visible, visitHome } from "./npc.ts";
 import { VISIT_AT, atHome, welcome } from "./house.ts";
 import { LANDLORD, talkStart } from "./player.ts";
@@ -31,7 +32,7 @@ export const PLAN = { price: 25, days: 30 };
 export const OFFICES: Record<string, { name: string; pic: string }> = {
   gsm: { name: "Daram Cell", pic: "telefon" }, banka: { name: "Daramcık Bankası", pic: "atm" }, is: { name: "İş Kapısı", pic: "is" }, galeri: { name: "Yokuş Oto Galeri", pic: "arac" },
   kiralik: { name: "Rasim · Kiralık Scooter", pic: "arac" }, karakol: { name: "Polis Merkezi", pic: "polis" }, kurs: { name: "Selvili Sürücü Kursu", pic: "arac" }, alici: { name: "0532 ··· 41 17", pic: "kisi" },
-  gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" },
+  gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
 };
 const KEEP = 60;
 
@@ -224,6 +225,12 @@ export function answer(w: World, id: number, optId: string): string {
     bump(p, "moral", -4);
     text(w, "banka", `Hesabınızdan ${tl(lost)} çekilmiştir: "ODUL MERKEZI LTD". İşlem size ait değilse geçmiş olsun.`);
     return "Tebrikler, kazandığın tek şey bir ders oldu.";
+  }
+  if (q.kind === "isteklif") {
+    close();
+    if (optId !== "ver") return "";
+    like(w, q.from, 1);
+    return apply(w, q.ref!, q.from);
   }
   if (q.kind === "gece") {
     close();

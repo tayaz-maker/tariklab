@@ -1,5 +1,5 @@
 import type { Npc, World } from "../core/types.ts";
-import { dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { clockText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { BUILDINGS, SERVICES, SPOTS, homeOfTier, homeSpots, isOpenAt, venueAt } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
 import { GOALS, goalMet, nextGoal, type Goal } from "./goals.ts";
@@ -8,6 +8,7 @@ import { openingLead } from "./opening.ts";
 import { BUCKET, LANDLORD, atWork, dative, homeId, priceFor, tillOf, wantsRunner } from "./player.ts";
 import { groceryPrice } from "./selvili.ts";
 import { dueScene } from "./story.ts";
+import { workStop } from "./career.ts";
 import { NUMBER_AT, hasNumber, phoneLead } from "./phone.ts";
 import { crewLead } from "./crew.ts";
 import { eldenLead } from "./trade.ts";
@@ -156,6 +157,11 @@ const WHERE: Record<string, (w: World) => Place | null> = {
 
 const place = (w: World, g: Goal): Place | null => WHERE[g.id]?.(w) ?? null;
 
+/** The post calls, or whoever hires. */
+function workLead(w: World): Lead | null {
+  const s = workStop(w);
+  return s && { id: "mesai", chapter: `${w.player.career.seek && s.label.startsWith("Görüşme") ? "Görüşme" : "İş"} · ${clockText(s.m)}`, text: `${s.label}: ${s.name}`, at: [s.x, s.y] };
+}
 /** What to do next: the first morning, then something being carried, then the goals in their order. `held` is the goal the
  *  player is already on the way to: as long as it can be had it stays, so that nobody is sent back and forth. */
 export function leadOf(w: World, held = ""): Lead | null {
@@ -173,7 +179,7 @@ export function leadOf(w: World, held = ""): Lead | null {
     if (now) return now;
   }
   // work taken on the telephone, or somebody waiting at a table
-  const told = crewLead(w) ?? phoneLead(w) ?? eldenLead(w);
+  const told = crewLead(w) ?? workLead(w) ?? phoneLead(w) ?? eldenLead(w);
   if (told) return told;
   if (morning) {
     const n = w.npcs.find((q) => q.id === morning.id)!;

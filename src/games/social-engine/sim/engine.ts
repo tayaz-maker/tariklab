@@ -27,6 +27,7 @@ import { talesMinute } from "./tales.ts";
 import { gossipMinute } from "./gossip.ts";
 import { eldenMinute } from "./trade.ts";
 import { routineTick } from "./routine.ts";
+import { careerMinute } from "./career.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -85,6 +86,7 @@ function minute(w: World): void {
   winterMinute(w, m);
   selviliMinute(w, m);
   phoneMinute(w, m);
+  careerMinute(w, m);
   wheelsMinute(w, m);
   houseMinute(w, m);
   crewMinute(w, m);

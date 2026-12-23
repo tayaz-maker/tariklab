@@ -272,7 +272,7 @@ export type Routine = {
   wake: number;
   bed: number;
   /** What for, between which hours, on which days (bit 0 = Monday). */
-  work: { k: "cikar" | "kapi" | "balik" | "yok"; from: number; to: number; days: number };
+  work: { k: "cikar" | "kapi" | "balik" | "yok" | "isim"; from: number; to: number; days: number };
   food: "ev" | "disari" | "ucuz";
   sport: { k: "idman" | "mac" | "kosu" | "halter" | "yok"; days: number };
   free: "dost" | "kahve" | "sahil" | "ev";
@@ -289,6 +289,47 @@ export type Routine = {
 };
 /** One thing being done: what, how far along, until when it is worth trying, and where or with whom. */
 export type Chore = { k: string; st: number; until: number; x?: number; y?: number; who?: string; n?: number; /** The tick to wait for before the next word or move. */ t?: number; /** Ticks without getting anywhere, and where that was. */ still?: number; lx?: number; ly?: number; /** What is left of the way there, and the cell it leads to. */ way?: number[]; to?: number };
+
+// ---- a post with a wage (sim/career.ts) ----------------------------------------------------------------
+export type Career = {
+  job: {
+    /** Which post (world/jobs.ts) and which rung of its ladder. */
+    post: string; rung: number;
+    /** When it was begun, when the present rung was reached, when the trial ends, and whether it has been ruled on. */
+    m: number; up: number; trial: number; tried?: boolean;
+    /** What the boss thinks, 0..100. */
+    note: number;
+    /** Off the books: paid in the hand, nothing paid in. */
+    off: boolean;
+    /** The monthly wage. */
+    pay: number;
+    /** The last working day accounted for, whether worked, missed or excused. */
+    day: number;
+    /** The minute they clocked in, 0 when not at work. */
+    in: number;
+    /** Days missed this month without a word; days late all told; days to be paid at the next reckoning. */
+    miss: number; lates?: number; worked: number; since: number;
+    /** Days of paid leave left; away until this day. */
+    leave: number; away: number;
+    /** How things stand with whoever works alongside. */
+    mate?: number;
+  } | null;
+  /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year. */
+  at: { k: "an" | "gorusme" | "terfi" | "zam"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  /** The minute of today's moment, 0 for none. */
+  next: number;
+  /** An interview agreed on, and who put in a word. */
+  seek: { post: string; m: number; ref: string } | null;
+  /** Weeks worked in each trade. */
+  exp: Record<string, number>;
+  /** Days insured, and since when. */
+  days: number; first: number;
+  past: { post: string; rung: number; from: number; to: number; why: string }[];
+  dole: { until: number; pay: number; next: number } | null;
+  /** A month's pension, 0 before it. */
+  pension: number;
+  f: Record<string, number>;
+};
 
 export type Player = {
   name: string;
@@ -361,6 +402,7 @@ export type Player = {
   elden: Elden;
   crew: Crew;
   routine: Routine;
+  career: Career;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };
