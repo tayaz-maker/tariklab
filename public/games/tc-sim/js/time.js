@@ -1,6 +1,7 @@
 import { beginMonthlyCash, closeMonthlyCash, captureMonthlyWealth } from "./monthly-cash.js?v=10";
 import { syncGameDate } from "./game-date.js?v=10";
 import { processLifetimeWeek } from "./lifetime.js?v=10";
+import { hayatta, processFamilyTime } from "./yas-alma.js?v=10";
 import {
   needsParentCare,
   canRequestParentPlanning,
@@ -41,7 +42,7 @@ import {
   updateRelationship,
 } from "./state.js?v=10";
 import { applyRelationshipDelta, markMeaningfulContact } from "./social.js?v=10";
-import { activateNextEvent, enqueueEvent, processDueOpenCases, hasEligiblePoolEvent } from "./events.js?v=10";
+import { activateNextEvent, enqueueEvent, isAway, processDueOpenCases, hasEligiblePoolEvent } from "./events.js?v=10";
 import { attachLifeDossier, processLifeDepthWeek, recordLifeDecision } from "./life-depth.js?v=10";
 import { processDecisionNetworkWeek } from "./decision-network.js?v=10";
 import { processScenarioWeek } from "./historical-scenarios.js?v=10";
@@ -60,6 +61,9 @@ import { processNetworkWeek } from "./network.js?v=10";
 import { acknowledgeBodyWarning, manageBodyCondition, beginWorkRecovery, isWorkRecovering } from "./body-systems.js?v=10";
 
 import { getPlayerVisibleOpenCases } from "./calendar.js?v=10";
+
+/** Whoever still keeps the family table. */
+const familyHost = (state) => ["anne", "baba", "kardes"].find((id) => hayatta(state, id));
 
 /** Ek mesai: ilk haftalar tam öder, aralıksız sürdükçe getirisi düşer ve yükü artar. */
 export const OVERTIME_BASE_PAY = 1250;
@@ -136,14 +140,15 @@ export const DECISIONS = [
     id: "family",
     title: "Aileyle vakit geçir",
     detail: "anne ilişkisi +8 · stres −6",
-    contextual: (state) => state.relationships.anne < 96,
+    contextual: (state) => { const who = familyHost(state); return Boolean(who) && (state.relationships[who] ?? 0) < 96; },
     apply(state) {
-      updateRelationship(state, "anne", 8);
-      applyRelationshipDelta(state, "anne", { trust: 2, tension: -3 });
-      markMeaningfulContact(state, "anne");
+      const who = familyHost(state);
+      updateRelationship(state, who, 8);
+      applyRelationshipDelta(state, who, { trust: 2, tension: -3 });
+      markMeaningfulContact(state, who);
       adjustHealth(state, { energy: -5, stress: -6 });
       addMemory(state, "Ailenle sakin bir hafta geçirdin.");
-      addNpcMemory(state, "anne", "Bu hafta benimle vakit geçirdi.");
+      addNpcMemory(state, who, "Bu hafta benimle vakit geçirdi.");
       adjustTendency(state, "sociability", 1);
     },
   },
@@ -287,7 +292,7 @@ export const DECISIONS = [
     id: "call-anne",
     title: "Aylin'i ara",
     detail: "anne ilişkisi +5 · stres −2",
-    contextual: (state) => state.relationships.anne <= 62,
+    contextual: (state) => hayatta(state, "anne") && state.relationships.anne <= 62,
     apply(state) {
       updateRelationship(state, "anne", 5);
       applyRelationshipDelta(state, "anne", { trust: 2, tension: -3 });
@@ -652,6 +657,7 @@ export function advanceWeek(state) {
   processLifeContentWeek(state);
   for (const eventId of processLifeDepthWeek(state)) enqueueEvent(state, eventId);
   processLifetimeWeek(state);
+  for (const eventId of processFamilyTime(state)) enqueueEvent(state, eventId);
   if (state.lifetime?.death) {
     attachLifeDossier(state, state.lifetime.reports.find((r) => r.id === state.lifetime.death.reportId));
     decorateLifeDossier(state);
@@ -666,7 +672,7 @@ export function advanceWeek(state) {
   expireMilitaryObligation(state);
   updatePerceivedIdentity(state);
   let contentId = null;
-  if (!state.events.queue.length && !state.events.active) {
+  if (!state.events.queue.length && !state.events.active && !isAway(state)) {
     contentId = takeDueLifeContent(state);
     if (!contentId && (shouldOfferLifeContent(state) || !hasEligiblePoolEvent(state))) contentId = pickLifeContentOrganic(state);
   }

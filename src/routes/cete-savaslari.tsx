@@ -1,10 +1,12 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useLayoutEffect } from "react";
 import { AgeGate } from "@/components/game/age-gate";
 import { GameApp } from "@/components/game/game-app";
-import { LanguageToggle } from "@/components/portal/language-toggle";
+import { useBoya } from "@/components/game/sahne/renk";
+import { SehirKatmani } from "@/components/game/sahne/sehir-katmani";
+import { useGame } from "@/game/store";
 import type { TabId } from "@/game/types";
-import { useLang } from "@/lib/i18n";
+import "@/components/game/cete.css";
 
 const TABS: TabId[] = ["ben", "icraat", "tezgah", "emlak", "sokak", "hayat", "klinik"];
 
@@ -67,20 +69,29 @@ function useCanlilik() {
   }, []);
 }
 
+/** The game's own look, for the page and for the windows that open over it, only while the page is open. */
+function useCeteLook() {
+  const slot = useGame((state) => state.activeSlot) || 1;
+  const { hex } = useBoya(slot);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("cete-gece");
+    return () => {
+      root.classList.remove("cete-gece");
+      root.style.removeProperty("--benim");
+    };
+  }, []);
+  useLayoutEffect(() => {
+    document.documentElement.style.setProperty("--benim", hex);
+  }, [hex]);
+}
+
 function CetePage() {
-  const { t } = useLang();
   useCanlilik();
+  useCeteLook();
   return (
-    <div className="min-h-dvh bg-bg">
-      <div className="relative flex min-h-11 flex-wrap items-center justify-between border-b border-border px-4">
-        <Link to="/" className="relative z-10 inline-flex h-11 items-center text-sm text-muted hover:text-fg">
-          {t("portal.back", "← Oyunlar")}
-        </Link>
-        <p className="pointer-events-none order-3 w-full pb-2 text-center font-display text-sm text-fg sm:absolute sm:inset-0 sm:order-none sm:flex sm:items-center sm:justify-center sm:pb-0">
-          Çete Savaşları
-        </p>
-        <LanguageToggle />
-      </div>
+    <div className="cete-dunya">
+      <SehirKatmani />
       <AgeGate>
         <GameApp />
       </AgeGate>

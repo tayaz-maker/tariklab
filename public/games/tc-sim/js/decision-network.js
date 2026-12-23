@@ -251,8 +251,8 @@ export function weekPlan(state, context = {}) {
     .sort((a, b) => a.dueWeek - b.dueWeek)[0];
   if (due)
     pressures.push({
-      score: 90 - (due.dueWeek - week) * 10,
-      text: `${context.caseLabel ? context.caseLabel(due) : "Açık mesele"} · ${Math.max(0, due.dueWeek - week)} hafta`,
+      score: 90 - Math.max(0, due.dueWeek - week) * 10,
+      text: `${context.caseLabel ? context.caseLabel(due) : "Açık mesele"} · ${due.dueWeek < week ? `${week - due.dueWeek} haftadır bekliyor` : due.dueWeek === week ? "bu hafta" : `${due.dueWeek - week} hafta`}`,
     });
   if ((state.health?.stress ?? 0) >= 70)
     pressures.push({

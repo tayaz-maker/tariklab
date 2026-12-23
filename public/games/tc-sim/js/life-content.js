@@ -2,6 +2,7 @@
 import { economyCausality, ensureLifeDepthState, getLifePhase } from "./life-depth.js?v=10";
 import { addNpcMemory } from "./state.js?v=10";
 import { hasNpcMemory } from "./social.js?v=10";
+import { donemeUygun } from "./olay-yeri.js?v=10";
 
 const cap = (rows, n) => (Array.isArray(rows) ? rows.slice(-n) : []);
 const unique = (rows, key = (row) => row.id) => {
@@ -38,7 +39,7 @@ export const ACTOR_VOICES = {
     rhythm: "kısa cümle, soru yok",
     money: "hesabı yüksek sesle yapar",
     crisis: "önce yemek koyar, sonra konuşur",
-    line: ["Kızım bak, baban karışmaz ama ben karışırım.", "Listen: your father will not interfere, I will."],
+    line: ["Bak evladım, baban karışmaz ama ben karışırım.", "Listen: your father will not interfere, I will."],
   },
   baba: {
     rhythm: "tek satır, 'bak' ile başlar",
@@ -243,7 +244,7 @@ const CHAINS = [
         tags: ["career", "housing", "phase-open"],
         title: "Karşı yakaya kadro",
         text: "Burak yazmış: 'kadıköy tarafı açıldı. paket iyi. yol uzun.' Metro haritası cebinde, ev hâlâ bu yakada.",
-        enTitle: "A post on the other shore", enText: "Burak wrote: 'kadıköy side opened. package is fine. the road is long.' The metro map is in your pocket; the house is still on this shore.",
+        enTitle: "A post on the other shore", enText: "Burak wrote: 'the Kadıköy side opened up. good package. long way.' The metro map is in your pocket, home is still on this side.",
         choices: [
           choice("take", "Kabul et, yol uzasın", "Take it, let the road grow", "Ulaşım yükü artar; maaş kapısı açılır", { health: { energy: -6, stress: 4 }, memory: "Karşı yakadaki kadroyu kabul ettin." }, {
             lifeStage: 1, lifeLock: "metro",
@@ -423,7 +424,7 @@ const CHAINS = [
         tags: ["education", "career"],
         title: "Salı-perşembe kursu",
         text: "Sertifika üç ay. Mesai ile çakışıyor. Burak 'bunu yazdırırsan paket değişir' demiş, ı harfi yine yok.",
-        enTitle: "Tuesday-Thursday course", enText: "The certificate is three months. It collides with overtime. Burak said 'if you put this on paper the package changes' — missing ı again.",
+        enTitle: "Tuesday-Thursday course", enText: "The certificate takes three months. It clashes with work. Burak said 'get this and the package changes', all in small letters as always.",
         choices: [
           choice("enroll", "Kursa yazıl", "Enroll", "Zaman ve para; ileride kapı", { money: -2200, reason: "Sertifika ücreti", health: { energy: -6, stress: 5 }, memory: "Akşam kursuna yazıldın." }, {
             lifeStage: 1, lifeLock: "kurs", lifeNext: { eventId: "lc_cert_exam", dueWeeks: 10, key: "cert-exam" },
@@ -1357,7 +1358,7 @@ const CHAINS = [
         id: "lc_anne_ask", stage: 1, organic: true, minWeek: 14, needActor: "anne",
         tags: ["family", "finance"],
         title: "Annen, sayı, utanç yok",
-        text: "Kızım bak, baban karışmaz ama ben karışırım. Bu ay bir yer bağlanacak. Rakam söylemiyor, söylüyor.",
+        text: "Bak evladım, baban karışmaz ama ben karışırım. Bu ay bir yer bağlanacak. Rakam söylemiyor, söylüyor.",
         enTitle: "Mum, a number, no shame", enText: "Listen: your father will not interfere, I will. Something has to be tied this month. She is not saying the number, and she is.",
         choices: [
           choice("give", "Ver, sorma", "Give it, do not ask", "Nakit iner; hatıra kalır", { money: -2000, reason: "Aile desteği", relationships: { anne: 7, baba: 2 }, memory: "Annenin sıkışmasına sordurmadan destek oldun." }, {
@@ -1403,9 +1404,9 @@ const CHAINS = [
         id: "lc_mehmet_payback", stage: 2, tags: ["social", "memory", "finance"],
         title: "IBAN geldi",
         text: "Eksik değil. Fazla da değil. 'sağ ol kanka' ayrı satırda. Nokta yok.",
-        enTitle: "The IBAN arrived", enText: "Not short. Not extra either. 'sağ ol kanka' on its own line. No period.",
+        enTitle: "The IBAN arrived", enText: "Not too little. Not too much either. 'thanks kanka' on a line of its own. No full stop.",
         choices: [
-          choice("ok", "Sağ ol yaz", "Write sağ ol", "Hesap kapanır", { money: 3500, reason: "Mehmet iade", health: { stress: -4 } }, { lifeStage: 3 }),
+          choice("ok", "Sağ ol yaz", 'Write "thank you"', "Hesap kapanır", { money: 3500, reason: "Mehmet iade", health: { stress: -4 } }, { lifeStage: 3 }),
           choice("keep", "Biraz tut, sonra konuş", "Hold a bit, talk later", "Güvensizlik", { health: { stress: 3 } }, { lifeStage: 3 }),
         ],
       },
@@ -1871,7 +1872,7 @@ const LATE_LIFE_CHAINS = [
         tags: ["career", "status", "late-life", "age-65", "memory"],
         title: "Burak: 'iki saatlik bakış'",
         text: "Mail kısa, ı yok: 'ciddili. kadro değil. bakış. paket ayrı.' Emekli cüzdanı, ofis cümlesi. İkisi aynı masaya oturmuyor.",
-        enTitle: "Burak: a two-hour look", enText: "Short mail, no ı: 'serious. not a post. a look. separate package.' A pension wallet, an office sentence. They do not sit at the same table.",
+        enTitle: "Burak: a two-hour look", enText: "The mail is short, all in small letters: 'serious. not a post. a look. package separate.' A pension card and an office sentence do not sit at the same table.",
         choices: [
           choice("take", "Bakışa git", "Take the look", "Kimlik dolusu; tempo", { health: { energy: -5, stress: 4 }, memory: "Emeklilikte danışmanlık kapısını açtın." }, {
             lifeStage: 1, lifeLock: "consult", npcMemory: { personId: "burak", text: "Bakış için geldi.", type: "lc_consult_took" },
@@ -2606,7 +2607,7 @@ const EXTRA_CALLBACKS = [
     title: "Burak: 'bir bakış daha'",
     text: "Aynı ı'sız cümle. Bu sefer 'kısa.' Kısa, geçen sefer de kısaydı. Kapı yine aralık.",
     enTitle: "Burak: one more look",
-    enText: "The same sentence without an ı. This time 'short.' Short was short last time too. The door is ajar again.",
+    enText: "The same sentence in small letters. This time 'short.' It was short last time too. The door is ajar again.",
     choices: [
       choice("go", "Git, bir saat", "Go, one hour", "Kimlik; yorgunluk", { health: { energy: -4, stress: 3 } }, { npcMemory: { personId: "burak", text: "Bir bakış daha geldi.", type: "lc_consult_again" } }),
       choice("no", "Kapandı de", "Say it has closed", "Sınır", { health: { stress: -2 } }, {}),
@@ -3008,6 +3009,7 @@ export function pickLifeContentOrganic(state) {
     (row) =>
       row.organic &&
       !state.events.seen.includes(row.id) &&
+      donemeUygun(row.id, state.time?.year) &&
       typeof row.organicCheck === "function" &&
       row.organicCheck(state),
   );
@@ -3048,6 +3050,7 @@ export function takeDueLifeContent(state) {
     if (due.expectedHomeId && state.household?.homeId !== due.expectedHomeId) continue;
     if (due.requiresAdultChild && !hasAdultChild(state)) continue;
     if (!LIFE_CONTENT_EVENTS.some((row) => row.id === due.eventId)) continue;
+    if (!donemeUygun(due.eventId, state.time?.year)) continue;
     return due.eventId;
   }
 }

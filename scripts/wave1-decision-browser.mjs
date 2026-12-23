@@ -129,6 +129,12 @@ async function click(handle, selector) {
   await target.click();
 }
 
+/** Every closed week opens Sunday's wall newspaper over the desk; the player puts it away first. */
+async function putPaperAway(handle) {
+  await click(handle, '#rapor-kapat');
+  await handle.page.locator('#rapor-kapat').waitFor({state: 'detached'});
+}
+
 async function reload(handle) {
   const saved = await read(handle.page, handle.game);
   await handle.page.reload({waitUntil: 'networkidle'});
@@ -275,6 +281,8 @@ try {
         differences.push({week, satisfactionDelta: delta});
         await reload(control);
         await reload(due);
+        await putPaperAway(control);
+        await putPaperAway(due);
       }
       await finish(control, {role: 'paired control'});
       return finish(due, {affected, differences, saveReloadAfterEachWeek: true});

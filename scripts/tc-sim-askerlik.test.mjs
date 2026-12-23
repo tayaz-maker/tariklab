@@ -134,7 +134,7 @@ test("kaçırma dosya açar; sonra yoklama cezası tam TL düşer", () => {
   assert.match(dosya.payload.text, /mahkemeye/);
   state.time.absoluteWeek = state.flags.askerlik.troubleDue;
   const fine = processAskerlikWeek(state);
-  assert.match(fine, /1800 TL/);
+  assert.match(fine, /₺1800/);
   assert.equal(state.finances.balance, 20000 - 1800);
   assert.equal(Number.isInteger(state.finances.balance), true);
   assert.equal(state.flags.askerlik.troubleDone, true);

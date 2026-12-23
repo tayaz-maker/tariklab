@@ -156,7 +156,7 @@ export const CHAINS = [
       {
         id: "su-kolon-2", minWeek: 4, cooldown: 8, requireFlag: null,
         title: "Sızıntı geri döndü",
-        body: "İki daire aşağı boya kabardı. Elif fotoğraf çekmiş, Murat çocuk odasını göstermeye geliyor.",
+        body: "İkinci katta boya yine kabardı. Elif fotoğraf çekmiş, Murat çocuk odasını göstermeye geliyor.",
         choices: [
           { id: "kalici", label: "Kolonu aç, kalıcı tamir", effects: { cash: -2200, part: { id: "su", delta: 12 }, trust: { r2: 6, r3: 8, r4: -2 }, flags: { kolonKapali: 1 }, remember: [{ who: "r3", type: "kalici-su", sentiment: 2 }], schedule: { id: "su-kolon-echo-end", due: 4, next: "done", echo: "kurudu" } } },
           { id: "yama", label: "Boya bas, üstünü kapat", effects: { cash: -400, flags: { kolonYama: 1 }, trust: { r3: -7, r2: -3, r0: 3 }, remember: [{ who: "r3", type: "boya-yama", sentiment: -2 }], schedule: { id: "su-kolon-echo-yama", due: 3, next: 2, echo: "tekrar" } } },
@@ -165,8 +165,8 @@ export const CHAINS = [
       },
       {
         id: "su-kolon-3", minWeek: 8, cooldown: 12,
-        title: "Alt kat da ıslandı",
-        body: "Ayşe'nin tavanı çatladı. Murat 'ben demiştim' diyor. Seçim yaklaşırken bu fotoğraf panoda durur.",
+        title: "Üst kat da kabardı",
+        body: "Kolon Ayşe'nin banyosundan geçiyor, onun da duvarı çatladı. Murat 'ben demiştim' diyor. Seçim yaklaşırken bu fotoğraf panoda durur.",
         choices: [
           { id: "hepsi", label: "Üç daireyi birden yap", effects: { cash: -3200, part: { id: "su", delta: 10 }, trust: { r5: 10, r2: 6, r4: -4 }, flags: { suMirasi: "kalici" }, remember: [{ who: "r5", type: "tavanini-yapti", sentiment: 2 }], schedule: { due: 5, next: 3, echo: "kuru" } } },
           { id: "ayse", label: "Yalnız Ayşe'yi kurtar", effects: { cash: -900, trust: { r5: 8, r2: -6 }, relations: { r5: { r2: -12 } }, flags: { suMirasi: "ayrim" }, remember: [{ who: "r2", type: "ayirim-yapti", sentiment: -2 }], schedule: { due: 3, next: 3, echo: "kini" } } },
@@ -177,7 +177,7 @@ export const CHAINS = [
         id: "su-kolon-4", minWeek: 18, cooldown: 12,
         title: "Sigorta dosyası seçime denk geldi",
         body: "Eksper fotoğrafları sordu. Murat 'ben demiştim' dosyasını çıkardı. Elif tutanak istiyor. Bu kâğıt sandığa da gider.",
-        lateBody: "Kolon unutulmadı. Seçim haftasında ıslak tavan fotoğrafı, güven oylamasının eki gibi duruyor.",
+        lateBody: "Kolon unutulmadı. Sandığa az kala ıslak tavan fotoğrafı, güven oylamasının eki gibi duruyor.",
         choices: [
           { id: "eksper", label: "Eksperi çağır, dosyayı tamamla", effects: { cash: -900, trust: { r3: 8, r2: 6, r5: 4, r4: -3 }, flags: { suEksper: 1 }, remember: [{ who: "r3", type: "eksper-cagrildi", sentiment: 2 }], relations: { r2: { r3: 8 } }, schedule: { due: 3, next: "done", echo: "eksper" } } },
           { id: "gizle", label: "Fotoğrafı çekmeceye, eksper yok", effects: { trust: { r2: -8, r3: -8, r0: 3 }, flags: { suGizli: 1 }, remember: [{ who: "r2", type: "foto-gizlendi", sentiment: -2 }], schedule: { due: 3, next: "done", echo: "kini" } } },
@@ -214,7 +214,7 @@ export const CHAINS = [
       {
         id: "gurultu-4-3", minWeek: 8, cooldown: 12,
         title: "Nuran oyu hatırlıyor",
-        body: "Güven oylamasına iki hafta. Nuran 'gece matkabını unutmadım' diyor. Okan aidatı yine geciktirmiş.",
+        body: "Güven oylaması kapıda. Nuran 'gece matkabını unutmadım' diyor. Okan aidatı yine geciktirmiş.",
         choices: [
           { id: "nuran", label: "Nuran'ın yanında dur", effects: { trust: { r7: 10, r3: 4, r6: -8 }, remember: [{ who: "r7", type: "secimde-yaninda", sentiment: 2 }], flags: { gurultuMirasi: "nuran" }, schedule: { due: 2, next: 3 } } },
           { id: "okan", label: "Okan'a taksit imkânı aç", effects: { trust: { r6: 8, r2: 3, r7: -7 }, pays: { r6: true }, remember: [{ who: "r6", type: "taksit-verdi", sentiment: 2 }], flags: { gurultuMirasi: "okan" }, schedule: { due: 2, next: 3 } } },
@@ -381,7 +381,7 @@ export const CHAINS = [
       {
         id: "kedi-2", minWeek: 5, cooldown: 8,
         title: "Kısırlaştırma aidatı",
-        body: "Belediye randevusu var, fatura 1.800. Sevim 'ben üç kediye bakıyorum, bina da baksın' diyor.",
+        body: "Belediye randevusu var, fatura kabarık. Sevim 'ben üç kediye bakıyorum, bina da baksın' diyor.",
         choices: [
           { id: "kasa", label: "Kasadan öde, kedi kalsın", effects: { cash: -1800, trust: { r1: 12, r5: 4, r4: -5, r3: -2 }, flags: { kediOdeme: 1 }, remember: [{ who: "r1", type: "kisir-odendi", sentiment: 2 }], schedule: { due: 4, next: 2 } } },
           { id: "sevim", label: "Fatura Sevim'de", effects: { trust: { r1: -8, r3: 4, r4: 3 }, schedule: { due: 3, next: 2 } } },
@@ -464,10 +464,10 @@ export const CHAINS = [
     stages: [
       {
         id: "donusum-1", minWeek: 8, cooldown: 12, phase: "yenileme baskısı",
-        title: "Hasan müteahhiti kapıda durdurdu",
+        title: "Hasan müteahhidi kapıda durdurdu",
         body: "Kartvizit 3. kat ziline kadar çıkmış. Hasan 'bu binada dışarıdan söz yok' diyor. Kemal kartviziti cebine koymuş.",
         choices: [
-          { id: "kov", label: "Müteahhiti geri gönder", effects: { trust: { r0: 10, r1: 4, r4: -6, r3: -3 }, flags: { muteahhitKovuldu: 1 }, remember: [{ who: "r0", type: "disariyi-kesti", sentiment: 2 }], schedule: { due: 4, next: 1 } } },
+          { id: "kov", label: "Müteahhidi geri gönder", effects: { trust: { r0: 10, r1: 4, r4: -6, r3: -3 }, flags: { muteahhitKovuldu: 1 }, remember: [{ who: "r0", type: "disariyi-kesti", sentiment: 2 }], schedule: { due: 4, next: 1 } } },
           { id: "dinle", label: "Teklifi toplantıya al", effects: { trust: { r4: 8, r3: 5, r0: -10 }, flags: { muteahhitGundem: 1 }, remember: [{ who: "r0", type: "soz-girdi", sentiment: -2 }], schedule: { due: 4, next: 1 } } },
           { id: "bekle", label: "Kartviziti çekmeceye", effects: { trust: { r0: -3, r4: 2 }, schedule: { due: 3, next: 1 } } },
         ],
@@ -532,7 +532,7 @@ export const CHAINS = [
       },
       {
         id: "muteahhit-3", minWeek: 20, cooldown: 12,
-        title: "Karşılık kağıdı",
+        title: "Karşılık kâğıdı",
         body: "Müteahhit ikinci kez geldi. Hasan merdiveni kapatmış gibi duruyor. Kemal oğlunu toplantıya getirdi.",
         choices: [
           { id: "imza", label: "Ön protokol, avukat bakacak", effects: { cash: -800, trust: { r4: 12, r3: 6, r0: -16 }, flags: { binaKimligi: "karsilik" }, remember: [{ who: "r4", type: "protokol", sentiment: 2 }], schedule: { due: 2, next: 3 } } },
@@ -580,7 +580,7 @@ export const CHAINS = [
       {
         id: "guven-3", minWeek: 11, cooldown: 10,
         title: "Son dakika oy",
-        body: "Seçime günler. Fatma 'söz tutuldu mu' diye bakıyor. Tutulmadıysa blok kayar.",
+        body: "Sandık yakın. Fatma 'söz tutuldu mu' diye bakıyor. Tutulmadıysa blok kayar.",
         choices: [
           { id: "tut", label: "Sözü tut, listeyi yumuşat", effects: { trust: { r9: 12, r11: 6, r4: -3 }, flags: { fatmaMirasi: "soz" }, remember: [{ who: "r9", type: "soz-tutuldu", sentiment: 2 }], schedule: { due: 2, next: 3 } } },
           { id: "boz", label: "Söz yoktu, sandık konuşur", effects: { trust: { r9: -12, r3: 5 }, flags: { fatmaMirasi: "boz" }, remember: [{ who: "r9", type: "soz-bozuldu", sentiment: -2 }], schedule: { due: 2, next: 3 } } },
@@ -631,7 +631,7 @@ export const CHAINS = [
         choices: [
           { id: "toz", label: "Topla, tek hat, kural yaz", effects: { cash: -1600, trust: { r13: 8, r3: 8, r12: -4 }, flags: { catiMirasi: "duzen" }, schedule: { due: 3, next: 3 } } },
           { id: "birak", label: "Kiminki duruyor dursun", effects: { trust: { r12: 4, r13: -6, r3: -4 }, flags: { catiMirasi: "orman" }, schedule: { due: 3, next: 3 } } },
-          { id: "bekle", label: "Kış bitsin", effects: { flags: { catiMirasi: "kis" }, schedule: { due: 2, next: 3 } } },
+          { id: "bekle", label: "Rüzgâr toplar", effects: { flags: { catiMirasi: "kis" }, schedule: { due: 2, next: 3 } } },
         ],
       },
       {
@@ -758,7 +758,7 @@ export const CHAINS = [
       {
         id: "kamera-2", minWeek: 9, cooldown: 8,
         title: "Kayıt izni",
-        body: "Bir paket kayboldu. Barış kurye. Fatma kayda bakmak istiyor. Selin avukatından mesaj var.",
+        body: "Bir paket kayboldu. Barış kurye. Fatma kayda bakmak istiyor. Selin'in avukatından mesaj var.",
         choices: [
           { id: "izle", label: "Yalnız yönetici + bir sakin, tutanak", effects: { trust: { r9: 5, r8: 3, r12: -3, r3: 4 }, flags: { kayitProtokol: 1 }, schedule: { due: 3, next: 2 } } },
           { id: "ac", label: "Kaydı salonda aç", effects: { trust: { r9: 4, r12: -12, r3: -6 }, remember: [{ who: "r12", type: "kayit-acildi", sentiment: -2 }], schedule: { due: 3, next: 2 } } },
@@ -778,7 +778,7 @@ export const CHAINS = [
       {
         id: "kamera-4", minWeek: 20, cooldown: 12,
         title: "Kayıt silme talebi",
-        body: "Selin avukatı 72 saati hatırlattı. Fatma 'ben yaşımı koruyorum' diyor. Hard disk dolu.",
+        body: "Selin'in avukatı 72 saati hatırlattı. Fatma 'ben yaşımı koruyorum' diyor. Hard disk dolu.",
         choices: [
           { id: "sil", label: "Süre dolanı sil, tutanak tut", effects: { trust: { r12: 8, r3: 6, r9: -4 }, flags: { kayitSil: 1 }, remember: [{ who: "r12", type: "kayit-silindi", sentiment: 1 }], schedule: { due: 3, next: "done" } } },
           { id: "tut", label: "Kayıt dursun, güvenlik önce", effects: { trust: { r9: 8, r4: 4, r12: -12 }, remember: [{ who: "r12", type: "kayit-tutuldu", sentiment: -2 }], schedule: { due: 3, next: "done" } } },
@@ -795,11 +795,11 @@ export const CHAINS = [
       {
         id: "yakit-1", minWeek: 6, maxWeek: 16, cooldown: 10,
         title: "Kış yakıt avansı",
-        body: "Kazan verimi düştü. Avans 1.800. Kırılgan haneler nefesini tutuyor. Kemal 'üşümeyelim' diyor.",
+        body: "Kazan verimi düştü. Avans ağır. Kırılgan haneler nefesini tutuyor. Kemal 'üşümeyelim' diyor.",
         choices: [
           { id: "avans", label: "Avansı böl, kış gelsin", effects: { cash: 1800, financeNote: "dues", trust: { r4: 6, r13: 4, r2: -8, r11: -8, r5: -6 }, flags: { yakitAvans: 1 }, remember: [{ who: "r2", type: "yakit-avans", sentiment: -1 }], schedule: { due: 3, next: 1 } } },
           { id: "kasa", label: "Kasadan yakıt, avans yok", effects: { cash: -2400, part: { id: "isitma", delta: 8 }, trust: { r2: 8, r11: 8, r5: 6, r4: -4 }, flags: { yakitKasa: 1 }, schedule: { due: 3, next: 1 } } },
-          { id: "bekle", label: "Ekim'i görürüz", effects: { part: { id: "isitma", delta: -4 }, trust: { r13: -4 }, schedule: { due: 3, next: 1 } } },
+          { id: "bekle", label: "Bahara bakarız", effects: { part: { id: "isitma", delta: -4 }, trust: { r13: -4 }, schedule: { due: 3, next: 1 } } },
         ],
       },
       {
@@ -819,7 +819,7 @@ export const CHAINS = [
         choices: [
           { id: "kazan", label: "Kazan bakımı kalıcı", effects: { cash: -2800, part: { id: "isitma", delta: 14 }, trust: { r3: 8, r13: 4, r0: -3 }, flags: { yakitMirasi: "kazan" }, schedule: { due: 3, next: 3 } } },
           { id: "nem", label: "Nem al, kazan dursun", effects: { cash: -500, trust: { r0: 4, r3: -4 }, flags: { yakitMirasi: "nem" }, schedule: { due: 3, next: 3 } } },
-          { id: "bekle", label: "Baharı bekle", effects: { flags: { yakitMirasi: "bahar" }, schedule: { due: 2, next: 3 } } },
+          { id: "bekle", label: "Kendi kendine kurur", effects: { flags: { yakitMirasi: "bahar" }, schedule: { due: 2, next: 3 } } },
         ],
       },
       {
@@ -921,7 +921,7 @@ export const CHAINS = [
         id: "cephe-4", minWeek: 26, cooldown: 14, minPhaseWeek: 18,
         title: "İskele kurulursa merdiven değişir",
         body: "Hasan 'kimlik' diyor. Kemal 'değer' diyor. Elif yalıtım katsayısını tekrar okuyor. Bu kez karar kalıcı.",
-        lateBody: "Geç saat. İskele ya bu kış ya hiç.",
+        lateBody: "Geç saat. İskele ya bu yıl ya hiç.",
         choices: [
           { id: "yalitim", label: "Yalıtım evet, renk eski kalsın", effects: { cash: -3600, trust: { r3: 10, r0: 6, r4: 4, r2: -6 }, flags: { cepheYalitim: 1 }, remember: [{ who: "r0", type: "renk-korundu", sentiment: 1 }], schedule: { due: 4, next: "done" } } },
           { id: "iptal-iskele", label: "İskele iptal, çatı yeter", effects: { trust: { r0: 10, r1: 4, r4: -10 }, flags: { cepheIptal: 1 }, schedule: { due: 3, next: "done" } } },
@@ -1078,7 +1078,7 @@ export const CHAINS = [
     stages: [
       {
         id: "defter-1", minWeek: 5, maxWeek: 14, cooldown: 9,
-        title: "Eski yönetici USB'si",
+        title: "Eski yöneticinin USB'si",
         body: "Fatma bir çubuk getirdi. Eksik sayfa, fazla masraf. Hasan 'karıştırma' diyor.",
         choices: [
           { id: "ac", label: "USB'yi aç, tutanak", effects: { trust: { r9: 8, r3: 6, r0: -8 }, flags: { usbAcildi: 1 }, remember: [{ who: "r9", type: "usb-acildi", sentiment: 1 }], schedule: { due: 3, next: 1 } } },
@@ -1125,8 +1125,8 @@ export const CHAINS = [
     stages: [
       {
         id: "klima-1", minWeek: 4, maxWeek: 12, cooldown: 8,
-        title: "Klima gideri alt daireye",
-        body: "Kemal üst, Ayşe alt. Damlayan su çocuk odasının pervazı. Kemal 'servis yarın' diyor, yarın üç gündür yarın.",
+        title: "Klima gideri yan balkona",
+        body: "Kemal ile Ayşe duvar komşusu. Kemal'in kliması Ayşe'nin balkonuna akıyor, ıslanan yer çocuk odasının pervazı. Kemal 'servis yarın' diyor, yarın üç gündür yarın.",
         choices: [
           { id: "servis", label: "Servisi sen çağır, faturayı Kemal'e", effects: { cash: -200, trust: { r5: 10, r4: -4 }, flags: { klimaServis: 1 }, remember: [{ who: "r5", type: "klima-servis", sentiment: 2 }], schedule: { due: 3, next: 1 } } },
           { id: "uyari", label: "Yazılı süre ver", effects: { trust: { r5: 4, r4: -2 }, flags: { klimaUyari: 1 }, schedule: { due: 3, next: 1 } } },
@@ -1145,22 +1145,22 @@ export const CHAINS = [
       },
       {
         id: "klima-3", minWeek: 13, cooldown: 10,
-        title: "Alt-üst ittifakı",
-        body: "Bu damlama ya iki daireyi düşman eder ya bir oya mal olur. Kemal etkisi büyük, Ayşe unutmaz.",
+        title: "Duvar komşusu ittifakı",
+        body: "Bu damlama ya iki daireyi düşman eder ya bir oya mal olur. Kemal'in etkisi büyük, Ayşe unutmaz.",
         choices: [
           { id: "sulh", label: "İkisini de masaya oturt", effects: { trust: { r4: 5, r5: 5 }, relations: { r4: { r5: 12 } }, flags: { klimaMirasi: "sulh" }, schedule: { due: 2, next: 3 } } },
           { id: "ayse", label: "Ayşe'nin fotoğrafını gündeme al", effects: { trust: { r5: 10, r2: 3, r4: -8 }, flags: { klimaMirasi: "ayse" }, schedule: { due: 2, next: 3 } } },
-          { id: "bekle", label: "Yaz bitsin, klima sussun", effects: { flags: { klimaMirasi: "yaz" }, schedule: { due: 2, next: 3 } } },
+          { id: "bekle", label: "Mevsim dönsün, klima susar", effects: { flags: { klimaMirasi: "yaz" }, schedule: { due: 2, next: 3 } } },
         ],
       },
       {
         id: "klima-4", minWeek: 16, cooldown: 12,
-        title: "Yaz bitti, damlama bitmedi",
-        body: "Ayşe pervazı hâlâ şişik. Kemal servisi 'yaptırdım' diyor, fatura yok. Alt-üst ittifakı ya kalır ya da seçime gider.",
+        title: "Mevsim döndü, damlama bitmedi",
+        body: "Ayşe'nin pervazı hâlâ şişik. Kemal servisi 'yaptırdım' diyor, fatura yok. Duvar komşuluğu ya kalır ya da seçime gider.",
         choices: [
           { id: "fatura", label: "Fatura iste, yoksa tutanak", effects: { trust: { r5: 8, r9: 4, r4: -8 }, flags: { klimaFatura: 1 }, remember: [{ who: "r5", type: "fatura-istendi", sentiment: 1 }], relations: { r4: { r5: -8 } }, schedule: { due: 3, next: "done" } } },
           { id: "kapat", label: "Pervazı kasadan kapat, barış", effects: { cash: -450, trust: { r4: 4, r5: 4, r0: -3 }, relations: { r4: { r5: 8 } }, schedule: { due: 3, next: "done" } } },
-          { id: "bekle", label: "Kış klimayı kapatır", effects: { trust: { r5: -4 }, schedule: { due: 2, next: "done" } } },
+          { id: "bekle", label: "Klima da bir gün yorulur", effects: { trust: { r5: -4 }, schedule: { due: 2, next: "done" } } },
         ],
       }
     ],
@@ -1183,7 +1183,7 @@ export const CHAINS = [
       {
         id: "site-2", minWeek: 14, cooldown: 10,
         title: "Vaadin faturası",
-        body: "Vaad ettiysen birileri bekliyor. Etmediysen tablo hâlâ asılı mı, Fatma soruyor.",
+        body: "Vaat ettiysen birileri bekliyor. Etmediysen tablo hâlâ asılı mı, Fatma soruyor.",
         choices: [
           { id: "tut", label: "Vaadi tut, başka kalem kes", effects: { cash: -600, trust: { r4: 6, r2: 4, r3: -4 }, flags: { siteMirasi: "vaad" }, schedule: { due: 3, next: 2 } } },
           { id: "boz", label: "Vaadi unut, tablo kalsın", effects: { trust: { r4: -8, r3: 4 }, remember: [{ who: "r4", type: "vaad-unutuldu", sentiment: -2 }], flags: { siteMirasi: "boz" }, schedule: { due: 3, next: 2 } } },
@@ -1231,7 +1231,7 @@ export const CHAINS = [
       {
         id: "nobet-2", minWeek: 6, cooldown: 8,
         title: "Çöp odası kokusu",
-        body: "Yaz. Çöp odası. Barış gece bırakıyor, Sevim sabah buluyor.",
+        body: "Koku birinci kata çıktı. Barış çöpü gece bırakıyor, Sevim sabah buluyor.",
         choices: [
           { id: "saat", label: "Çöp saati yazısı", effects: { trust: { r1: 5, r8: -3, r7: 3 }, flags: { copSaat: 1 }, schedule: { due: 3, next: 2 } } },
           { id: "kilit", label: "Çöp odası kartlı", effects: { cash: -350, trust: { r1: 4, r12: -2 }, flags: { copKart: 1 }, schedule: { due: 3, next: 2 } } },
@@ -1297,16 +1297,14 @@ function settleApartmanLedger(s) {
   }
 }
 
-export function tickApartmanChains(s) {
+/** Stories whose gates are open this week, in chain order. */
+export function apartmanCandidates(s) {
   const D = globalThis.TarikLabDepth;
-  if (!D || s.runSummary) return;
+  const candidates = [];
+  if (!D) return candidates;
   s.flags = s.flags || {};
-  settleApartmanLedger(s);
   s.flags.chains = s.flags.chains || {};
   s.flags.chainFlags = s.flags.chainFlags || {};
-  if (s.activeEvent && !s.activeEvent.resolved) return;
-
-  const candidates = [];
   for (const chain of CHAINS) {
     const st = chainState(s, chain.id);
     if (st.status === "done" || st.status === "dead") continue;
@@ -1323,13 +1321,12 @@ export function tickApartmanChains(s) {
     if (!eligible(s, chain, node, D)) continue;
     candidates.push({ chain, node, st, order: chain.stages.length - st.stage });
   }
-  if (!candidates.length) return;
-  candidates.sort((a, b) => {
-    const fa = a.node.family === "politik" && s.week >= (s.politics?.electionDue || 99) - 3 ? -1 : 0;
-    const fb = b.node.family === "politik" && s.week >= (s.politics?.electionDue || 99) - 3 ? -1 : 0;
-    return fa - fb || a.node.minWeek - b.node.minWeek || a.chain.id.localeCompare(b.chain.id);
-  });
-  const pick = candidates[0];
+  return candidates;
+}
+
+/** Opens one story as this week's active event. */
+export function openApartmanStory(s, pick) {
+  const D = globalThis.TarikLabDepth;
   D.noteEvent(s, pick.node.id, s.week, pick.node.cooldown || 8);
   pick.st.status = "active";
   s.activeEvent = {
@@ -1342,6 +1339,25 @@ export function tickApartmanChains(s) {
     family: pick.chain.family,
     choices: pick.node.choices.map((c) => ({ id: c.id, label: c.label })),
   };
+}
+
+export function tickApartmanChains(s) {
+  const D = globalThis.TarikLabDepth;
+  if (!D || s.runSummary) return;
+  s.flags = s.flags || {};
+  settleApartmanLedger(s);
+  s.flags.chains = s.flags.chains || {};
+  s.flags.chainFlags = s.flags.chainFlags || {};
+  if (s.activeEvent && !s.activeEvent.resolved) return;
+
+  const candidates = apartmanCandidates(s);
+  if (!candidates.length) return;
+  candidates.sort((a, b) => {
+    const fa = a.node.family === "politik" && s.week >= (s.politics?.electionDue || 99) - 3 ? -1 : 0;
+    const fb = b.node.family === "politik" && s.week >= (s.politics?.electionDue || 99) - 3 ? -1 : 0;
+    return fa - fb || a.node.minWeek - b.node.minWeek || a.chain.id.localeCompare(b.chain.id);
+  });
+  openApartmanStory(s, candidates[0]);
 }
 
 export function applyApartmanEventChoice(s, token) {

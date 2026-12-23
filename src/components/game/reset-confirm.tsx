@@ -1,6 +1,6 @@
 import { useLang } from "@/lib/i18n";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Dugme } from "@/components/game/dugme";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useGame } from "@/game/store";
-import { cn, unlockUi } from "@/lib/utils";
+import { unlockUi } from "@/lib/utils";
 
 export function ResetConfirm({
   className,
@@ -23,27 +23,23 @@ export function ResetConfirm({
 
   return (
     <>
-      <Button
-        variant="ghost"
-        className={className}
-        onClick={() => setOpen(true)}
-      >
+      <Dugme tur="cizgi" className={className} onClick={() => setOpen(true)}>
         {label === "Dosyayı yak" ? t("cete.reset.title", "Dosyayı yak") : label}
-      </Button>
+      </Dugme>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent className="cete-pencere">
           <DialogHeader>
             <DialogTitle>{t("cete.reset.title", "Dosyayı yak")}</DialogTitle>
             <DialogDescription>
               {t("cete.reset.body", "Kayıt, kasa, semt, çete, ev — hepsi gider. Bu mahalle seni unutur. Emin misin?")}
             </DialogDescription>
           </DialogHeader>
-          <div className="mt-6 flex flex-wrap justify-end gap-2">
-            <Button variant="ghost" onClick={() => setOpen(false)}>
+          <div className="cete-dugmeler son">
+            <Dugme tur="cizgi" onClick={() => setOpen(false)}>
               {t("common.cancel", "Vazgeç")}
-            </Button>
-            <Button
-              variant="danger"
+            </Dugme>
+            <Dugme
+              tur="tehlike"
               onClick={() => {
                 setOpen(false);
                 unlockUi();
@@ -54,7 +50,7 @@ export function ResetConfirm({
               }}
             >
               {t("common.delete", "Yak")}
-            </Button>
+            </Dugme>
           </div>
         </DialogContent>
       </Dialog>
@@ -67,30 +63,23 @@ export function ResetLink({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button
-        type="button"
-        className={cn(
-          "inline-flex min-h-11 items-center text-xs tracking-wide text-subtle uppercase hover:text-muted",
-          className,
-        )}
-        onClick={() => setOpen(true)}
-      >
+      <Dugme tur="cizgi" className={className} onClick={() => setOpen(true)}>
         {t("cete.reset.restart", "Dosyayı yak, baştan başla")}
-      </button>
+      </Dugme>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent className="cete-pencere">
           <DialogHeader>
             <DialogTitle>{t("cete.reset.title", "Dosyayı yak")}</DialogTitle>
             <DialogDescription>
               {t("cete.reset.shortBody", "Kayıt silinir. Geri dönüş yok.")}
             </DialogDescription>
           </DialogHeader>
-          <div className="mt-6 flex flex-wrap justify-end gap-2">
-            <Button variant="ghost" onClick={() => setOpen(false)}>
+          <div className="cete-dugmeler son">
+            <Dugme tur="cizgi" onClick={() => setOpen(false)}>
               {t("common.cancel", "Vazgeç")}
-            </Button>
-            <Button
-              variant="danger"
+            </Dugme>
+            <Dugme
+              tur="tehlike"
               onClick={() => {
                 setOpen(false);
                 unlockUi();
@@ -101,7 +90,7 @@ export function ResetLink({ className }: { className?: string }) {
               }}
             >
               {t("common.delete", "Yak")}
-            </Button>
+            </Dugme>
           </div>
         </DialogContent>
       </Dialog>

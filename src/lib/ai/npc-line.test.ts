@@ -179,7 +179,7 @@ const sonKoy = {
   loyalty: 20,
   present: true,
   memory: "Sağlık ocağını erteledin.",
-  village: "Çınarlı",
+  village: "Dalıyarak",
   stage: "Acil muhtarlık",
   month: 5,
   population: 700,

@@ -1,122 +1,114 @@
-import { useLang } from "@/lib/i18n";
-import { Button } from "@/components/ui/button";
+import type { CSSProperties } from "react";
+import { Cizim } from "@/components/game/cizim/esya";
+import { Deste, Grup, Kart } from "@/components/game/deste";
+import { useDil } from "@/components/game/dil";
+import { Dugme } from "@/components/game/dugme";
+import { useSahne } from "@/components/game/sahne/baglam";
+import { sahne } from "@/components/game/sahne/sahne";
 import { ARMOR, LUXURY, SELL_RATE, VEHICLES, WEAPONS } from "@/game/data";
 import { useGame } from "@/game/store";
-import type { Player, ShopItem } from "@/game/types";
-import { formatCeteMoney } from "@/game/cete-format";
+import type { ItemKind, Player, ShopItem } from "@/game/types";
 import { PL_ITEMS } from "@/game/cete-pl";
 
+const RAFLAR: { id: ItemKind; ad: [string, string, string]; items: ShopItem[] }[] = [
+  { id: "weapon", ad: ["Silah", "Weapon", "Broń"], items: WEAPONS },
+  { id: "armor", ad: ["Üst baş", "Armor", "Pancerz"], items: ARMOR },
+  { id: "vehicle", ad: ["Araç", "Vehicle", "Pojazdy"], items: VEHICLES },
+  { id: "luxury", ad: ["Lüks", "Luxury", "Luksus"], items: LUXURY },
+];
+
 export function ShopPanel({ player }: { player: Player }) {
-  const { lang } = useLang();
-  const en = lang !== "tr";
+  const { d } = useDil();
   return (
-    <div className="space-y-8">
-      <p className="text-sm text-muted">
-        {lang === "pl"
-          ? "Aktualne ceny uliczne. Kupuj i zakładaj sprzęt, a gdy zabraknie gotówki, sprzedaj go za 55% ceny."
-          : en
-          ? "Current street prices. Buy, equip, or sell at 55% when cash is tight."
-          : "Güncel sokak. Al, kuşan, sıkışınca yüzde 55'ine elden çıkar."}
-      </p>
-      <Catalog title="Silah" enTitle="Weapon" plTitle="Broń" items={WEAPONS} player={player} />
-      <Catalog title="Üst baş" enTitle="Armor" plTitle="Pancerz" items={ARMOR} player={player} />
-      <Catalog title="Araç" enTitle="Vehicle" plTitle="Pojazdy" items={VEHICLES} player={player} />
-      <Catalog title="Lüks" enTitle="Luxury" plTitle="Luksus" items={LUXURY} player={player} />
-    </div>
+    <Deste
+      ad="tezgah"
+      ilk={WEAPONS[0]?.id}
+      basliklar={RAFLAR.map((r) => ({ id: r.id, ad: d(...r.ad) }))}
+      onOdak={() => sahne.bak({ semt: player.neighborhood })}
+    >
+      {RAFLAR.map((r, i) => (
+        <Grup key={r.id} id={r.id} ad={d(...r.ad)}>
+          {i === 0 ? (
+            <Kart id="kapak-tezgah" kapak style={{ "--en": "9rem" } as CSSProperties}>
+              <p>
+                {d(
+                  "Güncel sokak. Al, kuşan, sıkışınca yüzde 55'ine elden çıkar.",
+                  "Current street prices. Buy, equip, or sell at 55% when cash is tight.",
+                  "Aktualne ceny uliczne. Kupuj i zakładaj sprzęt, a gdy zabraknie gotówki, sprzedaj go za 55% ceny.",
+                )}
+              </p>
+            </Kart>
+          ) : null}
+          {r.items.map((item) => (
+            <Esya key={item.id} item={item} player={player} />
+          ))}
+        </Grup>
+      ))}
+    </Deste>
   );
 }
 
-function Catalog({
-  title,
-  enTitle,
-  plTitle,
-  items,
-  player,
-}: {
-  title: string;
-  enTitle: string;
-  plTitle: string;
-  items: ShopItem[];
-  player: Player;
-}) {
-  const { lang, phrase } = useLang();
-  const formatTRY = (value: number) => formatCeteMoney(value, lang);
-  const en = lang !== "tr";
+function Esya({ item, player }: { item: ShopItem; player: Player }) {
+  const { d, pl, phrase, para } = useDil();
+  const { boya } = useSahne();
   const buyItem = useGame((s) => s.buyItem);
   const sellItem = useGame((s) => s.sellItem);
   const equipItem = useGame((s) => s.equipItem);
-  const equipped =
-    title === "Silah"
-      ? player.equippedWeapon
-      : title.startsWith("Üst")
-        ? player.equippedArmor
-        : title === "Araç"
-          ? player.equippedVehicle
-          : null;
-  const canEquip = title !== "Lüks";
-
+  const owned = player.inventory.includes(item.id);
+  const isOn = [player.equippedWeapon, player.equippedArmor, player.equippedVehicle].includes(item.id);
+  const canEquip = item.kind !== "luxury";
+  const refund = Math.round(item.price * SELL_RATE);
   return (
-    <section>
-      <h2 className="font-display text-2xl font-semibold">{lang === "pl" ? plTitle : en ? enTitle : title}</h2>
-      <ul className="mt-4 grid gap-3 md:grid-cols-2">
-        {items.map((item) => {
-          const owned = player.inventory.includes(item.id);
-          const isOn = equipped === item.id;
-          const refund = Math.round(item.price * SELL_RATE);
-          return (
-            <li
-              key={item.id}
-              className="rounded-2xl bg-surface p-4 shadow-[0_0_0_1px_rgba(239,232,222,0.08)]"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="font-display text-lg font-semibold">
-                  {lang === "pl" ? PL_ITEMS[item.id]?.name ?? phrase(item.name) : phrase(item.name)}
-                </h3>
-                <span className="font-mono text-sm tabular-nums text-accent">
-                  {item.price === 0 ? (lang === "pl" ? "Pożyczone" : en ? "Given" : "Emanet") : formatTRY(item.price)}
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-muted">{lang === "pl" ? PL_ITEMS[item.id]?.desc ?? phrase(item.desc) : phrase(item.desc)}</p>
-              <p className="mt-2 font-mono text-xs tabular-nums text-subtle">
-                {item.kind === "luxury"
-                  ? `${lang === "pl" ? "Reputacja" : en ? "Reputation" : "İtibar"} +${item.itibarBonus ?? 0}`
-                  : `${lang === "pl" ? "Atak" : en ? "Attack" : "Saldırı"} +${item.attackBonus} · ${lang === "pl" ? "obrona" : en ? "defense" : "savunma"} +${item.defenseBonus}`}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {owned ? (
-                  <>
-                    {canEquip ? (
-                      <Button
-                        variant={isOn ? "default" : "ghost"}
-                        onClick={() => equipItem(item.id)}
-                        disabled={isOn}
-                      >
-                        {isOn ? (lang === "pl" ? "Założone" : en ? "Equipped" : "Kuşanıldı") : (lang === "pl" ? "Załóż" : en ? "Equip" : "Kuşan")}
-                      </Button>
-                    ) : (
-                      <span className="text-xs tracking-wide text-subtle uppercase">
-                        {lang === "pl" ? "twoje" : en ? "yours" : "senin"}
-                      </span>
-                    )}
-                    {item.price > 0 ? (
-                      <Button variant="ghost" onClick={() => sellItem(item.id)}>
-                        {lang === "pl" ? "Sprzedaj" : en ? "Sell" : "Sat"} · {formatTRY(refund)}
-                      </Button>
-                    ) : null}
-                  </>
-                ) : (
-                  <Button
-                    disabled={player.cash < item.price}
-                    onClick={() => buyItem(item.id)}
-                  >
-                    {lang === "pl" ? "Kup" : en ? "Buy" : "Al"}
-                  </Button>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    <Kart
+      id={item.id}
+      ayak={
+        owned ? (
+          <>
+            {canEquip ? (
+              <Dugme
+                tur={isOn ? "cizgi" : "boya"}
+                secili={isOn}
+                disabled={isOn}
+                onClick={() => equipItem(item.id)}
+              >
+                {isOn ? d("Kuşanıldı", "Equipped", "Założone") : d("Kuşan", "Equip", "Załóż")}
+              </Dugme>
+            ) : null}
+            {item.price > 0 ? (
+              <Dugme tur="cizgi" onClick={() => sellItem(item.id)}>
+                {d("Sat", "Sell", "Sprzedaj")} · {para(refund)}
+              </Dugme>
+            ) : null}
+          </>
+        ) : (
+          <Dugme disabled={player.cash < item.price} onClick={() => buyItem(item.id)}>
+            {d("Al", "Buy", "Kup")}
+          </Dugme>
+        )
+      }
+    >
+      <span className="cete-foto esya">
+        <Cizim tur="esya" id={item.id} renk={owned ? boya.hex : "#c3cad6"} />
+      </span>
+      <h3>{pl ? PL_ITEMS[item.id]?.name ?? phrase(item.name) : phrase(item.name)}</h3>
+      <div className="cete-bas-satir">
+        <span className="fiyat">
+          {item.price === 0 ? d("Emanet", "Given", "Pożyczone") : para(item.price)}
+        </span>
+        {owned && !canEquip ? (
+          <span className="cete-damgali" style={{ "--ton": "#82e5a8" } as CSSProperties}>
+            {d("senin", "yours", "twoje")}
+          </span>
+        ) : null}
+      </div>
+      <p className="kucuk">{pl ? PL_ITEMS[item.id]?.desc ?? phrase(item.desc) : phrase(item.desc)}</p>
+      <p className="kucuk">
+        <b>
+          {item.kind === "luxury"
+            ? `${d("İtibar", "Reputation", "Reputacja")} +${item.itibarBonus ?? 0}`
+            : `${d("Saldırı", "Attack", "Atak")} +${item.attackBonus} · ${d("savunma", "defense", "obrona")} +${item.defenseBonus}`}
+        </b>
+      </p>
+    </Kart>
   );
 }

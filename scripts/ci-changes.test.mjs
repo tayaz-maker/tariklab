@@ -41,7 +41,7 @@ test("mixed docs and runtime files cannot take docs fast path", () => {
   assert.equal(result.docs, "false");
   assert.equal(result.full, "true");
 });
-test("shared desk CSS selects both actual consumers and no campaign", () => {
+test("shared desk CSS selects the desk games and no campaign", () => {
   const result = classifyChanges([
     "public/games/shared/management-desk.css",
     "public/games/tc-sim/styles.css",
@@ -59,10 +59,9 @@ test("shared desk CSS selects both actual consumers and no campaign", () => {
     .trim()
     .split("\n")
     .sort();
-  assert.deepEqual(consumers, [
-    "public/games/tc-sim-devlet/index.html",
-    "public/games/tc-sim/index.html",
-  ]);
+  // TC SIM brought its own screens (styles.css, ui-shell.css) and no longer links
+  // the shared desk sheet; its checks still run whenever the sheet changes.
+  assert.deepEqual(consumers, ["public/games/tc-sim-devlet/index.html"]);
 });
 
 test("owned TC PR scripts keep both relevant desk consumers without unrelated browsers", () => {

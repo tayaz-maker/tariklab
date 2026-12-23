@@ -24,8 +24,8 @@ const HATIR = Object.freeze({
     label: "Düğün",
     full: 1500,
     small: 500,
-    fullLine: (amount) => `Düğün zarfı ${amount} TL. Ölçüsü hatırda kaldı.`,
-    smallLine: (amount) => `Düğün zarfını küçük bıraktın. ${amount} TL. Gelmemek başka bir kayıt.`,
+    fullLine: (amount) => `Düğün zarfı ₺${amount}. Ölçüsü hatırda kaldı.`,
+    smallLine: (amount) => `Düğün zarfını küçük bıraktın. ₺${amount}. Gelmemek başka bir kayıt.`,
     skipLine: "Düğüne gelmedin. Zarf yok.",
     fullNpc: "Düğün zarfının ölçüsünü tuttu.",
     smallNpc: "Zarfı küçük bıraktı. Gelmemekle bir değil.",
@@ -38,8 +38,8 @@ const HATIR = Object.freeze({
     label: "Bayram evi",
     full: 800,
     small: 300,
-    fullLine: (amount) => `Bayram evine gittin. Zarf ${amount} TL.`,
-    smallLine: (amount) => `Bayram zarfını küçük bıraktın. ${amount} TL.`,
+    fullLine: (amount) => `Bayram evine gittin. Zarf ₺${amount}.`,
+    smallLine: (amount) => `Bayram zarfını küçük bıraktın. ₺${amount}.`,
     skipLine: "Bayram evine gelmedin.",
     fullNpc: "Bayramda evi doldurdu. Zarfın ölçüsü duruyor.",
     smallNpc: "Bayram zarfı küçük kaldı. Gelmemekle bir değil.",
@@ -52,8 +52,8 @@ const HATIR = Object.freeze({
     label: "Cenaze",
     full: 1000,
     small: 400,
-    fullLine: (amount) => `Cenazeye gittin. Zarf ${amount} TL.`,
-    smallLine: (amount) => `Cenaze zarfını küçük bıraktın. ${amount} TL.`,
+    fullLine: (amount) => `Cenazeye gittin. Zarf ₺${amount}.`,
+    smallLine: (amount) => `Cenaze zarfını küçük bıraktın. ₺${amount}.`,
     skipLine: "Cenazeye gelmedin.",
     fullNpc: "Cenaze zarfının ölçüsünü tuttu.",
     smallNpc: "Cenaze zarfı küçük kaldı. Gelmemekle bir değil.",
@@ -224,15 +224,15 @@ export function processMarchRent(state) {
   let step = 0;
   let before = 0;
   let after = 0;
-  let text = `Mart. Mahalle kiraları adım attı: Sırt +${MARCH_STEP.sirt}, Kıyı +${MARCH_STEP.kiyi}, Çeper +${MARCH_STEP.ceper} TL. Maaş durdu.`;
+  let text = `Mart. Mahalle kiraları adım attı: Sırt +₺${MARCH_STEP.sirt}, Kıyı +₺${MARCH_STEP.kiyi}, Çeper +₺${MARCH_STEP.ceper}. Maaş durdu.`;
   if (holding) {
     step = MARCH_STEP[holding.quarterId];
     before = holding.monthly;
     holding.monthly = before + step;
     after = holding.monthly;
     const name = QUARTERS[holding.quarterId].name;
-    text = `Mart. ${name} kirası ${step} TL arttı. Aylık ${after} TL. Maaş durdu.`;
-    remember(state, `${name} kirası Mart'ta ${step} TL arttı. Aylık kira ${after} TL. Maaş durdu.`, "important");
+    text = `Mart. ${name} kirası ₺${step} arttı. Aylık ₺${after}. Maaş durdu.`;
+    remember(state, `${name} kirası Mart'ta ₺${step} arttı. Aylık kira ₺${after}. Maaş durdu.`, "important");
   }
   cal.openMarch = {
     year: state.time.year,
@@ -257,7 +257,7 @@ export function openHatirWeek(state) {
   if (cal.hatir.some((row) => row.kind === kind && row.year === state.time.year)) return "";
   cal.openHatir = { kind, year: state.time.year, week: state.time.absoluteWeek, done: false };
   const spec = HATIR[kind];
-  const text = `${spec.label} haftası. Zarf ${spec.full} TL, küçük zarf ${spec.small} TL. Karar hakkı sıkışır; gelmemek ayrı kayıttır.`;
+  const text = `${spec.label} haftası. Zarf ₺${spec.full}, küçük zarf ₺${spec.small}. Karar hakkı sıkışır; gelmemek ayrı kayıttır.`;
   remember(state, text);
   cal.banner = { week: state.time.absoluteWeek, text };
   return text;
@@ -287,7 +287,7 @@ function absorbMarch(state) {
   open.done = true;
   open.choice = "overtime";
   const same = getJobById(state.career.jobId).salary === salary;
-  const text = `Kira adımını mesaiyle karşıladın. ${open.step} TL. Bir karar hakkı gitti.${same ? " Maaş durdu." : ""}`;
+  const text = `Kira adımını mesaiyle karşıladın. ₺${open.step}. Bir karar hakkı gitti.${same ? " Maaş durdu." : ""}`;
   remember(state, text, "important");
   return { ok: true, message: text };
 }
@@ -305,7 +305,7 @@ function moveCheaper(state) {
   cal.openMarch.choice = "move";
   cal.anneGapWeeks = quarter.anneSlots ? 3 : 2;
   cal.anneSeenWeek = state.time.absoluteWeek;
-  const text = `${quarter.name} ${target.unitId} daha ucuz. Taşıma ${quarter.moveCost} TL. Annenin ziyareti seyrekleşir.`;
+  const text = `${quarter.name} ${target.unitId} daha ucuz. Taşıma ₺${quarter.moveCost}. Annenin ziyareti seyrekleşir.`;
   remember(state, text, "important");
   addNpcMemory(state, "anne", "Yol uzadı. Ziyaret seyrekleşir.", "hatir-visit");
   return { ok: true, message: text };

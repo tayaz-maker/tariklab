@@ -103,10 +103,12 @@ test("all touched stylesheets parse as CSS and linked navigation rules follow ga
     "public/games/next-wave/shared/base.css", "public/games/tc-sim/styles.css",
     "public/games/shared/compact-navigation.css", "public/games/shared/classics-ux.css",
   ]) assert.doesNotThrow(() => transform({ filename: path, code: Buffer.from(read(path)), errorRecovery: false }), path);
-  for (const id of ["tc-sim-devlet", "tc-sim"]) {
+  // DEVLET uses the shared navigation sheet; TC SIM draws its own tab bar in ui-shell.css.
+  for (const [id, own, navigation] of [["tc-sim-devlet", "./style.css", "compact-navigation.css"], ["tc-sim", "./styles.css", "./ui-shell.css"]]) {
     const html = read(`public/games/${id}/index.html`);
-    assert.ok(html.indexOf("compact-navigation.css") > html.indexOf(id === "tc-sim" ? "./styles.css" : "./style.css"));
+    assert.ok(html.indexOf(own) > 0 && html.indexOf(navigation) > html.indexOf(own), id);
   }
+  assert.doesNotMatch(read("public/games/tc-sim/index.html"), /compact-navigation\.css/, "one navigation per game");
 });
 
 test("mobile navigation has bounded expanded scrolling and does not hide desktop destinations", () => {

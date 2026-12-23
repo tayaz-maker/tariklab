@@ -269,6 +269,12 @@ export function clearSaves(storage) {
   }
 }
 
+/** The life kept in a slot, only to show it; nothing is opened or written. */
+export function peekSlot(storage, slot) {
+  const loaded = deserializeState(storage.getItem(slotKey(slot)));
+  return loaded.ok ? loaded.state : null;
+}
+
 export function listSlots(storage) {
   migrateLegacyOnce(storage);
   return [1, 2, 3].map((slot) => {

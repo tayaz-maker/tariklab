@@ -37,6 +37,7 @@
     "ground floor": "parter",
     "Loading the 3D map…": "Wczytywanie mapy 3D…",
     "WebGL is unavailable in this browser; showing the 2D plan.": "Ta przeglądarka nie obsługuje WebGL; wyświetlamy plan 2D.",
+    "No graphics card is available, so the 2D plan is shown. You can choose 3D, but it may be slow.": "Karta graficzna jest niedostępna, dlatego widać plan 2D. Możesz wybrać 3D, ale może działać wolno.",
     "The 3D map could not load; showing the 2D plan.": "Nie udało się wczytać mapy 3D; wyświetlamy plan 2D.",
     "Map quality lowered to keep it smooth.": "Obniżono jakość mapy, aby działała płynnie.",
     "Graphics context lost; the map redraws when the browser restores it.": "Utracono kontekst grafiki; mapa odświeży się, gdy przeglądarka go przywróci.",

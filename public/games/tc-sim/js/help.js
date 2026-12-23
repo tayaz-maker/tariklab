@@ -35,7 +35,7 @@ export const HELP_SECTIONS = [
   },
   {
     title: "Kayıt",
-    body: "Üç ayrı kayıt yerin (Slot) var; başlangıç ekranından birini seçersin. Oyun seçili slota tarayıcının yerel deposunda otomatik kaydedilir, üstteki Kaydet ile elle de kaydedebilirsin. Yeni oyun, seçili slottaki mevcut hayatı tamamen siler ve onay ister; diğer slotlar etkilenmez.",
+    body: "Üç ayrı kayıt yerin (Slot) var; başlangıç ekranından birini seçersin. Oyun seçili slota tarayıcının yerel deposunda otomatik kaydedilir, Menü'deki Kaydet ile elle de kaydedebilirsin. Yeni oyun, seçili slottaki mevcut hayatı tamamen siler ve onay ister; diğer slotlar etkilenmez.",
   },
   {
     title: "İlk oyun için ipuçları",
@@ -72,9 +72,9 @@ export function renderHelpModal() {
   ];
   const language = I?.getLang?.() || "tr";
   const controls = bankText(language,
-    "Sol menü her bölümün kendi ekranını açar. Zaman / Odak haftalık kararları, Ev konut ve taşınmayı, Şehir Haritası 23 semtin seçimini içerir. Para bütçe, borç ve işletmeleri; Bankalar hesap, kredi, kart ve yatırımları tutar. Çarşı tüketim, Araç ve Eşya kalıcı varlıklar içindir. Geri/ileri ve #screen bağlantıları kullanılabilir.",
-    "Each menu opens its own screen. Time / Focus contains weekly decisions; Home handles housing and moving; City Map selects all 23 districts. Money holds budgets, debts and businesses; Banks holds accounts, loans, cards and investments. Market handles consumption; Vehicles and Goods handles owned assets. Back/forward and #screen links are supported.",
-    "Każda pozycja menu otwiera własny ekran. Czas / Skupienie zawiera decyzje tygodnia, Dom obsługuje mieszkania i przeprowadzki, a Mapa miasta wybór 23 dzielnic. Finanse obejmują budżet, długi i firmy; Banki rachunki, kredyty, karty i inwestycje. Sklep służy konsumpcji, a Pojazdy i Przedmioty zakupom trwałym. Działają Wstecz/Dalej i linki #screen.");
+    "Ana ekran evindir. Önerilen üç işten birini seç ya da Tüm kararlar'ı aç. Takvim yaprağına basınca hafta biter. Bir ay ilerle, önemli bir şey çıkana kadar haftaları peş peşe geçirir. Ev, İş, İnsanlar ve Para hep elinin altında; geri kalan her şey Menü'de durur ve adıyla aranır. Odadaki eşyalara dokunarak da ilgili ekrana gidebilirsin.",
+    "The main screen is your home. Pick one of the three suggestions or open All decisions. A tap on the calendar leaf ends the week. Skip a month runs through the weeks until something important comes up. Home, Work, People and Money are always at hand; everything else is in the Menu and can be found by name. You can also tap the furniture to open the screen it belongs to.",
+    "Główny ekran to twój dom. Wybierz jedną z trzech propozycji albo otwórz Wszystkie decyzje. Dotknięcie kartki kalendarza kończy tydzień. Miesiąc dalej przewija tygodnie, aż wydarzy się coś ważnego. Dom, Praca, Ludzie i Pieniądze są zawsze pod ręką; cała reszta jest w Menu i można ją znaleźć po nazwie. Możesz też dotknąć mebli, żeby otworzyć ich ekran.");
   extra[0] = {...extra[0], body: language === "pl"
     ? "Przed zakupem sprawdź cenę, czas i wpływ na zdrowie. Lista jest podzielona na półki. Mieszkania są w Domu, a pojazdy i trwałe przedmioty w osobnej sekcji. Przedmioty i ich korzyści pozostają w zapisie; kolejny taki sam zakup nie zwiększa korzyści. Rower i skuter wymagają miesięcznego utrzymania. Ryzykowne doświadczenia mogą zaszkodzić zdrowiu, finansom lub relacjom. Hazard pokazuje stawkę, wypłatę i wynik netto. W dłuższym okresie straty są bardziej prawdopodobne; duże wygrane zdarzają się rzadko."
     : extra[0].body.replace("Owned goods, vehicles and housing are on Property, not here.", "Housing is on Home; vehicles and durables are on Vehicles and Goods.").replace("Eşya, araba ve ev Emlak'tadır.", "Konut Ev ekranında; araç ve eşya Araç ve Eşya ekranındadır.")};

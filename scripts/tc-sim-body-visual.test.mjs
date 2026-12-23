@@ -16,7 +16,7 @@ test("public state maps health, energy and stress without inventing regional dia
     const html = renderBodyVisual(state, { selected: region.id });
     assert.match(html, new RegExp(`id="tc-body-region-title">${region.label}`));
     assert.match(html, /Bu bölgeye özel bir sağlık kaydı bulunmuyor/);
-    assert.match(html, /Altın vurgu: seçili bölge/);
+    assert.match(html, /class="tc-body-legend"><span><\/span> Seçili bölge/); // the paper map marks the chosen region in red ink
   }
   assert.equal(bodyVisualModel(state, "invalid").region.id, "chest");
 });
@@ -57,7 +57,8 @@ test("visual projection leaves exact saves intact, including a legacy save witho
 });
 
 test("actual app region selection is ephemeral and existing rest dispatch matches engine exactly", async () => {
-  const state = readyJobStartState();state.events.active=null;state.events.queue=[];
+  // Opening a life renames the sister of a player called Deniz (tc-sim-ev.test.mjs), so this life has another name.
+  const state = readyJobStartState();state.player.name="Derya";state.events.active=null;state.events.queue=[];
   const saved=storage();saveGame(saved,state);
   const root={elements:[],_html:"",set innerHTML(html){this._html=html;this.elements=[...html.matchAll(/<(button|form|path)\b([^>]*)>/g)].map(m=>{
     const attrs=Object.fromEntries([...m[2].matchAll(/([\w-]+)="([^"]*)"/g)].map(a=>[a[1],a[2]]));

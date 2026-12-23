@@ -67,7 +67,7 @@ export function ensureLifeEchoState(state) {
   if (hasSibling(state)) return false;
   const person = materializeCast(
     {
-      id: SIBLING_ID, name: "Deniz", age: 23, gender: "woman",
+      id: SIBLING_ID, name: kardesinIlkAdi(state), age: 23, gender: "woman",
       occupation: "Çağrı merkezi görevlisi", education: "lise", income: "low",
       hood: "Bağcılar", rel: "single", family: "sibling",
       traits: ["inatçı", "esprili", "gururlu"], lifestyle: ["vardiya", "telefon"],
@@ -82,6 +82,15 @@ export function ensureLifeEchoState(state) {
   state.people.push(person);
   if (!(SIBLING_ID in state.relationships)) state.relationships[SIBLING_ID] = 58;
   return true;
+}
+
+/** Two people in one home do not share a first name: the sister of a player called Deniz is Yeliz. */
+const kardesinIlkAdi = (state) => (String(state?.player?.name || "").trim().split(/\s+/u)[0].toLocaleLowerCase("tr") === "deniz" ? "Yeliz" : "Deniz");
+/** Called once, when a life is opened; returns the same state. */
+export function kardesiAyir(state) {
+  const sister = state?.people?.find((person) => person.id === SIBLING_ID);
+  if (sister?.name === "Deniz") sister.name = kardesinIlkAdi(state);
+  return state;
 }
 
 export const LIFE_ECHO_EVENTS = [

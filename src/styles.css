@@ -130,6 +130,24 @@ body:has(iframe[src="/games/racon/index.html"])::after {
   display: none;
 }
 
+/* TC SIM films its own room with its own light and lens; a second dark edge and grain only dimmed it. */
+body:has(iframe[src="/games/tc-sim/index.html"])::before,
+body:has(iframe[src="/games/tc-sim/index.html"])::after {
+  display: none;
+}
+
+/* Son Köy Manager lights its village by the hour of the day; the film overlays greyed its papers. */
+body:has(iframe[src="/games/son-kasaba/index.html"])::before,
+body:has(iframe[src="/games/son-kasaba/index.html"])::after {
+  display: none;
+}
+
+/* Apartman has its own dusk, night and torchlight; the film overlays dimmed the desk's corners. */
+body:has(iframe[src="/games/apartman/index.html"])::before,
+body:has(iframe[src="/games/apartman/index.html"])::after {
+  display: none;
+}
+
 /* Approved prism/spectrum brand. Cover + position; never stretch. */
 .tlab-prism {
   background-color: #080e17;
@@ -388,18 +406,4 @@ body:has(iframe[src="/games/racon/index.html"])::after {
 
 .game-shell {
   overscroll-behavior-y: contain;
-}
-
-@media (orientation: landscape) and (max-height: 500px) {
-  .hud-header {
-    padding-top: 0.4rem;
-    padding-bottom: 0.4rem;
-  }
-  .hud-chips {
-    display: none !important;
-  }
-  .game-shell main {
-    overflow-y: auto;
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
-  }
 }
